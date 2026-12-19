@@ -91,6 +91,7 @@ class RushScene extends Phaser.Scene {
     this.time0 = 0;
     this.clock = 0;
     this.paused = true;
+    Music.setFast(false);
     this.doorClosed = false;
     this.ended = false;
     this.earned = 0;
@@ -650,11 +651,13 @@ class RushScene extends Phaser.Scene {
     if (this.ended || this.paused) return;
     this.paused = true;
     Sfx.click();
-    const o = this.menuO = this.overlay(420, 330);
-    o.add(addText(this, 640, 240, 'Paused', 44, THEME.ink, { fontStyle: '600' }).setOrigin(0.5));
-    o.add(addButton(this, 640, 314, 280, 62, 'Keep cooking', { size: 26, fill: THEME.mint, edge: THEME.mintDark, color: '#ffffff', onClick: () => this.resume() }));
-    o.add(addButton(this, 640, 390, 280, 62, 'Restart day', { size: 26, onClick: () => goTo(this, 'Kitchen', { day: this.dayN }) }));
-    o.add(addButton(this, 640, 466, 280, 62, 'Quit to days', { size: 26, onClick: () => goTo(this, 'Days') }));
+    const o = this.menuO = this.overlay(420, 410);
+    o.add(addText(this, 640, 204, 'Paused', 44, THEME.ink, { fontStyle: '600' }).setOrigin(0.5));
+    o.add(addButton(this, 640, 278, 280, 62, 'Keep cooking', { size: 26, fill: THEME.mint, edge: THEME.mintDark, color: '#ffffff', onClick: () => this.resume() }));
+    o.add(addButton(this, 640, 354, 280, 62, 'Restart day', { size: 26, onClick: () => goTo(this, 'Kitchen', { day: this.dayN }) }));
+    o.add(addButton(this, 640, 430, 280, 62, 'Quit to days', { size: 26, onClick: () => goTo(this, 'Days') }));
+    o.add(addMuteButton(this, 600, 508).setDepth(0));
+    o.add(addMusicButton(this, 680, 508).setDepth(0));
   }
 
   resume() {
@@ -675,6 +678,7 @@ class RushScene extends Phaser.Scene {
   }
 
   endDay() {
+    Music.setFast(false);
     this.ended = true;
     this.cur = null; this.queue = [];
     const d = this.day;
@@ -710,6 +714,8 @@ class RushScene extends Phaser.Scene {
     const dt = Math.min(deltaMs / 1000, 0.1);
     this.clock += dt;
     const d = this.day;
+    // the music picks up a little during the rush-hour crowd and the last 15 seconds before closing
+    Music.setFast((d.rush && this.clock > d.dur * 0.4 && this.clock < d.dur * 0.6) || (this.clock > d.dur - 15 && this.clock < d.dur));
 
     // new customers
     if (!this.doorClosed) {

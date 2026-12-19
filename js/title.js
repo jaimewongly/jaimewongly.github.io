@@ -72,6 +72,7 @@ class TitleScene extends Phaser.Scene {
 
     addCoinPill(this, W - 110, 50);
     addMuteButton(this, 54, 50);
+    addMusicButton(this, 126, 50);
     addText(this, W / 2, H - 28, 'Made by Jaime', 20, THEME.inkSoft).setOrigin(0.5);
   }
 }

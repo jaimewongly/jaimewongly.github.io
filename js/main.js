@@ -36,7 +36,7 @@
         });
       }, 150);
     });
-    document.addEventListener('pointerdown', () => Sfx.wake(), { once: true });
+    document.addEventListener('pointerdown', () => { Sfx.wake(); Music.start(); }, { once: true });
   }
 
   const fontReady = document.fonts

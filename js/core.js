@@ -330,6 +330,128 @@ function addCoinPill(scene, x, y, opts = {}) {
   return c;
 }
 
+// Background music: an original, gentle bossa-style loop played live by the browser's synthesizer
+// (soft electric piano chords, a walking bass, a vibraphone tune and a brushed shaker).
+// It has its own on/off switch, separate from the sound effects, and plays quietly.
+const Music = {
+  on: localStorage.getItem('sunnyslice.music') !== '0',
+  fast: false,
+  bpm: 108,
+  timer: null,
+  step: 0,
+  next: 0,
+  out: null,
+  setOn(v) {
+    this.on = v;
+    localStorage.setItem('sunnyslice.music', v ? '1' : '0');
+    if (v) this.start(); else this.stop();
+  },
+  // A touch quicker during rush hour and at closing time.
+  setFast(f) { this.fast = f; },
+  start() {
+    if (!this.on || this.timer) return;
+    Sfx.wake();
+    const ctx = Sfx.ctx;
+    if (!ctx) return;
+    if (!this.out) {
+      const warm = ctx.createBiquadFilter();
+      warm.type = 'lowpass'; warm.frequency.value = 3200;
+      this.out = ctx.createGain();
+      this.out.connect(warm).connect(ctx.destination);
+    }
+    const t = ctx.currentTime;
+    this.out.gain.cancelScheduledValues(t);
+    this.out.gain.setValueAtTime(0.0001, t);
+    this.out.gain.exponentialRampToValueAtTime(0.32, t + 1.5);
+    this.next = t + 0.1;
+    this.timer = setInterval(() => this.tick(), 60);
+  },
+  stop() {
+    if (!this.timer) return;
+    clearInterval(this.timer);
+    this.timer = null;
+    const ctx = Sfx.ctx, t = ctx.currentTime;
+    this.out.gain.cancelScheduledValues(t);
+    this.out.gain.setValueAtTime(this.out.gain.value, t);
+    this.out.gain.linearRampToValueAtTime(0, t + 0.3);
+  },
+  tick() {
+    const ctx = Sfx.ctx;
+    if (document.hidden) { this.next = ctx.currentTime + 0.1; return; }
+    if (this.next < ctx.currentTime) this.next = ctx.currentTime + 0.05;
+    while (this.next < ctx.currentTime + 0.25) {
+      this.play(this.step, this.next);
+      this.next += 60 / (this.bpm * (this.fast ? 1.12 : 1)) / 2;   // eighth notes
+      this.step = (this.step + 1) % 128;
+    }
+  },
+  note(m, t, dur, { type = 'sine', vol = 0.1, attack = 0.01, detune = 0 } = {}) {
+    const ctx = Sfx.ctx;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type;
+    o.frequency.value = 440 * Math.pow(2, (m - 69) / 12);
+    o.detune.value = detune;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(this.out);
+    o.start(t); o.stop(t + dur + 0.05);
+  },
+  shaker(t, vol) {
+    const ctx = Sfx.ctx;
+    if (!this.noiseBuf) {
+      const len = Math.floor(ctx.sampleRate * 0.08);
+      this.noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = this.noiseBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+    }
+    const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = this.noiseBuf;
+    f.type = 'highpass'; f.frequency.value = 6000;
+    g.gain.value = vol;
+    src.connect(f).connect(g).connect(this.out);
+    src.start(t);
+  },
+  // Fmaj7 · Dm7 · Gm7 · C7, two bars each... then a little turnaround on the last time round.
+  CHORDS: [[41, [57, 60, 64, 67]], [38, [57, 60, 62, 65]], [43, [58, 62, 65, 69]], [36, [58, 62, 64, 67]],
+           [41, [57, 60, 64, 67]], [45, [57, 60, 64, 67]], [43, [58, 62, 65, 69]], [36, [58, 62, 64, 69]]],
+  // The tune: 16 bars of 8 eighth notes (0 = rest).
+  TUNE: [
+    [72, 0, 69, 0, 72, 74, 0, 0], [77, 0, 74, 0, 72, 0, 69, 0], [70, 0, 74, 0, 77, 0, 74, 72], [76, 0, 0, 72, 0, 0, 0, 0],
+    [72, 0, 69, 0, 72, 74, 0, 77], [76, 0, 72, 0, 69, 0, 0, 0], [70, 0, 72, 74, 0, 77, 0, 74], [72, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 81, 79, 77, 0, 76, 77], [74, 0, 0, 72, 74, 0, 77, 0], [79, 0, 77, 74, 70, 0, 74, 0], [72, 0, 76, 0, 79, 0, 0, 0],
+    [0, 0, 81, 79, 77, 0, 76, 74], [72, 0, 0, 69, 72, 0, 76, 0], [74, 0, 70, 0, 67, 0, 70, 0], [72, 0, 0, 0, 0, 0, 0, 0],
+  ],
+  play(step, t) {
+    const bar = Math.floor(step / 8), i = step % 8, beat = 60 / (this.bpm * (this.fast ? 1.12 : 1)) / 2;
+    const [root, chord] = this.CHORDS[bar % 8];
+    // bass: root, fifth, root, fifth (the bossa "boom ... ba-boom")
+    if (i === 0 || i === 4) this.note(root, t, beat * 2.6, { type: 'triangle', vol: 0.22 });
+    if (i === 3 || i === 7) this.note(root + 7, t, beat * 1.2, { type: 'triangle', vol: 0.15 });
+    // soft electric piano chords on the off-beats
+    const comp = bar % 2 ? [2, 5] : [0, 3, 6];
+    if (comp.includes(i)) chord.forEach((m, k) => {
+      this.note(m, t + k * 0.008, beat * 1.6, { vol: 0.035, attack: 0.012 });
+      this.note(m + 12, t + k * 0.008, beat * 0.8, { type: 'triangle', vol: 0.008, detune: 6 });
+    });
+    // the tune, on a vibraphone-ish bell
+    const m = this.TUNE[bar % 16][i];
+    if (m) { this.note(m, t, beat * 3.2, { vol: 0.07, attack: 0.006 }); this.note(m + 12, t, beat * 1.2, { vol: 0.012, detune: 4 }); }
+    // brushed shaker on every eighth, a soft rim click on the bossa spots
+    this.shaker(t, i % 2 ? 0.05 : 0.09);
+    if ((bar % 2 === 0 && (i === 0 || i === 3 || i === 6)) || (bar % 2 === 1 && (i === 2 || i === 4))) this.note(84, t, 0.04, { type: 'square', vol: 0.012 });
+  },
+};
+
+function addMusicButton(scene, x, y) {
+  const b = addButton(scene, x, y, 64, 58, '🎵', {
+    size: 26,
+    onClick: () => { Music.setOn(!Music.on); b.label.setAlpha(Music.on ? 1 : 0.3); },
+  });
+  b.label.setAlpha(Music.on ? 1 : 0.3);
+  return b;
+}
+
 function addMuteButton(scene, x, y) {
   const b = addButton(scene, x, y, 64, 58, Sfx.muted ? '🔇' : '🔊', {
     size: 26,
