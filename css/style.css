@@ -334,9 +334,18 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 
 /* the fabric layer under the board */
 .art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.board.has-art .cell { background: transparent !important; }
-.board.has-art .cell .v { text-shadow: 0 0 2px #fff, 0 0 4px #fff, 0 0 7px #fff, 0 0 10px #fff; }
-.board.has-art .notes span { text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff; font-weight: 600; color: var(--ink); }
+/* Board look (menu button, saved as bento.board):
+   plain (default): pastel cage colours, the fabric is hidden until you finish;
+   faded: very faint fabric; bright: full fabric. */
+.art { transition: opacity 1.2s ease 0.9s; }
+body.board-plain .art { opacity: 0; }
+body.board-plain .board.stitched .art { opacity: 1; } /* the reward: the whole quilt appears */
+.cell { transition: background-color 1.2s ease 0.9s; }
+body:not(.board-plain) .board.has-art .cell,
+.board.has-art.stitched .cell { background-color: transparent !important; }
+body:not(.board-plain) .board.has-art .cell .v,
+.board.stitched .cell .v { text-shadow: 0 0 2px #fff, 0 0 4px #fff, 0 0 7px #fff, 0 0 10px #fff; }
+body:not(.board-plain) .board.has-art .notes span { text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff; font-weight: 600; color: var(--ink); }
 
 /* a quilted frame with a stitched binding */
 .board-wrap {
@@ -354,8 +363,8 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .board { border-radius: 6px; }
 
 /* running-stitch cage borders */
-.cages path { stroke: #fff; stroke-width: 2.8; stroke-dasharray: 7 5; opacity: 1; filter: drop-shadow(0 1.2px 0 rgba(74, 53, 64, 0.55)); }
-.cages path.active { stroke: var(--lacquer); stroke-dasharray: 7 5; stroke-width: 3; filter: drop-shadow(0 1px 0 #fff); }
+/* cage borders stay the clear dark dashes from the first version, in every board look */
+body:not(.board-plain) .cages path { filter: drop-shadow(0 0 1.5px #fff); }
 
 /* fabric-tag cage sums */
 .cell .sum {
@@ -408,13 +417,13 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- the finish: the quilt stitches itself together ---------- */
 .board.stitched .cages path {
-  stroke-dasharray: 7 5;
+  stroke-dasharray: 5 4;
   animation: sew 1s ease-out var(--d) both;
 }
 @keyframes sew {
   0% { stroke-dashoffset: 72; stroke: var(--lacquer); stroke-width: 4; }
   70% { stroke: var(--lacquer); }
-  100% { stroke-dashoffset: 0; stroke: #fff; stroke-width: 2.8; }
+  100% { stroke-dashoffset: 0; }
 }
 .board.stitched .patch {
   transform-box: fill-box; transform-origin: center;
@@ -460,7 +469,8 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 /* calm fabrics (default): a linen wash softens the prints under the numbers.
    Bright fabrics shows them at full strength; finishing a puzzle lifts the wash as a reward. */
 .art .wash { fill: #fffaf3; opacity: 0.5; transition: opacity 1.2s ease 1s; pointer-events: none; }
-body.bright-fabrics .art .wash { opacity: 0.1; }
+body.board-faded .art .wash { opacity: 0.6; }
+body.board-bright .art .wash { opacity: 0.1; }
 .board.stitched .art .wash { opacity: 0.08; }
 .menu-foot { flex-wrap: wrap; }
 /* highlights that show up clearly over fabric: a soft butter tint for the row, column and box,

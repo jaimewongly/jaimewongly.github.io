@@ -508,14 +508,20 @@
     $("howOverlay").addEventListener("click", (e) => { if (e.target.id === "howOverlay") $("howOverlay").classList.add("hidden"); });
     $("soundBtn").onclick = toggleSound;
     $("soundBtnMenu").onclick = toggleSound;
-    // calm fabrics (the default) wash the board's prints down so numbers always read clearly
-    const showFabric = () => {
-      const bright = store.get("fabric", "calm") === "bright";
-      document.body.classList.toggle("bright-fabrics", bright);
-      $("fabricBtn").textContent = "Fabrics: " + (bright ? "bright" : "calm");
+    // board look: plain pastel (default), faded fabric or bright fabric; the quilt shows in full when you finish
+    const LOOKS = ["plain", "faded", "bright"], LOOK_NAMES = { plain: "plain", faded: "faded fabric", bright: "bright fabric" };
+    const showLook = () => {
+      let look = store.get("board", "plain");
+      if (!LOOKS.includes(look)) look = "plain";
+      LOOKS.forEach((l) => document.body.classList.toggle("board-" + l, l === look));
+      $("boardBtn").textContent = "Board: " + LOOK_NAMES[look];
     };
-    $("fabricBtn").onclick = () => { store.set("fabric", store.get("fabric", "calm") === "bright" ? "calm" : "bright"); showFabric(); };
-    showFabric();
+    $("boardBtn").onclick = () => {
+      const look = store.get("board", "plain");
+      store.set("board", LOOKS[(LOOKS.indexOf(look) + 1) % LOOKS.length]);
+      showLook();
+    };
+    showLook();
     $("soundBtn").textContent = Sound.on ? "🔊" : "🔈";
     $("soundBtnMenu").textContent = "Sound: " + (Sound.on ? "on" : "off");
     window.addEventListener("pagehide", save);

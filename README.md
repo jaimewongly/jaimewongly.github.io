@@ -1,8 +1,8 @@
 # Patchwork Sums
 
-A cozy Killer Sudoku game for the browser. Every cage is a patch of fabric (gingham, florals,
-little hearts, stripes and plaid) sewn to its neighbours with a running stitch, and the cage
-sums are tiny fabric tags. There are five fabrics, from easy to heirloom-hard:
+A cozy Killer Sudoku game for the browser. Each cage is a patch in a soft
+pastel colour, the cage sums are tiny fabric tags, and finishing a puzzle reveals the whole quilt
+(gingham, florals, little hearts, stripes and plaid). There are five fabrics, from easy to heirloom-hard:
 
 | Fabric | Difficulty |
 | --- | --- |
@@ -15,17 +15,18 @@ sums are tiny fabric tags. There are five fabrics, from easy to heirloom-hard:
 Every fabric from Calico up has **no givens**: the grid starts empty and there are no
 one-square cages, only cage sums. Grand Quilt is the hardest grade the generator makes.
 
-When you finish, the quilt stitches itself together: a stitch runs along every cage, the patches
-puff up in a wave, and the spool mascot does a little dance.
+When you finish, the quilt stitches itself together: a stitch runs along every cage, the fabric
+appears and puffs up in a wave, and the spool mascot does a little dance.
 
-The game was first called *Bento Sums*, which is why it lives at `bento-sums`.
+While you play, the board is plain pastel so the numbers are easy to read; the full quilt is
+revealed when you finish. The menu's **Board** button switches to faded or bright fabric instead.
 
 **Play it here: https://jaimewongly.github.io/bento-sums/**
 
 ## How to play
 
 - Fill the grid so every row, column and 3×3 box has the numbers 1 to 9 once each.
-- The stitched patches are **cages**. The small number in a cage's corner is what its numbers add up to,
+- The dotted patches are **cages**. The small number in a cage's corner is what its numbers add up to,
   and a number can't repeat inside a cage.
 - Every row, column and box adds up to 45, which is the key trick for the harder fabrics.
 - **Notes** mode pencils in small maybe-numbers. Placing a number tidies that number out of the notes
