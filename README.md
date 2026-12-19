@@ -46,12 +46,12 @@ Then open http://127.0.0.1:8765. GitHub Pages works as it is.
 | `js/board.js` | The dice, rolling boards, and the solver |
 | `js/game.js` | Game flow, swipe/tap/keyboard input, scoring, results |
 | `words/common.txt` | 43,721 counted words (185 KB, about 70 KB gzipped) |
-| `words/rare.txt` | 140,641 rare-tier words (650 KB, loaded alongside) |
+| `words/rare.txt` | 72,241 rare-tier words (365 KB, loaded alongside) |
 | `custom-words.txt` | **Jaime's tweak list**: see below |
 | `tools/build_dictionary.py` | Rebuilds `words/` from the source lists and prints the spot-check |
 | `tools/design_dice.py` | Designs the dice and simulates boards |
 | `tools/fetch_wordlists.sh` | Downloads the source lists into `wordlists-raw/` (not committed) |
-| `tools/blocklist-slurs.txt`, `tools/demote.txt` | Hand-made filter lists |
+| `tools/blocklist-slurs.txt`, `tools/not-words.txt`, `tools/demote.txt` | Hand-made filter lists |
 
 The word files are *front-coded* to keep them small. Each line starts with
 one character saying how many letters the word shares with the word before
@@ -77,7 +77,6 @@ enough. There's no need to rebuild. The build script applies it as well.
   without fee, provided that the above copyright notice appears in all copies".
   The copyright notice is Copyright 2000-2018 by Kevin Atkinson; its sub-sources are listed in its
   `Copyright` file, which includes 12dicts by Alan Beale (public domain). http://wordlist.aspell.net/
-- **ENABLE** (Enhanced North American Benchmark Lexicon), which is public domain.
 
 **Tiers**
 
@@ -86,8 +85,12 @@ enough. There's no need to rebuild. The build script applies it as well.
   geese, slept*). Size 50 was tried, but it adds words like *manumit,
   howdah, mullion*, which would feel unfair in the missed list, so it went
   into the rare tier.
-- **Rare (💎):** all of ENABLE, plus SCOWL up to size 70, plus British,
-  Canadian and Australian spellings (*colour*, *centre*). Words in
+- **Rare (💎):** SCOWL sizes 50–70, plus British, Canadian and Australian
+  spellings (*colour*, *centre*). It keeps everyday extras like *cheesy,
+  sushi, latte, podcast*.
+  - The ENABLE Scrabble list was used here at first, but it added about
+    67,000 very obscure words (*abamp, furcraeas, hyoscyamines*), so it was
+    dropped. Words in
   `tools/demote.txt` (letter plurals like *mys* and *pis*, and old words like
   *thy* and *wot*) are moved here as well.
 
@@ -95,6 +98,9 @@ enough. There's no need to rebuild. The build script applies it as well.
 
 - Proper nouns, because SCOWL keeps capitalised words in separate files.
 - Abbreviations, contractions, possessives and accented words.
+- Abbreviation-like entries that slip into SCOWL's lower-case lists (*csc,
+  ssh, pwn...*), listed in `tools/not-words.txt`. I checked every
+  3-letter rare word and every rare word without a vowel by hand.
 - Slurs and hateful terms, listed by hand in `tools/blocklist-slurs.txt`
   (plus their -s/-es forms). They are blocked in both tiers.
 - **Ordinary swearing is allowed on purpose** (Jaime's call: most people
@@ -115,7 +121,9 @@ enough. There's no need to rebuild. The build script applies it as well.
 - **30 obscure Scrabble words that must NOT count:** *zax cwm xyst aalii jeu eft
   ort ens tae ers ais ani obe oca ope pya rya sei tav udo vug wyn yod zek kue
   kab haj ulu zoa ait*.
-  - **30/30 stay out of the common tier.** All 30 are still accepted as rare 💎 words.
+  - **30/30 stay out of the common tier.** Since ENABLE was dropped, most
+    are not accepted at all. A few (*cwm, eft, ort, udo, yod, haj...*) are
+    still accepted as rare 💎 words.
 
 ## The dice
 

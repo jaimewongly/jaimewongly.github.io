@@ -1,0 +1,13 @@
+# Entries in SCOWL that are really abbreviations, symbols or tech jargon,
+# not words. Removed from both tiers. One per line, exact forms.
+aeq
+csc
+csch
+dkl
+hhd
+ssh
+ert
+pwn
+pwns
+pwned
+pwning

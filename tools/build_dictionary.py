@@ -5,8 +5,8 @@ Usage (from the repo root):
 
 Reads:
   wordlists-raw/scowl/scowl-2020.12.07/final/   (SCOWL, run tools/fetch_wordlists.sh)
-  wordlists-raw/enable1.txt                      (ENABLE, public domain)
-  tools/blocklist-slurs.txt, tools/demote.txt, custom-words.txt
+  tools/blocklist-slurs.txt, tools/not-words.txt, tools/demote.txt,
+  custom-words.txt
 
 Writes:
   words/common.txt  - "counted" words: they score and show up as missed words
@@ -117,10 +117,10 @@ def main():
     blocked = blocked_words()
     common = read_scowl(COMMON_CATS, COMMON_LEVELS)
     rare = read_scowl(RARE_CATS, RARE_LEVELS)
-    with open(os.path.join(RAW, "enable1.txt"), encoding="ascii") as f:
-        rare |= {w.strip() for w in f if playable(w.strip())}
     custom_add, custom_remove = read_custom()
     demote = set(read_lines(os.path.join(ROOT, "tools", "demote.txt")))
+    not_words = set(read_lines(os.path.join(ROOT, "tools", "not-words.txt")))
+    blocked |= not_words
     common = (common | custom_add) - blocked - custom_remove - demote
     rare = (rare | demote) - common - blocked - custom_remove
 

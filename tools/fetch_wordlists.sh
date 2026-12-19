@@ -6,4 +6,3 @@ mkdir -p wordlists-raw/scowl
 cd wordlists-raw
 curl -sSL -o scowl.tar.gz "https://downloads.sourceforge.net/project/wordlist/SCOWL/2020.12.07/scowl-2020.12.07.tar.gz"
 tar xzf scowl.tar.gz -C scowl
-curl -sSL -o enable1.txt "https://raw.githubusercontent.com/dolph/dictionary/master/enable1.txt"

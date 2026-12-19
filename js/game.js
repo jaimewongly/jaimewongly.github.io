@@ -185,15 +185,13 @@
     ui.score.textContent = state.score;
     ui.count.textContent = state.found.size;
     const li = addFoundItem(ui.found, word, pts, rare, true);
-    li.style.setProperty("--spine", SPINES[state.found.size % SPINES.length]);
     if (!reducedMotion.matches) li.classList.add("new");
     celebrate(path, word.length);
     const praise = PRAISE[Math.min(word.length, 8)] || "";
     note(rare ? "good rare" : "good", `${rare ? "💎 rare " : praise}+${pts}`, word);
   }
 
-  // book-spine colours for the found list, and praise for longer words
-  const SPINES = ["var(--ribbon)", "var(--accent)", "var(--honey)", "var(--teal)"];
+  // praise for longer words
   const PRAISE = { 6: "Splendid! ", 7: "Marvellous! ", 8: "Magnificent! " };
 
   // found a word: the tiles hop one after another; long words get a sunbeam

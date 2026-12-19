@@ -447,17 +447,14 @@ body { min-height: 100dvh; }
   border-radius: 4px 7px 7px 4px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-left: 5px solid var(--spine, var(--ribbon));
+  border-left: 5px solid var(--wood-dark);   /* one plain book spine; only rare words differ */
   font-size: 0.95rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
-.word-list li:nth-child(4n+1) { --spine: var(--ribbon); }
-.word-list li:nth-child(4n+2) { --spine: var(--accent); }
-.word-list li:nth-child(4n+3) { --spine: var(--honey); }
-.word-list li:nth-child(4n+4) { --spine: var(--teal); }
-.word-list li.rare { --spine: var(--teal); background: #eef6f4; }
+.word-list li.rare { border-left-color: var(--teal); background: #eef6f4; }
+.panel-legend { margin: -4px 0 0; font-size: 0.8rem; color: var(--muted); }
 .word-list .pts { color: var(--muted); font-size: 0.78em; margin-left: 4px; font-weight: 700; }
 .word-list li.new { animation: flip 360ms ease-out backwards; transform-origin: left center; }
 @keyframes flip {
@@ -498,8 +495,7 @@ body { min-height: 100dvh; }
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 6px 14px rgba(90, 60, 25, 0.12);
   font-family: var(--typewriter-font);
   color: #2f2a33;
-  transform: rotate(-0.8deg);
-  text-align: left;
+  text-align: left;              /* drawn straight: rotated cards made jaggy lines */
 }
 .card-head { border-bottom: 2px solid var(--ribbon); padding-bottom: 6px; }
 .card-lib { font-size: 0.95rem; letter-spacing: 0.08em; text-transform: uppercase; }
@@ -535,26 +531,29 @@ body { min-height: 100dvh; }
   to { transform: rotate(7deg) scale(1); opacity: 0.85; }
 }
 
-/* the ruled "date due" table */
+/* the ruled "date due" table. Columns are in rem so the small header and
+   the rows line up, and the red rules sit in the gaps, clear of the text. */
 .due-head, .due-list li {
+  --c1: 5.6rem;
+  --c3: 3rem;
+  --rule: rgba(158, 47, 54, 0.5);
   display: grid;
-  grid-template-columns: 5.4em 1fr 3.2em;
+  grid-template-columns: var(--c1) 1fr var(--c3);
+  background-image:
+    linear-gradient(var(--rule), var(--rule)),
+    linear-gradient(var(--rule), var(--rule));
+  background-size: 1px 100%, 1px 100%;
+  background-position: calc(var(--c1) - 5px) 0, calc(100% - var(--c3) + 2px) 0;
+  background-repeat: no-repeat;
 }
 .due-head {
   margin-top: 14px;
   font-size: 0.64rem;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #8a7d6a;
   border-bottom: 3px double var(--ribbon);
   padding-bottom: 2px;
-}
-/* red column rules, drawn full height on every row */
-.due-head, .due-list li {
-  --rule: rgba(158, 47, 54, 0.45);
-  background-image:
-    linear-gradient(90deg, transparent calc(5.4em - 6px), var(--rule) calc(5.4em - 6px), var(--rule) calc(5.4em - 5px), transparent calc(5.4em - 5px)),
-    linear-gradient(90deg, transparent calc(100% - 3.2em), var(--rule) calc(100% - 3.2em), var(--rule) calc(100% - 3.2em + 1px), transparent calc(100% - 3.2em + 1px));
 }
 .due-head > span:nth-child(2), .due-list li > span:nth-child(2) { padding-left: 4px; }
 .due-head > span:nth-child(3), .due-list li > span:nth-child(3) { text-align: right; padding-right: 2px; }
@@ -637,12 +636,7 @@ body { min-height: 100dvh; }
   .book { padding: 16px 12px 0; }
   .card { padding: 14px 12px 90px; transform: none; }
   .slip-stamp { position: static; display: inline-block; margin-top: 10px; transform: rotate(-4deg); animation: none; }
-  .due-head, .due-list li {
-    grid-template-columns: 4.8em 1fr 2.8em;
-    background-image:
-      linear-gradient(90deg, transparent calc(4.8em - 6px), var(--rule) calc(4.8em - 6px), var(--rule) calc(4.8em - 5px), transparent calc(4.8em - 5px)),
-      linear-gradient(90deg, transparent calc(100% - 2.8em), var(--rule) calc(100% - 2.8em), var(--rule) calc(100% - 2.8em + 1px), transparent calc(100% - 2.8em + 1px));
-  }
+  .due-head, .due-list li { --c1: 5rem; --c3: 2.6rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
