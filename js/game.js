@@ -217,8 +217,9 @@
     cells.forEach((d, i) => {
       d.classList.toggle("sea", grid[i] === SEA);
       d.classList.toggle("dot", grid[i] === DOT && !P.clueAt[i]);
-      d.classList.toggle("bad", checks && a.bad.has(i));
-      d.classList.toggle("done", a.done.has(i) && !(checks && a.bad.has(i)));
+      // once solved, every island is complete, even ones left without dots
+      d.classList.toggle("bad", !won && checks && a.bad.has(i));
+      d.classList.toggle("done", won ? P.clueAt[i] > 0 : a.done.has(i) && !(checks && a.bad.has(i)));
     });
     $("#undo-btn").disabled = !undo.length || won;
     $("#redo-btn").disabled = !redo.length || won;
@@ -411,7 +412,8 @@
     const isLand = (i) => i >= 0 && P.sol[i] !== SEA;
     const landAt = (r, c) => r >= 0 && c >= 0 && r < P.h && c < P.w && isLand(r * P.w + c);
     cells.forEach((d, i) => {
-      d.classList.remove("bad", "hint", "dot", "done");
+      d.classList.remove("bad", "hint", "dot");
+      d.classList.toggle("done", P.clueAt[i] > 0);
       const r = Math.floor(i / P.w), c = i % P.w;
       if (P.sol[i] === SEA) {
         d.classList.add("sea");
