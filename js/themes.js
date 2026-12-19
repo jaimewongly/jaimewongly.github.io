@@ -50,122 +50,150 @@
   }
 
   // ---------- fishies ----------
+  // Each fish has a fish-shaped body (rounded head on the right, tapering to the tail on the left),
+  // set by its length (len) and half-height (h), plus fins and a tail that suit the species.
+  const TAIL_LEN = { fan: 22, bigfan: 28, fork: 20, small: 13, flowing: 26, betta: 32 };
   function fishSVG(o, uid) {
-    const cx = 56, cy = 50;
-    const rx = o.shape === "round" ? 27 : o.shape === "tall" ? 25 : 30;
-    const ry = o.shape === "round" ? 25 : o.shape === "tall" ? 25 : 20;
+    const cy = 50, L = o.len, H = o.h;
+    const tl = TAIL_LEN[o.tail];
+    const hx = 50 + (L + tl) / 2, tx = hx - L;          // head tip, tail root
+    const th = H * (o.root || 0.26);                     // body thickness where the tail joins
+    const cx = tx + L * 0.55, rx = L / 2, ry = H;        // rough centre, for patterns
     const line = o.line || shade(o.body, -0.38);
-    const fin = o.fin, finLine = shade(fin, -0.35);
-    const tailC = o.tailColor || fin, tailLine = shade(tailC, -0.35);
-    const left = cx - rx + 3;
+    const fin = o.fin, finLine = o.finLine || shade(fin, -0.35);
+    const tailC = o.tailColor || fin, tailLine = o.finLine || shade(tailC, -0.35);
+    const sw = 'stroke-width="2.1" stroke-linejoin="round"';
+    const f = (n) => n.toFixed(1);
     let s = "";
-    const sw = 'stroke-width="2.2" stroke-linejoin="round"';
+
+    const body = `M${f(tx)} ${f(cy - th)} C${f(tx + L * 0.28)} ${f(cy - H * 1.08)} ${f(hx - L * 0.2)} ${f(cy - H * 1.02)} ${f(hx)} ${f(cy + H * 0.06)}` +
+      ` C${f(hx - L * 0.16)} ${f(cy + H * 1.0)} ${f(tx + L * 0.3)} ${f(cy + H * 1.04)} ${f(tx)} ${f(cy + th)} Z`;
 
     // tail
+    const a = tx + 3;
     const tails = {
-      fan: `M${left} ${cy} L${left - 20} ${cy - 17} Q${left - 27} ${cy} ${left - 20} ${cy + 17} Z`,
-      fork: `M${left} ${cy} L${left - 21} ${cy - 19} L${left - 13} ${cy} L${left - 21} ${cy + 19} Z`,
-      small: `M${left} ${cy} L${left - 13} ${cy - 10} Q${left - 16} ${cy} ${left - 13} ${cy + 10} Z`,
-      flowing: `M${left + 2} ${cy} C${left - 12} ${cy - 20} ${left - 28} ${cy - 26} ${left - 26} ${cy - 10} C${left - 24} ${cy - 3} ${left - 20} ${cy} ${left - 25} ${cy + 9} C${left - 28} ${cy + 26} ${left - 12} ${cy + 20} ${left + 2} ${cy} Z`,
-      betta: `M${left + 3} ${cy} C${left - 12} ${cy - 30} ${left - 34} ${cy - 36} ${left - 32} ${cy - 12} C${left - 31} ${cy - 4} ${left - 26} ${cy} ${left - 32} ${cy + 12} C${left - 34} ${cy + 36} ${left - 12} ${cy + 30} ${left + 3} ${cy} Z`,
+      fan: `M${a} ${cy} C${a - 8} ${cy - 6} ${a - 18} ${cy - 18} ${a - 22} ${cy - 15} Q${a - 26} ${cy} ${a - 22} ${cy + 15} C${a - 18} ${cy + 18} ${a - 8} ${cy + 6} ${a} ${cy} Z`,
+      bigfan: `M${a} ${cy} C${a - 8} ${cy - 8} ${a - 22} ${cy - 24} ${a - 28} ${cy - 18} Q${a - 33} ${cy} ${a - 28} ${cy + 18} C${a - 22} ${cy + 24} ${a - 8} ${cy + 8} ${a} ${cy} Z`,
+      fork: `M${a} ${cy} C${a - 6} ${cy - 6} ${a - 14} ${cy - 16} ${a - 21} ${cy - 18} Q${a - 15} ${cy - 6} ${a - 12} ${cy} Q${a - 15} ${cy + 6} ${a - 21} ${cy + 18} C${a - 14} ${cy + 16} ${a - 6} ${cy + 6} ${a} ${cy} Z`,
+      small: `M${a} ${cy} L${a - 12} ${cy - 9} Q${a - 15} ${cy} ${a - 12} ${cy + 9} Z`,
+      flowing: `M${a} ${cy} C${a - 12} ${cy - 18} ${a - 26} ${cy - 26} ${a - 26} ${cy - 11} C${a - 24} ${cy - 4} ${a - 19} ${cy} ${a - 24} ${cy + 9} C${a - 26} ${cy + 26} ${a - 12} ${cy + 18} ${a} ${cy} Z`,
+      betta: `M${a} ${cy} C${a - 10} ${cy - 28} ${a - 32} ${cy - 34} ${a - 32} ${cy - 12} C${a - 31} ${cy - 4} ${a - 26} ${cy} ${a - 32} ${cy + 12} C${a - 32} ${cy + 34} ${a - 10} ${cy + 28} ${a} ${cy} Z`,
     };
     s += `<path d="${tails[o.tail]}" fill="${tailC}" stroke="${tailLine}" ${sw}/>`;
-    if (o.tail === "betta" || o.tail === "flowing") {
-      for (const k of [-14, -5, 5, 14]) s += `<path d="M${left} ${cy} Q${left - 14} ${cy + k} ${left - 22} ${cy + k * 1.5}" stroke="${tailLine}" stroke-width="1.1" fill="none" opacity=".45"/>`;
+    if (["betta", "flowing", "bigfan"].includes(o.tail)) {
+      for (const k of [-13, -5, 5, 13]) s += `<path d="M${a} ${cy} Q${a - 13} ${cy + k} ${a - 21} ${cy + k * 1.5}" stroke="${tailLine}" stroke-width="1.1" fill="none" opacity=".45"/>`;
     }
-    // fins on top/bottom
-    const top = cy - ry;
-    if (o.shape === "tall" || o.longFins) {
-      s += `<path d="M${cx - 12} ${top + 5} C${cx - 10} ${top - 24} ${cx + 2} ${top - 30} ${cx + 14} ${top + 4} Z" fill="${fin}" stroke="${finLine}" ${sw}/>`;
-      s += `<path d="M${cx - 12} ${cy + ry - 5} C${cx - 10} ${cy + ry + 24} ${cx + 2} ${cy + ry + 30} ${cx + 12} ${cy + ry - 4} Z" fill="${fin}" stroke="${finLine}" ${sw}/>`;
-    } else if (!o.fry) {
-      s += `<path d="M${cx - 12} ${top + 4} Q${cx - 2} ${top - 14} ${cx + 12} ${top + 3} Z" fill="${fin}" stroke="${finLine}" ${sw}/>`;
-      s += `<path d="M${cx - 6} ${cy + ry - 3} Q${cx} ${cy + ry + 8} ${cx + 8} ${cy + ry - 3} Z" fill="${fin}" stroke="${finLine}" ${sw}/>`;
+
+    // top fin (s = 1) and bottom fin (s = -1); Y(k) is k units outside the body edge
+    const finPath = (type, sg) => {
+      const Y = (k) => f(cy - sg * (H + k));
+      const front = hx - L * 0.38, back = tx + L * 0.3;
+      switch (type) {
+        case "tri": return `M${f(front)} ${Y(-5)} Q${f(front - 3)} ${Y(8)} ${f(back - 3)} ${Y(11)} L${f(back)} ${Y(-5)} Z`;
+        case "round": return `M${f(front)} ${Y(-5)} C${f(front - 2)} ${Y(13)} ${f(back - 4)} ${Y(13)} ${f(back - 3)} ${Y(-5)} Z`;
+        case "small": return `M${f(cx + 4)} ${Y(-4)} Q${f(cx)} ${Y(7)} ${f(cx - 8)} ${Y(5)} L${f(cx - 8)} ${Y(-4)} Z`;
+        case "long": return `M${f(hx - L * 0.3)} ${Y(-5)} C${f(hx - L * 0.38)} ${Y(5)} ${f(tx + 8)} ${Y(5)} ${f(tx + 2)} ${Y(-H * 0.6)} Z`;
+        case "tall": return `M${f(cx + 5)} ${Y(-5)} C${f(cx + 2)} ${Y(10)} ${f(cx - 8)} ${Y(19)} ${f(tx - 3)} ${Y(21)} C${f(tx + 3)} ${Y(10)} ${f(cx - 12)} ${Y(1)} ${f(cx - 14)} ${Y(-5)} Z`;
+        case "flow": return `M${f(cx + 8)} ${Y(-5)} C${f(cx + 2)} ${Y(14)} ${f(tx - 4)} ${Y(22)} ${f(tx - 14)} ${Y(14)} C${f(tx - 6)} ${Y(6)} ${f(tx)} ${Y(-2)} ${f(tx + 4)} ${Y(-6)} Z`;
+        default: return "";
+      }
+    };
+    for (const [type, sg] of [[o.top, 1], [o.bottom, -1]]) {
+      const d = type && finPath(type, sg);
+      if (d) s += `<path d="${d}" fill="${fin}" stroke="${finLine}" ${sw}/>`;
     }
     // puffer spikes
     if (o.spikes) {
       for (let i = 0; i < 14; i++) {
-        const a = (i / 14) * Math.PI * 2 + 0.2;
-        if (Math.cos(a) < -0.75) continue; // leave room for the tail
-        const bx = cx + Math.cos(a) * rx, by = cy + Math.sin(a) * ry;
-        const tx = cx + Math.cos(a) * (rx + 6), ty = cy + Math.sin(a) * (ry + 6);
-        const px = -Math.sin(a) * 2.6, py = Math.cos(a) * 2.6;
-        s += `<path d="M${(bx + px).toFixed(1)} ${(by + py).toFixed(1)} L${tx.toFixed(1)} ${ty.toFixed(1)} L${(bx - px).toFixed(1)} ${(by - py).toFixed(1)} Z" fill="${shade(o.body, -0.15)}" stroke="${line}" stroke-width="1.2" stroke-linejoin="round"/>`;
+        const an = (i / 14) * Math.PI * 2 + 0.2;
+        if (Math.cos(an) < -0.7) continue;
+        const bx = cx + Math.cos(an) * rx * 0.95, by = cy + Math.sin(an) * ry * 0.95;
+        const tx2 = cx + Math.cos(an) * (rx + 6), ty = cy + Math.sin(an) * (ry + 6);
+        const px = -Math.sin(an) * 2.6, py = Math.cos(an) * 2.6;
+        s += `<path d="M${f(bx + px)} ${f(by + py)} L${f(tx2)} ${f(ty)} L${f(bx - px)} ${f(by - py)} Z" fill="${shade(o.body, -0.15)}" stroke="${line}" stroke-width="1.2" stroke-linejoin="round"/>`;
       }
     }
-    // body + pattern clipped inside it
+
+    // body, with its pattern clipped inside
     const clip = "b" + uid;
-    s += `<defs><clipPath id="${clip}"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/></clipPath></defs>`;
-    s += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${o.body}" ${o.fry ? 'opacity=".92"' : ""}/>`;
+    s += `<defs><clipPath id="${clip}"><path d="${body}"/></clipPath></defs>`;
+    s += `<path d="${body}" fill="${o.body}"/>`;
     let p = "";
-    if (o.belly) p += `<ellipse cx="${cx + 2}" cy="${cy + ry * 0.62}" rx="${rx * 0.85}" ry="${ry * 0.55}" fill="${o.belly}"/>`;
-    else p += `<ellipse cx="${cx + 2}" cy="${cy + ry * 0.7}" rx="${rx * 0.8}" ry="${ry * 0.5}" fill="#fff" opacity=".28"/>`;
+    if (o.belly) p += `<ellipse cx="${f(cx + 2)}" cy="${f(cy + H * 0.7)}" rx="${f(rx)}" ry="${f(H * 0.55)}" fill="${o.belly}"/>`;
+    else p += `<ellipse cx="${f(cx + 2)}" cy="${f(cy + H * 0.8)}" rx="${f(rx * 0.9)}" ry="${f(H * 0.5)}" fill="#fff" opacity=".28"/>`;
     const pat = o.pattern;
     if (pat === "neon") {
-      p += `<rect x="${cx - rx}" y="${cy + 1}" width="${rx * 1.45}" height="7" fill="#ff4f6d"/>`;
-      p += `<rect x="${cx - rx}" y="${cy - 5}" width="${rx * 2}" height="5" fill="#3df2ff"/>`;
+      p += `<rect x="${f(tx)}" y="${cy + 1}" width="${f(L * 0.62)}" height="${f(H * 0.5)}" fill="#ff4f6d"/>`;
+      p += `<rect x="${f(tx)}" y="${f(cy - H * 0.38)}" width="${f(L)}" height="${f(H * 0.36)}" fill="#3df2ff"/>`;
     } else if (pat === "clown") {
-      for (const [x, w] of [[cx - 15, 8], [cx + 8, 7]]) p += `<rect x="${x}" y="${cy - ry}" width="${w}" height="${ry * 2}" rx="3" fill="#fff" stroke="#2b2b2b" stroke-width="1.6"/>`;
+      for (const [x, w] of [[hx - L * 0.34, 7], [cx - L * 0.12, 8], [tx + 1, 5]]) p += `<rect x="${f(x)}" y="${cy - H - 2}" width="${w}" height="${H * 2 + 4}" rx="3" fill="#fff" stroke="#2b2b2b" stroke-width="1.6"/>`;
     } else if (pat === "tang") {
-      p += `<path d="M${cx - 24} ${cy - 2} Q${cx - 2} ${cy - 20} ${cx + 22} ${cy - 6} Q${cx + 4} ${cy - 2} ${cx - 6} ${cy + 8} Q${cx - 16} ${cy + 4} ${cx - 24} ${cy - 2} Z" fill="#1b2f6b"/>`;
+      p += `<path d="M${f(tx + 2)} ${cy - 2} Q${f(cx - 4)} ${f(cy - H * 0.95)} ${f(hx - L * 0.22)} ${f(cy - H * 0.35)} Q${f(cx)} ${f(cy - H * 0.1)} ${f(cx - 8)} ${f(cy + H * 0.45)} Q${f(tx + 10)} ${cy + 2} ${f(tx + 2)} ${cy - 2} Z" fill="#1b2f6b"/>`;
     } else if (pat === "spots") {
-      for (const [x, y, r] of [[cx - 12, cy - 12, 3], [cx + 2, cy - 16, 2.6], [cx - 4, cy - 4, 2.2], [cx - 18, cy + 2, 2.4], [cx + 8, cy - 6, 2], [cx - 10, cy + 10, 2]]) p += `<circle cx="${x}" cy="${y}" r="${r}" fill="${o.spotColor}"/>`;
+      for (const [dx, dy, r] of [[-0.2, -0.55, 3], [0.08, -0.65, 2.6], [-0.05, -0.2, 2.2], [-0.32, 0.05, 2.4], [0.2, -0.3, 2], [-0.18, 0.38, 2]]) p += `<circle cx="${f(cx + dx * L)}" cy="${f(cy + dy * H)}" r="${r}" fill="${o.spotColor}"/>`;
     } else if (pat === "angel") {
-      for (const x of [cx - 14, cx - 2, cx + 10]) p += `<rect x="${x}" y="${cy - ry}" width="4.5" height="${ry * 2}" rx="2" fill="#5d5f86" opacity=".85"/>`;
+      for (const x of [hx - L * 0.36, cx - L * 0.1, tx + L * 0.2]) p += `<rect x="${f(x)}" y="${cy - H - 2}" width="4.5" height="${H * 2 + 4}" rx="2" fill="#5d5f86" opacity=".85"/>`;
     } else if (pat === "koi") {
-      p += `<ellipse cx="${cx - 8}" cy="${cy - 9}" rx="11" ry="8" fill="#f05a28"/><ellipse cx="${cx + 12}" cy="${cy - 12}" rx="7" ry="5" fill="#f05a28"/><ellipse cx="${cx - 20}" cy="${cy + 5}" rx="6" ry="4" fill="#f05a28"/><ellipse cx="${cx + 2}" cy="${cy + 2}" rx="4" ry="3" fill="#2b2b2b" opacity=".8"/>`;
-    } else if (pat === "scales" || pat === "rainbow") {
+      p += `<ellipse cx="${f(cx - 4)}" cy="${f(cy - H * 0.5)}" rx="11" ry="7" fill="#f05a28"/><ellipse cx="${f(hx - L * 0.2)}" cy="${f(cy - H * 0.6)}" rx="6" ry="4.5" fill="#f05a28"/><ellipse cx="${f(tx + 8)}" cy="${f(cy + H * 0.2)}" rx="6" ry="4" fill="#f05a28"/><ellipse cx="${f(cx + 6)}" cy="${f(cy + H * 0.1)}" rx="4" ry="3" fill="#2b2b2b" opacity=".8"/>`;
+    } else if (pat === "scales" || pat === "rainbow" || pat === "stars") {
       const cols = ["#ff7aa8", "#ffb057", "#ffe066", "#7be08a", "#6cc8ff", "#a98bff"];
       let i = 0;
-      for (let y = cy - 16, row = 0; y <= cy + 16; y += 7, row++) {
-        for (let x = cx - 26 + (row % 2) * 4; x <= cx + 8; x += 8) {
-          if (pat === "rainbow") p += `<path d="M${x - 4} ${y} a4 4 0 0 0 8 0 Z" fill="${cols[(i++ + row) % cols.length]}" opacity=".9"/>`;
-          p += `<path d="M${x - 4} ${y} a4 4 0 0 0 8 0" stroke="${pat === "rainbow" ? "#fff" : shade(o.body, 0.45)}" stroke-width="1.3" fill="none" opacity=".75"/>`;
+      for (let y = cy - H + 3, row = 0; y <= cy + H; y += 7, row++) {
+        for (let x = tx + 6 + (row % 2) * 4; x <= hx - L * 0.36; x += 8) {
+          if (pat === "stars") { if ((i++ + row) % 3 === 0) p += star4(x, y, 3.2, "#ffe27a"); continue; }
+          if (pat === "rainbow") p += `<path d="M${f(x - 4)} ${y} a4 4 0 0 0 8 0 Z" fill="${cols[(i++ + row) % cols.length]}" opacity=".9"/>`;
+          p += `<path d="M${f(x - 4)} ${y} a4 4 0 0 0 8 0" stroke="${pat === "rainbow" ? "#fff" : shade(o.body, 0.45)}" stroke-width="1.3" fill="none" opacity=".75"/>`;
         }
       }
     }
+    // gill line behind the eye
+    if (!o.fry) p += `<path d="M${f(hx - L * 0.36)} ${f(cy - H * 0.55)} Q${f(hx - L * 0.29)} ${cy} ${f(hx - L * 0.36)} ${f(cy + H * 0.55)}" stroke="${line}" stroke-width="1.5" fill="none" opacity=".45"/>`;
     s += `<g clip-path="url(#${clip})">${p}</g>`;
-    s += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="${line}" stroke-width="2.4"/>`;
+    s += `<path d="${body}" fill="none" stroke="${line}" stroke-width="2.3" stroke-linejoin="round"/>`;
     if (o.fry) {
-      s += `<circle cx="${cx - 2}" cy="${cy + 9}" r="7" fill="#ffb347" stroke="#e08a2a" stroke-width="1.6"/>`;
-      s += `<path d="M${cx - 22} ${cy} Q${cx - 6} ${cy - 3} ${cx + 8} ${cy - 1}" stroke="${line}" stroke-width="1.2" fill="none" opacity=".5" stroke-dasharray="2 3"/>`;
+      s += `<circle cx="${f(cx - 2)}" cy="${f(cy + H * 0.55)}" r="5.5" fill="#ffb347" stroke="#e08a2a" stroke-width="1.5"/>`;
+      s += `<path d="M${f(tx + 2)} ${cy} Q${f(cx - 4)} ${cy - 2} ${f(hx - L * 0.38)} ${cy - 1}" stroke="${line}" stroke-width="1.2" fill="none" opacity=".5" stroke-dasharray="2 3"/>`;
     }
     // side fin
-    s += `<path d="M${cx + 2} ${cy + 4} Q${cx - 8} ${cy + 6} ${cx - 10} ${cy + 14} Q${cx - 2} ${cy + 14} ${cx + 4} ${cy + 8} Z" fill="${fin}" stroke="${finLine}" stroke-width="1.8" stroke-linejoin="round"/>`;
+    const px0 = hx - L * 0.42, py0 = cy + H * 0.25;
+    s += `<path d="M${f(px0 + 3)} ${f(py0)} Q${f(px0 - 7)} ${f(py0 + 1)} ${f(px0 - 10)} ${f(py0 + 8)} Q${f(px0 - 2)} ${f(py0 + 9)} ${f(px0 + 4)} ${f(py0 + 4)} Z" fill="${fin}" stroke="${finLine}" stroke-width="1.7" stroke-linejoin="round"/>`;
     // face
-    const ex = cx + rx * 0.5, ey = cy - ry * 0.22, er = o.fry ? 10 : 7.2;
-    s += `<circle cx="${ex}" cy="${ey}" r="${er}" fill="#fff" stroke="${line}" stroke-width="1.6"/>`;
-    s += `<circle cx="${ex + er * 0.18}" cy="${ey + er * 0.08}" r="${er * 0.62}" fill="#2a2440"/>`;
-    s += `<circle cx="${ex + er * 0.38}" cy="${ey - er * 0.2}" r="${er * 0.25}" fill="#fff"/>`;
-    s += `<circle cx="${ex - er * 0.05}" cy="${ey + er * 0.35}" r="${er * 0.12}" fill="#fff"/>`;
-    s += `<ellipse cx="${ex - 1}" cy="${cy + ry * 0.42}" rx="4.2" ry="2.6" fill="#ff7fa0" opacity=".55"/>`;
-    const mx = cx + rx - 5, my = cy + ry * 0.2;
-    s += `<path d="M${mx - 3} ${my} q2.5 3 5 0" stroke="#2a2440" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
-    if (o.crown) s += crown(cx + 2, top - 4, 18);
-    // scale the whole fish by its size, centred on the tile
-    let out = `<g transform="translate(51 50) scale(${o.size}) translate(-51 -50)">${s}</g>`;
+    const er = o.fry ? 7.8 : Math.min(7, H * 0.42);
+    const ex = hx - L * 0.2 - (o.fry ? 2 : 0), ey = cy - H * 0.22;
+    s += `<circle cx="${f(ex)}" cy="${f(ey)}" r="${f(er)}" fill="#fff" stroke="${line}" stroke-width="1.5"/>`;
+    s += `<circle cx="${f(ex + er * 0.18)}" cy="${f(ey + er * 0.08)}" r="${f(er * 0.62)}" fill="#2a2440"/>`;
+    s += `<circle cx="${f(ex + er * 0.38)}" cy="${f(ey - er * 0.2)}" r="${f(er * 0.25)}" fill="#fff"/>`;
+    s += `<circle cx="${f(ex - er * 0.05)}" cy="${f(ey + er * 0.35)}" r="${f(er * 0.12)}" fill="#fff"/>`;
+    s += `<ellipse cx="${f(ex - 2)}" cy="${f(cy + H * 0.42)}" rx="3.8" ry="2.3" fill="#ff7fa0" opacity=".55"/>`;
+    const mx = hx - 4, my = cy + H * 0.28;
+    s += `<path d="M${f(mx - 3)} ${f(my)} q2.5 2.8 5 0" stroke="#2a2440" stroke-width="1.7" fill="none" stroke-linecap="round"/>`;
+    if (o.whiskers) s += `<path d="M${f(hx - 2)} ${f(cy + H * 0.35)} q4 4 1 9 M${f(hx - 5)} ${f(cy + H * 0.45)} q2 5 -2 8" stroke="${line}" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
+    if (o.crown) s += crown(ex - 4, cy - H - 1, 16);
+    let out = `<g transform="translate(50 50) scale(${o.size}) translate(-50 -50)">${s}</g>`;
     if (o.bubbles) out += `<circle cx="88" cy="24" r="3.4" fill="none" stroke="#fff" stroke-width="1.6" opacity=".9"/><circle cx="82" cy="14" r="2.2" fill="none" stroke="#fff" stroke-width="1.4" opacity=".8"/>`;
-    if (o.sparkles) out += star4(16, 18, 6, "#fff") + star4(86, 80, 5, "#fff") + star4(84, 22, 4, "#fff8c4") + star4(18, 82, 3.5, "#fff8c4");
+    if (o.sparkles) out += star4(14, 16, 6, "#fff") + star4(86, 82, 5, "#fff") + star4(86, 18, 4, "#fff8c4") + star4(16, 84, 3.5, "#fff8c4");
     return out;
   }
 
   const FISH = [
-    { name: "Tiny Fry", size: 0.6, body: "#fdf1dc", fin: "#f6e0b8", tail: "small", fry: true, bubbles: true, bg: "#e6f8fb" },
-    { name: "Guppy", size: 0.66, body: "#ffd36e", fin: "#ff9f5a", tail: "fan", bg: "#d3f1f7" },
-    { name: "Neon Tetra", size: 0.72, body: "#62b8f0", belly: "#f4fbff", fin: "#cdeeff", pattern: "neon", tail: "fork", bg: "#bde9f4" },
-    { name: "Goldfish", size: 0.78, body: "#ff9a3c", fin: "#ffc078", tail: "flowing", bubbles: true, bg: "#a6dfef" },
-    { name: "Clownfish", size: 0.82, body: "#ff8a2a", fin: "#ff9a40", pattern: "clown", tail: "fan", bg: "#8fd4ea" },
-    { name: "Blue Tang", size: 0.86, body: "#4a86f2", fin: "#3466d0", tailColor: "#ffd23f", pattern: "tang", tail: "fork", bg: "#7ac6e6" },
-    { name: "Pufferfish", size: 0.82, body: "#ffe17a", belly: "#fff7d6", fin: "#f7c948", pattern: "spots", spotColor: "#d39b35", shape: "round", spikes: true, tail: "small", bg: "#70b9e3" },
-    { name: "Angelfish", size: 0.84, body: "#f6f2ff", fin: "#ddd3ff", pattern: "angel", shape: "tall", tail: "fork", bg: "#7da5e4" },
-    { name: "Koi", size: 0.94, body: "#ffffff", fin: "#ffe3d8", pattern: "koi", tail: "flowing", bubbles: true, bg: "#8b93de" },
-    { name: "Betta", size: 0.88, body: "#b44bd6", fin: "#e862c8", pattern: "scales", tail: "betta", longFins: true, bg: "#a184d8" },
-    { name: "Rainbow Fish", size: 0.94, body: "#8fdcff", fin: "#c9b0ff", pattern: "rainbow", tail: "flowing", sparkles: true,
+    { name: "Tiny Fry", size: 0.66, len: 40, h: 11, root: 0.35, body: "#fdf1dc", fin: "#f6e0b8", tail: "small", fry: true, bubbles: true, bg: "#e6f8fb" },
+    { name: "Guppy", size: 0.72, len: 44, h: 12, body: "#ffd36e", fin: "#ff9f5a", tail: "bigfan", top: "tri", bg: "#d3f1f7" },
+    { name: "Neon Tetra", size: 0.76, len: 54, h: 13, body: "#62b8f0", belly: "#f4fbff", fin: "#cdeeff", pattern: "neon", tail: "fork", top: "tri", bottom: "small", bg: "#bde9f4" },
+    { name: "Goldfish", size: 0.78, len: 48, h: 18, root: 0.3, body: "#ff9a3c", fin: "#ffc078", tail: "flowing", top: "round", bottom: "small", bubbles: true, bg: "#a6dfef" },
+    { name: "Clownfish", size: 0.82, len: 54, h: 17, root: 0.38, body: "#ff8a2a", fin: "#ff9a40", finLine: "#2b2b2b", pattern: "clown", tail: "fan", top: "round", bottom: "round", bg: "#8fd4ea" },
+    { name: "Blue Tang", size: 0.86, len: 58, h: 15, root: 0.42, body: "#4a86f2", fin: "#3466d0", tailColor: "#ffd23f", pattern: "tang", tail: "fork", top: "long", bottom: "long", bg: "#7ac6e6" },
+    { name: "Pufferfish", size: 0.8, len: 50, h: 23, root: 0.3, body: "#ffe17a", belly: "#fff7d6", fin: "#f7c948", pattern: "spots", spotColor: "#d39b35", spikes: true, tail: "small", top: "small", bg: "#70b9e3" },
+    { name: "Angelfish", size: 0.84, len: 46, h: 20, root: 0.3, body: "#f6f2ff", fin: "#ddd3ff", pattern: "angel", tail: "fork", top: "tall", bottom: "tall", bg: "#7da5e4" },
+    { name: "Koi", size: 0.86, len: 62, h: 15, root: 0.32, body: "#ffffff", fin: "#ffe3d8", pattern: "koi", tail: "flowing", top: "long", bottom: "small", whiskers: true, bubbles: true, bg: "#8b93de" },
+    { name: "Betta", size: 0.84, len: 50, h: 14, root: 0.4, body: "#b44bd6", fin: "#e862c8", pattern: "scales", tail: "betta", top: "flow", bottom: "flow", bg: "#a184d8" },
+    { name: "Rainbow Fish", size: 0.88, len: 58, h: 17, root: 0.3, body: "#8fdcff", fin: "#c9b0ff", pattern: "rainbow", tail: "flowing", top: "tri", bottom: "small", sparkles: true,
       bg: "linear-gradient(135deg,#ffd1e8 0%,#ffe9a8 30%,#c8f5c8 55%,#b8e4ff 78%,#dcc8ff 100%)" },
-    { name: "Golden Koi", size: 0.88, body: "#ffd34d", fin: "#ffae2b", pattern: "scales", tail: "betta", longFins: true, sparkles: true,
+    { name: "Golden Koi", size: 0.86, len: 62, h: 15, root: 0.32, body: "#ffd34d", fin: "#ffae2b", pattern: "scales", tail: "betta", top: "long", bottom: "small", whiskers: true, sparkles: true,
       bg: "linear-gradient(135deg,#ffe8a3,#ffc96b)" },
-    { name: "Royal Fish", size: 0.9, body: "#ff8fc8", fin: "#ffd34d", pattern: "scales", tail: "betta", crown: true, sparkles: true,
+    { name: "Royal Fish", size: 0.84, len: 54, h: 16, root: 0.35, body: "#ff8fc8", fin: "#ffd34d", pattern: "scales", tail: "betta", top: "flow", bottom: "flow", crown: true, sparkles: true,
       bg: "linear-gradient(135deg,#ffc2e2,#c9b5ff)" },
+    { name: "Starlight Fish", size: 0.84, len: 56, h: 16, root: 0.35, body: "#34479e", fin: "#9ec2ff", line: "#1c275e", pattern: "stars", tail: "betta", top: "flow", bottom: "flow", crown: true, sparkles: true,
+      bg: "linear-gradient(135deg,#5a5fc4,#a77fe0)" },
   ];
 
   // ---------- cupcakes ----------
@@ -189,35 +217,40 @@
     s += `<circle cx="43.4" cy="72" r=".9" fill="#fff"/><circle cx="58.4" cy="72" r=".9" fill="#fff"/>`;
     s += `<path d="M46.5 77 q3.5 3.4 7 0" stroke="#3a2a2a" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
     s += `<ellipse cx="37.5" cy="77.5" rx="3.4" ry="2" fill="#ff7fa0" opacity=".55"/><ellipse cx="62.5" cy="77.5" rx="3.4" ry="2" fill="#ff7fa0" opacity=".55"/>`;
-    // cake top
+    // cake top (only shows on the plain muffin: frosting covers it on the others)
     const cake = o.cake || "#e0a25a";
-    s += `<path d="M21 63 Q20 44 50 42 Q80 44 79 63 Z" fill="${cake}" stroke="${shade(cake, -0.35)}" stroke-width="2.2" stroke-linejoin="round"/>`;
-    let topY = 44;
     const frostCols = o.frosts || (o.frost ? [o.frost, o.frost, o.frost] : []);
     const tiers = o.tiers || 0;
+    let topY = 44;
     const T = [];
     if (!tiers) {
+      s += `<path d="M21 63 Q20 44 50 42 Q80 44 79 63 Z" fill="${cake}" stroke="${shade(cake, -0.35)}" stroke-width="2.2" stroke-linejoin="round"/>`;
       for (const [x, y] of [[34, 52], [46, 48], [58, 51], [66, 56], [40, 58], [52, 56]]) s += `<circle cx="${x}" cy="${y}" r="1.6" fill="${shade(cake, 0.35)}"/>`;
       s += `<path d="M30 50 Q40 44 52 45" stroke="#fff" stroke-width="2.4" fill="none" opacity=".35" stroke-linecap="round"/>`;
     }
+    // frosting: stacked swirls; the bottom one is as wide as the wrapper's rim and sits right on it,
+    // with a scalloped edge that tucks just over the rim
+    const TIER = [{ w: 29, b: 63.5, h: 14 }, { w: 22, b: 54.5, h: 12.5 }, { w: 15, b: 46.5, h: 10.5 }];
     for (let t = 0; t < tiers; t++) {
-      const cy = 57 - t * 10.5, rx = 30 - t * 7.5, ry = 9.5 - t * 0.9;
+      const { w, b, h } = TIER[t];
       const col = frostCols[t], ln = shade(col, -0.25);
-      // wavy blob tier
-      s += `<path d="M${50 - rx} ${cy + 1} C${50 - rx - 2} ${cy - ry} ${50 - rx * 0.4} ${cy - ry - 3} 50 ${cy - ry} C${50 + rx * 0.4} ${cy - ry - 3} ${50 + rx + 2} ${cy - ry} ${50 + rx} ${cy + 1} C${50 + rx * 0.6} ${cy + ry + 1} ${50 - rx * 0.6} ${cy + ry + 1} ${50 - rx} ${cy + 1} Z" fill="${col}" stroke="${ln}" stroke-width="2" stroke-linejoin="round"/>`;
-      s += `<path d="M${50 - rx * 0.7} ${cy - 1} Q${50 - rx * 0.35} ${cy - ry * 0.75} ${50 - rx * 0.05} ${cy - ry * 0.7}" stroke="#fff" stroke-width="2.2" fill="none" opacity=".6" stroke-linecap="round"/>`;
-      T.push({ cy, rx, ry });
-      topY = cy - ry;
+      const l = 50 - w, r = 50 + w, top = b - h;
+      let d = `M${l} ${b} C${l - 3} ${b - h * 0.55} ${50 - w * 0.62} ${top} 50 ${top} C${50 + w * 0.62} ${top} ${r + 3} ${b - h * 0.55} ${r} ${b}`;
+      const n = Math.max(3, Math.round(w / 5)), step = (2 * w) / n;
+      for (let i = 0; i < n; i++) d += ` q${(-step / 2).toFixed(2)} ${t ? 2.6 : 2.2} ${(-step).toFixed(2)} 0`;
+      s += `<path d="${d} Z" fill="${col}" stroke="${ln}" stroke-width="2" stroke-linejoin="round"/>`;
+      s += `<path d="M${50 - w * 0.68} ${b - h * 0.42} Q${50 - w * 0.45} ${top + h * 0.18} ${50 - w * 0.1} ${top + h * 0.14}" stroke="#fff" stroke-width="2.2" fill="none" opacity=".6" stroke-linecap="round"/>`;
+      T.push({ cy: b - h * 0.45, rx: w * 0.92, ry: h * 0.55 });
+      topY = top;
     }
     if (tiers && o.drip) {
-      const c = T[0];
-      let d = `M${50 - c.rx + 1} ${c.cy}`;
-      const xs = [-22, -14, -6, 3, 11, 19, 25];
-      for (const k of xs) {
-        const len = 4 + R() * 6;
-        d += ` L${50 + k - 2} ${c.cy + 2} q2 ${len} 4 0`;
+      const { w, b } = TIER[0];
+      let d = `M${50 - w + 1} ${b - 3}`;
+      for (const k of [-22, -14, -6, 3, 11, 19, 25]) {
+        const len = 3 + R() * 5;
+        d += ` L${50 + k - 2} ${b - 1} q2 ${len.toFixed(1)} 4 0`;
       }
-      d += ` L${50 + c.rx - 1} ${c.cy} Z`;
+      d += ` L${50 + w - 1} ${b - 3} C${50 + w * 0.5} ${b - 7} ${50 - w * 0.5} ${b - 7} ${50 - w + 1} ${b - 3} Z`;
       s += `<path d="${d}" fill="${o.drip}" stroke="${shade(o.drip, -0.25)}" stroke-width="1.3" stroke-linejoin="round"/>`;
     }
     if (tiers) {
@@ -242,7 +275,7 @@
     }
     if (tiers && o.chips) scatter(o.chips, (x, y) => { s += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="1.8" ry="1.4" fill="#4a2e22"/>`; });
     if (tiers && o.berries) {
-      for (const [x, y] of [[32, 55], [44, 58], [58, 57], [69, 54], [38, 46], [62, 46], [50, 37]]) {
+      for (const [x, y] of [[30, 58], [42, 59.5], [58, 59.5], [70, 58], [37, 49], [63, 49], [50, 40]]) {
         s += `<circle cx="${x}" cy="${y}" r="3.6" fill="#4a5fd1" stroke="#2c3a96" stroke-width="1.2"/><path d="M${x - 1} ${y - 2} l1 1 l1 -1" stroke="#9fb0ff" stroke-width=".9" fill="none"/>`;
       }
     }
@@ -272,6 +305,11 @@
       s += `<path d="M50 ${y - 30} Q55 ${y - 23} 50 ${y - 19} Q45 ${y - 23} 50 ${y - 30} Z" fill="#ffb02e" stroke="#ff7a1a" stroke-width="1.2"/><path d="M50 ${y - 25} Q52 ${y - 22} 50 ${y - 20.5} Q48 ${y - 22} 50 ${y - 25} Z" fill="#fff3a8"/>`;
     } else if (tp === "crown") {
       s += crown(50, topY + 2, 20);
+    } else if (tp === "horn") {
+      const y = topY + 3;
+      s += `<path d="M45 ${y} L50 ${y - 22} L55 ${y} Z" fill="#ffe27a" stroke="#d6a321" stroke-width="1.6" stroke-linejoin="round"/>`;
+      s += `<path d="M46.4 ${y - 5} l7.6 -2.4 M47.6 ${y - 10} l5.6 -1.8 M48.8 ${y - 15} l3.4 -1.1" stroke="#d6a321" stroke-width="1.4" stroke-linecap="round"/>`;
+      s += `<path d="M40 ${y + 1} q-3 -7 1 -10 q3 4 4 9 Z M60 ${y + 1} q3 -7 -1 -10 q-3 4 -4 9 Z" fill="#fff" stroke="#e4a9c8" stroke-width="1.4" stroke-linejoin="round"/>`;
     } else if (tp === "moon") {
       s += `<path d="M52 ${topY - 10} A9 9 0 1 0 58 ${topY + 4} A7 7 0 1 1 52 ${topY - 10} Z" fill="#ffe27a" stroke="#d6a321" stroke-width="1.6"/>`;
     }
@@ -297,6 +335,8 @@
       bg: "linear-gradient(135deg,#ffe8a3,#ffc96b)" },
     { name: "Galaxy Cupcake", size: 0.9, wrapper: "#2f2a5c", wrapStyle: "dots", stripe: "#ffe27a", tiers: 3, frosts: ["#4b3a9c", "#6a4fc4", "#8f6fe0"], cake: "#4a2e22", galaxy: true, topper: "moon", sparkles: true,
       bg: "linear-gradient(135deg,#ffc2e2,#c9b5ff)" },
+    { name: "Unicorn Cupcake", size: 0.84, wrapper: "#ffffff", wrapStyle: "stripes", stripe: "#ffd9ec", tiers: 3, frosts: ["#ffc9e3", "#d9ccff", "#c4ecff"], sprinkles: 10, sprinkleCols: ["#ffd34d", "#fff", "#ff8fb4"], topper: "horn", sparkles: true,
+      bg: "linear-gradient(135deg,#c9efff,#ffd6ec)" },
   ];
 
   // ---------- build themes ----------

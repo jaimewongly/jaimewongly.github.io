@@ -19,10 +19,12 @@ Rainbow Fish. Or switch to the bakery and grow a plain muffin into a birthday cu
 ## Themes
 
 - **Fishies:** Tiny Fry, Guppy, Neon Tetra, Goldfish, Clownfish, Blue Tang, Pufferfish,
-  Angelfish, Koi, Betta, Rainbow Fish, and a couple of secret ones past 2048.
+  Angelfish, Koi, Betta, Rainbow Fish (2048), then Golden Koi (4096), Royal Fish (8192)
+  and Starlight Fish (16384).
 - **Cupcakes:** Plain Muffin, Vanilla Swirl, Strawberry Swirl, Sprinkle Swirl, Cherry Top,
-  Chocolate Drip, Mint Choc Chip, Lemon Star, Blueberry Dream, Rainbow Swirl, Birthday Cupcake,
-  and secret ones past 2048.
+  Chocolate Drip, Mint Choc Chip, Lemon Star, Blueberry Dream, Rainbow Swirl, Birthday Cupcake (2048),
+  then Royal Cupcake (4096), Galaxy Cupcake (8192) and Unicorn Cupcake (16384).
+- Past 16384 the last tile comes back with a new colour and a star in its name, so you can keep going forever.
 
 Switching theme keeps your game: the same board just changes outfit.
 
