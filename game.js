@@ -218,7 +218,8 @@
         return size;
       };
       // A long single word that would get really tiny is split over two lines instead
-      if (shrink(9) < 14 && !/\s|-/.test(word) && word.length >= 8) {
+      // (12px is still easy to read, so CALIFORNIA stays whole on a phone)
+      if (shrink(9) < 12 && !/\s|-/.test(word) && word.length >= 8) {
         const p = splitPoint(word);
         w.textContent = "";
         w.append(word.slice(0, p) + "-", document.createElement("br"), word.slice(p));

@@ -73,7 +73,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .top-right { position: absolute; right: 14px; display: flex; gap: 6px; }
 
 .icon-btn {
-  width: 40px; height: 40px;
+  width: 44px; height: 44px;
   border-radius: 50%;
   border: 2px solid var(--tile-edge);
   background: var(--tile);
@@ -198,6 +198,7 @@ main { max-width: 640px; margin: 0 auto; padding: 0 12px 40px; }
 
 .controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .btn {
+  min-height: 44px;
   padding: 11px 20px;
   border-radius: 99px;
   border: 2px solid var(--ink);
@@ -260,7 +261,7 @@ main { max-width: 640px; margin: 0 auto; padding: 0 12px 40px; }
 .modal-card h2 { margin: 0 0 8px; font-size: 26px; }
 .modal-card ul { padding-left: 20px; margin: 8px 0; }
 .modal-card li { margin-bottom: 6px; }
-.modal-card .close { position: absolute; right: 12px; top: 12px; width: 34px; height: 34px; font-size: 15px; }
+.modal-card .close { position: absolute; right: 10px; top: 10px; width: 44px; height: 44px; font-size: 15px; }
 .modal-card .small { font-size: 14px; color: var(--ink-soft); }
 .modal-card .btn { display: block; margin: 14px auto 0; }
 .legend { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -276,12 +277,12 @@ main { max-width: 640px; margin: 0 auto; padding: 0 12px 40px; }
 /* ---------- Phones ---------- */
 @media (max-width: 520px) {
   :root { --gap: 7px; --tile-h: 76px; }
-  .top { padding: 10px 96px 4px 52px; min-height: 56px; justify-content: flex-start; }
+  .top { padding: 10px 104px 4px 58px; min-height: 60px; justify-content: flex-start; }
   #backBtn { left: 8px; }
   .top:has(#backBtn[hidden]) { padding-left: 14px; }
   .puzzle-list .puzzle-card { flex-basis: 100%; }
   .top-right { right: 8px; gap: 4px; }
-  .icon-btn { width: 36px; height: 36px; font-size: 17px; }
+  .icon-btn { width: 44px; height: 44px; font-size: 17px; }
   .logo { font-size: 22px; gap: 7px; }
   .logo-dots { grid-template-columns: repeat(2, 9px); gap: 2px; }
   .logo-dots b { width: 9px; height: 9px; border-radius: 3px; }
