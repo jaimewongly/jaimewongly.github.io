@@ -1,15 +1,12 @@
-// Bento Sums: game logic and drawing.
+// Game logic and drawing. Names, words and emoji come from js/theme.js.
 (function () {
   "use strict";
 
-  const LEVELS = [
-    { key: "easy", name: "Onigiri", diff: "Easy", em: "🍙" },
-    { key: "medium", name: "Tamagoyaki", diff: "Medium", em: "🍳" },
-    { key: "hard", name: "Tempura", diff: "Hard", em: "🍤" },
-    { key: "expert", name: "Spicy Ramen", diff: "Expert", em: "🍜" },
-  ];
+  const T = window.THEME;
+  const LEVELS = T.levels.filter((L) => (window.PUZZLES[L.key] || []).length);
   const $ = (id) => document.getElementById(id);
   const store = {
+    // the "bento." prefix is only a storage key; keep it even if the game is renamed
     get(k, d) { try { const v = localStorage.getItem("bento." + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem("bento." + k, JSON.stringify(v)); } catch (e) { /* full or blocked */ } },
     del(k) { try { localStorage.removeItem("bento." + k); } catch (e) { /* ignore */ } },
@@ -59,9 +56,10 @@
     LEVELS.forEach((L) => {
       const list = window.PUZZLES[L.key] || [];
       const n = list.filter((_, i) => done[key(L.key, i)]).length;
+      const noGivens = list.every((p) => p.cages.every((c) => c.length > 2));
       const b = document.createElement("button");
       b.className = "level" + (L.key === level ? " on" : "");
-      b.innerHTML = `<span class="em">${L.em}</span><span class="nm">${L.name}</span><span class="df">${L.diff}</span><span class="pr">${n} / ${list.length} eaten</span>`;
+      b.innerHTML = `<span class="em">${L.em}</span><span class="nm">${L.name}</span><span class="df">${L.diff}</span><span class="pr">${n} / ${list.length} ${T.progressWord}</span>${noGivens ? `<span class="ng">${T.noGivens}</span>` : ""}`;
       b.onclick = () => { level = L.key; store.set("level", level); renderMenu(); };
       lv.appendChild(b);
     });
@@ -333,14 +331,14 @@
     celebrate();
     const list = window.PUZZLES[cur.level];
     const more = cur.idx + 1 < list.length;
-    $("winText").textContent = `You packed the whole bento in ${fmt(seconds)}.` + (more ? "" : " That's every puzzle in this flavour!");
-    $("nextBtn").textContent = more ? "Next puzzle" : "Pick a flavour";
+    $("winText").textContent = T.winText(fmt(seconds)) + (more ? "" : T.lastInLevel);
+    $("nextBtn").textContent = more ? "Next puzzle" : T.pickLevel;
     setTimeout(() => $("winOverlay").classList.remove("hidden"), 900);
   }
 
   function celebrate() {
     const box = $("confetti");
-    const bits = ["🍙", "🍤", "🍳", "🍡", "🌸", "⭐", "🍥"];
+    const bits = T.confetti;
     for (let n = 0; n < 40; n++) {
       const e = document.createElement("i");
       e.textContent = bits[n % bits.length];
@@ -367,7 +365,7 @@
 
   function renderHelper() {
     const head = $("helperHead"), box = $("combos");
-    if (sel == null) { head.textContent = won ? "All packed! 🎉" : "Tap a square to see its cage's sums"; box.innerHTML = ""; return; }
+    if (sel == null) { head.textContent = won ? T.allDone : "Tap a square to see its cage's sums"; box.innerHTML = ""; return; }
     const cg = cur.cages[cur.cageOf[sel]];
     const placed = cg.cells.map((c) => vals[c]).filter(Boolean);
     const all = combos(cg.cells.length, cg.sum);
@@ -462,7 +460,18 @@
     $("soundBtnMenu").textContent = "Sound: " + (on ? "on" : "off");
   }
 
+  function applyTheme() {
+    document.querySelector(".brand h1").textContent = T.title;
+    document.querySelector(".brand .tag").textContent = T.tagline;
+    document.querySelector(".mascot").innerHTML = T.mascot;
+    document.querySelector("#winOverlay h2").textContent = T.winHeading;
+    $("howClose").textContent = T.howClose;
+    const icon = document.querySelector("link[rel=icon]");
+    if (icon) icon.href = `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>${T.favicon}</text></svg>`;
+  }
+
   function init() {
+    applyTheme();
     buildPad();
     $("pencilBtn").onclick = () => setPencil(!pencil);
     $("eraseBtn").onclick = erase;
@@ -487,7 +496,7 @@
     document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
 
     // a link like #easy-3 opens that puzzle directly
-    const m = /^#(easy|medium|hard|expert)-(\d+)$/.exec(location.hash);
+    const m = /^#([a-z]+)-(\d+)$/.exec(location.hash);
     if (m && window.PUZZLES[m[1]] && window.PUZZLES[m[1]][+m[2] - 1]) { level = m[1]; startPuzzle(m[1], +m[2] - 1); }
     else renderMenu();
     if (!store.get("seenHow", false)) openHow();

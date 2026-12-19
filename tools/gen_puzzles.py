@@ -2,6 +2,7 @@
 
     python tools/gen_puzzles.py            # writes js/puzzles.js
     python tools/gen_puzzles.py 12 7 --resume   # top up the set, seed 7
+    python tools/gen_puzzles.py 12 31 --only=master:10   # add 10 master puzzles
 
 Each puzzle: random solved grid -> random cages -> repaired until the logic
 solver (no guessing) finishes it -> difficulty from the techniques it needed.
@@ -16,9 +17,12 @@ PROFILES = {
     "mid": {2: 4, 3: 5, 4: 2},
     "big": {2: 3, 3: 4, 4: 3, 5: 1},
     "huge": {2: 2, 3: 3, 4: 3, 5: 2, 6: 1},
+    "giant": {2: 1, 3: 3, 4: 3, 5: 3, 6: 2},
 }
 # which cage profiles feed each level
-FEEDS = {"easy": ["small"], "medium": ["mid", "small"], "hard": ["mid", "big"], "expert": ["big", "huge"]}
+FEEDS = {"easy": ["small"], "medium": ["mid", "small"], "hard": ["mid", "big"], "expert": ["big", "huge"],
+         "master": ["huge", "giant"]}
+MASTER_SCORE = 230  # higher than nearly every expert puzzle
 
 
 def classify(u, n, singles):
@@ -33,6 +37,8 @@ def classify(u, n, singles):
         return "medium"
     if u[3] <= 2 and u[2] <= 28:
         return "hard"
+    if n <= 26 and u[3] >= 2 and u[1] + 4 * u[2] + 12 * u[3] >= MASTER_SCORE:
+        return "master"
     return "expert" if n <= 29 else "hard"
 
 
@@ -58,10 +64,11 @@ def recage(grid, cages, cells, rng, weights):
                 break
             p = rng.choice(opts); owner[p] = 1; group.append(p); digits.add(grid[p])
         new.append({"sum": sum(grid[c] for c in group), "cells": sorted(group)})
-    if 1 not in weights:
-        merged = merge_singles(grid, [cg["cells"] for cg in new], rng, max(weights) + 1)
-        new = [{"sum": sum(grid[c] for c in g), "cells": sorted(g)} for g in merged]
-    return keep + new
+    out = keep + new
+    if 1 not in weights:  # fold any one-square cages into a neighbour
+        merged = merge_singles(grid, [cg["cells"] for cg in out], rng, max(weights) + 1)
+        out = [{"sum": sum(grid[c] for c in g), "cells": sorted(g)} for g in merged]
+    return out
 
 
 def open_cells(cages):
@@ -92,9 +99,11 @@ def make(rng, weights, tries=40):
     return (grid, cages, s) if ok else None
 
 
-def main(per_level=12, seed=2026, resume=False):
+def main(per_level=12, seed=2026, resume=False, only=None):
     rng = random.Random(seed)
     out = {k: [] for k in FEEDS}
+    if only:  # just top up these levels (other levels are kept from the file)
+        resume = True
     if resume:  # keep the puzzles already in js/puzzles.js and only fill the gaps
         import re
         path = os.path.join(os.path.dirname(__file__), "..", "js", "puzzles.js")
@@ -102,8 +111,11 @@ def main(per_level=12, seed=2026, resume=False):
         out.update(json.loads(re.search(r"window\.PUZZLES = (.*);", text).group(1)))
     t = time.time()
     tried = 0
-    while any(len(v) < per_level for v in out.values()):
-        need = [k for k in FEEDS if len(out[k]) < per_level]
+    counts = {k: (only[k] if only and k in only else (0 if only else per_level)) for k in FEEDS}
+    for k in FEEDS:
+        out.setdefault(k, [])
+    while any(len(out[k]) < counts[k] for k in FEEDS):
+        need = [k for k in FEEDS if len(out[k]) < (counts.get(k, per_level))]
         prof = rng.choice(FEEDS[rng.choice(need)])
         tried += 1
         r = make(rng, PROFILES[prof])
@@ -112,21 +124,24 @@ def main(per_level=12, seed=2026, resume=False):
         grid, cages, s = r
         singles = sum(len(cg["cells"]) == 1 for cg in cages)
         lvl = classify(s.uses, len(cages), singles)
-        if lvl is None or len(out[lvl]) >= per_level:
+        if lvl is None or len(out[lvl]) >= counts[lvl]:
             continue
         assert count_solutions_fast(cages) == 1
         score = s.uses[1] + 4 * s.uses[2] + 12 * s.uses[3]
         out[lvl].append({"cages": [[cg["sum"]] + cg["cells"] for cg in cages],
                          "solution": "".join(map(str, grid)), "score": score})
-        print(f"{lvl}: {len(out[lvl])}/{per_level} (tried {tried}, {time.time()-t:.0f}s) "
+        print(f"{lvl}: {len(out[lvl])}/{counts[lvl]} (tried {tried}, {time.time()-t:.0f}s) "
               f"profile={prof} cages={len(cages)} uses={s.uses}", flush=True)
-        if all(len(v) >= 1 for v in out.values()) or len(out[lvl]) == per_level:
+        if all(len(v) >= 1 for v in out.values()) or len(out[lvl]) == counts[lvl]:
             write({k: sorted(v, key=lambda p: p["score"]) for k, v in out.items()})
     write({k: sorted(v, key=lambda p: p["score"]) for k, v in out.items()})
 
 
+OUT = None  # --out=path writes somewhere other than js/puzzles.js
+
+
 def write(out):
-    path = os.path.join(os.path.dirname(__file__), "..", "js", "puzzles.js")
+    path = OUT or os.path.join(os.path.dirname(__file__), "..", "js", "puzzles.js")
     with open(path, "w", encoding="utf-8") as f:
         f.write("// Made by tools/gen_puzzles.py. Each cage is [sum, cell, cell, ...],\n"
                 "// cells numbered 0-80 across the rows. Every puzzle has exactly one answer\n"
@@ -137,5 +152,12 @@ def write(out):
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    only = {}
+    for a in sys.argv[1:]:  # e.g. --only=master:10
+        if a.startswith("--out="):
+            OUT = a[6:]
+        if a.startswith("--only="):
+            name, n = a[7:].split(":")
+            only[name] = int(n)
     main(int(args[0]) if args else 12, seed=int(args[1]) if len(args) > 1 else 2026,
-         resume="--resume" in sys.argv)
+         resume="--resume" in sys.argv, only=only or None)

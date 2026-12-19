@@ -49,7 +49,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 }
 .tag { margin: 4px 0 20px; color: var(--ink-soft); font-size: 1.05rem; text-wrap: balance; }
 
-.levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.levels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
 .level {
   background: var(--paper);
   border: 3px solid var(--ink);
@@ -65,6 +65,11 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .level .nm { font-weight: 600; font-size: 1.05rem; display: block; }
 .level .df { font-size: 0.8rem; color: var(--ink-soft); display: block; }
 .level .pr { font-size: 0.8rem; display: block; margin-top: 2px; }
+.level .ng {
+  display: inline-block; margin-top: 4px; padding: 1px 8px;
+  border-radius: 999px; background: var(--ink); color: #fff;
+  font-size: 0.7rem; font-weight: 600; letter-spacing: 0.3px;
+}
 
 .picker {
   margin-top: 18px;
@@ -283,6 +288,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
   .tool { flex-direction: row; justify-content: center; gap: 6px; padding: 9px 4px; font-size: 0.85rem; }
   .tool .ico { font-size: 1.05rem; }
   .levels { grid-template-columns: repeat(2, 1fr); }
+  .levels .level:last-child:nth-child(odd) { grid-column: span 2; }
   .picker { grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); gap: 10px; }
 }
 

@@ -4,10 +4,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Bento Sums · a cozy Killer Sudoku</title>
-  <meta name="description" content="A cozy Killer Sudoku game with bento-box puzzles in four flavours." />
+  <meta name="description" content="A cozy Killer Sudoku game with bento-box puzzles in five flavours." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Bento Sums · a cozy Killer Sudoku" />
-  <meta property="og:description" content="A cozy Killer Sudoku game with bento-box puzzles in four flavours, from easy Onigiri to Spicy Ramen." />
+  <meta property="og:description" content="A cozy Killer Sudoku game with bento-box puzzles in five flavours, from easy Onigiri to the no-givens Chef's Special." />
   <meta property="og:url" content="https://jaimewongly.github.io/bento-sums/" />
   <meta property="og:image" content="https://jaimewongly.github.io/bento-sums/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍙</text></svg>" />
-  <link rel="stylesheet" href="css/style.css?v=2" />
+  <link rel="stylesheet" href="css/style.css?v=3" />
 </head>
 <body>
   <!-- ============ MENU ============ -->
@@ -33,7 +33,7 @@
         </svg>
       </div>
       <h1>Bento Sums</h1>
-      <p class="tag">Cozy Killer Sudoku, packed fresh in four flavours</p>
+      <p class="tag">Cozy Killer Sudoku, packed fresh in five flavours</p>
     </header>
 
     <nav class="levels" id="levels"></nav>
@@ -105,6 +105,7 @@
         <li>Fill the grid so every <b>row</b>, <b>column</b> and <b>3×3 box</b> has the numbers 1 to 9 once each.</li>
         <li>The dotted shapes are <b>cages</b>. The little number in the corner is what the cage's numbers add up to.</li>
         <li>A number can't repeat inside a cage.</li>
+        <li>Flavours marked <b>No givens</b> start with an empty grid and no one-square cages: just the cage sums.</li>
         <li>Tip: every row, column and box adds up to <b>45</b>. That's the secret ingredient for the harder flavours!</li>
         <li><b>Notes</b> mode lets you pencil in small maybe-numbers. The helper shows every way a cage's sum can be made; ones that can't work any more are crossed out.</li>
         <li>Clashing numbers turn red. There's no penalty, so experiment freely and use <b>Undo</b>.</li>
@@ -116,8 +117,9 @@
 
   <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-  <script src="js/puzzles.js?v=1"></script>
+  <script src="js/puzzles.js?v=3"></script>
+  <script src="js/theme.js?v=3"></script>
   <script src="js/sound.js?v=1"></script>
-  <script src="js/game.js?v=1"></script>
+  <script src="js/game.js?v=3"></script>
 </body>
 </html>

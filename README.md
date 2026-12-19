@@ -1,7 +1,7 @@
 # Bento Sums
 
 A cozy Killer Sudoku game for the browser. Every puzzle is a little bento box of
-dotted cages, packed in four flavours from easy to spicy:
+dotted cages, packed in five flavours from easy to spicy:
 
 | Flavour | Difficulty |
 | --- | --- |
@@ -9,6 +9,10 @@ dotted cages, packed in four flavours from easy to spicy:
 | 🍳 Tamagoyaki | Medium |
 | 🍤 Tempura | Hard |
 | 🍜 Spicy Ramen | Expert |
+| 🍱 Chef's Special | Master |
+
+Every flavour from Tamagoyaki up has **no givens**: the grid starts empty and there are no
+one-square cages, only cage sums. Chef's Special is the hardest grade the generator makes.
 
 **Play it here: https://jaimewongly.github.io/bento-sums/**
 
@@ -46,6 +50,9 @@ All the puzzles are original and were made by the tools in [`tools/`](tools):
 python tools/gen_puzzles.py      # make a fresh set (writes js/puzzles.js)
 python tools/check_puzzles.py    # re-check every puzzle
 ```
+
+The names, emoji and words of the theme are all in [`js/theme.js`](js/theme.js) (colours are the
+variables at the top of `css/style.css`), so the game can be re-themed without touching the game code.
 
 ## Running it locally
 

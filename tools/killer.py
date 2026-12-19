@@ -224,7 +224,8 @@ def count_solutions_fast(cages, limit=2):
         if s.solved():
             g = s.grid()
             if all(len({g[c] for c in h}) == 9 for h in HOUSES) and \
-                    all(sum(g[c] for c in cg["cells"]) == cg["sum"] for cg in cages):
+                    all(sum(g[c] for c in cg["cells"]) == cg["sum"] and
+                        len({g[c] for c in cg["cells"]}) == len(cg["cells"]) for cg in cages):
                 found[0] += 1
             return
         i = min((i for i in range(81) if popcount(s.cand[i]) > 1), key=lambda i: popcount(s.cand[i]))
