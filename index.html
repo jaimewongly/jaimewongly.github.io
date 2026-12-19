@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Word Grid</title>
+  <meta name="description" content="Find words in a grid of letter tiles. A dictionary of everyday words, with rare words as a bonus.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="app">
+
+    <!-- Start screen -->
+    <section id="menu" class="screen menu" aria-labelledby="title">
+      <h1 id="title" class="title">Word Grid</h1>
+      <p class="tagline">Swipe through touching letters to make words.</p>
+
+      <fieldset class="choice">
+        <legend>Board</legend>
+        <label><input type="radio" name="size" value="4" checked> 4 × 4</label>
+        <label><input type="radio" name="size" value="5"> 5 × 5</label>
+      </fieldset>
+      <fieldset class="choice">
+        <legend>Pace</legend>
+        <label><input type="radio" name="pace" value="timed" checked> 3 minutes</label>
+        <label><input type="radio" name="pace" value="relaxed"> Relaxed</label>
+      </fieldset>
+
+      <button id="play" class="btn btn-primary" type="button" disabled>Loading words…</button>
+      <p id="menu-best" class="best"></p>
+
+      <details class="how">
+        <summary>How to play</summary>
+        <ul>
+          <li>Drag across touching letters, sideways, up, down or diagonally.</li>
+          <li>Or tap letters one by one, or just type, then press Enter.</li>
+          <li>Words need 3+ letters. Each tile once per word. <b>Qu</b> is one tile.</li>
+          <li>3–4 letters: 1 point · 5: 2 · 6: 3 · 7: 5 · 8+: 11.</li>
+          <li>Rare words get a 💎 and a bonus point.</li>
+        </ul>
+      </details>
+    </section>
+
+    <!-- Game screen -->
+    <section id="game" class="screen game" hidden>
+      <header class="hud">
+        <div class="hud-item"><span class="hud-label">Time</span><span id="timer" class="hud-value">3:00</span></div>
+        <div class="hud-item"><span class="hud-label">Words</span><span id="count" class="hud-value">0</span></div>
+        <div class="hud-item"><span class="hud-label">Score</span><span id="score" class="hud-value">0</span></div>
+      </header>
+
+      <div class="play-area">
+        <div class="board-wrap">
+          <div id="current" class="current" aria-live="polite"><span class="current-word"></span><span class="current-note"></span></div>
+          <div id="board" class="board" role="application" aria-label="Letter grid. Type letters and press Enter to make a word.">
+            <svg id="trail" class="trail" aria-hidden="true"><polyline points=""/></svg>
+          </div>
+          <div class="board-buttons">
+            <button id="clear" class="btn" type="button">Clear</button>
+            <button id="enter" class="btn btn-primary" type="button">Enter</button>
+          </div>
+        </div>
+
+        <aside class="words-panel" aria-label="Words found">
+          <h2 class="panel-title">Found</h2>
+          <ul id="found" class="word-list"></ul>
+          <button id="finish" class="btn btn-quiet" type="button">End game</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- End screen -->
+    <section id="results" class="screen results" hidden>
+      <h2 class="results-title">Time's up!</h2>
+      <p id="results-score" class="results-score"></p>
+      <p id="results-best" class="best"></p>
+      <div class="results-lists">
+        <div>
+          <h3 class="panel-title">You found <span id="found-count"></span></h3>
+          <ul id="results-found" class="word-list"></ul>
+        </div>
+        <div>
+          <h3 class="panel-title">You missed <span id="missed-count"></span></h3>
+          <p class="hint">Longest ones are highlighted.</p>
+          <ul id="results-missed" class="word-list missed"></ul>
+        </div>
+      </div>
+      <div class="results-buttons">
+        <button id="again" class="btn btn-primary" type="button">Play again</button>
+        <button id="to-menu" class="btn" type="button">Menu</button>
+      </div>
+    </section>
+
+  </main>
+  <script src="js/dictionary.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
