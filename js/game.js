@@ -508,7 +508,16 @@
     $("howOverlay").addEventListener("click", (e) => { if (e.target.id === "howOverlay") $("howOverlay").classList.add("hidden"); });
     $("soundBtn").onclick = toggleSound;
     $("soundBtnMenu").onclick = toggleSound;
+    // calm fabrics (the default) wash the board's prints down so numbers always read clearly
+    const showFabric = () => {
+      const bright = store.get("fabric", "calm") === "bright";
+      document.body.classList.toggle("bright-fabrics", bright);
+      $("fabricBtn").textContent = "Fabrics: " + (bright ? "bright" : "calm");
+    };
+    $("fabricBtn").onclick = () => { store.set("fabric", store.get("fabric", "calm") === "bright" ? "calm" : "bright"); showFabric(); };
+    showFabric();
     $("soundBtn").textContent = Sound.on ? "🔊" : "🔈";
+    $("soundBtnMenu").textContent = "Sound: " + (Sound.on ? "on" : "off");
     window.addEventListener("pagehide", save);
     document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
 

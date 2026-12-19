@@ -456,3 +456,15 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 }
 /* confetti falls behind the win card so the message stays readable */
 #winOverlay { z-index: 31; background: rgba(74, 53, 64, 0.28); }
+
+/* calm fabrics (default): a linen wash softens the prints under the numbers.
+   Bright fabrics shows them at full strength; finishing a puzzle lifts the wash as a reward. */
+.art .wash { fill: #fffaf3; opacity: 0.5; transition: opacity 1.2s ease 1s; pointer-events: none; }
+body.bright-fabrics .art .wash { opacity: 0.1; }
+.board.stitched .art .wash { opacity: 0.08; }
+.menu-foot { flex-wrap: wrap; }
+/* highlights that show up clearly over fabric: a soft butter tint for the row, column and box,
+   rosy for matching numbers */
+.board.has-art .cell.peer::before { background: rgba(255, 227, 154, 0.38); }
+.board.has-art .cell.same::before { background: rgba(255, 143, 171, 0.42); }
+.board.has-art .cell.bad::before { background: rgba(229, 56, 59, 0.28); }

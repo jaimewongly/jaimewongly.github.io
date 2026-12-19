@@ -1,43 +1,89 @@
 // Tiny synth sounds made with Web Audio, so there are no sound files.
+// Kept soft and low for long sessions: a wooden-button "tok" for numbers, a quieter
+// pencil tap for notes, a felt brush for erasing, and a warm chime only when a cage is done.
+// Every tap gets a little random pitch, so repeating it never grates.
 window.Sound = (function () {
-  let ctx = null;
-  let on = localStorage.getItem("bento.sound") !== "off";
+  let ctx = null, master = null, noiseBuf = null;
+  let on = localStorage.getItem("bento.sound") !== "off"; // remembered between visits
 
   function ac() {
-    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      // one gentle low-pass over everything takes the edge off
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass"; lp.frequency.value = 3200;
+      master = ctx.createGain(); master.gain.value = 0.8;
+      master.connect(lp).connect(ctx.destination);
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.25, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
     if (ctx.state === "suspended") ctx.resume();
     return ctx;
   }
+  const jitter = (amt) => 1 + (Math.random() * 2 - 1) * amt;
 
-  function tone(freq, start, dur, type = "sine", vol = 0.16) {
-    const c = ac();
-    const o = c.createOscillator();
-    const g = c.createGain();
-    o.type = type;
-    o.frequency.value = freq;
-    const t = c.currentTime + start;
+  function env(g, t, vol, attack, dur) {
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(vol, t + attack);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(c.destination);
-    o.start(t);
-    o.stop(t + dur + 0.05);
+  }
+
+  // a soft sine with an optional downward pitch drop (the "body" of a tap)
+  function tone(freq, start, dur, vol, drop = 1, attack = 0.004) {
+    const c = ac();
+    const o = c.createOscillator(), g = c.createGain();
+    const t = c.currentTime + start;
+    o.type = "sine";
+    o.frequency.setValueAtTime(freq, t);
+    if (drop !== 1) o.frequency.exponentialRampToValueAtTime(freq * drop, t + dur);
+    env(g, t, vol, attack, dur);
+    o.connect(g).connect(master);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+
+  // a puff of filtered noise (the "texture": wood, felt, pencil)
+  function hush(start, dur, vol, type, freq, q = 0.8) {
+    const c = ac();
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    const t = c.currentTime + start;
+    s.buffer = noiseBuf;
+    f.type = type; f.frequency.value = freq; f.Q.value = q;
+    env(g, t, vol, 0.002, dur);
+    s.connect(f).connect(g).connect(master);
+    s.start(t, Math.random() * 0.1); s.stop(t + dur + 0.05);
+  }
+
+  // a warm bell-ish note: sine plus a quiet octave, slow soft attack
+  function chime(freq, start, dur, vol) {
+    tone(freq, start, dur, vol, 1, 0.02);
+    tone(freq * 2, start, dur * 0.6, vol * 0.18, 1, 0.02);
   }
 
   function play(name) {
     if (!on) return;
     try {
-      if (name === "place") tone(660, 0, 0.12, "triangle", 0.12);
-      else if (name === "note") tone(990, 0, 0.06, "sine", 0.06);
-      else if (name === "erase") tone(300, 0, 0.1, "triangle", 0.1);
-      else if (name === "bad") { tone(220, 0, 0.16, "square", 0.05); tone(208, 0.08, 0.16, "square", 0.05); }
-      else if (name === "cage") { tone(784, 0, 0.12, "triangle"); tone(1047, 0.08, 0.18, "triangle"); }
+      if (name === "place") {
+        // wooden button: low thump + a tiny click of grain
+        const j = jitter(0.06);
+        tone(210 * j, 0, 0.07, 0.11, 0.7);
+        hush(0, 0.025, 0.035, "bandpass", 1400 * j, 1.2);
+      }
+      else if (name === "note") {
+        // pencil tap: barely there
+        hush(0, 0.018, 0.022, "bandpass", 2300 * jitter(0.08), 1.5);
+        tone(420 * jitter(0.06), 0, 0.03, 0.025, 0.8);
+      }
+      else if (name === "erase") hush(0, 0.09, 0.03, "lowpass", 700 * jitter(0.1));
+      else if (name === "bad") tone(150 * jitter(0.04), 0, 0.12, 0.07, 0.85); // a soft low "hm", not a buzzer
+      else if (name === "cage") { chime(523, 0, 0.55, 0.06); chime(784, 0.09, 0.7, 0.05); }
       else if (name === "stitch") {
-        // little plucks as the patches stitch together
-        [392, 440, 494, 523, 587, 659, 698, 784, 880, 988].forEach((f, i) => tone(f, i * 0.13, 0.09, "triangle", 0.07));
+        // little soft plucks as the patches stitch together
+        [392, 440, 494, 523, 587, 659, 698, 784].forEach((f, i) => tone(f, i * 0.15, 0.16, 0.035, 0.98, 0.008));
       }
       else if (name === "win") {
-        [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.11, 0.25, "triangle", 0.14));
+        [523, 659, 784, 1047].forEach((f, i) => chime(f, i * 0.16, 1.1, 0.07));
+        chime(784, 0.75, 1.4, 0.05); chime(1047, 0.75, 1.4, 0.04);
       }
     } catch (e) { /* audio not available */ }
   }

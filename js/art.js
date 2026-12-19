@@ -78,7 +78,7 @@ window.ART = (function () {
       return `<path class="patch" style="--d:${delay.toFixed(2)}s" d="${d}" fill="url(#f${pick[k]})"/>`;
     }).join("");
     board.insertAdjacentHTML("afterbegin", `<svg class="art" viewBox="0 0 900 900" preserveAspectRatio="none" aria-hidden="true">
-      <defs>${FABRICS.join("")}</defs>${patches}</svg>`);
+      <defs>${FABRICS.join("")}</defs>${patches}<rect class="wash" width="900" height="900"/></svg>`);
     board.classList.add("has-art");
   }
 
