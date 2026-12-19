@@ -123,6 +123,9 @@ button { font-family: inherit; color: inherit; }
 .btn.small { padding: 7px 13px; font-size: 15px; }
 .btn.icon { padding: 7px 10px; }
 .btn:disabled { opacity: 0.45; cursor: default; }
+/* comfy finger-sized buttons (44px) */
+.theme-btn, .btn { min-height: 44px; }
+.btn.icon { min-width: 44px; }
 button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 /* board */
