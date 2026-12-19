@@ -478,3 +478,24 @@ body.board-bright .art .wash { opacity: 0.1; }
 .board.has-art .cell.peer::before { background: rgba(255, 227, 154, 0.38); }
 .board.has-art .cell.same::before { background: rgba(255, 143, 171, 0.42); }
 .board.has-art .cell.bad::before { background: rgba(229, 56, 59, 0.28); }
+
+/* star sprinkle when a puzzle is complete (made in game.js, removed after ~3s) */
+.stars { position: fixed; z-index: 32; pointer-events: none; }
+.stars svg {
+  position: absolute; transform: translate(-50%, -50%) scale(0); opacity: 0;
+  filter: drop-shadow(0 1px 1px rgba(74, 53, 64, 0.3)) drop-shadow(0 0 5px rgba(255, 220, 130, 0.95));
+  animation: starpop var(--dur) ease-out var(--delay) both;
+  will-change: transform, opacity;
+}
+@keyframes starpop {
+  0% { transform: translate(-50%, -50%) scale(0) rotate(0); opacity: 0; }
+  18% { transform: translate(-50%, -50%) scale(1.15) rotate(calc(var(--rot) * 0.3)); opacity: 1; }
+  32% { transform: translate(-50%, -50%) scale(0.75) rotate(calc(var(--rot) * 0.45)); opacity: 0.85; }
+  46% { transform: translate(calc(-50% + var(--dx) * 0.35), calc(-50% + var(--dy) * 0.35)) scale(1.05) rotate(calc(var(--rot) * 0.6)); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.35) rotate(var(--rot)); opacity: 0; }
+}
+.stars.calm svg { animation: startwinkle 0.9s ease-in-out var(--delay) both; }
+@keyframes startwinkle {
+  0%, 100% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+  50% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}

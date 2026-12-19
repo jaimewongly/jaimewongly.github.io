@@ -337,19 +337,55 @@
     // the finish: the quilt stitches itself together, then the spool comes out to dance
     $("board").classList.add("stitched");
     Sound.play("stitch");
-    setTimeout(() => { Sound.play("win"); celebrate(); }, 1500);
+    setTimeout(() => { Sound.play("win"); sprinkleStars(); }, 1500); // stars sparkle with the warm chime
     const list = window.PUZZLES[cur.level];
     const more = cur.idx + 1 < list.length;
     $("winText").textContent = T.winText(fmt(seconds)) + (more ? "" : T.lastInLevel);
     $("nextBtn").textContent = more ? "Next puzzle" : T.pickLevel;
     renderHelper();
-    setTimeout(() => { $("winOverlay").classList.remove("hidden"); $("nextBtn").focus(); }, 1900);
+    // a moment to admire the quilt and the stars before the card opens
+    setTimeout(() => { if (won) { celebrate(); $("winOverlay").classList.remove("hidden"); $("nextBtn").focus(); } }, 2900);
+  }
+
+  // little 4- and 5-point stars that pop out across the board as the quilt appears
+  const STAR4 = "M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z";
+  const STAR5 = (() => {
+    let d = "";
+    for (let k = 0; k < 10; k++) {
+      const r = k % 2 ? 4.8 : 11.5, a = -Math.PI / 2 + (k * Math.PI) / 5;
+      d += (k ? "L" : "M") + (12 + r * Math.cos(a)).toFixed(2) + " " + (12.5 + r * Math.sin(a)).toFixed(2);
+    }
+    return d + "Z";
+  })();
+  const STAR_COLOURS = ["#ffc94d", "#f5b82e", "#ffd97a", "#ff8fb1", "#b89cff", "#6fd3a5", "#7cc0ff", "#ffc94d"];
+  function sprinkleStars() {
+    const box = $("board").getBoundingClientRect();
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const n = calm ? 10 : window.innerWidth < 820 ? 24 : 40;
+    const layer = document.createElement("div");
+    layer.className = "stars" + (calm ? " calm" : "");
+    Object.assign(layer.style, { left: box.left + "px", top: box.top + "px", width: box.width + "px", height: box.height + "px" });
+    let html = "";
+    for (let k = 0; k < n; k++) {
+      const size = (box.width / 9) * (0.38 + Math.random() * 0.4);
+      const col = STAR_COLOURS[k % STAR_COLOURS.length];
+      const ang = Math.random() * Math.PI * 2, dist = box.width * (0.05 + Math.random() * 0.12);
+      html += `<svg viewBox="0 0 24 24" style="left:${(4 + Math.random() * 92).toFixed(1)}%;top:${(4 + Math.random() * 92).toFixed(1)}%;` +
+        `width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;--dx:${(Math.cos(ang) * dist).toFixed(1)}px;` +
+        `--dy:${(Math.abs(Math.sin(ang)) * dist * 0.6 + box.width * 0.06).toFixed(1)}px;--rot:${(Math.random() * 120 - 60).toFixed(0)}deg;` +
+        `--dur:${(1.5 + Math.random()).toFixed(2)}s;--delay:${(Math.random() * 0.6).toFixed(2)}s">` +
+        `<path d="${k % 3 ? STAR4 : STAR5}" fill="${col}" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+    }
+    layer.innerHTML = html;
+    document.body.appendChild(layer);
+    setTimeout(() => layer.remove(), 3400);
   }
 
   function celebrate() {
     const box = $("confetti");
     const bits = T.confetti;
-    for (let n = 0; n < 40; n++) {
+    const count = window.innerWidth < 820 ? 22 : 40;
+    for (let n = 0; n < count; n++) {
       const e = document.createElement("i");
       e.textContent = bits[n % bits.length];
       e.style.left = Math.random() * 100 + "vw";
