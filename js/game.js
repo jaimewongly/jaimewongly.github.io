@@ -1,7 +1,7 @@
-/* Fins & Frosting - the sliding-tile game. */
+/* Double Bubble - the sliding-tile game. */
 (function () {
   "use strict";
-  const SIZE = 4, WIN_LEVEL = 11, SLIDE_MS = 120, SAVE_KEY = "fins-frosting-v1", HISTORY_MAX = 50;
+  const SIZE = 4, WIN_LEVEL = 11, SLIDE_MS = 120, SAVE_KEY = "fins-frosting-v1" /* old name kept so saved games carry over */, HISTORY_MAX = 50;
   const THEMES = window.FF_THEMES, tileFor = window.FF_tileFor;
   const $ = (id) => document.getElementById(id);
 

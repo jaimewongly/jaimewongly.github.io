@@ -1,4 +1,4 @@
-# Fins & Frosting
+# Double Bubble
 
 A cute sliding-tile merge game for the browser, made with plain HTML, CSS and JavaScript.
 Slide the tiles, bump two matching friends together, and they grow into the next one: a

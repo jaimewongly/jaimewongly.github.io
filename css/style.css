@@ -1,4 +1,4 @@
-/* Fins & Frosting */
+/* Double Bubble */
 :root {
   --board: max(260px, min(92vw, 470px, calc(100svh - 250px)));
   --gap: calc(var(--board) * 0.028);
@@ -68,7 +68,6 @@ button { font-family: inherit; color: inherit; }
 }
 .title .t1 { color: #2c8fc4; }
 .title .t2 { color: #ec6e9a; }
-.title .amp { color: var(--ink-soft); font-weight: 500; font-size: 0.75em; }
 .scores { display: flex; gap: 6px; }
 .score-box {
   position: relative;
