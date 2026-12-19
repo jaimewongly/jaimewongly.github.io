@@ -19,12 +19,11 @@
   const currentNote = ui.current.querySelector(".current-note");
   const trailLine = ui.trail.querySelector("polyline");
 
-  const GAME_SECONDS = 180;
   const BEST_KEY = "wordgrid.best.v1";
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const state = {
-    size: 4, timed: true, running: false,
+    size: 4, seconds: 90, running: false,   // seconds 0 = relaxed
     tiles: [], solutions: new Set(), found: new Map(), score: 0,
     path: [],          // tile indexes of the word being built
     typed: "",         // letters typed on the keyboard
@@ -43,7 +42,7 @@
   const RARE_BONUS = 1;
 
   // ---------- Personal best ----------
-  function modeKey() { return `${state.size}-${state.timed ? "timed" : "relaxed"}`; }
+  function modeKey() { return `${state.size}-${state.seconds || "relaxed"}`; }
   function loadBest() {
     try { return JSON.parse(localStorage.getItem(BEST_KEY)) || {}; } catch (e) { return {}; }
   }
@@ -52,7 +51,8 @@
   }
   function readMenuChoice() {
     state.size = Number(document.querySelector("input[name=size]:checked").value);
-    state.timed = document.querySelector("input[name=pace]:checked").value === "timed";
+    const pace = document.querySelector("input[name=pace]:checked").value;
+    state.seconds = pace === "relaxed" ? 0 : Number(pace);
   }
   function showMenuBest() {
     readMenuChoice();
@@ -336,13 +336,13 @@
     ui.current.className = "current";
     currentWord.textContent = "";
     currentNote.textContent = "";
-    ui.finish.textContent = state.timed ? "End game" : "Finish";
+    ui.finish.textContent = state.seconds ? "End game" : "Finish";
     show(ui.game);
     renderBoard();
     drawPath();
     clearInterval(state.timerId);
-    if (state.timed) {
-      state.endsAt = performance.now() + GAME_SECONDS * 1000;
+    if (state.seconds) {
+      state.endsAt = performance.now() + state.seconds * 1000;
       tick();
       state.timerId = setInterval(tick, 250);
     } else {

@@ -1208,7 +1208,8 @@ Bs
 Atic
 3gram
 7s
-3lgesic
+3l
+4gesic
 9s
 4og
 6ies
@@ -1461,6 +1462,8 @@ As
 3onym
 7s
 3s
+2us
+4es
 2vil
 5s
 2xieties
@@ -1960,7 +1963,8 @@ As
 5in
 7g
 7s
-2sail
+2s
+3ail
 6ant
 9s
 6ed
@@ -2004,7 +2008,8 @@ Ben
 9ly
 9ness
 6s
-4ss
+4s
+5s
 6ed
 7s
 6ing
@@ -2014,6 +2019,8 @@ As
 8s
 4t
 5s
+3hole
+7s
 3ign
 6ed
 6ing
@@ -2718,6 +2725,7 @@ Bs
 3d
 4s
 3e
+4back
 4d
 4foot
 4ly
@@ -2833,7 +2841,9 @@ As
 7s
 4oon
 7s
-3te
+3tard
+7s
+4e
 5d
 5s
 4ing
@@ -3241,6 +3251,7 @@ Bs
 3t
 4ed
 4ial
+7ity
 5ng
 4ow
 6ed
@@ -3376,7 +3387,9 @@ Bs
 6ing
 6s
 4s
-2monthlies
+2mbo
+5s
+3onthlies
 8y
 2n
 3aries
@@ -3457,6 +3470,13 @@ As
 6s
 3on
 2t
+3ch
+5ed
+6s
+5ier
+7st
+6ng
+5y
 3e
 4s
 3ing
@@ -3933,6 +3953,7 @@ Bs
 2nanza
 7s
 3d
+4age
 4ed
 4ing
 4s
@@ -3953,7 +3974,11 @@ Bs
 5es
 3y
 2o
-3by
+3b
+4ed
+4ing
+4s
+4y
 3ed
 3gie
 6d
@@ -4614,6 +4639,8 @@ As
 4s
 2g
 3ged
+5r
+6s
 4ier
 6s
 7t
@@ -4684,6 +4711,10 @@ Bs
 5on
 5sh
 4s
+5hit
+8s
+8ted
+9ing
 4y
 5ing
 2m
@@ -4882,6 +4913,7 @@ As
 6s
 7cotch
 6y
+5s
 4ing
 4ock
 7s
@@ -6603,6 +6635,8 @@ Bs
 4s
 3que
 6s
+3toris
+8es
 2oak
 5ed
 5ing
@@ -6787,7 +6821,8 @@ Bs
 3web
 6s
 2caine
-3ked
+3k
+4ed
 5yed
 4ier
 6st
@@ -6797,6 +6832,7 @@ Bs
 7s
 4roach
 9es
+4s
 4tail
 8s
 4y
@@ -9012,6 +9048,8 @@ Bs
 7s
 6ing
 2mbersome
+3ming
+3s
 3ulative
 2nning
 7er
@@ -10413,6 +10451,8 @@ As
 3ier
 5st
 4ng
+3k
+4s
 3tate
 7d
 7s
@@ -12260,6 +12300,8 @@ As
 9d
 9s
 8ing
+9on
+Bs
 2ect
 5ed
 5ing
@@ -13120,7 +13162,8 @@ As
 5s
 4ing
 3sion
-3tically
+3tic
+6ally
 6ism
 2r
 3and
@@ -13247,6 +13290,7 @@ Cs
 7ing
 5y
 2nuch
+6s
 2phemism
 9s
 8tic
@@ -14201,7 +14245,8 @@ As
 7d
 7s
 6ing
-2ces
+2cal
+3es
 2d
 3eral
 7ism
@@ -15768,7 +15813,13 @@ Bly
 Bs
 2y
 3ing
-1udge
+1uck
+4ed
+5r
+6s
+4ing
+4s
+2dge
 5d
 5s
 4ing
@@ -16238,6 +16289,7 @@ As
 4i
 4tal
 7ia
+7s
 4us
 6es
 3ocide
@@ -17120,7 +17172,9 @@ As
 7st
 6ng
 5y
-3ped
+3pe
+5d
+5s
 4ing
 3ss
 5ed
@@ -18515,6 +18569,8 @@ Bs
 4s
 3k
 4ed
+5r
+6s
 4ing
 4s
 3ligan
@@ -18568,6 +18624,7 @@ As
 4ier
 6st
 4s
+4y
 3oscope
 9s
 3rendous
@@ -18794,6 +18851,7 @@ Bs
 5s
 3p
 4ed
+4ing
 4s
 3s
 2nch
@@ -19511,7 +19569,8 @@ Bs
 9s
 4ssant
 9ly
-5tuous
+5t
+6uous
 3h
 4ed
 5s
@@ -20405,6 +20464,7 @@ Ced
 Cing
 Cs
 8tinental
+7urse
 5dependence
 Dt
 5est
@@ -23355,7 +23415,11 @@ Bs
 9s
 8ing
 4s
-4urbated
+4urbate
+Ad
+As
+9ing
+Aon
 2t
 3ador
 7s
@@ -24633,6 +24697,8 @@ Bs
 6board
 Bs
 6ed
+6fucker
+Cs
 6hood
 6ing
 6ly
@@ -25425,6 +25491,8 @@ As
 4ier
 6st
 5ng
+4le
+6s
 4y
 3s
 2t
@@ -25657,14 +25725,17 @@ Cs
 2clear
 5i
 5us
-2der
-4st
+2de
+4r
+4s
+5t
 3ge
 5d
 5s
 4ing
 3ist
 6s
+4ty
 2gget
 6s
 2isance
@@ -25741,7 +25812,8 @@ As
 1ylon
 5s
 2mph
-5omaniac
+5omania
+Bc
 Cs
 5s
 0oaf
@@ -26256,7 +26328,10 @@ Cs
 8s
 7ing
 5s
+4sm
+6s
 3ies
+3y
 2ient
 6al
 8s
@@ -26997,6 +27072,7 @@ As
 6r
 7s
 4ie
+6s
 5ng
 4omime
 9d
@@ -27528,6 +27604,7 @@ Cs
 5sh
 2g
 3ged
+4ing
 3s
 2jorative
 As
@@ -27579,6 +27656,8 @@ Bs
 3icillin
 4nsula
 9s
+4s
+5es
 4tence
 7t
 8iaries
@@ -28266,7 +28345,11 @@ As
 9d
 9s
 8ing
-2stachio
+2ss
+4ed
+5s
+4ing
+3tachio
 9s
 4ol
 6s
@@ -28429,6 +28512,8 @@ As
 3y
 4able
 4back
+5oy
+7s
 4ed
 5r
 6s
@@ -28831,6 +28916,11 @@ As
 4s
 3ing
 3k
+3n
+4ographer
+Cs
+Aic
+Ay
 3ous
 3poise
 8d
@@ -30316,7 +30406,8 @@ As
 4ier
 6s
 7t
-4ycat
+4y
+5cat
 8s
 5foot
 9ed
@@ -30794,12 +30885,18 @@ Cs
 4ing
 4s
 2p
+3e
+4d
+4s
 3id
 5er
 6st
 5ity
 5ly
 5s
+4ng
+4st
+6s
 3ped
 4ing
 4ort
@@ -31268,6 +31365,8 @@ As
 7ing
 4or
 6s
+4um
+6s
 3uperate
 Ad
 As
@@ -31353,8 +31452,6 @@ Con
 8s
 7ing
 3s
-4kin
-7s
 3uce
 6d
 6s
@@ -32734,6 +32831,7 @@ Aly
 3ing
 2m
 3med
+4ing
 3s
 2nd
 4s
@@ -33263,7 +33361,8 @@ As
 6s
 5ing
 3es
-3ist
+3ism
+5t
 6ic
 8ally
 6s
@@ -34180,7 +34279,8 @@ Bs
 8s
 3blance
 9s
-3ester
+3en
+4ster
 8s
 3icircle
 As
@@ -34376,7 +34476,9 @@ As
 3ing
 3n
 3s
-2xed
+2x
+3ed
+4s
 3ier
 5st
 4ng
@@ -34386,6 +34488,7 @@ As
 3ual
 6ity
 6ly
+3y
 1habbier
 7st
 6ly
@@ -34627,6 +34730,12 @@ As
 5s
 6leeve
 Bs
+3t
+4s
+4tier
+7st
+6ng
+5y
 3ver
 6ed
 6ing
@@ -34784,6 +34893,7 @@ As
 6s
 4mp
 6ed
+6ing
 6s
 4ne
 6s
@@ -35563,6 +35673,8 @@ As
 5ier
 7st
 5y
+3t
+4s
 2y
 3ly
 3ness
@@ -35676,7 +35788,9 @@ As
 6ing
 4ly
 4ness
-3ttier
+3t
+4s
+4tier
 7st
 5y
 1nack
@@ -35716,6 +35830,7 @@ As
 5s
 3tch
 6ed
+7s
 6ing
 3zzier
 7st
@@ -35811,6 +35926,7 @@ As
 3w
 4ball
 8ed
+8ing
 8s
 5oard
 9ed
@@ -35925,6 +36041,7 @@ Bs
 5n
 4ing
 3ium
+3omy
 3s
 2fa
 4s
@@ -36647,7 +36764,8 @@ As
 2ud
 4s
 3n
-4kier
+4k
+5ier
 7st
 5y
 3r
@@ -39566,7 +39684,8 @@ As
 3ing
 2ssue
 6s
-2tillate
+2t
+3illate
 9d
 9s
 8ing
@@ -39574,6 +39693,7 @@ As
 5d
 5s
 4ing
+3s
 3ter
 6ed
 6ing
@@ -39732,6 +39852,7 @@ As
 3ic
 5al
 5s
+3less
 3ographer
 Bs
 9ies
@@ -40516,6 +40637,8 @@ Ay
 7s
 4ulence
 8t
+3d
+4s
 3een
 6s
 3f
@@ -40991,6 +41114,7 @@ Bs
 3ress
 7ed
 8s
+7ing
 3ue
 4ly
 3ying
@@ -41640,7 +41764,8 @@ Bs
 8s
 4ries
 5y
-3inae
+3ina
+6e
 6l
 3rant
 7s
@@ -42201,7 +42326,9 @@ As
 7s
 6s
 5ing
-3eurism
+3eur
+6ism
+6s
 1ulgar
 6er
 7st
@@ -42867,6 +42994,8 @@ As
 6ing
 3pper
 7s
+3re
+5s
 3se
 2y
 3s

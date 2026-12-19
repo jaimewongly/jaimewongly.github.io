@@ -1,8 +1,8 @@
 # Word Grid (working name)
 
 A word-finding game: swipe through touching letter tiles (sideways, up, down
-or diagonally) to make words before the 3-minute timer runs out. You can
-also play a relaxed untimed mode. Plain HTML, CSS and JavaScript, with no
+or diagonally) to make words before the timer runs out. The default is a
+4×4 board with a 1:30 timer; 3:00 and an untimed Relaxed mode are options. Plain HTML, CSS and JavaScript, with no
 build step and no runtime API.
 
 The main feature is the **dictionary**. It counts everyday words, including
@@ -20,8 +20,9 @@ accepted: they get a 💎 and a bonus point, but they never show up in the
   one tile and counts as 2 letters.
 - Scoring (classic): 3–4 letters = 1 point, 5 = 2, 6 = 3, 7 = 5, 8+ = 11.
   Rare words get +1.
-- You can play a 4×4 or a 5×5 board, timed or relaxed. Your personal best
-  for each mode is saved in localStorage.
+- You can play a 4×4 (default) or a 5×5 board, with a 1:30 (default) or
+  3:00 timer, or Relaxed. Your personal best for each mode is saved in
+  localStorage.
 
 ## Running it
 
@@ -41,13 +42,13 @@ Then open http://127.0.0.1:8765. GitHub Pages works as it is.
 | `js/dictionary.js` | Loads and decodes the word lists and `custom-words.txt` |
 | `js/board.js` | The dice, rolling boards, and the solver |
 | `js/game.js` | Game flow, swipe/tap/keyboard input, scoring, results |
-| `words/common.txt` | 43,592 counted words (185 KB, about 70 KB gzipped) |
-| `words/rare.txt` | 140,523 rare-tier words (650 KB, loaded alongside) |
+| `words/common.txt` | 43,721 counted words (185 KB, about 70 KB gzipped) |
+| `words/rare.txt` | 140,641 rare-tier words (650 KB, loaded alongside) |
 | `custom-words.txt` | **Jaime's tweak list**: see below |
 | `tools/build_dictionary.py` | Rebuilds `words/` from the source lists and prints the spot-check |
 | `tools/design_dice.py` | Designs the dice and simulates boards |
 | `tools/fetch_wordlists.sh` | Downloads the source lists into `wordlists-raw/` (not committed) |
-| `tools/blocklist-extra.txt`, `tools/blocklist-allow.txt`, `tools/demote.txt` | Hand-made filter lists |
+| `tools/blocklist-slurs.txt`, `tools/demote.txt` | Hand-made filter lists |
 
 The word files are *front-coded* to keep them small. Each line starts with
 one character saying how many letters the word shares with the word before
@@ -74,9 +75,6 @@ enough. There's no need to rebuild. The build script applies it as well.
   The copyright notice is Copyright 2000-2018 by Kevin Atkinson; its sub-sources are listed in its
   `Copyright` file, which includes 12dicts by Alan Beale (public domain). http://wordlist.aspell.net/
 - **ENABLE** (Enhanced North American Benchmark Lexicon), which is public domain.
-- **List of Dirty, Naughty, Obscene, and Otherwise Bad Words** (LDNOOBW), from
-  Shutterstock, licensed **CC BY 4.0**. It is used only to *remove* words.
-  https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words
 
 **Tiers**
 
@@ -95,9 +93,12 @@ enough. There's no need to rebuild. The build script applies it as well.
 - Proper nouns, because SCOWL keeps capitalised words in separate files.
 - Abbreviations, contractions, possessives and accented words.
 - Words with a Q not followed by U, since the dice only have a **Qu** tile.
-- Slurs and profanity: the single words from LDNOOBW, plus their -s/-es
-  forms, plus `tools/blocklist-extra.txt`. Some everyday words are let back in
-  with `tools/blocklist-allow.txt` (*suck, snatch, escort, butt, scat...*).
+- Slurs and hateful terms, listed by hand in `tools/blocklist-slurs.txt`
+  (plus their -s/-es forms). They are blocked in both tiers.
+- **Ordinary swearing is allowed on purpose** (Jaime's call: most people
+  would try them anyway). Common swear words are in the counted tier, so
+  they can also show up in the missed list. To drop one, add `-word` to
+  `custom-words.txt`.
 
 **Spot-check** (from `python -I tools/build_dictionary.py wordlists-raw`)
 

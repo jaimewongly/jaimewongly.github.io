@@ -6,8 +6,7 @@ Usage (from the repo root):
 Reads:
   wordlists-raw/scowl/scowl-2020.12.07/final/   (SCOWL, run tools/fetch_wordlists.sh)
   wordlists-raw/enable1.txt                      (ENABLE, public domain)
-  wordlists-raw/ldnoobw-en.txt                   (profanity list, CC BY 4.0)
-  tools/blocklist-extra.txt, tools/blocklist-allow.txt
+  tools/blocklist-slurs.txt, tools/demote.txt, custom-words.txt
 
 Writes:
   words/common.txt  - "counted" words: they score and show up as missed words
@@ -70,15 +69,10 @@ def read_lines(path):
 
 
 def blocked_words():
-    base = [w for w in read_lines(os.path.join(RAW, "ldnoobw-en.txt"))
-            if " " not in w]
-    base += read_lines(os.path.join(ROOT, "tools", "blocklist-extra.txt"))
-    allow = set(read_lines(os.path.join(ROOT, "tools", "blocklist-allow.txt")))
+    """Slurs and hateful terms only; ordinary swearing is allowed."""
     out = set()
-    for w in base:
-        for form in (w, w + "s", w + "es"):
-            if form not in allow:
-                out.add(form)
+    for w in read_lines(os.path.join(ROOT, "tools", "blocklist-slurs.txt")):
+        out.update((w, w + "s", w + "es"))
     return out
 
 
