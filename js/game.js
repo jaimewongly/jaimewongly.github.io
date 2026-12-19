@@ -10,6 +10,12 @@
     zoomies: { name: "Zoomies", walls: true, speed: 160, speedUp: true },
   };
   const FASTEST = 62; // ms per step, the top speed in Zoomies
+  // A turn pressed in the first part of a move happens from the square the head just left,
+  // so the snake turns where you see it, not one square later.
+  const EARLY_TURN = 0.45;
+  // How far (in squares) the head bumps into a fence or tail before it counts as a crash.
+  // Until then you can still turn away.
+  const BUMP = 0.42;
 
   const DIRS = {
     up: { x: 0, y: -1 },
@@ -51,7 +57,8 @@
 
   // ---------- game state ----------
   let state = "menu"; // menu | ready | playing | paused | dying | over
-  let snake, prevSnake, dir, prevDir, queue, food, score, stepMs, acc, eaten;
+  // moving: the way the head is sliding right now. lastMoved: the way it went into its square.
+  let snake, moving, lastMoved, target, nudge, queue, food, score, stepMs, acc, eaten;
   let deathTime = 0, deathReason = "", newBest = false, startBest = 0;
   let particles = [];
   let floaters = [];
@@ -64,9 +71,9 @@
       { x: 5, y: cy },
       { x: 4, y: cy },
     ];
-    prevSnake = snake.map((p) => ({ ...p }));
-    dir = DIRS.right;
-    prevDir = dir;
+    moving = DIRS.right;
+    lastMoved = moving;
+    nudge = null;
     queue = [];
     score = 0;
     eaten = {};
@@ -78,6 +85,7 @@
     floaters = [];
     food = null;
     placeFood();
+    aim();
     updateScore();
   }
 
@@ -100,36 +108,46 @@
     return true;
   }
 
-  // ---------- one step of the snake ----------
-  function step() {
-    while (queue.length) {
-      const d = queue.shift();
-      if (d.x !== -dir.x || d.y !== -dir.y) {
-        dir = d;
-        break;
-      }
-    }
-    const head = snake[0];
-    let nx = head.x + dir.x;
-    let ny = head.y + dir.y;
+  // ---------- moving ----------
+  const same = (a, b) => a.x === b.x && a.y === b.y;
+  const opposite = (a, b) => a.x === -b.x && a.y === -b.y;
+
+  // Work out the square the head is sliding into, and what happens when it gets there.
+  function aim() {
+    const h = snake[0];
+    let nx = h.x + moving.x;
+    let ny = h.y + moving.y;
+    let crash = null;
     if (MODES[mode].walls) {
-      if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) return die("wall");
+      if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) crash = "wall";
     } else {
       nx = (nx + COLS) % COLS;
       ny = (ny + ROWS) % ROWS;
     }
-    const eating = food && nx === food.x && ny === food.y;
-    // The tail moves out of the way this step, unless we're growing.
-    const body = eating ? snake : snake.slice(0, -1);
-    if (body.some((p) => p.x === nx && p.y === ny)) return die("self");
+    const grow = !!food && nx === food.x && ny === food.y;
+    if (!crash) {
+      // The tail moves out of the way this step, unless we're growing.
+      const body = grow ? snake : snake.slice(0, -1);
+      if (body.some((p) => p.x === nx && p.y === ny)) crash = "self";
+    }
+    target = { x: nx, y: ny, crash, grow };
+  }
 
-    prevSnake = snake.map((p) => ({ ...p }));
-    prevDir = snake.length > 1 ? { x: snake[0].x - snake[1].x, y: snake[0].y - snake[1].y } : dir;
-    if (Math.abs(prevDir.x) > 1) prevDir = { x: -Math.sign(prevDir.x), y: 0 };
-    if (Math.abs(prevDir.y) > 1) prevDir = { x: 0, y: -Math.sign(prevDir.y) };
-    snake.unshift({ x: nx, y: ny });
-    if (eating) eat();
+  // The head has arrived in the next square.
+  function step() {
+    snake.unshift({ x: target.x, y: target.y });
+    lastMoved = moving;
+    if (target.grow) eat();
     else snake.pop();
+    if (state !== "playing") return;
+    while (queue.length) {
+      const d = queue.shift();
+      if (!opposite(d, lastMoved)) {
+        moving = d;
+        break;
+      }
+    }
+    aim();
   }
 
   function eat() {
@@ -154,7 +172,6 @@
     deathReason = reason;
     state = "dying";
     deathTime = now;
-    acc = stepMs; // freeze the drawing on the last full position
     board.classList.remove("shake");
     void board.offsetWidth;
     board.classList.add("shake");
@@ -168,7 +185,7 @@
     deathReason = "full";
     state = "dying";
     deathTime = now;
-    acc = stepMs;
+    acc = 0;
   }
 
   function showGameOver() {
@@ -285,16 +302,29 @@
     const d = DIRS[name];
     if (!d) return;
     if (state === "ready") {
-      if (d.x === -dir.x && d.y === -dir.y) return; // can't start by going backwards
-      queue = [d];
+      if (opposite(d, lastMoved)) return; // can't start by going backwards
+      moving = d;
+      lastMoved = d;
+      aim();
       state = "playing";
-      acc = stepMs * 0.6;
+      acc = 0;
       show(null);
       return;
     }
     if (state !== "playing") return;
-    const last = queue.length ? queue[queue.length - 1] : dir;
-    if ((d.x === last.x && d.y === last.y) || (d.x === -last.x && d.y === -last.y)) return;
+    const t = acc / stepMs;
+    if (!queue.length && same(moving, lastMoved) && t < EARLY_TURN && !same(d, moving) && !opposite(d, lastMoved)) {
+      // Only just left the square: turn from there. A quick glide hides the little jump.
+      const before = headAt(t);
+      moving = d;
+      aim();
+      const after = headAt(t);
+      nudge = { x: before.x - after.x, y: before.y - after.y, t: now };
+      return;
+    }
+    // Otherwise remember it (up to 3 turns ahead) for when the head reaches the next square.
+    const last = queue.length ? queue[queue.length - 1] : moving;
+    if (same(d, last) || opposite(d, last)) return;
     if (queue.length < 3) queue.push(d);
   }
 
@@ -356,7 +386,7 @@
     if (!swipe || e.pointerId !== swipe.id) return;
     const dx = e.clientX - swipe.x;
     const dy = e.clientY - swipe.y;
-    const need = Math.max(18, board.clientWidth / 22);
+    const need = Math.max(14, Math.min(22, board.clientWidth / 20));
     if (Math.max(Math.abs(dx), Math.abs(dy)) < need) return;
     steer(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : dy > 0 ? "down" : "up");
     swipe.x = e.clientX;
@@ -591,28 +621,46 @@
     return c;
   }
 
-  // Where every segment is right now, sliding smoothly between grid squares.
+  function headAt(t) {
+    return { x: snake[0].x + moving.x * t, y: snake[0].y + moving.y * t };
+  }
+
+  // Where every segment is right now: each one slides toward the square in front of it.
   function snakePoints(t) {
-    const pts = [];
-    for (let i = 0; i < snake.length; i++) {
-      const b = snake[i];
-      const a = prevSnake[i] || prevSnake[prevSnake.length - 1];
+    const h = headAt(t);
+    if (nudge) {
+      const k = 1 - (now - nudge.t) / 90;
+      if (k <= 0) nudge = null;
+      else {
+        h.x += nudge.x * k * k;
+        h.y += nudge.y * k * k;
+      }
+    }
+    const pts = [h];
+    const keep = (p) => {
+      // Keep the body joined up when it's half way through a wrap-around.
+      const q = pts[pts.length - 1];
+      while (p.x - q.x > COLS / 2) p.x -= COLS;
+      while (q.x - p.x > COLS / 2) p.x += COLS;
+      while (p.y - q.y > ROWS / 2) p.y -= ROWS;
+      while (q.y - p.y > ROWS / 2) p.y += ROWS;
+      pts.push(p);
+    };
+    for (let i = 1; i < snake.length; i++) {
+      const a = snake[i];
+      const b = snake[i - 1];
       let dx = b.x - a.x;
       let dy = b.y - a.y;
       if (dx > 1) dx -= COLS;
       if (dx < -1) dx += COLS;
       if (dy > 1) dy -= ROWS;
       if (dy < -1) dy += ROWS;
-      let p = { x: a.x + dx * t, y: a.y + dy * t };
-      if (i > 0) {
-        // Keep the body joined up when it's half way through a wrap-around.
-        const q = pts[i - 1];
-        while (p.x - q.x > COLS / 2) p.x -= COLS;
-        while (q.x - p.x > COLS / 2) p.x += COLS;
-        while (p.y - q.y > ROWS / 2) p.y -= ROWS;
-        while (q.y - p.y > ROWS / 2) p.y += ROWS;
-      }
-      pts.push(p);
+      keep({ x: a.x + dx * t, y: a.y + dy * t });
+    }
+    // About to eat: the tail waits where it is, so the snake grows by one.
+    if (target && target.grow && !target.crash && t > 0) {
+      const tail = snake[snake.length - 1];
+      keep({ x: tail.x, y: tail.y });
     }
     return pts;
   }
@@ -672,21 +720,12 @@
   }
 
   function headAngle(t) {
-    const a = angleOf(prevDir);
-    let b = angleOf(actualDir());
+    const a = angleOf(lastMoved);
+    const b = angleOf(moving);
     let diff = b - a;
     while (diff > Math.PI) diff -= Math.PI * 2;
     while (diff < -Math.PI) diff += Math.PI * 2;
-    const e = Math.min(1, t * 1.6);
-    return a + diff * e;
-  }
-  function actualDir() {
-    // The way the head really moved on the last step.
-    let dx = snake[0].x - prevSnake[0].x;
-    let dy = snake[0].y - prevSnake[0].y;
-    if (dx > 1) dx = -1; else if (dx < -1) dx = 1;
-    if (dy > 1) dy = -1; else if (dy < -1) dy = 1;
-    return dx || dy ? { x: dx, y: dy } : dir;
+    return a + diff * Math.min(1, t * 2.5 + 0.35);
   }
 
   let blinkUntil = 0, nextBlink = 0, tongueUntil = 0, nextTongue = 0;
@@ -702,7 +741,7 @@
     const u = cell;
 
     // Is a snack just ahead? Then open wide.
-    const hd = actualDir();
+    const hd = moving;
     let hungry = false;
     if (food && !dead) {
       for (let k = 1; k <= 2; k++) {
@@ -881,16 +920,17 @@
   }
 
   function currentT() {
-    if (state === "playing") return Math.min(1, acc / stepMs);
-    if (state === "ready" || state === "menu") return 1;
+    if (state === "ready" || state === "menu") return 0;
     return Math.min(1, acc / stepMs);
   }
 
+  let drawnHead = null;
   function render() {
     if (!grass) return;
     ctx.drawImage(grass, 0, 0);
     drawFood();
     const pts = snakePoints(currentT());
+    drawnHead = pts[0];
     let ghostUpTo = 0;
     if (state === "dying" || state === "over") {
       const dur = Math.min(1.4, 0.35 + snake.length * 0.05);
@@ -930,9 +970,16 @@
     }
     if (state === "playing") {
       acc += dt;
-      while (acc >= stepMs && state === "playing") {
+      for (;;) {
+        if (target.crash && acc >= stepMs * BUMP) {
+          acc = stepMs * BUMP;
+          die(target.crash);
+          break;
+        }
+        if (acc < stepMs) break;
         acc -= stepMs;
         step();
+        if (state !== "playing") break;
       }
     } else if (state === "dying") {
       const dur = Math.min(1.4, 0.35 + snake.length * 0.05);
@@ -954,5 +1001,6 @@
     get snake() { return snake; },
     get food() { return food; },
     get score() { return score; },
+    get drawnHead() { return drawnHead; },
   };
 })();
