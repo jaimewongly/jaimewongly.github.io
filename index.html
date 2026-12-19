@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Bento Sums · a cozy Killer Sudoku</title>
+  <meta name="description" content="A cozy Killer Sudoku game with bento-box puzzles in four flavours." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍙</text></svg>" />
+  <link rel="stylesheet" href="css/style.css?v=1" />
+</head>
+<body>
+  <!-- ============ MENU ============ -->
+  <main id="menu" class="screen">
+    <header class="brand">
+      <div class="mascot" aria-hidden="true">
+        <svg viewBox="0 0 120 110" width="96" height="88">
+          <path d="M60 6 C30 6 6 58 8 82 C10 100 26 104 60 104 C94 104 110 100 112 82 C114 58 90 6 60 6Z" fill="#fff" stroke="#3b2a2f" stroke-width="5"/>
+          <rect x="30" y="66" width="60" height="38" rx="6" fill="#2f4a3a" stroke="#3b2a2f" stroke-width="5"/>
+          <circle cx="44" cy="52" r="5" fill="#3b2a2f"/><circle cx="76" cy="52" r="5" fill="#3b2a2f"/>
+          <path d="M53 58 Q60 65 67 58" fill="none" stroke="#3b2a2f" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="34" cy="62" rx="7" ry="4.5" fill="#ff9fb4"/><ellipse cx="86" cy="62" rx="7" ry="4.5" fill="#ff9fb4"/>
+        </svg>
+      </div>
+      <h1>Bento Sums</h1>
+      <p class="tag">Cozy Killer Sudoku, packed fresh in four flavours</p>
+    </header>
+
+    <nav class="levels" id="levels"></nav>
+    <section class="picker" id="picker"></section>
+
+    <footer class="menu-foot">
+      <button class="ghost" id="howBtn">How to play</button>
+      <button class="ghost" id="soundBtnMenu">Sound: on</button>
+    </footer>
+  </main>
+
+  <!-- ============ PLAY ============ -->
+  <main id="play" class="screen hidden">
+    <div class="topbar">
+      <button class="icon-btn" id="backBtn" aria-label="Back to menu">‹ Menu</button>
+      <div class="title-block">
+        <div id="playTitle">Onigiri #1</div>
+        <div class="sub"><span id="timer">0:00</span></div>
+      </div>
+      <button class="icon-btn" id="soundBtn" aria-label="Sound on or off">🔊</button>
+    </div>
+
+    <div class="play-area">
+      <div class="board-wrap">
+        <div class="board" id="board">
+          <div class="cells" id="cells"></div>
+          <svg class="cages" id="cageSvg" viewBox="0 0 900 900" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div class="lines" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <aside class="side">
+        <div class="helper" id="helper">
+          <div class="helper-head" id="helperHead">Tap a square to see its cage's sums</div>
+          <div class="combos" id="combos"></div>
+        </div>
+
+        <div class="pad" id="pad"></div>
+        <div class="tools">
+          <button class="tool" id="pencilBtn" aria-pressed="false"><span class="ico">✏️</span><span>Notes <b id="pencilState">off</b></span></button>
+          <button class="tool" id="eraseBtn"><span class="ico">🧽</span><span>Erase</span></button>
+          <button class="tool" id="undoBtn"><span class="ico">↶</span><span>Undo</span></button>
+        </div>
+        <div class="tools small">
+          <button class="tool" id="restartBtn">Start over</button>
+          <button class="tool" id="helpBtn2">How to play</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ============ OVERLAYS ============ -->
+  <div class="overlay hidden" id="winOverlay">
+    <div class="card win">
+      <div class="win-emoji" id="winEmoji">🍙</div>
+      <h2>Itadakimasu!</h2>
+      <p id="winText">You packed the whole bento.</p>
+      <div class="btn-row">
+        <button class="primary" id="nextBtn">Next puzzle</button>
+        <button class="ghost" id="winMenuBtn">Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="howOverlay">
+    <div class="card how">
+      <h2>How to play</h2>
+      <ul>
+        <li>Fill the grid so every <b>row</b>, <b>column</b> and <b>3×3 box</b> has the numbers 1 to 9 once each.</li>
+        <li>The dotted shapes are <b>cages</b>. The little number in the corner is what the cage's numbers add up to.</li>
+        <li>A number can't repeat inside a cage.</li>
+        <li>Tip: every row, column and box adds up to <b>45</b>. That's the secret ingredient for the harder flavours!</li>
+        <li><b>Notes</b> mode lets you pencil in small maybe-numbers. The helper shows every way a cage's sum can be made; ones that can't work any more are crossed out.</li>
+        <li>Clashing numbers turn red. There's no penalty, so experiment freely and use <b>Undo</b>.</li>
+      </ul>
+      <p class="keys">Keyboard: 1–9 to fill · Shift+number or N for notes · arrows to move · Backspace to erase · Ctrl+Z to undo</p>
+      <div class="btn-row"><button class="primary" id="howClose">Let's eat!</button></div>
+    </div>
+  </div>
+
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+  <script src="js/puzzles.js?v=1"></script>
+  <script src="js/sound.js?v=1"></script>
+  <script src="js/game.js?v=1"></script>
+</body>
+</html>
