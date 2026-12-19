@@ -1,5 +1,7 @@
 // Spend coins on kitchen upgrades and new toppings.
 
+const SHOP_TABS = [['kitchen', 'Kitchen'], ['decor', 'Decor'], ['menu', 'Toppings']];
+
 class ShopScene extends Phaser.Scene {
   constructor() { super('Shop'); }
 
@@ -15,17 +17,17 @@ class ShopScene extends Phaser.Scene {
 
     addButton(this, 80, 50, 130, 60, '‹ Back', { size: 26, onClick: () => goTo(this, this.back, this.backData) });
     this.pill = addCoinPill(this, W - 110, 50);
-    addText(this, portrait ? W / 2 : 420, portrait ? 130 : 50, 'Kitchen Shop', 52, THEME.ink, { fontStyle: '600', stroke: '#ffffff', strokeThickness: 10 }).setOrigin(0.5);
+    addText(this, portrait ? W / 2 : 340, portrait ? 130 : 50, 'Kitchen Shop', 50, THEME.ink, { fontStyle: '600', stroke: '#ffffff', strokeThickness: 10 }).setOrigin(0.5);
 
-    this.tabs = [['kitchen', 'Kitchen'], ['menu', 'Toppings']].map(([id, label], i) =>
-      addButton(this, (portrait ? W / 2 - 100 : 760) + i * 200, portrait ? 200 : 50, 184, 54, label, { size: 24, onClick: () => { this.tab = id; this.drawCards(); } }));
+    this.tabs = SHOP_TABS.map(([id, label], i) =>
+      addButton(this, (portrait ? W / 2 - 180 : 640) + i * (portrait ? 180 : 176), portrait ? 200 : 50, 164, 54, label, { size: 24, onClick: () => { this.tab = id; this.drawCards(); } }));
     this.cards = this.add.container(0, 0);
     this.drawCards();
   }
 
   drawCards() {
     this.cards.removeAll(true);
-    this.tabs.forEach((b, i) => { const on = ['kitchen', 'menu'][i] === this.tab; b.draw(on ? THEME.red : THEME.card, on ? THEME.redDark : THEME.cardEdge, on ? '#ffffff' : THEME.ink); });
+    this.tabs.forEach((b, i) => { const on = SHOP_TABS[i][0] === this.tab; b.draw(on ? THEME.red : THEME.card, on ? THEME.redDark : THEME.cardEdge, on ? '#ffffff' : THEME.ink); });
     const { portrait, W } = this;
     const cols = portrait ? 2 : 3;
     const cw = portrait ? 332 : 392, ch = portrait ? 196 : 180, gap = portrait ? 16 : 18;

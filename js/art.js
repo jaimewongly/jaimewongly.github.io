@@ -261,6 +261,15 @@ function drawShopIcon(g, icon, x, y, s = 1) {
       drawDoughMaker(g, x - 6 * s, y, 70 * s, 70 * s);
       drawBolt(g, x + 30 * s, y + 24 * s, s);
       break;
+    case 'topspeed':
+      g.fillStyle(hex(THEME.woodDark)).fillRect(x - 32 * s, y + 6 * s, 8 * s, 30 * s).fillRect(x + 24 * s, y + 6 * s, 8 * s, 30 * s);
+      g.fillStyle(hex(THEME.wood)).fillRoundedRect(x - 42 * s, y - 8 * s, 84 * s, 18 * s, 6 * s);
+      g.fillStyle(0xe7a956).fillEllipse(x - 8 * s, y - 14 * s, 44 * s, 14 * s);
+      g.fillStyle(0xd9412f).fillEllipse(x - 8 * s, y - 15 * s, 34 * s, 9 * s);
+      drawTopping(g, 'pepperoni', x - 14 * s, y - 34 * s, 0.6 * s);
+      drawTopping(g, 'mushroom', x + 6 * s, y - 40 * s, 0.6 * s);
+      drawBolt(g, x + 30 * s, y + 24 * s, s);
+      break;
     case 'table':
       g.fillStyle(hex(THEME.woodDark)).fillRect(x - 32 * s, y + 6 * s, 8 * s, 30 * s).fillRect(x + 24 * s, y + 6 * s, 8 * s, 30 * s);
       g.fillStyle(hex(THEME.wood)).fillRoundedRect(x - 42 * s, y - 8 * s, 84 * s, 18 * s, 6 * s);

@@ -16,6 +16,7 @@ const SMOKE_AFTER = 5;               // seconds after done: starts smoking
 const BURN_AFTER = 9;                // seconds after done: burnt
 const DOUGH_SPEED = [1, 0.7, 0.5];   // by Speedy Dough level
 const WALK_SPEED = [300, 390, 480];  // by Chef Shoes level (stage px per second)
+const TOP_TIME = [0.9, 0.6, 0.3];    // seconds to put on one topping, by Speedy Toppings level
 const THINK_TIME = 1.3;
 const RORY_HEIGHT = 214;           // how tall Rory stands on the stage, hat included
 
@@ -61,10 +62,11 @@ class RushScene extends Phaser.Scene {
 
   init(data) {
     this.dayN = (data && data.day) || 1;
+    this.mode = (data && data.mode) || 'play';
     this.day = this.dayN === 11 ? FREE_PLAY : DAYS[this.dayN - 1];
   }
 
-  restartData() { return { day: this.dayN }; }
+  restartData() { return { day: this.dayN, mode: this.mode }; }
 
   preload() { RORY.preload(this, Math.min(900, 200 * DPR * 2)); ART.preload(this); }
 
@@ -79,6 +81,7 @@ class RushScene extends Phaser.Scene {
     this.bakeTime = BAKE_TIMES[Save.level('ovenSpeed')];
     this.doughSpeed = DOUGH_SPEED[Save.level('doughSpeed')];
     this.walkSpeed = WALK_SPEED[Save.level('shoes')];
+    this.topTime = TOP_TIME[Save.level('topSpeed')];
     this.capacity = 1 + Save.level('tray');
     this.patienceMul = Save.has('chairs') ? 1.2 : 1;
     this.tipMul = Save.has('lights') ? 1.15 : 1;
@@ -122,7 +125,12 @@ class RushScene extends Phaser.Scene {
     this.clearBtn = addButton(this, 222, 686, 150, 46, '✕ Clear list', { size: 20, onClick: () => this.clearQueue() }).setDepth(11).setVisible(false);
 
     this.input.on('pointerdown', p => this.tap(p.worldX, p.worldY));
-    this.showDayIntro();
+    // P, Esc or the space bar pause and unpause
+    this.input.keyboard.on('keydown', e => {
+      if (!['p', 'P', 'Escape', ' '].includes(e.key) || this.mode !== 'play' || this.ended) return;
+      if (this.menuO) this.resume(); else this.showMenu();
+    });
+    if (this.mode === 'upgrade') this.buildUpgradeTags(); else this.showDayIntro();
   }
 
   onResize() { fitCamera(this, STAGE_W, STAGE_H); }
@@ -145,6 +153,9 @@ class RushScene extends Phaser.Scene {
     }
     this.add.image(640, 360, 'room').setDisplaySize(1280, 720).setDepth(0);
     this.doorSign = addText(this, 70, 178, 'OPEN', 22, '#ffffff', { fontStyle: '600', backgroundColor: THEME.mintDark, padding: { x: 8, y: 2 } }).setOrigin(0.5).setDepth(1);
+
+    if (Save.has('lights')) this.drawFairyLights();
+    if (Save.has('chairs')) this.drawChairs();
 
     const empty = this.add.graphics().setDepth(1);
     const spare = (x, y, w, h, r) => empty.lineStyle(3, 0xe0c9b3, 0.9).strokeRoundedRect(x, y, w, h, r);
@@ -187,6 +198,84 @@ class RushScene extends Phaser.Scene {
         }
       });
     });
+  }
+
+  // A string of fairy lights along the top of the wall (decor from the shop).
+  drawFairyLights() {
+    const wire = this.add.graphics().setDepth(0.6), glow = this.add.graphics().setDepth(0.6);
+    const cols = [0xffd166, 0xff8fab, 0x7bd3b6, 0xa0c4ff, 0xffa96b];
+    const v = this.view, x0 = Math.max(v.x, -40) + 6, x1 = Math.min(v.x + v.w, 1320);
+    let k = 0;
+    for (let x = x0; x < x1; x += 96) {
+      const mid = x + 48, sag = 22;
+      wire.lineStyle(2, 0x7a5a3a, 0.8).beginPath();
+      const pts = [];
+      for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push({ x: x + 96 * t, y: 78 + sag * 4 * t * (1 - t) }); }
+      wire.strokePoints(pts);
+      [0.25, 0.5, 0.75].forEach(t => {
+        const bx = x + 96 * t, by = 78 + sag * 4 * t * (1 - t) + 7, c = cols[k++ % cols.length];
+        glow.fillStyle(c, 0.35).fillCircle(bx, by, 10);
+        wire.fillStyle(0x7a5a3a).fillRect(bx - 2.5, by - 9, 5, 4);
+        wire.fillStyle(c).fillEllipse(bx, by, 9, 12);
+        wire.fillStyle(0xffffff, 0.7).fillCircle(bx - 1.5, by - 2, 1.6);
+      });
+      void mid;
+    }
+    this.tweens.add({ targets: glow, alpha: 0.35, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+  }
+
+  // Comfy armchairs for the waiting customers (decor from the shop).
+  drawChairs() {
+    const g = this.add.graphics().setDepth(2.9);
+    SPOTS.forEach(S => {
+      const x = S.x, y = S.y;
+      g.fillStyle(0x5a3020, 0.12).fillRoundedRect(x - 60, y - 18, 120, 104, 26);
+      g.fillStyle(0xe8706a).fillRoundedRect(x - 58, y - 24, 116, 100, 26);
+      g.fillStyle(0xf59a92).fillRoundedRect(x - 48, y - 16, 96, 30, 14);
+      g.lineStyle(2.5, 0xb84c4a).strokeRoundedRect(x - 58, y - 24, 116, 100, 26);
+      g.fillStyle(0xd65b58).fillRoundedRect(x - 66, y + 22, 24, 56, 10).fillRoundedRect(x + 42, y + 22, 24, 56, 10);
+      g.fillStyle(0xfff3ea).fillRoundedRect(x - 44, y + 62, 88, 16, 8);
+    });
+  }
+
+  // Between days: every station that can be upgraded shows a price tag. Tap one to buy it.
+  buildUpgradeTags() {
+    const tag = (id, x, y) => {
+      const u = UPGRADES.find(q => q.id === id), lvl = Save.level(id);
+      if (!u || lvl >= u.prices.length) return;
+      const price = u.prices[lvl], afford = Save.coins >= price;
+      const c = this.add.container(x, y).setDepth(12);
+      const cap = addText(this, 0, -34, u.name, 19, THEME.ink, { fontStyle: '600', stroke: '#ffffff', strokeThickness: 6 }).setOrigin(0.5);
+      const b = addButton(this, 0, 4, 124, 48, '', {
+        fill: afford ? THEME.mint : '#f3e6da', edge: afford ? THEME.mintDark : THEME.cardEdge,
+        onClick: () => this.buyHere(u, price, x, y),
+      });
+      const cg = this.add.graphics();
+      drawCoin(cg, -34, 0, 13);
+      b.add(cg);
+      b.label.setText(String(price)).setX(12).setFontSize(26).setColor(afford ? '#ffffff' : THEME.inkSoft);
+      if (!afford) b.enabled = false;
+      c.add([cap, b]);
+      if (afford) this.tweens.add({ targets: c, y: y - 5, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    };
+    if (this.nOvens < 3) tag('oven', OVENS[this.nOvens].x, OVENS[this.nOvens].y + 4);
+    tag('ovenSpeed', OVENS[0].x, OVENS[0].y + 14);
+    if (this.nMakers < 3) tag('dough', MAKERS[this.nMakers].x, MAKERS[this.nMakers].y + 14);
+    tag('doughSpeed', MAKERS[0].x, MAKERS[0].y + 14);
+    if (this.nTables < 3) tag('table', TABLES[this.nTables].x + 113, TABLES[this.nTables].y + 66);
+    tag('topSpeed', TABLES[0].x + 113, TABLES[0].y + 66);
+    tag('shoes', 586, 470);
+    tag('tray', 814, 470);
+    tag('chairs', 176, 512);
+    tag('lights', 246, 160);
+    this.hint.setText('Tap a price tag to upgrade your kitchen!\nNew toppings and decor are in the Shop.').setPosition(700, 534).setAlign('center');
+  }
+
+  buyHere(u, price, x, y) {
+    if (!Save.buy(u.id, price)) return;
+    Sfx.coin(0); Sfx.coin(1); Sfx.yay();
+    sparkleBurst(this, x, y, 18, [THEME.sun, THEME.red, THEME.mint, '#ffffff'], 120);
+    this.time.delayedCall(450, () => this.scene.restart(this.restartData()));
   }
 
   // The picture of a pizza: its base (fresh dough fading to baked) with topping pictures on it.
@@ -243,9 +332,25 @@ class RushScene extends Phaser.Scene {
     g.fillStyle(0x000000, 0.06).fillRect(v.x - 10, 0, v.w + 20, 76);
     g.fillStyle(hex(THEME.card)).fillRect(v.x - 10, v.y - 10, v.w + 20, 82 - v.y);
     g.lineStyle(3, hex(THEME.cardEdge)).lineBetween(v.x - 10, 72, v.x + v.w + 10, 72);
-    addButton(this, 64, 36, 104, 50, 'Menu', { size: 23, onClick: () => this.showMenu() }).setDepth(11);
-    const label = this.dayN === 11 ? 'Free Play' : 'Day ' + this.dayN + ' · ' + this.day.title;
-    addText(this, 132, 36, label, 25, THEME.ink, { fontStyle: '600' }).setOrigin(0, 0.5).setDepth(9);
+    const up = this.mode === 'upgrade', dayName = this.dayN === 11 ? 'Free Play' : 'Day ' + this.dayN;
+    addButton(this, 64, 36, 104, 50, up ? '‹ Days' : 'Menu', { size: 23, onClick: () => up ? goTo(this, 'Days') : this.showMenu() }).setDepth(11);
+    let lx = 132;
+    if (!up) {
+      // a pause button, always in view
+      const pb = addButton(this, 156, 36, 52, 50, '', { onClick: () => this.showMenu() }).setDepth(11);
+      const pg = this.add.graphics();
+      pg.fillStyle(hex(THEME.ink)).fillRoundedRect(-10, -11, 7, 22, 2).fillRoundedRect(3, -11, 7, 22, 2);
+      pb.add(pg);
+      lx = 196;
+    }
+    const label = up ? 'Get ready for ' + dayName : this.dayN === 11 ? 'Free Play' : 'Day ' + this.dayN + ' · ' + this.day.title;
+    addText(this, lx, 36, label, 25, THEME.ink, { fontStyle: '600' }).setOrigin(0, 0.5).setDepth(9);
+    if (up) {
+      addButton(this, 700, 36, 150, 50, 'Shop', { size: 23, fill: THEME.sun, edge: THEME.sunDark,
+        onClick: () => goTo(this, 'Shop', { back: 'Kitchen', backData: { day: this.dayN, mode: 'upgrade' } }) }).setDepth(11);
+      addButton(this, 910, 36, 240, 50, 'Start ' + dayName + ' ›', { size: 23, fill: THEME.red, edge: THEME.redDark, color: '#ffffff',
+        onClick: () => goTo(this, 'Kitchen', { day: this.dayN }) }).setDepth(11);
+    }
     // goal bar
     this.goalText = addText(this, 790, 36, '', 19, THEME.ink, { fontStyle: '600' }).setOrigin(0.5).setDepth(10);
     this.coinText = addText(this, 1214, 36, '0', 28, THEME.ink, { fontStyle: '600' }).setOrigin(1, 0.5).setDepth(10);
@@ -544,11 +649,17 @@ class RushScene extends Phaser.Scene {
   showMenu() {
     if (this.ended || this.paused) return;
     this.paused = true;
-    const o = this.overlay(420, 330);
+    Sfx.click();
+    const o = this.menuO = this.overlay(420, 330);
     o.add(addText(this, 640, 240, 'Paused', 44, THEME.ink, { fontStyle: '600' }).setOrigin(0.5));
-    o.add(addButton(this, 640, 314, 280, 62, 'Keep cooking', { size: 26, fill: THEME.mint, edge: THEME.mintDark, color: '#ffffff', onClick: () => { o.destroy(); this.paused = false; } }));
+    o.add(addButton(this, 640, 314, 280, 62, 'Keep cooking', { size: 26, fill: THEME.mint, edge: THEME.mintDark, color: '#ffffff', onClick: () => this.resume() }));
     o.add(addButton(this, 640, 390, 280, 62, 'Restart day', { size: 26, onClick: () => goTo(this, 'Kitchen', { day: this.dayN }) }));
     o.add(addButton(this, 640, 466, 280, 62, 'Quit to days', { size: 26, onClick: () => goTo(this, 'Days') }));
+  }
+
+  resume() {
+    if (this.menuO) { this.menuO.destroy(); this.menuO = null; }
+    this.paused = false;
   }
 
   overlay(w, h) {
@@ -583,9 +694,9 @@ class RushScene extends Phaser.Scene {
     o.add(addText(this, 640, 318, lines.join('\n'), 24, THEME.ink, { align: 'center', lineSpacing: 10 }).setOrigin(0.5));
     const nextN = this.dayN === 10 ? 11 : this.dayN === 11 ? 11 : this.dayN + 1;
     o.add(addButton(this, 640, 432, 300, 66, this.dayN >= 10 ? 'Play Free Play' : 'Next day ›', {
-      size: 28, fill: THEME.red, edge: THEME.redDark, color: '#ffffff', onClick: () => goTo(this, 'Kitchen', { day: nextN }),
+      size: 28, fill: THEME.red, edge: THEME.redDark, color: '#ffffff', onClick: () => goTo(this, 'Kitchen', { day: nextN, mode: 'upgrade' }),
     }));
-    o.add(addButton(this, 548, 520, 170, 58, 'Shop', { size: 24, fill: THEME.sun, edge: THEME.sunDark, onClick: () => goTo(this, 'Shop', { back: 'Kitchen', backData: { day: nextN } }) }));
+    o.add(addButton(this, 548, 520, 170, 58, 'Shop', { size: 24, fill: THEME.sun, edge: THEME.sunDark, onClick: () => goTo(this, 'Shop', { back: 'Kitchen', backData: { day: nextN, mode: 'upgrade' } }) }));
     o.add(addButton(this, 732, 520, 170, 58, 'All days', { size: 24, onClick: () => goTo(this, 'Days') }));
     if (stars === 3) { Sfx.win(); confetti(this, [THEME.red, THEME.sun, THEME.mint, '#ffffff']); } else Sfx.yay();
   }
@@ -691,16 +802,26 @@ class RushScene extends Phaser.Scene {
           if (Math.floor(before / Math.PI) !== Math.floor(ch.phase / Math.PI)) Sfx.step();
         }
       }
+      if (a.phase === 'work') {
+        a.left -= dt;
+        if (a.left <= 0) { a.worked = true; a.phase = 'do'; }
+      }
+      if (a.phase === 'do' && a.type === 'topping' && !a.worked) {
+        // sprinkling takes a moment (only if there's something to sprinkle on)
+        const p = a.t.pizza;
+        if (p && p.cooked === 0 && !p.tops.includes(a.id) && this.topTime > 0) { a.phase = 'work'; a.left = a.total = this.topTime; Sfx.sprinkle(); }
+        else a.worked = true;
+      }
       if (a.phase === 'do') {
         const r = this.attempt(a);
         if (r === 'wait') { a.waiting = true; }
         else {
           if (r !== 'done' && r !== 'refused') { this.chefSays(r); Sfx.nope(); }
-          a.phase = 'pause'; a.t = 0.22; a.waiting = false;
+          a.phase = 'pause'; a.pt = 0.22; a.waiting = false;
         }
       } else if (a.phase === 'pause') {
-        a.t -= dt;
-        if (a.t <= 0) this.cur = null;
+        a.pt -= dt;
+        if (a.pt <= 0) this.cur = null;
       }
     }
     this.chefC.setPosition(ch.x, ch.y).setScale(ch.dir, 1);
@@ -710,7 +831,7 @@ class RushScene extends Phaser.Scene {
     const step = Math.floor(ch.phase / Math.PI) % 2 === 0 ? 'A' : 'B';
     const key = 'rory-' + (carrying ? 'carry' : ch.walking ? 'walk' : 'idle') + (ch.walking ? step : '');
     if (this.rory.texture.key !== key && this.textures.exists(key)) this.rory.setTexture(key);
-    this.rory.y = ch.walking ? -Math.abs(Math.sin(ch.phase)) * 4 : 0;
+    this.rory.y = ch.walking ? -Math.abs(Math.sin(ch.phase)) * 4 : a && a.phase === 'work' ? -Math.abs(Math.sin(this.clock * 18)) * 3 : 0;
     if (ch.say && ch.say.active) ch.say.setPosition(ch.x, ch.y - RORY_HEIGHT - 26);
   }
 
@@ -814,6 +935,15 @@ class RushScene extends Phaser.Scene {
       if (h <= 1 && Math.floor(this.clock * 3) % 2 === 0) f.lineStyle(3, hex(THEME.red), 0.8).strokeRoundedRect(bx - 3, by - 3, bw + 6, bh + 6, 20);
     }
 
+    // a ring showing how far along the sprinkling is
+    const a = this.cur;
+    if (a && a.phase === 'work' && a.t) {
+      const k2 = 1 - a.left / a.total, x = a.t.x + 58, y = a.t.y + 4;
+      u.fillStyle(0xffffff).fillCircle(x, y, 15);
+      u.fillStyle(hex(THEME.mint)).beginPath(); u.slice(x, y, 13, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k2, false); u.fillPath();
+      u.lineStyle(2.5, hex(THEME.mintDark)).strokeCircle(x, y, 15);
+    }
+
     // the chef's job list: numbered badges
     const list = this.jobList();
     const seen = {};
@@ -832,7 +962,9 @@ class RushScene extends Phaser.Scene {
     for (let i = list.length; i < this.badgeTexts.length; i++) this.badgeTexts[i].setVisible(false);
     this.clearBtn.setVisible(list.length > 1 && !this.ended);
 
-    // top bar: clock, goal bar, coins, streak
+    // top bar: clock, goal bar, coins, streak (between days: just your coins)
+    if (this.mode === 'upgrade') { this.coinText.setText(String(Save.coins)); this.goalText.setText(''); }
+    else {
     const d = this.day, k = Phaser.Math.Clamp(this.clock / d.dur, 0, 1);
     u.fillStyle(0xffffff).fillCircle(612, 36, 24);
     u.lineStyle(3, hex(THEME.cardEdge)).strokeCircle(612, 36, 24);
@@ -843,6 +975,7 @@ class RushScene extends Phaser.Scene {
     this.goalText.setText('Goal ' + this.earned + ' / ' + d.goal);
     this.coinText.setText(String(this.earned));
     this.streakText.setText(this.streak >= 3 ? '🔥 x' + this.streak : '');
+    }
 
     // clear away pizza pictures that weren't shown this frame (eaten, trashed, or left with a customer)
     for (const [key, v] of this.pviews) if (v.stamp !== this.frameNo) { v.c.destroy(); this.pviews.delete(key); }
