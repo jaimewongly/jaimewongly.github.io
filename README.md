@@ -1,6 +1,6 @@
-# Word Grid (working name)
+# Sunny Stacks (working title)
 
-A word-finding game: swipe through touching letter tiles (sideways, up, down
+A word game set in a bright, sunny library reading room. You swipe through touching letter tiles (sideways, up, down
 or diagonally) to make words before the timer runs out. The default is a
 4×4 board with a 1:30 timer; 3:00 and an untimed Relaxed mode are options. Plain HTML, CSS and JavaScript, with no
 build step and no runtime API.
@@ -38,7 +38,8 @@ Then open http://127.0.0.1:8765. GitHub Pages works as it is.
 
 | Path | What it is |
 |---|---|
-| `index.html`, `css/style.css` | The page and its neutral look (see *Theming*) |
+| `index.html`, `css/style.css` | The page and its reading-room look (see *Look and theming*) |
+| `fonts/` | Self-hosted fonts (see *Fonts*) |
 | `js/dictionary.js` | Loads and decodes the word lists and `custom-words.txt` |
 | `js/board.js` | The dice, rolling boards, and the solver |
 | `js/game.js` | Game flow, swipe/tap/keyboard input, scoring, results |
@@ -154,20 +155,52 @@ A roll and solve takes about 0.5 ms.
 - The board has `touch-action: none`, so swiping never scrolls the page.
 - `prefers-reduced-motion` turns off the tile press animation and the flashes.
 
-## Theming
+## Look and theming
 
-Everything a theme changes is a CSS variable at the top of `css/style.css`:
+The look is a **bright, sunny daytime reading room**.
 
-- page colours and fonts
-- `--tile-bg`, `--tile-border`, `--tile-radius` (`50%` for round biscuits)
-- `--tile-shadow`, the selected, good and bad tile colours
-- `--trail-color`, `--trail-width`
-- the board frame
+- **Tiles:** honey-wood blocks with real-looking grain. The grain is an SVG
+  noise texture, and each tile shows a different patch of it. The tiles have a
+  bevelled edge and visible thickness, and press down when selected. The
+  letters are a slab serif (Zilla Slab) that looks stamped into the wood.
+  There are no point numbers on the tiles.
+- **Board:** a green leather desk blotter with a gold tooled line.
+- **Swipe trail:** a red ribbon bookmark with a satin shine.
+- **Room:** cream and parchment, with a big arched window full of sunlight, a
+  bookshelf and a potted plant. They are soft and blurred, so the board
+  stays the focus. On phones, the room is just sunlight and a faint shelf
+  at the bottom, with no blur filters.
+- **Colours:** cream, honey wood, forest green buttons, book-spine red and
+  teal. Found words look like little cards with coloured book-spine edges.
+- **Small delights:**
+  - When you find a word, its tiles hop one after another and a red library
+    date-stamp shows the points.
+  - 6+ letter words get praise ("Splendid!", "Marvellous!", "Magnificent!"),
+    and 7+ letter words also get a sunbeam sweeping across the board.
+  - New found words flip in like pages.
+- **Results:** a library *checkout slip*.
+  - It has a punched hole, a red margin rule, the date and the board, and a
+    rubber stamp with the score.
+  - The words you found are "Checked out" and the missed ones are "Still on
+    the shelf". They are written on ruled lines, with the longest
+    highlighted.
+- **Reduced motion:** `prefers-reduced-motion` turns off all of the
+  animation.
 
-Each tile is a `.tile` containing a `.tile-face` (the shape to decorate with a
-background image, texture or pseudo-element) and a `.tile-letter`. The letter
-sits above the swipe trail. Every tile also has `data-letter`, so a theme can
-style individual letters.
+Everything is driven by CSS variables at the top of `css/style.css`: colours,
+fonts, wood tones, tile depth and radius, the grain, the ribbon and the
+board. Each tile is a `.tile` containing a `.tile-face` (the wooden block)
+and a `.tile-letter`, which sits above the trail.
 
-Theme ideas Jaime is choosing between: *Alphabet Biscuits*, *Letter Garden*
-and *Night Library*.
+**Renaming:** the name appears in three places in `index.html`: the
+`<title>`, the menu `<h1 data-title="...">` (the wooden title tiles are built
+from it), and the checkout slip header.
+
+## Fonts
+
+The fonts are self-hosted (latin subset, woff2) so nothing loads from
+another site. All three are licensed under the SIL Open Font License 1.1:
+
+- Fraunces, for headings
+- Zilla Slab Bold, for the tiles and the slip
+- Nunito, for the interface and lists

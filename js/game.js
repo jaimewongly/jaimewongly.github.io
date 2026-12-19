@@ -1,4 +1,4 @@
-// Word Grid - game flow, input (swipe, tap, keyboard), scoring.
+// Sunny Stacks - game flow, input (swipe, tap, keyboard), scoring.
 (function () {
   "use strict";
 
@@ -17,7 +17,7 @@
   };
   const currentWord = ui.current.querySelector(".current-word");
   const currentNote = ui.current.querySelector(".current-note");
-  const trailLine = ui.trail.querySelector("polyline");
+  const trailLines = [...ui.trail.querySelectorAll("polyline")]; // ribbon + its shine
 
   const BEST_KEY = "wordgrid.best.v1";
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -75,6 +75,9 @@
       el.className = "tile";
       el.dataset.index = i;
       el.dataset.letter = t;
+      // every tile gets its own patch of wood grain
+      el.style.setProperty("--gx", Math.floor(Math.random() * 100) + "%");
+      el.style.setProperty("--gy", Math.floor(Math.random() * 100) + "%");
       const face = document.createElement("span");
       face.className = "tile-face";
       const letter = document.createElement("span");
@@ -99,7 +102,8 @@
     const tileW = tileEls[0].getBoundingClientRect().width;
     geometry = { left: b.left, top: b.top, centres, tileW };
     const tw = parseFloat(getComputedStyle(ui.board).getPropertyValue("--trail-width")) || 0.22;
-    trailLine.style.strokeWidth = (tileW * tw) + "px";
+    trailLines[0].style.strokeWidth = (tileW * tw) + "px";
+    trailLines[1].style.strokeWidth = (tileW * tw * 0.3) + "px";
     return geometry;
   }
   window.addEventListener("resize", () => { geometry = null; drawPath(); });
@@ -114,10 +118,10 @@
     }
     if (state.path.length && (geometry || tileEls.length)) {
       const g = geometry || measure();
-      trailLine.setAttribute("points",
-        state.path.map((i) => `${g.centres[i].x},${g.centres[i].y}`).join(" "));
+      const pts = state.path.map((i) => `${g.centres[i].x},${g.centres[i].y}`).join(" ");
+      for (const l of trailLines) l.setAttribute("points", pts);
     } else {
-      trailLine.setAttribute("points", "");
+      for (const l of trailLines) l.setAttribute("points", "");
     }
     const shown = state.typed || pathWord();
     if (shown) {
@@ -135,6 +139,10 @@
     ui.current.className = "current " + kind;
     currentWord.textContent = word || "";
     currentNote.textContent = text;
+    if (kind.startsWith("good") && !reducedMotion.matches) {
+      void ui.current.offsetWidth;          // restart the stamp animation
+      ui.current.classList.add("stamp");
+    }
     noteTimer = setTimeout(() => {
       if (state.path.length || state.typed) return;
       ui.current.className = "current";
@@ -176,9 +184,39 @@
     state.score += pts;
     ui.score.textContent = state.score;
     ui.count.textContent = state.found.size;
-    addFoundItem(ui.found, word, pts, rare, true);
-    flash(path, "flash-good");
-    note(rare ? "good rare" : "good", rare ? `💎 rare! +${pts}` : `+${pts}`, word);
+    const li = addFoundItem(ui.found, word, pts, rare, true);
+    li.style.setProperty("--spine", SPINES[state.found.size % SPINES.length]);
+    if (!reducedMotion.matches) li.classList.add("new");
+    celebrate(path, word.length);
+    const praise = PRAISE[Math.min(word.length, 8)] || "";
+    note(rare ? "good rare" : "good", `${rare ? "💎 rare " : praise}+${pts}`, word);
+  }
+
+  // book-spine colours for the found list, and praise for longer words
+  const SPINES = ["var(--ribbon)", "var(--accent)", "var(--honey)", "var(--teal)"];
+  const PRAISE = { 6: "Splendid! ", 7: "Marvellous! ", 8: "Magnificent! " };
+
+  // found a word: the tiles hop one after another; long words get a sunbeam
+  function celebrate(path, length) {
+    if (reducedMotion.matches) return;
+    path.forEach((i, k) => {
+      const el = tileEls[i];
+      el.classList.remove("pop");
+      el.style.setProperty("--d", k * 45 + "ms");
+    });
+    void ui.board.offsetWidth;
+    for (const i of path) {
+      const el = tileEls[i];
+      el.classList.add("pop");
+      clearTimeout(el._pop);
+      el._pop = setTimeout(() => el.classList.remove("pop"), 340 + path.length * 45);
+    }
+    if (length >= 7) {
+      ui.board.classList.remove("sunbeam");
+      void ui.board.offsetWidth;
+      ui.board.classList.add("sunbeam");
+      setTimeout(() => ui.board.classList.remove("sunbeam"), 900);
+    }
   }
 
   function addFoundItem(list, word, pts, rare, prepend) {
@@ -380,16 +418,31 @@
     ui.foundCount.textContent = `(${state.found.size})`;
 
     const missed = [...state.solutions].filter((w) => !state.found.has(w)).sort(byLength);
-    // highlight the longest missed words: the top 5 lengths' worth, ties included
-    const cutoff = missed.length ? missed[Math.min(4, missed.length - 1)].length : 0;
+    // highlight the longest missed words: the longest two lengths (5+ letters),
+    // or just the longest length if that would be more than 10 words
+    const longest = missed.length ? missed[0].length : 0;
+    let cutoff = Math.max(longest - 1, 5);
+    if (missed.filter((w) => w.length >= cutoff).length > 10) cutoff = Math.max(longest, 5);
     ui.resultsMissed.innerHTML = "";
     for (const w of missed) {
       const li = addFoundItem(ui.resultsMissed, w, null, false, false);
-      if (w.length >= Math.max(cutoff, 5)) li.classList.add("longest");
+      if (w.length >= cutoff) li.classList.add("longest");
     }
     ui.missedCount.textContent =
       `(${missed.length}) · you got ${commonFound} of ${state.solutions.size}`;
+
+    // the slip's details and its rubber stamp
+    $("slip-date").textContent = new Date().toLocaleDateString(undefined,
+      { day: "numeric", month: "short", year: "numeric" });
+    $("slip-mode").textContent = `${state.size}×${state.size} · ` +
+      (state.seconds ? `${Math.floor(state.seconds / 60)}:${String(state.seconds % 60).padStart(2, "0")}` : "relaxed");
+    const stamp = $("slip-stamp");
+    stamp.innerHTML = "";
+    const small = document.createElement("small");
+    small.textContent = isBest ? "New best!" : "Score";
+    stamp.append(small, `${state.score} pts`);
     show(ui.results);
+    window.scrollTo(0, 0);
   }
 
   ui.finish.addEventListener("click", () => endGame(false));
@@ -399,6 +452,31 @@
   for (const input of document.querySelectorAll(".choice input")) {
     input.addEventListener("change", showMenuBest);
   }
+
+  // the menu title, spelled in little wooden tiles
+  (function titleTiles() {
+    const h1 = $("title");
+    const box = document.createElement("span");
+    box.className = "title-tiles";
+    box.setAttribute("aria-hidden", "true");
+    for (const word of h1.dataset.title.split(" ")) {
+      const row = document.createElement("span");
+      row.className = "title-word";
+      for (const ch of word) {
+        const tile = document.createElement("span");
+        tile.className = "tile";
+        tile.style.setProperty("--gx", Math.floor(Math.random() * 100) + "%");
+        tile.style.setProperty("--gy", Math.floor(Math.random() * 100) + "%");
+        tile.innerHTML = '<span class="tile-face"></span><span class="tile-letter"></span>';
+        tile.lastChild.textContent = ch.toUpperCase();
+        row.appendChild(tile);
+      }
+      box.appendChild(row);
+    }
+    h1.setAttribute("aria-label", h1.dataset.title);
+    h1.textContent = "";
+    h1.appendChild(box);
+  })();
 
   showMenuBest();
   Dictionary.load().then(() => {

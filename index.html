@@ -3,17 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Word Grid</title>
-  <meta name="description" content="Find words in a grid of letter tiles. A dictionary of everyday words, with rare words as a bonus.">
+  <title>Sunny Stacks</title>
+  <meta name="description" content="A sunny reading-room word game: swipe across wooden letter tiles to find everyday words, with rare words as a bonus.">
+  <meta name="theme-color" content="#fbf5e6">
+  <link rel="preload" href="fonts/zilla-slab-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <!-- the reading room, soft and out of focus behind the game -->
+  <div class="scene" aria-hidden="true">
+    <div class="scene-beam"></div>
+    <div class="scene-window"></div>
+    <div class="scene-shelves"></div>
+    <svg class="scene-plant" viewBox="0 0 190 230">
+      <g fill="#7fa37f">
+        <path d="M95 150 C60 120 30 120 12 92 C48 92 80 108 95 150Z"/>
+        <path d="M95 150 C130 118 160 118 180 88 C142 90 110 108 95 150Z"/>
+        <path d="M95 152 C80 100 70 60 88 20 C108 60 108 104 95 152Z" fill="#6b9470"/>
+        <path d="M95 150 C70 110 40 70 48 40 C78 66 92 104 95 150Z" fill="#8db38a"/>
+        <path d="M95 150 C120 110 150 76 146 46 C116 70 100 106 95 150Z" fill="#8db38a"/>
+      </g>
+      <path d="M52 148 H138 L128 226 H62 Z" fill="#c9774f"/>
+      <rect x="46" y="140" width="98" height="16" rx="4" fill="#d98a60"/>
+    </svg>
+  </div>
+
   <main class="app">
 
     <!-- Start screen -->
     <section id="menu" class="screen menu" aria-labelledby="title">
-      <h1 id="title" class="title">Word Grid</h1>
-      <p class="tagline">Swipe through touching letters to make words.</p>
+      <h1 id="title" class="title" data-title="Sunny Stacks">Sunny Stacks</h1>
+      <p class="tagline">Swipe across the wooden tiles to find words.</p>
 
       <fieldset class="choice">
         <legend>Board</legend>
@@ -54,7 +74,7 @@
         <div class="board-wrap">
           <div id="current" class="current" aria-live="polite"><span class="current-word"></span><span class="current-note"></span></div>
           <div id="board" class="board" role="application" aria-label="Letter grid. Type letters and press Enter to make a word.">
-            <svg id="trail" class="trail" aria-hidden="true"><polyline points=""/></svg>
+            <svg id="trail" class="trail" aria-hidden="true"><polyline class="ribbon" points=""/><polyline class="ribbon-shine" points=""/></svg>
           </div>
           <div class="board-buttons">
             <button id="clear" class="btn" type="button">Clear</button>
@@ -70,22 +90,31 @@
       </div>
     </section>
 
-    <!-- End screen -->
+    <!-- End screen: a library checkout slip -->
     <section id="results" class="screen results" hidden>
-      <h2 class="results-title">Time's up!</h2>
-      <p id="results-score" class="results-score"></p>
-      <p id="results-best" class="best"></p>
-      <div class="results-lists">
-        <div>
-          <h3 class="panel-title">You found <span id="found-count"></span></h3>
+      <article class="slip">
+        <header class="slip-head">
+          <span class="slip-lib">Sunny Stacks Reading Room</span>
+          <span class="slip-kind">Checkout slip</span>
+        </header>
+        <div class="slip-meta">
+          <span>Date <b id="slip-date"></b></span>
+          <span>Board <b id="slip-mode"></b></span>
+        </div>
+        <div id="slip-stamp" class="slip-stamp"></div>
+        <h2 class="results-title">Time's up!</h2>
+        <p id="results-score" class="results-score"></p>
+        <p id="results-best" class="best"></p>
+        <section class="slip-section">
+          <h3>Checked out <span id="found-count"></span></h3>
           <ul id="results-found" class="word-list"></ul>
-        </div>
-        <div>
-          <h3 class="panel-title">You missed <span id="missed-count"></span></h3>
-          <p class="hint">Longest ones are highlighted.</p>
+        </section>
+        <section class="slip-section">
+          <h3>Still on the shelf <span id="missed-count"></span></h3>
+          <p class="hint">The longest ones are highlighted.</p>
           <ul id="results-missed" class="word-list missed"></ul>
-        </div>
-      </div>
+        </section>
+      </article>
       <div class="results-buttons">
         <button id="again" class="btn btn-primary" type="button">Play again</button>
         <button id="to-menu" class="btn" type="button">Menu</button>
