@@ -1,0 +1,539 @@
+(function () {
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const PUZ = window.PUZZLES;
+  const EMPTY = 0, SEA = 1, DOT = 2;
+  const SAVE_KEY = "little-lagoons-v1";
+
+  // ---------- saving ----------
+  let save = { solved: {}, prog: {}, checks: true };
+  try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY)) || {}); } catch (e) { /* fresh start */ }
+  const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* private mode */ } };
+
+  // ---------- puzzle helpers ----------
+  const byDiff = { Easy: [], Medium: [], Hard: [] };
+  PUZ.forEach((p, id) => {
+    p.id = id;
+    p.num = byDiff[p.difficulty].push(p);
+    p.clueAt = [];
+    p.sol = [];
+    for (let r = 0; r < p.h; r++) for (let c = 0; c < p.w; c++) {
+      const ch = p.clues[r][c];
+      p.clueAt.push(ch === "." ? 0 : parseInt(ch, 36));
+      p.sol.push(p.solution[r][c] === "~" ? SEA : DOT);
+    }
+  });
+  const neighbours = (p, i) => {
+    const r = Math.floor(i / p.w), c = i % p.w, out = [];
+    if (r > 0) out.push(i - p.w);
+    if (r < p.h - 1) out.push(i + p.w);
+    if (c > 0) out.push(i - 1);
+    if (c < p.w - 1) out.push(i + 1);
+    return out;
+  };
+  const fmtTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  function rand(seed) { // small repeatable random numbers, so decorations stay put
+    let x = seed * 9301 + 49297;
+    return () => ((x = (x * 9301 + 49297) % 233280) / 233280);
+  }
+
+  // ---------- home screen ----------
+  let diff = "Easy";
+  $("#home-mascot").innerHTML = ART.crab("happy");
+  $("#win-mascot").innerHTML = ART.crab("happy");
+
+  function renderHome() {
+    document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.diff === diff));
+    const box = $("#levels");
+    box.innerHTML = "";
+    byDiff[diff].forEach((p) => {
+      const b = document.createElement("button");
+      b.className = "level";
+      const solved = save.solved[p.id] != null;
+      if (!solved && save.prog[p.id]) b.classList.add("inprog");
+      const mini = document.createElement("div");
+      mini.className = "mini";
+      mini.style.gridTemplateColumns = `repeat(${p.w}, 1fr)`;
+      for (let i = 0; i < p.w * p.h; i++) {
+        const cell = document.createElement("i");
+        if (solved) cell.className = p.sol[i] === SEA ? "s" : "l";
+        else if (p.clueAt[i]) cell.className = "l";
+        mini.appendChild(cell);
+      }
+      b.innerHTML = `<span class="num">${p.num}</span>`;
+      b.appendChild(mini);
+      b.insertAdjacentHTML("beforeend", `<span class="size">${p.w} × ${p.h}${solved ? " · " + fmtTime(save.solved[p.id]) : ""}</span>`);
+      if (solved) b.insertAdjacentHTML("beforeend", `<span class="badge">${ART.shell}</span>`);
+      b.addEventListener("click", () => openPuzzle(p.id));
+      box.appendChild(b);
+    });
+    const done = Object.keys(save.solved).length;
+    $("#progress-note").textContent = done ? `${done} of ${PUZ.length} lagoons found` : `${PUZ.length} puzzles to explore`;
+  }
+  document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => { diff = t.dataset.diff; renderHome(); }));
+
+  function show(id) {
+    document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === id));
+  }
+
+  // ---------- playing ----------
+  let P = null, grid = [], cells = [], undo = [], redo = [], won = false, seconds = 0, hints = 0, timerId = null;
+  const board = $("#board");
+
+  function openPuzzle(id) {
+    P = PUZ[id];
+    diff = P.difficulty;
+    const prog = save.prog[id];
+    grid = P.clueAt.map((v) => (v ? DOT : EMPTY));
+    if (prog && prog.g && prog.g.length === grid.length) grid = prog.g.split("").map(Number);
+    P.clueAt.forEach((v, i) => { if (v) grid[i] = DOT; });
+    seconds = prog ? prog.t || 0 : 0;
+    hints = prog ? prog.h || 0 : 0;
+    undo = []; redo = []; won = false;
+    $("#play-name").textContent = `${P.difficulty} ${P.num}`;
+    $("#play-sub").textContent = `${P.w} × ${P.h}`;
+    buildBoard();
+    show("play");
+    sizeBoard();
+    refresh();
+    startTimer();
+  }
+
+  function buildBoard() {
+    board.innerHTML = "";
+    board.className = "";
+    board.style.gridTemplateColumns = `repeat(${P.w}, var(--cell))`;
+    cells = [];
+    for (let i = 0; i < P.w * P.h; i++) {
+      const d = document.createElement("div");
+      d.className = "cell";
+      d.dataset.i = i;
+      if (P.clueAt[i]) {
+        d.classList.add("clue");
+        d.innerHTML = `<span>${P.clueAt[i]}</span>`;
+      }
+      board.appendChild(d);
+      cells.push(d);
+    }
+  }
+
+  function sizeBoard() {
+    if (!P) return;
+    const wrap = $("#board-wrap");
+    const gap = 3, pad = 16;
+    const cw = (wrap.clientWidth - pad - gap * (P.w - 1)) / P.w;
+    const ch = (wrap.clientHeight - pad - gap * (P.h - 1)) / P.h;
+    const size = Math.max(22, Math.min(84, Math.floor(Math.min(cw, ch))));
+    board.style.setProperty("--cell", size + "px");
+  }
+  window.addEventListener("resize", sizeBoard);
+
+  function startTimer() {
+    clearInterval(timerId);
+    $("#timer").textContent = fmtTime(seconds);
+    timerId = setInterval(() => {
+      if (won || document.hidden || !$("#play").classList.contains("active")) return;
+      seconds++;
+      $("#timer").textContent = fmtTime(seconds);
+      if (seconds % 5 === 0) saveProgress();
+    }, 1000);
+  }
+
+  function saveProgress() {
+    if (!P || won) return;
+    if (grid.every((v, i) => v === (P.clueAt[i] ? DOT : EMPTY))) delete save.prog[P.id];
+    else save.prog[P.id] = { g: grid.join(""), t: seconds, h: hints };
+    persist();
+  }
+
+  // ---------- rule checking ----------
+  function analyse() {
+    const n = grid.length, bad = new Set(), done = new Set();
+    const msgs = [];
+    // 2x2 pools
+    for (let r = 0; r < P.h - 1; r++) for (let c = 0; c < P.w - 1; c++) {
+      const i = r * P.w + c, blk = [i, i + 1, i + P.w, i + P.w + 1];
+      if (blk.every((j) => grid[j] === SEA)) { blk.forEach((j) => bad.add(j)); msgs.push("There's a 2 × 2 pool of sea. Pools aren't allowed!"); }
+    }
+    // islands made of numbers and dots
+    const seen = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      if (seen[i] || grid[i] !== DOT) continue;
+      const comp = [], stack = [i];
+      let open = false;
+      seen[i] = 1;
+      while (stack.length) {
+        const j = stack.pop();
+        comp.push(j);
+        for (const k of neighbours(P, j)) {
+          if (grid[k] === EMPTY) open = true;
+          if (!seen[k] && grid[k] === DOT) { seen[k] = 1; stack.push(k); }
+        }
+      }
+      const clues = comp.filter((j) => P.clueAt[j]);
+      let wrong = false;
+      if (clues.length > 1) { wrong = true; msgs.push("Two numbers are joined in one island. Each island gets one number."); }
+      else if (clues.length === 1) {
+        const want = P.clueAt[clues[0]];
+        if (comp.length > want) { wrong = true; msgs.push(`An island is bigger than its ${want}.`); }
+        else if (!open && comp.length < want) { wrong = true; msgs.push(`An island is walled in by sea before it reaches ${want}.`); }
+        else if (comp.length === want) done.add(clues[0]);
+      } else if (!open) { wrong = true; msgs.push("Some island dots are cut off from every number."); }
+      if (wrong) comp.forEach((j) => bad.add(j));
+    }
+    // the sea must stay in one piece
+    const seaComps = [];
+    const seen2 = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      if (seen2[i] || grid[i] !== SEA) continue;
+      const comp = [], stack = [i];
+      let open = false;
+      seen2[i] = 1;
+      while (stack.length) {
+        const j = stack.pop();
+        comp.push(j);
+        for (const k of neighbours(P, j)) {
+          if (grid[k] === EMPTY) open = true;
+          if (!seen2[k] && grid[k] === SEA) { seen2[k] = 1; stack.push(k); }
+        }
+      }
+      seaComps.push({ comp, open });
+    }
+    if (seaComps.length > 1) {
+      seaComps.forEach(({ comp, open }) => {
+        if (!open) { comp.forEach((j) => bad.add(j)); msgs.push("Some sea is trapped. All the sea has to join up."); }
+      });
+    }
+    return { bad, done, msgs };
+  }
+
+  function isSolved() {
+    return grid.every((v, i) => (v === SEA) === (P.sol[i] === SEA));
+  }
+
+  function refresh() {
+    const a = analyse();
+    const checks = save.checks !== false;
+    cells.forEach((d, i) => {
+      d.classList.toggle("sea", grid[i] === SEA);
+      d.classList.toggle("dot", grid[i] === DOT && !P.clueAt[i]);
+      d.classList.toggle("bad", checks && a.bad.has(i));
+      d.classList.toggle("done", a.done.has(i) && !(checks && a.bad.has(i)));
+    });
+    $("#undo-btn").disabled = !undo.length || won;
+    $("#redo-btn").disabled = !redo.length || won;
+    $("#hint-btn").disabled = won;
+    $("#reset-btn").disabled = won;
+    $("#check-btn").disabled = won;
+    $("#check-btn").setAttribute("aria-pressed", checks ? "true" : "false");
+    const st = $("#status");
+    if (won) return;
+    st.className = "status";
+    if (checks && a.msgs.length) { st.textContent = a.msgs[0]; st.classList.add("bad"); }
+    else if (grid.some((v) => v === SEA)) {
+      const left = grid.filter((v, i) => v === EMPTY).length;
+      st.textContent = left ? `${left} square${left === 1 ? "" : "s"} still blank.` : "Hmm, every square is filled but something's not quite right.";
+    } else st.textContent = "Tap a square to make it sea. Tap again for an island dot.";
+    if (isSolved()) win();
+  }
+
+  // ---------- input: tap, drag, right-click, long-press ----------
+  let stroke = null, pressTimer = null;
+  function cellFromPoint(x, y) {
+    const el = document.elementFromPoint(x, y);
+    const c = el && el.closest && el.closest(".cell");
+    return c && c.parentNode === board ? +c.dataset.i : -1;
+  }
+  function paint(i) {
+    if (i < 0 || P.clueAt[i] || !stroke || stroke.cells.has(i)) return;
+    stroke.cells.add(i);
+    if (grid[i] === stroke.target) return;
+    stroke.changes.push([i, grid[i], stroke.target]);
+    grid[i] = stroke.target;
+    refresh();
+  }
+  board.addEventListener("pointerdown", (e) => {
+    if (won || !P) return;
+    const i = cellFromPoint(e.clientX, e.clientY);
+    if (i < 0 || P.clueAt[i]) return;
+    e.preventDefault();
+    try { board.setPointerCapture(e.pointerId); } catch (err) { /* fine without it */ }
+    const target = e.button === 2 ? (grid[i] === DOT ? EMPTY : DOT) : (grid[i] + 1) % 3;
+    stroke = { target, cells: new Set(), changes: [], start: i, before: grid[i] };
+    sound(target);
+    paint(i);
+    clearTimeout(pressTimer);
+    if (e.pointerType !== "mouse") {
+      pressTimer = setTimeout(() => {
+        if (!stroke || stroke.cells.size !== 1) return;
+        // long press: drop a dot instead
+        stroke.target = DOT;
+        stroke.changes = stroke.before === DOT ? [] : [[i, stroke.before, DOT]];
+        grid[i] = DOT;
+        if (navigator.vibrate) navigator.vibrate(15);
+        refresh();
+      }, 450);
+    }
+  });
+  board.addEventListener("pointermove", (e) => {
+    if (!stroke) return;
+    const i = cellFromPoint(e.clientX, e.clientY);
+    if (i !== stroke.start && i >= 0) clearTimeout(pressTimer);
+    paint(i);
+  });
+  const endStroke = () => {
+    clearTimeout(pressTimer);
+    if (!stroke) return;
+    if (stroke.changes.length) { undo.push(stroke.changes); redo = []; }
+    stroke = null;
+    saveProgress();
+    refresh();
+  };
+  board.addEventListener("pointerup", endStroke);
+  board.addEventListener("pointercancel", endStroke);
+  board.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  function applyChanges(list, back) {
+    const ch = back ? [...list].reverse() : list;
+    ch.forEach(([i, from, to]) => { grid[i] = back ? from : to; });
+  }
+  function doUndo() { if (!undo.length || won) return; const c = undo.pop(); applyChanges(c, true); redo.push(c); saveProgress(); refresh(); }
+  function doRedo() { if (!redo.length || won) return; const c = redo.pop(); applyChanges(c, false); undo.push(c); saveProgress(); refresh(); }
+  $("#undo-btn").addEventListener("click", doUndo);
+  $("#redo-btn").addEventListener("click", doRedo);
+  document.addEventListener("keydown", (e) => {
+    if (!$("#play").classList.contains("active")) return;
+    const k = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && k === "z" && !e.shiftKey) { e.preventDefault(); doUndo(); }
+    else if ((e.ctrlKey || e.metaKey) && (k === "y" || (k === "z" && e.shiftKey))) { e.preventDefault(); doRedo(); }
+    else if (k === "escape") goHome();
+  });
+
+  $("#reset-btn").addEventListener("click", () => {
+    if (won) return;
+    const changes = [];
+    grid.forEach((v, i) => { if (!P.clueAt[i] && v !== EMPTY) changes.push([i, v, EMPTY]); });
+    if (!changes.length) return;
+    applyChanges(changes, false);
+    undo.push(changes); redo = [];
+    saveProgress(); refresh();
+    $("#status").textContent = "Fresh start! (Undo brings it back.)";
+  });
+
+  $("#check-btn").addEventListener("click", () => {
+    save.checks = save.checks === false;
+    persist();
+    refresh();
+    if (!won) $("#status").textContent = save.checks ? "Rule checks on: broken rules glow red." : "Rule checks off. You're on your own!";
+  });
+
+  $("#hint-btn").addEventListener("click", () => {
+    if (won) return;
+    // first point out a square that's wrong, otherwise fill in a blank one
+    const wrong = [];
+    grid.forEach((v, i) => {
+      if (P.clueAt[i]) return;
+      if ((v === SEA && P.sol[i] !== SEA) || (v === DOT && P.sol[i] === SEA)) wrong.push(i);
+    });
+    let i, msg;
+    if (wrong.length) {
+      i = wrong[Math.floor(Math.random() * wrong.length)];
+      msg = grid[i] === SEA ? "This square shouldn't be sea." : "This square should be sea, not island.";
+    } else {
+      const blanks = [];
+      grid.forEach((v, j) => { if (v === EMPTY) blanks.push(j); });
+      if (!blanks.length) return;
+      // prefer blanks next to something already known
+      const near = blanks.filter((j) => neighbours(P, j).some((k) => grid[k] !== EMPTY));
+      const pool = near.length ? near : blanks;
+      i = pool[Math.floor(Math.random() * pool.length)];
+      const to = P.sol[i];
+      undo.push([[i, EMPTY, to]]); redo = [];
+      grid[i] = to;
+      msg = to === SEA ? "Here's one: this square is sea." : "Here's one: this square is island.";
+    }
+    hints++;
+    saveProgress();
+    refresh();
+    cells[i].classList.remove("hint");
+    void cells[i].offsetWidth;
+    cells[i].classList.add("hint");
+    $("#status").className = "status";
+    $("#status").textContent = msg;
+  });
+
+  function goHome() {
+    saveProgress();
+    $("#win").hidden = true;
+    clearInterval(timerId);
+    renderHome();
+    show("home");
+  }
+  $("#back-btn").addEventListener("click", goHome);
+
+  // ---------- winning ----------
+  function win() {
+    won = true;
+    clearInterval(timerId);
+    const best = save.solved[P.id];
+    save.solved[P.id] = best == null ? seconds : Math.min(best, seconds);
+    delete save.prog[P.id];
+    persist();
+    sound("win");
+    reveal();
+    const st = $("#status");
+    st.className = "status good";
+    st.innerHTML = `Solved in ${fmtTime(seconds)}! <button class="pill" id="st-next" style="font-size:15px;padding:6px 16px;margin-left:6px">Next</button>`;
+    $("#st-next").addEventListener("click", nextPuzzle);
+    refreshButtons();
+    const lines = [
+      "Every island found its shape!", "The sea is all joined up. Lovely!",
+      "Coco the crab approves.", "What a cozy little lagoon.", "Sunny skies and tidy islands!",
+    ];
+    $("#win-title").textContent = ["Lagoon found!", "Island time!", "You did it!"][P.id % 3];
+    $("#win-text").textContent = `${lines[P.id % lines.length]} Solved in ${fmtTime(seconds)}${hints ? ` with ${hints} hint${hints > 1 ? "s" : ""}` : ""}.`;
+    $("#win-next").textContent = P.id < PUZ.length - 1 ? "Next puzzle" : "All puzzles";
+    setTimeout(() => { if (won) $("#win").hidden = false; }, 1700);
+    bubbles();
+  }
+  function refreshButtons() {
+    ["#undo-btn", "#redo-btn", "#hint-btn", "#reset-btn", "#check-btn"].forEach((s) => { $(s).disabled = true; });
+  }
+
+  function reveal() {
+    const R = rand(P.id + 1);
+    board.classList.add("won");
+    board.style.gap = "0px";
+    const size = parseFloat(board.style.getPropertyValue("--cell"));
+    // let the board grow a little so it keeps the same outer size without gaps
+    board.style.setProperty("--cell", Math.round(size + 3 * (P.w - 1) / P.w) + "px");
+    const rad = "calc(var(--cell) * .42)";
+    const isLand = (i) => i >= 0 && P.sol[i] !== SEA;
+    const landAt = (r, c) => r >= 0 && c >= 0 && r < P.h && c < P.w && isLand(r * P.w + c);
+    cells.forEach((d, i) => {
+      d.classList.remove("bad", "hint", "dot", "done");
+      const r = Math.floor(i / P.w), c = i % P.w;
+      if (P.sol[i] === SEA) {
+        d.classList.add("sea");
+        d.style.borderRadius = "0";
+        d.style.animationDelay = `${((r + c) * 0.12).toFixed(2)}s`;
+        return;
+      }
+      d.classList.remove("sea");
+      d.classList.add("land");
+      d.style.animationDelay = `${(0.05 * (r + c)).toFixed(2)}s`;
+      const up = landAt(r - 1, c), dn = landAt(r + 1, c), lf = landAt(r, c - 1), rt = landAt(r, c + 1);
+      d.style.borderRadius = [!up && !lf, !up && !rt, !dn && !rt, !dn && !lf].map((x) => (x ? rad : "0")).join(" ");
+    });
+    // decorate every island
+    const seen = new Uint8Array(grid.length);
+    const flowers = ["#ff8fab", "#b48cf2", "#ffffff", "#ff7a6b"];
+    P.sol.forEach((v, i) => {
+      if (v === SEA || seen[i]) return;
+      const comp = [], stack = [i];
+      seen[i] = 1;
+      while (stack.length) {
+        const j = stack.pop();
+        comp.push(j);
+        neighbours(P, j).forEach((k) => { if (!seen[k] && P.sol[k] !== SEA) { seen[k] = 1; stack.push(k); } });
+      }
+      const spots = comp.filter((j) => !P.clueAt[j]);
+      const picks = [];
+      if (comp.length >= 3) picks.push(ART.palm);
+      if (comp.length >= 5 && R() < 0.6) picks.push(ART.hut);
+      while (picks.length < spots.length) {
+        const x = R();
+        picks.push(x < 0.3 ? ART.flower(flowers[Math.floor(R() * flowers.length)]) : x < 0.5 ? ART.shell : x < 0.65 ? ART.star : x < 0.75 ? ART.palm : "");
+      }
+      spots.sort(() => R() - 0.5).forEach((j, n) => addDeco(j, picks[n], n));
+      if (!spots.length) addDeco(comp[0], ART.flower(flowers[Math.floor(R() * flowers.length)]), 0);
+    });
+    // a turtle or two out for a swim
+    const seas = [];
+    P.sol.forEach((v, i) => { if (v === SEA) seas.push(i); });
+    const turtles = Math.min(seas.length, 1 + Math.floor(P.w / 5));
+    for (let t = 0; t < turtles; t++) addDeco(seas[Math.floor(R() * seas.length)], ART.turtle, t + 3);
+    cells.forEach((d) => { const ring = document.createElement("div"); ring.className = "wave-ring"; d.appendChild(ring); });
+  }
+  function addDeco(i, svg, n) {
+    if (!svg || cells[i].querySelector(".deco")) return;
+    const d = document.createElement("div");
+    d.className = "deco";
+    d.style.animationDelay = `${0.6 + n * 0.12}s`;
+    d.innerHTML = svg;
+    cells[i].appendChild(d);
+  }
+
+  function bubbles() {
+    for (let k = 0; k < 22; k++) {
+      const b = document.createElement("div");
+      b.className = "bubble";
+      const s = 10 + Math.random() * 26;
+      b.style.width = b.style.height = s + "px";
+      b.style.left = Math.random() * 100 + "vw";
+      b.style.setProperty("--dx", (Math.random() * 80 - 40) + "px");
+      b.style.animationDuration = 2.5 + Math.random() * 2.5 + "s";
+      b.style.animationDelay = Math.random() * 1.2 + "s";
+      document.body.appendChild(b);
+      setTimeout(() => b.remove(), 6500);
+    }
+  }
+
+  function nextPuzzle() {
+    $("#win").hidden = true;
+    if (P.id < PUZ.length - 1) openPuzzle(P.id + 1);
+    else goHome();
+  }
+  $("#win-next").addEventListener("click", nextPuzzle);
+  $("#win-look").addEventListener("click", () => { $("#win").hidden = true; });
+
+  // ---------- sounds (made on the fly, no files) ----------
+  let actx = null;
+  function sound(kind) {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const now = actx.currentTime;
+      const note = (f, t, d, type, vol) => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = type || "sine";
+        o.frequency.setValueAtTime(f, now + t);
+        g.gain.setValueAtTime(0.0001, now + t);
+        g.gain.exponentialRampToValueAtTime(vol || 0.12, now + t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + t + d);
+        o.connect(g).connect(actx.destination);
+        o.start(now + t); o.stop(now + t + d + 0.02);
+      };
+      if (kind === SEA) { note(520, 0, 0.12, "sine", 0.08); note(390, 0.04, 0.14, "sine", 0.06); }
+      else if (kind === DOT) note(880, 0, 0.08, "triangle", 0.07);
+      else if (kind === EMPTY) note(300, 0, 0.06, "sine", 0.04);
+      else if (kind === "win") [523, 659, 784, 1047, 784, 1047].forEach((f, n) => note(f, n * 0.11, 0.3, "triangle", 0.1));
+    } catch (e) { /* no audio, no problem */ }
+  }
+
+  // ---------- how to play ----------
+  function demo() {
+    const sol = ["3##~", "~~~~", "~#~2", "~2~#"], clues = ["3...", "....", "...2", ".2.."];
+    const g = document.createElement("div");
+    g.className = "grid";
+    g.style.gridTemplateColumns = "repeat(4, 30px)";
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+      const d = document.createElement("div");
+      d.className = "cell";
+      const ch = clues[r][c];
+      if (ch !== ".") { d.classList.add("clue", "done"); d.innerHTML = `<span>${ch}</span>`; }
+      else d.classList.add(sol[r][c] === "~" ? "sea" : "dot");
+      g.appendChild(d);
+    }
+    $("#how-demo").appendChild(g);
+  }
+  demo();
+  const howOpen = () => { $("#how").hidden = false; };
+  $("#how-btn").addEventListener("click", howOpen);
+  $("#how-close").addEventListener("click", () => { $("#how").hidden = true; save.seenHow = true; persist(); });
+  $("#how").addEventListener("click", (e) => { if (e.target.id === "how") $("#how").hidden = true; });
+  $("#win").addEventListener("click", (e) => { if (e.target.id === "win") $("#win").hidden = true; });
+  document.addEventListener("visibilitychange", saveProgress);
+
+  renderHome();
+  if (!save.seenHow) howOpen();
+})();
