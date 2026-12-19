@@ -8,6 +8,17 @@ class ShopScene extends Phaser.Scene {
   init(data) { this.back = (data && data.back) || 'Title'; this.backData = data && data.backData; this.tab = (data && data.tab) || 'kitchen'; }
   restartData() { return { back: this.back, backData: this.backData, tab: this.tab }; }
 
+  // shop icons, drawn in the same style as the kitchen (art v2)
+  preload() {
+    const R = ART.RES;
+    UPGRADES.forEach(u => {
+      const key = 'icon-' + u.id;
+      if (this.textures.exists(key)) return;
+      const url = URL.createObjectURL(new Blob([ART2.icon(u.id)], { type: 'image/svg+xml' }));
+      this.load.svg(key, url, { width: Math.round(100 * R), height: Math.round(100 * R) });
+    });
+  }
+
   create() {
     const { portrait, W, H } = stageOf(this);
     this.W = W; this.H = H; this.portrait = portrait;
@@ -45,7 +56,7 @@ class ShopScene extends Phaser.Scene {
     const g = this.add.graphics();
     drawCard(g, x, y, w, h, { fill: done ? '#effaf4' : THEME.card, edge: done ? THEME.mint : THEME.cardEdge });
     g.fillStyle(0xfff1e0).fillCircle(x + 62, y + 70, 48);
-    drawShopIcon(g, u.icon, x + 62, y + 72, 0.85);
+    this.add.image(x + 62, y + 70, 'icon-' + u.id).setDisplaySize(100, 100);
     const name = addText(this, x + 124, y + 16, u.name, 27, THEME.ink, { fontStyle: '600' });
     const desc = addText(this, x + 124, y + 52, u.desc[Math.min(lvl, max - 1)], 19, THEME.inkSoft, { wordWrap: { width: w - 140 }, padding: { bottom: 4 } });
     this.cards.add([g, name, desc]);

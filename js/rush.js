@@ -227,16 +227,7 @@ class RushScene extends Phaser.Scene {
 
   // Comfy armchairs for the waiting customers (decor from the shop).
   drawChairs() {
-    const g = this.add.graphics().setDepth(2.9);
-    SPOTS.forEach(S => {
-      const x = S.x, y = S.y;
-      g.fillStyle(0x5a3020, 0.12).fillRoundedRect(x - 60, y - 18, 120, 104, 26);
-      g.fillStyle(0xe8706a).fillRoundedRect(x - 58, y - 24, 116, 100, 26);
-      g.fillStyle(0xf59a92).fillRoundedRect(x - 48, y - 16, 96, 30, 14);
-      g.lineStyle(2.5, 0xb84c4a).strokeRoundedRect(x - 58, y - 24, 116, 100, 26);
-      g.fillStyle(0xd65b58).fillRoundedRect(x - 66, y + 22, 24, 56, 10).fillRoundedRect(x + 42, y + 22, 24, 56, 10);
-      g.fillStyle(0xfff3ea).fillRoundedRect(x - 44, y + 62, 88, 16, 8);
-    });
+    SPOTS.forEach((S, k) => this.add.image(S.x - 12, S.y, 'chair').setDisplaySize(ART.CUST_W, ART.CUST_H).setOrigin(0.5, ART.CUST_OY).setDepth(2.9 + k * 0.01));
   }
 
   // Between days: every station that can be upgraded shows a price tag. Tap one to buy it.
@@ -390,9 +381,9 @@ class RushScene extends Phaser.Scene {
     };
     this.spots[spot] = c;
     const S = SPOTS[spot];
-    c.img = this.add.image(0, 0, ART.critterKey(who, 'wait')).setDisplaySize(102, 128);
-    c.box = this.add.container(-60, S.y, [c.img]).setDepth(3);
-    if (critic) c.box.add(this.add.image(0, 0, 'critic').setDisplaySize(102, 128));
+    c.img = this.add.image(-12, 0, ART.critterKey(who, 'wait')).setDisplaySize(ART.CUST_W, ART.CUST_H).setOrigin(0.5, ART.CUST_OY);
+    c.box = this.add.container(-60, S.y, [c.img]).setDepth(3 + spot * 0.01);   // lower in the line = in front
+    if (critic) c.box.add(this.add.image(-12, 0, 'critic').setDisplaySize(ART.CUST_W, ART.CUST_H).setOrigin(0.5, ART.CUST_OY));
     this.drawCustomer(c);
     c.x = -60;
     this.customers.push(c);

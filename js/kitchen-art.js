@@ -264,19 +264,8 @@ const ART = { RES: Math.min(3, Math.max(1.5, (window.devicePixelRatio || 1) * 1.
       <path d="M40,130 q8,-8 18,-2 q8,-6 14,2 q-16,6 -32,0Z" fill="#fff" opacity=".9"/>
       <rect x="26" y="250" width="88" height="48" rx="8" fill="#a86f45" stroke="#8a5530" stroke-width="2"/>
       <circle cx="104" cy="200" r="5" fill="#ffd166" stroke="#8a5530" stroke-width="2"/>
-      <!-- chalkboard menu -->
-      <rect x="146" y="92" width="200" height="122" rx="12" fill="#a86f45"/>
-      <rect x="154" y="100" width="184" height="106" rx="8" fill="#3f5b4a"/>
-      <path d="M170,186 l22,-58 l22,58 Z" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.5" stroke-linejoin="round"/>
-      <circle cx="187" cy="164" r="4" fill="none" stroke="#ff9e9e" stroke-width="2"/><circle cx="198" cy="150" r="3.5" fill="none" stroke="#ff9e9e" stroke-width="2"/>
-      <path d="M232,120 h88 M232,140 h70 M232,160 h80 M232,180 h56" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round" stroke-dasharray="10 6"/>
-      <path d="M160,104 q-10,-26 36,-24" stroke="#8a5530" stroke-width="2" fill="none"/>
-      <!-- shelf with jars above the dough makers -->
-      <rect x="1104" y="150" width="170" height="10" rx="4" fill="#a86f45"/><rect x="1104" y="158" width="170" height="4" fill="#5a3020" opacity=".15"/>
-      <rect x="1116" y="112" width="30" height="38" rx="8" fill="#fff" fill-opacity=".7" stroke="#d8cbbd" stroke-width="2"/><rect x="1116" y="104" width="30" height="10" rx="3" fill="#ef5b5b"/><rect x="1120" y="128" width="22" height="18" rx="5" fill="#d9412f" opacity=".85"/>
-      <rect x="1158" y="98" width="34" height="52" rx="8" fill="#fff" fill-opacity=".7" stroke="#d8cbbd" stroke-width="2"/><rect x="1158" y="90" width="34" height="10" rx="3" fill="#7bd3b6"/><circle cx="1168" cy="132" r="5" fill="#3a3242"/><circle cx="1180" cy="122" r="5" fill="#3a3242"/><circle cx="1178" cy="138" r="5" fill="#3a3242"/>
-      <rect x="1204" y="118" width="26" height="32" rx="7" fill="#fff" fill-opacity=".7" stroke="#d8cbbd" stroke-width="2"/><rect x="1204" y="110" width="26" height="9" rx="3" fill="#ffc94d"/><path d="M1210,140 l7,-14 l7,14Z" fill="#ffd24d"/>
-      <path d="M1244,150 c-6,-30 18,-40 22,-24 c4,-16 -20,-18 -22,24Z" fill="#4fb36b"/><rect x="1238" y="132" width="26" height="18" rx="5" fill="#e58f65"/>
+      <!-- chalkboard menu and the shelf (art v2) -->
+      ${ART2.chalkboard()}${ART2.shelf()}
       <!-- the customers' waiting rug -->
       <rect x="22" y="314" width="308" height="396" rx="34" fill="#5a3020" opacity=".08" transform="translate(0 5)"/>
       <rect x="22" y="314" width="308" height="396" rx="34" fill="url(#rug)"/>
@@ -378,6 +367,9 @@ const ART = { RES: Math.min(3, Math.max(1.5, (window.devicePixelRatio || 1) * 1.
   // ---------- loading ----------
   const MOODS = ['wait', 'meh', 'grumpy', 'happy', 'wow'];
   ART.critterKey = (c, mood) => 'critter-' + c.name + '-' + mood;
+  // Customers (and the chairs behind them) are full-body pictures, 200 x 340, shown at 0.52 scale with
+  // the head centre (100, 100 of a frame starting at y -30) on the waiting spot.
+  ART.CUST_W = 104; ART.CUST_H = 177; ART.CUST_OY = 130 / 340;
 
   ART.preload = function (scene) {
     const R = ART.RES;
@@ -387,16 +379,18 @@ const ART = { RES: Math.min(3, Math.max(1.5, (window.devicePixelRatio || 1) * 1.
       scene.load.svg(key, url, { width: Math.round(w), height: Math.round(h) });
     };
     add('room', ART.roomSVG(), 1280 * R, 720 * R);
-    [0, 1, 2].forEach(l => add('oven-' + l, ART.ovenSVG(l), 176 * R, 140 * R));
-    add('maker', ART.makerSVG(), 150 * R, 104 * R);
-    add('table', ART.tableSVG(), 226 * R, 132 * R);
-    add('trash', ART.trashSVG(), 78 * R, 112 * R);
-    add('bin-tall', ART.binSVG(40, 70), 40 * R, 74 * R);
-    add('bin-short', ART.binSVG(36, 44), 36 * R, 48 * R);
+    // stations, toppings, customers and chairs come from art v2 (drawn in Chef Rory's style)
+    [0, 1, 2].forEach(l => add('oven-' + l, ART2.oven(l), 176 * R, 140 * R));
+    add('maker', ART2.maker(), 150 * R, 104 * R);
+    add('table', ART2.table(), 226 * R, 132 * R);
+    add('trash', ART2.trash(), 78 * R, 112 * R);
+    add('bin-tall', ART2.bin(40, 70), 40 * R, 74 * R);
+    add('bin-short', ART2.bin(36, 44), 36 * R, 48 * R);
+    add('chair', ART2.chair(), ART.CUST_W * R, ART.CUST_H * R);
     [1, 2, 4].forEach(s => add('sizebtn-' + s, ART.sizeButtonSVG(s), 46 * R, 44 * R));
-    TOPPING_ORDER.forEach(id => add('top-' + id, ART.toppingSVG(id), 40 * R, 40 * R));
+    TOPPING_ORDER.forEach(id => add('top-' + id, ART2.topping(id), 40 * R, 40 * R));
     [1, 2, 4].forEach(s => { add('pizza-' + s + '-raw', ART.pizzaSVG(s, false), 120 * R, 120 * R); add('pizza-' + s + '-baked', ART.pizzaSVG(s, true), 120 * R, 120 * R); });
-    CUSTOMERS.forEach(c => MOODS.forEach(m => add(ART.critterKey(c, m), ART.critterSVG(c, m), 64 * R, 80 * R)));
-    add('critic', ART.criticSVG(), 64 * R, 80 * R);
+    CUSTOMERS.forEach(c => MOODS.forEach(m => add(ART.critterKey(c, m), ART2.critter(c, m, { mini: true }), ART.CUST_W * R, ART.CUST_H * R)));
+    add('critic', ART2.critic(), ART.CUST_W * R, ART.CUST_H * R);
   };
 })();
