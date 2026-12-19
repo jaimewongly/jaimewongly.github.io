@@ -56,7 +56,7 @@ window.ART = (() => {
     : `<path d="M12.6 18.6 q2.2 2.2 4.4 0 M23 18.6 q2.2 2.2 4.4 0" stroke="#3d2e2a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
        <circle cx="11.6" cy="23" r="2.3" fill="#ffb3c4" opacity=".85"/><circle cx="28.4" cy="23" r="2.3" fill="#ffb3c4" opacity=".85"/>
        <path d="M17.8 28.4 q2.2 2 4.4 0" stroke="#3d2e2a" stroke-width="1.3" fill="none" stroke-linecap="round"/>`}
-  <path d="${nose}" fill="#ff8fab" stroke="#ff8fab" stroke-width="1.6" stroke-linejoin="round"/>
+  <path class="m-nose" d="${nose}" fill="#ff8fab" stroke="#ff8fab" stroke-width="1.6" stroke-linejoin="round"/>
   <circle cx="19" cy="22.2" r=".9" fill="#fff" opacity=".7"/>
   <ellipse cx="13" cy="34.2" rx="3.6" ry="2.3" fill="#ffc2cf"/>
   <ellipse cx="27" cy="34.2" rx="3.6" ry="2.3" fill="#ffc2cf"/>

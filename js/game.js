@@ -75,12 +75,13 @@
     const d = DIFFS[diff], tall = isPortrait();
     const cols = tall ? d.b : d.a, rows = tall ? d.a : d.b, n = cols * rows;
     st = { diff, cols, rows, n, total: d.moles, mole: new Uint8Array(n), adj: new Uint8Array(n),
-      open: new Uint8Array(n), flag: new Uint8Array(n), placed: false, over: false, opened: 0, flags: 0, start: 0, end: 0 };
+      open: new Uint8Array(n), flag: new Uint8Array(n), placed: false, over: false, won: false, last: {}, opened: 0, flags: 0, start: 0, end: 0 };
     clearInterval(timerId);
     build();
     layout();
     hideRibbon();
     bunnyEl.classList.remove("sad", "hop");
+    document.getElementById("app").classList.remove("won");
     document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.diff === diff));
     $("best").parentElement.classList.remove("new-best");
     updateStatus();
@@ -164,8 +165,33 @@
     updateStatus();
   }
 
+  // ---------- sleepy mole reactions (win board only) ----------
+  const REACTS = ["stretch", "snore", "wiggle"];
+  function bubble(b, text, cls) {
+    const s = document.createElement("span");
+    s.className = "bubble " + cls;
+    s.textContent = text;
+    b.appendChild(s);
+    s.addEventListener("animationend", () => s.remove());
+  }
+  function react(i) {
+    const b = st.cells[i], t = b.firstChild;
+    let kind = Math.random() < 0.12 ? "peek" : REACTS[Math.floor(Math.random() * REACTS.length)];
+    if (kind === st.last[i]) kind = kind === "peek" ? "wiggle" : REACTS[(REACTS.indexOf(kind) + 1) % REACTS.length];
+    st.last[i] = kind;
+    t.classList.remove("r-stretch", "r-snore", "r-wiggle", "r-peek");
+    b.querySelectorAll(".bubble").forEach((s) => s.remove());
+    void t.offsetWidth;
+    t.classList.add("r-" + kind);
+    if (kind === "stretch") { bubble(b, "yaaawn", "yawn"); tone(520, 0.45, "sine", 0.04, 300); }
+    if (kind === "snore") { bubble(b, "z", "z1"); bubble(b, "z", "z2"); bubble(b, "Z", "z3");
+      tone(150, 0.32, "triangle", 0.05, 115); tone(150, 0.32, "triangle", 0.04, 115, 0.55); }
+    if (kind === "wiggle") { bubble(b, "\u2665", "heart"); tone(950, 0.05, "sine", 0.04); tone(1150, 0.06, "sine", 0.04, 0, 0.07); }
+    if (kind === "peek") { bubble(b, "hi!", "hi"); tone(420, 0.14, "sine", 0.05, 880); tone(700, 0.12, "sine", 0.04, 330, 0.9); }
+  }
+
   function act(i, wantSign) {
-    if (st.over) return;
+    if (st.over) { if (st.won && st.mole[i]) react(i); return; }
     if (st.open[i]) return chord(i);
     if (wantSign) return toggleSign(i);
     dig(i);
@@ -234,10 +260,13 @@
 
   function win() {
     st.over = true;
+    st.won = true;
+    document.getElementById("app").classList.add("won");
     stopClock();
     const time = st.end - st.start;
     for (let j = 0; j < st.n; j++) if (st.mole[j]) {
       if (!st.flag[j]) { st.flag[j] = 1; st.flags++; }
+      st.cells[j].classList.remove("flag");
       st.cells[j].classList.add("mole");
       st.cells[j].firstChild.innerHTML = ART.mole(false);
     }
@@ -337,6 +366,7 @@
     if (e.pointerType && e.pointerType !== "mouse") return;
     if (performance.now() - lastMouseContext < 50) return;
     lastMouseContext = performance.now();
+    if (st.over) { act(i); return; }
     if (st.open[i]) chord(i); else toggleSign(i);
   });
   // Keyboard: Enter/Space digs (click with detail 0), F or S plants a sign.
