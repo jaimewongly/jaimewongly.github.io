@@ -676,6 +676,14 @@
     return () => c;
   };
   const hsl = (h, s, l) => "hsl(" + Math.round(((h % 360) + 360) % 360) + "," + s + "%," + l + "%)";
+  const RAINBOW_BEADS = [
+    { body: "#ff5a5a", edge: "#a82a2a", shine: "#ffb3b3", spot: null },
+    { body: "#ff9a3c", edge: "#a85a10", shine: "#ffd3a6", spot: null },
+    { body: "#ffd93d", edge: "#9a7600", shine: "#fff3ad", spot: null },
+    { body: "#5fd068", edge: "#23802c", shine: "#bdf3c1", spot: null },
+    { body: "#4fa3ff", edge: "#1d5aa8", shine: "#b6d9ff", spot: null },
+    { body: "#a871f0", edge: "#5a2a9a", shine: "#dcc6ff", spot: null },
+  ];
   const SKINS = [
     {
       id: "leafy", name: "Leafy",
@@ -695,6 +703,10 @@
         return { body: hsl(h, 85, 62), edge: hsl(h, 65, 33), shine: hsl(h, 95, 85), spot: "rgba(255, 255, 255, 0.6)" };
       },
       pupil: "#2b2a33", lid: "#5a3a7a", mouth: "#5a3a7a", cheek: "rgba(255, 120, 170, 0.8)",
+      // As classic beads, each bead is one solid colour that stays put:
+      // red, orange, yellow, green, blue, purple, then round again.
+      bead: (i) => RAINBOW_BEADS[(i - 1 + RAINBOW_BEADS.length * 100) % RAINBOW_BEADS.length],
+      beadHead: { body: "#ff8fc8", edge: "#a8326e", shine: "#ffd3ea" },
     },
     {
       id: "bubblegum", name: "Bubblegum",
@@ -759,7 +771,7 @@
         }
         samples.push({
           x: (p.x + 0.5 + ox) * cell, y: (p.y + 0.5 + oy) * cell, r,
-          c: i < ghostUpTo ? GHOST : skin.at(i),
+          c: i < ghostUpTo ? GHOST : skin.bead ? skin.bead(i) : skin.at(i),
         });
       }
     }
@@ -810,7 +822,7 @@
         continue;
       }
       if (i % 2) continue;
-      const col = ghost ? GHOST.spot : skin.at(i).spot;
+      const col = ghost ? GHOST.spot : (bodyStyle === "beads" && skin.bead ? skin.bead(i) : skin.at(i)).spot;
       if (!col) continue;
       ctx.fillStyle = col;
       ctx.beginPath();
@@ -839,7 +851,7 @@
     const t = currentT();
     const cx = (p.x + 0.5 + ox) * cell;
     const cy = (p.y + 0.5 + oy) * cell;
-    const colors = dead ? GHOST : skin.head || skin.at(0);
+    const colors = dead ? GHOST : skin.head || (bodyStyle === "beads" && skin.beadHead) || skin.at(0);
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(preview ? preview.angle : headAngle(t));
@@ -1052,7 +1064,7 @@
   function drawFood() {
     if (!food) return;
     const s = SNACKS[food.kind];
-    const age = (now - food.born) / 1000;
+    const age = Math.max(0, (now - food.born) / 1000);
     const pop = Math.min(1, age / 0.25);
     const scale = pop < 1 ? 0.4 + 0.75 * Math.sin((pop * Math.PI) / 2) : 1;
     const bob = Math.sin(now / 320) * cell * 0.04;
