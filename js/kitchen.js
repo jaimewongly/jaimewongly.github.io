@@ -616,7 +616,7 @@ class KitchenScene extends Phaser.Scene {
     this.bakeTime = 6.5 + 1.2 * lvl;
     this.bakeV = 0;
     this.inZone = false;
-    this.setHint(o.crispy ? 'Into the oven! This one likes it extra crispy, so wait a little longer.' : 'Into the oven! Take it out when the needle is in the green zone.');
+    this.setHint(o.crispy ? 'Into the oven! Extra crispy, so wait a bit longer.' : 'Into the oven! Take it out in the green zone.');
     this.setMain('Take it out!', false);
     this.busy = true;
 

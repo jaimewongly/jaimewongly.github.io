@@ -82,7 +82,10 @@ function addButton(scene, x, y, w, h, label, opts = {}) {
   c.add([g, t]);
   c.label = t;
   c.bg = g;
-  c.setSize(w, h);
+  // On a phone the stage is shrunk to fit, so make the tap area at least 44 screen pixels
+  // each way even when the drawn button is smaller.
+  const minHit = 44 / (scene.stageScale || 1);
+  c.setSize(Math.max(w, minHit), Math.max(h, minHit));
   c.setInteractive({ useHandCursor: true });
   c.setEnabled = (on) => {
     c.enabled = on;

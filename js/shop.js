@@ -42,7 +42,7 @@ class ShopScene extends Phaser.Scene {
     g.fillStyle(0xfff1e0).fillCircle(x + 62, y + 70, 48);
     drawShopIcon(g, u.icon, x + 62, y + 72, 0.85);
     const name = addText(this, x + 124, y + 16, u.name, 27, THEME.ink, { fontStyle: '600' });
-    const desc = addText(this, x + 124, y + 52, u.desc[Math.min(lvl, max - 1)], 19, THEME.inkSoft, { wordWrap: { width: w - 140 } });
+    const desc = addText(this, x + 124, y + 52, u.desc[Math.min(lvl, max - 1)], 19, THEME.inkSoft, { wordWrap: { width: w - 140 }, padding: { bottom: 4 } });
     this.cards.add([g, name, desc]);
     if (max > 1) {
       for (let i = 0; i < max; i++) {
