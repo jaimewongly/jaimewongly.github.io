@@ -46,7 +46,7 @@ const ROOMS = [
   },
   {
     id: 3, name: 'Lily Pond',
-    hint: 'Pip floats over water. Moss is spiky, so thorns don\'t bother her!',
+    hint: 'Pip floats over water. Moss is a thick little bush, so thorns can\'t poke her!',
     map: [
       '#############',
       '#E@p.....#.L#',

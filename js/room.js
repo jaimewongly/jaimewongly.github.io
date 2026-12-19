@@ -339,7 +339,7 @@ class RoomScene extends Phaser.Scene {
     this.lastBump = { reason, at: now };
     switch (reason) {
       case 'water': this.sayMoss('Too splashy for me!'); break;
-      case 'thorns': this.sayMoss('Ow? Oh wait, I\'m spiky.'); break;
+      case 'thorns': this.sayMoss('Thorns? I\'m too mossy to feel them!'); break;
       case 'gate': this.sayMoss('It\'s shut tight.'); break;
       case 'locked': this.sayMoss('Locked! Try the other burrows first.', 2200); break;
       case 'staying': this.sayPip('I\'m holding this spot!'); break;
