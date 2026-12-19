@@ -67,7 +67,9 @@ function addButton(scene, x, y, w, h, label, opts = {}) {
   const t = addText(scene, 0, 0, label, opts.size || Math.min(20, h * 0.45), opts.textColor || THEME.ink, { fontStyle: '600' })
     .setOrigin(0.5);
   c.add([g, t]);
-  c.setSize(w, h + 4);
+  // opts.hitPad grows the tap area past the drawn button (for small HUD buttons on phones)
+  const pad = opts.hitPad || { x: 0, y: 0 };
+  c.setSize(w + pad.x * 2, h + 4 + pad.y * 2);
   c.setInteractive({ useHandCursor: true });
   c.on('pointerdown', () => { draw(true); t.y = 2; if (opts.onDown) opts.onDown(); });
   const up = (fire) => () => {

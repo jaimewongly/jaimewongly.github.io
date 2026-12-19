@@ -34,6 +34,7 @@ class RoomScene extends Phaser.Scene {
     }
     this.state = Follow.newState(this.room);
     this.moving = false;
+    this.queued = [];        // taps that came in mid-step, played in order as each step ends
     this.busy = false;        // true during dialogue and transitions
     this.held = null;         // direction currently held (keyboard or d-pad)
     this.heldKeys = [];
@@ -254,7 +255,8 @@ class RoomScene extends Phaser.Scene {
   // ---------- Turns ----------
 
   doStep(dir) {
-    if (this.moving || this.busy) return;
+    if (this.busy) return;
+    if (this.moving) { if (this.queued.length < 3) this.queued.push(dir); return; }
     Sfx.wake();
     const before = { moss: { ...this.state.moss }, pip: { ...this.state.pip } };
     const r = Follow.step(this.room, this.state, dir);
@@ -263,12 +265,12 @@ class RoomScene extends Phaser.Scene {
       this.moving = true;
       Sfx.step();
       this.walk(this.moss, this.state.moss, dir);
-      this.time.delayedCall(STEP_MS, () => { this.moving = false; this.afterMove(); });
+      this.time.delayedCall(STEP_MS, () => { this.moving = false; this.afterMove(); this.runQueued(); });
     } else {
       this.face(this.moss, dir);
       this.nudge(this.moss, dir);
       this.moving = true;
-      this.time.delayedCall(130, () => { this.moving = false; });
+      this.time.delayedCall(130, () => { this.moving = false; this.runQueued(); });
       if (r.bumped !== 'wall') this.reactToBump(r.bumped);
       else Sfx.bonk();
     }
@@ -334,8 +336,17 @@ class RoomScene extends Phaser.Scene {
     }
   }
 
+  // Quick taps on the phone arrows can land while a step is still playing; keep up to three.
+  runQueued() {
+    if (this.busy) { this.queued = []; return; }
+    const q = this.queued.shift();
+    if (!q) return;
+    if (q === 'stay') { this.toggleStay(); this.runQueued(); } else this.doStep(q);
+  }
+
   toggleStay() {
-    if (this.busy || this.moving) return;
+    if (this.busy) return;
+    if (this.moving) { if (this.queued.length < 3) this.queued.push('stay'); return; }
     Sfx.wake();
     const r = Follow.toggleStay(this.room, this.state);
     if (r.staying) { Sfx.stay(); this.sayPip('I\'ll stay here!'); }
@@ -418,7 +429,7 @@ class RoomScene extends Phaser.Scene {
     let x = w - 14;
     btns.forEach(b => {
       const bw = b.w ? (small ? Math.min(b.w, 54) : b.w) : 32;
-      const btn = addButton(this, x - bw / 2, 27, bw, 30, b.label, { size: small ? 13 : 15, onUp: () => b.fn(btn) }).setDepth(7001);
+      const btn = addButton(this, x - bw / 2, 27, bw, 30, b.label, { size: small ? 13 : 15, hitPad: { x: Math.max(3, (44 - bw) / 2), y: 7 }, onUp: () => b.fn(btn) }).setDepth(7001);
       x -= bw + 6;
     });
     x -= 18;
