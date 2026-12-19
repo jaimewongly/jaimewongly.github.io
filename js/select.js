@@ -51,12 +51,31 @@ class SelectScene extends Phaser.Scene {
     const gridW = cols * cardW + (cols - 1) * gap;
     const x0 = (w - gridW) / 2;
 
-    PUZZLES.forEach((p, i) => {
-      const cx = x0 + (i % cols) * (cardW + gap) + cardW / 2;
-      const cy = y + Math.floor(i / cols) * (cardH + gap) + cardH / 2;
-      content.add(this.makeCard(p, i, cx, cy, cardW, cardH, !!solved[p.id]));
+    // Puzzles come in themed sets, each with its own heading.
+    const SETS = [
+      { id: 'cozy', title: 'Cozy Friends', color: THEME.mintDark },
+      { id: 'circus', title: 'Circus Day', color: THEME.accent },
+    ];
+    SETS.forEach((set) => {
+      const list = PUZZLES.map((p, i) => ({ p, i })).filter(({ p }) => (p.set || 'cozy') === set.id);
+      if (!list.length) return;
+      const found = list.filter(({ p }) => solved[p.id]).length;
+      y += 6;
+      const head = addText(this, x0 + 4, y, set.title, 22, set.color, { fontStyle: '600' }).setOrigin(0, 0.5);
+      const count = addText(this, head.x + head.width + 12, y + 1, `${found} / ${list.length}`, 14, THEME.inkSoft, { fontStyle: '600' })
+        .setOrigin(0, 0.5);
+      const line = this.add.graphics();
+      line.lineStyle(2, hex(THEME.cardEdge)).lineBetween(count.x + count.width + 12, y, x0 + gridW - 4, y);
+      content.add([line, head, count]);
+      y += 24;
+      list.forEach(({ p, i }, k) => {
+        const cx = x0 + (k % cols) * (cardW + gap) + cardW / 2;
+        const cy = y + Math.floor(k / cols) * (cardH + gap) + cardH / 2;
+        content.add(this.makeCard(p, i, cx, cy, cardW, cardH, !!solved[p.id]));
+      });
+      y += Math.ceil(list.length / cols) * (cardH + gap) + 8;
     });
-    y += Math.ceil(PUZZLES.length / cols) * (cardH + gap) + 10;
+    y += 2;
 
     // Small footer links.
     const sound = addText(this, w / 2 - 70, y + 10, '', 14, THEME.inkSoft, { fontStyle: '600' })

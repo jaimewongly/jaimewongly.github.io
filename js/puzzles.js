@@ -250,5 +250,145 @@ window.PUZZLES = /*JSON-START*/[
       "..WWWWDKDWWWW..",
       "GGGGGGDDDGGGGGG"
     ]
+  },
+  {
+    "id": "popcorn",
+    "set": "circus",
+    "name": "Popcorn Pal",
+    "caption": "Freshly popped and very proud of it.",
+    "palette": {
+      "W": "#fff3c4", "Y": "#ffc94a", "R": "#e63946", "S": "#ffffff",
+      "L": "#ffe5ec", "K": "#2b2d42", "M": "#ff8fab"
+    },
+    "rows": [
+      "...WW.W...",
+      ".WWYWWWW..",
+      "WWWWWYWWWW",
+      "WYWWWWWYWW",
+      "RSRSRSRSRS",
+      ".LLKLLKLL.",
+      ".LLLMMLLL.",
+      ".RSRSRSRS.",
+      "..SRSRSR..",
+      "..SRSRSR.."
+    ]
+  },
+  {
+    "id": "cottoncandy",
+    "set": "circus",
+    "name": "Cotton Candy",
+    "caption": "A pink cloud you're allowed to eat.",
+    "palette": {
+      "P": "#ffafcc", "B": "#a2d2ff", "K": "#2b2d42", "M": "#e05780",
+      "C": "#f6bd60", "c": "#f7ede2"
+    },
+    "rows": [
+      "..PPP.PP..",
+      ".PPPPPPPP.",
+      "PPBBPPPPBP",
+      "PPPKPPKPPP",
+      ".PPPMMPPB.",
+      "..PBPPPP..",
+      "....CC....",
+      "....Cc....",
+      "....cC....",
+      "....CC...."
+    ]
+  },
+  {
+    "id": "candyapple",
+    "set": "circus",
+    "name": "Candy Apple",
+    "caption": "Crunchy, shiny and just a little bit sticky.",
+    "palette": { "T": "#b08968", "R": "#d00000", "W": "#ffb3b3", "S": "#ffd166" },
+    "rows": [
+      "....T...S.",
+      "....T.....",
+      ".RRRTRRRR.",
+      "RRWRRRRRRR",
+      "RWRRRRRRRR",
+      "RRRRRRRRRR",
+      "RRRRRRRRRR",
+      ".RRRRRRRR.",
+      ".R.RR.R.R.",
+      "...R......"
+    ]
+  },
+  {
+    "id": "snowcone",
+    "set": "circus",
+    "name": "Snow Cone",
+    "caption": "Three flavours, zero brain freeze. Probably.",
+    "palette": {
+      "R": "#ff5c8a", "Y": "#ffd166", "B": "#4ea8de", "C": "#8ecae6",
+      "K": "#2b2d42", "M": "#ff8fab"
+    },
+    "rows": [
+      "...RRYY...",
+      "..RRRYYB..",
+      ".RRRYYYBB.",
+      "RRRRYYYBBB",
+      "CCCCCCCCCC",
+      ".CCKCCKCC.",
+      "..CCMMCC..",
+      "...CCCC...",
+      "...CCCC...",
+      "....CC...."
+    ]
+  },
+  {
+    "id": "bigtop",
+    "set": "circus",
+    "name": "The Big Top",
+    "caption": "Roll up, roll up! The show is about to start.",
+    "palette": {
+      "F": "#ff4d6d", "P": "#8d6e63", "R": "#e63946", "W": "#fde8c8",
+      "Y": "#ffd166", "D": "#3c096c", "G": "#80b918"
+    },
+    "rows": [
+      ".......FF......",
+      ".......P.......",
+      "......RWR......",
+      ".....WRWRW.....",
+      "....RWRWRWR....",
+      "...WRWRWRWRW...",
+      "..RWRWRWRWRWR..",
+      ".WRWRWRWRWRWRW.",
+      "YYYYYYYYYYYYYYY",
+      ".WRWRWRWRWRWRW.",
+      ".WRWRWDDDWRWRW.",
+      ".WRWRDDDDDRWRW.",
+      ".WRWRDDDDDRWRW.",
+      ".WRWRDDDDDRWRW.",
+      "GGGGGGGGGGGGGGG"
+    ]
+  },
+  {
+    "id": "clown",
+    "set": "circus",
+    "name": "Cutie Clown",
+    "caption": "Honk honk! The friendliest face under the big top.",
+    "palette": {
+      "Y": "#ffd166", "P": "#9d4edd", "S": "#ffd166", "G": "#4cc9f0",
+      "F": "#fbd3bd", "K": "#2b2d42", "B": "#ff8fab", "R": "#ff4d6d",
+      "M": "#e63946", "L": "#ffd166", "W": "#ffffff"
+    },
+    "rows": [
+      ".......Y.......",
+      "......PPP......",
+      ".....PPSPP.....",
+      "....PPPPPPP....",
+      ".GG.FFFFFFF.GG.",
+      "GGGFFFFFFFFFGGG",
+      "GGFFFKFFFKFFFGG",
+      "GGFFFKFFFKFFFGG",
+      ".GFBBFRRRFBBFG.",
+      "..FFFFRRRFFFF..",
+      "..FMFFFFFFFMF..",
+      "...FMMMMMMMF...",
+      "....FFFFFFF....",
+      ".....LLLLL.....",
+      "....LWLWLWL...."
+    ]
   }
 ]/*JSON-END*/;
