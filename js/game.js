@@ -441,9 +441,12 @@
     const selCage = sel != null ? cur.cageOf[sel] : -1;
     for (let i = 0; i < 81; i++) {
       const el = cellEls[i];
-      const peer = sel != null && i !== sel && (rowOf(i) === rowOf(sel) || colOf(i) === colOf(sel) || boxOf(i) === boxOf(sel));
+      const line = sel != null && i !== sel && (rowOf(i) === rowOf(sel) || colOf(i) === colOf(sel));
+      const inBox = sel != null && i !== sel && !line && boxOf(i) === boxOf(sel);
       el.classList.toggle("sel", i === sel);
-      el.classList.toggle("peer", peer);
+      el.classList.toggle("peer", line || inBox);
+      el.classList.toggle("line", line); // same row or column
+      el.classList.toggle("inbox", inBox); // same 3x3 box only
       el.classList.toggle("same", !!sv && i !== sel && vals[i] === sv);
       el.classList.toggle("bad", bad.has(i));
       el.querySelector(".v").textContent = vals[i] || "";
@@ -558,6 +561,14 @@
       showLook();
     };
     showLook();
+    // row & column highlight (on by default)
+    const showRowCol = () => {
+      const on = store.get("rowcol", true);
+      document.body.classList.toggle("no-rowcol", !on);
+      $("rowColBtn").textContent = "Highlight row & column: " + (on ? "on" : "off");
+    };
+    $("rowColBtn").onclick = () => { store.set("rowcol", !store.get("rowcol", true)); showRowCol(); };
+    showRowCol();
     $("soundBtn").textContent = Sound.on ? "🔊" : "🔈";
     $("soundBtnMenu").textContent = "Sound: " + (Sound.on ? "on" : "off");
     window.addEventListener("pagehide", save);
