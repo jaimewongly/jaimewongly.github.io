@@ -79,7 +79,8 @@ class SelectScene extends Phaser.Scene {
 
     // Small footer links.
     const bgLink = addText(this, w / 2, y + 10, `Background: ${currentBackground().name}  ›`, 14, THEME.ink, { fontStyle: '600' })
-      .setOrigin(0.5).setInteractive({ useHandCursor: true });
+      .setOrigin(0.5);
+    tapArea(bgLink);
     bgLink.on('pointerup', () => {
       if (this.dragged) return;
       const i = BACKGROUNDS.indexOf(currentBackground());
@@ -88,14 +89,16 @@ class SelectScene extends Phaser.Scene {
       this.scene.restart({ scrollY: this.content.y });
     });
     content.add(bgLink);
-    y += 30;
+    y += 44;
     const sound = addText(this, w / 2 - 70, y + 10, '', 14, THEME.inkSoft, { fontStyle: '600' })
-      .setOrigin(0.5).setInteractive({ useHandCursor: true });
+      .setOrigin(0.5);
     const setSoundLabel = () => sound.setText(Sfx.muted ? 'Sound: off' : 'Sound: on');
     setSoundLabel();
+    tapArea(sound);
     sound.on('pointerup', () => { Sfx.setMuted(!Sfx.muted); setSoundLabel(); Sfx.click(); });
     const reset = addText(this, w / 2 + 70, y + 10, 'Reset progress', 14, THEME.inkSoft, { fontStyle: '600' })
-      .setOrigin(0.5).setInteractive({ useHandCursor: true });
+      .setOrigin(0.5);
+    tapArea(reset);
     let armed = false;
     reset.on('pointerup', () => {
       if (this.dragged) return;
@@ -109,7 +112,7 @@ class SelectScene extends Phaser.Scene {
       }
     });
     content.add([sound, reset]);
-    y += 40;
+    y += 48;
 
     this.setupScroll(y, h);
     if (data && data.scrollY) this.content.y = Phaser.Math.Clamp(data.scrollY, -this.maxScroll, 0);

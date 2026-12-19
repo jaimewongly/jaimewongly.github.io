@@ -155,6 +155,17 @@ function drawBackground(scene) {
 }
 
 // A rounded, slightly bouncy button.
+// Make a small text link easy to tap: a hit box at least 44px tall with some room either side.
+function tapArea(obj, padX = 10) {
+  const h = Math.max(44, obj.height), dy = (h - obj.height) / 2;
+  obj.setInteractive({
+    hitArea: new Phaser.Geom.Rectangle(-padX, -dy, obj.width + padX * 2, h),
+    hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+    useHandCursor: true,
+  });
+  return obj;
+}
+
 function addButton(scene, x, y, w, h, label, opts = {}) {
   const c = scene.add.container(x, y);
   const g = scene.add.graphics();
@@ -171,7 +182,8 @@ function addButton(scene, x, y, w, h, label, opts = {}) {
   c.draw(opts.fill || THEME.card, opts.edge || THEME.cardEdge);
   c.add([g, t]);
   c.label = t;
-  c.setSize(w, h);
+  // Tap area at least 44px each way, even if the drawn button is a bit smaller.
+  c.setSize(Math.max(w, 44), Math.max(h, 44));
   c.setInteractive({ useHandCursor: true });
   c.on('pointerover', () => scene.tweens.add({ targets: c, scale: 1.05, duration: 90 }));
   c.on('pointerout', () => scene.tweens.add({ targets: c, scale: 1, duration: 90 }));
