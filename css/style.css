@@ -247,3 +247,25 @@ body[data-mode="wrap"] .board {
   .final span:last-child { font-size: 24px; }
   .dpad { grid-template-columns: repeat(3, 78px); grid-template-rows: repeat(2, 66px); gap: 8px; }
 }
+
+/* snake look picker */
+.skin-picker { display: flex; flex-direction: column; gap: 5px; }
+.skin-title { margin: 0; font-size: 13px; color: var(--ink-soft); }
+.skin-title b { color: var(--ink); font-weight: 600; }
+.skins { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.skin {
+  width: 42px; height: 42px; padding: 0; cursor: pointer;
+  border: 2px solid #e6e1cf; border-radius: 12px;
+  background: #8fc06e;
+  overflow: hidden;
+  transition: transform 0.1s, border-color 0.15s;
+}
+.skin canvas { width: 100%; height: 100%; }
+.skin:hover { transform: translateY(-1px); }
+.skin.on { border-color: var(--accent); box-shadow: 0 0 0 2px #ffd6cc; }
+.skin:focus-visible { outline: 3px solid #4d9de0; outline-offset: 2px; }
+@media (max-width: 480px) {
+  #screen-start .lead { display: none; }
+  .skin { width: 36px; height: 36px; border-radius: 10px; }
+  .skins { gap: 5px; }
+}

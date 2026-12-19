@@ -24,6 +24,13 @@ or your own tail.
 Each mode keeps its own best score, saved in your browser. If you played the original version,
 your old high score carries over into Garden.
 
+## Snake looks
+
+Pick how your snake looks on the menu or the game-over card (your choice is remembered):
+**Leafy** (the classic green), **Blueberry**, **Rainbow** (colours flow down the body),
+**Bubblegum** (with eyelashes), **Golden** (with sparkles), **Galaxy** (dark purple with
+twinkling stars) and **Candy Stripe**. Each one has its own matching head, eyes and cheeks.
+
 ## The original version
 
 My first version of this game (May 2025) is still here, just as it was:

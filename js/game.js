@@ -26,7 +26,8 @@
 
   const $ = (id) => document.getElementById(id);
   const canvas = $("canvas");
-  const ctx = canvas.getContext("2d");
+  const mainCtx = canvas.getContext("2d");
+  let ctx = mainCtx; // swapped briefly while drawing the little skin previews
   const board = $("board");
 
   // ---------- saved stuff ----------
@@ -176,7 +177,7 @@
     void board.offsetWidth;
     board.classList.add("shake");
     sfx.oof();
-    if (navigator.vibrate) {
+    if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) {
       try { navigator.vibrate(60); } catch (e) {}
     }
   }
@@ -665,10 +666,80 @@
     return pts;
   }
 
-  const GREEN = { body: "#6cc24a", edge: "#2f6b22", shine: "#a7e07e", spot: "#4f9e35" };
   const GHOST = { body: "#f4f7ef", edge: "#b8c7b0", shine: "#ffffff", spot: "#dfe7da" };
 
-  function drawSnake(pts, ghostUpTo, ox, oy) {
+  // ---------- snake skins ----------
+  // at(fromHead) gives the colours at a spot along the body (0 = head, 1 = next square...).
+  const flat = (body, edge, shine, spot) => {
+    const c = { body, edge, shine, spot };
+    return () => c;
+  };
+  const hsl = (h, s, l) => "hsl(" + Math.round(((h % 360) + 360) % 360) + "," + s + "%," + l + "%)";
+  const SKINS = [
+    {
+      id: "leafy", name: "Leafy",
+      at: flat("#6cc24a", "#2f6b22", "#a7e07e", "#4f9e35"),
+      pupil: "#2b2a33", lid: "#2f4a22", mouth: "#2f4a22", cheek: "rgba(255, 140, 160, 0.75)",
+    },
+    {
+      id: "blueberry", name: "Blueberry",
+      at: flat("#5aa8ef", "#1d4c86", "#b6ddff", "#3a83d2"),
+      pupil: "#1a2850", lid: "#1d4c86", mouth: "#1a3a66", cheek: "rgba(255, 150, 195, 0.85)",
+    },
+    {
+      id: "rainbow", name: "Rainbow",
+      // Colours flow gently down the body.
+      at: (d) => {
+        const h = d * 28 - now * 0.06;
+        return { body: hsl(h, 85, 62), edge: hsl(h, 65, 33), shine: hsl(h, 95, 85), spot: "rgba(255, 255, 255, 0.6)" };
+      },
+      pupil: "#2b2a33", lid: "#5a3a7a", mouth: "#5a3a7a", cheek: "rgba(255, 120, 170, 0.8)",
+    },
+    {
+      id: "bubblegum", name: "Bubblegum",
+      at: flat("#ff9fcb", "#b0477c", "#ffdcec", "#ff79b4"),
+      pupil: "#4a1f3a", lid: "#8a2c5e", mouth: "#8a2c5e", cheek: "rgba(255, 90, 140, 0.7)", lashes: "#6a2450",
+    },
+    {
+      id: "golden", name: "Golden",
+      at: flat("#ffc63a", "#946000", "#fff3ad", "#eb9b16"),
+      pupil: "#4a2e00", lid: "#7a4e00", mouth: "#7a4e00", cheek: "rgba(255, 130, 110, 0.75)",
+      stars: { color: "#ffffff", every: 3 },
+    },
+    {
+      id: "galaxy", name: "Galaxy",
+      at: flat("#3d2d7c", "#120b36", "#7d68d8", null),
+      pupil: "#120b36", lid: "#c9bcff", mouth: "#c9bcff", cheek: "rgba(255, 120, 210, 0.75)", glint: "#ffe680",
+      stars: { color: "#fff6c2", every: 1 },
+    },
+    {
+      id: "candy", name: "Candy Stripe",
+      // Red and white bands, like a candy cane.
+      at: (d) =>
+        Math.floor(d + 0.01) % 2
+          ? { body: "#fff5f3", edge: "#a8243c", shine: "#ffffff", spot: null }
+          : { body: "#ff5468", edge: "#a8243c", shine: "#ff8a98", spot: null },
+      head: { body: "#fff5f3", edge: "#a8243c", shine: "#ffffff" },
+      pupil: "#3a1420", lid: "#a8243c", mouth: "#a8243c", cheek: "rgba(255, 84, 104, 0.7)",
+    },
+  ];
+  let skin = SKINS.find((k) => k.id === store.get("skin", "leafy")) || SKINS[0];
+
+  function drawStar(x, y, r, color, alpha) {
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2;
+      const rr = k % 2 ? r * 0.38 : r;
+      ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  function drawSnake(pts, ghostUpTo, ox, oy, preview) {
     const n = pts.length;
     // Sample along the body so it looks like one smooth, round snake.
     const samples = [];
@@ -683,12 +754,16 @@
         const y = q ? p.y + (q.y - p.y) * f : p.y;
         const along = fromTail + f;
         const taper = Math.min(1, 0.55 + along * 0.13);
-        samples.push({ x: (x + 0.5 + ox) * cell, y: (y + 0.5 + oy) * cell, r: cell * 0.38 * taper, ghost: i < ghostUpTo });
+        const ghost = i < ghostUpTo;
+        samples.push({
+          x: (x + 0.5 + ox) * cell, y: (y + 0.5 + oy) * cell, r: cell * 0.38 * taper,
+          c: ghost ? GHOST : skin.at(n - 1 - along),
+        });
       }
     }
     const pass = (key, grow, dx, dy, scale) => {
       for (const s of samples) {
-        ctx.fillStyle = (s.ghost ? GHOST : GREEN)[key];
+        ctx.fillStyle = s.c[key];
         ctx.beginPath();
         ctx.arc(s.x + dx, s.y + dy, Math.max(0.5, s.r * scale + grow), 0, Math.PI * 2);
         ctx.fill();
@@ -697,22 +772,31 @@
     pass("edge", cell * 0.06, 0, 0, 1);
     pass("body", 0, 0, 0, 1);
     pass("shine", 0, -cell * 0.08, -cell * 0.1, 0.42);
-    // Little spots along the back.
-    for (let i = 2; i < n - 1; i += 2) {
+    // Little spots (or twinkly stars) along the back.
+    for (let i = 2; i < n - 1; i++) {
       const p = pts[i];
       const q = pts[i - 1];
       const ang = Math.atan2(q.y - p.y, q.x - p.x) + Math.PI / 2;
       const side = (i / 2) % 2 ? 1 : -1;
-      ctx.fillStyle = (i < ghostUpTo ? GHOST : GREEN).spot;
+      const ghost = i < ghostUpTo;
+      const px = (p.x + 0.5 + ox) * cell;
+      const py = (p.y + 0.5 + oy) * cell;
+      if (skin.stars && !ghost) {
+        if (i % skin.stars.every) continue;
+        const off = (((i * 37) % 7) / 7 - 0.5) * 0.36;
+        const tw = 0.45 + 0.55 * Math.abs(Math.sin(now / 420 + i * 1.9));
+        drawStar(px + Math.cos(ang) * cell * off, py + Math.sin(ang) * cell * off, cell * (0.09 + ((i * 13) % 5) * 0.012), skin.stars.color, tw);
+        continue;
+      }
+      if (i % 2) continue;
+      const col = ghost ? GHOST.spot : skin.at(i).spot;
+      if (!col) continue;
+      ctx.fillStyle = col;
       ctx.beginPath();
-      ctx.arc(
-        (p.x + 0.5 + ox) * cell + Math.cos(ang) * cell * 0.15 * side,
-        (p.y + 0.5 + oy) * cell + Math.sin(ang) * cell * 0.15 * side,
-        cell * 0.075, 0, Math.PI * 2
-      );
+      ctx.arc(px + Math.cos(ang) * cell * 0.15 * side, py + Math.sin(ang) * cell * 0.15 * side, cell * 0.075, 0, Math.PI * 2);
       ctx.fill();
     }
-    drawHead(pts[0], state === "dying" || state === "over", ox, oy);
+    drawHead(pts[0], !preview && (state === "dying" || state === "over"), ox, oy, preview);
   }
 
   function angleOf(d) {
@@ -730,20 +814,20 @@
 
   let blinkUntil = 0, nextBlink = 0, tongueUntil = 0, nextTongue = 0;
 
-  function drawHead(p, dead, ox, oy) {
+  function drawHead(p, dead, ox, oy, preview) {
     const t = currentT();
     const cx = (p.x + 0.5 + ox) * cell;
     const cy = (p.y + 0.5 + oy) * cell;
-    const colors = dead ? GHOST : GREEN;
+    const colors = dead ? GHOST : skin.head || skin.at(0);
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.rotate(headAngle(t));
+    ctx.rotate(preview ? preview.angle : headAngle(t));
     const u = cell;
 
     // Is a snack just ahead? Then open wide.
     const hd = moving;
     let hungry = false;
-    if (food && !dead) {
+    if (food && !dead && !preview) {
       for (let k = 1; k <= 2; k++) {
         let fx = snake[0].x + hd.x * k, fy = snake[0].y + hd.y * k;
         if (!MODES[mode].walls) { fx = (fx + COLS) % COLS; fy = (fy + ROWS) % ROWS; }
@@ -752,7 +836,7 @@
     }
 
     // tongue
-    if (!dead && !hungry && now < tongueUntil) {
+    if (!dead && !hungry && !preview && now < tongueUntil) {
       ctx.strokeStyle = "#e8486a";
       ctx.lineWidth = u * 0.06;
       ctx.lineCap = "round";
@@ -783,7 +867,7 @@
 
     // cheeks
     if (!dead) {
-      ctx.fillStyle = "rgba(255, 140, 160, 0.75)";
+      ctx.fillStyle = skin.cheek;
       for (const s of [-1, 1]) {
         ctx.beginPath();
         ctx.ellipse(u * 0.2, s * u * 0.27, u * 0.08, u * 0.06, 0, 0, Math.PI * 2);
@@ -802,7 +886,7 @@
       ctx.ellipse(u * 0.38, u * 0.04, u * 0.06, u * 0.08, 0, 0, Math.PI * 2);
       ctx.fill();
     } else {
-      ctx.strokeStyle = dead ? "#9aa89a" : "#2f4a22";
+      ctx.strokeStyle = dead ? "#9aa89a" : skin.mouth;
       ctx.lineWidth = u * 0.045;
       ctx.lineCap = "round";
       ctx.beginPath();
@@ -841,24 +925,92 @@
         ctx.beginPath();
         ctx.arc(ex, ey, u * 0.15, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = "#2f4a22";
+        ctx.strokeStyle = skin.lid;
         ctx.lineWidth = u * 0.04;
         ctx.beginPath();
         ctx.moveTo(ex - u * 0.08, ey);
         ctx.lineTo(ex + u * 0.08, ey);
         ctx.stroke();
       } else {
-        ctx.fillStyle = "#2b2a33";
+        ctx.fillStyle = skin.pupil;
         ctx.beginPath();
         ctx.arc(ex + u * 0.05, ey, u * 0.085, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "#ffffff";
+        ctx.fillStyle = skin.glint || "#ffffff";
         ctx.beginPath();
         ctx.arc(ex + u * 0.075, ey - u * 0.035, u * 0.03, 0, Math.PI * 2);
         ctx.fill();
       }
+      if (skin.lashes && !dead) {
+        // Three little eyelashes on the outside of each eye.
+        ctx.strokeStyle = skin.lashes;
+        ctx.lineWidth = u * 0.035;
+        ctx.lineCap = "round";
+        for (const a of [-0.55, 0, 0.55]) {
+          const aa = s * (Math.PI / 2) + a * s;
+          ctx.beginPath();
+          ctx.moveTo(ex + Math.cos(aa) * u * 0.19, ey + Math.sin(aa) * u * 0.19);
+          ctx.lineTo(ex + Math.cos(aa) * u * 0.27, ey + Math.sin(aa) * u * 0.27);
+          ctx.stroke();
+        }
+      }
     }
     ctx.restore();
+  }
+
+  // ---------- skin picker ----------
+  const PREVIEW_PTS = [
+    { x: 1.45, y: 0.75 }, { x: 0.8, y: 0.75 }, { x: 0.3, y: 1.05 }, { x: 0.3, y: 1.6 }, { x: 0.85, y: 1.85 }, { x: 1.4, y: 1.85 },
+  ];
+  const pickers = [...document.querySelectorAll(".skin-picker")];
+  for (const picker of pickers) {
+    const row = picker.querySelector(".skins");
+    for (const k of SKINS) {
+      const b = document.createElement("button");
+      b.className = "skin";
+      b.type = "button";
+      b.dataset.skin = k.id;
+      b.title = k.name;
+      b.setAttribute("role", "radio");
+      b.setAttribute("aria-label", k.name);
+      b.append(document.createElement("canvas"));
+      b.addEventListener("click", () => {
+        skin = k;
+        store.set("skin", k.id);
+        markSkins();
+        sfx.unlock();
+        sfx.blip(600);
+      });
+      row.append(b);
+    }
+  }
+  function markSkins() {
+    document.querySelectorAll(".skin").forEach((b) => {
+      const on = b.dataset.skin === skin.id;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-checked", on);
+    });
+    document.querySelectorAll(".skin-name").forEach((el) => (el.textContent = skin.name));
+  }
+  function drawPreviews() {
+    const keep = { skin, cell };
+    for (const c of document.querySelectorAll(".skin canvas")) {
+      if (!c.offsetParent) continue;
+      const w = Math.round(c.clientWidth * dpr);
+      if (c.width !== w) { c.width = w; c.height = w; }
+      const k = SKINS.find((s) => s.id === c.parentElement.dataset.skin);
+      ctx = c.getContext("2d");
+      cell = w / 2.75;
+      skin = k;
+      ctx.clearRect(0, 0, w, w);
+      ctx.save();
+      ctx.translate(cell * 0.02, -cell * 0.42);
+      drawSnake(PREVIEW_PTS, 0, 0, 0, { angle: 0 });
+      ctx.restore();
+    }
+    ctx = mainCtx;
+    skin = keep.skin;
+    cell = keep.cell;
   }
 
   function drawFood() {
@@ -986,12 +1138,14 @@
       if ((now - deathTime) / 1000 > 0.35 + dur + 0.35) showGameOver();
     }
     render();
+    if (state === "menu" || state === "over") drawPreviews();
     requestAnimationFrame(frame);
   }
 
   new ResizeObserver(resize).observe(board);
   resize();
   drawSoundButton();
+  markSkins();
   openMenu();
   requestAnimationFrame(frame);
 
