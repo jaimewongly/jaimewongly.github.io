@@ -10,7 +10,7 @@
   function decode(text) {
     const words = [];
     let prev = "";
-    const lines = text.split("\n");
+    const lines = text.split(/\r?\n/);
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
       if (!line) continue;
@@ -41,7 +41,7 @@
       this.common = new Set(decode(common));
       this.rare = new Set(decode(rare));
       // Jaime's overrides: +word counts it, -word removes it.
-      for (const raw of custom.split("\n")) {
+      for (const raw of custom.split(/\r?\n/)) {
         const line = raw.trim().toLowerCase();
         const word = line.slice(1).trim();
         if (!/^[a-z]{3,}$/.test(word)) continue;
