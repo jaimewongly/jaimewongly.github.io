@@ -47,7 +47,7 @@ class TitleScene extends Phaser.Scene {
     const t1 = addText(this, lx, ly, 'Sunny Slice', portrait ? 92 : 96, THEME.red, { fontStyle: '600', stroke: '#ffffff', strokeThickness: 14 }).setOrigin(0.5);
     t1.setShadow(0, 6, 'rgba(90,61,58,0.25)', 0, true, true);
     const t2 = addText(this, lx, ly + (portrait ? 82 : 86), 'P I Z Z E R I A', portrait ? 40 : 42, THEME.ink, { fontStyle: '600', stroke: '#ffffff', strokeThickness: 8 }).setOrigin(0.5);
-    addText(this, lx, ly + (portrait ? 140 : 146), 'Make pizzas for cute customers!', 26, THEME.inkSoft).setOrigin(0.5);
+    addText(this, lx, ly + (portrait ? 140 : 146), 'Run the busiest pizza kitchen in town!', 26, THEME.inkSoft).setOrigin(0.5);
     this.tweens.add({ targets: t1, scale: 1.04, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
 
     const by = portrait ? 960 : 470;

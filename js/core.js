@@ -30,6 +30,13 @@ const THEME = {
 
 function hex(s) { return parseInt(s.replace('#', ''), 16); }
 
+function lerpColor(a, b, t) {
+  t = Math.max(0, Math.min(1, t));
+  const ar = (a >> 16) & 255, ag = (a >> 8) & 255, ab = a & 255;
+  const br = (b >> 16) & 255, bg = (b >> 8) & 255, bb = b & 255;
+  return (Math.round(ar + (br - ar) * t) << 16) | (Math.round(ag + (bg - ag) * t) << 8) | Math.round(ab + (bb - ab) * t);
+}
+
 function isPortrait(scene) {
   return scene.scale.width < scene.scale.height;
 }
@@ -255,6 +262,9 @@ const Sfx = {
     [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.22, { type: 'triangle', vol: 0.08, delay: i * 0.08 }));
   },
   meh() { this.tone(330, 0.18, { type: 'triangle', vol: 0.06 }); this.tone(262, 0.25, { type: 'triangle', vol: 0.06, delay: 0.15 }); },
+  beep(hi) { this.tone(hi ? 1480 : 1175, 0.09, { type: 'square', vol: 0.035 }); },
+  step() { this.tone(240 + Math.random() * 40, 0.04, { type: 'sine', vol: 0.025 }); },
+  huff() { this.tone(300, 0.2, { type: 'sawtooth', vol: 0.03, slideTo: 150 }); },
   win() {
     [523, 659, 784, 1046, 1318].forEach((f, i) => this.tone(f, 0.25, { type: 'triangle', vol: 0.09, delay: i * 0.09 }));
     this.tone(1568, 0.5, { type: 'sine', vol: 0.06, delay: 0.5 });
@@ -263,7 +273,7 @@ const Sfx = {
 
 // Saved progress: coins, upgrades and stars, kept in the browser.
 const Save = {
-  key: 'sunnyslice.save',
+  key: 'sunnyslice.rush',
   data: null,
   defaults() {
     return { coins: 0, upgrades: {}, dayStars: {}, bestCoins: {}, served: 0 };

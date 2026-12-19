@@ -245,6 +245,42 @@ function drawShopIcon(g, icon, x, y, s = 1) {
       g.fillStyle(0xe58f65).fillRoundedRect(x - 26 * s, y, 52 * s, 34 * s, 8 * s);
       g.fillStyle(0xf2a37e).fillRect(x - 30 * s, y - 2 * s, 60 * s, 10 * s);
       break;
+    case 'ovenplus':
+      drawOven(g, x - 6 * s, y - 4 * s, 80 * s, 66 * s, 0, 0.5);
+      drawPlusBadge(g, x + 30 * s, y + 26 * s, s);
+      break;
+    case 'ovenspeed':
+      drawOven(g, x - 6 * s, y - 4 * s, 80 * s, 66 * s, 2, 0.9);
+      drawBolt(g, x + 30 * s, y + 24 * s, s);
+      break;
+    case 'doughplus':
+      drawDoughMaker(g, x - 6 * s, y, 70 * s, 70 * s);
+      drawPlusBadge(g, x + 30 * s, y + 26 * s, s);
+      break;
+    case 'doughspeed':
+      drawDoughMaker(g, x - 6 * s, y, 70 * s, 70 * s);
+      drawBolt(g, x + 30 * s, y + 24 * s, s);
+      break;
+    case 'table':
+      g.fillStyle(hex(THEME.woodDark)).fillRect(x - 32 * s, y + 6 * s, 8 * s, 30 * s).fillRect(x + 24 * s, y + 6 * s, 8 * s, 30 * s);
+      g.fillStyle(hex(THEME.wood)).fillRoundedRect(x - 42 * s, y - 8 * s, 84 * s, 18 * s, 6 * s);
+      g.fillStyle(0xe7a956).fillEllipse(x - 8 * s, y - 14 * s, 44 * s, 14 * s);
+      g.fillStyle(0xd9412f).fillEllipse(x - 8 * s, y - 15 * s, 34 * s, 9 * s);
+      drawPlusBadge(g, x + 30 * s, y + 26 * s, s);
+      break;
+    case 'shoes':
+      [[-16, 0], [16, 8]].forEach(([dx, dy]) => {
+        g.fillStyle(0x4aa3df).fillRoundedRect(x + (dx - 18) * s, y + (dy - 12) * s, 34 * s, 22 * s, 10 * s);
+        g.fillStyle(0xffffff).fillRoundedRect(x + (dx - 20) * s, y + (dy + 6) * s, 40 * s, 8 * s, 4 * s);
+        g.fillStyle(0xffffff).fillRect(x + (dx - 6) * s, y + (dy - 8) * s, 3 * s, 10 * s).fillRect(x + (dx + 1) * s, y + (dy - 8) * s, 3 * s, 10 * s);
+      });
+      break;
+    case 'tray':
+      g.fillStyle(0xb6bcc6).fillEllipse(x, y + 10 * s, 92 * s, 26 * s);
+      g.fillStyle(0xdfe3ea).fillEllipse(x, y + 6 * s, 84 * s, 20 * s);
+      g.fillStyle(0xe7a956).fillEllipse(x - 18 * s, y, 34 * s, 12 * s).fillEllipse(x + 18 * s, y - 2 * s, 34 * s, 12 * s);
+      g.fillStyle(0xd9412f).fillEllipse(x - 18 * s, y - 1 * s, 26 * s, 8 * s).fillEllipse(x + 18 * s, y - 3 * s, 26 * s, 8 * s);
+      break;
     default:
       drawTopping(g, icon, x, y, 2 * s, 0.3);
   }
@@ -291,4 +327,27 @@ function drawCounterTop(g, x, y, w) {
   g.fillStyle(hex(THEME.wood)).fillRoundedRect(x - 6, y, w + 12, 40, 12);
   g.fillStyle(0xffffff, 0.25).fillRoundedRect(x, y + 5, w, 9, 4);
   g.fillStyle(hex(THEME.woodDark)).fillRect(x + 4, y + 40, w - 8, 22);
+}
+
+function drawPlusBadge(g, x, y, s = 1) {
+  g.fillStyle(hex(THEME.mintDark)).fillCircle(x, y, 13 * s);
+  g.fillStyle(0xffffff).fillRect(x - 7 * s, y - 2 * s, 14 * s, 4 * s).fillRect(x - 2 * s, y - 7 * s, 4 * s, 14 * s);
+}
+
+function drawBolt(g, x, y, s = 1) {
+  g.fillStyle(hex(THEME.sunDark)).fillCircle(x, y, 13 * s);
+  g.fillStyle(0xffffff).fillPoints([
+    { x: x + 2 * s, y: y - 9 * s }, { x: x - 6 * s, y: y + 2 * s }, { x: x - 0.5 * s, y: y + 2 * s },
+    { x: x - 2 * s, y: y + 9 * s }, { x: x + 6 * s, y: y - 2 * s }, { x: x + 0.5 * s, y: y - 2 * s },
+  ], true);
+}
+
+// The dough maker: a friendly machine that makes sauced-and-cheesed bases. (x, y) = centre.
+function drawDoughMaker(g, x, y, w, h) {
+  g.fillStyle(0x000000, 0.1).fillRoundedRect(x - w / 2, y - h / 2 + 6, w, h, 14);
+  g.fillStyle(0x9fd8c4).fillRoundedRect(x - w / 2, y - h / 2, w, h, 14);
+  g.fillStyle(0xffffff, 0.3).fillRoundedRect(x - w / 2 + 6, y - h / 2 + 5, w - 12, h * 0.18, 8);
+  g.fillStyle(0x5c9e88).fillRoundedRect(x - w * 0.32, y - h * 0.12, w * 0.64, h * 0.34, 8);
+  g.fillStyle(0xfff3e0).fillEllipse(x, y + h * 0.05, w * 0.48, h * 0.18);
+  g.fillStyle(0xffffff).fillCircle(x - w * 0.12, y - h * 0.62, w * 0.14).fillCircle(x + w * 0.04, y - h * 0.68, w * 0.17).fillCircle(x + w * 0.18, y - h * 0.6, w * 0.12);
 }

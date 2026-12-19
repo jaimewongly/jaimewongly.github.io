@@ -1,59 +1,48 @@
 # Sunny Slice Pizzeria
 
-A cozy pizza-shop cooking game for the browser, made with [Phaser 3](https://phaser.io/).
-Cute animal customers come to the counter with an order ticket, and you make their pizza
-from scratch: stretch the dough, spread the sauce and cheese, add the toppings, bake it
-just right, slice it and serve it. Better pizzas and faster service earn bigger tips, and
-coins buy kitchen upgrades.
+A busy pizza-kitchen game for the browser, made with [Phaser 3](https://phaser.io/).
+Animal customers line up with their orders, the ovens beep, and you dash the chef
+between the dough makers, topping tables and ovens to serve everyone before they lose patience.
+Fast, happy service earns tips, and coins buy a bigger, faster kitchen.
 
 **Play it here: https://jaimewongly.github.io/sunny-slice-pizzeria/**
 
-![Making a pizza for Pip the bunny](images/screenshot-desktop.jpg)
+> This version is the "rush" rebuild, still drawn with plain shapes while the gameplay is tuned.
+> The earlier cozy version (one pizza at a time, with spreading and slicing) is saved under the git tag `cozy-v1`.
 
 ## How to play
 
-Each customer's ticket says what they want: the size, the toppings and how many of each,
-how many slices, and whether they like it golden or extra crispy.
+Tap things and the chef does them in order. Each tap adds a numbered badge, and tapping a
+badge cancels that job and everything after it.
 
-1. **Dough**: rub back and forth on the dough to stretch it out to the dotted circle.
-   Too big? Tap *Squish it back*.
-2. **Sauce**: drag across the pizza to spread the sauce, right up to the crust.
-3. **Cheese**: same again with the cheese.
-4. **Toppings**: pick a topping from the bins and tap the pizza to place it.
-   The ticket counts them for you. *Undo* takes the last one off.
-5. **Bake**: watch the oven meter and tap *Take it out!* when the needle is in the green zone.
-6. **Slice**: swipe across the middle of the pizza. After the first cut, little white marks
-   show where the other cuts go for even slices.
+1. **Orders**: each customer's bubble shows a size (quarter, half or whole) and the toppings they want.
+   Their hearts slowly run out while they wait.
+2. **Dough**: tap a size on a dough maker. The dough takes a few seconds; tap it when it's ready to pick it up.
+3. **Toppings**: tap a table to put the dough down, then tap the topping bins the customer asked for.
+4. **Bake**: tap the pizza to pick it up and tap an oven. An oven holds four quarters' worth.
+   When it dings, tap the pizza to take it out. Wait too long and it smokes, beeps and burns.
+5. **Serve**: tap the customer. The tip depends on how many hearts they have left.
+   Wrong or burnt pizzas go in the trash.
 
-Then tap **Serve!** Every step gets up to three stars. The pizza pays more the better it is,
-and the tip grows with quality and with how quickly you served it (watch the heart bar).
-
-There are six days, each a little busier and fancier than the last, then Free Play.
-Earn the day's coin goal for three stars.
+Serve three happy customers in a row for a **Hot Streak** bonus. There are ten days, each busier
+than the last (with rush hours and a picky food critic), then Free Play for a high score.
 
 ### Kitchen Shop
 
-Spend coins on:
-
-- **Better Oven** (3 levels): a wider "just right" zone and gentler baking.
-- **Big Ladle** (2 levels): spread sauce and cheese faster.
-- **Comfy Counter** (2 levels): customers wait longer, so speed tips are easier.
-- **New toppings**: olives, green peppers, pineapple and basil. Orders with them pay more.
-- **Fairy Lights** and **Potted Plants**: cozy decor that shows in the shop window and adds to tips.
+More ovens, dough makers and topping tables, hotter ovens, speedy dough, chef shoes,
+a serving tray (carry two pizzas), comfy chairs (customers wait longer), fairy lights
+(bigger tips) and new toppings: olives, green peppers, pineapple and basil.
 
 Progress (coins, upgrades and stars) is saved in your browser.
 
 ## How it's made
 
 - Plain JavaScript files and no build step, served as a static site.
-- Every picture is drawn in code with simple shapes: the customers, toppings, oven,
-  shop front and Sunny the pizza-slice mascot. See [`js/art.js`](js/art.js).
-- The pizza ([`js/pizza.js`](js/pizza.js)) keeps a grid of little squares to measure how much
-  sauce and cheese covers it, and darkens the crust and cheese as it bakes.
-- Days, toppings, customers and shop items are all listed in [`js/data.js`](js/data.js),
-  so adding a new day or topping is a small edit there.
+- [`js/rush.js`](js/rush.js) is the kitchen: stations, customers, the chef's job list and the day clock.
+- Days, toppings, customers and shop items are all listed in [`js/data.js`](js/data.js).
+- Everything is drawn in code with simple shapes for now ([`js/art.js`](js/art.js)).
 - Sounds are made on the fly with the browser's Web Audio synthesizer, so there are no audio files.
-- The screen is laid out on a fixed stage (wide for computers, tall for phones) that zooms to fit.
+- The game is played sideways; phones held upright see a "turn your phone sideways" screen.
 
 ## Running it locally
 

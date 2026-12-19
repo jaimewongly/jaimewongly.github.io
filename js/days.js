@@ -15,8 +15,8 @@ class DaysScene extends Phaser.Scene {
 
     const items = DAYS.concat([FREE_PLAY]);
     const cols = portrait ? 2 : 4;
-    const cw = portrait ? 310 : 280, ch = portrait ? 200 : 220, gap = 22;
-    const top = portrait ? 200 : 110;
+    const cw = portrait ? 310 : 280, ch = portrait ? 150 : 178, gap = portrait ? 14 : 16;
+    const top = portrait ? 190 : 100;
     const left = (W - (cols * cw + (cols - 1) * gap)) / 2;
     items.forEach((d, i) => {
       const col = i % cols, row = Math.floor(i / cols);
@@ -25,32 +25,32 @@ class DaysScene extends Phaser.Scene {
     });
 
     // The shop is also reachable from here.
-    const sx = portrait ? left + cw + gap + cw / 2 : left + 3 * (cw + gap) + cw / 2;
-    const sy = portrait ? top + 3 * (ch + gap) + ch / 2 : top + (ch + gap) + ch / 2;
-    addButton(this, sx, sy, cw - 30, 90, 'Kitchen Shop', {
+    const sx = left + (cols - 1) * (cw + gap) + cw / 2;
+    const sy = top + Math.floor(items.length / cols) * (ch + gap) + ch / 2;
+    addButton(this, sx, sy, cw - 30, 84, 'Kitchen Shop', {
       size: 32, fill: THEME.sun, edge: THEME.sunDark, onClick: () => goTo(this, 'Shop', { back: 'Days' }),
     });
   }
 
   dayCard(d, x, y, w, h) {
-    const open = d.n === 7 ? (Save.data.dayStars[6] || 0) > 0 : Save.isDayOpen(d.n);
+    const open = Save.isDayOpen(d.n);
     const g = this.add.graphics();
     drawCard(g, x, y, w, h, { fill: open ? THEME.card : '#f3e6da' });
     const stars = Save.data.dayStars[d.n] || 0;
-    const label = d.n === 7 ? 'Free Play' : 'Day ' + d.n;
+    const label = d.n === 11 ? 'Free Play' : 'Day ' + d.n;
     addText(this, x + 22, y + 16, label, 34, open ? THEME.red : THEME.inkSoft, { fontStyle: '600' });
-    addText(this, x + 22, y + 60, d.n === 7 ? 'Keep cooking forever!' : d.title, 24, open ? THEME.ink : THEME.inkSoft, { wordWrap: { width: w - 40 } });
+    addText(this, x + 22, y + 56, d.n === 11 ? 'Go for a high score!' : d.title, 23, open ? THEME.ink : THEME.inkSoft, { wordWrap: { width: w - 40 } });
     if (!open) {
-      addText(this, x + w / 2, y + h - 48, '🔒 Finish day ' + (d.n === 7 ? 6 : d.n - 1) + ' first', 21, THEME.inkSoft).setOrigin(0.5);
+      addText(this, x + w / 2, y + h - 48, '🔒 Finish day ' + (d.n - 1) + ' first', 21, THEME.inkSoft).setOrigin(0.5);
       return;
     }
-    addText(this, x + 22, y + h - 82, d.customers + ' customers · goal ' + d.goal, 21, THEME.inkSoft);
-    if (d.n !== 7) for (let i = 0; i < 3; i++) drawStar(g, x + 40 + i * 44, y + h - 32, 17, i < stars);
+    addText(this, x + 22, y + h - 76, d.n === 11 ? 'Best: ' + (Save.data.bestCoins[11] || 0) + ' coins' : 'Goal: ' + d.goal + ' coins', 20, THEME.inkSoft);
+    if (d.n !== 11) for (let i = 0; i < 3; i++) drawStar(g, x + 38 + i * 40, y + h - 30, 15, i < stars);
     const zone = this.add.zone(x + w / 2, y + h / 2, w, h).setInteractive({ useHandCursor: true });
     zone.on('pointerup', () => { Sfx.click(); goTo(this, 'Kitchen', { day: d.n }); });
     const play = this.add.graphics();
-    play.fillStyle(hex(THEME.mint)).fillCircle(x + w - 44, y + h - 40, 26);
-    play.fillStyle(0xffffff).fillTriangle(x + w - 52, y + h - 52, x + w - 52, y + h - 28, x + w - 32, y + h - 40);
+    play.fillStyle(hex(THEME.mint)).fillCircle(x + w - 40, y + h - 36, 24);
+    play.fillStyle(0xffffff).fillTriangle(x + w - 48, y + h - 48, x + w - 48, y + h - 24, x + w - 28, y + h - 36);
     zone.on('pointerover', () => play.setAlpha(0.8));
     zone.on('pointerout', () => play.setAlpha(1));
   }

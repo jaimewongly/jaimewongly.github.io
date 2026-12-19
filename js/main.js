@@ -15,7 +15,7 @@
         height: Math.round(window.innerHeight * DPR),
         zoom: 1 / DPR,
       },
-      scene: [TitleScene, DaysScene, ShopScene, KitchenScene],
+      scene: [TitleScene, DaysScene, ShopScene, RushScene],
     });
     window.game = game;
 

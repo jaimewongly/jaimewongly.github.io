@@ -30,41 +30,49 @@ const CUSTOMERS = [
   { name: 'Mochi', kind: 'cat', fur: '#f4f1ee', inner: '#ffc2d4', shirt: '#a0c4ff' },
 ];
 
-const SIZES = {
-  S: { name: 'Small', r: 128, price: 8 },
-  M: { name: 'Medium', r: 150, price: 10 },
-  L: { name: 'Large', r: 172, price: 12 },
-};
+// Pizza sizes, counted in quarters: a quarter, a half or a whole pizza.
+const SIZE_NAMES = { 1: 'Quarter', 2: 'Half', 4: 'Whole' };
+const SIZE_PRICE = { 1: 5, 2: 9, 4: 16 };
+const DOUGH_TIME = { 1: 2, 2: 3, 4: 4 };   // seconds for the dough maker, before upgrades
 
-// Each day gets a bit busier and the orders a bit fancier.
+// The ten days. dur = seconds the shop is open, every = seconds between customers,
+// sizes = sizes people order, tops = how many toppings (min, max), patience = seconds of waiting.
 const DAYS = [
-  { n: 1, title: 'Grand Opening', customers: 3, toppingTypes: [1, 1], counts: [3, 5], slices: [4], sizes: ['M'], crispy: 0, patience: 95, goal: 45 },
-  { n: 2, title: 'Busy Tuesday', customers: 4, toppingTypes: [1, 2], counts: [3, 6], slices: [4, 6], sizes: ['S', 'M'], crispy: 0, patience: 90, goal: 70 },
-  { n: 3, title: 'Rainy Day Cravings', customers: 4, toppingTypes: [1, 2], counts: [4, 6], slices: [4, 6], sizes: ['M', 'L'], crispy: 0.3, patience: 85, goal: 80 },
-  { n: 4, title: 'Picnic Rush', customers: 5, toppingTypes: [2, 2], counts: [3, 6], slices: [6, 8], sizes: ['S', 'M', 'L'], crispy: 0.3, patience: 80, goal: 110 },
-  { n: 5, title: 'Pizza Festival', customers: 5, toppingTypes: [2, 3], counts: [3, 6], slices: [4, 6, 8], sizes: ['M', 'L'], crispy: 0.4, patience: 80, goal: 130 },
-  { n: 6, title: 'The Food Critic', customers: 6, toppingTypes: [2, 3], counts: [4, 7], slices: [6, 8], sizes: ['S', 'M', 'L'], crispy: 0.5, patience: 72, goal: 165 },
+  { n: 1, title: 'Grand Opening', dur: 75, every: [10, 13], sizes: [1], tops: [1, 1], patience: 48, goal: 50, tip: 'Tap ¼ on the dough maker to start the first pizza!' },
+  { n: 2, title: 'Second Helpings', dur: 85, every: [8.5, 11], sizes: [1, 2], tops: [1, 1], patience: 45, goal: 80, tip: 'Tap several things in a row: the chef will do them in order.' },
+  { n: 3, title: 'Lunch Crowd', dur: 95, every: [7.5, 10], sizes: [1, 2], tops: [1, 2], patience: 42, goal: 105, tip: 'An oven holds four quarters: bake two pizzas at once!' },
+  { n: 4, title: 'Whole Pies', dur: 100, every: [7, 9.5], sizes: [1, 2, 4], tops: [1, 2], patience: 40, goal: 120, tip: 'Whole pizzas pay the most, but take the longest.' },
+  { n: 5, title: 'Rush Hour', dur: 110, every: [6.5, 9], sizes: [1, 2, 4], tops: [1, 2], patience: 38, goal: 140, rush: true, tip: 'Halfway through, a crowd arrives. Get ready!' },
+  { n: 6, title: 'Rainy Day', dur: 115, every: [6, 8.5], sizes: [2, 4], tops: [1, 3], patience: 36, goal: 165, tip: 'Rainy days mean bigger orders.' },
+  { n: 7, title: 'Picnic Party', dur: 120, every: [5.5, 8], sizes: [1, 2, 4], tops: [2, 3], patience: 35, goal: 180, rush: true, tip: 'Happy customers in a row make a Hot Streak!' },
+  { n: 8, title: 'The Food Critic', dur: 125, every: [5.5, 7.5], sizes: [1, 2, 4], tops: [1, 3], patience: 34, goal: 200, critic: true, tip: 'A food critic visits today: impatient, but tips big!' },
+  { n: 9, title: 'Pizza Festival', dur: 135, every: [5, 7], sizes: [2, 4], tops: [2, 3], patience: 33, goal: 230, rush: true, tip: 'The whole town is hungry. Go go go!' },
+  { n: 10, title: 'Big Cheese Day', dur: 145, every: [4.5, 6.5], sizes: [1, 2, 4], tops: [2, 3], patience: 32, goal: 260, rush: true, critic: true, tip: 'The busiest day of all. You\'ve got this, chef!' },
 ];
-// After day 6 you can keep playing "Free Play" days at day 6 difficulty.
-const FREE_PLAY = Object.assign({}, DAYS[5], { n: 7, title: 'Free Play', customers: 5, goal: 140 });
+// After day 10 you can keep playing Free Play days for a high score.
+const FREE_PLAY = Object.assign({}, DAYS[9], { n: 11, title: 'Free Play', dur: 150, goal: 280, tip: 'Free Play: how much can you earn?' });
 
 // Shop items. levels = how many times it can be bought; prices per level.
+// tab: 'kitchen' (equipment) or 'menu' (toppings and treats).
 const UPGRADES = [
-  { id: 'oven', name: 'Better Oven', icon: 'oven', prices: [60, 130, 220],
-    desc: ['Brick oven: a wider "just right" zone.', 'Stone oven: even wider, and it bakes gentler.', 'Golden oven: hard to get wrong!'] },
-  { id: 'ladle', name: 'Big Ladle', icon: 'ladle', prices: [50, 110],
-    desc: ['Spread sauce and cheese faster.', 'The biggest ladle in town.'] },
-  { id: 'counter', name: 'Comfy Counter', icon: 'counter', prices: [70, 150],
-    desc: ['Cushy seats: customers wait longer, so speed tips grow.', 'Free lemonade: even more patience.'] },
-  { id: 'olive', name: 'Olives', icon: 'olive', prices: [40], topping: true, desc: ['New topping! Orders with it pay more.'] },
-  { id: 'pepper', name: 'Green Peppers', icon: 'pepper', prices: [60], topping: true, desc: ['New topping! Orders with it pay more.'] },
-  { id: 'pineapple', name: 'Pineapple', icon: 'pineapple', prices: [90], topping: true, desc: ['New topping! A fancy (and famous) choice.'] },
-  { id: 'basil', name: 'Fresh Basil', icon: 'basil', prices: [120], topping: true, desc: ['New topping! The fanciest one.'] },
-  { id: 'lights', name: 'Fairy Lights', icon: 'lights', prices: [80], desc: ['Cozy decor. Customers tip 10% more.'] },
-  { id: 'plants', name: 'Potted Plants', icon: 'plants', prices: [100], desc: ['More cozy decor. Another 10% on tips.'] },
+  { id: 'oven', tab: 'kitchen', name: 'More Ovens', icon: 'ovenplus', prices: [150, 400], desc: ['A second oven: bake more at once.', 'A third oven!'] },
+  { id: 'ovenSpeed', tab: 'kitchen', name: 'Hotter Ovens', icon: 'ovenspeed', prices: [120, 300], desc: ['Quick ovens: bake in 6 seconds.', 'Super ovens: bake in 4.5 seconds.'] },
+  { id: 'dough', tab: 'kitchen', name: 'More Dough Makers', icon: 'doughplus', prices: [120, 300], desc: ['A second dough maker.', 'A third dough maker!'] },
+  { id: 'doughSpeed', tab: 'kitchen', name: 'Speedy Dough', icon: 'doughspeed', prices: [100, 250], desc: ['Dough comes out 30% faster.', 'Dough comes out twice as fast.'] },
+  { id: 'table', tab: 'kitchen', name: 'More Tables', icon: 'table', prices: [100, 250], desc: ['A second topping table.', 'A third topping table!'] },
+  { id: 'shoes', tab: 'kitchen', name: 'Chef Shoes', icon: 'shoes', prices: [175, 400], desc: ['Running shoes: walk 30% faster.', 'Roller skates: walk 60% faster!'] },
+  { id: 'tray', tab: 'kitchen', name: 'Serving Tray', icon: 'tray', prices: [200], desc: ['Carry two pizzas at once.'] },
+  { id: 'chairs', tab: 'kitchen', name: 'Comfy Chairs', icon: 'counter', prices: [150], desc: ['Customers wait 20% longer.'] },
+  { id: 'lights', tab: 'kitchen', name: 'Fairy Lights', icon: 'lights', prices: [120], desc: ['Cozy decor: tips are 15% bigger.'] },
+  { id: 'olive', tab: 'menu', name: 'Olives', icon: 'olive', prices: [80], topping: true, desc: ['New topping! Orders with it pay more.'] },
+  { id: 'pepper', tab: 'menu', name: 'Green Peppers', icon: 'pepper', prices: [100], topping: true, desc: ['New topping! Orders with it pay more.'] },
+  { id: 'pineapple', tab: 'menu', name: 'Pineapple', icon: 'pineapple', prices: [140], topping: true, desc: ['New topping! A fancy (and famous) choice.'] },
+  { id: 'basil', tab: 'menu', name: 'Fresh Basil', icon: 'basil', prices: [180], topping: true, desc: ['New topping! The fanciest one.'] },
 ];
 
 const HAPPY_LINES = ['Yum! Perfect!', 'Wow, just like I dreamed!', 'Best pizza in town!', 'Mmm, so cheesy!', 'You\'re a pizza star!'];
 const OK_LINES = ['Pretty tasty, thanks!', 'Yum, not bad at all!', 'Nice, thank you!', 'Mmm, good pizza!'];
 const MEH_LINES = ['Hmm... it\'s pizza!', 'A little wobbly, but thanks!', 'Interesting pizza...', 'I\'ll still eat it!'];
 const HELLO_LINES = ['Hi! I\'m so hungry!', 'One pizza, please!', 'Hello! Here\'s my order!', 'Smells amazing in here!', 'Pizza time!'];
+const THANKS_LINES = ['Thanks!', 'Yum!', 'Perfect!', 'Mmm!', 'Smells great!', 'Wow, fast!'];
+const HUFF_LINES = ['Hmph!', 'Too slow!', 'I\'m leaving!', 'Never mind!'];
