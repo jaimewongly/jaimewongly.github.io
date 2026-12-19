@@ -10,6 +10,28 @@
         { "name": "___ Dog", "words": ["CORN", "HOT", "PUPPY", "SAUSAGE"] },
         { "name": "Fair foods", "words": ["MINI DONUTS", "POPCORN", "NACHOS", "HOT DOG"] }
       ]
+    },
+    {
+      "title": "Bikini Bottom Clean-Up",
+      "by": "Jaime",
+      "date": "2026-12-19",
+      "groups": [
+        { "name": "Cleaning supplies", "words": ["SOAP", "RUBBER GLOVES", "PAPER TOWEL", "SPRAY BOTTLE"] },
+        { "name": "Cat owner stuff", "words": ["TUNA", "LASER POINTER", "LINT ROLLER", "CRATE"] },
+        { "name": "Stuffed mushroom ingredients", "words": ["PARMESAN", "GARLIC", "BREADCRUMBS", "MUSHROOMS"] },
+        { "name": "SpongeBob characters", "words": ["SPONGE", "SQUID", "CRAB", "STARFISH"] }
+      ]
+    },
+    {
+      "title": "Fishy Business",
+      "by": "Claude (guest puzzle)",
+      "date": "2026-12-19",
+      "groups": [
+        { "name": "Sushi rolls", "words": ["CALIFORNIA", "DRAGON", "RAINBOW", "SPIDER"] },
+        { "name": "___ Fish", "words": ["JELLY", "STAR", "SWORD", "CAT"] },
+        { "name": "Things with scales", "words": ["PIANO", "MAP", "KITCHEN", "SNAKE"] },
+        { "name": "___ Cake", "words": ["CUP", "PAN", "CHEESE", "CRAB"] }
+      ]
     }
   ]
 }

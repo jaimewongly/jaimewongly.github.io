@@ -230,9 +230,12 @@
   function splitPoint(word) {
     const mid = Math.round(word.length / 2);
     const vowel = (c) => "AEIOUY".includes(c);
+    // Letter pairs that belong together, so never split between them (BREAD-CRUMBS, not BREADC-RUMBS)
+    const pairs = "CH SH TH PH WH CK NG QU BL BR CL CR DR FL FR GL GR PL PR SC SK SL SM SN SP ST SW TR".split(" ");
     for (let d = 0; d <= 3; d++) {
       for (const p of [mid - d, mid + d]) {
-        if (p > 2 && p < word.length - 2 && !vowel(word[p - 1]) && !vowel(word[p])) return p;
+        if (p > 2 && p < word.length - 2 && !vowel(word[p - 1]) && !vowel(word[p]) &&
+            !pairs.includes(word[p - 1] + word[p])) return p;
       }
     }
     return mid;

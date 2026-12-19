@@ -1,7 +1,7 @@
 # Four's Company
 
 A cozy word-grouping puzzle game for the browser. Sixteen words hide four secret groups of
-four: find them all before you run out of hearts. Every puzzle is written by Jaime.
+four: find them all before you run out of hearts. Puzzles are written by Jaime (plus the odd guest puzzle by Claude).
 
 **Play it:** https://jaimewongly.github.io/fours-company/
 
@@ -67,4 +67,4 @@ then open http://localhost:8141.
 ## Credits
 
 - [Fredoka](https://fonts.google.com/specimen/Fredoka) font (SIL Open Font Licence), from Google Fonts.
-- Game design, look and puzzles by Jaime.
+- Game design, look and puzzles by Jaime; "Fishy Business" is a guest puzzle by Claude.
