@@ -1,0 +1,338 @@
+// Shared look-and-feel, screen fitting, sounds and saving.
+
+// The canvas is drawn at the screen's real pixel density so everything stays
+// crisp on phones. Every screen is laid out on a fixed "design" stage
+// (1280x720 sideways, 720x1280 upright) and the camera zooms it to fit.
+const DPR = Math.min(window.devicePixelRatio || 1, 3);
+const FONT = '"Fredoka", "Trebuchet MS", "Segoe UI", sans-serif';
+
+const THEME = {
+  bg: '#ffe9d6',
+  wall: '#ffe1c7',
+  wallStripe: '#ffd5b3',
+  ink: '#5a3d3a',
+  inkSoft: '#a3807a',
+  card: '#fffaf3',
+  cardEdge: '#f1d6bf',
+  red: '#ef5b5b',
+  redDark: '#c94444',
+  mint: '#7bd3b6',
+  mintDark: '#4fb393',
+  sun: '#ffc94d',
+  sunDark: '#e8a72c',
+  wood: '#e3a86b',
+  woodDark: '#c98a4f',
+  paper: '#fffdf8',
+  coin: '#ffcf3f',
+  coinDark: '#e09a1c',
+  sky: '#bfe6ff',
+};
+
+function hex(s) { return parseInt(s.replace('#', ''), 16); }
+
+function isPortrait(scene) {
+  return scene.scale.width < scene.scale.height;
+}
+
+// Fit the design stage (dw x dh) into the window and centre it.
+// Returns the visible world rectangle, which can be larger than the stage.
+function fitCamera(scene, dw, dh) {
+  const w = scene.scale.width / DPR, h = scene.scale.height / DPR;
+  const s = Math.min(w / dw, h / dh);
+  const cam = scene.cameras.main;
+  cam.setSize(scene.scale.width, scene.scale.height);
+  cam.setOrigin(0, 0);
+  cam.setZoom(DPR * s);
+  const offX = (w - dw * s) / 2, offY = (h - dh * s) / 2;
+  cam.setScroll(-offX / s, -offY / s);
+  scene.stageScale = s;
+  scene.view = { x: -offX / s, y: -offY / s, w: w / s, h: h / s };
+  return scene.view;
+}
+
+function textRes(scene) { return Math.max(1, Math.min(4, DPR * (scene.stageScale || 1))); }
+
+function addText(scene, x, y, str, size, color, extra = {}) {
+  return scene.add.text(x, y, str, Object.assign({
+    fontFamily: FONT,
+    fontSize: Math.round(size) + 'px',
+    color: color || THEME.ink,
+    resolution: textRes(scene),
+  }, extra));
+}
+
+// A rounded, slightly bouncy button.
+function addButton(scene, x, y, w, h, label, opts = {}) {
+  const c = scene.add.container(x, y);
+  const g = scene.add.graphics();
+  const t = addText(scene, 0, 0, label, opts.size || 26, opts.color || THEME.ink, { fontStyle: '600', align: 'center' })
+    .setOrigin(0.5);
+  const r = Math.min(h / 2, 22);
+  c.enabled = true;
+  c.draw = (fill, edge, textColor) => {
+    c.fillColor = fill; c.edgeColor = edge;
+    g.clear();
+    g.fillStyle(0x000000, 0.1).fillRoundedRect(-w / 2, -h / 2 + 5, w, h, r);
+    g.fillStyle(hex(fill)).fillRoundedRect(-w / 2, -h / 2, w, h, r);
+    g.fillStyle(0xffffff, 0.25).fillRoundedRect(-w / 2 + 6, -h / 2 + 4, w - 12, h * 0.38, Math.min(r, h * 0.19));
+    g.lineStyle(3, hex(edge), 1).strokeRoundedRect(-w / 2, -h / 2, w, h, r);
+    if (textColor) t.setColor(textColor);
+  };
+  c.draw(opts.fill || THEME.card, opts.edge || THEME.cardEdge, opts.color);
+  c.add([g, t]);
+  c.label = t;
+  c.bg = g;
+  c.setSize(w, h);
+  c.setInteractive({ useHandCursor: true });
+  c.setEnabled = (on) => {
+    c.enabled = on;
+    c.setAlpha(on ? 1 : 0.45);
+    return c;
+  };
+  c.on('pointerover', () => { if (c.enabled) scene.tweens.add({ targets: c, scale: 1.05, duration: 90 }); });
+  c.on('pointerout', () => scene.tweens.add({ targets: c, scale: 1, duration: 90 }));
+  c.on('pointerdown', (p, lx, ly, ev) => {
+    if (ev) ev.stopPropagation();
+    if (c.enabled) c.setScale(0.94);
+  });
+  c.on('pointerup', (p, lx, ly, ev) => {
+    if (ev) ev.stopPropagation();
+    c.setScale(1);
+    if (!c.enabled) { Sfx.nope(); return; }
+    Sfx.click();
+    if (opts.onClick) opts.onClick();
+  });
+  return c;
+}
+
+// A soft paper card behind things.
+function drawCard(g, x, y, w, h, opts = {}) {
+  const r = opts.r || 22;
+  g.fillStyle(0x000000, 0.08).fillRoundedRect(x, y + 6, w, h, r);
+  g.fillStyle(hex(opts.fill || THEME.card)).fillRoundedRect(x, y, w, h, r);
+  g.lineStyle(3, hex(opts.edge || THEME.cardEdge), 1).strokeRoundedRect(x, y, w, h, r);
+}
+
+// The pizzeria wallpaper: peach with soft stripes and little hearts.
+function drawWallpaper(scene) {
+  const v = scene.view;
+  const g = scene.add.graphics();
+  g.fillStyle(hex(THEME.wall)).fillRect(v.x, v.y, v.w, v.h);
+  g.fillStyle(hex(THEME.wallStripe), 0.55);
+  const s = 46;
+  for (let x = Math.floor(v.x / (s * 2)) * s * 2; x < v.x + v.w; x += s * 2) g.fillRect(x, v.y, s, v.h);
+  const rnd = new Phaser.Math.RandomDataGenerator(['wall']);
+  for (let i = 0; i < Math.round(v.w * v.h / 26000); i++) {
+    const x = v.x + rnd.between(0, v.w), y = v.y + rnd.between(0, v.h);
+    g.fillStyle(0xffffff, 0.5);
+    drawHeart(g, x, y, rnd.realInRange(4, 7));
+  }
+  return g;
+}
+
+function drawHeart(g, x, y, s) {
+  g.fillCircle(x - s * 0.5, y, s * 0.55).fillCircle(x + s * 0.5, y, s * 0.55)
+    .fillTriangle(x - s * 1.02, y + s * 0.15, x + s * 1.02, y + s * 0.15, x, y + s * 1.15);
+}
+
+function starPoints(cx, cy, outer, inner, points = 5) {
+  const pts = [];
+  for (let i = 0; i < points * 2; i++) {
+    const rad = i % 2 ? inner : outer;
+    const a = -Math.PI / 2 + i * Math.PI / points;
+    pts.push(new Phaser.Math.Vector2(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad));
+  }
+  return pts;
+}
+
+function drawStar(g, x, y, r, filled) {
+  if (filled) {
+    g.fillStyle(hex(THEME.sun)).fillPoints(starPoints(x, y, r, r * 0.48), true);
+    g.lineStyle(Math.max(2, r * 0.14), hex(THEME.sunDark)).strokePoints(starPoints(x, y, r, r * 0.48), true);
+  } else {
+    g.fillStyle(0xffffff, 0.7).fillPoints(starPoints(x, y, r, r * 0.48), true);
+    g.lineStyle(Math.max(2, r * 0.14), hex(THEME.cardEdge)).strokePoints(starPoints(x, y, r, r * 0.48), true);
+  }
+}
+
+function sparkleBurst(scene, x, y, count, colors, spread) {
+  for (let i = 0; i < count; i++) {
+    const g = scene.add.graphics({ x, y });
+    const size = Phaser.Math.Between(7, 14);
+    g.fillStyle(hex(Phaser.Utils.Array.GetRandom(colors)));
+    g.fillPoints(starPoints(0, 0, size, size * 0.45), true);
+    g.setDepth(80);
+    const a = (i / count) * Math.PI * 2 + Math.random() * 0.4;
+    const d = spread * (0.6 + Math.random() * 0.6);
+    scene.tweens.add({
+      targets: g, x: x + Math.cos(a) * d, y: y + Math.sin(a) * d,
+      angle: Phaser.Math.Between(-180, 180), alpha: 0, scale: 0.3,
+      duration: 800 + Math.random() * 400, ease: 'Cubic.Out',
+      onComplete: () => g.destroy(),
+    });
+  }
+}
+
+function confetti(scene, colors) {
+  const v = scene.view;
+  for (let i = 0; i < 90; i++) {
+    const cw = Phaser.Math.Between(9, 16);
+    const rect = scene.add.rectangle(v.x + Math.random() * v.w, v.y - 20 - Math.random() * 100, cw, cw * 0.6,
+      hex(Phaser.Utils.Array.GetRandom(colors))).setDepth(90);
+    rect.angle = Math.random() * 360;
+    scene.tweens.add({
+      targets: rect, y: v.y + v.h + 30, x: rect.x + Phaser.Math.Between(-100, 100),
+      angle: rect.angle + Phaser.Math.Between(-540, 540),
+      duration: Phaser.Math.Between(1800, 3400), delay: Math.random() * 500, ease: 'Sine.In',
+      onComplete: () => rect.destroy(),
+    });
+  }
+}
+
+// Tiny sound effects made with the browser's built-in synthesizer, so the game needs no audio files.
+const Sfx = {
+  ctx: null,
+  muted: localStorage.getItem('sunnyslice.muted') === '1',
+  wake() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+  },
+  setMuted(m) { this.muted = m; localStorage.setItem('sunnyslice.muted', m ? '1' : '0'); },
+  tone(freq, dur, { type = 'sine', vol = 0.12, delay = 0, slideTo = null } = {}) {
+    if (this.muted) return;
+    this.wake();
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime + delay;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain).connect(this.ctx.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  },
+  noise(dur, vol = 0.05, delay = 0, freq = 1200) {
+    if (this.muted) return;
+    this.wake();
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime + delay;
+    const len = Math.floor(this.ctx.sampleRate * dur);
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    const filt = this.ctx.createBiquadFilter();
+    filt.type = 'bandpass'; filt.frequency.value = freq;
+    const gain = this.ctx.createGain();
+    gain.gain.value = vol;
+    src.connect(filt).connect(gain).connect(this.ctx.destination);
+    src.start(t);
+  },
+  click() { this.tone(660, 0.05, { type: 'triangle', vol: 0.06 }); },
+  nope() { this.tone(200, 0.12, { type: 'square', vol: 0.03 }); },
+  squish() { this.tone(180 + Math.random() * 60, 0.08, { type: 'sine', vol: 0.06, slideTo: 120 }); },
+  swish() { this.noise(0.09, 0.05, 0, 900 + Math.random() * 500); },
+  sprinkle() { this.noise(0.05, 0.04, 0, 3500); },
+  plop(i = 0) { this.tone(420 + (i % 6) * 50, 0.07, { type: 'sine', vol: 0.08, slideTo: 300 }); },
+  chop() { this.noise(0.12, 0.08, 0, 2200); this.tone(140, 0.08, { type: 'triangle', vol: 0.06 }); },
+  ding() { this.tone(1318, 0.5, { type: 'sine', vol: 0.08 }); this.tone(1760, 0.4, { type: 'sine', vol: 0.04, delay: 0.02 }); },
+  bell() { this.tone(988, 0.25, { type: 'triangle', vol: 0.07 }); this.tone(1318, 0.35, { type: 'triangle', vol: 0.06, delay: 0.1 }); },
+  sizzle() { this.noise(0.35, 0.025, 0, 5000); },
+  coin(i = 0) { this.tone(1046 + i * 60, 0.08, { type: 'square', vol: 0.03, delay: i * 0.05 }); this.tone(1568 + i * 60, 0.1, { type: 'square', vol: 0.025, delay: i * 0.05 + 0.05 }); },
+  yay() {
+    [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.22, { type: 'triangle', vol: 0.08, delay: i * 0.08 }));
+  },
+  meh() { this.tone(330, 0.18, { type: 'triangle', vol: 0.06 }); this.tone(262, 0.25, { type: 'triangle', vol: 0.06, delay: 0.15 }); },
+  win() {
+    [523, 659, 784, 1046, 1318].forEach((f, i) => this.tone(f, 0.25, { type: 'triangle', vol: 0.09, delay: i * 0.09 }));
+    this.tone(1568, 0.5, { type: 'sine', vol: 0.06, delay: 0.5 });
+  },
+};
+
+// Saved progress: coins, upgrades and stars, kept in the browser.
+const Save = {
+  key: 'sunnyslice.save',
+  data: null,
+  defaults() {
+    return { coins: 0, upgrades: {}, dayStars: {}, bestCoins: {}, served: 0 };
+  },
+  load() {
+    try { this.data = Object.assign(this.defaults(), JSON.parse(localStorage.getItem(this.key) || '{}')); }
+    catch (e) { this.data = this.defaults(); }
+    return this.data;
+  },
+  write() { localStorage.setItem(this.key, JSON.stringify(this.data)); },
+  get coins() { return this.data.coins; },
+  addCoins(n) { this.data.coins += n; this.write(); },
+  level(id) { return this.data.upgrades[id] || 0; },
+  has(id) { return this.level(id) > 0; },
+  buy(id, price) {
+    if (this.data.coins < price) return false;
+    this.data.coins -= price;
+    this.data.upgrades[id] = this.level(id) + 1;
+    this.write();
+    return true;
+  },
+  finishDay(day, stars, coins) {
+    const d = this.data;
+    d.dayStars[day] = Math.max(d.dayStars[day] || 0, stars);
+    d.bestCoins[day] = Math.max(d.bestCoins[day] || 0, coins);
+    this.write();
+  },
+  isDayOpen(day) { return day === 1 || (this.data.dayStars[day - 1] || 0) > 0; },
+  reset() { this.data = this.defaults(); this.write(); },
+};
+Save.load();
+
+// A little coin icon.
+function drawCoin(g, x, y, r) {
+  g.fillStyle(hex(THEME.coinDark)).fillCircle(x, y + r * 0.12, r);
+  g.fillStyle(hex(THEME.coin)).fillCircle(x, y, r);
+  g.lineStyle(Math.max(1.5, r * 0.14), hex(THEME.coinDark)).strokeCircle(x, y, r * 0.66);
+  g.fillStyle(0xffffff, 0.6).fillEllipse(x - r * 0.35, y - r * 0.4, r * 0.4, r * 0.25);
+}
+
+// Coin counter pill: returns { container, set(n) }.
+function addCoinPill(scene, x, y, opts = {}) {
+  const c = scene.add.container(x, y);
+  const g = scene.add.graphics();
+  const w = opts.w || 170, h = 58;
+  g.fillStyle(0x000000, 0.08).fillRoundedRect(-w / 2, -h / 2 + 5, w, h, h / 2);
+  g.fillStyle(hex(THEME.card)).fillRoundedRect(-w / 2, -h / 2, w, h, h / 2);
+  g.lineStyle(3, hex(THEME.cardEdge)).strokeRoundedRect(-w / 2, -h / 2, w, h, h / 2);
+  drawCoin(g, -w / 2 + 30, 0, 18);
+  const t = addText(scene, -w / 2 + 58, 0, String(Save.coins), 30, THEME.ink, { fontStyle: '600' }).setOrigin(0, 0.5);
+  c.add([g, t]);
+  c.coinX = -w / 2 + 30;
+  c.set = (n) => { t.setText(String(n)); };
+  return c;
+}
+
+function addMuteButton(scene, x, y) {
+  const b = addButton(scene, x, y, 64, 58, Sfx.muted ? '🔇' : '🔊', {
+    size: 26,
+    onClick: () => {
+      Sfx.setMuted(!Sfx.muted);
+      b.label.setText(Sfx.muted ? '🔇' : '🔊');
+    },
+  });
+  return b;
+}
+
+// Fade between screens.
+function goTo(scene, key, data) {
+  scene.input.enabled = false;
+  scene.cameras.main.fadeOut(220, 255, 233, 214);
+  scene.cameras.main.once('camerafadeoutcomplete', () => scene.scene.start(key, data));
+}
+
+function fadeIn(scene) { scene.cameras.main.fadeIn(220, 255, 233, 214); }
