@@ -30,7 +30,8 @@ Switching theme keeps your game: the same board just changes outfit.
 
 ### Adding a new theme (for example, photos)
 
-Themes live in [`js/themes.js`](js/themes.js). Each theme is a list of tiles, one per level,
+Themes live in [`js/themes.js`](js/themes.js) (the pictures themselves are drawn in
+[`js/stickers.js`](js/stickers.js)). Each theme is a list of tiles, one per level,
 and each tile has a `name`, a `bg` (background colour) and `art` (any image URL). To make a
 photo theme, put pictures in `images/photos/`, add an entry like the commented-out example at the
 bottom of `themes.js` (with `fit: "cover"` so photos fill the tile), and add a button for it in
@@ -49,5 +50,6 @@ then open http://localhost:8161.
 ## Credits
 
 - [Fredoka](https://fonts.google.com/specimen/Fredoka) font (SIL Open Font Licence), from Google Fonts.
-- All the fish and cupcakes are original drawings made as SVG in code; sounds are made on the fly
+- All the fish and cupcakes are original sticker-style drawings made as SVG in code
+  ([`js/stickers.js`](js/stickers.js)), each with a white sticker border; sounds are made on the fly
   with the browser's Web Audio synthesizer. Based on the classic sliding-tile number game idea.

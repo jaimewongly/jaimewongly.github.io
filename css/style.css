@@ -154,8 +154,8 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   z-index: 1;
 }
 .tile .art {
-  position: absolute; inset: 4%;
-  width: 92%; height: 92%;
+  position: absolute; inset: 3%;
+  width: 94%; height: 94%;
   pointer-events: none;
   transition: opacity 0.2s;
 }
