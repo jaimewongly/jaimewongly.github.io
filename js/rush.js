@@ -23,7 +23,7 @@ const UPRIGHT = window.matchMedia('(orientation: portrait) and (max-width: 900px
 
 function rand(a, b) { return a + Math.random() * (b - a); }
 
-// ---------- drawing helpers (plain shapes) ----------
+// ---------- drawing helpers ----------
 
 function bakeLook(p, bakeTime) {
   const c = p.cooked;
@@ -42,39 +42,8 @@ const TOP_SPOTS = {
   1: [[0.34, -0.3], [0.66, -0.2], [0.2, -0.66], [0.55, -0.55]],
 };
 
-// A pizza of size 1 (quarter), 2 (half) or 4 (whole), drawn so it fits around (x, y) with radius r.
-function drawPizzaShape(g, size, tops, x, y, r, look) {
-  let cx = x, cy = y, a0 = 0, a1 = Math.PI * 2;
-  if (size === 2) { cy = y + r * 0.32; a0 = Math.PI; a1 = Math.PI * 2; }
-  if (size === 1) { cx = x - r * 0.42; cy = y + r * 0.42; a0 = -Math.PI / 2; a1 = 0; }
-  const shape = (rad, color, alpha = 1) => {
-    g.fillStyle(color, alpha);
-    if (size === 4) g.fillCircle(cx, cy, rad);
-    else { g.beginPath(); g.slice(cx, cy, rad, a0, a1, false); g.closePath(); g.fillPath(); }
-  };
-  const L = look || { golden: 0, smoke: 0, burnt: false };
-  const crust = L.burnt ? 0x5e3a22 : lerpColor(0xf7e2b8, 0xe7a956, L.golden);
-  shape(r, 0x000000, 0.12);
-  // shift the shadow down a touch by drawing the crust slightly above it
-  const keepY = cy; cy -= Math.max(1.5, r * 0.06);
-  shape(r, crust);
-  shape(r * 0.84, L.burnt ? 0x6b2d1a : 0xd9412f);
-  shape(r * 0.76, L.burnt ? 0x7a5a2a : lerpColor(0xfff3cf, 0xffd65c, L.golden));
-  if (L.golden > 0.6 && !L.burnt) {
-    const spots = TOP_SPOTS[4];
-    g.fillStyle(0xe39a3c, 0.5 * (L.golden - 0.6) / 0.4);
-    if (size === 4) spots.forEach(([dx, dy]) => g.fillCircle(cx + dy * r * 0.7, cy - dx * r * 0.6, r * 0.08));
-  }
-  const spots = TOP_SPOTS[size];
-  if (tops.length) {
-    for (let i = 0; i < spots.length; i++) {
-      const id = tops[i % tops.length];
-      drawTopping(g, id, cx + spots[i][0] * r, cy + spots[i][1] * r, r / 72, i * 1.7);
-    }
-  }
-  if (L.burnt) shape(r * 0.9, 0x2a160c, 0.35);
-  cy = keepY;
-}
+// Where a pizza shape's circle centre sits, relative to the middle of its picture (in radius units).
+const SHAPE_CENTRE = { 4: [0, 0], 2: [0, 0.32], 1: [-0.42, 0.42] };
 
 // A tiny heart for the patience row.
 function drawMiniHeart(g, x, y, s, full) {
@@ -83,32 +52,7 @@ function drawMiniHeart(g, x, y, s, full) {
   g.fillTriangle(x - s * 1.02, y, x + s * 1.02, y, x, y + s * 1.05);
 }
 
-function drawRushOven(g, o, level, owned) {
-  const { x, y, w, h } = o;
-  if (!owned) {
-    g.lineStyle(3, hex(THEME.cardEdge), 0.9).strokeRoundedRect(x - w / 2, y - h / 2, w, h, 22);
-    return;
-  }
-  const body = [0xf08a6b, 0xc9744f, 0x9aa5b1][Math.min(level, 2)];
-  g.fillStyle(0x000000, 0.1).fillRoundedRect(x - w / 2, y - h / 2 + 7, w, h, 22);
-  g.fillStyle(body).fillRoundedRect(x - w / 2, y - h / 2, w, h, 22);
-  g.fillStyle(0xffffff, 0.2).fillRoundedRect(x - w / 2 + 10, y - h / 2 + 6, w - 20, 12, 6);
-  g.fillStyle(0xfff3e6).fillCircle(x - w / 2 + 24, y - h / 2 + 30, 8).fillCircle(x - w / 2 + 46, y - h / 2 + 30, 8);
-  const win = ovenWindow(o);
-  g.fillStyle(0x3a2a2a).fillRoundedRect(win.x - 6, win.y - 6, win.w + 12, win.h + 12, 14);
-}
-
 function ovenWindow(o) { return { x: o.x - 70, y: o.y - 22, w: 140, h: 70 }; }
-
-function drawTrash(g) {
-  const { x, y, w, h } = TRASH;
-  g.fillStyle(0x000000, 0.1).fillRoundedRect(x - w / 2, y - h / 2 + 7, w, h, 14);
-  g.fillStyle(0xb9c2cc).fillRoundedRect(x - w / 2, y - h / 2 + 12, w, h - 12, 12);
-  g.fillStyle(0x8f9aa6).fillRoundedRect(x - w / 2 - 6, y - h / 2, w + 12, 18, 8);
-  g.fillStyle(0x6f7a86).fillRoundedRect(x - 14, y - h / 2 - 8, 28, 10, 4);
-  g.lineStyle(4, 0x7bbf8e).strokeCircle(x, y + 12, 15);
-  g.fillStyle(0x7bbf8e).fillTriangle(x + 10, y - 6, x + 22, y + 2, x + 10, y + 8);
-}
 
 // ---------- the scene ----------
 
@@ -122,7 +66,7 @@ class RushScene extends Phaser.Scene {
 
   restartData() { return { day: this.dayN }; }
 
-  preload() { RORY.preload(this, Math.min(900, 200 * DPR * 2)); }
+  preload() { RORY.preload(this, Math.min(900, 200 * DPR * 2)); ART.preload(this); }
 
   create() {
     fitCamera(this, STAGE_W, STAGE_H);
@@ -162,6 +106,8 @@ class RushScene extends Phaser.Scene {
     this.hands = [];
     this.queue = [];
     this.cur = null;
+    this.pviews = new Map();   // pizza pictures on screen, by pizza
+    this.frameNo = 0;
 
     this.buildRoom();
     this.buildTopBar();
@@ -185,57 +131,44 @@ class RushScene extends Phaser.Scene {
 
   buildRoom() {
     const v = this.view, g = this.add.graphics().setDepth(0);
-    // walls and floor reach past the stage edges so wide screens have no gaps
-    g.fillStyle(hex(THEME.wall)).fillRect(v.x - 10, v.y - 10, v.w + 20, 320 - v.y);
-    g.fillStyle(hex(THEME.wallStripe), 0.6);
-    for (let x = Math.floor(v.x / 40) * 40; x < v.x + v.w; x += 40) g.fillRect(x, 72, 18, 228);
-    g.fillStyle(0xc98a4f).fillRect(v.x - 10, 292, v.w + 20, 14);
-    g.fillStyle(0xf3e3d0).fillRect(v.x - 10, 306, v.w + 20, v.y + v.h - 296);
-    g.lineStyle(2, 0xe6d2bd, 1);
-    for (let x = Math.floor(v.x / 64) * 64; x < v.x + v.w; x += 64) g.lineBetween(x, 306, x, v.y + v.h);
-    for (let y = 306; y < v.y + v.h; y += 64) g.lineBetween(v.x, y, v.x + v.w, y);
-    // the door, where customers come in
-    g.fillStyle(0xb57a4c).fillRoundedRect(14, 92, 112, 214, { tl: 18, tr: 18, bl: 0, br: 0 });
-    g.fillStyle(hex(THEME.sky)).fillRoundedRect(24, 102, 92, 196, { tl: 12, tr: 12, bl: 0, br: 0 });
-    g.fillStyle(0x9be3a6).fillRect(24, 240, 92, 58);
-    g.fillStyle(0xffd166).fillCircle(92, 130, 12);
+    // the wall and floor reach past the stage edges, so wide screens have no gaps
+    g.fillStyle(0xffe3c6).fillRect(v.x - 10, v.y - 10, v.w + 20, 320 - v.y);
+    g.fillStyle(0xc98a4f).fillRect(v.x - 10, 246, v.w + 20, 46);
+    g.fillStyle(0xa8683a).fillRect(v.x - 10, 292, v.w + 20, 16);
+    g.fillStyle(0xf9ecdb).fillRect(v.x - 10, 306, v.w + 20, v.y + v.h - 296);
+    // carry the floor's checkers past the stage edges too
+    g.fillStyle(0xf1dcc3);
+    for (let y = 306, r = 0; y < v.y + v.h; y += 64, r++) {
+      for (let x = -64, c = -1; x > v.x - 74; x -= 64, c--) if ((r + c + 64) % 2) g.fillRect(x, y, 64, 64);
+      for (let x = 1280, c = 20; x < v.x + v.w + 10; x += 64, c++) if ((r + c) % 2) g.fillRect(x, y, 64, 64);
+      if (y + 64 > 720) for (let x = 0, c = 0; x < 1280; x += 64, c++) if ((r + c) % 2) g.fillRect(x, Math.max(y, 720), 64, y + 64 - Math.max(y, 720));
+    }
+    this.add.image(640, 360, 'room').setDisplaySize(1280, 720).setDepth(0);
     this.doorSign = addText(this, 70, 178, 'OPEN', 22, '#ffffff', { fontStyle: '600', backgroundColor: THEME.mintDark, padding: { x: 8, y: 2 } }).setOrigin(0.5).setDepth(1);
-    // customers' waiting rug
-    g.fillStyle(0xffd5b3, 0.7).fillRoundedRect(26, 312, 300, 400, 30);
 
-    // ovens, trash, dough makers
-    OVENS.forEach((o, i) => drawRushOven(g, o, Save.level('ovenSpeed'), i < this.nOvens));
-    drawTrash(g);
+    const empty = this.add.graphics().setDepth(1);
+    const spare = (x, y, w, h, r) => empty.lineStyle(3, 0xe0c9b3, 0.9).strokeRoundedRect(x, y, w, h, r);
+    // ovens (they look fancier as they get faster), the trash bin, dough makers
+    const ovenLook = 'oven-' + Math.min(2, Save.level('ovenSpeed'));
+    OVENS.forEach((o, i) => {
+      if (i >= this.nOvens) return spare(o.x - o.w / 2, o.y - o.h / 2, o.w, o.h, 22);
+      this.add.image(o.x, o.y, ovenLook).setOrigin(0.5, 64 / 140).setDisplaySize(176, 140).setDepth(1);
+    });
+    this.add.image(TRASH.x, TRASH.y - 8, 'trash').setDisplaySize(78, 112).setDepth(1);
     MAKERS.forEach((m, i) => {
-      if (i >= this.nMakers) { g.lineStyle(3, hex(THEME.cardEdge), 0.9).strokeRoundedRect(m.x - m.w / 2, m.y - m.h / 2, m.w, m.h, 16); return; }
-      g.fillStyle(0x000000, 0.1).fillRoundedRect(m.x - m.w / 2, m.y - m.h / 2 + 6, m.w, m.h, 16);
-      g.fillStyle(0x9fd8c4).fillRoundedRect(m.x - m.w / 2, m.y - m.h / 2, m.w, m.h, 16);
-      g.fillStyle(0xffffff, 0.3).fillRoundedRect(m.x - m.w / 2 + 8, m.y - m.h / 2 + 6, m.w - 16, 14, 7);
-      g.fillStyle(0xeaf7f2).fillEllipse(m.x, m.y + 6, 104, 56);
+      if (i >= this.nMakers) return spare(m.x - m.w / 2, m.y - m.h / 2, m.w, m.h, 18);
+      this.add.image(m.x, m.y, 'maker').setOrigin(0.5, 48 / 104).setDisplaySize(150, 104).setDepth(1);
     });
     // size buttons on each dough maker
-    this.makers.forEach((m, i) => {
+    this.makers.forEach(m => {
       m.buttons = [1, 2, 4].map((size, k) => ({ size, x: m.x - 50 + k * 50, y: m.y + m.h / 2 + 22, w: 46, h: 40 }));
-      const bg = this.add.graphics().setDepth(1);
-      m.buttons.forEach(b => {
-        bg.fillStyle(0x000000, 0.1).fillRoundedRect(b.x - b.w / 2, b.y - b.h / 2 + 4, b.w, b.h, 10);
-        bg.fillStyle(0xffffff).fillRoundedRect(b.x - b.w / 2, b.y - b.h / 2, b.w, b.h, 10);
-        bg.lineStyle(2.5, 0x5c9e88).strokeRoundedRect(b.x - b.w / 2, b.y - b.h / 2, b.w, b.h, 10);
-        drawPizzaShape(bg, b.size, [], b.x, b.y - (b.size === 2 ? 3 : 0), 14, { golden: 0.4 });
-      });
-      m.btnG = bg;
-      void i;
+      m.buttons.forEach(b => this.add.image(b.x, b.y, 'sizebtn-' + b.size).setOrigin(0.5, 20 / 44).setDisplaySize(46, 44).setDepth(1));
     });
 
-    // topping tables (in front of the chef)
-    const front = this.add.graphics().setDepth(5);
+    // topping tables (in front of the chef), with a bin for each topping
     TABLES.forEach((t, i) => {
-      if (i >= this.nTables) { front.lineStyle(3, hex(THEME.cardEdge), 0.9).strokeRoundedRect(t.x, t.y, t.w, t.h, 18); return; }
-      front.fillStyle(0x000000, 0.1).fillRoundedRect(t.x, t.y + 8, t.w, t.h, 18);
-      front.fillStyle(hex(THEME.woodDark)).fillRoundedRect(t.x, t.y + 10, t.w, t.h - 10, 18);
-      front.fillStyle(hex(THEME.wood)).fillRoundedRect(t.x, t.y, t.w, t.h - 14, 18);
-      front.fillStyle(0xffffff, 0.22).fillRoundedRect(t.x + 8, t.y + 5, t.w - 16, 10, 5);
-      front.fillStyle(0xf6e7d2).fillCircle(t.x + 58, t.y + 54, 46);
+      if (i >= this.nTables) { this.add.graphics().setDepth(5).lineStyle(3, 0xe0c9b3, 0.9).strokeRoundedRect(t.x, t.y, t.w, t.h, 18); return; }
+      this.add.image(t.x, t.y, 'table').setOrigin(0, 0).setDisplaySize(226, 132).setDepth(5);
     });
     this.tables.forEach(t => {
       const rows = Math.ceil(this.menu.length / 3);
@@ -245,11 +178,63 @@ class RushScene extends Phaser.Scene {
         return { id, x: t.x + 124 + c * 38, y: rows === 1 ? t.y + 54 : t.y + 30 + r * 50, w: bw, h: bh };
       });
       t.bins.forEach(b => {
-        front.fillStyle(0xfffaf3).fillRoundedRect(b.x - b.w / 2, b.y - b.h / 2, b.w, b.h, 9);
-        front.lineStyle(2, hex(THEME.cardEdge)).strokeRoundedRect(b.x - b.w / 2, b.y - b.h / 2, b.w, b.h, 9);
-        drawTopping(front, b.id, b.x, b.y, b.h > 60 ? 0.95 : 0.8, 0.3);
+        this.add.image(b.x - b.w / 2, b.y - b.h / 2, b.h > 60 ? 'bin-tall' : 'bin-short').setOrigin(0, 0).setDisplaySize(b.w, b.h + 4).setDepth(5);
+        // a little heap: a few pieces in the tall bins, one in the short ones
+        const n = b.h > 60 ? 3 : 1, sz = b.h > 60 ? 34 : 32;
+        for (let j = 0; j < n; j++) {
+          const yy = n === 1 ? b.y : b.y - 18 + j * 18;
+          this.add.image(b.x + (j === 1 ? 3 : -2), yy, 'top-' + b.id).setDisplaySize(sz, sz).setRotation(j * 2.1 + 0.3).setDepth(5.1);
+        }
       });
     });
+  }
+
+  // The picture of a pizza: its base (fresh dough fading to baked) with topping pictures on it.
+  // Call it every frame a pizza should show; pictures not shown in a frame are cleared away.
+  pizzaView(key, p, x, y, r, look, depth) {
+    let v = this.pviews.get(key);
+    const sig = p.size + ':' + p.tops.join(',');
+    if (!v || v.sig !== sig) {
+      if (v) v.c.destroy();
+      const c = this.add.container(0, 0);
+      const raw = this.add.image(0, 0, 'pizza-' + p.size + '-raw').setDisplaySize(160, 160);
+      const baked = this.add.image(0, 0, 'pizza-' + p.size + '-baked').setDisplaySize(160, 160);
+      c.add([raw, baked]);
+      const tops = [];
+      if (p.tops.length) {
+        const [ox, oy] = SHAPE_CENTRE[p.size];
+        TOP_SPOTS[p.size].forEach(([dx, dy], i) => {
+          const t = this.add.image((ox + dx) * 72, (oy + dy) * 72, 'top-' + p.tops[i % p.tops.length]).setDisplaySize(42, 42).setRotation(i * 1.7);
+          tops.push(t);
+        });
+        c.add(tops);
+      }
+      v = { c, raw, baked, tops, sig };
+      this.pviews.set(key, v);
+    }
+    const L = look || { golden: 0, smoke: 0, burnt: false };
+    v.baked.setAlpha(L.burnt ? 1 : L.golden);
+    const tint = L.burnt ? 0x5a3a26 : L.smoke > 0 ? lerpColor(0xffffff, 0x9a8070, L.smoke) : 0xffffff;
+    [v.raw, v.baked, ...v.tops].forEach(im => im.setTint(tint));
+    v.c.setPosition(x, y).setScale(r / 72).setDepth(depth).setVisible(true);
+    v.stamp = this.frameNo;
+    return v;
+  }
+
+  // What a customer wants, shown in their order bubble.
+  orderView(c, x, y) {
+    const key = 'order' + c.id;
+    let v = this.pviews.get(key);
+    if (!v) {
+      const box = this.add.container(0, 0);
+      const base = this.add.image(32, -(c.size === 2 ? 2 : 0), 'pizza-' + c.size + '-baked').setDisplaySize(160 * 20 / 72, 160 * 20 / 72);
+      box.add(base);
+      c.tops.forEach((id, i) => box.add(this.add.image(82 + i * 40, 0, 'top-' + id).setDisplaySize(38, 38).setRotation(0.3)));
+      v = { c: box, sig: '' };
+      this.pviews.set(key, v);
+    }
+    v.c.setPosition(x, y).setDepth(7.5).setVisible(true);
+    v.stamp = this.frameNo;
   }
 
   buildTopBar() {
@@ -275,8 +260,7 @@ class RushScene extends Phaser.Scene {
     // Rory's picture: 360 picture-units tall, shown 190 stage pixels tall, feet at the container's origin
     this.roryScale = RORY_HEIGHT / RORY.H;
     this.rory = this.add.image(0, 0, 'rory-idle').setOrigin(0.5, (RORY.FEET - RORY.TOP) / RORY.H).setDisplaySize(RORY.W * this.roryScale, RORY_HEIGHT);
-    this.heldG = this.add.graphics();
-    this.chefC.add([this.rory, this.heldG]);
+    this.chefC.add(this.rory);
   }
 
   // ---------- customers ----------
@@ -300,8 +284,9 @@ class RushScene extends Phaser.Scene {
     };
     this.spots[spot] = c;
     const S = SPOTS[spot];
-    c.g = this.add.graphics();
-    c.box = this.add.container(-60, S.y, [c.g]).setDepth(3);
+    c.img = this.add.image(0, 0, ART.critterKey(who, 'wait')).setDisplaySize(102, 128);
+    c.box = this.add.container(-60, S.y, [c.img]).setDepth(3);
+    if (critic) c.box.add(this.add.image(0, 0, 'critic').setDisplaySize(102, 128));
     this.drawCustomer(c);
     c.x = -60;
     this.customers.push(c);
@@ -310,13 +295,8 @@ class RushScene extends Phaser.Scene {
   }
 
   drawCustomer(c) {
-    c.g.clear();
-    drawCritter(c.g, c.who, c.mood, 0, 0, 32);
-    if (c.critic) {
-      // a fancy black beret and a monocle
-      c.g.fillStyle(0x2f2a33).fillEllipse(-4, -30, 54, 18).fillCircle(-4, -38, 5);
-      c.g.lineStyle(2, 0xc9a227).strokeCircle(12, -2, 8);
-    }
+    const key = ART.critterKey(c.who, c.mood);
+    if (c.img.texture.key !== key) c.img.setTexture(key);
   }
 
   hearts(c) { return Phaser.Math.Clamp(Math.ceil(5 * (1 - c.waited / c.patience)), 0, 5); }
@@ -731,13 +711,6 @@ class RushScene extends Phaser.Scene {
     const key = 'rory-' + (carrying ? 'carry' : ch.walking ? 'walk' : 'idle') + (ch.walking ? step : '');
     if (this.rory.texture.key !== key && this.textures.exists(key)) this.rory.setTexture(key);
     this.rory.y = ch.walking ? -Math.abs(Math.sin(ch.phase)) * 4 : 0;
-    // what Rory is holding, between his paws (a second pizza stacks on top)
-    const g = this.heldG;
-    g.clear();
-    const k = this.roryScale;
-    this.hands.forEach((p, i) => {
-      drawPizzaShape(g, p.size, p.tops, 0, (194 - RORY.FEET) * k - i * 20 + this.rory.y, 30, bakeLook(p, this.bakeTime));
-    });
     if (ch.say && ch.say.active) ch.say.setPosition(ch.x, ch.y - RORY_HEIGHT - 26);
   }
 
@@ -765,6 +738,7 @@ class RushScene extends Phaser.Scene {
     const g = this.dynBack, f = this.dynFront, u = this.ui;
     g.clear(); f.clear(); u.clear();
     const bt = this.bakeTime;
+    this.frameNo++;
 
     // oven contents: pizzas side by side, four quarters wide
     for (const o of this.ovens) {
@@ -776,7 +750,7 @@ class RushScene extends Phaser.Scene {
         const cx = w.x + (ux + p.size / 2) * unit, cy = w.y + w.h / 2 + 2;
         const r = p.size === 4 ? 32 : p.size === 2 ? 32 : 30;
         const L = bakeLook(p, bt);
-        drawPizzaShape(g, p.size, p.tops, cx, cy, r, L);
+        this.pizzaView(p, p, cx, cy, r, L, 2.5);
         p.hit = { x: cx, y: cy, w: unit * p.size, h: w.h };
         // a little light above each pizza: red = baking, green = done, flashing when smoking
         const lightX = cx, lightY = o.y - o.h / 2 + 30;
@@ -807,13 +781,19 @@ class RushScene extends Phaser.Scene {
         g.fillStyle(0x5c9e88).beginPath(); g.slice(m.x + 52, m.y - 26, 15, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k, false).fillPath();
         g.fillStyle(0xffffff, 0.8).fillCircle(m.x - 6, m.y + 6, 20 + Math.sin(this.clock * 12) * 3);
       }
-      if (m.ready) drawPizzaShape(g, m.ready.size, [], m.x - 6, m.y + 6, 30, { golden: 0 });
+      if (m.ready) this.pizzaView(m.ready, m.ready, m.x - 6, m.y + 6, 30, bakeLook(m.ready, bt), 2.5);
     }
 
     // tables
     for (const t of this.tables) {
-      if (t.pizza) drawPizzaShape(f, t.pizza.size, t.pizza.tops, t.x + 58, t.y + 54, 40, { golden: 0 });
+      if (t.pizza) this.pizzaView(t.pizza, t.pizza, t.x + 58, t.y + 54, 40, bakeLook(t.pizza, bt), 5.5);
     }
+
+    // what Rory is holding, between his paws (a second pizza stacks on top)
+    const rk = this.roryScale, ch = this.chef;
+    this.hands.forEach((p, i) => {
+      this.pizzaView(p, p, ch.x, ch.y + (194 - RORY.FEET) * rk - i * 20 + this.rory.y, 30, bakeLook(p, bt), this.chefC.depth + 0.5 + i * 0.01);
+    });
 
     // customers' order bubbles and hearts
     for (const c of this.customers) {
@@ -828,8 +808,7 @@ class RushScene extends Phaser.Scene {
         for (let i = 0; i < 3; i++) f.fillStyle(0xa3807a, (Math.floor(this.clock * 4) % 3) === i ? 1 : 0.35).fillCircle(bx + 70 + i * 24, by + bh / 2, 7);
         continue;
       }
-      drawPizzaShape(f, c.size, [], bx + 32, by + bh / 2 - (c.size === 2 ? 2 : 0), 20, { golden: 0.7 });
-      c.tops.forEach((id, i) => drawTopping(f, id, bx + 82 + i * 40, by + bh / 2, 0.92, 0.3));
+      this.orderView(c, bx, by + bh / 2);
       const h = this.hearts(c);
       for (let i = 0; i < 5; i++) drawMiniHeart(f, bx + 22 + i * 22, by + bh + 14, 6.5, i < h);
       if (h <= 1 && Math.floor(this.clock * 3) % 2 === 0) f.lineStyle(3, hex(THEME.red), 0.8).strokeRoundedRect(bx - 3, by - 3, bw + 6, bh + 6, 20);
@@ -864,5 +843,8 @@ class RushScene extends Phaser.Scene {
     this.goalText.setText('Goal ' + this.earned + ' / ' + d.goal);
     this.coinText.setText(String(this.earned));
     this.streakText.setText(this.streak >= 3 ? '🔥 x' + this.streak : '');
+
+    // clear away pizza pictures that weren't shown this frame (eaten, trashed, or left with a customer)
+    for (const [key, v] of this.pviews) if (v.stamp !== this.frameNo) { v.c.destroy(); this.pviews.delete(key); }
   }
 }

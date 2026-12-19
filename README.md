@@ -40,7 +40,7 @@ Progress (coins, upgrades and stars) is saved in your browser.
 - Plain JavaScript files and no build step, served as a static site.
 - [`js/rush.js`](js/rush.js) is the kitchen: stations, customers, the chef's job list and the day clock.
 - Days, toppings, customers and shop items are all listed in [`js/data.js`](js/data.js).
-- Chef Rory the lion is an illustrated SVG drawing built in code ([`js/rory.js`](js/rory.js)); the rest of the kitchen is plain shapes for now ([`js/art.js`](js/art.js)).
+- All the art is drawn in code as SVG pictures: Chef Rory in [`js/rory.js`](js/rory.js), and the kitchen, pizzas, toppings and customers in [`js/kitchen-art.js`](js/kitchen-art.js). The menus and shop still use simple shapes ([`js/art.js`](js/art.js)).
 - Sounds are made on the fly with the browser's Web Audio synthesizer, so there are no audio files.
 - The game is played sideways; phones held upright see a "turn your phone sideways" screen.
 
