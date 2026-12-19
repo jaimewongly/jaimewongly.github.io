@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Bento Sums · a cozy Killer Sudoku</title>
-  <meta name="description" content="A cozy Killer Sudoku game with bento-box puzzles in five flavours." />
+  <title>Patchwork Sums · a cozy Killer Sudoku</title>
+  <meta name="description" content="A cozy Killer Sudoku game: every cage is a quilt patch. Original puzzles in five fabrics, from easy Gingham to the no-givens Grand Quilt." />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Bento Sums · a cozy Killer Sudoku" />
-  <meta property="og:description" content="A cozy Killer Sudoku game with bento-box puzzles in five flavours, from easy Onigiri to the no-givens Chef's Special." />
+  <meta property="og:title" content="Patchwork Sums · a cozy Killer Sudoku" />
+  <meta property="og:description" content="A cozy Killer Sudoku game: every cage is a quilt patch. Five fabrics of original puzzles, from easy Gingham to the no-givens Grand Quilt." />
   <meta property="og:url" content="https://jaimewongly.github.io/bento-sums/" />
   <meta property="og:image" content="https://jaimewongly.github.io/bento-sums/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
@@ -16,8 +16,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍙</text></svg>" />
-  <link rel="stylesheet" href="css/style.css?v=3" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧵</text></svg>" />
+  <link rel="stylesheet" href="css/style.css?v=4" />
 </head>
 <body>
   <!-- ============ MENU ============ -->
@@ -32,8 +32,8 @@
           <ellipse cx="34" cy="62" rx="7" ry="4.5" fill="#ff9fb4"/><ellipse cx="86" cy="62" rx="7" ry="4.5" fill="#ff9fb4"/>
         </svg>
       </div>
-      <h1>Bento Sums</h1>
-      <p class="tag">Cozy Killer Sudoku, packed fresh in five flavours</p>
+      <h1>Patchwork Sums</h1>
+      <p class="tag">Cozy Killer Sudoku, stitched one patch at a time</p>
     </header>
 
     <nav class="levels" id="levels"></nav>
@@ -88,11 +88,12 @@
   <!-- ============ OVERLAYS ============ -->
   <div class="overlay hidden" id="winOverlay">
     <div class="card win">
-      <div class="win-emoji" id="winEmoji">🍙</div>
-      <h2>Itadakimasu!</h2>
-      <p id="winText">You packed the whole bento.</p>
+      <div class="win-emoji" id="winEmoji"></div>
+      <h2>Quilt complete!</h2>
+      <p id="winText">Every patch is stitched in place.</p>
       <div class="btn-row">
         <button class="primary" id="nextBtn">Next puzzle</button>
+        <button class="ghost" id="admireBtn">See my quilt</button>
         <button class="ghost" id="winMenuBtn">Menu</button>
       </div>
     </div>
@@ -103,23 +104,24 @@
       <h2>How to play</h2>
       <ul>
         <li>Fill the grid so every <b>row</b>, <b>column</b> and <b>3×3 box</b> has the numbers 1 to 9 once each.</li>
-        <li>The dotted shapes are <b>cages</b>. The little number in the corner is what the cage's numbers add up to.</li>
+        <li>The stitched patches are <b>cages</b>. The little number in the corner is what the cage's numbers add up to.</li>
         <li>A number can't repeat inside a cage.</li>
-        <li>Flavours marked <b>No givens</b> start with an empty grid and no one-square cages: just the cage sums.</li>
-        <li>Tip: every row, column and box adds up to <b>45</b>. That's the secret ingredient for the harder flavours!</li>
+        <li>Fabrics marked <b>No givens</b> start with an empty grid and no one-square cages: just the cage sums.</li>
+        <li>Tip: every row, column and box adds up to <b>45</b>. That's the secret stitch for the harder fabrics!</li>
         <li><b>Notes</b> mode lets you pencil in small maybe-numbers. The helper shows every way a cage's sum can be made; ones that can't work any more are crossed out.</li>
         <li>Clashing numbers turn red. There's no penalty, so experiment freely and use <b>Undo</b>.</li>
       </ul>
       <p class="keys">Keyboard: 1–9 to fill · Shift+number or N for notes · arrows to move · Backspace to erase · Ctrl+Z to undo</p>
-      <div class="btn-row"><button class="primary" id="howClose">Let's eat!</button></div>
+      <div class="btn-row"><button class="primary" id="howClose">Let's stitch!</button></div>
     </div>
   </div>
 
   <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-  <script src="js/puzzles.js?v=3"></script>
-  <script src="js/theme.js?v=3"></script>
-  <script src="js/sound.js?v=1"></script>
-  <script src="js/game.js?v=3"></script>
+  <script src="js/puzzles.js?v=4"></script>
+  <script src="js/theme.js?v=4"></script>
+  <script src="js/art.js?v=4"></script>
+  <script src="js/sound.js?v=4"></script>
+  <script src="js/game.js?v=4"></script>
 </body>
 </html>

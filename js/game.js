@@ -155,7 +155,14 @@
       cellEls[first].appendChild(s);
     });
     const svg = $("cageSvg");
-    svg.innerHTML = cur.cages.map((cg, k) => `<path id="cp${k}" d="${cagePath(cg.cells, 8)}"/>`).join("");
+    svg.innerHTML = cur.cages.map((cg, k) => {
+      const first = Math.min(...cg.cells);
+      const delay = (colOf(first) + rowOf(first)) * 0.07; // finish animation sweeps across
+      return `<path id="cp${k}" style="--d:${delay.toFixed(2)}s" d="${cagePath(cg.cells, 8)}"/>`;
+    }).join("");
+    const board = $("board");
+    board.classList.remove("stitched");
+    if (window.ART) window.ART.paint(board, cur.cages, cur.cageOf);
   }
 
   // ---------- starting / saving ----------
@@ -175,7 +182,7 @@
     sel = saved && saved.s != null ? saved.s : 40;
     const L = LEVELS.find((x) => x.key === lv);
     $("playTitle").textContent = `${L.em} ${L.name} #${idx + 1}`;
-    $("winEmoji").textContent = L.em;
+    // the win card shows the theme mascot (set in applyTheme)
     $("menu").classList.add("hidden");
     $("play").classList.remove("hidden");
     buildBoard();
@@ -325,15 +332,18 @@
     if (!done[k] || seconds < done[k]) done[k] = seconds;
     store.set("done", done);
     store.del("save-" + k);
-    Sound.play("win");
     sel = null;
     render();
-    celebrate();
+    // the finish: the quilt stitches itself together, then the spool comes out to dance
+    $("board").classList.add("stitched");
+    Sound.play("stitch");
+    setTimeout(() => { Sound.play("win"); celebrate(); }, 1500);
     const list = window.PUZZLES[cur.level];
     const more = cur.idx + 1 < list.length;
     $("winText").textContent = T.winText(fmt(seconds)) + (more ? "" : T.lastInLevel);
     $("nextBtn").textContent = more ? "Next puzzle" : T.pickLevel;
-    setTimeout(() => $("winOverlay").classList.remove("hidden"), 900);
+    renderHelper();
+    setTimeout(() => { $("winOverlay").classList.remove("hidden"); $("nextBtn").focus(); }, 1900);
   }
 
   function celebrate() {
@@ -365,7 +375,12 @@
 
   function renderHelper() {
     const head = $("helperHead"), box = $("combos");
-    if (sel == null) { head.textContent = won ? T.allDone : "Tap a square to see its cage's sums"; box.innerHTML = ""; return; }
+    if (sel == null) {
+      head.textContent = won ? T.allDone : "Tap a square to see its cage's sums";
+      box.innerHTML = won ? `<button class="primary next-inline" id="nextInline">${$("nextBtn").textContent}</button>` : "";
+      if (won) $("nextInline").onclick = () => $("nextBtn").click();
+      return;
+    }
     const cg = cur.cages[cur.cageOf[sel]];
     const placed = cg.cells.map((c) => vals[c]).filter(Boolean);
     const all = combos(cg.cells.length, cg.sum);
@@ -465,6 +480,7 @@
     document.querySelector(".brand .tag").textContent = T.tagline;
     document.querySelector(".mascot").innerHTML = T.mascot;
     document.querySelector("#winOverlay h2").textContent = T.winHeading;
+    $("winEmoji").innerHTML = T.mascot;
     $("howClose").textContent = T.howClose;
     const icon = document.querySelector("link[rel=icon]");
     if (icon) icon.href = `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>${T.favicon}</text></svg>`;
@@ -479,6 +495,7 @@
     $("restartBtn").onclick = restart;
     $("backBtn").onclick = toMenu;
     $("winMenuBtn").onclick = toMenu;
+    $("admireBtn").onclick = () => $("winOverlay").classList.add("hidden");
     $("nextBtn").onclick = () => {
       $("winOverlay").classList.add("hidden");
       const list = window.PUZZLES[cur.level];

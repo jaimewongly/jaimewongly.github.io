@@ -32,6 +32,10 @@ window.Sound = (function () {
       else if (name === "erase") tone(300, 0, 0.1, "triangle", 0.1);
       else if (name === "bad") { tone(220, 0, 0.16, "square", 0.05); tone(208, 0.08, 0.16, "square", 0.05); }
       else if (name === "cage") { tone(784, 0, 0.12, "triangle"); tone(1047, 0.08, 0.18, "triangle"); }
+      else if (name === "stitch") {
+        // little plucks as the patches stitch together
+        [392, 440, 494, 523, 587, 659, 698, 784, 880, 988].forEach((f, i) => tone(f, i * 0.13, 0.09, "triangle", 0.07));
+      }
       else if (name === "win") {
         [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.11, 0.25, "triangle", 0.14));
       }

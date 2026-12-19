@@ -1,27 +1,33 @@
-# Bento Sums
+# Patchwork Sums
 
-A cozy Killer Sudoku game for the browser. Every puzzle is a little bento box of
-dotted cages, packed in five flavours from easy to spicy:
+A cozy Killer Sudoku game for the browser. Every cage is a patch of fabric (gingham, florals,
+little hearts, stripes and plaid) sewn to its neighbours with a running stitch, and the cage
+sums are tiny fabric tags. There are five fabrics, from easy to heirloom-hard:
 
-| Flavour | Difficulty |
+| Fabric | Difficulty |
 | --- | --- |
-| 🍙 Onigiri | Easy |
-| 🍳 Tamagoyaki | Medium |
-| 🍤 Tempura | Hard |
-| 🍜 Spicy Ramen | Expert |
-| 🍱 Chef's Special | Master |
+| 🧵 Gingham | Easy |
+| 🌼 Calico | Medium |
+| 🧶 Patchwork | Hard |
+| 🧺 Heirloom | Expert |
+| 🎀 Grand Quilt | Master |
 
-Every flavour from Tamagoyaki up has **no givens**: the grid starts empty and there are no
-one-square cages, only cage sums. Chef's Special is the hardest grade the generator makes.
+Every fabric from Calico up has **no givens**: the grid starts empty and there are no
+one-square cages, only cage sums. Grand Quilt is the hardest grade the generator makes.
+
+When you finish, the quilt stitches itself together: a stitch runs along every cage, the patches
+puff up in a wave, and the spool mascot does a little dance.
+
+The game was first called *Bento Sums*, which is why it lives at `bento-sums`.
 
 **Play it here: https://jaimewongly.github.io/bento-sums/**
 
 ## How to play
 
 - Fill the grid so every row, column and 3×3 box has the numbers 1 to 9 once each.
-- The dotted shapes are **cages**. The small number in a cage's corner is what its numbers add up to,
+- The stitched patches are **cages**. The small number in a cage's corner is what its numbers add up to,
   and a number can't repeat inside a cage.
-- Every row, column and box adds up to 45, which is the key trick for the harder flavours.
+- Every row, column and box adds up to 45, which is the key trick for the harder fabrics.
 - **Notes** mode pencils in small maybe-numbers. Placing a number tidies that number out of the notes
   around it.
 - The **cage helper** lists every way the selected cage's sum can be made, and crosses out the ones
@@ -51,8 +57,10 @@ python tools/gen_puzzles.py      # make a fresh set (writes js/puzzles.js)
 python tools/check_puzzles.py    # re-check every puzzle
 ```
 
-The names, emoji and words of the theme are all in [`js/theme.js`](js/theme.js) (colours are the
-variables at the top of `css/style.css`), so the game can be re-themed without touching the game code.
+The names, emoji and words of the theme are all in [`js/theme.js`](js/theme.js), the fabrics are
+drawn in [`js/art.js`](js/art.js), and the colours and stitching are in `css/style.css` (the variables
+at the top, plus the "Patchwork Sums theme" block at the end). The game can be re-themed without
+touching the game code. Saved progress uses `bento.` storage keys; keep those so nobody loses progress.
 
 ## Running it locally
 
@@ -67,5 +75,5 @@ then open http://localhost:8173.
 ## Credits
 
 - [Fredoka](https://fonts.google.com/specimen/Fredoka) font (SIL Open Font Licence), from Google Fonts.
-- Sounds are made on the fly with the browser's Web Audio synthesizer; the onigiri mascot is drawn in SVG.
+- Sounds are made on the fly with the browser's Web Audio synthesizer; the thread-spool mascot and all the fabric prints are drawn in SVG by hand-written code.
 - Made by Jaime.
