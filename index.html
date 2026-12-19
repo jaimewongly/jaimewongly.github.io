@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff6ec">
+  <title>Four's Company</title>
+  <meta name="description" content="A cozy word-grouping puzzle: sort 16 words into four groups of four. Puzzles written by Jaime.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='13' height='13' rx='4' fill='%23ffb77a'/%3E%3Crect x='17' y='2' width='13' height='13' rx='4' fill='%2387d9a0'/%3E%3Crect x='2' y='17' width='13' height='13' rx='4' fill='%2388c2f2'/%3E%3Crect x='17' y='17' width='13' height='13' rx='4' fill='%23f590b4'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="blobs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+  <header class="top">
+    <button class="icon-btn" id="backBtn" aria-label="Back to all puzzles" hidden>
+      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+    </button>
+    <h1 class="logo" id="logo">
+      <span class="logo-dots" aria-hidden="true"><b></b><b></b><b></b><b></b></span>
+      Four's Company
+    </h1>
+    <div class="top-right">
+      <button class="icon-btn" id="soundBtn" aria-label="Sound on or off"></button>
+      <button class="icon-btn" id="helpBtn" aria-label="How to play">?</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Puzzle picker -->
+    <section id="picker" class="screen">
+      <p class="tagline">Sixteen words. Four secret groups. Can you find them all?</p>
+      <div id="puzzleList" class="puzzle-list"></div>
+      <p class="more-soon">More puzzles coming soon ✨</p>
+    </section>
+
+    <!-- Playing a puzzle -->
+    <section id="play" class="screen" hidden>
+      <div class="puzzle-head">
+        <h2 id="puzzleTitle"></h2>
+        <p id="puzzleBy" class="by"></p>
+      </div>
+      <p class="hint">Make four groups of four!</p>
+      <div id="board" class="board"></div>
+      <div class="hearts-row">
+        <span>Mistakes left:</span>
+        <span id="hearts" class="hearts"></span>
+      </div>
+      <div id="controls" class="controls">
+        <button class="btn" id="shuffleBtn">Shuffle</button>
+        <button class="btn" id="deselectBtn">Deselect all</button>
+        <button class="btn btn-main" id="submitBtn">Submit</button>
+      </div>
+      <div id="endPanel" class="end-panel" hidden>
+        <h3 id="endTitle"></h3>
+        <p id="endText"></p>
+        <div id="endGrid" class="share-grid"></div>
+        <div class="end-buttons">
+          <button class="btn btn-main" id="shareBtn">Copy my result</button>
+          <button class="btn" id="againBtn">Play again</button>
+          <button class="btn" id="moreBtn">All puzzles</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="help" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <button class="icon-btn close" id="helpClose" aria-label="Close">✕</button>
+      <h2 id="helpTitle">How to play</h2>
+      <p>Find <b>four groups of four</b> words that have something in common.</p>
+      <ul>
+        <li>Tap four words, then press <b>Submit</b>.</li>
+        <li>Get it right and the group is revealed. Some words look like they fit more than one group, so watch out!</li>
+        <li>You can make <b>4 mistakes</b>. If you're one word off, you'll be told “One away!”</li>
+      </ul>
+      <p>Each group has a colour, from easiest to trickiest:</p>
+      <div class="legend">
+        <span class="lv0">Peach</span><span class="lv1">Mint</span><span class="lv2">Sky</span><span class="lv3">Berry</span>
+      </div>
+      <p class="small">Your progress is saved in this browser. All puzzles are written by Jaime.</p>
+      <button class="btn btn-main" id="helpOk">Let's play!</button>
+    </div>
+  </div>
+
+  <div id="confetti" class="confetti" aria-hidden="true"></div>
+
+  <script src="game.js"></script>
+</body>
+</html>

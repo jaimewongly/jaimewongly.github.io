@@ -1,0 +1,15 @@
+{
+  "puzzles": [
+    {
+      "title": "Step right up",
+      "by": "Jaime",
+      "date": "2026-12-18",
+      "groups": [
+        { "name": "___ Cat", "words": ["ALLEY", "TOM", "COOL", "FAT"] },
+        { "name": "Circus performers", "words": ["FIRE BREATHING", "SWORD SWALLOWING", "STILTWALKING", "CLOWN"] },
+        { "name": "___ Dog", "words": ["CORN", "HOT", "PUPPY", "SAUSAGE"] },
+        { "name": "Fair foods", "words": ["MINI DONUTS", "POPCORN", "NACHOS", "HOT DOG"] }
+      ]
+    }
+  ]
+}
