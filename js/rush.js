@@ -1,6 +1,6 @@
-// The busy kitchen: customers line up, the chef runs between the dough makers,
+// The busy kitchen: customers line up, Chef Rory runs between the dough makers,
 // topping tables and ovens, and you tap to give her a list of jobs.
-// Everything is drawn with plain shapes for now (the illustrated art comes later).
+// The kitchen is drawn with plain shapes for now; Rory is illustrated (js/rory.js).
 
 const STAGE_W = 1280, STAGE_H = 720;
 
@@ -17,6 +17,7 @@ const BURN_AFTER = 9;                // seconds after done: burnt
 const DOUGH_SPEED = [1, 0.7, 0.5];   // by Speedy Dough level
 const WALK_SPEED = [300, 390, 480];  // by Chef Shoes level (stage px per second)
 const THINK_TIME = 1.3;
+const RORY_HEIGHT = 214;           // how tall Rory stands on the stage, hat included
 
 const UPRIGHT = window.matchMedia('(orientation: portrait) and (max-width: 900px)');
 
@@ -82,60 +83,6 @@ function drawMiniHeart(g, x, y, s, full) {
   g.fillTriangle(x - s * 1.02, y, x + s * 1.02, y, x, y + s * 1.05);
 }
 
-// The chef: a lion in a white hat and apron, drawn with simple shapes.
-// (0, 0) = between the feet. phase drives the walking legs.
-function drawLionChef(g, walking, phase, carrying) {
-  const fur = 0xd9a03a, furDark = 0xb98024, mane = 0xf0c35c, ol = 0x5b3b1f;
-  g.clear();
-  g.fillStyle(0x000000, 0.14).fillEllipse(0, 0, 66, 14);
-  // tail
-  g.lineStyle(7, furDark).beginPath();
-  g.moveTo(-18, -44); g.lineTo(-38, -40); g.lineTo(-44, -58); g.strokePath();
-  g.fillStyle(mane).fillCircle(-44, -62, 7);
-  // legs
-  const swing = walking ? Math.sin(phase) * 9 : 0, lift = walking ? Math.max(0, Math.cos(phase)) * 4 : 0;
-  g.fillStyle(furDark).fillRoundedRect(-19 + swing, -44, 17, 42 - lift, 8).fillRoundedRect(3 - swing, -44, 17, 42 - (walking ? Math.max(0, -Math.cos(phase)) * 4 : 0), 8);
-  g.fillStyle(fur).fillEllipse(-11 + swing, -3 - lift, 22, 11).fillEllipse(12 - swing, -3, 22, 11);
-  // body + crisp white apron
-  g.fillStyle(fur).fillEllipse(0, -70, 58, 66);
-  g.fillStyle(0xffffff).fillRoundedRect(-19, -88, 38, 52, 9);
-  g.fillStyle(0xe9e3da).fillRect(-19, -66, 38, 2.5);
-  g.lineStyle(2, 0xd8d1c6).strokeRoundedRect(-19, -88, 38, 52, 9);
-  // arms
-  const armSwing = walking ? -swing * 0.8 : 0;
-  if (carrying) {
-    g.fillStyle(fur).fillRoundedRect(-6, -90, 40, 14, 7).fillRoundedRect(-6, -78, 40, 14, 7);
-  } else {
-    g.fillStyle(fur).fillRoundedRect(-36 + armSwing * 0.3, -92, 15, 46, 8);
-    g.fillStyle(fur).fillRoundedRect(21 - armSwing * 0.3, -92, 15, 40, 8);
-    g.fillStyle(furDark).fillCircle(-28 + armSwing * 0.3, -46, 8).fillCircle(29 - armSwing * 0.3, -52, 8);
-  }
-  // mane: a shaggy ring of tufts
-  for (let i = 0; i < 16; i++) {
-    const a = i / 16 * Math.PI * 2;
-    g.fillStyle(i % 2 ? mane : 0xe2ac45).fillCircle(Math.cos(a) * 29, -118 + Math.sin(a) * 27, 11);
-  }
-  g.fillStyle(mane).fillCircle(0, -118, 30);
-  // ears + head
-  g.fillStyle(fur).fillCircle(-20, -138, 8).fillCircle(20, -138, 8);
-  g.fillStyle(fur).fillCircle(0, -116, 24);
-  // face (looking right): bead eyes, cream muzzle, black nose, smirk
-  g.fillStyle(0x1d1715).fillCircle(-4, -121, 3.2).fillCircle(12, -121, 3.2);
-  g.fillStyle(0xfdf6ea).fillEllipse(6, -106, 26, 17);
-  g.fillStyle(0x1f1a17).fillTriangle(1, -112, 11, -112, 6, -106);
-  g.lineStyle(2.2, 0x5a3d3a).beginPath(); g.moveTo(-1, -102); g.lineTo(7, -100); g.lineTo(13, -104); g.strokePath();
-  g.lineStyle(2.4, 0x8a5a1c).beginPath(); g.moveTo(8, -128); g.lineTo(16, -131); g.strokePath();
-  // red kerchief under the chin
-  g.fillStyle(0xe0504c).fillTriangle(-16, -93, 20, -93, 3, -78);
-  g.fillStyle(0xffffff, 0.8).fillCircle(-4, -89, 1.6).fillCircle(8, -89, 1.6);
-  // tall white chef hat, tilted
-  g.fillStyle(0xffffff).fillRoundedRect(-17, -152, 34, 16, 4);
-  g.fillStyle(0xffffff).fillRect(-14, -176, 28, 26);
-  g.fillCircle(-12, -178, 11).fillCircle(2, -184, 13).fillCircle(14, -177, 10);
-  g.lineStyle(2, 0xd8d1c6).strokeRoundedRect(-17, -152, 34, 16, 4);
-  void ol;
-}
-
 function drawRushOven(g, o, level, owned) {
   const { x, y, w, h } = o;
   if (!owned) {
@@ -174,6 +121,8 @@ class RushScene extends Phaser.Scene {
   }
 
   restartData() { return { day: this.dayN }; }
+
+  preload() { RORY.preload(this, Math.min(900, 200 * DPR * 2)); }
 
   create() {
     fitCamera(this, STAGE_W, STAGE_H);
@@ -323,10 +272,11 @@ class RushScene extends Phaser.Scene {
   buildChef() {
     this.chef = { x: 700, y: 440, dir: 1, phase: 0, walking: false, say: null };
     this.chefC = this.add.container(this.chef.x, this.chef.y).setDepth(4);
-    this.chefG = this.add.graphics();
+    // Rory's picture: 360 picture-units tall, shown 190 stage pixels tall, feet at the container's origin
+    this.roryScale = RORY_HEIGHT / RORY.H;
+    this.rory = this.add.image(0, 0, 'rory-idle').setOrigin(0.5, (RORY.FEET - RORY.TOP) / RORY.H).setDisplaySize(RORY.W * this.roryScale, RORY_HEIGHT);
     this.heldG = this.add.graphics();
-    this.chefC.add([this.chefG, this.heldG]);
-    drawLionChef(this.chefG, false, 0, false);
+    this.chefC.add([this.rory, this.heldG]);
   }
 
   // ---------- customers ----------
@@ -396,7 +346,7 @@ class RushScene extends Phaser.Scene {
     }
     const job = this.jobAt(x, y);
     if (!job) return;
-    if (list.length >= 9) { Sfx.nope(); this.chefSays('One thing at a time!'); return; }
+    if (list.length >= 9) { Sfx.nope(); this.chefSays('Slow down, I\'ve only got four paws!'); return; }
     this.queue.push(job);
     Sfx.click();
   }
@@ -434,9 +384,9 @@ class RushScene extends Phaser.Scene {
   standFor(a) {
     switch (a.type) {
       case 'serve': return { x: 380, y: Math.max(400, SPOTS[a.c.spot].y + 52) };
-      case 'oven': case 'takeOut': return { x: a.o.x, y: 424 };
-      case 'trash': return { x: TRASH.x, y: 424 };
-      case 'dough': case 'pickDough': return { x: 1066, y: Phaser.Math.Clamp(a.m.y + 46, 352, 560) };
+      case 'oven': case 'takeOut': return { x: a.o.x, y: 452 };
+      case 'trash': return { x: TRASH.x, y: 452 };
+      case 'dough': case 'pickDough': return { x: 1040, y: Phaser.Math.Clamp(a.m.y + 60, 370, 560) };
       case 'table': case 'topping': return { x: a.t.x + 112, y: 566 };
     }
     return { x: this.chef.x, y: this.chef.y };
@@ -584,7 +534,7 @@ class RushScene extends Phaser.Scene {
 
   chefSays(str) {
     if (this.chef.say) this.chef.say.destroy();
-    const t = this.chef.say = addText(this, this.chef.x, this.chef.y - 214, str, 20, THEME.ink, {
+    const t = this.chef.say = addText(this, this.chef.x, this.chef.y - RORY_HEIGHT - 26, str, 20, THEME.ink, {
       fontStyle: '600', backgroundColor: '#ffffff', padding: { x: 10, y: 5 },
     }).setOrigin(0.5).setDepth(12);
     this.time.delayedCall(1300, () => { if (t.active) t.destroy(); if (this.chef.say === t) this.chef.say = null; });
@@ -641,7 +591,7 @@ class RushScene extends Phaser.Scene {
     Save.addCoins(this.earned);
     Save.finishDay(this.dayN, stars, this.earned);
     const o = this.overlay(600, 470);
-    o.add(addText(this, 640, 176, stars === 3 ? 'Great job, chef!' : stars === 2 ? 'Nice work!' : 'Phew, what a day!', 42, THEME.red, { fontStyle: '600' }).setOrigin(0.5));
+    o.add(addText(this, 640, 176, stars === 3 ? 'Great job, Chef Rory!' : stars === 2 ? 'Nice work!' : 'Phew, what a day!', 42, THEME.red, { fontStyle: '600' }).setOrigin(0.5));
     const sg = this.add.graphics();
     for (let i = 0; i < 3; i++) drawStar(sg, 580 + i * 60, 240, 24, i < stars);
     o.add(sg);
@@ -775,14 +725,20 @@ class RushScene extends Phaser.Scene {
     }
     this.chefC.setPosition(ch.x, ch.y).setScale(ch.dir, 1);
     this.chefC.setDepth(ch.y > 566 ? 6 : 4);
-    drawLionChef(this.chefG, ch.walking, ch.phase, this.hands.length > 0);
-    // what the chef is holding
+    // pick Rory's picture: standing or a walking step, paws free or carrying
+    const carrying = this.hands.length > 0;
+    const step = Math.floor(ch.phase / Math.PI) % 2 === 0 ? 'A' : 'B';
+    const key = 'rory-' + (carrying ? 'carry' : ch.walking ? 'walk' : 'idle') + (ch.walking ? step : '');
+    if (this.rory.texture.key !== key && this.textures.exists(key)) this.rory.setTexture(key);
+    this.rory.y = ch.walking ? -Math.abs(Math.sin(ch.phase)) * 4 : 0;
+    // what Rory is holding, between his paws (a second pizza stacks on top)
     const g = this.heldG;
     g.clear();
+    const k = this.roryScale;
     this.hands.forEach((p, i) => {
-      drawPizzaShape(g, p.size, p.tops, 30 + i * 8, -92 - i * 22, 26, bakeLook(p, this.bakeTime));
+      drawPizzaShape(g, p.size, p.tops, 0, (194 - RORY.FEET) * k - i * 20 + this.rory.y, 30, bakeLook(p, this.bakeTime));
     });
-    if (ch.say && ch.say.active) ch.say.setPosition(ch.x, ch.y - 214);
+    if (ch.say && ch.say.active) ch.say.setPosition(ch.x, ch.y - RORY_HEIGHT - 26);
   }
 
   updateHint() {

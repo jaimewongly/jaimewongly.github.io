@@ -8,6 +8,8 @@ function stageOf(scene) {
 class TitleScene extends Phaser.Scene {
   constructor() { super('Title'); }
 
+  preload() { RORY.preload(this, Math.min(900, 200 * DPR * 2)); }
+
   create() {
     const { portrait, W, H } = stageOf(this);
     fitCamera(this, W, H);
@@ -23,7 +25,7 @@ class TitleScene extends Phaser.Scene {
       this.tweens.add({ targets: g, y: g.y - 20, angle: Phaser.Math.Between(-30, 30), duration: 2400 + Math.random() * 2000, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     }
 
-    const mx = portrait ? W / 2 : 360, my = portrait ? 400 : 360;
+    const mx = portrait ? W / 2 : 300, my = portrait ? 400 : 360;
     // a sunny glow behind Sunny
     const glow = this.add.graphics({ x: mx, y: my + 10 });
     this.tweens.add({ targets: glow, angle: 360, duration: 40000, repeat: -1 });
@@ -41,6 +43,14 @@ class TitleScene extends Phaser.Scene {
     drawMascot(sunny, 0, 0, 1.45);
     sunny.setPosition(mx, my);
     this.tweens.add({ targets: sunny, y: my - 14, angle: 4, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+
+    // Chef Rory, leaning in next to Sunny
+    if (this.textures.exists('rory-idle')) {
+      const rx = portrait ? W / 2 + 230 : mx + 215, ry = portrait ? my + 250 : my + 250;
+      const rory = this.add.image(rx, ry, 'rory-idle').setOrigin(0.5, (RORY.FEET - RORY.TOP) / RORY.H);
+      rory.setDisplaySize(RORY.W * 300 / RORY.H, 300);
+      this.tweens.add({ targets: rory, angle: 3, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    }
 
     // logo
     const lx = portrait ? W / 2 : 880, ly = portrait ? 720 : 200;

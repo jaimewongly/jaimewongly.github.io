@@ -1,7 +1,7 @@
 # Sunny Slice Pizzeria
 
 A busy pizza-kitchen game for the browser, made with [Phaser 3](https://phaser.io/).
-Animal customers line up with their orders, the ovens beep, and you dash the chef
+Animal customers line up with their orders, the ovens beep, and you dash Chef Rory the lion
 between the dough makers, topping tables and ovens to serve everyone before they lose patience.
 Fast, happy service earns tips, and coins buy a bigger, faster kitchen.
 
@@ -40,7 +40,7 @@ Progress (coins, upgrades and stars) is saved in your browser.
 - Plain JavaScript files and no build step, served as a static site.
 - [`js/rush.js`](js/rush.js) is the kitchen: stations, customers, the chef's job list and the day clock.
 - Days, toppings, customers and shop items are all listed in [`js/data.js`](js/data.js).
-- Everything is drawn in code with simple shapes for now ([`js/art.js`](js/art.js)).
+- Chef Rory the lion is an illustrated SVG drawing built in code ([`js/rory.js`](js/rory.js)); the rest of the kitchen is plain shapes for now ([`js/art.js`](js/art.js)).
 - Sounds are made on the fly with the browser's Web Audio synthesizer, so there are no audio files.
 - The game is played sideways; phones held upright see a "turn your phone sideways" screen.
 
