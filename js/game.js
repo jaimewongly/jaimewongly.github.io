@@ -132,6 +132,7 @@
       if (body.some((p) => p.x === nx && p.y === ny)) crash = "self";
     }
     target = { x: nx, y: ny, crash, grow };
+    if (grow && !crash) popAt = now; // a new bead will pop onto the tail
   }
 
   // The head has arrived in the next square.
@@ -724,6 +725,9 @@
     },
   ];
   let skin = SKINS.find((k) => k.id === store.get("skin", "leafy")) || SKINS[0];
+  // Body style: one smooth snake, or a chain of separate round beads like my original version.
+  let bodyStyle = store.get("body", "smooth") === "beads" ? "beads" : "smooth";
+  let popAt = -1e9;
 
   function drawStar(x, y, r, color, alpha) {
     ctx.globalAlpha = alpha;
@@ -741,9 +745,26 @@
 
   function drawSnake(pts, ghostUpTo, ox, oy, preview) {
     const n = pts.length;
-    // Sample along the body so it looks like one smooth, round snake.
     const samples = [];
-    for (let i = n - 1; i >= 0; i--) {
+    const beads = bodyStyle === "beads";
+    // Classic beads: each piece of the body is its own little circle, with a gap between.
+    if (beads) {
+      for (let i = n - 1; i >= 1; i--) {
+        const p = pts[i];
+        let r = cell * 0.31;
+        if (i === n - 1 && !preview) {
+          // The newest bead pops in with a little bounce.
+          const a = (now - popAt) / 260;
+          if (a >= 0 && a < 1) r *= 0.2 + 0.8 * (1 + 2.2 * Math.pow(a - 1, 3) + 1.2 * Math.pow(a - 1, 2));
+        }
+        samples.push({
+          x: (p.x + 0.5 + ox) * cell, y: (p.y + 0.5 + oy) * cell, r,
+          c: i < ghostUpTo ? GHOST : skin.at(i),
+        });
+      }
+    }
+    // Otherwise sample along the body so it looks like one smooth, round snake.
+    for (let i = n - 1; i >= 0 && !beads; i--) {
       const p = pts[i];
       const q = pts[i - 1];
       const fromTail = n - 1 - i;
@@ -769,7 +790,7 @@
         ctx.fill();
       }
     };
-    pass("edge", cell * 0.06, 0, 0, 1);
+    pass("edge", cell * (beads ? 0.05 : 0.06), 0, 0, 1);
     pass("body", 0, 0, 0, 1);
     pass("shine", 0, -cell * 0.08, -cell * 0.1, 0.42);
     // Little spots (or twinkly stars) along the back.
@@ -991,7 +1012,22 @@
       b.setAttribute("aria-checked", on);
     });
     document.querySelectorAll(".skin-name").forEach((el) => (el.textContent = skin.name));
+    document.querySelectorAll(".body-btn").forEach((b) => {
+      const on = b.dataset.body === bodyStyle;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-checked", on);
+    });
   }
+  document.querySelectorAll(".body-btn").forEach((b) =>
+    b.addEventListener("click", () => {
+      bodyStyle = b.dataset.body;
+      store.set("body", bodyStyle);
+      popAt = now;
+      markSkins();
+      sfx.unlock();
+      sfx.blip(bodyStyle === "beads" ? 720 : 520);
+    })
+  );
   function drawPreviews() {
     const keep = { skin, cell };
     for (const c of document.querySelectorAll(".skin canvas")) {

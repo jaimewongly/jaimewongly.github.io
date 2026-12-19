@@ -43,7 +43,13 @@
               </button>
             </div>
             <div class="skin-picker">
-              <p class="skin-title">Snake look: <b class="skin-name"></b></p>
+              <div class="skin-head">
+                <p class="skin-title">Snake look: <b class="skin-name"></b></p>
+                <div class="body-toggle" role="radiogroup" aria-label="Body style">
+                  <button type="button" class="body-btn" data-body="smooth" role="radio">Smooth</button>
+                  <button type="button" class="body-btn" data-body="beads" role="radio">Classic beads</button>
+                </div>
+              </div>
               <div class="skins" role="radiogroup" aria-label="Snake look"></div>
             </div>
             <button id="play" class="btn primary big">Play</button>
@@ -72,7 +78,13 @@
             </div>
             <p id="over-snacks" class="snacks-eaten"></p>
             <div class="skin-picker">
-              <p class="skin-title">Snake look: <b class="skin-name"></b></p>
+              <div class="skin-head">
+                <p class="skin-title">Snake look: <b class="skin-name"></b></p>
+                <div class="body-toggle" role="radiogroup" aria-label="Body style">
+                  <button type="button" class="body-btn" data-body="smooth" role="radio">Smooth</button>
+                  <button type="button" class="body-btn" data-body="beads" role="radio">Classic beads</button>
+                </div>
+              </div>
               <div class="skins" role="radiogroup" aria-label="Snake look"></div>
             </div>
             <button id="again" class="btn primary big">Play again</button>

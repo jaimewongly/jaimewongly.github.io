@@ -31,6 +31,10 @@ Pick how your snake looks on the menu or the game-over card (your choice is reme
 **Bubblegum** (with eyelashes), **Golden** (with sparkles), **Galaxy** (dark purple with
 twinkling stars) and **Candy Stripe**. Each one has its own matching head, eyes and cheeks.
 
+You can also switch the body between **Smooth** (one round, bendy snake) and **Classic beads**,
+a chain of separate little circles like my original version, where every snack pops another
+bead onto the tail. Beads work with every look (rainbow beads, galaxy beads...).
+
 ## The original version
 
 My first version of this game (May 2025) is still here, just as it was:

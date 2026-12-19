@@ -269,3 +269,18 @@ body[data-mode="wrap"] .board {
   .skin { width: 36px; height: 36px; border-radius: 10px; }
   .skins { gap: 5px; }
 }
+
+/* body style toggle: smooth or classic beads */
+.skin-head { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.body-toggle { display: flex; background: #f1eedf; border-radius: 999px; padding: 2px; gap: 2px; }
+.body-btn {
+  border: 0; background: transparent; cursor: pointer;
+  padding: 3px 10px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 600; color: var(--ink-soft);
+}
+.body-btn.on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+.body-btn:focus-visible { outline: 3px solid #4d9de0; outline-offset: 1px; }
+@media (max-width: 480px) {
+  .card { gap: 6px; }
+  .skin-picker { gap: 4px; }
+}
