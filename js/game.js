@@ -153,6 +153,7 @@
       s.textContent = cg.sum;
       s.id = "sum" + k;
       cellEls[first].appendChild(s);
+      cellEls[first].classList.add("has-sum"); // its notes sit below the tag
     });
     const svg = $("cageSvg");
     svg.innerHTML = cur.cages.map((cg, k) => {

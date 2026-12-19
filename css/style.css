@@ -505,3 +505,21 @@ body.no-rowcol .board .cell.line::before, body.no-rowcol .board .cell.inbox::bef
   0%, 100% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
   50% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
 }
+
+/* in a square with a cage-sum tag, the 3x3 notes start just below the tag (all nine slots,
+   same order) so no note is ever hidden under it. The tag is (font size + 7px) tall from the top. */
+.cell.has-sum .notes {
+  top: calc(max(10.5px, var(--size) / 9 * 0.24) + 10.5px);
+  grid-template-rows: repeat(3, minmax(0, 1fr)); line-height: 0.9;
+  font-size: max(9px, calc(var(--size) / 9 * 0.19));
+}
+@media (max-width: 820px) {
+  .cell.has-sum .notes { top: 14px; font-size: 8px; }
+}
+
+/* every square: keep the notes inside the dashed cage border, which is drawn just inside the edge */
+.notes {
+  --clear: calc(var(--size) * 8 / 900 + 2.2px); /* where the cage line sits, plus its width */
+  bottom: var(--clear); left: var(--clear); right: var(--clear);
+  grid-template-rows: repeat(3, minmax(0, 1fr)); line-height: 0.85;
+}
