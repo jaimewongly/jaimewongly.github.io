@@ -5,19 +5,19 @@
 
   const DICE = {
     4: [
-      "A,B,I,J,N,Y", "A,L,M,P,R,U", "A,E,F,L,M,Qu", "E,L,S,T,U,Z",
-      "E,I,R,S,T,U", "D,E,I,N,S,W", "A,D,E,L,R,X", "A,C,E,H,S,T",
-      "B,E,H,I,P,V", "E,I,L,O,R,S", "E,H,I,P,R,T", "A,G,N,O,T,W",
-      "G,I,K,N,O,T", "C,E,M,O,R,Y", "A,C,E,H,O,S", "A,D,N,O,S,T",
+      "F,H,K,O,T,U", "A,D,E,S,T,U", "A,C,I,J,S,T", "A,B,E,N,R,X",
+      "C,E,I,P,S,T", "B,E,I,M,O,R", "A,E,L,O,P,S", "E,N,S,T,U,W",
+      "A,D,G,L,N,O", "A,H,N,O,R,V", "A,E,G,L,R,Y", "C,I,M,O,R,S",
+      "D,E,I,L,Q,T", "A,E,L,P,U,Y", "E,I,N,R,T,Z", "E,H,I,M,S,W",
     ],
     5: [
-      "A,F,G,H,I,T", "E,G,L,O,R,W", "B,I,L,R,U,X", "E,I,L,N,O,S",
-      "A,E,M,N,O,T", "E,I,M,S,T,Z", "C,D,E,O,R,S", "A,B,C,E,N,P",
-      "A,I,L,N,S,W", "D,E,J,L,O,T", "A,C,I,L,O,T", "E,M,N,R,S,U",
-      "A,G,H,I,N,R", "A,D,E,M,T,V", "D,E,F,I,S,Y", "A,E,H,K,N,T",
-      "B,E,O,S,T,U", "A,D,E,I,R,T", "E,I,N,P,S,Y", "E,O,R,S,T,U",
-      "E,H,I,L,N,T", "A,D,O,P,Qu,R", "F,H,N,O,P,U", "A,E,R,S,W,Y",
-      "A,C,E,H,O,R",
+      "A,D,E,I,L,M", "E,I,M,N,R,S", "A,E,I,L,N,T", "E,I,L,T,U,Y",
+      "E,F,H,I,M,T", "D,E,O,P,U,Y", "A,E,H,L,P,R", "A,E,L,S,W,Z",
+      "D,E,O,Q,R,S", "E,G,H,R,S,U", "A,D,O,P,R,T", "E,G,I,N,O,Y",
+      "B,I,N,O,R,S", "A,B,N,T,U,X", "A,C,O,S,T,U", "E,F,I,L,O,W",
+      "A,E,J,L,S,T", "A,B,C,I,M,S", "A,E,F,H,K,P", "C,D,E,G,I,N",
+      "N,O,R,T,U,W", "D,I,N,O,T,V", "A,C,E,O,R,S", "E,H,N,O,R,T",
+      "A,E,N,R,S,T",
     ],
   };
 
@@ -60,7 +60,7 @@
     });
   }
 
-  // Every common word on the board (tiles are lower case, "qu" is one tile).
+  // Every common word on the board (tiles are single lower-case letters).
   function solve(tiles, size, dict) {
     const nb = neighbours(size);
     const found = new Set();
@@ -84,14 +84,10 @@
     const used = new Array(tiles.length).fill(false);
     const path = [];
     function walk(i, pos) {
-      const t = tiles[i];
-      if (word.substr(pos, t.length) !== t) {
-        // a lone "q" typed at the end still matches the Qu tile
-        if (!(t === "qu" && pos === word.length - 1 && word[pos] === "q")) return false;
-      }
+      if (word[pos] !== tiles[i]) return false;
       used[i] = true;
       path.push(i);
-      const next = pos + t.length;
+      const next = pos + 1;
       if (next >= word.length) return true;
       for (const j of nb[i]) if (!used[j] && walk(j, next)) return true;
       used[i] = false;
@@ -102,10 +98,17 @@
     return null;
   }
 
+  // A Q is only useful next to a U.
+  function qHasU(tiles, size) {
+    const nb = neighbours(size);
+    return tiles.every((t, i) => t !== "q" || nb[i].some((j) => tiles[j] === "u"));
+  }
+
   function newBoard(size, dict) {
     let best = null;
     for (let tries = 0; tries < 300; tries++) {
       const tiles = roll(size);
+      if (!qHasU(tiles, size)) continue;
       const words = solve(tiles, size, dict);
       let long = false;
       for (const w of words) if (w.length >= 6) { long = true; break; }

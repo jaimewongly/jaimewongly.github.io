@@ -13,22 +13,22 @@ import random
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Faces per letter for the 16-dice set (96 faces). Tuned by running this
-# script: about 38% vowels, one Qu, one each of the hard letters.
+# script: about 38% vowels, one each of the hard letters (Q is a plain tile).
 MIX_16 = {
-    "E": 11, "A": 8, "I": 7, "O": 6, "U": 3,
-    "T": 7, "N": 5, "S": 7, "R": 6, "L": 5, "H": 4, "D": 3,
+    "E": 11, "A": 8, "I": 7, "O": 6, "U": 4,
+    "T": 7, "N": 5, "S": 7, "R": 6, "L": 5, "H": 3, "D": 3,
     "C": 3, "M": 3, "P": 3, "G": 2, "B": 2, "Y": 2, "F": 1, "W": 2,
-    "K": 1, "V": 1, "X": 1, "Z": 1, "J": 1, "Qu": 1,
+    "K": 1, "V": 1, "X": 1, "Z": 1, "J": 1, "Q": 1,
 }
 # 25 dice (150 faces) for 5x5.
 MIX_25 = {
-    "E": 18, "A": 12, "I": 11, "O": 11, "U": 5,
-    "T": 11, "N": 10, "S": 10, "R": 10, "L": 7, "H": 6, "D": 6,
+    "E": 18, "A": 12, "I": 11, "O": 11, "U": 6,
+    "T": 11, "N": 10, "S": 10, "R": 10, "L": 7, "H": 5, "D": 6,
     "C": 4, "M": 4, "P": 4, "G": 3, "B": 3, "Y": 3, "F": 3, "W": 3,
-    "K": 1, "V": 1, "X": 1, "Z": 1, "J": 1, "Qu": 1,
+    "K": 1, "V": 1, "X": 1, "Z": 1, "J": 1, "Q": 1,
 }
 VOWELS = set("AEIOU")
-RARE = {"K", "V", "X", "Z", "J", "Qu"}
+RARE = {"K", "V", "X", "Z", "J", "Q"}
 
 
 def make_dice(mix, n, seed):
@@ -47,7 +47,9 @@ def make_dice(mix, n, seed):
         # vowels first, spread evenly (2 or 3 per die), then hard letters
         for c in vow + sorted(con, key=lambda x: x not in RARE):
             cands = [d for d in dice if len(d) < 6 and c not in d
-                     and not (c in RARE and any(x in RARE for x in d))]
+                     and not (c in RARE and any(x in RARE for x in d))
+                     # Q and U never share a die, so a Q can always meet a U
+                     and not (c == "Q" and "U" in d) and not (c == "U" and "Q" in d)]
             if not cands:
                 ok = False
                 break

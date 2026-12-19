@@ -81,8 +81,8 @@
       const face = document.createElement("span");
       face.className = "tile-face";
       const letter = document.createElement("span");
-      letter.className = "tile-letter" + (t === "qu" ? " qu" : "");
-      letter.textContent = t === "qu" ? "Qu" : t.toUpperCase();
+      letter.className = "tile-letter";
+      letter.textContent = t.toUpperCase();
       el.appendChild(face);
       el.appendChild(letter);
       ui.board.insertBefore(el, ui.trail);
@@ -408,11 +408,30 @@
     ui.resultsBest.textContent = isBest ? "New personal best!" : `Personal best: ${all[key] || 0} points`;
 
     const byLength = (a, b) => b.length - a.length || a.localeCompare(b);
+    const stampDate = new Date().toLocaleDateString("en-GB",
+      { day: "2-digit", month: "short", year: "2-digit" }).toUpperCase();
+
+    // found words: one ruled row each, with a date stamp and the points
     ui.resultsFound.innerHTML = "";
     const foundWords = [...state.found.keys()].sort(byLength);
+    const longestFound = foundWords.length ? foundWords[0].length : 0;
     for (const w of foundWords) {
       const f = state.found.get(w);
-      addFoundItem(ui.resultsFound, w, f.pts, f.rare, false);
+      const li = document.createElement("li");
+      if (f.rare) li.classList.add("rare");
+      if (w.length === longestFound && w.length >= 5) li.classList.add("longest");
+      const date = document.createElement("span");
+      date.className = "due-date";
+      date.textContent = stampDate;
+      date.style.setProperty("--tilt", (Math.random() * 5 - 3).toFixed(1) + "deg");
+      const word = document.createElement("span");
+      word.className = "due-word";
+      word.textContent = (f.rare ? "💎 " : "") + w;
+      const pts = document.createElement("span");
+      pts.className = "due-pts";
+      pts.textContent = "+" + f.pts;
+      li.append(date, word, pts);
+      ui.resultsFound.appendChild(li);
     }
     const commonFound = foundWords.filter((w) => !state.found.get(w).rare).length;
     ui.foundCount.textContent = `(${state.found.size})`;
@@ -425,21 +444,21 @@
     if (missed.filter((w) => w.length >= cutoff).length > 10) cutoff = Math.max(longest, 5);
     ui.resultsMissed.innerHTML = "";
     for (const w of missed) {
-      const li = addFoundItem(ui.resultsMissed, w, null, false, false);
+      const li = document.createElement("li");
+      li.textContent = w;
       if (w.length >= cutoff) li.classList.add("longest");
+      ui.resultsMissed.appendChild(li);
     }
     ui.missedCount.textContent =
       `(${missed.length}) · you got ${commonFound} of ${state.solutions.size}`;
 
-    // the slip's details and its rubber stamp
-    $("slip-date").textContent = new Date().toLocaleDateString(undefined,
-      { day: "numeric", month: "short", year: "numeric" });
+    // the card's details and its rubber stamp
     $("slip-mode").textContent = `${state.size}×${state.size} · ` +
       (state.seconds ? `${Math.floor(state.seconds / 60)}:${String(state.seconds % 60).padStart(2, "0")}` : "relaxed");
     const stamp = $("slip-stamp");
     stamp.innerHTML = "";
     const small = document.createElement("small");
-    small.textContent = isBest ? "New best!" : "Score";
+    small.textContent = isBest ? "New best!" : stampDate;
     stamp.append(small, `${state.score} pts`);
     show(ui.results);
     window.scrollTo(0, 0);

@@ -6,27 +6,20 @@
   <title>Sunny Stacks</title>
   <meta name="description" content="A sunny reading-room word game: swipe across wooden letter tiles to find everyday words, with rare words as a bonus.">
   <meta name="theme-color" content="#fbf5e6">
-  <link rel="preload" href="fonts/zilla-slab-700.woff2" as="font" type="font/woff2" crossorigin>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Sunny Stacks">
+  <meta property="og:description" content="A sunny reading-room word game. Swipe across wooden letter tiles to find everyday words before the timer runs out.">
+  <meta property="og:url" content="https://jaimewongly.github.io/sunny-stacks/">
+  <meta property="og:image" content="https://jaimewongly.github.io/sunny-stacks/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <!-- the reading room, soft and out of focus behind the game -->
-  <div class="scene" aria-hidden="true">
-    <div class="scene-beam"></div>
-    <div class="scene-window"></div>
-    <div class="scene-shelves"></div>
-    <svg class="scene-plant" viewBox="0 0 190 230">
-      <g fill="#7fa37f">
-        <path d="M95 150 C60 120 30 120 12 92 C48 92 80 108 95 150Z"/>
-        <path d="M95 150 C130 118 160 118 180 88 C142 90 110 108 95 150Z"/>
-        <path d="M95 152 C80 100 70 60 88 20 C108 60 108 104 95 152Z" fill="#6b9470"/>
-        <path d="M95 150 C70 110 40 70 48 40 C78 66 92 104 95 150Z" fill="#8db38a"/>
-        <path d="M95 150 C120 110 150 76 146 46 C116 70 100 106 95 150Z" fill="#8db38a"/>
-      </g>
-      <path d="M52 148 H138 L128 226 H62 Z" fill="#c9774f"/>
-      <rect x="46" y="140" width="98" height="16" rx="4" fill="#d98a60"/>
-    </svg>
-  </div>
+  <!-- the reading room: a softly blurred photo behind the game -->
+  <div class="scene" aria-hidden="true"></div>
 
   <main class="app">
 
@@ -55,7 +48,7 @@
         <ul>
           <li>Drag across touching letters, sideways, up, down or diagonally.</li>
           <li>Or tap letters one by one, or just type, then press Enter.</li>
-          <li>Words need 3+ letters. Each tile once per word. <b>Qu</b> is one tile.</li>
+          <li>Words need 3+ letters, and each tile is used once per word. Look for a <b>U</b> next to the <b>Q</b>!</li>
           <li>3–4 letters: 1 point · 5: 2 · 6: 3 · 7: 5 · 8+: 11.</li>
           <li>Rare words get a 💎 and a bonus point.</li>
         </ul>
@@ -90,31 +83,34 @@
       </div>
     </section>
 
-    <!-- End screen: a library checkout slip -->
+    <!-- End screen: the borrower's card in a library book -->
     <section id="results" class="screen results" hidden>
-      <article class="slip">
-        <header class="slip-head">
-          <span class="slip-lib">Sunny Stacks Reading Room</span>
-          <span class="slip-kind">Checkout slip</span>
-        </header>
-        <div class="slip-meta">
-          <span>Date <b id="slip-date"></b></span>
-          <span>Board <b id="slip-mode"></b></span>
+      <div class="book">
+        <article class="card">
+          <div class="card-head">
+            <div class="card-lib">Sunny Stacks Reading Room</div>
+            <div class="card-line"><span class="lbl">Title</span><h2 class="results-title">Time's up!</h2></div>
+            <div class="card-line"><span class="lbl">Call no.</span><span id="slip-mode"></span></div>
+            <div class="card-line"><span class="lbl">Borrower</span><span class="hand">You</span></div>
+            <div class="card-line"><span class="lbl">Score</span><p id="results-score" class="results-score"></p></div>
+            <p id="results-best" class="best"></p>
+          </div>
+          <div id="slip-stamp" class="slip-stamp"></div>
+
+          <div class="due-head" aria-hidden="true"><span>Date due</span><span>Word borrowed <span id="found-count"></span></span><span>Pts</span></div>
+          <ul id="results-found" class="due-list" aria-label="Words you found"></ul>
+
+          <section class="shelf">
+            <h3>Still on the shelf <span id="missed-count"></span></h3>
+            <p class="hint">The longest ones are highlighted.</p>
+            <ul id="results-missed" class="shelf-list"></ul>
+          </section>
+        </article>
+        <div class="pocket" aria-hidden="true">
+          <b>Sunny Stacks Reading Room</b>
+          <small>Please return on or before the last date stamped</small>
         </div>
-        <div id="slip-stamp" class="slip-stamp"></div>
-        <h2 class="results-title">Time's up!</h2>
-        <p id="results-score" class="results-score"></p>
-        <p id="results-best" class="best"></p>
-        <section class="slip-section">
-          <h3>Checked out <span id="found-count"></span></h3>
-          <ul id="results-found" class="word-list"></ul>
-        </section>
-        <section class="slip-section">
-          <h3>Still on the shelf <span id="missed-count"></span></h3>
-          <p class="hint">The longest ones are highlighted.</p>
-          <ul id="results-missed" class="word-list missed"></ul>
-        </section>
-      </article>
+      </div>
       <div class="results-buttons">
         <button id="again" class="btn btn-primary" type="button">Play again</button>
         <button id="to-menu" class="btn" type="button">Menu</button>

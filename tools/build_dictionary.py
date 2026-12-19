@@ -40,11 +40,9 @@ WORD_RE = re.compile(r"^[a-z]+$")
 
 
 def playable(w):
-    """Lower-case letters only, right length, and every q is followed by u
-    (the dice only have a 'Qu' tile)."""
-    if not WORD_RE.match(w) or not (MIN_LEN <= len(w) <= MAX_LEN):
-        return False
-    return "q" not in w.replace("qu", "")
+    """Lower-case letters only, right length. (Q is a plain tile, so words
+    like "quiet" need a U tile next to the Q, and "qi" style words work.)"""
+    return bool(WORD_RE.match(w)) and MIN_LEN <= len(w) <= MAX_LEN
 
 
 def read_scowl(cats, levels):
