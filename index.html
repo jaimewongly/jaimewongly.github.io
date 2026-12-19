@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#cdeff8">
+  <title>Fins &amp; Frosting</title>
+  <meta name="description" content="A cute sliding-tile merge game. Slide matching fishies (or cupcakes) together and watch tiny fry grow into fancy fish.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='2' y='2' width='36' height='36' rx='9' fill='%238fd4ea'/%3E%3Cpath d='M12 20 L5 14 Q3 20 5 26 Z' fill='%23ff9a40'/%3E%3Cellipse cx='21' cy='20' rx='11' ry='8' fill='%23ff8a2a'/%3E%3Crect x='17' y='12' width='3' height='16' fill='%23fff'/%3E%3Ccircle cx='26' cy='18' r='2.6' fill='%23fff'/%3E%3Ccircle cx='26.5' cy='18.2' r='1.6' fill='%232a2440'/%3E%3C/svg%3E">
+</head>
+<body data-theme="fish">
+  <main class="app">
+    <header class="top">
+      <h1 class="title"><span class="t1">Fins</span> <span class="amp">&amp;</span> <span class="t2">Frosting</span></h1>
+      <div class="scores">
+        <div class="score-box"><span class="label">Score</span><span id="score">0</span></div>
+        <div class="score-box"><span class="label">Best</span><span id="best">0</span></div>
+      </div>
+    </header>
+
+    <div class="controls">
+      <div class="theme-switch" role="radiogroup" aria-label="Tile theme">
+        <button class="theme-btn" data-theme="fish" role="radio"><img alt="">Fishies</button>
+        <button class="theme-btn" data-theme="cupcake" role="radio"><img alt="">Cupcakes</button>
+      </div>
+      <div class="actions">
+        <button id="undo" class="btn small" title="Undo (U or Ctrl+Z)">↶ Undo</button>
+        <button id="new" class="btn small primary">New game</button>
+        <button id="sound" class="btn small icon"></button>
+      </div>
+    </div>
+
+    <div id="play-area" class="play-area">
+      <div id="board" class="board">
+        <div id="cells" class="cells"></div>
+        <div id="tiles" class="tiles"></div>
+        <div id="overlay" class="overlay" hidden></div>
+      </div>
+    </div>
+
+    <section class="collection-box">
+      <h2 id="coll-title">Your fish tank</h2>
+      <div id="collection" class="collection"></div>
+    </section>
+
+    <p class="help">Swipe or use the arrow keys. When two matching friends bump together, they grow into the next one!</p>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/themes.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
