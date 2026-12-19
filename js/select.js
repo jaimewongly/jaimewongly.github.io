@@ -2,9 +2,9 @@
 class SelectScene extends Phaser.Scene {
   constructor() { super('Select'); }
 
-  restartData() { return {}; }
+  restartData() { return { scrollY: this.content ? this.content.y : 0 }; }
 
-  create() {
+  create(data) {
     setupCamera(this);
     const { w, h } = viewSize(this);
     drawBackground(this);
@@ -78,6 +78,17 @@ class SelectScene extends Phaser.Scene {
     y += 2;
 
     // Small footer links.
+    const bgLink = addText(this, w / 2, y + 10, `Background: ${currentBackground().name}  ›`, 14, THEME.ink, { fontStyle: '600' })
+      .setOrigin(0.5).setInteractive({ useHandCursor: true });
+    bgLink.on('pointerup', () => {
+      if (this.dragged) return;
+      const i = BACKGROUNDS.indexOf(currentBackground());
+      localStorage.setItem('pixelpals.bg', BACKGROUNDS[(i + 1) % BACKGROUNDS.length].id);
+      Sfx.click();
+      this.scene.restart({ scrollY: this.content.y });
+    });
+    content.add(bgLink);
+    y += 30;
     const sound = addText(this, w / 2 - 70, y + 10, '', 14, THEME.inkSoft, { fontStyle: '600' })
       .setOrigin(0.5).setInteractive({ useHandCursor: true });
     const setSoundLabel = () => sound.setText(Sfx.muted ? 'Sound: off' : 'Sound: on');
@@ -101,6 +112,7 @@ class SelectScene extends Phaser.Scene {
     y += 40;
 
     this.setupScroll(y, h);
+    if (data && data.scrollY) this.content.y = Phaser.Math.Clamp(data.scrollY, -this.maxScroll, 0);
   }
 
   makeCard(p, i, cx, cy, cw, ch, isSolved) {
@@ -163,6 +175,7 @@ class SelectScene extends Phaser.Scene {
   // Lets the card wall scroll on short screens (drag or mouse wheel).
   setupScroll(contentH, viewH) {
     const maxScroll = Math.max(0, contentH - viewH);
+    this.maxScroll = maxScroll;
     this.dragged = false;
     if (!maxScroll) return;
     let startY = 0, startScroll = 0, down = false;

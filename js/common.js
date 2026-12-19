@@ -52,18 +52,105 @@ function addText(scene, x, y, str, size, color, extra = {}) {
   }, extra));
 }
 
-// Soft polka-dot background.
+// Background looks. Each one draws the whole screen behind the game.
+// The choice is saved in the browser; the picker has a link to switch.
+const BACKGROUNDS = [
+  {
+    id: 'polka', name: 'Peach Polka',
+    draw(g, w, h) {
+      g.fillStyle(hex(THEME.bg)).fillRect(0, 0, w, h);
+      g.fillStyle(hex(THEME.dot));
+      const step = 34;
+      for (let y = 0, row = 0; y < h + step; y += step, row++) {
+        for (let x = (row % 2) * step / 2; x < w + step; x += step) g.fillCircle(x, y, 3.2);
+      }
+    },
+  },
+  {
+    id: 'gingham', name: 'Picnic Gingham',
+    draw(g, w, h) {
+      g.fillStyle(0xfff6f6).fillRect(0, 0, w, h);
+      const s = 26;
+      g.fillStyle(0xffb5c2, 0.22);
+      for (let x = 0; x < w; x += s * 2) g.fillRect(x, 0, s, h);
+      for (let y = 0; y < h; y += s * 2) g.fillRect(0, y, w, s);
+      // little stitches along the stripes
+      g.fillStyle(0xffffff, 0.5);
+      for (let x = s / 2; x < w; x += s * 2) for (let y = 4; y < h; y += 10) g.fillRect(x - 0.5, y, 1, 4);
+    },
+  },
+  {
+    id: 'twilight', name: 'Sleepy Twilight',
+    draw(g, w, h) {
+      g.fillGradientStyle(0xd9d2ff, 0xd9d2ff, 0xffe3ef, 0xffe3ef, 1).fillRect(0, 0, w, h);
+      const rnd = new Phaser.Math.RandomDataGenerator(['twilight']);
+      for (let i = 0; i < Math.round(w * h / 9000); i++) {
+        const x = rnd.between(0, w), y = rnd.between(0, h * 0.85), r = rnd.realInRange(3, 7);
+        g.fillStyle(0xffffff, rnd.realInRange(0.55, 0.95));
+        g.fillPoints(starPoints(x, y, r, r * 0.35, 4), true);
+      }
+      // a sleepy crescent moon
+      const mx = w - Math.min(90, w * 0.18), my = Math.min(80, h * 0.1);
+      g.fillStyle(0xfff3c4).fillCircle(mx, my, 26);
+      g.fillStyle(0xdcd3ff).fillCircle(mx + 11, my - 7, 23);
+    },
+  },
+  {
+    id: 'notebook', name: 'Mint Notebook',
+    draw(g, w, h) {
+      g.fillStyle(0xf8fcf9).fillRect(0, 0, w, h);
+      g.lineStyle(1, 0xbfe6d8, 0.8);
+      for (let x = 0; x < w; x += 22) g.lineBetween(x, 0, x, h);
+      for (let y = 0; y < h; y += 22) g.lineBetween(0, y, w, y);
+      g.lineStyle(2, 0xff9fb2, 0.7).lineBetween(34, 0, 34, h);
+      // doodled hearts in the margins
+      const rnd = new Phaser.Math.RandomDataGenerator(['notebook']);
+      for (let i = 0; i < 10; i++) {
+        const x = rnd.pick([rnd.between(8, 28), rnd.between(w - 40, w - 10)]), y = rnd.between(40, h - 20);
+        g.fillStyle(rnd.pick([0xffc2d4, 0xbde0fe, 0xffe066]), 0.9);
+        g.fillCircle(x - 3, y, 3.5).fillCircle(x + 3, y, 3.5).fillTriangle(x - 6.5, y + 1, x + 6.5, y + 1, x, y + 8);
+      }
+    },
+  },
+  {
+    id: 'circus', name: 'Circus Stripes',
+    draw(g, w, h) {
+      g.fillStyle(0xfff4e0).fillRect(0, 0, w, h);
+      const s = 36;
+      g.fillStyle(0xffd6dc, 0.75);
+      for (let x = 0; x < w; x += s * 2) g.fillRect(x, 0, s, h);
+      // bunting flags along the top
+      const colors = [0xff6b8b, 0xffd166, 0x7bd3c3, 0xa2d2ff];
+      g.lineStyle(2, 0xc9a88f, 1).lineBetween(0, 6, w, 6);
+      for (let x = 0, i = 0; x < w; x += 30, i++) {
+        g.fillStyle(colors[i % colors.length]).fillTriangle(x + 3, 6, x + 27, 6, x + 15, 26);
+      }
+    },
+  },
+  {
+    id: 'sky', name: 'Cloudy Day',
+    draw(g, w, h) {
+      g.fillGradientStyle(0xbfe6ff, 0xbfe6ff, 0xeaf7ff, 0xeaf7ff, 1).fillRect(0, 0, w, h);
+      const rnd = new Phaser.Math.RandomDataGenerator(['sky']);
+      for (let i = 0; i < Math.max(5, Math.round(w * h / 60000)); i++) {
+        const x = rnd.between(-20, w), y = rnd.between(10, h), s = rnd.realInRange(0.7, 1.4);
+        g.fillStyle(0xffffff, 0.9);
+        g.fillCircle(x, y, 18 * s).fillCircle(x + 22 * s, y - 10 * s, 22 * s).fillCircle(x + 46 * s, y, 18 * s);
+        g.fillRoundedRect(x - 4 * s, y, 54 * s, 18 * s, 9 * s);
+      }
+    },
+  },
+];
+
+function currentBackground() {
+  const id = localStorage.getItem('pixelpals.bg');
+  return BACKGROUNDS.find(b => b.id === id) || BACKGROUNDS[0];
+}
+
 function drawBackground(scene) {
   const { w, h } = viewSize(scene);
   const g = scene.add.graphics();
-  g.fillStyle(hex(THEME.bg)).fillRect(0, 0, w, h);
-  g.fillStyle(hex(THEME.dot));
-  const step = 34;
-  for (let y = 0, row = 0; y < h + step; y += step, row++) {
-    for (let x = (row % 2) * step / 2; x < w + step; x += step) {
-      g.fillCircle(x, y, 3.2);
-    }
-  }
+  currentBackground().draw(g, w, h);
   return g;
 }
 
