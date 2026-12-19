@@ -45,67 +45,84 @@ function mirrorRows(halves) {
 
 // ---------- The friends ----------
 
-// Moss: a little hedgehog with a patch of moss on her back.
+// Moss: a little round bush creature. Only her eyes, nose and blush peek out of the moss,
+// with two tiny flowers on top. (Jaime's pick, "Little bush".)
 const MOSS_PAL = {
-  k: '#4b3226', b: '#9a6a45', d: '#7a5034', h: '#c08e5e', g: '#8cc56d', G: '#5f9a4f',
-  f: '#fbe6c6', e: '#2a1f2e', w: '#ffffff', n: '#3b2626', p: '#f5a3b5', l: '#6b4a35',
+  o: '#41703b', m: '#7cc25e', M: '#5e9e4b', L: '#a9de80',             // moss: outline, mid, dark, light
+  k: '#4b3226', l: '#6b4a35', n: '#3b2626',                            // base, feet, nose
+  e: '#2a1f2e', w: '#ffffff', E: '#7a68b8', p: '#f7a1b6',             // eyes (glint, sparkle) and blush
+  r: '#ff8fb1', y: '#ffd84a', W: '#fffaf2',                            // flowers
 };
 const MOSS = {
-  down: mirrorRows([
-    '....k...',
-    '..k.kbk.',
-    '..kbkbbk',
-    '.kbbbhgg',
-    'kbdbbgGg',
-    '.kbbbbbg',
-    'kbbbffff',
-    '.kbfffff',
-    'kbffewff',
-    '.kffeeff',
-    'kbfpffff',
-    '.kbffffn',
-    '..kbffff',
-    '...kkkkk',
-    '...kllk.',
-    '........',
-  ]),
-  up: mirrorRows([
-    '........',
-    '......gg',
-    '...k.kgG',
-    '..kbkbhg',
-    '.kbbhbgg',
-    '.kbbbgGg',
-    'kbdbggGg',
-    'kbbbgggg',
-    'kbbdbggg',
-    'kbbbbbgg',
-    'kbdbbbbb',
-    '.kbbbdbb',
-    '..kbbbbb',
-    '...kkkkk',
-    '...kllk.',
-    '........',
-  ]),
-  right: [
+  down: [
+    '.....oo..oo.....',
+    '...oorLooLmWo...',
+    '..omryrLmmWyWo..',
+    '.omLmrmmmLmmLmo.',
+    '.oLMmmLmmmMmMmo.',
+    'omMmmmmLmLmmmMmo',
+    'ommLmmLmmmmMmMmo',
+    'ommmwemmmmwemmmo',
+    '.omMeemmmmeeMmo.',
+    'oLmmeEmmmmeEmmmo',
+    'omppmmmmmmmmppmo',
+    '.ommmLmnnLmmmMo.',
+    '..ommmmMmmmMmo..',
+    '...okkkkkkkko...',
+    '....ll....ll....',
     '................',
-    '.....gg.........',
-    '..k.kgGgk.k.....',
-    '.kbkbhggbkbk....',
-    'kbbbbhbbbbbbk...',
-    'kbdbbbbbbbbfk...',
-    'kbbggbbbbbffffk.',
-    'kbgGgbbbbfffewk.',
-    'kbbggbbdbfffeefk',
-    'kbbbbbbbbbfpffnk',
-    'kbdbbbbbbbfffkk.',
-    '.kbbbbbbbbffk...',
-    '..kbbbbbbbbk....',
-    '...kkkkkkkk.....',
-    '....kllk.kllk...',
+  ],
+  up: [
+    '.....oo..oo.....',
+    '...oWmLooLroo...',
+    '..oWyWmmLryrmo..',
+    '.omLmmLmmmrmLmo.',
+    '.omMmMmmmLmmMLo.',
+    'omMmmmLmLmmmmMmo',
+    'omMmMmmmmLmmLmmo',
+    'ommmmmMmmmmmmmmo',
+    '.omMmmmmMmmmMmo.',
+    'ommmmmmmmLmmmmLo',
+    'ommmMmmmmmmmmmmo',
+    '.oMmmmLmmmLLmmo.',
+    '..omMmmmMmmmmo..',
+    '...okkkkkkkko...',
+    '....ll....ll....',
+    '................',
+  ],
+  right: [
+    '.....oo..oo.....',
+    '...oorLooLmWo...',
+    '..omryrLmmWyWo..',
+    '.omLmrmmmLmmLmo.',
+    '.oLMmmLmmmMmMmo.',
+    'omMmmmmLmLmmmMmo',
+    'ommLmmLmmmmMmMmo',
+    'ommmmMmmmmmwemmo',
+    '.omMmmmmmmmeemo.',
+    'oLmmLmmmmmmeEmmo',
+    'ommmmmmmmmppmmno',
+    '.ommmLmmmLmmmMo.',
+    '..ommmmMmmmMmo..',
+    '...okkkkkkkko...',
+    '......ll....ll..',
     '................',
   ],
 };
+// Where her eyes are in each view, as [x, y, width, height]; used to make the blink and happy faces.
+const MOSS_EYES = { down: [[4, 7, 2, 3], [10, 7, 2, 3]], right: [[11, 7, 2, 3]] };
+
+// Turns a Moss grid into a blinking face (a closed line) or a happy face (little ^ arches).
+function mossFace(rows, eyes, kind) {
+  const g = rows.map(r => [...r]);
+  const set = (x, y, c) => { if ('mMLewE'.includes(g[y][x])) g[y][x] = c; };   // never over outline or blush
+  for (const [x, y, w, h] of eyes) {
+    for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) g[y + j][x + i] = 'm';
+    if (kind === 'blink') { set(x, y + h - 1, 'e'); set(x + 1, y + h - 1, 'e'); }
+    else { const t = y + 1; set(x - 1, t, 'e'); set(x, t - 1, 'e'); set(x + 1, t - 1, 'e'); set(x + 2, t, 'e'); }
+  }
+  return g.map(r => r.join(''));
+}
 
 // Pip: a floaty puff with a sprout on top.
 const PIP_PAL = {
@@ -222,6 +239,9 @@ function makeArt(scene) {
     makeTex(scene, 'moss_' + d, 16, 16, p => p.grid(MOSS[d], MOSS_PAL));
     makeTex(scene, 'pip_' + d, 16, 16, p => p.grid(PIP[d], PIP_PAL));
   }
+  // Moss also gets a blink and a happy face for the down and side views.
+  for (const d of ['down', 'right']) for (const kind of ['blink', 'happy'])
+    makeTex(scene, `moss_${d}_${kind}`, 16, 16, p => p.grid(mossFace(MOSS[d], MOSS_EYES[d], kind), MOSS_PAL));
   makeTex(scene, 'lantern', 16, 16, p => p.grid(LANTERN_ROWS, LANTERN_PAL));
   makeTex(scene, 'lantern_off', 16, 16, p => p.grid(LANTERN_ROWS, LANTERN_OFF_PAL));
   makeTex(scene, 'shadow', 16, 6, p => {

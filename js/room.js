@@ -214,7 +214,8 @@ class RoomScene extends Phaser.Scene {
       const shadow = this.add.image(0, this.S * 0.36, 'shadow').setScale(scale * (who === 'pip' ? 0.8 : 1));
       const sprite = this.add.image(0, 0, `${who}_down`).setScale(scale).setOrigin(0.5, 0.55);
       const cont = this.add.container(this.tileX(pos.x), this.tileY(pos.y), [shadow, sprite]);
-      return { who, cont, sprite, shadow, hop: { v: 0 }, squash: { v: 0 } };
+      // mood: null, 'blink' or 'happy' (Moss only). blinkIn / idleMs time her blinks and idle hops.
+      return { who, cont, sprite, shadow, hop: { v: 0 }, squash: { v: 0 }, dir: 'down', mood: null, blinkIn: 1800, idleMs: 0 };
     };
     this.moss = make('moss', this.state.moss);
     this.pip = make('pip', this.state.pip);
@@ -226,12 +227,55 @@ class RoomScene extends Phaser.Scene {
   }
 
   face(ent, dir) {
-    ent.sprite.setTexture(`${ent.who}_${dir === 'left' ? 'right' : dir}`);
-    ent.sprite.setFlipX(dir === 'left');
+    ent.dir = dir;
+    this.showFace(ent);
+  }
+
+  // Picks the texture for a friend's direction, plus Moss's blink or happy face (none from behind).
+  showFace(ent) {
+    const d = ent.dir === 'left' ? 'right' : ent.dir;
+    const key = `${ent.who}_${d}` + (ent.mood && d !== 'up' ? '_' + ent.mood : '');
+    if (ent.sprite.texture.key !== key) ent.sprite.setTexture(key);
+    ent.sprite.setFlipX(ent.dir === 'left');
+  }
+
+  setMood(ent, mood) { ent.mood = mood; this.showFace(ent); }
+
+  // Moss blinks every few seconds, and when she stands still for a while she does a little happy hop.
+  mossIdle(ent, delta) {
+    ent.blinkIn -= delta;
+    if (ent.blinkIn <= 0) {
+      ent.blinkIn = 2200 + Math.random() * 2600;
+      if (!ent.mood) {
+        this.setMood(ent, 'blink');
+        this.time.delayedCall(130, () => { if (ent.mood === 'blink') this.setMood(ent, null); });
+      }
+    }
+    if (this.moving || this.busy || ent.hop.v > 0) { ent.idleMs = 0; return; }
+    ent.idleMs += delta;
+    if (ent.idleMs < 3600) return;
+    ent.idleMs = -Math.random() * 1800;            // so the hops don't feel like a metronome
+    this.setMood(ent, 'happy');
+    // crouch, hop up, land with a squash
+    this.tweens.add({ targets: ent.squash, v: 0.7, duration: 90, yoyo: true, ease: 'Quad.easeOut', onComplete: () => {
+      this.tweens.add({ targets: ent.hop, v: 0.13, duration: 170, yoyo: true, ease: 'Quad.easeOut', onComplete: () => {
+        ent.squash.v = 1;
+        this.tweens.add({ targets: ent.squash, v: 0, duration: 140, ease: 'Quad.easeOut' });
+        this.time.delayedCall(260, () => { if (ent.mood === 'happy') this.setMood(ent, null); });
+      } });
+    } });
+  }
+
+  // Stops an idle hop at once, so walking or bumping never fights with it.
+  calm(ent) {
+    this.tweens.killTweensOf(ent.hop); this.tweens.killTweensOf(ent.squash);
+    ent.hop.v = 0; ent.squash.v = 0; ent.idleMs = 0;
+    if (ent.mood === 'happy') ent.mood = null;
   }
 
   // Slides a friend to a square with a little hop and squash.
   walk(ent, pos, dir, { hop = 0.16, ms = STEP_MS } = {}) {
+    this.calm(ent);
     this.face(ent, dir);
     this.tweens.add({ targets: ent.cont, x: this.tileX(pos.x), y: this.tileY(pos.y), duration: ms, ease: 'Sine.easeInOut' });
     ent.hop.v = 0;
@@ -243,6 +287,7 @@ class RoomScene extends Phaser.Scene {
   }
 
   nudge(ent, dir) {
+    this.calm(ent);
     const d = DIRS[dir];
     const bx = this.tileX(this.state[ent.who].x), by = this.tileY(this.state[ent.who].y);
     this.tweens.add({ targets: ent.cont, x: bx + d.x * this.S * 0.14, y: by + d.y * this.S * 0.14, duration: 60, yoyo: true,
@@ -619,6 +664,7 @@ class RoomScene extends Phaser.Scene {
       ent.sprite.scaleX = (this.S / ART) * (1 + sq * 0.6) * (ent.sprite.flipX ? 1 : 1);
       ent.shadow.scaleX = (this.S / ART) * (ent.who === 'pip' ? 0.8 : 1) * (1 - ent.hop.v * 0.8 - float / this.S);
       ent.cont.setDepth(ent.cont.y + (ent.who === 'moss' ? 0.5 : 0));
+      if (ent.who === 'moss') this.mossIdle(ent, delta);
     }
     if (this.busy) return;
     // Keep walking while an arrow is held.

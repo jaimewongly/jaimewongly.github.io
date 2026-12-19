@@ -1,7 +1,7 @@
 # Moss & Pip
 
 A cozy little top-down puzzle adventure for the browser, made with [Phaser 3](https://phaser.io/).
-Moss the hedgehog and Pip the floaty puff have to bring the four festival lanterns home
+Moss the little moss bush and Pip the floaty puff have to bring the four festival lanterns home
 from the burrows under Willowby Glade. Pip follows in your footsteps, and every puzzle is
 about using that: swapping places, holding pressure plates, and splitting up where only one
 of you can go.
