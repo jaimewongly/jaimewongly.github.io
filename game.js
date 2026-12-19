@@ -16,7 +16,7 @@
     picker: $("picker"), play: $("play"), list: $("puzzleList"), back: $("backBtn"), logo: $("logo"),
     title: $("puzzleTitle"), by: $("puzzleBy"), board: $("board"), hearts: $("hearts"),
     controls: $("controls"), shuffle: $("shuffleBtn"), deselect: $("deselectBtn"), submit: $("submitBtn"),
-    end: $("endPanel"), endTitle: $("endTitle"), endText: $("endText"), endGrid: $("endGrid"),
+    end: $("endPanel"), reveal: $("reveal"), revealLabel: $("revealLabel"), revealTitle: $("revealTitle"), endTitle: $("endTitle"), endText: $("endText"), endGrid: $("endGrid"),
     share: $("shareBtn"), again: $("againBtn"), more: $("moreBtn"),
     toast: $("toast"), help: $("help"), helpBtn: $("helpBtn"), helpClose: $("helpClose"), helpOk: $("helpOk"),
     sound: $("soundBtn"), confetti: $("confetti"),
@@ -122,7 +122,7 @@
       const s = saves[puzzleKey(p)];
       const solved = s ? s.solved.filter((lv) => !(s.missed || []).includes(lv)) : [];
       let badge = '<span class="badge new">New!</span>';
-      if (s && s.result === "won") badge = '<span class="badge won">Solved 🎉</span>';
+      if (s && s.result === "won") badge = '<span class="badge won">Solved ✓</span>';
       else if (s && s.result === "lost") badge = '<span class="badge lost">Try again?</span>';
       else if (s && (s.guesses.length || s.solved.length)) badge = '<span class="badge going">Keep going</span>';
       const dots = [0, 1, 2, 3].map((lv) => `<b class="${solved.includes(lv) ? "on" + lv : ""}"></b>`).join("");
@@ -131,7 +131,8 @@
       card.innerHTML =
         `<span class="num">${dots}</span>` +
         `<span class="info"><span class="t"></span><span class="s"></span></span>${badge}`;
-      card.querySelector(".t").textContent = `#${i + 1} ${p.title}`;
+      // The title is a big hint, so it stays hidden until the puzzle is finished
+      card.querySelector(".t").textContent = s && s.result ? `#${i + 1} ${p.title}` : `Puzzle #${i + 1}`;
       card.querySelector(".s").textContent = `by ${p.by || "Jaime"}${p.date ? " · " + niceDate(p.date) : ""}`;
       card.addEventListener("click", () => openPuzzle(i));
       els.list.appendChild(card);
@@ -154,8 +155,7 @@
     els.picker.hidden = true;
     els.play.hidden = false;
     els.back.hidden = false;
-    els.title.textContent = p.title;
-    els.by.textContent = `Puzzle #${i + 1} · by ${p.by || "Jaime"}`;
+    showTitle(false);
     history.replaceState(null, "", "#" + (i + 1));
     renderBoard();
     renderHearts(false);
@@ -163,6 +163,16 @@
     if (current.state.result) showEnd(false); else els.end.hidden = true;
     els.controls.hidden = !!current.state.result;
     window.scrollTo(0, 0);
+  }
+
+  // While playing, only the puzzle's number shows; its real title is revealed at the end
+  function showTitle(reveal) {
+    const p = current.puzzle, n = current.index + 1, by = `by ${p.by || "Jaime"}`;
+    const done = !!current.state.result;
+    els.title.textContent = done ? p.title : `Puzzle #${n}`;
+    els.by.textContent = done ? `Puzzle #${n} · ${by}` : by;
+    els.title.classList.remove("unveil");
+    if (reveal) { void els.title.offsetWidth; els.title.classList.add("unveil"); }
   }
 
   function makeBar(lv, missed) {
@@ -425,6 +435,7 @@
   function finish(won) {
     els.controls.hidden = true;
     if (won) { sfx.win(); confetti(); } else sfx.lose();
+    showTitle(true);
     showEnd(true);
   }
 
@@ -436,6 +447,11 @@
     els.endText.textContent = won
       ? `You found all four groups with ${st.mistakes === 0 ? "no" : st.mistakes} mistake${st.mistakes === 1 ? "" : "s"}.`
       : "Out of hearts this time. Want another go?";
+    els.revealLabel.textContent = `✨ Puzzle #${current.index + 1} was called ✨`;
+    els.revealTitle.textContent = current.puzzle.title;
+    els.reveal.classList.remove("unveil");
+    void els.reveal.offsetWidth;
+    els.reveal.classList.add("unveil");
     els.endGrid.innerHTML = "";
     st.guesses.forEach((g) => {
       const row = document.createElement("div");
@@ -456,7 +472,8 @@
 
   function shareText() {
     const st = current.state;
-    const lines = [`Four's Company #${current.index + 1}: "${current.puzzle.title}"`];
+    // No title here: it would give the puzzle away to whoever you send it to
+    const lines = [`Four's Company, puzzle #${current.index + 1}`];
     st.guesses.forEach((g) => lines.push(g.map((lv) => LEVEL_EMOJI[lv]).join("")));
     lines.push(st.result === "won" ? `Solved with ${st.mistakes}/${MAX_MISTAKES} mistakes` : "Ran out of hearts!");
     lines.push(location.href.split("#")[0] + "#" + (current.index + 1));

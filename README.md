@@ -37,6 +37,8 @@ All the puzzles live in [`puzzles.json`](puzzles.json). To add one, copy a whole
 ```
 
 - List the groups **easiest first**; the order sets their colours.
+- The title stays hidden while someone plays (they just see "Puzzle #2"), and is revealed when
+  they finish, so it can be a fun hint-y name.
 - Each puzzle needs exactly 4 groups of 4 words, and no word can be used twice.
 - Words show in capitals whatever way you type them.
 - Then check it for typos:
@@ -67,4 +69,4 @@ then open http://localhost:8141.
 ## Credits
 
 - [Fredoka](https://fonts.google.com/specimen/Fredoka) font (SIL Open Font Licence), from Google Fonts.
-- Game design, look and puzzles by Jaime; "Fishy Business" is a guest puzzle by Claude.
+- Game design, look and puzzles by Jaime; puzzle #3 is a guest puzzle by Claude.
