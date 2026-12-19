@@ -477,11 +477,11 @@ body.board-bright .art .wash { opacity: 0.1; }
    rosy for matching numbers */
 /* selection highlights, chosen to show up on every cage colour (and on fabric):
    a soft violet-grey shade across the row and column, a lighter one in the 3x3 box,
-   a stronger tint with a pink ring on the selected square, and rosy for matching numbers */
+   a soft blue fill on the selected square (no outline), and rosy for matching numbers */
 .board .cell.line::before { background: rgba(92, 72, 150, 0.15); }
 .board .cell.inbox::before { background: rgba(92, 72, 150, 0.07); }
 body.no-rowcol .board .cell.line::before, body.no-rowcol .board .cell.inbox::before { background: none; }
-.board .cell.sel::before { background: rgba(255, 196, 70, 0.62); opacity: 1; box-shadow: inset 0 0 0 2.5px var(--lacquer); }
+.board .cell.sel::before { background: rgba(64, 146, 245, 0.5); opacity: 1; box-shadow: none; } /* soft blue: no ring, so only the cage gets the pink border */
 .board .cell.same::before { background: rgba(255, 110, 155, 0.4); }
 .board .cell.bad::before { background: rgba(229, 56, 59, 0.28); }
 
