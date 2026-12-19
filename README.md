@@ -1,0 +1,57 @@
+# Snack Snake
+
+A cute snake game for the browser, made with plain HTML, CSS and JavaScript.
+Guide a hungry little green snake around the garden, munch burgers, donuts, fries, hot dogs,
+pizza, cherries and cupcakes, and grow as long as you can without bumping into the fence
+or your own tail.
+
+**Play it here: https://jaimewongly.github.io/snake-game/**
+
+## How to play
+
+- **Computer:** arrow keys or WASD to steer. `P`, `Space` or `Esc` pauses, `M` turns sound on or off.
+- **Phone:** swipe anywhere on the garden, or tap the big arrow buttons under it.
+- After you press Play the snake waits for you, so start whenever you're ready.
+- Every snack is worth 1 point and makes the snake one square longer.
+- The game pauses by itself if you switch to another tab or app.
+
+## Modes
+
+- **Garden:** the classic. Fences all around.
+- **Wrap-around:** no fences! Go off one side and pop out on the other.
+- **Zoomies:** fences, and every snack makes the snake a little faster.
+
+Each mode keeps its own best score, saved in your browser. If you played the original version,
+your old high score carries over into Garden.
+
+## The original version
+
+My first version of this game (May 2025) is still here, just as it was:
+**https://jaimewongly.github.io/snake-game/classic/** (the code is in [`classic/`](classic/)).
+
+## How it's made
+
+- [`js/game.js`](js/game.js) runs the game. The snake moves one square at a time, but each frame
+  it's drawn sliding smoothly between squares, as lots of overlapping circles so it looks round
+  and gets thinner toward the tail. The head (eyes, blinks, cheeks, a tongue that flicks out, and
+  a wide-open mouth when a snack is right ahead) is drawn in code too.
+- [`js/art.js`](js/art.js) has the snacks. Each one is a small grid of letters, and every letter is
+  a colour from that snack's palette, so drawing a new snack is just typing a new grid.
+- Sounds (munch, oof, a little hooray for a new best) are made on the fly with the browser's
+  Web Audio synthesizer, so there are no audio files.
+- No build step: it's plain files served as a static site.
+
+## Running it locally
+
+Any static web server works, for example:
+
+```
+python -m http.server 8197
+```
+
+then open http://localhost:8197.
+
+## Credits
+
+- [Fredoka](https://fonts.google.com/specimen/Fredoka) font (SIL Open Font Licence), from Google Fonts.
+- The snake, snacks and garden are original drawings made in code.

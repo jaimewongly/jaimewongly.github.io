@@ -1,22 +1,96 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <link rel="icon" href="/snake-game/favicon.ico" />
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Snake Game</title>
-    <link rel="stylesheet" href="style.css" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cascadia+Mono:ital,wght@0,200..700;1,200..700&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-  <body>
-    <div id="game-container">
-      <canvas id="game-canvas" width="400" height="400"></canvas>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fef6e4">
+  <title>Snack Snake</title>
+  <meta name="description" content="A cute snake game. Guide a hungry little gecko-snake around the garden, munch burgers, donuts and pizza, and grow as long as you can.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='2' y='2' width='36' height='36' rx='9' fill='%2388b868'/%3E%3Cpath d='M6 30 Q14 22 20 26' stroke='%2358a83a' stroke-width='7' stroke-linecap='round' fill='none'/%3E%3Cellipse cx='25' cy='21' rx='10' ry='9' fill='%2358a83a'/%3E%3Ccircle cx='22' cy='17' r='3.4' fill='%23fff'/%3E%3Ccircle cx='30' cy='17' r='3.4' fill='%23fff'/%3E%3Ccircle cx='22.6' cy='17.4' r='1.8' fill='%232b2a33'/%3E%3Ccircle cx='30.6' cy='17.4' r='1.8' fill='%232b2a33'/%3E%3Ccircle cx='20' cy='24' r='1.8' fill='%23ff9db0'/%3E%3Ccircle cx='32' cy='24' r='1.8' fill='%23ff9db0'/%3E%3C/svg%3E">
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <h1 class="title"><span class="t1">Snack</span> <span class="t2">Snake</span></h1>
+      <div class="scores">
+        <div class="score-box"><span class="label">Score</span><span id="score">0</span></div>
+        <div class="score-box"><span class="label">Best</span><span id="best">0</span></div>
+      </div>
+    </header>
+
+    <div id="play-area" class="play-area">
+      <div id="board" class="board">
+        <canvas id="canvas" aria-label="Snake game board"></canvas>
+        <div id="hint" class="hint" hidden></div>
+
+        <div id="screen-start" class="overlay">
+          <div class="card">
+            <h2>Snack Snake</h2>
+            <p class="lead">Guide the hungry little snake around the garden. Every snack makes it longer. Don't bump into the fence or your own tail!</p>
+            <div class="modes" role="radiogroup" aria-label="Game mode">
+              <button class="mode" data-mode="garden" role="radio">
+                <span class="m-name">Garden</span><span class="m-desc">The classic. Fences all around.</span>
+              </button>
+              <button class="mode" data-mode="wrap" role="radio">
+                <span class="m-name">Wrap-around</span><span class="m-desc">No fences! Leave one side, pop out the other.</span>
+              </button>
+              <button class="mode" data-mode="zoomies" role="radio">
+                <span class="m-name">Zoomies</span><span class="m-desc">Every snack makes you a little faster.</span>
+              </button>
+            </div>
+            <button id="play" class="btn primary big">Play</button>
+            <p class="small keys-help">Arrow keys or WASD to steer, P or Space to pause.</p>
+            <p class="small touch-help">Swipe on the garden or use the arrows below.</p>
+            <p class="small"><a href="classic/">Play my original 2025 version</a></p>
+          </div>
+        </div>
+
+        <div id="screen-pause" class="overlay" hidden>
+          <div class="card">
+            <h2>Paused</h2>
+            <p class="lead">Taking a little snack break.</p>
+            <button id="resume" class="btn primary big">Keep going</button>
+            <button id="quit" class="btn">Main menu</button>
+          </div>
+        </div>
+
+        <div id="screen-over" class="overlay" hidden>
+          <div class="card">
+            <h2 id="over-title">Oof!</h2>
+            <p id="over-msg" class="lead"></p>
+            <div class="final">
+              <div><span class="label">Score</span><span id="final-score">0</span></div>
+              <div><span class="label">Best</span><span id="final-best">0</span></div>
+            </div>
+            <p id="over-snacks" class="snacks-eaten"></p>
+            <button id="again" class="btn primary big">Play again</button>
+            <button id="menu" class="btn">Change mode</button>
+          </div>
+        </div>
+      </div>
     </div>
-    <script type="module" src="script.js"></script>
-  </body>
+
+    <div class="bar">
+      <span id="mode-chip" class="chip">Garden</span>
+      <div class="actions">
+        <button id="pause" class="btn small" title="Pause (P)">Pause</button>
+        <button id="sound" class="btn small icon" title="Sound on/off (M)"></button>
+      </div>
+    </div>
+
+    <div id="dpad" class="dpad" aria-label="Arrow buttons">
+      <button class="pad up" data-dir="up" aria-label="Up"><span></span></button>
+      <button class="pad left" data-dir="left" aria-label="Left"><span></span></button>
+      <button class="pad right" data-dir="right" aria-label="Right"><span></span></button>
+      <button class="pad down" data-dir="down" aria-label="Down"><span></span></button>
+    </div>
+  </main>
+
+  <script src="js/art.js"></script>
+  <script src="js/game.js"></script>
+</body>
 </html>

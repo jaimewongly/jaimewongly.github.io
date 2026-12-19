@@ -1,0 +1,958 @@
+// Snack Snake, a cute snake game. Plain JavaScript, no libraries.
+(function () {
+  "use strict";
+
+  const COLS = 17;
+  const ROWS = 17;
+  const MODES = {
+    garden: { name: "Garden", walls: true, speed: 125, speedUp: false },
+    wrap: { name: "Wrap-around", walls: false, speed: 125, speedUp: false },
+    zoomies: { name: "Zoomies", walls: true, speed: 160, speedUp: true },
+  };
+  const FASTEST = 62; // ms per step, the top speed in Zoomies
+
+  const DIRS = {
+    up: { x: 0, y: -1 },
+    down: { x: 0, y: 1 },
+    left: { x: -1, y: 0 },
+    right: { x: 1, y: 0 },
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const canvas = $("canvas");
+  const ctx = canvas.getContext("2d");
+  const board = $("board");
+
+  // ---------- saved stuff ----------
+  const store = {
+    get(k, d) {
+      try {
+        const v = localStorage.getItem("snackSnake." + k);
+        return v === null ? d : JSON.parse(v);
+      } catch (e) {
+        return d;
+      }
+    },
+    set(k, v) {
+      try {
+        localStorage.setItem("snackSnake." + k, JSON.stringify(v));
+      } catch (e) {}
+    },
+  };
+  const best = store.get("best", { garden: 0, wrap: 0, zoomies: 0 });
+  // Bring over the high score from the original version of the game.
+  try {
+    const old = parseInt(localStorage.getItem("highScore"), 10);
+    if (old > (best.garden || 0)) best.garden = old;
+  } catch (e) {}
+
+  let mode = MODES[store.get("mode", "garden")] ? store.get("mode", "garden") : "garden";
+  let soundOn = store.get("sound", true);
+
+  // ---------- game state ----------
+  let state = "menu"; // menu | ready | playing | paused | dying | over
+  let snake, prevSnake, dir, prevDir, queue, food, score, stepMs, acc, eaten;
+  let deathTime = 0, deathReason = "", newBest = false, startBest = 0;
+  let particles = [];
+  let floaters = [];
+  let now = performance.now();
+
+  function resetGame() {
+    const cy = Math.floor(ROWS / 2);
+    snake = [
+      { x: 6, y: cy },
+      { x: 5, y: cy },
+      { x: 4, y: cy },
+    ];
+    prevSnake = snake.map((p) => ({ ...p }));
+    dir = DIRS.right;
+    prevDir = dir;
+    queue = [];
+    score = 0;
+    eaten = {};
+    newBest = false;
+    startBest = best[mode] || 0;
+    stepMs = MODES[mode].speed;
+    acc = 0;
+    particles = [];
+    floaters = [];
+    food = null;
+    placeFood();
+    updateScore();
+  }
+
+  function placeFood() {
+    const free = [];
+    for (let y = 0; y < ROWS; y++)
+      for (let x = 0; x < COLS; x++)
+        if (!snake.some((p) => p.x === x && p.y === y)) free.push({ x, y });
+    if (!free.length) {
+      food = null;
+      return false;
+    }
+    // Not straight on top of the last one's kind, so the snacks keep changing.
+    let kind;
+    do {
+      kind = Math.floor(Math.random() * SNACKS.length);
+    } while (SNACKS.length > 1 && food && kind === food.kind);
+    const spot = free[Math.floor(Math.random() * free.length)];
+    food = { x: spot.x, y: spot.y, kind, born: now };
+    return true;
+  }
+
+  // ---------- one step of the snake ----------
+  function step() {
+    while (queue.length) {
+      const d = queue.shift();
+      if (d.x !== -dir.x || d.y !== -dir.y) {
+        dir = d;
+        break;
+      }
+    }
+    const head = snake[0];
+    let nx = head.x + dir.x;
+    let ny = head.y + dir.y;
+    if (MODES[mode].walls) {
+      if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) return die("wall");
+    } else {
+      nx = (nx + COLS) % COLS;
+      ny = (ny + ROWS) % ROWS;
+    }
+    const eating = food && nx === food.x && ny === food.y;
+    // The tail moves out of the way this step, unless we're growing.
+    const body = eating ? snake : snake.slice(0, -1);
+    if (body.some((p) => p.x === nx && p.y === ny)) return die("self");
+
+    prevSnake = snake.map((p) => ({ ...p }));
+    prevDir = snake.length > 1 ? { x: snake[0].x - snake[1].x, y: snake[0].y - snake[1].y } : dir;
+    if (Math.abs(prevDir.x) > 1) prevDir = { x: -Math.sign(prevDir.x), y: 0 };
+    if (Math.abs(prevDir.y) > 1) prevDir = { x: 0, y: -Math.sign(prevDir.y) };
+    snake.unshift({ x: nx, y: ny });
+    if (eating) eat();
+    else snake.pop();
+  }
+
+  function eat() {
+    const s = SNACKS[food.kind];
+    score++;
+    eaten[s.name] = (eaten[s.name] || 0) + 1;
+    burst(food.x + 0.5, food.y + 0.5, s.crumbs, 12);
+    floaters.push({ x: food.x + 0.5, y: food.y + 0.2, text: "+1", t: now });
+    sfx.munch();
+    if (score > (best[mode] || 0)) {
+      if (!newBest && startBest > 0) floaters.push({ x: food.x + 0.5, y: food.y - 0.4, text: "New best!", t: now });
+      newBest = startBest > 0;
+      best[mode] = score;
+      store.set("best", best);
+    }
+    if (MODES[mode].speedUp) stepMs = Math.max(FASTEST, stepMs * 0.955);
+    updateScore(true);
+    if (!placeFood()) win();
+  }
+
+  function die(reason) {
+    deathReason = reason;
+    state = "dying";
+    deathTime = now;
+    acc = stepMs; // freeze the drawing on the last full position
+    board.classList.remove("shake");
+    void board.offsetWidth;
+    board.classList.add("shake");
+    sfx.oof();
+    if (navigator.vibrate) {
+      try { navigator.vibrate(60); } catch (e) {}
+    }
+  }
+
+  function win() {
+    deathReason = "full";
+    state = "dying";
+    deathTime = now;
+    acc = stepMs;
+  }
+
+  function showGameOver() {
+    state = "over";
+    const titles = ["Oof!", "Bonk!", "Whoops!", "Oh no!"];
+    let title = titles[Math.floor(Math.random() * titles.length)];
+    let msg = deathReason === "wall" ? "You bumped into the fence." : "You got tangled up in your own tail!";
+    if (deathReason === "full") {
+      title = "You did it!";
+      msg = "You filled the whole garden. That's one very full snake!";
+    }
+    if (newBest) {
+      title = "New best!";
+      msg = "Hooray! That's your highest score in " + MODES[mode].name + ".";
+      confetti();
+      sfx.hooray();
+    } else if (score === 0) {
+      msg += " Try steering toward the snack.";
+    }
+    $("over-title").textContent = title;
+    $("over-msg").textContent = msg;
+    $("final-score").textContent = score;
+    $("final-best").textContent = best[mode] || 0;
+    const list = $("over-snacks");
+    list.innerHTML = "";
+    for (const s of SNACKS) {
+      if (!eaten[s.name]) continue;
+      const img = document.createElement("img");
+      img.src = s.url;
+      img.alt = s.name;
+      img.title = s.name;
+      const x = document.createElement("span");
+      x.className = "x";
+      x.textContent = "\u00d7" + eaten[s.name];
+      list.append(img, x);
+    }
+    show("screen-over");
+    $("again").focus({ preventScroll: true });
+  }
+
+  // ---------- screens ----------
+  function show(id) {
+    for (const s of ["screen-start", "screen-pause", "screen-over"]) $(s).hidden = s !== id;
+    $("hint").hidden = state !== "ready";
+    const pb = $("pause");
+    pb.disabled = !(state === "playing" || state === "paused" || state === "ready");
+    pb.textContent = state === "paused" ? "Resume" : "Pause";
+  }
+
+  function openMenu() {
+    state = "menu";
+    resetGame();
+    markModes();
+    show("screen-start");
+    const on = document.querySelector(".mode.on");
+    if (on) on.focus({ preventScroll: true });
+  }
+
+  function startGame() {
+    sfx.unlock();
+    resetGame();
+    state = "ready";
+    $("hint").textContent = matchMedia("(pointer: coarse)").matches
+      ? "Swipe or tap an arrow to go!"
+      : "Press an arrow key to go!";
+    show(null);
+    sfx.start();
+  }
+
+  function pause() {
+    if (state !== "playing" && state !== "ready") return;
+    state = "paused";
+    show("screen-pause");
+    $("resume").focus({ preventScroll: true });
+    sfx.blip(440);
+  }
+
+  function resume() {
+    if (state !== "paused") return;
+    state = "playing";
+    show(null);
+    sfx.blip(660);
+  }
+
+  function markModes() {
+    document.querySelectorAll(".mode").forEach((b) => {
+      const on = b.dataset.mode === mode;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-checked", on);
+    });
+    document.body.dataset.mode = mode;
+    updateScore();
+  }
+
+  function updateScore(bump) {
+    $("score").textContent = score;
+    $("best").textContent = best[mode] || 0;
+    let chip = MODES[mode].name;
+    if (MODES[mode].speedUp && score > 0) chip += " \u00b7 speed \u00d7" + (MODES[mode].speed / stepMs).toFixed(1);
+    $("mode-chip").textContent = chip;
+    if (bump) {
+      for (const id of ["score", "best"]) {
+        const box = $(id).parentElement;
+        if (id === "best" && score !== best[mode]) continue;
+        box.classList.remove("bump");
+        void box.offsetWidth;
+        box.classList.add("bump");
+      }
+    }
+  }
+
+  // ---------- input ----------
+  function steer(name) {
+    const d = DIRS[name];
+    if (!d) return;
+    if (state === "ready") {
+      if (d.x === -dir.x && d.y === -dir.y) return; // can't start by going backwards
+      queue = [d];
+      state = "playing";
+      acc = stepMs * 0.6;
+      show(null);
+      return;
+    }
+    if (state !== "playing") return;
+    const last = queue.length ? queue[queue.length - 1] : dir;
+    if ((d.x === last.x && d.y === last.y) || (d.x === -last.x && d.y === -last.y)) return;
+    if (queue.length < 3) queue.push(d);
+  }
+
+  const KEYS = {
+    ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right",
+    w: "up", s: "down", a: "left", d: "right",
+    W: "up", S: "down", A: "left", D: "right",
+  };
+
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    const onButton = e.target && e.target.tagName === "BUTTON";
+    if (KEYS[k]) {
+      if (state === "menu" && k.startsWith("Arrow")) {
+        // Arrow keys move between the mode buttons on the menu.
+        const names = Object.keys(MODES);
+        const i = names.indexOf(mode);
+        const n = k === "ArrowUp" || k === "ArrowLeft" ? -1 : 1;
+        mode = names[(i + n + names.length) % names.length];
+        store.set("mode", mode);
+        markModes();
+        document.querySelector(".mode.on").focus({ preventScroll: true });
+        e.preventDefault();
+        return;
+      }
+      if (state === "ready" || state === "playing") {
+        steer(KEYS[k]);
+        e.preventDefault();
+      }
+      return;
+    }
+    if (k === "m" || k === "M") {
+      toggleSound();
+      return;
+    }
+    if (k === "p" || k === "P" || k === "Escape" || (k === " " && !onButton)) {
+      if (state === "playing") pause();
+      else if (state === "paused") resume();
+      else if (state === "ready" && k === " ") steer("right");
+      else if (state === "ready") pause();
+      if (k === " ") e.preventDefault();
+      return;
+    }
+    if (k === "Enter" && !onButton) {
+      if (state === "menu" || state === "over") startGame();
+      else if (state === "paused") resume();
+    }
+  });
+
+  // Swipe anywhere on the garden. A long swipe can chain turns.
+  let swipe = null;
+  const area = $("play-area");
+  area.addEventListener("pointerdown", (e) => {
+    if (state !== "playing" && state !== "ready") return;
+    swipe = { x: e.clientX, y: e.clientY, id: e.pointerId };
+  });
+  area.addEventListener("pointermove", (e) => {
+    if (!swipe || e.pointerId !== swipe.id) return;
+    const dx = e.clientX - swipe.x;
+    const dy = e.clientY - swipe.y;
+    const need = Math.max(18, board.clientWidth / 22);
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < need) return;
+    steer(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : dy > 0 ? "down" : "up");
+    swipe.x = e.clientX;
+    swipe.y = e.clientY;
+  });
+  const endSwipe = () => (swipe = null);
+  area.addEventListener("pointerup", endSwipe);
+  area.addEventListener("pointercancel", endSwipe);
+
+  // On-screen arrow buttons.
+  document.querySelectorAll(".pad").forEach((b) => {
+    b.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      b.classList.add("pressed");
+      sfx.unlock();
+      steer(b.dataset.dir);
+    });
+    const up = () => b.classList.remove("pressed");
+    b.addEventListener("pointerup", up);
+    b.addEventListener("pointerleave", up);
+    b.addEventListener("pointercancel", up);
+    b.addEventListener("contextmenu", (e) => e.preventDefault());
+  });
+
+  document.querySelectorAll(".mode").forEach((b) =>
+    b.addEventListener("click", () => {
+      if (mode === b.dataset.mode) {
+        startGame();
+        return;
+      }
+      mode = b.dataset.mode;
+      store.set("mode", mode);
+      markModes();
+      sfx.unlock();
+      sfx.blip(520);
+    })
+  );
+  $("play").addEventListener("click", startGame);
+  $("again").addEventListener("click", startGame);
+  $("menu").addEventListener("click", openMenu);
+  $("quit").addEventListener("click", openMenu);
+  $("resume").addEventListener("click", resume);
+  $("pause").addEventListener("click", () => (state === "paused" ? resume() : pause()));
+  $("sound").addEventListener("click", toggleSound);
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && state === "playing") pause();
+  });
+  window.addEventListener("blur", () => {
+    if (state === "playing") pause();
+  });
+
+  function toggleSound() {
+    soundOn = !soundOn;
+    store.set("sound", soundOn);
+    drawSoundButton();
+    if (soundOn) {
+      sfx.unlock();
+      sfx.blip(660);
+    }
+  }
+  function drawSoundButton() {
+    const b = $("sound");
+    b.textContent = soundOn ? "\u{1F50A}" : "\u{1F507}";
+    b.setAttribute("aria-label", soundOn ? "Sound is on" : "Sound is off");
+  }
+
+  // ---------- sound (made on the fly, no audio files) ----------
+  const sfx = (() => {
+    let ac = null;
+    function unlock() {
+      if (!ac) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        ac = new AC();
+      }
+      if (ac.state === "suspended") ac.resume();
+    }
+    function tone(freq, dur, opts = {}) {
+      if (!soundOn || !ac) return;
+      const t0 = ac.currentTime + (opts.delay || 0);
+      const o = ac.createOscillator();
+      const g = ac.createGain();
+      o.type = opts.type || "triangle";
+      o.frequency.setValueAtTime(freq, t0);
+      if (opts.to) o.frequency.exponentialRampToValueAtTime(opts.to, t0 + dur);
+      const v = opts.vol || 0.18;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(v, t0 + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g).connect(ac.destination);
+      o.start(t0);
+      o.stop(t0 + dur + 0.02);
+    }
+    function crunch(delay) {
+      if (!soundOn || !ac) return;
+      const t0 = ac.currentTime + delay;
+      const len = Math.floor(ac.sampleRate * 0.05);
+      const buf = ac.createBuffer(1, len, ac.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = ac.createBufferSource();
+      src.buffer = buf;
+      const f = ac.createBiquadFilter();
+      f.type = "bandpass";
+      f.frequency.value = 1800;
+      const g = ac.createGain();
+      g.gain.value = 0.25;
+      src.connect(f).connect(g).connect(ac.destination);
+      src.start(t0);
+    }
+    return {
+      unlock,
+      munch() {
+        const up = 1 + Math.min(score, 40) * 0.012; // a tiny bit higher as you grow
+        tone(380 * up, 0.07, { type: "square", to: 200 * up, vol: 0.08 });
+        crunch(0.01);
+        tone(330 * up, 0.07, { type: "square", to: 170 * up, vol: 0.07, delay: 0.09 });
+        crunch(0.1);
+      },
+      oof() {
+        tone(300, 0.32, { type: "triangle", to: 90, vol: 0.25 });
+        tone(150, 0.25, { type: "square", to: 70, vol: 0.06 });
+      },
+      hooray() {
+        [523, 659, 784, 1047].forEach((f, i) => tone(f, i === 3 ? 0.4 : 0.14, { delay: 0.12 + i * 0.11, vol: 0.16 }));
+        [659, 784, 1047, 1319].forEach((f, i) => tone(f, i === 3 ? 0.4 : 0.14, { delay: 0.12 + i * 0.11, vol: 0.07, type: "sine" }));
+      },
+      start() {
+        tone(523, 0.1, { vol: 0.12 });
+        tone(784, 0.16, { vol: 0.12, delay: 0.1 });
+      },
+      blip(f) {
+        tone(f, 0.08, { vol: 0.1 });
+      },
+    };
+  })();
+
+  // ---------- effects ----------
+  function burst(x, y, colors, n) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 2 + Math.random() * 4;
+      particles.push({
+        x, y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 2,
+        g: 9,
+        life: 0.5 + Math.random() * 0.3,
+        t: now,
+        size: 0.1 + Math.random() * 0.08,
+        color: colors[i % colors.length],
+      });
+    }
+  }
+  function confetti() {
+    const colors = ["#ff7f6b", "#ffd23f", "#6cc94a", "#5fd0f0", "#ff94bd", "#b48bff"];
+    for (let i = 0; i < 90; i++) {
+      particles.push({
+        x: Math.random() * COLS,
+        y: -1 - Math.random() * 4,
+        vx: (Math.random() - 0.5) * 2,
+        vy: 2 + Math.random() * 3,
+        g: 3,
+        life: 3 + Math.random(),
+        t: now,
+        size: 0.18 + Math.random() * 0.12,
+        color: colors[i % colors.length],
+        spin: Math.random() * 6,
+      });
+    }
+  }
+
+  // ---------- drawing ----------
+  let cell = 20;
+  let dpr = 1;
+  let grass = null;
+
+  function resize() {
+    const w = board.clientWidth;
+    dpr = Math.min(window.devicePixelRatio || 1, 3);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(board.clientHeight * dpr);
+    cell = canvas.width / COLS;
+    grass = drawGrass();
+  }
+
+  function drawGrass() {
+    const c = document.createElement("canvas");
+    c.width = canvas.width;
+    c.height = canvas.height;
+    const g = c.getContext("2d");
+    for (let y = 0; y < ROWS; y++)
+      for (let x = 0; x < COLS; x++) {
+        g.fillStyle = (x + y) % 2 ? "#86b965" : "#90c26f";
+        g.fillRect(Math.floor(x * cell), Math.floor(y * cell), Math.ceil(cell) + 1, Math.ceil(cell) + 1);
+      }
+    // A few little flowers and grass tufts, always in the same places.
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const petals = ["#ffffff", "#ffd0dc", "#fff2a8", "#d9ccff"];
+    for (let i = 0; i < 16; i++) {
+      const x = (Math.floor(rnd() * COLS) + 0.25 + rnd() * 0.5) * cell;
+      const y = (Math.floor(rnd() * ROWS) + 0.25 + rnd() * 0.5) * cell;
+      if (i % 2) {
+        g.strokeStyle = "rgba(60, 110, 40, 0.35)";
+        g.lineWidth = cell * 0.06;
+        g.lineCap = "round";
+        for (const dx of [-0.12, 0, 0.12]) {
+          g.beginPath();
+          g.moveTo(x + dx * cell, y + 0.1 * cell);
+          g.lineTo(x + dx * 1.6 * cell, y - 0.12 * cell);
+          g.stroke();
+        }
+        continue;
+      }
+      const r = cell * 0.08;
+      g.fillStyle = petals[i % petals.length];
+      g.globalAlpha = 0.8;
+      for (let p = 0; p < 5; p++) {
+        const a = (p / 5) * Math.PI * 2;
+        g.beginPath();
+        g.arc(x + Math.cos(a) * r * 1.4, y + Math.sin(a) * r * 1.4, r, 0, Math.PI * 2);
+        g.fill();
+      }
+      g.globalAlpha = 1;
+      g.fillStyle = "#ffc23f";
+      g.beginPath();
+      g.arc(x, y, r * 0.9, 0, Math.PI * 2);
+      g.fill();
+    }
+    return c;
+  }
+
+  // Where every segment is right now, sliding smoothly between grid squares.
+  function snakePoints(t) {
+    const pts = [];
+    for (let i = 0; i < snake.length; i++) {
+      const b = snake[i];
+      const a = prevSnake[i] || prevSnake[prevSnake.length - 1];
+      let dx = b.x - a.x;
+      let dy = b.y - a.y;
+      if (dx > 1) dx -= COLS;
+      if (dx < -1) dx += COLS;
+      if (dy > 1) dy -= ROWS;
+      if (dy < -1) dy += ROWS;
+      let p = { x: a.x + dx * t, y: a.y + dy * t };
+      if (i > 0) {
+        // Keep the body joined up when it's half way through a wrap-around.
+        const q = pts[i - 1];
+        while (p.x - q.x > COLS / 2) p.x -= COLS;
+        while (q.x - p.x > COLS / 2) p.x += COLS;
+        while (p.y - q.y > ROWS / 2) p.y -= ROWS;
+        while (q.y - p.y > ROWS / 2) p.y += ROWS;
+      }
+      pts.push(p);
+    }
+    return pts;
+  }
+
+  const GREEN = { body: "#6cc24a", edge: "#2f6b22", shine: "#a7e07e", spot: "#4f9e35" };
+  const GHOST = { body: "#f4f7ef", edge: "#b8c7b0", shine: "#ffffff", spot: "#dfe7da" };
+
+  function drawSnake(pts, ghostUpTo, ox, oy) {
+    const n = pts.length;
+    // Sample along the body so it looks like one smooth, round snake.
+    const samples = [];
+    for (let i = n - 1; i >= 0; i--) {
+      const p = pts[i];
+      const q = pts[i - 1];
+      const fromTail = n - 1 - i;
+      const steps = q ? 3 : 1;
+      for (let k = 0; k < steps; k++) {
+        const f = k / steps;
+        const x = q ? p.x + (q.x - p.x) * f : p.x;
+        const y = q ? p.y + (q.y - p.y) * f : p.y;
+        const along = fromTail + f;
+        const taper = Math.min(1, 0.55 + along * 0.13);
+        samples.push({ x: (x + 0.5 + ox) * cell, y: (y + 0.5 + oy) * cell, r: cell * 0.38 * taper, ghost: i < ghostUpTo });
+      }
+    }
+    const pass = (key, grow, dx, dy, scale) => {
+      for (const s of samples) {
+        ctx.fillStyle = (s.ghost ? GHOST : GREEN)[key];
+        ctx.beginPath();
+        ctx.arc(s.x + dx, s.y + dy, Math.max(0.5, s.r * scale + grow), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+    pass("edge", cell * 0.06, 0, 0, 1);
+    pass("body", 0, 0, 0, 1);
+    pass("shine", 0, -cell * 0.08, -cell * 0.1, 0.42);
+    // Little spots along the back.
+    for (let i = 2; i < n - 1; i += 2) {
+      const p = pts[i];
+      const q = pts[i - 1];
+      const ang = Math.atan2(q.y - p.y, q.x - p.x) + Math.PI / 2;
+      const side = (i / 2) % 2 ? 1 : -1;
+      ctx.fillStyle = (i < ghostUpTo ? GHOST : GREEN).spot;
+      ctx.beginPath();
+      ctx.arc(
+        (p.x + 0.5 + ox) * cell + Math.cos(ang) * cell * 0.15 * side,
+        (p.y + 0.5 + oy) * cell + Math.sin(ang) * cell * 0.15 * side,
+        cell * 0.075, 0, Math.PI * 2
+      );
+      ctx.fill();
+    }
+    drawHead(pts[0], state === "dying" || state === "over", ox, oy);
+  }
+
+  function angleOf(d) {
+    return Math.atan2(d.y, d.x);
+  }
+
+  function headAngle(t) {
+    const a = angleOf(prevDir);
+    let b = angleOf(actualDir());
+    let diff = b - a;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    const e = Math.min(1, t * 1.6);
+    return a + diff * e;
+  }
+  function actualDir() {
+    // The way the head really moved on the last step.
+    let dx = snake[0].x - prevSnake[0].x;
+    let dy = snake[0].y - prevSnake[0].y;
+    if (dx > 1) dx = -1; else if (dx < -1) dx = 1;
+    if (dy > 1) dy = -1; else if (dy < -1) dy = 1;
+    return dx || dy ? { x: dx, y: dy } : dir;
+  }
+
+  let blinkUntil = 0, nextBlink = 0, tongueUntil = 0, nextTongue = 0;
+
+  function drawHead(p, dead, ox, oy) {
+    const t = currentT();
+    const cx = (p.x + 0.5 + ox) * cell;
+    const cy = (p.y + 0.5 + oy) * cell;
+    const colors = dead ? GHOST : GREEN;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(headAngle(t));
+    const u = cell;
+
+    // Is a snack just ahead? Then open wide.
+    const hd = actualDir();
+    let hungry = false;
+    if (food && !dead) {
+      for (let k = 1; k <= 2; k++) {
+        let fx = snake[0].x + hd.x * k, fy = snake[0].y + hd.y * k;
+        if (!MODES[mode].walls) { fx = (fx + COLS) % COLS; fy = (fy + ROWS) % ROWS; }
+        if (fx === food.x && fy === food.y) hungry = true;
+      }
+    }
+
+    // tongue
+    if (!dead && !hungry && now < tongueUntil) {
+      ctx.strokeStyle = "#e8486a";
+      ctx.lineWidth = u * 0.06;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(u * 0.35, 0);
+      ctx.lineTo(u * 0.62, 0);
+      ctx.lineTo(u * 0.72, -u * 0.07);
+      ctx.moveTo(u * 0.62, 0);
+      ctx.lineTo(u * 0.72, u * 0.07);
+      ctx.stroke();
+    }
+
+    // head shape
+    ctx.fillStyle = colors.edge;
+    ctx.beginPath();
+    ctx.ellipse(u * 0.06, 0, u * 0.46, u * 0.47, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = colors.body;
+    ctx.beginPath();
+    ctx.ellipse(u * 0.06, 0, u * 0.4, u * 0.41, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = colors.shine;
+    ctx.globalAlpha = 0.6;
+    ctx.beginPath();
+    ctx.ellipse(-u * 0.04, -u * 0.06, u * 0.16, u * 0.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // cheeks
+    if (!dead) {
+      ctx.fillStyle = "rgba(255, 140, 160, 0.75)";
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.ellipse(u * 0.2, s * u * 0.27, u * 0.08, u * 0.06, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // mouth
+    if (hungry) {
+      ctx.fillStyle = "#8a2a3a";
+      ctx.beginPath();
+      ctx.ellipse(u * 0.36, 0, u * 0.11, u * 0.16, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ff8fa3";
+      ctx.beginPath();
+      ctx.ellipse(u * 0.38, u * 0.04, u * 0.06, u * 0.08, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.strokeStyle = dead ? "#9aa89a" : "#2f4a22";
+      ctx.lineWidth = u * 0.045;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      if (dead) {
+        ctx.moveTo(u * 0.34, -u * 0.08);
+        ctx.lineTo(u * 0.34, u * 0.08);
+      } else {
+        ctx.arc(u * 0.27, 0, u * 0.1, -Math.PI * 0.4, Math.PI * 0.4);
+      }
+      ctx.stroke();
+    }
+
+    // eyes, sitting up on top of the head like a little gecko
+    const blink = now < blinkUntil;
+    for (const s of [-1, 1]) {
+      const ex = u * 0.04, ey = s * u * 0.25;
+      ctx.fillStyle = colors.edge;
+      ctx.beginPath();
+      ctx.arc(ex, ey, u * 0.19, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(ex, ey, u * 0.145, 0, Math.PI * 2);
+      ctx.fill();
+      if (dead) {
+        ctx.strokeStyle = "#7a8a7a";
+        ctx.lineWidth = u * 0.045;
+        ctx.beginPath();
+        ctx.moveTo(ex - u * 0.06, ey - u * 0.06);
+        ctx.lineTo(ex + u * 0.06, ey + u * 0.06);
+        ctx.moveTo(ex + u * 0.06, ey - u * 0.06);
+        ctx.lineTo(ex - u * 0.06, ey + u * 0.06);
+        ctx.stroke();
+      } else if (blink) {
+        ctx.fillStyle = colors.body;
+        ctx.beginPath();
+        ctx.arc(ex, ey, u * 0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#2f4a22";
+        ctx.lineWidth = u * 0.04;
+        ctx.beginPath();
+        ctx.moveTo(ex - u * 0.08, ey);
+        ctx.lineTo(ex + u * 0.08, ey);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = "#2b2a33";
+        ctx.beginPath();
+        ctx.arc(ex + u * 0.05, ey, u * 0.085, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(ex + u * 0.075, ey - u * 0.035, u * 0.03, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawFood() {
+    if (!food) return;
+    const s = SNACKS[food.kind];
+    const age = (now - food.born) / 1000;
+    const pop = Math.min(1, age / 0.25);
+    const scale = pop < 1 ? 0.4 + 0.75 * Math.sin((pop * Math.PI) / 2) : 1;
+    const bob = Math.sin(now / 320) * cell * 0.04;
+    const cx = (food.x + 0.5) * cell;
+    const cy = (food.y + 0.5) * cell;
+    ctx.fillStyle = "rgba(40, 70, 30, 0.22)";
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + cell * 0.36, cell * 0.3 * scale, cell * 0.08 * scale, 0, 0, Math.PI * 2);
+    ctx.fill();
+    const fit = (cell * 0.86 * scale) / Math.max(s.w, s.h);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(s.canvas, cx - (s.w * fit) / 2, cy - (s.h * fit) / 2 + bob - cell * 0.04, s.w * fit, s.h * fit);
+    ctx.imageSmoothingEnabled = true;
+  }
+
+  function drawEffects() {
+    particles = particles.filter((p) => (now - p.t) / 1000 < p.life);
+    for (const p of particles) {
+      const a = (now - p.t) / 1000;
+      const x = p.x + p.vx * a;
+      const y = p.y + p.vy * a + 0.5 * p.g * a * a;
+      ctx.globalAlpha = Math.max(0, 1 - a / p.life);
+      ctx.fillStyle = p.color;
+      const sz = p.size * cell;
+      if (p.spin) {
+        ctx.save();
+        ctx.translate(x * cell, y * cell);
+        ctx.rotate(a * p.spin);
+        ctx.fillRect(-sz / 2, -sz / 4, sz, sz / 2);
+        ctx.restore();
+      } else {
+        ctx.fillRect(x * cell - sz / 2, y * cell - sz / 2, sz, sz);
+      }
+    }
+    ctx.globalAlpha = 1;
+    floaters = floaters.filter((f) => now - f.t < 900);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (const f of floaters) {
+      const a = (now - f.t) / 900;
+      ctx.globalAlpha = 1 - a * a;
+      const size = f.text.length > 3 ? cell * 0.55 : cell * 0.7;
+      ctx.font = "700 " + size + "px Fredoka, Trebuchet MS, sans-serif";
+      const x = Math.min(Math.max(f.x * cell, size * 2), canvas.width - size * 2);
+      const y = Math.max((f.y - a * 1.1) * cell, size);
+      ctx.lineWidth = cell * 0.12;
+      ctx.strokeStyle = "#ffffff";
+      ctx.strokeText(f.text, x, y);
+      ctx.fillStyle = "#e35d4a";
+      ctx.fillText(f.text, x, y);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function currentT() {
+    if (state === "playing") return Math.min(1, acc / stepMs);
+    if (state === "ready" || state === "menu") return 1;
+    return Math.min(1, acc / stepMs);
+  }
+
+  function render() {
+    if (!grass) return;
+    ctx.drawImage(grass, 0, 0);
+    drawFood();
+    const pts = snakePoints(currentT());
+    let ghostUpTo = 0;
+    if (state === "dying" || state === "over") {
+      const dur = Math.min(1.4, 0.35 + snake.length * 0.05);
+      const g = Math.max(0, ((now - deathTime) / 1000 - 0.35) / dur);
+      ghostUpTo = Math.min(snake.length, Math.ceil(g * snake.length));
+    }
+    if (MODES[mode].walls) {
+      drawSnake(pts, ghostUpTo, 0, 0);
+    } else {
+      // In wrap-around, draw the snake again on the far side while it's crossing an edge.
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const p of pts) {
+        minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+        minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+      }
+      for (const ox of [-COLS, 0, COLS])
+        for (const oy of [-ROWS, 0, ROWS]) {
+          if (maxX + ox < -1 || minX + ox > COLS) continue;
+          if (maxY + oy < -1 || minY + oy > ROWS) continue;
+          drawSnake(pts, ghostUpTo, ox, oy);
+        }
+    }
+    drawEffects();
+  }
+
+  // ---------- main loop ----------
+  function frame(time) {
+    const dt = Math.min(100, time - now);
+    now = time;
+    if (now > nextBlink) {
+      blinkUntil = now + 130;
+      nextBlink = now + 2200 + Math.random() * 3000;
+    }
+    if (now > nextTongue) {
+      tongueUntil = now + 260;
+      nextTongue = now + 1800 + Math.random() * 2500;
+    }
+    if (state === "playing") {
+      acc += dt;
+      while (acc >= stepMs && state === "playing") {
+        acc -= stepMs;
+        step();
+      }
+    } else if (state === "dying") {
+      const dur = Math.min(1.4, 0.35 + snake.length * 0.05);
+      if ((now - deathTime) / 1000 > 0.35 + dur + 0.35) showGameOver();
+    }
+    render();
+    requestAnimationFrame(frame);
+  }
+
+  new ResizeObserver(resize).observe(board);
+  resize();
+  drawSoundButton();
+  openMenu();
+  requestAnimationFrame(frame);
+
+  // For testing in the browser console.
+  window.snackSnake = {
+    get state() { return state; },
+    get snake() { return snake; },
+    get food() { return food; },
+    get score() { return score; },
+  };
+})();
