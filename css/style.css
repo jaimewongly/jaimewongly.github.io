@@ -76,6 +76,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border-radius: 999px; box-shadow: 0 4px 0 #cf5b3b; }
 .pill:active { transform: translateY(2px); box-shadow: 0 2px 0 #cf5b3b; }
 .pill.ghost { background: #fff; color: var(--ink); box-shadow: 0 4px 0 #e5d6b8; }
+/* finger-sized (44px) */
+.tab, .pill { min-height: 44px; }
 
 /* ---------- play ---------- */
 .play-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
