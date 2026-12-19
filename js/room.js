@@ -404,8 +404,8 @@ class RoomScene extends Phaser.Scene {
     const bar = this.add.graphics().setDepth(7000);
     bar.fillStyle(hex(THEME.card), 0.92).fillRoundedRect(8, 8, w - 16, 40, 14);
     this.add.existing(bar);
-    const title = this.isGlade ? this.def.name : `${this.roomId}. ${this.def.name}`;
-    addText(this, 22, 28, title, w < 420 ? 16 : 19, THEME.ink, { fontStyle: '600' }).setOrigin(0, 0.5).setDepth(7001);
+    const title = this.isGlade || w < 480 ? this.def.name : `${this.roomId}. ${this.def.name}`;
+    const titleText = addText(this, 20, 28, title, w < 480 ? 15 : 19, THEME.ink, { fontStyle: '600' }).setOrigin(0, 0.5).setDepth(7001);
     const btns = [];
     btns.push({ label: Sfx.muted ? 'Sound off' : 'Sound on', w: 86, fn: (b) => { Sfx.setMuted(!Sfx.muted); b.label.setText(small ? (Sfx.muted ? '♪ off' : '♪ on') : (Sfx.muted ? 'Sound off' : 'Sound on')); Sfx.click(); } });
     if (!this.isGlade) {
@@ -426,7 +426,7 @@ class RoomScene extends Phaser.Scene {
     const scale = this.S / ART;
     const hudScale = Math.min(1.6, 26 / ART);
     if (!this.isGlade) {
-      this.hudLantern = this.add.image(x - 4, 27, 'lantern_off').setScale(hudScale).setDepth(7001);
+      this.hudLantern = this.add.image(small ? titleText.x + titleText.width + 14 : x - 4, 27, 'lantern_off').setScale(hudScale).setDepth(7001);
     } else {
       addText(this, x + 10, 28, `${Save.done}/4`, 17, THEME.ink, { fontStyle: '600' }).setOrigin(1, 0.5).setDepth(7001);
       this.add.image(x - 30, 27, 'lantern').setScale(hudScale).setDepth(7001);
