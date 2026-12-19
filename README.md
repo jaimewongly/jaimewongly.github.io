@@ -1,7 +1,7 @@
 # Moss & Pip
 
 A cozy little top-down puzzle adventure for the browser, made with [Phaser 3](https://phaser.io/).
-Moss the little moss bush and Pip the floaty little chestnut have to bring the four festival lanterns home
+Moss the little moss shrub and Pip the floaty little chestnut have to bring the four festival lanterns home
 from the burrows under Willowby Glade. Pip follows in your footsteps, and every puzzle is
 about using that: swapping places, holding pressure plates, and splitting up where only one
 of you can go.
@@ -16,7 +16,7 @@ of you can go.
 - **Swap**: walk into Pip to trade places.
 - **Stay / Come**: Space (or the Stay button) tells Pip to hold its spot, and again to call Pip back.
 - **R** restarts a room, **Esc** goes back to the glade.
-- Pip can float over water. Moss is a thick little moss bush, so thorns can't poke her (but Pip won't touch them).
+- Pip can float over water. Moss is a thick little moss shrub, so thorns can't poke her (but Pip won't touch them).
 - A plate holds its gate open only while someone stands on it. The Twin Gate needs both plates at once.
 - Bring the lantern back to the round green door, with Pip beside you, to finish a room.
 

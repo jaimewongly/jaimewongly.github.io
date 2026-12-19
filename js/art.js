@@ -45,8 +45,8 @@ function mirrorRows(halves) {
 
 // ---------- The friends ----------
 
-// Moss: a little round bush creature. Only her eyes, nose and blush peek out of the moss,
-// with two tiny flowers on top. (Jaime's pick, "Little bush".)
+// Moss: a little round shrub creature. Only her eyes, nose and blush peek out of the moss,
+// with two tiny flowers on top. (Jaime's pick, "Little bush", now called a shrub.)
 const MOSS_PAL = {
   o: '#41703b', m: '#7cc25e', M: '#5e9e4b', L: '#a9de80',             // moss: outline, mid, dark, light
   k: '#4b3226', l: '#6b4a35', n: '#3b2626',                            // base, feet, nose
