@@ -1,6 +1,10 @@
 # Sock Drawer
 
-A cozy Norinori logic puzzle. Help Tumble the raccoon sort the laundry:
+A cozy Norinori logic puzzle. Help Tumble the raccoon sort the laundry.
+
+**Play it here: https://jaimewongly.github.io/sock-drawer/**
+
+The rules:
 
 - every drawer gets exactly **2 socks**
 - every sock sits right **next to its partner** (a pair)
