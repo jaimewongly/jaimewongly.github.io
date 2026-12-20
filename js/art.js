@@ -53,7 +53,7 @@ window.ART = (() => {
     }
     return d + "Z";
   };
-  const nose = star(20, 22.6, 4.2, 2.3);
+  const nose = star(20, 21.4, 3.9, 2.1);
   const MOLE_SLEEP = "M5.5 34 C4.5 20 10.5 8.5 20 8.5 C29.5 8.5 35.5 20 34.5 34 Z";
   const MOLE_PUFF = "M5.5 34 C2 31 1.8 23.5 6.6 21 C8.6 13 13.6 8.5 20 8.5 C26.4 8.5 31.4 13 33.4 21 C38.2 23.5 38 31 34.5 34 Z";
   const mole = (awake) => `
@@ -68,10 +68,10 @@ window.ART = (() => {
    ? `<ellipse cx="9" cy="25.5" rx="3.6" ry="2.6" fill="${BLUSH}"/><ellipse cx="31" cy="25.5" rx="3.6" ry="2.6" fill="${BLUSH}"/>
       <circle cx="14.6" cy="18" r="1.9" fill="${O}"/><circle cx="25.4" cy="18" r="1.9" fill="${O}"/>
       <path d="M11.8 13.6 L16.2 15.2 M28.2 13.6 L23.8 15.2" stroke="${O}" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M17.8 29.2 C18.8 27.8 21.2 27.8 22.2 29.2" fill="none" stroke="${O}" stroke-width="1.6" stroke-linecap="round"/>`
+      <path d="M17.8 29.8 C18.8 28.4 21.2 28.4 22.2 29.8" fill="none" stroke="${O}" stroke-width="1.6" stroke-linecap="round"/>`
    : `<ellipse cx="11" cy="23" rx="2.8" ry="1.9" fill="${BLUSH}"/><ellipse cx="29" cy="23" rx="2.8" ry="1.9" fill="${BLUSH}"/>
       <path d="M12.4 17.6 C13.6 19.6 16 19.6 17.2 17.6 M22.8 17.6 C24 19.6 26.4 19.6 27.6 17.6" fill="none" stroke="${O}" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M17.8 27.4 C19 29 21 29 22.2 27.4" fill="none" stroke="${O}" stroke-width="1.5" stroke-linecap="round"/>`}
+      <path d="M17.8 28.4 C19 30 21 30 22.2 28.4" fill="none" stroke="${O}" stroke-width="1.5" stroke-linecap="round"/>`}
  <path class="m-nose" d="${nose}" fill="${NOSE}" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>
 </svg>`;
 
