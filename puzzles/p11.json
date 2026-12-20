@@ -1,0 +1,138 @@
+{
+ "id": "p11",
+ "title": "Tea Cosy",
+ "level": "Gentle",
+ "grid": [
+  "WOE#TOPIC",
+  "A#M###I#L",
+  "THUMB#ZOO",
+  "E###O#Z#C",
+  "RIVERBANK",
+  "F#I#E###W",
+  "APT#DITTO",
+  "L#A###W#R",
+  "LILAC#OAK"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "WOE",
+   "clue": "Owe in a mess? Sorrow! (3)",
+   "def": "Sorrow",
+   "type": "anagram",
+   "wp": "ana[in a mess](Owe)"
+  },
+  "1D": {
+   "answer": "WATERFALL",
+   "clue": "Drink and autumn for a cascade (9)",
+   "def": "cascade",
+   "type": "charade",
+   "wp": "{Drink=WATER} + {autumn=FALL}"
+  },
+  "2D": {
+   "answer": "EMU",
+   "clue": "Big bird found in the museum (3)",
+   "def": "Big bird",
+   "type": "hidden",
+   "wp": "hid[found in](the museum)"
+  },
+  "3A": {
+   "answer": "TOPIC",
+   "clue": "Stop icing, hiding the subject (5)",
+   "def": "the subject",
+   "type": "hidden",
+   "wp": "hid[hiding](Stop icing)"
+  },
+  "4D": {
+   "answer": "PIZZA",
+   "clue": "Pie with toppings, a takeout favourite (5)",
+   "def": "Pie with toppings",
+   "type": "double",
+   "wp": "dd",
+   "def2": "a takeout favourite"
+  },
+  "5D": {
+   "answer": "CLOCKWORK",
+   "clue": "Timepiece and job for a wind-up mechanism (9)",
+   "def": "wind-up mechanism",
+   "type": "charade",
+   "wp": "{Timepiece=CLOCK} + {job=WORK}"
+  },
+  "6A": {
+   "answer": "THUMB",
+   "clue": "Digit to flick through (5)",
+   "def": "Digit",
+   "type": "double",
+   "wp": "dd",
+   "def2": "flick through",
+   "note": "You thumb through a book when you flick through its pages."
+  },
+  "7D": {
+   "answer": "BORED",
+   "clue": "Drilled and fed up (5)",
+   "def": "Drilled",
+   "type": "double",
+   "wp": "dd",
+   "def2": "fed up"
+  },
+  "8A": {
+   "answer": "ZOO",
+   "clue": "Chaotic scene or animal park (3)",
+   "def": "Chaotic scene",
+   "type": "double",
+   "wp": "dd",
+   "def2": "animal park",
+   "note": "'It's a zoo in here!' means it's chaos."
+  },
+  "9A": {
+   "answer": "RIVERBANK",
+   "clue": "Waterside: brave rink, in a spin (9)",
+   "def": "Waterside",
+   "type": "anagram",
+   "wp": "ana[in a spin](brave rink)"
+  },
+  "10D": {
+   "answer": "VITAL",
+   "clue": "Essential and lively (5)",
+   "def": "Essential",
+   "type": "double",
+   "wp": "dd",
+   "def2": "lively"
+  },
+  "11A": {
+   "answer": "APT",
+   "clue": "Broken tap fitting (3)",
+   "def": "fitting",
+   "type": "anagram",
+   "wp": "ana[Broken](tap)"
+  },
+  "12A": {
+   "answer": "DITTO",
+   "clue": "Some credit to you? Same here! (5)",
+   "def": "Same here",
+   "type": "hidden",
+   "wp": "hid[Some](credit to you)"
+  },
+  "13D": {
+   "answer": "TWO",
+   "clue": "A couple also, they say (3)",
+   "def": "A couple",
+   "type": "homophone",
+   "wp": "snd[they say]({also=TOO} > TWO)"
+  },
+  "14A": {
+   "answer": "LILAC",
+   "clue": "Some broccoli lacks a purple flower (5)",
+   "def": "a purple flower",
+   "type": "hidden",
+   "wp": "hid[Some](broccoli lacks)"
+  },
+  "15A": {
+   "answer": "OAK",
+   "clue": "Tree hidden in cocoa kettle (3)",
+   "def": "Tree",
+   "type": "hidden",
+   "wp": "hid[hidden in](cocoa kettle)"
+  }
+ },
+ "blurb": "Wrapped up warm: hidden words, double meanings and no abbreviations at all."
+}

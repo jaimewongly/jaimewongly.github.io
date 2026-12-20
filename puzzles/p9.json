@@ -1,0 +1,196 @@
+{
+ "id": "p9",
+ "title": "Cream Tea",
+ "level": "Medium",
+ "grid": [
+  "ICEBERG#NAB",
+  "N#B#A#R#A#O",
+  "SOBER#EXTRA",
+  "T###T#E#U##",
+  "EGG#HUNDRED",
+  "A#A#####A#I",
+  "DELIVER#LOG",
+  "##L#I#O###I",
+  "DREAD#UPSET",
+  "A#R#E#T#E#A",
+  "MAY#OVERALL"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "ICEBERG",
+   "clue": "Lettuce, or danger to ships (7)",
+   "def": "Lettuce",
+   "type": "double",
+   "wp": "dd",
+   "def2": "danger to ships"
+  },
+  "1D": {
+   "answer": "INSTEAD",
+   "clue": "Stained, in a mess, as an alternative (7)",
+   "def": "as an alternative",
+   "type": "anagram",
+   "wp": "ana[in a mess](Stained)"
+  },
+  "2D": {
+   "answer": "EBB",
+   "clue": "Decline found in web browser (3)",
+   "def": "Decline",
+   "type": "hidden",
+   "wp": "hid[found in](web browser)"
+  },
+  "3D": {
+   "answer": "EARTH",
+   "clue": "Headless fireplace gives soil (5)",
+   "def": "soil",
+   "type": "deletion",
+   "wp": "dfirst[Headless]({fireplace=HEARTH})",
+   "note": "The hearth is the floor of the fireplace."
+  },
+  "4D": {
+   "answer": "GREEN",
+   "clue": "Envious and new to the job (5)",
+   "def": "Envious",
+   "type": "double",
+   "wp": "dd",
+   "def2": "new to the job"
+  },
+  "5A": {
+   "answer": "NAB",
+   "clue": "Ban turned round to catch (3)",
+   "def": "catch",
+   "type": "reversal",
+   "wp": "rev[turned round]({Ban=BAN})"
+  },
+  "5D": {
+   "answer": "NATURAL",
+   "clue": "An ultra, out of order, is normal (7)",
+   "def": "normal",
+   "type": "anagram",
+   "wp": "ana[out of order](An ultra)"
+  },
+  "6D": {
+   "answer": "BOA",
+   "clue": "Snake or feather scarf (3)",
+   "def": "Snake",
+   "type": "double",
+   "wp": "dd",
+   "def2": "feather scarf"
+  },
+  "7A": {
+   "answer": "SOBER",
+   "clue": "Solemn robes, rearranged (5)",
+   "def": "Solemn",
+   "type": "anagram",
+   "wp": "ana[rearranged](robes)"
+  },
+  "8A": {
+   "answer": "EXTRA",
+   "clue": "Bonus hidden in next race (5)",
+   "def": "Bonus",
+   "type": "hidden",
+   "wp": "hid[hidden in](next race)"
+  },
+  "9A": {
+   "answer": "EGG",
+   "clue": "Nutmeg grater hiding something to poach (3)",
+   "def": "something to poach",
+   "type": "hidden",
+   "wp": "hid[hiding](Nutmeg grater)"
+  },
+  "10D": {
+   "answer": "GALLERY",
+   "clue": "Art space: allergy, all over the place (7)",
+   "def": "Art space",
+   "type": "anagram",
+   "wp": "ana[all over the place](allergy)"
+  },
+  "11A": {
+   "answer": "HUNDRED",
+   "clue": "Ten tens: hot, then under, tangled, then daughter (7)",
+   "def": "Ten tens",
+   "type": "charade",
+   "wp": "{hot:H} + ana[tangled](under) + {daughter:D}",
+   "note": "Two steps: H, then UNDER rearranged to UNDRE, then D."
+  },
+  "12D": {
+   "answer": "DIGITAL",
+   "clue": "Dig tail, dancing? It's electronic (7)",
+   "def": "electronic",
+   "type": "anagram",
+   "wp": "ana[dancing](Dig tail)"
+  },
+  "13A": {
+   "answer": "DELIVER",
+   "clue": "Diver keeping the Spanish to hand over (7)",
+   "def": "hand over",
+   "type": "container",
+   "wp": "out[keeping]({Diver=DIVER}, {the Spanish:EL})"
+  },
+  "14D": {
+   "answer": "VIDEO",
+   "clue": "Film I dove badly (5)",
+   "def": "Film",
+   "type": "anagram",
+   "wp": "ana[badly](I dove)"
+  },
+  "15D": {
+   "answer": "ROUTE",
+   "clue": "Wandering outer path (5)",
+   "def": "path",
+   "type": "anagram",
+   "wp": "ana[Wandering](outer)"
+  },
+  "16A": {
+   "answer": "LOG",
+   "clue": "Record or firewood (3)",
+   "def": "Record",
+   "type": "double",
+   "wp": "dd",
+   "def2": "firewood"
+  },
+  "17A": {
+   "answer": "DREAD",
+   "clue": "Dad holding concerning fear (5)",
+   "def": "fear",
+   "type": "container",
+   "wp": "out[holding]({Dad=DAD}, {concerning:RE})"
+  },
+  "17D": {
+   "answer": "DAM",
+   "clue": "Beaver's wall: angry, going up (3)",
+   "def": "Beaver's wall",
+   "type": "reversal",
+   "wp": "rev[going up]({angry=MAD})",
+   "note": "Beavers build dams across streams."
+  },
+  "18A": {
+   "answer": "UPSET",
+   "clue": "Knock over some teacup settings (5)",
+   "def": "Knock over",
+   "type": "hidden",
+   "wp": "hid[some](teacup settings)"
+  },
+  "19D": {
+   "answer": "SEA",
+   "clue": "Look, we hear, at the ocean (3)",
+   "def": "ocean",
+   "type": "homophone",
+   "wp": "snd[we hear]({Look=SEE} > SEA)"
+  },
+  "20A": {
+   "answer": "MAY",
+   "clue": "Might some grandma yawn? (3)",
+   "def": "Might",
+   "type": "hidden",
+   "wp": "hid[some](grandma yawn)"
+  },
+  "21A": {
+   "answer": "OVERALL",
+   "clue": "Finished everything, on the whole (7)",
+   "def": "on the whole",
+   "type": "charade",
+   "wp": "{Finished=OVER} + {everything=ALL}"
+  }
+ },
+ "blurb": "A richer spread: containers, reversals and a few two-step treats."
+}

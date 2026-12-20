@@ -638,7 +638,7 @@ def remove_run(words, run):
 # ---------------------------------------------------------------- main
 def main():
     show = "--answers" in sys.argv
-    files = sorted((ROOT / "puzzles").glob("*.json"))
+    files = sorted((ROOT / "puzzles").glob("*.json"), key=lambda p: int(re.sub(r"\D", "", p.stem) or 0))
     out, allerrs, seen = [], [], {}
     md = []
     for f in files:

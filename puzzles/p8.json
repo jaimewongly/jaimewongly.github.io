@@ -1,0 +1,138 @@
+{
+ "id": "p8",
+ "title": "Milk First",
+ "level": "Gentle",
+ "grid": [
+  "BEG#ATTIC",
+  "R#A###W#A",
+  "INPUT#AIR",
+  "L###U#N#E",
+  "LIMELIGHT",
+  "I#O#I###A",
+  "ANT#PLANK",
+  "N#T###G#E",
+  "TOOTH#OUR"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "BEG",
+   "clue": "Plead to be good (3)",
+   "def": "Plead",
+   "type": "charade",
+   "wp": "{be=BE} + {good:G}"
+  },
+  "1D": {
+   "answer": "BRILLIANT",
+   "clue": "Super train bill, all over the place (9)",
+   "def": "Super",
+   "type": "anagram",
+   "wp": "ana[all over the place](train bill)"
+  },
+  "2D": {
+   "answer": "GAP",
+   "clue": "Space found in big apple (3)",
+   "def": "Space",
+   "type": "hidden",
+   "wp": "hid[found in](big apple)"
+  },
+  "3A": {
+   "answer": "ATTIC",
+   "clue": "Loft, part of that ticket (5)",
+   "def": "Loft",
+   "type": "hidden",
+   "wp": "hid[part of](that ticket)"
+  },
+  "4D": {
+   "answer": "TWANG",
+   "clue": "Guitar sound or accent (5)",
+   "def": "Guitar sound",
+   "type": "double",
+   "wp": "dd",
+   "def2": "accent"
+  },
+  "5D": {
+   "answer": "CARETAKER",
+   "clue": "Rake, crate, sorted for the janitor (9)",
+   "def": "janitor",
+   "type": "anagram",
+   "wp": "ana[sorted](Rake crate)"
+  },
+  "6A": {
+   "answer": "INPUT",
+   "clue": "Contribution in place (5)",
+   "def": "Contribution",
+   "type": "charade",
+   "wp": "{in=IN} + {place=PUT}"
+  },
+  "7D": {
+   "answer": "TULIP",
+   "clue": "Spring flower lit up, arranged (5)",
+   "def": "Spring flower",
+   "type": "anagram",
+   "wp": "ana[arranged](lit up)"
+  },
+  "8A": {
+   "answer": "AIR",
+   "clue": "Broadcast tune (3)",
+   "def": "Broadcast",
+   "type": "double",
+   "wp": "dd",
+   "def2": "tune"
+  },
+  "9A": {
+   "answer": "LIMELIGHT",
+   "clue": "Green fruit, then lamp, for the spotlight (9)",
+   "def": "spotlight",
+   "type": "charade",
+   "wp": "{Green fruit=LIME} + {lamp=LIGHT}"
+  },
+  "10D": {
+   "answer": "MOTTO",
+   "clue": "Saying hidden in living room ottoman (5)",
+   "def": "Saying",
+   "type": "hidden",
+   "wp": "hid[hidden in](living room ottoman)",
+   "note": "An ottoman is a padded footstool."
+  },
+  "11A": {
+   "answer": "ANT",
+   "clue": "Insect found in pecan tart (3)",
+   "def": "Insect",
+   "type": "hidden",
+   "wp": "hid[found in](pecan tart)"
+  },
+  "12A": {
+   "answer": "PLANK",
+   "clue": "Board or tough exercise (5)",
+   "def": "Board",
+   "type": "double",
+   "wp": "dd",
+   "def2": "tough exercise"
+  },
+  "13D": {
+   "answer": "AGO",
+   "clue": "A turn, in the past (3)",
+   "def": "in the past",
+   "type": "charade",
+   "wp": "{A=A} + {turn=GO}",
+   "note": "Your go is your turn, as in a board game."
+  },
+  "14A": {
+   "answer": "TOOTH",
+   "clue": "Oh, tot, upset with a molar (5)",
+   "def": "molar",
+   "type": "anagram",
+   "wp": "ana[upset](Oh tot)",
+   "note": "A molar is one of your back teeth. Poor teething tot!"
+  },
+  "15A": {
+   "answer": "OUR",
+   "clue": "Hour, they say, belonging to us (3)",
+   "def": "belonging to us",
+   "type": "homophone",
+   "wp": "snd[they say]({Hour=HOUR} > OUR)",
+   "note": "The H in hour is silent."
+  }
+ },
+ "blurb": "A cosy cup: hidden words, anagrams and a sounds-like or two."
+}

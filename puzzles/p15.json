@@ -1,0 +1,195 @@
+{
+ "id": "p15",
+ "title": "Tea Leaves",
+ "level": "Medium",
+ "grid": [
+  "GIRAFFE#FRY",
+  "E#U#I#M#R#A",
+  "SHELF#BREAK",
+  "T###T#E#E##",
+  "USE#HORIZON",
+  "R#L#####E#O",
+  "EMERALD#ROW",
+  "##G#F#R###H",
+  "GIANT#ISSUE",
+  "E#N#E#L#P#R",
+  "MAT#RELEASE"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "GIRAFFE",
+   "clue": "Fig fear, all over the place, for a tall animal (7)",
+   "def": "tall animal",
+   "type": "anagram",
+   "wp": "ana[all over the place](Fig fear)"
+  },
+  "1D": {
+   "answer": "GESTURE",
+   "clue": "Get sure, muddled, with a wave (7)",
+   "def": "a wave",
+   "type": "anagram",
+   "wp": "ana[muddled](Get sure)"
+  },
+  "2D": {
+   "answer": "RUE",
+   "clue": "Regret: true, but headless (3)",
+   "def": "Regret",
+   "type": "deletion",
+   "wp": "dfirst[headless]({true=TRUE})"
+  },
+  "3D": {
+   "answer": "FIFTH",
+   "clue": "Place after fourth hidden in half, if that (5)",
+   "def": "Place after fourth",
+   "type": "hidden",
+   "wp": "hid[hidden in](half if that)"
+  },
+  "4D": {
+   "answer": "EMBER",
+   "clue": "Member, losing face, is a hot coal (5)",
+   "def": "a hot coal",
+   "type": "deletion",
+   "wp": "dfirst[losing face]({Member=MEMBER})"
+  },
+  "5A": {
+   "answer": "FRY",
+   "clue": "Cook in a pan or young fish (3)",
+   "def": "Cook in a pan",
+   "type": "double",
+   "wp": "dd",
+   "def2": "young fish"
+  },
+  "5D": {
+   "answer": "FREEZER",
+   "clue": "Stop moving, right, for a cold box (7)",
+   "def": "cold box",
+   "type": "charade",
+   "wp": "{Stop moving=FREEZE} + {right:R}"
+  },
+  "6D": {
+   "answer": "YAK",
+   "clue": "Chatter or shaggy ox (3)",
+   "def": "Chatter",
+   "type": "double",
+   "wp": "dd",
+   "def2": "shaggy ox"
+  },
+  "7A": {
+   "answer": "SHELF",
+   "clue": "Bookish elf conceals a ledge (5)",
+   "def": "a ledge",
+   "type": "hidden",
+   "wp": "hid[conceals](Bookish elf)"
+  },
+  "8A": {
+   "answer": "BREAK",
+   "clue": "Right in the beak? Snap! (5)",
+   "def": "Snap",
+   "type": "container",
+   "wp": "ins[in]({Right:R}, {beak=BEAK})"
+  },
+  "9A": {
+   "answer": "USE",
+   "clue": "Employ female sheep, it's said (3)",
+   "def": "Employ",
+   "type": "homophone",
+   "wp": "snd[it's said]({female sheep=EWES} > USE)"
+  },
+  "10D": {
+   "answer": "ELEGANT",
+   "clue": "Get lean dancing? Stylish! (7)",
+   "def": "Stylish",
+   "type": "anagram",
+   "wp": "ana[dancing](Get lean)"
+  },
+  "11A": {
+   "answer": "HORIZON",
+   "clue": "Skyline or outlook (7)",
+   "def": "Skyline",
+   "type": "double",
+   "wp": "dd",
+   "def2": "outlook"
+  },
+  "12D": {
+   "answer": "NOWHERE",
+   "clue": "At this time in this place? Not anywhere! (7)",
+   "def": "Not anywhere",
+   "type": "charade",
+   "wp": "{At this time=NOW} + {in this place=HERE}"
+  },
+  "13A": {
+   "answer": "EMERALD",
+   "clue": "Red meal, cooked, for a green gem (7)",
+   "def": "green gem",
+   "type": "anagram",
+   "wp": "ana[cooked](Red meal)"
+  },
+  "14D": {
+   "answer": "AFTER",
+   "clue": "Roof beam, losing its head, later (5)",
+   "def": "later",
+   "type": "deletion",
+   "wp": "dfirst[losing its head]({Roof beam=RAFTER})"
+  },
+  "15D": {
+   "answer": "DRILL",
+   "clue": "Exercise or boring tool (5)",
+   "def": "Exercise",
+   "type": "double",
+   "wp": "dd",
+   "def2": "boring tool"
+  },
+  "16A": {
+   "answer": "ROW",
+   "clue": "Paddle, or a line of seats (3)",
+   "def": "Paddle",
+   "type": "double",
+   "wp": "dd",
+   "def2": "a line of seats"
+  },
+  "17A": {
+   "answer": "GIANT",
+   "clue": "Some corgi antics: huge! (5)",
+   "def": "huge",
+   "type": "hidden",
+   "wp": "hid[Some](corgi antics)"
+  },
+  "17D": {
+   "answer": "GEM",
+   "clue": "Bag emptied hides a jewel (3)",
+   "def": "a jewel",
+   "type": "hidden",
+   "wp": "hid[hides](Bag emptied)"
+  },
+  "18A": {
+   "answer": "ISSUE",
+   "clue": "Concern for a magazine edition (5)",
+   "def": "Concern",
+   "type": "double",
+   "wp": "dd",
+   "def2": "a magazine edition"
+  },
+  "19D": {
+   "answer": "SPA",
+   "clue": "Son with dad for a pampering place (3)",
+   "def": "pampering place",
+   "type": "charade",
+   "wp": "{Son:S} + {dad=PA}"
+  },
+  "20A": {
+   "answer": "MAT",
+   "clue": "Rug found in dream attic (3)",
+   "def": "Rug",
+   "type": "hidden",
+   "wp": "hid[found in](dream attic)"
+  },
+  "21A": {
+   "answer": "RELEASE",
+   "clue": "Concerning rent, let go (7)",
+   "def": "let go",
+   "type": "charade",
+   "wp": "{Concerning:RE} + {rent=LEASE}"
+  }
+ },
+ "blurb": "A medium pot: anagrams and hiddens, with sounds-alikes, deletions and a first container."
+}

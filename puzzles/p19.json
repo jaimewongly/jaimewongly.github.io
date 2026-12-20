@@ -1,0 +1,200 @@
+{
+ "id": "p19",
+ "title": "Fresh Pot",
+ "level": "Medium",
+ "grid": [
+  "FROSTED#MAN",
+  "O#L#R#I#A#O",
+  "RADIO#VISOR",
+  "E###O#E#C##",
+  "VET#PERHAPS",
+  "E#R#####R#H",
+  "ROAMING#AXE",
+  "##I#D#O###L",
+  "OUNCE#INLET",
+  "A#E#A#N#O#E",
+  "FAR#LIGHTER"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "FROSTED",
+   "clue": "Soft red, stirred and iced (7)",
+   "def": "iced",
+   "type": "anagram",
+   "wp": "ana[stirred](Soft red)",
+   "note": "Frosted, like a cupcake."
+  },
+  "1D": {
+   "answer": "FOREVER",
+   "clue": "Always for the night before, right? (7)",
+   "def": "Always",
+   "type": "charade",
+   "wp": "{for=FOR} + {the night before=EVE} + {right:R}"
+  },
+  "2D": {
+   "answer": "OLD",
+   "clue": "Gold, losing its head, is aged (3)",
+   "def": "aged",
+   "type": "deletion",
+   "wp": "dfirst[losing its head]({Gold=GOLD})"
+  },
+  "3D": {
+   "answer": "TROOP",
+   "clue": "Scout group found in metro opening (5)",
+   "def": "Scout group",
+   "type": "hidden",
+   "wp": "hid[found in](metro opening)"
+  },
+  "4D": {
+   "answer": "DIVER",
+   "clue": "Drive wild, one in the deep end (5)",
+   "def": "one in the deep end",
+   "type": "anagram",
+   "wp": "ana[wild](Drive)"
+  },
+  "5A": {
+   "answer": "MAN",
+   "clue": "Fellow to staff (3)",
+   "def": "Fellow",
+   "type": "double",
+   "wp": "dd",
+   "def2": "staff",
+   "note": "To man a desk is to staff it."
+  },
+  "5D": {
+   "answer": "MASCARA",
+   "clue": "Eye makeup hidden in Grandma's caravan (7)",
+   "def": "Eye makeup",
+   "type": "hidden",
+   "wp": "hid[hidden in](Grandma's caravan)"
+  },
+  "6D": {
+   "answer": "NOR",
+   "clue": "Neither's partner, part of a bun order (3)",
+   "def": "Neither's partner",
+   "type": "hidden",
+   "wp": "hid[part of](a bun order)",
+   "note": "As in 'neither this nor that'."
+  },
+  "7A": {
+   "answer": "RADIO",
+   "clue": "Do air, rearranged: a set for listening (5)",
+   "def": "a set for listening",
+   "type": "anagram",
+   "wp": "ana[rearranged](Do air)"
+  },
+  "8A": {
+   "answer": "VISOR",
+   "clue": "Advisor dropping ad gives a sun shield (5)",
+   "def": "a sun shield",
+   "type": "deletion",
+   "wp": "delw[dropping]({Advisor=ADVISOR}, {ad=AD})"
+  },
+  "9A": {
+   "answer": "VET",
+   "clue": "Check pet doctor (3)",
+   "def": "Check",
+   "type": "double",
+   "wp": "dd",
+   "def2": "pet doctor",
+   "note": "To vet something is to check it over."
+  },
+  "10D": {
+   "answer": "TRAINER",
+   "clue": "Coach mixed up terrain (7)",
+   "def": "Coach",
+   "type": "anagram",
+   "wp": "ana[mixed up](terrain)"
+  },
+  "11A": {
+   "answer": "PERHAPS",
+   "clue": "Maybe has prep in a mess (7)",
+   "def": "Maybe",
+   "type": "anagram",
+   "wp": "ana[in a mess](has prep)"
+  },
+  "12D": {
+   "answer": "SHELTER",
+   "clue": "Lets her in a spin, giving refuge (7)",
+   "def": "refuge",
+   "type": "anagram",
+   "wp": "ana[in a spin](Lets her)"
+  },
+  "13A": {
+   "answer": "ROAMING",
+   "clue": "Wander in, good and drifting (7)",
+   "def": "drifting",
+   "type": "charade",
+   "wp": "{Wander=ROAM} + {in=IN} + {good:G}"
+  },
+  "14D": {
+   "answer": "IDEAL",
+   "clue": "One deal is perfect (5)",
+   "def": "perfect",
+   "type": "charade",
+   "wp": "{One:I} + {deal=DEAL}"
+  },
+  "15D": {
+   "answer": "GOING",
+   "clue": "Leaving, or running (5)",
+   "def": "Leaving",
+   "type": "double",
+   "wp": "dd",
+   "def2": "running",
+   "note": "Is the car still going? Then it's running."
+  },
+  "16A": {
+   "answer": "AXE",
+   "clue": "Cancel the chopper (3)",
+   "def": "Cancel",
+   "type": "double",
+   "wp": "dd",
+   "def2": "the chopper"
+  },
+  "17A": {
+   "answer": "OUNCE",
+   "clue": "Once embracing university, a tiny bit (5)",
+   "def": "a tiny bit",
+   "type": "container",
+   "wp": "out[embracing]({Once=ONCE}, {university:U})"
+  },
+  "17D": {
+   "answer": "OAF",
+   "clue": "Headless loaf is a clumsy lump (3)",
+   "def": "a clumsy lump",
+   "type": "deletion",
+   "wp": "dfirst[Headless]({loaf=LOAF})"
+  },
+  "18A": {
+   "answer": "INLET",
+   "clue": "Small bay hidden in cabin letterbox (5)",
+   "def": "Small bay",
+   "type": "hidden",
+   "wp": "hid[hidden in](cabin letterbox)"
+  },
+  "19D": {
+   "answer": "LOT",
+   "clue": "Parking area, or auction item (3)",
+   "def": "Parking area",
+   "type": "double",
+   "wp": "dd",
+   "def2": "auction item"
+  },
+  "20A": {
+   "answer": "FAR",
+   "clue": "Fair, losing one, is distant (3)",
+   "def": "distant",
+   "type": "deletion",
+   "wp": "delw[losing]({Fair=FAIR}, {one:I})"
+  },
+  "21A": {
+   "answer": "LIGHTER",
+   "clue": "Fire starter that's less heavy (7)",
+   "def": "Fire starter",
+   "type": "double",
+   "wp": "dd",
+   "def2": "less heavy"
+  }
+ },
+ "blurb": "A fresh brew: containers, deletions and a few three-piece charades join the mix."
+}

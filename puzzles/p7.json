@@ -1,0 +1,152 @@
+{
+ "id": "p7",
+ "title": "Teaspoon",
+ "level": "Gentle",
+ "grid": [
+  "DECOR#NOW",
+  "O#E#U#A#O",
+  "GEL#NEVER",
+  "##E#G#I#L",
+  "TUBA#AGED",
+  "R#R#I#A##",
+  "AWARD#TAP",
+  "D#T#E#O#U",
+  "EYE#APRON"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "DECOR",
+   "clue": "Room style found in homemade cordial (5)",
+   "def": "Room style",
+   "type": "hidden",
+   "wp": "hid[found in](homemade cordial)"
+  },
+  "1D": {
+   "answer": "DOG",
+   "clue": "Follow closely, pet (3)",
+   "def": "Follow closely",
+   "type": "double",
+   "wp": "dd",
+   "def2": "pet"
+  },
+  "2D": {
+   "answer": "CELEBRATE",
+   "clue": "Have a party: star, then rate (9)",
+   "def": "Have a party",
+   "type": "charade",
+   "wp": "{star=CELEB} + {rate=RATE}",
+   "note": "A celeb is a star, short for celebrity."
+  },
+  "3D": {
+   "answer": "RUNG",
+   "clue": "Ladder step, phoned (4)",
+   "def": "Ladder step",
+   "type": "double",
+   "wp": "dd",
+   "def2": "phoned"
+  },
+  "4A": {
+   "answer": "NOW",
+   "clue": "Won back at once (3)",
+   "def": "at once",
+   "type": "reversal",
+   "wp": "rev[back]({Won=WON})"
+  },
+  "4D": {
+   "answer": "NAVIGATOR",
+   "clue": "Map reader: vain gator at sea (9)",
+   "def": "Map reader",
+   "type": "anagram",
+   "wp": "ana[at sea](vain gator)",
+   "note": "A gator is an alligator. Lost at sea, it needs a navigator!"
+  },
+  "5D": {
+   "answer": "WORLD",
+   "clue": "Promise holding left for the planet (5)",
+   "def": "planet",
+   "type": "container",
+   "wp": "out[holding]({Promise=WORD}, {left:L})",
+   "note": "To give your word is to promise."
+  },
+  "6A": {
+   "answer": "GEL",
+   "clue": "Jelly found in orange lemonade (3)",
+   "def": "Jelly",
+   "type": "hidden",
+   "wp": "hid[found in](orange lemonade)"
+  },
+  "7A": {
+   "answer": "NEVER",
+   "clue": "Nerve shaken at no time (5)",
+   "def": "at no time",
+   "type": "anagram",
+   "wp": "ana[shaken](Nerve)"
+  },
+  "8A": {
+   "answer": "TUBA",
+   "clue": "Bath with a brass instrument (4)",
+   "def": "brass instrument",
+   "type": "charade",
+   "wp": "{Bath=TUB} + {a=A}"
+  },
+  "8D": {
+   "answer": "TRADE",
+   "clue": "Business rated poorly (5)",
+   "def": "Business",
+   "type": "anagram",
+   "wp": "ana[poorly](rated)"
+  },
+  "9A": {
+   "answer": "AGED",
+   "clue": "Some stage doors are old (4)",
+   "def": "old",
+   "type": "hidden",
+   "wp": "hid[Some](stage doors)"
+  },
+  "10D": {
+   "answer": "IDEA",
+   "clue": "Bright thought: aide in a spin (4)",
+   "def": "Bright thought",
+   "type": "anagram",
+   "wp": "ana[in a spin](aide)"
+  },
+  "11A": {
+   "answer": "AWARD",
+   "clue": "A hospital room for a prize (5)",
+   "def": "prize",
+   "type": "charade",
+   "wp": "{A=A} + {hospital room=WARD}"
+  },
+  "12A": {
+   "answer": "TAP",
+   "clue": "Faucet or light knock (3)",
+   "def": "Faucet",
+   "type": "double",
+   "wp": "dd",
+   "def2": "light knock"
+  },
+  "13D": {
+   "answer": "PUN",
+   "clue": "Soup, unsalted, hides a joke (3)",
+   "def": "a joke",
+   "type": "hidden",
+   "wp": "hid[hides](Soup unsalted)"
+  },
+  "14A": {
+   "answer": "EYE",
+   "clue": "Look at needle's hole (3)",
+   "def": "Look at",
+   "type": "double",
+   "wp": "dd",
+   "def2": "needle's hole"
+  },
+  "15A": {
+   "answer": "APRON",
+   "clue": "A pro with north for a kitchen cover (5)",
+   "def": "kitchen cover",
+   "type": "charade",
+   "wp": "{A=A} + {pro=PRO} + {north:N}"
+  }
+ },
+ "blurb": "A small stir: hidden words, anagrams and a few gentle twists."
+}
