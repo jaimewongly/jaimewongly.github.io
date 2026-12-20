@@ -4,7 +4,6 @@
   const KEY = 'spider-solitaire.v1';
   const DIFF = { 1: ['Easy', '1 suit'], 2: ['Medium', '2 suits'], 4: ['Hard', '4 suits'] };
   const DAILY_SUITS = 2;
-  const SYM = { spades: '♠', hearts: '♥', diamonds: '♦', clubs: '♣' };
   const RANK = Art.RANKS;
   const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -37,10 +36,23 @@
     return n;
   }
 
+  // round 2 mock options from the address: ?home=row  ?pal=felt|cream|sky  ?court=mirror|big|buddy  (settings win if set)
+  const Q = new URLSearchParams(location.search);
+  const homeRow = (Q.get('home') || S.settings.home) === 'row';
+  const pal = Q.get('pal') || S.settings.pal;
+  if (pal && pal !== 'lavender') document.documentElement.classList.add('pal-' + pal);
+  if (homeRow) { document.documentElement.classList.add('home-row'); $('mat').append($('donePile'), $('stock')); }
+  // drawn icons on the buttons (no emoji anywhere)
+  document.querySelectorAll('[data-ic]').forEach((e) => { e.innerHTML = Art.icon(e.dataset.ic); });
+  // the Hint bulb gives its little wiggle each time it's used
+  $('hintBtn').addEventListener('click', () => { const b = $('hintBtn').querySelector('.ic-hint'); b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); });
+
   /* ---------- the deck's pictures, made once and reused ---------- */
   let deck, faceCache = new Map(), backSvg = '';
   function setDeck() {
     deck = Object.assign(Art.withColours(Art.DECKS[S.settings.deck], S.settings.four), { back: S.settings.back });
+    if (Q.get('back')) deck.back = Q.get('back');
+    if (Q.get('court')) { deck.courtStyle = Q.get('court'); if (Q.get('court') === 'mirror') deck.court = ['puppy', 'kitty', 'bear']; }
     faceCache = new Map(); backSvg = Art.back(deck);
   }
   const faceSvg = (c) => { const k = c.suit + c.rank; let s = faceCache.get(k); if (!s) { s = Art.card(c, deck); faceCache.set(k, s); } return s; };
@@ -83,10 +95,19 @@
     // narrow screens (phones, Split View) spend less on gaps so the cards themselves get the room
     const tight = m.width < 560, gr = tight ? 0.05 : 0.09;
     const pad = tight ? 5 : Math.max(8, Math.min(16, m.width * 0.014));
-    cw = Math.min((m.width - 2 * pad) / (10 + 9 * gr + 0.05), 116, (m.height - 2 * pad) / 3.4);
+    // the classic home row (round 2 option): the eight finished-run spots and the stock sit inside the table, along the bottom
+    const rowH = homeRow ? 0.7 * 1.4 + 0.18 : 0;
+    cw = Math.min((m.width - 2 * pad) / (10 + 9 * gr + 0.05), 116, (m.height - 2 * pad) / (3.4 + rowH));
     cw = Math.max(24, Math.floor(cw));
     gap = Math.max(2, Math.floor(cw * gr));
     x0 = Math.round((m.width - (10 * cw + 9 * gap)) / 2); top0 = pad; H = m.height;
+    if (homeRow) {
+      const p = pw(), ph = Math.round(p * 1.4), y = Math.round(m.height - pad - ph - 3);
+      H = y - Math.round(cw * 0.12);
+      const dp = $('donePile'), st = $('stock');
+      dp.style.left = x0 + 'px'; dp.style.top = y + 'px';
+      st.style.left = 'auto'; st.style.right = (m.width - x0 - 10 * cw - 9 * gap) + 'px'; st.style.top = y + 'px';
+    }
     document.documentElement.style.setProperty('--cw', cw + 'px');
     slots.forEach((s, c) => { s.style.left = colX(c) + 'px'; s.style.top = top0 + 'px'; s.style.width = cw + 'px'; s.style.height = cw * 1.4 + 'px'; });
   }
@@ -136,7 +157,9 @@
     slots.forEach((s, c) => s.classList.remove('ok', 'hint'));
     renderPiles();
   }
-  const pw = () => Math.min(cw, 56);
+  const pw = () => (homeRow ? Math.max(22, Math.round(cw * 0.7)) : Math.min(cw, 56));
+  const homeGap = () => Math.max(3, Math.round(pw() * 0.12));
+  const doneOff = (n) => (homeRow ? n * (pw() + homeGap()) : n * Math.min(10, pw() * 0.22));
   function setFace(el, card) {
     const k = card.up ? 'f' + card.suit + card.rank : 'b';
     if (el._key === k) return;
@@ -153,8 +176,17 @@
     st.setAttribute('aria-label', rows ? `Deal a new row (${rows} left)` : 'No rows left to deal');
     st.disabled = !rows;
     const dp = $('donePile'), n = g.done.length;
+    if (homeRow) {
+      // eight spots in a row: an empty spot shows a faint dashed card with a web, a finished run shows its King
+      const hg = homeGap();
+      dp.style.width = (8 * p + 7 * hg) + 'px';
+      dp.innerHTML = Array.from({ length: 8 }, (_, k) => g.done[k]
+        ? `<div class="mini" style="left:${k * (p + hg)}px">${faceSvg({ suit: g.done[k], rank: 13 })}</div>`
+        : `<div class="empty spot" style="left:${k * (p + hg)}px"></div>`).join('');
+    } else {
     dp.style.width = (p + 7 * fan) + 'px';
     dp.innerHTML = '<div class="empty"></div>' + g.done.map((s, k) => `<div class="mini" style="left:${k * fan}px">${faceSvg({ suit: s, rank: 13 })}</div>`).join('');
+    }
     dp.setAttribute('aria-label', `${n} of 8 runs finished`);
   }
 
@@ -168,16 +200,16 @@
     $('undoBtn').disabled = locked || !hist.length;
     $('hintBtn').disabled = locked;
     const st = stat();
-    $('daily').textContent = isDaily() ? (streak() ? `☀ ${streak()}-day streak` : '☀ Today’s deal') : st.won ? `${st.won} won · best ${st.best}` : '';
+    $('daily').innerHTML = isDaily() ? IC('daily') + (streak() ? `${streak()}-day streak` : 'Today’s deal') : st.won ? `${st.won} won · best ${st.best}` : '';
     tipLine();
   }
   function renderPickers() {
     const m = S.settings.mode, doneToday = !!S.dailyDone[today()];
-    $('modes').innerHTML = [['classic', '🕸 Classic', 'A new deal every time'], ['daily', '☀ Daily', doneToday ? 'Done today ✓' : 'Today’s deal, 2 suits']]
+    $('modes').innerHTML = [['classic', IC('classic') + 'Classic', 'A new deal every time'], ['daily', IC('daily') + 'Daily', doneToday ? 'Done today' : 'Today’s deal, 2 suits']]
       .map(([v, nm, ds]) => `<button class="pm-card${m === v ? ' on' : ''}" role="radio" aria-checked="${m === v}" data-mode="${v}"><span class="nm">${nm}</span><span class="ds">${ds}</span></button>`).join('');
     $('diffRow').hidden = isDaily();
     $('diffs').innerHTML = [1, 2, 4].map((n) => `<button data-suits="${n}" aria-pressed="${n === S.settings.suits}">${DIFF[n][0]}<small>${DIFF[n][1]}</small></button>`).join('');
-    $('newBtn').textContent = isDaily() ? 'Restart' : 'New deal';
+    $('newLbl').textContent = isDaily() ? 'Restart' : 'New deal';
     $('winNext').textContent = isDaily() ? 'Play Classic' : 'New deal';
   }
   const switchTo = (f) => { persist(); f(); save(); start(); requestAnimationFrame(() => { layout(); render(false); }); };
@@ -190,7 +222,7 @@
     'Tip: an empty column is precious. Use it to untangle a mixed-up run.',
     'Tip: build in one suit whenever you can: only same-suit runs move together.',
     'Tip: before you deal, try to fill every gap and tidy your runs.',
-    'Tip: stuck? Tap 💡 Hint and Lacey will point the way. Undo is always free to try.',
+    'Tip: stuck? Tap Hint and Lacey will point the way. Undo is always free to try.',
     'Tip: tap a card to send it to its best spot, or drag it where you like.',
   ];
   const CONTROLS = 'Tap a card to send it to its best spot, or drag it. Tap the stock (bottom right) for a new row.';
@@ -199,7 +231,7 @@
     const t = $('tip');
     let text = tipMsg, cls = tipCls;
     if (!text) { cls = ''; text = S.wins > 0 ? TIPS[tipK % TIPS.length] : CONTROLS; }
-    if (t.textContent !== text) t.textContent = text;
+    if (t.innerHTML !== text) t.innerHTML = text;   // messages are our own text, with drawn icons in them
     t.className = 'tip' + (cls ? ' ' + cls : '');
   }
   setInterval(() => { if (S.wins > 0 && !tipMsg && document.visibilityState === 'visible') { tipK++; tipLine(); } }, 10000);
@@ -208,7 +240,8 @@
     if (ms2) tipT = setTimeout(() => { tipMsg = null; tipLine(); }, ms2);
     tipLine();
   }
-  const name = (c) => `${RANK[c.rank]}${SYM[c.suit]}`;
+  const IC = (n) => `<span class="ic">${Art.icon(n)}</span>`;
+  const name = (c) => `${RANK[c.rank]}${Art.suitIcon(c.suit, deck.colours[c.suit])}`;
 
   /* ---------- actions ---------- */
   function snapshot() { hist.push(Spider.clone(g)); if (hist.length > 400) hist.shift(); }
@@ -270,7 +303,7 @@
         const el = els.get(id), n = g.done.length - runs.length + ri;
         setTimeout(() => {
           el.style.transition = '';
-          el.style.transform = `translate(${done.x + n * Math.min(10, pw() * 0.22)}px, ${done.y}px) scale(${pw() / cw})`;
+          el.style.transform = `translate(${done.x + doneOff(n)}px, ${done.y}px) scale(${pw() / cw})`;
         }, base + (reduced ? 0 : k * 45));
         setTimeout(() => { el.style.visibility = "hidden"; }, base + (reduced ? 0 : k * 45 + 300));
       });
@@ -317,7 +350,7 @@
     const list = Spider.moves(g);
     if (!list.length) {
       SND.hint();
-      if (Spider.canDeal(g)) { $('stock').classList.add('hint'); hinted.push($('stock')); say('💡 No good moves left on the table: deal a new row from the stock.'); }
+      if (Spider.canDeal(g)) { $('stock').classList.add('hint'); hinted.push($('stock')); say(IC('hint') + 'No good moves left on the table: deal a new row from the stock.'); }
       else checkStuck();
       return;
     }
@@ -330,7 +363,7 @@
     const what = m.i < col.length - 1 ? `the run from ${name(card)}` : `the ${name(card)}`;
     let why = m.reveals ? ' That turns over a hidden card.' : m.sameSuit ? ' Same suit, so they’ll travel together.' : '';
     if (list.length > 1) why += ' (Tap Hint again for another idea.)';
-    say(`💡 Move ${what} ${onto ? 'onto the ' + name(onto) : 'into the empty column'}.${why}`);
+    say(`${IC('hint')}Move ${what} ${onto ? 'onto the ' + name(onto) : 'into the empty column'}.${why}`);
   });
 
   /* ---------- pointer input: tap sends a card to its best spot, drag moves it by hand ---------- */
@@ -409,7 +442,7 @@
   /* Double Bubble's hintTap: after coming back to the page, if a touch didn't wake the sound, say how (once per visit) */
   let soundHinted = false;
   document.addEventListener('pointerup', () => setTimeout(() => {
-    if (!soundHinted && S.settings.sound && SND.asleep()) { soundHinted = true; say('🔊 Tap anywhere to bring the sound back', 'help', 2600); }
+    if (!soundHinted && S.settings.sound && SND.asleep()) { soundHinted = true; say(IC('sound') + 'Tap anywhere to bring the sound back', 'help', 2600); }
   }, 400), { passive: true });
 
   /* ---------- the win: the eight kings bounce, little suits rain down and Lacey pops up ---------- */
@@ -450,7 +483,7 @@
     $('winTitle').textContent = isDaily() ? 'Today’s deal is done!' : 'All eight runs home!';
     $('winInfo').textContent = `${isDaily() ? 'Daily' : DIFF[S.settings.suits][0] + ' · ' + DIFF[S.settings.suits][1]} · score ${score} · ${g.moves} moves${S.settings.timer ? ' · ' + fmt(t) : ''}`;
     const st = stat();
-    $('winBest').textContent = isDaily() ? (streak() > 1 ? `☀ ${streak()}-day streak!` : '☀ Come back tomorrow for a new one') : isBest ? (st.won > 1 ? '★ New best score!' : '★ Your first win at this level!') : `Best score ${st.best} · ${st.won} won`;
+    $('winBest').innerHTML = isDaily() ? IC('daily') + (streak() > 1 ? `${streak()}-day streak!` : 'Come back tomorrow for a new one') : isBest ? IC('star') + (st.won > 1 ? 'New best score!' : 'Your first win at this level!') : `Best score ${st.best} · ${st.won} won`;
     $('win').hidden = false; $('winNext').focus();
   }
   function closeWin(quiet) {

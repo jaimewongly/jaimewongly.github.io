@@ -152,8 +152,47 @@ window.Art = (() => {
       head: () => `<path d="${HEAD}" fill="#c3b2ea" ${ln()}/><path d="M-6,-22 C-4,-18 4,-18 6,-22" fill="none" stroke="#a894d8" stroke-width="2.4" stroke-linecap="round"/>` + face({ ex: 8.5 }) },
   };
 
-  // a court portrait: suit-tinted arch frame with the character inside (Jack, Queen or King)
+  // court styles (round 2 options): arch (round 1), mirror (classic double-ended), big (large friend, no frame), buddy (the pip itself, crowned)
   function court(card, deck, colour, tint) {
+    const st = deck.courtStyle || 'arch';
+    if (st === 'mirror') return courtMirror(card, deck, colour, tint);
+    if (st === 'big') return courtBig(card, deck, colour, tint);
+    if (st === 'buddy') return courtBuddy(card, deck, colour, tint);
+    return courtArch(card, deck, colour, tint);
+  }
+  const kindOf = (card, deck) => deck.court[card.rank - 11];
+  // Storybook: like a traditional court card, two half-portraits mirrored about the middle, with a second index upside down
+  function courtMirror(card, deck, colour, tint) {
+    const k = kindOf(card, deck), K = KINDS[k];
+    const robeCol = mix(colour, '#ffffff', 0.38);
+    const ch = (K.behind ? K.behind() : '') + robe(robeCol) + holding(card.suit, colour, K.paw) + K.ears() + K.head() + hat(card.rank, colour, kindHatY(k));
+    const half = `<svg x="8" y="36" width="84" height="50" viewBox="8 36 84 50" overflow="hidden"><rect x="8" y="36" width="84" height="50" fill="${tint}"/>${sparkles(card.rank).replace(/<path d="M(17|84),(92|100)[^>]*>/g, '')}<g transform="translate(50 70) scale(0.86)">${ch}</g></svg>`;
+    return `<rect x="8" y="36" width="84" height="98" rx="7" fill="${tint}"/>` + half +
+      `<g transform="rotate(180 50 85)">${half}</g>` +
+      `<path d="M8,85 H92" stroke="${O}" stroke-width="1.3" stroke-dasharray="2 2.4"/>` +
+      `<rect x="8" y="36" width="84" height="98" rx="7" fill="none" ${ln(1.6)}/>`;
+  }
+  // Big Friends: one large friend peeking up from the bottom edge, holding the suit like a sign; no frame
+  function courtBig(card, deck, colour, tint) {
+    const k = kindOf(card, deck), K = KINDS[k];
+    const robeCol = mix(colour, '#ffffff', 0.45);
+    const body = `<path d="M-30,64 C-33,40 -21,22 0,22 C21,22 33,40 30,64 Z" fill="${robeCol}" ${ln()}/>`;
+    const sign = pip(card.suit, 0, 40, 21, colour, 1.4) + `<ellipse cx="-11" cy="46" rx="5" ry="4.4" fill="${K.paw}" ${ln(SW2)}/><ellipse cx="11" cy="46" rx="5" ry="4.4" fill="${K.paw}" ${ln(SW2)}/>`;
+    const ch = (K.behind ? K.behind() : '') + body + sign + K.ears() + K.head() + hat(card.rank, colour, kindHatY(k));
+    return `<circle cx="50" cy="92" r="38" fill="${tint}"/>` +
+      `<svg x="2" y="27" width="96" height="111" viewBox="2 27 96 111" overflow="hidden"><g transform="translate(50 84) scale(1.12)">${ch}</g></svg>`;
+  }
+  // Suit Buddies: the suit symbol itself has a face and wears the rank's headwear, in a little wreath of pips
+  function courtBuddy(card, deck, colour, tint) {
+    let ring = '';
+    for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; ring += pip(card.suit, 50 + Math.sin(a) * 37, 88 - Math.cos(a) * 41, 7, mix(colour, '#ffffff', 0.45), 0); }
+    const capY = { spades: 65, hearts: 69, diamonds: 64, clubs: 64 }[card.suit];
+    return `<ellipse cx="50" cy="88" rx="44" ry="48" fill="${tint}"/>${ring}` +
+      pip(card.suit, 50, 92, 50, colour, 2.2, true) +
+      `<g transform="translate(50 ${capY}) scale(1.25)">${hat(card.rank, colour === '#4a4370' ? '#ff9fb4' : colour, 0)}</g>`;
+  }
+  // round 1: suit-tinted arch frame with the character inside (Jack, Queen or King)
+  function courtArch(card, deck, colour, tint) {
     const K = KINDS[deck.court[card.rank - 11]];
     const robeCol = mix(colour, '#ffffff', 0.38);
     let ch = (K.behind ? K.behind() : '') + robe(robeCol) + holding(card.suit, colour, K.paw) + K.ears() + K.head() + hat(card.rank, colour, kindHatY(deck.court[card.rank - 11]));
@@ -278,6 +317,33 @@ window.Art = (() => {
     return `<svg viewBox="-92 -84 184 184" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="lacey ${pose}">${laceyBody(pose)}</svg>`;
   }
 
+  /* ---------- small drawn UI icons (no emoji anywhere): 24 units, flat fills, brown outline ---------- */
+  const IL = `stroke="${O}" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"`;
+  const ICONS = {
+    // the house Hint bulb: yellow glass, lilac screw base, a white shine
+    hint: `<path d="M12 2.8 C7.9 2.8 5.2 5.8 5.2 9.3 C5.2 12 6.8 13.5 8 14.7 C8.7 15.4 8.9 16.1 8.9 16.9 H15.1 C15.1 16.1 15.3 15.4 16 14.7 C17.2 13.5 18.8 12 18.8 9.3 C18.8 5.8 16.1 2.8 12 2.8 Z" fill="#ffe08a" ${IL}/>` +
+      `<rect x="8.9" y="16.9" width="6.2" height="2.9" rx="1" fill="#d9cbe9" ${IL}/><path d="M10.4 19.8 H13.6 L13 21.4 H11 Z" fill="${O}"/>` +
+      `<path d="M8.6 9 C8.7 7.3 9.8 6.1 11.2 5.8" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>`,
+    // undo: a round arrow curling back to the left
+    undo: `<path d="M9.2 5.6 L4.4 10 L9.2 14.4 Z" fill="#cfe7d6" ${IL}/><path d="M6 10 H13.6 C17 10 19.6 12.6 19.6 15.8 C19.6 18.2 18 19.8 16 20" fill="none" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/>`,
+    // a new deal: two cards, the front one with a heart
+    deal: `<rect x="3.6" y="5" width="10.5" height="14.5" rx="2.2" fill="#cdbdf0" ${IL} transform="rotate(-12 8.8 12.2)"/>` +
+      `<rect x="9.6" y="4.4" width="10.5" height="14.5" rx="2.2" fill="#fffaf3" ${IL} transform="rotate(8 14.8 11.6)"/>` +
+      `<path d="M14.9 15 C12.9 13.6 12 12.6 12 11.6 C12 10.8 12.6 10.3 13.3 10.3 C13.9 10.3 14.4 10.7 14.9 11.3 C15.4 10.7 15.9 10.3 16.5 10.3 C17.2 10.3 17.8 10.8 17.8 11.6 C17.8 12.6 16.9 13.6 14.9 15 Z" fill="#e4506a" transform="rotate(8 14.8 11.6)"/>`,
+    // Classic mode: a little fan of three cards
+    classic: `<rect x="5.6" y="5.2" width="8.6" height="12.4" rx="1.8" fill="#cdbdf0" ${IL} transform="rotate(-20 9.9 18)"/><rect x="7.7" y="4.4" width="8.6" height="12.4" rx="1.8" fill="#cfe7d6" ${IL}/>` +
+      `<rect x="9.8" y="5.2" width="8.6" height="12.4" rx="1.8" fill="#fffaf3" ${IL} transform="rotate(20 14.1 18)"/>`,
+    // Daily mode: a smiling sun
+    daily: `<g ${IL}><path d="M12 1.8 V4.2 M12 19.8 V22.2 M1.8 12 H4.2 M19.8 12 H22.2 M4.8 4.8 L6.5 6.5 M17.5 17.5 L19.2 19.2 M4.8 19.2 L6.5 17.5 M17.5 6.5 L19.2 4.8" fill="none" stroke-width="2.1"/></g>` +
+      `<circle cx="12" cy="12" r="5.8" fill="#ffd66b" ${IL}/><circle cx="10" cy="11.4" r=".9" fill="${O}"/><circle cx="14" cy="11.4" r=".9" fill="${O}"/><path d="M10.4 13.6 Q12 15 13.6 13.6" fill="none" stroke="${O}" stroke-width="1.2" stroke-linecap="round"/>`,
+    star: `<path d="M12 3.2 L14.6 8.6 L20.4 9.3 L16.1 13.3 L17.3 19.1 L12 16.2 L6.7 19.1 L7.9 13.3 L3.6 9.3 L9.4 8.6 Z" fill="#ffd66b" ${IL}/>`,
+    check: `<circle cx="12" cy="12" r="8.6" fill="#c8eec0" ${IL}/><path d="M8 12.3 L11 15.2 L16.2 9.2" fill="none" stroke="${O}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>`,
+    sound: `<path d="M4 9.4 H7.6 L12.4 5.4 V18.6 L7.6 14.6 H4 Z" fill="#fffaf3" ${IL}/><path d="M15.4 9 C16.6 10.4 16.6 13.6 15.4 15 M17.8 6.8 C20.4 9.6 20.4 14.4 17.8 17.2" fill="none" stroke="${O}" stroke-width="1.9" stroke-linecap="round"/>`,
+  };
+  const icon = (name) => `<svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[name] || ''}</svg>`;
+  // a suit symbol drawn inline in text (so it never turns into an emoji on a phone or iPad)
+  const suitIcon = (suit, colour) => `<svg class="ic-suit" viewBox="0 0 24 24" aria-hidden="true">${pip(suit, 12, 12, 19, colour, 1.2)}</svg>`;
+
   /* ---------- the deck options ---------- */
   const DECKS = {
     meadow: { name: 'Meadow Friends', court: ['bunny', 'kitty', 'bear'], back: 'web', colours: COLOURS.classic, four: false },
@@ -286,5 +352,5 @@ window.Art = (() => {
   };
   const withColours = (deck, four) => Object.assign({}, deck, { colours: four ? COLOURS.four : COLOURS.classic, four });
 
-  return { O, SUITS, RANKS, COLOURS, KINDS, DECKS, BACKS: Object.keys(BACKS), card, back, pip, lacey, laceyBody, mix, withColours, svg };
+  return { O, SUITS, RANKS, COLOURS, KINDS, DECKS, BACKS: Object.keys(BACKS), card, back, pip, lacey, laceyBody, mix, withColours, svg, icon, suitIcon, ICONS: Object.keys(ICONS) };
 })();

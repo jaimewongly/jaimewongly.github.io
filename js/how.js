@@ -37,7 +37,7 @@ window.HowTo = (() => {
           () => run.slice().reverse().forEach((m, k) => setTimeout(() => m.to(14, 116, 40 + k), reduced ? 0 : k * 40)),
           () => {}];
       } },
-    { text: 'Out of moves? Tap the <b>stock</b> to deal a new row (each column needs a card first). Tap a card to send it to its best spot, or drag it. <b>Undo</b> and <b>💡 Hint</b> are always there.',
+    { text: 'Out of moves? Tap the <b>stock</b> to deal a new row (each column needs a card first). Tap a card to send it to its best spot, or drag it. <b>Undo</b> and <b>Hint</b> <span class="ic">' + Art.icon('hint') + '</span> are always there.',
       make(st) {
         const xs = [20, 88, 156, 224, 292];
         xs.forEach((x, k) => put(st, C(Art.SUITS[k % 2 ? 1 : 0], 13 - k * 2), x, 14));
