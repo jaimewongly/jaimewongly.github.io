@@ -45,13 +45,14 @@ SUBJECT = {
     "music-shrine":          (284, 74, 902, 680),
     "lantern-festival":      (412, 179, 788, 553),
     "big-top-meadow":        (428, 192, 772, 524),
+    "lets-go-fishing-remake": (60, 150, 830, 570),    # a bite: the Sheltie's "!" with a catfish on the hook
 }
 COLOR = {  # each game's tile colour in arcade/js/games.js
     "fish-tanks": "#a8dcf0", "little-lagoons": "#9fdad0", "double-bubble": "#a8dcf0", "noon-and-moon": "#ffe08a",
     "little-constellations": "#c8c4f0", "patchwork-sums": "#ffd0dc", "picross": "#ffe3a8", "carrot-patch": "#b6e29c",
     "sunny-stacks": "#ffe08a", "sunny-slice": "#ffb39a", "snack-snake": "#c8e89a", "cookie-rush": "#ffc7a3",
     "fours-company": "#d9c4f0", "moss-and-pip": "#c5e3a5", "music-shrine": "#f3b9a0",
-    "lantern-festival": "#ffc4b0", "big-top-meadow": "#ffb8b0",
+    "lantern-festival": "#ffc4b0", "big-top-meadow": "#ffb8b0", "lets-go-fishing-remake": "#9fd8dc",
 }
 NAMES = {  # id: (arcade img name, portfolio images name)
     "fish-tanks": ("fish-tanks", "fishtanks"),
@@ -71,6 +72,7 @@ NAMES = {  # id: (arcade img name, portfolio images name)
     "music-shrine": ("music-shrine", "jukebox"),
     "lantern-festival": ("lantern-festival", "lanternfestival"),
     "big-top-meadow": ("big-top-meadow", "bigtopmeadow"),
+    "lets-go-fishing-remake": ("lets-go-fishing", "letsgofishingremake"),
 }
 
 # Portfolio-only cards (no arcade tile): the card's old picture, framed whole.

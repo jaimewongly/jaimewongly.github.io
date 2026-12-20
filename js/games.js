@@ -20,6 +20,7 @@ window.ARCADE_ORDER = [
   "little-constellations",
   "lantern-festival",
   "big-top-meadow",
+  "lets-go-fishing",
   "patchwork-sums",
   "picross",
   "carrot-patch",
@@ -209,6 +210,17 @@ window.ARCADE_GAMES = [
         // in progress = an unfinished board with at least one tent or grass mark
         cont: s.vals(d.games).some((g) => g && g.done === false && typeof g.grid === "string" && /[12]/.test(g.grid)),
       };
+    },
+  },
+
+  {
+    id: "lets-go-fishing", name: "Let's Go Fishing!", url: "/lets-go-fishing-remake/", img: "img/lets-go-fishing.jpg",
+    blurb: "Cast, hook and reel with a puppy in your boat.", color: "#9fd8dc", tags: ["action", "cozy"],
+    read(s) {
+      const d = s.json("lets-go-fishing-v1");
+      if (!d) return;
+      const n = s.size(d.caught);
+      return { stats: [n && (n >= 12 ? "All 12 fish ✓" : `🐟 ${n}/12 fish`), d.total && `${d.total} catches`] };
     },
   },
 
