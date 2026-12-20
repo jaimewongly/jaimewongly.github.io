@@ -17,6 +17,9 @@ and can be solved by logic alone, with no guessing needed.
 - Keyboard: arrow keys move, `S` sun, `M` moon, `Space` cycles, `Backspace` clears, `Ctrl+Z` undoes.
 - Rule breaks are gently highlighted (this can be turned off in Settings).
 - Your progress, timer and best times are saved in the browser.
+- Soft sounds made with the Web Audio API (`js/sound.js`, no sound files): a warm ting for a sun, a low bloop for a
+  moon, a tick to clear or undo, a gentle boop when a rule break appears, a chime when a row or column is finished
+  correctly, and a twinkly dusk-to-dawn sweep when you win. Sound can be turned off in Settings.
 
 ## How the puzzles are made
 

@@ -1,0 +1,96 @@
+// Soft, cozy sounds made with the Web Audio API (no sound files).
+// Everything runs through one quiet master gain and a gentle low-pass filter.
+window.SND = (() => {
+  let ctx = null, master = null, on = true, noiseBuf = null, lastStar = 0;
+
+  function ensure() {
+    if (!on) return null;
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass"; lp.frequency.value = 4800;
+      master = ctx.createGain(); master.gain.value = 0.2;
+      master.connect(lp); lp.connect(ctx.destination);
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.8, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (ctx.state === "suspended") ctx.resume();
+    return ctx;
+  }
+
+  // one soft note: frequency glide f0 -> f1 with an attack/decay envelope
+  function tone({ f0, f1 = f0, t = 0, dur = 0.12, vol = 0.5, type = "sine", attack = 0.008 }) {
+    const c = ensure(); if (!c) return;
+    const s = c.currentTime + t;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f0, s);
+    if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, s + dur * 0.8);
+    g.gain.setValueAtTime(0.0001, s);
+    g.gain.exponentialRampToValueAtTime(vol, s + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, s + dur);
+    o.connect(g); g.connect(master);
+    o.start(s); o.stop(s + dur + 0.05);
+  }
+
+  // a breathy whoosh of filtered noise
+  function swish({ t = 0, dur = 0.4, from = 900, to = 1800, vol = 0.05, q = 1 }) {
+    const c = ensure(); if (!c) return;
+    const s = c.currentTime + t;
+    const src = c.createBufferSource(); src.buffer = noiseBuf;
+    const bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = q;
+    bp.frequency.setValueAtTime(from, s); bp.frequency.exponentialRampToValueAtTime(to, s + dur);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, s);
+    g.gain.exponentialRampToValueAtTime(vol, s + dur * 0.35);
+    g.gain.exponentialRampToValueAtTime(0.0001, s + dur);
+    src.connect(bp); bp.connect(g); g.connect(master);
+    src.start(s); src.stop(s + dur + 0.05);
+  }
+
+  // a pentatonic scale for the twinkles, so random stars always sound nice together
+  const PENTA = [1046.5, 1174.7, 1318.5, 1568, 1760, 2093, 2349.3];
+
+  return {
+    get on() { return on; },
+    set(v) { on = !!v; },
+    unlock() { ensure(); },
+
+    // a warm, soft "ting" for a sun
+    sun() {
+      tone({ f0: 880, dur: 0.32, vol: 0.16, type: "triangle", attack: 0.005 });
+      tone({ f0: 1760, dur: 0.18, vol: 0.035, attack: 0.004 });
+    },
+    // a soft, lower "bloop" for a moon
+    moon() { tone({ f0: 300, f1: 450, dur: 0.17, vol: 0.26, attack: 0.012 }); },
+    // clearing a square, undo
+    tick() { tone({ f0: 1700, dur: 0.035, vol: 0.07, type: "triangle", attack: 0.002 }); },
+    // a rule break just appeared
+    boop() { tone({ f0: 230, f1: 185, t: 0.06, dur: 0.24, vol: 0.2, attack: 0.02 }); },
+    // a row or column is full and follows every rule
+    chime(t = 0.05) {
+      tone({ f0: 1318.5, dur: 0.45, vol: 0.09, type: "triangle", t });
+      tone({ f0: 1568, dur: 0.55, vol: 0.08, type: "triangle", t: t + 0.07 });
+    },
+    // the win: dusk falls (a soft downward shimmer), stars twinkle, then dawn rises
+    dusk() {
+      swish({ dur: 0.9, from: 2600, to: 700, vol: 0.035, q: 0.7 });
+      [1568, 1318.5, 1046.5, 880].forEach((f, i) => tone({ f0: f, dur: 0.5, vol: 0.07, type: "triangle", t: i * 0.09 }));
+    },
+    star() {
+      const c = ensure(); if (!c) return;
+      if (c.currentTime - lastStar < 0.07) return;   // never a pile-up on big boards
+      lastStar = c.currentTime;
+      const f = PENTA[Math.floor(Math.random() * PENTA.length)];
+      tone({ f0: f, dur: 0.28, vol: 0.05, type: "triangle", attack: 0.003 });
+      tone({ f0: f * 2, dur: 0.12, vol: 0.015, attack: 0.003 });
+    },
+    dawn(t = 0) {
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone({ f0: f, dur: 0.6, vol: 0.09, type: "triangle", t: t + i * 0.08 }));
+      swish({ t, dur: 0.7, from: 900, to: 3200, vol: 0.03, q: 0.7 });
+    },
+  };
+})();

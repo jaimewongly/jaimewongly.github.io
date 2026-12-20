@@ -9,10 +9,15 @@
   const $ = id => document.getElementById(id);
 
   // ---------- saved state ----------
-  const blank = () => ({ cur: { n: 6, diff: "easy" }, games: {}, best: {}, solved: {}, opts: { mistakes: true }, seenHelp: false });
+  const blank = () => ({ cur: { n: 6, diff: "easy" }, games: {}, best: {}, solved: {}, opts: { mistakes: true, sound: true }, seenHelp: false });
   let S;
   try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = blank(); }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode: play on without saving */ } };
+
+  if (S.opts.sound === undefined) S.opts.sound = true;
+  SND.set(S.opts.sound);
+  // browsers only allow sound after a tap or key press
+  ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => SND.unlock(), { once: true, capture: true }));
 
   const key = (n, d) => n + "-" + d;
   const list = (n, d) => BANK[key(n, d)];
@@ -156,13 +161,36 @@
   function setCell(i, v, record = true) {
     if (done || sweeping || givens[i] !== -1 || grid[i] === v) return;
     if (record) hist.push([i, grid[i]]);
+    const errBefore = errCount(), r = Math.floor(i / n), col = i % n;
+    const goodBefore = [lineGood(r), lineGood(n + col)];
     grid[i] = v;
     renderAll();
+    // sounds: the piece, then a gentle boop for a new rule break or a chime for a finished line
+    if (v === 0) SND.sun(); else if (v === 1) SND.moon(); else SND.tick();
+    if (S.opts.mistakes && errCount() > errBefore) SND.boop();
+    else if (!B.isFull(grid) && ((!goodBefore[0] && lineGood(r)) || (!goodBefore[1] && lineGood(n + col)))) SND.chime();
     const c = cells[i];
     if (v !== -1 && !reduced()) { c.classList.remove("placed"); void c.offsetWidth; c.classList.add("placed"); }
     if (hist.length === 7) $("hint").style.visibility = "hidden";
     persist();
     checkWin();
+  }
+  const errCount = () => { const k = B.check(grid, n); return k.triples.size + k.over.length + k.dups.length; };
+  // a row or column (line index) that is full and follows every rule
+  function lineGood(li) {
+    const L = B.lines(n), idx = L[li];
+    if (idx.some(i => grid[i] === -1)) return false;
+    let suns = 0;
+    for (let k = 0; k < n; k++) {
+      const v = grid[idx[k]];
+      if (v === 0) suns++;
+      if (k >= 2 && v === grid[idx[k - 1]] && v === grid[idx[k - 2]]) return false;
+    }
+    if (suns !== n / 2) return false;
+    const me = idx.map(i => grid[i]).join(""), base = li < n ? 0 : n;
+    for (let o = base; o < base + n; o++)
+      if (o !== li && L[o].map(i => grid[i]).join("") === me) return false;
+    return true;
   }
   const forward = v => (v === -1 ? 0 : v === 0 ? 1 : -1);
   const backward = v => (v === -1 ? 1 : v === 1 ? 0 : -1);
@@ -171,6 +199,7 @@
     if (done || sweeping || !hist.length) return;
     const h = hist.pop();
     if (h[0] === "snap") grid = h[1].slice(); else grid[h[0]] = h[1];
+    SND.tick();
     renderAll(); persist();
   }
   function restart() {
@@ -178,6 +207,7 @@
     if (grid.every((v, i) => v === givens[i])) return;
     hist.push(["snap", grid.slice()]);
     grid = givens.slice();
+    SND.tick();
     renderAll(); persist();
   }
 
@@ -268,6 +298,7 @@
     renderAll();
     const finish = () => { sweeping = false; then(); };
     if (reduced()) {
+      SND.dawn(0.1);
       cells.forEach((c, i) => c.classList.add("dawn"));
       setTimeout(finish, 250);
       return;
@@ -275,13 +306,14 @@
     const STEP = Math.max(55, 520 / n), NIGHT = 480;
     const star = `<span class="tstar"><svg viewBox="0 0 40 40">${ART.star(20, 20, 16)}</svg></span>`;
     let last = 0;
+    SND.dusk();
     cells.forEach((c, i) => {
       const r = Math.floor(i / n), col = i % n, at = (col + r * 0.6) * STEP;
       last = Math.max(last, at);
       setTimeout(() => {
         c.classList.add("nt");
         c.innerHTML = grid[i] === 0 ? ART.sun("sleepy") : ART.moon("happy");
-        if ((r * 3 + col * 5) % 4 === 0) c.insertAdjacentHTML("beforeend", star);
+        if ((r * 3 + col * 5) % 4 === 0) { c.insertAdjacentHTML("beforeend", star); SND.star(); }
       }, at);
       setTimeout(() => {
         c.classList.remove("nt");
@@ -290,6 +322,7 @@
       }, at + NIGHT);
     });
     $("mascot").classList.add("cheer");
+    setTimeout(() => SND.dawn(), last + NIGHT * 0.6);
     setTimeout(finish, last + NIGHT + 350);
   }
 
@@ -323,7 +356,8 @@
   $("rule-2").innerHTML = sm(0) + sm(1) + sm(1) + sm(0);
   $("rule-3").innerHTML = `<span style="display:grid;gap:2px;grid-template-columns:repeat(4,26px)">${[0, 1, 0, 1, 1, 0, 1, 0].map(v => sm(v)).join("")}</span>`;
   $("help-btn").addEventListener("click", () => $("help").showModal());
-  $("settings-btn").addEventListener("click", () => { $("opt-mistakes").checked = S.opts.mistakes; $("settings").showModal(); });
+  $("settings-btn").addEventListener("click", () => { $("opt-mistakes").checked = S.opts.mistakes; $("opt-sound").checked = S.opts.sound; $("settings").showModal(); });
+  $("opt-sound").addEventListener("change", e => { S.opts.sound = e.target.checked; save(); SND.set(S.opts.sound); if (S.opts.sound) SND.sun(); });
   $("opt-mistakes").addEventListener("change", e => { S.opts.mistakes = e.target.checked; save(); renderAll(); });
 
   // ---------- go ----------
