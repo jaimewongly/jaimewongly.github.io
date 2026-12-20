@@ -91,6 +91,98 @@
     return noiseBuf;
   }
 
+  // ---------- Sound Lab voice ----------
+  // A tiny copy of the Sound Lab's voice (sound-lab/js/synth.js), so the sounds Jaime picked there
+  // play just as she heard them. They go into the same master volume (and limiter) as every other
+  // sound. The soft "room" echo and the noise are made once per audio context, so a fresh context
+  // after the phone wakes up gets its own.
+  const LN = {};   // note names, e.g. LN.A5 = 880
+  ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"].forEach((n, i) => {
+    for (let oct = 2; oct <= 8; oct++) LN[n + oct] = 440 * Math.pow(2, (i - 9) / 12 + (oct - 4));
+  });
+  // bell recipes: [frequency ratio, loudness, seconds to fade]
+  const LINST = {
+    glock: [[1, 1, 0.9], [2.76, 0.35, 0.25], [5.4, 0.15, 0.08]],
+    chime: [[1, 1, 1], [2.76, 0.18, 0.35], [5.4, 0.05, 0.12]],
+    celesta: [[1, 1, 0.55], [2, 0.18, 0.2], [4, 0.06, 0.07]],
+  };
+  const labKits = new WeakMap();
+  function labKit(c) {
+    let k = labKits.get(c);
+    if (k && k.master === master) return k;
+    const len = Math.floor(c.sampleRate * 1.4), ir = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = ir.getChannelData(ch);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
+    }
+    const verb = c.createConvolver(), soft = c.createBiquadFilter(), room = c.createGain();
+    verb.buffer = ir; soft.type = "lowpass"; soft.frequency.value = 5000;
+    room.connect(soft).connect(verb).connect(master);
+    const nb = c.createBuffer(1, c.sampleRate, c.sampleRate), nd = nb.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    k = { master, room, noise: nb };
+    labKits.set(c, k);
+    return k;
+  }
+  function labEnv(g, t, attack, dur, vol) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(dur, attack + 0.01));
+  }
+  // play one Sound Lab recipe: draw(v) uses v.tone / v.noise / v.bell; level = its loudness match
+  function lab(level, draw, at = 0) {
+    const c = ensure(); if (!c || !master) return;
+    const K = labKit(c), t0 = c.currentTime + 0.01 + at;
+    const dry = c.createGain(), wet = c.createGain();
+    dry.gain.value = wet.gain.value = level;
+    dry.connect(master); wet.connect(K.room);
+    const out = (g, w) => { g.connect(dry); if (w) { const s = c.createGain(); s.gain.value = w; g.connect(s).connect(wet); } };
+    const filt = (node, o) => {
+      let last = node;
+      if (o.lp) { const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = o.lp; f.Q.value = o.lpq || 0.5; last.connect(f); last = f; }
+      if (o.hp) { const f = c.createBiquadFilter(); f.type = "highpass"; f.frequency.value = o.hp; f.Q.value = 0.5; last.connect(f); last = f; }
+      return last;
+    };
+    const v = {
+      tone(o) {
+        const t = t0 + (o.at || 0), dur = o.dur || 0.2, osc = c.createOscillator(), g = c.createGain();
+        osc.type = o.type || "sine";
+        osc.frequency.setValueAtTime(o.f, t);
+        if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || dur * 0.8));
+        if (o.vib) { // a little wobble: [rate Hz, depth Hz]
+          const lfo = c.createOscillator(), lg = c.createGain();
+          lfo.frequency.value = o.vib[0]; lg.gain.value = o.vib[1];
+          lfo.connect(lg).connect(osc.frequency); lfo.start(t); lfo.stop(t + dur + 0.05);
+        }
+        labEnv(g, t, o.attack || 0.006, dur, o.vol || 0.1);
+        filt(osc, o).connect(g); out(g, o.wet);
+        osc.start(t); osc.stop(t + dur + 0.05);
+      },
+      noise(o) {
+        const t = t0 + (o.at || 0), dur = o.dur || 0.1;
+        const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+        src.buffer = K.noise;
+        f.type = o.filter || "bandpass";
+        f.frequency.setValueAtTime(o.f || 1000, t);
+        if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || dur));
+        f.Q.value = o.q || 1;
+        labEnv(g, t, o.attack || 0.004, dur, o.vol || 0.1);
+        src.connect(f).connect(g); out(g, o.wet);
+        src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
+      },
+      bell(o) {
+        for (const [ratio, amp, decay] of o.parts) {
+          if (o.f * ratio > 16000) continue;
+          v.tone({ at: o.at, f: o.f * ratio, dur: decay * (o.len || 1), vol: (o.vol || 0.1) * amp, attack: o.attack || 0.003, wet: o.wet, lp: o.lp });
+        }
+      },
+    };
+    draw(v);
+  }
+
+  // loudness of each Sound Lab sound, matched to the sound it replaced
+  const LAB_LEVEL = { remove: 3.85, chime: 1.51, starDone: 1.46, boop: 2.85 };
+
   // C major pentatonic, for the rising win twinkle
   const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760, 2093];
 
@@ -100,9 +192,14 @@
 
     line() { note(659.25, { dur: 0.55, gain: 0.45, partial: 0.18 }); },        // E5
     double() { note(783.99, { dur: 0.6, gain: 0.45, partial: 0.2 }); },       // G5
-    remove() { note(523.25, { dur: 0.35, gain: 0.3, slideTo: 330, attack: 0.02 }); },
-    starDone() { note(1567.98, { at: 0.07, dur: 0.5, gain: 0.22, partial: 0.35 }); },
-    boop() { note(196, { dur: 0.22, gain: 0.55, type: 'triangle', slideTo: 160, attack: 0.01 }); },
+    // "Unhook" from the Sound Lab: a tiny soft blip, like letting go
+    remove() { lab(LAB_LEVEL.remove, (v) => v.tone({ f: 900, to: 650, glide: 0.04, dur: 0.06, vol: 0.2, type: 'triangle', lp: 2500, attack: 0.004 })); },
+    // "Sparkle" from the Sound Lab: a quick little two-note sparkle
+    starDone() {
+      lab(LAB_LEVEL.starDone, (v) => [[LN.B6, 0.07, 0.12], [LN.E7, 0.13, 0.1]].forEach(([f, at, vol]) => v.bell({ at, f, vol, parts: LINST.celesta, len: 0.6, wet: 0.45 })));
+    },
+    // "Hmm-mm" from the Sound Lab: two soft low notes, a gentle 'nope'
+    boop() { lab(LAB_LEVEL.boop, (v) => [[LN.A5, 0], [LN.E5, 0.12]].forEach(([f, at]) => v.tone({ at, f, dur: 0.12, vol: 0.2, type: 'triangle', lp: 1800, attack: 0.01 }))); },
 
     // one note per lit line, rising; `step` seconds apart, at most ~16 notes
     winTwinkle(count, step) {
@@ -129,9 +226,9 @@
       [2093, 2637, 3136, 2349, 3520].forEach((f, i) => note(f, { at: 0.25 + i * 0.12, dur: 0.4, gain: 0.07 }));
     },
 
-    chime() {   // naming / saved to the Star Chart
-      note(783.99, { dur: 0.7, gain: 0.25, partial: 0.25 });
-      note(1174.66, { at: 0.11, dur: 0.9, gain: 0.22, partial: 0.25 });
+    // naming / saved to the Star Chart: "Star Chart" from the Sound Lab, three soft bells, like pinning a new star
+    chime() {
+      lab(LAB_LEVEL.chime, (v) => [[LN.G5, 0], [LN.D6, 0.1], [LN.G6, 0.2]].forEach(([f, at]) => v.bell({ at, f, vol: 0.12, parts: LINST.chime, wet: 0.4 })));
     },
   };
   window.Sfx = Sfx;
