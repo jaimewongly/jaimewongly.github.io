@@ -55,7 +55,7 @@
   function startGame(o) {
     // o: { slot, kind, label, packed, idx }
     const P = N.unpack36(o.packed), G = N.prep(P), saved = save.slots[o.slot];
-    cur = { ...o, P, G, st: new Int8Array(G.N), hist: [], ms: 0, hints: 0, won: false, focus: null, prev: null };
+    cur = { ...o, P, G, st: new Int8Array(G.N), hist: [], ms: 0, hints: 0, won: false, focus: null, prev: null, looks: null };
     if (saved && saved.r === o.packed.r && !saved.won) {
       cur.st = Int8Array.from([...saved.st].map(Number)); cur.ms = saved.ms || 0; cur.hints = saved.hints || 0;
     }
@@ -125,14 +125,37 @@
     return { comp, groups, pairs, mixed, stuck, over, full, won };
   }
 
-  const pairLook = (key) => A.PAIRS[((key * 7) + Math.floor(key / cur.P.n) * 3) % A.PAIRS.length];
+  // Each pair the player makes gets a sock design. While there are no more pairs than designs (8),
+  // every pair on the board looks different: a new pair takes its usual design if that one is free,
+  // otherwise the next free one. A pair keeps its design for as long as it stays together (the one
+  // exception: after more than 8 pairs drop back to 8, a pair sharing a design moves to a free one).
+  // (Based on the player's own pairs, never the answer, so a design can't give anything away.)
+  const homeLook = (key) => ((key * 7) + Math.floor(key / cur.P.n) * 3) % A.PAIRS.length;
+  const pairId = (g) => Math.min(...g) + "-" + Math.max(...g);
+  function syncLooks(info) {
+    const old = cur.looks || new Map(), next = new Map(), used = new Set();
+    const ids = info.pairs.map(pairId);
+    // keep each pair's design; but once there are few enough pairs for all to differ, a leftover
+    // repeat (from a moment with more than 8 pairs) moves to a free design
+    const fits = ids.length <= A.PAIRS.length;
+    ids.forEach((id) => { if (old.has(id) && !(fits && used.has(old.get(id)))) { next.set(id, old.get(id)); used.add(old.get(id)); } });
+    ids.filter((id) => !next.has(id)).sort((x, y) => parseInt(x) - parseInt(y)).forEach((id) => {
+      const home = homeLook(parseInt(id)), L = A.PAIRS.length;
+      let pick = home;
+      for (let d = 0; d < L; d++) if (!used.has((home + d) % L)) { pick = (home + d) % L; break; }
+      next.set(id, pick); used.add(pick);
+    });
+    cur.looks = next;
+  }
+  const lookOf = (g) => A.PAIRS[cur.looks && cur.looks.has(pairId(g)) ? cur.looks.get(pairId(g)) : homeLook(Math.min(...g))];
   function cellsFor(info, st = cur.st, allHappy = false) {
+    if (st === cur.st) syncLooks(info);
     const { G } = cur, n = cur.P.n, cells = {}, hl = save.hl;
     const k = (i) => Math.floor(i / n) + "," + (i % n);
     for (let i = 0; i < G.N; i++) if (st[i] === E) cells[k(i)] = { t: "dot" };
     info.groups.forEach((g) => {
       if (g.length === 2) {
-        const [a, b] = g[0] < g[1] ? g : [g[1], g[0]], pr = pairLook(a);
+        const [a, b] = g[0] < g[1] ? g : [g[1], g[0]], pr = lookOf(g);
         if (b === a + 1) { cells[k(a)] = { t: "sock", pair: pr, mood: "happy", peg: "r" }; cells[k(b)] = { t: "sock", pair: pr, mood: "happy", flip: true }; }
         else { cells[k(a)] = { t: "sock", pair: pr, mood: "happy", peg: "d" }; cells[k(b)] = { t: "sock", pair: pr, mood: "happy" }; }
       } else if (g.length === 1) {
@@ -177,7 +200,7 @@
   function drawLine(info) {
     const el = $("playLine"), W = lineW(el), slots = Math.max(4, Math.min(12, Math.floor(W / 66)));
     const list = info.pairs.slice(-slots), socks = [];
-    list.forEach((g, k) => { const x = W * (k + 0.5) / slots, pr = pairLook(Math.min(...g)); socks.push({ x: x - 12, pair: pr }, { x: x + 12, pair: pr, flip: true }); });
+    list.forEach((g, k) => { const x = W * (k + 0.5) / slots, pr = lookOf(g); socks.push({ x: x - 12, pair: pr }, { x: x + 12, pair: pr, flip: true }); });
     el.innerHTML = A.clothesline(W, socks);
   }
   function regionsGrid() {
@@ -354,7 +377,7 @@
       const line = $("winLine"), W = lineW(line), list = info.pairs.slice(0, Math.max(4, Math.min(12, Math.floor(W / 66))));
       line.innerHTML = A.clothesline(W, []);
       list.forEach((g, k) => {
-        const pr = pairLook(Math.min(...g)), x = W * (k + 0.5) / list.length;
+        const pr = lookOf(g), x = W * (k + 0.5) / list.length;
         setTimeout(() => {
           const gEl = document.createElementNS("http://www.w3.org/2000/svg", "g");
           gEl.setAttribute("class", "hang");
