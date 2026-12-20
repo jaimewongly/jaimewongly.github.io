@@ -199,6 +199,106 @@ function confetti(scene, colors) {
   }
 }
 
+// A tiny copy of the Sound Lab's voice (sound-lab js/synth.js), so the sounds picked there play
+// here exactly as they were heard: v.tone / v.noise / v.bell, a small soft room for the "wet"
+// echo, note names N and bell recipes INST. Everything goes into dest (the master volume), so
+// volume, mute and the limiter still apply. The room and noise are made once per audio context
+// and made again for a new one (phones rebuild the audio context after waking).
+const labVoice = (() => {
+  const kits = new WeakMap();
+  function kit(c, dest) {
+    let K = kits.get(c);
+    if (K && K.dest === dest) return K;
+    const len = Math.floor(c.sampleRate * 1.4), ir = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = ir.getChannelData(ch);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
+    }
+    const verb = c.createConvolver(), tone = c.createBiquadFilter(), room = c.createGain();
+    verb.buffer = ir; tone.type = "lowpass"; tone.frequency.value = 5000;
+    room.connect(tone).connect(verb).connect(dest);
+    const noise = c.createBuffer(1, c.sampleRate, c.sampleRate), nd = noise.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    K = { dest, room, noise };
+    kits.set(c, K);
+    return K;
+  }
+  // soft exponential envelope
+  function env(g, t, attack, dur, vol) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(dur, attack + 0.01));
+  }
+  function filters(c, node, o) {
+    let last = node;
+    if (o.lp) { const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = o.lp; f.Q.value = o.lpq || 0.5; last.connect(f); last = f; }
+    if (o.hp) { const f = c.createBiquadFilter(); f.type = "highpass"; f.frequency.value = o.hp; f.Q.value = 0.5; last.connect(f); last = f; }
+    return last;
+  }
+  // a voice that starts at t0; level scales the whole sound (its loudness match)
+  function voice(c, dest, t0, level) {
+    const K = kit(c, dest), dry = c.createGain(), wet = c.createGain();
+    dry.gain.value = wet.gain.value = level == null ? 1 : level;
+    dry.connect(dest); wet.connect(K.room);
+    const out = (g, w) => { g.connect(dry); if (w) { const s = c.createGain(); s.gain.value = w; g.connect(s).connect(wet); } };
+    const v = {
+      tone(o) {
+        const t = t0 + (o.at || 0), dur = o.dur || 0.2, osc = c.createOscillator(), g = c.createGain();
+        osc.type = o.type || "sine";
+        osc.frequency.setValueAtTime(o.f, t);
+        if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || dur * 0.8));
+        if (o.detune) osc.detune.value = o.detune;
+        if (o.vib) { // a little wobble: [rate Hz, depth Hz]
+          const lfo = c.createOscillator(), lg = c.createGain();
+          lfo.frequency.value = o.vib[0]; lg.gain.value = o.vib[1];
+          lfo.connect(lg).connect(osc.frequency);
+          lfo.start(t); lfo.stop(t + dur + 0.05);
+        }
+        env(g, t, o.attack || 0.006, dur, o.vol || 0.1);
+        filters(c, osc, o).connect(g);
+        out(g, o.wet);
+        osc.start(t); osc.stop(t + dur + 0.05);
+      },
+      // a burst of filtered noise whose filter sweeps from f to `to`
+      noise(o) {
+        const t = t0 + (o.at || 0), dur = o.dur || 0.1;
+        const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+        src.buffer = K.noise;
+        src.playbackRate.value = o.rate || 1;
+        f.type = o.filter || "bandpass";
+        f.frequency.setValueAtTime(o.f || 1000, t);
+        if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || dur));
+        f.Q.value = o.q || 1;
+        env(g, t, o.attack || 0.004, dur, o.vol || 0.1);
+        src.connect(f).connect(g);
+        out(g, o.wet);
+        src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
+      },
+      // a few sine partials, each with its own fade: [ratio, loudness, seconds]
+      bell(o) {
+        for (const [ratio, amp, decay] of (o.parts || [[1, 1, 1]])) {
+          if (o.f * ratio > 16000) continue;
+          v.tone({ at: o.at, f: o.f * ratio, dur: decay * (o.len || 1), vol: (o.vol || 0.1) * amp, attack: o.attack || 0.003, wet: o.wet, lp: o.lp });
+        }
+      },
+    };
+    return v;
+  }
+  voice.N = {};
+  ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"].forEach((n, i) => {
+    for (let oct = 2; oct <= 8; oct++) voice.N[n + oct] = 440 * Math.pow(2, (i - 9) / 12 + (oct - 4));
+  });
+  voice.INST = {
+    glock: [[1, 1, 0.9], [2.76, 0.35, 0.25], [5.4, 0.15, 0.08]],
+    kalimba: [[1, 1, 0.7], [5.95, 0.22, 0.07], [3.01, 0.06, 0.12]],
+    marimba: [[1, 1, 0.45], [3.93, 0.3, 0.07], [9.2, 0.06, 0.025]],
+    softBell: [[1, 1, 1.6], [2.0, 0.45, 0.9], [2.99, 0.25, 0.5], [4.16, 0.12, 0.3]],
+    musicBox: [[1, 1, 1.1], [3.98, 0.12, 0.25], [6.2, 0.06, 0.09]],
+    triangle: [[1, 1, 0.9], [2.92, 0.35, 0.5], [4.71, 0.18, 0.3], [6.8, 0.08, 0.15]],
+  };
+  return voice;
+})();
+
 // Tiny sound effects made with the browser's built-in synthesizer, so the game needs no audio files.
 const Sfx = {
   ctx: null,
@@ -281,27 +381,60 @@ const Sfx = {
     src.connect(filt).connect(gain).connect(this.bus());
     src.start(t);
   },
-  click() { this.tone(660, 0.05, { type: 'triangle', vol: 0.06 }); },
-  nope() { this.tone(200, 0.12, { type: 'square', vol: 0.03 }); },
-  squish() { this.tone(180 + Math.random() * 60, 0.08, { type: 'sine', vol: 0.06, slideTo: 120 }); },
+  // plays a Sound Lab recipe (sound-lab js/games/sunny-slice-pizzeria.js) through the master volume;
+  // level matches it to the loudness of the sound it replaced (Sfx.LAB)
+  lab(name, fn) {
+    if (this.muted) return;
+    this.wake();
+    if (!this.ctx) return;
+    fn(labVoice(this.ctx, this.bus(), this.ctx.currentTime + 0.01, this.LAB[name]));
+  },
+  LAB: { click: 0.75, nope: 0.3, squish: 2.66, sprinkle: 0.7, sizzle: 0.61, ding: 0.67, beep: 0.58, bell: 0.52, coin: 0.51, yay: 0.59, meh: 0.83, win: 0.32 },
+  // a bright little cash-register coin (used by Coins in the Jar and Kitchen Party)
+  _ching(v, at, f, vol) { v.bell({ at, f, vol: vol || 0.05, parts: [[1, 1, 0.3], [2.4, 0.5, 0.15], [4.1, 0.25, 0.08]] }); },
+  // Soft Tick (a house sound): a tiny wooden tick
+  click() { this.lab('click', (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: 'triangle', lp: 3200, attack: 0.002 })); },
+  // Soft Boop (a house sound): a round little "boop" going down
+  nope() { this.lab('nope', (v) => v.tone({ f: 620, to: 470, glide: 0.12, dur: 0.16, vol: 0.12, type: 'triangle', lp: 1800, attack: 0.01 })); },
+  // Knead Knead: two squishy presses (the pitch still wobbles a little each time)
+  squish() {
+    const k = (180 + Math.random() * 60) / 210;
+    this.lab('squish', (v) => [0, 0.1].forEach((at) => v.noise({ at, f: 900 * k, to: 2200 * k, dur: 0.08, vol: 0.1, q: 3, attack: 0.01 })));
+  },
   swish() { this.noise(0.09, 0.05, 0, 900 + Math.random() * 500); },
-  sprinkle() { this.noise(0.05, 0.04, 0, 3500); },
+  // Shake Shake: a little shaker, three soft grains
+  sprinkle() { this.lab('sprinkle', (v) => [0, 0.04, 0.08].forEach((at, i) => v.noise({ at, f: 4500 - i * 400, dur: 0.035, vol: 0.08, q: 2, attack: 0.002 }))); },
   plop(i = 0) { this.tone(420 + (i % 6) * 50, 0.07, { type: 'sine', vol: 0.08, slideTo: 300 }); },
   chop() { this.noise(0.12, 0.08, 0, 2200); this.tone(140, 0.08, { type: 'triangle', vol: 0.06 }); },
-  ding() { this.tone(1318, 0.5, { type: 'sine', vol: 0.045 }); this.tone(1760, 0.4, { type: 'sine', vol: 0.023, delay: 0.02 }); },
-  bell() { this.tone(988, 0.25, { type: 'triangle', vol: 0.051 }); this.tone(1318, 0.35, { type: 'triangle', vol: 0.044, delay: 0.1 }); },
-  sizzle() { this.noise(0.35, 0.025, 0, 5000); },
-  coin(i = 0) { this.tone(1046 + i * 60, 0.08, { type: 'square', vol: 0.03, delay: i * 0.05 }); this.tone(1568 + i * 60, 0.1, { type: 'square', vol: 0.025, delay: i * 0.05 + 0.05 }); },
-  yay() {
-    [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.22, { type: 'triangle', vol: 0.08, delay: i * 0.08 }));
+  // Oven Timer: a little timer bell, ding-ding
+  ding() { this.lab('ding', (v) => [0, 0.13].forEach((at) => v.bell({ at, f: labVoice.N.E6, vol: 0.06, parts: labVoice.INST.triangle, len: 0.45, wet: 0.2 }))); },
+  // Shop Door Bell: the jingly bell over a shop door
+  bell() { const N = labVoice.N; this.lab('bell', (v) => [0, 0.06, 0.12].forEach((at, i) => v.bell({ at, f: [N.A6, N.E6, N.A6][i], vol: 0.045, parts: labVoice.INST.triangle, len: 0.4, wet: 0.25 }))); },
+  // Oven Whoosh: a warm puff as the pizza slides in
+  sizzle() { this.lab('sizzle', (v) => { v.noise({ f: 800, to: 2600, glide: 0.2, dur: 0.25, vol: 0.09, q: 1, attack: 0.04 }); v.noise({ at: 0.1, filter: 'highpass', f: 5000, dur: 0.25, vol: 0.03, attack: 0.03 }); }); },
+  // Coins in the Jar: two coins landing in a tip jar. The game calls coin(0) then coin(1);
+  // the jar plays its whole sound on coin(0), so coin(1) stays quiet.
+  coin(i = 0) {
+    if (i) return;
+    const N = labVoice.N;
+    this.lab('coin', (v) => { this._ching(v, 0, N.A6, 0.05); this._ching(v, 0.07, N.D7, 0.04); this._ching(v, 0.13, N.A6, 0.025); });
   },
-  meh() { this.tone(330, 0.18, { type: 'triangle', vol: 0.06 }); this.tone(262, 0.25, { type: 'triangle', vol: 0.06, delay: 0.15 }); },
-  beep(hi) { this.tone(hi ? 1480 : 1175, 0.09, { type: 'square', vol: 0.035 }); },
+  // Bell Whoop: a glittery bell run with a sparkle
+  yay() { const N = labVoice.N; this.lab('yay', (v) => [N.G5, N.C6, N.E6, N.G6].forEach((f, i) => v.bell({ at: i * 0.06, f, vol: 0.06, parts: labVoice.INST.glock, len: 0.5, wet: 0.3 }))); },
+  // Hmm-Nope: a bendy, unimpressed "hmm"
+  meh() { const N = labVoice.N; this.lab('meh', (v) => v.tone({ f: N.A5, to: N.E5, glide: 0.25, dur: 0.3, vol: 0.07, type: 'triangle', lp: 2000, attack: 0.02, vib: [6, 8] })); },
+  // Worried Bell: a little hurry-up bell, higher when it's getting worse
+  beep(hi) { this.lab('beep', (v) => v.bell({ f: hi ? labVoice.N.F6 : labVoice.N.D6, vol: 0.06, parts: labVoice.INST.glock, len: 0.15 })); },
   step() { this.tone(240 + Math.random() * 40, 0.04, { type: 'sine', vol: 0.025 }); },
   huff() { this.tone(300, 0.2, { type: 'sawtooth', vol: 0.03, slideTo: 150 }); },
+  // Kitchen Party: a ching, a run, and a big bell chord
   win() {
-    [523, 659, 784, 1046, 1318].forEach((f, i) => this.tone(f, 0.25, { type: 'triangle', vol: 0.068, delay: i * 0.09 }));
-    this.tone(1568, 0.5, { type: 'sine', vol: 0.045, delay: 0.5 });
+    const N = labVoice.N, INST = labVoice.INST;
+    this.lab('win', (v) => {
+      this._ching(v, 0, N.E7);
+      [N.C5, N.E5, N.G5, N.C6].forEach((f, i) => v.bell({ at: 0.08 + i * 0.08, f, vol: 0.1, parts: INST.kalimba, wet: 0.3 }));
+      [N.E6, N.G6, N.C7].forEach((f) => v.bell({ at: 0.5, f, vol: 0.05, parts: INST.softBell, wet: 0.4 }));
+    });
   },
 };
 
