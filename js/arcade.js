@@ -4,7 +4,7 @@
  * "arcade.favs" (hearted games). */
 (function () {
   "use strict";
-  const GAMES = window.ARCADE_GAMES, ART = window.ARCADE_ART;
+  const GAMES = window.ARCADE_GAMES, ART = window.ARCADE_ART, IC = window.ARCADE_ICON, ICSTAT = window.ARCADE_ICON_STAT;
   const $ = (id) => document.getElementById(id);
   const FILTER_KEY = "arcade.filter", PLAYED_KEY = "arcade.played", FAV_KEY = "arcade.favs";
   const FILTERS = [
@@ -12,8 +12,8 @@
     { id: "puzzle", label: "Puzzles" },
     { id: "action", label: "Action" },
     { id: "cozy", label: "Cozy" },
-    { id: "new", label: "✨ Not played<span class=\"wide\"> yet</span>" },
-    { id: "favs", label: "❤️ Fav<span class=\"wide\">ourite</span>s" },
+    { id: "new", label: `${IC.sparkle}Not played<span class="wide"> yet</span>` },
+    { id: "favs", label: `${IC.heartOn}Fav<span class="wide">ourite</span>s` },
   ];
 
   // ---------- safe, read-only storage helpers handed to each game's read() ----------
@@ -69,7 +69,7 @@
     try { ls && ls.setItem(FAV_KEY, JSON.stringify(favs)); } catch (e) { /* private mode */ }
     return !!favs[id];
   }
-  const heartHTML = (g) => `<button type="button" class="fav" data-fav="${g.id}" aria-pressed="${isFav(g)}" aria-label="Favourite ${esc(g.name)}">${isFav(g) ? "❤️" : "🤍"}</button>`;
+  const heartHTML = (g) => `<button type="button" class="fav" data-fav="${g.id}" aria-pressed="${isFav(g)}" aria-label="Favourite ${esc(g.name)}">${isFav(g) ? IC.heartOn : IC.heartOff}</button>`;
 
   const inFilter = (g, f) => f === "all" || (f === "new" ? !g.soon && !played(g) : f === "favs" ? isFav(g) : g.tags.includes(f));
 
@@ -113,9 +113,9 @@
       ? `<img src="${g.img}" alt="" loading="lazy" width="600" height="360">`
       : `<div class="art">${ART[g.art] || ""}</div>`;
     const sticker = g.soon ? `<span class="sticker soon">Coming soon</span>`
-      : p.cont ? `<span class="sticker cont">▶ Continue</span>` : isNew ? `<span class="sticker new">New!</span>` : "";
+      : p.cont ? `<span class="sticker cont">${IC.play}Continue</span>` : isNew ? `<span class="sticker new">${IC.sparkle}New!</span>` : "";
     const stats = p.stats.length
-      ? p.stats.map((t) => `<span class="stat">${esc(t)}</span>`).join("")
+      ? p.stats.map((t) => `<span class="stat">${ICSTAT(esc(t))}</span>`).join("")
       : isNew ? `<span class="stat new">Not played yet</span>` : "";
     const tags = g.tags.map((t) => `<span class="tag ${t}">${TAG_NAME[t]}</span>`).join("");
     const inner = `
@@ -135,8 +135,8 @@
   function renderShelf() {
     const list = GAMES.filter((g) => inFilter(g, filter));
     const empty = filter === "favs"
-      ? [`No favourites yet`, `Tap the 🤍 on a game to keep it here.`]
-      : [`You've tried them all! 🎉`, `Every game on the shelf has been played. New ones will show up here.`];
+      ? [`No favourites yet`, `Tap the ${IC.heartOff} on a game to keep it here.`]
+      : [`${IC.sparkles}You've tried them all!${IC.sparkles}`, `Every game on the shelf has been played. New ones will show up here.`];
     $("shelf").innerHTML = list.length ? list.map(tileHTML).join("")
       : `<li class="empty"><p class="empty-big">${empty[0]}</p><p>${empty[1]}</p>` +
         `<button type="button" class="chip" id="show-all">Show all games</button></li>`;
@@ -155,7 +155,7 @@
     const list = GAMES.filter(isFav), box = $("favrow");
     box.hidden = !list.length || filter === "favs";
     if (box.hidden) { box.innerHTML = ""; return; }
-    box.innerHTML = `<h2 class="favrow-h">❤️ Your favourites</h2><ul class="favrow-list">` + list.map((g) =>
+    box.innerHTML = `<h2 class="favrow-h">${IC.heartOn}Your favourites</h2><ul class="favrow-list">` + list.map((g) =>
       `<li><a class="fav-mini" data-id="${g.id}" href="${g.url}" style="--c:${g.color}">` +
       (g.img ? `<img src="${g.img}" alt="" width="96" height="58">` : `<span class="mini-art">${ART[g.art] || ""}</span>`) +
       `<span>${esc(g.name)}</span></a></li>`).join("") + `</ul>`;
@@ -176,7 +176,7 @@
         if (next && e.detail === 0) next.focus();
         return;
       }
-      h.setAttribute("aria-pressed", on); h.textContent = on ? "❤️" : "🤍";
+      h.setAttribute("aria-pressed", on); h.innerHTML = on ? IC.heartOn : IC.heartOff;
       h.classList.remove("boing"); void h.offsetWidth; h.classList.add("boing");
       renderFavRow();
       return;

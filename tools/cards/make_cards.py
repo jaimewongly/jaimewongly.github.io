@@ -7,8 +7,9 @@ One source capture per game feeds both sites:
 Source: raw/<id>.jpg, a 1200x720 (5:3) screenshot of the live game mid-play
         (no title or menu screen, no finished picture or solved answer).
 SUBJECT: the board or scene box inside that capture, in capture pixels (x0, y0, x1, y1).
-MASCOT:  optional art/<file>.png (transparent) that stands beside the screen, for games whose star
-         character lives outside the board (Carrot Patch's bunny).
+MASCOT:  art/<file>.png (transparent) for every game with a house-style mascot. The board always sits centred
+         at full size (the same rule for every tile); the mascot peeks out from behind its lower-left corner,
+         leaning out (option C, picked by Jaime 2026-12-20). Games without a mascot are just the centred board.
 
 Usage:
     python make_cards.py build            # writes out/<id>-tile.jpg and out/<id>-card.jpg
@@ -29,7 +30,7 @@ INK = (122, 78, 50)          # house outline #7a4e32
 
 SUBJECT = {
     "sock-drawer":           (106, 66, 704, 712),    # Day 6 mid-play: four pairs, a few dots, the clothesline above (no full answer)
-    "cozy-kitchen":          (0, 0, 1200, 720),      # home screen at 2x, fresh save (only the cake open)
+    "cozy-kitchen":          (368, 0, 832, 720),     # home screen at 2x, fresh save: the centre panel (Pepper peeks beside it)
     "fish-tanks":            (372, 134, 832, 590),
     "little-lagoons":        (334, 64, 868, 604),
     "double-bubble":         (293, 52, 908, 668),    # early fish board, tiers 2-128 only (no spoilers), fins-and-frosting 53f5972
@@ -41,7 +42,7 @@ SUBJECT = {
     "sunny-stacks":          (202, 124, 676, 600),
     "sunny-slice":           (0, 84, 1200, 720),
     "snack-snake":           (0, 0, 1200, 720),      # crop of the sage board from the snake session (commit 9409558, house-style snacks)
-    "cookie-rush":           (24, 0, 1176, 720),
+    "cookie-rush":           (24, 0, 860, 720),      # ovens, shelves and bowl (Cubby peeks beside them)
     "fours-company":         (294, 160, 906, 528),
     "moss-and-pip":          (234, 60, 966, 634),
     "music-shrine":          (284, 74, 902, 680),
@@ -53,7 +54,8 @@ SUBJECT = {
     "yarn-paws":             (514, 52, 1126, 668),    # 6x6 Medium Endless, side-panel layout, tuxedo kitten happy with his Sky yarn
     "teacup-cryptics":       (146, 82, 630, 622),    # puzzle 3 freshly started: clue bar + grid, a few scattered letters, no whole answer
     "spider-solitaire":      (296, 170, 1112, 622),   # Easy mid-play: runs building, an Ace face and a Queen, the bottom-left home row (2026-12-20)
-    "chess-pals":            (168, 96, 1016, 704),    # vs Daisy after 5 moves: the board plus Daisy and her speech bubble (2026-12-20)
+    "chess-pals":            (176, 146, 688, 658),    # vs Daisy after 5 moves: the board only (Daisy peeks beside it)
+    "parcel-post":           (517, 88, 1043, 613),    # 7x7 Medium mid-sheet, 7 of 12 parcels wrapped
     "tile-garden":           (538, 110, 1006, 650),   # values from the Tile Garden session (d5f7fdc); rebuilds the live tile (2026-12-20)
     "sparkle-swap":          (478, 106, 1064, 694),   # Relax after a few moves: the Brilliant cut gems, no toast (2026-12-20)
 }
@@ -66,7 +68,7 @@ COLOR = {  # each game's tile colour in arcade/js/games.js
     "fours-company": "#d9c4f0", "moss-and-pip": "#c5e3a5", "music-shrine": "#f3b9a0",
     "lantern-festival": "#ffc4b0", "big-top-meadow": "#ffb8b0", "lets-go-fishing-remake": "#9fd8dc",
     "flying-pig-racers": "#ffc9d5", "yarn-paws": "#f6c8e0", "snowfall-stars": "#cfe4f7",
-    "teacup-cryptics": "#ffe6c4", "spider-solitaire": "#e6ddf6", "chess-pals": "#d6ebc4", "tile-garden": "#cfe8b8", "sparkle-swap": "#e6d8fb",
+    "teacup-cryptics": "#ffe6c4", "spider-solitaire": "#e6ddf6", "chess-pals": "#d6ebc4", "tile-garden": "#cfe8b8", "parcel-post": "#b8d8f8", "sparkle-swap": "#e6d8fb",
 }
 NAMES = {  # id: (arcade img name, portfolio images name)
     "sock-drawer": ("sock-drawer", "sockdrawer"),
@@ -96,6 +98,7 @@ NAMES = {  # id: (arcade img name, portfolio images name)
     "teacup-cryptics": ("teacup-cryptics", "teacupcryptics"),
     "chess-pals": ("chess-pals", "chesspals"),
     "tile-garden": ("tile-garden", "tilegarden"),
+    "parcel-post": ("parcel-post", "parcelpost"),
     "sparkle-swap": ("sparkle-swap", "sparkleswap"),
 }
 
@@ -114,7 +117,11 @@ PORTFOLIO_ONLY = {
     "lets-go-fishing":      ("letsgofishing.jpg",       "#8fd0d8", "letsgofishing.jpg"),       # the lake
 }
 MASCOT = {"carrot-patch": "carrot-patch-bunny.png", "big-top-meadow": "big-top-meadow-bear.png",
-          "sock-drawer": "sock-drawer-tumble.png", "teacup-cryptics": "teacup-cryptics-hazel.png"}
+          "sock-drawer": "sock-drawer-tumble.png", "teacup-cryptics": "teacup-cryptics-hazel.png",
+          "parcel-post": "parcel-post-mabel.png", "snowfall-stars": "snowfall-stars-pom.png", "yarn-paws": "yarn-paws-mochi.png",
+          "cookie-rush": "cookie-rush-cubby.png", "cozy-kitchen": "cozy-kitchen-pepper.png", "chess-pals": "chess-pals-daisy.png",
+          "tile-garden": "tile-garden-hazel.png", "spider-solitaire": "spider-solitaire-lacey.png"}
+# mascot art is rendered from each game's own drawing code (transparent PNG, cropped to the character)
 SCREEN_H = 0.86              # screen height as a share of the card height
 SCREEN_W = 0.90              # ...and the most width it may take
 
@@ -143,39 +150,30 @@ def framed(src, box, color, W, H, mascot=None):
     x0, y0, x1, y1 = box
     pad = 10
     sub = src.crop((max(0, x0 - pad), max(0, y0 - pad), min(src.width, x1 + pad), min(src.height, y1 + pad)))
-    mas = None
-    if mascot:
+    mas, maxw = None, w * SCREEN_W
+    if mascot:      # sized first: 62% of the card height, no wider than 55% of it
         mas = Image.open(HERE / "art" / mascot).convert("RGBA")
         mas = mas.crop(mas.getbbox())
-    maxw = w * (SCREEN_W - (0.30 if mas else 0))
+        mh = round(min(h * 0.62, h * 0.55 * mas.height / mas.width))
+        mas = mas.resize((round(mas.width * mh / mas.height), mh), Image.LANCZOS)
+        maxw = min(maxw, w - 1.1 * mas.width)                 # a wide board leaves the mascot room to peek
     k = min(h * SCREEN_H / sub.height, maxw / sub.width)
     sub = sub.resize((round(sub.width * k), round(sub.height * k)), Image.LANCZOS)
-
     r, ow, sh = round(0.044 * h), max(2 * S, round(0.011 * h)), round(0.019 * h)
-    gap = round(0.03 * w)
-    if mas:
-        mh = round(sub.height * 0.80)
-        mas = mas.resize((round(mas.width * mh / mas.height), mh), Image.LANCZOS)
-        group = mas.width + gap + sub.width
-        mx = (w - group) // 2
-        px = mx + mas.width + gap
-    else:
-        px = (w - sub.width) // 2
+    px = (w - sub.width) // 2
     py = (h - sub.height) // 2 - sh // 2
+
+    if mas:         # peeks out from behind the board's lower-left corner, leaning out, body running off the bottom
+        mas = mas.rotate(9, resample=Image.BICUBIC, expand=True)
+        vis = 0.70 if mas.width < mh * 0.95 else 0.64            # share of the mascot left of the board's edge
+        mx = max(round(px - mas.width * vis), round(-mas.width * 0.06))
+        card.paste(mas, (mx, h - round(mas.height * 0.84)), mas)
 
     d.rounded_rectangle((px, py + sh, px + sub.width, py + sub.height + sh), r, fill=INK)     # flat shadow
     mask = Image.new("L", sub.size, 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, sub.width - 1, sub.height - 1), r, fill=255)
     card.paste(sub, (px, py), mask)
     d.rounded_rectangle((px, py, px + sub.width, py + sub.height), r, outline=INK, width=ow)
-
-    if mas:
-        foot = py + sub.height + sh
-        my = foot - mas.height
-        ew, eh = mas.width * 0.7, 0.03 * h
-        shadow = mix(bg, (0, 0, 0), 0.10)
-        d.ellipse((mx + mas.width / 2 - ew / 2, foot - eh, mx + mas.width / 2 + ew / 2, foot + eh * 0.4), fill=shadow)
-        card.paste(mas, (mx, my), mas)
     return card.resize((W, H), Image.LANCZOS)
 
 

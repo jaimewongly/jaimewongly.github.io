@@ -201,3 +201,17 @@ a.tile-in:focus-visible { outline: 4px solid var(--rose); outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* drawn icons (no emoji) */
+.ic { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.22em; flex: none; }
+.chip .ic { margin-right: 5px; }
+.back .ic { width: 1em; height: 1em; vertical-align: -0.14em; margin-right: -2px; }
+.fav { display: grid; place-items: center; }
+.fav .ic { width: 26px; height: 26px; vertical-align: 0; }
+.fav[aria-pressed="true"] { background: var(--cream); }
+.fav[aria-pressed="true"]:hover { background: var(--wood-light); }
+.favrow-h .ic { margin-right: 6px; }
+.sticker .ic { width: 1.1em; height: 1.1em; margin-right: 4px; vertical-align: -0.2em; }
+.stat .ic { margin-right: 4px; width: 1.2em; height: 1.2em; vertical-align: -0.25em; }
+.empty .ic { width: 1.3em; height: 1.3em; vertical-align: -0.25em; margin: 0 4px; }
+.empty-big .ic { width: 1em; height: 1em; margin: 0 8px; }
