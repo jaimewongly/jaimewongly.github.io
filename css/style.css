@@ -54,12 +54,31 @@ button.primary { background: var(--pink-soft); }
 button.pink { background: #ffe0ea; }
 button:disabled { opacity: .45; cursor: default; }
 
-.pickers { width: 100%; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.pickers { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 7px; align-items: stretch; }
+/* mode cards: three equal choices side by side; the picked one is filled pink with a tick */
+.modecards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+button.modecard {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+  border-radius: 14px; padding: 7px 10px 8px; text-align: left; background: var(--card);
+}
+.mc-name { font-size: 15.5px; font-weight: 700; display: flex; align-items: center; gap: 5px; }
+.mc-icon { font-size: 14px; line-height: 1; }
+.mc-desc { font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+button.modecard[aria-checked="true"] { background: var(--pink); color: #fff; }
+button.modecard[aria-checked="true"] .mc-desc { color: #ffe6ef; }
+button.modecard[aria-checked="true"]::after {
+  content: "✓"; position: absolute; top: 6px; right: 7px; width: 19px; height: 19px; border-radius: 50%;
+  background: #fff; color: var(--pink); font-size: 12px; font-weight: 700; display: grid; place-items: center;
+}
+/* option rows, each with a small label at the start */
+.optrow { display: flex; align-items: center; gap: 10px; }
+.optrow[hidden] { display: none; }
+.optlabel { width: 74px; flex: none; font-size: 13px; font-weight: 600; color: var(--muted); }
 .seg { display: flex; gap: 3px; padding: 3px; background: #fbeedb; border: 2px solid var(--btn-lip); border-radius: 999px; }
-.seg[hidden], .levelbar[hidden] { display: none; }
 .seg button { border: 0; box-shadow: none; background: transparent; padding: 6px 11px; font-size: 14.5px; }
 .seg button[aria-pressed="true"] { background: var(--butter); box-shadow: inset 0 0 0 2px var(--outline); }
-.levelbar { display: flex; align-items: center; gap: 6px; }
+.levelbar { gap: 6px; }
+.levelbar .optlabel { margin-right: 4px; }
 .levelname { min-width: 150px; }
 
 .making { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--muted); font-size: 17px; z-index: 1; }
@@ -123,6 +142,11 @@ button:disabled { opacity: .45; cursor: default; }
   .logo { width: 40px; height: 40px; }
   button.icon { width: 36px; height: 36px; }
   .seg button { padding: 5px 8px; font-size: 13.5px; }
+  .optlabel { width: 60px; font-size: 12px; }
+  button.modecard { padding: 6px 8px 7px; border-radius: 12px; }
+  .mc-name { font-size: 14px; }
+  .mc-desc { font-size: 11px; }
+  button.modecard[aria-checked="true"]::after { width: 16px; height: 16px; font-size: 10px; top: 5px; right: 5px; }
   .tools button { padding: 7px 12px; font-size: 14px; }
   .frame { padding: 7px; border-radius: 14px; }
   .boardwrap { width: calc(var(--bw, 340px) + 14px); height: calc(var(--bw, 340px) + 20px); }

@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261223">
+  <link rel="stylesheet" href="css/style.css?v=20261224">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 36C10 36 4.5 31 4.5 24 4.5 19 6 15.5 8 13.5L8.5 5.8Q8.8 4.1 10.4 4.9L16 9.7Q20 8.7 24 9.7L29.6 4.9Q31.2 4.1 31.5 5.8L32 13.5C34 15.5 35.5 19 35.5 24 35.5 31 30 36 20 36Z' fill='%23ffc994' stroke='%237a4e32' stroke-width='2.6' stroke-linejoin='round'/%3E%3Ccircle cx='14' cy='21.6' r='2' fill='%237a4e32'/%3E%3Ccircle cx='26' cy='21.6' r='2' fill='%237a4e32'/%3E%3Cellipse cx='10.4' cy='25.6' rx='2.6' ry='1.6' fill='%23ffb0c0'/%3E%3Cellipse cx='29.6' cy='25.6' rx='2.6' ry='1.6' fill='%23ffb0c0'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -43,10 +43,11 @@
     </header>
 
     <div class="pickers">
-      <div class="seg" id="modes" role="group" aria-label="Puzzles"></div>
-      <div class="seg" id="sizes" role="group" aria-label="Board size"></div>
-      <div class="seg" id="diffs" role="group" aria-label="Difficulty"></div>
-      <div class="levelbar" id="levelbar" hidden>
+      <div class="modecards" id="modes" role="radiogroup" aria-label="How do you want to play?"></div>
+      <div class="optrow" id="sizeRow"><span class="optlabel" id="sizeLbl">Size</span><div class="seg" id="sizes" role="group" aria-labelledby="sizeLbl"></div></div>
+      <div class="optrow" id="diffRow"><span class="optlabel" id="diffLbl">Difficulty</span><div class="seg" id="diffs" role="group" aria-labelledby="diffLbl"></div></div>
+      <div class="optrow levelbar" id="levelbar" hidden>
+        <span class="optlabel">Level</span>
         <button class="icon small" id="prevLevel" aria-label="Previous level">&lsaquo;</button>
         <button class="levelname" id="levelName" aria-label="All levels"></button>
         <button class="icon small" id="nextLevel" aria-label="Next level">&rsaquo;</button>
@@ -127,12 +128,12 @@
     </div>
   </div>
 
-  <script src="js/engine.js?v=20261223"></script>
-  <script src="js/art.js?v=20261223"></script>
-  <script src="js/levels.js?v=20261223"></script>
-  <script src="js/sound.js?v=20261223"></script>
-  <script src="js/board.js?v=20261223"></script>
-  <script src="js/how.js?v=20261223"></script>
-  <script src="js/game.js?v=20261223"></script>
+  <script src="js/engine.js?v=20261224"></script>
+  <script src="js/art.js?v=20261224"></script>
+  <script src="js/levels.js?v=20261224"></script>
+  <script src="js/sound.js?v=20261224"></script>
+  <script src="js/board.js?v=20261224"></script>
+  <script src="js/how.js?v=20261224"></script>
+  <script src="js/game.js?v=20261224"></script>
 </body>
 </html>

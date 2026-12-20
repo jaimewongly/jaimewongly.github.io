@@ -160,10 +160,16 @@
   window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(layout, 120); });
 
   /* ---------- top bar ---------- */
+  const MODES = [
+    ['levels', '🔢', 'Levels', LEVELS.length + ' hand-checked'],
+    ['endless', '∞', 'Endless', 'New every time'],
+    ['daily', '📅', 'Daily', "Today's puzzle"],
+  ];
   function renderPickers() {
     const m = mode();
-    $('modes').innerHTML = [['levels', 'Levels'], ['endless', '∞ Endless'], ['daily', 'Daily']].map(([k, t]) => `<button data-mode="${k}" aria-pressed="${k === m}">${t}</button>`).join('');
-    $('sizes').hidden = $('diffs').hidden = m !== 'endless';
+    // mode cards: three equal choices; the board below switches to that mode's puzzle
+    $('modes').innerHTML = MODES.map(([k, icon, t, d]) => `<button class="modecard" role="radio" data-mode="${k}" aria-checked="${k === m}" tabindex="${k === m ? 0 : -1}"><span class="mc-name"><span class="mc-icon" aria-hidden="true">${icon}</span>${t}</span><span class="mc-desc">${d}</span></button>`).join('');
+    $('sizeRow').hidden = $('diffRow').hidden = m !== 'endless';
     $('levelbar').hidden = m !== 'levels';
     $('sizes').innerHTML = SIZES.map((s) => `<button data-size="${s}" aria-pressed="${s === S.settings.size}">${s}×${s}</button>`).join('');
     $('diffs').innerHTML = DIFFS.map((d) => `<button data-diff="${d}" aria-pressed="${d === S.settings.diff}">${DIFF_NAME[d]}</button>`).join('');
@@ -175,7 +181,15 @@
     $('newBtn').textContent = m === 'levels' ? 'Next level' : 'New puzzle';
     $('newBtn').hidden = m === 'daily';
   }
-  $('modes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.dataset.mode === mode()) return; persist(); S.settings.mode = b.dataset.mode; start(false); });
+  function pickMode(k) { if (k === mode()) return; persist(); S.settings.mode = k; start(false); }
+  $('modes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pickMode(b.dataset.mode); });
+  // arrow keys move between the cards, like any radio group
+  $('modes').addEventListener('keydown', (e) => {
+    const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
+    e.preventDefault();
+    const i = MODES.findIndex(([k]) => k === mode()), k = MODES[(i + d + MODES.length) % MODES.length][0];
+    pickMode(k); const b = $('modes').querySelector(`[data-mode="${k}"]`); if (b) b.focus();
+  });
   $('sizes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; persist(); S.settings.size = +b.dataset.size; start(false); });
   $('diffs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; persist(); S.settings.diff = b.dataset.diff; start(false); });
   $('prevLevel').addEventListener('click', () => goLevel(S.settings.level - 1));
