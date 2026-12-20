@@ -12,9 +12,10 @@
  */
 window.LGF_SPRITES = {
   dir: "img/dogs/",
+  // Today these are the drawn dogs rendered by dev/export_dogs.py (iPhone Safari mangles their SVG clip-paths).
   dogs: {
-    // sheltie: { sit: "sheltie-sit.png", happy: "sheltie-happy.png", sad: "sheltie-sad.png" },
-    // papillon: { sit: "papillon-sit.png", happy: "papillon-happy.png", sad: "papillon-sad.png" },
-    // shihpeke: { sit: "shihpeke-sit.png", happy: "shihpeke-happy.png", sad: "shihpeke-sad.png" },
+    sheltie: { sit: "sheltie-sit.png", happy: "sheltie-happy.png", sad: "sheltie-sad.png" },
+    papillon: { sit: "papillon-sit.png", happy: "papillon-happy.png", sad: "papillon-sad.png" },
+    shihpeke: { sit: "shihpeke-sit.png", happy: "shihpeke-happy.png", sad: "shihpeke-sad.png" },
   },
 };
