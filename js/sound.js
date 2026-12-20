@@ -196,8 +196,9 @@ window.Sound = (function () {
 
   const { N, INST } = LAB;
   // plays a Sound Lab recipe through the master volume; LEVEL matches each one to the loudness of
-  // the sound it replaced (loudest 100 ms, ear-weighted, measured through this game's output chain)
-  const LEVEL = { erase: 0.1, bad: 0.5559, cage: 0.7244, stitch: 0.3388, win: 0.4677 };
+  // the sound it replaced (loudest 100 ms, ear-weighted, measured through this game's output chain);
+  // erase is the exception: Jaime wanted it louder, so it sits with the other games' small taps (about -40)
+  const LEVEL = { erase: 0.4, bad: 0.5559, cage: 0.7244, stitch: 0.3388, win: 0.4677 };
   function lab(fn, level) { const c = ac(); LAB.play(c, master, fn, level); }
 
   function play(name) {
