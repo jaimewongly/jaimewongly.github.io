@@ -1,0 +1,452 @@
+// Fish Tanks: an Aquarium logic puzzle.
+// A tank's state is its water level L (a row number): every square of the tank in row >= L is water.
+(() => {
+  const A = window.ART, P = window.PUZZLES;
+  const $ = id => document.getElementById(id);
+  const SIZES = ["6", "8", "10", "12"];
+  const DIFFS = [["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"]];
+  const FISH_NAMES = ["coral", "sunny", "lilac", "mint"];
+  const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- saving ----------
+  const KEY = "fishtanks.v1";
+  let save;
+  try { save = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { save = {}; }
+  save.progress ||= {}; save.best ||= {}; save.done ||= {};
+  save.colours ??= true;
+  save.size ||= "6"; save.diff ||= "easy";
+  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
+
+  const fmt = s => { s = Math.floor(s); const m = Math.floor(s / 60); return `${m}:${String(s % 60).padStart(2, "0")}`; };
+  const pkey = (n, d, i) => `${n}-${d}-${i}`;
+
+  // ---------- menu ----------
+  function tabs(el, items, cur, pick) {
+    el.innerHTML = items.map(([v, label]) =>
+      `<button class="tab${v === cur ? " active" : ""}" role="tab" aria-selected="${v === cur}" data-v="${v}">${label}</button>`).join("");
+    el.querySelectorAll("button").forEach(b => b.onclick = () => pick(b.dataset.v));
+  }
+  function showMenu() {
+    stopTimer();
+    $("play").hidden = true; $("menu").hidden = false; $("win").hidden = true;
+    tabs($("sizeTabs"), SIZES.map(s => [s, `${s}×${s}`]), save.size, v => { save.size = v; store(); showMenu(); });
+    tabs($("diffTabs"), DIFFS, save.diff, v => { save.diff = v; store(); showMenu(); });
+    const list = P[save.size][save.diff];
+    let done = 0, nextIdx = -1;
+    $("list").innerHTML = list.map((_, i) => {
+      const k = pkey(save.size, save.diff, i), d = save.done[k];
+      if (d) done++; else if (nextIdx < 0) nextIdx = i;
+      const busy = !d && save.progress[k] ? `<span class="busy" title="in progress"></span>` : "";
+      const icon = d ? A.fish(FISH_NAMES[i % 4], "joy", 'class="ic"') : `<span class="n">${i + 1}</span>`;
+      const t = d ? `<span class="t">${i + 1} · ${fmt(save.best[k] || 0)}</span>` : "";
+      return `<button class="pz${d ? " done" : ""}" data-i="${i}" aria-label="Puzzle ${i + 1}${d ? ", solved" : ""}">${busy}${icon}${t}</button>`;
+    }).join("");
+    if (nextIdx >= 0) $("list").children[nextIdx].classList.add("next");
+    $("list").querySelectorAll(".pz").forEach(b => b.onclick = () => openPuzzle(save.size, save.diff, +b.dataset.i));
+    $("menuNote").textContent = done === list.length ? `All ${list.length} solved! Every fish has a home.` :
+      `${done} of ${list.length} solved`;
+  }
+
+  // ---------- a puzzle ----------
+  let G = null; // current game
+
+  function openPuzzle(n, d, i, fresh = false) {
+    const p = P[n][d][i], N = +n;
+    const regions = [...Array(N)].map((_, r) => p.r.slice(r * N, r * N + N).split(""));
+    const tanks = {};
+    regions.forEach((row, r) => row.forEach((t, c) => {
+      (tanks[t] ||= { cells: [], top: r, bot: r }).cells.push([r, c]);
+      tanks[t].top = Math.min(tanks[t].top, r); tanks[t].bot = Math.max(tanks[t].bot, r);
+    }));
+    const k = pkey(n, d, i), saved = save.progress[k], solved = !!save.done[k] && !fresh && !saved;
+    G = { n, d, i, N, k, p, regions, tanks, level: {}, air: new Set(), undo: [], elapsed: 0, done: solved, prevOk: null };
+    for (const t in tanks) G.level[t] = tanks[t].bot + 1;
+    if (saved) { Object.assign(G.level, saved.lv); G.air = new Set(saved.air); G.elapsed = saved.t || 0; }
+    if (G.done) { // show the solved board
+      Object.assign(G.level, save.done[k].lv || {});
+      G.elapsed = save.best[k] || 0;
+    }
+    save.size = n; save.diff = d; store();
+    $("menu").hidden = true; $("play").hidden = false; $("win").hidden = true; $("play").classList.remove("won");
+    $("pTitle").textContent = `${DIFFS.find(x => x[0] === d)[1]} · No. ${i + 1}`;
+    $("pSub").textContent = `${N} × ${N}`;
+    setMode("water");
+    render({});
+    G.prevOk = okSets();
+    updateTools();
+    $("timer").textContent = fmt(G.elapsed);
+    if (G.done) { $("board").classList.add("locked"); status(`Solved in ${fmt(save.best[k] || 0)}. Restart to play it again.`); }
+    else { $("board").classList.remove("locked"); status(saved ? "Welcome back! Your tanks are just as you left them." : "Tap a square to fill its tank up to there."); startTimer(); }
+  }
+
+  function waterGrid(level = G.level) {
+    return G.regions.map((row, r) => row.map((t, c) => r >= level[t] ? 1 : (G.air.has(r + "," + c) ? -1 : 0)));
+  }
+  function counts(w) {
+    return { rows: w.map(row => row.filter(v => v === 1).length),
+             cols: w[0].map((_, c) => w.filter(row => row[c] === 1).length) };
+  }
+  function okSets(w = waterGrid()) {
+    const c = counts(w), s = new Set();
+    c.rows.forEach((h, r) => h === G.p.rows[r] && s.add("r" + r));
+    c.cols.forEach((h, k) => h === G.p.cols[k] && s.add("c" + k));
+    return s;
+  }
+
+  function render(anim, extra = {}) {
+    const w = waterGrid(), c = counts(w);
+    const st = (h, want) => !save.colours && !extra.allOk ? "" : h === want ? "ok" : h > want ? "over" : "";
+    const ok = okSets(w), pop = new Set();
+    if (G.prevOk && save.colours) ok.forEach(x => G.prevOk.has(x) || pop.add(x));
+    if (extra.allOk) ok.forEach(x => pop.add(x));
+    G.prevOk = ok;
+    $("board").innerHTML = A.board(G.regions, w, {
+      tints: true, clues: { rows: G.p.rows, cols: G.p.cols }, bigClues: G.N >= 10, wall: G.N >= 10 ? 0.1 : 0.085,
+      rowState: c.rows.map((h, r) => st(h, G.p.rows[r])), colState: c.cols.map((h, k) => st(h, G.p.cols[k])),
+      rise: anim.rise, drain: anim.drain, pour: anim.pour, pop,
+    });
+    G.svg = $("board").querySelector("svg");
+    if (G.hoverT) highlight(G.hoverT);
+  }
+
+  // ---------- changing the water ----------
+  function snapshot() { return { level: { ...G.level }, air: [...G.air] }; }
+  function pushUndo() { G.undo.push(snapshot()); if (G.undo.length > 300) G.undo.shift(); }
+
+  function setLevel(t, L, tapCol) {
+    const old = G.level[t];
+    if (L === old) return false;
+    const tk = G.tanks[t], anim = {};
+    if (L < old) {           // rising
+      anim.rise = {};
+      tk.cells.forEach(([r, c]) => {
+        if (r >= L && r < old) { anim.rise[r + "," + c] = reduced() ? 0 : (old - 1 - r) * 90; G.air.delete(r + "," + c); }
+      });
+      if (tapCol !== undefined && !reduced()) {
+        let from = L;   // pour from the highest square straight above that is still this tank
+        while (from > 0 && G.regions[from - 1][tapCol] === t) from--;
+        anim.pour = { c: tapCol, from, to: L };
+      }
+    } else {                 // draining
+      anim.drain = tk.cells.filter(([r]) => r >= old && r < L);
+      if (reduced()) anim.drain = [];
+    }
+    G.level[t] = L;
+    G.anim = anim;
+    return true;
+  }
+
+  function tapWater(r, c) {
+    const t = G.regions[r][c], L = G.level[t];
+    pushUndo();
+    let changed;
+    if (r === L) { changed = setLevel(t, r + 1); }    // the top water row: lower one level
+    else changed = setLevel(t, r, c);                  // fill (or drain) to this row
+    if (!changed) { G.undo.pop(); return; }
+    afterChange();
+  }
+
+  // Air marks cover a tank's whole row (water is flat, so those squares always match).
+  function rowCells(t, r) { return G.tanks[t].cells.filter(([rr]) => rr === r).map(([rr, cc]) => rr + "," + cc); }
+  function airAt(r, c, paint) {
+    const t = G.regions[r][c];
+    const keys = rowCells(t, r);
+    if (paint === undefined) paint = !G.air.has(r + "," + c) || r >= G.level[t];
+    let changed = false;
+    if (paint && r >= G.level[t]) { setLevel(t, r + 1); changed = true; }
+    keys.forEach(k => {
+      if (paint && !G.air.has(k)) { G.air.add(k); changed = true; }
+      if (!paint && G.air.has(k)) { G.air.delete(k); changed = true; }
+    });
+    return { changed, paint };
+  }
+
+  function afterChange() {
+    render(G.anim || {});
+    G.anim = null;
+    saveProgress();
+    updateTools();
+    if (okSets().size === G.N * 2) win();
+    else hint();
+  }
+  function hint() {
+    const c = counts(waterGrid());
+    const over = c.rows.some((h, r) => h > G.p.rows[r]) || c.cols.some((h, k) => h > G.p.cols[k]);
+    status(over && save.colours ? "A red number has too much water." : "");
+  }
+  function status(t) { $("status").textContent = t; }
+  function saveProgress() {
+    if (G.done) return;
+    save.progress[G.k] = { lv: G.level, air: [...G.air], t: Math.floor(G.elapsed) };
+    store();
+  }
+  function updateTools() {
+    $("undoBtn").disabled = !G.undo.length || G.done;
+  }
+
+  // ---------- pointer input ----------
+  function cellAt(e) {
+    const svg = G.svg, pt = svg.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const S = +svg.dataset.s, ox = +svg.dataset.ox, oy = +svg.dataset.oy;
+    const c = Math.floor((p.x - ox) / S), r = Math.floor((p.y - oy) / S);
+    return r >= 0 && c >= 0 && r < G.N && c < G.N ? [r, c] : null;
+  }
+  let press = null;
+  const board = $("board");
+  board.addEventListener("contextmenu", e => e.preventDefault());
+  board.addEventListener("pointerdown", e => {
+    if (!G || G.done || !G.svg) return;
+    const cell = cellAt(e);
+    if (!cell) return;
+    e.preventDefault();
+    try { board.setPointerCapture(e.pointerId); } catch (err) {}
+    const airClick = e.button === 2 || G.mode === "air";
+    press = { id: e.pointerId, cell, air: airClick, last: cell.join(), long: null, paint: undefined, x: e.clientX, y: e.clientY };
+    if (airClick) startAirPaint(cell);
+    else if (e.pointerType !== "mouse") {
+      press.long = setTimeout(() => { if (press) { press.air = true; startAirPaint(press.cell); navigator.vibrate?.(15); } }, 450);
+    }
+  });
+  function startAirPaint(cell) {
+    clearTimeout(press.long);
+    pushUndo();
+    const res = airAt(cell[0], cell[1]);
+    press.paint = res.paint; press.air = true; press.changedAny = res.changed;
+    if (res.changed) { render(G.anim || {}); G.anim = null; }
+  }
+  board.addEventListener("pointermove", e => {
+    if (!G || !G.svg) return;
+    if (e.pointerType === "mouse" && !press) { const cell = cellAt(e); highlight(cell && !G.done ? G.regions[cell[0]][cell[1]] : null); }
+    if (!press || press.id !== e.pointerId) return;
+    if (!press.air) {
+      if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > 12) clearTimeout(press.long);
+      return;
+    }
+    const cell = cellAt(e);
+    if (!cell || cell.join() === press.last) return;
+    press.last = cell.join();
+    const [r, c] = cell;
+    if (r >= G.level[G.regions[r][c]]) return; // drags skip water
+    const res = airAt(r, c, press.paint);
+    if (res.changed) { press.changedAny = true; render({}); }
+  });
+  board.addEventListener("pointerleave", () => highlight(null));
+  const endPress = e => {
+    if (!press || press.id !== e.pointerId) return;
+    clearTimeout(press.long);
+    const p = press; press = null;
+    if (e.type === "pointercancel") return;
+    if (p.air) {
+      if (!p.changedAny) G.undo.pop();
+      afterChange();
+    } else {
+      const cell = cellAt(e);
+      if (cell && cell.join() === p.cell.join()) tapWater(cell[0], cell[1]);
+    }
+  };
+  board.addEventListener("pointerup", endPress);
+  board.addEventListener("pointercancel", endPress);
+
+  function highlight(t) {
+    G.hoverT = t;
+    let css = $("hlStyle");
+    if (!css) { css = document.createElement("style"); css.id = "hlStyle"; document.head.appendChild(css); }
+    css.textContent = t ? `#board rect.g[data-t="${t}"]{fill:#dff1f6}` : "";
+  }
+
+  // ---------- modes, undo, restart ----------
+  function setMode(m) {
+    if (G) G.mode = m;
+    $("modeWater").classList.toggle("on", m === "water"); $("modeWater").setAttribute("aria-checked", m === "water");
+    $("modeAir").classList.toggle("on", m === "air"); $("modeAir").setAttribute("aria-checked", m === "air");
+  }
+  $("modeWater").onclick = () => setMode("water");
+  $("modeAir").onclick = () => setMode("air");
+  function undo() {
+    if (!G || G.done || !G.undo.length) return;
+    const s = G.undo.pop();
+    G.level = s.level; G.air = new Set(s.air);
+    render({}); saveProgress(); updateTools(); hint();
+  }
+  $("undoBtn").onclick = undo;
+  $("restartBtn").onclick = () => {
+    if (!G) return;
+    if (G.done) { // play a solved puzzle again
+      delete save.progress[G.k]; store();
+      openPuzzle(G.n, G.d, G.i, true);   // solved mark and best time are kept
+      return;
+    }
+    pushUndo();
+    for (const t in G.tanks) G.level[t] = G.tanks[t].bot + 1;
+    G.air.clear();
+    render({}); saveProgress(); updateTools(); status("Fresh, empty tanks. Undo brings your water back.");
+  };
+  document.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); }
+    if (e.key === "Escape") { ["howto", "settings"].forEach(id => $(id).hidden = true); stopHowto(); }
+  });
+  $("backBtn").onclick = () => { if (G && !G.done) saveProgress(); showMenu(); };
+  $("mascot").onclick = () => { const m = $("mascot"); m.classList.remove("hop"); void m.offsetWidth; m.classList.add("hop"); if (!$("play").hidden) { if (!G.done) saveProgress(); showMenu(); } };
+
+  // ---------- timer ----------
+  let tick = null, lastT = 0;
+  function startTimer() {
+    stopTimer(); lastT = performance.now();
+    tick = setInterval(() => {
+      const now = performance.now();
+      if (!document.hidden && $("howto").hidden) G.elapsed += (now - lastT) / 1000;
+      lastT = now;
+      $("timer").textContent = fmt(G.elapsed);
+      if (Math.floor(G.elapsed) % 5 === 0) saveProgress();
+    }, 250);
+  }
+  function stopTimer() { clearInterval(tick); tick = null; }
+
+  // ---------- the win ----------
+  function win() {
+    stopTimer();
+    G.done = true;
+    $("board").classList.add("locked");
+    highlight(null);
+    const secs = Math.max(1, Math.round(G.elapsed));
+    const prev = save.best[G.k];
+    const newBest = !prev || secs < prev;
+    if (newBest) save.best[G.k] = secs;
+    save.done[G.k] = { lv: { ...G.level } };
+    delete save.progress[G.k];
+    store();
+    updateTools();
+    render({}, { allOk: true });
+    status("");
+    const delay = swimFish();
+    $("winFish").innerHTML = A.fish(FISH_NAMES[G.i % 4], "joy");
+    $("winTime").innerHTML = `${G.N}×${G.N} ${G.d} · ${fmt(secs)}` +
+      (newBest && prev ? ` · <span class="new-best">new best!</span>` : prev ? ` · best ${fmt(prev)}` : "");
+    const list = P[G.n][G.d];
+    $("nextBtn").textContent = G.i + 1 < list.length ? "Next puzzle" : "All puzzles";
+    setTimeout(() => { if (G.done && !$("play").hidden) { $("play").classList.add("won"); $("win").hidden = false; $("nextBtn").focus({ preventScroll: true }); } }, delay);
+  }
+
+  // Little fish swim into the fullest tanks, with bubbles.
+  function swimFish() {
+    const layer = G.svg.querySelector(".fishlayer");
+    const S = +G.svg.dataset.s, ox = +G.svg.dataset.ox, oy = +G.svg.dataset.oy;
+    const water = Object.keys(G.tanks).map(t => {
+      const cells = G.tanks[t].cells.filter(([r]) => r >= G.level[t]);
+      return { t, cells };
+    }).filter(x => x.cells.length).sort((a, b) => b.cells.length - a.cells.length);
+    const nFish = Math.min(water.length, 3 + Math.round(G.N / 3));
+    let html = "";
+    const rm = reduced();
+    water.slice(0, nFish).forEach((tk, k) => {
+      // a square in the tank's bottom-most water row, preferring one with water beside it
+      const maxR = Math.max(...tk.cells.map(([r]) => r));
+      const row = tk.cells.filter(([r]) => r === maxR);
+      const [r, c] = row[Math.floor(row.length / 2)];
+      const fromLeft = (k + G.i) % 2 === 0;
+      const fs = S * 0.86, x = ox + c * S + (S - fs) / 2, y = oy + r * S + S * 0.1;
+      const from = (fromLeft ? -1 : 1) * (S * 2.5 + (fromLeft ? x : (ox + G.N * S - x)));
+      const name = FISH_NAMES[(k + G.i) % 4];
+      const fishSvg = A.inner(A.fish(name, "joy"));
+      const d0 = k * 220;
+      let bubbles = "";
+      if (!rm) for (let b = 0; b < 3; b++) {
+        const bs = S * (0.14 + b * 0.05);
+        const bx = fromLeft ? fs * 0.95 : fs * 0.05;
+        bubbles += `<g transform="translate(${bx - bs / 2 + (b % 2) * S * 0.08} ${fs * 0.1 - b * S * 0.05})"><g class="rise-bubble" style="animation-delay:${1500 + d0 + b * 700}ms"><g transform="scale(${bs / 20})">${A.inner(A.bubble())}</g></g></g>`;
+      }
+      html += `<g transform="translate(${x} ${y})"><g class="swim" style="--from:${from}px;animation-delay:${rm ? 0 : d0}ms">` +
+        `<g class="bobber" style="animation-delay:${-k * 0.6}s"><g transform="scale(${fs / 40})"><g transform="${fromLeft ? "" : "translate(40 0) scale(-1 1)"}">${fishSvg}</g></g></g>${bubbles}</g></g>`;
+    });
+    layer.innerHTML = html;
+    return rm ? 500 : 1500 + nFish * 220 + 300;
+  }
+  $("admireBtn").onclick = () => { $("win").hidden = true; $("play").classList.remove("won"); status("All done! Every fish has a home."); };
+  $("nextBtn").onclick = () => {
+    const list = P[G.n][G.d];
+    if (G.i + 1 < list.length) openPuzzle(G.n, G.d, G.i + 1); else showMenu();
+  };
+
+  // ---------- settings ----------
+  $("setBtn").onclick = () => { $("optColours").checked = save.colours; $("settings").hidden = false; $("setClose").focus(); };
+  $("setClose").onclick = () => $("settings").hidden = true;
+  $("optColours").onchange = e => { save.colours = e.target.checked; store(); if (G && !$("play").hidden) { G.prevOk = null; render({}); hint(); } };
+  $("resetAll").onclick = () => {
+    if (!confirm("Forget every solved puzzle, best time and saved board?")) return;
+    save.progress = {}; save.best = {}; save.done = {}; store();
+    $("settings").hidden = true; showMenu();
+  };
+  ["howto", "settings"].forEach(id => $(id).addEventListener("click", e => { if (e.target.id === id) { $(id).hidden = true; stopHowto(); } }));
+
+  // ---------- how to play (animated) ----------
+  const HR = [["a", "a", "b"], ["a", "b", "b"], ["a", "a", "b"]];
+  const HC = { rows: [0, 1, 3], cols: [2, 1, 1] };
+  const HT = { a: { top: 0, bot: 2 }, b: { top: 0, bot: 2 } };
+  const STEPS = [
+    { text: "<b>Tap a square</b>: its tank fills up to that row. Water is flat, so the <b>whole row</b> of the tank fills together.",
+      frames: [[{ a: 3, b: 3 }, null], [{ a: 2, b: 3 }, [2, 0]]] },
+    { text: "Tap <b>higher</b> to raise the water. Tap the <b>top water row</b> to lower it again.",
+      frames: [[{ a: 2, b: 3 }, null], [{ a: 1, b: 3 }, [1, 0]], [{ a: 2, b: 3 }, [1, 0]], [{ a: 1, b: 3 }, [1, 0]]] },
+    { text: "Each number counts the <b>water squares</b> in its row or column. Make every number <b>green</b>!",
+      frames: [[{ a: 1, b: 3 }, null], [{ a: 1, b: 2 }, [2, 2]], [{ a: 1, b: 2 }, "fish"]] },
+  ];
+  let howStep = 0, howTimer = null;
+  function howDraw(lv, tap, prevLv) {
+    const w = HR.map((row, r) => row.map(t => r >= lv[t] ? 1 : 0));
+    const c = { rows: w.map(r => r.filter(Boolean).length), cols: [0, 1, 2].map(k => w.filter(r => r[k]).length) };
+    const st = (h, x) => h === x ? "ok" : h > x ? "over" : "";
+    const anim = {};
+    if (prevLv && tap && Array.isArray(tap) && !reduced()) {
+      const t = HR[tap[0]][tap[1]];
+      if (lv[t] < prevLv[t]) {
+        anim.rise = {}; HR.forEach((row, r) => row.forEach((tt, cc) => { if (tt === t && r >= lv[t] && r < prevLv[t]) anim.rise[r + "," + cc] = (prevLv[t] - 1 - r) * 90; }));
+        anim.pour = { c: tap[1], from: 0, to: lv[t] };
+      } else if (lv[t] > prevLv[t]) {
+        anim.drain = []; HR.forEach((row, r) => row.forEach((tt, cc) => { if (tt === t && r >= prevLv[t] && r < lv[t]) anim.drain.push([r, cc]); }));
+      }
+    }
+    let html = A.board(HR, w, { tints: true, clues: HC, rowState: c.rows.map((h, i) => st(h, HC.rows[i])), colState: c.cols.map((h, i) => st(h, HC.cols[i])), ...anim });
+    if (Array.isArray(tap)) {
+      const S = 50, pad = S * 0.9, cx = pad + tap[1] * S + S / 2, cy = pad + tap[0] * S + S / 2;
+      const end = html.lastIndexOf("</svg>");
+      html = html.slice(0, end) + `<g opacity=".9"><circle cx="${cx}" cy="${cy}" r="${S * 0.36}" fill="none" stroke="#7a4e32" stroke-width="3" opacity=".4"/><circle cx="${cx}" cy="${cy}" r="${S * 0.18}" fill="#fff" stroke="#7a4e32" stroke-width="3"/></g></svg>`;
+    }
+    if (tap === "fish") {
+      const fishSvg = A.inner(A.fish("coral", "joy"));
+      html = html.replace(`<g class="fishlayer"></g>`, `<g class="fishlayer"><g transform="translate(${45 + 3} ${45 + 103})"><g class="swim" style="--from:-140px"><g class="bobber"><g transform="scale(1.1)">${fishSvg}</g></g></g></g></g>`);
+    }
+    $("howBoard").innerHTML = html;
+  }
+  function howShow(i) {
+    howStep = i; clearTimeout(howTimer);
+    const s = STEPS[i];
+    $("howText").innerHTML = s.text;
+    $("howDots").innerHTML = STEPS.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("");
+    $("howPrev").style.visibility = i ? "visible" : "hidden";
+    $("howNext").textContent = i === STEPS.length - 1 ? "Let's play!" : "Next";
+    let f = 0;
+    const play = () => {
+      const [lv, tap] = s.frames[f];
+      howDraw(lv, tap, f ? s.frames[f - 1][0] : null);
+      f++;
+      howTimer = setTimeout(f < s.frames.length ? play : () => { f = 0; play(); }, f < s.frames.length ? 1300 : 2600);
+    };
+    if (reduced()) { const last = s.frames[s.frames.length - 1]; howDraw(last[0], last[1]); }
+    else play();
+  }
+  function openHowto() { $("howto").hidden = false; howShow(0); $("howNext").focus(); }
+  function stopHowto() { clearTimeout(howTimer); }
+  $("helpBtn").onclick = openHowto;
+  $("howPrev").onclick = () => howShow(Math.max(0, howStep - 1));
+  $("howNext").onclick = () => {
+    if (howStep < STEPS.length - 1) howShow(howStep + 1);
+    else { $("howto").hidden = true; stopHowto(); save.seenHow = true; store(); }
+  };
+
+  // ---------- start ----------
+  $("mascot").innerHTML = A.fish("coral", "happy");
+  showMenu();
+  if (!save.seenHow) openHowto();
+})();

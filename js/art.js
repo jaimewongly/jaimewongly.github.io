@@ -66,7 +66,8 @@ window.ART = (() => {
   function board(regions, water, opts = {}) {
     const S = opts.S || 50, R = regions.length, C = regions[0].length;
     const showClues = opts.showClues !== false;
-    const pad = showClues ? S * 0.9 : 0;
+    const big = !!opts.bigClues;
+    const pad = showClues ? S * (big ? 1.0 : 0.9) : 0;
     const W = pad + C * S, H = pad + R * S;
     const ox = pad, oy = pad;
     const tank = (r, c) => (r < 0 || c < 0 || r >= R || c >= C) ? -1 : regions[r][c];
@@ -90,28 +91,35 @@ window.ART = (() => {
       });
     }
 
-    // glass
+    // glass (one rect per square, tagged with its tank for hover highlights)
     s += `<rect x="${ox}" y="${oy}" width="${C * S}" height="${R * S}" fill="${GLASS}"/>`;
-    if (opts.tints) for (let r = 0; r < R; r++) for (let c = 0; c < C; c++)
-      s += `<rect x="${ox + c * S}" y="${oy + r * S}" width="${S + .5}" height="${S + .5}" fill="${GLASS_TINTS[tintOf[regions[r][c]] % GLASS_TINTS.length]}"/>`;
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++)
+      s += `<rect class="g" data-t="${regions[r][c]}" x="${ox + c * S}" y="${oy + r * S}" width="${S + .5}" height="${S + .5}" fill="${opts.tints ? GLASS_TINTS[tintOf[regions[r][c]] % GLASS_TINTS.length] : GLASS}"/>`;
 
-    // water
-    let waves = "";
+    // water: one group per square so it can rise or drain on its own
+    const rise = opts.rise || {};
     for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
       if (!isW(r, c)) continue;
       const x = ox + c * S, y = oy + r * S;
       const open = tank(r - 1, c) === regions[r][c] && !isW(r - 1, c);
+      const d = rise[r + "," + c];
+      s += `<g class="wc${d !== undefined ? " rise" : ""}"${d !== undefined ? ` style="animation-delay:${d}ms"` : ""}>`;
       if (open) {
         const top = y + S * 0.2;
-        const w = wavePath(x, x + S, top, S);
-        s += `<path d="${w} L${x + S} ${y + S + .5} L${x} ${y + S + .5} Z" fill="${WATER}"/>`;
-        waves += `<path d="${w}" transform="translate(0 ${S * 0.07})" fill="none" stroke="${CREST}" stroke-width="${S * 0.05}" stroke-linecap="round"/>`;
-        waves += `<path d="${w}" fill="none" stroke="${WATER_LINE}" stroke-width="${S * 0.05}" stroke-linecap="round"/>`;
+        const w = wavePath(x - S * 0.25, x + S * 1.25, top, S);
+        const body = wavePath(x, x + S, top, S);
+        s += `<path d="${body} L${x + S} ${y + S + .5} L${x} ${y + S + .5} Z" fill="${WATER}"/>`;
+        s += `<svg x="${x}" y="${y}" width="${S}" height="${S}" viewBox="${x} ${y} ${S} ${S}" overflow="hidden"><g class="wave">` +
+          `<path d="${w}" transform="translate(0 ${S * 0.07})" fill="none" stroke="${CREST}" stroke-width="${S * 0.05}" stroke-linecap="round"/>` +
+          `<path d="${w}" fill="none" stroke="${WATER_LINE}" stroke-width="${S * 0.05}" stroke-linecap="round"/></g></svg>`;
       } else {
         s += `<rect x="${x}" y="${y}" width="${S + .5}" height="${S + .5}" fill="${WATER}"/>`;
       }
+      s += `</g>`;
     }
-    s += waves;
+    (opts.drain || []).forEach(([r, c]) => {
+      s += `<rect class="wc drain" x="${ox + c * S}" y="${oy + r * S}" width="${S + .5}" height="${S + .5}" fill="${WATER}"/>`;
+    });
 
     // thin lines inside tanks
     let thin = "";
@@ -137,9 +145,12 @@ window.ART = (() => {
 
     // a pouring stream (how-to / animation frames): {c, to} = column, row of the surface
     if (opts.pour) {
+      s += `<g class="pour">`;
       const x = ox + opts.pour.c * S + S / 2, y1 = oy + opts.pour.to * S + S * 0.22;
-      s += `<path d="M${x} ${oy - S * 0.35} V${y1}" stroke="${WATER}" stroke-width="${S * 0.22}" stroke-linecap="round"/>`;
-      s += `<path d="M${x - S * 0.02} ${oy - S * 0.2} V${y1 - S * 0.15}" stroke="#ffffff" stroke-width="${S * 0.035}" stroke-linecap="round" stroke-dasharray="${S*0.12} ${S*0.14}"/>`;
+      const y0 = Math.min(oy + (opts.pour.from || 0) * S - S * 0.35, y1 - S * 0.9);
+      s += `<path d="M${x} ${y0} V${y1}" stroke="${WATER}" stroke-width="${S * 0.22}" stroke-linecap="round"/>`;
+      s += `<path d="M${x - S * 0.02} ${y0 + S * 0.15} V${y1 - S * 0.15}" stroke="#ffffff" stroke-width="${S * 0.035}" stroke-linecap="round" stroke-dasharray="${S*0.12} ${S*0.14}"/>`;
+      s += `</g>`;
     }
 
     // fish (win moment / decoration)
@@ -169,20 +180,23 @@ window.ART = (() => {
 
     // clues
     if (showClues && opts.clues) {
-      const pill = (cx, cy, n, st) => {
+      const pop = opts.pop || new Set();
+      const pill = (cx, cy, n, st, key) => {
         const fill = st === "ok" ? "#dff3d4" : st === "over" ? "#ffe1e1" : "#fff6e6";
         const ink = st === "ok" ? "#3f8f3d" : st === "over" ? "#d9605e" : O;
         const ring = st === "ok" ? "#8fcf7d" : st === "over" ? "#f2a3a1" : "#ecd8bd";
-        const r = S * 0.33;
-        return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="${ring}" stroke-width="${S * 0.04}"/>` +
-          `<text x="${cx}" y="${cy + S * 0.13}" text-anchor="middle" font-family="Fredoka, Trebuchet MS, sans-serif" font-weight="600" font-size="${S * 0.38}" fill="${ink}">${n}</text>`;
+        const r = S * (big ? 0.45 : 0.33);
+        return `<g class="clue${pop.has(key) ? " pop" : ""}"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="${ring}" stroke-width="${S * 0.04}"/>` +
+          `<text x="${cx}" y="${cy + S * (big ? 0.18 : 0.13)}" text-anchor="middle" font-family="Fredoka, Trebuchet MS, sans-serif" font-weight="600" font-size="${S * (big ? 0.54 : 0.38)}" fill="${ink}">${n}</text></g>`;
       };
-      opts.clues.cols.forEach((n, c) => s += pill(ox + c * S + S / 2, pad * 0.48, n, (opts.colState || [])[c]));
-      opts.clues.rows.forEach((n, r) => s += pill(pad * 0.48, oy + r * S + S / 2, n, (opts.rowState || [])[r]));
+      opts.clues.cols.forEach((n, c) => s += pill(ox + c * S + S / 2, pad * 0.48, n, (opts.colState || [])[c], "c" + c));
+      opts.clues.rows.forEach((n, r) => s += pill(pad * 0.48, oy + r * S + S / 2, n, (opts.rowState || [])[r], "r" + r));
     }
 
-    return `<svg viewBox="${-S * 0.12} ${-S * 0.12} ${W + S * 0.24} ${H + S * 0.24}" class="board-svg">${s}</svg>`;
+    s += `<g class="fishlayer"></g>`;
+    return `<svg viewBox="${-S * 0.12} ${-S * 0.12} ${W + S * 0.24} ${H + S * 0.24}" class="board-svg" data-ox="${ox}" data-oy="${oy}" data-s="${S}">${s}</svg>`;
   }
 
-  return { fish, bubble, board, wavePath, FISH, O, WATER, WATER_LINE };
+  const inner = svg => svg.replace(/<\/?svg[^>]*>/g, "");
+  return { inner, fish, bubble, board, wavePath, FISH, O, WATER, WATER_LINE };
 })();
