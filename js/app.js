@@ -93,6 +93,7 @@
     runStart = null;
     $('win-modal').hidden = true;
     buildBoard();
+    drawPageSky();
     render();
     if (game.solved) lightUp(false);
     updateBest();
@@ -120,6 +121,23 @@
   const cy = (i) => game.puzzle.islands[i].y + 0.5;
   const PAD = 0.28;
 
+  // Sparkles on the page itself, kept out from behind the header, board and buttons.
+  function drawPageSky() {
+    const svg = $('page-sky');
+    const W = innerWidth, H = innerHeight;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.innerHTML = '';
+    const pad = 10;
+    const boxes = [...document.querySelectorAll('.top, #board-wrap, .tools, .chart-head, .switch')]
+      .map((e) => e.getBoundingClientRect()).filter((r) => r.width)
+      .map((r) => ({ l: r.left - pad, r: r.right + pad, t: r.top - pad, b: r.bottom + pad }));
+    const covered = (x, y) => boxes.some((b) => x > b.l && x < b.r && y > b.t && y < b.b);
+    Theme.drawSky(svg, W, H, Hashi.mulberry32(20261219), covered, geo, 34, 0.36);
+  }
+  let skyTimer = 0;
+  if (document.fonts) document.fonts.ready.then(() => drawPageSky());
+  addEventListener('resize', () => { clearTimeout(skyTimer); skyTimer = setTimeout(drawPageSky, 150); });
+
   function buildBoard() {
     const { w, h, islands } = game.puzzle;
     board.innerHTML = '';
@@ -135,8 +153,14 @@
       islands: el('g', { class: 'islands' }, board),
     };
     const rng = Hashi.mulberry32((game.seed || 1) ^ 0x5bd1e995);
-    const near = (x, y) => islands.some((s) => Math.abs(s.x + 0.5 - x) < 0.75 && Math.abs(s.y + 0.5 - y) < 0.75);
-    Theme.drawSky(layers.sky, w, h, rng, near, geo);
+    const onPath = (x, y) => g.edges.some((e) => {
+      const A = islands[e.a], B = islands[e.b];
+      return e.horiz
+        ? Math.abs(y - (A.y + 0.5)) < 0.32 && x > Math.min(A.x, B.x) + 0.5 && x < Math.max(A.x, B.x) + 0.5
+        : Math.abs(x - (A.x + 0.5)) < 0.32 && y > Math.min(A.y, B.y) + 0.5 && y < Math.max(A.y, B.y) + 0.5;
+    });
+    const near = (x, y) => onPath(x, y) || islands.some((s) => Math.hypot(s.x + 0.5 - x, s.y + 0.5 - y) < 0.95);
+    Theme.drawSky(layers.sky, w, h, rng, near, geo, 1, 0.75);
     bridgeEls = g.edges.map(() => el('g', { class: 'bridge' }, layers.bridges));
     islandEls = islands.map((s, i) => {
       const grp = el('g', { class: 'island', 'data-i': i }, layers.islands);
@@ -522,12 +546,14 @@
     $('play-screen').hidden = true;
     $('chart-screen').hidden = false;
     window.scrollTo(0, 0);
+    drawPageSky();
   }
   function closeChart() {
     $('chart-screen').hidden = true;
     $('play-screen').hidden = false;
     resumeTimer();
     syncNameAgain();
+    drawPageSky();
   }
   let renaming = null;
   function openRename(id) {

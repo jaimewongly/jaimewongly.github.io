@@ -79,20 +79,38 @@
     },
 
     // Faint background stars, some of which twinkle. rng gives 0..1.
-    drawSky(g, w, h, rng, avoid, geo) {
-      const count = Math.round(w * h * 0.55);
+    // Background sky: dots, four-point sparkles, tiny five-point stars and plus twinkles,
+    // in three pale colours. About a third twinkle (CSS turns that off for reduced motion).
+    // unit = how big one "cell" is in g's coordinates, so the page sky can reuse it.
+    drawSky(g, w, h, rng, avoid, geo, unit = 1, density = 0.34) {
+      const count = Math.round(w * h * density / (unit * unit));
       for (let k = 0; k < count; k++) {
         const x = rng() * w, y = rng() * h;
         if (avoid(x, y)) continue;
-        const r = geo.skyStarR * (0.5 + rng());
-        const c = el('circle', { class: 'sky-star', cx: x.toFixed(3), cy: y.toFixed(3), r: r.toFixed(3) }, g);
-        c.style.opacity = (0.25 + rng() * 0.45).toFixed(2);
-        if (rng() < 0.35) {
-          c.classList.add('twinkle');
-          c.style.animationDelay = (-rng() * 4).toFixed(2) + 's';
-          c.style.animationDuration = (2.5 + rng() * 3).toFixed(2) + 's';
-        }
+        this.skyStar(g, x, y, rng, unit);
       }
+    },
+    skyStar(g, x, y, rng, unit = 1) {
+      const t = rng();
+      const type = t < 0.42 ? 'dot' : t < 0.7 ? 'sparkle' : t < 0.88 ? 'star' : 'plus';
+      const r = unit * (type === 'dot' ? 0.05 + rng() * 0.04 : 0.09 + rng() * 0.13);
+      const f = (n) => n.toFixed(3);
+      let s;
+      if (type === 'dot') s = el('circle', { cx: f(x), cy: f(y), r: f(r) }, g);
+      else if (type === 'sparkle') s = el('path', { d: `M${f(x)} ${f(y - r)}Q${f(x)} ${f(y)} ${f(x + r)} ${f(y)}Q${f(x)} ${f(y)} ${f(x)} ${f(y + r)}Q${f(x)} ${f(y)} ${f(x - r)} ${f(y)}Q${f(x)} ${f(y)} ${f(x)} ${f(y - r)}Z` }, g);
+      else if (type === 'star') s = el('path', { d: starPath(x, y, r * 0.8, r * 0.36), 'stroke-width': f(r * 0.15), 'stroke-linejoin': 'round' }, g);
+      else s = el('path', { d: `M${f(x - r * 0.75)} ${f(y)}H${f(x + r * 0.75)}M${f(x)} ${f(y - r * 0.75)}V${f(y + r * 0.75)}`, 'stroke-width': f(r * 0.28) }, g);
+      const c = rng();
+      s.setAttribute('class', `sky-star ${type}${c < 0.55 ? '' : c < 0.8 ? ' c2' : ' c3'}`);
+      const o = (0.3 + rng() * 0.55).toFixed(2);
+      s.style.opacity = o;
+      s.style.setProperty('--o', o);
+      if (rng() < 0.33) {
+        s.classList.add('twinkle');
+        s.style.animationDelay = (-rng() * 4).toFixed(2) + 's';
+        s.style.animationDuration = (2.5 + rng() * 3).toFixed(2) + 's';
+      }
+      return s;
     },
 
     // Chibi moon mascot (flat, brown outline, sleepy face). Returns SVG markup.

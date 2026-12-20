@@ -27,7 +27,7 @@ Plain HTML, CSS and JavaScript. No build step: open `index.html` through any web
 - Puzzles are built in a Web Worker (`js/worker.js`), usually in well under 100ms.
 - `tools/check.html` re-checks generated puzzles by brute force: each must have exactly one answer.
 
-## Look: Constellations
+## Look: Constellations (Dusk palette)
 Stars are the islands and glowing lines are the bridges, on a navy night sky with twinkling
 background stars and a chibi moon mascot (flat retro chibi house style, warm brown outline).
 To-do stars are lavender, finished stars turn gold with a soft glow, and stars with too many lines turn pink.
