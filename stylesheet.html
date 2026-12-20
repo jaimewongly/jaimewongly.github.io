@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sparkle Swap: gem style sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 24px 28px 40px; font-family: Fredoka, system-ui, sans-serif; color: #5a4636;
+    background: linear-gradient(#f1e7ff, #ffe9f3); }
+  h1 { margin: 0 0 2px; color: #b4569a; font-weight: 600; font-size: 30px; }
+  .sub { margin: 0 0 18px; font-size: 15px; }
+  .set { background: #fffaf3; border: 3px solid #7a4e32; border-radius: 18px; box-shadow: 0 4px 0 #e6cfe6;
+    padding: 14px 18px 16px; margin: 0 0 18px; }
+  .set h2 { margin: 0; font-weight: 600; font-size: 22px; color: #7a4e32; }
+  .set h2 small { font-weight: 500; font-size: 14px; color: #8a7463; margin-left: 8px; }
+  .row { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; margin-top: 10px; }
+  .big { text-align: center; font-size: 13px; }
+  .big img { width: 120px; height: 120px; display: block; }
+  .small { display: flex; flex-direction: column; gap: 8px; margin-left: 10px; }
+  .small div { display: flex; gap: 4px; align-items: center; font-size: 12px; }
+  .board { display: grid; grid-template-columns: repeat(6, 44px); gap: 0; padding: 6px; border: 3px solid #7a4e32;
+    border-radius: 14px; background: #fbf5ff; margin-left: 14px; }
+  .board img { width: 40px; height: 40px; margin: 2px; }
+  .board .c { background: #f3e9fb; }
+  .grey { filter: grayscale(1); }
+</style>
+</head>
+<body>
+<h1>Sparkle Swap: gem sets</h1>
+<p class="sub">Each set has 7 gems with a different colour <b>and</b> shape (the 7th, amber, only joins on harder boards). Big = 3x; then real size at 40 px (phone) and 60 px (iPad), a small board, and the same board in greyscale to check colour-blind reading.</p>
+<div id="sets"></div>
+<script src="js/gems.js"></script>
+<script>
+  const G = window.GEMS, root = document.getElementById("sets");
+  const sample = [0,1,2,3,4,5, 3,3,1,5,0,2, 4,0,6,2,1,5, 2,5,3,0,4,1, 1,2,4,6,3,0];
+  for (const [id, set] of Object.entries(G.SETS)) {
+    const label = (k) => id === "birth" ? `${G.BIRTH[k].stone}<br><small>${G.BIRTH[k].month}</small>` : G.NAMES[k];
+    const big = G.KINDS.map((k) => `<div class="big"><img src="${G.url(id, k)}" alt="">${label(k)}</div>`).join("");
+    const small = [40, 60].map((px) => `<div>${G.KINDS.map((k) => `<img src="${G.url(id, k)}" width="${px}" height="${px}" alt="">`).join("")} ${px}px</div>`).join("");
+    const board = (cls) => `<div class="board ${cls}">${sample.map((k, i) => `<img class="${(i + Math.floor(i / 6)) % 2 ? "c" : ""}" src="${G.url(id, G.KINDS[k])}" alt="">`).join("")}</div>`;
+    root.insertAdjacentHTML("beforeend", `<section class="set"><h2>${set.name}<small>${set.blurb}</small></h2>
+      <div class="row">${big}</div><div class="row"><div class="small">${small}</div>${board("")}${board("grey")}</div></section>`);
+  }
+</script>
+</body>
+</html>

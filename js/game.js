@@ -1,0 +1,579 @@
+// Sparkle Swap: the game screen. Rules live in engine.js, art in gems.js, sounds in sound.js.
+(function () {
+  "use strict";
+  const E = window.ENGINE, GEMS = window.GEMS, SND = window.SND;
+  const W = E.W, H = E.H;
+  const $ = (id) => document.getElementById(id);
+  const KEY = "sparkle-swap-v1";
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  // ---- modes ------------------------------------------------------------------------------------
+  const LEVELS = 30;
+  const lvTarget = (n) => 500 + 150 * (n - 1);
+  const lvMoves = (n) => Math.ceil(lvTarget(n) / 40) + 2;
+  const lvKinds = (n) => (n <= 5 ? 5 : 6); // the first levels use 5 kinds of gem: more lines, gentler start
+  const DAILY_MOVES = 30;
+  const EXTRA_MOVES = 5;
+  const MILESTONE = 1000;
+  const pad = (n) => String(n).padStart(2, "0");
+  const dayStr = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const today = () => dayStr(new Date());
+  const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dayStr(d); };
+  const fmt = (n) => n.toLocaleString("en-US");
+
+  function defaults() {
+    return {
+      v: 1, mode: "zen", seenHelp: false,
+      opts: { sound: true, hints: true, sparkles: false, set: GEMS.DEFAULT_SET },
+      zen: { save: null, score: 0, best: 0, next: MILESTONE },
+      levels: { level: 1, unlocked: 1, stars: {}, save: null, score: 0, movesLeft: lvMoves(1), extra: 0 },
+      daily: { day: null, save: null, score: 0, movesLeft: DAILY_MOVES, done: false, best: {}, streak: 0, lastDay: null },
+    };
+  }
+  function load() {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY));
+      if (s && s.v === 1) { const d = defaults(); for (const k of ["opts", "zen", "levels", "daily"]) s[k] = Object.assign(d[k], s[k]); return Object.assign(d, s); }
+    } catch (e) { /* a fresh start */ }
+    return defaults();
+  }
+  const S = load();
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode: play on */ } };
+  SND.set(S.opts.sound);
+
+  // ---- the board's look and size ------------------------------------------------------------------
+  const board = $("board"), gemsEl = $("gems"), fx = $("fx"), stage = $("stage");
+  document.body.style.setProperty("--sparkles", `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(GEMS.backdropTile())}")`);
+  $("orn").innerHTML = GEMS.ornament();
+  $("cells").innerHTML = "<i></i>".repeat(W * H);
+  let cell = 40;
+  function fit() {
+    const r = stage.getBoundingClientRect();
+    // the smaller side of the free space, so it fits whole in both iPad orientations without scrolling
+    let size = Math.floor(Math.min(r.width, r.height - 6)); // 6: room for the board's flat shadow
+    size = Math.max(250, Math.min(760, size));
+    document.documentElement.style.setProperty("--board", size + "px");
+    cell = (size - 6 - 12) / 8;
+    board.style.setProperty("--cell", cell + "px");
+    for (const [id, el] of els) place(el, idx.get(id));
+  }
+
+  // ---- game state ---------------------------------------------------------------------------------
+  let game = null;           // the engine game for the current mode
+  const els = new Map();     // gem id -> element
+  const idx = new Map();     // gem id -> board index
+  let busy = false, rush = false, sel = null, celebrating = null;
+  const M = () => S[S.mode];
+
+  const xy = (i) => [(i % W) * cell, Math.floor(i / W) * cell];
+  function place(el, i) { const [x, y] = xy(i); el.style.transform = `translate(${x}px, ${y}px)`; }
+  function makeGemEl(g, i) {
+    const el = document.createElement("div");
+    el.className = "gem" + (g.sp ? " sp" : "");
+    el.innerHTML = `<img alt="" src="${GEMS.url(S.opts.set, GEMS.KINDS[g.k])}">` + (g.sp ? `<img class="ring" alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(GEMS.specialRing())}">` : "");
+    el.dataset.k = g.k;
+    gemsEl.appendChild(el);
+    els.set(g.id, el); idx.set(g.id, i); place(el, i);
+    return el;
+  }
+  function renderAll() {
+    gemsEl.innerHTML = ""; els.clear(); idx.clear(); sel = null;
+    game.grid.forEach((g, i) => makeGemEl(g, i));
+  }
+  const elAt = (i) => els.get(game.grid[i].id);
+
+  function newGame(mode) {
+    const m = S[mode];
+    if (mode === "zen") return new E.Game({ seed: (Math.random() * 2 ** 32) >>> 0, kinds: 6, sparkles: S.opts.sparkles });
+    if (mode === "levels") return new E.Game({ seed: (Math.random() * 2 ** 32) >>> 0, kinds: lvKinds(m.level), sparkles: S.opts.sparkles });
+    return new E.Game({ seed: E.daySeed(m.day), kinds: 6, sparkles: S.opts.sparkles });
+  }
+  function resetMode(mode) {
+    const m = S[mode];
+    if (mode === "zen") { m.score = 0; m.next = MILESTONE; }
+    if (mode === "levels") { m.score = 0; m.movesLeft = lvMoves(m.level); m.extra = 0; }
+    if (mode === "daily") { m.score = 0; m.movesLeft = DAILY_MOVES; m.done = false; }
+    m.save = null;
+  }
+  function openMode(mode) {
+    S.mode = mode;
+    const m = S[mode];
+    if (mode === "daily" && m.day !== today()) { m.day = today(); resetMode("daily"); }
+    game = m.save ? new E.Game(Object.assign({ sparkles: S.opts.sparkles }, m.save)) : newGame(mode);
+    if (!m.save) m.save = game.save();
+    save();
+    renderAll(); renderModes(); renderStats(); defaultHint(); resetIdle();
+  }
+
+  // ---- mode cards, score bar, hint line ---------------------------------------------------------------
+  const modeBtns = [...document.querySelectorAll(".mode")];
+  function renderModes() {
+    for (const b of modeBtns) b.setAttribute("aria-checked", String(b.dataset.mode === S.mode));
+    $("new-btn").textContent = { zen: "↻ New board", levels: "↻ Restart level", daily: "↻ Start over" }[S.mode];
+  }
+  const stat = (label, value, cls) => `<div class="stat"><span class="l">${label}</span><span class="v ${cls || ""}">${value}</span></div>`;
+  function renderStats() {
+    const m = M();
+    let h = "";
+    if (S.mode === "zen") h = stat("Score", fmt(m.score)) + stat("Best", fmt(Math.max(m.best, m.score)));
+    if (S.mode === "levels") {
+      const t = lvTarget(m.level), pct = Math.min(100, (m.score / t) * 100);
+      h = `<div class="stat"><span class="l">Level</span><button class="lvl" id="lvl-btn" aria-label="Level ${m.level}, choose a level">${m.level} ▾</button></div>` +
+        stat("Score", `${fmt(m.score)}<small style="font-size:14px;color:var(--soft)"> / ${fmt(t)}</small>`) + stat("Moves left", m.movesLeft) +
+        `<div class="progress" aria-hidden="true"><i class="${pct >= 100 ? "full" : ""}" style="width:${pct}%"></i></div>`;
+    }
+    if (S.mode === "daily") {
+      const d = new Date(m.day + "T12:00:00");
+      h = stat("Today", d.toLocaleDateString("en-US", { month: "short", day: "numeric" }), "small") + stat("Score", fmt(m.score)) + stat("Moves left", m.movesLeft) +
+        stat("Best today", fmt(Math.max(m.best[m.day] || 0, m.done ? m.score : 0)));
+    }
+    $("stats").innerHTML = h;
+    const lb = $("lvl-btn"); if (lb) lb.onclick = openLevels;
+  }
+  const hintline = $("hintline");
+  function say(html) { hintline.innerHTML = html; }
+  function defaultHint() {
+    const m = M();
+    if (S.mode === "zen") say("<b>Swap</b> two gems side by side to line up 3 of a kind. No timer, no rush.");
+    if (S.mode === "levels") say(`Reach <b>${fmt(lvTarget(m.level))}</b> points. Run out of moves? You can always have more.`);
+    if (S.mode === "daily") say(m.done ? "Today's board is done. Come back tomorrow for a new one!" : `Everyone gets this same board today. You have <b>${DAILY_MOVES}</b> moves.`);
+  }
+
+  // ---- animation helpers --------------------------------------------------------------------------------
+  const speed = () => (rush ? 0.3 : 1) * (reduced.matches ? 0.6 : 1);
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms * speed()));
+  function anim(el, frames, ms, easing) {
+    if (!el.animate) return Promise.resolve();
+    const a = el.animate(frames, { duration: Math.max(1, ms * speed()), easing: easing || "ease-out" });
+    return a.finished.catch(() => {});
+  }
+  const tr = (i, dy) => { const [x, y] = xy(i); return `translate(${x}px, ${y + (dy || 0)}px)`; };
+
+  function burst(i, k) {
+    if (reduced.matches) return;
+    const [x, y] = xy(i), c = cell;
+    for (let n = 0; n < 3; n++) {
+      const s = document.createElement("img");
+      s.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(GEMS.twinkle(n === 1 ? GEMS.PAL[GEMS.KINDS[k]][1] : "#fff"))}`;
+      const sz = c * (0.45 - n * 0.08);
+      s.style.width = s.style.height = sz + "px";
+      const a = (n / 3) * Math.PI * 2 + Math.random(), d = c * 0.45;
+      const x0 = x + c / 2 - sz / 2, y0 = y + c / 2 - sz / 2;
+      s.style.transform = `translate(${x0}px, ${y0}px)`;
+      fx.appendChild(s);
+      anim(s, [{ transform: `translate(${x0}px, ${y0}px) scale(0.3) rotate(0deg)`, opacity: 1 },
+        { transform: `translate(${x0 + Math.cos(a) * d}px, ${y0 + Math.sin(a) * d}px) scale(1) rotate(90deg)`, opacity: 0 }], 380).then(() => s.remove());
+    }
+  }
+  function scorePop(cells, points) {
+    const cx = cells.reduce((s, i) => s + xy(i)[0], 0) / cells.length + cell / 2;
+    const cy = cells.reduce((s, i) => s + xy(i)[1], 0) / cells.length + cell / 2;
+    const p = document.createElement("div");
+    p.className = "pop"; p.textContent = "+" + points;
+    p.style.left = cx + "px"; p.style.top = cy + "px";
+    fx.appendChild(p);
+    anim(p, [{ opacity: 0, transform: "translate(-50%, -30%) scale(0.7)" }, { opacity: 1, transform: "translate(-50%, -60%) scale(1)", offset: 0.25 },
+      { opacity: 0, transform: "translate(-50%, -140%) scale(1)" }], 750).then(() => p.remove());
+  }
+  const WORDS = ["", "", "Nice!", "Sparkly!", "Dazzling!", "Brilliant!", "Radiant!"];
+  function showWord(chain) {
+    const w = $("word");
+    w.textContent = WORDS[Math.min(WORDS.length - 1, chain)];
+    w.classList.remove("show"); void w.offsetWidth; w.classList.add("show");
+  }
+
+  // ---- selecting and swapping ------------------------------------------------------------------------------
+  function select(i) {
+    if (sel != null && game.grid[sel]) elAt(sel).classList.remove("sel");
+    sel = i;
+    if (i != null) elAt(i).classList.add("sel");
+  }
+  function tapCell(i) {
+    if (sel == null) { select(i); SND.tap(); return; }
+    if (sel === i) { select(null); return; }
+    if (E.adjacent(sel, i)) { const a = sel; select(null); doSwap(a, i); return; }
+    select(i); SND.tap();
+  }
+
+  async function doSwap(a, b) {
+    if (busy) return;
+    const m = M();
+    if (S.mode === "levels" && m.score >= lvTarget(m.level)) { levelDone(false); return; }
+    if ((S.mode !== "zen") && m.movesLeft <= 0) { afterMove(); return; }
+    if (S.mode === "daily" && m.done) { say("Today's board is done. Tap <b>↻ Start over</b> to play it again."); return; }
+    busy = true; rush = false; clearHint();
+    const ea = elAt(a), eb = elAt(b);
+    SND.swap();
+    place(ea, b); place(eb, a);
+    await Promise.all([anim(ea, [{ transform: tr(a) }, { transform: tr(b) }], 150, "ease-in-out"), anim(eb, [{ transform: tr(b) }, { transform: tr(a) }], 150, "ease-in-out")]);
+    const steps = game.swap(a, b);
+    if (!steps) {
+      SND.bad();
+      place(ea, a); place(eb, b);
+      await Promise.all([anim(ea, [{ transform: tr(b) }, { transform: tr(a) }], 170, "ease-in-out"), anim(eb, [{ transform: tr(a) }, { transform: tr(b) }], 170, "ease-in-out")]);
+      say("Those two don't make a line of 3. Try another pair!");
+      busy = false; resetIdle();
+      return;
+    }
+    idx.set(game.grid[a].id, a); idx.set(game.grid[b].id, b);
+    if (S.mode !== "zen") m.movesLeft--;
+    for (const step of steps) await playStep(step);
+    syncAll();
+    if (!game.findMove()) await doShuffle();
+    m.save = game.save();
+    save();
+    busy = false; rush = false;
+    renderStats();
+    afterMove(steps.length);
+    resetIdle();
+  }
+
+  async function playStep(step) {
+    const m = M();
+    // 1. the matched gems sparkle away
+    const biggest = step.runs.reduce((s, r) => Math.max(s, r.len), 0);
+    SND.clear(step.chain, biggest);
+    if (step.blasts.length) SND.blast();
+    if (step.chain >= 2) showWord(step.chain);
+    const gone = [];
+    for (const c of step.cleared) {
+      const el = els.get(c.id); if (!el) continue;
+      els.delete(c.id); idx.delete(c.id);
+      burst(c.i, c.k);
+      gone.push(anim(el, [{ transform: tr(c.i) + " scale(1)", opacity: 1 }, { transform: tr(c.i) + " scale(1.2)", opacity: 1, offset: 0.35 }, { transform: tr(c.i) + " scale(0.1)", opacity: 0 }], 170).then(() => el.remove()));
+    }
+    step.runs.forEach((r) => scorePop(r.cells, Math.round(step.points * r.cells.length / step.cleared.length)));
+    m.score += step.points;
+    renderStats();
+    // sparkly gems made by a run of 4 or more
+    for (const mk of step.made) {
+      const el = makeGemEl(mk.gem, mk.i);
+      anim(el, [{ transform: tr(mk.i) + " scale(0.2)", opacity: 0 }, { transform: tr(mk.i) + " scale(1)", opacity: 1 }], 220);
+    }
+    if (step.made.length) SND.made();
+    await Promise.all(gone);
+    // 2. gems fall into the gaps; new ones drop in from above
+    const moves = [];
+    const fall = (rows) => Math.min(330, 90 + rows * 40);
+    for (const f of step.falls) {
+      const el = els.get(f.id); if (!el) continue;
+      const rows = (f.to - f.from) / W;
+      idx.set(f.id, f.to); place(el, f.to);
+      moves.push(anim(el, [{ transform: tr(f.from) }, { transform: tr(f.to) }], fall(rows), "cubic-bezier(.45,0,.85,.55)"));
+    }
+    for (const s of step.spawns) {
+      const el = makeGemEl(s.gem, s.to);
+      const rows = Math.floor(s.to / W) - s.fromRow;
+      moves.push(anim(el, [{ transform: `translate(${xy(s.to)[0]}px, ${s.fromRow * cell}px)` }, { transform: tr(s.to) }], fall(rows), "cubic-bezier(.45,0,.85,.55)"));
+    }
+    await Promise.all(moves);
+  }
+  // put every gem exactly where the rules say it is (after animations, a resize, or a gem-set change)
+  function syncAll() {
+    const seen = new Set();
+    game.grid.forEach((g, i) => {
+      seen.add(g.id);
+      let el = els.get(g.id);
+      if (!el) el = makeGemEl(g, i);
+      idx.set(g.id, i); place(el, i);
+    });
+    for (const [id, el] of els) if (!seen.has(id)) { el.remove(); els.delete(id); idx.delete(id); }
+  }
+
+  async function doShuffle() {
+    say("No moves were left, so the gems had a little shuffle.");
+    toast("✨ No moves left: shuffling!");
+    await wait(450);
+    SND.shuffle();
+    const before = new Map(game.grid.map((g, i) => [g.id, i]));
+    game.shuffle();
+    const moves = [];
+    game.grid.forEach((g, i) => {
+      const el = els.get(g.id);
+      if (!el) return;
+      const from = before.get(g.id);
+      idx.set(g.id, i); place(el, i);
+      moves.push(anim(el, [{ transform: tr(from) }, { transform: tr(from) + " scale(0.8)", offset: 0.3 }, { transform: tr(i) }], 420, "ease-in-out"));
+    });
+    await Promise.all(moves);
+    syncAll();
+  }
+
+  // ---- after a move: milestones, level targets, the daily's last move --------------------------------------
+  function afterMove(chains) {
+    const m = M();
+    if (S.mode === "zen") {
+      if (m.score > m.best) m.best = m.score;
+      if (m.score >= m.next) { SND.section(); toast(`✨ ${fmt(m.next)} points. Lovely!`); while (m.next <= m.score) m.next += MILESTONE; }
+      save(); renderStats();
+      if (!chains) return;
+      if (chains >= 3) say(`A chain of <b>${chains}</b>! The more gems fall, the more they can line up.`);
+      else defaultHint();
+      return;
+    }
+    if (S.mode === "levels") {
+      if (m.score >= lvTarget(m.level)) return levelDone();
+      if (m.movesLeft <= 0) return outOfMoves();
+      if (m.movesLeft <= 3) say(`Only <b>${m.movesLeft}</b> move${m.movesLeft === 1 ? "" : "s"} left, but don't worry: you can have more.`);
+      else defaultHint();
+      return;
+    }
+    if (S.mode === "daily") {
+      if (m.movesLeft <= 0) return dailyDone();
+      if (m.movesLeft <= 5) say(`<b>${m.movesLeft}</b> move${m.movesLeft === 1 ? "" : "s"} left on today's board.`);
+      else defaultHint();
+    }
+  }
+
+  function celebrate() {
+    // gems rain down the board for a moment; a tap skips it
+    SND.win();
+    if (reduced.matches) return wait(250);
+    const drops = [];
+    for (let n = 0; n < 16; n++) {
+      const im = document.createElement("img");
+      im.src = GEMS.url(S.opts.set, GEMS.KINDS[n % 6]);
+      const sz = cell * 0.7, x = Math.random() * (cell * 8 - sz), d = Math.random() * 300;
+      im.style.width = im.style.height = sz + "px";
+      im.style.transform = `translate(${x}px, ${-sz}px)`;
+      fx.appendChild(im);
+      drops.push(anim(im, [{ transform: `translate(${x}px, ${-sz}px) rotate(0deg)`, opacity: 1 }, { transform: `translate(${x}px, ${cell * 8}px) rotate(${(Math.random() - 0.5) * 120}deg)`, opacity: 0.2 }],
+        900 + d, "ease-in").then(() => im.remove()));
+    }
+    return new Promise((res) => { celebrating = res; Promise.race([Promise.all(drops), wait(1100)]).then(res); }).then(() => { celebrating = null; });
+  }
+  const starsHtml = (n) => `<span class="stars" aria-label="${n} of 3 stars">${[1, 2, 3].map((i) => `<span class="${i <= n ? "" : "off"}">★</span>`).join("")}</span>`;
+
+  async function levelDone(party) {
+    const m = S.levels, n = m.level;
+    const stars = m.extra === 0 ? 3 : m.extra === 1 ? 2 : 1;
+    m.stars[n] = Math.max(m.stars[n] || 0, stars);
+    m.unlocked = Math.max(m.unlocked, Math.min(LEVELS, n + 1));
+    save();
+    say(`Level ${n} done! Lovely sparkling.`);
+    if (party !== false) { busy = true; await celebrate(); busy = false; }
+    const msg = (stars === 3 ? "You made it with moves to spare!" : stars === 2 ? "You made it, with a few extra moves." : "You made it! Practice makes it sparkle.") +
+      `<br>Score: <b>${fmt(m.score)}</b>`;
+    const btns = [];
+    if (n < LEVELS) btns.push(["Next level →", () => { m.level = n + 1; resetMode("levels"); openMode("levels"); }]);
+    else btns.push(["Back to level 1", () => { m.level = 1; resetMode("levels"); openMode("levels"); }]);
+    btns.push(["Admire the board", () => { say(n < LEVELS ? "Lovely board! Tap any gem when you're ready for the next level." : "All 30 levels done. Wow!"); }, "plain"]);
+    btns.push(["Play it again", () => { resetMode("levels"); openMode("levels"); }, "plain"]);
+    showResult(`Level ${n} complete!`, starsHtml(stars) + msg, btns, true);
+  }
+  function outOfMoves() {
+    const m = S.levels, need = lvTarget(m.level) - m.score;
+    showResult("So close!", `Only <b>${fmt(need)}</b> more points to go. Have ${EXTRA_MOVES} more moves, on the house.`, [
+      [`Keep going (+${EXTRA_MOVES} moves)`, () => { m.movesLeft += EXTRA_MOVES; m.extra++; save(); renderStats(); say(`<b>${EXTRA_MOVES}</b> more moves. You can do it!`); }],
+      ["Start the level again", () => { resetMode("levels"); openMode("levels"); }, "plain"],
+    ], false);
+  }
+  async function dailyDone() {
+    const m = S.daily;
+    m.done = true;
+    say("That was today's last move. Lovely!");
+    const first = !(m.best[m.day] >= 0);
+    m.best[m.day] = Math.max(m.best[m.day] || 0, m.score);
+    if (m.lastDay !== m.day) { m.streak = m.lastDay === yesterday() ? m.streak + 1 : 1; m.lastDay = m.day; }
+    // keep only the last few days of bests
+    for (const d of Object.keys(m.best).sort().slice(0, -14)) delete m.best[d];
+    save();
+    busy = true;
+    await celebrate();
+    busy = false;
+    renderStats();
+    const streak = m.streak > 1 ? `<br>📅 ${m.streak} days in a row!` : "";
+    showResult("Today's board is done!", `Score: <b>${fmt(m.score)}</b>${!first && m.best[m.day] > m.score ? `<br>Your best today: <b>${fmt(m.best[m.day])}</b>` : ""}${streak}<br><small>A new board comes tomorrow.</small>`, [
+      ["Admire the board", () => { defaultHint(); }],
+      ["Play today's board again", () => { resetMode("daily"); openMode("daily"); }, "plain"],
+      ["Relax mode", () => openMode("zen"), "plain"],
+    ], true);
+  }
+
+  // ---- hints after a pause ---------------------------------------------------------------------------------
+  let idleTimer = 0, hinted = [];
+  function resetIdle() {
+    clearTimeout(idleTimer);
+    if (S.opts.hints) idleTimer = setTimeout(() => showHint(false), 9000);
+  }
+  function clearHint() { for (const el of hinted) el.classList.remove("hint"); hinted = []; }
+  function showHint(asked) {
+    if (busy || modalOpen()) { resetIdle(); return; }
+    const mv = game.bestMove();
+    if (!mv) return;
+    clearHint();
+    const [a, b] = mv;
+    const [ax, ay] = xy(a), [bx, by] = xy(b);
+    for (const [i, dx, dy] of [[a, bx - ax, by - ay], [b, ax - bx, ay - by]]) {
+      const el = elAt(i);
+      el.style.setProperty("--nx", dx * 0.14 + "px"); el.style.setProperty("--ny", dy * 0.14 + "px");
+      el.classList.add("hint"); hinted.push(el);
+    }
+    say(asked ? "Try swapping the two <b>glowing</b> gems." : "Psst… try swapping the two <b>glowing</b> gems.");
+  }
+
+  // ---- input: tap-tap, or slide a gem onto its neighbour ---------------------------------------------------
+  let down = null;
+  function cellAt(e) {
+    const r = gemsEl.getBoundingClientRect();
+    const c = Math.floor((e.clientX - r.left) / cell), rw = Math.floor((e.clientY - r.top) / cell);
+    return c >= 0 && c < W && rw >= 0 && rw < H ? rw * W + c : -1;
+  }
+  board.addEventListener("pointerdown", (e) => {
+    if (celebrating) { celebrating(); return; }
+    if (busy) { rush = true; return; }
+    const i = cellAt(e); if (i < 0) return;
+    clearHint(); resetIdle();
+    down = { i, x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
+    try { board.setPointerCapture(e.pointerId); } catch (err) { /* fine */ }
+  });
+  board.addEventListener("pointermove", (e) => {
+    if (!down || down.moved || e.pointerId !== down.id || busy) return;
+    const dx = e.clientX - down.x, dy = e.clientY - down.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < cell * 0.35) return;
+    down.moved = true;
+    const [r, c] = [Math.floor(down.i / W), down.i % W];
+    let j = -1;
+    if (Math.abs(dx) > Math.abs(dy)) j = dx > 0 ? (c < W - 1 ? down.i + 1 : -1) : (c > 0 ? down.i - 1 : -1);
+    else j = dy > 0 ? (r < H - 1 ? down.i + W : -1) : (r > 0 ? down.i - W : -1);
+    select(null);
+    if (j >= 0) doSwap(down.i, j);
+  });
+  const up = (e) => {
+    if (!down || e.pointerId !== down.id) return;
+    const d = down; down = null;
+    if (!d.moved && !busy) tapCell(d.i);
+  };
+  board.addEventListener("pointerup", up);
+  board.addEventListener("pointercancel", () => { down = null; });
+  board.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  // keyboard: arrows move a cursor, Space/Enter picks, the same as tapping
+  let kc = 27;
+  board.tabIndex = 0;
+  board.addEventListener("keydown", (e) => {
+    const dirs = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] };
+    if (dirs[e.key]) {
+      e.preventDefault();
+      const [dr, dc] = dirs[e.key], r = Math.min(H - 1, Math.max(0, Math.floor(kc / W) + dr)), c = Math.min(W - 1, Math.max(0, (kc % W) + dc));
+      kc = r * W + c; showCursor();
+    } else if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!busy) tapCell(kc); }
+  });
+  let cursorEl = null;
+  function showCursor() {
+    if (!cursorEl) { cursorEl = document.createElement("div"); cursorEl.className = "pop"; cursorEl.style.cssText = "width:var(--cell);height:var(--cell);border:3px dashed var(--accent);border-radius:30%;transform:none"; fx.appendChild(cursorEl); }
+    const [x, y] = xy(kc); cursorEl.style.left = x + "px"; cursorEl.style.top = y + "px";
+  }
+  board.addEventListener("blur", () => { if (cursorEl) { cursorEl.remove(); cursorEl = null; } });
+
+  // ---- idle twinkles: now and then a gem catches the light ---------------------------------------------------
+  setInterval(() => {
+    if (busy || reduced.matches || document.hidden || !game) return;
+    const i = Math.floor(Math.random() * W * H), [x, y] = xy(i), s = document.createElement("img"), sz = cell * 0.34;
+    s.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(GEMS.twinkle())}`;
+    s.style.width = s.style.height = sz + "px";
+    const t = `translate(${x + cell * 0.12}px, ${y + cell * 0.1}px)`;
+    s.style.transform = t;
+    fx.appendChild(s);
+    anim(s, [{ transform: t + " scale(0) rotate(0deg)", opacity: 0 }, { transform: t + " scale(1) rotate(45deg)", opacity: 1, offset: 0.5 }, { transform: t + " scale(0) rotate(90deg)", opacity: 0 }], 900, "ease-in-out").then(() => s.remove());
+  }, 2400);
+
+  // ---- pop-up cards -------------------------------------------------------------------------------------------
+  const modals = ["help", "settings", "levels", "result"].map($);
+  const modalOpen = () => modals.some((m) => !m.hidden);
+  let lastFocus = null;
+  function openModal(m) { lastFocus = document.activeElement; m.hidden = false; const f = m.querySelector("button, input"); if (f) f.focus({ preventScroll: true }); clearHint(); }
+  function closeModal(m) { m.hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); resetIdle(); }
+  for (const m of modals) {
+    m.addEventListener("click", (e) => { if (e.target === m && m.id !== "result") closeModal(m); if (e.target.closest("[data-close]")) closeModal(m); });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const m = modals.find((x) => !x.hidden); if (!m) return;
+    if (m.id === "result") { const b = $("res-btns").querySelector("button:nth-child(2)") || $("res-btns").querySelector("button"); b.click(); } else closeModal(m);
+  });
+  function showResult(title, msg, btns, happy) {
+    $("res-h").textContent = title;
+    $("res-msg").innerHTML = msg;
+    $("res-gems").innerHTML = happy ? GEMS.KINDS.slice(0, 5).map((k) => `<img alt="" src="${GEMS.url(S.opts.set, k)}">`).join("") : "";
+    $("res-gems").style.display = happy ? "" : "none";
+    const box = $("res-btns"); box.innerHTML = "";
+    for (const [label, fn, cls] of btns) {
+      const b = document.createElement("button");
+      b.className = "big-btn" + (cls ? " " + cls : ""); b.textContent = label;
+      b.onclick = () => { SND.tap(); closeModal($("result")); fn(); };
+      box.appendChild(b);
+    }
+    openModal($("result"));
+  }
+
+  // how to play
+  $("demo").innerHTML = ["red", "red", "blue", "red", "yellow"].map((k, n) => `<img class="d${n}" alt="" src="${GEMS.url(S.opts.set, k)}">`).join("") + `<span class="hand">👆</span>`;
+  $("help-btn").onclick = () => { SND.tap(); openModal($("help")); };
+  $("help").addEventListener("click", (e) => { if (e.target.closest("[data-close]")) { S.seenHelp = true; save(); } });
+
+  // settings
+  const optSound = $("opt-sound"), optHints = $("opt-hints"), optSp = $("opt-sparkles");
+  function renderSettings() {
+    optSound.checked = S.opts.sound; optHints.checked = S.opts.hints; optSp.checked = S.opts.sparkles;
+    $("sets").innerHTML = Object.entries(GEMS.SETS).map(([id, s]) =>
+      `<button class="setopt" role="radio" aria-checked="${id === S.opts.set}" data-set="${id}"><span class="g">${["red", "blue", "pink"].map((k) => `<img alt="" src="${GEMS.url(id, k)}">`).join("")}</span><span>${s.name}</span></button>`).join("");
+    for (const b of $("sets").querySelectorAll(".setopt")) b.onclick = () => { S.opts.set = b.dataset.set; save(); SND.tap(); renderSettings(); restyle(); };
+  }
+  function restyle() {
+    for (const [id, el] of els) { const g = game.grid[idx.get(id)]; if (g) el.querySelector("img").src = GEMS.url(S.opts.set, GEMS.KINDS[g.k]); }
+    $("demo").querySelectorAll("img").forEach((im, n) => { im.src = GEMS.url(S.opts.set, ["red", "red", "blue", "red", "yellow"][n]); });
+  }
+  $("settings-btn").onclick = () => { SND.tap(); renderSettings(); openModal($("settings")); };
+  optSound.onchange = () => { S.opts.sound = optSound.checked; SND.set(S.opts.sound); save(); SND.tap(); };
+  optHints.onchange = () => { S.opts.hints = optHints.checked; save(); SND.tap(); if (!S.opts.hints) clearHint(); resetIdle(); };
+  optSp.onchange = () => { S.opts.sparkles = optSp.checked; game.sparkles = S.opts.sparkles; save(); SND.tap(); };
+
+  // levels list
+  function openLevels() {
+    if (busy) return;
+    const m = S.levels;
+    $("lvgrid").innerHTML = Array.from({ length: LEVELS }, (_, k) => {
+      const n = k + 1, st = m.stars[n] || 0;
+      return `<button class="lv${n === m.level ? " cur" : ""}" data-n="${n}" ${n > m.unlocked ? "disabled" : ""} aria-label="Level ${n}${st ? `, ${st} stars` : ""}">${n}<small>${"★".repeat(st)}</small></button>`;
+    }).join("");
+    for (const b of $("lvgrid").querySelectorAll(".lv")) b.onclick = () => {
+      const n = +b.dataset.n; closeModal($("levels")); SND.tap();
+      if (n !== m.level) { m.level = n; resetMode("levels"); openMode("levels"); }
+    };
+    SND.tap(); openModal($("levels"));
+  }
+
+  // mode cards and buttons under them
+  for (const b of modeBtns) b.onclick = () => { if (busy) return; SND.tap(); if (b.dataset.mode !== S.mode) openMode(b.dataset.mode); };
+  $("new-btn").onclick = () => {
+    if (busy) return; SND.tap();
+    const m = M();
+    const go = () => { resetMode(S.mode); openMode(S.mode); };
+    if (m.score === 0 && !(S.mode === "daily" && m.done)) return go();
+    const what = { zen: "Start a new board?", levels: `Start level ${S.levels.level} again?`, daily: "Start today's board over?" }[S.mode];
+    const note = S.mode === "zen" ? `Your best score (${fmt(Math.max(m.best, m.score))}) is kept.` : S.mode === "daily" ? "Your best score today is kept." : "Your stars are kept.";
+    showResult(what, note, [["Yes, start over", go], ["Keep playing", () => {}, "plain"]], false);
+  };
+  $("hint-btn").onclick = () => { if (busy) return; SND.tap(); showHint(true); };
+
+  // toast
+  let toastT = 0;
+  function toast(msg, ms) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), ms || 2200); }
+  // sound asleep after switching apps on an iPad / phone: say so, the next tap wakes it
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden || !S.opts.sound) return;
+    setTimeout(() => { if (SND.asleep()) toast("🔊 Tap anywhere for sound", 2600); }, 400);
+  });
+  // a new day while the page stayed open
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && S.mode === "daily" && S.daily.day !== today() && !busy) openMode("daily"); });
+
+  // ---- start ----------------------------------------------------------------------------------------------
+  new ResizeObserver(() => fit()).observe(stage);
+  window.addEventListener("orientationchange", () => setTimeout(fit, 250));
+  openMode(S.mode);
+  fit();
+  if (!S.seenHelp) openModal($("help"));
+  // for checks: window.__ss
+  window.__ss = { S, get game() { return game; }, get busy() { return busy; }, openMode, showHint, fit, swap: doSwap, els, idx };
+})();
