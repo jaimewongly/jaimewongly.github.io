@@ -17,25 +17,31 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261222">
+  <link rel="stylesheet" href="css/house-frame.css?v=1">
+  <style>
+    /* Little Lagoons: sea-blue title; the crab at the plate's corner waves its claws (its own motion) */
+    .hf { --hf-title: #2f8fa8; --hf-shadow: #bfe3ec; margin-bottom: 10px; }
+    .hf .hf-orn { left: -26px; top: -20px; width: 44px; height: 40px; }
+    .hf .hf-orn .mascot { display: block; width: 44px; height: 40px; }
+    .hf .hf-orn .mascot svg { width: 100%; height: 100%; overflow: visible; }
+  </style>
+  <link rel="stylesheet" href="css/style.css?v=20261220hf">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%2368c9d3'/%3E%3Cellipse cx='20' cy='27' rx='12' ry='5' fill='%23f6d58e'/%3E%3Cpath d='M20 27 Q19 18 22 12' stroke='%23a8743f' stroke-width='3' fill='none'/%3E%3Cpath d='M22 12 q-8 -2 -11 4 M22 12 q8 -3 11 3 M22 12 q-3 -7 -9 -6 M22 12 q4 -7 10 -5' stroke='%2350b36a' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 </head>
 <body>
   <div id="app">
     <!-- Home / level picker -->
     <section id="home" class="screen active">
-      <header class="home-head">
-        <div class="mascot" id="home-mascot"></div>
-        <div>
-          <h1>Little Lagoons</h1>
-          <p class="tag">an islands &amp; pools puzzle</p>
-        </div>
+      <header class="hf">
+        <div class="hf-side hf-l"><span class="hf-gap" aria-hidden="true"></span></div>
+        <h1 class="hf-plate"><span class="hf-name">Little Lagoons</span><span class="hf-tag">an islands &amp; pools puzzle</span><span class="hf-orn" aria-hidden="true"><span class="mascot" id="home-mascot"></span></span></h1>
+        <div class="hf-side hf-r"><span class="hf-gap" aria-hidden="true"></span></div>
       </header>
       <!-- 1. how to play: two equal choices; 2. the option both use; 3. the chosen one's own panel -->
       <p class="ask" id="ask-lbl">How do you want to play?</p>
       <div class="pm-modes" id="modes" role="radiogroup" aria-labelledby="ask-lbl">
-        <button class="pm-card" role="radio" data-m="levels"><span class="nm">🔢 Levels</span><span class="ds">46 ready-made</span><span class="st" id="st-levels"></span></button>
-        <button class="pm-card" role="radio" data-m="endless"><span class="nm">∞ Endless</span><span class="ds">New every time</span><span class="st" id="st-endless"></span></button>
+        <button class="pm-card" role="radio" data-m="levels"><span class="nm"><i data-hi="levels"></i> Levels</span><span class="ds">46 ready-made</span><span class="st" id="st-levels"></span></button>
+        <button class="pm-card" role="radio" data-m="endless"><span class="nm"><i data-hi="endless"></i> Endless</span><span class="ds">New every time</span><span class="st" id="st-endless"></span></button>
       </div>
       <div class="optrow"><span class="lb" id="diff-lbl">Difficulty</span>
         <div class="tabs" role="tablist" aria-labelledby="diff-lbl">
@@ -117,10 +123,11 @@
     </div>
   </div>
 
+  <script src="js/house-icons.js?v=1"></script>
   <script src="js/horizon.js?v=20261222"></script>
   <script src="js/puzzles.js?v=20261222"></script>
   <script src="js/gen.js?v=20261222"></script>
   <script src="js/art.js?v=20261222"></script>
-  <script src="js/game.js?v=20261222snd"></script>
+  <script src="js/game.js?v=20261220hf"></script>
 </body>
 </html>

@@ -60,7 +60,7 @@
     const eAll = Object.values(save.endless).reduce((a, e) => a + ((e && e.n) || 0), 0);
     $("#st-levels").textContent = `${Object.keys(save.solved).length} found`;
     $("#st-endless").textContent = eAll ? `${eAll} found` : "Never runs out";
-    $("#panel-title").textContent = (endless ? "∞ Endless · " : "Levels · ") + diff;
+    $("#panel-title").innerHTML = (endless ? HOUSE_ICONS.svg("endless") + " Endless · " : "Levels · ") + diff;
     const inDiff = byDiff[diff].filter((p) => save.solved[p.id] != null).length;
     $("#panel-cnt").textContent = endless ? "never runs out" : `${inDiff} of ${byDiff[diff].length} found`;
     $("#levels").hidden = endless; $("#endless-panel").hidden = !endless;
@@ -178,7 +178,7 @@
     hints = prog ? prog.h || 0 : 0;
     undo = []; redo = []; won = false;
     $("#play-name").textContent = P.endless ? `Endless ${P.difficulty}` : `${P.difficulty} ${P.num}`;
-    $("#play-sub").textContent = `${P.w} × ${P.h}` + (P.endless ? ` · ∞ ${P.num}` : "");
+    $("#play-sub").innerHTML = `${P.w} × ${P.h}` + (P.endless ? ` · ${HOUSE_ICONS.svg("endless")} ${P.num}` : "");
     buildBoard();
     show("play");
     sizeBoard();
@@ -774,7 +774,7 @@
         "font:600 15px/1.2 Fredoka,system-ui,sans-serif;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s";
       document.body.appendChild(el);
     }
-    el.textContent = "🔊 Tap anywhere to bring the sound back";
+    el.textContent = "Tap anywhere to bring the sound back";
     requestAnimationFrame(() => { el.style.opacity = "1"; });
     clearTimeout(el._t); el._t = setTimeout(() => { el.style.opacity = "0"; }, 2600);
   }

@@ -58,7 +58,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pm-card .st { font-size: 12.5px; font-weight: 600; color: var(--sea-deep); margin-top: 4px; }
 .pm-card.on { background: var(--sea-2); border-color: var(--sea-deep); box-shadow: 0 3px 0 var(--sea-deep); }
 .pm-card.on .nm, .pm-card.on .ds, .pm-card.on .st { color: #fff; }
-.pm-card.on::after { content: "✓"; position: absolute; top: 7px; right: 9px; width: 22px; height: 22px; border-radius: 50%;
+.pm-card.on::after { content: var(--hi-check); position: absolute; top: 7px; right: 9px; width: 22px; height: 22px; border-radius: 50%;
   background: #fff; color: var(--sea-deep); font-size: 14px; font-weight: 700; display: grid; place-items: center; }
 /* the option both modes use, labelled */
 .optrow { display: flex; align-items: center; gap: 8px; margin: 12px 4px 0; }
