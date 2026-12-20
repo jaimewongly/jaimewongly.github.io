@@ -327,7 +327,12 @@ window.ARCADE_GAMES = [
   {
     // mahjong solitaire; working name: the hub will confirm the final one
     id: "tile-garden", name: "🀄 Tile Garden", url: "/tile-garden/", art: "tiles",
-    blurb: "Match free tiles and clear the stack, if you can!", color: "#fde0c8", tags: ["puzzle", "cozy"], soon: true,
+    blurb: "Match free tiles and clear the whole garden.", color: "#fde0c8", tags: ["puzzle", "cozy"], soon: true,
+  },
+  {
+    // match-3; working name: the hub will confirm the final one
+    id: "sparkle-swap", name: "💎 Sparkle Swap", url: "/sparkle-swap/", art: "gems",
+    blurb: "Swap sparkly gems into rows of three.", color: "#e6d8fb", tags: ["puzzle", "cozy"], soon: true,
   },
 ];
 

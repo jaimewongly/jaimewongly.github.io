@@ -233,5 +233,27 @@ window.ARCADE_ART = (function () {
     ${[[150, 22, .8], [40, 34, .6], [186, 50, .6]].map(([x, y, k]) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 -10 Q1.5 -1.5 10 0 Q1.5 1.5 0 10 Q-1.5 1.5 -10 0 Q-1.5 -1.5 0 -10 Z" fill="#ffe08a" ${line} stroke-width="1.6"/>`).join("")}
   </svg>`;
 
-  return { cabinet, sunmoon, fish, stars, lantern, tents, starbattle, dressup, kitchen, chess, tiles };
+  // Sparkle Swap (match-3): a little board of gems, two of them swapping, a row of three sparkling.
+  const GEM = {
+    ruby: ["#ff7f9c", "M0 -9 L8 -3 L5 8 L-5 8 L-8 -3 Z"],
+    sky: ["#7fc4ee", "M0 -9 L9 0 L0 9 L-9 0 Z"],
+    lime: ["#9ad97a", "M-7 -7 H7 V7 H-7 Z"],
+    sun: ["#ffd24d", "M0 -9 L2.6 -3 L8.6 -2.8 L4 1.6 L5.4 8 L0 4.6 L-5.4 8 L-4 1.6 L-8.6 -2.8 L-2.6 -3 Z"],
+    plum: ["#c8a8f0", "M0 -9 A9 9 0 1 1 -0.1 -9 Z"],
+  };
+  const gem = (x, y, k) => `<g transform="translate(${x} ${y})"><path d="${GEM[k][1]}" fill="${GEM[k][0]}" ${line} stroke-width="2"/><path d="M-3 -4 L-1 -6" stroke="#fffdf8" stroke-width="2" stroke-linecap="round"/></g>`;
+  const gems = `
+  <svg viewBox="0 0 200 120" aria-hidden="true">
+    <rect width="200" height="120" fill="#efe4fb"/>
+    <g transform="translate(16 8) scale(.94)">
+    <rect x="38" y="14" width="124" height="94" rx="10" fill="#fffdf8" ${line} stroke-width="2.4"/>
+    <rect x="44" y="74" width="72" height="26" rx="8" fill="#fff3b8"/>
+    ${[["sky", "lime", "ruby", "plum", "sky"], ["plum", "ruby", "sun", "lime", "ruby"], ["sun", "sun", "sun", "sky", "plum"]]
+      .map((row, r) => row.map((k, c) => gem(56 + c * 22, 32 + r * 26, k)).join("")).join("")}
+    <path d="M89 45 q11 -12 22 0" fill="none" ${line} stroke-width="2"/><path d="M107 41 l4 4 l-5 2" fill="none" ${line} stroke-width="2"/>
+    </g>
+    ${[[24, 70, .8], [188, 14, .6], [190, 100, .8]].map(([x, y, k]) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 -10 Q1.5 -1.5 10 0 Q1.5 1.5 0 10 Q-1.5 1.5 -10 0 Q-1.5 -1.5 0 -10 Z" fill="#ffe08a" ${line} stroke-width="1.6"/>`).join("")}
+  </svg>`;
+
+  return { cabinet, sunmoon, fish, stars, lantern, tents, starbattle, dressup, kitchen, chess, tiles, gems };
 })();
