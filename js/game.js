@@ -498,9 +498,31 @@
       const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource();
       s.buffer = b; s.connect(c.destination); s.start(0);
     }
-    ["touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, () => unlock(true), { capture: true, passive: true }));
+    // a swipe or drag ends in pointerup: try then too (some phones still say no, hence the hint below)
+    ["touchend", "pointerup", "click", "keydown"].forEach((ev) => document.addEventListener(ev, () => unlock(true), { capture: true, passive: true }));
+    // Phones won't restart sound from a swipe, only from a tap. If a sound finds the audio still
+    // asleep on a touch screen, say once (per return to the page) how to wake it.
+    let hinted = false;
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) hinted = false; });
+    function hintTap() {
+      if (hinted || !window.matchMedia || !matchMedia("(pointer: coarse)").matches) return;
+      hinted = true;
+      let el = document.getElementById("wake-hint");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "wake-hint"; el.setAttribute("role", "status");
+        el.style.cssText = "position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:9999;padding:10px 18px;" +
+          "border-radius:999px;background:#fff4e3;color:#7a4e32;border:3px solid #7a4e32;box-shadow:0 4px 0 #7a4e32;" +
+          "font:600 15px/1.2 Fredoka,system-ui,sans-serif;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s";
+        document.body.appendChild(el);
+      }
+      el.textContent = "🔊 Tap anywhere to bring the sound back";
+      requestAnimationFrame(() => { el.style.opacity = "1"; });
+      clearTimeout(el._t); el._t = setTimeout(() => { el.style.opacity = "0"; }, 2600);
+    }
     function tone(freq, dur, opts = {}) {
       if (!soundOn || !ac) return;
+      if (audioStale || ac.state !== "running") hintTap();
       const t0 = ac.currentTime + (opts.delay || 0);
       const o = ac.createOscillator();
       const g = ac.createGain();
