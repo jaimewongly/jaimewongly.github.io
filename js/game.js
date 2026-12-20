@@ -200,7 +200,7 @@
   function drawLine(info) {
     const el = $("playLine"), W = lineW(el), slots = Math.max(4, Math.min(12, Math.floor(W / 66)));
     const list = info.pairs.slice(-slots), socks = [];
-    list.forEach((g, k) => { const x = W * (k + 0.5) / slots, pr = lookOf(g); socks.push({ x: x - 12, pair: pr }, { x: x + 12, pair: pr, flip: true }); });
+    list.forEach((g, k) => { const x = W * (k + 0.5) / slots, pr = lookOf(g); socks.push({ x: x - 15, pair: pr }, { x: x + 15, pair: pr, flip: true }); });
     el.innerHTML = A.clothesline(W, socks);
   }
   function regionsGrid() {
@@ -381,7 +381,7 @@
         setTimeout(() => {
           const gEl = document.createElementNS("http://www.w3.org/2000/svg", "g");
           gEl.setAttribute("class", "hang");
-          gEl.innerHTML = A.clothesline(W, [{ x: x - 13, pair: pr }, { x: x + 13, pair: pr, flip: true }]).replace(/^<path[^>]*\/>/, "");
+          gEl.innerHTML = A.clothesline(W, [{ x: x - 15, pair: pr }, { x: x + 15, pair: pr, flip: true }]).replace(/^<path[^>]*\/>/, "");
           line.appendChild(gEl); AU.play("clip", { step: k });
         }, 500 + k * 260);
       });
@@ -437,7 +437,7 @@
   function drawMenu() {
     $("heroTumble").innerHTML = tumbleSvg("happy", { basket: true });
     const hl = $("heroLine"), HW = lineW(hl), q = HW / 390;
-    hl.innerHTML = A.clothesline(HW, [{ x: 70 * q, pair: A.PAIRS[3] }, { x: 70 * q + 26, pair: A.PAIRS[3], flip: true }, { x: 318 * q - 26, pair: A.PAIRS[5] }, { x: 318 * q, pair: A.PAIRS[5], flip: true }]);
+    hl.innerHTML = A.clothesline(HW, [{ x: 70 * q, pair: A.PAIRS[3] }, { x: 70 * q + 30, pair: A.PAIRS[3], flip: true }, { x: 318 * q - 30, pair: A.PAIRS[5] }, { x: 318 * q, pair: A.PAIRS[5], flip: true }]);
     const firstOpen = LEVELS.findIndex((_, i) => !save.done[i]);
     const reach = firstOpen < 0 ? LEVELS.length : firstOpen + 3;
     $("levels").innerHTML = LEVELS.map((L, i) => {

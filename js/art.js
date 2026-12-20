@@ -19,7 +19,7 @@ window.ART = (() => {
     { c: "#b9a3f2", k: "#fff3ea", k2: "#7f68c9", cu: "#fff3ea", pat: "argyle" },          // 2 lavender argyle
     { c: "#ff9e8c", k: "#fff3ea", he: "#fff3ea", pat: "zigzag" },                         // 3 coral zigzag
     { c: "#bfe1f8", k: "#6fa8de", cu: "#ffffff", he: "#ffffff", pat: "gingham" },          // 4 baby-blue gingham
-    { c: "#7a7fde", k: "#fff1b8", cu: "#fff1b8", pat: "stars" },                          // 5 starry night (deep periwinkle)
+    { c: "#7a7fde", k: "#fffdf6", cu: "#fffdf6", pat: "stars" },                          // 5 starry night (deep periwinkle)
     { c: "#ffd86a", k: "#fffaf0", cu: "#fff6dc", pat: "dots" },                           // 6 butter polka dots (no red)
     { c: "#fff8ee", k: "#ff9a9a", ks: ["#ff9a9a", "#ffbf86", "#ffe680", "#a6e3a1", "#9ccdf2", "#c9b3f5"], cu: "#c9b3f5", toe: false, pat: "rainbow" } // 7 full rainbow
   ];
