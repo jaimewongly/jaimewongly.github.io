@@ -643,7 +643,7 @@
     for (const d of DECOR) {
       const own = !!save.decor[d.id], open = d.kinds ? kinds >= d.kinds : (save.bones | 0) >= d.cost;
       const b = document.createElement("button"); b.className = "dc" + (own ? " own" : open ? " can" : " lock");
-      const tag = own ? (save.decorOff[d.id] ? "Put it back" : "In the tank ✓") : d.kinds ? (open ? "Tap to add!" : `Catch ${d.kinds} kinds`) : open ? `Get it: ${d.cost} bones` : `${d.cost} bones`;
+      const tag = own ? (save.decorOff[d.id] ? "Put it back" : "In the tank " + HOUSE_ICONS.svg("check")) : d.kinds ? (open ? "Tap to add!" : `Catch ${d.kinds} kinds`) : open ? `Get it: ${d.cost} bones` : `${d.cost} bones`;
       b.innerHTML = `<img src="${memo("dc" + d.id, A.DECOR[d.id])}" alt=""><b>${d.name}</b><span>${tag}</span>`;
       b.addEventListener("click", () => {
         if (own) { save.decorOff[d.id] = !save.decorOff[d.id]; SND.play("tap"); }

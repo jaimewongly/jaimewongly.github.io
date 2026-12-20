@@ -17,19 +17,31 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=22">
+  <link rel="stylesheet" href="css/house-frame.css?v=1">
+  <style>
+    /* Let's Go Fishing!: the house plate floats over the lake; a fishing bobber bobs on its corner.
+       The fish tank and boat-pet chips sit in a small row under it. */
+    .hud { flex-direction: column; align-items: stretch; gap: 4px; padding-left: 0; padding-right: 0; }
+    .hud .hf { padding-top: 0; --hf-title: #2f8fa8; --hf-shadow: rgba(122, 78, 50, 0.35); }
+    .hud .hf-orn { left: auto; right: -18px; top: -16px; width: 32px; height: 32px; animation: hf-bob 2.6s ease-in-out infinite; }
+    .hud .hud-btns { justify-content: center; }
+    .hud .hf-btn svg { width: 24px; height: 24px; }
+  </style>
+  <link rel="stylesheet" href="css/style.css?v=20261220hf">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='2' y='2' width='36' height='36' rx='9' fill='%23a9e0ec'/%3E%3Cpath d='M8 22 L38 22 C36 30 30 34 24 34 L16 34 C11 34 9 29 8 22 Z' fill='%23f59f86' stroke='%237a4e32' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M17 6 C20 6 22 8 22 10.5 C22 13 20 15 17 15 C14 15 12 13 12 10.5 C12 8 14 6 17 6 Z' fill='%23ff7a7a' stroke='%237a4e32' stroke-width='2'/%3E%3C/svg%3E">
 </head>
 <body>
   <svg id="stage" class="stage" aria-label="A little boat on a lake"></svg>
 
   <header class="hud">
-    <span class="title-chip">Let's Go Fishing!</span>
+    <div class="hf">
+      <div class="hf-side hf-l"><button id="btn-help" class="hf-btn" title="How to play (H)" aria-label="How to play">?</button></div>
+      <h1 class="hf-plate"><span class="hf-name">Let's Go Fishing!</span><span class="hf-tag">a cozy fishing game</span><span class="hf-orn" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 2v8" stroke="#7a4e32" stroke-width="2" stroke-linecap="round"/><path d="M8 22a12 12 0 0 1 24 0Z" fill="#ff7b6e" stroke="#7a4e32" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 22a12 12 0 0 0 24 0Z" fill="#fffaf3" stroke="#7a4e32" stroke-width="2.4" stroke-linejoin="round"/><rect x="17.5" y="8" width="5" height="3.4" rx="1.2" fill="#ffd45e" stroke="#7a4e32" stroke-width="1.6"/></svg></span></h1>
+      <div class="hf-side hf-r"><button id="btn-sound" class="hf-btn" title="Sound on/off (M)" aria-label="Sound"></button></div>
+    </div>
     <div class="hud-btns">
       <button id="btn-tank" class="chip-btn" title="Your fish tank (T)"><img id="tank-icon" alt=""><span id="dex-count">0/12</span></button>
       <button id="btn-pet" class="chip-btn icon" title="Swap boat pet (P)"><img id="pet-icon" alt="Swap pet"></button>
-      <button id="btn-sound" class="chip-btn icon" title="Sound on/off (M)" aria-label="Sound"></button>
-      <button id="btn-help" class="chip-btn icon" title="How to play (H)" aria-label="How to play">?</button>
     </div>
   </header>
 
@@ -88,7 +100,7 @@
 
   <div id="ov-tank" class="overlay" hidden>
     <div class="card tankcard">
-      <div class="tank-head"><h2>Your fish tank</h2><button class="x close" aria-label="Close">×</button></div>
+      <div class="tank-head"><h2>Your fish tank</h2><button class="x close" aria-label="Close"><i data-hi="close"></i></button></div>
       <svg id="tank" class="tank" aria-label="Fish tank"></svg>
       <h3 class="dec-h">Decorations <span id="bones" class="bones"></span></h3>
       <div id="decor" class="decor"></div>
@@ -97,10 +109,11 @@
     </div>
   </div>
 
+  <script src="js/house-icons.js?v=1"></script>
   <script src="js/sprites.js?v=22"></script>
   <script src="js/art.js?v=22"></script>
   <script src="js/scene.js?v=22"></script>
   <script src="js/sounds.js?v=21261220s"></script>
-  <script src="js/game.js?v=22"></script>
+  <script src="js/game.js?v=20261220hf"></script>
 </body>
 </html>
