@@ -1,6 +1,6 @@
 # Fish Tanks
 
-*an Aquarium logic puzzle* with chibi fish. Plain HTML, CSS and JavaScript, no build step.
+*an Aquarium logic puzzle*. **Play it: https://jaimewongly.github.io/fish-tanks/** with chibi fish. Plain HTML, CSS and JavaScript, no build step.
 
 **How to play:** the grid is split into tanks. Fill squares with water so each row and column
 has as many water squares as its number. Water is flat: inside a tank it fills from the bottom up,
