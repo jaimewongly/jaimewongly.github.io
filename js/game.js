@@ -432,10 +432,14 @@
   let runRaf = 0;
   function runTrain() {
     const lane = $("lane"), vw = document.documentElement.clientWidth;
-    const tw = Math.min(460, Math.max(300, vw * 0.8)), th = tw * 86 / (4 * 64 + 86);
-    lane.innerHTML = `<div class="runner" style="width:${tw}px;height:${th}px">${ART.train(["seal", "candy", "bear", "balloons"])}</div>`;
+    const units = ART.PARADE.length * 64 + 86;
+    const tw = Math.min(560, Math.max(360, vw * 0.9)), th = tw * 86 / units;
+    lane.innerHTML = `<div class="runner" style="width:${tw}px;height:${th}px">${ART.train()}</div>`;
     const runner = lane.firstChild, svg = runner.firstChild;
     svg.setAttribute("width", tw); svg.setAttribute("height", th);
+    // keep the whole train on screen when the lane sits low on a short window
+    const over = runner.getBoundingClientRect().bottom - (window.innerHeight - 6);
+    if (over > 0) runner.style.top = `${-6 - over}px`;
     const laneLeft = lane.getBoundingClientRect().left;
     const dur = 3000, t0 = performance.now(), from = -tw - 10, to = vw + 10;
     const tentCells = cells.map((el, i) => grid[i] === T ? el : null).filter(Boolean).map(el => ({ el, x: el.getBoundingClientRect().left + el.offsetWidth / 2, waved: false }));

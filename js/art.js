@@ -220,7 +220,7 @@ window.ART = (() => {
 
   // bear({ hat: "cone" | "jester", ruff: colour, mood: "happy" | "idle" })
   const bear = (o = {}) => {
-    const hat = o.hat || "cone", ruffC = o.ruff || YELLOW, mood = o.mood || "happy";
+    const hat = o.hat || "jester", ruffC = o.ruff || YELLOW, mood = o.mood || "happy";
     const fur = [
       // body, sitting: a soft pear
       "M48 54 C63 54 72 66 72 80 C72 93 63 100 48 100 C33 100 24 93 24 80 C24 66 33 54 48 54Z",
@@ -232,25 +232,24 @@ window.ART = (() => {
       // right arm reaches over to the ball
       "M63 63 C72 63 82 66 89 71 C94 74 94 80 89 81 C83 82 76 80 68 77Z",
     ];
-    const head = [
-      "M27 22 C22 22 19 26 19 30 C19 35 23 38 28 37Z", "M69 22 C74 22 77 26 77 30 C77 35 73 38 68 37Z",
-      "M48 14 C64 14 72 25 72 37 C72 50 62 58 48 58 C34 58 24 50 24 37 C24 25 32 14 48 14Z",
-    ];
+    // round ears up on top of the head, each its own outlined shape; the head is outlined over them
+    const ears = g(`<circle cx="27.6" cy="17.6" r="9" fill="${BEAR}"/><circle cx="68.4" cy="17.6" r="9" fill="${BEAR}"/>`, BW) +
+      `<circle cx="26.6" cy="16.8" r="4.6" fill="#ffb8c8"/><circle cx="69.4" cy="16.8" r="4.6" fill="#ffb8c8"/>`;
+    const head = g(`<path d="M48 14 C64 14 72 25 72 37 C72 50 62 58 48 58 C34 58 24 50 24 37 C24 25 32 14 48 14Z" fill="${BEAR}"/>`, BW);
     const eyes = mood === "happy"
       ? g(`<path d="M37 37 Q40 33.6 43 37 M53 37 Q56 33.6 59 37" fill="none"/>`, 3)
       : `<circle cx="40" cy="36" r="3.3" fill="${O}"/><circle cx="56" cy="36" r="3.3" fill="${O}"/><circle cx="41.1" cy="34.8" r="1" fill="#fff"/><circle cx="57.1" cy="34.8" r="1" fill="#fff"/>`;
     const face =
-      `<path d="M23 25.6 C21.4 27 21.4 31 24 33.6 Z M73 25.6 C74.6 27 74.6 31 72 33.6 Z" fill="#ffb8c8"/>` +
       `<ellipse cx="48" cy="46" rx="10.5" ry="7.6" fill="${BEAR_IN}"/>` +
       `<ellipse cx="31.4" cy="44" rx="4.4" ry="2.7" fill="${BLUSH}"/><ellipse cx="64.6" cy="44" rx="4.4" ry="2.7" fill="${BLUSH}"/>` +
       eyes +
       g(`<path d="M43.6 49.6 Q45.8 52.2 48 49.6 Q50.2 52.2 52.4 49.6" fill="none"/>`, 2.8) +
       g(`<circle cx="48" cy="43.4" r="4.2" fill="${RED}"/>`, BW) + `<circle cx="46.6" cy="42.1" r="1.1" fill="#fff" opacity=".8"/>`;
     const hatArt = hat === "jester"
-      ? g(`<path d="M48 20 C44 9 36 2 25 3 C22 3.4 21 6 23.6 7 C31 10 33 16 33 22Z" fill="${TEAL}"/>` +
-          `<path d="M48 20 C52 9 60 2 71 3 C74 3.4 75 6 72.4 7 C65 10 63 16 63 22Z" fill="${RED}"/>` +
-          `<path d="M31 25 C30 21 31 18.6 34 18.4 C43 17 53 17 62 18.4 C65 18.6 66 21 65 25 C55 23 41 23 31 25Z" fill="${YELLOW}"/>`, BW) +
-        g(`<circle cx="21.6" cy="6" r="3.6" fill="${YELLOW}"/><circle cx="74.4" cy="6" r="3.6" fill="${YELLOW}"/>`, BW)
+      ? g(`<path d="M48 20 C46 9 42 1 34 -1 C31 -1.4 30 1.4 32.4 2.6 C37 6 38.4 14 37.4 21Z" fill="${TEAL}"/>` +
+          `<path d="M48 20 C50 9 54 1 62 -1 C65 -1.4 66 1.4 63.6 2.6 C59 6 57.6 14 58.6 21Z" fill="${RED}"/>` +
+          `<path d="M34 25 C33 21 34 18.6 37 18.4 C44 17.2 52 17.2 59 18.4 C62 18.6 63 21 62 25 C53 23 43 23 34 25Z" fill="${YELLOW}"/>`, BW) +
+        g(`<circle cx="31.4" cy="-0.6" r="3.6" fill="${YELLOW}"/><circle cx="64.6" cy="-0.6" r="3.6" fill="${YELLOW}"/>`, BW)
       : `<g transform="rotate(8 50 18)">` + g(`<path d="M38.6 19.6 L50 -3 L61.4 19.6 Q50 23 38.6 19.6Z" fill="${YELLOW}"/>`, BW) +
         `<circle cx="46.4" cy="12.4" r="1.9" fill="${RED}"/><circle cx="54" cy="14.4" r="1.9" fill="${TEAL}"/><circle cx="50.4" cy="5.4" r="1.6" fill="${PINK}"/>` +
         g(`<circle cx="50" cy="-4.4" r="4.2" fill="${RED}"/>`, BW) + `</g>`;
@@ -262,8 +261,8 @@ window.ART = (() => {
       `<ellipse cx="31" cy="95" rx="4.4" ry="4.8" fill="${BEAR_IN}"/><ellipse cx="65" cy="95" rx="4.4" ry="4.8" fill="${BEAR_IN}"/>` +
       `<ellipse cx="24.4" cy="85" rx="3.4" ry="2.6" fill="${BEAR_IN}"/><ellipse cx="88.6" cy="76.6" rx="3.6" ry="2.6" fill="${BEAR_IN}"/>` +
       g(`<path d="${ruffPath(48, 60.5, 24, 8.4, 12, 1.22)}" fill="${ruffC}"/>`, BW) +
-      union(head, BEAR) + face + hatArt,
-      "pc bear " + mood, hat === "jester" ? "0 -4 104 112" : "0 -12 104 120");
+      ears + head + face + hatArt,
+      "pc bear " + mood, hat === "jester" ? "0 -10 104 118" : "0 -12 104 120");
   };
 
   // ---------- the win parade: a little circus train ----------
@@ -290,17 +289,18 @@ window.ART = (() => {
   // an open wagon (64 x 64 units) carrying `cargo`: "balloons" | "popcorn" | "candy" | "drum" | "seal"
   const CARGO = {
     balloons: () => place(balloons(), 10, -7, 44, 52),
-    popcorn: () => place(popcorn(), 14, 4, 36, 40),
+    popcorn: () => place(popcorn(), 9, -5, 46, 51),
     candy: () => place(cottonCandy(), 12, 2, 40, 42),
     drum: () => place(drum(), 13, 8, 38, 38),
     seal: () => place(seal({ mood: "happy" }), 13, -6, 38, 48),
     bear: () => place(bear({ mood: "happy" }), 6, -12, 50, 58),
   };
-  const wagon = (cargo, side = RED, x = 0) => {
+  const wagon = (cargo, side = RED, x = 0, o = { hitch: true }) => {
     let stripes = "";
     for (let i = 0; i < 6; i++) stripes += `<rect x="${f(5 + i * 9)}" y="38" width="4.5" height="12" fill="${i % 2 ? CREAM : side}"/>`;
     return `<g transform="translate(${x} 0)">` +
-      g(`<path d="M-2 46.5 L6 46.5" fill="none"/>`, 2.4) +
+      (o.hitch ? g(`<rect x="56" y="44" width="16" height="5" rx="2.2" fill="${WOOD}"/>`, 2) +
+        g(`<circle cx="64" cy="46.5" r="2.8" fill="${YELLOW}"/>`, 1.8) : "") +
       (CARGO[cargo] ? CARGO[cargo]() : "") +
       g(`<rect x="5" y="38" width="54" height="12" rx="2" fill="${CREAM}"/>`) + stripes +
       g(`<rect x="5" y="38" width="54" height="12" rx="2" fill="none"/><path d="M3 38 L61 38" fill="none"/>`) +
@@ -325,7 +325,8 @@ window.ART = (() => {
   };
 
   // the whole train: wagons listed back to front, engine at the right. Returns an SVG string.
-  const train = (cargo = ["seal", "candy", "bear", "balloons"], o = {}) => {
+  const PARADE = ["seal", "candy", "popcorn", "bear", "balloons"];
+  const train = (cargo = PARADE, o = {}) => {
     const sides = [TEAL, PINK, RED, TEAL, PINK];
     const W = cargo.length * 64 + 80;
     const body = cargo.map((c, i) => wagon(c, sides[i % sides.length], i * 64)).join("") + engine(o.puff || 0, cargo.length * 64);
@@ -333,6 +334,6 @@ window.ART = (() => {
   };
 
   return { tent, tree, balloons, horse, bear, grass, bunting, awning, ticket, kernel, popcorn, seal, flagPath, O,
-    cottonCandy, drum, wagon, engine, train,
+    cottonCandy, drum, wagon, engine, train, PARADE,
     colors: { O, CREAM, BLUSH, RED, PINK, TEAL, YELLOW, LILAC, SKY, LEAF, WOOD, SEAL } };
 })();
