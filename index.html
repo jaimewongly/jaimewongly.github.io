@@ -10,11 +10,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/house-frame.css?v=1">
-  <link rel="stylesheet" href="css/style.css?v=1">
+  <link rel="stylesheet" href="css/style.css?v=2">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='9' y='7' width='24' height='30' rx='5' fill='%23e9d3b4' stroke='%237a4e32' stroke-width='2.5'/%3E%3Crect x='6' y='4' width='24' height='30' rx='5' fill='%23fffaf0' stroke='%237a4e32' stroke-width='2.5'/%3E%3Ccircle cx='18' cy='18' r='6' fill='%23ff8fa6' stroke='%237a4e32' stroke-width='2'/%3E%3C/svg%3E">
 </head>
 <body>
   <div class="hedge" aria-hidden="true"></div>
+  <div class="edges" id="edges" aria-hidden="true"></div>
   <header class="hf">
     <div class="hf-side hf-l"><button class="hf-btn" id="help-btn" aria-label="How to play">?</button></div>
     <h1 class="hf-plate"><span class="hf-name">Tile Garden</span><span class="hf-tag">a tile-matching solitaire</span><span class="hf-orn" id="orn" aria-hidden="true"></span></h1>
@@ -28,7 +29,7 @@
       <div class="pm-modes" id="modes" role="radiogroup" aria-label="How do you want to play?"></div>
       <div class="optrow" id="layout-row"><span class="lb" id="layout-lbl">Garden</span><nav class="tabs" id="layouts" aria-labelledby="layout-lbl"></nav></div>
       <div class="status">
-        <div class="pill timer" id="timer" aria-label="Time">⏱ 0:00</div>
+        <div class="pill timer" aria-label="Time"><i data-ic="clock"></i><span id="timer">0:00</span></div>
         <div class="pill" id="pairs-pill"><b id="pairs">0</b> <span class="lbl">pairs left</span></div>
         <div class="pill" id="best-pill"><span class="lbl">best</span> <b id="best">–</b></div>
         <div class="pill" id="num-pill"><span class="lbl" id="num-lbl">deal</span> <b id="num">1</b></div>
@@ -40,9 +41,9 @@
     </main>
 
     <div class="controls" id="controls">
-      <button class="btn" id="undo-btn"><span aria-hidden="true">↶</span> Undo</button>
-      <button class="btn" id="hint-btn"><span aria-hidden="true">✿</span> Hint</button>
-      <button class="btn" id="shuffle-btn"><span aria-hidden="true">⟳</span> Shuffle <span class="count" id="shuffles">3</span></button>
+      <button class="btn" id="undo-btn"><i data-ic="undo"></i>Undo</button>
+      <button class="btn" id="hint-btn"><i data-ic="hint"></i>Hint</button>
+      <button class="btn" id="shuffle-btn"><i data-ic="shuffle"></i>Shuffle <span class="count" id="shuffles">3</span></button>
       <button class="btn" id="new-btn">New deal</button>
     </div>
 
@@ -51,6 +52,8 @@
       <p class="hint" id="hint"><b>Tap</b> two matching <b>free</b> tiles to pick them. Stuck? Tap Hazel.</p>
     </footer>
   </div>
+
+  <div class="ground" id="ground" aria-hidden="true"></div>
 
   <div class="toast" id="toast" role="status" hidden></div>
   <div class="sky" id="sky" aria-hidden="true"></div>
@@ -93,7 +96,7 @@
       <div class="card-mascot" id="stuck-hazel" aria-hidden="true"></div>
       <h2 id="stuck-title">No more matches</h2>
       <p class="small-print" id="stuck-text">The free tiles don't match. No worries: shuffle what's left (this one's on the house), or undo a few steps.</p>
-      <div class="wbtns"><button class="btn" id="stuck-undo">↶ Undo</button><button class="btn primary" id="stuck-shuffle">⟳ Shuffle</button></div>
+      <div class="wbtns"><button class="btn" id="stuck-undo"><i data-ic="undo"></i>Undo</button><button class="btn primary" id="stuck-shuffle"><i data-ic="shuffle"></i>Shuffle</button></div>
       <button class="btn linkish" id="stuck-restart">Start this garden over</button>
     </div>
   </div>
@@ -106,13 +109,13 @@
       <div class="sub" id="win-what">Seedling</div>
       <div class="wtime" id="win-time">0:00</div>
       <div class="wbest" id="win-best"></div>
-      <div class="wbtns"><button class="btn" id="admire-btn">Admire it</button><button class="btn primary" id="next-btn">Next garden →</button></div>
+      <div class="wbtns"><button class="btn" id="admire-btn">Admire it</button><button class="btn primary" id="next-btn"><span id="next-lbl">Next garden</span><i data-ic="next"></i></button></div>
     </div>
   </div>
 
-  <script src="js/art.js?v=1"></script>
+  <script src="js/art.js?v=2"></script>
   <script src="js/deal.js?v=1"></script>
   <script src="js/sound.js?v=1"></script>
-  <script src="js/game.js?v=1"></script>
+  <script src="js/game.js?v=2"></script>
 </body>
 </html>

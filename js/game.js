@@ -134,7 +134,7 @@
     timerIv = setInterval(tickTimer, 250);
   }
   function stopTimer() { if (timerOn) { G.elapsed = (performance.now() - timerT0) / 1000; timerOn = false; clearInterval(timerIv); } }
-  function tickTimer() { G.elapsed = (performance.now() - timerT0) / 1000; $("timer").textContent = "⏱ " + fmt(G.elapsed); }
+  function tickTimer() { G.elapsed = (performance.now() - timerT0) / 1000; $("timer").textContent = fmt(G.elapsed); }
   document.addEventListener("visibilitychange", () => { if (document.hidden) { stopTimer(); save(); } });
 
   // ---------- playing ----------
@@ -203,8 +203,8 @@
   }
   function updateUI() {
     $("pairs").textContent = pairsLeft();
-    $("timer").textContent = "⏱ " + fmt(G.elapsed);
-    $("timer").classList.toggle("done", G.won);
+    $("timer").textContent = fmt(G.elapsed);
+    $("timer").parentNode.classList.toggle("done", G.won);
     const b = S.best[bestKey()];
     $("best").textContent = b != null ? fmt(b) : "–";
     $("num-lbl").textContent = G.mode === "daily" ? "daily" : G.mode === "endless" ? "garden" : "deal";
@@ -247,6 +247,7 @@
   function giveHint() {
     if (busy || G.won) return;
     SND.unlock();
+    $("hint-btn").classList.remove("twinkle"); void $("hint-btn").offsetWidth; $("hint-btn").classList.add("twinkle");
     pose("think", 0);
     say("Hmm, let me look…");
     setTimeout(() => {
@@ -313,7 +314,7 @@
       $("win-what").textContent = D.LAYOUTS[G.layout].name + (G.mode === "endless" ? ` · garden ${G.label}` : G.mode === "daily" ? " · daily garden" : ` · deal ${G.label}`);
       $("win-time").textContent = fmt(G.elapsed);
       $("win-best").textContent = isBest ? (prev ? "A new best time!" : "Your first time on the board!") : `Best: ${fmt(prev)}`;
-      $("next-btn").textContent = G.mode === "daily" ? "Play it again" : "Next garden →";
+      $("next-lbl").textContent = G.mode === "daily" ? "Play it again" : "Next garden";
       openModal("win", $("next-btn"));
       placeWinCard();
     }, n * 60 + 1100);
@@ -381,11 +382,11 @@
   function renderModes() {
     const doneToday = S.daily[String(today())] != null;
     $("modes").innerHTML = MODES.map(([id, nm, ds]) =>
-      `<button class="pm-card${S.mode === id ? " on" : ""}" role="radio" aria-checked="${S.mode === id}" data-mode="${id}"><span class="nm">${nm}</span><span class="ds">${id === "daily" && doneToday ? "done today ✓" : id === "endless" && S.endless.n ? S.endless.n + " bloomed" : ds}</span></button>`).join("");
+      `<button class="pm-card${S.mode === id ? " on" : ""}" role="radio" aria-checked="${S.mode === id}" data-mode="${id}">${S.mode === id ? `<span class="badge">${A.icon("check")}</span>` : ""}<span class="nm">${nm}</span><span class="ds">${id === "daily" && doneToday ? "done today" : id === "endless" && S.endless.n ? S.endless.n + " bloomed" : ds}</span></button>`).join("");
     $("layout-row").hidden = S.mode !== "gardens";
   }
   function renderLayouts() {
-    $("layouts").innerHTML = D.ORDER.map(id => `<button class="tab" aria-pressed="${S.layout === id}" data-layout="${id}">${D.LAYOUTS[id].name}<small>${D.LAYOUTS[id].hint}</small>${S.cleared[id] ? '<span class="done" aria-label="cleared">✓</span>' : ""}</button>`).join("");
+    $("layouts").innerHTML = D.ORDER.map(id => `<button class="tab" aria-pressed="${S.layout === id}" data-layout="${id}">${D.LAYOUTS[id].name}<small>${D.LAYOUTS[id].hint}</small>${S.cleared[id] ? `<span class="done" aria-label="cleared">${A.icon("check")}</span>` : ""}</button>`).join("");
   }
   $("modes").addEventListener("click", e => {
     const b = e.target.closest("[data-mode]"); if (!b || busy) return;
@@ -479,8 +480,11 @@
   })();
 
   // ---------- start ----------
+  document.querySelectorAll("[data-ic]").forEach(el => { el.outerHTML = A.icon(el.dataset.ic); });
   document.body.style.setProperty("--garden-bg", `url("data:image/svg+xml,${encodeURIComponent(A.backdrop())}")`);
   $("orn").innerHTML = A.ornament();
+  $("edges").innerHTML = `<div class="vine l">${A.flourish("vine")}</div><div class="vine r">${A.flourish("vine")}</div><div class="sprig l">${A.flourish("sprig")}</div><div class="sprig r">${A.flourish("sprig")}</div>`;
+  $("ground").style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(A.flourish("border"))}")`;
   renderModes(); renderLayouts();
   const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), Q = new URLSearchParams(location.search);
   if (LOCAL && Q.has("layout")) { S.mode = "gardens"; S.layout = Q.get("layout"); S.game = null; S.seenHelp = true; renderModes(); renderLayouts(); }

@@ -90,7 +90,7 @@
     pips: { name: "Garden Pips", suits: [["Berries", BERRIES], ["Sprouts", SPROUTS], ["Petals", PETALS], ["Garden", GARDEN]] },
   };
   // the 36 kinds of a set, in order: kind k is suit floor(k / 9), item k % 9
-  const kindsOf = set => SETS[set].suits.flatMap(([suit, list], s) => list.map(([name, draw], i) => ({ k: s * 9 + i, suit: s, suitName: suit, name, draw })));
+  const kindsOf = set => SETS[set].suits.flatMap(([suit, list], s) => list.map(([name, draw], i) => ({ k: s * 9 + i, suit: s, suitName: suit, name, draw, num: /^\d /.test(name) ? +name[0] : 0 })));
   const KINDS = {}; Object.keys(SETS).forEach(s => { KINDS[s] = kindsOf(s); });
 
   // ---------- tile looks ----------
@@ -103,13 +103,18 @@
   // tile face size in board units; tiles stack up and to the left by DEPTH per layer
   const TW = 40, TH = 52, DEPTH = 6, R = 7;
   // one tile, face top-left at 0,0. st: "" | "sel" | "hint" | "blocked"
-  function tile(set, look, k, st = "", opt = {}) {
-    const lk = LOOKS[look] || LOOKS.ivory, kind = KINDS[set][k];
+  function tile(set, look, k, st = "", opt = {}) { return tileOf(KINDS[set][k], look, st, opt); }
+  // any icon on a tile body: kind = { draw, suit, num }
+  function tileOf(kind, look, st = "", opt = {}) {
+    const lk = LOOKS[look] || LOOKS.ivory;
     const fill = st === "sel" ? "#fff2b0" : lk.face[kind.suit % lk.face.length];
     const d = opt.depth == null ? DEPTH : opt.depth;
     let g = `<rect x="${d}" y="${d}" width="${TW}" height="${TH}" rx="${R}" fill="${lk.side}" stroke="${O}" stroke-width="2"/>`;
     g += `<rect x="0" y="0" width="${TW}" height="${TH}" rx="${R}" fill="${fill}" stroke="${O}" stroke-width="2"/>`;
-    g += `<g transform="translate(${(TW - 38) / 2},${(TH - 38) / 2}) scale(0.95)">${kind.draw()}</g>`;
+    if (kind.num) { // counting tiles get their number written underneath, so 7, 8 and 9 are easy to tell apart on a phone
+      g += `<g transform="translate(5,2.5) scale(0.75)">${kind.draw()}</g>`;
+      g += `<text x="${TW / 2}" y="${TH - 6}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="14" fill="${kind.suit ? "#4f9a5b" : "#e0577a"}" stroke="#fffaf0" stroke-width="3" paint-order="stroke">${kind.num}</text>`;
+    } else g += `<g transform="translate(${(TW - 38) / 2},${(TH - 38) / 2}) scale(0.95)">${kind.draw()}</g>`;
     if (st === "sel") g += `<rect x="2.5" y="2.5" width="${TW - 5}" height="${TH - 5}" rx="${R - 2}" fill="none" stroke="#f7b733" stroke-width="3"/>`;
     if (st === "hint") g += `<rect class="hint-ring" x="2.5" y="2.5" width="${TW - 5}" height="${TH - 5}" rx="${R - 2}" fill="none" stroke="#3fb8a6" stroke-width="3"/>`;
     if (st === "blocked") g += `<rect x="1" y="1" width="${TW - 2}" height="${TH - 2}" rx="${R - 1}" fill="#7a4e32" opacity=".13"/>`;
@@ -191,8 +196,56 @@
     return s + `</svg>`;
   }
 
+
+  // ---------- small UI icons (no emoji anywhere in the game): 24-unit, flat fill, brown outline ----------
+  // the Hint sparkle and the heart are the same shapes as the arcade's house icon set
+  const IL = `stroke="${O}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"`;
+  const ICONS = {
+    hint: `<path d="M12 2.8 C 12.9 8.4 15.6 11.1 21.2 12 C 15.6 12.9 12.9 15.6 12 21.2 C 11.1 15.6 8.4 12.9 2.8 12 C 8.4 11.1 11.1 8.4 12 2.8 Z" fill="#ffe08a" ${IL}/>`,
+    undo: `<path d="M9.5 5 L4.5 9.5 L9.5 14" fill="none" ${IL} stroke-width="2.4"/><path d="M5 9.5 H14 C 17.6 9.5 20 12 20 15 C 20 18 17.6 20 14 20 H10" fill="none" ${IL} stroke-width="2.4"/>`,
+    shuffle: `<path d="M19 9.5 A7.4 7.4 0 0 0 5.4 8" fill="none" ${IL} stroke-width="2.4"/><path d="M5 14.5 A7.4 7.4 0 0 0 18.6 16" fill="none" ${IL} stroke-width="2.4"/><path d="M19.6 4.6 V9.8 H14.4" fill="none" ${IL} stroke-width="2.4"/><path d="M4.4 19.4 V14.2 H9.6" fill="none" ${IL} stroke-width="2.4"/>`,
+    clock: `<circle cx="12" cy="13" r="8.2" fill="#fffaf2" ${IL}/><path d="M12 8.6 V13 L15 15" fill="none" ${IL}/><path d="M10 2.6 H14 M12 2.6 V4.8" fill="none" ${IL}/>`,
+    check: `<circle cx="12" cy="12" r="9" fill="#c8eec0" ${IL}/><path d="M7.8 12.3 L10.9 15.3 L16.4 9.1" fill="none" ${IL} stroke-width="2.4"/>`,
+    next: `<path d="M9 5.5 L15.5 12 L9 18.5" fill="none" ${IL} stroke-width="2.6"/>`,
+    heartOff: `<path d="M12 20.2 C 6.2 16.4 3 13.1 3 9.3 C 3 6.6 5.1 4.6 7.6 4.6 C 9.5 4.6 11 5.7 12 7.3 C 13 5.7 14.5 4.6 16.4 4.6 C 18.9 4.6 21 6.6 21 9.3 C 21 13.1 17.8 16.4 12 20.2 Z" fill="#fffaf2" ${IL}/>`,
+    heartOn: `<path d="M12 20.2 C 6.2 16.4 3 13.1 3 9.3 C 3 6.6 5.1 4.6 7.6 4.6 C 9.5 4.6 11 5.7 12 7.3 C 13 5.7 14.5 4.6 16.4 4.6 C 18.9 4.6 21 6.6 21 9.3 C 21 13.1 17.8 16.4 12 20.2 Z" fill="#ff8fab" ${IL}/><path d="M6.6 8.6 C 6.9 7.5 7.8 6.9 8.8 7" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`,
+  };
+  const icon = name => `<svg class="ic ic-${name}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[name]}</svg>`;
+
+
+  // ---------- edge flourishes: kept to the edges of the page so the busy board stays calm ----------
+  const flower = (x, y, sc, petal, mid = "#ffd45c", n = 5) => `<g transform="translate(${x},${y}) scale(${sc})">` +
+    ring(n, a => `<ellipse cx="0" cy="-6.4" rx="4.4" ry="6.2" fill="${petal}" stroke="${O}" stroke-width="2" transform="rotate(${a})"/>`) + `<circle r="3.4" fill="${mid}" stroke="${O}" stroke-width="1.8"/></g>`;
+  const leafAt = (x, y, rot, sc = 1, c = LEAF) => `<g transform="translate(${x},${y}) rotate(${rot}) scale(${sc})"><path d="M0,0 C4,-8 14,-10 20,-8 C16,-1 8,3 0,0 Z" fill="${c}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><path d="M2,-1 C8,-4 13,-6 17,-7" fill="none" stroke="#5a9a48" stroke-width="1.2" stroke-linecap="round"/></g>`;
+  function flourish(kind) {
+    if (kind === "vine") { // climbs up from the bottom-left corner of a wide screen
+      let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 300">`;
+      s += L("M-4,300 C20,250 4,210 30,170 C52,136 40,100 66,70 C80,54 84,36 80,18", STEM, 3.2);
+      s += L("M26,176 C50,170 70,184 86,176 M48,112 C24,104 12,86 8,70", STEM, 2.4);
+      s += leafAt(14, 248, -60) + leafAt(16, 220, 200, 0.9, LEAF2) + leafAt(36, 160, -30) + leafAt(44, 128, 190, 0.85, LEAF2) + leafAt(62, 80, -50, 0.9) + leafAt(72, 50, 210, 0.8, LEAF2) + leafAt(70, 182, 10, 0.8, LEAF2);
+      s += flower(86, 174, 1.15, "#ffc4d6") + flower(8, 68, 1, "#cdb8f4") + flower(80, 16, 1.2, "#fff3b0", "#ffb347") + flower(30, 200, 0.7, "#ffd0b4");
+      s += `<g transform="translate(118,118) scale(.9) translate(-20,-20)">${CRITTERS[3][1]()}</g>`;
+      s += `<path d="M150,250 l3,-7 l3,7 l7,3 l-7,3 l-3,7 l-3,-7 l-7,-3 Z" fill="#ffe08a" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>`;
+      return s + `</svg>`;
+    }
+    if (kind === "sprig") { // hangs down from the hedge in the top corners
+      let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 110">`;
+      s += L("M0,4 C30,10 50,30 60,62 M24,8 C40,28 36,50 30,76 M70,2 C90,16 104,26 120,30", STEM, 2.4);
+      s += leafAt(40, 22, 40, 0.8) + leafAt(52, 44, 80, 0.75, LEAF2) + leafAt(32, 46, 110, 0.7) + leafAt(96, 18, 20, 0.7, LEAF2);
+      s += flower(60, 66, 0.9, "#ffc4d6") + flower(30, 80, 0.7, "#fff3b0", "#ffb347") + flower(122, 32, 0.75, "#cdb8f4");
+      return s + `</svg>`;
+    }
+    // "border": a strip of grass and little flowers that repeats along the bottom on phones
+    let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 44" width="240" height="44">`;
+    const tufts = Array.from({ length: 20 }, (_, i) => `q${i % 3 ? 5 : 6},${-[12, 16, 10, 14][i % 4]} 12,0`).join(" ");
+    s += `<path d="M-2,44 V30 H0 ${tufts} H242 V44 Z" fill="#b6e39e" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`;
+    s += L("M30,30 V18 M110,30 V14 M184,30 V20", STEM, 2) + flower(30, 16, 0.6, "#ffc4d6") + flower(110, 12, 0.66, "#fff3b0", "#ffb347") + flower(184, 18, 0.55, "#cdb8f4");
+    s += leafAt(72, 30, -70, 0.6) + leafAt(150, 30, -110, 0.6, LEAF2) + leafAt(214, 30, -80, 0.55);
+    return s + `</svg>`;
+  }
+
   // the small ornament for the title plate: a tulip
   const ornament = () => `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">${BLOOMS[0][1]()}</svg>`;
 
-  window.ART = { O, SETS, KINDS, LOOKS, TW, TH, DEPTH, tile, hedgehog, backdrop, ornament };
+  window.ART = { O, flourish, icon, ICONS, tileOf, H: { S, C, E, L, D, U, pc, pe, pp, face, ring, LEAF, LEAF2, STEM }, SETS, KINDS, LOOKS, TW, TH, DEPTH, tile, hedgehog, backdrop, ornament };
 })();
