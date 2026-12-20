@@ -53,6 +53,7 @@
   let tStart = 0, ticker = null;
 
   function startGame(o) {
+    $("play").classList.remove("won"); $("winOv").hidden = true; $("winOv").classList.remove("admiring");
     // o: { slot, kind, label, packed, idx }
     const P = N.unpack36(o.packed), G = N.prep(P), saved = save.slots[o.slot];
     cur = { ...o, P, G, st: new Int8Array(G.N), hist: [], ms: 0, hints: 0, won: false, focus: null, prev: null, looks: null };
@@ -241,6 +242,22 @@
 
   // ---------- changing the board ----------
   function snapshot() { return cur.st.slice(); }
+  // One message per kind of mistake, checked from the most specific: a too-full drawer first
+  // (3 socks in a drawer usually also touch), then socks clumped together, then a sock with no room.
+  function mistakeLine(info, was) {
+    const { G } = cur;
+    const newOver = [...info.over].find((r) => !was.over.has(r));
+    if (newOver !== undefined) {
+      const k = G.cellsOf[newOver].filter((i) => cur.st[i] === S).length;
+      return `That drawer has ${k} socks: it only fits 2.`;
+    }
+    if (info.mixed.length > was.mixed.length) {
+      const g = info.mixed.find((m) => m.includes(lastPainted)) || info.mixed[info.mixed.length - 1];
+      return g.length === 3 ? "Three socks are touching! A pair is just two, side by side."
+        : "Two pairs are touching side by side. The socks get all mixed up!";
+    }
+    return "That sock has no room left for a partner!";
+  }
   function afterChange(quiet) {
     const was = cur.prev, info = analyse();
     cur.prev = info;
@@ -249,9 +266,7 @@
     const newMix = info.mixed.length > was.mixed.length || info.over.size > was.over.size || info.stuck.length > was.stuck.length;
     if (quiet) { /* keep Tumble's hint message */ } else if (newMix) {
       if (save.hl) AU.play("oops");
-      if (info.mixed.length > was.mixed.length) say("Two pairs are touching side by side. The socks get all mixed up!", "worried");
-      else if (info.over.size > was.over.size) say("That drawer has more than 2 socks now.", "worried");
-      else say("That sock has no room left for a partner!", "worried");
+      say(mistakeLine(info, was), "worried");
     } else if ([...info.full].some((r) => !was.full.has(r))) {
       const cheers = ["That drawer is sorted!", "Neat and tidy!", "Another drawer done!", "Perfect pair!"];
       say(cheers[Math.floor(Math.random() * cheers.length)], "happy");
@@ -373,23 +388,35 @@
       $("winText").textContent = bits.join(" · ");
       $("winNext").textContent = cur.kind === "level" ? (cur.idx < LEVELS.length - 1 ? "Next day" : "Endless basket") : cur.kind === "daily" ? "Endless basket" : "Next puzzle";
       $("winTumble").innerHTML = tumbleSvg("happy", { sockHat: true });
-      $("winOv").hidden = false; $("playLine").style.visibility = "hidden";
-      // the pairs hop up onto the clothesline, one clip at a time
-      const line = $("winLine"), W = lineW(line), list = info.pairs.slice(0, Math.max(4, Math.min(12, Math.floor(W / 66))));
-      line.innerHTML = A.clothesline(W, []);
+      $("winOv").classList.remove("admiring"); $("winOv").hidden = false; $("playLine").style.visibility = "hidden"; $("play").classList.add("won");
+      // every pair hops up onto the clothesline, one clip at a time. When they don't all fit on one
+      // line at full size, the socks shrink a little and wrap onto a second (or third) line.
+      const line = $("winLine"), list = info.pairs, n = list.length, w = line.clientWidth || 390, PW = 66, RH = 76;
+      // biggest socks whose lines still fit in the gap above the board (about 130 px), 1 to 3 lines
+      let rows = 1, best = -1;
+      for (let r = 1; r <= 3; r++) { const sr = Math.min(1, w / (Math.ceil(n / r) * PW)); if (r * RH * sr <= 130 && sr > best) { best = sr; rows = r; } }
+      const per = Math.ceil(n / rows), sc = Math.min(1, w / (per * PW)), H = Math.ceil(rows * RH * sc) + 4;
+      line.style.height = H + "px"; line.setAttribute("viewBox", `0 0 ${w} ${H}`); line.setAttribute("preserveAspectRatio", "xMidYMin meet");
+      const rowG = (r) => `transform="translate(0 ${(r * RH * sc).toFixed(1)}) scale(${sc.toFixed(3)})"`;
+      line.innerHTML = Array.from({ length: rows }, (_, r) => `<g ${rowG(r)}>${A.clothesline(w / sc, [])}</g>`).join("");
       list.forEach((g, k) => {
-        const pr = lookOf(g), x = W * (k + 0.5) / list.length;
+        const pr = lookOf(g), r = Math.floor(k / per), inRow = r < rows - 1 ? per : n - per * (rows - 1);
+        const x = (w / sc) * ((k - r * per) + 0.5) / inRow;
         setTimeout(() => {
           const gEl = document.createElementNS("http://www.w3.org/2000/svg", "g");
           gEl.setAttribute("class", "hang");
-          gEl.innerHTML = A.clothesline(W, [{ x: x - 15, pair: pr }, { x: x + 15, pair: pr, flip: true }]).replace(/^<path[^>]*\/>/, "");
+          gEl.innerHTML = `<g ${rowG(r)}>${A.clothesline(w / sc, [{ x: x - 15, pair: pr }, { x: x + 15, pair: pr, flip: true }]).replace(/^<path[^>]*\/>/, "")}</g>`;
           line.appendChild(gEl); AU.play("clip", { step: k });
-        }, 500 + k * 260);
+        }, 500 + Math.min(k, 12) * 230 + Math.max(0, k - 12) * 90);
       });
     }, 650);
   }
   $("winMenu").onclick = () => { hideWin(); goMenu(); };
-  const hideWin = () => { $("winOv").hidden = true; $("playLine").style.visibility = ""; };
+  const hideWin = () => { $("winOv").hidden = true; $("winOv").classList.remove("admiring"); $("playLine").style.visibility = ""; $("play").classList.remove("won"); };
+  $("winAdmire").onclick = () => { $("winOv").classList.add("admiring"); AU.play("tap"); $("barCard").focus(); };
+  $("barCard").onclick = () => { $("winOv").classList.remove("admiring"); AU.play("tap"); $("winAdmire").focus(); };
+  $("barMenu").onclick = () => $("winMenu").click();
+  $("barNext").onclick = () => $("winNext").click();
   $("winNext").onclick = () => {
     hideWin();
     if (cur.kind === "level" && cur.idx < LEVELS.length - 1) playLevel(cur.idx + 1);
