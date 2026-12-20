@@ -52,7 +52,7 @@ SUBJECT = {
     "flying-pig-racers":     (232, 54, 968, 592),    # 760x720 capture of ?shot&round=5&steps=40, centred: mid-race, rainbow trail
     "snowfall-stars":        (380, 168, 824, 612),    # 8x8 Medium mid-play, 4 of 8 Puffy stars, corner frost (2026-12-20 polish)
     "yarn-paws":             (514, 52, 1126, 668),    # 6x6 Medium Endless, side-panel layout, tuxedo kitten happy with his Sky yarn
-    "teacup-cryptics":       (146, 82, 630, 622),    # puzzle 3 freshly started: clue bar + grid, a few scattered letters, no whole answer
+    "teacup-cryptics":       (102, 118, 674, 610),   # puzzle 3 just started: clue bar + grid, three scattered letters, no whole answer (Rosie era)
     "spider-solitaire":      (296, 170, 1112, 622),   # Easy mid-play: runs building, an Ace face and a Queen, the bottom-left home row (2026-12-20)
     "chess-pals":            (176, 146, 688, 658),    # vs Daisy after 5 moves: the board only (Daisy peeks beside it)
     "parcel-post":           (517, 88, 1043, 613),    # 7x7 Medium mid-sheet, 7 of 12 parcels wrapped
@@ -117,7 +117,7 @@ PORTFOLIO_ONLY = {
     "lets-go-fishing":      ("letsgofishing.jpg",       "#8fd0d8", "letsgofishing.jpg"),       # the lake
 }
 MASCOT = {"carrot-patch": "carrot-patch-bunny.png", "big-top-meadow": "big-top-meadow-bear.png",
-          "sock-drawer": "sock-drawer-tumble.png", "teacup-cryptics": "teacup-cryptics-hazel.png",
+          "sock-drawer": "sock-drawer-tumble.png", "teacup-cryptics": "teacup-cryptics-rosie.png",
           "parcel-post": "parcel-post-mabel.png", "snowfall-stars": "snowfall-stars-pom.png", "yarn-paws": "yarn-paws-mochi.png",
           "cookie-rush": "cookie-rush-cubby.png", "cozy-kitchen": "cozy-kitchen-pepper.png", "chess-pals": "chess-pals-daisy.png",
           "tile-garden": "tile-garden-hazel.png", "spider-solitaire": "spider-solitaire-lacey.png"}
