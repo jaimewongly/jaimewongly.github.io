@@ -1,7 +1,9 @@
-# Pop-Up Circus
+# Big Top Meadow
 
 A cozy Tents (Tents and Trees) logic puzzle with little striped big-top tents, ticket-stub clues,
-Pip the seal and a circus train for the win. (Working name; other ideas: Little Big Tops, Big Top Meadow.)
+Pip the seal and a circus train (with a clown bear) for the win.
+
+Play: https://jaimewongly.github.io/big-top-meadow/
 
 ## Rules
 

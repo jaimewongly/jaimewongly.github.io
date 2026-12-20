@@ -1,4 +1,4 @@
-// Pop-Up Circus: a Tents (Tents and Trees) logic puzzle. UI, controls, saving and the win parade.
+// Big Top Meadow: a Tents (Tents and Trees) logic puzzle. UI, controls, saving and the win parade.
 (() => {
   "use strict";
   const BANK = window.PUZZLES;

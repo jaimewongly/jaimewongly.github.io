@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0;width:1200px;height:630px;overflow:hidden;font-family:Fredoka,sans-serif;background:repeating-linear-gradient(90deg,#fff6ea 0 70px,#ffece6 70px 140px);position:relative}
+.t{position:absolute;left:60px;top:150px}.t h1{margin:0;font-size:84px;color:#e0574b;font-weight:600;line-height:1}.t p{margin:10px 0 0;font-size:30px;color:#7d6a5c}
+.b{position:absolute;right:70px;top:130px}.tr{position:absolute;left:40px;bottom:22px}
+.cell{width:52px;height:52px;border-radius:10px;background:#fff3dd;display:grid;place-items:center}.cell.g{background:#c8eaae}.cell svg{width:92%;height:92%}
+.board{display:grid;grid-template-columns:repeat(6,52px);gap:3px;padding:7px;background:#f1dcbb;border:3px solid #7a4e32;border-radius:16px;box-shadow:0 5px 0 #e3cdb4}</style></head><body>
+<div id="a"></div><div class="t"><h1>Big Top Meadow</h1><p>a Tents logic puzzle · every puzzle solvable by logic</p></div>
+<div class="b"><div class="board" id="bd"></div></div><div class="tr" id="tr"></div>
+<script src="../js/art.js"></script><script>
+document.getElementById("a").innerHTML=ART.awning(1200,40,56)+`<div style="margin-top:-10px">${ART.bunting(1200,30,40)}</div>`;
+const p=PZ="T.....A..AT....T.TTA.A.A.T.....ATA..";const C=["red","pink","teal"];
+document.getElementById("bd").innerHTML=[...p].map((ch,i)=>ch==="T"?`<div class="cell">${ART.tree()}</div>`:ch==="A"?`<div class="cell">${ART.tent(C[i%3],{mood:"happy",flag:i%4})}</div>`:`<div class="cell g"></div>`).join("");
+document.getElementById("tr").innerHTML=ART.train(["seal","candy","bear","balloons"]).replace("<svg",'<svg width="640" height="160"');
+</script></body></html>

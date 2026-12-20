@@ -182,8 +182,8 @@ h += `<div class="card"><h2>Palette, mascot and name</h2><div class="row">` +
   `</div><div class="row" style="gap:20px;align-items:flex-end;margin-top:12px">` +
   item(sized(ART.seal({ mood: "idle" }), 104, 120), "Pip the seal") + item(sized(ART.bear({ mood: "idle" }), 104, 137), "the clown bear") +
   item(sized(ART.seal({ mood: "idle" }), 54, 62), "72 px header size") +
-  `<div style="margin-bottom:6px"><div class="title" style="font-size:32px">Pop-Up Circus</div><div style="font-size:16px;color:#7d6a5c">a Tents logic puzzle</div>
-   <div style="font-size:15px;color:#8a7463;margin-top:8px;line-height:1.5">Name ideas:<br><b>Pop-Up Circus</b> (tents pop up, and so does the popcorn)<br><b>Little Big Tops</b> (tiny tents, big-top style)<br><b>Big Top Meadow</b> (a circus camped among the trees)</div></div>` +
+  `<div style="margin-bottom:6px"><div class="title" style="font-size:32px">Big Top Meadow</div><div style="font-size:16px;color:#7d6a5c">a Tents logic puzzle</div>
+   <div style="font-size:15px;color:#8a7463;margin-top:8px;line-height:1.5">Name: <b>Big Top Meadow</b>, Jaime's pick (a circus camped among the trees)</div></div>` +
   `</div><p class="note">Pip lives at the bottom of the screen next to the buttons and bobs, keeping the busy top clear. The clown bear (ruffled collar, cone hat, red nose, juggling) rides the win train. Page background is the inside of a big top: very pale cream and blush stripes.</p></div>`;
 
 // ---- 4b. how to play
@@ -216,7 +216,7 @@ h += `<div class="card full"><h2>How to play <small>first visit opens this; the 
 const L8 = layout(8, 23, 12);
 const st8 = midgame(L8, 5);
 h += `<div class="card"><h2>Mid-game on desktop <small>8×8 Medium, one mistake</small></h2><div class="row" style="justify-content:center">` +
-  `<div class="desk"><div class="head">${ART.awning(720, 30, 46)}<div class="titlebox" style="font-size:24px;top:4px">Pop-Up Circus</div>
+  `<div class="desk"><div class="head">${ART.awning(720, 30, 46)}<div class="titlebox" style="font-size:24px;top:4px">Big Top Meadow</div>
 </div>
    <div style="margin-top:-4px">${ART.bunting(714, 20)}</div>
    <div class="bar" style="width:520px;margin:4px 0 8px"><span>8×8 · Medium</span>${ART.ticket("⏱ 03:42", 104, 32, "", false, 16)}</div>` +
@@ -229,7 +229,7 @@ h += `<div class="card"><h2>Mid-game on desktop <small>8×8 Medium, one mistake<
 const L12 = layout(12, 77, 28);
 const st12 = midgame(L12, 9, 0.5, false);
 h += `<div class="card"><h2>12×12 on a phone <small>real size: 375 px wide, 24 px squares</small></h2><div class="row" style="justify-content:center;gap:26px;align-items:flex-start">` +
-  `<div class="phone"><div class="head">${ART.awning(375, 25, 40)}<div class="titlebox" style="font-size:19px;top:3px">Pop-Up Circus</div></div>
+  `<div class="phone"><div class="head">${ART.awning(375, 25, 40)}<div class="titlebox" style="font-size:19px;top:3px">Big Top Meadow</div></div>
    <div style="margin-top:2px">${ART.bunting(369, 11, 30)}</div>
    <div class="bar" style="margin:0 0 6px"><span>12×12 · Hard</span>${ART.ticket("⏱ 07:15", 88, 28, "", false, 14)}</div>` +
   board(L12, st12, { cell: 24, small: true }) +
