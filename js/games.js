@@ -324,6 +324,11 @@ window.ARCADE_GAMES = [
     id: "chess", name: "♟️ Chess Pals", url: "/chess/", art: "chess",
     blurb: "Take on a horse, an alligator or a lion at chess.", color: "#d6ebc4", tags: ["puzzle", "cozy"], soon: true,
   },
+  {
+    // mahjong solitaire; working name: the hub will confirm the final one
+    id: "tile-garden", name: "🀄 Tile Garden", url: "/tile-garden/", art: "tiles",
+    blurb: "Match free tiles and clear the stack, if you can!", color: "#fde0c8", tags: ["puzzle", "cozy"], soon: true,
+  },
 ];
 
 // Sort the shelf by ARCADE_ORDER (coming-soon games last). Array sort is stable, so ties keep written order.

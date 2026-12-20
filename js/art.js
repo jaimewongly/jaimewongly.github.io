@@ -214,5 +214,24 @@ window.ARCADE_ART = (function () {
     </g>
   </svg>`;
 
-  return { cabinet, sunmoon, fish, stars, lantern, tents, starbattle, dressup, kitchen, chess };
+  // Tile Garden (mahjong solitaire): a little stack of cream tiles with garden pictures, one pair glowing.
+  const tile = (x, y, sym, glow) => `<g transform="translate(${x} ${y})">
+      <rect x="2.5" y="3" width="24" height="31" rx="4" fill="#c99560" ${line} stroke-width="2"/>
+      <rect width="24" height="31" rx="4" fill="${glow ? "#fff3b8" : "#fffdf8"}" ${line} stroke-width="2.2"/>${sym}</g>`;
+  const SYM = {
+    flower: `${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="12" cy="9.5" rx="3" ry="4.4" transform="rotate(${a} 12 15.5)" fill="#ff9fb0"/>`).join("")}<circle cx="12" cy="15.5" r="2.6" fill="#ffd24d"/>`,
+    leaf: `<path d="M6 24 Q6 9 19 7 Q19 21 6 24 Z" fill="#8fd08a" ${line} stroke-width="1.4"/><path d="M8 22 L16 11" ${line} stroke-width="1.2"/>`,
+    dots: `<circle cx="8" cy="9" r="2.8" fill="#7fb8e6"/><circle cx="16" cy="15.5" r="2.8" fill="#ff7f9c"/><circle cx="8" cy="22" r="2.8" fill="#7fb8e6"/>`,
+    sun: `<circle cx="12" cy="15.5" r="5" fill="#ffc94d" ${line} stroke-width="1.4"/>${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<path d="M12 6.5 V8.5" transform="rotate(${a} 12 15.5)" ${line} stroke-width="1.4"/>`).join("")}`,
+  };
+  const tiles = `
+  <svg viewBox="0 0 200 120" aria-hidden="true">
+    <rect width="200" height="120" fill="#fde9d9"/>
+    ${[[52, 62, "leaf"], [78, 62, "dots"], [104, 62, "sun"], [130, 62, "leaf"]].map(([x, y, k]) => tile(x, y, SYM[k])).join("")}
+    ${[[65, 34, "sun"], [91, 34, "flower", 1], [117, 34, "dots"]].map(([x, y, k, g]) => tile(x, y, SYM[k], g)).join("")}
+    ${tile(156, 64, SYM.flower, 1)}
+    ${[[150, 22, .8], [40, 34, .6], [186, 50, .6]].map(([x, y, k]) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 -10 Q1.5 -1.5 10 0 Q1.5 1.5 0 10 Q-1.5 1.5 -10 0 Q-1.5 -1.5 0 -10 Z" fill="#ffe08a" ${line} stroke-width="1.6"/>`).join("")}
+  </svg>`;
+
+  return { cabinet, sunmoon, fish, stars, lantern, tents, starbattle, dressup, kitchen, chess, tiles };
 })();
