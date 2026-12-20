@@ -5,7 +5,7 @@ Guide a hungry little green snake around the garden, munch burgers, donuts, frie
 pizza, cherries, cupcakes, apples and strawberries, and grow as long as you can without bumping into the fence
 or your own tail.
 
-**Play it here: https://jaimewongly.github.io/snake-game/**
+**Play it here: https://jaimewongly.github.io/snack-snake/**
 
 ## How to play
 
@@ -40,7 +40,7 @@ bead onto the tail. Beads work with every look (rainbow beads, galaxy beads...).
 ## The original version
 
 My first version of this game (May 2025) is still here, just as it was:
-**https://jaimewongly.github.io/snake-game/classic/** (the code is in [`classic/`](classic/)).
+**https://jaimewongly.github.io/snack-snake/classic/** (the code is in [`classic/`](classic/)).
 
 ## How it's made
 
