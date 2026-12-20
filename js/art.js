@@ -97,12 +97,15 @@
     const earR = "M142,72 C170,74 186,54 180,34 C174,14 148,8 132,22 C120,33 120,52 126,64 Z";
     const head = "M100,52 C146,52 172,74 172,112 C172,150 142,168 100,168 C58,168 28,150 28,112 C28,74 54,52 100,52 Z";
     const body = "M70,158 C60,182 56,206 60,222 C63,236 90,238 96,230 L104,230 C110,238 137,236 140,222 C144,206 140,182 130,158 Z";
-    const armUpR = "M116,156 C136,150 158,142 172,132 C179,126 191,131 187,143 C181,165 158,186 128,196 Z";
-    const armUpL = "M84,156 C64,150 42,142 28,132 C21,126 9,131 13,143 C19,165 42,186 72,196 Z";
+    // raised arm: grows out of the body's side below the head, reaches out and up to a round paw,
+    // well clear of the head so the outline shows a gap between paw and face
+    const armUpR = "M126,182 C144,186 157,188 165,182 C167,177 168,173 169,169 C167,157 185,151 190,162 C194,172 188,179 188,187 C188,201 180,209 166,209 C152,209 140,205 128,203 Z";
+    const armUpL = "M74,182 C56,186 43,188 35,182 C33,177 32,173 31,169 C33,157 15,151 10,162 C6,172 12,179 12,187 C12,201 20,209 34,209 C48,209 60,205 72,203 Z";
     const armDnR = "M130,172 C142,182 148,196 146,206 C145,214 134,214 132,206 C130,198 126,190 122,186 Z";
     const armDnL = "M70,172 C58,182 52,196 54,206 C55,214 66,214 68,206 C70,198 74,190 78,186 Z";
-    const armR = pose === "wave" || pose === "cheer" ? armUpR : armDnR;
-    const armL = pose === "cheer" ? armUpL : armDnL;
+    // wave uses her left paw (the side away from the tail and satchel); cheer raises both
+    const armR = pose === "cheer" ? armUpR : armDnR;
+    const armL = pose === "wave" || pose === "cheer" ? armUpL : armDnL;
     const tail = "M132,214 C160,222 180,206 172,188 C168,178 178,170 186,176";
     const parts = [earL, earR, body, armL, armR, head];
     let s = `<svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg" class="mabel">`;
