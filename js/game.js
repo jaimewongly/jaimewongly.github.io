@@ -5,6 +5,7 @@
   const SAVE_KEY = "teacup-cryptics-progress-v1";
   const SOUND_KEY = "teacup-cryptics-sound";
   const HELP_KEY = "teacup-cryptics-seen-help";
+  const TIP_KEY = "teacup-cryptics-seen-explain-tip"; // the "try Explain" nudge shows once ever
   const PUZZLES = window.PUZZLES || [];
   const HOUSE = window.HOUSE || { ind: {}, abbr: {} };
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -178,7 +179,8 @@
   let S = null;          // its saved state
   let cur = 0, dir = "A";
   let timerStart = 0;
-  const hintLevel = {};  // per clue, this visit
+  const hintLevel = {};  // per clue, this visit: { def: true, type: true }
+  const hinted = (e, k) => !!(hintLevel[e.key] && hintLevel[e.key][k]);
 
   function freshState() { return { L: {}, rv: [], w: [], t: 0, done: false, started: false }; }
   function getState(pid) { const all = loadAll(); return all[pid] || freshState(); }
@@ -285,7 +287,7 @@
     // clue bar
     if (e) {
       $("clueNum").textContent = `${e.n} ${e.d === "A" ? "Across" : "Down"}`;
-      $("clueText").innerHTML = clueHTML(e, (hintLevel[e.key] || 0) >= 1) + ` <span class="enum">(${e.enum})</span>`;
+      $("clueText").innerHTML = clueHTML(e, hinted(e, "def")) + ` <span class="enum">(${e.enum})</span>`;
     }
     // lists
     document.querySelectorAll(".list-col li").forEach((li) => {
@@ -388,7 +390,7 @@
     if (nowSolved || crossNow) {
       sfx.word();
       const which = nowSolved ? e : cross;
-      setHint(`<b>${which.n} ${which.d === "A" ? "Across" : "Down"}</b> solved! Tap <b>🦉 Explain</b> to see how it works.`);
+      solvedNote(`<b>${which.n} ${which.d === "A" ? "Across" : "Down"}</b> solved!`);
     } else sfx.type();
     render(); persist();
   }
@@ -453,8 +455,8 @@
 
   /* ---------------- check / reveal / hint / explain ---------------- */
   function closeMenus() {
-    ["checkMenu", "revealMenu"].forEach((id) => { $(id).hidden = true; });
-    $("checkBtn").setAttribute("aria-expanded", "false"); $("revealBtn").setAttribute("aria-expanded", "false");
+    ["checkMenu", "revealMenu", "hintMenu"].forEach((id) => { $(id).hidden = true; });
+    ["checkBtn", "revealBtn", "hintBtn"].forEach((id) => $(id).setAttribute("aria-expanded", "false"));
   }
   function toggleMenu(btn, menu) {
     const open = $(menu).hidden;
@@ -477,19 +479,30 @@
     else { sfx.good(); toast(filled.length === cells.length ? "All correct ✓" : "All good so far ✓"); }
     render(); persist();
   });
-  $("revealMenu").addEventListener("click", (ev) => {
-    const b = ev.target.closest("button"); if (!b || S.done) return;
-    closeMenus();
-    const cells = scope(b.dataset.reveal);
+  function doReveal(what) {
+    if (S.done) return;
+    const cells = scope(what);
     const rv = new Set(S.rv);
     cells.forEach((i) => { if (S.L[i] !== M.sol[i]) { S.L[i] = M.sol[i]; rv.add(i); } });
     S.rv = [...rv]; S.w = S.w.filter((i) => !cells.includes(i)); S.started = true;
     sfx.reveal();
     if (allSolved()) { render(); return win(); }
     const e = curEntry();
-    if (e && isSolved(e)) setHint(`Revealed. Tap <b>🦉 Explain</b> to see how <b>${e.answer}</b> works.`);
+    if (e && isSolved(e)) solvedNote("Revealed.");
     render(); persist();
+  }
+  $("revealMenu").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b || S.done) return;
+    closeMenus();
+    doReveal(b.dataset.reveal);
   });
+  // after a solve or reveal: the first time ever, nudge towards Explain; after that, just a quiet note
+  function solvedNote(msg) {
+    if (!localStorage.getItem(TIP_KEY)) {
+      localStorage.setItem(TIP_KEY, "1");
+      setHint(`${msg} Tap <b>🦉 Explain</b> to see how it works.`);
+    } else setHint(msg, true);
+  }
 
   const SIG_WORDS = {
     ana: "an anagram signal: rearrange the letters next to it",
@@ -507,21 +520,37 @@
     mid: "a letter-pick signal: take the middle letter",
     snd: "a sounds-like signal",
   };
+  function defText(e) { return `The definition is underlined: <b>“${esc(e.def)}”</b>${e.def2 ? ` and <b>“${esc(e.def2)}”</b>` : ""}.`; }
   function hintText(e) {
-    const lv = hintLevel[e.key] || 0;
-    if (lv === 1) return `The definition is underlined: <b>“${esc(e.def)}”</b>${e.def2 ? ` and <b>“${esc(e.def2)}”</b>` : ""}.`;
+    const parts = [];
+    if (hinted(e, "def")) parts.push(defText(e));
+    if (hinted(e, "type")) parts.push(typeText(e));
+    return parts.join(" ");
+  }
+  function typeText(e) {
     if (e.type === "Double definition") return `It's a <b>double definition</b>: two meanings side by side, with no signal word.`;
     const sig = (e.sig || []).map(([w, op]) => `<b>“${esc(w)}”</b> is ${SIG_WORDS[op] || "a signal word"}`);
     return `It's a <b>${e.type.toLowerCase()}</b>.` + (sig.length ? " " + sig.join("; ") + "." : " No signal word: just join the pieces.");
   }
-  $("hintBtn").addEventListener("click", () => {
-    const e = curEntry(); if (!e || S.done) return;
-    if (isSolved(e)) { setHint(`Already solved! Tap <b>🦉 Explain</b> to see how it works.`); return; }
-    const lv = (hintLevel[e.key] || 0) + 1;
-    if (lv > 2) { setHint(hintText(e) + ` Still stuck? <b>👀 Reveal</b> a letter.`); return; }
-    hintLevel[e.key] = lv;
+  $("hintBtn").addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    const e = curEntry();
+    $("hintMenu").querySelectorAll("button").forEach((b) => b.classList.toggle("used", !!e && b.dataset.hint !== "letter" && hinted(e, b.dataset.hint)));
+    toggleMenu("hintBtn", "hintMenu");
+  });
+  $("hintMenu").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); const e = curEntry();
+    if (!b || !e || S.done) return;
+    closeMenus();
+    const k = b.dataset.hint;
+    if (k === "letter") {
+      if (S.L[cur] === M.sol[cur]) { setHint("That square is already right! Pick an empty or wrong square."); return; }
+      return doReveal("letter");
+    }
+    if (isSolved(e)) { setHint(`Already solved! <b>🦉 Explain</b> shows how it works.`); return; }
+    hintLevel[e.key] = Object.assign(hintLevel[e.key] || {}, { [k]: true });
     sfx.reveal();
-    render(); setHint(hintText(e));
+    render(); setHint(k === "def" ? defText(e) : typeText(e));
   });
   function setHint(html, quiet) {
     $("hintLine").innerHTML = html;
@@ -534,25 +563,32 @@
     "Signal words belong to one clue type only: “mixed up” always means an anagram.",
     "Small words like “point” or “love” are often single letters: E, or O.",
     "Tap the same square twice to switch between Across and Down.",
-    "💡 Hint first shows the definition, then the clue type.",
+    "💡 Hint can show the definition, name the clue type, or reveal one square.",
   ];
   function showClueHint() {
     const e = curEntry();
     if (!e) return;
     if (hintLevel[e.key]) $("hintLine").innerHTML = hintText(e);
-    else if (isSolved(e)) $("hintLine").innerHTML = `Solved! Tap <b>🦉 Explain</b> to see how it works.`;
+    else if (isSolved(e)) $("hintLine").innerHTML = `Solved ✓`;
     else $("hintLine").textContent = TIPS[(e.n + (e.d === "D" ? 2 : 0)) % TIPS.length];
   }
 
+  // ⟦ ⟧ mark the letters a step points at (a hidden word, picked letters): shown with a soft highlight
+  function hlMarks(html) { return html.replace(/⟦/g, '<mark class="hl">').replace(/⟧/g, "</mark>"); }
+  function markClue(e) {
+    let t = e.text;
+    for (const [a, b] of [...(e.hl || [])].sort((x, y) => y[0] - x[0])) t = t.slice(0, a) + "⟦" + t.slice(a, b) + "⟧" + t.slice(b);
+    return t;
+  }
   function openExplain(e) {
     if (!e || !isSolved(e)) return;
     $("exOwl").innerHTML = window.ART.owl("think");
     $("exKicker").textContent = `${e.n} ${e.d === "A" ? "Across" : "Down"}`;
     $("exTitle").textContent = e.answer;
-    $("exClue").innerHTML = underlineDefs(esc(e.text), e) + ` (${e.enum})`;
+    $("exClue").innerHTML = hlMarks(underlineDefs(esc(markClue(e)), e)) + ` (${e.enum})`;
     $("exType").innerHTML = `<span>${esc(e.type)}</span>`;
     const steps = [`The definition is <u>${esc(e.def)}</u>${e.def2 ? ` and also <u>${esc(e.def2)}</u>` : ""}${e.type === "Double definition" ? "" : ", at the " + (e.text.toLowerCase().startsWith(e.def.toLowerCase()) ? "start" : "end") + " of the clue"}.`]
-      .concat(e.steps.map(esc));
+      .concat(e.steps.map((t) => hlMarks(esc(t))));
     const links = (e.links || []).filter((w) => !["a", "the", "an"].includes(w));
     if (links.length) steps.push(`${links.map((w) => `“${esc(w)}”`).join(", ")} ${links.length > 1 ? "are" : "is"} just a link, gluing the sentence together.`);
     $("exSteps").innerHTML = steps.map((s) => `<li>${s.replace(/“([^”]*)”/g, "“<b>$1</b>”")}</li>`).join("");

@@ -355,27 +355,75 @@ def explain(n, steps, down):
         steps.append(f"{q(ind)} means take it out: {n['a']['got']} without {n['b']['got']} → {got}")
     elif op in ("first", "last", "mid"):
         what = {"first": "first", "last": "last", "mid": "middle"}[op]
-        steps.append(f"{q(ind)} picks the {what} letter of {q(n['text'])} → {got}")
+        steps.append(f"{q(ind)} picks the {what} letter of {q(mark_letters(n['text'], pick_pos(op, n['text'])))} → {got}")
     elif op == "firsts":
-        steps.append(f"{q(ind)} picks the first letter of each of {q(n['text'])} → {got}")
+        steps.append(f"{q(ind)} picks the first letter of each of {q(mark_letters(n['text'], pick_pos(op, n['text'])))} → {got}")
     elif op == "snd":
         explain(n["a"], steps, down)
         steps.append(f"{q(ind)} is a sounds-like signal: {n['a']['got']} sounds like {got}")
     return got
 
 
-def hid_show(text, ans):
-    """Show 'cat tolerated' with the hidden letters capitalised: caT TOLerated."""
-    flat = letters(text)
-    i = flat.index(ans)
-    out, k = [], 0
+MARKS = []  # (text, letter positions) the explanation points at, for highlighting in the clue
+
+
+def mark_letters(text, pos, span=False):
+    """Wrap the letters at these letter positions in ⟦ ⟧ (the game shows them highlighted), keeping case.
+    span: one run may cross spaces (a hidden word); otherwise each word's letters get their own mark."""
+    MARKS.append((text, set(pos), span))
+    out, k, inside = [], 0, False
     for ch in text:
+        if not ch.isalpha() and inside and not span:
+            out.append("⟧"); inside = False
         if ch.isalpha():
-            out.append(ch.upper() if i <= k < i + len(ans) else ch.lower())
+            on = k in pos
+            if on and not inside:
+                out.append("⟦"); inside = True
+            elif not on and inside:
+                out.append("⟧"); inside = False
             k += 1
-        else:
-            out.append(ch)
-    return "".join(out)
+        out.append(ch)
+    if inside:
+        out.append("⟧")
+    return "".join(out).replace(" ⟧", "⟧ ")
+
+
+def hid_show(text, ans):
+    """Show 'cat tolerated' with the hidden letters marked: ca⟦t tol⟧erated."""
+    i = letters(text).index(ans)
+    return mark_letters(text, range(i, i + len(ans)), span=True)
+
+
+def pick_pos(op, text):
+    """Letter positions a letter-pick takes from text."""
+    if op == "firsts":
+        pos, k = [], 0
+        for w in re.findall(r"[A-Za-z']+", text):
+            pos.append(k); k += len(letters(w))
+        return pos
+    n = len(letters(text))
+    return [0] if op == "first" else [n - 1] if op == "last" else [n // 2]
+
+
+def clue_marks(clue):
+    """Turn MARKS into [start, end) character ranges of the clue text."""
+    out = []
+    low = clue.lower()
+    for text, pos, span in MARKS:
+        pat = r"(?<![a-z])" + r"[^a-z]*".join(re.escape(c) for c in letters(text).lower()) + r"(?![a-z])"
+        m = re.search(pat, low)
+        if not m:
+            continue
+        k = 0
+        for j in range(m.start(), m.end()):
+            if low[j].isalpha():
+                if k in pos:
+                    if out and (out[-1][1] == j or (span and low[out[-1][1]:j].strip(" ") == "")):
+                        out[-1][1] = j + 1
+                    else:
+                        out.append([j, j + 1])
+                k += 1
+    return out
 
 
 def collect(n, texts, inds, abbrs, ops):
@@ -562,11 +610,12 @@ def check_clue(key, cl, answer, down, errs):
     for w_ in rest:
         if w_ not in LINKS and w_ not in JOINERS:
             errs.append(f"{key}: word '{w_}' is not accounted for")
+    MARKS.clear()
     explain(tree, steps, down)
     sig = [[ind, op] for op, ind in inds]
     if steps and steps[-1].startswith("Put together") and tree["op"] != "seq":
         pass
-    return {"steps": steps, "links": rest, "tree": tree, "sig": sig}
+    return {"steps": steps, "links": rest, "tree": tree, "sig": sig, "marks": clue_marks(cl["clue"])}
 
 
 def contains_run(words, run):
@@ -619,11 +668,11 @@ def main():
                 "n": n, "d": d, "text": body, "enum": enum, "cells": [[r, c] for r, c in cells],
                 "def": cl["def"], "def2": cl.get("def2"), "type": TYPE_NAMES[cl["type"]],
                 "steps": ex["steps"], "note": cl.get("note"), "links": ex["links"],
-                "sig": ex.get("sig", []),
+                "sig": ex.get("sig", []), "hl": ex.get("marks", []),
                 "lit": cl["clue"].rstrip().endswith("!"),
             })
             md.append(f"- **{n} {'Across' if d == 'A' else 'Down'}** — {cl['clue']}  \n  **{ans}** · {TYPE_NAMES[cl['type']]} · definition: “{cl['def']}”"
-                      + (f" / “{cl['def2']}”" if cl.get("def2") else "") + "  \n  " + " · ".join(ex["steps"])
+                      + (f" / “{cl['def2']}”" if cl.get("def2") else "") + "  \n  " + " · ".join(ex["steps"]).replace("⟦", "**").replace("⟧", "**")
                       + (f"  \n  _{cl['note']}_" if cl.get("note") else ""))
         md.append("")
         for e in errs:
