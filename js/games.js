@@ -13,6 +13,8 @@
  *          s.time(seconds), s.vals(obj), s.size(obj). Every key may be missing; the helpers return null/0/[].
  */
 window.ARCADE_ORDER = [
+  "sock-drawer",
+  "parcel-post",
   "fish-tanks",
   "little-lagoons",
   "double-bubble",
@@ -20,6 +22,7 @@ window.ARCADE_ORDER = [
   "little-constellations",
   "lantern-festival",
   "yarn-paws",
+  "snowfall-stars",
   "big-top-meadow",
   "lets-go-fishing",
   "cozy-kitchen",
@@ -203,6 +206,22 @@ window.ARCADE_GAMES = [
   },
 
   {
+    id: "parcel-post", name: "Parcel Post", url: "/parcel-post/", img: "img/parcel-post.jpg",
+    blurb: "Wrap the sheet into parcels, one stamp each.", color: "#b8d8f8", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("parcel-post.v1") || {};
+      const n = s.vals(d.solved).reduce((a, l) => a + (Array.isArray(l) ? l.length : Number(l) > 0 ? Number(l) : 0), 0) // sheets + Endless
+        + s.size(d.daily);
+      const times = s.vals(d.best).filter((t) => t > 0);
+      return {
+        stats: [n && `📦 ${n} sheet${n === 1 ? "" : "s"} wrapped`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],
+        // in progress = an unfinished sheet with at least one parcel wrapped
+        cont: s.vals(d.games).some((g) => g && g.done === false && Array.isArray(g.parcels) && g.parcels.length > 0),
+      };
+    },
+  },
+
+  {
     id: "big-top-meadow", name: "Big Top Meadow", url: "/big-top-meadow/", img: "img/big-top-meadow.jpg",
     blurb: "Pitch a striped little big-top next to every tree.", color: "#ffb8b0", tags: ["puzzle", "cozy"],
     read(s) {
@@ -264,11 +283,37 @@ window.ARCADE_GAMES = [
     },
   },
 
-  // ---------- coming soon ----------
   {
-    id: "star-battle", name: "Star Battle", url: "/star-battle/", art: "starbattle",
-    blurb: "Two stars in every row, column and region.", color: "#e3d6fb", tags: ["puzzle"], soon: true,
+    id: "snowfall-stars", name: "Snowfall Stars", url: "/snowfall-stars/", img: "img/snowfall-stars.jpg",
+    blurb: "Tuck snowflake stars into a frosty cabin window.", color: "#cfe4f7", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("snowfall-stars.v1") || {};
+      const n = +d.wins || 0;
+      const times = s.vals(d.best).filter((t) => t > 0);
+      return {
+        stats: [n && `❄️ ${n} window${n === 1 ? "" : "s"} aglow`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],
+        // in progress = an unsolved board with at least one star or dot
+        cont: s.vals(d.games).some((g) => g && g.solved === false && typeof g.m === "string" && /[12]/.test(g.m)),
+      };
+    },
   },
+
+  {
+    id: "sock-drawer", name: "Sock Drawer", url: "/sock-drawer/", img: "img/sock-drawer.jpg",
+    blurb: "Pair up the socks with Tumble the raccoon.", color: "#e6d2f3", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("sockdrawer.v1") || {};
+      const n = s.size(d.done) + s.size(d.daily); // Laundry days + daily puzzles
+      const times = s.vals(d.best).filter((t) => t > 0);
+      return {
+        stats: [n && `🧦 ${n} drawer${n === 1 ? "" : "s"} sorted`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],
+        // in progress = an unfinished puzzle with at least one sock or dot
+        cont: s.vals(d.slots).some((g) => g && g.won === false && typeof g.st === "string" && /[12]/.test(g.st)),
+      };
+    },
+  },
+
+  // ---------- coming soon ----------
   {
     id: "dress-up", name: "Dress-Up Studio", url: "/dress-up/", art: "dressup",
     blurb: "Sparkly outfits, my passion project.", color: "#ffd0e0", tags: ["cozy"], soon: true,
