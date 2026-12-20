@@ -22,7 +22,10 @@
   const cache = {};
   const memo = (k, fn) => cache[k] || (cache[k] = fn());
   const fishUrl = (id) => memo("f" + id, () => A.fish[id]());
-  const dogUrl = (id, p = "sit") => memo("d" + id + p, () => A.dog[id](p));
+  const dogUrl = (id, p = "sit") => A.dogImage(id, p, "card");
+  const boatDogUrl = (id, p = "sit") => A.dogImage(id, p, "boat");
+  // load any dog picture files up front so poses swap without a flicker
+  { const S = window.LGF_SPRITES; if (S && S.dogs) for (const id in S.dogs) for (const k in S.dogs[id]) { const im = new Image(); im.src = (S.base || "") + S.dir + S.dogs[id][k]; } }
   const ASPECT = { pike: 1.4, sturgeon: 1.5, oarfish: 2.1 }; // the art box is this many times wider than tall
   const SP = Object.fromEntries(A.SPECIES.map((s) => [s.id, s]));
   const dogInfo = (id) => A.DOGS.find((d) => d.id === id) || A.DOGS[0];
@@ -87,7 +90,7 @@
   const hookY = (u) => clamp(L.sy + (52 + 120 * u) * L.s, L.sy + 40, L.hookMax);
 
   function setDog(id) {
-    N.dog.setAttribute("href", dogUrl(id, pose));
+    N.dog.setAttribute("href", boatDogUrl(id, pose));
     $("pet-icon").src = dogUrl(id, "happy");
   }
 
@@ -149,7 +152,7 @@
   const reel = { z: 0.35, zw: 0.3, v: 0, p: 0.5, pt: 0.5, phase: "struggle", phaseT: 0, retT: 0, c: 0.35, speed: 1, clickT: 0, dir: 1 };
   let fleeing = null, leaping = null;
 
-  function setPose(p, secs) { pose = p; poseUntil = secs ? now + secs : 0; N.dog.setAttribute("href", dogUrl(save.dog || "sheltie", p)); }
+  function setPose(p, secs) { pose = p; poseUntil = secs ? now + secs : 0; N.dog.setAttribute("href", boatDogUrl(save.dog || "sheltie", p)); }
   function bubble(txt, on) { N.bubbleT.textContent = txt; N.bubbleImg.setAttribute("opacity", 0); N.bubble.setAttribute("opacity", on ? 1 : 0); }
   // a dog's request shows as a little fish in the speech bubble while you're between casts
   function reqBubble() {

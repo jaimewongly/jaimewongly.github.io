@@ -303,5 +303,17 @@
       return svg(i.g + P(`M36 60 C36 51 42 46 50 46 C58 46 64 51 64 60 C64 69 58 74 50 74 C42 74 36 69 36 60 Z`, "#9fdcea", 3.2) + L(`M42 54 L46 51`, 2.4, "#e8f8fc") +
         [[30, 90], [42, 90], [58, 90], [70, 90]].map(([x, y]) => dot(x, y, 2.2, "#a8752f")).join(""), 100, 100, i.defs); },
   };
-  window.LGF_ART = { fish, SPECIES, RARITY, dog, DOGS, boat, bobber, bone, DECOR, O, CH, sparkle, svg, P, D, L, dot, ell, inside };
+  // A dog picture: an image file from js/sprites.js when one is listed, otherwise the drawn dog.
+  // where: "card" (picker, HUD, sheets) or "boat" (peeking over the rim in the game).
+  const dogCache = {};
+  function dogImage(id, pose = "sit", where = "card") {
+    const S = window.LGF_SPRITES || {}, list = (S.dogs && S.dogs[id]) || {}, dir = (S.base || "") + (S.dir || "img/dogs/");
+    if (where === "boat") {
+      const anyBoat = list["boat-sit"] || list["boat-happy"] || list["boat-sad"];
+      if (anyBoat) return dir + (list["boat-" + pose] || list["boat-sit"] || anyBoat);
+    }
+    if (list[pose]) return dir + list[pose];
+    return dogCache[id + pose] || (dogCache[id + pose] = dog[id](pose));
+  }
+  window.LGF_ART = { fish, SPECIES, RARITY, dog, DOGS, dogImage, boat, bobber, bone, DECOR, O, CH, sparkle, svg, P, D, L, dot, ell, inside };
 })();
