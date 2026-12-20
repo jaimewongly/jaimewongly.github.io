@@ -22,6 +22,7 @@ window.ARCADE_ORDER = [
   "little-constellations",
   "lantern-festival",
   "yarn-paws",
+  "chess-pals",
   "snowfall-stars",
   "big-top-meadow",
   "lets-go-fishing",
@@ -34,6 +35,7 @@ window.ARCADE_ORDER = [
   "snack-snake",
   "cookie-rush",
   "teacup-cryptics",
+  "tile-garden",
   "fours-company",
   "moss-and-pip",
 ];
@@ -48,6 +50,16 @@ window.ARCADE_GAMES = [
       const stars = s.vals(d.stars).reduce((a, b) => a + b, 0);
       const best = Math.max(0, ...s.vals(d.best));
       return { stats: [stars && `★ ${stars}/15`, best && `Best ${best.toLocaleString()}`] };
+    },
+  },
+  {
+    id: "chess-pals", name: "Chess Pals", url: "/chess-pals/", img: "img/chess-pals.jpg",
+    blurb: "Take on a horse, an alligator or a lion at chess.", color: "#d6ebc4", tags: ["puzzle", "cozy"],
+    read(s) {
+      const st = (s.json("chesspals.v1") || {}).stats || {};
+      const wins = s.vals(st).reduce((n, r) => n + ((r && r.w) || 0), 0);
+      const inGame = !!(s.json("chesspals.v1") || {}).game;
+      return { stats: [wins && `${wins} win${wins === 1 ? "" : "s"}`], cont: inGame };
     },
   },
   {
@@ -105,6 +117,21 @@ window.ARCADE_GAMES = [
       const done = all.filter((p) => p && p.done).length;
       const going = all.some((p) => p && !p.done && p.L && Object.keys(p.L).length);
       return { stats: [done && `${done} solved`], cont: going };
+    },
+  },
+  {
+    id: "tile-garden", name: "Tile Garden", url: "/tile-garden/", img: "img/tile-garden.jpg",
+    blurb: "Match free tiles and clear the whole garden.", color: "#cfe8b8", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("tile-garden-v1") || {};
+      // gardens bloomed: each layout cleared, each daily garden, and every Endless garden
+      const n = s.vals(d.cleared).filter(Boolean).length + s.size(d.daily) + ((d.endless && Number(d.endless.n)) || 0);
+      const times = s.vals(d.best).filter((t) => typeof t === "number" && t > 0);
+      const g = d.game;
+      return {
+        stats: [n && `${n} garden${n === 1 ? "" : "s"} bloomed`, times.length && `Fastest ${s.time(Math.min(...times))}`],
+        cont: !!(g && !g.won && Array.isArray(g.hist) && g.hist.length),
+      };
     },
   },
   {
@@ -324,16 +351,6 @@ window.ARCADE_GAMES = [
   {
     id: "dress-up", name: "Dress-Up Studio", url: "/dress-up/", art: "dressup",
     blurb: "Sparkly outfits, my passion project.", color: "#ffd0e0", tags: ["cozy"], soon: true,
-  },
-  {
-    // working name: the hub will confirm the final one
-    id: "chess", name: "♟️ Chess Pals", url: "/chess/", art: "chess",
-    blurb: "Take on a horse, an alligator or a lion at chess.", color: "#d6ebc4", tags: ["puzzle", "cozy"], soon: true,
-  },
-  {
-    // mahjong solitaire; working name: the hub will confirm the final one
-    id: "tile-garden", name: "🀄 Tile Garden", url: "/tile-garden/", art: "tiles",
-    blurb: "Match free tiles and clear the whole garden.", color: "#fde0c8", tags: ["puzzle", "cozy"], soon: true,
   },
   {
     // match-3; working name: the hub will confirm the final one
