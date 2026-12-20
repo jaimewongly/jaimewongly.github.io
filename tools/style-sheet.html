@@ -21,7 +21,7 @@
   .sw { display: flex; gap: 12px; flex-wrap: wrap; }
   .sw div { text-align: center; font-size: 13px; color: #8a6a58; width: 70px; }
   .sw i { display: block; width: 56px; height: 40px; margin: 0 auto 4px; border-radius: 10px; border: 2px solid #7a4e32; }
-  .how { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .how { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
   .how .lab { font-size: 15px; color: #6e5040; text-align: left; margin-top: 6px; line-height: 1.3; }
   .how b { color: #d8634f; }
   .wins { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; align-items: start; }
@@ -36,7 +36,7 @@
     <div class="card wide">
       <h2>The lantern <small>big, then real sizes: 52 px desktop 7×7, 36 px desktop 10×10, 25 px on a 14×14 phone board, 20 px worst case</small></h2>
       <div class="row" id="lanterns"></div>
-      <p>Before you hang it, a lantern dozes (cream paper, closed eyes). Hung, it wakes up coral-red with a soft gold glow and the squares it lights turn warm. If two lanterns can see each other they both turn pink and look worried. At the win everyone beams. At 20 px the face is mostly gone, but the red ball on gold still reads instantly.</p>
+      <p>Before you hang it, a lantern dozes (cream paper, closed eyes). Hung, it wakes up coral-red with a soft gold glow and the squares it lights turn warm. If two lanterns can see each other they both turn pink and look worried. At the win everyone beams. At 20 px the face is mostly gone, but the red ball on a cream square still reads instantly.</p>
     </div>
 
     <div class="card">
@@ -56,14 +56,14 @@
     <div class="card">
       <h2>Sample board <small>7×7 on desktop, mid-game</small></h2>
       <div id="sample"></div>
-      <p>Two lanterns in the middle row see each other: both pink. The "1" post at the bottom right has two lanterns touching it, so it goes red; the "2" and "1" that are exactly right go green. Unlit squares stay dusk-violet, so you can see at a glance what is still dark.</p>
+      <p>Two lanterns in the middle row see each other: both pink. The "1" post at the bottom right has two lanterns touching it, so it goes red; the "2" and "1" that are exactly right go green. Unlit squares stay a quiet dusk, so you can see at a glance what is still dark.</p>
     </div>
 
     <div class="card">
       <h2>14×14 on a phone <small>real size: 375 px wide, 25 px squares</small></h2>
       <div class="row" style="align-items:flex-start">
         <div id="phone"></div>
-        <p style="flex:1; min-width:180px">The worst case. Lanterns are still clearly red balls, lit squares gold, dark squares violet, walls brown with cream badges. Tap hangs or removes a lantern; long-press or right-click puts a dot; dragging after a long-press dots several squares.</p>
+        <p style="flex:1; min-width:180px">The worst case. Lanterns are still clearly red balls, lit squares candle-cream, dark squares a quiet dusk, walls brown with cream badges. Tap hangs or removes a lantern; long-press or right-click puts a dot; dragging after a long-press dots several squares.</p>
       </div>
     </div>
 
@@ -118,7 +118,7 @@ const darkBox = (px, inner) => svg(px, px, `<rect width="${px}" height="${px}" r
 
 /* ---- palette ---- */
 {
-  const sw = [['#7a4e32', 'outline'], ['#ff7f66', 'lantern'], ['#ffe6a3', 'lit square'], ['#3e3a78', 'dark square'], ['#5e4036', 'wood post'],
+  const sw = [['#7a4e32', 'outline'], ['#ff7f66', 'lantern'], ['#fbe8c8', 'lit square'], ['#36335f', 'dark square'], ['#1f1e46', 'board panel'], ['#5e4036', 'wood post'],
     ['#9a4f45', 'roof tile'], ['#fff4dc', 'badge'], ['#c4ecaa', 'just right'], ['#ffb3b3', 'too many'], ['#ffa8bd', 'oops lantern'],
     ['#1f2150', 'navy sky'], ['#613867', 'plum'], ['#83436c', 'rose']];
   document.getElementById('swatches').innerHTML = sw.map(([c, n]) => `<div><i style="background:${c}"></i>${n}</div>`).join('');
@@ -206,19 +206,24 @@ function greedy(n, seed) {
 
 /* ---- how to play ---- */
 {
-  const u = 40, mini = (grid, opt, extra) => scene(grid, u, opt, { top: 18, side: 10, bot: 10, ...extra }).svg;
+  const u = 36, pad = 0.18, mini = (grid, opt, over) => scene(grid, u, opt, { top: 18, side: 10, bot: 10, over }).svg;
+  const at = (side, top, r, c) => [side + (c + 0.5 + pad) * u, top + (r + 0.5 + pad) * u];
+  const ringAt = (side, top, r, c, col = '#ff7f66') => { const [x, y] = at(side, top, r, c); return `<rect x="${x - u * 0.47}" y="${y - u * 0.47}" width="${u * 0.94}" height="${u * 0.94}" rx="${u * 0.22}" fill="none" stroke="${col}" stroke-width="2.6" stroke-dasharray="5 4"/>`; };
+  const tagAt = (side, top, r, c, t, col) => { const [x, y] = at(side, top, r, c); return `<rect x="${x - 32}" y="${y + u * 0.42}" width="64" height="16" rx="8" fill="${col}" stroke="${O}" stroke-width="1.4"/><text x="${x}" y="${y + u * 0.42 + 12}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#5a3a26" font-family="Fredoka">${t}</text>`; };
   const g1 = [[_, _, _, _, _], [_, _, _, W, _], [_, _, _, _, _], [_, W, _, _, _], [_, _, _, _, _]];
-  const arrows = (side, top) => {
-    const c = (x) => x * u + 0.18 * u;
-    return `<g transform="translate(${side} ${top})" stroke="#e2604e" stroke-width="3" stroke-linecap="round" fill="none" opacity=".9">
-      <path d="M${c(2.5) + 18} ${c(1.5)} H${c(2.5) + 30}"/></g>` + `<g transform="translate(${side} ${top})">${A.sparkle(c(3.5), c(1.5), 9, '#ffffff')}</g>`;
-  };
+  const g4 = [[_, _, _, _, _], [_, _, _, _, _], [_, _, 2, _, _], [_, _, _, _, _], [_, _, _, _, _]];
+  const g5 = [[_, _, _, _, _], [_, W, _, _, _], [_, _, _, _, _], [_, _, _, W, _], [_, _, _, _, _]];
+  const g6 = [[_, _, _, _, _], [_, _, _, _, _], [_, _, 0, _, _], [_, _, _, _, _], [_, _, _, _, _]];
   const panels = [
-    [mini(g1, { lamps: [[1, 2]] }), '<b>1.</b> Tap a square to hang a lantern. It shines along its row and column…'],
-    [mini(g1, { lamps: [[2, 3]] }), '<b>2.</b> …until a wall blocks the light. Walls never light up.'],
-    [mini(g1, { lamps: [[2, 1], [2, 4]] }), '<b>3.</b> Two lanterns may not shine on each other. Here they turn pink.'],
-    [mini([[_, _, _, _, _], [_, _, 2, _, _], [_, _, _, _, _], [_, 0, _, _, _], [_, _, _, _, _]], { lamps: [[1, 1], [2, 2]], dots: [[2, 1], [4, 1], [3, 0], [3, 2]] }), '<b>4.</b> A number counts the lanterns touching its sides. 0 means none, so dot those squares.'],
-    [mini(G7, { lamps: SOL7, joy: true }), '<b>5.</b> Light every square and the festival begins! Long-press or right-click for a "no lantern" dot.'],
+    [mini(g1, { lamps: [[1, 2]] }), '<b>1.</b> Tap a square to hang a lantern. It shines along its whole row and column, until a wall blocks the light.'],
+    [mini(g1, { lamps: [[1, 2], [2, 1], [4, 0], [3, 4]] }), '<b>2.</b> Your goal: light up every square. Walls never need lighting.'],
+    [mini(g1, { lamps: [[2, 1], [2, 4]] }), '<b>3.</b> Two lanterns may not shine on each other. If they do, both turn pink.'],
+    [mini(g4, { lamps: [[1, 2], [2, 3], [4, 4]] }, (s, t) => ringAt(s, t, 1, 2) + ringAt(s, t, 2, 1) + ringAt(s, t, 3, 2) + ringAt(s, t, 2, 3) + tagAt(s, t, 2.95, 3.6, 'not counted', '#fff4dc')),
+      '<b>4.</b> A number only counts the lanterns <b>right next to</b> that wall: up, down, left and right (the dashed squares). Here it has 2, so it goes green.'],
+    [mini(g5, { lamps: [[0, 0], [2, 3], [4, 4], [1, 2]] }, (s, t) => tagAt(s, t, 4, 4, 'free!', '#c4ecaa') + tagAt(s, t, 2, 3, 'free!', '#c4ecaa')),
+      '<b>5.</b> Lanterns anywhere else are free: they just need to light the rest of the board. Walls with no number have no rule at all.'],
+    [mini(g6, { lamps: [[0, 2], [2, 0]], dots: [[1, 2], [2, 1], [3, 2], [2, 3]] }),
+      '<b>6.</b> A 0 means no lanterns touching it. Long-press or right-click a square to mark it with a "no lantern" dot.'],
   ];
   document.getElementById('how').innerHTML = panels.map(([s, t]) => `<div>${s}<div class="lab">${t}</div></div>`).join('');
 }

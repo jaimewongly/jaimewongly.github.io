@@ -11,14 +11,17 @@
     glow: '#ffe08a',
     cheek: '#ffb0c0', cheekOnRed: '#ffc9c0',
     tassel: '#ffd36e',
-    cellDark: '#3e3a78', cellLit: '#ffe6a3', cellLitEdge: '#f5d27e', cellWave: '#fff8de',
-    dotDark: '#b3a6dc', dotLit: '#d3a868',
+    // "Warm cream" (Jaime's pick 2026-12-19): soft candle-cream lit squares, quiet dusk dark squares on a deep panel
+    cellDark: '#36335f', cellLit: '#fbe8c8', cellWave: '#fffaf0', panel: '#1f1e46',
+    dotDark: '#8a80b8', dotLit: '#c9a57a',
     wood: '#5e4036', woodSeam: '#4b322b', roof: '#9a4f45', roofEdge: '#b9675a',
     badge: '#fff4dc', badgeOk: '#c4ecaa', badgeOkText: '#2f6a2a', badgeOver: '#ffb3b3', badgeOverText: '#9a2d33',
     string: '#fbe7c0', bulbs: ['#ffe08a', '#ffb0c0', '#bfe8ff', '#c9f0b0'],
   };
 
   const f = (n) => +n.toFixed(3);
+  /* tile geometry in cell units: gap = half the space between tiles, rx = corner radius */
+  const GEO = { gap: 0.08, rx: 0.2 };
 
   /* A paper lantern. state: 'sleep' | 'lit' | 'oops' | 'joy'. Drawn in a 1x1 cell. */
   function lantern(state = 'lit', opt = {}) {
@@ -63,8 +66,8 @@
   /* A wall: a dark wooden post block with a little roof-tile cap. n = number or null.
      state: '' | 'ok' | 'over'. */
   function wall(n, state = '', opt = {}) {
-    const sw = opt.sw || 0.06, g = 0.04, h = 0.5 - g;
-    let s = `<rect x="${-h}" y="${-h}" width="${2 * h}" height="${2 * h}" rx="0.1" fill="${C.wood}" stroke="${O}" stroke-width="${sw}"/>`;
+    const sw = opt.sw || 0.06, g = GEO.gap, h = 0.5 - g;
+    let s = `<rect x="${-h}" y="${-h}" width="${2 * h}" height="${2 * h}" rx="${GEO.rx}" fill="${C.wood}" stroke="${O}" stroke-width="${sw}"/>`;
     // vertical post seams
     s += `<path d="M-0.15 ${-h + 0.2} V${h - 0.06} M0.15 ${-h + 0.2} V${h - 0.06}" stroke="${C.woodSeam}" stroke-width="${sw * 0.8}" stroke-linecap="round"/>`;
     // roof-tile cap: a scalloped strip along the top
@@ -84,9 +87,9 @@
 
   /* A white cell. lit = bool, wave = bool (brighter, used by the win ripple). */
   function cell(lit, opt = {}) {
-    const g = 0.04, h = 0.5 - g;
+    const g = GEO.gap, h = 0.5 - g;
     const fill = opt.wave ? C.cellWave : opt.oops ? '#ffd3dc' : lit ? C.cellLit : C.cellDark;
-    return `<rect x="${-h}" y="${-h}" width="${2 * h}" height="${2 * h}" rx="0.12" fill="${fill}"/>`;
+    return `<rect x="${-h}" y="${-h}" width="${2 * h}" height="${2 * h}" rx="${GEO.rx}" fill="${fill}"/>`;
   }
   function dot(lit) {
     return `<circle r="0.085" fill="${lit ? C.dotLit : C.dotDark}"/>`;
@@ -140,6 +143,7 @@
     const sw = opt.sw || Math.max(0.06, 1.5 / u);
     let s = `<g transform="translate(${f(pad * u)} ${f(pad * u)}) scale(${u})">`;
     let top = '';
+    if (C.panel) s += `<rect x="-0.06" y="-0.06" width="${K + 0.12}" height="${R + 0.12}" rx="0.3" fill="${C.panel}"/>`;
     for (let r = 0; r < R; r++) for (let c = 0; c < K; c++) {
       const v = grid[r][c], at = `transform="translate(${c + 0.5} ${r + 0.5})"`;
       if (isWall(v)) {
@@ -211,5 +215,5 @@
     return `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z" fill="${col}"/>`;
   }
 
-  window.Art = { C, lantern, wall, cell, dot, board, bands, lightString, skyLantern, firework, sparkle, litMap, conflicts, wallState, DUSK_PAGE, DUSK_BOARD };
+  window.Art = { C, GEO, lantern, wall, cell, dot, board, bands, lightString, skyLantern, firework, sparkle, litMap, conflicts, wallState, DUSK_PAGE, DUSK_BOARD };
 })();
