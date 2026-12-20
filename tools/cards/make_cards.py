@@ -46,7 +46,7 @@ SUBJECT = {
     "music-shrine":          (284, 74, 902, 680),
     "lantern-festival":      (412, 179, 788, 553),
     "big-top-meadow":        (428, 192, 772, 524),
-    "lets-go-fishing-remake": (60, 150, 830, 570),    # a bite: the Sheltie's "!" with a catfish on the hook
+    "lets-go-fishing-remake": (60, 150, 900, 570),    # a bite: Sheba's "!" with a sturgeon on the hook
 }
 COLOR = {  # each game's tile colour in arcade/js/games.js
     "cozy-kitchen": "#bfe3d2",
