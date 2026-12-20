@@ -11,6 +11,7 @@ Tap the top water row to lower it. Use Air (or right-click / long-press) to mark
 - Every puzzle has exactly one answer and can be solved by logic alone, without guessing.
 - Undo, restart, a timer, best times and saved progress (in the browser).
 - Counts turn green when right and soft red when there's too much water (can be turned off).
+- Soft sound effects made with the Web Audio API (no sound files): pour, drain, air plip, clue chime, a gentle "too much" boop, undo tick and a bubbly win. Sound button in the toolbar (saved).
 - Works with mouse and touch, and respects reduced motion.
 
 ## Puzzle tools (Python 3)

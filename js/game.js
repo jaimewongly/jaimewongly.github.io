@@ -96,10 +96,14 @@
   function render(anim, extra = {}) {
     const w = waterGrid(), c = counts(w);
     const st = (h, want) => !save.colours && !extra.allOk ? "" : h === want ? "ok" : h > want ? "over" : "";
-    const ok = okSets(w), pop = new Set();
-    if (G.prevOk && save.colours) ok.forEach(x => G.prevOk.has(x) || pop.add(x));
+    const ok = okSets(w), pop = new Set(), newOk = [], newOver = [];
+    if (G.prevOk && save.colours) ok.forEach(x => G.prevOk.has(x) || (pop.add(x), newOk.push(x)));
     if (extra.allOk) ok.forEach(x => pop.add(x));
-    G.prevOk = ok;
+    const over = new Set();
+    c.rows.forEach((h, r) => h > G.p.rows[r] && over.add("r" + r));
+    c.cols.forEach((h, k) => h > G.p.cols[k] && over.add("c" + k));
+    if (G.prevOver && save.colours) over.forEach(x => G.prevOver.has(x) || newOver.push(x));
+    G.prevOk = ok; G.prevOver = over;
     $("board").innerHTML = A.board(G.regions, w, {
       tints: true, clues: { rows: G.p.rows, cols: G.p.cols }, bigClues: G.N >= 10, wall: G.N >= 10 ? 0.1 : 0.085,
       rowState: c.rows.map((h, r) => st(h, G.p.rows[r])), colState: c.cols.map((h, k) => st(h, G.p.cols[k])),
@@ -107,6 +111,7 @@
     });
     G.svg = $("board").querySelector("svg");
     if (G.hoverT) highlight(G.hoverT);
+    return { newOk, newOver };
   }
 
   // ---------- changing the water ----------
@@ -116,6 +121,7 @@
   function setLevel(t, L, tapCol) {
     const old = G.level[t];
     if (L === old) return false;
+    if (L < old) SND.fill(1 - L / G.N, old - L); else SND.drain(L - old);
     const tk = G.tanks[t], anim = {};
     if (L < old) {           // rising
       anim.rise = {};
@@ -162,12 +168,17 @@
   }
 
   function afterChange() {
-    render(G.anim || {});
+    const fb = render(G.anim || {});
     G.anim = null;
     saveProgress();
     updateTools();
     if (okSets().size === G.N * 2) win();
-    else hint();
+    else {
+      hint();
+      clearTimeout(G.fbTimer);
+      if (fb.newOver.length) G.fbTimer = setTimeout(() => SND.boop(), 260);
+      else if (fb.newOk.length) G.fbTimer = setTimeout(() => SND.chime(), 280);
+    }
   }
   function hint() {
     const c = counts(waterGrid());
@@ -214,6 +225,7 @@
     pushUndo();
     const res = airAt(cell[0], cell[1]);
     press.paint = res.paint; press.air = true; press.changedAny = res.changed;
+    if (res.changed) SND.plip();
     if (res.changed) { render(G.anim || {}); G.anim = null; }
   }
   board.addEventListener("pointermove", e => {
@@ -230,7 +242,7 @@
     const [r, c] = cell;
     if (r >= G.level[G.regions[r][c]]) return; // drags skip water
     const res = airAt(r, c, press.paint);
-    if (res.changed) { press.changedAny = true; render({}); }
+    if (res.changed) { press.changedAny = true; render({}); SND.plip(true); }
   });
   board.addEventListener("pointerleave", () => highlight(null));
   const endPress = e => {
@@ -268,6 +280,7 @@
     if (!G || G.done || !G.undo.length) return;
     const s = G.undo.pop();
     G.level = s.level; G.air = new Set(s.air);
+    SND.tick();
     render({}); saveProgress(); updateTools(); hint();
   }
   $("undoBtn").onclick = undo;
@@ -279,6 +292,7 @@
       return;
     }
     pushUndo();
+    if (Object.keys(G.tanks).some(t => G.level[t] <= G.tanks[t].bot)) SND.drain(3);
     for (const t in G.tanks) G.level[t] = G.tanks[t].bot + 1;
     G.air.clear();
     render({}); saveProgress(); updateTools(); status("Fresh, empty tanks. Undo brings your water back.");
@@ -307,6 +321,7 @@
   // ---------- the win ----------
   function win() {
     stopTimer();
+    clearTimeout(G.fbTimer);
     G.done = true;
     $("board").classList.add("locked");
     highlight(null);
@@ -321,6 +336,7 @@
     render({}, { allOk: true });
     status("");
     const delay = swimFish();
+    setTimeout(() => SND.sparkle(), 150);
     $("winFish").innerHTML = A.fish(FISH_NAMES[G.i % 4], "joy");
     $("winTime").innerHTML = `${G.N}×${G.N} ${G.d} · ${fmt(secs)}` +
       (newBest && prev ? ` · <span class="new-best">new best!</span>` : prev ? ` · best ${fmt(prev)}` : "");
@@ -351,6 +367,7 @@
       const name = FISH_NAMES[(k + G.i) % 4];
       const fishSvg = A.inner(A.fish(name, "joy"));
       const d0 = k * 220;
+      SND.bubbles((rm ? 0.4 : 1.35) + d0 / 1000 + 0.15 * (k % 2), 2 + (k % 2));
       let bubbles = "";
       if (!rm) for (let b = 0; b < 3; b++) {
         const bs = S * (0.14 + b * 0.05);
@@ -368,6 +385,19 @@
     const list = P[G.n][G.d];
     if (G.i + 1 < list.length) openPuzzle(G.n, G.d, G.i + 1); else showMenu();
   };
+
+  // ---------- sound ----------
+  save.sound ??= true;
+  SND.set(save.sound);
+  function soundBtn() {
+    const b = $("soundBtn");
+    b.setAttribute("aria-pressed", save.sound);
+    b.setAttribute("aria-label", save.sound ? "Sound on" : "Sound off");
+    b.classList.toggle("muted", !save.sound);
+    b.innerHTML = A.soundIcon(save.sound) + `<span>${save.sound ? "Sound" : "Muted"}</span>`;
+  }
+  $("soundBtn").onclick = () => { save.sound = !save.sound; store(); SND.set(save.sound); soundBtn(); if (save.sound) SND.plip(); };
+  soundBtn();
 
   // ---------- settings ----------
   $("setBtn").onclick = () => { $("optColours").checked = save.colours; $("settings").hidden = false; $("setClose").focus(); };

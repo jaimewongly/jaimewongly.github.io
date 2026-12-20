@@ -89,6 +89,7 @@ h1 { margin: 0; font-size: clamp(28px, 6vw, 40px); font-weight: 600; color: var(
   box-shadow: 0 3px 0 rgba(122,78,50,.15); }
 .tool svg, .mode svg { width: 20px; height: 20px; }
 .tool:disabled { opacity: .45; cursor: default; }
+.tool.muted { color: var(--ink-soft); }
 .mode { display: inline-flex; background: #fff; border-radius: 999px; padding: 3px; box-shadow: 0 3px 0 rgba(122,78,50,.15); }
 .mode button { box-shadow: none; min-height: 40px; background: none; }
 .mode button.on { background: var(--water); color: var(--O); }
@@ -176,7 +177,8 @@ button:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
   .pz { min-height: 76px; }
   #board { width: 100%; min-width: 0; }
   .tool, .mode button { padding: 0 12px; font-size: 15px; }
-  .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 340px; margin: 0 auto; }
+  .tools { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; max-width: 360px; margin: 0 auto; }
+  .tool, .mode button { padding: 0 10px; }
   .tools .mode { grid-column: 1 / -1; justify-self: center; }
   .tools .tool { justify-content: center; }
   #app { padding-left: 6px; padding-right: 6px; }
