@@ -490,10 +490,24 @@
   $("#win-look").addEventListener("click", () => { $("#win").hidden = true; });
 
   // ---------- sounds (made on the fly, no files) ----------
-  let actx = null;
+  let actx = null, out = null;
+  // The loudness standard shared by all the games (hub notes: volume-standard.md): one master
+  // volume, a gentle compressor so fanfares never get harsh, then a safety limiter for the peaks.
+  function outChain(c, input) {
+    const comp = c.createDynamicsCompressor();
+    comp.threshold.value = -30; comp.knee.value = 12; comp.ratio.value = 4;
+    comp.attack.value = 0.003; comp.release.value = 0.2;
+    const lim = c.createDynamicsCompressor();
+    lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20;
+    lim.attack.value = 0.001; lim.release.value = 0.1;
+    input.connect(comp).connect(lim).connect(c.destination);
+  }
+  // master volume, tuned to the shared loudness target (see the note above)
+  const VOLUME = 0.3378;
   function sound(kind) {
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (!out) { out = actx.createGain(); out.gain.value = VOLUME; outChain(actx, out); }
       const now = actx.currentTime;
       const note = (f, t, d, type, vol) => {
         const o = actx.createOscillator(), g = actx.createGain();
@@ -502,7 +516,7 @@
         g.gain.setValueAtTime(0.0001, now + t);
         g.gain.exponentialRampToValueAtTime(vol || 0.12, now + t + 0.01);
         g.gain.exponentialRampToValueAtTime(0.0001, now + t + d);
-        o.connect(g).connect(actx.destination);
+        o.connect(g).connect(out);
         o.start(now + t); o.stop(now + t + d + 0.02);
       };
       if (kind === SEA) { note(520, 0, 0.12, "sine", 0.08); note(390, 0.04, 0.14, "sine", 0.06); }
