@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 480" width="420" height="480">
+<!-- Snowfall Stars page flakes: simple 6-armed flakes in a few sizes; the page drifts this tile slowly down -->
+<defs><g id="f" fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#b7cde6" stroke-width="0.34"><path d="M0,0 V-1 M0,-0.55 L-0.28,-0.8 M0,-0.55 L0.28,-0.8" transform="rotate(0)"/><path d="M0,0 V-1 M0,-0.55 L-0.28,-0.8 M0,-0.55 L0.28,-0.8" transform="rotate(60)"/><path d="M0,0 V-1 M0,-0.55 L-0.28,-0.8 M0,-0.55 L0.28,-0.8" transform="rotate(120)"/><path d="M0,0 V-1 M0,-0.55 L-0.28,-0.8 M0,-0.55 L0.28,-0.8" transform="rotate(180)"/><path d="M0,0 V-1 M0,-0.55 L-0.28,-0.8 M0,-0.55 L0.28,-0.8" transform="rotate(240)"/><path d="M0,0 V-1 M0,-0.55 L-0.28,-0.8 M0,-0.55 L0.28,-0.8" transform="rotate(300)"/></g><g stroke="#fff" stroke-width="0.2"><path d="M0,0 V-1 M0,-0.55 L-0.28,-0.8 M0,-0.55 L0.28,-0.8" transform="rotate(0)"/><path d="M0,0 V-1 M0,-0.55 L-0.28,-0.8 M0,-0.55 L0.28,-0.8" transform="rotate(60)"/><path d="M0,0 V-1 M0,-0.55 L-0.28,-0.8 M0,-0.55 L0.28,-0.8" transform="rotate(120)"/><path d="M0,0 V-1 M0,-0.55 L-0.28,-0.8 M0,-0.55 L0.28,-0.8" transform="rotate(180)"/><path d="M0,0 V-1 M0,-0.55 L-0.28,-0.8 M0,-0.55 L0.28,-0.8" transform="rotate(240)"/><path d="M0,0 V-1 M0,-0.55 L-0.28,-0.8 M0,-0.55 L0.28,-0.8" transform="rotate(300)"/></g><circle r="0.16" fill="#fff"/></g></defs>
+<use href="#f" transform="translate(54 32) rotate(40) scale(12)" opacity="0.86"/>
+<use href="#f" transform="translate(224 26) rotate(40) scale(11)" opacity="0.67"/>
+<use href="#f" transform="translate(353 49) rotate(10) scale(8)" opacity="0.8"/>
+<use href="#f" transform="translate(30 181) rotate(40) scale(7)" opacity="0.78"/>
+<use href="#f" transform="translate(168 175) rotate(20) scale(10)" opacity="0.79"/>
+<use href="#f" transform="translate(311 147) rotate(30) scale(9)" opacity="0.76"/>
+<use href="#f" transform="translate(63 326) rotate(10) scale(5)" opacity="0.89"/>
+<use href="#f" transform="translate(176 278) rotate(50) scale(6)" opacity="0.88"/>
+<use href="#f" transform="translate(361 336) rotate(0) scale(9)" opacity="0.82"/>
+<use href="#f" transform="translate(77 412) rotate(40) scale(6)" opacity="0.8"/>
+<use href="#f" transform="translate(253 384) rotate(20) scale(13)" opacity="0.87"/>
+<use href="#f" transform="translate(382 403) rotate(20) scale(7)" opacity="0.83"/>
+</svg>

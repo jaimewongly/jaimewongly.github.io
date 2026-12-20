@@ -11,6 +11,7 @@ and Pom the penguin cheers.
 - 💡 Hint first points out anything that can't be right (touching stars, a full line, a wrong star or dot),
   then places one star. The line under the board explains clashes and, after your first win, gives tips.
 - The win takes about 2 seconds; tap anywhere to skip to the card.
+- The page is a snowy village (`img/scene.svg`) with little 6-armed snowflakes (`img/flakes.svg`) drifting slowly past, kept clear of the window on wide screens.
 - Every puzzle has exactly one answer, found by logic alone (no guessing).
 - Tap for a star, long-press or right-click for a "no star" dot, drag to dot lots at once.
 - Star pips count each row and column; mistakes and a gentle "no room left" hint can be turned off.
