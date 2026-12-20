@@ -67,6 +67,12 @@ window.Art = (() => {
     for (const [a, b, c, d] of [[17, 12.6, 17.6, 15.2], [20, 11.6, 20, 14.8], [23, 12.6, 22.4, 15.2]]) { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); }
     g.fillStyle = BLUSH;
     for (const x of [10.4, 29.6]) { g.beginPath(); g.ellipse(x, 25.6, 2.6, 1.6, 0, 0, 7); g.fill(); }
+    // whiskers: two short strokes on each cheek, stopping clear of the outline
+    g.strokeStyle = OUT; g.lineWidth = 0.95; g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(12.2, 24.4); g.lineTo(7.4, 23.4); g.moveTo(12.2, 26.4); g.lineTo(7.4, 27.2);
+    g.moveTo(27.8, 24.4); g.lineTo(32.6, 23.4); g.moveTo(27.8, 26.4); g.lineTo(32.6, 27.2);
+    g.stroke();
     g.fillStyle = OUT; g.strokeStyle = OUT; g.lineWidth = 1.4;
     for (const x of [14, 26]) {
       g.beginPath();
@@ -110,10 +116,17 @@ window.Art = (() => {
       g.strokeStyle = color; g.lineWidth = 2.6; g.stroke();
     }
     outlined(g, () => g.arc(20, 20.5, 13.2, 0, 7), color, lw);
+    // wound strands: wraps going one way round the ball, then a cap on one side wound the other way
+    const R = 13.2, line = shade(color);
     g.save(); g.beginPath(); g.arc(20, 20.5, 12.6, 0, 7); g.clip();
-    g.strokeStyle = shade(color); g.lineWidth = 1.25;
-    for (const r of [9, 13.5, 18]) { g.beginPath(); g.arc(4, 33, r, -Math.PI * 0.5, 0.15); g.stroke(); }
-    for (const r of [10, 15]) { g.beginPath(); g.arc(36, 8, r, Math.PI * 0.55, Math.PI * 1.05); g.stroke(); }
+    g.strokeStyle = line; g.lineWidth = 1.25;
+    for (const ry of [2.2, 5.6, 9, 12.2]) { g.beginPath(); g.ellipse(20, 20.5, R, ry, -0.62, 0, 7); g.stroke(); }
+    const r0 = 4.2;
+    g.translate(20, 20.5); g.rotate(0.95);
+    g.beginPath(); g.rect(-R - 2, -R - 2, 2 * R + 4, R + 2); g.clip();
+    g.beginPath(); g.rect(-R - 2, -R - 2, 2 * R + 4, 2 * R + 4); g.ellipse(0, 0, R + 0.4, r0, 0, 0, 7); g.clip('evenodd');
+    g.fillStyle = color; g.fillRect(-R - 2, -R - 2, 2 * R + 4, 2 * R + 4);
+    for (const ry of [r0, r0 + 3.4, r0 + 6.6]) { g.beginPath(); g.ellipse(0, 0, R, ry, 0, 0, 7); g.stroke(); }
     g.restore();
     if (k >= 0) {
       g.fillStyle = '#fffaf2'; g.beginPath(); g.arc(20, 20.5, 6, 0, 7); g.fill();
@@ -147,26 +160,49 @@ window.Art = (() => {
   }
 
   // ---------- Mochi, the mascot (250-unit box) ----------
-  function mochi(g, mood = 'calm') {
-    const fur = FURS[1], LWM = 2.6, pink = YARN[0][1];
-    g.lineCap = 'round'; g.lineJoin = 'round';
-    const tail = () => { g.beginPath(); g.moveTo(170, 218); g.bezierCurveTo(222, 222, 238, 182, 214, 152); };
-    tail(); g.strokeStyle = OUT; g.lineWidth = 24 + LWM * 2; g.stroke();
-    tail(); g.strokeStyle = fur.fur; g.lineWidth = 24; g.stroke();
-    g.strokeStyle = fur.mark; g.lineWidth = 7; g.beginPath(); g.moveTo(222, 196); g.lineTo(206, 190); g.moveTo(226, 172); g.lineTo(211, 172); g.stroke();
-    outlined(g, () => {
-      g.moveTo(88, 112);
-      g.bezierCurveTo(62, 136, 52, 186, 60, 220);
-      g.quadraticCurveTo(64, 238, 84, 238); g.quadraticCurveTo(100, 238, 104, 228);
-      g.lineTo(146, 228);
-      g.quadraticCurveTo(150, 238, 166, 238); g.quadraticCurveTo(186, 238, 190, 220);
-      g.bezierCurveTo(198, 186, 188, 136, 162, 112);
-      g.closePath();
-    }, fur.fur, LWM);
-    g.fillStyle = '#fff1e2'; g.beginPath(); g.ellipse(125, 182, 30, 38, 0, 0, 7); g.fill();
-    g.save(); g.translate(53, -6); g.scale(3.6, 3.6); kitten(g, fur, pink, mood, LWM / 3.6, false); g.restore();
-    g.save(); g.translate(165, 34); g.rotate(0.35); bow(g, 0, 0, 3.1, pink, LWM); g.restore();
-    g.save(); g.translate(92, 166); g.scale(1.75, 1.75); ball(g, pink, -1, LWM / 1.75); g.restore();
+  // Built like Mabel in Parcel Post: a rounded body with two foot bumps and short arms that swing
+  // up at the shoulder for "ta-da". Body, shoulder joints and arms are one silhouette (stroked
+  // together, then filled together), so only the outer edge has an outline. Drawn in Mabel's
+  // 200 x 250 units, centred in the 250 box.
+  function mochi(g, mood = 'happy') {
+    const fur = FURS[1], pink = YARN[0][1], PAD = '#fff1e2', HS = 4.645, VIS = 3.4;
+    g.save(); g.translate(25, 0); g.lineCap = 'round'; g.lineJoin = 'round';
+    // ta-da sparkles
+    g.strokeStyle = '#f7cf55'; g.lineWidth = 4;
+    g.beginPath(); g.moveTo(10, 104); g.lineTo(19, 101); g.moveTo(15, 87); g.lineTo(23, 90);
+    g.moveTo(190, 104); g.lineTo(181, 101); g.moveTo(185, 87); g.lineTo(177, 90); g.stroke();
+    // a thick striped tail curling up from her hip, behind everything
+    const tail = () => { g.beginPath(); g.moveTo(128, 218); g.bezierCurveTo(158, 226, 182, 212, 180, 188); g.bezierCurveTo(179, 176, 186, 168, 194, 170); };
+    tail(); g.strokeStyle = OUT; g.lineWidth = 15 + VIS * 2; g.stroke();
+    tail(); g.strokeStyle = fur.fur; g.lineWidth = 15; g.stroke();
+    g.strokeStyle = fur.mark; g.lineWidth = 4.2;
+    g.beginPath(); g.moveTo(171, 200); g.lineTo(184, 205); g.moveTo(174, 186); g.lineTo(186, 184); g.stroke();
+    // body + raised arms, one silhouette
+    const body = 'M70,158 C60,182 56,206 60,222 C63,236 90,238 96,230 L104,230 C110,238 137,236 140,222 C144,206 140,182 130,158 Z';
+    const armR = 'M116,159 C134,157 150,167 160,181 C166,190 172,196 170,204 C168,212 158,214 154,208 C150,203 146,196 140,190 Z';
+    const armL = 'M84,159 C66,157 50,167 40,181 C34,190 28,196 30,204 C32,212 42,214 46,208 C50,203 54,196 60,190 Z';
+    const joint = (cx) => `M${cx - 11},168 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0 Z`;
+    const turn = (cx, cy, deg) => new DOMMatrix().translate(cx, cy).rotate(deg).translate(-cx, -cy);
+    const mR = turn(136, 182, -80), mL = turn(64, 182, 80);
+    const P = (d, m) => { const p = new Path2D(); p.addPath(new Path2D(d), m || new DOMMatrix()); return p; };
+    const parts = [P(body), P(joint(76)), P(joint(124)), P(armL, mL), P(armR, mR)];
+    g.strokeStyle = OUT; g.fillStyle = OUT; g.lineWidth = VIS * 2;
+    for (const p of parts) { g.stroke(p); g.fill(p); }
+    g.fillStyle = fur.fur; for (const p of parts) g.fill(p);
+    // cream tummy
+    g.save(); g.clip(parts[0]); g.fillStyle = PAD; g.beginPath(); g.ellipse(100, 204, 25, 27, 0, 0, 7); g.fill(); g.restore();
+    // drawn in an arm's own (unraised) shape, then swung up with it
+    const onArm = (m, fn) => { g.save(); g.setTransform(g.getTransform().multiply(m)); fn(); g.restore(); };
+    const lines = (pts, color, w) => { g.strokeStyle = color; g.lineWidth = w; g.beginPath(); for (const [a, b, c, d] of pts) { g.moveTo(a, b); g.lineTo(c, d); } g.stroke(); };
+    onArm(mR, () => { lines([[156, 199, 161, 205], [162, 194, 167, 199]], OUT, 2.6); lines([[134, 168, 128, 180], [144, 174, 138, 186]], fur.mark, 4); });
+    onArm(mL, () => { lines([[44, 199, 39, 205], [38, 194, 33, 199]], OUT, 2.6); lines([[66, 168, 72, 180], [56, 174, 62, 186]], fur.mark, 4); });
+    lines([[74, 227, 74, 233], [82, 227, 82, 233], [118, 227, 118, 233], [126, 227, 126, 233]], OUT, 2.6);
+    // her yarn ball at her feet
+    const bs = 22 / 13.2; g.save(); g.translate(32 - 20 * bs, 216 - 20.5 * bs); g.scale(bs, bs); ball(g, pink, -1, VIS / bs); g.restore();
+    // her head (the same kitten head, as wide as Mabel's) and the bow on her ear
+    g.save(); g.translate(100 - 20 * HS, -5.2); g.scale(HS, HS); kitten(g, fur, pink, mood, VIS / HS, false); g.restore();
+    g.save(); g.translate(151.6, 46.4); g.rotate(0.35); bow(g, 0, 0, 4.0, pink, VIS); g.restore();
+    g.restore();
   }
 
   // draw something made in a `box`-unit square into a canvas element, crisp on any screen
