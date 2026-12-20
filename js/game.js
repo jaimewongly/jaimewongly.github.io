@@ -38,7 +38,7 @@
 
   // round 2 mock options from the address: ?home=row  ?pal=felt|cream|sky  ?court=mirror|big|buddy  (settings win if set)
   const Q = new URLSearchParams(location.search);
-  const homeRow = (Q.get('home') || S.settings.home) === 'row';
+  const homeRow = Q.get('home') !== 'stack';   // the classic row of eight finished-run spots, bottom-left (Jaime, 2026-12-20)
   const pal = Q.get('pal') || S.settings.pal;
   if (pal && pal !== 'lavender') document.documentElement.classList.add('pal-' + pal);
   if (homeRow) { document.documentElement.classList.add('home-row'); $('mat').append($('donePile'), $('stock')); }
