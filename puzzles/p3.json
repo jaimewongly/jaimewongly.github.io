@@ -102,10 +102,10 @@
   },
   "10D": {
    "answer": "HARM",
-   "clue": "Hurt husband with arm (4)",
+   "clue": "Hurt found in each army (4)",
    "def": "Hurt",
-   "type": "charade",
-   "wp": "{husband:H} + {arm=ARM}"
+   "type": "hidden",
+   "wp": "hid[found in](each army)"
   },
   "11A": {
    "answer": "AROMA",

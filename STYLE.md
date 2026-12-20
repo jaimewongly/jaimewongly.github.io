@@ -79,83 +79,75 @@ Lists are comma-separated; the checker reads them.
 
 Only these. A word on the left may stand for the letters on the right, and nothing else stands for those letters
 except a plain synonym. (Synonyms of three or more letters, like *car* for *vehicle*, are ordinary wordplay.)
-The checker reads this table.
+The checker reads this table, and the game shows the *Why* column in every explanation and in the house rules.
+Keep every entry something a beginner could learn from its reason. Chess pieces, learner plates, *husband* → H,
+*sailor* → AB and similar are not used.
 
-| Word in the clue | Letters |
-|---|---|
-| north | N |
-| south | S |
-| east | E |
-| west | W |
-| point | N, S, E, W |
-| left | L |
-| right | R |
-| one | I |
-| five | V |
-| ten | X |
-| fifty | L |
-| hundred | C |
-| thousand | M |
-| nothing | O |
-| love | O |
-| zero | O |
-| ring | O |
-| kiss | X |
-| doctor | DR |
-| street | ST |
-| saint | ST |
-| road | RD |
-| avenue | AVE |
-| about | RE |
-| concerning | RE |
-| the French | LE, LA |
-| a French | UN |
-| the Spanish | EL |
-| quiet | P |
-| softly | P |
-| loud | F |
-| loudly | F |
-| king | K |
-| queen | Q |
-| knight | N |
-| bishop | B |
-| time | T |
-| hour | H |
-| second | S |
-| energy | E |
-| power | P |
-| page | P |
-| article | A, AN, THE |
-| learner | L |
-| student | L |
-| former | EX |
-| sailor | AB |
-| politician | MP |
-| church | CH |
-| husband | H |
-| son | S |
-| daughter | D |
-| editor | ED |
-| exercise | PE |
-| America | US |
-| ace | A |
-| graduate | BA |
-| good | G |
-| university | U |
-| lake | L |
-| river | R |
-| that is | IE |
-| for example | EG |
-| morning | AM |
-| afternoon | PM |
-| at home | IN |
-| pious | PI |
-| small | S |
-| large | L |
-| married | M |
-| hot | H |
-| cold | C |
-| journalist | ED |
+| Word in the clue | Letters | Why |
+|---|---|---|
+| north | N | N on a compass |
+| south | S | S on a compass |
+| east | E | E on a compass |
+| west | W | W on a compass |
+| point | N, S, E, W | a compass point: N, S, E or W |
+| left | L | L for left, as on a map or a shoe |
+| right | R | R for right |
+| one | I | the Roman numeral for one |
+| five | V | the Roman numeral for five |
+| ten | X | the Roman numeral for ten |
+| fifty | L | the Roman numeral for fifty |
+| hundred | C | the Roman numeral for a hundred |
+| thousand | M | the Roman numeral for a thousand |
+| nothing | O | O looks like a zero |
+| love | O | love means zero in tennis, and O looks like 0 |
+| zero | O | O looks like a zero |
+| ring | O | O is shaped like a ring |
+| kiss | X | the X you put at the end of a note |
+| doctor | DR | short for Doctor, as in Dr Smith |
+| street | ST | short for Street on an address |
+| saint | ST | short for Saint, as in St Patrick |
+| road | RD | short for Road on an address |
+| avenue | AVE | short for Avenue on an address |
+| about | RE | re means about, as in an email's 'Re:' line |
+| concerning | RE | re means concerning, as in an email's 'Re:' line |
+| the French | LE, LA | French words for 'the' |
+| a French | UN | French for 'a' |
+| the Spanish | EL | Spanish for 'the' |
+| quiet | P | p, short for piano, means play quietly in music |
+| softly | P | p, short for piano, means play softly in music |
+| loud | F | f, short for forte, means play loudly in music |
+| loudly | F | f, short for forte, means play loudly in music |
+| king | K | K on a playing card |
+| queen | Q | Q on a playing card |
+| time | T | t stands for time in maths and science |
+| hour | H | h is short for hour, as in 24h |
+| second | S | s is short for second, as in 10s |
+| energy | E | E stands for energy, as in E = mc² |
+| page | P | p. is short for page |
+| article | A, AN, THE | 'a', 'an' and 'the' are called articles in grammar |
+| former | EX | ex means former, as in ex-boyfriend |
+| politician | MP | a Member of Parliament |
+| church | CH | short for church, as on a map |
+| son | S | s. for son, as on a family tree |
+| daughter | D | d. for daughter, as on a family tree |
+| editor | ED | ed. is short for editor |
+| exercise | PE | PE, physical education: exercise class at school |
+| America | US | the United States |
+| ace | A | A for ace on a playing card |
+| graduate | BA | a Bachelor of Arts, a university degree |
+| good | G | G for good, a grade on a report card |
+| university | U | U, as in U of A |
+| lake | L | L. is short for lake on a map |
+| river | R | R. is short for river on a map |
+| that is | IE | i.e. means 'that is' |
+| for example | EG | e.g. means 'for example' |
+| morning | AM | a.m. means the morning |
+| afternoon | PM | p.m. means the afternoon |
+| at home | IN | if you're at home, you're in |
+| small | S | S for small, the clothing size |
+| large | L | L for large, the clothing size |
+| hot | H | H on a hot tap |
+| cold | C | C on a cold tap |
 
 ## 5. Link words and joiners
 

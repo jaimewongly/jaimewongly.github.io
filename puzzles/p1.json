@@ -19,8 +19,7 @@
    "clue": "Wicked good point for a pin (5)",
    "def": "pin",
    "type": "charade",
-   "wp": "{Wicked=BAD} + {good:G} + {point:E}",
-   "note": "“Point” is a house abbreviation for a compass point: N, S, E or W."
+   "wp": "{Wicked=BAD} + {good:G} + {point:E}"
   },
   "1D": {
    "answer": "BOO",

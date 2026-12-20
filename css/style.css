@@ -322,7 +322,8 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
 .rule-type h3 { margin: 0 0 2px; font-family: var(--title); font-weight: 600; font-size: 17px; }
 .rule-type p { margin: 2px 0; line-height: 1.4; }
 .rule-words { color: var(--ink-soft); font-size: 14px; }
-.abbr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 2px 12px; font-size: 14px; }
+.abbr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px 14px; font-size: 14px; }
+.abbr-grid small { display: block; color: var(--ink-soft); font-size: 13px; line-height: 1.3; }
 .abbr-grid span b { font-family: var(--title); font-weight: 600; }
 
 /* win */

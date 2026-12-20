@@ -170,10 +170,11 @@
   },
   "19D": {
    "answer": "LIE",
-   "clue": "Fib from learner, that is (3)",
+   "clue": "Fib or recline (3)",
    "def": "Fib",
-   "type": "charade",
-   "wp": "{learner:L} + {that is:IE}"
+   "def2": "recline",
+   "type": "double",
+   "wp": "dd"
   },
   "20A": {
    "answer": "TON",

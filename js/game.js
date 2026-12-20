@@ -390,9 +390,19 @@
     if (nowSolved || crossNow) {
       sfx.word();
       const which = nowSolved ? e : cross;
+      // finished this word correctly: hop to the next unsolved clue (same direction first, then wrap to the other)
+      const next = nowSolved && nextUnsolved(e);
+      if (next) goEntry(next, true);
       solvedNote(`<b>${which.n} ${which.d === "A" ? "Across" : "Down"}</b> solved!`);
     } else sfx.type();
     render(); persist();
+  }
+  function nextUnsolved(e) {
+    const other = e.d === "A" ? "D" : "A";
+    const same = M.entries.filter((x) => x.d === e.d), opp = M.entries.filter((x) => x.d === other);
+    const k = same.indexOf(e);
+    const order = [...same.slice(k + 1), ...opp, ...same.slice(0, k)];
+    return order.find((x) => !isSolved(x));
   }
   function backspace() {
     if (!M || S.done) return;
@@ -654,9 +664,10 @@
   ];
   function openRules() {
     const words = (keys) => keys.flatMap((k) => HOUSE.ind[k] || []);
-    const abbr = Object.entries(HOUSE.abbr).map(([w, l]) => `<span>${esc(w)} → <b>${l.join(", ")}</b></span>`).join("");
+    const why = HOUSE.why || {};
+    const abbr = Object.entries(HOUSE.abbr).map(([w, l]) => `<span>${esc(w)} → <b>${l.join(", ")}</b>${why[w] ? `<small>${esc(why[w])}</small>` : ""}</span>`).join("");
     $("rulesBody").innerHTML = RULES.map(([name, what, keys]) => `<div class="rule-type"><h3>${name}</h3><p>${what}</p>${keys.length ? `<p class="rule-words">Signals: ${words(keys).map(esc).join(", ")}</p>` : ""}</div>`).join("")
-      + `<div class="rule-type"><h3>Abbreviations</h3><p>These short swaps are the only ones used.</p><div class="abbr-grid">${abbr}</div></div>`
+      + `<div class="rule-type"><h3>Abbreviations</h3><p>These short swaps are the only ones used. Each one has a reason you can learn.</p><div class="abbr-grid">${abbr}</div></div>`
       + `<div class="rule-type"><h3>Always</h3><p>The definition is at the very start or the very end. Every other word is wordplay or a small link like “for” or “gives”. No obscure words.</p></div>`;
     openSheet("rulesBack");
   }

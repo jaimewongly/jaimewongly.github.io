@@ -70,10 +70,11 @@
   },
   "6D": {
    "answer": "BED",
-   "clue": "Flower patch for bishop and editor (3)",
+   "clue": "Flower patch or somewhere to sleep (3)",
    "def": "Flower patch",
-   "type": "charade",
-   "wp": "{bishop:B} + {editor:ED}"
+   "def2": "somewhere to sleep",
+   "type": "double",
+   "wp": "dd"
   },
   "7A": {
    "answer": "ROGUE",

@@ -47,9 +47,13 @@ def style_lists():
         ind[m.group(1)] = [w.strip().lower() for w in m.group(2).split(",") if w.strip()]
     abbr = {}
     sec = STYLE.split("## 4. Abbreviations", 1)[1].split("## 5.", 1)[0]
-    for m in re.finditer(r"^\| ([^|]+?) \| ([A-Z, ]+) \|$", sec, re.M):
+    for m in re.finditer(r"^\| ([^|]+?) \| ([A-Z, ]+) \| ([^|]+?) \|$", sec, re.M):
+        WHY[m.group(1).strip().lower()] = m.group(3).strip()
         abbr[m.group(1).strip().lower()] = [x.strip() for x in m.group(2).split(",")]
     return ind, abbr
+
+
+WHY = {}  # abbreviation -> its reason, from STYLE.md's Why column
 
 
 IND, ABBR = style_lists()
@@ -315,7 +319,7 @@ def explain(n, steps, down):
     op, got = n["op"], n.get("got", "")
     ind = n.get("ind")
     if op == "abbr":
-        steps.append(f"{q(n['text'])} → {got} (a house abbreviation)")
+        steps.append(f"{q(n['text'])} → {got}: {WHY[n['text'].lower()]}")
     elif op == "syn":
         if letters(n["text"]) == got:
             steps.append(f"{q(n['text'])} → {got}, used just as it is")
@@ -324,7 +328,7 @@ def explain(n, steps, down):
     elif op == "bare":
         pass
     elif op == "ana":
-        steps.append(f"{q(ind)} is an anagram signal: rearrange the letters of {q(n['text'])} → {got}")
+        steps.append(f"{q(ind)} is an anagram signal (it hints that the letters get mixed up): rearrange the letters of {q(n['text'])} → {got}")
     elif op == "hid":
         steps.append(f"{q(ind)} says the answer is hiding in the clue: {hid_show(n['text'], got)}")
     elif op == "seq":
@@ -348,7 +352,9 @@ def explain(n, steps, down):
     elif op in ("dfirst", "dlast", "dmid"):
         explain(n["a"], steps, down)
         what = {"dfirst": "its first letter", "dlast": "its last letter", "dmid": "its middle letter"}[op]
-        steps.append(f"{q(ind)} means take away {what}: {n['a']['got']} → {got}")
+        why = {"dfirst": " (a word's head is its first letter)", "dlast": " (a word's tail or end is its last letter)",
+               "dmid": " (a word's heart is its middle)"}[op] if re.search(r"head|tail|end|heart", ind.lower()) else ""
+        steps.append(f"{q(ind)} means take away {what}{why}: {n['a']['got']} → {got}")
     elif op == "delw":
         explain(n["a"], steps, down)
         explain(n["b"], steps, down)
@@ -360,7 +366,7 @@ def explain(n, steps, down):
         steps.append(f"{q(ind)} picks the first letter of each of {q(mark_letters(n['text'], pick_pos(op, n['text'])))} → {got}")
     elif op == "snd":
         explain(n["a"], steps, down)
-        steps.append(f"{q(ind)} is a sounds-like signal: {n['a']['got']} sounds like {got}")
+        steps.append(f"{q(ind)} is a sounds-like signal (say it out loud): {n['a']['got']} sounds like {got}")
     return got
 
 
@@ -691,7 +697,7 @@ def main():
     for p in out:
         p["grid"] = [scramble(row) for row in p["grid"]]
     js = "/* Built by tools/check.py from puzzles/*.json. Don't edit by hand. */\nwindow.PUZZLES = " + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n"
-    house = {"ind": IND, "abbr": ABBR}
+    house = {"ind": IND, "abbr": ABBR, "why": WHY}
     js += "window.HOUSE = " + json.dumps(house, ensure_ascii=False, separators=(",", ":")) + ";\n"
     (ROOT / "js" / "puzzles.js").write_text(js, encoding="utf-8")
     total = sum(len(p["clues"]) for p in out)
