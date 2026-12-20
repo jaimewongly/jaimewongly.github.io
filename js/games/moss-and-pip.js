@@ -17,7 +17,7 @@
   window.SoundLab.addGame({
     id: "moss-and-pip",
     name: "Moss & Pip",
-    emoji: "🏮",
+    emoji: "🌿",
     group: "big",
     repo: "moss-and-pip",
     accent: "#86c06a",
