@@ -344,7 +344,7 @@
   }
   function renderSound() {
     const b = $("sound");
-    b.textContent = settings.sound ? "🔊" : "🔈";
+    b.innerHTML = HOUSE_ICONS.svg(settings.sound ? "sound" : "sound-off");
     b.setAttribute("aria-label", settings.sound ? "Sound on" : "Sound off");
     b.title = settings.sound ? "Sound is on" : "Sound is off";
   }
@@ -392,7 +392,7 @@
   function hintTap() {
     if (hinted) return;
     hinted = true;
-    toastEl.innerHTML = `<span>🔊 Tap anywhere to bring the sound back</span>`;
+    toastEl.innerHTML = `<span>${HOUSE_ICONS.svg("sound")} Tap anywhere to bring the sound back</span>`;
     toastEl.classList.add("show");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);

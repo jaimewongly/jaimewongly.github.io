@@ -17,18 +17,28 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261220b">
+  <link rel="stylesheet" href="css/style.css?v=20261220hf">
+  <link rel="stylesheet" href="css/house-frame.css?v=1">
+  <style>
+    /* Double Bubble: keeps its two-colour title; two bubbles float off the plate's corner */
+    .hf { --hf-title: #2c8fc4; --hf-shadow: #b5dcec; padding-left: 0; padding-right: 0; }
+    .hf-name .t1 { color: #2c8fc4; } .hf-name .t2 { color: #ec6e9a; }
+    .hf-orn { left: auto; right: -20px; top: -18px; width: 36px; height: 36px; animation: hf-bob 3.4s ease-in-out infinite; }
+    .hf-scores { justify-content: center; margin: 4px 0 2px; }
+  </style>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='2' y='2' width='36' height='36' rx='9' fill='%238fd4ea'/%3E%3Cpath d='M12 20 L5 14 Q3 20 5 26 Z' fill='%23ff9a40'/%3E%3Cellipse cx='21' cy='20' rx='11' ry='8' fill='%23ff8a2a'/%3E%3Crect x='17' y='12' width='3' height='16' fill='%23fff'/%3E%3Ccircle cx='26' cy='18' r='2.6' fill='%23fff'/%3E%3Ccircle cx='26.5' cy='18.2' r='1.6' fill='%232a2440'/%3E%3C/svg%3E">
 </head>
 <body data-theme="fish">
   <main class="app">
-    <header class="top">
-      <h1 class="title"><span class="t1">Double</span> <span class="t2">Bubble</span></h1>
-      <div class="scores">
-        <div class="score-box"><span class="label">Score</span><span id="score">0</span></div>
-        <div class="score-box"><span class="label">Best</span><span id="best">0</span></div>
-      </div>
+    <header class="hf">
+      <div class="hf-side hf-l"><span class="hf-gap" aria-hidden="true"></span></div>
+      <h1 class="hf-plate"><span class="hf-name"><span class="t1">Double</span> <span class="t2">Bubble</span></span><span class="hf-tag">a sliding-tile merge game</span><span class="hf-orn" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="15" cy="24" r="11" fill="#e8f7fd" stroke="#2c8fc4" stroke-width="2.4"/><circle cx="29" cy="11" r="6.5" fill="#fde9f1" stroke="#ec6e9a" stroke-width="2.2"/><path d="M9 21a6 6 0 0 1 5-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></span></h1>
+      <div class="hf-side hf-r"><button id="sound" class="hf-btn"></button></div>
     </header>
+    <div class="scores hf-scores">
+      <div class="score-box"><span class="label">Score</span><span id="score">0</span></div>
+      <div class="score-box"><span class="label">Best</span><span id="best">0</span></div>
+    </div>
 
     <div class="controls">
       <div class="theme-switch" role="radiogroup" aria-label="Tile theme">
@@ -36,9 +46,8 @@
         <button class="theme-btn" data-theme="cupcake" role="radio"><img alt="">Cupcakes</button>
       </div>
       <div class="actions">
-        <button id="undo" class="btn small" title="Undo (U or Ctrl+Z)">↶ Undo</button>
+        <button id="undo" class="btn small" title="Undo (U or Ctrl+Z)"><i data-hi="undo"></i> Undo</button>
         <button id="new" class="btn small primary">New game</button>
-        <button id="sound" class="btn small icon"></button>
       </div>
     </div>
 
@@ -59,10 +68,11 @@
   </main>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <script src="js/house-icons.js?v=1"></script>
   <script src="js/scene.js?v=20261220b"></script>
   <script src="js/stickers.js?v=20261220k"></script>
   <script src="js/themes.js?v=20261220b"></script>
   <script src="js/sounds.js?v=20261220s"></script>
-  <script src="js/game.js?v=20261220s"></script>
+  <script src="js/game.js?v=20261220hf"></script>
 </body>
 </html>
