@@ -97,27 +97,124 @@ window.SND = (() => {
   const PENTA = [0, 2, 4, 7, 9];
   const note = (k) => 440 * Math.pow(2, (PENTA[k % 5] + 12 * Math.floor(k / 5) - 5) / 12);
 
+  // ---------- Sound Lab voice ----------
+  // The sounds Jaime picked in the Sound Lab (sound-lab js/games/yarn-paws.js and the shared house
+  // sounds in js/games/house.js) are written for the
+  // lab's little toolkit (sound-lab js/synth.js): tones, filtered noise, bells and a small soft room.
+  // This is a tiny copy of it. Everything goes into the game's master volume, so the sound switch,
+  // the compressor and the limiter all still apply.
+  const INST = {
+    kalimba: [[1, 1, 0.7], [5.95, 0.22, 0.07], [3.01, 0.06, 0.12]],
+    marimba: [[1, 1, 0.45], [3.93, 0.3, 0.07], [9.2, 0.06, 0.025]],
+    triangle: [[1, 1, 0.9], [2.92, 0.35, 0.5], [4.71, 0.18, 0.3], [6.8, 0.08, 0.15]],
+    glock: [[1, 1, 0.9], [2.76, 0.35, 0.25], [5.4, 0.15, 0.08]],
+  };
+  // one soft room (a made-up 1.4 s echo) per audio context, so a fresh context after a phone
+  // wake-up gets a fresh room and nothing from the old context is ever reused
+  const labRooms = new WeakMap();
+  function labRoom(c) {
+    let R = labRooms.get(c);
+    if (!R) {
+      const len = Math.floor(c.sampleRate * 1.4), ir = c.createBuffer(2, len, c.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = ir.getChannelData(ch);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
+      }
+      const verb = c.createConvolver(), soft = c.createBiquadFilter(), inp = c.createGain();
+      verb.buffer = ir; soft.type = 'lowpass'; soft.frequency.value = 5000;
+      inp.connect(soft).connect(verb).connect(master);
+      const nb = c.createBuffer(1, c.sampleRate, c.sampleRate), nd = nb.getChannelData(0);
+      for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+      R = { inp, noise: nb };
+      labRooms.set(c, R);
+    }
+    return R;
+  }
+  function labEnv(g, t, attack, dur, vol) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(dur, attack + 0.01));
+  }
+  // play a lab recipe: fn(v) draws with v.tone / v.noise / v.bell; level scales the whole sound
+  function lab(level, fn) {
+    const c = ensure(); if (!c) return;
+    const R = labRoom(c), t0 = c.currentTime + 0.005;
+    const dry = c.createGain(), wet = c.createGain();
+    dry.gain.value = wet.gain.value = level;
+    dry.connect(master); wet.connect(R.inp);
+    const out = (g, w) => { g.connect(dry); if (w) { const s = c.createGain(); s.gain.value = w; g.connect(s).connect(wet); } };
+    const filt = (node, o) => {
+      let last = node;
+      if (o.lp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; f.Q.value = o.lpq || 0.5; last.connect(f); last = f; }
+      if (o.hp) { const f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = o.hp; f.Q.value = 0.5; last.connect(f); last = f; }
+      return last;
+    };
+    const v = {
+      tone(o) {
+        const t = t0 + (o.at || 0), dur = o.dur || 0.2, osc = c.createOscillator(), g = c.createGain();
+        osc.type = o.type || 'sine';
+        osc.frequency.setValueAtTime(o.f, t);
+        if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || dur * 0.8));
+        if (o.vib) {
+          const lfo = c.createOscillator(), lg = c.createGain();
+          lfo.frequency.value = o.vib[0]; lg.gain.value = o.vib[1];
+          lfo.connect(lg).connect(osc.frequency); lfo.start(t); lfo.stop(t + dur + 0.05);
+        }
+        labEnv(g, t, o.attack || 0.006, dur, o.vol || 0.1);
+        filt(osc, o).connect(g); out(g, o.wet);
+        osc.start(t); osc.stop(t + dur + 0.05);
+      },
+      noise(o) {
+        const t = t0 + (o.at || 0), dur = o.dur || 0.1;
+        const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+        src.buffer = R.noise; src.playbackRate.value = o.rate || 1;
+        f.type = o.filter || 'bandpass';
+        f.frequency.setValueAtTime(o.f || 1000, t);
+        if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || dur));
+        f.Q.value = o.q || 1;
+        labEnv(g, t, o.attack || 0.004, dur, o.vol || 0.1);
+        src.connect(f).connect(g); out(g, o.wet);
+        src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
+      },
+      bell(o) {
+        for (const [ratio, amp, decay] of (o.parts || [[1, 1, 1]])) {
+          if (o.f * ratio > 16000) continue;
+          v.tone({ at: o.at, f: o.f * ratio, dur: decay * (o.len || 1), vol: (o.vol || 0.1) * amp, attack: o.attack || 0.003, wet: o.wet, lp: o.lp });
+        }
+      },
+    };
+    fn(v);
+  }
+  // how loud each picked sound plays, matched to the loudness of the sound it replaced
+  // (loudest 100 ms, ear-weighted, measured through this game's own output chain)
+  const LEVEL = { step: 1, mew: 2.24, snip: 0.78, cheer: 0.79, boop: 3.1, hint: 2.2 };
+  // the pluck climbs with the yarn; these steps keep each note as loud as the old pluck at that note
+  const stepLevel = (len) => LEVEL.step * Math.pow(10, (5.8 - 0.7 * Math.min(12, len)) / 20);
+
   return {
     set(v) { on = !!v; if (!on && ctx) { try { ctx.suspend(); } catch (e) { /* ignore */ } } },
     unlock() { revive(); ensure(); },
     asleep,
-    // the yarn moves one square: a soft wooden pluck that climbs as the yarn gets longer
+    // the yarn moves one square: a soft pluck that climbs as the yarn gets longer
     // (higher notes sound louder to our ears, so they play a little softer to stay even)
-    step(len) { const f = note(Math.min(12, len)), v = 0.5 * Math.sqrt(415 / f); tone({ f0: f, dur: 0.11, vol: v, type: 'triangle' }); tone({ f0: f * 2, dur: 0.05, vol: v * 0.24 }); },
+    // (Paw Pluck from the Sound Lab: a tiny thumb-piano note under a soft paw; stepLevel keeps
+    // low and high notes even, just like before)
+    step(len) { const f = note(Math.min(12, len)); lab(stepLevel(len), (v) => v.bell({ f: f * 2, vol: 0.2, parts: INST.kalimba, len: 0.18, attack: 0.004 })); },
     // the yarn rolls back a square
     back(len) { const f = note(Math.min(12, len)) * 0.75; tone({ f0: f, f1: f * 0.9, dur: 0.08, vol: 0.4 * Math.sqrt(415 / f), type: 'triangle' }); },
-    // a kitten gets her yarn: a tiny happy "mew"
-    mew(k = 0) { const f = 620 * Math.pow(2, (k % 4) / 12); tone({ f0: f, f1: f * 1.55, dur: 0.26, vol: 0.42, type: 'sine', vib: 14 }); tone({ f0: f * 1.5, f1: f * 1.2, t: 0.16, dur: 0.18, vol: 0.2 }); },
+    // a kitten gets her yarn: Collar Bell, a tiny bell jingle on her collar (a step higher for
+    // each kitten, as before)
+    mew(k = 0) { const p = Math.pow(2, (k % 4) / 12); lab(LEVEL.mew, (v) => [0, 0.06, 0.12].forEach((at, i) => v.bell({ at, f: [1318.51, 1479.98, 1318.51][i] * p, vol: 0.07, parts: INST.triangle, len: 0.45, wet: 0.3 }))); },
     // a tap on a kitten with no yarn yet
     hello() { tone({ f0: 880, f1: 1150, dur: 0.14, vol: 0.22, vib: 18 }); },
-    // a whole yarn rolls back up
-    snip() { noise({ dur: 0.16, vol: 0.32, f0: 2600, f1: 700 }); tone({ f0: 520, f1: 330, dur: 0.14, vol: 0.18, type: 'triangle' }); },
-    // every yarn joined but some squares are still bare
-    boop() { tone({ f0: 330, f1: 290, dur: 0.18, vol: 0.4, type: 'triangle' }); tone({ f0: 262, t: 0.12, dur: 0.2, vol: 0.32, type: 'triangle' }); },
-    // Mochi's hint
-    hint() { [0, 2, 4, 7].forEach((k, i) => tone({ f0: note(k + 5), t: i * 0.07, dur: 0.22, vol: 0.2 })); },
-    // a kitten in the win wave
-    cheer(k) { tone({ f0: note(5 + (k % 9)), dur: 0.16, vol: 0.28, type: 'triangle' }); },
+    // a whole yarn rolls back up: Spool Spin, a quick little wooden run going down
+    snip() { lab(LEVEL.snip, (v) => [note(9), note(7), note(5), note(3)].forEach((f, i) => v.bell({ at: i * 0.035, f, vol: 0.16 - i * 0.02, parts: INST.marimba, len: 0.3 }))); },
+    // every yarn joined but some squares are still bare: the house Soft Boop, a round little 'boop' going down
+    boop() { lab(LEVEL.boop, (v) => v.tone({ f: 620, to: 470, glide: 0.12, dur: 0.16, vol: 0.12, type: 'triangle', lp: 1800, attack: 0.01 })); },
+    // Mochi's hint: the house Bright Idea, two twinkles going up, 'ding-ding!'
+    hint() { lab(LEVEL.hint, (v) => { v.bell({ f: 1318.51, vol: 0.05, parts: INST.glock, wet: 0.3 }); v.bell({ at: 0.1, f: 1760, vol: 0.05, parts: INST.glock, wet: 0.3 }); }); },
+    // a kitten in the win wave: Heart Pings, a little thumb-piano note per heart, climbing kitten by kitten
+    cheer(k) { lab(LEVEL.cheer, (v) => v.bell({ f: note(5 + (k % 9)) * 2, vol: 0.14, parts: INST.kalimba, len: 0.6, wet: 0.3 })); },
     // the win: a happy run up and a soft purr underneath
     win() {
       [0, 2, 4, 5, 7, 10].forEach((k, i) => tone({ f0: note(k + 3), t: i * 0.09, dur: 0.32, vol: 0.27, type: 'triangle' }));
