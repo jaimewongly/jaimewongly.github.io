@@ -94,6 +94,8 @@ button { font: inherit; color: inherit; }
 .postmark svg { display: block; width: 100%; height: auto; }
 .postmark.on { opacity: .92; animation: thump .42s cubic-bezier(.2,.9,.4,1.25) forwards; }
 @keyframes thump { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-12deg) scale(1.7); } 55% { opacity: 1; transform: translate(-50%, -50%) rotate(-12deg) scale(.95); } 100% { opacity: .92; transform: translate(-50%, -50%) rotate(-12deg) scale(1); } }
+.postmark.on.lift { animation: lift-off .5s ease-in forwards; }
+@keyframes lift-off { from { opacity: .92; transform: translate(-50%, -50%) rotate(-12deg) scale(1); } to { opacity: 0; transform: translate(-50%, -80%) rotate(-4deg) scale(.6); } }
 .board-wrap.thud { animation: thud .3s ease-out; }
 @keyframes thud { 30% { transform: translateY(3px); } }
 
@@ -139,7 +141,13 @@ button { font: inherit; color: inherit; }
 @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-4px) rotate(2deg); } }
 .hint { margin: 0 0 10px; font-size: 14px; color: var(--soft); transition: opacity .3s; }
 .hint b { color: var(--ink); font-weight: 500; }
-.foot.won .hint { opacity: 0; }
+.hint.oops { color: #c8475a; }
+.hint.oops b { color: #b13a4d; font-weight: 600; }
+.hint.tip { color: var(--ink); }
+.hint.yay { color: var(--ok); }
+.hint.yay b { color: #2f7a4b; font-weight: 600; }
+.hint.pop { animation: say-in .3s ease-out; }
+@keyframes say-in { from { opacity: .2; transform: translateY(4px); } }
 
 /* ---------- modals ---------- */
 .modal { position: fixed; inset: 0; background: rgba(90, 60, 40, .28); display: grid; place-items: center; z-index: 20; padding: 14px; }

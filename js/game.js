@@ -83,6 +83,7 @@
     clueAt = Array(n * n).fill(-1);
     puz.clues.forEach(([r, c], i) => { clueAt[r * n + c] = i; });
     nudged = false; hideToast();
+    say(done ? WIN_LINE : parcels.length ? "Welcome back! Pick up where you left off." : HINT0, done ? "yay" : "");
     focus = Math.min(focus, n * n - 1);
     persist();
     layout();
@@ -294,6 +295,7 @@
     SND.wrap(ok);
     if (!ok && hints()) SND.boop();
     commit(before);
+    react("place", p);
   }
   function unwrapAt(x) {
     const i = parcels.findIndex(q => cellsOf(q).includes(x));
@@ -302,6 +304,7 @@
     parcels = parcels.filter((_, j) => j !== i);
     SND.unwrap();
     commit(before);
+    react("unwrap");
     return true;
   }
   function afterChange() {
@@ -310,13 +313,14 @@
     renderChrome();
     persist();
     if (A.won) { win(); return; }
-    if (A.full && !nudged) { nudged = true; toast(hints() ? "Every square is wrapped, but a pink parcel isn't right yet." : "Every square is wrapped, but a parcel isn't right yet. Each one needs exactly one stamp, matching its size."); }
+    if (A.full) { say(hints() ? "Every square is wrapped, but a <b>pink</b> parcel isn't right yet. Tap me for a clue!" : "Every square is wrapped, but a parcel isn't right yet. Each needs one stamp, matching its size.", "oops"); pose("think", 1800); }
   }
   function undo() {
     if (!hist.length || done) return;
     parcels = JSON.parse(hist.pop());
     SND.tap();
     afterChange();
+    react("undo");
   }
   function restart() {
     if (done || !parcels.length) return;
@@ -324,6 +328,7 @@
     parcels = [];
     SND.unwrap();
     afterChange();
+    react("restart");
   }
 
   // ---------- toast ----------
@@ -335,6 +340,58 @@
     clearTimeout(toastT); toastT = setTimeout(hideToast, ms);
   }
   function hideToast() { const t = $("toast"); t.classList.remove("show"); t.hidden = true; }
+  // ---------- Mabel's line: the hint under the sheet changes with what you do ----------
+  const HINT0 = "<b>Drag</b> to wrap a parcel. <b>Tap</b> one to unwrap it. Stuck? Tap Mabel.";
+  const WIN_LINE = "<b>All delivered!</b> Every parcel has its bow.";
+  function say(html, kind = "") {
+    const h = $("hint");
+    if (h.innerHTML === html && h.dataset.kind === kind) return;
+    h.innerHTML = html; h.dataset.kind = kind;
+    h.className = "hint" + (kind ? " " + kind : "");
+    if (!reduced()) { h.classList.remove("pop"); void h.offsetWidth; h.classList.add("pop"); }
+  }
+  // Mabel strikes a pose for a moment, then goes back to idle
+  let poseT = 0;
+  function pose(p, ms) {
+    if (done) return;
+    const m = $("mabel");
+    m.classList.remove("peek"); void m.offsetWidth; m.classList.add("peek");
+    m.innerHTML = ART.mouse(p);
+    clearTimeout(poseT);
+    poseT = setTimeout(() => { if (!done) m.innerHTML = ART.mouse("idle"); }, ms);
+  }
+  const num = k => ["no", "one", "two", "three", "four"][k] || String(k);
+  // why a parcel is wrong, in Mabel's words
+  function why(p) {
+    const { st } = check(p), a = p.h * p.w;
+    if (!st.length) return "That parcel has <b>no stamp</b>. Every parcel needs exactly one.";
+    if (st.length > 1) return `That parcel has <b>${num(st.length)} stamps</b>. Each one gets its own box!`;
+    const k = puz.clues[st[0]][2];
+    return `That's <b>${a} square${a === 1 ? "" : "s"}</b>, but its stamp says <b>${k}</b>. ${a < k ? "Make it bigger!" : "Make it smaller!"}`;
+  }
+  const CHEERS = ["Neatly wrapped!", "Perfect fit!", "Snug as a parcel!", "Ready to post!", "Lovely!"];
+  let cheerI = 0;
+  function progressLine() {
+    const right = parcels.filter(p => check(p).ok).length, total = puz.clues.length;
+    if (right * 2 === total || (right * 2 === total + 1 && total % 2)) return `Halfway there! <b>${right}</b> of ${total} parcels wrapped.`;
+    if (right === total - 1) return `Just <b>one</b> parcel to go!`;
+    return `${CHEERS[cheerI++ % CHEERS.length]} <b>${right}</b> of ${total} parcels wrapped.`;
+  }
+  // say something about the parcel just placed (p), or about the last action
+  function react(what, p) {
+    if (done) return;
+    if (what === "place") {
+      if (hints() && !check(p).ok) { say(why(p), "oops"); pose("think", 1800); return; }
+      if (hints() && A.stuck.size) {
+        const i = [...A.stuck][0];
+        say(`Hmm, that <b>${puz.clues[i][2]}</b> has no room left. Unwrap a neighbour to make space.`, "oops"); pose("think", 1800); return;
+      }
+      if (A.full) return; // afterChange says the full-sheet line
+      say(hints() ? progressLine() : `Wrapped! <b>${parcels.length}</b> parcel${parcels.length === 1 ? "" : "s"} so far.`);
+    } else if (what === "unwrap") say("Unwrapped. Try another shape for it.");
+    else if (what === "undo") say(parcels.length ? "Undone. Back one step." : HINT0);
+    else if (what === "restart") say("A fresh start. Wrap anywhere you like!");
+  }
   let soundHinted = false;
   document.addEventListener("visibilitychange", () => { if (!document.hidden) soundHinted = false; });
 
@@ -447,7 +504,7 @@
     const m = $("mabel");
     m.classList.remove("peek"); void m.offsetWidth; m.classList.add("peek");
     m.innerHTML = ART.mouse("think");
-    clearTimeout(hintT);
+    clearTimeout(hintT); clearTimeout(poseT);
     hintT = setTimeout(() => { m.innerHTML = ART.mouse("idle"); hintShow = null; if (puz) renderAll(); }, 3200);
     SND.hint();
     const A2 = analyze();
@@ -458,14 +515,14 @@
     if (bad >= 0) {
       const { st } = check(parcels[bad]);
       hintShow = { parcel: bad }; renderAll();
-      toast(st.length === 0 ? "This parcel has no stamp. Every parcel needs exactly one." : st.length > 1 ? "This parcel has more than one stamp. Each parcel holds just one." : `This parcel is ${parcels[bad].h * parcels[bad].w} squares, but its stamp says ${puz.clues[st[0]][2]}.`);
+      tip(st.length === 0 ? "This parcel has no stamp. Every parcel needs exactly one." : st.length > 1 ? "This parcel has more than one stamp. Each parcel holds just one." : `This parcel is ${parcels[bad].h * parcels[bad].w} squares, but its stamp says ${puz.clues[st[0]][2]}.`);
       return;
     }
     // 2: a right-sized parcel in the wrong spot
     const wrong = parcels.findIndex(p => { const { st } = check(p); return !same(p, solOf(st[0])); });
     if (wrong >= 0) {
       hintShow = { parcel: wrong }; renderAll();
-      toast("This parcel fits its stamp, but it won't work out here. Try another shape for it.");
+      tip("This parcel fits its stamp, but it won't work out here. Try another shape for it.");
       return;
     }
     // 3: the unwrapped stamp with the fewest ways to fit
@@ -487,8 +544,9 @@
     if (best < 0) return;
     hintShow = { clue: best }; renderAll();
     const k = puz.clues[best][2];
-    toast(k === 1 ? "A 1 is a parcel all by itself. Tap it to wrap it." : bestWays === 1 ? `This ${k} has only one way to fit. Can you find it?` : `Try this ${k} next. It only has ${bestWays} ways to fit.`);
+    tip(k === 1 ? "A 1 is a parcel all by itself. Tap it to wrap it." : bestWays === 1 ? `This ${k} has only one way to fit. Can you find it?` : `Try this ${k} next. It only has ${bestWays} ways to fit.`);
   }
+  const tip = msg => say(msg, "tip");
   $("mabel").addEventListener("click", giveHint);
 
   // ---------- the win ----------
@@ -498,7 +556,7 @@
     winTimers.forEach(clearTimeout); winTimers = [];
     bowSet = new Set();
     $("sky").innerHTML = "";
-    $("postmark").classList.remove("on");
+    $("postmark").classList.remove("on", "lift");
     $("postmark").innerHTML = "";
     $("controls").classList.remove("hide");
     $("foot").classList.remove("won");
@@ -519,9 +577,10 @@
     persist();
     renderChrome();
     showTime();
-    $("controls").classList.add("hide");
     $("foot").classList.add("won");
     $("tag").hidden = true;
+    clearTimeout(poseT);
+    say(WIN_LINE, "yay");
     hideToast();
     const m = $("mabel");
     m.innerHTML = ART.mouse("cheer", { happy: true }); m.classList.add("cheer");
@@ -590,6 +649,7 @@
   }
   function admire() {
     $("win").hidden = true;
+    $("postmark").classList.add("lift");
     $("controls").classList.remove("hide");
     $("foot").classList.remove("won");
     renderChrome();
@@ -649,7 +709,7 @@
       const [r, c, h, w] = st.drag;
       const x = P + (c + w) * C - C * 0.45, y = P + (r + h) * C - C * 0.5;
       svg += `<g transform="translate(${x},${y})"><path d="M0,0 L0,24 L6,18 L11,29 L15,27 L10,16 L18,16 Z" fill="#fff" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/></g>`;
-      svg += `<g transform="translate(${P + (c + w - 0.5) * C},${P + r * C + 4})"><rect x="-38" y="-2" width="76" height="24" rx="12" fill="${st.ok ? "#c9ecd9" : "#fffaf3"}" stroke="${st.ok ? "#3f9e62" : O}" stroke-width="2.2"/><text x="0" y="15" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="14" fill="${st.ok ? "#2f7a4b" : "#5a4636"}">${h} × ${w} = ${h * w}</text></g>`;
+      svg += `<g transform="translate(${Math.min(P + (c + w - 0.5) * C, W - 42)},${P + r * C + 4})"><rect x="-38" y="-2" width="76" height="24" rx="12" fill="${st.ok ? "#c9ecd9" : "#fffaf3"}" stroke="${st.ok ? "#3f9e62" : O}" stroke-width="2.2"/><text x="0" y="15" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="14" fill="${st.ok ? "#2f7a4b" : "#5a4636"}">${h} × ${w} = ${h * w}</text></g>`;
     }
     if (st.tap) {
       const [r, c] = st.tap, x = P + c * C + C * 0.5, y = P + r * C + C * 0.5;
