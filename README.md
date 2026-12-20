@@ -5,7 +5,7 @@ Slide the tiles, bump two matching friends together, and they grow into the next
 tiny fry grows into a guppy, then a goldfish, a clownfish... all the way up to a shimmering
 Rainbow Fish. Or switch to the bakery and grow a plain muffin into a birthday cupcake.
 
-**Play it here: https://jaimewongly.github.io/fins-and-frosting/**
+**Play it here: https://jaimewongly.github.io/double-bubble/**
 
 ## How to play
 
