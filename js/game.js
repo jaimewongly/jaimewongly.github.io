@@ -95,9 +95,10 @@
     const btn = $("endlessBtn");
     btn.classList.toggle("waiting", wait);
     const started = goodP(e.cur) && store.get("save-endless-" + level, null);
-    $("endlessTitle").textContent = wait ? "Stitching a new quilt…" : `∞ Endless ${L ? L.name : ""}${started ? ": carry on" : ""}`;
-    $("endlessSub").textContent = wait ? (level === "expert" || level === "master" ? "The trickiest ones can take a minute or two the first time" : "Just a moment")
-      : `A fresh puzzle every time${e.n ? ` · ${e.n} solved · best ${fmt(e.best)}` : ""}`;
+    $("endlessTitle").textContent = wait ? "Stitching a new quilt…" : `Play a new ${L ? L.name : ""} quilt`;
+    $("endlessSub").textContent = wait ? (level === "expert" || level === "master" ? "The trickiest ones can take a minute or two the first time" : "Just a moment") : "";
+    $("carryBtn").hidden = wait || !started;
+    $("eSolved").textContent = e.n || 0; $("eBest").textContent = e.best ? fmt(e.best) : "–";
     fill();
   }
   function openEndless(lv, fresh) {
@@ -121,6 +122,11 @@
 
   function renderMenu() {
     const done = progress();
+    const endless = store.get("mode", "levels") === "endless";
+    document.querySelectorAll("#modes .pm-card").forEach((b) => { const on = (b.dataset.m === "endless") === endless; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+    const eAll = Object.values(endlessAll()).reduce((a, e) => a + ((e && e.n) || 0), 0);
+    $("stLevels").textContent = `${Object.keys(done).length} ${T.progressWord}`;
+    $("stEndless").textContent = eAll ? `${eAll} ${T.progressWord}` : "Never runs out";
     const lv = $("levels");
     lv.innerHTML = "";
     LEVELS.forEach((L) => {
@@ -129,7 +135,9 @@
       const noGivens = list.every((p) => p.cages.every((c) => c.length > 2));
       const b = document.createElement("button");
       b.className = "level" + (L.key === level ? " on" : "");
-      b.innerHTML = `<span class="em">${L.em}</span><span class="nm">${L.name}</span><span class="df">${L.diff}</span><span class="pr">${n} / ${list.length} ${T.progressWord}</span>${noGivens ? `<span class="ng">${T.noGivens}</span>` : ""}`;
+      const en = E(L.key).n || 0;
+      b.innerHTML = `<span class="em">${L.em}</span><span class="nm">${L.name}</span><span class="df">${L.diff}</span><span class="pr">${endless ? `∞ ${en} ${T.progressWord}` : `${n} / ${list.length} ${T.progressWord}`}</span>${noGivens ? `<span class="ng">${T.noGivens}</span>` : ""}`;
+      b.setAttribute("aria-pressed", L.key === level);
       b.onclick = () => { level = L.key; store.set("level", level); renderMenu(); };
       lv.appendChild(b);
     });
@@ -147,6 +155,10 @@
       pk.appendChild(b);
     });
     $("soundBtnMenu").textContent = "Sound: " + (Sound.on ? "on" : "off");
+    const L = LEVELS.find((x) => x.key === level), list = window.PUZZLES[level] || [];
+    $("panelTitle").textContent = `${endless ? "∞ Endless" : "Levels"} · ${L ? L.name : ""}`;
+    $("panelCnt").textContent = endless ? "never runs out" : `${list.filter((_, i) => done[key(level, i)]).length} of ${list.length} ${T.progressWord}`;
+    pk.hidden = endless; $("endlessPanel").hidden = !endless;
     renderEndless();
   }
 
@@ -623,7 +635,9 @@
       if (cur.endless) { openEndless(cur.level, true); if (waitingFor) toMenu(); }
       else if (cur.idx + 1 < list.length) startPuzzle(cur.level, cur.idx + 1); else toMenu();
     };
-    $("endlessBtn").onclick = () => { if (waitingFor !== level) openEndless(level, false); };
+    $("endlessBtn").onclick = () => { if (waitingFor !== level) openEndless(level, true); };
+    $("carryBtn").onclick = () => openEndless(level, false);
+    document.querySelectorAll("#modes .pm-card").forEach((b) => b.onclick = () => { store.set("mode", b.dataset.m); renderMenu(); });
     const openHow = () => $("howOverlay").classList.remove("hidden");
     $("howBtn").onclick = openHow;
     $("helpBtn2").onclick = openHow;

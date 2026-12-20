@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧵</text></svg>" />
-  <link rel="stylesheet" href="css/style.css?v=20261221" />
+  <link rel="stylesheet" href="css/style.css?v=20261222" />
 </head>
 <body>
   <!-- ============ MENU ============ -->
@@ -36,9 +36,24 @@
       <p class="tag">Cozy Killer Sudoku, stitched one patch at a time</p>
     </header>
 
-    <nav class="levels" id="levels"></nav>
-    <button class="endless" id="endlessBtn"><span id="endlessTitle">∞ Endless</span><span class="sub" id="endlessSub">A fresh puzzle every time</span></button>
-    <section class="picker" id="picker"></section>
+    <!-- 1. how to play: two equal choices; 2. the fabric both use; 3. the chosen one's own panel -->
+    <p class="ask" id="askLbl">How do you want to play?</p>
+    <div class="pm-modes" id="modes" role="radiogroup" aria-labelledby="askLbl">
+      <button class="pm-card" role="radio" data-m="levels"><span class="nm">🔢 Levels</span><span class="ds">56 hand-checked quilts</span><span class="st" id="stLevels"></span></button>
+      <button class="pm-card" role="radio" data-m="endless"><span class="nm">∞ Endless</span><span class="ds">A new quilt every time</span><span class="st" id="stEndless"></span></button>
+    </div>
+    <p class="ask" id="fabricLbl">Fabric (difficulty)</p>
+    <nav class="levels" id="levels" aria-labelledby="fabricLbl"></nav>
+    <section class="panel" aria-labelledby="panelTitle">
+      <h2 class="panel-h"><span id="panelTitle"></span><span class="cnt" id="panelCnt"></span></h2>
+      <div class="picker" id="picker"></div>
+      <div id="endlessPanel" hidden>
+        <div class="stats"><div class="stat"><b id="eSolved">0</b><i>stitched</i></div><div class="stat"><b id="eBest">–</b><i>best time</i></div></div>
+        <button class="endless" id="endlessBtn"><span id="endlessTitle">Play a new quilt</span><span class="sub" id="endlessSub"></span></button>
+        <button class="carry" id="carryBtn" hidden>Carry on with the one you started</button>
+        <p class="panel-note">Every Endless quilt is brand new, with one answer you can reach by logic.</p>
+      </div>
+    </section>
 
     <footer class="menu-foot">
       <button class="ghost" id="howBtn">How to play</button>
@@ -121,11 +136,11 @@
 
   <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-  <script src="js/puzzles.js?v=20261221"></script>
-  <script src="js/gen.js?v=20261221"></script>
-  <script src="js/theme.js?v=20261221"></script>
-  <script src="js/art.js?v=20261221"></script>
-  <script src="js/sound.js?v=20261221"></script>
-  <script src="js/game.js?v=20261221"></script>
+  <script src="js/puzzles.js?v=20261222"></script>
+  <script src="js/gen.js?v=20261222"></script>
+  <script src="js/theme.js?v=20261222"></script>
+  <script src="js/art.js?v=20261222"></script>
+  <script src="js/sound.js?v=20261222"></script>
+  <script src="js/game.js?v=20261222"></script>
 </body>
 </html>
