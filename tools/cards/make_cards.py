@@ -14,6 +14,9 @@ Usage:
     python make_cards.py build            # writes out/<id>-tile.jpg and out/<id>-card.jpg
     python make_cards.py install ARCADE_DIR PORTFOLIO_DIR   # copies them under the real file names
 
+Portfolio-only cards (SPOOK!, Unity games, Elmo, early work): PORTFOLIO_ONLY lists the source in
+portfolio-src/, a tint and the portfolio file name; the whole source picture is the screen.
+
 Adding a game: take one 1200x720 capture into raw/<id>.jpg, add a SUBJECT, COLOR and NAMES line, run both commands.
 """
 import shutil
@@ -68,6 +71,21 @@ NAMES = {  # id: (arcade img name, portfolio images name)
     "music-shrine": ("music-shrine", "jukebox"),
     "lantern-festival": ("lantern-festival", "lanternfestival"),
     "big-top-meadow": ("big-top-meadow", "bigtopmeadow"),
+}
+
+# Portfolio-only cards (no arcade tile): the card's old picture, framed whole.
+# name: (source in portfolio-src/, backdrop tint from the game's own colours, portfolio file name)
+PORTFOLIO_ONLY = {
+    "spook":                ("spook.jpg",               "#c9b6e4", "spook.jpg"),               # zine's purple
+    "bearvania":            ("bearvania.png",           "#b8dca0", "bearvania.png"),           # cave grass
+    "in-love-with-a-ghost": ("inlovewithaghost.png",    "#b7c7e0", "inlovewithaghost.png"),    # town's navy shop
+    "elmo-portfolio":       ("elmo.jpg",                "#f4a39b", "elmo.jpg"),                # Elmo red
+    "elmo-future":          ("elmo2.png",               "#f4a39b", "elmo2.jpg"),               # old file was AVIF named .jpg
+    "music-shrine-classic": ("musicshrine-classic.jpg", "#e8c48a", "musicshrine-classic.jpg"), # candle glow
+    "flying-pig-racers":    ("flyingpigracers.png",     "#f7bfd0", "flyingpigracers.png"),     # the pig
+    "rocket-pilot":         ("rocketpilot.png",         "#f3b27a", "rocketpilot.png"),         # orange blocks
+    "laser-defender":       ("laserdefender.png",       "#b9a6ec", "laserdefender.png"),       # purple ships
+    "lets-go-fishing":      ("letsgofishing.jpg",       "#8fd0d8", "letsgofishing.jpg"),       # the lake
 }
 MASCOT = {"carrot-patch": "carrot-patch-bunny.png"}
 SCREEN_H = 0.86              # screen height as a share of the card height
@@ -152,16 +170,34 @@ def build():
     print("built", len(SUBJECT), "games into", out)
 
 
+def build_portfolio_only():
+    out = HERE / "out"
+    out.mkdir(exist_ok=True)
+    for name, (src, color, dest) in PORTFOLIO_ONLY.items():
+        im = Image.open(HERE / "portfolio-src" / src).convert("RGB")
+        card = framed(im, (0, 0, im.width, im.height), color, 800, 480)
+        if dest.endswith(".png"):
+            card.save(out / dest, optimize=True)
+        else:
+            card.save(out / dest, quality=86, optimize=True, progressive=True)
+    print("built", len(PORTFOLIO_ONLY), "portfolio-only cards")
+
+
 def install(arcade, portfolio):
     out = HERE / "out"
     for gid, (a, p) in NAMES.items():
         shutil.copyfile(out / f"{gid}-tile.jpg", Path(arcade) / "img" / f"{a}.jpg")
         shutil.copyfile(out / f"{gid}-card.jpg", Path(portfolio) / "images" / f"{p}.jpg")
         print(f"{gid:22s} -> arcade/img/{a}.jpg  portfolio/images/{p}.jpg")
+    for name, (src, color, dest) in PORTFOLIO_ONLY.items():
+        if (out / dest).exists():
+            shutil.copyfile(out / dest, Path(portfolio) / "images" / dest)
+            print(f"{name:22s} -> portfolio/images/{dest}")
 
 
 if __name__ == "__main__":
     if sys.argv[1] == "build":
         build()
+        build_portfolio_only()
     elif sys.argv[1] == "install":
         install(sys.argv[2], sys.argv[3])
