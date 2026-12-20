@@ -302,20 +302,35 @@
     }
     return out;
   }
-  // thin = how much of the full outline to keep (0.4 for the tiniest icons)
+  // thin = how much of the full outline to keep (0.4 for the tiniest icons). A tile whose outline was
+  // already lightened (data-ow, see weigh) is measured from its full outline, so the icons stay as they were.
   function mini(url, thin = 0.4) {
     let t = decodeURIComponent(url.slice(url.indexOf(",") + 1));
-    t = t.replace(/stroke-width="([\d.]+)"/g, (_, w) => `stroke-width="${(w * thin).toFixed(2)}"`).replace(/scale\(([\d.]+)\) translate\(-50 -50\)/, (_, z) => `scale(${(z * 1.12).toFixed(3)}) translate(-50 -50)`);
+    const ow = +((/data-ow="([\d.]+)"/.exec(t) || [])[1] || 1);
+    t = t.replace(/stroke-width="([\d.]+)"( stroke-linecap)?/g, (_, w, face) => `stroke-width="${(w * thin / (face ? (1 + ow) / 2 : ow)).toFixed(2)}"${face || ""}`).replace(/scale\(([\d.]+)\) translate\(-50 -50\)/, (_, z) => `scale(${(z * 1.12).toFixed(3)}) translate(-50 -50)`);
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(t);
   }
-  window.FF_FISH_ART = { mini, fish, CHAIN, kAt, bg };
+  // Outline weight per fish: the brown outline is the same width on every tile, so on the small, slim
+  // fish it looked heavy on a phone. Lighter there, and only a touch lighter on the Goldfish and the
+  // big fish. Only the brown outline changes: coloured fin edges, rays and sparkles stay as they are.
+  const WEIGHT = { "Tiny Fry": 0.64, "Guppy": 0.62, "Neon Tetra": 0.58, "Goldfish": 0.86, "Clownfish": 0.84 };
+  function weigh(url, w) {
+    if (w === 1) return url;
+    let t = decodeURIComponent(url.slice(url.indexOf(",") + 1));
+    // face lines (smiles, mouths: stroke-linecap right after the width) only half as much, so faces stay clear
+    t = t.replace(/stroke-width="([\d.]+)"( stroke-linecap)?/g, (_, sw, face) => `stroke-width="${(sw * (face ? (1 + w) / 2 : w)).toFixed(2)}"${face || ""}`)
+      .replace("<svg ", `<svg data-ow="${w}" `);
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(t);
+  }
+  const weightOf = (name) => WEIGHT[name] || 0.88;
+  window.FF_FISH_ART = { mini, fish, CHAIN, kAt, bg, weigh, weightOf };
 })();
 
 (function () {
   "use strict";
   const F = window.FF_FISH_ART, C = window.FF_CAKE_ART;
   window.FF_STICKERS = {
-    fish: F.CHAIN.map((name, i) => () => F.fish[name](F.kAt(i))),
+    fish: F.CHAIN.map((name, i) => () => F.weigh(F.fish[name](F.kAt(i)), F.weightOf(name))),
     cupcake: C.cupcake,
     mini: F.mini,
   };
