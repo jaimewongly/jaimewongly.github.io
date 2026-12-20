@@ -181,21 +181,21 @@
   const shadow = ell(50, 95, 26, 3.2, "rgba(0,0,0,.08)");
 
   const dog = {
-    // sable Sheltie: golden fur, white ruff and blaze, tipped ears, slim muzzle, fluffy tail
+    // Sheba, a tricolour Sheltie: dark chocolate fur, a white mane and blaze, a tan face, tipped ears, fluffy tail
     sheltie: (pose = "sit") => {
-      const FUR = "#e7a35a", WH = "#fffaf0";
+      const FUR = "#8e5f48", TAN = "#e9b27c", WH = "#fffaf0";
       const head = `M28 38 C28 22 39 14 50 14 C61 14 72 22 72 38 C72 48 64 58 50 62 C36 58 28 48 28 38 Z`;
-      const hi = inside(head, FUR, D(`M47 14 C47 24 44 32 41 40 C38 48 40 58 50 62 C60 58 62 48 59 40 C56 32 53 24 53 14 Z`, WH));
+      const hi = inside(head, FUR, D(`M20 31 C32 28.5 68 28.5 80 31 L80 70 L20 70 Z`, TAN) + D(`M47 14 C47 24 44 32 41 40 C38 48 40 58 50 62 C60 58 62 48 59 40 C56 32 53 24 53 14 Z`, WH));
       const ruff = `M33 46 C25 49 21 55 22 62 C23 69 28 71 31 75 C34 79 40 79 43 81 C47 83 53 83 57 81 C60 79 66 79 69 75 C72 71 77 69 78 62 C79 55 75 49 67 46 C60 55 40 55 33 46 Z`;
       const bd = `M37 62 C30 70 27 84 30 94 L70 94 C73 84 70 70 63 62 Z`, bi = inside(bd, FUR, D(`M40 62 C38 76 42 90 50 94 C58 90 62 76 60 62 Z`, WH));
       const earL = `M33 27 C30 20 29 14 31 8 C36 9 41 13 44 19 Z`, earR = `M67 27 C70 20 71 14 69 8 C64 9 59 13 56 19 Z`;
       // Sheltie ears are "tipped": the top folds over and down to the side
       const tipL = `M31.5 8 C28 9 25 12 23.5 16.5 C27 16 30.5 14.5 34 11.5 Z`, tipR = `M68.5 8 C72 9 75 12 76.5 16.5 C73 16 69.5 14.5 66 11.5 Z`;
-      return svg(shadow + P(`M66 88 C78 90 86 82 84 72 C82 78 76 82 68 82 Z`, FUR) + bi.g + paws(WH) +
+      return svg(shadow + P(`M66 88 C78 90 86 82 84 72 C82 78 76 82 68 82 Z`, FUR) + D(`M84 72 C84.5 76 83.5 79 81.5 81.5 C80 79.5 80.5 77 81 75 Z`, WH) + bi.g + paws(WH) +
         P(earL, FUR) + P(earR, FUR) + D(`M34.5 23 C33 18 33 15 34 12.5 C37 13.5 39.5 16 40.5 19.5 Z`, "#ffc2b0") + D(`M65.5 23 C67 18 67 15 66 12.5 C63 13.5 60.5 16 59.5 19.5 Z`, "#ffc2b0") +
-        P(tipL, "#d48d4a", 2.8) + P(tipR, "#d48d4a", 2.8) +
+        P(tipL, "#7d5340", 2.8) + P(tipR, "#7d5340", 2.8) +
         P(ruff, WH) + hi.g + eyes(41, 59, 37, pose) + cheek(36, 45, 4.4) + cheek(64, 45, 4.4) + nose(50, 49, 6.5) + wmouth(50, 54, 6), 100, 100, hi.defs + bi.defs); },
-    // tricolour Papillon: huge fringed butterfly ears, black side patches with tan eyebrow spots, white blaze
+    // Jessie, a tricolour Papillon: huge fringed butterfly ears, black side patches with tan eyebrow spots, white blaze
     papillon: (pose = "sit") => {
       const BK = "#5b4842", TAN = "#e8ad72", WH = "#fffaf0";
       const head = `M31 42 C31 28 40 21 50 21 C60 21 69 28 69 42 C69 52 61 60 50 62 C39 60 31 52 31 42 Z`;
@@ -206,7 +206,7 @@
       return svg(shadow + P(`M66 84 C78 82 86 72 84 60 C80 66 74 72 66 76 Z`, WH) + bi.g + paws(WH) +
         P(fringeL, "#fff1e0", 2.4) + P(fringeR, "#fff1e0", 2.4) + P(earL, BK) + P(earR, BK) + D(`M33 32 C26 28 19 24 13 16 C13 24 15 30 19 34 C24 36 29 35 33 32 Z`, "#ffc2b0") + D(`M67 32 C74 28 81 24 87 16 C87 24 85 30 81 34 C76 36 71 35 67 32 Z`, "#ffc2b0") +
         hi.g + ell(41.5, 32.5, 2.4, 1.8, TAN) + ell(58.5, 32.5, 2.4, 1.8, TAN) + eyes(42, 58, 39, pose, 3.2) + cheek(38, 49.5, 3.8) + cheek(62, 49.5, 3.8) + nose(50, 50, 5.6) + wmouth(50, 54.5, 5.4), 100, 100, hi.defs + bi.defs); },
-    // scruffy Shih Tzu x Peke: wide fluffy head with tufty edges, long caramel ears, a topknot bow,
+    // Oscar, a scruffy Shih Tzu x Peke: wide fluffy head with tufty edges, long caramel ears, a topknot bow,
     // a little dark mask and a jutting underbite chin (no teeth)
     shihpeke: (pose = "sit") => {
       const CR = "#f4e2c4", CA = "#c9996a", MASK = "#b98a66";
@@ -222,9 +222,9 @@
         P(`M45 52 C45.5 55.4 47.6 56.6 50 56.6 C52.4 56.6 54.5 55.4 55 52 C52.5 53 47.5 53 45 52 Z`, "#dcb894", 2.2) + L(`M45.5 50.2 Q50 48.4 54.5 50.2`, 2.2), 100, 100, hi.defs); },
   };
   const DOGS = [
-    { id: "sheltie", name: "Sheltie", perk: "Herder", perkText: "The green reel zone is a bit bigger." },
-    { id: "papillon", name: "Papillon", perk: "Big Ears", perkText: "Hears every nibble: an early wiggle before a bite." },
-    { id: "shihpeke", name: "Shih Tzu x Peke", perk: "Lucky Mop", perkText: "Rare fish bite a little more often." },
+    { id: "sheltie", name: "Sheba", breed: "Sheltie", perk: "Herder", perkText: "The green reel zone is a bit bigger." },
+    { id: "papillon", name: "Jessie", breed: "Papillon", perk: "Big Ears", perkText: "Hears every nibble: an early wiggle before a bite." },
+    { id: "shihpeke", name: "Oscar", breed: "Shih Tzu × Peke", perk: "Lucky Mop", perkText: "Rare fish bite a little more often." },
   ];
 
   // ---------------- boat, bobber, rod (side view) ----------------

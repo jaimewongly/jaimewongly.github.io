@@ -410,7 +410,7 @@
     for (const d of A.DOGS) {
       const b = document.createElement("button"); b.className = "pet" + (d.id === picked ? " sel" : ""); b.dataset.id = d.id;
       b.setAttribute("aria-pressed", d.id === picked);
-      b.innerHTML = `<img src="${dogUrl(d.id, d.id === picked ? "happy" : "sit")}" alt=""><b>${d.name}</b><span class="perk">${d.perk}</span><div class="ptxt">${d.perkText}</div>`;
+      b.innerHTML = `<img src="${dogUrl(d.id, d.id === picked ? "happy" : "sit")}" alt=""><b>${d.name}<small>${d.breed}</small></b><span class="perk">${d.perk}</span><div class="ptxt">${d.perkText}</div>`;
       b.addEventListener("click", () => { picked = d.id; SND.unlock(); SND.play("yip", d.id);
         box.querySelectorAll(".pet").forEach((p) => { const on = p.dataset.id === picked; p.classList.toggle("sel", on); p.setAttribute("aria-pressed", on); p.querySelector("img").src = dogUrl(p.dataset.id, on ? "happy" : "sit"); }); });
       box.appendChild(b);

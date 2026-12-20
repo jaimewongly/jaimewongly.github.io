@@ -72,7 +72,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .pet { background: #fff; border: 3px solid var(--o); border-radius: 18px; padding: 6px 4px 8px; text-align: center; box-shadow: 0 3px 0 var(--shadow); }
 .pet img { width: 100%; max-width: 110px; display: block; margin: 0 auto; }
-.pet b { display: block; font-size: 14.5px; line-height: 1.15; min-height: 2.3em; display: flex; align-items: center; justify-content: center; }
+.pet b { display: flex; flex-direction: column; font-size: 17px; line-height: 1.1; min-height: 2.5em; align-items: center; justify-content: center; }
+.pet b small { font-size: 12px; font-weight: 500; opacity: .85; }
 .pet .perk { display: inline-block; font-size: 12px; font-weight: 600; border: 2px solid var(--o); border-radius: 99px; padding: 0 7px; background: #ffe7c4; margin-top: 3px; }
 .pet .ptxt { font-size: 12px; line-height: 1.25; margin-top: 4px; }
 .pet.sel { background: #fff1d0; border-width: 4px; padding: 5px 3px 7px; transform: translateY(-3px); box-shadow: 0 6px 0 var(--shadow); }

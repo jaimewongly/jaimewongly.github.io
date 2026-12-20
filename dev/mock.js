@@ -32,7 +32,7 @@
   <p class="sub">A remake of Jaime's Unity game, in the house style: flat retro chibi, one warm-brown #7a4e32 outline, dot eyes, pink cheeks, flat fills. The fish follow Double Bubble's construction (lens body, fins tucked behind, patterns clipped inside the outline).</p>
   <h2>The boat pets <small>pick one on the dock; each has a small perk and reacts to every catch</small></h2><div class="row">`;
   for (const d of A.DOGS) {
-    h += `<div class="card dog"><img src="${A.dog[d.id]("sit")}"><div class="t"><b>${d.name}</b><span class="chip" style="background:#ffe7c4">${d.perk}</span><br>${d.perkText}
+    h += `<div class="card dog"><img src="${A.dog[d.id]("sit")}"><div class="t"><b>${d.name} <span style="font-size:13px;font-weight:normal">the ${d.breed}</span></b><span class="chip" style="background:#ffe7c4">${d.perk}</span><br>${d.perkText}
       <div style="display:flex;gap:2px;margin-top:6px"><img src="${A.dog[d.id]("happy")}" style="width:62px"><img src="${A.dog[d.id]("sad")}" style="width:62px"></div><span style="font-size:11px">happy (a catch) &nbsp;·&nbsp; sad (it got away)</span></div></div>`;
   }
   h += `</div><h2>The fish <small>12 to collect, lake and river species, four rarities</small></h2><div class="fishes">`;
@@ -82,5 +82,5 @@
     <li><b>Caught!</b> A card with its name, size in cm, rarity, and "New!" the first time. It joins your <b>fish tank</b>, where everything you've caught swims around, and the <b>Fishdex</b> (silhouettes for the ones still to find, your biggest of each).</li></ol>
     <p>Desktop: Space or mouse button. Phone: hold the big button or anywhere on the lake. Soft Web Audio sounds (plop, reel clicks, splash, a little jingle, a happy "yip"), with a mute button. Progress saves on the device.</p>
     <h2>Palette</h2><div class="sw">${sw.map(([n, c]) => `<div><i style="background:${c}"></i>${n}<br>${c}</div>`).join("")}</div>
-    <h2>Open questions for Jaime</h2><ul><li>Do the dogs have names to show instead of breeds?</li><li>The Shih Tzu × Peke's colours are a guess (cream with caramel ears and a darker muzzle). A photo would help.</li><li>Is the Oarfish OK as a lake legend, even though it's really a deep-sea fish?</li></ul>`;
+    <h2>Open questions for Jaime</h2><ul><li>Oscar's colours are a guess (cream with caramel ears and a darker muzzle). A photo would help.</li><li>Is the Oarfish OK as a lake legend, even though it's really a deep-sea fish?</li></ul>`;
 })();

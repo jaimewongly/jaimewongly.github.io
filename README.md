@@ -28,9 +28,9 @@ Keys: Space / Enter to cast, hook and reel · T fish tank · P swap pet · M sou
 
 | Pet | Perk |
 | --- | --- |
-| Sheltie | **Herder:** the green reel zone is a bit bigger. |
-| Papillon | **Big Ears:** hears a bite coming and gives an early "?" warning. |
-| Shih Tzu × Peke | **Lucky Mop:** rare and legendary fish bite more often. |
+| Sheba, a tricolour Sheltie | **Herder:** the green reel zone is a bit bigger. |
+| Jessie, a tricolour Papillon | **Big Ears:** hears a bite coming and gives an early "?" warning. |
+| Oscar, a scruffy Shih Tzu × Peke | **Lucky Mop:** rare and legendary fish bite more often. |
 
 ## Fish
 
