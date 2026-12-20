@@ -315,5 +315,8 @@
     if (list[pose]) return dir + list[pose];
     return dogCache[id + pose] || (dogCache[id + pose] = dog[id](pose));
   }
-  window.LGF_ART = { fish, SPECIES, RARITY, dog, DOGS, dogImage, boat, bobber, bone, DECOR, O, CH, sparkle, svg, P, D, L, dot, ell, inside };
+  // a soft fish shadow (any species): what you see swimming before you hook it
+  const shade = () => svg(D(`M24 22 C34 8 60 5 78 9 C90 12 97 17 98 22 C97 27 90 32 78 35 C60 39 34 36 24 22 Z M26 22 C19 14 11 8 3 6 C6 13 7 18 6 22 C7 26 6 31 3 38 C11 36 19 30 26 22 Z`, "#1f4a63") +
+    D(`M52 8 C56 2 64 1 70 7 Z`, "#1f4a63"), 100, 44);
+  window.LGF_ART = { fish, SPECIES, RARITY, dog, DOGS, shade, dogImage, boat, bobber, bone, DECOR, O, CH, sparkle, svg, P, D, L, dot, ell, inside };
 })();

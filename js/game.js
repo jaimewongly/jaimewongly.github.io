@@ -74,6 +74,7 @@
     N.rodI = el("path", { stroke: "#d9a36b", "stroke-width": 2.6 * Math.max(0.8, s * 0.9), "stroke-linecap": "round", fill: "none" }, stage);
     N.line = el("path", { stroke: O, "stroke-opacity": 0.7, "stroke-width": 1.3, fill: "none" }, stage);
     N.ripples = el("g", {}, stage);
+    N.aim = el("ellipse", { rx: 16 * s, ry: 5 * s, fill: "none", stroke: "#fff", "stroke-width": 2.4, "stroke-dasharray": "5 4", opacity: 0 }, stage);
     N.bobber = el("image", { href: memo("bobber", A.bobber), width: 18 * s, height: 24 * s }, stage);
     N.boat = el("image", { href: memo("boat", A.boat), x: bx, y: by, width: bw, height: 70 * k }, stage);
     N.bubble = el("g", { opacity: 0 }, stage);
@@ -114,36 +115,63 @@
     toast(TIME_TOAST[timeNow()]);
     if (state === "idle") idlePanel();
   }
-  const ambOpacity = () => { for (const a of amb) a.node.setAttribute("opacity", timeNow() === "night" ? 0.2 : 0.3); };
+  const ambOpacity = () => { for (const a of amb) a.base = timeNow() === "night" ? 0.2 : 0.27; };
 
-  // ---------------- ambient fish swimming in the lake ----------------
+  // ---------------- fish shadows in the lake ----------------
+  // You can't tell the species from a shadow, but you can see its size: small ones stay near the boat,
+  // big (rarer) ones keep to the far water. Cast next to one and that's the fish that comes to nibble.
+  const SHADE_H = [24, 31, 40, 52], SHADE_AR = 100 / 44;
+  const shadeUrl = () => memo("shade", A.shade);
+  const shadeBox = (tier) => { const h = SHADE_H[tier] * L.s; return { w: h * SHADE_AR, h }; };
+  const castX = (u) => L.minX + (L.maxX - L.minX) * u;
+  // how likely each size is at distance u (0 near, 1 far); the Shih Tzu x Peke is a lucky charm
+  function tierWeights(u) {
+    const w = [0.74 - 0.6 * u, 0.3 - 0.06 * u, 0.05 + 0.27 * u, 0.008 + 0.1 * u * u];
+    if (save.dog === "shihpeke") { w[2] *= 1.45; w[3] *= 1.6; }
+    return w;
+  }
+  function drawTier(u) {
+    const w = tierWeights(u); let r = Math.random() * w.reduce((a, b) => a + b, 0), t = 0;
+    while (t < 3 && r > w[t]) { r -= w[t]; t++; }
+    return t;
+  }
   let amb = [];
-  function fishBox(id, h) { return { w: h * (ASPECT[id] || 1), h }; }
-  function newAmb(a, first) {
-    const pool = A.SPECIES.filter((s) => !s.junk && s.rarity < 3);
-    const sp = pool[Math.floor(Math.random() * pool.length)];
-    const dir = Math.random() < 0.5 ? 1 : -1, b = fishBox(sp.id, rand(46, 70) * L.s);
-    const top = L.sy + 34 * L.s, bot = L.H - 40;
-    Object.assign(a, { id: sp.id, dir, w: b.w, h: b.h, y: rand(top, Math.max(top + 10, bot - b.h)), sp: rand(14, 30) * L.s, ph: rand(0, 6) });
-    a.x = first ? rand(0, L.W) : dir > 0 ? -a.w - rand(0, 200) : L.W + rand(0, 200);
-    a.node.setAttribute("href", fishUrl(sp.id));
-    a.node.setAttribute("width", a.w); a.node.setAttribute("height", a.h);
+  function newAmb(a) {
+    const u = clamp(a.home + rand(-0.06, 0.06), 0, 1);
+    a.tier = drawTier(u); const b = shadeBox(a.tier);
+    Object.assign(a, { u, w: b.w, h: b.h, range: rand(40, 90) * L.s, sp: rand(0.18, 0.34), ph: rand(0, 6), dy: rand(-22, 18) * L.s, taken: false, fade: 0 });
+    a.node.setAttribute("href", shadeUrl()); a.node.setAttribute("width", a.w); a.node.setAttribute("height", a.h);
   }
   function buildAmbient() {
     amb = [];
-    const n = L.W > 900 ? 5 : 3;
-    for (let i = 0; i < n; i++) { const a = { node: el("image", { opacity: 0.3 }, N.amb) }; newAmb(a, true); amb.push(a); }
+    const n = L.W > 900 ? 7 : 5;
+    for (let i = 0; i < n; i++) { const a = { node: el("image", { opacity: 0 }, N.amb), home: (i + rand(0.15, 0.85)) / n }; newAmb(a); a.fade = 1; amb.push(a); }
     ambOpacity();
+  }
+  // each shadow wanders back and forth around its own patch of water, near the depth a hook reaches there
+  function ambPos(a, t) {
+    const x = castX(a.u) - a.w / 2 + (RM ? 0 : Math.sin(t * a.sp + a.ph) * a.range);
+    const y = hookY(a.u) - a.h / 2 + a.dy + (RM ? 0 : Math.sin(t * 1.3 + a.ph) * 3);
+    return { x, y, dir: RM || Math.cos(t * a.sp + a.ph) >= 0 ? 1 : -1 };
   }
   function moveAmbient(dt, t) {
     for (const a of amb) {
-      a.x += a.dir * a.sp * dt;
-      if ((a.dir > 0 && a.x > L.W + 20) || (a.dir < 0 && a.x < -a.w - 20)) newAmb(a);
-      const y = a.y + (RM ? 0 : Math.sin(t * 1.3 + a.ph) * 3);
-      a.node.setAttribute("x", a.x); a.node.setAttribute("y", y);
-      a.node.setAttribute("transform", a.dir < 0 ? `translate(${2 * a.x + a.w} 0) scale(-1 1)` : "");
+      if (a.taken) { a.node.setAttribute("opacity", 0); continue; }
+      a.fade = Math.min(1, a.fade + dt / 1.6);
+      const p = ambPos(a, t);
+      a.node.setAttribute("opacity", a.base * a.fade); a.node.setAttribute("x", p.x); a.node.setAttribute("y", p.y);
+      a.node.setAttribute("transform", p.dir < 0 ? `translate(${2 * p.x + a.w} 0) scale(-1 1)` : "");
     }
   }
+  // the bobber lands: the nearest shadow (if one is close enough) is the fish that comes over
+  function claimShadow(x) {
+    let best = null, bd = 150 * L.s;
+    for (const a of amb) { if (a.taken) continue; const p = ambPos(a, now), d = Math.abs(p.x + a.w / 2 - x); if (d < bd) { bd = d; best = a; } }
+    if (best) best.taken = true;
+    return best;
+  }
+  function releaseShadows() { for (const a of amb) if (a.taken) newAmb(a); }
+  function fishBox(id, h) { return { w: h * (ASPECT[id] || 1), h }; }
 
   // ---------------- state ----------------
   let state = "idle", pose = "sit", poseUntil = 0, hop = 0, holding = false, now = 0;
@@ -186,44 +214,43 @@
   }
   function toIdle() {
     const after = state === "result" || state === "reel" || state === "bite" || state === "wait";
-    state = "idle"; holding = false; bubble("!", false);
+    state = "idle"; holding = false; bubble("!", false); N.aim.setAttribute("opacity", 0);
+    if (after) releaseShadows();
     if (after) afterCast();
     idlePanel();
   }
   function idlePanel() {
-    panel("Ready to fish!", save.req ? `${dogName()} wants a ${SP[save.req.id].name}!` : `${TIME_NAME[timeNow()]} · farther out, rarer fish`, "Hold to cast", "");
+    panel("Ready to fish!", save.req ? `${dogName()} wants a ${SP[save.req.id].name}!` : `${TIME_NAME[timeNow()]} · big shadows swim far out`, "Hold to cast", "");
   }
 
   // ---------------- casting ----------------
   function startCharge() {
     state = "charge"; cast.pT = 0; cast.power = 0;
-    panel("Casting...", "Let go to throw!", "Let go to cast!", "power");
+    panel("Casting...", "Let go over a shadow!", "Let go to cast!", "power");
   }
   function doCast() {
     const u = cast.power;
     cast.u = 0.04 + 0.96 * u; cast.x = L.minX + (L.maxX - L.minX) * cast.u; cast.hookY = hookY(cast.u);
-    cast.t = 0; state = "cast"; SND.play("whoosh");
+    cast.t = 0; state = "cast"; SND.play("whoosh"); N.aim.setAttribute("opacity", 0);
     panel("Whee!", "", "...", "");
   }
   function landed() {
     SND.play("plop"); ripple(cast.x, 3);
     state = "wait"; save.casts++; save.sinceReq++; if (save.req) save.req.left--; store();
-    const sp = pickSpecies(cast.u);
+    // the nearest shadow swims over; with none nearby, one comes in from deeper water
+    const sh = claimShadow(cast.x), tier = sh ? sh.tier : drawTier(cast.u), sp = pickSpecies(tier);
     wait.start = now; wait.bite = now + rand(2.2, 5.4); wait.ear = wait.bite - 0.85; wait.earDone = save.dog !== "papillon";
     wait.nibbles = []; const nn = Math.floor(rand(1, 3.99));
     for (let i = 0; i < nn; i++) wait.nibbles.push(rand(wait.start + 0.7, wait.bite - 0.45));
     wait.nibbles.sort((a, b) => a - b);
-    const b = fishBox(sp.id, (sp.junk ? 60 : 66 + sp.rarity * 5) * L.s);
-    wait.fish = { sp, w: b.w, h: b.h, x0: Math.max(-b.w, cast.x - 230 * L.s - b.w), y: cast.hookY - b.h * 0.5 };
-    N.hooked.setAttribute("href", fishUrl(sp.id)); N.hooked.setAttribute("width", b.w); N.hooked.setAttribute("height", b.h);
+    const b = shadeBox(tier), from = sh ? ambPos(sh, now) : null;
+    wait.fish = { sp, tier, w: b.w, h: b.h, y: cast.hookY - b.h * 0.5, shade: true,
+      x0: from ? from.x : Math.max(-b.w, cast.x - 230 * L.s - b.w), y0: from ? from.y : cast.hookY - b.h * 0.5 + 30 * L.s };
+    N.hooked.setAttribute("href", shadeUrl()); N.hooked.setAttribute("width", b.w); N.hooked.setAttribute("height", b.h);
     panel("Waiting for a nibble...", "Tap when it dips under!", "Hook it!", "");
   }
-  // rarer fish swim farther out; the Shih Tzu x Peke is a lucky charm
-  function pickSpecies(u) {
-    const w = [0.62 - 0.34 * u, 0.27, 0.09 + 0.17 * u, 0.02 + 0.05 * u];
-    if (save.dog === "shihpeke") { w[2] *= 1.45; w[3] *= 1.6; }
-    let r = Math.random() * w.reduce((a, b) => a + b, 0), rar = 0;
-    while (rar < 3 && r > w[rar]) { r -= w[rar]; rar++; }
+  // which fish a shadow of this size turns out to be
+  function pickSpecies(rar) {
     // some fish keep their own hours (the Oarfish only rises at night); a dog's request is a little luckier
     const t = timeNow(), pool = A.SPECIES.filter((s) => s.rarity === rar && (!s.only || s.only === t));
     const ww = pool.map((s) => (s.junk ? 0.55 : 1) * (s.best === t ? 2.4 : 1) * (save.req && save.req.id === s.id ? 1.8 : 1));
@@ -239,13 +266,17 @@
   }
   function scared(msg) {
     toast(msg); SND.play("lost"); setPose("sad", 1.8);
-    fleeing = { x: wait.fish ? fishX() : 0, y: wait.fish ? wait.fish.y : 0, vx: -260 * L.s, o: 0.7 };
+    fleeing = { x: wait.fish ? fishX() : 0, y: wait.fish ? fishY() : 0, vx: -260 * L.s, o: 0.45 };
     toIdle();
   }
 
   // ---------------- reeling ----------------
   function hookIt() {
-    const sp = wait.fish.sp;
+    const sp = wait.fish.sp, f = wait.fish;
+    // the shadow turns out to be...
+    const b = fishBox(sp.id, (sp.junk ? 60 : 66 + sp.rarity * 5) * L.s);
+    Object.assign(f, { w: b.w, h: b.h, y: cast.hookY - b.h * 0.5, shade: false });
+    N.hooked.setAttribute("href", fishUrl(sp.id)); N.hooked.setAttribute("width", b.w); N.hooked.setAttribute("height", b.h);
     SND.play("hook"); bubble("!", false); hop = 1;
     state = "reel"; holding = false;
     const rar = sp.junk ? 0 : sp.rarity;
@@ -309,9 +340,10 @@
   const fishX = () => {
     const f = wait.fish; if (!f) return 0;
     if (state === "reel" || state === "result") return cast.x - f.w * 0.86 + (reel.p - 0.5) * 140 * L.s;
-    const q = clamp((now - wait.start) / Math.max(0.1, wait.bite - wait.start), 0, 1), e = 1 - Math.pow(1 - q, 2.2);
-    return f.x0 + (cast.x - f.w * 0.86 - f.x0) * e;
+    return f.x0 + (cast.x - f.w * 0.86 - f.x0) * approach();
   };
+  const approach = () => { const q = clamp((now - wait.start) / Math.max(0.1, wait.bite - wait.start - 0.6), 0, 1); return 1 - Math.pow(1 - q, 2.2); };
+  const fishY = () => { const f = wait.fish; return state === "wait" || state === "bite" ? f.y0 + (f.y - f.y0) * approach() : f.y; };
 
   // ---------------- input ----------------
   const anyOverlay = () => [...document.querySelectorAll(".overlay")].some((o) => !o.hidden);
@@ -426,13 +458,15 @@
     // the fish on (or near) the hook, and the line down to it
     const f = wait.fish;
     if (f && (state === "wait" || state === "bite" || state === "reel")) {
-      const fx = fishX(), wob = RM ? 0 : Math.sin(t * (state === "reel" ? 14 : 4)) * (state === "reel" ? 3 : 1.5);
-      const vis = state === "wait" ? 0.55 : 1;
-      N.hooked.setAttribute("opacity", vis); N.hooked.setAttribute("x", fx); N.hooked.setAttribute("y", f.y + wob);
+      const fx = fishX(), fy = fishY(), wob = RM ? 0 : Math.sin(t * (state === "reel" ? 14 : 4)) * (state === "reel" ? 3 : 1.5);
+      // a shadow while it nibbles (a touch darker than the others, so you can see which one came), the real fish once hooked
+      N.hooked.setAttribute("opacity", f.shade ? (timeNow() === "night" ? 0.32 : 0.42) : 1); N.hooked.setAttribute("x", fx); N.hooked.setAttribute("y", fy + wob);
       const rot = state === "reel" ? (reel.dir < 0 ? -10 : 10) : 0;
-      N.hooked.setAttribute("transform", `rotate(${rot} ${fx + f.w / 2} ${f.y + f.h / 2})`);
-      const mx = state === "reel" ? fx + f.w * 0.86 : cast.x;
-      N.under.setAttribute("d", `M${bxp} ${byp + 4 + dip} L${mx} ${f.y + f.h * 0.5 + wob}`);
+      // swimming over from the right, it faces left until it turns to the bait
+      const back = f.shade && f.x0 > cast.x - f.w * 0.86 && approach() < 0.8;
+      N.hooked.setAttribute("transform", back ? `translate(${2 * fx + f.w} 0) scale(-1 1)` : `rotate(${rot} ${fx + f.w / 2} ${fy + f.h / 2})`);
+      if (state === "reel") N.under.setAttribute("d", `M${bxp} ${byp + 4 + dip} L${fx + f.w * 0.86} ${fy + f.h * 0.5 + wob}`);
+      else N.under.setAttribute("d", `M${bxp} ${byp + 4 + dip} L${cast.x} ${cast.hookY}`);
     } else if (leaping && f) {
       leaping.t += 0.016;
       const q = clamp(leaping.t / 0.55, 0, 1), x = leaping.x0 + (L.dx + L.ds * 0.6 - leaping.x0) * q, y = leaping.y0 + (L.dy - 20 * L.s - leaping.y0) * q - Math.sin(q * Math.PI) * 70 * L.s;
@@ -456,6 +490,7 @@
     if (state === "charge") {
       cast.pT += dt; cast.power = 0.5 - 0.5 * Math.cos(cast.pT * Math.PI * 2 / 1.5);
       power.querySelector(".fill").style.width = cast.power * 100 + "%";
+      N.aim.setAttribute("cx", castX(0.04 + 0.96 * cast.power)); N.aim.setAttribute("cy", L.sy + 3); N.aim.setAttribute("opacity", 0.9);
     } else if (state === "cast") { cast.t += dt; if (cast.t >= 0.7) landed(); }
     else if (state === "wait") {
       for (const n of wait.nibbles) if (now >= n && now - dt < n) SND.play("nibble");
