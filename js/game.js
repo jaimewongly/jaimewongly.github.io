@@ -324,7 +324,7 @@
     renderAll();
     const finish = () => { sweeping = false; then(); };
     if (reduced()) {
-      SND.dawn(0.1);
+      SND.win(0.1);
       cells.forEach((c, i) => c.classList.add("dawn"));
       setTimeout(finish, 250);
       return;
@@ -332,14 +332,14 @@
     const STEP = Math.max(55, 520 / n), NIGHT = 480;
     const star = `<span class="tstar"><svg viewBox="0 0 40 40">${ART.star(20, 20, 16)}</svg></span>`;
     let last = 0;
-    SND.dusk();
+    SND.win();
     cells.forEach((c, i) => {
       const r = Math.floor(i / n), col = i % n, at = (col + r * 0.6) * STEP;
       last = Math.max(last, at);
       setTimeout(() => {
         c.classList.add("nt");
         c.innerHTML = grid[i] === 0 ? ART.sun("sleepy") : ART.moon("happy");
-        if ((r * 3 + col * 5) % 4 === 0) { c.insertAdjacentHTML("beforeend", star); SND.star(); }
+        if ((r * 3 + col * 5) % 4 === 0) c.insertAdjacentHTML("beforeend", star);
       }, at);
       setTimeout(() => {
         c.classList.remove("nt");
@@ -348,7 +348,6 @@
       }, at + NIGHT);
     });
     $("mascot").classList.add("cheer");
-    setTimeout(() => SND.dawn(), last + NIGHT * 0.6);
     setTimeout(finish, last + NIGHT + 350);
   }
 
