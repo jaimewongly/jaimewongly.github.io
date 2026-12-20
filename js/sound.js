@@ -101,10 +101,20 @@ window.SND = (() => {
       }
     },
     // the little train: soft chuffs and one toot
-    chuff(t = 0, beats = 10) {
-      for (let i = 0; i < beats; i++) noise({ t: t + i * 0.2, dur: 0.12, from: 900, to: 500, vol: i % 2 ? 0.035 : 0.05, q: 0.6 });
-      tone({ f0: 740, dur: 0.32, vol: 0.05, type: "triangle", t: t + 0.05, vib: 0.01 });
-      tone({ f0: 932, dur: 0.32, vol: 0.04, type: "triangle", t: t + 0.05, vib: 0.01 });
+    chuff(t = 0, beats = 10, gap = 0.2, whistle = true) {
+      for (let i = 0; i < beats; i++) noise({ t: t + i * (gap + (whistle ? 0 : i * 0.03)), dur: 0.12, from: 900, to: 500, vol: i % 2 ? 0.035 : 0.05, q: 0.6 });
+      if (whistle) {
+        tone({ f0: 740, dur: 0.32, vol: 0.05, type: "triangle", t: t + 0.05, vib: 0.01 });
+        tone({ f0: 932, dur: 0.32, vol: 0.04, type: "triangle", t: t + 0.05, vib: 0.01 });
+      }
+    },
+    // parked: a little two-note toot and a hiss of steam
+    toot(t = 0) {
+      tone({ f0: 740, dur: 0.2, vol: 0.05, type: "triangle", t, vib: 0.01 });
+      tone({ f0: 932, dur: 0.2, vol: 0.04, type: "triangle", t, vib: 0.01 });
+      tone({ f0: 740, dur: 0.42, vol: 0.05, type: "triangle", t: t + 0.26, vib: 0.012 });
+      tone({ f0: 932, dur: 0.42, vol: 0.04, type: "triangle", t: t + 0.26, vib: 0.012 });
+      noise({ t: t + 0.1, dur: 0.5, from: 3000, to: 1800, vol: 0.025, q: 0.5 });
     },
     // popcorn pops
     pops(t = 0, k = 7) { for (let i = 0; i < k; i++) noise({ t: t + i * 0.07 + Math.random() * 0.04, dur: 0.04, from: 2600, to: 1800, vol: 0.06, q: 2 }); },

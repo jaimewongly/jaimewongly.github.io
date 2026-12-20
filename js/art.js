@@ -345,7 +345,7 @@ window.ART = (() => {
   };
 
   // the whole train: wagons listed back to front, engine at the right. Returns an SVG string.
-  const PARADE = ["seal", "candy", "popcorn", "bear", "balloons"];
+  const PARADE = ["candy", "popcorn", "bear", "balloons"];
   const train = (cargo = PARADE, o = {}) => {
     const sides = [TEAL, PINK, RED, TEAL, PINK];
     const W = cargo.length * 64 + 80;

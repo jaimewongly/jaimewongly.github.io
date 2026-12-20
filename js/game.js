@@ -405,7 +405,7 @@
   function later(fn, ms) { winTimers.push(setTimeout(fn, ms)); }
   function clearFx() {
     winTimers.forEach(clearTimeout); winTimers = [];
-    $("fx").innerHTML = ""; $("lane").innerHTML = "";
+    $("fx").innerHTML = ""; $("lane").innerHTML = ""; $("lane").classList.remove("parked"); parked = null;
     $("controls").classList.remove("hide");
     $("pip").classList.remove("cheer");
     $("pip").innerHTML = ART.seal({ mood: "idle" });
@@ -427,7 +427,7 @@
     $("win-best").textContent = isBest ? (prev ? `★ new best (was ${fmt(prev)})` : "★ your first time here!") : `best ${fmt(prev)}`;
     $("win-bear").innerHTML = ART.bear();
     $("pip").innerHTML = ART.seal({ mood: "happy" });
-    if (reduced()) { later(showCard, 500); return; }
+    if (reduced()) { const tr = makeTrain(); parkTrain(tr, false); later(showCard, 300); return; }
     $("pip").classList.add("cheer");
     burst();
     SND.pops(0.05);
@@ -436,8 +436,15 @@
     later(runTrain, 450);
   }
   function showCard() {
-    $("controls").classList.remove("hide");
+    if (!parked) $("controls").classList.remove("hide");
     $("win").hidden = false;
+    // lift the card if it would sit on top of the parked train
+    const card = $("win").querySelector(".wincard"), run = $("lane").firstChild;
+    card.style.top = "";
+    if (run) {
+      const c = card.getBoundingClientRect(), r = run.getBoundingClientRect(), hit = c.bottom - (r.top + 4);
+      if (hit > 0) card.style.top = `${-Math.min(hit, Math.max(0, c.top - 8))}px`;
+    }
     $("next-btn").focus();
   }
   function burst() {
@@ -459,28 +466,66 @@
     void ox; void oy;
   }
   let runRaf = 0;
-  function runTrain() {
+  // build the train in the lane, sized so its parking spot stays clear of Pip
+  function makeTrain() {
     const lane = $("lane"), vw = document.documentElement.clientWidth;
     const units = ART.PARADE.length * 64 + 86;
-    const tw = Math.min(560, Math.max(360, vw * 0.9)), th = tw * 86 / units;
-    lane.innerHTML = `<div class="runner" style="width:${tw}px;height:${th}px">${ART.train()}</div>`;
+    let tw = Math.min(440, Math.max(300, vw * 0.9));
+    lane.innerHTML = `<div class="runner">${ART.train()}</div>`;
     const runner = lane.firstChild, svg = runner.firstChild;
-    svg.setAttribute("width", tw); svg.setAttribute("height", th);
+    const size = () => { const th = tw * 86 / units; runner.style.width = tw + "px"; runner.style.height = th + "px"; svg.setAttribute("width", tw); svg.setAttribute("height", th); };
+    size();
+    const pip = $("pip").getBoundingClientRect(), rr = runner.getBoundingClientRect();
+    const lo = pip.top < rr.bottom && pip.bottom > rr.top ? pip.right + 8 : 6;
+    if (tw > vw - 6 - lo) { tw = vw - 6 - lo; size(); }
     // keep the whole train on screen when the lane sits low on a short window
     const over = runner.getBoundingClientRect().bottom - (window.innerHeight - 6);
     if (over > 0) runner.style.top = `${-6 - over}px`;
-    const laneLeft = lane.getBoundingClientRect().left;
-    const dur = 3000, t0 = performance.now(), from = -tw - 10, to = vw + 10;
-    const tentCells = cells.map((el, i) => grid[i] === T ? el : null).filter(Boolean).map(el => ({ el, x: el.getBoundingClientRect().left + el.offsetWidth / 2, waved: false }));
-    SND.chuff(0, 14);
+    return { lane, runner, tw, vw, laneLeft: lane.getBoundingClientRect().left, parkX: Math.max(lo, (vw - tw) / 2) };
+  }
+  const placeTrain = (tr, x) => { tr.runner.style.transform = `translateX(${x - tr.laneLeft}px)`; };
+  let parked = null;
+  // after "Admire it": the parked train toots and chugs off, then the buttons come back
+  function driveOff() {
+    const tr = parked; parked = null;
+    if (!tr) return;
+    const done = () => { tr.lane.innerHTML = ""; tr.lane.classList.remove("parked"); $("controls").classList.remove("hide"); };
+    if (reduced()) { done(); return; }
+    tr.runner.classList.remove("toot", "parked");
+    SND.toot(); SND.chuff(0.3, 7, 0.26, false);
+    const t0 = performance.now(), d = 2200, to = tr.vw + 10;
     const step = t => {
-      const p = Math.min(1, (t - t0) / dur);
-      const x = from + (to - from) * p;
-      runner.style.transform = `translateX(${x - laneLeft}px)`;
-      const front = x + tw;
-      tentCells.forEach(c => { if (!c.waved && front >= c.x) { c.waved = true; c.el.classList.add("wave"); } });
-      if (p < 1) runRaf = requestAnimationFrame(step);
-      else { lane.innerHTML = ""; later(showCard, 150); later(() => cells.forEach(el => el.classList.remove("wave")), 2600); }
+      const p = Math.min(1, (t - t0) / d);
+      placeTrain(tr, tr.parkX + (to - tr.parkX) * p * p);
+      if (p < 1) runRaf = requestAnimationFrame(step); else done();
+    };
+    runRaf = requestAnimationFrame(step);
+  }
+  function parkTrain(tr, toot = true) {
+    parked = tr;
+    placeTrain(tr, tr.parkX);
+    tr.lane.classList.add("parked"); tr.runner.classList.add("parked");
+    if (toot) { tr.runner.classList.add("toot"); SND.toot(); }
+  }
+  // the win parade: chug slowly across, loop back round, then park on screen with a toot
+  function runTrain() {
+    const tr = makeTrain(), { tw, vw } = tr;
+    const from = -tw - 10, to = vw + 10;
+    const d1 = Math.min(6400, Math.max(4400, (vw + tw) / 0.26)), d2 = 2800, gap = 500;
+    const tentCells = cells.map((el, i) => grid[i] === T ? el : null).filter(Boolean).map(el => ({ el, x: el.getBoundingClientRect().left + el.offsetWidth / 2, waved: false }));
+    SND.chuff(0, Math.round(d1 / 300), 0.3);
+    SND.chuff((d1 + gap) / 1000, 8, 0.34, false);
+    const ease = p => 1 - Math.pow(1 - p, 3), t0 = performance.now();
+    const step = t => {
+      const e = t - t0;
+      if (e < d1) {
+        const x = from + (to - from) * (e / d1);
+        placeTrain(tr, x);
+        tentCells.forEach(c => { if (!c.waved && x + tw >= c.x) { c.waved = true; c.el.classList.add("wave"); } });
+      } else if (e < d1 + gap) placeTrain(tr, to);
+      else if (e < d1 + gap + d2) placeTrain(tr, from + (tr.parkX - from) * ease((e - d1 - gap) / d2));
+      else { parkTrain(tr); later(showCard, 450); later(() => cells.forEach(el => el.classList.remove("wave")), 600); return; }
+      runRaf = requestAnimationFrame(step);
     };
     runRaf = requestAnimationFrame(step);
   }
@@ -491,6 +536,7 @@
   function closeModal(m) {
     m.hidden = true;
     if (m.id === "help" && !S.seenHelp) { S.seenHelp = true; save(); }
+    if (m.id === "win") driveOff();
     setRunning(true);
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
@@ -543,9 +589,9 @@
   $("new-btn").addEventListener("click", () => { clearFx(); setRunning(false); loadGame(n, diff, nextUnsolved(n, diff, idx)); });
   $("help-btn").addEventListener("click", () => openModal($("help")));
   $("settings-btn").addEventListener("click", () => openModal($("settings")));
-  $("admire-btn").addEventListener("click", () => { $("win").hidden = true; });
+  $("admire-btn").addEventListener("click", () => { $("win").hidden = true; driveOff(); });
   $("next-btn").addEventListener("click", () => { $("win").hidden = true; clearFx(); loadGame(n, diff, nextUnsolved(n, diff, idx)); });
-  $("win").addEventListener("click", e => { if (e.target === $("win")) $("win").hidden = true; });
+  $("win").addEventListener("click", e => { if (e.target === $("win")) { $("win").hidden = true; driveOff(); } });
 
   function frame() {
     const w = document.documentElement.clientWidth;

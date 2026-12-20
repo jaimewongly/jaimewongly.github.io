@@ -101,6 +101,11 @@ button { font: inherit; color: inherit; }
 .lane .runner { position: absolute; left: 0; top: -6px; will-change: transform; }
 .lane .runner svg { display: block; animation: chug .2s ease-in-out infinite alternate; }
 .lane .runner .steam { animation: steam .6s ease-out infinite; transform-box: fill-box; }
+.lane.parked { z-index: 25; }
+.lane .runner.parked svg { animation-duration: .7s; }
+.lane .runner.parked .steam { animation-duration: 1.6s; }
+.lane .runner.toot .steam { animation: toot-puff .55s ease-out 2, steam 1.6s ease-out 1.1s infinite; transform-origin: 70% 100%; }
+@keyframes toot-puff { 0% { transform: scale(.7); opacity: .5; } 60% { transform: scale(1.35) translateY(-4px); opacity: 1; } 100% { transform: scale(1.1); } }
 @keyframes chug { from { transform: translateY(0); } to { transform: translateY(-2px); } }
 @keyframes steam { 0% { opacity: .6; transform: translate(4px, 3px) scale(.9); } 100% { opacity: 1; transform: translate(-3px, -2px) scale(1.05); } }
 
@@ -151,7 +156,7 @@ button { font: inherit; color: inherit; }
 .toggle input:focus-visible + .knob { box-shadow: 0 0 0 3px #5ccbc0; }
 
 .win { background: rgba(90, 60, 40, .18); }
-.wincard { width: 290px; background: #fff6e0; border: 3px solid var(--o); border-radius: 20px; padding: 14px 16px; text-align: center; position: relative; box-shadow: 0 5px 0 #e3cdb4;
+.wincard { width: 290px; top: 0; background: #fff6e0; border: 3px solid var(--o); border-radius: 20px; padding: 14px 16px; text-align: center; position: relative; box-shadow: 0 5px 0 #e3cdb4;
   -webkit-mask: radial-gradient(circle 12px at 0 62%, #0000 98%, #000) left/51% 100% no-repeat, radial-gradient(circle 12px at 100% 62%, #0000 98%, #000) right/51% 100% no-repeat;
   mask: radial-gradient(circle 12px at 0 62%, #0000 98%, #000) left/51% 100% no-repeat, radial-gradient(circle 12px at 100% 62%, #0000 98%, #000) right/51% 100% no-repeat;
   animation: card-in .35s ease-out; }
