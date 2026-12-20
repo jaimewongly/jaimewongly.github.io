@@ -72,49 +72,15 @@ window.ART = (() => {
   }
 
   // ---------- Tumble the raccoon ----------
-  const BODY = "M70 128 C62 134 54 140 48 152 C44 160 48 168 56 166 C60 165 62 162 64 158 C62 176 60 192 64 206 C62 214 62 224 72 226 C82 228 88 224 92 218 C96 214 104 214 108 218 C112 224 118 228 128 226 C138 224 138 214 136 206 C140 192 138 176 136 158 C138 162 140 165 144 166 C152 168 156 160 152 152 C146 140 138 134 130 128 Z";
-  const TAIL = "M128 206 C152 216 180 206 188 182 C194 162 188 142 174 138 C166 148 164 164 158 176 C150 190 140 192 128 190 Z";
-  // Bold rings and a dark tip, each drawn as a band between the tail's two edges, so they sit inside
-  // the outline by construction (no clip path that a browser could lose).
-  const TAIL_RINGS = "M164.1 206.7 L168.1 204.9 L171.8 202.8 L175.3 200.3 L178.5 197.4 L157 177.6 L155.5 179.8 L153.9 182 L152.1 184 L150 185.8 Z" +
-    "M186.8 185.2 L188.3 181.1 L189.3 176.9 L190 172.6 L190.3 168.3 L164.4 158.9 L163.5 161.5 L162.7 164.1 L161.8 166.6 L160.9 169.2 Z" +
-    "M188.4 153.7 L186.3 148.6 L183.2 144 L179 140.3 L174 138 L172 140.8 L170.2 143.8 L168.7 147 L167.4 150.2 Z";
-  const HEAD = "M40 98 C36 78 42 62 52 52 C47 40 49 27 60 23 C71 20 79 28 83 38 C94 35 106 35 117 38 C121 28 129 20 140 23 C151 27 153 40 148 52 C158 62 164 78 160 98 C156 124 132 138 100 138 C68 138 44 124 40 98 Z";
-  const MASK = "M50 94 C52 80 68 74 84 82 C91 86 96 88 100 88 C104 88 109 86 116 82 C132 74 148 80 150 94 C151 104 142 111 130 110 C119 109 110 103 100 103 C90 103 81 109 70 110 C58 111 49 104 50 94 Z";
+  // Now on the shared mascot body (js/mascots.js). Same call as before: tumble(mood, o), mood "idle" | "happy" |
+  // "worried". Happy is the ta-da pose. He holds a striped sock in his paw (o.basket is kept for old calls);
+  // o.sockHat (the win) swaps that for one of the board's socks worn as a hat. Same 224 x 256 frame as before.
   function tumble(mood = "idle", o = {}) {
-    const basketOn = o.basket !== false && !o.sockHat;
-    let eyes;
-    if (mood === "happy") eyes = `<path d="M70 95 Q77 87 84 95 M116 95 Q123 87 130 95" fill="none" stroke="${P.cream}" stroke-width="3.8" stroke-linecap="round"/>`;
-    else eyes = `<circle cx="77" cy="93" r="6" fill="${P.cream}"/><circle cx="123" cy="93" r="6" fill="${P.cream}"/><circle cx="77.6" cy="93.6" r="4.4" fill="${O}"/><circle cx="123.6" cy="93.6" r="4.4" fill="${O}"/>`;
-    if (mood === "worried") eyes += `<path d="M66 74 L82 70 M134 74 L118 70" fill="none" ${s(3)}/>`;
-    const mouth = mood === "worried" ? `<ellipse cx="100" cy="122" rx="3.6" ry="4.2" fill="${O}"/>`
-      : `<path d="M91 118 Q95.5 123 100 118 Q104.5 123 109 118" fill="none" ${s(3)}/>`;
-    const sockHat = o.sockHat ? `<g transform="translate(66 -10) rotate(-12) scale(1.5)">${sock(20, 20, 40, { pair: PAIRS[7], mood: "happy" })}</g>` : "";
-    const basket = basketOn ? `<g class="basket"><g transform="translate(62 131) rotate(-14)">${sock(20, 20, 40, { pair: PAIRS[1], mood: "happy", flip: true })}</g><g transform="translate(102 127) rotate(14)">${sock(20, 20, 40, { pair: PAIRS[6], mood: "happy" })}</g>
-      <path d="M58 160 H142 L134 198 H66 Z" fill="${P.basket}" ${s(4)}/>
-      <path d="M62 176 H138 M64 188 H136" stroke="${P.basketDark}" stroke-width="4"/>
-      <path d="M54 154 H146 C150 154 150 164 146 164 H54 C50 164 50 154 54 154 Z" fill="${P.basketDark}" ${s(4)}/>
-      <path d="M44 156 C42 150 48 146 56 148 C62 150 62 160 56 163 C50 165 45 162 44 156 Z M156 156 C158 150 152 146 144 148 C138 150 138 160 144 163 C150 165 155 162 156 156 Z" fill="${P.furDark}" ${s(3.4)}/></g>` : "";
-    return `<svg viewBox="-12 -18 224 256" xmlns="http://www.w3.org/2000/svg" class="tumble">
-  <ellipse cx="100" cy="230" rx="62" ry="8" fill="rgba(0,0,0,.08)"/>
-  <g class="tail"><path d="${TAIL}" fill="${P.fur}"/>
-   <path d="${TAIL_RINGS}" fill="${P.mask}"/>
-   <path d="${TAIL}" fill="none" ${s(4.6)}/></g>
-  <path d="${BODY}" fill="${P.fur}" ${s(5)}/>
-  <path d="M84 150 C88 176 112 176 116 150 C112 145 88 145 84 150 Z" fill="${P.cream}"/>
-  <path d="M64 206 C62 214 62 224 72 226 C82 228 88 224 92 218 C88 210 78 205 64 206 Z M136 206 C138 214 138 224 128 226 C118 228 112 224 108 218 C112 210 122 205 136 206 Z" fill="${P.furDark}"/>
-  <path d="M48 152 C44 160 48 168 56 166 C60 165 62 162 64 158 C60 154 54 151 48 152 Z M152 152 C156 160 152 168 144 166 C140 165 138 162 136 158 C140 154 146 151 152 152 Z" fill="${P.furDark}"/>
-  <path d="${HEAD}" fill="${P.fur}" ${s(5)}/>
-  <path d="M57 46 C54 38 56 31 62 30 C68 30 72 35 74 41 Z M143 46 C146 38 144 31 138 30 C132 30 128 35 126 41 Z" fill="${P.mask}"/>
-  <path d="M78 76 C84 68 94 68 98 74 C92 74 86 76 78 76 Z M122 76 C116 68 106 68 102 74 C108 74 114 76 122 76 Z" fill="${P.cream}"/>
-  <path d="${MASK}" fill="${P.mask}"/>
-  <path d="M80 118 C80 106 90 102 100 102 C110 102 120 106 120 118 C120 128 110 134 100 134 C90 134 80 128 80 118 Z" fill="${P.cream}"/>
-  ${eyes}
-  <ellipse cx="58" cy="116" rx="9" ry="5.6" fill="${CH}"/><ellipse cx="142" cy="116" rx="9" ry="5.6" fill="${CH}"/>
-  <path d="M94 108 C94 105 106 105 106 108 C106 112 102 114 100 114 C98 114 94 112 94 108 Z" fill="${O}"/>
-  ${mouth}${basket}
-  ${sockHat}
-</svg>`;
+    const hat = o.sockHat ? `<g transform="translate(64 6) rotate(-12) scale(1.6)">${sock(20, 20, 40, { pair: PAIRS[7], mood: "happy" })}</g>` : "";
+    return MASCOTS.build(MASCOTS.A.tumble, mood === "happy" ? "tada" : "idle", {
+      mood: mood === "happy" || mood === "worried" ? mood : "idle", vb: "-12 -4 224 256",
+      attrs: 'class="tumble"', noItem: !!o.sockHat, hatExtra: hat,
+    });
   }
 
   // ---------- board ----------
