@@ -19,6 +19,7 @@
 
   /* ---------- a puzzle: its pairs, who's a kitten and who's a ball, and the answer ---------- */
   function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  const TUX = Art.FURS.findIndex((f) => f.tux), TUX_YARN = Art.YARN.findIndex((y) => y[0] === 'Sky');
   function makePuzzle(n, puzzle, solution) {
     const ends = [];
     for (let i = 0; i < n * n; i++) { const c = E.LETTERS.indexOf(puzzle[i]); if (c >= 0) (ends[c] = ends[c] || []).push(i); }
@@ -27,7 +28,8 @@
     ends.forEach(([a, b], c) => {
       const flip = (h >>> c) & 1;
       ball[c] = flip ? b : a; kit[c] = flip ? a : b;
-      fur[c] = (c + (h >>> 13)) % Art.FURS.length;
+      // the tuxedo kitten (the last fur) always holds the Sky yarn; every other colour gets one of the other four
+      fur[c] = c === TUX_YARN ? TUX : (c + (h >>> 13)) % TUX;
       // the answer's path for this colour, from the ball to the kitten
       const L = E.LETTERS[c], P = [ball[c]], seen = new Set(P);
       while (P[P.length - 1] !== kit[c]) {
