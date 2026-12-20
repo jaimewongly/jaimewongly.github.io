@@ -176,10 +176,13 @@ window.ART = (() => {
       : `<circle cx="39.6" cy="36.4" r="3.8" fill="${O}"/><circle cx="60.4" cy="36.4" r="3.8" fill="${O}"/><circle cx="40.8" cy="35" r="1.1" fill="#fff"/><circle cx="61.6" cy="35" r="1.1" fill="#fff"/>`;
     return svg(
       `<ellipse cx="50" cy="95" rx="26" ry="4" fill="#000" opacity=".08"/>` +
-      g(`<path d="M37 86 C30 88 24 94 28 96.4 C32 97.6 38 94 42 90Z M63 86 C70 88 76 94 72 96.4 C68 97.6 62 94 58 90Z" fill="${SEAL}"/>`, 3.2) +
-      g(`<path d="M50 14 C67 14 77 26 76 42 C75.4 52 71 57 72.6 67 C75 82 67 93 50 93 C33 93 25 82 27.4 67 C29 57 24.6 52 24 42 C23 26 33 14 50 14Z" fill="${SEAL}"/>`, 3.6) +
+      // one silhouette like the bear: flippers grow out of the body inside a single outline
+      union([
+        "M37 84 C30 88 24 94 28 96.4 C32 97.6 38 94 44 89Z", "M63 84 C70 88 76 94 72 96.4 C68 97.6 62 94 56 89Z",
+        "M50 14 C67 14 77 26 76 42 C75.4 52 71 57 72.6 67 C75 82 67 93 50 93 C33 93 25 82 27.4 67 C29 57 24.6 52 24 42 C23 26 33 14 50 14Z",
+        "M31 56 C21 60 16 68 19 71 C22 73.6 29 70 33 65Z", "M69 56 C79 60 84 68 81 71 C78 73.6 71 70 67 65Z",
+      ], SEAL) +
       `<ellipse cx="50" cy="73" rx="15" ry="16" fill="${SEAL_BELLY}"/>` +
-      g(`<path d="M30 58 C21 60 16 68 19 71 C22 73.6 29 69 32 64Z M70 58 C79 60 84 68 81 71 C78 73.6 71 69 68 64Z" fill="${SEAL}"/>`, 3.2) +
       `<ellipse cx="44.2" cy="47.6" rx="6.6" ry="5.4" fill="${SEAL_BELLY}"/><ellipse cx="55.8" cy="47.6" rx="6.6" ry="5.4" fill="${SEAL_BELLY}"/>` +
       `<circle cx="41" cy="47" r="1" fill="${O}"/><circle cx="44" cy="50" r="1" fill="${O}"/><circle cx="59" cy="47" r="1" fill="${O}"/><circle cx="56" cy="50" r="1" fill="${O}"/>` +
       `<path d="M45.6 42.6 Q50 40.6 54.4 42.6 Q53 46.4 50 46.8 Q47 46.4 45.6 42.6Z" fill="${O}"/>` +
@@ -218,6 +221,17 @@ window.ART = (() => {
       `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}" fill="none" stroke="${O}" stroke-width="${BW}"/>`;
   };
 
+  // the neck ruffle, pleated: a flat deeper stripe in every fold
+  const ruffle = (c, cx = 48, cy = 60.5, rx = 24, ry = 8.4, k = 12) => {
+    const d = ruffPath(cx, cy, rx, ry, k, 1.22), deep = c === YELLOW ? "#f2b43a" : c;
+    let folds = "";
+    for (let i = 0; i < k; i++) {
+      const t = (i / k) * Math.PI * 2, P = (a, r) => `${f(cx + rx * r * Math.cos(a))} ${f(cy + ry * r * Math.sin(a))}`;
+      folds += `M${P(t - 0.11, 0.5)} L${P(t + 0.11, 0.5)} L${P(t + 0.2, 0.99)} L${P(t - 0.2, 0.99)}Z `;
+    }
+    return g(`<path d="${d}" fill="${c}"/>`, BW) + `<path d="${folds}" fill="${deep}"/>` +
+      g(`<path d="${d}" fill="none"/>`, BW);
+  };
   // bear({ hat: "cone" | "jester", ruff: colour, mood: "happy" | "idle" })
   const bear = (o = {}) => {
     const hat = o.hat || "jester", ruffC = o.ruff || YELLOW, mood = o.mood || "happy";
@@ -246,10 +260,10 @@ window.ART = (() => {
       g(`<path d="M43.6 49.6 Q45.8 52.2 48 49.6 Q50.2 52.2 52.4 49.6" fill="none"/>`, 2.8) +
       g(`<circle cx="48" cy="43.4" r="4.2" fill="${RED}"/>`, BW) + `<circle cx="46.6" cy="42.1" r="1.1" fill="#fff" opacity=".8"/>`;
     const hatArt = hat === "jester"
-      ? g(`<path d="M48 20 C46 9 42 1 34 -1 C31 -1.4 30 1.4 32.4 2.6 C37 6 38.4 14 37.4 21Z" fill="${TEAL}"/>` +
+      ? `<g transform="translate(0 -3.2)">` + g(`<path d="M48 20 C46 9 42 1 34 -1 C31 -1.4 30 1.4 32.4 2.6 C37 6 38.4 14 37.4 21Z" fill="${TEAL}"/>` +
           `<path d="M48 20 C50 9 54 1 62 -1 C65 -1.4 66 1.4 63.6 2.6 C59 6 57.6 14 58.6 21Z" fill="${RED}"/>` +
           `<path d="M34 25 C33 21 34 18.6 37 18.4 C44 17.2 52 17.2 59 18.4 C62 18.6 63 21 62 25 C53 23 43 23 34 25Z" fill="${YELLOW}"/>`, BW) +
-        g(`<circle cx="31.4" cy="-0.6" r="3.6" fill="${YELLOW}"/><circle cx="64.6" cy="-0.6" r="3.6" fill="${YELLOW}"/>`, BW)
+        g(`<circle cx="31.4" cy="-0.6" r="3.6" fill="${YELLOW}"/><circle cx="64.6" cy="-0.6" r="3.6" fill="${YELLOW}"/>`, BW) + `</g>`
       : `<g transform="rotate(8 50 18)">` + g(`<path d="M38.6 19.6 L50 -3 L61.4 19.6 Q50 23 38.6 19.6Z" fill="${YELLOW}"/>`, BW) +
         `<circle cx="46.4" cy="12.4" r="1.9" fill="${RED}"/><circle cx="54" cy="14.4" r="1.9" fill="${TEAL}"/><circle cx="50.4" cy="5.4" r="1.6" fill="${PINK}"/>` +
         g(`<circle cx="50" cy="-4.4" r="4.2" fill="${RED}"/>`, BW) + `</g>`;
@@ -260,9 +274,9 @@ window.ART = (() => {
       `<ellipse cx="48" cy="82" rx="12" ry="11" fill="${BEAR_IN}"/>` +
       `<ellipse cx="31" cy="95" rx="4.4" ry="4.8" fill="${BEAR_IN}"/><ellipse cx="65" cy="95" rx="4.4" ry="4.8" fill="${BEAR_IN}"/>` +
       `<ellipse cx="24.4" cy="85" rx="3.4" ry="2.6" fill="${BEAR_IN}"/><ellipse cx="88.6" cy="76.6" rx="3.6" ry="2.6" fill="${BEAR_IN}"/>` +
-      g(`<path d="${ruffPath(48, 60.5, 24, 8.4, 12, 1.22)}" fill="${ruffC}"/>`, BW) +
+      ruffle(ruffC) +
       ears + head + face + hatArt,
-      "pc bear " + mood, hat === "jester" ? "0 -10 104 118" : "0 -12 104 120");
+      "pc bear " + mood, hat === "jester" ? "0 -13 104 121" : "0 -12 104 120");
   };
 
   // ---------- the win parade: a little circus train ----------
