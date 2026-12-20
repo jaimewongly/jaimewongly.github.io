@@ -200,7 +200,7 @@
     if (top > found()) {
       settings.foundLevel = top;
       renderCollection(top);
-      if (top >= 3 && top < WIN_LEVEL) toast(`${theme().newWord}: ${tileFor(theme(), top).name}!`, top);
+      if (top >= 3 && top < WIN_LEVEL) { toast(`${theme().newWord}: ${tileFor(theme(), top).name}!`, top); sound("friend"); }
     }
   }
   function renderCollection(fresh) {
@@ -332,25 +332,11 @@
         o.connect(g).connect(actx.destination);
         o.start(t + start); o.stop(t + start + dur + 0.02);
       };
-      // Merge: a soft, round "bloop" for fish and a soft "pop" for cupcakes, through a gentle
-      // low-pass filter with a slow-ish attack. It rises a little with the tile level but stays quiet.
-      const softMerge = (lv) => {
-        const fish = settings.theme !== "cupcake";
-        const step = Math.pow(2, Math.min(lv, 14) / 14); // about one octave over the whole chain
-        const o = actx.createOscillator(), g = actx.createGain(), lp = actx.createBiquadFilter();
-        lp.type = "lowpass"; lp.frequency.value = fish ? 1400 : 2200; lp.Q.value = 0.4;
-        o.type = fish ? "sine" : "triangle";
-        const f = (fish ? 190 : 420) * step, dur = fish ? 0.16 : 0.09;
-        o.frequency.setValueAtTime(f, t);
-        o.frequency.exponentialRampToValueAtTime(fish ? f * 1.45 : f * 0.72, t + dur * 0.8);
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(fish ? 0.055 : 0.045, t + (fish ? 0.03 : 0.012));
-        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-        o.connect(lp).connect(g).connect(actx.destination);
-        o.start(t); o.stop(t + dur + 0.03);
-      };
       if (kind === "slide") blip(260, 0, 0.06, "triangle", 0.05);
-      else if (kind === "merge") softMerge(level);
+      // merges and new friends: the sounds Jaime picked in the Sound Lab (js/sounds.js);
+      // merges rise one note of a major scale per tile level
+      else if (kind === "merge") FF_SOUNDS.play(actx, settings.theme === "cupcake" ? "cupcakeMerge" : "fishMerge", level);
+      else if (kind === "friend") FF_SOUNDS.play(actx, "newFriend");
       else if (kind === "undo") blip(400, 0, 0.08, "triangle", 0.06);
       else if (kind === "win") [523, 659, 784, 1047].forEach((f, i) => blip(f, i * 0.11, 0.22, "triangle", 0.12));
       else if (kind === "lose") [392, 330, 262].forEach((f, i) => blip(f, i * 0.14, 0.2, "sine", 0.09));
