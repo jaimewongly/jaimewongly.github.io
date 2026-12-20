@@ -129,17 +129,21 @@ window.ARCADE_GAMES = [
       };
     },
   },
-
-  // ---------- coming soon ----------
   {
-    id: "noon-and-moon", name: "Noon & Moon", url: "/sun-and-moon/" /* check the real repo name at launch */, art: "sunmoon",
-    blurb: "Balance suns and moons on the grid.", color: "#ffe08a", tags: ["puzzle"], soon: true,
+    id: "noon-and-moon", name: "Noon & Moon", url: "/noon-and-moon/", img: "img/noon-and-moon.jpg",
+    blurb: "Balance suns and moons on the grid.", color: "#ffe08a", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("sunmoon:v1") || {};
-      const n = s.vals(d.solved).reduce((a, l) => a + (l || []).length, 0);
-      return { stats: [n && `${n} solved`], cont: s.vals(d.games).some((g) => g && !g.done && g.time > 0) };
+      const n = s.vals(d.solved).reduce((a, l) => a + (Array.isArray(l) ? l.length : 0), 0);
+      const times = s.vals(d.best).filter((t) => t > 0);
+      return {
+        stats: [n && `${n} solved`, times.length && `Fastest ${s.time(Math.min(...times))}`],
+        cont: s.vals(d.games).some((g) => g && !g.done && (g.time > 0 || (g.hist || []).length > 0)),
+      };
     },
   },
+
+  // ---------- coming soon ----------
   {
     id: "star-bridges", name: "Star Bridges", url: "/hashi-bridges/" /* check the real repo name at launch */, art: "stars",
     blurb: "Join the stars into glowing constellations.", color: "#c8c4f0", tags: ["puzzle"], soon: true,
