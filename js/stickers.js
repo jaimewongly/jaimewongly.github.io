@@ -331,7 +331,9 @@
   const F = window.FF_FISH_ART, C = window.FF_CAKE_ART;
   window.FF_STICKERS = {
     fish: F.CHAIN.map((name, i) => () => F.weigh(F.fish[name](F.kAt(i)), F.weightOf(name))),
-    cupcake: C.cupcake,
+    // the same outline treatment as the fish (weigh): the brown outline is a fixed pixel width, so on a phone the
+    // small cupcakes looked heavy. Lighter on the smallest, only a touch lighter on the big ones; face lines half as much.
+    cupcake: C.cupcake.map((draw, i) => () => F.weigh(draw(), +(0.74 + (i / 13) * 0.08).toFixed(3))),
     mini: F.mini,
   };
 })();
