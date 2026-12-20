@@ -170,6 +170,8 @@
     const climb = $("climb");
     const paint = () => { climb.setAttribute("aria-checked", prefs.climb); document.body.classList.toggle("climbing", prefs.climb); };
     climb.addEventListener("click", () => { prefs.climb = !prefs.climb; paint(); savePrefs(); });
+    // only show the switch when some sound actually climbs with the level
+    climb.hidden = !games.some((g) => g.events.some((ev) => ev.levels));
     paint();
 
     $("copy").addEventListener("click", copyPicks);

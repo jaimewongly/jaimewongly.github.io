@@ -10,7 +10,7 @@ Hearts are saved in the browser (localStorage).
 
 - `js/synth.js`: the small sound toolkit (tones, noise, bell-like partials, a soft room echo, pitch per tile level)
 - `js/lab.js`: the page (cards, hearts, climb toggle, volume, copy picks)
-- `js/games/double-bubble.js`: Double Bubble's events and candidate sounds; "Now" copies today's sounds from `fins-and-frosting/js/game.js`
+- `js/games/<game>.js`: one file per game, each with its events and candidate sounds; "Now" copies the sound the game makes today. Sets so far: Sticker Stars, Let's Go Fishing, Flying Pig Racers, Cozy Kitchen, Four's Company, Snack Snake, and Double Bubble (its fish merge, cupcake merge and new-friend pickers were removed once Jaime chose Water Droplet, Wind Chime and Kalimba Hello)
 
 ## Adding a game
 
