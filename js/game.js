@@ -407,8 +407,9 @@
     winTimers.forEach(clearTimeout); winTimers = [];
     $("fx").innerHTML = ""; $("lane").innerHTML = ""; $("lane").classList.remove("parked"); parked = null;
     $("controls").classList.remove("hide");
-    $("pip").classList.remove("cheer");
+    $("pip").classList.remove("cheer", "waving");
     $("pip").innerHTML = ART.seal({ mood: "idle" });
+    pipHome(); document.querySelector(".foot").classList.remove("won");
     if (runRaf) cancelAnimationFrame(runRaf);
   }
   function celebrate() {
@@ -427,6 +428,7 @@
     $("win-best").textContent = isBest ? (prev ? `★ new best (was ${fmt(prev)})` : "★ your first time here!") : `best ${fmt(prev)}`;
     $("win-bear").innerHTML = ART.bear();
     $("pip").innerHTML = ART.seal({ mood: "happy" });
+    document.querySelector(".foot").classList.add("won");
     sweepGrass();
     $("controls").classList.add("hide");
     if (reduced()) { const tr = makeTrain(); parkTrain(tr, false); later(showCard, 300); return; }
@@ -452,6 +454,8 @@
     dy = Math.max(8 - c.top, Math.min(vh - 8 - c.bottom, dy));
     if (run) { const r = run.getBoundingClientRect(), hit = c.bottom + dy - (r.top + 4); if (hit > 0) dy = Math.max(8 - c.top, dy - hit); }
     card.style.left = `${Math.round(dx)}px`; card.style.top = `${Math.round(dy)}px`;
+    const pc = card.getBoundingClientRect(), pr = $("pipspot").getBoundingClientRect();
+    if (pc.left < pr.right && pc.right > pr.left && pc.top < pr.bottom && pc.bottom > pr.top) $("pipspot").classList.add("gone");
     $("next-btn").focus();
   }
   // solved with squares still empty: grass ripples in across them for her
@@ -528,25 +532,48 @@
     const lane = $("lane"), vw = document.documentElement.clientWidth;
     const units = ART.PARADE.length * 64 + 86;
     let tw = Math.min(440, Math.max(300, vw * 0.9));
-    lane.innerHTML = `<div class="runner">${ART.train()}</div>`;
+    lane.innerHTML = `<div class="runner" style="transform:translateX(-300vw)">${ART.train()}</div>`;
     const runner = lane.firstChild, svg = runner.firstChild;
     const size = () => { const th = tw * 86 / units; runner.style.width = tw + "px"; runner.style.height = th + "px"; svg.setAttribute("width", tw); svg.setAttribute("height", th); };
     size();
-    const pip = $("pip").getBoundingClientRect(), rr = runner.getBoundingClientRect();
-    const lo = pip.top < rr.bottom && pip.bottom > rr.top ? pip.right + 8 : 6;
-    if (tw > vw - 6 - lo) { tw = vw - 6 - lo; size(); }
     // keep the whole train on screen when the lane sits low on a short window
     const over = runner.getBoundingClientRect().bottom - (window.innerHeight - 6);
     if (over > 0) runner.style.top = `${-6 - over}px`;
-    return { lane, runner, tw, vw, laneLeft: lane.getBoundingClientRect().left, parkX: Math.max(lo, (vw - tw) / 2) };
+    const band = runner.getBoundingClientRect();
+    pipAside(band.top - 6, band.bottom + 6);
+    return { lane, runner, tw, vw, laneLeft: lane.getBoundingClientRect().left, parkX: Math.max(6, (vw - tw) / 2) };
   }
   const placeTrain = (tr, x) => { tr.runner.style.transform = `translateX(${x - tr.laneLeft}px)`; };
+  // Pip hops out of the train's band: below it if there's room, else beside the board, else he
+  // fades out for a moment. He waves at the train and comes home for the next show.
+  function pipAside(top, bottom) {
+    const spot = $("pipspot"), pip = $("pip");
+    const r = spot.getBoundingClientRect(), vh = window.innerHeight;
+    spot.classList.remove("gone");
+    if (r.bottom <= top || r.top >= bottom) { pip.classList.add("waving"); return; }   // already clear
+    if (reduced()) { spot.classList.add("gone"); return; }
+    let dx = null, dy = null;
+    if (bottom + r.height + 4 <= vh) { dx = 0; dy = bottom - r.top; }                   // duck below the tracks
+    else {
+      const clues = $("rowclues").getBoundingClientRect(), x = clues.left - r.width - 14;
+      if (x >= 4) { dx = x - r.left; dy = top - r.height - r.top; }                     // up beside the board
+    }
+    if (dx === null) { spot.classList.add("gone"); return; }
+    spot.style.setProperty("--px", `${Math.round(dx)}px`); spot.style.setProperty("--py", `${Math.round(dy)}px`);
+    spot.classList.add("aside");
+    later(() => { pip.classList.remove("cheer"); pip.innerHTML = ART.seal({ mood: "happy", wave: true }); pip.classList.add("waving"); }, 500);
+  }
+  function pipHome() {
+    const spot = $("pipspot"), pip = $("pip");
+    spot.classList.remove("aside", "gone");
+    if (pip.classList.contains("waving")) { pip.classList.remove("waving"); pip.innerHTML = ART.seal({ mood: done ? "happy" : "idle" }); }
+  }
   let parked = null;
   // after "Admire it": the parked train toots and chugs off, then the buttons come back
   function driveOff() {
     const tr = parked; parked = null;
     if (!tr) return;
-    const done = () => { tr.lane.innerHTML = ""; tr.lane.classList.remove("parked"); $("controls").classList.remove("hide"); };
+    const done = () => { tr.lane.innerHTML = ""; tr.lane.classList.remove("parked"); $("controls").classList.remove("hide"); pipHome(); };
     if (reduced()) { done(); return; }
     tr.runner.classList.remove("toot", "parked");
     SND.toot(); SND.chuff(0.3, 7, 0.26, false);

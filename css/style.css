@@ -134,6 +134,13 @@ button { font: inherit; color: inherit; }
 .pip { width: 54px; height: 62px; flex: none; animation: bob 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
 .pip svg { width: 100%; height: 100%; display: block; }
 .pip.cheer { animation: hop .45s ease-in-out 5; }
+/* on a win Pip hops out of the train's way (JS sets --px/--py), waves, and hops back for the next show */
+.pip-spot { flex: none; position: relative; z-index: 26; transition: transform .6s cubic-bezier(.3,1.4,.5,1), opacity .4s; }
+.pip-spot.aside { transform: translate(var(--px, 0), var(--py, 0)); }
+.pip-spot.gone { opacity: 0; }
+.pip.waving { animation: wave-hi .5s ease-in-out infinite alternate; }
+@keyframes wave-hi { from { transform: rotate(-7deg); } to { transform: rotate(7deg) translateY(-2px); } }
+.foot.won .hint { opacity: 0; pointer-events: none; }
 @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-4px) rotate(2deg); } }
 @keyframes hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
 .hint { margin: 0 0 10px; font-size: 14px; color: var(--soft); }
