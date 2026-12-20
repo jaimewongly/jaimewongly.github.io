@@ -144,7 +144,16 @@
   }
 
   /* ---------- layout ---------- */
+  // wide screens (see the side-panel rule in style.css): the controls sit on the left, the board fills the height
+  const wide = () => matchMedia('(min-width: 900px) and (min-height: 560px)').matches;
   function layout() {
+    if (wide()) {
+      const n = p ? p.n : 7, W = document.documentElement.clientWidth;
+      const bw = Math.floor(Math.max(300, Math.min(window.innerHeight - 70, W - 400 - 40 - 64, n * 96, 760)));
+      document.documentElement.style.setProperty('--bw', bw + 'px');
+      if (p) board.setPx(bw);
+      return;
+    }
     const narrow = document.documentElement.clientWidth <= 420;
     const pad = narrow ? 14 : 20;
     const vw = Math.min(document.documentElement.clientWidth, 640) - 16 - pad;
@@ -178,7 +187,8 @@
       $('levelName').innerHTML = `Level ${i + 1} · ${L.n}×${L.n} ${DIFF_NAME[L.d]}${S.levels[i] ? ' ✓' : ''}`;
       $('prevLevel').disabled = i === 0; $('nextLevel').disabled = i === LEVELS.length - 1;
     }
-    $('newBtn').textContent = m === 'levels' ? 'Next level' : 'New puzzle';
+    // before a level is solved, the button only skips it, so say so
+    $('newBtn').textContent = m === 'levels' ? (S.levels[S.settings.level] || (game && game.solved) ? 'Next level' : 'Skip ›') : 'New puzzle';
     $('newBtn').hidden = m === 'daily';
   }
   function pickMode(k) { if (k === mode()) return; persist(); S.settings.mode = k; start(false); }
@@ -218,11 +228,20 @@
   function refresh() {
     if (!p || waiting) return;
     $('timer').textContent = fmt(elapsed);
-    const extra = mode() === 'endless' ? (S.best[key] ? ' · ' : '') + '∞ ' + ((S.endless[base()] || 0) + (game.solved ? 0 : 1)) : mode() === 'daily' ? (S.best[key] ? ' · ' : '') + 'Daily ' + today().slice(5).replace('-', '/') : '';
-    $('best').textContent = (S.best[key] ? 'Best ' + fmt(S.best[key]) : '') + extra;
+    if (mode() === 'daily') {
+      // "Daily 20 Dec · 4-day streak · best 1:12"
+      const d = S.daily || {}, [y, mo, da] = today().split('-').map(Number);
+      const date = da + ' ' + 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[mo - 1];
+      const streak = dailyStreak();
+      $('best').textContent = 'Daily ' + date + (streak ? ` · ${streak}-day streak` : '') + (d.best ? ' · best ' + fmt(d.best) : '');
+    } else {
+      const extra = mode() === 'endless' ? (S.best[key] ? ' · ' : '') + '∞ ' + ((S.endless[base()] || 0) + (game.solved ? 0 : 1)) : '';
+      $('best').textContent = (S.best[key] ? 'Best ' + fmt(S.best[key]) : '') + extra;
+    }
     let happy = 0; for (let c = 0; c < p.K; c++) if (board.connected(c)) happy++;
     const bare = bareSquares().length;
     $('left').textContent = game.solved ? 'Every kitten is happy!' : `${happy} of ${p.K} kittens happy` + (happy === p.K && bare ? ` · ${bare} bare` : '');
+    tip(happy, bare);
     $('undoBtn').disabled = locked || !undo.length;
     $('restartBtn').disabled = locked;
     $('hintBtn').disabled = locked;
@@ -236,9 +255,45 @@
       : '<path d="M16 9.5l5 5M21 9.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}</svg>`;
   }
 
+  /* ---------- Daily streak ---------- */
+  function dayBefore(t) { const d = new Date(t + 'T12:00:00'); d.setDate(d.getDate() - 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  // still counts today if yesterday was solved and today isn't done yet
+  function dailyStreak() { const d = S.daily; if (!d || !d.last) return 0; const t = today(); return d.last === t || d.last === dayBefore(t) ? d.streak || 0 : 0; }
+
+  /* ---------- the friendly line under the board: what to do now, or a tip ---------- */
+  const TIPS = [
+    'Tip: yarns never cross, and every square gets used.',
+    'Tip: a kitten by the wall often wants her yarn to hug the wall.',
+    'Tip: start with the kittens sitting closest to their yarn balls.',
+    'Tip: drag back along a yarn to rewind it a little.',
+    'Tip: tap a yarn to roll it all the way up.',
+    'Tip: stuck? Hint asks Mochi to lay one yarn for you.',
+    'Tip: a long yarn usually goes around the outside.',
+    'Tip: you can play with the keyboard too: arrows and Space.',
+  ];
+  let tipN = 0, tipHappy = -1;
+  function tip(happy, bare) {
+    let t;
+    const drawn = board.paths.some((P) => P.length > 1);
+    if (game.solved) t = mode() === 'levels' ? (S.settings.level < LEVELS.length - 1 ? 'Lovely! Every kitten is happy. Next level is ready when you are.' : 'Lovely! You finished every level. Endless never runs out.') : mode() === 'daily' ? 'Lovely! Come back tomorrow for a new Daily puzzle.' : 'Lovely! Every kitten is happy. New puzzle spins another.';
+    else if (!drawn) t = 'Drag from a kitten to her yarn ball · drag back to rewind · tap a yarn to roll it up';
+    else if (happy === p.K && bare) t = `Every kitten has her yarn! Now reroute one through the ${bare === 1 ? 'bare square' : bare + ' bare squares'}.`;
+    else if (board.marks && board.marks.size) t = 'The glowing squares are boxed in: no yarn can reach them that way. Try another route.';
+    else {
+      if (happy !== tipHappy) { tipHappy = happy; tipN++; }   // a new tip each time a kitten gets (or loses) her yarn
+      t = TIPS[(tipN + hashStr(key)) % TIPS.length];
+    }
+    if ($('tip').textContent !== t) $('tip').textContent = t;
+  }
+
   let toastTimer;
   function toast(html, ms = 2600) {
-    const t = $('toast'); t.innerHTML = html; t.classList.add('show');
+    const t = $('toast'); t.innerHTML = html;
+    // close to the board, just under the tip line, so it never covers the buttons (or the board on wide screens)
+    const r = $('tip').getBoundingClientRect();
+    t.style.left = (r.left + r.width / 2) + 'px';
+    t.style.top = Math.min(r.bottom + 8, window.innerHeight - 76) + 'px';
+    t.classList.add('show');
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms);
   }
   // phones won't restart sound from a drag, so if a drag finds the sound asleep, say how to wake it
@@ -417,7 +472,8 @@
   cv.addEventListener('contextmenu', (e) => e.preventDefault());
 
   /* ---------- keyboard ---------- */
-  cv.addEventListener('focus', () => { if (board.cursor < 0 && p) board.cursor = p.ends[0][0]; board.draw(); });
+  // the cursor square only shows for keyboard players, not after a tap or click on the board
+  cv.addEventListener('focus', () => { if (board.cursor < 0 && p && cv.matches(':focus-visible')) board.cursor = p.ends[0][0]; board.draw(); });
   cv.addEventListener('blur', () => { if (drag) endDraw(false); board.cursor = -1; board.draw(); });
   cv.addEventListener('keydown', (e) => {
     if (!p) return;
@@ -513,6 +569,11 @@
     S.wins = (S.wins || 0) + 1;   // read by the Arcade page
     if (mode() === 'endless') S.endless[base()] = (S.endless[base()] || 0) + 1;
     if (mode() === 'levels') S.levels[S.settings.level] = Math.min(S.levels[S.settings.level] || 1e12, ms);
+    if (mode() === 'daily') {
+      const d = S.daily = S.daily || {}, t = today();
+      if (d.last !== t) { d.streak = d.last === dayBefore(t) ? (d.streak || 0) + 1 : 1; d.last = t; }
+      d.best = Math.min(d.best || 1e12, ms);
+    }
     board.marks = null;
     persist(); refresh(); renderPickers();
     // every kitten cheers in turn along the board, hearts float up, then a purr
