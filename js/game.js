@@ -59,6 +59,20 @@
       o.connect(g).connect(out); o.start(t0); o.stop(t0 + dur + 0.02);
     } catch (e) { /* no audio */ }
   }
+  // Phones pause (or "interrupt") audio when you leave the page, and sometimes it never comes back.
+  // So the context is marked stale when the page is hidden, and the next tap or key press resumes it,
+  // or builds a fresh one (with its master volume and the rest) if it is stale, interrupted or closed.
+  document.addEventListener("visibilitychange", () => { if (document.hidden && ac) ac.__stale = true; });
+  function wakeAudio() {
+    if (save.muted) return;
+    try {
+      if (ac && (ac.__stale || ac.state === "closed" || ac.state === "interrupted")) { ac.close().catch(() => {}); ac = null; out = null; }
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (!out) { out = ac.createGain(); out.gain.value = VOLUME; outChain(ac, out); }
+      if (ac.state !== "running") ac.resume().catch(() => {});
+    } catch (e) { /* no audio */ }
+  }
+  ["pointerdown", "touchend", "keydown"].forEach((ev) => document.addEventListener(ev, wakeAudio, { capture: true, passive: true }));
   const sfx = {
     dig: (n) => tone(420 + Math.min(n, 30) * 6, 0.08, "triangle", 0.07, 260),
     sign: () => { tone(760, 0.05, "sine", 0.06); tone(1020, 0.06, "sine", 0.05, 0, 0.05); },
