@@ -71,7 +71,7 @@ window.ARCADE_GAMES = [
     },
   },
   {
-    id: "double-bubble", name: "Double Bubble", url: "/fins-and-frosting/", img: "img/double-bubble.jpg",
+    id: "double-bubble", name: "Double Bubble", url: "/double-bubble/", img: "img/double-bubble.jpg",
     blurb: "Merge tiny fish or cupcakes into fancy ones.", color: "#a8dcf0", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("fins-frosting-v1");
@@ -102,7 +102,7 @@ window.ARCADE_GAMES = [
     },
   },
   {
-    id: "patchwork-sums", name: "Patchwork Sums", url: "/bento-sums/", img: "img/patchwork-sums.jpg",
+    id: "patchwork-sums", name: "Patchwork Sums", url: "/patchwork-sums/", img: "img/patchwork-sums.jpg",
     blurb: "Killer Sudoku, stitched into a quilt.", color: "#ffd0dc", tags: ["puzzle"],
     read(s) {
       const done = s.vals(s.json("bento.done"));
@@ -130,7 +130,7 @@ window.ARCADE_GAMES = [
     },
   },
   {
-    id: "snack-snake", name: "Snack Snake", url: "/snake-game/", img: "img/snack-snake.jpg",
+    id: "snack-snake", name: "Snack Snake", url: "/snack-snake/", img: "img/snack-snake.jpg",
     blurb: "Gobble snacks, grow long, don't bonk.", color: "#c8e89a", tags: ["action"],
     read(s) {
       const best = Math.max(0, s.num("highScore"), ...s.vals(s.json("snackSnake.best")));
