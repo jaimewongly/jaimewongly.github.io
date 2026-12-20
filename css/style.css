@@ -21,11 +21,7 @@ html, body { margin: 0; height: 100%; }
 body {
   font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
   color: var(--ink);
-  background:
-    radial-gradient(circle at 6% 55%, rgba(255,255,255,.9) 0 60px, transparent 61px),
-    radial-gradient(circle at 94% 30%, rgba(255,255,255,.7) 0 40px, transparent 41px),
-    linear-gradient(180deg, #d7f2f6 0%, #eaf8f7 45%, #fff3df 100%);
-  background-attachment: fixed;
+  background: #e3f5f8; /* sky; the island, sea bands, clouds and gulls are drawn by js/horizon.js */
   -webkit-tap-highlight-color: transparent;
   overflow: hidden;
 }
@@ -174,3 +170,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .level .mini { width: 48px; height: 48px; }
   .tool { min-width: 56px; }
 }
+
+/* ---------- the view behind everything (js/horizon.js) ---------- */
+.horizon { --hz: 34vh; position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.horizon svg { position: absolute; display: block; overflow: visible; }
+.hz-drift { animation: hz-drift var(--t) linear var(--d) infinite; }
+.hz-bob { animation: hz-bob var(--t) ease-in-out infinite; }
+@keyframes hz-drift { from { transform: translateX(var(--from)); } to { transform: translateX(var(--to)); } }
+@keyframes hz-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(var(--dy)); } }
+/* phones: raise the horizon so the island peeks out above the board */
+@media (max-width: 600px) { .horizon { --hz: 24vh; } .hz-island { right: 3vw !important; } }
+@media (prefers-reduced-motion: reduce) { .horizon * { animation: none !important; } }
