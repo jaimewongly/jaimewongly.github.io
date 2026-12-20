@@ -1,31 +1,34 @@
 // All the little pictures, drawn as SVG in code.
 window.ART = (function () {
+  // the crab mascot, in the house style: brown outline, dot eyes on stalks, pink cheeks
+  const O = "#7a4e32", CH = "#ffb0c0";
+  const crabLegs = (side) => {
+    const m = (d) => side < 0 ? d : d.replace(/(-?\d+(\.\d+)?) (-?\d+(\.\d+)?)/g, (_, x, _a, y) => `${100 - x} ${y}`);
+    return [m("M31 56 C23 57 17 61 13 68 C16 70 19 69 21 66 C24 62 28 61 32 61 Z"),
+            m("M34 62 C28 66 24 70 22 76 C25 77 27 75 28 72 C30 68 33 67 37 66 Z")]
+      .map(d => `<path d="${d}" fill="#f47a55" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`).join("");
+  };
+  const claw = (side) => {
+    const m = (d) => side < 0 ? d : d.replace(/(-?\d+(\.\d+)?) (-?\d+(\.\d+)?)/g, (_, x, _a, y) => `${100 - x} ${y}`);
+    return `<path d="${m("M30 46 C21 43 16 37 15 29 L21 28 C22 34 26 38 32 41 Z")}" fill="#f47a55" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>` +
+      `<path d="${m("M9 27 C5 17 10 8 18 8 C21 12 20 16 17 19 C21 17 25 15 27 19 C27 25 22 31 15 31 C12 31 10 29 9 27 Z")}" fill="#ff8a63" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>`;
+  };
   const crab = (mood) => `
 <svg viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg" class="crab">
-  <g class="crab-legs" stroke="#e0603f" stroke-width="5" stroke-linecap="round" fill="none">
-    <path d="M28 52 l-14 8 l-4 8"/><path d="M30 58 l-12 10 l-2 7"/>
-    <path d="M72 52 l14 8 l4 8"/><path d="M70 58 l12 10 l2 7"/>
-  </g>
-  <g class="crab-claw-l">
-    <path d="M26 44 Q14 36 14 24" stroke="#e0603f" stroke-width="6" fill="none" stroke-linecap="round"/>
-    <path d="M14 26 q-12 -4 -10 -16 q8 2 10 8 q2 -8 10 -8 q2 12 -10 16z" fill="#f47a55"/>
-  </g>
-  <g class="crab-claw-r">
-    <path d="M74 44 Q86 36 86 24" stroke="#e0603f" stroke-width="6" fill="none" stroke-linecap="round"/>
-    <path d="M86 26 q12 -4 10 -16 q-8 2 -10 8 q-2 -8 -10 -8 q-2 12 10 16z" fill="#f47a55"/>
-  </g>
-  <path d="M40 34 v-12 M60 34 v-12" stroke="#e0603f" stroke-width="4" stroke-linecap="round"/>
-  <ellipse cx="50" cy="50" rx="28" ry="19" fill="#f47a55"/>
-  <ellipse cx="50" cy="44" rx="20" ry="8" fill="#ff9b76" opacity=".7"/>
-  <circle cx="40" cy="19" r="7" fill="#fff"/><circle cx="60" cy="19" r="7" fill="#fff"/>
-  <circle class="pupil" cx="41" cy="20" r="3.6" fill="#3b2f45"/><circle class="pupil" cx="61" cy="20" r="3.6" fill="#3b2f45"/>
-  <circle cx="42.3" cy="18.6" r="1.2" fill="#fff"/><circle cx="62.3" cy="18.6" r="1.2" fill="#fff"/>
-  <ellipse cx="35" cy="54" rx="5" ry="3" fill="#ff7aa0" opacity=".55"/>
-  <ellipse cx="65" cy="54" rx="5" ry="3" fill="#ff7aa0" opacity=".55"/>
+  <g class="crab-legs">${crabLegs(-1)}${crabLegs(1)}</g>
+  <g class="crab-claw-l">${claw(-1)}</g>
+  <g class="crab-claw-r">${claw(1)}</g>
+  <path d="M38.5 36 L38.5 24 L42.5 24 L42.5 36 Z M57.5 36 L57.5 24 L61.5 24 L61.5 36 Z" fill="#f47a55" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>
+  <circle cx="40.5" cy="21" r="6" fill="#fffaf3" stroke="${O}" stroke-width="3"/><circle cx="59.5" cy="21" r="6" fill="#fffaf3" stroke="${O}" stroke-width="3"/>
+  <circle cx="41.3" cy="21.6" r="3" fill="${O}"/><circle cx="60.3" cy="21.6" r="3" fill="${O}"/>
+  <path d="M21 52 C21 38 34 32 50 32 C66 32 79 38 79 52 C79 63 66 69 50 69 C34 69 21 63 21 52 Z" fill="#f47a55" stroke="${O}" stroke-width="3.6" stroke-linejoin="round"/>
+  <path d="M31 59 C40 65 60 65 69 59 C62 67 38 67 31 59 Z" fill="#ff9b76"/>
+  <ellipse cx="35" cy="53" rx="5" ry="3.1" fill="${CH}"/><ellipse cx="65" cy="53" rx="5" ry="3.1" fill="${CH}"/>
   ${mood === "happy"
-    ? '<path d="M42 52 q8 9 16 0" stroke="#3b2f45" stroke-width="3" fill="#b8434e" stroke-linecap="round"/>'
-    : '<path d="M44 53 q6 5 12 0" stroke="#3b2f45" stroke-width="3" fill="none" stroke-linecap="round"/>'}
+    ? `<path d="M44 50 Q47 54.5 50 50 Q53 54.5 56 50" fill="none" stroke="${O}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`
+    : `<path d="M46 51 Q50 54 54 51" fill="none" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/>`}
 </svg>`;
+
 
   const palm = `
 <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
