@@ -26,7 +26,7 @@ window.HowTo = (() => {
       frames: [{ s: [[2, 2]] }, { s: [[2, 2]], ov: crosses(2, 2) }, { s: [[2, 2], [3, 3]] }] },
     { text: 'Not sure yet? <b>Long-press</b> a square (or right-click) for a little dot that means “no star here”.',
       frames: [{ s: [[0, 0]] }, { s: [[0, 0]], d: [[0, 1]], ov: hand(0, 1) }, { s: [[0, 0]], d: [[0, 1], [1, 0]], ov: hand(1, 0) }, { s: [[0, 0]], d: [[0, 1], [1, 0], [1, 1]], ov: hand(1, 1) }] },
-    { text: 'Fill every row, column and patch and the whole window <b>glows warm</b>! (Big 10×10 windows need <b>two</b> of each.) Stuck? Tap <b>💡 Hint</b>.',
+    { text: 'Fill every row, column and patch and the whole window <b>glows warm</b>! (Big 10×10 windows need <b>two</b> of each.) Stuck? Tap <b><i data-hi="hint"></i> Hint</b>.',
       frames: [{ s: SOL.slice(0, 2) }, { s: SOL.slice(0, 4) }, { s: SOL, joy: true }] },
   ];
 

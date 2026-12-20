@@ -121,7 +121,7 @@
   /* ---------- picker: mode cards, labelled size and difficulty, which window ---------- */
   function renderPickers() {
     const m = S.settings.mode, doneToday = !!S.dailyDone[today()];
-    $('modes').innerHTML = [['windows', '❄ Windows', '30 per size, in order'], ['daily', '☀ Daily', doneToday ? 'Done today ✓' : 'A new one each day']]
+    $('modes').innerHTML = [['windows', HOUSE_ICONS.svg('snowflake') + ' Windows', '30 per size, in order'], ['daily', HOUSE_ICONS.svg('daily') + ' Daily', doneToday ? 'Done today ' + HOUSE_ICONS.svg('check') : 'A new one each day']]
       .map(([v, nm, ds]) => `<button class="pm-card${m === v ? ' on' : ''}" role="radio" aria-checked="${m === v}" data-mode="${v}"><span class="nm">${nm}</span><span class="ds">${ds}</span></button>`).join('');
     $('sizeRow').hidden = $('diffRow').hidden = isDaily();
     $('sizes').innerHTML = SIZES.map((s) => `<button data-size="${s}" aria-pressed="${s === S.settings.size}">${s}×${s}</button>`).join('');
@@ -131,7 +131,7 @@
       $('levelbar').innerHTML = `<span>Today’s window · ${DAILY.n}×${DAILY.n} ${DIFF_NAME[DAILY.diff]}</span>` + (st ? `<span class="solved">· ${st}-day streak</span>` : '');
     } else {
       const nDone = solvedList(key).length, won = solvedList(key).includes(idx);
-      $('levelbar').innerHTML = `<button id="prevWin" aria-label="Previous window">‹</button><span>Window ${idx + 1} of ${COUNT(key)}${won ? ' <span class="won">✓</span>' : ''}</span>` +
+      $('levelbar').innerHTML = `<button id="prevWin" aria-label="Previous window">‹</button><span>Window ${idx + 1} of ${COUNT(key)}${won ? ' <span class="won">' + HOUSE_ICONS.svg('check') + '</span>' : ''}</span>` +
         `<button id="nextWin" aria-label="Next window number">›</button><span class="solved">${nDone} solved</span>`;
     }
     $('newBtn').textContent = isDaily() ? 'Play windows' : 'Next window';
@@ -181,7 +181,7 @@
     'Tip: the 8 squares around a star can never hold another star, so dot them.',
     'Tip: if a patch fits inside one row, that row’s star has to be in that patch.',
     'Tip: two patches squeezed into the same two rows use up both of those rows.',
-    'Tip: stuck? Tap 💡 Hint and Pom will point the way.',
+    'Tip: stuck? Tap Hint and Pom will point the way.',
     'Tip: Undo (or Ctrl+Z) takes back any move, even a whole dotted drag.',
   ];
   const CONTROLS = 'Tap for a star · long-press or right-click for a “no star” dot';
@@ -201,7 +201,7 @@
     if (tipMsg) { text = tipMsg; cls = 'help'; }
     else if (S.settings.marks && !game.solved && clash(r)) { text = clash(r); cls = 'warn'; }
     else text = S.wins > 0 ? TIPS[tipK % TIPS.length] : CONTROLS;
-    if (t.textContent !== text) t.textContent = text;
+    if (t.dataset.t !== text) { t.dataset.t = text; t.textContent = text; if (cls === 'help') t.insertAdjacentHTML('afterbegin', HOUSE_ICONS.svg('hint') + ' '); }
     t.className = 'hint tip' + (cls ? ' ' + cls : '');
   }
   setInterval(() => { if (S.wins > 0 && !tipMsg && document.visibilityState === 'visible') { tipK++; if (board) tipLine(); } }, 9000);
@@ -222,7 +222,7 @@
   function soundHint() {
     if (hinted || !S.settings.sound) return;
     hinted = true;
-    toast('🔊 Tap anywhere to bring the sound back');
+    toast(HOUSE_ICONS.svg('sound') + ' Tap anywhere to bring the sound back');
     clearTimeout(toastT); toastT = setTimeout(hideToast, 2600);
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) hinted = false; });
@@ -241,21 +241,21 @@
     const r = board.res, n = p.n, s = board.stars;
     for (let i = 0; i < p.N; i++) if (s[i] && r.touch[i]) {
       const j = p.nb[i].find((x) => s[x]);
-      board.flash([i, j]); say('💡 These two stars are touching. Stars can’t touch, not even at the corners.'); return;
+      board.flash([i, j]); say('These two stars are touching. Stars can’t touch, not even at the corners.'); return;
     }
     const u = r.overU.findIndex(Boolean);
     if (u >= 0) {
-      board.flash(p.units[u].filter((i) => s[i])); say(`💡 This ${unitName(u)} has too many stars. It only takes ${each(p)}.`); return;
+      board.flash(p.units[u].filter((i) => s[i])); say(`This ${unitName(u)} has too many stars. It only takes ${each(p)}.`); return;
     }
     if (r.noRoom.length) {
       const g = r.noRoom[0];
-      board.flash(p.units[2 * n + g]); say(`💡 This patch has no room left for its star${p.k === 2 ? 's' : ''}. Move a star or dot next to it.`); return;
+      board.flash(p.units[2 * n + g]); say(`This patch has no room left for its star${p.k === 2 ? 's' : ''}. Move a star or dot next to it.`); return;
     }
     const want = solution();
     const wrongStar = [...Array(p.N).keys()].find((i) => s[i] && !want[i]);
-    if (wrongStar != null) { board.flash([wrongStar]); say('💡 This star doesn’t fit the answer. Try moving it.'); return; }
+    if (wrongStar != null) { board.flash([wrongStar]); say('This star doesn’t fit the answer. Try moving it.'); return; }
     const wrongDot = [...Array(p.N).keys()].find((i) => board.dots[i] && want[i]);
-    if (wrongDot != null) { board.flash([wrongDot]); say('💡 This dot is covering a spot that needs a star.'); return; }
+    if (wrongDot != null) { board.flash([wrongDot]); say('This dot is covering a spot that needs a star.'); return; }
     // place one: the missing star whose row, column or patch has the fewest open squares left
     const open = (i) => !s[i] && !board.dots[i] && !p.nb[i].some((x) => s[x]);
     let pick = -1, bestN = 1e9, bestU = 0;
@@ -268,7 +268,7 @@
     }
     if (pick < 0) return;
     commit([[pick, stateOf(pick), 1]], { sound: () => SND.press() });
-    if (!game.solved) { board.flash([pick]); say(`💡 Pom placed a star: its ${unitName(bestU)} had the fewest open squares left.`); }
+    if (!game.solved) { board.flash([pick]); say(`Pom placed a star: its ${unitName(bestU)} had the fewest open squares left.`); }
   }
   $('hintBtn').addEventListener('click', hint);
 
@@ -496,7 +496,7 @@
     $('winInfo').textContent = isDaily()
       ? `Daily · ${fmt(ms)}` + (streak() > 1 ? ` · ${streak()}-day streak` : '')
       : `Window ${idx + 1} · ${p.n}×${p.n} ${DIFF_NAME[S.settings.diff]} · ${fmt(ms)}`;
-    $('winBest').textContent = isBest ? (prevBest ? '★ New best time!' : isDaily() ? '★ Your first daily window!' : '★ Your first time at this size!') : 'Best ' + fmt(prevBest);
+    $('winBest').innerHTML = isBest ? HOUSE_ICONS.svg('star') + (prevBest ? ' New best time!' : isDaily() ? ' Your first daily window!' : ' Your first time at this size!') : 'Best ' + fmt(prevBest);
     $('win').hidden = false;
     $('winNext').focus();
   }
