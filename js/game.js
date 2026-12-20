@@ -13,6 +13,9 @@
   let save;
   try { save = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { save = {}; }
   save.progress ||= {}; save.best ||= {}; save.done ||= {};
+  // Endless, per board ("6-easy"): { n: solved, best: seconds, cur: the puzzle being played }; ready: made ahead
+  if (!save.endless || typeof save.endless !== "object") save.endless = {};
+  if (!save.ready || typeof save.ready !== "object") save.ready = {};
   save.colours ??= true;
   save.size ||= "6"; save.diff ||= "easy";
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
@@ -33,6 +36,7 @@
     tabs($("diffTabs"), DIFFS, save.diff, v => { save.diff = v; store(); showMenu(); });
     const list = P[save.size][save.diff];
     let done = 0, nextIdx = -1;
+    renderEndless();
     $("list").innerHTML = list.map((_, i) => {
       const k = pkey(save.size, save.diff, i), d = save.done[k];
       if (d) done++; else if (nextIdx < 0) nextIdx = i;
@@ -47,19 +51,67 @@
       `${done} of ${list.length} solved`;
   }
 
+  // ---------- Endless: a fresh puzzle every time ----------
+  // A Web Worker runs the same search and checks as tools/generate.py; one puzzle per board is kept ready.
+  const bk = (n, d) => n + "-" + d;
+  const goodP = (p, N) => p && typeof p.r === "string" && p.r.length === N * N && Array.isArray(p.rows) && p.rows.length === N && Array.isArray(p.cols) && p.cols.length === N;
+  const E = (n, d) => { const k = bk(n, d); return (save.endless[k] = save.endless[k] && typeof save.endless[k] === "object" ? save.endless[k] : {}); };
+  let worker = null, making = null, waitingFor = null;
+  function fill(n, d) {
+    const k = bk(n, d);
+    if (making || goodP(save.ready[k], +n)) return;
+    if (worker === null) {
+      try { worker = new Worker("js/worker.js?v=20261221"); worker.onmessage = (e) => made(e.data); }
+      catch (e) { worker = false; }
+    }
+    making = k;
+    const seed = (Math.random() * 4294967296) >>> 0;
+    if (worker) worker.postMessage({ n: +n, diff: d, seed });
+    else setTimeout(() => made({ n: +n, diff: d, p: TankGen.generate(+n, d, seed) }), 0);
+  }
+  function made({ n, diff: d, p }) {
+    const k = bk(n, d);
+    making = null;
+    if (goodP(p, n)) { save.ready[k] = p; store(); }
+    if (waitingFor === k) { waitingFor = null; if (!$("menu").hidden && save.size === String(n) && save.diff === d) openEndless(String(n), d, true); else renderEndless(); }
+    else if (!$("menu").hidden) renderEndless();
+    fill(save.size, save.diff);   // keep the board she's on ready
+  }
+  function renderEndless() {
+    const e = E(save.size, save.diff), k = bk(save.size, save.diff), wait = waitingFor === k;
+    $("endlessBtn").classList.toggle("waiting", wait);
+    $("endlessTitle").textContent = wait ? "Filling new tanks…" : e.cur && save.progress["endless-" + k] ? "∞ Endless: carry on" : "∞ Endless";
+    $("endlessSub").textContent = wait ? "Just a moment" : `A fresh puzzle every time${e.n ? ` · ${e.n} solved · best ${fmt(e.best)}` : ""}`;
+    fill(save.size, save.diff);
+  }
+  function openEndless(n, d, fresh) {
+    const e = E(n, d), k = bk(n, d);
+    if (fresh || !goodP(e.cur, +n)) {
+      if (!goodP(save.ready[k], +n)) { waitingFor = k; renderEndless(); fill(n, d); return; }
+      e.cur = save.ready[k]; delete save.ready[k];
+      delete save.progress["endless-" + k];
+      store();
+      fill(n, d);
+    }
+    openPuzzle(n, d, -1, false, e.cur);
+  }
+  $("endlessBtn").onclick = () => { if (waitingFor !== bk(save.size, save.diff)) openEndless(save.size, save.diff, false); };
+
   // ---------- a puzzle ----------
   let G = null; // current game
 
-  function openPuzzle(n, d, i, fresh = false) {
-    const p = P[n][d][i], N = +n;
+  // i = the puzzle's number in the curated list, or -1 with `endless` = the Endless puzzle to play
+  function openPuzzle(n, d, i, fresh = false, endless = null) {
+    const p = endless || P[n][d][i], N = +n;
     const regions = [...Array(N)].map((_, r) => p.r.slice(r * N, r * N + N).split(""));
     const tanks = {};
     regions.forEach((row, r) => row.forEach((t, c) => {
       (tanks[t] ||= { cells: [], top: r, bot: r }).cells.push([r, c]);
       tanks[t].top = Math.min(tanks[t].top, r); tanks[t].bot = Math.max(tanks[t].bot, r);
     }));
-    const k = pkey(n, d, i), saved = save.progress[k], solved = !!save.done[k] && !fresh && !saved;
-    G = { n, d, i, N, k, p, regions, tanks, level: {}, air: new Set(), undo: [], elapsed: 0, done: solved, prevOk: null };
+    const k = endless ? "endless-" + bk(n, d) : pkey(n, d, i), saved = save.progress[k], solved = !endless && !!save.done[k] && !fresh && !saved;
+    const num = endless ? (E(n, d).n || 0) + 1 : i + 1;
+    G = { n, d, i: endless ? num - 1 : i, N, k, p, regions, tanks, level: {}, air: new Set(), undo: [], elapsed: 0, done: solved, prevOk: null, endless: !!endless };
     for (const t in tanks) G.level[t] = tanks[t].bot + 1;
     if (saved) { Object.assign(G.level, saved.lv); G.air = new Set(saved.air); G.elapsed = saved.t || 0; }
     if (G.done) { // show the solved board
@@ -68,7 +120,7 @@
     }
     save.size = n; save.diff = d; store();
     $("menu").hidden = true; $("play").hidden = false; $("win").hidden = true; $("play").classList.remove("won");
-    $("pTitle").textContent = `${DIFFS.find(x => x[0] === d)[1]} · No. ${i + 1}`;
+    $("pTitle").textContent = endless ? `${DIFFS.find(x => x[0] === d)[1]} · ∞ ${num}` : `${DIFFS.find(x => x[0] === d)[1]} · No. ${i + 1}`;
     $("pSub").textContent = `${N} × ${N}`;
     setMode("water");
     render({});
@@ -288,6 +340,7 @@
     if (!G) return;
     if (G.done) { // play a solved puzzle again
       delete save.progress[G.k]; store();
+      if (G.endless) { E(G.n, G.d).cur = G.p; store(); openEndless(G.n, G.d, false); return; }   // play it again
       openPuzzle(G.n, G.d, G.i, true);   // solved mark and best time are kept
       return;
     }
@@ -326,10 +379,17 @@
     $("board").classList.add("locked");
     highlight(null);
     const secs = Math.max(1, Math.round(G.elapsed));
-    const prev = save.best[G.k];
-    const newBest = !prev || secs < prev;
-    if (newBest) save.best[G.k] = secs;
-    save.done[G.k] = { lv: { ...G.level } };
+    let prev, newBest;
+    if (G.endless) {
+      const e = E(G.n, G.d);
+      prev = e.best; newBest = !prev || secs < prev;
+      if (newBest) e.best = secs;
+      e.n = (e.n || 0) + 1; e.cur = null;
+    } else {
+      prev = save.best[G.k]; newBest = !prev || secs < prev;
+      if (newBest) save.best[G.k] = secs;
+      save.done[G.k] = { lv: { ...G.level } };
+    }
     delete save.progress[G.k];
     store();
     updateTools();
@@ -338,10 +398,10 @@
     const delay = swimFish();
     setTimeout(() => SND.sparkle(), 150);
     $("winFish").innerHTML = A.fish(FISH_NAMES[G.i % 4], "joy");
-    $("winTime").innerHTML = `${G.N}×${G.N} ${G.d} · ${fmt(secs)}` +
+    $("winTime").innerHTML = `${G.N}×${G.N} ${G.d}${G.endless ? " · endless " + E(G.n, G.d).n : ""} · ${fmt(secs)}` +
       (newBest && prev ? ` · <span class="new-best">new best!</span>` : prev ? ` · best ${fmt(prev)}` : "");
     const list = P[G.n][G.d];
-    $("nextBtn").textContent = G.i + 1 < list.length ? "Next puzzle" : "All puzzles";
+    $("nextBtn").textContent = G.endless || G.i + 1 < list.length ? "Next puzzle" : "All puzzles";
     setTimeout(() => { if (G.done && !$("play").hidden) { $("play").classList.add("won"); $("win").hidden = false; $("nextBtn").focus({ preventScroll: true }); } }, delay);
   }
 
@@ -383,7 +443,8 @@
   $("admireBtn").onclick = () => { $("win").hidden = true; $("play").classList.remove("won"); status("All done! Every fish has a home."); };
   $("nextBtn").onclick = () => {
     const list = P[G.n][G.d];
-    if (G.i + 1 < list.length) openPuzzle(G.n, G.d, G.i + 1); else showMenu();
+    if (G.endless) { openEndless(G.n, G.d, true); if (waitingFor) showMenu(); }
+    else if (G.i + 1 < list.length) openPuzzle(G.n, G.d, G.i + 1); else showMenu();
   };
 
   // ---------- sound ----------

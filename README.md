@@ -24,3 +24,16 @@ Tap the top water row to lower it. Use Air (or right-click / long-press) to mark
 - `tools/style-sheet.html`: the art style sheet. `tools/og.html`: the share picture.
 
 All art is drawn in code (js/art.js) in a flat retro chibi style.
+
+## Endless mode
+
+The **∞ Endless** button above each puzzle list makes a brand-new puzzle every time. `js/gen.js`
+is a line-for-line port of `tools/aquarium.py` and the search in `tools/generate.py` (same graded
+solver, same brute-force one-answer check; it grades all 240 curated puzzles the same). A Web
+Worker (`js/worker.js`) makes them; Hard searches for most of a second and keeps the trickiest it
+finds, and the next puzzle is made while you play. Endless keeps its own saved game, best time and
+count. Check the port with `tools/check_gen.html`:
+
+```
+msedge --headless=new --allow-file-access-from-files --dump-dom "file:///.../tools/check_gen.html?gen=3"
+```

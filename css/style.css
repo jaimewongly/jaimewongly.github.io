@@ -56,6 +56,16 @@ h1 { margin: 0; font-size: clamp(28px, 6vw, 40px); font-weight: 600; color: var(
 .tabs.small .tab { font-size: 15.5px; padding: 0 16px; }
 .tabs.small .tab.active { background: var(--water); color: var(--O); box-shadow: 0 3px 0 #5fbfcc; }
 .menu-note { text-align: center; color: var(--ink-soft); margin: 12px 0 8px; font-size: 15px; }
+.endless { display: flex; flex-direction: column; gap: 2px; width: 100%; margin: 0 0 12px; padding: 10px 16px; border: 0;
+  border-radius: 18px; text-align: left; color: #fff; font: inherit; cursor: pointer;
+  background: linear-gradient(120deg, var(--teal), var(--teal-deep)); box-shadow: 0 4px 0 #17606c, 0 6px 14px rgba(0,0,0,.08); transition: transform .12s; }
+.endless #endlessTitle { font-size: 19px; font-weight: 600; }
+.endless .sub { font-size: 14px; opacity: .92; }
+.endless:hover { transform: translateY(-2px); }
+.endless:active { transform: translateY(2px); box-shadow: 0 2px 0 #17606c; }
+.endless.waiting { cursor: progress; animation: fill-pulse 1.6s ease-in-out infinite; }
+@keyframes fill-pulse { 0%,100% { opacity: 1 } 50% { opacity: .72 } }
+@media (prefers-reduced-motion: reduce) { .endless.waiting { animation: none; } }
 .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; padding: 4px 2px 20px; }
 .pz { position: relative; border: 0; border-radius: 18px; background: rgba(255,255,255,.88); min-height: 86px;
   box-shadow: 0 3px 0 rgba(122,78,50,.13); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px; }
