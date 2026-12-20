@@ -29,6 +29,12 @@
     swap: svg(`<path d="M8 4v15M4.6 7.4 8 4l3.4 3.4M16 20V5M12.6 16.6 16 20l3.4-3.4" fill="none" ${s(2.2)}/>`),
     del: svg(`<path d="M8.6 5.6H20a1.4 1.4 0 0 1 1.4 1.4v10a1.4 1.4 0 0 1-1.4 1.4H8.6L2.8 12z" fill="#fffaf3" ${s()}/><path d="M11.4 9.4l5 5.2M16.4 9.4l-5 5.2" fill="none" ${s(2.2)}/>`),
   };
+  // one Hint everywhere: the bulb (and the icons the shared house kit also has) come from js/house-icons.js,
+  // with its small idle wiggle and tap pop; the rest stay this game's own
+  if (window.HOUSE_ICONS) {
+    const house = (n) => HOUSE_ICONS.svg(n).replace('class="hi ', 'class="ico-svg ');
+    ICON.bulb = house("hint"); ICON.check = house("check"); ICON.sound = house("sound"); ICON.mute = house("sound-off");
+  }
   window.ICON = ICON;
   window.fillIcons = (root) => (root || document).querySelectorAll(".ico[data-i]").forEach((el) => {
     if (!el.firstChild && ICON[el.dataset.i]) el.innerHTML = ICON[el.dataset.i];
