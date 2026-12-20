@@ -125,6 +125,20 @@ window.GEMS = (function () {
   const seams = (list, t) => `<g fill="none" stroke="${t[3]}" stroke-width="0.55" stroke-linejoin="round" opacity="0.5">${list.map((q) => `<path d="${P(q)}"/>`).join("")}</g>`;
   const lerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
 
+  // the classic diamond: a crown of five planes above the girdle line, a pavilion of four below it
+  function diamondCut(s, t) {
+    const [TL, TR, R, P, L] = s.pts, TM = [20, 6], A = [11.5, 15], B = [28.5, 15], M = [20, 15];
+    const planes = [
+      [[TL, L, A], 1], [[TL, A, TM], 0], [[TM, A, B], 0], [[TM, B, TR], 1], [[TR, B, R], 2],
+      [[L, A, P], 2], [[A, M, P], 1], [[M, B, P], 3], [[B, R, P], 4],
+    ];
+    let f = "";
+    for (const [q, i] of planes) f += poly(q, t[i]);
+    // a lighter inner table so the top reads as a flat face
+    f += poly([[17, 8.5], [23, 8.5], [24.6, 13.4], [15.4, 13.4]], t[0]);
+    return f + seams(planes.map((x) => x[0]).concat([[L, R]]), t);
+  }
+
   function brilliantCut(s, t, o) {
     const n = s.pts.length, c = s.c, ts = o.table || 0.5, ss = o.star || 0.74;
     const G = s.pts, T = scaleAbout(G, c, ts, -0.4);
@@ -186,6 +200,13 @@ window.GEMS = (function () {
   SHAPES.trillion3 = { pts: [[20, 4], [37, 34], [3, 34]], c: [20, 24], sp: [17.5, 22] };
   SHAPES.hexagon6 = { pts: [[11, 5], [29, 5], [37, 20], [29, 35], [11, 35], [3, 20]], c: [20, 20], sp: [12.5, 12.5] };
   SHAPES.emerald8 = { pts: SHAPES.emerald.pts, c: [20, 20], sp: [14.5, 11.5] };
+  // Brilliant v2 (Jaime's reference, 2026-12-20): the classic "diamond" outline (flat top, wide
+  // shoulders, pointed at the bottom), a plain rhombus, a regular octagon and a rounded square
+  SHAPES.diamond = { pts: [[11, 6], [29, 6], [37.5, 15], [20, 36.5], [2.5, 15]], c: [20, 17], sp: [13, 10.5] };
+  SHAPES.rhombus4 = { pts: SHAPES.rhombus.pts, c: [20, 20], sp: [16.5, 13] };
+  SHAPES.octagon8 = { pts: ring(20, 20, 17.8, 17.8, 8, Math.PI / 8), c: [20, 20], sp: [12.5, 12.5] };
+  SHAPES.square12 = { pts: [[4.5, 4.5], [35.5, 4.5], [35.5, 35.5], [4.5, 35.5]], path: SHAPES.cushion.path, c: [20, 20], sp: [12, 12] }; // square steps inside a rounded outline
+  SHAPES.round16 = { pts: ring(20, 20, 16.8, 16.8, 10, 0), path: SHAPES.brilliant.path, c: [20, 20], sp: [13, 12.5] };
 
   // which cut each colour gets; every colour has its own outline so the board reads without colour
   const CUTS = {
@@ -193,6 +214,7 @@ window.GEMS = (function () {
     // purple trillion, pink heart, orange hexagon
     classic: { blue: ["brilliant", "b"], red: ["princess", "b"], green: ["emerald8", "s"], yellow: ["pear12", "b"], purple: ["trillion3", "b"], pink: ["heart12", "b"], orange: ["hexagon6", "s"] },
     // Royal: the blue brilliant stays; the others take the other classic cuts
+    v2: { blue: ["diamond", "d"], red: ["square12", "s"], green: ["octagon8", "s"], yellow: ["rhombus4", "b"], purple: ["trillion3", "b"], pink: ["round16", "b"], orange: ["hexagon6", "s"] },
     royal: { blue: ["brilliant", "b"], red: ["cushion12", "b"], green: ["emerald8", "s"], yellow: ["marquise12", "b"], purple: ["trillion3", "s"], pink: ["heart12", "b"], orange: ["oval12", "b"] },
   };
   // five flat tones per colour, lightest (the table) to darkest (planes facing away)
@@ -215,10 +237,13 @@ window.GEMS = (function () {
   // Royal: deeper, richer jewel tones
   const ROYAL = Object.fromEntries(Object.entries(JEWEL).map(([k, t]) => [k, t.map((c, i) => mix(c, "#2a1440", [0, 0.06, 0.12, 0.16, 0.18][i]))]));
 
+  // v2 swaps the pink heart for a clear white round gem (cool lilac-grey planes so it shows on the light board)
+  const JEWEL2 = Object.assign({}, JEWEL, { pink: ["#ffffff", "#f4f2fc", "#dddbef", "#b8b4d6", "#8f8ab5"] });
+
   function cutGem(kind, cuts, tones, id) {
     const [shapeName, pattern] = cuts[kind], s = SHAPES[shapeName], t = tones[kind];
     const clip = `cg-${id}-${kind}`;
-    const facets = pattern === "b" ? brilliantCut(s, t, ({ brilliant: { table: 0.5, star: 0.76 }, princess: { table: 0.42, star: 0.62 }, trillion3: { table: 0.4, star: 0.55 }, heart12: { table: 0.5, star: 0.76 } })[shapeName] || {})
+    const facets = pattern === "d" ? diamondCut(s, t) : pattern === "b" ? brilliantCut(s, t, ({ brilliant: { table: 0.5, star: 0.76 }, princess: { table: 0.42, star: 0.62 }, trillion3: { table: 0.4, star: 0.55 }, rhombus4: { table: 0.42, star: 0.62 }, round16: { table: 0.5, star: 0.76 }, heart12: { table: 0.5, star: 0.76 } })[shapeName] || {})
       : stepCut(s, t, shapeName === "trillion3" ? { rings: [1, 0.7, 0.42], bar: false } : { rings: [1, 0.84, 0.68, 0.52] });
     return `<defs><clipPath id="${clip}"><path d="${outlinePath(s)}"/></clipPath></defs>` +
       `<path d="${outlinePath(s)}" fill="${t[2]}"/>` +
@@ -245,6 +270,7 @@ window.GEMS = (function () {
 
   const SETS = {
     classic: { name: "Brilliant", blurb: "Classic cuts in bright jewel colours", draw: (k) => cutGem(k, CUTS.classic, JEWEL, "br") },
+    v2:      { name: "Brilliant v2", blurb: "Classic diamond, rhombus, octagon and a clear round gem", draw: (k) => cutGem(k, CUTS.v2, JEWEL2, "b2") },
     pastel:  { name: "Pastel", blurb: "The same classic cuts in soft pastels", draw: (k) => cutGem(k, CUTS.classic, PASTEL, "pa") },
     royal:   { name: "Royal", blurb: "Cushion, marquise and oval cuts in deep jewel tones", draw: (k) => cutGem(k, CUTS.royal, ROYAL, "ro") },
     faces:   { name: "Gem buddies", blurb: "Cute house-style gems with little faces", draw: (k) => face(k) },
