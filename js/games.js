@@ -19,6 +19,7 @@ window.ARCADE_ORDER = [
   "noon-and-moon",
   "little-constellations",
   "lantern-festival",
+  "yarn-paws",
   "big-top-meadow",
   "lets-go-fishing",
   "cozy-kitchen",
@@ -213,6 +214,22 @@ window.ARCADE_GAMES = [
         stats: [n && `🎪 ${n} show${n === 1 ? "" : "s"} pitched`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],
         // in progress = an unfinished board with at least one tent or grass mark
         cont: s.vals(d.games).some((g) => g && g.done === false && typeof g.grid === "string" && /[12]/.test(g.grid)),
+      };
+    },
+  },
+
+  {
+    id: "yarn-paws", name: "Yarn Paws", url: "/yarn-paws/", img: "img/yarn-paws.jpg",
+    blurb: "Lead every kitten's yarn home and fill the board.", color: "#f6c8e0", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("yarn-paws.v1") || {};
+      const n = +d.wins || 0;
+      const lv = s.size(d.levels);
+      const times = s.vals(d.best).filter((t) => t > 0);
+      return {
+        stats: [n && `🧶 ${n} board${n === 1 ? "" : "s"} filled`, lv && `Levels ${lv}/60`, !lv && times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],
+        // in progress = an unsolved board with at least one yarn drawn
+        cont: s.vals(d.games).some((g) => g && g.solved === false && Array.isArray(g.paths) && g.paths.some((a) => Array.isArray(a) && a.length > 1)),
       };
     },
   },
