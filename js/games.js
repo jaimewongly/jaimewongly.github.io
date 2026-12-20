@@ -36,6 +36,7 @@ window.ARCADE_ORDER = [
   "cookie-rush",
   "teacup-cryptics",
   "spider-solitaire",
+  "sparkle-swap",
   "tile-garden",
   "fours-company",
   "moss-and-pip",
@@ -120,6 +121,18 @@ window.ARCADE_GAMES = [
         stats: [n && `${n} game${n === 1 ? "" : "s"} won`],
         // in progress = a saved deal with at least one move and runs still to finish
         cont: s.vals(d.games).some((x) => x && x.g && x.g.moves > 0 && (x.g.done || []).length < 8),
+      };
+    },
+  },
+  {
+    id: "sparkle-swap", name: "Sparkle Swap", url: "/sparkle-swap/", img: "img/sparkle-swap.jpg",
+    blurb: "Swap classic cut gems into rows of three. No timers.", color: "#e6d8fb", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("sparkle-swap-v1") || {};
+      const best = +(d.zen && d.zen.best) || 0, lv = +(d.levels && d.levels.unlocked) || 0;
+      return {
+        stats: [best && `Best ${best.toLocaleString()}`, lv > 1 && `Level ${lv}`],
+        cont: !!(d.zen && d.zen.save && d.zen.score > 0),
       };
     },
   },
@@ -365,11 +378,6 @@ window.ARCADE_GAMES = [
   {
     id: "dress-up", name: "Dress-Up Studio", url: "/dress-up/", art: "dressup",
     blurb: "Sparkly outfits, my passion project.", color: "#ffd0e0", tags: ["cozy"], soon: true,
-  },
-  {
-    // match-3; working name: the hub will confirm the final one
-    id: "sparkle-swap", name: "💎 Sparkle Swap", url: "/sparkle-swap/", art: "gems",
-    blurb: "Swap sparkly gems into rows of three.", color: "#e6d8fb", tags: ["puzzle", "cozy"], soon: true,
   },
 ];
 
