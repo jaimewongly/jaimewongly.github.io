@@ -44,8 +44,19 @@
   // ---- the board's look and size ------------------------------------------------------------------
   const board = $("board"), gemsEl = $("gems"), fx = $("fx"), stage = $("stage");
   document.body.style.setProperty("--sparkles", `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(GEMS.backdropTile())}")`);
+  document.body.style.setProperty("--scallops", `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(GEMS.scallops())}")`);
+  // a few big soft sparkles in the sky that twinkle slowly, each in its own time
+  const sky = document.createElement("div");
+  sky.className = "sky"; sky.setAttribute("aria-hidden", "true");
+  sky.innerHTML = [[6, 14, 26, 0], [92, 10, 22, 1.4], [4, 62, 18, 2.6], [95, 55, 26, 0.7], [50, 4, 16, 3.3], [88, 88, 20, 2], [10, 90, 22, 4]]
+    .map(([x, y, sz, d]) => `<img alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(GEMS.twinkle())}" style="left:${x}%;top:${y}%;width:${sz}px;height:${sz}px;animation-delay:${d}s">`).join("");
+  document.body.prepend(sky);
   $("orn").innerHTML = GEMS.ornament();
   $("cells").innerHTML = "<i></i>".repeat(W * H);
+  // drawn house icons in place of emojis
+  const fillIcons = (root) => root.querySelectorAll("[data-icon]").forEach((el) => { el.innerHTML = GEMS.icon(el.dataset.icon); el.setAttribute("aria-hidden", "true"); });
+  fillIcons(document);
+  document.documentElement.style.setProperty("--check", `url("${GEMS.iconUrl("check")}")`);
   let cell = 40;
   function fit() {
     const r = stage.getBoundingClientRect();
@@ -109,7 +120,7 @@
   const modeBtns = [...document.querySelectorAll(".mode")];
   function renderModes() {
     for (const b of modeBtns) b.setAttribute("aria-checked", String(b.dataset.mode === S.mode));
-    $("new-btn").textContent = { zen: "↻ New board", levels: "↻ Restart level", daily: "↻ Start over" }[S.mode];
+    $("new-btn").querySelector(".t").textContent = { zen: "New board", levels: "Restart level", daily: "Start over" }[S.mode];
   }
   const stat = (label, value, cls) => `<div class="stat"><span class="l">${label}</span><span class="v ${cls || ""}">${value}</span></div>`;
   function renderStats() {
@@ -118,7 +129,7 @@
     if (S.mode === "zen") h = stat("Score", fmt(m.score)) + stat("Best", fmt(Math.max(m.best, m.score)));
     if (S.mode === "levels") {
       const t = lvTarget(m.level), pct = Math.min(100, (m.score / t) * 100);
-      h = `<div class="stat"><span class="l">Level</span><button class="lvl" id="lvl-btn" aria-label="Level ${m.level}, choose a level">${m.level} ▾</button></div>` +
+      h = `<div class="stat"><span class="l">Level</span><button class="lvl" id="lvl-btn" aria-label="Level ${m.level}, choose a level">${m.level} ${GEMS.icon("chevron")}</button></div>` +
         stat("Score", `${fmt(m.score)}<small style="font-size:14px;color:var(--soft)"> / ${fmt(t)}</small>`) + stat("Moves left", m.movesLeft) +
         `<div class="progress" aria-hidden="true"><i class="${pct >= 100 ? "full" : ""}" style="width:${pct}%"></i></div>`;
     }
@@ -200,7 +211,7 @@
     const m = M();
     if (S.mode === "levels" && m.score >= lvTarget(m.level)) { levelDone(false); return; }
     if ((S.mode !== "zen") && m.movesLeft <= 0) { afterMove(); return; }
-    if (S.mode === "daily" && m.done) { say("Today's board is done. Tap <b>↻ Start over</b> to play it again."); return; }
+    if (S.mode === "daily" && m.done) { say("Today's board is done. Tap <b>Start over</b> to play it again."); return; }
     busy = true; rush = false; clearHint();
     const ea = elAt(a), eb = elAt(b);
     SND.swap();
@@ -282,7 +293,7 @@
 
   async function doShuffle() {
     say("No moves were left, so the gems had a little shuffle.");
-    toast("✨ No moves left: shuffling!");
+    toast(GEMS.icon("sparkle") + " No moves left: shuffling!");
     await wait(450);
     SND.shuffle();
     const before = new Map(game.grid.map((g, i) => [g.id, i]));
@@ -304,7 +315,7 @@
     const m = M();
     if (S.mode === "zen") {
       if (m.score > m.best) m.best = m.score;
-      if (m.score >= m.next) { SND.section(); toast(`✨ ${fmt(m.next)} points. Lovely!`); while (m.next <= m.score) m.next += MILESTONE; }
+      if (m.score >= m.next) { SND.section(); toast(`${GEMS.icon("sparkle")} ${fmt(m.next)} points. Lovely!`); while (m.next <= m.score) m.next += MILESTONE; }
       save(); renderStats();
       if (!chains) return;
       if (chains >= 3) say(`A chain of <b>${chains}</b>! The more gems fall, the more they can line up.`);
@@ -342,7 +353,7 @@
     }
     return new Promise((res) => { celebrating = res; Promise.race([Promise.all(drops), wait(1100)]).then(res); }).then(() => { celebrating = null; });
   }
-  const starsHtml = (n) => `<span class="stars" aria-label="${n} of 3 stars">${[1, 2, 3].map((i) => `<span class="${i <= n ? "" : "off"}">★</span>`).join("")}</span>`;
+  const starsHtml = (n) => `<span class="stars" aria-label="${n} of 3 stars">${[1, 2, 3].map((i) => GEMS.icon(i <= n ? "star" : "starOff")).join("")}</span>`;
 
   async function levelDone(party) {
     const m = S.levels, n = m.level;
@@ -355,7 +366,7 @@
     const msg = (stars === 3 ? "You made it with moves to spare!" : stars === 2 ? "You made it, with a few extra moves." : "You made it! Practice makes it sparkle.") +
       `<br>Score: <b>${fmt(m.score)}</b>`;
     const btns = [];
-    if (n < LEVELS) btns.push(["Next level →", () => { m.level = n + 1; resetMode("levels"); openMode("levels"); }]);
+    if (n < LEVELS) btns.push([`Next level ${GEMS.icon("arrow")}`, () => { m.level = n + 1; resetMode("levels"); openMode("levels"); }]);
     else btns.push(["Back to level 1", () => { m.level = 1; resetMode("levels"); openMode("levels"); }]);
     btns.push(["Admire the board", () => { say(n < LEVELS ? "Lovely board! Tap any gem when you're ready for the next level." : "All 30 levels done. Wow!"); }, "plain"]);
     btns.push(["Play it again", () => { resetMode("levels"); openMode("levels"); }, "plain"]);
@@ -382,7 +393,7 @@
     await celebrate();
     busy = false;
     renderStats();
-    const streak = m.streak > 1 ? `<br>📅 ${m.streak} days in a row!` : "";
+    const streak = m.streak > 1 ? `<br>${GEMS.icon("calendar")} ${m.streak} days in a row!` : "";
     showResult("Today's board is done!", `Score: <b>${fmt(m.score)}</b>${!first && m.best[m.day] > m.score ? `<br>Your best today: <b>${fmt(m.best[m.day])}</b>` : ""}${streak}<br><small>A new board comes tomorrow.</small>`, [
       ["Admire the board", () => { defaultHint(); }],
       ["Play today's board again", () => { resetMode("daily"); openMode("daily"); }, "plain"],
@@ -500,7 +511,7 @@
     const box = $("res-btns"); box.innerHTML = "";
     for (const [label, fn, cls] of btns) {
       const b = document.createElement("button");
-      b.className = "big-btn" + (cls ? " " + cls : ""); b.textContent = label;
+      b.className = "big-btn" + (cls ? " " + cls : ""); b.innerHTML = label;
       b.onclick = () => { SND.tap(); closeModal($("result")); fn(); };
       box.appendChild(b);
     }
@@ -508,7 +519,7 @@
   }
 
   // how to play
-  $("demo").innerHTML = ["red", "red", "blue", "red", "yellow"].map((k, n) => `<img class="d${n}" alt="" src="${GEMS.url(S.opts.set, k)}">`).join("") + `<span class="hand">👆</span>`;
+  $("demo").innerHTML = ["red", "red", "blue", "red", "yellow"].map((k, n) => `<img class="d${n}" alt="" src="${GEMS.url(S.opts.set, k)}">`).join("") + `<span class="hand">${GEMS.icon("tap")}</span>`;
   $("help-btn").onclick = () => { SND.tap(); openModal($("help")); };
   $("help").addEventListener("click", (e) => { if (e.target.closest("[data-close]")) { S.seenHelp = true; save(); } });
 
@@ -535,7 +546,7 @@
     const m = S.levels;
     $("lvgrid").innerHTML = Array.from({ length: LEVELS }, (_, k) => {
       const n = k + 1, st = m.stars[n] || 0;
-      return `<button class="lv${n === m.level ? " cur" : ""}" data-n="${n}" ${n > m.unlocked ? "disabled" : ""} aria-label="Level ${n}${st ? `, ${st} stars` : ""}">${n}<small>${"★".repeat(st)}</small></button>`;
+      return `<button class="lv${n === m.level ? " cur" : ""}" data-n="${n}" ${n > m.unlocked ? "disabled" : ""} aria-label="Level ${n}${st ? `, ${st} stars` : ""}">${n}<small>${[1, 2, 3].map((i) => (i <= st ? GEMS.icon("star") : "")).join("")}</small></button>`;
     }).join("");
     for (const b of $("lvgrid").querySelectorAll(".lv")) b.onclick = () => {
       const n = +b.dataset.n; closeModal($("levels")); SND.tap();
@@ -559,11 +570,11 @@
 
   // toast
   let toastT = 0;
-  function toast(msg, ms) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), ms || 2200); }
+  function toast(msg, ms) { const t = $("toast"); t.innerHTML = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), ms || 2200); }
   // sound asleep after switching apps on an iPad / phone: say so, the next tap wakes it
   document.addEventListener("visibilitychange", () => {
     if (document.hidden || !S.opts.sound) return;
-    setTimeout(() => { if (SND.asleep()) toast("🔊 Tap anywhere for sound", 2600); }, 400);
+    setTimeout(() => { if (SND.asleep()) toast(GEMS.icon("sound") + " Tap anywhere for sound", 2600); }, 400);
   });
   // a new day while the page stayed open
   document.addEventListener("visibilitychange", () => { if (!document.hidden && S.mode === "daily" && S.daily.day !== today() && !busy) openMode("daily"); });

@@ -103,60 +103,129 @@ window.GEMS = (function () {
     return `<path d="M${x} ${y - r} Q${x + k} ${y - k} ${x + r} ${y} Q${x + k} ${y + k} ${x} ${y + r} Q${x - k} ${y + k} ${x - r} ${y} Q${x - k} ${y - k} ${x} ${y - r} Z" fill="${fill || "#fff"}"/>`;
   }
 
-  // ---- set 1: Classic cut gems — flat facets, lit from the top-left ---------------------------
-  function faceted(kind, shapeName, palette, opts) {
-    const s = SHAPES[shapeName], [lt, li, ba, dk] = palette, o = opts || {};
-    const k = s.step ? 0.62 : 0.5;
-    const tab = scaleAbout(s.pts, s.c, k, -0.6);
-    const n = s.pts.length;
-    let facets = "";
-    for (let i = 0; i < n; i++) {
-      const a = s.pts[i], b = s.pts[(i + 1) % n], ta = tab[i], tb = tab[(i + 1) % n];
-      const mx = (a[0] + b[0] + ta[0] + tb[0]) / 4 - s.c[0], my = (a[1] + b[1] + ta[1] + tb[1]) / 4 - s.c[1];
-      const d = (-mx - my) / (Math.SQRT2 * Math.hypot(mx, my) || 1);
-      const fill = d > 0.45 ? li : d < -0.35 ? dk : (i % 2 ? ba : li);
-      facets += `<path d="${P([a, b, tb, ta])}" fill="${fill}" stroke="${fill}" stroke-width="0.4" stroke-linejoin="round"/>`;
-    }
-    const clip = `cl-${kind}-${shapeName}-${o.id || "c"}`;
-    // facet edges: thin lines in the gem's dark tone, so the cut reads at small sizes
-    let lines = "";
-    if (o.lines !== false) {
-      for (let i = 0; i < n; i++) lines += `<line x1="${s.pts[i][0].toFixed(2)}" y1="${s.pts[i][1].toFixed(2)}" x2="${tab[i][0].toFixed(2)}" y2="${tab[i][1].toFixed(2)}"/>`;
-      lines = `<g stroke="${dk}" stroke-width="0.8" stroke-linecap="round" opacity="0.55">${lines}<path d="${P(tab)}" fill="none" stroke-linejoin="round"/></g>`;
-    }
-    return `<defs><clipPath id="${clip}"><path d="${outlinePath(s)}"/></clipPath></defs>` +
-      `<path d="${outlinePath(s)}" fill="${ba}"/>` +
-      `<g clip-path="url(#${clip})">${facets}<path d="${P(tab)}" fill="${lt}"/>${lines}</g>` +
-      `<path d="${outlinePath(s)}" fill="none" stroke="${INK}" stroke-width="${SW}" stroke-linejoin="round" stroke-linecap="round"/>` +
-      sparkle(s.sp[0], s.sp[1], 4.2);
+  // ---- cut gems (round 2, Jaime: "shapes I recognise from classic gem games") -----------------
+  // Each gem is a real cut seen from the top, made of a few clean flat facet planes: the lit
+  // planes (top-left) take the light tones, the planes facing away take the dark tones.
+  // Two cut patterns:
+  //   brilliant: a table in the middle, star facets around it, kite facets out to the girdle and
+  //              split girdle facets (light / dark in turn, which is what makes it read as sparkly)
+  //   step:      rings of long flat steps around a big table (emerald, square, baguette, hexagon)
+  const LIGHT = [-0.6, -0.8]; // light from the top-left
+  const cen = (pts) => [pts.reduce((s, p) => s + p[0], 0) / pts.length, pts.reduce((s, p) => s + p[1], 0) / pts.length];
+  function lit(pts, c) { // -1 (facing away) .. 1 (facing the light)
+    const [mx, my] = cen(pts), dx = mx - c[0], dy = my - c[1], d = Math.hypot(dx, dy) || 1;
+    return (dx * LIGHT[0] + dy * LIGHT[1]) / d;
   }
-
-  // ---- set 2: Candy cabochons — smooth jelly sweets, a flat shine band ------------------------
-  function candy(kind) {
-    const s = SHAPES[SHAPE_OF[kind]], [lt, li, ba, dk] = PAL[kind];
-    const clip = `cc-${kind}`;
-    return `<defs><clipPath id="${clip}"><path d="${outlinePath(s)}"/></clipPath></defs>` +
-      `<path d="${outlinePath(s)}" fill="${dk}"/>` +
-      `<g clip-path="url(#${clip})">` +
-      `<g fill="${ba}">${scaledOutline(s, 0.92, -0.8, -1.8)}</g>` +
-      `<g fill="${li}" opacity="0.9">${scaledOutline(s, 0.5, -2.4, -3.2)}</g>` +
-      // the shine: a flat white comma near the top-left, kept inside the sweet
-      `<path d="M${s.sp[0] - 2.5} ${s.sp[1] + 6} q0.4 -5 5 -7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity="0.9"/>` +
-      `<circle cx="${s.sp[0] + 5.2}" cy="${s.sp[1] - 2.2}" r="1.3" fill="#fff" opacity="0.9"/>` +
-      `</g>` +
-      `<path d="${outlinePath(s)}" fill="none" stroke="${INK}" stroke-width="${SW}" stroke-linejoin="round"/>`;
-  }
-
-  // ---- set 3: Birthstones — real cuts and jewel colours, named for their months ---------------
-  const BIRTH = {
-    red:    { shape: "round",    month: "January",   stone: "garnet",     pal: ["#f6c3c8", "#e9798a", "#c93a52", "#962638"] },
-    yellow: { shape: "cushion",  month: "November",  stone: "citrine",    pal: ["#fff0c0", "#ffd66e", "#f2ad2a", "#c9851a"] },
-    green:  { shape: "emerald",  month: "May",       stone: "emerald",    pal: ["#c4f0d6", "#6fd29c", "#25a76a", "#16784b"] },
-    blue:   { shape: "oval",     month: "September", stone: "sapphire",   pal: ["#cfe0ff", "#7fa8f2", "#3d6fd8", "#2a4ea6"] },
-    purple: { shape: "marquise", month: "February",  stone: "amethyst",   pal: ["#ead7fb", "#bb8ff0", "#8d56d4", "#653aa3"] },
-    pink:   { shape: "heart",    month: "October",   stone: "tourmaline", pal: ["#ffdcec", "#ffa3cb", "#f06aa6", "#c4467f"] },
-    orange: { shape: "pear",     month: "March",     stone: "aquamarine", pal: ["#d6f6f8", "#94e2ea", "#4cc3d2", "#2b97a6"] },
+  const tone = (t, v, steps) => { // pick a tone from a 5-tone palette by how lit a facet is
+    for (const [lim, i] of steps) if (v > lim) return t[i];
+    return t[steps[steps.length - 1][1] + 1] || t[4];
   };
+  const poly = (pts, fill) => `<path d="${P(pts)}" fill="${fill}" stroke="${fill}" stroke-width="0.35" stroke-linejoin="round"/>`;
+  // thin seams between the facet planes, in the gem's own dark tone, so the cut reads at small sizes
+  const seams = (list, t) => `<g fill="none" stroke="${t[3]}" stroke-width="0.55" stroke-linejoin="round" opacity="0.5">${list.map((q) => `<path d="${P(q)}"/>`).join("")}</g>`;
+  const lerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+
+  function brilliantCut(s, t, o) {
+    const n = s.pts.length, c = s.c, ts = o.table || 0.5, ss = o.star || 0.74;
+    const G = s.pts, T = scaleAbout(G, c, ts, -0.4);
+    const S = G.map((p, i) => { const q = G[(i + 1) % n]; return scaleAbout([lerp(p, q, 0.5)], c, ss, -0.2)[0]; });
+    let f = ""; const lines = [];
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n, h = (i - 1 + n) % n;
+      const mid = lerp(G[i], G[j], 0.5);
+      // split girdle facets: one lit, one shaded, all the way round (the brilliant's "pinwheel")
+      const g1 = [S[i], G[i], mid], g2 = [S[i], mid, G[j]];
+      const v = lit([S[i], mid], c);
+      f += poly(g1, v > 0.3 ? t[1] : v > -0.3 ? t[2] : t[3]);
+      f += poly(g2, v > 0.3 ? t[2] : v > -0.3 ? t[3] : t[4]);
+      // kite facet from the table corner out to the girdle point: lit side light, far side dark
+      const kite = [T[i], S[h], G[i], S[i]], vk = lit(kite, c);
+      f += poly(kite, vk > 0.35 ? t[1] : vk > -0.35 ? t[2] : t[3]);
+      // star facet between two table corners: always light, so a bright star rings the table
+      const star = [T[i], S[i], T[j]], vs = lit(star, c);
+      f += poly(star, vs > -0.2 ? t[0] : t[1]);
+      lines.push(g1, g2, kite, star);
+    }
+    f += poly(T, t[0]);
+    // the table, slightly brighter than the stars around it: a light tone with a lightest inner plane
+    f += poly(scaleAbout(T, cen(T), 0.62, -0.3), t[0]);
+    return f + seams(lines.concat([T]), t);
+  }
+  function stepCut(s, t, o) {
+    const c = s.c, rings = o.rings || [1, 0.8, 0.6];
+    const R = rings.map((k) => scaleAbout(s.pts, c, k, k < 1 ? -0.3 : 0));
+    let f = ""; const lines = [];
+    for (let r = 0; r < R.length - 1; r++) {
+      const A = R[r], B = R[r + 1], n = A.length;
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n, q = [A[i], A[j], B[j], B[i]];
+        const v = lit(q, c) + r * 0.25; // inner steps sit a touch lighter
+        f += poly(q, tone(t, v, [[0.5, 1], [-0.05, 2], [-0.6, 3]]));
+        lines.push(q);
+      }
+    }
+    // a soft inner reflection line across the table, which step cuts show
+    const T = R[R.length - 1];
+    f += poly(T, t[0]);
+    if (o.bar !== false) {
+      const T2 = scaleAbout(s.pts, c, rings[rings.length - 1] * 0.55, -0.3);
+      f += poly(T2, t[1]);
+    }
+    return f + seams(lines.concat([T]), t);
+  }
+
+  // extra outlines for the cut sets
+  const princessPts = [[5.5, 5.5], [34.5, 5.5], [34.5, 34.5], [5.5, 34.5]];
+  SHAPES.brilliant = { pts: ring(20, 20, 16.8, 16.8, 8, 0), path: "M20 3.2 A16.8 16.8 0 1 1 19.99 3.2 Z", c: [20, 20], sp: [13, 12.5] };
+  SHAPES.princess = { pts: princessPts, c: [20, 20], sp: [12.5, 12.5] };
+  SHAPES.pear12 = { pts: sampleCubics(pearStart, pearSegs, 2), path: cubicPath(pearStart, pearSegs), c: [20, 24], sp: [16, 21] };
+  SHAPES.heart12 = { pts: sampleCubics(heartStart, heartSegs, 2), path: cubicPath(heartStart, heartSegs), c: [20, 18.5], sp: [11.5, 12.5] };
+  SHAPES.oval12 = { pts: ring(20, 20, 17.5, 12.8, 12, 0), path: "M20 7.2 A17.5 12.8 0 1 1 19.99 7.2 Z", c: [20, 20], sp: [10.5, 16] };
+  SHAPES.marquise12 = { pts: sampleCubics(marqStart, marqSegs, 2), path: cubicPath(marqStart, marqSegs), c: [20, 20], sp: [17, 13] };
+  SHAPES.cushion12 = { pts: SHAPES.cushion.pts, path: SHAPES.cushion.path, c: [20, 20], sp: [12.5, 12.5] };
+  SHAPES.trillion3 = { pts: [[20, 4], [37, 34], [3, 34]], c: [20, 24], sp: [17.5, 22] };
+  SHAPES.hexagon6 = { pts: [[11, 5], [29, 5], [37, 20], [29, 35], [11, 35], [3, 20]], c: [20, 20], sp: [12.5, 12.5] };
+  SHAPES.emerald8 = { pts: SHAPES.emerald.pts, c: [20, 20], sp: [14.5, 11.5] };
+
+  // which cut each colour gets; every colour has its own outline so the board reads without colour
+  const CUTS = {
+    // Brilliant and Pastel: blue round brilliant, red square (princess), green emerald, yellow teardrop,
+    // purple trillion, pink heart, orange hexagon
+    classic: { blue: ["brilliant", "b"], red: ["princess", "b"], green: ["emerald8", "s"], yellow: ["pear12", "b"], purple: ["trillion3", "b"], pink: ["heart12", "b"], orange: ["hexagon6", "s"] },
+    // Royal: the blue brilliant stays; the others take the other classic cuts
+    royal: { blue: ["brilliant", "b"], red: ["cushion12", "b"], green: ["emerald8", "s"], yellow: ["marquise12", "b"], purple: ["trillion3", "s"], pink: ["heart12", "b"], orange: ["oval12", "b"] },
+  };
+  // five flat tones per colour, lightest (the table) to darkest (planes facing away)
+  const JEWEL = {
+    blue:   ["#e6f3ff", "#a8d6ff", "#5aaaf6", "#2d78d4", "#1d539e"],
+    red:    ["#ffdfe2", "#ff9ead", "#f2566c", "#c8324b", "#93203a"],
+    green:  ["#d7f8e4", "#8fe6b4", "#3ec383", "#209560", "#136a44"],
+    yellow: ["#fff7cf", "#ffe689", "#ffca38", "#e09f16", "#ae740d"],
+    purple: ["#f0e2ff", "#caa8f6", "#9d67e1", "#7342b8", "#52288b"],
+    pink:   ["#ffe6f3", "#ffb7db", "#ff80c0", "#de5a9f", "#ad3c79"],
+    orange: ["#ffe9d1", "#ffc488", "#ff9a42", "#da6f15", "#a64f0c"],
+  };
+  const mix = (hex, to, k) => {
+    const a = parseInt(hex.slice(1), 16), b = parseInt(to.slice(1), 16);
+    const ch = (s) => Math.round(((a >> s) & 255) * (1 - k) + ((b >> s) & 255) * k);
+    return "#" + ((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1);
+  };
+  // Pastel: the same cuts, softened toward white (the darkest planes keep a little depth)
+  const PASTEL = Object.fromEntries(Object.entries(JEWEL).map(([k, t]) => [k, t.map((c, i) => mix(c, "#ffffff", [0.25, 0.32, 0.34, 0.3, 0.22][i]))]));
+  // Royal: deeper, richer jewel tones
+  const ROYAL = Object.fromEntries(Object.entries(JEWEL).map(([k, t]) => [k, t.map((c, i) => mix(c, "#2a1440", [0, 0.06, 0.12, 0.16, 0.18][i]))]));
+
+  function cutGem(kind, cuts, tones, id) {
+    const [shapeName, pattern] = cuts[kind], s = SHAPES[shapeName], t = tones[kind];
+    const clip = `cg-${id}-${kind}`;
+    const facets = pattern === "b" ? brilliantCut(s, t, ({ brilliant: { table: 0.5, star: 0.76 }, princess: { table: 0.42, star: 0.62 }, trillion3: { table: 0.4, star: 0.55 }, heart12: { table: 0.5, star: 0.76 } })[shapeName] || {})
+      : stepCut(s, t, shapeName === "trillion3" ? { rings: [1, 0.7, 0.42], bar: false } : { rings: [1, 0.84, 0.68, 0.52] });
+    return `<defs><clipPath id="${clip}"><path d="${outlinePath(s)}"/></clipPath></defs>` +
+      `<path d="${outlinePath(s)}" fill="${t[2]}"/>` +
+      `<g clip-path="url(#${clip})">${facets}</g>` +
+      `<path d="${outlinePath(s)}" fill="none" stroke="${INK}" stroke-width="${SW}" stroke-linejoin="round" stroke-linecap="round"/>` +
+      sparkle(s.sp[0], s.sp[1], 3.4);
+  }
 
   // ---- set 4: Cute faces — house-style chibi gems (dot eyes, pink cheeks) ----------------------
   function face(kind, sleepy) {
@@ -175,9 +244,9 @@ window.GEMS = (function () {
   }
 
   const SETS = {
-    classic: { name: "Classic cuts", blurb: "Cut gems with flat facets and a sparkle", draw: (k) => faceted(k, SHAPE_OF[k], PAL[k], { id: "cl" }) },
-    candy:   { name: "Candy jewels", blurb: "Smooth, sweet cabochons like jelly sweets", draw: (k) => candy(k) },
-    birth:   { name: "Birthstones", blurb: "Real cuts in birthstone colours", draw: (k) => faceted(k, BIRTH[k].shape, BIRTH[k].pal, { id: "bs" }) },
+    classic: { name: "Brilliant", blurb: "Classic cuts in bright jewel colours", draw: (k) => cutGem(k, CUTS.classic, JEWEL, "br") },
+    pastel:  { name: "Pastel", blurb: "The same classic cuts in soft pastels", draw: (k) => cutGem(k, CUTS.classic, PASTEL, "pa") },
+    royal:   { name: "Royal", blurb: "Cushion, marquise and oval cuts in deep jewel tones", draw: (k) => cutGem(k, CUTS.royal, ROYAL, "ro") },
     faces:   { name: "Gem buddies", blurb: "Cute house-style gems with little faces", draw: (k) => face(k) },
   };
   const DEFAULT_SET = "classic";
@@ -203,18 +272,82 @@ window.GEMS = (function () {
   }
 
   // ---- little pieces of UI art -------------------------------------------------------------------
-  // the title plate's ornament: a small round ruby with a sparkle that twinkles (see CSS .orn-twinkle)
+  // the title plate's ornament: a small blue round brilliant with a sparkle that twinkles (see CSS .orn-twinkle)
   function ornament() {
-    return svg(faceted("red", "round", PAL.pink, { id: "orn" }).replace(/<path d="M[\d.]+ [\d.]+ Q[^"]+" fill="#fff"\/>$/, "") +
+    return svg(cutGem("blue", CUTS.classic, JEWEL, "orn").replace(/<path d="M[\d.]+ [\d.]+ Q[^"]+" fill="#fff"\/>$/, "") +
       `<g class="orn-twinkle">${sparkle(30, 9, 6.5)}</g>`, "0 0 40 40");
   }
   // a sparkle used for the burst when gems clear and for the idle twinkle
   const twinkle = (fill) => svg(sparkle(20, 20, 18, fill || "#fff"));
   // the backdrop: a soft lilac sky scattered with flat sparkles (scenery may use a soft gradient)
   function backdropTile() {
+    // sparkles, tiny dots and a few faint outlined gems (white, low contrast) on a 260 x 280 repeat
     const stars = [[30, 40, 5, 0.75], [150, 20, 3.5, 0.6], [210, 110, 6, 0.7], [90, 150, 3, 0.55], [20, 200, 4, 0.6], [170, 220, 3, 0.5], [120, 80, 2.4, 0.5], [235, 250, 4.5, 0.65], [60, 250, 2.6, 0.5]];
-    return svg(stars.map(([x, y, r, o]) => `<g opacity="${o}">${sparkle(x, y, r, "#fff")}</g>`).join(""), "0 0 260 280");
+    const dots = [[70, 30], [200, 60], [40, 120], [140, 130], [240, 180], [100, 210], [190, 270], [10, 270]];
+    const gemsOut = [
+      `<path d="M86 96 l9 -9 h10 l9 9 l-14 16 Z M86 96 h28 M95 87 l5 9 l5 -9 M100 96 v16" />`,
+      `<path d="M206 176 l8 -12 l8 12 l-8 12 Z M206 176 h16" />`,
+      `<path d="M40 166 a8 8 0 1 0 0.01 0 Z" /><path d="M36 172 l4 -4 l4 4" />`,
+    ];
+    return svg(
+      `<g fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.55">${gemsOut.join("")}</g>` +
+      dots.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#fff" opacity="0.7"/>`).join("") +
+      stars.map(([x, y, r, o]) => `<g opacity="${o}">${sparkle(x, y, r, "#fff")}</g>`).join(""), "0 0 260 280");
+  }
+  // the jewellery-box lining along the bottom of the screen: soft scallops with a stitched edge
+  function scallops() {
+    return svg(`<path d="M0 30 V14 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 V30 Z" fill="#f4d7ec"/>` +
+      `<path d="M0 14 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0" fill="none" stroke="#e7b9da" stroke-width="2"/>` +
+      `<path d="M4 17 a6 6 0 0 1 12 0 M24 17 a6 6 0 0 1 12 0 M44 17 a6 6 0 0 1 12 0 M64 17 a6 6 0 0 1 12 0" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="1.5 2.5" stroke-linecap="round" opacity="0.9"/>`, "0 0 80 30");
   }
 
-  return { KINDS, NAMES, PAL, SETS, BIRTH, SHAPE_OF, DEFAULT_SET, url, markup, specialRing, ornament, twinkle, backdropTile, sparkle, svg };
+
+
+  // ---- house icons (no emojis in the game UI; Jaime, 2026-12-20) ----------------------------------
+  // 24-unit drawings: flat fills, the house brown outline, round joins. icon(name) returns inline svg.
+  const IW = 1.7;
+  const st = `stroke="${INK}" stroke-width="${IW}" stroke-linejoin="round" stroke-linecap="round"`;
+  function starPath(cx, cy, R, r) {
+    let d = "";
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r : R;
+      d += (i ? " L" : "M") + (cx + Math.cos(a) * rr).toFixed(2) + " " + (cy + Math.sin(a) * rr).toFixed(2);
+    }
+    return d + " Z";
+  }
+  const ICON_ART = {
+    // Relax: a five-petal flower
+    flower: () => [0, 1, 2, 3, 4].map((i) => `<ellipse cx="12" cy="6.6" rx="3.6" ry="4.6" fill="#ffb3d4" ${st} transform="rotate(${i * 72} 12 12.4)"/>`).join("") +
+      `<circle cx="12" cy="12.4" r="3.3" fill="#ffd86b" ${st}/>`,
+    // Levels: a rounded star
+    star: () => `<path d="${starPath(12, 12.8, 10, 4.6)}" fill="#ffd25a" ${st}/>`,
+    starOff: () => `<path d="${starPath(12, 12.8, 10, 4.6)}" fill="#efe4dc" ${st}/>`,
+    // Daily: a little calendar page with a heart on it
+    calendar: () => `<rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="#fffaf3" ${st}/>` +
+      `<path d="M3.5 10 V8 a3 3 0 0 1 3 -3 h11 a3 3 0 0 1 3 3 V10 Z" fill="#ff9fc8" ${st}/>` +
+      `<path d="M8 3 V6.8 M16 3 V6.8" fill="none" ${st}/>` +
+      `<path d="M12 17.6 c-2.6 -1.7 -3.6 -2.8 -3.6 -4 a1.8 1.8 0 0 1 3.6 -0.6 a1.8 1.8 0 0 1 3.6 0.6 c0 1.2 -1 2.3 -3.6 4 Z" fill="#f2566c" stroke="none"/>`,
+    // New board / start over: a round arrow
+    refresh: () => `<path d="M19 12 a7 7 0 1 1 -2.2 -5.1" fill="none" stroke="${INK}" stroke-width="2.3" stroke-linecap="round"/>` +
+      `<path d="M18.6 3.2 L18.4 8.2 L13.6 7.6 Z" fill="${INK}" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/>`,
+    // Hint (the house hint icon): a light bulb with three little rays that pulse
+    bulb: () => `<g class="rays"><path d="M12 1.6 V3.4 M4.6 4.8 L5.9 6.1 M19.4 4.8 L18.1 6.1 M2.4 11.4 H4.1 M21.6 11.4 H19.9" fill="none" stroke="#e7a51e" stroke-width="1.7" stroke-linecap="round"/></g>` +
+      `<path d="M12 5.2 a6.2 6.2 0 0 0 -3.7 11.2 c0.6 0.5 0.9 1.1 0.9 1.8 h5.6 c0 -0.7 0.3 -1.3 0.9 -1.8 A6.2 6.2 0 0 0 12 5.2 Z" fill="#ffe27a" ${st}/>` +
+      `<path d="M9.2 18.2 h5.6 v1.6 a2 2 0 0 1 -2 2 h-1.6 a2 2 0 0 1 -2 -2 Z" fill="#cdb8e6" ${st}/>` +
+      `<path d="M10 10.2 q-0.2 -2 1.8 -2.6" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>`,
+    // Sound: a speaker with two waves
+    sound: () => `<path d="M3.5 9.2 h3.6 l5 -4.2 v14 l-5 -4.2 h-3.6 Z" fill="#cdb8e6" ${st}/>` +
+      `<path d="M15.6 9.2 q1.8 2.8 0 5.6 M18.4 6.8 q3.4 5.2 0 10.4" fill="none" ${st}/>`,
+    // sparkly gems, milestones: a four-point sparkle
+    sparkle: () => `<path d="M12 2 Q13.4 10.6 22 12 Q13.4 13.4 12 22 Q10.6 13.4 2 12 Q10.6 10.6 12 2 Z" fill="#ffd25a" ${st}/>`,
+    // the how-to-play demo's "tap here": a fingertip dot with a ring
+    tap: () => `<circle cx="12" cy="12" r="9.5" fill="none" stroke="#b4569a" stroke-width="1.6" opacity="0.6"/><circle cx="12" cy="12" r="5.2" fill="#ffb3d4" ${st}/>`,
+    chevron: () => `<path d="M6.5 9.5 L12 15 L17.5 9.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
+    arrow: () => `<path d="M4.5 12 H18.5 M13 6.5 L18.5 12 L13 17.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
+    check: () => `<path d="M6 12.5 L10.2 16.6 L18 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+  };
+  const icon = (name, cls) => `<svg class="ic ic-${name}${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICON_ART[name]()}</svg>`;
+  const iconUrl = (name) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${ICON_ART[name]()}</svg>`);
+
+  return { icon, iconUrl, KINDS, NAMES, PAL, JEWEL, CUTS, SETS, SHAPE_OF, DEFAULT_SET, url, markup, specialRing, ornament, twinkle, backdropTile, scallops, sparkle, svg };
 })();
