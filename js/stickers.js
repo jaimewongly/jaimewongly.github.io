@@ -256,12 +256,19 @@
       const vf = P(`M70 60 C69 68 66 76 61 83 C62 75 63 68 65 61 Z`, "#ffaedb", 2.2);
       return svg(tl.g + tr + df.g + af.g + P(b, "#8f6ae8") + vf + P(pec(68, 54, 7), "#ffaedb", 2.4) + face(73, 45), k, tl.defs + df.defs + af.defs); },
     // a deep-bodied rainbowfish: soft rainbow bands along the body, warm fins with red edges
-    "Rainbow Fish": (k) => { const b = `M24 52 C28 34 44 26 60 27 C74 28 84 40 85 52 C84 64 74 74 60 75 C44 76 28 70 24 52 Z`;
-      const cols = ["#ffc2d4", "#ffd7a8", "#ffe39a", "#c4f0b8", "#b8e4ff", "#d9c8ff", "#ffc8e6"];
-      const i = inside(b, D(`M10 10 L95 10 L95 95 L10 95 Z`, cols[6]) + cols.map((c, j) => D(`M${16 + j * 11} 20 Q${22 + j * 11} 52 ${16 + j * 11} 84 L${27 + j * 11} 84 Q${33 + j * 11} 52 ${27 + j * 11} 20 Z`, c)).join(""));
-      const RED = "#ff7a7a";
-      const tl = rimmed(tail(26, 52, 20), "#ffc26b", RED, 6), df = rimmed(`M66 30 C62 22 54 18 44 18 C46 23 44 28 40 34 Z`, "#ffc26b", RED, 6), af = rimmed(`M60 72 C56 80 50 84 42 84 C44 79 44 75 44 70 Z`, "#ffc26b", RED, 5, 2.6);
-      return svg(tl.g + df.g + af.g + i.g + P(pec(64, 58, 9), "#ffe27a", 2.6) + face(72, 46), k, i.defs + tl.defs + df.defs + af.defs); },
+    // the Goldfish's fantail shape in rainbow colours: bands from tail to nose, and fins striped to match
+    "Rainbow Fish": (k) => { const b = `M30 54 C30 39 44 31 58 31 C72 31 82 41 82 54 C82 67 72 76 58 76 C44 76 30 69 30 54 Z`;
+      const R = ["#ffc2d4", "#ffd7a8", "#ffe39a", "#c4f0b8", "#b8e4ff", "#d9c8ff"];
+      const vband = (x0, x1, c) => D(`M${x0} 10 Q${x0 + 4} 54 ${x0} 95 L${x1} 95 Q${x1 + 4} 54 ${x1} 10 Z`, c);
+      const i = inside(b, D(`M20 10 L95 10 L95 95 L20 95 Z`, R[5]) + [30, 40, 49, 58, 67, 75].map((x, j) => vband(j ? x : 20, [40, 49, 58, 67, 75, 95][j], R[j])).join(""));
+      // tail: the rainbow carries on outward from the body
+      const tl = `M34 51 C26 38 16 32 6 34 C8 41 12 45 17 48 C11 50 9 54 10 58 C14 57 18 57 21 58 C15 63 11 69 8 76 C18 78 28 70 34 58 Z`;
+      const ti = inside(tl, D(`M0 10 L40 10 L40 95 L0 95 Z`, R[0]) + [[0, 9, R[3]], [9, 18, R[2]], [18, 27, R[1]]].map(([x0, x1, c]) => D(`M${x0} 10 L${x1} 10 L${x1} 95 L${x0} 95 Z`, c)).join("") + A(`M32 52 L10 37 M31 54 L12 54 M32 56 L11 73`, "#f3b3c8", 1.2));
+      // tall back fin in stacked bands, with rays
+      const df = `M64 34 C62 23 53 16 42 15 C44 22 43 30 40 37 Z`;
+      const di = inside(df, D(`M30 10 L70 10 L70 40 L30 40 Z`, R[4]) + D(`M30 22 L70 22 L70 40 L30 40 Z`, R[3]) + D(`M30 29 L70 29 L70 40 L30 40 Z`, R[2]) + A(`M60 33 L52 20 M53 34 L46 19 M46 36 L42 20`, "#a9cff0", 1.2));
+      const af = rimmed(`M52 74 C50 81 45 85 38 86 C40 82 40 78 41 73 Z`, R[4], R[0], 5, 2.6), pf = rimmed(pec(60, 63, 10), R[5], R[0], 5, 2.6);
+      return svg(P(tl, R[0]) + ti.g + P(df, R[2], 3) + di.g + af.g + P(b, R[5]) + i.g + pf.g + face(69, 51, 1.05), k, i.defs + ti.defs + di.defs + af.defs + pf.defs); },
     "Golden Koi": (k) => koi(k, { fin: "#ffe592", ray: "#f2c75a",
       spots: P(`M20 52 C24 40 40 34 56 34 C72 34 82 42 86 52 C82 62 72 70 56 70 C40 70 24 64 20 52 Z`, "#ffd45e", 0) + D(`M18 62 Q54 72 90 58 L90 90 L18 90 Z`, "#ffe9a0") + sparkle(44, 44, 3.6, "#f2ad2c") + sparkle(33, 52, 2.6, "#f2ad2c") + sparkle(56, 52, 2.2, "#f2ad2c") + sparkle(60, 41, 2, "#f2ad2c"),
       top: crown(58, 38, 16, "#fff3b8") + sparkle(28, 24, 4) + sparkle(88, 72, 3) }),
