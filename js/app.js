@@ -1,9 +1,9 @@
-/* Hashi Bridges (Constellations): board drawing, input, timer, saving,
+/* Little Constellations (a Hashi bridges puzzle): board drawing, input, timer, saving,
    the win moment and the Star Chart. */
 (function () {
   'use strict';
   const SVG = 'http://www.w3.org/2000/svg';
-  const STORE = 'hashi-bridges.v1';
+  const STORE = 'hashi-bridges.v1';   // kept from the working name so saves carry over
   const $ = (id) => document.getElementById(id);
   const board = $('board');
   const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;

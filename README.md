@@ -1,4 +1,6 @@
-# Hashi Bridges (working name)
+# Little Constellations
+
+A Hashi bridges logic puzzle. Play it at https://jaimewongly.github.io/little-constellations/
 
 A bridges logic puzzle (Hashiwokakero). Join the numbered islands with straight
 bridges: up to two between a pair, no crossings, each island's number is how many
@@ -43,3 +45,8 @@ naming. The speaker button turns sound on or off (saved; on by default).
 
 Everything visual is in `css/theme.css` (colours, fonts, star size, line thickness and spacing, in
 cell units) and `js/theme.js` (star, line, sky and moon drawing). Names come from `js/names.js`.
+
+## Saved data
+Everything is saved in the browser under one localStorage key, `hashi-bridges.v1` (kept from the
+game's working name so earlier progress carries over). It holds settings, games in progress, best times
+(`best`, keyed like `9-medium`) and the Star Chart (`chart`, newest first).

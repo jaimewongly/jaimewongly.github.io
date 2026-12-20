@@ -153,6 +153,7 @@ h1 { font-family: var(--font-title); font-size: 1.5rem; margin: 0; font-weight: 
 .muted { color: var(--muted); }
 .card-btns { display: flex; gap: 8px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
 .card.how { text-align: left; max-height: 90dvh; overflow: auto; }
+.how-intro { color: var(--muted); line-height: 1.4; }
 .card.how h3 { margin: 14px 0 4px; font-size: 1.05rem; font-weight: 600; }
 .card.how ul { padding-left: 20px; margin: 6px 0; line-height: 1.45; }
 .card.how .card-btns { justify-content: flex-end; }
@@ -202,14 +203,17 @@ h1 { font-family: var(--font-title); font-size: 1.5rem; margin: 0; font-weight: 
   #app { padding-left: 8px; padding-right: 8px; }
   .seg { flex-basis: 100%; }
   .chart-btn span { display: none; }
-  .title-row { gap: 6px; }
-  h1 { font-size: 1.3rem; }
+  .title-row { gap: 4px; }
+  h1 { font-size: 1.2rem; line-height: 1.05; }
+  .tag { font-size: 0.76rem; line-height: 1.2; margin-top: 2px; white-space: nowrap; }
   .mascot { width: 40px; height: 40px; }
   .tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .tool { padding: 0 2px; font-size: 0.9rem; white-space: nowrap; }
   #board-wrap { width: min(100%, calc(100dvh - 320px)); }
   .chart-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+@media (max-width: 369px) { .tag { white-space: normal; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
