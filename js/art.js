@@ -75,6 +75,10 @@ window.ART = (() => {
     g(`<path d="M${f(cx)} ${f(cy - r * 1.12)} C${f(cx + r * 1.05)} ${f(cy - r * 1.12)} ${f(cx + r * 1.05)} ${f(cy + r * 0.55)} ${f(cx)} ${f(cy + r * 1.05)} C${f(cx - r * 1.05)} ${f(cy + r * 0.55)} ${f(cx - r * 1.05)} ${f(cy - r * 1.12)} ${f(cx)} ${f(cy - r * 1.12)}Z" fill="${fill}"/>` +
       `<path d="M${f(cx - 1.3)} ${f(cy + r * 1.05 + 1.6)} L${f(cx)} ${f(cy + r * 1.05)} L${f(cx + 1.3)} ${f(cy + r * 1.05 + 1.6)}Z" fill="${fill}"/>`, 1.7) +
     `<ellipse cx="${f(cx - r * 0.38)}" cy="${f(cy - r * 0.42)}" rx="${f(r * 0.2)}" ry="${f(r * 0.32)}" fill="#fff" opacity=".7" transform="rotate(25 ${f(cx - r * 0.38)} ${f(cy - r * 0.42)})"/>`;
+  // one loose balloon on a wiggly string, for the balloon button
+  const oneBalloon = (fill) => svg(
+    g(`<path d="M20 25.6 C18 30 22.4 33 20 37 C18.4 39.6 21 41.4 20 44" fill="none"/>`, 1.2) +
+    balloon(20, 13.6, 10, fill), "pc one-balloon", "0 0 40 46");
   const balloons = () => svg(
     `<ellipse cx="20" cy="36.4" rx="6.5" ry="1.5" fill="#000" opacity=".08"/>` +
     g(`<path d="M12.6 19.5 Q15 27 19.6 31.6 M27.4 17.5 Q25 26 20.4 31.6 M20 16.5 L20 31.6" fill="none"/>`, 1.3) +
@@ -353,7 +357,7 @@ window.ART = (() => {
     return `<svg class="train" viewBox="-4 -22 ${W + 6} 86" aria-hidden="true">${body}</svg>`;
   };
 
-  return { tent, tree, balloons, horse, bear, grass, bunting, awning, ticket, kernel, popcorn, seal, flagPath, O,
+  return { tent, tree, balloons, oneBalloon, horse, bear, grass, bunting, awning, ticket, kernel, popcorn, seal, flagPath, O,
     cottonCandy, drum, wagon, engine, train, PARADE,
     colors: { O, CREAM, BLUSH, RED, PINK, TEAL, YELLOW, LILAC, SKY, LEAF, WOOD, SEAL } };
 })();

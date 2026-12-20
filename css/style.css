@@ -89,14 +89,24 @@ button { font: inherit; color: inherit; }
 
 /* ---------- win effects ---------- */
 .fx { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
-.fx .k { position: absolute; width: 26px; height: 26px; animation: popup 1.5s cubic-bezier(.2,.7,.3,1) forwards; opacity: 0; }
-.fx .cf { position: absolute; width: 7px; height: 11px; border-radius: 2px; animation: popup 1.8s cubic-bezier(.2,.7,.3,1) forwards; opacity: 0; }
+.fx .k { position: absolute; width: 26px; height: 26px; animation: popup 2.7s linear forwards; opacity: 0; }
+.fx .cf { position: absolute; width: 7px; height: 11px; border-radius: 2px; animation: popup 2.6s linear forwards; opacity: 0; }
+/* thrown up fast, hangs at the top, then tumbles down past where it started */
 @keyframes popup {
-  0% { opacity: 0; transform: translate(0, 0) rotate(0) scale(.4); }
-  12% { opacity: 1; }
-  45% { transform: translate(calc(var(--dx) * .6), var(--up)) rotate(calc(var(--r) * .5)) scale(1); }
-  100% { opacity: 0; transform: translate(var(--dx), calc(var(--up) + 90px)) rotate(var(--r)) scale(.9); }
+  0% { opacity: 0; transform: translate(0, 0) rotate(0) scale(.4); animation-timing-function: cubic-bezier(.15,.7,.4,1); }
+  6% { opacity: 1; }
+  32% { transform: translate(calc(var(--dx) * .55), var(--up)) rotate(calc(var(--r) * .4)) scale(1); animation-timing-function: cubic-bezier(.5,0,.8,.6); }
+  82% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), calc(var(--up) + var(--fall, 220px) + 160px)) rotate(var(--r)) scale(.95); }
 }
+/* balloons from the 🎈 button */
+.sky { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 15; }
+.sky-b { position: absolute; bottom: -90px; animation: rise var(--dur) linear forwards; }
+.sky-b .sway { animation: sway 2.2s ease-in-out infinite alternate; }
+.sky-b svg { display: block; width: 100%; height: auto; }
+@keyframes rise { to { transform: translate(var(--sway), calc(-100vh - 140px)); } }
+@keyframes sway { from { transform: rotate(-7deg) translateX(-6px); } to { transform: rotate(7deg) translateX(6px); } }
+.btn.balloon { font-size: 19px; line-height: 1; }
 .lane { position: relative; width: 100vw; height: 0; overflow: visible; pointer-events: none; z-index: 5; }
 .lane .runner { position: absolute; left: 0; top: -6px; will-change: transform; }
 .lane .runner svg { display: block; animation: chug .2s ease-in-out infinite alternate; }
@@ -175,12 +185,17 @@ button { font: inherit; color: inherit; }
   .titlebox .name { font-size: 21px; }
   .titlebox .tag { font-size: 11px; }
   .rules { grid-template-columns: 1fr; }
-  .btn { font-size: 15px; padding: 5px 9px; }
-  .btn.round { width: 36px; }
-  .controls { gap: 6px; }
+  .btn { font-size: 15px; padding: 5px 8px; }
+  .btn.round { width: 34px; }
+  .controls { gap: 5px; }
   .pip { width: 44px; height: 51px; }
 }
 
+@media (max-width: 370px) {
+  .btn { font-size: 14px; padding: 4px 6px; }
+  .btn.round { width: 31px; }
+  .controls { gap: 4px; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

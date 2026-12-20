@@ -116,6 +116,10 @@ window.SND = (() => {
       tone({ f0: 932, dur: 0.42, vol: 0.04, type: "triangle", t: t + 0.26, vib: 0.012 });
       noise({ t: t + 0.1, dur: 0.5, from: 3000, to: 1800, vol: 0.025, q: 0.5 });
     },
+    // balloons drifting up: a few soft rising "whee"s
+    whee(t = 0) {
+      for (let i = 0; i < 3; i++) tone({ f0: 420 + i * 90, f1: 820 + i * 140, dur: 0.34, vol: 0.05, type: "triangle", t: t + i * 0.11, attack: 0.02, vib: 0.01 });
+    },
     // popcorn pops
     pops(t = 0, k = 7) { for (let i = 0; i < k; i++) noise({ t: t + i * 0.07 + Math.random() * 0.04, dur: 0.04, from: 2600, to: 1800, vol: 0.06, q: 2 }); },
   };

@@ -432,7 +432,7 @@
     if (reduced()) { const tr = makeTrain(); parkTrain(tr, false); later(showCard, 300); return; }
     $("pip").classList.add("cheer");
     burst();
-    SND.pops(0.05);
+    SND.pops(0.05, 12); SND.pops(0.6, 10); SND.pops(1.1, 8);
     SND.calliope(0.25);
     $("controls").classList.add("hide");
     later(runTrain, 450);
@@ -478,17 +478,49 @@
     const tents = cells.map((el, i) => grid[i] === T ? el : null).filter(Boolean);
     const pal = ["#ff7b6e", "#5ccbc0", "#ffd45e", "#ff9fc2", "#c9b6f0"];
     let h = "";
+    const R = Math.random, kern = `<svg viewBox="-7 -7 14 14">${ART.kernel(0, 0, 1)}</svg>`;
+    const piece = (x, y, dx, up, delay, size = 26) => {
+      const rot = (R() * 2 - 1) * 320, fall = 220 + R() * 200;
+      return `<div class="k" style="left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px;--dx:${dx}px;--up:${up}px;--fall:${fall}px;--r:${rot}deg;animation-delay:${delay.toFixed(2)}s">${kern}</div>`;
+    };
+    // so much popcorn: every tent pops a handful, in two waves...
+    const per = tents.length > 18 ? 6 : 8;
     tents.forEach((el, k) => {
       const r = el.getBoundingClientRect(), x = r.left - wrap.left + r.width / 2, y = r.top - wrap.top + r.height / 3;
-      for (let j = 0; j < 4; j++) {
-        const dx = (Math.random() * 2 - 1) * 95, up = -(70 + Math.random() * 130), rot = (Math.random() * 2 - 1) * 300, delay = (k * 0.035 + j * 0.08).toFixed(2);
-        h += `<div class="k" style="left:${x - 13}px;top:${y - 13}px;--dx:${dx}px;--up:${up}px;--r:${rot}deg;animation-delay:${delay}s"><svg viewBox="-7 -7 14 14">${ART.kernel(0, 0, 1)}</svg></div>`;
-        h += `<div class="cf" style="left:${x}px;top:${y}px;background:${pal[(k + j) % pal.length]};--dx:${dx * 1.4}px;--up:${up * 1.2}px;--r:${rot * 2}deg;animation-delay:${delay}s"></div>`;
+      for (let j = 0; j < per; j++) {
+        const dx = (R() * 2 - 1) * 110, up = -(80 + R() * 170), delay = k * 0.03 + (j % 2) * 0.55 + R() * 0.2;
+        h += piece(x, y, dx, up, delay, 22 + R() * 10);
+        if (j % 2 === 0) h += `<div class="cf" style="left:${x}px;top:${y}px;background:${pal[(k + j) % pal.length]};--dx:${dx * 1.4}px;--up:${up * 1.2}px;--fall:${120 + R() * 160}px;--r:${(R() * 2 - 1) * 600}deg;animation-delay:${delay.toFixed(2)}s"></div>`;
       }
     });
+    // ...and a big fountain shoots up from under the board
+    const bx = ox + bw.width / 2, by = oy + bw.height;
+    for (let j = 0; j < 70; j++) {
+      const dx = (R() * 2 - 1) * Math.min(260, bw.width * 0.75), up = -(bw.height * 0.6 + R() * bw.height * 0.7);
+      h += piece(bx + (R() * 2 - 1) * 30, by, dx, up, 0.25 + R() * 1.1, 24 + R() * 12);
+    }
     fx.innerHTML = h;
-    later(() => { fx.innerHTML = ""; }, 3200);
+    later(() => { fx.innerHTML = ""; }, 4600);
     void ox; void oy;
+  }
+  // the 🎈 button: a bunch of balloons floats up from the bottom of the screen
+  const BALLOON_COLORS = ["#ff7b6e", "#ffd45e", "#8ec9f2", "#c9b6f0", "#ff9fc2", "#5ccbc0"];
+  function releaseBalloons() {
+    const sky = $("sky"); if (!sky) return;
+    if (sky.childElementCount > 40) return;
+    const vw = document.documentElement.clientWidth, R = Math.random, calm = reduced();
+    const count = vw < 500 ? 16 : 26;
+    SND.whee();
+    for (let i = 0; i < count; i++) {
+      const b = document.createElement("div");
+      const w = (vw < 500 ? 50 : 62) + R() * 34, dur = 4.5 + R() * 2.5, delay = R() * 1.1;
+      b.className = "sky-b";
+      b.style.cssText = `left:${(i + R() * 0.8) / count * 100}%;width:${w}px;--dur:${dur}s;--sway:${(R() * 2 - 1) * 40}px;animation-delay:${delay}s` +
+        (calm ? `;bottom:${8 + R() * 50}%` : "");
+      b.innerHTML = `<div class="sway" style="animation-delay:${-R() * 2}s">${ART.oneBalloon(BALLOON_COLORS[i % BALLOON_COLORS.length])}</div>`;
+      sky.appendChild(b);
+      setTimeout(() => b.remove(), calm ? 1800 : (dur + delay) * 1000 + 300);
+    }
   }
   let runRaf = 0;
   // build the train in the lane, sized so its parking spot stays clear of Pip
@@ -613,6 +645,7 @@
   $("restart-btn").addEventListener("click", () => { clearFx(); restart(); });
   $("new-btn").addEventListener("click", () => { clearFx(); setRunning(false); loadGame(n, diff, nextUnsolved(n, diff, idx)); });
   $("help-btn").addEventListener("click", () => openModal($("help")));
+  $("balloon-btn").addEventListener("click", releaseBalloons);
   $("settings-btn").addEventListener("click", () => openModal($("settings")));
   $("admire-btn").addEventListener("click", () => { $("win").hidden = true; driveOff(); });
   $("next-btn").addEventListener("click", () => { $("win").hidden = true; clearFx(); loadGame(n, diff, nextUnsolved(n, diff, idx)); });
