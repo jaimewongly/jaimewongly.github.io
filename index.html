@@ -17,23 +17,23 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261222">
+  <link rel="stylesheet" href="css/house-frame.css?v=1">
+  <style>
+    /* Noon & Moon: orange title; the sun bobs and the moon dozes at the plate's corner (their own motions) */
+    .hf { --hf-title: #f08a3c; --hf-shadow: #f3dcc0; }
+    .hf .hf-orn { left: -30px; top: -20px; width: 60px; height: 34px; }
+    .hf .hf-orn .mascot { width: 60px; height: 34px; display: flex; align-items: flex-end; }
+    .hf .hf-orn .mascot svg { width: 30px; height: 30px; }
+  </style>
+  <link rel="stylesheet" href="css/style.css?v=20261220hf">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='13' fill='%23ffd45e' stroke='%237a4e32' stroke-width='3'/%3E%3Ccircle cx='16' cy='19' r='1.8' fill='%237a4e32'/%3E%3Ccircle cx='24' cy='19' r='1.8' fill='%237a4e32'/%3E%3C/svg%3E">
 </head>
 <body>
   <div id="app">
-    <header class="top">
-      <div class="mascot" id="mascot" aria-hidden="true"></div>
-      <div class="titles">
-        <h1>Noon &amp; Moon</h1>
-        <p class="tag">a Binairo logic puzzle</p>
-      </div>
-      <div class="top-btns">
-        <button class="icon-btn" id="help-btn" aria-label="How to play">?</button>
-        <button class="icon-btn" id="settings-btn" aria-label="Settings">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-        </button>
-      </div>
+    <header class="hf">
+      <div class="hf-side hf-l"><button class="hf-btn" id="help-btn" aria-label="How to play">?</button></div>
+      <h1 class="hf-plate"><span class="hf-name">Noon &amp; Moon</span><span class="hf-tag">a Binairo logic puzzle</span><span class="hf-orn" aria-hidden="true"><span class="mascot" id="mascot"></span></span></h1>
+      <div class="hf-side hf-r"><button class="hf-btn" id="settings-btn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
     </header>
 
     <!-- how to play: two equal choices, then the options both use, each labelled -->
@@ -42,7 +42,7 @@
     <div class="optrow"><span class="lb" id="diff-lbl">Difficulty</span><nav class="tabs small" id="diffs" aria-labelledby="diff-lbl"></nav></div>
 
     <div class="status">
-      <div class="pill" title="Time"><span class="lbl">⏱</span><b id="time">0:00</b></div>
+      <div class="pill" title="Time"><span class="lbl"><i data-hi="timer"></i></span><b id="time">0:00</b></div>
       <div class="pill best" id="best-pill"><span class="lbl">best</span><b id="best">–</b></div>
       <div class="pill num"><span class="lbl">puzzle</span><b id="num">1</b></div>
     </div>
@@ -52,7 +52,7 @@
     </main>
 
     <div class="controls">
-      <button class="btn" id="undo-btn"><span aria-hidden="true">↶</span> Undo</button>
+      <button class="btn" id="undo-btn"><i data-hi="undo"></i> Undo</button>
       <button class="btn" id="restart-btn">Restart</button>
       <button class="btn" id="new-btn">New puzzle</button>
     </div>
@@ -77,7 +77,7 @@
       <li><span class="rule-art" id="rule-3"></span><span><b>No two rows</b> are exactly the same, and no two columns either.</span></li>
     </ul>
     <p>Every puzzle has exactly one answer, and every puzzle can be solved by logic alone, with no guessing needed: there is always a next move you can be sure of.</p>
-    <p><b>∞ Endless</b> makes a brand-new puzzle every time, checked the same way, with its own best times.</p>
+    <p><b><i data-hi="endless"></i> Endless</b> makes a brand-new puzzle every time, checked the same way, with its own best times.</p>
     <p class="small-print">Tap a square to cycle sun → moon → empty. Long-press or right-click to go back. On a keyboard: arrows move, <kbd>S</kbd> sun, <kbd>M</kbd> moon, <kbd>Space</kbd> cycles, <kbd>Backspace</kbd> clears, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes.</p>
     <form method="dialog"><button class="btn primary">Let's play</button></form>
   </dialog>
@@ -89,10 +89,11 @@
     <form method="dialog"><button class="btn primary">Done</button></form>
   </dialog>
 
+  <script src="js/house-icons.js?v=1"></script>
   <script src="js/art.js?v=20261222"></script>
   <script src="js/sound.js?v=20261222s"></script>
   <script src="js/engine.js?v=20261222"></script>
   <script src="js/puzzles.js?v=20261222"></script>
-  <script src="js/game.js?v=20261222s"></script>
+  <script src="js/game.js?v=20261220hf"></script>
 </body>
 </html>

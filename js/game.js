@@ -132,6 +132,9 @@
     document.documentElement.style.setProperty("--cell", cell + "px");
   }
   window.addEventListener("resize", () => { if (n) fitBoard(); });
+  // the house title plate settles once its font arrives: fit the board again then
+  window.addEventListener("load", () => { if (n) fitBoard(); });
+  if (document.fonts) document.fonts.ready.then(() => { if (n) fitBoard(); });
 
   const moodCache = [];
   function renderAll() {
@@ -173,12 +176,12 @@
   function renderChrome() {
     $("sizes").innerHTML = SIZES.map(s => `<button class="tab ${s === n ? "active" : ""}" data-n="${s}">${s}×${s}</button>`).join("");
     $("diffs").innerHTML = DIFFS.map(d => `<button class="tab ${d === diff ? "active" : ""}" data-d="${d}">${DIFF_NAME[d]}</button>`).join("");
-    $("modes").innerHTML = [["days", "🔢 Puzzles", "600 ready-made"], ["endless", "∞ Endless", "A new one every time"]].map(([m, t, ds]) =>
+    $("modes").innerHTML = [["days", HOUSE_ICONS.svg("levels") + " Puzzles", "600 ready-made"], ["endless", HOUSE_ICONS.svg("endless") + " Endless", "A new one every time"]].map(([m, t, ds]) =>
       `<button class="pm-card${m === S.mode ? " on" : ""}" role="radio" data-m="${m}" aria-checked="${m === S.mode}"><span class="nm">${t}</span><span class="ds">${ds}</span></button>`).join("");
     const best = S.best[gk(n, diff)];
     $("best").textContent = best ? fmt(best) : "–";
     $("best-pill").classList.remove("new-best");
-    $("num").textContent = endless() ? `∞ ${(S.endless[key(n, diff)] || 0) + (done ? 0 : 1)}` : `${idx + 1} / ${list(n, diff).length}`;
+    $("num").innerHTML = endless() ? `${HOUSE_ICONS.svg("endless")} ${(S.endless[key(n, diff)] || 0) + (done ? 0 : 1)}` : `${idx + 1} / ${list(n, diff).length}`;
     $("hint").style.visibility = hist.length > 6 ? "hidden" : "";
   }
 
