@@ -27,7 +27,7 @@ INK = (122, 78, 50)          # house outline #7a4e32
 SUBJECT = {
     "fish-tanks":            (372, 134, 832, 590),
     "little-lagoons":        (334, 64, 868, 604),
-    "double-bubble":         (356, 126, 830, 602),
+    "double-bubble":         (293, 52, 908, 668),    # chibi redraw (fins-and-frosting 53f5972), fish board
     "noon-and-moon":         (364, 226, 836, 696),
     "little-constellations": (372, 152, 828, 606),
     "patchwork-sums":        (140, 66, 740, 668),
