@@ -162,7 +162,11 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 12px; }
 .cell.in-word { background: var(--peach); }
 .cell.solved-word { background: #eaf6ea; }
 .cell.in-word.solved-word { background: #d6efd7; }
-.cell.cur { background: var(--rose); }
+/* the cursor: pink fill plus a thick brown ring, so it stays easy to spot on green (solved) or filled squares */
+.cell.cur, .cell.cur.in-word, .cell.cur.solved-word, .cell.cur.in-word.solved-word {
+  background: var(--rose); z-index: 1;
+  box-shadow: inset 0 0 0 max(3px, calc(var(--cell) * 0.08)) var(--ol), inset 0 0 0 max(5px, calc(var(--cell) * 0.13)) #fffdf8;
+}
 .cell.wrong .l { color: var(--wrong); }
 .cell.wrong::after {
   content: ""; position: absolute; left: 14%; right: 14%; top: 50%; height: 2px; background: var(--wrong);
