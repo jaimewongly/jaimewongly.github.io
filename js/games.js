@@ -108,8 +108,9 @@ window.ARCADE_GAMES = [
     blurb: "Killer Sudoku, stitched into a quilt.", color: "#ffd0dc", tags: ["puzzle"],
     read(s) {
       const done = s.vals(s.json("bento.done"));
+      const n = done.length + s.vals(s.json("bento.endless")).reduce((a, e) => a + (e && Number(e.n) > 0 ? Number(e.n) : 0), 0); // Endless solves count too
       return {
-        stats: [done.length && `${done.length} solved`, done.length && `Fastest ${s.time(Math.min(...done))}`],
+        stats: [n && `${n} solved`, done.length && `Fastest ${s.time(Math.min(...done))}`],
         cont: s.keys("bento.save-").length > 0,
       };
     },
