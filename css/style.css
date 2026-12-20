@@ -1,9 +1,9 @@
 /* Chess Pals: page styles. The art itself lives in js/art.js. */
 :root {
   --ink: #7a4e32; --ink2: #5a4636; --soft: #8a7463; --paper: #fffaf3; --shade: #e3cdb4;
-  --bg: #fdf1e6; --bg2: #f9e6d6; --accent: #e8607e; --accent-l: #ffd6e2; --gold: #ffd166;
-  --light: #fff3e6; --dark: #f4b9c8;  /* board squares; settings swap these */
-  --sel: rgba(255, 209, 102, 0.75); --last: rgba(255, 209, 102, 0.42); --dot: rgba(122, 78, 50, 0.28);
+  --bg: #fbf1e4; --bg2: #f6e6d2; --accent: #e8607e; --accent-l: #ffd6e2; --gold: #ffd166;
+  --light: #f6e3c3; --dark: #d9aa79;  /* board squares; settings swap these */
+  --sel: rgba(255, 209, 102, 0.75); --last: rgba(255, 214, 102, 0.5); --dot: rgba(122, 78, 50, 0.28);
   --sq: 44px;
 }
 * { box-sizing: border-box; }
@@ -12,9 +12,9 @@ body {
   min-height: 100vh; min-height: 100dvh; color: var(--ink2);
   font-family: Fredoka, "Trebuchet MS", system-ui, sans-serif;
   background-color: var(--bg);
-  /* a big soft flat checker, like a picnic blanket */
-  background-image: conic-gradient(var(--bg2) 25%, transparent 0 50%, var(--bg2) 0 75%, transparent 0);
-  background-size: 96px 96px;
+  /* a big soft picnic checker, with faint sparkles, leaf sprigs and little flowers scattered on it */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192' viewBox='0 0 192 192'%3E%3Cpath d='M0 0H96V96H0Z M96 96H192V192H96Z' fill='%23f6e6d2'/%3E%3Cpath d='M48 30 C49 40 52 43 62 44 C52 45 49 48 48 58 C47 48 44 45 34 44 C44 43 47 40 48 30 Z' fill='%23fff' fill-opacity='.75' stroke='%23c9a98c' stroke-opacity='.45' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cg transform='translate%28142 44%29 rotate%28-20%29' stroke='%23c9a98c' stroke-opacity='.5' stroke-width='1.4' stroke-linecap='round' fill='%23cfe3c2' fill-opacity='.8'%3E%3Cpath d='M0 14 C0 4 0 -4 0 -14' fill='none'/%3E%3Cpath d='M0 2 C-8 0 -10 -6 -9 -9 C-4 -8 -1 -5 0 2 Z'/%3E%3Cpath d='M0 -4 C8 -6 10 -12 9 -15 C4 -14 1 -11 0 -4 Z'/%3E%3Cpath d='M0 8 C7 7 9 2 8 -1 C3 0 1 3 0 8 Z'/%3E%3C/g%3E%3Cg transform='translate%28144 140%29'%3E%3Cg fill='%23fff' fill-opacity='.8' stroke='%23c9a98c' stroke-opacity='.45' stroke-width='1.3'%3E%3Cellipse cy='-5' rx='3.4' ry='5' transform='rotate%280%29'/%3E%3Cellipse cy='-5' rx='3.4' ry='5' transform='rotate%2872%29'/%3E%3Cellipse cy='-5' rx='3.4' ry='5' transform='rotate%28144%29'/%3E%3Cellipse cy='-5' rx='3.4' ry='5' transform='rotate%28216%29'/%3E%3Cellipse cy='-5' rx='3.4' ry='5' transform='rotate%28288%29'/%3E%3C/g%3E%3Ccircle r='2.6' fill='%23ffe08a' stroke='%23c9a98c' stroke-opacity='.45' stroke-width='1.2'/%3E%3C/g%3E%3Cg fill='%23c9a98c' fill-opacity='.35'%3E%3Ccircle cx='40' cy='146' r='2.2'/%3E%3Ccircle cx='56' cy='136' r='1.6'/%3E%3Ccircle cx='96' cy='96' r='1.8'/%3E%3Ccircle cx='12' cy='104' r='1.4'/%3E%3Ccircle cx='182' cy='8' r='1.6'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 192px 192px;
   -webkit-tap-highlight-color: transparent;
 }
 button { font-family: inherit; color: inherit; }

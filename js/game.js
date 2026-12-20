@@ -54,20 +54,23 @@
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
   const BOARDS = {
-    strawberry: { label: 'Strawberry', light: '#fff3e6', dark: '#f4b9c8' },
-    caramel: { label: 'Caramel', light: '#fbe9cf', dark: '#d9a878' },
-    mint: { label: 'Mint', light: '#fbf6e9', dark: '#a9d8b8' },
-    lavender: { label: 'Lavender', light: '#f8f1fb', dark: '#c6b4e4' },
+    // Warm wood is the house board (Jaime, 2026-12-20: no pink). Each board has its own last-move tint,
+    // because one shared yellow goes muddy on green or blue.
+    wood: { label: 'Warm wood', light: '#f6e3c3', dark: '#d9aa79', last: 'rgba(255, 214, 102, 0.5)' },
+    sage: { label: 'Sage', light: '#fbf6e9', dark: '#b9d3a8', last: 'rgba(255, 246, 190, 0.85)' },
+    sky: { label: 'Sky', light: '#fbf3e6', dark: '#b3d0ea', last: 'rgba(255, 238, 180, 0.85)' },
+    lavender: { label: 'Lavender', light: '#f8f1fb', dark: '#c6b4e4', last: 'rgba(255, 238, 180, 0.8)' },
   };
 
   // ---------------- saved things ----------------
   const KEY = 'chesspals.v1';
   const S = Object.assign({
-    settings: { sound: true, hints: true, coords: true, faces: true, board: 'strawberry', set: 'cocoa' },
+    settings: { sound: true, hints: true, coords: true, faces: true, board: 'wood', set: 'cocoa' },
     pal: 'horse', side: 'w', stats: {}, game: null, seenHow: false,
   }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
-  S.settings = Object.assign({ sound: true, hints: true, coords: true, faces: true, board: 'strawberry', set: 'cocoa' }, S.settings);
+  S.settings = Object.assign({ sound: true, hints: true, coords: true, faces: true, board: 'wood', set: 'cocoa' }, S.settings);
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } };
+  if (!BOARDS[S.settings.board]) S.settings.board = 'wood';   // older saves had the pink boards
   const rec = (k) => (S.stats[k] = S.stats[k] || { w: 0, d: 0, l: 0 });
 
   // ---------------- the bots' worker (or the page itself if workers can't run) ----------------
@@ -465,7 +468,7 @@
   bindSwitch('optSound', 'sound', () => SND.set(S.settings.sound));
   bindSwitch('optHints', 'hints'); bindSwitch('optCoords', 'coords');
   bindSwitch('optFaces', 'faces', () => { $('howPiece').innerHTML = Art.piece('n', 'w', look()); drawSettings(); });
-  function applyBoard() { const b = BOARDS[S.settings.board] || BOARDS.strawberry; document.documentElement.style.setProperty('--light', b.light); document.documentElement.style.setProperty('--dark', b.dark); }
+  function applyBoard() { const b = BOARDS[S.settings.board] || BOARDS.wood, R = document.documentElement.style; R.setProperty('--light', b.light); R.setProperty('--dark', b.dark); R.setProperty('--last', b.last); }
   function drawSettings() {
     $('optSound').checked = S.settings.sound; $('optHints').checked = S.settings.hints; $('optCoords').checked = S.settings.coords; $('optFaces').checked = S.settings.faces;
     $('optBoard').innerHTML = Object.entries(BOARDS).map(([k, b]) => `<button role="radio" aria-checked="${S.settings.board === k}" data-k="${k}"><span class="mini"><i style="background:${b.light}"></i><i style="background:${b.dark}"></i><i style="background:${b.dark}"></i><i style="background:${b.light}"></i></span>${b.label}</button>`).join('');
