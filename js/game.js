@@ -1,0 +1,503 @@
+// Sock Drawer: a cozy Norinori. Put 2 socks in every drawer; every sock sits next to exactly one
+// partner (a pair); pairs never touch side by side.
+(function () {
+  const A = ART, N = NORI, AU = SD_AUDIO, { U, S, E } = N;
+  const $ = (id) => document.getElementById(id);
+  const KEY = "sockdrawer.v1";
+  const TIER_NAMES = ["Gentle", "Tricky", "Tough"];
+
+  // ---------- saved data ----------
+  let save;
+  try { save = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { save = {}; }
+  save = Object.assign({ done: {}, best: {}, slots: {}, hl: true, sound: true, seenHow: false, size: 8, tier: 0, daily: {} }, save);
+  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* private mode */ } };
+  AU.setOn(save.sound);
+
+  // ---------- toast ----------
+  let toastT;
+  function toast(text) {
+    const t = $("toast"); t.textContent = text; t.classList.add("show");
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+  AU.setToast(toast);
+
+  const fmt = (ms) => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+  const tumbleSvg = (mood, o) => A.tumble(mood, o);
+  const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+
+  // ---------- puzzles from the worker ----------
+  let worker = null, wid = 0; const waiting = new Map();
+  try {
+    worker = new Worker("js/worker.js?v=20261220");
+    worker.onmessage = (e) => { const f = waiting.get(e.data.id); waiting.delete(e.data.id); if (f) f(e.data.puzzle); };
+    worker.onerror = () => { worker = null; };
+  } catch (e) { worker = null; }
+  function makePuzzle(n, tier, seed) {
+    return new Promise((res) => {
+      if (worker) { const id = ++wid; waiting.set(id, res); worker.postMessage({ id, n, tier, seed }); }
+      else setTimeout(() => res(N.pack36(N.generate(n, tier, seed))), 30);
+    });
+  }
+  const ahead = {}; // one puzzle made in advance per size and tier
+  function prefetch(n, tier) {
+    const k = n + "-" + tier;
+    if (!ahead[k]) ahead[k] = makePuzzle(n, tier, (Math.random() * 2 ** 31) | 0);
+  }
+  function takeAhead(n, tier) {
+    const k = n + "-" + tier; prefetch(n, tier);
+    const p = ahead[k]; delete ahead[k]; return p;
+  }
+
+  // ---------- game state ----------
+  let cur = null; // { slot, kind, label, P, G, st, hist, ms, hints, won, focus }
+  let tStart = 0, ticker = null;
+
+  function startGame(o) {
+    // o: { slot, kind, label, packed, idx }
+    const P = N.unpack36(o.packed), G = N.prep(P), saved = save.slots[o.slot];
+    cur = { ...o, P, G, st: new Int8Array(G.N), hist: [], ms: 0, hints: 0, won: false, focus: null, prev: null };
+    if (saved && saved.r === o.packed.r && !saved.won) {
+      cur.st = Int8Array.from([...saved.st].map(Number)); cur.ms = saved.ms || 0; cur.hints = saved.hints || 0;
+    }
+    cur.colors = colorRegions(G, P.n);
+    cur.prev = analyse();
+    show("play");
+    $("label").textContent = o.label;
+    say(saved && saved.r === o.packed.r && !saved.won ? "Welcome back! Your socks are where you left them." : opener(), "idle");
+    render(); sizeBoard(); resumeClock();
+    persist();
+  }
+  // drawer colours: neighbouring drawers never share one
+  function colorRegions(G, n) {
+    const adj = Array.from({ length: G.R }, () => new Set());
+    for (let i = 0; i < G.N; i++) for (const j of G.nb[i]) if (G.reg[i] !== G.reg[j]) adj[G.reg[i]].add(G.reg[j]);
+    const col = new Array(G.R).fill(-1), order = [...Array(G.R).keys()].sort((a, b) => adj[b].size - adj[a].size);
+    order.forEach((r, k) => {
+      const used = new Set([...adj[r]].map((x) => col[x]));
+      let c = (r * 3) % A.DRAWERS.length; while (used.has(c)) c = (c + 1) % A.DRAWERS.length;
+      col[r] = c;
+    });
+    return col.map((c) => A.DRAWERS[c]);
+  }
+  const opener = () => ["Tap a square for a sock. Tap again for a dot.", "Two socks in every drawer, please!", "Pairs side by side are fine. Pairs touching is a mix-up!"][Math.floor(Math.random() * 3)];
+  function persist() {
+    if (!cur) return;
+    save.slots[cur.slot] = { r: cur.packed.r, st: cur.st.join(""), ms: cur.ms + (tStart ? Date.now() - tStart : 0), hints: cur.hints, won: cur.won, packed: cur.packed, kind: cur.kind, label: cur.label, n: cur.n, tier: cur.tier };
+    store();
+  }
+
+  // clock: runs only while the puzzle is on screen and unsolved
+  function resumeClock() {
+    pauseClock();
+    if (!cur || cur.won || document.hidden || $("play").hidden) return;
+    tStart = Date.now();
+    ticker = setInterval(drawClock, 500); drawClock();
+  }
+  function pauseClock() {
+    if (tStart && cur) cur.ms += Date.now() - tStart;
+    tStart = 0; clearInterval(ticker); ticker = null;
+  }
+  const elapsed = () => cur.ms + (tStart ? Date.now() - tStart : 0);
+  function drawClock() { if (cur) $("timer").textContent = fmt(elapsed()); }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { pauseClock(); persist(); } else resumeClock(); });
+
+  // ---------- reading the board ----------
+  // groups of side-by-side socks: size 2 = a pair, 1 = lone, 3+ = mixed up
+  function analyse(st = cur.st) {
+    const { G } = cur, comp = new Int16Array(G.N).fill(-1), groups = [];
+    for (let i = 0; i < G.N; i++) if (st[i] === S && comp[i] < 0) {
+      const g = [i]; comp[i] = groups.length;
+      for (let k = 0; k < g.length; k++) for (const j of G.nb[g[k]]) if (st[j] === S && comp[j] < 0) { comp[j] = groups.length; g.push(j); }
+      groups.push(g);
+    }
+    const regCount = new Array(G.R).fill(0);
+    for (let i = 0; i < G.N; i++) if (st[i] === S) regCount[G.reg[i]]++;
+    const over = new Set(); regCount.forEach((c, r) => { if (c > 2) over.add(r); });
+    const pairs = groups.filter((g) => g.length === 2);
+    const mixed = groups.filter((g) => g.length > 2);
+    const stuck = groups.filter((g) => g.length === 1 && G.nb[g[0]].every((j) => st[j] === E)); // no room for a partner
+    const full = new Set(); // drawers with exactly 2 socks, each in a proper pair
+    regCount.forEach((c, r) => {
+      if (c !== 2) return;
+      if (G.cellsOf[r].filter((i) => st[i] === S).every((i) => groups[comp[i]].length === 2)) full.add(r);
+    });
+    const won = pairs.length * 2 === groups.reduce((a, g) => a + g.length, 0) && regCount.every((c) => c === 2);
+    return { comp, groups, pairs, mixed, stuck, over, full, won };
+  }
+
+  const pairLook = (key) => A.PAIRS[((key * 7) + Math.floor(key / cur.P.n) * 3) % A.PAIRS.length];
+  function cellsFor(info, st = cur.st, allHappy = false) {
+    const { G } = cur, n = cur.P.n, cells = {}, hl = save.hl;
+    const k = (i) => Math.floor(i / n) + "," + (i % n);
+    for (let i = 0; i < G.N; i++) if (st[i] === E) cells[k(i)] = { t: "dot" };
+    info.groups.forEach((g) => {
+      if (g.length === 2) {
+        const [a, b] = g[0] < g[1] ? g : [g[1], g[0]], pr = pairLook(a);
+        if (b === a + 1) { cells[k(a)] = { t: "sock", pair: pr, mood: "happy", peg: "r" }; cells[k(b)] = { t: "sock", pair: pr, mood: "happy", flip: true }; }
+        else { cells[k(a)] = { t: "sock", pair: pr, mood: "happy", peg: "d" }; cells[k(b)] = { t: "sock", pair: pr, mood: "happy" }; }
+      } else if (g.length === 1) {
+        const stuck = G.nb[g[0]].every((j) => st[j] === E);
+        cells[k(g[0])] = { t: stuck && hl ? "bad" : "sock", pair: A.LONE, mood: allHappy ? "happy" : stuck ? "worried" : "idle", tilt: -6 };
+      } else g.forEach((i) => { cells[k(i)] = { t: hl ? "bad" : "sock", pair: A.LONE, mood: "worried", tilt: (i % 2 ? 6 : -6) }; });
+    });
+    return cells;
+  }
+
+  let lastPainted = null;
+  function render() {
+    const info = analyse(), cs = 56;
+    const cells = cellsFor(info);
+    if (lastPainted != null) { const c = cells[Math.floor(lastPainted / cur.P.n) + "," + (lastPainted % cur.P.n)]; if (c && c.t !== "dot") c.cls = "cellpop"; }
+    let extra = "";
+    if (cur.focus) {
+      const n = cur.P.n;
+      cur.focus.forEach((i) => { const x = 6 + (i % n) * cs, y = 6 + Math.floor(i / n) * cs; extra += `<rect class="focus" x="${x + 3}" y="${y + 3}" width="${cs - 6}" height="${cs - 6}" rx="8"/>`; });
+    }
+    if (kbd.on) { const n = cur.P.n, x = 6 + kbd.c * cs, y = 6 + kbd.r * cs; extra += `<rect x="${x + 2}" y="${y + 2}" width="${cs - 4}" height="${cs - 4}" rx="9" fill="none" stroke="#5aa9e6" stroke-width="4"/>`; }
+    const b = A.board(regionsGrid(), cells, { cell: cs, badRegions: save.hl ? info.over : null, extra, colorOf: (r) => cur.colors[r] });
+    drawLine(info);
+    const svg = $("board");
+    svg.setAttribute("viewBox", `0 0 ${b.size} ${b.size}`);
+    svg.innerHTML = b.svg;
+    cur.W = b.size;
+    $("pairs").textContent = `${info.pairs.length}/${cur.G.R} pairs`;
+    $("undo").disabled = !cur.hist.length || cur.won;
+    $("hint").disabled = cur.won;
+    lastPainted = null;
+    return info;
+  }
+  // finished pairs hang on the line above the board (the newest few)
+  // a clothesline svg as wide as it really is, so the socks never stretch
+  function lineW(el) {
+    const w = el.clientWidth || 390, h = el.clientHeight || 80;
+    const W = Math.max(300, Math.round(w * 80 / h));
+    el.setAttribute("viewBox", `0 0 ${W} 80`); el.setAttribute("preserveAspectRatio", "xMidYMin meet");
+    return W;
+  }
+  function drawLine(info) {
+    const el = $("playLine"), W = lineW(el), slots = Math.max(4, Math.min(12, Math.floor(W / 66)));
+    const list = info.pairs.slice(-slots), socks = [];
+    list.forEach((g, k) => { const x = W * (k + 0.5) / slots, pr = pairLook(Math.min(...g)); socks.push({ x: x - 12, pair: pr }, { x: x + 12, pair: pr, flip: true }); });
+    el.innerHTML = A.clothesline(W, socks);
+  }
+  function regionsGrid() {
+    const n = cur.P.n, g = [];
+    for (let r = 0; r < n; r++) g.push(cur.P.reg.slice(r * n, r * n + n));
+    return g;
+  }
+  function sizeBoard() {
+    if (!cur) return;
+    const wrap = $("boardWrap"), svg = $("board");
+    svg.style.width = svg.style.height = "10px";
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    const s = Math.max(200, Math.min(w, h > 120 ? h : w, 760));
+    svg.style.width = svg.style.height = s + "px";
+  }
+  window.addEventListener("resize", () => { sizeBoard(); if (cur && !$("play").hidden) drawLine(cur.prev || analyse()); });
+
+  // ---------- Tumble's speech ----------
+  function say(text, mood = "idle") {
+    const b = $("bub"); b.textContent = text;
+    b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+    $("msgTumble").innerHTML = tumbleSvg(mood, { basket: true });
+  }
+  const WHY = {
+    "drawer-full": "This drawer already has its 2 socks, so the rest of it stays empty.",
+    "drawer-needs": "This drawer only has room for 2 socks here, so both squares get one.",
+    "pair-done": "This pair is complete, so nothing else can touch it side by side.",
+    "only-partner": "This lone sock has just one place its partner can go.",
+    "between": "A sock here would touch two socks at once and mix them up.",
+    "no-room": "A sock here would have no room for a partner.",
+    "drawer-only-ways": "I counted every way this drawer can hold its 2 socks. These squares come out the same every time.",
+    "trial-not-sock": "If this were a sock, things go wrong a few steps later, so it stays empty.",
+    "trial-sock": "If this were empty, things go wrong a few steps later, so it must be a sock.",
+    "peek": "Here's a little peek at the answer.",
+    "wrong-sock": "Oops, this sock doesn't belong here, so I took it out.",
+    "wrong-dot": "This square actually needs a sock, so I cleared the dot."
+  };
+
+  // ---------- changing the board ----------
+  function snapshot() { return cur.st.slice(); }
+  function afterChange(quiet) {
+    const was = cur.prev, info = analyse();
+    cur.prev = info;
+    if (info.pairs.length > was.pairs.length) AU.play("pair");
+    if ([...info.full].some((r) => !was.full.has(r))) setTimeout(() => AU.play("drawer"), 120);
+    const newMix = info.mixed.length > was.mixed.length || info.over.size > was.over.size || info.stuck.length > was.stuck.length;
+    if (quiet) { /* keep Tumble's hint message */ } else if (newMix) {
+      if (save.hl) AU.play("oops");
+      if (info.mixed.length > was.mixed.length) say("Two pairs are touching side by side. The socks get all mixed up!", "worried");
+      else if (info.over.size > was.over.size) say("That drawer has more than 2 socks now.", "worried");
+      else say("That sock has no room left for a partner!", "worried");
+    } else if ([...info.full].some((r) => !was.full.has(r))) {
+      const cheers = ["That drawer is sorted!", "Neat and tidy!", "Another drawer done!", "Perfect pair!"];
+      say(cheers[Math.floor(Math.random() * cheers.length)], "happy");
+    }
+    render(); persist();
+    if (info.won) win();
+  }
+
+  // ---------- input: tap to cycle, drag to paint, right-click for a dot ----------
+  const svgEl = $("board");
+  let stroke = null;
+  function hit(e) {
+    const r = svgEl.getBoundingClientRect(), sc = cur.W / r.width, cs = 56, n = cur.P.n;
+    const x = (e.clientX - r.left) * sc - 6, y = (e.clientY - r.top) * sc - 6;
+    const c = Math.floor(x / cs), rr = Math.floor(y / cs);
+    if (c < 0 || rr < 0 || c >= n || rr >= n) return -1;
+    return rr * n + c;
+  }
+  const nextVal = (v) => (v === U ? S : v === S ? E : U);
+  function paint(i, v, drag) {
+    if (cur.st[i] === v) return false;
+    cur.st[i] = v; lastPainted = i;
+    AU.play(v === S ? "sock" : v === E ? "dot" : "clear", { step: stroke ? stroke.count : 0, drag });
+    if (stroke) stroke.count++;
+    return true;
+  }
+  svgEl.addEventListener("contextmenu", (e) => e.preventDefault());
+  svgEl.addEventListener("pointerdown", (e) => {
+    if (!cur || cur.won) return;
+    const i = hit(e); if (i < 0) return;
+    e.preventDefault();
+    try { svgEl.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ }
+    kbd.on = false; cur.focus = null;
+    const from = cur.st[i];
+    const dotMode = e.button === 2 || e.shiftKey;
+    const to = dotMode ? (from === E ? U : E) : nextVal(from);
+    stroke = { from, to, before: snapshot(), seen: new Set([i]), count: 0, id: e.pointerId };
+    paint(i, to, false); render();
+  });
+  svgEl.addEventListener("pointermove", (e) => {
+    if (!stroke || e.pointerId !== stroke.id) return;
+    const i = hit(e); if (i < 0 || stroke.seen.has(i)) return;
+    stroke.seen.add(i);
+    if (cur.st[i] === stroke.from && paint(i, stroke.to, true)) render();
+  });
+  const endStroke = (e) => {
+    if (!stroke || (e && e.pointerId !== stroke.id)) return;
+    const s = stroke; stroke = null;
+    if (s.before.some((v, k) => v !== cur.st[k])) { cur.hist.push(s.before); if (cur.hist.length > 300) cur.hist.shift(); afterChange(); }
+  };
+  svgEl.addEventListener("pointerup", endStroke);
+  svgEl.addEventListener("pointercancel", endStroke);
+
+  // keyboard: arrows move, space/enter cycles, x or . places a dot, z / ctrl+z undoes, h hints
+  const kbd = { on: false, r: 0, c: 0 };
+  document.addEventListener("keydown", (e) => {
+    if (!cur || $("play").hidden || !$("howOv").hidden || !$("askOv").hidden || !$("winOv").hidden) return;
+    const n = cur.P.n, mv = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+    if (mv) { e.preventDefault(); kbd.on = true; kbd.r = (kbd.r + mv[0] + n) % n; kbd.c = (kbd.c + mv[1] + n) % n; render(); return; }
+    if (e.key === "z" || e.key === "Z" || e.key === "Backspace") { e.preventDefault(); undo(); return; }
+    if (e.key === "h" || e.key === "H") { hint(); return; }
+    if (cur.won) return;
+    if (e.key === " " || e.key === "Enter" || e.key === "x" || e.key === "X" || e.key === ".") {
+      if (e.target.closest && e.target.closest("button") && (e.key === " " || e.key === "Enter")) return;
+      e.preventDefault(); kbd.on = true; cur.focus = null;
+      const i = kbd.r * n + kbd.c, before = snapshot(), from = cur.st[i];
+      const to = (e.key === " " || e.key === "Enter") ? nextVal(from) : (from === E ? U : E);
+      paint(i, to, false); cur.hist.push(before); afterChange();
+    }
+  });
+
+  function undo() {
+    if (!cur || !cur.hist.length || cur.won) return;
+    cur.st = cur.hist.pop(); cur.focus = null; AU.play("undo");
+    cur.prev = analyse(); render(); persist();
+  }
+  $("undo").onclick = undo;
+  $("restart").onclick = () => {
+    if (!cur) return;
+    ask("Start over?", "This clears every sock and dot (the clock keeps going).", "Start over", () => {
+      cur.hist.push(snapshot()); cur.st = new Int8Array(cur.G.N); cur.focus = null; cur.prev = analyse();
+      say(opener(), "idle"); render(); persist();
+    });
+  };
+  function hint() {
+    if (!cur || cur.won) return;
+    const h = N.hint(cur.P, cur.st);
+    if (!h) return;
+    cur.hist.push(snapshot()); cur.hints++;
+    if (h.wrong !== undefined) cur.st[h.wrong] = U;
+    else h.sets.forEach(([i, v]) => { cur.st[i] = v; });
+    cur.focus = h.wrong !== undefined ? [h.wrong] : h.sets.map(([i]) => i);
+    AU.play("hint");
+    say(WHY[h.why] || "Here's a nudge.", h.wrong !== undefined ? "worried" : "happy");
+    afterChange(true);
+  }
+  $("hint").onclick = hint;
+
+  // ---------- winning ----------
+  function win() {
+    cur.won = true; pauseClock();
+    const t = cur.ms, bk = cur.slot.startsWith("E") ? "E" + cur.n + "-" + cur.tier : cur.slot;
+    const prevBest = save.best[bk];
+    if (!prevBest || t < prevBest) save.best[bk] = t;
+    if (cur.kind === "level") save.done[cur.idx] = Math.min(save.done[cur.idx] || 1e12, t);
+    if (cur.kind === "daily") save.daily[cur.date] = t;
+    persist(); delete save.slots[cur.slot]; store();
+    // every sock smiles
+    const info = analyse();
+    $("board").innerHTML = A.board(regionsGrid(), cellsFor(info, cur.st, true), { cell: 56, colorOf: (r) => cur.colors[r] }).svg;
+    say("All paired up! You're a laundry legend.", "happy");
+    AU.play("win");
+    setTimeout(() => {
+      $("winTitle").textContent = cur.kind === "daily" ? "Daily sock sorted!" : "All paired up!";
+      const bits = [fmt(t)];
+      if (prevBest && t >= prevBest) bits.push("best " + fmt(prevBest)); else if (prevBest) bits.push("new best!");
+      if (cur.hints) bits.push(cur.hints + (cur.hints === 1 ? " hint" : " hints"));
+      $("winText").textContent = bits.join(" · ");
+      $("winNext").textContent = cur.kind === "level" ? (cur.idx < LEVELS.length - 1 ? "Next day" : "Endless basket") : cur.kind === "daily" ? "Endless basket" : "Next puzzle";
+      $("winTumble").innerHTML = tumbleSvg("happy", { sockHat: true });
+      $("winOv").hidden = false; $("playLine").style.visibility = "hidden";
+      // the pairs hop up onto the clothesline, one clip at a time
+      const line = $("winLine"), W = lineW(line), list = info.pairs.slice(0, Math.max(4, Math.min(12, Math.floor(W / 66))));
+      line.innerHTML = A.clothesline(W, []);
+      list.forEach((g, k) => {
+        const pr = pairLook(Math.min(...g)), x = W * (k + 0.5) / list.length;
+        setTimeout(() => {
+          const gEl = document.createElementNS("http://www.w3.org/2000/svg", "g");
+          gEl.setAttribute("class", "hang");
+          gEl.innerHTML = A.clothesline(W, [{ x: x - 13, pair: pr }, { x: x + 13, pair: pr, flip: true }]).replace(/^<path[^>]*\/>/, "");
+          line.appendChild(gEl); AU.play("clip", { step: k });
+        }, 500 + k * 260);
+      });
+    }, 650);
+  }
+  $("winMenu").onclick = () => { hideWin(); goMenu(); };
+  const hideWin = () => { $("winOv").hidden = true; $("playLine").style.visibility = ""; };
+  $("winNext").onclick = () => {
+    hideWin();
+    if (cur.kind === "level" && cur.idx < LEVELS.length - 1) playLevel(cur.idx + 1);
+    else if (cur.kind === "endless") playEndless(cur.n, cur.tier, true);
+    else { goMenu(); openEndless(); }
+  };
+
+  // ---------- screens ----------
+  function show(id) {
+    ["menu", "play"].forEach((s) => { $(s).hidden = s !== id; });
+    if (id === "menu") pauseClock();
+    window.scrollTo(0, 0);
+  }
+  function goMenu() { persist(); pauseClock(); cur = null; show("menu"); drawMenu(); }
+  $("back").onclick = goMenu;
+
+  function levelLabel(i) { return `Day ${i + 1} · ${LEVELS[i].n}×${LEVELS[i].n}`; }
+  function playLevel(i) { startGame({ slot: "L" + i, kind: "level", idx: i, label: levelLabel(i), packed: LEVELS[i], n: LEVELS[i].n, tier: LEVELS[i].t }); }
+  async function playEndless(n, tier, fresh) {
+    save.size = n; save.tier = tier; store();
+    const s = save.slots.E;
+    if (!fresh && s && s.n === n && s.tier === tier && !s.won) {
+      return startGame({ slot: "E", kind: "endless", label: `${n}×${n} · ${TIER_NAMES[tier]}`, packed: s.packed, n, tier });
+    }
+    const p = takeAhead(n, tier);
+    const wait = setTimeout(() => { $("waitTumble").innerHTML = tumbleSvg("happy", { basket: true }); $("waitOv").hidden = false; }, 120);
+    const packed = await p;
+    clearTimeout(wait); $("waitOv").hidden = true;
+    delete save.slots.E;
+    startGame({ slot: "E", kind: "endless", label: `${n}×${n} · ${TIER_NAMES[tier]}`, packed, n, tier });
+    prefetch(n, tier);
+  }
+  async function playDaily() {
+    const d = today();
+    let packed = save.dailyPuzzle && save.dailyPuzzle.d === d ? save.dailyPuzzle.p : null;
+    if (!packed) {
+      const wait = setTimeout(() => { $("waitTumble").innerHTML = tumbleSvg("happy", { basket: true }); $("waitOv").hidden = false; }, 120);
+      packed = await makePuzzle(8, 1, d);
+      clearTimeout(wait); $("waitOv").hidden = true;
+      save.dailyPuzzle = { d, p: packed }; store();
+    }
+    const nice = new Date().toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    startGame({ slot: "D" + d, kind: "daily", date: d, label: `Daily · ${nice}`, packed, n: 8, tier: 1 });
+  }
+
+  function drawMenu() {
+    $("heroTumble").innerHTML = tumbleSvg("happy", { basket: true });
+    const hl = $("heroLine"), HW = lineW(hl), q = HW / 390;
+    hl.innerHTML = A.clothesline(HW, [{ x: 70 * q, pair: A.PAIRS[0] }, { x: 70 * q + 26, pair: A.PAIRS[0], flip: true }, { x: 318 * q - 26, pair: A.PAIRS[2] }, { x: 318 * q, pair: A.PAIRS[2], flip: true }]);
+    const firstOpen = LEVELS.findIndex((_, i) => !save.done[i]);
+    const reach = firstOpen < 0 ? LEVELS.length : firstOpen + 3;
+    $("levels").innerHTML = LEVELS.map((L, i) => {
+      const done = save.done[i], open = i < reach;
+      return `<button class="lv${done ? " done" : ""}${!open ? " locked" : ""}${i === firstOpen ? " next" : ""}" data-i="${i}" ${open ? "" : "disabled"} aria-label="Day ${i + 1}${done ? ", done" : ""}">${i + 1}<small>${done ? fmt(done) : L.n + "×" + L.n}</small></button>`;
+    }).join("");
+    $("lvCount").textContent = `${Object.keys(save.done).length}/${LEVELS.length}`;
+    $("levels").querySelectorAll(".lv").forEach((b) => { b.onclick = () => playLevel(+b.dataset.i); });
+    const dd = save.daily[today()];
+    $("dailyInfo").textContent = dd ? `Done today in ${fmt(dd)}` : "A new 8×8 puzzle every day";
+    $("optHl").checked = save.hl;
+    drawSnd();
+    drawPick();
+  }
+  function drawSnd() { document.querySelectorAll(".snd").forEach((b) => { b.classList.toggle("muted", !save.sound); b.setAttribute("aria-label", save.sound ? "Sound on" : "Sound off"); }); }
+  document.querySelectorAll(".snd").forEach((b) => b.onclick = () => { save.sound = !save.sound; AU.setOn(save.sound); store(); drawSnd(); if (save.sound) AU.play("tap"); });
+  $("optHl").onchange = (e) => { save.hl = e.target.checked; store(); };
+
+  function drawPick() {
+    $("segSize").querySelectorAll("button").forEach((b) => b.classList.toggle("on", +b.dataset.v === save.size));
+    $("segTier").querySelectorAll("button").forEach((b) => b.classList.toggle("on", +b.dataset.v === save.tier));
+    const bt = save.best["E" + save.size + "-" + save.tier], s = save.slots.E;
+    $("endlessBest").textContent = (s && s.n === save.size && s.tier === save.tier && !s.won ? "Unfinished puzzle waiting · " : "") + (bt ? "Best " + fmt(bt) : "");
+    $("startEndless").textContent = s && s.n === save.size && s.tier === save.tier && !s.won ? "Keep sorting" : "Let's sort!";
+  }
+  function openEndless() { $("endlessPick").hidden = false; $("goEndless").classList.add("on"); prefetch(save.size, save.tier); drawPick(); }
+  $("goEndless").onclick = () => { if ($("endlessPick").hidden) openEndless(); else { $("endlessPick").hidden = true; $("goEndless").classList.remove("on"); } };
+  $("segSize").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; save.size = +b.dataset.v; store(); prefetch(save.size, save.tier); drawPick(); };
+  $("segTier").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; save.tier = +b.dataset.v; store(); prefetch(save.size, save.tier); drawPick(); };
+  $("startEndless").onclick = () => playEndless(save.size, save.tier, false);
+  $("goDaily").onclick = playDaily;
+
+  // ---------- ask ----------
+  let askCb = null;
+  function ask(title, text, yes, cb) { $("askTitle").textContent = title; $("askText").textContent = text; $("askYes").textContent = yes; askCb = cb; $("askOv").hidden = false; }
+  $("askNo").onclick = () => { $("askOv").hidden = true; };
+  $("askYes").onclick = () => { $("askOv").hidden = true; if (askCb) askCb(); };
+
+  // ---------- how to play: three tiny animated boards ----------
+  const R4 = [[0, 0, 1, 1], [0, 0, 1, 1], [2, 2, 3, 3], [2, 2, 3, 3]];
+  const pk = (o, r, c, d, pi, mood = "happy", t = "sock") => {
+    const pr = A.PAIRS[pi];
+    if (d === "h") { o[r + "," + c] = { t, pair: pr, mood, peg: "r" }; o[r + "," + (c + 1)] = { t, pair: pr, mood, flip: true }; }
+    else { o[r + "," + c] = { t, pair: pr, mood, peg: "d" }; o[(r + 1) + "," + c] = { t, pair: pr, mood }; }
+    return o;
+  };
+  const ghostAt = (r, c) => `<rect x="${6 + c * 44 + 4}" y="${6 + r * 44 + 4}" width="36" height="36" rx="8" fill="none" stroke="#7a4e32" stroke-width="3" stroke-dasharray="6 5"/>`;
+  const HOW = [
+    { text: "Every drawer gets exactly <b>2 socks</b>.", steps: [
+      [{}], [{ "0,0": { t: "sock", pair: A.LONE, mood: "idle", tilt: -6 } }],
+      [pk({}, 0, 0, "h", 0)], [Object.assign(pk({}, 0, 0, "h", 0), { "1,0": { t: "dot" }, "1,1": { t: "dot" } })]] },
+    { text: "Every sock sits right <b>next to its partner</b>.", steps: [
+      [{ "1,2": { t: "sock", pair: A.LONE, mood: "worried", tilt: -8 } }], [{ "1,2": { t: "sock", pair: A.LONE, mood: "worried", tilt: 8 } }, ghostAt(1, 3)],
+      [pk({}, 1, 2, "h", 2)], [pk({}, 1, 2, "h", 2)]] },
+    { text: "Two pairs can't <b>touch side by side</b>. Corners are fine!", steps: [
+      [pk({}, 0, 0, "h", 1)], [pk(pk({}, 0, 0, "h", 1, "worried", "bad"), 0, 2, "h", 4, "worried", "bad")],
+      [pk(pk({}, 0, 0, "h", 1, "worried", "bad"), 0, 2, "h", 4, "worried", "bad")], [pk(pk({}, 0, 0, "h", 1), 1, 2, "h", 4)]] }
+  ];
+  let howI = 0, howStep = 0, howTimer = null;
+  function howDraw() {
+    const f = HOW[howI], [cells, extra] = f.steps[howStep % f.steps.length];
+    const b = A.board(R4, cells, { cell: 44, extra: extra || "" });
+    $("howFrame").innerHTML = `<svg viewBox="0 0 ${b.size} ${b.size}">${b.svg}</svg>`;
+    $("howText").innerHTML = f.text;
+    $("howDots").querySelectorAll("i").forEach((d, k) => d.classList.toggle("on", k === howI));
+    $("howNext").textContent = howI === HOW.length - 1 ? "Let's sort!" : "Next";
+  }
+  function openHow() {
+    pauseClock();
+    howI = 0; howStep = 0; $("howTumble").innerHTML = tumbleSvg("happy", { basket: true });
+    $("howOv").hidden = false; howDraw();
+    clearInterval(howTimer); howTimer = setInterval(() => { howStep++; howDraw(); }, 900);
+  }
+  $("howNext").onclick = () => {
+    if (howI < HOW.length - 1) { howI++; howStep = 0; howDraw(); AU.play("tap"); return; }
+    $("howOv").hidden = true; clearInterval(howTimer); save.seenHow = true; store(); resumeClock();
+  };
+  $("howBtn").onclick = openHow; $("howBtnM").onclick = openHow;
+
+  // ---------- start ----------
+  drawMenu();
+  show("menu");
+  if (!save.seenHow) openHow();
+  // let tests drive the game
+  window.SD_DEBUG = { get cur() { return cur; }, change: (list) => { const b = snapshot(); list.forEach(([i, v]) => { cur.st[i] = v; }); cur.hist.push(b); afterChange(); }, playLevel, playEndless, playDaily, analyse: () => analyse(), win: () => win(), save: () => save };
+})();

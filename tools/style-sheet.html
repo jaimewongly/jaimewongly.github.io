@@ -31,10 +31,10 @@
  .how{display:flex;gap:22px}.hf{text-align:center;font-size:15px;width:230px}
 </style></head><body>
 <h1>Sock Drawer: style sheet (Norinori)</h1>
-<div class="sub"><b>Rule in one line:</b> put exactly 2 socks in every drawer; every sock sits right next to its matching partner (a pair), and two pairs never touch side by side, or they get mixed up! A pair may straddle two drawers. Each shaded domino is drawn as a pair of matching socks clipped together with a little wooden peg; a sock without a partner looks worried, so the rule explains itself. Mascot: <b>Tumble</b>, a laundry-loving kitten. Laundry-day theme, not on the avoid list.</div>
+<div class="sub"><b>Rule in one line:</b> put exactly 2 socks in every drawer; every sock sits right next to its matching partner (a pair), and two pairs never touch side by side, or they get mixed up! A pair may straddle two drawers. Each shaded domino is drawn as a pair of matching socks clipped together with a little wooden peg; a sock without a partner looks worried, so the rule explains itself. Mascot: <b>Tumble</b>, a laundry-loving raccoon (raccoons famously "wash" things). Laundry-day theme, not on the avoid list.</div>
 
-<div class="card"><h2>Tumble the kitten</h2><div class="row" style="gap:36px" id="cat"></div>
- <div class="note" style="margin-top:6px">Lilac-grey with cream paws and muzzle, tabby forehead marks, a teal collar with a bell. One silhouette with the brown outline; whiskers are short brown lines. Gives the hint ("this drawer still needs a sock!") and cheers when a drawer is done. Win: tumbles out of the basket wearing a sock as a hat.</div></div>
+<div class="card"><h2>Tumble the raccoon</h2><div class="row" style="gap:36px" id="cat"></div>
+ <div class="note" style="margin-top:6px">Soft grey with a dark bandit mask, cream brows and muzzle, dark paws and a ringed tail, all in one silhouette; the hands grow out of the body and hold a tiny laundry basket with a sock peeking out. The eyes sit on the dark mask, so each brown dot eye gets a small cream ring to stay readable (a deliberate exception to plain dot eyes). Gives the hint ("this drawer still needs a sock!") and cheers when a drawer is done. Win: pops up wearing a sock as a hat.</div></div>
 
 <div class="card"><h2>The socks</h2><div class="row" id="socks" style="gap:26px"></div>
  <div class="note" style="margin-top:6px">Eight pair looks (colour + stripes, dots, hearts or plain), so matching pairs are obvious and neighbours differ. When two squares are shaded side by side they turn into one pair: same look, toes facing, a peg across the join. A lone sock looks worried until it gets a partner. Squares you rule out get a small dot. Mixed-up pairs (touching side by side) get a soft red drawer, only if mistake highlights are on.</div></div>
@@ -54,7 +54,7 @@
 <script>
 const A=ART,P=A.P;
 const ch=(m,w,o)=>A.tumble(m,o).replace("<svg",`<svg width="${w}"`);
-cat.innerHTML=[`<div class="c">${ch("idle",240)}<br><b>Tumble</b> <span class="tag">kitten · mascot</span></div>`,
+cat.innerHTML=[`<div class="c">${ch("idle",240)}<br><b>Tumble</b> <span class="tag">raccoon · mascot</span></div>`,
  `<div class="c">${ch("happy",140)}<br>happy</div>`,`<div class="c">${ch("worried",140)}<br>hint / oops</div>`,`<div class="c">${ch("happy",150,{sockHat:true})}<br>win: sock hat</div>`,
  `<div class="c"><div style="display:flex;gap:12px;align-items:flex-end">${ch("idle",72)}${ch("happy",44)}</div>real size: 72 px · 44 px</div>`].join("");
 const box=(g,w,vb)=>`<svg viewBox="${vb}" width="${w}">${g}</svg>`;
@@ -99,7 +99,7 @@ let c3={}; SOL.forEach(([r,c,d],i)=>put(c3,r,c,d,i));
 m3.innerHTML=bar("6×6 · Easy","2:07")+lineSvg([{x:60,pair:A.PAIRS[0]},{x:92,pair:A.PAIRS[0],flip:true},{x:170,pair:A.PAIRS[1]},{x:202,pair:A.PAIRS[1],flip:true},{x:280,pair:A.PAIRS[2]},{x:312,pair:A.PAIRS[2],flip:true}])+`<div class="bd">${bsvg(c3)}</div>`+
  `<div class="ov" style="background:rgba(247,240,251,.55);align-items:flex-end;padding-bottom:40px"><div class="ovc"><div style="width:110px;height:122px;margin:-70px auto 0">${A.tumble("happy",{sockHat:true})}</div><h3>All paired up!</h3><p>2:07 · best 1:58</p><span class="btn">New puzzle</span></div></div>`;
 
-const SW=[["outline",A.O],["blush",A.CH],["Tumble fur",P.fur],["fur marks",P.furDark],["cream",P.cream],["inner ear",P.pinkIn],["collar",P.collar],["bell",P.bell],["wallpaper",P.wall],["stripe",P.wallStripe],["grid line",P.gridLine],["dot",P.dot],["peg",P.peg],["mixed-up",P.bad],
+const SW=[["outline",A.O],["blush",A.CH],["Tumble fur",P.fur],["fur marks",P.furDark],["cream",P.cream],["inner ear",P.pinkIn],["bandit mask",P.mask],["wallpaper",P.wall],["stripe",P.wallStripe],["grid line",P.gridLine],["dot",P.dot],["peg",P.peg],["mixed-up",P.bad],
  ...A.PAIRS.map((p,i)=>["sock "+(i+1),p.c]),...A.DRAWERS.slice(0,6).map((c,i)=>["drawer "+(i+1),c])];
 sw.innerHTML=SW.map(([n,c])=>`<div class="s"><i style="background:${c}"></i>${n}<br>${c}</div>`).join("");
 </script></body></html>
