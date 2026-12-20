@@ -54,7 +54,7 @@
     cols = Array.from({ length: n }, (_, c) => sol.filter((v, i) => v && i % n === c).length);
     if (!grid || grid.length !== n * n) grid = Array(n * n).fill(U);
     nbrs();
-    prevOk = new Set(); prevErr = new Set();
+    prevOk = new Set(); prevErr = new Set(); nudged = false; hideToast();
     focusIdx = Math.min(focusIdx, n * n - 1);
     $("win").hidden = true;
     clearFx();
@@ -155,10 +155,19 @@
       if (a === rows[k]) ok.add("r" + k); else if (a > rows[k]) over.add("r" + k);
       if (b === cols[k]) ok.add("c" + k); else if (b > cols[k]) over.add("c" + k);
     }
-    return { err, ok, over };
+    // gentle pairing hints: a tent with no tree beside it (up/down/left/right),
+    // and a tree that can no longer get a tent (every side is grass, a tree or the edge)
+    const lonely = new Set(), stuck = new Set();
+    for (let i = 0; i < n * n; i++) {
+      if (grid[i] === T && !orth[i].some(j => tree[j])) lonely.add(i);
+      if (tree[i] && !orth[i].some(j => !tree[j] && grid[j] !== G)) stuck.add(i);
+    }
+    const allOk = ok.size === 2 * n;
+    return { err, ok, over, lonely, stuck, allOk };
   }
 
-  let A = { err: new Set(), ok: new Set(), over: new Set() };
+  let A = { err: new Set(), ok: new Set(), over: new Set(), lonely: new Set(), stuck: new Set(), allOk: false };
+  const hints = () => S.opts.mistakes || A.allOk;
   function renderCell(i) {
     const el = cells[i]; if (!el) return;
     const v = grid[i], m = S.opts.mistakes;
@@ -171,6 +180,9 @@
     el.classList.toggle("tree", tree[i]);
     el.classList.toggle("grass", !tree[i] && v === G);
     el.classList.toggle("err", !!bad);
+    const h = !done && hints();
+    el.classList.toggle("lonely", h && A.lonely.has(i));
+    el.classList.toggle("stuck", h && A.stuck.has(i));
     if (el.dataset.k !== k) { el.innerHTML = html; el.dataset.k = k; }
     const r = Math.floor(i / n) + 1, c = (i % n) + 1;
     el.setAttribute("aria-label", `row ${r}, column ${c}: ${tree[i] ? "tree" : v === T ? "tent" : v === G ? "grass" : "empty"}`);
@@ -240,7 +252,24 @@
     persist();
     renderChrome();
     if (isSolved()) celebrate();
+    else if (A.allOk && !nudged) nudge();
   }
+
+  // every ticket matches but it isn't solved: say why, once per puzzle
+  let nudged = false, toastTimer = 0;
+  function nudge() {
+    nudged = true;
+    const touching = A.err.size > 0;
+    toast(A.lonely.size ? "Every tent needs its own tree right next to it: up, down, left or right, not diagonal."
+      : touching ? "Tents can't touch each other, not even diagonally."
+      : "Each tree needs its very own tent beside it.");
+  }
+  function toast(msg) {
+    const t = $("toast"); if (!t) return;
+    t.textContent = msg; t.hidden = false; t.classList.remove("show"); void t.offsetWidth; t.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 6500);
+  }
+  function hideToast() { const t = $("toast"); if (t) { t.classList.remove("show"); t.hidden = true; } }
 
   function undo() {
     if (done || !hist.length) return;
@@ -537,5 +566,5 @@
   if (!S.seenHelp) openModal($("help"));
 
   // for testing on a local server only
-  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__tents = { get grid() { return grid; }, solveIt() { for (let i = 0; i < n * n; i++) if (!tree[i]) setCell(i, sol[i] ? T : G, false); commit(); } };
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__tents = { get grid() { return grid; }, put(list) { for (const [i, v] of list) setCell(i, v, false); commit(); }, solveIt() { for (let i = 0; i < n * n; i++) if (!tree[i]) setCell(i, sol[i] ? T : G, false); commit(); } };
 })();
