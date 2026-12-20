@@ -434,6 +434,11 @@ const Music = {
       this.note(m, t + k * 0.008, beat * 1.6, { vol: 0.035, attack: 0.012 });
       this.note(m + 12, t + k * 0.008, beat * 0.8, { type: 'triangle', vol: 0.008, detune: 6 });
     });
+    // with the Cozy Radio bought, the band gets fuller: a warm, soft pad holds each chord
+    if (i === 0 && typeof Save !== 'undefined' && Save.has('chairs')) chord.forEach((m, k) => {
+      this.note(m - 12 * (k === 0), t, beat * 7.6, { vol: 0.016, attack: 0.35 });
+      this.note(m, t, beat * 7.6, { type: 'triangle', vol: 0.006, attack: 0.5, detune: -7 });
+    });
     // the tune, on a vibraphone-ish bell
     const m = this.TUNE[bar % 16][i];
     if (m) { this.note(m, t, beat * 3.2, { vol: 0.07, attack: 0.006 }); this.note(m + 12, t, beat * 1.2, { vol: 0.012, detune: 4 }); }

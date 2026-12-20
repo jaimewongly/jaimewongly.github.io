@@ -156,7 +156,7 @@ class RushScene extends Phaser.Scene {
     this.doorSign = addText(this, 70, 178, 'OPEN', 22, '#ffffff', { fontStyle: '600', backgroundColor: THEME.mintDark, padding: { x: 8, y: 2 } }).setOrigin(0.5).setDepth(1);
 
     if (Save.has('lights')) this.drawFairyLights();
-    if (Save.has('chairs')) this.drawChairs();
+    if (Save.has('chairs')) this.drawRadio();
 
     const empty = this.add.graphics().setDepth(1);
     const spare = (x, y, w, h, r) => empty.lineStyle(3, 0xe0c9b3, 0.9).strokeRoundedRect(x, y, w, h, r);
@@ -225,9 +225,16 @@ class RushScene extends Phaser.Scene {
     this.tweens.add({ targets: glow, alpha: 0.35, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
   }
 
-  // Comfy armchairs for the waiting customers (decor from the shop).
-  drawChairs() {
-    SPOTS.forEach((S, k) => this.add.image(S.x - 12, S.y, 'chair').setDisplaySize(ART.CUST_W, ART.CUST_H).setOrigin(0.5, ART.CUST_OY).setDepth(2.9 + k * 0.01));
+  // The Cozy Radio (decor from the shop; its save id is still 'chairs'): it sits on the counter by the
+  // door, between the chalkboard and the first oven, with little music notes drifting up from it.
+  drawRadio() {
+    const x = 364, y = 256;   // clear of the first order bubble, just in front of the first oven
+    this.add.image(x, y, 'radio').setOrigin(0.5, 1).setDisplaySize(78, 68).setDepth(2.5);
+    this.time.addEvent({ delay: 1400, loop: true, callback: () => {
+      if (this.paused) return;
+      const n = addText(this, x - 12 + Math.random() * 28, y - 58, Phaser.Utils.Array.GetRandom(['♪', '♫', '♪']), 22, '#7a5a3a').setOrigin(0.5).setDepth(2.6).setAlpha(0);
+      this.tweens.add({ targets: n, y: n.y - 46, x: n.x + (Math.random() * 24 - 12), alpha: { from: 0.9, to: 0 }, duration: 2400, ease: 'Sine.Out', onComplete: () => n.destroy() });
+    } });
   }
 
   // Between days: every station that can be upgraded shows a price tag. Tap one to buy it.
@@ -258,7 +265,7 @@ class RushScene extends Phaser.Scene {
     tag('topSpeed', TABLES[0].x + 113, TABLES[0].y + 66);
     tag('shoes', 586, 470);
     tag('tray', 814, 470);
-    tag('chairs', 176, 512);
+    tag('chairs', 356, 330);
     tag('lights', 246, 160);
     this.hint.setText('Tap a price tag to upgrade your kitchen!\nNew toppings and decor are in the Shop.').setPosition(700, 534).setAlign('center');
   }

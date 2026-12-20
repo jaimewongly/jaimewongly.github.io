@@ -367,7 +367,7 @@ const ART = { RES: Math.min(3, Math.max(1.5, (window.devicePixelRatio || 1) * 1.
   // ---------- loading ----------
   const MOODS = ['wait', 'meh', 'grumpy', 'happy', 'wow'];
   ART.critterKey = (c, mood) => 'critter-' + c.name + '-' + mood;
-  // Customers (and the chairs behind them) are full-body pictures, 200 x 340, shown at 0.52 scale with
+  // Customers are full-body pictures, 200 x 340, shown at 0.52 scale with
   // the head centre (100, 100 of a frame starting at y -30) on the waiting spot.
   ART.CUST_W = 104; ART.CUST_H = 177; ART.CUST_OY = 130 / 340;
 
@@ -379,14 +379,14 @@ const ART = { RES: Math.min(3, Math.max(1.5, (window.devicePixelRatio || 1) * 1.
       scene.load.svg(key, url, { width: Math.round(w), height: Math.round(h) });
     };
     add('room', ART.roomSVG(), 1280 * R, 720 * R);
-    // stations, toppings, customers and chairs come from art v2 (drawn in Chef Rory's style)
+    // stations, toppings, customers and the radio come from art v2 (drawn in Chef Rory's style)
     [0, 1, 2].forEach(l => add('oven-' + l, ART2.oven(l), 176 * R, 140 * R));
     add('maker', ART2.maker(), 150 * R, 104 * R);
     add('table', ART2.table(), 226 * R, 132 * R);
     add('trash', ART2.trash(), 78 * R, 112 * R);
     add('bin-tall', ART2.bin(40, 70), 40 * R, 74 * R);
     add('bin-short', ART2.bin(36, 44), 36 * R, 48 * R);
-    add('chair', ART2.chair(), ART.CUST_W * R, ART.CUST_H * R);
+    add('radio', ART2.radio(), 160 * R, 140 * R);
     [1, 2, 4].forEach(s => add('sizebtn-' + s, ART.sizeButtonSVG(s), 46 * R, 44 * R));
     TOPPING_ORDER.forEach(id => add('top-' + id, ART2.topping(id), 40 * R, 40 * R));
     [1, 2, 4].forEach(s => { add('pizza-' + s + '-raw', ART.pizzaSVG(s, false), 120 * R, 120 * R); add('pizza-' + s + '-baked', ART.pizzaSVG(s, true), 120 * R, 120 * R); });

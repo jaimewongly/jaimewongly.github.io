@@ -264,45 +264,25 @@ const ART2 = {};
     return svg(200, 340, '0 -30 200 340', s);
   };
 
-  // A cozy armchair, 200 x 200 in the customer's frame (head at 100, 100). Tufted back, rolled arms,
-  // a plump cushion and little wooden feet. part: 'back' (behind the customer), 'front', or 'whole'.
-  ART2.chair = function (part = 'whole', col = '#e8706a') {
-    // A club armchair, seen a little from above and to the side: a tall padded back, two padded arms
-    // (lower than the back) running front to back along the seat with flat tops, a thick seat cushion
-    // between them, a pleated skirt and short tapered legs.
-    const light = shade(col, 0.3), mid = shade(col, 0.08), dark = shade(col, -0.2), darker = shade(col, -0.34);
-    const g = (id, a, b, x1, y1, x2, y2) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
-    const defs = `<defs>${g('bk', shade(col, 0.14), shade(col, -0.12), 0, 50, 0, 190)}${g('tp', light, mid, 0, 120, 0, 156)}${g('fr', mid, dark, 0, 150, 0, 246)}
-      ${g('st', shade(col, 0.24), shade(col, 0.02), 0, 176, 0, 200)}${g('sf', mid, shade(col, -0.1), 0, 196, 0, 226)}
-      <radialGradient id="bp" gradientUnits="userSpaceOnUse" cx="96" cy="100" r="80"><stop offset="0" stop-color="${shade(col, 0.16)}"/><stop offset="1" stop-color="${shade(col, -0.06)}"/></radialGradient>${blur('cs2', 5)}</defs>`;
-    const S = `stroke="${OL}" stroke-width="3" stroke-linejoin="round"`;
-    const leg = x => `<path d="M${x - 6},240 L${x + 6},240 L${x + 3},258 Q${x},260 ${x - 3},258 Z" fill="#9a6338" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>`;
-    const tuft = [[70, 84], [100, 78], [130, 84], [84, 116], [116, 116]];
-    let b = [18, 44, 152, 178].map(leg).join('');
-    // the back: right side, top edge, then the padded front with buttons and creases
-    b += `<path d="M166,80 L174,70 L174,176 L166,184 Z" fill="${darker}" ${S}/>
-      <path d="M36,80 C36,58 52,46 100,46 C148,46 166,58 166,80 L174,70 C174,48 158,36 108,36 C58,36 42,48 42,70 Z" fill="url(#tp)" ${S}/>
-      <path d="M36,186 L36,80 C36,58 52,46 100,46 C148,46 166,58 166,80 L166,186 Z" fill="url(#bk)" ${S}/>
-      <path d="M44,182 L44,84 C44,64 60,56 100,56 C140,56 158,64 158,84 L158,182 Z" fill="url(#bp)" opacity=".9"/>
-      ${tuft.map(([x, y]) => `<path d="M${x - 10},${y - 6} Q${x},${y + 2} ${x + 10},${y - 6}" stroke="${dark}" stroke-width="1.6" fill="none" opacity=".6"/><circle cx="${x}" cy="${y}" r="3.6" fill="${dark}" stroke="${darker}" stroke-width="1"/><circle cx="${x - 1}" cy="${y - 1}" r="1.3" fill="${light}"/>`).join('')}
-      <ellipse cx="72" cy="66" rx="22" ry="7" fill="#fff" opacity=".3" filter="url(#cs2)"/>`;
-    // left arm's inner side (facing the seat), the seat cushion, the skirt
-    b += `<path d="M50,152 L58,128 L58,214 L50,236 Z" fill="${dark}" ${S}/>
-      <path d="M50,198 L58,178 L146,178 L144,198 Z" fill="url(#st)" ${S}/>
-      <path d="M50,198 L144,198 L144,224 Q97,229 50,224 Z" fill="url(#sf)" ${S}/>
-      <path d="M53,203 Q97,206 141,203" fill="none" stroke="${dark}" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
-      <path d="M62,186 Q100,182 138,186" fill="none" stroke="#fff" stroke-width="2.4" opacity=".45" stroke-linecap="round"/>
-      <path d="M50,224 Q97,229 144,224 L144,242 L50,242 Z" fill="${dark}" ${S}/>
-      ${[66, 82, 98, 114, 130].map(x => `<path d="M${x},229 L${x},242" stroke="${darker}" stroke-width="1.6" opacity=".6"/>`).join('')}`;
-    // the two arms: a flat padded top you could rest an arm on, a rolled front, the outer side on the right
-    const armTop = x => `<path d="M${x},152 C${x - 1},142 ${x + 4},130 ${x + 12},128 L${x + 46},128 C${x + 50},130 ${x + 48},144 ${x + 40},152 Z" fill="url(#tp)" ${S}/>
-      <path d="M${x + 10},140 L${x + 42},139" stroke="#fff" stroke-width="2.6" opacity=".45" stroke-linecap="round"/>`;
-    const armFront = x => `<path d="M${x},160 C${x},154 ${x + 4},151 ${x + 10},151 L${x + 30},151 C${x + 36},151 ${x + 40},154 ${x + 40},160 L${x + 40},244 L${x},244 Z" fill="url(#fr)" ${S}/>
-      <path d="M${x + 4},162 Q${x + 20},156 ${x + 36},162" fill="none" stroke="${light}" stroke-width="2.4" opacity=".7" stroke-linecap="round"/>
-      <path d="M${x + 8},200 q2,16 0,34" fill="none" stroke="${darker}" stroke-width="1.8" opacity=".4" stroke-linecap="round"/>`;
-    b += armTop(10) + armFront(10);
-    b += `<path d="M184,152 L192,128 L192,224 L184,244 Z" fill="${darker}" ${S}/>` + armTop(144) + armFront(144);
-    return svg(200, 340, '0 -30 200 340', defs + `<g transform="translate(-2 42)">${b}</g>`);
+  // A little retro radio: a rounded cabinet, a speaker grille, a tuning dial, two knobs, an antenna
+  // and a few music notes floating up. Bought in the shop as the Cozy Radio.
+  ART2.radio = function (col = '#7bc7b0') {
+    const dark = shade(col, -0.3), light = shade(col, 0.3);
+    return svg(160, 140, '0 0 160 140', `<defs>${lin('rb', col, 0.22, -0.16)}${lin('wd', '#c98a55', 0.15, -0.2)}${blur('rs', 3)}</defs>
+      <ellipse cx="78" cy="128" rx="58" ry="6" fill="#3a2418" opacity=".16"/>
+      <path d="M96,44 L128,6" stroke="${OL}" stroke-width="4.6" stroke-linecap="round"/><path d="M96,44 L128,6" stroke="#cfd3da" stroke-width="2.4" stroke-linecap="round"/><circle cx="128" cy="6" r="3.6" fill="#e0574f" stroke="${OL}" stroke-width="2"/>
+      <rect x="22" y="40" width="112" height="82" rx="20" fill="url(#rb)" stroke="${OL}" stroke-width="3.2"/>
+      <path d="M34,48 Q78,42 122,48" stroke="${light}" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".8"/>
+      <rect x="32" y="58" width="56" height="54" rx="12" fill="url(#wd)" stroke="${OL}" stroke-width="2.6"/>
+      ${[66, 74, 82, 90, 98, 106].map(y => `<path d="M38,${y} L82,${y}" stroke="#8a5530" stroke-width="2.2" stroke-linecap="round" opacity=".75"/>`).join('')}
+      <rect x="96" y="58" width="30" height="20" rx="6" fill="#fff6d8" stroke="${OL}" stroke-width="2.4"/>
+      ${[100, 105, 110, 115, 120].map(x => `<path d="M${x},62 L${x},67" stroke="${dark}" stroke-width="1.2"/>`).join('')}<path d="M111,61 L109,75" stroke="#e0574f" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="103" cy="96" r="8" fill="${dark}" stroke="${OL}" stroke-width="2.4"/><circle cx="101" cy="94" r="2.4" fill="#fff" opacity=".5"/>
+      <circle cx="121" cy="96" r="8" fill="${dark}" stroke="${OL}" stroke-width="2.4"/><circle cx="119" cy="94" r="2.4" fill="#fff" opacity=".5"/>
+      <rect x="30" y="120" width="12" height="8" rx="3" fill="#9a6338" stroke="${OL}" stroke-width="2"/><rect x="114" y="120" width="12" height="8" rx="3" fill="#9a6338" stroke="${OL}" stroke-width="2"/>
+      <ellipse cx="48" cy="50" rx="14" ry="4" fill="#fff" opacity=".35" filter="url(#rs)"/>
+      <g fill="${OL}"><path d="M14,30 l0,-16 l10,-3 l0,15" stroke="${OL}" stroke-width="2.2" fill="none"/><ellipse cx="11" cy="31" rx="4.4" ry="3.4"/><ellipse cx="21" cy="27" rx="4.4" ry="3.4"/>
+        <path d="M58,22 l0,-14" stroke="${OL}" stroke-width="2.2"/><path d="M58,8 q6,2 6,8" stroke="${OL}" stroke-width="2.2" fill="none"/><ellipse cx="55" cy="23" rx="4.4" ry="3.4"/></g>`);
   };
 
   // The food critic's beret and monocle, laid on a customer (same frame).
@@ -548,15 +528,8 @@ const ART2 = {};
         <ellipse cx="60" cy="67" rx="38" ry="12" fill="none" stroke="#fff" stroke-width="2" opacity=".8"/>
         <ellipse cx="46" cy="60" rx="20" ry="8" fill="#f2c27a" stroke="${OL}" stroke-width="2.2"/><ellipse cx="46" cy="59" rx="15" ry="5.5" fill="#ffd65c"/><circle cx="42" cy="58" r="2.6" fill="#d8402f"/><circle cx="51" cy="60" r="2.6" fill="#d8402f"/>
         <ellipse cx="74" cy="52" rx="20" ry="8" fill="#f2c27a" stroke="${OL}" stroke-width="2.2"/><ellipse cx="74" cy="51" rx="15" ry="5.5" fill="#ffd65c"/><circle cx="70" cy="50" r="2.6" fill="#3a9e3e"/><circle cx="79" cy="52" r="2.6" fill="#d8402f"/>`; break;
-      case 'chairs': body = embed(scope(ART2.chair('whole'), 'c'), 200, 340, 12, -30, 0.48); break;
-      case 'chairsOld': body = `<defs>${lin('ch', '#ef7a72', 0.18, -0.18)}</defs>
-        <ellipse cx="60" cy="100" rx="44" ry="6" fill="#5a3020" opacity=".15"/>
-        <rect x="28" y="20" width="64" height="62" rx="20" fill="url(#ch)" stroke="${OL}" stroke-width="3"/>
-        <rect x="36" y="28" width="48" height="22" rx="10" fill="#f6a39c" stroke="${OL}" stroke-width="2"/>
-        <rect x="30" y="64" width="60" height="22" rx="9" fill="#fff3ea" stroke="${OL}" stroke-width="2.4"/>
-        <rect x="14" y="50" width="22" height="44" rx="10" fill="#de625c" stroke="${OL}" stroke-width="2.6"/>
-        <rect x="84" y="50" width="22" height="44" rx="10" fill="#de625c" stroke="${OL}" stroke-width="2.6"/>
-        <path d="M30,94 v8 M90,94 v8" stroke="${OL}" stroke-width="5" stroke-linecap="round"/>`; break;
+      case 'chairs':   // the Cozy Radio upgrade (it used to be armchairs; the id is kept so saves carry over)
+      case 'radio': body = embed(scope(ART2.radio(), 'r'), 160, 140, 6, 14, 0.68); break;
       case 'lights': {
         const cols = ['#ffd166', '#ff8fab', '#7bd3b6', '#a0c4ff', '#ffa96b'];
         body = `<defs>${blur('gl', 4)}</defs><path d="M8,34 Q34,70 60,40 Q86,70 112,34" stroke="${OL}" stroke-width="2.6" fill="none"/>`
