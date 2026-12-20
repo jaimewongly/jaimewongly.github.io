@@ -129,6 +129,12 @@
     s += `<g clip-path="url(#${cid})"><path d="${STRAP}" stroke="${O}" stroke-width="9" stroke-linecap="round"/><path d="${STRAP}" stroke="${CAPD}" stroke-width="4" stroke-linecap="round"/></g>`;
     // the strap runs up to the shoulder and tucks under the head: fill the head again on top
     s += `<path d="${head}" fill="${FUR}" ${HU}/>`;
+    // NECK RULE (fullChin): the head's outline, at the silhouette's weight, drawn over the body and strap so one
+    // chin line runs right across. Double-width stroke with its inner half clipped away (outside the head only),
+    // and kept to the lower head (y > 120) so the ears stay joined as before.
+    const hdUp = head.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${x},${+(y - UP).toFixed(1)}`);
+    s += `<clipPath id="${cid}o"><path d="M-60,-60 H260 V320 H-60 Z ${hdUp}" clip-rule="evenodd"/></clipPath><clipPath id="${cid}l"><rect x="-60" y="120" width="320" height="200"/></clipPath>`;
+    s += `<g clip-path="url(#${cid}o)"><g clip-path="url(#${cid}l)"><path d="${head}" fill="none" stroke="${O}" stroke-width="${SW * 2}" stroke-linejoin="round" ${HU}/></g></g>`;
     s += `<path d="M110,196 H146 C150,196 152,199 152,203 V220 C152,226 148,228 144,228 H112 C108,228 104,226 104,220 V203 C104,199 106,196 110,196 Z" fill="${BAG}" stroke="${O}" stroke-width="${SW - 1}" stroke-linejoin="round"/>`;
     s += `<path d="M104,204 C116,214 140,214 152,204" fill="none" stroke="${O}" stroke-width="3.2" stroke-linecap="round"/>`;
     s += `<path d="M114,196 L118,186 H138 L142,196" fill="#fffdf7" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`;
