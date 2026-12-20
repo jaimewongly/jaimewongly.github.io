@@ -127,6 +127,13 @@ window.ART = (() => {
       const x = pad + c * cs, y = pad + r * cs, cell = cells[r + "," + c];
       g += `<path d="M${x} ${y} h${cs} v${cs} h-${cs} Z" fill="${(cell && cell.t === "bad") || (o.badRegions && o.badRegions.has(regions[r][c])) ? P.bad : o.colorOf ? o.colorOf(regions[r][c]) : DRAWERS[regions[r][c] % DRAWERS.length]}"/>`;
     }
+    // a pair sits on one soft patch in a pale tint of its colour, spanning both squares, so the two
+    // socks read as one pair without a clip (cell.peg "r" = partner to the right, "d" = below)
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      const cell = cells[r + "," + c]; if (!cell || !cell.peg) continue;
+      const x = pad + c * cs, y = pad + r * cs, w = cell.peg === "r" ? cs * 2 : cs, h = cell.peg === "d" ? cs * 2 : cs, k = cs * 0.07;
+      g += `<rect class="join" x="${x + k}" y="${y + k}" width="${w - 2 * k}" height="${h - 2 * k}" rx="${cs * 0.22}" fill="${(cell.pair || PAIRS[0]).c}" opacity=".28"/>`;
+    }
     for (let r = 0; r <= n; r++) g += `<path d="M${pad} ${pad + r * cs} H${W - pad}" stroke="${P.gridLine}" stroke-width="1.6"/>`;
     for (let c = 0; c <= n; c++) g += `<path d="M${pad + c * cs} ${pad} V${W - pad}" stroke="${P.gridLine}" stroke-width="1.6"/>`;
     // thick drawer walls between regions
@@ -145,8 +152,6 @@ window.ART = (() => {
       const cx = pad + c * cs + cs / 2, cy = pad + r * cs + cs / 2;
       if (cell.t === "dot") g += `<circle cx="${cx}" cy="${cy}" r="${cs * 0.07}" fill="${P.dot}"/>`;
       if (cell.t === "sock" || cell.t === "bad") g += cell.cls ? `<g class="${cell.cls}">${sock(cx, cy, cs * 1.0, cell)}</g>` : sock(cx, cy, cs * 1.0, cell);
-      if (cell.peg === "r") pegs += peg(cx + cs / 2, cy + cs * 0.28, cs * 0.7, false);
-      if (cell.peg === "d") pegs += peg(cx + cs * 0.06, cy + cs / 2, cs * 0.75, true);
     }
     return { svg: g + pegs + (o.extra || ""), size: W, pad, cs };
   }
