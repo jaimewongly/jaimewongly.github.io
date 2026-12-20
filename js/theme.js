@@ -12,19 +12,18 @@ window.THEME = {
 
   // the mascot: a thread spool with a needle and a curl of thread
   mascot: `<svg viewBox="0 0 130 112" width="108" height="94">
-    <path class="thread" d="M96 30 C120 22 126 48 108 56 C94 62 92 80 110 86" fill="none" stroke="#f08aa6" stroke-width="3.5" stroke-linecap="round"/>
-    <rect x="22" y="8" width="72" height="14" rx="6" fill="#f3d3a8" stroke="#3b2a2f" stroke-width="4"/>
-    <rect x="22" y="90" width="72" height="14" rx="6" fill="#f3d3a8" stroke="#3b2a2f" stroke-width="4"/>
-    <rect x="30" y="20" width="56" height="72" rx="8" fill="#ff9fb8" stroke="#3b2a2f" stroke-width="4"/>
-    <g stroke="#f47a9a" stroke-width="2.2" opacity=".9">
-      <path d="M32 30 H84"/><path d="M32 38 H84"/><path d="M32 46 H84"/><path d="M32 66 H84"/><path d="M32 74 H84"/><path d="M32 82 H84"/>
-    </g>
-    <rect x="36" y="44" width="44" height="26" rx="10" fill="#fff6ee" stroke="#3b2a2f" stroke-width="3"/>
-    <circle cx="49" cy="55" r="3.6" fill="#3b2a2f"/><circle cx="67" cy="55" r="3.6" fill="#3b2a2f"/>
-    <path d="M54 60 Q58 64 62 60" fill="none" stroke="#3b2a2f" stroke-width="2.6" stroke-linecap="round"/>
-    <ellipse cx="42" cy="62" rx="4" ry="2.6" fill="#ff9fb4"/><ellipse cx="74" cy="62" rx="4" ry="2.6" fill="#ff9fb4"/>
-    <path d="M8 104 L44 2" stroke="#9aa7b8" stroke-width="4" stroke-linecap="round"/>
-    <ellipse cx="41" cy="11" rx="2" ry="4.5" transform="rotate(20 41 11)" fill="#fff" stroke="#3b2a2f" stroke-width="1.6"/>
+    <path class="thread" d="M82 34 C104 26 124 40 112 55 C102 67 94 80 110 88" fill="none" stroke="#f08aa6" stroke-width="4" stroke-linecap="round"/>
+    <path d="M30 20 L86 20 L86 92 L30 92 Z" fill="#ff9fb8" stroke="#7a4e32" stroke-width="4" stroke-linejoin="round"/>
+    <g fill="#f78fab"><path d="M31 28 H85 V31 H31 Z"/><path d="M31 37 H85 V40 H31 Z"/><path d="M31 74 H85 V77 H31 Z"/><path d="M31 83 H85 V86 H31 Z"/></g>
+    <path d="M22 14 C22 10 25 8 29 8 L87 8 C91 8 94 10 94 14 C94 19 91 22 87 22 L29 22 C25 22 22 19 22 14 Z" fill="#f3d3a8" stroke="#7a4e32" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M22 97 C22 93 25 90 29 90 L87 90 C91 90 94 93 94 97 C94 102 91 104 87 104 L29 104 C25 104 22 102 22 97 Z" fill="#f3d3a8" stroke="#7a4e32" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M36 46 C36 44 38 43 40 43 L76 43 C78 43 80 44 80 46 L80 68 C80 70 78 71 76 71 L40 71 C38 71 36 70 36 68 Z" fill="#ffe3ea"/>
+    <circle cx="49" cy="55" r="3.4" fill="#7a4e32"/><circle cx="67" cy="55" r="3.4" fill="#7a4e32"/>
+    <path d="M54 60 Q58 64.5 62 60" fill="none" stroke="#7a4e32" stroke-width="2.6" stroke-linecap="round"/>
+    <ellipse cx="42.5" cy="62" rx="4.4" ry="2.8" fill="#ffb0c0"/><ellipse cx="73.5" cy="62" rx="4.4" ry="2.8" fill="#ffb0c0"/>
+    <path d="M9 105 L42 7" stroke="#7a4e32" stroke-width="7" stroke-linecap="round"/>
+    <path d="M9 105 L42 7" stroke="#dfe5ee" stroke-width="3.4" stroke-linecap="round"/>
+    <ellipse cx="40.4" cy="12.6" rx="1.3" ry="3.4" transform="rotate(19 40.4 12.6)" fill="#7a4e32"/>
   </svg>`,
 
   levels: [

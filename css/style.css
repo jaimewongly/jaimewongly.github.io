@@ -329,7 +329,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
    Swap this block (and js/art.js, js/theme.js) to re-theme the game.
    ===================================================================== */
 .brand h1 { text-shadow: 3px 3px 0 #fff, 5px 5px 0 rgba(195, 85, 116, 0.2); }
-.mascot svg .thread { animation: wiggle 2.6s ease-in-out infinite; transform-origin: 100px 30px; }
+.mascot svg .thread { animation: wiggle 2.6s ease-in-out infinite; transform-origin: 84px 34px; }
 @keyframes wiggle { 50% { transform: rotate(6deg); } }
 
 /* the fabric layer under the board */
@@ -442,7 +442,7 @@ body:not(.board-plain) .cages path { filter: drop-shadow(0 0 1.5px #fff); }
 /* the spool's happy dance on the win card */
 .win-emoji { animation: none; height: 104px; display: flex; justify-content: center; }
 .win-emoji svg { animation: spooldance 1.1s ease-in-out infinite; transform-origin: 50% 90%; }
-.win-emoji svg .thread { animation: wiggle 0.55s ease-in-out infinite; transform-origin: 100px 30px; }
+.win-emoji svg .thread { animation: wiggle 0.55s ease-in-out infinite; transform-origin: 84px 34px; }
 @keyframes spooldance {
   0%, 100% { transform: translateY(0) rotate(0); }
   20% { transform: translateY(-14px) rotate(-10deg); }
