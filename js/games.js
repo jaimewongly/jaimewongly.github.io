@@ -1,6 +1,10 @@
 /* Jaime's Arcade: the game list.
  *
- * One entry per game, in the order they appear on the shelf.
+ * SHELF ORDER: the list just below decides the order of the tiles (best first).
+ * To move a game, move its id. Games not in the list go after the listed ones,
+ * and coming-soon games always sit at the end, in the order they're written further down.
+ *
+ * Then one entry per game:
  *   tags:  any of "puzzle", "action", "cozy" (these drive the filter buttons)
  *   soon:  true = greyed "coming soon" tile. Delete that line (and fill in url/img) to switch the game on.
  *   read:  looks at the game's own saved progress (READ ONLY) and returns
@@ -8,6 +12,23 @@
  *          `s` is a small safe helper from arcade.js: s.json(key), s.num(key), s.keys(prefix),
  *          s.time(seconds), s.vals(obj), s.size(obj). Every key may be missing; the helpers return null/0/[].
  */
+window.ARCADE_ORDER = [
+  "fish-tanks",
+  "little-lagoons",
+  "double-bubble",
+  "noon-and-moon",
+  "patchwork-sums",
+  "picross",
+  "carrot-patch",
+  "sunny-stacks",
+  "sunny-slice",
+  "snack-snake",
+  "cookie-rush",
+  "fours-company",
+  "moss-and-pip",
+  "music-shrine",
+];
+
 window.ARCADE_GAMES = [
   {
     id: "cookie-rush", name: "Cookie Rush", url: "/cookie-rush/", img: "img/cookie-rush.jpg",
@@ -174,3 +195,13 @@ window.ARCADE_GAMES = [
     blurb: "Chop, stir and sizzle little recipes.", color: "#ffc7a3", tags: ["cozy", "action"], soon: true,
   },
 ];
+
+// Sort the shelf by ARCADE_ORDER (coming-soon games last). Array sort is stable, so ties keep written order.
+(function () {
+  const rank = (g) => {
+    if (g.soon) return 2000;
+    const i = window.ARCADE_ORDER.indexOf(g.id);
+    return i < 0 ? 1000 : i;
+  };
+  window.ARCADE_GAMES.sort((a, b) => rank(a) - rank(b));
+})();
