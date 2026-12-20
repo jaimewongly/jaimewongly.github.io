@@ -1,5 +1,107 @@
 // Tiny sound effects made with the browser's built-in synthesizer,
 // so the game needs no audio files.
+
+// ---- The Sound Lab voice: a tiny copy of sound-lab js/synth.js (tone, noise, bell), so the
+// sounds Jaime picked in the Sound Lab play here just as she heard them there. Everything goes
+// into the game's own master volume (so volume, mute and the limiter still apply). The lab's small
+// soft "room" (a made-up 1.4 s echo) and a 1 s noise buffer are made once per audio context and
+// kept in a WeakMap, so the fresh context built after a phone wakes up gets its own.
+const LAB = (function () {
+  const rooms = new WeakMap();
+  function room(c, dest) {
+    let r = rooms.get(c);
+    if (!r || r.dest !== dest) {
+      const len = Math.floor(c.sampleRate * 1.4), ir = c.createBuffer(2, len, c.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = ir.getChannelData(ch);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
+      }
+      const verb = c.createConvolver(), soft = c.createBiquadFilter(), input = c.createGain();
+      verb.buffer = ir; soft.type = "lowpass"; soft.frequency.value = 5000;
+      input.connect(soft).connect(verb).connect(dest);
+      const noise = c.createBuffer(1, c.sampleRate, c.sampleRate), nd = noise.getChannelData(0);
+      for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+      r = { dest, input, noise };
+      rooms.set(c, r);
+    }
+    return r;
+  }
+  // soft exponential envelope on a gain node
+  function env(g, t, attack, dur, vol) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(dur, attack + 0.01));
+  }
+  // optional low-pass / high-pass between a source and its gain
+  function filters(c, node, o) {
+    let last = node;
+    if (o.lp) { const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = o.lp; f.Q.value = o.lpq || 0.5; last.connect(f); last = f; }
+    if (o.hp) { const f = c.createBiquadFilter(); f.type = "highpass"; f.frequency.value = o.hp; f.Q.value = 0.5; last.connect(f); last = f; }
+    return last;
+  }
+  // play(c, dest, fn, level, at): fn draws the sound with a voice v (v.tone / v.noise / v.bell, times
+  // in seconds from the start); level turns the whole sound up or down to match the game's loudness
+  function play(c, dest, fn, level, at) {
+    const R = room(c, dest), t0 = c.currentTime + (at || 0);
+    const dry = c.createGain(), wet = c.createGain();
+    dry.gain.value = wet.gain.value = level;
+    dry.connect(dest); wet.connect(R.input);
+    const out = (g, w) => { g.connect(dry); if (w) { const s = c.createGain(); s.gain.value = w; g.connect(s).connect(wet); } };
+    const v = {
+      tone(o) {
+        const t = t0 + (o.at || 0), dur = o.dur || 0.2, osc = c.createOscillator(), g = c.createGain();
+        osc.type = o.type || "sine";
+        osc.frequency.setValueAtTime(o.f, t);
+        if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || dur * 0.8));
+        if (o.detune) osc.detune.value = o.detune;
+        if (o.vib) { // a little wobble: [rate Hz, depth Hz]
+          const lfo = c.createOscillator(), lg = c.createGain();
+          lfo.frequency.value = o.vib[0]; lg.gain.value = o.vib[1];
+          lfo.connect(lg).connect(osc.frequency);
+          lfo.start(t); lfo.stop(t + dur + 0.05);
+        }
+        env(g, t, o.attack || 0.006, dur, o.vol || 0.1);
+        filters(c, osc, o).connect(g);
+        out(g, o.wet);
+        osc.start(t); osc.stop(t + dur + 0.05);
+      },
+      // a burst of filtered noise (swishes, pats, clicks)
+      noise(o) {
+        const t = t0 + (o.at || 0), dur = o.dur || 0.1;
+        const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+        src.buffer = R.noise;
+        src.playbackRate.value = o.rate || 1;
+        f.type = o.filter || "bandpass";
+        f.frequency.setValueAtTime(o.f || 1000, t);
+        if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || dur));
+        f.Q.value = o.q || 1;
+        env(g, t, o.attack || 0.004, dur, o.vol || 0.1);
+        src.connect(f).connect(g);
+        out(g, o.wet);
+        src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
+      },
+      // a few sine partials, each with its own fade: bells, glockenspiel, kalimba, marimba
+      bell(o) {
+        for (const [ratio, amp, decay] of o.parts) {
+          if (o.f * ratio > 16000) continue; // too high to hear, skip it
+          v.tone({ at: o.at, f: o.f * ratio, dur: decay * (o.len || 1), vol: (o.vol || 0.1) * amp, attack: o.attack || 0.003, wet: o.wet, lp: o.lp });
+        }
+      },
+    };
+    fn(v);
+  }
+  // note names (Hz), as in the lab
+  const N = {};
+  ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"].forEach((n, i) => {
+    for (let oct = 2; oct <= 8; oct++) N[n + oct] = 440 * Math.pow(2, (i - 9) / 12 + (oct - 4));
+  });
+  // the lab's instrument recipes: [frequency ratio, loudness, seconds to fade]
+  const INST = {
+    glock: [[1, 1, 0.9], [2.76, 0.35, 0.25], [5.4, 0.15, 0.08]],
+  };
+  return { play, N, INST };
+})();
+
 const Sfx = {
   ctx: null,
   muted: localStorage.getItem('pixelpals.muted') === '1',
@@ -68,18 +170,39 @@ const Sfx = {
 
   fill(step = 0) { this.tone(520 + (step % 6) * 40, 0.07, { type: 'triangle', vol: 0.09 }); },
   mark() { this.tone(330, 0.05, { type: 'square', vol: 0.03 }); },
-  clear() { this.tone(260, 0.05, { type: 'sine', vol: 0.05 }); },
-  click() { this.tone(660, 0.05, { type: 'triangle', vol: 0.06 }); },
-  oops() { this.tone(220, 0.22, { type: 'sawtooth', vol: 0.05, slideTo: 130 }); },
-  line() {
-    this.tone(784, 0.09, { type: 'triangle', vol: 0.07 });
-    this.tone(1046, 0.12, { type: 'triangle', vol: 0.07, delay: 0.07 });
+  // the sounds Jaime picked in the Sound Lab, each matched to the loudness of the one it replaced
+  // (loudest 100 ms, ear-weighted, measured through this game's output chain)
+  level: { clear: 0.8511, click: 0.881, oops: 0.4315, line: 0.4217, pop: 0.4624, win: 0.7161 },
+  lab(fn, level) {
+    if (this.muted) return;
+    this.wake();
+    if (!this.ctx) return;
+    LAB.play(this.ctx, this.bus(), fn, level);
   },
-  pop(i) { this.tone(600 + (i % 12) * 55, 0.05, { type: 'sine', vol: 0.04 }); },
+  // house sounds, the same in every game: a little puff of air (Puff), a tiny wooden tick (Soft Tick),
+  // a round little "boop" going down (Soft Boop) and two bright glockenspiel notes (Glock Pair)
+  clear() { this.lab((v) => v.noise({ filter: 'lowpass', f: 2400, to: 900, dur: 0.1, vol: 0.12, attack: 0.02 }), this.level.clear); },
+  click() { this.lab((v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: 'triangle', lp: 3200, attack: 0.002 }), this.level.click); },
+  oops() { this.lab((v) => v.tone({ f: 620, to: 470, glide: 0.12, dur: 0.16, vol: 0.12, type: 'triangle', lp: 1800, attack: 0.01 }), this.level.oops); },
+  line() {
+    const { N, INST } = LAB;
+    this.lab((v) => { v.bell({ f: N.G5, vol: 0.06, parts: INST.glock, wet: 0.3 }); v.bell({ at: 0.08, f: N.C6, vol: 0.06, parts: INST.glock, wet: 0.3 }); }, this.level.line);
+  },
+  // twinkly bells as the picture's pixels light up, climbing along the diagonal (Sound Lab pick:
+  // Twinkle Pops; its nine notes, then round again)
+  pop(i) {
+    const { N, INST } = LAB, f = [N.C6, N.D6, N.E6, N.G6, N.A6, N.C7, N.D7, N.E7, N.G7][i % 9];
+    this.lab((v) => v.bell({ f, vol: 0.03, parts: INST.glock, len: 0.3, wet: 0.3 }), this.level.pop);
+  },
+  // a soft, happy video-game fanfare: square-wave notes with the edges filed off, and a bell on the
+  // last note (Sound Lab pick: Pixel Party)
   win() {
-    [523, 659, 784, 1046, 1318].forEach((f, i) =>
-      this.tone(f, 0.25, { type: 'triangle', vol: 0.072, delay: i * 0.09 }));
-    this.tone(1568, 0.5, { type: 'sine', vol: 0.048, delay: 0.5 });
+    const { N, INST } = LAB;
+    this.lab((v) => {
+      [[N.C6, 0, 0.08], [N.E6, 0.09, 0.08], [N.G6, 0.18, 0.08], [N.C7, 0.27, 0.12], [N.G6, 0.42, 0.08], [N.C7, 0.51, 0.45]].forEach(([f, at, dur]) =>
+        v.tone({ at, f, dur, vol: 0.035, type: 'square', lp: 2200, attack: 0.006 }));
+      v.bell({ at: 0.51, f: N.C7, vol: 0.03, parts: INST.glock, wet: 0.4 });
+    }, this.level.win);
   },
 };
 
