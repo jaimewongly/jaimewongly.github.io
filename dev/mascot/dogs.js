@@ -26,8 +26,8 @@
 
   // Sheba, tricolour Sheltie: sable brown, a big white mane (tucked under the head, neck rule), a soft white blaze
   // between the eyes that widens into a white muzzle and chin, tan cheeks and brow spots, white chest, front paws and tail tip
-  A.sheba = (() => {
-    const BR = "#94603f", TAN = "#e6ad78", WH = "#fffaf0";
+  const shebaOf = (BR) => {
+    const TAN = "#e6ad78", WH = "#fffaf0";
     const [eL, eR] = both("M42,92 C38,68 42,44 54,30 C58,26 64,26 68,30 C74,38 80,50 88,62 Z");
     const mane = fluff(100, 170, 62, 27, 14, 1.17, 0.22);
     return {
@@ -42,7 +42,9 @@
         `<ellipse cx="78" cy="98" rx="6" ry="4" fill="${TAN}"/><ellipse cx="122" cy="98" rx="6" ry="4" fill="${TAN}"/>`,
       face: (o) => eyes(o) + cheeks(134, 42) + nose(126, 7.5, 5) + wMouth(135, o.open),
     };
-  })();
+  };
+  A.sheba = shebaOf("#94603f");
+  A.shebaDark = shebaOf("#7d4c31");
 
   // Jessie, tricolour Papillon: big upright butterfly ears with a soft fringe, a dark cap, tan cheeks around the eyes,
   // a white blaze and muzzle, an all-white body and a white plume tail
@@ -55,26 +57,34 @@
       tail: tailOf(PLUME, WH),
       body: `<rect x="-60" y="-60" width="320" height="380" fill="${WH}"/>`,
       headPatch: `<rect x="0" y="40" width="200" height="140" fill="${DK}"/>` +
-        `<ellipse cx="74" cy="122" rx="25" ry="21" fill="${TAN}"/><ellipse cx="126" cy="122" rx="25" ry="21" fill="${TAN}"/>` +
+        `<ellipse cx="52" cy="134" rx="26" ry="22" fill="${TAN}"/><ellipse cx="148" cy="134" rx="26" ry="22" fill="${TAN}"/>` +
+        `<ellipse cx="78" cy="113" rx="9" ry="9.5" fill="#7d6960"/><ellipse cx="122" cy="113" rx="9" ry="9.5" fill="#7d6960"/>` +
         `<ellipse cx="80" cy="96" rx="7" ry="4.5" fill="${TAN}"/><ellipse cx="120" cy="96" rx="7" ry="4.5" fill="${TAN}"/>` +
         `<path d="M96,52 C97,70 96,88 93,100 C84,114 72,124 72,140 C72,158 86,170 100,170 C114,170 128,158 128,140 C128,124 116,114 107,100 C104,88 103,70 104,52 Z" fill="${WH}"/>`,
-      face: (o) => eyes(o) + cheeks(134, 44) + nose(125, 7, 5) + wMouth(134, o.open),
+      face: (o) => eyes(o) + cheeks(136, 44) + nose(125, 7, 5) + wMouth(134, o.open),
     };
   })();
 
   // Oscar, Shih Tzu x Peke: wheat, a flat face with a short grey-brown muzzle, wide-set eyes, long mop ears,
   // a topknot with a pink bow and a curled plume tail
   A.oscar = (() => {
+    const TUFTS = [
+      "M70,60 L72,40 L80,54 L88,34 L96,52 L104,38 L110,54 L120,42 L126,62 Z",
+      "M33,122 L16,128 L28,136 L14,146 L32,146 L26,158 L38,150 Z",
+      "M167,122 L184,126 L174,136 L188,144 L170,148 L176,160 L162,150 Z",
+    ];
     const WHT = "#ecd6ab", EAR = "#d6b27f", MUZ = "#b39a82", CREAM = "#f7e8cc";
-    const [eL, eR] = both("M46,72 C28,78 14,100 12,128 C10,148 14,162 22,168 C26,176 36,176 40,170 C46,176 56,172 58,162 C64,136 62,104 58,86 Z");
+    const [eL, eR] = both("M46,72 C28,78 14,100 12,128 C10,146 12,160 16,170 L22,162 L26,178 L34,166 L40,180 L46,168 L54,174 L58,160 C64,136 62,104 58,86 Z");
     return {
       fur: EAR, headFill: WHT, ears: [eL, eR],
       tail: tailOf(PLUME, WHT),
       body: `<rect x="-60" y="-60" width="320" height="380" fill="${WHT}"/><ellipse cx="100" cy="204" rx="24" ry="26" fill="${CREAM}"/>`,
       headPatch: `<ellipse cx="100" cy="132" rx="30" ry="21" fill="${MUZ}"/>`,
       face: (o) => eyes({ ...o, edx: 27, ey: 110 }) + cheeks(130, 50) + nose(122, 9, 6) + wMouth(133, o.open),
-      hat: `<path d="M86,62 C84,48 90,38 100,36 C110,38 116,48 114,62 Z" fill="${WHT}"/><path d="M86,62 C84,48 90,38 100,36 C110,38 116,48 114,62" fill="none" stroke="${O}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` +
-        `<g transform="translate(100,40)"><path d="M0,0 L-14,-9 L-14,9 Z M0,0 L14,-9 L14,9 Z" fill="#ff8fb8" stroke="${O}" stroke-width="3" stroke-linejoin="round"/><circle r="5" fill="#ff8fb8" stroke="${O}" stroke-width="3"/></g>`,
+      // scruffy: shaggy tufts poking out of the head top and cheeks (one silhouette with the head)
+      extra: TUFTS,
+      // repaint the tufts in the head colour (the silhouette fills them with the ear colour)
+      over: () => `<g fill="${WHT}" transform="translate(0,-6)">${TUFTS.map((d) => `<path d="${d}"/>`).join("")}</g>`,
     };
   })();
 })();
