@@ -89,6 +89,7 @@
   }
 
   // Mabel the post-office mouse. viewBox 0 0 200 250. pose: "idle" | "wave" | "cheer" | "think"
+  let clipN = 0;
   function mouse(pose = "idle", opt = {}) {
     const FUR = "#efe3d6", INNER = "#ffbccb", CAP = "#8fbdf0", CAPD = "#6f9fd6", BAG = "#f7cf55";
     const SW = 5;
@@ -99,30 +100,40 @@
     const body = "M70,158 C60,182 56,206 60,222 C63,236 90,238 96,230 L104,230 C110,238 137,236 140,222 C144,206 140,182 130,158 Z";
     // raised arm: grows out of the body's side below the head, reaches out and up to a round paw,
     // well clear of the head so the outline shows a gap between paw and face
-    const armUpR = "M126,182 C144,186 157,188 165,182 C167,177 168,173 169,169 C167,157 185,151 190,162 C194,172 188,179 188,187 C188,201 180,209 166,209 C152,209 140,205 128,203 Z";
-    const armUpL = "M74,182 C56,186 43,188 35,182 C33,177 32,173 31,169 C33,157 15,151 10,162 C6,172 12,179 12,187 C12,201 20,209 34,209 C48,209 60,205 72,203 Z";
-    const armDnR = "M130,172 C142,182 148,196 146,206 C145,214 134,214 132,206 C130,198 126,190 122,186 Z";
-    const armDnL = "M70,172 C58,182 52,196 54,206 C55,214 66,214 68,206 C70,198 74,190 78,186 Z";
+    const armUpR = "M126,174 C144,178 157,180 165,174 C167,169 168,165 169,161 C167,149 185,143 190,154 C194,164 188,171 188,179 C188,193 180,201 166,201 C152,201 140,197 128,195 Z";
+    const armUpL = "M74,174 C56,178 43,180 35,174 C33,169 32,165 31,161 C33,149 15,143 10,154 C6,164 12,171 12,179 C12,193 20,201 34,201 C48,201 60,197 72,195 Z";
+    const armDnR = "M116,159 C134,157 150,167 160,181 C166,190 172,196 170,204 C168,212 158,214 154,208 C150,203 146,196 140,190 Z";
+    const armDnL = "M84,159 C66,157 50,167 40,181 C34,190 28,196 30,204 C32,212 42,214 46,208 C50,203 54,196 60,190 Z";
     // wave uses her left paw (the side away from the tail and satchel); cheer raises both
     const armR = pose === "cheer" ? armUpR : armDnR;
     const armL = pose === "wave" || pose === "cheer" ? armUpL : armDnL;
     const tail = "M132,214 C160,222 180,206 172,188 C168,178 178,170 186,176";
-    const parts = [earL, earR, body, armL, armR, head];
+    // the head (ears, face, cap) sits UP px higher than the body; HU = that shift as an SVG transform
+    const UP = 6, HU = `transform="translate(0,-${UP})"`;
+    const parts = [[earL, 1], [earR, 1], [body], [armL], [armR], [head, 1]];
+    const P = ([d, up]) => `<path d="${d}"${up ? " " + HU : ""}/>`;
     let s = `<svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg" class="mabel">`;
     s += `<ellipse cx="100" cy="238" rx="52" ry="7" fill="#000" opacity=".08"/>`;
     s += `<path d="${tail}" fill="none" stroke="${O}" stroke-width="${SW + 4.5}" stroke-linecap="round"/><path d="${tail}" fill="none" stroke="${INNER}" stroke-width="4.5" stroke-linecap="round"/>`;
     // satchel strap goes behind the outline pass so the bag reads as one shape with Mabel
-    s += `<g stroke="${O}" stroke-width="${SW * 2}" stroke-linejoin="round" fill="${O}">` + parts.map(p => `<path d="${p}"/>`).join("") + `</g>`;
-    s += `<g fill="${FUR}">` + parts.map(p => `<path d="${p}"/>`).join("") + `</g>`;
+    s += `<g stroke="${O}" stroke-width="${SW * 2}" stroke-linejoin="round" fill="${O}">` + parts.map(P).join("") + `</g>`;
+    s += `<g fill="${FUR}">` + parts.map(P).join("") + `</g>`;
     // inner ears, belly (no outlines)
+    s += `<g ${HU}>`;
     s += `<path d="M58,64 C40,64 30,52 34,40 C38,28 54,26 62,34 C68,41 68,54 64,60 Z" fill="${INNER}"/>`;
     s += `<path d="M142,64 C160,64 170,52 166,40 C162,28 146,26 138,34 C132,41 132,54 136,60 Z" fill="${INNER}"/>`;
+    s += `</g>`;
     // satchel: strap across the chest, bag at the hip with an envelope peeking out
-    s += `<path d="M80,166 L128,206" stroke="${O}" stroke-width="9" stroke-linecap="round"/><path d="M80,166 L128,206" stroke="${CAPD}" stroke-width="4" stroke-linecap="round"/>`;
+    const cid = "mbl" + (++clipN), STRAP = "M72,155 L128,206";
+    s += `<clipPath id="${cid}"><path d="${body}"/><path d="${armL}"/><path d="${armR}"/></clipPath>`;
+    s += `<g clip-path="url(#${cid})"><path d="${STRAP}" stroke="${O}" stroke-width="9" stroke-linecap="round"/><path d="${STRAP}" stroke="${CAPD}" stroke-width="4" stroke-linecap="round"/></g>`;
+    // the strap runs up to the shoulder and tucks under the head: fill the head again on top
+    s += `<path d="${head}" fill="${FUR}" ${HU}/>`;
     s += `<path d="M110,196 H146 C150,196 152,199 152,203 V220 C152,226 148,228 144,228 H112 C108,228 104,226 104,220 V203 C104,199 106,196 110,196 Z" fill="${BAG}" stroke="${O}" stroke-width="${SW - 1}" stroke-linejoin="round"/>`;
     s += `<path d="M104,204 C116,214 140,214 152,204" fill="none" stroke="${O}" stroke-width="3.2" stroke-linecap="round"/>`;
     s += `<path d="M114,196 L118,186 H138 L142,196" fill="#fffdf7" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`;
-    // face
+    // face (moves up with the head)
+    s += `<g ${HU}>`;
     const blink = opt.happy;
     if (blink) {
       s += `<path d="M70,114 Q78,104 86,114 M114,114 Q122,104 130,114" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
@@ -141,6 +152,7 @@
     s += `<path d="M64,70 C62,50 78,38 100,38 C122,38 138,50 136,70 Z" fill="${CAP}" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/>`;
     s += `<path d="M58,72 C76,64 124,64 142,72 C146,74 146,80 140,80 C122,76 78,76 60,80 C54,80 54,74 58,72 Z" fill="${CAPD}" stroke="${O}" stroke-width="${SW - 1}" stroke-linejoin="round"/>`;
     s += `<rect x="91" y="48" width="18" height="12" rx="2" fill="#fffdf7" stroke="${O}" stroke-width="2.4"/><path d="M91.5,49 L100,55.5 L108.5,49" fill="none" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`;
+    s += `</g>`;
     if (pose === "cheer") s += `<path d="M14,108 l8,-3 M18,92 l8,2 M186,108 l-8,-3 M182,92 l-8,2" stroke="#f7cf55" stroke-width="4" stroke-linecap="round"/>`;
     return s + `</svg>`;
   }
