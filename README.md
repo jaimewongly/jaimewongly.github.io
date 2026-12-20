@@ -14,9 +14,9 @@ Hearts are saved in the browser (localStorage).
 - `js/games/house.js`: House sounds, shared by every game (tap, undo, mistake, hint, clear, section done, win, start). `SL_HOUSE` lists which game events each one stands for; those are folded away in their own game.
 - `js/levels.js`: a loudness gain per sound, made by `tools/level-match` (open `tools/level-match/run.html` from a local server and save what it shows)
 
-All 22 web games with sound are here. Music Shrine (plays songs) and Bearvania (Unity) are not.
+All 22 web games with sound are here, plus Teacup Cryptics (new; its sounds are still being picked). Music Shrine (plays songs) and Bearvania (Unity) are not.
 
 ## Adding a game
 
-1. Copy a file in `js/games/`, change the id, name, group (`new`, `puzzle` or `big`), colours and events.
+1. Copy a file in `js/games/`, change the id, name, group (`spotlight`, `new`, `puzzle` or `big`), colours and events. A brand-new game can go in `spotlight` with `spotlight: true`: its chip sits at the top and it opens first, once.
 2. Add one `<script>` line for it in `index.html` (keep the `?v=` and bump it), then run the level match again.

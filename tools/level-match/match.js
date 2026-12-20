@@ -59,10 +59,14 @@
     const refs = H[id].map((k) => items.find((it) => it.key === k + "/now")).filter(Boolean).map((it) => it.raw.loud + gainOfGame(it.g.id));
     if (refs.length) houseRef[id] = median(refs);
   }
+  // a game with no "Now" yet can say what each event should sit with: levelAs { event: [house id or "win", dB] }
+  houseRef.win = median(items.filter((it) => it.ev.id === "win" && it.c.now).map((it) => it.raw.loud + gainOfGame(it.g.id)));
+  const asRef = (g, ev) => { const a = g.levelAs && g.levelAs[ev.id]; return a && houseRef[a[0]] != null ? houseRef[a[0]] + (a[1] || 0) : null; };
   for (const it of items) {
     const gg = gainOfGame(it.g.id);
     const now = nowOf(it.g, it.ev);
-    const ref = now ? now.raw.loud + gg : it.g.id === "house" && houseRef[it.ev.id] != null ? houseRef[it.ev.id] : TARGET;
+    const as = asRef(it.g, it.ev);
+    const ref = now ? now.raw.loud + gg : as != null ? as : it.g.id === "house" && houseRef[it.ev.id] != null ? houseRef[it.ev.id] : TARGET;
     it.target = it.c.now ? null : ref;
     it.gain = it.c.now ? gg : clamp(ref - it.raw.loud, -24, 24);
   }

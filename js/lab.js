@@ -2,7 +2,8 @@
  *
  * Adding a game: make js/games/<game>.js that calls SoundLab.addGame({...}) (copy
  * double-bubble.js for the shape), then add one <script> line for it in index.html.
- * A game has a group ("new", "puzzle" or "big") that decides where its chip sits.
+ * A game has a group ("spotlight", "new", "puzzle" or "big") that decides where its chip sits.
+ * A game with spotlight: true opens first the first time the page loads after it was added.
  * An event with decided: true shows only its chosen sound, with no hearts.
  * js/levels.js (made by tools/level-match) holds a gain per sound so every
  * choice plays as loud as the sound it would replace.
@@ -17,6 +18,7 @@
   const CLIMB = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]; // tile 4 -> 16384
   const CLIMB_GAP = 0.24;
   const GROUPS = [
+    { id: "spotlight", name: "☕ Newest game" },
     { id: "house", name: "⭐ House sounds (all games)" },
     { id: "new", name: "New puzzles" },
     { id: "puzzle", name: "Puzzles" },
@@ -26,7 +28,7 @@
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
   const hearts = load(HEART_KEY, {});
   const done = load(DONE_KEY, {});
-  const prefs = Object.assign({ volume: 0.8, climb: false, game: null }, load(PREF_KEY, {}));
+  const prefs = Object.assign({ volume: 0.8, climb: false, game: null, seen: {} }, load(PREF_KEY, {}));
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const saveHearts = () => save(HEART_KEY, hearts);
   const savePrefs = () => save(PREF_KEY, prefs);
@@ -256,7 +258,10 @@
     }
     order.forEach((g, i) => { sections[g.id] = gameSection(g, i); box.appendChild(sections[g.id]); paintChip(g); });
     const fromHash = location.hash.slice(1);
-    show(sections[fromHash] ? fromHash : prefs.game);
+    // a newly added spotlight game opens first, once; after that the page remembers your last game
+    const fresh = order.find((g) => g.spotlight && !prefs.seen[g.id]);
+    if (fresh) prefs.seen[fresh.id] = true;
+    show(sections[fromHash] ? fromHash : fresh ? fresh.id : prefs.game);
     window.addEventListener("hashchange", () => { const id = location.hash.slice(1); if (sections[id]) show(id, true); });
     refreshPicks();
   }

@@ -742,5 +742,31 @@ window.SL_LEVELS = {
  "snack-snake/start/sprout": -3.6,
  "snack-snake/blip/now": -1.6,
  "snack-snake/blip/leaf-tap": -3.5,
- "snack-snake/blip/seed-tick": -2.8
+ "snack-snake/blip/seed-tick": -2.8,
+ // Teacup Cryptics has no "Now" yet: set by hand to the House levels (letter 1 dB under the
+ // House tap, word correct = section done, puzzle complete = the games' wins, the rest = mistake / hint).
+ "teacup-cryptics/letter/spoon-tap": -1.2,
+ "teacup-cryptics/letter/porcelain-clink": -1.4,
+ "teacup-cryptics/letter/saucer-tick": 1.2,
+ "teacup-cryptics/letter/sugar-cube": 3.3,
+ "teacup-cryptics/letter/tiny-teaspoon": 1.3,
+ "teacup-cryptics/correct/pour-clink": 0.7,
+ "teacup-cryptics/correct/quick-pour": 9.1,
+ "teacup-cryptics/correct/teapot-tip": 3.5,
+ "teacup-cryptics/correct/pour-ding": -6.5,
+ "teacup-cryptics/correct/cup-cheers": -0.3,
+ "teacup-cryptics/complete/teatime-waltz": -4.1,
+ "teacup-cryptics/complete/wind-down": -3.2,
+ "teacup-cryptics/complete/sugar-lullaby": -2.7,
+ "teacup-cryptics/complete/music-box-cheers": -3,
+ "teacup-cryptics/complete/tea-party": -3.8,
+ "teacup-cryptics/wrong/saucer-rattle": 3.8,
+ "teacup-cryptics/wrong/cup-down": 9.7,
+ "teacup-cryptics/wrong/spoon-hmm": 0.4,
+ "teacup-cryptics/hint/spoon-stir": 4.4,
+ "teacup-cryptics/hint/sugar-drop": 3,
+ "teacup-cryptics/hint/steam-puff": -2.2,
+ "teacup-cryptics/reveal/lid-lift": 3.2,
+ "teacup-cryptics/reveal/sugar-sparkle": -2.8,
+ "teacup-cryptics/reveal/peek-pour": 12.2
 };
