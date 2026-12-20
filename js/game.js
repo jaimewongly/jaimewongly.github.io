@@ -18,7 +18,10 @@
   for (const k of ['games', 'stats', 'dailyDone']) if (!S[k] || typeof S[k] !== 'object') S[k] = {};
   S.wins = S.wins || 0;
   if (!Art.DECKS[S.settings.deck]) S.settings.deck = 'meadow';
-  if (!Art.BACKS.includes(S.settings.back)) S.settings.back = 'web';
+  if (!Art.BACKS.includes(S.settings.back)) S.settings.back = 'gingham';
+  // pastel felt became the house colours (Jaime, 2026-12-20): the lavender web back becomes the mint gingham once,
+  // unless someone had already picked another back
+  if (!S.settings.felt) { if (S.settings.back === 'web') S.settings.back = 'gingham'; S.settings.felt = 1; }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } };
   SND.set(S.settings.sound);
 
@@ -36,10 +39,10 @@
     return n;
   }
 
-  // round 2 mock options from the address: ?home=row  ?pal=felt|cream|sky  ?court=mirror|big|buddy  (settings win if set)
+  // mock options from the address: ?home=stack  ?pal=lavender|cream|sky  ?court=mirror|big|buddy  ?back=...
   const Q = new URLSearchParams(location.search);
   const homeRow = Q.get('home') !== 'stack';   // the classic row of eight finished-run spots, bottom-left (Jaime, 2026-12-20)
-  const pal = Q.get('pal') || S.settings.pal;
+  const pal = Q.get('pal') || 'felt';   // pastel felt is the default (Jaime, 2026-12-20); ?pal=lavender|cream|sky to compare
   if (pal && pal !== 'lavender') document.documentElement.classList.add('pal-' + pal);
   if (homeRow) { document.documentElement.classList.add('home-row'); $('mat').append($('donePile'), $('stock')); }
   // drawn icons on the buttons (no emoji anywhere)
