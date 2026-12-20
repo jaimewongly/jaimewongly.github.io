@@ -13,6 +13,27 @@ const Sfx = {
     if (this.ctx.state === 'suspended') this.ctx.resume();
   },
 
+
+  // Everything plays through one master volume, a gentle compressor so fanfares never get harsh,
+  // and a safety limiter for the peaks: the loudness standard shared by all the games
+  // (hub notes: volume-standard.md).
+  volume: 0.6083,
+  bus() {
+    if (!this._bus) {
+      const c = this.ctx;
+      const comp = c.createDynamicsCompressor();
+      comp.threshold.value = -30; comp.knee.value = 12; comp.ratio.value = 4;
+      comp.attack.value = 0.003; comp.release.value = 0.2;
+      const lim = c.createDynamicsCompressor();
+      lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20;
+      lim.attack.value = 0.001; lim.release.value = 0.1;
+      this._bus = c.createGain();
+      this._bus.gain.value = this.volume;
+      this._bus.connect(comp).connect(lim).connect(c.destination);
+    }
+    return this._bus;
+  },
+
   setMuted(m) {
     this.muted = m;
     localStorage.setItem('pixelpals.muted', m ? '1' : '0');
@@ -31,7 +52,7 @@ const Sfx = {
     gain.gain.setValueAtTime(0.0001, t);
     gain.gain.exponentialRampToValueAtTime(vol, t + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    osc.connect(gain).connect(this.ctx.destination);
+    osc.connect(gain).connect(this.bus());
     osc.start(t);
     osc.stop(t + dur + 0.02);
   },
@@ -48,7 +69,7 @@ const Sfx = {
   pop(i) { this.tone(600 + (i % 12) * 55, 0.05, { type: 'sine', vol: 0.04 }); },
   win() {
     [523, 659, 784, 1046, 1318].forEach((f, i) =>
-      this.tone(f, 0.25, { type: 'triangle', vol: 0.09, delay: i * 0.09 }));
-    this.tone(1568, 0.5, { type: 'sine', vol: 0.06, delay: 0.5 });
+      this.tone(f, 0.25, { type: 'triangle', vol: 0.072, delay: i * 0.09 }));
+    this.tone(1568, 0.5, { type: 'sine', vol: 0.048, delay: 0.5 });
   },
 };
