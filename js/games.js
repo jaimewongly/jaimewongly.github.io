@@ -148,7 +148,7 @@ window.ARCADE_GAMES = [
     blurb: "Fill the tanks to just the right level.", color: "#a8dcf0", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("fishtanks.v1") || {};
-      const n = s.size(d.done), times = s.vals(d.best).filter((t) => t > 0);
+      const n = s.size(d.done) + s.vals(d.endless).reduce((a, e) => a + (e && Number(e.n) > 0 ? Number(e.n) : 0), 0), times = s.vals(d.best).filter((t) => t > 0);
       return {
         stats: [n && `${n} solved`, times.length && `Fastest ${s.time(Math.min(...times))}`],
         cont: s.size(d.progress) > 0,
