@@ -46,6 +46,20 @@ To make a fresh set (the 10 x 10s take a few minutes):
 python tools/generate.py --seed 7
 ```
 
+## Endless mode
+
+The **∞ Endless** button on each difficulty makes a brand-new lagoon every time. `js/gen.js` is a
+line-for-line port of `tools/nurikabe.py` and `tools/generate.py` (same solver levels, same
+one-answer brute-force check), run in Web Workers (`js/worker.js`). Easy and Medium take a moment;
+Hard can take up to a minute, so the game keeps one Easy, one Medium and two Hard puzzles made
+ahead and saved, and only the very first Hard has to wait (three workers race for it).
+Endless keeps its own saved game, best time and count. `tools/check_gen.html` checks the port
+agrees with the Python on all 46 curated puzzles and times fresh ones:
+
+```
+msedge --headless=new --allow-file-access-from-files --dump-dom "file:///.../tools/check_gen.html?gen=3"
+```
+
 ## Running it locally
 
 Any static web server works, for example:

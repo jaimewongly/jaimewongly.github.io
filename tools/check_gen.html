@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Check the Endless generator</title></head>
+<body><pre id="out">running…</pre>
+<script src="../js/puzzles.js"></script>
+<script src="../js/gen.js"></script>
+<script>
+// 1. The JavaScript port must agree with tools/nurikabe.py on the curated bank: each puzzle solves at its
+//    level to the stored answer, Medium/Hard need that level, and brute force finds exactly one answer.
+// 2. Fresh Endless puzzles: time per difficulty, each re-checked.
+// Run: msedge --headless=new --allow-file-access-from-files --dump-dom "file:///.../tools/check_gen.html?gen=3&only=Hard"
+const q = new URLSearchParams(location.search), GEN = +(q.get("gen") || 2), ONLY = q.get("only");
+const G = LagoonGen, LV = { Easy: 1, Medium: 2, Hard: 3 }, out = [];
+function check(p) {
+  const clues = G.cluesOf(p), r = G.solve(p.w, p.h, clues, LV[p.difficulty]);
+  let sol = ""; const b = new G.Board(p.w, p.h);
+  for (let i = 0; i < p.w * p.h; i++) sol += ((r.sea >> BigInt(i)) & 1n) ? "~" : "#";
+  const ok = r.status === "solved" && sol === p.solution.join("") && (LV[p.difficulty] < 2 || r.stats.used >= LV[p.difficulty]);
+  return { ok, uniq: G.countSolutions(p.w, p.h, clues, 2), status: r.status, used: r.stats.used };
+}
+if (!ONLY) {
+  let bad = 0;
+  PUZZLES.forEach((p, i) => { const c = check(p); if (!c.ok || c.uniq !== 1) { bad++; out.push("MISMATCH " + i + " " + JSON.stringify(c)); } });
+  out.push(`bank: ${PUZZLES.length - bad}/${PUZZLES.length} agree`);
+}
+for (const d of ["Easy", "Medium", "Hard"]) {
+  if (ONLY && ONLY !== d) continue;
+  const times = []; let ok = 0;
+  for (let k = 0; k < GEN; k++) {
+    const t0 = performance.now(), p = G.generate(d, (Math.random() * 2 ** 32) >>> 0);
+    times.push(Math.round(performance.now() - t0));
+    if (p) { const c = check(p); if (c.ok && c.uniq === 1) ok++; out.push(`  ${d} ${p.w}x${p.h} ${times[k]}ms ok=${c.ok} uniq=${c.uniq}`); }
+  }
+  out.push(`gen ${d}: ok ${ok}/${GEN}, times ${times.join(", ")} ms`);
+}
+document.getElementById("out").textContent = out.join("\n");
+</script></body></html>
