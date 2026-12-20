@@ -79,13 +79,16 @@
     // NECK RULE (house-style.md): the head's own outline passes over anything at the neck, as one line at the normal
     // weight on the head's bottom edge: a double-width stroke clipped to outside the head, masked to the accessory
     // (or, for narrow straps, the whole lower head outline: fullChin).
-    if (s.neck) {
+    // Round 7: every mascot gets this chin line, also those with nothing at the neck (they use the whole lower
+    // head outline, like fullChin), so the head always reads as sitting on top of the body.
+    {
+      const full = s.fullChin || !s.neck;
       const nm = id("nm"), oc = id("oh"), hd = s.head || HEAD;
       const hdUp = hd.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${x},${+(y - UP).toFixed(1)}`);
-      o += `<defs><mask id="${nm}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="320" height="380"><g class="mk-nk">${s.neck}</g></mask>` +
+      o += `<defs><mask id="${nm}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="320" height="380"><g class="mk-nk">${s.neck || ""}</g></mask>` +
         `<clipPath id="${oc}"><path d="M-60,-60 H260 V320 H-60 Z ${hdUp}" clip-rule="evenodd"/></clipPath>` +
-        (s.fullChin ? `<clipPath id="${oc}l"><rect x="-60" y="120" width="320" height="200"/></clipPath>` : "") + `</defs>` +
-        `<g clip-path="url(#${oc})"><g${s.fullChin ? ` clip-path="url(#${oc}l)"` : ""}><path d="${hd}" fill="none" stroke="${O}" stroke-width="${SW * 2}" stroke-linejoin="round" ${HU}${s.fullChin ? "" : ` mask="url(#${nm})"`}/></g></g>`;
+        (full ? `<clipPath id="${oc}l"><rect x="-60" y="120" width="320" height="200"/></clipPath>` : "") + `</defs>` +
+        `<g clip-path="url(#${oc})"><g${full ? ` clip-path="url(#${oc}l)"` : ""}><path d="${hd}" fill="none" stroke="${O}" stroke-width="${SW * 2}" stroke-linejoin="round" ${HU}${full ? "" : ` mask="url(#${nm})"`}/></g></g>`;
     }
     if (!earSep) o += `<g ${HU}>${s.earIn || ""}</g>`;
     if (s.headPatch) o += `<g clip-path="url(#${hc})"><g ${HU}>${s.headPatch}</g></g>`;
