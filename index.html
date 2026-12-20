@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff4e3">
+  <meta name="robots" content="noindex">
+  <title>Sound Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/lab.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='2' y='2' width='36' height='36' rx='10' fill='%23ffe3a8' stroke='%237a4e32' stroke-width='3'/%3E%3Cpath d='M13 27V14l14-3v13' fill='none' stroke='%237a4e32' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='11' cy='27' r='3.5' fill='%23ff8fb5' stroke='%237a4e32' stroke-width='2.5'/%3E%3Ccircle cx='25' cy='24' r='3.5' fill='%236cc8ff' stroke='%237a4e32' stroke-width='2.5'/%3E%3C/svg%3E">
+</head>
+<body>
+  <main class="lab">
+    <header class="top">
+      <h1>Sound <span>Lab</span> 🎧</h1>
+      <p class="intro">Tap a sound to hear it. Tap the heart on the ones you love. When you're done, press <b>Copy my picks</b> and paste them to Claude.</p>
+    </header>
+
+    <div class="controls">
+      <label class="ctl vol">
+        <span>🔊 Volume</span>
+        <input id="volume" type="range" min="0" max="100" step="1">
+      </label>
+      <button id="climb" class="ctl switch" type="button" role="switch" aria-checked="false">
+        <span class="knob" aria-hidden="true"></span>
+        <span class="switch-label">🎵 Climb the levels<small>merges play 4 → 16384</small></span>
+      </button>
+      <button id="copy" class="ctl copy" type="button">📋 Copy my picks <span id="pick-count"></span></button>
+    </div>
+    <p class="tip">On an iPhone, flip the silent switch off if you can't hear anything.</p>
+    <div id="picks-box" class="picks-box" hidden>
+      <textarea id="picks-text" readonly rows="6" aria-label="Your picks as text"></textarea>
+    </div>
+
+    <nav id="game-nav" class="game-nav" hidden></nav>
+    <div id="games"></div>
+
+    <footer class="foot">Every sound is made live in your browser. No audio files.</footer>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/synth.js"></script>
+  <script src="js/lab.js"></script>
+  <!-- one line per game -->
+  <script src="js/games/double-bubble.js"></script>
+</body>
+</html>
