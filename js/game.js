@@ -112,7 +112,13 @@
   let noteTimer = 0;
   function pathWord() { return state.path.map((i) => state.tiles[i]).join(""); }
 
+  // a wooden "tok" whenever a tile is added: not when backing up or clearing
+  let soundedPath = [];
   function drawPath() {
+    const p = state.path;
+    const backedUp = p.length <= soundedPath.length && p.every((t, k) => soundedPath[k] === t);
+    if (p.length && !backedUp && state.running) Sound.tok(p.length);
+    soundedPath = p.slice();
     for (let i = 0; i < tileEls.length; i++) {
       tileEls[i].classList.toggle("selected", state.path.includes(i));
     }
@@ -172,11 +178,11 @@
     drawPath();
     if (!word) return;
 
-    if (!path.length) return note("bad", "not on the board", word);
-    if (word.length < 3) { flash(path, "flash-bad"); return note("bad", "too short", word); }
-    if (state.found.has(word)) { flash(path, "flash-bad"); return note("bad", "already found", word); }
+    if (!path.length) { Sound.thud(); return note("bad", "not on the board", word); }
+    if (word.length < 3) { Sound.thud(); flash(path, "flash-bad"); return note("bad", "too short", word); }
+    if (state.found.has(word)) { Sound.thud(); flash(path, "flash-bad"); return note("bad", "already found", word); }
     const tier = Dictionary.tier(word);
-    if (!tier) { flash(path, "flash-bad"); return note("bad", "not in word list", word); }
+    if (!tier) { Sound.thud(); flash(path, "flash-bad"); return note("bad", "not in word list", word); }
 
     const rare = tier === "rare";
     const pts = points(word) + (rare ? RARE_BONUS : 0);
@@ -187,6 +193,7 @@
     const li = addFoundItem(ui.found, word, pts, rare, true);
     if (!reducedMotion.matches) li.classList.add("new");
     celebrate(path, word.length);
+    Sound.found(word.length, rare);
     const praise = PRAISE[Math.min(word.length, 8)] || "";
     note(rare ? "good rare" : "good", `${rare ? "💎 rare " : praise}+${pts}`, word);
   }
@@ -356,6 +363,10 @@
     const left = Math.max(0, Math.ceil((state.endsAt - performance.now()) / 1000));
     ui.timer.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
     ui.timer.classList.toggle("low", left <= 15);
+    if (left > 0 && left <= 10 && left !== state.tickedAt) {
+      state.tickedAt = left;                 // one clock tick per second, last 10 s
+      Sound.tick(left);
+    }
     if (left <= 0) endGame(true);
   }
 
@@ -365,6 +376,7 @@
     const { tiles, words } = Board.newBoard(state.size, Dictionary);
     Object.assign(state, {
       tiles, solutions: words, found: new Map(), score: 0, path: [], typed: "", running: true,
+      tickedAt: 0,
     });
     ui.score.textContent = "0";
     ui.count.textContent = "0";
@@ -459,6 +471,7 @@
     small.textContent = isBest ? "New best!" : stampDate;
     stamp.append(small, `${state.score} pts`);
     show(ui.results);
+    Sound.stamp();
     window.scrollTo(0, 0);
   }
 
@@ -494,6 +507,27 @@
     h1.textContent = "";
     h1.appendChild(box);
   })();
+
+  // ---------- Sound toggle (menu and game header), saved, on by default ----------
+  const soundButtons = [...document.querySelectorAll(".sound-toggle")];
+  function showSoundState() {
+    for (const b of soundButtons) {
+      b.setAttribute("aria-pressed", String(Sound.enabled));
+      b.querySelector(".sound-icon").textContent = Sound.enabled ? "🔊" : "🔈";
+      const label = b.querySelector(".sound-label");
+      if (label) label.textContent = Sound.enabled ? "Sound on" : "Sound off";
+      b.title = Sound.enabled ? "Turn sound off" : "Turn sound on";
+    }
+  }
+  for (const b of soundButtons) {
+    b.addEventListener("click", () => {
+      Sound.setEnabled(!Sound.enabled);
+      showSoundState();
+      if (Sound.enabled) setTimeout(() => Sound.found(3, false), 30);  // a little "hello"
+      b.blur();
+    });
+  }
+  showSoundState();
 
   showMenuBest();
   Dictionary.load().then(() => {

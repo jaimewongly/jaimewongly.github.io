@@ -1,0 +1,144 @@
+// Sunny Stacks sounds: all made with the Web Audio API, no sound files.
+// Kept low and soft: wooden toks, warm chimes, a soft thud, clock ticks and
+// a rubber stamp. Sound is on by default; the choice is saved.
+(function () {
+  "use strict";
+
+  const KEY = "sunnystacks.sound";
+  let ctx = null;
+  let master = null;
+  let noiseBuf = null;
+  let enabled = true;
+  try { enabled = localStorage.getItem(KEY) !== "0"; } catch (e) { /* private mode */ }
+
+  // Browsers only allow audio after a tap or key press, so the context is
+  // made (or woken) on the first one.
+  function unlock() {
+    if (!enabled) return;
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      ctx = new AC();
+      master = ctx.createGain();
+      master.gain.value = 0.32;               // everything stays gentle
+      const soften = ctx.createBiquadFilter(); // take the edge off the highs
+      soften.type = "lowpass";
+      soften.frequency.value = 7000;
+      master.connect(soften).connect(ctx.destination);
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (ctx.state === "suspended") ctx.resume();
+  }
+  for (const ev of ["pointerdown", "keydown", "touchend"]) {
+    document.addEventListener(ev, unlock, { capture: true, passive: true });
+  }
+
+  function ready() {
+    return enabled && ctx && ctx.state === "running";
+  }
+
+  // A tone with a quick attack and an exponential fade.
+  function tone({ freq, to, type = "sine", at = 0, attack = 0.005, decay = 0.3, gain = 0.3 }) {
+    const t = ctx.currentTime + at;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    if (to) osc.frequency.exponentialRampToValueAtTime(to, t + decay * 0.6);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
+    osc.connect(g).connect(master);
+    osc.start(t);
+    osc.stop(t + attack + decay + 0.05);
+  }
+
+  // A short burst of filtered noise (wood knocks, ticks, the stamp).
+  function noise({ at = 0, decay = 0.05, gain = 0.2, type = "bandpass", freq = 1500, q = 1 }) {
+    const t = ctx.currentTime + at;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    const f = ctx.createBiquadFilter();
+    f.type = type;
+    f.frequency.value = freq;
+    f.Q.value = q;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+    src.connect(f).connect(g).connect(master);
+    src.start(t);
+    src.stop(t + decay + 0.02);
+  }
+
+  // A soft bell: the note plus a quiet, slightly inharmonic overtone.
+  function bell(freq, at, gain = 0.16, decay = 1.1) {
+    tone({ freq, at, attack: 0.008, decay, gain });
+    tone({ freq: freq * 2.76, at, attack: 0.004, decay: decay * 0.35, gain: gain * 0.18 });
+  }
+
+  const NOTE = (semis) => 523.25 * Math.pow(2, semis / 12); // from C5
+
+  const Sound = {
+    get enabled() { return enabled; },
+
+    setEnabled(on) {
+      enabled = on;
+      try { localStorage.setItem(KEY, on ? "1" : "0"); } catch (e) { /* ignore */ }
+      if (on) unlock();
+      else if (ctx && ctx.state === "running") ctx.suspend();
+    },
+
+    // wooden "tok" for each traced tile, a little higher as the word grows
+    tok(length) {
+      if (!ready()) return;
+      const step = Math.min(length - 1, 12);
+      const f = 420 * Math.pow(2, (step * 1.5) / 12);
+      tone({ freq: f * 1.6, to: f, type: "triangle", decay: 0.07, gain: 0.22 });
+      noise({ decay: 0.025, gain: 0.07, freq: f * 3, q: 4 });
+    },
+
+    // warm chime for a found word; bigger for 6+ letters; sparkly for rare
+    found(length, rare) {
+      if (!ready()) return;
+      if (length >= 6) {
+        // a rising four-note arpeggio: G5 C6 E6 G6
+        [7, 12, 16, 19].forEach((s, i) => bell(NOTE(s), i * 0.07, 0.14, 1.3));
+      } else {
+        bell(NOTE(12), 0, 0.15);          // C6
+        bell(NOTE(16), 0.06, 0.12);       // E6
+      }
+      if (rare) {
+        // a quick glittering run up high
+        [24, 28, 31, 36, 40].forEach((s, i) =>
+          tone({ freq: NOTE(s), type: "sine", at: 0.12 + i * 0.045, attack: 0.003, decay: 0.4, gain: 0.08 }));
+      }
+    },
+
+    // soft low thud for "not a word" or "already found"
+    thud() {
+      if (!ready()) return;
+      tone({ freq: 140, to: 70, decay: 0.16, gain: 0.3 });
+      noise({ decay: 0.06, gain: 0.08, type: "lowpass", freq: 400 });
+    },
+
+    // clock tick for the last seconds, alternating tick and tock
+    tick(left) {
+      if (!ready()) return;
+      const hi = left % 2 === 0;
+      noise({ decay: 0.022, gain: 0.35, type: "bandpass", freq: hi ? 3000 : 2300, q: 5 });
+      tone({ freq: hi ? 1900 : 1500, decay: 0.035, gain: 0.08 });
+    },
+
+    // rubber stamp landing on the library card (timed to the stamp animation)
+    stamp(at = 0.42) {
+      if (!ready()) return;
+      tone({ freq: 120, to: 55, at, decay: 0.18, gain: 0.35 });
+      noise({ at, decay: 0.09, gain: 0.22, type: "lowpass", freq: 900 });
+      noise({ at: at + 0.005, decay: 0.03, gain: 0.08, type: "bandpass", freq: 2500, q: 2 });
+    },
+  };
+
+  window.Sound = Sound;
+})();

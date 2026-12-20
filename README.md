@@ -45,6 +45,7 @@ Then open http://127.0.0.1:8765. GitHub Pages works as it is.
 | `js/dictionary.js` | Loads and decodes the word lists and `custom-words.txt` |
 | `js/board.js` | The dice, rolling boards, and the solver |
 | `js/game.js` | Game flow, swipe/tap/keyboard input, scoring, results |
+| `js/sound.js` | The sound effects (Web Audio, no files) |
 | `words/common.txt` | 43,721 counted words (185 KB, about 70 KB gzipped) |
 | `words/rare.txt` | 72,241 rare-tier words (365 KB, loaded alongside) |
 | `custom-words.txt` | **Jaime's tweak list**: see below |
@@ -214,6 +215,25 @@ and a `.tile-letter`, which sits above the trail.
 **Renaming:** the name appears in `index.html` in these places: the
 `<title>`, the `og:` tags, the menu `<h1 data-title="...">` (the wooden title
 tiles are built from it), the card header and the pocket.
+
+## Sound
+
+Gentle sound effects are made live with the Web Audio API in `js/sound.js`,
+so there are no sound files. Sound is on by default; the 🔊 button on the
+menu and in the game header turns it off, and the choice is saved.
+
+| When | Sound |
+|---|---|
+| Tracing a tile (swipe, tap or typing) | a soft wooden "tok", a little higher with each letter (silent when backing up) |
+| Word found | a warm two-note chime |
+| 6+ letter word | a rising four-note chime |
+| Rare 💎 word | the chime plus a quick sparkly run up high |
+| Not a word, too short, already found | a soft low thud |
+| Last 10 seconds | gentle clock ticks, alternating tick and tock |
+| Results card appears | a rubber-stamp thump, timed to the stamp landing |
+
+Everything goes through one quiet master volume and a soft high-cut filter.
+In offline renders the loudest sound peaks at about 10% of full scale.
 
 ## Photo
 

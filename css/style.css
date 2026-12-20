@@ -233,6 +233,22 @@ body { min-height: 100dvh; }
 .hud-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; font-weight: 700; }
 .hud-value { font-family: var(--title-font); font-size: 1.5rem; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1.15; }
 .hud-value.low { color: var(--bad); }
+.hud { align-items: center; }
+.hud-sound {
+  font: inherit;
+  font-size: 1.15rem;
+  width: 2.3em;
+  height: 2.3em;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: var(--surface);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.hud-sound[aria-pressed="false"] { opacity: 0.6; }
+.hud-sound:focus-visible, .sound-toggle:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+.menu .sound-toggle { text-decoration: none; padding: 0.4em 0.9em; }
 
 .play-area {
   display: grid;
