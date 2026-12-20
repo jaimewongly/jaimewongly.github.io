@@ -231,8 +231,7 @@
     // round puffer with spines, brown back spots, cream belly, tiny fins
     "Pufferfish": (k) => { let sp = ""; for (let i = 0; i < 11; i++) { const a = -Math.PI * 0.95 + i * (Math.PI * 1.9 / 10), x = 54 + Math.cos(a) * 29, y = 52 + Math.sin(a) * 27; sp += P(`M${f(x + Math.cos(a + 1.6) * 3)} ${f(y + Math.sin(a + 1.6) * 3)} L${f(54 + Math.cos(a) * 36)} ${f(52 + Math.sin(a) * 34)} L${f(x + Math.cos(a - 1.6) * 3)} ${f(y + Math.sin(a - 1.6) * 3)} Z`, "#fff0bd", 2.4); }
       const b = `M25 52 C25 30 40 24 54 24 C72 24 84 34 84 52 C84 70 72 80 54 80 C38 80 25 72 25 52 Z`;
-      const i = inside(b, D(`M24 62 Q54 76 86 60 L86 90 L24 90 Z`, "#fff6d6") +
-        [ [44, 31], [52, 31], [60, 31], [36, 37], [44, 37], [52, 37], [60, 37], [68, 37], [32, 43], [40, 43], [48, 43], [56, 43] ].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.5" fill="#efbc45"/>`).join(""));
+      const i = inside(b, D(`M24 62 Q54 76 86 60 L86 90 L24 90 Z`, "#fff6d6"));
       return svg(P(fan(28, 52, 13, 12), "#ffc24d") + sp + P(`M56 26 C55 20 51 17 46 17 C47 20 47 23 46 27 Z`, "#ffc24d", 2.4) + P(b, "#ffd75e") + i.g + P(pec(55, 57, 10), "#ffc24d", 2.6) +
         dot(69, 46, 3.8) + cheek(64, 54.5, 4.8) + wmouth(77, 53, 6), k, i.defs); },
     // the ocean sunfish (mola): tall round body, long fins near the back, frilly back edge, darker back
@@ -258,13 +257,13 @@
       return svg(tl.g + tr + df.g + af.g + P(b, "#8f6ae8") + vf + P(pec(68, 54, 7), "#ffaedb", 2.4) + face(73, 45), k, tl.defs + df.defs + af.defs); },
     // a deep-bodied rainbowfish: soft rainbow bands along the body, warm fins with red edges
     "Rainbow Fish": (k) => { const b = `M24 52 C28 34 44 26 60 27 C74 28 84 40 85 52 C84 64 74 74 60 75 C44 76 28 70 24 52 Z`;
-      const cols = ["#ffc2d4", "#ffe39a", "#c4f0b8", "#b8e4ff", "#d9c8ff"];
-      const i = inside(b, D(`M10 10 L95 10 L95 95 L10 95 Z`, "#fffaf3") + cols.map((c, j) => D(`M${16 + j * 11} 20 Q${22 + j * 11} 52 ${16 + j * 11} 84 L${27 + j * 11} 84 Q${33 + j * 11} 52 ${27 + j * 11} 20 Z`, c)).join(""));
+      const cols = ["#ffc2d4", "#ffd7a8", "#ffe39a", "#c4f0b8", "#b8e4ff", "#d9c8ff", "#ffc8e6"];
+      const i = inside(b, D(`M10 10 L95 10 L95 95 L10 95 Z`, cols[6]) + cols.map((c, j) => D(`M${16 + j * 11} 20 Q${22 + j * 11} 52 ${16 + j * 11} 84 L${27 + j * 11} 84 Q${33 + j * 11} 52 ${27 + j * 11} 20 Z`, c)).join(""));
       const RED = "#ff7a7a";
       const tl = rimmed(tail(26, 52, 20), "#ffc26b", RED, 6), df = rimmed(`M66 30 C62 22 54 18 44 18 C46 23 44 28 40 34 Z`, "#ffc26b", RED, 6), af = rimmed(`M60 72 C56 80 50 84 42 84 C44 79 44 75 44 70 Z`, "#ffc26b", RED, 5, 2.6);
-      return svg(tl.g + df.g + af.g + i.g + sparkle(48, 44, 3.6) + P(pec(64, 58, 9), "#ffe27a", 2.6) + face(72, 46), k, i.defs + tl.defs + df.defs + af.defs); },
+      return svg(tl.g + df.g + af.g + i.g + P(pec(64, 58, 9), "#ffe27a", 2.6) + face(72, 46), k, i.defs + tl.defs + df.defs + af.defs); },
     "Golden Koi": (k) => koi(k, { fin: "#ffe592", ray: "#f2c75a",
-      spots: P(`M20 52 C24 40 40 34 56 34 C72 34 82 42 86 52 C82 62 72 70 56 70 C40 70 24 64 20 52 Z`, "#ffd45e", 0) + D(`M18 62 Q54 72 90 58 L90 90 L18 90 Z`, "#ffe9a0") + [[34, 46], [42, 41], [50, 44], [58, 40], [40, 53], [50, 52], [62, 47], [30, 55]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="#f0ad2e"/>`).join(""),
+      spots: P(`M20 52 C24 40 40 34 56 34 C72 34 82 42 86 52 C82 62 72 70 56 70 C40 70 24 64 20 52 Z`, "#ffd45e", 0) + D(`M18 62 Q54 72 90 58 L90 90 L18 90 Z`, "#ffe9a0") + sparkle(44, 44, 3.6, "#f2ad2c") + sparkle(33, 52, 2.6, "#f2ad2c") + sparkle(56, 52, 2.2, "#f2ad2c") + sparkle(60, 41, 2, "#f2ad2c"),
       top: crown(58, 38, 16, "#fff3b8") + sparkle(28, 24, 4) + sparkle(88, 72, 3) }),
     // grand: red body, flowing gold fins like a betta, a crown centred on the head
     "Royal Fish": (k) => { const b = body(36, 86, 52, 34, 0.22), i = inside(b, D(`M30 62 Q60 72 92 58 L92 90 L30 90 Z`, "#ff9a8f"));
