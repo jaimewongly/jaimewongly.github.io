@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261221">
+  <link rel="stylesheet" href="css/style.css?v=20261222">
 </head>
 <body>
 <div id="app">
@@ -34,11 +34,26 @@
 
   <!-- puzzle picker -->
   <main id="menu" class="screen">
-    <div class="tabs" id="sizeTabs" role="tablist" aria-label="Board size"></div>
-    <div class="tabs small" id="diffTabs" role="tablist" aria-label="Difficulty"></div>
-    <p class="menu-note" id="menuNote"></p>
-    <button class="endless" id="endlessBtn"><span id="endlessTitle">∞ Endless</span><span class="sub" id="endlessSub">A fresh puzzle every time</span></button>
-    <div class="list" id="list"></div>
+    <!-- 1. how to play: two equal choices; 2. the options both use; 3. the chosen one's own panel -->
+    <p class="ask" id="askLbl">How do you want to play?</p>
+    <div class="pm-modes" id="modes" role="radiogroup" aria-labelledby="askLbl">
+      <button class="pm-card" role="radio" data-m="levels"><span class="nm">🔢 Levels</span><span class="ds">240 ready-made puzzles</span><span class="st" id="stLevels"></span></button>
+      <button class="pm-card" role="radio" data-m="endless"><span class="nm">∞ Endless</span><span class="ds">A new puzzle every time</span><span class="st" id="stEndless"></span></button>
+    </div>
+    <div class="opts">
+      <div class="optrow"><span class="lb" id="sizeLbl">Size</span><div class="tabs" id="sizeTabs" role="tablist" aria-labelledby="sizeLbl"></div></div>
+      <div class="optrow"><span class="lb" id="diffLbl">Difficulty</span><div class="tabs small" id="diffTabs" role="tablist" aria-labelledby="diffLbl"></div></div>
+    </div>
+    <section class="panel" aria-labelledby="panelTitle">
+      <h2 class="panel-h"><span id="panelTitle"></span><span class="cnt" id="menuNote"></span></h2>
+      <div class="list" id="list"></div>
+      <div id="endlessPanel" hidden>
+        <div class="stats"><div class="stat"><b id="eSolved">0</b><i>solved</i></div><div class="stat"><b id="eBest">–</b><i>best time</i></div></div>
+        <button class="big-play" id="endlessBtn"><span id="endlessTitle">Play a new puzzle</span><span class="sub" id="endlessSub"></span></button>
+        <button class="carry" id="carryBtn" hidden>Carry on with the one you started</button>
+        <p class="panel-note">Every Endless puzzle is brand new, with one answer you can reach by logic.</p>
+      </div>
+    </section>
   </main>
 
   <!-- playing -->
@@ -100,11 +115,11 @@
   </div>
 </div>
 
-<script src="js/sea.js?v=20261221"></script>
-<script src="js/art.js?v=20261221"></script>
-<script src="js/sound.js?v=20261221"></script>
-<script src="js/puzzles.js?v=20261221"></script>
-<script src="js/gen.js?v=20261221"></script>
-<script src="js/game.js?v=20261221"></script>
+<script src="js/sea.js?v=20261222"></script>
+<script src="js/art.js?v=20261222"></script>
+<script src="js/sound.js?v=20261222"></script>
+<script src="js/puzzles.js?v=20261222"></script>
+<script src="js/gen.js?v=20261222"></script>
+<script src="js/game.js?v=20261222"></script>
 </body>
 </html>

@@ -18,6 +18,7 @@
   if (!save.ready || typeof save.ready !== "object") save.ready = {};
   save.colours ??= true;
   save.size ||= "6"; save.diff ||= "easy";
+  if (save.mode !== "endless") save.mode = "levels";
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
 
   const fmt = s => { s = Math.floor(s); const m = Math.floor(s / 60); return `${m}:${String(s % 60).padStart(2, "0")}`; };
@@ -36,6 +37,14 @@
     tabs($("diffTabs"), DIFFS, save.diff, v => { save.diff = v; store(); showMenu(); });
     const list = P[save.size][save.diff];
     let done = 0, nextIdx = -1;
+    const endless = save.mode === "endless";
+    document.querySelectorAll("#modes .pm-card").forEach(b => { const on = b.dataset.m === save.mode; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+    const allDone = Object.keys(save.done).length, eAll = Object.values(save.endless).reduce((a, e) => a + (e && e.n || 0), 0);
+    $("stLevels").textContent = `${allDone} solved`;
+    $("stEndless").textContent = eAll ? `${eAll} solved` : "Never runs out";
+    const board = `${save.size}×${save.size} ${DIFFS.find(x => x[0] === save.diff)[1]}`;
+    $("panelTitle").textContent = (endless ? "∞ Endless · " : "Levels · ") + board;
+    $("list").hidden = endless; $("endlessPanel").hidden = !endless;
     renderEndless();
     $("list").innerHTML = list.map((_, i) => {
       const k = pkey(save.size, save.diff, i), d = save.done[k];
@@ -47,7 +56,7 @@
     }).join("");
     if (nextIdx >= 0) $("list").children[nextIdx].classList.add("next");
     $("list").querySelectorAll(".pz").forEach(b => b.onclick = () => openPuzzle(save.size, save.diff, +b.dataset.i));
-    $("menuNote").textContent = done === list.length ? `All ${list.length} solved! Every fish has a home.` :
+    $("menuNote").textContent = endless ? "never runs out" : done === list.length ? `All ${list.length} solved! 🐟` :
       `${done} of ${list.length} solved`;
   }
 
@@ -80,8 +89,10 @@
   function renderEndless() {
     const e = E(save.size, save.diff), k = bk(save.size, save.diff), wait = waitingFor === k;
     $("endlessBtn").classList.toggle("waiting", wait);
-    $("endlessTitle").textContent = wait ? "Filling new tanks…" : e.cur && save.progress["endless-" + k] ? "∞ Endless: carry on" : "∞ Endless";
-    $("endlessSub").textContent = wait ? "Just a moment" : `A fresh puzzle every time${e.n ? ` · ${e.n} solved · best ${fmt(e.best)}` : ""}`;
+    $("endlessTitle").textContent = wait ? "Filling new tanks…" : "Play a new puzzle";
+    $("endlessSub").textContent = wait ? "Just a moment" : "";
+    $("carryBtn").hidden = wait || !(goodP(e.cur, +save.size) && save.progress["endless-" + k]);
+    $("eSolved").textContent = e.n || 0; $("eBest").textContent = e.best ? fmt(e.best) : "–";
     fill(save.size, save.diff);
   }
   function openEndless(n, d, fresh) {
@@ -95,7 +106,9 @@
     }
     openPuzzle(n, d, -1, false, e.cur);
   }
-  $("endlessBtn").onclick = () => { if (waitingFor !== bk(save.size, save.diff)) openEndless(save.size, save.diff, false); };
+  $("endlessBtn").onclick = () => { if (waitingFor !== bk(save.size, save.diff)) openEndless(save.size, save.diff, true); };
+  $("carryBtn").onclick = () => openEndless(save.size, save.diff, false);
+  document.querySelectorAll("#modes .pm-card").forEach(b => b.onclick = () => { save.mode = b.dataset.m; store(); showMenu(); });
 
   // ---------- a puzzle ----------
   let G = null; // current game
