@@ -21,6 +21,7 @@ window.ARCADE_ORDER = [
   "lantern-festival",
   "big-top-meadow",
   "lets-go-fishing",
+  "flying-pig-racers",
   "cozy-kitchen",
   "patchwork-sums",
   "picross",
@@ -222,6 +223,16 @@ window.ARCADE_GAMES = [
       if (!d) return;
       const n = s.size(d.caught);
       return { stats: [n && (n >= 12 ? "All 12 fish ✓" : `🐟 ${n}/12 fish`), d.total && `${d.total} catches`] };
+    },
+  },
+
+  {
+    id: "flying-pig-racers", name: "Flying Pig Racers", url: "/flying-pig-racers-remake/", img: "img/flying-pig-racers.jpg",
+    blurb: "Leave a cloud trail and be the last pig flying.", color: "#ffc9d5", tags: ["action"],
+    read(s) {
+      const d = s.json("flyingpigs.save");
+      if (!d || !d.best) return;
+      return { stats: [`Best ${d.best.toLocaleString()}`, d.bestRound && `Round ${d.bestRound}`] };
     },
   },
 
