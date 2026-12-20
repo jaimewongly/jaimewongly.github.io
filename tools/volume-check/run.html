@@ -1,0 +1,9 @@
+<!DOCTYPE html><meta charset="utf-8"><title>vol</title>
+<script src="fake-ac.js"></script>
+<script>
+  const gid = new URLSearchParams(location.search).get('g');
+  document.write('<script src="games/' + gid + '.js?' + Date.now() + '"><\/script>');
+</script>
+<script src="events.js"></script>
+<script src="runner.js"></script><script src="all.js"></script><script src="summary.js"></script>
+<pre id="out">running...</pre>
