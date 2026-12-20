@@ -182,6 +182,42 @@ window.Art = (() => {
     return `<circle cx="50" cy="92" r="38" fill="${tint}"/>` +
       `<svg x="2" y="27" width="96" height="111" viewBox="2 27 96 111" overflow="hidden"><g transform="translate(50 84) scale(1.12)">${ch}</g></svg>`;
   }
+  // round 3 headwear for the Suit Buddies (mock sets a, b, c); local units: the band sits on y 0..5, about 36 wide
+  const GOLD = '#ffd36a', GOLD2 = '#f5bf4f';
+  const shine = (d) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".75"/>`;
+  function buddyHat(rank, col, set, suit) {
+    const band = (y0 = -1, h = 5) => `<path d="M-17,${y0 + h} L-17,${y0} C-6,${y0 - 2.6} 6,${y0 - 2.6} 17,${y0} L17,${y0 + h} C6,${y0 + h - 2.6} -6,${y0 + h - 2.6} -17,${y0 + h} Z" fill="${GOLD}" ${ln(SW2)}/>`;
+    if (set === 'a') {
+      if (rank === 11) return `<g transform="rotate(-10)"><path d="M-21,3 C-27,-5 -16,-15 1,-15 C18,-15 28,-7 21,2 C10,-1 -10,-1 -21,3 Z" fill="${col}" ${ln()}/>` +
+        `<path d="M1,-15 C1,-19 3,-21 6.5,-20.5" fill="none" stroke="${O}" stroke-width="2.8" stroke-linecap="round"/>` + shine('M-13,-9 C-7,-12 0,-12.8 7,-11.6') + `</g>`;
+      if (rank === 12) return `<path d="M-16,4 L-15,-2 C-14,-9 -8,-10 -6,-4 C-5,-12 5,-12 6,-4 C8,-10 14,-9 15,-2 L16,4 C6,1 -6,1 -16,4 Z" fill="${GOLD}" ${ln(SW2)}/>` +
+        [[-10.6, -10], [0, -13.6], [10.6, -10]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${CREAM}" ${ln(1.2)}/>`).join('') +
+        pip(suit, 0, -2.4, 7.5, col, 1.1);
+      return `<path d="M-17,5 L-18,-10 L-9,-3 L0,-14 L9,-3 L18,-10 L17,5 C6,2 -6,2 -17,5 Z" fill="${GOLD}" ${ln()}/>` + band(-0.5, 5.5) +
+        [[-18, -11.5], [0, -15.6], [18, -11.5]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.7" fill="${CREAM}" ${ln(1.2)}/>`).join('') +
+        [-9, 0, 9].map((x) => `<circle cx="${x}" cy="${x ? 2.4 : 1.9}" r="1.9" fill="${col}" ${ln(1)}/>`).join('') + shine('M-12.5,-4.5 L-13.5,-8');
+    }
+    if (set === 'b') {
+      if (rank === 11) return `<path d="M7,-6 C13,-15 24,-18 30,-13 C26,-7 18,-3 10,-1 Z" fill="${CREAM}" ${ln(SW2)}/><path d="M10,-4 C16,-10 22,-13.5 27.5,-13" fill="none" stroke="${O}" stroke-width="1.3" stroke-linecap="round"/>` +
+        `<path d="M-16,4 L-15,-6 C-14,-13 14,-13 15,-6 L16,4 C6,1 -6,1 -16,4 Z" fill="${col}" ${ln()}/>` +
+        `<path d="M-16,4 L-15.7,-0.6 C-6,-3.2 6,-3.2 15.7,-0.6 L16,4 C6,1.2 -6,1.2 -16,4 Z" fill="${GOLD}" ${ln(1.4)}/>` + shine('M-10,-8 C-6,-10 -1,-10.6 3,-10.6');
+      if (rank === 12) return band(-1, 5) + [[-10, -5, 7], [0, -7.4, 9], [10, -5, 7]].map(([x, y, z]) => pip(suit, x, y, z, col, 1.1)).join('') +
+        `<circle cx="-5" cy="1.4" r="1.4" fill="${CREAM}" ${ln(0.9)}/><circle cx="5" cy="1.4" r="1.4" fill="${CREAM}" ${ln(0.9)}/>`;
+      return `<path d="M-14,-1 C-15,-17 15,-17 14,-1 Z" fill="${col}" ${ln()}/>` +
+        `<path d="M-2.2,-1 V-15.4 H2.2 V-1 Z" fill="${GOLD}" ${ln(1.2)}/><circle cx="0" cy="-18.4" r="3.4" fill="${GOLD}" ${ln(1.3)}/>` + band(-1.5, 6) +
+        [-9, 0, 9].map((x) => `<circle cx="${x}" cy="${x ? 2.3 : 1.7}" r="1.8" fill="${CREAM}" ${ln(1)}/>`).join('') + shine('M-9,-5 C-9,-9 -7,-11.5 -4.5,-12.5');
+    }
+    // set c: a plain band for the Jack, a little circlet, a bubbly round crown (narrower on the pointed suits, so it sits instead of floating)
+    const pointy = suit === 'spades' || suit === 'diamonds';
+    if (rank === 11 && pointy) return `<g transform="translate(0 1.5) scale(0.7 1)">${buddyHat(11, col, 'c', 'hearts')}</g>`;
+    if (rank === 12 && pointy) return `<g transform="translate(0 1) scale(0.8 1)">${buddyHat(12, col, 'c', 'hearts')}</g>`;
+    if (rank === 11) return `<path d="M-19,3 C-10,-2 10,-2 19,3 L18.5,-2.4 C9,-7.4 -9,-7.4 -18.5,-2.4 Z" fill="${col}" ${ln()}/>` +
+      `<circle cx="0" cy="-3" r="4.2" fill="${GOLD}" ${ln(1.2)}/>` + pip(suit, 0, -3, 4.4, col, 0);
+    if (rank === 12) return band(0, 4) + `<circle cx="0" cy="-4.4" r="5.4" fill="${GOLD}" ${ln(1.3)}/>` + pip(suit, 0, -4.4, 6, col, 0) +
+      `<circle cx="-9.5" cy="-1.4" r="2" fill="${CREAM}" ${ln(1)}/><circle cx="9.5" cy="-1.4" r="2" fill="${CREAM}" ${ln(1)}/>`;
+    return [[-14, -5, 4], [-7, -8.6, 4.4], [0, -10.4, 4.8], [7, -8.6, 4.4], [14, -5, 4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${GOLD}" ${ln(1.3)}/>`).join('') +
+      band(-2, 7) + [-9, 0, 9].map((x) => `<circle cx="${x}" cy="${x ? 2.2 : 1.6}" r="1.9" fill="${col}" ${ln(1)}/>`).join('') + shine('M-1.6,-12.6 C-0.4,-13.4 1,-13.4 2,-12.8');
+  }
   // Suit Buddies: the suit symbol itself has a face and wears the rank's headwear, in a little wreath of pips
   function courtBuddy(card, deck, colour, tint) {
     let ring = '';
@@ -189,7 +225,7 @@ window.Art = (() => {
     const capY = { spades: 65, hearts: 69, diamonds: 64, clubs: 64 }[card.suit];
     return `<ellipse cx="50" cy="88" rx="44" ry="48" fill="${tint}"/>${ring}` +
       pip(card.suit, 50, 92, 50, colour, 2.2, true) +
-      `<g transform="translate(50 ${capY}) scale(1.25)">${hat(card.rank, colour === '#4a4370' ? '#ff9fb4' : colour, 0)}</g>`;
+      `<g transform="translate(50 ${capY}) scale(1.25)">${deck.hats ? buddyHat(card.rank, colour === '#4a4370' ? '#ff9fb4' : colour, deck.hats, card.suit) : hat(card.rank, colour === '#4a4370' ? '#ff9fb4' : colour, 0)}</g>`;
   }
   // round 1: suit-tinted arch frame with the character inside (Jack, Queen or King)
   function courtArch(card, deck, colour, tint) {
@@ -287,16 +323,31 @@ window.Art = (() => {
      200-unit art centred on 0,0 (head-body about 120 tall). Mabel's rounded build, short arms from
      the shoulders and round paws; six little legs. Poses: idle, tada (arms up), hang (on a thread), peek. */
   const LAV = '#c3b2ea', LAV2 = '#a894d8';
-  function laceyBody(pose = 'idle') {
-    const sw = 5;
-    const legs = 'M-48,8 C-64,-10 -80,-6 -84,14 M-50,26 C-68,14 -84,22 -86,42 M-44,44 C-60,38 -76,48 -76,66';
+  // round 3 mock shapes (Jaime: rounder and shorter, no shadow under the chin, as soft as can be)
+  const LACEY_V = {
+    a: { w: 60, top: -52, bot: 60, legs: 'M-52,4 C-64,-10 -77,-7 -80,9 M-55,22 C-70,13 -81,20 -83,36 M-49,40 C-62,37 -74,46 -74,61', lw: 8 },
+    b: { w: 60, top: -52, bot: 60, legs: 'M-54,2 C-66,-8 -77,-4 -80,8 M-57,22 C-70,18 -80,26 -81,37 M-50,40 C-60,42 -68,50 -68,59', lw: 11, toes: 1 },
+    c: { w: 65, top: -46, bot: 54, legs: 'M-59,2 C-68,-2 -74,3 -76,9 M-62,22 C-71,22 -77,29 -77,35 M-55,39 C-62,43 -66,49 -65,54', lw: 12, toes: 1 },
+  };
+  function laceyBody(pose = 'idle', v) {
+    const sw = 5, V = LACEY_V[v];
+    const legs = V ? V.legs : 'M-48,8 C-64,-10 -80,-6 -84,14 M-50,26 C-68,14 -84,22 -86,42 M-44,44 C-60,38 -76,48 -76,66';
+    const lw = V ? V.lw : 8, dy = V ? Math.round((V.bot - 74) * 0.75) : 0;
     let s = `<g>`;
-    s += `<path d="${legs}" fill="none" stroke="${O}" stroke-width="${sw * 2 + 8}" stroke-linecap="round"/><path d="${legs}" fill="none" stroke="${LAV}" stroke-width="8" stroke-linecap="round"/>`;
-    s += `<path d="${mirror(legs)}" fill="none" stroke="${O}" stroke-width="${sw * 2 + 8}" stroke-linecap="round"/><path d="${mirror(legs)}" fill="none" stroke="${LAV}" stroke-width="8" stroke-linecap="round"/>`;
+    s += `<path d="${legs}" fill="none" stroke="${O}" stroke-width="${sw * 2 + lw}" stroke-linecap="round"/><path d="${legs}" fill="none" stroke="${LAV}" stroke-width="${lw}" stroke-linecap="round"/>`;
+    s += `<path d="${mirror(legs)}" fill="none" stroke="${O}" stroke-width="${sw * 2 + lw}" stroke-linecap="round"/><path d="${mirror(legs)}" fill="none" stroke="${LAV}" stroke-width="${lw}" stroke-linecap="round"/>`;
+    if (V && V.toes) {
+      // a little pink toe bean at the end of each leg
+      const ends = legs.split('M').filter(Boolean).map((seg) => seg.trim().split(/[ ,C]+/).filter(Boolean).slice(-2).map(Number));
+      ends.forEach(([x, y]) => { s += `<circle cx="${x}" cy="${y}" r="${lw * 0.32}" fill="${PINK}"/><circle cx="${-x}" cy="${y}" r="${lw * 0.32}" fill="${PINK}"/>`; });
+    }
     // one soft round body-head
-    const body = 'M-56,10 C-56,-34 -30,-58 0,-58 C30,-58 56,-34 56,10 C56,52 30,74 0,74 C-30,74 -56,52 -56,10 Z';
+    const body = V ? `M-${V.w},6 C-${V.w},${V.top + 18} -${V.w * 0.55},${V.top} 0,${V.top} C${V.w * 0.55},${V.top} ${V.w},${V.top + 18} ${V.w},6 C${V.w},${V.bot - 18} ${V.w * 0.55},${V.bot} 0,${V.bot} C-${V.w * 0.55},${V.bot} -${V.w},${V.bot - 18} -${V.w},6 Z`
+      : 'M-56,10 C-56,-34 -30,-58 0,-58 C30,-58 56,-34 56,10 C56,52 30,74 0,74 C-30,74 -56,52 -56,10 Z';
     s += `<path d="${body}" fill="${LAV}" stroke="${O}" stroke-width="${sw}" stroke-linejoin="round"/>`;
-    s += `<path d="M-30,40 C-24,58 24,58 30,40 C22,50 -22,50 -30,40 Z" fill="${LAV2}"/>`;
+    // today's shaded chin; the round 3 shapes use the house chin line instead: the head's lower outline over the body
+    if (!V) s += `<path d="M-30,40 C-24,58 24,58 30,40 C22,50 -22,50 -30,40 Z" fill="${LAV2}"/>`;
+    else { const y0 = V.bot - 27, x0 = V.w * 0.87; s += `<path d="M-${x0},${y0} C-${V.w * 0.5},${V.bot - 7} ${V.w * 0.5},${V.bot - 7} ${x0},${y0}" fill="none" stroke="${O}" stroke-width="${sw}" stroke-linecap="round"/>`; }
     // face
     s += `<ellipse cx="-30" cy="22" rx="9" ry="5.6" fill="${BLUSH}"/><ellipse cx="30" cy="22" rx="9" ry="5.6" fill="${BLUSH}"/>`;
     if (pose === 'tada') s += `<path d="M-24,6 Q-18,-1 -12,6 M12,6 Q18,-1 24,6" fill="none" stroke="${O}" stroke-width="4.4" stroke-linecap="round"/>`;
@@ -304,17 +355,19 @@ window.Art = (() => {
     s += pose === 'tada' ? `<path d="M-9,20 Q0,33 9,20 Z" fill="#ff8fa3" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>`
       : `<path d="M-7,20 Q-3.5,25 0,21 Q3.5,25 7,20" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`;
     // bow on top
-    s += `<g transform="translate(26 -50) rotate(14)"><path d="M0,0 C-8,-12 -24,-12 -24,0 C-24,12 -8,12 0,0 Z M0,0 C8,-12 24,-12 24,0 C24,12 8,12 0,0 Z" fill="#ff9fb4" stroke="${O}" stroke-width="4" stroke-linejoin="round"/><circle r="5.6" fill="#ff7f9c" stroke="${O}" stroke-width="3.4"/></g>`;
+    s += `<g transform="translate(26 ${V ? V.top + 7 : -50}) rotate(14)"><path d="M0,0 C-8,-12 -24,-12 -24,0 C-24,12 -8,12 0,0 Z M0,0 C8,-12 24,-12 24,0 C24,12 8,12 0,0 Z" fill="#ff9fb4" stroke="${O}" stroke-width="4" stroke-linejoin="round"/><circle r="5.6" fill="#ff7f9c" stroke="${O}" stroke-width="3.4"/></g>`;
     // arms: short, from the shoulders, round paws
-    const arm = pose === 'tada' ? ['M-46,12 C-58,-2 -66,-14 -70,-26', [-71, -30]] : pose === 'hang' ? ['M-50,20 C-62,12 -68,4 -70,-6', [-71, -10]] : ['M-46,30 C-46,46 -38,54 -24,56', [-20, 56]];
+    const ax = V ? V.w - 56 : 0;
+    const arm = pose === 'tada' ? [`M${-46 - ax},12 C${-58 - ax},-2 ${-66 - ax},-14 ${-70 - ax},-26`, [-71 - ax, -30]] : pose === 'hang' ? [`M${-50 - ax},20 C${-62 - ax},12 ${-68 - ax},4 ${-70 - ax},-6`, [-71 - ax, -10]]
+      : [`M${-46 - ax},${30 + dy} C${-46 - ax},${46 + dy} -38,${54 + dy} -24,${56 + dy}`, [-20, 56 + dy]];
     s += `<path d="${arm[0]}" fill="none" stroke="${O}" stroke-width="${sw * 2 + 9}" stroke-linecap="round"/><path d="${arm[0]}" fill="none" stroke="${LAV}" stroke-width="9" stroke-linecap="round"/>`;
     s += `<path d="${mirror(arm[0])}" fill="none" stroke="${O}" stroke-width="${sw * 2 + 9}" stroke-linecap="round"/><path d="${mirror(arm[0])}" fill="none" stroke="${LAV}" stroke-width="9" stroke-linecap="round"/>`;
-    if (pose === 'idle') s += `<g transform="translate(0 50) rotate(-6)"><rect x="-15" y="-20" width="30" height="40" rx="5" fill="#fffaf3" stroke="${O}" stroke-width="4"/>${pip('hearts', 0, 1, 17, '#e4506a', 0)}</g>`;
+    if (pose === 'idle') s += `<g transform="translate(0 ${50 + dy}) rotate(-6)"><rect x="-15" y="-20" width="30" height="40" rx="5" fill="#fffaf3" stroke="${O}" stroke-width="4"/>${pip('hearts', 0, 1, 17, '#e4506a', 0)}</g>`;
     s += `<circle cx="${arm[1][0]}" cy="${arm[1][1]}" r="9" fill="${LAV}" stroke="${O}" stroke-width="${sw}"/><circle cx="${-arm[1][0]}" cy="${arm[1][1]}" r="9" fill="${LAV}" stroke="${O}" stroke-width="${sw}"/>`;
     return s + '</g>';
   }
-  function lacey(pose = 'idle') {
-    return `<svg viewBox="-92 -84 184 184" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="lacey ${pose}">${laceyBody(pose)}</svg>`;
+  function lacey(pose = 'idle', v) {
+    return `<svg viewBox="-92 -84 184 184" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="lacey ${pose}">${laceyBody(pose, v)}</svg>`;
   }
 
   /* ---------- small drawn UI icons (no emoji anywhere): 24 units, flat fills, brown outline ---------- */
