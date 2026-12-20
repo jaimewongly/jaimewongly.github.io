@@ -22,7 +22,7 @@ iframe{position:absolute;left:-2000px;top:0;border:0}
 <script>
 document.getElementById("tum").innerHTML = ART.tumble("happy");
 const hang = [];
-[120, 300, 900, 1080].forEach((x, k) => { const pair = ART.PAIRS[[0, 3, 2, 5][k]]; hang.push({ x: x - 24, pair }, { x: x + 24, pair, flip: true }); });
+[120, 300, 900, 1080].forEach((x, k) => { const pair = ART.PAIRS[[7, 3, 5, 0][k]]; hang.push({ x: x - 24, pair }, { x: x + 24, pair, flip: true }); });
 document.getElementById("line").innerHTML = ART.clothesline(1200, hang);
 const f = document.getElementById("f");
 f.onload = () => setTimeout(() => {

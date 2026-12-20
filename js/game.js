@@ -414,7 +414,7 @@
   function drawMenu() {
     $("heroTumble").innerHTML = tumbleSvg("happy", { basket: true });
     const hl = $("heroLine"), HW = lineW(hl), q = HW / 390;
-    hl.innerHTML = A.clothesline(HW, [{ x: 70 * q, pair: A.PAIRS[0] }, { x: 70 * q + 26, pair: A.PAIRS[0], flip: true }, { x: 318 * q - 26, pair: A.PAIRS[2] }, { x: 318 * q, pair: A.PAIRS[2], flip: true }]);
+    hl.innerHTML = A.clothesline(HW, [{ x: 70 * q, pair: A.PAIRS[3] }, { x: 70 * q + 26, pair: A.PAIRS[3], flip: true }, { x: 318 * q - 26, pair: A.PAIRS[5] }, { x: 318 * q, pair: A.PAIRS[5], flip: true }]);
     const firstOpen = LEVELS.findIndex((_, i) => !save.done[i]);
     const reach = firstOpen < 0 ? LEVELS.length : firstOpen + 3;
     $("levels").innerHTML = LEVELS.map((L, i) => {

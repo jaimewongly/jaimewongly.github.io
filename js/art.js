@@ -11,11 +11,17 @@ window.ART = (() => {
     gridLine: "#e8d6c2", dot: "#c9a987", bad: "#ffd0d0", basket: "#e7b57e", basketDark: "#c99560"
   };
   // Each pair gets a colour and a pattern so the two socks visibly match.
+  // Jaime's picks (2026-12-20), in her order. Together they cover the rainbow; the three blues are
+  // kept apart: sky (hearts), pale baby blue (gingham) and deep periwinkle (starry night).
   const PAIRS = [
-    { c: "#ff8a75", k: "#fff3ea", pat: "stripes" }, { c: "#6fcf97", k: "#eefaf2", pat: "dots" },
-    { c: "#6fb9ec", k: "#ffffff", pat: "hearts" }, { c: "#ffd04a", k: "#ff8a75", pat: "plain" },
-    { c: "#b294f0", k: "#fff3ea", pat: "stripes" }, { c: "#ff8fb4", k: "#ffffff", pat: "dots" },
-    { c: "#ffa95e", k: "#6fb9ec", pat: "hearts" }, { c: "#4fc4bd", k: "#fff3ea", pat: "plain" }
+    { c: "#a5d98c", k: "#ffffff", k2: "#ffd86a", cu: "#ffffff", pat: "daisies" },        // 0 meadow daisies
+    { c: "#6fb9ec", k: "#ffffff", pat: "hearts" },                                        // 1 sky hearts
+    { c: "#b9a3f2", k: "#fff3ea", k2: "#7f68c9", cu: "#fff3ea", pat: "argyle" },          // 2 lavender argyle
+    { c: "#ff9e8c", k: "#fff3ea", he: "#fff3ea", pat: "zigzag" },                         // 3 coral zigzag
+    { c: "#bfe1f8", k: "#6fa8de", cu: "#ffffff", he: "#ffffff", pat: "gingham" },          // 4 baby-blue gingham
+    { c: "#7a7fde", k: "#fff1b8", cu: "#fff1b8", pat: "stars" },                          // 5 starry night (deep periwinkle)
+    { c: "#ffd86a", k: "#fffaf0", cu: "#fff6dc", pat: "dots" },                           // 6 butter polka dots (no red)
+    { c: "#fff8ee", k: "#ff9a9a", ks: ["#ff9a9a", "#ffbf86", "#ffe680", "#a6e3a1", "#9ccdf2", "#c9b3f5"], cu: "#c9b3f5", toe: false, pat: "rainbow" } // 7 full rainbow
   ];
   const LONE = { c: "#ece6f4", k: "#b9b0cc", pat: "plain" };
   // Pastel drawer linings for regions.
@@ -37,7 +43,7 @@ window.ART = (() => {
     else if (pr.pat === "daisies") pat = [[17, 29.5], [29.5, 32.5]].map(([x, y]) => [0, 72, 144, 216, 288].map((a) => `<circle cx="${(x + 2.1 * Math.cos(a * Math.PI / 180)).toFixed(2)}" cy="${(y + 2.1 * Math.sin(a * Math.PI / 180)).toFixed(2)}" r="1.45" fill="${pr.k}"/>`).join("") + `<circle cx="${x}" cy="${y}" r="1.15" fill="${k2}"/>`).join("");
     else if (pr.pat === "zigzag") pat = `<path d="M8 26 L12 23.5 L16 26 L20 23.5 L24 26 L28 23.5 L32 26 L36 23.5 L40 26 M8 33 L12 30.5 L16 33 L20 30.5 L24 33 L28 30.5 L32 33 L36 30.5 L40 33" fill="none" stroke="${pr.k}" stroke-width="1.9" stroke-linejoin="round"/>`;
     else if (pr.pat === "lemons") pat = [[16.5, 29.5], [29.5, 32.5]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.2" fill="${pr.k}"/><circle cx="${x}" cy="${y}" r="2.2" fill="${k2}"/><path d="M${x} ${y - 2.2} V${y + 2.2} M${x - 1.9} ${y - 1.1} L${x + 1.9} ${y + 1.1} M${x - 1.9} ${y + 1.1} L${x + 1.9} ${y - 1.1}" stroke="${pr.k}" stroke-width=".6"/>`).join("");
-    else if (pr.pat === "rainbow") pat = (pr.ks || [pr.k]).map((c, i) => `<path d="M8 ${23 + i * 4} H42 V${25.6 + i * 4} H8 Z" fill="${c}"/>`).join("");
+    else if (pr.pat === "rainbow") { const ks = pr.ks || [pr.k], st = ks.length > 3 ? 16 / ks.length : 4, h = ks.length > 3 ? st + 0.05 : 2.6; pat = ks.map((c, i) => `<path d="M8 ${(22 + i * st).toFixed(2)} H42 V${(22 + i * st + h).toFixed(2)} H8 Z" fill="${c}"/>`).join(""); }
     else if (pr.pat === "clouds") pat = [[17, 30], [30, 33]].map(([x, y]) => `<path d="M${x - 4} ${y + 1.6} C${x - 5.4} ${y + 1.6} ${x - 5.4} ${y - 1} ${x - 3.6} ${y - 0.8} C${x - 3.2} ${y - 3} ${x - 0.4} ${y - 3.4} ${x + 0.6} ${y - 1.6} C${x + 2.4} ${y - 2.6} ${x + 4.6} ${y - 1} ${x + 4} ${y + 0.4} C${x + 5.2} ${y + 0.6} ${x + 5} ${y + 1.6} ${x + 3.8} ${y + 1.6} Z" fill="${pr.k}"/>`).join("");
     else if (pr.pat === "bigheart") pat = `<path d="M24 37 c-6 -4.6 -8.6 -7.6 -5.4 -10.4 c2.2 -1.8 4.2 -.4 5.4 1.2 c1.2 -1.6 3.2 -3 5.4 -1.2 c3.2 2.8 .6 5.8 -5.4 10.4 Z" fill="${pr.k}"/>`;
     else if (pr.pat === "stripes") pat = `<path d="M8 23 H42 V26 H8 Z M8 29 H42 V32 H8 Z" fill="${pr.k}"/>`;
@@ -55,7 +61,7 @@ window.ART = (() => {
     // the face stays un-mirrored so the eyes read the same both ways
     const body = `<g transform="${flip}"><clipPath id="${c}"><path d="${SOCK}"/></clipPath>
       <path d="${SOCK}" fill="${pr.c}"/>
-      <g clip-path="url(#${c})">${pat}<path d="M8 2 H42 V10 H8 Z" fill="${pr.cu || pr.k}"/>${pr.he ? `<path d="M8 30 C13 29.6 17 32 17.6 38 H8 Z" fill="${pr.he}"/>` : ""}<path d="M33 25 C38 26 40 29 40 32 C40 36 36 38 31 38 H29 C32 35 33 30 33 25 Z" fill="${pr.he || pr.cu || pr.k}"/></g>
+      <g clip-path="url(#${c})">${pat}<path d="M8 2 H42 V10 H8 Z" fill="${pr.cu || pr.k}"/>${pr.he ? `<path d="M8 30 C13 29.6 17 32 17.6 38 H8 Z" fill="${pr.he}"/>` : ""}${pr.toe === false ? "" : `<path d="M33 25 C38 26 40 29 40 32 C40 36 36 38 31 38 H29 C32 35 33 30 33 25 Z" fill="${pr.he || pr.cu || pr.k}"/>`}</g>
       <path d="${SOCK}" fill="none" ${s(2.2)}/><path d="M12 10 H29" fill="none" ${s(1.6)}/></g>`;
     return `<g transform="translate(${cx - size / 2} ${cy - size / 2}) scale(${sc}) ${tilt}">${body}<g transform="${o.flip ? "translate(1 0)" : ""}">${face}</g></g>`;
   }
@@ -83,8 +89,8 @@ window.ART = (() => {
     if (mood === "worried") eyes += `<path d="M66 74 L82 70 M134 74 L118 70" fill="none" ${s(3)}/>`;
     const mouth = mood === "worried" ? `<ellipse cx="100" cy="122" rx="3.6" ry="4.2" fill="${O}"/>`
       : `<path d="M91 118 Q95.5 123 100 118 Q104.5 123 109 118" fill="none" ${s(3)}/>`;
-    const sockHat = o.sockHat ? `<g transform="translate(66 -10) rotate(-12) scale(1.5)">${sock(20, 20, 40, { pair: PAIRS[1], mood: "happy" })}</g>` : "";
-    const basket = basketOn ? `<g class="basket"><g transform="translate(62 131) rotate(-14)">${sock(20, 20, 40, { pair: PAIRS[2], mood: "happy", flip: true })}</g><g transform="translate(102 127) rotate(14)">${sock(20, 20, 40, { pair: PAIRS[0], mood: "happy" })}</g>
+    const sockHat = o.sockHat ? `<g transform="translate(66 -10) rotate(-12) scale(1.5)">${sock(20, 20, 40, { pair: PAIRS[7], mood: "happy" })}</g>` : "";
+    const basket = basketOn ? `<g class="basket"><g transform="translate(62 131) rotate(-14)">${sock(20, 20, 40, { pair: PAIRS[1], mood: "happy", flip: true })}</g><g transform="translate(102 127) rotate(14)">${sock(20, 20, 40, { pair: PAIRS[6], mood: "happy" })}</g>
       <path d="M58 160 H142 L134 198 H66 Z" fill="${P.basket}" ${s(4)}/>
       <path d="M62 176 H138 M64 188 H136" stroke="${P.basketDark}" stroke-width="4"/>
       <path d="M54 154 H146 C150 154 150 164 146 164 H54 C50 164 50 154 54 154 Z" fill="${P.basketDark}" ${s(4)}/>
