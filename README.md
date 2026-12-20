@@ -2,7 +2,7 @@
 
 A cute snake game for the browser, made with plain HTML, CSS and JavaScript.
 Guide a hungry little green snake around the garden, munch burgers, donuts, fries, hot dogs,
-pizza, cherries and cupcakes, and grow as long as you can without bumping into the fence
+pizza, cherries, cupcakes, apples and strawberries, and grow as long as you can without bumping into the fence
 or your own tail.
 
 **Play it here: https://jaimewongly.github.io/snake-game/**
@@ -50,8 +50,9 @@ My first version of this game (May 2025) is still here, just as it was:
   into the body, with big bulging eyes that look where it's going, blinks, cheeks and a little
   forked tongue that flicks out. There's no mouth: when a snack is right ahead, the eyes squeeze
   shut happily and the tongue flicks at it.
-- [`js/art.js`](js/art.js) has the snacks. Each one is a small grid of letters, and every letter is
-  a colour from that snack's palette, so drawing a new snack is just typing a new grid.
+- [`js/art.js`](js/art.js) has the snacks, drawn in code in the same flat style as the snake:
+  soft colours, one warm brown outline and a little dot-eye face. Each snack draws itself in a
+  small square, so it stays crisp at any size.
 - Sounds (munch, oof, a little hooray for a new best) are made on the fly with the browser's
   Web Audio synthesizer, so there are no audio files.
 - No build step: it's plain files served as a static site.

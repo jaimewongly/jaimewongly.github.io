@@ -1081,14 +1081,16 @@
     const bob = Math.sin(now / 320) * cell * 0.04;
     const cx = (food.x + 0.5) * cell;
     const cy = (food.y + 0.5) * cell;
-    ctx.fillStyle = "rgba(40, 70, 30, 0.22)";
+    // a soft flat shadow, then the snack itself, drawn fresh so it's crisp at any size
+    ctx.fillStyle = "rgba(122, 78, 50, 0.16)";
     ctx.beginPath();
-    ctx.ellipse(cx, cy + cell * 0.36, cell * 0.3 * scale, cell * 0.08 * scale, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy + cell * 0.38, cell * 0.3 * scale, cell * 0.08 * scale, 0, 0, Math.PI * 2);
     ctx.fill();
-    const fit = (cell * 0.86 * scale) / Math.max(s.w, s.h);
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(s.canvas, cx - (s.w * fit) / 2, cy - (s.h * fit) / 2 + bob - cell * 0.04, s.w * fit, s.h * fit);
-    ctx.imageSmoothingEnabled = true;
+    const size = cell * 0.86 * scale;
+    ctx.save();
+    ctx.translate(cx - size / 2, cy - size / 2 + bob - cell * 0.04);
+    s.paint(ctx, size);
+    ctx.restore();
   }
 
   function drawEffects() {
