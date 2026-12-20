@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261221">
+  <link rel="stylesheet" href="css/style.css?v=20261222">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 6 L36 24 L4 24Z' fill='%23ff7b6e' stroke='%237a4e32' stroke-width='3' stroke-linejoin='round'/%3E%3Crect x='8' y='23' width='24' height='12' fill='%23fff6e0' stroke='%237a4e32' stroke-width='3'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -27,9 +27,10 @@
   </header>
 
   <div id="app">
-    <nav class="tabs small" id="modes" aria-label="Puzzles"></nav>
-    <nav class="tabs" id="sizes" aria-label="Board size"></nav>
-    <nav class="tabs small" id="diffs" aria-label="Difficulty"></nav>
+    <!-- how to play: two equal choices, then the options both use, each labelled -->
+    <div class="pm-modes" id="modes" role="radiogroup" aria-label="How do you want to play?"></div>
+    <div class="optrow"><span class="lb" id="size-lbl">Size</span><nav class="tabs" id="sizes" aria-labelledby="size-lbl"></nav></div>
+    <div class="optrow"><span class="lb" id="diff-lbl">Difficulty</span><nav class="tabs small" id="diffs" aria-labelledby="diff-lbl"></nav></div>
 
     <div class="status">
       <div class="timer" id="timer" title="Time" aria-label="Time"></div>
@@ -102,10 +103,10 @@
     </div>
   </div>
 
-  <script src="js/art.js?v=20261221"></script>
-  <script src="js/puzzles.js?v=20261221"></script>
-  <script src="js/gen.js?v=20261221"></script>
-  <script src="js/sound.js?v=20261221"></script>
-  <script src="js/game.js?v=20261221"></script>
+  <script src="js/art.js?v=20261222"></script>
+  <script src="js/puzzles.js?v=20261222"></script>
+  <script src="js/gen.js?v=20261222"></script>
+  <script src="js/sound.js?v=20261222"></script>
+  <script src="js/game.js?v=20261222"></script>
 </body>
 </html>

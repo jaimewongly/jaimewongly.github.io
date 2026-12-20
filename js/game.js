@@ -220,7 +220,8 @@
   function renderChrome() {
     $("sizes").innerHTML = SIZES.map(s => `<button class="tab" data-n="${s}" aria-pressed="${s === n}">${s}×${s}</button>`).join("");
     $("diffs").innerHTML = DIFFS.map(d => `<button class="tab" data-d="${d}" aria-pressed="${d === diff}">${DIFF_NAME[d]}</button>`).join("");
-    $("modes").innerHTML = [["shows", "Shows"], ["endless", "∞ Endless"]].map(([m, label]) => `<button class="tab" data-m="${m}" aria-pressed="${m === S.mode}">${label}</button>`).join("");
+    $("modes").innerHTML = [["shows", "🎟️ Shows", "480 ready-made"], ["endless", "∞ Endless", "A new one every time"]].map(([m, label, ds]) =>
+      `<button class="pm-card${m === S.mode ? " on" : ""}" role="radio" data-m="${m}" aria-checked="${m === S.mode}"><span class="nm">${label}</span><span class="ds">${ds}</span></button>`).join("");
     const b = S.best[gk(n, diff)];
     $("best").textContent = b ? fmt(b) : "–";
     $("num").textContent = endless() ? `∞ ${(S.endless[key(n, diff)] || 0) + (done ? 0 : 1)}` : `${idx + 1} of ${list(n, diff).length}`;
