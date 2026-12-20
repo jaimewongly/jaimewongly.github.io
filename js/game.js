@@ -499,5 +499,6 @@
       autoplay(n = 999) { for (let k = 0; k < n && G.alive.includes(true) && !G.won; k++) { const r = D.solve(G.layout, G.kinds, G.alive, 30000); if (!r.ok) return r; tap(r.first[0]); tap(r.first[1]); } return "ok"; },
     };
     if (Q.has("play")) __tg.autoplay(+Q.get("play"));
+    if (Q.has("rect")) setTimeout(() => { const r = board.getBoundingClientRect(); document.title = "RECT " + [r.left, r.top, r.right, r.bottom].map(Math.round).join(","); }, 300);
   }
 })();
