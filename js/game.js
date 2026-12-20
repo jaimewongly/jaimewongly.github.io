@@ -241,6 +241,7 @@
     locked = true; game.solved = true;
     const ms = Math.round(elapsed), prevBest = S.best[key], isBest = !prevBest || ms < prevBest;
     if (isBest) S.best[key] = ms;
+    S.wins = (S.wins || 0) + 1;   // read by the Arcade page
     persist(); refresh();
     const n = p.n, last = lastPlaced ?? p.whites.find((i) => board.lamps[i]);
     const lr = (last / n) | 0, lc = last % n;
