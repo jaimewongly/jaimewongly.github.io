@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Snowfall Stars · polish options</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; font-family: Fredoka, "Trebuchet MS", sans-serif; color: #5a3a26; background: #e8f1fb; }
+  .sheet { width: 1500px; padding: 24px 32px 30px; box-sizing: border-box; }
+  h1 { margin: 0; font-size: 34px; font-weight: 600; color: #7a4e32; }
+  .lede { margin: 4px 0 14px; font-size: 16px; color: #6a5a58; line-height: 1.4; }
+  .box { border-radius: 22px; border: 3px solid #cfdcee; padding: 12px 18px 14px; margin-bottom: 14px; background: #fffdf9; }
+  h2 { margin: 0 0 2px; font-size: 25px; font-weight: 600; }
+  p { margin: 2px 0 8px; font-size: 15px; line-height: 1.4; color: #6e5040; }
+  .row { display: flex; gap: 22px; align-items: flex-end; flex-wrap: wrap; }
+  .cell { text-align: center; }
+  .lab { font-size: 14px; color: #7a6a68; margin-top: 4px; }
+  .lab b { color: #5a3a26; }
+  .tag { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #7a4e32; color: #fff; font-size: 16px; margin-right: 6px; vertical-align: 2px; }
+  .was { opacity: .9; }
+  .divider { width: 2px; align-self: stretch; background: #e4dccf; }
+  svg { display: block; overflow: visible; margin: 0 auto; }
+  svg.zoom { overflow: hidden; border-radius: 14px; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <h1>Snowfall Stars · polish options</h1>
+  <div class="lede">The three things from Jaime's notes. Everything else stays as it is. Each option is shown at its real size in the game and at 4× zoom.</div>
+  <div class="box" id="pom"></div>
+  <div class="box" id="stars"></div>
+  <div class="box" id="frost"></div>
+</div>
+<script src="../js/art.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/puzzles.js"></script>
+<script>
+const A = Art, C = A.C, O = C.outline;
+const f = (n) => +(+n).toFixed(3);
+const svg = (w, h, vb, inner) => `<svg width="${w}" height="${h}" viewBox="${vb}">${inner}</svg>`;
+const cell = (inner, lab) => `<div class="cell">${inner}<div class="lab">${lab}</div></div>`;
+
+/* ---------- Pom: beak only, no mouth ---------- */
+// eyes + cheeks, no mouth. cheer: happy arc eyes and a little open beak
+function pomFace(cheer, sw) {
+  const ex = 0.136, er = 0.045, ey = -0.12;
+  let s = `<ellipse cx="-0.205" cy="${f(ey + 0.1)}" rx="0.066" ry="0.042" fill="${C.cheek}"/><ellipse cx="0.205" cy="${f(ey + 0.1)}" rx="0.066" ry="0.042" fill="${C.cheek}"/>`;
+  s += cheer
+    ? `<path d="M${f(-ex - 0.06)} ${f(ey + 0.03)} q0.06 -0.09 0.12 0 M${f(ex - 0.06)} ${f(ey + 0.03)} q0.06 -0.09 0.12 0" fill="none" stroke="${O}" stroke-width="${f(sw * 1.15)}" stroke-linecap="round"/>`
+    : `<circle cx="${-ex}" cy="${ey}" r="${er}" fill="${O}"/><circle cx="${ex}" cy="${ey}" r="${er}" fill="${O}"/><circle cx="${f(-ex + 0.015)}" cy="${f(ey - 0.016)}" r="0.013" fill="#fff"/><circle cx="${f(ex + 0.015)}" cy="${f(ey - 0.016)}" r="0.013" fill="#fff"/>`;
+  // the beak, a touch bigger now it is the only feature in the middle
+  s += cheer
+    ? `<path d="M-0.065 -0.045 Q0 -0.075 0.065 -0.045 L0 -0.005 Z" fill="${C.beak}" stroke="${O}" stroke-width="${f(sw * 0.6)}" stroke-linejoin="round"/><path d="M-0.05 -0.005 L0.05 -0.005 L0 0.045 Z" fill="#f08a3c" stroke="${O}" stroke-width="${f(sw * 0.6)}" stroke-linejoin="round"/>`
+    : `<path d="M-0.068 -0.05 Q0 -0.08 0.068 -0.05 Q0.03 0.01 0 0.03 Q-0.03 0.01 -0.068 -0.05 Z" fill="${C.beak}" stroke="${O}" stroke-width="${f(sw * 0.6)}" stroke-linejoin="round"/>`;
+  return s;
+}
+// Pom as now, with his face swapped: strip the old face group and the old beak
+function pomNew(state) {
+  const sw = 0.045;
+  let s = A.penguin(state, { sw });
+  s = s.replace(/<g transform="translate\(0 -0\.12\) scale\(1\.6\)">[\s\S]*?<\/g>/, '');
+  s = s.replace(/<path d="M-0\.045 -0\.06 L0\.045 -0\.06 L0 0\.005 Z"[^>]*\/>/, '');
+  // the face sits after the earmuffs, before the scarf
+  return s.replace(`<path d="M-0.3 0.07`, pomFace(state === 'cheer', sw) + `<path d="M-0.3 0.07`);
+}
+const VBP = '-0.66 -0.7 1.32 1.32';
+$ = (id) => document.getElementById(id);
+$('pom').innerHTML = `<h2>1 · Pom: beak only</h2>
+  <p>The little mouth is gone, so the beak is his only mouth. I made the beak a touch rounder and bigger, gave his eyes a tiny shine, and when he cheers his beak opens.</p>
+  <div class="row">
+    ${cell(svg(176, 176, VBP, A.penguin('calm')), '<b>Now</b> · 4×')}
+    ${cell(svg(176, 176, VBP, A.penguin('cheer')), '<b>Now</b> cheering · 4×')}
+    <div class="divider"></div>
+    ${cell(svg(176, 176, VBP, pomNew('calm')), '<b>New</b> · 4×')}
+    ${cell(svg(176, 176, VBP, pomNew('cheer')), '<b>New</b> cheering · 4×')}
+    <div class="divider"></div>
+    ${cell(svg(48, 48, '-0.62 -0.66 1.24 1.24', pomNew('calm')), 'header size')}
+    ${cell(svg(110, 110, VBP, pomNew('cheer')), 'win pop-up size')}
+  </div>`;
+
+/* ---------- stars ---------- */
+// a polygon with rounded corners: pts = [[x,y],...], rad(i) = how far (0..0.5 of each side) to round corner i
+function roundPoly(pts, rad) {
+  const n = pts.length, L = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  let d = '';
+  for (let i = 0; i < n; i++) {
+    const p = pts[i], prev = pts[(i + n - 1) % n], next = pts[(i + 1) % n], k = rad(i);
+    const a = L(p, prev, k), b = L(p, next, k);
+    d += (i ? 'L' : 'M') + f(a[0]) + ' ' + f(a[1]) + 'Q' + f(p[0]) + ' ' + f(p[1]) + ' ' + f(b[0]) + ' ' + f(b[1]);
+  }
+  return d + 'Z';
+}
+function starPts(r, inner, tipDrop = 0) {
+  const pts = [];
+  for (let i = 0; i < 10; i++) {
+    const a = (-90 + i * 36) * Math.PI / 180, rr = i % 2 ? r * inner : r;
+    pts.push([Math.cos(a) * rr, Math.sin(a) * rr + (i % 2 ? 0 : tipDrop * Math.max(0, Math.sin(a)))]);
+  }
+  return pts;
+}
+const STYLES = {
+  A: { name: 'Puffy', inner: 0.57, tip: 0.42, dip: 0.2, r: 0.42, note: 'Soft round points, plain ice fill, one shine. Simple and clean.' },
+  B: { name: 'Chubby', inner: 0.64, tip: 0.48, dip: 0.3, r: 0.44, note: 'Fatter and rounder, like a cookie or a plush. The cutest, and the face has the most room.' },
+  C: { name: 'Puffy + snowcap', inner: 0.57, tip: 0.42, dip: 0.2, r: 0.42, cap: true, note: 'Option A with a little pile of snow on its top point. Keeps a wintry touch without lines inside.' },
+};
+function newStar(key, state = 'star') {
+  const o = STYLES[key], r = o.r, sw = 0.05;
+  const d = roundPoly(starPts(r, o.inner), (i) => (i % 2 ? o.dip : o.tip));
+  const fill = state === 'oops' ? C.oops : state === 'joy' ? C.joy : C.ice;
+  let s = `<g${state === 'oops' ? ' transform="rotate(-9)"' : ''}>`;
+  s += `<path d="${d}" fill="${fill}" stroke="${O}" stroke-width="${sw * 1.2}" stroke-linejoin="round"/>`;
+  if (o.cap) {
+    // a plump little pile of snow sitting on the top point, with its own outline
+    const t = -r * 0.93;
+    s += `<path d="M-0.085 ${f(t + 0.1)} Q-0.11 ${f(t + 0.02)} -0.05 ${f(t - 0.005)} Q-0.02 ${f(t - 0.05)} 0.03 ${f(t - 0.02)} Q0.1 ${f(t - 0.02)} 0.095 ${f(t + 0.06)} Q0.1 ${f(t + 0.11)} 0.05 ${f(t + 0.1)} Q0.03 ${f(t + 0.13)} 0 ${f(t + 0.105)} Q-0.035 ${f(t + 0.135)} -0.06 ${f(t + 0.11)} Q-0.085 ${f(t + 0.12)} -0.085 ${f(t + 0.1)} Z" fill="#fff" stroke="${O}" stroke-width="${sw * 0.9}" stroke-linejoin="round"/>`;
+  }
+  // one soft shine on the upper-left arm
+  s += `<ellipse cx="${f(-r * 0.42)}" cy="${f(-r * 0.12)}" rx="${f(r * 0.13)}" ry="${f(r * 0.065)}" transform="rotate(-30 ${f(-r * 0.42)} ${f(-r * 0.12)})" fill="#fff" opacity=".9"/>`;
+  s += A.face(state, (r / 0.4) * (key === 'B' ? 1.08 : 1), sw * 0.68, r * 0.09);
+  if (state === 'joy') s += `<path d="M${f(r * 0.78)} ${f(-r * 0.94)} Q${f(r * 0.78)} ${f(-r * 0.74)} ${f(r * 0.98)} ${f(-r * 0.74)} Q${f(r * 0.78)} ${f(-r * 0.74)} ${f(r * 0.78)} ${f(-r * 0.54)} Q${f(r * 0.78)} ${f(-r * 0.74)} ${f(r * 0.58)} ${f(-r * 0.74)} Q${f(r * 0.78)} ${f(-r * 0.74)} ${f(r * 0.78)} ${f(-r * 0.94)}Z" fill="#fff" stroke="${O}" stroke-width="${sw * 0.5}" stroke-linejoin="round"/>`;
+  return s + '</g>';
+}
+// a small board scene: 6x6 Easy #0 with its stars placed (one tilted pink mistake), frost style fr
+const P6 = StarEngine.parse(PUZZLES['6-easy'][0]);
+const sol6 = StarEngine.solve(P6).st;
+const rows6 = []; for (let r = 0; r < P6.n; r++) rows6.push(PUZZLES['6-easy'][0].slice(r * 6, r * 6 + 6));
+function scene(drawStar, frostFn, opt = {}) {
+  const n = 6;
+  let s = A.board(rows6, { sw: 0.05, frost: !frostFn && opt.oldFrost !== false });
+  if (frostFn) {
+    // put the frost under the glazing lines: insert it straight after the pane fills
+    const cut = s.indexOf('<path d="M1 0V');
+    s = s.slice(0, cut) + frostFn(rows6) + s.slice(cut);
+  }
+  let k = 0;
+  for (let i = 0; i < n * n; i++) {
+    if (opt.noStars) break;
+    if (sol6[i] !== 1 || k++ > 3) continue;
+    s += `<g transform="translate(${(i % n) + 0.5} ${Math.floor(i / n) + 0.5})">${drawStar(k === 4 && opt.oops ? 'oops' : 'star')}</g>`;
+  }
+  return s;
+}
+const oldStar = (st) => A.star(st);
+const starRow = (fn) => ['star', 'oops', 'joy'].map((st) => svg(140, 140, '-0.5 -0.5 1 1', fn(st))).join('');
+const block = (key) => `<div class="cell"><div style="display:flex;gap:6px">${starRow((st) => newStar(key, st))}</div>
+  <div class="lab"><span class="tag">${key}</span><b>${STYLES[key].name}</b> · 4×: placed, breaks a rule, window done</div>
+  <div class="lab" style="max-width:430px;margin:2px auto 0">${STYLES[key].note}</div></div>`;
+$('stars').innerHTML = `<h2>2 · Star options</h2>
+  <p>Both are flat ice-blue with the warm brown outline and soft, rounded points. I dropped the snowflake lines inside and the white snowy edge, which made the old star look busy at small sizes. (I also tried a third with a pile of snow on its top point, but it looked like a Christmas ornament cap, so I left it out.)</p>
+  <div class="row">
+    <div class="cell was"><div style="display:flex;gap:6px">${starRow(oldStar)}</div><div class="lab"><b>Now</b> · 4×</div></div>
+  </div>
+  <div class="row" style="margin-top:10px">${block('A')}${block('B')}</div>
+  <p style="margin-top:12px">At real phone size, on a 6×6 window (about 40 px a square):</p>
+  <div class="row">
+    ${cell(svg(250, 250, '-0.15 -0.15 6.3 6.3', scene(oldStar, null, { oops: true })), '<b>Now</b>')}
+    ${['A', 'B'].map((k) => cell(svg(250, 250, '-0.15 -0.15 6.3 6.3', scene((st) => newStar(k, st), () => '', { oops: true })), `<span class="tag">${k}</span>${STYLES[k].name}`)).join('')}
+  </div>`;
+
+/* ---------- frost ---------- */
+const N6 = 6;
+// F1: soft frost drifts in the window's corners: filled, scalloped white shapes (no lines at all)
+function cornerFrost() {
+  const blob = (x, y, sx, sy, R) => {
+    // a scalloped quarter-drift hugging the corner
+    const k = 5; let d = `M${x} ${y}L${f(x + sx * R)} ${y}`;
+    for (let i = 1; i <= k; i++) {
+      const a = (i / k) * Math.PI / 2, rr = R * (i % 2 ? 0.8 : 1);
+      const px = x + sx * Math.cos(a) * R, py = y + sy * Math.sin(a) * R;
+      const ma = ((i - 0.5) / k) * Math.PI / 2;
+      d += `Q${f(x + sx * Math.cos(ma) * rr * 0.86)} ${f(y + sy * Math.sin(ma) * rr * 0.86)} ${f(px)} ${f(py)}`;
+    }
+    return `<path d="${d}Z" fill="#fff" opacity=".78" stroke="#b9d3ec" stroke-width="0.03" stroke-linejoin="round"/>` +
+      `<path d="M${x} ${y}L${f(x + sx * R * 0.55)} ${y}Q${f(x + sx * R * 0.5)} ${f(y + sy * R * 0.5)} ${x} ${f(y + sy * R * 0.55)}Z" fill="#fff" opacity=".85"/>`;
+  };
+  let s = blob(0, N6, 1, -1, 1.25) + blob(N6, N6, -1, -1, 1.0) + blob(0, 0, 1, 1, 0.6) + blob(N6, 0, -1, 1, 0.75);
+  // a few soft flakes of frost dotted along the drifts
+  [[1.35, 5.2, 0.07], [0.5, 4.55, 0.05], [4.7, 5.4, 0.06], [5.45, 4.85, 0.05], [0.85, 0.45, 0.05], [5.15, 0.7, 0.05]].forEach(([x, y, r]) => { s += `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".8"/>`; });
+  return s;
+}
+// F2: a gentle frosted speckle in every pane: tiny soft white dots, like breath on glass
+function speckle() {
+  let s = '', seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let r = 0; r < N6; r++) for (let c = 0; c < N6; c++)
+    for (let j = 0; j < 5; j++) s += `<circle cx="${f(c + 0.1 + rnd() * 0.8)}" cy="${f(r + 0.1 + rnd() * 0.8)}" r="${f(0.018 + rnd() * 0.022)}" fill="#fff" opacity=".75"/>`;
+  return s;
+}
+// F3: none
+const none = () => '';
+const fcell = (fn, tag, name, note, opt) => `<div class="cell">${svg(300, 300, '-0.15 -0.15 6.3 6.3', scene((st) => newStar('A', st), fn, opt))}
+  <div class="lab">${tag}<b>${name}</b></div><div class="lab" style="max-width:300px;margin:2px auto 0">${note}</div></div>`;
+$('frost').innerHTML = `<h2>3 · Frost options</h2>
+  <p>The old frost was thin white curved lines, which is why it could read as cracks. None of these use lines. Shown with star A.</p>
+  <div class="row">
+    ${fcell(null, '', 'Now', 'Thin white curls in some pane corners.', {})}
+    ${fcell(cornerFrost, '<span class="tag">1</span>', 'Corner drifts', 'Soft, scalloped frost piled in the window\'s four corners, biggest at the bottom, like a real frosty window.', {})}
+    ${fcell(speckle, '<span class="tag">2</span>', 'Frosted speckle', 'Tiny soft white dots across every pane, like breath on cold glass.', {})}
+    ${fcell(none, '<span class="tag">3</span>', 'No frost', 'Plain panes. The snow on the frame and the falling snow carry the winter feel.', {})}
+  </div>
+  <div class="row" style="margin-top:10px">
+    ${cell(svg(560, 300, '-0.1 4.25 3.2 1.75', scene((st) => newStar('A', st), cornerFrost)).replace('<svg', '<svg class="zoom"'), '<span class="tag">1</span>Corner drift, bottom-left at 4×')}
+    ${cell(svg(560, 300, '-0.1 4.25 3.2 1.75', scene((st) => newStar('A', st), speckle)).replace('<svg', '<svg class="zoom"'), '<span class="tag">2</span>Speckle at 4×')}
+  </div>`;
+</script>
+</body>
+</html>
