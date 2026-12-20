@@ -1,4 +1,4 @@
-/* The animated how-to: six little pages that play out each rule. */
+/* The animated how-to: four little pages that play out each rule. */
 window.HowTo = (() => {
   const NS = 'http://www.w3.org/2000/svg';
   const R5 = 'aabbb' + 'abbcc' + 'addcc' + 'edddc' + 'eeeec';
@@ -18,17 +18,15 @@ window.HowTo = (() => {
   const hand = (r, c) => `<g transform="translate(${c + 0.55} ${r + 0.55})"><path d="M0 0 L0.08 0.52 L0.2 0.4 L0.32 0.62 L0.43 0.56 L0.31 0.34 L0.49 0.31 Z" fill="#fff" stroke="#7a4e32" stroke-width="0.045" stroke-linejoin="round"/></g>`;
 
   const STEPS = [
-    { text: 'Place <b>one star</b> in every <b>row</b>. The little pips on the left fill in as you go.',
-      frames: [{ ov: band(2, 0, 5, 1) }, { s: [[2, 4]], ov: band(2, 0, 5, 1) }] },
-    { text: '…and <b>one in every column</b>. The pips along the top count those.',
-      frames: [{ ov: band(0, 1, 1, 5) }, { s: [[3, 1]], ov: band(0, 1, 1, 5) }] },
-    { text: '…and <b>one in every colour patch</b>. The thick wooden frames show where each patch ends.',
-      frames: [{ ov: () => Art.regionOutline(rows5, 'b', RED, 0.11) }, { s: [[1, 2]], ov: () => Art.regionOutline(rows5, 'b', RED, 0.11) }] },
+    { text: 'Place <b>one star</b> in every <b>row</b>, every <b>column</b> and every <b>colour patch</b> (the wooden frames show where each patch ends). The pips count rows and columns.',
+      frames: [{ ov: band(2, 0, 5, 1) }, { s: [[2, 4]], ov: band(2, 0, 5, 1) },
+        { s: [[2, 4]], ov: band(0, 1, 1, 5) }, { s: [[2, 4], [3, 1]], ov: band(0, 1, 1, 5) },
+        { s: [[2, 4], [3, 1]], ov: () => Art.regionOutline(rows5, 'b', RED, 0.11) }, { s: [[2, 4], [3, 1], [1, 2]], ov: () => Art.regionOutline(rows5, 'b', RED, 0.11) }] },
     { text: 'Stars <b>never touch</b>, not even corner to corner. If two touch, they both turn pink and tilt.',
       frames: [{ s: [[2, 2]] }, { s: [[2, 2]], ov: crosses(2, 2) }, { s: [[2, 2], [3, 3]] }] },
     { text: 'Not sure yet? <b>Long-press</b> a square (or right-click) for a little dot that means “no star here”.',
       frames: [{ s: [[0, 0]] }, { s: [[0, 0]], d: [[0, 1]], ov: hand(0, 1) }, { s: [[0, 0]], d: [[0, 1], [1, 0]], ov: hand(1, 0) }, { s: [[0, 0]], d: [[0, 1], [1, 0], [1, 1]], ov: hand(1, 1) }] },
-    { text: 'Fill every row, column and patch and the whole window <b>glows warm</b>! (Big 10×10 windows need <b>two</b> of each.)',
+    { text: 'Fill every row, column and patch and the whole window <b>glows warm</b>! (Big 10×10 windows need <b>two</b> of each.) Stuck? Tap <b>💡 Hint</b>.',
       frames: [{ s: SOL.slice(0, 2) }, { s: SOL.slice(0, 4) }, { s: SOL, joy: true }] },
   ];
 

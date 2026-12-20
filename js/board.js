@@ -176,6 +176,15 @@
       this.cursor.setAttribute('x', (i % n) + 0.03); this.cursor.setAttribute('y', ((i / n) | 0) + 0.03);
     }
 
+    /* a soft golden ring that pulses on some squares for a moment (the Hint button points with it) */
+    flash(cells, ms = 2600) {
+      const n = this.p.n, NS = 'http://www.w3.org/2000/svg', g = document.createElementNS(NS, 'g');
+      g.setAttribute('class', 'flash');
+      g.innerHTML = cells.map((i) => `<rect x="${(i % n) + 0.04}" y="${((i / n) | 0) + 0.04}" width="0.92" height="0.92" rx="0.2"/>`).join('');
+      this.svg.appendChild(g);
+      setTimeout(() => g.remove(), ms);
+    }
+
     /* the square under a pointer, or -1 */
     cellAt(clientX, clientY) {
       const b = this.svg.getBoundingClientRect(), n = this.p.n, L = this.padL, span = n + L + PADR;

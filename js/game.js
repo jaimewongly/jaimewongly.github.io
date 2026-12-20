@@ -6,47 +6,100 @@
   const KEY = 'snowfall-stars.v1';
   const LONG_MS = 420;
   const reduced = StarBoard.reduced;
+  const DAILY = { n: 8, diff: 'medium' };          // today's window: one new 8×8 Medium for everyone each day
 
-  /* ---------- saved data ---------- */
+  /* ---------- saved data ----------
+     settings: size, diff, mode ('windows' | 'daily'), marks, sound, seenHow
+     games:  'size-diff#idx' (a window) or 'daily#YYYY-MM-DD' -> { m: marks string, ms, solved }   (the Arcade reads these)
+     cur:    'size-diff' -> the window you're on     solved: 'size-diff' -> [idx, ...]
+     best:   'size-diff' or 'daily' -> fastest ms   dailyDone: date -> ms   daily: { date, str } (today's puzzle)  wins */
   let S;
   try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
-  S.settings = Object.assign({ size: 5, diff: 'easy', marks: true, sound: true, seenHow: false }, S.settings);
-  S.best = S.best || {}; S.games = S.games || {}; S.played = S.played || {}; S.wins = S.wins || 0;
+  S.settings = Object.assign({ size: 5, diff: 'easy', mode: 'windows', marks: true, sound: true, seenHow: false }, S.settings);
+  for (const k of ['best', 'games', 'cur', 'solved', 'dailyDone']) if (!S[k] || typeof S[k] !== 'object') S[k] = {};
+  S.wins = S.wins || 0;
+  // from the first version: one random board per size, kept as { idx, m, ms, solved } under 'size-diff'
+  for (const k of Object.keys(S.games)) {
+    const g = S.games[k];
+    if (k.includes('#') || !g || g.idx == null) continue;
+    S.games[k + '#' + g.idx] = { m: g.m || '', ms: g.ms || 0, solved: !!g.solved };
+    if (g.solved) (S.solved[k] = S.solved[k] || []).push(g.idx); else S.cur[k] = g.idx;
+    delete S.games[k];
+  }
+  delete S.played;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } };
   SND.set(S.settings.sound);
 
-  /* ---------- current game ---------- */
-  let key, game, p, board, undo = [], locked = false, toldNoRoom = false, toldFull = false;
-  let elapsed = 0, lastTick = 0;
-
-  function pickIdx(k) {
-    const list = PUZZLES[k], played = (S.played[k] = S.played[k] || []);
-    let avail = list.map((_, i) => i).filter((i) => !played.includes(i));
-    if (!avail.length) { played.length = 0; avail = list.map((_, i) => i); }
-    const idx = avail[Math.floor(Math.random() * avail.length)];
-    played.push(idx);
-    return idx;
+  const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const dayNum = (ds) => { const [y, m, d] = ds.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
+  const isDaily = () => S.settings.mode === 'daily';
+  const COUNT = (k) => PUZZLES[k].length;
+  const solvedList = (k) => (S.solved[k] = S.solved[k] || []);
+  function streak() {
+    let d = dayNum(today()), n = 0;
+    const has = (x) => Object.keys(S.dailyDone).some((ds) => dayNum(ds) === x);
+    if (!has(d)) d--;
+    while (has(d)) { n++; d--; }
+    return n;
   }
 
-  function start(fresh) {
-    key = S.settings.size + '-' + S.settings.diff;
-    let g = S.games[key];
-    if (fresh || !g || g.solved || !PUZZLES[key][g.idx]) g = S.games[key] = { idx: pickIdx(key), m: '', ms: 0, solved: false };
-    game = g;
-    p = StarEngine.parse(PUZZLES[key][g.idx]);
-    undo = []; locked = false; toldNoRoom = false; toldFull = false;
-    elapsed = g.ms || 0;
+  /* ---------- current game ---------- */
+  let key, gkey, idx, game, p, sol, board, undo = [], locked = false;
+  let elapsed = 0, lastTick = 0;
+
+  function firstUnsolved(k, after = -1) {
+    const done = solvedList(k), N = COUNT(k);
+    for (let j = 1; j <= N; j++) { const i = (after + j) % N; if (!done.includes(i)) return i; }
+    return (after + 1) % N;
+  }
+
+  // today's puzzle is made on this device from the date, so everyone gets the same one; it's kept for the day
+  function dailyStr() {
+    const d = today();
+    if (S.daily && S.daily.date === d) return S.daily.str;
+    let seed = 700000 + dayNum(d) * 13, g = null;
+    while (!g) g = StarEngine.generate(DAILY.n, DAILY.diff, seed++);
+    S.daily = { date: d, str: g.str };
+    save();
+    return g.str;
+  }
+
+  function start(opt = {}) {
+    closeWin(true);
+    if (isDaily()) {
+      if (!(S.daily && S.daily.date === today())) {
+        // making a window takes a moment: say so, then build it after this paint
+        $('levelbar').innerHTML = '<span class="solved">Making today’s window…</span>';
+        setTimeout(() => { dailyStr(); start(opt); }, 30);
+        return;
+      }
+      key = 'daily'; idx = 0; gkey = 'daily#' + today();
+      p = StarEngine.parse(dailyStr());
+    } else {
+      key = S.settings.size + '-' + S.settings.diff;
+      idx = opt.idx != null ? opt.idx : S.cur[key] != null && PUZZLES[key][S.cur[key]] ? S.cur[key] : firstUnsolved(key);
+      S.cur[key] = idx; gkey = key + '#' + idx;
+      p = StarEngine.parse(PUZZLES[key][idx]);
+    }
+    if (opt.fresh || !S.games[gkey]) S.games[gkey] = { m: '', ms: 0, solved: false };
+    game = S.games[gkey];
+    sol = null;
+    undo = []; locked = !!game.solved; tipMsg = null;
+    elapsed = game.ms || 0;
     const px = layout();
-    board = new StarBoard($('board'), p, { marks: S.settings.marks, px, tk: g.idx });
-    if (g.m && g.m.length === p.N) for (let i = 0; i < p.N; i++) { board.stars[i] = g.m[i] === '1' ? 1 : 0; board.dots[i] = g.m[i] === '2' ? 1 : 0; }
-    board.update({ instant: true });
+    board = new StarBoard($('board'), p, { marks: S.settings.marks, px });
+    if (game.m && game.m.length === p.N) for (let i = 0; i < p.N; i++) { board.stars[i] = game.m[i] === '1' ? 1 : 0; board.dots[i] = game.m[i] === '2' ? 1 : 0; }
+    if (game.solved) { board.joy = true; board.update({ instant: true }); board.setGlow(true, { instant: true }); }
+    else board.update({ instant: true });
     $('fx').innerHTML = ''; $('snow').innerHTML = ''; hideToast();
+    $('logo').innerHTML = Art.pom('idle');
     cursor = null; board.setCursor(null);
-    $('rule').innerHTML = p.k === 2 ? '<b>Two</b> stars in every row, column and patch. Stars never touch.' : '<b>One</b> star in every row, column and patch. Stars never touch.';
+    $('rule').innerHTML = (p.k === 2 ? '<b>Two</b> stars' : '<b>One</b> star') + ' in every row, column and patch. Stars never touch.';
     renderPickers(); refresh(); save();
   }
 
   function persist() {
+    if (!game) return;
     let m = '';
     for (let i = 0; i < p.N; i++) m += board.stars[i] ? '1' : board.dots[i] ? '2' : '0';
     game.m = m; game.ms = Math.round(elapsed);
@@ -60,18 +113,44 @@
     const room = window.innerHeight - top - 118;   // leave room for the buttons below
     const bw = Math.max(260, Math.min(600, vw, Math.max(room, Math.min(vw, 340))));
     document.documentElement.style.setProperty('--bw', Math.floor(bw) + 'px');
-    return bw / (S.settings.size + StarBoard.PADL + StarBoard.PADR);
+    return bw / (p.n + StarBoard.PADL + StarBoard.PADR);
   }
   let rsz;
-  window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { const px = layout(); if (board) board.setPx(px); }, 120); });
+  window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (board) board.setPx(layout()); }, 120); });
 
-  /* ---------- top bar ---------- */
+  /* ---------- picker: mode cards, labelled size and difficulty, which window ---------- */
   function renderPickers() {
+    const m = S.settings.mode, doneToday = !!S.dailyDone[today()];
+    $('modes').innerHTML = [['windows', '❄ Windows', '30 per size, in order'], ['daily', '☀ Daily', doneToday ? 'Done today ✓' : 'A new one each day']]
+      .map(([v, nm, ds]) => `<button class="pm-card${m === v ? ' on' : ''}" role="radio" aria-checked="${m === v}" data-mode="${v}"><span class="nm">${nm}</span><span class="ds">${ds}</span></button>`).join('');
+    $('sizeRow').hidden = $('diffRow').hidden = isDaily();
     $('sizes').innerHTML = SIZES.map((s) => `<button data-size="${s}" aria-pressed="${s === S.settings.size}">${s}×${s}</button>`).join('');
     $('diffs').innerHTML = DIFFS.map((d) => `<button data-diff="${d}" aria-pressed="${d === S.settings.diff}">${DIFF_NAME[d]}</button>`).join('');
+    if (isDaily()) {
+      const st = streak();
+      $('levelbar').innerHTML = `<span>Today’s window · ${DAILY.n}×${DAILY.n} ${DIFF_NAME[DAILY.diff]}</span>` + (st ? `<span class="solved">· ${st}-day streak</span>` : '');
+    } else {
+      const nDone = solvedList(key).length, won = solvedList(key).includes(idx);
+      $('levelbar').innerHTML = `<button id="prevWin" aria-label="Previous window">‹</button><span>Window ${idx + 1} of ${COUNT(key)}${won ? ' <span class="won">✓</span>' : ''}</span>` +
+        `<button id="nextWin" aria-label="Next window number">›</button><span class="solved">${nDone} solved</span>`;
+    }
+    $('newBtn').textContent = isDaily() ? 'Play windows' : 'Next window';
+    $('winNext').textContent = isDaily() ? 'Play windows' : 'Next window';
   }
-  $('sizes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; persist(); S.settings.size = +b.dataset.size; start(false); });
-  $('diffs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; persist(); S.settings.diff = b.dataset.diff; start(false); });
+  const switchTo = (f) => { persist(); f(); start(); };
+  $('modes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.dataset.mode === S.settings.mode) return; switchTo(() => (S.settings.mode = b.dataset.mode)); });
+  $('sizes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; switchTo(() => (S.settings.size = +b.dataset.size)); });
+  $('diffs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; switchTo(() => (S.settings.diff = b.dataset.diff)); });
+  $('levelbar').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b || isDaily()) return;
+    const N = COUNT(key), to = (idx + (b.id === 'prevWin' ? N - 1 : 1)) % N;
+    persist(); start({ idx: to });
+  });
+  function nextWindow() {
+    persist();
+    if (isDaily()) { S.settings.mode = 'windows'; start(); return; }
+    start({ idx: firstUnsolved(key, idx) });
+  }
 
   const fmt = (ms) => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   function refresh() {
@@ -80,8 +159,11 @@
     $('best').textContent = S.best[key] ? 'Best ' + fmt(S.best[key]) : '';
     $('left').textContent = game.solved ? 'Window aglow!' : togo > 0 ? `${togo} star${togo === 1 ? '' : 's'} to go` : togo === 0 ? 'Not quite right yet' : `${-togo} too many`;
     $('undoBtn').disabled = locked || !undo.length;
-    $('restartBtn').disabled = locked;
+    $('restartBtn').textContent = game.solved ? 'Play again' : 'Restart';
+    $('restartBtn').disabled = winRunning;
+    $('hintBtn').disabled = locked;
     soundIcon();
+    tipLine();
   }
   function soundIcon() {
     const on = S.settings.sound, b = $('soundBtn');
@@ -91,7 +173,44 @@
       : '<path d="M16 9.5l5 5M21 9.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}</svg>`;
   }
 
-  /* ---------- the friendly hint ---------- */
+  /* ---------- the hint line under the board ----------
+     It explains a clash as soon as one shows (when "Show mistakes" is on), shows what the Hint button found,
+     and otherwise gives the controls; after your first win it turns into little rotating tips. */
+  const TIPS = [
+    'Tip: tiny patches are the best place to start.',
+    'Tip: the 8 squares around a star can never hold another star, so dot them.',
+    'Tip: if a patch fits inside one row, that row’s star has to be in that patch.',
+    'Tip: two patches squeezed into the same two rows use up both of those rows.',
+    'Tip: stuck? Tap 💡 Hint and Pom will point the way.',
+    'Tip: Undo (or Ctrl+Z) takes back any move, even a whole dotted drag.',
+  ];
+  const CONTROLS = 'Tap for a star · long-press or right-click for a “no star” dot';
+  let tipMsg = null, tipMsgT = null, tipK = 0;
+  const unitName = (u) => (u < p.n ? 'row' : u < 2 * p.n ? 'column' : 'patch');
+  const each = p => (p.k === 2 ? 'two' : 'one');
+  function clash(r) {
+    if (r.touch.some(Boolean)) return 'Two stars are touching. Stars can’t touch, not even at the corners.';
+    const u = r.overU.findIndex(Boolean);
+    if (u >= 0) return `A ${unitName(u)} has too many stars: it only takes ${each(p)}.`;
+    if (r.noRoom.length) return `The patch with the ? has no room left for its star${p.k === 2 ? 's' : ''}. Try moving a nearby star or dot.`;
+    return null;
+  }
+  function tipLine() {
+    const t = $('tip'), r = board.res;
+    let text, cls = '';
+    if (tipMsg) { text = tipMsg; cls = 'help'; }
+    else if (S.settings.marks && !game.solved && clash(r)) { text = clash(r); cls = 'warn'; }
+    else text = S.wins > 0 ? TIPS[tipK % TIPS.length] : CONTROLS;
+    if (t.textContent !== text) t.textContent = text;
+    t.className = 'hint tip' + (cls ? ' ' + cls : '');
+  }
+  setInterval(() => { if (S.wins > 0 && !tipMsg && document.visibilityState === 'visible') { tipK++; if (board) tipLine(); } }, 9000);
+  function say(msg) {
+    tipMsg = msg; clearTimeout(tipMsgT);
+    tipMsgT = setTimeout(() => { tipMsg = null; tipLine(); }, 6500);
+    tipLine();
+  }
+
   let toastT = null;
   function toast(html) {
     const t = $('toast'); t.innerHTML = html; t.hidden = false;
@@ -108,26 +227,60 @@
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) hinted = false; });
   $('toast').addEventListener('click', hideToast);
-  function maybeHint(r) {
-    if (!S.settings.marks || game.solved) return;
-    if (r.noRoom.length && !toldNoRoom) {
-      toldNoRoom = true;
-      toast('💡 Every colour patch needs its star' + (p.k === 2 ? 's' : '') + '. The patch with the <b>?</b> has no room left. Try peeling off a nearby star or a dot.');
-    } else if (r.placed === p.n * p.k && !r.done && !toldFull) {
-      toldFull = true;
-      toast(r.nBad ? '💡 Almost! Look for the <b>pink, tilted stars</b>: they touch another star or share a line.' : '💡 Almost! Check that every patch has its star' + (p.k === 2 ? 's' : '') + '.');
-    }
+
+  /* ---------- the Hint button ----------
+     First it points at anything that can't be right (a clash, then a star or dot that doesn't fit the answer),
+     and only when the board is all good does Pom place one star: the one in the tightest row, column or patch. */
+  function solution() {
+    if (!sol) { const st = StarEngine.solve(p).st; sol = Array.from(st, (v) => v === StarEngine.STAR); }
+    return sol;
   }
+  function hint() {
+    if (locked) return;
+    SND.unlock();
+    const r = board.res, n = p.n, s = board.stars;
+    for (let i = 0; i < p.N; i++) if (s[i] && r.touch[i]) {
+      const j = p.nb[i].find((x) => s[x]);
+      board.flash([i, j]); say('💡 These two stars are touching. Stars can’t touch, not even at the corners.'); return;
+    }
+    const u = r.overU.findIndex(Boolean);
+    if (u >= 0) {
+      board.flash(p.units[u].filter((i) => s[i])); say(`💡 This ${unitName(u)} has too many stars. It only takes ${each(p)}.`); return;
+    }
+    if (r.noRoom.length) {
+      const g = r.noRoom[0];
+      board.flash(p.units[2 * n + g]); say(`💡 This patch has no room left for its star${p.k === 2 ? 's' : ''}. Move a star or dot next to it.`); return;
+    }
+    const want = solution();
+    const wrongStar = [...Array(p.N).keys()].find((i) => s[i] && !want[i]);
+    if (wrongStar != null) { board.flash([wrongStar]); say('💡 This star doesn’t fit the answer. Try moving it.'); return; }
+    const wrongDot = [...Array(p.N).keys()].find((i) => board.dots[i] && want[i]);
+    if (wrongDot != null) { board.flash([wrongDot]); say('💡 This dot is covering a spot that needs a star.'); return; }
+    // place one: the missing star whose row, column or patch has the fewest open squares left
+    const open = (i) => !s[i] && !board.dots[i] && !p.nb[i].some((x) => s[x]);
+    let pick = -1, bestN = 1e9, bestU = 0;
+    for (let i = 0; i < p.N; i++) {
+      if (!want[i] || s[i]) continue;
+      for (const uu of p.cu[i]) {
+        const left = p.units[uu].filter(open).length;
+        if (left < bestN) { bestN = left; pick = i; bestU = uu; }
+      }
+    }
+    if (pick < 0) return;
+    commit([[pick, stateOf(pick), 1]], { sound: () => SND.press() });
+    if (!game.solved) { board.flash([pick]); say(`💡 Pom placed a star: its ${unitName(bestU)} had the fewest open squares left.`); }
+  }
+  $('hintBtn').addEventListener('click', hint);
 
   /* ---------- timer ---------- */
   const running = () => !locked && !game.solved && !document.hidden && $('how').hidden && $('settings').hidden;
   setInterval(() => {
     const now = performance.now();
-    if (running() && lastTick) elapsed += now - lastTick;
+    if (game && running() && lastTick) elapsed += now - lastTick;
     lastTick = now;
-    $('timer').textContent = fmt(elapsed);
+    if (game) $('timer').textContent = fmt(elapsed);
   }, 250);
-  setInterval(() => { if (running()) persist(); }, 4000);
+  setInterval(() => { if (game && running()) persist(); }, 4000);
   document.addEventListener('visibilitychange', () => { lastTick = performance.now(); if (document.hidden && game) persist(); });
 
   /* ---------- moves ---------- */
@@ -148,7 +301,7 @@
       if (after.bad > before.bad) setTimeout(() => SND.boop(), 90);
       else if (after.full > before.full) setTimeout(() => SND.chime(), 70);
     }
-    persist(); refresh(); maybeHint(r);
+    persist(); refresh();
     if (r.done) win();
   }
 
@@ -169,13 +322,14 @@
     commit(ch.map(([i, b, a]) => [i, a, b]).reverse(), { undoing: true, sound: () => SND.tick() });
   });
   $('restartBtn').addEventListener('click', () => {
-    if (locked) return;
+    if (winRunning) return;
+    if (game.solved) { start({ idx, fresh: true }); return; }   // "Play again" on a finished window
     const ch = [];
     for (let i = 0; i < p.N; i++) if (stateOf(i)) ch.push([i, stateOf(i), 0]);
     if (ch.length) commit(ch, { sound: () => SND.peel() });
-    hideToast(); toldNoRoom = false; toldFull = false;
+    hideToast();
   });
-  $('newBtn').addEventListener('click', () => { closeWin(); start(true); });
+  $('newBtn').addEventListener('click', nextWindow);
 
   /* ---------- pointer input ----------
      Tap: star. Long-press (touch or mouse): dot, then drag to dot more squares.
@@ -221,7 +375,7 @@
     clearTimeout(press.timer);
     const pr = press; press = null;
     if (pr.long) {
-      if (pr.batch.length) { undo.push(pr.batch); const r = board.res; persist(); refresh(); maybeHint(r); if (r.done) win(); }
+      if (pr.batch.length) { undo.push(pr.batch); const r = board.res; persist(); refresh(); if (r.done) win(); }
       return;
     }
     if (!cancel && !pr.cancelled) toggleStar(pr.i);
@@ -258,40 +412,63 @@
     if (e.key === 'Escape') { if (!$('settings').hidden) closeSettings(); else if (!$('win').hidden) closeWin(); }
   });
 
-  /* ---------- the win ---------- */
-  let winTimers = [];
+  /* ---------- the win ----------
+     The stars hop, the window glows patch by patch, snow falls and Pom pops up: about 2 seconds in all,
+     then the card. A tap (or key) anywhere skips straight to the end. */
+  let winTimers = [], winRunning = false, winSkip = null;
   const later = (ms, f) => winTimers.push(setTimeout(f, ms));
   function win() {
-    if (locked || game.solved) return;
-    locked = true; game.solved = true; hideToast();
+    if (game.solved) return;
+    locked = true; game.solved = true; hideToast(); tipMsg = null;
     const ms = Math.round(elapsed), prevBest = S.best[key], isBest = !prevBest || ms < prevBest;
     if (isBest) S.best[key] = ms;
     S.wins = (S.wins || 0) + 1;   // read by the Arcade page
-    persist(); refresh();
-    const card = () => showWin(ms, isBest, prevBest);
+    if (isDaily()) S.dailyDone[today()] = Math.min(ms, S.dailyDone[today()] || Infinity);
+    else if (!solvedList(key).includes(idx)) solvedList(key).push(idx);
+    persist(); renderPickers(); refresh();
+    const card = () => { winRunning = false; winSkip = null; refresh(); showWin(ms, isBest, prevBest); };
     board.joy = true;
-    if (reduced) { board.update({ instant: true }); board.setGlow(true, { instant: true }); later(400, card); return; }
+    let glowOn = false, pomOn = false;
+    const glow = (instant) => { if (glowOn) return; glowOn = true; board.setGlow(true, instant ? { instant: true } : { step: GSTEP }); if (!instant) SND.glow(); if (!reduced) snowfall(); };
+    const pom = () => { if (pomOn) return; pomOn = true; showPom(); SND.cheer(); };
+    if (reduced) { board.update({ instant: true }); glow(true); later(400, card); return; }
+    winRunning = true; refresh();
     // each star smiles and hops, one after another, in reading order
     const stars = []; for (let i = 0; i < p.N; i++) if (board.stars[i]) stars.push(i);
-    const STEP = Math.min(160, 1500 / stars.length);
-    stars.forEach((i, k) => later(120 + k * STEP, () => {
-      const g = board.cellEl[i];
-      g._st = 'joy'; g.classList.remove('oops');
-      g.innerHTML = `<g class="inner">${Art.star('joy', { sw: board.sw })}</g>`;
+    const STEP = Math.min(90, 600 / stars.length);
+    const joyStar = (i) => { const g = board.cellEl[i]; g._st = 'joy'; g.classList.remove('oops'); g.innerHTML = `<g class="inner">${Art.star('joy', { sw: board.sw })}</g>`; return g; };
+    stars.forEach((i, k) => later(80 + k * STEP, () => {
+      const g = joyStar(i);
       g.classList.remove('hop'); g.getBoundingClientRect(); g.classList.add('hop');
       SND.hop(k);
     }));
     // then the window lights up warm, patch by patch, snow starts to fall and Pom pops up to cheer
-    const t1 = 120 + stars.length * STEP + 250, GSTEP = Math.min(130, 1100 / p.n);
-    later(t1, () => { board.setGlow(true, { step: GSTEP }); SND.glow(); snowfall(); });
-    later(t1 + p.n * GSTEP + 300, () => {
-      const d = document.createElement('div');
-      d.className = 'pom';
-      d.innerHTML = Art.pom('tada');
-      $('fx').appendChild(d);
-      SND.cheer();
-    });
-    later(t1 + p.n * GSTEP + 1900, card);
+    const t1 = 80 + stars.length * STEP + 150, GSTEP = Math.min(70, 600 / p.n);
+    later(t1, () => glow(false));
+    later(t1 + p.n * GSTEP + 50, pom);
+    later(t1 + p.n * GSTEP + 650, card);
+    winSkip = () => {
+      winTimers.forEach(clearTimeout); winTimers = [];
+      stars.forEach(joyStar);
+      if (glowOn) board.setGlow(true, { instant: true, force: true }); else glow(true);
+      if (!pomOn) { pomOn = true; showPom(); }
+      card();
+    };
+  }
+  // tap or press anywhere during the celebration to skip ahead to the card
+  const skip = (e) => { if (winSkip && $('win').hidden) { e.preventDefault(); e.stopPropagation(); winSkip(); } };
+  document.addEventListener('pointerdown', skip, true);
+  document.addEventListener('keydown', skip, true);
+
+  /* Pom stands on the window sill: outside the window, to its right, when there's room (desktop),
+     otherwise at the bottom corner; after "Admire it" he hops off a small screen into the header. */
+  function showPom() {
+    const d = document.createElement('div'), wrap = $('wrap').getBoundingClientRect();
+    const room = document.documentElement.clientWidth - wrap.right;
+    d.className = 'pom';
+    if (room >= 84) { d.classList.add('out'); d.style.width = Math.min(130, room - 10, wrap.width * 0.24) + 'px'; }
+    d.innerHTML = Art.pom('tada');
+    $('fx').appendChild(d);
   }
 
   /* snowflakes drift slowly down the whole screen, swaying as they go */
@@ -315,17 +492,25 @@
 
   function showWin(ms, isBest, prevBest) {
     $('winArt').innerHTML = Art.pom('tada');
-    $('winInfo').textContent = `${p.n}×${p.n} · ${DIFF_NAME[S.settings.diff]} · ${fmt(ms)}`;
-    $('winBest').textContent = isBest ? (prevBest ? '★ New best time!' : '★ Your first time on this window!') : 'Best ' + fmt(prevBest);
+    $('winTitle').textContent = isDaily() ? 'Today’s window glows!' : 'All aglow!';
+    $('winInfo').textContent = isDaily()
+      ? `Daily · ${fmt(ms)}` + (streak() > 1 ? ` · ${streak()}-day streak` : '')
+      : `Window ${idx + 1} · ${p.n}×${p.n} ${DIFF_NAME[S.settings.diff]} · ${fmt(ms)}`;
+    $('winBest').textContent = isBest ? (prevBest ? '★ New best time!' : isDaily() ? '★ Your first daily window!' : '★ Your first time at this size!') : 'Best ' + fmt(prevBest);
     $('win').hidden = false;
     $('winNext').focus();
   }
-  function closeWin() {
-    winTimers.forEach(clearTimeout); winTimers = [];
+  function closeWin(quiet) {
+    winTimers.forEach(clearTimeout); winTimers = []; winSkip = null; winRunning = false;
+    const wasOpen = !$('win').hidden;
     $('win').hidden = true;
+    // on a small screen Pom stands over the corner of the window: he hops up into the header instead
+    const pom = $('fx').querySelector('.pom:not(.out)');
+    if (pom && wasOpen && !quiet) { pom.remove(); $('logo').innerHTML = Art.pom('tada'); }
+    if (board && game) refresh();
   }
-  $('winAdmire').addEventListener('click', closeWin);
-  $('winNext').addEventListener('click', () => { closeWin(); start(true); });
+  $('winAdmire').addEventListener('click', () => closeWin());
+  $('winNext').addEventListener('click', () => { closeWin(true); nextWindow(); });
   $('win').addEventListener('click', (e) => { if (e.target.id === 'win') closeWin(); });
 
   /* ---------- settings, sound, help ---------- */
@@ -337,7 +522,7 @@
   $('optMarks').addEventListener('change', (e) => {
     S.settings.marks = e.target.checked; save();
     board.marks = S.settings.marks; board.cellEl.forEach((g) => (g._st = null)); board.update({ instant: true });
-    if (!board.marks) hideToast();
+    tipLine();
   });
   $('optSound').addEventListener('change', (e) => setSound(e.target.checked));
   function setSound(on) { S.settings.sound = on; SND.set(on); save(); soundIcon(); if (on) { SND.unlock(); SND.tick(); } }
@@ -347,8 +532,7 @@
   $('setHow').addEventListener('click', () => { closeSettings(); openHow(); });
 
   /* ---------- go ---------- */
-  $('logo').innerHTML = Art.pom('idle');
-  start(false);
+  start();
   if (!S.settings.seenHow) openHow();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => board.setPx(layout()));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (board) board.setPx(layout()); });
 })();
