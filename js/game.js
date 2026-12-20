@@ -159,6 +159,8 @@
       result.push(t);
     }
     if (!moved) { nudge(dir); return; }
+    // where each tile ended up, so undo can slide them back
+    before.to = state.tiles.map((t) => [t.r, t.c]);
     history.push(before);
     if (history.length > HISTORY_MAX) history.shift();
     // phase 1: slide every old tile to where it ends up
@@ -290,8 +292,27 @@
     if (now - lastUndo < 450) return;
     lastUndo = now;
     hideOverlay();
-    const s = history.pop();
-    state = { ...s, tiles: s.tiles.map((t) => ({ id: nextId++, level: t.level, r: t.r, c: t.c, anim: "fade" })) };
+    const { to, ...s } = history.pop();
+    const slide = Array.isArray(to) && to.length === s.tiles.length;
+    const oldTiles = state.tiles;
+    state = { ...s, tiles: s.tiles.map((t) => ({ id: nextId++, level: t.level, r: t.r, c: t.c, anim: slide ? "" : "fade" })) };
+    if (slide) {
+      // the move played backwards: the tile that popped in shrinks away, merged tiles split
+      // back in two, and every tile slides back to where it was
+      const landed = new Set(to.map(([r, c]) => r * SIZE + c));
+      for (const t of oldTiles) {
+        const el = els.get(t.id);
+        if (!el) continue;
+        els.delete(t.id);
+        if (landed.has(t.r * SIZE + t.c)) { el.remove(); continue; }
+        if (el.animate) el.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.2 }], { duration: SLIDE_MS, fill: "forwards" });
+        setTimeout(() => el.remove(), SLIDE_MS);
+      }
+      for (const el of els.values()) el.remove();
+      els.clear();
+      state.tiles.forEach((t, i) => { const el = makeEl({ ...t, r: to[i][0], c: to[i][1] }); el.style.zIndex = 2; });
+      void tilesEl.offsetWidth; // let the browser see the start spots before sliding
+    }
     sync();
     setScore();
     save();
