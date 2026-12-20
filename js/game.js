@@ -28,7 +28,7 @@
     ends.forEach(([a, b], c) => {
       const flip = (h >>> c) & 1;
       ball[c] = flip ? b : a; kit[c] = flip ? a : b;
-      // the tuxedo kitten (the last fur) always holds the Sky yarn; every other colour gets one of the other four
+      // the tuxedo kitten (the last fur) always holds the Sky yarn, which every puzzle has; the rest get the other four
       fur[c] = c === TUX_YARN ? TUX : (c + (h >>> 13)) % TUX;
       // the answer's path for this colour, from the ball to the kitten
       const L = E.LETTERS[c], P = [ball[c]], seen = new Set(P);

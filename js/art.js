@@ -3,10 +3,12 @@
 window.Art = (() => {
   const OUT = '#7a4e32', BLUSH = '#ffb0c0', NOSE = '#ff8fa8', INNER = '#ffc2d0';
 
-  // one colour per yarn; Ink and Cocoa are kept light enough that the brown outline still reads
+  // one colour per yarn; Ink and Cocoa are kept light enough that the brown outline still reads.
+  // Puzzles use them in this order, so Sky comes second: every puzzle has a Sky yarn for the tuxedo kitten
+  // (Rose stays first, as Mochi's and the logo's colour)
   const YARN = [
-    ['Rose', '#ff8fb8'], ['Cherry', '#f26b6b'], ['Tangerine', '#ffa552'], ['Butter', '#ffd84d'],
-    ['Pear', '#b9d84a'], ['Clover', '#5fc26a'], ['Lagoon', '#3fc1c9'], ['Sky', '#6aa8f5'],
+    ['Rose', '#ff8fb8'], ['Sky', '#6aa8f5'], ['Cherry', '#f26b6b'], ['Tangerine', '#ffa552'],
+    ['Butter', '#ffd84d'], ['Pear', '#b9d84a'], ['Clover', '#5fc26a'], ['Lagoon', '#3fc1c9'],
     ['Ink', '#8391e6'], ['Lilac', '#b597f2'], ['Plum', '#e070d0'], ['Cocoa', '#d6a477'],
   ];
   const FURS = [
