@@ -281,9 +281,14 @@
     setScore();
     save();
   }
+  let lastUndo = 0;
   function undo() {
     finishPending();
     if (!history.length) return;
+    // a quick double tap (or a tap the phone sends twice) only undoes one move
+    const now = Date.now();
+    if (now - lastUndo < 450) return;
+    lastUndo = now;
     hideOverlay();
     const s = history.pop();
     state = { ...s, tiles: s.tiles.map((t) => ({ id: nextId++, level: t.level, r: t.r, c: t.c, anim: "fade" })) };
@@ -338,21 +343,31 @@
   }
   // master volume, tuned to the shared loudness target (see the note above)
   const VOLUME = 0.4477;
-  // phones pause (or "interrupt") audio when you leave the page; resume it, and if it
-  // won't come back, make a fresh one, on the next tap
-  function wakeAudio() {
-    if (actx && (actx.state === "closed" || actx.state === "interrupted" || actx.__stale)) { try { actx.close(); } catch (e) { /* ignore */ } actx = null; }
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    if (!actx.__out) { actx.__out = actx.createGain(); actx.__out.gain.value = VOLUME; outChain(actx, actx.__out); }
+  // Phones pause audio when you leave the page, and iPhones sometimes leave it "running"
+  // but silent. Browsers only let audio (re)start inside a real tap or key press (not a
+  // swipe), so: after the page comes back, the next tap builds a fresh audio context and
+  // plays a silent blip to unlock it.
+  let audioStale = false;
+  function makeAudio() {
+    if (actx) { try { actx.close(); } catch (e) { /* ignore */ } }
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    const b = actx.createBuffer(1, 1, 22050), src = actx.createBufferSource();
+    src.buffer = b; src.connect(actx.destination); src.start(0);
+    audioStale = false;
+  }
+  function wakeAudio(fromGesture) {
+    if (!actx || (fromGesture && (audioStale || actx.state !== "running"))) makeAudio();
     if (actx.state !== "running") actx.resume().catch(() => {});
   }
-  document.addEventListener("visibilitychange", () => { if (document.hidden && actx) actx.__stale = true; });
-  const unlock = () => { if (settings.sound) { try { wakeAudio(); } catch (e) { /* ignore */ } } };
-  ["pointerdown", "touchend", "keydown"].forEach((ev) => document.addEventListener(ev, unlock, { passive: true }));
+  document.addEventListener("visibilitychange", () => { audioStale = true; });
+  window.addEventListener("pageshow", () => { audioStale = true; });
+  const unlock = () => { if (settings.sound) { try { wakeAudio(true); } catch (e) { /* ignore */ } } };
+  // these count as a real "tap" for the browser; pointerdown and swipes don't
+  ["touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, unlock, { capture: true, passive: true }));
   function sound(kind, level) {
     if (!settings.sound) return;
     try {
-      wakeAudio();
+      wakeAudio(false);
       const t = actx.currentTime;
       const blip = (f, start, dur, type, vol) => {
         const o = actx.createOscillator(), g = actx.createGain();
