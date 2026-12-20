@@ -160,7 +160,8 @@ window.ARCADE_GAMES = [
     blurb: "Balance suns and moons on the grid.", color: "#ffe08a", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("sunmoon:v1") || {};
-      const n = s.vals(d.solved).reduce((a, l) => a + (Array.isArray(l) ? l.length : 0), 0);
+      const n = s.vals(d.solved).reduce((a, l) => a + (Array.isArray(l) ? l.length : 0), 0)
+        + s.vals(d.endless).reduce((a, c) => a + (Number(c) > 0 ? Number(c) : 0), 0); // Endless solves count too
       const times = s.vals(d.best).filter((t) => t > 0);
       return {
         stats: [n && `${n} solved`, times.length && `Fastest ${s.time(Math.min(...times))}`],
