@@ -47,6 +47,109 @@
   }
   // master volume, tuned to the shared loudness target (see the note above)
   const VOLUME = 0.5566;
+  // ---- The Sound Lab voice: a tiny copy of sound-lab js/synth.js (tone, noise, bell), so the
+  // sounds Jaime picked in the Sound Lab play here just as she heard them there. Everything goes
+  // into the game's own master volume (so volume, mute and the limiter still apply). The lab's small
+  // soft "room" (a made-up 1.4 s echo) and a 1 s noise buffer are made once per audio context and
+  // kept in a WeakMap, so the fresh context built after a phone wakes up gets its own.
+  const LAB = (function () {
+    const rooms = new WeakMap();
+    function room(c, dest) {
+      let r = rooms.get(c);
+      if (!r || r.dest !== dest) {
+        const len = Math.floor(c.sampleRate * 1.4), ir = c.createBuffer(2, len, c.sampleRate);
+        for (let ch = 0; ch < 2; ch++) {
+          const d = ir.getChannelData(ch);
+          for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
+        }
+        const verb = c.createConvolver(), soft = c.createBiquadFilter(), input = c.createGain();
+        verb.buffer = ir; soft.type = "lowpass"; soft.frequency.value = 5000;
+        input.connect(soft).connect(verb).connect(dest);
+        const noise = c.createBuffer(1, c.sampleRate, c.sampleRate), nd = noise.getChannelData(0);
+        for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+        r = { dest, input, noise };
+        rooms.set(c, r);
+      }
+      return r;
+    }
+    // soft exponential envelope on a gain node
+    function env(g, t, attack, dur, vol) {
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t + attack);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(dur, attack + 0.01));
+    }
+    // optional low-pass / high-pass between a source and its gain
+    function filters(c, node, o) {
+      let last = node;
+      if (o.lp) { const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = o.lp; f.Q.value = o.lpq || 0.5; last.connect(f); last = f; }
+      if (o.hp) { const f = c.createBiquadFilter(); f.type = "highpass"; f.frequency.value = o.hp; f.Q.value = 0.5; last.connect(f); last = f; }
+      return last;
+    }
+    // play(c, dest, fn, level, at): fn draws the sound with a voice v (v.tone / v.noise / v.bell, times
+    // in seconds from the start); level turns the whole sound up or down to match the game's loudness
+    function play(c, dest, fn, level, at) {
+      const R = room(c, dest), t0 = c.currentTime + (at || 0);
+      const dry = c.createGain(), wet = c.createGain();
+      dry.gain.value = wet.gain.value = level;
+      dry.connect(dest); wet.connect(R.input);
+      const out = (g, w) => { g.connect(dry); if (w) { const s = c.createGain(); s.gain.value = w; g.connect(s).connect(wet); } };
+      const v = {
+        tone(o) {
+          const t = t0 + (o.at || 0), dur = o.dur || 0.2, osc = c.createOscillator(), g = c.createGain();
+          osc.type = o.type || "sine";
+          osc.frequency.setValueAtTime(o.f, t);
+          if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || dur * 0.8));
+          if (o.detune) osc.detune.value = o.detune;
+          if (o.vib) { // a little wobble: [rate Hz, depth Hz]
+            const lfo = c.createOscillator(), lg = c.createGain();
+            lfo.frequency.value = o.vib[0]; lg.gain.value = o.vib[1];
+            lfo.connect(lg).connect(osc.frequency);
+            lfo.start(t); lfo.stop(t + dur + 0.05);
+          }
+          env(g, t, o.attack || 0.006, dur, o.vol || 0.1);
+          filters(c, osc, o).connect(g);
+          out(g, o.wet);
+          osc.start(t); osc.stop(t + dur + 0.05);
+        },
+        // a burst of filtered noise (swishes, pats, clicks)
+        noise(o) {
+          const t = t0 + (o.at || 0), dur = o.dur || 0.1;
+          const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+          src.buffer = R.noise;
+          src.playbackRate.value = o.rate || 1;
+          f.type = o.filter || "bandpass";
+          f.frequency.setValueAtTime(o.f || 1000, t);
+          if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || dur));
+          f.Q.value = o.q || 1;
+          env(g, t, o.attack || 0.004, dur, o.vol || 0.1);
+          src.connect(f).connect(g);
+          out(g, o.wet);
+          src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
+        },
+        // a few sine partials, each with its own fade: bells, glockenspiel, kalimba, marimba
+        bell(o) {
+          for (const [ratio, amp, decay] of o.parts) {
+            if (o.f * ratio > 16000) continue; // too high to hear, skip it
+            v.tone({ at: o.at, f: o.f * ratio, dur: decay * (o.len || 1), vol: (o.vol || 0.1) * amp, attack: o.attack || 0.003, wet: o.wet, lp: o.lp });
+          }
+        },
+      };
+      fn(v);
+    }
+    // note names (Hz), as in the lab
+    const N = {};
+    ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"].forEach((n, i) => {
+      for (let oct = 2; oct <= 8; oct++) N[n + oct] = 440 * Math.pow(2, (i - 9) / 12 + (oct - 4));
+    });
+    // the lab's instrument recipes: [frequency ratio, loudness, seconds to fade]
+    const INST = {
+      marimba: [[1, 1, 0.45], [3.93, 0.3, 0.07], [9.2, 0.06, 0.025]],
+      kalimba: [[1, 1, 0.7], [5.95, 0.22, 0.07], [3.01, 0.06, 0.12]],
+      glock: [[1, 1, 0.9], [2.76, 0.35, 0.25], [5.4, 0.15, 0.08]],
+    };
+    return { play, N, INST };
+  })();
+
   function tone(f, dur = 0.08, type = "sine", vol = 0.07, slide = 0, delay = 0) {
     if (save.muted) return;
     try {
@@ -85,12 +188,48 @@
     } catch (e) { /* no audio */ }
   }
   ["touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, wakeAudio, { capture: true, passive: true }));
+  // Jaime's Sound Lab picks. LEVEL matches each to the loudness of the beep it replaced (loudest
+  // 100 ms, ear-weighted, measured through this game's output chain).
+  const { N, INST } = LAB;
+  const LEVEL = { dig: 0.4814, sign: 0.3055, unsign: 0.7328, lose: 0.6998, win: 0.3467, stretch: 0.6095, snore: 0.7413, wiggle: 0.2884, peek: 0.7674 };
+  function lab(fn, level) {
+    if (save.muted) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (!out) { out = ac.createGain(); out.gain.value = VOLUME; outChain(ac, out); }
+      LAB.play(ac, out, fn, level);
+    } catch (e) { /* no audio */ }
+  }
   const sfx = {
-    dig: (n) => tone(420 + Math.min(n, 30) * 6, 0.08, "triangle", 0.07, 260),
-    sign: () => { tone(760, 0.05, "sine", 0.06); tone(1020, 0.06, "sine", 0.05, 0, 0.05); },
-    unsign: () => tone(600, 0.06, "sine", 0.05, 420),
-    win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.18, "triangle", 0.07, 0, i * 0.11)),
-    lose: () => { tone(330, 0.25, "triangle", 0.08, 150); tone(200, 0.3, "sine", 0.06, 120, 0.18); },
+    // a springy "pop" out of the ground (Carrot Pluck); a dig that opens a big area starts higher
+    dig: (n) => { const k = (420 + Math.min(n, 30) * 6) / 426; lab((v) => {
+      v.tone({ f: 480 * k, to: 1100 * k, glide: 0.05, dur: 0.08, vol: 0.12, attack: 0.002 });
+      v.noise({ f: 2800 * k, dur: 0.02, vol: 0.05, q: 1.5, attack: 0.001 });
+    }, LEVEL.dig); },
+    // two wooden taps pushing a little sign in (Wooden Sign)
+    sign: () => lab((v) => { v.bell({ f: N.G5, vol: 0.11, parts: INST.marimba, len: 0.35 }); v.bell({ at: 0.07, f: N.C6, vol: 0.1, parts: INST.marimba, len: 0.4 }); }, LEVEL.sign),
+    // a gentle "pop" back out of the soil (Soft Pop-Out)
+    unsign: () => lab((v) => { v.noise({ f: 2200, dur: 0.03, vol: 0.06, q: 1, attack: 0.002 }); v.tone({ f: 950, to: 620, glide: 0.05, dur: 0.07, vol: 0.06, attack: 0.002 }); }, LEVEL.unsign),
+    // a bright, sunny little bell tune (Garden Glockenspiel)
+    win: () => lab((v) => [[N.C6, 0], [N.E6, 0.1], [N.G6, 0.2], [N.C7, 0.32], [N.G6, 0.46], [N.C7, 0.56]].forEach(([f, at]) =>
+      v.bell({ at, f, vol: 0.06, parts: INST.glock, wet: 0.3 })), LEVEL.win),
+    // a sleepy, grumbly little "hrmph" (Grumpy Mole)
+    lose: () => lab((v) => {
+      v.tone({ f: 640, to: 420, glide: 0.25, dur: 0.3, vol: 0.1, type: "triangle", lp: 1600, attack: 0.02, vib: [18, 20] });
+      v.noise({ at: 0.05, f: 1200, dur: 0.2, vol: 0.04, q: 1, attack: 0.04 });
+    }, LEVEL.lose),
+    // the sleepy moles, tapped after a win: a wobbly "yaaawn" (Big Yawn), two buzzy little "zzz"
+    // snores (Tiny Snores), three bouncy thumb-piano notes (Happy Wiggle) and a cheeky pop up with a
+    // little "hi-i" (Peekaboo)
+    stretch: () => lab((v) => v.tone({ f: 780, to: 520, glide: 0.45, dur: 0.55, vol: 0.07, type: "triangle", lp: 1600, attack: 0.12, vib: [5, 8] }), LEVEL.stretch),
+    snore: () => lab((v) => [0, 0.55].forEach((at, i) =>
+      v.tone({ at, f: 520 - i * 30, to: 420, dur: 0.32, vol: 0.06, type: "triangle", lp: 1400, attack: 0.08, vib: [28, 25] })), LEVEL.snore),
+    wiggle: () => lab((v) => [N.E6, N.G6, N.E6].forEach((f, i) => v.bell({ at: i * 0.07, f, vol: 0.06, parts: INST.kalimba, len: 0.4 })), LEVEL.wiggle),
+    peek: () => lab((v) => {
+      v.tone({ f: 500, to: 1200, glide: 0.06, dur: 0.1, vol: 0.08, attack: 0.002 });
+      v.tone({ at: 0.25, f: N.E6, dur: 0.1, vol: 0.05, type: "triangle", lp: 2500, attack: 0.01 });
+      v.tone({ at: 0.36, f: N.C6, dur: 0.16, vol: 0.05, type: "triangle", lp: 2500, attack: 0.01 });
+    }, LEVEL.peek),
   };
 
   // ---------- state ----------
@@ -223,11 +362,10 @@
     b.querySelectorAll(".bubble").forEach((s) => s.remove());
     void t.offsetWidth;
     t.classList.add("r-" + kind);
-    if (kind === "stretch") { bubble(b, "yaaawn", "yawn"); tone(520, 0.45, "sine", 0.04, 300); }
-    if (kind === "snore") { bubble(b, "z", "z1"); bubble(b, "z", "z2"); bubble(b, "Z", "z3");
-      tone(150, 0.32, "triangle", 0.05, 115); tone(150, 0.32, "triangle", 0.04, 115, 0.55); }
-    if (kind === "wiggle") { bubble(b, "\u2665", "heart"); tone(950, 0.05, "sine", 0.04); tone(1150, 0.06, "sine", 0.04, 0, 0.07); }
-    if (kind === "peek") { bubble(b, "hi!", "hi"); tone(420, 0.14, "sine", 0.05, 880); tone(700, 0.12, "sine", 0.04, 330, 0.9); }
+    if (kind === "stretch") { bubble(b, "yaaawn", "yawn"); sfx.stretch(); }
+    if (kind === "snore") { bubble(b, "z", "z1"); bubble(b, "z", "z2"); bubble(b, "Z", "z3"); sfx.snore(); }
+    if (kind === "wiggle") { bubble(b, "\u2665", "heart"); sfx.wiggle(); }
+    if (kind === "peek") { bubble(b, "hi!", "hi"); sfx.peek(); }
   }
 
   function act(i, wantSign) {
