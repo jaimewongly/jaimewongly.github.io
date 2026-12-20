@@ -131,7 +131,8 @@
   function renderPickers() {
     $('sizes').innerHTML = SIZES.map((s) => `<button data-size="${s}" aria-pressed="${s === S.settings.size}">${s}×${s}</button>`).join('');
     $('diffs').innerHTML = DIFFS.map((d) => `<button data-diff="${d}" aria-pressed="${d === S.settings.diff}">${DIFF_NAME[d]}</button>`).join('');
-    $('modes').innerHTML = [['festival', 'Festival'], ['endless', '∞ Endless']].map(([m, t]) => `<button data-mode="${m}" aria-pressed="${m === S.settings.mode}">${t}</button>`).join('');
+    $('modes').innerHTML = [['festival', '🏮 Festival', '360 ready-made'], ['endless', '∞ Endless', 'A new one every time']].map(([m, t, ds]) =>
+      `<button class="pm-card${m === S.settings.mode ? ' on' : ''}" role="radio" data-mode="${m}" aria-checked="${m === S.settings.mode}"><span class="nm">${t}</span><span class="ds">${ds}</span></button>`).join('');
   }
   $('modes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.dataset.mode === S.settings.mode) return; persist(); S.settings.mode = b.dataset.mode; start(false); });
   $('sizes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; persist(); S.settings.size = +b.dataset.size; start(false); });

@@ -61,7 +61,19 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 button.primary, button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--outline); }
 button:disabled { opacity: .45; cursor: default; }
 
-.pickers { width: 100%; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.pickers { width: 100%; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+/* how to play: two equal mode cards (shared picker pattern), then labelled option rows */
+.pm-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(100%, 420px); }
+.pm-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 6px 12px; text-align: left; cursor: pointer;
+  border: 2px solid var(--surface-line); border-radius: 16px; background: rgba(28, 27, 66, .65); color: var(--text); box-shadow: none; }
+.pm-card .nm { padding-right: 22px; font-size: 16px; font-weight: 600; line-height: 1.25; }
+.pm-card .ds { font-size: 12.5px; color: var(--muted); line-height: 1.2; }
+.pm-card.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.pm-card.on .ds { color: var(--accent-text); opacity: .85; }
+.pm-card.on::after { content: "✓"; position: absolute; top: 6px; right: 8px; width: 19px; height: 19px; border-radius: 50%;
+  background: var(--accent-text); color: var(--accent); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+.optrow { display: flex; align-items: center; gap: 8px; width: min(100%, 420px); }
+.optrow .lb { flex: 0 0 70px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .seg { display: flex; gap: 4px; padding: 4px; background: rgba(28, 27, 66, .65); border: 2px solid var(--surface-line); border-radius: 999px; }
 .seg button { border: 0; box-shadow: none; background: transparent; padding: 6px 12px; font-size: 14.5px; }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
