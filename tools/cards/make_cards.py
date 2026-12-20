@@ -102,7 +102,8 @@ PORTFOLIO_ONLY = {
     "laser-defender":       ("laserdefender.png",       "#b9a6ec", "laserdefender.png"),       # purple ships
     "lets-go-fishing":      ("letsgofishing.jpg",       "#8fd0d8", "letsgofishing.jpg"),       # the lake
 }
-MASCOT = {"carrot-patch": "carrot-patch-bunny.png"}
+MASCOT = {"carrot-patch": "carrot-patch-bunny.png", "big-top-meadow": "big-top-meadow-bear.png",
+          "sock-drawer": "sock-drawer-tumble.png"}
 SCREEN_H = 0.86              # screen height as a share of the card height
 SCREEN_W = 0.90              # ...and the most width it may take
 
