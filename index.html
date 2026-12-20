@@ -18,22 +18,25 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261220e">
+  <link rel="stylesheet" href="css/house-frame.css?v=20261220f">
+  <link rel="stylesheet" href="css/style.css?v=20261220f">
 </head>
 <body>
   <div class="bg" aria-hidden="true"></div>
 
   <header class="top">
-    <button class="icon-btn" id="backBtn" aria-label="Back to all puzzles" hidden>
-      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
-    </button>
-    <h1 class="plate" id="logo">
-      <span class="plate-cup" aria-hidden="true"></span>
-      <span class="plate-text">Teacup Cryptics</span>
-    </h1>
-    <div class="top-right">
-      <button class="icon-btn" id="soundBtn" aria-label="Sound on or off"></button>
-      <button class="icon-btn" id="helpBtn" aria-label="How to play">?</button>
+    <div class="hf">
+      <div class="hf-side hf-l">
+        <button class="hf-btn" id="helpBtn" aria-label="How to play">?</button>
+        <button class="hf-btn" id="backBtn" aria-label="Back to all puzzles" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <h1 class="hf-plate" id="logo">
+        <span class="hf-name">Teacup Cryptics</span><span class="hf-tag">cosy cryptic crosswords</span>
+        <span class="hf-orn" id="plateCup" aria-hidden="true"></span>
+      </h1>
+      <div class="hf-side hf-r">
+        <button class="hf-btn" id="setBtn" aria-label="Settings"><span class="ico" data-i="gear"></span></button>
+      </div>
     </div>
   </header>
 
@@ -49,8 +52,8 @@
       </div>
       <h2 class="list-head">The puzzles</h2>
       <div id="puzzleList" class="puzzle-list"></div>
-      <button class="btn rules-btn" id="rulesBtn">📖 The house rules: clue types &amp; signal words</button>
-      <p class="more-soon">More pots brewing soon ✨</p>
+      <button class="btn rules-btn" id="rulesBtn"><span class="ico" data-i="book"></span> The house rules: clue types &amp; signal words</button>
+      <p class="more-soon">More pots brewing soon</p>
     </section>
 
     <!-- Playing -->
@@ -70,7 +73,7 @@
           </div>
           <div class="tools" id="tools">
             <div class="menu-wrap">
-              <button class="tool" id="checkBtn" aria-haspopup="true" aria-expanded="false">✓ Check</button>
+              <button class="tool" id="checkBtn" aria-haspopup="true" aria-expanded="false"><span class="ico" data-i="check"></span> Check</button>
               <div class="menu" id="checkMenu" hidden>
                 <button data-check="letter">This letter</button>
                 <button data-check="word">This word</button>
@@ -78,21 +81,21 @@
               </div>
             </div>
             <div class="menu-wrap">
-              <button class="tool" id="revealBtn" aria-haspopup="true" aria-expanded="false">👀 Reveal</button>
+              <button class="tool" id="revealBtn" aria-haspopup="true" aria-expanded="false"><span class="ico" data-i="eye"></span> Reveal</button>
               <div class="menu" id="revealMenu" hidden>
                 <button data-reveal="letter">This letter</button>
                 <button data-reveal="word">This word</button>
               </div>
             </div>
             <div class="menu-wrap">
-              <button class="tool" id="hintBtn" aria-haspopup="true" aria-expanded="false">💡 Hint</button>
+              <button class="tool" id="hintBtn" aria-haspopup="true" aria-expanded="false"><span class="ico" data-i="bulb"></span> Hint</button>
               <div class="menu menu-right" id="hintMenu" hidden>
                 <button data-hint="def">Show the definition</button>
                 <button data-hint="type">Name the clue type</button>
                 <button data-hint="letter">Reveal this square</button>
               </div>
             </div>
-            <button class="tool tool-main" id="explainBtn" disabled>🦉 Explain</button>
+            <button class="tool tool-main" id="explainBtn" disabled><span class="ico" data-i="owl"></span> Explain</button>
           </div>
           <p class="hint-line" id="hintLine"></p>
         </div>
@@ -144,8 +147,8 @@
         <li><b class="k-ind">A signal word</b> tells you what to do with the rest: <i>mixed up</i> means rearrange the letters.</li>
         <li>Here, <b>LISTEN</b> mixed up gives <b>SILENT</b>, which means <i>quiet</i>.</li>
         <li>Tap a square or a clue, then type. Tap the same square again to switch between Across and Down.</li>
-        <li>Stuck? <b>💡 Hint</b> can show the definition, name the clue type or reveal one square. <b>Check</b> and <b>Reveal</b> are there too.</li>
-        <li>Solve a clue (or reveal it) and <b>🦉 Explain</b> walks you through it.</li>
+        <li>Stuck? <b><span class="ico" data-i="bulb"></span> Hint</b> can show the definition, name the clue type or reveal one square. <b>Check</b> and <b>Reveal</b> are there too.</li>
+        <li>Solve a clue (or reveal it) and <b><span class="ico" data-i="owl"></span> Explain</b> walks you through it.</li>
       </ul>
       <button class="btn btn-main" id="helpOk">Let's brew!</button>
     </div>
@@ -159,6 +162,20 @@
       <p class="rules-intro">Every clue in every puzzle follows these. Each signal word belongs to one clue type only.</p>
       <div id="rulesBody"></div>
       <button class="btn btn-main" id="rulesOk">Close</button>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div class="sheet-back" id="setBack" hidden>
+    <div class="sheet sheet-small" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+      <button class="sheet-x" id="setX" aria-label="Close">×</button>
+      <h2 id="setTitle">Settings</h2>
+      <div class="set-list">
+        <button class="set-row" id="soundBtn" role="switch" aria-checked="true"><span class="ico-slot" id="soundIco"></span><span class="set-label">Sound</span><span class="switch" aria-hidden="true"><span></span></span></button>
+        <button class="set-row" id="setHelp"><span class="ico-slot">?</span><span class="set-label">How to play</span></button>
+        <button class="set-row" id="setRules"><span class="ico-slot"><span class="ico" data-i="book"></span></span><span class="set-label">The house rules</span></button>
+      </div>
+      <button class="btn btn-main" id="setOk">Done</button>
     </div>
   </div>
 
@@ -177,11 +194,12 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <div class="wake" id="wake" hidden>🔈 Tap anywhere for sound</div>
+  <div class="wake" id="wake" hidden><span class="ico" data-i="sound"></span> Tap anywhere for sound</div>
   <div class="steam-burst" id="burst" aria-hidden="true"></div>
 
-  <script src="js/puzzles.js?v=20261220e"></script>
-  <script src="js/art.js?v=20261220e"></script>
-  <script src="js/game.js?v=20261220e"></script>
+  <script src="js/icons.js?v=20261220f"></script>
+  <script src="js/puzzles.js?v=20261220f"></script>
+  <script src="js/art.js?v=20261220f"></script>
+  <script src="js/game.js?v=20261220f"></script>
 </body>
 </html>

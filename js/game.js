@@ -138,10 +138,8 @@
     win: () => [523, 659, 784, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.11, 0.3, "triangle", 0.11)),
   };
   function drawSoundBtn() {
-    $("soundBtn").innerHTML = soundOn
-      ? '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>'
-      : '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
-    $("soundBtn").setAttribute("aria-pressed", String(soundOn));
+    $("soundIco").innerHTML = soundOn ? ICON.sound : ICON.mute;
+    $("soundBtn").setAttribute("aria-checked", String(soundOn));
   }
 
   /* ---------------- toast ---------------- */
@@ -202,7 +200,7 @@
   function showPicker() {
     if (M) persist();
     M = null; timerStart = 0;
-    $("play").hidden = true; $("picker").hidden = false; $("backBtn").hidden = true;
+    $("play").hidden = true; $("picker").hidden = false; $("backBtn").hidden = true; $("helpBtn").hidden = false;
     document.body.classList.remove("playing");
     drawPicker();
     window.scrollTo(0, 0);
@@ -235,7 +233,7 @@
     S = getState(M.raw.id);
     S.L = S.L || {}; S.rv = S.rv || []; S.w = S.w || [];
     for (const k in hintLevel) delete hintLevel[k];
-    $("picker").hidden = true; $("play").hidden = false; $("backBtn").hidden = false;
+    $("picker").hidden = true; $("play").hidden = false; $("backBtn").hidden = false; $("helpBtn").hidden = true;
     document.body.classList.add("playing");
     buildGrid(); buildLists();
     // start at the first unsolved clue
@@ -244,7 +242,7 @@
     timerStart = S.done ? 0 : Date.now();
     layout(); render();
     window.scrollTo(0, 0);
-    if (S.done) setHint(`Solved! Tap any clue and press <b>🦉 Explain</b> to see how it works.`, true);
+    if (S.done) setHint(`Solved! Tap any clue and press <b class="ib">${ICON.owl} Explain</b> to see how it works.`, true);
   }
 
   /* ---------------- grid ---------------- */
@@ -444,10 +442,10 @@
   const touchy = matchMedia("(pointer: coarse)").matches || "ontouchstart" in window;
   if (touchy) document.body.classList.add("has-kb");
   function buildKeyboard() {
-    const rows = ["QWERTYUIOP", "ASDFGHJKL", "⇅ZXCVBNM⌫"];
+    const rows = ["QWERTYUIOP", "ASDFGHJKL", "^ZXCVBNM<"];
     $("keyboard").innerHTML = rows.map((row) => `<div class="kb-row">${[...row].map((k) => {
-      if (k === "⇅") return `<button class="key wide" data-k="dir" aria-label="Switch across and down">⇅</button>`;
-      if (k === "⌫") return `<button class="key wide" data-k="back" aria-label="Delete">⌫</button>`;
+      if (k === "^") return `<button class="key wide" data-k="dir" aria-label="Switch across and down">${ICON.swap}</button>`;
+      if (k === "<") return `<button class="key wide" data-k="back" aria-label="Delete">${ICON.del}</button>`;
       return `<button class="key" data-k="${k}">${k}</button>`;
     }).join("")}</div>`).join("");
     // pointerdown keeps typing snappy on phones; the click that follows is ignored
@@ -510,7 +508,7 @@
   function solvedNote(msg) {
     if (!localStorage.getItem(TIP_KEY)) {
       localStorage.setItem(TIP_KEY, "1");
-      setHint(`${msg} Tap <b>🦉 Explain</b> to see how it works.`);
+      setHint(`${msg} Tap <b class="ib">${ICON.owl} Explain</b> to see how it works.`);
     } else setHint(msg, true);
   }
 
@@ -557,7 +555,7 @@
       if (S.L[cur] === M.sol[cur]) { setHint("That square is already right! Pick an empty or wrong square."); return; }
       return doReveal("letter");
     }
-    if (isSolved(e)) { setHint(`Already solved! <b>🦉 Explain</b> shows how it works.`); return; }
+    if (isSolved(e)) { setHint(`Already solved! <b class="ib">${ICON.owl} Explain</b> shows how it works.`); return; }
     hintLevel[e.key] = Object.assign(hintLevel[e.key] || {}, { [k]: true });
     sfx.reveal();
     render(); setHint(k === "def" ? defText(e) : typeText(e));
@@ -573,7 +571,7 @@
     "Signal words belong to one clue type only: “mixed up” always means an anagram.",
     "Small words like “point” or “love” are often single letters: E, or O.",
     "Tap the same square twice to switch between Across and Down.",
-    "💡 Hint can show the definition, name the clue type, or reveal one square.",
+    "Hint can show the definition, name the clue type, or reveal one square.",
   ];
   function showClueHint() {
     const e = curEntry();
@@ -603,7 +601,7 @@
     if (links.length) steps.push(`${links.map((w) => `“${esc(w)}”`).join(", ")} ${links.length > 1 ? "are" : "is"} just a link, gluing the sentence together.`);
     $("exSteps").innerHTML = steps.map((s) => `<li>${s.replace(/“([^”]*)”/g, "“<b>$1</b>”")}</li>`).join("");
     $("exNote").hidden = !e.note;
-    $("exNote").textContent = e.note ? "💡 " + e.note : "";
+    $("exNote").innerHTML = e.note ? `<span class="ib">${ICON.bulb}</span> ${esc(e.note)}` : "";
     openSheet("explainBack");
   }
   $("explainBtn").addEventListener("click", () => openExplain(curEntry()));
@@ -690,7 +688,7 @@
     $("winTitle").textContent = "Pot finished!";
     $("winText").textContent = `You solved “${M.raw.title}” in ${m ? `${m} min ` : ""}${s} sec` + (rv ? `, with ${rv} revealed letter${rv === 1 ? "" : "s"}.` : ", all by yourself!");
     $("winNext").textContent = idx < MODELS.length - 1 ? "Next puzzle" : "All puzzles";
-    setHint(`Solved! Tap any clue and press <b>🦉 Explain</b> to see how it works.`, true);
+    setHint(`Solved! Tap any clue and press <b class="ib">${ICON.owl} Explain</b> to see how it works.`, true);
     $("toast").classList.remove("show");
     setTimeout(() => openSheet("winBack"), reduced ? 100 : 700);
   }
@@ -731,7 +729,18 @@
 
   /* ---------------- start ---------------- */
   $("helloOwl").innerHTML = window.ART.owl("cup");
-  document.querySelector(".plate-cup").innerHTML = window.ART.cup(28);
+  // the header's one gentle ornament: a teacup with steam rising off it
+  $("plateCup").innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true">
+      <g class="steam"><path class="s1" d="M14 12c-2-2 2-3 0-6"/><path class="s2" d="M20 12c-2-2 2-3 0-6"/><path class="s3" d="M26 12c-2-2 2-3 0-6"/></g>
+      <path d="M6 35 C 12 38 28 38 34 35" fill="none" stroke="#7a4e32" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M29 19 C 36 19 36 29 28 29" fill="none" stroke="#7a4e32" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M8 15 L30 15 C 30 27 26 33 19 33 C 12 33 8 27 8 15 Z" fill="#f7b2cc" stroke="#7a4e32" stroke-width="2.6" stroke-linejoin="round"/>
+    </svg>`;
+  window.fillIcons();
+  $("setBtn").addEventListener("click", () => openSheet("setBack"));
+  ["setX", "setOk"].forEach((id) => $(id).addEventListener("click", () => closeSheet("setBack")));
+  $("setHelp").addEventListener("click", () => { closeSheet("setBack"); openHelp(); });
+  $("setRules").addEventListener("click", () => { closeSheet("setBack"); openRules(); });
   $("logo").addEventListener("click", () => { if (M) showPicker(); });
   $("backBtn").addEventListener("click", showPicker);
   $("soundBtn").addEventListener("click", () => {
