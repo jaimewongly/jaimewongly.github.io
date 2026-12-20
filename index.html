@@ -17,17 +17,27 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=5">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='4' y='8' width='32' height='26' rx='5' fill='%23ffd3dc' stroke='%237a4e32' stroke-width='3'/%3E%3Cpath d='M20 8 V34 M4 21 H36' stroke='%23ff9fb2' stroke-width='3'/%3E%3C/svg%3E">
 </head>
 <body>
   <div class="airmail" aria-hidden="true"></div>
   <header class="top">
+    <div class="hbtns l">
+      <button class="btn round hb" id="help-btn" aria-label="How to play">?</button>
+    </div>
     <h1 class="titlebox"><span class="name">Parcel Post</span><span class="tag">a Shikaku logic puzzle</span></h1>
+    <div class="hbtns r">
+      <button class="btn round hb" id="sound-btn" aria-label="Sound on" aria-pressed="true"></button>
+      <button class="btn round hb" id="settings-btn" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
   </header>
 
   <div id="app">
     <!-- how to play: three equal choices, then the options they use, each labelled -->
+    <div class="side">
     <div class="pm-modes" id="modes" role="radiogroup" aria-label="How do you want to play?"></div>
     <div class="optrow" id="size-row"><span class="lb" id="size-lbl">Size</span><nav class="tabs" id="sizes" aria-labelledby="size-lbl"></nav></div>
     <div class="optrow" id="diff-row"><span class="lb" id="diff-lbl">Difficulty</span><nav class="tabs small" id="diffs" aria-labelledby="diff-lbl"></nav></div>
@@ -36,6 +46,7 @@
       <div class="pill timer" id="timer" aria-label="Time">⏱ 0:00</div>
       <div class="pill" id="best-pill"><span class="lbl">best</span> <b id="best">–</b></div>
       <div class="pill" id="num-pill"><span class="lbl" id="num-lbl">sheet</span> <b id="num">1</b></div>
+    </div>
     </div>
 
     <main class="board-wrap" id="board-wrap">
@@ -52,11 +63,6 @@
       <button class="btn" id="undo-btn"><span aria-hidden="true">↶</span> Undo</button>
       <button class="btn" id="restart-btn">Restart</button>
       <button class="btn" id="new-btn">New sheet</button>
-      <button class="btn round" id="help-btn" aria-label="How to play">?</button>
-      <button class="btn round" id="sound-btn" aria-label="Sound on" aria-pressed="true"></button>
-      <button class="btn round" id="settings-btn" aria-label="Settings">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-      </button>
     </div>
 
     <footer class="foot" id="foot">
@@ -110,6 +116,6 @@
   <script src="js/art.js?v=3"></script>
   <script src="js/gen.js?v=1"></script>
   <script src="js/sound.js?v=20261220s"></script>
-  <script src="js/game.js?v=3"></script>
+  <script src="js/game.js?v=4"></script>
 </body>
 </html>

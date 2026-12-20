@@ -9,7 +9,7 @@ html, body { margin: 0; }
 body {
   font-family: "Fredoka", "Trebuchet MS", "Segoe UI", sans-serif; color: var(--ink);
   background-color: #fdf3e6;
-  background-image: radial-gradient(#f1dfc8 1.2px, transparent 1.3px); background-size: 18px 18px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22300%22 viewBox=%220 0 300 300%22%3E%3Cg fill=%22none%22 stroke=%22%23ecd6ba%22 stroke-width=%222.5%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22%3E%3Cg transform=%22translate(34,48) rotate(-11)%22%3E%3Crect width=%2270%22 height=%2246%22 rx=%226%22 fill=%22%23fbebd9%22/%3E%3Cpath d=%22M3,4 L35,27 L67,4%22/%3E%3Cpath d=%22M27,25 c-4,-5 3,-8 5,-3 c1,-5 9,-3 5,2 l-5,5 z%22 fill=%22%23f8dcd8%22 stroke=%22none%22/%3E%3C/g%3E%3Cg transform=%22translate(190,26) rotate(9)%22%3E%3Crect width=%2244%22 height=%2252%22 rx=%223%22 fill=%22%23f9e4e2%22 stroke-dasharray=%223.5 3.5%22/%3E%3Crect x=%227%22 y=%227%22 width=%2230%22 height=%2238%22 rx=%223%22 fill=%22%23fdf0ea%22/%3E%3Cpath d=%22M22,35 C12,28 11,20 16,18 C19,17 21,19 22,21 C23,19 25,17 28,18 C33,20 32,28 22,35 Z%22 fill=%22%23f6cfd0%22 stroke=%22none%22/%3E%3C/g%3E%3Cg transform=%22translate(150,176) rotate(-6)%22%3E%3Crect width=%2266%22 height=%2246%22 rx=%225%22 fill=%22%23f6e6cf%22/%3E%3Cpath d=%22M33,1.5 V44.5 M1.5,23 H64.5%22 stroke=%22%23f0cdc9%22 stroke-width=%223%22/%3E%3Cpath d=%22M33,1 C26,-9 16,-7 20,-1 C22,2 28,2 33,1 C38,-9 48,-7 46,-1 C44,2 38,2 33,1 Z%22 fill=%22%23f8dcd8%22 stroke=%22%23f0cdc9%22 stroke-width=%222%22/%3E%3C/g%3E%3Cg transform=%22translate(236,214) rotate(-35)%22%3E%3Crect width=%2240%22 height=%229%22 rx=%221.5%22 fill=%22%23f8ebc6%22/%3E%3Cpath d=%22M40,0 L50,4.5 L40,9 Z%22 fill=%22%23f6e3cc%22/%3E%3Crect x=%22-7%22 width=%228%22 height=%229%22 rx=%222%22 fill=%22%23f6dcd6%22/%3E%3C/g%3E%3Cg transform=%22translate(44,196) rotate(8)%22%3E%3Crect width=%2258%22 height=%2238%22 rx=%226%22 fill=%22%23ebf0f6%22 stroke=%22%23dfe4ea%22/%3E%3Cpath d=%22M3,4 L29,22 L55,4%22 stroke=%22%23dfe4ea%22/%3E%3C/g%3E%3Cpath d=%22M250,128 c-5,-6 3,-11 7,-4 c3,-7 12,-3 7,4 l-7,7 z%22 fill=%22%23f6dcd6%22 stroke=%22none%22/%3E%3Cpath d=%22M118,128 l4,-8 l4,8 l8,1 l-6,5 l2,8 l-8,-4 l-8,4 l2,-8 l-6,-5 z%22 fill=%22%23f8ebc6%22 stroke=%22none%22/%3E%3Cpath d=%22M120,262 l6,-6 M132,262 l6,-6 M144,262 l6,-6%22 stroke=%22%23f0d3d6%22 stroke-width=%223%22/%3E%3C/g%3E%3C/svg%3E"), radial-gradient(#f1dfc8 1.2px, transparent 1.3px); background-size: 300px 300px, 18px 18px;
   min-height: 100vh; min-height: 100dvh; overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
 }
@@ -202,4 +202,42 @@ button { font: inherit; color: inherit; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- look pass: header buttons, Mabel's speech bubble, the wide-screen desk ---------- */
+.top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; max-width: 760px; margin: 0 auto; padding: 10px 10px 2px; }
+.hbtns { display: flex; gap: 8px; }
+.hbtns.r { justify-content: flex-end; }
+.btn.round.hb { width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 19px; font-weight: 600; }
+.btn.round.hb svg { width: 23px; height: 23px; }
+.side { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+.controls .btn { min-height: 42px; padding: 6px 16px; }
+.foot { justify-content: center; align-items: center; }
+.hint { position: relative; margin: 0; background: var(--cream); border: 2.5px solid var(--o); border-radius: 14px; padding: 7px 12px; box-shadow: 0 3px 0 var(--shadow); max-width: 420px; color: var(--ink); }
+.hint::before { content: ""; position: absolute; left: -9px; top: 50%; margin-top: -7px; width: 12px; height: 12px; background: var(--cream); border-left: 2.5px solid var(--o); border-bottom: 2.5px solid var(--o); transform: rotate(45deg); }
+.hint.oops { background: #ffeef0; } .hint.oops::before { background: #ffeef0; }
+.hint.yay { background: #e3f5ea; } .hint.yay::before { background: #e3f5ea; }
+@media (min-width: 900px) and (min-height: 620px) {
+  .top { max-width: 1120px; }
+  #app { max-width: 1120px; display: grid; grid-template-columns: 320px auto; grid-template-areas: "side board" "foot board" ". ctrl"; grid-template-rows: auto 1fr auto; column-gap: 40px; row-gap: 10px; justify-content: center; align-items: start; padding-top: 10px; }
+  .side { grid-area: side; align-items: stretch; gap: 12px; background: rgba(255,250,243,.82); border: 2.5px solid var(--line); border-radius: 20px; padding: 14px; }
+  .side .pm-modes, .side .optrow { width: 100%; }
+  .side .optrow { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .side .optrow .lb { flex: none; }
+  .side .pm-modes { gap: 6px; }
+  .side .pm-card { padding: 6px 8px; }
+  .side .pm-card .nm { font-size: 14.5px; }
+  .side .status { justify-content: flex-start; }
+  .board-wrap { grid-area: board; margin: 0; }
+  .controls { grid-area: ctrl; }
+  .foot { grid-area: foot; flex-direction: column-reverse; align-items: flex-start; gap: 4px; padding: 6px 0 0 14px; }
+  .mabel-btn { width: 104px; height: 130px; }
+  .hint { max-width: 280px; font-size: 15.5px; }
+  .hint::before { left: 34px; top: auto; bottom: -8px; margin: 0; transform: rotate(-45deg); }
+}
+@media (max-width: 480px) {
+  .btn.round.hb { width: 40px; height: 40px; font-size: 17px; }
+  .controls .btn { font-size: 15.5px; padding: 6px 14px; }
+  .controls { gap: 8px; }
+  .hint { font-size: 13.5px; padding: 6px 10px; }
 }

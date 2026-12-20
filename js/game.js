@@ -130,10 +130,12 @@
 
   // ---------- layout ----------
   function layout() {
-    const W = Math.min(document.documentElement.clientWidth - 20, 620);
-    const H = window.innerHeight - 310; // room for the title, tabs, buttons and Mabel
+    // wide screens: the picker and Mabel sit to the left, and the sheet takes most of the height
+    const wide = window.matchMedia("(min-width: 900px) and (min-height: 620px)").matches;
+    const W = wide ? Math.min(document.documentElement.clientWidth - 320 - 40 - 60, 760) : Math.min(document.documentElement.clientWidth - 20, 620);
+    const H = wide ? window.innerHeight - 190 : window.innerHeight - 310; // room for the title, buttons (and on phones, the tabs and Mabel)
     const fit = Math.floor((Math.min(W, Math.max(H, 280)) - 2 * 8) / n);
-    cs = Math.max(24, Math.min(64, fit));
+    cs = Math.max(24, Math.min(wide ? 112 : document.documentElement.clientWidth >= 600 ? 96 : 64, fit));
     pad = cs < 34 ? 6 : 8;
   }
 
