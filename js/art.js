@@ -26,7 +26,21 @@ window.ART = (() => {
   function sock(cx, cy, size, o = {}) {
     const pr = o.pair || PAIRS[0], c = id("sk"), sc = size / 40;
     let pat = "";
-    if (pr.pat === "stripes") pat = `<path d="M8 23 H42 V26 H8 Z M8 29 H42 V32 H8 Z" fill="${pr.k}"/>`;
+    const k2 = pr.k2 || pr.k, star = (x, y, r) => { let d = ""; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; d += (i ? "L" : "M") + (x + q * Math.cos(a)).toFixed(2) + " " + (y + q * Math.sin(a)).toFixed(2); } return d + "Z"; };
+    // Newer patterns (the sock catalogue). They stay below the face (y > 22) so every sock keeps its smile.
+    if (pr.pat === "argyle") pat = [15, 23, 31].map((x) => `<path d="M${x} 24 L${x + 4} 30 L${x} 36 L${x - 4} 30 Z" fill="${pr.k}"/>`).join("") + `<path d="M9 24 L21 38 M17 24 L29 38 M25 24 L37 38 M21 24 L9 38 M29 24 L17 38 M37 24 L25 38" stroke="${k2}" stroke-width="0.9"/>`;
+    else if (pr.pat === "stars") pat = `<path d="${star(16, 28.5, 3.2)}${star(26, 33, 3.2)}${star(33.5, 28.6, 2.2)}${star(23, 24.6, 1.8)}" fill="${pr.k}"/>`;
+    else if (pr.pat === "paws") pat = [[17, 31], [30, 32]].map(([x, y]) => `<ellipse cx="${x}" cy="${y + 1.4}" rx="2.6" ry="2.1" fill="${pr.k}"/><circle cx="${x - 2.4}" cy="${y - 1.9}" r="1.05" fill="${pr.k}"/><circle cx="${x}" cy="${y - 2.8}" r="1.05" fill="${pr.k}"/><circle cx="${x + 2.4}" cy="${y - 1.9}" r="1.05" fill="${pr.k}"/>`).join("");
+    else if (pr.pat === "berries") pat = [[16.5, 29], [29, 32.4]].map(([x, y]) => `<path d="M${x} ${y - 2.6} C${x + 3.6} ${y - 2.8} ${x + 3.4} ${y + 1.4} ${x} ${y + 4} C${x - 3.4} ${y + 1.4} ${x - 3.6} ${y - 2.8} ${x} ${y - 2.6} Z" fill="${pr.k}"/><path d="M${x - 2} ${y - 3} L${x} ${y - 1.6} L${x + 2} ${y - 3} L${x} ${y - 4.2} Z" fill="${k2}"/><circle cx="${x - 1}" cy="${y}" r=".45" fill="#fff6ec"/><circle cx="${x + 1.1}" cy="${y + 1}" r=".45" fill="#fff6ec"/><circle cx="${x}" cy="${y + 2.4}" r=".45" fill="#fff6ec"/>`).join("");
+    else if (pr.pat === "pinstripes") pat = `<path d="M8 23.5 H42 M8 27 H42 M8 30.5 H42 M8 34 H42" stroke="${pr.k}" stroke-width="1.2"/>`;
+    else if (pr.pat === "gingham") pat = `<g fill="${pr.k}" opacity=".55"><path d="M8 23 H42 V25.6 H8 Z M8 28.2 H42 V30.8 H8 Z M8 33.4 H42 V36 H8 Z"/><path d="M12 22 H14.6 V40 H12 Z M17.2 22 H19.8 V40 H17.2 Z M22.4 22 H25 V40 H22.4 Z M27.6 22 H30.2 V40 H27.6 Z M32.8 22 H35.4 V40 H32.8 Z"/></g>`;
+    else if (pr.pat === "daisies") pat = [[17, 29.5], [29.5, 32.5]].map(([x, y]) => [0, 72, 144, 216, 288].map((a) => `<circle cx="${(x + 2.1 * Math.cos(a * Math.PI / 180)).toFixed(2)}" cy="${(y + 2.1 * Math.sin(a * Math.PI / 180)).toFixed(2)}" r="1.45" fill="${pr.k}"/>`).join("") + `<circle cx="${x}" cy="${y}" r="1.15" fill="${k2}"/>`).join("");
+    else if (pr.pat === "zigzag") pat = `<path d="M8 26 L12 23.5 L16 26 L20 23.5 L24 26 L28 23.5 L32 26 L36 23.5 L40 26 M8 33 L12 30.5 L16 33 L20 30.5 L24 33 L28 30.5 L32 33 L36 30.5 L40 33" fill="none" stroke="${pr.k}" stroke-width="1.9" stroke-linejoin="round"/>`;
+    else if (pr.pat === "lemons") pat = [[16.5, 29.5], [29.5, 32.5]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.2" fill="${pr.k}"/><circle cx="${x}" cy="${y}" r="2.2" fill="${k2}"/><path d="M${x} ${y - 2.2} V${y + 2.2} M${x - 1.9} ${y - 1.1} L${x + 1.9} ${y + 1.1} M${x - 1.9} ${y + 1.1} L${x + 1.9} ${y - 1.1}" stroke="${pr.k}" stroke-width=".6"/>`).join("");
+    else if (pr.pat === "rainbow") pat = (pr.ks || [pr.k]).map((c, i) => `<path d="M8 ${23 + i * 4} H42 V${25.6 + i * 4} H8 Z" fill="${c}"/>`).join("");
+    else if (pr.pat === "clouds") pat = [[17, 30], [30, 33]].map(([x, y]) => `<path d="M${x - 4} ${y + 1.6} C${x - 5.4} ${y + 1.6} ${x - 5.4} ${y - 1} ${x - 3.6} ${y - 0.8} C${x - 3.2} ${y - 3} ${x - 0.4} ${y - 3.4} ${x + 0.6} ${y - 1.6} C${x + 2.4} ${y - 2.6} ${x + 4.6} ${y - 1} ${x + 4} ${y + 0.4} C${x + 5.2} ${y + 0.6} ${x + 5} ${y + 1.6} ${x + 3.8} ${y + 1.6} Z" fill="${pr.k}"/>`).join("");
+    else if (pr.pat === "bigheart") pat = `<path d="M24 37 c-6 -4.6 -8.6 -7.6 -5.4 -10.4 c2.2 -1.8 4.2 -.4 5.4 1.2 c1.2 -1.6 3.2 -3 5.4 -1.2 c3.2 2.8 .6 5.8 -5.4 10.4 Z" fill="${pr.k}"/>`;
+    else if (pr.pat === "stripes") pat = `<path d="M8 23 H42 V26 H8 Z M8 29 H42 V32 H8 Z" fill="${pr.k}"/>`;
     else if (pr.pat === "dots") pat = `<circle cx="15" cy="27" r="1.9" fill="${pr.k}"/><circle cx="22" cy="32.5" r="1.9" fill="${pr.k}"/><circle cx="31" cy="32" r="1.9" fill="${pr.k}"/><circle cx="25" cy="25" r="1.6" fill="${pr.k}"/>`;
     else if (pr.pat === "hearts") pat = `<path d="M17 30 c-2 -2 -3 -3.4 -1.6 -4.6 c1 -.8 1.6 0 1.6 .5 c0 -.5 .6 -1.3 1.6 -.5 c1.4 1.2 .4 2.6 -1.6 4.6 Z M28.5 33.5 c-2 -2 -3 -3.4 -1.6 -4.6 c1 -.8 1.6 0 1.6 .5 c0 -.5 .6 -1.3 1.6 -.5 c1.4 1.2 .4 2.6 -1.6 4.6 Z" fill="${pr.k}"/>`;
     const mood = o.mood || "idle";
@@ -41,7 +55,7 @@ window.ART = (() => {
     // the face stays un-mirrored so the eyes read the same both ways
     const body = `<g transform="${flip}"><clipPath id="${c}"><path d="${SOCK}"/></clipPath>
       <path d="${SOCK}" fill="${pr.c}"/>
-      <g clip-path="url(#${c})">${pat}<path d="M8 2 H42 V10 H8 Z" fill="${pr.k}"/><path d="M33 25 C38 26 40 29 40 32 C40 36 36 38 31 38 H29 C32 35 33 30 33 25 Z" fill="${pr.k}"/></g>
+      <g clip-path="url(#${c})">${pat}<path d="M8 2 H42 V10 H8 Z" fill="${pr.cu || pr.k}"/>${pr.he ? `<path d="M8 30 C13 29.6 17 32 17.6 38 H8 Z" fill="${pr.he}"/>` : ""}<path d="M33 25 C38 26 40 29 40 32 C40 36 36 38 31 38 H29 C32 35 33 30 33 25 Z" fill="${pr.he || pr.cu || pr.k}"/></g>
       <path d="${SOCK}" fill="none" ${s(2.2)}/><path d="M12 10 H29" fill="none" ${s(1.6)}/></g>`;
     return `<g transform="translate(${cx - size / 2} ${cy - size / 2}) scale(${sc}) ${tilt}">${body}<g transform="${o.flip ? "translate(1 0)" : ""}">${face}</g></g>`;
   }
