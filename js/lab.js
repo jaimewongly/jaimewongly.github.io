@@ -37,7 +37,27 @@
   const key = (g, ev) => g.id + "/" + ev.id;
   const isHeart = (g, ev, c) => (hearts[key(g, ev)] || []).includes(c.id);
   const LEVELS = window.SL_LEVELS || {};
-  const gainOf = (g, ev, c) => { const db = LEVELS[key(g, ev) + "/" + c.id]; return db == null ? 1 : Math.pow(10, db / 20); };
+  const gainOf = (g, ev, c) => { const db = LEVELS[c.levelKey || key(g, ev) + "/" + c.id]; return db == null ? 1 : Math.pow(10, db / 20); };
+
+  // picks that are now in the games (js/decided.js): each such event shows only its chosen sound
+  function applyDecided() {
+    const D = window.SL_DECIDED || {}, house = games.find((x) => x.id === "house");
+    for (const k in D) {
+      const [gid, eid] = k.split("/"), pick = D[k];
+      const g = games.find((x) => x.id === gid), ev = g && g.events.find((e) => e.id === eid);
+      if (!ev) { console.warn("Sound Lab: no event " + k); continue; }
+      let c = null;
+      if (pick === "none") c = { id: "none", name: "No sound", desc: "Taken out: another sound covers this moment", play: () => {} };
+      else if (pick.indexOf("house:") === 0) {
+        const id = pick.slice(6), hev = house && house.events.find((e) => e.candidates.some((x) => x.id === id));
+        const hc = hev && hev.candidates.find((x) => x.id === id);
+        if (hc) c = Object.assign({}, hc, { name: hc.name + " 🏠", desc: "The House sound: " + hc.desc, levelKey: "house/" + hev.id + "/" + id });
+      } else c = ev.candidates.find((x) => x.id === pick);
+      if (!c) { console.warn("Sound Lab: no sound " + k + " = " + pick); continue; }
+      ev.decided = true;
+      ev.candidates = [c];
+    }
+  }
 
   function toggleHeart(g, ev, c) {
     const k = key(g, ev), list = hearts[k] || [];
@@ -211,6 +231,7 @@
 
   function render() {
     const nav = $("game-nav"), box = $("games");
+    applyDecided();
     HOUSE_OF = {};
     const H = window.SL_HOUSE || {};
     for (const id in H) for (const k of H[id]) HOUSE_OF[k] = id;
