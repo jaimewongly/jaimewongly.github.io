@@ -46,16 +46,51 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes wave-l { 0%,100% { transform: rotate(0) } 50% { transform: rotate(-14deg) } }
 @keyframes wave-r { 0%,100% { transform: rotate(0) } 50% { transform: rotate(12deg) } }
 
+/* mode cards: equal, side by side; picking one only switches the panel below */
+.ask { margin: 0 4px 6px; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+.pm-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 4px; }
+.pm-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 9px 12px 8px; text-align: left;
+  border: 2.5px solid #cfe9ee; border-radius: 18px; background: rgba(255,255,255,.92); color: var(--ink); font-family: inherit; cursor: pointer;
+  box-shadow: 0 3px 0 #e5d6b8; transition: transform .12s; }
+.pm-card:hover { transform: translateY(-2px); }
+.pm-card .nm { padding-right: 26px; font-size: 18px; font-weight: 600; }
+.pm-card .ds { font-size: 13px; color: var(--ink-soft); line-height: 1.2; }
+.pm-card .st { font-size: 12.5px; font-weight: 600; color: var(--sea-deep); margin-top: 4px; }
+.pm-card.on { background: var(--sea-2); border-color: var(--sea-deep); box-shadow: 0 3px 0 var(--sea-deep); }
+.pm-card.on .nm, .pm-card.on .ds, .pm-card.on .st { color: #fff; }
+.pm-card.on::after { content: "✓"; position: absolute; top: 7px; right: 9px; width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; color: var(--sea-deep); font-size: 14px; font-weight: 700; display: grid; place-items: center; }
+/* the option both modes use, labelled */
+.optrow { display: flex; align-items: center; gap: 8px; margin: 12px 4px 0; }
+.optrow .lb { flex: 0 0 72px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); }
+.optrow .tabs { margin: 0; justify-content: flex-start; gap: 6px; }
+.optrow .tab { padding: 6px 15px; font-size: 16px; }
+/* the chosen mode's own panel, with its own heading */
+.panel { flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 12px 4px 0; padding: 10px 8px 0; border-radius: 22px;
+  background: rgba(255,255,255,.45); border: 2.5px solid #cfe9ee; }
+.panel-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 6px 8px; font-size: 18px; font-weight: 600; }
+.panel-h .cnt { font-size: 14px; font-weight: 500; color: var(--ink-soft); }
+.panel.short { flex: none; margin-bottom: auto; }
+.endless-panel { padding: 0 4px 12px; overflow-y: auto; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stat { background: #fff; border-radius: 14px; padding: 9px 4px; text-align: center; box-shadow: 0 2px 0 #e5d6b8; }
+.stat b { display: block; font-size: 22px; font-weight: 600; }
+.stat i { font-style: normal; font-size: 13px; color: var(--ink-soft); }
+.carry { display: block; width: 100%; margin-top: 10px; min-height: 46px; border: 2.5px solid #cfe9ee; border-radius: 16px; background: #fff;
+  font-family: inherit; font-size: 16px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.levels[hidden], .endless-panel[hidden], .carry[hidden] { display: none; }
+.panel-note { margin: 10px 4px 0; text-align: center; font-size: 13.5px; color: var(--ink-soft); }
 .tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 14px; }
 .tab { border: 0; background: rgba(255,255,255,.7); padding: 9px 20px; border-radius: 999px; font-size: 18px;
   font-weight: 500; color: var(--ink-soft); box-shadow: 0 2px 0 rgba(52,70,90,.08); }
 .tab.active { background: var(--sea-2); color: #fff; box-shadow: 0 3px 0 var(--sea-deep); }
 
-.endless { border: 0; margin: 0 4px 12px; padding: 10px 16px; border-radius: 18px; color: #fff; text-align: left;
+.endless { border: 0; width: 100%; margin: 12px 0 0; padding: 13px 16px; border-radius: 18px; color: #fff; text-align: center; align-items: center; cursor: pointer;
   background: linear-gradient(120deg, var(--sea-2), var(--sea-deep)); box-shadow: 0 4px 0 #24768c, 0 6px 14px rgba(52,70,90,.12);
   display: flex; flex-direction: column; gap: 2px; font-family: inherit; transition: transform .12s; }
-.endless #endless-title { font-size: 19px; font-weight: 600; }
+.endless #endless-title { font-size: 20px; font-weight: 600; }
 .endless .sub { font-size: 14px; opacity: .9; }
+.endless .sub:empty { display: none; }
 .endless:hover { transform: translateY(-2px); }
 .endless:active { transform: translateY(2px); box-shadow: 0 2px 0 #24768c; }
 .endless.waiting { cursor: progress; animation: tide 1.6s ease-in-out infinite; }

@@ -55,6 +55,16 @@
 
   function renderHome() {
     document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.diff === diff));
+    const endless = save.mode === "endless";
+    document.querySelectorAll("#modes .pm-card").forEach((b) => { const on = b.dataset.m === save.mode; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+    const eAll = Object.values(save.endless).reduce((a, e) => a + ((e && e.n) || 0), 0);
+    $("#st-levels").textContent = `${Object.keys(save.solved).length} found`;
+    $("#st-endless").textContent = eAll ? `${eAll} found` : "Never runs out";
+    $("#panel-title").textContent = (endless ? "∞ Endless · " : "Levels · ") + diff;
+    const inDiff = byDiff[diff].filter((p) => save.solved[p.id] != null).length;
+    $("#panel-cnt").textContent = endless ? "never runs out" : `${inDiff} of ${byDiff[diff].length} found`;
+    $("#levels").hidden = endless; $("#endless-panel").hidden = !endless;
+    $(".panel").classList.toggle("short", endless);   // Endless needs no scrolling room
     const box = $("#levels");
     box.innerHTML = "";
     byDiff[diff].forEach((p) => {
@@ -83,6 +93,8 @@
     $("#progress-note").textContent = done ? `${done} of ${PUZ.length} lagoons found` : `${PUZ.length} puzzles to explore`;
   }
   document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => { diff = t.dataset.diff; renderHome(); }));
+  if (save.mode !== "endless") save.mode = "levels";
+  document.querySelectorAll("#modes .pm-card").forEach((b) => b.addEventListener("click", () => { save.mode = b.dataset.m; persist(); renderHome(); }));
 
   // ---------- Endless: a fresh lagoon every time ----------
   // A Web Worker runs the same maker and checks as tools/generate.py and keeps a few puzzles ready.
@@ -124,9 +136,10 @@
     const e = E(diff), btn = $("#endless-btn");
     const wait = waitingFor === diff;
     btn.classList.toggle("waiting", wait);
-    $("#endless-title").textContent = wait ? "Charting a new lagoon…" : e.cur && save.prog["endless-" + diff] ? `∞ Endless ${diff}: carry on` : `∞ Endless ${diff}`;
-    $("#endless-sub").textContent = wait ? (diff === "Hard" ? "Hard ones can take up to a minute the first time" : "Just a moment")
-      : `A fresh lagoon every time${e.n ? ` · ${e.n} found · best ${fmtTime(e.best)}` : ""}`;
+    $("#endless-title").textContent = wait ? "Charting a new lagoon…" : "Play a new lagoon";
+    $("#endless-sub").textContent = wait ? (diff === "Hard" ? "Hard ones can take up to a minute the first time" : "Just a moment") : "";
+    $("#carry-btn").hidden = wait || !(goodPuzzle(e.cur, diff) && save.prog["endless-" + diff]);
+    $("#e-found").textContent = e.n || 0; $("#e-best").textContent = e.best ? fmtTime(e.best) : "–";
   }
   function openEndless(d, fresh) {
     const e = E(d);
@@ -142,7 +155,8 @@
     p.endless = true; p.id = 1000 + (e.n || 0); p.num = (e.n || 0) + 1;
     openPuzzle(p);
   }
-  $("#endless-btn").addEventListener("click", () => { if (waitingFor !== diff) openEndless(diff, false); });
+  $("#endless-btn").addEventListener("click", () => { if (waitingFor !== diff) openEndless(diff, true); });
+  $("#carry-btn").addEventListener("click", () => openEndless(diff, false));
   setTimeout(fill, 2500);   // make a few ahead once the page has settled
 
   function show(id) {
