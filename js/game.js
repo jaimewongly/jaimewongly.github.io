@@ -172,9 +172,9 @@
 
   /* ---------- top bar ---------- */
   const MODES = [
-    ['levels', '🔢', 'Levels', LEVELS.length + ' hand-checked'],
-    ['endless', '∞', 'Endless', 'New every time'],
-    ['daily', '📅', 'Daily', "Today's puzzle"],
+    ['levels', HOUSE_ICONS.svg('levels'), 'Levels', LEVELS.length + ' hand-checked'],
+    ['endless', HOUSE_ICONS.svg('endless'), 'Endless', 'New every time'],
+    ['daily', HOUSE_ICONS.svg('daily'), 'Daily', "Today's puzzle"],
   ];
   function renderPickers() {
     const m = mode();
@@ -186,7 +186,7 @@
     $('diffs').innerHTML = DIFFS.map((d) => `<button data-diff="${d}" aria-pressed="${d === S.settings.diff}">${DIFF_NAME[d]}</button>`).join('');
     if (m === 'levels') {
       const i = S.settings.level, L = LEVELS[i];
-      $('levelName').innerHTML = `Level ${i + 1} · ${L.n}×${L.n} ${DIFF_NAME[L.d]}${S.levels[i] ? ' ✓' : ''}`;
+      $('levelName').innerHTML = `Level ${i + 1} · ${L.n}×${L.n} ${DIFF_NAME[L.d]}${S.levels[i] ? ' ' + HOUSE_ICONS.svg('check') : ''}`;
       $('prevLevel').disabled = i === 0; $('nextLevel').disabled = i === LEVELS.length - 1;
     }
     // before a level is solved, the button only skips it, so say so
@@ -216,7 +216,7 @@
       const grp = L.n + '×' + L.n;
       if (grp !== last) { html += `<div class="levgroup">${grp}</div>`; last = grp; }
       const done = S.levels[i];
-      html += `<button data-l="${i}" class="${done ? 'done' : ''}${i === S.settings.level ? ' here' : ''}">${done ? '✓ ' : ''}${i + 1}<small>${DIFF_NAME[L.d]}</small></button>`;
+      html += `<button data-l="${i}" class="${done ? 'done' : ''}${i === S.settings.level ? ' here' : ''}">${done ? HOUSE_ICONS.svg('check') + ' ' : ''}${i + 1}<small>${DIFF_NAME[L.d]}</small></button>`;
     });
     $('levGrid').innerHTML = html;
     $('levels').hidden = false;
@@ -237,8 +237,8 @@
       const streak = dailyStreak();
       $('best').textContent = 'Daily ' + date + (streak ? ` · ${streak}-day streak` : '') + (d.best ? ' · best ' + fmt(d.best) : '');
     } else {
-      const extra = mode() === 'endless' ? (S.best[key] ? ' · ' : '') + '∞ ' + ((S.endless[base()] || 0) + (game.solved ? 0 : 1)) : '';
-      $('best').textContent = (S.best[key] ? 'Best ' + fmt(S.best[key]) : '') + extra;
+      const extra = mode() === 'endless' ? (S.best[key] ? ' · ' : '') + HOUSE_ICONS.svg('endless') + ' ' + ((S.endless[base()] || 0) + (game.solved ? 0 : 1)) : '';
+      $('best').innerHTML = (S.best[key] ? 'Best ' + fmt(S.best[key]) : '') + extra;
     }
     let happy = 0; for (let c = 0; c < p.K; c++) if (board.connected(c)) happy++;
     const bare = bareSquares().length;
@@ -302,7 +302,7 @@
   let hinted = false;
   function sound(fn) {
     if (!S.settings.sound) return;
-    if (SND.asleep()) { if (!hinted) { hinted = true; toast('🔊 Tap anywhere for sound'); } }
+    if (SND.asleep()) { if (!hinted) { hinted = true; toast(HOUSE_ICONS.svg('sound') + ' Tap anywhere for sound'); } }
     try { fn(); } catch (e) { /* no sound */ }
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) hinted = false; });
@@ -593,7 +593,7 @@
     Art.paintCanvas($('winMochi'), 140, 250, (g) => Art.mochi(g, 'happy'));
     const where = mode() === 'levels' ? `Level ${S.settings.level + 1} · ` : mode() === 'daily' ? 'Daily puzzle · ' : '';
     $('winInfo').textContent = `${where}${p.n}×${p.n}${mode() === 'endless' ? ' · ' + DIFF_NAME[S.settings.diff] + ' · Endless ' + S.endless[base()] : ''} · ${fmt(ms)}${hints ? ' · ' + hints + (hints === 1 ? ' hint' : ' hints') : ''}`;
-    $('winBest').textContent = isBest ? (prevBest ? '★ New best time!' : '★ Your first time on this one!') : 'Best ' + fmt(prevBest);
+    $('winBest').innerHTML = isBest ? HOUSE_ICONS.svg('star') + (prevBest ? ' New best time!' : ' Your first time on this one!') : 'Best ' + fmt(prevBest);
     $('winNext').textContent = mode() === 'levels' ? (S.settings.level < LEVELS.length - 1 ? 'Next level' : 'Play again') : mode() === 'daily' ? 'Try Endless' : 'Next puzzle';
     $('win').hidden = false;
     $('winNext').focus();

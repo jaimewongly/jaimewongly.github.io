@@ -67,7 +67,7 @@ button.modecard {
 button.modecard[aria-checked="true"] { background: var(--pink); color: #fff; }
 button.modecard[aria-checked="true"] .mc-desc { color: #ffe6ef; }
 button.modecard[aria-checked="true"]::after {
-  content: "✓"; position: absolute; top: 6px; right: 7px; width: 19px; height: 19px; border-radius: 50%;
+  content: var(--hi-check); position: absolute; top: 6px; right: 7px; width: 19px; height: 19px; border-radius: 50%;
   background: #fff; color: var(--pink); font-size: 12px; font-weight: 700; display: grid; place-items: center;
 }
 /* option rows, each with a small label at the start */
@@ -170,4 +170,11 @@ button.modecard[aria-checked="true"]::after {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+}
+
+/* house title plate: on wide screens it spans both columns, centred over the whole page */
+@media (min-width: 900px) and (min-height: 560px) {
+  .app { grid-template-rows: auto auto auto auto auto auto 1fr; }
+  .app > .hf { grid-column: 1 / -1; grid-row: 1; }
+  .boardwrap { grid-row: 2 / 8; }
 }
