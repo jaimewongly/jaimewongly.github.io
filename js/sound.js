@@ -34,8 +34,19 @@
     if (ctx.state === 'suspended') ctx.resume();
     return ctx;
   }
-  const unlock = () => ensure();
-  ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => window.addEventListener(ev, unlock, { passive: true }));
+
+  // Phones pause (or "interrupt") audio when you leave the page, and sometimes it never comes back.
+  // So the context is marked stale when the page is hidden, and the next tap or key press resumes it,
+  // or builds a fresh one (with its master volume and the rest) if it is stale, interrupted or closed.
+  document.addEventListener("visibilitychange", () => { if (document.hidden && ctx) ctx.__stale = true; });
+  function revive() {
+    if (ctx && (ctx.__stale || ctx.state === "closed" || ctx.state === "interrupted")) {
+      try { ctx.close().catch(() => {}); } catch (e) { /* ignore */ }
+      ctx = null; master = null; noiseBuf = null;
+    }
+    ensure();
+  }
+  ["pointerdown", "touchend", "keydown"].forEach((ev) => document.addEventListener(ev, revive, { capture: true, passive: true }));
 
   // One soft note: sine (plus optional bell partial), quick attack, smooth fade.
   function note(freq, { at = 0, dur = 0.6, gain = 0.5, type = 'sine', partial = 0, attack = 0.006, slideTo = 0 } = {}) {
