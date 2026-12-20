@@ -1,0 +1,703 @@
+/* Teacup Cryptics: the game. Puzzles come from js/puzzles.js (built and checked by tools/check.py). */
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const SAVE_KEY = "teacup-cryptics-progress-v1";
+  const SOUND_KEY = "teacup-cryptics-sound";
+  const HELP_KEY = "teacup-cryptics-seen-help";
+  const PUZZLES = window.PUZZLES || [];
+  const HOUSE = window.HOUSE || { ind: {}, abbr: {} };
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------------- storage ---------------- */
+  function loadAll() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch (e) { return {}; } }
+  function saveAll(all) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(all)); } catch (e) { /* private mode */ } }
+  let soundOn = localStorage.getItem(SOUND_KEY) !== "off";
+
+  /* ---------------- sound (Four's Company conventions; hub notes volume-standard.md) ---------------- */
+  let audio = null, out = null;
+  function outChain(c, input) {
+    const comp = c.createDynamicsCompressor();
+    comp.threshold.value = -30; comp.knee.value = 12; comp.ratio.value = 4;
+    comp.attack.value = 0.003; comp.release.value = 0.2;
+    const lim = c.createDynamicsCompressor();
+    lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20;
+    lim.attack.value = 0.001; lim.release.value = 0.1;
+    input.connect(comp).connect(lim).connect(c.destination);
+  }
+  const VOLUME = 0.4346; // same master volume as Four's Company
+  function ctx() {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (!out) { out = audio.createGain(); out.gain.value = VOLUME; outChain(audio, out); }
+    return audio;
+  }
+  function tone(freq, start, dur, type, vol) {
+    if (!soundOn) return;
+    try {
+      const c = ctx(), t = c.currentTime + start, o = c.createOscillator(), g = c.createGain();
+      o.type = type || "sine"; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(out); o.start(t); o.stop(t + dur + 0.05);
+    } catch (e) { /* no audio, no problem */ }
+  }
+  // Phones pause audio when you leave the page; the next real tap builds a fresh context (iOS-safe wake).
+  let audioStale = false;
+  document.addEventListener("visibilitychange", () => { audioStale = true; if (!document.hidden && soundOn && audio) $("wake").hidden = false; });
+  window.addEventListener("pageshow", () => { audioStale = true; });
+  const stuckAudio = (c) => !!c && (audioStale || c.state !== "running") && performance.now() - (c.__born || 0) > 1000;
+  function unlockBlip(c) {
+    c.__born = performance.now(); audioStale = false;
+    const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource();
+    s.buffer = b; s.connect(c.destination); s.start(0);
+  }
+  function wakeAudio() {
+    $("wake").hidden = true;
+    if (!soundOn) return;
+    try {
+      if (audio && !stuckAudio(audio)) { audioStale = false; return; }
+      if (audio) audio.close().catch(() => {});
+      audio = new (window.AudioContext || window.webkitAudioContext)();
+      out = audio.createGain(); out.gain.value = VOLUME; outChain(audio, out);
+      unlockBlip(audio);
+      if (audio.state !== "running") audio.resume().catch(() => {});
+    } catch (e) { /* no audio */ }
+  }
+  ["touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, wakeAudio, { capture: true, passive: true }));
+  // the Sound Lab voice (as in Four's Company), for the marimba and celesta sounds
+  const labRooms = new WeakMap();
+  function labRoom(c, dest) {
+    let R = labRooms.get(c);
+    if (R) return R;
+    const len = Math.floor(c.sampleRate * 1.4), ir = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+    const verb = c.createConvolver(), lp = c.createBiquadFilter(), room = c.createGain();
+    verb.buffer = ir; lp.type = "lowpass"; lp.frequency.value = 5000;
+    room.connect(lp).connect(verb).connect(dest);
+    const noise = c.createBuffer(1, c.sampleRate, c.sampleRate), nd = noise.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    R = { room, noise }; labRooms.set(c, R);
+    return R;
+  }
+  function labEnv(g, t, attack, dur, vol) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(dur, attack + 0.01));
+  }
+  function labVoice(c, dest, t0, level) {
+    const R = labRoom(c, dest), dry = c.createGain(), wet = c.createGain();
+    dry.gain.value = wet.gain.value = level; dry.connect(dest); wet.connect(R.room);
+    const send = (g, w) => { g.connect(dry); if (w) { const s = c.createGain(); s.gain.value = w; g.connect(s).connect(wet); } };
+    const v = {
+      tone(o) {
+        const t = t0 + (o.at || 0), dur = o.dur || 0.2, osc = c.createOscillator(), g = c.createGain();
+        osc.type = o.type || "sine"; osc.frequency.setValueAtTime(o.f, t);
+        if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || dur * 0.8));
+        labEnv(g, t, o.attack || 0.006, dur, o.vol || 0.1);
+        let last = osc;
+        if (o.lp) { const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = o.lp; f.Q.value = 0.5; last.connect(f); last = f; }
+        last.connect(g); send(g, o.wet);
+        osc.start(t); osc.stop(t + dur + 0.05);
+      },
+      noise(o) {
+        const t = t0 + (o.at || 0), dur = o.dur || 0.1, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+        src.buffer = R.noise; f.type = o.filter || "bandpass"; f.frequency.setValueAtTime(o.f || 1000, t);
+        if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || dur));
+        f.Q.value = o.q || 1;
+        labEnv(g, t, o.attack || 0.004, dur, o.vol || 0.1);
+        src.connect(f).connect(g); send(g, o.wet);
+        src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
+      },
+      bell(o) {
+        for (const [ratio, amp, decay] of o.parts || [[1, 1, 1]]) {
+          v.tone({ at: o.at, f: o.f * ratio, dur: decay * (o.len || 1), vol: (o.vol || 0.1) * amp, attack: o.attack || 0.003, wet: o.wet, lp: o.lp });
+        }
+      },
+    };
+    return v;
+  }
+  const MARIMBA = [[1, 1, 0.45], [3.93, 0.3, 0.07], [9.2, 0.06, 0.025]];
+  const CELESTA = [[1, 1, 0.55], [2, 0.18, 0.2], [4, 0.06, 0.07]];
+  function lab(level, fn) {
+    if (!soundOn) return;
+    try { const c = ctx(); fn(labVoice(c, out, c.currentTime, level)); } catch (e) { /* no audio */ }
+  }
+  const sfx = {
+    // Tile Click: a small wooden tile (each letter typed)
+    type: () => lab(0.9, (v) => v.bell({ f: 659.25, vol: 0.1, parts: MARIMBA, wet: 0.05 })),
+    select: () => tone(560, 0, 0.06, "triangle", 0.06),
+    // Click Together: a word solved
+    word: () => lab(0.977, (v) => { [0, 0.06, 0.12, 0.18].forEach((at, i) => v.bell({ at, f: 523.25 * (1 + i * 0.12), vol: 0.06, parts: MARIMBA, wet: 0.05 })); v.bell({ at: 0.28, f: 1567.98, vol: 0.05, parts: CELESTA, wet: 0.4 }); }),
+    // Soft Boop: a letter to look at again
+    wrong: () => lab(0.785, (v) => v.tone({ f: 620, to: 470, glide: 0.12, dur: 0.16, vol: 0.12, type: "triangle", lp: 1800, attack: 0.01 })),
+    // a soft card flick for reveals and hints
+    reveal: () => lab(1.2, (v) => v.noise({ f: 2600, to: 1400, dur: 0.06, vol: 0.14, q: 0.9, attack: 0.002 })),
+    good: () => [784, 1047].forEach((f, i) => tone(f, i * 0.08, 0.2, "triangle", 0.08)),
+    win: () => [523, 659, 784, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.11, 0.3, "triangle", 0.11)),
+  };
+  function drawSoundBtn() {
+    $("soundBtn").innerHTML = soundOn
+      ? '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>'
+      : '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+    $("soundBtn").setAttribute("aria-pressed", String(soundOn));
+  }
+
+  /* ---------------- toast ---------------- */
+  let toastT = null;
+  function toast(msg, ms) {
+    const t = $("toast");
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), ms || 1900);
+  }
+
+  /* ---------------- puzzle model ---------------- */
+  const rot = (s) => s.replace(/[A-Z]/g, (ch) => String.fromCharCode(((ch.charCodeAt(0) - 65 + 13) % 26) + 65));
+  function model(raw) {
+    const grid = raw.grid.map(rot);
+    const R = raw.rows, Cn = raw.cols;
+    const entries = raw.clues.map((c) => ({
+      ...c, key: c.n + c.d, cells: c.cells.map(([r, cc]) => r * Cn + cc),
+      answer: c.cells.map(([r, cc]) => grid[r][cc]).join(""),
+    }));
+    const byCell = {};
+    const nums = {};
+    for (const e of entries) {
+      e.cells.forEach((i, k) => { (byCell[i] = byCell[i] || {})[e.d] = e; if (k === 0) nums[i] = e.n; });
+    }
+    const whites = [];
+    for (let r = 0; r < R; r++) for (let c = 0; c < Cn; c++) if (grid[r][c] !== "#") whites.push(r * Cn + c);
+    const sol = {};
+    whites.forEach((i) => { sol[i] = grid[Math.floor(i / Cn)][i % Cn]; });
+    return { raw, R, C: Cn, entries, byCell, nums, whites, sol };
+  }
+  const MODELS = PUZZLES.map(model);
+
+  /* ---------------- state ---------------- */
+  let M = null;          // current puzzle model
+  let S = null;          // its saved state
+  let cur = 0, dir = "A";
+  let timerStart = 0;
+  const hintLevel = {};  // per clue, this visit
+
+  function freshState() { return { L: {}, rv: [], w: [], t: 0, done: false, started: false }; }
+  function getState(pid) { const all = loadAll(); return all[pid] || freshState(); }
+  function persist() {
+    if (!M) return;
+    flushTime();
+    const all = loadAll(); all[M.raw.id] = S; saveAll(all);
+  }
+  function flushTime() {
+    if (timerStart && !S.done) { S.t += Math.round((Date.now() - timerStart) / 1000); timerStart = Date.now(); }
+  }
+
+  const entryOf = (i, d) => (M.byCell[i] || {})[d];
+  const curEntry = () => entryOf(cur, dir) || entryOf(cur, dir === "A" ? "D" : "A");
+  const isSolved = (e) => e.cells.every((i) => S.L[i] === M.sol[i]);
+  const allSolved = () => M.whites.every((i) => S.L[i] === M.sol[i]);
+
+  /* ---------------- screens ---------------- */
+  function showPicker() {
+    if (M) persist();
+    M = null; timerStart = 0;
+    $("play").hidden = true; $("picker").hidden = false; $("backBtn").hidden = true;
+    document.body.classList.remove("playing");
+    drawPicker();
+    window.scrollTo(0, 0);
+  }
+  function drawPicker() {
+    const all = loadAll();
+    $("puzzleList").innerHTML = MODELS.map((m, idx) => {
+      const st = all[m.raw.id];
+      const filled = st ? m.whites.filter((i) => st.L[i]).length : 0;
+      const pct = st && st.done ? 100 : Math.round((filled / m.whites.length) * 100);
+      const state = st && st.done ? "Solved ✓" : filled ? "Carry on" : "";
+      const lv = m.raw.level.toLowerCase().replace(/[^a-z]/g, "").replace("medium", "medium").replace("mediumplus", "mediumplus");
+      const lvClass = m.raw.level.includes("+") ? "lv-mediumplus" : lv === "gentle" ? "lv-gentle" : "lv-medium";
+      return `<button class="pz-card${st && st.done ? " pz-done" : ""}" data-i="${idx}">
+        <span class="pz-num">Puzzle ${idx + 1}</span>
+        <span class="pz-title">${m.raw.title}</span>
+        <span class="pz-meta"><span class="pz-level ${lvClass}">${m.raw.level}</span>${m.R}×${m.C} · ${m.entries.length} clues</span>
+        <span class="pz-bar"><i style="width:${pct}%"></i></span>
+        ${state ? `<span class="pz-state">${state}</span>` : ""}
+      </button>`;
+    }).join("");
+  }
+  $("puzzleList").addEventListener("click", (ev) => {
+    const b = ev.target.closest(".pz-card");
+    if (b) { sfx.select(); openPuzzle(+b.dataset.i); }
+  });
+
+  function openPuzzle(idx) {
+    M = MODELS[idx];
+    S = getState(M.raw.id);
+    S.L = S.L || {}; S.rv = S.rv || []; S.w = S.w || [];
+    for (const k in hintLevel) delete hintLevel[k];
+    $("picker").hidden = true; $("play").hidden = false; $("backBtn").hidden = false;
+    document.body.classList.add("playing");
+    buildGrid(); buildLists();
+    // start at the first unsolved clue
+    const first = M.entries.find((e) => !isSolved(e)) || M.entries[0];
+    dir = first.d; cur = first.cells.find((i) => !S.L[i]) ?? first.cells[0];
+    timerStart = S.done ? 0 : Date.now();
+    layout(); render();
+    window.scrollTo(0, 0);
+    if (S.done) setHint(`Solved! Tap any clue and press <b>🦉 Explain</b> to see how it works.`, true);
+  }
+
+  /* ---------------- grid ---------------- */
+  function buildGrid() {
+    const g = $("grid");
+    g.classList.remove("won");
+    g.style.gridTemplateColumns = `repeat(${M.C}, var(--cell))`;
+    let html = "";
+    for (let r = 0; r < M.R; r++) for (let c = 0; c < M.C; c++) {
+      const i = r * M.C + c;
+      if (M.sol[i] === undefined) { html += `<div class="cell block" aria-hidden="true"></div>`; continue; }
+      html += `<div class="cell" data-i="${i}" role="gridcell" style="--d:${r + c}">${M.nums[i] ? `<span class="n">${M.nums[i]}</span>` : ""}<span class="l"></span></div>`;
+    }
+    g.innerHTML = html;
+  }
+  function buildLists() {
+    const li = (e) => `<li data-k="${e.key}"><b>${e.n}</b><span>${esc(e.text)} (${e.enum})</span></li>`;
+    $("acrossList").innerHTML = M.entries.filter((e) => e.d === "A").map(li).join("");
+    $("downList").innerHTML = M.entries.filter((e) => e.d === "D").map(li).join("");
+  }
+  const esc = (s) => s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+
+  function render() {
+    const e = curEntry();
+    const cross = e ? entryOf(cur, e.d === "A" ? "D" : "A") : null;
+    const inWord = new Set(e ? e.cells : []);
+    const solvedCells = new Set();
+    M.entries.forEach((x) => { if (isSolved(x)) x.cells.forEach((i) => solvedCells.add(i)); });
+    const wrong = new Set(S.w), rv = new Set(S.rv);
+    $("grid").querySelectorAll(".cell[data-i]").forEach((el) => {
+      const i = +el.dataset.i;
+      el.querySelector(".l").textContent = S.L[i] || "";
+      el.classList.toggle("cur", i === cur);
+      el.classList.toggle("in-word", inWord.has(i));
+      el.classList.toggle("solved-word", solvedCells.has(i) && !S.done);
+      el.classList.toggle("wrong", wrong.has(i));
+      el.classList.toggle("revealed", rv.has(i));
+      el.setAttribute("aria-label", `${S.L[i] || "blank"}`);
+    });
+    // clue bar
+    if (e) {
+      $("clueNum").textContent = `${e.n} ${e.d === "A" ? "Across" : "Down"}`;
+      $("clueText").innerHTML = clueHTML(e, (hintLevel[e.key] || 0) >= 1) + ` <span class="enum">(${e.enum})</span>`;
+    }
+    // lists
+    document.querySelectorAll(".list-col li").forEach((li) => {
+      const x = M.entries.find((y) => y.key === li.dataset.k);
+      li.classList.toggle("on", e && li.dataset.k === e.key);
+      li.classList.toggle("cross", !!cross && li.dataset.k === cross.key);
+      li.classList.toggle("done", isSolved(x));
+    });
+    $("explainBtn").disabled = !(e && isSolved(e));
+  }
+  function clueHTML(e, showDef) {
+    const t = esc(e.text);
+    if (!showDef) return t;
+    return underlineDefs(t, e);
+  }
+  function underlineDefs(t, e) {
+    const defs = [e.def, e.def2].filter(Boolean);
+    let out = t;
+    for (const d of defs) {
+      const low = out.toLowerCase(), dl = esc(d).toLowerCase();
+      // the definition is at the very start or the very end (house rule), so try both ends
+      if (low.startsWith(dl)) out = `<u>${out.slice(0, dl.length)}</u>${out.slice(dl.length)}`;
+      else {
+        const k = low.lastIndexOf(dl);
+        if (k >= 0) out = `${out.slice(0, k)}<u>${out.slice(k, k + dl.length)}</u>${out.slice(k + dl.length)}`;
+      }
+    }
+    return out;
+  }
+  function scrollListToCurrent() {
+    const e = curEntry();
+    const li = e && document.querySelector(`.list-col li[data-k="${e.key}"]`);
+    const box = $("lists");
+    if (!li || !box) return;
+    const lb = li.getBoundingClientRect(), bb = box.getBoundingClientRect();
+    if (box.scrollHeight > box.clientHeight + 4 && (lb.top < bb.top || lb.bottom > bb.bottom)) {
+      box.scrollTop += lb.top - bb.top - 40;
+    }
+  }
+
+  /* ---------------- selecting ---------------- */
+  function select(i, d) {
+    cur = i;
+    if (d) dir = d;
+    if (!entryOf(cur, dir)) dir = dir === "A" ? "D" : "A";
+    render(); scrollListToCurrent(); showClueHint();
+  }
+  $("grid").addEventListener("click", (ev) => {
+    const el = ev.target.closest(".cell[data-i]");
+    if (!el) return;
+    const i = +el.dataset.i;
+    if (i === cur && entryOf(i, "A") && entryOf(i, "D")) dir = dir === "A" ? "D" : "A";
+    sfx.select();
+    select(i);
+  });
+  function goEntry(e, toEmpty) {
+    const i = toEmpty ? (e.cells.find((x) => !S.L[x]) ?? e.cells[0]) : e.cells[0];
+    select(i, e.d);
+  }
+  document.querySelectorAll(".list-col ol").forEach((ol) => ol.addEventListener("click", (ev) => {
+    const li = ev.target.closest("li");
+    if (!li) return;
+    sfx.select();
+    goEntry(M.entries.find((x) => x.key === li.dataset.k), true);
+  }));
+  function stepClue(delta) {
+    const e = curEntry();
+    const order = [...M.entries.filter((x) => x.d === "A"), ...M.entries.filter((x) => x.d === "D")];
+    const k = order.indexOf(e);
+    goEntry(order[(k + delta + order.length) % order.length], true);
+  }
+  $("prevClue").addEventListener("click", () => { sfx.select(); stepClue(-1); });
+  $("nextClue").addEventListener("click", () => { sfx.select(); stepClue(1); });
+  $("clueNow").addEventListener("click", () => {
+    if (entryOf(cur, "A") && entryOf(cur, "D")) { dir = dir === "A" ? "D" : "A"; sfx.select(); select(cur); }
+  });
+
+  /* ---------------- typing ---------------- */
+  function typeLetter(ch) {
+    if (!M || S.done) return;
+    const e = curEntry();
+    if (!e) return;
+    const rv = new Set(S.rv);
+    const wasSolved = isSolved(e);
+    const cross = entryOf(cur, e.d === "A" ? "D" : "A");
+    const crossWas = cross && isSolved(cross);
+    if (!rv.has(cur)) {
+      S.L[cur] = ch;
+      S.w = S.w.filter((x) => x !== cur);
+      S.started = true;
+    }
+    const el = $("grid").querySelector(`.cell[data-i="${cur}"]`);
+    if (el && !reduced) { el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
+    // move to the next square of this word
+    const k = e.cells.indexOf(cur);
+    if (k < e.cells.length - 1) cur = e.cells[k + 1];
+    const nowSolved = isSolved(e) && !wasSolved;
+    const crossNow = cross && !crossWas && isSolved(cross);
+    if (allSolved()) { render(); return win(); }
+    if (nowSolved || crossNow) {
+      sfx.word();
+      const which = nowSolved ? e : cross;
+      setHint(`<b>${which.n} ${which.d === "A" ? "Across" : "Down"}</b> solved! Tap <b>🦉 Explain</b> to see how it works.`);
+    } else sfx.type();
+    render(); persist();
+  }
+  function backspace() {
+    if (!M || S.done) return;
+    const e = curEntry();
+    const rv = new Set(S.rv);
+    if (S.L[cur] && !rv.has(cur)) { delete S.L[cur]; }
+    else if (e) {
+      const k = e.cells.indexOf(cur);
+      if (k > 0) { cur = e.cells[k - 1]; if (!rv.has(cur)) delete S.L[cur]; }
+    }
+    S.w = S.w.filter((x) => x !== cur);
+    sfx.select(); render(); persist();
+  }
+  function move(dr, dc) {
+    let r = Math.floor(cur / M.C), c = cur % M.C;
+    for (let n = 0; n < Math.max(M.R, M.C); n++) {
+      r += dr; c += dc;
+      if (r < 0 || c < 0 || r >= M.R || c >= M.C) return;
+      const i = r * M.C + c;
+      if (M.sol[i] !== undefined) { select(i, dr ? "D" : "A"); return; }
+    }
+  }
+  document.addEventListener("keydown", (ev) => {
+    if (!M || $("play").hidden || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    if (!document.querySelectorAll(".sheet-back:not([hidden])").length) {
+      const k = ev.key;
+      if (/^[a-zA-Z]$/.test(k)) { typeLetter(k.toUpperCase()); ev.preventDefault(); }
+      else if (k === "Backspace" || k === "Delete") { backspace(); ev.preventDefault(); }
+      else if (k === "ArrowLeft") { move(0, -1); ev.preventDefault(); }
+      else if (k === "ArrowRight") { move(0, 1); ev.preventDefault(); }
+      else if (k === "ArrowUp") { move(-1, 0); ev.preventDefault(); }
+      else if (k === "ArrowDown") { move(1, 0); ev.preventDefault(); }
+      else if (k === "Tab" || k === "Enter") { stepClue(ev.shiftKey ? -1 : 1); ev.preventDefault(); }
+      else if (k === " ") { if (entryOf(cur, "A") && entryOf(cur, "D")) { dir = dir === "A" ? "D" : "A"; select(cur); } ev.preventDefault(); }
+    }
+  });
+
+  /* on-screen keys for touch screens */
+  const touchy = matchMedia("(pointer: coarse)").matches || "ontouchstart" in window;
+  if (touchy) document.body.classList.add("has-kb");
+  function buildKeyboard() {
+    const rows = ["QWERTYUIOP", "ASDFGHJKL", "⇅ZXCVBNM⌫"];
+    $("keyboard").innerHTML = rows.map((row) => `<div class="kb-row">${[...row].map((k) => {
+      if (k === "⇅") return `<button class="key wide" data-k="dir" aria-label="Switch across and down">⇅</button>`;
+      if (k === "⌫") return `<button class="key wide" data-k="back" aria-label="Delete">⌫</button>`;
+      return `<button class="key" data-k="${k}">${k}</button>`;
+    }).join("")}</div>`).join("");
+    // pointerdown keeps typing snappy on phones; the click that follows is ignored
+    $("keyboard").addEventListener("pointerdown", (ev) => {
+      const b = ev.target.closest(".key");
+      if (!b) return;
+      ev.preventDefault();
+      b.classList.add("down"); setTimeout(() => b.classList.remove("down"), 120);
+      const k = b.dataset.k;
+      if (k === "back") backspace();
+      else if (k === "dir") { if (entryOf(cur, "A") && entryOf(cur, "D")) { dir = dir === "A" ? "D" : "A"; sfx.select(); select(cur); } }
+      else typeLetter(k);
+    });
+  }
+
+  /* ---------------- check / reveal / hint / explain ---------------- */
+  function closeMenus() {
+    ["checkMenu", "revealMenu"].forEach((id) => { $(id).hidden = true; });
+    $("checkBtn").setAttribute("aria-expanded", "false"); $("revealBtn").setAttribute("aria-expanded", "false");
+  }
+  function toggleMenu(btn, menu) {
+    const open = $(menu).hidden;
+    closeMenus();
+    $(menu).hidden = !open; $(btn).setAttribute("aria-expanded", String(open));
+  }
+  $("checkBtn").addEventListener("click", (ev) => { ev.stopPropagation(); toggleMenu("checkBtn", "checkMenu"); });
+  $("revealBtn").addEventListener("click", (ev) => { ev.stopPropagation(); toggleMenu("revealBtn", "revealMenu"); });
+  document.addEventListener("click", (ev) => { if (!ev.target.closest(".menu-wrap")) closeMenus(); });
+  const scope = (what) => what === "letter" ? [cur] : what === "word" ? (curEntry() || { cells: [] }).cells : M.whites;
+  $("checkMenu").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b || S.done) return;
+    closeMenus();
+    const cells = scope(b.dataset.check);
+    const filled = cells.filter((i) => S.L[i]);
+    const bad = filled.filter((i) => S.L[i] !== M.sol[i]);
+    S.w = [...new Set([...S.w, ...bad])];
+    if (!filled.length) toast("Nothing to check yet. Type a letter first!");
+    else if (bad.length) { sfx.wrong(); toast(bad.length === 1 ? "One letter needs another look." : `${bad.length} letters need another look.`); }
+    else { sfx.good(); toast(filled.length === cells.length ? "All correct ✓" : "All good so far ✓"); }
+    render(); persist();
+  });
+  $("revealMenu").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b || S.done) return;
+    closeMenus();
+    const cells = scope(b.dataset.reveal);
+    const rv = new Set(S.rv);
+    cells.forEach((i) => { if (S.L[i] !== M.sol[i]) { S.L[i] = M.sol[i]; rv.add(i); } });
+    S.rv = [...rv]; S.w = S.w.filter((i) => !cells.includes(i)); S.started = true;
+    sfx.reveal();
+    if (allSolved()) { render(); return win(); }
+    const e = curEntry();
+    if (e && isSolved(e)) setHint(`Revealed. Tap <b>🦉 Explain</b> to see how <b>${e.answer}</b> works.`);
+    render(); persist();
+  });
+
+  const SIG_WORDS = {
+    ana: "an anagram signal: rearrange the letters next to it",
+    hid: "a hidden-word signal: the answer is sitting inside the words next to it",
+    rev: "a reversal signal: read a piece backwards",
+    ins: "a container signal: one piece goes inside another",
+    out: "a container signal: one piece goes around another",
+    dfirst: "a deletion signal: take away the first letter",
+    dlast: "a deletion signal: take away the last letter",
+    dmid: "a deletion signal: take away the middle letter",
+    delw: "a deletion signal: take something out",
+    first: "a letter-pick signal: take the first letter",
+    firsts: "a letter-pick signal: take the first letters",
+    last: "a letter-pick signal: take the last letter",
+    mid: "a letter-pick signal: take the middle letter",
+    snd: "a sounds-like signal",
+  };
+  function hintText(e) {
+    const lv = hintLevel[e.key] || 0;
+    if (lv === 1) return `The definition is underlined: <b>“${esc(e.def)}”</b>${e.def2 ? ` and <b>“${esc(e.def2)}”</b>` : ""}.`;
+    if (e.type === "Double definition") return `It's a <b>double definition</b>: two meanings side by side, with no signal word.`;
+    const sig = (e.sig || []).map(([w, op]) => `<b>“${esc(w)}”</b> is ${SIG_WORDS[op] || "a signal word"}`);
+    return `It's a <b>${e.type.toLowerCase()}</b>.` + (sig.length ? " " + sig.join("; ") + "." : " No signal word: just join the pieces.");
+  }
+  $("hintBtn").addEventListener("click", () => {
+    const e = curEntry(); if (!e || S.done) return;
+    if (isSolved(e)) { setHint(`Already solved! Tap <b>🦉 Explain</b> to see how it works.`); return; }
+    const lv = (hintLevel[e.key] || 0) + 1;
+    if (lv > 2) { setHint(hintText(e) + ` Still stuck? <b>👀 Reveal</b> a letter.`); return; }
+    hintLevel[e.key] = lv;
+    sfx.reveal();
+    render(); setHint(hintText(e));
+  });
+  function setHint(html, quiet) {
+    $("hintLine").innerHTML = html;
+    // phones hide the hint line to make room for the keys, so the hint pops up as a toast instead
+    if (!quiet && document.body.classList.contains("has-kb") && innerWidth < 900 && !document.querySelector(".sheet-back:not([hidden])")) toastHTML(html);
+  }
+  function toastHTML(html) { const d = document.createElement("div"); d.innerHTML = html; toast(d.textContent, 3200); }
+  const TIPS = [
+    "The definition is always at the very start or the very end of the clue.",
+    "Signal words belong to one clue type only: “mixed up” always means an anagram.",
+    "Small words like “point” or “love” are often single letters: E, or O.",
+    "Tap the same square twice to switch between Across and Down.",
+    "💡 Hint first shows the definition, then the clue type.",
+  ];
+  function showClueHint() {
+    const e = curEntry();
+    if (!e) return;
+    if (hintLevel[e.key]) $("hintLine").innerHTML = hintText(e);
+    else if (isSolved(e)) $("hintLine").innerHTML = `Solved! Tap <b>🦉 Explain</b> to see how it works.`;
+    else $("hintLine").textContent = TIPS[(e.n + (e.d === "D" ? 2 : 0)) % TIPS.length];
+  }
+
+  function openExplain(e) {
+    if (!e || !isSolved(e)) return;
+    $("exOwl").innerHTML = window.ART.owl("think");
+    $("exKicker").textContent = `${e.n} ${e.d === "A" ? "Across" : "Down"}`;
+    $("exTitle").textContent = e.answer;
+    $("exClue").innerHTML = underlineDefs(esc(e.text), e) + ` (${e.enum})`;
+    $("exType").innerHTML = `<span>${esc(e.type)}</span>`;
+    const steps = [`The definition is <u>${esc(e.def)}</u>${e.def2 ? ` and also <u>${esc(e.def2)}</u>` : ""}${e.type === "Double definition" ? "" : ", at the " + (e.text.toLowerCase().startsWith(e.def.toLowerCase()) ? "start" : "end") + " of the clue"}.`]
+      .concat(e.steps.map(esc));
+    const links = (e.links || []).filter((w) => !["a", "the", "an"].includes(w));
+    if (links.length) steps.push(`${links.map((w) => `“${esc(w)}”`).join(", ")} ${links.length > 1 ? "are" : "is"} just a link, gluing the sentence together.`);
+    $("exSteps").innerHTML = steps.map((s) => `<li>${s.replace(/“([^”]*)”/g, "“<b>$1</b>”")}</li>`).join("");
+    $("exNote").hidden = !e.note;
+    $("exNote").textContent = e.note ? "💡 " + e.note : "";
+    openSheet("explainBack");
+  }
+  $("explainBtn").addEventListener("click", () => openExplain(curEntry()));
+  ["explainX", "explainOk"].forEach((id) => $(id).addEventListener("click", () => closeSheet("explainBack")));
+
+  /* ---------------- sheets ---------------- */
+  let lastFocus = null;
+  function openSheet(id) {
+    lastFocus = document.activeElement;
+    $(id).hidden = false;
+    const b = $(id).querySelector(".btn-main") || $(id).querySelector("button");
+    if (b) setTimeout(() => b.focus({ preventScroll: true }), 30);
+  }
+  function closeSheet(id) { $(id).hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); }
+  document.querySelectorAll(".sheet-back").forEach((bk) => bk.addEventListener("click", (ev) => {
+    if (ev.target === bk && bk.id !== "winBack") closeSheet(bk.id);
+  }));
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key !== "Escape") return;
+    const open = [...document.querySelectorAll(".sheet-back:not([hidden])")].pop();
+    if (open) closeSheet(open.id);
+  });
+
+  // how to play, with a little LISTEN → SILENT demo
+  let demoTimer = null;
+  function runDemo() {
+    const box = $("demoTiles");
+    const from = "LISTEN", to = [2, 1, 0, 5, 3, 4]; // where each letter of LISTEN sits in SILENT
+    box.innerHTML = [...from].map((ch, i) => `<b style="left:${i * 44}px">${ch}</b>`).join("");
+    box.classList.remove("done");
+    const tiles = [...box.children];
+    let mixed = false;
+    clearInterval(demoTimer);
+    const flip = () => {
+      mixed = !mixed;
+      tiles.forEach((t, i) => { t.style.left = `${(mixed ? to[i] : i) * 44}px`; });
+      box.classList.toggle("done", mixed);
+    };
+    if (reduced) { flip(); return; }
+    setTimeout(flip, 900);
+    demoTimer = setInterval(flip, 2600);
+  }
+  function openHelp() { runDemo(); openSheet("helpBack"); }
+  $("helpBtn").addEventListener("click", openHelp);
+  ["helpX", "helpOk"].forEach((id) => $(id).addEventListener("click", () => { clearInterval(demoTimer); closeSheet("helpBack"); localStorage.setItem(HELP_KEY, "1"); }));
+
+  // house rules, built from STYLE.md's own lists (via tools/check.py)
+  const RULES = [
+    ["Anagram", "Rearrange the letters of the words next to the signal.", ["anagram"]],
+    ["Hidden word", "The answer is sitting inside the clue, across two or more words.", ["hidden"]],
+    ["Charade", "Small pieces joined end to end, like CAR + PET = CARPET.", []],
+    ["Container", "One piece goes inside (or around) another.", ["container_in", "container_out"]],
+    ["Reversal", "Read a piece backwards. Up, rising and lifted only in Down clues.", ["reversal", "reversal_down"]],
+    ["Deletion", "Take a letter or a piece away.", ["delete_first", "delete_last", "delete_middle", "delete_named"]],
+    ["Letter picks", "Take the first, last or middle letter of a word.", ["first_letter", "last_letter", "middle_letter"]],
+    ["Homophone", "The answer sounds like another word.", ["homophone"]],
+    ["Double definition", "Two different meanings side by side. No signal word.", []],
+  ];
+  function openRules() {
+    const words = (keys) => keys.flatMap((k) => HOUSE.ind[k] || []);
+    const abbr = Object.entries(HOUSE.abbr).map(([w, l]) => `<span>${esc(w)} → <b>${l.join(", ")}</b></span>`).join("");
+    $("rulesBody").innerHTML = RULES.map(([name, what, keys]) => `<div class="rule-type"><h3>${name}</h3><p>${what}</p>${keys.length ? `<p class="rule-words">Signals: ${words(keys).map(esc).join(", ")}</p>` : ""}</div>`).join("")
+      + `<div class="rule-type"><h3>Abbreviations</h3><p>These short swaps are the only ones used.</p><div class="abbr-grid">${abbr}</div></div>`
+      + `<div class="rule-type"><h3>Always</h3><p>The definition is at the very start or the very end. Every other word is wordplay or a small link like “for” or “gives”. No obscure words.</p></div>`;
+    openSheet("rulesBack");
+  }
+  $("rulesBtn").addEventListener("click", openRules);
+  ["rulesX", "rulesOk"].forEach((id) => $(id).addEventListener("click", () => closeSheet("rulesBack")));
+
+  /* ---------------- win ---------------- */
+  function win() {
+    flushTime();
+    S.done = true; S.w = []; timerStart = 0;
+    persist();
+    sfx.win();
+    $("grid").classList.add("won");
+    render();
+    burst();
+    const idx = MODELS.indexOf(M);
+    const m = Math.floor(S.t / 60), s = S.t % 60;
+    const rv = S.rv.length;
+    $("winOwl").innerHTML = window.ART.owl("tada");
+    $("winTitle").textContent = "Pot finished!";
+    $("winText").textContent = `You solved “${M.raw.title}” in ${m ? `${m} min ` : ""}${s} sec` + (rv ? `, with ${rv} revealed letter${rv === 1 ? "" : "s"}.` : ", all by yourself!");
+    $("winNext").textContent = idx < MODELS.length - 1 ? "Next puzzle" : "All puzzles";
+    setHint(`Solved! Tap any clue and press <b>🦉 Explain</b> to see how it works.`, true);
+    $("toast").classList.remove("show");
+    setTimeout(() => openSheet("winBack"), reduced ? 100 : 700);
+  }
+  function burst() {
+    if (reduced) return;
+    const b = $("burst");
+    b.innerHTML = Array.from({ length: 14 }, (_, k) => `<i style="left:${5 + Math.random() * 90}%;animation-delay:${k * 0.08}s;--r:${Math.round(Math.random() * 60 - 30)}deg">${window.ART.cup(36)}</i>`).join("");
+    setTimeout(() => { b.innerHTML = ""; }, 3600);
+  }
+  $("winAdmire").addEventListener("click", () => closeSheet("winBack"));
+  $("winAll").addEventListener("click", () => { closeSheet("winBack"); showPicker(); });
+  $("winNext").addEventListener("click", () => {
+    closeSheet("winBack");
+    const idx = MODELS.indexOf(M);
+    if (idx < MODELS.length - 1) openPuzzle(idx + 1); else showPicker();
+  });
+
+  /* ---------------- layout ---------------- */
+  function layout() {
+    const head = document.querySelector(".top").offsetHeight;
+    document.documentElement.style.setProperty("--head-h", head + "px");
+    if (!M) return;
+    const vw = innerWidth, vh = innerHeight;
+    let w, h;
+    if (vw >= 900) {
+      w = Math.min(560, vw - 400 - 24 - 48);
+      h = vh - head - 52 - 44 - 22 - 70 - (document.body.classList.contains("has-kb") ? 175 : 0);
+    } else {
+      w = Math.min(vw - 32, 640);
+      const kb = document.body.classList.contains("has-kb") ? (vw <= 420 ? 160 : 175) : 0;
+      h = vh - head - 52 - 44 - kb - 40 - (vw >= 600 ? 200 : 120);
+      if (!kb) h = Math.max(h, w);
+    }
+    const size = Math.max(22, Math.min(58, Math.floor(Math.min(w / M.C, h / M.R))));
+    document.documentElement.style.setProperty("--cell", size + "px");
+  }
+  addEventListener("resize", layout);
+
+  /* ---------------- start ---------------- */
+  $("helloOwl").innerHTML = window.ART.owl("cup");
+  document.querySelector(".plate-cup").innerHTML = window.ART.cup(28);
+  $("logo").addEventListener("click", () => { if (M) showPicker(); });
+  $("backBtn").addEventListener("click", showPicker);
+  $("soundBtn").addEventListener("click", () => {
+    soundOn = !soundOn;
+    localStorage.setItem(SOUND_KEY, soundOn ? "on" : "off");
+    drawSoundBtn();
+    if (soundOn) { wakeAudio(); sfx.select(); }
+  });
+  addEventListener("pagehide", persist);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) persist(); else if (M && !S.done) timerStart = Date.now(); });
+  drawSoundBtn();
+  buildKeyboard();
+  layout();
+  showPicker();
+  if (!localStorage.getItem(HELP_KEY)) openHelp();
+})();

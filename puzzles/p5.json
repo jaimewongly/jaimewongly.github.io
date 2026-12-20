@@ -1,0 +1,206 @@
+{
+ "id": "p5",
+ "title": "Kettle's On",
+ "level": "Medium",
+ "grid": [
+  "LOTUS#RECAP",
+  "A#E#I#A#A#L",
+  "SWALLOW#BEE",
+  "E###E###I#A",
+  "RAM#NIL#NET",
+  "##I#C#I#E##",
+  "BUS#ELM#TAR",
+  "A#S###I###U",
+  "SKI#CATCHER",
+  "I#O#O#E#U#A",
+  "NANNY#DWELL"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "LOTUS",
+   "clue": "Fate with us? A flower (5)",
+   "def": "flower",
+   "type": "charade",
+   "wp": "{Fate=LOT} + {us=US}"
+  },
+  "1D": {
+   "answer": "LASER",
+   "clue": "Beam from earls in a spin (5)",
+   "def": "Beam",
+   "type": "anagram",
+   "wp": "ana[in a spin](earls)"
+  },
+  "2D": {
+   "answer": "TEA",
+   "clue": "Golf peg, we hear, makes a brew (3)",
+   "def": "brew",
+   "type": "homophone",
+   "wp": "snd[we hear]({Golf peg=TEE} > TEA)"
+  },
+  "3D": {
+   "answer": "SILENCE",
+   "clue": "Since holding the French, hush! (7)",
+   "def": "hush",
+   "type": "container",
+   "wp": "out[holding]({Since=SINCE}, {the French:LE})"
+  },
+  "4A": {
+   "answer": "RECAP",
+   "clue": "Concerning a hat, sum up (5)",
+   "def": "sum up",
+   "type": "charade",
+   "wp": "{Concerning:RE} + {hat=CAP}"
+  },
+  "4D": {
+   "answer": "RAW",
+   "clue": "Sore: some camera work (3)",
+   "def": "Sore",
+   "type": "hidden",
+   "wp": "hid[some](camera work)"
+  },
+  "5D": {
+   "answer": "CABINET",
+   "clue": "Hut with energy, time for a cupboard (7)",
+   "def": "cupboard",
+   "type": "charade",
+   "wp": "{Hut=CABIN} + {energy:E} + {time:T}"
+  },
+  "6D": {
+   "answer": "PLEAT",
+   "clue": "Fold a petal badly (5)",
+   "def": "Fold",
+   "type": "anagram",
+   "wp": "ana[badly](petal)"
+  },
+  "7A": {
+   "answer": "SWALLOW",
+   "clue": "Bird or gulp (7)",
+   "def": "Bird",
+   "type": "double",
+   "wp": "dd",
+   "def2": "gulp"
+  },
+  "8A": {
+   "answer": "BEE",
+   "clue": "Worker found in tube entrance (3)",
+   "def": "Worker",
+   "type": "hidden",
+   "wp": "hid[found in](tube entrance)"
+  },
+  "9A": {
+   "answer": "RAM",
+   "clue": "Spoil, returning male sheep (3)",
+   "def": "male sheep",
+   "type": "reversal",
+   "wp": "rev[returning]({Spoil=MAR})"
+  },
+  "10D": {
+   "answer": "MISSION",
+   "clue": "Miss one on a task (7)",
+   "def": "task",
+   "type": "charade",
+   "wp": "{Miss=MISS} + {one:I} + {on=ON}"
+  },
+  "11A": {
+   "answer": "NIL",
+   "clue": "Nothing found in mini lamp (3)",
+   "def": "Nothing",
+   "type": "hidden",
+   "wp": "hid[found in](mini lamp)"
+  },
+  "12D": {
+   "answer": "LIMITED",
+   "clue": "Restricted: cap, then editor (7)",
+   "def": "Restricted",
+   "type": "charade",
+   "wp": "{cap=LIMIT} + {editor:ED}"
+  },
+  "13A": {
+   "answer": "NET",
+   "clue": "Ten sent back to the goal (3)",
+   "def": "goal",
+   "type": "reversal",
+   "wp": "rev[sent back]({Ten=TEN})"
+  },
+  "14A": {
+   "answer": "BUS",
+   "clue": "Sub returning as a coach (3)",
+   "def": "coach",
+   "type": "reversal",
+   "wp": "rev[returning]({Sub=SUB})"
+  },
+  "14D": {
+   "answer": "BASIN",
+   "clue": "Samba singer hiding a bowl (5)",
+   "def": "bowl",
+   "type": "hidden",
+   "wp": "hid[hiding](Samba singer)"
+  },
+  "15A": {
+   "answer": "ELM",
+   "clue": "Tree concealed in hotel menu (3)",
+   "def": "Tree",
+   "type": "hidden",
+   "wp": "hid[concealed in](hotel menu)"
+  },
+  "16A": {
+   "answer": "TAR",
+   "clue": "Rat returning with pitch (3)",
+   "def": "pitch",
+   "type": "reversal",
+   "wp": "rev[returning]({Rat=RAT})"
+  },
+  "17D": {
+   "answer": "RURAL",
+   "clue": "Country hidden in Peru rally (5)",
+   "def": "Country",
+   "type": "hidden",
+   "wp": "hid[hidden in](Peru rally)",
+   "note": "“Country” here is the adjective, as in country life, not a nation like Peru. A nice trap."
+  },
+  "18A": {
+   "answer": "SKI",
+   "clue": "Race downhill, some risk it (3)",
+   "def": "Race downhill",
+   "type": "hidden",
+   "wp": "hid[some](risk it)"
+  },
+  "19A": {
+   "answer": "CATCHER",
+   "clue": "Supply food around church for a baseball player (7)",
+   "def": "baseball player",
+   "type": "container",
+   "wp": "out[around]({Supply food=CATER}, {church:CH})"
+  },
+  "19D": {
+   "answer": "COY",
+   "clue": "Shy, part of disco youth (3)",
+   "def": "Shy",
+   "type": "hidden",
+   "wp": "hid[part of](disco youth)"
+  },
+  "20D": {
+   "answer": "HUE",
+   "clue": "Chop, they say, a shade (3)",
+   "def": "shade",
+   "type": "homophone",
+   "wp": "snd[they say]({Chop=HEW} > HUE)"
+  },
+  "21A": {
+   "answer": "NANNY",
+   "clue": "Childminder or goat (5)",
+   "def": "Childminder",
+   "type": "double",
+   "wp": "dd",
+   "def2": "goat"
+  },
+  "22A": {
+   "answer": "DWELL",
+   "clue": "Live with daughter, well (5)",
+   "def": "Live",
+   "type": "charade",
+   "wp": "{daughter:D} + {well=WELL}"
+  }
+ },
+ "blurb": "Medium: more reversals and homophones, and two containers to unpick."
+}

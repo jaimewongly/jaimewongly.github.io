@@ -1,0 +1,195 @@
+{
+ "id": "p4",
+ "title": "Afternoon Tea",
+ "level": "Medium",
+ "grid": [
+  "MINIMUM#IVY",
+  "E#I#O#I#N#E",
+  "AMBER#MACAW",
+  "N###A#I#L##",
+  "IRE#LECTURE",
+  "N#D#####D#C",
+  "GLIMPSE#EGO",
+  "##T#E#X###N",
+  "PRIOR#IGLOO",
+  "E#O#I#S#I#M",
+  "TON#LOTTERY"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "MINIMUM",
+   "clue": "Small car with mother: the least (7)",
+   "def": "least",
+   "type": "charade",
+   "wp": "{Small car=MINI} + {mother=MUM}"
+  },
+  "1D": {
+   "answer": "MEANING",
+   "clue": "Stingy at home with good sense (7)",
+   "def": "sense",
+   "type": "charade",
+   "wp": "{Stingy=MEAN} + {at home:IN} + {good:G}"
+  },
+  "2D": {
+   "answer": "NIB",
+   "clue": "Pen tip, bin returned (3)",
+   "def": "Pen tip",
+   "type": "reversal",
+   "wp": "rev[returned]({bin=BIN})"
+  },
+  "3D": {
+   "answer": "MORAL",
+   "clue": "Molar broken? That's the lesson (5)",
+   "def": "lesson",
+   "type": "anagram",
+   "wp": "ana[broken](Molar)"
+  },
+  "4D": {
+   "answer": "MIMIC",
+   "clue": "Copy impressionist (5)",
+   "def": "Copy",
+   "type": "double",
+   "wp": "dd",
+   "def2": "impressionist"
+  },
+  "5A": {
+   "answer": "IVY",
+   "clue": "Initially I visit you, climber (3)",
+   "def": "climber",
+   "type": "charade",
+   "wp": "firsts[Initially](I visit you)",
+   "note": "“Initially” after or before several words means: take the first letter of each."
+  },
+  "5D": {
+   "answer": "INCLUDE",
+   "clue": "Count in clued-in, muddled (7)",
+   "def": "Count in",
+   "type": "anagram",
+   "wp": "ana[muddled](clued-in)"
+  },
+  "6D": {
+   "answer": "YEW",
+   "clue": "Female sheep, we hear, is a tree (3)",
+   "def": "tree",
+   "type": "homophone",
+   "wp": "snd[we hear]({Female sheep=EWE} > YEW)"
+  },
+  "7A": {
+   "answer": "AMBER",
+   "clue": "Baked bream? Golden! (5)",
+   "def": "Golden",
+   "type": "anagram",
+   "wp": "ana[Baked](bream)"
+  },
+  "8A": {
+   "answer": "MACAW",
+   "clue": "Mother with crow's call? A parrot (5)",
+   "def": "parrot",
+   "type": "charade",
+   "wp": "{Mother=MA} + {crow's call=CAW}"
+  },
+  "9A": {
+   "answer": "IRE",
+   "clue": "Anger at some fair exams (3)",
+   "def": "Anger",
+   "type": "hidden",
+   "wp": "hid[some](fair exams)"
+  },
+  "10D": {
+   "answer": "EDITION",
+   "clue": "I tied on a new version (7)",
+   "def": "version",
+   "type": "anagram",
+   "wp": "ana[new](I tied on)"
+  },
+  "11A": {
+   "answer": "LECTURE",
+   "clue": "Talk with the French remedy holding time (7)",
+   "def": "Talk",
+   "type": "container",
+   "wp": "{the French:LE} + out[holding]({remedy=CURE}, {time:T})",
+   "note": "Two steps: LE, then CURE with T tucked inside it."
+  },
+  "12D": {
+   "answer": "ECONOMY",
+   "clue": "Thrift or cheapest seats (7)",
+   "def": "Thrift",
+   "type": "double",
+   "wp": "dd",
+   "def2": "cheapest seats"
+  },
+  "13A": {
+   "answer": "GLIMPSE",
+   "clue": "Good hobbles east for a quick look (7)",
+   "def": "quick look",
+   "type": "charade",
+   "wp": "{Good:G} + {hobbles=LIMPS} + {east:E}"
+  },
+  "14D": {
+   "answer": "PERIL",
+   "clue": "Super illusion hides danger (5)",
+   "def": "danger",
+   "type": "hidden",
+   "wp": "hid[hides](Super illusion)"
+  },
+  "15D": {
+   "answer": "EXIST",
+   "clue": "Way out holding son to live (5)",
+   "def": "live",
+   "type": "container",
+   "wp": "out[holding]({Way out=EXIT}, {son:S})"
+  },
+  "16A": {
+   "answer": "EGO",
+   "clue": "Energy to go for self-esteem (3)",
+   "def": "self-esteem",
+   "type": "charade",
+   "wp": "{Energy:E} + {go=GO}"
+  },
+  "17A": {
+   "answer": "PRIOR",
+   "clue": "Earlier abbey head (5)",
+   "def": "Earlier",
+   "type": "double",
+   "wp": "dd",
+   "def2": "abbey head"
+  },
+  "17D": {
+   "answer": "PET",
+   "clue": "Some hope to stroke (3)",
+   "def": "stroke",
+   "type": "hidden",
+   "wp": "hid[Some](hope to)"
+  },
+  "18A": {
+   "answer": "IGLOO",
+   "clue": "Snow house: part of big loop (5)",
+   "def": "Snow house",
+   "type": "hidden",
+   "wp": "hid[part of](big loop)"
+  },
+  "19D": {
+   "answer": "LIE",
+   "clue": "Fib from learner, that is (3)",
+   "def": "Fib",
+   "type": "charade",
+   "wp": "{learner:L} + {that is:IE}"
+  },
+  "20A": {
+   "answer": "TON",
+   "clue": "Weight not returned (3)",
+   "def": "Weight",
+   "type": "reversal",
+   "wp": "rev[returned]({not=NOT})"
+  },
+  "21A": {
+   "answer": "LOTTERY",
+   "clue": "Tot, lyre: messy draw (7)",
+   "def": "draw",
+   "type": "anagram",
+   "wp": "ana[messy](Tot lyre)",
+   "note": "A lottery is a prize draw. A tot's messy drawing of a lyre is the surface picture."
+  }
+ },
+ "blurb": "A bigger grid. Containers, reversals and a few three-piece charades."
+}
