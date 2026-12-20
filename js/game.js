@@ -1,0 +1,334 @@
+// Sun & Moon: a Binairo puzzle. UI, controls, saving and the win sweep.
+(() => {
+  "use strict";
+  const B = window.Binairo, ART = window.ART, BANK = window.PUZZLES;
+  const SIZES = [6, 8, 10, 12], DIFFS = ["easy", "medium", "hard"];
+  const DIFF_NAME = { easy: "Easy", medium: "Medium", hard: "Hard" };
+  const KEY = "sunmoon:v1";
+  const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = id => document.getElementById(id);
+
+  // ---------- saved state ----------
+  const blank = () => ({ cur: { n: 6, diff: "easy" }, games: {}, best: {}, solved: {}, opts: { mistakes: true }, seenHelp: false });
+  let S;
+  try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = blank(); }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode: play on without saving */ } };
+
+  const key = (n, d) => n + "-" + d;
+  const list = (n, d) => BANK[key(n, d)];
+
+  // the current game
+  let n, diff, idx, givens, grid, hist, elapsed, done;
+  let cells = [], focusIdx = 0, sweeping = false, tickStart = 0;
+
+  function loadGame(nn, dd, forceIdx) {
+    n = nn; diff = dd; S.cur = { n, diff };
+    const k = key(n, diff), saved = S.games[k];
+    if (forceIdx === undefined && saved && !saved.done && list(n, diff)[saved.idx] === saved.p) {
+      idx = saved.idx; grid = saved.grid.slice(); hist = saved.hist || []; elapsed = saved.time || 0; done = false;
+    } else {
+      idx = forceIdx !== undefined ? forceIdx : nextUnsolved(n, diff, saved && saved.done ? saved.idx : -1);
+      grid = null; hist = []; elapsed = 0; done = false;
+    }
+    givens = B.decode(list(n, diff)[idx]);
+    if (!grid || grid.length !== n * n) grid = givens.slice();
+    sweeping = false;
+    persist();
+    buildBoard();
+    renderAll();
+    renderChrome();
+    hideRibbon();
+    startTimer();
+  }
+
+  function nextUnsolved(nn, dd, after) {
+    const L = list(nn, dd).length, solved = new Set(S.solved[key(nn, dd)] || []);
+    for (let s = 1; s <= L; s++) { const i = (after + s + L) % L; if (!solved.has(i)) return i; }
+    return (after + 1 + L) % L;
+  }
+
+  function persist() {
+    S.games[key(n, diff)] = { idx, p: list(n, diff)[idx], grid, hist: hist.slice(-300), time: Math.round(elapsed), done };
+    save();
+  }
+
+  // ---------- timer ----------
+  let timerId = 0;
+  function startTimer() {
+    clearInterval(timerId);
+    tickStart = performance.now();
+    timerId = setInterval(tick, 250);
+    showTime();
+  }
+  function tick() {
+    if (done || document.hidden) { tickStart = performance.now(); return; }
+    const now = performance.now();
+    elapsed += now - tickStart; tickStart = now;
+    showTime();
+  }
+  const fmt = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = s % 60;
+    return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(ss).padStart(2, "0"); };
+  function showTime() { $("time").textContent = fmt(elapsed); }
+  document.addEventListener("visibilitychange", () => { tickStart = performance.now(); if (document.hidden) persist(); });
+  window.addEventListener("pagehide", persist);
+  setInterval(() => { if (!done) persist(); }, 5000);
+
+  // ---------- board ----------
+  function buildBoard() {
+    const b = $("board");
+    b.className = "board";
+    b.style.gridTemplateColumns = `repeat(${n}, var(--cell))`;
+    b.innerHTML = "";
+    cells = [];
+    moodCache.length = 0;
+    for (let i = 0; i < n * n; i++) {
+      const c = document.createElement("button");
+      c.className = "cell";
+      c.setAttribute("role", "gridcell");
+      c.tabIndex = i === focusIdx ? 0 : -1;
+      c.dataset.i = i;
+      b.appendChild(c);
+      cells.push(c);
+    }
+    if (focusIdx >= n * n) focusIdx = 0;
+    cells[focusIdx].tabIndex = 0;
+    fitBoard();
+  }
+
+  function fitBoard() {
+    const wrap = $("board-wrap");
+    const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--gap")) || 3;
+    const w = wrap.clientWidth - 4, h = wrap.clientHeight - 12;
+    const chrome = gap * 4.8 + 6 + (n - 1) * gap;
+    const cell = Math.floor(Math.max(18, Math.min(64, (Math.min(w, h) - chrome) / n)));
+    document.documentElement.style.setProperty("--cell", cell + "px");
+  }
+  window.addEventListener("resize", () => { if (n) fitBoard(); });
+
+  const moodCache = [];
+  function renderAll() {
+    const chk = B.check(grid, n);
+    const soft = new Set();
+    if (S.opts.mistakes) {
+      const L = B.lines(n);
+      chk.over.forEach(o => L[o.line].forEach(i => soft.add(i)));
+      chk.dups.forEach(([a, b]) => { L[a].forEach(i => soft.add(i)); L[b].forEach(i => soft.add(i)); });
+    }
+    for (let i = 0; i < n * n; i++) {
+      const v = grid[i], given = givens[i] !== -1;
+      const err = S.opts.mistakes && chk.triples.has(i);
+      const worried = err || (S.opts.mistakes && soft.has(i) && v !== -1 && isOffender(i, v, chk));
+      const mood = done && !sweeping ? "happy" : worried ? "worried" : "idle";
+      const sig = v + mood;
+      const c = cells[i];
+      if (moodCache[i] !== sig) {
+        c.innerHTML = v === -1 ? "" : v === 0 ? ART.sun(mood) : ART.moon(mood);
+        moodCache[i] = sig;
+      }
+      c.classList.toggle("given", given);
+      c.classList.toggle("s", v === 0);
+      c.classList.toggle("m", v === 1);
+      c.classList.toggle("err", !!err);
+      c.classList.toggle("soft", !err && soft.has(i));
+      c.setAttribute("aria-label", `row ${Math.floor(i / n) + 1}, column ${(i % n) + 1}: ${v === -1 ? "empty" : v === 0 ? "sun" : "moon"}${given ? " (given)" : ""}${err ? ", three in a row" : ""}`);
+    }
+    $("undo-btn").disabled = !hist.length || done;
+    $("restart-btn").disabled = done || grid.every((v, i) => v === givens[i]);
+  }
+  // in an overfull line, the symbol that is overfull looks worried
+  function isOffender(i, v, chk) {
+    const r = Math.floor(i / n), c = i % n;
+    return chk.over.some(o => o.sym === v && (o.line === r || o.line === n + c)) ||
+      chk.dups.some(([a, b]) => a === r || b === r || a === n + c || b === n + c);
+  }
+
+  function renderChrome() {
+    $("sizes").innerHTML = SIZES.map(s => `<button class="tab ${s === n ? "active" : ""}" data-n="${s}">${s}×${s}</button>`).join("");
+    $("diffs").innerHTML = DIFFS.map(d => `<button class="tab ${d === diff ? "active" : ""}" data-d="${d}">${DIFF_NAME[d]}</button>`).join("");
+    const best = S.best[key(n, diff)];
+    $("best").textContent = best ? fmt(best) : "–";
+    $("best-pill").classList.remove("new-best");
+    $("num").textContent = `${idx + 1} / ${list(n, diff).length}`;
+    $("hint").style.visibility = hist.length > 6 ? "hidden" : "";
+  }
+
+  // ---------- moves ----------
+  function setCell(i, v, record = true) {
+    if (done || sweeping || givens[i] !== -1 || grid[i] === v) return;
+    if (record) hist.push([i, grid[i]]);
+    grid[i] = v;
+    renderAll();
+    const c = cells[i];
+    if (v !== -1 && !reduced()) { c.classList.remove("placed"); void c.offsetWidth; c.classList.add("placed"); }
+    if (hist.length === 7) $("hint").style.visibility = "hidden";
+    persist();
+    checkWin();
+  }
+  const forward = v => (v === -1 ? 0 : v === 0 ? 1 : -1);
+  const backward = v => (v === -1 ? 1 : v === 1 ? 0 : -1);
+
+  function undo() {
+    if (done || sweeping || !hist.length) return;
+    const h = hist.pop();
+    if (h[0] === "snap") grid = h[1].slice(); else grid[h[0]] = h[1];
+    renderAll(); persist();
+  }
+  function restart() {
+    if (done || sweeping) return;
+    if (grid.every((v, i) => v === givens[i])) return;
+    hist.push(["snap", grid.slice()]);
+    grid = givens.slice();
+    renderAll(); persist();
+  }
+
+  // ---------- pointer controls: tap = forward, long-press / right-click = backward ----------
+  const LONG = 430;
+  let press = null;
+  const board = $("board");
+  board.addEventListener("pointerdown", e => {
+    const c = e.target.closest(".cell");
+    if (!c || (e.pointerType === "mouse" && e.button !== 0)) return;
+    const i = +c.dataset.i;
+    focusCell(i, false);
+    if (givens[i] !== -1 || done || sweeping) { if (!done && !sweeping) nudge(c); return; }
+    c.classList.add("pressing");
+    press = { i, c, id: e.pointerId, x: e.clientX, y: e.clientY, long: false,
+      t: setTimeout(() => { press.long = true; c.classList.remove("pressing"); if (navigator.vibrate) navigator.vibrate(12); setCell(i, backward(grid[i])); }, LONG) };
+  });
+  const endPress = (e, apply) => {
+    if (!press || e.pointerId !== press.id) return;
+    clearTimeout(press.t);
+    press.c.classList.remove("pressing");
+    if (apply && !press.long) setCell(press.i, forward(grid[press.i]));
+    press = null;
+  };
+  board.addEventListener("pointerup", e => endPress(e, true));
+  board.addEventListener("pointercancel", e => endPress(e, false));
+  board.addEventListener("pointermove", e => {
+    if (press && e.pointerId === press.id && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 14) endPress(e, false);
+  });
+  board.addEventListener("contextmenu", e => {
+    e.preventDefault();
+    const c = e.target.closest(".cell");
+    if (!c || press) return;
+    const i = +c.dataset.i;
+    focusCell(i, false);
+    if (givens[i] !== -1) { nudge(c); return; }
+    setCell(i, backward(grid[i]));
+  });
+  function nudge(c) {
+    if (reduced()) return;
+    c.animate([{ transform: "translateX(0)" }, { transform: "translateX(-3px)" }, { transform: "translateX(3px)" }, { transform: "translateX(0)" }], { duration: 220 });
+  }
+
+  // ---------- keyboard ----------
+  function focusCell(i, move = true) {
+    if (cells[focusIdx]) cells[focusIdx].tabIndex = -1;
+    focusIdx = i;
+    cells[i].tabIndex = 0;
+    if (move) cells[i].focus();
+  }
+  board.addEventListener("keydown", e => {
+    const c = e.target.closest(".cell");
+    if (!c) return;
+    const i = +c.dataset.i, r = Math.floor(i / n), col = i % n;
+    const k = e.key;
+    let to = -1;
+    if (k === "ArrowLeft" && col > 0) to = i - 1;
+    else if (k === "ArrowRight" && col < n - 1) to = i + 1;
+    else if (k === "ArrowUp" && r > 0) to = i - n;
+    else if (k === "ArrowDown" && r < n - 1) to = i + n;
+    if (to >= 0) { e.preventDefault(); focusCell(to); return; }
+    if (k === " " || k === "Enter") { e.preventDefault(); setCell(i, e.shiftKey ? backward(grid[i]) : forward(grid[i])); }
+    else if (k === "s" || k === "S" || k === "1") setCell(i, 0);
+    else if (k === "m" || k === "M" || k === "2") setCell(i, 1);
+    else if (k === "Backspace" || k === "Delete" || k === "0") { e.preventDefault(); setCell(i, -1); }
+  });
+  document.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && (e.key === "z" || e.key === "Z")) { e.preventDefault(); undo(); }
+  });
+
+  // ---------- win ----------
+  function checkWin() {
+    if (!B.isFull(grid) || !B.check(grid, n).ok) return;
+    done = true;
+    clearInterval(timerId);
+    const k = key(n, diff);
+    const prev = S.best[k], t = Math.round(elapsed), isBest = !prev || t < prev;
+    if (isBest) S.best[k] = t;
+    S.solved[k] = [...new Set([...(S.solved[k] || []), idx])];
+    persist();
+    sweep(() => showRibbon(t, isBest, !prev));
+  }
+
+  function sweep(then) {
+    sweeping = true;
+    const b = $("board");
+    b.classList.add("won");
+    renderAll();
+    const finish = () => { sweeping = false; then(); };
+    if (reduced()) {
+      cells.forEach((c, i) => c.classList.add("dawn"));
+      setTimeout(finish, 250);
+      return;
+    }
+    const STEP = Math.max(55, 520 / n), NIGHT = 480;
+    const star = `<span class="tstar"><svg viewBox="0 0 40 40">${ART.star(20, 20, 16)}</svg></span>`;
+    let last = 0;
+    cells.forEach((c, i) => {
+      const r = Math.floor(i / n), col = i % n, at = (col + r * 0.6) * STEP;
+      last = Math.max(last, at);
+      setTimeout(() => {
+        c.classList.add("nt");
+        c.innerHTML = grid[i] === 0 ? ART.sun("sleepy") : ART.moon("happy");
+        if ((r * 3 + col * 5) % 4 === 0) c.insertAdjacentHTML("beforeend", star);
+      }, at);
+      setTimeout(() => {
+        c.classList.remove("nt");
+        c.classList.add("dawn");
+        c.innerHTML = grid[i] === 0 ? ART.sun("happy") : ART.moon("happy");
+      }, at + NIGHT);
+    });
+    $("mascot").classList.add("cheer");
+    setTimeout(finish, last + NIGHT + 350);
+  }
+
+  function showRibbon(t, isBest, first) {
+    $("r-art").innerHTML = ART.sun("happy") + ART.moon("happy");
+    $("r-sub").innerHTML = `${n}×${n} · ${DIFF_NAME[diff]} · ${fmt(t)}` +
+      (isBest ? `<br><span class="nb">${first ? "First solve!" : "New best time!"}</span>` : `<br>Best ${fmt(S.best[key(n, diff)])}`);
+    $("best").textContent = fmt(S.best[key(n, diff)]);
+    $("best-pill").classList.toggle("new-best", isBest);
+    $("ribbon").classList.add("show");
+    renderMascot(true);
+    setTimeout(() => $("next-btn").focus({ preventScroll: true }), 300);
+  }
+  function hideRibbon() { $("ribbon").classList.remove("show"); $("mascot").classList.remove("cheer"); renderMascot(false); }
+
+  function renderMascot(happy) {
+    $("mascot").innerHTML = ART.sun(happy ? "happy" : "idle") + ART.moon(happy ? "happy" : "idle");
+  }
+
+  // ---------- chrome events ----------
+  $("sizes").addEventListener("click", e => { const t = e.target.closest("[data-n]"); if (t && +t.dataset.n !== n) { persist(); loadGame(+t.dataset.n, diff); } });
+  $("diffs").addEventListener("click", e => { const t = e.target.closest("[data-d]"); if (t && t.dataset.d !== diff) { persist(); loadGame(n, t.dataset.d); } });
+  $("undo-btn").addEventListener("click", undo);
+  $("restart-btn").addEventListener("click", restart);
+  $("new-btn").addEventListener("click", () => { persist(); loadGame(n, diff, nextUnsolved(n, diff, idx)); });
+  $("next-btn").addEventListener("click", () => loadGame(n, diff, nextUnsolved(n, diff, idx)));
+
+  // help dialog with little rule pictures
+  const sm = (v, m) => (v ? ART.moon(m) : ART.sun(m));
+  $("rule-1").innerHTML = sm(0) + sm(0) + sm(1);
+  $("rule-2").innerHTML = sm(0) + sm(1) + sm(1) + sm(0);
+  $("rule-3").innerHTML = `<span style="display:grid;gap:2px;grid-template-columns:repeat(4,26px)">${[0, 1, 0, 1, 1, 0, 1, 0].map(v => sm(v)).join("")}</span>`;
+  $("help-btn").addEventListener("click", () => $("help").showModal());
+  $("settings-btn").addEventListener("click", () => { $("opt-mistakes").checked = S.opts.mistakes; $("settings").showModal(); });
+  $("opt-mistakes").addEventListener("change", e => { S.opts.mistakes = e.target.checked; save(); renderAll(); });
+
+  // ---------- go ----------
+  renderMascot(false);
+  const cur = S.cur && SIZES.includes(S.cur.n) && DIFFS.includes(S.cur.diff) ? S.cur : { n: 6, diff: "easy" };
+  loadGame(cur.n, cur.diff);
+  if (!S.seenHelp) { S.seenHelp = true; save(); $("help").showModal(); }
+})();
