@@ -9,7 +9,11 @@ window.FF_SOUNDS = (function () {
   // Turned down to the game's gentle level: each merge sound is matched to the loudness of the
   // soft bloop/pop it replaces (loudest 50 ms, ear-weighted), and the new-friend tune sits
   // about 3 dB above a merge so it's noticed without being loud.
-  const VOLUME = { fishMerge: 0.195, cupcakeMerge: 0.43, newFriend: 0.15 };
+  const VOLUME = { fishMerge: 0.195, cupcakeMerge: 0.43, newFriend: 0.15,
+    // slides (a move with no merge) sit about 11 dB under that theme's merge: heard, never tiring
+    fishSwish: 0.115, fishBubble: 0.0325, fishRipple: 0.0686, cupcakePaper: 0.125, cupcakeWhisk: 0.118, cupcakeFelt: 0.104 };
+  // which slide sound each theme uses (all six are in the Sound Lab: swap the word to change it)
+  const SLIDE = { fish: "fishSwish", cupcake: "cupcakePaper" };
 
   const N = { C5: 523.25, D5: 587.33, G5: 783.99, E6: 1318.51, G6: 1567.98, C7: 2093.0 };
   // bell recipes: [frequency ratio, loudness, seconds to fade]
@@ -29,6 +33,17 @@ window.FF_SOUNDS = (function () {
       v.bell({ at, f: f * v.k * 0.5, vol, parts: INST.chime, attack: 0.015, len: 0.4, wet: 0.35 })),
     // three warm thumb-piano notes
     newFriend: (v) => [N.C5, N.D5, N.G5].forEach((f, i) => v.bell({ at: i * 0.1, f, vol: 0.14, parts: INST.kalimba, wet: 0.3 })),
+    // slides, fish: a soft water swish / a tiny bubble gliding up / a little ripple
+    fishSwish: (v) => v.noise({ f: 500, to: 1400, q: 1.4, dur: 0.12, vol: 0.3, attack: 0.03, wet: 0.25 }),
+    fishBubble: (v) => v.tone({ f: 560, to: 900, glide: 0.08, dur: 0.1, vol: 0.2, attack: 0.025, wet: 0.3 }),
+    fishRipple: (v) => { v.noise({ f: 1500, to: 700, q: 1.1, dur: 0.11, vol: 0.3, attack: 0.02, wet: 0.2 });
+      v.tone({ f: 640, to: 960, glide: 0.06, dur: 0.08, vol: 0.05, attack: 0.02, wet: 0.3 }); },
+    // slides, cupcakes: a paper swish / two quick whisk strokes / a soft felt pat
+    cupcakePaper: (v) => v.noise({ f: 2200, to: 1200, q: 0.8, dur: 0.1, vol: 0.3, attack: 0.03 }),
+    cupcakeWhisk: (v) => { v.noise({ f: 3200, to: 2000, q: 1.5, dur: 0.09, vol: 0.3, attack: 0.02 });
+      v.noise({ at: 0.05, f: 2600, to: 1800, q: 1.5, dur: 0.07, vol: 0.2, attack: 0.02 }); },
+    cupcakeFelt: (v) => { v.tone({ f: 660, to: 560, dur: 0.08, vol: 0.2, attack: 0.015 });
+      v.noise({ filter: "lowpass", f: 1800, dur: 0.06, vol: 0.1, attack: 0.01 }); },
   };
 
   // the output: a limiter, plus a short made-up echo for a little room around the notes
@@ -45,7 +60,9 @@ window.FF_SOUNDS = (function () {
     const verb = c.createConvolver(), tone = c.createBiquadFilter(), room = c.createGain();
     verb.buffer = ir; tone.type = "lowpass"; tone.frequency.value = 5000;
     room.connect(tone).connect(verb).connect(comp);
-    return { ctx: c, out: comp, room };
+    const noise = c.createBuffer(1, c.sampleRate, c.sampleRate), nd = noise.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    return { ctx: c, out: comp, room, noise };
   }
 
   function env(g, t, attack, dur, vol) {
@@ -70,6 +87,17 @@ window.FF_SOUNDS = (function () {
         if (o.wet) { const s = c.createGain(); s.gain.value = o.wet; g.connect(s).connect(wet); }
         osc.start(t); osc.stop(t + dur + 0.05);
       },
+      // filtered noise (swishes): a band of hiss whose centre sweeps from f to `to`
+      noise(o) {
+        const t = t0 + (o.at || 0), dur = o.dur || 0.1, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+        src.buffer = G.noise; f.type = o.filter || "bandpass"; f.Q.value = o.q || 1;
+        f.frequency.setValueAtTime(o.f || 1000, t);
+        if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, t + dur);
+        env(g, t, o.attack || 0.004, dur, o.vol || 0.1);
+        src.connect(f).connect(g); g.connect(dry);
+        if (o.wet) { const s = c.createGain(); s.gain.value = o.wet; g.connect(s).connect(wet); }
+        src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
+      },
       bell(o) {
         for (const [ratio, amp, decay] of o.parts) {
           if (o.f * ratio > 16000) continue;
@@ -89,5 +117,5 @@ window.FF_SOUNDS = (function () {
     SOUNDS[name](voice(G, when == null ? ctx.currentTime + 0.01 : when, levelPitch(lv || 2), VOLUME[name]));
   }
 
-  return { play, VOLUME };
+  return { play, VOLUME, SLIDE };
 })();

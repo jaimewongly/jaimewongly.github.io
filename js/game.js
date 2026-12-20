@@ -392,7 +392,8 @@
         o.connect(g).connect(actx.__out);
         o.start(t + start); o.stop(t + start + dur + 0.02);
       };
-      if (kind === "slide") blip(260, 0, 0.06, "triangle", 0.05);
+      // a move with no merge: a soft swish for the theme (a merge plays only its merge sound)
+      if (kind === "slide") FF_SOUNDS.play(actx, FF_SOUNDS.SLIDE[settings.theme === "cupcake" ? "cupcake" : "fish"], 2, null, actx.__out);
       // merges and new friends: the sounds Jaime picked in the Sound Lab (js/sounds.js);
       // merges rise one note of a major scale per tile level
       else if (kind === "merge") FF_SOUNDS.play(actx, settings.theme === "cupcake" ? "cupcakeMerge" : "fishMerge", level, null, actx.__out);
