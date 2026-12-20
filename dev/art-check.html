@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>art check</title>
+<style>body{margin:0;background:#cdeff8;font:14px sans-serif;color:#7a4e32;display:flex;flex-wrap:wrap;gap:8px;padding:8px}
+.c{background:#e8f7fb;border-radius:12px;padding:6px;text-align:center}.c img{display:block}</style></head>
+<body><script src="../js/art.js"></script><script>
+const A = LGF_ART, add = (url, label, w) => { const d = document.createElement("div"); d.className = "c"; d.innerHTML = `<img src="${url}" style="width:${w}px">${label}`; document.body.appendChild(d); };
+const z = +(new URLSearchParams(location.search).get("z") || 1);
+for (const s of A.SPECIES) { const u = A.fish[s.id](); add(u, s.name, (s.id === "oarfish" ? 420 : s.id === "sturgeon" ? 300 : s.id === "pike" ? 280 : 200) * z); }
+for (const d of A.DOGS) for (const p of ["sit", "happy", "sad"]) add(A.dog[d.id](p), d.name + " " + p, 200 * z);
+add(A.boat(), "boat", 400 * z); add(A.bobber(), "bobber", 60 * z);
+</script></body></html>
