@@ -162,7 +162,7 @@
   function sparkle(x, y, r, col = '#fff6d2') {
     return `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z" fill="${col}"/>`;
   }
-  function rosette(text = 'Gold star!', opt = {}) {
+  function rosette(text = '', opt = {}) {
     const sw = opt.sw || 0.05;
     let s = '';
     // two ribbon tails
@@ -173,8 +173,11 @@
     for (let i = 0; i <= 24; i++) { const a = i / 24 * Math.PI * 2, rr = i % 2 ? 0.66 : 0.74; d += (i ? 'L' : 'M') + f(Math.cos(a) * rr) + ' ' + f(Math.sin(a) * rr); }
     s += `<path d="${d}Z" fill="#ffcf4a" stroke="${O}" stroke-width="${sw}" stroke-linejoin="round"/>`;
     s += `<circle r="0.52" fill="#fffaf2" stroke="${O}" stroke-width="${sw}"/>`;
-    s += `<g transform="translate(0 -0.08) scale(0.95)">${star('joy', { sw: sw * 1.1, r: 0.3, backing: false })}</g>`;
-    s += `<text y="0.36" text-anchor="middle" font-size="0.15" font-weight="700" fill="${O}" font-family="Fredoka, sans-serif">${text}</text>`;
+    // the big star says it all; text is optional
+    if (text) {
+      s += `<g transform="translate(0 -0.08) scale(0.95)">${star('joy', { sw: sw * 1.1, r: 0.3, backing: false })}</g>`;
+      s += `<text y="0.36" text-anchor="middle" font-size="0.15" font-weight="700" fill="${O}" font-family="Fredoka, sans-serif">${text}</text>`;
+    } else s += star('joy', { sw: sw * 1.1, r: 0.42, backing: false });
     return s;
   }
 

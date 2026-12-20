@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fdf3e7">
+  <title>Sticker Stars</title>
+  <meta name="description" content="Sticker Stars: a cozy Star Battle logic puzzle. Press gold star stickers into a pastel planner page.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-0.5 -0.5 1 1'%3E%3Cpath d='M0 -.42 L.1 -.14 L.4 -.13 L.16 .05 L.25 .34 L0 .17 L-.25 .34 L-.16 .05 L-.4 -.13 L-.1 -.14Z' fill='%23ffcf4a' stroke='%237a4e32' stroke-width='.06' stroke-linejoin='round'/%3E%3Ccircle cx='-.08' cy='-.02' r='.03' fill='%237a4e32'/%3E%3Ccircle cx='.08' cy='-.02' r='.03' fill='%237a4e32'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+  <main class="app" id="app">
+    <header class="top">
+      <div class="brand">
+        <svg id="logo" class="logo" viewBox="-0.55 -0.55 1.1 1.1" aria-hidden="true"></svg>
+        <div>
+          <h1>Sticker Stars</h1>
+          <p class="sub">a Star Battle logic puzzle</p>
+        </div>
+      </div>
+      <div class="hbtns">
+        <button class="icon" id="soundBtn" aria-label="Sound on" title="Sound"></button>
+        <button class="icon" id="setBtn" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M5.5 18.5l2.1-2.1M16.4 7.6l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button class="icon" id="helpBtn" aria-label="How to play" title="How to play">?</button>
+      </div>
+    </header>
+
+    <div class="pickers">
+      <div class="seg" id="sizes" role="group" aria-label="Page size"></div>
+      <div class="seg" id="diffs" role="group" aria-label="Difficulty"></div>
+    </div>
+
+    <div class="status">
+      <span class="timer" id="timer">0:00</span>
+      <span class="best" id="best"></span>
+      <span class="left" id="left" aria-live="polite"></span>
+    </div>
+
+    <div class="boardwrap" id="wrap">
+      <svg id="board" class="board" tabindex="0" role="application" aria-label="Puzzle page. Arrow keys move, Space places a star, D puts a dot."></svg>
+      <div class="fx" id="fx" aria-hidden="true"></div>
+    </div>
+
+    <div class="tools">
+      <button id="undoBtn">Undo</button>
+      <button id="restartBtn">Restart</button>
+      <button id="newBtn" class="primary">New page</button>
+    </div>
+    <div class="notes">
+      <p class="hint" id="rule"></p>
+      <p class="hint">Tap for a star · long-press or right-click for a “no star” dot</p>
+      <div class="toast" id="toast" role="status" hidden></div>
+    </div>
+  </main>
+
+  <!-- how to play -->
+  <div class="overlay" id="how" hidden>
+    <div class="dialog how" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+      <h2 id="howTitle">How to play</h2>
+      <div class="howstage"><svg id="howBoard" class="howboard"></svg></div>
+      <p class="howtext" id="howText"></p>
+      <div class="howdots" id="howDots"></div>
+      <div class="row">
+        <button id="howBack">Back</button>
+        <button id="howNext" class="primary">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- settings -->
+  <div class="overlay" id="settings" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+      <h2 id="setTitle">Settings</h2>
+      <label class="toggle"><input type="checkbox" id="optMarks"> <span>Show mistakes<small>Pink stars when they touch or a line has too many; a “?” on a patch with no room left</small></span></label>
+      <label class="toggle"><input type="checkbox" id="optSound"> <span>Sound</span></label>
+      <div class="row">
+        <button id="setHow">How to play</button>
+        <button id="setClose" class="primary">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- win -->
+  <div class="overlay soft" id="win" hidden>
+    <div class="dialog wincard" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+      <svg id="winRosette" class="winrosette" viewBox="-0.85 -0.85 1.7 2.05" aria-hidden="true"></svg>
+      <h2 id="winTitle">Gold star!</h2>
+      <p id="winInfo"></p>
+      <p id="winBest" class="winbest"></p>
+      <div class="row">
+        <button id="winAdmire">Admire it</button>
+        <button id="winNext" class="primary">Next page</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/art.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/puzzles.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/how.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

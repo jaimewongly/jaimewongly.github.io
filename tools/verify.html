@@ -1,0 +1,21 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>verify</title></head><body><pre id="out"></pre>
+<script src="../js/engine.js"></script><script src="../js/puzzles.js"></script>
+<script>
+// Re-grades the bank: every puzzle must be solved by logic at its level and not at the level below,
+// and its logic answer must break no rule. Open in headless Chrome with --dump-dom.
+const out = [];
+let bad = 0;
+for (const [key, list] of Object.entries(PUZZLES)) {
+  const L = StarEngine.LEVELS[key.split('-')[1]];
+  let ok = 0; const steps = [0, 0, 0, 0];
+  list.forEach((s, i) => {
+    const p = StarEngine.parse(s), r = StarEngine.solve(p, L), lo = L > 1 ? StarEngine.solve(p, L - 1) : { solved: false };
+    let stars = 0; for (let j = 0; j < p.N; j++) if (r.st[j] === 1) stars++;
+    if (r.solved && !lo.solved && stars === p.n * p.k && StarEngine.ok(p, r.st)) { ok++; r.steps.forEach((x, k) => (steps[k] += x)); }
+    else { bad++; out.push(`  ${key} #${i}: solved=${r.solved} easier=${lo.solved}`); }
+  });
+  out.push(`${key}: ${ok}/${list.length} at the right level; average steps easy ${(steps[1] / list.length).toFixed(1)}, medium ${(steps[2] / list.length).toFixed(1)}, hard ${(steps[3] / list.length).toFixed(1)}`);
+}
+out.push(bad ? bad + ' problems' : 'all good');
+document.getElementById('out').textContent = out.join('\n');
+</script></body></html>

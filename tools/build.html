@@ -1,0 +1,22 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>build</title></head><body><pre id="out"></pre>
+<script src="../js/engine.js"></script>
+<script>
+// Makes the puzzle bank. Usage: build.html?count=30&sizes=5,6,8,10  (open in headless Chrome with --dump-dom)
+const q = new URLSearchParams(location.search), COUNT = +(q.get('count') || 30), SIZES = (q.get('sizes') || '5,6,8,10').split(',').map(Number);
+const DIFFS = (q.get('diffs') || 'easy,medium,hard').split(',');
+const out = {}, log = [], t0 = performance.now();
+for (const n of SIZES) for (const d of DIFFS) {
+  const key = n + '-' + d, list = [], seen = new Set();
+  let seed = n * 1000 + DIFFS.indexOf(d) * 100000 + 7, tries = 0;
+  while (list.length < COUNT && tries < COUNT * 12) {
+    tries++;
+    const g = StarEngine.generate(n, d, seed++);
+    if (!g || seen.has(g.str)) continue;
+    seen.add(g.str); list.push(g.str);
+  }
+  out[key] = list;
+  log.push(`${key}: ${list.length}/${COUNT} in ${tries} tries`);
+}
+log.push('time ' + ((performance.now() - t0) / 1000).toFixed(1) + 's');
+document.getElementById('out').textContent = 'LOG\n' + log.join('\n') + '\nJSON\n' + JSON.stringify(out);
+</script></body></html>
