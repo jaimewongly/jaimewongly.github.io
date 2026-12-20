@@ -123,7 +123,7 @@
   const now = () => elapsed + (running ? performance.now() - tickStart : 0);
   function showTime() {
     const t = $("timer");
-    t.textContent = "⏱ " + fmt(now());
+    t.innerHTML = HOUSE_ICONS.svg("timer") + " " + fmt(now());
     t.classList.toggle("done", !!done);
   }
   document.addEventListener("visibilitychange", () => setRunning(!document.hidden));
@@ -242,13 +242,13 @@
 
   function renderChrome() {
     const daily = mode() === "daily";
-    $("modes").innerHTML = [["sheets", "✉ Sheets", "Ready-made"], ["endless", "∞ Endless", "New every time"], ["daily", "☀ Daily", S.daily[today()] ? "Done today ✓" : "One a day"]]
+    $("modes").innerHTML = [["sheets", HOUSE_ICONS.svg("envelope") + " Sheets", "Ready-made"], ["endless", HOUSE_ICONS.svg("endless") + " Endless", "New every time"], ["daily", HOUSE_ICONS.svg("daily") + " Daily", S.daily[today()] ? "Done today " + HOUSE_ICONS.svg("check") : "One a day"]]
       .map(([m, l, ds]) => `<button class="pm-card${mode() === m ? " on" : ""}" role="radio" data-m="${m}" aria-checked="${mode() === m}"><span class="nm">${l}</span><span class="ds">${ds}</span></button>`).join("");
     $("size-row").hidden = $("diff-row").hidden = daily;
     $("sizes").innerHTML = SIZES.map(s => `<button class="tab" data-n="${s}" aria-pressed="${s === n}">${s}×${s}</button>`).join("");
     $("diffs").innerHTML = DIFFS.map(d => {
       const all = (S.solved[n + "-" + d] || []).length >= SHEETS;
-      return `<button class="tab" data-d="${d}" aria-pressed="${d === diff}">${DIFF_NAME[d]}${all && mode() === "sheets" ? '<span class="done">✓</span>' : ""}</button>`;
+      return `<button class="tab" data-d="${d}" aria-pressed="${d === diff}">${DIFF_NAME[d]}${all && mode() === "sheets" ? '<span class="done"></span>' : ""}</button>`;
     }).join("");
     const bk = bestKey();
     $("best").textContent = S.best[bk] ? fmt(S.best[bk]) : "–";
@@ -259,7 +259,7 @@
     $("undo-btn").disabled = !hist.length || done;
     $("restart-btn").disabled = (!parcels.length && !hist.length) || done;
     const sb = $("sound-btn");
-    sb.textContent = S.opts.sound ? "🔊" : "🔈";
+    sb.innerHTML = HOUSE_ICONS.svg(S.opts.sound ? "sound" : "sound-off");
     sb.setAttribute("aria-pressed", String(!!S.opts.sound));
     sb.setAttribute("aria-label", S.opts.sound ? "Sound on" : "Sound off");
     sb.classList.toggle("muted", !S.opts.sound);
@@ -437,7 +437,7 @@
     keyFocus = false;
     const a = cellAt(e, false);
     drag = { a, b: a, moved: false, touch: e.pointerType !== "mouse", id: e.pointerId, box: null, area: 1 };
-    if (S.opts.sound && SND.asleep() && !soundHinted) { soundHinted = true; toast("🔊 Tap anywhere for sound", 2600); }
+    if (S.opts.sound && SND.asleep() && !soundHinted) { soundHinted = true; toast(HOUSE_ICONS.svg("sound") + " Tap anywhere for sound", 2600); }
     SND.tick(1);
   });
   board.addEventListener("pointermove", e => {
@@ -638,7 +638,7 @@
     $("win-title").textContent = mode() === "daily" ? "Today's sheet is wrapped!" : "All wrapped up!";
     $("win-what").textContent = `${n}×${n} · ${DIFF_NAME[diff]}${mode() === "endless" ? " · Endless" : mode() === "daily" ? " · Daily" : ""}`;
     $("win-time").textContent = fmt(t);
-    $("win-best").textContent = beat ? "★ New best time!" : first ? "★ Your first one!" : "best " + fmt(S.best[bestKey()]);
+    $("win-best").innerHTML = beat ? HOUSE_ICONS.svg("star") + " New best time!" : first ? HOUSE_ICONS.svg("star") + " Your first one!" : "best " + fmt(S.best[bestKey()]);
     $("next-btn").textContent = mode() === "daily" ? "Practice sheet →" : "Next sheet →";
     const w = $("win"), c = $("wincard");
     w.hidden = false;

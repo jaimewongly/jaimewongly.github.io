@@ -41,7 +41,7 @@ button { font: inherit; color: inherit; }
 .pm-card .ds { font-size: 12px; color: var(--soft); line-height: 1.2; }
 .pm-card.on { background: var(--blue); box-shadow: 0 3px 0 var(--blued); }
 .pm-card.on .ds { color: var(--ink); }
-.pm-card.on::after { content: "✓"; position: absolute; top: -8px; right: -7px; width: 18px; height: 18px; border-radius: 50%;
+.pm-card.on::after { content: var(--hi-check); position: absolute; top: -8px; right: -7px; width: 18px; height: 18px; border-radius: 50%;
   background: #fff; color: var(--o); border: 2px solid var(--o); font-size: 11px; font-weight: 700; display: grid; place-items: center; }
 .optrow { display: flex; align-items: center; gap: 8px; width: min(100%, 440px); }
 .optrow[hidden] { display: none; }
@@ -52,6 +52,7 @@ button { font: inherit; color: inherit; }
 .tab { border: 2.5px solid var(--o); background: var(--cream); border-radius: 12px; padding: 3px 12px; font-size: 16px; cursor: pointer; box-shadow: 0 3px 0 var(--shadow); position: relative; }
 .tab[aria-pressed="true"] { background: var(--blue); }
 .tabs.small .tab { font-size: 14.5px; padding: 2px 10px; border-width: 2px; }
+.tab .done::before { content: var(--hi-check); transform: scale(0.8); }
 .tab .done { position: absolute; right: -6px; top: -7px; font-size: 11px; background: #8fd07a; color: #fff; border: 2px solid var(--o); border-radius: 50%; width: 19px; height: 19px; display: grid; place-items: center; line-height: 1; }
 .status { display: flex; align-items: center; gap: 8px; font-size: 15px; flex-wrap: wrap; justify-content: center; }
 .pill { color: var(--soft); background: var(--cream); border: 2px solid var(--line); border-radius: 12px; padding: 1px 10px; }
