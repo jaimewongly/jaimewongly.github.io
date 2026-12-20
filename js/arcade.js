@@ -1,0 +1,117 @@
+/* Jaime's Arcade: builds the shelf, the filters and the saved-progress badges.
+ * It only READS the other games' localStorage (they all live on jaimewongly.github.io).
+ * The one key it writes is its own: "arcade.filter". */
+(function () {
+  "use strict";
+  const GAMES = window.ARCADE_GAMES, ART = window.ARCADE_ART;
+  const $ = (id) => document.getElementById(id);
+  const FILTER_KEY = "arcade.filter";
+  const FILTERS = [
+    { id: "all", label: "All<span class=\"wide\"> games</span>" },
+    { id: "puzzle", label: "Puzzles" },
+    { id: "action", label: "Action" },
+    { id: "cozy", label: "Cozy" },
+  ];
+
+  // ---------- safe, read-only storage helpers handed to each game's read() ----------
+  const ls = (() => { try { return window.localStorage; } catch (e) { return null; } })();
+  const raw = (k) => { try { return ls ? ls.getItem(k) : null; } catch (e) { return null; } };
+  const s = {
+    json(k) { try { const v = raw(k); return v == null ? null : JSON.parse(v); } catch (e) { return null; } },
+    num(k) { const n = parseFloat(raw(k)); return isFinite(n) ? n : 0; },
+    keys(prefix) { try { return ls ? Object.keys(ls).filter((k) => k.startsWith(prefix)) : []; } catch (e) { return []; } },
+    vals(o) { return o && typeof o === "object" ? Object.values(o).filter((v) => v != null && v !== false) : []; },
+    size(o) { return o && typeof o === "object" ? Object.keys(o).length : 0; },
+    time(sec) {
+      sec = Math.max(0, Math.round(+sec || 0));
+      const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), ss = String(sec % 60).padStart(2, "0");
+      return h ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
+    },
+  };
+  function progressOf(g) {
+    if (!g.read) return { stats: [], cont: false };
+    try {
+      const r = g.read(s) || {};
+      return { stats: (r.stats || []).filter((x) => x && !/NaN|Infinity/.test(x)), cont: !!r.cont };
+    } catch (e) {
+      return { stats: [], cont: false }; // a game changed its save format: just show the tile plainly
+    }
+  }
+
+  // ---------- header ----------
+  $("mascot").innerHTML = ART.cabinet;
+  const hr = new Date().getHours();
+  $("hello").textContent = hr < 5 ? "Up late? One more puzzle…" : hr < 12 ? "Good morning! What are we playing?"
+    : hr < 17 ? "Good afternoon! Puzzle break?" : "Good evening! Time to unwind.";
+
+  // ---------- filters ----------
+  let filter = raw(FILTER_KEY);
+  if (!FILTERS.some((f) => f.id === filter)) filter = "all";
+  const filterBar = $("filters");
+  function renderFilters() {
+    filterBar.innerHTML = "";
+    for (const f of FILTERS) {
+      const n = f.id === "all" ? GAMES.filter((g) => !g.soon).length : GAMES.filter((g) => !g.soon && g.tags.includes(f.id)).length;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (f.id === filter ? " on" : "");
+      b.setAttribute("aria-pressed", f.id === filter);
+      b.innerHTML = `${f.label} <span class="count">${n}</span>`;
+      b.onclick = () => {
+        filter = f.id;
+        try { ls && ls.setItem(FILTER_KEY, filter); } catch (e) { /* private mode */ }
+        renderFilters(); renderShelf();
+      };
+      filterBar.appendChild(b);
+    }
+  }
+
+  // ---------- the shelf ----------
+  const TAG_NAME = { puzzle: "Puzzle", action: "Action", cozy: "Cozy" };
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+  function tileHTML(g) {
+    const p = g.soon ? { stats: [], cont: false } : progressOf(g);
+    const pic = g.img
+      ? `<img src="${g.img}" alt="" loading="lazy" width="600" height="360">`
+      : `<div class="art">${ART[g.art] || ""}</div>`;
+    const sticker = g.soon ? `<span class="sticker soon">Coming soon</span>`
+      : p.cont ? `<span class="sticker cont">▶ Continue</span>` : "";
+    const stats = p.stats.length
+      ? p.stats.map((t) => `<span class="stat">${esc(t)}</span>`).join("")
+      : g.soon ? "" : g.read ? `<span class="stat new">Not played yet</span>` : "";
+    const tags = g.tags.map((t) => `<span class="tag ${t}">${TAG_NAME[t]}</span>`).join("");
+    const inner = `
+      <div class="pic" style="--c:${g.color}">${pic}${sticker}</div>
+      <div class="body">
+        <h2>${esc(g.name)}</h2>
+        <p class="blurb">${esc(g.blurb)}</p>
+        <div class="stats">${stats}</div>
+        <div class="tags">${tags}</div>
+      </div>`;
+    const external = /^https?:/.test(g.url) && !g.url.includes("jaimewongly.github.io");
+    return g.soon
+      ? `<li class="tile is-soon" style="--c:${g.color}"><div class="tile-in" aria-disabled="true">${inner}</div></li>`
+      : `<li class="tile${p.cont ? " is-cont" : ""}" style="--c:${g.color}"><a class="tile-in" href="${g.url}"${external ? ' rel="noopener"' : ""} aria-label="Play ${esc(g.name)}${p.cont ? " (puzzle in progress)" : ""}">${inner}</a></li>`;
+  }
+
+  function renderShelf() {
+    const list = GAMES.filter((g) => filter === "all" || g.tags.includes(filter));
+    $("shelf").innerHTML = list.map(tileHTML).join("");
+    const going = GAMES.filter((g) => !g.soon && progressOf(g).cont).map((g) => g.name);
+    $("going").textContent = going.length
+      ? `In progress: ${going.slice(0, -1).join(", ")}${going.length > 1 ? " and " : ""}${going[going.length - 1]}`
+      : "";
+  }
+
+  renderFilters();
+  renderShelf();
+  // Coming back from a game (back button, app switch): refresh the badges.
+  window.addEventListener("pageshow", (e) => { if (e.persisted) renderShelf(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) renderShelf(); });
+
+  // ---------- install as an app ----------
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
+})();

@@ -1,0 +1,144 @@
+/* Jaime's Arcade: the game list.
+ *
+ * One entry per game, in the order they appear on the shelf.
+ *   tags:  any of "puzzle", "action", "cozy" (these drive the filter buttons)
+ *   soon:  true = greyed "coming soon" tile. Delete that line (and fill in url/img) to switch the game on.
+ *   read:  looks at the game's own saved progress (READ ONLY) and returns
+ *          { stats: ["short", "chips"], cont: true if a puzzle is in progress }.
+ *          `s` is a small safe helper from arcade.js: s.json(key), s.num(key), s.keys(prefix),
+ *          s.time(seconds), s.vals(obj), s.size(obj). Every key may be missing; the helpers return null/0/[].
+ */
+window.ARCADE_GAMES = [
+  {
+    id: "cookie-rush", name: "Cookie Rush", url: "/cookie-rush/", img: "img/cookie-rush.jpg",
+    blurb: "Mix, bake, ice and pack orders before closing.", color: "#ffc7a3", tags: ["action"],
+    read(s) {
+      const d = s.json("cookierush.save");
+      if (!d) return;
+      const stars = s.vals(d.stars).reduce((a, b) => a + b, 0);
+      const best = Math.max(0, ...s.vals(d.best));
+      return { stats: [stars && `★ ${stars}/15`, best && `Best ${best.toLocaleString()}`] };
+    },
+  },
+  {
+    id: "sunny-stacks", name: "Sunny Stacks", url: "/sunny-stacks/", img: "img/sunny-stacks.jpg",
+    blurb: "Swipe across letter tiles to find words.", color: "#ffe08a", tags: ["puzzle", "action"],
+    read(s) {
+      const best = Math.max(0, ...s.vals(s.json("wordgrid.best.v1")));
+      return { stats: [best && `Best ${best} pts`] };
+    },
+  },
+  {
+    id: "carrot-patch", name: "Carrot Patch", url: "/carrot-patch/", img: "img/carrot-patch.jpg",
+    blurb: "Dig up carrots, don't wake the moles.", color: "#b6e29c", tags: ["puzzle"],
+    read(s) {
+      const b = (s.json("carrot-patch-v1") || {}).best || {};
+      const lab = { easy: "Easy", medium: "Med", hard: "Hard" };
+      return { stats: ["easy", "medium", "hard"].map((k) => b[k] && `${lab[k]} ${s.time(b[k] / 1000)}`) };
+    },
+  },
+  {
+    id: "moss-and-pip", name: "Moss & Pip", url: "/moss-and-pip/", img: "img/moss-and-pip.jpg",
+    blurb: "A pixel puzzle adventure for two friends.", color: "#c5e3a5", tags: ["puzzle", "cozy"],
+    read(s) {
+      const n = s.num("mossandpip.done");
+      if (!n) return;
+      return { stats: [n >= 4 ? "All lanterns lit ✓" : `🏮 ${n}/4 lanterns`], cont: n < 4 };
+    },
+  },
+  {
+    id: "double-bubble", name: "Double Bubble", url: "/fins-and-frosting/", img: "img/double-bubble.jpg",
+    blurb: "Merge tiny fish or cupcakes into fancy ones.", color: "#a8dcf0", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("fins-frosting-v1");
+      if (!d) return;
+      const best = (d.settings && d.settings.best) || 0;
+      const st = d.state || {};
+      return { stats: [best && `Best ${best.toLocaleString()}`], cont: !!(st.tiles && st.tiles.length && st.score > 0) };
+    },
+  },
+  {
+    id: "sunny-slice", name: "Sunny Slice Pizzeria", url: "/sunny-slice-pizzeria/", img: "img/sunny-slice.jpg",
+    blurb: "Help Chef Rory bake every order in time.", color: "#ffb39a", tags: ["action"],
+    read(s) {
+      const d = s.json("sunnyslice.rush");
+      if (!d) return;
+      const stars = s.vals(d.dayStars).reduce((a, b) => a + b, 0);
+      return { stats: [stars && `★ ${stars}`, d.served && `${d.served} served`] };
+    },
+  },
+  {
+    id: "fours-company", name: "Four's Company", url: "/fours-company/", img: "img/fours-company.jpg",
+    blurb: "Find four groups of four.", color: "#d9c4f0", tags: ["puzzle"],
+    read(s) {
+      const all = s.vals(s.json("fours-company-progress-v1"));
+      const won = all.filter((g) => g && g.result === "won").length;
+      const going = all.some((g) => g && !g.result && ((g.guesses || []).length || (g.solved || []).length));
+      return { stats: [won && `${won} solved`], cont: going };
+    },
+  },
+  {
+    id: "patchwork-sums", name: "Patchwork Sums", url: "/bento-sums/", img: "img/patchwork-sums.jpg",
+    blurb: "Killer Sudoku, stitched into a quilt.", color: "#ffd0dc", tags: ["puzzle"],
+    read(s) {
+      const done = s.vals(s.json("bento.done"));
+      return {
+        stats: [done.length && `${done.length} solved`, done.length && `Fastest ${s.time(Math.min(...done))}`],
+        cont: s.keys("bento.save-").length > 0,
+      };
+    },
+  },
+  {
+    id: "little-lagoons", name: "Little Lagoons", url: "/little-lagoons/", img: "img/little-lagoons.jpg",
+    blurb: "Islands-and-pools logic puzzles.", color: "#9fdad0", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("little-lagoons-v1") || {};
+      const n = s.size(d.solved);
+      return { stats: [n && `${n} solved`], cont: s.size(d.prog) > 0 };
+    },
+  },
+  {
+    id: "picross", name: "Pixel Pals Picross", url: "/pixel-pals-picross/", img: "img/picross.jpg",
+    blurb: "Fill the grid to reveal a cute picture.", color: "#ffe3a8", tags: ["puzzle", "cozy"],
+    read(s) {
+      const n = s.size(s.json("pixelpals.solved"));
+      return { stats: [n && `${n} picture${n === 1 ? "" : "s"}`], cont: s.keys("pixelpals.board.").length > 0 };
+    },
+  },
+  {
+    id: "snack-snake", name: "Snack Snake", url: "/snake-game/", img: "img/snack-snake.jpg",
+    blurb: "Gobble snacks, grow long, don't bonk.", color: "#c8e89a", tags: ["action"],
+    read(s) {
+      const best = Math.max(0, s.num("highScore"), ...s.vals(s.json("snackSnake.best")));
+      return { stats: [best && `Best ${best}`] };
+    },
+  },
+  {
+    id: "music-shrine", name: "Music Shrine", url: "https://music-shrine.vercel.app/", img: "img/music-shrine.jpg",
+    blurb: "A retro jukebox: pick a song, drop a dime.", color: "#f3b9a0", tags: ["cozy"],
+  },
+
+  // ---------- coming soon ----------
+  {
+    id: "noon-and-moon", name: "Noon & Moon", url: "/sun-and-moon/" /* check the real repo name at launch */, art: "sunmoon",
+    blurb: "Balance suns and moons on the grid.", color: "#ffe08a", tags: ["puzzle"], soon: true,
+    read(s) {
+      const d = s.json("sunmoon:v1") || {};
+      const n = s.vals(d.solved).reduce((a, l) => a + (l || []).length, 0);
+      return { stats: [n && `${n} solved`], cont: s.vals(d.games).some((g) => g && !g.done && g.time > 0) };
+    },
+  },
+  {
+    id: "fish-tanks", name: "Fish Tanks", url: "/aquarium-puzzle/" /* check the real repo name at launch */, art: "fish",
+    blurb: "Fill the tanks to just the right level.", color: "#a8dcf0", tags: ["puzzle"], soon: true,
+  },
+  {
+    id: "hashi", name: "Hashi Bridges", url: "/hashi-bridges/" /* check the real repo name at launch */, art: "hashi",
+    blurb: "Connect the islands with little bridges.", color: "#b6e29c", tags: ["puzzle"], soon: true,
+    read(s) {
+      const d = s.json("hashi-bridges.v1") || {};
+      const n = s.size(d.best);
+      return { stats: [n && `${n} solved`], cont: s.vals(d.games).some((g) => g && !g.solved && g.elapsed > 0) };
+    },
+  },
+];

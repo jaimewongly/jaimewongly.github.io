@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Jaime's Arcade</title>
+  <meta name="description" content="Jaime's little arcade: cozy puzzle and cooking games, no ads.">
+  <meta name="theme-color" content="#ffb8c8">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Arcade">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="css/arcade.css">
+</head>
+<body>
+  <header class="top">
+    <a class="back" href="https://jaimewongly.github.io/portfolio/">← Portfolio</a>
+    <div class="sign">
+      <div id="mascot" class="mascot"></div>
+      <div class="sign-text">
+        <h1>Jaime's Arcade</h1>
+        <p id="hello" class="hello">Pick a game!</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <nav id="filters" class="filters" aria-label="Filter games"></nav>
+    <p id="going" class="going" aria-live="polite"></p>
+    <ul id="shelf" class="shelf"></ul>
+  </main>
+
+  <footer class="foot">
+    <p>Made by Jaime · no ads, no fuss · <a href="https://jaimewongly.github.io/portfolio/">portfolio</a></p>
+  </footer>
+
+  <script src="js/art.js"></script>
+  <script src="js/games.js"></script>
+  <script src="js/arcade.js"></script>
+</body>
+</html>
