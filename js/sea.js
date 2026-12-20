@@ -37,17 +37,19 @@
   const pebble = (x, y, w, h) =>
     `M${x - w / 2} ${y} C${x - w / 2} ${y - h * 0.9} ${x + w / 2} ${y - h * 1.1} ${x + w / 2} ${y} C${x + w * 0.4} ${y + h * 0.35} ${x - w * 0.4} ${y + h * 0.35} ${x - w / 2} ${y} Z`;
 
-  // The game's fish (js/art.js) as one flat silhouette: tail, top fin and body. Faces right.
-  const FISH = "M13 20.5 C9 14.5 5.5 12 3 13 C4.2 17.4 4.2 23.6 3 28 C5.5 29 9 26.5 13 20.5 Z " +
-    "M16.5 10.5 C17 5.5 22.5 3.4 27.5 5.6 C26 6.6 25 8 24.6 9.4 Z " +
-    "M10.5 20.5 C10.5 12.5 16.5 7.5 24 7.5 C31.5 7.5 37 13 37 20.5 C37 27.5 31.5 33 24 33 C16.5 33 10.5 28.5 10.5 20.5 Z";
+  // The game's fish (js/art.js, the Goldfish shape) as one flat silhouette: fantail, back fin, lower fin
+  // and body, in art.js's 100-unit box (drawn with the same scale(0.45) into 40 units). Faces right.
+  const FISH = "M34 51 C26 38 16 32 6 34 C8 41 12 45 17 48 C11 50 9 54 10 58 C14 57 18 57 21 58 C15 63 11 69 8 76 C18 78 28 70 34 58 Z " +
+    "M64 34 C62 23 53 16 42 15 C44 22 43 30 40 37 Z " +
+    "M52 74 C50 81 45 85 38 86 C40 82 40 78 41 73 Z " +
+    "M30 54 C30 39 44 31 58 31 C72 31 82 41 82 54 C82 67 72 76 58 76 C44 76 30 69 30 54 Z";
   // A shadow sits at x (vw) when still; when moving it loops across the screen from there.
   function shadow({ x, y, w, op, t, dir }) {
     const start = dir > 0 ? -25 : 115, end = dir > 0 ? 115 : -25;
     const f = (x - start) / (end - start), d = -(f * t).toFixed(1);
     const flip = dir > 0 ? "" : ' transform="translate(40 0) scale(-1 1)"';
     return `<div class="sea-swim" style="left:${x}vw;top:${y}vh;--from:${start - x}vw;--to:${end - x}vw;--t:${t}s;--d:${d}s">` +
-      `<svg class="sea-bob" style="width:${w}px;height:${r6(w * 0.8)}px" viewBox="0 2 40 32"><path d="${FISH}" fill="#2a8798" fill-opacity="${op}"${flip}/></svg></div>`;
+      `<svg class="sea-bob" style="width:${w}px;height:${r6(w * 0.85)}px" viewBox="0 3 40 34"><g fill="#2a8798" fill-opacity="${op}"${flip}><path d="${FISH}" transform="translate(-0.7 -2.4) scale(0.45)"/></g></svg></div>`;
   }
 
   const W = 1600, H = 300;

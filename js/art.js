@@ -14,32 +14,42 @@ window.ART = (() => {
   const RIM = "#fbfefe";          // glass rim inside the walls          // the little "air" cross
 
   const FISH = {
-    coral:  { body: "#ff9f8a", belly: "#ffd6c8", fin: "#ff7f6e" },
-    sunny:  { body: "#ffd36b", belly: "#fff0bf", fin: "#f7b43d" },
-    lilac:  { body: "#c9b0ee", belly: "#ece2fb", fin: "#a98ad9" },
-    mint:   { body: "#9fe0c0", belly: "#ddf6e8", fin: "#6cc79d" },
+    coral:  { body: "#ff9f8a", belly: "#ffd6c8", fin: "#ff7f6e", ray: "#e8604f" },
+    sunny:  { body: "#ffd36b", belly: "#fff0bf", fin: "#f7b43d", ray: "#dd9424" },
+    lilac:  { body: "#c9b0ee", belly: "#ece2fb", fin: "#a98ad9", ray: "#8b6bc4" },
+    mint:   { body: "#9fe0c0", belly: "#ddf6e8", fin: "#6cc79d", ray: "#4daa7f" },
   };
 
-  // A round chibi fish facing right. mood: "happy" (dot eyes) or "joy" (closed-eye smiles).
+  // A round chibi fantail fish facing right, on Double Bubble's Goldfish shape (round egg body, double
+  // flowing tail, tall back fin, side and lower fins). Drawn in a 100-unit box, scaled into 40x40.
+  // mood: "happy" (dot eye, smile below) or "joy" (closed-eye arc).
+  const F_BODY = "M30 54 C30 39 44 31 58 31 C72 31 82 41 82 54 C82 67 72 76 58 76 C44 76 30 69 30 54 Z";
+  const F_TAIL = "M34 51 C26 38 16 32 6 34 C8 41 12 45 17 48 C11 50 9 54 10 58 C14 57 18 57 21 58 C15 63 11 69 8 76 C18 78 28 70 34 58 Z";
+  const F_BACK = "M64 34 C62 23 53 16 42 15 C44 22 43 30 40 37 Z";
+  const F_LOW = "M52 74 C50 81 45 85 38 86 C40 82 40 78 41 73 Z";
+  const F_SIDE = "M60 63 C58 71 51 74 49 70 C52 66 56 64 60 63 Z";
+  const F_BELLY = "M33.5 63 Q56 74 79.5 61.5 C77 70 68.5 75.5 58 75.5 C46.5 75.5 37 70.5 33.5 63 Z";
+  const fp = (d, fill, sw = 5) => `<path d="${d}" fill="${fill}" stroke="${O}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const fr = (d, col) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.3" stroke-linecap="round"/>`;
   const fish = (name = "coral", mood = "happy", extra = "") => {
     const c = FISH[name] || FISH.coral;
-    const eyes = mood === "joy"
-      ? `<path d="M25.2 18 C26.2 16 28.8 16 29.8 18" fill="none" stroke="${O}" stroke-width="1.6" stroke-linecap="round"/>`
-      : `<circle cx="27.2" cy="17.2" r="2" fill="${O}"/>`;
+    const eye = mood === "joy"
+      ? `<path d="M61.6 49.6 Q66 43.6 70.4 49.6" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>`
+      : `<circle cx="66" cy="48" r="4.7" fill="${O}"/>`;
     return `
 <svg viewBox="0 0 40 40" ${extra} aria-hidden="true">
- <g class="f-all">
- <g stroke="${O}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
-  <path class="f-tail" d="M13 20.5 C9 14.5 5.5 12 3 13 C4.2 17.4 4.2 23.6 3 28 C5.5 29 9 26.5 13 20.5 Z" fill="${c.fin}"/>
-  <path d="M16.5 10.5 C17 5.5 22.5 3.4 27.5 5.6 C26 6.6 25 8 24.6 9.4 Z" fill="${c.fin}"/>
-  <path d="M10.5 20.5 C10.5 12.5 16.5 7.5 24 7.5 C31.5 7.5 37 13 37 20.5 C37 27.5 31.5 33 24 33 C16.5 33 10.5 28.5 10.5 20.5 Z" fill="${c.body}"/>
- </g>
- <path d="M12.2 24 C15.5 22.2 21 23.2 24.5 25.4 C28 27.6 32.5 27.6 35.4 25.6 C33.2 30.2 29 32.6 24 32.6 C18.6 32.6 14.2 29.4 12.2 24 Z" fill="${c.belly}"/>
- <path class="f-fin" d="M20.5 22 C18.6 20.4 15.4 21 14.4 24.6 C17.2 25.6 19.8 24.6 20.5 22 Z" fill="${c.fin}" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>
- <ellipse cx="29.4" cy="22.4" rx="2.7" ry="1.7" fill="${BLUSH}"/>
- ${eyes}
- <path d="M33.4 19.6 C34.2 20.8 35.4 20.8 36 19.8" fill="none" stroke="${O}" stroke-width="1.5" stroke-linecap="round"/>
- </g>
+ <g class="f-all"><g transform="translate(-0.7 -2.4) scale(0.45)">
+  <g class="f-tail">${fp(F_TAIL, c.fin)}${fr("M31 52 L12 38 M30 54 L13 54 M31 56 L12 72", c.ray)}</g>
+  ${fp(F_BACK, c.fin, 4)}${fr("M59 33 L52 21 M53 34 L47 20 M46 35 L44.5 23", c.ray)}
+  ${fp(F_LOW, c.fin, 3.6)}
+  <path d="${F_BODY}" fill="${c.body}"/>
+  <path d="${F_BELLY}" fill="${c.belly}"/>
+  <path d="${F_BODY}" fill="none" stroke="${O}" stroke-width="5" stroke-linejoin="round"/>
+  <g class="f-fin">${fp(F_SIDE, c.fin, 3.4)}</g>
+  <ellipse cx="59.6" cy="57.4" rx="5" ry="3.1" fill="${BLUSH}"/>
+  ${eye}
+  <path d="M67.6 57.2 Q70.6 60.6 73.6 57.2" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>
+ </g></g>
 </svg>`;
   };
 
