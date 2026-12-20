@@ -21,7 +21,7 @@ appears and puffs up in a wave, and the spool mascot does a little dance.
 While you play, the board is plain pastel so the numbers are easy to read; the full quilt is
 revealed when you finish. The menu's **Board** button switches to faded or bright fabric instead.
 
-**Play it here: https://jaimewongly.github.io/bento-sums/**
+**Play it here: https://jaimewongly.github.io/patchwork-sums/**
 
 ## How to play
 
