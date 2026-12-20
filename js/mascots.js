@@ -28,6 +28,9 @@
     return `<ellipse cx="${100 - dx}" cy="${y}" rx="5.4" ry="6.2" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y}" rx="5.4" ry="6.2" fill="${O}"/>` +
       `<circle cx="${100 - dx + 2}" cy="${y - 2.5}" r="1.7" fill="#fff"/><circle cx="${100 + dx + 2}" cy="${y - 2.5}" r="1.7" fill="#fff"/>`;
   };
+  // whiskers (round 8): three thin lines each side. The bunny's start just outside her blush; Pip's fan out from his muzzle dots, under his blush.
+  const WH_BUNNY = `<path d="M45,127 L23,122 M44,133 L20,133 M45,139 L23,144 M155,127 L177,122 M156,133 L180,133 M155,139 L177,144" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>`;
+  const WH_SEAL = `<path d="M77,133 L52,132 M78,138 L54,143 M81,142 L60,152 M123,133 L148,132 M122,138 L146,143 M119,142 L140,152" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>`;
   const cheeks = (y = 132, dx = 40) => `<ellipse cx="${100 - dx}" cy="${y}" rx="11" ry="6.5" fill="${CH}"/><ellipse cx="${100 + dx}" cy="${y}" rx="11" ry="6.5" fill="${CH}"/>`;
   let MOOD = "idle";
   const wMouth = (y = 134, open) => MOOD === "worried" ? `<ellipse cx="100" cy="${y + 3}" rx="3.6" ry="4.2" fill="${O}"/>` : open ? `<path d="M90,${y + 1} Q100,${y + 14} 110,${y + 1} Z" fill="#e8687f" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`
@@ -176,7 +179,7 @@
       fur: FUR, belly: BELLY, bellyRx: 28, bellyRy: 28,
       headPatch: `<path d="M74,128 C74,118 88,114 100,120 C112,114 126,118 126,128 C126,140 112,144 100,138 C88,144 74,140 74,128 Z" fill="${BELLY}"/>`,
       face: (o) => eyes({ ...o, ey: 108, edx: 24 }) + cheeks(126, 46) + `<path d="M93,118 Q100,114 107,118 Q105,125 100,126 Q95,125 93,118 Z" fill="${O}"/>` +
-        `<g fill="${O}"><circle cx="84" cy="130" r="1.9"/><circle cx="90" cy="135" r="1.9"/><circle cx="116" cy="130" r="1.9"/><circle cx="110" cy="135" r="1.9"/></g>` + (o.open ? `<path d="M94,138 Q100,146 106,138 Z" fill="#e8687f" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>` : ""),
+        `<g fill="${O}"><circle cx="84" cy="130" r="1.9"/><circle cx="90" cy="135" r="1.9"/><circle cx="116" cy="130" r="1.9"/><circle cx="110" cy="135" r="1.9"/></g>` + WH_SEAL + (o.open ? `<path d="M94,138 Q100,146 106,138 Z" fill="#e8687f" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>` : ""),
       tail: `<g fill="${FUR}" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"><path d="M74,224 C62,232 44,236 34,230 C40,220 56,214 72,214 Z"/><path d="M126,224 C138,232 156,236 166,230 C160,220 144,214 128,214 Z"/></g>`,
       over: () =>
         `<g transform="translate(100,22)"><circle r="22" fill="#ff8070" stroke="${O}" stroke-width="4"/><path d="M-21,-6 H21 V6 H-21 Z" fill="#fff4dc"/><path d="M0,-6 L2,-1 L7,-1 L3,2 L4.5,7 L0,4 L-4.5,7 L-3,2 L-7,-1 L-2,-1 Z" fill="#f6c843" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/><circle r="22" fill="none" stroke="${O}" stroke-width="4"/></g>`,
