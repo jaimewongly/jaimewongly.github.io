@@ -144,9 +144,11 @@
 
   /* ---------------- toast ---------------- */
   let toastT = null;
-  function toast(msg, ms) {
+  function toast(msg, ms, rosie) {
     const t = $("toast");
-    t.textContent = msg; t.classList.add("show");
+    t.textContent = msg;
+    if (rosie) t.insertAdjacentHTML("afterbegin", `<span class="hint-rosie" aria-hidden="true">${window.ART.owl("think")}</span>`);
+    t.classList.toggle("with-rosie", !!rosie); t.classList.add("show");
     clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), ms || 1900);
   }
 
@@ -242,7 +244,7 @@
     timerStart = S.done ? 0 : Date.now();
     layout(); render();
     window.scrollTo(0, 0);
-    if (S.done) setHint(`Solved! Tap any clue and press <b class="ib">${ICON.owl} Explain</b> to see how it works.`, true);
+    if (S.done) setHint(`Solved! Tap any clue and press <b class="ib">${ICON.pot} Explain</b> to see how it works.`, true);
   }
 
   /* ---------------- grid ---------------- */
@@ -508,7 +510,7 @@
   function solvedNote(msg) {
     if (!localStorage.getItem(TIP_KEY)) {
       localStorage.setItem(TIP_KEY, "1");
-      setHint(`${msg} Tap <b class="ib">${ICON.owl} Explain</b> to see how it works.`);
+      setHint(`${msg} Tap <b class="ib">${ICON.pot} Explain</b> to see how it works.`);
     } else setHint(msg, true);
   }
 
@@ -533,8 +535,10 @@
     const parts = [];
     if (hinted(e, "def")) parts.push(defText(e));
     if (hinted(e, "type")) parts.push(typeText(e));
-    return parts.join(" ");
+    return parts.length ? rosieSays(parts.join(" ")) : "";
   }
+  // a hint comes with a little thinking Rosie beside it
+  const rosieSays = (html) => `<span class="hint-rosie" aria-hidden="true">${window.ART.owl("think")}</span>` + html;
   function typeText(e) {
     if (e.type === "Double definition") return `It's a <b>double definition</b>: two meanings side by side, with no signal word.`;
     const sig = (e.sig || []).map(([w, op]) => `<b>“${esc(w)}”</b> is ${SIG_WORDS[op] || "a signal word"}`);
@@ -555,17 +559,17 @@
       if (S.L[cur] === M.sol[cur]) { setHint("That square is already right! Pick an empty or wrong square."); return; }
       return doReveal("letter");
     }
-    if (isSolved(e)) { setHint(`Already solved! <b class="ib">${ICON.owl} Explain</b> shows how it works.`); return; }
+    if (isSolved(e)) { setHint(`Already solved! <b class="ib">${ICON.pot} Explain</b> shows how it works.`); return; }
     hintLevel[e.key] = Object.assign(hintLevel[e.key] || {}, { [k]: true });
     sfx.reveal();
-    render(); setHint(k === "def" ? defText(e) : typeText(e));
+    render(); setHint(rosieSays(k === "def" ? defText(e) : typeText(e)));
   });
   function setHint(html, quiet) {
     $("hintLine").innerHTML = html;
     // phones hide the hint line to make room for the keys, so the hint pops up as a toast instead
     if (!quiet && document.body.classList.contains("has-kb") && innerWidth < 900 && !document.querySelector(".sheet-back:not([hidden])")) toastHTML(html);
   }
-  function toastHTML(html) { const d = document.createElement("div"); d.innerHTML = html; toast(d.textContent, 3200); }
+  function toastHTML(html) { const d = document.createElement("div"); d.innerHTML = html; const r = d.querySelector(".hint-rosie"); if (r) r.remove(); toast(d.textContent, 3200, !!r); }
   const TIPS = [
     "The definition is always at the very start or the very end of the clue.",
     "Signal words belong to one clue type only: “mixed up” always means an anagram.",
@@ -688,7 +692,7 @@
     $("winTitle").textContent = "Pot finished!";
     $("winText").textContent = `You solved “${M.raw.title}” in ${m ? `${m} min ` : ""}${s} sec` + (rv ? `, with ${rv} revealed letter${rv === 1 ? "" : "s"}.` : ", all by yourself!");
     $("winNext").textContent = idx < MODELS.length - 1 ? "Next puzzle" : "All puzzles";
-    setHint(`Solved! Tap any clue and press <b class="ib">${ICON.owl} Explain</b> to see how it works.`, true);
+    setHint(`Solved! Tap any clue and press <b class="ib">${ICON.pot} Explain</b> to see how it works.`, true);
     $("toast").classList.remove("show");
     setTimeout(() => openSheet("winBack"), reduced ? 100 : 700);
   }
@@ -730,12 +734,9 @@
   /* ---------------- start ---------------- */
   $("helloOwl").innerHTML = window.ART.owl("cup");
   // the header's one gentle ornament: a teacup with steam rising off it
-  $("plateCup").innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true">
-      <g class="steam"><path class="s1" d="M14 12c-2-2 2-3 0-6"/><path class="s2" d="M20 12c-2-2 2-3 0-6"/><path class="s3" d="M26 12c-2-2 2-3 0-6"/></g>
-      <path d="M6 35 C 12 38 28 38 34 35" fill="none" stroke="#7a4e32" stroke-width="2.4" stroke-linecap="round"/>
-      <path d="M29 19 C 36 19 36 29 28 29" fill="none" stroke="#7a4e32" stroke-width="2.6" stroke-linecap="round"/>
-      <path d="M8 15 L30 15 C 30 27 26 33 19 33 C 12 33 8 27 8 15 Z" fill="#f7b2cc" stroke="#7a4e32" stroke-width="2.6" stroke-linejoin="round"/>
-    </svg>`;
+  $("plateCup").innerHTML = `<svg viewBox="-30 -38 60 60" aria-hidden="true">
+      <g class="steam"><path class="s1" d="M-9,-20 c-4,-5 4,-8 0,-12"/><path class="s2" d="M1,-20 c-4,-5 4,-8 0,-12"/><path class="s3" d="M11,-20 c-4,-5 4,-8 0,-12"/></g>
+      ${window.ART.cupInner(false)}</svg>`;
   window.fillIcons();
   $("setBtn").addEventListener("click", () => openSheet("setBack"));
   ["setX", "setOk"].forEach((id) => $(id).addEventListener("click", () => closeSheet("setBack")));

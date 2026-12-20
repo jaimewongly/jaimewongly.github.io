@@ -34,13 +34,15 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
 button:disabled { cursor: default; }
 :focus-visible { outline: 3px solid var(--rose-deep); outline-offset: 2px; }
 
-/* gingham tablecloth: flat colour bands, no shading */
+/* tablecloth stripes with cookies and teacups: flat, no shading */
 .bg {
   position: fixed; inset: 0; z-index: -1;
   background-color: var(--bg);
+  /* round 3: cookies and Rosie's cups (6 + 2 a tile, one size) on pink tablecloth stripes */
   background-image:
-    repeating-linear-gradient(0deg, rgba(247, 178, 204, 0.18) 0 22px, transparent 22px 44px),
-    repeating-linear-gradient(90deg, rgba(247, 178, 204, 0.18) 0 22px, transparent 22px 44px);
+    url("../img/wallpaper-tile.svg"),
+    repeating-linear-gradient(90deg, rgba(247, 178, 204, 0.20) 0 26px, transparent 26px 30px, rgba(247, 178, 204, 0.20) 30px 32px, transparent 32px 36px, rgba(247, 178, 204, 0) 36px 62px);
+  background-size: 240px 240px, auto;
 }
 
 /* ---------- house header: the shared house title plate (css/house-frame.css) ---------- */
@@ -58,10 +60,10 @@ button:disabled { cursor: default; }
 .top .hf-btn svg { width: 22px; height: 22px; }
 .top .hf-btn .ico { width: 24px; height: 24px; }
 /* the ornament: a little teacup with steam curling up off it */
-.hf-orn .steam path { fill: none; stroke: #c9a389; stroke-width: 2.2; stroke-linecap: round; animation: steamUp 3.6s ease-in-out infinite; opacity: 0; }
+.hf-orn .steam path { fill: none; stroke: #d9b8a6; stroke-width: 3.2; stroke-linecap: round; animation: steamUp 3.6s ease-in-out infinite; opacity: 0; }
 .hf-orn .steam .s2 { animation-delay: 1.2s; }
 .hf-orn .steam .s3 { animation-delay: 2.4s; }
-@keyframes steamUp { 0% { transform: translateY(3px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-7px); opacity: 0; } }
+@keyframes steamUp { 0% { transform: translateY(5px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-9px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .hf-orn .steam path { animation: none; opacity: 1; } }
 
 /* drawn house icons (js/icons.js): never emoji */
@@ -215,6 +217,11 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
 .menu button:hover { background: var(--peach-soft); }
 .hint-line { margin: 0; min-height: 22px; text-align: center; color: var(--ink-soft); font-size: 15px; max-width: 600px; padding: 0 8px; }
 .hint-line b { color: var(--ink); }
+/* Rosie, thinking, beside a hint */
+.hint-rosie { display: inline-block; width: 34px; height: 34px; vertical-align: middle; margin: -6px 6px -4px 0; }
+.hint-rosie svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.toast.with-rosie { display: flex; align-items: center; gap: 10px; text-align: left; width: min(360px, calc(100% - 32px)); }
+.toast.with-rosie .hint-rosie { flex: none; width: 40px; height: 40px; margin: -4px 0; background: var(--paper); border-radius: 50%; padding: 3px; }
 
 .lists { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .list-col h3 { font-family: var(--title); font-weight: 600; margin: 0 0 6px; font-size: 18px; }
@@ -368,7 +375,9 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
   background: var(--butter); border: 2px solid var(--ol); border-radius: 99px; padding: 6px 14px; font-weight: 800; font-size: 14px;
 }
 
-/* a little life: Hazel blinks and her tea steams */
+/* a little life: Rosie's spout steams and she sways */
+.rosie { transform-box: fill-box; transform-origin: 50% 100%; }
+.hello-owl .rosie { animation: sway 4s ease-in-out infinite; }
 .owl-eyes { transform-box: fill-box; transform-origin: center; animation: blink 5s infinite; }
 @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
 .owl-steam path { animation: steam 2.6s ease-in-out infinite; opacity: 0.9; }

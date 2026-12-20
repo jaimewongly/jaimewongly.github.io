@@ -1,7 +1,7 @@
 # Teacup Cryptics
 
 Cosy cryptic crosswords with one consistent house style, so the tricks become familiar. Solve (or reveal) a clue and
-Hazel the owl explains how it works.
+Rosie the teapot explains how it works.
 
 Play: https://jaimewongly.github.io/cryptic-crosswords/
 

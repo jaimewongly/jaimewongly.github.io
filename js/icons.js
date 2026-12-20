@@ -8,10 +8,6 @@
     // Hint: a light bulb
     bulb: svg(`<path d="M12 3.2c-3.6 0-6.2 2.7-6.2 6 0 2.3 1.2 3.7 2.4 4.9.7.7 1 1.4 1 2.3v.8h5.6v-.8c0-.9.3-1.6 1-2.3 1.2-1.2 2.4-2.6 2.4-4.9 0-3.3-2.6-6-6.2-6z" fill="#ffe08a" ${s()}/>
       <path d="M9.6 19.6h4.8M10.4 21.6h3.2" fill="none" ${s()}/><path d="M10.2 9.2c.4-1.2 1.2-1.9 2.4-2.1" fill="none" stroke="#fff8dc" stroke-width="1.8" stroke-linecap="round"/>`),
-    // Explain: Hazel's little face
-    owl: svg(`<path d="M5 6.5 L7.6 3.6 L9.4 5.6 C 11 5.1 13 5.1 14.6 5.6 L16.4 3.6 L19 6.5 C 20.6 9 20.8 13.6 19.4 16.6 C 17.9 19.8 15.2 21 12 21 C 8.8 21 6.1 19.8 4.6 16.6 C 3.2 13.6 3.4 9 5 6.5 Z" fill="#f2c28f" ${s()}/>
-      <ellipse cx="12" cy="11.4" rx="6.1" ry="3.9" fill="#fff4e3"/><circle cx="9.4" cy="11.2" r="1.25" fill="${OL}"/><circle cx="14.6" cy="11.2" r="1.25" fill="${OL}"/>
-      <path d="M11 13.4 L13 13.4 L12 15 Z" fill="#f0a35e" stroke="${OL}" stroke-width="1.1" stroke-linejoin="round"/>`),
     // Reveal: an open eye
     eye: svg(`<path d="M2.6 12 C 5.2 7.2 8.4 5.4 12 5.4 C 15.6 5.4 18.8 7.2 21.4 12 C 18.8 16.8 15.6 18.6 12 18.6 C 8.4 18.6 5.2 16.8 2.6 12 Z" fill="#fffaf3" ${s()}/>
       <circle cx="12" cy="12" r="3.6" fill="#8fcf97" ${s(1.8)}/><circle cx="12" cy="12" r="1.5" fill="${OL}"/>`),
