@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=1">
+  <link rel="stylesheet" href="css/style.css?v=2">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='4' y='8' width='32' height='26' rx='5' fill='%23ffd3dc' stroke='%237a4e32' stroke-width='3'/%3E%3Cpath d='M20 8 V34 M4 21 H36' stroke='%23ff9fb2' stroke-width='3'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -27,9 +27,10 @@
   </header>
 
   <div id="app">
-    <nav class="tabs small" id="modes" aria-label="Puzzles"></nav>
-    <nav class="tabs" id="sizes" aria-label="Sheet size"></nav>
-    <nav class="tabs small" id="diffs" aria-label="Difficulty"></nav>
+    <!-- how to play: three equal choices, then the options they use, each labelled -->
+    <div class="pm-modes" id="modes" role="radiogroup" aria-label="How do you want to play?"></div>
+    <div class="optrow" id="size-row"><span class="lb" id="size-lbl">Size</span><nav class="tabs" id="sizes" aria-labelledby="size-lbl"></nav></div>
+    <div class="optrow" id="diff-row"><span class="lb" id="diff-lbl">Difficulty</span><nav class="tabs small" id="diffs" aria-labelledby="diff-lbl"></nav></div>
 
     <div class="status">
       <div class="pill timer" id="timer" aria-label="Time">⏱ 0:00</div>
@@ -109,6 +110,6 @@
   <script src="js/art.js?v=2"></script>
   <script src="js/gen.js?v=1"></script>
   <script src="js/sound.js?v=1"></script>
-  <script src="js/game.js?v=1"></script>
+  <script src="js/game.js?v=2"></script>
 </body>
 </html>

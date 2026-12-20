@@ -239,9 +239,9 @@
 
   function renderChrome() {
     const daily = mode() === "daily";
-    $("modes").innerHTML = [["sheets", "✉ Sheets"], ["endless", "∞ Endless"], ["daily", "☀ Daily"]]
-      .map(([m, l]) => `<button class="tab" data-m="${m}" aria-pressed="${mode() === m}">${l}${m === "daily" && S.daily[today()] ? '<span class="done">✓</span>' : ""}</button>`).join("");
-    $("sizes").hidden = $("diffs").hidden = daily;
+    $("modes").innerHTML = [["sheets", "✉ Sheets", "Ready-made"], ["endless", "∞ Endless", "New every time"], ["daily", "☀ Daily", S.daily[today()] ? "Done today ✓" : "One a day"]]
+      .map(([m, l, ds]) => `<button class="pm-card${mode() === m ? " on" : ""}" role="radio" data-m="${m}" aria-checked="${mode() === m}"><span class="nm">${l}</span><span class="ds">${ds}</span></button>`).join("");
+    $("size-row").hidden = $("diff-row").hidden = daily;
     $("sizes").innerHTML = SIZES.map(s => `<button class="tab" data-n="${s}" aria-pressed="${s === n}">${s}×${s}</button>`).join("");
     $("diffs").innerHTML = DIFFS.map(d => {
       const all = (S.solved[n + "-" + d] || []).length >= SHEETS;
