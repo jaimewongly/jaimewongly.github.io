@@ -287,7 +287,7 @@
     later(t1 + p.n * GSTEP + 300, () => {
       const d = document.createElement('div');
       d.className = 'pom';
-      d.innerHTML = `<svg viewBox="-0.66 -0.7 1.32 1.32">${Art.penguin('cheer')}</svg>`;
+      d.innerHTML = Art.pom('tada');
       $('fx').appendChild(d);
       SND.cheer();
     });
@@ -314,7 +314,7 @@
   }
 
   function showWin(ms, isBest, prevBest) {
-    $('winArt').innerHTML = Art.penguin('cheer');
+    $('winArt').innerHTML = Art.pom('tada');
     $('winInfo').textContent = `${p.n}×${p.n} · ${DIFF_NAME[S.settings.diff]} · ${fmt(ms)}`;
     $('winBest').textContent = isBest ? (prevBest ? '★ New best time!' : '★ Your first time on this window!') : 'Best ' + fmt(prevBest);
     $('win').hidden = false;
@@ -347,7 +347,7 @@
   $('setHow').addEventListener('click', () => { closeSettings(); openHow(); });
 
   /* ---------- go ---------- */
-  $('logo').innerHTML = Art.penguin('calm');
+  $('logo').innerHTML = Art.pom('idle');
   start(false);
   if (!S.settings.seenHow) openHow();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => board.setPx(layout()));

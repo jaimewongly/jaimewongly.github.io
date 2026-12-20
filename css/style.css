@@ -28,7 +28,8 @@ button { font-family: inherit; }
 .app { max-width: 640px; margin: 0 auto; padding: 18px 12px 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.logo { width: 48px; height: 48px; flex: none; overflow: visible; }
+.logo { width: 46px; height: 54px; flex: none; display: block; }
+.logo svg, .winart svg { width: 100%; height: 100%; display: block; overflow: visible; }
 h1 { margin: 0; font-size: 27px; font-weight: 600; line-height: 1.05; white-space: nowrap; color: var(--outline); }
 .sub { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
 .hbtns { display: flex; gap: 6px; }
@@ -109,7 +110,7 @@ button:disabled { opacity: .45; cursor: default; transform: none; }
 .howboard .hand { transition: transform .35s ease; }
 
 .wincard { text-align: center; }
-.winart { width: 108px; height: 108px; margin: -4px auto 2px; display: block; overflow: visible; }
+.winart { width: 100px; height: 118px; margin: -4px auto 4px; display: block; }
 .wincard p { margin: 4px 0; font-size: 16px; }
 .winbest { font-weight: 600; }
 
@@ -117,7 +118,7 @@ button:disabled { opacity: .45; cursor: default; transform: none; }
   .app { padding-top: 12px; gap: 8px; }
   h1 { font-size: 22px; }
   .sub { font-size: 12px; }
-  .logo { width: 40px; height: 40px; }
+  .logo { width: 39px; height: 46px; }
   button.icon { width: 36px; height: 36px; }
   .seg button { padding: 5px 10px; font-size: 13.5px; }
   .tools button { padding: 7px 13px; font-size: 14px; }

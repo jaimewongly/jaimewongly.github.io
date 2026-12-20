@@ -1,6 +1,6 @@
 # Snowfall Stars
 
-A cozy Star Battle logic puzzle. Place puffy snowflake stars in the frosted panes of a cabin window:
+A cozy Star Battle logic puzzle. Place puffy ice stars in the frosted panes of a cabin window:
 one star in every row, every column and every colour patch (two on the big 10×10 windows),
 and stars never touch, not even corner to corner. Fill it and the whole window glows warm while snow falls,
 and Pom the penguin cheers.
@@ -18,3 +18,4 @@ and Pom the penguin cheers.
 - `python tools/check_puzzles.py`: an independent brute-force check that each puzzle has one answer.
 - `tools/theme-options.html`: the three looks that were considered (winter frost was picked).
 - `tools/style-sheet.html` and `tools/sticker-art.js`: the earlier "Sticker Stars" look, kept for reference.
+- `tools/polish-options.html`: the polish round (Puffy stars and corner-drift frost were picked; Pom came from the mascot pass, `js/pom.js`).

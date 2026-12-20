@@ -5,29 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#e8f1fb">
   <title>Snowfall Stars</title>
-  <meta name="description" content="Snowfall Stars: a cozy Star Battle logic puzzle. Place snowflake stars in a frosty cabin window until it glows.">
+  <meta name="description" content="Snowfall Stars: a cozy Star Battle logic puzzle. Place little ice stars in a frosty cabin window until it glows.">
   <meta property="og:title" content="Snowfall Stars">
-  <meta property="og:description" content="A cozy Star Battle logic puzzle. Tuck snowflake stars into a frosty cabin window until it glows.">
+  <meta property="og:description" content="A cozy Star Battle logic puzzle. Tuck little ice stars into a frosty cabin window until it glows.">
   <meta property="og:url" content="https://jaimewongly.github.io/snowfall-stars/">
   <meta property="og:image" content="https://jaimewongly.github.io/snowfall-stars/og-image.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Snowfall Stars">
-  <meta name="twitter:description" content="A cozy Star Battle logic puzzle. Tuck snowflake stars into a frosty cabin window until it glows.">
+  <meta name="twitter:description" content="A cozy Star Battle logic puzzle. Tuck little ice stars into a frosty cabin window until it glows.">
   <meta name="twitter:image" content="https://jaimewongly.github.io/snowfall-stars/og-image.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-0.5 -0.5 1 1'%3E%3Cpath d='M0 -.42 L.1 -.14 L.4 -.13 L.16 .05 L.25 .34 L0 .17 L-.25 .34 L-.16 .05 L-.4 -.13 L-.1 -.14Z' fill='%23a6d4f4' stroke='%237a4e32' stroke-width='.06' stroke-linejoin='round'/%3E%3Ccircle cx='-.08' cy='-.02' r='.03' fill='%237a4e32'/%3E%3Ccircle cx='.08' cy='-.02' r='.03' fill='%237a4e32'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-0.5 -0.5 1 1'%3E%3Cpath d='M-0.062 -0.32Q0 -0.42 0.062 -0.32L0.118 -0.23Q0.147 -0.183 0.202 -0.17L0.305 -0.144Q0.418 -0.116 0.343 -0.026L0.275 0.055Q0.239 0.098 0.243 0.153L0.25 0.259Q0.259 0.376 0.15 0.332L0.052 0.292Q0 0.271 -0.052 0.292L-0.15 0.332Q-0.259 0.376 -0.25 0.259L-0.243 0.153Q-0.239 0.098 -0.275 0.055L-0.343 -0.026Q-0.418 -0.116 -0.305 -0.144L-0.202 -0.17Q-0.147 -0.183 -0.118 -0.23Z' fill='%23a6d4f4' stroke='%237a4e32' stroke-width='.07' stroke-linejoin='round'/%3E%3Ccircle cx='-.08' cy='-.02' r='.03' fill='%237a4e32'/%3E%3Ccircle cx='.08' cy='-.02' r='.03' fill='%237a4e32'/%3E%3C/svg%3E">
 </head>
 <body>
   <div class="snowfall" id="snow" aria-hidden="true"></div>
   <main class="app" id="app">
     <header class="top">
       <div class="brand">
-        <svg id="logo" class="logo" viewBox="-0.62 -0.66 1.24 1.24" aria-hidden="true"></svg>
+        <span id="logo" class="logo" aria-hidden="true"></span>
         <div>
           <h1>Snowfall Stars</h1>
           <p class="sub">a Star Battle logic puzzle</p>
@@ -100,7 +100,7 @@
   <!-- win -->
   <div class="overlay soft" id="win" hidden>
     <div class="dialog wincard" role="dialog" aria-modal="true" aria-labelledby="winTitle">
-      <svg id="winArt" class="winart" viewBox="-0.66 -0.7 1.32 1.32" aria-hidden="true"></svg>
+      <div id="winArt" class="winart" aria-hidden="true"></div>
       <h2 id="winTitle">All aglow!</h2>
       <p id="winInfo"></p>
       <p id="winBest" class="winbest"></p>
@@ -112,6 +112,7 @@
   </div>
 
   <script src="js/art.js"></script>
+  <script src="js/pom.js"></script>
   <script src="js/engine.js"></script>
   <script src="js/puzzles.js"></script>
   <script src="js/sound.js"></script>
