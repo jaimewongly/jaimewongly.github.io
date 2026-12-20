@@ -16,7 +16,7 @@ html, body { margin: 0; min-height: 100%; }
 body {
   font-family: var(--font); color: var(--text);
   /* a snowy village along the foot of the page under a soft winter sky */
-  background: url("../img/scene.svg?v=4") center bottom / max(1200px, 100vw) auto repeat-x fixed,
+  background: url("../img/scene.svg?v=5") center bottom / max(1200px, 100vw) auto repeat-x fixed,
     linear-gradient(#d3e3f5, #e8f1fb 55%, #eef4fb) fixed;
   background-color: var(--page);
   min-height: 100vh; min-height: 100dvh;
@@ -26,7 +26,7 @@ button { font-family: inherit; }
 /* real little snowflakes drifting slowly down behind everything, two layers at two sizes and speeds;
    on wide screens they keep clear of the column the window sits in */
 body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
-  background-image: url("../img/flakes.svg?v=4"), url("../img/flakes.svg?v=4");
+  background-image: url("../img/flakes.svg?v=5"), url("../img/flakes.svg?v=5");
   background-size: 420px 480px, 260px 297px; background-position: 0 0, 130px 90px;
   animation: drift 60s linear infinite; }
 @keyframes drift { to { background-position: 0 480px, 130px 387px; } }

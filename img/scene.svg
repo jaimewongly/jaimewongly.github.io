@@ -37,6 +37,13 @@
   <use href="#pine" transform="translate(1030 240) scale(.85)"/>
   <use href="#pine" transform="translate(860 246) scale(.6)"/>
   <use href="#pine" transform="translate(600 252) scale(.7)"/>
+  <!-- chimney smoke: two faint, slow puffs from each of two cabins -->
+  <style>
+    .puff { opacity: 0; transform-box: fill-box; transform-origin: center; animation: puff 10s ease-out infinite; }
+    @keyframes puff { 0% { opacity: 0; transform: translate(0, 6px) scale(.45); } 18% { opacity: .9; } 60% { opacity: .55; } 100% { opacity: 0; transform: translate(14px, -44px) scale(1.35); } }
+    @media (prefers-reduced-motion: reduce) { .puff { animation: none; opacity: .7; } .late { display: none; } }
+  </style>
+<g class="puff" opacity="1" style=""><circle cx="269.4" cy="149.8" r="8.1" fill="#b9cfe6"/><circle cx="277.2" cy="145.0" r="9.9" fill="#b9cfe6"/><circle cx="283.2" cy="150.4" r="7.5" fill="#b9cfe6"/><circle cx="269.4" cy="149.8" r="6.6" fill="#fff"/><circle cx="277.2" cy="145.0" r="8.4" fill="#fff"/><circle cx="283.2" cy="150.4" r="6.0" fill="#fff"/></g><g class="puff late" opacity="1" style="animation-delay:5s"><circle cx="269.4" cy="149.8" r="8.1" fill="#b9cfe6"/><circle cx="277.2" cy="145.0" r="9.9" fill="#b9cfe6"/><circle cx="283.2" cy="150.4" r="7.5" fill="#b9cfe6"/><circle cx="269.4" cy="149.8" r="6.6" fill="#fff"/><circle cx="277.2" cy="145.0" r="8.4" fill="#fff"/><circle cx="283.2" cy="150.4" r="6.0" fill="#fff"/></g><g class="puff" opacity="1" style="animation-delay:2.5s"><circle cx="961.9" cy="131.9" r="8.7" fill="#b9cfe6"/><circle cx="970.3" cy="126.8" r="10.6" fill="#b9cfe6"/><circle cx="976.8" cy="132.6" r="8.0" fill="#b9cfe6"/><circle cx="961.9" cy="131.9" r="7.2" fill="#fff"/><circle cx="970.3" cy="126.8" r="9.1" fill="#fff"/><circle cx="976.8" cy="132.6" r="6.5" fill="#fff"/></g><g class="puff late" opacity="1" style="animation-delay:7.5s"><circle cx="961.9" cy="131.9" r="8.7" fill="#b9cfe6"/><circle cx="970.3" cy="126.8" r="10.6" fill="#b9cfe6"/><circle cx="976.8" cy="132.6" r="8.0" fill="#b9cfe6"/><circle cx="961.9" cy="131.9" r="7.2" fill="#fff"/><circle cx="970.3" cy="126.8" r="9.1" fill="#fff"/><circle cx="976.8" cy="132.6" r="6.5" fill="#fff"/></g>
   <!-- near snow bank -->
   <path d="M0,262 Q160,244 330,258 T690,256 T1020,250 T1200,256 V300 H0 Z" fill="#fff"/>
   <path d="M0,262 Q160,244 330,258 T690,256 T1020,250 T1200,256" fill="none" stroke="#d3e2f2" stroke-width="3"/>
