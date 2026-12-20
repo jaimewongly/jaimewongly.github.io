@@ -13,13 +13,8 @@ html, body { margin: 0; height: 100%; }
 body {
   font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
   color: var(--ink);
-  background:
-    radial-gradient(circle at 7% 18%, rgba(255,255,255,.9) 0 9px, transparent 10px),
-    radial-gradient(circle at 9% 12%, rgba(255,255,255,.8) 0 5px, transparent 6px),
-    radial-gradient(circle at 93% 30%, rgba(255,255,255,.85) 0 11px, transparent 12px),
-    radial-gradient(circle at 90% 24%, rgba(255,255,255,.7) 0 6px, transparent 7px),
-    radial-gradient(circle at 88% 78%, rgba(255,255,255,.7) 0 8px, transparent 9px),
-    linear-gradient(180deg, #e2f6fb 0%, #eefaf7 55%, #fbf1e2 100%);
+  /* flat water bands; the sand, kelp and fish shadows are drawn by js/sea.js */
+  background: linear-gradient(180deg, #e4f6fa 0 34%, #dcf2f6 34% 66%, #d4eef2 66% 100%);
   background-attachment: fixed;
   -webkit-tap-highlight-color: transparent;
 }
@@ -184,7 +179,18 @@ button:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
   #app { padding-left: 6px; padding-right: 6px; }
 }
 
+/* ---------- the sea behind everything (js/sea.js) ---------- */
+.sea-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.sea-bg svg { position: absolute; display: block; overflow: visible; }
+.sea-swim { position: absolute; animation: sea-swim var(--t) linear var(--d) infinite; }
+.sea-bob { position: relative; animation: sea-bob 5s ease-in-out infinite; }
+.sea-sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sea-sway var(--t) ease-in-out var(--d) infinite; }
+@keyframes sea-swim { from { transform: translateX(var(--from)); } to { transform: translateX(var(--to)); } }
+@keyframes sea-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+@keyframes sea-sway { 0%, 100% { transform: rotate(calc(var(--a) * -1)); } 50% { transform: rotate(var(--a)); } }
+
 @media (prefers-reduced-motion: reduce) {
+  .sea-bg * { animation: none !important; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
   .board-svg .pour, .rise-bubble { display: none; }
 }
