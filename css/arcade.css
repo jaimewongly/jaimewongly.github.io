@@ -3,8 +3,8 @@
   --ink: #7a4e32;
   --ink-soft: #9a6e50;
   --cream: #fffdf8;
-  --wall: #fff3e2;
-  --wall-stripe: #ffecd6;
+  --wall: #e2f2fb;
+  --wall-stripe: #d3eaf7;
   --wood: #c99560;
   --wood-light: #f9dfb0;
   --pink: #ffb8c8;
@@ -124,8 +124,8 @@ a.tile-in:focus-visible { outline: 4px solid var(--rose); outline-offset: 4px; }
 .is-cont .tile-in { border-color: var(--ink); }
 
 /* coming soon: greyed, not clickable */
-.is-soon .tile-in { box-shadow: 0 6px 0 #b9a596; border-color: #b9a596; border-style: dashed; background: #fbf5ec; cursor: default; }
-.is-soon .pic { filter: grayscale(.85) opacity(.65); border-bottom-color: #b9a596; border-bottom-style: dashed; }
+.is-soon .tile-in { box-shadow: 0 6px 0 #a9a3a6; border-color: #a9a3a6; border-style: dashed; background: #fbf5ec; cursor: default; }
+.is-soon .pic { filter: grayscale(.85) opacity(.65); border-bottom-color: #a9a3a6; border-bottom-style: dashed; }
 .is-soon .sticker { filter: none; }
 .is-soon .body { background: #fbf5ec; color: #a48c7a; }
 .is-soon .blurb, .is-soon .tag { color: #b59f8e; }

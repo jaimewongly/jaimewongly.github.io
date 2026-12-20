@@ -68,19 +68,114 @@ window.ARCADE_ART = (function () {
     <path d="M140 104 q-4 -14 2 -24 M150 104 q4 -12 -1 -20" fill="none" stroke="#7cc46a" stroke-width="3.4" stroke-linecap="round"/>
   </svg>`;
 
-  const hashi = `
+  // Star Bridges (Hashi, constellation theme): stars joined by glowing lines on a night sky.
+  const stars = `
   <svg viewBox="0 0 200 120" aria-hidden="true">
-    <rect width="200" height="120" fill="#cdeefa"/>
-    <path d="M10 30 q8 -4 16 0 M160 96 q8 -4 16 0 M120 18 q8 -4 16 0" fill="none" stroke="#fffdf8" stroke-width="3" stroke-linecap="round"/>
-    <line x1="56" y1="56" x2="146" y2="56" stroke="#c99560" stroke-width="7" stroke-linecap="round"/>
-    <line x1="56" y1="56" x2="146" y2="56" ${line} stroke-width="2" stroke-dasharray="0 9"/>
-    <line x1="146" y1="56" x2="146" y2="98" stroke="#c99560" stroke-width="7" stroke-linecap="round"/>
-    ${[[52, 56, 3], [148, 54, 2], [146, 96, 1]].map(([x, y, n]) => `
+    <rect width="200" height="120" fill="#3d4a7a"/>
+    ${[[18, 20], [180, 16], [128, 108], [24, 98], [92, 14], [170, 70]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#fffdf8"/>`).join("")}
+    <path d="M52 48 L120 36 L150 88 M120 36 L84 92" fill="none" stroke="#ffe9a8" stroke-width="7" stroke-linecap="round" opacity=".35"/>
+    <path d="M52 48 L120 36 L150 88 M120 36 L84 92" fill="none" stroke="#ffe9a8" stroke-width="2.4" stroke-linecap="round"/>
+    ${[[52, 48, 1], [120, 36, 3], [150, 88, 1], [84, 92, 1]].map(([x, y, n]) => `
       <g transform="translate(${x} ${y})">
-        <circle r="17" fill="#b6e29c" ${line} stroke-width="2.4"/>
-        <text y="6.5" text-anchor="middle" font-size="19" font-weight="800" fill="${O}" font-family="ui-rounded, system-ui, sans-serif">${n}</text>
+        <path d="M0 -16 L4.6 -6 L15.4 -5 L7.2 2.4 L9.6 13 L0 7.6 L-9.6 13 L-7.2 2.4 L-15.4 -5 L-4.6 -6 Z" fill="#ffd24d" ${line} stroke-width="2.2"/>
+        <text y="5.2" text-anchor="middle" font-size="11" font-weight="800" fill="${O}" font-family="ui-rounded, system-ui, sans-serif">${n}</text>
       </g>`).join("")}
   </svg>`;
 
-  return { cabinet, sunmoon, fish, hashi };
+  // Lantern Festival (Light Up / Akari): a paper lantern lighting up its row and column.
+  const lantern = `
+  <svg viewBox="0 0 200 120" aria-hidden="true">
+    <rect width="200" height="120" fill="#ffe9c9"/>
+    <g transform="translate(40 8)">
+      ${[0, 1, 2, 3, 4].map((r) => [0, 1, 2, 3, 4, 5, 6].map((c) => {
+        const lit = r === 2 || c === 3, wall = (r === 0 && c === 1) || (r === 4 && c === 5) || (r === 1 && c === 5);
+        return `<rect x="${c * 17}" y="${r * 21}" width="17" height="21" fill="${wall ? "#9a6e50" : lit ? "#fff3a6" : "#fffdf8"}" stroke="${O}" stroke-width="1.2"/>`;
+      }).join("")).join("")}
+      <rect x="0" y="0" width="119" height="105" rx="3" fill="none" ${line} stroke-width="2.6"/>
+    </g>
+    <g transform="translate(100 52)">
+      <line x1="0" y1="-20" x2="0" y2="-14" ${line} stroke-width="2"/>
+      <rect x="-9" y="-15" width="18" height="4" rx="1.5" fill="#c99560" ${line} stroke-width="1.6"/>
+      <ellipse rx="13" ry="12" fill="#ff8a7a" ${line} stroke-width="2.2"/>
+      <rect x="-9" y="10" width="18" height="4" rx="1.5" fill="#c99560" ${line} stroke-width="1.6"/>
+      <circle cx="-4.5" cy="-1" r="1.6" fill="${O}"/><circle cx="4.5" cy="-1" r="1.6" fill="${O}"/>
+      <ellipse cx="-8" cy="3.5" rx="2.4" ry="1.5" fill="#ffd0d8"/><ellipse cx="8" cy="3.5" rx="2.4" ry="1.5" fill="#ffd0d8"/>
+      <path d="M-2 3 q1 1.8 2 0 q1 1.8 2 0" fill="none" ${line} stroke-width="1.3"/>
+    </g>
+  </svg>`;
+
+  // Tents: a little tent pitched next to a round tree.
+  const tents = `
+  <svg viewBox="0 0 200 120" aria-hidden="true">
+    <rect width="200" height="120" fill="#c8ebf7"/>
+    <path d="M0 84 Q50 74 100 82 T200 80 V120 H0 Z" fill="#b6e29c"/>
+    <path d="M0 84 Q50 74 100 82 T200 80" fill="none" ${line} stroke-width="2"/>
+    <g transform="translate(62 80)">
+      <rect x="-5" y="-14" width="10" height="20" rx="2" fill="#c99560" ${line} stroke-width="2.2"/>
+      <circle cy="-36" r="24" fill="#7cc46a" ${line} stroke-width="2.4"/>
+      <circle cx="-9" cy="-38" r="2.2" fill="${O}"/><circle cx="9" cy="-38" r="2.2" fill="${O}"/>
+      <ellipse cx="-14" cy="-31" rx="3.4" ry="2.2" fill="#ffb0c0"/><ellipse cx="14" cy="-31" rx="3.4" ry="2.2" fill="#ffb0c0"/>
+      <path d="M-3 -33 q1.5 2.4 3 0 q1.5 2.4 3 0" fill="none" ${line} stroke-width="1.6"/>
+    </g>
+    <g transform="translate(138 92)">
+      <path d="M-34 8 L0 -36 L34 8 Z" fill="#ff9a4d" ${line} stroke-width="2.6"/>
+      <path d="M0 -36 L-11 8 H11 Z" fill="#ffe08a" ${line} stroke-width="2.2"/>
+      <line x1="0" y1="-36" x2="0" y2="-44" ${line} stroke-width="2.2"/>
+      <path d="M0 -44 l9 3 -9 3 Z" fill="#ff7f9c" ${line} stroke-width="1.6"/>
+    </g>
+  </svg>`;
+
+  // Star Battle: a grid of soft regions with a few sleepy stars.
+  const starbattle = `
+  <svg viewBox="0 0 200 120" aria-hidden="true">
+    <rect width="200" height="120" fill="#ece4fb"/>
+    <g transform="translate(48 6)">
+      ${(() => {
+        const reg = ["aabbbc", "aabdcc", "eeddcc", "efddgg", "fffhgg"], col = { a: "#ffd0dc", b: "#ffe9a8", c: "#c8ebf7", d: "#d9f0c4", e: "#e8d9fb", f: "#ffdcc4", g: "#c4ece4", h: "#fff6c8" };
+        let out = "";
+        reg.forEach((row, r) => [...row].forEach((k, c) => { out += `<rect x="${c * 18}" y="${r * 21.6}" width="18" height="21.6" fill="${col[k]}" stroke="${O}" stroke-width=".8" stroke-opacity=".5"/>`; }));
+        return out;
+      })()}
+      <rect width="108" height="108" rx="3" fill="none" ${line} stroke-width="2.6"/>
+      ${[[1, 0], [4, 1], [2, 3], [5, 4]].map(([c, r]) => `
+        <path transform="translate(${c * 18 + 9} ${r * 21.6 + 11})" d="M0 -8.5 L2.5 -3.2 L8.2 -2.6 L3.9 1.3 L5.1 7 L0 4 L-5.1 7 L-3.9 1.3 L-8.2 -2.6 L-2.5 -3.2 Z" fill="#ffd24d" ${line} stroke-width="1.6"/>`).join("")}
+    </g>
+  </svg>`;
+
+  // Dress-up: a frilly party dress on a hanger with sparkles.
+  const dressup = `
+  <svg viewBox="0 0 200 120" aria-hidden="true">
+    <rect width="200" height="120" fill="#ffe3ee"/>
+    <line x1="30" y1="14" x2="170" y2="14" ${line} stroke-width="3"/>
+    <g transform="translate(100 14)">
+      <path d="M0 0 q-5 -1 -5 4 q0 4 5 6 L-26 22 H26 L0 10" fill="none" ${line} stroke-width="2.2"/>
+      <path d="M-13 22 L-17 36 Q-12 42 -11 48 L-34 92 Q0 102 34 92 L11 48 Q12 42 17 36 L13 22 Q0 30 -13 22 Z" fill="#c8a8f0" ${line} stroke-width="2.4"/>
+      <path d="M-11 48 H11" ${line} stroke-width="2"/>
+      <path d="M-34 92 q6 6 11 0 q6 6 11 0 q6 6 12 0 q6 6 11 0 q6 6 11 0 q6 6 11 0" fill="#fffdf8" ${line} stroke-width="2"/>
+      <path d="M0 44 l-6 -4 v8 Z M0 44 l6 -4 v8 Z" fill="#ff7f9c" ${line} stroke-width="1.6"/>
+      <circle cx="-12" cy="66" r="2" fill="#fffdf8"/><circle cx="8" cy="74" r="2" fill="#fffdf8"/><circle cx="-2" cy="58" r="1.6" fill="#fffdf8"/>
+    </g>
+    ${[[48, 54, 1], [152, 44, .8], [156, 90, 1.1], [42, 96, .7]].map(([x, y, k]) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 -10 Q1.5 -1.5 10 0 Q1.5 1.5 0 10 Q-1.5 1.5 -10 0 Q-1.5 -1.5 0 -10 Z" fill="#ffe08a" ${line} stroke-width="1.6"/>`).join("")}
+  </svg>`;
+
+  // Cozy Kitchen: a happy frying pan with a sunny-side egg.
+  const kitchen = `
+  <svg viewBox="0 0 200 120" aria-hidden="true">
+    <rect width="200" height="120" fill="#ffe9d6"/>
+    <rect y="88" width="200" height="32" fill="#f9dfb0"/>
+    <line x1="0" y1="88" x2="200" y2="88" ${line} stroke-width="2"/>
+    <g transform="translate(92 70)">
+      <rect x="40" y="-6" width="52" height="12" rx="6" fill="#c99560" ${line} stroke-width="2.4"/>
+      <ellipse rx="46" ry="26" fill="#8fa3c0" ${line} stroke-width="2.6"/>
+      <ellipse cy="-2" rx="38" ry="19" fill="#b4c4dc"/>
+      <path d="M-26 -4 q-6 -14 10 -16 q8 -12 24 -4 q16 -4 18 10 q10 8 -4 16 q-8 10 -24 6 q-20 4 -24 -12 Z" fill="#fffdf8" ${line} stroke-width="2.2"/>
+      <circle cx="0" cy="-4" r="11" fill="#ffc94d" ${line} stroke-width="2.2"/>
+      <circle cx="-4" cy="-6" r="1.6" fill="${O}"/><circle cx="4" cy="-6" r="1.6" fill="${O}"/>
+      <ellipse cx="-7" cy="-1.5" rx="2.4" ry="1.5" fill="#ff9fb0"/><ellipse cx="7" cy="-1.5" rx="2.4" ry="1.5" fill="#ff9fb0"/>
+      <path d="M-2 -2 q1 1.8 2 0 q1 1.8 2 0" fill="none" ${line} stroke-width="1.3"/>
+    </g>
+    <path d="M70 30 q-6 -8 0 -14 q6 -6 0 -14 M92 28 q-6 -8 0 -14 q6 -6 0 -14 M114 30 q-6 -8 0 -14 q6 -6 0 -14" fill="none" stroke="#fffdf8" stroke-width="3.4" stroke-linecap="round"/>
+  </svg>`;
+
+  return { cabinet, sunmoon, fish, stars, lantern, tents, starbattle, dressup, kitchen };
 })();

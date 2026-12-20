@@ -6,8 +6,8 @@
   "start_url": "/arcade/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#fff3e2",
-  "theme_color": "#ffb8c8",
+  "background_color": "#e2f2fb",
+  "theme_color": "#e2f2fb",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

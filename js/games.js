@@ -133,12 +133,32 @@ window.ARCADE_GAMES = [
     blurb: "Fill the tanks to just the right level.", color: "#a8dcf0", tags: ["puzzle"], soon: true,
   },
   {
-    id: "hashi", name: "Hashi Bridges", url: "/hashi-bridges/" /* check the real repo name at launch */, art: "hashi",
-    blurb: "Connect the islands with little bridges.", color: "#b6e29c", tags: ["puzzle"], soon: true,
+    id: "star-bridges", name: "Star Bridges", url: "/hashi-bridges/" /* check the real repo name at launch */, art: "stars",
+    blurb: "Join the stars into glowing constellations.", color: "#c8c4f0", tags: ["puzzle"], soon: true,
     read(s) {
       const d = s.json("hashi-bridges.v1") || {};
       const n = s.size(d.best);
       return { stats: [n && `${n} solved`], cont: s.vals(d.games).some((g) => g && !g.solved && g.elapsed > 0) };
     },
+  },
+  {
+    id: "lantern-festival", name: "Lantern Festival", url: "/lantern-festival/", art: "lantern",
+    blurb: "Place lanterns until every square glows.", color: "#ffe08a", tags: ["puzzle"], soon: true,
+  },
+  {
+    id: "tents", name: "Tents", url: "/tents/", art: "tents",
+    blurb: "Pitch a tent next to every tree.", color: "#b6e29c", tags: ["puzzle"], soon: true,
+  },
+  {
+    id: "star-battle", name: "Star Battle", url: "/star-battle/", art: "starbattle",
+    blurb: "Two stars in every row, column and region.", color: "#e3d6fb", tags: ["puzzle"], soon: true,
+  },
+  {
+    id: "dress-up", name: "Dress-Up Studio", url: "/dress-up/", art: "dressup",
+    blurb: "Sparkly outfits, my passion project.", color: "#ffd0e0", tags: ["cozy"], soon: true,
+  },
+  {
+    id: "cozy-kitchen", name: "Cozy Kitchen", url: "/cozy-kitchen/", art: "kitchen",
+    blurb: "Chop, stir and sizzle little recipes.", color: "#ffc7a3", tags: ["cozy", "action"], soon: true,
   },
 ];
