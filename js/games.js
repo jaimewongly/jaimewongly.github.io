@@ -19,6 +19,7 @@ window.ARCADE_ORDER = [
   "noon-and-moon",
   "little-constellations",
   "lantern-festival",
+  "big-top-meadow",
   "patchwork-sums",
   "picross",
   "carrot-patch",
@@ -196,11 +197,22 @@ window.ARCADE_GAMES = [
     },
   },
 
-  // ---------- coming soon ----------
   {
-    id: "tents", name: "Tents", url: "/tents/", art: "tents",
-    blurb: "Pitch a tent next to every tree.", color: "#b6e29c", tags: ["puzzle"], soon: true,
+    id: "big-top-meadow", name: "Big Top Meadow", url: "/big-top-meadow/", img: "img/big-top-meadow.jpg",
+    blurb: "Pitch a striped little big-top next to every tree.", color: "#ffb8b0", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("circus-tents.v1") || {};
+      const n = s.vals(d.solved).reduce((a, l) => a + (Array.isArray(l) ? l.length : 0), 0);
+      const times = s.vals(d.best).filter((t) => t > 0);
+      return {
+        stats: [n && `🎪 ${n} show${n === 1 ? "" : "s"} pitched`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],
+        // in progress = an unfinished board with at least one tent or grass mark
+        cont: s.vals(d.games).some((g) => g && g.done === false && typeof g.grid === "string" && /[12]/.test(g.grid)),
+      };
+    },
   },
+
+  // ---------- coming soon ----------
   {
     id: "star-battle", name: "Star Battle", url: "/star-battle/", art: "starbattle",
     blurb: "Two stars in every row, column and region.", color: "#e3d6fb", tags: ["puzzle"], soon: true,
