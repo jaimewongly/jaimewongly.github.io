@@ -84,6 +84,98 @@ window.SND = (() => {
     src.start(s, Math.random() * 0.3); src.stop(s + dur + 0.05);
   }
 
+  // ---------- Sound Lab voice ----------
+  // A tiny copy of the Sound Lab's voice (sound-lab/js/synth.js), so the sounds Jaime picked there
+  // play just as she heard them. They go into the same master volume (and limiter) as every other
+  // sound. The soft "room" echo and the noise are made once per audio context, so a fresh context
+  // after the phone wakes up gets its own.
+  const LN = {};   // note names, e.g. LN.A5 = 880
+  ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"].forEach((n, i) => {
+    for (let oct = 2; oct <= 8; oct++) LN[n + oct] = 440 * Math.pow(2, (i - 9) / 12 + (oct - 4));
+  });
+  // bell recipes: [frequency ratio, loudness, seconds to fade]
+  const LINST = {
+    glock: [[1, 1, 0.9], [2.76, 0.35, 0.25], [5.4, 0.15, 0.08]],
+    chime: [[1, 1, 1], [2.76, 0.18, 0.35], [5.4, 0.05, 0.12]],
+    celesta: [[1, 1, 0.55], [2, 0.18, 0.2], [4, 0.06, 0.07]],
+  };
+  const labKits = new WeakMap();
+  function labKit(c) {
+    let k = labKits.get(c);
+    if (k && k.master === master) return k;
+    const len = Math.floor(c.sampleRate * 1.4), ir = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = ir.getChannelData(ch);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
+    }
+    const verb = c.createConvolver(), soft = c.createBiquadFilter(), room = c.createGain();
+    verb.buffer = ir; soft.type = "lowpass"; soft.frequency.value = 5000;
+    room.connect(soft).connect(verb).connect(master);
+    const nb = c.createBuffer(1, c.sampleRate, c.sampleRate), nd = nb.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    k = { master, room, noise: nb };
+    labKits.set(c, k);
+    return k;
+  }
+  function labEnv(g, t, attack, dur, vol) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(dur, attack + 0.01));
+  }
+  // play one Sound Lab recipe: draw(v) uses v.tone / v.noise / v.bell; level = its loudness match
+  function lab(level, draw, at = 0) {
+    const c = ensure(); if (!c || !master) return;
+    const K = labKit(c), t0 = c.currentTime + 0.01 + at;
+    const dry = c.createGain(), wet = c.createGain();
+    dry.gain.value = wet.gain.value = level;
+    dry.connect(master); wet.connect(K.room);
+    const out = (g, w) => { g.connect(dry); if (w) { const s = c.createGain(); s.gain.value = w; g.connect(s).connect(wet); } };
+    const filt = (node, o) => {
+      let last = node;
+      if (o.lp) { const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = o.lp; f.Q.value = o.lpq || 0.5; last.connect(f); last = f; }
+      if (o.hp) { const f = c.createBiquadFilter(); f.type = "highpass"; f.frequency.value = o.hp; f.Q.value = 0.5; last.connect(f); last = f; }
+      return last;
+    };
+    const v = {
+      tone(o) {
+        const t = t0 + (o.at || 0), dur = o.dur || 0.2, osc = c.createOscillator(), g = c.createGain();
+        osc.type = o.type || "sine";
+        osc.frequency.setValueAtTime(o.f, t);
+        if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || dur * 0.8));
+        if (o.vib) { // a little wobble: [rate Hz, depth Hz]
+          const lfo = c.createOscillator(), lg = c.createGain();
+          lfo.frequency.value = o.vib[0]; lg.gain.value = o.vib[1];
+          lfo.connect(lg).connect(osc.frequency); lfo.start(t); lfo.stop(t + dur + 0.05);
+        }
+        labEnv(g, t, o.attack || 0.006, dur, o.vol || 0.1);
+        filt(osc, o).connect(g); out(g, o.wet);
+        osc.start(t); osc.stop(t + dur + 0.05);
+      },
+      noise(o) {
+        const t = t0 + (o.at || 0), dur = o.dur || 0.1;
+        const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+        src.buffer = K.noise;
+        f.type = o.filter || "bandpass";
+        f.frequency.setValueAtTime(o.f || 1000, t);
+        if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || dur));
+        f.Q.value = o.q || 1;
+        labEnv(g, t, o.attack || 0.004, dur, o.vol || 0.1);
+        src.connect(f).connect(g); out(g, o.wet);
+        src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
+      },
+      bell(o) {
+        for (const [ratio, amp, decay] of o.parts) {
+          if (o.f * ratio > 16000) continue;
+          v.tone({ at: o.at, f: o.f * ratio, dur: decay * (o.len || 1), vol: (o.vol || 0.1) * amp, attack: o.attack || 0.003, wet: o.wet, lp: o.lp });
+        }
+      },
+    };
+    draw(v);
+  }
+
+  // loudness of each Sound Lab sound, matched to the sound it replaced
+  const LAB_LEVEL = { pomf: 1.12, firework: 4.07, conflict: 1.5, numberOk: 0.473 };
+
   const PENTA = [1046.5, 1174.7, 1318.5, 1568, 1760, 2093, 2349.3];
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
@@ -92,12 +184,9 @@ window.SND = (() => {
     set(v) { on = !!v; },
     unlock() { ensure(); },
 
-    // a lantern lights: a soft paper "pomf" and a warm chime
+    // a lantern lights: "Festival Chime" from the Sound Lab, one soft wind-chime note in the night
     pomf() {
-      noise({ dur: 0.16, from: 900, to: 220, vol: 0.32, q: 0.6 });
-      tone({ f0: 150, f1: 95, dur: 0.14, vol: 0.18, attack: 0.006 });
-      tone({ f0: 784, dur: 0.5, vol: 0.075, type: 'triangle', t: 0.05 });
-      tone({ f0: 1175, dur: 0.42, vol: 0.04, type: 'triangle', t: 0.08 });
+      lab(LAB_LEVEL.pomf, (v) => v.bell({ f: LN.A5, vol: 0.08, parts: LINST.chime, len: 0.6, attack: 0.008, wet: 0.4 }));
     },
     // taking a lantern down: a quieter, falling pomf
     unpomf() {
@@ -106,10 +195,14 @@ window.SND = (() => {
     },
     // a dot, undo
     tick() { tone({ f0: 1650, dur: 0.035, vol: 0.07, type: 'triangle', attack: 0.002 }); },
-    // two lanterns now see each other, or a number has too many
-    boop() { tone({ f0: 220, f1: 175, t: 0.07, dur: 0.26, vol: 0.2, attack: 0.02 }); },
-    // a number just got exactly enough lanterns
-    chime(t = 0.06) { tone({ f0: 1568, dur: 0.4, vol: 0.05, type: 'triangle', t }); },
+    // two lanterns now see each other, or a number has too many: "Little Gong" from the Sound Lab
+    boop() {
+      lab(LAB_LEVEL.conflict, (v) => v.bell({ f: LN.C5, vol: 0.08, parts: [[1, 1, 0.5], [1.48, 0.5, 0.35], [2.2, 0.3, 0.2]], attack: 0.01, wet: 0.3 }), 0.07);
+    },
+    // a number just got exactly enough lanterns: "Two Chimes" from the Sound Lab
+    chime(t = 0.06) {
+      lab(LAB_LEVEL.numberOk, (v) => [[LN.E6, 0], [LN.A6, 0.07]].forEach(([f, at]) => v.bell({ at, f, vol: 0.06, parts: LINST.chime, len: 0.6, wet: 0.35 })), t);
+    },
     // the win: a rising shimmer for the wave, then twinkles and firework pops
     wave() {
       [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone({ f0: f, dur: 0.6, vol: 0.075, type: 'triangle', t: i * 0.11 }));
@@ -123,16 +216,12 @@ window.SND = (() => {
       tone({ f0: f, dur: 0.3, vol: 0.045, type: 'triangle', attack: 0.003 });
       tone({ f0: f * 2, dur: 0.12, vol: 0.012, attack: 0.003 });
     },
-    // a soft, far-away "thoomp", then a gentle crackle and one faint sparkle note
+    // a far-off firework: "Sparkle Burst" from the Sound Lab, a soft pop, then glittery crackles
     firework() {
-      tone({ f0: 150, f1: 58, dur: 0.3, vol: 0.09, attack: 0.012 });
-      noise({ dur: 0.24, from: 900, to: 240, vol: 0.05, q: 0.7, type: 'lowpass' });
-      const n = 10 + ((Math.random() * 6) | 0);
-      for (let k = 0; k < n; k++) {
-        const f = 2600 + Math.random() * 1800;
-        noise({ t: 0.12 + Math.random() * 0.65, dur: 0.012 + Math.random() * 0.02, from: f, to: f * 0.7, vol: 0.01 + Math.random() * 0.014, q: 1.3, type: 'bandpass' });
-      }
-      tone({ f0: pick(PENTA), dur: 0.5, vol: 0.012, type: 'triangle', t: 0.16 });
+      lab(LAB_LEVEL.firework, (v) => {
+        v.noise({ f: 1400, to: 600, dur: 0.1, vol: 0.1, q: 0.8, attack: 0.004 });
+        for (let k = 0; k < 12; k++) { const f = 3000 + Math.random() * 1500; v.noise({ at: 0.1 + Math.random() * 0.6, f, dur: 0.02, vol: 0.04, q: 1.5, attack: 0.002 }); }
+      });
     },
     // the sky lanterns lifting off: a slow, airy breath
     whoosh() { noise({ dur: 1.4, from: 260, to: 1100, vol: 0.028, q: 0.6, type: 'bandpass' }); },
