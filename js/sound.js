@@ -35,6 +35,19 @@ window.SND = (() => {
     return ctx;
   }
 
+  // Phones pause (or "interrupt") audio when you leave the page, and sometimes it never comes back.
+  // So the context is marked stale when the page is hidden, and the next tap or key press resumes it,
+  // or builds a fresh one (with its master volume and the rest) if it is stale, interrupted or closed.
+  document.addEventListener("visibilitychange", () => { if (document.hidden && ctx) ctx.__stale = true; });
+  function revive() {
+    if (ctx && (ctx.__stale || ctx.state === "closed" || ctx.state === "interrupted")) {
+      try { ctx.close().catch(() => {}); } catch (e) { /* ignore */ }
+      ctx = null; master = null; noiseBuf = null; lastTwinkle = -1;
+    }
+    ensure();
+  }
+  ["pointerdown", "touchend", "keydown"].forEach((ev) => document.addEventListener(ev, revive, { capture: true, passive: true }));
+
   function tone({ f0, f1 = f0, t = 0, dur = 0.12, vol = 0.5, type = 'sine', attack = 0.008 }) {
     const c = ensure(); if (!c) return;
     const s = c.currentTime + t, o = c.createOscillator(), g = c.createGain();
