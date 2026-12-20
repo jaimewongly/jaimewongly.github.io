@@ -63,6 +63,21 @@ drawn in [`js/art.js`](js/art.js), and the colours and stitching are in `css/sty
 at the top, plus the "Patchwork Sums theme" block at the end). The game can be re-themed without
 touching the game code. Saved progress uses `bento.` storage keys; keep those so nobody loses progress.
 
+## Endless mode
+
+Each fabric has an **∞ Endless** button that makes a brand-new puzzle every time. `js/gen.js` is a
+line-for-line port of `tools/killer.py` and `tools/gen_puzzles.py`: the same cage repair, the same
+tiered logic solver and grading, and the same independent answer count (it grades all 56 curated
+puzzles the same). Web Workers (`js/worker.js`) make them: Easy to Hard take a few seconds at most;
+Expert and Master can take up to half a minute, so the game keeps one or two made ahead and saved
+for the fabric you pick and any you've played in Endless, and three workers race when you're
+waiting. Endless keeps its own saved game, best time and count. Check the port with
+`tools/check_gen.html`:
+
+```
+msedge --headless=new --allow-file-access-from-files --dump-dom "file:///.../tools/check_gen.html?gen=2"
+```
+
 ## Running it locally
 
 No build step: it's plain HTML, CSS and JavaScript. Any static web server works, for example:

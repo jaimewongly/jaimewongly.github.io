@@ -42,6 +42,76 @@
   // ---------- menu ----------
   function progress() { return store.get("done", {}); }
   function key(lv, idx) { return lv + "-" + idx; }
+  // where the current puzzle saves: curated ones by number, Endless ones by level
+  const sk = () => (cur.endless ? "endless-" + cur.level : key(cur.level, cur.idx));
+
+  // ---------- Endless: a fresh puzzle every time ----------
+  // Web Workers run the same maker and checks as tools/gen_puzzles.py (logic-only solve graded by the
+  // techniques it needs, plus an independent answer count). A few are kept ready and saved, for the
+  // level picked on the menu and for any level played in Endless before.
+  const WANT = { easy: 1, medium: 1, hard: 1, expert: 2, master: 1 };
+  const goodP = (p) => p && Array.isArray(p.cages) && typeof p.solution === "string" && p.solution.length === 81 && /^[1-9]+$/.test(p.solution);
+  const endlessAll = () => { const e = store.get("endless", {}); return e && typeof e === "object" ? e : {}; };
+  const E = (lv) => { const e = endlessAll()[lv]; return e && typeof e === "object" ? e : {}; };
+  const setE = (lv, v) => { const all = endlessAll(); all[lv] = v; store.set("endless", all); };
+  const stashAll = () => { const s = store.get("stash", {}); return s && typeof s === "object" ? s : {}; };
+  const stash = (lv) => (Array.isArray(stashAll()[lv]) ? stashAll()[lv] : []).filter(goodP);
+  const setStash = (lv, list) => { const s = stashAll(); s[lv] = list; store.set("stash", s); };
+  const pool = {}, busy = {};
+  let waitingFor = null;
+  function wanted(lv) { return lv === level || lv === waitingFor || !!endlessAll()[lv]; }
+  function fill() {
+    for (const L of LEVELS) {
+      const lv = L.key;
+      if (!wanted(lv)) continue;
+      const racing = waitingFor === lv ? 3 : 1;
+      pool[lv] = pool[lv] || []; busy[lv] = busy[lv] || 0;
+      while (busy[lv] < racing && stash(lv).length + busy[lv] < WANT[lv] + (racing - 1)) {
+        let w = pool[lv].find((x) => !x.busy);
+        if (!w) {
+          try { w = new Worker("js/worker.js?v=20261221"); w.onmessage = (e) => { if (!e.data.extra) w.busy = false; made(e.data); }; }
+          catch (e) { w = null; }
+          if (w) pool[lv].push(w);
+        }
+        busy[lv]++;
+        const seed = (Math.random() * 4294967296) >>> 0;
+        if (w) { w.busy = true; w.postMessage({ level: lv, seed }); }
+        else { setTimeout(() => made({ level: lv, p: KillerGen.generate(lv, seed), extra: false }), 0); break; }  // no workers
+      }
+    }
+  }
+  function made({ level: lv, p, extra }) {
+    if (!extra) busy[lv] = Math.max(0, (busy[lv] || 0) - 1);
+    if (goodP(p) && WANT[lv] && (!extra || stash(lv).length < WANT[lv])) setStash(lv, stash(lv).concat([p]));
+    if (waitingFor === lv && goodP(p)) {
+      waitingFor = null;
+      if (!$("menu").classList.contains("hidden") && level === lv) openEndless(lv, true);
+      else renderEndless();
+    } else if (!$("menu").classList.contains("hidden")) renderEndless();
+    if (!extra) fill();
+  }
+  function renderEndless() {
+    const e = E(level), wait = waitingFor === level, L = LEVELS.find((x) => x.key === level);
+    const btn = $("endlessBtn");
+    btn.classList.toggle("waiting", wait);
+    const started = goodP(e.cur) && store.get("save-endless-" + level, null);
+    $("endlessTitle").textContent = wait ? "Stitching a new quilt…" : `∞ Endless ${L ? L.name : ""}${started ? ": carry on" : ""}`;
+    $("endlessSub").textContent = wait ? (level === "expert" || level === "master" ? "The trickiest ones can take a minute or two the first time" : "Just a moment")
+      : `A fresh puzzle every time${e.n ? ` · ${e.n} solved · best ${fmt(e.best)}` : ""}`;
+    fill();
+  }
+  function openEndless(lv, fresh) {
+    const e = E(lv);
+    if (fresh || !goodP(e.cur)) {
+      const s = stash(lv);
+      if (!s.length) { waitingFor = lv; renderEndless(); return; }
+      e.cur = s.shift(); setStash(lv, s);
+      store.del("save-endless-" + lv);
+      setE(lv, e);
+      fill();
+    }
+    startPuzzle(lv, -1, e.cur);
+  }
 
   function fmt(s) {
     const m = Math.floor(s / 60), r = s % 60;
@@ -77,6 +147,7 @@
       pk.appendChild(b);
     });
     $("soundBtnMenu").textContent = "Sound: " + (Sound.on ? "on" : "off");
+    renderEndless();
   }
 
   // ---------- board building ----------
@@ -167,13 +238,14 @@
   }
 
   // ---------- starting / saving ----------
-  function startPuzzle(lv, idx) {
-    const raw = window.PUZZLES[lv][idx];
+  // idx: the puzzle's number in the curated list, or -1 with `endless` = the Endless puzzle to play
+  function startPuzzle(lv, idx, endless = null) {
+    const raw = endless || window.PUZZLES[lv][idx];
     const cages = raw.cages.map((c) => ({ sum: c[0], cells: c.slice(1) }));
     const cageOf = new Array(81);
     cages.forEach((cg, k) => cg.cells.forEach((c) => (cageOf[c] = k)));
-    cur = { level: lv, idx, cages, cageOf, solution: raw.solution.split("").map(Number) };
-    let saved = store.get("save-" + key(lv, idx), null);
+    cur = { level: lv, idx, cages, cageOf, solution: raw.solution.split("").map(Number), endless: !!endless };
+    let saved = store.get("save-" + sk(), null);
     if (saved && saved.id !== raw.solution.slice(0, 27)) saved = null; // puzzle changed since
     vals = saved ? saved.v.slice() : new Array(81).fill(0);
     notes = saved ? saved.n.slice() : new Array(81).fill(0);
@@ -182,20 +254,20 @@
     won = false;
     sel = saved && saved.s != null ? saved.s : 40;
     const L = LEVELS.find((x) => x.key === lv);
-    $("playTitle").textContent = `${L.em} ${L.name} #${idx + 1}`;
+    $("playTitle").textContent = endless ? `${L.em} ${L.name} ∞ ${(E(lv).n || 0) + 1}` : `${L.em} ${L.name} #${idx + 1}`;
     // the win card shows the theme mascot (set in applyTheme)
     $("menu").classList.add("hidden");
     $("play").classList.remove("hidden");
     buildBoard();
     render();
     startTimer();
-    store.set("last", [lv, idx]);
-    history.replaceState(null, "", "#" + key(lv, idx + 1));
+    if (!endless) store.set("last", [lv, idx]);
+    history.replaceState(null, "", "#" + (endless ? "endless-" + lv : key(lv, idx + 1)));
   }
 
   function save() {
     if (!cur || won) return;
-    store.set("save-" + key(cur.level, cur.idx), { v: vals, n: notes, t: seconds, s: sel, id: cur.solution.join("").slice(0, 27) });
+    store.set("save-" + sk(), { v: vals, n: notes, t: seconds, s: sel, id: cur.solution.join("").slice(0, 27) });
   }
 
   function startTimer() {
@@ -328,11 +400,20 @@
     if (vals.some((v, i) => v !== cur.solution[i])) return;
     won = true;
     clearInterval(timerId);
-    const done = progress();
-    const k = key(cur.level, cur.idx);
-    if (!done[k] || seconds < done[k]) done[k] = seconds;
-    store.set("done", done);
-    store.del("save-" + k);
+    let firstBest = false;
+    if (cur.endless) {
+      const e = E(cur.level);
+      firstBest = !e.best || seconds < e.best;
+      if (firstBest) e.best = seconds;
+      e.n = (e.n || 0) + 1; e.cur = null;
+      setE(cur.level, e);
+    } else {
+      const done = progress();
+      const k = key(cur.level, cur.idx);
+      if (!done[k] || seconds < done[k]) done[k] = seconds;
+      store.set("done", done);
+    }
+    store.del("save-" + sk());
     sel = null;
     render();
     // the finish: the quilt stitches itself together, then the spool comes out to dance
@@ -340,8 +421,8 @@
     Sound.play("stitch");
     setTimeout(() => { Sound.play("win"); sprinkleStars(); }, 1500); // stars sparkle with the warm chime
     const list = window.PUZZLES[cur.level];
-    const more = cur.idx + 1 < list.length;
-    $("winText").textContent = T.winText(fmt(seconds)) + (more ? "" : T.lastInLevel);
+    const more = cur.endless || cur.idx + 1 < list.length;
+    $("winText").textContent = T.winText(fmt(seconds)) + (cur.endless ? ` Endless puzzle ${E(cur.level).n}${firstBest ? ", your best yet!" : "."}` : more ? "" : T.lastInLevel);
     $("nextBtn").textContent = more ? "Next puzzle" : T.pickLevel;
     renderHelper();
     // a moment to admire the quilt and the stars before the card opens
@@ -539,8 +620,10 @@
     $("nextBtn").onclick = () => {
       $("winOverlay").classList.add("hidden");
       const list = window.PUZZLES[cur.level];
-      if (cur.idx + 1 < list.length) startPuzzle(cur.level, cur.idx + 1); else toMenu();
+      if (cur.endless) { openEndless(cur.level, true); if (waitingFor) toMenu(); }
+      else if (cur.idx + 1 < list.length) startPuzzle(cur.level, cur.idx + 1); else toMenu();
     };
+    $("endlessBtn").onclick = () => { if (waitingFor !== level) openEndless(level, false); };
     const openHow = () => $("howOverlay").classList.remove("hidden");
     $("howBtn").onclick = openHow;
     $("helpBtn2").onclick = openHow;
@@ -577,8 +660,11 @@
 
     // a link like #easy-3 opens that puzzle directly
     const m = /^#([a-z]+)-(\d+)$/.exec(location.hash);
+    const me = /^#endless-([a-z]+)$/.exec(location.hash);
     if (m && window.PUZZLES[m[1]] && window.PUZZLES[m[1]][+m[2] - 1]) { level = m[1]; startPuzzle(m[1], +m[2] - 1); }
+    else if (me && LEVELS.some((x) => x.key === me[1]) && goodP(E(me[1]).cur)) { level = me[1]; openEndless(me[1], false); }
     else renderMenu();
+    setTimeout(fill, 2500);   // make the next puzzles once the page has settled
     if (!store.get("seenHow", false)) openHow();
   }
 

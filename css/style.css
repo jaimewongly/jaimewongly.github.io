@@ -74,6 +74,18 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
   font-size: 0.7rem; font-weight: 600; letter-spacing: 0.3px;
 }
 
+.endless {
+  display: flex; flex-direction: column; gap: 2px; width: 100%; margin-top: 16px; padding: 10px 16px; text-align: left;
+  background: var(--lacquer); color: #fff; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 4px 0 var(--ink);
+  font: inherit; cursor: pointer; transition: transform 0.12s;
+}
+.endless #endlessTitle { font-weight: 600; font-size: 1.1rem; }
+.endless .sub { font-size: 0.85rem; opacity: 0.92; }
+.endless:hover { transform: translateY(-2px); }
+.endless:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
+.endless.waiting { cursor: progress; animation: stitch-pulse 1.6s ease-in-out infinite; }
+@keyframes stitch-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.75; } }
+@media (prefers-reduced-motion: reduce) { .endless.waiting { animation: none; } }
 .picker {
   margin-top: 18px;
   display: grid;

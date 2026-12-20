@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Check the Endless generator</title></head>
+<body><pre id="out">running…</pre>
+<script src="../js/puzzles.js"></script>
+<script src="../js/gen.js"></script>
+<script>
+// 1. The JavaScript port must grade every curated puzzle as tools/gen_puzzles.py did: solved by
+//    logic to the stored answer, graded at its own level, and exactly one answer.
+// 2. Fresh Endless puzzles: time per level, each re-graded.
+// Run: msedge --headless=new --allow-file-access-from-files --dump-dom "file:///.../tools/check_gen.html?gen=1&only=expert"
+const q = new URLSearchParams(location.search), GEN = +(q.get("gen") || 1), ONLY = q.get("only"), SKIP = q.get("skipbank");
+const K = KillerGen, out = [];
+if (!SKIP) {
+  let bad = 0, total = 0;
+  for (const [lvl, ps] of Object.entries(PUZZLES)) ps.forEach((p, i) => {
+    total++;
+    const g = K.grade(p);
+    if (!g.ok || g.level !== lvl || g.grid !== p.solution || g.answers !== 1) { bad++; out.push(`BAD ${lvl} ${i}: ok ${g.ok} level ${g.level} answers ${g.answers} sameGrid ${g.grid === p.solution}`); }
+  });
+  out.push(`bank: ${total - bad}/${total} agree`);
+}
+for (const lvl of ["easy", "medium", "hard", "expert", "master"]) {
+  if (ONLY && ONLY !== lvl) continue;
+  const times = []; let ok = 0;
+  for (let k = 0; k < GEN; k++) {
+    const t0 = performance.now(), p = K.generate(lvl, (Math.random() * 2 ** 32) >>> 0, 240000);
+    times.push(Math.round(performance.now() - t0));
+    if (p) { const g = K.grade(p); if (g.ok && g.level === lvl && g.answers === 1 && g.grid === p.solution) ok++; }
+  }
+  out.push(`gen ${lvl}: ok ${ok}/${GEN}, times ${times.join(", ")} ms`);
+}
+document.getElementById("out").textContent = out.join("\n");
+</script></body></html>
