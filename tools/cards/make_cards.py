@@ -47,7 +47,7 @@ SUBJECT = {
     "music-shrine":          (284, 74, 902, 680),
     "lantern-festival":      (412, 179, 788, 553),
     "big-top-meadow":        (428, 192, 772, 524),
-    "lets-go-fishing-remake": (60, 150, 900, 570),    # a bite: Sheba's "!" with a rainbow trout on the hook
+    "lets-go-fishing-remake": (60, 150, 900, 570),    # Sheba reeling in a rainbow trout, with fish shadows
     "flying-pig-racers":     (232, 54, 968, 592),    # 760x720 capture of ?shot&round=5&steps=40, centred: mid-race, rainbow trail
     "snowfall-stars":        (380, 168, 824, 612),    # 8x8 Medium mid-play, 4 of 8 Puffy stars, corner frost (2026-12-20 polish)
     "yarn-paws":             (514, 52, 1126, 668),    # 6x6 Medium Endless, side-panel layout, tuxedo kitten happy with his Sky yarn
