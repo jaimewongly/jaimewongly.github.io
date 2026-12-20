@@ -67,11 +67,25 @@
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
   /* ---------------- Sound (made in the browser, no files) ---------------- */
-  let audio = null;
+  let audio = null, out = null;
+  // The loudness standard shared by all the games (hub notes: volume-standard.md): one master
+  // volume, a gentle compressor so fanfares never get harsh, then a safety limiter for the peaks.
+  function outChain(c, input) {
+    const comp = c.createDynamicsCompressor();
+    comp.threshold.value = -30; comp.knee.value = 12; comp.ratio.value = 4;
+    comp.attack.value = 0.003; comp.release.value = 0.2;
+    const lim = c.createDynamicsCompressor();
+    lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20;
+    lim.attack.value = 0.001; lim.release.value = 0.1;
+    input.connect(comp).connect(lim).connect(c.destination);
+  }
+  // master volume, tuned to the shared loudness target (see the note above)
+  const VOLUME = 0.4346;
   function tone(freq, start, dur, type, vol) {
     if (!soundOn) return;
     try {
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (!out) { out = audio.createGain(); out.gain.value = VOLUME; outChain(audio, out); }
       const t = audio.currentTime + start;
       const o = audio.createOscillator();
       const g = audio.createGain();
@@ -80,7 +94,7 @@
       g.gain.setValueAtTime(0.0001, t);
       g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.015);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g).connect(audio.destination);
+      o.connect(g).connect(out);
       o.start(t);
       o.stop(t + dur + 0.05);
     } catch (e) { /* no audio, no problem */ }
@@ -89,10 +103,10 @@
     tap: () => tone(660, 0, 0.08, "triangle", 0.1),
     untap: () => tone(440, 0, 0.08, "triangle", 0.08),
     shuffle: () => [520, 620, 560, 700].forEach((f, i) => tone(f, i * 0.04, 0.07, "triangle", 0.06)),
-    right: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.08, 0.22, "triangle", 0.13)),
+    right: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.08, 0.22, "triangle", 0.11)),
     wrong: () => { tone(220, 0, 0.18, "square", 0.05); tone(185, 0.12, 0.25, "square", 0.05); },
-    win: () => [523, 659, 784, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.11, 0.3, "triangle", 0.13)),
-    lose: () => [392, 349, 311, 262].forEach((f, i) => tone(f, i * 0.18, 0.35, "sine", 0.12)),
+    win: () => [523, 659, 784, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.11, 0.3, "triangle", 0.11)),
+    lose: () => [392, 349, 311, 262].forEach((f, i) => tone(f, i * 0.18, 0.35, "sine", 0.1)),
   };
   function drawSoundBtn() {
     els.sound.innerHTML = soundOn
