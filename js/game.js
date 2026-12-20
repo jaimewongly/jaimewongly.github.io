@@ -614,8 +614,8 @@
     const from = -tw - 10, to = vw + 10;
     const d1 = Math.min(6400, Math.max(4400, (vw + tw) / 0.26)), d2 = 2800, gap = 500;
     const tentCells = cells.map((el, i) => grid[i] === T ? el : null).filter(Boolean).map(el => ({ el, x: el.getBoundingClientRect().left + el.offsetWidth / 2, waved: false }));
-    SND.chuff(0, Math.round(d1 / 300), 0.3);
-    SND.chuff((d1 + gap) / 1000, 8, 0.34, false);
+    SND.parade(0, Math.round(d1 / 300), 0.3);
+    SND.parade((d1 + gap) / 1000, 8, 0.34, false);
     const ease = p => 1 - Math.pow(1 - p, 3), t0 = performance.now();
     const step = t => {
       const e = t - t0;
