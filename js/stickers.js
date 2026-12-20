@@ -168,13 +168,13 @@
   // koi body + fins, shared by Koi and Golden Koi
   function koi(k, c) {
     const b = body(20, 86, 52, 34, 0.18), [cd, cp] = clip(b);
-    return svg(P(fan(24, 52, 20, 24), c.fin) + P(c.dorsal || `M40 37 C44 25 58 24 64 36 Z`, c.fin) + P(pec(60, 64, 12), c.fin, 3) +
+    return svg(P(fan(24, 52, 20, 24), c.fin) + P(`M52 38 C50 30 44 25 34 24 C36 30 35 36 29 42.5 Z`, c.fin) + P(pec(60, 64, 12), c.fin, 3) +
       P(b, c.body) + `<g ${cp}>${c.spots}</g>` + P(b, "none") + P(pec(66, 62, 11), c.fin, 3) + (c.top || "") + face(69, 47), k, cd);
   }
 
   const fish = {
     "Tiny Fry": (k) => svg(P(tail(30, 52, 16), "#ffd2b8") + P(body(28, 76, 52, 34, 0.25), "#ffe6d4") + face(60, 48), k),
-    "Guppy": (k) => svg(P(fan(32, 52, 24, 24), "#ffa98c") + P(body(30, 80, 52, 28, 0.2), "#fff0a6") + P(fin(46, 40, 18, 10), "#ffa98c", 3) + face(64, 48), k),
+    "Guppy": (k) => svg(P(fan(32, 52, 24, 24), "#ffa98c") + P(body(30, 80, 52, 28, 0.2), "#fff0a6") + P(`M54 39 C52 32 46 28 38 28 C39 33 38 38 35 44 Z`, "#ffa98c", 3) + face(64, 48), k),
     "Neon Tetra": (k) => { const b = body(26, 82, 52, 32, 0.2), [cd, cp] = clip(b);
       return svg(P(tail(28, 52, 18), "#7fc9ff") + P(b, "#a9dcff") + `<g ${cp}>` + D(`M20 56 L90 52 L90 70 L20 70 Z`, "#ff9fb6") + D(`M20 50 L90 46 L90 52 L20 56 Z`, "#6fe0ff") + `</g>` + P(b, "none") + face(64, 47), k, cd); },
     "Goldfish": (k) => { const b = body(28, 80, 54, 44, 0.3), i = inside(b, D(`M30 66 Q56 76 82 62 L82 90 L30 90 Z`, "#ffc995"));
@@ -206,9 +206,9 @@
       const i = inside(b, cols.map((c, j) => D(`M${20 + j * 12} 20 Q${26 + j * 12} 52 ${20 + j * 12} 84 L${32 + j * 12} 84 Q${38 + j * 12} 52 ${32 + j * 12} 20 Z`, c)).join(""));
       return svg(P(tail(24, 52, 20), "#d9c8ff") + P(`M66 36 C62 27 56 22 46 20 C47 26 45 31 41 37 Z`, "#b8e4ff", 3) + P(`M58 69 C55 77 50 81 42 82 C44 77 44 73 44 68 Z`, "#ffc2d4", 3) +
         P(b, "#fff") + i.g + sparkle(46, 46, 5) + P(pec(64, 58, 9), "#ffe39a", 2.6) + face(70, 47), k, i.defs); },
-    "Golden Koi": (k) => koi(k, { body: "#ffd45e", fin: "#ffe592", dorsal: `M56 38 C54 30 48 25 38 24 C40 30 37 36 32 42 Z`,
+    "Golden Koi": (k) => koi(k, { body: "#ffd45e", fin: "#ffe592",
       spots: D(`M18 64 Q54 74 90 60 L90 90 L18 90 Z`, "#ffe9a0") + blob(46, 40, 10, 5.5, 8, "#ffbf3d") + blob(32, 56, 5.5, 4, -10, "#ffbf3d") + blob(66, 40, 5, 3.6, -10, "#ffbf3d"),
-      top: crown(66, 40.8, 13, "#fff3b8") + sparkle(30, 28, 4) + sparkle(88, 70, 3) }),
+      top: crown(58, 38, 16, "#fff3b8") + sparkle(30, 28, 4) + sparkle(88, 70, 3) }),
     // grand: red body, flowing gold fins like a betta, a crown centred on the head
     "Royal Fish": (k) => { const b = body(36, 86, 52, 34, 0.22), i = inside(b, D(`M30 62 Q60 72 92 58 L92 90 L30 90 Z`, "#ff9a8f"));
       return svg(P(fan(40, 52, 32, 38), "#ffcf4d") + L(`M30 36 Q36 44 32 52 M30 68 Q36 60 32 52`, 2) +
