@@ -1,0 +1,35 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<!-- Share picture (1200x630). Render with headless Chrome:
+     chrome --headless=new --window-size=1200,630 --screenshot=og.png tools/og-image.html -->
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;width:1200px;height:630px;overflow:hidden;font-family:Fredoka,sans-serif;background:#eaf4ff;position:relative}
+.air{position:absolute;left:0;width:1200px;top:0;height:22px;background:repeating-linear-gradient(-45deg,#ff9fb2 0 22px,#fffdf7 22px 44px,#8fbdf0 44px 66px,#fffdf7 66px 88px)}
+.air.b{top:auto;bottom:0}
+.t{position:absolute;left:70px;top:150px;width:520px}
+.t h1{margin:0;font-size:92px;color:#e0577a;font-weight:700;line-height:1}
+.t p{margin:14px 0 0;font-size:31px;color:#7d6a5c;line-height:1.3}
+.m{position:absolute;left:150px;bottom:24px}
+.b{position:absolute;right:70px;top:70px}
+</style></head><body>
+<div class="air"></div><div class="air b"></div>
+<div class="t"><h1>Parcel Post</h1><p>a cozy Shikaku logic puzzle<br>every sheet solvable by logic</p></div>
+<div class="m" id="m"></div>
+<div class="b"><svg id="bd" width="490" height="490"></svg></div>
+<script src="../js/art.js"></script><script>
+// A decorative half-wrapped 5x5 sheet (not one of the game's puzzles).
+const N = 5, C = 94, P = 10, W = N * C + P * 2;
+const parcels = [[0,0,2,2,0],[0,2,3,1,3],[1,2,1,3,2],[2,0,2,1,6]]; // r,c,w,h,colour
+const stamps = [[0,1,4,0],[0,4,3,3],[2,2,3,2],[2,1,2,6],[1,4,4,1],[4,0,4,4],[3,4,2,5]];
+let s = `<rect x="1.5" y="7" width="${W - 3}" height="${W - 3}" rx="28" fill="#e3cdb4"/>`;
+s += `<rect x="1.5" y="1.5" width="${W - 3}" height="${W - 3}" rx="28" fill="#f3dfc0" stroke="${ART.O}" stroke-width="3"/>`;
+for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) s += `<rect x="${P + c * C + 1.5}" y="${P + r * C + 1.5}" width="${C - 3}" height="${C - 3}" rx="10" fill="#fbf0dc"/>`;
+parcels.forEach(([r, c, w, h, k]) => {
+  const st = stamps.find(([sr, sc]) => sr >= r && sr < r + h && sc >= c && sc < c + w);
+  s += ART.parcel(P + c * C, P + r * C, w, h, C, k, { stamp: st ? [st[0] - r, st[1] - c] : null, bow: k === 0 });
+});
+stamps.forEach(([r, c, n, k]) => s += ART.stamp(P + c * C + C / 2, P + r * C + C / 2, C * 0.64, n, k, ""));
+document.getElementById("bd").setAttribute("viewBox", `0 0 ${W} ${W + 6}`);
+document.getElementById("bd").innerHTML = s;
+document.getElementById("m").innerHTML = ART.mouse("wave").replace("<svg", '<svg width="170" height="212"');
+</script></body></html>

@@ -1,5 +1,7 @@
 # Parcel Post
 
+**Play it here: https://jaimewongly.github.io/parcel-post/**
+
 A cozy **Shikaku** logic puzzle. Wrap the sheet into parcels: every parcel holds exactly one stamp, and the stamp's number is the parcel's size in squares. Wrap every square to finish.
 
 Mabel, the post-office mouse, keeps you company. Tap her for a hint.
