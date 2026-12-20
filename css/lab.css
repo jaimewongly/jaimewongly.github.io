@@ -147,6 +147,11 @@ body.climbing .climb-note { display: none; }
 .decided-box .event-head h3 { font-size: 18px; }
 .card.decided .play { background: #eef8e8; border-style: solid; padding-right: 14px; min-height: 80px; }
 .badge.done-badge { background: #c9eeb5; }
+.badge.house-badge { background: #fff1c9; }
+.card.housed .play { background: #fffaf0; border-style: solid; padding-right: 14px; min-height: 80px; }
+.house-box { border-color: #d9a441; background: rgba(255, 243, 210, 0.55); }
+.house-note a, .used-in { font-weight: 600; color: var(--brown); }
+.used-in { background: #fff1c9; border-radius: 10px; padding: 4px 8px; display: inline-block; }
 .game-foot { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
 .done-btn, .next-btn {
   flex: 1 1 220px; min-height: 54px; padding: 10px 16px; display: flex; align-items: center; justify-content: center;

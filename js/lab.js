@@ -17,6 +17,7 @@
   const CLIMB = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]; // tile 4 -> 16384
   const CLIMB_GAP = 0.24;
   const GROUPS = [
+    { id: "house", name: "⭐ House sounds (all games)" },
     { id: "new", name: "New puzzles" },
     { id: "puzzle", name: "Puzzles" },
     { id: "big", name: "Bigger games" },
@@ -46,6 +47,10 @@
     saveHearts();
     return i < 0;
   }
+  // house sounds: game events that use a shared sound, picked once in the House sounds section
+  let HOUSE_OF = {};
+  const houseOf = (g, ev) => (g.id === "house" ? null : HOUSE_OF[key(g, ev)]);
+  const locked = (g, ev) => ev.decided || !!houseOf(g, ev);
   const heartCount = (g) => g.events.reduce((n, ev) => n + (hearts[key(g, ev)] || []).length, 0);
 
   // ---------- playing ----------
@@ -71,18 +76,19 @@
   let order = [];
 
   function card(g, ev, c, refreshCount) {
-    const box = el("div", "card" + (c.now ? " now" : "") + (ev.decided ? " decided" : ""));
+    const box = el("div", "card" + (c.now ? " now" : "") + (ev.decided ? " decided" : "") + (houseOf(g, ev) ? " housed" : ""));
     const btn = el("button", "play");
     btn.type = "button";
     btn.appendChild(el("span", "name", c.name));
     if (ev.decided) btn.appendChild(el("span", "badge done-badge", "decided ✓"));
+    else if (houseOf(g, ev)) btn.appendChild(el("span", "badge house-badge", "today's sound"));
     else if (c.now) btn.appendChild(el("span", "badge", "in the game today"));
     btn.appendChild(el("span", "desc", c.desc));
     btn.appendChild(el("span", "lvl"));
     btn.setAttribute("aria-label", "Play " + c.name + ": " + c.desc);
     btn.addEventListener("click", () => play(box, g, ev, c));
     box.appendChild(btn);
-    if (ev.decided) return box;
+    if (locked(g, ev)) return box;
     const heart = el("button", "heart");
     heart.type = "button";
     const paint = () => {
@@ -110,12 +116,23 @@
     const count = el("span", "count");
     h.appendChild(count);
     evBox.appendChild(h);
-    if (ev.note && !ev.decided) evBox.appendChild(el("p", "note", ev.note));
+    if (ev.note && !locked(g, ev)) evBox.appendChild(el("p", "note", ev.note));
+    if (houseOf(g, ev)) {
+      const p = el("p", "note house-note");
+      const a = el("a", null, "🏠 House sound: pick it in House sounds");
+      a.href = "#house";
+      p.appendChild(a);
+      evBox.appendChild(p);
+    }
+    if (g.id === "house") {
+      const names = (window.SL_HOUSE[ev.id] || []).map((k) => games.find((x) => x.id === k.split("/")[0])).filter(Boolean).map((x) => x.name);
+      evBox.appendChild(el("p", "note used-in", names.length ? "Used in: " + names.join(", ") : "Not in any game yet"));
+    }
     if (ev.levels) evBox.appendChild(el("p", "note climb-note", "🎵 Turn on \"Climb the levels\" to hear this one go from 4 all the way to 16384."));
     const refreshCount = () => { const n = (hearts[key(g, ev)] || []).length; count.textContent = n ? "❤️ " + n : ""; paintChip(g); };
     refreshCount();
     const grid = el("div", "grid");
-    for (const c of ev.candidates) grid.appendChild(card(g, ev, c, refreshCount));
+    for (const c of ev.candidates) if (!houseOf(g, ev) || c.now) grid.appendChild(card(g, ev, c, refreshCount));
     evBox.appendChild(grid);
     return evBox;
   }
@@ -138,8 +155,15 @@
     if (g.blurb) head.appendChild(el("p", "blurb", g.blurb));
     sec.appendChild(head);
 
-    const open = g.events.filter((ev) => !ev.decided), decided = g.events.filter((ev) => ev.decided);
+    const open = g.events.filter((ev) => !locked(g, ev)), decided = g.events.filter((ev) => ev.decided);
+    const housed = g.events.filter((ev) => !ev.decided && houseOf(g, ev));
     for (const ev of open) sec.appendChild(eventBox(g, ev));
+    if (housed.length) {
+      const d = el("details", "decided-box house-box");
+      d.appendChild(el("summary", null, "🏠 House sounds (" + housed.length + "): picked once for every game"));
+      for (const ev of housed) d.appendChild(eventBox(g, ev));
+      sec.appendChild(d);
+    }
     if (decided.length) {
       const d = el("details", "decided-box");
       if (!open.length) d.open = true;
@@ -187,6 +211,9 @@
 
   function render() {
     const nav = $("game-nav"), box = $("games");
+    HOUSE_OF = {};
+    const H = window.SL_HOUSE || {};
+    for (const id in H) for (const k of H[id]) HOUSE_OF[k] = id;
     order = [];
     for (const grp of GROUPS) {
       const list = games.filter((g) => (g.group || "puzzle") === grp.id);
@@ -222,7 +249,7 @@
       for (const ev of g.events) {
         if (ev.decided) continue;
         const names = ev.candidates.filter((c) => isHeart(g, ev, c)).map((c) => (c.now ? "keep today's" : c.name));
-        if (names.length) rows.push("- " + ev.name + ": " + names.join(", "));
+        if (names.length) rows.push("- " + ev.name + ": " + names.join(", ") + (houseOf(g, ev) ? " (hearted before it became a house sound)" : ""));
       }
       if (!rows.length && !done[g.id]) continue;
       any = true;

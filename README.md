@@ -11,6 +11,7 @@ Hearts are saved in the browser (localStorage).
 - `js/synth.js`: the small sound toolkit (tones, noise, bell-like partials, a soft room echo, pitch per tile level), plus the iPhone audio wake-up
 - `js/lab.js`: the page (game chips in groups, one game at a time, hearts, "done" ticks, copy picks)
 - `js/games/<game>.js`: one file per game with every sound event it plays. "Now" copies today's sound, then 2-3 alternatives. An event marked `decided: true` shows only its chosen sound.
+- `js/games/house.js`: House sounds, shared by every game (tap, undo, mistake, hint, clear, section done, win, start). `SL_HOUSE` lists which game events each one stands for; those are folded away in their own game.
 - `js/levels.js`: a loudness gain per sound, made by `tools/level-match` (open `tools/level-match/run.html` from a local server and save what it shows)
 
 All 22 web games with sound are here. Music Shrine (plays songs) and Bearvania (Unity) are not.

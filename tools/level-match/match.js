@@ -50,12 +50,19 @@
   // 2. one gain per game, so every game's "Now" sounds sit at the same median level
   const nowOf = (g, ev) => items.find((it) => it.g === g && it.ev === ev && it.c.now);
   const gameMed = {};
-  for (const g of games) gameMed[g.id] = median(g.events.map((ev) => nowOf(g, ev)).filter(Boolean).map((it) => it.raw.loud));
+  for (const g of games) { const l = g.events.map((ev) => nowOf(g, ev)).filter(Boolean).map((it) => it.raw.loud); if (l.length) gameMed[g.id] = median(l); }
   const TARGET = median(Object.values(gameMed));
+  const gainOfGame = (id) => (id in gameMed ? clamp(TARGET - gameMed[id], -15, 15) : 0);
+  // a house sound matches the (levelled) "Now" of the game events it stands for
+  const H = window.SL_HOUSE || {}, houseRef = {};
+  for (const id in H) {
+    const refs = H[id].map((k) => items.find((it) => it.key === k + "/now")).filter(Boolean).map((it) => it.raw.loud + gainOfGame(it.g.id));
+    if (refs.length) houseRef[id] = median(refs);
+  }
   for (const it of items) {
-    const gg = clamp(TARGET - gameMed[it.g.id], -15, 15);
+    const gg = gainOfGame(it.g.id);
     const now = nowOf(it.g, it.ev);
-    const ref = now ? now.raw.loud + gg : TARGET; // an event with nothing today matches the lab level
+    const ref = now ? now.raw.loud + gg : it.g.id === "house" && houseRef[it.ev.id] != null ? houseRef[it.ev.id] : TARGET;
     it.target = it.c.now ? null : ref;
     it.gain = it.c.now ? gg : clamp(ref - it.raw.loud, -24, 24);
   }
