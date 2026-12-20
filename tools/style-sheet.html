@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Sun and Moon style sheet</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 1600px; font-family: "Fredoka", "Segoe UI", sans-serif; color: #5a4636;
+    background: linear-gradient(180deg, #d9ecff 0%, #ece6ff 45%, #ffeadf 100%); padding-bottom: 24px; }
+  h1 { margin: 0; padding: 24px 40px 2px; font-size: 40px; color: #e9853a; }
+  .sub { padding: 0 40px 16px; font-size: 19px; color: #7d6a5c; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 0 40px; }
+  .card { background: #fffaf3; border: 3px solid #eedfcc; border-radius: 24px; padding: 14px 20px 16px; }
+  .card h2 { margin: 0 0 8px; font-size: 23px; }
+  .card h2 small { font-size: 15px; color: #9c887a; font-weight: 400; margin-left: 8px; }
+  .row { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+  .item { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 14px; color: #8a7463; }
+  .note { font-size: 15px; color: #7d6a5c; margin: 8px 0 0; line-height: 1.4; }
+  svg { display: block; }
+  .full { grid-column: 1 / -1; }
+
+  /* board */
+  .board { --c: 52px; display: inline-grid; gap: 3px; padding: 8px; background: #fffaf3;
+    border: 3px solid #7a4e32; border-radius: 18px; box-shadow: 0 5px 0 #e3cdb4; position: relative; overflow: hidden; }
+  .cell { width: var(--c); height: var(--c); border-radius: calc(var(--c) * .2); background: #eaf2ff;
+    display: grid; place-items: center; position: relative; }
+  .cell svg { width: 86%; height: 86%; }
+  .cell.given.s { background: #ffe9ad; }
+  .cell.given.m { background: #dcdaf8; }
+  .cell.err { background: #ffd6da; box-shadow: inset 0 0 0 2px #f08a96; }
+  .cell.hl { background: #f6f9ff; }
+  .phone .board { --c: 26px; gap: 2px; padding: 5px; border-width: 2.5px; border-radius: 13px; }
+  .phone .cell { border-radius: 6px; }
+  .phone .cell svg { width: 90%; height: 90%; }
+  .phone { width: 375px; background: linear-gradient(180deg, #d9ecff, #ece6ff 60%, #ffeadf); border: 3px solid #cbbfae;
+    border-radius: 30px; padding: 14px 8px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .phone .bar { display: flex; justify-content: space-between; width: 100%; padding: 0 10px; font-size: 15px; }
+  .btns { display: flex; gap: 8px; }
+  .btn { background: #fffaf3; border: 2.5px solid #7a4e32; border-radius: 14px; padding: 4px 12px; font-size: 15px; box-shadow: 0 3px 0 #e3cdb4; }
+  .sw { width: 52px; height: 44px; border-radius: 10px; border: 2px solid #7a4e3233; }
+
+  /* win frames */
+  .sweep { position: absolute; inset: 0; pointer-events: none; }
+  .cell.nt { background: #7378c4; }
+  .tstar { position: absolute; right: 0px; top: 0px; width: 15px; height: 15px; } .tstar svg { width: 15px; height: 15px; } .tstar path { stroke-width: 3.4; }
+  .cell.dawn.s { background: #ffe9ad; } .cell.dawn.m { background: #dcdaf8; }
+  .rowbad { background: #ffdfe3; }
+  .chip { font-size: 13px; background: #ffd6da; color: #b24b5a; border-radius: 10px; padding: 2px 8px; font-weight: 600; }
+  .title { font-size: 26px; font-weight: 600; color: #e9853a; }
+</style></head>
+<body>
+<h1>Sun &amp; Moon · style sheet</h1>
+<div class="sub">Binairo with a sleepy chibi moon and a smiling chibi sun, in Jaime's flat retro chibi style: flat fills, one warm-brown outline, dot eyes, pink cheeks, a soft dawn sky.</div>
+<div class="grid" id="out"></div>
+<script src="../js/art.js"></script>
+<script>
+const out = document.getElementById("out");
+const sized = (svg, s) => svg.replace("<svg", `<svg width="${s}" height="${s}"`);
+const item = (inner, label) => `<div class="item">${inner}<div>${label}</div></div>`;
+
+// a quick random valid Binairo grid (0 = sun, 1 = moon) for the samples
+function fill(n, seed) {
+  let x = seed; const rnd = () => (x = (x * 16807) % 2147483647) / 2147483647;
+  const g = Array.from({ length: n }, () => Array(n).fill(-1));
+  const ok = (r, c) => {
+    const v = g[r][c];
+    if (c >= 2 && g[r][c-1] === v && g[r][c-2] === v) return false;
+    if (r >= 2 && g[r-1][c] === v && g[r-2][c] === v) return false;
+    let rc = 0, cc = 0; for (let k = 0; k <= c; k++) rc += g[r][k] === v; for (let k = 0; k <= r; k++) cc += g[k][c] === v;
+    if (rc > n/2 || cc > n/2) return false;
+    if (c === n-1) for (let k = 0; k < r; k++) if (g[k].join() === g[r].join()) return false;
+    if (r === n-1) for (let k = 0; k < c; k++) if (g.every(row => row[k] === row[c])) return false;
+    return true;
+  };
+  const go = i => {
+    if (i === n*n) return true;
+    const r = Math.floor(i / n), c = i % n, first = rnd() < .5 ? 0 : 1;
+    for (const v of [first, 1-first]) { g[r][c] = v; if (ok(r, c) && go(i+1)) return true; }
+    g[r][c] = -1; return false;
+  };
+  go(0); return g;
+}
+
+function board(sol, opts = {}) {
+  const n = sol.length, { givens = () => true, hide = () => false, err = () => false, mood = "", extra = "", cls = "", cellCls = () => "" } = opts;
+  let h = `<div class="board ${cls}" style="grid-template-columns:repeat(${n},var(--c))">`;
+  sol.forEach((row, r) => row.forEach((v, c) => {
+    const e = err(r, c), giv = givens(r, c);
+    if (hide(r, c)) { h += `<div class="cell"></div>`; return; }
+    const m = e ? "worried" : (typeof mood === "function" ? mood(r, c, v) : (mood || "idle"));
+    h += `<div class="cell ${giv ? "given " : ""}${v ? "m" : "s"} ${e ? "err" : ""} ${cellCls(r, c)}">${v ? ART.moon(m) : ART.sun(m)}${opts.badge ? opts.badge(r, c) : ""}</div>`;
+  }));
+  return h + extra + "</div>";
+}
+
+// --- 1. pieces
+let h = `<div class="card full"><h2>The two pieces <small>big, then the real sizes: 52 px desktop tile, 36 px tablet, 26 px on a 12×12 phone board, 20 px worst case</small></h2><div class="row">`;
+for (const m of ["idle", "worried", "happy"]) {
+  const lab = { idle: "playing (moon dozes)", worried: "breaking a rule", happy: "solved!" }[m];
+  h += item(`<div class="row" style="gap:6px">${sized(ART.sun(m), 128)}${sized(ART.moon(m), 128)}</div>`, lab);
+}
+h += item(`<div class="row" style="gap:8px;align-items:flex-end">${[52, 36, 26, 20].map(s => sized(ART.sun(), s) + sized(ART.moon(), s)).join("")}</div>`, "52 · 36 · 26 · 20 px");
+h += `</div><p class="note">The sun is warm, round and spiky; the moon is cool, a crescent and half-asleep. At 20 px the faces vanish but colour and silhouette still tell them apart at a glance, which is what matters on a 12×12 phone board.</p></div>`;
+
+// --- 2. tiles
+const tile = (cls, inner, lab) => item(`<div class="board" style="--c:52px;padding:6px;box-shadow:none;border-width:2px"><div class="cell ${cls}">${inner}</div></div>`, lab);
+h += `<div class="card"><h2>Tiles</h2><div class="row">` +
+  tile("", "", "empty") + tile("", ART.sun(), "your sun") + tile("", ART.moon(), "your moon") +
+  tile("given s", ART.sun(), "given sun") + tile("given m", ART.moon(), "given moon") +
+  tile("err", ART.sun("worried"), "rule broken") +
+  `</div><div class="row" style="margin-top:10px;align-items:center;gap:10px"><div class="board" style="--c:34px;padding:5px;gap:2px;box-shadow:none;border-width:2px;grid-template-columns:repeat(6,var(--c))">${[0,1,0,0,1,0].map(v => `<div class="cell rowbad">${v ? ART.moon() : ART.sun()}</div>`).join("")}</div><span class="chip" style="display:flex;align-items:center;gap:2px">${sized(ART.sun(), 18)} 4 / 3</span><span style="font-size:14px;color:#8a7463">overfull row: 4 suns in a row of 6, so the whole row blushes pale pink (same for columns, and for two identical rows)</span></div><p class="note">Givens sit on a tinted tile (gold for day, lilac for night) so you can see at once which pieces you placed. A broken rule turns the tile soft pink and the piece looks worried; this can be switched off.</p></div>`;
+
+// --- 3. palette
+const sw = (c, lab) => item(`<div class="sw" style="background:${c}"></div>`, lab);
+h += `<div class="card"><h2>Palette</h2><div class="row">` +
+  sw("#7a4e32", "outline") + sw(ART.colors.SUN, "sun") + sw(ART.colors.RAY, "rays") + sw(ART.colors.MOON, "moon") +
+  sw(ART.colors.BLUSH, "cheeks") + sw("#eaf2ff", "empty") + sw("#ffe9ad", "given day") + sw("#dcdaf8", "given night") + sw("#ffd6da", "oops")+sw("#7378c4", "night") +
+  `</div><p class="note">Sky behind the board: a soft dawn wash, pale blue → lilac → peach. Night sweep #7378c4 with butter-yellow stars.</p>
+  <h2 style="margin-top:14px">Name ideas</h2><div class="row" style="gap:26px;align-items:center">
+  <div class="row" style="gap:0">${sized(ART.sun(), 64)}${sized(ART.moon(), 64)}</div>
+  <div style="font-size:17px;line-height:1.7"><b style="color:#e9853a;font-size:22px">Noon &amp; Moon</b> · a little rhyme, easy to remember<br>
+  <b style="color:#e9853a;font-size:22px">Sun &amp; Snooze</b> · the sleepy moon is the star<br>
+  <b style="color:#e9853a;font-size:22px">Daydream Skies</b> · soft and dreamy, matches the dawn sky</div></div></div>`;
+
+// --- 4. sample boards
+const s6 = fill(6, 7);
+const giv6 = (r, c) => (r * 7 + c * 3) % 4 === 0;
+const hide6 = (r, c) => !giv6(r, c) && (r * 5 + c * 2) % 3 === 0;
+// fake one mistake: three in a row on row 4 by flipping a placed piece
+const s6e = s6.map(r => r.slice());
+let errCells = [];
+for (let r = 0; r < 6 && !errCells.length; r++) for (let c = 0; c + 2 < 6; c++) {
+  const t = s6e[r].slice(c, c + 3);
+  if (t[0] === t[2] && t[1] !== t[0] && !giv6(r, c + 1)) { s6e[r][c + 1] = t[0]; errCells = [[r, c], [r, c + 1], [r, c + 2]]; break; }
+}
+const isErr = (r, c) => errCells.some(([a, b]) => a === r && b === c);
+h += `<div class="card"><h2>Sample board <small>6×6 on desktop, mid-game, one mistake</small></h2><div class="row" style="justify-content:center">` +
+  board(s6e, { givens: giv6, hide: (r, c) => hide6(r, c) && !isErr(r, c), err: isErr }) +
+  `</div><p class="note">Three suns touching in a row: those three tiles go pink and the suns frown. Nothing is ever blocked; it's just a nudge.</p></div>`;
+
+const s12 = fill(12, 41);
+const giv12 = (r, c) => (r * 5 + c * 7) % 5 === 0;
+const hide12 = (r, c) => !giv12(r, c) && (r + c * 3) % 4 < 2;
+h += `<div class="card"><h2>12×12 on a phone <small>real size: 375 px wide, 26 px tiles</small></h2><div class="row" style="justify-content:center;gap:28px">` +
+  `<div class="phone"><div class="title">Sun &amp; Moon</div><div class="bar"><span>12×12 · Hard</span><span>⏱ 04:12</span></div>` +
+  board(s12, { givens: giv12, hide: hide12 }) +
+  `<div class="btns"><span class="btn">↶ Undo</span><span class="btn">Restart</span><span class="btn">⚙</span></div></div>` +
+  `<p class="note" style="max-width:250px">The worst case. Suns read as yellow stars, moons as lilac crescents. Givens' tinted tiles still show. Tap cycles empty → sun → moon; long-press goes the other way.</p></div></div>`;
+
+// --- 5. win moment
+const s6w = fill(6, 7);
+const frame = (inner, lab) => item(inner, lab);
+const band = (r, c) => { const d = c + r * 0.5; return d >= 1.6 && d <= 4.2; };
+const starsOver = `<svg class="sweep" viewBox="0 0 100 100" width="100%" height="100%">${[[29,9],[52,26],[35,57],[66,12],[49,77],[60,47],[23,40],[75,30]].map(([x,y]) => ART.star(x, y, 2.6).replace(/stroke-width="1.4"/, 'stroke-width=".7"')).join("")}</svg>`;
+h += `<div class="card full"><h2>The win moment <small>about 1.6 s; with reduced motion it's a simple fade to frame 3</small></h2><div class="row" style="justify-content:space-around">` +
+  frame(board(s6w, { givens: (r, c) => (r * 7 + c * 3) % 4 === 0 }).replace('style="', 'style="--c:40px;'), "1 · last piece placed") +
+  frame(board(s6w, { givens: () => false, cellCls: (r, c) => band(r, c) ? "nt" : (c + r * 0.5 < 1.6 ? "dawn" : ""),
+     mood: (r, c, v) => band(r, c) ? (v ? "happy" : "sleepy") : (c + r * 0.5 < 1.6 ? "happy" : "idle"),
+     badge: (r, c) => band(r, c) && (r + c) % 2 ? `<span class="tstar"><svg viewBox="0 0 40 40">${ART.star(20, 20, 16)}</svg></span>` : "" }).replace('style="', 'style="--c:40px;'), "2 · night sweeps across: suns doze, moons wake") +
+  frame(board(s6w, { mood: "happy" }).replace('style="', 'style="--c:40px;'), "3 · day returns: everyone wakes up happy") +
+  frame(`<div style="text-align:center"><div class="row" style="gap:0;justify-content:center">${sized(ART.sun("happy"), 84)}${sized(ART.moon("happy"), 84)}</div>` +
+    `<div class="title" style="font-size:30px">Solved!</div><div style="font-size:16px">10×10 · Medium · 03:47<br>⭐ New best time</div>` +
+    `<div class="btns" style="justify-content:center;margin-top:8px"><span class="btn">Next puzzle</span></div></div>`, "4 · little card") +
+  `</div><p class="note">A band of night sweeps diagonally across the board: tiles under it turn night-blue with twinkling stars, the suns doze off and the moons wake up. Behind the band dawn breaks: every tile turns gold or lilac and each face wakes up happy, with a tiny pop. Then the little card slides in.</p></div>`;
+
+out.innerHTML = h;
+</script>
+</body></html>
