@@ -244,9 +244,10 @@
     }
     return out;
   }
-  function mini(url) {
+  // thin = how much of the full outline to keep (0.4 for the tiniest icons)
+  function mini(url, thin = 0.4) {
     let t = decodeURIComponent(url.slice(url.indexOf(",") + 1));
-    t = t.replace(/stroke-width="([\d.]+)"/g, (_, w) => `stroke-width="${(w * 0.4).toFixed(2)}"`).replace(/scale\(([\d.]+)\) translate\(-50 -50\)/, (_, z) => `scale(${(z * 1.12).toFixed(3)}) translate(-50 -50)`);
+    t = t.replace(/stroke-width="([\d.]+)"/g, (_, w) => `stroke-width="${(w * thin).toFixed(2)}"`).replace(/scale\(([\d.]+)\) translate\(-50 -50\)/, (_, z) => `scale(${(z * 1.12).toFixed(3)}) translate(-50 -50)`);
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(t);
   }
   window.FF_FISH_ART = { mini, fish, CHAIN, kAt, bg };

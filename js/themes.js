@@ -50,7 +50,7 @@
 
   // ---------- build themes ----------
   function build(defs, draw) {
-    return defs.map((d, i) => { const art = draw[i](); return { name: d.name, bg: d.bg, art, mini: window.FF_STICKERS.mini(art) }; });
+    return defs.map((d, i) => { const art = draw[i](); return { name: d.name, bg: d.bg, art, mini: window.FF_STICKERS.mini(art), small: window.FF_STICKERS.mini(art, 0.55) }; });
   }
 
   const THEMES = {

@@ -217,7 +217,7 @@
   let toastTimer;
   function toast(text, level) {
     const info = tileFor(theme(), level);
-    toastEl.innerHTML = `<img src="${info.art}" alt=""><span>${text}</span>`;
+    toastEl.innerHTML = `<img src="${info.small || info.art}" alt=""><span>${text}</span>`;
     toastEl.classList.add("show");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
