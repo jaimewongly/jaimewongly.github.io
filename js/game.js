@@ -829,8 +829,10 @@
         drawStar(px + Math.cos(ang) * cell * off, py + Math.sin(ang) * cell * off, cell * (0.09 + ((i * 13) % 5) * 0.012), skin.stars.color, tw);
         continue;
       }
-      if (i % 2) continue;
-      const col = ghost ? GHOST.spot : (bodyStyle === "beads" && skin.bead ? skin.bead(i) : skin.at(i)).spot;
+      // Beads stay plain (a lone darker dot on a bead just looks like a smudge);
+      // the spots are a pattern on the smooth body.
+      if (i % 2 || bodyStyle === "beads") continue;
+      const col = ghost ? GHOST.spot : skin.at(i).spot;
       if (!col) continue;
       ctx.fillStyle = col;
       ctx.beginPath();
