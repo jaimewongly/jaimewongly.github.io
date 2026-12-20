@@ -1,16 +1,17 @@
 /* Jaime's Arcade: builds the shelf, the filters and the saved-progress badges.
  * It only READS the other games' localStorage (they all live on jaimewongly.github.io).
- * The one key it writes is its own: "arcade.filter". */
+ * The only keys it writes are its own: "arcade.filter" and "arcade.played" (games opened from a tile). */
 (function () {
   "use strict";
   const GAMES = window.ARCADE_GAMES, ART = window.ARCADE_ART;
   const $ = (id) => document.getElementById(id);
-  const FILTER_KEY = "arcade.filter";
+  const FILTER_KEY = "arcade.filter", PLAYED_KEY = "arcade.played";
   const FILTERS = [
     { id: "all", label: "All<span class=\"wide\"> games</span>" },
     { id: "puzzle", label: "Puzzles" },
     { id: "action", label: "Action" },
     { id: "cozy", label: "Cozy" },
+    { id: "new", label: "✨ Not played<span class=\"wide\"> yet</span>" },
   ];
 
   // ---------- safe, read-only storage helpers handed to each game's read() ----------
@@ -38,6 +39,28 @@
     }
   }
 
+  // ---------- played or not ----------
+  // A game counts as played if any save key its read() looks at exists (the helper below notes the keys it
+  // asks for, so no second list of keys to keep in step), or if it was opened from its tile here.
+  const tapped = (() => { const v = s.json(PLAYED_KEY); return v && typeof v === "object" ? v : {}; })();
+  function hasSave(g) {
+    if (!g.read) return false;
+    let found = false;
+    const t = { ...s,
+      json(k) { if (raw(k) != null) found = true; return s.json(k); },
+      num(k) { if (raw(k) != null) found = true; return s.num(k); },
+      keys(p) { const r = s.keys(p); if (r.length) found = true; return r; },
+    };
+    try { g.read(t); } catch (e) { /* a changed save format still means it was played */ }
+    return found;
+  }
+  const played = (g) => !g.soon && (!!tapped[g.id] || hasSave(g));
+  function markPlayed(id) {
+    tapped[id] = Date.now();
+    try { ls && ls.setItem(PLAYED_KEY, JSON.stringify(tapped)); } catch (e) { /* private mode */ }
+  }
+  const inFilter = (g, f) => f === "all" || (f === "new" ? !g.soon && !played(g) : g.tags.includes(f));
+
   // ---------- header ----------
   $("mascot").innerHTML = ART.cabinet;
   const hr = new Date().getHours();
@@ -51,10 +74,10 @@
   function renderFilters() {
     filterBar.innerHTML = "";
     for (const f of FILTERS) {
-      const n = f.id === "all" ? GAMES.filter((g) => !g.soon).length : GAMES.filter((g) => !g.soon && g.tags.includes(f.id)).length;
+      const n = GAMES.filter((g) => !g.soon && inFilter(g, f.id)).length;
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "chip" + (f.id === filter ? " on" : "");
+      b.className = "chip" + (f.id === filter ? " on" : "") + (f.id === "new" ? " chip-new" : "");
       b.setAttribute("aria-pressed", f.id === filter);
       b.innerHTML = `${f.label} <span class="count">${n}</span>`;
       b.onclick = () => {
@@ -71,15 +94,15 @@
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
   function tileHTML(g) {
-    const p = g.soon ? { stats: [], cont: false } : progressOf(g);
+    const p = g.soon ? { stats: [], cont: false } : progressOf(g), isNew = !g.soon && !played(g);
     const pic = g.img
       ? `<img src="${g.img}" alt="" loading="lazy" width="600" height="360">`
       : `<div class="art">${ART[g.art] || ""}</div>`;
     const sticker = g.soon ? `<span class="sticker soon">Coming soon</span>`
-      : p.cont ? `<span class="sticker cont">▶ Continue</span>` : "";
+      : p.cont ? `<span class="sticker cont">▶ Continue</span>` : isNew ? `<span class="sticker new">New!</span>` : "";
     const stats = p.stats.length
       ? p.stats.map((t) => `<span class="stat">${esc(t)}</span>`).join("")
-      : g.soon ? "" : g.read ? `<span class="stat new">Not played yet</span>` : "";
+      : isNew ? `<span class="stat new">Not played yet</span>` : "";
     const tags = g.tags.map((t) => `<span class="tag ${t}">${TAG_NAME[t]}</span>`).join("");
     const inner = `
       <div class="pic" style="--c:${g.color}">${pic}${sticker}</div>
@@ -92,12 +115,16 @@
     const external = /^https?:/.test(g.url) && !g.url.includes("jaimewongly.github.io");
     return g.soon
       ? `<li class="tile is-soon" style="--c:${g.color}"><div class="tile-in" aria-disabled="true">${inner}</div></li>`
-      : `<li class="tile${p.cont ? " is-cont" : ""}" style="--c:${g.color}"><a class="tile-in" href="${g.url}"${external ? ' rel="noopener"' : ""} aria-label="Play ${esc(g.name)}${p.cont ? " (puzzle in progress)" : ""}">${inner}</a></li>`;
+      : `<li class="tile${p.cont ? " is-cont" : ""}" style="--c:${g.color}"><a class="tile-in" data-id="${g.id}" href="${g.url}"${external ? ' rel="noopener"' : ""} aria-label="Play ${esc(g.name)}${p.cont ? " (puzzle in progress)" : ""}">${inner}</a></li>`;
   }
 
   function renderShelf() {
-    const list = GAMES.filter((g) => filter === "all" || g.tags.includes(filter));
-    $("shelf").innerHTML = list.map(tileHTML).join("");
+    const list = GAMES.filter((g) => inFilter(g, filter));
+    $("shelf").innerHTML = list.length ? list.map(tileHTML).join("")
+      : `<li class="empty"><p class="empty-big">You've tried them all! 🎉</p><p>Every game on the shelf has been played. New ones will show up here.</p>` +
+        `<button type="button" class="chip" id="show-all">Show all games</button></li>`;
+    const back = $("show-all");
+    if (back) back.onclick = () => { filter = "all"; try { ls && ls.setItem(FILTER_KEY, filter); } catch (e) { /* */ } renderFilters(); renderShelf(); };
     const going = GAMES.filter((g) => !g.soon && progressOf(g).cont).map((g) => g.name);
     $("going").textContent = going.length
       ? `In progress: ${going.slice(0, -1).join(", ")}${going.length > 1 ? " and " : ""}${going[going.length - 1]}`
@@ -106,9 +133,12 @@
 
   renderFilters();
   renderShelf();
-  // Coming back from a game (back button, app switch): refresh the badges.
-  window.addEventListener("pageshow", (e) => { if (e.persisted) renderShelf(); });
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) renderShelf(); });
+  // Opening a game from its tile counts as playing it (covers games with no save to read).
+  $("shelf").addEventListener("click", (e) => { const a = e.target.closest("a.tile-in[data-id]"); if (a) markPlayed(a.dataset.id); });
+  // Coming back from a game (back button, app switch): refresh the badges and counts.
+  const refresh = () => { renderFilters(); renderShelf(); };
+  window.addEventListener("pageshow", (e) => { if (e.persisted) refresh(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
 
   // ---------- install as an app ----------
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
