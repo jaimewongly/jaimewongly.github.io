@@ -36,5 +36,10 @@ streaks past (skipped for reduced motion), and the constellation gets an optiona
 Every solved puzzle is kept in the **Star Chart**: thumbnails with names, size, difficulty, time and date.
 Name suggestions can be turned off there.
 
+Gentle sounds come from `js/sound.js` (Web Audio, no files): a glassy ting for a line (higher for a
+double), a soft fade when one is removed, a tiny bell when a star turns gold, a low boop for a blocked
+crossing or too many lines, a rising twinkle and a shooting-star whoosh on the win, and a chime when
+naming. The speaker button turns sound on or off (saved; on by default).
+
 Everything visual is in `css/theme.css` (colours, fonts, star size, line thickness and spacing, in
 cell units) and `js/theme.js` (star, line, sky and moon drawing). Names come from `js/names.js`.

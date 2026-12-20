@@ -13,7 +13,7 @@
   function loadStore() {
     try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; }
   }
-  const store = Object.assign({ size: 9, diff: 'easy', showGroup: false, suggestNames: true, games: {}, best: {}, chart: [] }, loadStore());
+  const store = Object.assign({ size: 9, diff: 'easy', showGroup: false, suggestNames: true, sound: true, games: {}, best: {}, chart: [] }, loadStore());
   function saveStore() { try { localStorage.setItem(STORE, JSON.stringify(store)); } catch { /* full or blocked */ } }
 
   /* ---------- game state ---------- */
@@ -201,12 +201,21 @@
     const cur = game.counts[eid], next = (cur + 1) % 3;
     if (cur === 0) {
       const blockers = g.edges[eid].cross.filter((c) => game.counts[c] > 0);
-      if (blockers.length) { flash(blockers); return; }
+      if (blockers.length) { flash(blockers); Sfx.boop(); return; }
     }
     game.undo.push(game.counts.slice());
     if (game.undo.length > 300) game.undo.shift();
+    const before = islandSums();
     game.counts[eid] = next;
     afterMove();
+    if (game.solved) return;            // the win has its own sounds
+    const e = g.edges[eid], after = islandSums(), isl = game.puzzle.islands;
+    const ends = [e.a, e.b];
+    if (ends.some((i) => after[i] > isl[i].n && before[i] <= isl[i].n)) Sfx.boop();
+    else {
+      if (next === 0) Sfx.remove(); else if (next === 1) Sfx.line(); else Sfx.double();
+      if (ends.some((i) => after[i] === isl[i].n && before[i] !== isl[i].n)) Sfx.starDone();
+    }
   }
 
   function flash(eids) {
@@ -252,6 +261,7 @@
       }
     }
     const step = Math.min(90, 1400 / Math.max(1, order.length));
+    if (animate) Sfx.winTwinkle(order.length, step / 1000);
     order.forEach((eid, k) => {
       const grp = bridgeEls[eid];
       grp.querySelectorAll('line').forEach((l) => { l.style.transitionDelay = animate ? `${Math.round(k * step)}ms` : '0ms'; });
@@ -261,9 +271,10 @@
   }
 
   function shootingStar() {
-    if (reduceMotion()) return;
+    if (reduceMotion()) { Sfx.whoosh(); return; }
     const s = $('shooting');
     s.classList.remove('go'); void s.offsetWidth; s.classList.add('go');
+    Sfx.whoosh();
   }
 
   function win() {
@@ -300,7 +311,8 @@
     $('naming').hidden = !store.suggestNames;
     $('name-input').value = entry.name;
     $('name-input').placeholder = 'No name';
-    setTimeout(() => { $('win-modal').hidden = false; $('win-new-btn').focus(); }, anim ? dur + 1300 : 0);
+    if (!anim) shootingStar();
+    setTimeout(() => { $('win-modal').hidden = false; $('win-new-btn').focus(); Sfx.chime(); }, anim ? dur + 1300 : 900);
   }
 
   function chartEntry(id) { return store.chart.find((e) => e.id === id); }
@@ -311,9 +323,11 @@
     saveStore();
   }
   $('name-input').addEventListener('input', () => { if (game && game.chartId) setName(game.chartId, $('name-input').value); });
+  $('name-input').addEventListener('change', () => { if ($('name-input').value.trim()) Sfx.chime(); });
   $('reroll-btn').onclick = () => {
     $('name-input').value = StarNames.random();
     if (game.chartId) setName(game.chartId, $('name-input').value);
+    Sfx.chime();
   };
   $('no-name-btn').onclick = () => {
     $('name-input').value = '';
@@ -494,9 +508,12 @@
     $('rename-modal').hidden = false;
     $('rename-input').focus();
   }
-  $('rename-reroll').onclick = () => { $('rename-input').value = StarNames.random(); };
+  $('rename-reroll').onclick = () => { $('rename-input').value = StarNames.random(); Sfx.chime(); };
   $('rename-cancel').onclick = () => { $('rename-modal').hidden = true; };
-  $('rename-save').onclick = () => { setName(renaming, $('rename-input').value); $('rename-modal').hidden = true; renderChart(); };
+  $('rename-save').onclick = () => {
+    setName(renaming, $('rename-input').value); $('rename-modal').hidden = true; renderChart();
+    if ($('rename-input').value.trim()) Sfx.chime();
+  };
   $('rename-input').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') $('rename-save').click(); });
   $('suggest-names').onchange = () => { store.suggestNames = $('suggest-names').checked; saveStore(); };
   $('chart-btn').onclick = openChart;
@@ -516,6 +533,14 @@
 
   $('undo-btn').onclick = undo;
   $('restart-btn').onclick = restart;
+  function syncSound() {
+    Sfx.setEnabled(store.sound);
+    $('sound-btn').setAttribute('aria-pressed', String(store.sound));
+    $('sound-btn').setAttribute('aria-label', store.sound ? 'Sound on' : 'Sound off');
+    $('sound-btn').title = store.sound ? 'Sound on' : 'Sound off';
+  }
+  $('sound-btn').onclick = () => { store.sound = !store.sound; saveStore(); syncSound(); if (store.sound) Sfx.line(); };
+  syncSound();
   $('group-btn').onclick = () => { store.showGroup = !store.showGroup; saveStore(); render(); };
   $('new-btn').onclick = () => {
     if (inProgress()) ask('Start a new puzzle? This one will be lost.', () => { delete store.games[keyOf()]; newGame(); });

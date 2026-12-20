@@ -30,6 +30,12 @@ h1 { font-family: var(--font-title); font-size: 1.5rem; margin: 0; font-weight: 
 }
 .chart-btn { font-size: 0.95rem; font-weight: 600; }
 .chart-btn svg { width: 20px; height: 20px; fill: var(--accent); stroke: var(--outline); stroke-width: 1.6; stroke-linejoin: round; }
+.sound-btn { padding: 0; width: 44px; }
+.sound-btn svg { width: 22px; height: 22px; fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sound-btn .spk { fill: var(--text); }
+.sound-btn .mute { display: none; stroke: var(--danger); }
+.sound-btn[aria-pressed="false"] .waves { display: none; }
+.sound-btn[aria-pressed="false"] .mute { display: inline; }
 .pickers { display: flex; flex-wrap: wrap; gap: 8px; }
 .seg {
   display: flex; flex: 1 1 auto; background: var(--surface);
@@ -196,6 +202,9 @@ h1 { font-family: var(--font-title); font-size: 1.5rem; margin: 0; font-weight: 
   #app { padding-left: 8px; padding-right: 8px; }
   .seg { flex-basis: 100%; }
   .chart-btn span { display: none; }
+  .title-row { gap: 6px; }
+  h1 { font-size: 1.3rem; }
+  .mascot { width: 40px; height: 40px; }
   .tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .tool { padding: 0 2px; font-size: 0.9rem; white-space: nowrap; }
   #board-wrap { width: min(100%, calc(100dvh - 320px)); }
