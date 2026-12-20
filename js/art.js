@@ -177,5 +177,42 @@ window.ARCADE_ART = (function () {
     <path d="M70 30 q-6 -8 0 -14 q6 -6 0 -14 M92 28 q-6 -8 0 -14 q6 -6 0 -14 M114 30 q-6 -8 0 -14 q6 -6 0 -14" fill="none" stroke="#fffdf8" stroke-width="3.4" stroke-linecap="round"/>
   </svg>`;
 
-  return { cabinet, sunmoon, fish, stars, lantern, tents, starbattle, dressup, kitchen };
+  // Chess: a chibi pawn on a soft board, with the three opponents waiting (horse, alligator, lion).
+  const pal = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">
+      <circle cx="-3.4" cy="0" r="1.5" fill="${O}"/><circle cx="3.4" cy="0" r="1.5" fill="${O}"/>
+      <ellipse cx="-6" cy="3.6" rx="2.2" ry="1.4" fill="#ff9fb0"/><ellipse cx="6" cy="3.6" rx="2.2" ry="1.4" fill="#ff9fb0"/>
+      <path d="M-1.6 2.6 q1.6 1.8 3.2 0" fill="none" ${line} stroke-width="1.2"/></g>`;
+  const chess = `
+  <svg viewBox="0 0 200 120" aria-hidden="true">
+    <rect width="200" height="120" fill="#e8f1dd"/>
+    <g transform="translate(28 66)">
+      ${[0, 1, 2, 3, 4, 5].map((c) => [0, 1].map((r) => `<rect x="${c * 24}" y="${r * 24}" width="24" height="24" fill="${(c + r) % 2 ? "#c99560" : "#f9dfb0"}"/>`).join("")).join("")}
+      <rect width="144" height="48" fill="none" ${line} stroke-width="2.4"/>
+    </g>
+    <g transform="translate(96 78)">
+      <path d="M-17 0 Q-17 -6 -11 -7 L-7 -20 Q-14 -24 -12 -31 Q-6 -36 0 -36 Q6 -36 12 -31 Q14 -24 7 -20 L11 -7 Q17 -6 17 0 Z" fill="#fffdf8" ${line} stroke-width="2.4"/>
+      <circle cy="-44" r="12" fill="#fffdf8" ${line} stroke-width="2.4"/>
+      ${pal(0, -44, 0.95)}
+    </g>
+    <g transform="translate(136 50) scale(.82)">
+      <ellipse cx="0" cy="0" rx="12" ry="13" fill="#d9a774" ${line} stroke-width="2.2"/>
+      <path d="M-7 -12 l-3 -8 l7 5 M7 -12 l3 -8 l-7 5" fill="#d9a774" ${line} stroke-width="2"/>
+      <path d="M-3 -13 q3 -6 6 0" fill="#8a5a3a" ${line} stroke-width="1.6"/>
+      ${pal(0, 1, 0.85)}
+    </g>
+    <g transform="translate(160 50) scale(.82)">
+      <rect x="-13" y="-10" width="26" height="22" rx="10" fill="#8fd08a" ${line} stroke-width="2.2"/>
+      <circle cx="-6" cy="-11" r="4.5" fill="#8fd08a" ${line} stroke-width="2"/><circle cx="6" cy="-11" r="4.5" fill="#8fd08a" ${line} stroke-width="2"/>
+      <circle cx="-6" cy="-11" r="1.5" fill="${O}"/><circle cx="6" cy="-11" r="1.5" fill="${O}"/>
+      <ellipse cx="-7" cy="3" rx="2.2" ry="1.4" fill="#ff9fb0"/><ellipse cx="7" cy="3" rx="2.2" ry="1.4" fill="#ff9fb0"/>
+      <path d="M-5 5 q5 3 10 0" fill="none" ${line} stroke-width="1.3"/>
+    </g>
+    <g transform="translate(184 50) scale(.82)">
+      ${[...Array(10)].map((_, i) => { const a = i * Math.PI / 5; return `<circle cx="${(13 * Math.cos(a)).toFixed(1)}" cy="${(13 * Math.sin(a)).toFixed(1)}" r="5.5" fill="#f0a04a" ${line} stroke-width="1.8"/>`; }).join("")}
+      <circle r="11" fill="#ffd36b" ${line} stroke-width="2.2"/>
+      ${pal(0, 0, 0.85)}
+    </g>
+  </svg>`;
+
+  return { cabinet, sunmoon, fish, stars, lantern, tents, starbattle, dressup, kitchen, chess };
 })();

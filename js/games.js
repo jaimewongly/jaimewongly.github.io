@@ -319,6 +319,11 @@ window.ARCADE_GAMES = [
     id: "dress-up", name: "Dress-Up Studio", url: "/dress-up/", art: "dressup",
     blurb: "Sparkly outfits, my passion project.", color: "#ffd0e0", tags: ["cozy"], soon: true,
   },
+  {
+    // working name: the hub will confirm the final one
+    id: "chess", name: "♟️ Chess Pals", url: "/chess/", art: "chess",
+    blurb: "Take on a horse, an alligator or a lion at chess.", color: "#d6ebc4", tags: ["puzzle", "cozy"], soon: true,
+  },
 ];
 
 // Sort the shelf by ARCADE_ORDER (coming-soon games last). Array sort is stable, so ties keep written order.
