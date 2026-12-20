@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a1c45">
+  <title>Lantern Festival</title>
+  <meta name="description" content="Lantern Festival: a cozy Light Up logic puzzle. Hang sleepy paper lanterns until every square glows.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-0.5 -0.5 1 1'%3E%3Crect x='-.5' y='-.5' width='1' height='1' rx='.22' fill='%23232454'/%3E%3Crect x='-.17' y='-.37' width='.34' height='.1' rx='.03' fill='%23c99560' stroke='%237a4e32' stroke-width='.05'/%3E%3Crect x='-.14' y='.24' width='.28' height='.1' rx='.03' fill='%23c99560' stroke='%237a4e32' stroke-width='.05'/%3E%3Cellipse rx='.37' ry='.3' fill='%23ff7f66' stroke='%237a4e32' stroke-width='.06'/%3E%3Ccircle cx='-.11' cy='-.02' r='.04' fill='%237a4e32'/%3E%3Ccircle cx='.11' cy='-.02' r='.04' fill='%237a4e32'/%3E%3C/svg%3E">
+</head>
+<body>
+  <svg class="lights" id="lights" aria-hidden="true"></svg>
+  <main class="app" id="app">
+    <header class="top">
+      <div class="brand">
+        <svg id="logo" class="logo" viewBox="-0.5 -0.5 1 1" aria-hidden="true"></svg>
+        <div>
+          <h1>Lantern Festival</h1>
+          <p class="sub">a Light Up logic puzzle</p>
+        </div>
+      </div>
+      <div class="hbtns">
+        <button class="icon" id="soundBtn" aria-label="Sound on" title="Sound"></button>
+        <button class="icon" id="setBtn" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M5.5 18.5l2.1-2.1M16.4 7.6l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button class="icon" id="helpBtn" aria-label="How to play" title="How to play">?</button>
+      </div>
+    </header>
+
+    <div class="pickers">
+      <div class="seg" id="sizes" role="group" aria-label="Board size"></div>
+      <div class="seg" id="diffs" role="group" aria-label="Difficulty"></div>
+    </div>
+
+    <div class="status">
+      <span class="timer" id="timer">0:00</span>
+      <span class="best" id="best"></span>
+      <span class="left" id="left" aria-live="polite"></span>
+    </div>
+
+    <div class="boardwrap" id="wrap">
+      <svg id="board" class="board" tabindex="0" role="application" aria-label="Puzzle board. Arrow keys move, Space hangs a lantern, D puts a dot."></svg>
+      <div class="fx" id="fx" aria-hidden="true"></div>
+    </div>
+
+    <div class="tools">
+      <button id="undoBtn">Undo</button>
+      <button id="restartBtn">Restart</button>
+      <button id="newBtn" class="primary">New puzzle</button>
+    </div>
+    <p class="hint">Tap to hang a lantern · long-press or right-click for a “no lantern” dot</p>
+  </main>
+
+  <!-- how to play -->
+  <div class="overlay" id="how" hidden>
+    <div class="dialog how" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+      <h2 id="howTitle">How to play</h2>
+      <div class="howstage"><svg id="howBoard" class="howboard"></svg></div>
+      <p class="howtext" id="howText"></p>
+      <div class="howdots" id="howDots"></div>
+      <div class="row">
+        <button id="howBack">Back</button>
+        <button id="howNext" class="primary">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- settings -->
+  <div class="overlay" id="settings" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+      <h2 id="setTitle">Settings</h2>
+      <label class="toggle"><input type="checkbox" id="optMarks"> <span>Show mistakes<small>Pink lanterns when two see each other; green or red numbers</small></span></label>
+      <label class="toggle"><input type="checkbox" id="optSound"> <span>Sound</span></label>
+      <div class="row">
+        <button id="setHow">How to play</button>
+        <button id="setClose" class="primary">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- win -->
+  <div class="overlay soft" id="win" hidden>
+    <div class="dialog wincard" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+      <svg id="winLantern" class="winlantern" viewBox="-0.55 -0.55 1.1 1.1" aria-hidden="true"></svg>
+      <h2 id="winTitle">The festival is lit!</h2>
+      <p id="winInfo"></p>
+      <p id="winBest" class="winbest"></p>
+      <div class="row">
+        <button id="winAdmire">Admire it</button>
+        <button id="winNext" class="primary">Next puzzle</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/art.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/puzzles.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/how.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

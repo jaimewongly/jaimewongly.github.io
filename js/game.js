@@ -1,0 +1,348 @@
+/* Lantern Festival: the game. */
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const SIZES = [7, 10, 12, 14], DIFFS = ['easy', 'medium', 'hard'];
+  const DIFF_NAME = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+  const KEY = 'lantern-festival.v1';
+  const LONG_MS = 420;
+  const reduced = LanternBoard.reduced;
+
+  /* ---------- saved data ---------- */
+  let S;
+  try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
+  S.settings = Object.assign({ size: 7, diff: 'easy', marks: true, sound: true, seenHow: false }, S.settings);
+  S.best = S.best || {}; S.games = S.games || {}; S.played = S.played || {};
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } };
+  SND.set(S.settings.sound);
+
+  /* ---------- current game ---------- */
+  let key, game, p, board, undo = [], locked = false, lastPlaced = null;
+  let elapsed = 0, lastTick = 0;
+  const N = () => p.n * p.n;
+
+  function pickIdx(k) {
+    const list = PUZZLES[k], played = (S.played[k] = S.played[k] || []);
+    let avail = list.map((_, i) => i).filter((i) => !played.includes(i));
+    if (!avail.length) { played.length = 0; avail = list.map((_, i) => i); }
+    const idx = avail[Math.floor(Math.random() * avail.length)];
+    played.push(idx);
+    return idx;
+  }
+
+  function start(fresh) {
+    key = S.settings.size + '-' + S.settings.diff;
+    let g = S.games[key];
+    if (fresh || !g || g.solved || !PUZZLES[key][g.idx]) {
+      g = S.games[key] = { idx: pickIdx(key), m: '', ms: 0, solved: false };
+    }
+    game = g;
+    p = Akari.parse(PUZZLES[key][g.idx]);
+    undo = []; locked = false; lastPlaced = null;
+    elapsed = g.ms || 0;
+    const px = layout();
+    board = new LanternBoard($('board'), p, { marks: S.settings.marks, px });
+    if (g.m && g.m.length === N()) for (let i = 0; i < N(); i++) { board.lamps[i] = g.m[i] === '1' ? 1 : 0; board.dots[i] = g.m[i] === '2' ? 1 : 0; }
+    board.update(null, { instant: true });
+    $('fx').innerHTML = '';
+    cursor = null; board.setCursor(null);
+    renderPickers(); refresh(); save();
+  }
+
+  function persist() {
+    let m = '';
+    for (let i = 0; i < N(); i++) m += board.lamps[i] ? '1' : board.dots[i] ? '2' : '0';
+    game.m = m; game.ms = Math.round(elapsed);
+    save();
+  }
+
+  /* ---------- layout ---------- */
+  function layout() {
+    const vw = Math.min(document.documentElement.clientWidth, 640) - 16;
+    const top = $('wrap').getBoundingClientRect().top + window.scrollY;
+    const room = window.innerHeight - top - 92;   // leave room for the buttons below
+    const bw = Math.max(260, Math.min(600, vw, Math.max(room, Math.min(vw, 340))));
+    document.documentElement.style.setProperty('--bw', Math.floor(bw) + 'px');
+    return bw / (S.settings.size + 2 * LanternBoard.PAD);
+  }
+  let rsz;
+  window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { const px = layout(); if (board) board.setPx(px); }, 120); });
+
+  /* ---------- top bar ---------- */
+  function renderPickers() {
+    $('sizes').innerHTML = SIZES.map((s) => `<button data-size="${s}" aria-pressed="${s === S.settings.size}">${s}×${s}</button>`).join('');
+    $('diffs').innerHTML = DIFFS.map((d) => `<button data-diff="${d}" aria-pressed="${d === S.settings.diff}">${DIFF_NAME[d]}</button>`).join('');
+  }
+  $('sizes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; persist(); S.settings.size = +b.dataset.size; start(false); });
+  $('diffs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; persist(); S.settings.diff = b.dataset.diff; start(false); });
+
+  const fmt = (ms) => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  function refresh() {
+    const r = board.res;
+    $('timer').textContent = fmt(elapsed);
+    $('best').textContent = S.best[key] ? 'Best ' + fmt(S.best[key]) : '';
+    $('left').textContent = game.solved ? 'Festival lit!' : r.dark === 0 ? 'Every square lit' : r.dark + (r.dark === 1 ? ' dark square' : ' dark squares');
+    $('undoBtn').disabled = locked || !undo.length;
+    $('restartBtn').disabled = locked;
+    soundIcon();
+  }
+  function soundIcon() {
+    const on = S.settings.sound, b = $('soundBtn');
+    b.setAttribute('aria-label', on ? 'Sound on' : 'Sound off');
+    b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>${on
+      ? '<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+      : '<path d="M16 9.5l5 5M21 9.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}</svg>`;
+  }
+
+  /* ---------- timer ---------- */
+  const running = () => !locked && !game.solved && !document.hidden && $('how').hidden && $('settings').hidden;
+  setInterval(() => {
+    const now = performance.now();
+    if (running() && lastTick) elapsed += now - lastTick;
+    lastTick = now;
+    $('timer').textContent = fmt(elapsed);
+  }, 250);
+  setInterval(() => { if (running()) persist(); }, 4000);
+  document.addEventListener('visibilitychange', () => { lastTick = performance.now(); if (document.hidden && game) persist(); });
+
+  /* ---------- moves ---------- */
+  const stateOf = (i) => (board.lamps[i] ? 1 : board.dots[i] ? 2 : 0);
+  function setState(i, v) { board.lamps[i] = v === 1 ? 1 : 0; board.dots[i] = v === 2 ? 1 : 0; }
+  const score = (r) => ({ conf: r.nConf, over: r.over, ok: Object.values(r.wall).filter((s) => s === 'ok').length });
+
+  /* apply a list of [i, before, after]; feedback sounds; win check */
+  function commit(changes, opt = {}) {
+    if (!changes.length) return;
+    const before = score(board.res);
+    for (const [i, , a] of changes) setState(i, a);
+    const origin = opt.origin ?? changes[changes.length - 1][0];
+    const r = board.update(origin);
+    if (!opt.undoing) undo.push(changes);
+    const after = score(r);
+    if (opt.sound) opt.sound();
+    if (S.settings.marks && !opt.undoing) {
+      if (after.conf > before.conf || after.over > before.over) setTimeout(() => SND.boop(), 90);
+      else if (after.ok > before.ok) SND.chime(0.12);
+    }
+    persist(); refresh();
+    if (r.done) win();
+  }
+
+  function toggleLamp(i) {
+    if (locked || p.cells[i] !== Akari.WHITE) return;
+    const b = stateOf(i), a = b === 1 ? 0 : 1;
+    if (a === 1) lastPlaced = i;
+    commit([[i, b, a]], { sound: () => (a === 1 ? SND.pomf() : SND.unpomf()) });
+  }
+  function toggleDot(i) {
+    if (locked || p.cells[i] !== Akari.WHITE) return;
+    const b = stateOf(i), a = b === 2 ? 0 : 2;
+    commit([[i, b, a]], { sound: () => SND.tick() });
+  }
+
+  $('undoBtn').addEventListener('click', () => {
+    if (locked || !undo.length) return;
+    const ch = undo.pop();
+    commit(ch.map(([i, b, a]) => [i, a, b]).reverse(), { undoing: true, sound: () => SND.tick() });
+  });
+  $('restartBtn').addEventListener('click', () => {
+    if (locked) return;
+    const ch = [];
+    for (let i = 0; i < N(); i++) if (stateOf(i)) ch.push([i, stateOf(i), 0]);
+    if (ch.length) commit(ch, { origin: null, sound: () => SND.unpomf() });
+  });
+  $('newBtn').addEventListener('click', () => { closeWin(); start(true); });
+
+  /* ---------- pointer input ----------
+     Tap: lantern. Long-press (touch or mouse): dot, then drag to dot more squares.
+     Right-click: handled only by "contextmenu", so it toggles exactly once. */
+  let press = null, lastPointer = 'mouse';
+  const svg = $('board');
+  svg.addEventListener('pointerdown', (e) => {
+    lastPointer = e.pointerType;
+    if (e.button !== 0 || !e.isPrimary || locked) return;
+    const i = board.cellAt(e.clientX, e.clientY);
+    if (i < 0 || p.cells[i] !== Akari.WHITE) return;
+    SND.unlock();
+    e.preventDefault();
+    try { svg.setPointerCapture(e.pointerId); } catch (_) { /* fine */ }
+    press = { i, id: e.pointerId, x: e.clientX, y: e.clientY, long: false, cancelled: false, mode: 0, batch: [], seen: new Set([i]) };
+    press.timer = setTimeout(() => {
+      if (!press || press.cancelled) return;
+      press.long = true;
+      if (board.lamps[press.i]) { press.cancelled = true; return; }   // long-press on a lantern does nothing
+      press.mode = board.dots[press.i] ? 0 : 2;
+      dotPaint(press.i);
+      if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) { /* fine */ }
+    }, LONG_MS);
+  });
+  function dotPaint(i) {
+    const b = stateOf(i);
+    if (b === 1 || b === press.mode) return;
+    setState(i, press.mode); press.batch.push([i, b, press.mode]);
+    board.update(i); SND.tick();
+  }
+  svg.addEventListener('pointermove', (e) => {
+    if (!press || e.pointerId !== press.id) return;
+    const i = board.cellAt(e.clientX, e.clientY);
+    if (press.long) {
+      if (i >= 0 && !press.seen.has(i) && p.cells[i] === Akari.WHITE) { press.seen.add(i); dotPaint(i); }
+    } else if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > board.centre(0).cell * 0.55) {
+      press.cancelled = true; clearTimeout(press.timer);
+    }
+  });
+  function endPress(e, cancel) {
+    if (!press || (e && e.pointerId !== press.id)) return;
+    clearTimeout(press.timer);
+    const pr = press; press = null;
+    if (pr.long) {
+      if (pr.batch.length) { undo.push(pr.batch); const r = board.res; persist(); refresh(); if (r.done) win(); }
+      return;
+    }
+    if (!cancel && !pr.cancelled) toggleLamp(pr.i);
+  }
+  svg.addEventListener('pointerup', (e) => endPress(e, false));
+  svg.addEventListener('pointercancel', (e) => endPress(e, true));
+  svg.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    // a touch long-press also fires contextmenu on some phones: the long-press already made the dot
+    if (lastPointer === 'touch' || lastPointer === 'pen' || press) return;
+    const i = board.cellAt(e.clientX, e.clientY);
+    if (i >= 0) { SND.unlock(); toggleDot(i); }
+  });
+
+  /* ---------- keyboard ---------- */
+  let cursor = null;
+  svg.addEventListener('focus', () => { if (cursor == null) { cursor = p.whites[0]; } board.setCursor(cursor); });
+  svg.addEventListener('blur', () => board.setCursor(null));
+  svg.addEventListener('pointerdown', () => { cursor = null; setTimeout(() => board.setCursor(null)); });
+  svg.addEventListener('keydown', (e) => {
+    const n = p.n;
+    if (cursor == null) cursor = p.whites[0];
+    const mv = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+    if (mv) {
+      e.preventDefault();
+      const r = Math.min(n - 1, Math.max(0, ((cursor / n) | 0) + mv[0])), c = Math.min(n - 1, Math.max(0, (cursor % n) + mv[1]));
+      cursor = r * n + c; board.setCursor(cursor); return;
+    }
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); SND.unlock(); toggleLamp(cursor); }
+    else if (e.key === 'd' || e.key === 'D' || e.key === '.' || e.key === 'x') { e.preventDefault(); SND.unlock(); toggleDot(cursor); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && $('how').hidden) { e.preventDefault(); $('undoBtn').click(); }
+    if (e.key === 'Escape') { if (!$('settings').hidden) closeSettings(); else if (!$('win').hidden) closeWin(); }
+  });
+
+  /* ---------- the win ---------- */
+  let winTimers = [];
+  const later = (ms, f) => winTimers.push(setTimeout(f, ms));
+  function win() {
+    if (locked || game.solved) return;
+    locked = true; game.solved = true;
+    const ms = Math.round(elapsed), prevBest = S.best[key], isBest = !prevBest || ms < prevBest;
+    if (isBest) S.best[key] = ms;
+    persist(); refresh();
+    const n = p.n, last = lastPlaced ?? p.whites.find((i) => board.lamps[i]);
+    const lr = (last / n) | 0, lc = last % n;
+    const dist = (i) => Math.hypot(((i / n) | 0) - lr, (i % n) - lc);
+    const card = () => showWin(ms, isBest, prevBest);
+    board.marks = true;
+    if (reduced) { board.joy = true; board.update(null, { instant: true }); later(350, card); return; }
+    SND.wave();
+    let maxD = 0;
+    for (const i of p.whites) {
+      const d = dist(i); maxD = Math.max(maxD, d);
+      const g = board.sq[i]; g.style.setProperty('--wd', d.toFixed(2)); g.classList.remove('waving'); g.getBoundingClientRect(); g.classList.add('waving');
+      if (board.lamps[i]) later(d * 75 + 120, () => {
+        const lg = board.lampEl[i];
+        lg.innerHTML = `<g class="inner">${Art.lantern('joy', { sw: board.sw })}</g>`;
+        board.lampState[i] = 'joy';
+        lg.classList.remove('pop', 'cheer'); lg.getBoundingClientRect(); lg.classList.add('cheer');
+        SND.twinkle();
+      });
+    }
+    const t1 = maxD * 75 + 650;
+    later(t1, () => { board.joy = true; board.update(null, { instant: true }); skyLanterns(); });
+    for (let k = 0; k < 6; k++) later(t1 + 200 + k * 360, firework);
+    later(t1 + 3000, card);
+  }
+
+  function skyLanterns() {
+    const fx = $('fx'), lamps = p.whites.filter((i) => board.lamps[i]);
+    for (let i = lamps.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [lamps[i], lamps[j]] = [lamps[j], lamps[i]]; }
+    const H = $('wrap').getBoundingClientRect().height;
+    lamps.slice(0, Math.min(9, lamps.length)).forEach((i, k) => {
+      const c = board.centre(i), d = document.createElement('div');
+      d.className = 'skylantern';
+      d.style.left = c.x + 'px'; d.style.top = (c.y - c.cell * 0.45) + 'px';
+      d.style.animationDelay = k * 140 + 'ms';
+      d.style.setProperty('--up', -(c.y + 60 + Math.random() * 40) + 'px');
+      d.style.setProperty('--dx', (Math.random() * 40 - 20).toFixed(0) + 'px');
+      const s = Math.max(26, Math.min(40, c.cell * 0.9));
+      d.style.width = d.style.height = s + 'px'; d.style.margin = `${-s / 2}px 0 0 ${-s / 2}px`;
+      d.innerHTML = `<svg viewBox="-20 -20 40 40">${Art.skyLantern(0, 0, 1)}</svg>`;
+      fx.appendChild(d);
+      setTimeout(() => d.remove(), 3600 + k * 140);
+    });
+    void H;
+  }
+  const FW = ['#ffe08a', '#ffb0c0', '#bfe8ff', '#c9f0b0'];
+  function firework() {
+    const fx = $('fx'), b = $('wrap').getBoundingClientRect();
+    const d = document.createElement('div');
+    d.className = 'firework';
+    d.style.left = (b.width * (0.15 + Math.random() * 0.7)) + 'px';
+    d.style.top = (b.height * (0.08 + Math.random() * 0.35)) + 'px';
+    const col = FW[(Math.random() * FW.length) | 0];
+    d.innerHTML = `<svg viewBox="-50 -50 100 100">${Art.firework(0, 0, 44, col, 10 + ((Math.random() * 4) | 0))}</svg>`;
+    fx.appendChild(d);
+    SND.firework();
+    setTimeout(() => d.remove(), 1200);
+  }
+
+  function showWin(ms, isBest, prevBest) {
+    $('winLantern').innerHTML = Art.lantern('joy', { sw: 0.05 });
+    $('winInfo').textContent = `${p.n}×${p.n} · ${DIFF_NAME[S.settings.diff]} · ${fmt(ms)}`;
+    $('winBest').textContent = isBest ? (prevBest ? '★ New best time!' : '★ Your first time on this board!') : 'Best ' + fmt(prevBest);
+    $('win').hidden = false;
+    $('winNext').focus();
+  }
+  function closeWin() {
+    winTimers.forEach(clearTimeout); winTimers = [];
+    $('win').hidden = true;
+  }
+  $('winAdmire').addEventListener('click', closeWin);
+  $('winNext').addEventListener('click', () => { closeWin(); start(true); });
+  $('win').addEventListener('click', (e) => { if (e.target.id === 'win') closeWin(); });
+
+  /* ---------- settings, sound, help ---------- */
+  function openSettings() { $('optMarks').checked = S.settings.marks; $('optSound').checked = S.settings.sound; $('settings').hidden = false; $('setClose').focus(); }
+  function closeSettings() { $('settings').hidden = true; lastTick = performance.now(); }
+  $('setBtn').addEventListener('click', openSettings);
+  $('setClose').addEventListener('click', closeSettings);
+  $('settings').addEventListener('click', (e) => { if (e.target.id === 'settings') closeSettings(); });
+  $('optMarks').addEventListener('change', (e) => {
+    S.settings.marks = e.target.checked; save();
+    board.marks = S.settings.marks || game.solved; board.lampState = []; board.update(null, { instant: true });
+  });
+  $('optSound').addEventListener('change', (e) => { setSound(e.target.checked); });
+  function setSound(on) { S.settings.sound = on; SND.set(on); save(); soundIcon(); if (on) { SND.unlock(); SND.tick(); } }
+  $('soundBtn').addEventListener('click', () => setSound(!S.settings.sound));
+  const openHow = () => HowTo.open(() => { S.settings.seenHow = true; save(); lastTick = performance.now(); svg.focus({ preventScroll: true }); });
+  $('helpBtn').addEventListener('click', openHow);
+  $('setHow').addEventListener('click', () => { closeSettings(); openHow(); });
+
+  /* ---------- decorations ---------- */
+  function decorate() {
+    $('logo').innerHTML = Art.lantern('lit', { sw: 0.055 });
+    const w = Math.max(document.documentElement.clientWidth, 320), L = $('lights');
+    L.setAttribute('viewBox', `0 0 ${w} 34`);
+    L.innerHTML = Art.lightString(-10, 2, w + 10, 2, { sag: 6, gap: 26, r: 3.2 });
+    L.querySelectorAll('circle').forEach((c, k) => { if (k % 2) { c.classList.add('bulb'); c.style.animationDelay = (k * 0.37 % 2.8).toFixed(2) + 's'; } });
+  }
+  window.addEventListener('resize', decorate);
+
+  decorate();
+  start(false);
+  if (!S.settings.seenHow) openHow();
+})();
