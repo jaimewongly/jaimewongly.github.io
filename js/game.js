@@ -351,6 +351,8 @@
   function makeAudio() {
     if (actx) { try { actx.close(); } catch (e) { /* ignore */ } }
     actx = new (window.AudioContext || window.webkitAudioContext)();
+    // the master volume, compressor and limiter that every sound plays through
+    actx.__out = actx.createGain(); actx.__out.gain.value = VOLUME; outChain(actx, actx.__out);
     const b = actx.createBuffer(1, 1, 22050), src = actx.createBufferSource();
     src.buffer = b; src.connect(actx.destination); src.start(0);
     audioStale = false;
