@@ -56,10 +56,10 @@ class ShopScene extends Phaser.Scene {
     const g = this.add.graphics();
     drawCard(g, x, y, w, h, { fill: done ? '#effaf4' : THEME.card, edge: done ? THEME.mint : THEME.cardEdge });
     g.fillStyle(0xfff1e0).fillCircle(x + 62, y + 70, 48);
-    this.add.image(x + 62, y + 70, 'icon-' + u.id).setDisplaySize(100, 100);
+    const icon = this.add.image(x + 62, y + 70, 'icon-' + u.id).setDisplaySize(100, 100);
     const name = addText(this, x + 124, y + 16, u.name, 27, THEME.ink, { fontStyle: '600' });
     const desc = addText(this, x + 124, y + 52, u.desc[Math.min(lvl, max - 1)], 19, THEME.inkSoft, { wordWrap: { width: w - 140 }, padding: { bottom: 4 } });
-    this.cards.add([g, name, desc]);
+    this.cards.add([g, icon, name, desc]);   // everything on a card lives in the container, so a tab switch clears it all
     if (max > 1) {
       for (let i = 0; i < max; i++) {
         g.fillStyle(i < lvl ? hex(THEME.mint) : 0xeadccc).fillCircle(x + 34 + i * 26, y + h - 36, 9);
