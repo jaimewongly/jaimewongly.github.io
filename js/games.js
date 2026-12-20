@@ -334,6 +334,11 @@ window.ARCADE_GAMES = [
     id: "sparkle-swap", name: "💎 Sparkle Swap", url: "/sparkle-swap/", art: "gems",
     blurb: "Swap sparkly gems into rows of three.", color: "#e6d8fb", tags: ["puzzle", "cozy"], soon: true,
   },
+  {
+    // the classic card game with cute cards; working name
+    id: "spider-solitaire", name: "🃏 Spider Solitaire", url: "/spider-solitaire/", art: "cards",
+    blurb: "Build pretty card runs from King to Ace.", color: "#d9e6f6", tags: ["puzzle", "cozy"], soon: true,
+  },
 ];
 
 // Sort the shelf by ARCADE_ORDER (coming-soon games last). Array sort is stable, so ties keep written order.

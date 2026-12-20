@@ -255,5 +255,30 @@ window.ARCADE_ART = (function () {
     ${[[24, 70, .8], [188, 14, .6], [190, 100, .8]].map(([x, y, k]) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 -10 Q1.5 -1.5 10 0 Q1.5 1.5 0 10 Q-1.5 1.5 -10 0 Q-1.5 -1.5 0 -10 Z" fill="#ffe08a" ${line} stroke-width="1.6"/>`).join("")}
   </svg>`;
 
-  return { cabinet, sunmoon, fish, stars, lantern, tents, starbattle, dressup, kitchen, chess, tiles, gems };
+  // Spider Solitaire: a fan of cute cards (King down to Ace) and a little smiling spider on its thread.
+  const SUIT = {
+    spade: "M0 -7 C-3 -3 -7 -1 -7 2.5 C-7 5.5 -3 6.5 -1 4 L-2 8 H2 L1 4 C3 6.5 7 5.5 7 2.5 C7 -1 3 -3 0 -7 Z",
+    heart: "M0 7 C-4 3.5 -7 1 -7 -2 C-7 -5 -4 -7 -2 -6 C-1 -5.6 -0.4 -4.8 0 -4 C0.4 -4.8 1 -5.6 2 -6 C4 -7 7 -5 7 -2 C7 1 4 3.5 0 7 Z",
+  };
+  const card = (rot, rank, suit, col) => `<g transform="rotate(${rot} 110 128)">
+      <rect x="92" y="34" width="36" height="52" rx="5" fill="#fffdf8" ${line} stroke-width="2.2"/>
+      <text x="97" y="47" font-family="ui-rounded, 'Nunito', sans-serif" font-weight="800" font-size="11" fill="${col}">${rank}</text>
+      <path transform="translate(110 64) scale(1.15)" d="${SUIT[suit]}" fill="${col}"/></g>`;
+  const cards = `
+  <svg viewBox="0 0 200 120" aria-hidden="true">
+    <rect width="200" height="120" fill="#e3ecf8"/>
+    <rect y="96" width="200" height="24" fill="#bfd9c2"/>
+    <line x1="0" y1="96" x2="200" y2="96" ${line} stroke-width="2"/>
+    ${card(-24, "K", "spade", "#7a6bc4")}${card(-8, "Q", "heart", "#ff7f9c")}${card(8, "J", "spade", "#7a6bc4")}${card(24, "A", "heart", "#ff7f9c")}
+    <path d="M172 0 V40" ${line} stroke-width="1.2"/>
+    <g transform="translate(172 48)">
+      <path d="M-8 -4 l-6 -4 M-8 0 h-8 M-8 4 l-6 4 M8 -4 l6 -4 M8 0 h8 M8 4 l6 4" ${line} stroke-width="1.8" fill="none"/>
+      <circle r="9" fill="#8b7bd6" ${line} stroke-width="2.2"/>
+      <circle cx="-3" cy="-1" r="1.5" fill="#fffdf8"/><circle cx="3" cy="-1" r="1.5" fill="#fffdf8"/>
+      <ellipse cx="-5.4" cy="3" rx="1.8" ry="1.1" fill="#ffb8c8"/><ellipse cx="5.4" cy="3" rx="1.8" ry="1.1" fill="#ffb8c8"/>
+      <path d="M-1.4 2.6 q1.4 1.6 2.8 0" fill="none" stroke="#fffdf8" stroke-width="1.2" stroke-linecap="round"/>
+    </g>
+  </svg>`;
+
+  return { cabinet, sunmoon, fish, stars, lantern, tents, starbattle, dressup, kitchen, chess, tiles, gems, cards };
 })();
