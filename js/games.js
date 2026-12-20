@@ -119,7 +119,7 @@ window.ARCADE_GAMES = [
     blurb: "Islands-and-pools logic puzzles.", color: "#9fdad0", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("little-lagoons-v1") || {};
-      const n = s.size(d.solved);
+      const n = s.size(d.solved) + s.vals(d.endless).reduce((a, e) => a + (e && Number(e.n) > 0 ? Number(e.n) : 0), 0); // Endless lagoons count too
       return { stats: [n && `${n} solved`], cont: s.size(d.prog) > 0 };
     },
   },
