@@ -13,43 +13,44 @@
 (function () {
   "use strict";
 
-  // The pictures are drawn in js/stickers.js (sticker style); here are the names and tile colours.
+  // The pictures are drawn in js/stickers.js; here are the names and tile colours.
+  // Fish tiles go from pale shallows to deep ocean, one smooth step per level.
   const FISH = [
-    { name: "Tiny Fry", bg: "#e6f8fb" },
-    { name: "Guppy", bg: "#d3f1f7" },
-    { name: "Neon Tetra", bg: "#bde9f4" },
-    { name: "Goldfish", bg: "#a6dfef" },
-    { name: "Clownfish", bg: "#8fd4ea" },
-    { name: "Blue Tang", bg: "#7ac6e6" },
-    { name: "Pufferfish", bg: "#70b9e3" },
-    { name: "Angelfish", bg: "#7da5e4" },
-    { name: "Koi", bg: "#8b93de" },
-    { name: "Betta", bg: "#a184d8" },
-    { name: "Rainbow Fish", bg: "linear-gradient(135deg,#ffd1e8 0%,#ffe9a8 30%,#c8f5c8 55%,#b8e4ff 78%,#dcc8ff 100%)" },
-    { name: "Golden Koi", bg: "linear-gradient(135deg,#ffe8a3,#ffc96b)" },
-    { name: "Royal Fish", bg: "linear-gradient(135deg,#ffc2e2,#c9b5ff)" },
-    { name: "Starlight Fish", bg: "linear-gradient(135deg,#5a5fc4,#a77fe0)" },
+    { name: "Tiny Fry", bg: "hsl(188 62% 94%)" },
+    { name: "Guppy", bg: "hsl(191 61% 90%)" },
+    { name: "Neon Tetra", bg: "hsl(194 60% 86%)" },
+    { name: "Goldfish", bg: "hsl(197 59% 82%)" },
+    { name: "Clownfish", bg: "hsl(200 58% 79%)" },
+    { name: "Blue Tang", bg: "hsl(203 57% 75%)" },
+    { name: "Pufferfish", bg: "hsl(206 56% 71%)" },
+    { name: "Sunfish", bg: "hsl(210 56% 67%)" },
+    { name: "Koi", bg: "hsl(213 55% 63%)" },
+    { name: "Betta", bg: "hsl(216 54% 59%)" },
+    { name: "Rainbow Fish", bg: "hsl(219 53% 56%)" },
+    { name: "Golden Koi", bg: "hsl(222 52% 52%)" },
+    { name: "Royal Fish", bg: "hsl(225 51% 48%)" },
+    { name: "Starlight Fish", bg: "hsl(228 50% 44%)" },
   ];
   const CAKES = [
-    { name: "Plain Muffin", bg: "#fff6ea" },
-    { name: "Vanilla Swirl", bg: "#fff0de" },
-    { name: "Strawberry Swirl", bg: "#ffe9ec" },
-    { name: "Sprinkle Swirl", bg: "#ffe0e8" },
-    { name: "Cherry Top", bg: "#ffd8e2" },
-    { name: "Chocolate Drip", bg: "#fbcfd9" },
-    { name: "Mint Choc Chip", bg: "#e6d8f7" },
-    { name: "Lemon Star", bg: "#dcd6f9" },
-    { name: "Blueberry Dream", bg: "#cfe2fb" },
-    { name: "Rainbow Swirl", bg: "#c9f0e2" },
-    { name: "Birthday Cupcake", bg: "linear-gradient(135deg,#ffd1e8 0%,#ffe9a8 30%,#c8f5c8 55%,#b8e4ff 78%,#dcc8ff 100%)" },
-    { name: "Royal Cupcake", bg: "linear-gradient(135deg,#ffe8a3,#ffc96b)" },
-    { name: "Galaxy Cupcake", bg: "linear-gradient(135deg,#ffc2e2,#c9b5ff)" },
-    { name: "Unicorn Cupcake", bg: "linear-gradient(135deg,#c9efff,#ffd6ec)" },
+    { name: "Plain Muffin", bg: "#fff7ec" },
+    { name: "Vanilla Swirl", bg: "#fff1e2" },
+    { name: "Strawberry Swirl", bg: "#ffebee" },
+    { name: "Sprinkle Swirl", bg: "#ffe3ea" },
+    { name: "Cherry Top", bg: "#ffdbe4" },
+    { name: "Chocolate Swirl", bg: "#fbd3dc" },
+    { name: "Mint Choc Chip", bg: "#ecdff9" },
+    { name: "Lemon Star", bg: "#e2dcfa" },
+    { name: "Blueberry Dream", bg: "#d6e7fc" },
+    { name: "Rainbow Swirl", bg: "#d2f2e6" },
+    { name: "Birthday Cupcake", bg: "#fff3c4" },
+    { name: "Royal Cupcake", bg: "#ffe7a6" },
+    { name: "Galaxy Cupcake", bg: "#efe3ff" },
+    { name: "Unicorn Cupcake", bg: "#e3f4ff" },
   ];
 
   // ---------- build themes ----------
   function build(defs, draw) {
-    return defs.map((d, i) => ({ name: d.name, bg: d.bg, art: draw[i]() }));
+    return defs.map((d, i) => { const art = draw[i](); return { name: d.name, bg: d.bg, art, mini: window.FF_STICKERS.mini(art) }; });
   }
 
   const THEMES = {

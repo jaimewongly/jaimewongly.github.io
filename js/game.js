@@ -209,7 +209,7 @@
     let h = "";
     for (let l = 1; l <= n; l++) {
       const info = tileFor(theme(), l);
-      if (l <= found()) h += `<div class="mini${l === fresh ? " fresh" : ""}" style="background:${info.bg}" title="${info.name} (${2 ** l})"><img src="${info.art}" alt="${info.name}"${info.hue ? ` style="filter:hue-rotate(${info.hue}deg)"` : ""}></div>`;
+      if (l <= found()) h += `<div class="mini${l === fresh ? " fresh" : ""}" style="background:${info.bg}" title="${info.name} (${2 ** l})"><img src="${info.mini || info.art}" alt="${info.name}"${info.hue ? ` style="filter:hue-rotate(${info.hue}deg)"` : ""}></div>`;
       else h += `<div class="mini locked" title="Not found yet (${2 ** l})"><span>?</span></div>`;
     }
     collEl.innerHTML = h;
@@ -305,7 +305,8 @@
       b.classList.toggle("on", on);
       b.setAttribute("aria-checked", on);
       const img = b.querySelector("img");
-      img.src = THEMES[b.dataset.theme].tiles[3].art;
+      const t = THEMES[b.dataset.theme].tiles[3];
+      img.src = t.mini || t.art; // a thin-outline mini of the level-4 tile
     }
   }
   function renderSound() {
