@@ -583,18 +583,18 @@
     const g = c.getContext("2d");
     for (let y = 0; y < ROWS; y++)
       for (let x = 0; x < COLS; x++) {
-        g.fillStyle = (x + y) % 2 ? "#86b965" : "#90c26f";
+        g.fillStyle = (x + y) % 2 ? "#aedc94" : "#b6e29c";
         g.fillRect(Math.floor(x * cell), Math.floor(y * cell), Math.ceil(cell) + 1, Math.ceil(cell) + 1);
       }
     // A few little flowers and grass tufts, always in the same places.
     let seed = 7;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    const petals = ["#ffffff", "#ffd0dc", "#fff2a8", "#d9ccff"];
+    const petals = ["#ffffff", "#ffb3c9", "#ffe27f", "#cdbbff"];
     for (let i = 0; i < 16; i++) {
       const x = (Math.floor(rnd() * COLS) + 0.25 + rnd() * 0.5) * cell;
       const y = (Math.floor(rnd() * ROWS) + 0.25 + rnd() * 0.5) * cell;
       if (i % 2) {
-        g.strokeStyle = "rgba(60, 110, 40, 0.35)";
+        g.strokeStyle = "rgba(90, 130, 70, 0.32)";
         g.lineWidth = cell * 0.06;
         g.lineCap = "round";
         for (const dx of [-0.12, 0, 0.12]) {
@@ -606,15 +606,13 @@
         continue;
       }
       const r = cell * 0.08;
-      g.fillStyle = petals[i % petals.length];
-      g.globalAlpha = 0.8;
+      g.fillStyle = petals[(i / 2) % petals.length];
       for (let p = 0; p < 5; p++) {
         const a = (p / 5) * Math.PI * 2;
         g.beginPath();
         g.arc(x + Math.cos(a) * r * 1.4, y + Math.sin(a) * r * 1.4, r, 0, Math.PI * 2);
         g.fill();
       }
-      g.globalAlpha = 1;
       g.fillStyle = "#ffc23f";
       g.beginPath();
       g.arc(x, y, r * 0.9, 0, Math.PI * 2);
@@ -667,73 +665,75 @@
     return pts;
   }
 
-  const GHOST = { body: "#f4f7ef", edge: "#b8c7b0", shine: "#ffffff", spot: "#dfe7da" };
+  const GHOST = { body: "#f7f4ee", edge: "#b8a690", shine: "#ffffff", spot: "#e6dfd3" };
 
   // ---------- snake skins ----------
   // at(fromHead) gives the colours at a spot along the body (0 = head, 1 = next square...).
-  const flat = (body, edge, shine, spot) => {
-    const c = { body, edge, shine, spot };
+  // Every snake shares the house outline: one warm brown for beads, head and eyes.
+  const OUTLINE = "#7a4e32";
+  const flat = (body, shine, spot) => {
+    const c = { body, edge: OUTLINE, shine, spot };
     return () => c;
   };
   const hsl = (h, s, l) => "hsl(" + Math.round(((h % 360) + 360) % 360) + "," + s + "%," + l + "%)";
   const RAINBOW_BEADS = [
-    { body: "#ff5a5a", edge: "#a82a2a", shine: "#ffb3b3", spot: null },
-    { body: "#ff9a3c", edge: "#a85a10", shine: "#ffd3a6", spot: null },
-    { body: "#ffd93d", edge: "#9a7600", shine: "#fff3ad", spot: null },
-    { body: "#5fd068", edge: "#23802c", shine: "#bdf3c1", spot: null },
-    { body: "#4fa3ff", edge: "#1d5aa8", shine: "#b6d9ff", spot: null },
-    { body: "#a871f0", edge: "#5a2a9a", shine: "#dcc6ff", spot: null },
+    { body: "#ff9e98", edge: OUTLINE, shine: "#ffd9d6", spot: null },
+    { body: "#ffbf86", edge: OUTLINE, shine: "#ffe6cf", spot: null },
+    { body: "#ffdf7c", edge: OUTLINE, shine: "#fff5cc", spot: null },
+    { body: "#a3d98c", edge: OUTLINE, shine: "#dcf2d1", spot: null },
+    { body: "#97c7f8", edge: OUTLINE, shine: "#d8eafd", spot: null },
+    { body: "#c1a5f0", edge: OUTLINE, shine: "#e7dcfa", spot: null },
   ];
   const SKINS = [
     {
       id: "leafy", name: "Leafy",
-      at: flat("#6cc24a", "#2f6b22", "#a7e07e", "#4f9e35"),
-      pupil: "#2b2a33", lid: "#2f4a22", cheek: "rgba(255, 140, 160, 0.75)",
+      at: flat("#9bd27f", "#d4efc4", "#82bd66"),
+      pupil: "#3b3a3f", lid: "#5f7f4f", cheek: "rgba(255, 160, 175, 0.8)",
     },
     {
       id: "blueberry", name: "Blueberry",
-      at: flat("#5aa8ef", "#1d4c86", "#b6ddff", "#3a83d2"),
-      pupil: "#1a2850", lid: "#1d4c86", cheek: "rgba(255, 150, 195, 0.85)",
+      at: flat("#98c4f1", "#d9eafc", "#7fb0e6"),
+      pupil: "#2c3a5e", lid: "#4f7aab", cheek: "rgba(255, 165, 200, 0.85)",
     },
     {
       id: "rainbow", name: "Rainbow",
       // Colours flow gently down the body.
       at: (d) => {
         const h = d * 28 - now * 0.06;
-        return { body: hsl(h, 85, 62), edge: hsl(h, 65, 33), shine: hsl(h, 95, 85), spot: "rgba(255, 255, 255, 0.6)" };
+        return { body: hsl(h, 80, 78), edge: OUTLINE, shine: hsl(h, 90, 92), spot: "rgba(255, 255, 255, 0.6)" };
       },
-      pupil: "#2b2a33", lid: "#5a3a7a", cheek: "rgba(255, 120, 170, 0.8)",
+      pupil: "#2b2a33", lid: "#8a5a7a", cheek: "rgba(255, 120, 170, 0.8)",
       // As classic beads, each bead is one solid colour that stays put:
       // red, orange, yellow, green, blue, purple, then round again.
       bead: (i) => RAINBOW_BEADS[(i - 1 + RAINBOW_BEADS.length * 100) % RAINBOW_BEADS.length],
-      beadHead: { body: "#ff8fc8", edge: "#a8326e", shine: "#ffd3ea" },
+      beadHead: { body: "#ffb0d8", edge: OUTLINE, shine: "#ffe3f1" },
     },
     {
       id: "bubblegum", name: "Bubblegum",
-      at: flat("#ff9fcb", "#b0477c", "#ffdcec", "#ff79b4"),
-      pupil: "#4a1f3a", lid: "#8a2c5e", cheek: "rgba(255, 90, 140, 0.7)", lashes: "#6a2450",
+      at: flat("#ffb6d7", "#ffe7f2", "#ff9cc8"),
+      pupil: "#4a1f3a", lid: "#9a4f78", cheek: "rgba(255, 120, 165, 0.7)", lashes: OUTLINE,
     },
     {
       id: "golden", name: "Golden",
-      at: flat("#ffc63a", "#946000", "#fff3ad", "#eb9b16"),
-      pupil: "#4a2e00", lid: "#7a4e00", cheek: "rgba(255, 130, 110, 0.75)",
+      at: flat("#ffd975", "#fff4c8", "#f2c65a"),
+      pupil: "#4a2e00", lid: "#8a6620", cheek: "rgba(255, 150, 130, 0.75)",
       stars: { color: "#ffffff", every: 3 },
     },
     {
       id: "galaxy", name: "Galaxy",
-      at: flat("#3d2d7c", "#120b36", "#7d68d8", null),
-      pupil: "#120b36", lid: "#c9bcff", cheek: "rgba(255, 120, 210, 0.75)", glint: "#ffe680",
+      at: flat("#7f72c4", "#b3a9ec", null),
+      pupil: "#1d1640", lid: "#e2dbff", cheek: "rgba(255, 120, 210, 0.75)", glint: "#ffe680",
       stars: { color: "#fff6c2", every: 1 },
     },
     {
       id: "candy", name: "Candy Stripe",
-      // Red and white bands, like a candy cane.
+      // Pink and white bands, like a candy cane.
       at: (d) =>
         Math.floor(d + 0.01) % 2
-          ? { body: "#fff5f3", edge: "#a8243c", shine: "#ffffff", spot: null }
-          : { body: "#ff5468", edge: "#a8243c", shine: "#ff8a98", spot: null },
-      head: { body: "#fff5f3", edge: "#a8243c", shine: "#ffffff" },
-      pupil: "#3a1420", lid: "#a8243c", cheek: "rgba(255, 84, 104, 0.7)",
+          ? { body: "#fff8f4", edge: OUTLINE, shine: "#ffffff", spot: null }
+          : { body: "#ffa3b0", edge: OUTLINE, shine: "#ffd0d7", spot: null },
+      head: { body: "#fff8f4", edge: OUTLINE, shine: "#ffffff" },
+      pupil: "#3a1420", lid: "#c86a78", cheek: "rgba(255, 120, 140, 0.7)",
     },
   ];
   let skin = SKINS.find((k) => k.id === store.get("skin", "leafy")) || SKINS[0];

@@ -28,8 +28,10 @@ your old high score carries over into Garden.
 
 Pick how your snake looks on the menu or the game-over card (your choice is remembered):
 **Leafy** (the classic green), **Blueberry**, **Rainbow** (colours flow down the body),
-**Bubblegum** (with eyelashes), **Golden** (with sparkles), **Galaxy** (dark purple with
+**Bubblegum** (with eyelashes), **Golden** (with sparkles), **Galaxy** (soft purple with
 twinkling stars) and **Candy Stripe**. Each one has its own matching head, eyes and cheeks.
+They're all soft pastels with one warm brown outline, on a sage garden inside a wooden fence,
+to match the cute flat style of my other games.
 
 You can also switch the body between **Classic beads** (the default) and **Smooth** (one round, bendy snake).
 Classic beads is a chain of separate little circles like my original version, where every snack pops another

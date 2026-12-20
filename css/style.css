@@ -6,7 +6,7 @@
   --accent: #ff7f6b;
   --accent-dark: #e35d4a;
   --card: rgba(255, 255, 255, 0.82);
-  --frame: #496735;
+  --frame: #d9b48c;
 }
 @media (pointer: coarse) {
   :root { --board: max(250px, min(94vw, 580px, calc(100svh - 330px))); }
@@ -70,8 +70,8 @@ a { color: #3f8a2a; font-weight: 600; }
   width: var(--board);
   height: var(--board);
   border-radius: 18px;
-  background: #88b868;
-  box-shadow: 0 0 0 5px var(--frame), 0 8px 0 5px #3a5429, 0 14px 24px rgba(60, 74, 42, 0.25);
+  background: #b2df98;
+  box-shadow: 0 0 0 8px var(--frame), 0 8px 0 8px #b78a5c, 0 14px 24px rgba(122, 78, 50, 0.22);
   overflow: hidden;
   touch-action: none;
   user-select: none;
@@ -79,7 +79,7 @@ a { color: #3f8a2a; font-weight: 600; }
 }
 /* fenced modes get a wooden fence, wrap-around a soft open hedge */
 body[data-mode="wrap"] .board {
-  box-shadow: 0 0 0 5px #a8d98a, 0 8px 0 5px #86b965, 0 14px 24px rgba(60, 74, 42, 0.2);
+  box-shadow: 0 0 0 8px #cbe8b6, 0 8px 0 8px #a3d389, 0 14px 24px rgba(60, 74, 42, 0.18);
 }
 .board.shake { animation: shake 0.35s; }
 @keyframes shake {
@@ -229,7 +229,7 @@ canvas { display: block; width: 100%; height: 100%; }
 @media (prefers-reduced-motion: reduce) {
   .hint, .card, .overlay, /* fenced modes get a wooden fence, wrap-around a soft open hedge */
 body[data-mode="wrap"] .board {
-  box-shadow: 0 0 0 5px #a8d98a, 0 8px 0 5px #86b965, 0 14px 24px rgba(60, 74, 42, 0.2);
+  box-shadow: 0 0 0 8px #cbe8b6, 0 8px 0 8px #a3d389, 0 14px 24px rgba(60, 74, 42, 0.18);
 }
 .board.shake { animation: none; }
 }
@@ -256,7 +256,7 @@ body[data-mode="wrap"] .board {
 .skin {
   width: 42px; height: 42px; padding: 0; cursor: pointer;
   border: 2px solid #e6e1cf; border-radius: 12px;
-  background: #8fc06e;
+  background: #b2df98;
   overflow: hidden;
   transition: transform 0.1s, border-color 0.15s;
 }
