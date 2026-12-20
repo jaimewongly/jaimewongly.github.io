@@ -153,13 +153,13 @@
     { id: "perch", name: "Yellow Perch", rarity: 0, cm: [15, 30], note: "Wears stripes like a tiger in a sunhat." },
     { id: "boot", name: "Old Boot", rarity: 0, cm: [26, 30], note: "Somebody's lost boot. Still a bit soggy.", junk: true },
     { id: "bass", name: "Largemouth Bass", rarity: 1, cm: [25, 55], note: "That big grin means it found a snack." },
-    { id: "catfish", name: "Catfish", rarity: 1, cm: [30, 70], note: "Feels around the lakebed with its whiskers." },
-    { id: "trout", name: "Rainbow Trout", rarity: 1, cm: [25, 60], note: "A pink stripe from nose to tail." },
-    { id: "walleye", name: "Walleye", rarity: 2, cm: [30, 70], note: "Big glassy eyes for seeing in the dark." },
-    { id: "pike", name: "Northern Pike", rarity: 2, cm: [50, 110], note: "Long, speedy, and very proud of its snout." },
-    { id: "golden", name: "Golden Trout", rarity: 2, cm: [20, 45], note: "Lives in cold mountain streams. Sparkly!" },
+    { id: "catfish", name: "Catfish", rarity: 1, cm: [30, 70], note: "Feels around the lakebed with its whiskers.", best: "night" },
+    { id: "trout", name: "Rainbow Trout", rarity: 1, cm: [25, 60], note: "A pink stripe from nose to tail.", best: "dawn" },
+    { id: "walleye", name: "Walleye", rarity: 2, cm: [30, 70], note: "Big glassy eyes for seeing in the dark.", best: "dusk" },
+    { id: "pike", name: "Northern Pike", rarity: 2, cm: [50, 110], note: "Long, speedy, and very proud of its snout.", best: "dusk" },
+    { id: "golden", name: "Golden Trout", rarity: 2, cm: [20, 45], note: "Lives in cold mountain streams. Sparkly!", best: "dawn" },
     { id: "sturgeon", name: "Lake Sturgeon", rarity: 3, cm: [90, 180], note: "An old soul. Its family is older than dinosaurs." },
-    { id: "oarfish", name: "Oarfish", rarity: 3, cm: [250, 600], note: "A ribbon from the deep with a bright red crest." },
+    { id: "oarfish", name: "Oarfish", rarity: 3, cm: [250, 600], note: "A ribbon from the deep with a bright red crest. Only rises at night.", best: "night", only: "night" },
   ];
   const RARITY = [
     { name: "Common", col: "#9fcf9a" }, { name: "Uncommon", col: "#8fc2ee" },
@@ -277,5 +277,28 @@
     return svg(P(`M13 6 L13 1 C13 0 17 0 17 1 L17 6 Z`, "#fffaf0", 2) + i.g + sparkle(10, 13, 2.6), 30, 40, i.defs);
   }
 
-  window.LGF_ART = { fish, SPECIES, RARITY, dog, DOGS, boat, bobber, O, CH, sparkle, svg, P, D, L, dot, ell, inside };
+  // ---------------- treats and tank decorations (100 x 100, sitting on y 96) ----------------
+  const bone = () => svg(P(`M30 44 C26 36 14 38 15 46 C10 48 10 56 16 58 C16 66 28 66 30 58 L70 58 C72 66 84 66 84 58 C90 56 90 48 85 46 C86 38 74 36 70 44 Z`, "#fff3dc", 4.4) +
+    L(`M34 51 L66 51`, 2.4, "#ead3ad"), 100, 100);
+  const DECOR = {
+    // a pink branching coral with pale dots
+    coral: () => { const b = `M40 96 C41 84 33 76 27 66 C23 59 28 53 33 58 C37 63 41 69 45 71 C43 60 41 46 47 39 C52 34 58 39 56 47 C54 57 54 65 56 71 C60 65 64 58 70 54 C76 50 81 56 77 62 C71 72 62 82 62 96 Z`;
+      const i = inside(b, "#ff9fb2", [[31, 61], [50, 46], [73, 58], [44, 82], [57, 86], [50, 62]].map(([x, y]) => dot(x, y, 2.2, "#ffd0da")).join(""));
+      return svg(i.g, 100, 100, i.defs); },
+    // a sandcastle with three towers, an arched door and a pink flag
+    castle: () => { const b = `M22 96 L22 50 L20 50 L20 40 L27 40 L27 45 L32 45 L32 40 L38 40 L38 34 L36 34 L36 24 L43 24 L43 29 L47 29 L47 24 L53 24 L53 29 L57 29 L57 24 L64 24 L64 34 L62 34 L62 40 L68 40 L68 45 L73 45 L73 40 L80 40 L80 50 L78 50 L78 96 Z`;
+      const i = inside(b, "#f4d79c", D(`M0 50 L100 50 L100 54 L0 54 Z M38 34 L62 34 L62 38 L38 38 Z`, "#e6c07e") + D(`M10 84 L100 84 L100 100 L10 100 Z`, "#e9c88a"));
+      return svg(P(`M50 24 L50 8`, "none", 2.6) + P(`M50 8 L63 12.5 L50 17 Z`, "#ff9fb6", 2.4) + i.g + P(`M43 96 L43 74 C43 66 57 66 57 74 L57 96 Z`, "#9a6b4a", 2.8) +
+        P(`M27 62 C27 58 33 58 33 62 L33 68 L27 68 Z M67 62 C67 58 73 58 73 62 L73 68 L67 68 Z M47 44 C47 40 53 40 53 44 L53 50 L47 50 Z`, "#7fc5da", 2.4), 100, 100, i.defs); },
+    // a treasure chest, lid open a crack with gold showing
+    chest: () => { const box = `M18 60 L82 60 L82 92 C82 94.5 80.5 96 78 96 L22 96 C19.5 96 18 94.5 18 92 Z`, lid = `M17 60 L17 50 C17 36 30 30 50 30 C70 30 83 36 83 50 L83 60 Z`;
+      const bi = inside(box, "#c98d5c", D(`M44 60 L56 60 L56 96 L44 96 Z`, "#ffd45e") + L(`M18 76 L44 76 M56 76 L82 76`, 2, "#a8714a")), li = inside(lid, "#d49a68", D(`M44 20 L56 20 L56 60 L44 60 Z`, "#ffd45e"));
+      return svg(P(`M24 60 C28 54 36 52 42 55 C46 51 54 51 58 55 C64 52 72 54 76 60 Z`, "#ffd45e", 2.6) + bi.g + li.g + P(`M45 64 L55 64 L55 74 C55 77 45 77 45 74 Z`, "#fff3c0", 2.4) + dot(50, 69, 1.6) + sparkle(30, 46, 4) + sparkle(74, 42, 3), 100, 100, bi.defs + li.defs); },
+    // a brass diver's helmet with a round window and bolts
+    helmet: () => { const h = `M22 96 L22 62 C22 42 34 30 50 30 C66 30 78 42 78 62 L78 96 Z`;
+      const i = inside(h, "#e9b55a", D(`M10 84 L90 84 L90 100 L10 100 Z`, "#cf9a45") + D(`M30 34 C36 32 40 36 38 44 C36 52 30 56 26 54 Z`, "#f6cf7e"));
+      return svg(i.g + P(`M36 60 C36 51 42 46 50 46 C58 46 64 51 64 60 C64 69 58 74 50 74 C42 74 36 69 36 60 Z`, "#9fdcea", 3.2) + L(`M42 54 L46 51`, 2.4, "#e8f8fc") +
+        [[30, 90], [42, 90], [58, 90], [70, 90]].map(([x, y]) => dot(x, y, 2.2, "#a8752f")).join(""), 100, 100, i.defs); },
+  };
+  window.LGF_ART = { fish, SPECIES, RARITY, dog, DOGS, boat, bobber, bone, DECOR, O, CH, sparkle, svg, P, D, L, dot, ell, inside };
 })();

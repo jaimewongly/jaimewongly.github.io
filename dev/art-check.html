@@ -7,5 +7,5 @@ const A = LGF_ART, add = (url, label, w) => { const d = document.createElement("
 const z = +(new URLSearchParams(location.search).get("z") || 1);
 for (const s of A.SPECIES) { const u = A.fish[s.id](); add(u, s.name, (s.id === "oarfish" ? 420 : s.id === "sturgeon" ? 300 : s.id === "pike" ? 280 : 200) * z); }
 for (const d of A.DOGS) for (const p of ["sit", "happy", "sad"]) add(A.dog[d.id](p), d.name + " " + p, 200 * z);
-add(A.boat(), "boat", 400 * z); add(A.bobber(), "bobber", 60 * z);
+add(A.boat(), "boat", 400 * z); add(A.bone(), "bone", 100 * z); for (const k in A.DECOR) add(A.DECOR[k](), k, 160 * z); add(A.bobber(), "bobber", 60 * z);
 </script></body></html>

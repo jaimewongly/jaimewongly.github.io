@@ -37,6 +37,14 @@ Keys: Space / Enter to cast, hook and reel · T fish tank · P swap pet · M sou
 Common: Minnow, Bluegill, Yellow Perch (and the Old Boot) · Uncommon: Largemouth Bass, Catfish, Rainbow Trout ·
 Rare: Walleye, Northern Pike, Golden Trout · Legendary: Lake Sturgeon, Oarfish.
 
+## Day, night and requests
+
+- The lake's clock moves on every few casts: dawn, day, dusk and night. Trout like dawn, Walleye and Pike like
+  dusk, Catfish like the night, and the Oarfish only rises after dark. The Fishdex shows each fish's best time.
+- Now and then your dog's bubble shows a fish: catch that one for a **treat bone**.
+- Spend bones on **tank decorations** (a treasure chest, a sandcastle, a bubbling diver's helmet). Coral unlocks
+  once you've caught 3 kinds.
+
 ## Made with
 
 - `js/art.js`: the fish, dogs, boat and bobber in a flat chibi style (one warm-brown outline, dot eyes, pink cheeks)

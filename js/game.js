@@ -13,7 +13,7 @@
 
   // ---------------- saved progress ----------------
   const KEY = "lets-go-fishing-v1";
-  const fresh = () => ({ dog: null, sound: true, caught: {}, total: 0, helped: false, complete: false });
+  const fresh = () => ({ dog: null, sound: true, caught: {}, total: 0, helped: false, complete: false, time: 1, casts: 0, bones: 0, decor: {}, decorOff: {}, req: null, sinceReq: 0 });
   let save = (() => { try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && typeof d.caught === "object") return Object.assign(fresh(), d); } catch (e) {} return fresh(); })();
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
   SND.on = save.sound;
@@ -26,6 +26,12 @@
   const ASPECT = { pike: 1.4, sturgeon: 1.5, oarfish: 2.1 }; // the art box is this many times wider than tall
   const SP = Object.fromEntries(A.SPECIES.map((s) => [s.id, s]));
   const dogInfo = (id) => A.DOGS.find((d) => d.id === id) || A.DOGS[0];
+  // the lake's clock moves on every few casts: dawn -> day -> dusk -> night -> dawn
+  const TIMES = ["dawn", "day", "dusk", "night"], CASTS_PER_TIME = 3;
+  const TIME_NAME = { dawn: "Dawn", day: "Daytime", dusk: "Dusk", night: "Night" };
+  const TIME_TOAST = { dawn: "The sun peeks up. Trout love the dawn!", day: "A bright, sunny day on the lake.", dusk: "Dusk. Walleye and pike come out to hunt.", night: "Night falls... something stirs in the deep." };
+  const BEST_TXT = { dawn: "Best at dawn", dusk: "Best at dusk", night: "Best at night" };
+  const timeNow = () => TIMES[((save.time | 0) % 4 + 4) % 4];
 
   function el(tag, attrs, parent) {
     const e = document.createElementNS(NS, tag);
@@ -55,8 +61,9 @@
 
     stage.setAttribute("viewBox", `0 0 ${W} ${H}`);
     stage.textContent = "";
-    el("image", { href: SC.build(W, H, sy), width: W, height: H }, stage);
+    N.bg = el("image", { href: SC.build(W, H, sy, timeNow()), width: W, height: H }, stage);
     N.amb = el("g", {}, stage);
+    N.flies = el("g", {}, stage);
     N.hooked = el("image", { opacity: 0 }, stage);
     N.under = el("path", { stroke: O, "stroke-opacity": 0.45, "stroke-width": 1.2, fill: "none" }, stage);
     N.dog = el("image", { width: ds, height: ds }, stage);
@@ -71,7 +78,9 @@
     el("path", { d: `M${-r} 0 C${-r} ${-r * 1.1} ${r} ${-r * 1.1} ${r} 0 C${r} ${r * 0.8} ${r * 0.3} ${r * 0.9} 0 ${r * 1.5} C${-r * 0.1} ${r * 0.95} ${-r} ${r * 0.8} ${-r} 0 Z`, fill: "#fff", stroke: O, "stroke-width": 3, "stroke-linejoin": "round" }, N.bubble);
     N.bubbleT = el("text", { "text-anchor": "middle", y: r * 0.42, fill: O, "font-size": r * 1.25, "font-weight": 700, "font-family": "Fredoka, sans-serif" }, N.bubble);
     N.bubbleT.textContent = "!";
-    buildAmbient();
+    N.bubbleImg = el("image", { x: -r * 0.82, y: -r * 0.78, width: r * 1.64, height: r * 1.64, opacity: 0 }, N.bubble);
+    N.hearts = el("g", {}, stage);
+    buildAmbient(); buildFlies();
     setDog(save.dog || "sheltie");
     if (state === "wait" || state === "bite" || state === "reel") { cast.x = L.minX + (L.maxX - L.minX) * cast.u; cast.hookY = hookY(cast.u); }
   }
@@ -81,6 +90,28 @@
     N.dog.setAttribute("href", dogUrl(id, pose));
     $("pet-icon").src = dogUrl(id, "happy");
   }
+
+  // fireflies over the shore at dusk and at night
+  let flies = [];
+  function buildFlies() {
+    flies = []; const t = timeNow();
+    if (t !== "dusk" && t !== "night") return;
+    for (let i = 0; i < (L.W > 700 ? 10 : 6); i++) flies.push({ node: el("circle", { r: 2.4 * Math.max(0.8, L.s), fill: "#fff3a6" }, N.flies), x: rand(0, L.W), y: rand(L.sy - 70 * L.s, L.sy - 8), ph: rand(0, 6), sp: rand(0.4, 0.9) });
+  }
+  function moveFlies(t) {
+    for (const f of flies) {
+      const x = f.x + (RM ? 0 : Math.sin(t * f.sp + f.ph) * 26), y = f.y + (RM ? 0 : Math.cos(t * f.sp * 1.3 + f.ph) * 9);
+      f.node.setAttribute("cx", x); f.node.setAttribute("cy", y); f.node.setAttribute("opacity", RM ? 0.8 : 0.35 + 0.6 * Math.abs(Math.sin(t * 1.7 + f.ph)));
+    }
+  }
+  function nextTime() {
+    save.time = ((save.time | 0) + 1) % 4; save.casts = 0; store();
+    N.bg.setAttribute("href", SC.build(L.W, L.H, L.sy, timeNow()));
+    N.flies.textContent = ""; buildFlies(); ambOpacity();
+    toast(TIME_TOAST[timeNow()]);
+    if (state === "idle") idlePanel();
+  }
+  const ambOpacity = () => { for (const a of amb) a.node.setAttribute("opacity", timeNow() === "night" ? 0.2 : 0.3); };
 
   // ---------------- ambient fish swimming in the lake ----------------
   let amb = [];
@@ -99,6 +130,7 @@
     amb = [];
     const n = L.W > 900 ? 5 : 3;
     for (let i = 0; i < n; i++) { const a = { node: el("image", { opacity: 0.3 }, N.amb) }; newAmb(a, true); amb.push(a); }
+    ambOpacity();
   }
   function moveAmbient(dt, t) {
     for (const a of amb) {
@@ -118,7 +150,28 @@
   let fleeing = null, leaping = null;
 
   function setPose(p, secs) { pose = p; poseUntil = secs ? now + secs : 0; N.dog.setAttribute("href", dogUrl(save.dog || "sheltie", p)); }
-  function bubble(txt, on) { N.bubbleT.textContent = txt; N.bubble.setAttribute("opacity", on ? 1 : 0); }
+  function bubble(txt, on) { N.bubbleT.textContent = txt; N.bubbleImg.setAttribute("opacity", 0); N.bubble.setAttribute("opacity", on ? 1 : 0); }
+  // a dog's request shows as a little fish in the speech bubble while you're between casts
+  function reqBubble() {
+    const on = state === "idle" && !!save.req;
+    if (!on) { if (N.bubbleImg.getAttribute("opacity") !== "0") { N.bubbleImg.setAttribute("opacity", 0); N.bubble.setAttribute("opacity", 0); } return; }
+    N.bubbleT.textContent = ""; N.bubbleImg.setAttribute("href", fishUrl(save.req.id)); N.bubbleImg.setAttribute("opacity", 1); N.bubble.setAttribute("opacity", 1);
+  }
+  const dogName = () => dogInfo(save.dog || "sheltie").name;
+  // after a cast: maybe the clock moves on, maybe the dog asks for a fish
+  function afterCast() {
+    if (save.req && save.req.left <= 0) save.req = null;
+    if (save.casts >= CASTS_PER_TIME) nextTime();
+    if (!save.req && save.total >= 1 && save.sinceReq >= 2 && Math.random() < 0.4) {
+      const t = timeNow(), pool = A.SPECIES.filter((x) => !x.junk && x.rarity <= 2 && (!x.only || x.only === t));
+      const w = pool.map((x) => (save.caught[x.id] ? 1 : 2.2) * (x.best === t ? 1.6 : 1) * [1.4, 1, 0.55][x.rarity]);
+      let q = Math.random() * w.reduce((a, b) => a + b, 0), pick = pool[0];
+      for (let i = 0; i < pool.length; i++) if ((q -= w[i]) <= 0) { pick = pool[i]; break; }
+      save.req = { id: pick.id, left: 7 }; save.sinceReq = 0;
+      setTimeout(() => { if (state === "idle") { toast(`${dogName()} wants a ${SP[pick.id].name}!`); SND.play("yip", save.dog); hop = 0.7; idlePanel(); } }, 1400);
+    }
+    store();
+  }
 
   // ---------------- the panel ----------------
   const act = $("act"), power = $("power"), reelEl = $("reel");
@@ -129,8 +182,13 @@
     act.classList.toggle("now", mode === "now");
   }
   function toIdle() {
+    const after = state === "result" || state === "reel" || state === "bite" || state === "wait";
     state = "idle"; holding = false; bubble("!", false);
-    panel("Ready to fish!", "Farther out = rarer fish", "Hold to cast", "");
+    if (after) afterCast();
+    idlePanel();
+  }
+  function idlePanel() {
+    panel("Ready to fish!", save.req ? `${dogName()} wants a ${SP[save.req.id].name}!` : `${TIME_NAME[timeNow()]} · farther out, rarer fish`, "Hold to cast", "");
   }
 
   // ---------------- casting ----------------
@@ -146,7 +204,7 @@
   }
   function landed() {
     SND.play("plop"); ripple(cast.x, 3);
-    state = "wait";
+    state = "wait"; save.casts++; save.sinceReq++; if (save.req) save.req.left--; store();
     const sp = pickSpecies(cast.u);
     wait.start = now; wait.bite = now + rand(2.2, 5.4); wait.ear = wait.bite - 0.85; wait.earDone = save.dog !== "papillon";
     wait.nibbles = []; const nn = Math.floor(rand(1, 3.99));
@@ -163,7 +221,9 @@
     if (save.dog === "shihpeke") { w[2] *= 1.45; w[3] *= 1.6; }
     let r = Math.random() * w.reduce((a, b) => a + b, 0), rar = 0;
     while (rar < 3 && r > w[rar]) { r -= w[rar]; rar++; }
-    const pool = A.SPECIES.filter((s) => s.rarity === rar), ww = pool.map((s) => (s.junk ? 0.55 : 1));
+    // some fish keep their own hours (the Oarfish only rises at night); a dog's request is a little luckier
+    const t = timeNow(), pool = A.SPECIES.filter((s) => s.rarity === rar && (!s.only || s.only === t));
+    const ww = pool.map((s) => (s.junk ? 0.55 : 1) * (s.best === t ? 2.4 : 1) * (save.req && save.req.id === s.id ? 1.8 : 1));
     let q = Math.random() * ww.reduce((a, b) => a + b, 0);
     for (let i = 0; i < pool.length; i++) { if ((q -= ww[i]) <= 0) return pool[i]; }
     return pool[0];
@@ -229,6 +289,8 @@
     const rec = save.caught[sp.id] || (save.caught[sp.id] = { n: 0, best: 0 });
     const isNew = rec.n === 0, isBest = cm > rec.best && !isNew;
     rec.n++; rec.best = Math.max(rec.best, cm); save.total++;
+    const pleased = !!(save.req && save.req.id === sp.id);
+    if (pleased) { save.bones = (save.bones | 0) + 1; save.req = null; hearts(); }
     const all = A.SPECIES.every((s) => save.caught[s.id]);
     const firstComplete = all && !save.complete; if (all) save.complete = true;
     store();
@@ -238,7 +300,7 @@
     leaping = { t: 0, x0: fishX(), y0: wait.fish.y };
     state = "result"; holding = false;
     panel("Caught!", "", "...", "");
-    setTimeout(() => showCatch(sp, cm, isNew, isBest, rec, firstComplete), RM ? 150 : 650);
+    setTimeout(() => showCatch(sp, cm, isNew, isBest, rec, firstComplete, pleased), RM ? 150 : 650);
     updateDex();
   }
   const fishX = () => {
@@ -299,6 +361,21 @@
       const q = (now - e._t0) / 0.8; if (q < 0) continue;
       if (q >= 1) { e.remove(); continue; }
       e.setAttribute("rx", 4 + q * 34 * L.s); e.setAttribute("ry", 1.5 + q * 7 * L.s); e.setAttribute("opacity", 0.9 * (1 - q));
+    }
+  }
+  function hearts() {
+    const n = RM ? 2 : 6;
+    for (let i = 0; i < n; i++) {
+      const g = el("path", { d: "M0 3 C-3 0 -7 -1 -7 -4 C-7 -7 -3 -8 0 -5 C3 -8 7 -7 7 -4 C7 -1 3 0 0 3 Z", fill: "#ff9fb6", stroke: O, "stroke-width": 1.6, "stroke-linejoin": "round" }, N.hearts);
+      g._t0 = now + i * 0.12; g._x = L.dx + L.ds * (0.3 + Math.random() * 0.4); g._v = rand(-18, 18);
+    }
+  }
+  function stepHearts() {
+    for (const g of [...N.hearts.children]) {
+      const q = (now - g._t0) / 1.3; if (q < 0) { g.setAttribute("opacity", 0); continue; }
+      if (q >= 1) { g.remove(); continue; }
+      g.setAttribute("opacity", 1 - q * q);
+      g.setAttribute("transform", `translate(${g._x + g._v * q * L.s} ${L.dy + L.ds * 0.15 - q * 70 * L.s}) scale(${L.s * (0.9 + 0.5 * q)})`);
     }
   }
   let toastT = 0;
@@ -383,7 +460,7 @@
       if (now >= wait.bite) bite();
     } else if (state === "bite") { if (now > wait.end) scared("It got away! Tap faster next time."); }
     else if (state === "reel") stepReel(dt);
-    moveAmbient(dt, now); stepRipples(); draw(now);
+    moveAmbient(dt, now); moveFlies(now); stepRipples(); stepHearts(); reqBubble(); draw(now);
     requestAnimationFrame(frame);
   }
 
@@ -421,7 +498,7 @@
 
   // catch card
   let lastCatch = null;
-  function showCatch(sp, cm, isNew, isBest, rec, complete) {
+  function showCatch(sp, cm, isNew, isBest, rec, complete, pleased) {
     lastCatch = sp.id;
     $("cc-img").src = fishUrl(sp.id); $("cc-img").style.width = ASPECT[sp.id] ? "100%" : "62%";
     $("cc-name").textContent = sp.name;
@@ -431,6 +508,8 @@
     $("cc-note").textContent = sp.note;
     $("cc-best").textContent = isNew ? (sp.junk ? "Into the tank it goes, I guess." : "A new friend for your tank!") : isBest ? `A new record! Caught ${rec.n} times.` : `Your biggest: ${rec.best} cm · caught ${rec.n} times`;
     document.querySelector("#ov-catch .badge-new").hidden = !isNew;
+    const pl = $("cc-pleased"); pl.hidden = !pleased;
+    if (pleased) pl.innerHTML = `<img src="${memo("bone", A.bone)}" alt=""> ${dogName()} is so happy! +1 treat bone`;
     show("ov-catch");
     if (complete) setTimeout(() => { toast("You found all 12! Master angler!"); SND.play("complete"); }, 500);
   }
@@ -456,6 +535,13 @@
     const weed = (x, h, c) => el("path", { d: `M${x - 3} ${H - 30} C${x - 8} ${H - 30 - h * 0.4} ${x + 10} ${H - 30 - h * 0.7} ${x + 2} ${H - 30 - h} C${x + 12} ${H - 30 - h * 0.6} ${x + 4} ${H - 30 - h * 0.3} ${x + 4} ${H - 30} Z`, fill: c }, svg);
     weed(30, 110, "#8fc98f"); weed(48, 70, "#7fb98c"); weed(W - 44, 130, "#8fc98f"); weed(W - 28, 80, "#7fb98c"); weed(W * 0.52, 50, "#9fd39a");
     const rx = W * 0.3; el("path", { d: `M${rx} ${H - 30} C${rx} ${H - 52} ${rx + 36} ${H - 56} ${rx + 46} ${H - 36} C${rx + 52} ${H - 30} ${rx + 50} ${H - 28} ${rx + 48} ${H - 28} Z`, fill: "#d8c4a8" }, svg);
+    // decorations on the sand, behind the fish
+    const deco = [];
+    for (const d of DECOR) if (save.decor[d.id] && !save.decorOff[d.id]) {
+      const h = d.h * (narrow ? 0.9 : 1), x = d.x * W;
+      el("image", { href: memo("dc" + d.id, A.DECOR[d.id]), x, y: H - 22 - h * 0.96, width: h, height: h }, svg);
+      if (d.id === "helmet") deco.push({ x: x + h * 0.5, y: H - 22 - h * 0.7 });
+    }
     const got = A.SPECIES.filter((s) => save.caught[s.id]);
     const swimmers = [];
     if (!got.length) {
@@ -469,11 +555,13 @@
       const node = el("image", { href: fishUrl(s.id), width: w, height: h }, svg);
       const ttl = el("title", {}, node); ttl.textContent = s.name;
       const boot = !!s.junk;
-      swimmers.push({ node, w, h, boot, x: boot ? W * 0.62 : rand(10, Math.max(12, W - w - 10)), y: boot ? H - h - 14 : 6 + ((swimmers.length * 0.618) % 1) * Math.max(10, H - h - 64), dir: Math.random() < 0.5 ? 1 : -1, sp: rand(18, 40), ph: rand(0, 6) });
+      swimmers.push({ node, w, h, boot, x: boot ? W * 0.44 : rand(10, Math.max(12, W - w - 10)), y: boot ? H - h - 14 : 6 + ((swimmers.length * 0.618) % 1) * Math.max(10, H - h - 64), dir: Math.random() < 0.5 ? 1 : -1, sp: rand(18, 40), ph: rand(0, 6) });
     });
     // a few rising bubbles drawn as little rings
     const bub = [];
     for (let i = 0; i < 6; i++) bub.push({ node: el("ellipse", { rx: 4, ry: 4, fill: "none", stroke: "#fff", "stroke-width": 2, opacity: 0.7 }, svg), x: rand(20, W - 20), y: rand(0, H), sp: rand(18, 34) });
+    // the diver's helmet bubbles away
+    for (const h of deco) for (let i = 0; i < 4; i++) bub.push({ node: el("ellipse", { rx: 3, ry: 3, fill: "none", stroke: "#fff", "stroke-width": 2, opacity: 0.8 }, svg), x: h.x, y: h.y - i * 50, sp: 40, from: h });
     // Fishdex
     const dex = $("dex"); dex.textContent = "";
     for (const s of A.SPECIES) {
@@ -481,10 +569,12 @@
       d.className = "dx" + (rec ? "" : " no");
       d.innerHTML = `<div class="pic"><img src="${fishUrl(s.id)}" alt=""${s.junk ? ' class="tall"' : ""}></div><b>${rec ? s.name : "???"}</b>` +
         `<span class="r" style="background:${s.junk ? "#e8d6c4" : A.RARITY[s.rarity].col}"></span>${s.junk ? "Junk" : A.RARITY[s.rarity].name}` +
-        (rec ? `<br>${s.junk ? "" : "Best " + rec.best + " cm · "}×${rec.n}` : "");
+        (rec ? `<br>${s.junk ? "" : "Best " + rec.best + " cm · "}×${rec.n}` : "") +
+        (s.best ? `<i class="hr${s.best === timeNow() ? " now" : ""}">${s.only ? "Night only" : BEST_TXT[s.best]}</i>` : "");
       dex.appendChild(d);
     }
     $("dex-sub").textContent = `${got.length} of ${A.SPECIES.length} found · ${save.total} catches in all`;
+    decorShop(got.length);
     show("ov-tank");
     tankRun = true;
     let lt = performance.now(), tt = 0;
@@ -497,9 +587,34 @@
         f.node.setAttribute("x", f.x); f.node.setAttribute("y", y);
         f.node.setAttribute("transform", f.dir < 0 && !f.boot ? `translate(${2 * f.x + f.w} 0) scale(-1 1)` : "");
       }
-      if (!RM) for (const b of bub) { b.y -= b.sp * dt; if (b.y < -10) { b.y = H + 10; b.x = rand(20, W - 20); } b.node.setAttribute("cx", b.x + Math.sin(tt * 2 + b.x) * 3); b.node.setAttribute("cy", b.y); }
+      if (!RM) for (const b of bub) { b.y -= b.sp * dt; if (b.y < -10) { if (b.from) { b.y = b.from.y; b.x = b.from.x; } else { b.y = H + 10; b.x = rand(20, W - 20); } } b.node.setAttribute("cx", b.x + Math.sin(tt * 2 + b.x) * 3); b.node.setAttribute("cy", b.y); }
       requestAnimationFrame(swim);
     })(lt);
+  }
+
+  // tank decorations: one unlocks by collecting, the rest cost treat bones (earned from the dog's requests)
+  const DECOR = [
+    { id: "coral", name: "Coral", kinds: 3, x: 0.0, h: 104 },
+    { id: "chest", name: "Treasure chest", cost: 2, x: 0.21, h: 78 },
+    { id: "castle", name: "Sandcastle", cost: 3, x: 0.6, h: 126 },
+    { id: "helmet", name: "Diver's helmet", cost: 4, x: 0.84, h: 74 },
+  ];
+  function decorShop(kinds) {
+    $("bones").innerHTML = `<img src="${memo("bone", A.bone)}" alt=""> ${save.bones | 0} treat bone${(save.bones | 0) === 1 ? "" : "s"}`;
+    const box = $("decor"); box.textContent = "";
+    for (const d of DECOR) {
+      const own = !!save.decor[d.id], open = d.kinds ? kinds >= d.kinds : (save.bones | 0) >= d.cost;
+      const b = document.createElement("button"); b.className = "dc" + (own ? " own" : open ? " can" : " lock");
+      const tag = own ? (save.decorOff[d.id] ? "Put it back" : "In the tank ✓") : d.kinds ? (open ? "Tap to add!" : `Catch ${d.kinds} kinds`) : open ? `Get it: ${d.cost} bones` : `${d.cost} bones`;
+      b.innerHTML = `<img src="${memo("dc" + d.id, A.DECOR[d.id])}" alt=""><b>${d.name}</b><span>${tag}</span>`;
+      b.addEventListener("click", () => {
+        if (own) { save.decorOff[d.id] = !save.decorOff[d.id]; SND.play("tap"); }
+        else if (open) { if (d.cost) save.bones -= d.cost; save.decor[d.id] = true; save.decorOff[d.id] = false; SND.play("newfish"); }
+        else { SND.play("tap"); toast(d.kinds ? `Catch ${d.kinds} kinds of fish to unlock it.` : `Earn treat bones: catch the fish your dog asks for!`); return; }
+        store(); openTank();
+      });
+      box.appendChild(b);
+    }
   }
 
   // ---------------- top buttons ----------------
@@ -522,5 +637,5 @@
   if (!save.dog) openPick();
   requestAnimationFrame((ms) => { last = ms; frame(ms); });
   // for testing in the console
-  window.LGF = { get state() { return state; }, freeze(v) { frozen = !!v; }, save: () => save, reel, cast, wait };
+  window.LGF = { get state() { return state; }, freeze(v) { frozen = !!v; }, save: () => save, reel, cast, wait, nextTime, hearts, store };
 })();

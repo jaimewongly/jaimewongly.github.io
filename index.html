@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=14">
+  <link rel="stylesheet" href="css/style.css?v=15">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='2' y='2' width='36' height='36' rx='9' fill='%23a9e0ec'/%3E%3Cpath d='M8 22 L38 22 C36 30 30 34 24 34 L16 34 C11 34 9 29 8 22 Z' fill='%23f59f86' stroke='%237a4e32' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M17 6 C20 6 22 8 22 10.5 C22 13 20 15 17 15 C14 15 12 13 12 10.5 C12 8 14 6 17 6 Z' fill='%23ff7a7a' stroke='%237a4e32' stroke-width='2'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -64,6 +64,8 @@
         <li><b>Hook it:</b> when the bobber dips under and a <b>!</b> pops up, tap right away. Too soon and you scare it off.</li>
         <li><b>Reel:</b> the fish darts back and forth. Hold to push the green zone right, let go to let it drift left. Keep the fish in the green to fill the Catch bar.</li>
         <li><b>Collect:</b> every new fish goes into your <b>fish tank</b>. Can you find all 12?</li>
+        <li><b>Day and night:</b> the lake moves from dawn to day, dusk and night as you fish. Some fish keep their own hours, and one only rises at night...</li>
+        <li><b>Requests:</b> when your dog's bubble shows a fish, catch that one for a <b>treat bone</b>. Spend bones on decorations for your tank.</li>
       </ol>
       <p class="pets-note"><b>Boat pets:</b> Sheba the Sheltie herds fish into a bigger green zone, Jessie the Papillon's big ears hear bites coming, and Oscar the Shih Tzu × Peke is a lucky charm for rare fish.</p>
       <p class="keys">Keys: Space to cast, hook and reel · T fish tank · P swap pet · M sound · H help</p>
@@ -78,6 +80,7 @@
       <h2 id="cc-name"></h2>
       <div class="cc-row"><span id="cc-rarity" class="chip"></span><span id="cc-size"></span></div>
       <p id="cc-note" class="cc-note"></p>
+      <p id="cc-pleased" class="cc-pleased" hidden></p>
       <p id="cc-best" class="cc-best"></p>
       <div class="cc-btns"><button id="cc-tank" class="act small alt">See tank</button><button id="cc-ok" class="act small">Keep fishing</button></div>
     </div>
@@ -87,14 +90,16 @@
     <div class="card tankcard">
       <div class="tank-head"><h2>Your fish tank</h2><button class="x close" aria-label="Close">×</button></div>
       <svg id="tank" class="tank" aria-label="Fish tank"></svg>
+      <h3 class="dec-h">Decorations <span id="bones" class="bones"></span></h3>
+      <div id="decor" class="decor"></div>
       <h3>Fishdex <span id="dex-sub"></span></h3>
       <div id="dex" class="dex"></div>
     </div>
   </div>
 
-  <script src="js/art.js?v=14"></script>
-  <script src="js/scene.js?v=14"></script>
-  <script src="js/sounds.js?v=14"></script>
-  <script src="js/game.js?v=14"></script>
+  <script src="js/art.js?v=15"></script>
+  <script src="js/scene.js?v=15"></script>
+  <script src="js/sounds.js?v=15"></script>
+  <script src="js/game.js?v=15"></script>
 </body>
 </html>
