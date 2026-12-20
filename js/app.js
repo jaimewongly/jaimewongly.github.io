@@ -163,6 +163,7 @@
       inGroup = new Set(Hashi.groupOf(g, game.counts, from));
       $('group-note').textContent = `Group: ${inGroup.size} of ${game.puzzle.islands.length}`;
     } else $('group-note').textContent = '';
+    syncNameAgain();
 
     g.edges.forEach((e, k) => {
       const grp = bridgeEls[k];
@@ -295,25 +296,47 @@
     store.chart.unshift(entry);
     if (store.chart.length > 400) store.chart.length = 400;
     game.chartId = entry.id;
-    saveStore();
+    persist();
 
     render();
     const anim = !reduceMotion();
     const dur = lightUp(anim);
     if (anim) setTimeout(shootingStar, Math.min(dur, 900));
 
-    $('win-time').textContent = `Time: ${fmt(t)}`;
-    $('win-best').textContent = isBest
-      ? (prev ? 'A new best time!' : `Your first ${game.puzzle.w}×${game.puzzle.h} ${DIFF_NAME[store.diff]} solve!`)
-      : `Best: ${fmt(prev)}`;
     updateBest();
-    $('win-thumb').innerHTML = thumbSVG(entry);
-    $('naming').hidden = !store.suggestNames;
-    $('name-input').value = entry.name;
-    $('name-input').placeholder = 'No name';
+    fillWinCard(entry, isBest
+      ? (prev ? 'A new best time!' : `Your first ${game.puzzle.w}×${game.puzzle.h} ${DIFF_NAME[store.diff]} solve!`)
+      : `Best: ${fmt(prev)}`);
     if (!anim) shootingStar();
-    setTimeout(() => { $('win-modal').hidden = false; $('win-new-btn').focus(); Sfx.chime(); }, anim ? dur + 1300 : 900);
+    setTimeout(() => { if (game.chartId === entry.id) { showWinCard(); Sfx.chime(); } }, anim ? dur + 1300 : 900);
   }
+
+  // The win card. Only its own buttons close it (never a click outside), and the
+  // "✨ Name it" button under the board reopens it while the solved puzzle is showing.
+  function fillWinCard(entry, bestText) {
+    $('win-time').textContent = `Time: ${fmt(entry.ms)}`;
+    $('win-best').textContent = bestText;
+    $('win-thumb').innerHTML = thumbSVG(entry);
+    $('name-input').value = entry.name;
+    $('name-input').placeholder = 'Type a name';
+  }
+  function showWinCard() { $('win-modal').hidden = false; $('win-new-btn').focus(); syncNameAgain(); }
+  function closeWinCard() { $('win-modal').hidden = true; syncNameAgain(); }
+  function syncNameAgain() {
+    const e = game && game.solved && game.chartId ? chartEntry(game.chartId) : null;
+    const show = !!e && $('win-modal').hidden && $('chart-screen').hidden;
+    $('name-again').hidden = !show;
+    if (show) $('name-again').textContent = e.name ? '✏️ Rename' : '✨ Name it';
+  }
+  $('name-again').onclick = () => {
+    const e = chartEntry(game.chartId);
+    if (!e) return;
+    const b = store.best[game.key];
+    fillWinCard(e, b ? `Best: ${fmt(b)}` : '');
+    showWinCard();
+    $('name-input').focus();
+    $('name-input').select();
+  };
 
   function chartEntry(id) { return store.chart.find((e) => e.id === id); }
   function setName(id, name) {
@@ -324,6 +347,7 @@
   }
   $('name-input').addEventListener('input', () => { if (game && game.chartId) setName(game.chartId, $('name-input').value); });
   $('name-input').addEventListener('change', () => { if ($('name-input').value.trim()) Sfx.chime(); });
+  $('name-input').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); $('name-input').blur(); } });
   $('reroll-btn').onclick = () => {
     $('name-input').value = StarNames.random();
     if (game.chartId) setName(game.chartId, $('name-input').value);
@@ -484,6 +508,9 @@
          <div class="chart-meta">${e.size}×${e.size} ${DIFF_NAME[e.diff] || ''} · ${fmt(e.ms)}<br>${d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</div>`;
       const btn = item.querySelector('.chart-name');
       btn.textContent = e.name || 'Unnamed';
+      btn.insertAdjacentHTML('beforeend', '<span class="pencil" aria-hidden="true">✏️</span>');
+      btn.setAttribute('aria-label', `Rename ${e.name || 'unnamed constellation'}`);
+      btn.title = 'Rename';
       btn.onclick = () => openRename(e.id);
       grid.appendChild(item);
     }
@@ -500,6 +527,7 @@
     $('chart-screen').hidden = true;
     $('play-screen').hidden = false;
     resumeTimer();
+    syncNameAgain();
   }
   let renaming = null;
   function openRename(id) {
@@ -546,17 +574,23 @@
     if (inProgress()) ask('Start a new puzzle? This one will be lost.', () => { delete store.games[keyOf()]; newGame(); });
     else newGame();
   };
-  $('win-new-btn').onclick = () => { $('win-modal').hidden = true; newGame(); };
-  $('admire-btn').onclick = () => { $('win-modal').hidden = true; };
+  $('win-new-btn').onclick = () => { closeWinCard(); newGame(); };
+  $('admire-btn').onclick = closeWinCard;
   function openHow() { pauseTimer(); $('how-modal').hidden = false; $('how-close').focus(); }
   function closeHow() { $('how-modal').hidden = true; resumeTimer(); }
   $('how-btn').onclick = openHow;
   $('how-close').onclick = closeHow;
-  document.querySelectorAll('.modal').forEach((m) => m.addEventListener('click', (ev) => {
-    if (ev.target === m && m.id !== 'confirm-modal') { m.hidden = true; resumeTimer(); }
-  }));
+  // A click outside only closes the how-to. The win, rename and confirm cards stay
+  // open until one of their buttons is pressed, so a slipped tap can't lose a name.
+  $('how-modal').addEventListener('click', (ev) => { if (ev.target === $('how-modal')) closeHow(); });
   document.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape') { document.querySelectorAll('.modal').forEach((m) => { m.hidden = true; }); resumeTimer(); }
+    if (ev.key === 'Escape') {
+      if (ev.target.tagName === 'INPUT' && ev.target.type === 'text') { ev.target.blur(); return; }
+      if (!$('confirm-modal').hidden) $('confirm-no').click();
+      else if (!$('rename-modal').hidden) $('rename-cancel').click();
+      else if (!$('win-modal').hidden) closeWinCard();
+      else if (!$('how-modal').hidden) closeHow();
+    }
     if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z' && ev.target.tagName !== 'INPUT') { ev.preventDefault(); undo(); }
   });
 
