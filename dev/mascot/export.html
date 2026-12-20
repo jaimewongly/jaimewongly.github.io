@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}svg{display:block;width:512px;height:512px}</style></head>
+<body><script src="kit.js"></script><script src="dogs.js"></script><script>
+// ?dog=sheba&pose=sit|happy|sad&frame=card|boat : one mascot dog on a transparent 512 x 512 page (see dev/export_dogs.py)
+const q = new URLSearchParams(location.search), A = MASCOTS.A;
+const O = "#7a4e32", spec = A[q.get("dog") || "sheba"], pose = q.get("pose") || "sit";
+// worried brows for "sad": inner ends raised, over the dot eyes
+const brows = (s) => { const ey = { oscar: 110 }[q.get("dog")] || 113, dx = { oscar: 27 }[q.get("dog")] || 22, col = q.get("dog") === "jessie" ? "#e3a46c" : O;
+  return `<path d="M${100 - dx - 9},${ey - 11} L${100 - dx + 6},${ey - 16} M${100 + dx + 9},${ey - 11} L${100 + dx - 6},${ey - 16}" stroke="${col}" stroke-width="4.4" stroke-linecap="round"/>`; };
+const s = pose === "sad" ? { ...spec, face: (o) => spec.face(o) + brows() } : spec;
+let svg = MASCOTS.build(s, pose === "happy" ? "tada" : "idle");
+// card: the whole dog, feet near the bottom; boat: head and shoulders, chin at about 62% so the rim (72%) hides the body
+const vb = q.get("frame") === "boat" ? "-38 -3 276 276" : "-45 -40 290 290";
+svg = svg.replace('viewBox="0 -40 200 290"', `viewBox="${vb}"`);
+document.body.innerHTML = svg;
+</script></body></html>

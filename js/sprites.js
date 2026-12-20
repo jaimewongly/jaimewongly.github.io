@@ -12,10 +12,10 @@
  */
 window.LGF_SPRITES = {
   dir: "img/dogs/",
-  // Today these are the drawn dogs rendered by dev/export_dogs.py (iPhone Safari mangles their SVG clip-paths).
+  // Today these are the mascot dogs (dev/mascot/, on Mabel's body) rendered by dev/export_dogs.py.
   dogs: {
-    sheltie: { sit: "sheltie-sit.png", happy: "sheltie-happy.png", sad: "sheltie-sad.png" },
-    papillon: { sit: "papillon-sit.png", happy: "papillon-happy.png", sad: "papillon-sad.png" },
-    shihpeke: { sit: "shihpeke-sit.png", happy: "shihpeke-happy.png", sad: "shihpeke-sad.png" },
+    sheltie: { sit: "sheltie-sit.png", happy: "sheltie-happy.png", sad: "sheltie-sad.png", "boat-sit": "sheltie-boat-sit.png", "boat-happy": "sheltie-boat-happy.png", "boat-sad": "sheltie-boat-sad.png" },
+    papillon: { sit: "papillon-sit.png", happy: "papillon-happy.png", sad: "papillon-sad.png", "boat-sit": "papillon-boat-sit.png", "boat-happy": "papillon-boat-happy.png", "boat-sad": "papillon-boat-sad.png" },
+    shihpeke: { sit: "shihpeke-sit.png", happy: "shihpeke-happy.png", sad: "shihpeke-sad.png", "boat-sit": "shihpeke-boat-sit.png", "boat-happy": "shihpeke-boat-happy.png", "boat-sad": "shihpeke-boat-sad.png" },
   },
 };
