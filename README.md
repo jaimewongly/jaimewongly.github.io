@@ -1,4 +1,4 @@
-# Sun & Moon
+# Noon & Moon
 
 A cozy Binairo (Takuzu) logic puzzle with a smiling chibi sun and a sleepy chibi moon.
 
@@ -9,7 +9,7 @@ Fill every square with a sun or a moon:
 - no two rows are the same, and no two columns are the same
 
 Four sizes (6×6, 8×8, 10×10, 12×12), each in Easy, Medium and Hard. Every puzzle has exactly one answer
-and can be solved by logic alone.
+and can be solved by logic alone, with no guessing needed.
 
 ## Playing
 
@@ -27,11 +27,14 @@ and can be solved by logic alone.
    using the techniques allowed for that difficulty:
    - **Easy:** pairs, sandwiches, and filling a line that already has all of one symbol.
    - **Medium:** also "line logic": of all legal ways to finish a row or column, cells that are the same in every one.
-   - **Hard:** also the no-identical-rows rule, and one-step "what if" reasoning.
+   - **Hard:** also the rule that no two rows (or columns) may be identical.
+
+   The solver only ever makes certain moves: it never guesses, tries things out or backtracks. So every
+   puzzle can be solved by logic alone, one sure move at a time.
 3. Keep the puzzle only if it actually needs its difficulty's hardest technique.
 
 `tools/build.html` generates the bank in `js/puzzles.js` (50 puzzles per size and difficulty) and double-checks
-every puzzle with an independent brute-force search that must find exactly one solution. Run it headless:
+every puzzle with an exhaustive search that must find exactly one solution (6x6 and 8x8 also with plain brute force). Run it headless:
 
 ```
 msedge --headless=new --allow-file-access-from-files --dump-dom "file:///.../tools/build.html?count=50"

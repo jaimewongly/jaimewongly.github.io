@@ -87,7 +87,8 @@
   //  1  pairs (XX_ -> other), sandwiches (X_X), a line that already has all of one symbol
   //  2  line logic: of all ways to finish a row/column legally, a cell that is the same in every one
   //  3  line logic that also knows no two rows (or two columns) may be identical
-  //  4  one-step "what if": placing X here breaks a rule straight away, so it must be the other symbol
+  // Every step is a certain deduction from one row or column: the solver never guesses or backtracks,
+  // so a puzzle it finishes can be solved by a player one sure move at a time.
   function stepBasic(g, n) {
     const L = lines(n), half = n / 2;
     let changed = false;
@@ -172,29 +173,12 @@
     }
   }
 
-  // Full logic solve. Returns { solved, level, grid, stats }.
-  function solve(givens, n, maxLevel = 4) {
-    let g = givens.slice();
-    const stats = [0, 0, 0, 0, 0];
-    let used = 0;
-    for (;;) {
-      const p = propagate(g, n, Math.min(maxLevel, 3), stats);
-      used = Math.max(used, p.level);
-      if (p.bad) return { solved: false, bad: true, level: used, grid: g, stats };
-      if (isFull(g)) return { solved: true, level: used, grid: g, stats };
-      if (maxLevel < 4) return { solved: false, level: used, grid: g, stats };
-      // one-step what-if: find a cell where one choice breaks a rule after propagation
-      let found = false;
-      for (let i = 0; i < n * n && !found; i++) {
-        if (g[i] !== -1) continue;
-        for (const v of [0, 1]) {
-          const t = g.slice(); t[i] = v;
-          if (propagate(t, n, 3).bad) { g[i] = 1 - v; found = true; break; }
-        }
-      }
-      if (!found) return { solved: false, level: used, grid: g, stats };
-      used = 4; stats[4]++;
-    }
+  // Full logic solve: only forced moves, never a guess. Returns { solved, level, grid, stats }.
+  function solve(givens, n, maxLevel = 3) {
+    const g = givens.slice();
+    const stats = [0, 0, 0, 0];
+    const p = propagate(g, n, maxLevel, stats);
+    return { solved: !p.bad && isFull(g), bad: p.bad, level: p.level, grid: g, stats };
   }
 
   // ---------- exhaustive search: count solutions (stops at `limit`) ----------
@@ -291,7 +275,7 @@
   }
 
   // difficulty -> [max technique allowed, technique that must be needed]
-  const LEVELS = { easy: [1, 1], medium: [2, 2], hard: [4, 3] };
+  const LEVELS = { easy: [1, 1], medium: [2, 2], hard: [3, 3] };
 
   // Make one puzzle: dig out clues while the logic solver (limited to the difficulty) can still finish it.
   function generate(n, diff, seed) {
@@ -307,6 +291,10 @@
       }
       const res = solve(g, n, maxL);
       if (!res.solved || res.level < needL) continue;
+      // and enough of those harder steps that the difficulty is felt, not just touched once
+      const adv = res.stats[2] + res.stats[3];
+      if (diff === "medium" && adv < Math.floor(n / 4)) continue;
+      if (diff === "hard" && adv < n / 2 - 1) continue;
       // easy puzzles get a few clues back so they feel gentle
       if (diff === "easy") {
         const empties = shuffle(g.map((v, i) => (v === -1 ? i : -1)).filter(i => i >= 0), rnd);

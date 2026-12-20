@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>Sun and Moon style sheet</title>
+<html><head><meta charset="utf-8"><title>Noon and Moon style sheet</title>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; width: 1600px; font-family: "Fredoka", "Segoe UI", sans-serif; color: #5a4636;
@@ -46,7 +46,7 @@
   .title { font-size: 26px; font-weight: 600; color: #e9853a; }
 </style></head>
 <body>
-<h1>Sun &amp; Moon · style sheet</h1>
+<h1>Noon &amp; Moon · style sheet</h1>
 <div class="sub">Binairo with a sleepy chibi moon and a smiling chibi sun, in Jaime's flat retro chibi style: flat fills, one warm-brown outline, dot eyes, pink cheeks, a soft dawn sky.</div>
 <div class="grid" id="out"></div>
 <script src="../js/art.js"></script>
@@ -97,7 +97,7 @@ for (const m of ["idle", "worried", "happy"]) {
   h += item(`<div class="row" style="gap:6px">${sized(ART.sun(m), 128)}${sized(ART.moon(m), 128)}</div>`, lab);
 }
 h += item(`<div class="row" style="gap:8px;align-items:flex-end">${[52, 36, 26, 20].map(s => sized(ART.sun(), s) + sized(ART.moon(), s)).join("")}</div>`, "52 · 36 · 26 · 20 px");
-h += `</div><p class="note">The sun is warm, round and spiky; the moon is cool, a crescent and half-asleep. At 20 px the faces vanish but colour and silhouette still tell them apart at a glance, which is what matters on a 12×12 phone board.</p></div>`;
+h += `</div><p class="note">The sun is warm, round and spiky; the moon is cool, a crescent and half-asleep, with its face centred in the crescent's fat part. At 20 px the faces vanish but colour and silhouette still tell them apart at a glance, which is what matters on a 12×12 phone board.</p></div>`;
 
 // --- 2. tiles
 const tile = (cls, inner, lab) => item(`<div class="board" style="--c:52px;padding:6px;box-shadow:none;border-width:2px"><div class="cell ${cls}">${inner}</div></div>`, lab);
@@ -113,11 +113,9 @@ h += `<div class="card"><h2>Palette</h2><div class="row">` +
   sw("#7a4e32", "outline") + sw(ART.colors.SUN, "sun") + sw(ART.colors.RAY, "rays") + sw(ART.colors.MOON, "moon") +
   sw(ART.colors.BLUSH, "cheeks") + sw("#eaf2ff", "empty") + sw("#ffe9ad", "given day") + sw("#dcdaf8", "given night") + sw("#ffd6da", "oops")+sw("#7378c4", "night") +
   `</div><p class="note">Sky behind the board: a soft dawn wash, pale blue → lilac → peach. Night sweep #7378c4 with butter-yellow stars.</p>
-  <h2 style="margin-top:14px">Name ideas</h2><div class="row" style="gap:26px;align-items:center">
+  <h2 style="margin-top:14px">Name</h2><div class="row" style="gap:20px;align-items:center">
   <div class="row" style="gap:0">${sized(ART.sun(), 64)}${sized(ART.moon(), 64)}</div>
-  <div style="font-size:17px;line-height:1.7"><b style="color:#e9853a;font-size:22px">Noon &amp; Moon</b> · a little rhyme, easy to remember<br>
-  <b style="color:#e9853a;font-size:22px">Sun &amp; Snooze</b> · the sleepy moon is the star<br>
-  <b style="color:#e9853a;font-size:22px">Daydream Skies</b> · soft and dreamy, matches the dawn sky</div></div></div>`;
+  <div><div class="title" style="font-size:34px">Noon &amp; Moon</div><div style="font-size:17px;color:#7d6a5c">a Binairo logic puzzle</div></div></div></div>`;
 
 // --- 4. sample boards
 const s6 = fill(6, 7);
@@ -139,7 +137,7 @@ const s12 = fill(12, 41);
 const giv12 = (r, c) => (r * 5 + c * 7) % 5 === 0;
 const hide12 = (r, c) => !giv12(r, c) && (r + c * 3) % 4 < 2;
 h += `<div class="card"><h2>12×12 on a phone <small>real size: 375 px wide, 26 px tiles</small></h2><div class="row" style="justify-content:center;gap:28px">` +
-  `<div class="phone"><div class="title">Sun &amp; Moon</div><div class="bar"><span>12×12 · Hard</span><span>⏱ 04:12</span></div>` +
+  `<div class="phone"><div class="title">Noon &amp; Moon</div><div class="bar"><span>12×12 · Hard</span><span>⏱ 04:12</span></div>` +
   board(s12, { givens: giv12, hide: hide12 }) +
   `<div class="btns"><span class="btn">↶ Undo</span><span class="btn">Restart</span><span class="btn">⚙</span></div></div>` +
   `<p class="note" style="max-width:250px">The worst case. Suns read as yellow stars, moons as lilac crescents. Givens' tinted tiles still show. Tap cycles empty → sun → moon; long-press goes the other way.</p></div></div>`;

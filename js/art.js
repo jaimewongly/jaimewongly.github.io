@@ -25,7 +25,7 @@ window.ART = (() => {
 
   // A crescent: big circle minus a smaller circle offset up-right.
   const crescent = (() => {
-    const [x1, y1, r1] = [19.6, 20.6, 17.4], [x2, y2, r2] = [31, 13.4, 12.6];
+    const [x1, y1, r1] = [20, 20, 17], [x2, y2, r2] = [31.6, 16.4, 13];
     const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy);
     const a = (r1 * r1 - r2 * r2 + d * d) / (2 * d), h = Math.sqrt(r1 * r1 - a * a);
     const mx = x1 + (a * dx) / d, my = y1 + (a * dy) / d;
@@ -58,19 +58,18 @@ window.ART = (() => {
     return svg(g(`<path d="${rays}" fill="${RAY}"/><circle cx="20" cy="20" r="12" fill="${SUN}"/>`) + cheeks + face, "pc sun " + mood);
   };
 
+  // The face sits in the middle of the crescent's fat part, eyes level.
   const moon = (mood = "idle") => {
-    const cheeks = `<ellipse cx="7.2" cy="27" rx="2.1" ry="1.4" fill="${BLUSH}"/><ellipse cx="16.4" cy="30" rx="2.1" ry="1.4" fill="${BLUSH}"/>`;
+    const cheeks = `<ellipse cx="6.6" cy="24.4" rx="2.1" ry="1.4" fill="${BLUSH}"/><ellipse cx="16.3" cy="24.4" rx="2.1" ry="1.4" fill="${BLUSH}"/>`;
+    const eyes = y => `<circle cx="8.5" cy="${y}" r="1.6" fill="${O}"/><circle cx="14.4" cy="${y}" r="1.6" fill="${O}"/>`;
     let face;
     if (mood === "happy") {
-      face = `<circle cx="8.6" cy="23.4" r="1.6" fill="${O}"/><circle cx="14.6" cy="25.6" r="1.6" fill="${O}"/>` +
-        g(`<path d="M10 28.4 Q11.4 30.6 13.4 29.6" fill="none"/>`, 1.5);
+      face = eyes(20.8) + g(`<path d="M10.1 23.8 Q11.45 25.8 12.8 23.8" fill="none"/>`, 1.5);
     } else if (mood === "worried") {
-      face = `<circle cx="8.6" cy="23.8" r="1.6" fill="${O}"/><circle cx="14.6" cy="26" r="1.6" fill="${O}"/>` +
-        g(`<path d="M6.4 20.6 L9.6 20.4 M16.4 22.4 L13.6 21.6 M10.6 29.8 Q11.8 28.8 13 29.8" fill="none"/>`, 1.4);
+      face = eyes(21.2) + g(`<path d="M6.7 18 L9.9 17.2 M16.2 18 L13 17.2 M10.3 25.2 Q11.45 24 12.6 25.2" fill="none"/>`, 1.4);
     } else {
       // sleepy: closed-eye smiles
-      face = g(`<path d="M6.8 23.2 Q8.4 25 10 23.6 M12.9 25.6 Q14.4 27.6 16.2 26.4" fill="none"/>
-        <path d="M10.4 28.6 Q11.6 30 13 29.4" fill="none"/>`, 1.5);
+      face = g(`<path d="M6.9 20.6 Q8.5 22.6 10.1 20.6 M12.8 20.6 Q14.4 22.6 16 20.6 M10.6 24.2 Q11.45 25.2 12.3 24.2" fill="none"/>`, 1.5);
     }
     return svg(g(`<path d="${crescent}" fill="${MOON}"/>`) + cheeks + face, "pc moon " + mood);
   };
