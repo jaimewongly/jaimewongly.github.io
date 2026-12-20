@@ -108,7 +108,7 @@ class EndingScene extends Phaser.Scene {
       const go = () => {
         if (g) g.lan.setTexture('lantern');
         if (instant) { glow.setAlpha(0.8).setScale(this.sc * (g ? 0.55 : 0.75)); return; }
-        if (g) Sfx.tone(660 + (i - 4) * 98, 0.25, { type: 'sine', vol: 0.035 });
+        if (g) Sfx.gladeLight(i - 4);
         this.tweens.add({ targets: glow, alpha: 0.8, scale: this.sc * (g ? 0.55 : 0.75), duration: 600, ease: 'Sine.easeOut' });
       };
       if (instant) go(); else this.time.delayedCall(i * 260, go);
