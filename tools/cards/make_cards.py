@@ -1,0 +1,162 @@
+"""Card pictures for Jaime's games, house style "framed screen" (Option B, picked 2026-12-19).
+
+One source capture per game feeds both sites:
+    arcade tile     600x360  -> arcade/img/<arcade name>.jpg
+    portfolio card  800x480  -> portfolio/images/<portfolio name>.jpg
+
+Source: raw/<id>.jpg, a 1200x720 (5:3) screenshot of the live game mid-play
+        (no title or menu screen, no finished picture or solved answer).
+SUBJECT: the board or scene box inside that capture, in capture pixels (x0, y0, x1, y1).
+MASCOT:  optional art/<file>.png (transparent) that stands beside the screen, for games whose star
+         character lives outside the board (Carrot Patch's bunny).
+
+Usage:
+    python make_cards.py build            # writes out/<id>-tile.jpg and out/<id>-card.jpg
+    python make_cards.py install ARCADE_DIR PORTFOLIO_DIR   # copies them under the real file names
+
+Adding a game: take one 1200x720 capture into raw/<id>.jpg, add a SUBJECT, COLOR and NAMES line, run both commands.
+"""
+import shutil
+import sys
+from pathlib import Path
+from PIL import Image, ImageDraw
+
+HERE = Path(__file__).resolve().parent
+INK = (122, 78, 50)          # house outline #7a4e32
+
+SUBJECT = {
+    "fish-tanks":            (372, 134, 832, 590),
+    "little-lagoons":        (334, 64, 868, 604),
+    "double-bubble":         (356, 126, 830, 602),
+    "noon-and-moon":         (364, 226, 836, 696),
+    "little-constellations": (372, 152, 828, 606),
+    "patchwork-sums":        (140, 66, 740, 668),
+    "picross":               (290, 66, 910, 632),
+    "carrot-patch":          (368, 192, 830, 658),
+    "sunny-stacks":          (202, 124, 676, 600),
+    "sunny-slice":           (0, 84, 1200, 720),
+    "snack-snake":           (0, 0, 1200, 720),      # close-up from the snake session (rainbow beads, new head)
+    "cookie-rush":           (24, 0, 1176, 720),
+    "fours-company":         (294, 160, 906, 528),
+    "moss-and-pip":          (234, 60, 966, 634),
+    "music-shrine":          (284, 74, 902, 680),
+}
+COLOR = {  # each game's tile colour in arcade/js/games.js
+    "fish-tanks": "#a8dcf0", "little-lagoons": "#9fdad0", "double-bubble": "#a8dcf0", "noon-and-moon": "#ffe08a",
+    "little-constellations": "#c8c4f0", "patchwork-sums": "#ffd0dc", "picross": "#ffe3a8", "carrot-patch": "#b6e29c",
+    "sunny-stacks": "#ffe08a", "sunny-slice": "#ffb39a", "snack-snake": "#c8e89a", "cookie-rush": "#ffc7a3",
+    "fours-company": "#d9c4f0", "moss-and-pip": "#c5e3a5", "music-shrine": "#f3b9a0",
+}
+NAMES = {  # id: (arcade img name, portfolio images name)
+    "fish-tanks": ("fish-tanks", "fishtanks"),
+    "little-lagoons": ("little-lagoons", "littlelagoons"),
+    "double-bubble": ("double-bubble", "finsandfrosting"),
+    "noon-and-moon": ("noon-and-moon", "noonandmoon"),
+    "little-constellations": ("little-constellations", "littleconstellations"),
+    "patchwork-sums": ("patchwork-sums", "bentosums"),
+    "picross": ("picross", "pixelpals"),
+    "carrot-patch": ("carrot-patch", "carrotpatch"),
+    "sunny-stacks": ("sunny-stacks", "sunnystacks"),
+    "sunny-slice": ("sunny-slice", "sunnyslice"),
+    "snack-snake": ("snack-snake", "snakegame"),
+    "cookie-rush": ("cookie-rush", "cookierush"),
+    "fours-company": ("fours-company", "fourscompany"),
+    "moss-and-pip": ("moss-and-pip", "mossandpip"),
+    "music-shrine": ("music-shrine", "jukebox"),
+}
+MASCOT = {"carrot-patch": "carrot-patch-bunny.png"}
+SCREEN_H = 0.86              # screen height as a share of the card height
+SCREEN_W = 0.90              # ...and the most width it may take
+
+
+def hexrgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def mix(a, b, t):
+    return tuple(round(a[i] * (1 - t) + b[i] * t) for i in range(3))
+
+
+def framed(src, box, color, W, H, mascot=None):
+    S = 3                                    # draw at 3x, then shrink, for smooth edges
+    w, h = W * S, H * S
+    bg = mix(hexrgb(color), (255, 255, 255), 0.45)
+    card = Image.new("RGB", (w, h), bg)
+    d = ImageDraw.Draw(card)
+    dot, step = mix(bg, (255, 255, 255), 0.55), round(H / 12) * S      # flat polka dots, same density at both sizes
+    for row, yy in enumerate(range(0, h + step, step)):
+        for xx in range((row % 2) * step // 2, w + step, step):
+            r = 0.0055 * h
+            d.ellipse((xx - r, yy - r, xx + r, yy + r), fill=dot)
+
+    x0, y0, x1, y1 = box
+    pad = 10
+    sub = src.crop((max(0, x0 - pad), max(0, y0 - pad), min(src.width, x1 + pad), min(src.height, y1 + pad)))
+    mas = None
+    if mascot:
+        mas = Image.open(HERE / "art" / mascot).convert("RGBA")
+        mas = mas.crop(mas.getbbox())
+    maxw = w * (SCREEN_W - (0.30 if mas else 0))
+    k = min(h * SCREEN_H / sub.height, maxw / sub.width)
+    sub = sub.resize((round(sub.width * k), round(sub.height * k)), Image.LANCZOS)
+
+    r, ow, sh = round(0.044 * h), max(2 * S, round(0.011 * h)), round(0.019 * h)
+    gap = round(0.03 * w)
+    if mas:
+        mh = round(sub.height * 0.80)
+        mas = mas.resize((round(mas.width * mh / mas.height), mh), Image.LANCZOS)
+        group = mas.width + gap + sub.width
+        mx = (w - group) // 2
+        px = mx + mas.width + gap
+    else:
+        px = (w - sub.width) // 2
+    py = (h - sub.height) // 2 - sh // 2
+
+    d.rounded_rectangle((px, py + sh, px + sub.width, py + sub.height + sh), r, fill=INK)     # flat shadow
+    mask = Image.new("L", sub.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, sub.width - 1, sub.height - 1), r, fill=255)
+    card.paste(sub, (px, py), mask)
+    d.rounded_rectangle((px, py, px + sub.width, py + sub.height), r, outline=INK, width=ow)
+
+    if mas:
+        foot = py + sub.height + sh
+        my = foot - mas.height
+        ew, eh = mas.width * 0.7, 0.03 * h
+        shadow = mix(bg, (0, 0, 0), 0.10)
+        d.ellipse((mx + mas.width / 2 - ew / 2, foot - eh, mx + mas.width / 2 + ew / 2, foot + eh * 0.4), fill=shadow)
+        card.paste(mas, (mx, my), mas)
+    return card.resize((W, H), Image.LANCZOS)
+
+
+def build():
+    out = HERE / "out"
+    out.mkdir(exist_ok=True)
+    for gid, box in SUBJECT.items():
+        p = HERE / "raw" / f"{gid}.jpg"
+        if not p.exists():
+            print("missing", p)
+            continue
+        src = Image.open(p).convert("RGB")
+        if gid == "music-shrine":            # hide the page scrollbar in that capture
+            strip = src.crop((src.width - 40, 0, src.width - 20, src.height)).resize((20, src.height))
+            src.paste(strip, (src.width - 20, 0))
+        for W, H, tag in ((600, 360, "tile"), (800, 480, "card")):
+            framed(src, box, COLOR[gid], W, H, MASCOT.get(gid)).save(
+                out / f"{gid}-{tag}.jpg", quality=86, optimize=True, progressive=True)
+    print("built", len(SUBJECT), "games into", out)
+
+
+def install(arcade, portfolio):
+    out = HERE / "out"
+    for gid, (a, p) in NAMES.items():
+        shutil.copyfile(out / f"{gid}-tile.jpg", Path(arcade) / "img" / f"{a}.jpg")
+        shutil.copyfile(out / f"{gid}-card.jpg", Path(portfolio) / "images" / f"{p}.jpg")
+        print(f"{gid:22s} -> arcade/img/{a}.jpg  portfolio/images/{p}.jpg")
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "build":
+        build()
+    elif sys.argv[1] == "install":
+        install(sys.argv[2], sys.argv[3])

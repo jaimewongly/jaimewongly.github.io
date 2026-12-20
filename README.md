@@ -28,3 +28,18 @@ After changing files, bump `CACHE` in `sw.js` (e.g. `arcade-v2`) so installed co
 - `js/art.js`: the arcade-cabinet mascot and coming-soon pictures, drawn in code (house style: flat fills, warm-brown outline)
 - `js/arcade.js`: builds the shelf, filters and progress badges
 - `manifest.webmanifest`, `sw.js`, `icons/`: install-as-an-app bits
+
+## Card pictures
+
+Every game's picture (arcade tile 600x360 and portfolio card 800x480) comes from one kit in `tools/cards/`,
+in the "framed screen" style: the game's own screen with a rounded brown outline and flat shadow,
+on its tile colour with soft polka dots.
+
+To add a game:
+
+1. Take a 1200x720 screenshot of the live game mid-play (no menu, no finished picture) and save it as `tools/cards/raw/<id>.jpg`.
+2. In `tools/cards/make_cards.py`, add the game to `SUBJECT` (the board's box in the screenshot), `COLOR` (its tile colour) and `NAMES` (arcade and portfolio file names).
+3. Run `python make_cards.py build`, then `python make_cards.py install <arcade folder> <portfolio folder>`.
+4. Bump `CACHE` in `sw.js`.
+
+A game whose star character sits outside the board can add a transparent PNG in `tools/cards/art/` and list it in `MASCOT` (Carrot Patch's bunny does this).
