@@ -65,6 +65,20 @@ h1 { margin: 0; font-size: clamp(28px, 6vw, 42px); font-weight: 600; color: var(
 .icon-btn:hover { color: var(--sun-deep); }
 
 /* ---------- tabs + status ---------- */
+/* how to play: two equal mode cards (shared picker pattern), then labelled option rows */
+.pm-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(100%, 440px); margin: 10px auto 0; }
+.pm-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 6px 12px; text-align: left; cursor: pointer;
+  border: 2.5px solid #dcd9f3; border-radius: 16px; background: rgba(255,255,255,.85); color: var(--ink); font: inherit; box-shadow: 0 2px 0 rgba(122,78,50,.12); }
+.pm-card .nm { padding-right: 22px; font-size: 16.5px; font-weight: 600; line-height: 1.25; }
+.pm-card .ds { font-size: 12.5px; color: var(--ink-soft); line-height: 1.2; }
+.pm-card.on { background: var(--moon-deep); border-color: #6c68c2; box-shadow: 0 3px 0 #6c68c2; color: #fff; }
+.pm-card.on .ds { color: #fff; opacity: .9; }
+.pm-card.on::after { content: "✓"; position: absolute; top: 6px; right: 8px; width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; color: #6c68c2; font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+.optrow { display: flex; align-items: center; gap: 8px; width: min(100%, 440px); margin: 8px auto 0; }
+.optrow .lb { flex: 0 0 70px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); }
+.optrow .tabs { margin: 0; justify-content: flex-start; gap: 6px; }
+.optrow .tab { min-height: 38px; padding: 0 12px; }
 .tabs { display: flex; gap: 8px; justify-content: center; margin: 10px 0 0; flex-wrap: wrap; }
 .tabs.small { margin-top: 6px; }
 .tab { border: 0; background: rgba(255,255,255,.75); min-height: 44px; padding: 0 16px; border-radius: 999px;

@@ -173,7 +173,8 @@
   function renderChrome() {
     $("sizes").innerHTML = SIZES.map(s => `<button class="tab ${s === n ? "active" : ""}" data-n="${s}">${s}×${s}</button>`).join("");
     $("diffs").innerHTML = DIFFS.map(d => `<button class="tab ${d === diff ? "active" : ""}" data-d="${d}">${DIFF_NAME[d]}</button>`).join("");
-    $("modes").innerHTML = [["days", "Puzzles"], ["endless", "∞ Endless"]].map(([m, t]) => `<button class="tab ${m === S.mode ? "active" : ""}" data-m="${m}">${t}</button>`).join("");
+    $("modes").innerHTML = [["days", "🔢 Puzzles", "600 ready-made"], ["endless", "∞ Endless", "A new one every time"]].map(([m, t, ds]) =>
+      `<button class="pm-card${m === S.mode ? " on" : ""}" role="radio" data-m="${m}" aria-checked="${m === S.mode}"><span class="nm">${t}</span><span class="ds">${ds}</span></button>`).join("");
     const best = S.best[gk(n, diff)];
     $("best").textContent = best ? fmt(best) : "–";
     $("best-pill").classList.remove("new-best");
