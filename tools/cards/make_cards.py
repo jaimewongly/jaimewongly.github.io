@@ -40,12 +40,14 @@ SUBJECT = {
     "fours-company":         (294, 160, 906, 528),
     "moss-and-pip":          (234, 60, 966, 634),
     "music-shrine":          (284, 74, 902, 680),
+    "lantern-festival":      (412, 179, 788, 553),
 }
 COLOR = {  # each game's tile colour in arcade/js/games.js
     "fish-tanks": "#a8dcf0", "little-lagoons": "#9fdad0", "double-bubble": "#a8dcf0", "noon-and-moon": "#ffe08a",
     "little-constellations": "#c8c4f0", "patchwork-sums": "#ffd0dc", "picross": "#ffe3a8", "carrot-patch": "#b6e29c",
     "sunny-stacks": "#ffe08a", "sunny-slice": "#ffb39a", "snack-snake": "#c8e89a", "cookie-rush": "#ffc7a3",
     "fours-company": "#d9c4f0", "moss-and-pip": "#c5e3a5", "music-shrine": "#f3b9a0",
+    "lantern-festival": "#ffc4b0",
 }
 NAMES = {  # id: (arcade img name, portfolio images name)
     "fish-tanks": ("fish-tanks", "fishtanks"),
@@ -63,6 +65,7 @@ NAMES = {  # id: (arcade img name, portfolio images name)
     "fours-company": ("fours-company", "fourscompany"),
     "moss-and-pip": ("moss-and-pip", "mossandpip"),
     "music-shrine": ("music-shrine", "jukebox"),
+    "lantern-festival": ("lantern-festival", "lanternfestival"),
 }
 MASCOT = {"carrot-patch": "carrot-patch-bunny.png"}
 SCREEN_H = 0.86              # screen height as a share of the card height

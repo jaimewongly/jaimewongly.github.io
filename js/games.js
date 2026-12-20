@@ -18,6 +18,7 @@ window.ARCADE_ORDER = [
   "double-bubble",
   "noon-and-moon",
   "little-constellations",
+  "lantern-festival",
   "patchwork-sums",
   "picross",
   "carrot-patch",
@@ -180,11 +181,22 @@ window.ARCADE_GAMES = [
     },
   },
 
-  // ---------- coming soon ----------
   {
-    id: "lantern-festival", name: "Lantern Festival", url: "/lantern-festival/", art: "lantern",
-    blurb: "Place lanterns until every square glows.", color: "#ffe08a", tags: ["puzzle"], soon: true,
+    id: "lantern-festival", name: "Lantern Festival", url: "/lantern-festival/", img: "img/lantern-festival.jpg",
+    blurb: "Hang sleepy lanterns until every square glows.", color: "#ffc4b0", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("lantern-festival.v1") || {};
+      const n = +d.wins || 0;
+      const times = s.vals(d.best).filter((t) => t > 0);
+      return {
+        stats: [n && `🏮 ${n} festival${n === 1 ? "" : "s"} lit`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],
+        // in progress = an unsolved board with at least one lantern or dot
+        cont: s.vals(d.games).some((g) => g && g.solved === false && typeof g.m === "string" && /[12]/.test(g.m)),
+      };
+    },
   },
+
+  // ---------- coming soon ----------
   {
     id: "tents", name: "Tents", url: "/tents/", art: "tents",
     blurb: "Pitch a tent next to every tree.", color: "#b6e29c", tags: ["puzzle"], soon: true,
