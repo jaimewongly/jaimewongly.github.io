@@ -225,7 +225,7 @@ window.Art = (() => {
     const capY = { spades: 65, hearts: 69, diamonds: 64, clubs: 64 }[card.suit];
     return `<ellipse cx="50" cy="88" rx="44" ry="48" fill="${tint}"/>${ring}` +
       pip(card.suit, 50, 92, 50, colour, 2.2, true) +
-      `<g transform="translate(50 ${capY}) scale(1.25)">${deck.hats ? buddyHat(card.rank, colour === '#4a4370' ? '#ff9fb4' : colour, deck.hats, card.suit) : hat(card.rank, colour === '#4a4370' ? '#ff9fb4' : colour, 0)}</g>`;
+      `<g transform="translate(50 ${capY}) scale(1.25)">${deck.hats ? buddyHat(card.rank, colour === '#4a4370' ? '#ff9fb4' : colour, deck.hats, card.suit) : card.rank === 11 ? buddyHat(11, colour === '#4a4370' ? '#ff9fb4' : colour, 'c', card.suit) : hat(card.rank, colour === '#4a4370' ? '#ff9fb4' : colour, 0)}</g>`;
   }
   // round 1: suit-tinted arch frame with the character inside (Jack, Queen or King)
   function courtArch(card, deck, colour, tint) {
@@ -329,7 +329,7 @@ window.Art = (() => {
     b: { w: 60, top: -52, bot: 60, legs: 'M-54,2 C-66,-8 -77,-4 -80,8 M-57,22 C-70,18 -80,26 -81,37 M-50,40 C-60,42 -68,50 -68,59', lw: 11, toes: 1 },
     c: { w: 65, top: -46, bot: 54, legs: 'M-59,2 C-68,-2 -74,3 -76,9 M-62,22 C-71,22 -77,29 -77,35 M-55,39 C-62,43 -66,49 -65,54', lw: 12, toes: 1 },
   };
-  function laceyBody(pose = 'idle', v) {
+  function laceyBody(pose = 'idle', v = 'a') {   // shape A, rounder, is Lacey now (Jaime, 2026-12-20); v = 'old' draws the round 1 egg
     const sw = 5, V = LACEY_V[v];
     const legs = V ? V.legs : 'M-48,8 C-64,-10 -80,-6 -84,14 M-50,26 C-68,14 -84,22 -86,42 M-44,44 C-60,38 -76,48 -76,66';
     const lw = V ? V.lw : 8, dy = V ? Math.round((V.bot - 74) * 0.75) : 0;
@@ -366,7 +366,7 @@ window.Art = (() => {
     s += `<circle cx="${arm[1][0]}" cy="${arm[1][1]}" r="9" fill="${LAV}" stroke="${O}" stroke-width="${sw}"/><circle cx="${-arm[1][0]}" cy="${arm[1][1]}" r="9" fill="${LAV}" stroke="${O}" stroke-width="${sw}"/>`;
     return s + '</g>';
   }
-  function lacey(pose = 'idle', v) {
+  function lacey(pose = 'idle', v = 'a') {
     return `<svg viewBox="-92 -84 184 184" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="lacey ${pose}">${laceyBody(pose, v)}</svg>`;
   }
 
@@ -399,6 +399,8 @@ window.Art = (() => {
 
   /* ---------- the deck options ---------- */
   const DECKS = {
+    // Jaime's pick (2026-12-20): the suit itself is the court card; Jacks wear the plain band, Queens and Kings the round 1 tiara and crown
+    buddies: { name: 'Suit Buddies', courtStyle: 'buddy', court: ['bunny', 'kitty', 'bear'], back: 'gingham', colours: COLOURS.classic, four: false },
     meadow: { name: 'Meadow Friends', court: ['bunny', 'kitty', 'bear'], back: 'web', colours: COLOURS.classic, four: false },
     garden: { name: 'Bug Garden', court: ['bee', 'ladybird', 'spider'], back: 'web', colours: COLOURS.classic, four: false },
     pets: { name: 'Royal Pets', court: ['puppy', 'kitten', 'lion'], back: 'stars', colours: COLOURS.classic, four: false },
