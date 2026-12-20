@@ -17,18 +17,32 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261220">
+  <link rel="stylesheet" href="css/house-frame.css?v=1">
+  <style>
+    /* Snack Snake: keeps its two-colour title; the snake's head peeks over the plate's top edge and blinks */
+    .hf { --hf-title: #f08a3c; --hf-shadow: #d9e9c4; }
+    .hf-name .t1 { color: #f08a3c; } .hf-name .t2 { color: #58a83a; }
+    .hf .hf-orn { left: auto; right: 22px; top: -30px; width: 30px; height: 27px; overflow: hidden; }
+    .hf .hf-orn svg { animation: hf-peek 7s ease-in-out infinite; }
+    .hf .hf-orn .eyes { transform-box: fill-box; transform-origin: 50% 50%; animation: hf-blink 4.2s infinite; }
+    @keyframes hf-peek { 0%, 8%, 62%, 100% { transform: translateY(14px); } 18%, 52% { transform: translateY(2px); } }
+    @keyframes hf-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+    .hf-scores { justify-content: center; margin: 4px auto 2px; }
+  </style>
+  <link rel="stylesheet" href="css/style.css?v=20261220hf">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='2' y='2' width='36' height='36' rx='9' fill='%2388b868'/%3E%3Cpath d='M6 30 Q14 22 20 26' stroke='%2358a83a' stroke-width='7' stroke-linecap='round' fill='none'/%3E%3Cellipse cx='25' cy='21' rx='10' ry='9' fill='%2358a83a'/%3E%3Ccircle cx='22' cy='17' r='3.4' fill='%23fff'/%3E%3Ccircle cx='30' cy='17' r='3.4' fill='%23fff'/%3E%3Ccircle cx='22.6' cy='17.4' r='1.8' fill='%232b2a33'/%3E%3Ccircle cx='30.6' cy='17.4' r='1.8' fill='%232b2a33'/%3E%3Ccircle cx='20' cy='24' r='1.8' fill='%23ff9db0'/%3E%3Ccircle cx='32' cy='24' r='1.8' fill='%23ff9db0'/%3E%3C/svg%3E">
 </head>
 <body>
   <main class="app">
-    <header class="top">
-      <h1 class="title"><span class="t1">Snack</span> <span class="t2">Snake</span></h1>
-      <div class="scores">
+    <header class="hf">
+      <div class="hf-side hf-l"><span class="hf-gap" aria-hidden="true"></span></div>
+      <h1 class="hf-plate"><span class="hf-name"><span class="t1">Snack</span> <span class="t2">Snake</span></span><span class="hf-tag">a cozy garden snake game</span><span class="hf-orn" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M6 40V24a14 14 0 0 1 28 0v16Z" fill="#8fd16a" stroke="#7a4e32" stroke-width="2.4" stroke-linejoin="round"/><g class="eyes"><circle cx="14.5" cy="22" r="2.2" fill="#7a4e32"/><circle cx="25.5" cy="22" r="2.2" fill="#7a4e32"/></g><ellipse cx="11" cy="27.5" rx="2.4" ry="1.4" fill="#ffb0c0"/><ellipse cx="29" cy="27.5" rx="2.4" ry="1.4" fill="#ffb0c0"/><path d="M17 28q3 2.4 6 0" fill="none" stroke="#7a4e32" stroke-width="1.8" stroke-linecap="round"/></svg></span></h1>
+      <div class="hf-side hf-r"><button id="sound" class="hf-btn" title="Sound on/off (M)"></button></div>
+    </header>
+    <div class="scores hf-scores">
         <div class="score-box"><span class="label">Score</span><span id="score">0</span></div>
         <div class="score-box"><span class="label">Best</span><span id="best">0</span></div>
       </div>
-    </header>
 
     <div id="play-area" class="play-area">
       <div id="board" class="board">
@@ -106,7 +120,6 @@
       <span id="mode-chip" class="chip">Garden</span>
       <div class="actions">
         <button id="pause" class="btn small" title="Pause (P)">Pause</button>
-        <button id="sound" class="btn small icon" title="Sound on/off (M)"></button>
       </div>
     </div>
 
@@ -118,7 +131,8 @@
     </div>
   </main>
 
+  <script src="js/house-icons.js?v=1"></script>
   <script src="js/art.js?v=20261220"></script>
-  <script src="js/game.js?v=20261220s"></script>
+  <script src="js/game.js?v=20261220hf"></script>
 </body>
 </html>
