@@ -131,7 +131,7 @@
   function renderPickers() {
     $('sizes').innerHTML = SIZES.map((s) => `<button data-size="${s}" aria-pressed="${s === S.settings.size}">${s}×${s}</button>`).join('');
     $('diffs').innerHTML = DIFFS.map((d) => `<button data-diff="${d}" aria-pressed="${d === S.settings.diff}">${DIFF_NAME[d]}</button>`).join('');
-    $('modes').innerHTML = [['festival', '🏮 Festival', '360 ready-made'], ['endless', '∞ Endless', 'A new one every time']].map(([m, t, ds]) =>
+    $('modes').innerHTML = [['festival', HOUSE_ICONS.svg('lantern') + ' Festival', '360 ready-made'], ['endless', HOUSE_ICONS.svg('endless') + ' Endless', 'A new one every time']].map(([m, t, ds]) =>
       `<button class="pm-card${m === S.settings.mode ? ' on' : ''}" role="radio" data-mode="${m}" aria-checked="${m === S.settings.mode}"><span class="nm">${t}</span><span class="ds">${ds}</span></button>`).join('');
   }
   $('modes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.dataset.mode === S.settings.mode) return; persist(); S.settings.mode = b.dataset.mode; start(false); });
@@ -142,7 +142,7 @@
   function refresh() {
     const r = board.res;
     $('timer').textContent = fmt(elapsed);
-    $('best').textContent = (S.best[key] ? 'Best ' + fmt(S.best[key]) : '') + (endless() ? (S.best[key] ? ' · ' : '') + '∞ ' + ((S.endless[base()] || 0) + (game.solved ? 0 : 1)) : '');
+    $('best').innerHTML = (S.best[key] ? 'Best ' + fmt(S.best[key]) : '') + (endless() ? (S.best[key] ? ' · ' : '') + HOUSE_ICONS.svg('endless') + ' ' + ((S.endless[base()] || 0) + (game.solved ? 0 : 1)) : '');
     $('left').textContent = game.solved ? 'Festival lit!' : r.dark === 0 ? 'Every square lit' : r.dark + (r.dark === 1 ? ' dark square' : ' dark squares');
     $('undoBtn').disabled = locked || !undo.length;
     $('restartBtn').disabled = locked;
@@ -395,7 +395,7 @@
   function showWin(ms, isBest, prevBest) {
     $('winLantern').innerHTML = Art.lantern('joy', { sw: 0.05 });
     $('winInfo').textContent = `${p.n}×${p.n} · ${DIFF_NAME[S.settings.diff]}${endless() ? ' · Endless ' + S.endless[base()] : ''} · ${fmt(ms)}`;
-    $('winBest').textContent = isBest ? (prevBest ? '★ New best time!' : '★ Your first time on this board!') : 'Best ' + fmt(prevBest);
+    $('winBest').innerHTML = isBest ? (prevBest ? HOUSE_ICONS.svg('star') + ' New best time!' : HOUSE_ICONS.svg('star') + ' Your first time on this board!') : 'Best ' + fmt(prevBest);
     $('win').hidden = false;
     $('winNext').focus();
   }
