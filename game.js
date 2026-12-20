@@ -258,7 +258,7 @@
         `<span class="info"><span class="t"></span><span class="s"></span></span>${badge}`;
       // The title is a big hint, so it stays hidden until the puzzle is finished
       card.querySelector(".t").textContent = s && s.result ? `#${i + 1} ${p.title}` : `Puzzle #${i + 1}`;
-      card.querySelector(".s").textContent = `by ${p.by || "Jaime"}${p.date ? " · " + niceDate(p.date) : ""}`;
+      card.querySelector(".s").textContent = [p.by ? `by ${p.by}` : "", p.date ? niceDate(p.date) : ""].filter(Boolean).join(" · ");
       card.addEventListener("click", () => openPuzzle(i));
       els.list.appendChild(card);
     });
@@ -292,10 +292,11 @@
 
   // While playing, only the puzzle's number shows; its real title is revealed at the end
   function showTitle(reveal) {
-    const p = current.puzzle, n = current.index + 1, by = `by ${p.by || "Jaime"}`;
+    // a puzzle shows a byline only when it has one ("by": "Jaime" on hers)
+    const p = current.puzzle, n = current.index + 1, by = p.by ? `by ${p.by}` : "";
     const done = !!current.state.result;
     els.title.textContent = done ? p.title : `Puzzle #${n}`;
-    els.by.textContent = done ? `Puzzle #${n} · ${by}` : by;
+    els.by.textContent = done ? [`Puzzle #${n}`, by].filter(Boolean).join(" · ") : by;
     els.title.classList.remove("unveil");
     if (reveal) { void els.title.offsetWidth; els.title.classList.add("unveil"); }
   }
