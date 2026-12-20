@@ -35,9 +35,9 @@ body {
 }
 button { font-family: inherit; }
 
-.lights { position: absolute; top: 0; left: 0; width: 100%; height: 34px; pointer-events: none; }
+.lights { position: absolute; top: 0; left: 0; width: 100%; height: 44px; pointer-events: none; }
 .lights .bulb { animation: twinkle 2.8s ease-in-out infinite alternate; }
-@keyframes twinkle { from { opacity: 1; } to { opacity: .55; } }
+@keyframes twinkle { from { opacity: 1; } to { opacity: .75; } }
 
 .app { max-width: 640px; margin: 0 auto; padding: 30px 12px 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 
@@ -83,12 +83,22 @@ button:disabled { opacity: .45; cursor: default; }
 .lfboard .lamp.pop .inner { animation: pop .42s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes pop { from { transform: scale(.45) translateY(-8%); } to { transform: none; } }
 .lfboard .cursor { fill: none; stroke: var(--accent); stroke-width: .07; display: none; pointer-events: none; }
-.lfboard .sq.waving .tile { animation: wave .75s ease calc(var(--wd, 0) * 75ms) both; }
-@keyframes wave { 0% { fill: var(--sq-lit); } 30% { fill: var(--sq-wave); } 100% { fill: var(--sq-lit); } }
+.lfboard.dusk .sq .dot, .lfboard.dusk .sq.dotted .dot { display: none; }
+/* the win: lit squares fade back to dusk through a warm rose (never grey); a lantern's own square keeps an ember tint */
+.lfboard.dusk .sq.lit .tile { animation: dusk .9s ease calc(var(--wd, 0) * 70ms) both; }
+.lfboard.dusk .sq.lit.ember .tile { animation-name: dusk-ember; }
+@keyframes dusk { 0% { fill: var(--sq-lit); } 45% { fill: #c99a9a; } 100% { fill: var(--sq-dark); } }
+@keyframes dusk-ember { 0% { fill: var(--sq-lit); } 45% { fill: #c99a9a; } 100% { fill: #5a3f62; } }
+.lfboard .twk { fill: #fff6d8; transform-box: fill-box; transform-origin: center; opacity: 0; animation: twk .85s ease-out both; }
+.lfboard .twk.gold { fill: #ffe08a; }
+@keyframes twk { 0% { opacity: 0; transform: scale(.2); } 30% { opacity: 1; transform: scale(1.15) rotate(20deg); } 100% { opacity: 0; transform: scale(.4) translateY(-30%) rotate(45deg); } }
 .lfboard .lamp.cheer .inner { animation: cheer .5s ease; }
 @keyframes cheer { 40% { transform: translateY(-9%) scale(1.08); } }
 
 .fx { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.sky { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+.flyer { position: absolute; left: 0; top: 0; will-change: transform; }
+.flyer svg { width: 100%; height: 100%; overflow: visible; animation: sway 1.6s ease-in-out infinite alternate; }
 .skylantern { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; animation: rise 3.2s ease-in forwards; }
 .skylantern svg { width: 100%; height: 100%; overflow: visible; animation: sway 1.6s ease-in-out infinite alternate; }
 @keyframes rise { 0% { transform: translateY(0) scale(.6); opacity: 0; } 12% { opacity: 1; transform: translateY(-10px) scale(1); } 85% { opacity: 1; } 100% { transform: translate(var(--dx, 0), var(--up, -380px)) scale(.8); opacity: 0; } }

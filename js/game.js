@@ -248,46 +248,72 @@
     const dist = (i) => Math.hypot(((i / n) | 0) - lr, (i % n) - lc);
     const card = () => showWin(ms, isBest, prevBest);
     board.marks = true;
-    if (reduced) { board.joy = true; board.update(null, { instant: true }); later(350, card); return; }
+    const lampSq = p.whites.filter((i) => board.lamps[i]);
+    lampSq.forEach((i) => board.sq[i].classList.add('ember'));
+    // the board goes back to dusk so the lanterns glow; lanterns beam
+    const toDusk = () => { board.joy = true; board.dusk = true; board.lampState = []; board.update(null, { instant: true }); };
+    if (reduced) { board.svg.classList.add('dusk'); toDusk(); later(500, card); return; }
     SND.wave();
+    const STEP = 70, tw = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    tw.setAttribute('class', 'twinkles');
+    board.svg.insertBefore(tw, board.svg.querySelector('.lamps'));
     let maxD = 0;
     for (const i of p.whites) {
-      const d = dist(i); maxD = Math.max(maxD, d);
-      const g = board.sq[i]; g.style.setProperty('--wd', d.toFixed(2)); g.classList.remove('waving'); g.getBoundingClientRect(); g.classList.add('waving');
-      if (board.lamps[i]) later(d * 75 + 120, () => {
-        const lg = board.lampEl[i];
-        lg.innerHTML = `<g class="inner">${Art.lantern('joy', { sw: board.sw })}</g>`;
-        board.lampState[i] = 'joy';
-        lg.classList.remove('pop', 'cheer'); lg.getBoundingClientRect(); lg.classList.add('cheer');
-        SND.twinkle();
-      });
+      const d = dist(i), r = (i / n) | 0, c = i % n;
+      maxD = Math.max(maxD, d);
+      board.sq[i].style.setProperty('--wd', d.toFixed(2));
+      if (board.lamps[i]) {
+        later(d * STEP + 260, () => {
+          board.lampEl[i].innerHTML = `<g class="inner">${Art.lanternGlow() + Art.lantern('joy', { sw: board.sw, glow: false })}</g>`;
+          board.lampState[i] = 'joy';
+          const lg = board.lampEl[i]; lg.classList.remove('pop', 'cheer'); lg.getBoundingClientRect(); lg.classList.add('cheer');
+          SND.twinkle();
+        });
+      } else {
+        // the lit square dissolves into tiny twinkles
+        for (let k = 0; k < 3; k++) {
+          const x = c + 0.2 + Math.random() * 0.6, y = r + 0.2 + Math.random() * 0.6, z = 0.08 + Math.random() * 0.07;
+          const sp = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          sp.setAttribute('d', Art.sparkle(x, y, z).match(/d="([^"]+)"/)[1]);
+          sp.setAttribute('class', 'twk' + (k === 1 ? ' gold' : ''));
+          sp.style.animationDelay = (d * STEP + 120 + Math.random() * 260).toFixed(0) + 'ms';
+          tw.appendChild(sp);
+        }
+      }
     }
-    const t1 = maxD * 75 + 650;
-    later(t1, () => { board.joy = true; board.update(null, { instant: true }); skyLanterns(); });
-    for (let k = 0; k < 6; k++) later(t1 + 200 + k * 360, firework);
-    later(t1 + 3000, card);
+    board.svg.classList.add('dusk');
+    const t1 = maxD * STEP + 1150;
+    later(t1, () => { toDusk(); skyFlight(); });
+    for (let k = 0; k < 6; k++) later(t1 + 500 + k * 430, firework);
+    later(t1 + 3600, card);
   }
 
-  function skyLanterns() {
-    const fx = $('fx'), lamps = p.whites.filter((i) => board.lamps[i]);
-    for (let i = lamps.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [lamps[i], lamps[j]] = [lamps[j], lamps[i]]; }
-    const H = $('wrap').getBoundingClientRect().height;
-    lamps.slice(0, Math.min(9, lamps.length)).forEach((i, k) => {
-      const c = board.centre(i), d = document.createElement('div');
-      d.className = 'skylantern';
-      d.style.left = c.x + 'px'; d.style.top = (c.y - c.cell * 0.45) + 'px';
-      d.style.animationDelay = k * 140 + 'ms';
-      d.style.setProperty('--up', -(c.y + 60 + Math.random() * 40) + 'px');
-      d.style.setProperty('--dx', (Math.random() * 40 - 20).toFixed(0) + 'px');
-      const s = Math.max(26, Math.min(40, c.cell * 0.9));
-      d.style.width = d.style.height = s + 'px'; d.style.margin = `${-s / 2}px 0 0 ${-s / 2}px`;
-      d.innerHTML = `<svg viewBox="-20 -20 40 40">${Art.skyLantern(0, 0, 1)}</svg>`;
-      fx.appendChild(d);
-      setTimeout(() => d.remove(), 3600 + k * 140);
-    });
-    void H;
+  /* a flock of coral sky lanterns sweeps up from the bottom of the screen in a long curve */
+  function skyFlight() {
+    const sky = $("sky"), W = window.innerWidth, H = window.innerHeight, N = 14;
+    const P = [[-0.08 * W, 1.1 * H], [0.32 * W, 0.62 * H], [1.08 * W, -0.18 * H]];
+    const at = (t) => [0, 1].map((k) => (1 - t) ** 2 * P[0][k] + 2 * t * (1 - t) * P[1][k] + t * t * P[2][k]);
+    const base = Math.max(36, Math.min(74, Math.min(W, H) * 0.1));
+    SND.whoosh();
+    for (let k = 0; k < N; k++) {
+      const d = document.createElement('div'), sc = 0.75 + Math.random() * 0.5, size = base * sc;
+      d.className = 'flyer';
+      d.style.width = d.style.height = size + 'px';
+      d.innerHTML = `<svg viewBox="-0.9 -0.9 1.8 1.8">${Art.flyingLantern(Math.max(0.05, 1.6 / size))}</svg>`;
+      d.firstChild.style.animationDelay = (-Math.random() * 1.6).toFixed(2) + 's';
+      sky.appendChild(d);
+      // each one follows the curve, spread a little to either side of it
+      const side = (Math.random() * 2 - 1) * Math.min(W, H) * 0.16, frames = [];
+      for (let j = 0; j <= 10; j++) {
+        const t = j / 10, [x, y] = at(t), [x2, y2] = at(Math.min(1, t + 0.01)), L = Math.hypot(x2 - x, y2 - y) || 1;
+        const off = side * (0.5 + t);
+        frames.push({ transform: `translate(${(x - (y2 - y) / L * off - size / 2).toFixed(1)}px, ${(y + (x2 - x) / L * off - size / 2).toFixed(1)}px) scale(${(1 - t * 0.3).toFixed(2)})`, opacity: j === 0 || j === 10 ? 0 : 1 });
+      }
+      const an = d.animate(frames, { duration: 4300 + Math.random() * 1200, delay: k * 160, easing: 'cubic-bezier(.3,.05,.6,1)', fill: 'both' });
+      an.onfinish = () => d.remove();
+    }
   }
-  const FW = ['#ffe08a', '#ffb0c0', '#bfe8ff', '#c9f0b0'];
+  const FW = ['#ffe08a', '#ff9a7a', '#ffd36e', '#fff6d8'];
   function firework() {
     const fx = $('fx'), b = $('wrap').getBoundingClientRect();
     const d = document.createElement('div');
@@ -337,9 +363,9 @@
   function decorate() {
     $('logo').innerHTML = Art.lantern('lit', { sw: 0.055, glow: false });
     const w = Math.max(document.documentElement.clientWidth, 320), L = $('lights');
-    L.setAttribute('viewBox', `0 0 ${w} 34`);
-    L.innerHTML = Art.lightString(-10, 2, w + 10, 2, { sag: 6, gap: 26, r: 3.2 });
-    L.querySelectorAll('circle').forEach((c, k) => { if (k % 2) { c.classList.add('bulb'); c.style.animationDelay = (k * 0.37 % 2.8).toFixed(2) + 's'; } });
+    L.setAttribute('viewBox', `0 0 ${w} 44`);
+    L.innerHTML = Art.lightString(-10, 2, w + 10, 2, { sag: 6, gap: 26, r: 3.2, lanterns: 4 });
+    L.querySelectorAll('.bk').forEach((c, k) => { c.classList.add('bulb'); c.style.animationDelay = (k * 0.74 % 2.8).toFixed(2) + 's'; });
   }
   window.addEventListener('resize', decorate);
 

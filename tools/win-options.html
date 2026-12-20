@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lantern Festival · win options</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; font-family: Fredoka, "Trebuchet MS", sans-serif; color: #5a3a26; background: #fbf4ea; }
+  .sheet { width: 1600px; padding: 30px 36px 36px; box-sizing: border-box; }
+  h1 { margin: 0; font-size: 38px; color: #d8634f; font-weight: 600; }
+  .lede { margin: 4px 0 18px; font-size: 17px; color: #7a5a48; }
+  .card { background: #fffaf2; border: 3px solid #f0dcc6; border-radius: 24px; padding: 16px 20px; margin-bottom: 18px; }
+  h2 { margin: 0 0 4px; font-size: 24px; font-weight: 600; }
+  h2 .num { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #d8634f; color: #fff; font-size: 18px; margin-right: 8px; vertical-align: 2px; }
+  p { margin: 4px 0 12px; font-size: 15.5px; line-height: 1.4; color: #6e5040; }
+  .frames { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .lab { font-size: 14px; color: #8a6a58; margin-top: 6px; text-align: center; }
+  svg { display: block; }
+  .strips { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <h1>Lantern Festival · the win, two new options</h1>
+  <div class="lede">Both start the same way: when the last lantern is hung, the cream squares fade back to dusk so the lanterns glow against the dark board. The sky lanterns are now the same coral lanterns, each with its own warm glow.</div>
+  <div class="card"><h2><span class="num">A</span>Lights down, lanterns lift off</h2>
+    <p>The squares dim from the last lantern outward, like someone turning the lights down. Each lantern brightens and beams. Then the lanterns themselves gently lift off the board one after another and drift up into the sky, while fireworks pop. The board stays behind, dark, with each lantern's square still faintly warm so you can see where they were.</p>
+    <div class="frames" id="A"></div></div>
+  <div class="card"><h2><span class="num">B</span>Twinkles, then a sweeping flight</h2>
+    <p>The lit squares dissolve into tiny golden twinkles that fade away, leaving the lanterns glowing on the dark board. Then a whole flock of coral sky lanterns sweeps up from the bottom of the screen in a long curve across the page, past the board and up into the sky, with fireworks behind them. The board's own lanterns stay put and keep glowing.</p>
+    <div class="frames" id="B"></div></div>
+  <div class="card"><h2>String of lights</h2>
+    <p>From rainbow to festival colours: red, coral, gold and warm yellow. The third version also hangs a tiny coral paper lantern every few bulbs, like real festival bunting.</p>
+    <div class="strips" id="S"></div></div>
+  <div class="card"><h2>Reduced motion</h2>
+    <p>For either option: no flying and no fireworks. The squares fade straight to dusk with the lanterns glowing (frame 2), and the card appears. The same dimmed board stays behind the card after you tap "Admire it".</p></div>
+</div>
+<script src="../js/art.js"></script>
+<script>
+const A = Art, O = A.C.outline, W = 9, _ = -1;
+const G7 = [
+  [_, _, _, 1, _, _, _], [_, 2, _, _, _, 1, _], [_, _, _, _, _, _, _], [W, _, _, 0, _, _, W],
+  [_, _, _, _, _, _, _], [_, W, _, _, _, 1, _], [_, _, _, 1, _, _, _],
+];
+const SOL7 = [[0, 0], [0, 4], [1, 2], [1, 6], [2, 1], [4, 5], [5, 3], [6, 0], [6, 6]];
+const LAST = [6, 6];
+const svg = (w, h, inner, extra = '') => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" ${extra}>${inner}</svg>`;
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => '#' + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * t).toString(16).padStart(2, '0')).join('');
+const WARM = ['#e2604e', '#ffc65c', '#ff7f66', '#ffe08a'];
+
+/* a lantern's warm glow on the dark board: flat rings, coral then gold (no blur, no gradient) */
+const glowRings = (k = 1) => `<circle r="${0.78 * k}" fill="#ff8f6b" opacity=".13"/><circle r="${0.62 * k}" fill="#ffa070" opacity=".16"/><circle r="${0.48 * k}" fill="#ffc68a" opacity=".22"/>`;
+
+/* a coral sky lantern: the board lantern itself, beaming, with its glow and a little flame below */
+function skyLantern(x, y, s, k = 1) {
+  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})">${glowRings(1.05)}
+    <ellipse cx="0" cy="0.5" rx="0.07" ry="0.1" fill="#ffd36e" stroke="${O}" stroke-width="0.035"/>
+    ${A.lantern('joy', { sw: 0.06, glow: false })}</g>`;
+}
+
+/* board renderer for the mock frames
+   mode: lit | dim (t = 0..1 how far the squares have faded; front = ripple distance) | twinkle | dark */
+function board(u, mode, o = {}) {
+  const R = 7, pad = 0.22;
+  const lamps = new Set(SOL7.map((p) => p + ''));
+  const lit = A.litMap(G7, SOL7);
+  let s = `<rect x="${-pad}" y="${-pad}" width="${R + 2 * pad}" height="${R + 2 * pad}" rx="0.42" fill="#1f1e46"/>`;
+  let top = '', tw = '';
+  const G = A.GEO, h = 0.5 - G.gap;
+  for (let r = 0; r < R; r++) for (let c = 0; c < R; c++) {
+    const v = G7[r][c], at = `translate(${c + 0.5} ${r + 0.5})`;
+    if (v !== -1) { s += `<g transform="${at}">${A.wall(v <= 4 ? v : null, v >= 1 && v <= 4 ? 'ok' : '', { sw: 0.06 })}</g>`; continue; }
+    const d = Math.hypot(r - LAST[0], c - LAST[1]);
+    let t = 0;                                   // 0 = lit cream, 1 = dusk
+    if (mode === 'dim') t = Math.max(0, Math.min(1, (o.front - d) / 2.2));
+    if (mode === 'dark' || mode === 'twinkle') t = 1;
+    if (mode === 'twinkle') t = Math.max(0, Math.min(1, (o.front - d) / 1.2));
+    const isLamp = lamps.has([r, c] + '');
+    // a lantern's own square keeps a warm ember tone
+    const dark = isLamp ? '#5a3f62' : A.C.cellDark;
+    // fade through a dusty rose so half-dimmed squares stay warm, never grey
+    const fill = !lit[r][c] ? A.C.cellDark : t < 0.5 ? mix(A.C.cellLit, '#c99a9a', t * 2) : mix('#c99a9a', dark, t * 2 - 1);
+    s += `<rect transform="${at}" x="${-h}" y="${-h}" width="${2 * h}" height="${2 * h}" rx="${G.rx}" fill="${fill}"/>`;
+    if (mode === 'twinkle' && !isLamp && t > 0 && t < 1) {
+      for (let k = 0; k < 3; k++) {
+        const x = c + 0.25 + ((k * 0.37 + r * 0.13) % 0.5), y = r + 0.25 + ((k * 0.29 + c * 0.17) % 0.5), sz = 0.07 + 0.05 * (1 - t);
+        tw += A.sparkle(x, y, sz, k % 2 ? '#ffe08a' : '#fff6d8');
+      }
+    }
+    if (isLamp && !(o.gone && o.gone.has([r, c] + ''))) {
+      const bright = mode !== 'lit';
+      top += `<g transform="${at}">${bright ? glowRings(1) : ''}${A.lantern(bright || o.joy ? 'joy' : 'lit', { sw: 0.06, glow: !bright })}</g>`;
+    }
+  }
+  return `<g transform="translate(${pad * u} ${pad * u}) scale(${u})">${s}${tw}${top}</g>`;
+}
+
+function scene(u, inner, over = () => '', opt = {}) {
+  const bw = (7 + 0.44) * u, top = opt.top ?? 92, side = 14, w = bw + side * 2, h = bw + top + 14;
+  let s = A.bands(0, 0, w, h, A.DUSK_BOARD);
+  for (let i = 0; i < 18; i++) s += `<circle cx="${((i * 97.3) % w).toFixed(1)}" cy="${((i * 41.7) % (top - 4)).toFixed(1)}" r="${0.8 + (i % 3) * 0.4}" fill="#fff6d8" opacity=".6"/>`;
+  s += warmString(-8, 5, w + 8, 5, { sag: 6, gap: 22, r: 3 });
+  s += `<g transform="translate(${side} ${top})">${inner}</g>`;
+  return svg(w, h, s + over(side, top, w, h), 'style="border-radius:20px"');
+}
+
+function warmString(x1, y1, x2, y2, opt = {}) {
+  const C = A.C.bulbs; A.C.bulbs = opt.cols || WARM;
+  const s = A.lightString(x1, y1, x2, y2, opt);
+  A.C.bulbs = C;
+  return s;
+}
+
+function card(w, h) {
+  let s = A.bands(0, 0, w, h, A.DUSK_BOARD) + warmString(-8, 5, w + 8, 5, { sag: 6, gap: 22, r: 3 });
+  s += skyLantern(w / 2 - 80, 60, 22) + skyLantern(w / 2 + 84, 44, 17) + A.firework(w / 2 + 6, 44, 20, '#ffe08a');
+  s += `<rect x="24" y="100" width="${w - 48}" height="${h - 124}" rx="22" fill="#fffaf2" stroke="${O}" stroke-width="2.5"/>`;
+  s += `<g transform="translate(${w / 2} 150) scale(60)">${A.lantern('joy', { sw: 0.05, glow: false })}</g>`;
+  s += `<text x="${w / 2}" y="214" text-anchor="middle" font-size="27" font-weight="600" fill="#d8634f" font-family="Fredoka">The festival is lit!</text>`;
+  s += `<text x="${w / 2}" y="240" text-anchor="middle" font-size="15" fill="#7a5a48" font-family="Fredoka">7×7 · Medium · 2:41</text>`;
+  s += `<text x="${w / 2}" y="264" text-anchor="middle" font-size="15" fill="#5a3a26" font-family="Fredoka">★ New best time</text>`;
+  s += `<rect x="${w / 2 - 64}" y="${h - 76}" width="128" height="34" rx="17" fill="#ffd95a" stroke="${O}" stroke-width="2"/><text x="${w / 2}" y="${h - 54}" text-anchor="middle" font-size="15" font-weight="600" fill="#5a3a26" font-family="Fredoka">Next puzzle</text>`;
+  return svg(w, h, s, 'style="border-radius:20px"');
+}
+
+const u = 40, pad = 0.22;
+const cxy = (side, top, r, c) => [side + (c + 0.5 + pad) * u, top + (r + 0.5 + pad) * u];
+const lab = (t) => `<div class="lab">${t}</div>`;
+const fw = (w) => A.firework(58, 40, 26, '#ffe08a') + A.firework(w - 62, 34, 22, '#ff9a7a', 9) + A.firework(w / 2 + 6, 22, 16, '#ffd36e', 8);
+
+/* ---- option A ---- */
+{
+  const ring = (side, top) => { const [x, y] = cxy(side, top, ...LAST); return `<circle cx="${x}" cy="${y}" r="${u * 0.62}" fill="none" stroke="#fff6d8" stroke-width="3" stroke-dasharray="4 7" stroke-linecap="round"/>` + A.sparkle(x - u * 0.7, y - u * 0.6, 7) + A.sparkle(x + u * 0.2, y - u * 0.85, 5); };
+  const rising = new Set(['0,0', '1,2', '2,1', '4,5', '6,6', '0,4']);
+  const lift = (side, top, w) => {
+    let s = '';
+    const ups = { '0,0': 64, '0,4': 80, '1,2': 112, '2,1': 150, '4,5': 196, '6,6': 150 };
+    for (const k of rising) {
+      const [r, c] = k.split(',').map(Number), [x, y] = cxy(side, top, r, c), up = ups[k];
+      s += `<path d="M${x} ${y} V${y - up + 22}" stroke="#ffc68a" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" opacity=".55"/>`;
+      s += skyLantern(x + (c % 2 ? 6 : -6), Math.max(26, y - up), u * 0.82);
+    }
+    return s + fw(w);
+  };
+  const W1 = (7.44 * u) + 28, H1 = 7.44 * u + 106;
+  document.getElementById('A').innerHTML = [
+    scene(u, board(u, 'lit', {}), ring) + lab('1 · the last lantern is hung'),
+    scene(u, board(u, 'dim', { front: 4.6 })) + lab('2 · the lights dim from that lantern outward'),
+    scene(u, board(u, 'dark', { gone: rising }), lift) + lab('3 · the lanterns lift off and float up'),
+    card(W1, H1) + lab('4 · the card slides in'),
+  ].map((x) => `<div>${x}</div>`).join('');
+}
+
+/* ---- option B ---- */
+{
+  const sweep = (side, top, w, h) => {
+    // a flock rising from the bottom left in a long curve, up past the board
+    const pts = [[0.05, 0.97, 1.1], [0.16, 0.84, 1.15], [0.3, 0.7, 1.2], [0.42, 0.57, 1.1], [0.57, 0.42, 1], [0.7, 0.28, 0.95], [0.83, 0.16, 0.85], [0.94, 0.07, 0.75], [0.22, 0.95, 0.8], [0.5, 0.66, 0.85], [0.76, 0.36, 0.7]];
+    let s = `<path d="M${w * 0.02} ${h * 1.08} Q${w * 0.35} ${h * 0.55} ${w * 0.98} ${h * 0.02}" fill="none" stroke="#ffc68a" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round" opacity=".5"/>`;
+    for (const [fx, fy, sc] of pts) s += skyLantern(w * fx, h * fy, u * 0.55 * sc);
+    return fw(w) + s;
+  };
+  const W1 = (7.44 * u) + 28, H1 = 7.44 * u + 106;
+  document.getElementById('B').innerHTML = [
+    scene(u, board(u, 'lit', {})) + lab('1 · the last lantern is hung'),
+    scene(u, board(u, 'twinkle', { front: 4.2 })) + lab('2 · lit squares dissolve into twinkles'),
+    scene(u, board(u, 'dark', {}), sweep) + lab('3 · a flock sweeps up from below'),
+    card(W1, H1) + lab('4 · the card slides in'),
+  ].map((x) => `<div>${x}</div>`).join('');
+}
+
+/* ---- strings ---- */
+{
+  const w = 490, h = 96;
+  const head = (inner) => {
+    let s = A.bands(0, 0, w, h, A.DUSK_PAGE.slice(0, 5)) + inner;
+    s += `<g transform="translate(46 62) scale(46)">${A.lantern('lit', { sw: 0.06, glow: false })}</g>`;
+    s += `<text x="80" y="66" font-size="26" font-weight="600" fill="#fff6e4" font-family="Fredoka">Lantern Festival</text><text x="81" y="84" font-size="12" fill="#e6d6ee" font-family="Fredoka">a Light Up logic puzzle</text>`;
+    return svg(w, h, s, 'style="border-radius:16px"');
+  };
+  const rainbow = A.lightString(-10, 3, w + 10, 3, { sag: 7, gap: 24, r: 3.4 });
+  const warm = warmString(-10, 3, w + 10, 3, { sag: 7, gap: 24, r: 3.4 });
+  // bunting: same string, with a tiny paper lantern every 4th bulb
+  let bunt = warmString(-10, 3, w + 10, 3, { sag: 7, gap: 24, r: 3.4 });
+  const n = Math.round((w + 20) / 24), mx = w / 2, my = 3 + 14;
+  for (let i = 2; i < n; i += 4) {
+    const t = i / n, x = (1 - t) ** 2 * -10 + 2 * t * (1 - t) * mx + t * t * (w + 10), y = (1 - t) ** 2 * 3 + 2 * t * (1 - t) * my + t * t * 3;
+    bunt += `<g transform="translate(${x.toFixed(1)} ${(y + 12).toFixed(1)}) scale(18)">${A.lantern('lit', { sw: 0.09, glow: false, face: false })}</g>`;
+  }
+  document.getElementById('S').innerHTML = [
+    head(rainbow) + lab('now: rainbow'),
+    head(warm) + lab('festival colours'),
+    head(bunt) + lab('festival colours + little lanterns (my pick)'),
+  ].map((x) => `<div>${x}</div>`).join('');
+}
+</script>
+</body>
+</html>

@@ -16,7 +16,7 @@
       this.svg = svg; this.p = p; this.marks = opt.marks !== false; this.px = opt.px || 40;
       const N = p.n * p.n;
       this.lamps = new Uint8Array(N); this.dots = new Uint8Array(N);
-      this.joy = false; this.res = null;
+      this.joy = false; this.dusk = false; this.res = null;
       this.build();
     }
 
@@ -25,7 +25,7 @@
     build() {
       const { n, cells } = this.p, svg = this.svg;
       svg.innerHTML = '';
-      svg.classList.add('lfboard');
+      svg.classList.add('lfboard'); svg.classList.remove('dusk');
       svg.setAttribute('viewBox', `${-PAD} ${-PAD} ${n + 2 * PAD} ${n + 2 * PAD}`);
       svg.appendChild(el('rect', { x: -PAD, y: -PAD, width: n + 2 * PAD, height: n + 2 * PAD, rx: 0.42, class: 'panel' }));
       const gTiles = el('g'), gLamps = el('g', { class: 'lamps' });
@@ -90,11 +90,11 @@
               const token = (lg._tok = (lg._tok || 0) + 1);
               setTimeout(() => {
                 if (lg._tok !== token || this.lampState[i] !== st) return;
-                lg.innerHTML = `<g class="inner">${Art.lantern(this.lampState[i], { sw: this.sw })}</g>`;
+                lg.innerHTML = `<g class="inner">${this.lampArt(this.lampState[i])}</g>`;
               }, 170);
             } else {
               lg._tok = (lg._tok || 0) + 1;
-              lg.innerHTML = `<g class="inner">${Art.lantern(st, { sw: this.sw })}</g>`;
+              lg.innerHTML = `<g class="inner">${this.lampArt(st)}</g>`;
             }
           }
         } else if (this.wallEl[i] && cells[i] <= 4) {
@@ -106,6 +106,11 @@
         }
       }
       return res;
+    }
+
+    /* a lantern's drawing; after the win the board is at dusk and each lantern glows */
+    lampArt(st) {
+      return this.dusk ? Art.lanternGlow() + Art.lantern(st, { sw: this.sw, glow: false }) : Art.lantern(st, { sw: this.sw });
     }
 
     setCursor(i) {

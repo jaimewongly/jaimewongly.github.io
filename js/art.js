@@ -16,7 +16,7 @@
     dotDark: '#8a80b8', dotLit: '#c9a57a',
     wood: '#5e4036', woodSeam: '#4b322b', roof: '#9a4f45', roofEdge: '#b9675a',
     badge: '#fff4dc', badgeOk: '#c4ecaa', badgeOkText: '#2f6a2a', badgeOver: '#ffb3b3', badgeOverText: '#9a2d33',
-    string: '#fbe7c0', bulbs: ['#ffe08a', '#ffb0c0', '#bfe8ff', '#c9f0b0'],
+    string: '#fbe7c0', bulbs: ['#e2604e', '#ffc65c', '#ff7f66', '#ffe08a'],
   };
 
   const f = (n) => +n.toFixed(3);
@@ -182,7 +182,9 @@
       const t = i / n, px = (1 - t) ** 2 * x1 + 2 * t * (1 - t) * mx + t * t * x2, py = (1 - t) ** 2 * y1 + 2 * t * (1 - t) * my + t * t * y2;
       const col = C.bulbs[(i + (opt.shift || 0)) % C.bulbs.length];
       if (lit) s += `<circle cx="${f(px)}" cy="${f(py + r)}" r="${f(r * 2)}" fill="${col}" opacity=".28"/>`;
-      s += `<circle cx="${f(px)}" cy="${f(py + r)}" r="${r}" fill="${col}" stroke="${O}" stroke-width="${f(r * 0.32)}"/>`;
+      s += `<circle class="bk" cx="${f(px)}" cy="${f(py + r)}" r="${r}" fill="${col}" stroke="${O}" stroke-width="${f(r * 0.32)}"/>`;
+      // festival bunting: a tiny paper lantern hangs every few bulbs
+      if (opt.lanterns && i % opt.lanterns === 2) s += `<g transform="translate(${f(px)} ${f(py + r * 3.6)}) scale(${f(r * 5.4)})">${lantern('lit', { sw: 0.09, glow: false, face: false })}</g>`;
     }
     return s;
   }
@@ -200,6 +202,15 @@
     </g>`;
   }
 
+  /* A lantern's warm glow on a dark board: flat coral-to-gold rings (cell units). */
+  function lanternGlow(k = 1) {
+    return `<circle r="${f(0.78 * k)}" fill="#ff8f6b" opacity=".13"/><circle r="${f(0.62 * k)}" fill="#ffa070" opacity=".16"/><circle r="${f(0.48 * k)}" fill="#ffc68a" opacity=".22"/>`;
+  }
+  /* The win's sky lantern: the board's own coral lantern, beaming, with its glow and a little flame (cell units). */
+  function flyingLantern(sw = 0.06) {
+    return lanternGlow(1.05) + `<ellipse cx="0" cy="0.5" rx="0.07" ry="0.1" fill="#ffd36e" stroke="${O}" stroke-width="${f(sw * 0.6)}"/>` + lantern('joy', { sw, glow: false });
+  }
+
   /* A flat firework: rays and dots in one colour. */
   function firework(x, y, r, col, rays = 10) {
     let s = `<g transform="translate(${f(x)} ${f(y)})">`;
@@ -215,5 +226,5 @@
     return `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z" fill="${col}"/>`;
   }
 
-  window.Art = { C, GEO, lantern, wall, cell, dot, board, bands, lightString, skyLantern, firework, sparkle, litMap, conflicts, wallState, DUSK_PAGE, DUSK_BOARD };
+  window.Art = { C, GEO, lantern, wall, cell, dot, board, bands, lightString, skyLantern, lanternGlow, flyingLantern, firework, sparkle, litMap, conflicts, wallState, DUSK_PAGE, DUSK_BOARD };
 })();

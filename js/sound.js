@@ -37,7 +37,7 @@ window.SND = (() => {
   // filtered noise: a paper "pomf", a whoosh, a firework pop
   function noise({ t = 0, dur = 0.15, from = 600, to = 300, vol = 0.1, q = 0.8, type = 'lowpass' }) {
     const c = ensure(); if (!c) return;
-    const s = c.currentTime + t, src = c.createBufferSource(); src.buffer = noiseBuf;
+    const s = c.currentTime + t, src = c.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
     const f = c.createBiquadFilter(); f.type = type; f.Q.value = q;
     f.frequency.setValueAtTime(from, s); f.frequency.exponentialRampToValueAtTime(to, s + dur);
     const g = c.createGain();
@@ -87,9 +87,18 @@ window.SND = (() => {
       tone({ f0: f, dur: 0.3, vol: 0.045, type: 'triangle', attack: 0.003 });
       tone({ f0: f * 2, dur: 0.12, vol: 0.012, attack: 0.003 });
     },
+    // a soft, far-away "thoomp", then a gentle crackle and one faint sparkle note
     firework() {
-      noise({ dur: 0.09, from: 2400, to: 600, vol: 0.12, q: 0.9, type: 'bandpass' });
-      for (let k = 0; k < 5; k++) tone({ f0: pick(PENTA) * (k % 2 ? 1 : 2), dur: 0.22, vol: 0.022, type: 'triangle', t: 0.06 + k * 0.045 + Math.random() * 0.02 });
+      tone({ f0: 150, f1: 58, dur: 0.3, vol: 0.09, attack: 0.012 });
+      noise({ dur: 0.24, from: 900, to: 240, vol: 0.05, q: 0.7, type: 'lowpass' });
+      const n = 10 + ((Math.random() * 6) | 0);
+      for (let k = 0; k < n; k++) {
+        const f = 2600 + Math.random() * 1800;
+        noise({ t: 0.12 + Math.random() * 0.65, dur: 0.012 + Math.random() * 0.02, from: f, to: f * 0.7, vol: 0.01 + Math.random() * 0.014, q: 1.3, type: 'bandpass' });
+      }
+      tone({ f0: pick(PENTA), dur: 0.5, vol: 0.012, type: 'triangle', t: 0.16 });
     },
+    // the sky lanterns lifting off: a slow, airy breath
+    whoosh() { noise({ dur: 1.4, from: 260, to: 1100, vol: 0.028, q: 0.6, type: 'bandpass' }); },
   };
 })();

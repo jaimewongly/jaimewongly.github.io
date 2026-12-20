@@ -25,7 +25,7 @@
 </div>
 <script src="../js/art.js"></script><script src="../js/engine.js"></script><script src="../js/puzzles.js"></script><script src="../js/board.js"></script>
 <script>
-document.getElementById('lights').innerHTML = Art.lightString(-10, 2, 1210, 2, { sag: 7, gap: 30, r: 4 });
+document.getElementById('lights').innerHTML = Art.lightString(-10, 2, 1210, 2, { sag: 7, gap: 30, r: 4, lanterns: 4 });
 document.getElementById('logo2').innerHTML = Art.lantern('joy', { sw: 0.04, glow: false });
 const p = Akari.parse(PUZZLES['7-medium'][3]), r = Akari.solve(p, 3);
 const b = new LanternBoard(document.getElementById('b'), p, { px: 64 });
