@@ -15,7 +15,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261220">
+  <link rel="stylesheet" href="css/style.css?v=20261220hf">
 </head>
 <body>
   <!-- the reading room: a softly blurred photo behind the game -->
@@ -42,7 +42,7 @@
 
       <button id="play" class="btn btn-primary" type="button" disabled>Loading words…</button>
       <p id="menu-best" class="best"></p>
-      <button class="btn btn-quiet sound-toggle" type="button" aria-pressed="true"><span class="sound-icon" aria-hidden="true">🔊</span> <span class="sound-label">Sound on</span></button>
+      <button class="btn btn-quiet sound-toggle" type="button" aria-pressed="true"><span class="sound-icon" aria-hidden="true"><i data-hi="sound"></i></span> <span class="sound-label">Sound on</span></button>
 
       <details class="how">
         <summary>How to play</summary>
@@ -51,8 +51,8 @@
           <li>Or tap letters one by one, or just type, then press Enter.</li>
           <li>Words need 3+ letters, and each tile is used once per word. Look for a <b>U</b> next to the <b>Q</b>!</li>
           <li>3–4 letters: 1 point · 5: 2 · 6: 3 · 7: 5 · 8+: 11.</li>
-          <li>Rare words get a 💎 and a bonus point.</li>
-          <li>Gentle sound effects can be switched off with the 🔊 button.</li>
+          <li>Rare words get a <i data-hi="gem"></i> and a bonus point.</li>
+          <li>Gentle sound effects can be switched off with the <i data-hi="sound"></i> button.</li>
         </ul>
       </details>
     </section>
@@ -63,7 +63,7 @@
         <div class="hud-item"><span class="hud-label">Time</span><span id="timer" class="hud-value">1:30</span></div>
         <div class="hud-item"><span class="hud-label">Words</span><span id="count" class="hud-value">0</span></div>
         <div class="hud-item"><span class="hud-label">Score</span><span id="score" class="hud-value">0</span></div>
-        <button class="sound-toggle hud-sound" type="button" aria-pressed="true" aria-label="Sound"><span class="sound-icon" aria-hidden="true">🔊</span></button>
+        <button class="sound-toggle hud-sound" type="button" aria-pressed="true" aria-label="Sound"><span class="sound-icon" aria-hidden="true"><i data-hi="sound"></i></span></button>
       </header>
 
       <div class="play-area">
@@ -80,7 +80,7 @@
 
         <aside class="words-panel" aria-label="Words found">
           <h2 class="panel-title">Found</h2>
-          <p class="panel-legend">💎 rare word, +1 bonus</p>
+          <p class="panel-legend"><i data-hi="gem"></i> rare word, +1 bonus</p>
           <ul id="found" class="word-list"></ul>
           <button id="finish" class="btn btn-quiet" type="button">End game</button>
         </aside>
@@ -122,9 +122,10 @@
     </section>
 
   </main>
-  <script src="js/sound.js?v=20261220snd"></script>
+  <script src="js/house-icons.js?v=1"></script>
+  <script src="js/sound.js?v=20261220hf"></script>
   <script src="js/dictionary.js?v=20261220"></script>
   <script src="js/board.js?v=20261220"></script>
-  <script src="js/game.js?v=20261220"></script>
+  <script src="js/game.js?v=20261220hf"></script>
 </body>
 </html>

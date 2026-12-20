@@ -195,7 +195,8 @@
     celebrate(path, word.length);
     Sound.found(word.length, rare);
     const praise = PRAISE[Math.min(word.length, 8)] || "";
-    note(rare ? "good rare" : "good", `${rare ? "💎 rare " : praise}+${pts}`, word);
+    note(rare ? "good rare" : "good", `${rare ? "rare " : praise}+${pts}`, word);
+    if (rare) currentNote.insertAdjacentHTML("afterbegin", HOUSE_ICONS.svg("gem") + " ");
   }
 
   // praise for longer words
@@ -227,7 +228,7 @@
   function addFoundItem(list, word, pts, rare, prepend) {
     const li = document.createElement("li");
     if (rare) li.className = "rare";
-    li.textContent = (rare ? "💎 " : "") + word;
+    li.textContent = word; if (rare) li.insertAdjacentHTML("afterbegin", HOUSE_ICONS.svg("gem") + " ");
     if (pts != null) {
       const s = document.createElement("span");
       s.className = "pts";
@@ -394,7 +395,7 @@
       tick();
       state.timerId = setInterval(tick, 250);
     } else {
-      ui.timer.textContent = "∞";
+      ui.timer.innerHTML = HOUSE_ICONS.svg("endless");
       ui.timer.classList.remove("low");
     }
   }
@@ -436,7 +437,7 @@
       date.style.setProperty("--tilt", (Math.random() * 5 - 3).toFixed(1) + "deg");
       const word = document.createElement("span");
       word.className = "due-word";
-      word.textContent = (f.rare ? "💎 " : "") + w;
+      word.textContent = w; if (f.rare) word.insertAdjacentHTML("afterbegin", HOUSE_ICONS.svg("gem") + " ");
       const pts = document.createElement("span");
       pts.className = "due-pts";
       pts.textContent = "+" + f.pts;
@@ -513,7 +514,7 @@
   function showSoundState() {
     for (const b of soundButtons) {
       b.setAttribute("aria-pressed", String(Sound.enabled));
-      b.querySelector(".sound-icon").textContent = Sound.enabled ? "🔊" : "🔈";
+      b.querySelector(".sound-icon").innerHTML = HOUSE_ICONS.svg(Sound.enabled ? "sound" : "sound-off");
       const label = b.querySelector(".sound-label");
       if (label) label.textContent = Sound.enabled ? "Sound on" : "Sound off";
       b.title = Sound.enabled ? "Turn sound off" : "Turn sound on";
