@@ -43,7 +43,7 @@
     $("stLevels").textContent = `${allDone} solved`;
     $("stEndless").textContent = eAll ? `${eAll} solved` : "Never runs out";
     const board = `${save.size}×${save.size} ${DIFFS.find(x => x[0] === save.diff)[1]}`;
-    $("panelTitle").textContent = (endless ? "∞ Endless · " : "Levels · ") + board;
+    $("panelTitle").innerHTML = (endless ? HOUSE_ICONS.svg("endless") + " Endless · " : "Levels · ") + board;
     $("list").hidden = endless; $("endlessPanel").hidden = !endless;
     renderEndless();
     $("list").innerHTML = list.map((_, i) => {
@@ -56,7 +56,7 @@
     }).join("");
     if (nextIdx >= 0) $("list").children[nextIdx].classList.add("next");
     $("list").querySelectorAll(".pz").forEach(b => b.onclick = () => openPuzzle(save.size, save.diff, +b.dataset.i));
-    $("menuNote").textContent = endless ? "never runs out" : done === list.length ? `All ${list.length} solved! 🐟` :
+    $("menuNote").innerHTML = endless ? "never runs out" : done === list.length ? `All ${list.length} solved! ${HOUSE_ICONS.svg("fish")}` :
       `${done} of ${list.length} solved`;
   }
 
@@ -133,7 +133,7 @@
     }
     save.size = n; save.diff = d; store();
     $("menu").hidden = true; $("play").hidden = false; $("win").hidden = true; $("play").classList.remove("won");
-    $("pTitle").textContent = endless ? `${DIFFS.find(x => x[0] === d)[1]} · ∞ ${num}` : `${DIFFS.find(x => x[0] === d)[1]} · No. ${i + 1}`;
+    $("pTitle").innerHTML = endless ? `${DIFFS.find(x => x[0] === d)[1]} · ${HOUSE_ICONS.svg("endless")} ${num}` : `${DIFFS.find(x => x[0] === d)[1]} · No. ${i + 1}`;
     $("pSub").textContent = `${N} × ${N}`;
     setMode("water");
     render({});

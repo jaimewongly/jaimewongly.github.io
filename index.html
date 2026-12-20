@@ -16,20 +16,27 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261223">
+  <link rel="stylesheet" href="css/style.css?v=20261220hf">
+  <link rel="stylesheet" href="css/house-frame.css?v=1">
+  <style>
+    /* Fish Tanks: teal title; the coral fish swims at the plate's corner and blows bubbles */
+    .hf { --hf-title: #2f9fb0; --hf-shadow: #b9e3ea; }
+    .hf .hf-orn.mascot { left: -24px; top: -16px; width: 44px; height: 44px; padding: 0; border: 0; background: none; pointer-events: auto; cursor: pointer; }
+    .hf .hf-orn.mascot svg { width: 44px; height: 44px; }
+    .hf-bub { position: absolute; left: 14px; top: -10px; width: 8px; height: 8px; border-radius: 50%; border: 2px solid #5cc3d1; background: #effbfd; opacity: 0; animation: hf-rise 3.6s ease-out infinite; pointer-events: none; }
+    .hf-bub.b2 { left: 6px; width: 6px; height: 6px; animation-delay: 1.8s; }
+  </style>
 </head>
 <body>
 <div id="app">
-  <header class="top">
-    <button class="mascot" id="mascot" aria-label="Fish Tanks home"></button>
-    <div class="titles">
-      <h1>Fish Tanks</h1>
-      <p class="tag">an Aquarium logic puzzle</p>
+  <header class="hf">
+    <div class="hf-side hf-l"><button class="hf-btn" id="helpBtn" aria-label="How to play">?</button></div>
+    <div class="hf-plate">
+      <h1 class="hf-name">Fish Tanks</h1><p class="hf-tag">an Aquarium logic puzzle</p>
+      <button class="mascot hf-orn" id="mascot" aria-label="Fish Tanks home"></button>
+      <i class="hf-bub b1" aria-hidden="true"></i><i class="hf-bub b2" aria-hidden="true"></i>
     </div>
-    <div class="top-btns">
-      <button class="icon-btn" id="helpBtn" aria-label="How to play">?</button>
-      <button class="icon-btn" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8 3.5-.1-1.2 2-1.6-2-3.4-2.4.9a8 8 0 0 0-2-1.2L15 3h-4l-.4 2.5a8 8 0 0 0-2.1 1.2l-2.4-.9-2 3.4 2 1.6L6 12l.1 1.2-2 1.6 2 3.4 2.4-.9a8 8 0 0 0 2.1 1.2L11 21h4l.4-2.5a8 8 0 0 0 2-1.2l2.4.9 2-3.4-2-1.6.1-1.2Z" fill="currentColor"/></svg></button>
-    </div>
+    <div class="hf-side hf-r"><button class="hf-btn" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
   </header>
 
   <!-- puzzle picker -->
@@ -37,8 +44,8 @@
     <!-- 1. how to play: two equal choices; 2. the options both use; 3. the chosen one's own panel -->
     <p class="ask" id="askLbl">How do you want to play?</p>
     <div class="pm-modes" id="modes" role="radiogroup" aria-labelledby="askLbl">
-      <button class="pm-card" role="radio" data-m="levels"><span class="nm">🔢 Levels</span><span class="ds">240 ready-made puzzles</span><span class="st" id="stLevels"></span></button>
-      <button class="pm-card" role="radio" data-m="endless"><span class="nm">∞ Endless</span><span class="ds">A new puzzle every time</span><span class="st" id="stEndless"></span></button>
+      <button class="pm-card" role="radio" data-m="levels"><span class="nm"><i data-hi="levels"></i> Levels</span><span class="ds">240 ready-made puzzles</span><span class="st" id="stLevels"></span></button>
+      <button class="pm-card" role="radio" data-m="endless"><span class="nm"><i data-hi="endless"></i> Endless</span><span class="ds">A new puzzle every time</span><span class="st" id="stEndless"></span></button>
     </div>
     <div class="opts">
       <div class="optrow"><span class="lb" id="sizeLbl">Size</span><div class="tabs" id="sizeTabs" role="tablist" aria-labelledby="sizeLbl"></div></div>
@@ -96,7 +103,7 @@
     <div class="how-board" id="howBoard"></div>
     <p class="how-text" id="howText"></p>
     <div class="dots" id="howDots"></div>
-    <p class="how-tip">Sure a square stays dry? Switch to <b>✕ Air</b> to mark it, or right-click / long-press.</p>
+    <p class="how-tip">Sure a square stays dry? Switch to <b><i data-hi="close"></i> Air</b> to mark it, or right-click / long-press.</p>
     <div class="sheet-btns">
       <button class="btn" id="howPrev">Back</button>
       <button class="btn main" id="howNext">Next</button>
@@ -115,11 +122,12 @@
   </div>
 </div>
 
+<script src="js/house-icons.js?v=1"></script>
 <script src="js/sea.js?v=20261223"></script>
 <script src="js/art.js?v=20261223"></script>
 <script src="js/sound.js?v=20261223s"></script>
 <script src="js/puzzles.js?v=20261223"></script>
 <script src="js/gen.js?v=20261223"></script>
-<script src="js/game.js?v=20261223"></script>
+<script src="js/game.js?v=20261220hf"></script>
 </body>
 </html>
