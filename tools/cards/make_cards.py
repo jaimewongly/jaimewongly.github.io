@@ -54,6 +54,7 @@ SUBJECT = {
     "teacup-cryptics":       (146, 82, 630, 622),    # puzzle 3 freshly started: clue bar + grid, a few scattered letters, no whole answer
     "spider-solitaire":      (296, 170, 1112, 622),   # Easy mid-play: runs building, an Ace face and a Queen, the bottom-left home row (2026-12-20)
     "chess-pals":            (168, 96, 1016, 704),    # vs Daisy after 5 moves: the board plus Daisy and her speech bubble (2026-12-20)
+    "tile-garden":           (538, 110, 1006, 650),   # values from the Tile Garden session (d5f7fdc); rebuilds the live tile (2026-12-20)
 }
 COLOR = {  # each game's tile colour in arcade/js/games.js
     "sock-drawer": "#e6d2f3",
@@ -64,7 +65,7 @@ COLOR = {  # each game's tile colour in arcade/js/games.js
     "fours-company": "#d9c4f0", "moss-and-pip": "#c5e3a5", "music-shrine": "#f3b9a0",
     "lantern-festival": "#ffc4b0", "big-top-meadow": "#ffb8b0", "lets-go-fishing-remake": "#9fd8dc",
     "flying-pig-racers": "#ffc9d5", "yarn-paws": "#f6c8e0", "snowfall-stars": "#cfe4f7",
-    "teacup-cryptics": "#ffe6c4", "spider-solitaire": "#e6ddf6", "chess-pals": "#d6ebc4",
+    "teacup-cryptics": "#ffe6c4", "spider-solitaire": "#e6ddf6", "chess-pals": "#d6ebc4", "tile-garden": "#cfe8b8",
 }
 NAMES = {  # id: (arcade img name, portfolio images name)
     "sock-drawer": ("sock-drawer", "sockdrawer"),
@@ -93,6 +94,7 @@ NAMES = {  # id: (arcade img name, portfolio images name)
     "spider-solitaire": ("spider-solitaire", "spidersolitaire"),
     "teacup-cryptics": ("teacup-cryptics", "teacupcryptics"),
     "chess-pals": ("chess-pals", "chesspals"),
+    "tile-garden": ("tile-garden", "tilegarden"),
 }
 
 # Portfolio-only cards (no arcade tile): the card's old picture, framed whole.
