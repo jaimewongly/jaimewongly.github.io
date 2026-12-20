@@ -1,0 +1,497 @@
+/* Spider Solitaire: the table, input, saving and the little moments. Rules live in engine.js, art in art.js. */
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const KEY = 'spider-solitaire.v1';
+  const DIFF = { 1: ['Easy', '1 suit'], 2: ['Medium', '2 suits'], 4: ['Hard', '4 suits'] };
+  const DAILY_SUITS = 2;
+  const SYM = { spades: '♠', hearts: '♥', diamonds: '♦', clubs: '♣' };
+  const RANK = Art.RANKS;
+  const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- saved data ----------
+     settings: mode ('classic' | 'daily'), suits (1 | 2 | 4), deck, back, four, timer, sound, seenHow
+     games: 'classic-<suits>' or 'daily-<date>' -> { g, ms }    the game in progress (Continue)
+     stats: '<suits>' or 'daily' -> { played, won, best, fastest }
+     dailyDone: date -> { score, ms }     wins: total (read by the Arcade) */
+  let S;
+  try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
+  S.settings = Object.assign({ mode: 'classic', suits: 1, deck: 'meadow', back: 'web', four: false, timer: true, sound: true, seenHow: false }, S.settings);
+  for (const k of ['games', 'stats', 'dailyDone']) if (!S[k] || typeof S[k] !== 'object') S[k] = {};
+  S.wins = S.wins || 0;
+  if (!Art.DECKS[S.settings.deck]) S.settings.deck = 'meadow';
+  if (!Art.BACKS.includes(S.settings.back)) S.settings.back = 'web';
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } };
+  SND.set(S.settings.sound);
+
+  const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const dayNum = (ds) => { const [y, m, d] = ds.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
+  const isDaily = () => S.settings.mode === 'daily';
+  const suits = () => (isDaily() ? DAILY_SUITS : S.settings.suits);
+  const statKey = () => (isDaily() ? 'daily' : String(S.settings.suits));
+  const stat = (k = statKey()) => (S.stats[k] = S.stats[k] || { played: 0, won: 0, best: 0, fastest: 0 });
+  function streak() {
+    let d = dayNum(today()), n = 0;
+    const has = (x) => Object.keys(S.dailyDone).some((ds) => dayNum(ds) === x);
+    if (!has(d)) d--;
+    while (has(d)) { n++; d--; }
+    return n;
+  }
+
+  /* ---------- the deck's pictures, made once and reused ---------- */
+  let deck, faceCache = new Map(), backSvg = '';
+  function setDeck() {
+    deck = Object.assign(Art.withColours(Art.DECKS[S.settings.deck], S.settings.four), { back: S.settings.back });
+    faceCache = new Map(); backSvg = Art.back(deck);
+  }
+  const faceSvg = (c) => { const k = c.suit + c.rank; let s = faceCache.get(k); if (!s) { s = Art.card(c, deck); faceCache.set(k, s); } return s; };
+
+  /* ---------- current game ---------- */
+  let gkey, g, ms = 0, hist = [], locked = false, lastTick = 0;
+  const els = new Map(), cardOf = new Map(), where = new Map();
+  const board = $('board');
+  const slots = [];
+  for (let c = 0; c < 10; c++) { const s = document.createElement('div'); s.className = 'slot'; board.appendChild(s); slots.push(s); }
+
+  function start(opt = {}) {
+    closeWin(true);
+    gkey = isDaily() ? 'daily-' + today() : 'classic-' + S.settings.suits;
+    let saved = S.games[gkey];
+    if (opt.fresh || !saved || !saved.g || saved.g.suits !== suits()) {
+      const seed = isDaily() ? dayNum(today()) * 7919 + 17 : (Math.random() * 2 ** 31) >>> 0;
+      saved = S.games[gkey] = { g: Spider.deal(suits(), seed), ms: 0 };
+    }
+    g = saved.g; ms = saved.ms || 0; hist = []; locked = Spider.won(g); hintK = 0; tipMsg = null;
+    // fresh card elements for this game
+    els.forEach((el) => el.remove()); els.clear(); cardOf.clear();
+    const all = [...g.cols.flat(), ...g.stock];
+    for (const c of all) addCard(c);
+    // finished runs only exist as suits in g.done; their cards aren't on the table any more
+    $('fx').innerHTML = '';
+    layout(); render(false); renderPickers(); refresh(); save();
+  }
+  function addCard(c) {
+    const el = document.createElement('div');
+    el.className = 'card'; el.dataset.id = c.id; el._key = '';
+    board.appendChild(el); els.set(c.id, el); cardOf.set(c.id, c);
+  }
+  function persist() { if (!g) return; S.games[gkey] = { g, ms: Math.round(ms) }; save(); }
+
+  /* ---------- layout: card size from the table's width and height ---------- */
+  let cw = 60, gap = 7, x0 = 0, top0 = 0, H = 400;
+  function layout() {
+    const m = $('mat').getBoundingClientRect();
+    // narrow screens (phones, Split View) spend less on gaps so the cards themselves get the room
+    const tight = m.width < 560, gr = tight ? 0.05 : 0.09;
+    const pad = tight ? 5 : Math.max(8, Math.min(16, m.width * 0.014));
+    cw = Math.min((m.width - 2 * pad) / (10 + 9 * gr + 0.05), 116, (m.height - 2 * pad) / 3.4);
+    cw = Math.max(24, Math.floor(cw));
+    gap = Math.max(2, Math.floor(cw * gr));
+    x0 = Math.round((m.width - (10 * cw + 9 * gap)) / 2); top0 = pad; H = m.height;
+    document.documentElement.style.setProperty('--cw', cw + 'px');
+    slots.forEach((s, c) => { s.style.left = colX(c) + 'px'; s.style.top = top0 + 'px'; s.style.width = cw + 'px'; s.style.height = cw * 1.4 + 'px'; });
+  }
+  const colX = (c) => x0 + c * (cw + gap);
+  // how far apart cards sit in a column: face-down close, face-up far enough to show the corner, squeezed to fit
+  function steps(col) {
+    const nd = col.filter((c) => !c.up).length, nu = col.length - nd;
+    let d = cw * 0.15, u = cw * 0.42;
+    const room = H - top0 - 8 - cw * 1.4;
+    if (nd * d + Math.max(0, nu - 1) * u > room) {
+      u = Math.max(cw * 0.2, (room - nd * d) / Math.max(1, nu - 1));
+      if (nd * d + Math.max(0, nu - 1) * u > room) d = Math.max(cw * 0.06, (room - Math.max(0, nu - 1) * u) / Math.max(1, nd));
+    }
+    return { d, u };
+  }
+  // positions of piles under the table, in board coordinates
+  function pileXY(id) {
+    const b = board.getBoundingClientRect(), r = $(id).getBoundingClientRect();
+    return { x: r.left - b.left, y: r.top - b.top };
+  }
+
+  /* draw every card where it belongs; anim=false snaps */
+  function render(anim = true, delays) {
+    where.clear();
+    const stockAt = pileXY('stock'), doneAt = pileXY('donePile');
+    const onTable = new Set();
+    g.cols.forEach((col, c) => {
+      const { d, u } = steps(col);
+      let y = top0;
+      col.forEach((card, i) => {
+        where.set(card.id, [c, i]); onTable.add(card.id);
+        const el = els.get(card.id);
+        cardOf.set(card.id, card);
+        setFace(el, card);
+        el.style.visibility = '';
+        el.style.zIndex = 10 + i;
+        el.style.transitionDelay = delays && delays.has(card.id) ? delays.get(card.id) + 'ms' : '';
+        if (!anim) el.style.transition = 'none';
+        el.style.transform = `translate(${colX(c)}px, ${y}px)`;
+        el._x = colX(c); el._y = y;
+        y += card.up ? u : d;
+      });
+    });
+    g.stock.forEach((card) => { const el = els.get(card.id); setFace(el, card); el.style.transition = 'none'; el.style.transform = `translate(${stockAt.x}px, ${stockAt.y}px) scale(${pw() / cw})`; el.style.visibility = 'hidden'; el.style.zIndex = 5; });
+    els.forEach((el, id) => { if (!onTable.has(id) && !g.stock.some((c) => c.id === id)) { el.style.visibility = 'hidden'; el.style.transform = `translate(${doneAt.x}px, ${doneAt.y}px)`; } });
+    if (!anim) { board.offsetWidth; els.forEach((el) => (el.style.transition = '')); }
+    slots.forEach((s, c) => s.classList.remove('ok', 'hint'));
+    renderPiles();
+  }
+  const pw = () => Math.min(cw, 56);
+  function setFace(el, card) {
+    const k = card.up ? 'f' + card.suit + card.rank : 'b';
+    if (el._key === k) return;
+    const flip = el._key && el._key === 'b' && card.up;
+    el._key = k; el.innerHTML = card.up ? faceSvg(card) : backSvg;
+    if (flip && !reduced) { el.classList.remove('flip'); el.offsetWidth; el.classList.add('flip'); }
+  }
+  function renderPiles() {
+    const rows = Math.ceil(g.stock.length / 10), p = pw(), narrow = innerWidth < 500, so = narrow ? 4 : 7, fan = Math.min(10, p * (narrow ? 0.12 : 0.22));
+    const st = $('stock');
+    st.style.width = (p + Math.max(0, rows - 1) * so) + 'px';
+    st.innerHTML = rows ? Array.from({ length: rows }, (_, k) => `<div class="mini" style="left:${k * so}px">${backSvg}</div>`).join('') + `<span class="count">${rows}</span>`
+      : '<div class="empty"></div>';
+    st.setAttribute('aria-label', rows ? `Deal a new row (${rows} left)` : 'No rows left to deal');
+    st.disabled = !rows;
+    const dp = $('donePile'), n = g.done.length;
+    dp.style.width = (p + 7 * fan) + 'px';
+    dp.innerHTML = '<div class="empty"></div>' + g.done.map((s, k) => `<div class="mini" style="left:${k * fan}px">${faceSvg({ suit: s, rank: 13 })}</div>`).join('');
+    dp.setAttribute('aria-label', `${n} of 8 runs finished`);
+  }
+
+  /* ---------- status, picker ---------- */
+  const fmt = (t) => { const s = Math.floor(t / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  function refresh() {
+    $('score').textContent = g.score;
+    $('moves').textContent = g.moves;
+    $('timer').textContent = fmt(ms);
+    $('timerWrap').hidden = !S.settings.timer;
+    $('undoBtn').disabled = locked || !hist.length;
+    $('hintBtn').disabled = locked;
+    const st = stat();
+    $('daily').textContent = isDaily() ? (streak() ? `☀ ${streak()}-day streak` : '☀ Today’s deal') : st.won ? `${st.won} won · best ${st.best}` : '';
+    tipLine();
+  }
+  function renderPickers() {
+    const m = S.settings.mode, doneToday = !!S.dailyDone[today()];
+    $('modes').innerHTML = [['classic', '🕸 Classic', 'A new deal every time'], ['daily', '☀ Daily', doneToday ? 'Done today ✓' : 'Today’s deal, 2 suits']]
+      .map(([v, nm, ds]) => `<button class="pm-card${m === v ? ' on' : ''}" role="radio" aria-checked="${m === v}" data-mode="${v}"><span class="nm">${nm}</span><span class="ds">${ds}</span></button>`).join('');
+    $('diffRow').hidden = isDaily();
+    $('diffs').innerHTML = [1, 2, 4].map((n) => `<button data-suits="${n}" aria-pressed="${n === S.settings.suits}">${DIFF[n][0]}<small>${DIFF[n][1]}</small></button>`).join('');
+    $('newBtn').textContent = isDaily() ? 'Restart' : 'New deal';
+    $('winNext').textContent = isDaily() ? 'Play Classic' : 'New deal';
+  }
+  const switchTo = (f) => { persist(); f(); save(); start(); requestAnimationFrame(() => { layout(); render(false); }); };
+  $('modes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.dataset.mode === S.settings.mode) return; SND.tap(); switchTo(() => (S.settings.mode = b.dataset.mode)); });
+  $('diffs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || +b.dataset.suits === S.settings.suits) return; SND.tap(); switchTo(() => (S.settings.suits = +b.dataset.suits)); });
+
+  /* ---------- the hint line ---------- */
+  const TIPS = [
+    'Tip: turning over face-down cards matters most, so free them first.',
+    'Tip: an empty column is precious. Use it to untangle a mixed-up run.',
+    'Tip: build in one suit whenever you can: only same-suit runs move together.',
+    'Tip: before you deal, try to fill every gap and tidy your runs.',
+    'Tip: stuck? Tap 💡 Hint and Lacey will point the way. Undo is always free to try.',
+    'Tip: tap a card to send it to its best spot, or drag it where you like.',
+  ];
+  const CONTROLS = 'Tap a card to send it to its best spot, or drag it. Tap the stock (bottom right) for a new row.';
+  let tipMsg = null, tipCls = '', tipT = null, tipK = 0;
+  function tipLine() {
+    const t = $('tip');
+    let text = tipMsg, cls = tipCls;
+    if (!text) { cls = ''; text = S.wins > 0 ? TIPS[tipK % TIPS.length] : CONTROLS; }
+    if (t.textContent !== text) t.textContent = text;
+    t.className = 'tip' + (cls ? ' ' + cls : '');
+  }
+  setInterval(() => { if (S.wins > 0 && !tipMsg && document.visibilityState === 'visible') { tipK++; tipLine(); } }, 10000);
+  function say(msg, cls = 'help', ms2 = 6500) {
+    tipMsg = msg; tipCls = cls; clearTimeout(tipT);
+    if (ms2) tipT = setTimeout(() => { tipMsg = null; tipLine(); }, ms2);
+    tipLine();
+  }
+  const name = (c) => `${RANK[c.rank]}${SYM[c.suit]}`;
+
+  /* ---------- actions ---------- */
+  function snapshot() { hist.push(Spider.clone(g)); if (hist.length > 400) hist.shift(); }
+  function counted() { if (!g.counted) { g.counted = true; stat().played++; } }
+  function doMove(from, i, to) {
+    snapshot(); counted();
+    const res = Spider.move(g, from, i, to);
+    SND.place();
+    after(res);
+  }
+  function deal() {
+    if (locked) return;
+    if (!g.stock.length) return;
+    if (!Spider.canDeal(g)) {
+      SND.nope(); shakePile('stock');
+      g.cols.forEach((c, k) => { if (!c.length) { slots[k].classList.add('hint'); setTimeout(() => slots[k].classList.remove('hint'), 2200); } });
+      say('Every column needs at least one card before you can deal. Fill the empty space first.', 'warn');
+      return;
+    }
+    snapshot(); counted();
+    const ids = g.stock.slice(0, 10).map((c) => c.id), st = pileXY('stock');
+    const res = Spider.dealRow(g);
+    // the new cards start on the stock and fly out one by one
+    const delays = new Map();
+    ids.forEach((id, k) => { const el = els.get(id); el.style.transition = 'none'; el.style.visibility = ''; el.style.transform = `translate(${st.x}px, ${st.y}px)`; el.style.zIndex = 60; delays.set(id, reduced ? 0 : k * 45); });
+    board.offsetWidth;
+    ids.forEach((id) => (els.get(id).style.transition = ''));
+    ids.forEach((id, k) => setTimeout(() => SND.deal(k), reduced ? 0 : k * 45));
+    after(res, delays);
+  }
+  function after(res, delays) {
+    tipMsg = null; clearHint();
+    // finished runs: draw them on the table first, then send them home to the pile
+    render(true, delays);
+    if (res.flipped.length) setTimeout(() => SND.flip(), 120);
+    if (res.runs.length) flyHome(res.runs, delays);
+    persist(); refresh();
+    if (Spider.won(g)) { win(); return; }
+    checkStuck();
+  }
+  // a finished run lines up, then flies card by card (Ace first) into the done pile
+  function flyHome(runs) {
+    const done = pileXY('donePile');
+    runs.forEach((r, ri) => {
+      const x = colX(r.col);
+      // where the run sat: under whatever is left in its column (the top card there may have just turned over)
+      const tail = g.cols[r.col].map((c) => ({ up: c.up && !r.flippedHere })), sim = tail.concat(r.cards.map(() => ({ up: true })));
+      const { d, u } = steps(sim);
+      let y = top0 + tail.reduce((acc, c) => acc + (c.up ? u : d), 0);
+      r.cards.forEach((id, k) => {
+        const el = els.get(id), c = cardOf.get(id);
+        setFace(el, c); el.style.visibility = ''; el.style.zIndex = 80 + k; el.style.transition = 'none';
+        el.style.transform = `translate(${x}px, ${y + k * u}px)`;
+      });
+      board.offsetWidth;
+      const base = reduced ? 0 : 420 + ri * 700;
+      setTimeout(() => SND.run(), base);
+      [...r.cards].reverse().forEach((id, k) => {
+        const el = els.get(id), n = g.done.length - runs.length + ri;
+        setTimeout(() => {
+          el.style.transition = '';
+          el.style.transform = `translate(${done.x + n * Math.min(10, pw() * 0.22)}px, ${done.y}px) scale(${pw() / cw})`;
+        }, base + (reduced ? 0 : k * 45));
+        setTimeout(() => { el.style.visibility = "hidden"; }, base + (reduced ? 0 : k * 45 + 300));
+      });
+      setTimeout(renderPiles, base + 13 * 45 + 320);
+    });
+  }
+  function checkStuck() {
+    if (Spider.moves(g).length) return;
+    if (Spider.canDeal(g)) say('No more useful moves here: tap the stock to deal a new row.', 'help', 0);
+    else if (g.stock.length) say('Fill the empty column, then you can deal a new row.', 'help', 0);
+    else say('No more moves left. Try Undo to go back a few steps, or start a new deal. No harm done!', 'warn', 0);
+  }
+
+  $('undoBtn').addEventListener('click', () => {
+    if (locked || !hist.length) return;
+    const cur = g, prev = hist.pop();
+    prev.score = cur.score - 1; prev.moves = cur.moves + 1; prev.counted = cur.counted;   // the classic way: Undo counts as a move
+    g = prev; S.games[gkey].g = g;
+    // cards that came back from the done pile or the stock need their elements back
+    const ids = new Set([...g.cols.flat(), ...g.stock].map((c) => c.id));
+    ids.forEach((id) => { if (!els.has(id)) addCard([...g.cols.flat(), ...g.stock].find((c) => c.id === id)); });
+    [...g.cols.flat(), ...g.stock].forEach((c) => cardOf.set(c.id, c));
+    tipMsg = null; clearHint(); SND.tap();
+    render(true); persist(); refresh(); checkStuck();
+  });
+  $('newBtn').addEventListener('click', () => {
+    if (g.moves > 0 && !Spider.won(g)) { $('cfTitle').textContent = isDaily() ? 'Start today’s deal over?' : 'Start a new deal?';
+      $('cfText').textContent = isDaily() ? 'You’ll get the very same cards again, from the beginning.' : 'This game will be counted as not finished.';
+      $('cfYes').textContent = isDaily() ? 'Restart' : 'New deal'; $('confirm').hidden = false; $('cfNo').focus(); return; }
+    start({ fresh: true });
+  });
+  $('cfNo').addEventListener('click', () => ($('confirm').hidden = true));
+  $('cfYes').addEventListener('click', () => { $('confirm').hidden = true; start({ fresh: true }); });
+  $('confirm').addEventListener('click', (e) => { if (e.target.id === 'confirm') $('confirm').hidden = true; });
+  $('stock').addEventListener('click', () => { SND.unlock(); deal(); });
+  function shakePile(id) { const el = $(id); el.querySelectorAll('.mini').forEach((m) => { m.classList.remove('shakeit'); }); el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }], { duration: 300 }); }
+
+  /* ---------- hint ---------- */
+  let hintK = 0, hinted = [];
+  function clearHint() { hinted.forEach((el) => el.classList.remove('hint')); hinted = []; $('stock').classList.remove('hint'); }
+  $('hintBtn').addEventListener('click', () => {
+    if (locked) return;
+    SND.unlock(); clearHint();
+    const list = Spider.moves(g);
+    if (!list.length) {
+      SND.hint();
+      if (Spider.canDeal(g)) { $('stock').classList.add('hint'); hinted.push($('stock')); say('💡 No good moves left on the table: deal a new row from the stock.'); }
+      else checkStuck();
+      return;
+    }
+    const m = list[hintK % list.length]; hintK++;
+    const col = g.cols[m.from], card = col[m.i], dest = g.cols[m.to], onto = dest[dest.length - 1];
+    col.slice(m.i).forEach((c) => { const el = els.get(c.id); el.classList.add('hint'); hinted.push(el); });
+    if (onto) { const el = els.get(onto.id); el.classList.add('hint'); hinted.push(el); } else { slots[m.to].classList.add('hint'); hinted.push(slots[m.to]); }
+    setTimeout(clearHint, 2300);
+    SND.hint();
+    const what = m.i < col.length - 1 ? `the run from ${name(card)}` : `the ${name(card)}`;
+    let why = m.reveals ? ' That turns over a hidden card.' : m.sameSuit ? ' Same suit, so they’ll travel together.' : '';
+    if (list.length > 1) why += ' (Tap Hint again for another idea.)';
+    say(`💡 Move ${what} ${onto ? 'onto the ' + name(onto) : 'into the empty column'}.${why}`);
+  });
+
+  /* ---------- pointer input: tap sends a card to its best spot, drag moves it by hand ---------- */
+  let press = null;
+  board.addEventListener('pointerdown', (e) => {
+    if (!e.isPrimary || locked || (e.button && e.button !== 0)) return;
+    const el = e.target.closest('.card'); if (!el) return;
+    const id = +el.dataset.id, w = where.get(id); if (!w) return;
+    e.preventDefault();
+    const [c, i] = w;
+    const ok = Spider.canLift(g.cols[c], i);
+    press = { c, i, x: e.clientX, y: e.clientY, ok, drag: false, pid: e.pointerId, ids: g.cols[c].slice(i).map((k) => k.id) };
+    try { board.setPointerCapture(e.pointerId); } catch (_) { /* fine */ }
+  });
+  board.addEventListener('pointermove', (e) => {
+    if (!press || e.pointerId !== press.pid) return;
+    const dx = e.clientX - press.x, dy = e.clientY - press.y;
+    if (!press.drag) {
+      if (Math.hypot(dx, dy) < Math.max(6, cw * 0.12) || !press.ok) return;
+      press.drag = true; clearHint();
+      press.ids.forEach((id, k) => { const el = els.get(id); el.classList.add('drag', 'lift'); el.style.zIndex = 200 + k; });
+    }
+    press.ids.forEach((id) => { const el = els.get(id); el.style.transform = `translate(${el._x + dx}px, ${el._y + dy}px)`; });
+    const to = dropCol(press, dx);
+    slots.forEach((s, k) => s.classList.toggle('ok', k === to && !g.cols[k].length));
+  });
+  // the column under the dragged card's middle
+  function dropCol(p, dx) {
+    const mid = els.get(p.ids[0])._x + dx + cw / 2;
+    const k = Math.floor((mid - x0 + gap / 2) / (cw + gap));
+    return k >= 0 && k < 10 ? k : -1;
+  }
+  function endPress(e, cancel) {
+    if (!press || (e && e.pointerId !== press.pid)) return;
+    const p = press; press = null;
+    p.ids.forEach((id) => els.get(id).classList.remove('drag', 'lift'));
+    slots.forEach((s) => s.classList.remove('ok'));
+    if (p.drag) {
+      const to = dropCol(p, e.clientX - p.x);
+      if (!cancel && to >= 0 && to !== p.c && Spider.canDrop(g, g.cols[p.c][p.i], to)) { doMove(p.c, p.i, to); return; }
+      render(true);
+      if (!cancel && to >= 0 && to !== p.c) { SND.nope(); say(`The ${name(g.cols[p.c][p.i])} can only go on a ${RANK[g.cols[p.c][p.i].rank + 1] || '…'} (any suit) or an empty column.`, 'warn'); }
+      return;
+    }
+    if (cancel) return;
+    SND.unlock();
+    const col = g.cols[p.c], card = col[p.i];
+    if (!card.up) return;
+    if (!p.ok) { wobble(p.ids); SND.nope(); say('Only cards of the same suit, in order, can move together. Take the cards on top first.', 'warn'); return; }
+    const to = Spider.bestTarget(g, p.c, p.i);
+    if (to < 0) { wobble(p.ids); SND.nope(); say(`The ${name(card)} has nowhere to go yet: it needs a ${RANK[card.rank + 1] || 'free column'}${card.rank < 13 ? ' or an empty column' : ''}.`, 'warn'); return; }
+    doMove(p.c, p.i, to);
+  }
+  function wobble(ids) { ids.forEach((id) => { const el = els.get(id); el.classList.remove('shake'); el.offsetWidth; el.classList.add('shake'); }); }
+  board.addEventListener('pointerup', (e) => endPress(e, false));
+  board.addEventListener('pointercancel', (e) => endPress(e, true));
+  board.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && $('how').hidden) { e.preventDefault(); $('undoBtn').click(); }
+    if (e.key === 'Escape') { if (!$('settings').hidden) closeSettings(); else if (!$('confirm').hidden) $('confirm').hidden = true; else if (!$('win').hidden) closeWin(); }
+    if ((e.key === 'd' || e.key === 'D') && !e.ctrlKey && !e.metaKey && $('how').hidden && $('settings').hidden) deal();
+    if ((e.key === 'h' || e.key === 'H') && !e.ctrlKey && !e.metaKey && $('how').hidden && $('settings').hidden) $('hintBtn').click();
+  });
+
+  /* ---------- timer ---------- */
+  const running = () => !locked && g && g.moves > 0 && !document.hidden && $('how').hidden && $('settings').hidden && $('confirm').hidden;
+  setInterval(() => {
+    const now = performance.now();
+    if (running() && lastTick) ms += now - lastTick;
+    lastTick = now;
+    if (g) $('timer').textContent = fmt(ms);
+  }, 250);
+  setInterval(() => { if (running()) persist(); }, 5000);
+  document.addEventListener('visibilitychange', () => { lastTick = performance.now(); if (document.hidden && g) persist(); else soundHinted = false; });
+  /* Double Bubble's hintTap: after coming back to the page, if a touch didn't wake the sound, say how (once per visit) */
+  let soundHinted = false;
+  document.addEventListener('pointerup', () => setTimeout(() => {
+    if (!soundHinted && S.settings.sound && SND.asleep()) { soundHinted = true; say('🔊 Tap anywhere to bring the sound back', 'help', 2600); }
+  }, 400), { passive: true });
+
+  /* ---------- the win: the eight kings bounce, little suits rain down and Lacey pops up ---------- */
+  let winTimers = [], winSkip = null;
+  const later = (t, f) => winTimers.push(setTimeout(f, t));
+  function win() {
+    locked = true; clearHint(); tipMsg = null;
+    const st = stat(), score = g.score, t = Math.round(ms);
+    const isBest = score > (st.best || 0), isFast = !st.fastest || t < st.fastest;
+    st.won++; if (isBest) st.best = score; if (isFast) st.fastest = t;
+    S.wins++;
+    if (isDaily()) { const prev = S.dailyDone[today()]; S.dailyDone[today()] = { score: Math.max(score, prev ? prev.score : 0), ms: Math.min(t, prev ? prev.ms : Infinity) }; }
+    persist(); renderPickers(); refresh();
+    const card = () => { winSkip = null; showWin(score, t, isBest); };
+    if (reduced) { later(500, card); return; }
+    later(1250, () => { SND.win(); confetti(); const d = document.createElement('div'); d.className = 'lacey-pop'; d.innerHTML = Art.lacey('tada'); $('fx').appendChild(d); });
+    later(1350, () => $("donePile").querySelectorAll('.mini').forEach((m, k) => m.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-14px) rotate(-6deg)' }, { transform: 'translateY(0)' }], { duration: 420, delay: k * 70 })));
+    later(2700, card);
+    winSkip = () => { winTimers.forEach(clearTimeout); winTimers = []; if (!$('fx').querySelector('.lacey-pop')) { const d = document.createElement('div'); d.className = 'lacey-pop'; d.innerHTML = Art.lacey('tada'); $('fx').appendChild(d); } card(); };
+  }
+  const skip = (e) => { if (winSkip && $('win').hidden) { e.preventDefault(); e.stopPropagation(); winSkip(); } };
+  document.addEventListener('pointerdown', skip, true);
+  document.addEventListener('keydown', skip, true);
+  function confetti() {
+    const box = $('fx'), W = innerWidth, Hh = innerHeight, N = W < 500 ? 22 : 36;
+    for (let k = 0; k < N; k++) {
+      const d = document.createElement('i'), s = 14 + Math.random() * 14, suit = Art.SUITS[k % 4];
+      d.style.width = d.style.height = s + 'px'; d.style.left = Math.random() * W + 'px';
+      d.innerHTML = `<svg viewBox="-0.6 -0.6 1.2 1.2">${Art.pip(suit, 0, 0, 1, deck.colours[suit], 0.06)}</svg>`;
+      box.appendChild(d);
+      const an = d.animate([{ transform: 'translate(0,0) rotate(0)' }, { transform: `translate(${(Math.random() * 2 - 1) * 80}px, ${Hh + 80}px) rotate(${(Math.random() * 2 - 1) * 360}deg)` }],
+        { duration: 2600 + Math.random() * 1600, delay: Math.random() * 600, easing: 'cubic-bezier(.3,.1,.6,1)', fill: 'both' });
+      an.onfinish = () => d.remove();
+    }
+  }
+  function showWin(score, t, isBest) {
+    $('winArt').innerHTML = Art.lacey('tada');
+    $('winTitle').textContent = isDaily() ? 'Today’s deal is done!' : 'All eight runs home!';
+    $('winInfo').textContent = `${isDaily() ? 'Daily' : DIFF[S.settings.suits][0] + ' · ' + DIFF[S.settings.suits][1]} · score ${score} · ${g.moves} moves${S.settings.timer ? ' · ' + fmt(t) : ''}`;
+    const st = stat();
+    $('winBest').textContent = isDaily() ? (streak() > 1 ? `☀ ${streak()}-day streak!` : '☀ Come back tomorrow for a new one') : isBest ? (st.won > 1 ? '★ New best score!' : '★ Your first win at this level!') : `Best score ${st.best} · ${st.won} won`;
+    $('win').hidden = false; $('winNext').focus();
+  }
+  function closeWin(quiet) {
+    winTimers.forEach(clearTimeout); winTimers = []; winSkip = null;
+    $('win').hidden = true;
+    if (!quiet) { const p = $('fx').querySelector('.lacey-pop'); if (p) p.remove(); }
+  }
+  $('winAdmire').addEventListener('click', () => closeWin());
+  $('winNext').addEventListener('click', () => { closeWin(true); if (isDaily()) { S.settings.mode = 'classic'; start(); } else start({ fresh: true }); });
+  $('win').addEventListener('click', (e) => { if (e.target.id === 'win') closeWin(); });
+
+  /* ---------- settings ---------- */
+  function renderSettings() {
+    $('deckChoices').innerHTML = Object.entries(Art.DECKS).map(([k, d]) => {
+      const dk = Art.withColours(d, S.settings.four);
+      return `<button role="radio" aria-checked="${k === S.settings.deck}" data-deck="${k}"><span class="prev">${Art.card({ suit: 'hearts', rank: 11 }, dk)}${Art.card({ suit: 'spades', rank: 12 }, dk)}${Art.card({ suit: 'diamonds', rank: 13 }, dk)}</span>${d.name}</button>`;
+    }).join('');
+    $('backChoices').innerHTML = Art.BACKS.map((b) => `<button role="radio" aria-checked="${b === S.settings.back}" data-back="${b}" aria-label="${b} back"><span class="prev">${Art.back({ back: b })}</span></button>`).join('');
+    $('optFour').checked = S.settings.four; $('optTimer').checked = S.settings.timer; $('optSound').checked = S.settings.sound;
+  }
+  function restyle() { setDeck(); els.forEach((el) => (el._key = '')); render(false); renderSettings(); save(); }
+  function openSettings() { renderSettings(); $('settings').hidden = false; $('setClose').focus(); }
+  function closeSettings() { $('settings').hidden = true; lastTick = performance.now(); }
+  $('setBtn').addEventListener('click', () => { SND.tap(); openSettings(); });
+  $('setClose').addEventListener('click', closeSettings);
+  $('settings').addEventListener('click', (e) => { if (e.target.id === 'settings') closeSettings(); });
+  $('deckChoices').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; S.settings.deck = b.dataset.deck; SND.tap(); restyle(); });
+  $('backChoices').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; S.settings.back = b.dataset.back; SND.tap(); restyle(); });
+  $('optFour').addEventListener('change', (e) => { S.settings.four = e.target.checked; restyle(); });
+  $('optTimer').addEventListener('change', (e) => { S.settings.timer = e.target.checked; save(); refresh(); });
+  $('optSound').addEventListener('change', (e) => { S.settings.sound = e.target.checked; SND.set(S.settings.sound); save(); if (S.settings.sound) { SND.unlock(); SND.tap(); } });
+  const openHow = () => HowTo.open(deck, () => { S.settings.seenHow = true; save(); lastTick = performance.now(); });
+  $('helpBtn').addEventListener('click', () => { SND.tap(); openHow(); });
+  $('setHow').addEventListener('click', () => { closeSettings(); openHow(); });
+
+  /* ---------- go ---------- */
+  $('orn').innerHTML = '<i class="thread"></i>' + Art.lacey('idle');
+  setDeck();
+  start();
+  if ('ResizeObserver' in window) new ResizeObserver(() => { if (g) { layout(); render(false); } }).observe($('mat'));
+  else addEventListener('resize', () => { layout(); render(false); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { faceCache.clear(); els.forEach((el) => (el._key = '')); render(false); });
+  if (!S.settings.seenHow) openHow();
+})();
