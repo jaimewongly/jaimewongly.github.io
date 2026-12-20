@@ -36,7 +36,6 @@ window.ARCADE_ORDER = [
   "teacup-cryptics",
   "fours-company",
   "moss-and-pip",
-  "music-shrine",
 ];
 
 window.ARCADE_GAMES = [
@@ -154,10 +153,6 @@ window.ARCADE_GAMES = [
       const best = Math.max(0, s.num("highScore"), ...s.vals(s.json("snackSnake.best")));
       return { stats: [best && `Best ${best}`] };
     },
-  },
-  {
-    id: "music-shrine", name: "Music Shrine", url: "https://music-shrine.vercel.app/", img: "img/music-shrine.jpg",
-    blurb: "A retro jukebox: pick a song, drop a dime.", color: "#f3b9a0", tags: ["cozy"],
   },
   {
     id: "fish-tanks", name: "Fish Tanks", url: "/fish-tanks/", img: "img/fish-tanks.jpg",
