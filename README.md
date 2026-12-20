@@ -8,13 +8,14 @@ Hearts are saved in the browser (localStorage).
 
 ## Files
 
-- `js/synth.js`: the small sound toolkit (tones, noise, bell-like partials, a soft room echo, pitch per tile level)
-- `js/lab.js`: the page (cards, hearts, climb toggle, volume, copy picks)
-- `js/games/<game>.js`: one file per game, each with its events and candidate sounds; "Now" copies the sound the game makes today. Sets so far: Sticker Stars, Let's Go Fishing, Flying Pig Racers, Cozy Kitchen, Four's Company, Snack Snake, and Double Bubble (its fish merge, cupcake merge and new-friend pickers were removed once Jaime chose Water Droplet, Wind Chime and Kalimba Hello)
+- `js/synth.js`: the small sound toolkit (tones, noise, bell-like partials, a soft room echo, pitch per tile level), plus the iPhone audio wake-up
+- `js/lab.js`: the page (game chips in groups, one game at a time, hearts, "done" ticks, copy picks)
+- `js/games/<game>.js`: one file per game with every sound event it plays. "Now" copies today's sound, then 2-3 alternatives. An event marked `decided: true` shows only its chosen sound.
+- `js/levels.js`: a loudness gain per sound, made by `tools/level-match` (open `tools/level-match/run.html` from a local server and save what it shows)
+
+All 22 web games with sound are here. Music Shrine (plays songs) and Bearvania (Unity) are not.
 
 ## Adding a game
 
-1. Copy `js/games/double-bubble.js` to `js/games/<game>.js` and change the id, name, colours and events.
-2. Add one `<script src="js/games/<game>.js"></script>` line at the bottom of `index.html`.
-
-A row of game chips appears at the top once there are two or more games.
+1. Copy a file in `js/games/`, change the id, name, group (`new`, `puzzle` or `big`), colours and events.
+2. Add one `<script>` line for it in `index.html` (keep the `?v=` and bump it), then run the level match again.

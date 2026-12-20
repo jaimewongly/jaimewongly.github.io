@@ -45,12 +45,31 @@
     return { ctx: c, master: m, verbIn: vin, noiseBuf: nb };
   }
 
-  let live = null;
+  // Phones pause audio when you leave the page, and iPhones sometimes leave it "running" but
+  // silent. So after the page was hidden, the next real tap throws the old audio away, builds a
+  // fresh one and plays a silent sample to unlock it (the same fix the games use).
+  let live = null, stale = false;
+  document.addEventListener("visibilitychange", () => { stale = true; });
+  window.addEventListener("pageshow", () => { stale = true; });
   function setup() {
-    if (!live) live = buildGraph(new (window.AudioContext || window.webkitAudioContext)());
+    const old = live && live.ctx;
+    if (old && (stale || old.state !== "running") && performance.now() - (old.__born || 0) > 1000) {
+      try { old.close(); } catch (e) {}
+      live = null;
+    }
+    if (!live) {
+      const c = new (window.AudioContext || window.webkitAudioContext)();
+      c.__born = performance.now();
+      const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource();
+      s.buffer = b; s.connect(c.destination); s.start(0);
+      live = buildGraph(c);
+    }
+    stale = false;
     if (live.ctx.state === "suspended") live.ctx.resume();
     return live;
   }
+  // wake the audio on the first real tap anywhere (iPhones only allow it inside a tap)
+  ["touchend", "click", "keydown"].forEach((t) => document.addEventListener(t, () => { if (!live || stale || live.ctx.state !== "running") setup(); }, { capture: true, passive: true }));
 
   // soft exponential envelope on a gain node
   function env(g, t, attack, dur, vol) {
@@ -128,8 +147,9 @@
     }
   }
 
-  function schedule(G, fn, levels, gap, now) {
+  function schedule(G, fn, levels, gap, now, gain) {
     const dry = G.ctx.createGain(), wet = G.ctx.createGain();
+    dry.gain.value = wet.gain.value = gain == null ? 1 : gain;
     dry.connect(G.master); wet.connect(G.verbIn);
     let t = now;
     for (const lv of [].concat(levels)) {
@@ -139,21 +159,22 @@
     return { buses: [dry, wet], ms: (t - now) * 1000 };
   }
 
-  /* Play one sound. levels: a list of tile levels to play in a row (a "climb"), or one level. */
-  function play(fn, levels, gap) {
+  /* Play one sound. levels: a list of tile levels to play in a row (a "climb"), or one level.
+     gain: a loudness match for this sound (from js/levels.js), 1 = as written. */
+  function play(fn, levels, gap, gain) {
     const G = setup();
     const now = G.ctx.currentTime + 0.01;
-    if (current) hush(current, now);
-    const r = schedule(G, fn, levels, gap, now);
+    if (current && current[0].context === G.ctx) hush(current, now);
+    const r = schedule(G, fn, levels, gap, now, gain);
     current = r.buses;
     return r.ms;
   }
 
   /* For checking: render a sound silently and report its loudest sample (0 = silent). */
-  async function peak(fn, levels, gap) {
+  async function peak(fn, levels, gap, gain) {
     const secs = 1 + [].concat(levels).length * (gap || 0) + 1.5;
     const oc = new OfflineAudioContext(2, Math.ceil(44100 * secs), 44100);
-    schedule(buildGraph(oc), fn, levels, gap, 0.01);
+    schedule(buildGraph(oc), fn, levels, gap, 0.01, gain);
     const buf = await oc.startRendering();
     let p = 0;
     for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > p) p = a; } }
@@ -184,5 +205,5 @@
     celesta: [[1, 1, 0.55], [2, 0.18, 0.2], [4, 0.06, 0.07]],
   };
 
-  window.SL_SYNTH = { play, peak, setVolume, N, INST, levelPitch };
+  window.SL_SYNTH = { play, peak, setVolume, N, INST, levelPitch, buildGraph, schedule };
 })();

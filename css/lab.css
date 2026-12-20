@@ -70,12 +70,25 @@ button { font-family: inherit; color: inherit; cursor: pointer; -webkit-tap-high
   font: 14px/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--brown); resize: vertical;
 }
 
-/* ---------- game nav (shows once there are two or more games) ---------- */
-.game-nav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 18px 0 0; }
+/* ---------- game chips, in groups ---------- */
+.done-count { text-align: center; margin: 6px 0 0; font-size: 14px; font-weight: 600; }
+.game-nav { margin: 14px 0 0; display: grid; gap: 10px; }
+.chip-group { background: var(--paper); border: var(--line); border-radius: var(--r); padding: 8px 10px 10px; }
+.chip-title { margin: 0 4px 6px; font-size: 15px; font-weight: 700; color: var(--brown-soft); text-transform: uppercase; letter-spacing: 0.6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
-  padding: 8px 14px; border: var(--line); border-radius: 99px; background: #fff;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+  padding: 6px 14px; border: var(--line); border-radius: 99px; background: #fff;
   color: var(--brown); text-decoration: none; font-weight: 600; box-shadow: 0 3px 0 var(--brown);
+  -webkit-tap-highlight-color: transparent;
 }
+.chip:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--brown); }
+.chip.on { background: #ffd6e5; }
+.chip.is-done { background: #e3f6d8; }
+.chip.on.is-done { background: #c9eeb5; }
+.chip.on { outline: 3px solid #ec6e9a; outline-offset: 2px; }
+.chip-mark { font-size: 13px; }
+.chip-mark:empty { display: none; }
 
 /* ---------- a game ---------- */
 .game {
@@ -127,6 +140,24 @@ body.climbing .climb-note { display: none; }
 .heart.boing { animation: boing 0.35s ease; }
 @keyframes boing { 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
 
+/* ---------- decided sets and the done tick ---------- */
+.decided-box { margin-top: 20px; border: 2px dashed var(--brown-soft); border-radius: 18px; padding: 4px 12px 12px; background: rgba(255, 255, 255, 0.45); }
+.decided-box summary { cursor: pointer; padding: 10px 2px; min-height: 44px; font-weight: 700; font-size: 17px; list-style-position: inside; }
+.decided-box .event { margin-top: 8px; }
+.decided-box .event-head h3 { font-size: 18px; }
+.card.decided .play { background: #eef8e8; border-style: solid; padding-right: 14px; min-height: 80px; }
+.badge.done-badge { background: #c9eeb5; }
+.game-foot { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.done-btn, .next-btn {
+  flex: 1 1 220px; min-height: 54px; padding: 10px 16px; display: flex; align-items: center; justify-content: center;
+  border: var(--line); border-radius: 16px; box-shadow: var(--pop); font-size: 17px; font-weight: 700; text-align: center;
+}
+.done-btn { background: #fff; }
+.done-btn[aria-pressed="true"] { background: #c9eeb5; }
+.next-btn { background: #fff1c9; color: var(--brown); text-decoration: none; }
+.done-btn:active, .next-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--brown); }
+.game.is-done .game-head h2::after { content: " ✓"; color: #4f9a3a; }
+
 .foot { text-align: center; margin-top: 28px; font-size: 13px; color: var(--brown-soft); }
 
 .toast {
@@ -141,7 +172,9 @@ body.climbing .climb-note { display: none; }
 @media (max-width: 520px) {
   .lab { padding-left: 10px; padding-right: 10px; }
   .controls { position: static; }
-  .game { padding: 12px 10px; border-radius: 22px; }
+  .game { padding: 12px 10px; border-radius: 22px; margin-top: 16px; }
+  .chip { font-size: 15px; padding: 6px 11px; }
+  .game-head h2 { font-size: 26px; }
   .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
   .play { min-height: 104px; padding: 10px 34px 10px 11px; }
   .name { font-size: 16px; }
