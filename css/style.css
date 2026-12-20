@@ -89,7 +89,7 @@ button { font: inherit; color: inherit; }
 
 /* ---------- win effects ---------- */
 .fx { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
-.fx .k { position: absolute; width: 22px; height: 22px; animation: popup 1.5s cubic-bezier(.2,.7,.3,1) forwards; opacity: 0; }
+.fx .k { position: absolute; width: 26px; height: 26px; animation: popup 1.5s cubic-bezier(.2,.7,.3,1) forwards; opacity: 0; }
 .fx .cf { position: absolute; width: 7px; height: 11px; border-radius: 2px; animation: popup 1.8s cubic-bezier(.2,.7,.3,1) forwards; opacity: 0; }
 @keyframes popup {
   0% { opacity: 0; transform: translate(0, 0) rotate(0) scale(.4); }
@@ -156,7 +156,7 @@ button { font: inherit; color: inherit; }
 .toggle input:focus-visible + .knob { box-shadow: 0 0 0 3px #5ccbc0; }
 
 .win { background: rgba(90, 60, 40, .18); }
-.wincard { width: 290px; top: 0; background: #fff6e0; border: 3px solid var(--o); border-radius: 20px; padding: 14px 16px; text-align: center; position: relative; box-shadow: 0 5px 0 #e3cdb4;
+.wincard { width: 290px; top: 0; left: 0; background: #fff6e0; border: 3px solid var(--o); border-radius: 20px; padding: 14px 16px; text-align: center; position: relative; box-shadow: 0 5px 0 #e3cdb4;
   -webkit-mask: radial-gradient(circle 12px at 0 62%, #0000 98%, #000) left/51% 100% no-repeat, radial-gradient(circle 12px at 100% 62%, #0000 98%, #000) right/51% 100% no-repeat;
   mask: radial-gradient(circle 12px at 0 62%, #0000 98%, #000) left/51% 100% no-repeat, radial-gradient(circle 12px at 100% 62%, #0000 98%, #000) right/51% 100% no-repeat;
   animation: card-in .35s ease-out; }

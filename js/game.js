@@ -427,6 +427,8 @@
     $("win-best").textContent = isBest ? (prev ? `★ new best (was ${fmt(prev)})` : "★ your first time here!") : `best ${fmt(prev)}`;
     $("win-bear").innerHTML = ART.bear();
     $("pip").innerHTML = ART.seal({ mood: "happy" });
+    sweepGrass();
+    $("controls").classList.add("hide");
     if (reduced()) { const tr = makeTrain(); parkTrain(tr, false); later(showCard, 300); return; }
     $("pip").classList.add("cheer");
     burst();
@@ -439,13 +441,36 @@
     if (!parked) $("controls").classList.remove("hide");
     $("win").hidden = false;
     // lift the card if it would sit on top of the parked train
+    // sit the card over the middle of the grid itself (not the grid plus its tickets),
+    // kept on screen and lifted clear of the parked train
     const card = $("win").querySelector(".wincard"), run = $("lane").firstChild;
-    card.style.top = "";
-    if (run) {
-      const c = card.getBoundingClientRect(), r = run.getBoundingClientRect(), hit = c.bottom - (r.top + 4);
-      if (hit > 0) card.style.top = `${-Math.min(hit, Math.max(0, c.top - 8))}px`;
-    }
+    card.style.top = card.style.left = "";
+    const c = card.getBoundingClientRect(), b = $("board").getBoundingClientRect();
+    const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    let dx = (b.left + b.width / 2) - (c.left + c.width / 2), dy = (b.top + b.height / 2) - (c.top + c.height / 2);
+    dx = Math.max(8 - c.left, Math.min(vw - 8 - c.right, dx));
+    dy = Math.max(8 - c.top, Math.min(vh - 8 - c.bottom, dy));
+    if (run) { const r = run.getBoundingClientRect(), hit = c.bottom + dy - (r.top + 4); if (hit > 0) dy = Math.max(8 - c.top, dy - hit); }
+    card.style.left = `${Math.round(dx)}px`; card.style.top = `${Math.round(dy)}px`;
     $("next-btn").focus();
+  }
+  // solved with squares still empty: grass ripples in across them for her
+  function sweepGrass() {
+    const empty = [];
+    for (let i = 0; i < n * n; i++) if (!tree[i] && grid[i] === U) empty.push(i);
+    if (!empty.length) return;
+    const fill = i => { grid[i] = G; renderCell(i); };
+    if (reduced()) { empty.forEach(fill); persist(); return; }
+    let lastWave = -1;
+    empty.forEach(i => {
+      const wave = Math.floor(i / n) + (i % n);
+      later(() => {
+        fill(i);
+        const el = cells[i]; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+        if (wave !== lastWave) { lastWave = wave; SND.rustle(); }
+      }, 60 + wave * 40);
+    });
+    later(persist, 120 + 2 * n * 40);
   }
   function burst() {
     const fx = $("fx"), bw = $("board").getBoundingClientRect(), wrap = $("board-wrap").getBoundingClientRect();
@@ -455,14 +480,14 @@
     let h = "";
     tents.forEach((el, k) => {
       const r = el.getBoundingClientRect(), x = r.left - wrap.left + r.width / 2, y = r.top - wrap.top + r.height / 3;
-      for (let j = 0; j < 2; j++) {
-        const dx = (Math.random() * 2 - 1) * 60, up = -(50 + Math.random() * 80), rot = (Math.random() * 2 - 1) * 260, delay = (k * 0.04 + j * 0.12).toFixed(2);
-        h += `<div class="k" style="left:${x - 11}px;top:${y - 11}px;--dx:${dx}px;--up:${up}px;--r:${rot}deg;animation-delay:${delay}s"><svg viewBox="-7 -7 14 14">${ART.kernel(0, 0, 1)}</svg></div>`;
+      for (let j = 0; j < 4; j++) {
+        const dx = (Math.random() * 2 - 1) * 95, up = -(70 + Math.random() * 130), rot = (Math.random() * 2 - 1) * 300, delay = (k * 0.035 + j * 0.08).toFixed(2);
+        h += `<div class="k" style="left:${x - 13}px;top:${y - 13}px;--dx:${dx}px;--up:${up}px;--r:${rot}deg;animation-delay:${delay}s"><svg viewBox="-7 -7 14 14">${ART.kernel(0, 0, 1)}</svg></div>`;
         h += `<div class="cf" style="left:${x}px;top:${y}px;background:${pal[(k + j) % pal.length]};--dx:${dx * 1.4}px;--up:${up * 1.2}px;--r:${rot * 2}deg;animation-delay:${delay}s"></div>`;
       }
     });
     fx.innerHTML = h;
-    later(() => { fx.innerHTML = ""; }, 2600);
+    later(() => { fx.innerHTML = ""; }, 3200);
     void ox; void oy;
   }
   let runRaf = 0;
