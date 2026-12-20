@@ -172,11 +172,14 @@ body[data-fit="cover"] .tile .art { inset: 0; width: 100%; height: 100%; object-
   line-height: 1.45;
 }
 .tile.new { animation: appear 200ms ease 60ms backwards; }
-.tile.pop { z-index: 3; animation: pop 220ms ease; }
+.tile.pop { z-index: 2; animation: pop 170ms ease-out; }
+.tile.pop.big { animation: pop-big 260ms ease-out; }
 .tile.fade { animation: appear 160ms ease; }
 .tile.swap { animation: swap 380ms ease; }
 @keyframes appear { from { opacity: 0; scale: 0.2; } to { opacity: 1; scale: 1; } }
-@keyframes pop { 0% { scale: 1; } 45% { scale: 1.2; } 100% { scale: 1; } }
+/* merges stay inside their own cell: 1.12 fits in the gap between tiles */
+@keyframes pop { 0% { scale: 1; } 50% { scale: 1.12; } 100% { scale: 1; } }
+@keyframes pop-big { 0% { scale: 1; } 40% { scale: 1.17; } 70% { scale: 0.97; } 100% { scale: 1; } }
 @keyframes swap { 0% { scale: 1; } 40% { scale: 0.75; rotate: -6deg; } 100% { scale: 1; rotate: 0deg; } }
 .board.nudge-left { animation: nudgeL 0.18s; }
 .board.nudge-right { animation: nudgeR 0.18s; }

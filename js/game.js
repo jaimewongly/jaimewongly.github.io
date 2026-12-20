@@ -139,7 +139,9 @@
       const next = nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE ? g[nr][nc] : null;
       g[r][c] = null;
       if (next && next.level === t.level && !merged.has(next)) {
-        const m = { id: nextId++, level: t.level + 1, r: nr, c: nc, anim: "pop", from: [next, t] };
+        // a small squash-and-pop in place; a slightly bigger one the first time a new friend appears
+        const lv = t.level + 1;
+        const m = { id: nextId++, level: lv, r: nr, c: nc, anim: lv > found() && lv >= 3 ? "pop big" : "pop", from: [next, t] };
         merged.add(m);
         g[nr][nc] = m;
         t.r = nr; t.c = nc;
@@ -324,15 +326,31 @@
       const blip = (f, start, dur, type, vol) => {
         const o = actx.createOscillator(), g = actx.createGain();
         o.type = type || "sine"; o.frequency.setValueAtTime(f, t + start);
-        if (kind === "merge") o.frequency.exponentialRampToValueAtTime(f * 1.5, t + start + dur);
         g.gain.setValueAtTime(0.0001, t + start);
         g.gain.exponentialRampToValueAtTime(vol || 0.12, t + start + 0.012);
         g.gain.exponentialRampToValueAtTime(0.0001, t + start + dur);
         o.connect(g).connect(actx.destination);
         o.start(t + start); o.stop(t + start + dur + 0.02);
       };
+      // Merge: a soft, round "bloop" for fish and a soft "pop" for cupcakes, through a gentle
+      // low-pass filter with a slow-ish attack. It rises a little with the tile level but stays quiet.
+      const softMerge = (lv) => {
+        const fish = settings.theme !== "cupcake";
+        const step = Math.pow(2, Math.min(lv, 14) / 14); // about one octave over the whole chain
+        const o = actx.createOscillator(), g = actx.createGain(), lp = actx.createBiquadFilter();
+        lp.type = "lowpass"; lp.frequency.value = fish ? 1400 : 2200; lp.Q.value = 0.4;
+        o.type = fish ? "sine" : "triangle";
+        const f = (fish ? 190 : 420) * step, dur = fish ? 0.16 : 0.09;
+        o.frequency.setValueAtTime(f, t);
+        o.frequency.exponentialRampToValueAtTime(fish ? f * 1.45 : f * 0.72, t + dur * 0.8);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(fish ? 0.055 : 0.045, t + (fish ? 0.03 : 0.012));
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(lp).connect(g).connect(actx.destination);
+        o.start(t); o.stop(t + dur + 0.03);
+      };
       if (kind === "slide") blip(260, 0, 0.06, "triangle", 0.05);
-      else if (kind === "merge") blip(330 * Math.pow(2, Math.min(level, 14) / 6), 0, 0.14, "sine", 0.13);
+      else if (kind === "merge") softMerge(level);
       else if (kind === "undo") blip(400, 0, 0.08, "triangle", 0.06);
       else if (kind === "win") [523, 659, 784, 1047].forEach((f, i) => blip(f, i * 0.11, 0.22, "triangle", 0.12));
       else if (kind === "lose") [392, 330, 262].forEach((f, i) => blip(f, i * 0.14, 0.2, "sine", 0.09));
