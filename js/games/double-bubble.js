@@ -8,6 +8,7 @@
   "use strict";
   const { N, INST } = window.SL_SYNTH;
 
+  const CHIME = [[1, 1, 1], [2.76, 0.18, 0.35], [5.4, 0.05, 0.12]]; // the game's chime recipe
   const nowBlip = (v, f, at, dur, type, vol) => v.tone({ f, at, dur, type, vol, attack: 0.012 });
 
   // a single round bubble: a sine that swoops up fast and fades
@@ -19,19 +20,27 @@
     emoji: "🐠",
     accent: "#6cc8ff",
     accent2: "#ff8fb5",
-    blurb: "Decided and in the game: Water Droplet (fish merge), Wind Chime (cupcake merge) and Kalimba Hello (new friend). These four are still open, if you want to change them.",
+    blurb: "Decided and in the game: Water Droplet (fish merge), Wind Chime (cupcake merge) and Kalimba Hello (new friend). New: a soft slide sound for moves where nothing merges, one per theme. The rest are still open, if you want to change them.",
     events: [
       {
-        id: "slide", name: "Tile slide", emoji: "↔️",
-        note: "Plays on every move, so quiet is good.",
+        id: "fish-slide", name: "Fish slide (no merge)", emoji: "🐟",
+        note: "Plays on a move where nothing merges. About 11 dB under the merge, so it's there but never tiring. Tap the merge first to compare.",
         candidates: [
-          { id: "now", now: true, name: "Now", desc: "Today's tiny triangle blip", play: (v) => nowBlip(v, 260, 0, 0.06, "triangle", 0.05) },
-          { id: "swish", name: "Soft Swish", desc: "A light airy swipe", play: (v) => v.noise({ filter: "bandpass", f: 600, to: 1600, dur: 0.11, vol: 0.09, q: 1.2, attack: 0.03 }) },
-          { id: "water-swoosh", name: "Water Swoosh", desc: "A low watery whoosh, like a fin flick", play: (v) => v.noise({ filter: "lowpass", f: 300, to: 1100, dur: 0.16, vol: 0.14, q: 3, attack: 0.04 }) },
-          { id: "pebble", name: "Pebble Tap", desc: "A small smooth pebble set down", play: (v) => { v.tone({ f: 210, to: 170, dur: 0.04, vol: 0.12, attack: 0.002 }); v.noise({ f: 2400, dur: 0.012, vol: 0.03, q: 3 }); } },
-          { id: "felt", name: "Felt Tap", desc: "A soft cushioned bump, barely there", play: (v) => v.tone({ f: 150, dur: 0.06, vol: 0.14, type: "triangle", lp: 450, attack: 0.004 }) },
-          { id: "puff", name: "Little Puff", desc: "A breath of air, very gentle", play: (v) => v.noise({ filter: "lowpass", f: 900, dur: 0.07, vol: 0.1, q: 0.7, attack: 0.012 }) },
-          { id: "paper", name: "Paper Slide", desc: "A card sliding across a table", play: (v) => v.noise({ filter: "highpass", f: 2500, to: 4000, dur: 0.08, vol: 0.05, q: 0.7, attack: 0.02 }) },
+          { id: "merge-ref", name: "Fish merge, for comparison", desc: "Your Water Droplet, as the game plays it", play: (v) => v.tone({ f: 700, to: 1500, glide: 0.045, dur: 0.11, vol: 0.14, attack: 0.002, wet: 0.35 }) },
+          { id: "old-blip", name: "Old slide blip", desc: "The low blip from before (phones can't really play it)", play: (v) => v.tone({ f: 260, dur: 0.06, type: "triangle", vol: 0.256, attack: 0.012 }) },
+          { id: "water-swish", isNew: true, name: "Water Swish", desc: "A soft swish of water (in the game now)", play: (v) => v.noise({ f: 500, to: 1400, q: 1.4, dur: 0.12, vol: 0.177, attack: 0.03, wet: 0.25 }) },
+          { id: "bubble-glide", isNew: true, name: "Bubble Glide", desc: "A tiny bubble gliding up", play: (v) => v.tone({ f: 560, to: 900, glide: 0.08, dur: 0.1, vol: 0.0333, attack: 0.025, wet: 0.3 }) },
+          { id: "little-ripple", isNew: true, name: "Little Ripple", desc: "A small ripple with a hint of a bubble", play: (v) => { v.noise({ f: 1500, to: 700, q: 1.1, dur: 0.11, vol: 0.1055, attack: 0.02, wet: 0.2 }); v.tone({ f: 640, to: 960, glide: 0.06, dur: 0.08, vol: 0.0176, attack: 0.02, wet: 0.3 }); } },
+        ],
+      },
+      {
+        id: "cupcake-slide", name: "Cupcake slide (no merge)", emoji: "🧁",
+        note: "Plays on a move where nothing merges. About 11 dB under the merge. Tap the merge first to compare.",
+        candidates: [
+          { id: "merge-ref", name: "Cupcake merge, for comparison", desc: "Your Wind Chime, as the game plays it", play: (v) => [[N.E6, 0, 0.03], [N.G6, 0.055, 0.025], [N.C7, 0.12, 0.02]].forEach(([f, at, vol]) => v.bell({ at, f: f * 0.5, vol, parts: CHIME, attack: 0.015, len: 0.4, wet: 0.35 })) },
+          { id: "paper-swish", isNew: true, name: "Paper Swish", desc: "A soft swish of baking paper (in the game now)", play: (v) => v.noise({ f: 2200, to: 1200, q: 0.8, dur: 0.1, vol: 0.0872, attack: 0.03 }) },
+          { id: "whisk", isNew: true, name: "Whisk Strokes", desc: "Two quick, light whisk strokes", play: (v) => { v.noise({ f: 3200, to: 2000, q: 1.5, dur: 0.09, vol: 0.0823, attack: 0.02 }); v.noise({ at: 0.05, f: 2600, to: 1800, q: 1.5, dur: 0.07, vol: 0.0549, attack: 0.02 }); } },
+          { id: "felt-pat", isNew: true, name: "Felt Pat", desc: "A soft little pat, like a cupcake case set down", play: (v) => { v.tone({ f: 660, to: 560, dur: 0.08, vol: 0.0484, attack: 0.015 }); v.noise({ filter: "lowpass", f: 1800, dur: 0.06, vol: 0.0242, attack: 0.01 }); } },
         ],
       },
       {
