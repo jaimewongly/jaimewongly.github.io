@@ -1,20 +1,23 @@
-/* Hashi Bridges: board drawing, input, timer and saving. */
+/* Hashi Bridges (Constellations): board drawing, input, timer, saving,
+   the win moment and the Star Chart. */
 (function () {
   'use strict';
   const SVG = 'http://www.w3.org/2000/svg';
   const STORE = 'hashi-bridges.v1';
   const $ = (id) => document.getElementById(id);
   const board = $('board');
+  const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DIFF_NAME = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
 
   /* ---------- saved data ---------- */
   function loadStore() {
     try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; }
   }
-  const store = Object.assign({ size: 9, diff: 'easy', showGroup: false, games: {}, best: {} }, loadStore());
+  const store = Object.assign({ size: 9, diff: 'easy', showGroup: false, suggestNames: true, games: {}, best: {}, chart: [] }, loadStore());
   function saveStore() { try { localStorage.setItem(STORE, JSON.stringify(store)); } catch { /* full or blocked */ } }
 
   /* ---------- game state ---------- */
-  let game = null;   // { key, puzzle, counts, undo, elapsed, solved, seed }
+  let game = null;   // { key, puzzle, counts, undo, elapsed, solved, seed, chartId }
   let g = null;      // Hashi graph
   let runStart = null;
   let focus = null;  // island for "show group"
@@ -28,9 +31,10 @@
     const ss = String(s % 60).padStart(2, '0');
     return h ? `${h}:${String(m % 60).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
   }
+  const modalOpen = () => [...document.querySelectorAll('.modal')].some((m) => !m.hidden);
   function pauseTimer() { if (runStart && game) { game.elapsed += performance.now() - runStart; runStart = null; } }
   function resumeTimer() {
-    if (!runStart && game && !game.solved && document.visibilityState === 'visible' && $('win-modal').hidden && $('how-modal').hidden) runStart = performance.now();
+    if (!runStart && game && !game.solved && document.visibilityState === 'visible' && !modalOpen() && $('chart-screen').hidden) runStart = performance.now();
   }
   let shown = '';
   setInterval(() => { const t = fmt(elapsed()); if (t !== shown) { shown = t; $('timer').textContent = t; } }, 250);
@@ -78,7 +82,7 @@
     if (loadingFor !== key || keyOf() !== key) return;   // settings changed meanwhile
     loadingFor = null;
     $('loading').hidden = true;
-    startGame({ key, seed, puzzle: r.puzzle, counts: [],undo: [], elapsed: 0, solved: false });
+    startGame({ key, seed, puzzle: r.puzzle, counts: [], undo: [], elapsed: 0, solved: false });
   }
 
   function startGame(saved) {
@@ -90,6 +94,7 @@
     $('win-modal').hidden = true;
     buildBoard();
     render();
+    if (game.solved) lightUp(false);
     updateBest();
     persist();
     resumeTimer();
@@ -113,24 +118,25 @@
   let layers = {}, islandEls = [], bridgeEls = [];
   const cx = (i) => game.puzzle.islands[i].x + 0.5;
   const cy = (i) => game.puzzle.islands[i].y + 0.5;
+  const PAD = 0.28;
 
   function buildBoard() {
     const { w, h, islands } = game.puzzle;
     board.innerHTML = '';
-    const pad = 0.18;
-    board.setAttribute('viewBox', `${-pad} ${-pad} ${w + 2 * pad} ${h + 2 * pad}`);
-    board.dataset.pad = pad;
-    board.setAttribute('aria-label', `Puzzle board, ${w} by ${h}, ${islands.length} islands`);
+    board.setAttribute('viewBox', `${-PAD} ${-PAD} ${w + 2 * PAD} ${h + 2 * PAD}`);
+    board.setAttribute('aria-label', `Puzzle board, ${w} by ${h}, ${islands.length} stars`);
     board.classList.remove('solved');
+    board.innerHTML = '<defs><radialGradient id="halo-grad"><stop offset="0" stop-color="#fff3a8" stop-opacity=".75"/>' +
+      '<stop offset=".55" stop-color="#ffe27a" stop-opacity=".3"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient></defs>';
     layers = {
-      dots: el('g', { class: 'dots' }, board),
+      sky: el('g', { class: 'sky' }, board),
       bridges: el('g', { class: 'bridges' }, board),
       preview: el('g', { class: 'preview' }, board),
       islands: el('g', { class: 'islands' }, board),
     };
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      if (g.at[y * w + x] < 0) el('circle', { class: 'dot', cx: x + 0.5, cy: y + 0.5, r: geo.dotR }, layers.dots);
-    }
+    const rng = Hashi.mulberry32((game.seed || 1) ^ 0x5bd1e995);
+    const near = (x, y) => islands.some((s) => Math.abs(s.x + 0.5 - x) < 0.75 && Math.abs(s.y + 0.5 - y) < 0.75);
+    Theme.drawSky(layers.sky, w, h, rng, near, geo);
     bridgeEls = g.edges.map(() => el('g', { class: 'bridge' }, layers.bridges));
     islandEls = islands.map((s, i) => {
       const grp = el('g', { class: 'island', 'data-i': i }, layers.islands);
@@ -140,17 +146,7 @@
   }
 
   function drawLines(grp, e, count) {
-    grp.innerHTML = '';
-    if (!count) return;
-    const x1 = cx(e.a), y1 = cy(e.a), x2 = cx(e.b), y2 = cy(e.b);
-    const offs = count === 1 ? [0] : [-geo.bridgeGap / 2, geo.bridgeGap / 2];
-    for (const o of offs) {
-      el('line', {
-        x1: e.horiz ? x1 : x1 + o, x2: e.horiz ? x2 : x2 + o,
-        y1: e.horiz ? y1 + o : y1, y2: e.horiz ? y2 + o : y2,
-        'stroke-width': geo.bridgeW,
-      }, grp);
-    }
+    Theme.drawBridge(grp, cx(e.a), cy(e.a), cx(e.b), cy(e.b), count, e.horiz, geo);
   }
 
   function islandSums() {
@@ -162,7 +158,7 @@
   function render() {
     const sums = islandSums();
     let inGroup = null;
-    if (store.showGroup && game.puzzle.islands.length) {
+    if (store.showGroup && !game.solved && game.puzzle.islands.length) {
       const from = focus != null ? focus : largestGroupStart();
       inGroup = new Set(Hashi.groupOf(g, game.counts, from));
       $('group-note').textContent = `Group: ${inGroup.size} of ${game.puzzle.islands.length}`;
@@ -183,6 +179,7 @@
     });
     $('undo-btn').disabled = !game.undo.length || game.solved;
     $('restart-btn').disabled = game.solved || !game.counts.some(Boolean);
+    $('group-btn').disabled = game.solved;
     $('group-btn').setAttribute('aria-pressed', String(store.showGroup));
   }
 
@@ -239,7 +236,36 @@
     afterMove();
   }
 
-  /* ---------- win (placeholder) ---------- */
+  /* ---------- the win ---------- */
+  // Light the lines one by one, spreading out from the last star touched.
+  function lightUp(animate) {
+    board.classList.add('solved');
+    const start = focus != null ? focus : 0;
+    const order = [], seenE = new Set(), seenI = new Set([start]), queue = [start];
+    while (queue.length) {
+      const u = queue.shift();
+      for (const eid of g.adj[u]) {
+        if (!game.counts[eid] || seenE.has(eid)) continue;
+        seenE.add(eid); order.push(eid);
+        const e = g.edges[eid], v = e.a === u ? e.b : e.a;
+        if (!seenI.has(v)) { seenI.add(v); queue.push(v); }
+      }
+    }
+    const step = Math.min(90, 1400 / Math.max(1, order.length));
+    order.forEach((eid, k) => {
+      const grp = bridgeEls[eid];
+      grp.querySelectorAll('line').forEach((l) => { l.style.transitionDelay = animate ? `${Math.round(k * step)}ms` : '0ms'; });
+      grp.classList.add('lit');
+    });
+    return order.length * step;
+  }
+
+  function shootingStar() {
+    if (reduceMotion()) return;
+    const s = $('shooting');
+    s.classList.remove('go'); void s.offsetWidth; s.classList.add('go');
+  }
+
   function win() {
     pauseTimer();
     game.solved = true;
@@ -247,14 +273,52 @@
     const prev = store.best[game.key];
     const isBest = !prev || t < prev;
     if (isBest) store.best[game.key] = t;
+
+    // add to the Star Chart (named with a suggestion unless naming is off)
+    const entry = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      date: Date.now(), size: game.puzzle.w, diff: store.diff, ms: Math.round(t),
+      name: store.suggestNames ? StarNames.random() : '',
+      puzzle: game.puzzle, counts: game.counts.slice(),
+    };
+    store.chart.unshift(entry);
+    if (store.chart.length > 400) store.chart.length = 400;
+    game.chartId = entry.id;
     saveStore();
-    board.classList.add('solved');
-    $('win-time').textContent = `Time: ${fmt(t)}`;
-    $('win-best').textContent = isBest ? (prev ? 'A new best time!' : `Your first ${game.puzzle.w}×${game.puzzle.h} ${store.diff} solve!`) : `Best: ${fmt(prev)}`;
-    updateBest();
+
     render();
-    setTimeout(() => { $('win-modal').hidden = false; $('win-new-btn').focus(); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 600);
+    const anim = !reduceMotion();
+    const dur = lightUp(anim);
+    if (anim) setTimeout(shootingStar, Math.min(dur, 900));
+
+    $('win-time').textContent = `Time: ${fmt(t)}`;
+    $('win-best').textContent = isBest
+      ? (prev ? 'A new best time!' : `Your first ${game.puzzle.w}×${game.puzzle.h} ${DIFF_NAME[store.diff]} solve!`)
+      : `Best: ${fmt(prev)}`;
+    updateBest();
+    $('win-thumb').innerHTML = thumbSVG(entry);
+    $('naming').hidden = !store.suggestNames;
+    $('name-input').value = entry.name;
+    $('name-input').placeholder = 'No name';
+    setTimeout(() => { $('win-modal').hidden = false; $('win-new-btn').focus(); }, anim ? dur + 1300 : 0);
   }
+
+  function chartEntry(id) { return store.chart.find((e) => e.id === id); }
+  function setName(id, name) {
+    const e = chartEntry(id);
+    if (!e) return;
+    e.name = name.trim().slice(0, 40);
+    saveStore();
+  }
+  $('name-input').addEventListener('input', () => { if (game && game.chartId) setName(game.chartId, $('name-input').value); });
+  $('reroll-btn').onclick = () => {
+    $('name-input').value = StarNames.random();
+    if (game.chartId) setName(game.chartId, $('name-input').value);
+  };
+  $('no-name-btn').onclick = () => {
+    $('name-input').value = '';
+    if (game.chartId) setName(game.chartId, '');
+  };
 
   function updateBest() {
     const b = store.best[keyOf()];
@@ -262,11 +326,10 @@
   }
 
   /* ---------- input ---------- */
-  // Board coordinates in cells.
   function toCell(ev) {
-    const r = board.getBoundingClientRect(), pad = +board.dataset.pad || 0;
+    const r = board.getBoundingClientRect();
     const { w, h } = game.puzzle;
-    return { x: (ev.clientX - r.left) / r.width * (w + 2 * pad) - pad, y: (ev.clientY - r.top) / r.height * (h + 2 * pad) - pad };
+    return { x: (ev.clientX - r.left) / r.width * (w + 2 * PAD) - PAD, y: (ev.clientY - r.top) / r.height * (h + 2 * PAD) - PAD };
   }
   function nearestIsland(p, maxD) {
     let best = -1, bd = maxD;
@@ -295,9 +358,9 @@
     return best;
   }
 
-  const ISLAND_GRAB = 0.62;    // cells: how far from an island's centre a press still grabs it
+  const ISLAND_GRAB = 0.66;    // cells: how far from a star's centre a press still grabs it
   const DRAG_START = 0.42;     // cells: how far to drag before a neighbour is picked
-  const BRIDGE_TAP = 0.42;     // cells: how close to a bridge a tap must be
+  const BRIDGE_TAP = 0.42;     // cells: how close to a line a tap must be
   let drag = null;
 
   function clearPreview() {
@@ -316,7 +379,6 @@
     const next = (game.counts[eid] + 1) % 3;
     layers.preview.classList.toggle('remove', next === 0);
     drawLines(layers.preview, e, next === 0 ? game.counts[eid] : next);
-    layers.preview.querySelectorAll('line').forEach((l) => l.setAttribute('stroke-width', geo.bridgeW * 1.6));
   }
 
   board.addEventListener('pointerdown', (ev) => {
@@ -361,7 +423,7 @@
     // a tap
     const p = toCell(ev);
     const s = d.from >= 0 ? game.puzzle.islands[d.from] : null;
-    const onIsland = s && Math.hypot(s.x + 0.5 - p.x, s.y + 0.5 - p.y) <= geo.islandR + 0.04;
+    const onIsland = s && Math.hypot(s.x + 0.5 - p.x, s.y + 0.5 - p.y) <= geo.islandInner + 0.08;
     if (d.bridge >= 0 && !onIsland) { cycle(d.bridge); return; }
     if (d.from >= 0) { focus = d.from; render(); }
   }
@@ -369,12 +431,85 @@
   board.addEventListener('pointercancel', (ev) => endDrag(ev, true));
   board.addEventListener('contextmenu', (ev) => ev.preventDefault());
 
+  /* ---------- Star Chart ---------- */
+  function thumbSVG(entry) {
+    const p = entry.puzzle, pad = 0.6;
+    const gr = Hashi.buildGraph(p);
+    let s = `<svg viewBox="${-pad} ${-pad} ${p.w + 2 * pad} ${p.h + 2 * pad}" aria-hidden="true">`;
+    const rng = Hashi.mulberry32(entry.date & 0xffffffff);
+    for (let k = 0; k < p.w * p.h * 0.4; k++) {
+      s += `<circle cx="${(rng() * (p.w + 1) - 0.5).toFixed(2)}" cy="${(rng() * (p.h + 1) - 0.5).toFixed(2)}" r="${(0.04 + rng() * 0.06).toFixed(3)}" fill="#fff6d8" opacity="${(0.2 + rng() * 0.4).toFixed(2)}"/>`;
+    }
+    gr.edges.forEach((e, k) => {
+      const c = entry.counts[k];
+      if (!c) return;
+      const a = p.islands[e.a], b = p.islands[e.b];
+      const line = (cls, w, o = 0) => `<line class="${cls}" x1="${a.x + 0.5 + (e.horiz ? 0 : o)}" y1="${a.y + 0.5 + (e.horiz ? o : 0)}" x2="${b.x + 0.5 + (e.horiz ? 0 : o)}" y2="${b.y + 0.5 + (e.horiz ? o : 0)}" stroke-width="${w}"/>`;
+      s += line('thumb-glow', c === 1 ? 0.4 : 0.6);
+      s += c === 1 ? line('thumb-line', 0.12) : line('thumb-line', 0.1, -0.14) + line('thumb-line', 0.1, 0.14);
+    });
+    p.islands.forEach((it) => {
+      s += `<path class="thumb-star" d="${Theme.starPath(it.x + 0.5, it.y + 0.52, 0.42, 0.24)}" stroke-width="0.08"/>`;
+    });
+    return s + '</svg>';
+  }
+
+  function renderChart() {
+    const grid = $('chart-grid');
+    grid.innerHTML = '';
+    const n = store.chart.length;
+    $('chart-count').textContent = n ? `${n} constellation${n === 1 ? '' : 's'}` : '';
+    $('chart-empty').hidden = n > 0;
+    $('suggest-names').checked = store.suggestNames;
+    for (const e of store.chart) {
+      const item = document.createElement('div');
+      item.className = 'chart-item';
+      const d = new Date(e.date);
+      item.innerHTML = thumbSVG(e) +
+        `<button class="chart-name${e.name ? '' : ' unnamed'}" aria-label="Rename"></button>
+         <div class="chart-meta">${e.size}×${e.size} ${DIFF_NAME[e.diff] || ''} · ${fmt(e.ms)}<br>${d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</div>`;
+      const btn = item.querySelector('.chart-name');
+      btn.textContent = e.name || 'Unnamed';
+      btn.onclick = () => openRename(e.id);
+      grid.appendChild(item);
+    }
+  }
+  function openChart() {
+    pauseTimer(); persist();
+    document.querySelectorAll('.modal').forEach((m) => { m.hidden = true; });
+    renderChart();
+    $('play-screen').hidden = true;
+    $('chart-screen').hidden = false;
+    window.scrollTo(0, 0);
+  }
+  function closeChart() {
+    $('chart-screen').hidden = true;
+    $('play-screen').hidden = false;
+    resumeTimer();
+  }
+  let renaming = null;
+  function openRename(id) {
+    renaming = id;
+    $('rename-input').value = (chartEntry(id) || {}).name || '';
+    $('rename-modal').hidden = false;
+    $('rename-input').focus();
+  }
+  $('rename-reroll').onclick = () => { $('rename-input').value = StarNames.random(); };
+  $('rename-cancel').onclick = () => { $('rename-modal').hidden = true; };
+  $('rename-save').onclick = () => { setName(renaming, $('rename-input').value); $('rename-modal').hidden = true; renderChart(); };
+  $('rename-input').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') $('rename-save').click(); });
+  $('suggest-names').onchange = () => { store.suggestNames = $('suggest-names').checked; saveStore(); };
+  $('chart-btn').onclick = openChart;
+  $('win-chart-btn').onclick = openChart;
+  $('chart-back').onclick = closeChart;
+
   /* ---------- buttons ---------- */
   function ask(text, yes) {
     $('confirm-text').textContent = text;
     $('confirm-modal').hidden = false;
     $('confirm-yes').onclick = () => { $('confirm-modal').hidden = true; yes(); };
-    $('confirm-no').onclick = () => { $('confirm-modal').hidden = true; };
+    $('confirm-no').onclick = () => { $('confirm-modal').hidden = true; resumeTimer(); };
+    pauseTimer();
     $('confirm-no').focus();
   }
   const inProgress = () => game && !game.solved && game.counts.some(Boolean);
@@ -397,7 +532,7 @@
   }));
   document.addEventListener('keydown', (ev) => {
     if (ev.key === 'Escape') { document.querySelectorAll('.modal').forEach((m) => { m.hidden = true; }); resumeTimer(); }
-    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); undo(); }
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z' && ev.target.tagName !== 'INPUT') { ev.preventDefault(); undo(); }
   });
 
   function syncPickers() {
@@ -412,12 +547,18 @@
   document.querySelectorAll('#size-seg button').forEach((b) => { b.onclick = () => switchTo({ size: +b.dataset.size }); });
   document.querySelectorAll('#diff-seg button').forEach((b) => { b.onclick = () => switchTo({ diff: b.dataset.diff }); });
 
-  Theme.onChange = () => { if (!game) return; geo = Theme.geometry(); buildBoard(); render(); };
+  Theme.onChange = () => { if (!game) return; geo = Theme.geometry(); buildBoard(); render(); if (game.solved) lightUp(false); };
 
-  // first visit: show the rules once
+  $('mascot').innerHTML = Theme.moon('sleepy');
+  $('win-mascot').innerHTML = Theme.moon('happy');
+  $('chart-mascot').innerHTML = Theme.moon('sleepy');
+
+  // fonts change text metrics; redraw once they're in
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (game) Theme.onChange(); });
+
   openCurrent();
   if (!store.seenHow) { openHow(); store.seenHow = true; saveStore(); }
 
   // for testing in the console
-  window.HashiApp = { get game() { return game; }, get graph() { return g; }, cycle, store };
+  window.HashiApp = { get game() { return game; }, get graph() { return g; }, cycle, store, renderChart };
 })();

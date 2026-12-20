@@ -9,7 +9,7 @@ Plain HTML, CSS and JavaScript. No build step: open `index.html` through any web
 ## Playing
 - Sizes 7×7, 9×9, 11×11, 13×13; Easy, Medium and Hard. Every puzzle is new.
 - Drag from an island towards a neighbour to add a bridge (0 → 1 → 2 → 0). Tap a bridge to do the same.
-- Filled island = all its bridges; red = too many. Undo, Restart (undoable), Show group.
+- Gold star = all its lines; pink = too many. Undo, Restart (undoable), Show group.
 - Timer, best time per size and difficulty, and progress saved in the browser for each size and difficulty.
 
 ## How the puzzles are made (`js/hashi.js`)
@@ -25,7 +25,16 @@ Plain HTML, CSS and JavaScript. No build step: open `index.html` through any web
 - Puzzles are built in a Web Worker (`js/worker.js`), usually in well under 100ms.
 - `tools/check.html` re-checks generated puzzles by brute force: each must have exactly one answer.
 
-## Theming
-The look isn't chosen yet. Everything visual is in `css/theme.css` (colours, fonts, island size,
-bridge thickness and spacing, in cell units). `js/theme.js` reads those and has a `drawIsland`
-hook so a theme can change the island shape, plus `Theme.apply({...})` to set variables from code.
+## Look: Constellations
+Stars are the islands and glowing lines are the bridges, on a navy night sky with twinkling
+background stars and a chibi moon mascot (flat retro chibi house style, warm brown outline).
+To-do stars are lavender, finished stars turn gold with a soft glow, and stars with too many lines turn pink.
+
+When a puzzle is solved, the lines light up one by one across the network, a shooting star
+streaks past (skipped for reduced motion), and the constellation gets an optional cute name
+("The Sleepy Teacup"), with a reroll button, a text box to rename it, or no name at all.
+Every solved puzzle is kept in the **Star Chart**: thumbnails with names, size, difficulty, time and date.
+Name suggestions can be turned off there.
+
+Everything visual is in `css/theme.css` (colours, fonts, star size, line thickness and spacing, in
+cell units) and `js/theme.js` (star, line, sky and moon drawing). Names come from `js/names.js`.

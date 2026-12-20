@@ -1,48 +1,115 @@
-/* Theme hooks. Colours and fonts come from CSS variables (css/theme.css).
-   Board shapes are read from the same variables so the board can be drawn
-   in cell units. A theme can also replace drawIsland to change the island
-   shape (keep the number as the last child). */
+/* Theme hooks for the Constellations look. Colours and fonts come from CSS
+   variables (css/theme.css); board shapes are read from the same variables so
+   the board can be drawn in cell units. */
 (function () {
   'use strict';
   const SVG = 'http://www.w3.org/2000/svg';
+  const O = '#7a4e32';
 
   function num(name, fallback) {
     const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
     return Number.isFinite(v) ? v : fallback;
   }
+  function el(tag, attrs, parent) {
+    const n = document.createElementNS(SVG, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function starPath(x, y, ro, ri) {
+    let d = '';
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? ri : ro;
+      d += (i ? 'L' : 'M') + (x + r * Math.cos(a)).toFixed(3) + ' ' + (y + r * Math.sin(a)).toFixed(3);
+    }
+    return d + 'Z';
+  }
 
   const Theme = {
-    // Set CSS variables, e.g. Theme.apply({ '--bg': '#dff4f6' })
     apply(vars) {
       for (const k in vars) document.documentElement.style.setProperty(k, vars[k]);
       if (Theme.onChange) Theme.onChange();
     },
     geometry() {
       return {
-        islandR: num('--island-r', 0.38),
-        islandStroke: num('--island-stroke-w', 0.06),
-        bridgeW: num('--bridge-width', 0.075),
-        bridgeGap: num('--bridge-gap', 0.17),
-        numberSize: num('--number-size', 0.46),
-        dotR: num('--dot-r', 0.05),
+        islandR: num('--island-r', 0.64),
+        islandInner: num('--island-inner', 0.39),
+        islandStroke: num('--island-stroke-w', 0.07),
+        haloR: num('--halo-r', 0.78),
+        bridgeW: num('--bridge-width', 0.085),
+        glowW: num('--bridge-glow-width', 0.3),
+        bridgeGap: num('--bridge-gap', 0.2),
+        numberSize: num('--number-size', 0.6),
+        skyStarR: num('--sky-star-r', 0.05),
       };
     },
-    // Draws one island at (cx, cy) into group `g`.
+    starPath,
+
+    // One island: halo (shown when done), chubby star, big number.
     drawIsland(g, cx, cy, n, geo) {
-      const c = document.createElementNS(SVG, 'circle');
-      c.setAttribute('class', 'island-shape');
-      c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', geo.islandR);
-      c.setAttribute('stroke-width', geo.islandStroke);
-      g.appendChild(c);
-      const t = document.createElementNS(SVG, 'text');
-      t.setAttribute('class', 'island-num');
-      t.setAttribute('x', cx); t.setAttribute('y', cy);
-      t.setAttribute('font-size', geo.numberSize);
-      t.setAttribute('text-anchor', 'middle');
-      t.setAttribute('dominant-baseline', 'central');
+      el('circle', { class: 'island-halo', cx, cy, r: geo.haloR }, g);
+      el('path', {
+        class: 'island-shape', d: starPath(cx, cy + 0.03, geo.islandR, geo.islandInner),
+        'stroke-width': geo.islandStroke, 'stroke-linejoin': 'round',
+      }, g);
+      const t = el('text', {
+        class: 'island-num', x: cx, y: cy + 0.06, 'font-size': geo.numberSize,
+        'text-anchor': 'middle', 'dominant-baseline': 'central',
+      }, g);
       t.textContent = n;
-      g.appendChild(t);
     },
+
+    // One bridge (1 or 2 lines): a soft glow under bright core lines.
+    drawBridge(g, x1, y1, x2, y2, count, horiz, geo) {
+      g.innerHTML = '';
+      if (!count) return;
+      el('line', {
+        class: 'glow', x1, y1, x2, y2,
+        'stroke-width': count === 1 ? geo.glowW : geo.glowW + geo.bridgeGap * 1.3,
+      }, g);
+      const offs = count === 1 ? [0] : [-geo.bridgeGap / 2, geo.bridgeGap / 2];
+      for (const o of offs) {
+        el('line', {
+          class: 'core',
+          x1: horiz ? x1 : x1 + o, x2: horiz ? x2 : x2 + o,
+          y1: horiz ? y1 + o : y1, y2: horiz ? y2 + o : y2,
+          'stroke-width': geo.bridgeW,
+        }, g);
+      }
+    },
+
+    // Faint background stars, some of which twinkle. rng gives 0..1.
+    drawSky(g, w, h, rng, avoid, geo) {
+      const count = Math.round(w * h * 0.55);
+      for (let k = 0; k < count; k++) {
+        const x = rng() * w, y = rng() * h;
+        if (avoid(x, y)) continue;
+        const r = geo.skyStarR * (0.5 + rng());
+        const c = el('circle', { class: 'sky-star', cx: x.toFixed(3), cy: y.toFixed(3), r: r.toFixed(3) }, g);
+        c.style.opacity = (0.25 + rng() * 0.45).toFixed(2);
+        if (rng() < 0.35) {
+          c.classList.add('twinkle');
+          c.style.animationDelay = (-rng() * 4).toFixed(2) + 's';
+          c.style.animationDuration = (2.5 + rng() * 3).toFixed(2) + 's';
+        }
+      }
+    },
+
+    // Chibi moon mascot (flat, brown outline, sleepy face). Returns SVG markup.
+    moon(mood = 'sleepy') {
+      const eyes = mood === 'happy'
+        ? '<path d="M27 30 q3 -4 6 0 M39 30 q3 -4 6 0" fill="none" stroke="' + O + '" stroke-width="2.4" stroke-linecap="round"/>'
+        : '<path d="M27 29 q3 4 6 0 M39 29 q3 4 6 0" fill="none" stroke="' + O + '" stroke-width="2.4" stroke-linecap="round"/>';
+      return `<svg viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M44 6 C28 4 12 16 12 34 C12 50 26 60 40 58 C50 57 56 52 58 46 C50 50 36 48 30 38 C24 28 30 12 44 6Z"
+          fill="#fff1c4" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+        <g transform="translate(-10 6)">${eyes}
+        <ellipse cx="26" cy="36" rx="3.6" ry="2.2" fill="#ffb0c0"/>
+        <path d="M33 36 q2 2 4 0" fill="none" stroke="${O}" stroke-width="2" stroke-linecap="round"/></g>
+        <path d="M50 12 l1.5 3.5 3.5 1.5 -3.5 1.5 -1.5 3.5 -1.5 -3.5 -3.5 -1.5 3.5 -1.5z" fill="#ffd95a" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/>
+      </svg>`;
+    },
+
     onChange: null,
   };
   window.Theme = Theme;

@@ -1,52 +1,62 @@
-/* THEME: every colour, font and board shape setting lives here.
-   A theme can replace this file, or call Theme.apply({...}) in js/theme.js.
+/* THEME: Constellations. Every colour, font and board shape setting lives here.
    Board sizes are in "cells" (1 = the gap between two grid points). */
 :root {
   /* page */
-  --bg: #f4f5f7;
-  --surface: #ffffff;
-  --text: #2b2f36;
-  --muted: #6b7280;
-  --line: #d9dce1;
-  --accent: #4a6fa5;
-  --accent-text: #ffffff;
-  --danger: #c2655f;
-  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bg: #1b2150;
+  --bg-deep: #141a42;
+  --surface: #283068;
+  --surface-2: #323b7a;
+  --text: #fbf3df;
+  --muted: #b9b5dc;
+  --line: #48519a;
+  --accent: #ffd95a;
+  --accent-text: #5a3a26;
+  --danger: #ff9e9e;
+  --outline: #7a4e32;          /* house style: one warm brown outline */
+  --font-ui: Fredoka, "Trebuchet MS", system-ui, sans-serif;
   --font-title: var(--font-ui);
   --font-number: var(--font-ui);
-  --radius: 12px;
-  --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --radius: 14px;
+  --shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
 
   /* board */
-  --board-bg: #ffffff;
-  --board-radius: 14px;
-  --grid-dot: #e3e6ea;
+  --board-bg: #232a5e;
+  --board-radius: 18px;
+  --sky-star: #fff6d8;
 
-  /* islands */
-  --island-fill: #ffffff;
-  --island-stroke: #59606b;
-  --island-text: #2b2f36;
-  --island-done-fill: #59606b;
-  --island-done-stroke: #59606b;
-  --island-done-text: #ffffff;
-  --island-over-fill: #f6dcd9;
-  --island-over-stroke: #c2655f;
-  --island-over-text: #a5463f;
-  --island-active-stroke: #4a6fa5;
-  --island-dim-opacity: 0.28;
+  /* islands (stars) */
+  --island-fill: #dcd8f2;
+  --island-stroke: var(--outline);
+  --island-text: #5a3a26;
+  --island-done-fill: #ffd95a;
+  --island-done-stroke: var(--outline);
+  --island-done-text: #5a3a26;
+  --island-over-fill: #ffa3b1;
+  --island-over-stroke: var(--outline);
+  --island-over-text: #8e2f3f;
+  --island-active-stroke: #fff6d8;
+  --halo: #fff0a0;
+  --island-dim-opacity: 0.3;
 
-  /* bridges */
-  --bridge-color: #59606b;
-  --bridge-preview: #4a6fa5;
-  --bridge-blocked: #c2655f;
-  --bridge-group: #4a6fa5;
+  /* bridges (glowing lines) */
+  --bridge-color: #e6f3ff;
+  --bridge-glow: #9fd0ff;
+  --bridge-glow-opacity: 0.22;
+  --bridge-lit: #fffbe8;
+  --bridge-lit-glow: #ffe98a;
+  --bridge-preview: #ffe98a;
+  --bridge-blocked: #ff9e9e;
+  --bridge-group: #ffe98a;
 
   /* board shapes (in cells) */
-  --island-r: 0.38;
-  --island-stroke-w: 0.06;
-  --bridge-width: 0.09;
+  --island-r: 0.64;          /* star's outer point */
+  --island-inner: 0.39;      /* star's inner corner (chubby star) */
+  --island-stroke-w: 0.07;
+  --halo-r: 0.9;
+  --bridge-width: 0.085;
+  --bridge-glow-width: 0.3;
   --bridge-gap: 0.2;
-  --number-size: 0.46;
-  --number-weight: 600;
-  --dot-r: 0.05;
+  --number-size: 0.6;
+  --number-weight: 700;
+  --sky-star-r: 0.05;
 }
