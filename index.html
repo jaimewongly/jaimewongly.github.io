@@ -17,21 +17,22 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261220">
+  <link rel="stylesheet" href="css/house-frame.css?v=1">
+  <style>
+    /* Carrot Patch: orange title; the bunny sits at the plate's corner, ears twitching (its own motions) */
+    .hf { --hf-title: #e9782f; --hf-shadow: #e9d2a8; }
+    @media (max-width: 420px) { .hf-tag { font-size: 11px; } }
+    .hf .hf-orn.mascot { left: -30px; top: -22px; width: 48px; height: 48px; pointer-events: auto; cursor: pointer; }
+  </style>
+  <link rel="stylesheet" href="css/style.css?v=20261220hf">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23dff3d2'/%3E%3Cpath d='M20 13 q-7 -9 -12 -6 q5 1 9 7z' fill='%237cc46a'/%3E%3Cpath d='M20 13 q7 -7 12 -4 q-6 1 -9 6z' fill='%235fae55'/%3E%3Cpath d='M12.5 15.5 Q20 11 27.5 15.5 Q24 28 20.5 37 Q19.4 37.8 18.8 36.4 Q15 27 12.5 15.5z' fill='%23ff9a4d'/%3E%3C/svg%3E">
 </head>
 <body>
   <div id="app">
-    <header class="top">
-      <button class="mascot" id="bunny" aria-label="Bunny"></button>
-      <div class="titles">
-        <h1>Carrot Patch</h1>
-        <p class="tag">dig up carrots, don't wake the moles</p>
-      </div>
-      <div class="top-btns">
-        <button id="sound" class="icon-btn" aria-label="Sound on or off"></button>
-        <button id="help" class="icon-btn" aria-label="How to play">?</button>
-      </div>
+    <header class="hf">
+      <div class="hf-side hf-l"><button id="help" class="icon-btn hf-btn" aria-label="How to play">?</button></div>
+      <h1 class="hf-plate"><span class="hf-name">Carrot Patch</span><span class="hf-tag">dig up carrots, don't wake the moles</span><button class="mascot hf-orn" id="bunny" aria-label="Bunny"></button></h1>
+      <div class="hf-side hf-r"><button id="sound" class="icon-btn hf-btn" aria-label="Sound on or off"></button></div>
     </header>
 
     <nav class="tabs" aria-label="Board size">
@@ -85,6 +86,7 @@
 
     <div id="confetti" aria-hidden="true"></div>
   </div>
+  <script src="js/house-icons.js?v=1"></script>
   <script src="js/garden.js?v=20261220"></script>
   <script src="js/mascots.js?v=20261220r8"></script>
   <script src="js/art.js?v=20261220m"></script>
