@@ -35,6 +35,7 @@ window.ARCADE_ORDER = [
   "snack-snake",
   "cookie-rush",
   "teacup-cryptics",
+  "spider-solitaire",
   "tile-garden",
   "fours-company",
   "moss-and-pip",
@@ -107,6 +108,19 @@ window.ARCADE_GAMES = [
       if (!d) return;
       const stars = s.vals(d.dayStars).reduce((a, b) => a + b, 0);
       return { stats: [stars && `★ ${stars}`, d.served && `${d.served} served`] };
+    },
+  },
+  {
+    id: "spider-solitaire", name: "Spider Solitaire", url: "/spider-solitaire/", img: "img/spider-solitaire.jpg",
+    blurb: "Build pretty card runs from King to Ace.", color: "#e6ddf6", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("spider-solitaire.v1") || {};
+      const n = +d.wins || 0;
+      return {
+        stats: [n && `${n} game${n === 1 ? "" : "s"} won`],
+        // in progress = a saved deal with at least one move and runs still to finish
+        cont: s.vals(d.games).some((x) => x && x.g && x.g.moves > 0 && (x.g.done || []).length < 8),
+      };
     },
   },
   {
@@ -356,11 +370,6 @@ window.ARCADE_GAMES = [
     // match-3; working name: the hub will confirm the final one
     id: "sparkle-swap", name: "💎 Sparkle Swap", url: "/sparkle-swap/", art: "gems",
     blurb: "Swap sparkly gems into rows of three.", color: "#e6d8fb", tags: ["puzzle", "cozy"], soon: true,
-  },
-  {
-    // the classic card game with cute cards; working name
-    id: "spider-solitaire", name: "🃏 Spider Solitaire", url: "/spider-solitaire/", art: "cards",
-    blurb: "Build pretty card runs from King to Ace.", color: "#d9e6f6", tags: ["puzzle", "cozy"], soon: true,
   },
 ];
 
