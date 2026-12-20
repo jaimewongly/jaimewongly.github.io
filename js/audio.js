@@ -39,7 +39,7 @@ window.SD_AUDIO = (function () {
   let hinted = false, toastFn = null;
   function hintTap() {
     if (hinted || !toastFn) return;
-    hinted = true; toastFn("🔊 Tap anywhere to bring the sound back");
+    hinted = true; toastFn("Tap anywhere to bring the sound back");
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) hinted = false; });
 

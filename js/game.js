@@ -486,7 +486,7 @@
     drawSnd();
     drawPick();
   }
-  function drawSnd() { document.querySelectorAll(".snd").forEach((b) => { b.classList.toggle("muted", !save.sound); b.setAttribute("aria-label", save.sound ? "Sound on" : "Sound off"); }); }
+  function drawSnd() { document.querySelectorAll(".snd").forEach((b) => { b.classList.toggle("muted", !save.sound); b.innerHTML = HOUSE_ICONS.svg(save.sound ? "sound" : "sound-off"); b.setAttribute("aria-label", save.sound ? "Sound on" : "Sound off"); }); }
   document.querySelectorAll(".snd").forEach((b) => b.onclick = () => { save.sound = !save.sound; AU.setOn(save.sound); store(); drawSnd(); if (save.sound) AU.play("tap"); });
   $("optHl").onchange = (e) => { save.hl = e.target.checked; store(); };
 
@@ -513,13 +513,13 @@
     $("statEndless").textContent = eN ? `${eN} solved` + (eBestAll.length ? ` · best ${fmt(Math.min(...eBestAll))}` : "") : "Not played yet";
     // the panel
     if (m === "levels") {
-      $("panelTitle").textContent = "🧺 Laundry days";
+      $("panelTitle").innerHTML = HOUSE_ICONS.svg("basket") + " Laundry days";
       $("panelNote").textContent = `${nDone} of ${LEVELS.length} sorted`;
     } else if (m === "endless") {
       const key = "E" + save.size + "-" + save.tier, e = (save.ends || {})[key], bt = save.best[key], s = save.slots.E;
       $("segSize").querySelectorAll("button").forEach((b) => { const on = +b.dataset.v === save.size; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
       $("segTier").querySelectorAll("button").forEach((b) => { const on = +b.dataset.v === save.tier; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
-      $("panelTitle").textContent = `∞ Endless · ${save.size}×${save.size} ${TIER_NAMES[save.tier]}`;
+      $("panelTitle").innerHTML = `${HOUSE_ICONS.svg("endless")} Endless · ${save.size}×${save.size} ${TIER_NAMES[save.tier]}`;
       $("panelNote").textContent = "never runs out";
       $("eSolved").textContent = e ? e[0] : 0;
       $("eBest").textContent = bt ? fmt(bt) : "–";
@@ -530,7 +530,7 @@
     } else {
       const nice = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
       const times = Object.values(save.daily).filter((t) => t > 0);
-      $("panelTitle").textContent = "📅 Daily sock";
+      $("panelTitle").innerHTML = HOUSE_ICONS.svg("daily") + " Daily sock";
       $("panelNote").textContent = "8×8 Tricky";
       $("dDate").textContent = nice;
       $("startDaily").textContent = dd ? `Done in ${fmt(dd)} · play again` : save.slots["D" + today()] ? "Carry on with today's puzzle" : "Play today's puzzle";

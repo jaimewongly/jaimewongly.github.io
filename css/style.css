@@ -18,6 +18,8 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .chip { font-size: 14px; font-weight: 600; background: var(--card); border: 2.5px solid var(--o); border-radius: 99px; padding: 4px 11px; white-space: nowrap; }
 #label { margin-right: auto; overflow: hidden; text-overflow: ellipsis; }
 .muted { opacity: .45; }
+.hf .snd.muted { opacity: 1; }
+.ib .hi { width: 26px; height: 26px; }
 
 .hero { position: relative; height: 170px; margin-top: 2px; }
 .hero .line { position: absolute; top: 0; left: -14px; width: calc(100% + 28px); height: 80px; }
@@ -33,7 +35,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .mode em { font-style: normal; font-size: 11.5px; font-weight: 600; color: var(--ink); margin-top: auto; padding-top: 3px; }
 .mode.on { background: var(--pink); color: #fff; }
 .mode.on span, .mode.on em { color: #fff; }
-.mode.on::after { content: "✓"; position: absolute; top: -8px; right: -7px; width: 22px; height: 22px; border-radius: 50%; background: #fff; color: #e0577f; border: 2.5px solid var(--o); font-size: 13px; font-weight: 700; line-height: 18px; text-align: center; }
+.mode.on::after { content: var(--hi-check); position: absolute; top: -8px; right: -7px; width: 22px; height: 22px; border-radius: 50%; background: #fff; color: #e0577f; border: 2.5px solid var(--o); font-size: 13px; font-weight: 700; line-height: 18px; text-align: center; }
 .mode:focus-visible, .pills button:focus-visible, .lv:focus-visible, .btn:focus-visible { outline: 3px solid #5aa9e6; outline-offset: 2px; }
 .opts { margin-top: 12px; display: flex; flex-direction: column; gap: 7px; }
 .opts[hidden], .pbody[hidden], #levels[hidden], .btn[hidden] { display: none !important; }
@@ -60,7 +62,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .lv { aspect-ratio: 1; border-radius: 14px; background: var(--card); border: 3px solid var(--o); box-shadow: 0 3px 0 var(--o); font-size: 17px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; position: relative; }
 .lv small { font-size: 10px; font-weight: 500; color: var(--soft); margin-top: -2px; }
 .lv.done { background: #e9f7ee; }
-.lv.done::after { content: "✓"; position: absolute; top: -7px; right: -6px; width: 20px; height: 20px; border-radius: 50%; background: #6fcf97; color: #fff; border: 2px solid var(--o); font-size: 12px; line-height: 16px; }
+.lv.done::after { content: var(--hi-check); position: absolute; top: -7px; right: -6px; width: 20px; height: 20px; border-radius: 50%; background: #6fcf97; color: #fff; border: 2px solid var(--o); font-size: 12px; line-height: 16px; }
 .lv.locked { opacity: .45; }
 .lv.next { background: #ffe9f0; }
 .opt { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--soft); margin: 16px 2px 4px; }
