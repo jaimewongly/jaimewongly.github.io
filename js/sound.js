@@ -1,0 +1,112 @@
+// Gentle circus sounds made with the Web Audio API (no sound files).
+// Everything runs through one quiet master gain and a soft low-pass filter.
+window.SND = (() => {
+  let ctx = null, master = null, on = true, noiseBuf = null, lastRustle = 0;
+
+  function ensure() {
+    if (!on) return null;
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass"; lp.frequency.value = 5000;
+      master = ctx.createGain(); master.gain.value = 0.22;
+      master.connect(lp); lp.connect(ctx.destination);
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.8, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (ctx.state === "suspended") ctx.resume();
+    return ctx;
+  }
+
+  function tone({ f0, f1 = f0, t = 0, dur = 0.12, vol = 0.5, type = "sine", attack = 0.008, vib = 0 }) {
+    const c = ensure(); if (!c) return;
+    const s = c.currentTime + t;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f0, s);
+    if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, s + dur * 0.8);
+    if (vib) { // a little wobble, like a steam organ pipe
+      const l = c.createOscillator(), lg = c.createGain();
+      l.frequency.value = 6.2; lg.gain.value = f0 * vib;
+      l.connect(lg); lg.connect(o.frequency); l.start(s); l.stop(s + dur + 0.05);
+    }
+    g.gain.setValueAtTime(0.0001, s);
+    g.gain.exponentialRampToValueAtTime(vol, s + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, s + dur);
+    o.connect(g); g.connect(master);
+    o.start(s); o.stop(s + dur + 0.05);
+  }
+
+  function noise({ t = 0, dur = 0.12, from = 2000, to = 2000, vol = 0.05, q = 1, type = "bandpass" }) {
+    const c = ensure(); if (!c) return;
+    const s = c.currentTime + t;
+    const src = c.createBufferSource(); src.buffer = noiseBuf;
+    src.playbackRate.value = 0.8 + Math.random() * 0.4;
+    const bp = c.createBiquadFilter(); bp.type = type; bp.Q.value = q;
+    bp.frequency.setValueAtTime(from, s); bp.frequency.exponentialRampToValueAtTime(to, s + dur);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, s);
+    g.gain.exponentialRampToValueAtTime(vol, s + Math.min(0.02, dur * 0.3));
+    g.gain.exponentialRampToValueAtTime(0.0001, s + dur);
+    src.connect(bp); bp.connect(g); g.connect(master);
+    src.start(s, Math.random() * 0.3); src.stop(s + dur + 0.05);
+  }
+
+  const N = { C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880, B5: 987.77, C6: 1046.5, G4: 392, E4: 329.63, C4: 261.63 };
+
+  return {
+    get on() { return on; },
+    set(v) { on = !!v; },
+    unlock() { ensure(); },
+
+    // a soft "pop" as a tent goes up
+    pop() {
+      tone({ f0: 520, f1: 980, dur: 0.09, vol: 0.22, attack: 0.004 });
+      tone({ f0: 1400, dur: 0.06, vol: 0.04, type: "triangle", t: 0.03, attack: 0.002 });
+    },
+    // a grassy rustle (rate-limited so a long drag stays soft)
+    rustle() {
+      const c = ensure(); if (!c) return;
+      if (c.currentTime - lastRustle < 0.06) return;
+      lastRustle = c.currentTime;
+      noise({ dur: 0.11, from: 3800, to: 2400, vol: 0.05, q: 0.8 });
+    },
+    // clearing a square, undo
+    tick() { tone({ f0: 1500, dur: 0.035, vol: 0.06, type: "triangle", attack: 0.002 }); },
+    // a clue ticket turned green
+    chime(t = 0.05) {
+      tone({ f0: N.E5 * 2, dur: 0.42, vol: 0.07, type: "triangle", t });
+      tone({ f0: N.G5 * 2, dur: 0.5, vol: 0.065, type: "triangle", t: t + 0.07 });
+    },
+    // two tents touching
+    boop() { tone({ f0: 240, f1: 190, t: 0.05, dur: 0.24, vol: 0.2, attack: 0.02 }); },
+    // the win: a tiny calliope waltz
+    calliope(t = 0) {
+      const tune = [["G5", 1], ["E5", 1], ["G5", 1], ["C6", 2], ["B5", 1], ["A5", 1], ["G5", 1], ["E5", 1], ["F5", 1], ["D5", 1], ["G5", 3], ["C6", 3]];
+      const beat = 0.16;
+      let at = t;
+      tune.forEach(([nt, len]) => {
+        tone({ f0: N[nt], dur: beat * len * 0.95 + 0.06, vol: 0.075, type: "triangle", t: at, attack: 0.01, vib: 0.006 });
+        tone({ f0: N[nt] * 2, dur: beat * len * 0.6, vol: 0.02, type: "sine", t: at, attack: 0.01 });
+        at += beat * len;
+      });
+      // oom-pah under it
+      for (let b = 0; b < 6; b++) {
+        tone({ f0: b % 2 ? N.G4 / 2 : N.C4 / 2, dur: 0.16, vol: 0.09, type: "triangle", t: t + b * beat * 3, attack: 0.008 });
+        tone({ f0: N.E4, dur: 0.1, vol: 0.03, type: "triangle", t: t + b * beat * 3 + beat, attack: 0.005 });
+        tone({ f0: N.E4, dur: 0.1, vol: 0.03, type: "triangle", t: t + b * beat * 3 + beat * 2, attack: 0.005 });
+      }
+    },
+    // the little train: soft chuffs and one toot
+    chuff(t = 0, beats = 10) {
+      for (let i = 0; i < beats; i++) noise({ t: t + i * 0.2, dur: 0.12, from: 900, to: 500, vol: i % 2 ? 0.035 : 0.05, q: 0.6 });
+      tone({ f0: 740, dur: 0.32, vol: 0.05, type: "triangle", t: t + 0.05, vib: 0.01 });
+      tone({ f0: 932, dur: 0.32, vol: 0.04, type: "triangle", t: t + 0.05, vib: 0.01 });
+    },
+    // popcorn pops
+    pops(t = 0, k = 7) { for (let i = 0; i < k; i++) noise({ t: t + i * 0.07 + Math.random() * 0.04, dur: 0.04, from: 2600, to: 1800, vol: 0.06, q: 2 }); },
+  };
+})();

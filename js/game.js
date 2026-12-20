@@ -1,0 +1,537 @@
+// Pop-Up Circus: a Tents (Tents and Trees) logic puzzle. UI, controls, saving and the win parade.
+(() => {
+  "use strict";
+  const BANK = window.PUZZLES;
+  const SIZES = [6, 8, 10, 12], DIFFS = ["easy", "medium", "hard"];
+  const DIFF_NAME = { easy: "Easy", medium: "Medium", hard: "Hard" };
+  const KEY = "circus-tents.v1";
+  const U = 0, T = 1, G = 2;
+  const COLORS = ["red", "pink", "teal"];
+  const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = id => document.getElementById(id);
+
+  // ---------- saved state ----------
+  const blank = () => ({ cur: { n: 6, diff: "easy" }, games: {}, best: {}, solved: {}, opts: { auto: false, mistakes: true, sound: true }, seenHelp: false });
+  let S;
+  try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = blank(); }
+  S.opts = Object.assign(blank().opts, S.opts || {});
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode: play on without saving */ } };
+  SND.set(S.opts.sound);
+  ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => SND.unlock(), { once: true, capture: true }));
+
+  const key = (n, d) => n + "-" + d;
+  const list = (n, d) => BANK[key(n, d)];
+
+  // ---------- current game ----------
+  let n, diff, idx, puz, tree, sol, rows, cols, grid, hist, elapsed, done;
+  let cells = [], focusIdx = 0, pending = [], prevOk = new Set(), prevErr = new Set(), lay = {};
+  const orth = [], king = [];
+
+  function nbrs() {
+    orth.length = king.length = 0;
+    for (let i = 0; i < n * n; i++) {
+      const r = Math.floor(i / n), c = i % n, o = [], k = [];
+      for (const [a, b] of [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]) if (a >= 0 && b >= 0 && a < n && b < n) o.push(a * n + b);
+      for (let a = r - 1; a <= r + 1; a++) for (let b = c - 1; b <= c + 1; b++) if ((a !== r || b !== c) && a >= 0 && b >= 0 && a < n && b < n) k.push(a * n + b);
+      orth.push(o); king.push(k);
+    }
+  }
+
+  function loadGame(nn, dd, forceIdx) {
+    n = nn; diff = dd; S.cur = { n, diff };
+    const k = key(n, diff), saved = S.games[k];
+    grid = null;
+    if (forceIdx === undefined && saved && !saved.done && list(n, diff)[saved.idx] === saved.p) {
+      idx = saved.idx; grid = saved.grid.split("").map(Number); hist = saved.hist || []; elapsed = saved.time || 0; done = false;
+    } else {
+      idx = forceIdx !== undefined ? forceIdx : nextUnsolved(n, diff, saved ? saved.idx : -1);
+      hist = []; elapsed = 0; done = false;
+    }
+    puz = list(n, diff)[idx];
+    tree = puz.split("").map(ch => ch === "T");
+    sol = puz.split("").map(ch => ch === "A");
+    rows = Array.from({ length: n }, (_, r) => sol.slice(r * n, r * n + n).filter(Boolean).length);
+    cols = Array.from({ length: n }, (_, c) => sol.filter((v, i) => v && i % n === c).length);
+    if (!grid || grid.length !== n * n) grid = Array(n * n).fill(U);
+    nbrs();
+    prevOk = new Set(); prevErr = new Set();
+    focusIdx = Math.min(focusIdx, n * n - 1);
+    $("win").hidden = true;
+    clearFx();
+    persist();
+    buildBoard();
+    const a = analyze(); prevOk = a.ok; prevErr = a.err;
+    renderChrome();
+    setRunning(true);
+  }
+
+  function nextUnsolved(nn, dd, after) {
+    const L = list(nn, dd).length, solved = new Set(S.solved[key(nn, dd)] || []);
+    for (let s = 1; s <= L; s++) { const i = (after + s + L) % L; if (!solved.has(i)) return i; }
+    return (after + 1 + L) % L;
+  }
+
+  function persist() {
+    S.games[key(n, diff)] = { idx, p: puz, grid: grid.join(""), hist: hist.slice(-300), time: Math.round(elapsed), done };
+    save();
+  }
+
+  // ---------- timer ----------
+  let running = false, tickStart = 0, tickId = 0;
+  const fmt = ms => { const s = Math.floor(ms / 1000), m = Math.floor(s / 60); return m + ":" + String(s % 60).padStart(2, "0"); };
+  function modalOpen() { return !$("help").hidden || !$("settings").hidden; }
+  function setRunning(want) {
+    const go = want && !done && !modalOpen() && !document.hidden;
+    if (go === running) return;
+    if (running) elapsed += performance.now() - tickStart;
+    running = go;
+    if (running) tickStart = performance.now();
+    clearInterval(tickId);
+    if (running) tickId = setInterval(showTime, 500);
+    showTime();
+    if (!running && n) persist();
+  }
+  const now = () => elapsed + (running ? performance.now() - tickStart : 0);
+  let lastShown = "";
+  function showTime() {
+    const t = "⏱ " + fmt(now());
+    if (t === lastShown) return;
+    lastShown = t;
+    $("timer").innerHTML = ART.ticket(t, 96, 32, done ? "ok" : "", false, 16);
+  }
+  document.addEventListener("visibilitychange", () => setRunning(!document.hidden));
+
+  // ---------- layout ----------
+  function measure() {
+    const W = Math.min(window.innerWidth, 760) - 18;
+    const H = window.innerHeight;
+    let cs = 56;
+    for (; cs > 18; cs--) {
+      const small = cs < 30, gap = small ? 2 : 3, pad = Math.round(gap * 2.3), bw = small ? 2.5 : 3;
+      const clue = small ? 21 : Math.round(cs * 0.8);
+      const w = clue + gap + 2 * (pad + bw) + n * cs + (n - 1) * gap;
+      const h = w + 290;
+      if (w <= W && (h <= H || cs <= 30)) {
+        lay = { cs, small, gap, pad, bw, clue, short: small ? cs - 3 : Math.round(cs * 0.66) };
+        return;
+      }
+    }
+    lay = { cs: 18, small: true, gap: 2, pad: 5, bw: 2.5, clue: 20, short: 16 };
+  }
+
+  function buildBoard() {
+    measure();
+    const { cs, small, gap, pad, bw, clue } = lay;
+    const bwrap = $("bwrap");
+    bwrap.style.setProperty("--c", cs + "px");
+    bwrap.style.setProperty("--gap", gap + "px");
+    bwrap.style.gridTemplateColumns = `${clue}px auto`;
+    bwrap.style.gridTemplateRows = `${clue}px auto`;
+    const edge = pad + bw;
+    let h = `<div></div><div class="colclues" id="colclues" style="grid-template-columns:repeat(${n},${cs}px);padding:0 ${edge}px"></div>`;
+    h += `<div class="rowclues" id="rowclues" style="grid-template-rows:repeat(${n},${cs}px);padding:${edge}px 0"></div>`;
+    h += `<div class="board ${small ? "tiny" : ""} ${done ? "won" : ""}" id="board" role="grid" aria-label="Puzzle board, ${n} by ${n}" style="grid-template-columns:repeat(${n},${cs}px)">`;
+    for (let i = 0; i < n * n; i++) h += `<div class="cell" role="gridcell" data-i="${i}" tabindex="${i === focusIdx ? 0 : -1}"></div>`;
+    bwrap.innerHTML = h + `</div>`;
+    cells = Array.from(bwrap.querySelectorAll(".cell"));
+    $("colclues").innerHTML = cols.map(() => "<div></div>").join("");
+    $("rowclues").innerHTML = rows.map(() => "<div></div>").join("");
+    bindBoard($("board"));
+    renderAll();
+  }
+
+  // ---------- analysis + rendering ----------
+  const tentColor = i => { const r = Math.floor(i / n), c = i % n; return COLORS[(r * 2 + c * 5 + ((r * c) % 3)) % 3]; };
+  function lineCount(isRow, k) {
+    let t = 0;
+    for (let j = 0; j < n; j++) if (grid[isRow ? k * n + j : j * n + k] === T) t++;
+    return t;
+  }
+  function analyze() {
+    const err = new Set(), ok = new Set(), over = new Set();
+    for (let i = 0; i < n * n; i++) if (grid[i] === T && king[i].some(j => grid[j] === T)) err.add(i);
+    for (let k = 0; k < n; k++) {
+      const a = lineCount(true, k), b = lineCount(false, k);
+      if (a === rows[k]) ok.add("r" + k); else if (a > rows[k]) over.add("r" + k);
+      if (b === cols[k]) ok.add("c" + k); else if (b > cols[k]) over.add("c" + k);
+    }
+    return { err, ok, over };
+  }
+
+  let A = { err: new Set(), ok: new Set(), over: new Set() };
+  function renderCell(i) {
+    const el = cells[i]; if (!el) return;
+    const v = grid[i], m = S.opts.mistakes;
+    const bad = m && A.err.has(i);
+    let k, html = "";
+    if (tree[i]) { k = "tree"; html = ART.tree(); }
+    else if (v === T) { const mood = done ? "happy" : bad ? "worried" : "idle"; k = "t" + mood; html = ART.tent(tentColor(i), { mood }); }
+    else if (v === G) { k = "g"; html = ART.grass(); }
+    else k = "u";
+    el.classList.toggle("tree", tree[i]);
+    el.classList.toggle("grass", !tree[i] && v === G);
+    el.classList.toggle("err", !!bad);
+    if (el.dataset.k !== k) { el.innerHTML = html; el.dataset.k = k; }
+    const r = Math.floor(i / n) + 1, c = (i % n) + 1;
+    el.setAttribute("aria-label", `row ${r}, column ${c}: ${tree[i] ? "tree" : v === T ? "tent" : v === G ? "grass" : "empty"}`);
+  }
+  function renderClues() {
+    const m = S.opts.mistakes, { short, clue, small } = lay;
+    const st = id => !m ? "" : A.ok.has(id) ? "ok" : A.over.has(id) ? "over" : "";
+    const fs = small ? 14 : 0;
+    const cc = $("colclues").children, rc = $("rowclues").children;
+    for (let k = 0; k < n; k++) {
+      const a = st("c" + k), b = st("r" + k);
+      if (cc[k].dataset.s !== a) { cc[k].innerHTML = ART.ticket(cols[k], short, clue, a, true, fs); cc[k].dataset.s = a; }
+      if (rc[k].dataset.s !== b) { rc[k].innerHTML = ART.ticket(rows[k], clue, short, b, false, fs); rc[k].dataset.s = b; }
+    }
+  }
+  function renderAll() {
+    A = analyze();
+    for (let i = 0; i < n * n; i++) renderCell(i);
+    renderClues();
+  }
+
+  function renderChrome() {
+    $("sizes").innerHTML = SIZES.map(s => `<button class="tab" data-n="${s}" aria-pressed="${s === n}">${s}×${s}</button>`).join("");
+    $("diffs").innerHTML = DIFFS.map(d => `<button class="tab" data-d="${d}" aria-pressed="${d === diff}">${DIFF_NAME[d]}</button>`).join("");
+    const b = S.best[key(n, diff)];
+    $("best").textContent = b ? fmt(b) : "–";
+    $("num").textContent = `${idx + 1} of ${list(n, diff).length}`;
+    $("undo-btn").disabled = !hist.length || done;
+    showTime();
+  }
+
+  // ---------- making moves ----------
+  function setCell(i, v, sound = true) {
+    if (tree[i] || grid[i] === v || done) return;
+    pending.push([i, grid[i], v]);
+    grid[i] = v;
+    if (sound) (v === T ? SND.pop() : v === G ? SND.rustle() : SND.tick());
+    renderCell(i);
+    if (v === T && !reduced()) { const el = cells[i]; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
+  }
+
+  function autoGrass() {
+    if (!S.opts.auto) return;
+    for (let k = 0; k < n; k++) {
+      if (lineCount(true, k) === rows[k]) for (let j = 0; j < n; j++) if (grid[k * n + j] === U && !tree[k * n + j]) setCell(k * n + j, G, false);
+      if (lineCount(false, k) === cols[k]) for (let j = 0; j < n; j++) if (grid[j * n + k] === U && !tree[j * n + k]) setCell(j * n + k, G, false);
+    }
+  }
+
+  function commit() {
+    if (!pending.length) return;
+    autoGrass();
+    hist.push(pending);
+    pending = [];
+    afterChange(true);
+  }
+
+  function afterChange(withSounds) {
+    A = analyze();
+    for (let i = 0; i < n * n; i++) renderCell(i);
+    renderClues();
+    if (withSounds && S.opts.mistakes) {
+      if ([...A.err].some(i => !prevErr.has(i))) SND.boop();
+      else if ([...A.ok].some(id => !prevOk.has(id))) SND.chime();
+    }
+    prevErr = A.err; prevOk = A.ok;
+    persist();
+    renderChrome();
+    if (isSolved()) celebrate();
+  }
+
+  function undo() {
+    if (done || !hist.length) return;
+    const e = hist.pop();
+    for (let k = e.length - 1; k >= 0; k--) grid[e[k][0]] = e[k][1];
+    SND.tick();
+    afterChange(false);
+  }
+  function restart() {
+    if (done) { loadGame(n, diff, idx); return; }
+    for (let i = 0; i < n * n; i++) if (grid[i] !== U) setCell(i, U, false);
+    if (pending.length) { hist.push(pending); pending = []; SND.tick(); afterChange(false); }
+  }
+
+  // tents must pair one-to-one with trees: a perfect matching
+  function matched() {
+    const trees = [], match = new Map();
+    for (let i = 0; i < n * n; i++) if (tree[i]) trees.push(i);
+    const aug = (t, seen) => {
+      for (const x of orth[t]) if (grid[x] === T && !seen.has(x)) {
+        seen.add(x);
+        if (!match.has(x) || aug(match.get(x), seen)) { match.set(x, t); return true; }
+      }
+      return false;
+    };
+    return trees.every(t => aug(t, new Set()));
+  }
+  function isSolved() {
+    let tents = 0, trees = 0;
+    for (let i = 0; i < n * n; i++) { if (grid[i] === T) tents++; if (tree[i]) trees++; }
+    if (tents !== trees) return false;
+    for (let k = 0; k < n; k++) if (lineCount(true, k) !== rows[k] || lineCount(false, k) !== cols[k]) return false;
+    for (let i = 0; i < n * n; i++) if (grid[i] === T && king[i].some(j => grid[j] === T)) return false;
+    return matched();
+  }
+
+  // ---------- pointer + touch input ----------
+  let ptr = null;
+  // which square is under a point; the thin gaps between squares count as the nearest square
+  const cellAt = (x, y) => {
+    const b = $("board"); if (!b) return -1;
+    const r = b.getBoundingClientRect(), edge = lay.pad + lay.bw, step = lay.cs + lay.gap;
+    const px = x - r.left - edge, py = y - r.top - edge;
+    const slack = lay.gap + 2;
+    if (px < -slack || py < -slack || px > n * step - lay.gap + slack || py > n * step - lay.gap + slack) return -1;
+    const c = Math.min(n - 1, Math.max(0, Math.floor((px + lay.gap / 2) / step)));
+    const rr = Math.min(n - 1, Math.max(0, Math.floor((py + lay.gap / 2) / step)));
+    return rr * n + c;
+  };
+  function startPaint(i) {
+    // toggles one square's grass and decides whether this stroke paints or erases grass
+    const now = grid[i] === G ? U : G;
+    ptr.mode = now === G ? "grass" : "erase";
+    ptr.painting = true;
+    setCell(i, now);
+  }
+  function paint(i) {
+    if (tree[i]) return;
+    if (ptr.mode === "grass" && grid[i] === U) setCell(i, G);
+    else if (ptr.mode === "erase" && grid[i] === G) setCell(i, U);
+  }
+  const capture = (el, id) => { try { el.setPointerCapture(id); } catch { /* fine without it */ } };
+  function bindBoard(board) {
+    board.addEventListener("contextmenu", e => e.preventDefault()); // the right-click action happens on pointerdown only
+    board.addEventListener("pointerdown", e => {
+      if (done || ptr) return;
+      const i = cellAt(e.clientX, e.clientY);
+      if (i < 0) return;
+      focusCell(i, false);
+      if (tree[i] && e.button !== 2) { ptr = { id: e.pointerId, start: i, last: i, painting: false, lp: 0, lpFired: false, tree: true }; capture(board, e.pointerId); return; }
+      if (e.button !== 0 && e.button !== 2) return;
+      e.preventDefault();
+      capture(board, e.pointerId);
+      ptr = { id: e.pointerId, start: i, last: i, painting: false, lp: 0, lpFired: false };
+      if (e.button === 2) { if (!tree[i]) startPaint(i); else ptr.tree = true; return; }
+      ptr.lp = setTimeout(() => {
+        if (ptr && !ptr.painting && !ptr.tree) { ptr.lpFired = true; startPaint(ptr.start); if (navigator.vibrate) navigator.vibrate(8); }
+      }, 380);
+    });
+    board.addEventListener("pointermove", e => {
+      if (!ptr || e.pointerId !== ptr.id) return;
+      const i = cellAt(e.clientX, e.clientY);
+      if (i < 0 || i === ptr.last) return;
+      if (!ptr.painting) {
+        clearTimeout(ptr.lp);
+        if (ptr.tree) { ptr.mode = "grass"; ptr.painting = true; ptr.tree = false; }
+        else startPaint(ptr.start);
+      }
+      // fill in squares a fast drag skipped over
+      const r0 = Math.floor(ptr.last / n), c0 = ptr.last % n, r1 = Math.floor(i / n), c1 = i % n;
+      const steps = Math.max(Math.abs(r1 - r0), Math.abs(c1 - c0));
+      for (let s = 1; s <= steps; s++) paint(Math.round(r0 + ((r1 - r0) * s) / steps) * n + Math.round(c0 + ((c1 - c0) * s) / steps));
+      ptr.last = i;
+    });
+    const end = e => {
+      if (!ptr || e.pointerId !== ptr.id) return;
+      clearTimeout(ptr.lp);
+      if (e.type === "pointerup" && !ptr.painting && !ptr.lpFired && !ptr.tree) {
+        const i = ptr.start;
+        setCell(i, grid[i] === T ? U : T);
+      }
+      ptr = null;
+      commit();
+    };
+    board.addEventListener("pointerup", end);
+    board.addEventListener("pointercancel", end);
+    board.addEventListener("keydown", onKey);
+  }
+
+  // ---------- keyboard ----------
+  function focusCell(i, move = true) {
+    if (cells[focusIdx]) cells[focusIdx].tabIndex = -1;
+    focusIdx = i;
+    cells[i].tabIndex = 0;
+    if (move) cells[i].focus();
+  }
+  function onKey(e) {
+    const r = Math.floor(focusIdx / n), c = focusIdx % n;
+    const mv = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+    if (mv) { e.preventDefault(); const a = Math.min(n - 1, Math.max(0, r + mv[0])), b = Math.min(n - 1, Math.max(0, c + mv[1])); focusCell(a * n + b); return; }
+    if (done || tree[focusIdx]) return;
+    if (e.key === " " || e.key === "Enter" || e.key.toLowerCase() === "t") { e.preventDefault(); setCell(focusIdx, grid[focusIdx] === T ? U : T); commit(); }
+    else if (e.key.toLowerCase() === "g") { e.preventDefault(); setCell(focusIdx, grid[focusIdx] === G ? U : G); commit(); }
+    else if (e.key === "Backspace" || e.key === "Delete") { e.preventDefault(); setCell(focusIdx, U); commit(); }
+  }
+  document.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !modalOpen()) { e.preventDefault(); undo(); }
+    if (e.key === "Escape") document.querySelectorAll(".modal:not([hidden])").forEach(m => closeModal(m));
+  });
+
+  // ---------- the win ----------
+  let winTimers = [];
+  function later(fn, ms) { winTimers.push(setTimeout(fn, ms)); }
+  function clearFx() {
+    winTimers.forEach(clearTimeout); winTimers = [];
+    $("fx").innerHTML = ""; $("lane").innerHTML = "";
+    $("controls").classList.remove("hide");
+    $("pip").classList.remove("cheer");
+    $("pip").innerHTML = ART.seal({ mood: "idle" });
+    if (runRaf) cancelAnimationFrame(runRaf);
+  }
+  function celebrate() {
+    setRunning(false);
+    const ms = Math.round(elapsed);
+    done = true;
+    const k = key(n, diff);
+    const prev = S.best[k], isBest = !prev || ms < prev;
+    if (isBest) S.best[k] = ms;
+    S.solved[k] = Array.from(new Set([...(S.solved[k] || []), idx]));
+    persist();
+    $("board").classList.add("won");
+    renderAll(); renderChrome();
+    $("win-what").textContent = `${n}×${n} · ${DIFF_NAME[diff]} · show ${idx + 1}`;
+    $("win-time").textContent = "⏱ " + fmt(ms);
+    $("win-best").textContent = isBest ? (prev ? `★ new best (was ${fmt(prev)})` : "★ your first time here!") : `best ${fmt(prev)}`;
+    $("win-bear").innerHTML = ART.bear();
+    $("pip").innerHTML = ART.seal({ mood: "happy" });
+    if (reduced()) { later(showCard, 500); return; }
+    $("pip").classList.add("cheer");
+    burst();
+    SND.pops(0.05);
+    SND.calliope(0.25);
+    $("controls").classList.add("hide");
+    later(runTrain, 450);
+  }
+  function showCard() {
+    $("controls").classList.remove("hide");
+    $("win").hidden = false;
+    $("next-btn").focus();
+  }
+  function burst() {
+    const fx = $("fx"), bw = $("board").getBoundingClientRect(), wrap = $("board-wrap").getBoundingClientRect();
+    const ox = bw.left - wrap.left, oy = bw.top - wrap.top;
+    const tents = cells.map((el, i) => grid[i] === T ? el : null).filter(Boolean);
+    const pal = ["#ff7b6e", "#5ccbc0", "#ffd45e", "#ff9fc2", "#c9b6f0"];
+    let h = "";
+    tents.forEach((el, k) => {
+      const r = el.getBoundingClientRect(), x = r.left - wrap.left + r.width / 2, y = r.top - wrap.top + r.height / 3;
+      for (let j = 0; j < 2; j++) {
+        const dx = (Math.random() * 2 - 1) * 60, up = -(50 + Math.random() * 80), rot = (Math.random() * 2 - 1) * 260, delay = (k * 0.04 + j * 0.12).toFixed(2);
+        h += `<div class="k" style="left:${x - 11}px;top:${y - 11}px;--dx:${dx}px;--up:${up}px;--r:${rot}deg;animation-delay:${delay}s"><svg viewBox="-7 -7 14 14">${ART.kernel(0, 0, 1)}</svg></div>`;
+        h += `<div class="cf" style="left:${x}px;top:${y}px;background:${pal[(k + j) % pal.length]};--dx:${dx * 1.4}px;--up:${up * 1.2}px;--r:${rot * 2}deg;animation-delay:${delay}s"></div>`;
+      }
+    });
+    fx.innerHTML = h;
+    later(() => { fx.innerHTML = ""; }, 2600);
+    void ox; void oy;
+  }
+  let runRaf = 0;
+  function runTrain() {
+    const lane = $("lane"), vw = document.documentElement.clientWidth;
+    const tw = Math.min(460, Math.max(300, vw * 0.8)), th = tw * 86 / (4 * 64 + 86);
+    lane.innerHTML = `<div class="runner" style="width:${tw}px;height:${th}px">${ART.train(["seal", "candy", "bear", "balloons"])}</div>`;
+    const runner = lane.firstChild, svg = runner.firstChild;
+    svg.setAttribute("width", tw); svg.setAttribute("height", th);
+    const laneLeft = lane.getBoundingClientRect().left;
+    const dur = 3000, t0 = performance.now(), from = -tw - 10, to = vw + 10;
+    const tentCells = cells.map((el, i) => grid[i] === T ? el : null).filter(Boolean).map(el => ({ el, x: el.getBoundingClientRect().left + el.offsetWidth / 2, waved: false }));
+    SND.chuff(0, 14);
+    const step = t => {
+      const p = Math.min(1, (t - t0) / dur);
+      const x = from + (to - from) * p;
+      runner.style.transform = `translateX(${x - laneLeft}px)`;
+      const front = x + tw;
+      tentCells.forEach(c => { if (!c.waved && front >= c.x) { c.waved = true; c.el.classList.add("wave"); } });
+      if (p < 1) runRaf = requestAnimationFrame(step);
+      else { lane.innerHTML = ""; later(showCard, 150); later(() => cells.forEach(el => el.classList.remove("wave")), 2600); }
+    };
+    runRaf = requestAnimationFrame(step);
+  }
+
+  // ---------- modals ----------
+  let lastFocus = null;
+  function openModal(m) { lastFocus = document.activeElement; m.hidden = false; setRunning(false); const b = m.querySelector("[data-close], .btn"); if (b) b.focus(); }
+  function closeModal(m) {
+    m.hidden = true;
+    if (m.id === "help" && !S.seenHelp) { S.seenHelp = true; save(); }
+    setRunning(true);
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  document.querySelectorAll(".modal").forEach(m => {
+    m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-close]")) closeModal(m); });
+  });
+
+  function mini(rowsArt, badge) {
+    const w = rowsArt[0].length;
+    let m = `<div class="mini"><div class="board" style="grid-template-columns:repeat(${w},34px)">`;
+    rowsArt.join("").split("").forEach(ch => {
+      if (ch === "T") m += `<div class="cell tree">${ART.tree()}</div>`;
+      else if (ch === "A") m += `<div class="cell">${ART.tent("red")}</div>`;
+      else if (ch === "B") m += `<div class="cell">${ART.tent("teal")}</div>`;
+      else if (ch === "X") m += `<div class="cell err">${ART.tent("pink", { mood: "worried" })}</div>`;
+      else if (ch === "g") m += `<div class="cell grass">${ART.grass()}</div>`;
+      else m += `<div class="cell"></div>`;
+    });
+    m += `</div>`;
+    if (badge) m += `<div class="badge ${badge === "✓" ? "yes" : "no"}" aria-label="${badge === "✓" ? "allowed" : "not allowed"}">${badge}</div>`;
+    return m + `</div>`;
+  }
+  const pic = (inner, lab) => `<div class="pic">${inner}<div>${lab}</div></div>`;
+  const rule = (num, text, pics) => `<div class="rule"><div class="rt"><span class="rnum">${num}</span><span>${text}</span></div><div class="pics">${pics}</div></div>`;
+  $("rules").innerHTML =
+    rule(1, "Every tree gets <b>its own tent</b>, right next to it: up, down, left or right. One tree, one tent.",
+      pic(mini(["TA"], "✓"), "next to its tree") + pic(mini(["T.", ".A"], "✗"), "corners don't count")) +
+    rule(2, "<b>Tents never touch each other.</b> Not side by side, and <b>not even corner to corner</b>, even when each tent has its own tree.",
+      pic(mini(["TT", "XX"], "✗"), "side by side") + pic(mini(["TX", "XT"], "✗"), "corner to corner") + pic(mini(["T.T", "A.B"], "✓"), "a gap between")) +
+    rule(3, "The <b>tickets</b> say how many tents are in each row and column.",
+      pic(`<div style="display:flex;gap:4px;align-items:center">${ART.ticket(2, 30, 26)}${mini(["A.B"], "")}</div>`, "2 tents in this row")) +
+    rule(4, "<b>Tap</b> to pitch or take down a tent. <b>Long-press</b> or <b>right-click</b> for grass, a note that says \"no tent here\". <b>Drag</b> to paint grass across many squares.",
+      pic(mini(["Agg"], ""), "tent · grass · grass"));
+
+  // ---------- settings ----------
+  const opt = (id, name, apply) => {
+    const el = $(id);
+    el.checked = !!S.opts[name];
+    el.addEventListener("change", () => { S.opts[name] = el.checked; save(); apply && apply(); });
+  };
+  opt("opt-auto", "auto", () => { if (S.opts.auto && !done) { autoGrass(); if (pending.length) { hist.push(pending); pending = []; afterChange(false); } } });
+  opt("opt-mistakes", "mistakes", () => { renderAll(); prevErr = A.err; prevOk = A.ok; });
+  opt("opt-sound", "sound", () => { SND.set(S.opts.sound); if (S.opts.sound) SND.pop(); });
+
+  // ---------- wiring ----------
+  $("sizes").addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (b && +b.dataset.n !== n) { clearFx(); setRunning(false); loadGame(+b.dataset.n, diff); } });
+  $("diffs").addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (b && b.dataset.d !== diff) { clearFx(); setRunning(false); loadGame(n, b.dataset.d); } });
+  $("undo-btn").addEventListener("click", undo);
+  $("restart-btn").addEventListener("click", () => { clearFx(); restart(); });
+  $("new-btn").addEventListener("click", () => { clearFx(); setRunning(false); loadGame(n, diff, nextUnsolved(n, diff, idx)); });
+  $("help-btn").addEventListener("click", () => openModal($("help")));
+  $("settings-btn").addEventListener("click", () => openModal($("settings")));
+  $("admire-btn").addEventListener("click", () => { $("win").hidden = true; });
+  $("next-btn").addEventListener("click", () => { $("win").hidden = true; clearFx(); loadGame(n, diff, nextUnsolved(n, diff, idx)); });
+  $("win").addEventListener("click", e => { if (e.target === $("win")) $("win").hidden = true; });
+
+  function frame() {
+    const w = document.documentElement.clientWidth;
+    const narrow = w < 480;
+    $("awning").innerHTML = ART.awning(w, narrow ? 24 : 30, narrow ? 40 : 46);
+    $("bunting").innerHTML = ART.bunting(w, Math.max(6, Math.round(w / 40)), 34);
+  }
+  let rz = 0;
+  window.addEventListener("resize", () => {
+    clearTimeout(rz);
+    rz = setTimeout(() => { frame(); if (!ptr) { buildBoard(); } }, 120);
+  });
+
+  frame();
+  $("pip").innerHTML = ART.seal({ mood: "idle" });
+  const cur = S.cur && SIZES.includes(S.cur.n) && DIFFS.includes(S.cur.diff) ? S.cur : { n: 6, diff: "easy" };
+  loadGame(cur.n, cur.diff);
+  if (!S.seenHelp) openModal($("help"));
+
+  // for testing on a local server only
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__tents = { get grid() { return grid; }, solveIt() { for (let i = 0; i < n * n; i++) if (!tree[i]) setCell(i, sol[i] ? T : G, false); commit(); } };
+})();

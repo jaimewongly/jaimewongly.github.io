@@ -137,13 +137,13 @@ window.ART = (() => {
   const TICKET = { "": [CREAM, O], ok: ["#c6eda9", "#3f7d2c"], over: ["#ffc9c4", "#c2413a"], dim: ["#f4ead6", "#b59c86"] };
   const ticket = (text, w = 26, h = 22, state = "", vertical = false, fs) => {
     const [fill, ink] = TICKET[state] || TICKET[""];
-    const r = Math.min(w, h) * 0.13, p = 1.4;
+    const r = Math.min(w, h) < 26 ? 1.9 : Math.min(w, h) * 0.13, p = Math.min(w, h) < 26 ? 1.1 : 1.4;
     let d;
     if (!vertical) d = `M${p} ${p} L${w - p} ${p} L${w - p} ${h / 2 - r} A${r} ${r} 0 0 0 ${w - p} ${h / 2 + r} L${w - p} ${h - p} L${p} ${h - p} L${p} ${h / 2 + r} A${r} ${r} 0 0 0 ${p} ${h / 2 - r}Z`;
     else d = `M${p} ${p} L${w / 2 - r} ${p} A${r} ${r} 0 0 0 ${w / 2 + r} ${p} L${w - p} ${p} L${w - p} ${h - p} L${w / 2 + r} ${h - p} A${r} ${r} 0 0 0 ${w / 2 - r} ${h - p} L${p} ${h - p}Z`;
     fs = fs || Math.min(w, h) * 0.66;
     return `<svg class="ticket ${state}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">` +
-      `<path d="${d}" fill="${fill}" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>` +
+      `<path d="${d}" fill="${fill}" stroke="${O}" stroke-width="${Math.min(w, h) < 26 ? 1.3 : 1.6}" stroke-linejoin="round"/>` +
       `<text x="${w / 2}" y="${h / 2 + fs * 0.36}" text-anchor="middle" font-family="Fredoka, Trebuchet MS, sans-serif" font-weight="600" font-size="${fs}" fill="${ink}">${text}</text></svg>`;
   };
 
