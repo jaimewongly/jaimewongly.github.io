@@ -1,4 +1,4 @@
-/* Pom the penguin, from the mascot consistency pass Jaime approved (2026-12-20): Mabel's body from
+/* Pom the penguin, from the mascot consistency pass Jaime approved (2026-12-20; round 5 scarf and chin line): Mabel's body from
    Parcel Post with Pom's own head, beak only (no mouth), pink earmuffs, red scarf and a mug of cocoa.
    Ported from the hub's mascot-src/proposed.js (build() + A.pom), trimmed to what Pom uses.
    Art.pom('idle' | 'tada') returns a whole <svg>, cropped to Pom; 'tada' swings one flipper up 80°. */
@@ -39,12 +39,23 @@
     o += `<g stroke="${O}" stroke-width="${SW * 2}" stroke-linejoin="round" fill="${O}">` + parts.map(P).join('') + `</g>`;
     o += `<g fill="${NAVY}">` + parts.map(P).join('') + `</g>`;
     o += `<g clip-path="url(#${bc})"><ellipse cx="100" cy="204" rx="28" ry="30" fill="${BELLY}"/></g>`;
-    // the scarf, with its hanging end and white stripes
-    o += `<path d="M60,160 Q100,176 140,160 L140,174 Q100,190 60,174 Z" fill="${RED}" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
+    // the scarf (round 5): its top edge sits fully under the head, so its own top stroke never shows
+    const scarf = `<path d="M56,150 Q100,166 144,150 L140,174 Q100,190 60,174 Z" fill="${RED}" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
       `<path d="M118,176 L126,206 L112,208 L108,180 Z" fill="${RED}" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
       `<path d="M84,166 v12 M100,170 v12 M116,166 v12" stroke="#fff" stroke-width="4"/>`;
-    // the head again on top, so the scarf tucks under it; then the white face
+    o += scarf;
+    // the head again on top, so the scarf tucks under it
     o += `<path d="${HEAD}" fill="${NAVY}" ${HU}/>`;
+    // NECK RULE (house-style.md, round 5): the single chin line is the head's own outline passing over the scarf.
+    // The head path is stroked at double weight, clipped to outside the head (evenodd rect with the head punched out)
+    // so only the outer half shows at the normal weight, and masked to the scarf's shape so it appears only across it.
+    const nm = id('nm'), oc = id('oh');
+    const headUp = HEAD.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${x},${+(y - UP).toFixed(1)}`);
+    const scarfWhite = scarf.replace(/(fill|stroke)="[^"]*"/g, '$1="#fff"');
+    o += `<defs><mask id="${nm}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="320" height="380">${scarfWhite}</mask>` +
+      `<clipPath id="${oc}"><path d="M-60,-60 H260 V320 H-60 Z ${headUp}" clip-rule="evenodd"/></clipPath></defs>` +
+      `<g clip-path="url(#${oc})"><path d="${HEAD}" fill="none" stroke="${O}" stroke-width="${SW * 2}" stroke-linejoin="round" ${HU} mask="url(#${nm})"/></g>`;
+    // then the white face
     o += `<g clip-path="url(#${hc})"><g ${HU}><path d="M100,84 C80,64 46,74 46,106 C46,138 70,160 100,160 C130,160 154,138 154,106 C154,74 120,64 100,84 Z" fill="${BELLY}"/></g></g>`;
     // face: eyes, cheeks and the beak (his only mouth); then the earmuffs
     o += `<g ${HU}>${eyes(112, 21)}${cheeks(128, 38)}<path d="M92,118 L108,118 Q104,128 100,129 Q96,128 92,118 Z" fill="${BEAK}" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>` +
