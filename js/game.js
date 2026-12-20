@@ -89,19 +89,31 @@
   function persist() { if (!g) return; S.games[gkey] = { g, ms: Math.round(ms) }; save(); }
 
   /* ---------- layout: card size from the table's width and height ---------- */
-  let cw = 60, gap = 7, x0 = 0, top0 = 0, H = 400;
+  let cw = 60, gap = 7, x0 = 0, top0 = 0, H = 400, side = false, sideStep = 0;
   function layout() {
     const m = $('mat').getBoundingClientRect();
+    // a wide, short table (a phone held sideways) has width to spare and no height:
+    // there the eight spots stand in a strip left of the columns and the stock right of them
+    side = homeRow && m.width / m.height > 3;
+    document.documentElement.classList.toggle('home-side', side);
     // narrow screens (phones, Split View) spend less on gaps so the cards themselves get the room
     const tight = m.width < 560, gr = tight ? 0.05 : 0.09;
     const pad = tight ? 5 : Math.max(8, Math.min(16, m.width * 0.014));
     // the classic home row (round 2 option): the eight finished-run spots and the stock sit inside the table, along the bottom
-    const rowH = homeRow ? 0.7 * 1.4 + 0.18 : 0;
-    cw = Math.min((m.width - 2 * pad) / (10 + 9 * gr + 0.05), 116, (m.height - 2 * pad) / (3.4 + rowH));
+    const rowH = homeRow && !side ? 0.7 * 1.4 + 0.18 : 0, sideW = side ? 3 * 0.7 + 0.1 + 2 * 0.2 + 0.3 : 0;
+    cw = Math.min((m.width - 2 * pad) / (10 + 9 * gr + 0.05 + sideW), 116, (m.height - 2 * pad) / (3.4 + rowH));
     cw = Math.max(24, Math.floor(cw));
     gap = Math.max(2, Math.floor(cw * gr));
     x0 = Math.round((m.width - (10 * cw + 9 * gap)) / 2); top0 = pad; H = m.height;
-    if (homeRow) {
+    document.documentElement.style.setProperty('--pw-js', pw() + 'px');
+    if (side) {
+      const p = pw(), ph = Math.round(p * 1.4), sg = Math.round(cw * 0.2), dp = $('donePile'), st = $('stock');
+      // two columns of four spots; they overlap a little only if the table is very short
+      sideStep = Math.min(ph + homeGap(), (m.height - 2 * pad - ph) / 3);
+      dp.style.left = (x0 - sg - 2 * p - homeGap()) + 'px'; dp.style.top = top0 + 'px';
+      st.style.left = (x0 + 10 * cw + 9 * gap + sg) + 'px'; st.style.right = 'auto';
+      st.style.top = Math.round(m.height - pad - ph - 3) + 'px';
+    } else if (homeRow) {
       const p = pw(), ph = Math.round(p * 1.4), y = Math.round(m.height - pad - ph - 3);
       H = y - Math.round(cw * 0.12);
       const dp = $('donePile'), st = $('stock');
@@ -159,7 +171,8 @@
   }
   const pw = () => (homeRow ? Math.max(22, Math.round(cw * 0.7)) : Math.min(cw, 56));
   const homeGap = () => Math.max(3, Math.round(pw() * 0.12));
-  const doneOff = (n) => (homeRow ? n * (pw() + homeGap()) : n * Math.min(10, pw() * 0.22));
+  // where finished run n sits inside the finished-runs pile, [x, y]
+  const doneOff = (n) => (side ? [(n % 2) * (pw() + homeGap()), Math.floor(n / 2) * sideStep] : [homeRow ? n * (pw() + homeGap()) : n * Math.min(10, pw() * 0.22), 0]);
   function setFace(el, card) {
     const k = card.up ? 'f' + card.suit + card.rank : 'b';
     if (el._key === k) return;
@@ -178,11 +191,12 @@
     const dp = $('donePile'), n = g.done.length;
     if (homeRow) {
       // eight spots in a row: an empty spot shows a faint dashed card with a web, a finished run shows its King
-      const hg = homeGap();
-      dp.style.width = (8 * p + 7 * hg) + 'px';
+      const at = (k) => { const [x, y] = doneOff(k); return `left:${x}px;top:${y}px;z-index:${k}`; };
+      dp.style.width = (side ? 2 * p + homeGap() : 8 * p + 7 * homeGap()) + 'px';
+      dp.style.height = side ? Math.round(3 * sideStep + p * 1.4) + 'px' : '';
       dp.innerHTML = Array.from({ length: 8 }, (_, k) => g.done[k]
-        ? `<div class="mini" style="left:${k * (p + hg)}px">${faceSvg({ suit: g.done[k], rank: 13 })}</div>`
-        : `<div class="empty spot" style="left:${k * (p + hg)}px"></div>`).join('');
+        ? `<div class="mini" style="${at(k)}">${faceSvg({ suit: g.done[k], rank: 13 })}</div>`
+        : `<div class="empty spot" style="${at(k)}"></div>`).join('');
     } else {
     dp.style.width = (p + 7 * fan) + 'px';
     dp.innerHTML = '<div class="empty"></div>' + g.done.map((s, k) => `<div class="mini" style="left:${k * fan}px">${faceSvg({ suit: s, rank: 13 })}</div>`).join('');
@@ -303,7 +317,7 @@
         const el = els.get(id), n = g.done.length - runs.length + ri;
         setTimeout(() => {
           el.style.transition = '';
-          el.style.transform = `translate(${done.x + doneOff(n)}px, ${done.y}px) scale(${pw() / cw})`;
+          el.style.transform = `translate(${done.x + doneOff(n)[0]}px, ${done.y + doneOff(n)[1]}px) scale(${pw() / cw})`;
         }, base + (reduced ? 0 : k * 45));
         setTimeout(() => { el.style.visibility = "hidden"; }, base + (reduced ? 0 : k * 45 + 300));
       });
