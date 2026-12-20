@@ -107,7 +107,7 @@
   const now = () => elapsed + (running ? performance.now() - tickStart : 0);
   let lastShown = "";
   function showTime() {
-    const t = "⏱ " + fmt(now());
+    const t = HOUSE_ICONS.svg("timer") + " " + fmt(now());
     if (t === lastShown) return;
     lastShown = t;
     $("timer").innerHTML = ART.ticket(t, 96, 32, done ? "ok" : "", false, 16);
@@ -220,11 +220,11 @@
   function renderChrome() {
     $("sizes").innerHTML = SIZES.map(s => `<button class="tab" data-n="${s}" aria-pressed="${s === n}">${s}×${s}</button>`).join("");
     $("diffs").innerHTML = DIFFS.map(d => `<button class="tab" data-d="${d}" aria-pressed="${d === diff}">${DIFF_NAME[d]}</button>`).join("");
-    $("modes").innerHTML = [["shows", "🎟️ Shows", "480 ready-made"], ["endless", "∞ Endless", "A new one every time"]].map(([m, label, ds]) =>
+    $("modes").innerHTML = [["shows", HOUSE_ICONS.svg("ticket") + " Shows", "480 ready-made"], ["endless", HOUSE_ICONS.svg("endless") + " Endless", "A new one every time"]].map(([m, label, ds]) =>
       `<button class="pm-card${m === S.mode ? " on" : ""}" role="radio" data-m="${m}" aria-checked="${m === S.mode}"><span class="nm">${label}</span><span class="ds">${ds}</span></button>`).join("");
     const b = S.best[gk(n, diff)];
     $("best").textContent = b ? fmt(b) : "–";
-    $("num").textContent = endless() ? `∞ ${(S.endless[key(n, diff)] || 0) + (done ? 0 : 1)}` : `${idx + 1} of ${list(n, diff).length}`;
+    $("num").innerHTML = endless() ? `${HOUSE_ICONS.svg("endless")} ${(S.endless[key(n, diff)] || 0) + (done ? 0 : 1)}` : `${idx + 1} of ${list(n, diff).length}`;
     $("undo-btn").disabled = !hist.length || done;
     showTime();
   }
@@ -441,8 +441,8 @@
     renderAll(); renderChrome();
     $("win-what").textContent = endless() ? `${n}×${n} · ${DIFF_NAME[diff]} · endless show ${S.endless[key(n, diff)]}`
       : `${n}×${n} · ${DIFF_NAME[diff]} · show ${idx + 1}`;
-    $("win-time").textContent = "⏱ " + fmt(ms);
-    $("win-best").textContent = isBest ? (prev ? `★ new best (was ${fmt(prev)})` : "★ your first time here!") : `best ${fmt(prev)}`;
+    $("win-time").innerHTML = HOUSE_ICONS.svg("timer") + " " + fmt(ms);
+    $("win-best").innerHTML = isBest ? HOUSE_ICONS.svg("star") + (prev ? ` new best (was ${fmt(prev)})` : " your first time here!") : `best ${fmt(prev)}`;
     $("win-bear").innerHTML = ART.bear();
     $("pip").innerHTML = ART.seal({ mood: "happy" });
     document.querySelector(".foot").classList.add("won");
@@ -657,7 +657,7 @@
       else m += `<div class="cell"></div>`;
     });
     m += `</div>`;
-    if (badge) m += `<div class="badge ${badge === "✓" ? "yes" : "no"}" aria-label="${badge === "✓" ? "allowed" : "not allowed"}">${badge}</div>`;
+    if (badge) m += `<div class="badge ${badge === "✓" ? "yes" : "no"}" aria-label="${badge === "✓" ? "allowed" : "not allowed"}">${HOUSE_ICONS.svg(badge === "✓" ? "check" : "no")}</div>`;
     return m + `</div>`;
   }
   const pic = (inner, lab) => `<div class="pic">${inner}<div>${lab}</div></div>`;

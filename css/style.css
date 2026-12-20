@@ -39,7 +39,7 @@ button { font: inherit; color: inherit; }
 .pm-card .ds { font-size: 12.5px; color: var(--soft); line-height: 1.2; }
 .pm-card.on { background: var(--red); border-color: var(--title); box-shadow: 0 3px 0 var(--title); }
 .pm-card.on .nm, .pm-card.on .ds { color: #fff; }
-.pm-card.on::after { content: "✓"; position: absolute; top: 5px; right: 7px; width: 19px; height: 19px; border-radius: 50%;
+.pm-card.on::after { content: var(--hi-check); position: absolute; top: 5px; right: 7px; width: 19px; height: 19px; border-radius: 50%;
   background: #fff; color: var(--title); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
 .optrow { display: flex; align-items: center; gap: 8px; width: min(100%, 420px); }
 .optrow .lb { flex: 0 0 66px; font-size: 13px; font-weight: 600; color: var(--soft); }
@@ -176,7 +176,7 @@ button { font: inherit; color: inherit; }
 .mini .board { --c: 34px; padding: 4px; gap: 2px; border-width: 2.5px; border-radius: 10px; box-shadow: none; }
 .mini .cell { cursor: default; }
 .badge { position: absolute; right: -9px; top: -9px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 14px; border: 2.5px solid var(--o); color: #fff; }
-.badge.yes { background: #6cc05a; } .badge.no { background: var(--title); }
+.badge.yes, .badge.no { background: var(--cream); } .badge .hi { width: 17px; height: 17px; }
 .small-print { margin: 0; font-size: 14px; color: var(--soft); text-align: center; }
 .toggle { display: flex; align-items: flex-start; gap: 12px; font-size: 15.5px; line-height: 1.35; cursor: pointer; background: #fff6e8; border: 2.5px solid var(--line); border-radius: 14px; padding: 10px 12px; }
 .toggle input { position: absolute; opacity: 0; pointer-events: none; }
