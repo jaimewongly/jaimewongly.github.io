@@ -3,23 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#fdf3e7">
-  <title>Sticker Stars</title>
-  <meta name="description" content="Sticker Stars: a cozy Star Battle logic puzzle. Press gold star stickers into a pastel planner page.">
+  <meta name="theme-color" content="#e8f1fb">
+  <title>Snowfall Stars</title>
+  <meta name="description" content="Snowfall Stars: a cozy Star Battle logic puzzle. Place snowflake stars in a frosty cabin window until it glows.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-0.5 -0.5 1 1'%3E%3Cpath d='M0 -.42 L.1 -.14 L.4 -.13 L.16 .05 L.25 .34 L0 .17 L-.25 .34 L-.16 .05 L-.4 -.13 L-.1 -.14Z' fill='%23ffcf4a' stroke='%237a4e32' stroke-width='.06' stroke-linejoin='round'/%3E%3Ccircle cx='-.08' cy='-.02' r='.03' fill='%237a4e32'/%3E%3Ccircle cx='.08' cy='-.02' r='.03' fill='%237a4e32'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-0.5 -0.5 1 1'%3E%3Cpath d='M0 -.42 L.1 -.14 L.4 -.13 L.16 .05 L.25 .34 L0 .17 L-.25 .34 L-.16 .05 L-.4 -.13 L-.1 -.14Z' fill='%23a6d4f4' stroke='%237a4e32' stroke-width='.06' stroke-linejoin='round'/%3E%3Ccircle cx='-.08' cy='-.02' r='.03' fill='%237a4e32'/%3E%3Ccircle cx='.08' cy='-.02' r='.03' fill='%237a4e32'/%3E%3C/svg%3E">
 </head>
 <body>
-  <div class="confetti" id="confetti" aria-hidden="true"></div>
+  <div class="snowfall" id="snow" aria-hidden="true"></div>
   <main class="app" id="app">
     <header class="top">
       <div class="brand">
-        <svg id="logo" class="logo" viewBox="-0.55 -0.55 1.1 1.1" aria-hidden="true"></svg>
+        <svg id="logo" class="logo" viewBox="-0.62 -0.66 1.24 1.24" aria-hidden="true"></svg>
         <div>
-          <h1>Sticker Stars</h1>
+          <h1>Snowfall Stars</h1>
           <p class="sub">a Star Battle logic puzzle</p>
         </div>
       </div>
@@ -33,7 +33,7 @@
     </header>
 
     <div class="pickers">
-      <div class="seg" id="sizes" role="group" aria-label="Page size"></div>
+      <div class="seg" id="sizes" role="group" aria-label="Window size"></div>
       <div class="seg" id="diffs" role="group" aria-label="Difficulty"></div>
     </div>
 
@@ -44,14 +44,14 @@
     </div>
 
     <div class="boardwrap" id="wrap">
-      <svg id="board" class="board" tabindex="0" role="application" aria-label="Puzzle page. Arrow keys move, Space places a star, D puts a dot."></svg>
+      <svg id="board" class="board" tabindex="0" role="application" aria-label="Puzzle window. Arrow keys move, Space places a star, D puts a dot."></svg>
       <div class="fx" id="fx" aria-hidden="true"></div>
     </div>
 
     <div class="tools">
       <button id="undoBtn">Undo</button>
       <button id="restartBtn">Restart</button>
-      <button id="newBtn" class="primary">New page</button>
+      <button id="newBtn" class="primary">New window</button>
     </div>
     <div class="notes">
       <p class="hint" id="rule"></p>
@@ -90,13 +90,13 @@
   <!-- win -->
   <div class="overlay soft" id="win" hidden>
     <div class="dialog wincard" role="dialog" aria-modal="true" aria-labelledby="winTitle">
-      <svg id="winRosette" class="winrosette" viewBox="-0.85 -0.85 1.7 2.05" aria-hidden="true"></svg>
-      <h2 id="winTitle">Gold star!</h2>
+      <svg id="winArt" class="winart" viewBox="-0.66 -0.7 1.32 1.32" aria-hidden="true"></svg>
+      <h2 id="winTitle">All aglow!</h2>
       <p id="winInfo"></p>
       <p id="winBest" class="winbest"></p>
       <div class="row">
         <button id="winAdmire">Admire it</button>
-        <button id="winNext" class="primary">Next page</button>
+        <button id="winNext" class="primary">Next window</button>
       </div>
     </div>
   </div>

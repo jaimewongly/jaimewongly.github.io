@@ -1,23 +1,27 @@
-/* Sticker Stars art: every piece is drawn in code as flat SVG, in Jaime's house style
+/* Snowfall Stars art: every piece is drawn in code as flat SVG, in Jaime's house style
    (flat fills, one warm-brown outline #7a4e32, dot eyes, pink cheeks, no gradients).
    Pieces are drawn in "cell units": a cell is 1 x 1 with its centre at 0,0. */
 (function () {
   const O = '#7a4e32';
   const C = {
     outline: O,
-    page: '#fdf3e7', pageDot: '#efdcc6',          // planner paper with a faint dot grid
-    card: '#fffaf2',                              // the paper the board is drawn on
-    gold: '#ffcf4a', goldDeep: '#f2b43a', shine: '#fff6d2',
-    backing: '#fffdf8',                           // the white die-cut edge of a sticker
-    oops: '#ff9fae', oopsDeep: '#f07d90',         // a star that breaks a rule
-    cheek: '#ffb0c0', cheekOops: '#ffd0d6',
-    dot: '#b8957c',
-    grid: 'rgba(122, 78, 50, .16)',
-    over: '#e8576b', overSoft: '#ffd7dc',
-    ok: '#8fcf7a',
-    // pastel planner patches: neighbouring regions never share a colour
-    regions: ['#ffd3dc', '#fff0a8', '#cfe3fb', '#c9eed6', '#efd6f5', '#ffdcbc', '#c6ece9', '#e2f3b8', '#dcd8fb', '#efe2cf'],
-    tape: [['#ffb7c5', '#ffd3dc'], ['#a9dcc9', '#cfeee2'], ['#ffd57a', '#ffe8a8'], ['#bcd3f5', '#dbe7fa']],
+    page: '#e8f1fb', snow: '#ffffff',
+    card: '#fbf8f3',                                // the painted inside of the window frame
+    wood: '#c08a62', woodDeep: '#a8744e', sill: '#b07a52',
+    ice: '#a6d4f4', iceDeep: '#7dbbe8', iceLine: '#ffffff', shine: '#ffffff',
+    backing: '#ffffff',                             // the snowy white edge round each star
+    oops: '#ff9fb4', oopsDeep: '#f07d96', oopsLine: '#ffe3ea',
+    joy: '#fff6d6', joyDeep: '#ffe49a', joyLine: '#f2b43a',
+    cheek: '#ffb0c0', cheekOops: '#ffd6de',
+    dot: '#6f86ad',
+    grid: 'rgba(255, 255, 255, .85)',
+    over: '#e8576b',
+    pipFull: '#8fc8f0',
+    scarf: '#e8576b', penguin: '#4f5b8c', belly: '#fff6ec', beak: '#ffad5c', muff: '#ffb7c5',
+    // frosted panes in soft winter tints; lightness varies too, so neighbours differ for colour-blind players
+    regions: ['#cfe4f7', '#e4d8f6', '#cbeee0', '#f8dbe6', '#d8ddfb', '#c3e6f0', '#f4eed6', '#eaf2fc', '#ead5ee', '#d4ecd3'],
+    // the same panes lit warm from inside, for the win
+    glow: ['#ffe2a2', '#ffd59c', '#ffe9b6', '#ffd9ad', '#ffe6b0', '#ffd3a0', '#fff0c4', '#ffeec0', '#ffdcb6', '#ffe8a8'],
   };
   const f = (n) => +(+n).toFixed(3);
 
@@ -31,99 +35,150 @@
     return d + 'Z';
   }
 
-  /* A puffy star sticker. state: 'star' | 'oops' | 'joy' | 'plain' (no face, for little pips). */
+  /* little dot-eyes face with pink cheeks. st: 'star' | 'oops' | 'joy'; s scales it */
+  function face(st, s = 1, sw = 0.033, ey = 0.02) {
+    const ex = 0.085 * s, er = 0.028 * s, lw = f(sw * s);
+    const ck = st === 'oops' ? C.cheekOops : C.cheek;
+    let o = `<ellipse cx="${f(-ex - 0.045 * s)}" cy="${f(ey + 0.07 * s)}" rx="${f(0.042 * s)}" ry="${f(0.027 * s)}" fill="${ck}"/><ellipse cx="${f(ex + 0.045 * s)}" cy="${f(ey + 0.07 * s)}" rx="${f(0.042 * s)}" ry="${f(0.027 * s)}" fill="${ck}"/>`;
+    if (st === 'joy') {
+      o += `<path d="M${f(-ex - er * 1.4)} ${f(ey + er)} q${f(er * 1.4)} ${f(-er * 2.4)} ${f(er * 2.8)} 0 M${f(ex - er * 1.4)} ${f(ey + er)} q${f(er * 1.4)} ${f(-er * 2.4)} ${f(er * 2.8)} 0" fill="none" stroke="${O}" stroke-width="${lw}" stroke-linecap="round"/>`;
+      o += `<path d="M${f(-0.045 * s)} ${f(ey + 0.058 * s)} q${f(0.045 * s)} ${f(0.075 * s)} ${f(0.09 * s)} 0 Z" fill="${O}" stroke="${O}" stroke-width="${f(lw * 0.5)}" stroke-linejoin="round"/>`;
+      return o;
+    }
+    o += `<circle cx="${f(-ex)}" cy="${f(ey)}" r="${f(er)}" fill="${O}"/><circle cx="${f(ex)}" cy="${f(ey)}" r="${f(er)}" fill="${O}"/>`;
+    o += st === 'oops'
+      ? `<path d="M${f(-0.048 * s)} ${f(ey + 0.088 * s)} q${f(0.024 * s)} ${f(-0.032 * s)} ${f(0.048 * s)} 0 q${f(0.024 * s)} ${f(0.032 * s)} ${f(0.048 * s)} 0" fill="none" stroke="${O}" stroke-width="${lw}" stroke-linecap="round"/>`
+      : `<path d="M${f(-0.036 * s)} ${f(ey + 0.056 * s)} q${f(0.036 * s)} ${f(0.042 * s)} ${f(0.072 * s)} 0" fill="none" stroke="${O}" stroke-width="${lw}" stroke-linecap="round"/>`;
+    return o;
+  }
+
+  function sparkle(x, y, r, col = '#ffffff') {
+    return `<path d="M${f(x)} ${f(y - r)} Q${f(x)} ${f(y)} ${f(x + r)} ${f(y)} Q${f(x)} ${f(y)} ${f(x)} ${f(y + r)} Q${f(x)} ${f(y)} ${f(x - r)} ${f(y)} Q${f(x)} ${f(y)} ${f(x)} ${f(y - r)}Z" fill="${col}"/>`;
+  }
+  const sparkleO = (x, y, r, col, sw) => `<path d="M${f(x)} ${f(y - r)} Q${f(x)} ${f(y)} ${f(x + r)} ${f(y)} Q${f(x)} ${f(y)} ${f(x)} ${f(y + r)} Q${f(x)} ${f(y)} ${f(x - r)} ${f(y)} Q${f(x)} ${f(y)} ${f(x)} ${f(y - r)}Z" fill="${col}" stroke="${O}" stroke-width="${f(sw)}" stroke-linejoin="round"/>`;
+
+  /* A snowflake-star: a puffy ice star with a snowflake inside, a snowy white edge and a face.
+     state: 'star' | 'oops' (breaks a rule) | 'joy' (page done) | 'plain' (no face) */
   function star(state = 'star', opt = {}) {
-    const sw = opt.sw || 0.05, r = opt.r || 0.37, d = starPath(r, 0.52);
-    const fill = state === 'oops' ? C.oops : C.gold, deep = state === 'oops' ? C.oopsDeep : C.goldDeep;
+    const sw = opt.sw || 0.05, r = opt.r || 0.4, d = starPath(r, 0.52);
+    const fill = state === 'oops' ? C.oops : state === 'joy' ? C.joy : C.ice;
+    const deep = state === 'oops' ? C.oopsDeep : state === 'joy' ? C.joyDeep : C.iceDeep;
+    const line = state === 'oops' ? C.oopsLine : state === 'joy' ? C.joyLine : C.iceLine;
     let s = '';
-    // the sticker's white die-cut edge: a fat outlined stroke under the star
     if (opt.backing !== false) {
-      s += `<path d="${d}" fill="${C.backing}" stroke="${O}" stroke-width="${f(0.17 + sw)}" stroke-linejoin="round"/>`;
-      s += `<path d="${d}" fill="${C.backing}" stroke="${C.backing}" stroke-width="${f(0.17 - sw)}" stroke-linejoin="round"/>`;
+      // the snowy edge: a fat outlined stroke under the star
+      s += `<path d="${d}" fill="${C.backing}" stroke="${O}" stroke-width="${f(0.15 + sw)}" stroke-linejoin="round"/>`;
+      s += `<path d="${d}" fill="${C.backing}" stroke="${C.backing}" stroke-width="${f(0.15 - sw)}" stroke-linejoin="round"/>`;
     }
     s += `<path d="${d}" fill="${fill}" stroke="${O}" stroke-width="${f(sw)}" stroke-linejoin="round"/>`;
-    // a flat darker crease down the right-hand arms gives it puff without a gradient
-    s += `<path d="M0 ${f(r * 0.05)} L${f(r * 0.5)} ${f(r * 0.72)} L${f(r * 0.86)} ${f(-r * 0.25)} Z" fill="${deep}" opacity=".45"/>`;
+    // a flat deeper facet down the right-hand arms: puff without a gradient
+    const id = 'sc' + Math.round(r * 1000);
+    s += `<clipPath id="${id}"><path d="${d}"/></clipPath><path clip-path="url(#${id})" d="M0 ${f(r * 0.05)} L${f(r * 0.5)} ${f(r * 0.72)} L${f(r * 0.86)} ${f(-r * 0.25)} Z" fill="${deep}" opacity=".6"/>`;
+    s += `<path d="${d}" fill="none" stroke="${O}" stroke-width="${f(sw)}" stroke-linejoin="round"/>`;
+    // the snowflake etched inside: five spokes with little twigs
+    let sf = '';
+    for (let i = 0; i < 5; i++) {
+      const a = (-90 + i * 72) * Math.PI / 180, cx = Math.cos(a), cy = Math.sin(a);
+      const x0 = cx * r * 0.5, y0 = cy * r * 0.5, x1 = cx * r * 0.8, y1 = cy * r * 0.8, mx = cx * r * 0.64, my = cy * r * 0.64;
+      sf += `M${f(x0)} ${f(y0)}L${f(x1)} ${f(y1)}M${f(mx)} ${f(my)}l${f(Math.cos(a + 0.75) * r * 0.12)} ${f(Math.sin(a + 0.75) * r * 0.12)}M${f(mx)} ${f(my)}l${f(Math.cos(a - 0.75) * r * 0.12)} ${f(Math.sin(a - 0.75) * r * 0.12)}`;
+    }
+    s += `<path d="${sf}" stroke="${line}" stroke-width="${f(Math.max(sw * 0.7, 0.03))}" stroke-linecap="round" fill="none"/>`;
     s += `<ellipse cx="${f(-r * 0.36)}" cy="${f(-r * 0.3)}" rx="${f(r * 0.13)}" ry="${f(r * 0.07)}" transform="rotate(-35 ${f(-r * 0.36)} ${f(-r * 0.3)})" fill="${C.shine}"/>`;
     if (state === 'plain') return s;
-    const ey = r * 0.02, ex = r * 0.24, er = r * 0.075;
-    const ck = state === 'oops' ? C.cheekOops : C.cheek;
-    s += `<ellipse cx="${f(-ex - r * 0.12)}" cy="${f(ey + r * 0.2)}" rx="${f(r * 0.11)}" ry="${f(r * 0.07)}" fill="${ck}"/>`;
-    s += `<ellipse cx="${f(ex + r * 0.12)}" cy="${f(ey + r * 0.2)}" rx="${f(r * 0.11)}" ry="${f(r * 0.07)}" fill="${ck}"/>`;
-    const lw = f(sw * 0.95);
-    if (state === 'joy') {
-      s += `<path d="M${f(-ex - er * 1.4)} ${f(ey + er)} q${f(er * 1.4)} ${f(-er * 2.4)} ${f(er * 2.8)} 0 M${f(ex - er * 1.4)} ${f(ey + er)} q${f(er * 1.4)} ${f(-er * 2.4)} ${f(er * 2.8)} 0" fill="none" stroke="${O}" stroke-width="${lw}" stroke-linecap="round"/>`;
-      s += `<path d="M${f(-r * 0.13)} ${f(ey + r * 0.17)} q${f(r * 0.13)} ${f(r * 0.2)} ${f(r * 0.26)} 0 Z" fill="${O}" stroke="${O}" stroke-width="${f(sw * 0.5)}" stroke-linejoin="round"/>`;
-    } else {
-      s += `<circle cx="${f(-ex)}" cy="${f(ey)}" r="${f(er)}" fill="${O}"/><circle cx="${f(ex)}" cy="${f(ey)}" r="${f(er)}" fill="${O}"/>`;
-      if (state === 'oops') s += `<path d="M${f(-r * 0.12)} ${f(ey + r * 0.24)} q${f(r * 0.06)} ${f(-r * 0.08)} ${f(r * 0.12)} 0 q${f(r * 0.06)} ${f(r * 0.08)} ${f(r * 0.12)} 0" fill="none" stroke="${O}" stroke-width="${lw}" stroke-linecap="round"/>`;
-      else s += `<path d="M${f(-r * 0.1)} ${f(ey + r * 0.16)} q${f(r * 0.1)} ${f(r * 0.12)} ${f(r * 0.2)} 0" fill="none" stroke="${O}" stroke-width="${lw}" stroke-linecap="round"/>`;
-    }
+    s += face(state, r / 0.4, sw * 0.68, r * 0.05);
+    if (state === 'joy') s += sparkleO(r * 0.78, -r * 0.74, r * 0.2, '#fff', sw * 0.5);
     return s;
   }
 
-  /* the "no star here" mark: a small pencil dot */
+  /* the "no star here" mark: a small blue-grey dot, like a fingertip pressed into frost */
   function dot(opt = {}) { return `<circle r="${opt.r || 0.08}" fill="${C.dot}"/>`; }
 
   /* A star pip for the row / column counters. state: 'empty' | 'full' | 'over' */
   function pip(state = 'empty', opt = {}) {
     const sw = opt.sw || 0.09, d = starPath(0.4, 0.5);
-    if (state === 'empty') return `<path d="${d}" fill="${C.card}" stroke="${O}" stroke-width="${sw}" stroke-linejoin="round" opacity=".55"/>`;
-    const fill = state === 'over' ? C.over : C.gold;
+    if (state === 'empty') return `<path d="${d}" fill="#fff" stroke="${O}" stroke-width="${sw}" stroke-linejoin="round" opacity=".55"/>`;
+    const fill = state === 'over' ? C.over : C.pipFull;
     return `<path d="${d}" fill="${fill}" stroke="${O}" stroke-width="${sw}" stroke-linejoin="round"/>`;
   }
 
-  /* A strip of washi tape, w x h, centred, with flat stripes. */
-  function tape(w, h, k = 0, rot = 0) {
-    const [a, b] = C.tape[k % C.tape.length], id = 'tp' + k + '_' + Math.round(w * 10);
-    let s = `<g transform="rotate(${rot})"><clipPath id="${id}"><path d="${tapeEdge(w, h)}"/></clipPath><path d="${tapeEdge(w, h)}" fill="${a}" opacity=".92"/><g clip-path="url(#${id})">`;
-    for (let x = -w; x < w; x += h * 0.55) s += `<path d="M${f(x)} ${f(h / 2)} L${f(x + h * 0.28)} ${f(h / 2)} L${f(x + h * 0.28 + h)} ${f(-h / 2)} L${f(x + h)} ${f(-h / 2)} Z" fill="${b}" opacity=".85"/>`;
-    return s + '</g></g>';
-  }
-  function tapeEdge(w, h) {
-    // torn ends: little zigzags
-    const x = w / 2, y = h / 2, z = h / 6;
-    let d = `M${f(-x)} ${f(-y)} L${f(x)} ${f(-y)}`;
-    for (let i = 0; i < 6; i++) d += ` L${f(x + (i % 2 ? 0 : z))} ${f(-y + (i + 1) * h / 6)}`;
-    d += ` L${f(-x)} ${f(y)}`;
-    for (let i = 0; i < 6; i++) d += ` L${f(-x - (i % 2 ? 0 : z))} ${f(y - (i + 1) * h / 6)}`;
-    return d + 'Z';
+  /* a six-armed snowflake with a brown outline, centred, radius r */
+  function snowflake(r = 0.5, col = '#fff', sw, edge = O) {
+    let d = '';
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI / 3, cx = Math.cos(a), cy = Math.sin(a);
+      d += `M0 0L${f(cx * r)} ${f(cy * r)}M${f(cx * r * 0.58)} ${f(cy * r * 0.58)}l${f(Math.cos(a + 0.75) * r * 0.32)} ${f(Math.sin(a + 0.75) * r * 0.32)}M${f(cx * r * 0.58)} ${f(cy * r * 0.58)}l${f(Math.cos(a - 0.75) * r * 0.32)} ${f(Math.sin(a - 0.75) * r * 0.32)}`;
+    }
+    const w = sw || r * 0.3;
+    return `<path d="${d}" stroke="${edge}" stroke-width="${f(w)}" stroke-linecap="round"/><path d="${d}" stroke="${col}" stroke-width="${f(w * 0.5)}" stroke-linecap="round"/>`;
   }
 
   /* Region map helpers. rows: array of strings, one letter per region. */
   const regionIndex = (rows) => { const m = {}; let k = 0; for (const r of rows) for (const ch of r) if (!(ch in m)) m[ch] = k++; return m; };
+  /* mix two #rrggbb colours */
+  const mix = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t).toString(16).padStart(2, '0')).join('');
 
-  /* The board, in cell units (0..n). o: { stars:[[r,c,state]], dots:[[r,c]], hint:'letter', over:'letter', sw } */
+  /* The board, in cell units (0..n): frosted panes, white glazing lines, thick wooden frames between patches.
+     o: { map: letter -> colour index, sw, frost (curls), glow (add the hidden warm layer) } */
   function board(rows, o = {}) {
     const n = rows.length, ri = regionIndex(rows), sw = o.sw || 0.05;
-    const col = o.colors || ((ch) => C.regions[(o.map ? o.map[ch] : ri[ch]) % C.regions.length]);
+    const idx = (ch) => (o.map ? o.map[ch] : ri[ch]) % C.regions.length;
     let s = `<rect x="-0.06" y="-0.06" width="${n + 0.12}" height="${n + 0.12}" rx="0.16" fill="${C.card}"/>`;
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-      const ch = rows[r][c];
-      s += `<rect x="${c}" y="${r}" width="1.01" height="1.01" fill="${col(ch)}"/>`;
-      if (o.over === ch) s += `<rect x="${c}" y="${r}" width="1.01" height="1.01" fill="${C.over}" opacity=".16"/>`;
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) s += `<rect x="${c}" y="${r}" width="1.01" height="1.01" fill="${C.regions[idx(rows[r][c])]}"/>`;
+    // the warm light for the win: one group per patch, each pane a slightly different warmth
+    if (o.glow) {
+      const groups = {};
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        const ch = rows[r][c], base = C.glow[idx(ch)], h = ((r * 7 + c * 13) % 5) / 4;
+        const col = h < 0.5 ? mix(base, '#ffc98a', 0.12 + h * 0.2) : mix(base, '#fff6dc', (h - 0.5) * 0.5);
+        (groups[ch] = groups[ch] || []).push(`<rect x="${c}" y="${r}" width="1.01" height="1.01" fill="${col}"/>`);
+      }
+      s += `<g class="glow">${Object.keys(groups).map((ch) => `<g class="gp" data-g="${ch.charCodeAt(0) - 97}">${groups[ch].join('')}</g>`).join('')}</g>`;
     }
-    // thin grid inside regions
+    // frost curls in a few pane corners
+    if (o.frost !== false) {
+      let fr = '';
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        if ((r * 7 + c * 3 + n) % 5) continue;
+        const L = (r + c) % 2, x = c + (L ? 0.1 : 0.9), y = r + 0.9, sx = L ? 1 : -1;
+        fr += `M${f(x)} ${f(y)}q${f(sx * 0.05)} -0.26 ${f(sx * 0.28)} -0.28M${f(x)} ${f(y)}q${f(sx * 0.16)} -0.07 ${f(sx * 0.19)} -0.15`;
+      }
+      s += `<path class="frost" d="${fr}" stroke="#fff" stroke-width="${f(Math.max(sw * 0.8, 0.035))}" fill="none" stroke-linecap="round"/>`;
+    }
+    // white glazing lines between panes
     let g = '';
     for (let i = 1; i < n; i++) g += `M${i} 0V${n}M0 ${i}H${n}`;
-    s += `<path d="${g}" stroke="${C.grid}" stroke-width="${f(sw * 0.6)}"/>`;
-    // thick borders between regions
+    s += `<path d="${g}" stroke="${C.grid}" stroke-width="${f(sw * 0.8)}"/>`;
+    // thick wooden frames between patches, with a lighter wood centre
     let b = '';
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
       if (c < n - 1 && rows[r][c] !== rows[r][c + 1]) b += `M${c + 1} ${r}V${r + 1}`;
       if (r < n - 1 && rows[r][c] !== rows[r + 1][c]) b += `M${c} ${r + 1}H${c + 1}`;
     }
-    s += `<path d="${b}" stroke="${O}" stroke-width="${f(sw * 1.7)}" stroke-linecap="round"/>`;
+    s += `<path d="${b}" stroke="${O}" stroke-width="${f(sw * 1.9)}" stroke-linecap="round"/>`;
+    s += `<path d="${b}" stroke="${C.wood}" stroke-width="${f(sw * 0.7)}" stroke-linecap="round"/>`;
     s += `<rect x="0" y="0" width="${n}" height="${n}" rx="0.14" fill="none" stroke="${O}" stroke-width="${f(sw * 2)}"/>`;
-    // a region that has run out of room: pale red outline + "?" badge
-    for (const L of [o.hint, o.over].filter(Boolean)) s += regionOutline(rows, L, L === o.over ? C.over : '#f08a99', sw * 1.5);
-    if (o.hint) {
-      const cells = []; rows.forEach((row, r) => [...row].forEach((ch, c) => ch === o.hint && cells.push([r, c])));
-      const [r0, c0] = cells.reduce((a, b) => (b[0] < a[0] || (b[0] === a[0] && b[1] > a[1]) ? b : a));
-      s += `<g transform="translate(${c0 + 0.92} ${r0 + 0.08})"><circle r="0.21" fill="#fff4f5" stroke="#e8576b" stroke-width="${f(sw)}"/><text y="0.085" text-anchor="middle" font-size="0.29" font-weight="700" fill="#c63d52" font-family="Fredoka, sans-serif">?</text></g>`;
-    }
-    for (const [r, c] of o.dots || []) s += `<g transform="translate(${c + 0.5} ${r + 0.5})">${dot()}</g>`;
-    for (const [r, c, st] of o.stars || []) s += `<g transform="translate(${c + 0.5} ${r + 0.5})">${star(st || 'star', { sw })}</g>`;
+    return s;
+  }
+
+  /* The cabin window round the board: wooden frame, snow piled on top, a snowy sill.
+     x0..x1, y0..y1: the frame's outer edges in cell units; t: frame thickness */
+  function windowFrame(x0, y0, x1, y1, t, sw) {
+    const w = x1 - x0, h = y1 - y0;
+    let s = `<rect x="${f(x0)}" y="${f(y0)}" width="${f(w)}" height="${f(h)}" rx="${f(t * 1.3)}" fill="${C.wood}" stroke="${O}" stroke-width="${f(sw)}"/>`;
+    s += `<rect x="${f(x0 + t)}" y="${f(y0 + t)}" width="${f(w - 2 * t)}" height="${f(h - 2 * t)}" rx="${f(t * 0.7)}" fill="${C.card}" stroke="${O}" stroke-width="${f(sw * 0.8)}"/>`;
+    // the sill
+    const sh = t * 1.25, sx = x0 - t * 0.9, sy = y1 - t * 0.35;
+    s += `<rect x="${f(sx)}" y="${f(sy)}" width="${f(w + t * 1.8)}" height="${f(sh)}" rx="${f(sh * 0.45)}" fill="${C.sill}" stroke="${O}" stroke-width="${f(sw)}"/>`;
+    // snow piled on the top of the frame and along the sill: a row of soft bumps
+    const bumps = (xa, xb, y, bh) => {
+      const k = Math.max(3, Math.round((xb - xa) / (bh * 2.6))), bw = (xb - xa) / k;
+      let d = `M${f(xa)} ${f(y + bh * 0.5)}`;
+      for (let i = 0; i < k; i++) d += ` q${f(bw * 0.5)} ${f(-bh * (i % 3 === 1 ? 1.25 : 1))} ${f(bw)} 0`;
+      d += ` L${f(xb)} ${f(y + bh * 0.95)} L${f(xa)} ${f(y + bh * 0.95)} Z`;
+      return `<path d="${d}" fill="#fff" stroke="${O}" stroke-width="${f(sw * 0.8)}" stroke-linejoin="round"/>`;
+    };
+    s += bumps(x0 - t * 0.25, x1 + t * 0.25, y0 - t * 0.45, t * 0.95);
+    s += bumps(sx + t * 0.1, sx + w + t * 1.7, sy - t * 0.55, t * 0.8);
     return s;
   }
 
@@ -158,28 +213,43 @@
     return s;
   }
 
-  /* little star confetti and a rosette for the win */
-  function sparkle(x, y, r, col = '#fff6d2') {
-    return `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z" fill="${col}"/>`;
-  }
-  function rosette(text = '', opt = {}) {
-    const sw = opt.sw || 0.05;
+  /* Pom the penguin, in earmuffs and a red scarf. state: 'calm' (holding cocoa) | 'cheer' (flippers up).
+     The flippers grow out of the body: every body shape is drawn once fat in the outline colour, then
+     again in the body colour on top, so they share one outline. Fits in about -0.6..0.6 x -0.62..0.6. */
+  function penguin(state = 'calm', opt = {}) {
+    const sw = opt.sw || 0.045, cheer = state === 'cheer', P = C.penguin;
+    const parts = cheer
+      ? [['ellipse', 'cx="0" cy="0.05" rx="0.37" ry="0.46"'],
+         ['path', 'd="M-0.3 -0.04 C-0.42 -0.12 -0.55 -0.3 -0.52 -0.4 C-0.44 -0.42 -0.3 -0.26 -0.22 -0.12 Z"'],
+         ['path', 'd="M0.3 -0.04 C0.42 -0.12 0.55 -0.3 0.52 -0.4 C0.44 -0.42 0.3 -0.26 0.22 -0.12 Z"']]
+      : [['ellipse', 'cx="0" cy="0.05" rx="0.37" ry="0.46"'],
+         ['path', 'd="M-0.33 -0.02 C-0.46 0.08 -0.5 0.26 -0.44 0.36 C-0.36 0.34 -0.28 0.2 -0.24 0.08 Z"'],
+         ['path', 'd="M0.33 -0.02 C0.46 0.08 0.5 0.26 0.44 0.36 C0.36 0.34 0.28 0.2 0.24 0.08 Z"']];
     let s = '';
-    // two ribbon tails
-    s += `<path d="M-0.42 0.3 L-0.62 1.05 L-0.42 0.92 L-0.3 1.12 L-0.12 0.42 Z" fill="#ff8f9f" stroke="${O}" stroke-width="${sw}" stroke-linejoin="round"/>`;
-    s += `<path d="M0.42 0.3 L0.62 1.05 L0.42 0.92 L0.3 1.12 L0.12 0.42 Z" fill="#7fc7d9" stroke="${O}" stroke-width="${sw}" stroke-linejoin="round"/>`;
-    // scalloped badge
-    let d = '';
-    for (let i = 0; i <= 24; i++) { const a = i / 24 * Math.PI * 2, rr = i % 2 ? 0.66 : 0.74; d += (i ? 'L' : 'M') + f(Math.cos(a) * rr) + ' ' + f(Math.sin(a) * rr); }
-    s += `<path d="${d}Z" fill="#ffcf4a" stroke="${O}" stroke-width="${sw}" stroke-linejoin="round"/>`;
-    s += `<circle r="0.52" fill="#fffaf2" stroke="${O}" stroke-width="${sw}"/>`;
-    // the big star says it all; text is optional
-    if (text) {
-      s += `<g transform="translate(0 -0.08) scale(0.95)">${star('joy', { sw: sw * 1.1, r: 0.3, backing: false })}</g>`;
-      s += `<text y="0.36" text-anchor="middle" font-size="0.15" font-weight="700" fill="${O}" font-family="Fredoka, sans-serif">${text}</text>`;
-    } else s += star('joy', { sw: sw * 1.1, r: 0.42, backing: false });
+    // feet, behind
+    s += `<ellipse cx="-0.13" cy="0.5" rx="0.12" ry="0.06" fill="${C.beak}" stroke="${O}" stroke-width="${f(sw * 0.8)}"/><ellipse cx="0.13" cy="0.5" rx="0.12" ry="0.06" fill="${C.beak}" stroke="${O}" stroke-width="${f(sw * 0.8)}"/>`;
+    s += parts.map(([t, a]) => `<${t} ${a} fill="${O}" stroke="${O}" stroke-width="${f(sw * 2)}" stroke-linejoin="round"/>`).join('');
+    s += parts.map(([t, a]) => `<${t} ${a} fill="${P}"/>`).join('');
+    // white face and belly
+    s += `<path d="M0 -0.19 C-0.2 -0.36 -0.32 -0.12 -0.24 0.02 C-0.3 0.3 -0.16 0.44 0 0.44 C0.16 0.44 0.3 0.3 0.24 0.02 C0.32 -0.12 0.2 -0.36 0 -0.19 Z" fill="${C.belly}"/>`;
+    // earmuffs
+    s += `<path d="M-0.34 -0.17 Q0 -0.64 0.34 -0.17" fill="none" stroke="${O}" stroke-width="${f(sw * 2.3)}" stroke-linecap="round"/><path d="M-0.34 -0.17 Q0 -0.64 0.34 -0.17" fill="none" stroke="${C.scarf}" stroke-width="${f(sw * 1.1)}" stroke-linecap="round"/>`;
+    s += `<circle cx="-0.36" cy="-0.14" r="0.095" fill="${C.muff}" stroke="${O}" stroke-width="${f(sw * 0.8)}"/><circle cx="0.36" cy="-0.14" r="0.095" fill="${C.muff}" stroke="${O}" stroke-width="${f(sw * 0.8)}"/>`;
+    s += `<g transform="translate(0 -0.12) scale(1.6)">${face(cheer ? 'joy' : 'star', 1, 0.033, 0)}</g>`;
+    s += `<path d="M-0.045 -0.06 L0.045 -0.06 L0 0.005 Z" fill="${C.beak}" stroke="${O}" stroke-width="${f(sw * 0.55)}" stroke-linejoin="round"/>`;
+    // scarf with a hanging end and white stripes
+    s += `<path d="M-0.3 0.07 Q0 0.17 0.3 0.07 L0.3 0.17 Q0 0.27 -0.3 0.17 Z" fill="${C.scarf}" stroke="${O}" stroke-width="${f(sw * 0.8)}" stroke-linejoin="round"/>`;
+    s += `<path d="M0.12 0.18 L0.2 0.42 L0.08 0.43 L0.03 0.2 Z" fill="${C.scarf}" stroke="${O}" stroke-width="${f(sw * 0.8)}" stroke-linejoin="round"/>`;
+    s += `<path d="M-0.15 0.115 v0.095 M0 0.13 v0.1 M0.15 0.115 v0.095" stroke="#fff" stroke-width="${f(sw * 0.8)}"/>`;
+    if (!cheer) {
+      // a mug of cocoa, steaming
+      s += `<rect x="-0.13" y="0.23" width="0.22" height="0.18" rx="0.04" fill="#fff4dc" stroke="${O}" stroke-width="${f(sw * 0.8)}"/><path d="M0.09 0.27 q0.08 0 0.08 0.05 q0 0.05 -0.08 0.05" fill="none" stroke="${O}" stroke-width="${f(sw * 0.7)}"/><rect x="-0.11" y="0.24" width="0.18" height="0.04" fill="#9a5a3a"/>`;
+      s += `<path d="M-0.06 0.19 q-0.04 -0.06 0 -0.11 M0.03 0.19 q0.04 -0.06 0 -0.12" stroke="#fff" stroke-width="${f(sw * 0.7)}" fill="none" stroke-linecap="round"/>`;
+    } else {
+      s += sparkleO(-0.56, -0.5, 0.07, '#ffe49a', sw * 0.5) + sparkleO(0.58, -0.52, 0.06, '#ffe49a', sw * 0.5);
+    }
     return s;
   }
 
-  window.Art = { C, star, starPath, dot, pip, tape, board, regionOutline, counters, sparkle, rosette, regionIndex };
+  window.Art = { C, star, starPath, dot, pip, snowflake, sparkle, board, windowFrame, regionOutline, counters, penguin, face, regionIndex, mix };
 })();

@@ -1,9 +1,9 @@
-/* Sticker Stars: the game. */
+/* Snowfall Stars: the game. */
 (() => {
   const $ = (id) => document.getElementById(id);
   const SIZES = [5, 6, 8, 10], DIFFS = ['easy', 'medium', 'hard'];
   const DIFF_NAME = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
-  const KEY = 'sticker-stars.v1';
+  const KEY = 'snowfall-stars.v1';
   const LONG_MS = 420;
   const reduced = StarBoard.reduced;
 
@@ -40,7 +40,7 @@
     board = new StarBoard($('board'), p, { marks: S.settings.marks, px, tk: g.idx });
     if (g.m && g.m.length === p.N) for (let i = 0; i < p.N; i++) { board.stars[i] = g.m[i] === '1' ? 1 : 0; board.dots[i] = g.m[i] === '2' ? 1 : 0; }
     board.update({ instant: true });
-    $('fx').innerHTML = ''; $('confetti').innerHTML = ''; hideToast();
+    $('fx').innerHTML = ''; $('snow').innerHTML = ''; hideToast();
     cursor = null; board.setCursor(null);
     $('rule').innerHTML = p.k === 2 ? '<b>Two</b> stars in every row, column and patch. Stars never touch.' : '<b>One</b> star in every row, column and patch. Stars never touch.';
     renderPickers(); refresh(); save();
@@ -78,7 +78,7 @@
     const r = board.res, togo = p.n * p.k - r.placed;
     $('timer').textContent = fmt(elapsed);
     $('best').textContent = S.best[key] ? 'Best ' + fmt(S.best[key]) : '';
-    $('left').textContent = game.solved ? 'Page complete!' : togo > 0 ? `${togo} star${togo === 1 ? '' : 's'} to go` : togo === 0 ? 'Not quite right yet' : `${-togo} too many`;
+    $('left').textContent = game.solved ? 'Window aglow!' : togo > 0 ? `${togo} star${togo === 1 ? '' : 's'} to go` : togo === 0 ? 'Not quite right yet' : `${-togo} too many`;
     $('undoBtn').disabled = locked || !undo.length;
     $('restartBtn').disabled = locked;
     soundIcon();
@@ -98,6 +98,15 @@
     clearTimeout(toastT); toastT = setTimeout(hideToast, 7000);
   }
   function hideToast() { clearTimeout(toastT); $('toast').hidden = true; }
+  /* Double Bubble's hintTap: once per visit to the page, if sound is asleep and this wasn't a tap */
+  let hinted = false;
+  function soundHint() {
+    if (hinted || !S.settings.sound) return;
+    hinted = true;
+    toast('🔊 Tap anywhere to bring the sound back');
+    clearTimeout(toastT); toastT = setTimeout(hideToast, 2600);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) hinted = false; });
   $('toast').addEventListener('click', hideToast);
   function maybeHint(r) {
     if (!S.settings.marks || game.solved) return;
@@ -178,7 +187,6 @@
     if (e.button !== 0 || !e.isPrimary || locked) return;
     const i = board.cellAt(e.clientX, e.clientY);
     if (i < 0) return;
-    SND.unlock();
     e.preventDefault();
     try { svg.setPointerCapture(e.pointerId); } catch (_) { /* fine */ }
     press = { i, id: e.pointerId, x: e.clientX, y: e.clientY, long: false, cancelled: false, mode: 0, batch: [], seen: new Set([i]) };
@@ -195,7 +203,9 @@
     const b = stateOf(i);
     if (b === 1 || b === press.mode) return;
     setState(i, press.mode); press.batch.push([i, b, press.mode]);
-    board.update(); SND.tick();
+    board.update();
+    // a long-press isn't a "tap" to the browser, so it can't wake sleeping sound: say how
+    if (SND.asleep()) soundHint(); else SND.tick();
   }
   svg.addEventListener('pointermove', (e) => {
     if (!press || e.pointerId !== press.id) return;
@@ -260,8 +270,8 @@
     persist(); refresh();
     const card = () => showWin(ms, isBest, prevBest);
     board.joy = true;
-    if (reduced) { board.update({ instant: true }); later(400, card); return; }
-    // each sticker smiles and hops, one after another, in reading order
+    if (reduced) { board.update({ instant: true }); board.setGlow(true, { instant: true }); later(400, card); return; }
+    // each star smiles and hops, one after another, in reading order
     const stars = []; for (let i = 0; i < p.N; i++) if (board.stars[i]) stars.push(i);
     const STEP = Math.min(160, 1500 / stars.length);
     stars.forEach((i, k) => later(120 + k * STEP, () => {
@@ -271,44 +281,42 @@
       g.classList.remove('hop'); g.getBoundingClientRect(); g.classList.add('hop');
       SND.hop(k);
     }));
-    const t1 = 120 + stars.length * STEP + 350;
-    later(t1, () => {
+    // then the window lights up warm, patch by patch, snow starts to fall and Pom pops up to cheer
+    const t1 = 120 + stars.length * STEP + 250, GSTEP = Math.min(130, 1100 / p.n);
+    later(t1, () => { board.setGlow(true, { step: GSTEP }); SND.glow(); snowfall(); });
+    later(t1 + p.n * GSTEP + 300, () => {
       const d = document.createElement('div');
-      d.className = 'rosette';
-      d.innerHTML = `<svg viewBox="-0.85 -0.85 1.7 2.05">${Art.rosette('', { sw: 0.04 })}</svg>`;
+      d.className = 'pom';
+      d.innerHTML = `<svg viewBox="-0.66 -0.7 1.32 1.32">${Art.penguin('cheer')}</svg>`;
       $('fx').appendChild(d);
-      SND.thwap(); SND.run();
-      confetti();
+      SND.cheer();
     });
-    later(t1 + 1700, card);
+    later(t1 + p.n * GSTEP + 1900, card);
   }
 
-  /* tiny star stickers and sparkles flutter down the screen */
-  function confetti() {
-    const box = $('confetti'), W = window.innerWidth, H = window.innerHeight;
-    const COLS = ['#ffcf4a', '#ffb7c5', '#a9dcc9', '#bcd3f5', '#ffd57a'];
-    for (let k = 0; k < 34; k++) {
-      const d = document.createElement('i'), s = 12 + Math.random() * 14, col = COLS[k % COLS.length];
+  /* snowflakes drift slowly down the whole screen, swaying as they go */
+  function snowfall() {
+    const box = $('snow'), W = window.innerWidth, H = window.innerHeight, N = W < 500 ? 30 : 44;
+    for (let k = 0; k < N; k++) {
+      const d = document.createElement('i'), s = 10 + Math.random() * 16;
       d.style.width = d.style.height = s + 'px';
       d.style.left = (Math.random() * W) + 'px';
-      d.innerHTML = k % 3
-        ? `<svg viewBox="-0.5 -0.5 1 1"><path d="${Art.starPath(0.42, 0.5)}" fill="${col}" stroke="#7a4e32" stroke-width="0.07" stroke-linejoin="round"/></svg>`
-        : `<svg viewBox="-0.5 -0.5 1 1">${Art.sparkle(0, 0, 0.45, col)}</svg>`;
+      d.innerHTML = `<svg viewBox="-0.5 -0.5 1 1">${k % 4 ? Art.snowflake(0.42, '#fff', 0.15, '#8ea6c8') : Art.sparkle(0, 0, 0.42, '#ffe9a6')}</svg>`;
       box.appendChild(d);
-      const drift = (Math.random() * 2 - 1) * 80, spin = (Math.random() * 2 - 1) * 540;
-      const an = d.animate([
-        { transform: 'translate(0, 0) rotate(0deg)', opacity: 1 },
-        { transform: `translate(${drift * 0.6}px, ${H * 0.55}px) rotate(${spin * 0.6}deg)`, opacity: 1, offset: 0.6 },
-        { transform: `translate(${drift}px, ${H + 60}px) rotate(${spin}deg)`, opacity: 0.2 },
-      ], { duration: 2600 + Math.random() * 1600, delay: Math.random() * 700, easing: 'cubic-bezier(.3,.1,.7,1)', fill: 'both' });
+      const sway = 18 + Math.random() * 30, drift = (Math.random() * 2 - 1) * 50, spin = (Math.random() * 2 - 1) * 200, kf = [];
+      for (let j = 0; j <= 8; j++) {
+        const t = j / 8;
+        kf.push({ transform: `translate(${(drift * t + Math.sin(t * Math.PI * 3 + k) * sway).toFixed(1)}px, ${((H + 70) * t).toFixed(1)}px) rotate(${(spin * t).toFixed(1)}deg)`, opacity: t > 0.85 ? 0.3 : 1 });
+      }
+      const an = d.animate(kf, { duration: 4200 + Math.random() * 2800, delay: Math.random() * 1600, easing: 'linear', fill: 'both' });
       an.onfinish = () => d.remove();
     }
   }
 
   function showWin(ms, isBest, prevBest) {
-    $('winRosette').innerHTML = Art.rosette('', { sw: 0.04 });
+    $('winArt').innerHTML = Art.penguin('cheer');
     $('winInfo').textContent = `${p.n}×${p.n} · ${DIFF_NAME[S.settings.diff]} · ${fmt(ms)}`;
-    $('winBest').textContent = isBest ? (prevBest ? '★ New best time!' : '★ Your first time on this page!') : 'Best ' + fmt(prevBest);
+    $('winBest').textContent = isBest ? (prevBest ? '★ New best time!' : '★ Your first time on this window!') : 'Best ' + fmt(prevBest);
     $('win').hidden = false;
     $('winNext').focus();
   }
@@ -339,7 +347,7 @@
   $('setHow').addEventListener('click', () => { closeSettings(); openHow(); });
 
   /* ---------- go ---------- */
-  $('logo').innerHTML = Art.star('joy', { sw: 0.045, r: 0.44 });
+  $('logo').innerHTML = Art.penguin('calm');
   start(false);
   if (!S.settings.seenHow) openHow();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => board.setPx(layout()));

@@ -1,9 +1,9 @@
-/* Draws a Sticker Stars page into an <svg> and keeps it in step with the stars and dots.
+/* Draws a Snowfall Stars window into an <svg> and keeps it in step with the stars and dots.
    Used by the game and by the animated how-to. Drawing units: 1 = one square.
    The page has room on the left and top for the star pips that count each row and column. */
 (function () {
   const NS = 'http://www.w3.org/2000/svg';
-  const PADL = 0.78, PADR = 0.28;
+  const PADL = 0.88, PADR = 0.38;
   const el = (tag, attrs = {}, html) => {
     const e = document.createElementNS(NS, tag);
     for (const k in attrs) e.setAttribute(k, attrs[k]);
@@ -32,10 +32,10 @@
   }
 
   class StarBoard {
-    /* opt: marks (show mistakes), px (rendered size of one square, for line widths), pips (default true), tape */
+    /* opt: marks (show mistakes), px (rendered size of one square, for line widths), pips (default true) */
     constructor(svg, p, opt = {}) {
       this.svg = svg; this.p = p; this.marks = opt.marks !== false; this.px = opt.px || 40;
-      this.pips = opt.pips !== false; this.tape = opt.tape !== false; this.tk = opt.tk || 0;
+      this.pips = opt.pips !== false; this.glowing = false;
       this.stars = new Uint8Array(p.N); this.dots = new Uint8Array(p.N);
       this.joy = false; this.res = null; this.colours = colourPatches(p);
       this.build();
@@ -53,12 +53,12 @@
       for (let r = 0; r < n; r++) { let s = ''; for (let c = 0; c < n; c++) s += String.fromCharCode(97 + this.p.reg[r * n + c]); rows.push(s); }
       this.rowsStr = rows;
       const map = {}; this.colours.forEach((c, g) => (map[String.fromCharCode(97 + g)] = c));
-      const w = n + L + R - 0.1;
-      let page = `<rect x="${-L + 0.12}" y="${-L + 0.16}" width="${w}" height="${w}" rx="0.32" fill="#ead3bb"/>`;
-      page += `<rect x="${-L + 0.03}" y="${-L + 0.03}" width="${w}" height="${w}" rx="0.32" fill="#fffaf2" stroke="${Art.C.outline}" stroke-width="${this.sw}"/>`;
-      // region borders: thick and unmistakable, a little bolder on big pages
+      // the cabin window: a wooden frame with snow on top and a snowy sill, sized in screen pixels
+      const t = Math.min(0.26, Math.max(0.15, 7.5 / this.px));
+      let page = Art.windowFrame(-L + 0.04, -L + 0.04, n + R - 0.04, n + R - 0.04, t, this.sw);
+      // patch borders: thick wooden frames, unmistakable, a little bolder on big pages
       const bsw = Math.max(this.sw * 1.15, 2.1 / this.px);
-      page += `<g class="patches">${Art.board(rows, { map, sw: bsw })}</g>`;
+      page += `<g class="patches">${Art.board(rows, { map, sw: bsw, glow: true })}</g>`;
       svg.appendChild(el('g', { class: 'page' }, page));
       this.gOver = el('g', { class: 'over' }); svg.appendChild(this.gOver);
       this.gPips = el('g', { class: 'pips' }); svg.appendChild(this.gPips);
@@ -69,13 +69,26 @@
         gMarks.appendChild(g); this.cellEl.push(g); g._st = '';
       }
       svg.appendChild(gMarks);
-      if (this.tape) {
-        const t = `<g transform="translate(${-L + 0.42} ${-L + 0.08})">${Art.tape(1.35, 0.4, this.tk, -32)}</g><g transform="translate(${n + R - 0.42} ${-L + 0.08})">${Art.tape(1.35, 0.4, this.tk + 1, 30)}</g>`;
-        svg.appendChild(el('g', { class: 'tapes' }, t));
-      }
       this.cursor = el('rect', { class: 'cursor', x: 0, y: 0, width: 0.94, height: 0.94, rx: 0.2 });
       svg.appendChild(this.cursor);
+      this.gGlow = [...svg.querySelectorAll('.gp')];
+      this.setGlow(this.glowing, { instant: true, force: true });
       this.update({ instant: true });
+    }
+
+    /* light the window warm from inside, patch by patch from the top (or put it out) */
+    setGlow(on, o = {}) {
+      if (!!on === this.glowing && !o.force) return 0;
+      this.glowing = !!on;
+      const n = this.p.n, top = (g) => Math.min(...this.p.regs[g].map((i) => (i / n) | 0)) + (Math.min(...this.p.regs[g].map((i) => i % n)) / n);
+      const order = this.gGlow.slice().sort((a, b) => top(+a.dataset.g) - top(+b.dataset.g));
+      order.forEach((g, k) => {
+        if (g._an) { g._an.cancel(); g._an = null; }
+        if (o.instant || StarBoard.reduced || !g.animate) { g.style.opacity = on ? 1 : 0; return; }
+        g.style.opacity = on ? 1 : 0;
+        g._an = g.animate([{ opacity: on ? 0 : 1 }, { opacity: on ? 1 : 0 }], { duration: 650, delay: (o.delay || 0) + k * (o.step || 110), easing: 'ease-out', fill: 'backwards' });
+      });
+      return order.length;
     }
 
     setPx(px) {
