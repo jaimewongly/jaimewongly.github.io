@@ -280,5 +280,30 @@ window.ARCADE_ART = (function () {
     </g>
   </svg>`;
 
-  return { cabinet, sunmoon, fish, stars, lantern, tents, starbattle, dressup, kitchen, chess, tiles, gems, cards };
+  // Cryptic Crossword: a little grid (no real puzzle text), a few answers pencilled in as soft colour, and a smiling pencil.
+  const XW = ["..#..", ".#.#.", ".....", ".#.#.", "..#.."];
+  const XFILL = { "2,0": 1, "2,1": 1, "2,2": 1, "2,3": 1, "2,4": 1, "0,4": 2, "1,4": 2, "3,4": 2 };
+  const crossword = `
+  <svg viewBox="0 0 200 120" aria-hidden="true">
+    <rect width="200" height="120" fill="#fff1dc"/>
+    <g transform="translate(66 20) scale(.8) rotate(-4 46 46)">
+      <rect x="3" y="4" width="92" height="92" rx="6" fill="#c99560" ${line} stroke-width="2"/>
+      <rect width="92" height="92" rx="6" fill="#fffdf8" ${line} stroke-width="2.4"/>
+      ${XW.map((row, r) => [...row].map((ch, c) => `<rect x="${4 + c * 16.8}" y="${4 + r * 16.8}" width="16.8" height="16.8" fill="${ch === "#" ? "#7a4e32" : XFILL[r + "," + c] === 1 ? "#ffd0dc" : XFILL[r + "," + c] === 2 ? "#cde9f7" : "#fffdf8"}" stroke="#c9a88a" stroke-width="1"/>`).join("")).join("")}
+      <rect x="4" y="4" width="84" height="84" fill="none" ${line} stroke-width="2"/>
+      ${[[0, 0], [3, 0], [0, 2], [4, 0]].map(([c, r]) => `<circle cx="${7.5 + c * 16.8}" cy="${7.5 + r * 16.8}" r="1.6" fill="#c9a88a"/>`).join("")}
+    </g>
+    <g transform="translate(154 66) rotate(32) scale(.9)">
+      <path d="M-6 -40 H6 V22 L0 34 L-6 22 Z" fill="#ffd24d" ${line} stroke-width="2.2"/>
+      <path d="M-6 22 L0 34 L6 22 Z" fill="#f9dfb0" ${line} stroke-width="2"/>
+      <path d="M-2 30 L0 34 L2 30 Z" fill="${O}"/>
+      <rect x="-6" y="-52" width="12" height="9" rx="3" fill="#ff9fb0" ${line} stroke-width="2"/>
+      <rect x="-6" y="-44" width="12" height="5" fill="#c9c3d6" ${line} stroke-width="1.6"/>
+      <circle cx="-2.4" cy="-14" r="1.4" fill="${O}"/><circle cx="2.4" cy="-14" r="1.4" fill="${O}"/>
+      <path d="M-1.6 -10.5 q1.6 1.6 3.2 0" fill="none" ${line} stroke-width="1.2"/>
+    </g>
+    ${[[42, 78, .8], [186, 16, .6]].map(([x, y, k]) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 -10 Q1.5 -1.5 10 0 Q1.5 1.5 0 10 Q-1.5 1.5 -10 0 Q-1.5 -1.5 0 -10 Z" fill="#ffe08a" ${line} stroke-width="1.6"/>`).join("")}
+  </svg>`;
+
+  return { cabinet, sunmoon, fish, stars, lantern, tents, starbattle, dressup, kitchen, chess, tiles, gems, cards, crossword };
 })();

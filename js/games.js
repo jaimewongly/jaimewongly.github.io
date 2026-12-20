@@ -339,6 +339,11 @@ window.ARCADE_GAMES = [
     id: "spider-solitaire", name: "🃏 Spider Solitaire", url: "/spider-solitaire/", art: "cards",
     blurb: "Build pretty card runs from King to Ace.", color: "#d9e6f6", tags: ["puzzle", "cozy"], soon: true,
   },
+  {
+    // working name: being built in the cryptic-crosswords repo, may be renamed
+    id: "cryptic-crossword", name: "✏️ Cryptic Crossword", url: "/cryptic-crosswords/", art: "crossword",
+    blurb: "Crack sneaky clues, one cosy grid at a time.", color: "#ffe6c4", tags: ["puzzle", "cozy"], soon: true,
+  },
 ];
 
 // Sort the shelf by ARCADE_ORDER (coming-soon games last). Array sort is stable, so ties keep written order.
