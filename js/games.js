@@ -21,6 +21,7 @@ window.ARCADE_ORDER = [
   "lantern-festival",
   "big-top-meadow",
   "lets-go-fishing",
+  "cozy-kitchen",
   "patchwork-sums",
   "picross",
   "carrot-patch",
@@ -224,6 +225,24 @@ window.ARCADE_GAMES = [
     },
   },
 
+  {
+    id: "cozy-kitchen", name: "Cozy Kitchen", url: "/cozy-kitchen/", img: "img/cozy-kitchen.jpg",
+    blurb: "Crack, mix, bake and decorate with Pepper and Gordon.", color: "#bfe3d2", tags: ["cozy", "action"],
+    read(s) {
+      const d = s.json("cozyKitchen.v1");
+      if (!d || !d.best || typeof d.best !== "object") return;
+      let stars = 0, dishes = 0;
+      for (const arr of Object.values(d.best)) {
+        if (!Array.isArray(arr)) continue;
+        const got = arr.reduce((a, n) => a + (Number(n) || 0), 0);
+        stars += got;
+        if (got > 0) dishes++;
+      }
+      if (!stars) return;
+      return { stats: [`⭐ ${stars}/36 stars`, `${dishes}/4 dishes`] };
+    },
+  },
+
   // ---------- coming soon ----------
   {
     id: "star-battle", name: "Star Battle", url: "/star-battle/", art: "starbattle",
@@ -232,10 +251,6 @@ window.ARCADE_GAMES = [
   {
     id: "dress-up", name: "Dress-Up Studio", url: "/dress-up/", art: "dressup",
     blurb: "Sparkly outfits, my passion project.", color: "#ffd0e0", tags: ["cozy"], soon: true,
-  },
-  {
-    id: "cozy-kitchen", name: "Cozy Kitchen", url: "/cozy-kitchen/", art: "kitchen",
-    blurb: "Chop, stir and sizzle little recipes.", color: "#ffc7a3", tags: ["cozy", "action"], soon: true,
   },
 ];
 

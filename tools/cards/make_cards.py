@@ -28,6 +28,7 @@ HERE = Path(__file__).resolve().parent
 INK = (122, 78, 50)          # house outline #7a4e32
 
 SUBJECT = {
+    "cozy-kitchen":          (0, 0, 1200, 720),      # home screen at 2x, fresh save (only the cake open)
     "fish-tanks":            (372, 134, 832, 590),
     "little-lagoons":        (334, 64, 868, 604),
     "double-bubble":         (293, 52, 908, 668),    # early fish board, tiers 2-128 only (no spoilers), fins-and-frosting 53f5972
@@ -48,6 +49,7 @@ SUBJECT = {
     "lets-go-fishing-remake": (60, 150, 830, 570),    # a bite: the Sheltie's "!" with a catfish on the hook
 }
 COLOR = {  # each game's tile colour in arcade/js/games.js
+    "cozy-kitchen": "#bfe3d2",
     "fish-tanks": "#a8dcf0", "little-lagoons": "#9fdad0", "double-bubble": "#a8dcf0", "noon-and-moon": "#ffe08a",
     "little-constellations": "#c8c4f0", "patchwork-sums": "#ffd0dc", "picross": "#ffe3a8", "carrot-patch": "#b6e29c",
     "sunny-stacks": "#ffe08a", "sunny-slice": "#ffb39a", "snack-snake": "#c8e89a", "cookie-rush": "#ffc7a3",
@@ -55,6 +57,7 @@ COLOR = {  # each game's tile colour in arcade/js/games.js
     "lantern-festival": "#ffc4b0", "big-top-meadow": "#ffb8b0", "lets-go-fishing-remake": "#9fd8dc",
 }
 NAMES = {  # id: (arcade img name, portfolio images name)
+    "cozy-kitchen": ("cozy-kitchen", "cozykitchen"),
     "fish-tanks": ("fish-tanks", "fishtanks"),
     "little-lagoons": ("little-lagoons", "littlelagoons"),
     "double-bubble": ("double-bubble", "finsandfrosting"),
