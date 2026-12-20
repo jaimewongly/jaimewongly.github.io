@@ -49,6 +49,7 @@ SUBJECT = {
     "lets-go-fishing-remake": (60, 150, 900, 570),    # a bite: Sheba's "!" with a rainbow trout on the hook
     "flying-pig-racers":     (232, 54, 968, 592),    # 760x720 capture of ?shot&round=5&steps=40, centred: mid-race, rainbow trail
     "yarn-paws":             (394, 204, 806, 618),    # 7x7 Medium Endless, 3 of 7 yarns drawn (no full answer)
+    "snowfall-stars":        (378, 166, 822, 612),    # 8x8 Medium mid-play, 4 of 8 stars (live site, 2026-12-20)
 }
 COLOR = {  # each game's tile colour in arcade/js/games.js
     "cozy-kitchen": "#bfe3d2",
@@ -57,7 +58,7 @@ COLOR = {  # each game's tile colour in arcade/js/games.js
     "sunny-stacks": "#ffe08a", "sunny-slice": "#ffb39a", "snack-snake": "#c8e89a", "cookie-rush": "#ffc7a3",
     "fours-company": "#d9c4f0", "moss-and-pip": "#c5e3a5", "music-shrine": "#f3b9a0",
     "lantern-festival": "#ffc4b0", "big-top-meadow": "#ffb8b0", "lets-go-fishing-remake": "#9fd8dc",
-    "flying-pig-racers": "#ffc9d5", "yarn-paws": "#f6c8e0",
+    "flying-pig-racers": "#ffc9d5", "yarn-paws": "#f6c8e0", "snowfall-stars": "#cfe4f7",
 }
 NAMES = {  # id: (arcade img name, portfolio images name)
     "cozy-kitchen": ("cozy-kitchen", "cozykitchen"),
@@ -81,6 +82,7 @@ NAMES = {  # id: (arcade img name, portfolio images name)
     "lets-go-fishing-remake": ("lets-go-fishing", "letsgofishingremake"),
     "flying-pig-racers": ("flying-pig-racers", "flyingpigracersremake"),
     "yarn-paws": ("yarn-paws", "yarnpaws"),
+    "snowfall-stars": ("snowfall-stars", "snowfallstars"),
 }
 
 # Portfolio-only cards (no arcade tile): the card's old picture, framed whole.
