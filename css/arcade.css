@@ -95,6 +95,36 @@ main { max-width: 1180px; margin: 0 auto; padding: 14px 20px 24px; }
 a.tile-in:hover { transform: translateY(-4px) rotate(-.6deg); box-shadow: 0 10px 0 var(--ink); }
 a.tile-in:active { transform: translateY(3px); box-shadow: 0 3px 0 var(--ink); }
 a.tile-in:focus-visible { outline: 4px solid var(--rose); outline-offset: 4px; }
+.tile { position: relative; container-type: inline-size; }
+/* heart: its own button beside the Play link, on the picture's bottom-right corner
+   (the picture is 5:3 inside a 3px border, so its bottom edge is at (width - 6px) * 0.6 + 3px) */
+.fav {
+  position: absolute; right: 10px; top: calc((100cqw - 6px) * .6 + 3px - 44px - 8px); z-index: 2;
+  width: 44px; height: 44px; padding: 0;
+  font-size: 21px; line-height: 1; cursor: pointer; border-radius: 50%;
+  background: var(--cream); border: 2.5px solid var(--ink); box-shadow: 0 2px 0 var(--ink);
+}
+.fav[aria-pressed="true"] { background: var(--pink); }
+.fav:hover { background: var(--wood-light); }
+.fav[aria-pressed="true"]:hover { background: #ffc9d5; }
+.fav:focus-visible { outline: 4px solid var(--rose); outline-offset: 3px; }
+.fav.boing { animation: boing .35s ease; }
+@keyframes boing { 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
+/* "Your favourites" row */
+.favrow { margin: 6px 0 16px; }
+.favrow[hidden] { display: none; }
+.favrow-h { margin: 0 0 8px; font-size: 17px; font-weight: 800; }
+.favrow-list { list-style: none; margin: 0; padding: 2px 2px 8px; display: flex; gap: 12px; overflow-x: auto; }
+.favrow-list li { display: flex; }
+.fav-mini {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; flex: none; width: 112px; padding: 6px 6px 8px;
+  text-decoration: none; color: var(--ink); font-size: 13px; font-weight: 800; text-align: center; line-height: 1.15;
+  background: var(--cream); border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 0 3px 0 var(--ink);
+}
+.fav-mini img, .fav-mini .mini-art { display: block; width: 96px; height: 58px; object-fit: cover; border-radius: 8px; background: var(--c); }
+.fav-mini .mini-art svg { width: 100%; height: 100%; }
+.fav-mini:hover { background: var(--wood-light); }
+.fav-mini:focus-visible { outline: 4px solid var(--rose); outline-offset: 3px; }
 .pic { position: relative; aspect-ratio: 5 / 3; background: var(--c); border-bottom: 3px solid var(--ink); }
 .pic img, .pic .art { display: block; width: 100%; height: 100%; object-fit: cover; }
 .pic .art svg { display: block; width: 100%; height: 100%; }
@@ -148,7 +178,7 @@ a.tile-in:focus-visible { outline: 4px solid var(--rose); outline-offset: 4px; }
   .hello { font-size: 14px; }
   main { padding: 8px 14px 20px; }
   .filters { gap: 6px 6px; flex-wrap: wrap; }
-  .chip { font-size: 14px; padding: 5px 9px; min-height: 40px; box-shadow: 0 2px 0 var(--ink); }
+  .chip { font-size: 14px; padding: 5px 7px; min-height: 40px; box-shadow: 0 2px 0 var(--ink); }
   .chip .count { min-width: 19px; font-size: 12px; line-height: 18px; }
   .chip .wide { display: none; }
   .going { font-size: 13px; }
@@ -162,6 +192,10 @@ a.tile-in:focus-visible { outline: 4px solid var(--rose); outline-offset: 4px; }
   .tags { display: none; }
   .sticker { font-size: 12px; padding: 3px 8px; top: 7px; left: 7px; }
   .sticker.new { left: auto; right: 7px; }
+  .fav { right: 8px; top: calc((100cqw - 6px) * .6 + 3px - 44px - 5px); }
+  .favrow-h { font-size: 15px; }
+  .fav-mini { width: 98px; font-size: 12px; }
+  .fav-mini img, .fav-mini .mini-art { width: 84px; height: 50px; }
   .empty .empty-big { font-size: 21px; }
 }
 @media (prefers-reduced-motion: reduce) {
