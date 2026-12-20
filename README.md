@@ -49,6 +49,14 @@ chrome --headless=new --allow-file-access-from-files --dump-dom "file:///.../too
 python tools/check_puzzles.py
 ```
 
+## Endless mode
+
+Tap **∞ Endless** for a brand-new puzzle every time. `js/worker.js` runs the same generator and the
+same three checks as `tools/build.html` (solves at its level, not at the easier one, exactly one
+answer by exhaustive search) in a Web Worker, so the page never freezes; it makes the next puzzle
+while you play, so "New puzzle" is instant. 14×14 Hard takes about a second the first time.
+Endless keeps its own saved game, best times and count.
+
 ## Art
 
 Everything is drawn in code as flat SVG in `js/art.js`, in a flat retro chibi style: flat colours, one warm-brown

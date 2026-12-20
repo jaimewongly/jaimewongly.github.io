@@ -66,6 +66,8 @@ button:disabled { opacity: .45; cursor: default; }
 .seg button { border: 0; box-shadow: none; background: transparent; padding: 6px 12px; font-size: 14.5px; }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
 
+.making { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--muted); font-size: 16px; }
+.making[hidden] { display: none; }
 .status { width: 100%; max-width: var(--bw, 600px); display: flex; align-items: baseline; gap: 10px; font-size: 14px; color: var(--muted); padding: 0 4px; }
 .timer { font-size: 18px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
 .left { margin-left: auto; }

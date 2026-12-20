@@ -10,8 +10,10 @@
   /* ---------- saved data ---------- */
   let S;
   try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
-  S.settings = Object.assign({ size: 7, diff: 'easy', marks: true, sound: true, seenHow: false }, S.settings);
+  S.settings = Object.assign({ size: 7, diff: 'easy', mode: 'festival', marks: true, sound: true, seenHow: false }, S.settings);
+  if (S.settings.mode !== 'endless') S.settings.mode = 'festival';
   S.best = S.best || {}; S.games = S.games || {}; S.played = S.played || {};
+  if (!S.endless || typeof S.endless !== 'object') S.endless = {};   // Endless puzzles solved, per board
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } };
   SND.set(S.settings.sound);
 
@@ -29,14 +31,63 @@
     return idx;
   }
 
-  function start(fresh) {
-    key = S.settings.size + '-' + S.settings.diff;
-    let g = S.games[key];
-    if (fresh || !g || g.solved || !PUZZLES[key][g.idx]) {
-      g = S.games[key] = { idx: pickIdx(key), m: '', ms: 0, solved: false };
+  /* ---------- Endless: fresh puzzles from a Web Worker, one made ahead for each board ---------- */
+  const endless = () => S.settings.mode === 'endless';
+  const base = () => S.settings.size + '-' + S.settings.diff;
+  const ready = {}, asked = {};
+  let worker = null, wid = 0, waiting = null;
+  const wanted = {};
+  function maker() {
+    if (worker === null) {
+      try { worker = new Worker('js/worker.js?v=20261221'); worker.onmessage = (e) => got(e.data); }
+      catch (e) { worker = false; }   // no workers (opened from a file): make puzzles here instead
     }
-    game = g;
-    p = Akari.parse(PUZZLES[key][g.idx]);
+    return worker;
+  }
+  function ask(b) {
+    if (ready[b] || asked[b]) return;
+    const [n, diff] = b.split('-'), seed = (Math.random() * 4294967296) >>> 0, w = maker();
+    asked[b] = true;
+    if (w) { wanted[++wid] = b; w.postMessage({ id: wid, n: +n, diff, seed }); }
+    else setTimeout(() => got({ b, puzzle: makeHere(+n, diff, seed) }), 0);
+  }
+  function makeHere(n, diff, seed) {
+    const A = Akari, L = A.LEVELS[diff];
+    for (let s = seed; ; s = (s + 1) >>> 0) {
+      const g = A.generate(n, diff, s); if (!g) continue;
+      const q = A.parse(g.puzzle);
+      if (A.solve(q, L).solved && !(L > 1 && A.solve(q, L - 1).solved) && A.countSolutions(q, 2) === 1) return g.puzzle;
+    }
+  }
+  function got(d) {
+    const b = d.b || wanted[d.id]; delete wanted[d.id]; asked[b] = false;
+    ready[b] = d.puzzle;
+    if (waiting === b && endless() && base() === b) { waiting = null; start(true); }
+  }
+  function take(b) { const q = ready[b]; ready[b] = null; ask(b); return q; }
+
+  function start(fresh) {
+    const b = base();
+    key = (endless() ? 'endless-' : '') + b;
+    let g = S.games[key];
+    if (endless()) {
+      const okSaved = g && !g.solved && typeof g.p === 'string' && g.p.length === S.settings.size ** 2;
+      if (fresh || !okSaved) {
+        const q = ready[b] ? take(b) : null;
+        if (!q) { waiting = b; ask(b); loading(true); return; }
+        g = S.games[key] = { p: q, m: '', ms: 0, solved: false };
+      } else ask(b);   // have the next one ready
+      loading(false);
+      game = g;
+      p = Akari.parse(g.p);
+    } else {
+      waiting = null; loading(false);
+      if (fresh || !g || g.solved || !PUZZLES[key][g.idx]) {
+        g = S.games[key] = { idx: pickIdx(key), m: '', ms: 0, solved: false };
+      }
+      game = g;
+      p = Akari.parse(PUZZLES[key][g.idx]);
+    }
     undo = []; locked = false; lastPlaced = null;
     elapsed = g.ms || 0;
     const px = layout();
@@ -48,7 +99,16 @@
     renderPickers(); refresh(); save();
   }
 
+  // while the first Endless puzzle for a board is being made
+  function loading(on) {
+    $('making').hidden = !on;
+    if (on) { locked = true; elapsed = 0; layout(); }
+    $('board').style.visibility = on ? 'hidden' : '';
+    if (on) { renderPickers(); $('timer').textContent = '0:00'; $('best').textContent = ''; $('left').textContent = ''; }
+  }
+
   function persist() {
+    if (!game || waiting) return;
     let m = '';
     for (let i = 0; i < N(); i++) m += board.lamps[i] ? '1' : board.dots[i] ? '2' : '0';
     game.m = m; game.ms = Math.round(elapsed);
@@ -71,7 +131,9 @@
   function renderPickers() {
     $('sizes').innerHTML = SIZES.map((s) => `<button data-size="${s}" aria-pressed="${s === S.settings.size}">${s}×${s}</button>`).join('');
     $('diffs').innerHTML = DIFFS.map((d) => `<button data-diff="${d}" aria-pressed="${d === S.settings.diff}">${DIFF_NAME[d]}</button>`).join('');
+    $('modes').innerHTML = [['festival', 'Festival'], ['endless', '∞ Endless']].map(([m, t]) => `<button data-mode="${m}" aria-pressed="${m === S.settings.mode}">${t}</button>`).join('');
   }
+  $('modes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.dataset.mode === S.settings.mode) return; persist(); S.settings.mode = b.dataset.mode; start(false); });
   $('sizes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; persist(); S.settings.size = +b.dataset.size; start(false); });
   $('diffs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; persist(); S.settings.diff = b.dataset.diff; start(false); });
 
@@ -79,7 +141,7 @@
   function refresh() {
     const r = board.res;
     $('timer').textContent = fmt(elapsed);
-    $('best').textContent = S.best[key] ? 'Best ' + fmt(S.best[key]) : '';
+    $('best').textContent = (S.best[key] ? 'Best ' + fmt(S.best[key]) : '') + (endless() ? (S.best[key] ? ' · ' : '') + '∞ ' + ((S.endless[base()] || 0) + (game.solved ? 0 : 1)) : '');
     $('left').textContent = game.solved ? 'Festival lit!' : r.dark === 0 ? 'Every square lit' : r.dark + (r.dark === 1 ? ' dark square' : ' dark squares');
     $('undoBtn').disabled = locked || !undo.length;
     $('restartBtn').disabled = locked;
@@ -95,7 +157,7 @@
   }
 
   /* ---------- timer ---------- */
-  const running = () => !locked && !game.solved && !document.hidden && $('how').hidden && $('settings').hidden;
+  const running = () => !locked && !waiting && game && !game.solved && !document.hidden && $('how').hidden && $('settings').hidden;
   setInterval(() => {
     const now = performance.now();
     if (running() && lastTick) elapsed += now - lastTick;
@@ -242,6 +304,7 @@
     const ms = Math.round(elapsed), prevBest = S.best[key], isBest = !prevBest || ms < prevBest;
     if (isBest) S.best[key] = ms;
     S.wins = (S.wins || 0) + 1;   // read by the Arcade page
+    if (endless()) S.endless[base()] = (S.endless[base()] || 0) + 1;
     persist(); refresh();
     const n = p.n, last = lastPlaced ?? p.whites.find((i) => board.lamps[i]);
     const lr = (last / n) | 0, lc = last % n;
@@ -330,7 +393,7 @@
 
   function showWin(ms, isBest, prevBest) {
     $('winLantern').innerHTML = Art.lantern('joy', { sw: 0.05 });
-    $('winInfo').textContent = `${p.n}×${p.n} · ${DIFF_NAME[S.settings.diff]} · ${fmt(ms)}`;
+    $('winInfo').textContent = `${p.n}×${p.n} · ${DIFF_NAME[S.settings.diff]}${endless() ? ' · Endless ' + S.endless[base()] : ''} · ${fmt(ms)}`;
     $('winBest').textContent = isBest ? (prevBest ? '★ New best time!' : '★ Your first time on this board!') : 'Best ' + fmt(prevBest);
     $('win').hidden = false;
     $('winNext').focus();

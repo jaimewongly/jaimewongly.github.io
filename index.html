@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261220">
+  <link rel="stylesheet" href="css/style.css?v=20261221">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-0.5 -0.5 1 1'%3E%3Crect x='-.5' y='-.5' width='1' height='1' rx='.22' fill='%23232454'/%3E%3Crect x='-.17' y='-.37' width='.34' height='.1' rx='.03' fill='%23c99560' stroke='%237a4e32' stroke-width='.05'/%3E%3Crect x='-.14' y='.24' width='.28' height='.1' rx='.03' fill='%23c99560' stroke='%237a4e32' stroke-width='.05'/%3E%3Cellipse rx='.37' ry='.3' fill='%23ff7f66' stroke='%237a4e32' stroke-width='.06'/%3E%3Ccircle cx='-.11' cy='-.02' r='.04' fill='%237a4e32'/%3E%3Ccircle cx='.11' cy='-.02' r='.04' fill='%237a4e32'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -45,6 +45,7 @@
     </header>
 
     <div class="pickers">
+      <div class="seg" id="modes" role="group" aria-label="Puzzles"></div>
       <div class="seg" id="sizes" role="group" aria-label="Board size"></div>
       <div class="seg" id="diffs" role="group" aria-label="Difficulty"></div>
     </div>
@@ -56,6 +57,7 @@
     </div>
 
     <div class="boardwrap" id="wrap">
+      <p class="making" id="making" hidden>Folding new lanterns…</p>
       <svg id="board" class="board" tabindex="0" role="application" aria-label="Puzzle board. Arrow keys move, Space hangs a lantern, D puts a dot."></svg>
       <div class="fx" id="fx" aria-hidden="true"></div>
     </div>
@@ -109,12 +111,12 @@
     </div>
   </div>
 
-  <script src="js/art.js?v=20261220"></script>
-  <script src="js/engine.js?v=20261220"></script>
-  <script src="js/puzzles.js?v=20261220"></script>
-  <script src="js/sound.js?v=20261220"></script>
-  <script src="js/board.js?v=20261220"></script>
-  <script src="js/how.js?v=20261220"></script>
-  <script src="js/game.js?v=20261220"></script>
+  <script src="js/art.js?v=20261221"></script>
+  <script src="js/engine.js?v=20261221"></script>
+  <script src="js/puzzles.js?v=20261221"></script>
+  <script src="js/sound.js?v=20261221"></script>
+  <script src="js/board.js?v=20261221"></script>
+  <script src="js/how.js?v=20261221"></script>
+  <script src="js/game.js?v=20261221"></script>
 </body>
 </html>
