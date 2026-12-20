@@ -11,16 +11,22 @@
   const $ = id => document.getElementById(id);
 
   // ---------- saved state ----------
-  const blank = () => ({ cur: { n: 6, diff: "easy" }, games: {}, best: {}, solved: {}, opts: { auto: false, mistakes: true, sound: true }, seenHelp: false });
+  const blank = () => ({ cur: { n: 6, diff: "easy" }, mode: "shows", games: {}, best: {}, solved: {}, endless: {}, opts: { auto: false, mistakes: true, sound: true }, seenHelp: false });
   let S;
   try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = blank(); }
   S.opts = Object.assign(blank().opts, S.opts || {});
+  if (S.mode !== "endless") S.mode = "shows";
+  if (!S.endless || typeof S.endless !== "object") S.endless = {};
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode: play on without saving */ } };
   SND.set(S.opts.sound);
   ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => SND.unlock(), { once: true, capture: true }));
 
   const key = (n, d) => n + "-" + d;
   const list = (n, d) => BANK[key(n, d)];
+  // Endless mode keeps its own saved game, best times and count, under "endless-<size>-<diff>"
+  const endless = () => S.mode === "endless";
+  const gk = (n, d) => (endless() ? "endless-" : "") + key(n, d);
+  const fresh = (n, d) => TentsGen.generate(n, d, (Math.random() * 4294967296) >>> 0).p;
 
   // ---------- current game ----------
   let n, diff, idx, puz, tree, sol, rows, cols, grid, hist, elapsed, done;
@@ -37,17 +43,24 @@
     }
   }
 
+  // forceIdx: a curated puzzle number; in Endless, "same" replays this puzzle and "new" makes a fresh one
   function loadGame(nn, dd, forceIdx) {
     n = nn; diff = dd; S.cur = { n, diff };
-    const k = key(n, diff), saved = S.games[k];
+    const k = gk(n, diff), saved = S.games[k];
+    const usable = saved && !saved.done && typeof saved.grid === "string" && saved.grid.length === n * n &&
+      (endless() ? typeof saved.p === "string" && saved.p.length === n * n : list(n, diff)[saved.idx] === saved.p);
+    const prevPuz = puz;
     grid = null;
-    if (forceIdx === undefined && saved && !saved.done && list(n, diff)[saved.idx] === saved.p) {
-      idx = saved.idx; grid = saved.grid.split("").map(Number); hist = saved.hist || []; elapsed = saved.time || 0; done = false;
+    if (forceIdx === undefined && usable) {
+      idx = saved.idx; puz = saved.p; grid = saved.grid.split("").map(Number); hist = saved.hist || []; elapsed = saved.time || 0; done = false;
+    } else if (endless()) {
+      idx = -1; hist = []; elapsed = 0; done = false;
+      puz = forceIdx === "same" && prevPuz && prevPuz.length === n * n ? prevPuz : fresh(n, diff);
     } else {
       idx = forceIdx !== undefined ? forceIdx : nextUnsolved(n, diff, saved ? saved.idx : -1);
       hist = []; elapsed = 0; done = false;
     }
-    puz = list(n, diff)[idx];
+    if (!endless()) puz = list(n, diff)[idx];
     tree = puz.split("").map(ch => ch === "T");
     sol = puz.split("").map(ch => ch === "A");
     rows = Array.from({ length: n }, (_, r) => sol.slice(r * n, r * n + n).filter(Boolean).length);
@@ -72,7 +85,7 @@
   }
 
   function persist() {
-    S.games[key(n, diff)] = { idx, p: puz, grid: grid.join(""), hist: hist.slice(-300), time: Math.round(elapsed), done };
+    S.games[gk(n, diff)] = { idx, p: puz, grid: grid.join(""), hist: hist.slice(-300), time: Math.round(elapsed), done };
     save();
   }
 
@@ -207,9 +220,10 @@
   function renderChrome() {
     $("sizes").innerHTML = SIZES.map(s => `<button class="tab" data-n="${s}" aria-pressed="${s === n}">${s}×${s}</button>`).join("");
     $("diffs").innerHTML = DIFFS.map(d => `<button class="tab" data-d="${d}" aria-pressed="${d === diff}">${DIFF_NAME[d]}</button>`).join("");
-    const b = S.best[key(n, diff)];
+    $("modes").innerHTML = [["shows", "Shows"], ["endless", "∞ Endless"]].map(([m, label]) => `<button class="tab" data-m="${m}" aria-pressed="${m === S.mode}">${label}</button>`).join("");
+    const b = S.best[gk(n, diff)];
     $("best").textContent = b ? fmt(b) : "–";
-    $("num").textContent = `${idx + 1} of ${list(n, diff).length}`;
+    $("num").textContent = endless() ? `∞ ${(S.endless[key(n, diff)] || 0) + (done ? 0 : 1)}` : `${idx + 1} of ${list(n, diff).length}`;
     $("undo-btn").disabled = !hist.length || done;
     showTime();
   }
@@ -279,7 +293,7 @@
     afterChange(false);
   }
   function restart() {
-    if (done) { loadGame(n, diff, idx); return; }
+    if (done) { loadGame(n, diff, endless() ? "same" : idx); return; }
     for (let i = 0; i < n * n; i++) if (grid[i] !== U) setCell(i, U, false);
     if (pending.length) { hist.push(pending); pending = []; SND.tick(); afterChange(false); }
   }
@@ -416,14 +430,16 @@
     setRunning(false);
     const ms = Math.round(elapsed);
     done = true;
-    const k = key(n, diff);
+    const k = gk(n, diff);
     const prev = S.best[k], isBest = !prev || ms < prev;
     if (isBest) S.best[k] = ms;
-    S.solved[k] = Array.from(new Set([...(S.solved[k] || []), idx]));
+    if (endless()) S.endless[key(n, diff)] = (S.endless[key(n, diff)] || 0) + 1;
+    else S.solved[k] = Array.from(new Set([...(S.solved[k] || []), idx]));
     persist();
     $("board").classList.add("won");
     renderAll(); renderChrome();
-    $("win-what").textContent = `${n}×${n} · ${DIFF_NAME[diff]} · show ${idx + 1}`;
+    $("win-what").textContent = endless() ? `${n}×${n} · ${DIFF_NAME[diff]} · endless show ${S.endless[key(n, diff)]}`
+      : `${n}×${n} · ${DIFF_NAME[diff]} · show ${idx + 1}`;
     $("win-time").textContent = "⏱ " + fmt(ms);
     $("win-best").textContent = isBest ? (prev ? `★ new best (was ${fmt(prev)})` : "★ your first time here!") : `best ${fmt(prev)}`;
     $("win-bear").innerHTML = ART.bear();
@@ -668,14 +684,18 @@
   // ---------- wiring ----------
   $("sizes").addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (b && +b.dataset.n !== n) { clearFx(); setRunning(false); loadGame(+b.dataset.n, diff); } });
   $("diffs").addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (b && b.dataset.d !== diff) { clearFx(); setRunning(false); loadGame(n, b.dataset.d); } });
+  $("modes").addEventListener("click", e => {
+    const b = e.target.closest("[data-m]");
+    if (b && b.dataset.m !== S.mode) { clearFx(); setRunning(false); S.mode = b.dataset.m; loadGame(n, diff); }
+  });
   $("undo-btn").addEventListener("click", undo);
   $("restart-btn").addEventListener("click", () => { clearFx(); restart(); });
-  $("new-btn").addEventListener("click", () => { clearFx(); setRunning(false); loadGame(n, diff, nextUnsolved(n, diff, idx)); });
+  $("new-btn").addEventListener("click", () => { clearFx(); setRunning(false); loadGame(n, diff, endless() ? "new" : nextUnsolved(n, diff, idx)); });
   $("help-btn").addEventListener("click", () => openModal($("help")));
   $("balloon-btn").addEventListener("click", releaseBalloons);
   $("settings-btn").addEventListener("click", () => openModal($("settings")));
   $("admire-btn").addEventListener("click", () => { $("win").hidden = true; driveOff(); });
-  $("next-btn").addEventListener("click", () => { $("win").hidden = true; clearFx(); loadGame(n, diff, nextUnsolved(n, diff, idx)); });
+  $("next-btn").addEventListener("click", () => { $("win").hidden = true; clearFx(); loadGame(n, diff, endless() ? "new" : nextUnsolved(n, diff, idx)); });
   $("win").addEventListener("click", e => { if (e.target === $("win")) { $("win").hidden = true; driveOff(); } });
 
   function frame() {

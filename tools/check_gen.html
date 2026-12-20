@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Check the Endless generator</title></head>
+<body><pre id="out">running…</pre>
+<script src="../js/puzzles.js"></script>
+<script src="../js/gen.js"></script>
+<script>
+// 1. The JS solver must grade the curated bank (made by tools/build_puzzles.py) exactly as the Python did:
+//    each puzzle solves at its own level, not at the easier one, and has one answer.
+// 2. Fresh Endless puzzles: time per size and difficulty, each re-checked for one answer.
+// Run: msedge --headless=new --allow-file-access-from-files --dump-dom "file:///.../tools/check_gen.html?per=5&gen=4"
+const q = new URLSearchParams(location.search), PER = +(q.get("per") || 5), GEN = +(q.get("gen") || 3);
+const G = TentsGen, out = [];
+const lvOf = { easy: 1, medium: 2, hard: 3 };
+function grade(n, p) {
+  const tree = [...p].map(ch => ch === "T"), tent = [...p].map(ch => ch === "A" ? 1 : 0), { rows, cols } = G.clues(n, tent);
+  for (let lv = 1; lv <= 3; lv++) if (new G.Solver(n, tree, rows, cols).solve(lv).ok) return { lv, uniq: G.countSolutions(n, tree, rows, cols) };
+  return { lv: 0, uniq: G.countSolutions(n, tree, rows, cols) };
+}
+let bad = 0;
+for (const [k, list] of Object.entries(window.PUZZLES)) {
+  const [n, d] = [parseInt(k), k.split("-")[1]];
+  let ok = 0;
+  for (const p of list.slice(0, PER)) { const g = grade(n, p); if (g.lv === lvOf[d] && g.uniq === 1) ok++; else { bad++; out.push("MISMATCH " + k + " " + JSON.stringify(g)); } }
+  out.push(`bank ${k}: ${ok}/${Math.min(PER, list.length)} graded the same`);
+}
+out.push("bank mismatches: " + bad);
+for (const n of [6, 8, 10, 12]) for (const d of ["easy", "medium", "hard"]) {
+  const times = []; let tries = 0, okU = 0;
+  for (let i = 0; i < GEN; i++) {
+    const t0 = performance.now(), r = G.generate(n, d, (Math.random() * 2 ** 32) >>> 0);
+    times.push(performance.now() - t0); tries += r.tries;
+    const g = grade(n, r.p); if (g.lv === lvOf[d] && g.uniq === 1) okU++;
+  }
+  times.sort((a, b) => a - b);
+  out.push(`gen ${n}-${d}: ok ${okU}/${GEN}, median ${Math.round(times[GEN >> 1])}ms, max ${Math.round(times[GEN - 1])}ms, avg tries ${Math.round(tries / GEN)}`);
+}
+document.getElementById("out").textContent = out.join("\n");
+</script></body></html>

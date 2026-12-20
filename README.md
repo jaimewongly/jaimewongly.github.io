@@ -28,6 +28,19 @@ has exactly one answer and can be solved by logic alone, with no guessing.
   a ticket turns green, a low boop when tents touch, popcorn pops, a calliope waltz and train chuffs for the win.
 - Respects reduced motion: no burst or train, just a gentle card.
 
+## Endless mode
+
+Tap **∞ Endless** for a brand-new show every time, at any size and difficulty. `js/gen.js` is a
+line-for-line port of `tools/build_puzzles.py` (same layouts, same graded logic solver, same
+exhaustive one-answer check), so Endless puzzles follow the same rules as the curated 480.
+It makes a puzzle in a few milliseconds, even 12×12 Hard. Endless keeps its own saved game,
+best times and count. `tools/check_gen.html` re-grades the curated bank with the JavaScript solver
+(all 480 must match) and times fresh puzzles:
+
+```
+msedge --headless=new --allow-file-access-from-files --dump-dom "file:///.../tools/check_gen.html?per=40&gen=20"
+```
+
 ## How the puzzles are made
 
 `tools/build_puzzles.py` makes random tree and tent layouts and keeps one only if a human-style logic solver
