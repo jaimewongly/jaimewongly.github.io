@@ -14,8 +14,9 @@ window.Art = (() => {
     { name: 'Ginger', fur: '#ffc994', mark: '#f2a468' },
     { name: 'Grey', fur: '#d9d3df', mark: '#bcb3c8' },
     { name: 'Biscuit', fur: '#f2d6b3', mark: '#dab489' },
-    // tuxedo: glossy black with a white blaze, muzzle and chin, yellow-green eyes, white whiskers
-    { name: 'Tuxedo', fur: '#36313c', mark: '#36313c', tux: true, white: '#fffaf2', eye: '#cfe06b', shine: '#47414f' },
+    // tuxedo: charcoal (lighter than the outline, so the dot eyes still read) with a white blaze,
+    // muzzle and chin, and white whiskers
+    { name: 'Tuxedo', fur: '#8a8592', mark: '#8a8592', tux: true, white: '#fffaf2' },
   ];
   const SHAPES = ['heart', 'star', 'diamond', 'dot', 'triangle', 'square', 'plus', 'ring', 'drop', 'flower', 'bar', 'chevron'];
 
@@ -60,8 +61,7 @@ window.Art = (() => {
     outlined(g, () => g.arc(x, y, 1.9 * s, 0, 7), color, lw);
   }
   // mood: 'calm' | 'happy' | 'sleepy' | 'blink'
-  // the tuxedo kitten's white blaze (a narrow point up the forehead), muzzle, chin and chest,
-  // and the little black whisker-pad spots beside the muzzle
+  // the tuxedo kitten's white blaze (a narrow point up the forehead), muzzle, chin and chest
   function tuxedo(g, fur) {
     g.save(); g.beginPath(); headPath(g); g.clip();
     g.fillStyle = fur.white; g.beginPath();
@@ -74,11 +74,6 @@ window.Art = (() => {
     g.bezierCurveTo(27.4, 23.2, 24.6, 20.8, 21.6, 20.4);
     g.quadraticCurveTo(21.1, 16.4, 20, 11.6);
     g.closePath(); g.fill();
-    g.fillStyle = fur.fur;
-    for (const x of [15.1, 24.9]) { g.beginPath(); g.ellipse(x, 27.9, 0.95, 0.7, 0, 0, 7); g.fill(); }
-    // a soft gloss on the black, top of the head
-    g.strokeStyle = fur.shine; g.lineWidth = 1.1; g.lineCap = 'round';
-    g.beginPath(); g.arc(20, 24, 11.6, Math.PI * 1.24, Math.PI * 1.32); g.stroke();
     g.restore();
   }
   function kitten(g, fur, yarn, mood = 'calm', lw = 1.15, bowOn = true) {
@@ -99,18 +94,10 @@ window.Art = (() => {
     g.moveTo(12.2, 24.4); g.lineTo(7.4, 23.4); g.moveTo(12.2, 26.4); g.lineTo(7.4, 27.2);
     g.moveTo(27.8, 24.4); g.lineTo(32.6, 23.4); g.moveTo(27.8, 26.4); g.lineTo(32.6, 27.2);
     g.stroke();
-    const eye = fur.tux ? fur.eye : OUT;
-    g.fillStyle = eye; g.strokeStyle = eye; g.lineWidth = 1.4;
+    g.fillStyle = OUT; g.strokeStyle = OUT; g.lineWidth = 1.4;
     for (const x of [14, 26]) {
       g.beginPath();
-      if (mood === 'calm' && fur.tux) {
-        // on black fur the eyes are yellow-green, with a dark pupil and a tiny shine
-        g.arc(x, 21.6, 1.95, 0, 7); g.fill();
-        g.fillStyle = '#231f28'; g.beginPath(); g.ellipse(x, 21.7, 0.72, 1.35, 0, 0, 7); g.fill();
-        g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x + 0.6, 21, 0.42, 0, 7); g.fill();
-        g.fillStyle = eye;
-      }
-      else if (mood === 'calm') { g.arc(x, 21.6, 1.75, 0, 7); g.fill(); }
+      if (mood === 'calm') { g.arc(x, 21.6, 1.75, 0, 7); g.fill(); }
       else if (mood === 'happy') { g.arc(x, 22.6, 1.9, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); }
       else if (mood === 'blink') { g.moveTo(x - 1.7, 21.8); g.lineTo(x + 1.7, 21.8); g.stroke(); }
       else { g.arc(x, 21.2, 1.9, Math.PI * 0.15, Math.PI * 0.85); g.stroke(); }
