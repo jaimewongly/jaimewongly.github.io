@@ -3,6 +3,20 @@
 window.SND = (() => {
   let ctx = null, master = null, on = true, noiseBuf = null, lastRustle = 0;
 
+  // master volume, tuned to the shared loudness target (see the note above)
+  const VOLUME = 0.196;
+  // The loudness standard shared by all the games (hub notes: volume-standard.md): one master
+  // volume, a gentle compressor so fanfares never get harsh, then a safety limiter for the peaks.
+  function outChain(c, input) {
+    const comp = c.createDynamicsCompressor();
+    comp.threshold.value = -30; comp.knee.value = 12; comp.ratio.value = 4;
+    comp.attack.value = 0.003; comp.release.value = 0.2;
+    const lim = c.createDynamicsCompressor();
+    lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20;
+    lim.attack.value = 0.001; lim.release.value = 0.1;
+    input.connect(comp).connect(lim).connect(c.destination);
+  }
+
   function ensure() {
     if (!on) return null;
     if (!ctx) {
@@ -11,8 +25,8 @@ window.SND = (() => {
       ctx = new AC();
       const lp = ctx.createBiquadFilter();
       lp.type = "lowpass"; lp.frequency.value = 5000;
-      master = ctx.createGain(); master.gain.value = 0.22;
-      master.connect(lp); lp.connect(ctx.destination);
+      master = ctx.createGain(); master.gain.value = VOLUME;
+      master.connect(lp); outChain(ctx, lp);
       noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.8, ctx.sampleRate);
       const d = noiseBuf.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
