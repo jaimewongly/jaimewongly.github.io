@@ -35,7 +35,7 @@ SUBJECT = {
     "carrot-patch":          (368, 192, 830, 658),
     "sunny-stacks":          (202, 124, 676, 600),
     "sunny-slice":           (0, 84, 1200, 720),
-    "snack-snake":           (0, 0, 1200, 720),      # crop of the sage board from the snake session (commit 5cb79a6)
+    "snack-snake":           (0, 0, 1200, 720),      # crop of the sage board from the snake session (commit 9409558, house-style snacks)
     "cookie-rush":           (24, 0, 1176, 720),
     "fours-company":         (294, 160, 906, 528),
     "moss-and-pip":          (234, 60, 966, 634),
