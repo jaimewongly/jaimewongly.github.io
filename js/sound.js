@@ -29,6 +29,10 @@
   // made (or woken) on the first one.
   function unlock() {
     if (!enabled) return;
+    if (ctx && (ctx.__stale || ctx.state === "closed" || ctx.state === "interrupted")) {
+      try { ctx.close().catch(() => {}); } catch (e) { /* ignore */ }
+      ctx = null; master = null; noiseBuf = null;
+    }
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
@@ -45,6 +49,10 @@
     }
     if (ctx.state === "suspended") ctx.resume();
   }
+  // Phones pause (or "interrupt") audio when you leave the page, and sometimes it never comes back.
+  // So the context is marked stale when the page is hidden, and the next tap or key press resumes it,
+  // or builds a fresh one (with its master volume and the rest) if it is stale, interrupted or closed.
+  document.addEventListener("visibilitychange", () => { if (document.hidden && ctx) ctx.__stale = true; });
   for (const ev of ["pointerdown", "keydown", "touchend"]) {
     document.addEventListener(ev, unlock, { capture: true, passive: true });
   }
