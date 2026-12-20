@@ -419,9 +419,11 @@
       // merges rise one note of a major scale per tile level
       else if (kind === "merge") FF_SOUNDS.play(actx, settings.theme === "cupcake" ? "cupcakeMerge" : "fishMerge", level, null, actx.__out);
       else if (kind === "friend") FF_SOUNDS.play(actx, "newFriend", 2, null, actx.__out);
-      else if (kind === "undo") blip(400, 0, 0.08, "triangle", 0.06);
+      // undo: Rewind Pip, Jaime's house pick in the Sound Lab (js/sounds.js)
+      else if (kind === "undo") FF_SOUNDS.play(actx, "undo", 2, null, actx.__out);
       else if (kind === "win") [523, 659, 784, 1047].forEach((f, i) => blip(f, i * 0.11, 0.22, "triangle", 0.12));
-      else if (kind === "lose") [392, 330, 262].forEach((f, i) => blip(f, i * 0.14, 0.2, "sine", 0.09));
+      // game over: Sleepy Bubbles, Jaime's pick in the Sound Lab (js/sounds.js)
+      else if (kind === "lose") FF_SOUNDS.play(actx, "gameOver", 2, null, actx.__out);
     } catch (e) { /* no sound, no problem */ }
   }
 

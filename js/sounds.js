@@ -11,7 +11,11 @@ window.FF_SOUNDS = (function () {
   // about 3 dB above a merge so it's noticed without being loud.
   const VOLUME = { fishMerge: 0.195, cupcakeMerge: 0.43, newFriend: 0.15,
     // slides (a move with no merge) sit about 11 dB under that theme's merge: heard, never tiring
-    fishSwish: 0.115, fishBubble: 0.0325, fishRipple: 0.0686, cupcakePaper: 0.125, cupcakeWhisk: 0.118, cupcakeFelt: 0.104 };
+    fishSwish: 0.115, fishBubble: 0.0325, fishRipple: 0.0686, cupcakePaper: 0.125, cupcakeWhisk: 0.118, cupcakeFelt: 0.104,
+    // game over, matched to the three falling notes it replaced (loudest 100 ms, ear-weighted)
+    gameOver: 0.676,
+    // undo, matched to the soft blip it replaced
+    undo: 0.355 };
   // which slide sound each theme uses (all six are in the Sound Lab: swap the word to change it)
   const SLIDE = { fish: "fishSwish", cupcake: "cupcakePaper" };
 
@@ -33,6 +37,10 @@ window.FF_SOUNDS = (function () {
       v.bell({ at, f: f * v.k * 0.5, vol, parts: INST.chime, attack: 0.015, len: 0.4, wet: 0.35 })),
     // three warm thumb-piano notes
     newFriend: (v) => [N.C5, N.D5, N.G5].forEach((f, i) => v.bell({ at: i * 0.1, f, vol: 0.14, parts: INST.kalimba, wet: 0.3 })),
+    // undo: Rewind Pip (a house sound), a little note sliding back down
+    undo: (v) => v.tone({ f: 1100, to: 700, glide: 0.08, dur: 0.1, vol: 0.08, attack: 0.008, wet: 0.2 }),
+    // game over: Sleepy Bubbles, three slow bubbles drifting down
+    gameOver: (v) => [520, 400, 300].forEach((f, i) => v.tone({ at: i * 0.2, f, to: f * 1.6, glide: 0.1, dur: 0.14, vol: 0.13, attack: 0.008 })),
     // slides, fish: a soft water swish / a tiny bubble gliding up / a little ripple
     fishSwish: (v) => v.noise({ f: 500, to: 1400, q: 1.4, dur: 0.12, vol: 0.3, attack: 0.03, wet: 0.25 }),
     fishBubble: (v) => v.tone({ f: 560, to: 900, glide: 0.08, dur: 0.1, vol: 0.2, attack: 0.025, wet: 0.3 }),
