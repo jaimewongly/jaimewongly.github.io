@@ -27,11 +27,11 @@ window.THEME = {
   </svg>`,
 
   levels: [
-    { key: "easy", name: "Gingham", diff: "Easy", em: "🧵" },
-    { key: "medium", name: "Calico", diff: "Medium", em: "🌼" },
-    { key: "hard", name: "Patchwork", diff: "Hard", em: "🧶" },
-    { key: "expert", name: "Heirloom", diff: "Expert", em: "🧺" },
-    { key: "master", name: "Grand Quilt", diff: "Master", em: "🎀" },
+    { key: "easy", name: "Gingham", diff: "Easy", em: "spool" },
+    { key: "medium", name: "Calico", diff: "Medium", em: "flower" },
+    { key: "hard", name: "Patchwork", diff: "Hard", em: "yarn" },
+    { key: "expert", name: "Heirloom", diff: "Expert", em: "basket" },
+    { key: "master", name: "Grand Quilt", diff: "Master", em: "ribbon" },
   ],
 
   // shown on a fabric when none of its puzzles has a one-square cage
@@ -42,7 +42,7 @@ window.THEME = {
   winText: (time) => `Every patch is stitched in place. You finished in ${time}.`,
   lastInLevel: " That's every quilt in this fabric!",
   pickLevel: "Pick a fabric",
-  allDone: "All stitched! 🧵",
+  allDone: "All stitched!",
   howClose: "Let's stitch!",
-  confetti: ["🧵", "🌸", "💕", "⭐", "🎀", "🌼", "🧶"],
+  confetti: ["spool", "flower", "heart", "star", "ribbon", "flower", "yarn"],  // house icon names
 };

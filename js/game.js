@@ -136,7 +136,7 @@
       const b = document.createElement("button");
       b.className = "level" + (L.key === level ? " on" : "");
       const en = E(L.key).n || 0;
-      b.innerHTML = `<span class="em">${L.em}</span><span class="nm">${L.name}</span><span class="df">${L.diff}</span><span class="pr">${endless ? `∞ ${en} ${T.progressWord}` : `${n} / ${list.length} ${T.progressWord}`}</span>${noGivens ? `<span class="ng">${T.noGivens}</span>` : ""}`;
+      b.innerHTML = `<span class="em">${HOUSE_ICONS.svg(L.em)}</span><span class="nm">${L.name}</span><span class="df">${L.diff}</span><span class="pr">${endless ? `${HOUSE_ICONS.svg("endless")} ${en} ${T.progressWord}` : `${n} / ${list.length} ${T.progressWord}`}</span>${noGivens ? `<span class="ng">${T.noGivens}</span>` : ""}`;
       b.setAttribute("aria-pressed", L.key === level);
       b.onclick = () => { level = L.key; store.set("level", level); renderMenu(); };
       lv.appendChild(b);
@@ -156,7 +156,7 @@
     });
     $("soundBtnMenu").textContent = "Sound: " + (Sound.on ? "on" : "off");
     const L = LEVELS.find((x) => x.key === level), list = window.PUZZLES[level] || [];
-    $("panelTitle").textContent = `${endless ? "∞ Endless" : "Levels"} · ${L ? L.name : ""}`;
+    $("panelTitle").innerHTML = `${endless ? HOUSE_ICONS.svg("endless") + " Endless" : "Levels"} · ${L ? L.name : ""}`;
     $("panelCnt").textContent = endless ? "never runs out" : `${list.filter((_, i) => done[key(level, i)]).length} of ${list.length} ${T.progressWord}`;
     pk.hidden = endless; $("endlessPanel").hidden = !endless;
     renderEndless();
@@ -266,7 +266,7 @@
     won = false;
     sel = saved && saved.s != null ? saved.s : 40;
     const L = LEVELS.find((x) => x.key === lv);
-    $("playTitle").textContent = endless ? `${L.em} ${L.name} ∞ ${(E(lv).n || 0) + 1}` : `${L.em} ${L.name} #${idx + 1}`;
+    $("playTitle").innerHTML = endless ? `${HOUSE_ICONS.svg(L.em)} ${L.name} ${HOUSE_ICONS.svg("endless")} ${(E(lv).n || 0) + 1}` : `${HOUSE_ICONS.svg(L.em)} ${L.name} #${idx + 1}`;
     // the win card shows the theme mascot (set in applyTheme)
     $("menu").classList.add("hidden");
     $("play").classList.remove("hidden");
@@ -481,7 +481,7 @@
     const count = window.innerWidth < 820 ? 22 : 40;
     for (let n = 0; n < count; n++) {
       const e = document.createElement("i");
-      e.textContent = bits[n % bits.length];
+      e.innerHTML = HOUSE_ICONS.svg(bits[n % bits.length]);
       e.style.left = Math.random() * 100 + "vw";
       e.style.animationDuration = 2.2 + Math.random() * 2 + "s";
       e.style.animationDelay = Math.random() * 0.8 + "s";
@@ -604,7 +604,7 @@
 
   function toggleSound() {
     const on = Sound.toggle();
-    $("soundBtn").textContent = on ? "🔊" : "🔈";
+    $("soundBtn").innerHTML = HOUSE_ICONS.svg(on ? "sound" : "sound-off");
     $("soundBtnMenu").textContent = "Sound: " + (on ? "on" : "off");
   }
 
@@ -667,7 +667,7 @@
     };
     $("rowColBtn").onclick = () => { store.set("rowcol", !store.get("rowcol", true)); showRowCol(); };
     showRowCol();
-    $("soundBtn").textContent = Sound.on ? "🔊" : "🔈";
+    $("soundBtn").innerHTML = HOUSE_ICONS.svg(Sound.on ? "sound" : "sound-off");
     $("soundBtnMenu").textContent = "Sound: " + (Sound.on ? "on" : "off");
     window.addEventListener("pagehide", save);
     document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });

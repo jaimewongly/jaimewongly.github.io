@@ -64,7 +64,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .pm-card .st { font-size: 0.8rem; font-weight: 600; color: var(--lacquer-dark); margin-top: 4px; }
 .pm-card.on { background: var(--lacquer); }
 .pm-card.on .nm, .pm-card.on .ds, .pm-card.on .st { color: #fff; }
-.pm-card.on::after { content: "✓"; position: absolute; top: 7px; right: 9px; width: 22px; height: 22px; border-radius: 50%;
+.pm-card.on::after { content: var(--hi-check); position: absolute; top: 7px; right: 9px; width: 22px; height: 22px; border-radius: 50%;
   background: #fff; color: var(--lacquer-dark); font-size: 0.85rem; font-weight: 700; display: grid; place-items: center; border: 2px solid var(--ink); }
 /* the chosen mode's own panel, with its own heading */
 .panel { margin-top: 18px; padding: 12px 12px 14px; border: 3px solid var(--ink); border-radius: 22px; background: rgba(255, 250, 243, 0.7); }
@@ -153,7 +153,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .pk .num small { font-size: 0.72rem; font-weight: 500; color: var(--ink-soft); }
 .pk.done { background: var(--mint); box-shadow: 0 4px 0 #4aa784, 0 4px 0 2px var(--ink); }
 .pk.done::after {
-  content: "✓"; position: absolute; top: -10px; right: -10px;
+  content: var(--hi-check); position: absolute; top: -10px; right: -10px;
   width: 28px; height: 28px; border-radius: 50%;
   background: var(--ink); color: #fff; font-weight: 700;
   display: flex; align-items: center; justify-content: center;
@@ -569,3 +569,6 @@ body.no-rowcol .board .cell.line::before, body.no-rowcol .board .cell.inbox::bef
   bottom: var(--clear); left: var(--clear); right: var(--clear);
   grid-template-rows: repeat(3, minmax(0, 1fr)); line-height: 0.85;
 }
+
+/* drawn house icons (no emoji in the game UI) */
+:root { --hi-check: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20width%3D%2215%22%20height%3D%2215%22%3E%3Cpath%20d%3D%22M5.4%2012.6l4.4%204.4%208.8-9.6%22%20fill%3D%22none%22%20stroke%3D%22%237a4e32%22%20stroke-width%3D%226.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M5.4%2012.6l4.4%204.4%208.8-9.6%22%20fill%3D%22none%22%20stroke%3D%22%238fdc9a%22%20stroke-width%3D%223.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E"); }

@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧵</text></svg>" />
-  <link rel="stylesheet" href="css/style.css?v=20261222" />
+  <link rel="stylesheet" href="css/style.css?v=20261220hf" />
 </head>
 <body>
   <!-- ============ MENU ============ -->
@@ -39,8 +39,8 @@
     <!-- 1. how to play: two equal choices; 2. the fabric both use; 3. the chosen one's own panel -->
     <p class="ask" id="askLbl">How do you want to play?</p>
     <div class="pm-modes" id="modes" role="radiogroup" aria-labelledby="askLbl">
-      <button class="pm-card" role="radio" data-m="levels"><span class="nm">🔢 Levels</span><span class="ds">56 hand-checked quilts</span><span class="st" id="stLevels"></span></button>
-      <button class="pm-card" role="radio" data-m="endless"><span class="nm">∞ Endless</span><span class="ds">A new quilt every time</span><span class="st" id="stEndless"></span></button>
+      <button class="pm-card" role="radio" data-m="levels"><span class="nm"><i data-hi="levels"></i> Levels</span><span class="ds">56 hand-checked quilts</span><span class="st" id="stLevels"></span></button>
+      <button class="pm-card" role="radio" data-m="endless"><span class="nm"><i data-hi="endless"></i> Endless</span><span class="ds">A new quilt every time</span><span class="st" id="stEndless"></span></button>
     </div>
     <p class="ask" id="fabricLbl">Fabric (difficulty)</p>
     <nav class="levels" id="levels" aria-labelledby="fabricLbl"></nav>
@@ -71,7 +71,7 @@
         <div id="playTitle">Gingham #1</div>
         <div class="sub"><span id="timer">0:00</span></div>
       </div>
-      <button class="icon-btn" id="soundBtn" aria-label="Sound on or off">🔊</button>
+      <button class="icon-btn" id="soundBtn" aria-label="Sound on or off"><i data-hi="sound"></i></button>
     </div>
 
     <div class="play-area">
@@ -91,9 +91,9 @@
 
         <div class="pad" id="pad"></div>
         <div class="tools">
-          <button class="tool" id="pencilBtn" aria-pressed="false"><span class="ico">✏️</span><span>Notes <b id="pencilState">off</b></span></button>
-          <button class="tool" id="eraseBtn"><span class="ico">🧽</span><span>Erase</span></button>
-          <button class="tool" id="undoBtn"><span class="ico">↶</span><span>Undo</span></button>
+          <button class="tool" id="pencilBtn" aria-pressed="false"><span class="ico"><i data-hi="pencil"></i></span><span>Notes <b id="pencilState">off</b></span></button>
+          <button class="tool" id="eraseBtn"><span class="ico"><i data-hi="sponge"></i></span><span>Erase</span></button>
+          <button class="tool" id="undoBtn"><span class="ico"><i data-hi="undo"></i></span><span>Undo</span></button>
         </div>
         <div class="tools small">
           <button class="tool" id="restartBtn">Start over</button>
@@ -136,11 +136,12 @@
 
   <div class="confetti" id="confetti" aria-hidden="true"></div>
 
+  <script src="js/house-icons.js?v=1"></script>
   <script src="js/puzzles.js?v=20261222"></script>
   <script src="js/gen.js?v=20261222"></script>
-  <script src="js/theme.js?v=20261222"></script>
+  <script src="js/theme.js?v=20261220hf"></script>
   <script src="js/art.js?v=20261222"></script>
   <script src="js/sound.js?v=20261222snd2"></script>
-  <script src="js/game.js?v=20261222"></script>
+  <script src="js/game.js?v=20261220hf"></script>
 </body>
 </html>
