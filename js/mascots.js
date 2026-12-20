@@ -28,6 +28,9 @@
     return `<ellipse cx="${100 - dx}" cy="${y}" rx="5.4" ry="6.2" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y}" rx="5.4" ry="6.2" fill="${O}"/>` +
       `<circle cx="${100 - dx + 2}" cy="${y - 2.5}" r="1.7" fill="#fff"/><circle cx="${100 + dx + 2}" cy="${y - 2.5}" r="1.7" fill="#fff"/>`;
   };
+  // whiskers (round 8): three thin lines each side. The bunny's start just outside her blush; Pip's fan out from his muzzle dots, under his blush.
+  const WH_BUNNY = `<path d="M45,127 L23,122 M44,133 L20,133 M45,139 L23,144 M155,127 L177,122 M156,133 L180,133 M155,139 L177,144" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>`;
+  const WH_SEAL = `<path d="M77,133 L52,132 M78,138 L54,143 M81,142 L60,152 M123,133 L148,132 M122,138 L146,143 M119,142 L140,152" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>`;
   const cheeks = (y = 132, dx = 40) => `<ellipse cx="${100 - dx}" cy="${y}" rx="11" ry="6.5" fill="${CH}"/><ellipse cx="${100 + dx}" cy="${y}" rx="11" ry="6.5" fill="${CH}"/>`;
   let MOOD = "idle";
   const wMouth = (y = 134, open) => MOOD === "worried" ? `<ellipse cx="100" cy="${y + 3}" rx="3.6" ry="4.2" fill="${O}"/>` : open ? `<path d="M90,${y + 1} Q100,${y + 14} 110,${y + 1} Z" fill="#e8687f" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`
@@ -138,7 +141,7 @@
       faceExtra: `<path class="b-sad" d="M64,104 L80,98 M136,104 L120,98" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>`,
       over: (up) => up ? `<path class="b-wave" d="M24,146 q-6,4 -6,12 M15,140 q-8,6 -8,18" fill="none" stroke="${O}" stroke-width="3.5" stroke-linecap="round"/>` : "",
       belly: "#fff1e8",
-      face: (o) => eyes({ ...o, ey: 116 }) + cheeks(134) + `<path d="M95,124 L105,124 L100,129 Z" fill="#ff8fb0" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>` + wMouth(133, o.open),
+      face: (o) => eyes({ ...o, ey: 116 }) + cheeks(134) + WH_BUNNY + `<path d="M95,124 L105,124 L100,129 Z" fill="#ff8fb0" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>` + wMouth(133, o.open),
       item: `<g transform="translate(168,200) rotate(-30)"><path d="M-6,-14 L6,-14 L1,22 Q0,25 -1,22 Z" fill="#ff9a4d" stroke="${O}" stroke-width="3.2" stroke-linejoin="round"/><path d="M-2,-14 Q-10,-28 -4,-30 Q0,-24 0,-14 M2,-14 Q8,-28 12,-24 Q6,-18 2,-14" fill="#8fd47a" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/></g>`,
     };
   })();
