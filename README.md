@@ -43,6 +43,13 @@ every puzzle with an exhaustive search that must find exactly one solution (6x6 
 msedge --headless=new --allow-file-access-from-files --dump-dom "file:///.../tools/build.html?count=50"
 ```
 
+## Endless mode
+
+Tap **∞ Endless** for a brand-new puzzle every time. The game runs `Binairo.generate` from
+`js/engine.js` with the same checks as `tools/build.html` (solves at its level, not at the easier
+one, exactly one answer by exhaustive search). Even 12×12 Hard takes well under a second. Endless
+keeps its own saved game, best times and count.
+
 ## Art
 
 All art is drawn in code as small SVGs in `js/art.js`, in a flat retro chibi style: flat colours, one warm-brown
