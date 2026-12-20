@@ -247,7 +247,7 @@
       const s = saves[puzzleKey(p)];
       const solved = s ? s.solved.filter((lv) => !(s.missed || []).includes(lv)) : [];
       let badge = '<span class="badge new">New!</span>';
-      if (s && s.result === "won") badge = '<span class="badge won">Solved ✓</span>';
+      if (s && s.result === "won") badge = '<span class="badge won">Solved ' + HOUSE_ICONS.svg('check') + '</span>';
       else if (s && s.result === "lost") badge = '<span class="badge lost">Try again?</span>';
       else if (s && (s.guesses.length || s.solved.length)) badge = '<span class="badge going">Keep going</span>';
       const dots = [0, 1, 2, 3].map((lv) => `<b class="${solved.includes(lv) ? "on" + lv : ""}"></b>`).join("");
@@ -568,12 +568,12 @@
   function showEnd(scroll) {
     const st = current.state;
     const won = st.result === "won";
-    const messages = ["Perfect! Not a single slip! 🌟", "Brilliant! 🎉", "Great job! 🎈", "Phew, you did it! 😅", "Down to the wire! 💪"];
-    els.endTitle.textContent = won ? messages[Math.min(st.mistakes, 4)] : "So close!";
+    const messages = [["Perfect! Not a single slip!", "star"], ["Brilliant!", "party"], ["Great job!", "balloon"], ["Phew, you did it!", "heart"], ["Down to the wire!", "sparkle"]].map(([m, i]) => m + " " + HOUSE_ICONS.svg(i));
+    els.endTitle.innerHTML = won ? messages[Math.min(st.mistakes, 4)] : "So close!";
     els.endText.textContent = won
       ? `You found all four groups with ${st.mistakes === 0 ? "no" : st.mistakes} mistake${st.mistakes === 1 ? "" : "s"}.`
       : "Out of hearts this time. Want another go?";
-    els.revealLabel.textContent = `✨ Puzzle #${current.index + 1} was called ✨`;
+    els.revealLabel.innerHTML = `${HOUSE_ICONS.svg("sparkle")} Puzzle #${current.index + 1} was called ${HOUSE_ICONS.svg("sparkle")}`;
     els.revealTitle.textContent = current.puzzle.title;
     els.reveal.classList.remove("unveil");
     void els.reveal.offsetWidth;
@@ -618,7 +618,7 @@
       try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
       ta.remove();
     }
-    if (ok) { els.share.textContent = "Copied! ✓"; toast("Copied! Paste it anywhere to share."); }
+    if (ok) { els.share.innerHTML = "Copied! " + HOUSE_ICONS.svg("check"); toast("Copied! Paste it anywhere to share."); }
     else toast("Couldn't copy, sorry!");
   }
 
