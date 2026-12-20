@@ -36,19 +36,28 @@ window.Sound = (function () {
     return ctx;
   }
 
-  // Phones pause (or "interrupt") audio when you leave the page, and sometimes it never comes back.
-  // So the context is marked stale when the page is hidden, and the next tap or key press resumes it,
-  // or builds a fresh one (with its master volume and the rest) if it is stale, interrupted or closed.
-  document.addEventListener("visibilitychange", () => { if (document.hidden && ctx) ctx.__stale = true; });
+  // Phones pause audio when you leave the page, and iPhones sometimes leave it "running" but silent.
+  // Audio may only (re)start inside a real tap or key press (touchend, click, keydown; pointerdown
+  // and swipes don't count), so once the page has been hidden or reshown, the next real tap builds a
+  // fresh audio context (with its master volume and the rest) and plays a silent blip to unlock it.
+  // A context made in the last second is only resumed, so touchend + click don't build two.
+  let audioStale = false;
+  document.addEventListener("visibilitychange", () => { audioStale = true; });
+  window.addEventListener("pageshow", () => { audioStale = true; });
+  const stuckAudio = (c) => !!c && (audioStale || c.state !== "running") && performance.now() - (c.__born || 0) > 1000;
+  function unlockBlip(c) {
+    c.__born = performance.now(); audioStale = false;
+    const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource();
+    s.buffer = b; s.connect(c.destination); s.start(0);
+  }
   function revive() {
     if (!on) return;
-    if (ctx && (ctx.__stale || ctx.state === "closed" || ctx.state === "interrupted")) {
-      try { ctx.close().catch(() => {}); } catch (e) { /* ignore */ }
-      ctx = null; master = null; noiseBuf = null;
-    }
-    ac();
+    if (ctx && !stuckAudio(ctx)) { audioStale = false; return; }
+    if (ctx) { try { ctx.close().catch(() => {}); } catch (e) { /* ignore */ } }
+    ctx = null; master = null; noiseBuf = null;
+    const c = ac(); if (c) unlockBlip(c);
   }
-  ["pointerdown", "touchend", "keydown"].forEach((ev) => document.addEventListener(ev, revive, { capture: true, passive: true }));
+  ["touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, revive, { capture: true, passive: true }));
   const jitter = (amt) => 1 + (Math.random() * 2 - 1) * amt;
 
   function env(g, t, vol, attack, dur) {
