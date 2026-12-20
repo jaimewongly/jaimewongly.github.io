@@ -122,7 +122,7 @@
   }
 
   // ---------------- drawing the board ----------------
-  const look = () => ({ set: S.settings.set, faces: S.settings.faces });
+  const look = () => ({});   // one piece set now (Classic); kept so the call sites stay simple
   const pieceSvg = (p) => Art.piece(TYPE[C.typeOf(p)], C.colourOf(p) ? 'b' : 'w', look());
   const sqAt = (r, f) => (G.you ? ((r) << 4) | (7 - f) : ((7 - r) << 4) | f);   // screen row/col -> square
   function render() {
@@ -467,15 +467,12 @@
   }
   bindSwitch('optSound', 'sound', () => SND.set(S.settings.sound));
   bindSwitch('optHints', 'hints'); bindSwitch('optCoords', 'coords');
-  bindSwitch('optFaces', 'faces', () => { $('howPiece').innerHTML = Art.piece('n', 'w', look()); drawSettings(); });
   function applyBoard() { const b = BOARDS[S.settings.board] || BOARDS.wood, R = document.documentElement.style; R.setProperty('--light', b.light); R.setProperty('--dark', b.dark); R.setProperty('--last', b.last); }
   function drawSettings() {
-    $('optSound').checked = S.settings.sound; $('optHints').checked = S.settings.hints; $('optCoords').checked = S.settings.coords; $('optFaces').checked = S.settings.faces;
+    $('optSound').checked = S.settings.sound; $('optHints').checked = S.settings.hints; $('optCoords').checked = S.settings.coords;
     $('optBoard').innerHTML = Object.entries(BOARDS).map(([k, b]) => `<button role="radio" aria-checked="${S.settings.board === k}" data-k="${k}"><span class="mini"><i style="background:${b.light}"></i><i style="background:${b.dark}"></i><i style="background:${b.dark}"></i><i style="background:${b.light}"></i></span>${b.label}</button>`).join('');
-    $('optSet').innerHTML = Object.entries(Art.SETS).map(([k, s]) => `<button role="radio" aria-checked="${S.settings.set === k}" data-k="${k}"><span class="pcs">${Art.piece('q', 'w', { set: k, faces: S.settings.faces })}${Art.piece('q', 'b', { set: k, faces: S.settings.faces })}</span>${s.label.replace(' & ', ' &amp; ')}</button>`).join('');
   }
   $('optBoard').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; S.settings.board = b.dataset.k; save(); applyBoard(); drawSettings(); });
-  $('optSet').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; S.settings.set = b.dataset.k; save(); drawSettings(); if (G && !$('game').hidden) render(); });
 
   // ---------------- toasts, sizing, start ----------------
   let toastT = 0;
@@ -493,7 +490,7 @@
   fit(); applyBoard(); SND.set(S.settings.sound);
   $('orn').innerHTML = Art.ornament();
   // the tab icon: the little knight
-  $('favicon').href = 'data:image/svg+xml,' + encodeURIComponent(Art.piece('n', 'w', { set: 'cocoa' }));
+  $('favicon').href = 'data:image/svg+xml,' + encodeURIComponent(Art.piece('n', 'w'));
   drawMenu();
   if (!S.seenHow) $('how').hidden = false;
   window.__cp = { get G() { return G; }, S, startGame, play, PALS };   // for testing

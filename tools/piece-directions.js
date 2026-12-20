@@ -189,7 +189,75 @@
     }
   }
 
+  // ======== ROUND 4 (Jaime: Classic is the best set, but no yellow or pink details) ========
+  // Plain two-tone: every detail is the piece's own colour, a shade darker (cream side) or lighter (cocoa side).
+  // The cocoa is a step deeper than round 3 so it stands clear of the warm-wood board's dark squares.
+  const PLAIN = {
+    w: { f: '#fffaf2', d: '#ecd8c0', t: '#e2c9ad' },   // t = the detail tone
+    b: { f: '#94603f', d: '#774a30', t: '#b98a66' },
+  };
+  const QPEARLS = [[30, 27], [40, 32], [50, 34], [60, 32], [70, 27]];
+  const KBAND = 'M33,28 C35,19 42,15 50,15 C58,15 65,19 67,28 C60,25 55,24 50,24 C45,24 40,25 33,28 Z';
+  function plainParts(t, S, parts) {
+    const body = sil(parts[t], S.f);
+    if (t === 'p') return body + `<path d="${COLLAR}" fill="${S.d}"/>`;
+    if (t === 'r') return body + `<path d="${COLLAR}" fill="${S.d}"/><path d="M34,47 H66" stroke="${S.d}" stroke-width="4"/><path d="M45,76 V67 C45,63 55,63 55,67 V76 Z" fill="${S.d}"/><rect x="47.5" y="52" width="5" height="8" rx="2.5" fill="${S.d}"/>`;
+    if (t === 'b') return body + `<path d="${COLLAR}" fill="${S.d}"/><path d="${disc(59, 15)}" fill="${S.d}"/>` + line('M57,24 L46,37', O, 3.6);
+    if (t === 'q') return body + `<path d="${COLLAR}" fill="${S.d}"/><path d="${disc(55, 18)}" fill="${S.d}"/>` + QPEARLS.map(([x, y]) => dot(x, y, 4.2, S.t)).join('');
+    if (t === 'k') return body + `<path d="${COLLAR}" fill="${S.d}"/><path d="${disc(53, 18)}" fill="${S.d}"/><path d="${KBAND}" fill="${S.t}"/>` + line('M33,28 C40,25 45,24 50,24 C55,24 60,25 67,28', O, 2.4) +
+      `<path d="M50,16.5 L52.6,19.8 L50,23 L47.4,19.8 Z" fill="${S.f}" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>`;
+    if (t === 'n') return body + `<path d="${COLLAR}" fill="${S.d}"/>` + knightDetails(S, S.t);
+  }
+  // A · Classic, plain
+  function plain(t, side) {
+    const S = PLAIN[side], o = plainParts(t, S, C);
+    return svg(t === 'p' ? scaleFromFoot(0.88, o) : o);
+  }
+  // B · Classic with the lion king, in the same two tones (mane = darker/lighter tone, crown and cross = body colour)
+  function lionPlain(side) {
+    const S = PLAIN[side];
+    let mane = ''; const cx = 50, cy = 41, n = 12;
+    for (let i = 0; i <= n; i++) {
+      const a = (i / n) * Math.PI * 2, r = 17, P = [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+      if (!i) { mane = `M${P[0].toFixed(1)},${P[1].toFixed(1)}`; continue; }
+      const am = ((i - 0.5) / n) * Math.PI * 2, R = 21.5;
+      mane += ` Q${(cx + R * Math.cos(am)).toFixed(1)},${(cy + R * Math.sin(am)).toFixed(1)} ${P[0].toFixed(1)},${P[1].toFixed(1)}`;
+    }
+    const maneC = side === 'w' ? S.t : S.d, faceC = side === 'w' ? S.f : S.t;
+    let o = sil([BASE, COLLAR], S.f) + `<path d="${COLLAR}" fill="${S.d}"/>`;
+    o += sil([stem(57, 6, 14), disc(59, 18)], S.f) + `<path d="${disc(59, 18)}" fill="${S.d}"/>`;
+    o += sil([mane + 'Z'], maneC, 8);
+    o += `<path d="M43,22 V12 L46.5,15.5 L50,10 L53.5,15.5 L57,12 V22 Z" fill="${S.f}" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>`;
+    o += `<path d="M48.6,2 H51.4 V4.6 H54 V7.4 H51.4 V10.5 H48.6 V7.4 H46 V4.6 H48.6 Z" fill="${S.f}" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>`;
+    o += sil([circ(50, 42, 12.5)], faceC, 7);
+    o += `<ellipse cx="44.5" cy="41" rx="2.1" ry="2.5" fill="${O}"/><ellipse cx="55.5" cy="41" rx="2.1" ry="2.5" fill="${O}"/>`;
+    o += `<ellipse cx="50" cy="47.6" rx="5.4" ry="3.6" fill="${side === 'w' ? S.d : S.f}" fill-opacity="${side === 'w' ? 1 : 0.45}"/>`;
+    o += `<path d="M47.8,45.4 L52.2,45.4 L50,47.6 Z" fill="${O}" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/>`;
+    o += line('M50,47.6 C49.6,49.6 47.6,50 46.6,49.2 M50,47.6 C50.4,49.6 52.4,50 53.4,49.2', O, 1.4);
+    return svg(o);
+  }
+  function lion(t, side) { return t === 'k' ? lionPlain(side) : plain(t, side); }
+  // C · Soft Staunton: the same set made rounder and chubbier, with bigger heads, rounded crenels, a round mitre
+  // and a ball-tipped crown, drawn a little wider and lower with a thicker, softer outline.
+  const CS = {
+    p: [BASE, COLLAR, stem(58, 6, 13), disc(59, 17), circ(50, 39, 17)],
+    r: [BASE, COLLAR, 'M30,76 C31,64 33,54 35,46 H65 C67,54 69,64 70,76 Z', 'M28,47 V27 C28,20 39,20 39,27 V30 H44 V27 C44,20 56,20 56,27 V30 H61 V27 C61,20 72,20 72,27 V47 Z'],
+    b: [BASE, COLLAR, stem(60, 6, 12), disc(61, 16), 'M50,16 C63,22 70,34 68,45 C66,54 59,58 50,58 C41,58 34,54 32,45 C30,34 37,22 50,16 Z', circ(50, 11, 6)],
+    q: [BASE, COLLAR, stem(55, 7, 15), disc(57, 19), 'M34,54 C31,46 29,38 29,29 C37,33 44,35 50,35 C56,35 63,33 71,29 C71,38 69,46 66,54 Z', circ(50, 22, 7.5)],
+    k: [BASE, COLLAR, stem(53, 7, 15), disc(55, 19), 'M35,52 C33,44 32,36 32,28 C40,31 45,32 50,32 C55,32 60,31 68,28 C68,36 67,44 65,52 Z', 'M33,28 C35,19 42,15 50,15 C58,15 65,19 67,28 C60,25 55,24 50,24 C45,24 40,25 33,28 Z', 'M47,2 C47,1 48,0.5 50,0.5 C52,0.5 53,1 53,2 V5 H56 C57.5,5 58,6 58,8 C58,10 57.5,11 56,11 H53 V16 H47 V11 H44 C42.5,11 42,10 42,8 C42,6 42.5,5 44,5 H47 Z'],
+    n: C.n,
+  };
+  function soft(t, side) {
+    const S = PLAIN[side];
+    let o = plainParts(t, S, CS).replace(/stroke-width="9"/g, 'stroke-width="10.5"');
+    if (t === 'p') o = o.replace(/<path d="M40,32[^>]*>/, '');
+    return svg(`<g transform="translate(50,94) scale(1.06,0.95) translate(-50,-94)">${t === 'p' ? scaleFromFoot(0.9, o) : o}</g>`);
+  }
+
   window.Directions = {
+    plain: { label: 'A · Classic, plain', note: 'Round-3 Classic with no yellow or pink. Crown band, cross jewel and queen pearls are the piece\'s own colour, one tone darker on cream and lighter on cocoa. Cocoa is a step deeper for the wood board.', piece: plain },
+    lion: { label: 'B · Classic with the lion king', note: 'The plain set, with the lion as the king, in the same two tones: mane in the detail tone, crown and cross in the body colour, a tiny muzzle and dot eyes. No pink or gold.', piece: lion },
+    soft: { label: 'C · Soft Staunton', note: 'The plain set made rounder: chubbier and a little lower, bigger heads, rounded crenels, a fuller mitre and ball-tipped crown, and a thicker, softer outline.', piece: soft },
     classic: { label: '1 · Classic shapes', note: 'Chunky Staunton silhouettes, no faces. Cute from shape and small details: gold crown and pink jewel, the bishop\'s slit, crenels and a little door.', piece: classic },
     ornament: { label: '2 · Little touches', note: 'The classic shapes, each with one tiny ornament: a bow on the pawn, a flag on the rook, a flower on the bishop and knight, a heart on the queen, a bow on the king.', piece: ornament },
     toy: { label: '3 · Wooden toys', note: 'Rounded geometric blocks with painted stripes, like a cosy wooden toy set. Birch and pink/mint vs walnut and butter/sky.', piece: toy },

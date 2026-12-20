@@ -1,7 +1,7 @@
 /* Chess Pals: ALL the art lives here (pieces, opponents, ornament), as inline SVG strings, so any of it can be
    swapped later without touching the game. House style: flat fills, one warm-brown outline (#7a4e32),
    dot eyes, pink cheeks, no gradients or gloss.
-   Pieces:    Art.piece(type, side, look)  type 'p','n','b','r','q','k'; side 'w' | 'b'; look = { set, faces }
+   Pieces:    Art.piece(type, side)        type 'p','n','b','r','q','k'; side 'w' | 'b'
    Opponents: Art.pal(name, pose)          name 'horse' | 'alligator' | 'lion'; pose 'idle' | 'tada' | 'think' | 'sad'
               Art.palHead(name, pose)      the same, cropped to the head (for small portraits)
    Ornament:  Art.ornament()               the little piece that sits on the title plate */
@@ -12,63 +12,50 @@
   const id = (p) => 'cp' + p + (++uid);
 
   /* ======================================================================================
-     PIECES: drawn in a 100x100 box, standing on y = 93. Every part is a silhouette path; the
-     outline is the house method (all parts stroked brown at double width, then all filled), so
-     touching parts read as one shape with one outline.
+     PIECES: "Classic, plain" (Jaime's pick, 2026-12-20). Chunky Staunton silhouettes with no faces, cute
+     through shape alone. Every detail is the piece's own colour: one tone darker on the cream side and
+     one lighter on the cocoa side (no yellow, no pink). Drawn in a 100x100 box standing on y = 94.
+     Outline is the house method: all parts stroked brown at double width, then all filled, so touching
+     parts read as one shape with one outline.
      ====================================================================================== */
   const SETS = {
-    // name: [white side, black side]; each side: fill, accent (crowns, mane), detail (mitre slit, crenel shadow)
-    cocoa: { label: 'Cream & Cocoa', w: { fill: '#fffaf2', acc: '#ffd166', det: '#f1dcc4' }, b: { fill: '#b07a5a', acc: '#ffd166', det: '#94603f' } },
-    charcoal: { label: 'Cream & Charcoal', w: { fill: '#fffaf2', acc: '#ffd166', det: '#f1dcc4' }, b: { fill: '#8a8592', acc: '#ffd166', det: '#706a7a' } },
-    berry: { label: 'Strawberry & Blueberry', w: { fill: '#ffd6e2', acc: '#ffd166', det: '#ffb3c8' }, b: { fill: '#8fa6e8', acc: '#ffd166', det: '#7088d4' } },
+    // f = body, d = collar and disc, t = detail tone (crown band, pearls, jewel, mane)
+    classic: { label: 'Classic', w: { f: '#fffaf2', d: '#ecd8c0', t: '#e2c9ad' }, b: { f: '#94603f', d: '#774a30', t: '#b98a66' } },
   };
-  const BASE = 'M22,87 C22,81 26,79 31,79 H69 C74,79 78,81 78,87 C78,92 75,94 71,94 H29 C25,94 22,92 22,87 Z';
+  const circ = (x, y, r) => `M${x - r},${y} a${r},${r} 0 1,0 ${2 * r},0 a${r},${r} 0 1,0 ${-2 * r},0 Z`;
+  const BASE = 'M18,87 C18,81 22,79 28,79 H72 C78,79 82,81 82,87 C82,92 79,94 74,94 H26 C21,94 18,92 18,87 Z';
+  const COLLAR = 'M27,80 C27,74 37,72 50,72 C63,72 73,74 73,80 Z';
+  const disc = (y, hw) => `M${50 - hw},${y} C${50 - hw},${y - 4} ${50 - hw * 0.5},${y - 6} 50,${y - 6} C${50 + hw * 0.5},${y - 6} ${50 + hw},${y - 4} ${50 + hw},${y} C${50 + hw},${y + 4} ${50 + hw * 0.5},${y + 5} 50,${y + 5} C${50 - hw * 0.5},${y + 5} ${50 - hw},${y + 4} ${50 - hw},${y} Z`;
+  const stem = (top, tw, bw) => `M${50 - bw},75 C${50 - bw + 2},${top + 10} ${50 - tw - 1},${top + 4} ${50 - tw},${top} H${50 + tw} C${50 + tw + 1},${top + 4} ${50 + bw - 2},${top + 10} ${50 + bw},75 Z`;
+  const KBAND = 'M33,28 C35,19 42,15 50,15 C58,15 65,19 67,28 C60,25 55,24 50,24 C45,24 40,25 33,28 Z';
   const PARTS = {
-    p: { parts: [BASE, 'M37,80 C39,68 42,61 45,57 H55 C58,61 61,68 63,80 Z', 'M33,58 C33,53 40,51 50,51 C60,51 67,53 67,58 C67,62 60,63 50,63 C40,63 33,62 33,58 Z', 'M50,22 C60,22 66,29 66,38 C66,47 59,53 50,53 C41,53 34,47 34,38 C34,29 40,22 50,22 Z'], face: [50, 39, 7.5] },
-    r: { parts: [BASE, 'M33,80 L36,46 H64 L67,80 Z', 'M29,47 V25 C29,23 30,22 32,22 H38 C40,22 41,23 41,25 V31 H45 V25 C45,23 46,22 48,22 H52 C54,22 55,23 55,25 V31 H59 V25 C59,23 60,22 62,22 H68 C70,22 71,23 71,25 V47 Z'], face: [50, 60, 9], det: '<path d="M37,47 H63" stroke="DET" stroke-width="3"/>' },
-    b: { parts: [BASE, 'M37,80 C39,69 42,62 44,58 H56 C58,62 61,69 63,80 Z', 'M34,59 C34,55 41,53 50,53 C59,53 66,55 66,59 C66,63 59,64 50,64 C41,64 34,63 34,59 Z', 'M50,15 C60,23 68,34 66,45 C64,53 58,56 50,56 C42,56 36,53 34,45 C32,34 40,23 50,15 Z', 'M50,4 C53,4 55,6 55,9 C55,12 53,14 50,14 C47,14 45,12 45,9 C45,6 47,4 50,4 Z'], face: [50, 43, 7], det: '<path d="M56,24 L47,35" stroke="DET" stroke-width="3.4" stroke-linecap="round"/>' },
-    // queen: a pink-pearl tiara sitting on her head
-    q: { parts: [BASE, 'M35,80 C38,67 41,59 43,54 H57 C59,59 62,67 65,80 Z', 'M32,56 C32,51 40,49 50,49 C60,49 68,51 68,56 C68,60 60,62 50,62 C40,62 32,60 32,56 Z', 'M50,22 C60,22 67,29 67,38 C67,47 60,52 50,52 C40,52 33,47 33,38 C33,29 40,22 50,22 Z'], face: [50, 41, 8],
-      crown: 'M35,30 L37,19 L44,25 L50,15 L56,25 L63,19 L65,30 C60,28 55,27 50,27 C45,27 40,28 35,30 Z', gems: [[37, 17], [50, 13], [63, 17]] },
-    // king: the tallest, a gold crown with a heart on top
-    k: { parts: [BASE, 'M34,80 C37,66 40,58 42,53 H58 C60,58 63,66 66,80 Z', 'M31,55 C31,50 40,48 50,48 C60,48 69,50 69,55 C69,59 60,61 50,61 C40,61 31,59 31,55 Z', 'M50,22 C61,22 68,29 68,38 C68,47 61,52 50,52 C39,52 32,47 32,38 C32,29 39,22 50,22 Z'], face: [50, 41, 8],
-      crown: 'M33,31 L32,14 L42,21 L50,11 L58,21 L68,14 L67,31 C62,29 56,28 50,28 C44,28 38,29 33,31 Z', heart: [50, 6] },
-    // the knight: a chibi pony's head and neck, facing left
-    n: { parts: [BASE, 'M34,80 C33,68 37,58 43,52 C37,51 31,50 26,46 C21,42 22,35 27,31 C32,25 38,20 46,17 L47,8 C47,6 49,5 51,6 L57,14 C68,17 73,28 72,42 C71,56 68,68 67,80 Z', 'M53,15 L57,4 C58,2 60,3 60,5 L61,16 Z'], face: null },
+    p: [BASE, COLLAR, stem(56, 5, 12), disc(57, 16), circ(50, 38, 15)],
+    r: [BASE, COLLAR, 'M31,76 L34,46 H66 L69,76 Z', 'M28,47 V23 Q28,21 30,21 H37 Q39,21 39,23 V29 H45 V23 Q45,21 47,21 H53 Q55,21 55,23 V29 H61 V23 Q61,21 63,21 H70 Q72,21 72,23 V47 Z'],
+    b: [BASE, COLLAR, stem(58, 5, 11), disc(59, 15), 'M50,15 C61,23 68,34 66,45 C64,53 58,56 50,56 C42,56 36,53 34,45 C32,34 39,23 50,15 Z', circ(50, 10, 5)],
+    q: [BASE, COLLAR, stem(53, 6, 14), disc(55, 18), 'M33,52 L29,28 C37,32 44,34 50,34 C56,34 63,32 71,28 L67,52 Z', circ(50, 21, 6.5)],
+    k: [BASE, COLLAR, stem(51, 6, 14), disc(53, 18), 'M34,50 L32,27 C40,30 45,31 50,31 C55,31 60,30 68,27 L66,50 Z', KBAND, 'M46.5,1 H53.5 V5 H57.5 V11 H53.5 V16 H46.5 V11 H42.5 V5 H46.5 Z'],
+    n: [BASE, COLLAR, 'M32,76 C31,66 34,59 40,53 C34,53 27,52 23,48 C18,44 19,37 24,33 C29,27 36,22 44,19 L46,9 C46,7 48,6 50,7 L56,15 C68,18 74,29 73,43 C72,57 69,68 68,76 Z'],
   };
-  const heart = (x, y, s, fill) => `<path d="M${x},${y + 4 * s} C${x - 7 * s},${y - 1 * s} ${x - 5 * s},${y - 7 * s} ${x},${y - 3.6 * s} C${x + 5 * s},${y - 7 * s} ${x + 7 * s},${y - 1 * s} ${x},${y + 4 * s} Z" fill="${fill}" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>`;
+  const line = (d, w = 3.4) => `<path d="${d}" fill="none" stroke="${O}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 
-  function piece(type, side = 'w', look = {}) {
-    const L = Object.assign({ set: 'cocoa', faces: true }, look);
-    const S = (SETS[L.set] || SETS.cocoa)[side === 'b' ? 'b' : 'w'];
-    const P = PARTS[type];
-    let o = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" class="pc">`;
-    o += `<ellipse cx="50" cy="95" rx="30" ry="3.6" fill="#000" opacity=".1"/>`;
-    // pawns stand a little shorter than everyone else
-    const sc = type === 'p' ? ' transform="translate(50,94) scale(0.88) translate(-50,-94)"' : '';
-    o += `<g${sc}>`;
-    o += `<g stroke="${O}" stroke-width="9" stroke-linejoin="round" fill="${O}">` + P.parts.map((d) => `<path d="${d}"/>`).join('') + `</g>`;
-    o += `<g fill="${S.fill}">` + P.parts.map((d) => `<path d="${d}"/>`).join('') + `</g>`;
-    // crowns sit on top of the head
-    if (P.crown) o += `<path d="${P.crown}" fill="${type === 'q' ? '#ffe7a8' : S.acc}" stroke="${O}" stroke-width="4.2" stroke-linejoin="round"/>`;
-    if (P.det) o += P.det.replace(/DET/g, S.det);
-    if (type === 'q') o += P.gems.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.2" fill="#ff8fb8" stroke="${O}" stroke-width="2.6"/>`).join('');
-    if (type === 'k') o += heart(P.heart[0], P.heart[1], 1.15, '#ff8fb8');
+  function piece(type, side = 'w') {
+    const S = SETS.classic[side === 'b' ? 'b' : 'w'], P = PARTS[type];
+    let o = `<g stroke="${O}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" fill="${O}">` + P.map((d) => `<path d="${d}"/>`).join('') + `</g>`;
+    o += `<g fill="${S.f}">` + P.map((d) => `<path d="${d}"/>`).join('') + `</g>`;
+    o += `<path d="${COLLAR}" fill="${S.d}"/>`;
+    if (type === 'r') o += `<path d="M34,47 H66" stroke="${S.d}" stroke-width="4"/><path d="M45,76 V67 C45,63 55,63 55,67 V76 Z" fill="${S.d}"/><rect x="47.5" y="52" width="5" height="8" rx="2.5" fill="${S.d}"/>`;
+    if (type === 'b') o += `<path d="${disc(59, 15)}" fill="${S.d}"/>` + line('M57,24 L46,37', 3.6);
+    if (type === 'q') o += `<path d="${disc(55, 18)}" fill="${S.d}"/>` + [[30, 27], [40, 32], [50, 34], [60, 32], [70, 27]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.2" fill="${S.t}" stroke="${O}" stroke-width="2.6"/>`).join('');
+    if (type === 'k') o += `<path d="${disc(53, 18)}" fill="${S.d}"/><path d="${KBAND}" fill="${S.t}"/>` + line('M33,28 C40,25 45,24 50,24 C55,24 60,25 67,28', 2.4) +
+      `<path d="M50,16.5 L52.6,19.8 L50,23 L47.4,19.8 Z" fill="${S.f}" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>`;
     if (type === 'n') {
-      // mane down the back of the neck, ear inside, muzzle
-      o += `<path d="M58,17 C66,22 69,32 68,44 C67,56 65,68 64,79 L59,79 C60,66 62,54 62,44 C62,32 60,24 54,19 Z" fill="${S.acc === '#ffd166' ? (side === 'b' ? '#7d5340' : '#ffb3c8') : S.acc}"/>`;
-      o += `<path d="M49,9 L53,14 L49,15 Z" fill="#ffb8c8"/>`;
-      o += `<path d="M27,31 C24,35 23,40 27,44 C30,47 35,48 39,47 C36,42 33,36 27,31 Z" fill="${S.det}"/>`;
-      if (L.faces) o += `<ellipse cx="45" cy="29" rx="2.9" ry="3.3" fill="${O}"/><ellipse cx="40" cy="38" rx="4.2" ry="2.5" fill="${CH}"/>`;
-      else o += `<ellipse cx="45" cy="29" rx="2.6" ry="2.9" fill="${O}"/>`;
-      o += `<circle cx="28" cy="38" r="1.8" fill="${O}"/>`;
-    } else if (L.faces && P.face) {
-      const [x, y, dx] = P.face;
-      o += `<ellipse cx="${x - dx}" cy="${y}" rx="2.7" ry="3.1" fill="${O}"/><ellipse cx="${x + dx}" cy="${y}" rx="2.7" ry="3.1" fill="${O}"/>`;
-      o += `<ellipse cx="${x - dx - 5}" cy="${y + 6}" rx="4" ry="2.4" fill="${CH}"/><ellipse cx="${x + dx + 5}" cy="${y + 6}" rx="4" ry="2.4" fill="${CH}"/>`;
-      o += `<path d="M${x - 3},${y + 5} Q${x - 1.5},${y + 7.5} ${x},${y + 5} Q${x + 1.5},${y + 7.5} ${x + 3},${y + 5}" fill="none" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/>`;
+      o += `<path d="M59,17 C67,22 70,32 69,44 C68,56 66,67 65,75 L60,75 C61,64 63,54 63,44 C63,32 61,25 55,20 Z" fill="${S.t}"/>`;
+      o += `<path d="M24,33 C21,37 21,42 25,45 C28,48 33,48 37,47 C34,42 31,37 24,33 Z" fill="${S.d}"/><path d="M50,10 L54,15 L50,16 Z" fill="${S.d}"/>`;
+      o += `<circle cx="27" cy="39" r="1.7" fill="${O}"/><ellipse cx="45" cy="29" rx="2.6" ry="3" fill="${O}"/>`;
     }
-    return o + `</g></svg>`;
+    // pawns stand a little shorter than everyone else
+    if (type === 'p') o = `<g transform="translate(50,94) scale(0.88) translate(-50,-94)">${o}</g>`;
+    return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" class="pc"><ellipse cx="50" cy="95" rx="30" ry="3.6" fill="#000" opacity=".1"/>${o}</svg>`;
   }
 
   /* ======================================================================================
@@ -222,7 +209,7 @@
 
   function ornament() {
     // a tiny knight that sits on the title plate's corner
-    return piece('n', 'w', { set: 'cocoa', faces: true });
+    return piece('n', 'w');
   }
 
   window.Art = { piece, pal, palHead, ornament, SETS, O };
