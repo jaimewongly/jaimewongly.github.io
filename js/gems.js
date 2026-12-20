@@ -139,6 +139,20 @@ window.GEMS = (function () {
     return f + seams(planes.map((x) => x[0]).concat([[L, R]]), t);
   }
 
+  // v2.1 "simple" cut (Jaime: v2 had too many facet lines): just a lit side, a shaded side and a big
+  // flat table, with a single seam round the table. Same shapes and colours as v2.
+  function simpleCut(s, t, o) {
+    const G = s.pts, n = G.length, c = s.c;
+    let f = "";
+    for (let i = 0; i < n; i++) {
+      const tri = [c, G[i], G[(i + 1) % n]], v = lit(tri, c);
+      if (v > 0.25) f += poly(tri, t[1]); else if (v < -0.3) f += poly(tri, t[3]);
+    }
+    const T = scaleAbout(G, c, (o && o.table) || 0.56, -0.4);
+    f += poly(T, mix(t[0], t[1], 0.55)); // a softly lighter table that keeps the gem's own colour
+    return f + seams([T], t);
+  }
+
   function brilliantCut(s, t, o) {
     const n = s.pts.length, c = s.c, ts = o.table || 0.5, ss = o.star || 0.74;
     const G = s.pts, T = scaleAbout(G, c, ts, -0.4);
@@ -214,6 +228,7 @@ window.GEMS = (function () {
     // purple trillion, pink heart, orange hexagon
     classic: { blue: ["brilliant", "b"], red: ["princess", "b"], green: ["emerald8", "s"], yellow: ["pear12", "b"], purple: ["trillion3", "b"], pink: ["heart12", "b"], orange: ["hexagon6", "s"] },
     // Royal: the blue brilliant stays; the others take the other classic cuts
+    v21: { blue: ["diamond", "d"], red: ["square12", "p"], green: ["octagon8", "p"], yellow: ["rhombus4", "p"], purple: ["trillion3", "p"], pink: ["round16", "p"], orange: ["hexagon6", "p"] },
     v2: { blue: ["diamond", "d"], red: ["square12", "s"], green: ["octagon8", "s"], yellow: ["rhombus4", "b"], purple: ["trillion3", "b"], pink: ["round16", "b"], orange: ["hexagon6", "s"] },
     royal: { blue: ["brilliant", "b"], red: ["cushion12", "b"], green: ["emerald8", "s"], yellow: ["marquise12", "b"], purple: ["trillion3", "s"], pink: ["heart12", "b"], orange: ["oval12", "b"] },
   };
@@ -243,7 +258,7 @@ window.GEMS = (function () {
   function cutGem(kind, cuts, tones, id) {
     const [shapeName, pattern] = cuts[kind], s = SHAPES[shapeName], t = tones[kind];
     const clip = `cg-${id}-${kind}`;
-    const facets = pattern === "d" ? diamondCut(s, t) : pattern === "b" ? brilliantCut(s, t, ({ brilliant: { table: 0.5, star: 0.76 }, princess: { table: 0.42, star: 0.62 }, trillion3: { table: 0.4, star: 0.55 }, rhombus4: { table: 0.42, star: 0.62 }, round16: { table: 0.5, star: 0.76 }, heart12: { table: 0.5, star: 0.76 } })[shapeName] || {})
+    const facets = pattern === "d" ? diamondCut(s, t) : pattern === "p" ? simpleCut(s, t, { table: shapeName === "trillion3" ? 0.44 : shapeName === "rhombus4" ? 0.48 : 0.52 }) : pattern === "b" ? brilliantCut(s, t, ({ brilliant: { table: 0.5, star: 0.76 }, princess: { table: 0.42, star: 0.62 }, trillion3: { table: 0.4, star: 0.55 }, rhombus4: { table: 0.42, star: 0.62 }, round16: { table: 0.5, star: 0.76 }, heart12: { table: 0.5, star: 0.76 } })[shapeName] || {})
       : stepCut(s, t, shapeName === "trillion3" ? { rings: [1, 0.7, 0.42], bar: false } : { rings: [1, 0.84, 0.68, 0.52] });
     return `<defs><clipPath id="${clip}"><path d="${outlinePath(s)}"/></clipPath></defs>` +
       `<path d="${outlinePath(s)}" fill="${t[2]}"/>` +
@@ -271,6 +286,7 @@ window.GEMS = (function () {
   const SETS = {
     classic: { name: "Brilliant", blurb: "Classic cuts in bright jewel colours", draw: (k) => cutGem(k, CUTS.classic, JEWEL, "br") },
     v2:      { name: "Brilliant v2", blurb: "Classic diamond, rhombus, octagon and a clear round gem", draw: (k) => cutGem(k, CUTS.v2, JEWEL2, "b2") },
+    v21:     { name: "Brilliant v2.1", blurb: "The v2 shapes with far fewer lines: a lit side, a shaded side and one table", draw: (k) => cutGem(k, CUTS.v21, JEWEL2, "b21") },
     pastel:  { name: "Pastel", blurb: "The same classic cuts in soft pastels", draw: (k) => cutGem(k, CUTS.classic, PASTEL, "pa") },
     royal:   { name: "Royal", blurb: "Cushion, marquise and oval cuts in deep jewel tones", draw: (k) => cutGem(k, CUTS.royal, ROYAL, "ro") },
     faces:   { name: "Gem buddies", blurb: "Cute house-style gems with little faces", draw: (k) => face(k) },
