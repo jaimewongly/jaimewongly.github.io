@@ -24,19 +24,38 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 #heroTumble { position: absolute; left: 50%; bottom: -6px; width: 118px; height: 136px; transform: translateX(-50%); }
 #heroTumble svg, .mascot svg, .ovMascot svg { width: 100%; height: 100%; display: block; }
 .welcome { text-align: center; font-size: 16.5px; line-height: 1.35; color: var(--soft); margin: 10px 4px 12px; }
-.modes { display: flex; gap: 10px; }
-.mode { flex: 1; text-align: left; background: var(--card); border: 3px solid var(--o); border-radius: 18px; box-shadow: 0 4px 0 var(--o); padding: 10px 12px; }
-.mode b { display: block; font-size: 19px; font-weight: 600; }
-.mode span { font-size: 13.5px; color: var(--soft); }
-.mode.on { background: #ffe9f0; }
-.pick { background: var(--card); border: 3px solid var(--o); border-radius: 18px; padding: 10px; margin-top: 10px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
-.seg { display: flex; border: 2.5px solid var(--o); border-radius: 99px; overflow: hidden; width: 100%; }
-.seg button { flex: 1; border: 0; background: transparent; padding: 7px 4px; font-size: 15.5px; font-weight: 500; }
-.seg button + button { border-left: 2px solid var(--o); }
-.seg button.on { background: var(--pink); color: #fff; font-weight: 600; }
+.ask { font-size: 15px; font-weight: 600; color: var(--soft); margin: 2px 2px 6px; }
+.modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mode { position: relative; text-align: left; background: var(--card); border: 3px solid var(--o); border-radius: 16px; box-shadow: 0 4px 0 var(--o); padding: 8px 8px 7px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mode b { display: block; font-size: 15px; font-weight: 600; line-height: 1.15; }
+.mode b i { font-style: normal; display: block; font-size: 18px; line-height: 1.1; margin-bottom: 2px; }
+.mode span { font-size: 12px; line-height: 1.2; color: var(--soft); }
+.mode em { font-style: normal; font-size: 11.5px; font-weight: 600; color: var(--ink); margin-top: auto; padding-top: 3px; }
+.mode.on { background: var(--pink); color: #fff; }
+.mode.on span, .mode.on em { color: #fff; }
+.mode.on::after { content: "✓"; position: absolute; top: -8px; right: -7px; width: 22px; height: 22px; border-radius: 50%; background: #fff; color: #e0577f; border: 2.5px solid var(--o); font-size: 13px; font-weight: 700; line-height: 18px; text-align: center; }
+.mode:focus-visible, .pills button:focus-visible, .lv:focus-visible, .btn:focus-visible { outline: 3px solid #5aa9e6; outline-offset: 2px; }
+.opts { margin-top: 12px; display: flex; flex-direction: column; gap: 7px; }
+.opts[hidden], .pbody[hidden], #levels[hidden], .btn[hidden] { display: none !important; }
+.optrow { display: flex; align-items: center; gap: 8px; }
+.ol { width: 72px; flex: none; font-size: 13.5px; font-weight: 600; color: var(--soft); }
+.pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.pills button { background: var(--card); border: 2.5px solid var(--o); border-radius: 99px; padding: 4px 13px; font-size: 15px; font-weight: 500; }
+.pills button.on { background: var(--pink); color: #fff; font-weight: 600; }
+.panel { margin-top: 12px; background: var(--card); border: 3px solid var(--o); border-radius: 20px; box-shadow: 0 4px 0 var(--o); padding: 10px 12px 14px; }
+.phead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 19px; font-weight: 600; margin: 0 2px 10px; }
+.phead small { font-size: 13.5px; font-weight: 500; color: var(--soft); }
+.pbody { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stats.two { grid-template-columns: repeat(2, 1fr); }
+.stats div { border: 2.5px solid var(--o); border-radius: 14px; text-align: center; padding: 6px 4px; background: #fff; }
+.stats b { display: block; font-size: 20px; font-weight: 600; }
+.stats span { font-size: 12.5px; color: var(--soft); }
+.btn.wide { width: 100%; padding: 10px 16px; }
+.btn.ghost.wide { font-size: 16.5px; }
+.pnote { margin: 0; text-align: center; font-size: 13px; color: var(--soft); }
+.ddate { text-align: center; font-size: 17px; font-weight: 600; }
 .best { font-size: 13.5px; color: var(--soft); min-height: 1em; }
-.sec { font-size: 20px; margin: 16px 2px 8px; font-weight: 600; }
-.sec span { font-size: 14px; color: var(--soft); font-weight: 500; }
 #levels { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
 .lv { aspect-ratio: 1; border-radius: 14px; background: var(--card); border: 3px solid var(--o); box-shadow: 0 3px 0 var(--o); font-size: 17px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; position: relative; }
 .lv small { font-size: 10px; font-weight: 500; color: var(--soft); margin-top: -2px; }

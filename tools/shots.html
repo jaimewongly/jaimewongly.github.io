@@ -1,6 +1,6 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><title>Sock Drawer shots</title>
 <style>body{margin:0;background:#5a4636}iframe{border:0;display:block}</style></head><body>
-<!-- Renders one game state for screenshots: tools/shots.html?s=menu|how|play|oops|hint|win|big&w=390&h=844 -->
+<!-- Renders one game state for screenshots: tools/shots.html?s=menu|how|play|oops|hint|win|big&w=390&h=844 (menu also takes &mode=levels|daily|endless) -->
 <iframe id="f"></iframe>
 <script>
 const q = new URLSearchParams(location.search), s = q.get("s") || "menu";
@@ -12,6 +12,7 @@ function go() {
   const w = f.contentWindow, D = w.SD_DEBUG, $ = (id) => w.document.getElementById(id);
   w.localStorage.clear();
   if (s !== "how") for (let k = 0; k < 3; k++) $("howNext").click();
+  if (q.get("mode")) { const b = w.document.querySelector(`.mode[data-m="${q.get("mode")}"]`); if (b) b.click(); w.scrollTo(0, w.document.querySelector(".ask").offsetTop - 30); }
   const socksOf = (P) => P.sol.map((v, i) => v ? i : -1).filter((i) => i >= 0);
   if (s === "play" || s === "oops" || s === "hint" || s === "big") {
     s === "big" ? D.playLevel(26) : D.playLevel(5);

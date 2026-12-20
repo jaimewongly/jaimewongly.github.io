@@ -20,7 +20,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M12 6 C12 4 14 3 16 3 H26 C28 3 29 4 29 6 V21 C29 24 31 25 34 25.5 C37.5 26 39 29 39 31.5 C39 35.5 36 37.5 31.5 37.5 H18 C13.5 37.5 11 34.5 11 30 V6 Z' fill='%23ff8fb4' stroke='%237a4e32' stroke-width='2.4'/%3E%3Cpath d='M12 4 H29 V10 H12 Z' fill='%23fff' stroke='%237a4e32' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261221">
+<link rel="stylesheet" href="css/style.css?v=20261222">
 </head>
 <body>
 <div id="app">
@@ -33,18 +33,32 @@
     </header>
     <div class="hero"><svg class="line" id="heroLine" viewBox="0 0 390 80" preserveAspectRatio="none"></svg><div id="heroTumble"></div></div>
     <p class="welcome">Help Tumble the raccoon sort the laundry: <b>2 socks</b> in every drawer, each one right <b>next to its partner</b>, and pairs never <b>touching side by side</b>.</p>
-    <div class="modes">
-      <button class="mode" id="goDaily"><b>Daily sock</b><span id="dailyInfo">A new 8×8 puzzle every day</span></button>
-      <button class="mode" id="goEndless"><b>Endless basket</b><span>Fresh puzzles forever</span></button>
+    <div class="ask" id="askLbl">How do you want to play?</div>
+    <div class="modes" role="radiogroup" aria-labelledby="askLbl">
+      <button class="mode" role="radio" data-m="levels"><b><i aria-hidden="true">🧺</i> Laundry days</b><span>30 puzzles to sort</span><em id="statLevels"></em></button>
+      <button class="mode" role="radio" data-m="daily"><b><i aria-hidden="true">📅</i> Daily sock</b><span>New every day</span><em id="statDaily"></em></button>
+      <button class="mode" role="radio" data-m="endless"><b><i aria-hidden="true">∞</i> Endless basket</b><span>Never runs out</span><em id="statEndless"></em></button>
     </div>
-    <div class="pick" id="endlessPick" hidden>
-      <div class="seg" id="segSize"><button data-v="6">6×6</button><button data-v="8">8×8</button><button data-v="10">10×10</button></div>
-      <div class="seg" id="segTier"><button data-v="0">Gentle</button><button data-v="1">Tricky</button><button data-v="2">Tough</button></div>
-      <button class="btn" id="startEndless">Let's sort!</button>
-      <div class="best" id="endlessBest"></div>
+    <div class="opts" id="endlessOpts">
+      <div class="optrow"><span class="ol">Size</span><div class="pills" id="segSize"><button data-v="6">6×6</button><button data-v="8">8×8</button><button data-v="10">10×10</button></div></div>
+      <div class="optrow"><span class="ol">Difficulty</span><div class="pills" id="segTier"><button data-v="0">Gentle</button><button data-v="1">Tricky</button><button data-v="2">Tough</button></div></div>
     </div>
-    <h2 class="sec">Laundry days <span id="lvCount"></span></h2>
-    <div id="levels"></div>
+    <section class="panel" id="panel" aria-labelledby="panelTitle">
+      <h2 class="phead"><span id="panelTitle"></span><small id="panelNote"></small></h2>
+      <div id="levels" data-for="levels"></div>
+      <div class="pbody" data-for="endless">
+        <div class="stats"><div><b id="eSolved">0</b><span>solved</span></div><div><b id="eBest">–</b><span>best time</span></div><div><b id="eAvg">–</b><span>average</span></div></div>
+        <button class="btn wide" id="startEndless">Play a new puzzle</button>
+        <button class="btn ghost wide" id="carryEndless">Carry on with the one you started</button>
+        <p class="pnote">Every puzzle is brand new, with one answer you can reach by logic.</p>
+      </div>
+      <div class="pbody" data-for="daily">
+        <div class="ddate" id="dDate"></div>
+        <button class="btn wide" id="startDaily">Play today's puzzle</button>
+        <div class="stats two"><div><b id="dStreak">0</b><span>day streak</span></div><div><b id="dBest">–</b><span>best time</span></div></div>
+        <p class="pnote">Everyone gets the same 8×8 Tricky puzzle today.</p>
+      </div>
+    </section>
     <label class="opt"><input type="checkbox" id="optHl" checked> Show mix-ups in red</label>
   </section>
 
@@ -96,10 +110,10 @@
   <div class="ov" id="waitOv" hidden><div class="ovc"><div class="ovMascot spin" id="waitTumble"></div><h3>Folding fresh socks…</h3></div></div>
   <div id="toast"></div>
 </div>
-<script src="js/art.js?v=20261221"></script>
-<script src="js/norinori.js?v=20261221"></script>
-<script src="js/levels.js?v=20261221"></script>
-<script src="js/audio.js?v=20261221"></script>
-<script src="js/game.js?v=20261221"></script>
+<script src="js/art.js?v=20261222"></script>
+<script src="js/norinori.js?v=20261222"></script>
+<script src="js/levels.js?v=20261222"></script>
+<script src="js/audio.js?v=20261222"></script>
+<script src="js/game.js?v=20261222"></script>
 </body>
 </html>
