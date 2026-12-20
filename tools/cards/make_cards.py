@@ -51,6 +51,7 @@ SUBJECT = {
     "flying-pig-racers":     (232, 54, 968, 592),    # 760x720 capture of ?shot&round=5&steps=40, centred: mid-race, rainbow trail
     "snowfall-stars":        (380, 168, 824, 612),    # 8x8 Medium mid-play, 4 of 8 Puffy stars, corner frost (2026-12-20 polish)
     "yarn-paws":             (514, 52, 1126, 668),    # 6x6 Medium Endless, side-panel layout, tuxedo kitten happy with his Sky yarn
+    "teacup-cryptics":       (146, 82, 630, 622),    # puzzle 3 freshly started: clue bar + grid, a few scattered letters, no whole answer
 }
 COLOR = {  # each game's tile colour in arcade/js/games.js
     "sock-drawer": "#e6d2f3",
@@ -61,6 +62,7 @@ COLOR = {  # each game's tile colour in arcade/js/games.js
     "fours-company": "#d9c4f0", "moss-and-pip": "#c5e3a5", "music-shrine": "#f3b9a0",
     "lantern-festival": "#ffc4b0", "big-top-meadow": "#ffb8b0", "lets-go-fishing-remake": "#9fd8dc",
     "flying-pig-racers": "#ffc9d5", "yarn-paws": "#f6c8e0", "snowfall-stars": "#cfe4f7",
+    "teacup-cryptics": "#ffe6c4",
 }
 NAMES = {  # id: (arcade img name, portfolio images name)
     "sock-drawer": ("sock-drawer", "sockdrawer"),
@@ -86,6 +88,7 @@ NAMES = {  # id: (arcade img name, portfolio images name)
     "flying-pig-racers": ("flying-pig-racers", "flyingpigracersremake"),
     "yarn-paws": ("yarn-paws", "yarnpaws"),
     "snowfall-stars": ("snowfall-stars", "snowfallstars"),
+    "teacup-cryptics": ("teacup-cryptics", "teacupcryptics"),
 }
 
 # Portfolio-only cards (no arcade tile): the card's old picture, framed whole.
@@ -103,7 +106,7 @@ PORTFOLIO_ONLY = {
     "lets-go-fishing":      ("letsgofishing.jpg",       "#8fd0d8", "letsgofishing.jpg"),       # the lake
 }
 MASCOT = {"carrot-patch": "carrot-patch-bunny.png", "big-top-meadow": "big-top-meadow-bear.png",
-          "sock-drawer": "sock-drawer-tumble.png"}
+          "sock-drawer": "sock-drawer-tumble.png", "teacup-cryptics": "teacup-cryptics-hazel.png"}
 SCREEN_H = 0.86              # screen height as a share of the card height
 SCREEN_W = 0.90              # ...and the most width it may take
 

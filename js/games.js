@@ -33,6 +33,7 @@ window.ARCADE_ORDER = [
   "sunny-slice",
   "snack-snake",
   "cookie-rush",
+  "teacup-cryptics",
   "fours-company",
   "moss-and-pip",
   "music-shrine",
@@ -95,6 +96,16 @@ window.ARCADE_GAMES = [
       if (!d) return;
       const stars = s.vals(d.dayStars).reduce((a, b) => a + b, 0);
       return { stats: [stars && `★ ${stars}`, d.served && `${d.served} served`] };
+    },
+  },
+  {
+    id: "teacup-cryptics", name: "Teacup Cryptics", url: "/cryptic-crosswords/", img: "img/teacup-cryptics.jpg",
+    blurb: "Cosy cryptic crosswords. Every clue explains itself.", color: "#ffe6c4", tags: ["puzzle", "cozy"],
+    read(s) {
+      const all = s.vals(s.json("teacup-cryptics-progress-v1"));
+      const done = all.filter((p) => p && p.done).length;
+      const going = all.some((p) => p && !p.done && p.L && Object.keys(p.L).length);
+      return { stats: [done && `${done} solved`], cont: going };
     },
   },
   {
@@ -338,11 +349,6 @@ window.ARCADE_GAMES = [
     // the classic card game with cute cards; working name
     id: "spider-solitaire", name: "🃏 Spider Solitaire", url: "/spider-solitaire/", art: "cards",
     blurb: "Build pretty card runs from King to Ace.", color: "#d9e6f6", tags: ["puzzle", "cozy"], soon: true,
-  },
-  {
-    // working name: being built in the cryptic-crosswords repo, may be renamed
-    id: "cryptic-crossword", name: "✏️ Cryptic Crossword", url: "/cryptic-crosswords/", art: "crossword",
-    blurb: "Crack sneaky clues, one cosy grid at a time.", color: "#ffe6c4", tags: ["puzzle", "cozy"], soon: true,
   },
 ];
 
