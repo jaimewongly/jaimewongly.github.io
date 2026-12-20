@@ -167,133 +167,18 @@ window.ART = (() => {
     "pc popcorn");
 
   // ---------- Pip the seal, balancing a circus ball (mascot, 100-unit art) ----------
+  // Pip, now on the shared mascot body (js/mascots.js). Same calls as before:
+  // seal({ mood: "idle" | "happy", wave }) -> wave raises his flipper (the ta-da pose).
   const seal = (o = {}) => {
-    const mood = o.mood || "happy", hat = o.hat;
-    const ball = hat ? "" :
-      `<g class="ball">${g(`<circle cx="50" cy="-1" r="12" fill="${RED}"/>`, 3.4)}` +
-      `<path d="M38.6 -4.6 L61.4 -4.6 A12 12 0 0 1 61.4 2.6 L38.6 2.6 A12 12 0 0 1 38.6 -4.6Z" fill="${CREAM}"/>` +
-      g(`<circle cx="50" cy="-1" r="12" fill="none"/>`, 3.4) +
-      `<path d="M50 -4.6 L51.1 -2.2 L53.6 -1.9 L51.7 -0.2 L52.2 2.3 L50 1 L47.8 2.3 L48.3 -0.2 L46.4 -1.9 L48.9 -2.2Z" fill="${YELLOW}" stroke="${O}" stroke-width="1.2" stroke-linejoin="round" transform="translate(0 0.6)"/></g>`;
-    const topHat = !hat ? "" : g(
-      `<path d="M33 16 Q50 9 67 16 Q66 20 50 19 Q34 20 33 16Z" fill="#5a4a7a"/>` +
-      `<path d="M39 15.6 L40 -6 Q50 -9 60 -6 L61 15.6 Q50 18 39 15.6Z" fill="#5a4a7a"/>` +
-      `<path d="M39.6 9.2 Q50 11.6 60.4 9.2 L60.7 14.2 Q50 16.6 39.3 14.2Z" fill="${RED}"/>`, 3.4);
-    const eyes = mood === "happy"
-      ? g(`<path d="M35.6 37.6 Q39.4 32.6 43.2 37.6 M56.8 37.6 Q60.6 32.6 64.4 37.6" fill="none"/>`, 3.2)
-      : `<circle cx="39.6" cy="36.4" r="3.8" fill="${O}"/><circle cx="60.4" cy="36.4" r="3.8" fill="${O}"/><circle cx="40.8" cy="35" r="1.1" fill="#fff"/><circle cx="61.6" cy="35" r="1.1" fill="#fff"/>`;
-    return svg(
-      `<ellipse cx="50" cy="95" rx="26" ry="4" fill="#000" opacity=".08"/>` +
-      // one silhouette like the bear: flippers grow out of the body inside a single outline
-      union([
-        "M37 84 C30 88 24 94 28 96.4 C32 97.6 38 94 44 89Z", "M63 84 C70 88 76 94 72 96.4 C68 97.6 62 94 56 89Z",
-        "M50 14 C67 14 77 26 76 42 C75.4 52 71 57 72.6 67 C75 82 67 93 50 93 C33 93 25 82 27.4 67 C29 57 24.6 52 24 42 C23 26 33 14 50 14Z",
-        "M31 56 C21 60 16 68 19 71 C22 73.6 29 70 33 65Z",
-        // right flipper: resting, or raised in a wave
-        o.wave ? "M68 60 C75 53 81 43 83.6 35.6 C85 31.2 89.8 31.4 90.2 36 C90.8 43.4 83 56 71.6 66.4Z"
-               : "M69 56 C79 60 84 68 81 71 C78 73.6 71 70 67 65Z",
-      ], SEAL) +
-      `<ellipse cx="50" cy="73" rx="15" ry="16" fill="${SEAL_BELLY}"/>` +
-      `<ellipse cx="44.2" cy="47.6" rx="6.6" ry="5.4" fill="${SEAL_BELLY}"/><ellipse cx="55.8" cy="47.6" rx="6.6" ry="5.4" fill="${SEAL_BELLY}"/>` +
-      `<circle cx="41" cy="47" r="1" fill="${O}"/><circle cx="44" cy="50" r="1" fill="${O}"/><circle cx="59" cy="47" r="1" fill="${O}"/><circle cx="56" cy="50" r="1" fill="${O}"/>` +
-      `<path d="M45.6 42.6 Q50 40.6 54.4 42.6 Q53 46.4 50 46.8 Q47 46.4 45.6 42.6Z" fill="${O}"/>` +
-      `<ellipse cx="31.6" cy="46" rx="4.6" ry="2.8" fill="${BLUSH}"/><ellipse cx="68.4" cy="46" rx="4.6" ry="2.8" fill="${BLUSH}"/>` +
-      eyes + topHat + ball,
-      "pc seal " + mood, hat ? "0 -12 100 112" : "0 -15 100 115");
+    const mood = o.mood || "happy";
+    return MASCOTS.build(MASCOTS.A.seal, o.wave ? "tada" : "idle",
+      { mood: mood === "happy" ? "happy" : "idle", vb: "22 -6 156 257", attrs: `class="pc seal ${mood}" aria-hidden="true"` });
   };
 
-  // ---------- the clown bear, sitting with a paw on a striped ball (100-unit art) ----------
-  // One outline weight everywhere. Body, legs and arms are one silhouette: every fur shape is
-  // stroked first (double width), then all are filled on top, so the only outline is the outer edge.
-  const BEAR = "#d9a066", BEAR_IN = "#fbe3c4";
-  const BW = 3.4;
-  const union = (paths, fill, w = BW) =>
-    `<g stroke="${O}" stroke-width="${w * 2}" stroke-linejoin="round" stroke-linecap="round" fill="${O}">${paths.map(d => `<path d="${d}"/>`).join("")}</g>` +
-    `<g fill="${fill}">${paths.map(d => `<path d="${d}"/>`).join("")}</g>`;
-  const ruffPath = (cx, cy, rx, ry, k, bulge) => {
-    let d = "";
-    for (let i = 0; i <= k; i++) {
-      const t = (i / k) * Math.PI * 2, P = [cx + rx * Math.cos(t), cy + ry * Math.sin(t)];
-      if (!i) { d = `M${f(P[0])} ${f(P[1])}`; continue; }
-      const t0 = ((i - 1) / k) * Math.PI * 2, sp = (Math.PI * 2) / k, m1 = t0 + sp * 0.12, m2 = t0 + sp * 0.88;
-      d += ` C${f(cx + rx * bulge * Math.cos(m1))} ${f(cy + ry * bulge * Math.sin(m1))} ${f(cx + rx * bulge * Math.cos(m2))} ${f(cy + ry * bulge * Math.sin(m2))} ${f(P[0])} ${f(P[1])}`;
-    }
-    return d + "Z";
-  };
-  // striped circus ball: yellow with red bands that curve like a real ball
-  const stripyBall = (cx, cy, r, a = RED, b = YELLOW) => {
-    const top = `${f(cx)} ${f(cy - r)}`, bot = `${f(cx)} ${f(cy + r)}`;
-    const band = (r1, r2, right) => right
-      ? `M${top} A${f(r2)} ${f(r)} 0 0 1 ${bot} A${f(r1)} ${f(r)} 0 0 0 ${top}Z`
-      : `M${top} A${f(r2)} ${f(r)} 0 0 0 ${bot} A${f(r1)} ${f(r)} 0 0 1 ${top}Z`;
-    return `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}" fill="${b}"/>` +
-      `<path d="M${top} A${f(r * 0.3)} ${f(r)} 0 0 1 ${bot} A${f(r * 0.3)} ${f(r)} 0 0 1 ${top}Z" fill="${a}"/>` +
-      `<path d="${band(r * 0.62, r * 0.88, true)}" fill="${a}"/><path d="${band(r * 0.62, r * 0.88, false)}" fill="${a}"/>` +
-      `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}" fill="none" stroke="${O}" stroke-width="${BW}"/>`;
-  };
-
-  // the neck ruffle, pleated: a flat deeper stripe in every fold
-  const ruffle = (c, pleats = "full", cx = 48, cy = 60.5, rx = 24, ry = 8.4, k = 12) => {
-    const d = ruffPath(cx, cy, rx, ry, k, 1.22), deep = c === YELLOW ? "#f2b43a" : c;
-    let folds = "";
-    for (let i = 0; i < k; i++) {
-      const t = (i / k) * Math.PI * 2, P = (a, r) => `${f(cx + rx * r * Math.cos(a))} ${f(cy + ry * r * Math.sin(a))}`;
-      if (pleats === "full") {
-        // run in to the neck, narrow there and widening to the edge (width in real units, not angle)
-        const Q = (r, w) => { const nx = -rx * Math.sin(t), ny = ry * Math.cos(t), n = Math.hypot(nx, ny);
-          return [cx + rx * r * Math.cos(t), cy + ry * r * Math.sin(t), nx / n * w, ny / n * w]; };
-        const [ax, ay, au, av] = Q(0.08, 0.3), [bx, by, bu, bv] = Q(0.99, 2.1);
-        folds += `M${f(ax - au)} ${f(ay - av)} L${f(ax + au)} ${f(ay + av)} L${f(bx + bu)} ${f(by + bv)} L${f(bx - bu)} ${f(by - bv)}Z `;
-      } else folds += `M${P(t - 0.11, 0.5)} L${P(t + 0.11, 0.5)} L${P(t + 0.2, 0.99)} L${P(t - 0.2, 0.99)}Z `;
-    }
-    return g(`<path d="${d}" fill="${c}"/>`, BW) + `<path d="${folds}" fill="${deep}"/>` +
-      g(`<path d="${d}" fill="none"/>`, BW);
-  };
-  // bear({ hat: "cone" | "jester", ruff: colour, mood: "happy" | "idle" })
-  const bear = (o = {}) => {
-    const hat = o.hat || "jester", lift = o.lift == null ? 6 : o.lift, ruffC = o.ruff || YELLOW, mood = o.mood || "happy";
-    const fur = [
-      // body, sitting: a soft pear
-      "M48 54 C63 54 72 66 72 80 C72 93 63 100 48 100 C33 100 24 93 24 80 C24 66 33 54 48 54Z",
-      // feet stick forward
-      "M24 92 C24 84 31 82 36 84 C42 86 44 94 40 100 C36 105 26 104 24 98Z",
-      "M72 92 C72 84 65 82 60 84 C54 86 52 94 56 100 C60 105 70 104 72 98Z",
-      // left arm rests on the tummy-side, paw by the foot
-      "M30 62 C22 66 18 76 20 84 C21 89 27 90 30 86 C32 80 33 72 36 66Z",
-      // right arm reaches over to the ball
-      "M63 63 C72 63 82 66 89 71 C94 74 94 80 89 81 C83 82 76 80 68 77Z",
-    ];
-    // round ears up on top of the head, each its own outlined shape; the head is outlined over them
-    const ears = g(`<circle cx="27.6" cy="17.6" r="9" fill="${BEAR}"/><circle cx="68.4" cy="17.6" r="9" fill="${BEAR}"/>`, BW) +
-      `<circle cx="26.6" cy="16.8" r="4.6" fill="#ffb8c8"/><circle cx="69.4" cy="16.8" r="4.6" fill="#ffb8c8"/>`;
-    const head = g(`<path d="M48 14 C64 14 72 25 72 37 C72 50 62 58 48 58 C34 58 24 50 24 37 C24 25 32 14 48 14Z" fill="${BEAR}"/>`, BW);
-    const eyes = mood === "happy"
-      ? g(`<path d="M37 37 Q40 33.6 43 37 M53 37 Q56 33.6 59 37" fill="none"/>`, 3)
-      : `<circle cx="40" cy="36" r="3.3" fill="${O}"/><circle cx="56" cy="36" r="3.3" fill="${O}"/><circle cx="41.1" cy="34.8" r="1" fill="#fff"/><circle cx="57.1" cy="34.8" r="1" fill="#fff"/>`;
-    const face =
-      `<ellipse cx="48" cy="46" rx="10.5" ry="7.6" fill="${BEAR_IN}"/>` +
-      `<ellipse cx="31.4" cy="44" rx="4.4" ry="2.7" fill="${BLUSH}"/><ellipse cx="64.6" cy="44" rx="4.4" ry="2.7" fill="${BLUSH}"/>` +
-      eyes +
-      g(`<path d="M43.6 49.6 Q45.8 52.2 48 49.6 Q50.2 52.2 52.4 49.6" fill="none"/>`, 2.8) +
-      g(`<circle cx="48" cy="43.4" r="4.2" fill="${RED}"/>`, BW) + `<circle cx="46.6" cy="42.1" r="1.1" fill="#fff" opacity=".8"/>`;
-    const hatArt = hat === "jester"
-      ? `<g transform="translate(0 ${-lift})">` + g(`<path d="M48 20 C46 9 42 1 34 -1 C31 -1.4 30 1.4 32.4 2.6 C37 6 38.4 14 37.4 21Z" fill="${TEAL}"/>` +
-          `<path d="M48 20 C50 9 54 1 62 -1 C65 -1.4 66 1.4 63.6 2.6 C59 6 57.6 14 58.6 21Z" fill="${RED}"/>` +
-          `<path d="M34 25 C33 21 34 18.6 37 18.4 C44 17.2 52 17.2 59 18.4 C62 18.6 63 21 62 25 C53 23 43 23 34 25Z" fill="${YELLOW}"/>`, BW) +
-        g(`<circle cx="31.4" cy="-0.6" r="3.6" fill="${YELLOW}"/><circle cx="64.6" cy="-0.6" r="3.6" fill="${YELLOW}"/>`, BW) + `</g>`
-      : `<g transform="rotate(8 50 18)">` + g(`<path d="M38.6 19.6 L50 -3 L61.4 19.6 Q50 23 38.6 19.6Z" fill="${YELLOW}"/>`, BW) +
-        `<circle cx="46.4" cy="12.4" r="1.9" fill="${RED}"/><circle cx="54" cy="14.4" r="1.9" fill="${TEAL}"/><circle cx="50.4" cy="5.4" r="1.6" fill="${PINK}"/>` +
-        g(`<circle cx="50" cy="-4.4" r="4.2" fill="${RED}"/>`, BW) + `</g>`;
-    return svg(
-      `<ellipse cx="54" cy="104" rx="34" ry="3.6" fill="#000" opacity=".08"/>` +
-      stripyBall(87, 91, 13) +
-      union(fur, BEAR) +
-      `<ellipse cx="48" cy="82" rx="12" ry="11" fill="${BEAR_IN}"/>` +
-      `<ellipse cx="31" cy="95" rx="4.4" ry="4.8" fill="${BEAR_IN}"/><ellipse cx="65" cy="95" rx="4.4" ry="4.8" fill="${BEAR_IN}"/>` +
-      `<ellipse cx="24.4" cy="85" rx="3.4" ry="2.6" fill="${BEAR_IN}"/><ellipse cx="88.6" cy="76.6" rx="3.6" ry="2.6" fill="${BEAR_IN}"/>` +
-      ruffle(ruffC, o.pleats || "full") +
-      ears + head + face + hatArt,
-      "pc bear " + mood, hat === "jester" ? `0 ${f(-10 - lift)} 104 ${f(118 + lift)}` : "0 -12 104 120");
-  };
+  // The clown bear, now on the shared mascot body (js/mascots.js): his jester hat with bobbles, pleated ruff and
+  // striped ball, celebrating (ta-da). He only appears for a win (win card and parade wagon).
+  const bear = (o = {}) => MASCOTS.build(MASCOTS.A.bear, "tada",
+    { mood: "happy", vb: "16 -33 180 284", attrs: `class="pc bear ${o.mood || "happy"}" aria-hidden="true"` });
 
   // ---------- the win parade: a little circus train ----------
   const place = (art, x, y, w, h) => art.replace("<svg", `<svg x="${x}" y="${y}" width="${w}" height="${h}"`);
