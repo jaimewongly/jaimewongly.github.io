@@ -222,19 +222,25 @@ window.ART = (() => {
   };
 
   // the neck ruffle, pleated: a flat deeper stripe in every fold
-  const ruffle = (c, cx = 48, cy = 60.5, rx = 24, ry = 8.4, k = 12) => {
+  const ruffle = (c, pleats = "full", cx = 48, cy = 60.5, rx = 24, ry = 8.4, k = 12) => {
     const d = ruffPath(cx, cy, rx, ry, k, 1.22), deep = c === YELLOW ? "#f2b43a" : c;
     let folds = "";
     for (let i = 0; i < k; i++) {
       const t = (i / k) * Math.PI * 2, P = (a, r) => `${f(cx + rx * r * Math.cos(a))} ${f(cy + ry * r * Math.sin(a))}`;
-      folds += `M${P(t - 0.11, 0.5)} L${P(t + 0.11, 0.5)} L${P(t + 0.2, 0.99)} L${P(t - 0.2, 0.99)}Z `;
+      if (pleats === "full") {
+        // run in to the neck, narrow there and widening to the edge (width in real units, not angle)
+        const Q = (r, w) => { const nx = -rx * Math.sin(t), ny = ry * Math.cos(t), n = Math.hypot(nx, ny);
+          return [cx + rx * r * Math.cos(t), cy + ry * r * Math.sin(t), nx / n * w, ny / n * w]; };
+        const [ax, ay, au, av] = Q(0.08, 0.3), [bx, by, bu, bv] = Q(0.99, 2.1);
+        folds += `M${f(ax - au)} ${f(ay - av)} L${f(ax + au)} ${f(ay + av)} L${f(bx + bu)} ${f(by + bv)} L${f(bx - bu)} ${f(by - bv)}Z `;
+      } else folds += `M${P(t - 0.11, 0.5)} L${P(t + 0.11, 0.5)} L${P(t + 0.2, 0.99)} L${P(t - 0.2, 0.99)}Z `;
     }
     return g(`<path d="${d}" fill="${c}"/>`, BW) + `<path d="${folds}" fill="${deep}"/>` +
       g(`<path d="${d}" fill="none"/>`, BW);
   };
   // bear({ hat: "cone" | "jester", ruff: colour, mood: "happy" | "idle" })
   const bear = (o = {}) => {
-    const hat = o.hat || "jester", ruffC = o.ruff || YELLOW, mood = o.mood || "happy";
+    const hat = o.hat || "jester", lift = o.lift == null ? 6 : o.lift, ruffC = o.ruff || YELLOW, mood = o.mood || "happy";
     const fur = [
       // body, sitting: a soft pear
       "M48 54 C63 54 72 66 72 80 C72 93 63 100 48 100 C33 100 24 93 24 80 C24 66 33 54 48 54Z",
@@ -260,7 +266,7 @@ window.ART = (() => {
       g(`<path d="M43.6 49.6 Q45.8 52.2 48 49.6 Q50.2 52.2 52.4 49.6" fill="none"/>`, 2.8) +
       g(`<circle cx="48" cy="43.4" r="4.2" fill="${RED}"/>`, BW) + `<circle cx="46.6" cy="42.1" r="1.1" fill="#fff" opacity=".8"/>`;
     const hatArt = hat === "jester"
-      ? `<g transform="translate(0 -3.2)">` + g(`<path d="M48 20 C46 9 42 1 34 -1 C31 -1.4 30 1.4 32.4 2.6 C37 6 38.4 14 37.4 21Z" fill="${TEAL}"/>` +
+      ? `<g transform="translate(0 ${-lift})">` + g(`<path d="M48 20 C46 9 42 1 34 -1 C31 -1.4 30 1.4 32.4 2.6 C37 6 38.4 14 37.4 21Z" fill="${TEAL}"/>` +
           `<path d="M48 20 C50 9 54 1 62 -1 C65 -1.4 66 1.4 63.6 2.6 C59 6 57.6 14 58.6 21Z" fill="${RED}"/>` +
           `<path d="M34 25 C33 21 34 18.6 37 18.4 C44 17.2 52 17.2 59 18.4 C62 18.6 63 21 62 25 C53 23 43 23 34 25Z" fill="${YELLOW}"/>`, BW) +
         g(`<circle cx="31.4" cy="-0.6" r="3.6" fill="${YELLOW}"/><circle cx="64.6" cy="-0.6" r="3.6" fill="${YELLOW}"/>`, BW) + `</g>`
@@ -274,9 +280,9 @@ window.ART = (() => {
       `<ellipse cx="48" cy="82" rx="12" ry="11" fill="${BEAR_IN}"/>` +
       `<ellipse cx="31" cy="95" rx="4.4" ry="4.8" fill="${BEAR_IN}"/><ellipse cx="65" cy="95" rx="4.4" ry="4.8" fill="${BEAR_IN}"/>` +
       `<ellipse cx="24.4" cy="85" rx="3.4" ry="2.6" fill="${BEAR_IN}"/><ellipse cx="88.6" cy="76.6" rx="3.6" ry="2.6" fill="${BEAR_IN}"/>` +
-      ruffle(ruffC) +
+      ruffle(ruffC, o.pleats || "full") +
       ears + head + face + hatArt,
-      "pc bear " + mood, hat === "jester" ? "0 -13 104 121" : "0 -12 104 120");
+      "pc bear " + mood, hat === "jester" ? `0 ${f(-10 - lift)} 104 ${f(118 + lift)}` : "0 -12 104 120");
   };
 
   // ---------- the win parade: a little circus train ----------
