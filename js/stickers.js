@@ -232,12 +232,12 @@
     "Pufferfish": (k) => { let sp = ""; for (let i = 0; i < 11; i++) { const a = -Math.PI * 0.95 + i * (Math.PI * 1.9 / 10), x = 54 + Math.cos(a) * 29, y = 52 + Math.sin(a) * 27; sp += P(`M${f(x + Math.cos(a + 1.6) * 3)} ${f(y + Math.sin(a + 1.6) * 3)} L${f(54 + Math.cos(a) * 36)} ${f(52 + Math.sin(a) * 34)} L${f(x + Math.cos(a - 1.6) * 3)} ${f(y + Math.sin(a - 1.6) * 3)} Z`, "#fff0bd", 2.4); }
       const b = `M25 52 C25 30 40 24 54 24 C72 24 84 34 84 52 C84 70 72 80 54 80 C38 80 25 72 25 52 Z`;
       const i = inside(b, D(`M24 62 Q54 76 86 60 L86 90 L24 90 Z`, "#fff6d6") +
-        blob(40, 36, 3.4, 2.6, 0, "#d9a441") + blob(52, 31, 3, 2.3, 0, "#d9a441") + blob(64, 33, 2.8, 2.1, 0, "#d9a441") + blob(34, 47, 2.8, 2.2, 0, "#d9a441") + blob(46, 44, 2.6, 2, 0, "#d9a441") + blob(58, 41, 2.2, 1.7, 0, "#d9a441"));
+        [ [44, 31], [52, 31], [60, 31], [36, 37], [44, 37], [52, 37], [60, 37], [68, 37], [32, 43], [40, 43], [48, 43], [56, 43] ].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.5" fill="#efbc45"/>`).join(""));
       return svg(P(fan(28, 52, 13, 12), "#ffc24d") + sp + P(`M56 26 C55 20 51 17 46 17 C47 20 47 23 46 27 Z`, "#ffc24d", 2.4) + P(b, "#ffd75e") + i.g + P(pec(55, 57, 10), "#ffc24d", 2.6) +
         dot(69, 46, 3.8) + cheek(64, 54.5, 4.8) + wmouth(77, 53, 6), k, i.defs); },
     // the ocean sunfish (mola): tall round body, long fins near the back, frilly back edge, darker back
     "Sunfish": (k) => { const b = `M26 51 C26 31 40 22 58 22 C74 22 86 34 86 51 C86 68 74 80 58 80 C40 80 26 71 26 51 Z`;
-      const i = inside(b, D(`M20 18 L92 18 L92 36 Q58 30 20 42 Z`, "#a9bddb") + D(`M20 64 Q58 80 92 60 L92 90 L20 90 Z`, "#eef4fb"));
+      const i = inside(b, D(`M20 64 Q58 80 92 60 L92 90 L20 90 Z`, "#eef4fb"));
       const tf = `M38 30 C36 18 40 7 48 2 C53 9 55 18 53 27 Z`, bf = `M38 72 C36 84 40 95 48 100 C53 93 55 84 53 75 Z`;
       const fr = `M31 30 Q19 33 22 41 Q14 50 22 59 Q19 67 31 72 Z`;
       return svg(P(tf, "#7f8fb0") + P(bf, "#7f8fb0") + P(fr, "#a7b6d2", 3) + A(`M28 37 L22 41 M27 50 L17 50 M28 63 L22 59`, "#7f8fb0", 1.8) +
@@ -245,23 +245,26 @@
     // white koi with bold red patches and a red cap on the head, whiskers, rayed fins
     "Koi": (k) => koi(k, { fin: "#fff6ef", ray: "#f6d9cf",
       spots: P(`M20 52 C24 40 40 34 56 34 C72 34 82 42 86 52 C82 62 72 70 56 70 C40 70 24 64 20 52 Z`, "#fffaf3", 0) +
-        blob(68, 39, 10, 6.5, -10, "#f2604a") + blob(46, 40, 11, 6.5, 8, "#f2604a") + blob(32, 57, 6.5, 4.5, -10, "#f2604a") + blob(55, 63, 7.5, 4.4, 6, "#f2604a") }),
+        D(`M58 30 L84 30 C84 38 81 42 76 42.5 C72 43 69 41 66 42 C62 43 59 41 58 38 Z`, "#f2604a") +
+        D(`M30 30 L54 30 C56 36 55 42 51 46 C47 50 46 55 41 58 C37 60 33 58 31 54 C29 50 31 46 30 42 Z`, "#f2604a") +
+        D(`M21 47 C23 44 27 44 28 47 C29 51 26 55 22 55 Z`, "#f2604a") }),
     // a betta: small body, huge flowing fins in the body colour with pale pink edges and rays
     "Betta": (k) => { const b = body(40, 86, 50, 28, 0.2);
       const tl = rimmed(`M44 46 C34 30 22 22 8 22 C12 32 10 40 4 50 C10 60 12 70 8 80 C22 80 34 72 44 56 Z`, "#9c7cff", "#ffaedb", 12);
       const tr = A(`M42 48 L12 28 M41 50 L8 44 M41 52 L8 60 M42 54 L12 74`, "#8466ea");
-      const df = rimmed(`M50 39 C46 24 54 15 66 19 C63 26 62 32 62 38 Z`, "#9c7cff", "#ffaedb", 9);
-      const af = rimmed(`M48 59 C42 74 46 88 60 88 C60 80 62 70 64 61 Z`, "#9c7cff", "#ffaedb", 10);
-      return svg(tl.g + tr + df.g + af.g + P(b, "#8f6ae8") + P(pec(68, 54, 7), "#ffaedb", 2.4) + face(73, 45), k, tl.defs + df.defs + af.defs); },
+      const df = rimmed(`M63 39.5 C59 29 50 20 35 16 C39 24 43 33 49 45 Z`, "#9c7cff", "#ffaedb", 9);
+      const af = rimmed(`M63 60.5 C60 72 50 82 31 88 C35 80 41 68 48 55 Z`, "#9c7cff", "#ffaedb", 10);
+      const vf = P(`M70 60 C69 68 66 76 61 83 C62 75 63 68 65 61 Z`, "#ffaedb", 2.2);
+      return svg(tl.g + tr + df.g + af.g + P(b, "#8f6ae8") + vf + P(pec(68, 54, 7), "#ffaedb", 2.4) + face(73, 45), k, tl.defs + df.defs + af.defs); },
     // a deep-bodied rainbowfish: soft rainbow bands along the body, warm fins with red edges
     "Rainbow Fish": (k) => { const b = `M24 52 C28 34 44 26 60 27 C74 28 84 40 85 52 C84 64 74 74 60 75 C44 76 28 70 24 52 Z`;
-      const band = (y0, y1, c) => D(`M18 ${y0} Q55 ${y0 - 4} 92 ${y0} L92 ${y1} Q55 ${y1 - 4} 18 ${y1} Z`, c);
-      const i = inside(b, band(20, 39, "#9cc4ff") + band(39, 48, "#93e6d6") + band(48, 56, "#ffe27a") + band(56, 64, "#ffb978") + band(64, 82, "#ffb7c8"));
+      const cols = ["#ffc2d4", "#ffe39a", "#c4f0b8", "#b8e4ff", "#d9c8ff"];
+      const i = inside(b, D(`M10 10 L95 10 L95 95 L10 95 Z`, "#fffaf3") + cols.map((c, j) => D(`M${16 + j * 11} 20 Q${22 + j * 11} 52 ${16 + j * 11} 84 L${27 + j * 11} 84 Q${33 + j * 11} 52 ${27 + j * 11} 20 Z`, c)).join(""));
       const RED = "#ff7a7a";
       const tl = rimmed(tail(26, 52, 20), "#ffc26b", RED, 6), df = rimmed(`M66 30 C62 22 54 18 44 18 C46 23 44 28 40 34 Z`, "#ffc26b", RED, 6), af = rimmed(`M60 72 C56 80 50 84 42 84 C44 79 44 75 44 70 Z`, "#ffc26b", RED, 5, 2.6);
       return svg(tl.g + df.g + af.g + i.g + sparkle(48, 44, 3.6) + P(pec(64, 58, 9), "#ffe27a", 2.6) + face(72, 46), k, i.defs + tl.defs + df.defs + af.defs); },
     "Golden Koi": (k) => koi(k, { fin: "#ffe592", ray: "#f2c75a",
-      spots: P(`M20 52 C24 40 40 34 56 34 C72 34 82 42 86 52 C82 62 72 70 56 70 C40 70 24 64 20 52 Z`, "#ffd45e", 0) + D(`M18 62 Q54 72 90 58 L90 90 L18 90 Z`, "#ffe9a0") + blob(46, 41, 10, 5.5, 8, "#ffbf3d") + blob(32, 56, 5.5, 4, -10, "#ffbf3d") + blob(66, 41, 5, 3.6, -10, "#ffbf3d"),
+      spots: P(`M20 52 C24 40 40 34 56 34 C72 34 82 42 86 52 C82 62 72 70 56 70 C40 70 24 64 20 52 Z`, "#ffd45e", 0) + D(`M18 62 Q54 72 90 58 L90 90 L18 90 Z`, "#ffe9a0") + [[34, 46], [42, 41], [50, 44], [58, 40], [40, 53], [50, 52], [62, 47], [30, 55]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="#f0ad2e"/>`).join(""),
       top: crown(58, 38, 16, "#fff3b8") + sparkle(28, 24, 4) + sparkle(88, 72, 3) }),
     // grand: red body, flowing gold fins like a betta, a crown centred on the head
     "Royal Fish": (k) => { const b = body(36, 86, 52, 34, 0.22), i = inside(b, D(`M30 62 Q60 72 92 58 L92 90 L30 90 Z`, "#ff9a8f"));
