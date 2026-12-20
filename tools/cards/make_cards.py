@@ -64,7 +64,7 @@ COLOR = {  # each game's tile colour in arcade/js/games.js
     "cozy-kitchen": "#bfe3d2",
     "fish-tanks": "#a8dcf0", "little-lagoons": "#9fdad0", "double-bubble": "#a8dcf0", "noon-and-moon": "#ffe08a",
     "little-constellations": "#c8c4f0", "patchwork-sums": "#ffd0dc", "picross": "#ffe3a8", "carrot-patch": "#b6e29c",
-    "sunny-stacks": "#ffe08a", "sunny-slice": "#ffb39a", "snack-snake": "#c8e89a", "cookie-rush": "#ffc7a3",
+    "sunny-stacks": "#bfe5cb", "sunny-slice": "#ffb39a", "snack-snake": "#c8e89a", "cookie-rush": "#ffc7a3",
     "fours-company": "#d9c4f0", "moss-and-pip": "#c5e3a5", "music-shrine": "#f3b9a0",
     "lantern-festival": "#ffc4b0", "big-top-meadow": "#ffb8b0", "lets-go-fishing-remake": "#9fd8dc",
     "flying-pig-racers": "#ffc9d5", "yarn-paws": "#f6c8e0", "snowfall-stars": "#cfe4f7",

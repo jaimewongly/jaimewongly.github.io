@@ -66,7 +66,7 @@ window.ARCADE_GAMES = [
   },
   {
     id: "sunny-stacks", name: "Sunny Stacks", url: "/sunny-stacks/", img: "img/sunny-stacks.jpg",
-    blurb: "Swipe across letter tiles to find words.", color: "#ffe08a", tags: ["puzzle", "action"],
+    blurb: "Swipe across letter tiles to find words.", color: "#bfe5cb", tags: ["puzzle", "action"],
     read(s) {
       const best = Math.max(0, ...s.vals(s.json("wordgrid.best.v1")));
       return { stats: [best && `Best ${best} pts`] };
