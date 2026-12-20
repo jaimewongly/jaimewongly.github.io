@@ -1,0 +1,35 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>og image</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body { background: linear-gradient(180deg, #1a1c45 0 14%, #20204d 14% 28%, #272455 28% 42%, #30285d 42% 56%, #3b2c63 56% 70%, #4a3067 70% 84%, #5b3569 84% 100%); }
+  #lights { height: 40px; }
+  .wrap { position: absolute; inset: 0; display: flex; align-items: center; gap: 50px; padding: 40px 70px 0; }
+  .left { flex: 1; }
+  .logo2 { width: 150px; height: 150px; overflow: visible; }
+  h1 { font-size: 72px; margin: 10px 0 4px; }
+  .s { font-size: 30px; color: #e6d6ee; margin: 0; }
+  .t { font-size: 24px; color: #fff6e4; margin: 22px 0 0; line-height: 1.35; }
+  #b { width: 470px; height: 470px; }
+</style></head><body>
+<svg class="lights" id="lights" viewBox="0 0 1200 40"></svg>
+<div class="wrap">
+  <div class="left">
+    <svg class="logo2" id="logo2" viewBox="-0.55 -0.55 1.1 1.1"></svg>
+    <h1>Lantern Festival</h1>
+    <p class="s">a Light Up logic puzzle</p>
+    <p class="t">Hang sleepy paper lanterns until<br>every square glows.</p>
+  </div>
+  <svg id="b"></svg>
+</div>
+<script src="../js/art.js"></script><script src="../js/engine.js"></script><script src="../js/puzzles.js"></script><script src="../js/board.js"></script>
+<script>
+document.getElementById('lights').innerHTML = Art.lightString(-10, 2, 1210, 2, { sag: 7, gap: 30, r: 4 });
+document.getElementById('logo2').innerHTML = Art.lantern('joy', { sw: 0.04, glow: false });
+const p = Akari.parse(PUZZLES['7-medium'][3]), r = Akari.solve(p, 3);
+const b = new LanternBoard(document.getElementById('b'), p, { px: 64 });
+const sol = []; for (let i = 0; i < 49; i++) if (r.st[i] === 1) sol.push(i);
+sol.slice(0, Math.ceil(sol.length * 0.6)).forEach((i) => (b.lamps[i] = 1));
+b.update(null, { instant: true });
+</script></body></html>

@@ -334,7 +334,7 @@
 
   /* ---------- decorations ---------- */
   function decorate() {
-    $('logo').innerHTML = Art.lantern('lit', { sw: 0.055 });
+    $('logo').innerHTML = Art.lantern('lit', { sw: 0.055, glow: false });
     const w = Math.max(document.documentElement.clientWidth, 320), L = $('lights');
     L.setAttribute('viewBox', `0 0 ${w} 34`);
     L.innerHTML = Art.lightString(-10, 2, w + 10, 2, { sag: 6, gap: 26, r: 3.2 });
