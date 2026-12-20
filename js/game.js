@@ -363,9 +363,21 @@
   window.addEventListener("pageshow", () => { audioStale = true; });
   const unlock = () => { if (settings.sound) { try { wakeAudio(true); } catch (e) { /* ignore */ } } };
   // these count as a real "tap" for the browser; pointerdown and swipes don't
-  ["touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, unlock, { capture: true, passive: true }));
+  ["touchend", "pointerup", "click", "keydown"].forEach((ev) => document.addEventListener(ev, unlock, { capture: true, passive: true }));
+  // phones won't restart sound from a swipe, so if a swipe finds the sound asleep, say how to wake it
+  let hinted = false;
+  function hintTap() {
+    if (hinted) return;
+    hinted = true;
+    toastEl.innerHTML = `<span>🔊 Tap anywhere to bring the sound back</span>`;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) hinted = false; });
   function sound(kind, level) {
     if (!settings.sound) return;
+    if (actx && (audioStale || actx.state !== "running") && (kind === "slide" || kind === "merge")) hintTap();
     try {
       wakeAudio(false);
       const t = actx.currentTime;
