@@ -1,0 +1,497 @@
+/* Chess Pals: the game. Rules are in chess.js, the bots' brain in bot.js (run in worker.js),
+   every picture in art.js and every sound in sound.js. */
+(() => {
+  'use strict';
+  const C = window.Chess, $ = (id) => document.getElementById(id);
+  const TYPE = { [C.PAWN]: 'p', [C.KNIGHT]: 'n', [C.BISHOP]: 'b', [C.ROOK]: 'r', [C.QUEEN]: 'q', [C.KING]: 'k' };
+  const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+  const VER = '20261220';
+
+  // ---------------- the pals: names and what they say. Strength is in bot.js (Bot.BOTS), one Elo each. ----------------
+  const PALS = {
+    horse: {
+      name: 'Daisy', full: 'Daisy the Horse', level: 'Easy',
+      hello: ["Hi, I'm Daisy! I'm still learning, so go easy on me.", "Ooh, a game! Knights are my favourite.", "Hello! Let's have a gentle game."],
+      think: ['Hmm, hmm…', 'Which way do knights go again?', 'Let me see…', 'Ooh, so many squares…'],
+      takes: ['Ooh, I got one!', 'Is it okay that I took that?', 'Yum, a piece!'],
+      lost: ['Oh no, my piece!', 'Hey, I liked that one!', 'Eep!'],
+      check: ['Check! Did I do that right?', 'Check! Hee hee.'],
+      checked: ['Eek, my king!', 'Oh no, oh no!'],
+      win: ['I won?! Really? Yay!', 'Wheee! Good game!'],
+      lose: ["You're really good! Good game!", 'You got me! That was fun.'],
+      draw: ['A draw! We both win a little.'],
+      undo: ['Take your time!', 'No rush!'],
+    },
+    alligator: {
+      name: 'Gus', full: 'Gus the Alligator', level: 'Medium',
+      hello: ["Gus here. I'm sneakier than I look.", 'Ready to get snapped?', "Let's play. I'll try not to bite."],
+      think: ['Snap, snap… let me see.', 'Hmm. Sneaky options.', 'Lurking…', 'Patience, patience…'],
+      takes: ['Chomp!', "Snap! That one's mine.", 'Mmm, crunchy.'],
+      lost: ['Hmph. Lucky snap.', 'Hey! I was using that.', 'Okay, okay.'],
+      check: ['Check! Watch your tail.', 'Check! Snap snap.'],
+      checked: ['Whoa, easy there!', 'Yikes, my king!'],
+      win: ['Chomp! Good game, though.', 'Snap! Got you this time.'],
+      lose: ['You out-snapped me. Nice!', "Well, I didn't see that coming."],
+      draw: ['A draw. Fair and square.'],
+      undo: ['Changed your mind? Sure.', 'Go on, try again.'],
+    },
+    lion: {
+      name: 'Leo', full: 'Leo the Lion', level: 'Hard',
+      hello: ["I'm Leo. A king plays like a king.", 'Welcome to my court. Shall we?', 'Let us have a royal game.'],
+      think: ['A king thinks before he roars…', 'Mm. Interesting.', 'Let me consider…', 'Patience is royal.'],
+      takes: ['Mine now.', 'A royal snack.', 'Thank you kindly.'],
+      lost: ['Hm. Well played.', 'A fine move.', 'Clever.'],
+      check: ['Check. Mind your crown.', 'Check.'],
+      checked: ['Bold! Very bold.', 'Oh ho! A challenger.'],
+      win: ['Roar! The crown stays with me. Good game.', 'Well fought. The crown is mine today.'],
+      lose: ['You beat a king! I bow to you.', 'Magnificent. You earned that.'],
+      draw: ['A draw. A royal truce.'],
+      undo: ['Even kings take a breath.', 'Very well.'],
+    },
+  };
+  const ORDER = ['horse', 'alligator', 'lion'];
+  const elo = (k) => (window.Bot && Bot.BOTS[k] ? Bot.BOTS[k].elo : 1000);
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+
+  const BOARDS = {
+    strawberry: { label: 'Strawberry', light: '#fff3e6', dark: '#f4b9c8' },
+    caramel: { label: 'Caramel', light: '#fbe9cf', dark: '#d9a878' },
+    mint: { label: 'Mint', light: '#fbf6e9', dark: '#a9d8b8' },
+    lavender: { label: 'Lavender', light: '#f8f1fb', dark: '#c6b4e4' },
+  };
+
+  // ---------------- saved things ----------------
+  const KEY = 'chesspals.v1';
+  const S = Object.assign({
+    settings: { sound: true, hints: true, coords: true, faces: true, board: 'strawberry', set: 'cocoa' },
+    pal: 'horse', side: 'w', stats: {}, game: null, seenHow: false,
+  }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
+  S.settings = Object.assign({ sound: true, hints: true, coords: true, faces: true, board: 'strawberry', set: 'cocoa' }, S.settings);
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } };
+  const rec = (k) => (S.stats[k] = S.stats[k] || { w: 0, d: 0, l: 0 });
+
+  // ---------------- the bots' worker (or the page itself if workers can't run) ----------------
+  let worker = null, reqSeq = 0;
+  const pending = new Map();
+  try {
+    worker = new Worker('js/worker.js?v=' + VER);
+    worker.onmessage = (e) => { const cb = pending.get(e.data.id); pending.delete(e.data.id); if (cb) cb(e.data); };
+    worker.onerror = () => { worker = null; };
+  } catch (e) { worker = null; }
+  function think(moves, strengthElo, cb) {
+    const id = ++reqSeq;
+    if (worker) { pending.set(id, cb); worker.postMessage({ id, fen: C.START, moves, elo: strengthElo }); return id; }
+    setTimeout(() => {
+      const pos = new C.Position(C.START);
+      for (const [f, t, pr] of moves) pos.make(pos.find(f, t, pr || C.QUEEN));
+      const r = Bot.choose(pos, strengthElo);
+      cb({ id, move: r ? [r.m.from, r.m.to, r.m.promo] : null });
+    }, 30);
+    return id;
+  }
+
+  // ---------------- the game state ----------------
+  let G = null;   // { pal, you (0 white, 1 black), pos, hist: [move], sans: [string], over, req, hint }
+  let sel = -1, targets = [], anim = null, promoWait = null, drag = null;
+  const yourTurn = () => G && !G.over && G.pos.turn === G.you && !G.req;
+
+  function startGame(pal, side, moves = []) {
+    const you = side === 'r' ? (Math.random() < 0.5 ? 0 : 1) : side === 'b' ? 1 : 0;
+    G = { pal, you, pos: new C.Position(C.START), hist: [], sans: [], over: null, req: 0, hint: null, recorded: false };
+    for (const [f, t, pr] of moves) {
+      const m = G.pos.find(f, t, pr || C.QUEEN); if (!m) break;
+      G.sans.push(G.pos.san(m)); G.pos.make(m); G.hist.push(m);
+    }
+    sel = -1; targets = []; anim = null;
+    show('game');
+    $('board').classList.remove('flip-in'); void $('board').offsetWidth; $('board').classList.add('flip-in');
+    drawPal(); say(pick(PALS[pal].hello)); render();
+    persist();
+    if (!moves.length) SND.start();
+    const st = G.pos.status();
+    if (st.over) return finish(st);
+    tipNow();
+    if (G.pos.turn !== G.you) botMove();
+  }
+  function persist() {
+    S.game = G && !G.over ? { pal: G.pal, you: G.you, moves: G.hist.map((m) => [m.from, m.to, m.promo || 0]) } : null;
+    save();
+  }
+
+  // ---------------- drawing the board ----------------
+  const look = () => ({ set: S.settings.set, faces: S.settings.faces });
+  const pieceSvg = (p) => Art.piece(TYPE[C.typeOf(p)], C.colourOf(p) ? 'b' : 'w', look());
+  const sqAt = (r, f) => (G.you ? ((r) << 4) | (7 - f) : ((7 - r) << 4) | f);   // screen row/col -> square
+  function render() {
+    const B = $('board'), pos = G.pos, last = G.hist[G.hist.length - 1];
+    const chk = pos.inCheck() ? pos.kings[pos.turn] : -1;
+    let h = '';
+    for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
+      const s = sqAt(r, f), p = pos.board[s], dark = ((s >> 4) + (s & 7)) % 2 === 0;
+      const cls = ['sq', dark ? 'd' : ''];
+      if (last && (s === last.from || s === last.to)) cls.push('last');
+      if (s === sel) cls.push('sel');
+      if (G.hint && (s === G.hint[0] || s === G.hint[1])) cls.push('hint');
+      if (s === chk) cls.push('chk');
+      let inner = p ? `<div class="pc" data-s="${s}">${pieceSvg(p)}</div>` : '';
+      if (S.settings.hints && targets.includes(s)) inner += p || (G.pos.ep === s && C.typeOf(pos.board[sel]) === C.PAWN) ? '<span class="ring"></span>' : '<span class="dot"></span>';
+      if (S.settings.coords) {
+        if (r === 7) inner += `<span class="co f">${C.FILES[s & 7]}</span>`;
+        if (f === 0) inner += `<span class="co r">${(s >> 4) + 1}</span>`;
+      }
+      const name = C.sqName(s) + (p ? ' ' + (C.colourOf(p) ? 'black ' : 'white ') + ({ p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' })[TYPE[C.typeOf(p)]] : '');
+      h += `<div class="${cls.join(' ')}" data-s="${s}" role="gridcell" aria-label="${name}"></div>`.replace('></div>', `>${inner}</div>`);
+    }
+    B.innerHTML = h;
+    // slide the piece that just moved from where it was
+    if (anim) {
+      const el = B.querySelector(`.pc[data-s="${anim.to}"]`), a = B.querySelector(`.sq[data-s="${anim.from}"]`), b = B.querySelector(`.sq[data-s="${anim.to}"]`);
+      if (el && a && b) {
+        const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+        el.classList.add('moving');
+        el.animate([{ transform: `translate(${ra.left - rb.left}px, ${ra.top - rb.top}px)` }, { transform: 'none' }], { duration: anim.ms || 180, easing: 'cubic-bezier(.3,.7,.4,1)' });
+      }
+      anim = null;
+    }
+    drawBars();
+  }
+  function drawBars() {
+    const pos = G.pos, have = { 0: {}, 1: {} };
+    for (let s = 0; s < 128; s++) { if (s & 0x88) { s += 7; continue; } const p = pos.board[s]; if (p) { const c = C.colourOf(p) ? 1 : 0, t = TYPE[C.typeOf(p)]; have[c][t] = (have[c][t] || 0) + 1; } }
+    const START = { p: 8, n: 2, b: 2, r: 2, q: 1 };
+    // what each side has taken (counted from the other side's missing pieces; promotions can push a count below zero)
+    const taken = (c) => { const o = c ^ 1; let list = [], v = 0; for (const t of ['q', 'r', 'b', 'n', 'p']) { const n = Math.max(0, START[t] - (have[o][t] || 0)); for (let i = 0; i < n; i++) list.push(t); } for (const t in have[o]) v -= VALUE[t] * have[o][t]; for (const t in have[c]) v += VALUE[t] * have[c][t]; return { list, v }; };
+    const cap = (c) => { const { list, v } = taken(c); return list.map((t) => Art.piece(t, c ? 'w' : 'b', look())).join('') + (v > 0 ? `<span class="plus">+${v}</span>` : ''); };
+    $('youCaps').innerHTML = cap(G.you);
+    $('themCaps').innerHTML = cap(G.you ^ 1);
+    $('turnDot').textContent = G.over ? '' : yourTurn() ? 'Your move' : '';
+    // the move list
+    let m = '';
+    G.sans.forEach((s, i) => { if (i % 2 === 0) m += `<span class="mn">${i / 2 + 1}.</span>`; m += `<span class="mv${i === G.sans.length - 1 ? ' now' : ''}">${s}</span>`; });
+    const box = $('moves'); box.innerHTML = m; box.scrollLeft = box.scrollWidth; box.scrollTop = box.scrollHeight;
+    $('undoBtn').disabled = !G.hist.length || !!(G.over && G.over.reason === 'resign');
+    $('hintBtn').disabled = !yourTurn();
+    $('resignBtn').disabled = !!G.over;
+    $('resultBtn').hidden = !G.over || !$('endCard').hidden;
+  }
+  function drawPal(pose = 'idle') {
+    $('themFace').innerHTML = Art.palHead(G.pal, pose);
+    $('themName').textContent = PALS[G.pal].name;
+    $('sidePal').innerHTML = Art.pal(G.pal, pose);
+    $('sideName').innerHTML = `${PALS[G.pal].full} <span>${PALS[G.pal].level} · ${elo(G.pal)}</span>`;
+  }
+  let sayT = 0;
+  function say(text) { $('say').textContent = text || ''; $('say2').textContent = text || ''; clearTimeout(sayT); }
+
+  // ---------------- the hint line under the board ----------------
+  function tip(html) { $('tip').innerHTML = html; }
+  function tipNow() {
+    if (!G) return;
+    const P = PALS[G.pal];
+    if (G.over) return;
+    if (G.req) return tip(`<b>${P.name}</b> is thinking…`);
+    if (G.pos.inCheck()) return tip('<b>Check!</b> Your king is under attack. Move it, block, or take the attacker.');
+    if (sel >= 0) return tip(targets.length ? 'Tap a dot to move there, or tap another piece.' : "That piece can't move right now. Try another one.");
+    if (!G.hist.length || (G.hist.length === 1 && G.you === 1)) return tip(G.you ? `You're <b>black</b>. Tap a piece to see where it can go.` : `You're <b>white</b>, so you go first. Tap a piece to see where it can go.`);
+    tip('Your move.');
+  }
+
+  // ---------------- your moves: tap, tap (or drag) ----------------
+  function select(s) {
+    sel = s; targets = s >= 0 ? G.pos.legal().filter((m) => m.from === s).map((m) => m.to) : [];
+    G.hint = null; render(); tipNow();
+  }
+  function tryMove(from, to, viaDrag) {
+    const opts = G.pos.legal().filter((m) => m.from === from && m.to === to);
+    if (!opts.length) return false;
+    if (opts.length > 1) return askPromo(from, to);
+    play(opts[0], false, viaDrag);
+    return true;
+  }
+  function askPromo(from, to) {
+    const box = $('promo'), side = G.you ? 'b' : 'w';
+    box.innerHTML = ['q', 'r', 'b', 'n'].map((t) => `<button data-t="${t}" aria-label="${({ q: 'Queen', r: 'Rook', b: 'Bishop', n: 'Knight' })[t]}">${Art.piece(t, side, look())}</button>`).join('');
+    box.hidden = false; promoWait = { from, to };
+    tip('Your pawn made it! Pick what it becomes.');
+    box.querySelector('button').focus();
+    return true;
+  }
+  $('promo').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b || !promoWait) return;
+    const typ = { q: C.QUEEN, r: C.ROOK, b: C.BISHOP, n: C.KNIGHT }[b.dataset.t];
+    const m = G.pos.find(promoWait.from, promoWait.to, typ);
+    $('promo').hidden = true; promoWait = null;
+    if (m) play(m, false, true);
+  });
+
+  const sqFromPoint = (x, y) => { const el = document.elementFromPoint(x, y); const sq = el && el.closest && el.closest('.sq'); return sq ? +sq.dataset.s : -1; };
+  const mine = (s) => { const p = G.pos.board[s]; return p && (C.colourOf(p) ? 1 : 0) === G.you; };
+  $('board').addEventListener('pointerdown', (e) => {
+    if (!G || promoWait) return;
+    const sq = e.target.closest('.sq'); if (!sq) return;
+    const s = +sq.dataset.s;
+    if (!yourTurn()) { if (!G.over && mine(s)) { SND.nope(); tip(`Wait for <b>${PALS[G.pal].name}</b> to move first.`); } return; }
+    if (sel >= 0 && targets.includes(s)) { tryMove(sel, s, false); return; }
+    if (mine(s)) {
+      if (s !== sel) { SND.pick(); select(s); }
+      drag = { s, x: e.clientX, y: e.clientY, on: false, id: e.pointerId };
+      $('board').setPointerCapture(e.pointerId);
+      return;
+    }
+    if (sel >= 0) { if (G.pos.board[s] || S.settings.hints) SND.nope(); select(-1); }
+  });
+  $('board').addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.on && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+    if (!drag.on) {
+      drag.on = true;
+      const g = document.createElement('div'); g.className = 'drag'; g.innerHTML = pieceSvg(G.pos.board[drag.s]); document.body.appendChild(g); drag.ghost = g;
+      const pc = $('board').querySelector(`.pc[data-s="${drag.s}"]`); if (pc) pc.style.opacity = '0.25';
+    }
+    drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px';
+  });
+  const endDrag = (e) => {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    const d = drag; drag = null;
+    if (!d.on) return;
+    d.ghost.remove();
+    const to = e ? sqFromPoint(e.clientX, e.clientY) : -1;
+    if (to >= 0 && to !== d.s && targets.includes(to)) { tryMove(d.s, to, true); return; }
+    if (to >= 0 && to !== d.s) SND.nope();
+    render();
+  };
+  $('board').addEventListener('pointerup', endDrag);
+  $('board').addEventListener('pointercancel', () => { if (drag && drag.ghost) drag.ghost.remove(); drag = null; render(); });
+
+  // ---------------- making a move (yours or the bot's) ----------------
+  let hintedSound = false;
+  function play(m, byBot, viaDrag) {
+    const pos = G.pos, san = pos.san(m);
+    pos.make(m); G.hist.push(m); G.sans.push(san);
+    sel = -1; targets = []; G.hint = null;
+    anim = viaDrag ? null : { from: m.from, to: m.to, ms: byBot ? 260 : 170 };
+    const check = pos.inCheck();
+    if (m.flag === 'k' || m.flag === 'q') SND.castle(); else if (m.cap) SND.capture(byBot); else SND.move(byBot);
+    if (m.promo) setTimeout(() => SND.promote(), 120);
+    if (check) setTimeout(() => SND.check(), 150);
+    const P = PALS[G.pal];
+    if (check) say(pick(byBot ? P.check : P.checked));
+    else if (m.cap && Math.random() < 0.7) say(pick(byBot ? P.takes : P.lost));
+    else if (byBot && P.think.includes($('say').textContent)) say('');   // the "thinking" line is done
+    render(); persist();
+    if (!byBot && !hintedSound && SND.asleep()) { hintedSound = true; toast('<svg class="ic-toast" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.4 H7.6 L12.4 5.4 V18.6 L7.6 14.6 H4 Z" fill="#fffaf3" stroke="#7a4e32" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/><path d="M15.4 9 C16.6 10.4 16.6 13.6 15.4 15 M17.8 6.8 C20.4 9.6 20.4 14.4 17.8 17.2" fill="none" stroke="#7a4e32" stroke-width="1.9" stroke-linecap="round"/></svg>Tap anywhere for sound', true); }
+    const st = pos.status();
+    if (st.over) return finish(st);
+    if (pos.turn !== G.you) botMove(); else tipNow();
+  }
+
+  function botMove() {
+    const P = PALS[G.pal], t0 = performance.now(), moves = G.hist.map((m) => [m.from, m.to, m.promo || 0]);
+    const myGame = G;
+    $('themBar').classList.add('thinking');
+    if (Math.random() < 0.35 && !G.pos.inCheck()) say(pick(P.think));
+    G.req = think(moves, elo(G.pal), (r) => {
+      if (G !== myGame || r.id !== G.req) return;   // undone or left meanwhile
+      // a short pause, so every pal looks like it's thinking (the horse never "snaps" back instantly)
+      const wait = Math.max(0, 550 + Math.random() * 500 - (performance.now() - t0));
+      setTimeout(() => {
+        if (G !== myGame || r.id !== G.req) return;
+        G.req = 0; $('themBar').classList.remove('thinking');
+        const m = r.move && G.pos.find(r.move[0], r.move[1], r.move[2] || C.QUEEN);
+        if (!m) { const st = G.pos.status(); if (st.over) finish(st); return; }
+        play(m, true);
+      }, wait);
+    });
+    render(); tipNow();
+  }
+
+  // ---------------- undo, hint, resign ----------------
+  $('undoBtn').addEventListener('click', () => {
+    if (!G || !G.hist.length) return;
+    $('promo').hidden = true; promoWait = null;
+    if (G.req) { G.req = 0; $('themBar').classList.remove('thinking'); }
+    const wasOver = G.over;
+    // take back to your last turn: one ply if it's the bot's move now, otherwise two
+    let n = G.pos.turn === G.you ? 2 : 1;
+    if (wasOver && wasOver.reason === 'resign') return;
+    if (wasOver) { G.over = null; closeEnd(); drawPal(); n = G.pos.turn === G.you ? 2 : 1; }
+    n = Math.min(n, G.hist.length);
+    for (let i = 0; i < n; i++) { G.pos.unmake(); G.hist.pop(); G.sans.pop(); }
+    // if you're black and everything was undone, the bot plays its first move again
+    sel = -1; targets = []; G.hint = null;
+    SND.undo(); say(pick(PALS[G.pal].undo));
+    render(); persist();
+    if (G.pos.turn !== G.you) botMove(); else tipNow();
+  });
+  $('hintBtn').addEventListener('click', () => {
+    const bulb = document.querySelector('#hintBtn .ic-hint'); bulb.classList.remove('lit'); void bulb.getBoundingClientRect(); bulb.classList.add('lit');
+    if (!yourTurn()) return;
+    const myGame = G, moves = G.hist.map((m) => [m.from, m.to, m.promo || 0]);
+    tip('Looking for a good move…'); $('hintBtn').disabled = true;
+    const id = think(moves, 2000, (r) => {
+      if (G !== myGame || !r.move || G.pos.turn !== G.you || G.hintReq !== id) return;
+      G.hintReq = 0; G.hint = [r.move[0], r.move[1]];
+      sel = -1; targets = [];
+      SND.hint(); render();
+      const p = G.pos.board[r.move[0]];
+      const nm = ({ p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' })[TYPE[C.typeOf(p)]];
+      tip(`Hint: try your <b>${nm}</b> from ${C.sqName(r.move[0])} to <b>${C.sqName(r.move[1])}</b>.`);
+    });
+    G.hintReq = id;
+  });
+  $('resignBtn').addEventListener('click', () => { if (G && !G.over) $('resignAsk').hidden = false; });
+  $('resignNo').addEventListener('click', () => { $('resignAsk').hidden = true; });
+  $('resignYes').addEventListener('click', () => {
+    $('resignAsk').hidden = true;
+    if (!G || G.over) return;
+    if (G.req) { G.req = 0; $('themBar').classList.remove('thinking'); }
+    finish({ over: true, result: G.you ? '1-0' : '0-1', reason: 'resign' });
+  });
+
+  // ---------------- the end of a game ----------------
+  const WHY = {
+    checkmate: (won) => won ? 'Checkmate! Their king had nowhere to go.' : 'Checkmate. Your king had nowhere to go.',
+    resign: () => 'You resigned this one.',
+    stalemate: () => "Stalemate: no legal moves, but the king isn't in check.",
+    fifty: () => 'Fifty moves in a row with no capture or pawn move.',
+    repetition: () => 'The same position came up three times.',
+    material: () => 'Neither side has enough pieces left to checkmate.',
+  };
+  function finish(st) {
+    G.over = st; G.req = 0; sel = -1; targets = []; G.hint = null;
+    $('themBar').classList.remove('thinking');
+    const P = PALS[G.pal], youWon = (st.result === '1-0' && G.you === 0) || (st.result === '0-1' && G.you === 1), draw = st.result === '1/2-1/2';
+    const r = rec(G.pal);
+    if (!G.recorded) { G.recorded = true; if (draw) r.d++; else if (youWon) r.w++; else r.l++; }
+    persist();
+    const pose = draw ? 'idle' : youWon ? 'sad' : 'tada';
+    drawPal(pose); render();
+    // on the card, a pal who lost still smiles (good sport); the little portrait by the board shows the pout
+    $('endPal').innerHTML = Art.pal(G.pal, youWon ? 'idle' : pose);
+    $('endTitle').textContent = draw ? "It's a draw!" : youWon ? 'You won!' : `${P.name} wins!`;
+    $('endWhy').textContent = WHY[st.reason](youWon);
+    $('endSay').textContent = pick(draw ? P.draw : youWon ? P.lose : P.win);
+    say($('endSay').textContent);
+    $('endRec').textContent = `You vs ${P.name}: ${r.w} won · ${r.d} drawn · ${r.l} lost`;
+    tip(draw ? 'A draw. Undo to try that ending again, or start a new game.' : youWon ? `You beat <b>${P.name}</b>!` : 'Undo to take moves back and try a different idea.');
+    setTimeout(() => {
+      if (G.over !== st) return;
+      $('endCard').hidden = false; $('againBtn').focus(); drawBars();
+      if (youWon) { SND.win(); party(); } else if (draw) SND.draw(); else SND.lose();
+    }, st.reason === 'resign' ? 100 : 700);
+  }
+  function closeEnd() { $('endCard').hidden = true; $('party').innerHTML = ''; if (G) drawBars(); }
+  function party() {
+    // crowns and hearts float down (the themed win)
+    const box = $('party'); box.innerHTML = '';
+    const crown = '<svg viewBox="0 0 40 40"><path d="M5,30 L4,10 L14,18 L20,6 L26,18 L36,10 L35,30 Z" fill="#ffd166" stroke="#7a4e32" stroke-width="3" stroke-linejoin="round"/></svg>';
+    const heart = '<svg viewBox="0 0 40 40"><path d="M20,34 C6,24 4,14 11,10 C15,8 18,10 20,14 C22,10 25,8 29,10 C36,14 34,24 20,34 Z" fill="#ff8fb8" stroke="#7a4e32" stroke-width="3" stroke-linejoin="round"/></svg>';
+    for (let i = 0; i < 26; i++) {
+      const el = document.createElement('i');
+      el.innerHTML = i % 3 ? heart : crown;
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.animationDuration = 2.6 + Math.random() * 2 + 's';
+      el.style.animationDelay = Math.random() * 1.2 + 's';
+      el.style.setProperty('--r', (Math.random() * 360 - 180) + 'deg');
+      box.appendChild(el);
+    }
+  }
+  $('againBtn').addEventListener('click', () => { closeEnd(); startGame(G.pal, S.side); });
+  $('admireBtn').addEventListener('click', () => { closeEnd(); tip('Admiring the board. <b>Show the result</b> brings the card back.'); });
+  $('resultBtn').addEventListener('click', () => { $('endCard').hidden = false; drawBars(); });
+  $('pickBtn').addEventListener('click', () => { closeEnd(); toMenu(); });
+  $('menuBtn').addEventListener('click', () => toMenu());
+
+  // ---------------- the menu: pick a pal (house picker pattern) ----------------
+  function show(id) { $('menu').hidden = id !== 'menu'; $('game').hidden = id !== 'game'; window.scrollTo(0, 0); }
+  function toMenu() {
+    if (G && G.req) { G.req = 0; }
+    show('menu'); drawMenu();
+  }
+  function drawMenu() {
+    $('pals').innerHTML = ORDER.map((k) => {
+      const P = PALS[k], r = rec(k);
+      return `<button class="pal-card" role="radio" aria-label="${P.full}, ${P.level}" aria-checked="${S.pal === k}" data-k="${k}">
+        <span class="head">${Art.palHead(k)}</span><span class="nm">${P.name}</span>
+        <span class="lv"><b>${P.level}</b> · ${elo(k)}</span><span class="rec">${r.w + r.d + r.l ? `${r.w}W ${r.d}D ${r.l}L` : 'new pal'}</span></button>`;
+    }).join('');
+    document.querySelectorAll('#sides button').forEach((b) => b.setAttribute('aria-checked', b.dataset.side === S.side));
+    const P = PALS[S.pal], r = rec(S.pal);
+    $('panelHead').textContent = `${P.full} · ${P.level}`;
+    $('panelPal').innerHTML = Art.pal(S.pal, 'idle');
+    $('panelSay').textContent = pick(P.hello);
+    const games = r.w + r.d + r.l;
+    $('panelStats').textContent = games ? `Your record: ${r.w} won · ${r.d} drawn · ${r.l} lost` : `Rating about ${elo(S.pal)}. You haven't played ${P.name} yet.`;
+    const g = S.game;
+    $('contBtn').hidden = !(g && g.moves && g.moves.length);
+    if (g) $('contBtn').textContent = `Carry on your game vs ${PALS[g.pal].name}`;
+  }
+  $('pals').addEventListener('click', (e) => {
+    const b = e.target.closest('.pal-card'); if (!b) return;
+    S.pal = b.dataset.k; save(); SND.pick(); drawMenu();
+    $('pals').querySelector(`[data-k="${S.pal}"]`).focus();
+  });
+  $('pals').addEventListener('keydown', (e) => {
+    const i = ORDER.indexOf(S.pal), d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    if (!d) return; e.preventDefault();
+    S.pal = ORDER[(i + d + 3) % 3]; save(); drawMenu(); $('pals').querySelector(`[data-k="${S.pal}"]`).focus();
+  });
+  $('sides').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; S.side = b.dataset.side; save(); SND.pick(); drawMenu(); });
+  $('playBtn').addEventListener('click', () => startGame(S.pal, S.side));
+  $('contBtn').addEventListener('click', () => { const g = S.game; if (g) startGame(g.pal, g.you ? 'b' : 'w', g.moves); });
+
+  // ---------------- how to play, settings ----------------
+  $('helpBtn').addEventListener('click', () => { $('how').hidden = false; $('howOk').focus(); });
+  $('howOk').addEventListener('click', () => { $('how').hidden = true; S.seenHow = true; save(); });
+  $('howPal').innerHTML = Art.palHead('horse');
+  $('howPiece').innerHTML = Art.piece('n', 'w', look());
+  $('howKing').innerHTML = Art.piece('k', 'w', look());
+  $('setBtn').addEventListener('click', () => { drawSettings(); $('settings').hidden = false; $('setOk').focus(); });
+  $('setOk').addEventListener('click', () => { $('settings').hidden = true; });
+  document.querySelectorAll('.overlay').forEach((o) => o.addEventListener('click', (e) => {
+    if (e.target !== o) return;
+    if (o.id === 'endCard') return;   // the result card only closes with its buttons
+    o.hidden = true; if (o.id === 'how') { S.seenHow = true; save(); }
+  }));
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    for (const id of ['settings', 'how', 'resignAsk']) if (!$(id).hidden) { $(id).hidden = true; return; }
+    if (!$('promo').hidden) { $('promo').hidden = true; promoWait = null; if (G) { render(); tipNow(); } return; }
+    if (G && sel >= 0) select(-1);
+  });
+  function bindSwitch(id, key, after) {
+    $(id).addEventListener('change', () => { S.settings[key] = $(id).checked; save(); if (after) after(); if (G && !$('game').hidden) render(); });
+  }
+  bindSwitch('optSound', 'sound', () => SND.set(S.settings.sound));
+  bindSwitch('optHints', 'hints'); bindSwitch('optCoords', 'coords');
+  bindSwitch('optFaces', 'faces', () => { $('howPiece').innerHTML = Art.piece('n', 'w', look()); drawSettings(); });
+  function applyBoard() { const b = BOARDS[S.settings.board] || BOARDS.strawberry; document.documentElement.style.setProperty('--light', b.light); document.documentElement.style.setProperty('--dark', b.dark); }
+  function drawSettings() {
+    $('optSound').checked = S.settings.sound; $('optHints').checked = S.settings.hints; $('optCoords').checked = S.settings.coords; $('optFaces').checked = S.settings.faces;
+    $('optBoard').innerHTML = Object.entries(BOARDS).map(([k, b]) => `<button role="radio" aria-checked="${S.settings.board === k}" data-k="${k}"><span class="mini"><i style="background:${b.light}"></i><i style="background:${b.dark}"></i><i style="background:${b.dark}"></i><i style="background:${b.light}"></i></span>${b.label}</button>`).join('');
+    $('optSet').innerHTML = Object.entries(Art.SETS).map(([k, s]) => `<button role="radio" aria-checked="${S.settings.set === k}" data-k="${k}"><span class="pcs">${Art.piece('q', 'w', { set: k, faces: S.settings.faces })}${Art.piece('q', 'b', { set: k, faces: S.settings.faces })}</span>${s.label.replace(' & ', ' &amp; ')}</button>`).join('');
+  }
+  $('optBoard').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; S.settings.board = b.dataset.k; save(); applyBoard(); drawSettings(); });
+  $('optSet').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; S.settings.set = b.dataset.k; save(); drawSettings(); if (G && !$('game').hidden) render(); });
+
+  // ---------------- toasts, sizing, start ----------------
+  let toastT = 0;
+  function toast(text, html) { const t = $('toast'); if (html) t.innerHTML = text; else t.textContent = text; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2600); }
+  function fit() {
+    // the board as big as fits: the screen width on phones, the height on wide screens
+    const w = window.innerWidth, h = window.innerHeight;
+    let side;
+    if (w >= 860) side = Math.min(h - 210, w - 380, 640);
+    else side = Math.min(w - 28, h - 330, 520);
+    side = Math.max(256, side);
+    document.documentElement.style.setProperty('--sq', Math.floor(side / 8) + 'px');
+  }
+  window.addEventListener('resize', fit);
+  fit(); applyBoard(); SND.set(S.settings.sound);
+  $('orn').innerHTML = Art.ornament();
+  // the tab icon: the little knight
+  $('favicon').href = 'data:image/svg+xml,' + encodeURIComponent(Art.piece('n', 'w', { set: 'cocoa' }));
+  drawMenu();
+  if (!S.seenHow) $('how').hidden = false;
+  window.__cp = { get G() { return G; }, S, startGame, play, PALS };   // for testing
+})();

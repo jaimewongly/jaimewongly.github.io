@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Chess Pals pieces, round 3</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 22px 26px; background: #fbf3e8; font-family: Fredoka, sans-serif; color: #5b3a26; width: 1228px; box-sizing: border-box; }
+  h1 { margin: 0; font-size: 30px; } h2 { margin: 0 0 2px; font-size: 24px; } p { margin: 2px 0 10px; color: #8a6a55; font-size: 15.5px; }
+  .card { background: #fffaf2; border: 3px solid #7a4e32; border-radius: 18px; box-shadow: 0 4px 0 #e3cdb4; padding: 12px 16px; margin-bottom: 16px; }
+  .row { display: flex; gap: 14px; align-items: flex-end; }
+  .big { display: flex; gap: 4px; }
+  .big svg { width: 120px; height: 120px; display: block; }
+  .lbl { text-align: center; font-size: 13px; color: #8a6a55; }
+  .mini { display: grid; grid-template-columns: repeat(8, 44px); border: 3px solid #7a4e32; border-radius: 10px; overflow: hidden; }
+  .mini div { width: 44px; height: 44px; position: relative; }
+  .mini svg { position: absolute; inset: -1px; width: 46px; height: 46px; }
+  .tag { display: inline-block; padding: 1px 10px; border-radius: 999px; background: #ffe7a8; font-size: 13px; margin-left: 6px; vertical-align: middle; }
+  .two { display: flex; gap: 16px; }
+</style></head>
+<body>
+<div id="root"></div>
+<script src="piece-directions.js"></script>
+<script>
+const R = document.getElementById('root');
+const q = new URLSearchParams(location.search);
+const T = ['k', 'q', 'r', 'b', 'n', 'p'], N = { k: 'King', q: 'Queen', r: 'Rook', b: 'Bishop', n: 'Knight', p: 'Pawn' };
+const BOARDS = {
+  wood: ['Warm wood', '#f6e3c3', '#d9aa79'],
+  sage: ['Sage & cream', '#fbf6e9', '#b9d3a8'],
+  sky: ['Oat & sky', '#fbf3e6', '#b3d0ea'],
+};
+// a friendly middlegame (Italian-ish), so every piece shows
+const POS = ['r.bqk..r', 'ppp..ppp', '..np.n..', '..b.p...', '..B.P...', '..NP.N..', 'PPP..PPP', 'R.BQ.RK.'];
+function board(fn, key, last) {
+  const [, l, d] = BOARDS[key];
+  let h = '';
+  POS.forEach((row, r) => [...row].forEach((ch, f) => {
+    const dark = (r + f) % 2 === 1, hl = last && ((r === 7 && f === 4) || (r === 7 && f === 6));
+    const p = ch === '.' ? '' : fn(ch.toLowerCase(), ch === ch.toUpperCase() ? 'w' : 'b');
+    h += `<div style="background:${hl ? (dark ? '#e8c77a' : '#f7e2a0') : dark ? d : l}">${p}</div>`;
+  }));
+  return `<div><div class="mini">${h}</div><div class="lbl">${BOARDS[key][0]} · real phone size (44 px squares)</div></div>`;
+}
+const only = q.get('d');
+if (!only) R.insertAdjacentHTML('beforeend', `<h1>Chess Pals: pieces, round 3 <span class="tag">four directions</span></h1><p>Jaime: the round-2 pieces looked "kind of like weird bald people". So there are no plain round heads with faces. Each direction shows all six pieces in both colours at 2.7x (120 px), then on boards at real phone size.</p>`);
+for (const [k, D] of Object.entries(Directions)) {
+  if (only && only !== k && only !== 'boards') continue;
+  if (only === 'boards') break;
+  R.insertAdjacentHTML('beforeend', `<div class="card"><h2>${D.label}</h2><p>${D.note}</p>
+    <div class="row"><div>
+      <div class="big">${T.map((t) => `<div>${D.piece(t, 'w')}</div>`).join('')}</div>
+      <div class="big">${T.map((t) => `<div>${D.piece(t, 'b')}<div class="lbl">${N[t]}</div></div>`).join('')}</div>
+    </div>
+    ${board(D.piece, k === 'animal' ? 'sage' : k === 'toy' ? 'sky' : 'wood', true)}</div></div>`);
+}
+if (only === 'boards') {
+  R.insertAdjacentHTML('beforeend', `<h1>Board colours: no pink <span class="tag">house palette</span></h1><p>Three boards at real phone size, each shown with direction 1 (classic) and direction 4 (animals).</p>`);
+  R.insertAdjacentHTML('beforeend', `<div class="card"><div class="two">${Object.keys(BOARDS).map((b) => board(Directions.classic.piece, b, true)).join('')}</div></div>`);
+  R.insertAdjacentHTML('beforeend', `<div class="card"><div class="two">${Object.keys(BOARDS).map((b) => board(Directions.animal.piece, b, true)).join('')}</div></div>`);
+}
+if (q.get('x4')) {
+  const D = Directions[only]; R.innerHTML = `<div class="card"><h2>${D.label} <span class="tag">4x: 176 px, a phone square is 44 px</span></h2>
+    <div class="big">${T.map((t) => `<div>${D.piece(t, 'w')}</div>`).join('')}</div>
+    <div class="big">${T.map((t) => `<div>${D.piece(t, 'b')}</div>`).join('')}</div></div>`;
+  // the 4x check: 176 px per piece, as the brief asks
+  document.querySelectorAll('.big svg').forEach((s) => { s.style.width = s.style.height = '176px'; });
+  
+}
+</script>
+</body></html>

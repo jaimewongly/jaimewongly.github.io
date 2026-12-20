@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Chess Pals share card</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* the 1200x630 share card (og-image.jpg): title plate, the three pals, a little board */
+  html, body { margin: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; font-family: Fredoka, sans-serif; position: relative;
+    background-color: #fdf1e6; background-image: conic-gradient(#f9e6d6 25%, transparent 0 50%, #f9e6d6 0 75%, transparent 0); background-size: 120px 120px; }
+  .plate { position: absolute; left: 60px; top: 56px; width: 520px; text-align: center; background: #fffaf3; border: 4px solid #7a4e32; border-radius: 26px; box-shadow: 0 6px 0 #e3cdb4; padding: 14px 0 18px; }
+  .plate b { display: block; font-weight: 600; font-size: 76px; color: #e8607e; line-height: 1; }
+  .plate span { display: block; font-weight: 500; font-size: 26px; color: #8a7463; margin-top: 8px; }
+  .orn { position: absolute; left: -34px; top: -40px; width: 76px; height: 76px; transform: rotate(-8deg); }
+  .pals { position: absolute; left: 30px; top: 250px; display: flex; gap: 0; }
+  .pals div { width: 200px; text-align: center; }
+  .pals svg { width: 200px; height: 290px; display: block; }
+  .pals i { font-style: normal; display: inline-block; margin-top: -8px; background: #fffaf3; border: 3px solid #7a4e32; border-radius: 999px; padding: 2px 14px; font-weight: 600; font-size: 20px; color: #5a4636; }
+  .board { position: absolute; right: 56px; top: 58px; display: grid; grid-template-columns: repeat(8, 62px); border: 5px solid #7a4e32; border-radius: 18px; overflow: hidden; box-shadow: 0 7px 0 #e3cdb4; }
+  .board div { width: 62px; height: 62px; background: #fff3e6; position: relative; }
+  .board div.d { background: #f4b9c8; }
+  .board div.l { background: #fff3e6; }
+  .board div.l::before, .board div.d.hl::before { content: ""; position: absolute; inset: 0; background: rgba(255, 209, 102, .45); }
+  .board svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+</style></head>
+<body>
+  <div class="plate"><span class="orn" id="orn"></span><b>Chess Pals</b><span>cozy chess with animal friends</span></div>
+  <div class="pals" id="pals"></div>
+  <div class="board" id="board"></div>
+  <script src="../js/art.js"></script>
+  <script>
+    document.getElementById('orn').innerHTML = Art.ornament();
+    document.getElementById('pals').innerHTML = [['horse', 'Easy', 'idle'], ['alligator', 'Medium', 'tada'], ['lion', 'Hard', 'idle']]
+      .map(([k, lv, pose]) => `<div>${Art.pal(k, pose)}<i>${lv}</i></div>`).join('');
+    // an Italian-ish opening, a few moves in
+    const rows = ['r.bqk..r', 'pppp.ppp', '..n..n..', '..b.p...', '..B.P...', '.....N..', 'PPPP.PPP', 'RNBQ.RK.'];
+    let h = '';
+    rows.forEach((row, r) => [...row].forEach((ch, f) => {
+      const dark = (r + f) % 2 === 1, hl = (r === 7 && (f === 4 || f === 6));
+      const p = ch === '.' ? '' : Art.piece(ch.toLowerCase(), ch === ch.toUpperCase() ? 'w' : 'b', { set: 'cocoa', faces: true });
+      h += `<div class="${dark ? 'd' : ''}${hl ? (dark ? ' hl' : ' l') : ''}">${p}</div>`;
+    }));
+    document.getElementById('board').innerHTML = h;
+  </script>
+</body></html>

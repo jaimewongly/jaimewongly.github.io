@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Chess Pals style sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 24px; background: #fbf3e8; font-family: Fredoka, sans-serif; color: #5b3a26; width: 1220px; }
+  h1 { margin: 0 0 4px; font-size: 32px; } h2 { margin: 26px 0 8px; font-size: 22px; } p { margin: 4px 0; color: #8a6a55; }
+  .row { display: flex; gap: 18px; align-items: flex-end; flex-wrap: wrap; }
+  .card { background: #fffaf2; border: 3px solid #7a4e32; border-radius: 18px; padding: 12px 14px; box-shadow: 0 4px 0 #e3cdb4; }
+  .lbl { font-size: 14px; text-align: center; margin-top: 4px; }
+  .big svg { width: 160px; height: 160px; display: block; }
+  .pal svg { width: 230px; height: 333px; display: block; }
+  .mini { display: grid; grid-template-columns: repeat(8, 44px); border: 3px solid #7a4e32; border-radius: 10px; overflow: hidden; }
+  .mini div { width: 44px; height: 44px; display: grid; place-items: center; }
+  .mini svg { width: 42px; height: 42px; }
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #ffe7a8; font-size: 13px; margin-left: 8px; }
+</style></head>
+<body>
+<h1>Chess Pals: style sheet (round 2)</h1>
+<p>House style: flat fills, one brown outline, dot eyes, pink cheeks. Everything here comes from <b>js/art.js</b>, the same module the game uses, so whatever is picked drops straight in. Round 2: crowns sit on top, pawns stand shorter, Gus got head scutes and two little teeth so he reads as a gator, not a frog. All board colours and piece sets are also in the game's Settings.</p>
+<div id="root"></div>
+<script src="../js/art.js"></script>
+<script>
+const R = document.getElementById('root');
+const H = (h) => { const d = document.createElement('div'); d.innerHTML = h; R.appendChild(d.firstElementChild || d); return d; };
+const TYPES = ['k', 'q', 'r', 'b', 'n', 'p'], NAMES = { k: 'King', q: 'Queen', r: 'Rook', b: 'Bishop', n: 'Knight', p: 'Pawn' };
+const BOARDS = {
+  'Strawberry milk': ['#fff3e6', '#f4b9c8'],
+  'Caramel': ['#fbe9cf', '#d9a878'],
+  'Mint': ['#fbf6e9', '#a9d8b8'],
+  'Lavender': ['#f8f1fb', '#c6b4e4'],
+};
+const params = new URLSearchParams(location.search);
+const only = params.get('part');
+// 1. piece sets at 4x
+if (!only || only === 'pieces') {
+  H('<h2>1. Piece sets, 4x (160 px), with faces <span class="tag">each set: light side above, dark side below</span></h2>');
+  for (const [key, S] of Object.entries(Art.SETS)) {
+    let h = `<div class="card" style="margin-bottom:12px"><div style="font-weight:600;margin-bottom:4px">${S.label}</div>`;
+    for (const side of ['w', 'b']) h += `<div class="row big">${TYPES.map((t) => `<div>${Art.piece(t, side, { set: key })}<div class="lbl">${NAMES[t]}</div></div>`).join('')}</div>`;
+    R.insertAdjacentHTML('beforeend', h + '</div>');
+  }
+  H('<h2>1b. The same pieces without faces (cleaner, more classic) <span class="tag">Cream & Cocoa</span></h2>');
+  R.insertAdjacentHTML('beforeend', `<div class="card"><div class="row big">${['w', 'b'].flatMap((s) => TYPES.map((t) => `<div>${Art.piece(t, s, { set: 'cocoa', faces: false })}</div>`)).join('')}</div></div>`);
+}
+// 2. boards at real size
+if (!only || only === 'boards') {
+  H('<h2>2. Board colours at real size (44 px squares, as on a phone), each with a piece set</h2>');
+  const start = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR';
+  const sets = ['cocoa', 'charcoal', 'cocoa', 'berry'];
+  let h = '<div class="row">';
+  Object.entries(BOARDS).forEach(([name, [l, d]], k) => {
+    let cells = '';
+    const rows = start.split('/');
+    rows.forEach((row, r) => { let f = 0; for (const ch of row) { if (/\d/.test(ch)) { for (let i = 0; i < +ch; i++) { cells += `<div style="background:${(r + f) % 2 ? d : l}"></div>`; f++; } } else { const side = ch === ch.toUpperCase() ? 'w' : 'b'; cells += `<div style="background:${(r + f) % 2 ? d : l}">${Art.piece(ch.toLowerCase(), side, { set: sets[k] })}</div>`; f++; } } });
+    h += `<div class="card"><div class="mini">${cells}</div><div class="lbl">${name} · ${Art.SETS[sets[k]].label}</div></div>`;
+  });
+  R.insertAdjacentHTML('beforeend', h + '</div>');
+}
+// 3. opponents
+if (!only || only === 'pals') {
+  H('<h2>3. The opponents on the house mascot body: idle, thinking, ta-da (they win) and sad (you win)</h2>');
+  for (const [name, elo] of [['horse', 'Easy · 800'], ['alligator', 'Medium · 1200'], ['lion', 'Hard · 1600']]) {
+    R.insertAdjacentHTML('beforeend', `<div class="card" style="margin-bottom:12px"><div style="font-weight:600">${name[0].toUpperCase() + name.slice(1)} <span class="tag">${elo}</span></div><div class="row pal">${['idle', 'think', 'tada', 'sad'].map((p) => `<div>${Art.pal(name, p)}<div class="lbl">${p}</div></div>`).join('')}` +
+      `<div style="display:flex;flex-direction:column;gap:10px;align-items:center"><div style="width:64px;height:64px;border-radius:50%;overflow:hidden;border:3px solid #7a4e32;background:#fff3e6">${Art.palHead(name).replace('<svg ', '<svg style="width:64px;height:64px" ')}</div><div class="lbl">portrait 64 px</div><div style="width:40px;height:58px">${Art.pal(name).replace('<svg ', '<svg style="width:40px;height:58px" ')}</div><div class="lbl">40 px</div></div></div></div>`);
+  }
+}
+</script>
+</body></html>
