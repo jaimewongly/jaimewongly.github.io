@@ -132,11 +132,11 @@
     void hint.offsetWidth; hint.classList.add("pop");
   }
   function pose(p, ms = 1800, opt = {}) {
-    hazel.innerHTML = A.hedgehog(p, opt);
+    hazel.innerHTML = A.hazel(p, opt);
     clearTimeout(poseT);
-    if (ms) poseT = setTimeout(() => { hazel.innerHTML = A.hedgehog("idle"); }, ms);
+    if (ms) poseT = setTimeout(() => { hazel.innerHTML = A.hazel("idle"); }, ms);
   }
-  hazel.innerHTML = A.hedgehog("idle");
+  hazel.innerHTML = A.hazel("idle");
 
   // ---------- the timer ----------
   function startTimer() {
@@ -287,7 +287,7 @@
       ? "None of the free tiles match. No worries: shuffle what's left (this one's on the house), or undo a few steps."
       : "None of the free tiles match, and the tiles left are stacked so a shuffle can't help. Undo a few steps and try another way.";
     $("stuck-shuffle").hidden = !canShuffle;
-    $("stuck-hazel").innerHTML = A.hedgehog("think");
+    $("stuck-hazel").innerHTML = A.hazel("think");
     openModal("stuck", canShuffle ? $("stuck-shuffle") : $("stuck-undo"));
   }
 
@@ -320,7 +320,7 @@
     setTimeout(flutter, 300);
     setTimeout(() => {
       busy = false;
-      $("win-hazel").innerHTML = A.hedgehog("cheer", { happy: true });
+      $("win-hazel").innerHTML = A.hazel("cheer", { happy: true });
       $("win-title").textContent = G.mode === "daily" ? "Today's garden bloomed!" : "The garden bloomed!";
       $("win-what").textContent = D.LAYOUTS[G.layout].name + (G.mode === "endless" ? ` · garden ${G.label}` : G.mode === "daily" ? " · daily garden" : ` · deal ${G.label}`);
       $("win-time").textContent = fmt(G.elapsed);

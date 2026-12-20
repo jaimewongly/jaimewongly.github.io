@@ -20,6 +20,7 @@
     const headParts = [...(spec.ears || []).map(e => [e, 1]), [spec.head || HEAD, 1]];
     const ey = spec.eyeY || 115, [ex1, ex2] = spec.eyes || [78, 122], my = spec.mouthY || 137;
     let s = `<svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg">`;
+    if (spec.fit) s += `<g transform="${spec.fit}">`;
     s += `<ellipse cx="100" cy="238" rx="52" ry="7" fill="#000" opacity=".08"/>`;
     if (spec.behind) s += spec.behind(HU);
     const all = [...furParts, ...headParts];
@@ -27,6 +28,7 @@
     s += `<g fill="${spec.body}">` + furParts.map(P).join("") + `</g>`;
     s += `<g fill="${spec.fur}">` + headParts.map(P).join("") + `</g>`;
     s += `<path d="M82,178 C80,196 84,214 100,216 C116,214 120,196 118,178 C110,172 90,172 82,178 Z" fill="${spec.belly}"/>`;
+    if (spec.hold) s += upR ? spec.hold(spec, true) : `<g ${tfR}>${spec.hold(spec)}</g>`; // something held in the right paw (it moves with the arm)
     s += `<g ${HU}>`;
     if (spec.inner) s += spec.inner;
     if (spec.muzzle) s += spec.muzzle;
@@ -42,19 +44,32 @@
     if (spec.top) s += spec.top;
     s += `</g>`;
     if (pose === "cheer") s += `<path d="M14,108 l8,-3 M18,92 l8,2 M186,108 l-8,-3 M182,92 l-8,2" stroke="#f7cf55" stroke-width="4" stroke-linecap="round"/>`;
-    return s + `</svg>`;
+    return s + (spec.fit ? `</g>` : "") + `</svg>`;
   }
 
   const MASCOTS = {
     squirrel: {
-      name: "Hazel the squirrel", note: "Keeps the name (hazelnut!). Big curly tail, an acorn tucked by her ear.",
+      name: "Hazel the squirrel", note: "Keeps the name (hazelnut!). A big fluffy tail, and an acorn held in her paw.",
       fur: "#f2ad6c", body: "#eba062", belly: "#fde6c8",
+      fit: "translate(112,242) scale(.88) translate(-100,-242)", // room for the big tail
       ears: ["M42,90 C32,68 34,42 50,32 C60,46 70,60 72,72 Z", "M158,90 C168,68 166,42 150,32 C140,46 130,60 128,72 Z"],
       inner: `<path d="M48,78 C43,64 45,52 51,46 C56,54 61,62 63,70 Z M152,78 C157,64 155,52 149,46 C144,54 139,62 137,70 Z" fill="#ffc9b4"/>`,
-      behind: HU => `<path d="M122,226 C180,238 206,188 196,140 C188,100 160,74 136,88 C118,99 126,122 146,126 C166,130 172,154 164,176 C156,196 138,202 122,200 Z" fill="#e0965a" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/><path d="M146,110 C172,112 186,140 180,170" fill="none" stroke="#c97a3e" stroke-width="4" stroke-linecap="round"/>`,
+      // a big fluffy tail: a chain of puffs curling up behind her, a lighter fluff inside, a few fur flicks
+      behind: () => {
+        const puffs = [[130, 215, 20], [152, 201, 26], [170, 176, 30], [178, 145, 32], [178, 112, 34], [170, 80, 34], [154, 56, 30], [136, 46, 22], [206, 160, 10], [210, 126, 10], [208, 94, 10], [198, 64, 10], [186, 196, 10], [176, 36, 10]];
+        const inner = [[156, 200, 13], [170, 176, 17], [180, 146, 19], [182, 114, 20], [176, 84, 19], [162, 62, 16], [146, 52, 10]];
+        const c = ([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
+        // on her left (our left), so the paw holding the acorn stays clear of it
+        return `<g transform="translate(200,0) scale(-1,1)"><g stroke="${O}" stroke-width="${SW * 2}" fill="${O}">${puffs.map(c).join("")}</g><g fill="#d98c52">${puffs.map(c).join("")}</g>` +
+          `<g fill="#f2b47a">${inner.map(c).join("")}</g></g>`;
+      },
       muzzle: `<ellipse cx="100" cy="133" rx="27" ry="19" fill="#fde6c8"/>`,
       nose: `<path d="M93,124 Q100,120 107,124 Q104,130 100,131 Q96,130 93,124 Z" fill="#5a4636" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>`,
-      top: `<g transform="translate(152,52) rotate(14)">` + `<path d="M-12,0 C-12,14 -6,22 0,22 C6,22 12,14 12,0 Z" fill="#e0a868" stroke="${O}" stroke-width="3.6" stroke-linejoin="round"/><path d="M-16,1 C-16,-11 16,-11 16,1 C16,4 -16,4 -16,1 Z" fill="#a8703f" stroke="${O}" stroke-width="3.6" stroke-linejoin="round"/><path d="M0,-8 C0,-13 2,-16 5,-17" fill="none" stroke="${O}" stroke-width="3.6" stroke-linecap="round"/></g>`,
+      // an acorn held in her paw (it used to sit by her ear)
+      hold: (sp, up) => `<g transform="${up ? "translate(184,138) rotate(-8) scale(1.15)" : "translate(172,186) rotate(14) scale(1.15)"}"><path d="M-11,0 C-11,13 -5,20 0,20 C5,20 11,13 11,0 Z" fill="#f0c88a" stroke="${O}" stroke-width="3.2" stroke-linejoin="round"/>` +
+        `<path d="M-14,1 C-14,-10 14,-10 14,1 C14,4 -14,4 -14,1 Z" fill="#9c6436" stroke="${O}" stroke-width="3.2" stroke-linejoin="round"/><path d="M-8,-3 h16 M-6,-7 h12" stroke="#8a5a32" stroke-width="1.8" stroke-linecap="round"/>` +
+        `<path d="M0,-7 C0,-12 2,-15 5,-16" fill="none" stroke="${O}" stroke-width="3.6" stroke-linecap="round"/><ellipse cx="-5" cy="9" rx="2.4" ry="4" fill="#fff" opacity=".5"/></g>` +
+        `<g transform="${up ? "translate(13,-44)" : ""}"><ellipse cx="158" cy="207" rx="10" ry="8.6" fill="${sp.body}" stroke="${O}" stroke-width="4"/><path d="M159,202 q4,1 5,5 M156,205 q4,1 5,5" fill="none" stroke="${O}" stroke-width="2" stroke-linecap="round" opacity=".5"/></g>`,
     },
     bunny: {
       name: "Clover the bunny", note: "Soft white bunny with tall ears and a four-leaf clover on one ear.",

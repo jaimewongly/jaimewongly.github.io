@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Tile Garden · Hazel the squirrel</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  body { margin: 0; padding: 18px 24px; background: #f3f7e6; font-family: Fredoka, sans-serif; color: #5a4636; width: 1260px; display: block; min-height: 0; }
+  h1 { margin: 0 0 2px; color: #4f9a5b; font-size: 30px; } p.n { margin: 0 0 10px; font-size: 16px; }
+  .row { display: flex; gap: 18px; align-items: flex-end; flex-wrap: wrap; }
+  figure { margin: 0; text-align: center; font-size: 15px; background: #fffaf3; border: 3px solid #7a4e32; border-radius: 18px; padding: 8px 10px 6px; }
+  .game { margin-top: 16px; width: 375px; background: linear-gradient(#eef6dc, #e3f0cc); border-radius: 18px; border: 3px solid #7a4e32; padding: 10px; }
+  .game .cap { font-size: 13px; margin-bottom: 6px; }
+  .say2 { display: flex; align-items: center; gap: 8px; }
+  .say2 .b { flex: 1; background: #fffaf3; border: 2.5px solid #7a4e32; border-radius: 14px; padding: 8px 10px; font-size: 14px; line-height: 1.3; position: relative; }
+  .z4 figure svg { width: 400px; height: 500px; }
+</style></head><body>
+<h1>Hazel the squirrel, revised</h1>
+<p class="n">In the game now: her own paw holds the acorn, and waving tips her head with little motion marks.</p>
+<div class="row" id="poses"></div>
+<div class="game"><div class="cap">At game size, next to her speech bubble (375 px phone)</div>
+  <div class="say2" id="g1"></div><div style="height:8px"></div><div class="say2" id="g2"></div></div>
+<script src="../js/art.js"></script>
+<script>
+const z = /z4/.test(location.search);
+document.getElementById("poses").innerHTML = [["idle", "standing"], ["wave", "waving"], ["think", "thinking (stuck)"], ["cheer", "ta-da", { happy: true }]].map(([p, l, o]) =>
+  `<figure>${ART.hazel(p, o).replace("<svg", z ? '<svg width="400" height="500"' : '<svg width="240" height="300"')}<br>${l}</figure>`).join("");
+document.getElementById("g1").innerHTML = ART.hazel("idle").replace("<svg", '<svg width="62" height="78"') + `<div class="b"><b>Tap</b> two matching <b>free</b> tiles to pick them. Stuck? Tap me!</div>`;
+document.getElementById("g2").innerHTML = ART.hazel("cheer", { happy: true }).replace("<svg", '<svg width="62" height="78"') + `<div class="b">Your garden is in full bloom!</div>`;
+document.title = "ready";
+</script></body></html>

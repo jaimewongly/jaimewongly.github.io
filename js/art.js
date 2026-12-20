@@ -226,62 +226,63 @@
     return g;
   }
 
-  // ---------- Hazel the hedgehog, the garden's helper (Mabel's body: viewBox 0 0 200 250) ----------
-  // pose: "idle" | "wave" | "cheer" | "think"; opt.happy closes her eyes in a smile
-  let clipN = 0;
-  function hedgehog(pose = "idle", opt = {}) {
-    const FACE = "#fbe9d2", BODY = "#f1d3ae", SPINE = "#b98a62", SPINED = "#9c6f4a", INNER = "#ffbccb";
-    const SW = 5;
+  // ---------- Hazel the squirrel, the garden's helper (Mabel's body: viewBox 0 0 200 250) ----------
+  // Jaime picked her on 2026-12-20: a big fluffy tail on her left, an acorn held in her right paw.
+  // pose: "idle" | "wave" | "think" | "cheer"; opt.happy closes her eyes in a smile
+  function hazel(pose = "idle", opt = {}) {
+    const FUR = "#f2ad6c", BODY = "#eba062", BELLY = "#fde6c8", SW = 5;
     const head = "M100,56 C146,56 172,78 172,114 C172,150 142,168 100,168 C58,168 28,150 28,114 C28,78 54,56 100,56 Z";
-    // the spiny coat: a soft zigzag dome behind the head, from ear to ear over the top
-    const spines = (() => {
-      const pts = [], n = 22;
-      for (let i = 0; i <= n; i++) {
-        const a = (150 + i * 240 / n) * Math.PI / 180, r = i % 2 ? 1 : 0.83;
-        pts.push([100 + 94 * r * Math.cos(a), 110 + 90 * r * Math.sin(a)]);
-      }
-      return "M" + pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" L") + " Z";
-    })();
-    const earL = "M44,80 C34,74 34,60 44,56 C54,52 64,60 62,70 Z", earR = "M156,80 C166,74 166,60 156,56 C146,52 136,60 138,70 Z";
+    const ears = ["M42,90 C32,68 34,42 50,32 C60,46 70,60 72,72 Z", "M158,90 C168,68 166,42 150,32 C140,46 130,60 128,72 Z"];
     const body = "M70,158 C60,182 56,206 60,222 C63,236 90,238 96,230 L104,230 C110,238 137,236 140,222 C144,206 140,182 130,158 Z";
     const armR0 = "M116,159 C134,157 150,167 160,181 C166,190 172,196 170,204 C168,212 158,214 154,208 C150,203 146,196 140,190 Z";
     const armL0 = "M84,159 C66,157 50,167 40,181 C34,190 28,196 30,204 C32,212 42,214 46,208 C50,203 54,196 60,190 Z";
     const RAISE = 80, upR = pose === "cheer", upL = pose === "wave" || pose === "cheer";
     const tfR = upR ? `transform="rotate(-${RAISE} 136 182)"` : "", tfL = upL ? `transform="rotate(${RAISE} 64 182)"` : "";
-    const UP = 6, HU = `transform="translate(0,-${UP})"`;
-    const joint = (cx) => `M${cx - 11},168 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0 Z`;
+    // waving: her head tips away from the waving paw, so it reads apart from standing at a glance
+    const HU = pose === "wave" ? `transform="translate(0,-6) rotate(7 100 166)"` : pose === "think" ? `transform="translate(0,-6) rotate(-6 100 166)"` : `transform="translate(0,-6)"`;
+    const joint = cx => `M${cx - 11},168 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0 Z`;
     const P = ([d, up, tf]) => `<path d="${d}"${up ? " " + HU : ""}${tf ? " " + tf : ""}/>`;
     const furParts = [[body], ...(upL ? [[joint(76)]] : []), ...(upR ? [[joint(124)]] : []), [armL0, 0, tfL], [armR0, 0, tfR]];
-    const headParts = [[earL, 1], [earR, 1], [head, 1]];
-    let s = `<svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg" class="hazel">`;
+    const headParts = [...ears.map(e => [e, 1]), [head, 1]];
+    const ey = 115, ex1 = 78, ex2 = 122, my = 137;
+    let s = `<svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg" class="hazel"><g transform="translate(112,242) scale(.88) translate(-100,-242)">`;
     s += `<ellipse cx="100" cy="238" rx="52" ry="7" fill="#000" opacity=".08"/>`;
-    // the coat, outlined as its own shape (it sits behind)
-    s += `<path d="${spines}" ${HU} fill="${SPINE}" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/>`;
-    s += `<g ${HU}>` + [[60, 40, 68, 54], [96, 26, 98, 42], [132, 34, 126, 48], [164, 64, 152, 70], [30, 82, 42, 86], [176, 112, 164, 112], [20, 120, 32, 118]].map(([x1, y1, x2, y2]) => L(`M${x1},${y1} L${x2},${y2}`, SPINED, 4)).join("") + `</g>`;
+    // the tail: a chain of puffs with a lighter fluff inside, drawn mirrored onto her left
+    const puffs = [[130, 215, 20], [152, 201, 26], [170, 176, 30], [178, 145, 32], [178, 112, 34], [170, 80, 34], [154, 56, 30], [136, 46, 22], [206, 160, 10], [210, 126, 10], [208, 94, 10], [198, 64, 10], [186, 196, 10], [176, 36, 10]];
+    const fluff = [[156, 200, 13], [170, 176, 17], [180, 146, 19], [182, 114, 20], [176, 84, 19], [162, 62, 16], [146, 52, 10]];
+    const c = ([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
+    s += `<g transform="translate(200,0) scale(-1,1)"><g stroke="${O}" stroke-width="${SW * 2}" fill="${O}">${puffs.map(c).join("")}</g><g fill="#d98c52">${puffs.map(c).join("")}</g><g fill="#f2b47a">${fluff.map(c).join("")}</g></g>`;
+    // the acorn sits behind her right paw, so the paw itself holds it
+    const acorn = `<path d="M-11,0 C-11,13 -5,20 0,20 C5,20 11,13 11,0 Z" fill="#f0c88a" stroke="${O}" stroke-width="3.2" stroke-linejoin="round"/>` +
+      `<path d="M-14,1 C-14,-10 14,-10 14,1 C14,4 -14,4 -14,1 Z" fill="#9c6436" stroke="${O}" stroke-width="3.2" stroke-linejoin="round"/><path d="M-8,-3 h16 M-6,-7 h12" stroke="#8a5a32" stroke-width="1.8" stroke-linecap="round"/>` +
+      `<path d="M0,-7 C0,-12 2,-15 5,-16" fill="none" stroke="${O}" stroke-width="3.6" stroke-linecap="round"/><ellipse cx="-5" cy="9" rx="2.4" ry="4" fill="#fff" opacity=".5"/>`;
+    if (!upR) s += `<g transform="translate(180,194) rotate(14) scale(1.15)">${acorn}</g>`;
     // body, arms and head: one silhouette, so the outline wraps them all
-    const all = [...furParts, ...headParts];
-    s += `<g stroke="${O}" stroke-width="${SW * 2}" stroke-linejoin="round" fill="${O}">` + all.map(P).join("") + `</g>`;
+    s += `<g stroke="${O}" stroke-width="${SW * 2}" stroke-linejoin="round" fill="${O}">` + [...furParts, ...headParts].map(P).join("") + `</g>`;
     s += `<g fill="${BODY}">` + furParts.map(P).join("") + `</g>`;
-    s += `<g fill="${FACE}">` + headParts.map(P).join("") + `</g>`;
-    // belly patch and inner ears (no outlines)
-    s += `<path d="M82,178 C80,196 84,214 100,216 C116,214 120,196 118,178 C110,172 90,172 82,178 Z" fill="${FACE}"/>`;
-    s += `<g ${HU}><path d="M46,74 C41,70 41,62 46,60 C51,58 56,63 55,68 Z" fill="${INNER}"/><path d="M154,74 C159,70 159,62 154,60 C149,58 144,63 145,68 Z" fill="${INNER}"/></g>`;
-    // a daisy tucked in her spines
-    s += `<g ${HU}><g transform="translate(150,40) scale(1.2) translate(-20,-20)">${BLOOMS[1][1]()}</g></g>`;
+    s += `<g fill="${FUR}">` + headParts.map(P).join("") + `</g>`;
+    s += `<path d="M82,178 C80,196 84,214 100,216 C116,214 120,196 118,178 C110,172 90,172 82,178 Z" fill="${BELLY}"/>`;
     // face
     s += `<g ${HU}>`;
-    if (opt.happy) s += `<path d="M70,116 Q78,106 86,116 M114,116 Q122,106 130,116" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
-    else s += `<ellipse cx="78" cy="115" rx="5.4" ry="6.2" fill="${O}"/><ellipse cx="122" cy="115" rx="5.4" ry="6.2" fill="${O}"/><circle cx="80" cy="112.5" r="1.7" fill="#fff"/><circle cx="124" cy="112.5" r="1.7" fill="#fff"/>`;
+    s += `<path d="M48,78 C43,64 45,52 51,46 C56,54 61,62 63,70 Z M152,78 C157,64 155,52 149,46 C144,54 139,62 137,70 Z" fill="#ffc9b4"/>`;
+    s += `<ellipse cx="100" cy="133" rx="27" ry="19" fill="${BELLY}"/>`;
+    if (opt.happy) s += `<path d="M${ex1 - 8},${ey + 1} Q${ex1},${ey - 9} ${ex1 + 8},${ey + 1} M${ex2 - 8},${ey + 1} Q${ex2},${ey - 9} ${ex2 + 8},${ey + 1}" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
+    else s += `<ellipse cx="${ex1}" cy="${ey}" rx="5.4" ry="6.2" fill="${O}"/><ellipse cx="${ex2}" cy="${ey}" rx="5.4" ry="6.2" fill="${O}"/><circle cx="${ex1 + 2}" cy="${ey - 2.6}" r="1.8" fill="#fff"/><circle cx="${ex2 + 2}" cy="${ey - 2.6}" r="1.8" fill="#fff"/>`;
     if (pose === "think") s += `<path d="M66,101 L84,96 M134,101 L116,96" stroke="${O}" stroke-width="3.6" stroke-linecap="round"/>`;
-    s += `<ellipse cx="60" cy="134" rx="11" ry="6.5" fill="#ffb0c0"/><ellipse cx="140" cy="134" rx="11" ry="6.5" fill="#ffb0c0"/>`;
-    s += `<ellipse cx="100" cy="127" rx="8" ry="6" fill="#5a4636" stroke="${O}" stroke-width="2.4"/><circle cx="97.5" cy="125" r="1.8" fill="#fff" opacity=".8"/>`;
-    s += pose === "cheer" ? `<path d="M90,138 Q100,151 110,138 Z" fill="#e8687f" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`
-      : `<path d="M91,137 Q95.5,142 100,137 Q104.5,142 109,137" fill="none" stroke="${O}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    s += `<ellipse cx="${ex1 - 18}" cy="${ey + 19}" rx="11" ry="6.5" fill="#ffb0c0"/><ellipse cx="${ex2 + 18}" cy="${ey + 19}" rx="11" ry="6.5" fill="#ffb0c0"/>`;
+    s += `<path d="M93,124 Q100,120 107,124 Q104,130 100,131 Q96,130 93,124 Z" fill="#5a4636" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    s += pose === "cheer" || pose === "wave" ? `<path d="M90,${my + 1} Q100,${my + 14} 110,${my + 1} Z" fill="#e8687f" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`
+      : pose === "think" ? `<path d="M93,${my + 2} Q100,${my - 1} 107,${my + 2}" fill="none" stroke="${O}" stroke-width="3.2" stroke-linecap="round"/>`
+        : `<path d="M91,${my} Q95.5,${my + 5} 100,${my} Q104.5,${my + 5} 109,${my}" fill="none" stroke="${O}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`;
     s += `</g>`;
-    if (pose === "cheer") s += `<path d="M14,108 l8,-3 M18,92 l8,2 M186,108 l-8,-3 M182,92 l-8,2" stroke="#f7cf55" stroke-width="4" stroke-linecap="round"/>`;
-    clipN++;
-    return s + `</svg>`;
+    // ta-da: she lifts the acorn up high, resting on her raised paw
+    if (upR) s += `<g transform="translate(176,134) rotate(-4) scale(1.15)">${acorn}</g>`;
+    // little motion marks beside the waving paw
+    if (pose === "wave") s += `<path d="M20,142 q-6,-9 0,-19 M10,150 q-10,-14 0,-31" fill="none" stroke="${O}" stroke-width="4" stroke-linecap="round"/>`;
+    if (pose === "cheer") s += `<path d="M14,108 l8,-3 M18,92 l8,2 M178,76 l-8,-1 M168,62 l-6,6" stroke="#f7cf55" stroke-width="4" stroke-linecap="round"/>`;
+    return s + `</g></svg>`;
   }
+  const hedgehog = hazel; // the old name, for the tools that still call it
 
   // ---------- the garden background: a faint tiled pattern ----------
   function backdrop() {
@@ -352,5 +353,5 @@
   // the small ornament for the title plate: a tulip
   const ornament = () => `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">${BLOOMS[0][1]()}</svg>`;
 
-  window.ART = { RETIRED, O, flourish, icon, ICONS, tileOf, H: { S, C, E, L, D, U, pc, pe, pp, face, ring, LEAF, LEAF2, STEM }, SETS, KINDS, LOOKS, TW, TH, DEPTH, tile, hedgehog, backdrop, ornament };
+  window.ART = { RETIRED, O, flourish, icon, ICONS, tileOf, H: { S, C, E, L, D, U, pc, pe, pp, face, ring, LEAF, LEAF2, STEM }, SETS, KINDS, LOOKS, TW, TH, DEPTH, tile, hazel, hedgehog, backdrop, ornament };
 })();
