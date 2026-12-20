@@ -210,14 +210,18 @@ const pops = [[18, 14, .6, 10], [34, 7, .55, -20], [52, 17, .65, 40], [68, 8, .5
 const confetti = [[12, 20, "#ff7b6e"], [22, 36, "#5ccbc0"], [38, 22, "#ffd45e"], [61, 18, "#ff9fc2"], [70, 40, "#5ccbc0"], [92, 20, "#ffd45e"], [8, 44, "#ff9fc2"], [48, 42, "#ff7b6e"], [80, 48, "#c9b6f0"], [30, 50, "#ffd45e"]];
 const burst = `<svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none">${confetti.map(([x, y, c], i) => `<rect x="${x}" y="${y}" width="2.2" height="3.4" rx=".6" fill="${c}" transform="rotate(${i * 37} ${x} ${y})"/>`).join("")}</svg>` +
   `<svg class="overlay" viewBox="0 0 100 100">${pops.map(([x, y, s, r]) => ART.kernel(x, y, s * 0.9, r)).join("")}</svg>`;
-h += `<div class="card full"><h2>The win <small>about 2.5 s; with reduced motion it's a gentle fade straight to the card</small></h2><div class="row" style="justify-content:space-around;align-items:flex-start">`;
+h += `<div class="card full"><h2>The win <small>about 3 s; with reduced motion it's a gentle fade straight to the card</small></h2><div class="row" style="justify-content:space-around;align-items:flex-start">`;
 h += item(board(Lw, solved(Lw), { cell: 38, mood: "happy", flag: flags, noClueState: false, over: burst }), "1 · every tent smiles, flags wave in a ripple,<br>popcorn and confetti pop up from the board");
 h += item(`<div style="display:flex;flex-direction:column;align-items:center;gap:10px">` + board(Lw, solved(Lw), { cell: 30, mood: "happy", flag: flags }) +
-  `<div class="parade"><div class="dash"></div>${sized(ART.balloons(), 46)}${sized(ART.horse(), 50)}${sized(ART.popcorn(), 40)}${sized(ART.seal({ mood: "happy" }), 58, 67)}<div style="font-size:22px;margin-bottom:22px">→</div></div></div>`,
-  "2 · a little parade crosses under the board:<br>balloons, the carousel horse, popcorn, Pip leading");
+  `<div class="parade"><div class="dash"></div><div class="dash" style="width:16px"></div>${sized(ART.train(["seal", "candy", "popcorn", "balloons"], { puff: 0 }), 500, 125)}</div></div>`,
+  "2 · a little circus train chugs across under the board, puffing steam;<br>each tent's flag waves as the engine passes it");
 h += item(`<div style="display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:30px">${sized(ART.seal({ mood: "happy" }), 70, 80)}<div class="wincard"><div class="big">Bravo!</div><div style="font-size:15px;color:#7d6a5c">8×8 · Medium</div><div class="perf"></div><div style="font-size:22px;font-weight:600">⏱ 03:42</div><div style="font-size:14px;color:#3f7d2c">★ new best (was 04:10)</div><div class="perf"></div><div class="row" style="justify-content:center;gap:8px"><span class="btn" style="font-size:14px">Admire it</span><span class="btn" style="font-size:14px;background:#ff7b6e;color:#fff">Next show →</span></div></div></div>`,
   "3 · the result is a big ticket stub;<br>a tiny calliope jingle plays");
-h += `</div></div>`;
+h += `</div><div class="row" style="margin-top:16px;gap:22px;align-items:flex-end;border-top:2.5px dashed #eedfcc;padding-top:12px"><div style="font-size:17px;font-weight:600;margin-bottom:20px">Wagons to pick from:</div>` +
+  [["balloons", "balloon bundle"], ["popcorn", "popcorn"], ["candy", "cotton candy"], ["drum", "big drum"], ["seal", "Pip on a platform"]].map(([c, lab], i) =>
+    item(`<svg viewBox="-4 -22 70 86" width="96" height="118">${ART.wagon(c, [ART.colors.TEAL, ART.colors.PINK, ART.colors.RED][i % 3])}</svg>`, lab)).join("") +
+  item(`<svg viewBox="-4 -22 86 86" width="118" height="118">${ART.engine(1)}</svg>`, "the engine") +
+  `<p class="note" style="max-width:330px;margin-bottom:20px">Only fun cargo, no cages. The train takes about 2 s to cross; wheels turn, steam puffs drift back, and a chuff-chuff rhythm runs under the calliope tune. With reduced motion the train just appears, parked, under the board.</p></div></div>`;
 
 out.innerHTML = h;
 </script>

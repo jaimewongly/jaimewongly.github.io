@@ -188,6 +188,72 @@ window.ART = (() => {
       "pc seal " + mood, hat ? "0 -12 100 112" : "0 -15 100 115");
   };
 
+  // ---------- the win parade: a little circus train ----------
+  const place = (art, x, y, w, h) => art.replace("<svg", `<svg x="${x}" y="${y}" width="${w}" height="${h}"`);
+  const wheel = (cx, cy, r) => g(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${YELLOW}"/>`, 2) +
+    `<circle cx="${cx}" cy="${cy}" r="${f(r * 0.32)}" fill="${O}"/>`;
+
+  const cottonCandy = () => svg(
+    g(`<path d="M27 21 L27 38" fill="none"/>`, 1.6) +
+    g(`<path d="M27 8 C31 8 33.6 10.6 33.2 13.4 C35.6 15 35 19.6 31.6 20.4 C30 22.6 24 22.6 22.4 20.4 C19 19.6 18.4 15 20.8 13.4 C20.4 10.6 23 8 27 8Z" fill="${LILAC}"/>`, 1.7) +
+    g(`<path d="M15 19 L15 38" fill="none"/>`, 1.6) +
+    g(`<path d="M15 3.6 C20 3.6 23 6.8 22.6 10.2 C25.4 12 24.8 17.6 20.6 18.6 C18.8 21.2 11.2 21.2 9.4 18.6 C5.2 17.6 4.6 12 7.4 10.2 C7 6.8 10 3.6 15 3.6Z" fill="#ffc2dc"/>`, 1.8) +
+    `<ellipse cx="12" cy="9.6" rx="2.4" ry="1.5" fill="#fff" opacity=".55"/>`,
+    "pc candy");
+
+  const drum = () => svg(
+    g(`<path d="M8.6 16 L8.6 32 Q20 37 31.4 32 L31.4 16Z" fill="${RED}"/>`) +
+    g(`<path d="M8.6 18.6 L14.3 30 L20 19.4 L25.7 30 L31.4 18.6" fill="none" stroke="${YELLOW}" stroke-width="2"/>`, 2) +
+    g(`<ellipse cx="20" cy="16" rx="11.4" ry="4.2" fill="${CREAM}"/>`) +
+    limb("M12 5 L21 14.6", WOOD, 3.6) + limb("M28 5 L19 14.6", WOOD, 3.6) +
+    g(`<circle cx="11.6" cy="4.6" r="2.2" fill="${CREAM}"/><circle cx="28.4" cy="4.6" r="2.2" fill="${CREAM}"/>`, 1.5),
+    "pc drum");
+
+  // an open wagon (64 x 64 units) carrying `cargo`: "balloons" | "popcorn" | "candy" | "drum" | "seal"
+  const CARGO = {
+    balloons: () => place(balloons(), 10, -10, 44, 52),
+    popcorn: () => place(popcorn(), 14, 4, 36, 40),
+    candy: () => place(cottonCandy(), 12, 2, 40, 42),
+    drum: () => place(drum(), 13, 8, 38, 38),
+    seal: () => place(seal({ mood: "happy" }), 13, -6, 38, 48),
+  };
+  const wagon = (cargo, side = RED, x = 0) => {
+    let stripes = "";
+    for (let i = 0; i < 6; i++) stripes += `<rect x="${f(5 + i * 9)}" y="38" width="4.5" height="12" fill="${i % 2 ? CREAM : side}"/>`;
+    return `<g transform="translate(${x} 0)">` +
+      g(`<path d="M-2 46.5 L6 46.5" fill="none"/>`, 2.4) +
+      (CARGO[cargo] ? CARGO[cargo]() : "") +
+      g(`<rect x="5" y="38" width="54" height="12" rx="2" fill="${CREAM}"/>`) + stripes +
+      g(`<rect x="5" y="38" width="54" height="12" rx="2" fill="none"/><path d="M3 38 L61 38" fill="none"/>`) +
+      wheel(16, 54, 6) + wheel(48, 54, 6) + `</g>`;
+  };
+
+  // the engine (80 units wide), heading right; puff 0..2 moves the steam clouds along
+  const puffCloud = (cx, cy, s) => g(`<path d="M${f(cx - 5 * s)} ${f(cy + 2 * s)} C${f(cx - 8 * s)} ${f(cy + 2 * s)} ${f(cx - 8 * s)} ${f(cy - 3 * s)} ${f(cx - 4 * s)} ${f(cy - 3 * s)} C${f(cx - 3 * s)} ${f(cy - 6.5 * s)} ${f(cx + 3 * s)} ${f(cy - 6.5 * s)} ${f(cx + 4 * s)} ${f(cy - 3 * s)} C${f(cx + 8 * s)} ${f(cy - 3 * s)} ${f(cx + 8 * s)} ${f(cy + 2 * s)} ${f(cx + 5 * s)} ${f(cy + 2 * s)}Z" fill="#fffdf8"/>`, 1.6);
+  const engine = (puff = 0, x = 0) => {
+    const p = [[[57, 2, .9], [44, -6, 1.1], [28, -9, 1.25]], [[55, 0, 1], [40, -7, 1.2], [24, -8, 1]], [[57, 3, .8], [47, -4, 1], [33, -10, 1.3]]][puff % 3];
+    return `<g transform="translate(${x} 0)"><g class="steam">${p.map(([a, b, s]) => puffCloud(a, b, s)).join("")}</g>` +
+      g(`<path d="M52.6 12 L61.4 12 L59.6 25 L54.4 25Z" fill="${RED}"/><path d="M51.6 10 L62.4 10" fill="none" stroke-width="3.4"/>`) +
+      g(`<rect x="27" y="24" width="40" height="22" rx="7" fill="${TEAL}"/>`) +
+      g(`<path d="M36 24 Q40 17.6 44 24Z" fill="${YELLOW}"/>`, 1.8) +
+      g(`<rect x="6" y="16" width="25" height="30" rx="3" fill="${RED}"/><rect x="11" y="21" width="15" height="11" rx="2.5" fill="${CREAM}"/>`) +
+      g(`<path d="M3 17.4 Q18.5 9 34 17.4 L34 14.4 Q18.5 6 3 14.4Z" fill="${TEAL}"/>`) +
+      g(`<rect x="4" y="44" width="66" height="6" rx="2" fill="${YELLOW}"/><path d="M68 44 L76 54 L68 54Z" fill="${YELLOW}"/>`) +
+      `<circle cx="45" cy="33" r="1.9" fill="${O}"/><circle cx="57" cy="33" r="1.9" fill="${O}"/>` +
+      `<ellipse cx="41.4" cy="37.4" rx="2.6" ry="1.6" fill="${BLUSH}"/><ellipse cx="60.6" cy="37.4" rx="2.6" ry="1.6" fill="${BLUSH}"/>` +
+      g(`<path d="M48.6 36.4 Q51 39.4 53.4 36.4" fill="none"/>`, 1.6) +
+      wheel(16, 54, 7) + wheel(36, 54, 6) + wheel(56, 54, 6) + `</g>`;
+  };
+
+  // the whole train: wagons listed back to front, engine at the right. Returns an SVG string.
+  const train = (cargo = ["seal", "candy", "popcorn", "balloons"], o = {}) => {
+    const sides = [TEAL, PINK, RED, TEAL, PINK];
+    const W = cargo.length * 64 + 80;
+    const body = cargo.map((c, i) => wagon(c, sides[i % sides.length], i * 64)).join("") + engine(o.puff || 0, cargo.length * 64);
+    return `<svg class="train" viewBox="-4 -22 ${W + 6} 86" aria-hidden="true">${body}</svg>`;
+  };
+
   return { tent, tree, balloons, horse, grass, bunting, awning, ticket, kernel, popcorn, seal, flagPath, O,
+    cottonCandy, drum, wagon, engine, train,
     colors: { O, CREAM, BLUSH, RED, PINK, TEAL, YELLOW, LILAC, SKY, LEAF, WOOD, SEAL } };
 })();
