@@ -28,6 +28,7 @@ HERE = Path(__file__).resolve().parent
 INK = (122, 78, 50)          # house outline #7a4e32
 
 SUBJECT = {
+    "sock-drawer":           (106, 66, 704, 712),    # Day 6 mid-play: four pairs, a few dots, the clothesline above (no full answer)
     "cozy-kitchen":          (0, 0, 1200, 720),      # home screen at 2x, fresh save (only the cake open)
     "fish-tanks":            (372, 134, 832, 590),
     "little-lagoons":        (334, 64, 868, 604),
@@ -52,6 +53,7 @@ SUBJECT = {
     "snowfall-stars":        (378, 166, 822, 612),    # 8x8 Medium mid-play, 4 of 8 stars (live site, 2026-12-20)
 }
 COLOR = {  # each game's tile colour in arcade/js/games.js
+    "sock-drawer": "#e6d2f3",
     "cozy-kitchen": "#bfe3d2",
     "fish-tanks": "#a8dcf0", "little-lagoons": "#9fdad0", "double-bubble": "#a8dcf0", "noon-and-moon": "#ffe08a",
     "little-constellations": "#c8c4f0", "patchwork-sums": "#ffd0dc", "picross": "#ffe3a8", "carrot-patch": "#b6e29c",
@@ -61,6 +63,7 @@ COLOR = {  # each game's tile colour in arcade/js/games.js
     "flying-pig-racers": "#ffc9d5", "yarn-paws": "#f6c8e0", "snowfall-stars": "#cfe4f7",
 }
 NAMES = {  # id: (arcade img name, portfolio images name)
+    "sock-drawer": ("sock-drawer", "sockdrawer"),
     "cozy-kitchen": ("cozy-kitchen", "cozykitchen"),
     "fish-tanks": ("fish-tanks", "fishtanks"),
     "little-lagoons": ("little-lagoons", "littlelagoons"),
