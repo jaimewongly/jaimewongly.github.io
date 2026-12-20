@@ -66,7 +66,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .opt { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--soft); margin: 16px 2px 4px; }
 .opt input { width: 20px; height: 20px; accent-color: #ff8fb4; }
 
-#play .line { width: calc(100% + 28px); margin: -4px -14px 0; height: 62px; flex: none; }
+#play .line { width: calc(100% + 28px); margin: -4px -14px 0; height: clamp(62px, 11dvh, 96px); flex: none; }
 #boardWrap { display: flex; justify-content: center; align-items: center; flex: 1; min-height: 0; padding: 2px 0; }
 #board { touch-action: none; display: block; max-width: 100%; }
 .msg { display: flex; align-items: center; gap: 8px; height: 84px; margin: 6px 0 4px; flex: none; }
@@ -105,6 +105,8 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .win.admiring .admireBar { display: flex; }
 /* while the win card or the admire bar is up, the play toolbar steps aside so nothing peeks out under it */
 #play.won .tools { visibility: hidden; }
+#play.snug #boardWrap { flex: none; margin-top: auto; }
+#play.snug .msg { margin-bottom: auto; }
 .hang { animation: hang .5s cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes hang { 0% { transform: translateY(160px) scale(.4); opacity: 0; } 100% { transform: none; opacity: 1; } }
 
@@ -120,12 +122,15 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 /* desktop: board on the left, everything else stacked right */
 @media (min-width: 900px) and (min-height: 600px) {
   #app { max-width: 1040px; }
-  #play.screen { display: grid; grid-template-columns: 1fr 360px; grid-template-rows: auto auto 1fr auto; column-gap: 24px; }
+  /* desktop: a big board in the middle, Tumble's tip and the toolbar in one column beside it */
+  #play.screen { display: grid; grid-template-columns: auto 300px; grid-template-rows: auto auto 1fr 1fr; column-gap: 28px; justify-content: center; }
   #play .top { grid-column: 1 / 3; }
-  #play .line { grid-column: 1 / 3; width: 100%; margin: 0; }
-  #boardWrap { grid-column: 1; grid-row: 3 / 5; }
-  #play .msg { grid-column: 2; grid-row: 3; align-self: end; }
-  #play .tools { grid-column: 2; grid-row: 4; align-self: start; flex-wrap: wrap; padding-bottom: 30px; }
+  #play .line { grid-column: 1 / 3; width: 100%; margin: 0; height: 80px; }
+  #boardWrap { grid-column: 1; grid-row: 3 / 5; width: min(calc(100dvh - 190px), 700px); height: min(calc(100dvh - 190px), 700px); flex: none; }
+  #play .msg { grid-column: 2; grid-row: 3; align-self: end; height: auto; min-height: 84px; }
+  #play .tools { grid-column: 2; grid-row: 4; align-self: start; flex-wrap: wrap; justify-content: flex-start; padding-top: 10px; }
+  /* the win card sits over the board, not half over the toolbar */
+  .win { align-items: center; padding: 120px 328px 20px 0; }
   #menu.screen { max-width: 560px; margin: 0 auto; }
 }
 /* phone held sideways: board left, tools right */

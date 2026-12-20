@@ -78,7 +78,12 @@
       let c = (r * 3) % A.DRAWERS.length; while (used.has(c)) c = (c + 1) % A.DRAWERS.length;
       col[r] = c;
     });
-    return col.map((c) => A.DRAWERS[c]);
+    return col.map((c) => deepen(A.DRAWERS[c]));
+  }
+  // drawer linings one step stronger than the art's palette, so drawers read by colour too on big boards
+  function deepen(hex, t = 0.75) {
+    const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), mx = Math.max(...v);
+    return "#" + v.map((x) => Math.round(x - (mx - x) * t - 3).toString(16).padStart(2, "0")).join("");
   }
   const opener = () => ["Tap a square for a sock. Tap again for a dot.", "Two socks in every drawer, please!", "Pairs side by side are fine. Pairs touching is a mix-up!"][Math.floor(Math.random() * 3)];
   function persist() {
@@ -211,11 +216,15 @@
   }
   function sizeBoard() {
     if (!cur) return;
-    const wrap = $("boardWrap"), svg = $("board");
+    const wrap = $("boardWrap"), svg = $("board"), play = $("play");
+    play.classList.remove("snug"); wrap.style.height = "";
     svg.style.width = svg.style.height = "10px";
     const w = wrap.clientWidth, h = wrap.clientHeight;
     const s = Math.max(200, Math.min(w, h > 120 ? h : w, 760));
     svg.style.width = svg.style.height = s + "px";
+    // phone column: Tumble's tip sits right under the board, and the spare height is shared
+    // above the board and above the toolbar instead of leaving two big gaps
+    if (getComputedStyle(play).display !== "grid" && h - s > 24) { play.classList.add("snug"); wrap.style.height = s + 4 + "px"; }
   }
   window.addEventListener("resize", () => { sizeBoard(); if (cur && !$("play").hidden) drawLine(cur.prev || analyse()); });
 
