@@ -1,0 +1,5 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#fffaf3;display:flex;gap:20px;align-items:flex-end;padding:20px;width:1100px}</style></head><body>
+<script src="../js/art.js"></script><script>
+const z=(s,w,h)=>s.replace("<svg",`<svg width="${w}" height="${h}"`);
+document.body.innerHTML=z(ART.bear({mood:"idle"}),250,320)+z(ART.bear(),160,205)+z(ART.bear(),72,92)+`<svg viewBox="-4 -22 70 86" width="160" height="196">${ART.wagon("bear","#ff9fc2")}</svg><svg viewBox="-4 -22 70 86" width="160" height="196">${ART.wagon("balloons","#5ccbc0")}</svg>`;
+</script></body></html>

@@ -188,6 +188,59 @@ window.ART = (() => {
       "pc seal " + mood, hat ? "0 -12 100 112" : "0 -15 100 115");
   };
 
+  // ---------- Bobo the clown bear: ruffled collar, cone hat, red nose, juggling (100-unit art) ----------
+  const BEAR = "#e3b07c", BEAR_IN = "#fbe3c4";
+  const bear = (o = {}) => {
+    const mood = o.mood || "happy", balls = o.balls !== false;
+    const arm = (d) => limb(d, BEAR, 13);
+    // ruffled collar: a scalloped oval behind the chin, two layers
+    const scal = (cx, cy, rx, ry, k, bulge) => {
+      let d = "";
+      for (let i = 0; i <= k; i++) {
+        const t = (i / k) * Math.PI * 2, P = [cx + rx * Math.cos(t), cy + ry * Math.sin(t)];
+        if (!i) { d = `M${f(P[0])} ${f(P[1])}`; continue; }
+        const t0 = ((i - 1) / k) * Math.PI * 2, sp = (Math.PI * 2) / k, m1 = t0 + sp * 0.1, m2 = t0 + sp * 0.9;
+        d += ` C${f(cx + rx * bulge * Math.cos(m1))} ${f(cy + ry * bulge * Math.sin(m1))} ${f(cx + rx * bulge * Math.cos(m2))} ${f(cy + ry * bulge * Math.sin(m2))} ${f(P[0])} ${f(P[1])}`;
+      }
+      return d + "Z";
+    };
+    const ruff = g(`<path d="${scal(50, 64, 24, 9, 12, 1.22)}" fill="${PINK}"/>`, 2.8) +
+      g(`<path d="${scal(50, 64, 16, 5.6, 9, 1.22)}" fill="${TEAL}"/>`, 2.2);
+    const eyes = mood === "happy"
+      ? g(`<path d="M36.6 43 Q40 38.6 43.4 43 M56.6 43 Q60 38.6 63.4 43" fill="none"/>`, 3.2)
+      : `<circle cx="40" cy="41.6" r="3.6" fill="${O}"/><circle cx="60" cy="41.6" r="3.6" fill="${O}"/><circle cx="41.2" cy="40.2" r="1" fill="#fff"/><circle cx="61.2" cy="40.2" r="1" fill="#fff"/>`;
+    const ballArt = !balls ? "" :
+      `<g class="juggle">` + [[12, 2, RED], [50, -15, YELLOW], [88, 2, TEAL]].map(([x, y, c]) => g(`<circle cx="${x}" cy="${y}" r="6.4" fill="${c}"/>`, 3)).join("") +
+      g(`<path d="M17 -6 Q28 -15 40 -17 M60 -17 Q72 -15 83 -6" fill="none" stroke-dasharray="2 5" opacity=".55"/>`, 2.4) + `</g>`;
+    return svg(
+      `<ellipse cx="50" cy="104" rx="24" ry="4" fill="#000" opacity=".08"/>` +
+      // legs, body
+      g(`<path d="M34 88 C30 98 32 104 40 104 C46 104 47 98 46 90Z M66 88 C70 98 68 104 60 104 C54 104 53 98 54 90Z" fill="${BEAR}"/>`, 3.4) +
+      g(`<path d="M50 62 C64 62 72 72 72 84 C72 96 62 100 50 100 C38 100 28 96 28 84 C28 72 36 62 50 62Z" fill="${BEAR}"/>`, 3.6) +
+      `<ellipse cx="50" cy="86" rx="12" ry="10" fill="${BEAR_IN}"/>` +
+      `<circle cx="50" cy="76" r="2.6" fill="${YELLOW}" stroke="${O}" stroke-width="1.6"/><circle cx="50" cy="86" r="2.6" fill="${RED}" stroke="${O}" stroke-width="1.6"/>` +
+      // arms up for juggling
+      arm("M33 76 L22 64 L19 52") + arm("M67 76 L78 64 L81 52") +
+      ruff +
+      // ears + head
+      g(`<circle cx="29" cy="24" r="9" fill="${BEAR}"/><circle cx="71" cy="24" r="9" fill="${BEAR}"/>`, 3.4) +
+      `<circle cx="29" cy="24" r="4.4" fill="#ffb8c8"/><circle cx="71" cy="24" r="4.4" fill="#ffb8c8"/>` +
+      g(`<path d="M50 18 C65 18 75 28 75 42 C75 56 64 64 50 64 C36 64 25 56 25 42 C25 28 35 18 50 18Z" fill="${BEAR}"/>`, 3.6) +
+      `<ellipse cx="50" cy="52" rx="11" ry="8" fill="${BEAR_IN}"/>` +
+      g(`<circle cx="50" cy="48.6" r="4" fill="${RED}"/>`, 2.4) + `<circle cx="48.6" cy="47.4" r="1.1" fill="#fff" opacity=".8"/>` +
+      g(`<path d="M45.4 55.4 Q47.7 58 50 55.4 Q52.3 58 54.6 55.4" fill="none"/>`, 2.4) +
+      `<ellipse cx="32.4" cy="50" rx="4.6" ry="2.8" fill="${BLUSH}"/><ellipse cx="67.6" cy="50" rx="4.6" ry="2.8" fill="${BLUSH}"/>` +
+      eyes +
+      // cone hat, tipped a little, with dots and a pom-pom
+      `<g transform="rotate(10 52 20)">` + g(`<path d="M40.4 22 L52 -1 L63.6 22 Q52 25.4 40.4 22Z" fill="${YELLOW}"/>`, 3.2) +
+      `<circle cx="48" cy="15" r="2" fill="${RED}"/><circle cx="56" cy="17" r="2" fill="${TEAL}"/><circle cx="52.4" cy="7.6" r="1.7" fill="${PINK}"/>` +
+      g(`<circle cx="52" cy="-2.4" r="4" fill="${RED}"/>`, 2.6) + `</g>` +
+      // paws
+      g(`<circle cx="19" cy="51" r="5.6" fill="${BEAR}"/><circle cx="81" cy="51" r="5.6" fill="${BEAR}"/>`, 3) +
+      ballArt,
+      "pc bear " + mood, "0 -24 100 132");
+  };
+
   // ---------- the win parade: a little circus train ----------
   const place = (art, x, y, w, h) => art.replace("<svg", `<svg x="${x}" y="${y}" width="${w}" height="${h}"`);
   const wheel = (cx, cy, r) => g(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${YELLOW}"/>`, 2) +
@@ -211,11 +264,12 @@ window.ART = (() => {
 
   // an open wagon (64 x 64 units) carrying `cargo`: "balloons" | "popcorn" | "candy" | "drum" | "seal"
   const CARGO = {
-    balloons: () => place(balloons(), 10, -10, 44, 52),
+    balloons: () => place(balloons(), 10, -7, 44, 52),
     popcorn: () => place(popcorn(), 14, 4, 36, 40),
     candy: () => place(cottonCandy(), 12, 2, 40, 42),
     drum: () => place(drum(), 13, 8, 38, 38),
     seal: () => place(seal({ mood: "happy" }), 13, -6, 38, 48),
+    bear: () => place(bear({ mood: "happy" }), 11, -18, 42, 56),
   };
   const wagon = (cargo, side = RED, x = 0) => {
     let stripes = "";
@@ -246,14 +300,14 @@ window.ART = (() => {
   };
 
   // the whole train: wagons listed back to front, engine at the right. Returns an SVG string.
-  const train = (cargo = ["seal", "candy", "popcorn", "balloons"], o = {}) => {
+  const train = (cargo = ["seal", "candy", "bear", "balloons"], o = {}) => {
     const sides = [TEAL, PINK, RED, TEAL, PINK];
     const W = cargo.length * 64 + 80;
     const body = cargo.map((c, i) => wagon(c, sides[i % sides.length], i * 64)).join("") + engine(o.puff || 0, cargo.length * 64);
     return `<svg class="train" viewBox="-4 -22 ${W + 6} 86" aria-hidden="true">${body}</svg>`;
   };
 
-  return { tent, tree, balloons, horse, grass, bunting, awning, ticket, kernel, popcorn, seal, flagPath, O,
+  return { tent, tree, balloons, horse, bear, grass, bunting, awning, ticket, kernel, popcorn, seal, flagPath, O,
     cottonCandy, drum, wagon, engine, train,
     colors: { O, CREAM, BLUSH, RED, PINK, TEAL, YELLOW, LILAC, SKY, LEAF, WOOD, SEAL } };
 })();

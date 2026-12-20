@@ -58,11 +58,17 @@
   .wincard { width: 260px; background: #fff6e0; border: 3px solid #7a4e32; border-radius: 18px; padding: 12px 16px; text-align: center; position: relative;
     -webkit-mask: radial-gradient(circle 11px at 0 50%, #0000 98%, #000) left/51% 100% no-repeat, radial-gradient(circle 11px at 100% 50%, #0000 98%, #000) right/51% 100% no-repeat; }
   .wincard .big { font-size: 34px; font-weight: 700; color: #e0574b; line-height: 1.1; }
+  .rules { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .rule { background: #fff6e8; border: 2.5px solid #eedfcc; border-radius: 18px; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .rnum { width: 30px; height: 30px; border-radius: 50%; background: #e0574b; color: #fff; display: grid; place-items: center; font-weight: 600; }
+  .rtext { font-size: 16px; line-height: 1.35; }
+  .badge { position: absolute; right: -10px; top: -10px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 16px; border: 2.5px solid #7a4e32; color: #fff; }
+  .badge.yes { background: #6cc05a; } .badge.no { background: #e0574b; } .badge:empty { display: none; }
   .perf { border-top: 2.5px dashed #d9b896; margin: 8px -16px; }
 </style></head>
 <body>
-<h1>Circus Tents · style sheet</h1>
-<div class="sub">Tents and Trees, dressed lightly for the circus: little striped big-tops, a bit of bunting, ticket-stub clues and a seal who balances a ball. Same flat retro chibi as Carrot Patch: flat fills, one warm-brown outline, dot eyes, pink cheeks, no gradients.</div>
+<h1>Circus Tents · style sheet v2</h1>
+<div class="sub">Tents and Trees, dressed lightly for the circus: little striped big-tops, a bit of bunting, ticket-stub clues a seal who balances a ball and a clown bear on the win train. <b>v2 has Jaime's picks:</b> tents with faces, round trees, Pip with the ball at the bottom of the screen. Same flat retro chibi as Carrot Patch: flat fills, one warm-brown outline, dot eyes, pink cheeks, no gradients.</div>
 <div class="grid" id="out"></div>
 <script src="../js/art.js"></script>
 <script>
@@ -165,7 +171,7 @@ h += `<div class="card"><h2>Squares and ticket clues</h2><div class="row">` +
   `</div><div class="row" style="margin-top:14px;gap:22px;align-items:center">` +
   item(`<div class="row" style="gap:6px">${ART.ticket(2, 30, 38, "", true)}${ART.ticket(2, 30, 38, "ok", true)}${ART.ticket(3, 30, 38, "over", true)}</div>`, "column: to do · just right · too many") +
   item(`<div class="row" style="gap:6px">${ART.ticket(1, 38, 30)}${ART.ticket(1, 38, 30, "ok")}${ART.ticket(2, 38, 30, "over")}</div>`, "row tickets, turned sideways") +
-  `</div><p class="note">Clues are little admit-one stubs with notches. <b>Green</b> when the row or column has exactly its number of tents, <b>coral-red</b> when it has too many. Touching tents turn their squares <b>pink</b>. One "Show mistakes" setting turns all of this colouring off. Grass is a soft green square with a small tuft (just the green on small boards) so it never competes with tents.</p><h2 style="margin-top:14px">Settings</h2><div class="row" style="gap:10px"><span class="toggle"><span class="knob on"></span>Auto-grass</span><span class="toggle"><span class="knob on"></span>Show mistakes</span><span class="toggle"><span class="knob on"></span>Sound</span></div><p class="note"><b>Sounds</b> (all made in code, soft and low): a little pop when a tent goes up, a grassy rustle, a two-note chime when a clue turns green, a low boop when tents touch, and a short calliope tune for the win.</p></div>`;
+  `</div><p class="note">Clues are little admit-one stubs with notches. <b>Green</b> when the row or column has exactly its number of tents, <b>coral-red</b> when it has too many. Touching tents turn their squares <b>pink</b>. One "Show mistakes" setting turns all of this colouring off. Grass is a soft green square with a small tuft (just the green on small boards) so it never competes with tents.</p><h2 style="margin-top:14px">Settings</h2><div class="row" style="gap:10px"><span class="toggle" style="max-width:330px"><span class="knob"></span><span><b>Auto-grass</b>: when a row or column has all its tents, fill the rest with grass for you.</span></span><span class="toggle"><span class="knob on"></span>Show mistakes</span><span class="toggle"><span class="knob on"></span>Sound</span></div><p class="note"><b>Sounds</b> (all made in code, soft and low): a little pop when a tent goes up, a grassy rustle, a two-note chime when a clue turns green, a low boop when tents touch, and a short calliope tune for the win.</p></div>`;
 
 // ---- 4. palette, mascot, name
 const sw = (c, lab) => item(`<div class="sw" style="background:${c}"></div>`, lab);
@@ -174,34 +180,62 @@ h += `<div class="card"><h2>Palette, mascot and name</h2><div class="row">` +
   sw(C.O, "outline") + sw(C.RED, "red") + sw(C.PINK, "pink") + sw(C.TEAL, "teal") + sw(C.CREAM, "canvas") + sw(C.YELLOW, "flags") +
   sw("#fff3dd", "ground") + sw("#c8eaae", "grass") + sw("#c6eda9", "clue ok") + sw("#ffc9c4", "too many") + sw("#ffd6da", "touching") + sw(C.SEAL, "seal") +
   `</div><div class="row" style="gap:20px;align-items:flex-end;margin-top:12px">` +
-  item(sized(ART.seal({ mood: "idle" }), 104, 120), "Pip the seal") + item(sized(ART.seal({ hat: true }), 104, 117), "alt: ringmaster hat") +
+  item(sized(ART.seal({ mood: "idle" }), 104, 120), "Pip the seal") + item(sized(ART.bear({ mood: "idle" }), 104, 137), "the clown bear") +
   item(sized(ART.seal({ mood: "idle" }), 54, 62), "72 px header size") +
   `<div style="margin-bottom:6px"><div class="title" style="font-size:32px">Pop-Up Circus</div><div style="font-size:16px;color:#7d6a5c">a Tents logic puzzle</div>
-   <div style="font-size:15px;color:#8a7463;margin-top:8px;line-height:1.5">Name ideas:<br><b>Pop-Up Circus</b> (tents pop up, and so does the popcorn)<br><b>Little Big Tops</b><br><b>Big Top Meadow</b></div></div>` +
-  `</div><p class="note">Pip sits by the title and bobs; with the ball on its nose, Pip is the "seal" act without needing a human ringmaster. Page background is the inside of a big top: very pale cream and blush stripes.</p></div>`;
+   <div style="font-size:15px;color:#8a7463;margin-top:8px;line-height:1.5">Name ideas:<br><b>Pop-Up Circus</b> (tents pop up, and so does the popcorn)<br><b>Little Big Tops</b> (tiny tents, big-top style)<br><b>Big Top Meadow</b> (a circus camped among the trees)</div></div>` +
+  `</div><p class="note">Pip lives at the bottom of the screen next to the buttons and bobs, keeping the busy top clear. The clown bear (ruffled collar, cone hat, red nose, juggling) rides the win train. Page background is the inside of a big top: very pale cream and blush stripes.</p></div>`;
+
+// ---- 4b. how to play
+const mini = (rows, badge, cs = 38) => {
+  const n = rows[0].length;
+  let m = `<div class="rel"><div class="board" style="--c:${cs}px;padding:5px;gap:2px;box-shadow:none;border-width:2.5px;grid-template-columns:repeat(${n},var(--c))">`;
+  rows.join("").split("").forEach(ch => {
+    if (ch === "T") m += `<div class="cell">${ART.tree()}</div>`;
+    else if (ch === "A") m += `<div class="cell">${ART.tent("red")}</div>`;
+    else if (ch === "B") m += `<div class="cell">${ART.tent("teal")}</div>`;
+    else if (ch === "X") m += `<div class="cell err">${ART.tent("pink", { mood: "worried" })}</div>`;
+    else if (ch === "g") m += `<div class="cell grass">${ART.grass()}</div>`;
+    else m += `<div class="cell"></div>`;
+  });
+  return m + `</div><div class="badge ${badge === "✓" ? "yes" : "no"}">${badge}</div></div>`;
+};
+const rule = (num, text, pics) => `<div class="rule"><div class="rnum">${num}</div><div class="rtext">${text}</div><div class="row" style="gap:14px;align-items:flex-start">${pics}</div></div>`;
+h += `<div class="card full"><h2>How to play <small>first visit opens this; the rules say it plainly, with pictures</small></h2><div class="rules">` +
+  rule(1, "Every tree gets <b>its own tent</b>, right next to it: up, down, left or right. One tree, one tent.",
+    item(mini(["TA"], "✓"), "next to its tree") + item(mini(["T.", ".A"], "✗"), "corner doesn't count")) +
+  rule(2, "<b>Tents never touch each other.</b> Not side by side, and <b>not even corner to corner</b>, even when each has its own tree.",
+    item(mini(["TT", "XX"], "✗"), "side by side") + item(mini(["TX", "XT"], "✗"), "corner to corner") + item(mini(["T.T", "A.B"], "✓"), "a gap between")) +
+  rule(3, "The <b>tickets</b> say how many tents are in each row and column.",
+    item(`<div class="row" style="gap:4px;align-items:center">${ART.ticket(2, 36, 28)}${mini(["A.B"], "", 34)}</div>`, "2 tents in this row")) +
+  rule(4, "<b>Tap</b> to pitch a tent. <b>Long-press</b> or <b>right-click</b> for grass (a note to yourself: no tent here). <b>Drag</b> to paint grass.",
+    item(mini(["Agg"], ""), "tent · grass · grass")) +
+  `</div></div>`;
 
 // ---- 5. desktop mid-game
 const L8 = layout(8, 23, 12);
 const st8 = midgame(L8, 5);
 h += `<div class="card"><h2>Mid-game on desktop <small>8×8 Medium, one mistake</small></h2><div class="row" style="justify-content:center">` +
   `<div class="desk"><div class="head">${ART.awning(720, 30, 46)}<div class="titlebox" style="font-size:24px;top:4px">Pop-Up Circus</div>
-   <div style="position:absolute;right:28px;top:46px">${sized(ART.seal({ mood: "idle" }), 58, 67)}</div></div>
-   <div style="margin-top:6px">${ART.bunting(500, 13)}</div>
+</div>
+   <div style="margin-top:-4px">${ART.bunting(714, 20)}</div>
    <div class="bar" style="width:520px;margin:4px 0 8px"><span>8×8 · Medium</span>${ART.ticket("⏱ 03:42", 104, 32, "", false, 16)}</div>` +
   board(L8, st8, { cell: 46 }) +
-  `<div class="btns"><span class="btn">↶ Undo</span><span class="btn">Restart</span><span class="btn on">Auto-grass ✓</span><span class="btn">♪ Sound</span><span class="btn">⚙</span></div></div>` +
-  `</div><p class="note">Awning and bunting frame the top; the timer is a ticket too. Pip the seal watches from under the awning. The pink pair shows the mistake; its column and row tickets go red.</p></div>`;
+  `<div class="btns"><span class="btn">↶ Undo</span><span class="btn">Restart</span><span class="btn">How to play</span><span class="btn">♪ Sound</span><span class="btn">⚙</span></div>
+   <div style="align-self:flex-start;margin:-34px 0 -10px 22px">${sized(ART.seal({ mood: "idle" }), 58, 67)}</div></div>` +
+  `</div><p class="note">Awning and bunting frame the top; the timer is a ticket too. Pip the seal sits at the bottom by the buttons, out of the way. The pink pair shows the mistake; its column and row tickets go red.</p></div>`;
 
 // ---- 6. phone 12x12
 const L12 = layout(12, 77, 28);
 const st12 = midgame(L12, 9, 0.5, false);
 h += `<div class="card"><h2>12×12 on a phone <small>real size: 375 px wide, 24 px squares</small></h2><div class="row" style="justify-content:center;gap:26px;align-items:flex-start">` +
   `<div class="phone"><div class="head">${ART.awning(375, 25, 40)}<div class="titlebox" style="font-size:19px;top:3px">Pop-Up Circus</div></div>
-   <div style="margin-top:2px">${ART.bunting(330, 10, 30)}</div>
+   <div style="margin-top:2px">${ART.bunting(369, 11, 30)}</div>
    <div class="bar" style="margin:0 0 6px"><span>12×12 · Hard</span>${ART.ticket("⏱ 07:15", 88, 28, "", false, 14)}</div>` +
   board(L12, st12, { cell: 24, small: true }) +
-  `<div class="btns" style="flex-wrap:wrap;justify-content:center"><span class="btn">↶ Undo</span><span class="btn">Restart</span><span class="btn on">Auto-grass</span><span class="btn">⚙</span></div></div>` +
-  `<div style="max-width:230px"><p class="note"><b>Tap</b> a square: tent ↔ empty.<br><b>Long-press</b> or <b>right-click</b>: grass ↔ empty.<br><b>Drag</b> from a grass square to paint grass across many.</p><p class="note"><b>Auto-grass</b> (on by default? your call) fills the rest of a row or column with grass once it has all its tents.</p><p class="note">On a phone the seal moves out of the header to keep the board as big as possible; it reappears for the win.</p></div></div></div>`;
+  `<div class="btns" style="flex-wrap:wrap;justify-content:center"><span class="btn">↶ Undo</span><span class="btn">Restart</span><span class="btn">?</span><span class="btn">⚙</span></div>
+   <div style="align-self:flex-start;margin:4px 0 -10px 16px;display:flex;align-items:flex-end;gap:8px">${sized(ART.seal({ mood: "idle" }), 44, 51)}<span style="font-size:13px;color:#8a7463;margin-bottom:6px">Pip bobs down here</span></div></div>` +
+  `<div style="max-width:230px"><p class="note"><b>Tap</b> a square: tent ↔ empty.<br><b>Long-press</b> or <b>right-click</b>: grass ↔ empty.<br><b>Drag</b> from a grass square to paint grass across many.</p><p class="note"><b>Auto-grass</b> is off to start, so the logic stays yours. Bunting runs edge to edge on every screen.</p></div></div></div>`;
 
 // ---- 7. win
 const Lw = layout(6, 11, 7);
@@ -213,15 +247,15 @@ const burst = `<svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="n
 h += `<div class="card full"><h2>The win <small>about 3 s; with reduced motion it's a gentle fade straight to the card</small></h2><div class="row" style="justify-content:space-around;align-items:flex-start">`;
 h += item(board(Lw, solved(Lw), { cell: 38, mood: "happy", flag: flags, noClueState: false, over: burst }), "1 · every tent smiles, flags wave in a ripple,<br>popcorn and confetti pop up from the board");
 h += item(`<div style="display:flex;flex-direction:column;align-items:center;gap:10px">` + board(Lw, solved(Lw), { cell: 30, mood: "happy", flag: flags }) +
-  `<div class="parade"><div class="dash"></div><div class="dash" style="width:16px"></div>${sized(ART.train(["seal", "candy", "popcorn", "balloons"], { puff: 0 }), 500, 125)}</div></div>`,
+  `<div class="parade"><div class="dash"></div><div class="dash" style="width:16px"></div>${sized(ART.train(["seal", "candy", "bear", "balloons"], { puff: 0 }), 500, 125)}</div></div>`,
   "2 · a little circus train chugs across under the board, puffing steam;<br>each tent's flag waves as the engine passes it");
 h += item(`<div style="display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:30px">${sized(ART.seal({ mood: "happy" }), 70, 80)}<div class="wincard"><div class="big">Bravo!</div><div style="font-size:15px;color:#7d6a5c">8×8 · Medium</div><div class="perf"></div><div style="font-size:22px;font-weight:600">⏱ 03:42</div><div style="font-size:14px;color:#3f7d2c">★ new best (was 04:10)</div><div class="perf"></div><div class="row" style="justify-content:center;gap:8px"><span class="btn" style="font-size:14px">Admire it</span><span class="btn" style="font-size:14px;background:#ff7b6e;color:#fff">Next show →</span></div></div></div>`,
   "3 · the result is a big ticket stub;<br>a tiny calliope jingle plays");
-h += `</div><div class="row" style="margin-top:16px;gap:22px;align-items:flex-end;border-top:2.5px dashed #eedfcc;padding-top:12px"><div style="font-size:17px;font-weight:600;margin-bottom:20px">Wagons to pick from:</div>` +
-  [["balloons", "balloon bundle"], ["popcorn", "popcorn"], ["candy", "cotton candy"], ["drum", "big drum"], ["seal", "Pip on a platform"]].map(([c, lab], i) =>
+h += `</div><div class="row" style="margin-top:16px;gap:22px;align-items:flex-end;border-top:2.5px dashed #eedfcc;padding-top:12px"><div style="font-size:17px;font-weight:600;margin-bottom:20px">Wagons:</div>` +
+  [["bear", "clown bear ★"], ["balloons", "balloons, tied down"], ["popcorn", "popcorn"], ["candy", "cotton candy"], ["drum", "big drum"], ["seal", "Pip on a platform"]].map(([c, lab], i) =>
     item(`<svg viewBox="-4 -22 70 86" width="96" height="118">${ART.wagon(c, [ART.colors.TEAL, ART.colors.PINK, ART.colors.RED][i % 3])}</svg>`, lab)).join("") +
   item(`<svg viewBox="-4 -22 86 86" width="118" height="118">${ART.engine(1)}</svg>`, "the engine") +
-  `<p class="note" style="max-width:330px;margin-bottom:20px">Only fun cargo, no cages. The train takes about 2 s to cross; wheels turn, steam puffs drift back, and a chuff-chuff rhythm runs under the calliope tune. With reduced motion the train just appears, parked, under the board.</p></div></div>`;
+  `<p class="note" style="max-width:330px;margin-bottom:20px">On the train: Pip, cotton candy, the clown bear and the balloons. Only fun cargo, no cages. The train takes about 2 s to cross; wheels turn, steam puffs drift back, and a chuff-chuff rhythm runs under the calliope tune. With reduced motion the train just appears, parked, under the board.</p></div></div>`;
 
 out.innerHTML = h;
 </script>
