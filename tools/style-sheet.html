@@ -1,0 +1,105 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Sock Drawer style sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+ body{margin:0;width:1700px;font-family:Fredoka,sans-serif;color:#5a4636;background:#f7f0fb;padding:24px 34px;box-sizing:border-box}
+ h1{margin:0;color:#b4669a;font-size:40px} .sub{font-size:17px;color:#7d6a5c;margin:4px 0 16px;max-width:1500px;line-height:1.4}
+ .card{background:#fffdf8;border:3px solid #eadff0;border-radius:22px;padding:14px 18px;margin-bottom:18px}
+ .card h2{margin:0 0 8px;font-size:23px} .note{font-size:15px;color:#7d6a5c;line-height:1.35}
+ .row{display:flex;gap:22px;align-items:flex-end;flex-wrap:wrap}
+ .c{text-align:center;font-size:14.5px;color:#7d6a5c} .c b{font-size:20px;color:#5a4636}
+ .tag{display:inline-block;font-size:13px;background:#ffe4ec;color:#b4466a;padding:2px 10px;border-radius:99px}
+ .phones{display:flex;gap:40px;justify-content:center}
+ .phone{width:390px;height:844px;border-radius:44px;overflow:hidden;position:relative;box-shadow:0 0 0 10px #5a4636;margin:10px 0 8px;
+   background:repeating-linear-gradient(90deg,#f7f0fb 0 26px,#efe5f6 26px 52px)}
+ .bar{position:absolute;top:44px;left:0;right:0;display:flex;align-items:center;gap:8px;padding:0 16px}
+ .bar .t{font-weight:600;font-size:22px;flex:1;color:#5a4636}
+ .chip{font-size:13px;font-weight:600;background:#fffdf8;border:2.5px solid #7a4e32;border-radius:99px;padding:3px 10px}
+ .line{position:absolute;top:88px;left:0;width:390px}
+ .bd{position:absolute;left:12px;top:168px}
+ .msg{position:absolute;left:14px;right:14px;top:560px;display:flex;align-items:center;gap:8px}
+ .bub{background:#fff;border:3px solid #7a4e32;border-radius:16px 16px 16px 4px;padding:6px 12px;font-size:16px;font-weight:500}
+ .tools{position:absolute;left:0;right:0;bottom:44px;display:flex;justify-content:center;gap:12px}
+ .ib{width:58px;height:58px;border-radius:50%;background:#fffdf8;border:3.5px solid #7a4e32;box-shadow:0 4px 0 #7a4e32;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px}
+ .ib small{display:block;font-size:10px;font-weight:500;margin-top:-2px}
+ .tl{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:12.5px;color:#7d6a5c}
+ .ov{position:absolute;inset:0;background:rgba(247,240,251,.82);display:flex;align-items:center;justify-content:center}
+ .ovc{width:330px;background:#fffdf8;border:4px solid #7a4e32;border-radius:26px;box-shadow:0 6px 0 #7a4e32;padding:16px;text-align:center}
+ .ovc h3{margin:4px 0;font-size:25px}.ovc p{margin:4px 0 8px;font-size:15.5px;color:#7d6a5c}
+ .btn{display:inline-block;background:#ff9fb8;color:#fff;border:4px solid #7a4e32;border-radius:99px;padding:8px 24px;font-weight:600;font-size:19px;box-shadow:0 4px 0 #7a4e32}
+ .cap{text-align:center;font-size:15px;color:#7d6a5c;width:390px;line-height:1.35}
+ .sw{display:flex;flex-wrap:wrap;gap:10px}.s{width:122px;font-size:13px;text-align:center}.s i{display:block;height:46px;border-radius:12px;border:3px solid #7a4e32;margin-bottom:3px}
+ .how{display:flex;gap:22px}.hf{text-align:center;font-size:15px;width:230px}
+</style></head><body>
+<h1>Sock Drawer: style sheet (Norinori)</h1>
+<div class="sub"><b>Rule in one line:</b> put exactly 2 socks in every drawer; every sock sits right next to its matching partner (a pair), and two pairs never touch side by side, or they get mixed up! A pair may straddle two drawers. Each shaded domino is drawn as a pair of matching socks clipped together with a little wooden peg; a sock without a partner looks worried, so the rule explains itself. Mascot: <b>Tumble</b>, a laundry-loving kitten. Laundry-day theme, not on the avoid list.</div>
+
+<div class="card"><h2>Tumble the kitten</h2><div class="row" style="gap:36px" id="cat"></div>
+ <div class="note" style="margin-top:6px">Lilac-grey with cream paws and muzzle, tabby forehead marks, a teal collar with a bell. One silhouette with the brown outline; whiskers are short brown lines. Gives the hint ("this drawer still needs a sock!") and cheers when a drawer is done. Win: tumbles out of the basket wearing a sock as a hat.</div></div>
+
+<div class="card"><h2>The socks</h2><div class="row" id="socks" style="gap:26px"></div>
+ <div class="note" style="margin-top:6px">Eight pair looks (colour + stripes, dots, hearts or plain), so matching pairs are obvious and neighbours differ. When two squares are shaded side by side they turn into one pair: same look, toes facing, a peg across the join. A lone sock looks worried until it gets a partner. Squares you rule out get a small dot. Mixed-up pairs (touching side by side) get a soft red drawer, only if mistake highlights are on.</div></div>
+
+<div class="card"><h2>How to play (animated on first visit, ? to see it again)</h2><div class="how" id="how"></div></div>
+
+<div class="card"><h2>At real phone size (390 × 844)</h2>
+ <div class="phones">
+  <div><div class="phone" id="m1"></div><div class="cap"><b>Playing.</b> Tap a square for a sock, tap again for a dot, again to clear. Drag to paint several. Tumble's hint points at a drawer.</div></div>
+  <div><div class="phone" id="m2"></div><div class="cap"><b>First visit.</b> The how-to plays as three tiny boards (about 4 s each), then "Let's sort!"</div></div>
+  <div><div class="phone" id="m3"></div><div class="cap"><b>Win.</b> Every sock smiles, the pairs hop up onto the clothesline one by one with a peg "clip" sound, and Tumble tumbles out with a sock hat.</div></div>
+ </div></div>
+
+<div class="card"><h2>Palette</h2><div class="sw" id="sw"></div></div>
+
+<script src="../js/art.js"></script>
+<script>
+const A=ART,P=A.P;
+const ch=(m,w,o)=>A.tumble(m,o).replace("<svg",`<svg width="${w}"`);
+cat.innerHTML=[`<div class="c">${ch("idle",240)}<br><b>Tumble</b> <span class="tag">kitten · mascot</span></div>`,
+ `<div class="c">${ch("happy",140)}<br>happy</div>`,`<div class="c">${ch("worried",140)}<br>hint / oops</div>`,`<div class="c">${ch("happy",150,{sockHat:true})}<br>win: sock hat</div>`,
+ `<div class="c"><div style="display:flex;gap:12px;align-items:flex-end">${ch("idle",72)}${ch("happy",44)}</div>real size: 72 px · 44 px</div>`].join("");
+const box=(g,w,vb)=>`<svg viewBox="${vb}" width="${w}">${g}</svg>`;
+const pairH=(pr,sz=90)=>A.sock(sz/2,sz/2,sz*0.9,{pair:pr,mood:"happy"})+A.sock(sz*1.5,sz/2,sz*0.9,{pair:pr,mood:"happy",flip:true})+A.peg(sz,sz*0.78,sz*0.7,false);
+socks.innerHTML=A.PAIRS.map((pr,i)=>`<div class="c">${box(pairH(pr,70),140,"0 0 140 70")}<br>${pr.pat}</div>`).join("")+
+ `<div class="c">${box(A.sock(35,35,63,{pair:A.PAIRS[2],mood:"worried",tilt:-8}),70,"0 0 70 70")}<br>lone sock</div>`+
+ `<div class="c">${box(`<circle cx="35" cy="35" r="4" fill="${P.dot}"/>`,70,"0 0 70 70")}<br>ruled out</div>`+
+ `<div class="c">${box(A.sock(35,35,50,{pair:A.PAIRS[0]})+A.sock(35,35,24,{pair:A.PAIRS[0]}),70,"0 0 70 70")}<br>at 50 / 24 px</div>`;
+
+// helpers to place pairs on a board
+function put(cells,r,c,dir,pi,mood="happy"){const pr=A.PAIRS[pi%8];
+ if(dir==="h"){cells[r+","+c]={t:"sock",pair:pr,mood,peg:"r"};cells[r+","+(c+1)]={t:"sock",pair:pr,mood,flip:true};}
+ else{cells[r+","+c]={t:"sock",pair:pr,mood,peg:"d"};cells[(r+1)+","+c]={t:"sock",pair:pr,mood};}}
+const REG=[[0,0,0,1,1,2],[0,0,0,1,1,2],[3,3,4,1,1,2],[3,3,4,4,4,5],[3,3,4,4,5,5],[6,6,6,7,7,5]];
+const SOL=[[0,0,"h"],[0,3,"v"],[0,5,"v"],[2,0,"v"],[3,2,"h"],[3,5,"v"],[5,0,"h"],[5,3,"h"]];
+const bsvg=(cells,cell=61)=>{const b=A.board(REG,cells,{cell});return `<svg viewBox="0 0 ${b.size} ${b.size}" width="${b.size}">${b.svg}</svg>`};
+const bar=(chip,time)=>`<div class="bar"><div class="t">Sock Drawer</div><div class="chip">${chip}</div><div class="chip">${time}</div></div>`;
+const tools=`<div class="tools"><div class="ib">↶</div><div class="ib">⟲</div><div class="ib">💡</div><div class="ib">?</div><div class="ib">♪</div></div><div class="tl">undo · restart · hint · how to play · sound</div>`;
+const lineSvg=(socks)=>`<svg class="line" viewBox="0 0 390 80" width="390">${A.clothesline(390,socks)}</svg>`;
+
+// m1: playing
+let c1={}; put(c1,0,0,"h",0); put(c1,0,3,"v",1); put(c1,2,0,"v",2);
+c1["3,2"]={t:"sock",pair:A.PAIRS[3],mood:"worried",tilt:-6};
+["1,0","1,1","0,2","1,2","0,4","1,4","2,3","2,1","4,0","3,1"].forEach(k=>c1[k]={t:"dot"});
+m1.innerHTML=bar("6×6 · Easy","1:24")+lineSvg([])+`<div class="bd">${bsvg(c1)}</div>
+ <div class="msg"><div style="width:72px;height:82px;flex:none">${A.tumble("idle")}</div><div class="bub">That sock needs its partner right next to it!</div></div>`+tools;
+
+// m2: how-to overlay over the board
+const mini=(cells,reg,hl)=>{const b=A.board(reg,cells,{cell:44});return `<svg viewBox="0 0 ${b.size} ${b.size}" width="150">${b.svg}${hl||""}</svg>`};
+const R4=[[0,0,1,1],[0,0,1,1],[2,2,3,3],[2,2,3,3]];
+let h1={};h1["0,0"]={t:"sock",pair:A.PAIRS[0],mood:"happy",peg:"r"};h1["0,1"]={t:"sock",pair:A.PAIRS[0],mood:"happy",flip:true};
+let h2={};h2["1,2"]={t:"sock",pair:A.PAIRS[2],mood:"worried",tilt:-8};
+let h3={};put(h3,0,0,"h",1);put(h3,1,0,"h",4);h3["0,0"].t=h3["0,1"].t=h3["1,0"].t=h3["1,1"].t="bad";h3["0,0"].mood=h3["0,1"].mood=h3["1,0"].mood=h3["1,1"].mood="worried";
+const ghost=`<path d="M138 50 h44 v44 h-44 Z" fill="none" stroke="#7a4e32" stroke-width="3" stroke-dasharray="6 5"/><text x="160" y="80" text-anchor="middle" font-family="Fredoka" font-size="22" fill="#7a4e32">?</text>`;
+const frames=[[mini(h1,R4),"1. Every drawer gets exactly <b>2 socks</b>."],[mini(h2,R4,ghost),"2. Every sock sits right <b>next to its partner</b>."],[mini(h3,R4),"3. Two pairs can't <b>touch side by side</b>."]];
+how.innerHTML=frames.map(([g,t])=>`<div class="hf">${g}<br>${t}</div>`).join("")+`<div class="note" style="width:520px;align-self:center">Each frame animates: socks drop into the drawer and it gets a little tick; a lone sock wiggles until its partner pops in beside it and the peg clips on; two pairs bump, go red and wobble apart. Diagonal touching is fine (shown in frame 3's corner on the real board).</div>`;
+let c2={}; m2.innerHTML=bar("6×6 · Easy","0:00")+lineSvg([])+`<div class="bd">${bsvg(c2)}</div>`+tools+
+ `<div class="ov"><div class="ovc"><div style="width:90px;height:100px;margin:0 auto">${A.tumble("happy")}</div><h3>Sort the socks!</h3>${mini(h1,R4)}<p>Every drawer gets exactly <b>2 socks</b>.</p><div style="display:flex;justify-content:center;gap:6px;margin-bottom:10px"><i style="width:12px;height:12px;border-radius:50%;background:#ff9fb8;border:2px solid #7a4e32"></i><i style="width:12px;height:12px;border-radius:50%;background:#efe5f6;border:2px solid #7a4e32"></i><i style="width:12px;height:12px;border-radius:50%;background:#efe5f6;border:2px solid #7a4e32"></i></div><span class="btn">Next</span></div></div>`;
+
+// m3: win
+let c3={}; SOL.forEach(([r,c,d],i)=>put(c3,r,c,d,i));
+m3.innerHTML=bar("6×6 · Easy","2:07")+lineSvg([{x:60,pair:A.PAIRS[0]},{x:92,pair:A.PAIRS[0],flip:true},{x:170,pair:A.PAIRS[1]},{x:202,pair:A.PAIRS[1],flip:true},{x:280,pair:A.PAIRS[2]},{x:312,pair:A.PAIRS[2],flip:true}])+`<div class="bd">${bsvg(c3)}</div>`+
+ `<div class="ov" style="background:rgba(247,240,251,.55);align-items:flex-end;padding-bottom:40px"><div class="ovc"><div style="width:110px;height:122px;margin:-70px auto 0">${A.tumble("happy",{sockHat:true})}</div><h3>All paired up!</h3><p>2:07 · best 1:58</p><span class="btn">New puzzle</span></div></div>`;
+
+const SW=[["outline",A.O],["blush",A.CH],["Tumble fur",P.fur],["fur marks",P.furDark],["cream",P.cream],["inner ear",P.pinkIn],["collar",P.collar],["bell",P.bell],["wallpaper",P.wall],["stripe",P.wallStripe],["grid line",P.gridLine],["dot",P.dot],["peg",P.peg],["mixed-up",P.bad],
+ ...A.PAIRS.map((p,i)=>["sock "+(i+1),p.c]),...A.DRAWERS.slice(0,6).map((c,i)=>["drawer "+(i+1),c])];
+sw.innerHTML=SW.map(([n,c])=>`<div class="s"><i style="background:${c}"></i>${n}<br>${c}</div>`).join("");
+</script></body></html>
