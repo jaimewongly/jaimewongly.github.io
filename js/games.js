@@ -17,6 +17,7 @@ window.ARCADE_ORDER = [
   "little-lagoons",
   "double-bubble",
   "noon-and-moon",
+  "little-constellations",
   "patchwork-sums",
   "picross",
   "carrot-patch",
@@ -164,16 +165,22 @@ window.ARCADE_GAMES = [
     },
   },
 
-  // ---------- coming soon ----------
   {
-    id: "star-bridges", name: "Star Bridges", url: "/hashi-bridges/" /* check the real repo name at launch */, art: "stars",
-    blurb: "Join the stars into glowing constellations.", color: "#c8c4f0", tags: ["puzzle"], soon: true,
+    id: "little-constellations", name: "Little Constellations", url: "/little-constellations/", img: "img/little-constellations.jpg",
+    blurb: "Join the stars into glowing constellations.", color: "#c8c4f0", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("hashi-bridges.v1") || {};
-      const n = s.size(d.best);
-      return { stats: [n && `${n} solved`], cont: s.vals(d.games).some((g) => g && !g.solved && g.elapsed > 0) };
+      const n = Array.isArray(d.chart) ? d.chart.length : 0;
+      const times = s.vals(d.best).filter((t) => t > 0);
+      return {
+        stats: [n && `✨ ${n} constellation${n === 1 ? "" : "s"}`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],
+        // in progress = an unsolved board with at least one bridge drawn
+        cont: s.vals(d.games).some((g) => g && g.solved === false && (!Array.isArray(g.counts) || g.counts.some((c) => c > 0))),
+      };
     },
   },
+
+  // ---------- coming soon ----------
   {
     id: "lantern-festival", name: "Lantern Festival", url: "/lantern-festival/", art: "lantern",
     blurb: "Place lanterns until every square glows.", color: "#ffe08a", tags: ["puzzle"], soon: true,
