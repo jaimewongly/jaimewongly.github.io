@@ -27,7 +27,7 @@
     ends.forEach(([a, b], c) => {
       const flip = (h >>> c) & 1;
       ball[c] = flip ? b : a; kit[c] = flip ? a : b;
-      fur[c] = (c + (h >>> 13)) % 4;
+      fur[c] = (c + (h >>> 13)) % Art.FURS.length;
       // the answer's path for this colour, from the ball to the kitten
       const L = E.LETTERS[c], P = [ball[c]], seen = new Set(P);
       while (P[P.length - 1] !== kit[c]) {

@@ -1,7 +1,7 @@
 /* Yarn Paws: makes Endless and Daily puzzles off the main thread, so the page never freezes.
    Every board it sends back: the solver proved it has exactly one answer, it fits the wanted
    difficulty, and it has no long dull corridors (see engine.js). */
-importScripts('engine.js?v=20261221');
+importScripts('engine.js?v=20261222');
 self.onmessage = (e) => {
   const { id, n, diff, seed } = e.data;
   let g = null;
