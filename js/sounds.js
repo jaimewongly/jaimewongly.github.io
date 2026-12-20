@@ -32,11 +32,11 @@ window.FF_SOUNDS = (function () {
   };
 
   // the output: a limiter, plus a short made-up echo for a little room around the notes
-  function graph(c) {
+  function graph(c, dest) {
     const comp = c.createDynamicsCompressor();
     comp.threshold.value = -14; comp.knee.value = 12; comp.ratio.value = 4;
     comp.attack.value = 0.003; comp.release.value = 0.2;
-    comp.connect(c.destination);
+    comp.connect(dest || c.destination);
     const len = Math.floor(c.sampleRate * 1.4), ir = c.createBuffer(2, len, c.sampleRate);
     for (let ch = 0; ch < 2; ch++) {
       const d = ir.getChannelData(ch);
@@ -80,10 +80,11 @@ window.FF_SOUNDS = (function () {
     return v;
   }
 
-  // play one of the sounds on an audio context (the game's own, or an offline one for checks)
+  // play one of the sounds on an audio context (the game's own, or an offline one for checks);
+  // dest is the game's master output (its loudness chain), the speakers if left out
   const graphs = new WeakMap();
-  function play(ctx, name, lv, when) {
-    if (!graphs.has(ctx)) graphs.set(ctx, graph(ctx));
+  function play(ctx, name, lv, when, dest) {
+    if (!graphs.has(ctx)) graphs.set(ctx, graph(ctx, dest));
     const G = graphs.get(ctx);
     SOUNDS[name](voice(G, when == null ? ctx.currentTime + 0.01 : when, levelPitch(lv || 2), VOLUME[name]));
   }

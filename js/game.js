@@ -325,11 +325,25 @@
 
   // ---------- sound (made on the fly, no files) ----------
   let actx;
+  // The loudness standard shared by all the games (hub notes: volume-standard.md): one master
+  // volume, a gentle compressor so fanfares never get harsh, then a safety limiter for the peaks.
+  function outChain(c, input) {
+    const comp = c.createDynamicsCompressor();
+    comp.threshold.value = -30; comp.knee.value = 12; comp.ratio.value = 4;
+    comp.attack.value = 0.003; comp.release.value = 0.2;
+    const lim = c.createDynamicsCompressor();
+    lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20;
+    lim.attack.value = 0.001; lim.release.value = 0.1;
+    input.connect(comp).connect(lim).connect(c.destination);
+  }
+  // master volume, tuned to the shared loudness target (see the note above)
+  const VOLUME = 0.4477;
   // phones pause (or "interrupt") audio when you leave the page; resume it, and if it
   // won't come back, make a fresh one, on the next tap
   function wakeAudio() {
     if (actx && (actx.state === "closed" || actx.state === "interrupted" || actx.__stale)) { try { actx.close(); } catch (e) { /* ignore */ } actx = null; }
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (!actx.__out) { actx.__out = actx.createGain(); actx.__out.gain.value = VOLUME; outChain(actx, actx.__out); }
     if (actx.state !== "running") actx.resume().catch(() => {});
   }
   document.addEventListener("visibilitychange", () => { if (document.hidden && actx) actx.__stale = true; });
@@ -346,14 +360,14 @@
         g.gain.setValueAtTime(0.0001, t + start);
         g.gain.exponentialRampToValueAtTime(vol || 0.12, t + start + 0.012);
         g.gain.exponentialRampToValueAtTime(0.0001, t + start + dur);
-        o.connect(g).connect(actx.destination);
+        o.connect(g).connect(actx.__out);
         o.start(t + start); o.stop(t + start + dur + 0.02);
       };
       if (kind === "slide") blip(260, 0, 0.06, "triangle", 0.05);
       // merges and new friends: the sounds Jaime picked in the Sound Lab (js/sounds.js);
       // merges rise one note of a major scale per tile level
-      else if (kind === "merge") FF_SOUNDS.play(actx, settings.theme === "cupcake" ? "cupcakeMerge" : "fishMerge", level);
-      else if (kind === "friend") FF_SOUNDS.play(actx, "newFriend");
+      else if (kind === "merge") FF_SOUNDS.play(actx, settings.theme === "cupcake" ? "cupcakeMerge" : "fishMerge", level, null, actx.__out);
+      else if (kind === "friend") FF_SOUNDS.play(actx, "newFriend", 2, null, actx.__out);
       else if (kind === "undo") blip(400, 0, 0.08, "triangle", 0.06);
       else if (kind === "win") [523, 659, 784, 1047].forEach((f, i) => blip(f, i * 0.11, 0.22, "triangle", 0.12));
       else if (kind === "lose") [392, 330, 262].forEach((f, i) => blip(f, i * 0.14, 0.2, "sine", 0.09));
