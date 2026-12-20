@@ -4,8 +4,9 @@ const Sfx = {
   ctx: null,
   muted: localStorage.getItem('mossandpip.muted') === '1',
 
-  wake() {
-    if (this.ctx && (this.ctx.__stale || this.ctx.state === 'closed' || this.ctx.state === 'interrupted')) {
+  wake(fromGesture) {
+    const c0 = this.ctx;
+    if (c0 && (fromGesture ? (Sfx._stale || c0.state !== 'running') && performance.now() - (c0.__born || 0) > 1000 : c0.state === 'closed')) {
       try { this.ctx.close().catch(() => {}); } catch (e) { /* ignore */ }
       this.ctx = null; this._bus = null;
     }
@@ -13,7 +14,11 @@ const Sfx = {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       this.ctx = new AC();
+      this.ctx.__born = performance.now();
+      const b = this.ctx.createBuffer(1, 1, 22050), s = this.ctx.createBufferSource();
+      s.buffer = b; s.connect(this.ctx.destination); s.start(0);
     }
+    if (fromGesture) Sfx._stale = false;
     if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
   },
 
@@ -91,8 +96,12 @@ const Sfx = {
   },
 };
 
-// Phones pause (or "interrupt") audio when you leave the page, and sometimes it never comes back.
-// So the context is marked stale when the page is hidden, and the next tap or key press resumes it,
-// or builds a fresh one (with its master volume and the rest) if it is stale, interrupted or closed.
-document.addEventListener('visibilitychange', () => { if (document.hidden && Sfx.ctx) Sfx.ctx.__stale = true; });
-['pointerdown', 'touchend', 'keydown'].forEach((ev) => document.addEventListener(ev, () => Sfx.wake(), { capture: true, passive: true }));
+// Phones pause audio when you leave the page, and iPhones sometimes leave it "running" but silent.
+// Audio may only (re)start inside a real tap or key press (touchend, click, keydown; pointerdown
+// and swipes don't count), so once the page has been hidden or reshown, the next real tap builds a
+// fresh audio context (with its master volume and the rest) and plays a silent blip to unlock it.
+// (Sfx.wake() without true, from game code, only makes or resumes.) A context made in the last second is only resumed, so touchend + click don't build two.
+Sfx._stale = false;
+document.addEventListener('visibilitychange', () => { Sfx._stale = true; });
+window.addEventListener('pageshow', () => { Sfx._stale = true; });
+['touchend', 'click', 'keydown'].forEach((ev) => document.addEventListener(ev, () => Sfx.wake(true), { capture: true, passive: true }));
