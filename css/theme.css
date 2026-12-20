@@ -1,0 +1,52 @@
+/* THEME: every colour, font and board shape setting lives here.
+   A theme can replace this file, or call Theme.apply({...}) in js/theme.js.
+   Board sizes are in "cells" (1 = the gap between two grid points). */
+:root {
+  /* page */
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --text: #2b2f36;
+  --muted: #6b7280;
+  --line: #d9dce1;
+  --accent: #4a6fa5;
+  --accent-text: #ffffff;
+  --danger: #c2655f;
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-title: var(--font-ui);
+  --font-number: var(--font-ui);
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+
+  /* board */
+  --board-bg: #ffffff;
+  --board-radius: 14px;
+  --grid-dot: #e3e6ea;
+
+  /* islands */
+  --island-fill: #ffffff;
+  --island-stroke: #59606b;
+  --island-text: #2b2f36;
+  --island-done-fill: #59606b;
+  --island-done-stroke: #59606b;
+  --island-done-text: #ffffff;
+  --island-over-fill: #f6dcd9;
+  --island-over-stroke: #c2655f;
+  --island-over-text: #a5463f;
+  --island-active-stroke: #4a6fa5;
+  --island-dim-opacity: 0.28;
+
+  /* bridges */
+  --bridge-color: #59606b;
+  --bridge-preview: #4a6fa5;
+  --bridge-blocked: #c2655f;
+  --bridge-group: #4a6fa5;
+
+  /* board shapes (in cells) */
+  --island-r: 0.38;
+  --island-stroke-w: 0.06;
+  --bridge-width: 0.09;
+  --bridge-gap: 0.2;
+  --number-size: 0.46;
+  --number-weight: 600;
+  --dot-r: 0.05;
+}
