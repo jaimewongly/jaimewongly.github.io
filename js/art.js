@@ -212,16 +212,19 @@
       const bd = blob([`M50 58 C63 58 70 70 71 83 C72 92 67 97 60 97 L40 97 C33 97 28 92 29 83 C30 70 37 58 50 58 Z`, fluff(50, 64, 30, 15, 11, 1.13, 0.29), ...feet], WH,
         D(`M10 70 C22 72 33 77 37 86 C38.5 90 38.5 94 38 98 L10 98 Z`, BR) + D(mirror(`M10 70 C22 72 33 77 37 86 C38.5 90 38.5 94 38 98 L10 98 Z`), BR) +
         D(`M18 98 C20 90 24 85 30 84 C33 86 34 92 33 98 Z`, TAN) + D(mirror(`M18 98 C20 90 24 85 30 84 C33 86 34 92 33 98 Z`), TAN) + L(`M50 82 L50 96`, 2, "#e6dccb"));
-      // ears: rounded, standing up, the top third flopping outward
+      // ears: rounded, standing up, the top third flopping outward. Head and ears are ONE silhouette (no inner outline).
       const ear = `M30 31 C26.5 24 25.5 16 27.5 10.5 C29 6.5 34 6 37 8.5 C41 12 44 16 46 22 Z`;
-      const ink = D(`M33 27 C31.5 23 31.8 19.5 33 17 C35.5 18 38.5 20.5 40 23.5 Z`, "#f2b8a6") + D(`M20 0 L50 0 L50 15.5 C42 13 34 13 20 18 Z`, BR2) + L(`M27.5 17 C33 14.2 39 14 44 16`, 2, "#4a2d22");
-      const eL = blob([ear], BR, ink), eR = blob([mirror(ear)], BR, mirror(ink));
-      const ears = eL.g + eR.g;
-      const hd = blob([`M50 15 C63 15 71 24 71 35 C71 43 66 48 61 52 C57.5 55.5 55 61.5 50 61.5 C45 61.5 42.5 55.5 39 52 C34 48 29 43 29 35 C29 24 37 15 50 15 Z`], BR,
-        D(`M28 41 C33 38 39 40 44 41.5 C46.5 40.5 53.5 40.5 56 41.5 C61 40 67 38 72 41 C71 47 65 50 61 53 C57.5 56 54.5 62 50 62 C45.5 62 42.5 56 39 53 C35 50 29 47 28 41 Z`, TAN) +
-        D(`M48.6 15 C48.4 22 47.6 30 47.4 37 C47.3 41 48 44 50 46 C52 44 52.7 41 52.6 37 C52.4 30 51.6 22 51.4 15 Z`, WH) + ell(41.5, 30.5, 2.4, 1.7, TAN) + ell(58.5, 30.5, 2.4, 1.7, TAN));
-      return svg(shadow + tail.g + bd.g + toes("#cdbfae") + ears + hd.g + eyes(41.5, 58.5, 36.5, pose, 3.3) + cheek(35, 45.5, 4.2) + cheek(65, 45.5, 4.2) +
-        nose(50, 54.5, 6, "#3b2a22") + wmouth(50, 58, 5, 2.2), 100, 100, tail.defs + bd.defs + eL.defs + eR.defs + hd.defs); },
+      const earInk = D(`M33 27 C31.5 23 31.8 19.5 33 17 C35.5 18 38.5 20.5 40 23.5 Z`, "#f2b8a6") + D(`M20 0 L42 0 L42 14 C36 13 30 14 20 18 Z`, BR2) + L(`M27.5 17 C32 14.6 36.5 14 40.5 14.6`, 2, "#4a2d22");
+      // a round skull and full cheeks, then a longer, finer Sheltie snout
+      const head = `M50 15 C63 15 71 23 71 34 C71 41 68.5 45.5 64.5 48.5 C61 51 58 53.5 56.2 57.5 C54.8 61 53.2 64.6 50 64.6 C46.8 64.6 45.2 61 43.8 57.5 C42 53.5 39 51 35.5 48.5 C31.5 45.5 29 41 29 34 C29 23 37 15 50 15 Z`;
+      const hd = blob([ear, mirror(ear), head], BR,
+        earInk + mirror(earInk) +
+        D(`M26 38.5 C33 36 40 38 45 40.5 C47.5 41.5 52.5 41.5 55 40.5 C60 38 67 36 74 38.5 L74 72 L26 72 Z`, TAN) +
+        // a soft white wedge between the eyes that widens into the white muzzle and chin
+        D(`M49.3 29.5 C49 34 48.3 38 47 42 C45.2 47 44.6 53 45.8 58 C46.8 62 48.2 64.6 50 64.6 C51.8 64.6 53.2 62 54.2 58 C55.4 53 54.8 47 53 42 C51.7 38 51 34 50.7 29.5 Z`, WH) +
+        ell(41.5, 30.5, 2.4, 1.7, TAN) + ell(58.5, 30.5, 2.4, 1.7, TAN));
+      return svg(shadow + tail.g + bd.g + toes("#cdbfae") + hd.g + eyes(41.5, 58.5, 36.5, pose, 3.3) + cheek(35.5, 45.5, 4.2) + cheek(64.5, 45.5, 4.2) +
+        nose(50, 57, 6, "#3b2a22") + wmouth(50, 60.8, 4.6, 2.2), 100, 100, tail.defs + bd.defs + hd.defs); },
 
     // Jessie, a tricolour Papillon: big upright black butterfly ears with a soft fringe, a white blaze up a
     // black face, tan brows and cheeks, a white muzzle; a small, silky, mostly white body with black patches
