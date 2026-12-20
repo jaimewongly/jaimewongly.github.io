@@ -458,12 +458,26 @@
 
   // ---------- sound (made on the fly, no audio files) ----------
   const sfx = (() => {
-    let ac = null;
+    let ac = null, out = null;
+    // The loudness standard shared by all the games (hub notes: volume-standard.md): one master
+    // volume, a gentle compressor so fanfares never get harsh, then a safety limiter for the peaks.
+    function outChain(c, input) {
+      const comp = c.createDynamicsCompressor();
+      comp.threshold.value = -30; comp.knee.value = 12; comp.ratio.value = 4;
+      comp.attack.value = 0.003; comp.release.value = 0.2;
+      const lim = c.createDynamicsCompressor();
+      lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20;
+      lim.attack.value = 0.001; lim.release.value = 0.1;
+      input.connect(comp).connect(lim).connect(c.destination);
+    }
+    // master volume, tuned to the shared loudness target (see the note above)
+    const VOLUME = 0.1409;
     function unlock() {
       if (!ac) {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
         ac = new AC();
+        out = ac.createGain(); out.gain.value = VOLUME; outChain(ac, out);
       }
       if (ac.state === "suspended") ac.resume();
     }
@@ -479,7 +493,7 @@
       g.gain.setValueAtTime(0.0001, t0);
       g.gain.exponentialRampToValueAtTime(v, t0 + 0.01);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      o.connect(g).connect(ac.destination);
+      o.connect(g).connect(out);
       o.start(t0);
       o.stop(t0 + dur + 0.02);
     }
@@ -497,7 +511,7 @@
       f.frequency.value = 1800;
       const g = ac.createGain();
       g.gain.value = 0.25;
-      src.connect(f).connect(g).connect(ac.destination);
+      src.connect(f).connect(g).connect(out);
       src.start(t0);
     }
     return {
