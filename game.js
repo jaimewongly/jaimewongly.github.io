@@ -99,20 +99,32 @@
       o.stop(t + dur + 0.05);
     } catch (e) { /* no audio, no problem */ }
   }
-  // Phones pause (or "interrupt") audio when you leave the page, and sometimes it never comes back.
-  // So the context is marked stale when the page is hidden, and the next tap or key press resumes it,
-  // or builds a fresh one (with its master volume and the rest) if it is stale, interrupted or closed.
-  document.addEventListener("visibilitychange", () => { if (document.hidden && audio) audio.__stale = true; });
+  // Phones pause audio when you leave the page, and iPhones sometimes leave it "running" but silent.
+  // Audio may only (re)start inside a real tap or key press (touchend, click, keydown; pointerdown
+  // and swipes don't count), so once the page has been hidden or reshown, the next real tap builds a
+  // fresh audio context (with its master volume and the rest) and plays a silent blip to unlock it.
+  // A context made in the last second is only resumed, so touchend + click don't build two.
+  let audioStale = false;
+  document.addEventListener("visibilitychange", () => { audioStale = true; });
+  window.addEventListener("pageshow", () => { audioStale = true; });
+  const stuckAudio = (c) => !!c && (audioStale || c.state !== "running") && performance.now() - (c.__born || 0) > 1000;
+  function unlockBlip(c) {
+    c.__born = performance.now(); audioStale = false;
+    const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource();
+    s.buffer = b; s.connect(c.destination); s.start(0);
+  }
   function wakeAudio() {
     if (!soundOn) return;
     try {
-      if (audio && (audio.__stale || audio.state === "closed" || audio.state === "interrupted")) { audio.close().catch(() => {}); audio = null; out = null; }
-      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      if (!out) { out = audio.createGain(); out.gain.value = VOLUME; outChain(audio, out); }
+      if (audio && !stuckAudio(audio)) { audioStale = false; return; }
+      if (audio) { audio.close().catch(() => {}); }
+      audio = new (window.AudioContext || window.webkitAudioContext)();
+      out = audio.createGain(); out.gain.value = VOLUME; outChain(audio, out);
+      unlockBlip(audio);
       if (audio.state !== "running") audio.resume().catch(() => {});
     } catch (e) { /* no audio */ }
   }
-  ["pointerdown", "touchend", "keydown"].forEach((ev) => document.addEventListener(ev, wakeAudio, { capture: true, passive: true }));
+  ["touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, wakeAudio, { capture: true, passive: true }));
   const sfx = {
     tap: () => tone(660, 0, 0.08, "triangle", 0.1),
     untap: () => tone(440, 0, 0.08, "triangle", 0.08),
