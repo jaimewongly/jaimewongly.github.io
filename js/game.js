@@ -554,18 +554,133 @@
       src.connect(f).connect(g).connect(out);
       src.start(t0);
     }
+    // A tiny copy of the Sound Lab's voice (sound-lab js/synth.js), so the sounds picked there play
+    // here exactly as they were heard: v.tone / v.noise / v.bell, a small soft room for the "wet"
+    // echo, note names N and bell recipes INST. Everything goes into dest (the master volume), so
+    // volume, mute and the limiter still apply. The room and noise are made once per audio context
+    // and made again for a new one (phones rebuild the audio context after waking).
+    const labVoice = (() => {
+      const kits = new WeakMap();
+      function kit(c, dest) {
+        let K = kits.get(c);
+        if (K && K.dest === dest) return K;
+        const len = Math.floor(c.sampleRate * 1.4), ir = c.createBuffer(2, len, c.sampleRate);
+        for (let ch = 0; ch < 2; ch++) {
+          const d = ir.getChannelData(ch);
+          for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
+        }
+        const verb = c.createConvolver(), tone = c.createBiquadFilter(), room = c.createGain();
+        verb.buffer = ir; tone.type = "lowpass"; tone.frequency.value = 5000;
+        room.connect(tone).connect(verb).connect(dest);
+        const noise = c.createBuffer(1, c.sampleRate, c.sampleRate), nd = noise.getChannelData(0);
+        for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+        K = { dest, room, noise };
+        kits.set(c, K);
+        return K;
+      }
+      // soft exponential envelope
+      function env(g, t, attack, dur, vol) {
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t + attack);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(dur, attack + 0.01));
+      }
+      function filters(c, node, o) {
+        let last = node;
+        if (o.lp) { const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = o.lp; f.Q.value = o.lpq || 0.5; last.connect(f); last = f; }
+        if (o.hp) { const f = c.createBiquadFilter(); f.type = "highpass"; f.frequency.value = o.hp; f.Q.value = 0.5; last.connect(f); last = f; }
+        return last;
+      }
+      // a voice that starts at t0; level scales the whole sound (its loudness match)
+      function voice(c, dest, t0, level) {
+        const K = kit(c, dest), dry = c.createGain(), wet = c.createGain();
+        dry.gain.value = wet.gain.value = level == null ? 1 : level;
+        dry.connect(dest); wet.connect(K.room);
+        const out = (g, w) => { g.connect(dry); if (w) { const s = c.createGain(); s.gain.value = w; g.connect(s).connect(wet); } };
+        const v = {
+          tone(o) {
+            const t = t0 + (o.at || 0), dur = o.dur || 0.2, osc = c.createOscillator(), g = c.createGain();
+            osc.type = o.type || "sine";
+            osc.frequency.setValueAtTime(o.f, t);
+            if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || dur * 0.8));
+            if (o.detune) osc.detune.value = o.detune;
+            if (o.vib) { // a little wobble: [rate Hz, depth Hz]
+              const lfo = c.createOscillator(), lg = c.createGain();
+              lfo.frequency.value = o.vib[0]; lg.gain.value = o.vib[1];
+              lfo.connect(lg).connect(osc.frequency);
+              lfo.start(t); lfo.stop(t + dur + 0.05);
+            }
+            env(g, t, o.attack || 0.006, dur, o.vol || 0.1);
+            filters(c, osc, o).connect(g);
+            out(g, o.wet);
+            osc.start(t); osc.stop(t + dur + 0.05);
+          },
+          // a burst of filtered noise whose filter sweeps from f to `to`
+          noise(o) {
+            const t = t0 + (o.at || 0), dur = o.dur || 0.1;
+            const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+            src.buffer = K.noise;
+            src.playbackRate.value = o.rate || 1;
+            f.type = o.filter || "bandpass";
+            f.frequency.setValueAtTime(o.f || 1000, t);
+            if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || dur));
+            f.Q.value = o.q || 1;
+            env(g, t, o.attack || 0.004, dur, o.vol || 0.1);
+            src.connect(f).connect(g);
+            out(g, o.wet);
+            src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
+          },
+          // a few sine partials, each with its own fade: [ratio, loudness, seconds]
+          bell(o) {
+            for (const [ratio, amp, decay] of (o.parts || [[1, 1, 1]])) {
+              if (o.f * ratio > 16000) continue;
+              v.tone({ at: o.at, f: o.f * ratio, dur: decay * (o.len || 1), vol: (o.vol || 0.1) * amp, attack: o.attack || 0.003, wet: o.wet, lp: o.lp });
+            }
+          },
+        };
+        return v;
+      }
+      voice.N = {};
+      ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"].forEach((n, i) => {
+        for (let oct = 2; oct <= 8; oct++) voice.N[n + oct] = 440 * Math.pow(2, (i - 9) / 12 + (oct - 4));
+      });
+      voice.INST = {
+        glock: [[1, 1, 0.9], [2.76, 0.35, 0.25], [5.4, 0.15, 0.08]],
+        kalimba: [[1, 1, 0.7], [5.95, 0.22, 0.07], [3.01, 0.06, 0.12]],
+        marimba: [[1, 1, 0.45], [3.93, 0.3, 0.07], [9.2, 0.06, 0.025]],
+        softBell: [[1, 1, 1.6], [2.0, 0.45, 0.9], [2.99, 0.25, 0.5], [4.16, 0.12, 0.3]],
+        musicBox: [[1, 1, 1.1], [3.98, 0.12, 0.25], [6.2, 0.06, 0.09]],
+        triangle: [[1, 1, 0.9], [2.92, 0.35, 0.5], [4.71, 0.18, 0.3], [6.8, 0.08, 0.15]],
+      };
+      return voice;
+    })();
+
+    // Sounds Jaime picked in the Sound Lab (sound-lab js/games/snack-snake.js), played with a tiny
+    // copy of the lab's voice (see labVoice below), each matched to the loudness of the sound it replaced.
+    const LAB = { munch: 1.38, oof: 1.6, blip: 1.52 };
+    function lab(name, fn) {
+      if (!soundOn || !ac) return;
+      if (audioStale || ac.state !== "running") hintTap();
+      fn(labVoice(ac, out, ac.currentTime + 0.01, LAB[name]));
+    }
+    const { N, INST } = labVoice;
     return {
       unlock,
+      LAB,
+      // Yum Ting: a bite and a tiny happy bell. The bell creeps a little higher as you grow
+      // (the lab played it at 10 snacks, so that's where it's exactly E6).
       munch() {
-        const up = 1 + Math.min(score, 40) * 0.012; // a tiny bit higher as you grow
-        tone(380 * up, 0.07, { type: "square", to: 200 * up, vol: 0.08 });
-        crunch(0.01);
-        tone(330 * up, 0.07, { type: "square", to: 170 * up, vol: 0.07, delay: 0.09 });
-        crunch(0.1);
+        const up = (1 + Math.min(score, 40) * 0.012) / 1.12;
+        lab("munch", (v) => {
+          v.noise({ f: 1800, dur: 0.05, vol: 0.1, q: 1, attack: 0.001 });
+          v.bell({ at: 0.03, f: N.E6 * up, vol: 0.05, parts: INST.glock, len: 0.5, wet: 0.35 });
+        });
       },
+      // Soft Womp-Womp: a cute little "oh no" bend
       oof() {
-        tone(300, 0.32, { type: "triangle", to: 90, vol: 0.25 });
-        tone(150, 0.25, { type: "square", to: 70, vol: 0.06 });
+        lab("oof", (v) => {
+          v.tone({ f: N.G5, dur: 0.18, vol: 0.09, type: "triangle", lp: 2200, attack: 0.01 });
+          v.tone({ at: 0.22, f: N.E5, to: N.C5, glide: 0.35, dur: 0.42, vol: 0.09, type: "triangle", lp: 2200, attack: 0.01, vib: [6, 8] });
+        });
       },
       hooray() {
         [523, 659, 784, 1047].forEach((f, i) => tone(f, i === 3 ? 0.4 : 0.14, { delay: 0.12 + i * 0.11, vol: 0.16 }));
@@ -575,8 +690,10 @@
         tone(523, 0.1, { vol: 0.12 });
         tone(784, 0.16, { vol: 0.12, delay: 0.1 });
       },
+      // Soft Tick (a house sound): a tiny wooden tick. Each button keeps its own pitch
+      // (the lab played the mode pick, 520, at 1200 Hz).
       blip(f) {
-        tone(f, 0.08, { vol: 0.1 });
+        lab("blip", (v) => v.tone({ f: 1200 * f / 520, dur: 0.035, vol: 0.08, type: "triangle", lp: 3200, attack: 0.002 }));
       },
     };
   })();
