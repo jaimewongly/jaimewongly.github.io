@@ -82,11 +82,12 @@
 
         const grid = el("div", "grid");
         for (const c of ev.candidates) {
-          const card = el("div", "card" + (c.now ? " now" : ""));
+          const card = el("div", "card" + (c.now ? " now" : "") + (c.isNew ? " fresh" : ""));
           const btn = el("button", "play");
           btn.type = "button";
           btn.appendChild(el("span", "name", c.name));
           if (c.now) btn.appendChild(el("span", "badge", "in the game today"));
+          if (c.isNew) btn.appendChild(el("span", "badge new", "new ✨"));
           btn.appendChild(el("span", "desc", c.desc));
           btn.appendChild(el("span", "lvl"));
           btn.setAttribute("aria-label", "Play " + c.name + ": " + c.desc);
