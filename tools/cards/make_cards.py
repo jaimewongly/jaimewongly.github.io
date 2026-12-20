@@ -50,7 +50,7 @@ SUBJECT = {
     "lets-go-fishing-remake": (60, 150, 900, 570),    # a bite: Sheba's "!" with a rainbow trout on the hook
     "flying-pig-racers":     (232, 54, 968, 592),    # 760x720 capture of ?shot&round=5&steps=40, centred: mid-race, rainbow trail
     "yarn-paws":             (394, 204, 806, 618),    # 7x7 Medium Endless, 3 of 7 yarns drawn (no full answer)
-    "snowfall-stars":        (378, 166, 822, 612),    # 8x8 Medium mid-play, 4 of 8 stars (live site, 2026-12-20)
+    "snowfall-stars":        (380, 168, 824, 612),    # 8x8 Medium mid-play, 4 of 8 Puffy stars, corner frost (2026-12-20 polish)
 }
 COLOR = {  # each game's tile colour in arcade/js/games.js
     "sock-drawer": "#e6d2f3",

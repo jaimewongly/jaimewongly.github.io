@@ -285,7 +285,7 @@ window.ARCADE_GAMES = [
 
   {
     id: "snowfall-stars", name: "Snowfall Stars", url: "/snowfall-stars/", img: "img/snowfall-stars.jpg",
-    blurb: "Tuck snowflake stars into a frosty cabin window.", color: "#cfe4f7", tags: ["puzzle", "cozy"],
+    blurb: "Tuck little ice stars into a frosty cabin window.", color: "#cfe4f7", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("snowfall-stars.v1") || {};
       const n = +d.wins || 0;
