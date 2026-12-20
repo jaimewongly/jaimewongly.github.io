@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>dog check</title>
+<style>body{margin:0;background:#cdeff8;font:14px sans-serif;color:#7a4e32;display:flex;flex-wrap:wrap;gap:8px;padding:8px;width:1500px}
+.c{background:#e8f7fb;border-radius:12px;padding:6px;text-align:center}.c img,.c svg{display:block}</style></head>
+<body><script src="../js/art.js"></script><script>
+// ?z=2 doubles everything (4x close-ups); boat views show the dog peeking over the rim like in the game
+const A = LGF_ART, z = +(new URLSearchParams(location.search).get("z") || 1);
+const add = (html, label) => { const d = document.createElement("div"); d.className = "c"; d.innerHTML = html + label; document.body.appendChild(d); };
+for (const d of A.DOGS) {
+  for (const p of ["sit", "happy", "sad"]) add(`<img src="${A.dog[d.id](p)}" style="width:${230 * z}px">`, `${d.name} ${p}`);
+  const k = 1.2 * z, ds = 112 * k, bw = 200 * k, rim = 22 * k + ds * 0.72, W = bw + 20, H = rim + 50 * k;
+  add(`<svg width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#bfe6f3"/><rect y="${rim + 14 * k}" width="${W}" height="${H}" fill="#9fd6e6"/>
+    <image href="${A.dog[d.id]("sit")}" x="${10 + bw * 0.26}" y="${rim - ds * 0.72}" width="${ds}" height="${ds}"/>
+    <path d="M${10 + bw * 0.26 + ds * 0.66} ${rim + 4} L${10 + bw * 0.26 + ds * 0.66 + 60 * k} ${rim - 90 * k}" stroke="#7a4e32" stroke-width="${6 * k}" stroke-linecap="round"/>
+    <path d="M${10 + bw * 0.26 + ds * 0.66} ${rim + 4} L${10 + bw * 0.26 + ds * 0.66 + 60 * k} ${rim - 90 * k}" stroke="#d9a36b" stroke-width="${2.6 * k}" stroke-linecap="round"/>
+    <image href="${A.boat()}" x="10" y="${rim - 22 * k}" width="${bw}" height="${70 * k}"/></svg>`, `${d.name} in the boat`);
+}
+</script></body></html>

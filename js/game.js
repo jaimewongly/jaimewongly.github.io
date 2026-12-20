@@ -25,7 +25,6 @@
   const dogUrl = (id, p = "sit") => memo("d" + id + p, () => A.dog[id](p));
   const ASPECT = { pike: 1.4, sturgeon: 1.5, oarfish: 2.1 }; // the art box is this many times wider than tall
   const SP = Object.fromEntries(A.SPECIES.map((s) => [s.id, s]));
-  const FUR = { sheltie: "#fffaf0", papillon: "#fffaf0", shihpeke: "#f4e2c4" };
   const dogInfo = (id) => A.DOGS.find((d) => d.id === id) || A.DOGS[0];
 
   function el(tag, attrs, parent) {
@@ -45,7 +44,7 @@
     const s = clamp(Math.min(W / 400, H / (land && !short ? 600 : 720)), short ? 0.62 : 0.78, 1.55);
     const sy = Math.round(H * (short ? 0.47 : land ? 0.44 : 0.37));
     const bw = 200 * s, k = bw / 200, bx = Math.max(6, W * (land ? 0.05 : 0.025));
-    const rim = sy - 14 * k, by = rim - 22 * k, ds = 90 * s, dx = bx + bw * 0.3, dy = rim - ds * 0.72;
+    const rim = sy - 14 * k, by = rim - 22 * k, ds = 112 * s, dx = bx + bw * 0.26, dy = rim - ds * 0.72;
     const px = dx + ds * 0.66, tipX = bx + bw + 24 * s, tipY = Math.max(66, sy - 150 * s);
     const pr = $("panel").getBoundingClientRect();
     let maxX = W - 34 * s;
@@ -67,9 +66,6 @@
     N.ripples = el("g", {}, stage);
     N.bobber = el("image", { href: memo("bobber", A.bobber), width: 18 * s, height: 24 * s }, stage);
     N.boat = el("image", { href: memo("boat", A.boat), x: bx, y: by, width: bw, height: 70 * k }, stage);
-    N.paws = el("g", {}, stage);
-    const pw = ds * 0.12;
-    for (const x of [px - ds * 0.16, px + ds * 0.1]) el("path", { d: `M${x - pw} ${rim + 2} C${x - pw} ${rim - pw * 1.1} ${x + pw} ${rim - pw * 1.1} ${x + pw} ${rim + 2} Z`, "stroke-width": 2, stroke: O, "stroke-linejoin": "round" }, N.paws);
     N.bubble = el("g", { opacity: 0 }, stage);
     const r = 15 * Math.max(0.85, s);
     el("path", { d: `M${-r} 0 C${-r} ${-r * 1.1} ${r} ${-r * 1.1} ${r} 0 C${r} ${r * 0.8} ${r * 0.3} ${r * 0.9} 0 ${r * 1.5} C${-r * 0.1} ${r * 0.95} ${-r} ${r * 0.8} ${-r} 0 Z`, fill: "#fff", stroke: O, "stroke-width": 3, "stroke-linejoin": "round" }, N.bubble);
@@ -82,9 +78,7 @@
   const hookY = (u) => clamp(L.sy + (52 + 120 * u) * L.s, L.sy + 40, L.hookMax);
 
   function setDog(id) {
-    const fur = FUR[id] || "#fffaf0";
     N.dog.setAttribute("href", dogUrl(id, pose));
-    for (const p of N.paws.children) p.setAttribute("fill", fur);
     $("pet-icon").src = dogUrl(id, "happy");
   }
 

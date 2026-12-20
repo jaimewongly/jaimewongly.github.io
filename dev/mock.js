@@ -2,12 +2,11 @@
 (function () {
   const A = LGF_ART, S = LGF_SCENE, O = A.O;
   const sheet = document.getElementById("sheet");
-  const DOGFUR = { sheltie: "#fffaf0", papillon: "#fffaf0", shihpeke: "#f4e2c4" };
 
   // a boat on the lake with a dog holding the rod; returns inline SVG
   function boatScene(dogId, pose, W, H, sy, o = {}) {
     const bx = o.bx ?? 40, bw = o.bw ?? 210, k = bw / 200, rim = sy - 14, by = rim - 22 * k;
-    const ds = o.ds ?? 92, dx = bx + bw * 0.3, dy = rim - ds * 0.72;
+    const ds = o.ds ?? 114, dx = bx + bw * 0.26, dy = rim - ds * 0.72;
     const px = dx + ds * 0.66, tipX = o.tipX ?? bx + bw + 40, tipY = o.tipY ?? sy - 120;
     const bobX = o.bobX ?? tipX + 70;
     let s = `<image href="${S.build(W, H, sy)}" width="${W}" height="${H}"/>`;
@@ -22,18 +21,17 @@
     if (o.hookLine) s += `<path d="M${bobX} ${sy + 8} L${bobX} ${o.hookLine}" stroke="${O}" stroke-opacity=".5" stroke-width="1.2" fill="none"/>`;
     s += `<image href="${A.bobber()}" x="${bobX - 9}" y="${sy - 18 + (o.bobDip ?? 0)}" width="18" height="24"/>`;
     s += `<image href="${A.boat()}" x="${bx}" y="${by}" width="${bw}" height="${70 * k}"/>`;
-    // two paws resting on the rim, over the rod
-    const pw = ds * 0.12, pp = (x) => `<path d="M${x - pw} ${rim + 2} C${x - pw} ${rim - pw * 1.1} ${x + pw} ${rim - pw * 1.1} ${x + pw} ${rim + 2} Z" fill="${DOGFUR[dogId]}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`;
-    s += pp(px - ds * 0.16) + pp(px + ds * 0.1);
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${s}${o.over || ""}</svg>`;
   }
 
-  let h = `<h1>Let's Go Fishing! &nbsp;style sheet</h1>
+  let h = `<h1>Let's Go Fishing! &nbsp;style sheet v2</h1>
   <p class="sub">A remake of Jaime's Unity game, in the house style: flat retro chibi, one warm-brown #7a4e32 outline, dot eyes, pink cheeks, flat fills. The fish follow Double Bubble's construction (lens body, fins tucked behind, patterns clipped inside the outline).</p>
   <h2>The boat pets <small>pick one on the dock; each has a small perk and reacts to every catch</small></h2><div class="row">`;
   for (const d of A.DOGS) {
-    h += `<div class="card dog"><img src="${A.dog[d.id]("sit")}"><div class="t"><b>${d.name} <span style="font-size:13px;font-weight:normal">the ${d.breed}</span></b><span class="chip" style="background:#ffe7c4">${d.perk}</span><br>${d.perkText}
-      <div style="display:flex;gap:2px;margin-top:6px"><img src="${A.dog[d.id]("happy")}" style="width:62px"><img src="${A.dog[d.id]("sad")}" style="width:62px"></div><span style="font-size:11px">happy (a catch) &nbsp;·&nbsp; sad (it got away)</span></div></div>`;
+    h += `<div class="card dog"><div class="pair"><figure><img class="ref" src="refs/${d.id}.jpg"><figcaption>the real ${d.name}</figcaption></figure>
+      <figure><img class="big" src="${A.dog[d.id]("sit")}"><figcaption>${d.name} in the game</figcaption></figure></div>
+      <div class="t"><b>${d.name} <span style="font-size:14px;font-weight:normal">the ${d.breed}</span></b><span class="chip" style="background:#ffe7c4">${d.perk}</span> ${d.perkText}
+      <div style="display:flex;gap:4px;align-items:center;margin-top:6px"><img src="${A.dog[d.id]("happy")}" style="width:78px"><img src="${A.dog[d.id]("sad")}" style="width:78px"><span style="font-size:12px">happy (a catch)<br>sad (it got away)</span></div></div></div>`;
   }
   h += `</div><h2>The fish <small>12 to collect, lake and river species, four rarities</small></h2><div class="fishes">`;
   for (const s of A.SPECIES) {
@@ -41,7 +39,7 @@
     h += `<div class="card fish${wide ? " wide" : ""}"><div class="pic"><img src="${A.fish[s.id]()}" style="width:${s.id === "oarfish" ? 360 : wide ? 300 : 190}px"></div>
       <div class="n">${s.name}</div><span class="chip" style="background:${r.col}">${s.junk ? "Junk!" : r.name}</span> <span style="font-size:12px">${s.cm[0]}-${s.cm[1]} cm</span></div>`;
   }
-  h += `</div><h2>On the boat <small>the pet holds the rod with its paws on the rim; the lake is flat bands with no outlines</small></h2><div class="boats">`;
+  h += `</div><h2>On the boat <small>the pet sits in the boat and peeks over the rim, rod propped beside it; the lake is flat bands with no outlines</small></h2><div class="boats">`;
   const poses = [["sheltie", "sit"], ["papillon", "happy"], ["shihpeke", "sit"]];
   for (const [id, p] of poses) h += `<div class="card">${boatScene(id, p, 470, 270, 175, { bx: 50, bw: 220, tipX: 330, tipY: 70, bobX: 410 })}</div>`;
   h += `</div><h2>A fishing moment at real phone size <small>375 × 812: the reel mini-game</small></h2><div class="bottom"><div class="phone" id="phone"></div><div class="notes" id="notes"></div></div>`;
@@ -54,7 +52,7 @@
     // splash marks round the bobber
     `<path d="M282 290 q-6 -10 -2 -18 M300 286 q2 -12 10 -16 M268 300 q-10 -2 -14 -8" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/>` +
     `<image href="${A.fish.minnow()}" x="40" y="560" width="70" height="70" opacity=".35"/><image href="${A.fish.bluegill()}" x="300" y="640" width="60" height="60" opacity=".3" transform="scale(-1 1) translate(-660 0)"/>`;
-  const sc = boatScene("sheltie", "sit", W, H, sy, { bx: 16, bw: 190, ds: 86, tipX: 238, tipY: 150, bobX: 292, taut: true, bobDip: 6, over: fishUnder });
+  const sc = boatScene("sheltie", "sit", W, H, sy, { bx: 16, bw: 190, ds: 106, tipX: 238, tipY: 150, bobX: 292, taut: true, bobDip: 6, over: fishUnder });
   const top = `<div style="position:absolute;left:12px;right:12px;top:14px;display:flex;justify-content:space-between;align-items:center;font:bold 15px 'Trebuchet MS',sans-serif;color:${O}">
       <span style="background:#fffaf0;border:3px solid ${O};border-radius:14px;padding:4px 12px">Let's Go Fishing!</span>
       <span style="display:flex;gap:6px">${["7/12", "Tank", "?"].map((t) => `<span style="background:#fffaf0;border:3px solid ${O};border-radius:12px;padding:4px 9px">${t}</span>`).join("")}</span></div>`;
@@ -82,5 +80,7 @@
     <li><b>Caught!</b> A card with its name, size in cm, rarity, and "New!" the first time. It joins your <b>fish tank</b>, where everything you've caught swims around, and the <b>Fishdex</b> (silhouettes for the ones still to find, your biggest of each).</li></ol>
     <p>Desktop: Space or mouse button. Phone: hold the big button or anywhere on the lake. Soft Web Audio sounds (plop, reel clicks, splash, a little jingle, a happy "yip"), with a mute button. Progress saves on the device.</p>
     <h2>Palette</h2><div class="sw">${sw.map(([n, c]) => `<div><i style="background:${c}"></i>${n}<br>${c}</div>`).join("")}</div>
-    <h2>Open questions for Jaime</h2><ul><li>Oscar's colours are a guess (cream with caramel ears and a darker muzzle). A photo would help.</li><li>Is the Oarfish OK as a lake legend, even though it's really a deep-sea fish?</li></ul>`;
+    <h2>New in v2</h2><ul><li><b>Dogs redrawn</b> from Jaime's photos as soft single-silhouette chibis (like the clown bear): rounded fur tufts, no spikes. Names first, breed underneath.</li>
+    <li><b>In the boat</b> the dog just sits and peeks over the rim; the paws on the side are gone, and the dogs are a bit bigger.</li>
+    <li><b>Walleye</b> has the same dot eye as every fish, a touch bigger. <b>Lake Sturgeon</b>'s diamond plates sit inside his outline. <b>Old Boot</b>'s weed grows out of the opening.</li></ul>`;
 })();

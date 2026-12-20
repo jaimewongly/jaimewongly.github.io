@@ -88,15 +88,14 @@
       const i = inside(b, "#b4d4b6", D(`M18 50 C36 47 54 47 62 49 C65 50 65 56 62 57 C54 58 36 58 18 57 Z`, "#ffa3b8") + D(`M18 58 Q54 68 90 57 L90 80 L18 80 Z`, "#f0f4ee") + spots);
       return svg(P(tail(22, 52, 18), "#a6c9aa") + P(soft(58, 40, 15, 11), "#a6c9aa", 3) + P(`M33 41 C32 37 29 36 27 37 C28 39 28 41 28 43 Z`, "#a6c9aa", 2.4) +
         P(`M46 63 C44 69 40 72 35 72 C37 69 37 66 37 62 Z`, "#ffc2cf", 3) + dot(14, 46, 1.2, "#6f8a74") + dot(11, 54, 1.2, "#6f8a74") + i.g + P(pec(64, 58, 9), "#ffc2cf", 2.6) + face(72, 46), 100, 100, i.defs); },
-    // walleye: golden-olive, big glassy eye, spiny front back fin, white tail tip
+    // walleye: golden-olive, a slightly bigger dot eye (a nod to its glassy eyes), spiny front back fin, white tail tip
     walleye: () => { const b = body(18, 88, 52, 32, 0.2);
       const saddles = [30, 44, 58, 70].map((x) => D(`M${x - 5} 30 L${x + 5} 30 L${x + 3} 46 L${x - 3} 46 Z`, "#b9aa55")).join("");
       const i = inside(b, "#dcc86e", saddles + D(`M18 60 Q54 70 92 58 L92 80 L18 80 Z`, "#fff2cc"));
       const tl = tail(20, 52, 18), ti = inside(tl, "#c9b65e", D(`M0 60 L20 56 L20 80 L0 80 Z`, "#fff8e6"));
       return svg(ti.g + P(spiny(44, 60, 39, 12, 3), "#d2be66", 2.8) + P(soft(42, 40, 13, 8), "#c9b65e", 3) +
         P(`M48 63 C46 70 42 73 36 73 C38 70 38 67 38 63 Z`, "#c9b65e", 3) + i.g + P(pec(64, 58, 9), "#c9b65e", 2.6) +
-        P(`M80.5 45 C80.5 49 77.5 52 74 52 C70.5 52 67.5 49 67.5 45 C67.5 41 70.5 38 74 38 C77.5 38 80.5 41 80.5 45 Z`, "#fff6dc", 2.4) + dot(74.6, 45.4, 3.8) + dot(73.2, 43.6, 1.2, "#fff") +
-        cheek(68, 55, 4.4) + smile(82.5, 54, 4.6), 100, 100, i.defs + ti.defs); },
+        face(73.5, 45.5, 1.22), 100, 100, i.defs + ti.defs); },
     // northern pike: long and slim, green with pale bean spots, duck-bill snout, back fin near the tail
     pike: () => { const b = `M16 54 C24 45 58 41 94 42 C112 43 126 47 136 53 C128 59 112 63 94 64 C58 66 24 63 16 54 Z`;
       const beans = [[34, 49], [46, 47], [58, 46], [70, 46], [82, 46], [40, 55], [52, 54], [64, 54], [76, 54], [28, 54], [88, 53]].map(([x, y]) => ell(x, y, 3.6, 1.6, "#e0ecbe", -4)).join("");
@@ -113,12 +112,13 @@
         sparkle(14, 30, 4) + sparkle(84, 26, 3.2), 100, 100, i.defs); },
     // lake sturgeon: grey-blue, a row of little diamond plates, pointed snout, long upper tail lobe
     sturgeon: () => { const b = `M24 54 C34 44 66 40 100 41 C116 42 128 46 140 52 C132 58 118 63 100 64 C66 66 34 62 24 54 Z`;
-      let scutes = ""; for (let x = 38; x <= 104; x += 11) scutes += P(`M${x} 41 L${x + 3.4} 44.5 L${x} 48 L${x - 3.4} 44.5 Z`, "#eef1f6", 1.8);
+      const top = (x) => 41 + 6 * Math.pow(Math.max(0, (90 - x) / 52), 2);
+      let scutes = ""; for (let x = 40; x <= 104; x += 11) { const y = top(x) + 4.6; scutes += P(`M${x} ${f(y - 3)} L${x + 3} ${f(y)} L${x} ${f(y + 3)} L${x - 3} ${f(y)} Z`, "#eef1f6", 1.8); }
       const side = [44, 58, 72, 86].map((x) => P(`M${x} 52 L${x + 2.6} 54.5 L${x} 57 L${x - 2.6} 54.5 Z`, "#eef1f6", 1.6)).join("");
-      const i = inside(b, "#a8b6cc", D(`M20 59 Q80 69 144 55 L144 80 L20 80 Z`, "#e9edf4"));
+      const i = inside(b, "#a8b6cc", D(`M20 59 Q80 69 144 55 L144 80 L20 80 Z`, "#e9edf4") + scutes + side);
       const tl = `M27 53 C20 46 12 36 4 28 C8 38 10 46 14 54 C12 58 10 62 8 68 C14 64 20 60 27 57 Z`;
       return svg(P(tl, "#97a6bf") + P(`M46 46 C44 38 38 34 31 33 C32 38 32 42 30 48 Z`, "#97a6bf", 3) + P(`M48 62 C46 68 41 71 35 71 C37 68 37 64 36 60 Z`, "#97a6bf", 3) +
-        i.g + scutes + side + P(pec(98, 59, 8), "#97a6bf", 2.6) + L(`M128 58 Q129 63 127 66`, 2) + L(`M133 57 Q135 61 134 65`, 2) +
+        i.g + P(pec(98, 59, 8), "#97a6bf", 2.6) + L(`M128 58 Q129 63 127 66`, 2) + L(`M133 57 Q135 61 134 65`, 2) +
         dot(116, 48.5, 3.2) + cheek(112.5, 55, 4.2) + L(`M136 56 Q131 58 126 57`, 2.2), 150, 100, i.defs); },
     // legendary oarfish: a long silver ribbon with a red frill along its back and a red head crest
     oarfish: () => {
@@ -140,9 +140,9 @@
     // the funny catch: an old boot with a strand of pond weed
     boot: () => { const b = `M34 20 L62 20 L62 58 C62 62 66 64 72 65 C84 67 90 71 90 78 L90 82 L30 82 L30 70 C32 62 34 50 34 20 Z`;
       const i = inside(b, "#c4946a", D(`M28 74 L94 74 L94 90 L28 90 Z`, "#8f6a4e") + D(`M30 20 L66 20 L66 27 L30 27 Z`, "#a87b55"));
-      return svg(P(`M30 82 L90 82 L90 86 C90 88 88 89 86 89 L32 89 C30 89 29 88 29 86 Z`, "#8f6a4e", 3) + i.g +
+      return svg(P(`M30 82 L90 82 L90 86 C90 88 88 89 86 89 L32 89 C30 89 29 88 29 86 Z`, "#8f6a4e", 3) + i.g + P(`M35.5 20.5 C35.5 17.6 41 16 48 16 C55 16 60.5 17.6 60.5 20.5 C60.5 23 55 24.4 48 24.4 C41 24.4 35.5 23 35.5 20.5 Z`, "#5e4232", 2.6) +
         L(`M52 34 L59 37 M52 42 L59 45 M52 50 L59 53`, 2.2) + dot(52, 34, 1.6, "#fff5e2") + dot(52, 42, 1.6, "#fff5e2") + dot(52, 50, 1.6, "#fff5e2") +
-        P(`M44 20 C46 12 40 8 44 2 C50 8 52 14 50 20 Z`, "#8fcf8a", 2.4) + P(`M60 22 C66 18 70 22 76 18 C74 26 68 28 62 28 Z`, "#8fcf8a", 2.4) +
+        P(`M43 21 C45 13 39 9 43 3 C49 9 51 15 49 21 Z`, "#8fcf8a", 2.4) + P(`M53 21 C56 13 64 10 72 13 C68 15 63 17 58 21.5 Z`, "#8fcf8a", 2.4) +
         D(`M80 90 C80 94 82 96 84 96 C86 96 88 94 88 90 C86 86 84 84 84 84 C84 84 82 86 80 90 Z`, "#b8e4ff"), 100, 100, i.defs); },
   };
 
@@ -167,59 +167,95 @@
   ];
 
   // ---------------- dogs (front-facing, sitting; 100 x 100) ----------------
+  // Soft chibis like the arcade's clown bear: each dog's body is ONE silhouette (every fur shape is
+  // stroked at double width, then all are filled on top, so only the outer edge has an outline).
+  // Markings are flat colour clipped inside. Fur is a few big rounded tufts, never spikes.
+  // In the boat the rim sits at y 72, so the head and the top of the chest peek over it.
   // pose: "sit" (default), "happy" (closed-eye smile), "sad" (droopy brows)
-  function eyes(lx, rx, y, pose, r = 3.4) {
-    if (pose === "happy") return L(`M${lx - 3.4} ${y + 1} Q${lx} ${y - 3} ${lx + 3.4} ${y + 1}`, 2.6) + L(`M${rx - 3.4} ${y + 1} Q${rx} ${y - 3} ${rx + 3.4} ${y + 1}`, 2.6);
-    let s = dot(lx, y, r) + dot(rx, y, r);
-    if (pose === "sad") s += L(`M${lx - 4} ${y - 5} L${lx + 3} ${y - 7}`, 2.2) + L(`M${rx + 4} ${y - 5} L${rx - 3} ${y - 7}`, 2.2);
+  const EYE = "#3b2a22";
+  function eyes(lx, rx, y, pose, r = 3.4, col = EYE) {
+    if (pose === "happy") return L(`M${lx - 3.4} ${y + 1} Q${lx} ${y - 3} ${lx + 3.4} ${y + 1}`, 2.6, col) + L(`M${rx - 3.4} ${y + 1} Q${rx} ${y - 3} ${rx + 3.4} ${y + 1}`, 2.6, col);
+    let s = dot(lx, y, r, col) + dot(rx, y, r, col) + dot(lx + r * 0.35, y - r * 0.38, r * 0.3, "#fff") + dot(rx + r * 0.35, y - r * 0.38, r * 0.3, "#fff");
+    if (pose === "sad") s += L(`M${lx - 4} ${y - 5} L${lx + 3} ${y - 7}`, 2.2, col) + L(`M${rx + 4} ${y - 5} L${rx - 3} ${y - 7}`, 2.2, col);
     return s;
   }
-  const nose = (x, y, w = 7) => P(`M${f(x - w / 2)} ${f(y)} C${f(x - w / 2)} ${f(y - w * 0.45)} ${f(x + w / 2)} ${f(y - w * 0.45)} ${f(x + w / 2)} ${f(y)} C${f(x + w * 0.3)} ${f(y + w * 0.4)} ${f(x - w * 0.3)} ${f(y + w * 0.4)} ${f(x - w / 2)} ${f(y)} Z`, "#5e3b26", 1.6);
-  // seated pear body with two little front paws
-  const sitBody = (fill) => P(`M37 62 C30 70 27 84 30 94 L70 94 C73 84 70 70 63 62 Z`, fill);
-  const paws = (fill) => P(`M36 94 C35 88 39 85 43 86 C47 87 48 91 47 94 Z`, fill, 2.6) + P(`M53 94 C52 91 53 87 57 86 C61 85 65 88 64 94 Z`, fill, 2.6);
-  const shadow = ell(50, 95, 26, 3.2, "rgba(0,0,0,.08)");
+  const nose = (x, y, w = 7, col = "#4a3128") => P(`M${f(x - w / 2)} ${f(y)} C${f(x - w / 2)} ${f(y - w * 0.45)} ${f(x + w / 2)} ${f(y - w * 0.45)} ${f(x + w / 2)} ${f(y)} C${f(x + w * 0.3)} ${f(y + w * 0.42)} ${f(x - w * 0.3)} ${f(y + w * 0.42)} ${f(x - w / 2)} ${f(y)} Z`, col, 1.8);
+  const paths = (ds) => ds.map((d) => `<path d="${d}"/>`).join("");
+  // one outlined silhouette from several shapes, with markings clipped inside it
+  function blob(ds, fill, marks = "", w = SW) {
+    const id = "c" + (++uid);
+    return { defs: `<clipPath id="${id}">${paths(ds)}</clipPath>`,
+      g: `<g stroke="${O}" stroke-width="${w * 2}" stroke-linejoin="round" fill="${O}">${paths(ds)}</g><g fill="${fill}">${paths(ds)}</g><g clip-path="url(#${id})">${marks}</g>` };
+  }
+  // a rounded, tufty ellipse: k soft bumps around the edge (the bear's ruffle shape)
+  function fluff(cx, cy, rx, ry, k, bulge = 1.14, rot = 0) {
+    let d = "";
+    for (let i = 0; i <= k; i++) {
+      const sp = (Math.PI * 2) / k, t = i * sp + rot, X = (a, r) => f(cx + rx * r * Math.cos(a)), Y = (a, r) => f(cy + ry * r * Math.sin(a));
+      if (!i) { d = `M${X(t, 1)} ${Y(t, 1)}`; continue; }
+      const t0 = t - sp;
+      d += ` C${X(t0 + sp * 0.12, bulge)} ${Y(t0 + sp * 0.12, bulge)} ${X(t0 + sp * 0.88, bulge)} ${Y(t0 + sp * 0.88, bulge)} ${X(t, 1)} ${Y(t, 1)}`;
+    }
+    return d + "Z";
+  }
+  const mirror = (d) => d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (m, x, y) => `${f(100 - x)} ${y}`);
+  const shadow = ell(50, 97, 27, 3, "rgba(0,0,0,.08)");
+  const feet = [`M34 97 C32 92 35 89 41 89 C47 89 49 92 47 97 Z`, `M66 97 C68 92 65 89 59 89 C53 89 51 92 53 97 Z`];
+  const toes = (col = O) => L(`M39 97 L39 94.5 M44 97 L44 94.5 M61 97 L61 94.5 M56 97 L56 94.5`, 1.8, col);
 
   const dog = {
-    // Sheba, a tricolour Sheltie: dark chocolate fur, a white mane and blaze, a tan face, tipped ears, fluffy tail
+    // Sheba, a tricolour Sheltie: deep chocolate back, head and tail; a big white mane, chest and front legs;
+    // tan cheeks, brows and hips; a long fine muzzle and semi-erect ears that fold over at the tips
     sheltie: (pose = "sit") => {
-      const FUR = "#8e5f48", TAN = "#e9b27c", WH = "#fffaf0";
-      const head = `M28 38 C28 22 39 14 50 14 C61 14 72 22 72 38 C72 48 64 58 50 62 C36 58 28 48 28 38 Z`;
-      const hi = inside(head, FUR, D(`M20 31 C32 28.5 68 28.5 80 31 L80 70 L20 70 Z`, TAN) + D(`M47 14 C47 24 44 32 41 40 C38 48 40 58 50 62 C60 58 62 48 59 40 C56 32 53 24 53 14 Z`, WH));
-      const ruff = `M33 46 C25 49 21 55 22 62 C23 69 28 71 31 75 C34 79 40 79 43 81 C47 83 53 83 57 81 C60 79 66 79 69 75 C72 71 77 69 78 62 C79 55 75 49 67 46 C60 55 40 55 33 46 Z`;
-      const bd = `M37 62 C30 70 27 84 30 94 L70 94 C73 84 70 70 63 62 Z`, bi = inside(bd, FUR, D(`M40 62 C38 76 42 90 50 94 C58 90 62 76 60 62 Z`, WH));
-      const earL = `M33 27 C30 20 29 14 31 8 C36 9 41 13 44 19 Z`, earR = `M67 27 C70 20 71 14 69 8 C64 9 59 13 56 19 Z`;
-      // Sheltie ears are "tipped": the top folds over and down to the side
-      const tipL = `M31.5 8 C28 9 25 12 23.5 16.5 C27 16 30.5 14.5 34 11.5 Z`, tipR = `M68.5 8 C72 9 75 12 76.5 16.5 C73 16 69.5 14.5 66 11.5 Z`;
-      return svg(shadow + P(`M66 88 C78 90 86 82 84 72 C82 78 76 82 68 82 Z`, FUR) + D(`M84 72 C84.5 76 83.5 79 81.5 81.5 C80 79.5 80.5 77 81 75 Z`, WH) + bi.g + paws(WH) +
-        P(earL, FUR) + P(earR, FUR) + D(`M34.5 23 C33 18 33 15 34 12.5 C37 13.5 39.5 16 40.5 19.5 Z`, "#ffc2b0") + D(`M65.5 23 C67 18 67 15 66 12.5 C63 13.5 60.5 16 59.5 19.5 Z`, "#ffc2b0") +
-        P(tipL, "#7d5340", 2.8) + P(tipR, "#7d5340", 2.8) +
-        P(ruff, WH) + hi.g + eyes(41, 59, 37, pose) + cheek(36, 45, 4.4) + cheek(64, 45, 4.4) + nose(50, 49, 6.5) + wmouth(50, 54, 6), 100, 100, hi.defs + bi.defs); },
-    // Jessie, a tricolour Papillon: huge fringed butterfly ears, black side patches with tan eyebrow spots, white blaze
+      const BR = "#6e4636", BR2 = "#5c392b", TAN = "#e0a36c", WH = "#fffaf0";
+      const tail = blob([`M64 92 C76 95 88 90 90 79 C91 71 87 66 82 68 C84 76 79 84 68 85 Z`], BR, ell(87, 70, 6, 5.5, WH) + ell(80, 84, 7, 4, TAN, -20));
+      const bd = blob([`M50 58 C63 58 70 70 71 83 C72 92 67 97 60 97 L40 97 C33 97 28 92 29 83 C30 70 37 58 50 58 Z`, fluff(50, 64, 30, 15, 11, 1.13, 0.29), ...feet], WH,
+        D(`M10 70 C22 72 33 77 37 86 C38.5 90 38.5 94 38 98 L10 98 Z`, BR) + D(mirror(`M10 70 C22 72 33 77 37 86 C38.5 90 38.5 94 38 98 L10 98 Z`), BR) +
+        D(`M18 98 C20 90 24 85 30 84 C33 86 34 92 33 98 Z`, TAN) + D(mirror(`M18 98 C20 90 24 85 30 84 C33 86 34 92 33 98 Z`), TAN) + L(`M50 82 L50 96`, 2, "#e6dccb"));
+      // ears: rounded, standing up, the top third flopping outward
+      const ear = `M30 31 C26.5 24 25.5 16 27.5 10.5 C29 6.5 34 6 37 8.5 C41 12 44 16 46 22 Z`;
+      const ink = D(`M33 27 C31.5 23 31.8 19.5 33 17 C35.5 18 38.5 20.5 40 23.5 Z`, "#f2b8a6") + D(`M20 0 L50 0 L50 15.5 C42 13 34 13 20 18 Z`, BR2) + L(`M27.5 17 C33 14.2 39 14 44 16`, 2, "#4a2d22");
+      const eL = blob([ear], BR, ink), eR = blob([mirror(ear)], BR, mirror(ink));
+      const ears = eL.g + eR.g;
+      const hd = blob([`M50 15 C63 15 71 24 71 35 C71 43 66 48 61 52 C57.5 55.5 55 61.5 50 61.5 C45 61.5 42.5 55.5 39 52 C34 48 29 43 29 35 C29 24 37 15 50 15 Z`], BR,
+        D(`M28 41 C33 38 39 40 44 41.5 C46.5 40.5 53.5 40.5 56 41.5 C61 40 67 38 72 41 C71 47 65 50 61 53 C57.5 56 54.5 62 50 62 C45.5 62 42.5 56 39 53 C35 50 29 47 28 41 Z`, TAN) +
+        D(`M48.6 15 C48.4 22 47.6 30 47.4 37 C47.3 41 48 44 50 46 C52 44 52.7 41 52.6 37 C52.4 30 51.6 22 51.4 15 Z`, WH) + ell(41.5, 30.5, 2.4, 1.7, TAN) + ell(58.5, 30.5, 2.4, 1.7, TAN));
+      return svg(shadow + tail.g + bd.g + toes("#cdbfae") + ears + hd.g + eyes(41.5, 58.5, 36.5, pose, 3.3) + cheek(35, 45.5, 4.2) + cheek(65, 45.5, 4.2) +
+        nose(50, 54.5, 6, "#3b2a22") + wmouth(50, 58, 5, 2.2), 100, 100, tail.defs + bd.defs + eL.defs + eR.defs + hd.defs); },
+
+    // Jessie, a tricolour Papillon: big upright black butterfly ears with a soft fringe, a white blaze up a
+    // black face, tan brows and cheeks, a white muzzle; a small, silky, mostly white body with black patches
     papillon: (pose = "sit") => {
-      const BK = "#5b4842", TAN = "#e8ad72", WH = "#fffaf0";
-      const head = `M31 42 C31 28 40 21 50 21 C60 21 69 28 69 42 C69 52 61 60 50 62 C39 60 31 52 31 42 Z`;
-      const hi = inside(head, WH, D(`M20 15 L46 15 C44 24 42 30 41 34 C38 38 34 44 30 48 L20 48 Z M80 15 L54 15 C56 24 58 30 59 34 C62 38 66 44 70 48 L80 48 Z`, BK) + ell(36, 47, 5, 3.6, TAN, 20) + ell(64, 47, 5, 3.6, TAN, -20));
-      const earL = `M36 28 C28 22 18 18 8 6 C6 18 8 30 14 38 C20 42 28 40 35 36 Z`, earR = `M64 28 C72 22 82 18 92 6 C94 18 92 30 86 38 C80 42 72 40 65 36 Z`;
-      const fringeL = `M8 6 C5 12 3 16 2 22 C6 21 6 24 4 29 C8 28 8 31 7 36 C11 34 12 38 14 38 C10 28 8 18 8 6 Z`, fringeR = fringeL.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (m, x, y) => `${100 - x} ${y}`);
-      const bd = `M37 62 C30 70 27 84 30 94 L70 94 C73 84 70 70 63 62 Z`, bi = inside(bd, WH, ell(64, 72, 9, 7, BK, -20));
-      return svg(shadow + P(`M66 84 C78 82 86 72 84 60 C80 66 74 72 66 76 Z`, WH) + bi.g + paws(WH) +
-        P(fringeL, "#fff1e0", 2.4) + P(fringeR, "#fff1e0", 2.4) + P(earL, BK) + P(earR, BK) + D(`M33 32 C26 28 19 24 13 16 C13 24 15 30 19 34 C24 36 29 35 33 32 Z`, "#ffc2b0") + D(`M67 32 C74 28 81 24 87 16 C87 24 85 30 81 34 C76 36 71 35 67 32 Z`, "#ffc2b0") +
-        hi.g + ell(41.5, 32.5, 2.4, 1.8, TAN) + ell(58.5, 32.5, 2.4, 1.8, TAN) + eyes(42, 58, 39, pose, 3.2) + cheek(38, 49.5, 3.8) + cheek(62, 49.5, 3.8) + nose(50, 50, 5.6) + wmouth(50, 54.5, 5.4), 100, 100, hi.defs + bi.defs); },
-    // Oscar, a scruffy Shih Tzu x Peke: wide fluffy head with tufty edges, long caramel ears, a topknot bow,
-    // a little dark mask and a jutting underbite chin (no teeth)
+      const BK = "#4e3f3a", TAN = "#e3a46c", WH = "#fffaf0", PK = "#f2b8a6";
+      const tail = blob([`M62 90 C70 91 76 86 77 80 L70 79 Z`, fluff(76, 72, 7.5, 12, 7, 1.18, 0.4)], WH);
+      const bd = blob([`M50 58 C61 58 67 70 68 83 C69 92 65 97 58 97 L42 97 C35 97 31 92 32 83 C33 70 39 58 50 58 Z`, fluff(50, 64, 18, 11, 8, 1.16, 0.39), ...feet], WH,
+        L(`M50 80 L50 96`, 2, "#e6dccb"));
+      // butterfly ears: one smooth sweep up to a round tip, with a soft fringe of 3 bumps underneath
+      const ear = `M46 30 C42 20 32 10 20 6 C14 4 9.5 8 10.5 13.5 C6.5 16.5 7.5 22 12.5 23 C10 27.5 13 31.5 18 30.5 C17.5 35.5 22.5 38.5 26.5 36.5 C28 40.5 33 42 36 39 Z`;
+      const inner = `M41 30.5 C37.5 23 30 15.5 21.5 12 C19.5 18.5 23 27.5 32 34.5 Z`;
+      const ears = P(ear, BK) + P(mirror(ear), BK) + D(inner, PK) + D(mirror(inner), PK);
+      const hd = blob([`M50 25 C61.5 25 69 33 69 43.5 C69 53 60.5 60 50 60 C39.5 60 31 53 31 43.5 C31 33 38.5 25 50 25 Z`], BK,
+        D(`M47.4 25 C47.4 31 46.8 36 46 40 C42.5 42 40 45 40.5 49 C41.5 55 46 58 50 58 C54 58 58.5 55 59.5 49 C60 45 57.5 42 54 40 C53.2 36 52.6 31 52.6 25 Z`, WH) +
+        ell(37.8, 48.5, 3.6, 3.2, TAN, 25) + ell(62.2, 48.5, 3.6, 3.2, TAN, -25) + ell(41, 35.6, 2.4, 1.7, TAN) + ell(59, 35.6, 2.4, 1.7, TAN));
+      return svg(shadow + tail.g + bd.g + toes("#cdbfae") + ears + hd.g + eyes(41, 59, 41.5, pose, 3.5, "#24180f") + cheek(41.5, 52.2, 3) + cheek(58.5, 52.2, 3) +
+        nose(50, 51, 5.4, "#3b2a22") + wmouth(50, 54.6, 4.8, 2.2), 100, 100, tail.defs + bd.defs + hd.defs); },
+
+    // Oscar, a scruffy Shih Tzu x Peke: wavy wheat coat all in soft tufts, long floppy ears with grey tips,
+    // a short flat face with grey-brown shading, the nose up high, and an underbite with two little bottom teeth
     shihpeke: (pose = "sit") => {
-      const CR = "#f4e2c4", CA = "#c9996a", MASK = "#b98a66";
-      const head = `M24 40 C22 34 25 30 24 26 C28 25 28 20 33 19 C36 15 41 17 44 14 C48 16 52 16 56 14 C59 17 64 15 67 19 C72 20 72 25 76 26 C75 30 78 34 76 40 C78 46 74 50 75 55 C70 56 68 61 62 61 C58 64 42 64 38 61 C32 61 30 56 25 55 C26 50 22 46 24 40 Z`;
-      const hi = inside(head, CR, D(`M38 44 C38 38 44 36 50 36 C56 36 62 38 62 44 C62 52 56 56 50 56 C44 56 38 52 38 44 Z`, MASK));
-      const earL = `M30 28 C22 30 17 40 18 52 C17 58 19 64 22 68 C24 64 27 66 29 62 C31 64 33 61 33 58 C35 50 35 38 30 28 Z`;
-      const earR = earL.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (m, x, y) => `${100 - x} ${y}`);
-      const bd = `M36 60 C29 69 26 84 29 94 L71 94 C74 84 71 69 64 60 Z`;
-      return svg(shadow + P(`M66 86 C76 88 84 82 84 74 C80 72 78 76 74 74 C76 78 72 80 68 80 Z`, CR) + P(bd, CR) + paws(CR) +
-        P(earL, CA) + P(earR, CA) + hi.g +
-        P(`M44 17 C42 10 46 6 50 5 C54 6 58 10 56 17 Z`, CR, 2.8) + P(`M43 9 C38 5 37 13 41 13 L50 10 L59 13 C63 13 62 5 57 9 L50 11 Z`, "#ff9fb6", 2.4) + dot(50, 10.6, 2.1, "#ffc8d6") +
-        eyes(40, 60, 36, pose, 3.6) + cheek(34, 45, 4.4) + cheek(66, 45, 4.4) + nose(50, 44, 7) +
-        P(`M45 52 C45.5 55.4 47.6 56.6 50 56.6 C52.4 56.6 54.5 55.4 55 52 C52.5 53 47.5 53 45 52 Z`, "#dcb894", 2.2) + L(`M45.5 50.2 Q50 48.4 54.5 50.2`, 2.2), 100, 100, hi.defs); },
+      const WT = "#e8d0a4", WT2 = "#d8b885", GR = "#9a8574", GR2 = "#7e6a5c";
+      const tail = blob([fluff(73, 66, 8, 7, 6, 1.2, 0.2)], WT, ell(76, 63, 4, 3, WT2));
+      const bd = blob([fluff(50, 78, 21, 18, 10, 1.1, 0.3), ...feet], WT, ell(50, 76, 9, 11, "#f1dfbb") + D(`M28 60 C34 70 34 84 30 98 L18 98 L18 60 Z`, WT2) + D(mirror(`M28 60 C34 70 34 84 30 98 L18 98 L18 60 Z`), WT2));
+      // his long ears are part of the shaggy head: one outline, the hair falling to just below the chin
+      const ear = `M31 26 C23 28 18.5 36 18.5 46 C18 51 16.5 55 18 58.5 C17 61.5 19.5 64 22.5 63 C24 66 28 66 29.5 63 C32 64.5 35 62 34 59 Z`;
+      const hd = blob([ear, mirror(ear), fluff(50, 40, 25.5, 21, 11, 1.11, -1.57), fluff(50, 20, 7.5, 5, 5, 1.25, -1.57)], WT,
+        D(ear, WT2) + D(mirror(ear), WT2) + ell(24, 64.5, 9, 3.4, "#c9b296") + ell(76, 64.5, 9, 3.4, "#c9b296") + D(fluff(50, 40, 25.5, 21, 11, 1.11, -1.57), WT) +
+        L(`M27.5 42 C26.5 48 26.5 54 28 59 M72.5 42 C73.5 48 73.5 54 72 59`, 1.8, "#c7a675") +
+        ell(50, 50, 14, 10.5, GR) + ell(50, 44, 9, 5.5, GR2) + ell(36, 33, 6, 5, WT2) + ell(64, 33, 6, 5, WT2));
+      const teeth = P(`M46.9 53 L47.1 50.9 C47.3 50.2 48.5 50.2 48.7 50.9 L48.9 53 Z`, "#fffaf0", 1.2) + P(`M51.1 53 L51.3 50.9 C51.5 50.2 52.7 50.2 52.9 50.9 L53.1 53 Z`, "#fffaf0", 1.2);
+      return svg(shadow + tail.g + bd.g + toes("#b89b70") + hd.g + eyes(39.5, 60.5, 37.5, pose, 3.6) + cheek(33, 45, 4.2) + cheek(67, 45, 4.2) +
+        nose(50, 44, 7.5, "#3b2a22") + L(`M44 50.4 Q50 48.6 56 50.4`, 2.2) +
+        P(`M45.5 52.2 C46 55.6 48 56.8 50 56.8 C52 56.8 54 55.6 54.5 52.2 C52 53 48 53 45.5 52.2 Z`, GR2, 1.8) + teeth, 100, 100, tail.defs + bd.defs + hd.defs); },
   };
   const DOGS = [
     { id: "sheltie", name: "Sheba", breed: "Sheltie", perk: "Herder", perkText: "The green reel zone is a bit bigger." },
