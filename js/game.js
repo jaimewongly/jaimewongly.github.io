@@ -33,16 +33,30 @@
   }
 
   // ---------- sound ----------
-  let ac = null;
+  let ac = null, out = null;
+  // The loudness standard shared by all the games (hub notes: volume-standard.md): one master
+  // volume, a gentle compressor so fanfares never get harsh, then a safety limiter for the peaks.
+  function outChain(c, input) {
+    const comp = c.createDynamicsCompressor();
+    comp.threshold.value = -30; comp.knee.value = 12; comp.ratio.value = 4;
+    comp.attack.value = 0.003; comp.release.value = 0.2;
+    const lim = c.createDynamicsCompressor();
+    lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20;
+    lim.attack.value = 0.001; lim.release.value = 0.1;
+    input.connect(comp).connect(lim).connect(c.destination);
+  }
+  // master volume, tuned to the shared loudness target (see the note above)
+  const VOLUME = 0.5566;
   function tone(f, dur = 0.08, type = "sine", vol = 0.07, slide = 0, delay = 0) {
     if (save.muted) return;
     try {
       ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (!out) { out = ac.createGain(); out.gain.value = VOLUME; outChain(ac, out); }
       const t0 = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
       o.type = type; o.frequency.setValueAtTime(f, t0);
       if (slide) o.frequency.exponentialRampToValueAtTime(slide, t0 + dur);
       g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+      o.connect(g).connect(out); o.start(t0); o.stop(t0 + dur + 0.02);
     } catch (e) { /* no audio */ }
   }
   const sfx = {
