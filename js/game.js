@@ -288,30 +288,31 @@
     later(t1 + 3600, card);
   }
 
-  /* a flock of coral sky lanterns sweeps up from the bottom of the screen in a long curve */
+  /* a flock of coral sky lanterns rises from the bottom of the screen up into the sky */
   function skyFlight() {
-    const sky = $("sky"), W = window.innerWidth, H = window.innerHeight, N = 14;
-    const P = [[-0.08 * W, 1.1 * H], [0.32 * W, 0.62 * H], [1.08 * W, -0.18 * H]];
-    const at = (t) => [0, 1].map((k) => (1 - t) ** 2 * P[0][k] + 2 * t * (1 - t) * P[1][k] + t * t * P[2][k]);
+    const sky = $('sky'), W = window.innerWidth, H = window.innerHeight, N = 14;
     const base = Math.max(36, Math.min(74, Math.min(W, H) * 0.1));
+    // spread them across the width, in a shuffled order so they don't rise in a line
+    const cols = [...Array(N).keys()];
+    for (let i = N - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [cols[i], cols[j]] = [cols[j], cols[i]]; }
     SND.whoosh();
-    for (let k = 0; k < N; k++) {
+    cols.forEach((col, k) => {
       const d = document.createElement('div'), sc = 0.75 + Math.random() * 0.5, size = base * sc;
       d.className = 'flyer';
       d.style.width = d.style.height = size + 'px';
       d.innerHTML = `<svg viewBox="-0.9 -0.9 1.8 1.8">${Art.flyingLantern(Math.max(0.05, 1.6 / size))}</svg>`;
       d.firstChild.style.animationDelay = (-Math.random() * 1.6).toFixed(2) + 's';
       sky.appendChild(d);
-      // each one follows the curve, spread a little to either side of it
-      const side = (Math.random() * 2 - 1) * Math.min(W, H) * 0.16, frames = [];
+      const x = W * (0.04 + 0.92 * (col + 0.2 + Math.random() * 0.6) / N) - size / 2;
+      const drift = (Math.random() * 2 - 1) * 26, frames = [];
       for (let j = 0; j <= 10; j++) {
-        const t = j / 10, [x, y] = at(t), [x2, y2] = at(Math.min(1, t + 0.01)), L = Math.hypot(x2 - x, y2 - y) || 1;
-        const off = side * (0.5 + t);
-        frames.push({ transform: `translate(${(x - (y2 - y) / L * off - size / 2).toFixed(1)}px, ${(y + (x2 - x) / L * off - size / 2).toFixed(1)}px) scale(${(1 - t * 0.3).toFixed(2)})`, opacity: j === 0 || j === 10 ? 0 : 1 });
+        const t = j / 10, y = H + size * 0.2 + (-size * 1.4 - H - size * 0.2) * t;
+        const dx = drift * t + Math.sin(t * Math.PI * 2 + col) * 10;   // a gentle wander as it rises
+        frames.push({ transform: `translate(${(x + dx).toFixed(1)}px, ${(y - size / 2).toFixed(1)}px) scale(${(1 - t * 0.3).toFixed(2)})`, opacity: j === 0 ? 0 : j === 10 ? 0 : 1 });
       }
-      const an = d.animate(frames, { duration: 4300 + Math.random() * 1200, delay: k * 160, easing: 'cubic-bezier(.3,.05,.6,1)', fill: 'both' });
+      const an = d.animate(frames, { duration: 4300 + Math.random() * 1200, delay: k * 170 + Math.random() * 120, easing: 'cubic-bezier(.3,.05,.6,1)', fill: 'both' });
       an.onfinish = () => d.remove();
-    }
+    });
   }
   const FW = ['#ffe08a', '#ff9a7a', '#ffd36e', '#fff6d8'];
   function firework() {
