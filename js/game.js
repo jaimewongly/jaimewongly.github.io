@@ -526,6 +526,20 @@
     } catch (e) { /* no audio, no problem */ }
   }
 
+  // Phones pause (or "interrupt") audio when you leave the page, and sometimes it never comes back.
+  // So the context is marked stale when the page is hidden, and the next tap or key press resumes it,
+  // or builds a fresh one (with its master volume and the rest) if it is stale, interrupted or closed.
+  document.addEventListener("visibilitychange", () => { if (document.hidden && actx) actx.__stale = true; });
+  function wakeAudio() {
+    try {
+      if (actx && (actx.__stale || actx.state === "closed" || actx.state === "interrupted")) { actx.close().catch(() => {}); actx = null; out = null; }
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (!out) { out = actx.createGain(); out.gain.value = VOLUME; outChain(actx, out); }
+      if (actx.state !== "running") actx.resume().catch(() => {});
+    } catch (e) { /* no audio */ }
+  }
+  ["pointerdown", "touchend", "keydown"].forEach((ev) => document.addEventListener(ev, wakeAudio, { capture: true, passive: true }));
+
   // ---------- how to play ----------
   function demo() {
     const sol = ["3##~", "~~~~", "~#~2", "~2~#"], clues = ["3...", "....", "...2", ".2.."];
