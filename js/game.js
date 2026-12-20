@@ -17,6 +17,9 @@
     let data = null;
     try { data = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { /* ignore */ }
     settings = { theme: "fish", best: 0, sound: true, foundLevel: 1, ...(data && data.settings) };
+    // fish and cupcakes are discovered separately; an old single save counts for the theme it was played in
+    if (!settings.found) settings.found = { [settings.theme]: settings.foundLevel || 1 };
+    delete settings.foundLevel;
     if (!THEMES[settings.theme]) settings.theme = "fish";
     if (data && data.state && Array.isArray(data.state.tiles) && data.state.tiles.length) {
       state = { ...freshState(), ...data.state };
@@ -93,7 +96,7 @@
     }
     // a tile that simply appears (like a 4) counts as found too
     const top = state.tiles.reduce((a, t) => Math.max(a, t.level), 1);
-    if (top > found()) { settings.foundLevel = top; renderCollection(); }
+    if (top > found()) { setFound(top); renderCollection(); }
   }
   function repaintAll() {
     for (const t of state.tiles) { const el = els.get(t.id); if (el) paintTile(el, t.level); }
@@ -193,12 +196,13 @@
   }
 
   // ---------- collection & toasts ----------
-  function found() { return settings.foundLevel || 1; }
+  function found() { return settings.found[settings.theme] || 1; }
+  function setFound(l) { settings.found[settings.theme] = l; }
   function discover(newTiles) {
     let top = 0;
     for (const m of newTiles) top = Math.max(top, m.level);
     if (top > found()) {
-      settings.foundLevel = top;
+      setFound(top);
       renderCollection(top);
       if (top >= 3 && top < WIN_LEVEL) { toast(`${theme().newWord}: ${tileFor(theme(), top).name}!`, top); sound("friend"); }
     }
@@ -295,6 +299,9 @@
     document.body.dataset.fit = THEMES[id].fit || "";
     document.querySelector('meta[name="theme-color"]').content = id === "fish" ? "#cdeff8" : "#ffe6ec";
     for (const el of els.values()) el.classList.add("swap");
+    // what's on the board now counts as found in this theme too
+    const top = state.tiles.reduce((a, t) => Math.max(a, t.level), 1);
+    if (top > found()) setFound(top);
     repaintAll();
     setTimeout(() => { for (const el of els.values()) el.classList.remove("swap"); }, 400);
     save();
@@ -318,11 +325,20 @@
 
   // ---------- sound (made on the fly, no files) ----------
   let actx;
+  // phones pause (or "interrupt") audio when you leave the page; resume it, and if it
+  // won't come back, make a fresh one, on the next tap
+  function wakeAudio() {
+    if (actx && (actx.state === "closed" || actx.state === "interrupted" || actx.__stale)) { try { actx.close(); } catch (e) { /* ignore */ } actx = null; }
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state !== "running") actx.resume().catch(() => {});
+  }
+  document.addEventListener("visibilitychange", () => { if (document.hidden && actx) actx.__stale = true; });
+  const unlock = () => { if (settings.sound) { try { wakeAudio(); } catch (e) { /* ignore */ } } };
+  ["pointerdown", "touchend", "keydown"].forEach((ev) => document.addEventListener(ev, unlock, { passive: true }));
   function sound(kind, level) {
     if (!settings.sound) return;
     try {
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      if (actx.state === "suspended") actx.resume();
+      wakeAudio();
       const t = actx.currentTime;
       const blip = (f, start, dur, type, vol) => {
         const o = actx.createOscillator(), g = actx.createGain();

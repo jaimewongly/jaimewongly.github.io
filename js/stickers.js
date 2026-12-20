@@ -82,8 +82,9 @@
 
   const cupcake = [
     // 1 Plain Muffin: a little muffin top, no frosting yet
-    () => svg(wrapper(58, 86, 25, 18, "#ffe2bd", "#f3c690") + P(`M20 60 C16 38 34 28 50 28 C66 28 84 38 80 60 Z`, "#e8b073") +
-      D(`M34 44 a1.8 1.8 0 1 0 .1 0 Z M54 38 a1.8 1.8 0 1 0 .1 0 Z M66 48 a1.8 1.8 0 1 0 .1 0 Z M44 52 a1.8 1.8 0 1 0 .1 0 Z`, "#b67c44") + cface(70), 0.56),
+    () => svg(wrapper(58, 86, 25, 18, "#ffd2dc", "#ffb4c6") + P(`M15 60 C10 53 15 45 24 45 C23 35 35 30 42 35 C46 26 60 25 63 34 C71 30 82 36 77 45 C86 46 90 56 85 60 Z`, "#f4c27c") +
+      L("M24 45 Q30 50 38 46") + L("M62 46 Q70 50 77 45") +
+      D(`M33 52 l3.4 -2.4 l2.2 3.4 Z M47 41 l3.4 -2.4 l2.2 3.4 Z M60 52 l3.4 -2.4 l2.2 3.4 Z M68 43 l3.4 -2.4 l2.2 3.4 Z`, "#8a5a3c") + cface(70), 0.56),
     // 2 Vanilla Swirl
     () => cake({ icing: "#fff4d8", k: 0.62 }),
     // 3 Strawberry Swirl
