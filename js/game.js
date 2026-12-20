@@ -688,12 +688,12 @@
     {
       id: "leafy", name: "Leafy",
       at: flat("#6cc24a", "#2f6b22", "#a7e07e", "#4f9e35"),
-      pupil: "#2b2a33", lid: "#2f4a22", mouth: "#2f4a22", cheek: "rgba(255, 140, 160, 0.75)",
+      pupil: "#2b2a33", lid: "#2f4a22", cheek: "rgba(255, 140, 160, 0.75)",
     },
     {
       id: "blueberry", name: "Blueberry",
       at: flat("#5aa8ef", "#1d4c86", "#b6ddff", "#3a83d2"),
-      pupil: "#1a2850", lid: "#1d4c86", mouth: "#1a3a66", cheek: "rgba(255, 150, 195, 0.85)",
+      pupil: "#1a2850", lid: "#1d4c86", cheek: "rgba(255, 150, 195, 0.85)",
     },
     {
       id: "rainbow", name: "Rainbow",
@@ -702,7 +702,7 @@
         const h = d * 28 - now * 0.06;
         return { body: hsl(h, 85, 62), edge: hsl(h, 65, 33), shine: hsl(h, 95, 85), spot: "rgba(255, 255, 255, 0.6)" };
       },
-      pupil: "#2b2a33", lid: "#5a3a7a", mouth: "#5a3a7a", cheek: "rgba(255, 120, 170, 0.8)",
+      pupil: "#2b2a33", lid: "#5a3a7a", cheek: "rgba(255, 120, 170, 0.8)",
       // As classic beads, each bead is one solid colour that stays put:
       // red, orange, yellow, green, blue, purple, then round again.
       bead: (i) => RAINBOW_BEADS[(i - 1 + RAINBOW_BEADS.length * 100) % RAINBOW_BEADS.length],
@@ -711,18 +711,18 @@
     {
       id: "bubblegum", name: "Bubblegum",
       at: flat("#ff9fcb", "#b0477c", "#ffdcec", "#ff79b4"),
-      pupil: "#4a1f3a", lid: "#8a2c5e", mouth: "#8a2c5e", cheek: "rgba(255, 90, 140, 0.7)", lashes: "#6a2450",
+      pupil: "#4a1f3a", lid: "#8a2c5e", cheek: "rgba(255, 90, 140, 0.7)", lashes: "#6a2450",
     },
     {
       id: "golden", name: "Golden",
       at: flat("#ffc63a", "#946000", "#fff3ad", "#eb9b16"),
-      pupil: "#4a2e00", lid: "#7a4e00", mouth: "#7a4e00", cheek: "rgba(255, 130, 110, 0.75)",
+      pupil: "#4a2e00", lid: "#7a4e00", cheek: "rgba(255, 130, 110, 0.75)",
       stars: { color: "#ffffff", every: 3 },
     },
     {
       id: "galaxy", name: "Galaxy",
       at: flat("#3d2d7c", "#120b36", "#7d68d8", null),
-      pupil: "#120b36", lid: "#c9bcff", mouth: "#c9bcff", cheek: "rgba(255, 120, 210, 0.75)", glint: "#ffe680",
+      pupil: "#120b36", lid: "#c9bcff", cheek: "rgba(255, 120, 210, 0.75)", glint: "#ffe680",
       stars: { color: "#fff6c2", every: 1 },
     },
     {
@@ -733,7 +733,7 @@
           ? { body: "#fff5f3", edge: "#a8243c", shine: "#ffffff", spot: null }
           : { body: "#ff5468", edge: "#a8243c", shine: "#ff8a98", spot: null },
       head: { body: "#fff5f3", edge: "#a8243c", shine: "#ffffff" },
-      pupil: "#3a1420", lid: "#a8243c", mouth: "#a8243c", cheek: "rgba(255, 84, 104, 0.7)",
+      pupil: "#3a1420", lid: "#a8243c", cheek: "rgba(255, 84, 104, 0.7)",
     },
   ];
   let skin = SKINS.find((k) => k.id === store.get("skin", "leafy")) || SKINS[0];
@@ -855,6 +855,21 @@
 
   let blinkUntil = 0, nextBlink = 0, tongueUntil = 0, nextTongue = 0;
 
+  // Head shape: a rounded spade whose round back tucks over the first bead (no neck),
+  // narrowing to a little snout. In head units: +x is forward, the snout tip is at 0.5.
+  function headPath(u) {
+    const f = 0.5, b = -0.72, w = 0.48, xw = -0.28, tipR = 0.34, pinch = 0.62;
+    const mid = xw + (f - xw) * 0.45, back = xw - (xw - b) * 0.56;
+    ctx.beginPath();
+    ctx.moveTo(u * f, 0);
+    ctx.bezierCurveTo(u * f, -u * w * tipR, u * mid, -u * w * pinch, u * xw, -u * w);
+    ctx.bezierCurveTo(u * back, -u * w, u * b, -u * w * 0.56, u * b, 0);
+    ctx.bezierCurveTo(u * b, u * w * 0.56, u * back, u * w, u * xw, u * w);
+    ctx.bezierCurveTo(u * mid, u * w * pinch, u * f, u * w * tipR, u * f, 0);
+    ctx.closePath();
+  }
+  const EYE_X = -0.1, EYE_Y = 0.3, EYE_R = 0.2;
+
   function drawHead(p, dead, ox, oy, preview) {
     const t = currentT();
     const cx = (p.x + 0.5 + ox) * cell;
@@ -865,134 +880,119 @@
     ctx.rotate(preview ? preview.angle : headAngle(t));
     const u = cell;
 
-    // Is a snack just ahead? Then open wide.
-    const hd = moving;
-    let hungry = false;
-    if (food && !dead && !preview) {
-      for (let k = 1; k <= 2; k++) {
-        let fx = snake[0].x + hd.x * k, fy = snake[0].y + hd.y * k;
-        if (!MODES[mode].walls) { fx = (fx + COLS) % COLS; fy = (fy + ROWS) % ROWS; }
-        if (fx === food.x && fy === food.y) hungry = true;
-      }
+    // Snack time: with a snack right ahead (or one just eaten) the eyes squeeze shut happily
+    // and the tongue flicks out at it. There's no mouth.
+    let happy = false;
+    if (food && !dead && !preview && state === "playing") {
+      let fx = snake[0].x + moving.x, fy = snake[0].y + moving.y;
+      if (!MODES[mode].walls) { fx = (fx + COLS) % COLS; fy = (fy + ROWS) % ROWS; }
+      happy = (fx === food.x && fy === food.y) || now - popAt < 260;
     }
 
-    // tongue
-    if (!dead && !hungry && !preview && now < tongueUntil) {
-      ctx.strokeStyle = "#e8486a";
-      ctx.lineWidth = u * 0.06;
+    // thin red forked tongue, drawn first so the head covers its root
+    if (!dead && !preview && (happy || now < tongueUntil)) {
+      ctx.strokeStyle = "#e23b45";
+      ctx.lineWidth = Math.max(1.1, u * 0.045);
       ctx.lineCap = "round";
+      ctx.lineJoin = "round";
       ctx.beginPath();
-      ctx.moveTo(u * 0.35, 0);
-      ctx.lineTo(u * 0.62, 0);
-      ctx.lineTo(u * 0.72, -u * 0.07);
-      ctx.moveTo(u * 0.62, 0);
-      ctx.lineTo(u * 0.72, u * 0.07);
+      ctx.moveTo(u * 0.37, 0);
+      ctx.lineTo(u * 0.72, 0);
+      ctx.lineTo(u * 0.84, -u * 0.07);
+      ctx.moveTo(u * 0.72, 0);
+      ctx.lineTo(u * 0.84, u * 0.07);
       ctx.stroke();
     }
 
-    // head shape
-    ctx.fillStyle = colors.edge;
-    ctx.beginPath();
-    ctx.ellipse(u * 0.06, 0, u * 0.46, u * 0.47, 0, 0, Math.PI * 2);
-    ctx.fill();
+    // head shape: outline underneath, flat fill on top
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = colors.edge;
+    ctx.lineWidth = u * 0.1;
+    headPath(u);
+    ctx.stroke();
     ctx.fillStyle = colors.body;
-    ctx.beginPath();
-    ctx.ellipse(u * 0.06, 0, u * 0.4, u * 0.41, 0, 0, Math.PI * 2);
     ctx.fill();
+    // a small soft highlight on the back of the head, like the body's
     ctx.fillStyle = colors.shine;
-    ctx.globalAlpha = bodyStyle === "beads" ? 0.4 : 0.6;
+    ctx.globalAlpha = bodyStyle === "beads" ? 0.5 : 0.6;
     ctx.beginPath();
-    if (bodyStyle === "beads") ctx.ellipse(-u * 0.08, -u * 0.1, u * 0.1, u * 0.12, 0, 0, Math.PI * 2);
-    else ctx.ellipse(-u * 0.04, -u * 0.06, u * 0.16, u * 0.2, 0, 0, Math.PI * 2);
+    ctx.arc(-u * 0.48, -u * 0.12, u * (bodyStyle === "beads" ? 0.075 : 0.1), 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
 
-    // cheeks
+    // cheeks, just in front of each eye and kept inside the head
     if (!dead) {
+      ctx.save();
+      headPath(u);
+      ctx.clip();
       ctx.fillStyle = skin.cheek;
       for (const s of [-1, 1]) {
         ctx.beginPath();
-        ctx.ellipse(u * 0.2, s * u * 0.27, u * 0.08, u * 0.06, 0, 0, Math.PI * 2);
+        ctx.ellipse(u * (EYE_X + EYE_R + 0.07), s * u * EYE_Y * 0.95, u * 0.07, u * 0.05, 0, 0, Math.PI * 2);
         ctx.fill();
       }
+      ctx.restore();
     }
 
-    // mouth
-    if (hungry) {
-      ctx.fillStyle = "#8a2a3a";
-      ctx.beginPath();
-      ctx.ellipse(u * 0.36, 0, u * 0.11, u * 0.16, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#ff8fa3";
-      ctx.beginPath();
-      ctx.ellipse(u * 0.38, u * 0.04, u * 0.06, u * 0.08, 0, 0, Math.PI * 2);
-      ctx.fill();
-    } else {
-      ctx.strokeStyle = dead ? "#9aa89a" : skin.mouth;
-      ctx.lineWidth = u * 0.045;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      if (dead) {
-        ctx.moveTo(u * 0.34, -u * 0.08);
-        ctx.lineTo(u * 0.34, u * 0.08);
-      } else {
-        ctx.arc(u * 0.27, 0, u * 0.1, -Math.PI * 0.4, Math.PI * 0.4);
-      }
-      ctx.stroke();
-    }
-
-    // eyes, sitting up on top of the head like a little gecko
+    // big round eyes bulging out past the sides, looking where the snake is going
     const blink = now < blinkUntil;
+    const r = u * EYE_R;
     for (const s of [-1, 1]) {
-      const ex = u * 0.04, ey = s * u * 0.25;
-      ctx.fillStyle = colors.edge;
+      const ex = u * EYE_X, ey = s * u * EYE_Y;
+      const shut = !dead && (happy || blink);
+      ctx.fillStyle = shut ? colors.body : "#ffffff";
+      ctx.strokeStyle = colors.edge;
+      ctx.lineWidth = Math.max(1, u * 0.05);
       ctx.beginPath();
-      ctx.arc(ex, ey, u * 0.19, 0, Math.PI * 2);
+      ctx.arc(ex, ey, r, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(ex, ey, u * 0.145, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.stroke();
+      ctx.lineCap = "round";
       if (dead) {
         ctx.strokeStyle = "#7a8a7a";
         ctx.lineWidth = u * 0.045;
         ctx.beginPath();
-        ctx.moveTo(ex - u * 0.06, ey - u * 0.06);
-        ctx.lineTo(ex + u * 0.06, ey + u * 0.06);
-        ctx.moveTo(ex + u * 0.06, ey - u * 0.06);
-        ctx.lineTo(ex - u * 0.06, ey + u * 0.06);
+        ctx.moveTo(ex - r * 0.45, ey - r * 0.45);
+        ctx.lineTo(ex + r * 0.45, ey + r * 0.45);
+        ctx.moveTo(ex + r * 0.45, ey - r * 0.45);
+        ctx.lineTo(ex - r * 0.45, ey + r * 0.45);
+        ctx.stroke();
+      } else if (happy) {
+        // closed happy eyes: a curve that reads as ^ when the snake faces up
+        ctx.strokeStyle = skin.lid;
+        ctx.lineWidth = Math.max(1.3, u * 0.05);
+        ctx.beginPath();
+        ctx.arc(ex - r * 0.3, ey, r * 0.6, -Math.PI * 0.42, Math.PI * 0.42);
         ctx.stroke();
       } else if (blink) {
-        ctx.fillStyle = colors.body;
-        ctx.beginPath();
-        ctx.arc(ex, ey, u * 0.15, 0, Math.PI * 2);
-        ctx.fill();
         ctx.strokeStyle = skin.lid;
         ctx.lineWidth = u * 0.04;
         ctx.beginPath();
-        ctx.moveTo(ex - u * 0.08, ey);
-        ctx.lineTo(ex + u * 0.08, ey);
+        ctx.moveTo(ex - r * 0.55, ey);
+        ctx.lineTo(ex + r * 0.55, ey);
         ctx.stroke();
       } else {
         ctx.fillStyle = skin.pupil;
         ctx.beginPath();
-        ctx.arc(ex + u * 0.05, ey, u * 0.085, 0, Math.PI * 2);
+        ctx.arc(ex + r * 0.32, ey, r * 0.52, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = skin.glint || "#ffffff";
-        ctx.beginPath();
-        ctx.arc(ex + u * 0.075, ey - u * 0.035, u * 0.03, 0, Math.PI * 2);
-        ctx.fill();
+        if (skin.glint) {
+          // Galaxy's pupils get a tiny star-coloured twinkle.
+          ctx.fillStyle = skin.glint;
+          ctx.beginPath();
+          ctx.arc(ex + r * 0.45, ey - r * 0.18, r * 0.15, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
       if (skin.lashes && !dead) {
         // Three little eyelashes on the outside of each eye.
         ctx.strokeStyle = skin.lashes;
         ctx.lineWidth = u * 0.035;
-        ctx.lineCap = "round";
         for (const a of [-0.55, 0, 0.55]) {
           const aa = s * (Math.PI / 2) + a * s;
           ctx.beginPath();
-          ctx.moveTo(ex + Math.cos(aa) * u * 0.19, ey + Math.sin(aa) * u * 0.19);
-          ctx.lineTo(ex + Math.cos(aa) * u * 0.27, ey + Math.sin(aa) * u * 0.27);
+          ctx.moveTo(ex + Math.cos(aa) * (r + u * 0.02), ey + Math.sin(aa) * (r + u * 0.02));
+          ctx.lineTo(ex + Math.cos(aa) * (r + u * 0.09), ey + Math.sin(aa) * (r + u * 0.09));
           ctx.stroke();
         }
       }

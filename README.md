@@ -44,8 +44,10 @@ My first version of this game (May 2025) is still here, just as it was:
 
 - [`js/game.js`](js/game.js) runs the game. The snake moves one square at a time, but each frame
   it's drawn sliding smoothly between squares, as lots of overlapping circles so it looks round
-  and gets thinner toward the tail. The head (eyes, blinks, cheeks, a tongue that flicks out, and
-  a wide-open mouth when a snack is right ahead) is drawn in code too.
+  and gets thinner toward the tail. The head is drawn in code too: a rounded spade that tucks
+  into the body, with big bulging eyes that look where it's going, blinks, cheeks and a little
+  forked tongue that flicks out. There's no mouth: when a snack is right ahead, the eyes squeeze
+  shut happily and the tongue flicks at it.
 - [`js/art.js`](js/art.js) has the snacks. Each one is a small grid of letters, and every letter is
   a colour from that snack's palette, so drawing a new snack is just typing a new grid.
 - Sounds (munch, oof, a little hooray for a new best) are made on the fly with the browser's
