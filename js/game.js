@@ -473,14 +473,20 @@
     // master volume, tuned to the shared loudness target (see the note above)
     const VOLUME = 0.1409;
     function unlock() {
+      if (ac && (ac.__stale || ac.state === "closed" || ac.state === "interrupted")) { try { ac.close().catch(() => {}); } catch (e) { /* ignore */ } ac = null; out = null; }
       if (!ac) {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
         ac = new AC();
         out = ac.createGain(); out.gain.value = VOLUME; outChain(ac, out);
       }
-      if (ac.state === "suspended") ac.resume();
+      if (ac.state !== "running") ac.resume().catch(() => {});
     }
+    // Phones pause (or "interrupt") audio when you leave the page, and sometimes it never comes back.
+    // So the context is marked stale when the page is hidden, and the next tap or key press resumes it,
+    // or builds a fresh one (with its master volume and the rest) if it is stale, interrupted or closed.
+    document.addEventListener("visibilitychange", () => { if (document.hidden && ac) ac.__stale = true; });
+    ["pointerdown", "touchend", "keydown"].forEach((ev) => document.addEventListener(ev, unlock, { capture: true, passive: true }));
     function tone(freq, dur, opts = {}) {
       if (!soundOn || !ac) return;
       const t0 = ac.currentTime + (opts.delay || 0);
