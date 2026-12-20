@@ -681,8 +681,8 @@
   function frame() {
     const w = document.documentElement.clientWidth;
     const narrow = w < 480;
-    $("awning").innerHTML = ART.awning(w, narrow ? 24 : 30, narrow ? 40 : 46);
-    $("bunting").innerHTML = ART.bunting(w, Math.max(6, Math.round(w / 40)), 34);
+    // one banner across the top: a single strand of long flags
+    $("bunting").innerHTML = ART.bunting(w, Math.max(6, Math.round(w / (narrow ? 38 : 52))), narrow ? 52 : 66, narrow ? 34 : 46, 1, narrow ? 10 : 14);
   }
   let rz = 0;
   window.addEventListener("resize", () => {

@@ -17,15 +17,15 @@ button { font: inherit; color: inherit; }
 
 /* ---------- circus framing ---------- */
 .top { position: relative; }
-.awning svg, .bunting svg { display: block; }
+.bunting svg { display: block; }
 .titlebox {
-  position: absolute; left: 50%; top: 6px; transform: translateX(-50%); margin: 0;
+  position: absolute; left: 50%; top: 10px; transform: translateX(-50%); margin: 0;
   background: var(--cream); border: 3px solid var(--o); border-radius: 16px; box-shadow: 0 3px 0 #e3cdb4;
   padding: 1px 18px 4px; text-align: center; white-space: nowrap; line-height: 1.05;
 }
 .titlebox .name { display: block; font-size: 26px; font-weight: 600; color: var(--title); }
 .titlebox .tag { display: block; font-size: 12.5px; font-weight: 400; color: var(--soft); }
-.bunting { margin-top: -8px; }
+.bunting { margin-top: 0; }
 .bunting .pen { transform-box: fill-box; transform-origin: 50% 0; animation: flutter 3.2s ease-in-out infinite; animation-delay: calc(var(--i) * -0.37s); }
 @keyframes flutter { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
 

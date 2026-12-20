@@ -108,16 +108,19 @@ window.ART = (() => {
 
   // ---------- circus framing ----------
   // bunting: a sagging string of little pennants, width w px (1 unit = 1 px)
-  const bunting = (w, n = Math.round(w / 34), h = 34) => {
+  // bunting: n pennants of length len on a string that droops in `swags` scallops
+  const bunting = (w, n = Math.round(w / 34), h = 34, len = 16, swags = 1, sag = 9) => {
     const cols = [RED, CREAM, TEAL, YELLOW, PINK];
-    const sag = 9, y = x => 4 + sag * 4 * (x / w) * (1 - x / w);
-    let flags = "";
+    const sw = w / swags, y = x => { const t = (x % sw) / sw; return 4 + sag * 4 * t * (1 - t); };
+    let flags = "", rope = "M0 4";
+    for (let k = 0; k < swags; k++) rope += ` Q${f(sw * k + sw / 2)} ${f(4 + sag * 2)} ${f(sw * (k + 1))} 4`;
     for (let i = 0; i < n; i++) {
-      const xa = ((i + 0.18) * w) / n, xb = ((i + 0.82) * w) / n, xm = (xa + xb) / 2;
-      flags += `<path class="pen" style="--i:${i}" d="M${f(xa)} ${f(y(xa))} L${f(xb)} ${f(y(xb))} L${f(xm)} ${f(y(xm) + 16)}Z" fill="${cols[i % cols.length]}"/>`;
+      const xa = ((i + 0.14) * w) / n, xb = ((i + 0.86) * w) / n, xm = (xa + xb) / 2;
+      if (Math.floor(xa / sw) !== Math.floor(xb / sw)) continue;   // no flag across a peg
+      flags += `<path class="pen" style="--i:${i}" d="M${f(xa)} ${f(y(xa))} L${f(xb)} ${f(y(xb))} L${f(xm)} ${f(y(xm) + len)}Z" fill="${cols[i % cols.length]}"/>`;
     }
     return `<svg class="bunting" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">` +
-      g(`<path d="M0 4 Q${w / 2} ${4 + sag * 2} ${w} 4" fill="none"/>`, 1.6) + g(flags, 1.6) + `</svg>`;
+      g(`<path d="${rope}" fill="none"/>`, 1.8) + g(flags, 1.8) + `</svg>`;
   };
 
   // striped awning with a scalloped valance, width w px
