@@ -1,0 +1,23 @@
+<!DOCTYPE html><html><body><pre id="o">running</pre><script src="../js/deal.js"></script><script>
+const D = window.DEAL, log = []; const p = s => log.push(s);
+const N = +(new URLSearchParams(location.search).get("n") || 30);
+for (const id of D.ORDER) {
+  const pos = D.layout(id), xs = pos.map(p => p[0]), ys = pos.map(p => p[1]), nb = D.neighbours(pos);
+  let solved = 0, unknown = 0, bad = 0, t0 = performance.now(), maxT = 0, startMoves = 0, genT = 0;
+  for (let s = 1; s <= N; s++) {
+    const t1 = performance.now(); const d = D.deal(id, s * 7919); genT += performance.now() - t1;
+    const alive = pos.map(() => true);
+    startMoves += D.moves(nb, d.kinds, alive).length;
+    const t2 = performance.now(); const r = D.solve(id, d.kinds, alive, 40000); maxT = Math.max(maxT, performance.now() - t2);
+    if (r.ok === true) solved++; else if (r.ok === null) unknown++; else bad++;
+    const c = {}; d.kinds.forEach(k => c[k] = (c[k] || 0) + 1);
+    if (Object.values(c).some(v => v % 2) || d.kinds.includes(-1)) p("BAD KINDS " + id + " " + s);
+  }
+  p(`${id}: ${pos.length} tiles, ${(Math.max(...xs) - Math.min(...xs)) / 2 + 1}x${(Math.max(...ys) - Math.min(...ys)) / 2 + 1} | solver found a way ${solved}/${N}, ran out ${unknown}, stuck ${bad} | start moves ${(startMoves / N).toFixed(1)} | gen ms avg ${(genT / N).toFixed(1)} | solve max ms ${maxT.toFixed(0)}`);
+}
+const pos = D.layout("pagoda"), d = D.deal("pagoda", 5), alive = pos.map(() => true), nb = D.neighbours(pos);
+for (let i = 0; i < 20; i++) { const m = D.moves(nb, d.kinds, alive)[0]; if (!m) break; alive[m[0]] = alive[m[1]] = false; }
+const k2 = D.reshuffle("pagoda", d.kinds, alive, 99);
+p("reshuffle ok " + !!k2 + " solvable " + (k2 && D.solve("pagoda", k2, alive).ok));
+document.getElementById("o").textContent = log.join("\n");
+</script></body></html>
