@@ -6,6 +6,20 @@
   'use strict';
   let ctx = null, master = null, enabled = true, noiseBuf = null;
 
+  // master volume, tuned to the shared loudness target (see the note above)
+  const VOLUME = 0.027;
+  // The loudness standard shared by all the games (hub notes: volume-standard.md): one master
+  // volume, a gentle compressor so fanfares never get harsh, then a safety limiter for the peaks.
+  function outChain(c, input) {
+    const comp = c.createDynamicsCompressor();
+    comp.threshold.value = -30; comp.knee.value = 12; comp.ratio.value = 4;
+    comp.attack.value = 0.003; comp.release.value = 0.2;
+    const lim = c.createDynamicsCompressor();
+    lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20;
+    lim.attack.value = 0.001; lim.release.value = 0.1;
+    input.connect(comp).connect(lim).connect(c.destination);
+  }
+
   function ensure() {
     if (!enabled) return null;
     if (!ctx) {
@@ -14,8 +28,8 @@
       ctx = new AC();
       const soften = ctx.createBiquadFilter();
       soften.type = 'lowpass'; soften.frequency.value = 6000; soften.Q.value = 0.3;
-      master = ctx.createGain(); master.gain.value = 0.22;
-      master.connect(soften); soften.connect(ctx.destination);
+      master = ctx.createGain(); master.gain.value = VOLUME;
+      master.connect(soften); outChain(ctx, soften);
     }
     if (ctx.state === 'suspended') ctx.resume();
     return ctx;
