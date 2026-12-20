@@ -1,6 +1,6 @@
 // Tiny synth sounds made with Web Audio, so there are no sound files.
 // Kept soft and low for long sessions: a wooden-button "tok" for numbers, a quieter
-// pencil tap for notes, a felt brush for erasing, and a warm chime only when a cage is done.
+// pencil tap for notes, a little puff for erasing, and a glockenspiel "ding-ding" only when a cage is done.
 // Every tap gets a little random pitch, so repeating it never grates.
 window.Sound = (function () {
   let ctx = null, master = null, noiseBuf = null;
@@ -91,11 +91,114 @@ window.Sound = (function () {
     s.start(t, Math.random() * 0.1); s.stop(t + dur + 0.05);
   }
 
-  // a warm bell-ish note: sine plus a quiet octave, slow soft attack
-  function chime(freq, start, dur, vol) {
-    tone(freq, start, dur, vol, 1, 0.02);
-    tone(freq * 2, start, dur * 0.6, vol * 0.18, 1, 0.02);
-  }
+  // ---- The Sound Lab voice: a tiny copy of sound-lab js/synth.js (tone, noise, bell), so the
+  // sounds Jaime picked in the Sound Lab play here just as she heard them there. Everything goes
+  // into the game's own master volume (so volume, mute and the limiter still apply). The lab's small
+  // soft "room" (a made-up 1.4 s echo) and a 1 s noise buffer are made once per audio context and
+  // kept in a WeakMap, so the fresh context built after a phone wakes up gets its own.
+  const LAB = (function () {
+    const rooms = new WeakMap();
+    function room(c, dest) {
+      let r = rooms.get(c);
+      if (!r || r.dest !== dest) {
+        const len = Math.floor(c.sampleRate * 1.4), ir = c.createBuffer(2, len, c.sampleRate);
+        for (let ch = 0; ch < 2; ch++) {
+          const d = ir.getChannelData(ch);
+          for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
+        }
+        const verb = c.createConvolver(), soft = c.createBiquadFilter(), input = c.createGain();
+        verb.buffer = ir; soft.type = "lowpass"; soft.frequency.value = 5000;
+        input.connect(soft).connect(verb).connect(dest);
+        const noise = c.createBuffer(1, c.sampleRate, c.sampleRate), nd = noise.getChannelData(0);
+        for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+        r = { dest, input, noise };
+        rooms.set(c, r);
+      }
+      return r;
+    }
+    // soft exponential envelope on a gain node
+    function env(g, t, attack, dur, vol) {
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t + attack);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(dur, attack + 0.01));
+    }
+    // optional low-pass / high-pass between a source and its gain
+    function filters(c, node, o) {
+      let last = node;
+      if (o.lp) { const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = o.lp; f.Q.value = o.lpq || 0.5; last.connect(f); last = f; }
+      if (o.hp) { const f = c.createBiquadFilter(); f.type = "highpass"; f.frequency.value = o.hp; f.Q.value = 0.5; last.connect(f); last = f; }
+      return last;
+    }
+    // play(c, dest, fn, level, at): fn draws the sound with a voice v (v.tone / v.noise / v.bell, times
+    // in seconds from the start); level turns the whole sound up or down to match the game's loudness
+    function play(c, dest, fn, level, at) {
+      const R = room(c, dest), t0 = c.currentTime + (at || 0);
+      const dry = c.createGain(), wet = c.createGain();
+      dry.gain.value = wet.gain.value = level;
+      dry.connect(dest); wet.connect(R.input);
+      const out = (g, w) => { g.connect(dry); if (w) { const s = c.createGain(); s.gain.value = w; g.connect(s).connect(wet); } };
+      const v = {
+        tone(o) {
+          const t = t0 + (o.at || 0), dur = o.dur || 0.2, osc = c.createOscillator(), g = c.createGain();
+          osc.type = o.type || "sine";
+          osc.frequency.setValueAtTime(o.f, t);
+          if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || dur * 0.8));
+          if (o.detune) osc.detune.value = o.detune;
+          if (o.vib) { // a little wobble: [rate Hz, depth Hz]
+            const lfo = c.createOscillator(), lg = c.createGain();
+            lfo.frequency.value = o.vib[0]; lg.gain.value = o.vib[1];
+            lfo.connect(lg).connect(osc.frequency);
+            lfo.start(t); lfo.stop(t + dur + 0.05);
+          }
+          env(g, t, o.attack || 0.006, dur, o.vol || 0.1);
+          filters(c, osc, o).connect(g);
+          out(g, o.wet);
+          osc.start(t); osc.stop(t + dur + 0.05);
+        },
+        // a burst of filtered noise (swishes, pats, clicks)
+        noise(o) {
+          const t = t0 + (o.at || 0), dur = o.dur || 0.1;
+          const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+          src.buffer = R.noise;
+          src.playbackRate.value = o.rate || 1;
+          f.type = o.filter || "bandpass";
+          f.frequency.setValueAtTime(o.f || 1000, t);
+          if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || dur));
+          f.Q.value = o.q || 1;
+          env(g, t, o.attack || 0.004, dur, o.vol || 0.1);
+          src.connect(f).connect(g);
+          out(g, o.wet);
+          src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
+        },
+        // a few sine partials, each with its own fade: bells, glockenspiel, kalimba, marimba
+        bell(o) {
+          for (const [ratio, amp, decay] of o.parts) {
+            if (o.f * ratio > 16000) continue; // too high to hear, skip it
+            v.tone({ at: o.at, f: o.f * ratio, dur: decay * (o.len || 1), vol: (o.vol || 0.1) * amp, attack: o.attack || 0.003, wet: o.wet, lp: o.lp });
+          }
+        },
+      };
+      fn(v);
+    }
+    // note names (Hz), as in the lab
+    const N = {};
+    ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"].forEach((n, i) => {
+      for (let oct = 2; oct <= 8; oct++) N[n + oct] = 440 * Math.pow(2, (i - 9) / 12 + (oct - 4));
+    });
+    // the lab's instrument recipes: [frequency ratio, loudness, seconds to fade]
+    const INST = {
+      kalimba: [[1, 1, 0.7], [5.95, 0.22, 0.07], [3.01, 0.06, 0.12]],
+      glock: [[1, 1, 0.9], [2.76, 0.35, 0.25], [5.4, 0.15, 0.08]],
+      softBell: [[1, 1, 1.6], [2.0, 0.45, 0.9], [2.99, 0.25, 0.5], [4.16, 0.12, 0.3]],
+    };
+    return { play, N, INST };
+  })();
+
+  const { N, INST } = LAB;
+  // plays a Sound Lab recipe through the master volume; LEVEL matches each one to the loudness of
+  // the sound it replaced (loudest 100 ms, ear-weighted, measured through this game's output chain)
+  const LEVEL = { erase: 0.1, bad: 0.5559, cage: 0.7244, stitch: 0.3388, win: 0.4677 };
+  function lab(fn, level) { const c = ac(); LAB.play(c, master, fn, level); }
 
   function play(name) {
     if (!on) return;
@@ -111,17 +214,34 @@ window.Sound = (function () {
         hush(0, 0.018, 0.022, "bandpass", 2300 * jitter(0.08), 1.5);
         tone(420 * jitter(0.06), 0, 0.03, 0.025, 0.8);
       }
-      else if (name === "erase") hush(0, 0.09, 0.03, "lowpass", 700 * jitter(0.1));
-      else if (name === "bad") tone(150 * jitter(0.04), 0, 0.12, 0.07, 0.85); // a soft low "hm", not a buzzer
-      else if (name === "cage") { chime(523, 0, 0.55, 0.06); chime(784, 0.09, 0.7, 0.05); }
+      else if (name === "erase") {
+        // a little puff of air (house sound: Puff), with a touch of random pitch like the other taps
+        const j = jitter(0.1);
+        lab((v) => v.noise({ filter: "lowpass", f: 2400 * j, to: 900 * j, dur: 0.1, vol: 0.12, attack: 0.02 }), LEVEL.erase);
+      }
+      else if (name === "bad") {
+        // a round little "boop" going down, not a buzzer (house sound: Soft Boop)
+        const j = jitter(0.04);
+        lab((v) => v.tone({ f: 620 * j, to: 470 * j, glide: 0.12, dur: 0.16, vol: 0.12, type: "triangle", lp: 1800, attack: 0.01 }), LEVEL.bad);
+      }
+      else if (name === "cage") {
+        // two bright glockenspiel notes, "ding-ding" (house sound: Glock Pair)
+        lab((v) => { v.bell({ f: N.G5, vol: 0.06, parts: INST.glock, wet: 0.3 }); v.bell({ at: 0.08, f: N.C6, vol: 0.06, parts: INST.glock, wet: 0.3 }); }, LEVEL.cage);
+      }
       else if (name === "stitch") {
-        // little soft plucks as the patches stitch together
-        [392, 440, 494, 523, 587, 659, 698, 784].forEach((f, i) => tone(f, i * 0.15, 0.16, 0.035, 0.98, 0.008));
+        // a quick run of kalimba plucks with little needle clicks as the patches stitch together
+        // (Sound Lab pick: Sewing Machine Run)
+        lab((v) => [N.G5, N.A5, N.B5, N.C6, N.D6, N.E6, N.F6, N.G6].forEach((f, i) => {
+          v.bell({ at: i * 0.1, f, vol: 0.06, parts: INST.kalimba, len: 0.4, wet: 0.2 });
+          v.noise({ at: i * 0.1, f: 4000, dur: 0.012, vol: 0.03, q: 3, attack: 0.001 });
+        }), LEVEL.stitch);
       }
       else if (name === "win") {
-        // trimmed to stay within ~11 dB of the taps (loudness standard)
-        [523, 659, 784, 1047].forEach((f, i) => chime(f, i * 0.16, 1.1, 0.048));
-        chime(784, 0.75, 1.4, 0.035); chime(1047, 0.75, 1.4, 0.028);
+        // soft bells ringing up into a warm chord (Sound Lab pick: Cozy Bells)
+        lab((v) => {
+          [N.C5, N.E5, N.G5].forEach((f, i) => v.bell({ at: i * 0.14, f, vol: 0.07, parts: INST.softBell, len: 0.8, wet: 0.35 }));
+          [N.C6, N.E6, N.G6].forEach((f) => v.bell({ at: 0.5, f, vol: 0.05, parts: INST.softBell, len: 0.8, wet: 0.4 }));
+        }, LEVEL.win);
       }
     } catch (e) { /* audio not available */ }
   }
