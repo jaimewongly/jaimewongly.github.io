@@ -350,7 +350,7 @@
     const e = game && game.solved && game.chartId ? chartEntry(game.chartId) : null;
     const show = !!e && $('win-modal').hidden && $('chart-screen').hidden;
     $('name-again').hidden = !show;
-    if (show) $('name-again').textContent = e.name ? '✏️ Rename' : '✨ Name it';
+    if (show) $('name-again').innerHTML = HOUSE_ICONS.svg(e.name ? 'pencil' : 'sparkle') + (e.name ? ' Rename' : ' Name it');
   }
   $('name-again').onclick = () => {
     const e = chartEntry(game.chartId);
@@ -532,7 +532,7 @@
          <div class="chart-meta">${e.size}×${e.size} ${DIFF_NAME[e.diff] || ''} · ${fmt(e.ms)}<br>${d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</div>`;
       const btn = item.querySelector('.chart-name');
       btn.textContent = e.name || 'Unnamed';
-      btn.insertAdjacentHTML('beforeend', '<span class="pencil" aria-hidden="true">✏️</span>');
+      btn.insertAdjacentHTML('beforeend', '<span class="pencil" aria-hidden="true">' + HOUSE_ICONS.svg('pencil') + '</span>');
       btn.setAttribute('aria-label', `Rename ${e.name || 'unnamed constellation'}`);
       btn.title = 'Rename';
       btn.onclick = () => openRename(e.id);
