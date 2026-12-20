@@ -738,7 +738,8 @@
   ];
   let skin = SKINS.find((k) => k.id === store.get("skin", "leafy")) || SKINS[0];
   // Body style: one smooth snake, or a chain of separate round beads like my original version.
-  let bodyStyle = store.get("body", "smooth") === "beads" ? "beads" : "smooth";
+  // Beads is the default; anyone who picked Smooth before keeps it.
+  let bodyStyle = store.get("body", "beads") === "smooth" ? "smooth" : "beads";
   let popAt = -1e9;
 
   function drawStar(x, y, r, color, alpha) {
@@ -804,7 +805,14 @@
     };
     pass("edge", cell * (beads ? 0.05 : 0.06), 0, 0, 1);
     pass("body", 0, 0, 0, 1);
-    pass("shine", 0, -cell * 0.08, -cell * 0.1, 0.42);
+    if (beads) {
+      // Beads get a small, soft, flat highlight rather than a glossy one.
+      ctx.globalAlpha = 0.5;
+      pass("shine", 0, -cell * 0.1, -cell * 0.1, 0.24);
+      ctx.globalAlpha = 1;
+    } else {
+      pass("shine", 0, -cell * 0.08, -cell * 0.1, 0.42);
+    }
     // Little spots (or twinkly stars) along the back.
     for (let i = 2; i < n - 1; i++) {
       const p = pts[i];
@@ -892,9 +900,10 @@
     ctx.ellipse(u * 0.06, 0, u * 0.4, u * 0.41, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = colors.shine;
-    ctx.globalAlpha = 0.6;
+    ctx.globalAlpha = bodyStyle === "beads" ? 0.4 : 0.6;
     ctx.beginPath();
-    ctx.ellipse(-u * 0.04, -u * 0.06, u * 0.16, u * 0.2, 0, 0, Math.PI * 2);
+    if (bodyStyle === "beads") ctx.ellipse(-u * 0.08, -u * 0.1, u * 0.1, u * 0.12, 0, 0, Math.PI * 2);
+    else ctx.ellipse(-u * 0.04, -u * 0.06, u * 0.16, u * 0.2, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
 
