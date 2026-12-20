@@ -204,7 +204,8 @@ window.ARCADE_GAMES = [
     blurb: "Pitch a striped little big-top next to every tree.", color: "#ffb8b0", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("circus-tents.v1") || {};
-      const n = s.vals(d.solved).reduce((a, l) => a + (Array.isArray(l) ? l.length : 0), 0);
+      const n = s.vals(d.solved).reduce((a, l) => a + (Array.isArray(l) ? l.length : 0), 0)
+        + s.vals(d.endless).reduce((a, c) => a + (Number(c) > 0 ? Number(c) : 0), 0); // Endless solves count too
       const times = s.vals(d.best).filter((t) => t > 0);
       return {
         stats: [n && `🎪 ${n} show${n === 1 ? "" : "s"} pitched`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],
