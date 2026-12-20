@@ -117,6 +117,18 @@ window.ARCADE_GAMES = [
     id: "music-shrine", name: "Music Shrine", url: "https://music-shrine.vercel.app/", img: "img/music-shrine.jpg",
     blurb: "A retro jukebox: pick a song, drop a dime.", color: "#f3b9a0", tags: ["cozy"],
   },
+  {
+    id: "fish-tanks", name: "Fish Tanks", url: "/fish-tanks/", img: "img/fish-tanks.jpg",
+    blurb: "Fill the tanks to just the right level.", color: "#a8dcf0", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("fishtanks.v1") || {};
+      const n = s.size(d.done), times = s.vals(d.best).filter((t) => t > 0);
+      return {
+        stats: [n && `${n} solved`, times.length && `Fastest ${s.time(Math.min(...times))}`],
+        cont: s.size(d.progress) > 0,
+      };
+    },
+  },
 
   // ---------- coming soon ----------
   {
@@ -127,10 +139,6 @@ window.ARCADE_GAMES = [
       const n = s.vals(d.solved).reduce((a, l) => a + (l || []).length, 0);
       return { stats: [n && `${n} solved`], cont: s.vals(d.games).some((g) => g && !g.done && g.time > 0) };
     },
-  },
-  {
-    id: "fish-tanks", name: "Fish Tanks", url: "/aquarium-puzzle/" /* check the real repo name at launch */, art: "fish",
-    blurb: "Fill the tanks to just the right level.", color: "#a8dcf0", tags: ["puzzle"], soon: true,
   },
   {
     id: "star-bridges", name: "Star Bridges", url: "/hashi-bridges/" /* check the real repo name at launch */, art: "stars",
