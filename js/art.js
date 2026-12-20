@@ -308,11 +308,12 @@
   const dogCache = {};
   function dogImage(id, pose = "sit", where = "card") {
     const S = window.LGF_SPRITES || {}, list = (S.dogs && S.dogs[id]) || {}, dir = (S.base || "") + (S.dir || "img/dogs/");
+    const q = S.v ? "?v=" + S.v : "";
     if (where === "boat") {
       const anyBoat = list["boat-sit"] || list["boat-happy"] || list["boat-sad"];
-      if (anyBoat) return dir + (list["boat-" + pose] || list["boat-sit"] || anyBoat);
+      if (anyBoat) return dir + (list["boat-" + pose] || list["boat-sit"] || anyBoat) + q;
     }
-    if (list[pose]) return dir + list[pose];
+    if (list[pose]) return dir + list[pose] + q;
     return dogCache[id + pose] || (dogCache[id + pose] = dog[id](pose));
   }
   // a soft fish shadow (any species): what you see swimming before you hook it

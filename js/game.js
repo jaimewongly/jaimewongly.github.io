@@ -25,7 +25,7 @@
   const dogUrl = (id, p = "sit") => A.dogImage(id, p, "card");
   const boatDogUrl = (id, p = "sit") => A.dogImage(id, p, "boat");
   // load any dog picture files up front so poses swap without a flicker
-  { const S = window.LGF_SPRITES; if (S && S.dogs) for (const id in S.dogs) for (const k in S.dogs[id]) { const im = new Image(); im.src = (S.base || "") + S.dir + S.dogs[id][k]; } }
+  { const S = window.LGF_SPRITES; if (S && S.dogs) for (const id in S.dogs) for (const k in S.dogs[id]) { const im = new Image(); im.src = (S.base || "") + S.dir + S.dogs[id][k] + (S.v ? "?v=" + S.v : ""); } }
   const ASPECT = { pike: 1.4, sturgeon: 1.5, oarfish: 2.1 }; // the art box is this many times wider than tall
   const SP = Object.fromEntries(A.SPECIES.map((s) => [s.id, s]));
   const dogInfo = (id) => A.DOGS.find((d) => d.id === id) || A.DOGS[0];
