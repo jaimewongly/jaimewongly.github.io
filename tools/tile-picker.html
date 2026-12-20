@@ -19,6 +19,7 @@
   .intro b { color: #e0577a; }
   h2 { font-size: 22px; font-weight: 600; color: #e0577a; margin: 22px 0 8px; }
   h2 small { color: var(--soft); font-size: 14px; font-weight: 400; }
+  @media (max-width: 480px) { header { position: static; } h1 { font-size: 20px; } .bar { margin-left: 0; } .btn { font-size: 14px; padding: 4px 9px; } main { padding: 8px 8px 40px; } .grid { gap: 6px; grid-template-columns: repeat(2, 1fr) !important; } }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
   .card { position: relative; background: #fffaf3; border: 2.5px solid #e6dcc6; border-radius: 16px; padding: 8px 8px 6px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: border-color .12s; }
   .card:hover { border-color: #c9b38a; }
@@ -48,7 +49,7 @@
   </div>
 </header>
 <main>
-  <p class="intro">Tap any tile to <b>heart</b> it. Your hearts are saved on this device, so you can come back any time. Each tile is shown at its <b>real phone size</b> and at <b>2×</b>. The first sections are the tiles in the game today: heart the ones to keep. When you're done, press <b>Export my picks</b>.</p>
+  <p class="intro"><a href="../" style="color:#4f9a5b">Back to Tile Garden</a><br>Tap any tile to <b>heart</b> it. Your hearts are saved on this device, so you can come back any time. Each tile is shown at its <b>real phone size</b> and at <b>2×</b>. The first sections are the <b>60 tiles you picked</b>, now in the game. The ones that didn't make it are at the end, in case you change your mind. Heart anything you'd swap in or out, then press <b>Export my picks</b>.</p>
   <div id="out"></div>
 </main>
 <dialog id="dlg">
@@ -56,8 +57,8 @@
   <textarea id="list" readonly></textarea>
   <div class="row"><span class="msg" id="msg"></span><button class="btn" id="copy">Copy</button><button class="btn primary" id="close">Done</button></div>
 </dialog>
-<script src="../js/art.js"></script>
-<script src="../js/art-candidates.js"></script>
+<script src="../js/art.js?v=3"></script>
+<script src="../js/art-candidates.js?v=3"></script>
 <script>
 (() => {
   const KEY = "tile-garden-picks";
@@ -65,13 +66,16 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...loved])); } catch (e) {} document.getElementById("count").textContent = loved.size + " hearted"; };
   const tileSvg = (draw, sc) => `<svg width="${(ART.TW + ART.DEPTH + 2) * sc}" height="${(ART.TH + ART.DEPTH + 2) * sc}" viewBox="-1 -1 ${ART.TW + ART.DEPTH + 2} ${ART.TH + ART.DEPTH + 2}" aria-hidden="true">${ART.tileOf({ draw, suit: 0, num: 0 }, "ivory")}</svg>`;
   const sections = [];
-  ART.SETS.garden.suits.forEach(([suit, list]) => sections.push([`In the game now: ${suit}`, list.map(([n, d]) => [n, d, "in the game now"])]));
-  CANDIDATES.forEach(([name, list]) => sections.push([`New: ${name}`, list.map(([n, d]) => [n, d, "new"])]));
+  // Jaime's picks (2026-12-20) are the game's 60 tiles now; her old hearts on new designs carry over
+  ART.SETS.garden.suits.forEach(([, list]) => list.forEach(([n]) => { if (loved.delete("new:" + n)) loved.add("now:" + n); }));
+  ART.SETS.garden.suits.forEach(([suit, list]) => sections.push([`In the game: ${suit}`, list.map(([n, d]) => [n, d, "in the game"])]));
+  const spare = [...ART.RETIRED, ...CANDIDATES.flatMap(([, l]) => l)];
+  sections.push(["Not in the game", spare.map(([n, d]) => [n, d, "not picked"])]);
   let total = 0;
   document.getElementById("out").innerHTML = sections.map(([title, list]) => {
     total += list.length;
     return `<section><h2>${title} <small>${list.length}</small></h2><div class="grid">` + list.map(([n, d, tag]) => {
-      const id = (tag === "new" ? "new:" : "now:") + n;
+      const id = (tag === "in the game" ? "now:" : "new:") + n;
       return `<div class="card${loved.has(id) ? " loved" : ""}" data-id="${id}" role="button" tabindex="0" aria-pressed="${loved.has(id)}" aria-label="${n}">
         <button class="heart" tabindex="-1" aria-hidden="true">${ART.icon(loved.has(id) ? "heartOn" : "heartOff")}</button>
         <div class="tiles">${tileSvg(d, 0.95)}${tileSvg(d, 1.9)}</div><div class="nm">${n}</div><div class="tag">${tag}</div></div>`;
@@ -96,7 +100,7 @@
   const dlg = document.getElementById("dlg"), list = document.getElementById("list"), msg = document.getElementById("msg");
   function exportText() {
     const keep = [...loved].filter(i => i.startsWith("now:")).map(i => i.slice(4)), add = [...loved].filter(i => i.startsWith("new:")).map(i => i.slice(4));
-    return `Tile Garden picks (${loved.size} of ${total})\n\nKeep from today's tiles (${keep.length}):\n${keep.join(", ") || "(none)"}\n\nAdd these new ones (${add.length}):\n${add.join(", ") || "(none)"}\n`;
+    return `Tile Garden picks (${loved.size} of ${total})\n\nKeep from the game's tiles (${keep.length}):\n${keep.join(", ") || "(none)"}\n\nAdd these (${add.length}):\n${add.join(", ") || "(none)"}\n`;
   }
   async function copy() {
     list.select();

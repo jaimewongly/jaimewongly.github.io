@@ -68,6 +68,111 @@
     ["Birdhouse", () => S("M10,19 L30,19 L30,36 L10,36 Z", "#f5b26b") + S("M5,21 L20,7 L35,21 Z", "#e0574b") + C(20, 26.5, 3.4, "#5a4636", 1.6) + L("M20,32 V34", O, 2) + L("M20,7 V4", O, 2)],
   ];
 
+
+  // ---------- Garden Party: Jaime's final 60 (picked 2026-12-20) ----------
+  // Faces only on the sky friends and the animals and bugs; round fruit and veg share one shine.
+  const SHINE = (x, y, rx, ry, rot = 0) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${x} ${y})" fill="#fff" opacity=".55"/>`;
+  const CH = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="2.3" ry="1.5" fill="#ffb0c0"/>`;
+  const CHEEK = CH;
+  const EY = (x1, x2, y, r = 1.7) => D(x1, y, r, O) + D(x2, y, r, O);
+  const eyes = EY;
+  const SM = (x, y, w = 1.8) => L(`M${x - w},${y} q${w},${w} ${w * 2},0`, O, 1.4);
+  const smile = SM;
+  const byName = {};
+  [BLOOMS, FRUITS, CRITTERS, GARDEN].forEach(l => l.forEach(([n, d]) => { byName[n] = d; }));
+  const plus = (n, extra) => [n, () => byName[n]() + extra];
+  const PICKED = [
+    ["Picket fence", () => [5, 13, 21, 29].map(x => S(`M${x},34 V11 L${x + 3},7 L${x + 6},11 V34 Z`, "#fffaf0")).join("") + S("M3,15 H37 V19 H3 Z M3,26 H37 V30 H3 Z", "#fffaf0", 1.8) +
+      `<g transform="translate(23,22) scale(.38)">${BLOOMS[0][1]()}</g>` + L("M3,36 C10,34 30,34 37,36", STEM, 2.4)],
+    ["Seed packet", () => S("M8,5 H32 V36 H8 Z", "#ffe9b8") + S("M8,5 H32 V10 H8 Z", "#ff9a8a", 1.8) + L("M10,7.6 l2,-1 l2,1 l2,-1 l2,1 l2,-1 l2,1 l2,-1 l2,1 l2,-1 l2,1", "#fffaf0", 1) +
+      `<g transform="translate(9,10) scale(.55)">${BLOOMS[3][1]()}</g>` + D(13, 32, 1.3, "#a8703f") + D(18, 33, 1.3, "#a8703f") + D(23, 32, 1.3, "#a8703f") + D(28, 33, 1.3, "#a8703f")],
+    ["Berry basket", () => L("M8,22 C8,4 32,4 32,22", O, 2.4) + [[12.6, 18, "#ff5f6d"], [27.4, 18, "#ff5f6d"], [20, 15.6, "#7d9be0"], [16.4, 19.6, "#7d9be0"], [23.6, 19.6, "#ff5f6d"]].map(([x, y, c]) => C(x, y, 4, c, 1.6)).join("") +
+      S("M5,21 H35 L31,35 H9 Z", "#e0a868") + L("M7.6,26 H32.4 M8.8,30.6 H31.2 M14,21 L15,35 M20,21 V35 M26,21 L25,35", "#b5794a", 1.3)],
+    ["Raindrop", () => S("M20,4 C26,13 31,19 31,25 C31,31.6 26,36 20,36 C14,36 9,31.6 9,25 C9,19 14,13 20,4 Z", "#8fbdf0") + SHINE(15, 23, 2.2, 4, 15)],
+    ["Porcini", () => S("M13,21 C10,29 11,36 20,36 C29,36 30,29 27,21 Z", "#fff0d8") + S("M4,22 C4,10 36,10 36,22 C36,24 4,24 4,22 Z", "#b5794a") + `<ellipse cx="13" cy="15.6" rx="4" ry="1.8" transform="rotate(-20 13 15.6)" fill="#d0a070"/>`],
+    ["Cosmos", () => ring(8, a => S("M20,19 C15.6,13 16,4 18.4,3.4 L20,5.6 L21.6,3.4 C24,4 24.4,13 20,19 Z", "#ffae6e", 1.6, ` transform="rotate(${a} 20 20)"`)) + C(20, 20, 4.2, "#ffe066", 1.6)],
+    ["Tomato", () => C(20, 22, 13, "#ff6347") + S("M20,13.6 L14,10 L17,15.6 L11,15.8 L17.6,17.6 L20,22 L22.4,17.6 L29,15.8 L23,15.6 L26,10 Z", LEAF, 1.5) + L("M20,13 V8.6", STEM, 2.4) + SHINE(13, 22, 2.4, 3.8, 20)],
+    ["Radish", () => S("M14,13 C10,6 12,3 17,9 C17,3 23,3 23,9 C28,3 30,6 26,13 Z", LEAF, 1.7) + L("M20,32 C20,35 21,37 22.6,38", O, 1.6) + S("M20,33 C10,32 8,22 13,16 C16,13 24,13 27,16 C32,22 30,32 20,33 Z", "#ff6f91") + `<path d="M16,31 C19,32.6 23,32.6 25,30.6 C22,33 18,33 16,31 Z" fill="#fff"/>` + SHINE(15, 21, 2, 3.4, 15)],
+    ["Pumpkin", () => L("M20,11 C20,7 21,5 23.6,4", "#8a5a32", 3) + S("M23,7 C27,4 32,6 31,8.6 C28,9 25,9 23,7 Z", LEAF, 1.5) +
+      U([pe(12, 22, 8, 11), pe(28, 22, 8, 11), pe(20, 22, 8.6, 12)], "#ff9a3d") + L("M14.4,13 C12,19 12,26 14.4,32 M25.6,13 C28,19 28,26 25.6,32", O, 1.6) + SHINE(9.6, 19, 1.8, 3.6, 10)],
+    ["Robin", () => S("M30,25 L37.5,21 L36,30 Z", "#9c6f4a", 1.8) + L("M17,32 V37 M23,32 V37", O, 1.8) + C(20, 21, 12, "#b98a62") +
+      `<path d="M9.4,19 C8.8,28 15,33.4 22,32.8 C17.6,29.6 16.6,23.4 18.6,16.2 C14.4,13.6 10.2,15.4 9.4,19 Z" fill="#ff8a5c"/>` +
+      S("M8.6,17.4 L3,19.6 L8.8,21.2 Z", "#ffd45c", 1.5) + D(13.6, 15.6, 1.7, O) + S("M24,19 C30,20 31,27 26,29 C24,25 23,22 24,19 Z", "#a07850", 1.5) + CH(12, 20.4)],
+    ["Firefly", () => C(20, 28, 11, "#fff5b8", 0).replace(/stroke="[^"]*" stroke-width="0"/, "") + E(12.6, 14, 6, 4.2, "#eef6ff", 1.6, -30) + E(27.4, 14, 6, 4.2, "#eef6ff", 1.6, 30) +
+      E(20, 21.6, 6, 7.5, "#7d6bb0") + C(20, 11, 5.8, "#d6ccf6") + C(20, 29.4, 5.4, "#ffe066") + L("M18,5.6 C16,2 13,2 12,3 M22,5.6 C24,2 27,2 28,3", O, 1.4) + EY(17.8, 22.2, 10.8, 1.3) + CH(16, 13.4) + CH(24, 13.4)],
+    ["Flower pot", () => U([pc(13, 12, 5), pc(20, 9, 5.4), pc(27, 12, 5)], "#ff8fa6") + D(13, 12, 2, "#ffd45c") + D(20, 9, 2, "#ffd45c") + D(27, 12, 2, "#ffd45c") +
+      S("M9,17 C12,19 16,19 20,17 C24,19 28,19 31,17 L30,21 H10 Z", LEAF, 1.6) + S("M11,25 L29,25 L27,36 L13,36 Z", "#7d9be0") + S("M9,20.5 L31,20.5 L31,25.5 L9,25.5 Z", "#9cb4ec") + D(20, 30.6, 2, "#fffaf0")],
+    ["Wellies", () => [[6, "#ffd45c"], [20, "#ff8fa6"]].map(([x, c]) => S(`M${x + 2},6 H${x + 11} V25 C${x + 15},25 ${x + 16},28 ${x + 15.6},33 H${x + 1} V8 C${x + 1},7 ${x + 1.4},6 ${x + 2},6 Z`, c) + L(`M${x + 1},30 H${x + 15.6}`, O, 1.6) + D(x + 6.5, 12, 1.6, "#fff")).join("")],
+    ["Wheelbarrow", () => L("M27,20 L37,13", O, 2.6) + L("M10,27 L8,34 M23,27 L25,33", O, 2.2) + C(26, 31, 4.6, "#b5794a") + D(26, 31, 1.4, O) +
+      U([pc(10, 15, 3.6), pc(15.6, 12.6, 4), pc(21.6, 14, 3.4)], LEAF) + D(15, 11, 1.4, "#ff8fa6") + D(21, 13, 1.3, "#ffd45c") + S("M3,16 H31 L26,27 H8 Z", "#8fd07a") + L("M5,20 H29", "#6fb35a", 1.4)],
+    ["Rake", () => S("M18.6,4 H21.4 L22,26 H18 Z", "#c99560", 1.7) + S("M8,25 H32 V29 H8 Z", "#a9b6c4", 1.7) + L("M10,29 V36 M14.6,29 V36 M20,29 V36 M25.4,29 V36 M30,29 V36", O, 2.2)],
+    ["Sun and cloud", () => ring(8, a => `<path d="M14,3.4 V7" stroke="#f7b733" stroke-width="2.6" stroke-linecap="round" transform="rotate(${a} 14 14)"/>`) + C(14, 14, 7.6, "#ffd45c") +
+      U([pc(18, 27, 6), pc(25, 22.4, 7.4), pc(31.6, 27.6, 5.4), `<rect x="13" y="26" width="24" height="7.6" rx="3.8"/>`], "#fffdf8") + face(22.4, 28.4, 27)],
+    ["Moon", () => S("M25,5 C15,5 7,13 7,22 C7,31 15,37 24,36 C29,35.6 32,33 33.6,31 C24,33 16,26 16,18 C16,11 20,6 25,5 Z", "#ffe48a") + L("M11,21.6 q1.4,-1.4 2.8,0", O, 1.5) + CHEEK(12.4, 25.6) + D(30, 10, 1.4, "#ffd45c") + D(34, 18, 1, "#ffd45c")],
+    ["Star", () => S("M20,4 L24.6,13.6 L35,14.8 L27.4,22 L29.4,32.4 L20,27.4 L10.6,32.4 L12.6,22 L5,14.8 L15.4,13.6 Z", "#ffd45c") + face(16.8, 23.2, 18.8)],
+    ["Iris", () => L("M20,26 V37", STEM, 2.4) + S("M20,4 C24,7 24,14 20,18 C16,14 16,7 20,4 Z", "#9b7fd6", 1.6) +
+      S("M19,18 C14,13 8,13 5,16 C6,22 12,24 19,21 Z M21,18 C26,13 32,13 35,16 C34,22 28,24 21,21 Z", "#b89be0", 1.6) +
+      S("M18,20 C14,24 13,29 16,31 C19,30 20,25 20,21 Z M22,20 C26,24 27,29 24,31 C21,30 20,25 20,21 Z", "#7d5fb0", 1.5) + L("M11,17.6 L15,19 M29,17.6 L25,19", "#ffd45c", 2)],
+    ["Water lily", () => S("M3,30 C3,22 14,19 22,20 L20,27 L27,22 C33,23 37,26 37,30 C37,35 3,35 3,30 Z", LEAF) +
+      S("M14,27 C8,24 6,18 7,14 C11,15 15,19 17,25 Z", "#ffc4d6", 1.6) + S("M26,27 C32,24 34,18 33,14 C29,15 25,19 23,25 Z", "#ffc4d6", 1.6) +
+      S("M14,26 C13,17 17,10 20,7 C23,10 27,17 26,26 C22,28 18,28 14,26 Z", "#ff9fb8", 1.7) + D(20, 22, 2.4, "#ffd45c")],
+    ["Four-leaf clover", () => L("M20,21 C21,28 24,33 29,37", STEM, 2.4) + ring(4, a => S("M20,20 C14,16 10.6,11 13.4,7.6 C15.6,5.4 19,6.4 20,9.6 C21,6.4 24.4,5.4 26.6,7.6 C29.4,11 26,16 20,20 Z", LEAF, 1.6, ` transform="rotate(${a} 20 20)"`)) +
+      ring(4, a => L("M20,19 V12", "#5a9a48", 1.2).replace("/>", ` transform="rotate(${a} 20 20)"/>`))],
+    ["Forget-me-not", () => [[13, 14, 1], [27, 16, 0.92], [19, 28, 1]].map(([x, y, s]) => `<g transform="translate(${x},${y}) scale(${s})">` + ring(5, a => `<circle cx="0" cy="-5.4" r="4.4" fill="#8fbdf0" stroke="${O}" stroke-width="1.6" transform="rotate(${a})"/>`) + `<circle r="3" fill="#fff4b0" stroke="${O}" stroke-width="1.4"/><circle r="1.1" fill="#ffb347"/></g>`).join("")],
+    ["Dandelion clock", () => L("M20,20 V37", STEM, 2.4) + C(20, 14, 11.6, "#fffdf8", 1.4).replace('stroke-width="1.4"', 'stroke-width="1.4" stroke-dasharray="1.5 2.2"') +
+      ring(14, a => `<g transform="rotate(${a} 20 14)"><path d="M20,14 V4.6" stroke="#c9c3cf" stroke-width="1"/><circle cx="20" cy="4" r="1.3" fill="#fff" stroke="${O}" stroke-width="0.9"/></g>`) + C(20, 14, 2.6, "#c9b38a", 1.4) +
+      `<g transform="translate(33,8) rotate(30)"><path d="M0,0 V5" stroke="#c9c3cf" stroke-width="1"/><circle cx="0" cy="-0.6" r="1.2" fill="#fff" stroke="${O}" stroke-width="0.9"/></g>`],
+    ["Corn", () => S("M20,5 C27,7 29,18 26,30 C24,34 16,34 14,30 C11,18 13,7 20,5 Z", "#ffe066") +
+      [9, 13, 17, 21, 25, 29].map(y => L(`M${14.4},${y} H${25.6}`, "#e8b830", 1.2)).join("") + L("M17.4,6.4 V32 M22.6,6.4 V32", "#e8b830", 1.2) +
+      S("M14,30 C8,24 7,16 10,10 C14,16 16,23 20,34 Z", LEAF, 1.7) + S("M26,30 C32,24 33,16 30,10 C26,16 24,23 20,34 Z", LEAF2, 1.7)],
+    ["Mole", () => U([pe(20, 21, 10.5, 11.5)], "#7d6f73") + S("M3,37 C5,27 35,27 37,37 Z", "#b5794a") + D(10, 33, 1.2, "#8a5a32") + D(29, 32, 1.2, "#8a5a32") + D(21, 35, 1.1, "#8a5a32") +
+      E(12.4, 28.6, 3.6, 2.6, "#ffb8c8", 1.6, -20) + E(27.6, 28.6, 3.6, 2.6, "#ffb8c8", 1.6, 20) + E(20, 24, 4.2, 3.2, "#ff9fb3", 1.8) +
+      L("M15,17.6 q1.2,-1.2 2.4,0 M22.6,17.6 q1.2,-1.2 2.4,0", O, 1.6) + CHEEK(13.4, 21.6) + CHEEK(26.6, 21.6)],
+    ["Squirrel", () => S("M21,34 C33,35 39,25 35,14 C32,5 22,4 21,11 C20,16 26,17 27,21 C28,26 25,29 21,29 Z", "#b98058") + L("M26,10 C30,10 33,13 33,17", "#c2763c", 1.6) +
+      U([pe(15, 27, 8.5, 8), pc(14, 15, 7.4), pp("M8.5,11 L8,4.5 L13,8.5 Z"), pp("M19.5,11 L20,4.5 L15,8.5 Z")], "#c99468") +
+      `<ellipse cx="15" cy="28" rx="4.8" ry="5" fill="#fbe2c4"/>` + eyes(11.5, 16.5, 14.6) + CHEEK(9.4, 18) + CHEEK(18.6, 18) + D(14, 17.4, 1.2, "#7a4e32") +
+      S("M12,24 C12,29 18,29 18,24 Z", "#c99560", 1.6) + S("M11.4,24 C11.4,21 18.6,21 18.6,24 Z", "#8a5a32", 1.6)],
+    ["Fox", () => U([pp("M6,6 L14,13.5 L26,13.5 L34,6 L33.5,20 C31.5,29 25.5,34.5 20,34.5 C14.5,34.5 8.5,29 6.5,20 Z")], "#f39a4f") +
+      `<path d="M9,10.5 L12.6,13.6 L9.8,15.4 Z M31,10.5 L27.4,13.6 L30.2,15.4 Z" fill="#ffd2b0"/>` +
+      `<path d="M8.6,23 C12.6,24.4 16.6,26.4 20,31 C23.4,26.4 27.4,24.4 31.4,23 C29.4,30.6 24.6,34.5 20,34.5 C15.4,34.5 10.6,30.6 8.6,23 Z" fill="#fffaf0"/>` +
+      eyes(14.6, 25.4, 20.6) + D(20, 30.4, 2, "#5a4636") + CHEEK(11.6, 24.4) + CHEEK(28.4, 24.4)],
+    ["Dandelion", () => L("M20,22 V37", STEM, 2.6) + S("M20,35.4 L13.6,33.4 L15.6,31.4 L10.6,29.6 L13.4,28 L9.4,25.4 C14.6,25.6 19,29 20,35.4 Z", LEAF2, 1.8) +
+      U([pc(20, 13.5, 8.4), ...Array.from({ length: 12 }, (_, i) => pc(20 + 8.8 * Math.cos(i * Math.PI / 6), 13.5 + 8.8 * Math.sin(i * Math.PI / 6), 3.4))], "#ffd23f") +
+      ring(12, a => `<path d="M20,13.5 V5.4" stroke="#eaa520" stroke-width="1.3" stroke-linecap="round" transform="rotate(${a + 15} 20 13.5)"/>`) + D(20, 13.5, 2.4, "#ffe066")],
+    ["Turtle", () => E(10.4, 30.4, 3.4, 2.8, "#c6e27a") + E(24.6, 30.4, 3.4, 2.8, "#c6e27a") + S("M3.6,26.6 L0.8,28 L3.6,29.4 Z", "#c6e27a", 1.6) +
+      C(33, 22.4, 5.4, "#c6e27a") + D(34.4, 21.2, 1.6, O) + CH(35.4, 24.6) + SM(32.4, 24.2, 1.3) +
+      `<clipPath id="tg-shell"><path d="M4,28 C4,13.5 30,13.5 30,28 Z"/></clipPath>` + S("M4,28 C4,13.5 30,13.5 30,28 Z", "#8fd07a") +
+      `<g clip-path="url(#tg-shell)">` + S("M20.4,22.4 L18.7,25.4 H15.3 L13.6,22.4 L15.3,19.4 H18.7 Z", "#a9df8f", 1.7) + L("M13.6,22.4 L6,25 M20.4,22.4 L28,25 M15.3,19.4 L12.6,14 M18.7,19.4 L21.4,14 M15.3,25.4 L14,29 M18.7,25.4 L20,29", "#5a9a48", 1.6) + `</g>` +
+      S("M2.6,27.2 H31.4 V30.4 H2.6 Z", "#c6e27a")],
+  ];
+  PICKED.forEach(([n, d]) => { byName[n] = d; });
+  const KEPT_FIX = {
+    Rose: () => S("M10,33 C5,33 4,27 9,25 C11,28 11,31 10,33 Z M30,33 C35,33 36,27 31,25 C29,28 29,31 30,33 Z", LEAF2, 1.8) + C(20, 19, 12, "#ff7088") + L("M20,19 c3,0 4,3 1,5 c-4,2 -8,-2 -6,-6 c2,-5 10,-6 12,0 c1.6,4.5 -1,9 -5,10.5", "#c43c5c", 1.8),
+    Cherries: () => byName.Cherries().replace('<circle cx="11.5" cy="26" r="1.3" fill="#ffd0d6"/><circle cx="25" cy="27" r="1.3" fill="#ffd0d6"/>', "") + SHINE(11.4, 25.8, 1.4, 2.2, 30) + SHINE(24.9, 26.8, 1.4, 2.2, 30),
+    Apple: () => byName.Apple().replace('<circle cx="13" cy="17" r="1.8" fill="#ffd0cc"/>', "") + SHINE(12.6, 18, 2, 3.4, 20),
+    Lemon: () => byName.Lemon() + SHINE(13, 17, 1.8, 3.4, 60),
+    Pear: () => byName.Pear() + SHINE(14, 24, 1.8, 3.6, 10),
+    Strawberry: () => byName.Strawberry() + SHINE(12.6, 21, 1.4, 3, 15),
+    Blueberries: () => byName.Blueberries() + SHINE(10.4, 22.4, 1.2, 2, 30) + SHINE(24.4, 22.4, 1.2, 2, 30) + SHINE(17.4, 11.4, 1.2, 2, 30),
+    Ladybug: () => L("M17.6,8 C16,4 14,3 12.4,3.4 M22.4,8 C24,4 26,3 27.6,3.4", O, 1.6) + C(20, 24.6, 11.6, "#ff5f6d") + L("M20,14 V36", O, 1.8) +
+      D(14, 22, 2.4, "#5a4636") + D(26, 22, 2.4, "#5a4636") + D(15, 30, 2.1, "#5a4636") + D(25, 30, 2.1, "#5a4636") +
+      C(20, 12.4, 6.6, "#5a4636") + D(17.4, 12, 1.5, "#fffdf8") + D(22.6, 12, 1.5, "#fffdf8") + CH(15.4, 15) + CH(24.6, 15) + L("M18.6,14.6 q1.4,1.4 2.8,0", "#fffdf8", 1.3),
+    Snail: () => byName.Snail() + SM(32.4, 22.4, 1.2) + CH(34.4, 24.6),
+    Butterfly: () => E(12, 14, 8, 9, "#ffb0d0", 2, -18) + E(28, 14, 8, 9, "#ffb0d0", 2, 18) + E(13, 28, 6, 6.4, "#cdb8f4", 2, 20) + E(27, 28, 6, 6.4, "#cdb8f4", 2, -20) +
+      D(11, 13, 2.2, "#fffdf8") + D(29, 13, 2.2, "#fffdf8") + E(20, 24, 2.8, 9.4, "#b98a62", 1.8) + L("M18.6,9 C17,5 15,4 13.6,4 M21.4,9 C23,5 25,4 26.4,4", O, 1.5) +
+      C(20, 12.4, 4.6, "#fbe2c4", 1.8) + D(18.3, 12.2, 1, O) + D(21.7, 12.2, 1, O),
+  };
+  const PARTY_GROUPS = [
+    ["Flowers", ["Tulip", "Daisy", "Rose", "Sunflower", "Bluebell", "Lavender", "Blossom", "Iris", "Cosmos", "Water lily", "Four-leaf clover", "Forget-me-not", "Dandelion", "Dandelion clock", "Leaf"]],
+    ["Fruit and veg", ["Strawberry", "Cherries", "Lemon", "Pear", "Carrot", "Apple", "Blueberries", "Peapod", "Corn", "Pumpkin", "Radish", "Tomato", "Porcini", "Acorn"]],
+    ["Critters", ["Ladybug", "Bee", "Snail", "Butterfly", "Frog", "Bunny", "Caterpillar", "Bluebird", "Turtle", "Firefly", "Mole", "Squirrel", "Robin", "Fox"]],
+    ["Sky", ["Sun", "Sun and cloud", "Moon", "Star", "Raindrop", "Rainbow"]],
+    ["Garden things", ["Watering can", "Seedling pot", "Trowel", "Birdhouse", "Picket fence", "Flower pot", "Berry basket", "Wellies", "Seed packet", "Wheelbarrow", "Rake"]],
+  ];
+  const PARTY = PARTY_GROUPS.map(([g, names]) => [g, names.map(n => [n, KEPT_FIX[n] || byName[n]])]);
+  // the tiles that didn't make the final set, for the picker
+  const RETIRED = [BLOOMS, FRUITS, CRITTERS, GARDEN].flat().filter(([n]) => !PARTY_GROUPS.some(([, l]) => l.includes(n)));
+
   // ---------- Theme 2, Garden Pips: counting suits, like the classic game but cute ----------
   // spots for 1 to 9 pips in a 40 x 44 box
   const SPOTS = {
@@ -86,18 +191,18 @@
     `<g transform="translate(31,8) scale(.42) translate(-20,-20)">${BLOOMS[7][1]()}</g>`]);
 
   const SETS = {
-    garden: { name: "Garden Party", suits: [["Blooms", BLOOMS], ["Fruits", FRUITS], ["Critters", CRITTERS], ["Garden", GARDEN]] },
+    garden: { name: "Garden Party", suits: PARTY },
     pips: { name: "Garden Pips", suits: [["Berries", BERRIES], ["Sprouts", SPROUTS], ["Petals", PETALS], ["Garden", GARDEN]] },
   };
   // the 36 kinds of a set, in order: kind k is suit floor(k / 9), item k % 9
-  const kindsOf = set => SETS[set].suits.flatMap(([suit, list], s) => list.map(([name, draw], i) => ({ k: s * 9 + i, suit: s, suitName: suit, name, draw, num: /^\d /.test(name) ? +name[0] : 0 })));
+  const kindsOf = set => { let k = 0; return SETS[set].suits.flatMap(([suit, list], s) => list.map(([name, draw]) => ({ k: k++, suit: s, suitName: suit, name, draw, num: /^\d /.test(name) ? +name[0] : 0 }))); };
   const KINDS = {}; Object.keys(SETS).forEach(s => { KINDS[s] = kindsOf(s); });
 
   // ---------- tile looks ----------
   const LOOKS = {
     ivory: { name: "Ivory", face: ["#fffaf0"], side: "#e9d3b4", under: "#dcc19c" },
     meadow: { name: "Meadow", face: ["#fbfff7"], side: "#bfe3c4", under: "#a6d3ad" },
-    tinted: { name: "Suit colours", face: ["#fff0f4", "#fff8df", "#edf4ff", "#eefae8"], side: "#e9d3b4", under: "#dcc19c" },
+    tinted: { name: "Suit colours", face: ["#fff0f4", "#fff8df", "#edf4ff", "#f3eeff", "#eefae8"], side: "#e9d3b4", under: "#dcc19c" },
     wood: { name: "Honey wood", face: ["#f9e6c8"], side: "#dcb688", under: "#c99f6f" },
   };
   // tile face size in board units; tiles stack up and to the left by DEPTH per layer
@@ -247,5 +352,5 @@
   // the small ornament for the title plate: a tulip
   const ornament = () => `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">${BLOOMS[0][1]()}</svg>`;
 
-  window.ART = { O, flourish, icon, ICONS, tileOf, H: { S, C, E, L, D, U, pc, pe, pp, face, ring, LEAF, LEAF2, STEM }, SETS, KINDS, LOOKS, TW, TH, DEPTH, tile, hedgehog, backdrop, ornament };
+  window.ART = { RETIRED, O, flourish, icon, ICONS, tileOf, H: { S, C, E, L, D, U, pc, pe, pp, face, ring, LEAF, LEAF2, STEM }, SETS, KINDS, LOOKS, TW, TH, DEPTH, tile, hedgehog, backdrop, ornament };
 })();

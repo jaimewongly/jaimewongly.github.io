@@ -24,7 +24,18 @@
   const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
   const hash = (...xs) => { let h = 2166136261; for (const c of xs.join("|")) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
   const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-  const kindName = k => A.KINDS[S.set][k].name.toLowerCase();
+  // deals draw from 60 kinds but use at most 36, so a smaller set (Garden Pips) shows each kind by its rank in this deal
+  let rankOf = { src: null, set: "", map: null };
+  const vk = k => {
+    if (!G || !G.kinds) return k;
+    const src = G.start || G.kinds; // the deal as first dealt: the same kinds for the whole game
+    if (rankOf.src !== src || rankOf.set !== S.set) {
+      const n = A.KINDS[S.set].length, used = [...new Set(src)].filter(x => x >= 0).sort((a, b) => a - b);
+      rankOf = { src, set: S.set, map: used[used.length - 1] < n ? null : new Map(used.map((x, i) => [x, i])) };
+    }
+    return rankOf.map ? rankOf.map.get(k) : k;
+  };
+  const kindName = k => A.KINDS[S.set][vk(k)].name.toLowerCase();
 
   // which garden should the current mode show?
   function target() {
@@ -60,7 +71,7 @@
   // ---------- drawing the board ----------
   const board = $("board");
   const tileCache = {};
-  const baseTile = k => { const key = S.set + S.look + k; return tileCache[key] || (tileCache[key] = A.tile(S.set, S.look, k)); };
+  const baseTile = k => { k = vk(k); const key = S.set + S.look + k; return tileCache[key] || (tileCache[key] = A.tile(S.set, S.look, k)); };
   const sxy = i => [pos[i][0] * (A.TW / 2) - pos[i][2] * A.DEPTH, pos[i][1] * (A.TH / 2) - pos[i][2] * A.DEPTH];
   const R = 7, OV = `<rect class="ov-dim" x="1" y="1" width="${A.TW - 2}" height="${A.TH - 2}" rx="${R - 1}"/>` +
     `<rect class="ov-sel" x="1" y="1" width="${A.TW - 2}" height="${A.TH - 2}" rx="${R - 1}"/>` +
@@ -449,7 +460,7 @@
   const demo = (() => {
     const svg = $("demo"), cap = $("demo-cap");
     const P = [[0, 0, 0], [2, 0, 0], [4, 0, 0], [6, 0, 0], [8, 0, 0], [3, 0, 1]];
-    const K = [0, 1, 1, 19, 0, 19]; // tulip, daisy, daisy, bee, tulip, and a bee on top
+    const K = [0, 1, 1, 30, 0, 30]; // tulip, daisy, daisy, bee, tulip, and a bee on top
     const dnb = D.neighbours(P);
     let alive, selD, hintD, nudge, t = 0, step = 0;
     const xy = i => [P[i][0] * A.TW / 2 - P[i][2] * A.DEPTH, P[i][1] * A.TH / 2 - P[i][2] * A.DEPTH];

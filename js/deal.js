@@ -107,12 +107,12 @@ window.DEAL = (() => {
     return null;
   }
 
-  // a new deal: kinds[i] for every position (0..35)
-  function deal(layoutId, seed) {
+  // a new deal: kinds[i] for every position, drawn from N kinds (Garden Party has 60; one deal uses at most 36)
+  function deal(layoutId, seed, N = 60) {
     const pos = layout(layoutId), nb = neighbours(pos), r = rng(seed);
     const pairs = pairOrder(pos, nb, pos.map(() => true), r);
     const P = pairs.length, K = Math.min(36, Math.ceil(P / 2));
-    const kindsPick = shuffleArr(Array.from({ length: 36 }, (_, k) => k), r).slice(0, K);
+    const kindsPick = shuffleArr(Array.from({ length: N }, (_, k) => k), r).slice(0, K);
     // each kind is used for two pairs (four tiles), handed out in a shuffled order
     let bag = []; kindsPick.forEach(k => bag.push(k, k));
     bag = shuffleArr(bag, r).slice(0, P);
