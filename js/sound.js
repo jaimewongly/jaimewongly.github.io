@@ -6,14 +6,28 @@ window.Sound = (function () {
   let ctx = null, master = null, noiseBuf = null;
   let on = localStorage.getItem("bento.sound") !== "off"; // remembered between visits
 
+  // master volume, tuned to the shared loudness target (see the note above)
+  const VOLUME = 0.4766;
+  // The loudness standard shared by all the games (hub notes: volume-standard.md): one master
+  // volume, a gentle compressor so fanfares never get harsh, then a safety limiter for the peaks.
+  function outChain(c, input) {
+    const comp = c.createDynamicsCompressor();
+    comp.threshold.value = -30; comp.knee.value = 12; comp.ratio.value = 4;
+    comp.attack.value = 0.003; comp.release.value = 0.2;
+    const lim = c.createDynamicsCompressor();
+    lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20;
+    lim.attack.value = 0.001; lim.release.value = 0.1;
+    input.connect(comp).connect(lim).connect(c.destination);
+  }
+
   function ac() {
     if (!ctx) {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
       // one gentle low-pass over everything takes the edge off
       const lp = ctx.createBiquadFilter();
       lp.type = "lowpass"; lp.frequency.value = 3200;
-      master = ctx.createGain(); master.gain.value = 0.8;
-      master.connect(lp).connect(ctx.destination);
+      master = ctx.createGain(); master.gain.value = VOLUME;
+      master.connect(lp); outChain(ctx, lp);
       noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.25, ctx.sampleRate);
       const d = noiseBuf.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -82,8 +96,9 @@ window.Sound = (function () {
         [392, 440, 494, 523, 587, 659, 698, 784].forEach((f, i) => tone(f, i * 0.15, 0.16, 0.035, 0.98, 0.008));
       }
       else if (name === "win") {
-        [523, 659, 784, 1047].forEach((f, i) => chime(f, i * 0.16, 1.1, 0.07));
-        chime(784, 0.75, 1.4, 0.05); chime(1047, 0.75, 1.4, 0.04);
+        // trimmed to stay within ~11 dB of the taps (loudness standard)
+        [523, 659, 784, 1047].forEach((f, i) => chime(f, i * 0.16, 1.1, 0.048));
+        chime(784, 0.75, 1.4, 0.035); chime(1047, 0.75, 1.4, 0.028);
       }
     } catch (e) { /* audio not available */ }
   }
