@@ -24,19 +24,20 @@ html, body { margin: 0; height: 100%; }
 body {
   font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
   color: var(--ink);
-  background:
-    radial-gradient(circle at 9% 16%, rgba(255,255,255,.9) 0 40px, transparent 41px),
-    radial-gradient(circle at 14% 13%, rgba(255,255,255,.9) 0 30px, transparent 31px),
-    radial-gradient(circle at 91% 24%, rgba(255,255,255,.75) 0 34px, transparent 35px),
-    radial-gradient(circle at 96% 22%, rgba(255,255,255,.75) 0 24px, transparent 25px),
-    linear-gradient(180deg, #d9ecff 0%, #ece6ff 48%, #ffeadf 100%);
+  background: linear-gradient(180deg, #d9ecff 0%, #ece6ff 48%, #ffeadf 100%);
   background-attachment: fixed;
   -webkit-tap-highlight-color: transparent;
   overflow: hidden;
 }
+/* faint stars over the dawn sky: four-point sparkles and dots, fading out towards the bottom */
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420'%3E%3Cpath transform='translate(48 60) scale(1.417)' d='M0 -6Q.9 -.9 6 0Q.9 .9 0 6Q-.9 .9 -6 0Q-.9 -.9 0 -6Z' fill='%23fff' fill-opacity='1'/%3E%3Cpath transform='translate(300 38) scale(1.083)' d='M0 -6Q.9 -.9 6 0Q.9 .9 0 6Q-.9 .9 -6 0Q-.9 -.9 0 -6Z' fill='%23fff' fill-opacity='0.95'/%3E%3Cpath transform='translate(210 170) scale(1.667)' d='M0 -6Q.9 -.9 6 0Q.9 .9 0 6Q-.9 .9 -6 0Q-.9 -.9 0 -6Z' fill='%23fff' fill-opacity='1'/%3E%3Cpath transform='translate(382 236) scale(1.250)' d='M0 -6Q.9 -.9 6 0Q.9 .9 0 6Q-.9 .9 -6 0Q-.9 -.9 0 -6Z' fill='%23fff' fill-opacity='0.95'/%3E%3Cpath transform='translate(96 300) scale(1.167)' d='M0 -6Q.9 -.9 6 0Q.9 .9 0 6Q-.9 .9 -6 0Q-.9 -.9 0 -6Z' fill='%23fff' fill-opacity='0.95'/%3E%3Cpath transform='translate(270 352) scale(1.417)' d='M0 -6Q.9 -.9 6 0Q.9 .9 0 6Q-.9 .9 -6 0Q-.9 -.9 0 -6Z' fill='%23fff' fill-opacity='1'/%3E%3Ccircle cx='150' cy='34' r='2.4' fill='%23fff' fill-opacity='1'/%3E%3Ccircle cx='360' cy='120' r='2' fill='%23fff' fill-opacity='0.95'/%3E%3Ccircle cx='30' cy='180' r='2.2' fill='%23fff' fill-opacity='1'/%3E%3Ccircle cx='132' cy='222' r='1.8' fill='%23fff' fill-opacity='0.95'/%3E%3Ccircle cx='330' cy='300' r='2.4' fill='%23fff' fill-opacity='1'/%3E%3Ccircle cx='190' cy='400' r='2' fill='%23fff' fill-opacity='0.95'/%3E%3Ccircle cx='18' cy='396' r='1.8' fill='%23fff' fill-opacity='0.9'/%3E%3Ccircle cx='250' cy='96' r='1.7' fill='%23fff' fill-opacity='0.9'/%3E%3C/svg%3E") 0 0 / 420px 420px repeat;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.8) 55%, rgba(0,0,0,.45) 100%);
+          mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.8) 55%, rgba(0,0,0,.45) 100%); }
 button { font: inherit; color: inherit; cursor: pointer; }
 
 #app {
+  position: relative; z-index: 1;
   height: 100dvh; max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column;
   padding: max(8px, env(safe-area-inset-top)) 6px max(8px, env(safe-area-inset-bottom));
 }
@@ -161,6 +162,7 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3cdb4; borde
 
 /* ---------- small screens ---------- */
 @media (max-width: 520px) {
+  body::before { background-size: 320px 320px; }
   .top { padding: 0 92px 0 0; justify-content: flex-start; }
   .mascot { width: 64px; height: 40px; }
   .mascot svg { width: 34px; height: 34px; }
