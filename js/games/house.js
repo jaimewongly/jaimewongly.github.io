@@ -1,5 +1,6 @@
 /* House sounds: common actions that sound the same in every game, so they're easy to keep tidy.
  * SL_HOUSE maps each house event to the game events that are that action today ("game/event").
+ * Wins and starts are not house sounds: Jaime wants each game's win to stay its own.
  * Those game events are shown folded under "🏠 House sounds" in their own game, with no hearts,
  * and the "Used in" line here is made from this map. Signature sounds stay per game.
  */
@@ -14,8 +15,6 @@
     hint: ["sock-drawer/hint", "yarn-paws/hint", "parcel-post/hint"],
     clear: ["sock-drawer/clear", "big-top-meadow/clear", "parcel-post/unwrap", "noon-and-moon/clear", "patchwork-sums/erase", "little-lagoons/clear", "pixel-pals-picross/clear"],
     section: ["sock-drawer/drawer", "snowfall-stars/chime", "big-top-meadow/ticket", "parcel-post/wrap-right", "lantern-festival/number-ok", "little-constellations/star-done", "noon-and-moon/line", "fish-tanks/clue-ok", "fours-company/right", "patchwork-sums/cage", "pixel-pals-picross/line", "cookie-rush/box-done"],
-    win: ["sock-drawer/win", "snowfall-stars/glow", "yarn-paws/win", "big-top-meadow/win", "parcel-post/finale", "lantern-festival/win", "little-constellations/win", "noon-and-moon/win", "fish-tanks/win", "double-bubble/win", "fours-company/win", "patchwork-sums/win", "little-lagoons/win", "pixel-pals-picross/win", "carrot-patch/win", "cookie-rush/win", "sunny-slice-pizzeria/win", "moss-and-pip/win"],
-    start: ["snack-snake/start"],
   };
 
   window.SoundLab.addGame({
@@ -25,7 +24,7 @@
     group: "house",
     accent: "#ffd36b",
     accent2: "#ff9ec4",
-    blurb: "Sounds for the things every game does, so they all match. Pick one per row and it goes into every game that uses it. Each game's own special sounds stay in its own section.",
+    blurb: "Sounds for the things every game does, so they all match. Pick one per row and it goes into every game that uses it. Wins, starts and each game's special sounds stay in that game's own section.",
     events: [
       {
         id: "tap", name: "Tap / select", emoji: "👆",
@@ -88,27 +87,6 @@
           { id: "soft-bell", name: "Soft Bell", desc: "One gentle round bell", play: (v) => v.bell({ f: N.E5, vol: 0.06, parts: INST.softBell, len: 0.7, wet: 0.35 }) },
           { id: "three-step", name: "Three Step", desc: "Three quick happy steps up", play: (v) => [N.C6, N.E6, N.G6].forEach((f, i) => v.bell({ at: i * 0.06, f, vol: 0.045, parts: INST.celesta, wet: 0.3 })) },
           { id: "chime-ting", name: "Chime Ting", desc: "A clear little wind-chime 'ting'", play: (v) => v.bell({ f: N.A6 * 0.5, vol: 0.06, parts: INST.chime, len: 0.6, wet: 0.4 }) },
-        ],
-      },
-      {
-        id: "win", name: "Puzzle won", emoji: "🏆",
-        note: "The big moment. Up to about a second and a half.",
-        candidates: [
-          { id: "music-box-victory", name: "Music-Box Victory", desc: "A tinkly little winning tune", play: (v) => [[N.C6, 0], [N.E6, 0.12], [N.G6, 0.24], [N.E6, 0.36], [N.C7, 0.5]].forEach(([f, at]) => v.bell({ at, f: f * 0.75, vol: 0.09, parts: INST.musicBox, wet: 0.35 })) },
-          { id: "kalimba-party", name: "Kalimba Party", desc: "A bouncy thumb-piano run and a happy chord", play: (v) => { [N.C5, N.E5, N.G5, N.C6].forEach((f, i) => v.bell({ at: i * 0.08, f, vol: 0.12, parts: INST.kalimba, wet: 0.3 })); [N.E5, N.G5, N.C6].forEach((f) => v.bell({ at: 0.4, f, vol: 0.09, parts: INST.kalimba, wet: 0.35 })); } },
-          { id: "sparkle-shower", name: "Sparkle Shower", desc: "A rain of twinkles over a soft chord", play: (v) => { [N.C7, N.A6, N.G6, N.E6, N.D6, N.C6, N.A5, N.G5].forEach((f, i) => v.bell({ at: i * 0.05 + (i % 2) * 0.015, f, vol: 0.04, parts: INST.glock, len: 0.5, wet: 0.5 })); [N.C5, N.E5, N.G5].forEach((f) => v.bell({ at: 0.4, f, vol: 0.06, parts: INST.softBell, wet: 0.4 })); } },
-          { id: "harp-sweep", name: "Harp Sweep", desc: "A dreamy harp sweeping up", play: (v) => [N.C5, N.E5, N.G5, N.C6, N.E6, N.G6, N.C7].forEach((f, i) => v.bell({ at: i * 0.055, f, vol: 0.07, parts: INST.harp, wet: 0.4 })) },
-          { id: "marimba-hooray", name: "Marimba Hooray", desc: "A wooden 'da-da-da-DAAA' with a roll", play: (v) => { [N.C5, N.E5, N.G5].forEach((f, i) => v.bell({ at: i * 0.1, f, vol: 0.16, parts: INST.marimba, wet: 0.2 })); for (let i = 0; i < 6; i++) v.bell({ at: 0.3 + i * 0.055, f: N.C6, vol: 0.13 - i * 0.012, parts: INST.marimba, wet: 0.2 }); } },
-        ],
-      },
-      {
-        id: "start", name: "New puzzle / start", emoji: "🌱",
-        note: "A fresh puzzle or round begins. Most games are quiet here today.",
-        candidates: [
-          { id: "fresh-page", name: "Fresh Page", desc: "A page turns and a tiny bell rings", play: (v) => { v.noise({ f: 3000, to: 1600, q: 0.9, dur: 0.12, vol: 0.12, attack: 0.03 }); v.bell({ at: 0.1, f: N.E6, vol: 0.04, parts: INST.glock, wet: 0.3 }); } },
-          { id: "kalimba-go", name: "Kalimba Go", desc: "Two rising thumb-piano notes: 'let's go!'", play: (v) => { v.bell({ f: N.G5, vol: 0.1, parts: INST.kalimba, wet: 0.25 }); v.bell({ at: 0.1, f: N.D6, vol: 0.1, parts: INST.kalimba, wet: 0.25 }); } },
-          { id: "sprout", name: "Sprout", desc: "A little note popping up like a seedling", play: (v) => v.tone({ f: 600, to: 1200, glide: 0.1, dur: 0.14, vol: 0.09, attack: 0.01, wet: 0.25 }) },
-          { id: "chime-hello", name: "Chime Hello", desc: "Three soft chimes saying hello", play: (v) => [N.C6, N.G6, N.E6].forEach((f, i) => v.bell({ at: i * 0.1, f: f * 0.5, vol: 0.06, parts: INST.chime, len: 0.5, wet: 0.35 })) },
         ],
       },
     ],
