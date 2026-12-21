@@ -456,9 +456,24 @@
     $("controls").classList.add("hide");
     later(runTrain, 450);
   }
+  // the win card sits in the middle of the board, kept on screen
+  function cardOverBoard(card, board) {
+    if (!card || !board) return;
+    card.style.translate = "";
+    if (!card.offsetWidth) return;
+    const p = card.offsetParent, o = p ? p.getBoundingClientRect() : { left: 0, top: 0 };
+    const b = board.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
+    if (!b.height || h > innerHeight - 16) return;
+    const x = Math.max(8, Math.min(innerWidth - w - 8, b.left + b.width / 2 - w / 2));
+    const y = Math.max(8, Math.min(innerHeight - h - 8, b.top + b.height / 2 - h / 2));
+    card.style.translate = `${Math.round(x - o.left - card.offsetLeft)}px ${Math.round(y - o.top - card.offsetTop)}px`;
+  }
+  const winOverBoard = () => cardOverBoard($("win").querySelector(".wincard"), $("board"));
+  addEventListener("resize", winOverBoard);
+
   function showCard() {
     if (!parked) $("controls").classList.remove("hide");
-    $("win").hidden = false;
+    $("win").hidden = false; winOverBoard();
     // lift the card if it would sit on top of the parked train
     // sit the card over the middle of the grid itself (not the grid plus its tickets),
     // kept on screen and lifted clear of the parked train
