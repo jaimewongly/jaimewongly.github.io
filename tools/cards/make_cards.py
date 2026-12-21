@@ -62,13 +62,13 @@ SUBJECT = {
     "sparkle-swap":          (430, 96, 1112, 716),     # Midnight sky look: board, bombs, a cross gem and rainbow gem D (8ab6ebd), the sky and stitched lining around it (2026-12-20)
     # coming-soon placeholders (2026-12-21): fresh boards, the art will change, so re-capture when it does
     "bath-time":             (446, 334, 753, 640),
-    "cake-stacks":           (446, 286, 754, 554),
-    "masyu":                 (420, 298, 780, 658),    # Breezy Blimp: the cloud-loop look (2026-12-21)
-    "slitherlink":           (437, 298, 763, 624),    # Choo-Choo Circuit: wooden track and the little train, from 8 hints (2026-12-21)
-    "crossroads":            (440, 200, 760, 520),
-    "galaxies":              (451, 312, 750, 611),    # Monster Mix-Up: 7x7 mid-play, top monsters filled in
-    "balance":               (430, 240, 770, 540),    # two blocks stacked on the stone (drag simulated; physics is paused headless)    # ?test, round stepped 6 s: a bus and a truck queue at the crossing
-    "toy-box":               (424, 254, 776, 604),    # Level 1 Easy after one move (the lower block slid left); the red toy car look (2026-12-21)
+    "cake-stacks":           (460, 284, 740, 570),    # Cake Stacks café look, after hints (2026-12-21 graduation)
+    "masyu":                 (420, 298, 780, 658),    # Breezy Blimp: hot-air balloon wallpaper, part of the flight path from hints (2026-12-21 graduation)
+    "slitherlink":           (460, 325, 745, 610),    # Choo-Choo Circuit: mountain scene, partial track from hints (2026-12-21 graduation)
+    "crossroads":            (400, 180, 800, 580),    # Beep Beep Crossing: the crossing at n=120 (2026-12-21 graduation)
+    "galaxies":              (450, 308, 750, 608),    # Many Monsters: 5x5 after hints (2026-12-21 graduation)
+    "balance":               (430, 240, 770, 540),    # Wobble Rock: current look, plank on the rock; remake after its refresh (2026-12-21)
+    "toy-box":               (424, 254, 776, 604),    # Toy Box: Level 1 Easy after one move, red toy car, sage stripes (2026-12-21 graduation)
 }
 COLOR = {  # each game's tile colour in arcade/js/games.js
     "sock-drawer": "#e6d2f3",
