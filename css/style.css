@@ -4,12 +4,6 @@
    Colours, fonts and tile shape are all variables in :root. */
 
 @font-face {
-  font-family: "Fraunces";
-  src: url("../fonts/fraunces-600.woff2") format("woff2");
-  font-weight: 600;
-  font-display: swap;
-}
-@font-face {
   font-family: "Special Elite";
   src: url("../fonts/special-elite.woff2") format("woff2");
   font-weight: 400;
@@ -872,3 +866,120 @@ body { min-height: 100dvh; }
 :root { --trail-color: #e09a12; --trail-shine: #ffd65c; }
 .tile.selected .tile-face { background-color: #ffe08a; }
 .trail .ribbon { opacity: 1; }
+
+/* ===== House refresh (Jaime, 2026-12-22): the house frame, Fredoka, Relaxed by default, Sunny the reading sun =====
+   The wooden tiles keep their own letters (Nunito), and the library card keeps its typewriter and handwriting. */
+:root {
+  --ui-font: Fredoka, "Trebuchet MS", system-ui, sans-serif;
+  --title-font: Fredoka, "Trebuchet MS", system-ui, sans-serif;
+  --ink: #5a4636; --muted: #8a7463;
+  --hill: #c6e3a6; --hill-light: #dcefc6; --hill-dark: #9fcb7a;
+}
+body { font-weight: 400; }
+.btn { font-weight: 600; border-radius: 999px; }
+.app { padding-top: 0; }
+.hf { --hf-title: #e08a2a; --hf-shadow: #7a4e32; }
+.hf .hf-btn { color: #5a4636; }
+.hf-btn.help-btn { font: 600 24px/1 Fredoka, sans-serif; }
+.hf-btn svg { width: 24px; height: 24px; }
+.hf-orn svg .orn-rays { transform-origin: 17px 17px; animation: ornTurn 18s linear infinite; }
+@keyframes ornTurn { to { transform: rotate(360deg); } }
+
+/* the board: a soft meadow-green tray that matches the hills in the wallpaper */
+:root { --board-bg: var(--hill); }
+.board { box-shadow: inset 0 0 0 4px var(--hill-light), 0 5px 0 var(--line-ink); }
+.board.peek-board { box-shadow: inset 0 0 0 3px var(--hill-light), 0 3px 0 var(--line-ink); }
+
+/* ---------- start screen ---------- */
+.menu { padding-top: 0; gap: 12px; position: relative; }
+.menu .hf-bare { margin-bottom: -4px; }
+.menu > *:not(.menu-sunny) { position: relative; z-index: 1; }
+.tagline { font-size: 1rem; }
+.cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; border: 0; padding: 0; margin: 0; width: min(100%, 360px); }
+.cards legend { width: 100%; text-align: center; margin-bottom: 6px; color: var(--muted); font-size: 0.9rem; font-weight: 500; }
+.pick { flex: 1; display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 1px; padding: 8px 12px; border-radius: 16px;
+  background: var(--cream); border: 2.5px solid var(--line-ink); box-shadow: 0 3px 0 var(--line-ink); cursor: pointer; position: relative; }
+.pick input { position: absolute; opacity: 0; pointer-events: none; }
+.pick .nm { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 1.05rem; color: var(--ink); }
+.pick .nm .hi { width: 1.25em; height: 1.25em; }
+.pick .ds { font-size: 0.78rem; color: var(--muted); }
+.pick:has(input:checked) { background: #ffe9a8; }
+.pick:has(input:checked)::after { content: ""; position: absolute; right: 9px; top: 9px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line-ink);
+  background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.5l2.6 2.6L13 6.5' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.pick:has(input:focus-visible) { outline: 3px solid var(--teal); outline-offset: 2px; }
+.chips { width: min(100%, 300px); }
+.chips .pick { align-items: center; padding: 7px 12px; }
+.chips .pick:has(input:checked)::after { top: 50%; transform: translateY(-50%); }
+.menu .btn-play { font-size: 1.3rem; min-width: 0; width: 220px; margin-top: 6px; }
+.menu .btn-daily { width: 220px; }
+.best { font-size: 0.92rem; }
+.menu-sunny { position: fixed; left: 14px; bottom: 26px; width: 92px; z-index: 0; pointer-events: none; }
+.menu-sunny svg, .panel-sunny svg, .win-sunny svg { display: block; width: 100%; height: auto; overflow: visible; }
+.sunny { animation: sunnyBob 4s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes sunnyBob { 50% { transform: translateY(-3px) rotate(-2deg); } }
+.sunny .sunny-rays { transform-origin: 50px 50px; animation: ornTurn 30s linear infinite; }
+@media (min-width: 700px) { .menu-sunny { left: max(20px, calc(50% - 330px)); bottom: 40px; width: 110px; } }
+
+/* ---------- play screen ---------- */
+.hud { justify-content: center; gap: 6px; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0; margin: 2px 0 6px; }
+.hud-item { flex-direction: row; align-items: center; gap: 6px; min-width: 0; padding: 4px 12px; border-radius: 999px;
+  background: var(--cream); border: 2.5px solid var(--line-ink); box-shadow: 0 2px 0 var(--line-ink); }
+.hud-label { font-size: 0.85rem; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.hud-value { font-family: var(--ui-font); font-size: 1.1rem; color: var(--ink); line-height: 1.2; }
+.hud-clock .hud-value { display: flex; align-items: center; gap: 5px; }
+.hud-clock .hi { width: 1.2em; height: 1.2em; }
+.hud-clock b { font-weight: 600; }
+.hud-value.low { color: var(--bad); }
+.score-item.best-now .hud-value { color: var(--ribbon); }
+.current { font-family: var(--ui-font); font-weight: 600; }
+.current-note { font-weight: 600; }
+.panel-title { font-family: var(--ui-font); font-size: 1.15rem; color: var(--line-ink); }
+.words-panel { position: relative; border-radius: 20px; }
+.word-list li { font-weight: 600; border-radius: 999px; border-left-width: 1.5px; background: #fff1c9; padding: 2px 10px; }
+.word-list li.rare { background: #e3f3f0; }
+.panel-sunny { position: absolute; right: -8px; top: -34px; width: 58px; pointer-events: none; }
+#finish { font-weight: 600; }
+@media (max-width: 700px) { .board { width: min(100%, calc(100dvh - 330px)); } }
+
+/* ---------- dialogs: How to play, Settings, the win card ---------- */
+.sheet { border: 3px solid var(--line-ink); border-radius: 24px; background: var(--cream); color: var(--ink); font-family: var(--ui-font);
+  width: min(92vw, 420px); max-height: 90vh; padding: 16px 18px; box-shadow: 0 6px 0 var(--line-ink); }
+.sheet::backdrop { background: rgba(90, 70, 54, .35); }
+.sheet h2 { margin: 0 0 8px; text-align: center; font-size: 1.5rem; font-weight: 600; color: #e08a2a; }
+.sheet form { text-align: center; margin-top: 12px; }
+.sheet form .btn { min-width: 180px; }
+.step { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-top: 2px dashed #ead8bf; }
+.step:first-of-type { border-top: 0; }
+.step .pic { flex: 0 0 104px; height: 62px; display: grid; place-items: center; background: #fdf3dc; border: 2px solid #ead8bf; border-radius: 14px; }
+.step .pic svg { width: 96px; height: auto; display: block; }
+.step p { margin: 0; font-size: 0.93rem; line-height: 1.35; }
+.step b { font-weight: 600; }
+.pic-row { display: flex; align-items: center; gap: 8px; }
+.pic-row b { color: #4b966a; font-weight: 600; font-size: 1.1rem; }
+.pic-row small { color: var(--muted); }
+.pic-row svg { width: auto !important; }
+.toggle { display: flex; gap: 12px; align-items: flex-start; margin: 10px 0; font-size: 1.05rem; cursor: pointer; }
+.toggle input { width: 22px; height: 22px; accent-color: var(--accent); margin-top: 2px; flex: none; }
+.toggle small { display: block; font-size: 0.85rem; color: var(--muted); }
+.win-card { text-align: center; width: min(88vw, 360px); }
+.win-sunny { width: 104px; margin: -4px auto 0; }
+.win-card h2 { font-size: 1.75rem; margin: 2px 0; }
+.win-line { margin: 2px 0; color: var(--muted); }
+.win-best { color: #d9861c; font-weight: 600; }
+.win-stats { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 10px 0 6px; }
+.win-stats .pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 999px; background: var(--cream);
+  border: 2.5px solid var(--line-ink); box-shadow: 0 2px 0 var(--line-ink); font-size: 0.85rem; color: var(--muted); }
+.win-stats .pill b { color: var(--ink); font-weight: 600; font-size: 1rem; }
+.win-stats .pill .hi { width: 1.1em; height: 1.1em; }
+.win-buttons { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 14px 0 4px; }
+.win-buttons .btn { width: 220px; }
+.win-card[open] { animation: winIn 320ms cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes winIn { from { transform: scale(.85); opacity: 0; } }
+
+/* ---------- the library card keeps its typewriter and handwriting; the page around it goes house ---------- */
+.results { padding-top: 0; }
+.results-buttons { flex-wrap: wrap; justify-content: center; }
+.peek-label b { font-family: var(--tile-font); }
+.shelf .hint { font-family: var(--ui-font); }
+
+@media (prefers-reduced-motion: reduce) { .sunny, .sunny .sunny-rays, .hf-orn svg .orn-rays { animation: none; } }

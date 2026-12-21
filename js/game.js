@@ -56,15 +56,28 @@
   function saveBest(all) {
     try { localStorage.setItem(BEST_KEY, JSON.stringify(all)); } catch (e) { /* private mode */ }
   }
+  // Relaxed (no clock) is the default; Timed keeps the 1:30 and 3:00 clocks. Your picks are remembered.
+  const PREFS_KEY = "sunnystacks.prefs.v1";
   function readMenuChoice() {
     state.size = Number(document.querySelector("input[name=size]:checked").value);
-    const pace = document.querySelector("input[name=pace]:checked").value;
-    state.seconds = pace === "relaxed" ? 0 : Number(pace);
+    const timed = document.querySelector("input[name=pace-kind]:checked").value === "timed";
+    state.seconds = timed ? Number(document.querySelector("input[name=pace]:checked").value) : 0;
+    $("pace-len").hidden = !timed;
+    saveJSON(PREFS_KEY, { size: state.size, timed, pace: Number(document.querySelector("input[name=pace]:checked").value) });
   }
+  (function restorePrefs() {
+    let p = {};
+    try { p = JSON.parse(localStorage.getItem(PREFS_KEY)) || {}; } catch (e) { /* none yet */ }
+    const pick = (name, value) => { const el = document.querySelector(`input[name=${name}][value="${value}"]`); if (el) el.checked = true; };
+    if (p.size) pick("size", p.size);
+    if (p.timed) pick("pace-kind", "timed");
+    if (p.pace) pick("pace", p.pace);
+  })();
   function showMenuBest() {
     readMenuChoice();
     const best = loadBest()[modeKey()];
-    ui.menuBest.textContent = best ? `Personal best: ${best} points` : "";
+    const mode = `${state.seconds ? "timed " + (state.seconds === 90 ? "1:30" : "3:00") : "relaxed"} ${state.size} × ${state.size}`;
+    ui.menuBest.textContent = best ? `Best ${mode}: ${best} points` : "";
     const days = loadJSON(DAILY_KEY), today = days[dayKey(0) + "|" + state.size], yday = days[dayKey(-1) + "|" + state.size];
     ui.dailyNote.textContent = today ? `Today's board: you found ${words(today.found)}`
       : yday ? `Yesterday you found ${words(yday.found)}` : "";
@@ -537,7 +550,7 @@
 
   // ---------- Keyboard ----------
   document.addEventListener("keydown", (e) => {
-    if (!state.running || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!state.running || e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]")) return;
     const k = e.key;
     if (/^[a-zA-Z]$/.test(k)) {
       if (!state.typed && state.path.length) state.typed = pathWord();
@@ -562,7 +575,7 @@
   // ---------- Timer ----------
   function tick() {
     const left = Math.max(0, Math.ceil((state.endsAt - performance.now()) / 1000));
-    ui.timer.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+    ui.timer.innerHTML = HOUSE_ICONS.svg("timer") + `<b>${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}</b>`;
     ui.timer.classList.toggle("low", left <= 15);
     if (left > 0 && left <= 10 && left !== state.tickedAt) {
       state.tickedAt = left;                 // one clock tick per second, last 10 s
@@ -596,7 +609,7 @@
     ui.current.className = "current";
     currentWord.textContent = "";
     currentNote.textContent = "";
-    ui.finish.textContent = state.seconds ? "End game" : "Finish";
+    ui.finish.textContent = state.seconds ? "End game" : "I'm done";
     show(ui.game);
     renderBoard();
     clearTrace(ui.board);          // no golden line left over from last game's best missed word
@@ -607,7 +620,7 @@
       tick();
       state.timerId = setInterval(tick, 250);
     } else {
-      ui.timer.innerHTML = HOUSE_ICONS.svg("endless");
+      ui.timer.innerHTML = HOUSE_ICONS.svg("endless") + "<b>Relaxed</b>";
       ui.timer.classList.remove("low");
     }
     // a friendly word to start: the score to beat on this board, or how yesterday's daily went
@@ -717,11 +730,44 @@
     const small = document.createElement("small");
     small.textContent = isBest || beat ? "New best!" : stampDate;
     stamp.append(small, `${state.score} points`);
+
+    // the gentle win card comes first; "See all the words" opens this library card
+    openWin(timeUp, foundWords, isBest || beat, isBest ? "A new personal best!" : beat ? "A new best on this board!" : "");
+    pendingMissed = missed;
+  }
+
+  // ---------- The win card ----------
+  let pendingMissed = null;
+  const win = $("win");
+  function openWin(timeUp, foundWords, best, bestText) {
+    const n = state.found.size;
+    $("win-title").textContent = n ? "Lovely reading!" : "Nice try!";
+    $("win-line").textContent = (timeUp === true ? "Time's up! " : "") + (n ? `You found ${words(n)}.` : "No words this time. Have another go!");
+    $("win-score").textContent = state.score;
+    const longest = foundWords[0];
+    $("win-long-pill").hidden = !longest;
+    $("win-long").textContent = longest ? longest.toUpperCase() : "";
+    const gems = foundWords.filter((w) => state.found.get(w).rare).length;
+    $("win-gem-pill").hidden = !gems;
+    $("win-gems").textContent = gems;
+    $("win-best").textContent = bestText;
+    $("win-best").hidden = !bestText;
+    win.classList.toggle("is-best", best);
+    if (!win.open) win.showModal();
+    if (best) setTimeout(() => Sound.best(), 250); else Sound.twinkle();
+  }
+  function openCard() {
+    if (win.open) win.close();
     show(ui.results);
     Sound.stamp();
-    if (beat) setTimeout(() => Sound.best(), 900);
     window.scrollTo(0, 0);
+    showPeek(pendingMissed || []);
+  }
+  $("win-card").addEventListener("click", openCard);
+  $("win-new").addEventListener("click", () => { win.close(); startGame("new"); });
+  win.addEventListener("cancel", (e) => { e.preventDefault(); openCard(); });   // Esc: still go on to the card
 
+  function showPeek(missed) {
     // the board you played, beside the card: the best missed word is already lit on it
     ui.peek.style.setProperty("--size", state.size);
     for (const t of ui.peek.querySelectorAll(".tile, .spark")) t.remove();
@@ -759,7 +805,7 @@
   ui.again.addEventListener("click", () => startGame("new"));
   ui.same.addEventListener("click", () => startGame("same"));
   ui.toMenu.addEventListener("click", () => { showMenuBest(); show(ui.menu); });
-  for (const input of document.querySelectorAll(".choice input")) {
+  for (const input of document.querySelectorAll(".cards input")) {
     input.addEventListener("change", showMenuBest);
   }
 
@@ -788,26 +834,17 @@
     h1.appendChild(box);
   })();
 
-  // ---------- Sound toggle (menu and game header), saved, on by default ----------
-  const soundButtons = [...document.querySelectorAll(".sound-toggle")];
-  function showSoundState() {
-    for (const b of soundButtons) {
-      b.setAttribute("aria-pressed", String(Sound.enabled));
-      b.querySelector(".sound-icon").innerHTML = HOUSE_ICONS.svg(Sound.enabled ? "sound" : "sound-off");
-      const label = b.querySelector(".sound-label");
-      if (label) label.textContent = Sound.enabled ? "Sound on" : "Sound off";
-      b.title = Sound.enabled ? "Turn sound off" : "Turn sound on";
-    }
-  }
-  for (const b of soundButtons) {
-    b.addEventListener("click", () => {
-      Sound.setEnabled(!Sound.enabled);
-      showSoundState();
-      if (Sound.enabled) setTimeout(() => Sound.found(3, false), 30);  // a little "hello"
-      b.blur();
-    });
-  }
-  showSoundState();
+  // ---------- House buttons: ? (How to play) and the gear (Settings: sound on/off) ----------
+  const how = $("how"), settings = $("settings"), optSound = $("opt-sound");
+  for (const b of document.querySelectorAll(".help-btn")) b.addEventListener("click", () => how.showModal());
+  for (const b of document.querySelectorAll(".settings-btn")) b.addEventListener("click", () => { optSound.checked = Sound.enabled; settings.showModal(); });
+  optSound.addEventListener("change", () => {
+    Sound.setEnabled(optSound.checked);
+    if (Sound.enabled) setTimeout(() => Sound.found(3, false), 30);  // a little "hello"
+  });
+  // How to play opens by itself once, on the first visit
+  const SEEN_KEY = "sunnystacks.seenhow.v1";
+  try { if (!localStorage.getItem(SEEN_KEY)) { localStorage.setItem(SEEN_KEY, "1"); how.showModal(); } } catch (e) { /* private mode */ }
 
   showMenuBest();
   Dictionary.load().then(() => {
@@ -820,7 +857,7 @@
   });
 
   // for tests in the browser console
-  window.__wordgrid = { state, submit, endGame, startGame, trace, ui };
+  window.__wordgrid = { state, submit, endGame, startGame, trace, ui, openCard };
 })();
 // the house soft tap for buttons that make no sound of their own (house-kit.js)
 if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => Sound.tap());
