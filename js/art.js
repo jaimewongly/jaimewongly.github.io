@@ -22,7 +22,9 @@
       wallTop: "#e6c59e",
       floor: "#f2e0c4",
       floorLine: "#ead3b1",
-      woods: ["#f3d6a4", "#efcd92", "#f6ddb3", "#ecc88b"],   // honey woods, a touch different block to block
+      // a mix of woods: honey, light maple, warm walnut, deeper honey, light maple (each with its own grain)
+      woods: ["#f3d6a4", "#f9e8c8", "#dcab74", "#efcd92", "#f9e8c8"],
+      grains: ["#c99560", "#d2ab7c", "#a8723f", "#c99560", "#d2ab7c"],
       grain: "#c99560",
       hero: "#e8685b",
       wheel: "#5c4a63",
@@ -59,7 +61,7 @@
       if (kind === "hero") return car(w, h);
       const wood = c.woods[seed % c.woods.length];
       let g = `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="10" fill="${wood}" stroke="${O}" stroke-width="2.8"/>`;
-      g += grain(x, y, bw, bh, w >= h, seed);
+      g += grain(x, y, bw, bh, w >= h, seed, c.grains[seed % c.grains.length]);
       return g;
     },
 
@@ -103,10 +105,10 @@
       g += `<rect x="${X(wx)}" y="${Y(wy)}" width="${X(22)}" height="${Y(8)}" rx="${Y(3)}" fill="${c.wheel}" stroke="${O}" stroke-width="2"/>`;
     }
     g += `<rect x="${p}" y="${p}" width="${bw}" height="${bh}" rx="${Y(12)}" fill="${c.hero}" stroke="${O}" stroke-width="2.8"/>`;
-    g += `<path d="M${X(14)} ${Y(10.5)}H${X(56)}" stroke="#f08a7e" stroke-width="${f2(3 * sy)}" stroke-linecap="round"/>`;   // a flat painted shine line
-    // the back window, then the windscreen (a bit bigger, nearer the front)
-    g += `<rect x="${X(32)}" y="${Y(15.5)}" width="${X(13)}" height="${Y(29)}" rx="${Y(5)}" fill="${c.glass}" stroke="${O}" stroke-width="2.2"/>`;
-    g += `<rect x="${X(65)}" y="${Y(13.5)}" width="${X(17)}" height="${Y(33)}" rx="${Y(6)}" fill="${c.glass}" stroke="${O}" stroke-width="2.2"/>`;
+    g += `<path d="M${X(13)} ${Y(10.5)}H${X(24)}" stroke="#f08a7e" stroke-width="${f2(3 * sy)}" stroke-linecap="round"/>`;   // a flat painted shine line
+    // the back window, then the windscreen (wider, spanning nearly the whole width of the car)
+    g += `<rect x="${X(31)}" y="${Y(11)}" width="${X(13)}" height="${Y(38)}" rx="${Y(5)}" fill="${c.glass}" stroke="${O}" stroke-width="2.2"/>`;
+    g += `<rect x="${X(62)}" y="${Y(9)}" width="${X(20)}" height="${Y(42)}" rx="${Y(7)}" fill="${c.glass}" stroke="${O}" stroke-width="2.2"/>`;
     g += `<g class="hero-lights">` + [17, 43].map((ly) => `<circle cx="${X(108)}" cy="${Y(ly)}" r="${f2(3.6 * sy)}" fill="${c.light}" stroke="${O}" stroke-width="1.6"/>`).join("") + `</g>`;
     return `<g class="car">${g}</g>`;
   }
@@ -119,8 +121,8 @@
       g += `<rect x="${f2(wx)}" y="${f2(wy)}" width="${f2(wl)}" height="${f2(wh)}" rx="${f2(wh * 0.4)}" fill="${c.wheel}" stroke="${O}" stroke-width="1.6"/>`;
     }
     g += `<rect x="0" y="0" width="${w}" height="${h}" rx="${f2(h * 0.24)}" fill="${c.hero}" stroke="${O}" stroke-width="2.2"/>`;
-    g += `<rect x="${f2(w * 0.52)}" y="${f2(h * 0.2)}" width="${f2(w * 0.17)}" height="${f2(h * 0.6)}" rx="${f2(h * 0.12)}" fill="${c.glass}" stroke="${O}" stroke-width="1.6"/>`;
-    g += `<rect x="${f2(w * 0.22)}" y="${f2(h * 0.24)}" width="${f2(w * 0.13)}" height="${f2(h * 0.52)}" rx="${f2(h * 0.1)}" fill="${c.glass}" stroke="${O}" stroke-width="1.6"/>`;
+    g += `<rect x="${f2(w * 0.52)}" y="${f2(h * 0.12)}" width="${f2(w * 0.18)}" height="${f2(h * 0.76)}" rx="${f2(h * 0.12)}" fill="${c.glass}" stroke="${O}" stroke-width="1.6"/>`;
+    g += `<rect x="${f2(w * 0.22)}" y="${f2(h * 0.17)}" width="${f2(w * 0.12)}" height="${f2(h * 0.66)}" rx="${f2(h * 0.1)}" fill="${c.glass}" stroke="${O}" stroke-width="1.6"/>`;
     g += [0.27, 0.73].map((t) => `<circle cx="${f2(w * 0.9)}" cy="${f2(h * t)}" r="${f2(h * 0.08)}" fill="${c.light}"/>`).join("");
     return g;
   }
@@ -131,7 +133,7 @@
   }
 
   // wood grain: two or three gentle wavy lines running along the block, and sometimes a little knot
-  function grain(x, y, w, h, along, seed) {
+  function grain(x, y, w, h, along, seed, col) {
     const c = ART.colors, R = (k) => { const s = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453; return s - Math.floor(s); };
     let g = "";
     const lines = (along ? h : w) > 50 ? 3 : 2;
@@ -140,15 +142,15 @@
       const amp = 2 + R(i + 5) * 2.5, start = 0.12 + R(i + 9) * 0.1, end = 0.9 - R(i + 13) * 0.12;
       if (along) {
         const yy = y + h * t, x0 = x + w * start, x1 = x + w * end, L = x1 - x0;
-        g += `<path d="M${f2(x0)} ${f2(yy)}c${f2(L * 0.25)} ${f2(-amp)} ${f2(L * 0.5)} ${f2(amp)} ${f2(L)} 0" fill="none" stroke="${c.grain}" stroke-width="1.7" stroke-linecap="round" opacity=".6"/>`;
+        g += `<path d="M${f2(x0)} ${f2(yy)}c${f2(L * 0.25)} ${f2(-amp)} ${f2(L * 0.5)} ${f2(amp)} ${f2(L)} 0" fill="none" stroke="${col}" stroke-width="1.7" stroke-linecap="round" opacity=".6"/>`;
       } else {
         const xx = x + w * t, y0 = y + h * start, y1 = y + h * end, L = y1 - y0;
-        g += `<path d="M${f2(xx)} ${f2(y0)}c${f2(-amp)} ${f2(L * 0.25)} ${f2(amp)} ${f2(L * 0.5)} 0 ${f2(L)}" fill="none" stroke="${c.grain}" stroke-width="1.7" stroke-linecap="round" opacity=".6"/>`;
+        g += `<path d="M${f2(xx)} ${f2(y0)}c${f2(-amp)} ${f2(L * 0.25)} ${f2(amp)} ${f2(L * 0.5)} 0 ${f2(L)}" fill="none" stroke="${col}" stroke-width="1.7" stroke-linecap="round" opacity=".6"/>`;
       }
     }
     if (R(21) < 0.45) {   // a knot in the wood
       const kx = x + w * (0.3 + R(22) * 0.4), ky = y + h * (0.3 + R(23) * 0.4);
-      g += `<ellipse cx="${f2(kx)}" cy="${f2(ky)}" rx="${along ? 4.5 : 3}" ry="${along ? 3 : 4.5}" fill="none" stroke="${c.grain}" stroke-width="1.6" opacity=".6"/>`;
+      g += `<ellipse cx="${f2(kx)}" cy="${f2(ky)}" rx="${along ? 4.5 : 3}" ry="${along ? 3 : 4.5}" fill="none" stroke="${col}" stroke-width="1.6" opacity=".6"/>`;
     }
     return g;
   }
