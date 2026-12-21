@@ -88,7 +88,7 @@ h1 { margin: 0; font-size: clamp(28px, 6vw, 40px); font-weight: 600; color: var(
 .panel-note { margin: 10px 4px 0; text-align: center; font-size: 13.5px; color: var(--ink-soft); }
 .big-play { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; margin: 12px 0 0; padding: 13px 16px; border: 0;
   border-radius: 18px; text-align: left; color: #fff; font: inherit; cursor: pointer;
-  background: linear-gradient(120deg, var(--teal), var(--teal-deep)); box-shadow: 0 4px 0 #17606c, 0 6px 14px rgba(0,0,0,.08); transition: transform .12s; }
+  background: var(--teal); box-shadow: 0 4px 0 #17606c; transition: transform .12s; }
 .big-play #endlessTitle { font-size: 20px; font-weight: 600; }
 .big-play .sub { font-size: 14px; opacity: .92; }
 .big-play .sub:empty { display: none; }
