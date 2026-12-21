@@ -113,7 +113,11 @@ window.ARCADE_GAMES = [
       if (!d) return;
       const best = (d.settings && d.settings.best) || 0;
       const st = d.state || {};
-      return { stats: [best && `Best ${best.toLocaleString()}`], cont: !!(st.tiles && st.tiles.length && st.score > 0) };
+      // a game left on "No more moves" (a full board with no two neighbours alike) is over, not in progress
+      const tiles = Array.isArray(st.tiles) ? st.tiles : [], at = {};
+      tiles.forEach((x) => { at[x.r * 4 + x.c] = x.level; });
+      const stuck = tiles.length >= 16 && [...Array(16).keys()].every((i) => (i % 4 === 3 || at[i] !== at[i + 1]) && (i > 11 || at[i] !== at[i + 4]));
+      return { stats: [best && `Best ${best.toLocaleString()}`], cont: !!(tiles.length && st.score > 0 && !stuck) };
     },
   },
   {
@@ -147,7 +151,13 @@ window.ARCADE_GAMES = [
       const best = +(d.zen && d.zen.best) || 0, lv = +(d.levels && d.levels.unlocked) || 0;
       return {
         stats: [best && `Best ${best.toLocaleString()}`, lv > 1 && `Level ${lv}`],
-        cont: !!(d.zen && d.zen.save && d.zen.score > 0),
+        // Relax never ends and always saves, so it never counts as "in progress"; only an unfinished level or today's daily board
+        cont: (() => {
+          const L = d.levels || {}, D = d.daily || {}, n = +L.level || 1;
+          const level = !!(L.save && +L.score > 0 && +L.score < 500 + 150 * (n - 1) && +L.movesLeft > 0);
+          const t = new Date(), today = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+          return level || !!(D.save && D.day === today && !D.done && +D.score > 0);
+        })(),
       };
     },
   },
