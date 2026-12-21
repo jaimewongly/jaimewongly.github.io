@@ -1,0 +1,105 @@
+/* Crossroads: PLACEHOLDER look. All page colours live in the variables below; the town and the
+   vehicles are drawn from js/theme.js. House rules: flat fills, #7a4e32 outlines, no gloss. */
+:root {
+  --ink: #5a4636;
+  --ink-soft: #85705f;
+  --outline: #7a4e32;
+  --cream: #fffaf3;
+  --paper-shadow: #e3cdb4;
+  --page: #cdeccf;
+  --page-dot: #bfe4c1;
+  --accent: #ff8f7a;
+  --accent-deep: #e0685a;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  color: var(--ink);
+  background-color: var(--page);
+  background-image: radial-gradient(var(--page-dot) 2.5px, transparent 3px);
+  background-size: 28px 28px;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+
+#app {
+  height: 100dvh; max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column;
+  padding: max(4px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+}
+
+/* the house title plate, in town colours, with a little car on its corner */
+.hf { --hf-title: var(--accent-deep); --hf-shadow: var(--paper-shadow); }
+.hf-orn { left: -22px; top: -16px; width: 40px; height: 36px; }
+.hf-orn .orn-car { display: block; width: 100%; height: 100%; animation: hf-bob 1.6s ease-in-out infinite; }
+.hf-orn svg { width: 100%; height: 100%; }
+
+.status { display: flex; gap: 8px; justify-content: center; margin: 6px 0 6px; flex-wrap: wrap; }
+.pill { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,.88); border-radius: 999px;
+  padding: 3px 14px; min-height: 34px; box-shadow: 0 2px 0 rgba(90,70,54,.1); font-size: 17px; }
+.pill b { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 1.2em; text-align: center; }
+.pill .lbl { color: var(--ink-soft); font-size: 14px; display: inline-flex; align-items: center; gap: 4px; }
+.pill.pulse { animation: pulse .3s ease-out; }
+@keyframes pulse { 50% { transform: scale(1.12); } }
+
+/* the town */
+.town-wrap { position: relative; flex: 1; min-height: 0; border: 3px solid var(--outline); border-radius: 20px; overflow: hidden;
+  box-shadow: 0 5px 0 var(--paper-shadow); background: #b6e29c; }
+#town { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
+.town-wrap.paused #town { filter: saturate(.6) brightness(1.04); }
+.toast { position: absolute; left: 50%; top: 14px; transform: translate(-50%, -10px); opacity: 0; pointer-events: none;
+  background: var(--cream); border: 3px solid var(--outline); border-radius: 999px; padding: 6px 16px; font-weight: 600; font-size: 17px;
+  box-shadow: 0 3px 0 var(--paper-shadow); transition: opacity .3s, transform .3s; white-space: nowrap; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* start and round-over cards over the town */
+.card-wrap { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(90, 120, 80, .18); }
+.card { width: min(360px, 100%); background: var(--cream); border: 3px solid var(--outline); border-radius: 24px; padding: 18px 20px 20px;
+  box-shadow: 0 6px 0 var(--paper-shadow); text-align: center; }
+.card h2 { margin: 0 0 6px; color: var(--accent-deep); font-weight: 600; font-size: 28px; }
+.card p { margin: 8px 0; line-height: 1.4; }
+.big-num { font-size: 56px; font-weight: 600; line-height: 1; color: var(--ink); }
+.card-sub { color: var(--ink-soft); margin-top: 2px !important; }
+.card-best { color: var(--ink-soft); min-height: 1em; }
+.card-best .nb { color: #c98a00; font-weight: 600; }
+.card-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+
+.controls { display: flex; gap: 8px; justify-content: center; margin-top: 8px; min-height: 44px; }
+.btn { border: 0; min-height: 44px; padding: 0 18px; border-radius: 999px; font-size: 17px; font-weight: 500;
+  background: #fff; color: var(--ink); box-shadow: 0 3px 0 rgba(90,70,54,.16); }
+.btn.primary { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
+.btn.big { min-height: 52px; padding: 0 36px; font-size: 20px; margin-top: 6px; }
+.btn:active { transform: translateY(2px); }
+.hint { margin: 6px auto 0; color: var(--ink-soft); font-size: 15px; text-align: center; max-width: 420px; min-height: 1.3em; }
+
+/* dialogs */
+.sheet { border: 3px solid var(--outline); border-radius: 24px; background: var(--cream); color: var(--ink);
+  max-width: min(460px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 18px 22px 20px; box-shadow: 0 6px 0 var(--paper-shadow); }
+.sheet::backdrop { background: rgba(70, 100, 60, .3); }
+.sheet h2 { margin: 0 0 8px; color: var(--accent-deep); font-weight: 600; }
+.sheet p { margin: 8px 0; line-height: 1.4; }
+.sheet form { text-align: center; margin-top: 14px; }
+.rules { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 12px; }
+.rules li { display: flex; align-items: center; gap: 12px; }
+.rule-art { flex: none; width: 74px; height: auto; max-height: 92px; object-fit: contain; background: #e9f6e2; border-radius: 12px; padding: 4px; }
+#rule-1 { width: 64px; height: 58px; } #rule-2 { width: 48px; height: 92px; margin: 0 8px; } #rule-3 { width: 74px; height: 66px; }
+.small-print { font-size: 14px; color: var(--ink-soft); }
+kbd { font-family: inherit; background: #fff; border: 1.5px solid var(--paper-shadow); border-bottom-width: 3px; border-radius: 6px; padding: 0 5px; font-size: 13px; }
+.toggle { display: flex; gap: 12px; align-items: flex-start; margin: 12px 0; font-size: 17px; cursor: pointer; }
+.toggle input { width: 22px; height: 22px; accent-color: var(--accent); margin-top: 2px; flex: none; }
+.toggle small { display: block; font-size: 14px; color: var(--ink-soft); }
+
+@media (max-width: 520px) {
+  .hf { padding-top: 8px; padding-bottom: 4px; }
+  .pill { font-size: 16px; min-height: 30px; padding: 2px 11px; }
+  .town-wrap { border-width: 2.5px; border-radius: 16px; }
+  .hint { font-size: 13.5px; }
+}
+@media (max-height: 640px) { .hf-tag { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+}
