@@ -69,7 +69,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .logo-dots b:nth-child(3) { background: var(--lv2-edge); }
 .logo-dots b:nth-child(4) { background: var(--lv3-edge); }
 
-#backBtn { position: absolute; left: 14px; }
+.top #backBtn { position: absolute; left: 14px; } /* old header only; in the house frame it sits in the row beside the help button */
 .top-right { position: absolute; right: 14px; display: flex; gap: 6px; }
 
 .icon-btn {
@@ -293,7 +293,7 @@ h2.unveil { animation: unveil .8s cubic-bezier(.3, 1.5, .5, 1) both; }
 @media (max-width: 520px) {
   :root { --gap: 7px; --tile-h: 76px; }
   .top { padding: 10px 104px 4px 58px; min-height: 60px; justify-content: flex-start; }
-  #backBtn { left: 8px; }
+  .top #backBtn { left: 8px; }
   .top:has(#backBtn[hidden]) { padding-left: 14px; }
   .puzzle-list .puzzle-card { flex-basis: 100%; }
   .top-right { right: 8px; gap: 4px; }
