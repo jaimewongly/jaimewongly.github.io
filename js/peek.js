@@ -1,4 +1,4 @@
-/* A game's own friend pops up from behind its card whenever you scroll it into view: a quick, gentle peek over
+/* A game's own friend pops up from behind its card whenever you scroll it into view: a peek over
    the card's top edge, on the right (where the card above has no words), then back down. One friend at a time;
    the same card waits COOLDOWN before its friend peeks again. Never takes taps. Off with reduced motion. */
 (() => {
@@ -9,15 +9,15 @@
   css.textContent = `
     .tile.peeking { z-index: 3; }
     .peeker { position: absolute; z-index: -1; pointer-events: none; transform-origin: 50% 100%;
-      transform: translateY(var(--rise)); animation: peekUp 2.2s cubic-bezier(.3,.7,.3,1) both; }
+      transform: translateY(var(--rise)); animation: peekUp 3.4s cubic-bezier(.3,.7,.3,1) both; }
     .peeker img { display: block; width: 100%; height: 100%; }
     @keyframes peekUp {
       0% { transform: translateY(var(--rise)); }
-      22% { transform: translateY(-2px) rotate(0deg); }
-      30% { transform: translateY(0) rotate(0deg); }
-      44% { transform: translateY(0) rotate(-5deg); }
-      58% { transform: translateY(0) rotate(4deg); }
-      68%, 76% { transform: translateY(0) rotate(0deg); }
+      18% { transform: translateY(-3px) rotate(0deg); }
+      26% { transform: translateY(0) rotate(0deg); }
+      38% { transform: translateY(0) rotate(-6deg); }
+      52% { transform: translateY(0) rotate(5deg); }
+      64%, 74% { transform: translateY(0) rotate(0deg); }
       100% { transform: translateY(var(--rise)); }
     }`;
   document.head.appendChild(css);
@@ -48,11 +48,11 @@
     const el = document.createElement("div"), img = new Image();
     img.src = `img/friends/${id}.png`; img.alt = ""; el.appendChild(img); el.className = "peeker";
     el.style.width = f.w + "px"; el.style.height = f.h + "px";
-    // face 80% of the way across the card; eyes just over the card's top edge, chin hidden (Kilroy-style), so the
-    // head stays in the gap and the card above's bottom margin and never covers its words
-    el.style.left = (tile.offsetWidth * 0.8 - f.hx * f.w) + "px";
-    el.style.top = (13 - f.hb * f.h) + "px";
-    el.style.setProperty("--rise", (f.hb * f.h - 5) + "px");
+    // face on the right of the card (the card above keeps its words on the left); the whole head and shoulders come
+    // up over the card's top edge (Jaime: "I like seeing a lot of them", 2026-12-21)
+    el.style.left = Math.min(tile.offsetWidth * 0.8 - f.hx * f.w, tile.offsetWidth - f.w - 4) + "px";  // never past the card's right edge
+    el.style.top = (-12 - f.hb * f.h) + "px";
+    el.style.setProperty("--rise", (f.hb * f.h + 22) + "px");
     const finish = () => { el.remove(); tile.classList.remove("peeking"); busy = false; setTimeout(next, 600); };
     img.decode().catch(() => {}).then(() => {
       if (!tile.isConnected) { busy = false; next(); return; }
