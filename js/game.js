@@ -67,6 +67,9 @@
   function take(b) { const q = ready[b]; ready[b] = null; ask(b); return q; }
 
   function start(fresh) {
+    // any win still playing out (timers, card, rising sky lanterns, fireworks) stops with the old board
+    closeWin();
+    $('sky').innerHTML = ''; $('fx').innerHTML = '';
     const b = base();
     key = (endless() ? 'endless-' : '') + b;
     let g = S.games[key];
