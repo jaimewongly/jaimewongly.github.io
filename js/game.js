@@ -96,7 +96,7 @@
     oy = (r.height - (viewBot - viewTop) * scale) / 2 - viewTop * scale;
     if (!ceiling) oy = Math.max(oy, r.height - (WATER + 90) * scale);   // keep the waterline low on tall screens
   }
-  window.addEventListener("resize", fit);
+  window.addEventListener("resize", () => { fit(); if (level) renderTray(); });
   const toWorld = (cx, cy) => { const r = cv.getBoundingClientRect(); return { x: (cx - r.left - ox) / scale, y: (cy - r.top - oy) / scale }; };
 
   // ---------- the tray ----------
@@ -105,7 +105,23 @@
     const waiting = blocks.map((b, j) => [b, j]).filter(([b]) => b.state === "tray" || b.state === "held");
     if (!waiting.length) { t.innerHTML = `<div class="empty">All placed. Letting it settle…</div>`; return; }
     t.classList.toggle("many", waiting.length > 5);
-    t.innerHTML = waiting.map(([b, j]) => `<button class="tb${j === selected ? " sel" : ""}${b.state === "held" ? " out" : ""}" data-j="${j}" aria-label="${SAY[b.k] || b.k} block${b.spec.ice ? ", ice" : ""}${b.spec.vanish ? ", vanishes" : ""}">${ART.blockSVG(b.k, b.angle, b.look)}</button>`).join("");
+    // one shared scale for the whole level, so a bigger piece always looks bigger; if the pieces would not
+    // fit, they all shrink together (the tray can still scroll sideways as a last resort)
+    const dims = blocks.map(b => { const e = ART.extent(b.k, b.angle); return [e.maxX - e.minX, e.maxY - e.minY]; });
+    const many = t.classList.contains("many"), minW = many ? 40 : 44, gaps = 8 * (blocks.length - 1), avail = Math.max(220, t.clientWidth - 28);
+    const across = px => gaps + dims.reduce((a, d) => a + Math.max(minW, d[0] * px + 14), 0);   // each button: the piece plus padding, never under minW
+    const fitTo = (room, px) => {                                                              // shrink them all together until they fit
+      for (let i = 0; i < 5 && across(px) > room; i++) {
+        const fixed = gaps + dims.reduce((a, d) => a + (d[0] * px + 14 < minW ? minW : 14), 0), grow = dims.reduce((a, d) => a + (d[0] * px + 14 < minW ? 0 : d[0]), 0);
+        if (!grow) break; px = (room - fixed) / grow;
+      }
+      return px;
+    };
+    const FLOOR = 0.28, top = Math.min(0.5, (many ? 40 : 48) / Math.max(...dims.map(d => d[1])));
+    let px = fitTo(avail, top), wrap = false;
+    if (px < FLOOR) { px = Math.max(FLOOR, Math.min(top, fitTo(2 * avail - 80, top))); wrap = true; }   // too small in one row: use two rows instead
+    t.classList.toggle("wrap", wrap);
+    t.innerHTML = waiting.map(([b, j]) => `<button class="tb${j === selected ? " sel" : ""}${b.state === "held" ? " out" : ""}" data-j="${j}" aria-label="${SAY[b.k] || b.k} block${b.spec.ice ? ", ice" : ""}${b.spec.vanish ? ", vanishes" : ""}">${ART.blockSVG(b.k, b.angle, b.look, 56, px)}</button>`).join("");
   }
   function renderStatus() {
     $("level-num").textContent = setName === "base" ? `Level ${li + 1}` : "Twist";

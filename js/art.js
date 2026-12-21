@@ -243,10 +243,18 @@ window.ART = (() => {
     if (!front) {
       ctx.fillStyle = C.sky; ctx.fillRect(x0, -400, x1 - x0, H + 800);
       ctx.fillStyle = C.sun; ctx.beginPath(); ctx.arc(x1 - 70, 250, 34, 0, Math.PI * 2); ctx.fill();
-      const drift = t ? (t * 0.004) % 60 : 0;
-      cloud(ctx, x0 + 80 + drift, 300, 1.1); cloud(ctx, x0 + (x1 - x0) * 0.55 - drift * 0.6, 236, 0.9);
+      // gentle life: clouds drift slowly right and wrap round; birds glide, bob and now and then flap.
+      // t is 0 with reduced motion, so everything holds still then.
+      const span = x1 - x0 + 160, wrap = (base, speed) => x0 - 80 + ((base + t * speed) % span + span) % span;
+      cloud(ctx, wrap(160, 0.003), 300, 1.1); cloud(ctx, wrap(160 + span * 0.55, 0.0022), 236, 0.9);
       ctx.save(); ctx.strokeStyle = O; ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.beginPath();
-      for (const [gx, gy] of [[x0 + 150, 360], [x1 - 150, 390]]) { ctx.moveTo(gx - 10, gy); ctx.quadraticCurveTo(gx - 5, gy - 6, gx, gy); ctx.quadraticCurveTo(gx + 5, gy - 6, gx + 10, gy); }
+      for (const [i, base, gy, speed] of [[0, 230, 360, 0.011], [1, 260 + span * 0.5, 392, 0.009], [2, 300 + span * 0.62, 340, 0.01]]) {
+        const gx = wrap(base, speed), y = gy + Math.sin(t * 0.0005 + i * 2) * 10;
+        const flapping = Math.sin(t * 0.0009 + i * 2.4) > 0.55;                 // a short burst of flaps, then a long glide
+        const lift = flapping ? 4 + Math.sin(t * 0.018 + i) * 4 : 4.5, s = i === 2 ? 0.8 : 1;
+        ctx.moveTo(gx - 10 * s, y + (flapping ? 0 : 1)); ctx.quadraticCurveTo(gx - 5 * s, y - lift * s, gx, y);
+        ctx.quadraticCurveTo(gx + 5 * s, y - lift * s, gx + 10 * s, y + (flapping ? 0 : 1));
+      }
       ctx.stroke(); ctx.restore();
       isle(ctx, x0 + 40, 150, 34, water, C.isle2); isle(ctx, x1 - 50, 190, 52, water, C.isle);
       return;
@@ -271,16 +279,21 @@ window.ART = (() => {
     ctx.restore();
   }
   // ---------- SVG for the tray ----------
-  function blockSVG(k, ang, look, size = 56) {
+  // px: pixels per world unit. The tray passes one shared value for every piece in a level, so the
+  // thumbnails keep their true sizes against each other; the svg is then exactly that size.
+  function blockSVG(k, ang, look, size = 56, px = 0) {
     const s = SHAPES[k], pts = outline(k);
     const ext = pts ? Math.max(...pts.map(([x, y]) => Math.hypot(x, y))) : s.r;
-    const vb = ext * 2 + 10, sw = Math.max(2.4, vb / size * 2.2);
+    const vb = ext * 2 + 10, sw = px ? 2.2 / px : Math.max(2.4, vb / size * 2.2);
     const deg = ang * 180 / Math.PI;
+    const e = extent(k, ang), p = sw;
+    const box = px ? `viewBox="${(e.minX - p).toFixed(1)} ${(e.minY - p).toFixed(1)} ${(e.maxX - e.minX + 2 * p).toFixed(1)} ${(e.maxY - e.minY + 2 * p).toFixed(1)}" width="${((e.maxX - e.minX + 2 * p) * px).toFixed(1)}" height="${((e.maxY - e.minY + 2 * p) * px).toFixed(1)}"`
+      : `viewBox="${-vb / 2} ${-vb / 2} ${vb} ${vb}"`;
     const shape = pts ? `<polygon points="${pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ")}"` : `<circle r="${s.r}"`;
     let mark = look.grav ? `<path d="M-10 18V-16M-17 -9L-10 -16L-3 -9M10 -18V16M3 9L10 16L17 9" fill="none" stroke="${O}" stroke-width="${(sw * 0.9).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>` : "";
     if (look.coco) { const r = s.r; mark = `<path d="M${(-r * .62).toFixed(1)} ${(-r * .2).toFixed(1)}a${r * .68} ${r * .68} 0 0 1 ${(r * .42).toFixed(1)} ${(-r * .45).toFixed(1)}" fill="none" stroke="${COCO.lite}" stroke-width="${(sw * 1.4).toFixed(2)}" stroke-linecap="round"/>` + [[-.22, -.05], [.22, -.05], [0, .28]].map(([dx, dy]) => `<circle cx="${(dx * r).toFixed(1)}" cy="${(dy * r).toFixed(1)}" r="${(r * .1).toFixed(1)}" fill="${COCO.fibre}"/>`).join(""); }
     else if (pts && !look.grav && !look.ice) { const e = extent(k, 0), Wd = e.maxX - e.minX, Hd = e.maxY - e.minY; mark = [[0.68, 0.62, 3.2], [0.3, 0.72, 2.6]].map(([fx, fy, fr]) => `<circle cx="${(e.minX + Wd * fx).toFixed(1)}" cy="${(e.minY + Hd * fy).toFixed(1)}" r="${fr}" fill="${FLECK}"/>`).join(""); }
-    return `<svg viewBox="${-vb / 2} ${-vb / 2} ${vb} ${vb}" aria-hidden="true"><g transform="rotate(${deg.toFixed(1)})">${shape} fill="${look.fill}" stroke="${O}" stroke-width="${sw.toFixed(2)}" stroke-linejoin="round"${look.dashed ? ` stroke-dasharray="${(sw * 2).toFixed(1)} ${(sw * 1.5).toFixed(1)}"` : ""}/>${mark}</g></svg>`;
+    return `<svg ${box} aria-hidden="true"><g transform="rotate(${deg.toFixed(1)})">${shape} fill="${look.fill}" stroke="${O}" stroke-width="${sw.toFixed(2)}" stroke-linejoin="round"${look.dashed ? ` stroke-dasharray="${(sw * 2).toFixed(1)} ${(sw * 1.5).toFixed(1)}"` : ""}/>${mark}</g></svg>`;
   }
 
   // the little ornament on the title plate: two blocks balanced on a pebble
