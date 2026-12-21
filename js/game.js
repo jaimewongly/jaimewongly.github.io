@@ -42,7 +42,7 @@
   // puzzles made ahead of time in a background worker (Hard can take a moment on a phone)
   const READY = {}, asked = new Set();
   let maker = null;
-  try { maker = new Worker("js/maker.js?v=20261221q"); maker.onmessage = (e) => { READY[e.data.key] = e.data.puz; }; maker.onerror = () => { maker = null; }; } catch { maker = null; }
+  try { maker = new Worker("js/maker.js?v=20261221r"); maker.onmessage = (e) => { READY[e.data.key] = e.data.puz; }; maker.onerror = () => { maker = null; }; } catch { maker = null; }
   function prepare(diff, key) { if (!maker || asked.has(key) || READY[key]) return; asked.add(key); maker.postMessage({ diff, key }); }
   function prepareAhead() {
     for (const d of DIFFS) {
@@ -74,7 +74,7 @@
     setTimeout(prepareAhead, 400);
     buildBox(); buildShelf(); renderAll(true);
     showFriend(true);
-    renderChrome();
+    renderChrome(); renderGive();
     document.documentElement.style.setProperty("--cell", "100px");
     fitBox();
     if (done) { $("box").classList.add("closed"); setHint("Today's box is packed and tied. Come back tomorrow for a new one, or try Orders or Make your own.", true); showAdmire(); }
@@ -268,8 +268,10 @@
     $("hint-btn").disabled = done;
     $("restart-btn").disabled = done || (fp ? box.every((d) => !d) : pos.every((p, k) => p < 0 || puz.givens[k] !== undefined));
     const ready = !!fp && box.some(Boolean) && !done;   // any box can be given, even one cookie
-    if (ready && $("give").hidden) { renderGive(); $("give").hidden = false; fitBox(); }
-    $("give").hidden = !ready;
+    // the give bar is always there in Make your own, so the box never changes size; Give waits for a cookie
+    $("give").hidden = !fp;
+    $("give-btn").disabled = !ready;
+    $("give-prev").disabled = $("give-next").disabled = !fp || done;
   }
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const cookieName = (k) => `${E.FIN_ADJ[k.f]} ${E.SHAPE_WORD[k.s][0]}`;
@@ -518,7 +520,6 @@
   async function giveBox() {
     done = true; celebrating = true; sel = null; renderSel();
     S.freeServed++; persist(); renderAll(); setHint("");
-    $("give").hidden = true;
     const F = FR[friend], W = wishOf(friend);
     const met = box.some((d) => d && designOf(d)[W.by] === W.v);
     const hello = ["Wow, delicious!", "Thank you, I love them!", "For me? They look so yummy!", "Ooh, they look so good!", "Mmm, they smell amazing!"];
