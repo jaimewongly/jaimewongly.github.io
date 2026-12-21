@@ -19,6 +19,8 @@
   const blank = () => ({ cur: { set: "base", i: 0 }, done: {}, splashes: {}, sound: true, seenHelp: false });
   let S;
   try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = blank(); }
+  // the main levels were redesigned as one-way-fit puzzles (set 2): old ticks belong to different levels
+  if (S.levelSet !== 2) { for (const k of Object.keys(S.done)) if (k[0] === "b") delete S.done[k]; S.levelSet = 2; S.cur = null; }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode: play on without saving */ } };
   SND.set(S.sound);
   ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => SND.unlock(), { once: true, capture: true }));
@@ -38,7 +40,10 @@
     const parts = ART.partsOf(b.k);
     if (parts) body = Body.create(Object.assign({ parts: parts.map(pp => {
       // each convex part sits at its own centre, measured from the block's centre of mass
-      const cx = pp.reduce((t, q) => t + q[0], 0) / pp.length, cy = pp.reduce((t, q) => t + q[1], 0) / pp.length;
+      // (its area centre, which is where Matter puts it; the corners' average is only right for rectangles)
+      let A = 0, cx = 0, cy = 0;
+      pp.forEach(([x0, y0], i) => { const [x1, y1] = pp[(i + 1) % pp.length], f = x0 * y1 - x1 * y0; A += f; cx += (x0 + x1) * f; cy += (y0 + y1) * f; });
+      cx /= 3 * A; cy /= 3 * A;
       return Bodies.fromVertices(x + cx, y + cy, [V(pp)]);
     }) }, opts));
     else if (s.r) body = Bodies.circle(x, y, s.r, opts, 32);
@@ -65,7 +70,7 @@
       return body;
     });
     Composite.add(engine.world, stones);
-    blocks = level.blocks.map((spec, j) => ({ k: spec.k, spec, look: ART.blockLook(spec, j), angle: 0, state: "tray", body: null, placedAt: 0, flipAt: 0 }));
+    blocks = level.blocks.map((spec, j) => ({ k: spec.k, spec, look: ART.blockLook(spec, j), angle: (spec.turn || 0) * STEP, state: "tray", body: null, placedAt: 0, flipAt: 0 }));
     held = null; selected = 0; phase = "play"; splashes = 0; ripples = []; poofs = [];
     hideRibbon(); stopCount();
     renderTray(); renderStatus();
@@ -128,7 +133,11 @@
     if (!held) return;
     Body.setPosition(held.body, { x: Math.max(-20, Math.min(W + 20, p.x)), y: Math.max(-120, Math.min(WATER - 10, p.y)) });
   }
-  function overlaps(body) { return Query.collides(body, Composite.allBodies(engine.world)).length > 0; }
+  // check each part of a block on its own: a concave block's outline (its convex hull) would cover its own notch or slot
+  function overlaps(body) {
+    const others = Composite.allBodies(engine.world).filter(o => o !== body);
+    return (body.parts.length > 1 ? body.parts.slice(1) : [body]).some(p => Query.collides(p, others).length > 0);
+  }
   function drop(backToTray) {
     const b = held; if (!b) return;
     held = null;
@@ -280,7 +289,7 @@
         Composite.remove(engine.world, b.body);
         const sky = b.body.position.y < WATER;
         if (!sky) ripples.push({ x: b.body.position.x, t: now });
-        b.state = "tray"; b.angle = 0; b.body = null; b.flipAt = 0;
+        b.state = "tray"; b.angle = (b.spec.turn || 0) * STEP; b.body = null; b.flipAt = 0;
         splashes++; S.splashes[levelId(setName, li)] = (S.splashes[levelId(setName, li)] || 0) + 1; save();
         SND.splash(); renderTray(); renderStatus();
         setHint(sky ? "Whoosh! That one floated away and came back to your tray." : "Splash! That one floated back to your tray. Try again.", true);

@@ -5,6 +5,7 @@
 //             ice: true      slippery: very low friction
 //             vanish: ms     the block disappears this long after it's placed
 //             kind "grav"    the gravity block: flips gravity a moment after it's placed
+//             turn: n        starts in the tray turned n eighths of the way round
 //   gravity:  1 is normal, -1 starts the level falling upwards (a world setting, unused for now)
 //   tip:      a friendly line under the board
 window.LEVELS = (() => {
@@ -22,27 +23,22 @@ window.LEVELS = (() => {
 
   const rock = (w, bottom) => ({ x: 300, y: (bottom - 220) / 2, w, h: bottom + 220 });   // a rock hanging from above
 
-  // The ramp comes from shapes that fight each other (round pieces that roll, top-heavy pieces,
-  // pieces that only balance one way), not from the width of the stone. Every level has one awkward piece.
+  // Every level is a small puzzle built around pieces that only work one way: a nest that holds a ball,
+  // a slot that holds the T's stem, a notch that sits on a point, an L that only locks one way round.
+  // Order matters too: a ball placed before its nest rolls away. Most other placements topple.
   const base = [
-    { name: "Half moon", platform: [slab(260)], blocks: ["rect", "half"], tip: "Drag a block from the tray onto the stone. The half circle rocks on its round side." },
-    { name: "Rolling start", platform: [slab(260)], blocks: ["square", "square", "circle"], tip: "A ball rolls away unless something holds it still." },
-    { name: "Plus sign", platform: [slab(240)], blocks: ["plus", "plank"], tip: "The plus stands on one of its arms." },
-    { name: "Ramps", platform: [slab(240)], blocks: ["wedge", "wedge", "rect"], tip: "Turn a block with the arrow buttons. Two ramps can make a box." },
-    { name: "Plus and ball", platform: [slab(240)], blocks: ["plus", "circle", "square"], tip: "Turn the plus into an X: its top makes a cosy nest for the ball." },
-    { name: "Hand in glove", platform: [slab(240)], blocks: ["ell", "ell", "plank"], tip: "Turn one L right round and the two fit together." },
-    { name: "Top heavy", platform: [slab(220)], blocks: ["trap", "trap", "square"], tip: "Wide side down is steady. Wide side up wants to tip." },
-    { name: "Lopsided", platform: [slab(240)], blocks: ["lop", "lop", "rect"], tip: "Lopsided blocks are heavier at their tall end." },
-    { name: "Two wheels", platform: [slab(260)], blocks: ["circle", "circle", "plank", "ell"], tip: "A plank across two balls makes a wobbly cart." },
-    { name: "Tip to tip", platform: [slab(260)], blocks: ["tri", "tri", "plank", "circle"], tip: "Two points can hold one plank." },
-    { name: "Chocks", platform: [slab(260)], blocks: ["wedge", "wedge", "big"], tip: "Two ramps facing each other hold a big ball. One ramp needs a different turn." },
-    { name: "Juggler", platform: [slab(220)], blocks: ["plus", "plus", "circle", "circle", "plank"], tip: "Two X shapes, two nests, and a lid on top." },
-    { name: "A bit of everything", platform: [slab(220)], blocks: ["plank", "square", "square", "circle", "half", "plus"], tip: "Big flat pieces low, round pieces where they can't roll." },
-    { name: "Mushroom", platform: [slab(200)], blocks: ["tee", "square", "square"], tip: "The T stands on its stem. Weigh each side of its cap the same." },
-    { name: "On the point", platform: [slab(240)], blocks: ["tri", "plank", "small", "small"], tip: "Centre the plank on the point, then keep the weight in the middle." },
-    { name: "Hammer", platform: [slab(220)], blocks: ["tee", "plank", "lop", "small"], tip: "Turn the T over for a steady base." },
-    { name: "Ball pit", platform: [slab(240)], blocks: ["plus", "circle", "plank", "circle"], tip: "A ball in the X's nest can hold up a plank, just about." },
-    { name: "Grand finale", platform: [slab(200)], blocks: ["plus", "plus", "circle", "plank", "trap", "tri"], tip: "Everything you've learned, all at once." },
+    { name: "Cosy nest", platform: [tilt(220, 16)], blocks: ["circle", "saddle"], tip: "The stone slopes, so a ball rolls off. Give it a nest first." },
+    { name: "Teacup", platform: [dome(220, 16)], blocks: ["circle", "cup"], tip: "A ball can't sit on a round stone. A cup can." },
+    { name: "X marks the nest", platform: [slab(200)], blocks: ["circle", "plus"], tip: "Turn the plus into an X: its top is a nest." },
+    { name: "Ramps", platform: [slab(220)], blocks: ["wedge", "wedge", "rect"], tip: "Turn a block with the arrow buttons. Two ramps can make a box." },
+    { name: "Peg in the hole", platform: [slab(200), rock(260, 360)], blocks: [{ k: "tee", turn: 4 }, "slot", "plank"], tip: "The rock is low. Turn the T over: its stem can drop out of sight." },
+    { name: "Hand in glove", platform: [slab(220)], blocks: ["ell", "ell", "plank"], tip: "Turn one L right round and the two lock together." },
+    { name: "Chocks", platform: [slab(260)], blocks: ["wedge", "wedge", "big"], tip: "Two ramps facing each other hold a big ball. One ramp needs turning round." },
+    { name: "Cradle", platform: [slab(280)], blocks: ["plank", "circle", "circle", "saddle", "saddle"], tip: "Balls make wheels. Wheels need chocks." },
+    { name: "Mushroom", platform: [slab(180), rock(260, 360)], blocks: ["square", "square", { k: "tee", turn: 4 }, "slot"], tip: "Not much room under the rock. Weigh each side of the cap the same." },
+    { name: "Two cups", platform: [slab(240)], blocks: ["plank", "circle", "cup", "circle", "cup"], tip: "Balls make legs, if something keeps them still." },
+    { name: "Juggler", platform: [slab(220)], blocks: ["circle", "plank", "plus", "circle", "plus"], tip: "Two X shapes, two nests, and a lid on top." },
+    { name: "Grand finale", platform: [slab(220)], blocks: ["circle", "saddle", "plank", "circle", { k: "tee", turn: 4 }, "saddle", "slot"], tip: "Everything you've learned, all at once." },
   ];
 
   // one sample level for each twist; Jaime will decide later how twists come in

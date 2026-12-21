@@ -31,6 +31,13 @@ window.ART = (() => {
     trap: { pts: [[0, 0], [140, 0], [105, 52], [35, 52]] },               // wide at the top: top-heavy
     lop: { pts: [[0, 52], [130, 52], [130, 30], [70, 0], [0, 0]] },       // lopsided: one end sloped off
     grav: { pts: box(0, 0, 62, 62), grav: true },                          // flips gravity when placed
+    // pieces that only work one way round
+    saddle: { pts: [[0, 0], [30, 0], [60, 30], [90, 0], [120, 0], [120, 60], [0, 60]],          // a V notch on top: holds a ball, or a point
+      parts: [[[0, 0], [30, 0], [60, 30], [60, 60], [0, 60]], [[60, 30], [90, 0], [120, 0], [120, 60], [60, 60]]] },
+    cup: { pts: [[0, 0], [14, 0], [14, 36], [96, 36], [96, 0], [110, 0], [110, 50], [0, 50]],   // holds a ball; upside down it caps a block
+      parts: [box(0, 36, 110, 50), box(0, 0, 14, 36), box(96, 0, 110, 36)] },
+    slot: { pts: [[0, 0], [29, 0], [41, 12], [41, 70], [79, 70], [79, 12], [91, 0], [120, 0], [120, 84], [0, 84]],  // the T's stem drops in
+      parts: [[[0, 0], [29, 0], [41, 12], [41, 84], [0, 84]], [[91, 0], [120, 0], [120, 84], [79, 84], [79, 12]], box(41, 70, 79, 84)] },   // (bevelled to guide it; the cap rests on top)
   };
   function centroid(pts) {
     let a = 0, cx = 0, cy = 0;
