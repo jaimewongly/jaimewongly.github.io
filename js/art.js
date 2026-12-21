@@ -299,7 +299,6 @@
     if (upR) s += `<g transform="translate(176,134) rotate(-4) scale(1.15)">${acorn}</g>`;
     // little motion marks beside the waving paw
     if (pose === "wave") s += `<path d="M20,142 q-6,-9 0,-19 M10,150 q-10,-14 0,-31" fill="none" stroke="${O}" stroke-width="4" stroke-linecap="round"/>`;
-    if (pose === "cheer") s += `<path d="M14,108 l8,-3 M18,92 l8,2 M178,76 l-8,-1 M168,62 l-6,6" stroke="#f7cf55" stroke-width="4" stroke-linecap="round"/>`;
     return s + `</g></svg>`;
   }
   const hedgehog = hazel; // the old name, for the tools that still call it
