@@ -13,8 +13,9 @@ window.THEME = (() => {
 
   const O = "#7a4e32";
   const PAL = {
-    grass: "#b6e29c", grassDot: "#a4d68b", flower: "#ffb8c8", flowerMid: "#ffd45e",
-    road: "#d8d0cb", roadEdge: "#c4bab4", dash: "#fffaf3", zebra: "#fffaf3",
+    // Sunny park: bright grass, lavender-grey road, a pale footpath and a sunny centre line
+    grass: "#8ee36b", grassDot: "#74d052", flower: "#ff8fb4", flowerMid: "#ffd23f", walk: "#fff1c9", centre: "#ffd23f",
+    road: "#c8c4d8", roadEdge: "#b3aec6", dash: "#fffaf3", zebra: "#fffaf3",
     glass: "#cfeaf7", cheek: "#ffb0c0", tail: "#ff8f8f", wheel: "#6b5647", hub: "#e8dccf",
     bubble: "#fffaf3", stop: "#ff8f8f", wait: "#ffd45e", star: "#ffd45e",
     cars: ["#ff9f8f", "#8fc6f0", "#ffd45e", "#8fdc9a", "#c7a6f0", "#ffb8c8"],

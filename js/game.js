@@ -54,6 +54,7 @@
   const patience = (score) => 6 - Math.min(3.2, score * 0.03);
   let L = LAYOUTS[S.layout];
   const hw = (r) => 34 * r.lanes;                       // half a road's width
+  const FOOTPATH = 8;
   const stopLine = (r) => hw(r) + 14;                    // cautious drivers wait behind the zebra
 
   // ---------- canvas and the town ----------
@@ -269,7 +270,7 @@
 
   // ---------- drawing ----------
   function isRoadAt(x, y, pad) {
-    return openRoads().some((r) => Math.abs((r.axis === "v" ? x : y) - roadPos(r)) < hw(r) + pad);
+    return openRoads().some((r) => Math.abs((r.axis === "v" ? x : y) - roadPos(r)) < hw(r) + FOOTPATH + pad);
   }
   function drawGround() {
     const g = document.createElement("canvas");
@@ -282,6 +283,18 @@
     ground = g;
   }
   function drawRoads(c) {
+    // footpaths first, so a crossing road covers the path running across it
+    L.roads.forEach((r, i) => {
+      if (!roadOpen(i)) return;
+      c.globalAlpha = Math.min(1, laneAge[i][0] / 0.8);
+      const p = roadPos(r), R = hw(r) + FOOTPATH;
+      c.fillStyle = T.PAL.walk;
+      if (r.axis === "h") c.fillRect(-20, p - R, W + 40, R * 2); else c.fillRect(p - R, -20, R * 2, H + 40);
+      c.strokeStyle = "#7a4e32"; c.lineWidth = 1.6; c.globalAlpha *= 0.35; c.beginPath();
+      if (r.axis === "h") { c.moveTo(-20, p - R); c.lineTo(W + 20, p - R); c.moveTo(-20, p + R); c.lineTo(W + 20, p + R); }
+      else { c.moveTo(p - R, -20); c.lineTo(p - R, H + 20); c.moveTo(p + R, -20); c.lineTo(p + R, H + 20); }
+      c.stroke(); c.globalAlpha = 1;
+    });
     L.roads.forEach((r, i) => {
       if (!roadOpen(i)) return;
       c.globalAlpha = Math.min(1, laneAge[i][0] / 0.8);
@@ -291,8 +304,9 @@
       if (hz) c.fillRect(-20, p - R, W + 40, R * 2); else c.fillRect(p - R, -20, R * 2, H + 40);
       c.strokeStyle = "#7a4e32"; c.lineWidth = 2.4;
       c.beginPath(); line(-R); line(R); c.stroke();
-      c.strokeStyle = T.PAL.dash; c.lineCap = "round";
+      c.strokeStyle = T.PAL.centre; c.lineCap = "round";
       c.lineWidth = 3; c.setLineDash([14, 12]); c.beginPath(); line(0); c.stroke();
+      c.strokeStyle = T.PAL.dash;
       // lanes going the same way are split by short thin dashes; a lane not open yet stays empty
       if (r.lanes > 1) { c.lineWidth = 2; c.setLineDash([6, 14]); c.beginPath(); line(-34); line(34); c.stroke(); }
       c.setLineDash([]);

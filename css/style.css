@@ -6,8 +6,8 @@
   --outline: #7a4e32;
   --cream: #fffaf3;
   --paper-shadow: #e3cdb4;
-  --page: #cdeccf;
-  --page-dot: #bfe4c1;
+  --page: #dcf6c6;
+  --page-dot: #c9efad;
   --accent: #ff8f7a;
   --accent-deep: #e0685a;
 }
@@ -47,7 +47,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* the town */
 .town-wrap { position: relative; flex: 1; min-height: 0; border: 3px solid var(--outline); border-radius: 20px; overflow: hidden;
-  box-shadow: 0 5px 0 var(--paper-shadow); background: #b6e29c; }
+  box-shadow: 0 5px 0 var(--paper-shadow); background: #8ee36b; }
 #town { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
 .town-wrap.paused #town { filter: saturate(.6) brightness(1.04); }
 .toast { position: absolute; left: 50%; top: 14px; transform: translate(-50%, -10px); opacity: 0; pointer-events: none;
@@ -97,7 +97,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sheet form { text-align: center; margin-top: 14px; }
 .rules { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 12px; }
 .rules li { display: flex; align-items: center; gap: 12px; }
-.rule-art { flex: none; width: 74px; height: auto; max-height: 92px; object-fit: contain; background: #e9f6e2; border-radius: 12px; padding: 4px; }
+.rule-art { flex: none; width: 74px; height: auto; max-height: 92px; object-fit: contain; background: #e6f8d8; border-radius: 12px; padding: 4px; }
 #rule-1, #rule-3 { width: 48px; height: 92px; margin: 0 13px; } #rule-2 { width: 74px; height: 58px; } #rule-4 { width: 74px; height: 66px; }
 .small-print { font-size: 14px; color: var(--ink-soft); }
 kbd { font-family: inherit; background: #fff; border: 1.5px solid var(--paper-shadow); border-bottom-width: 3px; border-radius: 6px; padding: 0 5px; font-size: 13px; }
