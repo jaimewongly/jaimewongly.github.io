@@ -138,7 +138,7 @@
       </div>`;
     const external = /^https?:/.test(g.url) && !g.url.includes("jaimewongly.github.io");
     if (g.soon === "open") // live but unfinished: opens the game; no data-id, so it isn't marked played or "New" later
-      return `<li class="tile is-soon open" style="--c:${g.color}"><a class="tile-in" href="${g.url}" aria-label="${esc(g.name)}, coming soon: have a look">${inner}</a></li>`;
+      return `<li class="tile is-soon open" style="--c:${g.color}"><a class="tile-in" data-peek="${g.id}" href="${g.url}" aria-label="${esc(g.name)}, coming soon: have a look">${inner}</a></li>`;
     return g.soon
       ? `<li class="tile is-soon" style="--c:${g.color}"><div class="tile-in" aria-disabled="true">${inner}</div></li>`
       : `<li class="tile" style="--c:${g.color}">${heartHTML(g)}<a class="tile-in" data-id="${g.id}" href="${g.url}"${external ? ' rel="noopener"' : ""} aria-label="Play ${esc(g.name)}">${inner}</a></li>`;

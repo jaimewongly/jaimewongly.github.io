@@ -1,7 +1,7 @@
 /* A game's own friend pops up from behind its card, once, when you scroll to it: they rise over the card's top
    edge like peeking over a fence, look around, and duck back down. One friend at a time. Never takes taps. */
 (() => {
-  const FRIENDS = {"carrot-patch": {"w": 68, "h": 107, "hx": 0.529, "hb": 0.7062}, "big-top-meadow": {"w": 70, "h": 110, "hx": 0.45, "hb": 0.6609}, "sock-drawer": {"w": 68, "h": 84, "hx": 0.433, "hb": 0.6244}, "teacup-cryptics": {"w": 79, "h": 78, "hx": 0.48, "hb": 0.8932}, "parcel-post": {"w": 65, "h": 89, "hx": 0.46, "hb": 0.6364}, "snowfall-stars": {"w": 67, "h": 81, "hx": 0.5, "hb": 0.5641}, "yarn-paws": {"w": 71, "h": 86, "hx": 0.433, "hb": 0.6327}, "cookie-rush": {"w": 67, "h": 96, "hx": 0.42, "hb": 0.6382}, "cozy-kitchen": {"w": 68, "h": 100, "hx": 0.42, "hb": 0.6191}, "chess-pals": {"w": 64, "h": 110, "hx": 0.48, "hb": 0.7009}, "tile-garden": {"w": 88, "h": 94, "hx": 0.592, "hb": 0.6521}, "spider-solitaire": {"w": 94, "h": 64, "hx": 0.5, "hb": 0.7673}};          // id: { w, h, hx (face centre across), hb (chin, share of height) }
+  const FRIENDS = {"carrot-patch": {"w": 68, "h": 107, "hx": 0.529, "hb": 0.7062}, "big-top-meadow": {"w": 70, "h": 110, "hx": 0.45, "hb": 0.6609}, "sock-drawer": {"w": 68, "h": 84, "hx": 0.433, "hb": 0.6244}, "teacup-cryptics": {"w": 79, "h": 78, "hx": 0.48, "hb": 0.8932}, "parcel-post": {"w": 65, "h": 89, "hx": 0.46, "hb": 0.6364}, "snowfall-stars": {"w": 67, "h": 81, "hx": 0.5, "hb": 0.5641}, "yarn-paws": {"w": 71, "h": 86, "hx": 0.433, "hb": 0.6327}, "cookie-rush": {"w": 67, "h": 96, "hx": 0.42, "hb": 0.6382}, "cozy-kitchen": {"w": 68, "h": 100, "hx": 0.42, "hb": 0.6191}, "chess-pals": {"w": 64, "h": 110, "hx": 0.48, "hb": 0.7009}, "tile-garden": {"w": 88, "h": 94, "hx": 0.592, "hb": 0.6521}, "spider-solitaire": {"w": 94, "h": 64, "hx": 0.5, "hb": 0.7673}, "slitherlink": {"w": 64, "h": 80, "hx": 0.48, "hb": 0.653}};          // id: { w, h, hx (face centre across), hb (chin, share of height) }
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const css = document.createElement("style");
   css.textContent = `
@@ -37,13 +37,14 @@
   const io = new IntersectionObserver((list) => {
     for (const e of list) {
       if (!e.isIntersecting) continue;
-      const a = e.target.querySelector("a.tile-in[data-id]"), id = a && a.dataset.id;
+      // finished games carry data-id; coming-soon tiles carry data-peek (no data-id, so a tap doesn't count as played)
+      const a = e.target.querySelector("a.tile-in[data-id], a.tile-in[data-peek]"), id = a && (a.dataset.id || a.dataset.peek);
       if (!id || done.has(id) || !FRIENDS[id] || busy) continue;
       done.add(id); io.unobserve(e.target); busy = true;
       setTimeout(() => play(e.target, id), 250);
     }
   }, { threshold: 0.8 });
-  const watch = () => document.querySelectorAll("#shelf .tile").forEach((t) => io.observe(t));
+  const watch = () => document.querySelectorAll("#shelf .tile, #soon-shelf .tile").forEach((t) => io.observe(t));
   watch();
-  new MutationObserver(watch).observe(document.getElementById("shelf"), { childList: true });
+  for (const id of ["shelf", "soon-shelf"]) { const box = document.getElementById(id); if (box) new MutationObserver(watch).observe(box, { childList: true }); }
 })();

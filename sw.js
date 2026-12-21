@@ -1,6 +1,6 @@
 /* Jaime's Arcade service worker: caches the arcade page itself so it opens instantly
  * and works offline. It only handles /arcade/ (its own folder); the games load as normal. */
-const CACHE = "arcade-v94";
+const CACHE = "arcade-v95";
 const SHELL = [
   "./", "index.html", "css/arcade.css", "js/art.js", "js/games.js", "js/icons.js", "js/arcade.js", "js/peek.js",
   "manifest.webmanifest", "icons/favicon.svg", "icons/icon-192.png", "img/friends-group.png",
