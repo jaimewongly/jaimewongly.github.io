@@ -76,7 +76,6 @@ main { max-width: 1180px; margin: 0 auto; padding: 14px 20px 24px; }
 .chip.on { background: var(--pink); }
 .chip .count { display: inline-block; min-width: 22px; margin-left: 3px; padding: 0 5px; border-radius: 999px;
   background: var(--ink); color: var(--cream); font-size: 13px; line-height: 20px; text-align: center; }
-.going { min-height: 1.3em; margin: 8px 0 2px; text-align: center; font-weight: 700; font-size: 15px; color: var(--ink-soft); }
 
 /* ---------- the shelf of tiles ---------- */
 .shelf {
@@ -148,7 +147,6 @@ a.tile-in:focus-visible { outline: 4px solid var(--rose); outline-offset: 4px; }
   border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink);
   transform: rotate(-4deg);
 }
-.sticker.cont { background: #ffe08a; animation: nudge 2.4s ease-in-out infinite; }
 .sticker.soon { background: var(--cream); }
 .sticker.new { background: var(--mint); transform: rotate(4deg); left: auto; right: 10px; }
 .chip-new.on { background: var(--mint); }
@@ -156,8 +154,6 @@ a.tile-in:focus-visible { outline: 4px solid var(--rose); outline-offset: 4px; }
   border-radius: 22px; background: var(--cream); font-weight: 700; color: var(--ink-soft); }
 .empty p { margin: 0 0 14px; }
 .empty .empty-big { font-size: 26px; font-weight: 800; color: var(--ink); }
-@keyframes nudge { 0%, 85%, 100% { transform: rotate(-4deg); } 90% { transform: rotate(-4deg) translateY(-3px); } }
-.is-cont .tile-in { border-color: var(--ink); }
 
 /* coming soon: greyed, not clickable */
 .is-soon .tile-in { box-shadow: 0 6px 0 #a9a3a6; border-color: #a9a3a6; border-style: dashed; background: #fbf5ec; cursor: default; }
@@ -183,7 +179,6 @@ a.tile-in:focus-visible { outline: 4px solid var(--rose); outline-offset: 4px; }
   .chip { font-size: 14px; padding: 5px 7px; min-height: 40px; box-shadow: 0 2px 0 var(--ink); }
   .chip .count { min-width: 19px; font-size: 12px; line-height: 18px; }
   .chip .wide { display: none; }
-  .going { font-size: 13px; }
   /* two tiles per row on phones: bigger thumbs than a long list, still easy to tap */
   .shelf { grid-template-columns: 1fr 1fr; gap: 14px; }
   .tile-in { border-radius: 16px; box-shadow: 0 4px 0 var(--ink); }

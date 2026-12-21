@@ -123,7 +123,7 @@
       ? `<img src="${g.img}" alt="" loading="lazy" width="600" height="360">`
       : `<div class="art">${ART[g.art] || ""}</div>`;
     const sticker = g.soon ? `<span class="sticker soon">Coming soon</span>`
-      : p.cont ? `<span class="sticker cont">${IC.play}Continue</span>` : isNew ? `<span class="sticker new">${IC.sparkle}New!</span>` : "";
+      : isNew ? `<span class="sticker new">${IC.sparkle}New!</span>` : "";
     const stats = p.stats.length
       ? p.stats.map((t) => `<span class="stat">${ICSTAT(esc(t))}</span>`).join("")
       : isNew ? `<span class="stat new">Not played yet</span>` : "";
@@ -139,7 +139,7 @@
     const external = /^https?:/.test(g.url) && !g.url.includes("jaimewongly.github.io");
     return g.soon
       ? `<li class="tile is-soon" style="--c:${g.color}"><div class="tile-in" aria-disabled="true">${inner}</div></li>`
-      : `<li class="tile${p.cont ? " is-cont" : ""}" style="--c:${g.color}">${heartHTML(g)}<a class="tile-in" data-id="${g.id}" href="${g.url}"${external ? ' rel="noopener"' : ""} aria-label="Play ${esc(g.name)}${p.cont ? " (puzzle in progress)" : ""}">${inner}</a></li>`;
+      : `<li class="tile" style="--c:${g.color}">${heartHTML(g)}<a class="tile-in" data-id="${g.id}" href="${g.url}"${external ? ' rel="noopener"' : ""} aria-label="Play ${esc(g.name)}">${inner}</a></li>`;
   }
 
   function renderShelf() {
@@ -159,10 +159,6 @@
     const back = $("show-all");
     if (back) back.onclick = () => setFilter("all");
     renderFavRow();
-    const going = GAMES.filter((g) => !g.soon && progressOf(g).cont).map((g) => g.name);
-    $("going").textContent = going.length
-      ? `In progress: ${going.slice(0, -1).join(", ")}${going.length > 1 ? " and " : ""}${going[going.length - 1]}`
-      : "";
   }
 
   // Nothing matches the search: say so kindly, offer to clear it, and point to matches under "All games".
