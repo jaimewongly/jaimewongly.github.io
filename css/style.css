@@ -232,3 +232,6 @@ button { font-family: inherit; color: inherit; }
 /* a little life: the pals breathe gently while they wait (stopped by reduced motion above) */
 @keyframes pal-bob { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-2px) scaleY(1.012); } }
 .panel-pal svg, .side-pal svg, .pal-card[aria-checked="true"] .head svg { animation: pal-bob 2.8s ease-in-out infinite; transform-origin: 50% 95%; }
+
+/* the arcade button shares the left side on phones: smaller name and tagline on the narrowest ones */
+@media (max-width: 360px) { .hf { --hf-size-tight: 19px; --hf-tag-tight: 9.2px; } }
