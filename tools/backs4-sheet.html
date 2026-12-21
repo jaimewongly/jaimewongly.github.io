@@ -15,21 +15,21 @@
   .shot { width: 214px; border: 2px solid #7a4e32; border-radius: 10px; display: block; }
   .cap { font-size: 12px; color: #8a7463; margin-top: -6px; }
 </style></head><body>
-<h1>Spider Solitaire: fresh card backs</h1>
-<p class="lead">Five new backs in the pastel felt greens, next to today's lattice. Each is shown large, on the stock pile and on the face-down cards in the columns, in the real game on an iPad.</p>
+<h1>Spider Solitaire: more Classic backs</h1>
+<p class="lead">Five more Classic backs in greens, cream and the spade navy only (no pink or yellow), next to today's Classic A. Each is shown large, on the stock pile and on the face-down cards in the columns, in the real game on an iPad.</p>
 <div class="grid" id="g"></div>
 <script src="../js/art.js"></script>
 <script>
   const shots = new URLSearchParams(location.search).get('shots');
   const opts = [
-    ['lattice', 'Today: Lattice', 'for comparison'],
-    ['classic', 'A. Classic', 'mirrored scrolls, a scalloped frame, a heart medallion, corner fans'],
-    ['suits', 'B. Tiny suits', 'hearts, spades, diamonds and clubs in two greens'],
-    ['bow', 'C. Lacey\'s bow', 'her pink bow in a scalloped cream frame, little hearts around'],
-    ['quilt', 'D. Quilted', 'puffy diamonds, running stitches, pink cross-stitches'],
-    ['wreath', 'E. Wreath', 'my idea: a leaf and blossom wreath around an ace of hearts'],
+    ['classic', 'Today: Classic A', 'for reference'],
+    ['classicSpade', 'B. Spade', 'a navy spade in a scalloped medallion, scalloped frame, corner fans'],
+    ['classicClub', 'C. Club in an arch', 'a navy club on a cream oval, an arched window frame, leaves'],
+    ['classicLozenge', 'D. Diamond lozenge', 'a tall cream lozenge, a navy diamond, double scalloped frame'],
+    ['classicStar', 'E. Star rosette', 'an eight-point star, a ring of navy dots, a double frame'],
+    ['classicPetal', 'F. Four petals', 'a cream four-petal flower, a navy centre, an arched frame'],
   ];
-  document.getElementById('g').innerHTML = opts.map(([b, nm, ds]) => `<div class="opt ${b === 'lattice' ? 'now' : ''}"><h2>${nm}<small>${ds}</small></h2>` +
+  document.getElementById('g').innerHTML = opts.map(([b, nm, ds]) => `<div class="opt ${b === 'classic' ? 'now' : ''}"><h2>${nm}<small>${ds}</small></h2>` +
     `<div class="big">${Art.back({ back: b })}</div>` +
     `<img class="shot" src="${shots}/stock-${b}.png"><div class="cap">the stock pile</div>` +
     `<img class="shot" src="${shots}/top-${b}.png"><div class="cap">face-down cards in the columns</div></div>`).join('');

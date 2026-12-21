@@ -478,6 +478,68 @@ window.Art = (() => {
         pip('hearts', 0, 3, 8.5, '#ff7a93', 0) + `</g>`);
     },
   });
+  /* round 6: more Classic backs (Jaime: "we're on to something"), greens, cream and the spade navy only */
+  const CN = '#4a4370', CL = '#f4f9f1', CM = '#a6d6b5';
+  const ring = (r, n, b) => { let d = ''; for (let k = 0; k <= n; k++) { const t = k / n * Math.PI * 2, x = Math.cos(t) * r, y = Math.sin(t) * r;
+    if (!k) d += `M${x.toFixed(2)},${y.toFixed(2)} `; else { const m = (k - .5) / n * Math.PI * 2; d += `Q${(Math.cos(m) * (r + b)).toFixed(2)},${(Math.sin(m) * (r + b)).toFixed(2)} ${x.toFixed(2)},${y.toFixed(2)} `; } } return d + 'Z'; };
+  const arch = (x0, y0, x1, y1, h) => `M${x0},${y1 - h} V${y0 + h} A${(x1 - x0) / 2},${h} 0 0 1 ${x1},${y0 + h} V${y1 - h} A${(x1 - x0) / 2},${h} 0 0 1 ${x0},${y1 - h} Z`;
+  const cFan = (x, y, r, col) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0,0 L15,0 A15,15 0 0 1 0,15 Z" fill="${col}"/>` +
+    [22.5, 45, 67.5].map((a) => `<path d="M0,0 L${(Math.cos(a * Math.PI / 180) * 14).toFixed(2)},${(Math.sin(a * Math.PI / 180) * 14).toFixed(2)}" stroke="${CM}" stroke-width="1.2"/>`).join('') + `<circle r="3.6" fill="${CM}"/></g>`;
+  const fans = (col) => cFan(9.5, 9.5, 0, col) + cFan(90.5, 9.5, 90, col) + cFan(90.5, 130.5, 180, col) + cFan(9.5, 130.5, 270, col);
+  const leafPair = (y, flip, col) => `<g transform="translate(50 ${y}) scale(1 ${flip})"><path d="M0,0 C7,-6 15,-4 17,2 C11,3 6,3 0,0 Z M0,0 C-7,-6 -15,-4 -17,2 C-11,3 -6,3 0,0 Z" fill="${col}"/><circle cx="0" cy="-5" r="2.4" fill="${col}"/></g>`;
+  Object.assign(BACKS, {
+    // B: a navy spade in a scalloped cream medallion, scalloped frame, corner fans
+    classicSpade: () => ground('#86c39b') + clipIn(fans(CL) +
+      `<path d="${scallopRect(17, 20, 66, 100, 8, 12, 2.6)}" fill="none" stroke="${CL}" stroke-width="1.6"/>` +
+      leafPair(40, 1, CL) + leafPair(100, -1, CL) +
+      `<g transform="translate(50 70)"><path d="${ring(19, 14, 3.4)}" fill="${CL}"/><circle r="15.5" fill="none" stroke="${CM}" stroke-width="1.1" stroke-dasharray="2 2.2"/></g>` +
+      pip('spades', 50, 70, 13, CN, 0) + [[50, 13], [50, 127]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.4" fill="${CL}"/>`).join('')),
+    // C: a navy club on a cream oval in an arched (window) frame, little leaves in the corners
+    classicClub: () => {
+      const leaf = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0,0 C4,-7 12,-8 15,-4 C12,1 5,2 0,0 Z" fill="${CL}"/><path d="M0,0 C-1,-7 3,-13 8,-14 C9,-9 5,-3 0,0 Z" fill="${CM}"/></g>`;
+      return ground('#7fbb92') + clipIn(leaf(10, 13, 20) + leaf(90, 13, 160) + leaf(10, 127, -20) + leaf(90, 127, 200) +
+        `<path d="${arch(18, 16, 82, 124, 18)}" fill="#93c9a3" stroke="${CL}" stroke-width="1.8"/>` +
+        `<path d="${arch(23, 22, 77, 118, 15)}" fill="none" stroke="${CL}" stroke-width="1" stroke-dasharray="2.2 2.2"/>` +
+        `<ellipse cx="50" cy="70" rx="17" ry="21" fill="${CL}"/>` + pip('clubs', 50, 70, 12.5, CN, 0) +
+        `<path d="M50,30 l3,4 l-3,4 l-3,-4 Z M50,102 l3,4 l-3,4 l-3,-4 Z" fill="${CL}"/>`);
+    },
+    // D: a tall diamond lozenge with a navy diamond, double scalloped frame, quarter rounds in the corners
+    classicLozenge: () => ground('#8ec6a0') + clipIn(
+      [[7, 7], [93, 7], [93, 133], [7, 133]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="13" fill="${CL}"/><circle cx="${x}" cy="${y}" r="8" fill="${CM}"/>`).join('') +
+      `<path d="${scallopRect(16, 19, 68, 102, 8, 12, 2.4)}" fill="none" stroke="${CL}" stroke-width="1.6"/>` +
+      `<rect x="21" y="24" width="58" height="92" rx="4" fill="none" stroke="${CL}" stroke-width="1" opacity=".8"/>` +
+      `<path d="M50,30 L74,70 L50,110 L26,70 Z" fill="${CL}"/><path d="M50,38 L69,70 L50,102 L31,70 Z" fill="none" stroke="${CM}" stroke-width="1.3"/>` +
+      pip('diamonds', 50, 70, 12, CN, 0) +
+      [[50, 49], [50, 91]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2" fill="${CN}"/>`).join('')),
+    // E: an eight-point star rosette with a navy ring of dots, a plain double frame, corner fans
+    classicStar: () => {
+      let star = ''; for (let k = 0; k < 16; k++) { const r = k % 2 ? 13 : 27, t = k / 16 * Math.PI * 2 - Math.PI / 2; star += (k ? 'L' : 'M') + (50 + Math.cos(t) * r).toFixed(2) + ',' + (70 + Math.sin(t) * r).toFixed(2); }
+      let dots = ''; for (let k = 0; k < 12; k++) { const t = k / 12 * Math.PI * 2; dots += `<circle cx="${(50 + Math.cos(t) * 9).toFixed(2)}" cy="${(70 + Math.sin(t) * 9).toFixed(2)}" r="1.5" fill="${CN}"/>`; }
+      return ground('#86c39b') + clipIn(fans(CL) +
+        `<rect x="16" y="19" width="68" height="102" rx="7" fill="none" stroke="${CL}" stroke-width="1.8"/><rect x="21" y="24" width="58" height="92" rx="4" fill="none" stroke="${CL}" stroke-width="1"/>` +
+        `<path d="${star}Z" fill="${CL}"/><circle cx="50" cy="70" r="12" fill="${CM}"/>${dots}<circle cx="50" cy="70" r="4" fill="${CN}"/>` +
+        leafPair(35, 1, CL) + leafPair(105, -1, CL));
+    },
+    // F: a four-petal flower (quatrefoil) with a navy heart-free centre, an arched scalloped frame
+    classicPetal: () => {
+      const petals = [0, 90, 180, 270].map((a) => `<ellipse cx="0" cy="-13" rx="11" ry="14" fill="${CL}" transform="rotate(${a})"/>`).join('');
+      const small = [45, 135, 225, 315].map((a) => `<ellipse cx="0" cy="-19" rx="3.2" ry="5.6" fill="${CM}" transform="rotate(${a})"/>`).join('');
+      return ground('#7fbb92') + clipIn(
+        [[50, 9], [50, 131], [9, 70], [91, 70]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="${CL}"/>`).join('') +
+        `<path d="${arch(16, 17, 84, 123, 20)}" fill="none" stroke="${CL}" stroke-width="1.8"/>` +
+        `<g transform="translate(50 70)">${small}${petals}<circle r="10" fill="${CM}"/>` +
+        [0, 90, 180, 270].map((a) => `<ellipse cx="0" cy="-4.6" rx="2.4" ry="3.8" fill="${CN}" transform="rotate(${a})"/>`).join('') + `<circle r="2" fill="${CL}"/></g>` +
+        leafPair(36, 1, CL) + leafPair(104, -1, CL));
+    },
+  });
+  // Tiny Suits as page wallpaper (round 6 mock): a quiet repeating tile; tone 1 is softest
+  function suitsWall(tone = 1) {
+    const c = tone === 1 ? ['#d3e5cd', '#dbe9d6'] : ['#c4dcbd', '#d1e4cb'];
+    const order = ['hearts', 'spades', 'diamonds', 'clubs'];
+    let m = '';
+    for (let r = 0; r < 4; r++) for (let c2 = 0; c2 < 4; c2++) m += pip(order[(c2 + r) % 4], 9 + c2 * 22 + (r % 2 ? 11 : 0), 9 + r * 19, 6.4, (c2 + r) % 2 ? c[1] : c[0], 0);
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="88" height="76" viewBox="0 0 88 76">${m}</svg>`;
+  }
   // the Settings picker, in order, two rows of four (damask II stays reachable with ?back=damask2)
   const SHOWN_BACKS = ['lattice', 'damask', 'brocade', 'lace', 'gingham', 'web', 'stars', 'hearts'];
   function back(deck) {
@@ -490,14 +552,15 @@ window.Art = (() => {
   /* ---------- Lacey, the mascot: a little round lavender spider with a pink bow ----------
      200-unit art centred on 0,0 (head-body about 120 tall). Mabel's rounded build, short arms from
      the shoulders and round paws; six little legs. Poses: idle, tada (arms up), hang (on a thread), peek. */
-  const LAV = '#c3b2ea', LAV2 = '#a894d8';
+  const LAV0 = '#c3b2ea', LAV2 = '#a894d8';
   // round 3 mock shapes (Jaime: rounder and shorter, no shadow under the chin, as soft as can be)
   const LACEY_V = {
     a: { w: 60, top: -52, bot: 60, legs: 'M-52,4 C-64,-10 -77,-7 -80,9 M-55,22 C-70,13 -81,20 -83,36 M-49,40 C-62,37 -74,46 -74,61', lw: 8 },
     b: { w: 60, top: -52, bot: 60, legs: 'M-54,2 C-66,-8 -77,-4 -80,8 M-57,22 C-70,18 -80,26 -81,37 M-50,40 C-60,42 -68,50 -68,59', lw: 11, toes: 1 },
     c: { w: 65, top: -46, bot: 54, legs: 'M-59,2 C-68,-2 -74,3 -76,9 M-62,22 C-71,22 -77,29 -77,35 M-55,39 C-62,43 -66,49 -65,54', lw: 12, toes: 1 },
   };
-  function laceyBody(pose = 'idle', v = 'a') {   // shape A, rounder, is Lacey now (Jaime, 2026-12-20); v = 'old' draws the round 1 egg
+  function laceyBody(pose = 'idle', v = 'a', look) {   // look = { fill, bow: false }: colour mocks (round 6)
+    const LAV = (look && look.fill) || LAV0;   // shape A, rounder, is Lacey now (Jaime, 2026-12-20); v = 'old' draws the round 1 egg
     const sw = 5, V = LACEY_V[v];
     const legs = V ? V.legs : 'M-48,8 C-64,-10 -80,-6 -84,14 M-50,26 C-68,14 -84,22 -86,42 M-44,44 C-60,38 -76,48 -76,66';
     const lw = V ? V.lw : 8, dy = V ? Math.round((V.bot - 74) * 0.75) : 0;
@@ -523,7 +586,7 @@ window.Art = (() => {
     s += pose === 'tada' ? `<path d="M-9,20 Q0,33 9,20 Z" fill="#ff8fa3" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>`
       : `<path d="M-7,20 Q-3.5,25 0,21 Q3.5,25 7,20" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`;
     // bow on top
-    s += `<g transform="translate(26 ${V ? V.top + 7 : -50}) rotate(14)"><path d="M0,0 C-8,-12 -24,-12 -24,0 C-24,12 -8,12 0,0 Z M0,0 C8,-12 24,-12 24,0 C24,12 8,12 0,0 Z" fill="#ff9fb4" stroke="${O}" stroke-width="4" stroke-linejoin="round"/><circle r="5.6" fill="#ff7f9c" stroke="${O}" stroke-width="3.4"/></g>`;
+    if (!look || look.bow !== false) s += `<g transform="translate(26 ${V ? V.top + 7 : -50}) rotate(14)"><path d="M0,0 C-8,-12 -24,-12 -24,0 C-24,12 -8,12 0,0 Z M0,0 C8,-12 24,-12 24,0 C24,12 8,12 0,0 Z" fill="#ff9fb4" stroke="${O}" stroke-width="4" stroke-linejoin="round"/><circle r="5.6" fill="#ff7f9c" stroke="${O}" stroke-width="3.4"/></g>`;
     // arms: short, from the shoulders, round paws
     const ax = V ? V.w - 56 : 0;
     const arm = pose === 'tada' ? [`M${-46 - ax},12 C${-58 - ax},-2 ${-66 - ax},-14 ${-70 - ax},-26`, [-71 - ax, -30]] : pose === 'hang' ? [`M${-50 - ax},20 C${-62 - ax},12 ${-68 - ax},4 ${-70 - ax},-6`, [-71 - ax, -10]]
@@ -534,8 +597,8 @@ window.Art = (() => {
     s += `<circle cx="${arm[1][0]}" cy="${arm[1][1]}" r="9" fill="${LAV}" stroke="${O}" stroke-width="${sw}"/><circle cx="${-arm[1][0]}" cy="${arm[1][1]}" r="9" fill="${LAV}" stroke="${O}" stroke-width="${sw}"/>`;
     return s + '</g>';
   }
-  function lacey(pose = 'idle', v = 'a') {
-    return `<svg viewBox="-92 -84 184 184" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="lacey ${pose}">${laceyBody(pose, v)}</svg>`;
+  function lacey(pose = 'idle', v = 'a', look) {
+    return `<svg viewBox="-92 -84 184 184" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="lacey ${pose}">${laceyBody(pose, v, look)}</svg>`;
   }
 
   /* ---------- small drawn UI icons (no emoji anywhere): 24 units, flat fills, brown outline ---------- */
@@ -575,5 +638,5 @@ window.Art = (() => {
   };
   const withColours = (deck, four) => Object.assign({}, deck, { colours: four ? COLOURS.four : COLOURS.classic, four });
 
-  return { O, SUITS, RANKS, COLOURS, KINDS, DECKS, BACKS: SHOWN_BACKS, card, back, pip, lacey, laceyBody, mix, withColours, svg, icon, suitIcon, ICONS: Object.keys(ICONS) };
+  return { suitsWall, O, SUITS, RANKS, COLOURS, KINDS, DECKS, BACKS: SHOWN_BACKS, card, back, pip, lacey, laceyBody, mix, withColours, svg, icon, suitIcon, ICONS: Object.keys(ICONS) };
 })();

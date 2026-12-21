@@ -47,6 +47,8 @@
   const Q = new URLSearchParams(location.search);
   const homeRow = Q.get('home') !== 'stack';   // the classic row of eight finished-run spots, bottom-left (Jaime, 2026-12-20)
   const pal = Q.get('pal') || 'felt';   // pastel felt is the default (Jaime, 2026-12-20); ?pal=lavender|cream|sky to compare
+  // round 6 mock: ?wall=1|2 tiles Tiny Suits behind the table instead of the flower sprigs
+  if (Q.get('wall')) document.body.style.background = `url("data:image/svg+xml,${encodeURIComponent(Art.suitsWall(+Q.get('wall')))}") 0 0 / 88px auto repeat, var(--page)`;
   if (pal && pal !== 'lavender') document.documentElement.classList.add('pal-' + pal);
   if (homeRow) { document.documentElement.classList.add('home-row'); $('mat').append($('donePile'), $('stock')); }
   // drawn icons on the buttons (no emoji anywhere)
@@ -548,7 +550,9 @@
   $('setHow').addEventListener('click', () => { closeSettings(); openHow(); });
 
   /* ---------- go ---------- */
-  $('orn').innerHTML = '<i class="thread"></i>' + Art.lacey('idle');
+  // round 6 mock: ?lacey=1|2|3 draws her without the bow in faint tints of the spade navy
+  const LOOK = { 1: { fill: '#8f8bbb', bow: false }, 2: { fill: '#aaa7cf', bow: false }, 3: { fill: '#c4c2e1', bow: false } }[Q.get('lacey')];
+  $('orn').innerHTML = '<i class="thread"></i>' + Art.lacey('idle', 'a', LOOK);
   setDeck();
   start();
   if ('ResizeObserver' in window) new ResizeObserver(() => { if (g) { layout(); render(false); } }).observe($('mat'));
