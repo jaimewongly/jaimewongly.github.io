@@ -15,19 +15,20 @@
 
     S: 60,       // one cell in board units
     WALL: 20,    // the bamboo wall around the board
-    mask: 0,     // which carved mask the hero wears (the game picks one per level): 0, 1 or 2
-    MASKS: 3,
+    mask: 0,     // which carved mask the hero wears (the game picks one per level, in turn): 0 to 5
+    MASKS: 6,
 
     colors: {
       outline: O,
-      wall: "#cfa86e",       // bamboo tan
-      wallTop: "#e2c48f",
-      floor: "#efe0bd",
-      floorLine: "#dfcb9f",
-      // coconut and carved-wood browns: husk, coconut flesh, deep shell, light carved wood, warm wood (each with its grain)
-      woods: ["#c99a6b", "#f4e6cf", "#a87449", "#e2bd8a", "#d6ab78"],
-      grains: ["#94653c", "#c9a57a", "#6f4626", "#b0804c", "#a0703f"],
-      grain: "#94653c",
+      // torch-lit dusk: a dark walnut box, and warm-lit coconut and carved-wood blocks that stand out on its dark floor
+      wall: "#6b4527",
+      wallTop: "#86593a",
+      joint: "#4e301b",      // the bamboo joints along the wall
+      floor: "#4a3221",
+      floorLine: "#3e2a1b",
+      woods: ["#b07a48", "#e6cfa8", "#8a5a36", "#c9955e", "#a86f40"],
+      grains: ["#7a4e2a", "#b89a70", "#5e3a1f", "#94683a", "#774a26"],
+      grain: "#7a4e2a",
       hero: "#d9553f",       // torch red
       carve: "#9e3a2c",      // the mask's carved grooves, brows and nose
       bone: "#f4e6cf",       // horns, teeth, eyes
@@ -36,7 +37,7 @@
       flame: "#ef8a4a",      // torch orange
       flameCore: "#f6c35a",
       leaf: "#4c7a4a",       // jungle green
-      flower: "#e8775a",
+      flower: "#c9502f",     // hibiscus red-orange
       teal: "#5fa8a0",       // lagoon teal
       hint: "#ffd45e",
     },
@@ -50,8 +51,8 @@
       g += `<rect x="${-W + 5}" y="${-W + 5}" width="${size + 2 * W - 10}" height="${size + 2 * W - 10}" rx="17" fill="none" stroke="${c.wallTop}" stroke-width="3"/>`;
       for (let k = 1; k < n; k++) {
         const t = k * S;
-        g += `<path d="M${t} ${-W + 3}v${W - 5}M${t} ${size + 2}v${W - 5}M${-W + 3} ${t}h${W - 5}" stroke="#b8925a" stroke-width="2.2" stroke-linecap="round"/>`;
-        if (k !== exitRow && k !== exitRow + 1) g += `<path d="M${size + 2} ${t}h${W - 5}" stroke="#b8925a" stroke-width="2.2" stroke-linecap="round"/>`;
+        g += `<path d="M${t} ${-W + 3}v${W - 5}M${t} ${size + 2}v${W - 5}M${-W + 3} ${t}h${W - 5}" stroke="${c.joint}" stroke-width="2.2" stroke-linecap="round"/>`;
+        if (k !== exitRow && k !== exitRow + 1) g += `<path d="M${size + 2} ${t}h${W - 5}" stroke="${c.joint}" stroke-width="2.2" stroke-linecap="round"/>`;
       }
       g += `<rect x="-2" y="-2" width="${size + 4}" height="${size + 4}" rx="8" fill="${c.floor}" stroke="${O}" stroke-width="2.4"/>`;
       for (let k = 1; k < n; k++) g += `<path d="M2 ${k * S}H${size - 2}" stroke="${c.floorLine}" stroke-width="2"/>`;   // floor planks
@@ -64,7 +65,7 @@
     // a little painted arrow on the floor by the gap, with a tiki torch on the wall either side of it
     exitArrow(n, exitRow) {
       const S = ART.S, x = n * S + ART.WALL / 2 - 1, y = exitRow * S + S / 2;
-      let g = `<path class="exit-arrow" d="M${x - 5} ${y - 8}L${x + 3} ${y}L${x - 5} ${y + 8}" fill="none" stroke="${O}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+      let g = `<path class="exit-arrow" d="M${x - 5} ${y - 8}L${x + 3} ${y}L${x - 5} ${y + 8}" fill="none" stroke="${ART.colors.flameCore}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`;
       const tx = n * S + ART.WALL / 2;
       if (exitRow > 0) g += `<g class="torch" transform="translate(${tx} ${exitRow * S - 22})">${torch(0.9)}</g>`;
       if (exitRow < n - 1) g += `<g class="torch" transform="translate(${tx} ${(exitRow + 1) * S + 30})">${torch(0.9)}</g>`;
@@ -166,6 +167,47 @@
       g += `<path d="M9 22H19M8 30H18M9 38H19M101 22H111M102 30H112M101 38H111" stroke="${c.carve}" stroke-width="2.2" stroke-linecap="round"/>`;
       return g;
     },
+    // 3: feathered chief: three carved feathers on top, square scowling eyes, striped band and cheeks
+    () => {
+      const c = ART.colors;
+      let g = `<path d="M40 14C36 8 37 3 41 0C46 4 47 9 46 14Z" fill="${c.leaf}" ${ol(1.6)}/><path d="M80 14C84 8 83 3 79 0C74 4 73 9 74 14Z" fill="${c.leaf}" ${ol(1.6)}/><path d="M56 13C54 7 56 2 60 -1C64 2 66 7 64 13Z" fill="${c.flame}" ${ol(1.6)}/>`;
+      g += `<rect x="3.5" y="12" width="113" height="44.5" rx="9" fill="${c.hero}" ${ol(2.8)}/>`;
+      g += `<path d="M10 17H110" stroke="${c.carve}" stroke-width="2.4" stroke-linecap="round"/>`;
+      g += `<path d="M27 22L52 27V30L27 26Z" fill="${c.carve}" ${ol(1.5)}/><path d="M93 22L68 27V30L93 26Z" fill="${c.carve}" ${ol(1.5)}/>`;
+      g += `<g class="pupils"><rect x="31" y="29" width="18" height="9" rx="2" fill="${c.bone}" ${ol(1.7)}/><rect x="71" y="29" width="18" height="9" rx="2" fill="${c.bone}" ${ol(1.7)}/><rect x="42" y="31" width="5" height="5" rx="1" fill="${c.eye}"/><rect x="73" y="31" width="5" height="5" rx="1" fill="${c.eye}"/></g>`;
+      g += `<path d="M60 25L68 41H52Z" fill="${c.carve}" ${ol(1.8)}/>`;
+      g += `<rect x="30" y="43" width="60" height="10.5" rx="3" fill="${c.mouth}" ${ol(2)}/>` + teeth(31, 89, 44, 52.5, 7.25);
+      for (const x of [9, 101]) g += `<path d="M${x} 26h10M${x} 33h10M${x} 40h10M${x} 47h10" stroke="${c.carve}" stroke-width="2.2" stroke-linecap="round"/>`;
+      return g;
+    },
+    // 4: big-mouth roar: an arched head, tiny fierce eyes, a huge roaring mouth with fangs and a tongue
+    () => {
+      const c = ART.colors;
+      let g = `<path d="M3.5 52V24Q3.5 4 60 3Q116.5 4 116.5 24V52Q116.5 56.5 112 56.5H8Q3.5 56.5 3.5 52Z" fill="${c.hero}" ${ol(2.8)}/>`;
+      g += `<path d="M22 11Q60 2 98 11" fill="none" stroke="${c.carve}" stroke-width="2.2" stroke-linecap="round"/>`;
+      g += `<path d="M30 15L53 22M90 15L67 22" stroke="${c.carve}" stroke-width="4.5" stroke-linecap="round"/>`;
+      g += `<g class="pupils"><circle cx="44" cy="25" r="4.6" fill="${c.bone}" ${ol(1.6)}/><circle cx="76" cy="25" r="4.6" fill="${c.bone}" ${ol(1.6)}/><circle cx="45" cy="25.5" r="2" fill="${c.eye}"/><circle cx="75" cy="25.5" r="2" fill="${c.eye}"/></g>`;
+      g += `<path d="M60 21L65.5 31H54.5Z" fill="${c.carve}" ${ol(1.6)}/>`;
+      g += `<path d="M20 33H100Q100 55 60 55Q20 55 20 33Z" fill="${c.mouth}" ${ol(2.2)}/>`;
+      g += `<path d="${zig(30, 90, 33.8, 5, 6)}Z" fill="${c.bone}" ${ol(1)}/><path d="M24 33.8L29 46L34 33.8ZM86 33.8L91 46L96 33.8Z" fill="${c.bone}" ${ol(1.3)}/>`;
+      g += `<path d="M44 53.5L48 47L52 53.5ZM68 53.5L72 47L76 53.5Z" fill="${c.bone}" ${ol(1.1)}/><path d="M52 50Q60 44 68 50Q60 54 52 50Z" fill="${c.flame}" ${ol(1.3)}/>`;
+      g += `<path d="M9 26q3 -3 6 0t-3 6M111 26q-3 -3 -6 0t3 6" fill="none" stroke="${c.carve}" stroke-width="2" stroke-linecap="round"/>`;
+      return g;
+    },
+    // 5: lightning and ram horns: horns curl at the sides, a bolt down the forehead, triangle eyes and fangs
+    () => {
+      const c = ART.colors;
+      let g = `<rect x="13" y="3.5" width="94" height="53" rx="9" fill="${c.hero}" ${ol(2.8)}/>`;
+      g += `<path d="M14 16C4 12 1 24 6 30C10 35 17 31 14 26C12 23 8 25 9 27" fill="${c.bone}" ${ol(1.8)}/><path d="M106 16C116 12 119 24 114 30C110 35 103 31 106 26C108 23 112 25 111 27" fill="${c.bone}" ${ol(1.8)}/>`;
+      g += `<path d="M57 6L63 12L57 16L63 21" fill="none" stroke="${c.carve}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+      g += `<path d="M24 17L54 22L52 26L25 21Z" fill="${c.carve}" ${ol(1.5)}/><path d="M96 17L66 22L68 26L95 21Z" fill="${c.carve}" ${ol(1.5)}/>`;
+      g += `<g class="pupils"><path d="M28 25L52 28L40 37Z" fill="${c.bone}" ${ol(1.7)}/><path d="M92 25L68 28L80 37Z" fill="${c.bone}" ${ol(1.7)}/><circle cx="42" cy="29.5" r="2.4" fill="${c.eye}"/><circle cx="78" cy="29.5" r="2.4" fill="${c.eye}"/></g>`;
+      g += `<path d="M60 25L68.5 41H51.5Z" fill="${c.carve}" ${ol(1.8)}/>`;
+      g += `<rect x="28" y="42.5" width="64" height="10.5" rx="3" fill="${c.mouth}" ${ol(2)}/>` + teeth(29, 91, 43.5, 52, 7.75);
+      g += `<path d="M31 43.5L34 51L37 43.5ZM83 43.5L86 51L89 43.5Z" fill="${c.bone}" ${ol(1.2)}/>`;
+      g += `<path d="M19 40v10M101 40v10M24 44v6M96 44v6" stroke="${c.carve}" stroke-width="2.2" stroke-linecap="round"/>`;
+      return g;
+    },
   ];
   // a tall, long-faced tiki mask for small spaces (the title plate), drawn in a 40 x 40 box
   function tallMask() {
@@ -181,7 +223,7 @@
     g += `<path d="M12.4 20.5v6M27.6 20.5v6M16 37.4h8" stroke="${c.carve}" stroke-width="1.2" stroke-linecap="round"/>`;
     return g;
   }
-  const EYES = [[[41, 33], [79, 33]], [[40, 32], [80, 32]], [[39, 31.5], [81, 31.5]]];
+  const EYES = [[[41, 33], [79, 33]], [[40, 32], [80, 32]], [[39, 31.5], [81, 31.5]], [[40, 33.5], [80, 33.5]], [[44, 25], [76, 25]], [[40, 30], [80, 30]]];
   // fire in the mask's eyes: hidden until the getaway (the page shows it), or always when lit
   function eyeFire(m, lit) {
     const c = ART.colors;
@@ -207,9 +249,15 @@
     return `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0Q14 -10 30 -4" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round"/>` +
       [6, 12, 18, 24].map((t, i) => `<path d="M${t} ${f2(-5 + i * 0.4)}l-3 -10l7 7z" fill="${col}"/><path d="M${t} ${f2(-4 + i * 0.4)}l1 9l5 -6z" fill="${col}"/>`).join("") + `</g>`;
   }
+  // a hibiscus: five broad ruffled petals, a darker throat, and a long stamen with a dotted tip
+  const dark = (h, k) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(h.substr(i, 2), 16) * k).toString(16).padStart(2, "0")).join("");
+  const PETAL = "M0 0C-5 -2 -9.5 -8 -8 -13Q-6.5 -15.5 -4.5 -14Q-3 -16.5 -0.5 -15.2Q2 -16.6 4 -14.6Q6.6 -15.4 7.8 -12.6C9.5 -8 5 -2 0 0Z";
   function flower(x, y, s = 1, col = ART.colors.flower) {
-    return `<g transform="translate(${x} ${y}) scale(${s})">` + [0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-6" rx="5" ry="6.5" fill="${col}" transform="rotate(${a})"/>`).join("") +
-      `<circle r="2.6" fill="${ART.colors.flameCore}"/></g>`;
+    const core = ART.colors.flameCore, throat = dark(col, 0.62);
+    return `<g transform="translate(${x} ${y}) scale(${f2(s * 0.75)})">` +
+      [0, 72, 144, 216, 288].map((a) => `<path d="${PETAL}" fill="${col}" transform="rotate(${a})"/><path d="M0 -1.5V-8" stroke="${dark(col, 0.78)}" stroke-width="1" stroke-linecap="round" transform="rotate(${a})"/>`).join("") +
+      `<circle r="3.6" fill="${throat}"/><path d="M0 0Q6 -6 9 -13" fill="none" stroke="${core}" stroke-width="1.4" stroke-linecap="round"/>` +
+      `<circle cx="9" cy="-13.4" r="1.3" fill="${core}"/><circle cx="7.4" cy="-12.4" r="1" fill="${core}"/><circle cx="10.4" cy="-12.2" r="1" fill="${core}"/></g>`;
   }
 
   // wood grain: two or three gentle wavy lines running along the block, and sometimes a little knot

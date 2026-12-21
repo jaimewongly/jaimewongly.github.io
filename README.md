@@ -21,6 +21,6 @@ Open `tools/make-levels.html?check` to re-solve every level in `js/levels.js`.
 
 ## Art
 All of the look is kept in one place:
-- `js/art.js`: the display name (`ART.NAME`, the one constant), tagline, colours, and the box, coconut and wood blocks, the three tiki masks (one per level, in turn) and ornament drawings.
+- `js/art.js`: the display name (`ART.NAME`, the one constant), tagline, colours, and the box, coconut and wood blocks, the six tiki masks (one per level, in turn) and ornament drawings.
 - `css/style.css` `:root`: the page colours.
 - `index.html` `<head>`: the link-preview title and description, and the tab icon (update these with the name).
