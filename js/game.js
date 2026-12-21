@@ -542,3 +542,5 @@
   // for tests in the browser console
   window.__wordgrid = { state, submit, endGame };
 })();
+// the house soft tap for buttons that make no sound of their own (house-kit.js)
+if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => Sound.tap());

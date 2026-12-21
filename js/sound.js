@@ -233,7 +233,7 @@
   const { N, INST } = LAB;
   // plays a Sound Lab recipe through the master volume; LEVEL matches each one to the loudness of
   // the sound it replaced (loudest 100 ms, ear-weighted, measured through this game's output chain)
-  const LEVEL = { thud: 2.265, found: 1.66, big: 1.531, rare: 1, tick: 0.4955, stamp: 1.023 };
+  const LEVEL = { thud: 2.265, found: 1.66, big: 1.531, rare: 1, tick: 0.4955, stamp: 1.023, tap: 1.7 };
   function lab(fn, level, at) {
     if (audioStale || ctx.state !== "running") hintTap();
     LAB.play(ctx, master, fn, level, at);
@@ -275,6 +275,12 @@
     thud() {
       if (!ready()) return;
       lab((v) => v.tone({ f: 620, to: 470, glide: 0.12, dur: 0.16, vol: 0.12, type: "triangle", lp: 1800, attack: 0.01 }), LEVEL.thud);
+    },
+
+    // a button with no sound of its own: the house Soft Tick, a tiny wooden tick
+    tap() {
+      if (!ready()) return;
+      lab((v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: "triangle", lp: 3200, attack: 0.002 }), LEVEL.tap);
     },
 
     // a hollow wooden tick-tock for the last seconds (Sound Lab pick: Wooden Clock)
