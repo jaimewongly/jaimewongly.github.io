@@ -131,17 +131,20 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hint { margin: 8px auto 0; color: var(--ink-soft); font-size: 15px; text-align: center; max-width: 380px; min-height: 2.6em; }
 
 /* ---------- win ribbon ---------- */
-.ribbon { position: fixed; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 5;
-  transform: translate(-50%, 170%); transition: transform .4s cubic-bezier(.2,1.3,.4,1);
-  width: min(520px, calc(100% - 16px)); background: var(--cream); border-radius: 22px; padding: 10px 14px;
-  border: 3px solid var(--outline); display: flex; align-items: center; gap: 12px; box-shadow: 0 5px 0 #d3c2ad; }
-.ribbon.show { transform: translate(-50%, 0); }
+/* the win card pops up centred over the board (Jaime: in every game) */
+.board-wrap { position: relative; }
+.ribbon { position: absolute; left: 50%; top: 50%; z-index: 5;
+  transform: translate(-50%, -50%) scale(.6); opacity: 0; pointer-events: none; visibility: hidden;
+  transition: transform .4s cubic-bezier(.2,1.4,.4,1), opacity .2s, visibility 0s .4s;
+  width: min(300px, calc(100% - 32px)); background: var(--cream); border-radius: 22px; padding: 12px 16px 10px;
+  border: 3px solid var(--outline); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; box-shadow: 0 5px 0 #d3c2ad; }
+.ribbon.show { transform: translate(-50%, -50%); opacity: 1; pointer-events: auto; visibility: visible; transition: transform .4s cubic-bezier(.2,1.4,.4,1), opacity .2s; }
 .r-art svg { width: 60px; height: 60px; display: block; }
-.r-text { flex: 1; min-width: 0; }
+.r-text { min-width: 0; }
 .r-title { font-size: 23px; font-weight: 600; color: var(--accent); line-height: 1.1; }
 .r-sub { font-size: 14.5px; color: var(--ink-soft); }
 .r-sub .nb { color: #c98a00; font-weight: 600; }
-.r-btns { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.r-btns { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; margin-top: 6px; }
 
 /* ---------- dialogs ---------- */
 .sheet { border: 3px solid var(--outline); border-radius: 24px; background: var(--cream); color: var(--ink);
@@ -179,7 +182,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
-  .ribbon { transition: opacity .3s !important; opacity: 0; transform: translate(-50%, 0); pointer-events: none; }
-  .ribbon.show { opacity: 1; pointer-events: auto; }
+  .ribbon, .ribbon.show { transition: opacity .3s, visibility 0s !important; transform: translate(-50%, -50%); }
   .demo .dl { stroke-dashoffset: 0; }
 }
