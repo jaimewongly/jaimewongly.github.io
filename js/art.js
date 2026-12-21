@@ -77,10 +77,10 @@
   const eyes = (o = {}) => {
     const y = o.ey || 113, dx = o.edx || 22;
     if (o.happy) return `<path d="M${100 - dx - 8},${y + 1} Q${100 - dx},${y - 9} ${100 - dx + 8},${y + 1} M${100 + dx - 8},${y + 1} Q${100 + dx},${y - 9} ${100 + dx + 8},${y + 1}" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
-    if (o.sad) return `<ellipse cx="${100 - dx}" cy="${y + 2}" rx="5" ry="5.4" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y + 2}" rx="5" ry="5.4" fill="${O}"/>` +
-      `<path d="M${100 - dx - 9},${y - 10} L${100 - dx + 5},${y - 14} M${100 + dx + 9},${y - 10} L${100 + dx - 5},${y - 14}" stroke="${O}" stroke-width="4" stroke-linecap="round"/>`;
-    return `<ellipse cx="${100 - dx}" cy="${y}" rx="5.4" ry="6.2" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y}" rx="5.4" ry="6.2" fill="${O}"/>` +
-      `<circle cx="${100 - dx + 2}" cy="${y - 2.5}" r="1.7" fill="#fff"/><circle cx="${100 + dx + 2}" cy="${y - 2.5}" r="1.7" fill="#fff"/>`;
+    if (o.sad) return `<ellipse cx="${100 - dx}" cy="${y + 1.13}" rx="4.64" ry="9.06" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y + 1.13}" rx="4.64" ry="9.06" fill="${O}"/>` +
+      `<path d="M${100 - dx - 9},${y - 13} L${100 - dx + 5},${y - 17} M${100 + dx + 9},${y - 13} L${100 + dx - 5},${y - 17}" stroke="${O}" stroke-width="4" stroke-linecap="round"/>`;
+    return `<ellipse cx="${100 - dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/>` +
+      `<circle cx="${100 - dx + 1.82}" cy="${y - 5.68}" r="1.71" fill="#fff"/><circle cx="${100 + dx + 1.82}" cy="${y - 5.68}" r="1.71" fill="#fff"/>`;
   };
   const cheeks = (y = 132, dx = 40) => `<ellipse cx="${100 - dx}" cy="${y}" rx="11" ry="6.5" fill="${CH}"/><ellipse cx="${100 + dx}" cy="${y}" rx="11" ry="6.5" fill="${CH}"/>`;
   const mouth = (y, o) => o.open ? `<path d="M90,${y + 1} Q100,${y + 14} 110,${y + 1} Z" fill="#e8687f" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`
@@ -159,8 +159,8 @@
       headPatch: `<path d="M44,128 C44,114 70,108 100,108 C130,108 156,114 156,128 C156,148 132,160 100,160 C68,160 44,148 44,128 Z" fill="#a6dcae"/>` +
         `<circle cx="70" cy="86" r="3" fill="${DARK}"/><circle cx="130" cy="86" r="3" fill="${DARK}"/><circle cx="100" cy="80" r="3" fill="${DARK}"/>`,
       face: (o) => (o.happy ? `<path d="M56,74 Q64,65 72,74 M128,74 Q136,65 144,74" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`
-        : o.sad ? `<ellipse cx="64" cy="76" rx="5" ry="5.4" fill="${O}"/><ellipse cx="136" cy="76" rx="5" ry="5.4" fill="${O}"/><path d="M54,64 L68,60 M146,64 L132,60" stroke="${O}" stroke-width="4" stroke-linecap="round"/>`
-          : `<ellipse cx="64" cy="74" rx="5.4" ry="6.2" fill="${O}"/><ellipse cx="136" cy="74" rx="5.4" ry="6.2" fill="${O}"/><circle cx="66" cy="71.5" r="1.7" fill="#fff"/><circle cx="138" cy="71.5" r="1.7" fill="#fff"/>`) +
+        : o.sad ? `<ellipse cx="64" cy="75.13" rx="4.64" ry="9.06" fill="${O}"/><ellipse cx="136" cy="75.13" rx="4.64" ry="9.06" fill="${O}"/><path d="M54,61 L68,57 M146,61 L132,57" stroke="${O}" stroke-width="4" stroke-linecap="round"/>`
+          : `<ellipse cx="64" cy="73" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="136" cy="73" rx="5.33" ry="10.4" fill="${O}"/><circle cx="65.82" cy="68.32" r="1.71" fill="#fff"/><circle cx="137.82" cy="68.32" r="1.71" fill="#fff"/>`) +
         cheeks(124, 52) + `<ellipse cx="90" cy="118" rx="3" ry="2.2" fill="${O}"/><ellipse cx="110" cy="118" rx="3" ry="2.2" fill="${O}"/>` +
         (o.open ? `<path d="M74,134 Q100,156 126,134 Z" fill="#e8687f" stroke="${O}" stroke-width="3.2" stroke-linejoin="round"/>`
           : o.sad ? `<path d="M82,144 Q100,132 118,144" fill="none" stroke="${O}" stroke-width="3.6" stroke-linecap="round"/>`
