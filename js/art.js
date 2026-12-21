@@ -398,6 +398,86 @@ window.Art = (() => {
         [0, 60, 120, 180, 240, 300].map((a) => `<ellipse cx="0" cy="-4.6" rx="2.6" ry="4.4" fill="#ffd36a" opacity=".85" transform="rotate(${a})"/>`).join('') + `<circle r="2.6" fill="#ffb8c8"/></g>`);
     },
   });
+  /* round 5 back mocks (Jaime, 2026-12-20: "we can do better" than the lattice; classic playing-card feel). Not in Settings. */
+  const scallopRect = (x, y, w, h, n, m, b) => {   // a rounded rectangle edged with little scallops: n across, m down, bump b
+    let d = `M${x},${y} `;
+    const run = (x0, y0, x1, y1, k, nx, ny) => { for (let i = 1; i <= k; i++) { const t0 = (i - 1) / k, t1 = i / k, xm = x0 + (x1 - x0) * (t0 + t1) / 2, ym = y0 + (y1 - y0) * (t0 + t1) / 2;
+      d += `Q${(xm + nx * b).toFixed(2)},${(ym + ny * b).toFixed(2)} ${(x0 + (x1 - x0) * t1).toFixed(2)},${(y0 + (y1 - y0) * t1).toFixed(2)} `; } };
+    run(x, y, x + w, y, n, 0, -1); run(x + w, y, x + w, y + h, m, 1, 0); run(x + w, y + h, x, y + h, n, 0, 1); run(x, y + h, x, y, m, -1, 0);
+    return d + 'Z';
+  };
+  const bowArt = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">` +
+    `<path d="M-2,0 C-10,-11 -24,-12 -24,-1 C-24,10 -10,10 -2,0 Z" fill="#ffb0c0" ${ln(1.6 / k)}/>` +
+    `<path d="M2,0 C10,-11 24,-12 24,-1 C24,10 10,10 2,0 Z" fill="#ffb0c0" ${ln(1.6 / k)}/>` +
+    `<path d="M-3,2 L-9,15 L-4,13 L-2,17 Z M3,2 L9,15 L4,13 L2,17 Z" fill="#ff9fb2" ${ln(1.4 / k)}/>` +
+    `<path d="M-8,-3 C-12,-6 -17,-6 -18,-2 M8,-3 C12,-6 17,-6 18,-2" stroke="#fffaf3" stroke-width="${1.6 / k}" stroke-linecap="round" fill="none" opacity=".8"/>` +
+    `<rect x="-4.5" y="-5" width="9" height="9" rx="3.5" fill="#ff9fb2" ${ln(1.6 / k)}/></g>`;
+  Object.assign(BACKS, {
+    // classic: a mirrored ornamental back, scalloped frame, a heart-and-leaves medallion, corner fans
+    classic: () => {
+      const G = '#86c39b', L = '#eaf7ef', M = '#a6d6b5';
+      const fan = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0,0 L16,0 A16,16 0 0 1 0,16 Z" fill="${L}"/>` +
+        [22.5, 45, 67.5].map((a) => `<path d="M0,0 L${(Math.cos(a * Math.PI / 180) * 15).toFixed(2)},${(Math.sin(a * Math.PI / 180) * 15).toFixed(2)}" stroke="${M}" stroke-width="1.3"/>`).join('') + `<circle r="4" fill="${M}"/></g>`;
+      const sprig = 'M0,-30 C7,-36 15,-34 17,-28 C11,-27 6,-26 0,-30 Z M0,-30 C-7,-36 -15,-34 -17,-28 C-11,-27 -6,-26 0,-30 Z';
+      const half = (flip) => `<g transform="translate(50 70) scale(1 ${flip})">` +
+        `<path d="${sprig}" fill="${L}"/><circle cx="0" cy="-36" r="3" fill="${L}"/>` +
+        `<path d="M0,-41 C3,-44 3,-47 0,-49 C-3,-47 -3,-44 0,-41 Z" fill="#ffd36a"/></g>`;
+      return ground(G) + clipIn(fan(9.5, 9.5, 0) + fan(90.5, 9.5, 90) + fan(90.5, 130.5, 180) + fan(9.5, 130.5, 270) +
+        `<path d="${scallopRect(17, 20, 66, 100, 8, 12, 2.6)}" fill="none" stroke="${L}" stroke-width="1.6"/>` +
+        half(1) + half(-1) +
+        `<g transform="translate(50 70)"><path d="${(() => { let d = ''; for (let k = 0; k <= 16; k++) { const t = k / 16 * Math.PI * 2, x = Math.cos(t) * 21, y = Math.sin(t) * 21; if (!k) d += `M${x.toFixed(2)},${y.toFixed(2)} `; else { const m = (k - .5) / 16 * Math.PI * 2; d += `Q${(Math.cos(m) * 24.5).toFixed(2)},${(Math.sin(m) * 24.5).toFixed(2)} ${x.toFixed(2)},${y.toFixed(2)} `; } } return d + 'Z'; })()}" fill="${L}"/></g>`+
+        `<circle cx="50" cy="70" r="1" fill="none"/><circle cx="50" cy="70" r="18" fill="none" stroke="${M}" stroke-width="1.2" stroke-dasharray="2 2.4"/>` +
+        pip('hearts', 50, 70, 13, '#ff9fb2', 1.4) +
+        [[50, 13], [50, 127]].map(([x, y]) => pip('diamonds', x, y, 5, '#ffd36a', 0)).join(''));
+    },
+    // suits: tiny hearts, spades, clubs and diamonds in two greens, in diagonal rows
+    suits: () => {
+      const order = ['hearts', 'spades', 'diamonds', 'clubs'];
+      let m = '';
+      for (let r = 0; r < 10; r++) for (let c = 0; c < 6; c++) {
+        const x = 11 + c * 16 + (r % 2 ? 8 : 0), y = 12 + r * 13.2;
+        m += pip(order[(c + r) % 4], x, y, 6.2, (c + r) % 2 ? '#eaf7ef' : '#7dbb91', 0);
+      }
+      return ground('#b4dfc1') + clipIn(m);
+    },
+    // Lacey's bow: her pink bow in a scalloped cream frame, tiny hearts scattered around (no spiders)
+    bow: () => {
+      let h = '';
+      for (let r = 0; r < 9; r++) for (let c = 0; c < 6; c++) { const x = 10 + c * 16 + (r % 2 ? 8 : 0), y = 12 + r * 15.5; h += pip('hearts', x, y, 4.2, '#e3f4e8', 0); }
+      return ground('#a3d5b3') + clipIn(h +
+        `<path d="${scallopRect(20, 34, 60, 72, 6, 7, 3.2)}" fill="#fffaf3" ${ln(1.6)}/>` +
+        `<rect x="25" y="39" width="50" height="62" rx="5" fill="none" stroke="#b4dfc1" stroke-width="1.3" stroke-dasharray="2.4 2.2"/>` +
+        bowArt(50, 66, 1.05) +
+        pip('hearts', 50, 92, 5, '#ff9fb2', 0));
+    },
+    // quilt: puffy quilted diamonds with running-stitch seams and a tiny cross-stitch where they meet
+    quilt: () => {
+      const s = 30, h = 40, V = (a, b) => [a * s / 2 + b * s / 2, (b - a) * h / 2 + 70];   // diamond corners from the two seam families
+      let puff = '', x2 = '', seam = '';
+      for (let a = -12; a < 12; a++) for (let b = -12; b < 12; b++) {
+        const [x, y] = V(a, b); if (x < -10 || x > 110 || y < -10 || y > 150) continue;
+        x2 += `<path d="M${x - 1.7},${y - 1.7} l3.4,3.4 m0,-3.4 l-3.4,3.4" stroke="#ff9fb2" stroke-width="1.1" stroke-linecap="round"/>`;
+        const [cx, cy] = V(a + 0.5, b + 0.5);
+        puff += `<path d="M${cx},${cy - h / 2 + 2.4} L${cx + s / 2 - 2.4},${cy} L${cx},${cy + h / 2 - 2.4} L${cx - s / 2 + 2.4},${cy} Z" fill="#a9d9b8"/><ellipse cx="${cx - 1.4}" cy="${cy - 2.4}" rx="2.6" ry="3.2" fill="#c9ead3"/>`;
+      }
+      for (let k = -12; k < 12; k++) { const [x0, y0] = V(k, -12), [x1, y1] = V(k, 12), [u0, v0] = V(-12, k), [u1, v1] = V(12, k); seam += `M${x0},${y0} L${x1},${y1} M${u0},${v0} L${u1},${v1} `; }
+      return ground('#95cba6') + clipIn(`${puff}<path d="${seam}" stroke="#eaf7ef" stroke-width="1.2" stroke-dasharray="2.6 2.2" fill="none"/>${x2}`);
+    },
+    // wreath (my idea): a ring of little leaves and blossoms around a gold-edged ace of hearts card
+    wreath: () => {
+      let w = '';
+      for (let k = 0; k < 20; k++) { const a = k / 20 * Math.PI * 2, x = 50 + Math.cos(a) * 27, y = 70 + Math.sin(a) * 33, deg = a * 180 / Math.PI;
+        w += `<ellipse cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" rx="2.6" ry="5.6" fill="#e3f4e8" transform="rotate(${(deg + 18).toFixed(1)} ${x.toFixed(2)} ${y.toFixed(2)})"/>`; }
+      for (let k = 0; k < 6; k++) { const a = (k / 6 + 1 / 12) * Math.PI * 2, x = 50 + Math.cos(a) * 27, y = 70 + Math.sin(a) * 33;
+        w += [0, 72, 144, 216, 288].map((r) => `<ellipse cx="${x.toFixed(2)}" cy="${(y - 2.4).toFixed(2)}" rx="1.7" ry="2.5" fill="${k % 2 ? '#ffd0da' : '#fffaf3'}" transform="rotate(${r} ${x.toFixed(2)} ${y.toFixed(2)})"/>`).join('') + `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="1.4" fill="#ffd36a"/>`; }
+      let dots = '';
+      for (let r = 0; r < 10; r++) for (let c = 0; c < 7; c++) dots += `<circle cx="${10 + c * 14 + (r % 2 ? 7 : 0)}" cy="${10 + r * 14}" r="0.9" fill="#9ccfab"/>`;
+      return ground('#86c39b') + clipIn(dots + w +
+        `<g transform="translate(50 70) rotate(-8)"><rect x="-11" y="-15" width="22" height="30" rx="3.5" fill="#fffaf3" ${ln(1.4)}/>` +
+        `<text x="-7.6" y="-6.4" font-family="Fredoka, sans-serif" font-weight="600" font-size="8" fill="#ff6f8a">A</text>` +
+        pip('hearts', 0, 3, 8.5, '#ff7a93', 0) + `</g>`);
+    },
+  });
   // the Settings picker, in order, two rows of four (damask II stays reachable with ?back=damask2)
   const SHOWN_BACKS = ['lattice', 'damask', 'brocade', 'lace', 'gingham', 'web', 'stars', 'hearts'];
   function back(deck) {

@@ -3,32 +3,33 @@
 <html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  body { margin: 0; padding: 22px 26px 26px; width: 1348px; background: #fbf6ee; font-family: Fredoka, sans-serif; color: #5a3a26; }
+  body { margin: 0; padding: 22px 26px 26px; width: 1588px; background: #fbf6ee; font-family: Fredoka, sans-serif; color: #5a3a26; }
   h1 { margin: 0 0 4px; color: #7a4e32; font-size: 30px; font-weight: 600; }
   .lead { margin: 0 0 16px; font-size: 15px; color: #8a7463; }
-  .grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
   .opt { background: #fffaf3; border: 3px solid #7a4e32; border-radius: 20px; padding: 12px 12px 14px; box-shadow: 0 4px 0 #ead9c4; display: flex; flex-direction: column; align-items: center; gap: 10px; }
   .opt.now { border-style: dashed; }
   h2 { margin: 0; font-size: 19px; font-weight: 600; text-align: center; }
   h2 small { display: block; font-size: 12.5px; color: #8a7463; font-weight: 400; margin-top: 2px; }
   .big svg { width: 150px; height: 210px; display: block; }
-  .shot { width: 218px; border: 2px solid #7a4e32; border-radius: 10px; display: block; }
+  .shot { width: 214px; border: 2px solid #7a4e32; border-radius: 10px; display: block; }
   .cap { font-size: 12px; color: #8a7463; margin-top: -6px; }
 </style></head><body>
-<h1>Spider Solitaire: damask card backs</h1>
-<p class="lead">Two damask backs in the pastel felt greens, with brocade and lattice as alternates, next to today's daisy. Each is shown large, on the stock pile and on the face-down cards in the columns, in the real game on an iPad. Pick one to become the default; the others can stay in Settings.</p>
+<h1>Spider Solitaire: fresh card backs</h1>
+<p class="lead">Five new backs in the pastel felt greens, next to today's lattice. Each is shown large, on the stock pile and on the face-down cards in the columns, in the real game on an iPad.</p>
 <div class="grid" id="g"></div>
 <script src="../js/art.js"></script>
 <script>
   const shots = new URLSearchParams(location.search).get('shots');
   const opts = [
-    ['gingham', 'Today: daisy gingham', 'for comparison'],
-    ['damask', 'Damask I: wallpaper', 'small tone-on-tone flourishes repeated all over, like classic damask paper'],
-    ['damask2', 'Damask II: centrepiece', 'one big cream flourish in a scalloped frame, a touch of gold'],
-    ['brocade', 'Alternate: Brocade', 'little pomegranates in onion-shaped frames, a gold seed in each'],
-    ['lattice', 'Alternate: Lattice', 'a cream garden trellis, a tiny flower at every crossing'],
+    ['lattice', 'Today: Lattice', 'for comparison'],
+    ['classic', 'A. Classic', 'mirrored scrolls, a scalloped frame, a heart medallion, corner fans'],
+    ['suits', 'B. Tiny suits', 'hearts, spades, diamonds and clubs in two greens'],
+    ['bow', 'C. Lacey\'s bow', 'her pink bow in a scalloped cream frame, little hearts around'],
+    ['quilt', 'D. Quilted', 'puffy diamonds, running stitches, pink cross-stitches'],
+    ['wreath', 'E. Wreath', 'my idea: a leaf and blossom wreath around an ace of hearts'],
   ];
-  document.getElementById('g').innerHTML = opts.map(([b, nm, ds]) => `<div class="opt ${b === 'gingham' ? 'now' : ''}"><h2>${nm}<small>${ds}</small></h2>` +
+  document.getElementById('g').innerHTML = opts.map(([b, nm, ds]) => `<div class="opt ${b === 'lattice' ? 'now' : ''}"><h2>${nm}<small>${ds}</small></h2>` +
     `<div class="big">${Art.back({ back: b })}</div>` +
     `<img class="shot" src="${shots}/stock-${b}.png"><div class="cap">the stock pile</div>` +
     `<img class="shot" src="${shots}/top-${b}.png"><div class="cap">face-down cards in the columns</div></div>`).join('');
