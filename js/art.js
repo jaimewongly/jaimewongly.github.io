@@ -11,6 +11,12 @@ window.ART = (() => {
   const SW = 2.2;             // main outline, 40-unit art
   const f = n => n.toFixed(2);
 
+  // House eyes: a tall oval, scaled from the old dot's radius r (house dot ry 6.2 -> s = r / 6.2).
+  const eye = (cx, cy, r = 1.6) => {
+    const s = r / 6.2;
+    return `<ellipse cx="${f(cx)}" cy="${f(cy - s)}" rx="${f(5.33 * s)}" ry="${f(10.4 * s)}" fill="${O}"/>`;
+  };
+
   // 8 chunky rays with rounded tips; their bases hide under the face.
   const rays = (() => {
     let d = "";
@@ -49,10 +55,10 @@ window.ART = (() => {
     } else if (mood === "sleepy") {
       face = g(`<path d="M14.6 19.2 Q16.3 21.2 18 19.2 M22 19.2 Q23.7 21.2 25.4 19.2 M18.6 23.6 Q20 24.8 21.4 23.6" fill="none"/>`, 1.5);
     } else if (mood === "worried") {
-      face = `<circle cx="16.3" cy="19.6" r="1.6" fill="${O}"/><circle cx="23.7" cy="19.6" r="1.6" fill="${O}"/>` +
-        g(`<path d="M14 16.4 L17.6 15.4 M26 16.4 L22.4 15.4 M18.2 24.6 Q20 23.2 21.8 24.6" fill="none"/>`, 1.4);
+      face = eye(16.3, 19.6) + eye(23.7, 19.6) +
+        g(`<path d="M14 15.2 L17.6 14.2 M26 15.2 L22.4 14.2 M18.2 24.6 Q20 23.2 21.8 24.6" fill="none"/>`, 1.4);
     } else {
-      face = `<circle cx="16.3" cy="19.6" r="1.6" fill="${O}"/><circle cx="23.7" cy="19.6" r="1.6" fill="${O}"/>` +
+      face = eye(16.3, 19.6) + eye(23.7, 19.6) +
         g(`<path d="M18 22.8 Q20 25 22 22.8" fill="none"/>`, 1.5);
     }
     return svg(g(`<path d="${rays}" fill="${RAY}"/><circle cx="20" cy="20" r="12" fill="${SUN}"/>`) + cheeks + face, "pc sun " + mood);
@@ -61,12 +67,12 @@ window.ART = (() => {
   // The face sits in the middle of the crescent's fat part, eyes level.
   const moon = (mood = "idle") => {
     const cheeks = `<ellipse cx="6.6" cy="24.4" rx="2.1" ry="1.4" fill="${BLUSH}"/><ellipse cx="16.3" cy="24.4" rx="2.1" ry="1.4" fill="${BLUSH}"/>`;
-    const eyes = y => `<circle cx="8.5" cy="${y}" r="1.6" fill="${O}"/><circle cx="14.4" cy="${y}" r="1.6" fill="${O}"/>`;
+    const eyes = y => eye(8.5, y) + eye(14.4, y);
     let face;
     if (mood === "happy") {
       face = eyes(20.8) + g(`<path d="M10.1 23.8 Q11.45 25.8 12.8 23.8" fill="none"/>`, 1.5);
     } else if (mood === "worried") {
-      face = eyes(21.2) + g(`<path d="M6.7 18 L9.9 17.2 M16.2 18 L13 17.2 M10.3 25.2 Q11.45 24 12.6 25.2" fill="none"/>`, 1.4);
+      face = eyes(21.2) + g(`<path d="M6.7 16.7 L9.9 15.9 M16.2 16.7 L13 15.9 M10.3 25.2 Q11.45 24 12.6 25.2" fill="none"/>`, 1.4);
     } else {
       // sleepy: closed-eye smiles
       face = g(`<path d="M6.9 20.6 Q8.5 22.6 10.1 20.6 M12.8 20.6 Q14.4 22.6 16 20.6 M10.6 24.2 Q11.45 25.2 12.3 24.2" fill="none"/>`, 1.5);
