@@ -19,13 +19,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/house-frame.css?v=1">
-  <link rel="stylesheet" href="css/style.css?v=3">
+  <link rel="stylesheet" href="css/house-frame.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
   <div class="page" id="page">
     <header class="hf">
-      <div class="hf-side hf-l"><button class="hf-btn" id="helpBtn" aria-label="How to play">?</button></div>
+      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="helpBtn" aria-label="How to play">?</button></div>
       <h1 class="hf-plate"><span class="hf-name">Spider Solitaire</span><span class="hf-tag">a cozy card game</span>
         <span class="hf-orn" id="orn" aria-hidden="true"></span></h1>
       <div class="hf-side hf-r"><button class="hf-btn" id="setBtn" aria-label="Settings">
@@ -121,6 +121,8 @@
     </div>
   </div>
 
+  <script src="js/house-kit.js?v=1" data-wake-hint="off"></script>
+  <script src="js/house-icons.js?v=2"></script>
   <script src="js/art.js?v=3"></script>
   <script src="js/engine.js?v=2"></script>
   <script src="js/sound.js?v=2"></script>

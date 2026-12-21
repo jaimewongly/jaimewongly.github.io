@@ -211,3 +211,6 @@ html.pal-felt body, html.pal-cream body, html.pal-sky body { background-image: u
 .home-row .foot { justify-content: center; }
 /* home row: JS sets --pw so the spots match the size a finished run flies in at */
 .home-row .mat .pile { --pw: var(--pw-js, 40px); }
+
+/* house arcade button (2026-12-20): two buttons on the left, so the smallest phones need a slightly smaller name */
+@media (max-width: 370px) { .hf { --hf-size-tight: 19.5px; --hf-tag-tight: 10.5px; } }
