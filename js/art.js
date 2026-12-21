@@ -24,17 +24,21 @@
     return g;
   }
 
-  // the blimp, centred on (0, 0) and facing right. s = scale (1 is about 31 units long, fins included)
+  // the blimp, centred on (0, 0) and facing right. s = scale (1 is about 34 units long, propeller included).
+  // Real blimp fins (top, bottom and the side fin seen edge-on) and a little propeller at the tail; thin outlines.
   function blimp(s, col) {
-    const f = (v) => +(v * s).toFixed(2);
-    return `<path d="M${f(-12)},${f(-1)} L${f(-17)},${f(-7)} L${f(-14)},0 L${f(-17)},${f(7)} L${f(-12)},${f(1)} Z" fill="#8fd0c8" stroke="${O}" stroke-width="${f(1.4)}" stroke-linejoin="round"/>` +
-      `<rect x="${f(-3.5)}" y="${f(5.5)}" width="${f(8)}" height="${f(4)}" rx="${f(1.5)}" fill="#fffaf0" stroke="${O}" stroke-width="${f(1.3)}"/>` +
-      `<ellipse cx="0" cy="0" rx="${f(14)}" ry="${f(7.2)}" fill="${col}" stroke="${O}" stroke-width="${f(1.7)}"/>` +
-      `<path d="M${f(-4)},${f(-6.6)} Q${f(-6)},0 ${f(-4)},${f(6.6)}" fill="none" stroke="#fffaf0" stroke-width="${f(2)}"/>` +
-      `<ellipse cx="${f(6)}" cy="${f(-1)}" rx="${f(0.9)}" ry="${f(1.4)}" fill="${O}"/>` +
-      `<ellipse cx="${f(10)}" cy="${f(-1)}" rx="${f(0.9)}" ry="${f(1.4)}" fill="${O}"/>` +
-      `<ellipse cx="${f(4.6)}" cy="${f(2)}" rx="${f(1.5)}" ry="${f(0.9)}" fill="#ffb0c0"/>` +
-      `<path d="M${f(7)},${f(1.6)} q${f(1)},${f(1.1)} ${f(2)},0" fill="none" stroke="${O}" stroke-width="${f(0.8)}" stroke-linecap="round"/>`;
+    const c = ART.colors, fin = c.blimpFin, trim = c.blimpTrim;
+    const finPath = (k) => `<path d="M-7 ${-5.5 * k}L-13.5 ${-10.2 * k}Q-16.6 ${-11.4 * k} -16.6 ${-8.4 * k}L-15.5 ${-2.5 * k}Z" fill="${fin}" stroke="${O}" stroke-width="1.1" stroke-linejoin="round"/>`;
+    return `<g transform="scale(${s})">` + finPath(1) + finPath(-1) +
+      `<rect x="-17.4" y="-1.3" width="6" height="2.6" rx="1.3" fill="${fin}" stroke="${O}" stroke-width="1.1"/>` +
+      `<path d="M-17.4 0H-19.6" stroke="${O}" stroke-width="1"/>` +
+      `<ellipse cx="-20" cy="-2.6" rx="1" ry="2.6" fill="${trim}" stroke="${O}" stroke-width=".9"/><ellipse cx="-20" cy="2.6" rx="1" ry="2.6" fill="${trim}" stroke="${O}" stroke-width=".9"/><circle cx="-20" cy="0" r=".9" fill="${O}"/>` +
+      `<rect x="-5" y="5" width="11" height="5" rx="2.2" fill="${trim}" stroke="${O}" stroke-width="1"/>` +
+      [-2.2, 0.5, 3.2].map((x) => `<circle cx="${x}" cy="7.9" r=".95" fill="${fin}"/>`).join("") +
+      `<ellipse cx="0" cy="0" rx="14" ry="7" fill="${col}" stroke="${O}" stroke-width="1.15"/>` +
+      `<path d="M-4 -6.4Q-6 0 -4 6.4" fill="none" stroke="${trim}" stroke-width="1.8"/>` +
+      `<ellipse cx="6.4" cy="-1" rx=".9" ry="1.35" fill="${O}"/><ellipse cx="10.2" cy="-1" rx=".9" ry="1.35" fill="${O}"/>` +
+      `<ellipse cx="5" cy="2" rx="1.5" ry=".9" fill="#ffb0c0"/><path d="M7.4 1.6q.9 1 1.8 0" fill="none" stroke="${O}" stroke-width=".75" stroke-linecap="round"/></g>`;
   }
 
   const ART = {
@@ -58,6 +62,8 @@
       lightBead: "#fffdf8",      // white cloud
       darkBead: "#9b95b4",       // rain cloud
       blimp: "#ffbe85",
+      blimpFin: "#8fd0c8",       // the blimp's fins and portholes
+      blimpTrim: "#fffaf0",      // its band, gondola and propeller
       good: "#bfe8b4",           // a cloud that is happy (its rule is met)
       bad: "#ffb0c0",            // a rule break, when "Show rule breaks" is on
       hint: "#ffd45e",
@@ -74,7 +80,7 @@
     // one cloud at (x, y), r = size (13 in a 40 cell). type 1 white cloud (straight), 2 rain cloud (turn)
     bead(type, x, y, r) {
       const s = r / 11.6;
-      return type === 1 ? cloud(x, y, s, ART.colors.lightBead, false) : cloud(x, y, s, ART.colors.darkBead, true);
+      return cloud(x, y, s, type === 1 ? ART.colors.lightBead : ART.colors.darkBead, true);   // every cloud has a sleepy face
     },
     // the glow behind a happy or broken cloud
     halo(x, y, r, fill) {
