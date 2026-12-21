@@ -1,0 +1,63 @@
+// Soft little sounds made with the Web Audio API (no sound files).
+// Follows the shared loudness standard (volume-standard.md): one master volume, a gentle
+// compressor, then a safety limiter for the peaks.
+window.SND = (() => {
+  "use strict";
+  let ctx = null, master = null, on = true;
+  const VOLUME = 0.0988;
+
+  function ensure() {
+    if (!on) return null;
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 4800;
+      master = ctx.createGain(); master.gain.value = VOLUME;
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -30; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.2;
+      const lim = ctx.createDynamicsCompressor();
+      lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.1;
+      master.connect(lp); lp.connect(comp).connect(lim).connect(ctx.destination);
+    }
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    return ctx;
+  }
+
+  // one soft note: a quick rise and a gentle fall
+  function note(freq, at = 0, len = 0.22, vol = 1, type = "sine", slide = 0) {
+    const c = ensure(); if (!c) return;
+    const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(freq * slide, t + len);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(g).connect(master); o.start(t); o.stop(t + len + 0.02);
+  }
+  // a soft papery puff (filtered noise), for the lid and the doily
+  function puff(at = 0, len = 0.12, vol = 0.5, freq = 1400) {
+    const c = ensure(); if (!c) return;
+    const t = c.currentTime + at, n = Math.floor(c.sampleRate * len), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const src = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = buf; bp.type = "bandpass"; bp.frequency.value = freq; bp.Q.value = 0.9;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    src.connect(bp).connect(g).connect(master); src.start(t);
+  }
+
+  return {
+    set(v) { on = !!v; if (!on && ctx) ctx.suspend().catch(() => {}); if (on && ctx) ctx.resume().catch(() => {}); },
+    unlock() { ensure(); },
+    lift() { note(587, 0, 0.09, 0.35, "sine", 1.25); },
+    place() { puff(0, 0.07, 0.35, 900); note(523, 0.01, 0.16, 0.7, "triangle"); note(1046, 0.02, 0.1, 0.18); },
+    swap() { note(494, 0, 0.12, 0.55, "triangle"); note(659, 0.07, 0.14, 0.5, "triangle"); },
+    back() { note(440, 0, 0.14, 0.45, "triangle", 0.8); },
+    tick() { note(784, 0, 0.14, 0.45); note(1175, 0.06, 0.18, 0.35); },
+    boop() { note(262, 0, 0.18, 0.5, "triangle"); note(247, 0.09, 0.2, 0.4, "triangle"); },
+    hint() { note(659, 0, 0.12, 0.4); note(880, 0.08, 0.16, 0.35); },
+    lid() { puff(0, 0.16, 0.7, 500); note(196, 0, 0.18, 0.5, "triangle"); },
+    bow() { [659, 784, 988, 1319].forEach((f, i) => note(f, i * 0.05, 0.16, 0.35)); },
+    win() { [523, 659, 784, 1047].forEach((f, i) => note(f, 0.25 + i * 0.11, 0.35, 0.6, "triangle")); note(1319, 0.73, 0.5, 0.35); },
+  };
+})();

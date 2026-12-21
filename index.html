@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fdeee2">
+  <title>Cookie Box · a cozy cookie logic puzzle</title>
+  <meta name="description" content="Cookie Box: a calm logic puzzle. Friends bring order cards, and you arrange the cookies in the box so every clue is true. No timer, and every box has exactly one answer.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Cookie Box · a cozy cookie logic puzzle">
+  <meta property="og:description" content="Arrange the cookies so every clue on your friend's order card is true. Calm, untimed, and every box has exactly one answer.">
+  <meta property="og:image" content="https://jaimewongly.github.io/cookie-box/og-image.png">
+  <meta property="og:url" content="https://jaimewongly.github.io/cookie-box/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/house-frame.css?v=20261221h">
+  <style>
+    /* Cookie Box: raspberry title; a little sprinkle heart bobs at the plate's corner */
+    .hf { --hf-title: #d9668a; --hf-tag: #a07a62; --hf-shadow: #f0d3c2; }
+    .hf .hf-orn { left: -15px; top: -17px; width: 34px; height: 34px; }
+    .hf .hf-orn svg { animation: hf-bob 3s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+  </style>
+  <link rel="stylesheet" href="css/style.css?v=20261221h">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='5' y='15' width='30' height='20' rx='4' fill='%23ffd6e2' stroke='%237a4e32' stroke-width='2.4'/%3E%3Cpath d='M4 15 L8 6 H32 L36 15 Z' fill='%23ffc9d9' stroke='%237a4e32' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='20' cy='25' r='6' fill='%23f8d7a4' stroke='%237a4e32' stroke-width='2'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div id="app">
+    <header class="hf">
+      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="help-btn" aria-label="How to play">?</button></div>
+      <h1 class="hf-plate"><span class="hf-name" id="game-name">Cookie Box</span><span class="hf-tag" id="game-tag">a cozy cookie logic puzzle</span><span class="hf-orn" aria-hidden="true" id="orn"></span></h1>
+      <div class="hf-side hf-r"><button class="hf-btn" id="settings-btn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
+    </header>
+
+    <!-- how to play: three equal choices, then the option that mode uses, labelled -->
+    <div class="pm-modes" id="modes" role="radiogroup" aria-label="How do you want to play?"></div>
+    <div class="optrow"><span class="lb" id="opt-lbl">Difficulty</span><nav class="tabs" id="opts" aria-labelledby="opt-lbl"></nav></div>
+
+    <div class="play" id="play">
+      <section class="order">
+        <div class="counter" id="counter">
+          <div class="friend" id="friend"><img id="friend-img" alt=""></div>
+          <div class="bench" aria-hidden="true"></div>
+          <div class="bubble" id="bubble" aria-live="polite"></div>
+        </div>
+        <div class="card" id="card">
+          <h2><span>Order card</span><span id="card-meta"></span></h2>
+          <ol class="clues" id="clues"></ol>
+        </div>
+      </section>
+      <section class="packing">
+        <div class="boxwrap"><div class="box" id="box" role="grid" aria-label="Cookie box"></div></div>
+        <div class="shelf" id="shelf" aria-label="Bakery shelf"><div class="items" id="shelf-items"></div></div>
+        <div class="controls">
+          <button class="btn" id="undo-btn"><i data-hi="undo"></i> Undo</button>
+          <button class="btn" id="hint-btn"><i data-hi="hint"></i> Hint</button>
+          <button class="btn" id="restart-btn">Restart</button>
+          <button class="btn" id="new-btn">New</button>
+          <button class="btn primary" id="close-btn" hidden><span class="bi" id="close-ic"></span> Close the box</button>
+        </div>
+        <p class="hint" id="hint"></p>
+      </section>
+    </div>
+  </div>
+
+  <div class="ribbon" id="ribbon" aria-live="polite">
+    <div class="r-art" id="r-art" aria-hidden="true"></div>
+    <div class="r-text">
+      <div class="r-title" id="r-title">Order packed!</div>
+      <div class="r-sub" id="r-sub"></div>
+    </div>
+    <div class="r-btns">
+      <button class="btn" id="admire-btn">Admire it</button>
+      <button class="btn primary" id="next-btn">Next order</button>
+    </div>
+  </div>
+  <button class="btn primary mini-admire" id="back-btn">Next order</button>
+
+  <dialog id="help" class="sheet">
+    <h2>How to play</h2>
+    <div class="demo" aria-hidden="true" id="demo"></div>
+    <p>A friend comes to the counter with an <b>order card</b>. Put every cookie from the shelf into the box so that <b>every clue on the card is true</b>.</p>
+    <ul class="rules">
+      <li><span class="rule-art" id="rule-1"></span><span><b>Drag</b> a cookie into a spot, or <b>tap</b> a cookie and then tap a spot. Drag it back to the shelf to take it out.</span></li>
+      <li><span class="rule-art" id="rule-2"></span><span>A clue gets a <b>green tick</b> when it's true, and blushes pink when something isn't right yet.</span></li>
+      <li><span class="rule-art" id="rule-3"></span><span>Every box has <b>exactly one</b> way to pack it, found by logic alone. There's no timer.</span></li>
+    </ul>
+    <p class="small-print">"Next to" means side by side or above and below, never corner to corner. "Left of" means anywhere further left, in any row, and "just left of" means right beside it. In <b>Free boxes</b>, any box that fits the order counts, so make it pretty, then close the lid. Stuck? <b>Hint</b> points out a cookie in the wrong spot, or sets one out for you.</p>
+    <form method="dialog"><button class="btn primary">Let's pack</button></form>
+  </dialog>
+
+  <dialog id="settings" class="sheet">
+    <h2>Settings</h2>
+    <label class="toggle"><input type="checkbox" id="opt-sound"> <span>Sound<small>Soft little sounds as you play.</small></span></label>
+    <label class="toggle"><input type="checkbox" id="opt-mistakes"> <span>Show mistakes<small>Clues that aren't true blush pink, and the cookies they're about get a pink ring.</small></span></label>
+    <form method="dialog"><button class="btn primary">Done</button></form>
+  </dialog>
+
+  <div class="ghost" id="ghost" aria-hidden="true"></div>
+
+  <script src="js/house-kit.js?v=20261221h"></script>
+  <script src="js/house-icons.js?v=20261221h"></script>
+  <script src="js/cookies.js?v=20261221h"></script>
+  <script src="js/art.js?v=20261221h"></script>
+  <script src="js/friends.js?v=20261221h"></script>
+  <script src="js/sound.js?v=20261221h"></script>
+  <script src="js/engine.js?v=20261221h"></script>
+  <script src="js/game.js?v=20261221h"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>
