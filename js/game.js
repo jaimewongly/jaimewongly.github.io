@@ -332,20 +332,35 @@
   }
   function clearTrace(boardEl) {
     boardEl._trace = (boardEl._trace || 0) + 1;
+    boardEl._gold = null;
     for (const t of boardEl.querySelectorAll(".tile.lit")) t.classList.remove("lit");
     for (const l of goldTrail(boardEl).querySelectorAll("polyline")) l.setAttribute("points", "");
   }
-  // resolves true when the whole word is drawn, false if another trace took over
-  function trace(boardEl, path, stepMs, onStep) {
-    clearTrace(boardEl);
-    const my = boardEl._trace;
+  // tile centres from the board's own layout (offsets ignore hops, zooms and slides, so the line
+  // always sits on the letters), measured fresh each time it's drawn
+  function tileCentres(boardEl) {
     const tiles = [...boardEl.querySelectorAll(".tile")];
-    const b = boardEl.getBoundingClientRect();
-    const pts = tiles.map((el) => { const r = el.getBoundingClientRect(); return { x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2 }; });
-    const w = tiles[0].getBoundingClientRect().width;
+    return { tiles, w: tiles[0].offsetWidth, pts: tiles.map((el) => ({ x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + el.offsetHeight / 2 })) };
+  }
+  function drawGold(boardEl, path, upto) {
+    const { w, pts } = tileCentres(boardEl);
     const lines = [...goldTrail(boardEl).querySelectorAll("polyline")];
     lines[0].style.strokeWidth = w * 0.2 + "px";
     lines[1].style.strokeWidth = w * 0.07 + "px";
+    const line = path.slice(0, upto).map((i) => `${pts[i].x},${pts[i].y}`).join(" ");
+    for (const l of lines) l.setAttribute("points", line);
+    boardEl._gold = { path, upto };
+  }
+  // when a board changes size (phone turned, window resized, card layout settling), redraw its line to match
+  const goldWatch = window.ResizeObserver ? new ResizeObserver((entries) => {
+    for (const e of entries) if (e.target._gold) drawGold(e.target, e.target._gold.path, e.target._gold.upto);
+  }) : null;
+  // resolves true when the whole word is drawn, false if another trace took over
+  function trace(boardEl, path, stepMs, onStep) {
+    clearTrace(boardEl);
+    if (goldWatch && !boardEl._watched) { goldWatch.observe(boardEl); boardEl._watched = true; }
+    const my = boardEl._trace;
+    const { tiles, w, pts } = tileCentres(boardEl);
     const step = reducedMotion.matches ? 0 : stepMs;
     return new Promise((resolve) => {
       let k = 0;
@@ -357,8 +372,7 @@
           sparkle(boardEl, pts[path[k]].x, pts[path[k]].y, w * 0.36, 0, w);
           if (onStep) onStep(k + 1);
         }
-        const line = path.slice(0, k).map((i) => `${pts[i].x},${pts[i].y}`).join(" ");
-        for (const l of lines) l.setAttribute("points", line);
+        drawGold(boardEl, path, k);
         if (k >= path.length) return resolve(true);
         setTimeout(next, step);
       })();
@@ -585,6 +599,7 @@
     ui.finish.textContent = state.seconds ? "End game" : "Finish";
     show(ui.game);
     renderBoard();
+    clearTrace(ui.board);          // no golden line left over from last game's best missed word
     drawPath();
     clearInterval(state.timerId);
     if (state.seconds) {

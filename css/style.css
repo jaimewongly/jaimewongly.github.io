@@ -754,18 +754,27 @@ body { min-height: 100dvh; }
 .daily-note { margin-top: -4px; }
 .btn-daily .hi { width: 1.2em; height: 1.2em; vertical-align: -0.2em; }
 
-/* results: the board you played beside the card (stacked on narrow screens) */
-.results-main { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; width: 100%; }
-.peek {
-  position: sticky; top: 6px; z-index: 5; width: min(100%, 320px);
-  display: flex; flex-direction: column; align-items: center; gap: 6px;
-  padding: 8px 10px 12px; border-radius: 16px;
-  background: rgba(253, 247, 230, 0.92); box-shadow: 0 6px 18px rgba(120, 80, 50, 0.14);
+/* results: the board you played is the top section of the library card (Jaime's pick, mock B);
+   it stays at the top of the card while you scroll down to the words still on the shelf */
+.book { overflow: clip; }                 /* clip, not hidden: hidden would stop the board staying put */
+.card .peek {
+  position: sticky; top: 0; z-index: 4; margin: 10px -18px 4px; padding: 8px 18px 12px;
+  display: flex; align-items: center; justify-content: center; gap: 18px;
+  background: #fffdf4; box-shadow: 0 6px 8px -6px rgba(90, 60, 25, 0.25); border-bottom: 2px dashed #f2c9d2;
 }
-.peek-label { margin: 0; min-height: 2.6rem; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; text-align: center; }
-.peek-label small { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 800; }
-.peek-label b { font-family: var(--tile-font); font-weight: 900; font-size: 1.35rem; letter-spacing: 0.1em; text-transform: uppercase; color: #c4841f; }
-.board.peek-board { width: min(100%, 260px); min-width: 0; touch-action: auto; --tile-depth: 3px; }
+.peek-title { position: absolute; left: 18px; top: 8px; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: #8a7d6a; }
+.peek-label { margin: 0; min-width: 9em; display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
+.peek-label small { font-family: var(--ui-font); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 800; }
+.peek-label b { font-family: var(--tile-font); font-weight: 900; font-size: 1.35rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ribbon); }
+.board.peek-board { width: 200px; min-width: 0; touch-action: auto; --tile-depth: 3px; flex: none; }
+.peek-board .tile { cursor: default; }
+@media (max-width: 700px) {
+  .card .peek { margin: 8px -12px 4px; padding: 6px 12px 10px; gap: 12px; }
+  .board.peek-board { width: min(42vw, 160px); }
+  .peek-title { display: none; }
+  .peek-label { min-width: 0; }
+  .peek-label b { font-size: 1.1rem; }
+}
 .shelf-word {
   all: unset; box-sizing: border-box; display: block; width: 100%; cursor: pointer;
   font: inherit; text-transform: lowercase; border-radius: 3px; padding: 0 2px;
@@ -773,14 +782,3 @@ body { min-height: 100dvh; }
 .shelf-word:hover { color: var(--ribbon); }
 .shelf-word[aria-pressed="true"] { color: #fff; background: #e0a23a; }
 .shelf-word:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
-@media (min-width: 760px) {
-  .results-main { grid-template-columns: 230px minmax(0, 700px); justify-content: center; align-items: start; justify-items: stretch; }
-  .peek { top: 16px; width: auto; }
-}
-@media (min-width: 1100px) { .results-main { grid-template-columns: 300px minmax(0, 700px); } }
-@media (max-width: 700px) {
-  .peek { padding: 4px 8px 8px; top: 4px; }
-  .board.peek-board { width: min(54vw, 200px); }
-  .peek-label { min-height: 2.2rem; }
-  .peek-label b { font-size: 1.1rem; }
-}
