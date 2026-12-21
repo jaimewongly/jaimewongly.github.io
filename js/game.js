@@ -349,6 +349,11 @@
       const rows = Math.floor(s.to / W) - s.fromRow;
       moves.push(anim(el, [{ transform: `translate(${xy(s.to)[0]}px, ${s.fromRow * cell}px)` }, { transform: tr(s.to) }], fall(rows), "cubic-bezier(.45,0,.85,.55)"));
     }
+    // a soft settle as they land (timed to the longest fall, so it sounds as the last gem arrives)
+    if (moves.length) {
+      const rows = Math.max(1, ...step.falls.map((f) => (f.to - f.from) / W), ...step.spawns.map((sp) => Math.floor(sp.to / W) - sp.fromRow));
+      setTimeout(() => SND.land(rows), Math.max(0, fall(rows) * speed() - 40));
+    }
     await Promise.all(moves);
   }
   // put every gem exactly where the rules say it is (after animations, a resize, or a gem-set change)

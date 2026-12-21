@@ -133,7 +133,10 @@ window.SND = (() => {
   }
 
   // how loud each sound plays (1 = as written); the clear chime is the main sound
-  const LEVEL = { tap: 1, swap: 1.8, clear: 0.8, clink: 0.8, cross: 0.85, beam: 1, rainbow: 1, bad: 0.6, made: 1, blast: 1, shuffle: 1, win: 0.9, section: 1 };
+  // balanced 2026-12-20 (Jaime: "some were louder than the others"), measured as the loudest 100 ms:
+  // a plain match -32; special moments about -29.5 even with the match under them; the win -28;
+  // swap and landing quieter, about -40 and -42
+  const LEVEL = { land: 0.8, tap: 1, swap: 1.8, clear: 0.8, clink: 0.8, cross: 0.38, beam: 1, rainbow: 1, bad: 0.6, made: 0.6, blast: 0.75, shuffle: 1, win: 0.65, section: 1 };
   // the clear chime climbs a major scale as a cascade goes on, so chains sound like a little tune
   const CHAIN = [N.E5, N.G5, N.A5, N.C6, N.D6, N.E6, N.G6, N.A6];
 
@@ -143,6 +146,16 @@ window.SND = (() => {
     unlock() { ensure(); },
     // is the sound asleep (an iPad/phone paused it)? used to show "tap anywhere for sound"
     asleep() { return on && !!ctx && (audioStale || ctx.state !== "running"); },
+    // gems landing after they fall (Jaime: "when the gems fill in there should be a sound"): one soft,
+    // muted settle per fall, like gems dropping onto velvet, a touch lower for bigger falls
+    land(rows) {
+      const r = Math.min(4, rows || 1), f = 620 - r * 40;
+      lab(LEVEL.land, (v) => {
+        v.tone({ f, to: f * 0.82, glide: 0.05, dur: 0.07, vol: 0.09, type: "triangle", lp: 1800, attack: 0.002, wet: 0.15 });
+        v.tone({ at: 0.045, f: f * 1.5, to: f * 1.3, glide: 0.04, dur: 0.05, vol: 0.04, type: "triangle", lp: 2200, attack: 0.002, wet: 0.15 });
+        v.noise({ f: 900, q: 0.8, dur: 0.04, vol: 0.025, filter: "lowpass" });
+      });
+    },
     // picking a gem: Soft Tick (house tap)
     tap() { lab(LEVEL.tap, (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: "triangle", lp: 3200, attack: 0.002 })); },
     // two gems trade places. Jaime found the first swish "dry", so there are gem-like options:
