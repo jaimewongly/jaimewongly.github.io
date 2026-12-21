@@ -144,10 +144,10 @@
     if (blink) {
       s += `<path d="M70,114 Q78,104 86,114 M114,114 Q122,104 130,114" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
     } else {
-      s += `<ellipse cx="78" cy="113" rx="5.4" ry="6.2" fill="${O}"/><ellipse cx="122" cy="113" rx="5.4" ry="6.2" fill="${O}"/>`;
-      s += `<circle cx="80" cy="110.5" r="1.7" fill="#fff"/><circle cx="124" cy="110.5" r="1.7" fill="#fff"/>`;
+      s += `<ellipse cx="78" cy="112" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="122" cy="112" rx="5.33" ry="10.4" fill="${O}"/>`;
+      s += `<circle cx="79.82" cy="107.32" r="1.71" fill="#fff"/><circle cx="123.82" cy="107.32" r="1.71" fill="#fff"/>`;
     }
-    if (pose === "think") s += `<path d="M66,100 L84,95 M134,100 L116,95" stroke="${O}" stroke-width="3.6" stroke-linecap="round"/>`;
+    if (pose === "think") s += `<path d="M66,94 L84,89 M134,94 L116,89" stroke="${O}" stroke-width="3.6" stroke-linecap="round"/>`;
     s += `<ellipse cx="60" cy="132" rx="11" ry="6.5" fill="#ffb0c0"/><ellipse cx="140" cy="132" rx="11" ry="6.5" fill="#ffb0c0"/>`;
     s += `<path d="M94,122 Q100,118 106,122 Q104,128 100,130 Q96,128 94,122 Z" fill="#ff7f9c" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>`;
     s += pose === "cheer" ? `<path d="M90,135 Q100,148 110,135 Z" fill="#e8687f" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`
