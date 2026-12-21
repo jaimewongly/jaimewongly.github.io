@@ -407,9 +407,9 @@ window.ARCADE_GAMES = [
   { id: "cake-stacks", name: "Cake Stacks", url: "/cake-stacks/", img: "img/cake-stacks.jpg", blurb: "Stack the cakes so every customer sees just the right number.", color: "#ffcfb8", tags: ["puzzle"], soon: "open" },
   { id: "masyu", name: "Breezy Blimp", url: "/masyu/", img: "img/masyu.jpg", blurb: "Fly one loop through every cloud.", color: "#b9daf3", tags: ["puzzle"], soon: "open" },
   { id: "slitherlink", name: "Choo-Choo Circuit", url: "/slitherlink/", img: "img/slitherlink.jpg", blurb: "Lay one loop of track around the numbers.", color: "#b5e3d3", tags: ["puzzle"], soon: "open" },
-  { id: "crossroads", name: "Crossroads", url: "/crossroads/", img: "img/crossroads.jpg", blurb: "Tap the traffic to stop and go, and keep the town's crossings safe.", color: "#b8e3a0", tags: ["action"], soon: "open" },
-  { id: "galaxies", name: "Monster Mix-Up", url: "/galaxies/", img: "img/galaxies.jpg", blurb: "Split the board into one-eyed monsters that match when spun round.", color: "#d9cdf0", tags: ["puzzle"], soon: "open" },
-  { id: "balance", name: "Balance", url: "/balance/", img: "img/balance.jpg", blurb: "Stack the blocks on the stone and hold steady.", color: "#cfe6f2", tags: ["action"], soon: "open" },
+  { id: "crossroads", name: "Beep Beep Crossing", url: "/crossroads/", img: "img/crossroads.jpg", blurb: "Tap the traffic to stop and go, and keep the town's crossings safe.", color: "#b8e3a0", tags: ["action"], soon: "open" },
+  { id: "galaxies", name: "Many Monsters", url: "/galaxies/", img: "img/galaxies.jpg", blurb: "Split the board into one-eyed monsters that match when spun round.", color: "#d9cdf0", tags: ["puzzle"], soon: "open" },
+  { id: "balance", name: "Wobble Rock", url: "/balance/", img: "img/balance.jpg", blurb: "Stack the blocks on the stone and hold steady.", color: "#cfe6f2", tags: ["action"], soon: "open" },
   { id: "toy-box", name: "Toy Box", url: "/toy-box/", img: "img/toy-box.jpg", blurb: "Slide the wooden blocks so the red toy car can escape the toy box.", color: "#f6dcb4", tags: ["puzzle"], soon: "open" },
   {
     id: "dress-up", name: "Dress-Up Studio", url: "/dress-up/", art: "dressup",
