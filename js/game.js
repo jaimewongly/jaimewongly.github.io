@@ -385,6 +385,21 @@
   function stopTimer() { clearInterval(tick); tick = null; }
 
   // ---------- the win ----------
+  // the win card sits in the middle of the board, kept on screen
+  function cardOverBoard(card, board) {
+    if (!card || !board) return;
+    card.style.translate = "";
+    if (!card.offsetWidth) return;
+    const p = card.offsetParent, o = p ? p.getBoundingClientRect() : { left: 0, top: 0 };
+    const b = board.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
+    if (!b.height || h > innerHeight - 16) return;
+    const x = Math.max(8, Math.min(innerWidth - w - 8, b.left + b.width / 2 - w / 2));
+    const y = Math.max(8, Math.min(innerHeight - h - 8, b.top + b.height / 2 - h / 2));
+    card.style.translate = `${Math.round(x - o.left - card.offsetLeft)}px ${Math.round(y - o.top - card.offsetTop)}px`;
+  }
+  const winOverBoard = () => cardOverBoard($("win").querySelector(".win-card"), $("board"));
+  addEventListener("resize", winOverBoard);
+
   function win() {
     stopTimer();
     clearTimeout(G.fbTimer);
@@ -415,7 +430,7 @@
       (newBest && prev ? ` · <span class="new-best">new best!</span>` : prev ? ` · best ${fmt(prev)}` : "");
     const list = P[G.n][G.d];
     $("nextBtn").textContent = G.endless || G.i + 1 < list.length ? "Next puzzle" : "All puzzles";
-    setTimeout(() => { if (G.done && !$("play").hidden) { $("play").classList.add("won"); $("win").hidden = false; $("nextBtn").focus({ preventScroll: true }); } }, delay);
+    setTimeout(() => { if (G.done && !$("play").hidden) { $("play").classList.add("won"); $("win").hidden = false; winOverBoard(); $("nextBtn").focus({ preventScroll: true }); } }, delay);
   }
 
   // Little fish swim into the fullest tanks, with bubbles.
