@@ -154,7 +154,7 @@
       b.onclick = () => startPuzzle(level, i);
       pk.appendChild(b);
     });
-    $("soundBtnMenu").textContent = "Sound: " + (Sound.on ? "on" : "off");
+    $("soundBtnMenu").innerHTML = HOUSE_ICONS.svg(Sound.on ? "sound" : "sound-off");
     const L = LEVELS.find((x) => x.key === level), list = window.PUZZLES[level] || [];
     $("panelTitle").innerHTML = `${endless ? HOUSE_ICONS.svg("endless") + " Endless" : "Levels"} · ${L ? L.name : ""}`;
     $("panelCnt").textContent = endless ? "never runs out" : `${list.filter((_, i) => done[key(level, i)]).length} of ${list.length} ${T.progressWord}`;
@@ -620,13 +620,12 @@
   function toggleSound() {
     const on = Sound.toggle();
     $("soundBtn").innerHTML = HOUSE_ICONS.svg(on ? "sound" : "sound-off");
-    $("soundBtnMenu").textContent = "Sound: " + (on ? "on" : "off");
+    $("soundBtnMenu").innerHTML = HOUSE_ICONS.svg(on ? "sound" : "sound-off");
   }
 
   function applyTheme() {
-    document.querySelector(".brand h1").textContent = T.title;
-    document.querySelector(".brand .tag").textContent = T.tagline;
-    document.querySelector(".mascot").innerHTML = T.mascot;
+    $("gameName").textContent = T.title;
+    document.querySelector(".mascot").innerHTML = T.mascot;   // the little spool on the title plate's corner
     document.querySelector("#winOverlay h2").textContent = T.winHeading;
     $("winEmoji").innerHTML = T.mascot;
     $("howClose").textContent = T.howClose;
@@ -683,7 +682,7 @@
     $("rowColBtn").onclick = () => { store.set("rowcol", !store.get("rowcol", true)); showRowCol(); };
     showRowCol();
     $("soundBtn").innerHTML = HOUSE_ICONS.svg(Sound.on ? "sound" : "sound-off");
-    $("soundBtnMenu").textContent = "Sound: " + (Sound.on ? "on" : "off");
+    $("soundBtnMenu").innerHTML = HOUSE_ICONS.svg(Sound.on ? "sound" : "sound-off");
     window.addEventListener("pagehide", save);
     document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
 

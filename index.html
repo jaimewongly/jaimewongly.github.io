@@ -17,24 +17,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧵</text></svg>" />
-  <link rel="stylesheet" href="css/style.css?v=20261220quilt" />
-<style>/* the arcade button sits on the menu only; in a game that corner is the game's own */ body:has(#menu.hidden) .house-arcade-corner { display: none; }</style>
+  <link rel="stylesheet" href="css/style.css?v=20261221hf" />
+  <link rel="stylesheet" href="css/house-frame.css?v=20261221fit" />
 </head>
 <body>
   <!-- ============ MENU ============ -->
   <main id="menu" class="screen">
-    <header class="brand">
-      <div class="mascot" aria-hidden="true">
-        <svg viewBox="0 0 120 110" width="96" height="88">
-          <path d="M60 6 C30 6 6 58 8 82 C10 100 26 104 60 104 C94 104 110 100 112 82 C114 58 90 6 60 6Z" fill="#fff" stroke="#3b2a2f" stroke-width="5"/>
-          <rect x="30" y="66" width="60" height="38" rx="6" fill="#2f4a3a" stroke="#3b2a2f" stroke-width="5"/>
-          <circle cx="44" cy="52" r="5" fill="#3b2a2f"/><circle cx="76" cy="52" r="5" fill="#3b2a2f"/>
-          <path d="M53 58 Q60 65 67 58" fill="none" stroke="#3b2a2f" stroke-width="4" stroke-linecap="round"/>
-          <ellipse cx="34" cy="62" rx="7" ry="4.5" fill="#ff9fb4"/><ellipse cx="86" cy="62" rx="7" ry="4.5" fill="#ff9fb4"/>
-        </svg>
-      </div>
-      <h1>Patchwork Sums</h1>
-      <p class="tag">Cozy Killer Sudoku, stitched one patch at a time</p>
+    <header class="hf">
+      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="howBtn" aria-label="How to play" title="How to play">?</button></div>
+      <h1 class="hf-plate"><span class="hf-name" id="gameName">Patchwork Sums</span><span class="hf-tag">a cozy Killer Sudoku</span><span class="hf-orn mascot" aria-hidden="true"></span></h1>
+      <div class="hf-side hf-r"><button class="hf-btn" id="soundBtnMenu" aria-label="Sound on or off" title="Sound"></button></div>
     </header>
 
     <!-- 1. how to play: two equal choices; 2. the fabric both use; 3. the chosen one's own panel -->
@@ -57,8 +49,6 @@
     </section>
 
     <footer class="menu-foot">
-      <button class="ghost" id="howBtn">How to play</button>
-      <button class="ghost" id="soundBtnMenu">Sound: on</button>
       <button class="ghost" id="rowColBtn">Highlight row &amp; column: on</button>
       <button class="ghost" id="boardBtn" title="Plain keeps the board simplest to read; the quilt appears when you finish">Board: plain</button>
     </footer>
@@ -66,14 +56,11 @@
 
   <!-- ============ PLAY ============ -->
   <main id="play" class="screen hidden">
-    <div class="topbar">
-      <button class="icon-btn" id="backBtn" aria-label="Back to menu">‹ Menu</button>
-      <div class="title-block">
-        <div id="playTitle">Gingham #1</div>
-        <div class="sub"><span id="timer">0:00</span></div>
-      </div>
-      <button class="icon-btn" id="soundBtn" aria-label="Sound on or off"><i data-hi="sound"></i></button>
-    </div>
+    <header class="hf hf-play">
+      <div class="hf-side hf-l"><button class="hf-btn" id="backBtn" aria-label="Back to menu" title="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="hf-btn" id="helpBtn2" aria-label="How to play" title="How to play">?</button></div>
+      <h1 class="hf-plate"><span class="hf-name" id="playTitle">Gingham #1</span><span class="hf-tag"><span id="timer">0:00</span></span></h1>
+      <div class="hf-side hf-r"><button class="hf-btn" id="soundBtn" aria-label="Sound on or off" title="Sound"><i data-hi="sound"></i></button></div>
+    </header>
 
     <div class="play-area">
       <div class="board-wrap">
@@ -98,7 +85,6 @@
         </div>
         <div class="tools small">
           <button class="tool" id="restartBtn">Start over</button>
-          <button class="tool" id="helpBtn2">How to play</button>
         </div>
       </aside>
     </div>
@@ -122,29 +108,26 @@
     <div class="card how">
       <h2>How to play</h2>
       <ul>
-        <li>Fill the grid so every <b>row</b>, <b>column</b> and <b>3×3 box</b> has the numbers 1 to 9 once each.</li>
-        <li>The dotted patches are <b>cages</b>. The little number in the corner is what the cage's numbers add up to.</li>
-        <li>A number can't repeat inside a cage.</li>
-        <li>Fabrics marked <b>No givens</b> start with an empty grid and no one-square cages: just the cage sums.</li>
-        <li>Tip: every row, column and box adds up to <b>45</b>. That's the secret stitch for the harder fabrics!</li>
-        <li><b>Notes</b> mode lets you pencil in small maybe-numbers. The helper shows every way a cage's sum can be made; ones that can't work any more are crossed out.</li>
-        <li>Clashing numbers turn red. There's no penalty, so experiment freely and use <b>Undo</b>.</li>
+        <li>Fill every <b>row</b>, <b>column</b> and <b>3×3 box</b> with 1 to 9, once each.</li>
+        <li>Each dotted <b>patch</b> adds up to its little corner number, with no repeats inside it.</li>
+        <li>Tip: every row, column and box adds up to <b>45</b>.</li>
+        <li>Try <b>Notes</b> to pencil in maybe-numbers, and tap a square to see the sums its patch can make. Clashes turn red, and <b>Undo</b> is always there.</li>
       </ul>
-      <p class="keys">Keyboard: 1–9 to fill · Shift+number or N for notes · arrows to move · Backspace to erase · Ctrl+Z to undo</p>
+      <p class="keys">Keys: 1–9 to fill · N for notes · arrows to move · Backspace to erase</p>
       <div class="btn-row"><button class="primary" id="howClose">Let's stitch!</button></div>
     </div>
   </div>
 
   <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-  <script src="js/house-kit.js?v=2" data-arcade="corner"></script>
+  <script src="js/house-kit.js?v=2"></script>
   <script src="js/house-icons.js?v=2"></script>
   <script src="js/puzzles.js?v=20261222"></script>
   <script src="js/gen.js?v=20261222"></script>
-  <script src="js/theme.js?v=20261220hf"></script>
+  <script src="js/theme.js?v=20261221hf"></script>
   <script src="js/art.js?v=20261222"></script>
   <script src="js/sound.js?v=20261221ick"></script>
-  <script src="js/game.js?v=20261221mid"></script>
+  <script src="js/game.js?v=20261221hf"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

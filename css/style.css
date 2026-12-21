@@ -575,3 +575,20 @@ body.no-rowcol .board .cell.line::before, body.no-rowcol .board .cell.inbox::bef
 
 /* Quilt squares background (Jaime's pick, 2026-12-20): soft quilt blocks with dashed stitching and little hearts. */
 html body { background: url("../img/quilt.svg") 0 0 / 240px repeat, var(--cream); }
+
+/* House title plate and frame (2026-12-21): the shared header on the menu and in a game,
+   in this game's plum outline and rose title. The spool mascot sits on the plate's corner. */
+.hf { --hf-ink: var(--ink); --hf-title: var(--lacquer); --hf-tag: var(--ink-soft); --hf-icon: var(--ink); --hf-shadow: #dcc3cc; }
+#menu { padding-top: 4px; }
+#menu > .hf { margin-bottom: 6px; }
+.hf-orn.mascot { left: -24px; top: -22px; width: 44px; height: 40px; }
+.hf-orn.mascot svg { animation: none; }
+.hf-play { padding-top: 6px; padding-bottom: 10px; }
+.hf-play .hf-name { --hf-size: 21px; --hf-size-wide: 25px; --hf-size-tight: 18px; }
+#playTitle svg { width: 0.95em; height: 0.95em; vertical-align: -0.12em; }
+.hf-play .hf-tag { font-variant-numeric: tabular-nums; font-size: 13px; }
+@media (max-width: 820px) { #play { padding-top: 2px; } .hf-play { padding-top: 6px; padding-bottom: 8px; } }
+/* the keyboard line only where there's likely a keyboard */
+@media (hover: none) and (pointer: coarse) { .how .keys { display: none; } }
+/* How to play moved up to the header's ? button, so Start over sits alone, centred */
+.tools.small { grid-template-columns: minmax(0, 15em); justify-content: center; }
