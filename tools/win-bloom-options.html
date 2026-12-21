@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Tile Garden · win bloom options</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 16px 22px; background: #f3f7e6; font-family: Fredoka, sans-serif; color: #5a4636; width: 1560px; }
+  h1 { margin: 0; color: #4f9a5b; font-size: 28px; } p.n { margin: 2px 0 10px; }
+  .opt { background: #fffaf3; border: 3px solid #7a4e32; border-radius: 18px; padding: 8px 12px 10px; margin-bottom: 12px; }
+  .opt b { font-size: 20px; } .opt span { font-size: 14px; margin-left: 8px; }
+  .strip { display: flex; gap: 12px; margin-top: 6px; } figure { margin: 0; text-align: center; font-size: 13px; }
+  figure svg { border-radius: 14px; border: 2px solid #e2d6bd; display: block; }
+</style></head><body>
+<h1>When the garden blooms: three ideas</h1>
+<p class="n">Each strip plays left to right over about 2.5 seconds, inside the board's space on a phone. The last frame shows where the win card sits.</p>
+<div id="out"></div>
+<script src="../js/art.js"></script>
+<script>
+const W = 340, H = 400, O = ART.O, { S, C, E, L, D, U, pc, pe, pp, LEAF, LEAF2, STEM } = ART.H;
+const fl = n => ART.KINDS.garden.find(k => k.name === n).draw;
+const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3);
+const pop = t => t <= 0 ? 0 : t >= 1 ? 1 : (t < .7 ? 1.15 * ease(t / .7) : 1.15 - .15 * (t - .7) / .3);
+// a flower growing at (x, y) = its base on the ground: the stem rises, then the head pops open
+function grow(x, y, draw, t, h = 34, sc = .7, lean = 0) {
+  const st = ease(t / .55), fp = pop((t - .45) / .55); if (st <= 0) return "";
+  const top = y - h * st, tx = x + lean * st;
+  let s = L(`M${x},${y} Q${x + lean * .2},${y - h * .5 * st} ${tx},${top}`, STEM, 3.2);
+  if (st > .5) s += `<path d="M${x},${y - h * .35} q-7,-3 -9,-9 q7,0 9,7 Z" fill="${LEAF}" stroke="${O}" stroke-width="1.6" stroke-linejoin="round" opacity="${Math.min(1, (st - .5) * 3)}"/>`;
+  if (fp > 0) s += `<g transform="translate(${tx},${top}) scale(${sc * fp}) translate(-20,-22)">${draw()}</g>`;
+  return s;
+}
+const bg = `<rect width="${W}" height="${H}" fill="#eef6dc"/>`;
+const card = `<rect x="45" y="105" width="250" height="185" rx="20" fill="#fffaf3" opacity=".88" stroke="${O}" stroke-width="3"/><text x="170" y="190" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="22" fill="#4f9a5b">The garden</text><text x="170" y="216" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="22" fill="#4f9a5b">bloomed!</text>`;
+const FLOWERS = ["Tulip", "Daisy", "Rose", "Sunflower", "Cosmos", "Bluebell", "Blossom", "Forget-me-not"];
+
+// A: three soil beds, one kind of flower per row, sprouting left to right row by row
+function bedA(T) {
+  let s = bg;
+  const rows = [[128, "Tulip", "Daisy"], [250, "Sunflower", "Rose"], [372, "Cosmos", "Bluebell"]];
+  rows.forEach(([y, a, b], ri) => {
+    s += `<rect x="14" y="${y - 6}" width="${W - 28}" height="26" rx="13" fill="#b5794a" stroke="${O}" stroke-width="3"/>`;
+    s += [40, 90, 150, 210, 260, 300].map((x, i) => `<ellipse cx="${x - 12}" cy="${y + 9}" rx="3" ry="2" fill="#8a5a32"/>`).join("");
+    const gt = ease(T * 3); if (gt > 0) s += Array.from({ length: 15 }, (_, i) => { const x = 24 + i * 21.6; return `<path d="M${x - 5},${y - 4} l2,${-8 * gt} l3,${6 * gt} l3,${-9 * gt} l2,${9 * gt}" fill="${LEAF}" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>`; }).join("");
+  });
+  rows.forEach(([y, a, b], ri) => {
+    for (let i = 0; i < 7; i++) {
+      const x = 36 + i * 44.6, t = (T * 2.5 - ri * .45 - i * .09) / .9;
+      s += grow(x, y - 2, fl(i % 2 ? b : a), t, 44, .9);
+    }
+  });
+  return s;
+}
+// B: a leafy vine draws itself around the edge, and flowers bloom along it one after another
+function borderB(T) {
+  let s = bg;
+  const m = 22, per = 2 * (W - 2 * m) + 2 * (H - 2 * m), d = `M${m},${H - m} V${m} H${W - m} V${H - m} Z`;
+  const vt = ease(Math.min(1, T * 1.8));
+  s += `<path d="${d}" fill="none" stroke="${O}" stroke-width="12" stroke-linejoin="round" stroke-dasharray="${per * vt} ${per}"/>`;
+  s += `<path d="${d}" fill="none" stroke="#7cc46a" stroke-width="7" stroke-linejoin="round" stroke-dasharray="${per * vt} ${per}"/>`;
+  const at = u => { let l = u * per; const segs = [[m, H - m, 0, -1, H - 2 * m], [m, m, 1, 0, W - 2 * m], [W - m, m, 0, 1, H - 2 * m], [W - m, H - m, -1, 0, W - 2 * m]];
+    for (const [x, y, dx, dy, len] of segs) { if (l <= len) return [x + dx * l, y + dy * l]; l -= len; } return [m, H - m]; };
+  const N = 28;
+  for (let i = 0; i < N; i++) {
+    const u = (i + .5) / N, [x, y] = at(u), t = (T * 2.6 - u * 1.4 - .25) / .6;
+    if (i % 2) { const lt = ease(t * 1.5); if (lt > 0) s += `<g transform="translate(${x},${y}) scale(${lt * 1.3}) rotate(${i * 47})"><path d="M0,0 q8,-4 14,2 q-6,6 -14,-2 Z" fill="${LEAF2}" stroke="${O}" stroke-width="1.6"/></g>`; continue; }
+    const fp = pop(t); if (fp > 0) s += `<g transform="translate(${x},${y}) scale(${.9 * fp}) translate(-20,-20)">${fl(FLOWERS[(i / 2) % FLOWERS.length])()}</g>`;
+  }
+  [[m, m], [W - m, m], [W - m, H - m], [m, H - m]].forEach(([x, y], k) => { const fp = pop((T * 2.6 - 1.5 - k * .12) / .5); if (fp > 0) s += `<g transform="translate(${x},${y}) scale(${1.25 * fp}) translate(-20,-20)">${fl(["Sunflower", "Rose", "Cosmos", "Tulip"][k])()}</g>`; });
+  return s;
+}
+// C: a flower pot at the bottom; stems shoot up into a fanned bouquet, then a ribbon ties it
+function bouquetC(T) {
+  let s = bg;
+  const cx = W / 2, base = 318;
+  const stems = [[-62, 120, "Tulip"], [-36, 170, "Rose"], [-12, 206, "Sunflower"], [16, 192, "Daisy"], [40, 160, "Cosmos"], [64, 118, "Bluebell"], [-56, 66, "Forget-me-not"], [58, 70, "Blossom"], [0, 140, "Tulip"]];
+  stems.forEach(([dx, h, n], i) => { s += grow(cx + dx * .12, base, fl(n), (T * 2.4 - .35 - i * .1) / .9, h * 1.15, 1.25, dx * 1.5); });
+  const pt = ease(Math.min(1, T * 4));
+  s += `<g transform="translate(0,${(1 - pt) * 120})">` + S(`M${cx - 52},${base - 8} H${cx + 52} L${cx + 40},${base + 58} H${cx - 40} Z`, "#e8866a", 3) +
+    S(`M${cx - 58},${base - 18} H${cx + 58} V${base - 2} H${cx - 58} Z`, "#f09a7c", 3) + `</g>`;
+  const rt = pop((T * 2.4 - 1.9) / .4);
+  if (rt > 0) s += `<g transform="translate(${cx},${base - 34}) scale(${rt})">` + S("M0,0 C-14,-12 -26,-4 -20,6 C-14,12 -6,6 0,0 Z M0,0 C14,-12 26,-4 20,6 C14,12 6,6 0,0 Z", "#ff8fa6", 2.4) + S("M-3,2 L-10,22 M3,2 L10,22", "none", 3) + C(0, 0, 4.4, "#ff8fa6", 2.4) + `</g>`;
+  return s;
+}
+const OPTS = [["A. Garden beds", "Three soil beds; flowers sprout in neat rows, one kind per bed, row by row.", bedA],
+  ["B. Flower border", "A leafy vine draws itself around the board and flowers bloom along it, framing the win card.", borderB],
+  ["C. Bouquet", "A pot slides up and stems shoot up into a fanned bouquet, then a ribbon ties it.", bouquetC]];
+const FR = [[.15, "start"], [.4, "sprouting"], [.75, "blooming"], [1.2, "done"], [1.2, "with the win card", true]];
+const svg = (f, t, withCard) => `<svg width="${W * .86}" height="${H * .86}" viewBox="0 0 ${W} ${H}">${f(t)}${withCard ? card : ""}</svg>`;
+const q = new URLSearchParams(location.search), gif = q.get("gif"), t = +q.get("t");
+if (gif) { document.body.style.cssText = "margin:0;padding:0;width:auto;background:#eef6dc"; document.getElementById("out").innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${OPTS[+gif][2](t)}</svg>`; document.querySelector("h1").remove(); document.querySelector("p").remove(); }
+else document.getElementById("out").innerHTML = OPTS.map(([n, note, f]) => `<div class="opt"><b>${n}</b><span>${note}</span><div class="strip">` +
+  FR.map(([t, l, c]) => `<figure>${svg(f, t, c)}${l}</figure>`).join("") + `</div></div>`).join("");
+document.title = "ready";
+</script></body></html>

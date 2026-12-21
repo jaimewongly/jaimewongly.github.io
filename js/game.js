@@ -330,19 +330,31 @@
       placeWinCard();
     }, n * 60 + 1100);
   }
-  // flowers pop up where the bottom tiles were
+  // the win (Jaime's pick, 2026-12-20): soil beds appear on the cleared board and flowers sprout in neat rows,
+  // bed by bed, one pair of kinds per bed. Nothing of it exists while you play: it's drawn into the fx layer at the win.
   function bloomField(withSound) {
-    const spots = pos.map((p, i) => i).filter(i => pos[i][2] === 0);
-    const r = D.rng(G.seed), pick = spots.filter(() => r() < 0.6).slice(0, 34);
-    const blooms = A.SETS.garden.suits[0][1];
-    let h = "";
-    pick.forEach((i, n) => {
-      const [x, y] = sxy(i), b = blooms[Math.floor(r() * 9)][1]();
-      h += `<g transform="translate(${x + 2 + r() * 6},${y + 6 + r() * 10}) scale(.8)"><g class="bloom" style="animation-delay:${n * 60}ms">${b}</g></g>`;
-      if (withSound) SND.bloom(n * 0.06, n % 12);
-    });
+    const [bx, by, bw, bh] = bounds(), O = A.O;
+    const rows = bh > 300 ? 3 : 2, rowH = bh / rows, cols = Math.max(4, Math.round((bw - 16) / 42));
+    const step = (bw - 16) / cols, stemH = Math.min(40, rowH - 42);
+    const r = D.rng(G.seed), flowers = A.SETS.garden.suits[0][1].slice(0, 9).map(f => [r(), f]).sort((p, q) => p[0] - q[0]).map(p => p[1]); // a different pair for every bed
+    let h = "", n = 0, last = 0;
+    for (let k = 0; k < rows; k++) {
+      const soil = by + rowH * (k + 1) - 20, pair = [flowers[2 * k], flowers[2 * k + 1]];
+      const bd = k * 380; // ms: each bed shows up as the one before it starts blooming
+      h += `<g class="bed" style="animation-delay:${bd}ms"><rect x="${bx + 6}" y="${soil}" width="${bw - 12}" height="18" rx="9" fill="#b5794a" stroke="${O}" stroke-width="2.6"/>` +
+        Array.from({ length: Math.floor((bw - 20) / 26) }, (_, q) => `<ellipse cx="${bx + 20 + q * 26}" cy="${soil + 10}" rx="2.4" ry="1.6" fill="#8a5a32"/>`).join("") +
+        Array.from({ length: Math.floor((bw - 16) / 15) }, (_, q) => { const x = bx + 12 + q * 15; return `<path d="M${x - 4},${soil + 1} l1.6,-6 l2.4,4.4 l2.4,-7 l1.6,7" fill="#7cc46a" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>`; }).join("") + `</g>`;
+      for (let c = 0; c < cols; c++) {
+        const x = bx + 8 + step * (c + 0.5), d = bd + 250 + c * 80, [, draw] = pair[c % 2];
+        h += `<path class="stem" pathLength="1" style="animation-delay:${d}ms" d="M${x},${soil + 2} V${soil - stemH}" stroke="#6fb35a" stroke-width="2.6" stroke-linecap="round"/>`;
+        h += `<g transform="translate(${x - 1},${soil - stemH * 0.42})"><path class="bloom" style="animation-delay:${d + 200}ms" d="M0,0 q-7,-3 -9,-9 q7,0 9,7 Z" fill="#7cc46a" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/></g>`;
+        h += `<g transform="translate(${x - 16},${soil - stemH - 18}) scale(.8)"><g class="bloom" style="animation-delay:${d + 300}ms">${draw()}</g></g>`;
+        if (withSound) SND.bloom((d + 300) / 1000, n % 12);
+        n++; last = d + 300;
+      }
+    }
     const g = document.createElementNS(NS, "g"); g.innerHTML = h; $("fx").appendChild(g);
-    return pick.length;
+    return Math.ceil(last / 60); // the win card waits for the last flower
   }
   function flutter() {
     const sky = $("sky"), bf = A.KINDS.garden.find(k => k.name === "Butterfly").draw(), bee = A.KINDS.garden.find(k => k.name === "Bee").draw();
