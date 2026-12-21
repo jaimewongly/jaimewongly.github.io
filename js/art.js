@@ -327,8 +327,9 @@ window.Art = (() => {
     const colour = (T && T.colours && T.colours[card.suit]) || deck.colours[card.suit], tint = (T && T.tint && T.tint[card.suit]) || (deck.four ? TINT4 : TINT2)[card.suit];
     const r = card.rank, label = RANKS[r];
     let s = `<rect x="1.2" y="1.2" width="97.6" height="137.6" rx="9" fill="${deck.face || CREAM}" stroke="${O}" stroke-width="2.4"/>`;
-    // the corner index: big and clear, readable when cards overlap and on a small phone
-    s += `<text x="${r === 10 ? 4.5 : 7}" y="31" ${FONT} font-size="${r === 10 ? 31 : 33}" letter-spacing="${r === 10 ? -2.2 : 0}" fill="${colour}">${label}</text>`;
+    // the corner index: big and clear, readable when cards overlap and on a small phone;
+    // in the eyes' dark brown so it never fades into the card (Jaime's pick B, 2026-12-21); the pip beside it carries the suit colour
+    s += `<text x="${r === 10 ? 4.5 : 7}" y="31" ${FONT} font-size="${r === 10 ? 31 : 33}" letter-spacing="${r === 10 ? -2.2 : 0}" fill="${O}">${label}</text>`;
     s += pip(card.suit, 81, 17.5, 22, colour, 1.4);
     if (r === 1) s += pip(card.suit, 50, 86, 56, colour, 2.2, true);
     else if (r <= 10) s += LAYOUT[r].map(([x, y]) => pip(card.suit, x, y, 17.5, colour, 1.3)).join('');
