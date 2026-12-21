@@ -43,6 +43,18 @@ window.THEME = (() => {
       startTip: "Tap a monster's eye to choose it, then tap or drag over empty squares to make it bigger.",
     },
 
+    // Horns and wings for some finished monsters (Jaime, polish pass). Drawn round the eye at (0, 0), one square = 10.
+    // `needs`: points (relative to the eye) that must all lie inside the monster's own squares, so an extra only
+    // appears where it fits: never over a wall, a neighbour or the eye. Wings take the monster's darker shade.
+    extras: [
+      { name: "horns", needs: [[-5.6, -10.2], [5.6, -10.2], [-1, -10.2], [1, -10.2], [-5.6, -4], [5.6, -4]],
+        svg: () => [1, -1].map(s => `<path transform="scale(${s} 1)" d="M-1.3-4.6Q-1.7-7.6-4.8-8.8Q-3.9-6.4-3.9-4.3Q-2.6-3.9-1.3-4.6Z" fill="#fff3dc" stroke="${O}" stroke-width=".45" stroke-linejoin="round"/>`).join("") },
+      { name: "bat", needs: [[-10.8, -4.6], [10.8, -4.6], [-10.8, 2.6], [10.8, 2.6], [-4.5, -4.6], [4.5, -4.6]],
+        svg: (c) => [1, -1].map(s => `<path transform="scale(${1.3 * s} 1.3)" d="M-3.1-.5q-1.3-2.2-4.1-2 .6 1.1.3 2.2 1-.4 1.5.4.7-.6 1.5.1.4-.7 1 .3Z" fill="${c.deep}" stroke="${O}" stroke-width=".35" stroke-linejoin="round"/>`).join("") },
+      { name: "dragon", needs: [[-11, -5.8], [11, -5.8], [-11, 3.4], [11, 3.4], [-4.5, -5.8], [4.5, -5.8]],
+        svg: (c) => [1, -1].map(s => `<g transform="scale(${1.2 * s} 1.2)"><path d="M-3.1-.3-7.6-3.6-6.8-.9-7.9.4-5.8.5-5.7 1.9-3.3 1Z" fill="${c.deep}" stroke="${O}" stroke-width=".38" stroke-linejoin="round"/><path d="M-3.4.1-6.9-2.9M-3.5.4-6.6.4" stroke="${O}" stroke-width=".26" stroke-linecap="round"/></g>`).join("") },
+    ],
+
     // title plate ornament: a little blob monster that bobs and blinks
     ornament() { return `<svg viewBox="0 0 44 36" aria-hidden="true"><g class="bob">${blob(colours[0].fill)}</g></svg>`; },
     ribbonArt() { return `<svg viewBox="0 0 44 36" aria-hidden="true"><g class="bob">${blob(colours[1].fill)}</g></svg>`; },

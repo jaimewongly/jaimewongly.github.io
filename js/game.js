@@ -134,6 +134,16 @@
     `<path class="tooth" d="M-1.3 3.7l.52.95.52-.95ZM.26 3.7l.52.95.52-.95Z"/><path class="mouth" d="M-1.8 3.3q1.8 1.3 3.6 0"/>`,             // two fangs
     `<path class="grin" d="M-1.7 3.1h3.4q-.1 2-1.7 2t-1.7-2Z"/><path class="teeth" d="M-1.45 3.15h2.9l-.48.8-.49-.8-.48.8-.49-.8-.48.8Z"/>`, // toothy grin
   ];
+  // about one monster in three gets horns or wings, but only if they fit inside its own (finished) shape
+  function extraFor(d, x, y) {
+    const pick = hashStr(`x-${d}-${P.dots[d].x}-${P.dots[d].y}-${n}`) % 9;
+    if (pick > 2) return "";
+    const order = [0, 1, 2].map(k => TH.extras[(pick + k) % 3]);
+    const inside = ([dx, dy]) => { const c = Math.floor((x + dx) / U), r = Math.floor((y + dy) / U);
+      return c >= 0 && r >= 0 && c < n && r < n && sol[r * n + c] === d; };
+    const ex = order.find(e => e.needs.every(inside));
+    return ex ? `<g class="extra">${ex.svg(TH.colours[col[d]])}</g>` : "";
+  }
   function buildBoard() {
     const W = n * U + 2 * M, svg = $("svg"), D = P.dots.length;
     svg.setAttribute("viewBox", `${-M} ${-M} ${W} ${W}`);
@@ -152,7 +162,7 @@
     for (let i = 1; i < n; i++) grid += `M${i * U} 0V${n * U}M0 ${i * U}H${n * U}`;
     for (let d = 0; d < D; d++) {
       const [x, y] = eyeXY(d);
-      faces += `<g class="face" data-d="${d}" transform="translate(${x} ${y})"><ellipse class="cheek" cx="-3.2" cy="2.5" rx="1.05" ry=".65"/><ellipse class="cheek" cx="3.2" cy="2.5" rx="1.05" ry=".65"/>${MOUTHS[(d * 5 + col[d]) % MOUTHS.length]}</g>`;
+      faces += `<g class="face" data-d="${d}" transform="translate(${x} ${y})">${extraFor(d, x, y)}<ellipse class="cheek" cx="-3.2" cy="2.5" rx="1.05" ry=".65"/><ellipse class="cheek" cx="3.2" cy="2.5" rx="1.05" ry=".65"/>${MOUTHS[(d * 5 + col[d]) % MOUTHS.length]}</g>`;
       // every eye blinks on its own little timer
       const dur = 5 + ((d * 37) % 23) / 5, delay = -((d * 53) % 47) / 5;
       eyes += `<g class="eye" data-d="${d}" transform="translate(${x} ${y})"><circle class="selring" r="3.7"/><g class="lid" style="animation-duration:${dur}s;animation-delay:${delay}s"><circle class="white" r="2.5"/><circle class="pupil" r="1.15"/></g></g>`;
