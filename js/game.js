@@ -19,8 +19,8 @@
   const blank = () => ({ cur: { set: "base", i: 0 }, done: {}, splashes: {}, sound: true, seenHelp: false });
   let S;
   try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = blank(); }
-  // the main levels were redesigned as one-way-fit puzzles (set 2): old ticks belong to different levels
-  if (S.levelSet !== 2) { for (const k of Object.keys(S.done)) if (k[0] === "b") delete S.done[k]; S.levelSet = 2; S.cur = null; }
+  // the main levels were redesigned (set 3: tall rocking towers): old ticks belong to different levels
+  if (S.levelSet !== 3) { for (const k of Object.keys(S.done)) if (k[0] === "b") delete S.done[k]; S.levelSet = 3; S.cur = null; }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode: play on without saving */ } };
   SND.set(S.sound);
   ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => SND.unlock(), { once: true, capture: true }));
@@ -34,7 +34,8 @@
   // A block: { k, spec, look, angle (tray turn), state: tray|held|world|gone, body, placedAt }
   function makeBody(b, x, y, ang) {
     const s = ART.SHAPES[b.k];
-    const opts = { friction: b.spec.ice ? 0.02 : 0.9, frictionStatic: b.spec.ice ? 0.04 : 1.2, restitution: 0.02, density: 0.0015, slop: 0.03 };
+    const opts = { friction: b.spec.ice ? 0.02 : 0.9, frictionStatic: b.spec.ice ? 0.04 : 1.2, restitution: 0.02, density: 0.0015, slop: 0.03,
+      frictionAir: s.half ? 0.005 : 0.01 };   // half circles keep rocking a little longer, so a tower wobbles before it settles
     const V = pts => pts.map(([px, py]) => ({ x: px, y: py }));
     let body;
     const parts = ART.partsOf(b.k);
@@ -102,7 +103,7 @@
     const waiting = blocks.map((b, j) => [b, j]).filter(([b]) => b.state === "tray" || b.state === "held");
     if (!waiting.length) { t.innerHTML = `<div class="empty">All placed. Letting it settle…</div>`; return; }
     t.classList.toggle("many", waiting.length > 5);
-    t.innerHTML = waiting.map(([b, j]) => `<button class="tb${j === selected ? " sel" : ""}${b.state === "held" ? " out" : ""}" data-j="${j}" aria-label="${b.k} block${b.spec.ice ? ", ice" : ""}${b.spec.vanish ? ", vanishes" : ""}">${ART.blockSVG(b.k, b.angle, b.look)}</button>`).join("");
+    t.innerHTML = waiting.map(([b, j]) => `<button class="tb${j === selected ? " sel" : ""}${b.state === "held" ? " out" : ""}" data-j="${j}" aria-label="${SAY[b.k] || b.k} block${b.spec.ice ? ", ice" : ""}${b.spec.vanish ? ", vanishes" : ""}">${ART.blockSVG(b.k, b.angle, b.look)}</button>`).join("");
   }
   function renderStatus() {
     $("level-num").textContent = setName === "base" ? `Level ${li + 1}` : "Twist";
@@ -160,7 +161,7 @@
     checkAll();
   }
   function turn(dir) {
-    if (phase === "won") return;
+    if (phase !== "play") return;
     if (held) { Body.setAngle(held.body, held.body.angle + dir * STEP); SND.turn(); return; }
     const b = blocks[selected];
     if (b && b.state === "tray") { b.angle += dir * STEP; SND.turn(); renderTray(); }
@@ -168,8 +169,9 @@
   }
 
   $("tray").addEventListener("pointerdown", e => {
-    const t = e.target.closest(".tb"); if (!t || phase === "won") return;
+    const t = e.target.closest(".tb"); if (!t || phase !== "play") return;
     e.preventDefault();
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });   // so a second finger on the board can twist this block
     grabFromTray(+t.dataset.j, e);
   });
   cv.addEventListener("pointerdown", e => {
@@ -180,7 +182,7 @@
       twist = { base: held.body.angle, a0: Math.atan2(c.y - a.y, c.x - a.x) };
       return;
     }
-    if (phase === "won" || drag) return;
+    if (phase !== "play" || drag) return;
     const p = toWorld(e.clientX, e.clientY);
     const hit = Query.point(blocks.filter(b => b.state === "world").map(b => b.body), p)[0];
     if (!hit) return;
@@ -221,6 +223,14 @@
   window.addEventListener("pointercancel", endPointer);
   cv.addEventListener("wheel", e => { e.preventDefault(); turn(e.deltaY > 0 ? 1 : -1); }, { passive: false });
   cv.addEventListener("contextmenu", e => e.preventDefault());
+  // no pinch or double-tap zoom over the game (Safari sends its own gesture events for pinches)
+  ["gesturestart", "gesturechange", "gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+  let lastTouchEnd = 0;
+  document.addEventListener("touchend", e => {
+    const now = Date.now();
+    if (now - lastTouchEnd < 350 && !e.target.closest("button, a, input, dialog")) e.preventDefault();   // a quick second tap off the buttons (buttons use touch-action instead, so fast taps on the turn buttons still count)
+    lastTouchEnd = now;
+  }, { passive: false });
   $("rot-l").addEventListener("click", () => turn(-1));
   $("rot-r").addEventListener("click", () => turn(1));
   // the turn buttons work while a finger holds a block: don't let them steal that touch
@@ -271,7 +281,7 @@
     return p.y > WATER + 18 || p.y < -160 || p.x < -260 || p.x > W + 260;
   }
   function step(now) {
-    if (phase === "won") return;
+    if (phase !== "play") return;
     for (const b of blocks) {
       if (b.state !== "world") continue;
       if (b.flipAt && now >= b.flipAt) {
@@ -285,16 +295,7 @@
         Composite.remove(engine.world, b.body); b.state = "gone"; poofs.push({ x: b.body.position.x, y: b.body.position.y, t: now }); SND.poof(); checkAll();
         continue;
       }
-      if (lost(b.body)) {
-        Composite.remove(engine.world, b.body);
-        const sky = b.body.position.y < WATER;
-        if (!sky) ripples.push({ x: b.body.position.x, t: now });
-        b.state = "tray"; b.angle = (b.spec.turn || 0) * STEP; b.body = null; b.flipAt = 0;
-        splashes++; S.splashes[levelId(setName, li)] = (S.splashes[levelId(setName, li)] || 0) + 1; save();
-        SND.splash(); renderTray(); renderStatus();
-        setHint(sky ? "Whoosh! That one floated away and came back to your tray." : "Splash! That one floated back to your tray. Try again.", true);
-        stopCount(); checkAll();
-      }
+      if (lost(b.body)) { roundOver(b, now); return; }
     }
     if (countStart) {
       if (!settled()) stillSince = 0;
@@ -303,6 +304,23 @@
     }
   }
 
+  // A block in the water (or flown off) ends the round: a small card with Try again (Jaime's call).
+  function roundOver(b, now) {
+    phase = "lost"; stopCount();
+    const sky = b.body.position.y < WATER;
+    if (!sky) ripples.push({ x: b.body.position.x, t: now });
+    splashes++; S.splashes[levelId(setName, li)] = (S.splashes[levelId(setName, li)] || 0) + 1; save();
+    SND.splash(); renderStatus();
+    setHint(sky ? "Whoosh! A block flew away." : "Splash! A block fell in the water.", true);
+    setTimeout(() => {
+      if (phase !== "lost") return;
+      $("r-title").textContent = sky ? "Whoosh!" : "Splash!";
+      $("r-art").innerHTML = ART.mascot();
+      $("r-sub").innerHTML = `${setName === "base" ? `Level ${li + 1}` : "Twist"} · ${level.name}<br>${sky ? "A block flew off the stack." : "A block fell in the water."}`;
+      $("next-btn").textContent = "Try again"; $("back-btn").textContent = "Try again"; $("admire-btn").textContent = "Have a look";
+      $("ribbon").classList.add("show", "oops");
+    }, reduced() ? 100 : 650);
+  }
   function win() {
     phase = "won"; stopCount();
     const id = levelId(setName, li), first = !S.done[id];
@@ -311,6 +329,7 @@
     $("mascot").classList.add("cheer");
     if (!reduced()) shavings();
     setTimeout(() => {
+      $("r-title").textContent = "Balanced!"; $("admire-btn").textContent = "Admire it"; $("ribbon").classList.remove("oops");
       $("r-art").innerHTML = ART.mascot();
       $("r-sub").innerHTML = `${setName === "base" ? `Level ${li + 1}` : "Twist"} · ${level.name}${splashes ? ` · ${splashes} ${splashes === 1 ? "splash" : "splashes"}` : " · no splashes"}${first ? "<br>New level done!" : ""}`;
       const last = setName === "base" && li === LV.base.length - 1;
@@ -339,7 +358,10 @@
   }
   window.addEventListener("resize", centreRibbon);
   new MutationObserver(centreRibbon).observe($("ribbon"), { attributes: true, attributeFilter: ["class"] });
-  function hideRibbon() { $("ribbon").classList.remove("show"); $("back-btn").classList.remove("show"); $("mascot").classList.remove("cheer"); }
+  // names a screen reader says for the tray pieces
+  const SAY = { bighalf: "big half circle", half: "half circle", small: "small square", long: "long plank", tall: "tall post", big: "big ball", circle: "ball",
+    ell: "L-shaped", tee: "T-shaped", tri: "triangle", trap: "trapezium", lop: "lopsided", grav: "gravity", plus: "plus-shaped", rect: "brick" };
+  function hideRibbon() { $("ribbon").classList.remove("show", "oops"); $("back-btn").classList.remove("show"); $("mascot").classList.remove("cheer"); }
   function next() {
     hideRibbon();
     if (setName === "base" && li < LV.base.length - 1) loadLevel("base", li + 1); else openLevels();
@@ -368,7 +390,7 @@
     ART.drawScene(ctx, x0, x1, H, WATER, t, true);
     // ripples where a block splashed, little puffs where one vanished
     ripples = ripples.filter(rp => now - rp.t < 900);
-    for (const rp of ripples) { const k = (now - rp.t) / 900; ctx.strokeStyle = ART.O; ctx.globalAlpha = 1 - k; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(rp.x, WATER + 4, 20 + k * 60, 5 + k * 8, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; }
+    for (const rp of ripples) { const k = Math.max(0, (now - rp.t) / 900); ctx.strokeStyle = ART.O; ctx.globalAlpha = 1 - k; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(rp.x, WATER + 4, 20 + k * 60, 5 + k * 8, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; }
     poofs = poofs.filter(pf => now - pf.t < 600);
     for (const pf of poofs) { const k = (now - pf.t) / 600; ctx.fillStyle = "#fff"; ctx.globalAlpha = 1 - k; for (let a = 0; a < 6; a++) { ctx.beginPath(); ctx.arc(pf.x + Math.cos(a) * 30 * k, pf.y + Math.sin(a) * 30 * k, 10 * (1 - k) + 3, 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = 1; }
     if (held) {
@@ -423,8 +445,9 @@
   $("levels-btn").addEventListener("click", () => openLevels("base"));
   $("twists-btn").addEventListener("click", () => openLevels("twists"));
   $("level-pill").addEventListener("click", () => openLevels());
-  $("next-btn").addEventListener("click", () => { next(); fit(); });
-  $("back-btn").addEventListener("click", () => { next(); fit(); });
+  const onward = () => { if (phase === "lost") loadLevel(setName, li); else next(); fit(); };
+  $("next-btn").addEventListener("click", onward);
+  $("back-btn").addEventListener("click", onward);
   $("admire-btn").addEventListener("click", () => { $("ribbon").classList.remove("show"); $("back-btn").classList.add("show"); });
   $("help-btn").addEventListener("click", () => $("help").showModal());
   $("settings-btn").addEventListener("click", () => { $("opt-sound").checked = S.sound; $("settings").showModal(); });

@@ -23,7 +23,7 @@ window.ART = (() => {
     rect: { pts: box(0, 0, 130, 50) }, square: { pts: box(0, 0, 62, 62) }, small: { pts: box(0, 0, 44, 44) },
     plank: { pts: box(0, 0, 240, 26) }, long: { pts: box(0, 0, 320, 26) }, tall: { pts: box(0, 0, 40, 120) },
     circle: { r: 32 }, big: { r: 46 },
-    half: { half: 62 },
+    half: { half: 62 }, bighalf: { half: 86 },          // half circles: flat side and round side; on the round side they rock
     plus: { pts: [[42, 0], [78, 0], [78, 42], [120, 42], [120, 78], [78, 78], [78, 120], [42, 120], [42, 78], [0, 78], [0, 42], [42, 42]],
       parts: [box(42, 0, 78, 120), box(0, 42, 42, 78), box(78, 42, 120, 78)] },
     ell: { pts: [[0, 0], [36, 0], [36, 74], [96, 74], [96, 110], [0, 110]], parts: [box(0, 0, 36, 110), box(36, 74, 96, 110)] },
@@ -54,7 +54,7 @@ window.ART = (() => {
     if (cache[k]) return cache[k];
     const s = SHAPES[k];
     let pts = s.pts;
-    if (s.half) { pts = []; for (let i = 0; i <= 16; i++) { const t = Math.PI * i / 16; pts.push([s.half * Math.cos(t), -s.half * Math.sin(t)]); } }
+    if (s.half) { pts = []; for (let i = 0; i <= 61; i++) { const t = Math.PI * i / 61; pts.push([s.half * Math.cos(t), -s.half * Math.sin(t)]); } }
     if (!pts) return (cache[k] = { pts: null, parts: null });
     const [cx, cy] = centroid(pts), mv = p => p.map(([x, y]) => [x - cx, y - cy]);
     return (cache[k] = { pts: mv(pts), parts: s.parts ? s.parts.map(mv) : null });

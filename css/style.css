@@ -12,7 +12,8 @@
 html, body { margin: 0; height: 100%; }
 body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: var(--ink); background: #e7f0df;
   -webkit-tap-highlight-color: transparent; overflow: hidden; overscroll-behavior: none; }
-button { font: inherit; color: inherit; cursor: pointer; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+html, body { touch-action: manipulation; }                  /* no double-tap zoom when tapping quickly (the turn buttons) */
 
 #app { position: relative; height: 100dvh; max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column;
   padding: max(4px, env(safe-area-inset-top)) 6px max(8px, env(safe-area-inset-bottom)); }
@@ -63,6 +64,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .r-art svg { width: 48px; height: 48px; display: block; }
 .r-text { flex: 1; min-width: 150px; }
 .r-title { font-size: 24px; font-weight: 600; color: var(--accent-deep); line-height: 1.1; }
+.ribbon.oops .r-title { color: #4f8fb0; }                 /* "Splash!": a calm water blue, not an alarm */
 .r-sub { font-size: 15px; color: var(--ink-soft); }
 .r-btns { display: flex; gap: 8px; margin-left: auto; }
 .mini-next { position: fixed; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 5; display: none; }

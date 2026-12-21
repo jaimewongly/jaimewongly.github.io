@@ -23,21 +23,17 @@ window.LEVELS = (() => {
 
   const rock = (w, bottom) => ({ x: 300, y: (bottom - 220) / 2, w, h: bottom + 220 });   // a rock hanging from above
 
-  // Every level is a small puzzle built around pieces that only work one way: a nest that holds a ball,
-  // a slot that holds the T's stem, a notch that sits on a point, an L that only locks one way round.
-  // Order matters too: a ball placed before its nest rolls away. Most other placements topple.
+  // Tall, tense towers (Jaime's second playtest): half circles rock on their round side, so a tower wobbles
+  // and settles slowly, and an off-centre block can tip it. No long warm-up: it starts at a fair challenge and
+  // climbs. Nests that hold a ball appear in one level only (the finale); the T-in-a-slot fit in one more.
   const base = [
-    { name: "Cosy nest", platform: [tilt(220, 16)], blocks: ["circle", "saddle"], tip: "The stone slopes, so a ball rolls off. Give it a nest first." },
-    { name: "Teacup", platform: [dome(220, 16)], blocks: ["circle", "cup"], tip: "A ball can't sit on a round stone. A cup can." },
-    { name: "X marks the nest", platform: [slab(200)], blocks: ["circle", "plus"], tip: "Turn the plus into an X: its top is a nest." },
-    { name: "Ramps", platform: [slab(220)], blocks: ["wedge", "wedge", "rect"], tip: "Turn a block with the arrow buttons. Two ramps can make a box." },
-    { name: "Peg in the hole", platform: [slab(200), rock(260, 360)], blocks: [{ k: "tee", turn: 4 }, "slot", "plank"], tip: "The rock is low. Turn the T over: its stem can drop out of sight." },
-    { name: "Hand in glove", platform: [slab(220)], blocks: ["ell", "ell", "plank"], tip: "Turn one L right round and the two lock together." },
-    { name: "Chocks", platform: [slab(260)], blocks: ["wedge", "wedge", "big"], tip: "Two ramps facing each other hold a big ball. One ramp needs turning round." },
-    { name: "Cradle", platform: [slab(280)], blocks: ["plank", "circle", "circle", "saddle", "saddle"], tip: "Balls make wheels. Wheels need chocks." },
+    { name: "Moonrise", platform: [slab(260)], blocks: ["half", "long", { k: "half", turn: 4 }, "rect", "square"], tip: "One half circle sits flat, the other rocks. A long plank across both calms them down." },
+    { name: "Little bridge", platform: [slab(240)], blocks: ["small", "long", { k: "half", turn: 4 }, "square", { k: "half", turn: 4 }], tip: "Turn both half circles round side up, then lay a bridge across the hills." },
+    { name: "Two rockers", platform: [slab(260)], blocks: ["small", "square", "long", "half", "square", "half"], tip: "Two rocking half circles, one long plank. Keep the weight even." },
+    { name: "Twin peaks", platform: [slab(260)], blocks: ["small", "plank", "half", "plank", "half", "half"], tip: "Build a rocker on top of two hills. Hold your breath." },
+    { name: "Rock on", platform: [slab(260)], blocks: ["small", "plank", "half", "long", "half", "half"], tip: "A rocker on top of rockers. Place gently, then let it settle." },
+    { name: "Tower of moons", platform: [slab(220)], blocks: ["small", "plank", "half", "plank", "bighalf"], tip: "One rocker on top of another. Keep everything in the middle." },
     { name: "Mushroom", platform: [slab(180), rock(260, 360)], blocks: ["square", "square", { k: "tee", turn: 4 }, "slot"], tip: "Not much room under the rock. Weigh each side of the cap the same." },
-    { name: "Two cups", platform: [slab(240)], blocks: ["plank", "circle", "cup", "circle", "cup"], tip: "Balls make legs, if something keeps them still." },
-    { name: "Juggler", platform: [slab(220)], blocks: ["circle", "plank", "plus", "circle", "plus"], tip: "Two X shapes, two nests, and a lid on top." },
     { name: "Grand finale", platform: [slab(220)], blocks: ["circle", "saddle", "plank", "circle", { k: "tee", turn: 4 }, "saddle", "slot"], tip: "Everything you've learned, all at once." },
   ];
 
