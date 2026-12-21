@@ -33,7 +33,12 @@
   function load() {
     try {
       const s = JSON.parse(localStorage.getItem(KEY));
-      if (s && s.v === 1) { const d = defaults(); for (const k of ["opts", "zen", "levels", "daily"]) s[k] = Object.assign(d[k], s[k]); return Object.assign(d, s); }
+      if (s && s.v === 1) {
+        const d = defaults(); for (const k of ["opts", "zen", "levels", "daily"]) s[k] = Object.assign(d[k], s[k]);
+        // players from before the v2.1 launch kept the old default gems; move them over unless they picked a set
+        if (!s.opts.setPicked && s.opts.set !== GEMS.DEFAULT_SET) s.opts.set = GEMS.DEFAULT_SET;
+        return Object.assign(d, s);
+      }
     } catch (e) { /* a fresh start */ }
     return defaults();
   }
@@ -532,7 +537,7 @@
     optSound.checked = S.opts.sound; optHints.checked = S.opts.hints; optSp.checked = S.opts.sparkles;
     $("sets").innerHTML = Object.entries(GEMS.SETS).map(([id, s]) =>
       `<button class="setopt" role="radio" aria-checked="${id === S.opts.set}" data-set="${id}"><span class="g">${["red", "blue", "pink"].map((k) => `<img alt="" src="${GEMS.url(id, k)}">`).join("")}</span><span>${s.name}</span></button>`).join("");
-    for (const b of $("sets").querySelectorAll(".setopt")) b.onclick = () => { S.opts.set = b.dataset.set; save(); SND.tap(); renderSettings(); restyle(); };
+    for (const b of $("sets").querySelectorAll(".setopt")) b.onclick = () => { S.opts.set = b.dataset.set; S.opts.setPicked = true; save(); SND.tap(); renderSettings(); restyle(); };
   }
   function restyle() {
     for (const [id, el] of els) { const g = game.grid[idx.get(id)]; if (g) el.querySelector("img").src = GEMS.url(S.opts.set, GEMS.KINDS[g.k]); }
