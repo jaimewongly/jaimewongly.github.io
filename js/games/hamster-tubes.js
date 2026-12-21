@@ -24,6 +24,17 @@
   // a soft, low nibble: a short dull tick of noise
   const nibble = (v, at, vol = 0.09) => v.noise({ at, f: 850 + Math.random() * 250, q: 2.2, dur: 0.035, vol, attack: 0.004 });
 
+  // ASMR crunch: a cluster of tiny, soft crackle grains in the low-mid range (no bright burst),
+  // each a few milliseconds long, scattered over `spread` seconds so it sounds close and textured
+  const crackle = (v, at, n, spread, f, vol, q = 0.8) => {
+    for (let k = 0; k < n; k++) {
+      const r = Math.random();
+      v.noise({ at: at + Math.pow(Math.random(), 1.6) * spread, f: f * (0.75 + 0.5 * Math.random()), q, dur: 0.004 + 0.009 * r, vol: vol * (0.45 + 0.55 * Math.random()), attack: 0.0015 });
+    }
+  };
+  // a soft, rounded "body" under a bite: the cheeks, not the seed
+  const body = (v, at, vol = 0.05, f = 420) => v.noise({ at, f, q: 0.9, dur: 0.05, vol, attack: 0.008 });
+
   window.SoundLab.addGame({
     id: "hamster-tubes",
     name: "Hamster Tubes",
@@ -32,10 +43,23 @@
     spotlight: true,
     accent: "#f0a860",
     accent2: "#ffd6a0",
-    blurb: "Jaime finds the hamsters' munching a little too grating. Here's today's sound and six softer ideas. Each one plays a short feast, the way it repeats in the game. Heart your favourite.",
+    blurb: "Jaime finds the hamsters' munching a little too grating. Round 2 (at the top) is softer ASMR-style crunching; round 1 is below. Each one plays a short feast, the way it repeats in the game. Heart your favourite.",
     events: [
       {
-        id: "munch", name: "Hamsters eating", emoji: "🌻",
+        id: "munch-asmr", name: "Hamsters eating, round 2: soft ASMR crunch", emoji: "🎧",
+        note: "Jaime liked Soft Nibble best, but wants it to still sound like real crunching and munching: close, soft and cosy (think ASMR), never grating. Each crunch here is lots of tiny soft crackles instead of one bright burst. Soft Nibble is first, to compare.",
+        candidates: [
+          { id: "soft-nibble", levelKey: "hamster-tubes/munch/soft-nibble", name: "Soft Nibble (round 1 pick)", desc: "Round 1's favourite, for comparison", play: (v) => feast(v, (v, at, i) => nibble(v, at, i % 2 ? 0.07 : 0.1), 0.18) },
+          { id: "cosy-crunch", name: "Cosy Crunch", desc: "Soft crackly crunches with a round, close-up body", play: (v) => feast(v, (v, at, i) => { if (i % 6 === 5) return; crackle(v, at, 7, 0.05, 1300, 0.12); body(v, at); }, 0.2) },
+          { id: "crispy-oat", name: "Crispy Oat", desc: "A finer, fizzier crunch, like a dry oat flake", play: (v) => feast(v, (v, at) => crackle(v, at, 11, 0.07, 1900, 0.07, 0.7), 0.24) },
+          { id: "cheeky-chew", name: "Cheeky Chew", desc: "Crunch, then a soft chew, crunch, chew", play: (v) => feast(v, (v, at, i) => { if (i % 2 === 0) crackle(v, at, 6, 0.045, 1100, 0.11); else v.noise({ at, filter: "lowpass", f: 600, q: 0.7, dur: 0.07, vol: 0.07, attack: 0.018 }); }, 0.17) },
+          { id: "whisper-crunch", name: "Whisper Crunch", desc: "The softest: a hushed, breathy little crunch", play: (v) => feast(v, (v, at) => { crackle(v, at, 6, 0.06, 900, 0.1, 1); v.noise({ at, filter: "lowpass", f: 1400, q: 0.5, dur: 0.09, vol: 0.03, attack: 0.02 }); }, 0.22) },
+          { id: "nibble-crackle", name: "Nibble & Crackle", desc: "Soft Nibble with a few tiny crackles on top", play: (v) => feast(v, (v, at, i) => { nibble(v, at, i % 2 ? 0.07 : 0.1); crackle(v, at + 0.008, 3, 0.03, 1600, 0.06); }, 0.18) },
+          { id: "sunflower-seeds", name: "Sunflower Seeds", desc: "A tiny snap of a shell, then a soft crunch of the seed", play: (v) => feast(v, (v, at, i) => { if (i % 4 === 3) return; v.noise({ at, f: 2300, q: 2.5, dur: 0.006, vol: 0.07, attack: 0.001 }); crackle(v, at + 0.03, 5, 0.05, 1150, 0.1); body(v, at + 0.03, 0.035); }, 0.21) },
+        ],
+      },
+      {
+        id: "munch", name: "Hamsters eating (round 1)", emoji: "🌻",
         note: "Plays over and over while the hamsters eat at the end of a level (about three seconds), so it needs to stay gentle.",
         candidates: [
           { id: "now", now: true, name: "Current", desc: "Today's sound: bright crunchy bursts, plus the low chomp as they arrive", play: (v) => { nowMunch(v, 0); feast(v, (v, at, i) => { if (i % 2 === 1) nowBite(v, at); }, 0.11); } },

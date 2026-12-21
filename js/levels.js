@@ -776,5 +776,11 @@ window.SL_LEVELS = {
  "hamster-tubes/munch/nom-squeak": 6.4,
  "hamster-tubes/munch/chubby-cheeks": -2.7,
  "hamster-tubes/munch/wood-nibble": -8.9,
- "hamster-tubes/munch/kalimba-nom": -6.2
+ "hamster-tubes/munch/kalimba-nom": -6.2,
+ "hamster-tubes/munch-asmr/cosy-crunch": 6.1,
+ "hamster-tubes/munch-asmr/crispy-oat": 7.5,
+ "hamster-tubes/munch-asmr/cheeky-chew": 8.9,
+ "hamster-tubes/munch-asmr/whisper-crunch": 9.1,
+ "hamster-tubes/munch-asmr/nibble-crackle": 11.4,
+ "hamster-tubes/munch-asmr/sunflower-seeds": 10.2
 };
