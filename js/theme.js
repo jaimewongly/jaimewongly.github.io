@@ -18,14 +18,14 @@ window.THEME = (() => {
     road: "#c8c4d8", roadEdge: "#b3aec6", dash: "#fffaf3", zebra: "#fffaf3",
     glass: "#cfeaf7", cheek: "#ffb0c0", tail: "#ff8f8f", wheel: "#6b5647", hub: "#e8dccf",
     bubble: "#fffaf3", stop: "#ff8f8f", wait: "#ffd45e", star: "#ffd45e",
-    // vehicle paint: each new vehicle picks one from its list
-    cars: ["#ff7a6b", "#4fb3ff", "#b78cf0", "#ff8fb4", "#7fe0a8", "#ff9f43"],
-    vans: ["#4fb3ff", "#fff4e0", "#ff8fb4", "#7fe0a8", "#c9b8ff", "#ff7a6b"],
-    bus: "#ffad5c", taxi: "#ffd23f", taxiSign: "#fffaf3",
-    monsters: ["#b78cf0", "#ff6b5e", "#ff8fb4", "#ff9f43"],
-    trims: ["#ffd23f", "#fffaf3", "#ffd23f", "#ffe27a"], trim: "#ffd23f",
+    // vehicle paint (Bright toy box): each new vehicle picks one from its list
+    cars: ["#ff4f4f", "#2f8cff", "#8a5cff", "#ff5fa2", "#ff8a1f", "#3cc45a"],
+    vans: ["#2f8cff", "#ff4f4f", "#8a5cff", "#3cc45a"],
+    bus: "#ff9a1f", taxi: "#ffd000", taxiSign: "#fffaf3",
+    monsters: ["#ff4f4f", "#8a5cff", "#2f8cff", "#ff5fa2"],
+    trims: ["#ffd000", "#fffaf3", "#ffd000"], trim: "#ffd000",
     // kept for the help pictures
-    van: "#4fb3ff", truck: "#b78cf0",
+    van: "#2f8cff", truck: "#8a5cff",
     cone: "#ff9f6b", coneBand: "#fffaf3", newLane: "#ffe27a",
   };
 
@@ -114,16 +114,17 @@ window.THEME = (() => {
   // side views ------------------------------------------------------------
   function carSide(ctx, v, taxi) {
     if (taxi) {                                          // the roof sign
-      box(ctx, -10, -41, 17, 7, 2.5, PAL.taxiSign, 1.8);
-      ctx.fillStyle = O; ctx.font = "800 5px Fredoka, sans-serif"; ctx.textAlign = "center"; ctx.fillText("TAXI", -1.5, -35.9);
+      box(ctx, -8.5, -41, 17, 7, 2.5, PAL.taxiSign, 1.8);
+      ctx.fillStyle = O; ctx.font = "800 5px Fredoka, sans-serif"; ctx.textAlign = "center"; ctx.fillText("TAXI", 0, -35.9);
     }
-    poly(ctx, [[-23, -5], [-23, -21], [-16, -23], [-11, -35], [6, -35], [12, -23], [21, -21], [23, -15], [23, -5]], 6); shape(ctx, v.colour, 2.4);
-    glass(ctx, [[-13, -24], [-9, -32], [-3, -32], [-3, -24]]);
-    glass(ctx, [[0, -24], [0, -32], [4, -32], [9, -24]]);
-    if (taxi) for (let i = 0; i < 7; i++) { ctx.fillStyle = i % 2 ? PAL.taxiSign : O; ctx.fillRect(-20 + i * 3.4, -19, 3.4, 3); }
-    face(ctx, 16.5, -17.5, 0.8, v.mood, 3);
-    box(ctx, 19.5, -10.5, 4, 3.5, 1.4, LAMP, 1.4);
-    wheel(ctx, -12, -6, 7); wheel(ctx, 11, -6, 7);
+    poly(ctx, [[-23, -5], [-23, -17], [-21, -21], [-14, -23], [-9, -35], [9, -35], [14, -23], [21, -21], [23, -17], [23, -5]], 6); shape(ctx, v.colour, 2.4);
+    glass(ctx, [[-11.5, -24], [-7.5, -32], [-1.5, -32], [-1.5, -24]]);
+    glass(ctx, [[1.5, -24], [1.5, -32], [7.5, -32], [11.5, -24]]);
+    if (taxi) for (let i = 0; i < 7; i++) { ctx.fillStyle = i % 2 ? PAL.taxiSign : O; ctx.fillRect(-19 + i * 3.4, -19, 3.4, 3); }
+    face(ctx, 18, -16.5, 0.8, v.mood, 2.6);
+    box(ctx, 19, -10, 4, 3.2, 1.4, LAMP, 1.4);
+    box(ctx, -23, -11, 3, 3.2, 1.2, PAL.tail, 1.2);
+    wheel(ctx, -12, -6, 7); wheel(ctx, 12, -6, 7);
   }
   function vanSide(ctx, v) {
     poly(ctx, [[-28, -5], [-28, -38], [8, -38], [19, -27], [27, -24], [28, -5]], 7); shape(ctx, v.colour, 2.4);
@@ -138,11 +139,11 @@ window.THEME = (() => {
   function busSide(ctx, v) {
     poly(ctx, [[-40, -5], [-40, -42], [34, -42], [40, -36], [40, -5]], 8); shape(ctx, v.colour, 2.4);
     for (let x = -35; x < 16; x += 12) box(ctx, x, -36, 9, 10, 2.5, PAL.glass, 1.8);
-    box(ctx, 27, -38, 9, 10, 2.5, PAL.glass, 1.8);
+    box(ctx, 27, -36, 9, 10, 2.5, PAL.glass, 1.8);
     ctx.lineWidth = 1.6; ctx.strokeStyle = O; ctx.beginPath(); ctx.moveTo(24.5, -36); ctx.lineTo(24.5, -8); ctx.stroke();
     ctx.fillStyle = PAL.walk; ctx.fillRect(-37, -22, 58, 3.5);
-    face(ctx, 31, -21, 0.85, v.mood, 3.2);
-    wheel(ctx, -26, -6, 8); wheel(ctx, 25, -6, 8);
+    face(ctx, 33, -17, 0.85, v.mood, 3);
+    wheel(ctx, -26, -6, 8); wheel(ctx, 20, -6, 8);
   }
   function monsterSide(ctx, v, bob) {
     const R = 15;
@@ -175,7 +176,7 @@ window.THEME = (() => {
       // the frame: an axle between the wheels and two chunky springs holding the body up (no centre post)
       const R = 13;
       for (const s of [-1, 1]) { box(ctx, s * (hw + 7) - 6, -2 * R, 12, 2 * R, 5, PAL.wheel, 2.2); ctx.fillStyle = "#4f3f33"; for (let y = -2 * R + 5; y < -3; y += 5) ctx.fillRect(s * (hw + 7) - 4.5, y, 9, 2); }
-      box(ctx, -hw - 2, -R - 3, 2 * hw + 4, 6, 2.5, PAL.wheel, 2);
+      ctx.lineWidth = 2.4; ctx.strokeStyle = O; ctx.beginPath(); ctx.moveTo(-hw - 1, -R); ctx.lineTo(hw + 1, -R); ctx.stroke();
       for (const s of [-1, 1]) spring(ctx, s * (hw - 4), -R - 2, base + bob + 1, 2.8);
     } else {
       for (const s of [-1, 1]) box(ctx, s * (hw - 4) - 4.5, -9, 9, 10, 3, PAL.wheel, 2);
