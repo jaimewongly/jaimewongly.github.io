@@ -159,14 +159,12 @@ window.SND = (() => {
 
     // picking a block up: the house Soft Tick
     pick() { lab(LAB_LEVEL.tap, (v) => v.tone({ f: 900, dur: 0.035, vol: 0.07, type: "triangle", lp: 2600, attack: 0.002 })); },
-    // a block settling into place: a soft hollow coconut clack, two halves knocking (lower for a longer slide)
-    knock(cells = 1) {
-      const f = 640 - Math.min(cells, 4) * 40;
-      lab(LAB_LEVEL.moon, (v) => {
-        v.noise({ filter: "bandpass", f: 2300, q: 4, dur: 0.025, vol: 0.09, attack: 0.001 });
-        v.tone({ f, to: f * 0.9, dur: 0.07, vol: 0.1, type: "triangle", lp: 2400, attack: 0.001 });
-        v.tone({ at: 0.045, f: f * 1.12, to: f * 1.02, dur: 0.05, vol: 0.055, type: "triangle", lp: 2400, attack: 0.001 });
-      });
+    // a block settling into place: a soft, short tiki-drum thump, the same drum as the win.
+    // Longer blocks sound a little lower, the mask a little higher, longer slides a touch lower,
+    // with a tiny random wobble so it never gets repetitive.
+    knock(cells = 1, len = 2, hero = false) {
+      const f = (hero ? 250 : len >= 3 ? 175 : 210) - Math.min(cells, 4) * 6;
+      lab(LAB_LEVEL.drum, (v) => drum(v, 0, f * (0.97 + Math.random() * 0.06), 0.12, 0.2));
     },
     // undo, restart: "Puff" from the Sound Lab's house sounds
     tick() { lab(LAB_LEVEL.clear, (v) => v.noise({ filter: "lowpass", f: 2400, to: 900, dur: 0.1, vol: 0.12, attack: 0.02 })); },

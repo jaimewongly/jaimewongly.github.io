@@ -101,7 +101,7 @@
     place(k, to);
     if (to === p0) return;
     hist.push([k, p0, to]); pos[k] = to; moves++;
-    SND.knock(Math.abs(to - p0));
+    SND.knock(Math.abs(to - p0), blocks[k].len, k === 0);
     afterMove();
   }
   board.addEventListener("pointerup", endDrag);
