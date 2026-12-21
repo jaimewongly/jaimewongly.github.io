@@ -420,7 +420,7 @@
       const P = PALS[k], r = rec(k);
       return `<button class="pal-card" role="radio" aria-label="${P.full}, ${P.level}" aria-checked="${S.pal === k}" data-k="${k}">
         <span class="head">${Art.palHead(k)}</span><span class="nm">${P.name}</span>
-        <span class="lv"><b>${P.level}</b> · ${elo(k)}</span><span class="rec">${r.w + r.d + r.l ? `${r.w}W ${r.d}D ${r.l}L` : 'new pal'}</span></button>`;
+        <span class="lv"><b>${P.level}</b> · ${elo(k)}</span><span class="rec">${r.w + r.d + r.l ? `${r.w} won · ${r.d ? `${r.d} drawn · ` : ''}${r.l} lost` : 'new pal'}</span></button>`;
     }).join('');
     document.querySelectorAll('#sides button').forEach((b) => b.setAttribute('aria-checked', b.dataset.side === S.side));
     const P = PALS[S.pal], r = rec(S.pal);
