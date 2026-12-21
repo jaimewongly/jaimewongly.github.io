@@ -70,7 +70,7 @@
       <button id="hintBtn" class="pink"><i data-hi="hint"></i> Hint</button>
       <button id="newBtn" class="primary">New puzzle</button>
     </div>
-    <p class="hint" id="tip" aria-live="polite">Drag from a kitten to her yarn ball · drag back to rewind · tap a yarn to roll it up</p>
+    <p class="hint" id="tip" aria-live="polite">Drag from a kitten to its yarn ball · drag back to rewind · tap a yarn to roll it up</p>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </main>
 
@@ -115,7 +115,7 @@
   <div class="overlay soft" id="win" hidden>
     <div class="dialog wincard" role="dialog" aria-modal="true" aria-labelledby="winTitle">
       <canvas id="winMochi" class="winmochi" aria-hidden="true"></canvas>
-      <h2 id="winTitle">Every kitten has her yarn!</h2>
+      <h2 id="winTitle">Every kitten has their yarn!</h2>
       <p id="winInfo"></p>
       <p id="winBest" class="winbest"></p>
       <div class="row">
@@ -128,11 +128,12 @@
   <script src="js/house-kit.js?v=2" data-wake-hint="off"></script>
   <script src="js/house-icons.js?v=2"></script>
   <script src="js/engine.js?v=20261227"></script>
-  <script src="js/art.js?v=20261227eyes"></script>
+  <script src="js/art.js?v=20261220off"></script>
   <script src="js/levels.js?v=20261227"></script>
   <script src="js/sound.js?v=20261220tap"></script>
   <script src="js/board.js?v=20261227"></script>
   <script src="js/how.js?v=20261227"></script>
-  <script src="js/game.js?v=20261220tap"></script>
+  <script src="js/game.js?v=20261220off"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

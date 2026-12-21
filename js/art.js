@@ -222,9 +222,8 @@ window.Art = (() => {
     lines([[74, 227, 74, 233], [82, 227, 82, 233], [118, 227, 118, 233], [126, 227, 126, 233]], OUT, 2.6);
     // her yarn ball at her feet
     const bs = 22 / 13.2; g.save(); g.translate(32 - 20 * bs, 216 - 20.5 * bs); g.scale(bs, bs); ball(g, pink, -1, VIS / bs); g.restore();
-    // her head (the same kitten head, as wide as Mabel's) and the bow on her ear
-    g.save(); g.translate(100 - 20 * HS, -5.2); g.scale(HS, HS); kitten(g, fur, pink, mood, VIS / HS, false); g.restore();
-    g.save(); g.translate(151.6, 46.4); g.rotate(0.35); bow(g, 0, 0, 4.0, pink, VIS); g.restore();
+    // her head (the same kitten head, as wide as Mabel's) with the same bow tie as every kitten, in her pink
+    g.save(); g.translate(100 - 20 * HS, -5.2); g.scale(HS, HS); kitten(g, fur, pink, mood, VIS / HS, true); g.restore();
     g.restore();
   }
 

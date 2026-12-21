@@ -172,7 +172,7 @@
 
   /* ---------- top bar ---------- */
   const MODES = [
-    ['levels', HOUSE_ICONS.svg('levels'), 'Levels', LEVELS.length + ' hand-checked'],
+    ['levels', HOUSE_ICONS.svg('levels'), 'Levels', LEVELS.length + ' puzzles'],
     ['endless', HOUSE_ICONS.svg('endless'), 'Endless', 'New every time'],
     ['daily', HOUSE_ICONS.svg('daily'), 'Daily', "Today's puzzle"],
   ];
@@ -265,7 +265,7 @@
   /* ---------- the friendly line under the board: what to do now, or a tip ---------- */
   const TIPS = [
     'Tip: yarns never cross, and every square gets used.',
-    'Tip: a kitten by the wall often wants her yarn to hug the wall.',
+    'Tip: a kitten by the wall often wants its yarn to hug the wall.',
     'Tip: start with the kittens sitting closest to their yarn balls.',
     'Tip: drag back along a yarn to rewind it a little.',
     'Tip: tap a yarn to roll it all the way up.',
@@ -278,8 +278,8 @@
     let t;
     const drawn = board.paths.some((P) => P.length > 1);
     if (game.solved) t = mode() === 'levels' ? (S.settings.level < LEVELS.length - 1 ? 'Lovely! Every kitten is happy. Next level is ready when you are.' : 'Lovely! You finished every level. Endless never runs out.') : mode() === 'daily' ? 'Lovely! Come back tomorrow for a new Daily puzzle.' : 'Lovely! Every kitten is happy. New puzzle spins another.';
-    else if (!drawn) t = 'Drag from a kitten to her yarn ball · drag back to rewind · tap a yarn to roll it up';
-    else if (happy === p.K && bare) t = `Every kitten has her yarn! Now reroute one through the ${bare === 1 ? 'bare square' : bare + ' bare squares'}.`;
+    else if (!drawn) t = 'Drag from a kitten to its yarn ball · drag back to rewind · tap a yarn to roll it up';
+    else if (happy === p.K && bare) t = `Every kitten has their yarn! Now reroute one through the ${bare === 1 ? 'bare square' : bare + ' bare squares'}.`;
     else if (board.marks && board.marks.size) t = 'The glowing squares are boxed in: no yarn can reach them that way. Try another route.';
     else {
       if (happy !== tipHappy) { tipHappy = happy; tipN++; }   // a new tip each time a kitten gets (or loses) her yarn
@@ -414,7 +414,7 @@
     const e = p.endAt[x];
     if (e >= 0 && e !== c) return false;     // another kitten or ball is in the way
     P.push(x); drag.moved = true;
-    if (e === c) { sound(() => SND.mew(c)); board.pop(c); board.hearts(x, 3); }
+    if (e === c) { sound(() => SND.mew(c)); board.pop(c); board.hearts(p.kit[c], 3); }
     else sound(() => SND.step(P.length));
     return true;
   }
