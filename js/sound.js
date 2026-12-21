@@ -145,7 +145,7 @@ window.SND = (() => {
   }
 
   // loudness of each Sound Lab sound, matched to the sound it replaced
-  const LAB_LEVEL = { sun: 1.02, moon: 1.23, win: 0.708, clear: 0.97, mistake: 1.76, line: 1.12 };
+  const LAB_LEVEL = { sun: 1.02, moon: 1.23, win: 0.708, clear: 0.97, mistake: 1.76, line: 1.12, tap: 1.8 };
 
   return {
     get on() { return on; },
@@ -158,6 +158,8 @@ window.SND = (() => {
     moon() { lab(LAB_LEVEL.moon, (v) => v.bell({ f: LN.E5, vol: 0.14, parts: LINST.celesta, len: 0.6, wet: 0.35 })); },
     // clearing a square, undo: "Puff" from the Sound Lab's house sounds, a little puff of air
     tick() { lab(LAB_LEVEL.clear, (v) => v.noise({ filter: "lowpass", f: 2400, to: 900, dur: 0.1, vol: 0.12, attack: 0.02 })); },
+    // a button with no sound of its own: the house Soft Tick, a tiny wooden tick
+    tap() { lab(LAB_LEVEL.tap, (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: "triangle", lp: 3200, attack: 0.002 })); },
     // a rule break just appeared: "Sleepy Yawn" from the Sound Lab, a little wobbly yawn from the moon
     boop() { lab(LAB_LEVEL.mistake, (v) => v.tone({ f: LN.B4, to: LN.F5, glide: 0.12, dur: 0.24, vol: 0.12, type: "triangle", lp: 1600, attack: 0.03, vib: [6, 8] }), 0.06); },
     // a row or column is full and follows every rule: "Glock Pair" from the Sound Lab's house sounds

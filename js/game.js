@@ -395,3 +395,5 @@
   loadGame(cur.n, cur.diff);
   if (!S.seenHelp) { S.seenHelp = true; save(); $("help").showModal(); }
 })();
+// the house soft tap for buttons that make no sound of their own (house-kit.js)
+if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.tap());
