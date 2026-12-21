@@ -141,7 +141,7 @@ window.ARCADE_GAMES = [
   },
   {
     id: "sparkle-swap", name: "Sparkle Swap", url: "/sparkle-swap/", img: "img/sparkle-swap.jpg",
-    blurb: "Swap classic cut gems into rows of three. No timers.", color: "#e6d8fb", tags: ["puzzle", "cozy"],
+    blurb: "Swap classic cut gems into rows of three. No timers.", color: "#d3d6f3", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("sparkle-swap-v1") || {};
       const best = +(d.zen && d.zen.best) || 0, lv = +(d.levels && d.levels.unlocked) || 0;

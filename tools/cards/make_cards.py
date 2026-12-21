@@ -58,7 +58,7 @@ SUBJECT = {
     "parcel-post":           (517, 88, 1043, 613),    # 7x7 Medium mid-sheet, 7 of 12 parcels wrapped
     "tile-garden":           (538, 110, 1006, 650),   # values from the Tile Garden session (d5f7fdc); rebuilds the live tile (2026-12-20)
     "flying-pig-racers":     (96, 60, 1104, 636),     # ?shot&round=3&steps=40: mid-race, rainbow trails, the sky obstacles (2026-12-20)
-    "sparkle-swap":          (478, 106, 1064, 694),   # Relax after a few moves: the Brilliant cut gems, no toast (2026-12-20)
+    "sparkle-swap":          (430, 96, 1112, 716),     # Midnight sky look (a10c76b): board, bombs, the sky and stitched lining around it (2026-12-20)
 }
 COLOR = {  # each game's tile colour in arcade/js/games.js
     "sock-drawer": "#e6d2f3",
@@ -69,7 +69,7 @@ COLOR = {  # each game's tile colour in arcade/js/games.js
     "fours-company": "#d9c4f0", "moss-and-pip": "#c5e3a5", "music-shrine": "#f3b9a0",
     "lantern-festival": "#ffc4b0", "big-top-meadow": "#ffb8b0", "lets-go-fishing-remake": "#9fd8dc",
     "flying-pig-racers": "#ffc9d5", "yarn-paws": "#f6c8e0", "snowfall-stars": "#cfe4f7",
-    "teacup-cryptics": "#ffe6c4", "spider-solitaire": "#e6ddf6", "chess-pals": "#d6ebc4", "tile-garden": "#cfe8b8", "parcel-post": "#b8d8f8", "sparkle-swap": "#e6d8fb", "flying-pig-racers": "#ffd6e4",
+    "teacup-cryptics": "#ffe6c4", "spider-solitaire": "#e6ddf6", "chess-pals": "#d6ebc4", "tile-garden": "#cfe8b8", "parcel-post": "#b8d8f8", "sparkle-swap": "#d3d6f3", "flying-pig-racers": "#ffd6e4",
 }
 NAMES = {  # id: (arcade img name, portfolio images name)
     "sock-drawer": ("sock-drawer", "sockdrawer"),
