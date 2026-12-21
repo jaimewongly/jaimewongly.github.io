@@ -320,6 +320,65 @@ window.Art = (() => {
       return `<rect x="1.2" y="1.2" width="97.6" height="137.6" rx="9" fill="#ffd0da"/>${h}`;
     },
   };
+  /* round 4 back mocks (Jaime: something more ornamental than the daisy), all in the pastel felt greens */
+  const clipIn = (inner) => `<svg x="7" y="7" width="86" height="126" viewBox="7 7 86 126" overflow="hidden">${inner}</svg>`;
+  const ground = (c) => `<rect x="1.2" y="1.2" width="97.6" height="137.6" rx="9" fill="${c}"/>`;
+  Object.assign(BACKS, {
+    // brocade: little pomegranate motifs with side leaves, staggered, a gold seed in each
+    brocade: () => {
+      const motif = (x, y) => `<g transform="translate(${x} ${y})">` +
+        `<path d="M6,0 C10,-4 13,-2 14,1 C11,2 8,2 6,0 Z M-6,0 C-10,-4 -13,-2 -14,1 C-11,2 -8,2 -6,0 Z" fill="#c4e9d0"/>` +
+        `<path d="M0,-9 C4,-9 6,-5 6,-1 C6,4 3,7 0,9 C-3,7 -6,4 -6,-1 C-6,-5 -4,-9 0,-9 Z" fill="#e4f6ea"/>` +
+        `<path d="M-3,-8.6 L-1.6,-12.4 L0,-9.6 L1.6,-12.4 L3,-8.6" fill="#e4f6ea"/>` +
+        `<circle cx="0" cy="0" r="2.3" fill="#ffd36a"/><path d="M0,9 V14" stroke="#c4e9d0" stroke-width="1.4"/></g>`;
+      let m = '';
+      for (let r = -1; r < 6; r++) for (let c = -1; c < 5; c++) m += motif(13 + c * 26 + (r % 2 ? 13 : 0), 16 + r * 27);
+      // an onion-shaped (ogee) frame around every motif, the classic brocade repeat
+      let t = '';
+      for (let r = -1; r < 6; r++) for (let c = -1; c < 5; c++) { const x = 13 + c * 26 + (r % 2 ? 13 : 0), y = 16 + r * 27;
+        t += `M${x},${y - 20} C${x + 3},${y - 15} ${x + 13},${y - 10} ${x + 13},${y} C${x + 13},${y + 10} ${x + 3},${y + 15} ${x},${y + 20} C${x - 3},${y + 15} ${x - 13},${y + 10} ${x - 13},${y} C${x - 13},${y - 10} ${x - 3},${y - 15} ${x},${y - 20} Z `; }
+      return ground('#7fbf95') + clipIn(`<path d="${t}" stroke="#a7dbb7" stroke-width="1.3" fill="none"/>${m}`);
+    },
+    // damask: one big tone-on-tone medallion, quarter medallions in the corners
+    damask: () => {
+      const L = '#e6f6eb', G = '#9dcfac';
+      const leaf = 'M4,-2 C14,-17 31,-13 29,2 C28,11 18,13 14,6 C20,6 22,0 18,-3 C14,-6 8,-2 4,-2 Z';
+      const low = 'M3,15 C10,10 21,14 21,23 C15,20 9,20 3,23 Z';
+      const med = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">` +
+        `<path d="${leaf}" fill="${L}"/><path d="${mirror(leaf)}" fill="${L}"/><path d="${low}" fill="${L}"/><path d="${mirror(low)}" fill="${L}"/>` +
+        `<path d="M0,-46 C4.5,-41 4.5,-36 0,-33 C-4.5,-36 -4.5,-41 0,-46 Z" fill="${L}"/><circle cx="-7" cy="-36" r="2" fill="${L}"/><circle cx="7" cy="-36" r="2" fill="${L}"/>` +
+        `<path d="M0,-30 C11,-18 11,10 0,27 C-11,10 -11,-18 0,-30 Z" fill="${L}"/>` +
+        `<path d="M0,-19 C4.5,-10 4.5,6 0,17 C-4.5,6 -4.5,-10 0,-19 Z" fill="${G}"/><circle cx="0" cy="-1" r="2.2" fill="${L}"/>` +
+        `<circle cx="20" cy="0" r="2.4" fill="${G}"/><circle cx="-20" cy="0" r="2.4" fill="${G}"/><circle cx="0" cy="33" r="2.6" fill="${L}"/></g>`;
+      return ground(G) + clipIn(med(50, 72, 1.15) + med(7, 7, 0.75) + med(93, 7, 0.75) + med(7, 133, 0.75) + med(93, 133, 0.75) +
+        [[50, 13], [50, 127], [10, 70], [90, 70]].map(([x, y]) => `<g transform="translate(${x} ${y})">${pip('diamonds', 0, 0, 7, '#e6f6eb', 0)}</g>`).join(''));
+    },
+    // lattice: a cream trellis on soft green, a little flower at every crossing
+    lattice: () => {
+      let t = '', f = '';
+      for (let k = -8; k < 12; k++) t += `M${k * 14},0 L${k * 14 + 140},140 M${k * 14 + 140},0 L${k * 14},140 `;
+      for (let r = 0; r < 11; r++) for (let c = 0; c < 8; c++) {
+        const x = 1 + c * 14 + (r % 2 ? 7 : 0), y = 7 + r * 14;
+        f += `<g transform="translate(${x} ${y})">` + [0, 90, 180, 270].map((a) => `<ellipse cx="0" cy="-2.3" rx="1.6" ry="2.3" fill="#fffaf3" transform="rotate(${a + 45})"/>`).join('') + `<circle r="1.3" fill="#ffd36a"/></g>`;
+      }
+      return ground('#a9d9b8') + clipIn(`<path d="${t}" stroke="#fffaf3" stroke-width="2.4" fill="none" opacity=".9"/>${f}`);
+    },
+    // lace doily: a scalloped cream doily with eyelet holes on sage, lace fans in the corners (for Lacey)
+    lace: () => {
+      const scallop = (r, n, bump) => { let d = ''; for (let k = 0; k <= n; k++) { const a = k / n * Math.PI * 2, x = Math.cos(a) * r, y = Math.sin(a) * r;
+        if (!k) d += `M${x.toFixed(2)},${y.toFixed(2)} `; else { const am = (k - 0.5) / n * Math.PI * 2; d += `Q${(Math.cos(am) * (r + bump)).toFixed(2)},${(Math.sin(am) * (r + bump)).toFixed(2)} ${x.toFixed(2)},${y.toFixed(2)} `; } } return d + 'Z'; };
+      let holes = '';
+      for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; holes += `<circle cx="${(Math.cos(a) * 27).toFixed(2)}" cy="${(Math.sin(a) * 27).toFixed(2)}" r="2.1" fill="#86c39b"/>`; }
+      for (let k = 0; k < 8; k++) { const a = (k + 0.5) / 8 * Math.PI * 2; holes += `<ellipse cx="${(Math.cos(a) * 14).toFixed(2)}" cy="${(Math.sin(a) * 14).toFixed(2)}" rx="1.6" ry="3.2" fill="#86c39b" transform="rotate(${(a * 180 / Math.PI + 90).toFixed(1)} ${(Math.cos(a) * 14).toFixed(2)} ${(Math.sin(a) * 14).toFixed(2)})"/>`; }
+      const fan = (x, y, rot) => `<g transform="translate(${x} ${y}) rotate(${rot})"><path d="${scallop(16, 16, 3.2)}" fill="#e9f7ee"/><circle r="9" fill="#86c39b"/><circle r="5" fill="#e9f7ee"/></g>`;
+      let dots = '';
+      for (let r = 0; r < 10; r++) for (let c = 0; c < 7; c++) dots += `<circle cx="${10 + c * 14 + (r % 2 ? 7 : 0)}" cy="${10 + r * 14}" r="1" fill="#a6d6b5"/>`;
+      return ground('#86c39b') + clipIn(dots + fan(7, 7, 0) + fan(93, 7, 0) + fan(7, 133, 0) + fan(93, 133, 0) +
+        `<g transform="translate(50 70)"><path d="${scallop(34, 18, 4.5)}" fill="#fffaf3"/>${holes}` +
+        `<path d="${scallop(19, 10, 3)}" fill="none" stroke="#a6d6b5" stroke-width="1.4"/>` +
+        [0, 60, 120, 180, 240, 300].map((a) => `<ellipse cx="0" cy="-4.6" rx="2.6" ry="4.4" fill="#ffd36a" opacity=".85" transform="rotate(${a})"/>`).join('') + `<circle r="2.6" fill="#ffb8c8"/></g>`);
+    },
+  });
   function back(deck) {
     const inner = BACKS[deck.back]({});
     return svg(`${inner}` +

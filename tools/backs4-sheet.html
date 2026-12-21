@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!-- Round 4 card back options (Jaime, 2026-12-20). ?shots=<folder with stock-<b>.png and top-<b>.png> -->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 22px 26px 26px; width: 1348px; background: #fbf6ee; font-family: Fredoka, sans-serif; color: #5a3a26; }
+  h1 { margin: 0 0 4px; color: #7a4e32; font-size: 30px; font-weight: 600; }
+  .lead { margin: 0 0 16px; font-size: 15px; color: #8a7463; }
+  .grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .opt { background: #fffaf3; border: 3px solid #7a4e32; border-radius: 20px; padding: 12px 12px 14px; box-shadow: 0 4px 0 #ead9c4; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .opt.now { border-style: dashed; }
+  h2 { margin: 0; font-size: 19px; font-weight: 600; text-align: center; }
+  h2 small { display: block; font-size: 12.5px; color: #8a7463; font-weight: 400; margin-top: 2px; }
+  .big svg { width: 150px; height: 210px; display: block; }
+  .shot { width: 218px; border: 2px solid #7a4e32; border-radius: 10px; display: block; }
+  .cap { font-size: 12px; color: #8a7463; margin-top: -6px; }
+</style></head><body>
+<h1>Spider Solitaire: new card backs</h1>
+<p class="lead">Four ornamental backs in the pastel felt greens, next to today's daisy. Each is shown large, on the stock pile and on the face-down cards in the columns, in the real game on an iPad. Pick one to become the default; the others can stay in Settings.</p>
+<div class="grid" id="g"></div>
+<script src="../js/art.js"></script>
+<script>
+  const shots = new URLSearchParams(location.search).get('shots');
+  const opts = [
+    ['gingham', 'Today: daisy gingham', 'for comparison'],
+    ['brocade', 'A. Brocade', 'little pomegranates in onion-shaped frames, a gold seed in each'],
+    ['damask', 'B. Damask', 'one big tone-on-tone flourish, quarter flourishes in the corners'],
+    ['lattice', 'C. Lattice', 'a cream garden trellis, a tiny flower at every crossing'],
+    ['lace', 'D. Lace doily', 'my pick for Lacey: a scalloped doily with eyelet holes'],
+  ];
+  document.getElementById('g').innerHTML = opts.map(([b, nm, ds]) => `<div class="opt ${b === 'gingham' ? 'now' : ''}"><h2>${nm}<small>${ds}</small></h2>` +
+    `<div class="big">${Art.back({ back: b })}</div>` +
+    `<img class="shot" src="${shots}/stock-${b}.png"><div class="cap">the stock pile</div>` +
+    `<img class="shot" src="${shots}/top-${b}.png"><div class="cap">face-down cards in the columns</div></div>`).join('');
+</script></body></html>
