@@ -35,6 +35,14 @@
   // a soft, rounded "body" under a bite: the cheeks, not the seed
   const body = (v, at, vol = 0.05, f = 420) => v.noise({ at, f, q: 0.9, dur: 0.05, vol, attack: 0.008 });
 
+  // a gentler crackle for the softened Cosy Crunch: slower attacks and longer, rounder grains
+  const softCrackle = (v, at, n, spread, f, vol, attack, dmin, dspan, q = 1) => {
+    for (let k = 0; k < n; k++) {
+      v.noise({ at: at + Math.pow(Math.random(), 1.6) * spread, f: f * (0.8 + 0.4 * Math.random()), q, dur: dmin + dspan * Math.random(), vol: vol * (0.5 + 0.5 * Math.random()), attack });
+    }
+  };
+  const softBody = (v, at, vol, f, attack = 0.012) => v.noise({ at, f, q: 0.9, dur: 0.06, vol, attack });
+
   window.SoundLab.addGame({
     id: "hamster-tubes",
     name: "Hamster Tubes",
@@ -45,6 +53,16 @@
     accent2: "#ffd6a0",
     blurb: "Jaime finds the hamsters' munching a little too grating. Round 2 (at the top) is softer ASMR-style crunching; round 1 is below. Each one plays a short feast, the way it repeats in the game. Heart your favourite.",
     events: [
+      {
+        id: "cozy-soft", name: "Cosy Crunch, softened (round 3)", emoji: "🌙",
+        note: "Jaime: Cosy Crunch is the best but still a little too sharp. These keep it and take the edge off: less top end, slower and rounder crackles, a little lower and quieter. The round 2 original is first, to compare.",
+        candidates: [
+          { id: "cosy-crunch", levelKey: "hamster-tubes/munch-asmr/cosy-crunch", name: "Cosy Crunch (round 2)", desc: "The one you liked, for comparison", play: (v) => feast(v, (v, at, i) => { if (i % 6 === 5) return; crackle(v, at, 7, 0.05, 1300, 0.12); body(v, at); }, 0.2) },
+          { id: "softer", name: "Cosy Crunch, softer", desc: "The same crunch with the sharp edge taken off", play: (v) => feast(v, (v, at, i) => { if (i % 6 === 5) return; softCrackle(v, at, 7, 0.055, 1000, 0.12, 0.004, 0.008, 0.01, 0.9); softBody(v, at, 0.05, 380); }, 0.2) },
+          { id: "softest", name: "Cosy Crunch, softest", desc: "Rounder and hushed: barely any crackle edge at all", play: (v) => feast(v, (v, at, i) => { if (i % 6 === 5) return; softCrackle(v, at, 6, 0.06, 780, 0.12, 0.007, 0.012, 0.014, 1.1); softBody(v, at, 0.045, 340, 0.015); }, 0.22) },
+          { id: "warm", name: "Cosy Crunch, warm", desc: "Softer crackles over a deeper, cosier chew", play: (v) => feast(v, (v, at, i) => { if (i % 6 === 5) return; softCrackle(v, at, 7, 0.05, 900, 0.1, 0.005, 0.01, 0.012, 1); softBody(v, at, 0.08, 290, 0.014); }, 0.21) },
+        ],
+      },
       {
         id: "munch-asmr", name: "Hamsters eating, round 2: soft ASMR crunch", emoji: "🎧",
         note: "Jaime liked Soft Nibble best, but wants it to still sound like real crunching and munching: close, soft and cosy (think ASMR), never grating. Each crunch here is lots of tiny soft crackles instead of one bright burst. Soft Nibble is first, to compare.",

@@ -782,5 +782,8 @@ window.SL_LEVELS = {
  "hamster-tubes/munch-asmr/cheeky-chew": 8.9,
  "hamster-tubes/munch-asmr/whisper-crunch": 9.1,
  "hamster-tubes/munch-asmr/nibble-crackle": 11.4,
- "hamster-tubes/munch-asmr/sunflower-seeds": 10.2
+ "hamster-tubes/munch-asmr/sunflower-seeds": 10.2,
+ "hamster-tubes/cozy-soft/softer": 5.5,
+ "hamster-tubes/cozy-soft/softest": 6.1,
+ "hamster-tubes/cozy-soft/warm": 6.3
 };
