@@ -15,7 +15,7 @@
 // HIDDEN: games taken off the arcade (Jaime's pick, 2026-12-20). They keep their entries, tiles and card-kit
 // lines below; delete an id here to bring that game back. Hidden games get no tile, no chip count, no search
 // result and no offline pre-load.
-window.ARCADE_HIDDEN = ["flying-pig-racers", "lets-go-fishing", "moss-and-pip", "sunny-slice"];
+window.ARCADE_HIDDEN = ["flying-pig-racers", "lets-go-fishing", "moss-and-pip", "sunny-slice", "snack-snake"];
 
 window.ARCADE_ORDER = [
   "sock-drawer",
