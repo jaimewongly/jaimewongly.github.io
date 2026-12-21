@@ -6,7 +6,7 @@ Play it here: https://jaimewongly.github.io/cookie-box/
 
 - **Orders:** Easy (a row of 3 or 4), Medium (a 2 × 3 box) and Hard (a 3 × 3 tin). Every puzzle is made by `js/engine.js` and checked by trying every arrangement, so each box has exactly one answer.
 - **Daily:** one box a day for each difficulty.
-- **Free boxes:** loose orders such as "No flowers, please" or "A heart in the top-right corner". Any box that fits counts, so make it pretty.
+- **Make your own:** loose orders such as "No flowers, please" or "A heart in the top-right corner". Any box that fits counts, so make it pretty.
 
 Drag cookies from the shelf into the box, or tap a cookie and then tap a spot. Undo, Restart and Hint are always there, and progress saves on the device. It plays offline too.
 

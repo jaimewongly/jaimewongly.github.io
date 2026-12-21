@@ -1,5 +1,5 @@
 // Cookie Box: friends bring order cards, you arrange the cookies so every clue is true.
-// Modes: Orders (a new friend every time), Daily, and Free boxes (any box that fits counts).
+// Modes: Orders (a new friend every time), Daily, and Make your own (any box that fits counts).
 (() => {
   "use strict";
   const E = window.CookieEngine, ART = window.ART, HI = window.HOUSE_ICONS, FR = window.FRIENDS;
@@ -15,14 +15,13 @@
 
   // ---------- saved state ----------
   const blank = () => ({ mode: "orders", diff: "easy", size: "small", order: { easy: 1, medium: 1, hard: 1 }, served: { easy: 0, medium: 0, hard: 0 }, freeServed: 0,
-    games: {}, dailyDone: {}, opts: { sound: true, mistakes: true }, doily: "lace", seenHelp: false });
+    games: {}, dailyDone: {}, opts: { sound: true, mistakes: true }, seenHelp: false });
   let S;
   try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = blank(); }
   if (!["orders", "daily", "free"].includes(S.mode)) S.mode = "orders";
   let frozen = false;   // set by the test hook while it resets
   const save = () => { if (frozen) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode: play on without saving */ } };
   SND.set(S.opts.sound);
-  ART.setDoily(S.doily);
   ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, () => SND.unlock(), { once: true, capture: true }));
 
   const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
@@ -64,8 +63,13 @@
     renderChrome();
     document.documentElement.style.setProperty("--cell", "100px");
     fitBox();
-    if (done) { $("box").classList.add("closed"); setHint("Today's box is packed and tied. Come back tomorrow for a new one, or try Orders or Free boxes.", true); showAdmire(); }
-    else setHint(S.mode === "free" ? "Any box that fits the order counts, so make it pretty! Close the lid when you're happy." : "Drag a cookie from the shelf into the box, or tap a cookie and then tap a spot.");
+    if (done) { $("box").classList.add("closed"); setHint("Today's box is packed and tied. Come back tomorrow for a new one, or try Orders or Make your own.", true); showAdmire(); }
+    else if (S.mode === "free") setHint("Any box that fits the order counts, so make it pretty! Close the lid when you're happy.");
+    else {
+      const g = Object.keys(puz.givens).length, left = puz.cookies.length - g;
+      setHint(g ? `${g === 1 ? "One cookie" : (g === 2 ? "Two cookies" : "Three cookies")} came already in the box, on a pink doily. The other ${left} are on the shelf.`
+        : "Drag a cookie from the shelf into the box, or tap a cookie and then tap a spot.");
+    }
   }
 
   function persist() {
@@ -102,14 +106,14 @@
   const MODES = [
     { id: "orders", name: "Orders", ds: "Friends' orders", icon: () => ART.BOXICON },
     { id: "daily", name: "Daily", ds: "Today's box", icon: () => HI.svg("daily") },
-    { id: "free", name: "Free boxes", ds: "Your own way", icon: () => ART.HEART },
+    { id: "free", name: "Make your own", ds: "Any box that fits", icon: () => ART.HEART },
   ];
   function renderChrome() {
     $("modes").innerHTML = MODES.map((m) => `<button class="pm-card${S.mode === m.id ? " on" : ""}" role="radio" aria-checked="${S.mode === m.id}" data-mode="${m.id}"><span class="nm">${m.icon()}${m.name}</span><span class="ds">${m.ds}</span></button>`).join("");
     const free = S.mode === "free";
     $("opt-lbl").textContent = free ? "Box" : "Difficulty";
     $("opts").innerHTML = (free ? SIZES : DIFFS).map((v) => `<button class="tab${(free ? S.size : S.diff) === v ? " active" : ""}" data-opt="${v}" aria-pressed="${(free ? S.size : S.diff) === v}">${free ? SIZE_NAME[v] : DIFF_NAME[v]}</button>`).join("");
-    $("card-meta").textContent = free ? `Free box · ${SIZE_NAME[S.size]}` : S.mode === "daily" ? `Daily · ${DIFF_NAME[S.diff]}` : `${DIFF_NAME[S.diff]} · Order ${S.order[S.diff]}`;
+    $("card-meta").textContent = free ? `Make your own · ${SIZE_NAME[S.size]}` : S.mode === "daily" ? `Daily · ${DIFF_NAME[S.diff]}` : `${DIFF_NAME[S.diff]} · Order ${S.order[S.diff]}`;
     $("restart-btn").textContent = free ? "Clear" : "Restart";
     $("new-btn").textContent = free ? "New order" : "New";
     $("new-btn").hidden = S.mode === "daily";
@@ -140,11 +144,6 @@
       el.className = "cell"; el.dataset.i = i; el.setAttribute("role", "gridcell");
       grid.appendChild(el); cellEls.push(el);
     }
-    // the doily button: just for looks, it never touches the puzzle
-    const db = document.createElement("button");
-    db.className = "doily-btn"; db.id = "doily-btn"; db.innerHTML = ART.DOILY_ICON;
-    db.setAttribute("aria-label", `Doilies: ${ART.DOILIES[ART.doilyStyle].name}. Tap for the next design`);
-    b.appendChild(db);
   }
   // the shell is drawn to the box's measured size
   function drawShell() {
@@ -207,9 +206,9 @@
         label = `Spot ${i + 1}: ${d ? cookieName(designOf(d)) : "empty"}`;
       } else {
         const k = pos.indexOf(i);
-        if (k >= 0) html += ART.cookie(puz.cookies[k]);
         const given = k >= 0 && puz.givens[k] !== undefined;
-        if (given) html += `<svg class="pin" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="#ffadc9" stroke="#7a4e32" stroke-width="2"/><circle cx="8" cy="8" r="2" fill="#fff"/></svg>`;
+        if (given) html = ART.DOILY_GIVEN;
+        if (k >= 0) html += ART.cookie(puz.cookies[k]);
         el.classList.toggle("given", given);
         label = `${cap(G.cellName(i))}: ${k >= 0 ? cookieName(puz.cookies[k]) + (given ? ", already in the box" : "") : "empty"}`;
       }
@@ -471,16 +470,6 @@
     flash(cellEls[pos[k]], "placed"); flash(cellEls[pos[k]], "hint", 3100);
     setHint(`${F.name} points: the ${cookieName(puz.cookies[k])} goes ${G.cellName(pos[k])}.`, true);
     SND.place(); commit();
-  });
-  $("box").addEventListener("click", (e) => {
-    if (!e.target.closest("#doily-btn")) return;
-    e.stopPropagation();
-    const order = ART.DOILY_ORDER, next = order[(order.indexOf(ART.doilyStyle) + 1) % order.length];
-    S.doily = next; ART.setDoily(next); save();
-    SND.lift();
-    $("doily-btn").setAttribute("aria-label", `Doilies: ${ART.DOILIES[next].name}. Tap for the next design`);
-    renderAll(true);
-    setHint(`Doilies: ${ART.DOILIES[next].name}.`, false);
   });
   $("close-btn").addEventListener("click", () => { if (fp && !done) win(); });
   $("close-ic").innerHTML = ART.BOXICON;

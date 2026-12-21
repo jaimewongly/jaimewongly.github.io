@@ -23,8 +23,7 @@ window.ART = (() => {
   }
   let uid = 0;
 
-  // ---------- the paper doily under each spot: three designs, picked with the doily button (just for looks) ----------
-  const PAPER = "#fffdf9", LINE = "#dcc0a6", SOFT = "#ecdccb", HOLE = "#f7e6dc";
+  // ---------- the lace doily under each spot (Jaime's pick: lace pleats) ----------
   const pt = (r, a) => [f(40 + Math.sin(a) * r), f(40 - Math.cos(a) * r)];
   function scallopEdge(n, rOut, bump) {
     let d = "";
@@ -35,39 +34,17 @@ window.ART = (() => {
     }
     return d + "Z";
   }
-  const pleats = (n, r0, r1, off = 0, w = 0.9) => {
-    let d = "";
-    for (let i = 0; i < n; i++) { const a = ((i + off) / n) * TAU, [x0, y0] = pt(r0, a), [x1, y1] = pt(r1, a); d += `M${x0} ${y0}L${x1} ${y1}`; }
-    return `<path d="${d}" stroke="${LINE}" stroke-width="${w}" stroke-linecap="round"/>`;
-  };
-  const holeRing = (n, r, rr, off = 0, fill = HOLE) => Array.from({ length: n }, (_, i) => { const [x, y] = pt(r, ((i + off) / n) * TAU); return `<circle cx="${x}" cy="${y}" r="${rr}" fill="${fill}" stroke="${LINE}" stroke-width=".8"/>`; }).join("");
-  const petal = (r, a, len, w) => { const [x0, y0] = pt(r - len / 2, a), [x1, y1] = pt(r + len / 2, a), [lx, ly] = pt(r, a - w), [rx, ry] = pt(r, a + w);
-    return `<path d="M${x0} ${y0}Q${lx} ${ly} ${x1} ${y1}Q${rx} ${ry} ${x0} ${y0}Z" fill="${HOLE}" stroke="${LINE}" stroke-width=".8"/>`; };
-  const heartCut = (x, y, s, a) => `<path transform="translate(${x} ${y}) rotate(${f(a * 180 / Math.PI)}) scale(${s})" d="M0 2.2C-2.4 .6-3.2-.6-3.2-1.6a1.6 1.6 0 0 1 3.2-.4 1.6 1.6 0 0 1 3.2.4c0 1-.8 2.2-3.2 3.8Z" fill="${HOLE}" stroke="${LINE}" stroke-width="${f(.8 / s)}"/>`;
-  const wrapD = (inner) => `<svg class="doily" viewBox="0 0 80 80" aria-hidden="true">${inner}</svg>`;
-  const DOILIES = {
-    // A: lace pleats. Scalloped edge, a ring of punched holes, pleats out from the middle.
-    lace: { name: "Lace pleats", svg: wrapD(`<path d="${scallopEdge(20, 37.5, 2.2)}" fill="${PAPER}" stroke="${LINE}" stroke-width="1.3" stroke-linejoin="round"/>` + holeRing(20, 32.6, 1.5, 0.5) +
-      pleats(40, 24.5, 30, 0.25) + `<circle cx="40" cy="40" r="24.5" fill="${PAPER}" stroke="${LINE}" stroke-width="1.1"/>` +
-      `<circle cx="40" cy="40" r="21.5" fill="none" stroke="${SOFT}" stroke-width="1" stroke-dasharray="1.6 2.2"/>`) },
-    // B: rosette. Two rows of scallops with petal cut-outs, fine pleats inside.
-    rosette: { name: "Rosette", svg: wrapD(`<path d="${scallopEdge(16, 37.5, 2.6)}" fill="${PAPER}" stroke="${LINE}" stroke-width="1.3" stroke-linejoin="round"/>` +
-      Array.from({ length: 16 }, (_, i) => petal(31.6, ((i + .5) / 16) * TAU, 7, .09)).join("") +
-      `<path d="${scallopEdge(24, 27.6, 1.4)}" fill="${PAPER}" stroke="${LINE}" stroke-width="1"/>` + pleats(24, 22.5, 26, 0) +
-      `<circle cx="40" cy="40" r="22.5" fill="${PAPER}" stroke="${LINE}" stroke-width="1.1"/>` + holeRing(24, 19.6, 0.7, 0, SOFT)) },
-    // C: little hearts. Scalloped lace with a ring of heart cut-outs and pleats between.
-    hearts: { name: "Little hearts", svg: wrapD(`<path d="${scallopEdge(24, 37.5, 1.9)}" fill="${PAPER}" stroke="${LINE}" stroke-width="1.3" stroke-linejoin="round"/>` +
-      `<circle cx="40" cy="40" r="34.3" fill="none" stroke="${SOFT}" stroke-width="1" stroke-dasharray="1.4 2"/>` +
-      Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * TAU, [x, y] = pt(30.2, a); return heartCut(x, y, .95, a); }).join("") +
-      pleats(12, 24.5, 34, 0.5, 1) + `<circle cx="40" cy="40" r="24.5" fill="${PAPER}" stroke="${LINE}" stroke-width="1.1"/>`) },
-  };
-  const DOILY_ORDER = ["lace", "rosette", "hearts"];
-  let doilyStyle = "lace";
-  const setDoily = (k) => { if (DOILIES[k]) doilyStyle = k; };
-  // the doily button's drawn icon: a little scalloped doily in the house outline
-  const DOILY_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true">` +
-    `<g transform="translate(12 12) scale(.27) translate(-40 -40)"><path d="${scallopEdge(12, 37.5, 3.4)}" fill="#fffdf9" stroke="${O}" stroke-width="6.6" stroke-linejoin="round"/>` +
-    `<circle cx="40" cy="40" r="19" fill="#ffd6e2" stroke="${O}" stroke-width="5.4"/>${Array.from({ length: 12 }, (_, i) => { const [x, y] = pt(29.5, ((i + .5) / 12) * TAU); return `<circle cx="${x}" cy="${y}" r="2.6" fill="${O}"/>`; }).join("")}</g></svg>`;
+  function lace({ paper, line, soft, hole }) {
+    let pleat = "", holes = "";
+    for (let i = 0; i < 40; i++) { const a = ((i + 0.25) / 40) * TAU, [x0, y0] = pt(24.5, a), [x1, y1] = pt(30, a); pleat += `M${x0} ${y0}L${x1} ${y1}`; }
+    for (let i = 0; i < 20; i++) { const [x, y] = pt(32.6, ((i + 0.5) / 20) * TAU); holes += `<circle cx="${x}" cy="${y}" r="1.5" fill="${hole}" stroke="${line}" stroke-width=".8"/>`; }
+    return `<svg class="doily" viewBox="0 0 80 80" aria-hidden="true"><path d="${scallopEdge(20, 37.5, 2.2)}" fill="${paper}" stroke="${line}" stroke-width="1.3" stroke-linejoin="round"/>${holes}` +
+      `<path d="${pleat}" stroke="${line}" stroke-width=".9" stroke-linecap="round"/><circle cx="40" cy="40" r="24.5" fill="${paper}" stroke="${line}" stroke-width="1.1"/>` +
+      `<circle cx="40" cy="40" r="21.5" fill="none" stroke="${soft}" stroke-width="1" stroke-dasharray="1.6 2.2"/></svg>`;
+  }
+  const DOILY = lace({ paper: "#fffdf9", line: "#dcc0a6", soft: "#ecdccb", hole: "#f7e6dc" });
+  // a cookie that came already in the box sits on a soft pink doily
+  const DOILY_GIVEN = lace({ paper: "#ffe9ef", line: "#e3a9b9", soft: "#f2c6d2", hole: "#ffd3df" });
 
   // ---------- the box: an open bakery box, lid flipped up behind ----------
   const BOX = { body: "#ffd6e2", lining: "#fff4ee", lid: "#ffc9d9", lidLine: "#ffe3ec", ribbon: "#f08aa6", ribbonEdge: O };
@@ -129,5 +106,5 @@ window.ART = (() => {
   const HEART = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.2C6 16.4 3.4 13.4 3.4 10a4.3 4.3 0 0 1 8.6-1.4A4.3 4.3 0 0 1 20.6 10c0 3.4-2.6 6.4-8.6 10.2Z" fill="#ffadc9" stroke="${O}" stroke-width="2" stroke-linejoin="round"/></svg>`;
   const BOXICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2.4" fill="#ffd6e2" stroke="${O}" stroke-width="1.8"/><path d="M2.4 8 L4.4 4 H19.6 L21.6 8 Z" fill="#ffc9d9" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 8 V20" stroke="#f08aa6" stroke-width="3"/></svg>`;
 
-  return { NAME, TAG, O, cookie, get DOILY() { return DOILIES[doilyStyle].svg; }, DOILIES, DOILY_ORDER, setDoily, get doilyStyle() { return doilyStyle; }, DOILY_ICON, boxShell, lidClosed, BOW, op, mini, status, ORN, HEART, BOXICON };
+  return { NAME, TAG, O, cookie, DOILY, DOILY_GIVEN, boxShell, lidClosed, BOW, op, mini, status, ORN, HEART, BOXICON };
 })();
