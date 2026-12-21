@@ -42,7 +42,7 @@
   // puzzles made ahead of time in a background worker (Hard can take a moment on a phone)
   const READY = {}, asked = new Set();
   let maker = null;
-  try { maker = new Worker("js/maker.js?v=20261221m"); maker.onmessage = (e) => { READY[e.data.key] = e.data.puz; }; maker.onerror = () => { maker = null; }; } catch { maker = null; }
+  try { maker = new Worker("js/maker.js?v=20261221n"); maker.onmessage = (e) => { READY[e.data.key] = e.data.puz; }; maker.onerror = () => { maker = null; }; } catch { maker = null; }
   function prepare(diff, key) { if (!maker || asked.has(key) || READY[key]) return; asked.add(key); maker.postMessage({ diff, key }); }
   function prepareAhead() {
     for (const d of DIFFS) {
@@ -56,7 +56,7 @@
     const k = gameKey(), saved = S.games[k];
     if (S.mode === "free") {
       if (!fresh && saved && saved.fp && !saved.done) { fp = saved.fp; box = saved.box.slice(); hist = saved.hist || []; hints = 0; done = false; friend = saved.friend; }
-      else { const seed = (Math.random() * 4294967296) >>> 0; fp = E.makeFree(S.size, seed); box = new Array(fp.r * fp.c).fill(null); hist = []; done = false; friend = friendFor(); }
+      else { const [r, c] = E.FREE_BOXES[S.size] || E.FREE_BOXES.small; fp = { r, c }; box = new Array(r * c).fill(null); hist = []; done = false; friend = friendFor(); }
       puz = null; G = E.geo(fp.r, fp.c);
     } else {
       const daily = S.mode === "daily";
@@ -77,7 +77,7 @@
     document.documentElement.style.setProperty("--cell", "100px");
     fitBox();
     if (done) { $("box").classList.add("closed"); setHint("Today's box is packed and tied. Come back tomorrow for a new one, or try Orders or Make your own.", true); showAdmire(); }
-    else if (S.mode === "free") setHint("Any box that fits the order counts, so make it pretty! Then call a friend over to share it.");
+    else if (S.mode === "free") setHint("Pack any box you like. Each friend has a favourite, if you'd like to treat them!");
     else {
       const g = Object.keys(puz.givens).length, left = puz.cookies.length - g;
       setHint(g ? `${g === 1 ? "One cookie" : (g === 2 ? "Two cookies" : "Three cookies")} came already in the box, on a pink doily. The other ${left} are on the shelf.`
@@ -110,10 +110,22 @@
     if (arrive) setTimeout(() => { if (!celebrating) box.className = "friend bob"; }, 600);
     say(greeting());
   }
+  // Make your own: every friend has one favourite. It's only a wish: any box makes them happy.
+  const WISHES = [
+    { by: "f", v: "chocDip", text: "chocolate dip", yay: "Chocolate dip! My favourite!", loved: "loved the chocolate dip" },
+    { by: "s", v: "heart", text: "heart cookies", yay: "Hearts! My very favourite!", loved: "loved the hearts" },
+    { by: "f", v: "sprinkle", text: "sprinkles", yay: "Sprinkles! My favourite!", loved: "loved the sprinkles" },
+    { by: "s", v: "teddy", text: "teddy cookies", yay: "A teddy! My favourite!", loved: "loved the teddies" },
+    { by: "f", v: "pinkLace", text: "anything pink", yay: "Pink ones! My favourite!", loved: "loved all the pink" },
+    { by: "s", v: "flower", text: "flower cookies", yay: "Flowers! My favourite!", loved: "loved the flowers" },
+    { by: "f", v: "chocStripe", text: "stripy cookies", yay: "Stripes! My favourite!", loved: "loved the stripes" },
+    { by: "s", v: "scallop", text: "scallop cookies", yay: "Scallops! My favourite!", loved: "loved the scallops" },
+  ];
+  const wishOf = (i) => WISHES[i % WISHES.length];
   const greeting = () => {
     const F = FR[friend], n = G.n;
-    if (S.mode === "free") return `<b>${F.name}</b> wants a box of ${n}! Make it pretty.`;
-    const lines = ["Here's my order card.", "I wrote it all down for you.", "Could you pack them just so?", "Every clue matters, thank you!"];
+    if (S.mode === "free") return `<b>${F.name}</b> loves ${wishOf(friend).text}! Pack any box you like.`;
+    const lines = ["Here's my order card.", "I wrote it all down for you.", "Could you pack them just so?"];
     return `<b>${F.name}</b> wants a box of ${n}! ${lines[(friend + n) % lines.length]}`;
   };
   function say(html) { const b = $("bubble"); b.innerHTML = html; b.classList.remove("pop"); void b.offsetWidth; if (!reduced()) b.classList.add("pop"); }
@@ -122,7 +134,7 @@
   const MODES = [
     { id: "orders", name: "Orders", ds: "Friends' orders", icon: () => ART.BOXICON },
     { id: "daily", name: "Daily", ds: "Today's box", icon: () => HI.svg("daily") },
-    { id: "free", name: "Make your own", ds: "Any box that fits", icon: () => ART.HEART },
+    { id: "free", name: "Make your own", ds: "Any box you like", icon: () => ART.HEART },
   ];
   function renderChrome() {
     $("modes").innerHTML = MODES.map((m) => `<button class="pm-card${S.mode === m.id ? " on" : ""}" role="radio" aria-checked="${S.mode === m.id}" data-mode="${m.id}"><span class="nm">${m.icon()}${m.name}</span><span class="ds">${m.ds}</span></button>`).join("");
@@ -132,7 +144,10 @@
     $("card-meta").textContent = free ? `Make your own · ${SIZE_NAME[S.size]}` : S.mode === "daily" ? `Daily · ${DIFF_NAME[S.diff]}` : `${DIFF_NAME[S.diff]} · Order ${S.order[S.diff]}`;
     $("restart-btn").textContent = free ? "Clear" : "Restart";
     $("new-btn").textContent = free ? "New order" : "New";
-    $("new-btn").hidden = S.mode === "daily";
+    $("new-btn").hidden = S.mode === "daily" || free;
+    $("hint-btn").hidden = free;
+    $("card").hidden = free;
+    document.body.classList.toggle("free", free);
     $("next-btn").textContent = $("back-btn").textContent = S.mode === "daily" ? "Play Orders" : "Next order";
   }
   $("modes").addEventListener("click", (e) => {
@@ -250,8 +265,8 @@
     $("undo-btn").disabled = !hist.length || done;
     $("hint-btn").disabled = done;
     $("restart-btn").disabled = done || (fp ? box.every((d) => !d) : pos.every((p, k) => p < 0 || puz.givens[k] !== undefined));
-    const ready = !!fp && full && statuses.every((s) => s.st === "ok") && !done;
-    if (ready && $("give").hidden) { giveTo = friend; renderGive(); $("give").hidden = false; fitBox(); }
+    const ready = !!fp && box.some(Boolean) && !done;   // any box can be given, even one cookie
+    if (ready && $("give").hidden) { renderGive(); $("give").hidden = false; fitBox(); }
     $("give").hidden = !ready;
   }
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -292,17 +307,16 @@
   }
   let builtFor = null;
   function renderClues(first) {
+    if (fp) { statuses = []; builtFor = null; return; }   // Make your own has no card
     const list = $("clues");
-    const items = fp ? fp.rules : puz.clues;
-    const texts = fp ? fp.rules.map((r) => r.text) : puz.text;
+    const items = puz.clues, texts = puz.text;
     if (builtFor !== (fp || puz)) {
       builtFor = fp || puz;
-      list.innerHTML = items.map((x, i) => `<li class="clue" data-c="${i}"><span class="ic" aria-hidden="true">${fp ? freeArt(x) : clueArt(x)}</span><span class="tx">${texts[i]}</span><span class="stx"></span></li>`).join("");
+      list.innerHTML = items.map((x, i) => `<li class="clue" data-c="${i}"><span class="ic" aria-hidden="true">${clueArt(x)}</span><span class="tx">${texts[i]}</span><span class="stx"></span></li>`).join("");
       statuses = [];
     }
     const before = statuses.map((s) => s.st);
-    const boxD = fp ? box.map((d) => d && designOf(d)) : null;
-    statuses = items.map((x) => (fp ? E.freeTest(G, x, boxD) : E.test(G, x, pos)));
+    statuses = items.map((x) => E.test(G, x, pos));
     const bad = new Set();
     list.querySelectorAll(".clue").forEach((li, i) => {
       let st = statuses[i].st;
@@ -471,13 +485,7 @@
     if (done || celebrating) return;
     SND.hint();
     const F = FR[friend];
-    if (fp) {
-      const i = statuses.findIndex((s) => s.st !== "ok");
-      if (i < 0) { setHint(box.every(Boolean) ? "Everything on the list is there. Close the box when you're happy with it!" : "Fill the empty spots with anything you like.", true); return; }
-      const li = $("clues").children[i]; li.classList.add("lit"); setTimeout(() => li.classList.remove("lit"), 1600);
-      setHint(`${F.name} points at the list: "${fp.rules[i].text}"`, true);
-      return;
-    }
+    if (fp) return;   // Make your own has nothing to hint at
     hints++;
     // first, a cookie in the wrong spot; otherwise set one out
     const wrong = pos.findIndex((p, k) => p >= 0 && p !== puz.sol[k]);
@@ -494,28 +502,30 @@
     SND.place(); commit();
   });
   // ---------- Make your own: call a friend over to eat the box ----------
-  let giveTo = 0, faceAt = null;
-  function renderGive() {
-    const F = FR[giveTo], s = 40 / (F.hb * F.h * 1.02), w = F.w * s, h = F.h * s;
-    $("give-face").innerHTML = `<img src="img/friends/${F.id}.png" alt="" style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;left:${(20 - F.hx * w).toFixed(1)}px;top:${(42 - F.hb * h).toFixed(1)}px">`;
-    $("give-name").textContent = $("give-name2").textContent = F.name;
-  }
-  const turnGive = (d) => { if (done || celebrating) return; giveTo = (giveTo + d + FR.length) % FR.length; renderGive(); SND.lift(); };
+  let faceAt = null;
+  function renderGive() { $("give-name").textContent = FR[friend].name; }
+  // the arrows bring a different friend to the counter, each with their own wish
+  const turnGive = (d) => {
+    if (done || celebrating || !fp) return;
+    friend = (friend + d + FR.length) % FR.length; persist();
+    showFriend(true); renderGive(); SND.call();
+  };
   $("give-prev").addEventListener("click", () => turnGive(-1));
   $("give-next").addEventListener("click", () => turnGive(1));
-  $("give-btn").addEventListener("click", () => { if (fp && !done) giveBox(); });
+  $("give-btn").addEventListener("click", () => { if (fp && !done && box.some(Boolean)) giveBox(); });
 
   const wait = (ms) => new Promise((r) => setTimeout(r, reduced() ? Math.min(ms, 250) : ms));
   async function giveBox() {
     done = true; celebrating = true; sel = null; renderSel();
-    S.freeServed++; friend = giveTo; persist(); renderAll(); setHint("");
+    S.freeServed++; persist(); renderAll(); setHint("");
     $("give").hidden = true;
-    const F = FR[friend];
-    if ($("friend-img").getAttribute("src") !== `img/friends/${F.id}.png`) { showFriend(true); SND.call(); await wait(700); }
-    const hello = ["Wow, delicious!", "Thank you, I love them!", "For me? They look so yummy!", "Ooh, all my favourites!", "Mmm, they smell amazing!"];
-    say(`<b>${F.name}</b>: ${hello[(S.freeServed + friend) % hello.length]}`);
-    SND.yum(); $("friend").className = "friend" + (reduced() ? "" : " wiggle");
-    await wait(1300);
+    const F = FR[friend], W = wishOf(friend);
+    const met = box.some((d) => d && designOf(d)[W.by] === W.v);
+    const hello = ["Wow, delicious!", "Thank you, I love them!", "For me? They look so yummy!", "Ooh, they look so good!", "Mmm, they smell amazing!"];
+    say(`<b>${F.name}</b>: ${met ? W.yay + " Thank you!" : hello[(S.freeServed + friend) % hello.length]}`);
+    SND.yum(); if (met) { setTimeout(() => SND.bow(), 260); heartBurst(); }
+    $("friend").className = "friend" + (reduced() ? "" : met ? " wiggle big" : " wiggle");
+    await wait(met ? 1700 : 1300);
     $("friend").className = "friend bob";
     const bites = G.n > 6 ? 2 : 3;
     for (let i = 0; i < G.n; i++) {
@@ -531,7 +541,24 @@
     say(`<b>${F.name}</b>: ${after[(S.freeServed + friend) % after.length]}`);
     SND.yum();
     await wait(1500);
-    showRibbon(F);
+    showRibbon(F, met);
+  }
+  // little hearts floating up from a happy friend
+  function heartBurst() {
+    if (reduced()) return;
+    const r = $("friend").getBoundingClientRect(), layer = $("crumbs");
+    for (let i = 0; i < 7; i++) {
+      const h = document.createElement("b"); h.className = "luv"; h.innerHTML = ART.HEART;
+      const x = r.left + r.width * (0.2 + Math.random() * 0.6), y = r.top + r.height * 0.4;
+      h.style.cssText = `left:${x.toFixed(0)}px;top:${y.toFixed(0)}px`;
+      layer.appendChild(h);
+      const dx = (Math.random() - 0.5) * 70, up = 60 + Math.random() * 50;
+      h.animate([
+        { transform: "translate(-50%, -50%) scale(.3)", opacity: 0 },
+        { transform: `translate(-50%, -50%) translate(${(dx * 0.4).toFixed(0)}px, ${(-up * 0.4).toFixed(0)}px) scale(1)`, opacity: 1, offset: 0.3 },
+        { transform: `translate(-50%, -50%) translate(${dx.toFixed(0)}px, ${(-up).toFixed(0)}px) scale(.9)`, opacity: 0 },
+      ], { duration: 1100 + Math.random() * 500, delay: i * 90, easing: "ease-out", fill: "backwards" }).onfinish = () => h.remove();
+    }
   }
   // a bite out of a cookie: one big round bite with two little tooth scallops beside it
   const BITE_AT = [-0.7, 2.6, 1.1];
@@ -602,14 +629,14 @@
     setHint("");
     setTimeout(() => showRibbon(F), reduced() ? 200 : 1500);
   }
-  function showRibbon(F) {
+  function showRibbon(F, met) {
     celebrating = false;
     $("r-art").innerHTML = `<img src="img/friends/${F.id}.png" alt="">`;
     $("r-title").textContent = fp ? "All gone!" : S.mode === "daily" ? "Today's box is packed!" : "Order packed!";
     $("admire-btn").hidden = !!fp;
     if (fp) $("next-btn").textContent = $("back-btn").textContent = "Make another";
     const n = fp ? S.freeServed : S.mode === "daily" ? 0 : S.served[S.diff];
-    $("r-sub").textContent = fp ? `${F.name} ate every cookie. ${n} ${n === 1 ? "box" : "boxes"} shared.`
+    $("r-sub").textContent = fp ? `${F.name} ate every cookie${met ? " and " + wishOf(friend).loved : ""}. ${n} ${n === 1 ? "box" : "boxes"} shared.`
       : S.mode === "daily" ? `${F.name} loves it. A new daily box comes tomorrow.`
       : `${F.name} loves it. ${n} ${DIFF_NAME[S.diff].toLowerCase()} ${n === 1 ? "order" : "orders"} packed${hints ? `, with ${hints} ${hints === 1 ? "hint" : "hints"}` : ""}.`;
     const r = $("box").getBoundingClientRect();

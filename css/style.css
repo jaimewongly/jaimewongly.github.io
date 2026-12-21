@@ -63,7 +63,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* counter: a friend peeks over it, with a speech bubble */
 .counter { position: relative; height: 84px; margin: 0 2px -12px; flex: none; z-index: 0; }
-.friend { position: absolute; left: 10px; bottom: 6px; overflow: hidden; }
+/* the friend is cut off at the chin only: left, right and above stay open so a wiggle never gets clipped */
+.friend { position: absolute; left: 10px; bottom: 6px; z-index: 2; clip-path: inset(-80px -80px 0 -80px); }
 .friend img { display: block; position: absolute; left: 0; top: 0; }
 .friend.bob img { animation: friendBob 3.2s ease-in-out infinite; }
 @keyframes friendBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
@@ -173,18 +174,16 @@ svg.ck [stroke="#7a4e32"] { vector-effect: non-scaling-stroke; stroke-width: 2px
 .btn:active:not(:disabled), .tab:active, .pm-card:active { transform: translateY(2px); }
 .give { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 8px; margin-top: 10px; }
 .give[hidden] { display: none; }
-.give-lbl { font-weight: 500; color: var(--ink-soft); }
-.give-arrow { width: 40px; height: 40px; min-width: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; }
-.give-arrow svg { width: 20px; height: 20px; }
-.give-who { display: flex; align-items: center; gap: 6px; min-width: 112px; }
-.give-who b { font-weight: 600; color: var(--accent-deep); }
-.give-face { position: relative; flex: none; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: #fff4ee; border: 2.5px solid var(--outline); }
-.give-face img { position: absolute; max-width: none; }
-.give-btn { flex-basis: 100%; max-width: 260px; justify-content: center; }
+.give-btn { flex: 0 1 230px; justify-content: center; white-space: nowrap; }
 .cell svg.ck.chomp { animation: chomp .22s ease-out; }
 .cell svg.ck.gone { transition: transform .25s ease-in, opacity .25s ease-in; transform: scale(.4); opacity: 0; }
 @keyframes chomp { 0% { transform: scale(1); } 40% { transform: scale(.9) rotate(-4deg); } 100% { transform: scale(1); } }
 .crumbs { position: fixed; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; }
+.crumbs b.luv { position: absolute; width: 22px; height: 22px; }
+.crumbs b.luv svg { width: 100%; height: 100%; display: block; }
+.friend.wiggle.big img { animation: wiggleBig .8s ease-in-out 3; transform-origin: 50% 90%; }
+@keyframes wiggleBig { 0%,100% { transform: rotate(0) translateY(0) scale(1); } 20% { transform: rotate(-10deg) translateY(-7px) scale(1.04); } 45% { transform: rotate(9deg) translateY(-10px) scale(1.06); } 70% { transform: rotate(-6deg) translateY(-4px) scale(1.03); } }
+body.free .counter { margin-bottom: 6px; }
 .crumbs i { position: absolute; border-radius: 42%; border: 1.5px solid var(--outline); box-sizing: border-box; }
 .face-crumbs { position: absolute; left: 0; top: 0; pointer-events: none; }
 .face-crumbs svg { display: block; animation: crumbsIn .3s ease-out both; }
