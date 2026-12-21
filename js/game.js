@@ -311,13 +311,17 @@
     const [bx, by] = centre(puz.bowl);
     return [bx + Math.cos(ang) * rad, by + Math.sin(ang) * rad * 0.85];
   }
-  const runnerSize = () => Math.round(px * 0.66);
-  function placeRunner(el, x, y) { const s = runnerSize(); el.style.transform = `translate(${x - s / 2}px, ${y - s * 0.62}px)`; }
+  // side-on hamsters: a little wider than tall
+  const runnerSize = () => { const w = Math.round(px * 0.86); return [w, Math.round(w * 46 / 62)]; };
+  const at = (x, y) => { const [w, h] = runnerSize(); return `translate(${x - w / 2}px, ${y - h * 0.72}px)`; };
+  function placeRunner(el, x, y) { el.style.transform = at(x, y); }
+  // turn to face a way: 1 is right, -1 is left
+  function face(el, dir) { el.querySelector(".fl").style.transform = `scaleX(${dir})`; }
   function clearRunners() { const r = $("runners"); if (r) r.innerHTML = ""; }
-  function newRunner(munch) {
+  function newRunner(munch, k) {
     const el = document.createElement("div"); el.className = "runner";
-    const s = runnerSize(); el.style.width = el.style.height = s + "px";
-    el.innerHTML = ART.hamster(s, munch);
+    const [w, h] = runnerSize(); el.style.width = w + "px"; el.style.height = h + "px";
+    el.innerHTML = `<div class="fl">${ART.hamster(w, munch, k)}</div>`;
     $("runners").appendChild(el);
     return el;
   }
@@ -325,7 +329,8 @@
   function settleHamsters() {
     clearRunners();
     puz.houses.forEach(h => cells[h].classList.add("left"));
-    puz.houses.forEach((h, k) => { const el = newRunner(true); el.classList.add("eat"); el.style.zIndex = 100 - k; const [x, y] = slot(k, puz.houses.length); placeRunner(el, x, y); });
+    const bx = centre(puz.bowl)[0];
+    puz.houses.forEach((h, k) => { const el = newRunner(true, houseNo[h] - 1); el.classList.add("eat"); el.style.zIndex = 100 - k; const [x, y] = slot(k, puz.houses.length); placeRunner(el, x, y); face(el, x > bx ? -1 : 1); });
   }
 
   function celebrate() {
@@ -345,19 +350,30 @@
       const pts = run.path.slice(0, -1).map(centre);
       const end = slot(k, total);
       pts.push(end);
-      const s = runnerSize();
-      const frames = pts.map(([x, y]) => ({ transform: `translate(${x - s / 2}px, ${y - s * 0.62}px)` }));
+      const frames = pts.map(([x, y]) => ({ transform: at(x, y) }));
+      // which way it faces on each stretch: the way it's heading, keeping its last facing on up and down runs
+      let dir = 1; const dirs = [];
+      for (let i = 0; i < pts.length; i++) {
+        const nx = i < pts.length - 1 ? pts[i + 1][0] - pts[i][0] : 0;
+        if (Math.abs(nx) > 1) dir = nx > 0 ? 1 : -1;
+        dirs.push(dir);
+      }
+      const bx = centre(puz.bowl)[0], endDir = end[0] > bx + 1 ? -1 : 1;
       const dur = Math.max(1, pts.length - 1) * STEP;
       longest = Math.max(longest, delay + dur);
       setTimeout(() => {
         if (!done || !$("runners")) return;
         cells[run.h].classList.add("left");
-        const el = newRunner(false); el.classList.add("go"); el.style.zIndex = 100 - k;
-        placeRunner(el, ...pts[0]);
+        const who = houseNo[run.h] - 1;
+        const el = newRunner(false, who); el.classList.add("go"); el.style.zIndex = 100 - k;
+        placeRunner(el, ...pts[0]); face(el, dirs[0]);
         const a = el.animate(frames, { duration: dur, easing: "linear", fill: "forwards" });
+        const fl = el.querySelector(".fl");
+        const turns = fl.animate(dirs.map(d => ({ transform: `scaleX(${d})`, easing: "steps(1, end)" })), { duration: dur, fill: "forwards" });
         a.onfinish = () => {
-          placeRunner(el, ...end); a.cancel();
-          el.innerHTML = ART.hamster(s, true); el.classList.remove("go"); el.classList.add("eat");
+          placeRunner(el, ...end); a.cancel(); turns.cancel();
+          el.innerHTML = `<div class="fl">${ART.hamster(runnerSize()[0], true, who)}</div>`; face(el, endDir);
+          el.classList.remove("go"); el.classList.add("eat");
           if (++arrived === 1) b.classList.add("munching");
           if (arrived % 3 === 1) SND.munch();
         };
@@ -367,7 +383,7 @@
   }
 
   function showRibbon() {
-    $("r-art").innerHTML = ART.hamster(52, true);
+    $("r-art").innerHTML = ART.hamster(72, true, ART.HERO, true);
     const what = S.mode === "daily" ? "Today's puzzle" : S.mode === "endless" ? `Endless ${S.endless[diff]}` : `Level ${idx + 1}`;
     const H = puz.houses.length;
     $("r-sub").innerHTML = `${what} · ${DIFF_NAME[diff]}<br>All ${H} hamsters made it to the bowl${hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : ""}.`;
@@ -425,7 +441,7 @@
   $("opt-left").addEventListener("change", e => { S.opts.left = e.target.checked; save(); });
 
   // ---------- go ----------
-  $("mascot").innerHTML = ART.mascot(40);
+  $("mascot").innerHTML = ART.mascot(56);
   renderChrome();
   loadGame(S.diff);
   if (!S.seenHelp) { S.seenHelp = true; save(); $("help").showModal(); }

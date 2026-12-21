@@ -56,7 +56,7 @@ window.ART = (() => {
   }
 
   // a little hamster house; the hamster in the doorway naps until its tube is joined to the bowl
-  function house(colour, awake, px) {
+  function house(colour, awake, px, fur = C.fur) {
     const w = sw(1.5, px), wf = sw(1.2, px);
     const eyes = awake
       ? `<circle cx="18.1" cy="27.4" r="0.95" fill="${O}"/><circle cx="21.9" cy="27.4" r="0.95" fill="${O}"/>`
@@ -65,8 +65,8 @@ window.ART = (() => {
       `<path d="M8.5 32.5V22.5a11.5 11.5 0 0 1 23 0v10z" fill="${colour}" stroke="${O}" stroke-width="${w}" stroke-linejoin="round"/>` +
       `<path d="M14.2 32.5v-6.4a5.8 5.8 0 0 1 11.6 0v6.4z" fill="${C.door}"/>` +
       `<g class="hm">` +
-        `<circle cx="16.4" cy="23.6" r="1.9" fill="${C.fur}" stroke="${O}" stroke-width="${wf}"/><circle cx="23.6" cy="23.6" r="1.9" fill="${C.fur}" stroke="${O}" stroke-width="${wf}"/>` +
-        `<path d="M14.7 32.5v-3.6a5.3 5 0 0 1 10.6 0v3.6z" fill="${C.fur}" stroke="${O}" stroke-width="${wf}" stroke-linejoin="round"/>` +
+        `<circle cx="16.4" cy="23.6" r="1.9" fill="${fur}" stroke="${O}" stroke-width="${wf}"/><circle cx="23.6" cy="23.6" r="1.9" fill="${fur}" stroke="${O}" stroke-width="${wf}"/>` +
+        `<path d="M14.7 32.5v-3.6a5.3 5 0 0 1 10.6 0v3.6z" fill="${fur}" stroke="${O}" stroke-width="${wf}" stroke-linejoin="round"/>` +
         `<path d="M16.6 32.4v-1.7a3.4 2.6 0 0 1 6.8 0v1.7z" fill="${C.cream}"/>` +
         eyes +
         `<ellipse cx="16.6" cy="29.4" rx="1.2" ry=".75" fill="${C.blush}"/><ellipse cx="23.4" cy="29.4" rx="1.2" ry=".75" fill="${C.blush}"/>` +
@@ -94,36 +94,102 @@ window.ART = (() => {
     let s = tubes(mask, o.lit, px);
     if (o.bowl) s += `<g transform="translate(20 22) scale(1.18) translate(-20 -23)">${bowl(px * 1.18)}</g>`;
     // the house sits small in the middle, so the tube's open side still shows round it
-    else if (o.house) s += `<g transform="translate(20 21) scale(.74) translate(-20 -21.5)">${house(HOUSES[o.house % HOUSES.length], o.lit, px * .74)}</g>`;
+    else if (o.house) s += `<g transform="translate(20 21) scale(.74) translate(-20 -21.5)">${house(HOUSES[o.house % HOUSES.length], o.lit, px * .74, peekColour(o.house - 1))}</g>`;
     return `<svg class="pc" viewBox="0 0 40 40" aria-hidden="true">${s}</svg>`;
   }
 
-  // a hamster: a round chibi with little paws. `munch` gives puffed cheeks and a seed to nibble.
-  function hamster(px, munch) {
-    const w = sw(2.5, px), wf = sw(1.7, px);
-    const cheeks = munch
-      ? `<ellipse class="ck" cx="12.6" cy="24.4" rx="3.6" ry="2.6" fill="${C.blush}"/><ellipse class="ck" cx="27.4" cy="24.4" rx="3.6" ry="2.6" fill="${C.blush}"/>`
-      : `<ellipse cx="13.2" cy="23.8" rx="2.5" ry="1.6" fill="${C.blush}"/><ellipse cx="26.8" cy="23.8" rx="2.5" ry="1.6" fill="${C.blush}"/>`;
-    const body = munch
-      ? "M8.5 29c-2-3-2.3-7-.8-10.5C9.5 12.5 14 9.5 20 9.5s10.5 3 12.3 9c1.5 3.5 1.2 7.5-.8 10.5C30 33.5 26 35.5 20 35.5S10 33.5 8.5 29z"
-      : "M9 29c-1-7 3-19.5 11-19.5S32 22 31 29c-.5 4-4.5 6.5-11 6.5S9.5 33 9 29z";
-    return `<svg class="ham" viewBox="0 0 40 40" aria-hidden="true">` +
-      `<ellipse cx="20" cy="36.4" rx="10" ry="1.9" fill="rgba(0,0,0,.08)"/>` +
-      `<circle cx="12.2" cy="12.6" r="4.3" fill="${C.fur}" stroke="${O}" stroke-width="${w}"/><circle cx="27.8" cy="12.6" r="4.3" fill="${C.fur}" stroke="${O}" stroke-width="${w}"/>` +
-      `<circle cx="12.4" cy="12.8" r="2.2" fill="${C.pink}"/><circle cx="27.6" cy="12.8" r="2.2" fill="${C.pink}"/>` +
-      `<path d="${body}" fill="${C.fur}" stroke="${O}" stroke-width="${w}" stroke-linejoin="round"/>` +
-      `<path d="M12.2 26.5c0-4.8 3.6-7.2 7.8-7.2s7.8 2.4 7.8 7.2c0 4.6-3.6 7-7.8 7s-7.8-2.4-7.8-7z" fill="${C.cream}"/>` +
-      `<g class="ey"><circle cx="15.6" cy="20.2" r="1.45" fill="${O}"/><circle cx="24.4" cy="20.2" r="1.45" fill="${O}"/></g>` +
-      cheeks +
-      `<path d="M19 22.3h2l-1 1.1z" fill="${C.nose}" stroke="${C.nose}" stroke-width=".8" stroke-linejoin="round"/>` +
-      `<path d="M18.3 24.4q.85.9 1.7 0q.85.9 1.7 0" fill="none" stroke="${O}" stroke-width="${wf}" stroke-linecap="round"/>` +
-      (munch ? `<ellipse cx="20" cy="30.6" rx="2" ry="1.1" fill="${C.seed}" stroke="${O}" stroke-width="${f(wf * .7)}"/>` : "") +
-      `<ellipse cx="16.6" cy="31.4" rx="2.3" ry="1.8" fill="${C.cream}" stroke="${O}" stroke-width="${wf}"/><ellipse cx="23.4" cy="31.4" rx="2.3" ry="1.8" fill="${C.cream}" stroke="${O}" stroke-width="${wf}"/>` +
-      `</svg>`;
+  // ---------- the hamster cast (Jaime's round-2 picks): chubby side-on loaves, facing right ----------
+  // smooth or fluffy outline, a coat, and one extra each. Every house gets the next one in the list.
+  const COAT = {
+    golden: { base: "#f6b46a", belly: "#fff4e4", ear: "#f6b46a", peek: "#f6b46a", patches: [] },
+    orange: { base: "#fffdf8", belly: null, ear: "#f6b46a", peek: "#f6b46a",
+              patches: ["M4 27C6 15 16 6.5 31 6.5C41 6.5 50 10 55 18C51 21.5 46.5 22 43 19.5C38 22.5 30 23.5 22 25.5C14 27.5 9 30 4 34Z"] },
+    greyw:  { base: "#fffdf8", belly: null, ear: "#bfb8c6", peek: "#bfb8c6",
+              patches: ["M4 30C6 14 16 6 32 6C44 6 52 11 54.5 17.5C51.5 22.5 46.5 25 41.5 24.2C34 23.5 24 26.5 4 37Z"] },
+    cream:  { base: "#f4d6a6", belly: "#fffdf8", ear: "#f4d6a6", peek: "#f4d6a6", patches: [] },
+    grey:   { base: "#bfb8c6", belly: "#fffdf8", ear: "#bfb8c6", peek: "#bfb8c6", patches: [] },
+    patch:  { base: "#fffdf8", belly: null, ear: "#f6b46a", peek: "#fffdf8",
+              patches: ["M40 20.5a6.2 5.8 0 1 0 12.4 0a6.2 5.8 0 1 0-12.4 0z", "M2 22C8 16 15 17 17 24C19 31 12 36 2 36Z"] },
+  };
+  const PATCH_FILL = { orange: "#f6b46a", greyw: "#bfb8c6", patch: "#f6b46a" };
+  const CAST = [
+    ["smooth", "golden", "sprout"], ["fluffy", "orange", "flower"], ["smooth", "greyw", "glasses"], ["fluffy", "cream", "bow"],
+    ["fluffy", "grey", "sprout"], ["smooth", "patch", ""], ["fluffy", "golden", "crumbs"], ["smooth", "orange", "bow"],
+  ];
+  const HERO = 6;                                   // the golden crumbs hamster: title plate and win card
+  // the loaf: a squashed super-ellipse with a flat bottom; the fluffy one has soft bumps on the back, bum and cheek
+  function loafPt(t) {
+    const c = Math.cos(t), s = Math.sin(t), e = 2.35;
+    return [30 + 24 * Math.sign(c) * Math.pow(Math.abs(c), 2 / e), Math.min(38, 25 + 15.5 * Math.sign(s) * Math.pow(Math.abs(s), 2 / e))];
   }
+  const LOAF = {};
+  function loaf(style) {
+    if (LOAF[style]) return LOAF[style];
+    const N = 140, pts = [];
+    for (let i = 0; i <= N; i++) { const t = -0.75 + (i / N) * 2 * Math.PI; pts.push([t, ...loafPt(t)]); }
+    const bumpy = (t) => { const d = ((t % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI); return (d > 2.55 && d < 5.55) || (d > 0.5 && d < 1.05); };
+    let d = `M${f(pts[0][1])} ${f(pts[0][2])}`;
+    if (style !== "fluffy") d += pts.slice(1).map((p) => `L${f(p[1])} ${f(p[2])}`).join("");
+    else {
+      let i = 0;
+      while (i < N) {
+        if (bumpy(pts[i][0]) && pts[i][2] < 37.5) {
+          let j = i, len = 0;
+          while (j < N && len < 6.4) { len += Math.hypot(pts[j + 1][1] - pts[j][1], pts[j + 1][2] - pts[j][2]); j++; }
+          d += `A${f(len * 0.6)} ${f(len * 0.6)} 0 0 1 ${f(pts[j][1])} ${f(pts[j][2])}`; i = j;
+        } else { i++; d += `L${f(pts[i][1])} ${f(pts[i][2])}`; }
+      }
+    }
+    return (LOAF[style] = d + "Z");
+  }
+  function extra(kind, sf, big) {
+    const s = `stroke="${O}" stroke-width="${sf}" stroke-linejoin="round" stroke-linecap="round"`;
+    switch (kind) {
+      case "sprout": return { front: `<path d="M46 10.2C46 7.4 46.4 5.4 47.4 4" fill="none" ${s}/><path d="M47.4 4.4C44.4 1.9 40.9 2.7 40.4 5.1C42.9 6.5 45.8 6.3 47.4 4.4Z" fill="#9bd583" ${s}/><path d="M47.4 4.5C48.6 1.5 52 .7 53.6 2.5C52.2 4.9 49.6 5.7 47.4 4.5Z" fill="#7cc46a" ${s}/>` };
+      case "flower": return { mid: `<g ${s}>` + [0, 72, 144, 216, 288].map((a) => `<circle cx="36.4" cy="5.6" r="1.7" fill="#ffc0d6" transform="rotate(${a} 36.4 7.6)"/>`).join("") + `</g><circle cx="36.4" cy="7.6" r="1.2" fill="#ffd166" stroke="${O}" stroke-width="${f(sf * .8)}"/>` };
+      case "glasses": return { front: `<circle cx="46" cy="20.5" r="4.2" fill="none" stroke="${O}" stroke-width="${f(sf * 1.4)}"/><path d="M50.2 20.2L55 19.6M41.8 19.6L37.6 16.6" fill="none" ${s}/>` };
+      // a ribbon round the middle, tied in a bow on top, like a little present
+      case "bow": return {
+        band: `<path d="M23.6 0h5.2v44h-5.2z" fill="#ff9fb3"/>`,
+        front: `<path d="M26.2 8.6C22.6 4.4 17.6 4.6 18 7.6C18.3 10.2 22.8 10.6 26.2 8.6Z" fill="#ff9fb3" ${s}/><path d="M26.2 8.6C29.8 4.4 34.8 4.6 34.4 7.6C34.1 10.2 29.6 10.6 26.2 8.6Z" fill="#ff9fb3" ${s}/>` +
+          `<path d="M25.4 9.4L22.8 14.2M27 9.4L29.6 14.2" fill="none" ${s}/><circle cx="26.2" cy="8.8" r="1.7" fill="#ff8fa6" ${s}/>` };
+      case "crumbs": {
+        const r = big ? 1.4 : 0.9;
+        return { front: `<g fill="#d7a96f" stroke="${O}" stroke-width="${f(sf * .6)}"><circle cx="51.4" cy="29.8" r="${r}"/><circle cx="48.4" cy="31.6" r="${f(r * .85)}"/><circle cx="53.4" cy="32.2" r="${f(r * .8)}"/>${big ? `<circle cx="50.2" cy="34.2" r="${f(r * .7)}"/>` : ""}</g>` };
+      }
+      default: return {};
+    }
+  }
+  // one hamster of the cast. `k` picks who; `munch` puffs the cheeks and adds a seed; `big` draws larger crumbs.
+  // Outlines are 2.5 px on screen for big art and 1.75 px at game size.
+  let uid = 0;
+  function hamster(px, munch, k = HERO, big = false) {
+    const [style, coatKey, kind] = CAST[((k % CAST.length) + CAST.length) % CAST.length];
+    const coat = COAT[coatKey], b = loaf(style), id = "hl" + (++uid);
+    const sw = f((px >= 60 ? 2.5 : 1.75) * 62 / Math.max(12, px)), sf = f(sw * 0.75);
+    const x = extra(kind, sf, big);
+    const ear = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${coat.ear}" stroke="${O}" stroke-width="${sf}"/><circle cx="${cx + .2}" cy="${cy + .3}" r="${f(r * .55)}" fill="${C.pink}"/>`;
+    const cheek = munch ? `<ellipse class="ck" cx="48" cy="27.4" rx="4" ry="2.8" fill="${C.blush}"/>` : `<ellipse cx="47.6" cy="27.2" rx="3" ry="1.9" fill="${C.blush}"/>`;
+    return `<svg class="ham" viewBox="-1 -2 62 46" aria-hidden="true">` +
+      `<defs><clipPath id="${id}"><path d="${b}"/></clipPath></defs>` +
+      `<ellipse cx="30" cy="40.4" rx="22" ry="2" fill="rgba(0,0,0,.08)"/>` +
+      ear(34.6, 9.4, 2.7) +
+      `<path d="${b}" fill="${coat.base}"/>` +
+      `<g clip-path="url(#${id})">` + coat.patches.map((d) => `<path d="${d}" fill="${PATCH_FILL[coatKey]}"/>`).join("") +
+        (coat.belly ? `<path d="M18 44C20 33 30 27 41 26.5C48 26 53 25 58 22V44Z" fill="${coat.belly}"/>` : "") + (x.band || "") + `</g>` +
+      `<path d="${b}" fill="none" stroke="${O}" stroke-width="${sw}" stroke-linejoin="round"/>` +
+      (x.mid || "") + ear(39.4, 10.9, 3) +
+      `<g class="ey"><circle cx="46" cy="20.5" r="1.75" fill="${O}"/></g>` + cheek +
+      `<ellipse cx="53.7" cy="23.6" rx="1.3" ry="1.05" fill="${C.nose}"/>` +
+      `<path d="M53.3 26.2q-.8 1.2-1.9.5" fill="none" stroke="${O}" stroke-width="${sf}" stroke-linecap="round"/>` +
+      (munch ? `<ellipse cx="55.4" cy="28.4" rx="1.9" ry="1.2" fill="${C.seed}" stroke="${O}" stroke-width="${f(sf * .8)}" transform="rotate(-20 55.4 28.4)"/>` : "") +
+      `<ellipse cx="45" cy="38.3" rx="2.6" ry="1.4" fill="#ffc7d2" stroke="${O}" stroke-width="${sf}"/><ellipse cx="15" cy="38.3" rx="2.6" ry="1.4" fill="#ffc7d2" stroke="${O}" stroke-width="${sf}"/>` +
+      (x.front || "") + `</svg>`;
+  }
+  const peekColour = (k) => COAT[CAST[k % CAST.length][1]].peek;
 
-  // the title plate's little friend
-  const mascot = (px = 40) => hamster(px, false);
+  // the title plate's little friend: the golden crumbs hamster, sitting on the plate
+  const mascot = (px = 56) => hamster(px, false, HERO, true);
 
   // the page wallpaper: soft wood shavings and a few seeds
   const wallpaper = () => "url(\"data:image/svg+xml," + encodeURIComponent(
@@ -133,5 +199,5 @@ window.ART = (() => {
     `<g fill='#e8cfae'><ellipse cx='44' cy='12' rx='3.4' ry='1.8' transform='rotate(30 44 12)'/><ellipse cx='86' cy='54' rx='3.4' ry='1.8' transform='rotate(-40 86 54)'/><ellipse cx='34' cy='86' rx='3.4' ry='1.8' transform='rotate(70 34 86)'/></g>` +
     `</svg>`) + "\")";
 
-  return { NAME, TAG, C, tile, tubes, house, bowl, hamster, mascot, wallpaper, HOUSES };
+  return { NAME, TAG, C, tile, tubes, house, bowl, hamster, mascot, wallpaper, HOUSES, CAST, HERO };
 })();
