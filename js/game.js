@@ -424,8 +424,12 @@
       else if (kind === "win") [523, 659, 784, 1047].forEach((f, i) => blip(f, i * 0.11, 0.22, "triangle", 0.12));
       // game over: Sleepy Bubbles, Jaime's pick in the Sound Lab (js/sounds.js)
       else if (kind === "lose") FF_SOUNDS.play(actx, "gameOver", 2, null, actx.__out);
+      // a button with no sound of its own: the house Soft Tick (js/sounds.js)
+      else if (kind === "tap") FF_SOUNDS.play(actx, "tap", 2, null, actx.__out);
     } catch (e) { /* no sound, no problem */ }
   }
+  // the house soft tap for buttons that make no sound of their own (house-kit.js)
+  if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => sound("tap"));
 
   // ---------- input ----------
   const KEYS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right", W: "up", S: "down", A: "left", D: "right" };

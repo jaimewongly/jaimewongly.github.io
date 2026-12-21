@@ -15,7 +15,9 @@ window.FF_SOUNDS = (function () {
     // game over, matched to the three falling notes it replaced (loudest 100 ms, ear-weighted)
     gameOver: 0.676,
     // undo, matched to the soft blip it replaced
-    undo: 0.355 };
+    undo: 0.355,
+    // a button with no sound of its own (the house soft tap), about as loud as undo
+    tap: 0.4 };
   // which slide sound each theme uses (all six are in the Sound Lab: swap the word to change it)
   const SLIDE = { fish: "fishSwish", cupcake: "cupcakePaper" };
 
@@ -39,6 +41,8 @@ window.FF_SOUNDS = (function () {
     newFriend: (v) => [N.C5, N.D5, N.G5].forEach((f, i) => v.bell({ at: i * 0.1, f, vol: 0.14, parts: INST.kalimba, wet: 0.3 })),
     // undo: Rewind Pip (a house sound), a little note sliding back down
     undo: (v) => v.tone({ f: 1100, to: 700, glide: 0.08, dur: 0.1, vol: 0.08, attack: 0.008, wet: 0.2 }),
+    // a button with no sound of its own: the house Soft Tick, a tiny wooden tick
+    tap: (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: "triangle", lp: 3200, attack: 0.002 }),
     // game over: Sleepy Bubbles, three slow bubbles drifting down
     gameOver: (v) => [520, 400, 300].forEach((f, i) => v.tone({ at: i * 0.2, f, to: f * 1.6, glide: 0.1, dur: 0.14, vol: 0.13, attack: 0.008 })),
     // slides, fish: a soft water swish / a tiny bubble gliding up / a little ripple
@@ -91,7 +95,9 @@ window.FF_SOUNDS = (function () {
         osc.frequency.setValueAtTime(o.f, t);
         if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || dur * 0.8));
         env(g, t, o.attack || 0.006, dur, o.vol || 0.1);
-        osc.connect(g); g.connect(dry);
+        let src = osc;
+        if (o.lp) { const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = o.lp; f.Q.value = 0.5; osc.connect(f); src = f; }
+        src.connect(g); g.connect(dry);
         if (o.wet) { const s = c.createGain(); s.gain.value = o.wet; g.connect(s).connect(wet); }
         osc.start(t); osc.stop(t + dur + 0.05);
       },

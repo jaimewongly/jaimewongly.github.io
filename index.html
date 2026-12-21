@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=20261220hf">
-  <link rel="stylesheet" href="css/house-frame.css?v=1">
+  <link rel="stylesheet" href="css/house-frame.css?v=2">
   <style>
     /* Double Bubble: keeps its two-colour title; two bubbles float off the plate's corner */
     .hf { --hf-title: #2c8fc4; --hf-shadow: #b5dcec; padding-left: 0; padding-right: 0; }
@@ -31,7 +31,7 @@
 <body data-theme="fish">
   <main class="app">
     <header class="hf">
-      <div class="hf-side hf-l"><span class="hf-gap" aria-hidden="true"></span></div>
+      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a></div>
       <h1 class="hf-plate"><span class="hf-name"><span class="t1">Double</span> <span class="t2">Bubble</span></span><span class="hf-tag">a sliding-tile merge game</span><span class="hf-orn" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="15" cy="24" r="11" fill="#e8f7fd" stroke="#2c8fc4" stroke-width="2.4"/><circle cx="29" cy="11" r="6.5" fill="#fde9f1" stroke="#ec6e9a" stroke-width="2.2"/><path d="M9 21a6 6 0 0 1 5-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></span></h1>
       <div class="hf-side hf-r"><button id="sound" class="hf-btn"></button></div>
     </header>
@@ -68,11 +68,12 @@
   </main>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/house-icons.js?v=1"></script>
+  <script src="js/house-kit.js?v=2" data-wake-hint="off"></script>
+  <script src="js/house-icons.js?v=2"></script>
   <script src="js/scene.js?v=20261220b"></script>
   <script src="js/stickers.js?v=20261220k"></script>
   <script src="js/themes.js?v=20261220b"></script>
-  <script src="js/sounds.js?v=20261220s"></script>
-  <script src="js/game.js?v=20261220hf"></script>
+  <script src="js/sounds.js?v=20261220tap"></script>
+  <script src="js/game.js?v=20261220tap"></script>
 </body>
 </html>
