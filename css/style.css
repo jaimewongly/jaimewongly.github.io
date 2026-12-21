@@ -572,6 +572,7 @@ body { min-height: 100dvh; }
 }
 .due-head > span:nth-child(2), .due-list li > span:nth-child(2) { padding-left: 4px; }
 .due-head > span:nth-child(3), .due-list li > span:nth-child(3) { text-align: right; padding-right: 2px; }
+.due-head > span:nth-child(3) { letter-spacing: 0.02em; } /* "Points" fits clear of the red rule */
 .due-list { list-style: none; margin: 0; padding: 0; }
 .due-list li { border-bottom: 1px solid #cfe0ee; min-height: 2rem; align-items: center; }
 .due-date {

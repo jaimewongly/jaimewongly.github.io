@@ -716,7 +716,7 @@
     stamp.innerHTML = "";
     const small = document.createElement("small");
     small.textContent = isBest || beat ? "New best!" : stampDate;
-    stamp.append(small, `${state.score} pts`);
+    stamp.append(small, `${state.score} points`);
     show(ui.results);
     Sound.stamp();
     if (beat) setTimeout(() => Sound.best(), 900);
