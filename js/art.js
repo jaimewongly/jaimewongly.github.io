@@ -50,7 +50,7 @@ window.Art = (() => {
     if (face) {
       // a little face for the aces: dot eyes, pink cheeks, a tiny smile (cream eyes on the dark suits)
       const dark = colour === COLOURS.classic.spades || colour === COLOURS.four.clubs;
-      const ink = dark ? '#fff4e6' : O, fy = suit === 'spades' || suit === 'clubs' ? 0.05 : -0.06;
+      const ink = dark ? '#fff4e6' : (FACE_INK[colour] || O), fy = suit === 'spades' || suit === 'clubs' ? 0.05 : -0.06;
       s += eye(-0.13, fy, 0.045, ink) + eye(0.13, fy, 0.045, ink);
       s += `<ellipse cx="-0.23" cy="${fy + 0.09}" rx="0.06" ry="0.035" fill="${BLUSH}" opacity="${dark ? 0.85 : 1}"/><ellipse cx="0.23" cy="${fy + 0.09}" rx="0.06" ry="0.035" fill="${BLUSH}" opacity="${dark ? 0.85 : 1}"/>`;
       s += `<path d="M-0.05,${fy + 0.07} Q-0.025,${fy + 0.11} 0,${fy + 0.075} Q0.025,${fy + 0.11} 0.05,${fy + 0.07}" fill="none" stroke="${ink}" stroke-width="0.022" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -231,7 +231,7 @@ window.Art = (() => {
     let ring = '';
     for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; ring += pip(card.suit, 50 + Math.sin(a) * 37, 88 - Math.cos(a) * 41, 7, mix(colour, '#ffffff', 0.45), 0); }
     const capY = { spades: 65, hearts: 69, diamonds: 64, clubs: 64 }[card.suit];
-    const T = deck.tune || {}, jewel = colour === '#4a4370' || (T.colours && colour === T.colours.spades) ? (T.jewel || '#ff9fb4') : colour;
+    const T = (!deck.four && deck.tune) || {}, jewel = colour === '#4a4370' || (T.colours && colour === T.colours.spades) ? (T.jewel || '#ff9fb4') : colour;
     let hatSvg = deck.hats ? buddyHat(card.rank, jewel, deck.hats, card.suit) : card.rank === 11 ? buddyHat(11, jewel, 'c', card.suit) : hat(card.rank, jewel, 0);
     if (T.gold) hatSvg = hatSvg.split(GOLD).join(T.gold).split(GOLD2).join(T.gold2 || T.gold);
     return `<ellipse cx="50" cy="88" rx="44" ry="48" fill="${tint}"/>${ring}` +
@@ -259,12 +259,18 @@ window.Art = (() => {
   }
 
   // round 7 mocks: Suit Buddies tuned to sit with the dusk-navy Lacey, the Four petals back and the wallpaper (?buddy=1|2|3)
+  const FACE_INK = { '#7672aa': '#4a2f20' };   // round 8 mock: a deeper brown for eyes on the in-between lilac
   const BUDDY_TUNES = {
     1: { name: 'Dusk', colours: { spades: '#5d5a99', clubs: '#5d5a99', hearts: '#e0607c', diamonds: '#e0607c' },
       tint: { spades: '#e6e4f5', clubs: '#e6e4f5', hearts: '#fde7eb', diamonds: '#fde7eb' }, jewel: '#ffb3c4', gold: '#f7d77f', gold2: '#ecc160' },
     2: { name: 'Garden', tint: { spades: '#dcefe2', clubs: '#dcefe2', hearts: '#fbe6e6', diamonds: '#fbe6e6' }, jewel: '#7fbb92' },
     3: { name: 'Moonlight', colours: { spades: '#4b4a80', clubs: '#4b4a80' }, tint: { spades: '#ebeaf5', clubs: '#ebeaf5', hearts: '#fbe9ec', diamonds: '#fbe9ec' },
       jewel: '#8f8bbb', gold: '#dcdcf0', gold2: '#c6c5e3' },
+    // round 8 mocks (2026-12-20): Dusk lightened toward Lacey, so the faces read; brown eyes like Lacey's own
+    4: { name: 'Dusk, a step lighter', colours: { spades: '#7672aa', clubs: '#7672aa', hearts: '#e0607c', diamonds: '#e0607c' },
+      tint: { spades: '#efedf8', clubs: '#efedf8', hearts: '#fde7eb', diamonds: '#fde7eb' }, jewel: '#ffb3c4', gold: '#f7d77f', gold2: '#ecc160' },
+    5: { name: 'Dusk, Lacey lilac', colours: { spades: '#8f8bbb', clubs: '#8f8bbb', hearts: '#e0607c', diamonds: '#e0607c' },
+      tint: { spades: '#f1eff9', clubs: '#f1eff9', hearts: '#fde7eb', diamonds: '#fde7eb' }, jewel: '#ffb3c4', gold: '#f7d77f', gold2: '#ecc160' },
   };
 
   /* ---------- colour helper ---------- */
@@ -277,7 +283,7 @@ window.Art = (() => {
   /* ---------- a whole face-up card ---------- */
   const FONT = `font-family="Fredoka, 'Trebuchet MS', system-ui, sans-serif" font-weight="600"`;
   function cardFace(card, deck) {
-    const T = deck.tune;   // round 7 mock: Suit Buddies colours tuned to the dusk-navy Lacey
+    const T = !deck.four && deck.tune;   // a colour tune (Suit Buddies: Lacey lilac); the four-colour deck keeps its own colours
     const colour = (T && T.colours && T.colours[card.suit]) || deck.colours[card.suit], tint = (T && T.tint && T.tint[card.suit]) || (deck.four ? TINT4 : TINT2)[card.suit];
     const r = card.rank, label = RANKS[r];
     let s = `<rect x="1.2" y="1.2" width="97.6" height="137.6" rx="9" fill="${deck.face || CREAM}" stroke="${O}" stroke-width="2.4"/>`;
@@ -646,7 +652,8 @@ window.Art = (() => {
   /* ---------- the deck options ---------- */
   const DECKS = {
     // Jaime's pick (2026-12-20): the suit itself is the court card; Jacks wear the plain band, Queens and Kings the round 1 tiara and crown
-    buddies: { name: 'Suit Buddies', courtStyle: 'buddy', court: ['bunny', 'kitty', 'bear'], back: 'classicPetal', colours: COLOURS.classic, four: false },
+    // Jaime's round 8 pick (2026-12-20): spades and clubs in Lacey's own lilac, rose hearts, pink gems
+    buddies: { name: 'Suit Buddies', courtStyle: 'buddy', court: ['bunny', 'kitty', 'bear'], back: 'classicPetal', colours: COLOURS.classic, four: false, tune: BUDDY_TUNES[5] },
     meadow: { name: 'Meadow Friends', court: ['bunny', 'kitty', 'bear'], back: 'web', colours: COLOURS.classic, four: false },
     garden: { name: 'Bug Garden', court: ['bee', 'ladybird', 'spider'], back: 'web', colours: COLOURS.classic, four: false },
     pets: { name: 'Royal Pets', court: ['puppy', 'kitten', 'lion'], back: 'stars', colours: COLOURS.classic, four: false },

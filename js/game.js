@@ -59,7 +59,7 @@
   /* ---------- the deck's pictures, made once and reused ---------- */
   let deck, faceCache = new Map(), backSvg = '';
   function setDeck() {
-    deck = Object.assign(Art.withColours(Art.DECKS[S.settings.deck], S.settings.four), { back: S.settings.back, tune: Art.BUDDY_TUNES[Q.get('buddy')] });
+    deck = Object.assign(Art.withColours(Art.DECKS[S.settings.deck], S.settings.four), { back: S.settings.back, tune: Art.BUDDY_TUNES[Q.get('buddy')] || Art.DECKS[S.settings.deck].tune });   // ?buddy=n tries the other tunes
     if (Q.get('back')) deck.back = Q.get('back');
     if (Q.get('court')) { deck.courtStyle = Q.get('court'); if (Q.get('court') === 'mirror') deck.court = ['puppy', 'kitty', 'bear']; }
     faceCache = new Map(); backSvg = Art.back(deck);
@@ -546,7 +546,7 @@
 
   // round 7 mock: ?courts=1 lays King-to-8 runs in the first columns, so the court buddies show big in a real column
   if (Q.get('courts')) setTimeout(() => {
-    const take = (suit, rank) => Object.assign(g.stock.pop(), { suit, rank, up: true });   // reuse real cards, so each has its element
+    const take = (suit, rank) => { const c = Object.assign(g.stock.pop(), { suit, rank, up: true }); els.get(c.id)._key = null; return c; };   // reuse real cards, so each has its element
     ['spades', 'hearts', 'clubs', 'diamonds'].forEach((suit, c) => { g.cols[c] = g.cols[c].filter((x) => !x.up).slice(0, 1).concat([13, 12, 11, 10, 9, 8].map((rank) => take(suit, rank))); });
     g.cols[4] = g.cols[4].filter((x) => !x.up).slice(0, 1).concat([take('spades', 1)]);
     [['spades', 13], ['spades', 12], ['spades', 11], ['hearts', 13], ['hearts', 12]].forEach(([suit, rank], k) => { const col = g.cols[5 + k]; Object.assign(col[col.length - 1], { suit, rank }); });

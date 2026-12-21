@@ -4,9 +4,10 @@
 .row h2{width:150px;margin:0;font-size:22px}.row h2 small{display:block;font-size:13px;font-weight:500}
 .c{width:150px;height:210px}.c svg{width:100%;height:100%}.lacey{width:120px;height:120px}.lacey svg{width:100%;height:100%;overflow:visible}</style></head><body>
 <div id="out"></div>
-<script src="../js/art.js?v=6"></script>
+<script src="../js/art.js?v=7"></script>
 <script>
-const rows=[['Today',null,'as it is now'],['1 · Dusk',1,'navy spades to match Lacey, rose hearts, softer gold'],['2 · Garden',2,'mint backdrop for black suits, sage gems like Four petals'],['3 · Moonlight',3,'navy spades, silver-lilac crowns']];
+const R8=new URLSearchParams(location.search).get('r8');
+const rows=R8?[['Today',null,'as it is now'],['Dusk',1,'round 7: #5d5a99'],['A · a step lighter',4,'#7672aa, deeper brown eyes'],['B · Lacey lilac',5,'#8f8bbb, Lacey\'s own colour']]:[['Today',null,'as it is now'],['1 · Dusk',1,'navy spades to match Lacey, rose hearts, softer gold'],['2 · Garden',2,'mint backdrop for black suits, sage gems like Four petals'],['3 · Moonlight',3,'navy spades, silver-lilac crowns']];
 const base=Art.withColours(Art.DECKS.buddies,false);
 document.getElementById('out').innerHTML=rows.map(([n,k,d])=>{const deck=Object.assign({},base,{tune:Art.BUDDY_TUNES[k]});
  const cards=[[13,'spades'],[12,'spades'],[11,'spades'],[1,'spades'],[13,'hearts'],[12,'hearts'],[11,'hearts']].map(([rank,suit])=>`<div class="c">${Art.card({suit,rank,up:true},deck)}</div>`).join('');
