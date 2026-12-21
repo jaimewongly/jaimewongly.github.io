@@ -426,7 +426,7 @@ window.ARCADE_GAMES = [
   },
 
   // ---------- new games (2026-12-21): one line each; tile pictures from tools/cards ----------
-  { id: "cookie-box", name: "Cookie Box", url: "/cookie-box/", img: "img/cookie-box.jpg", blurb: "Read a friend's cookie wishes, pack their box just right, and watch them munch!", color: "#f9cdd6", tags: ["puzzle", "cozy"],
+  { id: "cookie-box", name: "Cookie Box", url: "/cookie-box/", img: "img/cookie-box.jpg", blurb: "Crack the clues, pack each friend's cookie box just right, and watch them munch!", color: "#f9cdd6", tags: ["puzzle", "cozy"],
     read: (s) => { const d = s.json("cookiebox:v1"), n = d && d.served ? s.vals(d.served).reduce((a, v) => a + (typeof v === "number" ? v : 0), 0) + (d.freeServed || 0) : 0; return { stats: [n && `${n} box${n === 1 ? "" : "es"} packed`] }; } },
   { id: "circuit-trace", name: "Circuit Trace", url: "/circuit-trace/", img: "img/circuit-trace.jpg", blurb: "Draw a copper trace between each pair of matching pads, filling every square.", color: "#b9dcc4", tags: ["puzzle"],
     read: (s) => { const d = s.json("circuit-trace.v1"), n = d && d.levels ? s.vals(d.levels).filter(Boolean).length : 0; return { stats: [n && `${n} level${n === 1 ? "" : "s"} done`] }; } },
