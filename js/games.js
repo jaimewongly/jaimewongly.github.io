@@ -402,7 +402,8 @@ window.ARCADE_GAMES = [
   },
 
   // ---------- coming soon (one line each; tile pictures from tools/cards, re-capture when the art changes) ----------
-  { id: "bath-time", name: "Bath Time", url: "/bath-time/", img: "img/bath-time.jpg", blurb: "Find the rubber ducks and toy boats hiding under the bubbles.", color: "#a8dcf0", tags: ["puzzle"], soon: "open" },
+  // tabled by Jaime (2026-12-21); tile picture kept in img/bath-time.jpg. Uncomment to bring it back.
+  // { id: "bath-time", name: "Bath Time", url: "/bath-time/", img: "img/bath-time.jpg", blurb: "Find the rubber ducks and toy boats hiding under the bubbles.", color: "#a8dcf0", tags: ["puzzle"], soon: "open" },
   { id: "cake-stacks", name: "Cake Stacks", url: "/cake-stacks/", img: "img/cake-stacks.jpg", blurb: "Stack the cakes so every customer sees just the right number.", color: "#ffcfb8", tags: ["puzzle"], soon: "open" },
   { id: "masyu", name: "Breezy Blimp", url: "/masyu/", img: "img/masyu.jpg", blurb: "Fly one loop through every cloud.", color: "#b9daf3", tags: ["puzzle"], soon: "open" },
   { id: "slitherlink", name: "Choo-Choo Circuit", url: "/slitherlink/", img: "img/slitherlink.jpg", blurb: "Lay one loop of track around the numbers.", color: "#b5e3d3", tags: ["puzzle"], soon: "open" },
