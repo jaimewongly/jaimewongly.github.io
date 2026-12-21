@@ -434,7 +434,7 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("galaxies:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0; return { stats: [n && `${n} puzzles solved`] }; } },
   { id: "balance", name: "Wobble Rock", url: "/balance/", img: "img/balance.jpg", blurb: "Stack the blocks on the stone and hold steady.", color: "#cfe6f2", tags: ["action"],
     read: (s) => (s.json("balance:v1"), { stats: [] }) },
-  { id: "toy-box", name: "Toy Box", url: "/toy-box/", img: "img/toy-box.jpg", blurb: "Slide the wooden blocks so the red toy car can escape the toy box.", color: "#f6dcb4", tags: ["puzzle"],
+  { id: "toy-box", name: "Tiki Getaway", url: "/toy-box/", img: "img/toy-box.jpg", blurb: "Slide the carved wooden blocks aside so the tiki mask can make its getaway.", color: "#f6dcb4", tags: ["puzzle"],
     read: (s) => (s.json("toy-box-v1"), { stats: [] }) },
   // ---------- coming soon ----------
   {
