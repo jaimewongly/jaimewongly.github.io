@@ -400,6 +400,7 @@
   $("#redo-btn").addEventListener("click", doRedo);
   document.addEventListener("keydown", (e) => {
     if (!$("#play").classList.contains("active")) return;
+    if (!$("#settings").hidden || !$("#how").hidden) return;   // Escape closes the sheet, not the puzzle
     const k = e.key.toLowerCase();
     if ((e.ctrlKey || e.metaKey) && k === "z" && !e.shiftKey) { e.preventDefault(); doUndo(); }
     else if ((e.ctrlKey || e.metaKey) && (k === "y" || (k === "z" && e.shiftKey))) { e.preventDefault(); doRedo(); }
@@ -727,10 +728,13 @@
   })();
 
   const LAB_LEVEL = { sea: 1.161, dot: 1.047, clear: 0.7413, tap: 0.53 };
+  // the player's own sound switch and volume (Settings), on top of the house loudness standard
+  const gainNow = () => VOLUME * (save.vol == null ? 1 : save.vol);
   function sound(kind) {
+    if (save.sound === false) return;
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      if (!out) { out = actx.createGain(); out.gain.value = VOLUME; outChain(actx, out); }
+      if (!out) { out = actx.createGain(); out.gain.value = gainNow(); outChain(actx, out); }
       if (audioStale || actx.state !== "running") hintTap();
       const now = actx.currentTime;
       const note = (f, t, d, type, vol) => {
@@ -776,11 +780,12 @@
     s.buffer = b; s.connect(c.destination); s.start(0);
   }
   function wakeAudio() {
+    if (save.sound === false) return;
     try {
       if (actx && !stuckAudio(actx)) { audioStale = false; return; }
       if (actx) { actx.close().catch(() => {}); }
       actx = new (window.AudioContext || window.webkitAudioContext)();
-      out = actx.createGain(); out.gain.value = VOLUME; outChain(actx, out);
+      out = actx.createGain(); out.gain.value = gainNow(); outChain(actx, out);
       unlockBlip(actx);
       if (actx.state !== "running") actx.resume().catch(() => {});
     } catch (e) { /* no audio */ }
@@ -825,7 +830,37 @@
     $("#how-demo").appendChild(g);
   }
   demo();
-  const howOpen = () => { $("#how").hidden = false; };
+  const howOpen = () => { $("#settings").hidden = true; $("#how").hidden = false; };
+  ["#hf-help", "#play-help", "#set-how"].forEach((s) => $(s).addEventListener("click", howOpen));
+
+  // ---------- settings: sound on/off, volume, rule checks ----------
+  function openSettings() {
+    $("#opt-sound").checked = save.sound !== false;
+    $("#opt-vol").value = Math.round((save.vol == null ? 1 : save.vol) * 100);
+    $("#opt-vol").disabled = save.sound === false;
+    $("#opt-checks").checked = save.checks !== false;
+    $("#settings").hidden = false;
+    $("#set-done").focus();
+  }
+  const closeSettings = () => { $("#settings").hidden = true; };
+  ["#hf-set", "#play-set"].forEach((s) => $(s).addEventListener("click", openSettings));
+  $("#set-done").addEventListener("click", closeSettings);
+  $("#settings").addEventListener("click", (e) => { if (e.target.id === "settings") closeSettings(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (!$("#settings").hidden) closeSettings(); else if (!$("#how").hidden) $("#how").hidden = true;
+  });
+  $("#opt-sound").addEventListener("change", (e) => {
+    save.sound = e.target.checked; persist();
+    $("#opt-vol").disabled = !save.sound;
+    if (!save.sound) { if (actx) actx.suspend().catch(() => {}); }
+    else { if (actx) actx.resume().catch(() => {}); wakeAudio(); sound("sea"); }
+  });
+  $("#opt-vol").addEventListener("input", (e) => { save.vol = e.target.value / 100; if (out) out.gain.value = gainNow(); });
+  $("#opt-vol").addEventListener("change", () => { persist(); sound("sea"); });
+  $("#opt-checks").addEventListener("change", (e) => {
+    if ((save.checks !== false) !== e.target.checked) $("#check-btn").click();
+  });
   $("#how-btn").addEventListener("click", howOpen);
   $("#how-close").addEventListener("click", () => { $("#how").hidden = true; save.seenHow = true; persist(); });
   $("#how").addEventListener("click", (e) => { if (e.target.id === "how") $("#how").hidden = true; });
