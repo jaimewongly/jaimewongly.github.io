@@ -104,7 +104,7 @@ class TraceBoard {
       if (P.length < 2) return;
       let lit = this.powered ? 1 : 0;
       if (pw) {
-        const k = pw.order.indexOf(c), t = (now - pw.t0 - k * 110) / 650;
+        const k = pw.order.indexOf(c), t = (now - pw.t0 - k * (pw.step || 110)) / 650;
         lit = Math.max(0, Math.min(1, t));
         if (t < 1) busy = true;
       }
@@ -128,7 +128,7 @@ class TraceBoard {
         if (t < 1) { sc = 1 + 0.2 * Math.sin(t * Math.PI) * (1 - t * 0.4); busy = true; }
       }
       if (pw && !TraceBoard.reduced) {
-        const k = pw.order.indexOf(c), t = (now - pw.t0 - k * 110 - 650) / 420;
+        const k = pw.order.indexOf(c), t = (now - pw.t0 - k * (pw.step || 110) - 650) / 420;
         if (t > 0 && t < 1) sc *= 1 + 0.22 * Math.sin(t * Math.PI);
         if (t < 1) busy = true;
       }

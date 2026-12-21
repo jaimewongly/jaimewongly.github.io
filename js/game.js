@@ -581,26 +581,24 @@
     }
     board.marks = null;
     persist(); refresh(); renderPickers();
-    // the power switch flips on, a glow runs along every trace in turn, then the friends light up and grin
+    // the power switch flips on and the little power-on tune starts (sound.js, one eighth note = SND.BEAT s).
+    // The glow runs along every trace in turn during the first two bars, the LEDs pop on with the third
+    // bar (D1 on its downbeat, D2 two notes later), and the board flashes on the final chord.
     const order = [...Array(p.K).keys()].sort((a, b) => p.ball[a] - p.ball[b]);
     const card = () => showWin(ms, isBest, prevBest);
+    const B = SND.BEAT * 1000, LEDS = 16 * B, CHORD = 20 * B;
     crew(false, true);
-    if (TraceBoard.reduced) { board.powered = true; board.draw(); crew(true); sound(() => SND.win()); later(400, card); return; }
+    sound(() => SND.win());
+    if (TraceBoard.reduced) { board.powered = true; board.draw(); crew(true); later(CHORD + 600, card); return; }
+    const step = Math.min(200, (LEDS - 250 - 650) / Math.max(1, order.length - 1));
     later(250, () => {
-      board.power = { t0: performance.now(), order };
+      board.power = { t0: performance.now(), order, step };
       board.animate();
-      order.forEach((c, k) => later(k * 110 + 650, () => { board.sparks(p.kit[c], 2, true); sound(() => SND.cheer(k)); }));
+      order.forEach((c, k) => later(k * step + 650, () => board.sparks(p.kit[c], 2, true)));
     });
-    const end = 250 + order.length * 110 + 650;
-    later(end, () => {
-      board.power = null; board.powered = true;
-      if (!TraceBoard.reduced) { board.flashT = performance.now(); board.animate(); } else board.draw();
-      crew(true); sound(() => SND.win());
-    });
-    // the two LEDs pop on, each with its own 'bip-bip', then blink happily (style.css)
-    later(end + 100, () => sound(() => SND.blip(0)));
-    later(end + 450, () => sound(() => SND.blip(1)));
-    later(end + 2300, card);
+    later(LEDS, () => { board.power = null; board.powered = true; board.draw(); crew(true); });
+    later(CHORD, () => { board.flashT = performance.now(); board.animate(); });
+    later(CHORD + 1400, card);
   }
   // the parts along the top of the board: unlit until the power comes on (switchOnly: just the switch flips first)
   let crewOn = false, crewSw = false;

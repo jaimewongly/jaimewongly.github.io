@@ -203,7 +203,7 @@ window.Art = (() => {
     const pins = CREW.map(([kind, label, pp, more], i) => {
       const x0 = gap + i * (PW + gap), px = pp.map((p) => x0 + (p - 6) * k);
       const st = Object.assign({ on: kind === 'switch' ? switchOn : on }, more);
-      parts += `<g class="part part-${kind}" style="--d:${kind === 'led' ? (i === CREW.length - 1 ? 0.45 : 0.1) : 0}s">` + FRIENDS[kind](st).replace('<svg ', `<svg x="${x0.toFixed(1)}" y="${top}" width="${PW}" height="${PH}" overflow="visible" `) + '</g>';
+      parts += `<g class="part part-${kind}" style="--d:${kind === 'led' && i === CREW.length - 1 ? 0.32 : 0}s">` + FRIENDS[kind](st).replace('<svg ', `<svg x="${x0.toFixed(1)}" y="${top}" width="${PW}" height="${PH}" overflow="visible" `) + '</g>';
       const l = Math.min(px[0], x0 + 4) - 5, r = Math.max(px[1], x0 + PW - 4) + 5;
       foot += `<rect x="${l.toFixed(1)}" y="${top + 2}" width="${(r - l).toFixed(1)}" height="${(pinY - top + 4).toFixed(1)}" rx="4" fill="none" stroke="${PCB.silk}" stroke-opacity=".3" stroke-width="1"/>`;
       labels += `<text x="${(x0 + PW / 2).toFixed(1)}" y="${top - 3}" text-anchor="middle" font-size="9" font-weight="600" letter-spacing=".8" fill="${PCB.silk}" fill-opacity=".85" font-family="Fredoka, sans-serif">${label}</text>`;
