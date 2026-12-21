@@ -4,9 +4,9 @@
 // ?dog=sheba&pose=sit|happy|sad&frame=card|boat : one mascot dog on a transparent 512 x 512 page (see dev/export_dogs.py)
 const q = new URLSearchParams(location.search), A = MASCOTS.A;
 const O = "#7a4e32", spec = A[q.get("dog") || "sheba"], pose = q.get("pose") || "sit";
-// worried brows for "sad": inner ends raised, over the dot eyes
+// worried brows for "sad": inner ends raised, just above the tall oval eyes
 const brows = (s) => { const ey = { oscar: 110 }[q.get("dog")] || 113, dx = { oscar: 27 }[q.get("dog")] || 22, col = q.get("dog") === "jessie" ? "#e3a46c" : O;
-  return `<path d="M${100 - dx - 9},${ey - 11} L${100 - dx + 6},${ey - 16} M${100 + dx + 9},${ey - 11} L${100 + dx - 6},${ey - 16}" stroke="${col}" stroke-width="4.4" stroke-linecap="round"/>`; };
+  return `<path d="M${100 - dx - 9},${ey - 17} L${100 - dx + 6},${ey - 22} M${100 + dx + 9},${ey - 17} L${100 + dx - 6},${ey - 22}" stroke="${col}" stroke-width="4.4" stroke-linecap="round"/>`; };
 const s = pose === "sad" ? { ...spec, face: (o) => spec.face(o) + brows() } : spec;
 let svg = MASCOTS.build(s, pose === "happy" ? "tada" : "idle");
 // card: the whole dog, feet near the bottom; boat: head and shoulders, chin at about 62% so the rim (72%) hides the body

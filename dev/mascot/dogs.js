@@ -6,8 +6,9 @@
   const mir = (d) => d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${+(200 - x).toFixed(1)},${y}`);
   const both = (d) => [d, mir(d)];
   const eyes = (o = {}) => { const y = o.ey || 113, dx = o.edx || 22;
-    return `<ellipse cx="${100 - dx}" cy="${y}" rx="5.4" ry="6.2" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y}" rx="5.4" ry="6.2" fill="${O}"/>` +
-      `<circle cx="${100 - dx + 2}" cy="${y - 2.5}" r="1.7" fill="#fff"/><circle cx="${100 + dx + 2}" cy="${y - 2.5}" r="1.7" fill="#fff"/>`; };
+    // house eyes: tall ovals (rx 5.33, ry 10.4) a touch higher than the old dot, with a small highlight up and to the right
+    return `<ellipse cx="${100 - dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/>` +
+      `<circle cx="${100 - dx + 1.82}" cy="${y - 5.68}" r="1.71" fill="#fff"/><circle cx="${100 + dx + 1.82}" cy="${y - 5.68}" r="1.71" fill="#fff"/>`; };
   const cheeks = (y = 132, dx = 40) => `<ellipse cx="${100 - dx}" cy="${y}" rx="11" ry="6.5" fill="#ffb0c0"/><ellipse cx="${100 + dx}" cy="${y}" rx="11" ry="6.5" fill="#ffb0c0"/>`;
   const wMouth = (y = 134, open) => open ? `<path d="M91,${y + 1} Q100,${y + 13} 109,${y + 1} Z" fill="#e8687f" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`
     : `<path d="M91,${y} Q95.5,${y + 5} 100,${y} Q104.5,${y + 5} 109,${y}" fill="none" stroke="${O}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -39,7 +40,7 @@
       neck: `<path d="${mane}" fill="${WH}" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>`,
       headPatch: `<ellipse cx="52" cy="130" rx="26" ry="22" fill="${TAN}"/><ellipse cx="148" cy="130" rx="26" ry="22" fill="${TAN}"/>` +
         `<path d="M97,74 C98,86 96,96 93,104 C84,116 72,124 72,140 C72,158 86,170 100,170 C114,170 128,158 128,140 C128,124 116,116 107,104 C104,96 102,86 103,74 Z" fill="${WH}"/>` +
-        `<ellipse cx="78" cy="98" rx="6" ry="4" fill="${TAN}"/><ellipse cx="122" cy="98" rx="6" ry="4" fill="${TAN}"/>`,
+        `<ellipse cx="78" cy="94" rx="6" ry="4" fill="${TAN}"/><ellipse cx="122" cy="94" rx="6" ry="4" fill="${TAN}"/>`,
       face: (o) => eyes(o) + cheeks(134, 42) + nose(126, 7.5, 5) + wMouth(135, o.open),
     };
   };
@@ -58,8 +59,8 @@
       body: `<rect x="-60" y="-60" width="320" height="380" fill="${WH}"/>`,
       headPatch: `<rect x="0" y="40" width="200" height="140" fill="${DK}"/>` +
         `<ellipse cx="52" cy="134" rx="26" ry="22" fill="${TAN}"/><ellipse cx="148" cy="134" rx="26" ry="22" fill="${TAN}"/>` +
-        `<ellipse cx="78" cy="113" rx="9" ry="9.5" fill="#7d6960"/><ellipse cx="122" cy="113" rx="9" ry="9.5" fill="#7d6960"/>` +
-        `<ellipse cx="80" cy="96" rx="7" ry="4.5" fill="${TAN}"/><ellipse cx="120" cy="96" rx="7" ry="4.5" fill="${TAN}"/>` +
+        `<ellipse cx="78" cy="112" rx="9.5" ry="12" fill="#7d6960"/><ellipse cx="122" cy="112" rx="9.5" ry="12" fill="#7d6960"/>` +
+        `<ellipse cx="80" cy="92" rx="7" ry="4.5" fill="${TAN}"/><ellipse cx="120" cy="92" rx="7" ry="4.5" fill="${TAN}"/>` +
         `<path d="M96,52 C97,70 96,88 93,100 C84,114 72,124 72,140 C72,158 86,170 100,170 C114,170 128,158 128,140 C128,124 116,114 107,100 C104,88 103,70 104,52 Z" fill="${WH}"/>`,
       face: (o) => eyes(o) + cheeks(136, 44) + nose(125, 7, 5) + wMouth(134, o.open),
     };

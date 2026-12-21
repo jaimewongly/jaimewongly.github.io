@@ -175,8 +175,10 @@
   const EYE = "#3b2a22";
   function eyes(lx, rx, y, pose, r = 3.4, col = EYE) {
     if (pose === "happy") return L(`M${lx - 3.4} ${y + 1} Q${lx} ${y - 3} ${lx + 3.4} ${y + 1}`, 2.6, col) + L(`M${rx - 3.4} ${y + 1} Q${rx} ${y - 3} ${rx + 3.4} ${y + 1}`, 2.6, col);
-    let s = dot(lx, y, r, col) + dot(rx, y, r, col) + dot(lx + r * 0.35, y - r * 0.38, r * 0.3, "#fff") + dot(rx + r * 0.35, y - r * 0.38, r * 0.3, "#fff");
-    if (pose === "sad") s += L(`M${lx - 4} ${y - 5} L${lx + 3} ${y - 7}`, 2.2, col) + L(`M${rx + 4} ${y - 5} L${rx - 3} ${y - 7}`, 2.2, col);
+    // house eyes: tall ovals scaled from the old dot (k = r / 6.2), a touch higher, with a small highlight up and to the right
+    const k = r / 6.2, oval = (x) => ell(x, y - k, 5.33 * k, 10.4 * k, col) + dot(x + 1.82 * k, y - 5.68 * k, 1.71 * k, "#fff");
+    let s = oval(lx) + oval(rx);
+    if (pose === "sad") s += L(`M${lx - 4} ${y - 9} L${lx + 3} ${y - 11}`, 2.2, col) + L(`M${rx + 4} ${y - 9} L${rx - 3} ${y - 11}`, 2.2, col);
     return s;
   }
   const nose = (x, y, w = 7, col = "#4a3128") => P(`M${f(x - w / 2)} ${f(y)} C${f(x - w / 2)} ${f(y - w * 0.45)} ${f(x + w / 2)} ${f(y - w * 0.45)} ${f(x + w / 2)} ${f(y)} C${f(x + w * 0.3)} ${f(y + w * 0.42)} ${f(x - w * 0.3)} ${f(y + w * 0.42)} ${f(x - w / 2)} ${f(y)} Z`, col, 1.8);
@@ -222,7 +224,7 @@
         D(`M26 38.5 C33 36 40 38 45 40.5 C47.5 41.5 52.5 41.5 55 40.5 C60 38 67 36 74 38.5 L74 72 L26 72 Z`, TAN) +
         // a soft white wedge between the eyes that widens into the white muzzle and chin
         D(`M49.3 29.5 C49 34 48.3 38 47 42 C45.2 47 44.6 53 45.8 58 C46.8 62 48.2 64.6 50 64.6 C51.8 64.6 53.2 62 54.2 58 C55.4 53 54.8 47 53 42 C51.7 38 51 34 50.7 29.5 Z`, WH) +
-        ell(41.5, 30.5, 2.4, 1.7, TAN) + ell(58.5, 30.5, 2.4, 1.7, TAN));
+        ell(41.5, 28.4, 2.4, 1.7, TAN) + ell(58.5, 28.4, 2.4, 1.7, TAN));
       return svg(shadow + tail.g + bd.g + toes("#cdbfae") + hd.g + eyes(41.5, 58.5, 36.5, pose, 3.3) + cheek(35.5, 45.5, 4.2) + cheek(64.5, 45.5, 4.2) +
         nose(50, 57, 6, "#3b2a22") + wmouth(50, 60.8, 4.6, 2.2), 100, 100, tail.defs + bd.defs + hd.defs); },
 
@@ -239,7 +241,7 @@
       const ears = P(ear, BK) + P(mirror(ear), BK) + D(inner, PK) + D(mirror(inner), PK);
       const hd = blob([`M50 25 C61.5 25 69 33 69 43.5 C69 53 60.5 60 50 60 C39.5 60 31 53 31 43.5 C31 33 38.5 25 50 25 Z`], BK,
         D(`M47.4 25 C47.4 31 46.8 36 46 40 C42.5 42 40 45 40.5 49 C41.5 55 46 58 50 58 C54 58 58.5 55 59.5 49 C60 45 57.5 42 54 40 C53.2 36 52.6 31 52.6 25 Z`, WH) +
-        ell(37.8, 48.5, 3.6, 3.2, TAN, 25) + ell(62.2, 48.5, 3.6, 3.2, TAN, -25) + ell(41, 35.6, 2.4, 1.7, TAN) + ell(59, 35.6, 2.4, 1.7, TAN));
+        ell(37.8, 48.5, 3.6, 3.2, TAN, 25) + ell(62.2, 48.5, 3.6, 3.2, TAN, -25) + ell(41, 33.2, 2.4, 1.7, TAN) + ell(59, 33.2, 2.4, 1.7, TAN));
       return svg(shadow + tail.g + bd.g + toes("#cdbfae") + ears + hd.g + eyes(41, 59, 41.5, pose, 3.5, "#24180f") + cheek(41.5, 52.2, 3) + cheek(58.5, 52.2, 3) +
         nose(50, 51, 5.4, "#3b2a22") + wmouth(50, 54.6, 4.8, 2.2), 100, 100, tail.defs + bd.defs + hd.defs); },
 

@@ -11,7 +11,7 @@ const fish = [["trout", 120, 430, 150], ["bluegill", 860, 455, 120], ["walleye",
 for (const [id, x, y, w] of fish) s += `<image href="${A.fish[id]()}" x="${x}" y="${y}" width="${w}" height="${w / (id === "pike" ? 1.4 : 1)}" opacity=".9"/>`;
 const bw = 470, bx = 365, k = bw / 200, rim = sy - 14 * k, by = rim - 22 * k, ds = 168;
 const dogs = [["sheltie", bx + 40], ["papillon", bx + 150], ["shihpeke", bx + 258]];
-for (const [id, x] of dogs) s += `<image href="../img/dogs/${id}-boat-happy.png?v=3" x="${x}" y="${rim - ds * 0.72}" width="${ds}" height="${ds}"/>`;
+for (const [id, x] of dogs) s += `<image href="../img/dogs/${id}-boat-happy.png?v=4" x="${x}" y="${rim - ds * 0.72}" width="${ds}" height="${ds}"/>`;
 const rx0 = bx + 330, ry0 = rim + 6, tx = bx + bw + 120, ty = 150;
 s += `<path d="M${rx0} ${ry0} L${tx} ${ty}" stroke="${O}" stroke-width="9" stroke-linecap="round"/><path d="M${rx0} ${ry0} L${tx} ${ty}" stroke="#d9a36b" stroke-width="4" stroke-linecap="round"/>`;
 s += `<path d="M${tx} ${ty} Q${tx + 30} ${sy - 30} ${tx + 90} ${sy - 30}" stroke="${O}" stroke-opacity=".7" stroke-width="2" fill="none"/><image href="${A.bobber()}" x="${tx + 76}" y="${sy - 58}" width="30" height="40"/>`;
