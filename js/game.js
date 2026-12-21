@@ -590,7 +590,7 @@
     later(end + 1500, card);
   }
   function showWin(ms, isBest, prevBest) {
-    Art.paintCanvas($('winMochi'), 140, 250, (g) => Art.mochi(g, 'happy'));
+    $('winMochi').innerHTML = MASCOTS.build(MASCOTS.A.mochi, 'tada', { mood: 'happy', vb: '-12 -4 224 256' });
     const where = mode() === 'levels' ? `Level ${S.settings.level + 1} · ` : mode() === 'daily' ? 'Daily puzzle · ' : '';
     $('winInfo').textContent = `${where}${p.n}×${p.n}${mode() === 'endless' ? ' · ' + DIFF_NAME[S.settings.diff] + ' · Endless ' + S.endless[base()] : ''} · ${fmt(ms)}${hints ? ' · ' + hints + (hints === 1 ? ' hint' : ' hints') : ''}`;
     $('winBest').innerHTML = isBest ? HOUSE_ICONS.svg('star') + (prevBest ? ' New best time!' : ' Your first time on this one!') : 'Best ' + fmt(prevBest);
