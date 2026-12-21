@@ -150,7 +150,7 @@ window.SND = (() => {
     //   clack   two little crystal taps, like gems knocking together as they pass
     //   slide   a short glassy glide up with a whisper of shimmer
     //   pop     a round, soft bubble pop
-    swapStyle: "swish",
+    swapStyle: "clack", // Jaime picked "A", Crystal clack (2026-12-20); swish, pop and slide stay as options
     swap(style) {
       const st = style || S.swapStyle;
       if (st === "clack") lab(LEVEL.swap * 0.35, (v) => {
