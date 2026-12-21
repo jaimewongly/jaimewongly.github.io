@@ -22,6 +22,7 @@ class PlayScene extends Phaser.Scene {
   }
 
   create() {
+    if (window.HOUSE_KIT) HOUSE_KIT.showCorner(false);   // the arcade button shows on the title screen only
     setupCamera(this);
     const p = this.p;
     this.R = p.rows.length;

@@ -5,6 +5,7 @@ class SelectScene extends Phaser.Scene {
   restartData() { return { scrollY: this.content ? this.content.y : 0 }; }
 
   create(data) {
+    if (window.HOUSE_KIT) HOUSE_KIT.showCorner(true);   // the arcade button shows on the title screen only
     setupCamera(this);
     const { w, h } = viewSize(this);
     drawBackground(this);
