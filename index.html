@@ -17,11 +17,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/house-frame.css?v=1">
+  <link rel="stylesheet" href="css/house-frame.css?v=2">
   <style>
     /* Carrot Patch: orange title; the bunny sits at the plate's corner, ears twitching (its own motions) */
     .hf { --hf-title: #e9782f; --hf-shadow: #e9d2a8; }
-    @media (max-width: 420px) { .hf-tag { font-size: 11px; } }
+    @media (max-width: 420px) { .hf-tag { font-size: 11px; } .hf { --hf-tag-tight: 9.6px; } }
     .hf .hf-orn.mascot { left: -30px; top: -22px; width: 48px; height: 48px; pointer-events: auto; cursor: pointer; }
   </style>
   <link rel="stylesheet" href="css/style.css?v=20261220hf">
@@ -30,7 +30,7 @@
 <body>
   <div id="app">
     <header class="hf">
-      <div class="hf-side hf-l"><button id="help" class="icon-btn hf-btn" aria-label="How to play">?</button></div>
+      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button id="help" class="icon-btn hf-btn" aria-label="How to play">?</button></div>
       <h1 class="hf-plate"><span class="hf-name">Carrot Patch</span><span class="hf-tag">dig up carrots, don't wake the moles</span><button class="mascot hf-orn" id="bunny" aria-label="Bunny"></button></h1>
       <div class="hf-side hf-r"><button id="sound" class="icon-btn hf-btn" aria-label="Sound on or off"></button></div>
     </header>
@@ -48,7 +48,7 @@
     </div>
 
     <main class="board-wrap" id="wrap">
-      <div class="board" id="board" role="grid" aria-label="Garden"></div>
+      <div class="board" id="board" data-no-tap role="grid" aria-label="Garden"></div>
     </main>
 
     <footer class="controls">
@@ -86,10 +86,11 @@
 
     <div id="confetti" aria-hidden="true"></div>
   </div>
-  <script src="js/house-icons.js?v=1"></script>
+  <script src="js/house-kit.js?v=2"></script>
+  <script src="js/house-icons.js?v=2"></script>
   <script src="js/garden.js?v=20261220"></script>
   <script src="js/mascots.js?v=20261220eyes"></script>
   <script src="js/art.js?v=20261220m"></script>
-  <script src="js/game.js?v=20261220snd"></script>
+  <script src="js/game.js?v=20261220tap"></script>
 </body>
 </html>

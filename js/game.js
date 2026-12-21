@@ -191,7 +191,7 @@
   // Jaime's Sound Lab picks. LEVEL matches each to the loudness of the beep it replaced (loudest
   // 100 ms, ear-weighted, measured through this game's output chain).
   const { N, INST } = LAB;
-  const LEVEL = { dig: 0.4814, sign: 0.3055, unsign: 0.7328, lose: 0.6998, win: 0.3467, stretch: 0.6095, snore: 0.7413, wiggle: 0.2884, peek: 0.7674 };
+  const LEVEL = { dig: 0.4814, sign: 0.3055, unsign: 0.7328, lose: 0.6998, win: 0.3467, stretch: 0.6095, snore: 0.7413, wiggle: 0.2884, peek: 0.7674, tap: 0.32 };
   function lab(fn, level) {
     if (save.muted) return;
     try {
@@ -230,7 +230,11 @@
       v.tone({ at: 0.25, f: N.E6, dur: 0.1, vol: 0.05, type: "triangle", lp: 2500, attack: 0.01 });
       v.tone({ at: 0.36, f: N.C6, dur: 0.16, vol: 0.05, type: "triangle", lp: 2500, attack: 0.01 });
     }, LEVEL.peek),
+    // a button with no sound of its own: the house Soft Tick, a tiny wooden tick
+    tap: () => lab((v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: "triangle", lp: 3200, attack: 0.002 }), LEVEL.tap),
   };
+  // the house soft tap for buttons that make no sound of their own (house-kit.js)
+  if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => sfx.tap());
 
   // ---------- state ----------
   let st = null, timerId = 0;
