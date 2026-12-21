@@ -1,6 +1,6 @@
-# Balance
+# Wobble Rock
 
-A cozy physics game from Jaime's Cozy Arcade. Drag plain wooden blocks onto a stone in the water and stack them so nothing falls in before the count ends.
+A cozy physics game from Jaime's Cozy Arcade. Drag wooden blocks and rocking half circles onto a stone in a zen garden pond and stack them so nothing falls in. (It was called Balance; the repo and address keep that name.)
 
 Play it at https://jaimewongly.github.io/balance/
 

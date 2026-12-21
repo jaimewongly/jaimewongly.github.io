@@ -1,4 +1,4 @@
-// Balance: drag wooden blocks onto a stone over the water. Matter.js does the physics; we draw everything.
+// Wobble Rock (the repo and URL keep the old name, balance): drag wooden blocks onto a stone over the water. Matter.js does the physics; we draw everything.
 (() => {
   "use strict";
   const { Engine, Bodies, Body, Composite, Query, Events } = Matter;

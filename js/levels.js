@@ -1,4 +1,4 @@
-// Balance levels. Everything about a level is data, so a world or chapter can add its own twist later.
+// Wobble Rock levels. Everything about a level is data, so a world or chapter can add its own twist later.
 // The world is 600 wide; the water's surface is at y = 660 (y grows downwards).
 //   platform: a list of stone pieces, each a rect {x, y, w, h} (centre and size) or a convex poly {pts}
 //   blocks:   the wooden pieces in the tray, by kind (see SHAPES in art.js), with optional twists:

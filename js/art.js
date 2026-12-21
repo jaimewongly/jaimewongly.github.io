@@ -1,8 +1,8 @@
-// Balance art: every picture is drawn here (canvas for the scene, SVG for the tray), so a new theme
+// Wobble Rock art: every picture is drawn here (canvas for the scene, SVG for the tray), so a new theme
 // drops in by replacing this one file. PLACEHOLDER ART: flat fills, the house brown outline, plain wood.
 window.ART = (() => {
   "use strict";
-  const NAME = "Balance";                         // the game's display name, used everywhere
+  const NAME = "Wobble Rock";                       // the game's display name, used everywhere
   const TAG = "a block balancing game";
   const O = "#7a4e32";
   const WOOD = ["#f2c88e", "#eab878", "#f6d7a4", "#e7bf86"];
