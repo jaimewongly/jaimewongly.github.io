@@ -104,8 +104,9 @@
     side = homeRow && m.width / m.height > 3;
     document.documentElement.classList.toggle('home-side', side);
     // narrow screens (phones, Split View) spend less on gaps so the cards themselves get the room
-    const tight = m.width < 560, gr = tight ? 0.05 : 0.09;
-    const pad = tight ? 5 : Math.max(8, Math.min(16, m.width * 0.014));
+    // (2026-12-20: slimmer gaps and edges on tablets too, so the cards get every pixel the ten columns allow)
+    const tight = m.width < 560, gr = tight ? 0.05 : 0.045;
+    const pad = tight ? 5 : Math.max(6, Math.min(14, m.width * 0.009));
     // the classic home row (round 2 option): the eight finished-run spots and the stock sit inside the table, along the bottom
     const rowH = homeRow && !side ? 0.7 * 1.4 + 0.18 : 0, sideW = side ? 3 * 0.7 + 0.1 + 2 * 0.2 + 0.3 : 0;
     cw = Math.min((m.width - 2 * pad) / (10 + 9 * gr + 0.05 + sideW), 116, (m.height - 2 * pad) / (3.4 + rowH));
@@ -134,7 +135,8 @@
   // how far apart cards sit in a column: face-down close, face-up far enough to show the corner, squeezed to fit
   function steps(col) {
     const nd = col.filter((c) => !c.up).length, nu = col.length - nd;
-    let d = cw * 0.15, u = cw * 0.42;
+    // a generous peek so the backs show and a deep fan so each face shows more; both squeeze to fit long columns
+    let d = cw * 0.24, u = cw * 0.5;
     const room = H - top0 - 8 - cw * 1.4;
     if (nd * d + Math.max(0, nu - 1) * u > room) {
       u = Math.max(cw * 0.2, (room - nd * d) / Math.max(1, nu - 1));

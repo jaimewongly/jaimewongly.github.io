@@ -1,4 +1,4 @@
-/* Spider Solitaire: a cozy card table under a lavender evening sky, with soft webs in the corners. */
+/* Spider Solitaire: a cozy card table, with soft flower sprigs in the top corners (no webs: Jaime, 2026-12-20). */
 :root {
   --text: #5a3a26;
   --muted: #8a7463;
@@ -23,7 +23,7 @@
 html, body { margin: 0; height: 100%; }
 body {
   font-family: var(--font); color: var(--text); overflow: hidden;
-  background: url("../img/webs.svg?v=1") top center / max(1100px, 100vw) auto no-repeat, linear-gradient(var(--bg1), var(--bg2) 60%, var(--bg3));
+  background: url("../img/sprigs.svg?v=1") top center / max(1100px, 100vw) auto no-repeat, linear-gradient(var(--bg1), var(--bg2) 60%, var(--bg3));
   background-color: var(--page);
   -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
 }
@@ -69,8 +69,8 @@ button:disabled { opacity: .45; cursor: default; transform: none; }
 .seg button[aria-pressed="true"] { background: var(--accent); box-shadow: inset 0 0 0 2px var(--outline); }
 .seg button[aria-pressed="true"] small { color: var(--text); }
 
-.status { width: 100%; max-width: 1100px; display: flex; gap: 14px; align-items: baseline; font-size: 14px; color: var(--muted); padding: 2px 6px 4px; }
-.status b { font-size: 18px; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.status { width: 100%; max-width: 1100px; display: flex; gap: 18px; align-items: baseline; font-size: 16px; color: var(--muted); padding: 2px 6px 4px; }
+.status b { font-size: 22px; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 .status .timer[hidden] { display: none; }
 .status .right { margin-left: auto; }
 
@@ -84,6 +84,7 @@ button:disabled { opacity: .45; cursor: default; transform: none; }
 .card { position: absolute; left: 0; top: 0; width: var(--cw); height: calc(var(--cw) * 1.4); will-change: transform;
   transition: transform .26s cubic-bezier(.25, .8, .3, 1); cursor: pointer; -webkit-touch-callout: none; }
 .card svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.card svg svg { overflow: hidden; }   /* a back's pattern stays inside its border (it was spilling onto the felt) */
 .card.lift { filter: drop-shadow(0 6px 0 rgba(122, 78, 50, .22)); }
 .card.drag { transition: none; }
 .card.hint svg .hintring, .card.hint::after { }
@@ -108,7 +109,7 @@ button:disabled { opacity: .45; cursor: default; transform: none; }
   border: 2px solid var(--outline); font-size: 13px; font-weight: 700; display: grid; place-items: center; z-index: 30; }
 .stock.hint .mini:last-of-type::after { content: ""; position: absolute; inset: -3px; border: 3px solid #f2a93a; border-radius: 8px; animation: ring .7s ease-in-out 3; }
 
-.tip { margin: 4px 0 0; min-height: 2.5em; max-width: 560px; text-align: center; font-size: 14px; line-height: 1.3; color: var(--muted); }
+.tip { margin: 4px 0 0; min-height: 2.5em; max-width: 620px; text-align: center; font-size: 16.5px; line-height: 1.3; text-wrap: balance; color: var(--muted); }
 .tip.warn { color: #b8405a; font-weight: 600; }
 .tip.help { color: #8a5a10; font-weight: 600; }
 
@@ -166,9 +167,9 @@ button:disabled { opacity: .45; cursor: default; transform: none; }
   .tools { gap: 4px; flex-wrap: nowrap; }
   .tools button { padding: 6px 8px; font-size: 13.5px; white-space: nowrap; min-height: 44px; }
   .pm-card .nm { font-size: 15px; }
-  .status { gap: 10px; font-size: 13px; }
-  .status b { font-size: 16px; }
-  .tip { font-size: 13px; }
+  .status { gap: 12px; font-size: 14px; }
+  .status b { font-size: 18px; }
+  .tip { font-size: 14.5px; }
 }
 @media (max-height: 560px) {   /* phones held sideways: tuck the picker into one tight row */
   .pickers { flex-direction: row; max-width: none; }
@@ -201,13 +202,13 @@ html.pal-cream { --page: #f7efe2; --bg1: #f6eadb; --bg2: #faf3e8; --bg3: #fcf8f1
   --mat: #f0cfa6; --mat-line: #dcae7a; --mat-shadow: #d9b48b; --slot: #c8955e; }
 html.pal-sky { --page: #e4eef8; --bg1: #dbe8f6; --bg2: #ebf2fa; --bg3: #f4f8fc; --title: #4a76b8; --shadow: #cfdcec; --soft: #d2e0f0; --soft2: #b5cbe6; --lav: #4a76b8;
   --mat: #bcd9ef; --mat-line: #97c0e0; --mat-shadow: #9cbfdc; --slot: #7aa9d2; }
-html.pal-felt body, html.pal-cream body, html.pal-sky body { background-image: url("../img/webs.svg?v=1"), linear-gradient(var(--bg1), var(--bg2) 60%, var(--bg3)); }
+html.pal-felt body, html.pal-cream body, html.pal-sky body { background-image: url("../img/sprigs.svg?v=1"), linear-gradient(var(--bg1), var(--bg2) 60%, var(--bg3)); }
 
 /* ---------- the classic home row (round 2 option): finished runs bottom-left, stock bottom-right, inside the table ---------- */
 .home-row .mat .pile { position: absolute; z-index: 3; }
 .home-row .pile .empty.spot { border: 2px dashed var(--slot); background: rgba(255, 255, 255, .35); }
 .home-row .pile .empty.spot::after { content: ""; position: absolute; inset: 22% 18%; opacity: .55;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 34'%3E%3Cpath d='M12 4 C10 10 6 12 3 13 M12 4 C14 10 18 12 21 13 M12 4 V30 M3 13 C8 15 16 15 21 13 M5 22 C9 24 15 24 19 22 M3 13 C4 17 4 19 5 22 M21 13 C20 17 20 19 19 22' fill='none' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 17 L3 7.5 L8.2 11.5 L12 5 L15.8 11.5 L21 7.5 L20 17 Z M4.5 20 H19.5' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
 .home-row .foot { justify-content: center; }
 /* home row: JS sets --pw so the spots match the size a finished run flies in at */
 .home-row .mat .pile { --pw: var(--pw-js, 40px); }
