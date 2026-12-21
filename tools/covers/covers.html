@@ -7,6 +7,8 @@ svg.layer{position:absolute;left:0;top:0;width:480px;height:480px;overflow:visib
 img.fr{position:absolute;display:block}
 .clip{position:absolute;overflow:hidden}
 .clip img{position:absolute;display:block}
+img.board{position:absolute;display:block;border:3px solid #7a4e32;border-radius:14px;box-shadow:0 5px 0 #7a4e32;background:#fff}
+.art{position:absolute}.art svg{display:block;width:100%;height:100%;overflow:visible}
 </style></head><body>
 <div id="scene"></div>
 <script>
@@ -28,7 +30,7 @@ function wall(c, dots = "rgba(255,255,255,.55)") {
 }
 const num = (x, y, n, fill = O, size = 34) => `<text x="${x}" y="${y}" font-family="Fredoka" font-weight="600" font-size="${size}" fill="${fill}" text-anchor="middle" dominant-baseline="central">${n}</text>`;
 
-if (C === "teacup-cryptics") {
+if (C === "teacup-cryptics-v1") {
   wall("#ffe3cc");
   // a crossword corner, gently tilted, on the right
   const cells = ["TEA#.", ".#.#.", "#CUP.", ".#..#", "..#.."];
@@ -60,7 +62,7 @@ if (C === "teacup-cryptics") {
   }
 }
 
-if (C === "slitherlink") {
+if (C === "slitherlink-v1") {
   wall("#c9ecdf");
   const loop = "M110 150 H370 Q420 150 420 200 V310 Q420 360 370 360 H110 Q60 360 60 310 V200 Q60 150 110 150 Z";
   svg(`<path d="${loop}" fill="#e9f7ef"/>
@@ -83,7 +85,7 @@ if (C === "slitherlink") {
     <g fill="#fff" ${S} stroke-width="3.5"><circle cx="-100" cy="-14" r="13"/><circle cx="-84" cy="-34" r="10"/><circle cx="-62" cy="-48" r="7"/></g>`));
 }
 
-if (C === "little-lagoons") {
+if (C === "little-lagoons-v1") {
   wall("#bfe8e2");
   svg(`<rect x="0" y="150" width="480" height="330" fill="#7fd0cf"/>
     <path d="M0 150 q30 -12 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0" fill="#7fd0cf" ${S}/>
@@ -119,4 +121,103 @@ if (C === "carrot-patch") {
     friend("carrot-patch", 22, 190, 160);
   }
 }
+</script>
+<script>
+// Round 2 (Jaime, 2026-12-21): a cover shows the REAL game board, with the friend or the game's own hero overlaid as the charm.
+(async () => {
+const CODE = "file:///C:/Users/justi/code/";
+const load = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+const board = (id, x, y, w, rot = 0) => add(`<img class="board" src="boards/${id}.png" style="left:${x}px;top:${y}px;width:${w}px;transform:rotate(${rot}deg)">`);
+const art = (svgStr, x, y, w, h, extra = "") => add(`<div class="art" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${extra}">${svgStr}</div>`);
+const band = (y, fill, extra = "") => svg(`<rect x="-400" y="${y}" width="1280" height="${480 - y + 10}" fill="${fill}"/><path d="M-400 ${y} H880" ${S}/>${extra}`);
+
+if (C === "teacup-cryptics") {
+  await load(CODE + "cryptic-crosswords/js/art.js");
+  wall("#ffe3cc");
+  board("teacup-cryptics", 52, 22, 400, -3);
+  band(424, "#ffd3dd", `<g stroke="#ffffff" stroke-width="5" opacity=".55">${Array.from({ length: 34 }, (_, i) => `<path d="M${-400 + i * 40} 424 V490"/>`).join("")}</g>`);
+  // the matching teacups (from the game), and Rosie sitting nicely beside them
+  const cups = FRIENDS ? [[236, 381, 64], [312, 381, 64]] : [[176, 381, 64], [252, 381, 64]];   // native size: the same scale as Rosie, so every line weight matches
+  for (const [x, y, w] of cups) art(`<svg viewBox="-30 -30 60 60">${ART.cupInner(true)}</svg>`, x, y, w, w);
+  if (FRIENDS) art(ART.owl("idle"), 4, 214, 214, 268);
+}
+
+if (C === "slitherlink") {
+  wall("#c9ecdf");
+  board("slitherlink", 96, 8, 300, 2);
+  // a straight run of wooden track along the bottom, and the train on it, big
+  band(452, "#e9f7ef", `<g>${Array.from({ length: 34 }, (_, i) => `<rect x="${-400 + i * 40}" y="452" width="14" height="22" fill="#b98b62" ${S} stroke-width="2.5"/>`).join("")}</g><path d="M-400 458 H880 M-400 468 H880" stroke="${O}" stroke-width="6"/><path d="M-400 458 H880 M-400 468 H880" stroke="#c9c2d6" stroke-width="2.5"/>`);
+  const T = (inner) => `<g transform="translate(262 280) scale(1.6)">${inner}</g>`;
+  svg(T(`<rect x="-6" y="0" width="118" height="70" rx="8" fill="#7fb8e8" ${S} stroke-width="3"/><rect x="8" y="12" width="88" height="44" rx="6" fill="#dff1ff" ${S} stroke-width="3"/><rect x="-16" y="-10" width="138" height="18" rx="7" fill="#ef6b6b" ${S} stroke-width="3"/>`));
+  friendCut("slitherlink", 255, 164, 178, 192);
+  svg(T(`<rect x="-6" y="48" width="118" height="48" rx="6" fill="#7fb8e8" ${S} stroke-width="3"/>
+    <path d="M-120 64 H-6 V96 H-120 Q-136 96 -136 80 Q-136 64 -120 64 Z" fill="#ef6b6b" ${S} stroke-width="3"/>
+    <rect x="-118" y="40" width="96" height="28" rx="10" fill="#ef6b6b" ${S} stroke-width="3"/>
+    <rect x="-108" y="12" width="22" height="30" rx="4" fill="#5c6f86" ${S} stroke-width="3"/><path d="M-114 12 h34" ${S} stroke-width="3"/>
+    <circle cx="-132" cy="80" r="7" fill="#ffe08a" ${S} stroke-width="3"/>
+    ${[-96, -46, 30, 84].map((x) => `<circle cx="${x}" cy="102" r="17" fill="#5c6f86" ${S} stroke-width="3"/><circle cx="${x}" cy="102" r="6" fill="#ffe08a" ${S} stroke-width="2"/>`).join("")}
+    <path d="M-96 102 H84" ${S} stroke-width="4"/>
+    <g fill="#fff" ${S} stroke-width="2.6"><circle cx="-100" cy="-12" r="12"/><circle cx="-112" cy="-34" r="9"/><circle cx="-128" cy="-50" r="6"/></g>`));
+}
+
+if (C === "little-lagoons") {
+  wall("#bfe8e2");
+  board("little-lagoons", 132, 14, 330, 2);
+  band(398, "#7fd0cf", `<g fill="none" stroke="#e9fbf8" stroke-width="4" stroke-linecap="round"><path d="M250 436 q14 -8 28 0"/><path d="M380 450 q14 -8 28 0"/><path d="M200 462 q14 -8 28 0"/></g>
+    <g transform="translate(420 420)"><ellipse cx="0" cy="0" rx="30" ry="10" fill="#9fd48a" ${S}/><path d="M0 0 L18 -5" ${S}/><circle cx="-8" cy="-10" r="8" fill="#ffd6e2" ${S} stroke-width="2.5"/></g>`);
+  if (FRIENDS) {
+    friendCut("little-lagoons", 14, 228, 176, 180);
+    svg(`<path d="M10 408 q10 -10 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="#7fd0cf" ${S}/><path d="M8 410 H192 V440 H8 Z" fill="#7fd0cf"/>
+      <g fill="none" stroke="#e9fbf8" stroke-width="4" stroke-linecap="round"><path d="M14 428 q88 14 176 0"/></g>`);
+  }
+}
+
+if (C === "fours-company") {
+  wall("#e6d8f6");
+  board("fours-company", 20, 24, 440, -2);
+  if (FRIENDS) friend("yarn-paws", 18, 272, 160);
+}
+
+if (C === "toy-box") {
+  await load(CODE + "toy-box/js/art.js");
+  wall("#33503b", "rgba(255,214,140,.18)");
+  board("toy-box", 16, 12, 312, -2);
+  // two torches, and the fierce little mask itself, big, leaping out of the box's gap
+  const torch = (x, y) => `<g transform="translate(${x} ${y})"><rect x="-6" y="0" width="12" height="86" rx="4" fill="#9a6a3c" ${S}/><path d="M-13 0 H13 L9 -10 H-9 Z" fill="#6b4527" ${S}/>
+    <path d="M0 -58 C14 -40 18 -22 0 -12 C-18 -22 -14 -40 0 -58 Z" fill="#ff9a4a" ${S}/><path d="M0 -40 C7 -30 8 -20 0 -16 C-8 -20 -7 -30 0 -40 Z" fill="#ffe08a"/></g>`;
+  band(440, "#4a3424");
+  svg(torch(380, 352) + torch(446, 340));
+  art(ART.ornament(), Number(Q.get("mx") || 150), Number(Q.get("my") || 226), 236, 236, "transform:rotate(-8deg)");   // the tall title mask
+}
+
+if (C === "masyu") {
+  await load(CODE + "masyu/js/art.js");
+  wall("#e6dcf5");
+  board("masyu", 140, 14, 322, 2);
+  art(`<svg viewBox="-34 -24 68 48">${ART.blimp(1)}</svg>`, -6, 278, 300, 212, "transform:rotate(-8deg)");
+}
+
+if (C === "chess-pals") {
+  await load(CODE + "chess-pals/js/art.js");
+  wall("#e8f3dc");
+  board("chess-pals", 150, 10, 318, 2);
+  band(430, "#d9b48c");
+  art(Art.pal("lion", "idle"), 4, 196, 196, 284);   // just the lion (Jaime)
+}
+if (C === "picross") {
+  // graph paper (the game's default background)
+  document.body.style.background = "#f2e4cf";
+  document.body.style.backgroundImage = "linear-gradient(#dcc3a2 1.5px, transparent 1.5px), linear-gradient(90deg, #dcc3a2 1.5px, transparent 1.5px), linear-gradient(#e6d3b9 1px, transparent 1px), linear-gradient(90deg, #e6d3b9 1px, transparent 1px)";
+  document.body.style.backgroundSize = "90px 90px, 90px 90px, 18px 18px, 18px 18px";
+  add(`<img class="board" src="boards/picross.png" style="left:136px;top:14px;width:330px;transform:rotate(2deg);background:#fffaf3;box-shadow:0 5px 0 #e3cdb4;border-width:2.5px">`);
+  // Ember the Fuzzball, flat pixel art with no outline (as in the game), big over the board's corner
+  const rows = ["Y........Y", ".YR.RR.RY.", ".RRRRRRRR.", "RRWWRRWWRR", "RRWKRRWKRR", "RPRRRRRRPR", "RRMRRRRMRR", "RRRMMMMRRR", ".RRRRRRRR.", ".RR....RR."];
+  const pal = { Y: "#ffd166", R: "#e63946", W: "#ffffff", K: "#2b2d42", P: "#ff8fab", M: "#7a1020" };
+  const px = Number(Q.get("px") || 19), ex = Number(Q.get("ex") || 20), ey = Number(Q.get("ey") || 252);
+  let g = `<ellipse cx="${ex + 5 * px}" cy="${ey + 10 * px + 8}" rx="${4.2 * px}" ry="${0.55 * px}" fill="#dcc3a2"/>`;
+  rows.forEach((row, r) => [...row].forEach((ch, c) => { if (pal[ch]) g += `<rect x="${ex + c * px}" y="${ey + r * px}" width="${px + 0.5}" height="${px + 0.5}" fill="${pal[ch]}"/>`; }));
+  svg(`<g shape-rendering="crispEdges">${g}</g>`);
+}
+document.title = "ready";
+})();
 </script></body></html>

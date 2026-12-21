@@ -176,7 +176,35 @@ def mix(a, b, t):
     return tuple(round(a[i] * (1 - t) + b[i] * t) for i in range(3))
 
 
-def framed(src, box, color, W, H, mascot=None):
+# Boxes cropped tight inside the game's own board outline, with no pad, so no game wallpaper shows between
+# the board and the tile frame (Jaime, 2026-12-21). The tile frame stands in for the board's own outline.
+TIGHT = {
+    "hamster-tubes":         (428, 267, 772, 611),
+    "yarn-paws":             (543, 143, 1102, 712),
+    "toy-box":               (441, 268, 761, 588),
+    "masyu":                 (428, 305, 773, 648),
+    "double-bubble":         (299, 62, 894, 660),
+    "patchwork-sums":        (145, 69, 738, 654),
+    "sock-drawer":           (128, 131, 685, 688),
+    "little-constellations": (384, 228, 840, 664),
+    "noon-and-moon":         (456, 322, 744, 610),
+    "lantern-festival":      (435, 331, 770, 656),
+    "galaxies":              (450, 311, 751, 612),
+    "snowfall-stars":        (432, 364, 768, 698),
+    "sunny-stacks":          (207, 191, 671, 656),
+    "cake-stacks":           (464, 286, 738, 557),
+    "teacup-cryptics":       (173, 187, 600, 607),
+    "parcel-post":           (520, 90, 1041, 622),
+    "sparkle-swap":          (481, 110, 1061, 690),
+    "circuit-trace":         (642, 184, 998, 640),
+    "picross":               (381, 154, 818, 548),     # refreshed capture (graph paper look, 2026-12-21)
+    "chess-pals":            (187, 150, 691, 654),
+}
+# Not tight: Fish Tanks and Big Top Meadow keep clue numbers outside the board; Spider Solitaire, Tile Garden and
+# Four's Company have no board frame; Beep Beep Crossing waits on new game colours.
+
+
+def framed(src, box, color, W, H, mascot=None, pad=10):
     S = 3                                    # draw at 3x, then shrink, for smooth edges
     w, h = W * S, H * S
     bg = mix(hexrgb(color), (255, 255, 255), 0.45)
@@ -189,7 +217,6 @@ def framed(src, box, color, W, H, mascot=None):
             d.ellipse((xx - r, yy - r, xx + r, yy + r), fill=dot)
 
     x0, y0, x1, y1 = box
-    pad = 10
     sub = src.crop((max(0, x0 - pad), max(0, y0 - pad), min(src.width, x1 + pad), min(src.height, y1 + pad)))
     mas, maxw = None, w * SCREEN_W
     if mascot:      # sized first, by its head: every mascot's head is HEAD_H of the card height
@@ -237,7 +264,7 @@ def build():
         # arcade tiles are square, just the game and a little of its colour round it (Jaime, 2026-12-21);
         # portfolio cards: the same wide frame, also without mascots, so every card matches (Jaime, 2026-12-21)
         for W, H, tag, mas in ((480, 480, "tile", None), (800, 480, "card", None)):
-            framed(src, box, COLOR[gid], W, H, mas).save(
+            framed(src, TIGHT.get(gid, box), COLOR[gid], W, H, mas, pad=0 if gid in TIGHT else 10).save(
                 out / f"{gid}-{tag}.jpg", quality=86, optimize=True, progressive=True)
     print("built", len(SUBJECT), "games into", out)
 
