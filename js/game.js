@@ -202,7 +202,7 @@
   function showPicker() {
     if (M) persist();
     M = null; timerStart = 0;
-    $("play").hidden = true; $("picker").hidden = false; $("backBtn").hidden = true; $("helpBtn").hidden = false;
+    $("play").hidden = true; $("picker").hidden = false; $("backBtn").hidden = true; $("helpBtn").hidden = false; $("arcadeBtn").hidden = false;
     document.body.classList.remove("playing");
     drawPicker();
     window.scrollTo(0, 0);
@@ -235,7 +235,7 @@
     S = getState(M.raw.id);
     S.L = S.L || {}; S.rv = S.rv || []; S.w = S.w || [];
     for (const k in hintLevel) delete hintLevel[k];
-    $("picker").hidden = true; $("play").hidden = false; $("backBtn").hidden = false; $("helpBtn").hidden = true;
+    $("picker").hidden = true; $("play").hidden = false; $("backBtn").hidden = false; $("helpBtn").hidden = true; $("arcadeBtn").hidden = true;
     document.body.classList.add("playing");
     buildGrid(); buildLists();
     // start at the first unsolved clue
