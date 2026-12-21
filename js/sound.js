@@ -198,7 +198,7 @@ window.Sound = (function () {
   // plays a Sound Lab recipe through the master volume; LEVEL matches each one to the loudness of
   // the sound it replaced (loudest 100 ms, ear-weighted, measured through this game's output chain);
   // erase is the exception: Jaime wanted it louder, so it sits with the other games' small taps (about -40)
-  const LEVEL = { erase: 0.4, bad: 0.5559, cage: 0.7244, stitch: 0.3388, win: 0.4677 };
+  const LEVEL = { erase: 0.4, bad: 0.5559, cage: 0.7244, stitch: 0.3388, win: 0.4677, tap: 0.4 };
   function lab(fn, level) { const c = ac(); LAB.play(c, master, fn, level); }
 
   function play(name) {
@@ -214,6 +214,10 @@ window.Sound = (function () {
         // pencil tap: barely there
         hush(0, 0.018, 0.022, "bandpass", 2300 * jitter(0.08), 1.5);
         tone(420 * jitter(0.06), 0, 0.03, 0.025, 0.8);
+      }
+      else if (name === "tap") {
+        // a button with no sound of its own: the house Soft Tick, a tiny wooden tick
+        lab((v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: "triangle", lp: 3200, attack: 0.002 }), LEVEL.tap);
       }
       else if (name === "erase") {
         // a little puff of air (house sound: Puff), with a touch of random pitch like the other taps
