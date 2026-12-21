@@ -4,7 +4,8 @@
  * "arcade.favs" (hearted games). */
 (function () {
   "use strict";
-  const GAMES = window.ARCADE_GAMES, ART = window.ARCADE_ART, IC = window.ARCADE_ICON, ICSTAT = window.ARCADE_ICON_STAT;
+  const HIDDEN = window.ARCADE_HIDDEN || [];
+  const GAMES = window.ARCADE_GAMES.filter((g) => !HIDDEN.includes(g.id)), ART = window.ARCADE_ART, IC = window.ARCADE_ICON, ICSTAT = window.ARCADE_ICON_STAT;
   const $ = (id) => document.getElementById(id);
   const FILTER_KEY = "arcade.filter", PLAYED_KEY = "arcade.played", FAV_KEY = "arcade.favs";
   const FILTERS = [
@@ -13,7 +14,7 @@
     { id: "action", label: "Action" },
     { id: "cozy", label: "Cozy" },
     { id: "new", label: `${IC.sparkle}Not played<span class="wide"> yet</span>` },
-    { id: "favs", label: `${IC.heartOn}Fav<span class="wide">ourite</span>s` },
+    { id: "favs", label: `${IC.heartOn}Favourites` },
   ];
 
   // ---------- safe, read-only storage helpers handed to each game's read() ----------

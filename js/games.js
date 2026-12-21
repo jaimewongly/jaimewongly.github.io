@@ -12,6 +12,11 @@
  *          `s` is a small safe helper from arcade.js: s.json(key), s.num(key), s.keys(prefix),
  *          s.time(seconds), s.vals(obj), s.size(obj). Every key may be missing; the helpers return null/0/[].
  */
+// HIDDEN: games taken off the arcade (Jaime's pick, 2026-12-20). They keep their entries, tiles and card-kit
+// lines below; delete an id here to bring that game back. Hidden games get no tile, no chip count, no search
+// result and no offline pre-load.
+window.ARCADE_HIDDEN = ["flying-pig-racers", "lets-go-fishing", "moss-and-pip", "sunny-slice"];
+
 window.ARCADE_ORDER = [
   "sock-drawer",
   "parcel-post",
@@ -79,7 +84,7 @@ window.ARCADE_GAMES = [
     blurb: "Swipe across letter tiles to find words.", color: "#bfe5cb", tags: ["puzzle", "action"],
     read(s) {
       const best = Math.max(0, ...s.vals(s.json("wordgrid.best.v1")));
-      return { stats: [best && `Best ${best} pts`] };
+      return { stats: [best && `Best ${best.toLocaleString()} points`] };
     },
   },
   {
