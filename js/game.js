@@ -701,7 +701,7 @@
     return { play, N, INST };
   })();
 
-  const LAB_LEVEL = { sea: 1.161, dot: 1.047, clear: 0.7413 };
+  const LAB_LEVEL = { sea: 1.161, dot: 1.047, clear: 0.7413, tap: 0.53 };
   function sound(kind) {
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
@@ -728,9 +728,13 @@
       }, LAB_LEVEL.dot);
       // clear: a little puff of air (house sound: Puff)
       else if (kind === EMPTY) LAB.play(actx, out, (v) => v.noise({ filter: "lowpass", f: 2400, to: 900, dur: 0.1, vol: 0.12, attack: 0.02 }), LAB_LEVEL.clear);
+      // a button with no sound of its own: the house Soft Tick, a tiny wooden tick
+      else if (kind === "tap") LAB.play(actx, out, (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: "triangle", lp: 3200, attack: 0.002 }), LAB_LEVEL.tap);
       else if (kind === "win") [523, 659, 784, 1047, 784, 1047].forEach((f, n) => note(f, n * 0.11, 0.3, "triangle", 0.1));
     } catch (e) { /* no audio, no problem */ }
   }
+  // the house soft tap for buttons that make no sound of their own (house-kit.js)
+  if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => sound("tap"));
 
   // Phones pause audio when you leave the page, and iPhones sometimes leave it "running" but silent.
   // Audio may only (re)start inside a real tap or key press (touchend, click, keydown; pointerdown

@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/house-frame.css?v=1">
+  <link rel="stylesheet" href="css/house-frame.css?v=2">
   <style>
     /* Little Lagoons: sea-blue title; the crab at the plate's corner waves its claws (its own motion) */
     .hf { --hf-title: #2f8fa8; --hf-shadow: #bfe3ec; margin-bottom: 10px; }
@@ -33,7 +33,7 @@
     <!-- Home / level picker -->
     <section id="home" class="screen active">
       <header class="hf">
-        <div class="hf-side hf-l"><span class="hf-gap" aria-hidden="true"></span></div>
+        <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a></div>
         <h1 class="hf-plate"><span class="hf-name">Little Lagoons</span><span class="hf-tag">an islands &amp; pools puzzle</span><span class="hf-orn" aria-hidden="true"><span class="mascot" id="home-mascot"></span></span></h1>
         <div class="hf-side hf-r"><span class="hf-gap" aria-hidden="true"></span></div>
       </header>
@@ -123,11 +123,12 @@
     </div>
   </div>
 
-  <script src="js/house-icons.js?v=1"></script>
+  <script src="js/house-kit.js?v=2" data-wake-hint="off"></script>
+  <script src="js/house-icons.js?v=2"></script>
   <script src="js/horizon.js?v=20261222"></script>
   <script src="js/puzzles.js?v=20261222"></script>
   <script src="js/gen.js?v=20261222"></script>
   <script src="js/art.js?v=20261222"></script>
-  <script src="js/game.js?v=20261220hf"></script>
+  <script src="js/game.js?v=20261220tap"></script>
 </body>
 </html>
