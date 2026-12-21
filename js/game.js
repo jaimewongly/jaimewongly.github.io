@@ -42,7 +42,7 @@
   // puzzles made ahead of time in a background worker (Hard can take a moment on a phone)
   const READY = {}, asked = new Set();
   let maker = null;
-  try { maker = new Worker("js/maker.js?v=20261221p"); maker.onmessage = (e) => { READY[e.data.key] = e.data.puz; }; maker.onerror = () => { maker = null; }; } catch { maker = null; }
+  try { maker = new Worker("js/maker.js?v=20261221q"); maker.onmessage = (e) => { READY[e.data.key] = e.data.puz; }; maker.onerror = () => { maker = null; }; } catch { maker = null; }
   function prepare(diff, key) { if (!maker || asked.has(key) || READY[key]) return; asked.add(key); maker.postMessage({ diff, key }); }
   function prepareAhead() {
     for (const d of DIFFS) {
@@ -525,16 +525,16 @@
     say(`<b>${F.name}</b>: ${met ? W.yay + " Thank you!" : hello[(S.freeServed + friend) % hello.length]}`);
     SND.yum(); if (met) { setTimeout(() => SND.bow(), 260); heartBurst(); }
     $("friend").className = "friend" + (reduced() ? "" : met ? " wiggle big" : " wiggle");
-    await wait(met ? 1400 : 1000);
+    await wait(met ? 1200 : 850);
     $("friend").className = "friend bob";
     const bites = G.n > 6 ? 2 : 3;
     for (let i = 0; i < G.n; i++) {
       const el = cellEls[i], ck = el.querySelector("svg.ck");
       if (!ck || !box[i]) continue;
       const d = designOf(box[i]);
-      for (let j = 0; j < bites; j++) { bite(ck, d, j); SND.chomp(); await wait(160); }
-      ck.classList.add("gone"); crumbBurst(ck.getBoundingClientRect(), d, 0.5, 0.5, 26);
-      await wait(150);
+      for (let j = 0; j < bites; j++) { bite(ck, d, j); SND.chomp(); await wait(95); }
+      ck.classList.add("gone"); crumbBurst(ck.getBoundingClientRect(), d, 0.5, 0.5, 40);
+      await wait(90);
     }
     faceCrumbs();
     const after = ["Mmm, every last crumb!", "That was the best box ever!", "Oops, I ate them all!", "So good! Thank you!"];
@@ -571,7 +571,7 @@
     ck.style.webkitMaskImage = ck.style.maskImage = img;
     ck.style.webkitMaskComposite = "source-in"; ck.style.maskComposite = "intersect";
     ck.classList.remove("chomp"); void ck.getBoundingClientRect(); ck.classList.add("chomp");
-    crumbBurst(r, d, cuts[0].x / 100, cuts[0].y / 100, 18);
+    crumbBurst(r, d, cuts[0].x / 100, cuts[0].y / 100, 30);
   }
   const CRUMB = { sprinkle: ["#ff9fbf", "#8fd0ff", "#ffe07a", "#9fe0a8"], chocDip: ["#7a4a2e"], chocStripe: ["#7a4a2e", "#ffadc9"], pinkLace: ["#ffadc9"] };
   // crumbs fly out in an arc, land on the table at the foot of the box, bounce, and roll to a stop.
@@ -581,6 +581,8 @@
     const layer = $("crumbs"), x0 = r.left + r.width * fx, y0 = r.top + r.height * fy;
     const floor = $("box").getBoundingClientRect().bottom - 3;
     const fin = CRUMB[d.f] || ["#f3c98f"];
+    // keep phones smooth: never more than 320 crumbs in the air at once
+    count = Math.min(count, 320 - layer.children.length);
     for (let i = 0; i < count; i++) {
       const c = document.createElement("i"), sz = 3.5 + Math.random() * 6;
       const col = Math.random() < 0.55 ? (Math.random() < 0.5 ? "#f3c98f" : "#e8b877") : fin[Math.floor(Math.random() * fin.length)];
