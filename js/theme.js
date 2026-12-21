@@ -172,12 +172,11 @@ window.THEME = (() => {
     const f = FRONT[v.kind === "monster" ? v.style || "pickup" : v.kind];
     const { hw, rw, belt, roof } = f, base = f.base || -4, mon = v.kind === "monster";
     if (mon) {
-      // the frame: an axle between the wheels and two chunky springs holding the body up
+      // the frame: an axle between the wheels and two chunky springs holding the body up (no centre post)
       const R = 13;
       for (const s of [-1, 1]) { box(ctx, s * (hw + 7) - 6, -2 * R, 12, 2 * R, 5, PAL.wheel, 2.2); ctx.fillStyle = "#4f3f33"; for (let y = -2 * R + 5; y < -3; y += 5) ctx.fillRect(s * (hw + 7) - 4.5, y, 9, 2); }
       box(ctx, -hw - 2, -R - 3, 2 * hw + 4, 6, 2.5, PAL.wheel, 2);
       for (const s of [-1, 1]) spring(ctx, s * (hw - 4), -R - 2, base + bob + 1, 2.8);
-      box(ctx, -3.5, -R - 2, 7, -(base + bob) - R + 4, 2, PAL.wheel, 1.8);
     } else {
       for (const s of [-1, 1]) box(ctx, s * (hw - 4) - 4.5, -9, 9, 10, 3, PAL.wheel, 2);
     }
