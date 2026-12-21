@@ -6,7 +6,9 @@
  *
  * Then one entry per game:
  *   tags:  any of "puzzle", "action", "cozy" (these drive the filter buttons)
- *   soon:  true = greyed "coming soon" tile. Delete that line (and fill in url/img) to switch the game on.
+ *   soon:  true = greyed "coming soon" tile that can't be tapped; "open" = a "coming soon" tile that still opens
+ *          the game (live but unfinished). Both sit in the "Coming soon" row under the shelf. Delete the line to
+ *          move the game onto the shelf (add its id to ARCADE_ORDER and a read() for its progress).
  *   read:  looks at the game's own saved progress (READ ONLY) and returns
  *          { stats: ["short", "chips"], cont: true if a puzzle is in progress }.
  *          `s` is a small safe helper from arcade.js: s.json(key), s.num(key), s.keys(prefix),
@@ -399,7 +401,11 @@ window.ARCADE_GAMES = [
     },
   },
 
-  // ---------- coming soon ----------
+  // ---------- coming soon (one line each; tile pictures from tools/cards, re-capture when the art changes) ----------
+  { id: "bath-time", name: "Bath Time", url: "/bath-time/", img: "img/bath-time.jpg", blurb: "Find the rubber ducks and toy boats hiding under the bubbles.", color: "#a8dcf0", tags: ["puzzle"], soon: "open" },
+  { id: "cake-stacks", name: "Cake Stacks", url: "/cake-stacks/", img: "img/cake-stacks.jpg", blurb: "Stack the cakes so every customer sees just the right number.", color: "#ffcfb8", tags: ["puzzle"], soon: "open" },
+  { id: "masyu", name: "Masyu", url: "/masyu/", img: "img/masyu.jpg", blurb: "Draw one loop through every bead.", color: "#dcc8ec", tags: ["puzzle"], soon: "open" },
+  { id: "slitherlink", name: "Slitherlink", url: "/slitherlink/", img: "img/slitherlink.jpg", blurb: "Join the dots into one closed loop.", color: "#b5e3d3", tags: ["puzzle"], soon: "open" },
   {
     id: "dress-up", name: "Dress-Up Studio", url: "/dress-up/", art: "dressup",
     blurb: "Sparkly outfits, my passion project.", color: "#ffd0e0", tags: ["cozy"], soon: true,

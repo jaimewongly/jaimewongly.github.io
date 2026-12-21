@@ -137,6 +137,8 @@
         <div class="tags">${tags}</div>
       </div>`;
     const external = /^https?:/.test(g.url) && !g.url.includes("jaimewongly.github.io");
+    if (g.soon === "open") // live but unfinished: opens the game; no data-id, so it isn't marked played or "New" later
+      return `<li class="tile is-soon open" style="--c:${g.color}"><a class="tile-in" href="${g.url}" aria-label="${esc(g.name)}, coming soon: have a look">${inner}</a></li>`;
     return g.soon
       ? `<li class="tile is-soon" style="--c:${g.color}"><div class="tile-in" aria-disabled="true">${inner}</div></li>`
       : `<li class="tile" style="--c:${g.color}">${heartHTML(g)}<a class="tile-in" data-id="${g.id}" href="${g.url}"${external ? ' rel="noopener"' : ""} aria-label="Play ${esc(g.name)}">${inner}</a></li>`;
@@ -144,16 +146,19 @@
 
   function renderShelf() {
     const searching = words().length > 0;
-    const list = GAMES.filter((g) => inFilter(g, filter) && (!searching || matches(g)));
+    const all = GAMES.filter((g) => (g.soon ? filter === "all" || g.tags.includes(filter) : inFilter(g, filter)) && (!searching || matches(g)));
+    const list = all.filter((g) => !g.soon), soon = all.filter((g) => g.soon);
+    $("soonrow").hidden = !soon.length;
+    $("soon-shelf").innerHTML = soon.map(tileHTML).join("");
     if (searching) {
-      const n = list.filter((g) => !g.soon).length;
+      const n = all.length;
       $("q-count").textContent = n ? `${n} game${n === 1 ? "" : "s"} found` : "No games found";
-      if (!list.length) return emptySearch();
+      if (!all.length) return emptySearch();
     } else $("q-count").textContent = "";
     const empty = filter === "favs"
       ? [`No favourites yet`, `Tap the ${IC.heartOff} on a game to keep it here.`]
       : [`${IC.sparkles}You've tried them all!${IC.sparkles}`, `Every game on the shelf has been played. New ones will show up here.`];
-    $("shelf").innerHTML = list.length ? list.map(tileHTML).join("")
+    $("shelf").innerHTML = list.length || (searching && soon.length) ? list.map(tileHTML).join("")
       : `<li class="empty"><p class="empty-big">${empty[0]}</p><p>${empty[1]}</p>` +
         `<button type="button" class="chip" id="show-all">Show all games</button></li>`;
     const back = $("show-all");

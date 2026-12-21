@@ -60,6 +60,11 @@ SUBJECT = {
     "tile-garden":           (538, 110, 1006, 650),   # values from the Tile Garden session (d5f7fdc); rebuilds the live tile (2026-12-20)
     "flying-pig-racers":     (96, 60, 1104, 636),     # ?shot&round=3&steps=40: mid-race, rainbow trails, the sky obstacles (2026-12-20)
     "sparkle-swap":          (430, 96, 1112, 716),     # Midnight sky look: board, bombs, a cross gem and rainbow gem D (8ab6ebd), the sky and stitched lining around it (2026-12-20)
+    # coming-soon placeholders (2026-12-21): fresh boards, the art will change, so re-capture when it does
+    "bath-time":             (446, 334, 753, 640),
+    "cake-stacks":           (446, 286, 754, 554),
+    "masyu":                 (415, 293, 784, 662),
+    "slitherlink":           (437, 298, 763, 624),
 }
 COLOR = {  # each game's tile colour in arcade/js/games.js
     "sock-drawer": "#e6d2f3",
@@ -71,6 +76,7 @@ COLOR = {  # each game's tile colour in arcade/js/games.js
     "lantern-festival": "#ffc4b0", "big-top-meadow": "#ffb8b0", "lets-go-fishing-remake": "#9fd8dc",
     "flying-pig-racers": "#ffc9d5", "yarn-paws": "#f6c8e0", "snowfall-stars": "#cfe4f7",
     "teacup-cryptics": "#ffe6c4", "spider-solitaire": "#cde3c0", "chess-pals": "#d6ebc4", "tile-garden": "#cfe8b8", "parcel-post": "#b8d8f8", "sparkle-swap": "#d3d6f3", "flying-pig-racers": "#ffd6e4",
+    "bath-time": "#a8dcf0", "cake-stacks": "#ffcfb8", "masyu": "#dcc8ec", "slitherlink": "#b5e3d3",
 }
 NAMES = {  # id: (arcade img name, portfolio images name)
     "sock-drawer": ("sock-drawer", "sockdrawer"),
@@ -102,6 +108,8 @@ NAMES = {  # id: (arcade img name, portfolio images name)
     "tile-garden": ("tile-garden", "tilegarden"),
     "parcel-post": ("parcel-post", "parcelpost"),
     "sparkle-swap": ("sparkle-swap", "sparkleswap"),
+    "bath-time": ("bath-time", "bathtime"), "cake-stacks": ("cake-stacks", "cakestacks"),
+    "masyu": ("masyu", "masyu"), "slitherlink": ("slitherlink", "slitherlink"),
     "flying-pig-racers": ("flying-pig-racers", "flyingpigracersremake"),
 }
 
