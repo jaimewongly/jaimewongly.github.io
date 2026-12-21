@@ -7,18 +7,18 @@
   --soft: #8a7463;
   --accent: #b4569a;      /* berry: titles, picked mode */
   --accent-soft: #f6e3f7; /* picked mode card fill */
-  --shadow: #e2cde6;      /* lilac flat shadow */
-  --cell-a: #f8f1fd;
-  --cell-b: #efe5fa;
+  --shadow: #14173a;      /* deep navy flat shadow (Midnight sky, Jaime's pick 2026-12-20) */
+  --cell-a: #fffaf3;
+  --cell-b: #f1ecfa;
   --board: 360px;         /* set by game.js to fit the screen */
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
   font-family: Fredoka, "Trebuchet MS", system-ui, sans-serif; color: var(--text);
-  background-color: #f3e8ff;
-  /* a soft lilac-to-pink sky (scenery may use a soft gradient) with scattered flat sparkles */
-  background-image: var(--sparkles, none), linear-gradient(180deg, #efe4ff 0%, #f8e7fb 55%, #ffe8f1 100%);
+  background-color: #262a5c;
+  /* Midnight sky (Jaime's pick): deep indigo with scattered flat sparkles (scenery may use a soft gradient) */
+  background-image: var(--sparkles, none), linear-gradient(180deg, #1d2150 0%, #2c3270 60%, #3d3a7e 100%);
   background-size: 260px 280px, 100% 100%;
   background-attachment: fixed;
   height: 100vh; height: 100dvh; /* a fixed height, so the board can size itself to the space that is left */
@@ -29,7 +29,7 @@ body {
 button { font-family: inherit; color: inherit; }
 /* soft background flourish: slow twinkles in the sky and a scalloped lining along the bottom */
 .sky { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
-.sky img { position: absolute; opacity: 0.5; transform: translate(-50%, -50%) scale(0.7); animation: sky-twinkle 6s ease-in-out infinite; }
+.sky img { position: absolute; opacity: 0.8; transform: translate(-50%, -50%) scale(0.7); animation: sky-twinkle 6s ease-in-out infinite; }
 @keyframes sky-twinkle { 0%, 100% { opacity: 0.25; transform: translate(-50%, -50%) scale(0.55) rotate(0deg); } 50% { opacity: 0.9; transform: translate(-50%, -50%) scale(1) rotate(20deg); } }
 body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 30px; pointer-events: none; z-index: 0;
   background: var(--scallops, none) repeat-x left bottom / 80px 30px; opacity: 0.9; }
@@ -156,8 +156,8 @@ body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height
 @keyframes word { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); } 18% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
   30% { transform: translate(-50%, -50%) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -64%) scale(1); } }
 
-.hintline { margin: 0; min-height: 2.6em; text-align: center; font-size: 16px; line-height: 1.3; color: var(--soft); padding: 0 6px; }
-.hintline b { color: var(--text); font-weight: 600; }
+.hintline { margin: 0; min-height: 2.6em; text-align: center; font-size: 16px; line-height: 1.3; color: #d7dbff; padding: 0 6px; }
+.hintline b { color: #fff; font-weight: 600; }
 
 /* ---- drawn house icons (no emojis) ---------------------------------------------------------- */
 .hf .hf-btn[data-arcade] .ic { width: 25px; height: 25px; }

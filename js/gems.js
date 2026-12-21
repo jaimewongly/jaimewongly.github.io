@@ -283,12 +283,10 @@ window.GEMS = (function () {
       sparkle(s.sp[0], s.sp[1] - 0.5, 2.6);
   }
 
+  // Jaime kept two sets (2026-12-20): Brilliant (the v2.1 cut gems) and Gem buddies. The other cut
+  // patterns stay in the code above (the style sheet, ornament and icons still use some of them).
   const SETS = {
-    classic: { name: "Brilliant", blurb: "Classic cuts in bright jewel colours", draw: (k) => cutGem(k, CUTS.classic, JEWEL, "br") },
-    v2:      { name: "Brilliant v2", blurb: "Classic diamond, rhombus, octagon and a clear round gem", draw: (k) => cutGem(k, CUTS.v2, JEWEL2, "b2") },
-    v21:     { name: "Brilliant v2.1", blurb: "The v2 shapes with far fewer lines: a lit side, a shaded side and one table", draw: (k) => cutGem(k, CUTS.v21, JEWEL2, "b21") },
-    pastel:  { name: "Pastel", blurb: "The same classic cuts in soft pastels", draw: (k) => cutGem(k, CUTS.classic, PASTEL, "pa") },
-    royal:   { name: "Royal", blurb: "Cushion, marquise and oval cuts in deep jewel tones", draw: (k) => cutGem(k, CUTS.royal, ROYAL, "ro") },
+    v21:     { name: "Brilliant", blurb: "Classic cut gems in bright jewel colours", draw: (k) => cutGem(k, CUTS.v21, JEWEL2, "b21") },
     faces:   { name: "Gem buddies", blurb: "Cute house-style gems with little faces", draw: (k) => face(k) },
   };
   const DEFAULT_SET = "v21"; // Brilliant v2.1, Jaime's pick (2026-12-20)
@@ -336,6 +334,62 @@ window.GEMS = (function () {
   const specialCache = {};
   const specialUrl = (name) => specialCache[name] || (specialCache[name] = SPECIAL_ART[name]());
 
+  // ---- special gems, round 2 (Jaime: the first ones looked off-centre; the rainbow should feel special) ----
+  // Each special is ONE drawing: the gem (scaled down about the centre) plus its decoration, all inside the
+  // same 40 x 40 box and symmetric about its centre, so it can never sit off-centre on any browser.
+  const shrink = (inner, k) => `<g transform="translate(20 20) scale(${k}) translate(-20 -20)">${inner}</g>`;
+  const star8 = (R, r, n) => { let d = ""; for (let i = 0; i < 2 * n; i++) { const a = -Math.PI / 2 + (i * Math.PI) / n, q = i % 2 ? r : R; d += (i ? "L" : "M") + (20 + Math.cos(a) * q).toFixed(2) + " " + (20 + Math.sin(a) * q).toFixed(2); } return d + "Z"; };
+  const RAINBOW = ["#f2566c", "#ff9a42", "#ffca38", "#3ec383", "#5aaaf6", "#9d67e1", "#ff80c0"];
+  const SPECIAL_LOOKS = {
+    // starry gem (line of 4), A: a soft gold halo with four little gold sparkles at the corners
+    starA: (gem) => `<circle cx="20" cy="20" r="18.6" fill="#fff3bf" stroke="#e8b730" stroke-width="1.4"/>` + shrink(gem, 0.8) +
+      [[5.2, 5.2], [34.8, 5.2], [5.2, 34.8], [34.8, 34.8]].map(([x, y]) => sparkle(x, y, 4.4, "#ffc93a")).join(""),
+    // starry gem, B: the gem on a gold eight-point star (a "burst" shape behind it)
+    starB: (gem) => `<path d="${star8(19.6, 13.2, 8)}" fill="#ffd25a" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>` + shrink(gem, 0.72),
+    // cross gem (L or T), A: a cream "+" of light behind the gem, reaching the edges
+    crossA: (gem) => `<path d="M15.6 1.2h8.8v14.4h14.4v8.8H24.4v14.4h-8.8V24.4H1.2v-8.8h14.4Z" fill="#fff8d6" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>` + shrink(gem, 0.72),
+    // cross gem, B: four gold arrowheads pointing out along the row and the column
+    crossB: (gem) => shrink(gem, 0.7) + [0, 90, 180, 270].map((a) => `<path d="M20 0.8 L25.4 6.8 H14.6 Z" fill="#ffd25a" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round" transform="rotate(${a} 20 20)"/>`).join(""),
+  };
+  // rainbow gem, A: the classic diamond cut in all seven colours (each facet takes the colour of where it sits)
+  function rainbowDiamond() {
+    const [TL, TR, R, PT, L] = [[11, 7], [29, 7], [37.5, 16], [20, 37.5], [2.5, 16]];
+    const TM = [20, 7], A = [11.5, 16], B = [28.5, 16], M = [20, 16];
+    const outline = P([TL, TR, R, PT, L]);
+    // seven upright bands of colour, clipped to the diamond, then the facets as light and shade over them
+    const bands = RAINBOW.map((c, i) => `<rect x="${(2.5 + i * 5).toFixed(2)}" y="0" width="5.2" height="40" fill="${c}"/>`).join("");
+    const crown = [[TL, L, A], [TL, A, TM], [TM, A, B], [TM, B, TR], [TR, B, R]];
+    const pav = [[L, A, PT], [A, M, PT], [M, B, PT], [B, R, PT]];
+    const shade = [0.42, 0.55, 0.5, 0.3, 0.12];
+    let f = `<defs><clipPath id="rbd"><path d="${outline}"/></clipPath></defs><g clip-path="url(#rbd)">${bands}` +
+      crown.map((q, n) => `<path d="${P(q)}" fill="#fff" opacity="${shade[n]}"/>`).join("") +
+      pav.map((q, n) => `<path d="${P(q)}" fill="#2a1440" opacity="${[0, 0.06, 0.16, 0.24][n]}"/>`).join("") +
+      `<g fill="none" stroke="#7a4e32" stroke-width="0.6" opacity="0.4">${crown.concat(pav).map((q) => `<path d="${P(q)}"/>`).join("")}</g></g>`;
+    return f + `<path d="${outline}" fill="none" stroke="${INK}" stroke-width="${SW}" stroke-linejoin="round"/>` + sparkle(15.5, 11.2, 3.2);
+  }
+  // rainbow gem, B: a clear diamond sitting in a ring of the seven colours
+  function rainbowRing() {
+    let f = "";
+    for (let i = 0; i < 7; i++) {
+      const a0 = -Math.PI / 2 + (i / 7) * Math.PI * 2, a1 = -Math.PI / 2 + ((i + 1) / 7) * Math.PI * 2, R = 18.6, r = 14.2;
+      const pt = (a, q) => `${(20 + Math.cos(a) * q).toFixed(2)} ${(20 + Math.sin(a) * q).toFixed(2)}`;
+      f += `<path d="M${pt(a0, R)} A${R} ${R} 0 0 1 ${pt(a1, R)} L${pt(a1, r)} A${r} ${r} 0 0 0 ${pt(a0, r)} Z" fill="${RAINBOW[i]}"/>`;
+    }
+    f += `<circle cx="20" cy="20" r="18.6" fill="none" stroke="${INK}" stroke-width="1.5"/><circle cx="20" cy="20" r="14.2" fill="#fffaf3" stroke="${INK}" stroke-width="1.3"/>`;
+    return f + shrink(cutGem("blue", CUTS.v21, Object.assign({}, JEWEL2, { blue: JEWEL2.pink }), "rbw"), 0.66);
+  }
+  // one special gem as a data URL: look = starA/starB/crossA/crossB (needs set + kind), rainbowA/rainbowB
+  const spCache = new Map();
+  function specialGemUrl(look, set, kind) {
+    const key = look + "/" + set + "/" + kind;
+    if (!spCache.has(key)) {
+      const body = look === "rainbowA" ? rainbowDiamond() : look === "rainbowB" ? rainbowRing()
+        : SPECIAL_LOOKS[look]((SETS[set] || SETS[DEFAULT_SET]).draw(kind));
+      spCache.set(key, "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg(body)));
+    }
+    return spCache.get(key);
+  }
+
   // ---- little pieces of UI art -------------------------------------------------------------------
   // the title plate's ornament: a small blue round brilliant with a sparkle that twinkles (see CSS .orn-twinkle)
   function ornament() {
@@ -362,8 +416,8 @@ window.GEMS = (function () {
   }
   // the jewellery-box lining along the bottom of the screen: soft scallops with a stitched edge
   function scallops() {
-    return svg(`<path d="M0 30 V14 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 V30 Z" fill="#f4d7ec"/>` +
-      `<path d="M0 14 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0" fill="none" stroke="#e7b9da" stroke-width="2"/>` +
+    return svg(`<path d="M0 30 V14 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 V30 Z" fill="#343b82"/>` +
+      `<path d="M0 14 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0" fill="none" stroke="#4b54a6" stroke-width="2"/>` +
       `<path d="M4 17 a6 6 0 0 1 12 0 M24 17 a6 6 0 0 1 12 0 M44 17 a6 6 0 0 1 12 0 M64 17 a6 6 0 0 1 12 0" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="1.5 2.5" stroke-linecap="round" opacity="0.9"/>`, "0 0 80 30");
   }
 
@@ -419,5 +473,5 @@ window.GEMS = (function () {
   const icon = (name, cls) => `<svg class="ic ic-${name}${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICON_ART[name]()}</svg>`;
   const iconUrl = (name) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${ICON_ART[name]()}</svg>`);
 
-  return { specialUrl, icon, iconUrl, KINDS, NAMES, PAL, JEWEL, CUTS, SETS, SHAPE_OF, DEFAULT_SET, url, markup, specialRing, ornament, twinkle, backdropTile, scallops, sparkle, svg };
+  return { specialGemUrl, specialUrl, icon, iconUrl, KINDS, NAMES, PAL, JEWEL, CUTS, SETS, SHAPE_OF, DEFAULT_SET, url, markup, specialRing, ornament, twinkle, backdropTile, scallops, sparkle, svg };
 })();

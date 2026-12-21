@@ -36,7 +36,7 @@
       if (s && s.v === 1) {
         const d = defaults(); for (const k of ["opts", "zen", "levels", "daily"]) s[k] = Object.assign(d[k], s[k]);
         // players from before the v2.1 launch kept the old default gems; move them over unless they picked a set
-        if (!s.opts.setPicked && s.opts.set !== GEMS.DEFAULT_SET) s.opts.set = GEMS.DEFAULT_SET;
+        if ((!s.opts.setPicked && s.opts.set !== GEMS.DEFAULT_SET) || !GEMS.SETS[s.opts.set]) s.opts.set = GEMS.DEFAULT_SET; // retired sets go to Brilliant
         // the old "Sparkly gems" switch (off by default) became "Special gems" (on by default)
         delete s.opts.sparkles;
         return Object.assign(d, s);
