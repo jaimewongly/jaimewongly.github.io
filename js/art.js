@@ -1,5 +1,5 @@
 /* Circuit Trace: all the art, drawn in code, in Jaime's house style (flat fills, one warm-brown
-   outline, dot eyes, pink cheeks). Pads and traces draw on the board canvas in a 40 x 40 box;
+   outline, dot eyes, pink cheeks). Pads and traces draw on the board canvas;
    the little component friends are inline SVG (48 x 48 box). Every colour lives here, so a new
    look only has to change this file and style.css. */
 window.Art = (() => {
@@ -8,7 +8,7 @@ window.Art = (() => {
   // the board: deep green solder mask, two soft tones, and a faint silkscreen grid
   const PCB = { a: '#2f6f4d', b: '#2c6949', line: '#3f8460', silk: '#f4f0df', mask: '#245a3d' };
 
-  // one colour per pair of pads; each also gets its own shape, always shown, so colour is never the only clue
+  // one colour per pair; it shows only on the drawn trace (the printed net letter is what tells pairs apart)
   const PAIRS = [
     ['Coral', '#ff7b7b'], ['Sky', '#5fa8f2'], ['Lilac', '#b48cf0'], ['Mint', '#5fd0a0'],
     ['Rose', '#ff8fc4'], ['Butter', '#ffdf5e'], ['Teal', '#34bcc2'], ['Plum', '#d064c4'],
@@ -68,12 +68,24 @@ window.Art = (() => {
     if (lw) outlined(g, p, fill, lw); else { g.beginPath(); p(); g.fillStyle = fill; g.fill(); }
   }
 
-  /* ---------- a gold pad (40 box): a gold ring with the pair's colour inside and its shape in cream ----------
-     lit: the pad glows a little brighter once its pair is joined */
-  function pad(g, color, k, lit = false, lw = 1.25) {
-    outlined(g, () => g.arc(20, 20, 15.4, 0, 7), lit ? '#ffe07a' : GOLD, lw);
-    outlined(g, () => g.arc(20, 20, 10.6, 0, 7), color, lw * 0.75);
-    symbol(g, SHAPES[k % SHAPES.length], 20, 20.2, 5.2, CREAM);
+  /* ---------- a plain gold pad with a drill hole, drawn at (x, y) with radius r (pixels) ----------
+     Pairs are told apart by the little silkscreen net letter printed beside each pad (see NETS);
+     colour only appears on a trace once it's drawn. lit: brighter gold once its pair is joined. */
+  const NETS = 'ABCDEFGHJKLM';
+  function pad(g, x, y, r, lit = false, lw = 1.6) {
+    g.lineJoin = 'round';
+    g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = lit ? '#ffe07a' : GOLD; g.fill();
+    g.strokeStyle = OUT; g.lineWidth = lw; g.stroke();
+    g.beginPath(); g.arc(x, y, r * 0.36, 0, 7); g.fillStyle = PCB.mask; g.fill();
+    g.lineWidth = Math.max(1, lw * 0.75); g.stroke();
+  }
+  // the net letter, printed in silkscreen at the top-left corner of the pad's square
+  function netLabel(g, k, x, y, cell) {
+    const fs = Math.max(9, Math.round(cell * 0.28));
+    g.font = `600 ${fs}px Fredoka, "Trebuchet MS", sans-serif`; g.textAlign = 'left'; g.textBaseline = 'top';
+    g.fillStyle = PCB.silk; g.globalAlpha = 0.92;
+    g.fillText(NETS[k % NETS.length], x - cell * 0.46, y - cell * 0.48);
+    g.globalAlpha = 1;
   }
 
   /* ---------- a copper trace through square centres (in pixels); `cell` sets the thickness ----------
@@ -168,13 +180,39 @@ window.Art = (() => {
       eyes(18.6, 25.4, 24, st.on ? 'happy' : 'calm') + cheeks(15.8, 28.2, 28.6) + mouth(22, 29.6, st.on ? 'grin' : 'small'), 'cap'),
   };
 
-  // the crew along the top of the board: [kind, silkscreen label, extra state]
+  /* the crew along the top of the board, soldered in: every pin sits in a gold pad inside a silkscreen
+     outline, and short copper traces join them in one series loop (switch, battery, resistor, chip,
+     capacitor, two LEDs and a return line back to the switch). The loop lights up with the win.
+     [kind, silkscreen label, the two pins in the loop (x in the 48 box), extra state] */
   const CREW = [
-    ['switch', 'PWR'], ['battery', 'B1'], ['resistor', 'R1'], ['chip', 'U1'], ['cap', 'C2'],
-    ['led', 'D1', { color: '#ff7f95' }], ['led', 'D2', { color: '#ffd24d' }],
+    ['switch', 'PWR', [12, 36]], ['battery', 'B1', [18, 30]], ['resistor', 'R1', [5, 43]], ['chip', 'U1', [16, 32]],
+    ['cap', 'C2', [20, 28]], ['led', 'D1', [20, 28], { color: '#ff7f95' }], ['led', 'D2', [20, 28], { color: '#ffd24d' }],
   ];
-  function crewHTML(on) {
-    return CREW.map(([k, label, extra]) => `<div class="part part-${k}">${FRIENDS[k](Object.assign({ on }, extra))}<span class="silk">${label}</span></div>`).join('');
+  // on: the power is on (everything lit); switchOn: only the switch has flipped (the start of the win)
+  // drawn 1:1 in a W x H pixel box (the parts shrink a little to fit a phone-width board), sitting on the bottom
+  function crewSVG(W, H, on, switchOn = on) {
+    const PW = Math.min(42, (W - 76) / CREW.length), PH = PW * 1.25, k = PW / 36, gap = (W - CREW.length * PW) / (CREW.length + 1);
+    const top = Math.max(12, H - 17 - 44 * k);
+    const pinY = top + 44 * k, retY = pinY + 11, gold = on ? '#ffe07a' : GOLD;
+    const padAt = (x) => `<circle cx="${x}" cy="${pinY}" r="3.6" fill="${gold}" ${s(1.5)}/><circle cx="${x}" cy="${pinY}" r="1.1" fill="${OUT}"/>`;
+    let parts = '', foot = '', labels = '', extra = '';
+    const pins = CREW.map(([kind, label, pp, more], i) => {
+      const x0 = gap + i * (PW + gap), px = pp.map((p) => x0 + (p - 6) * k);
+      const st = Object.assign({ on: kind === 'switch' ? switchOn : on }, more);
+      parts += `<g class="part part-${kind}">` + FRIENDS[kind](st).replace('<svg ', `<svg x="${x0.toFixed(1)}" y="${top}" width="${PW}" height="${PH}" overflow="visible" `) + '</g>';
+      const l = Math.min(px[0], x0 + 4) - 5, r = Math.max(px[1], x0 + PW - 4) + 5;
+      foot += `<rect x="${l.toFixed(1)}" y="${top + 2}" width="${(r - l).toFixed(1)}" height="${(pinY - top + 4).toFixed(1)}" rx="4" fill="none" stroke="${PCB.silk}" stroke-opacity=".3" stroke-width="1"/>`;
+      labels += `<text x="${(x0 + PW / 2).toFixed(1)}" y="${top - 3}" text-anchor="middle" font-size="9" font-weight="600" letter-spacing=".8" fill="${PCB.silk}" fill-opacity=".85" font-family="Fredoka, sans-serif">${label}</text>`;
+      // pins not in the loop are soldered too: the switch's middle pin, and flat pads under the chip's side legs
+      if (kind === 'switch') extra += padAt(x0 + 18 * k);
+      if (kind === 'chip') for (const y of [16, 23, 30]) for (const lx of [6, 42]) extra += `<rect x="${(x0 + (lx - 6) * k - 3).toFixed(1)}" y="${(top + (y - 3) * k - 2.2).toFixed(1)}" width="6" height="4.4" rx="1.2" fill="${gold}" ${s(1.2)}/>`;
+      return px;
+    });
+    let d = '';
+    for (let i = 0; i < pins.length - 1; i++) d += `M${pins[i][1].toFixed(1)} ${pinY}H${pins[i + 1][0].toFixed(1)}`;
+    d += `M${pins[pins.length - 1][1].toFixed(1)} ${pinY}V${retY}H${pins[0][0].toFixed(1)}V${pinY}`;
+    const cu = `<path d="${d}" fill="none" stroke="${OUT}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path class="loop" d="${d}" fill="none" stroke="${on ? LIT : COPPER}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+    return `<svg class="crewsvg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${labels}${foot}${cu}${parts}${extra}${pins.flat().map(padAt).join('')}</svg>`;
   }
 
   // draw something made in a `box`-unit square into a canvas element, crisp on any screen
@@ -188,5 +226,5 @@ window.Art = (() => {
     fn(g);
   }
 
-  return { OUT, CREAM, GOLD, COPPER, LIT, PCB, PAIRS, SHAPES, mix, shade, tint, pad, trace, spark, symbol, FRIENDS, CREW, crewHTML, paintCanvas };
+  return { OUT, CREAM, GOLD, COPPER, LIT, PCB, PAIRS, NETS, SHAPES, mix, shade, tint, pad, netLabel, trace, spark, symbol, FRIENDS, CREW, crewSVG, paintCanvas };
 })();

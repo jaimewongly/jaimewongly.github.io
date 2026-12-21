@@ -5,7 +5,7 @@ window.HowTo = (() => {
   // a real puzzle, made by the generator (one answer, no shortcuts)
   const N = 5, PUZ = 'b..a..c.b.......ad.....cd', SOL = 'bbbaaccbbacaaaacadddccccd';
   const STEPS = [
-    'Drag a copper <b>trace</b> from a pad to the pad with the <b>same colour and shape</b>.',
+    'Drag a copper <b>trace</b> from a pad to the pad with the <b>same little letter</b> beside it.',
     'Traces <b>can\'t cross</b>, and <b>every square</b> needs a trace. Fill the board and the power comes on!',
     'Went the wrong way? <b>Drag back</b> to rewind, or <b>tap</b> a trace to clear it.',
     'Stuck? Tap <b>Hint</b> and Chip lays one trace in the right place. Have fun!',

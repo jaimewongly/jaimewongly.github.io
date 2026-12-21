@@ -5,9 +5,11 @@ draw a copper trace from each pad to its partner. Traces can't cross, and every 
 the board needs a trace. Fill the board and the power comes on: a glow runs along every
 trace, and the little LEDs light up and grin.
 
-Each pair of pads has its own colour **and** its own little shape, so colour is never the only clue.
-A row of chibi components sits along the top of the board (a sleepy resistor, a battery, a chip
-with tiny legs, a capacitor and two LEDs), each with its silkscreen label: B1, R1, U1, C2, D1, D2.
+Pads are plain gold with a drill hole, and each has a tiny printed net letter beside it (A, B, C…),
+like a real board: matching letters make a pair, so colour is never needed. Colour only shows on a
+trace once you draw it. Along the top of the board, a row of chibi parts is soldered in: a power
+switch, a battery, a sleepy resistor, a chip with tiny legs, a capacitor and two LEDs, joined in one
+little series loop that lights up when you win. Each part has its silkscreen label (B1, R1, U1, C2, D1, D2).
 Chip, the little chip, gives friendly hints.
 
 ## How to play

@@ -14,7 +14,7 @@
   --frame: #245a3d;         /* the board's edge (solder mask) */
   --frame-lip: #173f2a;
   --silk: #f4f0df;          /* silkscreen text */
-  --crew: 66px;             /* the row of component friends above the squares */
+  --crew: 84px;             /* the row of component friends above the squares */
   --font: Fredoka, "Trebuchet MS", system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
@@ -79,7 +79,7 @@ button.modecard[aria-checked="true"]::after {
 .seg button[aria-pressed="true"] { background: var(--butter); box-shadow: inset 0 0 0 2px var(--outline); }
 .levelbar { gap: 6px; }
 .levelbar .optlabel { margin-right: 4px; }
-.levelname { min-width: 150px; }
+.levelname { min-width: 150px; white-space: nowrap; }
 
 .making { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--muted); font-size: 17px; z-index: 1; }
 .making[hidden] { display: none; }
@@ -96,25 +96,23 @@ button.modecard[aria-checked="true"]::after {
 .board { border-radius: 3px; }
 .silkline { position: absolute; left: 28px; right: 28px; bottom: 5px; display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 600; letter-spacing: 1.4px; color: var(--silk); opacity: .8; pointer-events: none; }
 /* the component friends sit on the board above the squares, each with its silkscreen label */
-.crew { position: absolute; left: 10px; right: 10px; top: 4px; height: calc(var(--crew) + 4px); display: flex; justify-content: space-around; align-items: flex-end; pointer-events: none; }
-.part { position: relative; width: 46px; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
-.part .friend { width: 44px; height: 55px; display: block; overflow: visible; }
-.part .silk { font-size: 9.5px; line-height: 1; font-weight: 600; letter-spacing: .8px; color: var(--silk); opacity: .85; margin-top: 1px; }
+.crew { position: absolute; left: 10px; right: 10px; top: 4px; height: var(--crew); pointer-events: none; }
+.crewsvg { display: block; overflow: visible; }
+.crewsvg .part { transform-box: fill-box; transform-origin: 50% 100%; }
+.crewsvg .part-led { animation: ledbob 3.2s ease-in-out infinite; }
+.crewsvg .part-led:last-of-type { animation-delay: -1.6s; }
+@keyframes ledbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
 .friend .zz { animation: zz 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes zz { 0% { transform: translate(0, 3px); opacity: 0; } 30%, 70% { opacity: 1; } 100% { transform: translate(3px, -4px); opacity: 0; } }
 .friend .blink { animation: blink 5.5s infinite; transform-box: fill-box; transform-origin: center; }
-.part:nth-child(4) .blink { animation-delay: 1.7s; }
-.part:nth-child(5) .blink { animation-delay: 3.1s; }
+.part-chip .blink { animation-delay: 1.7s; }
+.part-cap .blink { animation-delay: 3.1s; }
 @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
-.friend.led { animation: ledbob 3.2s ease-in-out infinite; }
-.part:last-child .friend.led { animation-delay: -1.6s; }
-@keyframes ledbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
-.friend .knob { transition: x .35s ease, fill .35s; }
 .friend.lit .halo { animation: halo 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes halo { 0%, 100% { transform: scale(.92); } 50% { transform: scale(1.04); } }
 .crew.on .part { animation: hop .45s ease both; }
-.crew.on .part:nth-child(2) { animation-delay: .08s; } .crew.on .part:nth-child(3) { animation-delay: .16s; } .crew.on .part:nth-child(4) { animation-delay: .24s; }
-.crew.on .part:nth-child(5) { animation-delay: .32s; } .crew.on .part:nth-child(6) { animation-delay: .4s; } .crew.on .part:nth-child(7) { animation-delay: .48s; }
+.crew.on .part:nth-of-type(2) { animation-delay: .08s; } .crew.on .part:nth-of-type(3) { animation-delay: .16s; } .crew.on .part:nth-of-type(4) { animation-delay: .24s; }
+.crew.on .part:nth-of-type(5) { animation-delay: .32s; } .crew.on .part:nth-of-type(6) { animation-delay: .4s; } .crew.on .part:nth-of-type(7) { animation-delay: .48s; }
 @keyframes hop { 40% { transform: translateY(-6px); } }
 .board { width: var(--bw, 560px); height: var(--bw, 560px); display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
 
@@ -193,9 +191,9 @@ button.modecard[aria-checked="true"]::after {
   .tools button { padding: 7px 12px; font-size: 14px; }
   .frame { padding: calc(7px + var(--crew)) 7px 24px; border-radius: 14px; }
   .boardwrap { width: calc(var(--bw, 340px) + 14px); height: calc(var(--bw, 340px) + 37px + var(--crew)); }
-  .crew { left: 4px; right: 4px; }
-  .part, .part .friend { width: 42px; } .part .friend { height: 52.5px; }
-  .crew { justify-content: space-between; }
+  .crew { left: 7px; right: 7px; }
+  :root { --crew: 74px; }
+  .levelname { padding: 7px 11px; font-size: 14.5px; }
   .silkline { left: 24px; right: 24px; font-size: 9.5px; }
   .status { max-width: calc(var(--bw, 340px) + 14px); }
 }

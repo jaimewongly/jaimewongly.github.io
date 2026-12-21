@@ -153,7 +153,7 @@
       const hf = document.querySelector('.app > .hf'), plate = hf ? Math.ceil(hf.getBoundingClientRect().height) + 14 : 0;   // the title plate sits above the board here
       const bw = Math.floor(Math.max(300, Math.min(window.innerHeight - 76 - plate - EXTRA(), W - 400 - 40 - 64, n * 96, 760)));
       document.documentElement.style.setProperty('--bw', bw + 'px');
-      if (p) board.setPx(bw);
+      if (p) { board.setPx(bw); drawCrew(); }
       return;
     }
     const narrow = document.documentElement.clientWidth <= 420;
@@ -165,10 +165,10 @@
     // big enough to drag comfortably, but never giant squares on a small board
     const bw = Math.floor(Math.max(240, Math.min(580, n * 76, vw, Math.max(room, Math.min(vw, 330)))));
     document.documentElement.style.setProperty('--bw', bw + 'px');
-    if (p) board.setPx(bw);
+    if (p) { board.setPx(bw); drawCrew(); }
   }
   // the frame's extra height: the row of friends above the squares and the silkscreen line below
-  function EXTRA() { const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--crew')) || 50; return v + 18; }
+  function EXTRA() { const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--crew')) || 84; return v + 18; }
   let rsz;
   window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(layout, 120); });
 
@@ -273,7 +273,7 @@
     'Tip: tap a trace to clear it.',
     'Tip: stuck? Hint asks Chip to lay one trace for you.',
     'Tip: a long trace usually goes around the outside.',
-    'Tip: every pad has its own little shape, as well as its colour.',
+    'Tip: the little printed letter beside a pad tells you its partner.',
     'Tip: you can play with the keyboard too: arrows and Space.',
   ];
   let tipN = 0, tipHappy = -1;
@@ -551,7 +551,7 @@
     hints++;
     locked = true;
     sound(() => SND.hint());
-    toast(`Chip found where the <b>${Art.PAIRS[c][0]}</b> trace goes.`);
+    toast(`Chip found where trace <b>${Art.NETS[c]}</b> goes.`);
     // the trace lays itself down, a square at a time
     let k = 1;
     const grow = () => {
@@ -595,12 +595,16 @@
     later(end, () => { board.power = null; board.powered = true; board.draw(); crew(true); sound(() => SND.win()); });
     later(end + 1500, card);
   }
-  // the friends above the board: asleep and unlit until the power comes on (switch: just the switch flips first)
+  // the parts along the top of the board: unlit until the power comes on (switchOnly: just the switch flips first)
+  let crewOn = false, crewSw = false;
   function crew(on, switchOnly) {
-    const el = $('crew');
-    if (switchOnly) { const sw = el.querySelector('.part-switch'); if (sw) sw.innerHTML = Art.FRIENDS.switch({ on: true }) + '<span class="silk">PWR</span>'; return; }
-    el.innerHTML = Art.crewHTML(on);
-    el.classList.toggle('on', !!on && !TraceBoard.reduced);
+    if (switchOnly) crewSw = true; else { crewOn = !!on; crewSw = !!on; }
+    drawCrew();
+  }
+  function drawCrew() {
+    const el = $('crew'), W = Math.round(el.clientWidth) || 300;
+    el.innerHTML = Art.crewSVG(W, Math.round(el.clientHeight) || 84, crewOn, crewSw);
+    el.classList.toggle('on', crewOn && !TraceBoard.reduced);
   }
   function showWin(ms, isBest, prevBest) {
     $('winArt').innerHTML = ['led', 'battery', 'chip', 'resistor', 'led'].map((k, i) => Art.FRIENDS[k]({ on: true, color: i ? '#ffd24d' : '#ff7f95' })).join('');

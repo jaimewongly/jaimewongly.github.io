@@ -1,5 +1,5 @@
-/* Circuit Trace: draws a board on a canvas (green circuit board, copper traces, gold pads, little
-   sparks) and turns screen points into squares. Used by the game and by the how-to demo.
+/* Circuit Trace: draws a board on a canvas (green circuit board, copper traces, gold pads with printed
+   net letters, little sparks) and turns screen points into squares. Used by the game and by the how-to demo.
    Puzzle fields (from game.js): n, ends[c] = [a, b], ball[c] (where the trace starts), kit[c] (the other pad). */
 class TraceBoard {
   constructor(canvas, opts = {}) {
@@ -13,7 +13,6 @@ class TraceBoard {
     this.fx = [];               // floating sparks
     this.power = null;          // win: { t0, order: [pair...] } the glow runs along each trace in turn
     this.powered = false;       // after the win: every trace stays lit
-    this.sprites = {};
     this.px = 300;
     this.dpr = Math.min(3, window.devicePixelRatio || 1);
     this.raf = 0;
@@ -31,7 +30,6 @@ class TraceBoard {
     this.px = css; this.dpr = dpr;
     this.cv.style.width = this.cv.style.height = css + 'px';
     this.cv.width = this.cv.height = Math.round(css * dpr);
-    this.sprites = {};
     this.draw();
   }
   get cell() { return this.px / this.p.n; }
@@ -48,22 +46,6 @@ class TraceBoard {
   connected(c) {
     const P = this.paths[c], [a, b] = this.p.ends[c];
     return P.length > 1 && ((P[0] === a && P[P.length - 1] === b) || (P[0] === b && P[P.length - 1] === a));
-  }
-
-  // a cached little picture of a pad, drawn at the screen's real pixel size
-  sprite(c, lit) {
-    const s = Math.max(8, Math.round(this.cell * 0.78 * this.dpr));
-    const key = c + (lit ? 'l' : '') + '-' + s;
-    let cv = this.sprites[key];
-    if (!cv) {
-      cv = this.sprites[key] = document.createElement('canvas');
-      cv.width = cv.height = s;
-      const g = cv.getContext('2d');
-      g.scale(s / 40, s / 40);
-      // keep the pad's outline near 2 screen pixels at every board size
-      Art.pad(g, Art.PAIRS[c][1], c, lit, Math.max(0.9, Math.min(1.5, 40 / (s / this.dpr))));
-    }
-    return cv;
   }
 
   // something moving? keep drawing every frame until it settles
@@ -113,11 +95,8 @@ class TraceBoard {
       for (const i of this.marks) { const c = i % n, r = (i / n) | 0; g.beginPath(); g.roundRect(c * s + s * 0.14, r * s + s * 0.14, s * 0.72, s * 0.72, s * 0.18); g.fill(); }
       busy = !TraceBoard.reduced;
     }
-    // a silkscreen footprint in the pair's colour round each pad, so pairs are easy to match
-    p.ends.forEach((e, c) => {
-      g.strokeStyle = Art.PAIRS[c][1]; g.lineWidth = Math.max(1.5, s * 0.045); g.lineJoin = 'round';
-      for (const i of e) { const [x, y] = this.centre(i); g.beginPath(); g.roundRect(x - s * 0.43, y - s * 0.43, s * 0.86, s * 0.86, s * 0.14); g.stroke(); }
-    });
+    // the printed net letter beside each pad, so pairs can be matched without colour
+    p.ends.forEach((e, c) => { for (const i of e) { const [x, y] = this.centre(i); Art.netLabel(g, c, x, y, s); } });
     // traces (the glow runs from the starting pad to the other one)
     const pw = this.power;
     p.ends.forEach((_, c) => {
@@ -153,10 +132,9 @@ class TraceBoard {
         if (t > 0 && t < 1) sc *= 1 + 0.22 * Math.sin(t * Math.PI);
         if (t < 1) busy = true;
       }
-      const img = this.sprite(c, done || this.powered);
       for (const i of e) {
-        const [x, y] = this.centre(i), w = s * 0.78 * sc;
-        g.drawImage(img, x - w / 2, y - w / 2, w, w);
+        const [x, y] = this.centre(i);
+        Art.pad(g, x, y, s * 0.27 * sc, done || this.powered, Math.max(1.4, Math.min(2, s * 0.045)));
       }
     });
     // keyboard cursor
