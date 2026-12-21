@@ -1,0 +1,14 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap">
+<style>body{margin:0;padding:18px;background:#e9f1e4;font-family:Fredoka,sans-serif;color:#7a4e32;width:1380px}
+.row{display:flex;gap:14px;align-items:center;margin-bottom:12px;background:#fffaf3;border:2px solid #7a4e32;border-radius:16px;padding:10px 14px}
+.row h2{width:150px;margin:0;font-size:22px}.row h2 small{display:block;font-size:13px;font-weight:500}
+.c{width:150px;height:210px}.c svg{width:100%;height:100%}.lacey{width:120px;height:120px}.lacey svg{width:100%;height:100%;overflow:visible}</style></head><body>
+<div id="out"></div>
+<script src="../js/art.js?v=6"></script>
+<script>
+const rows=[['Today',null,'as it is now'],['1 · Dusk',1,'navy spades to match Lacey, rose hearts, softer gold'],['2 · Garden',2,'mint backdrop for black suits, sage gems like Four petals'],['3 · Moonlight',3,'navy spades, silver-lilac crowns']];
+const base=Art.withColours(Art.DECKS.buddies,false);
+document.getElementById('out').innerHTML=rows.map(([n,k,d])=>{const deck=Object.assign({},base,{tune:Art.BUDDY_TUNES[k]});
+ const cards=[[13,'spades'],[12,'spades'],[11,'spades'],[1,'spades'],[13,'hearts'],[12,'hearts'],[11,'hearts']].map(([rank,suit])=>`<div class="c">${Art.card({suit,rank,up:true},deck)}</div>`).join('');
+ return `<div class="row"><h2>${n}<small>${d}</small></h2>${cards}${k===null?'':''}</div>`}).join('')+`<div class="row"><h2>with<small>Lacey + Four petals back</small></h2><div class="lacey">${Art.lacey('tada')}</div><div class="c">${Art.back(Object.assign({},base,{back:'classicPetal'}))}</div></div>`;
+</script></body></html>

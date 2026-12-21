@@ -231,9 +231,12 @@ window.Art = (() => {
     let ring = '';
     for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; ring += pip(card.suit, 50 + Math.sin(a) * 37, 88 - Math.cos(a) * 41, 7, mix(colour, '#ffffff', 0.45), 0); }
     const capY = { spades: 65, hearts: 69, diamonds: 64, clubs: 64 }[card.suit];
+    const T = deck.tune || {}, jewel = colour === '#4a4370' || (T.colours && colour === T.colours.spades) ? (T.jewel || '#ff9fb4') : colour;
+    let hatSvg = deck.hats ? buddyHat(card.rank, jewel, deck.hats, card.suit) : card.rank === 11 ? buddyHat(11, jewel, 'c', card.suit) : hat(card.rank, jewel, 0);
+    if (T.gold) hatSvg = hatSvg.split(GOLD).join(T.gold).split(GOLD2).join(T.gold2 || T.gold);
     return `<ellipse cx="50" cy="88" rx="44" ry="48" fill="${tint}"/>${ring}` +
       pip(card.suit, 50, 92, 50, colour, 2.2, true) +
-      `<g transform="translate(50 ${capY}) scale(1.25)">${deck.hats ? buddyHat(card.rank, colour === '#4a4370' ? '#ff9fb4' : colour, deck.hats, card.suit) : card.rank === 11 ? buddyHat(11, colour === '#4a4370' ? '#ff9fb4' : colour, 'c', card.suit) : hat(card.rank, colour === '#4a4370' ? '#ff9fb4' : colour, 0)}</g>`;
+      `<g transform="translate(50 ${capY}) scale(1.25)">${hatSvg}</g>`;
   }
   // round 1: suit-tinted arch frame with the character inside (Jack, Queen or King)
   function courtArch(card, deck, colour, tint) {
@@ -255,6 +258,15 @@ window.Art = (() => {
     return pts.map(([x, y], i) => `<path d="M${x},${y - 3.4} Q${x + 0.6},${y - 0.6} ${x + 3.4},${y} Q${x + 0.6},${y + 0.6} ${x},${y + 3.4} Q${x - 0.6},${y + 0.6} ${x - 3.4},${y} Q${x - 0.6},${y - 0.6} ${x},${y - 3.4} Z" fill="#fff" opacity="${i % 2 ? 0.9 : 0.75}"/>`).join('');
   }
 
+  // round 7 mocks: Suit Buddies tuned to sit with the dusk-navy Lacey, the Four petals back and the wallpaper (?buddy=1|2|3)
+  const BUDDY_TUNES = {
+    1: { name: 'Dusk', colours: { spades: '#5d5a99', clubs: '#5d5a99', hearts: '#e0607c', diamonds: '#e0607c' },
+      tint: { spades: '#e6e4f5', clubs: '#e6e4f5', hearts: '#fde7eb', diamonds: '#fde7eb' }, jewel: '#ffb3c4', gold: '#f7d77f', gold2: '#ecc160' },
+    2: { name: 'Garden', tint: { spades: '#dcefe2', clubs: '#dcefe2', hearts: '#fbe6e6', diamonds: '#fbe6e6' }, jewel: '#7fbb92' },
+    3: { name: 'Moonlight', colours: { spades: '#4b4a80', clubs: '#4b4a80' }, tint: { spades: '#ebeaf5', clubs: '#ebeaf5', hearts: '#fbe9ec', diamonds: '#fbe9ec' },
+      jewel: '#8f8bbb', gold: '#dcdcf0', gold2: '#c6c5e3' },
+  };
+
   /* ---------- colour helper ---------- */
   function mix(a, b, t) {
     const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -265,7 +277,8 @@ window.Art = (() => {
   /* ---------- a whole face-up card ---------- */
   const FONT = `font-family="Fredoka, 'Trebuchet MS', system-ui, sans-serif" font-weight="600"`;
   function cardFace(card, deck) {
-    const colour = deck.colours[card.suit], tint = (deck.four ? TINT4 : TINT2)[card.suit];
+    const T = deck.tune;   // round 7 mock: Suit Buddies colours tuned to the dusk-navy Lacey
+    const colour = (T && T.colours && T.colours[card.suit]) || deck.colours[card.suit], tint = (T && T.tint && T.tint[card.suit]) || (deck.four ? TINT4 : TINT2)[card.suit];
     const r = card.rank, label = RANKS[r];
     let s = `<rect x="1.2" y="1.2" width="97.6" height="137.6" rx="9" fill="${deck.face || CREAM}" stroke="${O}" stroke-width="2.4"/>`;
     // the corner index: big and clear, readable when cards overlap and on a small phone
@@ -640,5 +653,5 @@ window.Art = (() => {
   };
   const withColours = (deck, four) => Object.assign({}, deck, { colours: four ? COLOURS.four : COLOURS.classic, four });
 
-  return { suitsWall, O, SUITS, RANKS, COLOURS, KINDS, DECKS, BACKS: SHOWN_BACKS, BACK_NAMES, card, back, pip, lacey, laceyBody, mix, withColours, svg, icon, suitIcon, ICONS: Object.keys(ICONS) };
+  return { BUDDY_TUNES, suitsWall, O, SUITS, RANKS, COLOURS, KINDS, DECKS, BACKS: SHOWN_BACKS, BACK_NAMES, card, back, pip, lacey, laceyBody, mix, withColours, svg, icon, suitIcon, ICONS: Object.keys(ICONS) };
 })();

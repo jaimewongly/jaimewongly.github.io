@@ -59,7 +59,7 @@
   /* ---------- the deck's pictures, made once and reused ---------- */
   let deck, faceCache = new Map(), backSvg = '';
   function setDeck() {
-    deck = Object.assign(Art.withColours(Art.DECKS[S.settings.deck], S.settings.four), { back: S.settings.back });
+    deck = Object.assign(Art.withColours(Art.DECKS[S.settings.deck], S.settings.four), { back: S.settings.back, tune: Art.BUDDY_TUNES[Q.get('buddy')] });
     if (Q.get('back')) deck.back = Q.get('back');
     if (Q.get('court')) { deck.courtStyle = Q.get('court'); if (Q.get('court') === 'mirror') deck.court = ['puppy', 'kitty', 'bear']; }
     faceCache = new Map(); backSvg = Art.back(deck);
@@ -488,26 +488,12 @@
     persist(); renderPickers(); refresh();
     const card = () => { winSkip = null; showWin(score, t, isBest); };
     if (reduced) { later(500, card); return; }
-    later(1250, () => { SND.win(); confetti(); const d = document.createElement('div'); d.className = 'lacey-pop'; d.innerHTML = Art.lacey('tada'); $('fx').appendChild(d); });
-    later(1350, () => $("donePile").querySelectorAll('.mini').forEach((m, k) => m.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-14px) rotate(-6deg)' }, { transform: 'translateY(0)' }], { duration: 420, delay: k * 70 })));
-    later(2700, card);
-    winSkip = () => { winTimers.forEach(clearTimeout); winTimers = []; if (!$('fx').querySelector('.lacey-pop')) { const d = document.createElement('div'); d.className = 'lacey-pop'; d.innerHTML = Art.lacey('tada'); $('fx').appendChild(d); } card(); };
+    later(danceWin(), card);
+    winSkip = () => { winTimers.forEach(clearTimeout); winTimers = []; card(); };
   }
   const skip = (e) => { if (winSkip && $('win').hidden) { e.preventDefault(); e.stopPropagation(); winSkip(); } };
   document.addEventListener('pointerdown', skip, true);
   document.addEventListener('keydown', skip, true);
-  function confetti() {
-    const box = $('fx'), W = innerWidth, Hh = innerHeight, N = W < 500 ? 22 : 36;
-    for (let k = 0; k < N; k++) {
-      const d = document.createElement('i'), s = 14 + Math.random() * 14, suit = Art.SUITS[k % 4];
-      d.style.width = d.style.height = s + 'px'; d.style.left = Math.random() * W + 'px';
-      d.innerHTML = `<svg viewBox="-0.6 -0.6 1.2 1.2">${Art.pip(suit, 0, 0, 1, deck.colours[suit], 0.06)}</svg>`;
-      box.appendChild(d);
-      const an = d.animate([{ transform: 'translate(0,0) rotate(0)' }, { transform: `translate(${(Math.random() * 2 - 1) * 80}px, ${Hh + 80}px) rotate(${(Math.random() * 2 - 1) * 360}deg)` }],
-        { duration: 2600 + Math.random() * 1600, delay: Math.random() * 600, easing: 'cubic-bezier(.3,.1,.6,1)', fill: 'both' });
-      an.onfinish = () => d.remove();
-    }
-  }
   function showWin(score, t, isBest) {
     $('winArt').innerHTML = Art.lacey('tada');
     $('winTitle').textContent = isDaily() ? 'Today’s deal is done!' : 'All eight runs home!';
@@ -519,11 +505,53 @@
   function closeWin(quiet) {
     winTimers.forEach(clearTimeout); winTimers = []; winSkip = null;
     $('win').hidden = true;
-    if (!quiet) { const p = $('fx').querySelector('.lacey-pop'); if (p) p.remove(); }
+    if (!quiet) $('fx').querySelectorAll('.lacey-pop, .lacey-dance').forEach((p) => p.remove());
   }
   $('winAdmire').addEventListener('click', () => closeWin());
   $('winNext').addEventListener('click', () => { closeWin(true); if (isDaily()) { S.settings.mode = 'classic'; start(); } else start({ fresh: true }); });
   $('win').addEventListener('click', (e) => { if (e.target.id === 'win') closeWin(); });
+
+  /* ---------- Jaime's round 7 pick (2026-12-20): the Dance win, Lacey swinging on her thread in suit confetti ---------- */
+  const fxEl = (cls, html, css) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; Object.assign(d.style, css); $('fx').appendChild(d); return d; };
+  const kingsBounce = () => later(100, () => $('donePile').querySelectorAll('.mini').forEach((m, k) => m.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-14px) rotate(-6deg)' }, { transform: 'translateY(0)' }], { duration: 420, delay: k * 70 })));
+  // Lacey drops in on her thread and dances, swinging, while suit-shaped confetti rains in the table's colours
+  function danceWin() {
+    SND.win(); kingsBounce();
+    const len = Math.round(innerHeight * 0.1), size = Math.min(170, innerWidth * 0.3);
+    const d = fxEl('lacey-dance', `<i style="position:absolute;left:50%;top:0;width:2px;margin-left:-1px;height:${len + 8}px;background:#7a4e32"></i><div style="position:absolute;left:50%;top:${len}px;width:${size}px;height:${size}px;margin-left:${-size / 2}px">${Art.lacey('tada')}</div>`,
+      { position: 'absolute', left: '50%', top: 0, width: 0, height: (len + size) + 'px', transformOrigin: '0 0' });
+    d.animate([{ transform: 'translateY(-110%)' }, { transform: 'translateY(6%)', offset: 0.7 }, { transform: 'translateY(0)' }], { duration: 800, easing: 'ease-out', fill: 'both' });
+    d.animate([{ rotate: '-10deg' }, { rotate: '10deg' }], { duration: 650, delay: 800, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
+    const cols = ['#4a4370', '#8f8bbb', '#e4506a', '#7fbb92', '#fffaf3'];
+    const box = $('fx'), W = innerWidth, N = W < 500 ? 30 : 54;
+    for (let k = 0; k < N; k++) {
+      const c = document.createElement('i'), s = 16 + (k * 7) % 18, suit = Art.SUITS[k % 4], x = (k * 97) % W;
+      c.style.width = c.style.height = s + 'px'; c.style.left = x + 'px';
+      c.innerHTML = `<svg viewBox="-0.6 -0.6 1.2 1.2">${Art.pip(suit, 0, 0, 1, cols[k % cols.length], 0.06)}</svg>`;
+      box.appendChild(c);
+      c.animate([{ transform: 'translate(0,0) rotate(0)' }, { transform: `translate(${((k * 37) % 160) - 80}px, ${innerHeight + 80}px) rotate(${((k * 53) % 720) - 360}deg)` }],
+        { duration: 2600 + (k * 131) % 1500, delay: 300 + (k * 61) % 900, easing: 'cubic-bezier(.3,.1,.6,1)', fill: 'both' }).onfinish = () => c.remove();
+    }
+    return 3400;
+  }
+  // for testing: ?winmock=1 finishes the game at once (&freeze=ms stops the scene at that moment)
+  if (Q.get('winmock')) setTimeout(() => {
+    // for exact frames: every animation remembers when it began, so ?freeze=ms can stop the scene at that moment
+    const A0 = Element.prototype.animate; Element.prototype.animate = function (...a) { const an = A0.apply(this, a); an._born = performance.now(); return an; };
+    g.cols = g.cols.map(() => []); g.stock = []; g.done = ['spades', 'hearts', 'clubs', 'diamonds', 'spades', 'hearts', 'clubs', 'diamonds'];
+    render(false); win();
+    const fz = +Q.get('freeze');
+    if (fz) setTimeout(() => { winTimers.forEach(clearTimeout); document.getAnimations().forEach((a) => { a.pause(); a.currentTime = a._born != null ? performance.now() - a._born : 700; }); }, fz);
+  }, 300);
+
+  // round 7 mock: ?courts=1 lays King-to-8 runs in the first columns, so the court buddies show big in a real column
+  if (Q.get('courts')) setTimeout(() => {
+    const take = (suit, rank) => Object.assign(g.stock.pop(), { suit, rank, up: true });   // reuse real cards, so each has its element
+    ['spades', 'hearts', 'clubs', 'diamonds'].forEach((suit, c) => { g.cols[c] = g.cols[c].filter((x) => !x.up).slice(0, 1).concat([13, 12, 11, 10, 9, 8].map((rank) => take(suit, rank))); });
+    g.cols[4] = g.cols[4].filter((x) => !x.up).slice(0, 1).concat([take('spades', 1)]);
+    [['spades', 13], ['spades', 12], ['spades', 11], ['hearts', 13], ['hearts', 12]].forEach(([suit, rank], k) => { const col = g.cols[5 + k]; Object.assign(col[col.length - 1], { suit, rank }); });
+    render(false);
+  }, 300);
 
   /* ---------- settings ---------- */
   function renderSettings() {

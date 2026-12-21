@@ -198,7 +198,7 @@ button:disabled { opacity: .45; cursor: default; transform: none; }
 
 /* ---------- palettes (round 2 options; html.pal-*) ---------- */
 html.pal-felt { --page: #e9f1e4; --bg1: #dfeedd; --bg2: #edf4e8; --bg3: #f5f7ef; --title: #3f8a5c; --shadow: #cfe2cb; --soft: #cfe3cf; --soft2: #b7d6bb; --lav: #3f8a5c;
-  --mat: #a8d6b4; --mat-line: #86c096; --mat-shadow: #86b893; --slot: #6fae80; }
+  --mat: #c2dbae; --mat-line: #a3c490; --mat-shadow: #a2bf8d; --slot: #84a972; }   /* warm meadow, Jaime's round 7 pick */
 html.pal-cream { --page: #f7efe2; --bg1: #f6eadb; --bg2: #faf3e8; --bg3: #fcf8f1; --title: #c4643f; --shadow: #ecd9c2; --soft: #ecdcc6; --soft2: #dfc6a6; --lav: #c4643f;
   --mat: #f0cfa6; --mat-line: #dcae7a; --mat-shadow: #d9b48b; --slot: #c8955e; }
 html.pal-sky { --page: #e4eef8; --bg1: #dbe8f6; --bg2: #ebf2fa; --bg3: #f4f8fc; --title: #4a76b8; --shadow: #cfdcec; --soft: #d2e0f0; --soft2: #b5cbe6; --lav: #4a76b8;
