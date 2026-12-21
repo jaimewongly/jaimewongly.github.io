@@ -109,7 +109,7 @@
     b.className = "board";
     b.style.gridTemplateColumns = `var(--clue) repeat(${n}, var(--cell)) var(--clue)`;
     b.style.gridTemplateRows = `var(--clue) repeat(${n}, var(--cell)) var(--clue)`;
-    b.innerHTML = `<div class="counter" aria-hidden="true"></div>`;
+    b.innerHTML = `<div class="counter" aria-hidden="true"></div><div class="cloth" aria-hidden="true"></div>`;
     cells = []; clueEls = new Array(4 * n); clueCache.length = 0;
     const SIDES = ["top", "right", "bottom", "left"];
     for (let R = 0; R < n + 2; R++) for (let C = 0; C < n + 2; C++) {

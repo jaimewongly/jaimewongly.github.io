@@ -43,17 +43,13 @@ window.ART = (() => {
     </g></svg>`;
   }
 
-  // A customer's order bubble round the edge: the number of cakes they can see.
-  // side 0 top, 1 right, 2 bottom, 3 left: the bubble's little tail points at the grid.
+  // A customer's order tag on the tablecloth's border: the number of cakes they can see.
+  // side (0 top, 1 right, 2 bottom, 3 left) is kept for callers; every tag looks the same.
   // mood: "" waiting, "happy" their line is right, "worried" their line is full but wrong.
   function clue(num, side, mood) {
     const fill = mood === "happy" ? "#c9ecd2" : mood === "worried" ? "#ffd6da" : "#fffaf3";
-    const tails = [
-      "M16 30l4 6 4-6", "M10 16l-6 4 6 4", "M16 10l4-6 4 6", "M30 16l6 4-6 4"
-    ];
     return `<svg viewBox="0 0 40 40" aria-hidden="true">
-      <path d="${tails[side]}" fill="${fill}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>
-      <rect x="6" y="6" width="28" height="28" rx="11" fill="${fill}" stroke="${O}" stroke-width="2"/>
+      <rect x="6" y="6" width="28" height="28" rx="8" fill="${fill}" stroke="${O}" stroke-width="2.2"/>
       <text x="20" y="21" text-anchor="middle" dominant-baseline="central" font-family="Fredoka, Trebuchet MS, sans-serif" font-weight="600" font-size="19" fill="${O}">${num}</text>
     </svg>`;
   }
