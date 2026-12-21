@@ -149,6 +149,7 @@
     const bw = Math.floor(Math.max(200, Math.min(w, h, n * 70 + 80)));
     document.documentElement.style.setProperty("--bw", bw + "px");
     layTrack(bw);
+    if (typeof paintScenery === "function") paintScenery();
   }
 
   // The track, from the first sketch: two grey rails with wooden slats on top.
@@ -196,11 +197,13 @@
     if (P && P.length === T.E) for (let e = 0; e < T.E; e++) [el.lo[e], el.lf[e], el.sl[e]].forEach(x => x.classList.toggle("on", P[e] === 1));
   }
   // the scenery behind everything, drawn to the window's size
-  let sceneKey = "";
+  var sceneKey = "";
   function paintScenery() {
-    const w = window.innerWidth, h = window.innerHeight, key = w + "x" + h;
+    const w = window.innerWidth, h = window.innerHeight, b = $("board").getBoundingClientRect(), st = $("status").getBoundingClientRect();
+    const at = { boardTop: Math.round(b.top), skyTop: Math.round(st.bottom) };
+    const key = [w, h, at.boardTop, at.skyTop].join();
     if (key === sceneKey || !TH.scenery) return; sceneKey = key;
-    $("scenery").innerHTML = TH.scenery(w, h);
+    $("scenery").innerHTML = TH.scenery(w, h, at);
   }
   paintScenery();
   window.addEventListener("resize", paintScenery);

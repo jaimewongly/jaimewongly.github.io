@@ -54,7 +54,7 @@ window.THEME = (() => {
 
     // the background, "Country line: meadow": pale sky, two soft clouds, low hills with little round trees.
     // Drawn to the window's size so nothing stretches; flat fills only.
-    scenery(w, h) {
+    meadow(w, h) {
       const cloud = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0,0 c0,-3 4,-4 6,-2 c1,-3 6,-3 7,0 c3,0 4,4 0,4 h-11 c-2,0 -2,-2 -2,-2 Z" fill="#fff"/>`;
       const tree = (x, y, s) => `<path d="M${x},${y + 2 * s} V${y - 5 * s}" stroke="#b08a63" stroke-width="${1.3 * s}" stroke-linecap="round"/><circle cx="${x}" cy="${y - 7.5 * s}" r="${3.8 * s}" fill="#a9cf92"/>`;
       // a gentle row of hills: a few soft bumps across the width
@@ -84,6 +84,62 @@ window.THEME = (() => {
         ${trees}
         <path d="${hills(yNear, 14, bumpsNear, 1)}" fill="#c9e0b6"/>
       </svg>`;
+    },
+
+    // "Rocky Mountain meadow" (trial): snowy peaks, a turquoise lake and evergreens.
+    // Phone first: given the board's top (and the top of the open sky above it), the peaks rise into that band.
+    scenery(w, h, at = {}) {
+      const bt = at.boardTop != null ? at.boardTop : h * 0.5;      // where the board starts
+      const st = at.skyTop != null ? at.skyTop : bt - 90;           // the top of the clear band above it
+      const band = Math.max(30, bt - st);
+      const wide = w > 600;
+      let seed = 5;
+      const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+      const cloud = (x, y, k) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0,0 c0,-3 4,-4 6,-2 c1,-3 6,-3 7,0 c3,0 4,4 0,4 h-11 c-2,0 -2,-2 -2,-2 Z" fill="#fff"/>`;
+      const pine = (x, y, k, col) =>
+        `<rect x="${x - .9 * k}" y="${y - 2.4 * k}" width="${1.8 * k}" height="${2.6 * k}" fill="#b08a63"/>` +
+        `<path d="M${x},${y - 15 * k} L${x + 4 * k},${y - 9.5 * k} H${x + 2.4 * k} L${x + 5.6 * k},${y - 5.4 * k} H${x + 3.6 * k} L${x + 7 * k},${y - 2 * k} H${x - 7 * k} L${x - 3.6 * k},${y - 5.4 * k} H${x - 5.6 * k} L${x - 2.4 * k},${y - 9.5 * k} H${x - 4 * k} Z" fill="${col}"/>`;
+      // a range of peaks: valley, peak, valley... Each snow cap follows its own mountain's two slopes
+      // down to the same depth, with a gently jagged lower edge.
+      const range = (base, top, low, n, col, snow) => {
+        const pts = [[-w * 0.05, low + (base - low) * 0.4]];
+        const step = w * 1.1 / n;
+        for (let i = 0; i < n; i++) {
+          const x = -w * 0.05 + step * (i + 0.5) + (rnd() - .5) * step * .25;
+          pts.push([x, top + rnd() * (low - top) * 0.45]);                       // a peak
+          pts.push([x + step * (0.45 + rnd() * .1), low + (base - low) * (0.2 + rnd() * .3)]);   // the valley after it
+        }
+        let d = `M${pts[0][0]},${base} L${pts[0][0]},${pts[0][1]}`, caps = "";
+        pts.slice(1).forEach(p => d += ` L${p[0]},${p[1]}`);
+        if (snow) for (let i = 1; i < pts.length - 1; i += 2) {
+          const [px, py] = pts[i], L = pts[i - 1], R = pts[i + 1];
+          const depth = Math.min(L[1], R[1]) - py, f = 0.3, cy = py + depth * f;
+          // where the cap's edge meets each slope, at the same height on both sides
+          const lx = px + (L[0] - px) * ((cy - py) / (L[1] - py)), rx = px + (R[0] - px) * ((cy - py) / (R[1] - py));
+          const teeth = 4, dz = depth * 0.07;
+          let edge = "";
+          for (let j = teeth - 1; j >= 1; j--) edge += ` L${rx + (lx - rx) * (j / teeth) + (rnd() - .5) * 2},${cy + (j % 2 ? dz : -dz * 0.35)}`;
+          caps += `<path d="M${px},${py} L${rx},${cy}${edge} L${lx},${cy} Z" fill="#fff" stroke-linejoin="round"/>`;
+        }
+        return `<path d="${d} L${w * 1.05},${base} Z" fill="${col}"/>${caps}`;
+      };
+      // phone: the far peaks reach most of the way up the band, the nearer ones stop just above the board
+      const farTop = bt - band * 0.88, nearTop = bt - band * 0.42;
+      const lake = wide ? h * 0.6 : bt + band * 0.6, meadowY = lake + (wide ? h * 0.04 : 12);
+      let s = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><rect width="${w}" height="${h}" fill="#e6f1f5"/>`;
+      s += cloud(w * .06, Math.min(h * .12, st + 10), wide ? 3 : 2) + cloud(w * .8, Math.min(h * .09, st), wide ? 2.4 : 1.6);
+      if (wide) s += range(lake, h * 0.28, h * 0.5, Math.max(4, Math.round(w / 220)), "#cfdbe6", true) + range(lake, h * 0.4, h * 0.54, Math.max(5, Math.round(w / 170)), "#bccbd9", true);
+      else s += range(lake, farTop, bt + 10, 3, "#cfdbe6", true) + range(lake, nearTop, bt + 26, 4, "#bccbd9", true);
+      // phone: a row of evergreens peeking up over the board's top edge, at the foot of the mountains
+      if (!wide) for (let x = 4 + rnd() * 8; x < w; x += 15 + rnd() * 22) s += pine(x, bt + 8, 1.35 + rnd() * .5, rnd() < .45 ? "#77ad85" : "#86b98f");
+      s += `<rect x="0" y="${lake - 2}" width="${w}" height="${meadowY - lake + 6}" fill="#a9ddd5"/>`;
+      s += `<path d="M0,${meadowY} C${w * .25},${meadowY - 6} ${w * .5},${meadowY - 4} ${w * .7},${meadowY} S${w},${meadowY - 3} ${w},${meadowY - 3} V${h} H0 Z" fill="#d9e9c9"/>`;
+      const ps = Math.max(1.2, Math.min(2.2, w / 300));
+      for (let x = 6 + rnd() * 10; x < w; x += 16 * ps + rnd() * 26 * ps) s += pine(x, meadowY + 6 + rnd() * 6, ps * (.85 + rnd() * .4), rnd() < .4 ? "#77ad85" : "#86b98f");
+      const yNear = Math.round(h * 0.9);
+      s += `<path d="M0,${yNear} C${w * .3},${yNear - 10} ${w * .6},${yNear - 8} ${w},${yNear - 2} V${h} H0 Z" fill="#c9e0b6"/>`;
+      for (let x = 10 + rnd() * 20; x < w; x += 40 + rnd() * 60) s += pine(x, yNear + 6 + rnd() * 4, 1.1 + rnd() * .3, "#77ad85");
+      return s + `</svg>`;
     },
 
     // title plate ornament: the engine on a little piece of track

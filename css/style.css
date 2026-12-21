@@ -176,6 +176,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .hint { font-size: 13.5px; margin-top: 6px; }
   .board { border-width: 2.5px; border-radius: 14px; }
 }
+/* phone first: size and difficulty share one row, and the board sits low so the peaks rise into the sky above it */
+@media (max-width: 520px) {
+  .opts { display: flex; justify-content: center; gap: 10px; margin-top: 8px; }
+  .opts .optrow { width: auto; margin: 0; }
+  .opts .lb { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .opts .tabs { flex-wrap: nowrap; gap: 4px; }
+  .opts .tab { padding: 0 8px; font-size: 14.5px; }
+  .board { margin: auto auto 0; }
+}
 @media (max-height: 700px) { .hint { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
