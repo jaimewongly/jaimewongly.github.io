@@ -42,7 +42,7 @@
   // puzzles made ahead of time in a background worker (Hard can take a moment on a phone)
   const READY = {}, asked = new Set();
   let maker = null;
-  try { maker = new Worker("js/maker.js?v=20261221n"); maker.onmessage = (e) => { READY[e.data.key] = e.data.puz; }; maker.onerror = () => { maker = null; }; } catch { maker = null; }
+  try { maker = new Worker("js/maker.js?v=20261221o"); maker.onmessage = (e) => { READY[e.data.key] = e.data.puz; }; maker.onerror = () => { maker = null; }; } catch { maker = null; }
   function prepare(diff, key) { if (!maker || asked.has(key) || READY[key]) return; asked.add(key); maker.postMessage({ diff, key }); }
   function prepareAhead() {
     for (const d of DIFFS) {
@@ -146,6 +146,7 @@
     $("new-btn").textContent = free ? "New order" : "New";
     $("new-btn").hidden = S.mode === "daily" || free;
     $("hint-btn").hidden = free;
+    $("invite-btn").hidden = !free;
     $("card").hidden = free;
     document.body.classList.toggle("free", free);
     $("next-btn").textContent = $("back-btn").textContent = S.mode === "daily" ? "Play Orders" : "Next order";
@@ -273,37 +274,14 @@
   const cookieName = (k) => `${E.FIN_ADJ[k.f]} ${E.SHAPE_WORD[k.s][0]}`;
 
   // clue pictures: the cookies it names, a little sign between them
+  // Jaime's pick B: a sign for the kind of clue; spot, row and column clues show a little map of the box
   function clueArt(cl) {
-    const I = (k) => ART.cookie(puz.names[k].icon);
-    const Gi = (g) => ART.cookie(g.icon);
     switch (cl.t) {
-      case "at": return I(cl.a) + ART.mini(G.r, G.c, E.regCells(G, cl.reg));
-      case "notat": return I(cl.a) + ART.mini(G.r, G.c, E.regCells(G, cl.reg), true);
-      case "left": return I(cl.a) + ART.op.left + I(cl.b);
-      case "above": return I(cl.a) + ART.op.above + I(cl.b);
-      case "next": return I(cl.a) + ART.op.next + I(cl.b);
-      case "notnext": return I(cl.a) + ART.op.not + I(cl.b);
-      case "justleft": return I(cl.a) + ART.op.touch + I(cl.b);
-      case "samerow": case "samecol": return I(cl.a) + ART.op.same + I(cl.b);
-      case "between": return I(cl.b) + I(cl.a) + I(cl.c);
-      case "apart": return Gi(cl.A) + ART.op.not + Gi(cl.B);
-      case "allin": return Gi(cl.A) + ART.mini(G.r, G.c, E.regCells(G, cl.reg));
-      case "grouprow": return Gi(cl.A) + ART.op.same + Gi(cl.A);
-      case "eachrow": return Gi(cl.A) + ART.mini(G.r, G.c, [...Array(G.r).keys()].map((r) => r * G.c));
+      case "at": case "allin": return ART.mini(G.r, G.c, E.regCells(G, cl.reg));
+      case "notat": return ART.mini(G.r, G.c, E.regCells(G, cl.reg), true);
+      case "eachrow": return ART.mini(G.r, G.c, [...Array(G.r).keys()].map((r) => r * G.c));
     }
-    return "";
-  }
-  function freeArt(rule) {
-    const icon = rule.by ? ART.cookie(rule.by === "s" ? { s: rule.v } : { f: rule.v }) : "";
-    switch (rule.t) {
-      case "has": case "exact": return icon;
-      case "none": return icon + ART.op.not;
-      case "spot": return icon + ART.mini(G.r, G.c, rule.cells);
-      case "nosame": return ART.cookie({ s: "heart", f: "pinkLace" }) + ART.op.not + ART.cookie({ s: "heart", f: "pinkLace" });
-      case "mirror": return ART.mini(G.r, G.c, [...Array(G.n).keys()].filter((i) => G.col(i) === 0 || G.col(i) === G.c - 1));
-      case "allshapes": return ART.cookie({ s: "heart" }) + ART.cookie({ s: "teddy" });
-    }
-    return icon;
+    return ART.SIGN[cl.t] || "";
   }
   let builtFor = null;
   function renderClues(first) {
@@ -510,6 +488,27 @@
     friend = (friend + d + FR.length) % FR.length; persist();
     showFriend(true); renderGive(); SND.call();
   };
+  // the friend picker: every friend's face, name and favourite; tap one to call them over
+  function faceHtml(F, size) {
+    const sc = size / (F.hb * F.h * 1.02), w = F.w * sc, h = F.h * sc;
+    return `<img src="img/friends/${F.id}.png" alt="" style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;left:${(size / 2 - F.hx * w).toFixed(1)}px;top:${(size + 2 - F.hb * h).toFixed(1)}px">`;
+  }
+  function openPals() {
+    if (done || celebrating || !fp) return;
+    $("pal-list").innerHTML = FR.map((F, i) => `<li><button class="pal${i === friend ? " here" : ""}" data-i="${i}" aria-pressed="${i === friend}">
+      <span class="pal-face">${faceHtml(F, 52)}</span><b>${F.name}</b><small>loves ${wishOf(i).text}</small></button></li>`).join("");
+    $("pals").showModal();
+    const here = $("pal-list").querySelector(".here"); if (here) here.focus({ preventScroll: true });
+  }
+  $("pal-list").addEventListener("click", (e) => {
+    const b = e.target.closest(".pal"); if (!b) return;
+    $("pals").close();
+    const i = +b.dataset.i; if (i === friend) return;
+    friend = i; persist(); showFriend(true); renderGive(); SND.call();
+  });
+  $("invite-btn").addEventListener("click", openPals);
+  $("invite-ic").innerHTML = ART.HEART;
+  $("friend").addEventListener("click", () => { if (fp) openPals(); });
   $("give-prev").addEventListener("click", () => turnGive(-1));
   $("give-next").addEventListener("click", () => turnGive(1));
   $("give-btn").addEventListener("click", () => { if (fp && !done && box.some(Boolean)) giveBox(); });
@@ -663,7 +662,7 @@
   function fillHelp() {
     const ck = (s, f) => ART.cookie({ s, f });
     $("demo").innerHTML = `<div class="dbox">${ART.DOILY}${ART.DOILY}${ART.DOILY}</div><div class="dshelf"></div><div class="dck">${ck("heart", "sprinkle")}</div>`;
-    $("rule-1").innerHTML = ck("teddy", "chocStripe") + ART.op.left + ck("flower", "pinkLace");
+    $("rule-1").innerHTML = ART.SIGN.left;
     $("rule-2").innerHTML = ART.status.ok + ART.status.bad;
     $("rule-3").innerHTML = ART.BOXICON.replace("<svg ", '<svg style="width:36px;height:36px" ');
   }

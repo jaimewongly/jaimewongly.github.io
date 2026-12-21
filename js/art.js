@@ -84,6 +84,26 @@ window.ART = (() => {
     same: `<svg class="op" viewBox="0 0 16 16"><path d="M3.5 6 H12.5 M3.5 10 H12.5" fill="none" stroke="${O}" stroke-width="2.2" stroke-linecap="round"/></svg>`,
     touch: `<svg class="op" viewBox="0 0 16 16"><path d="M2.5 8 H7 M9 8 H13.5" stroke="${O}" stroke-width="2.2" stroke-linecap="round"/><circle cx="8" cy="8" r="1.4" fill="${O}"/></svg>`,
   };
+  // ---------- clue signs (Jaime's pick B): a plain picture for each kind of clue, with no real cookies drawn,
+  // so the card never gives the answer away. Spot, row and column clues use the little box maps instead.
+  const DOUGH = "#f8d7a4", PINK = "#ffadc9", TRACK = "#d9b59a";
+  const dot = (x, y, fill = DOUGH) => `<circle cx="${x}" cy="${y}" r="6.2" fill="${fill}" stroke="${O}" stroke-width="2"/>`;
+  const sgn = (inner) => `<svg class="sign" viewBox="0 0 50 28" aria-hidden="true">${inner}</svg>`;
+  const arrow = (x0, y0, x1, y1) => { const a = Math.atan2(y1 - y0, x1 - x0), h = 5, p = (d) => `${f(x1 - h * Math.cos(a + d))} ${f(y1 - h * Math.sin(a + d))}`;
+    return `<path d="M${x0} ${y0} L${x1} ${y1} M${p(0.6)} L${x1} ${y1} L${p(-0.6)}" fill="none" stroke="${O}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`; };
+  const cross = (x, y) => `<path d="M${x - 4} ${y - 4} L${x + 4} ${y + 4} M${x + 4} ${y - 4} L${x - 4} ${y + 4}" stroke="#e0607c" stroke-width="2.4" stroke-linecap="round"/>`;
+  const SIGN = {
+    left: sgn(dot(36, 14, PINK) + arrow(26, 14, 7, 14)),
+    above: sgn(dot(25, 20, PINK) + arrow(25, 11, 25, 1.5)),
+    justleft: sgn(dot(19, 15) + dot(31.4, 15, PINK) + arrow(30, 4.5, 20, 4.5)),
+    next: sgn(dot(19, 14) + dot(31.4, 14)),
+    notnext: sgn(dot(10, 14) + cross(25, 14) + dot(40, 14)),
+    between: sgn(dot(12, 14) + dot(38, 14) + dot(25, 14, PINK) + `<path d="M3 4 H47 M3 24 H47" stroke="${TRACK}" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="1 3.2"/>`),
+    samerow: sgn(`<path d="M4 20 H46" stroke="${TRACK}" stroke-width="2.4" stroke-linecap="round"/>` + dot(15, 13) + dot(35, 13)),
+    samecol: sgn(`<path d="M32 2 V26" stroke="${TRACK}" stroke-width="2.4" stroke-linecap="round"/>` + dot(24, 7.5) + dot(24, 20.5)),
+  };
+  SIGN.apart = SIGN.notnext; SIGN.grouprow = SIGN.samerow;
+
   // a tiny map of the box with some spots coloured in
   function mini(r, c, cells, no) {
     const s = 7, g = 1.6, W = c * s + (c - 1) * g + 4, H = r * s + (r - 1) * g + 4;
@@ -106,5 +126,5 @@ window.ART = (() => {
   const HEART = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.2C6 16.4 3.4 13.4 3.4 10a4.3 4.3 0 0 1 8.6-1.4A4.3 4.3 0 0 1 20.6 10c0 3.4-2.6 6.4-8.6 10.2Z" fill="#ffadc9" stroke="${O}" stroke-width="2" stroke-linejoin="round"/></svg>`;
   const BOXICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2.4" fill="#ffd6e2" stroke="${O}" stroke-width="1.8"/><path d="M2.4 8 L4.4 4 H19.6 L21.6 8 Z" fill="#ffc9d9" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 8 V20" stroke="#f08aa6" stroke-width="3"/></svg>`;
 
-  return { NAME, TAG, O, cookie, DOILY, DOILY_GIVEN, boxShell, lidClosed, BOW, op, mini, status, ORN, HEART, BOXICON };
+  return { NAME, TAG, O, cookie, DOILY, DOILY_GIVEN, SIGN, boxShell, lidClosed, BOW, op, mini, status, ORN, HEART, BOXICON };
 })();

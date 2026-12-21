@@ -93,6 +93,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .clue .ic svg.ck { width: 26px; height: 26px; flex: none; }
 .clue .ic svg.op { width: 14px; height: 14px; flex: none; }
 .clue .ic svg.mini { flex: none; margin-left: 2px; }
+.clue .ic svg.sign { width: 50px; height: 28px; flex: none; }
 .clue .tx { flex: 1; font-size: 14px; line-height: 1.15; text-wrap: balance; }
 .clue .st { flex: none; width: 24px; height: 24px; }
 .clue.ok .tx { color: #8a7463; }
@@ -216,6 +217,18 @@ body.free .counter { margin-bottom: 6px; }
 .sheet h2 { margin: 0 0 6px; color: var(--accent-deep); font-weight: 600; }
 .sheet p { margin: 8px 0; line-height: 1.4; }
 .sheet form { text-align: center; margin-top: 12px; }
+.rule-art svg.sign { width: 50px; height: 28px; }
+.pals { width: min(560px, calc(100vw - 24px)); }
+.pal-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; max-height: min(60vh, 520px); overflow-y: auto; }
+.pal { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px 7px; border: 2px solid transparent; border-radius: 16px; background: #fff; color: var(--ink); font: inherit; cursor: pointer; }
+.pal:hover { border-color: #f3c4d3; }
+.pal.here { border-color: var(--accent); background: #fff0f5; }
+.pal:focus-visible { outline: 3px solid var(--pick); outline-offset: 1px; }
+.pal-face { position: relative; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: #fff4ee; border: 2.5px solid var(--outline); }
+.pal-face img { position: absolute; max-width: none; }
+.pal b { font-weight: 600; color: var(--accent-deep); font-size: 15px; }
+.pal small { font-size: 12.5px; color: var(--ink-soft); line-height: 1.15; text-align: center; }
+body.free .friend { cursor: pointer; }
 .rules { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 10px; }
 .rules li { display: flex; align-items: center; gap: 12px; line-height: 1.35; }
 .rule-art { display: flex; align-items: center; gap: 2px; flex: none; width: 76px; justify-content: center; }
