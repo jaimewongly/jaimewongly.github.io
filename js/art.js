@@ -114,9 +114,9 @@ window.ART = (() => {
   const PATCH_FILL = { orange: "#f6b46a", greyw: "#bfb8c6", patch: "#f6b46a" };
   const CAST = [
     ["smooth", "golden", "sprout"], ["fluffy", "orange", "flower"], ["smooth", "greyw", "glasses"], ["fluffy", "cream", "bow"],
-    ["fluffy", "grey", "sprout"], ["smooth", "patch", ""], ["fluffy", "golden", ""], ["smooth", "orange", "bow"],
+    ["fluffy", "grey", "sprout"], ["smooth", "patch", ""], ["fluffy", "golden", "crumbs"], ["smooth", "orange", "bow"],
   ];
-  const HERO = 6;                                   // the golden fluffy hamster: title plate and win card (crumbs didn't read at that size, so he's plain)
+  const HERO = 6;                                   // the golden crumbs hamster: title plate and win card
   // the loaf: a squashed super-ellipse with a flat bottom; the fluffy one has soft bumps on the back, bum and cheek
   function loafPt(t) {
     const c = Math.cos(t), s = Math.sin(t), e = 2.35;
@@ -154,12 +154,11 @@ window.ART = (() => {
         front: `<path d="M26.2 8.6C22.6 4.4 17.6 4.6 18 7.6C18.3 10.2 22.8 10.6 26.2 8.6Z" fill="#ff9fb3" ${s}/><path d="M26.2 8.6C29.8 4.4 34.8 4.6 34.4 7.6C34.1 10.2 29.6 10.6 26.2 8.6Z" fill="#ff9fb3" ${s}/>` +
           `<path d="M25.4 9.4L22.8 14.2M27 9.4L29.6 14.2" fill="none" ${s}/><circle cx="26.2" cy="8.8" r="1.7" fill="#ff8fa6" ${s}/>` };
       case "crumbs": {
-        // a little biscuit piece by the mouth and crumbs stuck on the cheek
-        const k = big ? 1.35 : 1;
-        return { front: `<g stroke="${O}" stroke-width="${f(sf * .7)}" stroke-linejoin="round">` +
-          `<path d="M${f(50.2)} ${f(29.4)}l${f(4.4 * k)} ${f(-0.6 * k)}l${f(0.5 * k)} ${f(3.6 * k)}l${f(-4.2 * k)} ${f(0.9 * k)}z" fill="#e9b872"/>` +
-          `<circle cx="${f(52.4 + .4 * k)}" cy="${f(31 + .3 * k)}" r="${f(.45 * k)}" fill="#a8784a" stroke="none"/>` +
-          `<circle cx="45.6" cy="27.4" r="${f(.95 * k)}" fill="#e9b872"/><circle cx="48.6" cy="28.9" r="${f(.75 * k)}" fill="#e9b872"/><circle cx="47.2" cy="25.6" r="${f(.6 * k)}" fill="#e9b872"/></g>` };
+        // just two little crumbs stuck on his cheek
+        const r = big ? 1.3 : 1;
+        return { front: `<g fill="#f0c784" stroke="${O}" stroke-width="${f(sf * .6)}" stroke-linejoin="round">` +
+          `<path d="M${f(48.4)} ${f(27.2)}l${f(2.6 * r)} ${f(-0.9 * r)}l${f(0.8 * r)} ${f(2.3 * r)}l${f(-2.5 * r)} ${f(0.8 * r)}z"/>` +
+          `<circle cx="45.2" cy="${f(28.4)}" r="${f(1.15 * r)}"/></g>` };
       }
       default: return {};
     }
@@ -194,13 +193,17 @@ window.ART = (() => {
   // the title plate's little friend: the golden fluffy hamster, sitting on the plate
   const mascot = (px = 56) => hamster(px, false, HERO, true);
 
-  // the page wallpaper: soft wood shavings and a few seeds
+  // the page wallpaper: striped sunflower seeds with pumpkin seeds, peanuts and millet (it drifts very slowly; see style.css)
+  const WP = 160;
+  const wpSeed = (x, y, a, s = 1) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})"><path d="M0-9.5C5.4-5 5.4 5 0 9.5C-5.4 5-5.4-5 0-9.5Z" fill="#6e625c" stroke="${O}"/><path d="M-1.9-6.2V6.4M1.9-6.2V6.4" stroke="#efe5d6" stroke-width="1.1" stroke-linecap="round"/><path d="M0-8V8" stroke="#efe5d6" stroke-width=".8" stroke-linecap="round" opacity=".7"/></g>`;
+  const wpPumpkin = (x, y, a) => `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M0-8C5-6 5 5 0 8C-5 5-5-6 0-8Z" fill="#ece4bd" stroke="${O}"/><path d="M0-5.5V5" stroke="#d6cc9c" stroke-linecap="round"/></g>`;
+  const wpPeanut = (x, y, a) => `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-5 0a5 5.4 0 0 1 8-4.2a5 5.4 0 1 1 0 8.4A5 5.4 0 0 1-5 0Z" fill="#e9c78f" stroke="${O}"/><path d="M-3-2l.1 1M1 1.5l.1 1M5-1.5l.1 1" stroke="#c99f62" stroke-width="1.1" stroke-linecap="round"/></g>`;
+  const wpMillet = (x, y) => `<circle cx="${x}" cy="${y}" r="2.3" fill="#f3d98c" stroke="${O}" stroke-width=".8"/>`;
   const wallpaper = () => "url(\"data:image/svg+xml," + encodeURIComponent(
-    `<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96'>` +
-    `<g fill='none' stroke='#efd2a8' stroke-width='3' stroke-linecap='round'>` +
-    `<path d='M8 14q8-8 14 0t12 0'/><path d='M54 30q6 6 12 0t12 2'/><path d='M14 62q6-7 13-2t11-3'/><path d='M60 78q7-6 13 0t11-2'/></g>` +
-    `<g fill='#e8cfae'><ellipse cx='44' cy='12' rx='3.4' ry='1.8' transform='rotate(30 44 12)'/><ellipse cx='86' cy='54' rx='3.4' ry='1.8' transform='rotate(-40 86 54)'/><ellipse cx='34' cy='86' rx='3.4' ry='1.8' transform='rotate(70 34 86)'/></g>` +
-    `</svg>`) + "\")";
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${WP}" height="${WP}" viewBox="0 0 ${WP} ${WP}"><g opacity=".62">` +
+    wpSeed(22, 24, 30) + wpPumpkin(76, 18, -40) + wpMillet(118, 30) + wpMillet(124, 36) + wpSeed(140, 70, -20, .95) + wpPeanut(56, 70, 25) +
+    wpMillet(18, 88) + wpSeed(98, 104, 70) + wpPumpkin(30, 136, 15) + wpSeed(130, 140, 140, .9) + wpMillet(70, 140) + wpMillet(150, 112) +
+    `</g></svg>`) + "\")";
 
   return { NAME, TAG, C, tile, tubes, house, bowl, hamster, mascot, wallpaper, HOUSES, CAST, HERO };
 })();

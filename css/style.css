@@ -27,9 +27,9 @@ body {
   -webkit-tap-highlight-color: transparent;
   overflow: hidden;
 }
-/* wood-shavings bedding, quiet under the header (art.js draws it) */
+/* seeds and nuts, quiet under the header (art.js draws it); drifts very slowly, and stays still with reduced motion */
 body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
-  background-image: var(--wallpaper); background-size: 96px 96px;
+  background-image: var(--wallpaper); background-size: 160px 160px; animation: wpdrift 90s linear infinite;
   -webkit-mask-image: linear-gradient(180deg, transparent 0, transparent 90px, #000 220px);
           mask-image: linear-gradient(180deg, transparent 0, transparent 90px, #000 220px); }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -196,6 +196,8 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
   .hf-tag { display: none; }
   .pm-card .ds { display: none; }
 }
+@keyframes wpdrift { to { background-position: 160px 160px; } }
+
 @media (max-height: 620px) { .hint { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
