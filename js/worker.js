@@ -1,7 +1,7 @@
 /* Lantern Festival: makes Endless puzzles off the main thread, so the page never freezes.
    Same checks as tools/build.html: the logic solver finishes it at its difficulty, the next-easier
    solver can't, and an exhaustive search (independent of the solver) finds exactly one answer. */
-importScripts('engine.js?v=20261221');
+importScripts('engine.js?v=20261223hint');
 function make(n, diff, seed) {
   const A = Akari, L = A.LEVELS[diff];
   for (let s = seed >>> 0; ; s = (s + 1) >>> 0) {

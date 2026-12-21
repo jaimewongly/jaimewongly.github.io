@@ -39,7 +39,7 @@
   const wanted = {};
   function maker() {
     if (worker === null) {
-      try { worker = new Worker('js/worker.js?v=20261221'); worker.onmessage = (e) => got(e.data); }
+      try { worker = new Worker('js/worker.js?v=20261223hint'); worker.onmessage = (e) => got(e.data); }
       catch (e) { worker = false; }   // no workers (opened from a file): make puzzles here instead
     }
     return worker;
@@ -102,7 +102,7 @@
   // while the first Endless puzzle for a board is being made
   function loading(on) {
     $('making').hidden = !on;
-    if (on) { locked = true; elapsed = 0; layout(); }
+    if (on) { locked = true; elapsed = 0; layout(); $('hintBtn').disabled = true; }
     $('board').style.visibility = on ? 'hidden' : '';
     if (on) { renderPickers(); $('timer').textContent = '0:00'; $('best').textContent = ''; $('left').textContent = ''; }
   }
@@ -146,6 +146,7 @@
     $('left').textContent = game.solved ? 'Festival lit!' : r.dark === 0 ? 'Every square lit' : r.dark + (r.dark === 1 ? ' dark square' : ' dark squares');
     $('undoBtn').disabled = locked || !undo.length;
     $('restartBtn').disabled = locked;
+    $('hintBtn').disabled = locked || game.solved;
     soundIcon();
   }
   function soundIcon() {
@@ -215,6 +216,72 @@
     if (ch.length) commit(ch, { origin: null, sound: () => SND.unpomf() });
   });
   $('newBtn').addEventListener('click', () => { closeWin(); start(true); });
+
+  /* ---------- hint: one gentle next step, no penalty ----------
+     A wrong mark comes first: a lantern that isn't in the answer comes down, or a dot on a square
+     that needs a lantern is cleared. Otherwise the logic solver (engine.js) starts from the player's
+     marks and the hint hangs one lantern it is forced to place, the one nearest the player's lanterns.
+     If the solver can't force one, a lantern from the answer is used instead. */
+  let solFor = null, sol = null;
+  function answer() {
+    if (solFor !== p) { solFor = p; const r = Akari.solve(p, 3); sol = r.solved ? r.st : null; }
+    return sol;
+  }
+  const HINT_WHY = {
+    'number needs all': 'That number needs a lantern here.',
+    'only light': 'Only a lantern here can light that square.',
+    'shared neighbours': 'Those two numbers share a lantern here.',
+  };
+  let tipT = 0;
+  function tip(msg) {
+    const t = $('tip');
+    if (t.dataset.base == null) t.dataset.base = t.textContent;
+    t.textContent = msg; t.classList.add('on');
+    clearTimeout(tipT);
+    tipT = setTimeout(() => { t.textContent = t.dataset.base; t.classList.remove('on'); }, 3200);
+  }
+  function pulse(i) {
+    const n = p.n, r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    r.setAttribute('class', 'hintpulse');
+    r.setAttribute('x', (i % n) + 0.06); r.setAttribute('y', ((i / n) | 0) + 0.06);
+    r.setAttribute('width', 0.88); r.setAttribute('height', 0.88); r.setAttribute('rx', 0.22);
+    board.svg.appendChild(r);
+    setTimeout(() => r.remove(), 2000);
+  }
+  function hint() {
+    if (locked || waiting || press || !game || game.solved) return;
+    const A = answer(); if (!A) return;
+    SND.unlock();
+    const n = p.n, mine = p.whites.filter((j) => board.lamps[j]);
+    const anchors = lastPlaced != null && board.lamps[lastPlaced] ? [lastPlaced, ...mine] : mine;
+    const far = (i) => anchors.length ? Math.min(...anchors.map((j) => Math.abs(((i / n) | 0) - ((j / n) | 0)) + Math.abs((i % n) - (j % n)))) : 0;
+    const nearest = (list) => list.map((i, k) => [far(i), k, i]).sort((x, y) => x[0] - y[0] || x[1] - y[1])[0][2];
+    let i, a, msg;
+    const wrongLamps = mine.filter((j) => A[j] !== 1);
+    const wrongDots = p.whites.filter((j) => board.dots[j] && !board.lamps[j] && A[j] === 1);
+    if (wrongLamps.length) { i = nearest(wrongLamps); a = 0; msg = 'That lantern doesn’t belong there, so it came down.'; }
+    else if (wrongDots.length) { i = nearest(wrongDots); a = 0; msg = 'That square needs a lantern after all, so the dot is gone.'; }
+    else {
+      const given = [];
+      for (const j of p.whites) if (board.lamps[j]) given.push([j, 1]); else if (board.dots[j]) given.push([j, 2]);
+      const r = Akari.solve(p, 3, { given, trace: true }), why = {};
+      const forced = [];
+      if (!r.bad) for (const t of r.trace) if (t.lv > 0 && t.v === 1 && !board.lamps[t.cell] && !(t.cell in why)) { why[t.cell] = t.why; forced.push(t.cell); }
+      if (forced.length) { i = nearest(forced); msg = HINT_WHY[why[i]] || 'A lantern has to go here.'; }
+      else {
+        const left = p.whites.filter((j) => A[j] === 1 && !board.lamps[j]);
+        if (!left.length) return;
+        i = nearest(left); msg = 'A lantern goes here.';
+      }
+      a = 1;
+    }
+    game.hints = (game.hints || 0) + 1;
+    if (a === 1) lastPlaced = i;
+    pulse(i);
+    tip(msg);
+    commit([[i, stateOf(i), a]], { sound: () => SND.hint() });
+  }
+  $('hintBtn').addEventListener('click', hint);
 
   /* ---------- pointer input ----------
      Tap: lantern. Long-press (touch or mouse): dot, then drag to dot more squares.
@@ -409,7 +476,7 @@
 
   function showWin(ms, isBest, prevBest) {
     $('winLantern').innerHTML = Art.lantern('joy', { sw: 0.05 });
-    $('winInfo').textContent = `${p.n}×${p.n} · ${DIFF_NAME[S.settings.diff]}${endless() ? ' · Endless ' + S.endless[base()] : ''} · ${fmt(ms)}`;
+    $('winInfo').textContent = `${p.n}×${p.n} · ${DIFF_NAME[S.settings.diff]}${endless() ? ' · Endless ' + S.endless[base()] : ''} · ${fmt(ms)}${game.hints ? ' · ' + game.hints + (game.hints === 1 ? ' hint' : ' hints') : ''}`;
     $('winBest').innerHTML = isBest ? (prevBest ? HOUSE_ICONS.svg('star') + ' New best time!' : HOUSE_ICONS.svg('star') + ' Your first time on this board!') : 'Best ' + fmt(prevBest);
     $('win').hidden = false; winOverBoard();
     $('winNext').focus();

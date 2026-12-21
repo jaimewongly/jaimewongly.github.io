@@ -122,7 +122,11 @@ button:disabled { opacity: .45; cursor: default; }
 @keyframes burst { 0% { transform: scale(.15); opacity: 1; } 55% { opacity: 1; } 100% { transform: scale(1.1); opacity: 0; } }
 
 .tools { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-.hint { margin: 2px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
+.hint { margin: 2px 0 0; font-size: 13px; color: var(--muted); text-align: center; transition: color .2s; }
+.hint.on { color: var(--accent); }
+/* the hinted square glows softly for a moment */
+.lfboard .hintpulse { fill: none; stroke: var(--accent); stroke-width: .08; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: hintpulse 1s ease-in-out 2 both; }
+@keyframes hintpulse { 0% { opacity: 0; transform: scale(1.25); } 35% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
 
 /* dialogs */
 .overlay { position: fixed; inset: 0; background: rgba(35, 32, 62, .6); display: grid; place-items: center; padding: 14px; z-index: 10; }

@@ -172,6 +172,11 @@
       return false;
     }
 
+    // opt.given: squares already known (from the player's correct marks), [[square, 1 lantern | 2 no lantern], ...]
+    if (opt.given) {
+      for (const [i, v] of opt.given) if (v === 1) place(i, 0, 'given');
+      for (const [i, v] of opt.given) if (v === 2) cross(i, 0, 'given');
+    }
     for (let guard = 0; guard < 10000 && !bad; guard++) {
       if (level1()) continue;
       if (bad) break;
@@ -185,7 +190,7 @@
       for (const y of whites) if (!lit[y]) { solved = false; break; }
       if (solved) for (const w of walls) if (wallInfo(w).need !== 0) { solved = false; break; }
     }
-    const used = steps[3] ? 3 : steps[2] ? 2 : 1;
+    const used = steps[3] ? 3 : steps[2] ? 2 : 1;   // steps[0] counts given squares
     return { solved, bad, steps, used, st, lit, trace };
   }
 

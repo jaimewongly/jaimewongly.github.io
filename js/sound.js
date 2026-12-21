@@ -203,6 +203,10 @@ window.SND = (() => {
     chime(t = 0.06) {
       lab(LAB_LEVEL.numberOk, (v) => [[LN.E6, 0], [LN.A6, 0.07]].forEach(([f, at]) => v.bell({ at, f, vol: 0.06, parts: LINST.chime, len: 0.6, wet: 0.35 })), t);
     },
+    // a hint: two soft chimes going up, like a little "here!"
+    hint() {
+      lab(LAB_LEVEL.numberOk, (v) => [[LN.D6, 0], [LN.G6, 0.1]].forEach(([f, at]) => v.bell({ at, f, vol: 0.06, parts: LINST.chime, len: 0.6, wet: 0.35 })));
+    },
     // the win: a rising shimmer for the wave, then twinkles and firework pops
     wave() {
       [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone({ f0: f, dur: 0.6, vol: 0.075, type: 'triangle', t: i * 0.11 }));
