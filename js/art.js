@@ -56,14 +56,13 @@
       board: "#cfe8f6",          // the sky
       gridLine: "#bddcef",
       dot: "#fffaf0",
-      trail: "#e4f2fb",          // a soft pale band under the dotted trail, so the path reads at a glance
       lineCore: "#fffaf0",       // the trail's dots
       lineWin: "#ffd45e",        // the dots turn gold when the round trip is finished
       lightBead: "#fffdf8",      // white cloud
       darkBead: "#9b95b4",       // rain cloud
-      blimp: "#ffbe85",
+      blimp: "#ff9f87",          // coral
       blimpFin: "#8fd0c8",       // the blimp's fins and portholes
-      blimpTrim: "#fffaf0",      // its band, gondola and propeller
+      blimpTrim: "#fff3e4",      // its band, gondola and propeller
       good: "#bfe8b4",           // a cloud that is happy (its rule is met)
       bad: "#ffb0c0",            // a rule break, when "Show rule breaks" is on
       hint: "#ffd45e",
@@ -72,8 +71,7 @@
     // the flight path for an SVG path string d (board units: one cell is 40, so 4 dots a cell)
     trail(d, done, w = 1) {
       const c = ART.colors;
-      return `<path d="${d}" fill="none" stroke="${c.trail}" stroke-width="${12 * w}" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>` +
-        `<path d="${d}" fill="none" stroke="${O}" stroke-width="${7 * w}" stroke-linecap="round" stroke-dasharray="0.01 ${10 * w}"/>` +
+      return `<path d="${d}" fill="none" stroke="${O}" stroke-width="${7 * w}" stroke-linecap="round" stroke-dasharray="0.01 ${10 * w}"/>` +
         `<path class="core" d="${d}" fill="none" stroke="${done ? c.lineWin : c.lineCore}" stroke-width="${5.3 * w}" stroke-linecap="round" stroke-dasharray="0.01 ${10 * w}"/>`;
     },
 
