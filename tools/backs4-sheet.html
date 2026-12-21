@@ -15,18 +15,18 @@
   .shot { width: 218px; border: 2px solid #7a4e32; border-radius: 10px; display: block; }
   .cap { font-size: 12px; color: #8a7463; margin-top: -6px; }
 </style></head><body>
-<h1>Spider Solitaire: new card backs</h1>
-<p class="lead">Four ornamental backs in the pastel felt greens, next to today's daisy. Each is shown large, on the stock pile and on the face-down cards in the columns, in the real game on an iPad. Pick one to become the default; the others can stay in Settings.</p>
+<h1>Spider Solitaire: damask card backs</h1>
+<p class="lead">Two damask backs in the pastel felt greens, with brocade and lattice as alternates, next to today's daisy. Each is shown large, on the stock pile and on the face-down cards in the columns, in the real game on an iPad. Pick one to become the default; the others can stay in Settings.</p>
 <div class="grid" id="g"></div>
 <script src="../js/art.js"></script>
 <script>
   const shots = new URLSearchParams(location.search).get('shots');
   const opts = [
     ['gingham', 'Today: daisy gingham', 'for comparison'],
-    ['brocade', 'A. Brocade', 'little pomegranates in onion-shaped frames, a gold seed in each'],
-    ['damask', 'B. Damask', 'one big tone-on-tone flourish, quarter flourishes in the corners'],
-    ['lattice', 'C. Lattice', 'a cream garden trellis, a tiny flower at every crossing'],
-    ['lace', 'D. Lace doily', 'my pick for Lacey: a scalloped doily with eyelet holes'],
+    ['damask', 'Damask I: wallpaper', 'small tone-on-tone flourishes repeated all over, like classic damask paper'],
+    ['damask2', 'Damask II: centrepiece', 'one big cream flourish in a scalloped frame, a touch of gold'],
+    ['brocade', 'Alternate: Brocade', 'little pomegranates in onion-shaped frames, a gold seed in each'],
+    ['lattice', 'Alternate: Lattice', 'a cream garden trellis, a tiny flower at every crossing'],
   ];
   document.getElementById('g').innerHTML = opts.map(([b, nm, ds]) => `<div class="opt ${b === 'gingham' ? 'now' : ''}"><h2>${nm}<small>${ds}</small></h2>` +
     `<div class="big">${Art.back({ back: b })}</div>` +

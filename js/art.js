@@ -323,6 +323,17 @@ window.Art = (() => {
   /* round 4 back mocks (Jaime: something more ornamental than the daisy), all in the pastel felt greens */
   const clipIn = (inner) => `<svg x="7" y="7" width="86" height="126" viewBox="7 7 86 126" overflow="hidden">${inner}</svg>`;
   const ground = (c) => `<rect x="1.2" y="1.2" width="97.6" height="137.6" rx="9" fill="${c}"/>`;
+  // one damask flourish: a pointed centre leaf with a vein, curled side leaves, low leaves and a bud; accent colours the seed
+  function damaskMed(x, y, k, L, G, accent) {
+    const leaf = 'M4,-2 C14,-17 31,-13 29,2 C28,11 18,13 14,6 C20,6 22,0 18,-3 C14,-6 8,-2 4,-2 Z';
+    const low = 'M3,15 C10,10 21,14 21,23 C15,20 9,20 3,23 Z';
+    return `<g transform="translate(${x} ${y}) scale(${k})">` +
+      `<path d="${leaf}" fill="${L}"/><path d="${mirror(leaf)}" fill="${L}"/><path d="${low}" fill="${L}"/><path d="${mirror(low)}" fill="${L}"/>` +
+      `<path d="M0,-46 C4.5,-41 4.5,-36 0,-33 C-4.5,-36 -4.5,-41 0,-46 Z" fill="${L}"/><circle cx="-7" cy="-36" r="2" fill="${L}"/><circle cx="7" cy="-36" r="2" fill="${L}"/>` +
+      `<path d="M0,-30 C11,-18 11,10 0,27 C-11,10 -11,-18 0,-30 Z" fill="${L}"/>` +
+      `<path d="M0,-19 C4.5,-10 4.5,6 0,17 C-4.5,6 -4.5,-10 0,-19 Z" fill="${G}"/><circle cx="0" cy="-1" r="${accent ? 3 : 2.2}" fill="${accent || L}"/>` +
+      `<circle cx="20" cy="0" r="2.4" fill="${G}"/><circle cx="-20" cy="0" r="2.4" fill="${G}"/><circle cx="0" cy="33" r="2.6" fill="${accent || L}"/></g>`;
+  }
   Object.assign(BACKS, {
     // brocade: little pomegranate motifs with side leaves, staggered, a gold seed in each
     brocade: () => {
@@ -340,18 +351,26 @@ window.Art = (() => {
       return ground('#7fbf95') + clipIn(`<path d="${t}" stroke="#a7dbb7" stroke-width="1.3" fill="none"/>${m}`);
     },
     // damask: one big tone-on-tone medallion, quarter medallions in the corners
+    // damask I: the classic wallpaper repeat, small tone-on-tone medallions staggered all over
     damask: () => {
-      const L = '#e6f6eb', G = '#9dcfac';
-      const leaf = 'M4,-2 C14,-17 31,-13 29,2 C28,11 18,13 14,6 C20,6 22,0 18,-3 C14,-6 8,-2 4,-2 Z';
-      const low = 'M3,15 C10,10 21,14 21,23 C15,20 9,20 3,23 Z';
-      const med = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">` +
-        `<path d="${leaf}" fill="${L}"/><path d="${mirror(leaf)}" fill="${L}"/><path d="${low}" fill="${L}"/><path d="${mirror(low)}" fill="${L}"/>` +
-        `<path d="M0,-46 C4.5,-41 4.5,-36 0,-33 C-4.5,-36 -4.5,-41 0,-46 Z" fill="${L}"/><circle cx="-7" cy="-36" r="2" fill="${L}"/><circle cx="7" cy="-36" r="2" fill="${L}"/>` +
-        `<path d="M0,-30 C11,-18 11,10 0,27 C-11,10 -11,-18 0,-30 Z" fill="${L}"/>` +
-        `<path d="M0,-19 C4.5,-10 4.5,6 0,17 C-4.5,6 -4.5,-10 0,-19 Z" fill="${G}"/><circle cx="0" cy="-1" r="2.2" fill="${L}"/>` +
-        `<circle cx="20" cy="0" r="2.4" fill="${G}"/><circle cx="-20" cy="0" r="2.4" fill="${G}"/><circle cx="0" cy="33" r="2.6" fill="${L}"/></g>`;
-      return ground(G) + clipIn(med(50, 72, 1.15) + med(7, 7, 0.75) + med(93, 7, 0.75) + med(7, 133, 0.75) + med(93, 133, 0.75) +
-        [[50, 13], [50, 127], [10, 70], [90, 70]].map(([x, y]) => `<g transform="translate(${x} ${y})">${pip('diamonds', 0, 0, 7, '#e6f6eb', 0)}</g>`).join(''));
+      const L = '#dff3e6', G = '#8fc8a1';
+      let m = '';
+      for (let r = -1; r < 8; r++) for (let c = -1; c < 5; c++) {
+        const x = 16 + c * 34 + (r % 2 ? 17 : 0), y = 10 + r * 25;
+        m += damaskMed(x, y, 0.5, L, G) + `<path d="M${x + 17},${y - 3} l2.4,3 l-2.4,3 l-2.4,-3 Z" fill="${L}"/>`;
+      }
+      return ground(G) + clipIn(m);
+    },
+    // damask II: one rich centrepiece in a scalloped frame, cream on a deeper green, a touch of gold
+    damask2: () => {
+      const L = '#f2faf4', G = '#74b488';
+      let frame = '';
+      const n = 22, rx = 36, ry = 52;
+      for (let k = 0; k <= n; k++) { const a = k / n * Math.PI * 2, x = 50 + Math.sin(a) * rx, y = 70 - Math.cos(a) * ry;
+        if (!k) frame += `M${x.toFixed(2)},${y.toFixed(2)} `; else { const am = (k - 0.5) / n * Math.PI * 2; frame += `Q${(50 + Math.sin(am) * (rx + 4)).toFixed(2)},${(70 - Math.cos(am) * (ry + 4)).toFixed(2)} ${x.toFixed(2)},${y.toFixed(2)} `; } }
+      return ground(G) + clipIn(damaskMed(7, 7, 0.62, '#9fd0ae', G) + damaskMed(93, 7, 0.62, '#9fd0ae', G) + damaskMed(7, 133, 0.62, '#9fd0ae', G) + damaskMed(93, 133, 0.62, '#9fd0ae', G) +
+        `<path d="${frame}Z" fill="#83bf96" stroke="${L}" stroke-width="1.6"/>` + damaskMed(50, 72, 0.98, L, '#83bf96', '#ffd36a') +
+        [[50, 12.5], [50, 127.5]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.2" fill="#ffd36a"/>`).join(''));
     },
     // lattice: a cream trellis on soft green, a little flower at every crossing
     lattice: () => {
