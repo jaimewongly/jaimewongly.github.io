@@ -121,7 +121,7 @@ button { font: inherit; color: inherit; }
 @keyframes rise { to { transform: translate(var(--sway), calc(-100vh - 140px)); } }
 @keyframes sway { from { transform: rotate(-7deg) translateX(-6px); } to { transform: rotate(7deg) translateX(6px); } }
 .btn.balloon { font-size: 19px; line-height: 1; }
-.lane { position: relative; width: 100vw; height: 0; overflow: visible; pointer-events: none; z-index: 5; }
+.lane { position: relative; width: 100vw; height: 0; overflow: visible; overflow-x: clip; pointer-events: none; z-index: 5; } /* clip: a train off the right edge must not widen the page on phones */
 .lane .runner { position: absolute; left: 0; top: -6px; will-change: transform; }
 .lane .runner svg { display: block; animation: chug .2s ease-in-out infinite alternate; }
 .lane .runner .steam { animation: steam .6s ease-out infinite; transform-box: fill-box; }
@@ -162,6 +162,7 @@ button { font: inherit; color: inherit; }
 /* ---------- modals ---------- */
 .modal { position: fixed; inset: 0; background: rgba(90, 60, 40, .28); display: grid; place-items: center; z-index: 20; padding: 14px; }
 .modal[hidden] { display: none; }
+#help, #settings { z-index: 40; } /* above Pip (26) and the parked train (25), which only need to sit above the win card */
 .sheet { background: var(--cream); border: 3px solid var(--o); border-radius: 22px; padding: 16px 18px; max-width: 720px; width: 100%;
   max-height: calc(100dvh - 28px); overflow: auto; box-shadow: 0 5px 0 #e3cdb4; display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
 .sheet h2 { margin: 0; color: var(--title); font-weight: 600; font-size: 26px; text-align: center; }
