@@ -464,7 +464,7 @@
     stopRunner();
     const pts = loopPoints(); if (pts.length < 3) return;
     const layer = $("runner-layer");
-    layer.innerHTML = `<g class="runner"><g class="flip">${TH.engine(n >= 10 ? 0.9 : 1)}</g></g>`;
+    layer.innerHTML = `<g class="runner"><g class="flip">${TH.engineBear(n >= 10 ? 1.05 : 1.25)}</g></g>`;
     const g = layer.firstChild, flip = g.firstChild, L = pts.length;
     let face = 1;
     const place = t => { const i = Math.floor(t) % L, f = t - Math.floor(t), a = pts[i], b = pts[(i + 1) % L];
@@ -584,3 +584,5 @@
   loadGame(S.cur.n, S.cur.diff);
   if (!S.seenHelp) $("help").showModal();
 })();
+// mock only (bear-mock branch): #mockwin solves the board with hints so a picture of the win can be taken
+if (location.hash === "#mockwin") setTimeout(() => { document.getElementById("help").close(); let i = 0; while (!document.getElementById("board").classList.contains("won") && i++ < 200) document.getElementById("hint-btn").click(); }, 400);

@@ -74,7 +74,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .board-wrap { flex: 1; min-height: 0; display: flex; padding: 4px 0 8px; }
 .board { margin: auto; position: relative; background: var(--ground); border: 3px solid var(--outline); border-radius: 18px;
   box-shadow: 0 5px 0 #d3c2ad; padding: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.board svg { display: block; width: var(--bw, 300px); height: var(--bw, 300px); cursor: pointer; }
+.board svg { display: block; overflow: visible; width: var(--bw, 300px); height: var(--bw, 300px); cursor: pointer; }
 .board.won svg { cursor: default; }
 .board.busy::after { content: "Making a new puzzle…"; position: absolute; inset: 0; display: grid; place-items: center; border-radius: 15px;
   background: rgba(255,250,243,.85); color: var(--ink-soft); font-size: 18px; }
@@ -131,7 +131,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   width: min(520px, calc(100% - 16px)); background: var(--cream); border-radius: 22px; padding: 10px 14px;
   border: 3px solid var(--outline); display: flex; align-items: center; gap: 12px; box-shadow: 0 5px 0 #d3c2ad; }
 .ribbon.show { transform: translate(-50%, 0); }
-.r-art svg { width: 48px; height: 48px; display: block; }
+.r-art svg { width: 60px; height: 60px; display: block; }
 .r-text { flex: 1; min-width: 0; }
 .r-title { font-size: 23px; font-weight: 600; color: var(--accent); line-height: 1.1; }
 .r-sub { font-size: 14.5px; color: var(--ink-soft); }
