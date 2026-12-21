@@ -13,6 +13,7 @@
   --wood: #e2b47c;            /* the wooden toy engine's pegs, the help dots */
   --rail: #b9c0cf;
   --sleeper: #c99560;
+  --line: #a87a55;
   --dot: #dccdb8;             /* the pegs: small and light, so the board reads calm */
   --cross: #d6b9a3;
   --clue: #7d6553;
@@ -107,6 +108,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .lo.on, .lf.on, .sl.on { opacity: 1; }
 .sl.pulse { animation: popin .3s ease-out; transform-box: fill-box; transform-origin: center; }
 @keyframes popin { 40% { transform: scale(1.25); } }
+/* while you solve, a plain brown line: calm to look at (Jaime). The real track drops in on the win. */
+.bl { stroke: var(--line); stroke-width: 1.5; stroke-linecap: round; opacity: 0; pointer-events: none; }
+.bl.on { opacity: 1; }
+.bl.pulse { animation: blpop .25s ease-out; }
+@keyframes blpop { 40% { stroke-width: 2.1; } }
+.lo.drop, .lf.drop, .sl.drop { animation: drop .38s cubic-bezier(.3, 1.4, .6, 1) both; }
+@keyframes drop { from { transform: translateY(-7px); opacity: 0; } 45% { opacity: 1; } }
 .park { opacity: 0; transition: transform .28s ease-out, opacity .2s; pointer-events: none; }
 .park.on { opacity: 1; }
 .park .flip { transition: transform .2s; }
