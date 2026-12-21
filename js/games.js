@@ -404,9 +404,10 @@ window.ARCADE_GAMES = [
   // ---------- coming soon (one line each; tile pictures from tools/cards, re-capture when the art changes) ----------
   { id: "bath-time", name: "Bath Time", url: "/bath-time/", img: "img/bath-time.jpg", blurb: "Find the rubber ducks and toy boats hiding under the bubbles.", color: "#a8dcf0", tags: ["puzzle"], soon: "open" },
   { id: "cake-stacks", name: "Cake Stacks", url: "/cake-stacks/", img: "img/cake-stacks.jpg", blurb: "Stack the cakes so every customer sees just the right number.", color: "#ffcfb8", tags: ["puzzle"], soon: "open" },
-  { id: "masyu", name: "Masyu", url: "/masyu/", img: "img/masyu.jpg", blurb: "Draw one loop through every bead.", color: "#dcc8ec", tags: ["puzzle"], soon: "open" },
-  { id: "slitherlink", name: "Slitherlink", url: "/slitherlink/", img: "img/slitherlink.jpg", blurb: "Join the dots into one closed loop.", color: "#b5e3d3", tags: ["puzzle"], soon: "open" },
+  { id: "masyu", name: "Breezy Blimp", url: "/masyu/", img: "img/masyu.jpg", blurb: "Fly one loop through every cloud.", color: "#b9daf3", tags: ["puzzle"], soon: "open" },
+  { id: "slitherlink", name: "Choo-Choo Circuit", url: "/slitherlink/", img: "img/slitherlink.jpg", blurb: "Lay one loop of track around the numbers.", color: "#b5e3d3", tags: ["puzzle"], soon: "open" },
   { id: "crossroads", name: "Crossroads", url: "/crossroads/", img: "img/crossroads.jpg", blurb: "Tap the traffic to stop and go, and keep the town's crossings safe.", color: "#b8e3a0", tags: ["action"], soon: "open" },
+  { id: "balance", name: "Balance", url: "/balance/", img: "img/balance.jpg", blurb: "Stack the blocks on the stone and hold steady.", color: "#cfe6f2", tags: ["action"], soon: "open" },
   {
     id: "dress-up", name: "Dress-Up Studio", url: "/dress-up/", art: "dressup",
     blurb: "Sparkly outfits, my passion project.", color: "#ffd0e0", tags: ["cozy"], soon: true,
