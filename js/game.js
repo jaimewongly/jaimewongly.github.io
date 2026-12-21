@@ -634,6 +634,21 @@
     const m = modals.find((x) => !x.hidden); if (!m) return;
     if (m.id === "result") { const b = $("res-btns").querySelector("button:nth-child(2)") || $("res-btns").querySelector("button"); b.click(); } else closeModal(m);
   });
+  // the win card sits in the middle of the board, kept on screen
+  function cardOverBoard(card, board) {
+    if (!card || !board) return;
+    card.style.translate = "";
+    if (!card.offsetWidth) return;
+    const p = card.offsetParent, o = p ? p.getBoundingClientRect() : { left: 0, top: 0 };
+    const b = board.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
+    if (!b.height || h > innerHeight - 16) return;
+    const x = Math.max(8, Math.min(innerWidth - w - 8, b.left + b.width / 2 - w / 2));
+    const y = Math.max(8, Math.min(innerHeight - h - 8, b.top + b.height / 2 - h / 2));
+    card.style.translate = `${Math.round(x - o.left - card.offsetLeft)}px ${Math.round(y - o.top - card.offsetTop)}px`;
+  }
+  const winOverBoard = () => cardOverBoard($("result").querySelector(".card"), $("board"));
+  addEventListener("resize", winOverBoard);
+
   function showResult(title, msg, btns, happy) {
     $("res-h").textContent = title;
     $("res-msg").innerHTML = msg;
@@ -646,7 +661,7 @@
       b.onclick = () => { SND.tap(); closeModal($("result")); fn(); };
       box.appendChild(b);
     }
-    openModal($("result"));
+    openModal($("result")); winOverBoard();
   }
 
   // how to play
