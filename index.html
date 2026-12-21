@@ -13,13 +13,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/house-frame.css?v=20261221a">
+  <link rel="stylesheet" href="css/house-frame.css?v=20261221b">
   <style>
     .hf { --hf-title: #8a68c4; --hf-shadow: #e6dcf4; --hf-size-tight: 18px; }
     .hf .hf-orn { left: -24px; top: -26px; width: 40px; height: 34px; }
     .hf .hf-orn svg { width: 40px; height: 34px; display: block; overflow: visible; }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=20261221a">
+  <link rel="stylesheet" href="css/style.css?v=20261221b">
   <link rel="icon" id="favicon" href="data:,">
 </head>
 <body>
@@ -70,10 +70,11 @@
     <div class="demo" id="demo" aria-hidden="true"></div>
     <ul class="rules">
       <li><span class="dotnum">1</span><span>Share out <b>every square</b> between the monsters. Each monster has <b>exactly one eye</b>.</span></li>
-      <li><span class="dotnum">2</span><span>Spin a monster <b>halfway round its eye</b> and it must look exactly the same. The eye is always right in its middle.</span></li>
-      <li><span class="dotnum">3</span><span>Every monster is <b>one joined-up piece</b>. When a monster is finished it fills in and smiles.</span></li>
+      <li><span class="dotnum">2</span><span>The eye sits at the <b>exact centre</b> of its monster: spin the monster halfway round its eye and it looks just the same.</span></li>
+      <li><span class="dotnum">3</span><span>An eye can be in the <b>middle of a square</b>, on the <b>line between two squares</b>, or on a <b>corner</b> where four meet. The squares it touches are always part of its monster.</span></li>
+      <li><span class="dotnum">4</span><span>Every monster is <b>one joined-up piece</b>. When a monster is finished it fills in and smiles.</span></li>
     </ul>
-    <p class="small-print"><b>Press on a monster</b> (its eye or any of its squares) and <b>drag</b> across the board to make it bigger. With the mirror helper on, the matching square on the other side of the eye fills in too. <b>Tap</b> a square to clear it.</p>
+    <p class="small-print"><b>Tap a monster's eye</b> to choose it, then <b>tap empty squares</b> to give them to it, or <b>drag</b> across several at once. Tap one of its squares again to clear it. In Settings, the <b>mirror helper</b> can fill the matching square on the other side of the eye for you.</p>
     <p class="small-print">Every puzzle has exactly one answer. <b><i data-hi="levels"></i> Puzzles</b> are numbered, <b><i data-hi="daily"></i> Daily</b> is one new puzzle each day, and <b><i data-hi="endless"></i> Endless</b> makes a fresh one every time.</p>
     <form method="dialog"><button class="btn primary">Let's play</button></form>
   </dialog>
@@ -88,10 +89,10 @@
 
   <script src="js/house-kit.js?v=2"></script>
   <script src="js/house-icons.js?v=2"></script>
-  <script src="js/art.js?v=20261221a"></script>
-  <script src="js/sound.js?v=20261221a"></script>
-  <script src="js/engine.js?v=20261221a"></script>
-  <script src="js/game.js?v=20261221a"></script>
+  <script src="js/art.js?v=20261221b"></script>
+  <script src="js/sound.js?v=20261221b"></script>
+  <script src="js/engine.js?v=20261221b"></script>
+  <script src="js/game.js?v=20261221b"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

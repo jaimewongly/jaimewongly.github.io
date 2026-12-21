@@ -40,7 +40,7 @@ window.THEME = (() => {
     words: {
       winTitle: "Monsters made!",
       winSubs: ["Every monster is in one piece.", "A whole gang of happy monsters.", "Fur, stripes and spots all round.", "Not a square left over."],
-      startTip: "Press on a monster's eye and drag to make it bigger. Tap a square to clear it.",
+      startTip: "Tap a monster's eye to choose it, then tap or drag over empty squares to make it bigger.",
     },
 
     // title plate ornament: a little blob monster that bobs and blinks

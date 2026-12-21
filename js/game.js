@@ -21,10 +21,11 @@
 
   // ---------- saved state ----------
   const blank = () => ({ cur: { n: 5, diff: "easy" }, mode: "levels", games: {}, best: {}, solved: {}, endless: {}, daily: {},
-    opts: { mistakes: true, sound: true, mirror: true }, seenHelp: false });
+    opts: { mistakes: true, sound: true, mirror: false }, seenHelp: false, v: 2 });
   let S;
   try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = blank(); }
   S.opts = Object.assign(blank().opts, S.opts || {});
+  if ((S.v || 1) < 2) { S.opts.mirror = false; S.v = 2; }   // the mirror helper is now off unless you switch it on
   if (!["levels", "daily", "endless"].includes(S.mode)) S.mode = "levels";
   if (!SIZES.includes(S.cur.n)) S.cur.n = 5;
   if (!DIFFS.includes(S.cur.diff)) S.cur.diff = "easy";
@@ -43,7 +44,13 @@
   let n, diff, G, P, sol, own, coreOf, col, tex, hist, done, busy = false, hintsUsed;
   let el = {};
 
+  // Puzzle 1 of 5x5 Easy is hand-picked to teach: a 3 by 3 monster with its eye in the middle of a square,
+  // and straight monsters whose eyes sit on lines. Checked: plain logic solves it and it has one answer.
+  const TEACH = { dots: [{ x: 3, y: 3 }, { x: 5, y: 9 }, { x: 4, y: 7 }, { x: 9, y: 4 }, { x: 7, y: 3 }],
+    solution: "0004300043000432222311111".split("").map(Number) };
+  const isTeach = g => g && g.teach;
   function makeFor(mode, nn, dd, idx) {
+    if (mode === "levels" && nn === 5 && dd === "easy" && idx === 0) return Object.assign({ teach: true }, TEACH);
     let seed = mode === "levels" ? hashStr(`lv-${nn}-${dd}-${idx}`)
       : mode === "daily" ? hashStr(`day-${today()}-${nn}-${dd}`)
       : (Math.random() * 2 ** 31) | 0;
@@ -69,7 +76,7 @@
       if (S.mode === "levels") idx = nextUnsolved(n, diff, saved ? saved.idx : -1);
       const pz = makeFor(S.mode, n, diff, idx);
       busy = false; $("board").classList.remove("busy");
-      start({ idx, dots: pz.dots, sol: pz.solution, own: null, hist: [], time: 0, done: false, hints: 0 });
+      start({ idx, dots: pz.dots, sol: pz.solution, own: null, hist: [], time: 0, done: false, hints: 0, teach: !!pz.teach });
     }, 30);
   }
 
@@ -86,6 +93,7 @@
     tex = col.map((c, d) => (d * 2 + c + (g.idx >= 0 ? g.idx : 0)) % NTEX);
     hist = g.hist || []; done = !!g.done; hintsUsed = g.hints || 0;
     elapsed = g.time || 0;
+    sel = -1;
     buildBoard();
     renderAll();
     renderChrome();
@@ -120,6 +128,12 @@
 
   // ---------- drawing the board ----------
   const eyeXY = d => [P.dots[d].x * U / 2, P.dots[d].y * U / 2];
+  // little mouths with tiny flat teeth (Jaime asked for teeth: kept small, round and friendly)
+  const MOUTHS = [
+    `<path class="tooth" d="M-.95 3.72l.5 1 .5-1Z"/><path class="mouth" d="M-1.3 3.4q.65.85 1.3 0 .65.85 1.3 0"/>`,                        // one wee fang
+    `<path class="tooth" d="M-1.3 3.7l.52.95.52-.95ZM.26 3.7l.52.95.52-.95Z"/><path class="mouth" d="M-1.8 3.3q1.8 1.3 3.6 0"/>`,             // two fangs
+    `<path class="grin" d="M-1.7 3.1h3.4q-.1 2-1.7 2t-1.7-2Z"/><path class="teeth" d="M-1.45 3.15h2.9l-.48.8-.49-.8-.48.8-.49-.8-.48.8Z"/>`, // toothy grin
+  ];
   function buildBoard() {
     const W = n * U + 2 * M, svg = $("svg"), D = P.dots.length;
     svg.setAttribute("viewBox", `${-M} ${-M} ${W} ${W}`);
@@ -138,10 +152,10 @@
     for (let i = 1; i < n; i++) grid += `M${i * U} 0V${n * U}M0 ${i * U}H${n * U}`;
     for (let d = 0; d < D; d++) {
       const [x, y] = eyeXY(d);
-      faces += `<g class="face" data-d="${d}" transform="translate(${x} ${y})"><ellipse class="cheek" cx="-3.2" cy="2.5" rx="1.05" ry=".65"/><ellipse class="cheek" cx="3.2" cy="2.5" rx="1.05" ry=".65"/><path class="mouth" d="M-1.2 3.5q.6.8 1.2 0 .6.8 1.2 0"/></g>`;
+      faces += `<g class="face" data-d="${d}" transform="translate(${x} ${y})"><ellipse class="cheek" cx="-3.2" cy="2.5" rx="1.05" ry=".65"/><ellipse class="cheek" cx="3.2" cy="2.5" rx="1.05" ry=".65"/>${MOUTHS[(d * 5 + col[d]) % MOUTHS.length]}</g>`;
       // every eye blinks on its own little timer
       const dur = 5 + ((d * 37) % 23) / 5, delay = -((d * 53) % 47) / 5;
-      eyes += `<g class="eye" data-d="${d}" transform="translate(${x} ${y})"><g class="lid" style="animation-duration:${dur}s;animation-delay:${delay}s"><circle class="white" r="2.5"/><circle class="pupil" r="1.15"/></g></g>`;
+      eyes += `<g class="eye" data-d="${d}" transform="translate(${x} ${y})"><circle class="selring" r="3.7"/><g class="lid" style="animation-duration:${dur}s;animation-delay:${delay}s"><circle class="white" r="2.5"/><circle class="pupil" r="1.15"/></g></g>`;
     }
     svg.innerHTML = `<defs>${defs}</defs><rect class="frame" x="${-M}" y="${-M}" width="${W}" height="${W}"/><g>${cells}</g><path class="grid" d="${grid}"/><g>${flashes}</g><g>${bads}</g><path class="walls" id="walls"/><rect class="edge" x="0" y="0" width="${n * U}" height="${n * U}"/><g>${faces}</g><g>${eyes}</g>`;
     const pick = (sel, attr, len) => { const a = new Array(len); svg.querySelectorAll(sel).forEach(x => a[+x.dataset[attr]] = x); return a; };
@@ -164,7 +178,7 @@
   window.addEventListener("load", fitBoard);
   if (document.fonts) document.fonts.ready.then(fitBoard);
 
-  // which monsters are finished: whole, spin-symmetric, joined up, and with no empty squares beside them
+  // which monsters are finished: whole, spin-symmetric, joined up, and with no empty squares beside them (or exactly right)
   function finished() {
     const res = X.check(P, Array.from(own)), D = P.dots.length, fin = res.ok.slice();
     for (let i = 0; i < n * n && fin.some(Boolean); i++) {
@@ -172,6 +186,12 @@
       for (const j of X.neighbours(P, i)) if (own[j] >= 0) fin[own[j]] = false;
     }
     for (let d = 0; d < D; d++) if (!own.includes(d)) fin[d] = false;
+    // a monster whose shape is already exactly right smiles straight away, even before its neighbours are done
+    const exact = new Array(D).fill(true);
+    for (let i = 0; i < n * n; i++) { if (own[i] >= 0 && own[i] !== sol[i]) exact[own[i]] = false; if (own[i] !== sol[i]) exact[sol[i]] = false; }
+    const grown = new Array(D).fill(false);   // only once you've grown it, so the board never gives answers away
+    for (let i = 0; i < n * n; i++) if (own[i] >= 0 && coreOf[i] < 0) grown[own[i]] = true;
+    for (let d = 0; d < D; d++) if (exact[d] && grown[d] && res.ok[d]) fin[d] = true;
     return { fin, solved: res.solved };
   }
   const broken = k => { const d = own[k]; if (d < 0) return false; const m = X.mirror(P, k, d); return m < 0 || (own[m] >= 0 && own[m] !== d); };
@@ -215,6 +235,8 @@
     let t;
     const anyPainted = own.some((v, k) => v >= 0 && coreOf[k] < 0);
     if (done) t = "Solved! Tap Next puzzle for another.";
+    else if (isTeach(G) && !fin[0]) t = "Tip: the top-left eye is in the middle of a square, so grow that monster the same amount on every side.";
+    else if (isTeach(G)) t = "Lovely! Every eye is the exact centre of its monster, even when it sits on a line.";
     else if (!anyPainted) t = TH.words.startTip;
     else if (S.opts.mistakes && own.some((v, k) => broken(k))) t = "A pink mark means that square has no twin on the other side of its eye.";
     else if (own.every(v => v >= 0)) t = "Every square is filled, but a monster isn't quite right yet. The ones without a smile need another look.";
@@ -293,17 +315,23 @@
     e.classList.remove("pick"); void e.getBBox(); e.classList.add("pick");
   }
 
-  let ptr = null;
+  let ptr = null, sel = -1;
+  function select(d) {
+    sel = d;
+    el.eye.forEach((e, i) => e.classList.toggle("sel", i === d));
+    pickEye(d);
+  }
   svg.addEventListener("contextmenu", ev => ev.preventDefault());
   svg.addEventListener("pointerdown", ev => {
     if (done || busy || ptr || ev.button !== 0) return;
     ev.preventDefault();
     const p = toUnits(ev), k = cellAt(p), dot = dotAt(p);
-    const d = dot >= 0 ? dot : k >= 0 ? own[k] : -1;
+    let d = dot >= 0 ? dot : k >= 0 ? own[k] : -1;
+    const fromEmpty = d < 0 && k >= 0;
+    if (fromEmpty) d = sel;          // starting on an empty square paints with the chosen monster
     if (d < 0 && k < 0) return;
     try { svg.setPointerCapture(ev.pointerId); } catch { /* fine */ }
-    ptr = { id: ev.pointerId, p0: p, k0: k, onDot: dot >= 0, d, lastK: k, drag: false, rec: new Map() };
-    if (d >= 0) pickEye(d);
+    ptr = { id: ev.pointerId, p0: p, k0: k, onDot: dot >= 0, d, fromEmpty, lastK: k, drag: false, rec: new Map() };
     look(p);
   });
   svg.addEventListener("pointermove", ev => {
@@ -314,7 +342,8 @@
     if (!ptr.drag) {
       if (Math.hypot(p.x - ptr.p0.x, p.y - ptr.p0.y) < 0.4 * U) return;
       ptr.drag = true;
-      if (ptr.d >= 0 && ptr.lastK >= 0 && ptr.onDot && own[ptr.lastK] !== ptr.d && coreOf[ptr.lastK] < 0) ptr.lastK = -1;
+      if (ptr.d >= 0 && !ptr.fromEmpty && ptr.d !== sel) select(ptr.d);
+      if (ptr.d >= 0 && ptr.lastK >= 0 && (ptr.onDot || ptr.fromEmpty) && own[ptr.lastK] !== ptr.d && coreOf[ptr.lastK] < 0) ptr.lastK = -1;
     }
     dragTo(p);
   });
@@ -326,9 +355,17 @@
     if (ev.type === "pointercancel") { q.rec.forEach((prev, i) => { own[i] = prev; }); renderAll(); return; }
     if (q.drag) { commit(toMove(q.rec)); return; }
     // a tap
-    if (q.onDot || (q.k0 >= 0 && coreOf[q.k0] >= 0)) { sound("tap"); say("Now drag from here across the board to make this monster bigger."); return; }
-    if (q.k0 >= 0 && own[q.k0] >= 0) { erase(q.k0, q.rec); sound("erase"); commit(toMove(q.rec)); return; }
-    say("Press on a monster first, then drag over this square to give it to them.");
+    if (q.onDot || (q.k0 >= 0 && coreOf[q.k0] >= 0)) {
+      const d = q.onDot ? q.d : coreOf[q.k0];
+      select(d); sound("tap"); say("Monster chosen! Now tap empty squares to give them to it, or drag across several."); return;
+    }
+    if (q.k0 < 0) return;
+    if (own[q.k0] < 0) {
+      if (sel < 0) { say("Tap a monster's eye first to choose it, then tap squares to give them to it."); return; }
+      paint(q.k0, sel, q.rec); sound("paint"); commit(toMove(q.rec)); return;
+    }
+    if (own[q.k0] === sel) { erase(q.k0, q.rec); sound("erase"); commit(toMove(q.rec)); return; }
+    select(own[q.k0]); sound("tap"); say("Chose this monster. Tap one of its squares again to clear it.");
   };
   svg.addEventListener("pointerup", endPtr);
   svg.addEventListener("pointercancel", endPtr);
@@ -404,6 +441,7 @@
   function showWonBoard(instant, newBest) {
     $("board").classList.add("won");
     look(null);
+    el.eye.forEach(e => e.classList.remove("sel"));
     const D = P.dots.length;
     // each monster puts on its own fur, stripes or spots, one after another
     const order = [...Array(D).keys()].sort((a, b) => (P.dots[a].y + P.dots[a].x) - (P.dots[b].y + P.dots[b].x));
