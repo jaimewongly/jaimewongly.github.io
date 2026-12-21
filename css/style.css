@@ -867,3 +867,8 @@ body { min-height: 100dvh; }
 .fly { text-shadow: none; -webkit-text-stroke: 0.18em #fff; }
 @keyframes bestGlow { 50% { transform: scale(1.06); color: #d9861c; } }
 .peek-board .tile-face { background-image: none; }
+
+/* swipe colour: buttery yellow with a deeper golden line, not pink (Jaime's pick, 2026-12-21) */
+:root { --trail-color: #e09a12; --trail-shine: #ffd65c; }
+.tile.selected .tile-face { background-color: #ffe08a; }
+.trail .ribbon { opacity: 1; }

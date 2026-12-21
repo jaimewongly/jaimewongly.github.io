@@ -2,7 +2,7 @@
  * It only looks after this game's own folder (plus its font and game engine). When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "sunny-stacks-v";
-const CACHE = PREFIX + "4";
+const CACHE = PREFIX + "5";
 const SHELL = [ "./", "css/style.css", "custom-words.txt", "fonts/caveat-600.woff2", "fonts/fraunces-600.woff2", "fonts/nunito.woff2", "fonts/special-elite.woff2", "img/meadow-clouds.svg", "img/meadow-hills.svg", "img/meadow-sun.svg", "index.html", "js/board.js", "js/dictionary.js", "js/game.js", "js/house-icons.js", "js/house-kit.js", "js/sound.js", "words/common.txt", "words/rare.txt" ];
 const OUTSIDE = [];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;
