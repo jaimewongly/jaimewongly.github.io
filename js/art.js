@@ -51,9 +51,10 @@
     if (pose === "tada") s = `<path d="M${100 - dx - 8},${y + 1} Q${100 - dx},${y - 9} ${100 - dx + 8},${y + 1} M${100 + dx - 8},${y + 1} Q${100 + dx},${y - 9} ${100 + dx + 8},${y + 1}" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
     else {
       const ox = pose === "think" ? 3 : 0, oy = pose === "think" ? -3 : 0;
-      s = `<ellipse cx="${100 - dx + ox}" cy="${y + oy}" rx="5.4" ry="6.2" fill="${O}"/><ellipse cx="${100 + dx + ox}" cy="${y + oy}" rx="5.4" ry="6.2" fill="${O}"/>` +
-        `<circle cx="${100 - dx + ox + 2}" cy="${y + oy - 2.5}" r="1.7" fill="#fff"/><circle cx="${100 + dx + ox + 2}" cy="${y + oy - 2.5}" r="1.7" fill="#fff"/>`;
-      if (pose === "think") s += `<path d="M${100 + dx - 6},${y - 15} Q${100 + dx + 3},${y - 20} ${100 + dx + 11},${y - 15}" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>`;
+      // house eyes: tall ovals at +30% (Jaime's pick, 2026-12-20)
+      s = `<ellipse cx="${100 - dx + ox}" cy="${y + oy - 1}" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="${100 + dx + ox}" cy="${y + oy - 1}" rx="5.33" ry="10.4" fill="${O}"/>` +
+        `<circle cx="${100 - dx + ox + 1.82}" cy="${y + oy - 5.68}" r="1.71" fill="#fff"/><circle cx="${100 + dx + ox + 1.82}" cy="${y + oy - 5.68}" r="1.71" fill="#fff"/>`;
+      if (pose === "think") s += `<path d="M${100 + dx - 6},${y - 20} Q${100 + dx + 3},${y - 25} ${100 + dx + 11},${y - 20}" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>`;
     }
     s += `<ellipse cx="${100 - 42}" cy="${y + 16}" rx="11" ry="6.5" fill="${CH}"/><ellipse cx="${100 + 42}" cy="${y + 16}" rx="11" ry="6.5" fill="${CH}"/>`;
     const my = y + 16;
