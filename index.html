@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=20261220hf">
-  <link rel="stylesheet" href="css/house-frame.css?v=1">
+  <link rel="stylesheet" href="css/house-frame.css?v=2">
   <style>
     /* Fish Tanks: teal title; the coral fish swims at the plate's corner and blows bubbles */
     .hf { --hf-title: #2f9fb0; --hf-shadow: #b9e3ea; }
@@ -30,7 +30,7 @@
 <body>
 <div id="app">
   <header class="hf">
-    <div class="hf-side hf-l"><button class="hf-btn" id="helpBtn" aria-label="How to play">?</button></div>
+    <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="helpBtn" aria-label="How to play">?</button></div>
     <div class="hf-plate">
       <h1 class="hf-name">Fish Tanks</h1><p class="hf-tag">an Aquarium logic puzzle</p>
       <button class="mascot hf-orn" id="mascot" aria-label="Fish Tanks home"></button>
@@ -122,12 +122,13 @@
   </div>
 </div>
 
-<script src="js/house-icons.js?v=1"></script>
+<script src="js/house-kit.js?v=2"></script>
+<script src="js/house-icons.js?v=2"></script>
 <script src="js/sea.js?v=20261223"></script>
 <script src="js/art.js?v=20261223"></script>
 <script src="js/sound.js?v=20261223s"></script>
 <script src="js/puzzles.js?v=20261223"></script>
 <script src="js/gen.js?v=20261223"></script>
-<script src="js/game.js?v=20261220hf"></script>
+<script src="js/game.js?v=20261220tap"></script>
 </body>
 </html>
