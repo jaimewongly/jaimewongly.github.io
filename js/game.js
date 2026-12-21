@@ -378,6 +378,21 @@
   $("hint").onclick = hint;
 
   // ---------- winning ----------
+  // the win card sits in the middle of the board, kept on screen
+  function cardOverBoard(card, board) {
+    if (!card || !board) return;
+    card.style.translate = "";
+    if (!card.offsetWidth) return;
+    const p = card.offsetParent, o = p ? p.getBoundingClientRect() : { left: 0, top: 0 };
+    const b = board.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
+    if (!b.height || h > innerHeight - 16) return;
+    const x = Math.max(8, Math.min(innerWidth - w - 8, b.left + b.width / 2 - w / 2));
+    const y = Math.max(8, Math.min(innerHeight - h - 8, b.top + b.height / 2 - h / 2));
+    card.style.translate = `${Math.round(x - o.left - card.offsetLeft)}px ${Math.round(y - o.top - card.offsetTop)}px`;
+  }
+  const winOverBoard = () => cardOverBoard($("winOv").querySelector(".ovc"), $("board"));
+  addEventListener("resize", winOverBoard);
+
   function win() {
     cur.won = true; pauseClock();
     const t = cur.ms, bk = cur.slot.startsWith("E") ? "E" + cur.n + "-" + cur.tier : cur.slot;
@@ -400,7 +415,7 @@
       $("winText").textContent = bits.join(" · ");
       $("winNext").textContent = cur.kind === "level" ? (cur.idx < LEVELS.length - 1 ? "Next day" : "Endless basket") : cur.kind === "daily" ? "Endless basket" : "Next puzzle";
       $("winTumble").innerHTML = tumbleSvg("happy", { sockHat: true });
-      $("winOv").classList.remove("admiring"); $("winOv").hidden = false; $("playLine").style.visibility = "hidden"; $("play").classList.add("won");
+      $("winOv").classList.remove("admiring"); $("winOv").hidden = false; $("playLine").style.visibility = "hidden"; $("play").classList.add("won"); winOverBoard();
       // every pair hops up onto the clothesline, one clip at a time. When they don't all fit on one
       // line at full size, the socks shrink a little and wrap onto a second (or third) line.
       const line = $("winLine"), list = info.pairs, n = list.length, w = line.clientWidth || 390, PW = 66, RH = 76;
