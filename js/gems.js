@@ -390,12 +390,44 @@ window.GEMS = (function () {
     f += `<circle cx="20" cy="20" r="18.6" fill="none" stroke="${INK}" stroke-width="1.5"/><circle cx="20" cy="20" r="14.2" fill="#fffaf3" stroke="${INK}" stroke-width="1.3"/>`;
     return f + shrink(cutGem("blue", CUTS.v21, Object.assign({}, JEWEL2, { blue: JEWEL2.pink }), "rbw"), 0.66);
   }
+  // ---- super rainbow (Jaime: the clear diamond looked "a little dull"; lean into super rainbow) ----
+  // a ring of the seven colours; o.R / o.r its outer and inner size, o.inner the disc inside it
+  function rbRing(o) {
+    const R = o.R || 18.6, r = o.r || 14.2;
+    const pt = (a, q) => `${(20 + Math.cos(a) * q).toFixed(2)} ${(20 + Math.sin(a) * q).toFixed(2)}`;
+    let f = "";
+    for (let i = 0; i < 7; i++) {
+      const a0 = -Math.PI / 2 + (i / 7) * Math.PI * 2, a1 = -Math.PI / 2 + ((i + 1) / 7) * Math.PI * 2;
+      f += `<path d="M${pt(a0, R)} A${R} ${R} 0 0 1 ${pt(a1, R)} L${pt(a1, r)} A${r} ${r} 0 0 0 ${pt(a0, r)} Z" fill="${(o.cols || RAINBOW)[i]}"/>`;
+    }
+    if (o.shine) f += `<path d="M${pt(-2.5, (R + r) / 2)} A${(R + r) / 2} ${(R + r) / 2} 0 0 1 ${pt(-1.75, (R + r) / 2)}" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>`;
+    return f + `<circle cx="20" cy="20" r="${R}" fill="none" stroke="${INK}" stroke-width="1.5"/><circle cx="20" cy="20" r="${r}" fill="${o.inner || "#fffaf3"}" stroke="${INK}" stroke-width="1.3"/>`;
+  }
+  // the classic diamond with every facet a different colour of the rainbow
+  function facetDiamond(o) {
+    const [TL, TR, R, PT, L] = [[11, 7], [29, 7], [37.5, 16], [20, 37.5], [2.5, 16]];
+    const TM = [20, 7], A = [11.5, 16], B = [28.5, 16], M = [20, 16];
+    const planes = [[TL, L, A], [TL, A, TM], [TM, A, B], [TM, B, TR], [TR, B, R], [L, A, PT], [A, M, PT], [M, B, PT], [B, R, PT]];
+    const col = o.bold ? ["#ff4f6d", "#ff9a2e", "#ffd23a", "#36c97e", "#3f9cff", "#9a5cf0", "#ff6ec2", "#3f9cff", "#36c97e"]
+      : ["#f2566c", "#ff9a42", "#ffca38", "#3ec383", "#5aaaf6", "#9d67e1", "#ff80c0", "#5aaaf6", "#3ec383"];
+    let f = planes.map((q, n) => poly(q, n < 5 ? mix(col[n], "#ffffff", o.bold ? 0.12 : 0.22) : col[n])).join("");
+    f += `<g fill="none" stroke="${INK}" stroke-width="0.7" opacity="0.5">${planes.map((q) => `<path d="${P(q)}"/>`).join("")}</g>`;
+    return f + `<path d="${P([TL, TR, R, PT, L])}" fill="none" stroke="${INK}" stroke-width="${SW}" stroke-linejoin="round"/>` + sparkle(15, 11, o.bold ? 3.8 : 3.2);
+  }
+  // C: the rainbow-band diamond in the ring;  D: the many-colour facet diamond in the ring;
+  // E: extra bold: a thick saturated ring on a midnight disc, the bold facet diamond, and shine sparkles
+  const SUPER = {
+    rainbowC: () => rbRing({}) + shrink(rainbowDiamond(), 0.66),
+    rainbowD: () => rbRing({}) + shrink(facetDiamond({}), 0.66),
+    rainbowE: () => rbRing({ R: 19.2, r: 13.2, inner: "#2c3270", shine: true, cols: ["#ff4f6d", "#ff9a2e", "#ffd23a", "#36c97e", "#3f9cff", "#9a5cf0", "#ff6ec2"] }) +
+      shrink(facetDiamond({ bold: true }), 0.62) + sparkle(31.5, 8.5, 3.6, "#fff") + sparkle(8, 31, 2.6, "#fff"),
+  };
   // one special gem as a data URL: look = starA/starB/crossA/crossB (needs set + kind), rainbowA/rainbowB
   const spCache = new Map();
   function specialGemUrl(look, set, kind) {
     const key = look + "/" + set + "/" + kind;
     if (!spCache.has(key)) {
-      const body = look === "rainbowA" ? rainbowDiamond() : look === "rainbowB" ? rainbowRing()
+      const body = SUPER[look] ? SUPER[look]() : look === "rainbowA" ? rainbowDiamond() : look === "rainbowB" ? rainbowRing()
         : SPECIAL_LOOKS[look]((SETS[set] || SETS[DEFAULT_SET]).draw(kind), kind);
       spCache.set(key, "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg(body)));
     }

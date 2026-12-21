@@ -225,8 +225,34 @@
     anim(h, [{ transform: "scaleX(0)", opacity: 1, transformOrigin: `${x + cell / 2}px 50%` }, { transform: "scaleX(1)", opacity: 1, offset: 0.45, transformOrigin: `${x + cell / 2}px 50%` }, { transform: "scaleX(1) scaleY(0.2)", opacity: 0, transformOrigin: `${x + cell / 2}px 50%` }], 600).then(() => h.remove());
     anim(v, [{ transform: "scaleY(0)", opacity: 1, transformOrigin: `50% ${y + cell / 2}px` }, { transform: "scaleY(1)", opacity: 1, offset: 0.45, transformOrigin: `50% ${y + cell / 2}px` }, { transform: "scaleY(1) scaleX(0.2)", opacity: 0, transformOrigin: `50% ${y + cell / 2}px` }], 600).then(() => v.remove());
   }
+  // a stronger "super rainbow" firing, for Jaime to compare (2026-12-20); off until she picks it:
+  // a big rainbow burst, a quick rainbow flash sweeping the board, and longer trails of coloured sparkles
+  let RB_FX = 1;
+  const RBC = ["#ff4f6d", "#ff9a2e", "#ffd23a", "#36c97e", "#3f9cff", "#9a5cf0", "#ff6ec2"];
+  function rainbowFx2(rb) {
+    const [x0, y0] = xy(rb.i), cx = x0 + cell / 2, cy = y0 + cell / 2, sz = cell * 0.38;
+    const flash = fxEl("", "sfx-flash");
+    flash.style.cssText += `left:0;top:0;width:${W * cell}px;height:${W * cell}px;background:linear-gradient(100deg, transparent 0%, ${RBC.map((c, n) => `${c} ${22 + n * 8}%`).join(", ")}, transparent 100%);border-radius:12px;`;
+    anim(flash, [{ transform: "translateX(-70%)", opacity: 0 }, { transform: "translateX(-20%)", opacity: 0.4, offset: 0.35 }, { transform: "translateX(70%)", opacity: 0 }], 640).then(() => flash.remove());
+    const ring = fxEl("", "sfx-rbburst");
+    ring.style.cssText += `left:${cx}px;top:${cy}px;width:${cell * 4.6}px;height:${cell * 4.6}px;background:radial-gradient(circle, transparent 54%, #fff 55%, transparent 58%), conic-gradient(${RBC.concat(RBC[0]).join(", ")});-webkit-mask:radial-gradient(circle, transparent 44%, #000 46%, #000 62%, transparent 64%);mask:radial-gradient(circle, transparent 44%, #000 46%, #000 62%, transparent 64%);`;
+    anim(ring, [{ transform: "translate(-50%,-50%) scale(0.15) rotate(0deg)", opacity: 1 }, { transform: "translate(-50%,-50%) scale(1) rotate(90deg)", opacity: 0.95, offset: 0.6 }, { transform: "translate(-50%,-50%) scale(1.15) rotate(120deg)", opacity: 0 }], 700).then(() => ring.remove());
+    rb.cells.filter((j) => j !== rb.i).forEach((j, n) => {
+      const [x1, y1] = xy(j), mx = (x0 + x1) / 2 + (y1 - y0) * 0.25, my = (y0 + y1) / 2 - (x1 - x0) * 0.25;
+      const a = (px, py) => `translate(${px + cell / 2 - sz / 2}px, ${py + cell / 2 - sz / 2}px)`;
+      for (let t = 0; t < 3; t++) {
+        const s = document.createElement("img");
+        s.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(GEMS.twinkle(RBC[(n + t * 2) % 7]))}`;
+        s.style.width = s.style.height = sz * (1 - t * 0.22) + "px"; fx.appendChild(s);
+        setTimeout(() => anim(s, [{ transform: a(x0, y0) + " scale(0.4)", opacity: 0 }, { transform: a(x0, y0) + " scale(0.9)", opacity: 1, offset: 0.12 },
+          { transform: a(mx, my) + " scale(1.1) rotate(120deg)", opacity: 1, offset: 0.5 }, { transform: a(x1, y1) + " scale(1.2) rotate(220deg)", opacity: 1, offset: 0.88 },
+          { transform: a(x1, y1) + " scale(0.5) rotate(260deg)", opacity: 0 }], 480 + n * 18).then(() => s.remove()), t * 55 * speed());
+      }
+    });
+  }
   function rainbowFx(rb) { // rainbow: sparkles fly from the rainbow gem to every gem of the chosen colour
     if (reduced.matches) return;
+    if (RB_FX === 2) return rainbowFx2(rb);
     const [x0, y0] = xy(rb.i), sz = cell * 0.42;
     const tw = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(GEMS.twinkle(rb.k == null ? "#fff" : GEMS.PAL[GEMS.KINDS[rb.k]][1]))}`;
     rb.cells.filter((j) => j !== rb.i).forEach((j, n) => {
@@ -309,7 +335,7 @@
       // Jaime (2026-12-20): slower, so you can see what's happening (then "a touch too slow": about 1.3x the first speed). The gems about to go light up and
       // wobble while the effect plays, then a short hold before they pop. A tap during a move still hurries it.
       for (const c of step.cleared) { const el = els.get(c.id); if (el) el.classList.add("doomed"); }
-      await wait(step.rainbow.length ? 520 : 400);
+      await wait(step.rainbow.length ? (RB_FX === 2 ? 680 : 520) : 400);
       await wait(90);
     }
     const special = step.rainbow.length > 0 || step.blasts.length > 0;
@@ -680,5 +706,5 @@
   fit();
   if (!S.seenHelp) openModal($("help"));
   // for checks: window.__ss
-  window.__ss = { S, get game() { return game; }, get busy() { return busy; }, openMode, showHint, fit, swap: doSwap, els, idx };
+  window.__ss = { mock(look, fx) { if (look) SP_LOOK.rainbow = look; if (fx) RB_FX = fx; renderAll(); }, S, get game() { return game; }, get busy() { return busy; }, openMode, showHint, fit, swap: doSwap, els, idx };
 })();
