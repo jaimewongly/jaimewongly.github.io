@@ -23,14 +23,14 @@ window.THEME = (() => {
   const bear = (pose, attrs = "") => window.MASCOTS ? MASCOTS.build(MASCOTS.A.conductor, pose, { attrs }) : "";
   // the engine with an open cab and the bear leaning out of it, waving
   const engineBear = (x, y, s, col = "#ff7a6b") => {
-    const b = bear("tada").replace(/viewBox="[^"]*"/, 'viewBox="0 14 200 176"')
-      .replace("<svg ", `<svg x="${x - 13 * s}" y="${y - 13.6 * s}" width="${12.5 * s}" height="${11 * s}" `);
-    return `<rect x="${x - 11 * s}" y="${y - 14.5 * s}" width="${1.4 * s}" height="${12 * s}" fill="${col}" stroke="${O}" stroke-width="${1.1 * s}"/>` +
-      `<rect x="${x - 3.4 * s}" y="${y - 14.5 * s}" width="${1.4 * s}" height="${12 * s}" fill="${col}" stroke="${O}" stroke-width="${1.1 * s}"/>` +
+    const b = bear("tada").replace(/viewBox="[^"]*"/, 'viewBox="0 14 200 196"')
+      .replace("<svg ", `<svg x="${x - 13 * s}" y="${y - 15.6 * s}" width="${12.5 * s}" height="${12.25 * s}" `);
+    return `<rect x="${x - 11 * s}" y="${y - 16.5 * s}" width="${1.4 * s}" height="${14 * s}" fill="${col}" stroke="${O}" stroke-width="${1.1 * s}"/>` +
+      `<rect x="${x - 3.4 * s}" y="${y - 16.5 * s}" width="${1.4 * s}" height="${14 * s}" fill="${col}" stroke="${O}" stroke-width="${1.1 * s}"/>` +
       b +
       `<rect x="${x - 11 * s}" y="${y - 4.4 * s}" width="${9 * s}" height="${7.4 * s}" rx="${1.6 * s}" fill="${col}" stroke="${O}" stroke-width="${1.5 * s}"/>` +
-      `<path d="M${x - 12.5 * s},${y - 15 * s} H${x - 0.5 * s}" stroke="${O}" stroke-width="${3 * s}" stroke-linecap="round"/>` +
-      `<path d="M${x - 12.2 * s},${y - 15 * s} H${x - 0.8 * s}" stroke="${col}" stroke-width="${1.2 * s}" stroke-linecap="round"/>` +
+      `<path d="M${x - 12.5 * s},${y - 17 * s} H${x - 0.5 * s}" stroke="${O}" stroke-width="${3 * s}" stroke-linecap="round"/>` +
+      `<path d="M${x - 12.2 * s},${y - 17 * s} H${x - 0.8 * s}" stroke="${col}" stroke-width="${1.2 * s}" stroke-linecap="round"/>` +
       `<rect x="${x + 4 * s}" y="${y - 10 * s}" width="${4 * s}" height="${6 * s}" rx="${1 * s}" fill="#4f4466" stroke="${O}" stroke-width="${1.3 * s}"/>` +
       `<rect x="${x - 3 * s}" y="${y - 5 * s}" width="${14 * s}" height="${8.5 * s}" rx="${4 * s}" fill="#8fd0c8" stroke="${O}" stroke-width="${1.5 * s}"/>` +
       `<ellipse cx="${x + 4 * s}" cy="${y - 1.6 * s}" rx="${0.8 * s}" ry="${1.2 * s}" fill="${O}"/>` +
