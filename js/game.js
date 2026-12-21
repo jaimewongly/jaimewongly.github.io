@@ -628,3 +628,5 @@
   if (!S.settings.seenHow) openHow();
   window.yarnPaws = { get p() { return p; }, get board() { return board; }, get game() { return game; }, start, S };
 })();
+// the house soft tap for buttons that make no sound of their own (house-kit.js)
+if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.tap());

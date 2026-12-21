@@ -187,7 +187,7 @@ window.SND = (() => {
   }
   // how loud each picked sound plays, matched to the loudness of the sound it replaced
   // (loudest 100 ms, ear-weighted, measured through this game's own output chain)
-  const LEVEL = { step: 1, mew: 2.24, snip: 0.78, cheer: 0.79, boop: 3.1, hint: 2.2 };
+  const LEVEL = { step: 1, mew: 2.24, snip: 0.78, cheer: 0.79, boop: 3.1, hint: 2.2, tap: 2.1 };
   // the pluck climbs with the yarn; these steps keep each note as loud as the old pluck at that note
   const stepLevel = (len) => LEVEL.step * Math.pow(10, (5.8 - 0.7 * Math.min(12, len)) / 20);
 
@@ -211,6 +211,8 @@ window.SND = (() => {
     snip() { lab(LEVEL.snip, (v) => [note(9), note(7), note(5), note(3)].forEach((f, i) => v.bell({ at: i * 0.035, f, vol: 0.16 - i * 0.02, parts: INST.marimba, len: 0.3 }))); },
     // every yarn joined but some squares are still bare: the house Soft Boop, a round little 'boop' going down
     boop() { lab(LEVEL.boop, (v) => v.tone({ f: 620, to: 470, glide: 0.12, dur: 0.16, vol: 0.12, type: 'triangle', lp: 1800, attack: 0.01 })); },
+    // a button with no sound of its own: the house Soft Tick, a tiny wooden tick
+    tap() { lab(LEVEL.tap, (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: 'triangle', lp: 3200, attack: 0.002 })); },
     // Mochi's hint: the house Bright Idea, two twinkles going up, 'ding-ding!'
     hint() { lab(LEVEL.hint, (v) => { v.bell({ f: 1318.51, vol: 0.05, parts: INST.glock, wet: 0.3 }); v.bell({ at: 0.1, f: 1760, vol: 0.05, parts: INST.glock, wet: 0.3 }); }); },
     // a kitten in the win wave: Heart Pings, a little thumb-piano note per heart, climbing kitten by kitten

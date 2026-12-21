@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/house-frame.css?v=1">
+  <link rel="stylesheet" href="css/house-frame.css?v=2">
   <style>
     /* Yarn Paws: pink title; a yarn ball rolls a little back and forth at the corner */
     .hf { --hf-title: #e2679a; --hf-shadow: #f1d9c6; }
@@ -34,7 +34,7 @@
 <body>
   <main class="app" id="app">
     <header class="hf">
-      <div class="hf-side hf-l"><button class="hf-btn" id="helpBtn" aria-label="How to play" title="How to play">?</button></div>
+      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="helpBtn" aria-label="How to play" title="How to play">?</button></div>
       <h1 class="hf-plate"><span class="hf-name">Yarn Paws</span><span class="hf-tag">a cozy yarn path puzzle</span><span class="hf-orn" aria-hidden="true"><i data-hi="yarn"></i><canvas id="logo" hidden></canvas></span></h1>
       <div class="hf-side hf-r"><button class="hf-btn" id="soundBtn" aria-label="Sound on" title="Sound" hidden></button><button class="hf-btn" id="setBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
     </header>
@@ -125,13 +125,14 @@
     </div>
   </div>
 
-  <script src="js/house-icons.js?v=1"></script>
+  <script src="js/house-kit.js?v=2" data-wake-hint="off"></script>
+  <script src="js/house-icons.js?v=2"></script>
   <script src="js/engine.js?v=20261227"></script>
   <script src="js/art.js?v=20261227eyes"></script>
   <script src="js/levels.js?v=20261227"></script>
-  <script src="js/sound.js?v=20261227s"></script>
+  <script src="js/sound.js?v=20261220tap"></script>
   <script src="js/board.js?v=20261227"></script>
   <script src="js/how.js?v=20261227"></script>
-  <script src="js/game.js?v=20261220hf"></script>
+  <script src="js/game.js?v=20261220tap"></script>
 </body>
 </html>
