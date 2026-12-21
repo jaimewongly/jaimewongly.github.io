@@ -1,6 +1,6 @@
 /* Jaime's Arcade service worker: caches the arcade page itself so it opens instantly
  * and works offline. It only handles /arcade/ (its own folder); the games load as normal. */
-const CACHE = "arcade-v95";
+const CACHE = "arcade-v96";
 const SHELL = [
   "./", "index.html", "css/arcade.css", "js/art.js", "js/games.js", "js/icons.js", "js/arcade.js", "js/peek.js",
   "manifest.webmanifest", "icons/favicon.svg", "icons/icon-192.png", "img/friends-group.png",
@@ -23,7 +23,9 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(
     fetch(req)
       .then((res) => {
-        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+        // keep a copy, but never a page saved under a picture's name (that shows as a broken-picture "?")
+        const type = res.headers.get("content-type") || "";
+        if (res.ok && !(req.destination === "image" && !type.startsWith("image/"))) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
         return res;
       })
       .catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => {

@@ -242,7 +242,10 @@
   // ---------- install as an app ----------
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("sw.js").catch(() => {});
+      // updateViaCache "none" + a check each time the app comes back: the home-screen app picks up worker fixes promptly
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((reg) => {
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update().catch(() => {}); });
+      }).catch(() => {});
       setTimeout(() => preloadGames().catch(() => {}), 2500); // after the shelf has settled
     });
   }
