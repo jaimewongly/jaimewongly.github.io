@@ -720,3 +720,5 @@
   // for testing on a local server only
   if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__tents = { get grid() { return grid; }, put(list) { for (const [i, v] of list) setCell(i, v, false); commit(); }, solveIt() { for (let i = 0; i < n * n; i++) if (!tree[i]) setCell(i, sol[i] ? T : G, false); commit(); } };
 })();
+// the house soft tap for buttons that make no sound of their own (house-kit.js)
+if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.tap());

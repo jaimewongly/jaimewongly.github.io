@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/house-frame.css?v=1">
+  <link rel="stylesheet" href="css/house-frame.css?v=2">
   <style>
     /* Big Top Meadow: the plain house plate over the bunting, with one small pennant waving at its corner */
     .top > .hf { position: relative; z-index: 2; }
@@ -32,7 +32,7 @@
 <body>
   <header class="top">
     <div class="hf">
-      <div class="hf-side hf-l"><button class="hf-btn" id="help-btn" aria-label="How to play">?</button></div>
+      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="help-btn" aria-label="How to play">?</button></div>
       <h1 class="hf-plate"><span class="hf-name">Big Top Meadow</span><span class="hf-tag">a Tents logic puzzle</span><span class="hf-orn" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M9 4v33" stroke="#7a4e32" stroke-width="2.6" stroke-linecap="round"/><circle cx="9" cy="4" r="2.4" fill="#ffd45e" stroke="#7a4e32" stroke-width="1.8"/><path class="flag" d="M10 7c6-1.6 11 2.6 20 .8L25 14l5 6.4c-8.8 1.8-14-2.4-20-.8Z" fill="#ff7b6e" stroke="#7a4e32" stroke-width="2.2" stroke-linejoin="round"/></svg></span></h1>
       <div class="hf-side hf-r"><button class="hf-btn" id="settings-btn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
     </div>
@@ -112,12 +112,13 @@
     </div>
   </div>
 
-  <script src="js/house-icons.js?v=1"></script>
+  <script src="js/house-kit.js?v=2"></script>
+  <script src="js/house-icons.js?v=2"></script>
   <script src="js/mascots.js?v=20261220eyes"></script>
   <script src="js/art.js?v=20261222m"></script>
   <script src="js/puzzles.js?v=20261222"></script>
   <script src="js/gen.js?v=20261222"></script>
-  <script src="js/sound.js?v=20261222s"></script>
-  <script src="js/game.js?v=20261220hf"></script>
+  <script src="js/sound.js?v=20261220tap"></script>
+  <script src="js/game.js?v=20261220tap"></script>
 </body>
 </html>

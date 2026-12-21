@@ -182,7 +182,7 @@ window.SND = (() => {
   }
 
   // loudness of each Sound Lab sound, matched to the sound it replaced
-  const LAB_LEVEL = { parade: 1, clear: 0.8, ticket: 0.785, touch: 2.51 };
+  const LAB_LEVEL = { parade: 1, clear: 0.8, ticket: 0.785, touch: 2.51, tap: 0.92 };
 
   const N = { C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880, B5: 987.77, C6: 1046.5, G4: 392, E4: 329.63, C4: 261.63 };
 
@@ -205,6 +205,8 @@ window.SND = (() => {
     },
     // clearing a square, undo: "Puff" from the Sound Lab's house sounds, a little puff of air
     tick() { lab(LAB_LEVEL.clear, (v) => v.noise({ filter: "lowpass", f: 2400, to: 900, dur: 0.1, vol: 0.12, attack: 0.02 })); },
+    // a button with no sound of its own: the house Soft Tick, a tiny wooden tick
+    tap() { lab(LAB_LEVEL.tap, (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: "triangle", lp: 3200, attack: 0.002 })); },
     // a clue ticket turned green: "Ringmaster Bell" from the Sound Lab, two quick little bell rings
     chime(t = 0.05) {
       lab(LAB_LEVEL.ticket, (v) => [[LN.C6, 0], [LN.G6, 0.08]].forEach(([f, at]) => v.bell({ at, f, vol: 0.07, parts: LINST.triangle, len: 0.5, wet: 0.3 })), t);
