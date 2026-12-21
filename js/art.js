@@ -1,48 +1,54 @@
-// All the look-and-words that a theme will replace, in one place.
-// Placeholder art: flat pastel shapes, the house brown outline, no gradients or gloss.
-// The working name lives here once: change THEME.name (and the <title>/og tags in index.html) when the theme is picked.
+// All the look-and-words of the theme, in one place: Choo-Choo Circuit, a wooden toy train track.
+// House style: flat fills, the warm brown outline, dot eyes and pink cheeks; no gradients or gloss.
+// The game's name lives here once (also update <title> and the og tags in index.html if it changes).
 window.THEME = (() => {
   "use strict";
   const O = "#7a4e32";
-  const st = (w) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+
+  // the little engine from the theme sheet: red cab with a window, teal face, dark wheels and chimney.
+  // (x, y) is the sheet's anchor; it is about 23.5*s wide and 18.3*s tall, facing right.
+  const engine = (x, y, s, col = "#ff7a6b") =>
+    `<rect x="${x - 11 * s}" y="${y - 10 * s}" width="${9 * s}" height="${13 * s}" rx="${1.6 * s}" fill="${col}" stroke="${O}" stroke-width="${1.5 * s}"/>` +
+    `<rect x="${x - 9 * s}" y="${y - 8 * s}" width="${5 * s}" height="${4.4 * s}" rx="${1 * s}" fill="#fffaf0"/>` +
+    `<path d="M${x - 12.5 * s},${y - 10.5 * s} H${x - 0.5 * s}" stroke="${O}" stroke-width="${2.4 * s}" stroke-linecap="round"/>` +
+    `<rect x="${x + 4 * s}" y="${y - 10 * s}" width="${4 * s}" height="${6 * s}" rx="${1 * s}" fill="#4f4466" stroke="${O}" stroke-width="${1.3 * s}"/>` +
+    `<rect x="${x - 3 * s}" y="${y - 5 * s}" width="${14 * s}" height="${8.5 * s}" rx="${4 * s}" fill="#8fd0c8" stroke="${O}" stroke-width="${1.5 * s}"/>` +
+    `<ellipse cx="${x + 4 * s}" cy="${y - 1.6 * s}" rx="${0.8 * s}" ry="${1.2 * s}" fill="${O}"/>` +
+    `<ellipse cx="${x + 8 * s}" cy="${y - 1.6 * s}" rx="${0.8 * s}" ry="${1.2 * s}" fill="${O}"/>` +
+    `<ellipse cx="${x + 2.8 * s}" cy="${y + 0.8 * s}" rx="${1.3 * s}" ry="${0.8 * s}" fill="#ffb0c0"/>` +
+    `<circle cx="${x - 6.5 * s}" cy="${y + 4.5 * s}" r="${3.3 * s}" fill="#4f4466" stroke="${O}" stroke-width="${1.3 * s}"/>` +
+    `<circle cx="${x + 5.5 * s}" cy="${y + 4.5 * s}" r="${3.3 * s}" fill="#4f4466" stroke="${O}" stroke-width="${1.3 * s}"/>`;
 
   return {
-    name: "Slitherlink",
+    name: "Choo-Choo Circuit",
     tag: "a loop logic puzzle",
     words: {
-      line: "line", lines: "lines", loop: "loop",
-      winTitle: "Loop closed!",
-      winSubs: ["Every number is happy.", "One neat loop, all the way round.", "Round and round, just right.", "A perfect little loop."],
-      startTip: "Tap between two dots to lay a line. Drag along the dots to draw several.",
+      winTitle: "All aboard!",
+      winSubs: ["The loop is closed and the engine is off.", "One neat circuit, all the way round.", "Every number is happy.", "Choo choo, right on time."],
+      startTip: "Tap between two pegs to lay a piece of track. Drag along the pegs to lay several.",
     },
 
-    // the little friend on the title plate: a round placeholder buddy sitting in a ring of track
+    // the engine with its wheels on the line at (0, 0), facing right; size 1 is about 9.4 board units wide
+    engine(size = 1) { const k = 0.4 * size; return engine(0.75 * k, 1 - 7.8 * k, k); },
+
+    // title plate ornament: the engine on a little piece of track
     ornament() {
       return `<svg viewBox="0 0 44 34" aria-hidden="true">
-        <path d="M3 30.5H41" stroke="${O}" stroke-width="6.4" stroke-linecap="round"/>
-        <path d="M3 30.5H41" stroke="#9fd8cf" stroke-width="3.2" stroke-linecap="round"/>
-        <g class="buddy">${this.buddy(22, 17.5, 11)}</g>
+        <path d="M3 30.5H41" stroke="${O}" stroke-width="6" stroke-linecap="round"/>
+        <path d="M3 30.5H41" stroke="#e2b47c" stroke-width="3.6" stroke-linecap="round"/>
+        <g class="chug">${engine(22.5, 23, 1.15)}</g>
       </svg>`;
-    },
-
-    // the placeholder runner that goes round the finished loop (the toy train, the sheep, ... later)
-    buddy(cx, cy, r) {
-      return `<path d="M${cx - r} ${cy + r * .45}c0-${r * .95} ${r * .45}-${r * 1.45} ${r}-${r * 1.45}s${r} ${r * .5} ${r} ${r * 1.45}c0 ${r * .5}-${r * .4} ${r * .7}-${r} ${r * .7}s-${r}-${r * .2}-${r}-${r * .7}Z" fill="#ffd9a8" ${st(r * 0.16)}/>
-        <circle cx="${cx - r * .38}" cy="${cy + r * .02}" r="${r * .12}" fill="${O}"/>
-        <circle cx="${cx + r * .38}" cy="${cy + r * .02}" r="${r * .12}" fill="${O}"/>
-        <ellipse cx="${cx - r * .62}" cy="${cy + r * .3}" rx="${r * .16}" ry="${r * .1}" fill="#ffb0c0"/>
-        <ellipse cx="${cx + r * .62}" cy="${cy + r * .3}" rx="${r * .16}" ry="${r * .1}" fill="#ffb0c0"/>
-        <path d="M${cx - r * .14} ${cy + r * .26}q${r * .14} ${r * .16} ${r * .28} 0" fill="none" ${st(r * 0.08)}/>`;
     },
 
     // the win ribbon picture
     ribbonArt() {
       return `<svg viewBox="0 0 48 48" aria-hidden="true">
-        <rect x="5" y="9" width="38" height="32" rx="12" fill="#ffe7a8" ${st(2.4)}/>
-        ${this.buddy(24, 23, 10)}
+        <path d="M4 41H44" stroke="${O}" stroke-width="5.4" stroke-linecap="round"/>
+        <path d="M4 41H44" stroke="#e2b47c" stroke-width="3" stroke-linecap="round"/>
+        <g class="chug">${engine(24, 32, 1.45)}</g>
       </svg>`;
     },
 
-    favicon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='6' y='6' width='28' height='28' rx='9' fill='none' stroke='%237a4e32' stroke-width='7'/%3E%3Crect x='6' y='6' width='28' height='28' rx='9' fill='none' stroke='%239fd8cf' stroke-width='3.4'/%3E%3C/svg%3E",
+    favicon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='6' y='6' width='28' height='28' rx='9' fill='none' stroke='%237a4e32' stroke-width='7.5'/%3E%3Crect x='6' y='6' width='28' height='28' rx='9' fill='none' stroke='%23e2b47c' stroke-width='4'/%3E%3Ccircle cx='20' cy='20' r='5' fill='%23ff7a6b' stroke='%237a4e32' stroke-width='2.4'/%3E%3C/svg%3E",
   };
 })();

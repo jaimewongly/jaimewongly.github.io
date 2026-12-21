@@ -4,20 +4,22 @@
   --ink-soft: #85705f;
   --outline: #7a4e32;
   --cream: #fffaf3;
-  --bg: #e6f4ef;
-  --bg-dot: #c9e6dd;
-  --accent: #3f9e90;          /* main buttons, titles */
+  --bg: #eaf3e1;              /* the playroom floor: soft meadow green */
+  --accent: #3f9e90;          /* main buttons (the engine's teal) */
   --accent-deep: #2f7f73;
-  --accent-2: #f2a07b;        /* difficulty tabs */
-  --accent-2-deep: #d97f58;
-  --line: #9fd8cf;            /* the loop's fill */
-  --line-won: #ffd27a;
-  --dot: #7a4e32;
-  --cross: #c7a796;
-  --clue: #5a4636;
-  --clue-done: #c4b5a8;
+  --accent-2: #ff8a76;        /* difficulty tabs (the engine's red) */
+  --accent-2-deep: #d9654f;
+  --ground: #fbf4e6;          /* the board */
+  --wood: #e2b47c;            /* the wooden track */
+  --groove: #f6dcb3;
+  --rail: #8d95ab;
+  --sleeper: #c99560;
+  --dot: #cdb497;             /* the pegs */
+  --cross: #d6b9a3;
+  --clue: #6b5442;
+  --clue-done: #cdbba8;
   --oops: #f07b8e;
-  --inside: #fff0c9;          /* the finished loop's inside */
+  --inside: #e3efd3;          /* the finished circuit's inside: a little meadow */
   --hintc: #ffbe3d;
   --cell: 48px;
 }
@@ -27,7 +29,7 @@ html, body { margin: 0; height: 100%; }
 body {
   font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
   color: var(--ink);
-  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Ccircle cx='18' cy='18' r='2.2' fill='%23c9e6dd'/%3E%3C/svg%3E") 0 0 / 36px 36px;
+  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Ccircle cx='18' cy='18' r='2.2' fill='%23d4e6c4'/%3E%3C/svg%3E") 0 0 / 36px 36px;
   -webkit-tap-highlight-color: transparent;
   overflow: hidden;
 }
@@ -40,8 +42,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 
 /* plate ornament: the buddy bobs gently */
-#ornament .buddy { animation: bob 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
-@keyframes bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-2.5px) } }
+.chug { animation: chug 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes chug { 0%,100% { transform: translateY(0) } 12% { transform: translateY(-1.5px) } 24% { transform: translateY(0) } 36% { transform: translateY(-1px) } 48% { transform: translateY(0) } }
 
 /* ---------- mode cards + option rows ---------- */
 .pm-modes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; width: min(100%, 480px); margin: 10px auto 0; }
@@ -70,7 +72,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- board ---------- */
 .board-wrap { flex: 1; min-height: 0; display: flex; padding: 4px 0 8px; }
-.board { margin: auto; position: relative; background: var(--cream); border: 3px solid var(--outline); border-radius: 18px;
+.board { margin: auto; position: relative; background: var(--ground); border: 3px solid var(--outline); border-radius: 18px;
   box-shadow: 0 5px 0 #d3c2ad; padding: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .board svg { display: block; width: var(--bw, 300px); height: var(--bw, 300px); cursor: pointer; }
 .board.won svg { cursor: default; }
@@ -80,7 +82,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* svg parts */
 .cellbg { fill: transparent; transition: fill .3s; }
 .cellbg.in { fill: var(--inside); }
-.clue { font-family: "Fredoka", "Trebuchet MS", sans-serif; font-weight: 600; font-size: 6.4px; fill: var(--clue); text-anchor: middle; dominant-baseline: central; transition: fill .2s; pointer-events: none; }
+.clue { font-family: "Fredoka", "Trebuchet MS", sans-serif; font-weight: 600; font-size: 5.8px; fill: var(--clue); text-anchor: middle; dominant-baseline: central; transition: fill .2s; pointer-events: none; }
 .clue.done { fill: var(--clue-done); }
 .clue.over { fill: var(--oops); }
 .clue.pop { animation: cluepop .3s ease-out; transform-box: fill-box; transform-origin: center; }
@@ -89,12 +91,20 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .dot.bad { fill: var(--oops); }
 .ring { fill: none; stroke: var(--oops); stroke-width: .9; opacity: 0; }
 .ring.on { opacity: 1; }
-.lo, .lf { stroke-linecap: round; fill: none; opacity: 0; }
-.lo { stroke: var(--outline); stroke-width: 2.9; }
-.lf { stroke: var(--line); stroke-width: 1.5; transition: stroke .3s; }
-.lo.on, .lf.on { opacity: 1; }
-.lf.wrong { stroke: var(--oops); }
-.board.won .lf { stroke: var(--line-won); }
+/* the wooden track: an outlined strip with a soft groove; rails and sleepers only on the win */
+.lo, .lf, .lg, .ro, .ri { stroke-linecap: round; fill: none; opacity: 0; }
+.lo { stroke: var(--outline); stroke-width: 3.1; }
+.lf { stroke: var(--wood); stroke-width: 2; }
+.lg { stroke: var(--groove); stroke-width: .45; }
+.ro { stroke: var(--rail); stroke-width: 1.9; }
+.ri { stroke: var(--wood); stroke-width: .9; }
+.sl { fill: var(--sleeper); stroke: var(--outline); stroke-width: .3; opacity: 0; }
+.lo.on, .lf.on, .lg.on, .ro.on, .ri.on, .sl.on { opacity: 1; }
+.sl.on { animation: popin .3s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes popin { from { transform: scale(.4); } }
+.park { opacity: 0; transition: transform .28s ease-out, opacity .2s; pointer-events: none; }
+.park.on { opacity: 1; }
+.park .flip { transition: transform .2s; }
 .cross { stroke: var(--cross); stroke-width: .75; stroke-linecap: round; fill: none; opacity: 0; }
 .cross.on { opacity: 1; }
 .flash { fill: none; stroke: var(--hintc); stroke-width: 4.2; stroke-linecap: round; opacity: 0; pointer-events: none; }
@@ -141,7 +151,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes draw { 0% { stroke-dashoffset: 100; } 55%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: 0; } }
 .rules { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 8px; }
 .rules li { display: flex; align-items: flex-start; gap: 10px; line-height: 1.35; }
-.dotnum { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--line); border: 2px solid var(--outline); display: grid; place-items: center; font-size: 13px; font-weight: 600; }
+.dotnum { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--wood); border: 2px solid var(--outline); display: grid; place-items: center; font-size: 13px; font-weight: 600; }
 .small-print { font-size: 14px; color: var(--ink-soft); }
 .toggle { display: flex; gap: 12px; align-items: flex-start; margin: 12px 0; font-size: 17px; cursor: pointer; }
 .toggle input { width: 22px; height: 22px; accent-color: var(--accent); margin-top: 2px; flex: none; }

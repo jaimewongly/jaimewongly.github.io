@@ -116,7 +116,7 @@
   function buildBoard() {
     const W = n * U + 2 * M, svg = $("svg");
     svg.setAttribute("viewBox", `${-M} ${-M} ${W} ${W}`);
-    let cellsS = "", cluesS = "", linesO = "", linesF = "", crosses = "", dots = "", flashes = "";
+    let cellsS = "", cluesS = "", linesO = "", linesF = "", grooves = "", sleepers = "", railsO = "", railsI = "", crosses = "", dots = "", flashes = "";
     for (let k = 0; k < n * n; k++) {
       const r = Math.floor(k / n), c = k % n;
       cellsS += `<rect class="cellbg" data-k="${k}" x="${c * U}" y="${r * U}" width="${U}" height="${U}"/>`;
@@ -127,18 +127,26 @@
       const seg = `x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"`;
       linesO += `<line class="lo" data-e="${e}" ${seg}/>`;
       linesF += `<line class="lf" data-e="${e}" ${seg}/>`;
+      grooves += `<line class="lg" data-e="${e}" ${seg}/>`;
+      railsO += `<line class="ro" data-e="${e}" ${seg}/>`;
+      railsI += `<line class="ri" data-e="${e}" ${seg}/>`;
+      // two sleepers per piece of track, shown when the circuit is finished
+      const h = y1 === y2, sl = [0.3, 0.7].map(t => { const x = x1 + (x2 - x1) * t, y = y1 + (y2 - y1) * t;
+        return `<rect x="${x - (h ? .65 : 2.25)}" y="${y - (h ? 2.25 : .65)}" width="${h ? 1.3 : 4.5}" height="${h ? 4.5 : 1.3}" rx=".45"/>`; }).join("");
+      sleepers += `<g class="sl" data-e="${e}">${sl}</g>`;
       flashes += `<line class="flash" data-e="${e}" ${seg}/>`;
       crosses += `<path class="cross" data-e="${e}" d="M${mx - s} ${my - s}L${mx + s} ${my + s}M${mx + s} ${my - s}L${mx - s} ${my + s}"/>`;
     }
-    for (let v = 0; v < T.V; v++) { const [x, y] = dotXY(v); dots += `<circle class="ring" data-v="${v}" cx="${x}" cy="${y}" r="2"/><circle class="dot" data-v="${v}" cx="${x}" cy="${y}" r=".95"/>`; }
-    svg.innerHTML = `<rect x="${-M}" y="${-M}" width="${W}" height="${W}" fill="transparent"/><g>${cellsS}</g><g>${cluesS}</g><g>${flashes}</g><g>${crosses}</g><g>${dots}</g><g>${linesO}</g><g>${linesF}</g><g id="runner-layer"></g>`;
+    for (let v = 0; v < T.V; v++) { const [x, y] = dotXY(v); dots += `<circle class="ring" data-v="${v}" cx="${x}" cy="${y}" r="2"/><circle class="dot" data-v="${v}" cx="${x}" cy="${y}" r=".8"/>`; }
+    svg.innerHTML = `<rect x="${-M}" y="${-M}" width="${W}" height="${W}" fill="transparent"/><g>${cellsS}</g><g>${cluesS}</g><g>${flashes}</g><g>${crosses}</g><g>${dots}</g><g>${sleepers}</g><g>${linesO}</g><g>${linesF}</g><g>${grooves}</g><g>${railsO}</g><g>${railsI}</g><g id="park-layer"></g><g id="runner-layer"></g>`;
     const pick = (sel, attr, len) => { const a = new Array(len); svg.querySelectorAll(sel).forEach(x => a[+x.dataset[attr]] = x); return a; };
     el = { cell: pick(".cellbg", "k", n * n), clue: pick(".clue", "k", n * n), lo: pick(".lo", "e", T.E), lf: pick(".lf", "e", T.E),
+      lg: pick(".lg", "e", T.E), sl: pick(".sl", "e", T.E), ro: pick(".ro", "e", T.E), ri: pick(".ri", "e", T.E),
       cross: pick(".cross", "e", T.E), flash: pick(".flash", "e", T.E), dot: pick(".dot", "v", T.V), ring: pick(".ring", "v", T.V) };
     $("board").classList.remove("won");
     // thinner track on big boards, a bit bolder on small ones
-    const lw = n >= 10 ? [2.7, 1.4] : n >= 7 ? [2.5, 1.3] : [2.3, 1.2];
-    el.lo.forEach(x => x.style.strokeWidth = lw[0]); el.lf.forEach(x => x.style.strokeWidth = lw[1]);
+    parkV = -1;
+    $("park-layer").innerHTML = `<g class="park"><g class="flip">${TH.engine(0.78)}</g></g>`;
     fitBoard();
   }
 
@@ -172,7 +180,7 @@
   function renderAll() {
     const { clueOn, clueX, deg } = lineCounts();
     for (let e = 0; e < T.E; e++) {
-      el.lo[e].classList.toggle("on", P[e] === 1); el.lf[e].classList.toggle("on", P[e] === 1);
+      el.lo[e].classList.toggle("on", P[e] === 1); el.lf[e].classList.toggle("on", P[e] === 1); el.lg[e].classList.toggle("on", P[e] === 1);
       el.cross[e].classList.toggle("on", P[e] === 2);
     }
     for (let k = 0; k < n * n; k++) {
@@ -189,11 +197,32 @@
       const bad = S.opts.mistakes && deg[v] > 2;
       el.dot[v].classList.toggle("bad", bad); el.ring[v].classList.toggle("on", bad);
     }
-    $("svg").setAttribute("aria-label", `Puzzle board, ${n} by ${n}. ${Array.from(P).filter(v => v === 1).length} lines drawn.`);
+    park(deg);
+    $("svg").setAttribute("aria-label", `Puzzle board, ${n} by ${n}. ${Array.from(P).filter(v => v === 1).length} pieces of track laid.`);
     $("undo-btn").disabled = !hist.length || done;
     $("restart-btn").disabled = done || !P.some(v => v);
     $("hint-btn").disabled = done;
     updateTip(clueOn, deg);
+  }
+
+  // while you play, the engine waits at the end of the track you laid last
+  let parkV = -1, parkTo = -1, parkFace = 1;
+  function park(deg) {
+    const g = $("park-layer").firstChild; if (!g) return;
+    if (parkTo >= 0 && deg[parkTo] === 1) { parkV = parkTo; }
+    parkTo = -1;
+    if (parkV >= 0 && deg[parkV] !== 1) parkV = -1;
+    if (parkV < 0) for (let v = 0; v < T.V && parkV < 0; v++) if (deg[v] === 1) parkV = v;
+    if (done || parkV < 0) { g.classList.remove("on"); return; }
+    // which way the track leads in, so the engine faces along it
+    const e = T.vEdges[parkV].find(f => P[f] === 1), o = T.ends[e][0] === parkV ? T.ends[e][1] : T.ends[e][0];
+    const [x, y] = dotXY(parkV), [ox, oy] = dotXY(o);
+    if (x !== ox) parkFace = x > ox ? 1 : -1;
+    // sit a little way back from the end, on the last piece
+    const px = x + (ox - x) * 0.32, py = y + (oy - y) * 0.32;
+    g.style.transform = `translate(${px}px, ${py}px)`;
+    g.firstChild.style.transform = `scaleX(${parkFace})`;
+    g.classList.add("on");
   }
 
   function mistakeCount() {
@@ -203,13 +232,13 @@
     return m;
   }
 
-  // the friendly line under the board
+  // the friendly tip under the board
   const TIPS = [
-    "A 0 means no lines round that square: cross off all four sides.",
-    "Crosses help: mark the places the loop can't go.",
-    "A dot with one line must carry on, because the loop has no loose ends.",
+    "A 0 means no track round that square: cross off all four sides.",
+    "Crosses help: mark the places the track can't go.",
+    "A peg with one piece of track must carry on: the circuit has no loose ends.",
     "A 3 in a corner of the board uses both of the corner's outside sides.",
-    "Stuck? Hint shows a line you can be sure of.",
+    "Stuck? Hint lays a piece of track you can be sure of.",
   ];
   let tipOverride = "", tipTimer = 0;
   function say(msg, ms = 3200) { tipOverride = msg; clearTimeout(tipTimer); tipTimer = setTimeout(() => { tipOverride = ""; if (G) renderAll(); }, ms); $("hint").textContent = msg; }
@@ -217,8 +246,8 @@
     if (tipOverride) return;
     let t;
     if (done) t = "Solved! Tap Next puzzle for another.";
-    else if (deg.some(d => d > 2)) t = "A dot can only have two lines: one in and one out.";
-    else if (clues.some((q, k) => q >= 0 && clueOn[k] > q)) t = "One of the numbers has too many lines round it.";
+    else if (deg.some(d => d > 2)) t = "A peg can only have two pieces of track: one in and one out.";
+    else if (clues.some((q, k) => q >= 0 && clueOn[k] > q)) t = "One of the numbers has too much track round it.";
     else if (hasClosedLoop()) t = "That loop is closed, but every number needs exactly its count. Try opening it up.";
     else if (!P.some(v => v === 1)) t = TH.words.startTip;
     else t = TIPS[Math.floor(hist.length / 6) % TIPS.length];
@@ -243,6 +272,7 @@
   }
   function setOne(e, v) {
     if (done || busy || P[e] === v) return;
+    if (v === 1) parkTo = lineCounts().deg[T.ends[e][1]] === 0 ? T.ends[e][1] : T.ends[e][0];
     const before = mistakeCount(), prev = P[e];
     apply(e, v); sound(v);
     commit([[e, prev, v]], before);
@@ -347,7 +377,7 @@
       if (!ptr.first.has(e)) ptr.first.set(e, P[e]);
       if (!ptr.mode) ptr.mode = P[e] === 1 ? "erase" : "draw";
       const v = ptr.mode === "draw" ? 1 : (P[e] === 1 ? 0 : P[e]);
-      if (P[e] !== v) { apply(e, v); sound(v); }
+      if (P[e] !== v) { apply(e, v); sound(v); if (v === 1) parkTo = b; }
       ptr.path.push(b);
       renderAll();
     }
@@ -362,8 +392,8 @@
     const wrong = [], crossWrong = [];
     for (let e = 0; e < T.E; e++) { if (P[e] === 1 && sol[e] === "0") wrong.push(e); if (P[e] === 2 && sol[e] === "1") crossWrong.push(e); }
     if (wrong.length) { wrong.forEach(e => flash(e, true)); SND.boop();
-      say(wrong.length === 1 ? "This line isn't part of the loop. Tap it to change it." : `These ${wrong.length} lines aren't part of the loop.`); return; }
-    if (crossWrong.length) { flash(crossWrong[0], true); SND.boop(); say("This cross is sitting where the loop needs a line."); return; }
+      say(wrong.length === 1 ? "This piece of track isn't part of the circuit. Tap it to change it." : `These ${wrong.length} pieces of track aren't part of the circuit.`); return; }
+    if (crossWrong.length) { flash(crossWrong[0], true); SND.boop(); say("This cross is sitting where the circuit needs track."); return; }
     const st = new Int8Array(T.E); for (let e = 0; e < T.E; e++) st[e] = P[e] === 1 ? 1 : P[e] === 2 ? 0 : -1;
     const t = Int8Array.from(st);
     let cand = [];
@@ -377,7 +407,7 @@
     const e = (touching.length ? touching : cand)[0];
     hintsUsed++;
     setOne(e, 1); flash(e);
-    if (!done) say("Here's a line you can be sure of.");
+    if (!done) say("Here's a piece of track you can be sure of.");
   }
 
   // ---------- the win ----------
@@ -407,7 +437,12 @@
       cells.sort((a, b) => (Math.floor(a / n) + a % n) - (Math.floor(b / n) + b % n))
         .forEach(k => setTimeout(() => el.cell[k] && el.cell[k].classList.add("in"), 40 * (Math.floor(k / n) + k % n)));
     }
-    startRunner();
+    const loop = loopVerts(), edgesInOrder = loop.map((v, i) => edgeBetween(v, loop[(i + 1) % loop.length]));
+    edgesInOrder.forEach((e, i) => {
+      const show = () => { if (!el.sl[e]) return; el.lg[e].classList.remove("on"); [el.sl[e], el.ro[e], el.ri[e]].forEach(x => x.classList.add("on")); };
+      if (instant || reduced()) show(); else setTimeout(show, 30 * i);
+    });
+    setTimeout(startRunner, instant || reduced() ? 0 : 30 * edgesInOrder.length);
     renderChrome();
     const subs = TH.words.winSubs;
     let sub = `${subs[Math.floor(Math.random() * subs.length)]} ${fmt(elapsed)}`;
@@ -422,16 +457,19 @@
   }
   function hideRibbon() { $("ribbon").classList.remove("show"); }
 
-  // a little buddy rides round the finished loop
+  // the engine rides round the finished circuit
   let runRAF = 0;
   function stopRunner() { cancelAnimationFrame(runRAF); runRAF = 0; const l = $("runner-layer"); if (l) l.innerHTML = ""; }
   function startRunner() {
     stopRunner();
     const pts = loopPoints(); if (pts.length < 3) return;
     const layer = $("runner-layer");
-    layer.innerHTML = `<g class="runner">${TH.buddy(0, -1.2, 3.6)}</g>`;
-    const g = layer.firstChild, L = pts.length;
+    layer.innerHTML = `<g class="runner"><g class="flip">${TH.engine(n >= 10 ? 0.9 : 1)}</g></g>`;
+    const g = layer.firstChild, flip = g.firstChild, L = pts.length;
+    let face = 1;
     const place = t => { const i = Math.floor(t) % L, f = t - Math.floor(t), a = pts[i], b = pts[(i + 1) % L];
+      if (b[0] !== a[0]) face = b[0] > a[0] ? 1 : -1;   // stays upright like a toy, turning to face left or right
+      flip.setAttribute("transform", `scale(${face} 1)`);
       g.setAttribute("transform", `translate(${a[0] + (b[0] - a[0]) * f} ${a[1] + (b[1] - a[1]) * f})`); };
     place(0);
     if (reduced()) return;
@@ -439,20 +477,22 @@
     const step = now => {
       const s = (now - t0) / 1000;
       // one quick lap to celebrate, then a slow amble while you admire it
-      const pos = s < 2.4 ? (s / 2.4) * L * (1 - 0.0) : L + (s - 2.4) * 1.1;
+      const lap = Math.max(2.4, L * 0.09);
+      const pos = s < lap ? (s / lap) * L : L + (s - lap) * 1.1;
       place(pos);
       runRAF = requestAnimationFrame(step);
     };
     runRAF = requestAnimationFrame(step);
   }
-  function loopPoints() {
+  const loopPoints = () => loopVerts().map(dotXY);
+  function loopVerts() {
     const adj = Array.from({ length: T.V }, () => []);
     for (let e = 0; e < T.E; e++) if (P[e] === 1) { const [a, b] = T.ends[e]; adj[a].push(b); adj[b].push(a); }
     let s = adj.findIndex(x => x.length === 2); if (s < 0) return [];
     // start at the top-left-most dot of the loop
     for (let v = 0; v < T.V; v++) if (adj[v].length === 2) { s = v; break; }
     const pts = []; let prev = -1, cur = s;
-    do { pts.push(dotXY(cur)); const nx = adj[cur][0] !== prev ? adj[cur][0] : adj[cur][1]; prev = cur; cur = nx; } while (cur !== s && pts.length <= T.V);
+    do { pts.push(cur); const nx = adj[cur][0] !== prev ? adj[cur][0] : adj[cur][1]; prev = cur; cur = nx; } while (cur !== s && pts.length <= T.V);
     return pts;
   }
 
@@ -520,12 +560,12 @@
   function demoSVG() {
     // a tiny 3x3 example: the loop draws itself round the numbers
     const nums = [[3, 2, 1], [2, 3, 1], [0, 1, 0]];
-    let s = `<svg viewBox="-4 -4 38 38"><rect x="-4" y="-4" width="38" height="38" rx="6" fill="#fffaf3"/>`;
+    let s = `<svg viewBox="-4 -4 38 38"><rect x="-4" y="-4" width="38" height="38" rx="6" fill="#fbf4e6"/>`;
     nums.forEach((row, r) => row.forEach((q, c) => { s += `<text class="clue" x="${c * 10 + 5}" y="${r * 10 + 5.3}">${q}</text>`; }));
     const d = "M0 0H20V20H10V10H0Z";
     s += `<path class="dl" pathLength="100" d="${d}" fill="none" stroke="#7a4e32" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;
-    s += `<path class="dl" pathLength="100" d="${d}" fill="none" stroke="#9fd8cf" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>`;
-    for (let r = 0; r <= 3; r++) for (let c = 0; c <= 3; c++) s += `<circle cx="${c * 10}" cy="${r * 10}" r=".9" fill="#7a4e32"/>`;
+    s += `<path class="dl" pathLength="100" d="${d}" fill="none" stroke="#e2b47c" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+    for (let r = 0; r <= 3; r++) for (let c = 0; c <= 3; c++) s += `<circle cx="${c * 10}" cy="${r * 10}" r=".8" fill="#cdb497"/>`;
     return s + `</svg>`;
   }
   $("demo").innerHTML = demoSVG();
