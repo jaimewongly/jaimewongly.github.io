@@ -99,7 +99,7 @@ window.Art = (() => {
     g.fillStyle = OUT; g.strokeStyle = OUT; g.lineWidth = 1.4;
     for (const x of [14, 26]) {
       g.beginPath();
-      if (mood === 'calm') { g.arc(x, 21.6, 1.75, 0, 7); g.fill(); }
+      if (mood === 'calm') { g.ellipse(x, 21.32, 1.505, 2.935, 0, 0, 7); g.fill(); } // house tall-oval eyes (s = 1.75/6.2)
       else if (mood === 'happy') { g.arc(x, 22.6, 1.9, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); }
       else if (mood === 'blink') { g.moveTo(x - 1.7, 21.8); g.lineTo(x + 1.7, 21.8); g.stroke(); }
       else { g.arc(x, 21.2, 1.9, Math.PI * 0.15, Math.PI * 0.85); g.stroke(); }
