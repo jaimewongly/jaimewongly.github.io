@@ -124,7 +124,7 @@
       const v = {
         id: nextId++, kind, axis: r.axis, dir, lane, pos: start, L: k.L, W: k.W,
         top: k.speed * BASE_SPEED * L.speedUp(score) * (0.9 + Math.random() * 0.2),
-        speed: 0, stopped: false, waited: 0, mood: "happy", colour: T.colourFor(kind, Math.random()),
+        speed: 0, stopped: false, waited: 0, mood: "happy", ...T.dress(kind),
         heavy: !!k.heavy, rush: false, go: null, lineWait: 0, atLine: false,
       };
       v.speed = v.top;
@@ -158,8 +158,7 @@
   // the gap a vehicle keeps behind the one ahead in its lane
   function queueRoom(v, ahead) {
     if (v.axis === "h") return 8;
-    const lower = v.dir > 0 ? ahead : v;   // going down, the one ahead is lower on screen
-    return 8 + T.KINDS[lower.kind].H + 4;
+    return 12;                             // front and back views stand inside their own footprint
   }
 
   // where a vehicle is on the ground, and its footprint
@@ -369,8 +368,7 @@
     const order = cars.slice().sort((a, b) => foot(a)[3] - foot(b)[3]);
     for (const v of order) T.vehicle(ctx, v, t);
     for (const v of order) {
-      const k = T.KINDS[v.kind];
-      const top = v.axis === "h" ? v.y + v.W / 2 - k.H - v.W * 0.55 - 14 : v.y - v.L / 2 - k.H - 14;
+      const top = T.topOf(v) - 14;
       if (v.stopped) T.bubble(ctx, v.x, top, v.mood === "worried" ? "waiting" : "stopped", t);
       else if (v.atLine) T.bubble(ctx, v.x, top, v.mood === "worried" ? "waiting" : "queue", t);
     }
@@ -404,10 +402,10 @@
     const pad = 16 / Math.min(1, view.s);
     let best = null, bd = Infinity;
     for (const v of cars) {
-      const k = T.KINDS[v.kind];
+      const top = Math.min(T.topOf(v), v.axis === "h" ? v.y - v.W / 2 : v.y - v.L / 2) - 4;
       const box = v.axis === "h"
-        ? [v.x - v.L / 2, v.y + v.W / 2 - k.H - v.W * 0.55 - 4, v.x + v.L / 2, v.y + v.W / 2]
-        : [v.x - v.W / 2, v.y - v.L / 2 - k.H - 4, v.x + v.W / 2, v.y + v.L / 2];
+        ? [v.x - v.L / 2, top, v.x + v.L / 2, v.y + v.W / 2]
+        : [v.x - v.W / 2, top, v.x + v.W / 2, v.y + v.L / 2];
       if (x < box[0] - pad || x > box[2] + pad || y < box[1] - pad || y > box[3] + pad) continue;
       const cx = (box[0] + box[2]) / 2, cy = (box[1] + box[3]) / 2;
       const d = Math.hypot(Math.max(0, Math.abs(x - cx) - (box[2] - box[0]) / 2), Math.max(0, Math.abs(y - cy) - (box[3] - box[1]) / 2)) + Math.hypot(x - cx, y - cy) * 0.01;

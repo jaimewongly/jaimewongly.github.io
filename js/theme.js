@@ -18,20 +18,36 @@ window.THEME = (() => {
     road: "#c8c4d8", roadEdge: "#b3aec6", dash: "#fffaf3", zebra: "#fffaf3",
     glass: "#cfeaf7", cheek: "#ffb0c0", tail: "#ff8f8f", wheel: "#6b5647", hub: "#e8dccf",
     bubble: "#fffaf3", stop: "#ff8f8f", wait: "#ffd45e", star: "#ffd45e",
-    cars: ["#ff9f8f", "#8fc6f0", "#ffd45e", "#8fdc9a", "#c7a6f0", "#ffb8c8"],
-    van: "#fff1e2", bus: "#ffad5c", truck: "#7fd3c8", truckTrim: "#ff9fb2",
+    // vehicle paint: each new vehicle picks one from its list
+    cars: ["#ff7a6b", "#4fb3ff", "#b78cf0", "#ff8fb4", "#3fc7c7", "#fff4e0", "#7fe0a8", "#ff9f43"],
+    vans: ["#4fb3ff", "#fff4e0", "#ff8fb4", "#7fe0a8", "#c9b8ff", "#ff7a6b"],
+    bus: "#ffad5c", taxi: "#ffd23f", taxiSign: "#fffaf3",
+    monsters: ["#b78cf0", "#3d5fc4", "#ff6b5e", "#3fc7c7", "#ff8fb4", "#ff9f43"],
+    trims: ["#ffd23f", "#fffaf3", "#ffd23f", "#ffe27a"], trim: "#ffd23f",
+    // kept for the help pictures
+    van: "#4fb3ff", truck: "#3d5fc4",
     cone: "#ff9f6b", coneBand: "#fffaf3", newLane: "#ffe27a",
   };
 
   // vehicle kinds: length and width on the road, how tall the body is, speed share, how often
   const KINDS = {
-    car: { L: 46, W: 26, H: 20, speed: 1, weight: 62 },
-    van: { L: 56, W: 28, H: 26, speed: 0.92, weight: 18 },
-    bus: { L: 80, W: 30, H: 30, speed: 0.82, weight: 12 },
-    // the chunky chibi monster truck: big, slow, heavy to stop, and it bounces as it goes
-    monster: { L: 58, W: 32, H: 34, speed: 0.72, weight: 8, heavy: true },
+    car: { L: 46, W: 26, speed: 1, weight: 53 },
+    taxi: { L: 46, W: 26, speed: 1.06, weight: 9 },
+    van: { L: 56, W: 28, speed: 0.92, weight: 18 },
+    bus: { L: 80, W: 30, speed: 0.82, weight: 12 },
+    // the monster truck: a pickup or a boxy SUV on massive wheels. Big, slow, heavy to stop, and it bounces
+    monster: { L: 58, W: 32, speed: 0.72, weight: 8, heavy: true },
   };
-  const colourFor = (kind, r) => kind === "van" ? PAL.van : kind === "bus" ? PAL.bus : kind === "monster" ? PAL.truck : PAL.cars[Math.floor(r * PAL.cars.length)];
+  const LAMP = "#fff3b0";
+  const pickFrom = (list, r) => list[Math.floor(r * list.length) % list.length];
+  const colourFor = (kind, r) => kind === "van" ? pickFrom(PAL.vans, r) : kind === "bus" ? PAL.bus : kind === "taxi" ? PAL.taxi
+    : kind === "monster" ? pickFrom(PAL.monsters, r) : pickFrom(PAL.cars, r);
+  // paint and body for a new vehicle
+  const dress = (kind, rnd = Math.random) => ({
+    colour: colourFor(kind, rnd()),
+    trim: kind === "monster" ? pickFrom(PAL.trims, rnd()) : kind === "van" ? pickFrom(["#fffaf3", "#ffd23f", "#ff8fb4"], rnd()) : PAL.trim,
+    style: kind === "monster" ? (rnd() < 0.5 ? "pickup" : "suv") : "",
+  });
 
   function rr(ctx, x, y, w, h, r) {
     r = Math.min(r, w / 2, h / 2);
@@ -67,21 +83,163 @@ window.THEME = (() => {
     ctx.stroke();
   }
 
-  // Draw one vehicle. v: { kind, axis "h"|"v", dir 1|-1, x, y (ground centre), colour, mood, bounce, braking }
+  // ---------- vehicles: flat and chunky, like toys ----------
+  // Sideways traffic is a straight side view (facing right, flipped for leftwards); up-and-down traffic is a
+  // straight front view (coming at you) or back view (driving away). Every drawing stands on the near edge of
+  // the vehicle's footprint, at (0, 0), and rises upwards.
+  function poly(ctx, pts, r) {
+    const n = pts.length, a = pts[n - 1], b = pts[0];
+    ctx.beginPath(); ctx.moveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+    for (let i = 0; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n]; ctx.arcTo(p[0], p[1], q[0], q[1], r); }
+    ctx.closePath();
+  }
+  const box = (ctx, x, y, w, h, r, fill, lw) => { rr(ctx, x, y, w, h, r); shape(ctx, fill, lw); };
+  const glass = (ctx, pts) => { poly(ctx, pts, 2.4); shape(ctx, PAL.glass, 1.8); };
+  function bigWheel(ctx, x, y, r) {
+    ctx.fillStyle = PAL.wheel; ctx.strokeStyle = O; ctx.lineWidth = 2;
+    for (let i = 0; i < 12; i++) {                       // chunky tread blocks round the rim
+      const a = i * Math.PI / 6;
+      ctx.save(); ctx.translate(x + Math.cos(a) * r, y + Math.sin(a) * r); ctx.rotate(a); rr(ctx, -2.2, -3, 4.4, 6, 1.5); ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = PAL.wheel; ctx.fill(); ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, r * 0.45, 0, Math.PI * 2); shape(ctx, PAL.hub, 1.8);
+    dot(ctx, x, y, r * 0.13, O);
+  }
+  function spring(ctx, x, y0, y1, w) {
+    ctx.lineWidth = 2.4; ctx.strokeStyle = O; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath();
+    for (let i = 0; i <= 6; i++) ctx.lineTo(x + (i % 2 ? w : -w), y0 + (y1 - y0) * i / 6);
+    ctx.stroke();
+  }
+
+  // side views ------------------------------------------------------------
+  function carSide(ctx, v, taxi) {
+    if (taxi) {                                          // the roof sign
+      box(ctx, -10, -41, 17, 7, 2.5, PAL.taxiSign, 1.8);
+      ctx.fillStyle = O; ctx.font = "800 5px Fredoka, sans-serif"; ctx.textAlign = "center"; ctx.fillText("TAXI", -1.5, -35.9);
+    }
+    poly(ctx, [[-23, -5], [-23, -21], [-16, -23], [-11, -35], [6, -35], [12, -23], [21, -21], [23, -15], [23, -5]], 6); shape(ctx, v.colour, 2.4);
+    glass(ctx, [[-13, -24], [-9, -32], [-3, -32], [-3, -24]]);
+    glass(ctx, [[0, -24], [0, -32], [4, -32], [9, -24]]);
+    if (taxi) for (let i = 0; i < 9; i++) { ctx.fillStyle = i % 2 ? PAL.taxiSign : O; ctx.fillRect(-20 + i * 3.4, -19, 3.4, 3); }
+    face(ctx, 16.5, -17.5, 0.8, v.mood, 3);
+    box(ctx, 19.5, -10.5, 4, 3.5, 1.4, LAMP, 1.4);
+    wheel(ctx, -12, -6, 7); wheel(ctx, 11, -6, 7);
+  }
+  function vanSide(ctx, v) {
+    poly(ctx, [[-28, -5], [-28, -38], [8, -38], [19, -27], [27, -24], [28, -5]], 7); shape(ctx, v.colour, 2.4);
+    box(ctx, -24, -33, 12, 10, 2.5, PAL.glass, 1.8); box(ctx, -9, -33, 11, 10, 2.5, PAL.glass, 1.8);
+    glass(ctx, [[7, -33], [9, -33], [16, -26], [7, -26]]);
+    box(ctx, -26, -19, 52, 4, 1.5, v.trim, 1.4);
+    ctx.lineWidth = 1.4; ctx.strokeStyle = O; ctx.beginPath(); ctx.moveTo(4.5, -36); ctx.lineTo(4.5, -8); ctx.stroke();
+    face(ctx, 18, -23.5, 0.8, v.mood, 3);
+    box(ctx, 23, -11, 4, 3.5, 1.4, LAMP, 1.4);
+    wheel(ctx, -16, -6, 7.5); wheel(ctx, 15, -6, 7.5);
+  }
+  function busSide(ctx, v) {
+    poly(ctx, [[-40, -5], [-40, -42], [34, -42], [40, -36], [40, -5]], 8); shape(ctx, v.colour, 2.4);
+    for (let x = -35; x < 16; x += 12) box(ctx, x, -36, 9, 10, 2.5, PAL.glass, 1.8);
+    box(ctx, 27, -36, 9, 14, 2.5, PAL.glass, 1.8);
+    ctx.lineWidth = 1.6; ctx.strokeStyle = O; ctx.beginPath(); ctx.moveTo(24.5, -36); ctx.lineTo(24.5, -8); ctx.stroke();
+    ctx.fillStyle = PAL.walk; ctx.fillRect(-37, -22, 58, 3.5);
+    face(ctx, 31, -16, 0.85, v.mood, 3.2);
+    wheel(ctx, -26, -6, 8); wheel(ctx, 25, -6, 8);
+  }
+  function monsterSide(ctx, v, bob) {
+    const R = 15, suv = v.style === "suv";
+    ctx.lineWidth = 3.4; ctx.strokeStyle = O; ctx.lineCap = "round";
+    for (const x of [-16, 16]) { ctx.beginPath(); ctx.moveTo(x, -R); ctx.lineTo(x * 0.75, -28 + bob); ctx.stroke(); }
+    for (const x of [-7, 7]) spring(ctx, x, -R + 2, -27 + bob, 2.8);
+    ctx.save(); ctx.translate(0, bob);
+    if (suv) {
+      ctx.lineWidth = 2.2; ctx.strokeStyle = O; ctx.beginPath();     // roof rack
+      ctx.moveTo(-22, -58); ctx.lineTo(-22, -61); ctx.lineTo(4, -61); ctx.lineTo(4, -58); ctx.stroke();
+      poly(ctx, [[-29, -27], [-29, -58], [9, -58], [15, -46], [27, -44], [29, -38], [29, -27]], 6); shape(ctx, v.colour, 2.4);
+      box(ctx, -25, -53, 11, 9, 2.4, PAL.glass, 1.8); box(ctx, -11, -53, 10, 9, 2.4, PAL.glass, 1.8);
+      glass(ctx, [[2, -53], [7, -53], [12, -46], [2, -46]]);
+      ctx.lineWidth = 1.4; ctx.strokeStyle = O; ctx.beginPath(); ctx.moveTo(-0.5, -55); ctx.lineTo(-0.5, -30); ctx.stroke();
+    } else {
+      poly(ctx, [[-29, -27], [-29, -41], [-6, -41], [-4, -54], [10, -54], [15, -42], [27, -40], [29, -34], [29, -27]], 5); shape(ctx, v.colour, 2.4);
+      ctx.lineWidth = 2; ctx.strokeStyle = O; ctx.beginPath(); ctx.moveTo(-27, -37); ctx.lineTo(-8, -37); ctx.stroke();   // the bed's top rail
+      glass(ctx, [[-2, -43], [-1, -50], [8, -50], [12, -43]]);
+    }
+    box(ctx, -27, -32, 54, 3.5, 1.4, v.trim, 1.2);
+    face(ctx, 21, suv ? -38 : -36.5, 0.8, v.mood, 3);
+    box(ctx, 27, -31, 4.5, 4, 1.4, PAL.roadEdge, 1.4);                 // bumper
+    ctx.restore();
+    bigWheel(ctx, -16, -R, R); bigWheel(ctx, 16, -R, R);
+  }
+
+  // front and back views --------------------------------------------------
+  const FRONT = {
+    car: { hw: 13, rw: 9, belt: -18, roof: -36 },
+    taxi: { hw: 13, rw: 9, belt: -18, roof: -36, sign: true },
+    van: { hw: 14, rw: 12, belt: -26, roof: -44 },
+    bus: { hw: 15, rw: 14, belt: -28, roof: -48, stripe: true },
+    pickup: { hw: 12, rw: 8, belt: -42, roof: -56, base: -24, bar: true },
+    suv: { hw: 12, rw: 11, belt: -42, roof: -59, base: -24, bar: true },
+  };
+  function straight(ctx, v, front, bob) {
+    const f = FRONT[v.kind === "monster" ? v.style || "pickup" : v.kind];
+    const { hw, rw, belt, roof } = f, base = f.base || -4, mon = v.kind === "monster";
+    if (mon) {
+      // the frame: an axle between the wheels and two chunky springs holding the body up
+      const R = 13;
+      for (const s of [-1, 1]) { box(ctx, s * (hw + 7) - 6, -2 * R, 12, 2 * R, 5, PAL.wheel, 2.2); ctx.fillStyle = "#4f3f33"; for (let y = -2 * R + 5; y < -3; y += 5) ctx.fillRect(s * (hw + 7) - 4.5, y, 9, 2); }
+      box(ctx, -hw - 2, -R - 3, 2 * hw + 4, 6, 2.5, PAL.wheel, 2);
+      for (const s of [-1, 1]) spring(ctx, s * (hw - 4), -R - 2, base + bob + 1, 2.8);
+      box(ctx, -3.5, -R - 2, 7, -(base + bob) - R + 4, 2, PAL.wheel, 1.8);
+    } else {
+      for (const s of [-1, 1]) box(ctx, s * (hw - 4) - 4.5, -9, 9, 10, 3, PAL.wheel, 2);
+    }
+    ctx.save(); ctx.translate(0, mon ? bob : 0);
+    if (f.sign) { box(ctx, -8.5, roof - 6, 17, 7, 2.5, PAL.taxiSign, 1.8); ctx.fillStyle = O; ctx.font = "800 5px Fredoka, sans-serif"; ctx.textAlign = "center"; ctx.fillText("TAXI", 0, roof - 0.9); }
+    if (f.bar) { box(ctx, -rw + 1, roof - 5, 2 * rw - 2, 6, 2.5, PAL.wheel, 1.8); for (const s of [-1, 0, 1]) dot(ctx, s * (rw - 4) * 0.8, roof - 2, 1.6, LAMP); }
+    poly(ctx, [[-hw, base], [-hw, belt + 2], [-rw, roof], [rw, roof], [hw, belt + 2], [hw, base]], 6); shape(ctx, v.colour, 2.4);
+    if (f.stripe) { ctx.fillStyle = PAL.walk; ctx.fillRect(-hw + 2, belt - 1, 2 * hw - 4, 3); }
+    if (mon) box(ctx, -hw + 1.5, base - 5, 2 * hw - 3, 3, 1.2, v.trim, 1.2);
+    const gy = roof + 4, gh = belt - roof - 6, mid = belt + 4;
+    if (front) {
+      glass(ctx, [[-rw + 3, gy], [rw - 3, gy], [rw + (hw - rw) * 0.6 - 3, gy + gh], [-rw - (hw - rw) * 0.6 + 3, gy + gh]]);
+      face(ctx, 0, mid, 0.8, v.mood, 3.2);
+      if (!mon) for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(s * (hw - 3.2), base - 3.2, 1.9, 0, Math.PI * 2); shape(ctx, LAMP, 1.3); }
+    } else {
+      box(ctx, -rw + 3.5, gy, 2 * rw - 7, gh * 0.8, 2.5, PAL.glass, 1.8);
+      for (const s of [-1, 1]) box(ctx, s * (hw - 4) - 2.5, mid - 1, 5, 6, 1.8, v.braking ? PAL.tail : "#ffd6da", 1.4);
+      box(ctx, -5, mid + (mon ? 2 : 6), 10, 5, 1.5, PAL.walk, 1.4);
+    }
+    ctx.restore();
+  }
+
+  // how tall each look is drawn: side views above the near side, front and back views above the near end
+  const LOOK = { car: { side: 35, face: 37 }, taxi: { side: 41, face: 43 }, van: { side: 38, face: 45 }, bus: { side: 42, face: 49 }, monster: { side: 61, face: 62 } };
+  function topOf(v) {
+    const k = KINDS[v.kind], l = LOOK[v.kind];
+    return v.axis === "h" ? v.y + k.W / 2 - l.side : v.y + k.L / 2 - l.face;
+  }
+
+  // Draw one vehicle. v: { kind, style, axis "h"|"v", dir 1|-1, x, y (footprint centre), colour, trim, mood, braking }
   function vehicle(ctx, v, t) {
     const k = KINDS[v.kind], L = k.L, W = k.W, mon = v.kind === "monster";
-    const lift = mon ? 9 : 0;                                   // monster trucks ride high on big wheels
-    const H = k.H - lift;
-    const bob = mon ? Math.abs(Math.sin(t * 9 + v.id)) * -2.5 * (v.speed > 5 ? 1 : 0.2) : 0;
+    if (!v.trim) v.trim = PAL.trim;
+    const bob = mon ? -Math.abs(Math.sin(t * 9 + (v.id || 0))) * 2.2 * (v.speed > 5 ? 1 : 0.2) : 0;
     ctx.save();
     ctx.translate(v.x, v.y);
-    // flat shadow on the road
-    ctx.fillStyle = "rgba(0,0,0,.08)";
+    // the footprint's shadow on the road: it shows how much road the vehicle takes up
+    ctx.fillStyle = v.axis === "h" ? "rgba(0,0,0,.08)" : "rgba(60,40,90,.12)";
     if (v.axis === "h") { rr(ctx, -L / 2, -W / 2 + 2, L, W, 8); ctx.fill(); }
     else { rr(ctx, -W / 2, -L / 2 + 2, W, L, 8); ctx.fill(); }
-    if (v.rush && v.speed > 60) whoosh(ctx, v, L, W, H, t);
-    if (v.axis === "h") side(ctx, v, k, L, W, H, lift, bob);
-    else end(ctx, v, k, L, W, H, lift, bob);
+    if (v.rush && v.speed > 60) whoosh(ctx, v, L, W, t);
+    if (v.axis === "h") {
+      ctx.translate(0, W / 2);
+      if (v.dir < 0) ctx.scale(-1, 1);
+      if (v.kind === "car" || v.kind === "taxi") carSide(ctx, v, v.kind === "taxi");
+      else if (v.kind === "van") vanSide(ctx, v);
+      else if (v.kind === "bus") busSide(ctx, v);
+      else monsterSide(ctx, v, bob);
+    } else {
+      ctx.translate(0, L / 2);
+      straight(ctx, v, v.dir > 0, bob);
+    }
     ctx.restore();
   }
 
@@ -95,107 +253,23 @@ window.THEME = (() => {
     ctx.fillStyle = PAL.coneBand; ctx.fillRect(x - 3.6, y - 8.6, 7.2, 3);
     ctx.restore();
   }
-  function whoosh(ctx, v, L, W, H, t) {
+  function whoosh(ctx, v, L, W, t) {
     ctx.save();
     ctx.strokeStyle = O; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.globalAlpha = 0.55;
-    const wob = Math.sin(t * 40) * 2;
+    const wob = Math.sin(t * 40) * 2, l = LOOK[v.kind];
     for (let i = 0; i < 3; i++) {
       const len = 10 + (i === 1 ? 6 : 0) + wob;
       ctx.beginPath();
       if (v.axis === "h") {
-        const x0 = -v.dir * (L / 2 + 5), y0 = W / 2 - H * 0.25 - i * H * 0.3;
+        const x0 = -v.dir * (L / 2 + 5), y0 = W / 2 - l.side * (0.22 + 0.26 * i);
         ctx.moveTo(x0, y0); ctx.lineTo(x0 - v.dir * len, y0);
       } else {
-        const y0 = -v.dir * (L / 2 + 5) - H * 0.4, x0 = (i - 1) * W * 0.32;
+        const x0 = (i - 1) * W * 0.32, y0 = v.dir > 0 ? L / 2 - l.face - 4 : L / 2 + 4;
         ctx.moveTo(x0, y0); ctx.lineTo(x0, y0 - v.dir * len);
       }
       ctx.stroke();
     }
     ctx.restore();
-  }
-
-  // sideways traffic: we see the roof and the near side, with wheels and a face at the front
-  function side(ctx, v, k, L, W, H, lift, bob) {
-    const mon = v.kind === "monster", bus = v.kind === "bus";
-    if (v.dir < 0) ctx.scale(-1, 1);                       // drawn facing right, flipped for leftwards
-    const yNear = W / 2, ySide = yNear - H - lift + bob;   // near edge on the ground, top of the side panel
-    const roofTop = ySide - W * 0.55;                        // the roof, seen from above at an angle
-    const wr = mon ? 10.5 : bus ? 6 : 5.5;
-    if (mon) {
-      // big wheels first, the body sits on top of them
-      wheel(ctx, -L / 2 + 13, yNear - wr + 1, wr); wheel(ctx, L / 2 - 13, yNear - wr + 1, wr);
-      ctx.lineWidth = 2.2; ctx.strokeStyle = O;
-      ctx.beginPath(); ctx.moveTo(-L / 2 + 13, yNear - wr); ctx.lineTo(-L / 2 + 17, ySide + H - 2); ctx.moveTo(L / 2 - 13, yNear - wr); ctx.lineTo(L / 2 - 17, ySide + H - 2); ctx.stroke();
-    }
-    // roof
-    const cab = bus ? 0 : mon ? 0.16 : v.kind === "van" ? 0.08 : 0.2;   // cars have a hood in front of the cabin
-    rr(ctx, -L / 2 + 2, roofTop, L * (1 - cab) - 4, W * 0.55 + 6, 7); shape(ctx, lighten(v.colour));
-    if (cab) { rr(ctx, L / 2 - L * cab - 6, ySide - W * 0.3, L * cab + 4, W * 0.3 + 6, 6); shape(ctx, lighten(v.colour)); }
-    // side panel
-    const sideH = H;
-    rr(ctx, -L / 2, ySide, L, sideH, 7); shape(ctx, v.colour);
-    // windows
-    ctx.lineWidth = 1.8;
-    if (bus) {
-      for (let x = -L / 2 + 8; x < L / 2 - 18; x += 14) { rr(ctx, x, ySide + 4, 10, 9, 3); shape(ctx, PAL.glass, 1.6); }
-    } else {
-      const wx = -L / 2 + 6, ww = L * (1 - cab) - 18;
-      rr(ctx, wx, ySide + 3.5, ww * 0.48, H * 0.38, 3); shape(ctx, PAL.glass, 1.6);
-      rr(ctx, wx + ww * 0.54, ySide + 3.5, ww * 0.46, H * 0.38, 3); shape(ctx, PAL.glass, 1.6);
-    }
-    if (mon) { ctx.fillStyle = PAL.truckTrim; ctx.fillRect(-L / 2 + 3, ySide + H - 7, L - 6, 3.5); }
-    // face at the front of the side panel
-    const fx = L / 2 - (bus ? 10 : 9), fy = ySide + H * (bus ? 0.62 : 0.66);
-    sideFace(ctx, fx, fy, v.mood);
-    // brake light at the back
-    if (v.braking) { rr(ctx, -L / 2 - 1, ySide + H * 0.5, 4, 5, 1.5); shape(ctx, PAL.tail, 1.4); }
-    if (!mon) { wheel(ctx, -L / 2 + 11, yNear - 1, wr); wheel(ctx, L / 2 - 11, yNear - 1, wr); }
-  }
-  // a face seen from the side: one dot eye, a cheek and a little smile
-  function sideFace(ctx, x, y, mood) {
-    if (mood === "dizzy") {
-      ctx.lineWidth = 1.6; ctx.strokeStyle = O; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(x - 2.2, y - 3); ctx.lineTo(x + 0.6, y - 1.4); ctx.lineTo(x - 2.2, y + 0.2); ctx.stroke();
-    } else dot(ctx, x, y - 1.4, 1.9, O);
-    oval(ctx, x - 3.4, y + 2.2, 2.2, 1.4, PAL.cheek);
-    ctx.lineWidth = 1.5; ctx.strokeStyle = O; ctx.lineCap = "round";
-    ctx.beginPath();
-    if (mood === "worried" || mood === "dizzy") ctx.arc(x + 2.6, y + 3, 1.2, 0, Math.PI * 2);
-    else ctx.arc(x + 2.2, y + 1.6, 1.9, 0.1 * Math.PI, 0.75 * Math.PI);
-    ctx.stroke();
-  }
-
-  // traffic going up or down: we see the roof, and the face (coming towards us) or the back (driving away)
-  function end(ctx, v, k, L, W, H, lift, bob) {
-    const mon = v.kind === "monster", bus = v.kind === "bus", toUs = v.dir > 0;
-    const yNear = L / 2, yFace = yNear - H - lift + bob;
-    const roofTop = -L / 2 - H - lift + bob;
-    if (mon) {
-      for (const sx of [-1, 1]) { rr(ctx, sx * (W / 2 + 1) - 5, yNear - 20, 10, 20, 4); shape(ctx, PAL.wheel, 2); }
-      for (const sx of [-1, 1]) { rr(ctx, sx * (W / 2 + 1) - 5, -L / 2 + 4, 10, 18, 4); shape(ctx, PAL.wheel, 2); }
-    }
-    // roof: the length of the vehicle, seen from above
-    rr(ctx, -W / 2, roofTop, W, yFace - roofTop + 6, 8); shape(ctx, lighten(v.colour));
-    // windscreen on the roof, at the front
-    if (!bus) {
-      const wy = toUs ? yFace - 13 : roofTop + 5;
-      rr(ctx, -W / 2 + 4, wy, W - 8, 8, 3); shape(ctx, PAL.glass, 1.6);
-    } else {
-      for (let y = roofTop + 6; y < yFace - 10; y += 14) { rr(ctx, -W / 2 + 4, y, W - 8, 8, 3); shape(ctx, PAL.glass, 1.6); }
-    }
-    // the near end: a face, or the back with tail lights
-    rr(ctx, -W / 2, yFace, W, H, 7); shape(ctx, v.colour);
-    if (mon) { ctx.fillStyle = PAL.truckTrim; ctx.fillRect(-W / 2 + 3, yFace + H - 7, W - 6, 3.5); }
-    if (toUs) face(ctx, 0, yFace + H * 0.42, 1, v.mood, 6);
-    else {
-      const lit = v.braking;
-      for (const sx of [-1, 1]) { rr(ctx, sx * (W / 2 - 6) - 3, yFace + H * 0.35, 6, 5, 2); shape(ctx, lit ? PAL.tail : "#ffd6da", 1.4); }
-    }
-    if (!mon) {
-      for (const sx of [-1, 1]) { rr(ctx, sx * (W / 2 - 4) - 4, yNear - 5, 8, 6, 2.5); shape(ctx, PAL.wheel, 1.8); }
-    } else {
-      for (const sx of [-1, 1]) { rr(ctx, sx * (W / 2 + 1) - 5, yNear - 14, 10, 14, 4); shape(ctx, PAL.wheel, 2); }
-    }
   }
 
   // a speech bubble over a vehicle: "stopped" (two bars), "waiting" (getting impatient) or a crash star
@@ -271,5 +345,5 @@ window.THEME = (() => {
   const ornament = () => `<span class="orn-car">${carSvg}</span>`;
   const favicon = () => "data:image/svg+xml," + encodeURIComponent(carSvg);
 
-  return { NAME, TAGLINE, PAL, KINDS, colourFor, vehicle, bubble, bonk, star, scenery, ornament, favicon, rr, shape, cone };
+  return { NAME, TAGLINE, PAL, KINDS, colourFor, dress, topOf, vehicle, bubble, bonk, star, scenery, ornament, favicon, rr, shape, cone };
 })();

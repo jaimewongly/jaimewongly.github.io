@@ -1,6 +1,6 @@
 # Crossroads
 
-A cozy traffic rush game: cars, vans, buses and the odd big truck come from every side of the crossroads. Careful drivers wait at each crossing, so you usher them through: swipe a vehicle the way it's driving to rush it all the way out of town, or tap one to stop it. Two vehicles meeting in a crossing ends the round, and your score is how many got through safely.
+A cozy traffic rush game: cars, taxis, vans, buses and the odd monster truck (a pickup or a boxy SUV on massive wheels) come from every side of the crossroads. Vehicles are drawn flat and chunky, like toys: a side view for sideways traffic, a front or back view for traffic going up and down. Careful drivers wait at each crossing, so you usher them through: swipe a vehicle the way it's driving to rush it all the way out of town, or tap one to stop it. Two vehicles meeting in a crossing ends the round, and your score is how many got through safely.
 
 Play it here: https://jaimewongly.github.io/crossroads/
 
