@@ -82,7 +82,7 @@
     },
     // the glow behind a happy or broken cloud
     halo(x, y, r, fill) {
-      return `<ellipse cx="${x}" cy="${y}" rx="${(r * 1.5).toFixed(1)}" ry="${(r * 1.08).toFixed(1)}" fill="${fill}"/>`;
+      return `<circle cx="${x}" cy="${y}" r="${(r * 1.4).toFixed(1)}" fill="${fill}"/>`;   // a round glow that just fits the cell
     },
 
     // the blimp that sails the finished loop, centred on (0, 0) facing right
