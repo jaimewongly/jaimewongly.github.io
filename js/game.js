@@ -434,6 +434,7 @@
   // ---------- input ----------
   const KEYS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right", W: "up", S: "down", A: "left", D: "right" };
   document.addEventListener("keydown", (e) => {
+    if (window.HowTo && HowTo.isOpen()) return;   // the How to play sheet is open
     if (e.target.closest && e.target.closest("button") && (e.key === "Enter" || e.key === " ")) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;

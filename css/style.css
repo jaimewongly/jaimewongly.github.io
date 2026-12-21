@@ -289,3 +289,21 @@ body[data-theme="fish"] .sea-scene { display: block; }
 
 /* no double-tap zoom on buttons, so one tap is one press */
 button { touch-action: manipulation; }
+
+/* How to play: a sheet over the page with a little tank that plays itself */
+.how { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 14px; background: rgba(44, 62, 99, 0.3); }
+.how[hidden] { display: none; }
+.how-card { width: min(370px, 100%); max-height: 100%; overflow: auto; background: #fff; border-radius: 22px; padding: 16px 18px 18px; text-align: center; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.12); animation: appear 220ms ease; }
+.how-card h2 { margin: 2px 0 10px; font-size: 24px; color: var(--ink); }
+.how-stage { position: relative; display: grid; place-items: center; }
+.how-board { --board: min(210px, 62vw); --gap: calc(var(--board) * 0.028); --cell: calc((var(--board) - 5 * var(--gap)) / 4); --radius: calc(var(--cell) * 0.17); }
+.how-board .tile { transition-duration: 160ms; }
+.how-finger { position: absolute; left: 0; top: 0; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: rgba(255, 255, 255, 0.45); border: 2.5px solid #fff; box-shadow: 0 0 0 2px rgba(44, 62, 99, 0.35); pointer-events: none; opacity: 0; transition: opacity 0.15s; }
+.how-finger.on { opacity: 1; }
+.how-text { min-height: 4.1em; margin: 12px 2px 0; font-size: 16px; line-height: 1.35; color: var(--ink-soft); }
+.how-text b { color: var(--ink); font-weight: 600; }
+.how-dots { display: flex; gap: 6px; justify-content: center; margin: 8px 0 12px; }
+.how-dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(0, 0, 0, 0.12); }
+.how-dots i.on { background: var(--accent); }
+.how-card .btns { display: flex; gap: 8px; justify-content: center; }
+@media (prefers-reduced-motion: reduce) { .how-card { animation: none; } }
