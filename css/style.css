@@ -4,7 +4,7 @@
   --ink-soft: #85705f;
   --outline: #7a4e32;
   --cream: #fffaf3;
-  --bg: #efe8f6;              /* soft lavender, with little dots */
+  --bg: #f0e2cb;              /* sandy dirt, with monster footprint trails (img/footprints.svg, drawn by tools/make_wallpaper.py) */
   --accent: #8a68c4;          /* main buttons (monster purple) */
   --accent-deep: #6d50a6;
   --accent-2: #67b36a;        /* difficulty tabs (monster green) */
@@ -21,7 +21,7 @@ html, body { margin: 0; height: 100%; }
 body {
   font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
   color: var(--ink);
-  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Ccircle cx='18' cy='18' r='2.2' fill='%23e0d3ef'/%3E%3C/svg%3E") 0 0 / 36px 36px;
+  background: var(--bg) url("../img/footprints.svg") 0 0 / 360px 360px;
   -webkit-tap-highlight-color: transparent;
   overflow: hidden;
 }

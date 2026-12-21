@@ -35,7 +35,7 @@ window.THEME = (() => {
     `<path d="M19.8 26.4q1.1 1.3 2.2 0 1.1 1.3 2.2 0" fill="none" stroke="${O}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>`;
 
   return {
-    name: "Monster Mix-Up",
+    name: "Many Monsters",
     tag: "a spin-symmetry puzzle",
     colours,
     textures,

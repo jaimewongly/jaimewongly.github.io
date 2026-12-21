@@ -1,0 +1,25 @@
+"""Draws img/footprints.svg: the sandy-dirt wallpaper tile with four monster trails
+(bird, claw, webbed, blobby), each one foot type walking left, right, left, right."""
+import math, pathlib
+BG, INK = "#f0e2cb", "#dcc29c"
+FEET = {
+  "bird": lambda k, bg: f'<path d="M0 5.5V-.5M0-.5-3.2-4.9M0-.5V-5.6M0-.5 3.2-4.9" fill="none" stroke="{k}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-3.9-4.5-4.4-6.7-2.6-5.4ZM-.65-5.4 0-7.6.65-5.4ZM3.9-4.5 4.4-6.7 2.6-5.4Z" fill="{k}" stroke="{k}" stroke-width=".3" stroke-linejoin="round"/>',
+  "claw": lambda k, bg: f'<g fill="{k}"><ellipse cx="0" cy="2" rx="3" ry="3.4"/><ellipse cx="-3.1" cy="-2.4" rx="1.2" ry="1.7" transform="rotate(-20 -3.1 -2.4)"/><ellipse cx="0" cy="-3.6" rx="1.2" ry="1.8"/><ellipse cx="3.1" cy="-2.4" rx="1.2" ry="1.7" transform="rotate(20 3.1 -2.4)"/><path d="M-4.4-3.6-4.9-5.9-3.3-4.2ZM-.7-5.2 0-7.6.7-5.2ZM4.4-3.6 4.9-5.9 3.3-4.2Z"/></g>',
+  "web": lambda k, bg: f'<path d="M0 6C-.8 3-3 0-5.1-3.6L-3.4-3.2-2.7-5.2-1.3-3.5 0-5.8 1.3-3.5 2.7-5.2 3.4-3.2 5.1-3.6C3 0 .8 3 0 6Z" fill="{k}"/><path d="M0 4.4V-4.2M-.3 4-2.4-3.6M.3 4 2.4-3.6" fill="none" stroke="{bg}" stroke-width=".55" stroke-linecap="round"/>',
+  "blob": lambda k, bg: f'<path d="M-4.6 2C-5.2-1.6-4.4-4.4-2.8-5.3-2.5-7.3-.1-7.5.5-5.9 1.3-7.2 3.7-6.8 3.7-4.8 5.3-3.6 5.4-.6 4.6 2 3.8 5.6-3.8 5.6-4.6 2Z" fill="{k}"/>',
+}
+T = 360  # tile size in CSS px
+# foot, start x, start y, heading (deg, 0 = up), steps, size
+TRAILS = [("bird", 40, 330, 20, 6, 1.7), ("claw", 330, 40, 200, 5, 1.8),
+          ("web", 120, 70, 100, 5, 1.7), ("blob", 300, 300, 290, 4, 2.0)]
+out = []
+for k, x, y, ang, steps, sc in TRAILS:
+    r = math.radians(ang); fx, fy, sx, sy = math.sin(r), -math.cos(r), math.cos(r), math.sin(r)
+    stride, side = 15 * sc, 3.6 * sc
+    for i in range(steps):
+        left = i % 2 == 0; o = -side if left else side
+        px, py = x + fx * stride * i + sx * o, y + fy * stride * i + sy * o
+        out.append(f'<g transform="translate({px:.1f} {py:.1f}) rotate({ang}) scale({sc if left else -sc} {sc})">{FEET[k](INK, BG)}</g>')
+svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{T}" height="{T}" viewBox="0 0 {T} {T}">{"".join(out)}</svg>\n'
+pathlib.Path(__file__).resolve().parent.parent.joinpath("img", "footprints.svg").write_text(svg, encoding="utf-8")
+print(len(svg), "bytes")
