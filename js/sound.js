@@ -183,7 +183,8 @@ window.SND = (() => {
     out() {
       lab(LAB_LEVEL.drum, (v) => { for (let i = 0; i < 9; i++) drum(v, i * 0.065, i % 2 ? 300 : 280, 0.05 + i * 0.012, 0.12); });
     },
-    // the win: a tiki drum pattern, BOOM boom-boom BOOM, with a bright little bongo on top
+    // the win: a tiki drum pattern, BOOM boom-boom BOOM, with a bright little bongo on top.
+    // Jaime loves this one exactly as it is: keep it unchanged.
     win(t = 0) {
       lab(LAB_LEVEL.drum, (v) => {
         [[0, 150, 0.2], [0.3, 170, 0.13], [0.45, 170, 0.13], [0.6, 140, 0.22]].forEach(([at, f, vol]) => drum(v, at, f, vol, 0.32));
