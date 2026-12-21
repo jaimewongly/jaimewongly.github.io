@@ -453,7 +453,7 @@
     look(null);
     el.eye.forEach(e => e.classList.remove("sel"));
     const D = P.dots.length;
-    // each monster puts on its own fur, stripes or spots, one after another
+    // each monster puts on its own fur, scales or stripes, one after another
     const order = [...Array(D).keys()].sort((a, b) => (P.dots[a].y + P.dots[a].x) - (P.dots[b].y + P.dots[b].x));
     const dress = d => {
       for (let k = 0; k < n * n; k++) if (own[k] === d) el.cell[k].style.fill = `url(#tx-${col[d]}-${tex[d]})`;

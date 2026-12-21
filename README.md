@@ -8,6 +8,6 @@ Play: https://jaimewongly.github.io/galaxies/
 - Modes: 200 numbered puzzles per size and difficulty, a Daily puzzle, and Endless. Sizes 5×5, 7×7 and 10×10.
 - Controls: tap a monster's eye to choose it, then tap or drag over empty squares to give them to it; tap one of its squares again to clear it. The mirror helper (off by default, in Settings) fills the twin square too.
 - Puzzle 1 of 5x5 Easy is a hand-picked teaching puzzle with an on-board tip.
-- Finished monsters fill in and smile, with little teeth (a fang, two fangs or a toothy grin); on a win each one gets its own fur, stripes, spots, zigzags or hearts.
+- Finished monsters fill in and smile, with little teeth (a fang, two fangs or a toothy grin); on a win each one gets its own texture: stripes, scales, fur tufts, hearts, zigzag stripes, shaggy fur, zigzags or scallops. Some also get little horns or bat or dragon wings where they fit.
 - Theme art and words live in `js/art.js` (name, colours, textures, monster) and the colour variables at the top of `css/style.css`. The display name is `THEME.name`; if it changes, also update `<title>` and the og tags in `index.html`.
 - `tools/engine-test.html` times the generator.

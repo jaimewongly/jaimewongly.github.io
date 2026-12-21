@@ -5,7 +5,7 @@ window.THEME = (() => {
   "use strict";
   const O = "#7a4e32";
 
-  // each monster colour: its fill once finished, a light tint while it's being painted, and a deeper shade for fur, stripes and spots
+  // each monster colour: its fill once finished, a light tint while it's being painted, and a deeper shade for the win textures
   const colours = [
     { fill: "#c5e8a6", light: "#d9efc4", deep: "#a2d47d" },   // green
     { fill: "#dccff0", light: "#e6dcf5", deep: "#bea9e4" },   // lavender
@@ -15,13 +15,16 @@ window.THEME = (() => {
     { fill: "#ffc9d6", light: "#ffd6e0", deep: "#f6a2b7" },   // pink
   ];
 
-  // the win textures, drawn as repeating flat patterns in the deeper shade (board units: one square is 10)
+  // the win textures (Jaime's picks: no spots or freckles), drawn as repeating flat patterns in the deeper shade (board units: one square is 10)
   const textures = [
-    (c) => `<pattern id="ID" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="${c.fill}"/><circle cx="2.6" cy="2.8" r="1.35" fill="${c.deep}"/><circle cx="7.6" cy="7.4" r="1.7" fill="${c.deep}"/><circle cx="7.9" cy="1.9" r=".7" fill="${c.deep}"/></pattern>`,   // spots
     (c) => `<pattern id="ID" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="6" height="6" fill="${c.fill}"/><rect width="2.3" height="6" fill="${c.deep}"/></pattern>`,   // stripes
+    (c) => `<pattern id="ID" width="6" height="5" patternUnits="userSpaceOnUse"><rect width="6" height="5" fill="${c.fill}"/><path d="M0 5a3 3 0 0 1 6 0M-3 2.5a3 3 0 0 1 6 0M3 2.5a3 3 0 0 1 6 0" fill="none" stroke="${c.deep}" stroke-width=".6"/></pattern>`,   // scales
     (c) => `<pattern id="ID" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="${c.fill}"/><path d="M.9 3.4l.8-1.5.8 1.5M3.9 6.2l.8-1.5.8 1.5" fill="none" stroke="${c.deep}" stroke-width=".55" stroke-linecap="round" stroke-linejoin="round"/></pattern>`,   // fur tufts
-    (c) => `<pattern id="ID" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="${c.fill}"/><path d="M-.2 3.4l1.3-1.3 1.4 1.3 1.3-1.3 1.4 1.3" fill="none" stroke="${c.deep}" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"/></pattern>`,   // zigzags
-    (c) => `<pattern id="ID" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="${c.fill}"/><path d="M2 2.6c-.5-.7-1.6-.3-1.4.5.1.6 1.4 1.4 1.4 1.4s1.3-.8 1.4-1.4c.2-.8-.9-1.2-1.4-.5Z" fill="${c.deep}"/><circle cx="6" cy="6.3" r=".6" fill="${c.deep}"/></pattern>`,   // little hearts
+    (c) => `<pattern id="ID" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="${c.fill}"/><path d="M2.4 2.8c-.6-.9-2-.4-1.8.6.2.8 1.8 1.8 1.8 1.8s1.6-1 1.8-1.8c.2-1-1.2-1.5-1.8-.6ZM6.9 7.3c-.6-.9-2-.4-1.8.6.2.8 1.8 1.8 1.8 1.8s1.6-1 1.8-1.8c.2-1-1.2-1.5-1.8-.6Z" fill="${c.deep}"/></pattern>`,   // hearts
+    (c) => `<pattern id="ID" width="8" height="7" patternUnits="userSpaceOnUse"><rect width="8" height="7" fill="${c.fill}"/><path d="M0 2.2l2 2 2-2 2 2 2-2v2.3l-2 2-2-2-2 2-2-2Z" fill="${c.deep}"/></pattern>`,   // zigzag stripes
+    (c) => `<pattern id="ID" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="${c.fill}"/><path d="M1.5.6q1.3 1.6 0 3.4M5.5 4.6q1.3 1.6 0 3.4M3.4 1.8q1.1 1.4 0 2.9M7.4 5.8q1.1 1.4 0 2.9" fill="none" stroke="${c.deep}" stroke-width=".7" stroke-linecap="round"/></pattern>`,   // shaggy fur
+    (c) => `<pattern id="ID" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="${c.fill}"/><path d="M-.2 3.4l1.3-1.3 1.4 1.3 1.3-1.3 1.4 1.3" fill="none" stroke="${c.deep}" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"/></pattern>`,   // zigzag lines
+    (c) => `<pattern id="ID" width="6" height="4" patternUnits="userSpaceOnUse"><rect width="6" height="4" fill="${c.fill}"/><path d="M0 1a1.5 1.5 0 0 0 3 0 1.5 1.5 0 0 0 3 0" fill="none" stroke="${c.deep}" stroke-width=".65"/></pattern>`,   // scallops
   ];
 
   // a blob monster with a wobbly bottom, for the plate and the ribbon (fits a 44 x 36 box)
@@ -39,7 +42,7 @@ window.THEME = (() => {
     outline: O,
     words: {
       winTitle: "Monsters made!",
-      winSubs: ["Every monster is in one piece.", "A whole gang of happy monsters.", "Fur, stripes and spots all round.", "Not a square left over."],
+      winSubs: ["Every monster is in one piece.", "A whole gang of happy monsters.", "Fur, scales and stripes all round.", "Not a square left over."],
       startTip: "Tap a monster's eye to choose it, then tap or drag over empty squares to make it bigger.",
     },
 
