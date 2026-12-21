@@ -77,7 +77,7 @@
       <li><span class="rule-art" id="rule-3"></span><span><b>No two rows</b> are exactly the same, and no two columns either.</span></li>
     </ul>
     <p>Every puzzle has exactly one answer, and every puzzle can be solved by logic alone, with no guessing needed: there is always a next move you can be sure of.</p>
-    <p><b><i data-hi="endless"></i> Endless</b> makes a brand-new puzzle every time, checked the same way, with its own best times.</p>
+    <p><b><i data-hi="endless"></i> Endless</b> makes a brand-new puzzle every time, still with one answer and no guessing, and its own best times.</p>
     <p class="small-print">Tap a square to cycle sun → moon → empty. Long-press or right-click to go back. On a keyboard: arrows move, <kbd>S</kbd> sun, <kbd>M</kbd> moon, <kbd>Space</kbd> cycles, <kbd>Backspace</kbd> clears, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes.</p>
     <form method="dialog"><button class="btn primary">Let's play</button></form>
   </dialog>
@@ -96,5 +96,6 @@
   <script src="js/engine.js?v=20261222"></script>
   <script src="js/puzzles.js?v=20261222"></script>
   <script src="js/game.js?v=20261220tap"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
