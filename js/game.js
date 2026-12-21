@@ -1,0 +1,434 @@
+// Hamster Tubes: a "Net" puzzle. Board, turning and pinning tiles, hints, saving and the win.
+(() => {
+  "use strict";
+  const TB = window.Tubes, ART = window.ART, HI = window.HOUSE_ICONS;
+  const DIFFS = ["easy", "medium", "hard"];
+  const SIZE = { easy: 5, medium: 7, hard: 9 };
+  const DIFF_NAME = { easy: "Easy", medium: "Medium", hard: "Hard" };
+  const LEVELS = 50;                       // numbered levels for each difficulty
+  const KEY = "hamstertubes:v1";
+  const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = id => document.getElementById(id);
+  document.title = `${ART.NAME} · ${ART.TAG}`;
+  $("game-name").textContent = ART.NAME;
+  $("game-tag").textContent = ART.TAG;
+  document.documentElement.style.setProperty("--wallpaper", ART.wallpaper());
+
+  // ---------- saved state ----------
+  const blank = () => ({ diff: "easy", mode: "levels", games: {}, solved: {}, endless: {}, daily: {}, opts: { sound: true, left: false }, seenHelp: false });
+  let S;
+  try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = blank(); }
+  if (!["levels", "daily", "endless"].includes(S.mode)) S.mode = "levels";
+  if (!DIFFS.includes(S.diff)) S.diff = "easy";
+  S.opts = Object.assign({ sound: true, left: false }, S.opts);
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode: play on without saving */ } };
+  SND.set(S.opts.sound);
+  ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => SND.unlock(), { once: true, capture: true }));
+
+  const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  const hash = str => { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const gk = () => S.mode === "daily" ? `daily-${today()}-${diff}` : S.mode === "endless" ? `endless-${diff}` : diff;
+
+  // ---------- making puzzles (in a worker when the browser has one) ----------
+  let worker = null, jobId = 0;
+  const waiting = {};
+  try { worker = new Worker("js/worker.js?v=20261221a"); worker.onmessage = e => { const f = waiting[e.data.id]; delete waiting[e.data.id]; if (f) f(e.data.puz); }; worker.onerror = () => { worker = null; }; } catch { worker = null; }
+  function make(nn, sd) {
+    return new Promise(res => {
+      const local = () => setTimeout(() => res(TB.generate(nn, sd) || TB.generate(nn, sd + 1)), 30);
+      if (!worker) return local();
+      const id = ++jobId; waiting[id] = p => res(p || TB.generate(nn, sd + 1));
+      worker.postMessage({ id, n: nn, seed: sd });
+    });
+  }
+
+  // ---------- the current game ----------
+  let diff = "easy", n = 5, idx = 0, seed = 0, puz = null, cur = [], pins = [], hist = [], hints = 0, done = false;
+  let focusI = -1, celebrating = false, loadTicket = 0, litNow = null, houseNo = {};
+  let cells = [], px = 44;
+
+  async function loadGame(dd, fresh) {
+    diff = dd; n = SIZE[diff]; S.diff = diff;
+    const ticket = ++loadTicket;
+    const saved = S.games[gk()];
+    hideRibbon();
+    clearRunners();
+    if (!fresh && saved && saved.puz && saved.puz.n === n && (!saved.done || S.mode === "daily")) {
+      ({ idx, seed, puz } = saved); cur = saved.cur.slice(); pins = saved.pins.slice(); hist = saved.hist || []; hints = saved.hints || 0; done = !!saved.done;
+    } else {
+      if (S.mode === "levels") { idx = typeof fresh === "number" ? fresh : nextUnsolved(saved && saved.done ? saved.idx : -1); seed = hash(`hamster-${n}-${idx}`); }
+      else if (S.mode === "daily") { idx = 0; seed = hash(`daily-${today()}-${n}`); }
+      else { idx = 0; seed = (Math.random() * 4294967296) >>> 0; }
+      $("board-wrap").classList.add("busy");
+      const p = await make(n, seed);
+      if (ticket !== loadTicket) return;           // they picked something else meanwhile
+      $("board-wrap").classList.remove("busy");
+      puz = p; cur = puz.start.slice(); pins = cur.map(() => 0); hist = []; hints = 0; done = false;
+    }
+    houseNo = {}; puz.houses.forEach((h, k) => { houseNo[h] = k + 1; });
+    celebrating = false; litNow = null;
+    persist();
+    buildBoard();
+    renderAll(true);
+    renderChrome();
+    if (done) {
+      $("board").classList.add("won", "munching");
+      settleHamsters();
+      setHint("Today's hamsters have had their snack. Come back tomorrow, or try Levels or Endless.", true);
+    } else setHint(TIPS[0]);
+  }
+
+  function nextUnsolved(after) {
+    const solved = new Set(S.solved[diff] || []);
+    for (let s = 1; s <= LEVELS; s++) { const i = (after + s + LEVELS) % LEVELS; if (!solved.has(i)) return i; }
+    return (after + 1 + LEVELS) % LEVELS;
+  }
+
+  function persist() {
+    if (!puz) return;
+    S.games[gk()] = { idx, seed, puz, cur, pins, hist: hist.slice(-150), hints, done };
+    for (const k of Object.keys(S.games)) if (k.startsWith("daily-") && !k.startsWith(`daily-${today()}`)) delete S.games[k];
+    save();
+  }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) persist(); });
+  window.addEventListener("pagehide", persist);
+
+  // ---------- board ----------
+  function buildBoard() {
+    const b = $("board");
+    b.className = "board";
+    b.style.gridTemplateColumns = `repeat(${n}, var(--cell))`;
+    b.innerHTML = "";
+    cells = [];
+    for (let i = 0; i < n * n; i++) {
+      const el = document.createElement("button");
+      el.className = "cell" + (i === puz.bowl ? " bowl" : "");
+      el.dataset.i = i; el.tabIndex = -1;
+      el.setAttribute("role", "gridcell");
+      cells[i] = el; b.appendChild(el);
+    }
+    const r = document.createElement("div"); r.className = "runners"; r.id = "runners"; b.appendChild(r);
+    cells[focusI >= 0 && focusI < n * n ? focusI : 0].tabIndex = 0;
+    fitBoard();
+  }
+
+  function fitBoard() {
+    if (!cells.length) return;
+    const wrap = $("board-wrap"), cs = getComputedStyle($("board"));
+    const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--gap")) || 2;
+    const chrome = 2 * (parseFloat(cs.paddingLeft) + 3) + (n - 1) * gap;
+    const w = wrap.clientWidth - 6, h = wrap.clientHeight - 18;
+    const cell = Math.floor(Math.max(28, Math.min(80, (Math.min(w, h) - chrome) / n)));
+    document.documentElement.style.setProperty("--cell", cell + "px");
+    if (cell !== px) { px = cell; if (puz) { renderAll(true); if (done) settleHamsters(); } }
+  }
+  window.addEventListener("resize", fitBoard);
+  window.addEventListener("load", fitBoard);
+  if (document.fonts) document.fonts.ready.then(fitBoard);
+
+  function renderAll(quiet) {
+    const lit = TB.lit(n, cur, puz.bowl);
+    const before = litNow;
+    for (let i = 0; i < n * n; i++) {
+      const c = cells[i], on = !!lit[i];
+      const sig = cur[i] + ":" + (on ? 1 : 0) + ":" + px;
+      if (c.dataset.sig !== sig) {
+        c.innerHTML = ART.tile(cur[i], { lit: on, px, bowl: i === puz.bowl, house: houseNo[i] || 0 });
+        c.dataset.sig = sig;
+      }
+      c.classList.toggle("pin", !!pins[i] && !done);
+      const r = Math.floor(i / n) + 1, col = (i % n) + 1;
+      const what = i === puz.bowl ? "the snack bowl" : houseNo[i] ? (on ? "a hamster house, joined" : "a hamster house, not joined yet") : on ? "tube, joined" : "tube";
+      c.setAttribute("aria-label", `Row ${r}, column ${col}: ${what}${pins[i] ? ", pinned" : ""}`);
+    }
+    // little cheers as more of the board joins up
+    if (!quiet && before) {
+      let newly = 0, woke = 0;
+      for (let i = 0; i < n * n; i++) if (lit[i] && !before[i]) {
+        newly++;
+        if (houseNo[i]) { woke++; if (!reduced()) { const c = cells[i]; c.classList.remove("wake"); void c.offsetWidth; c.classList.add("wake"); } }
+      }
+      const count = lit.reduce((a, v) => a + v, 0);
+      if (woke) SND.squeak(woke);
+      else if (newly) SND.join(Math.floor(count / (n * n) * 7));
+    }
+    litNow = lit;
+    const homes = puz.houses.filter(h => lit[h]).length;
+    $("homes").textContent = `${homes} of ${puz.houses.length}`;
+    $("homes-pill").classList.toggle("all", homes === puz.houses.length);
+    $("undo-btn").disabled = !hist.length || done;
+    $("hint-btn").disabled = done;
+    $("restart-btn").disabled = done || cur.every((m, i) => m === puz.start[i]) && pins.every(p => !p);
+  }
+
+  // ---------- moves ----------
+  const snap = () => [cur.slice(), pins.slice()];
+  function turn(i, back) {
+    if (done || celebrating || !puz) return;
+    if (pins[i]) { nudge(cells[i]); setHint("That tile is pinned. Press and hold it to unpin it.", true); return; }
+    const k = (S.opts.left ? -1 : 1) * (back ? -1 : 1);
+    if (TB.rot(cur[i], k) === cur[i]) { nudge(cells[i]); return; }   // nothing to turn (never happens with these tiles)
+    hist.push(snap());
+    cur[i] = TB.rot(cur[i], k);
+    SND.turn();
+    renderAll();
+    if (!reduced()) { const c = cells[i]; c.classList.remove("spin", "spin-l"); void c.offsetWidth; c.classList.add(k > 0 ? "spin" : "spin-l"); }
+    persist();
+    checkWin();
+  }
+  function pin(i) {
+    if (done || celebrating || !puz) return;
+    hist.push(snap());
+    pins[i] = pins[i] ? 0 : 1;
+    SND.pin();
+    renderAll(true); persist();
+    if (pins[i]) setHint("Pinned. Press and hold again to unpin it.");
+  }
+  function undo() {
+    if (done || celebrating || !hist.length) return;
+    [cur, pins] = hist.pop();
+    SND.tick(); renderAll(); persist();
+  }
+  function restart() {
+    if (done || celebrating) return;
+    hist.push(snap());
+    cur = puz.start.slice(); pins = cur.map(() => 0);
+    SND.tick(); renderAll(true); persist();
+    setHint("All the tubes are back where they started. Take your time.");
+  }
+
+  // Hint: first point out a pinned tile that faces the wrong way, otherwise turn one tile for you,
+  // choosing one next to the tubes already joined to the bowl when there is one.
+  function hint() {
+    if (done || celebrating) return;
+    const wrongPin = cur.findIndex((m, i) => pins[i] && m !== puz.sol[i]);
+    if (wrongPin >= 0) {
+      hist.push(snap()); pins[wrongPin] = 0;
+      focus(wrongPin); glow(wrongPin); SND.boop(); renderAll(true); persist();
+      setHint("This pinned tile isn't facing the right way yet, so I've unpinned it.", true);
+      return;
+    }
+    const lit = TB.lit(n, cur, puz.bowl);
+    const wrong = []; for (let i = 0; i < n * n; i++) if (cur[i] !== puz.sol[i]) wrong.push(i);
+    if (!wrong.length) return;
+    const near = wrong.filter(i => [0, 1, 2, 3].some(d => { const j = TB.nb(n, i, d); return j >= 0 && lit[j]; }));
+    const pool = near.length ? near : wrong;
+    const i = pool[Math.floor(Math.random() * pool.length)];
+    hist.push(snap());
+    hints++;
+    cur[i] = puz.sol[i]; pins[i] = 1;
+    focus(i); SND.turn(); renderAll(); glow(i);
+    if (!reduced()) { const c = cells[i]; c.classList.remove("spin"); void c.offsetWidth; c.classList.add("spin"); }
+    setHint("There: that tile now faces the right way, and it's pinned so it stays put.", true);
+    persist();
+    checkWin();
+  }
+  function glow(i) { const c = cells[i]; c.classList.remove("hinted"); void c.offsetWidth; c.classList.add("hinted"); }
+  function focus(i) { focusI = i; cells.forEach((c, j) => { c.tabIndex = j === i ? 0 : -1; }); }
+  function nudge(c) { if (reduced() || !c) return; c.classList.remove("nudge"); void c.offsetWidth; c.classList.add("nudge"); }
+
+  // ---------- input: tap to turn, press and hold (or right-click) to pin ----------
+  let press = null;
+  const board = $("board");
+  board.addEventListener("pointerdown", e => {
+    const c = e.target.closest(".cell"); if (!c || done || celebrating) return;
+    if (e.button === 2) return;
+    const i = +c.dataset.i;
+    press = { i, x: e.clientX, y: e.clientY, held: false, t: setTimeout(() => { if (press && press.i === i) { press.held = true; pin(i); if (navigator.vibrate) try { navigator.vibrate(12); } catch { /* fine */ } } }, 450) };
+  });
+  board.addEventListener("pointermove", e => { if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 14) { clearTimeout(press.t); press = null; } });
+  const endPress = (e, cancel) => {
+    if (!press) return;
+    clearTimeout(press.t);
+    const p = press; press = null;
+    if (cancel || p.held) { if (p.held) lastHeld = Date.now(); return; }
+    const c = e.target.closest && e.target.closest(".cell");
+    if (c && +c.dataset.i === p.i) { focus(p.i); turn(p.i, e.shiftKey); }
+  };
+  let lastHeld = 0;
+  board.addEventListener("pointerup", e => endPress(e, false));
+  board.addEventListener("pointercancel", e => endPress(e, true));
+  board.addEventListener("contextmenu", e => {
+    e.preventDefault();
+    const c = e.target.closest(".cell"); if (!c || Date.now() - lastHeld < 800 || (press && press.held)) return;
+    if (press) { clearTimeout(press.t); press = null; }
+    focus(+c.dataset.i); pin(+c.dataset.i);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("dialog")) return;
+    if ((e.ctrlKey || e.metaKey) && (e.key === "z" || e.key === "Z")) { e.preventDefault(); undo(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey || !puz || done) return;
+    const k = e.key;
+    const arrows = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] };
+    const at = focusI < 0 ? 0 : focusI;
+    if (arrows[k]) {
+      e.preventDefault();
+      const r = Math.floor(at / n), c = at % n;
+      const nr = Math.min(n - 1, Math.max(0, r + arrows[k][0])), nc = Math.min(n - 1, Math.max(0, c + arrows[k][1]));
+      focus(focusI < 0 ? 0 : nr * n + nc); cells[focusI].focus({ preventScroll: true });
+      return;
+    }
+    if (!e.target.closest || !e.target.closest(".cell")) return;   // Space on a button keeps pressing that button
+    if (k === " " || k === "Enter") { e.preventDefault(); turn(at, e.shiftKey); }
+    else if (k === "p" || k === "P") { e.preventDefault(); pin(at); }
+  });
+
+  // ---------- hint line ----------
+  const TIPS = [
+    "Tap a tile to turn it. Join every hamster house to the snack bowl.",
+    "Tiles on the edge can't point off the board, so that often leaves just one way to turn them.",
+    "Two hamster houses can never join each other: that would leave them cut off from the bowl.",
+    "A straight tube in a corner? It can't be, so look for corners and dead-ends there.",
+  ];
+  let tipTimer = 0, tipN = 0;
+  function setHint(t, kind) {
+    const h = $("hint"); h.textContent = t; h.classList.toggle("kind", !!kind);
+    clearTimeout(tipTimer);
+    if (!done) tipTimer = setTimeout(() => { if (!done) setHint(TIPS[1 + (tipN++ % (TIPS.length - 1))]); }, kind ? 7000 : 20000);
+  }
+
+  // ---------- win: every hamster scurries through the tubes to the bowl and has a snack ----------
+  function checkWin() {
+    if (!cur.every((m, i) => m === puz.sol[i])) return;
+    done = true;
+    if (S.mode === "endless") S.endless[diff] = (S.endless[diff] || 0) + 1;
+    else if (S.mode === "levels") S.solved[diff] = [...new Set([...(S.solved[diff] || []), idx])];
+    else S.daily[today()] = true;
+    focusI = -1;
+    persist();
+    celebrate();
+  }
+
+  function centre(i) { const c = cells[i]; return [c.offsetLeft + c.offsetWidth / 2, c.offsetTop + c.offsetHeight / 2]; }
+  // where the k-th hamster sits round the bowl: a ring close in, then a wider ring
+  function slot(k, total) {
+    const rings = [8, 14, 20, 26];
+    let r = 0, start = 0;
+    while (r < rings.length - 1 && k >= start + rings[r]) { start += rings[r]; r++; }
+    const inRing = Math.min(rings[r], total - start), j = k - start;
+    const ang = -Math.PI / 2 + (j / inRing) * Math.PI * 2 + r * 0.4;
+    const rad = px * (0.8 + r * 0.56);
+    const [bx, by] = centre(puz.bowl);
+    return [bx + Math.cos(ang) * rad, by + Math.sin(ang) * rad * 0.85];
+  }
+  const runnerSize = () => Math.round(px * 0.66);
+  function placeRunner(el, x, y) { const s = runnerSize(); el.style.transform = `translate(${x - s / 2}px, ${y - s * 0.62}px)`; }
+  function clearRunners() { const r = $("runners"); if (r) r.innerHTML = ""; }
+  function newRunner(munch) {
+    const el = document.createElement("div"); el.className = "runner";
+    const s = runnerSize(); el.style.width = el.style.height = s + "px";
+    el.innerHTML = ART.hamster(s, munch);
+    $("runners").appendChild(el);
+    return el;
+  }
+  // a finished board shown again: the hamsters are already round the bowl
+  function settleHamsters() {
+    clearRunners();
+    puz.houses.forEach(h => cells[h].classList.add("left"));
+    puz.houses.forEach((h, k) => { const el = newRunner(true); el.classList.add("eat"); el.style.zIndex = 100 - k; const [x, y] = slot(k, puz.houses.length); placeRunner(el, x, y); });
+  }
+
+  function celebrate() {
+    celebrating = true;
+    const b = $("board");
+    b.classList.add("won");
+    renderAll(true);
+    $("mascot").classList.add("cheer");
+    SND.win();
+    if (reduced()) { b.classList.add("munching"); settleHamsters(); celebrating = false; setTimeout(showRibbon, 300); return; }
+    const STEP = n >= 9 ? 95 : 120, total = puz.houses.length;
+    // nearest hamsters set off first, so they arrive in a tidy trickle
+    const runs = puz.houses.map(h => ({ h, path: TB.routeHome(n, puz.sol, h, puz.bowl) })).sort((a, c) => a.path.length - c.path.length);
+    let arrived = 0, longest = 0;
+    runs.forEach((run, k) => {
+      const delay = 350 + k * 70;
+      const pts = run.path.slice(0, -1).map(centre);
+      const end = slot(k, total);
+      pts.push(end);
+      const s = runnerSize();
+      const frames = pts.map(([x, y]) => ({ transform: `translate(${x - s / 2}px, ${y - s * 0.62}px)` }));
+      const dur = Math.max(1, pts.length - 1) * STEP;
+      longest = Math.max(longest, delay + dur);
+      setTimeout(() => {
+        if (!done || !$("runners")) return;
+        cells[run.h].classList.add("left");
+        const el = newRunner(false); el.classList.add("go"); el.style.zIndex = 100 - k;
+        placeRunner(el, ...pts[0]);
+        const a = el.animate(frames, { duration: dur, easing: "linear", fill: "forwards" });
+        a.onfinish = () => {
+          placeRunner(el, ...end); a.cancel();
+          el.innerHTML = ART.hamster(s, true); el.classList.remove("go"); el.classList.add("eat");
+          if (++arrived === 1) b.classList.add("munching");
+          if (arrived % 3 === 1) SND.munch();
+        };
+      }, delay);
+    });
+    setTimeout(() => { celebrating = false; if (done) showRibbon(); }, Math.min(longest + 250, 3200));
+  }
+
+  function showRibbon() {
+    $("r-art").innerHTML = ART.hamster(52, true);
+    const what = S.mode === "daily" ? "Today's puzzle" : S.mode === "endless" ? `Endless ${S.endless[diff]}` : `Level ${idx + 1}`;
+    const H = puz.houses.length;
+    $("r-sub").innerHTML = `${what} · ${DIFF_NAME[diff]}<br>All ${H} hamsters made it to the bowl${hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : ""}.`;
+    renderChrome();
+    $("next-btn").textContent = S.mode === "daily" ? "Try Endless" : "Next puzzle";
+    $("back-btn").textContent = $("next-btn").textContent;
+    $("ribbon").classList.add("show");
+    $("back-btn").classList.remove("show");
+    setHint("Every hamster is munching happily. Lovely work!");
+    setTimeout(() => $("next-btn").focus({ preventScroll: true }), 300);
+  }
+  function hideRibbon() { $("ribbon").classList.remove("show"); $("back-btn").classList.remove("show"); $("mascot").classList.remove("cheer"); }
+  function next() {
+    hideRibbon();
+    if (S.mode === "daily") { S.mode = "endless"; renderChrome(); }
+    loadGame(diff, S.mode === "levels" ? nextUnsolved(idx) : true);
+  }
+
+  // ---------- chrome ----------
+  function renderChrome() {
+    $("diffs").innerHTML = DIFFS.map(d => `<button class="tab ${d === diff ? "active" : ""}" data-d="${d}" aria-pressed="${d === diff}">${DIFF_NAME[d]}<small>${SIZE[d]}×${SIZE[d]}</small></button>`).join("");
+    const solved = (S.solved[diff] || []).length;
+    $("modes").innerHTML = [
+      ["levels", HI.svg("levels") + "Levels", `${solved} of ${LEVELS} done`],
+      ["daily", HI.svg("daily") + "Daily", S.daily[today()] ? "Today's is done" : "One a day"],
+      ["endless", HI.svg("endless") + "Endless", "New each time"],
+    ].map(([m, t, ds]) => `<button class="pm-card${m === S.mode ? " on" : ""}" role="radio" data-m="${m}" aria-checked="${m === S.mode}"><span class="nm">${t}</span><span class="ds">${ds}</span></button>`).join("");
+    $("num").innerHTML = S.mode === "daily" ? `${HI.svg("daily")} ${new Date().toLocaleDateString(undefined, { day: "numeric", month: "short" })}`
+      : S.mode === "endless" ? `${HI.svg("endless")} ${(S.endless[diff] || 0) + (done ? 0 : 1)}` : `Level ${idx + 1}`;
+    $("new-btn").hidden = S.mode === "daily";
+  }
+
+  $("diffs").addEventListener("click", e => { const t = e.target.closest("[data-d]"); if (t && t.dataset.d !== diff) { persist(); loadGame(t.dataset.d); } });
+  $("modes").addEventListener("click", e => { const t = e.target.closest("[data-m]"); if (t && t.dataset.m !== S.mode) { persist(); S.mode = t.dataset.m; loadGame(diff); } });
+  $("undo-btn").addEventListener("click", undo);
+  $("hint-btn").addEventListener("click", hint);
+  $("restart-btn").addEventListener("click", restart);
+  $("new-btn").addEventListener("click", () => { persist(); loadGame(diff, S.mode === "levels" ? nextUnsolved(idx) : true); });
+  $("next-btn").addEventListener("click", next);
+  $("back-btn").addEventListener("click", next);
+  $("admire-btn").addEventListener("click", () => { $("ribbon").classList.remove("show"); $("back-btn").classList.add("show"); });
+
+  // How to play, with little pictures
+  const mini = (mask, o = {}, cls = "") => `<span class="mt ${cls}">${ART.tile(mask, Object.assign({ px: 32 }, o))}</span>`;
+  $("rule-1").style.setProperty("--cols", 1);
+  $("rule-1").innerHTML = mini(1 | 2, {}, "spin");
+  $("rule-2").style.setProperty("--cols", 3);
+  $("rule-2").innerHTML = mini(2, { lit: true, house: 1 }) + mini(2 | 8, { lit: true }) + mini(8 | 4, { lit: true, bowl: true });
+  $("rule-3").style.setProperty("--cols", 2);
+  $("rule-3").innerHTML = mini(2 | 4) + mini(4 | 8) + mini(1 | 2) + mini(1 | 8);
+  $("rule-3").insertAdjacentHTML("beforeend", `<span class="no-loop" aria-hidden="true">${HI.svg("no")}</span>`);
+  $("help-btn").addEventListener("click", () => $("help").showModal());
+  $("settings-btn").addEventListener("click", () => { $("opt-sound").checked = S.opts.sound; $("opt-left").checked = S.opts.left; $("settings").showModal(); });
+  $("opt-sound").addEventListener("change", e => { S.opts.sound = e.target.checked; save(); SND.set(S.opts.sound); if (S.opts.sound) SND.squeak(); });
+  $("opt-left").addEventListener("change", e => { S.opts.left = e.target.checked; save(); });
+
+  // ---------- go ----------
+  $("mascot").innerHTML = ART.mascot(40);
+  renderChrome();
+  loadGame(S.diff);
+  if (!S.seenHelp) { S.seenHelp = true; save(); $("help").showModal(); }
+})();
+// the house soft tap for buttons that make no sound of their own (house-kit.js)
+if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.tick());

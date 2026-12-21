@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff2de">
+  <title>Hamster Tubes · a tube-turning puzzle</title>
+  <meta name="description" content="Hamster Tubes: a calm puzzle. Turn the play-tube pieces until every hamster house joins the snack bowl in one big run with no loops. Every puzzle has exactly one answer.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hamster Tubes · a tube-turning puzzle">
+  <meta property="og:description" content="Turn the tubes so every hamster can scurry to the snack bowl. Every puzzle has exactly one answer.">
+  <meta property="og:url" content="https://jaimewongly.github.io/hamster-tubes/">
+  <meta property="og:image" content="https://jaimewongly.github.io/hamster-tubes/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/house-frame.css?v=20261221">
+  <style>
+    /* Hamster Tubes: ginger title; a little hamster peeks over the plate's corner and blinks */
+    .hf { --hf-title: #e0803f; --hf-shadow: #f0d7b8; }
+    .hf .hf-orn { left: -18px; top: -15px; width: 36px; height: 36px; }
+    .hf .hf-orn svg { width: 100%; height: 100%; animation: hf-bob 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+    .hf .hf-orn .ey { animation: blink 4.5s infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+    @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+  </style>
+  <link rel="stylesheet" href="css/style.css?v=20261221a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='11' cy='11' r='5' fill='%23f6b46a' stroke='%237a4e32' stroke-width='2.4'/%3E%3Ccircle cx='29' cy='11' r='5' fill='%23f6b46a' stroke='%237a4e32' stroke-width='2.4'/%3E%3Cpath d='M6 29c-1-9 5-21 14-21s15 12 14 21c-1 5-6 8-14 8S7 34 6 29z' fill='%23f6b46a' stroke='%237a4e32' stroke-width='2.4'/%3E%3Ccircle cx='15' cy='21' r='1.8' fill='%237a4e32'/%3E%3Ccircle cx='25' cy='21' r='1.8' fill='%237a4e32'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div id="app">
+    <header class="hf">
+      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="help-btn" aria-label="How to play">?</button></div>
+      <h1 class="hf-plate"><span class="hf-name" id="game-name">Hamster Tubes</span><span class="hf-tag" id="game-tag">a tube-turning puzzle</span><span class="hf-orn" aria-hidden="true" id="mascot"></span></h1>
+      <div class="hf-side hf-r"><button class="hf-btn" id="settings-btn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
+    </header>
+
+    <!-- how to play: three equal choices, then the size, labelled -->
+    <div class="pm-modes" id="modes" role="radiogroup" aria-label="How do you want to play?"></div>
+    <div class="optrow"><span class="lb" id="diff-lbl">Difficulty</span><nav class="tabs" id="diffs" aria-labelledby="diff-lbl"></nav></div>
+
+    <div class="status">
+      <div class="pill"><b id="num">Level 1</b></div>
+      <div class="pill" id="homes-pill"><span class="lbl">Homes joined</span><b id="homes">0 of 0</b></div>
+    </div>
+
+    <main class="board-wrap" id="board-wrap">
+      <div class="board" id="board" role="grid" aria-label="Puzzle board"></div>
+      <div class="baking">Laying out the tubes…</div>
+    </main>
+
+    <div class="controls">
+      <button class="btn" id="undo-btn"><i data-hi="undo"></i> Undo</button>
+      <button class="btn" id="hint-btn"><i data-hi="hint"></i> Hint</button>
+      <button class="btn" id="restart-btn">Restart</button>
+      <button class="btn" id="new-btn">New</button>
+    </div>
+    <p class="hint" id="hint"></p>
+  </div>
+
+  <div class="ribbon" id="ribbon" aria-live="polite">
+    <div class="r-art" id="r-art" aria-hidden="true"></div>
+    <div class="r-text">
+      <div class="r-title">Snack time!</div>
+      <div class="r-sub" id="r-sub"></div>
+    </div>
+    <div class="r-btns">
+      <button class="btn" id="admire-btn">Admire it</button>
+      <button class="btn primary" id="next-btn">Next puzzle</button>
+    </div>
+  </div>
+
+  <button class="btn primary mini-admire" id="back-btn">Next puzzle</button>
+
+  <dialog id="help" class="sheet">
+    <h2>How to play</h2>
+    <ul class="rules">
+      <li><span class="rule-art" id="rule-1"></span><span><b>Tap a tile to turn it</b> a quarter turn.</span></li>
+      <li><span class="rule-art" id="rule-2"></span><span>Join <b>every hamster house</b> to the <b>snack bowl</b>. Tubes joined to the bowl turn honey-coloured, and the hamsters wake up.</span></li>
+      <li><span class="rule-art" id="rule-3"></span><span>Use <b>every tube</b>, with <b>no loops</b> and no open ends.</span></li>
+    </ul>
+    <p>Every puzzle has exactly one answer, found by thinking it through. There's no timer, so take it slowly.</p>
+    <p class="small-print">Sure a tile is right? <b>Press and hold</b> it (or right-click) to pin it in place, so a stray tap can't turn it. Stuck? <b>Hint</b> turns one tile for you. On a keyboard: arrows move, <kbd>Space</kbd> turns, <kbd>P</kbd> pins, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes.</p>
+    <form method="dialog"><button class="btn primary">Let's play</button></form>
+  </dialog>
+
+  <dialog id="settings" class="sheet">
+    <h2>Settings</h2>
+    <label class="toggle"><input type="checkbox" id="opt-sound"> <span>Sound<small>Soft clicks, squeaks and munches as you play.</small></span></label>
+    <label class="toggle"><input type="checkbox" id="opt-left"> <span>Turn the other way<small>Tiles turn anticlockwise when you tap them.</small></span></label>
+    <form method="dialog"><button class="btn primary">Done</button></form>
+  </dialog>
+
+  <script src="js/house-kit.js?v=20261221"></script>
+  <script src="js/house-icons.js?v=20261221"></script>
+  <script src="js/art.js?v=20261221a"></script>
+  <script src="js/sound.js?v=20261221a"></script>
+  <script src="js/engine.js?v=20261221a"></script>
+  <script src="js/game.js?v=20261221a"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>
