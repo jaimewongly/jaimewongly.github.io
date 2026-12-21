@@ -38,7 +38,7 @@
     { name: "Sprinkle Swirl", bg: "#ffe3ea" },
     { name: "Cherry Top", bg: "#ffdbe4" },
     { name: "Chocolate Swirl", bg: "#fbd3dc" },
-    { name: "Mint Choc Chip", bg: "#ecdff9" },
+    { name: "Mint Chocolate Chip", bg: "#ecdff9" },
     { name: "Lemon Star", bg: "#e2dcfa" },
     { name: "Blueberry Dream", bg: "#d6e7fc" },
     { name: "Rainbow Swirl", bg: "#d2f2e6" },

@@ -95,7 +95,7 @@
     () => cake({ wrap: "#ffd2dc", pleat: "#ffb4c6", icing: "#fffaf3", k: 0.74, dy: 4, top: cherry(55, 14) }),
     // 6 Chocolate Swirl
     () => cake({ wrap: "#ffc7d6", pleat: "#ffabc1", icing: "#b97a56", k: 0.78 }),
-    // 7 Mint Choc Chip
+    // 7 Mint Chocolate Chip
     () => cake({ wrap: "#e9dcff", pleat: "#d6c3fb", icing: "#b7ecd2", k: 0.8,
       extra: D(`M31 52 l3.4 -2.4 l2.2 3.4 Z M46 49 l3.4 -2.4 l2.2 3.4 Z M63 51 l3.4 -2.4 l2.2 3.4 Z M54 40 l3.4 -2.4 l2.2 3.4 Z M40 38 l3.4 -2.4 l2.2 3.4 Z M50 26 l3 -2 l2 3 Z`, "#8a5a3c") }),
     // 8 Lemon Star
