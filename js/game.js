@@ -611,7 +611,7 @@
         (s.best ? `<i class="hr${s.best === timeNow() ? " now" : ""}">${s.only ? "Night only" : BEST_TXT[s.best]}</i>` : "");
       dex.appendChild(d);
     }
-    $("dex-sub").textContent = `${got.length} of ${A.SPECIES.length} found · ${save.total} catches in all`;
+    $("dex-sub").textContent = `${got.length} of ${A.SPECIES.length} found · ${save.total} ${save.total === 1 ? "catch" : "catches"} in all`;
     decorShop(got.length);
     show("ov-tank");
     tankRun = true;
