@@ -1,0 +1,65 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:100%;height:480px;overflow:hidden}
+body{position:relative;background:#ffdbe4;background-image:radial-gradient(#ffeef2 3px,transparent 3.6px);background-size:40px 40px;background-position:0 0}
+.counter{position:absolute;left:0;right:0;bottom:0;height:92px;background:#f3c9a3;border-top:4px solid #7a4e32}
+.counter::after{content:"";position:absolute;left:0;right:0;top:10px;height:5px;background:#f9dcbf}
+.box{position:absolute}
+.box .shell{position:absolute;inset:0;width:100%;height:100%}
+.g{position:absolute;display:grid;gap:6px}
+.c{position:relative;display:grid;place-items:center}
+.c svg.doily{position:absolute;inset:0;width:100%;height:100%}
+.c svg.ck{position:relative;width:84%;height:84%}
+.loose{position:absolute}
+.loose svg.doily{position:absolute;inset:0;width:100%;height:100%}
+.loose svg.ck{position:absolute;inset:8%;width:84%;height:84%}
+.solo svg.ck{position:absolute;inset:0;width:100%;height:100%}
+.fr{position:absolute;display:block}
+.sp{position:absolute;width:13px;height:5px;border-radius:3px;border:1.6px solid #7a4e32}
+.cr{position:absolute;border-radius:45% 55% 50% 40%;background:#d9a86c;border:1.6px solid #7a4e32}
+</style></head><body>
+<div class="counter"></div><div id="scene" style="position:absolute;top:0;left:calc(50% - 240px);width:480px;height:480px"></div>
+<script src="file:///C:/Users/justi/code/cookie-box/js/cookies.js"></script>
+<script src="file:///C:/Users/justi/code/cookie-box/js/art.js"></script>
+<script>
+const Q = new URLSearchParams(location.search), V = Q.get("v") || "a", FRIENDS_ON = Q.get("friends") !== "0";
+const FR = "file:///C:/Users/justi/code/cookie-box/img/friends/";
+const S = document.getElementById("scene");
+const add = (html) => S.insertAdjacentHTML("beforeend", html);
+const ck = (s, f) => ART.cookie({ s, f });
+function box(x, y, w, h, top, cols, cells) {
+  const cw = (w - 40 - (cols - 1) * 6) / cols;
+  add(`<div class="box" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${ART.boxShell(w, h, top)}
+    <div class="g" style="left:20px;top:${top + 8}px;grid-template-columns:repeat(${cols},${cw}px);grid-auto-rows:${cw}px">
+    ${cells.map(([s, f]) => `<div class="c">${ART.DOILY}${s ? ck(s, f) : ""}</div>`).join("")}</div></div>`);
+}
+const friend = (id, x, y, w, extra = "") => FRIENDS_ON && add(`<img class="fr" src="${FR}${id}.png" style="left:${x}px;top:${y}px;width:${w}px;${extra}">`);
+const SPR = ["#ff8fb0", "#8fd3e8", "#ffe07a", "#b6e39b", "#c9a6f0", "#fff"];
+function sprinkles(list) { list.forEach(([x, y, r], i) => add(`<span class="sp" style="left:${x}px;top:${y}px;background:${SPR[i % SPR.length]};transform:rotate(${r}deg)"></span>`)); }
+function crumbs(list) { list.forEach(([x, y, s]) => add(`<span class="cr" style="left:${x}px;top:${y}px;width:${s}px;height:${s * 0.8}px"></span>`)); }
+const loose = (s, f, x, y, w, rot = 0, doily = true) => add(`<div class="loose ${doily ? "" : "solo"}" style="left:${x}px;top:${y}px;width:${w}px;height:${w}px;transform:rotate(${rot}deg)">${doily ? ART.DOILY : ""}${ck(s, f)}</div>`);
+
+if (V === "a") {
+  // A: Tumble peeks round the back of an open box of four, holding a heart cookie; crumbs and sprinkles on the counter
+  // Tumble leans in from behind the box's right side (flipped, so the sock he carries in his own picture is hidden
+  // behind the box), waving, with his other paw on the box's edge
+  const TX = +(Q.get("tx") || 270), TY = +(Q.get("ty") || 150), TR = +(Q.get("tr") || -11);
+  friend("sock-drawer", TX, TY, +(Q.get("tw")||190), `transform-origin:50% 100%;transform:rotate(${TR}deg)${Q.get("flip") ? " scaleX(-1)" : ""}`);
+  box(+(Q.get("bx")||36), 70, 290, 340, 60, 2, [["heart", "sprinkle"], ["teddy", "chocStripe"], ["flower", "pinkLace"], ["scallop", "chocDip"]]);
+  if (FRIENDS_ON && Q.get("paw")) add(`<svg style="position:absolute;left:${+(Q.get("px")||300)}px;top:${+(Q.get("py")||226)}px;width:40px;height:34px" viewBox="0 0 40 34">
+    <path d="M4 22 C2 10 12 3 22 4 C33 5 39 13 37 22 C35 30 8 31 4 22 Z" fill="#bdb6cc" stroke="#7a4e32" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M14 21 V27 M21 21 V28 M28 21 V27" stroke="#7a4e32" stroke-width="2.2" stroke-linecap="round"/></svg>`);
+  if (Q.get("spare")) loose("flower", "sprinkle", +(Q.get("fx")||10), 388, 78, -10);   // Jaime: no stray cookie
+  sprinkles([[100, 412, 20], [92, 446, -35], [150, 420, 70], [262, 440, 10], [318, 418, -60], [398, 446, 45], [372, 420, -20], [222, 410, 80]]);
+  crumbs([[120, 450, 9], [180, 446, 6], [300, 452, 7], [350, 446, 5], [70, 448, 6]]);
+} else {
+  // B: Pepper (the chef cat) and Tumble pop up behind a wide open box of six; loose cookies spill on the counter
+  friend("cozy-kitchen", 34, -6, 132);
+  friend("sock-drawer", 324, 10, 124, "transform:scaleX(-1)");
+  box(42, 96, 396, 316, 60, 3, [["heart", "pinkLace"], ["teddy", "sprinkle"], ["scallop", "chocDip"], ["flower", "chocStripe"], ["heart", "sprinkle"], ["teddy", "pinkLace"]]);
+  loose("scallop", "sprinkle", 14, 396, 70, -12, false);
+  loose("heart", "chocDip", 398, 400, 64, 16, false);
+  sprinkles([[120, 420, 30], [170, 448, -40], [232, 424, 75], [282, 446, 5], [338, 420, -55], [104, 456, 60], [360, 458, 20], [200, 400, -15]]);
+  crumbs([[146, 438, 7], [256, 452, 9], [312, 440, 6], [96, 404, 5], [378, 440, 6]]);
+}
+</script></body></html>
