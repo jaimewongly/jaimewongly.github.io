@@ -222,7 +222,10 @@
       const x = document.createElement("span");
       x.className = "x";
       x.textContent = "\u00d7" + eaten[s.name];
-      list.append(img, x);
+      const pair = document.createElement("span"); // keep each snack with its count when the row wraps
+      pair.style.display = "inline-block";
+      pair.append(img, x);
+      list.append(pair);
     }
     show("screen-over");
     $("again").focus({ preventScroll: true });
