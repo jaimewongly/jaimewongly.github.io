@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#fff4e8">
+  <meta name="theme-color" content="#f2e4cf">
   <title>Pixel Pals Picross</title>
   <meta name="description" content="A cozy picross (nonogram) puzzle game. Solve each grid to reveal a cute pixel picture.">
   <meta property="og:type" content="website">
@@ -17,27 +17,84 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='1' y='1' width='38' height='38' rx='9' fill='%23fff4e8' stroke='%23f1d9c4' stroke-width='2'/%3E%3Crect x='8' y='7' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='12' y='7' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='24' y='7' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='28' y='7' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='4' y='11' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='8' y='11' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='12' y='11' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='16' y='11' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='20' y='11' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='24' y='11' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='28' y='11' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='32' y='11' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='4' y='15' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='8' y='15' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='12' y='15' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='16' y='15' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='20' y='15' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='24' y='15' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='28' y='15' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='32' y='15' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='4' y='19' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='8' y='19' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='12' y='19' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='16' y='19' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='20' y='19' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='24' y='19' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='28' y='19' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='32' y='19' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='8' y='23' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='12' y='23' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='16' y='23' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='20' y='23' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='24' y='23' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='28' y='23' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='12' y='27' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='16' y='27' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='20' y='27' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='24' y='27' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='16' y='31' width='4' height='4' fill='%23ff7aa2'/%3E%3Crect x='20' y='31' width='4' height='4' fill='%23ff7aa2'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
-  <style>
-    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #fff4e8; }
-    body { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
-    #game canvas { display: block; touch-action: none; }
-    #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-      font: 600 22px "Fredoka", "Trebuchet MS", sans-serif; color: #4a3f55; }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/house-frame.css?v=20261221pp">
+  <link rel="stylesheet" href="css/style.css?v=20261221pp">
 </head>
 <body>
   <div id="loading">Loading…</div>
   <div id="game"></div>
-  <script src="js/house-kit.js?v=2" data-arcade="corner"></script>
+
+  <div id="top">
+    <header class="hf">
+      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="help-btn" aria-label="How to play">?</button></div>
+      <h1 class="hf-plate"><span class="hf-name" id="game-name">Pixel Pals</span><span class="hf-tag">a picross puzzle</span><span class="hf-orn" aria-hidden="true"><svg viewBox="0 0 10 9" shape-rendering="crispEdges"><path d="M1 1h3v1h2V1h3v1h1v3H9v1H8v1H7v1H3V7H2V6H1V5H0V2h1Z" transform="translate(0 0)" fill="#ff7aa2" stroke="#7a4e32" stroke-width="0.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><rect x="2" y="2" width="1" height="1" fill="#ffc2d4"/></svg></span></h1>
+      <div class="hf-side hf-r"><button class="hf-btn" id="sound-btn" aria-label="Sound"></button><button class="hf-btn" id="settings-btn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
+    </header>
+    <div class="bar" id="bar" hidden>
+      <button class="pill" id="back-btn">‹ Puzzles</button>
+      <span class="pill" id="which"><span id="which-name">Puzzle 1</span> <small id="which-size">5×5</small></span>
+      <span class="pill" id="oops"><i data-hi="heart"></i> <small id="oops-text">no oops</small></span>
+    </div>
+  </div>
+
+  <div id="foot" hidden>
+    <div class="tools" role="group" aria-label="Tool">
+      <button id="fill-btn" aria-pressed="true"><i class="sw"></i>Fill</button><button id="mark-btn" aria-pressed="false"><i data-hi="close"></i>Mark</button>
+    </div>
+    <div class="controls">
+      <button class="btn" id="undo-btn"><i data-hi="undo"></i> Undo</button>
+      <button class="btn" id="hint-btn"><i data-hi="hint"></i> Hint</button>
+      <button class="btn" id="clear-btn">Clear</button>
+    </div>
+    <p class="tip" id="tip" aria-live="polite"></p>
+  </div>
+
+  <div class="win" id="win" hidden>
+    <div class="win-card" role="dialog" aria-labelledby="win-t">
+      <div class="win-art" aria-hidden="true">
+        <span class="spark" style="left:44px;top:18px"><i data-hi="sparkle"></i></span>
+        <span class="spark" style="right:46px;top:30px;animation-delay:-0.9s"><i data-hi="sparkle"></i></span>
+        <div class="shade"></div><div class="pal" id="win-pal"></div>
+      </div>
+      <div class="win-t" id="win-t"></div>
+      <div class="win-s" id="win-s"></div>
+      <div class="win-p" id="win-p"></div>
+      <div class="win-b"><button class="btn primary" id="next-btn">Next puzzle</button><button class="btn" id="admire-btn">Admire it</button></div>
+    </div>
+  </div>
+
+  <dialog id="help" class="sheet">
+    <h2>How to play</h2>
+    <div class="demo" id="demo" aria-hidden="true"></div>
+    <ul class="rules">
+      <li><span class="dotnum">1</span><span>Each number is a <b>run of filled squares</b> in that row or column, in order. The middle row says <b>5</b>: fill all five.</span></li>
+      <li><span class="dotnum">2</span><span>Runs are kept apart by <b>at least one empty square</b>. "1 1" means two single squares with a gap between.</span></li>
+      <li><span class="dotnum">3</span><span>Fill every row and column to reveal a <b>pixel pal</b>. A number goes pale once its row or column is done.</span></li>
+    </ul>
+    <p class="small-print"><b>Tap</b> or drag to fill. Switch to <b>Mark</b> (or right-click) for a little x where nothing goes. <b>Hint</b> fills one square you can be sure of.</p>
+    <form method="dialog"><button class="btn primary">Let's play</button></form>
+  </dialog>
+
+  <dialog id="settings" class="sheet">
+    <h2>Settings</h2>
+    <label class="toggle"><input type="checkbox" id="opt-sound"> <span>Sound<small>Soft little sounds as you play.</small></span></label>
+    <div class="set-h">Background</div>
+    <div class="bgs" id="bgs"></div>
+    <div class="set-row"><small>Start every picture over.</small><button class="btn" id="reset-btn">Reset progress</button></div>
+    <form method="dialog"><button class="btn primary">Done</button></form>
+  </dialog>
+
+  <script src="js/house-kit.js?v=2"></script>
   <script src="js/house-icons.js?v=2"></script>
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
   <script src="js/puzzles.js?v=20261220"></script>
   <script src="js/sound.js?v=20261220snd"></script>
-  <script src="js/common.js?v=20261221knock"></script>
-  <script src="js/select.js?v=20261221knock"></script>
-  <script src="js/play.js?v=20261221knock"></script>
-  <script src="js/main.js?v=20261220"></script>
+  <script src="js/common.js?v=20261221pp"></script>
+  <script src="js/hud.js?v=20261221pp"></script>
+  <script src="js/select.js?v=20261221pp"></script>
+  <script src="js/play.js?v=20261221pp"></script>
+  <script src="js/main.js?v=20261221pp"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

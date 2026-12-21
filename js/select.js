@@ -5,7 +5,7 @@ class SelectScene extends Phaser.Scene {
   restartData() { return { scrollY: this.content ? this.content.y : 0 }; }
 
   create(data) {
-    if (window.HOUSE_KIT) HOUSE_KIT.showCorner(true);   // the arcade button shows on the title screen only
+    HUD.showSelect();
     setupCamera(this);
     const { w, h } = viewSize(this);
     drawBackground(this);
@@ -18,27 +18,19 @@ class SelectScene extends Phaser.Scene {
     const content = this.add.container(0, 0);
     this.content = content;
 
-    const titleSize = Math.min(w * 0.12, 58);
-    let y = Math.max(28, h * 0.05);
-    const title = addText(this, w / 2, y, 'Pixel Pals', titleSize, THEME.accent, {
-      fontStyle: '600', stroke: '#ffffff', strokeThickness: Math.round(titleSize * 0.14),
-      shadow: { offsetX: 0, offsetY: 4, color: '#f3c9b5', blur: 0, fill: true, stroke: true },
-    }).setOrigin(0.5, 0);
-    content.add(title);
-    this.tweens.add({ targets: title, angle: { from: -1.5, to: 1.5 }, duration: 1800, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-    y += titleSize * 1.12;
-    content.add(addText(this, w / 2, y, 'a cozy picross collection', Math.min(w * 0.045, 20), THEME.inkSoft, { knock: true })
-      .setOrigin(0.5, 0));
-    y += Math.min(w * 0.045, 20) * 1.6;
+    // The title lives in the house frame above the canvas; the cards start below it.
+    const top = HUD.topBottom();
+    let y = top + 10;
 
     // Progress pill.
     const pillText = done === total ? `All ${total} pictures found!` : `${done} of ${total} pictures found`;
     const pill = addText(this, w / 2, y + 14, pillText, 15, THEME.ink, { fontStyle: '600' }).setOrigin(0.5);
     const pg = this.add.graphics();
     const pw = pill.width + 64;
+    pg.fillStyle(hex(THEME.shadow)).fillRoundedRect(w / 2 - pw / 2, y + 3, pw, 28, 14);
     pg.fillStyle(hex(THEME.card)).fillRoundedRect(w / 2 - pw / 2, y, pw, 28, 14);
     if (done) {
-      pg.fillStyle(hex(THEME.mint), 0.4).fillRoundedRect(w / 2 - pw / 2, y, Math.max(28, pw * done / total), 28, 14);
+      pg.fillStyle(hex(THEME.mint), 0.45).fillRoundedRect(w / 2 - pw / 2, y, Math.max(28, pw * done / total), 28, 14);
     }
     pg.lineStyle(2, hex(THEME.cardEdge)).strokeRoundedRect(w / 2 - pw / 2, y, pw, 28, 14);
     content.add([pg, pill]);
@@ -66,7 +58,7 @@ class SelectScene extends Phaser.Scene {
       const count = addText(this, head.x + head.width + 12, y + 1, `${found} / ${list.length}`, 14, THEME.inkSoft, { knock: true, fontStyle: '600' })
         .setOrigin(0, 0.5);
       const line = this.add.graphics();
-      line.lineStyle(2, hex(THEME.cardEdge)).lineBetween(count.x + count.width + 12, y, x0 + gridW - 4, y);
+      line.lineStyle(2, hex(THEME.grid5)).lineBetween(count.x + count.width + 12, y, x0 + gridW - 4, y);
       content.add([line, head, count]);
       y += 24;
       list.forEach(({ p, i }, k) => {
@@ -78,42 +70,13 @@ class SelectScene extends Phaser.Scene {
     });
     y += 2;
 
-    // Small footer links.
-    const bgLink = addText(this, w / 2, y + 10, `Background: ${currentBackground().name}  ›`, 14, THEME.ink, { knock: true, fontStyle: '600' })
-      .setOrigin(0.5);
-    tapArea(bgLink);
-    bgLink.on('pointerup', () => {
-      if (this.dragged) return;
-      const i = BACKGROUNDS.indexOf(currentBackground());
-      localStorage.setItem('pixelpals.bg', BACKGROUNDS[(i + 1) % BACKGROUNDS.length].id);
-      Sfx.click();
-      this.scene.restart({ scrollY: this.content.y });
-    });
-    content.add(bgLink);
-    y += 44;
-    const sound = addText(this, w / 2 - 70, y + 10, '', 14, THEME.inkSoft, { knock: true, fontStyle: '600' })
-      .setOrigin(0.5);
-    const setSoundLabel = () => sound.setText(Sfx.muted ? 'Sound: off' : 'Sound: on');
-    setSoundLabel();
-    tapArea(sound);
-    sound.on('pointerup', () => { Sfx.setMuted(!Sfx.muted); setSoundLabel(); Sfx.click(); });
-    const reset = addText(this, w / 2 + 70, y + 10, 'Reset progress', 14, THEME.inkSoft, { knock: true, fontStyle: '600' })
-      .setOrigin(0.5);
-    tapArea(reset);
-    let armed = false;
-    reset.on('pointerup', () => {
-      if (this.dragged) return;
-      if (!armed) {
-        armed = true;
-        reset.setText('Tap again to reset').setColor(THEME.wrong);
-        this.time.delayedCall(2500, () => { armed = false; if (reset.active) reset.setText('Reset progress').setColor(THEME.inkSoft); });
-      } else {
-        Store.resetAll();
-        this.scene.restart();
-      }
-    });
-    content.add([sound, reset]);
-    y += 48;
+    y += 16;
+
+    // The house frame sits over the top of the canvas: a strip of the same background covers cards scrolling under it.
+    const strip = drawBackground(this).setDepth(100);
+    const maskShape = this.make.graphics({ add: false });
+    maskShape.fillStyle(0xffffff).fillRect(0, 0, w, top);
+    strip.setMask(maskShape.createGeometryMask());
 
     this.setupScroll(y, h);
     if (data && data.scrollY) this.content.y = Phaser.Math.Clamp(data.scrollY, -this.maxScroll, 0);
@@ -123,9 +86,9 @@ class SelectScene extends Phaser.Scene {
     const c = this.add.container(cx, cy);
     const g = this.add.graphics();
     const r = 16;
-    g.fillStyle(0x000000, 0.07).fillRoundedRect(-cw / 2, -ch / 2 + 5, cw, ch, r);
+    g.fillStyle(hex(THEME.shadow)).fillRoundedRect(-cw / 2, -ch / 2 + 4, cw, ch, r);
     g.fillStyle(hex(THEME.card)).fillRoundedRect(-cw / 2, -ch / 2, cw, ch, r);
-    g.lineStyle(2, hex(isSolved ? THEME.mint : THEME.cardEdge)).strokeRoundedRect(-cw / 2, -ch / 2, cw, ch, r);
+    g.lineStyle(2, hex(THEME.cardEdge)).strokeRoundedRect(-cw / 2, -ch / 2, cw, ch, r);
     c.add(g);
 
     const { cols, rows } = puzzleSize(p);
@@ -160,16 +123,20 @@ class SelectScene extends Phaser.Scene {
     const badge = this.add.graphics();
     const bx = -cw / 2 + 4, by = -ch / 2 + 4;
     badge.fillStyle(hex(isSolved ? THEME.mint : THEME.sun)).fillCircle(bx + 10, by + 10, 11);
+    badge.lineStyle(1.5, hex(THEME.cardEdge)).strokeCircle(bx + 10, by + 10, 11);
     c.add(badge);
-    c.add(addText(this, bx + 10, by + 10, String(i + 1), 12, isSolved ? '#ffffff' : THEME.ink, { fontStyle: '600' })
+    c.add(addText(this, bx + 10, by + 10, String(i + 1), 12, THEME.ink, { fontStyle: '600' })
       .setOrigin(0.5));
 
     c.setSize(cw, ch);
     c.setInteractive({ useHandCursor: true });
     c.on('pointerover', () => this.tweens.add({ targets: c, scale: 1.04, angle: (i % 2 ? 1.5 : -1.5), duration: 120 }));
     c.on('pointerout', () => this.tweens.add({ targets: c, scale: 1, angle: 0, duration: 120 }));
-    c.on('pointerup', () => {
-      if (this.dragged) return;
+    c.on('pointerdown', (ptr) => { c.pressed = onCanvas(ptr); });
+    c.on('pointerup', (ptr) => {
+      if (!c.pressed || !onCanvas(ptr)) return;
+      c.pressed = false;
+      if (this.dragged || ptr.y / DPR < HUD.topBottom()) return;   // hidden under the house frame
       Sfx.click();
       this.scene.start('Play', { index: i, showSolved: isSolved });
     });
@@ -184,7 +151,7 @@ class SelectScene extends Phaser.Scene {
     if (!maxScroll) return;
     let startY = 0, startScroll = 0, down = false;
     const setY = (v) => { this.content.y = Phaser.Math.Clamp(v, -maxScroll, 0); };
-    this.input.on('pointerdown', (p) => { down = true; this.dragged = false; startY = p.y; startScroll = this.content.y; });
+    this.input.on('pointerdown', (p) => { if (!onCanvas(p)) return; down = true; this.dragged = false; startY = p.y; startScroll = this.content.y; });
     this.input.on('pointermove', (p) => {
       if (!down) return;
       const dy = (p.y - startY) / DPR;

@@ -3,6 +3,47 @@
 // Square states.
 const EMPTY = 0, FILLED = 1, MARKED = 2, WRONG = 3;
 
+// Line logic for Hint. clue: run lengths ([0] for an empty line); known: 1 filled, 0 empty, -1 unknown.
+// Returns which squares can be filled and which can be empty in some arrangement that fits, or null if none fits.
+function solveLine(clue, known) {
+  const runs = clue.length === 1 && clue[0] === 0 ? [] : clue;
+  const n = known.length, m = runs.length;
+  const memo = new Map();
+  // can squares i.. be finished with runs k..?
+  const fits = (i, k) => {
+    if (i >= n) return k === m;
+    const key = i * 64 + k;
+    if (memo.has(key)) return memo.get(key);
+    let ok = false;
+    if (known[i] !== 1 && fits(i + 1, k)) ok = true;
+    if (!ok && k < m && placeable(i, runs[k]) && fits(i + runs[k] + 1, k + 1)) ok = true;
+    memo.set(key, ok);
+    return ok;
+  };
+  const placeable = (i, len) => {
+    if (i + len > n) return false;
+    for (let j = i; j < i + len; j++) if (known[j] === 0) return false;
+    return i + len === n || known[i + len] !== 1;
+  };
+  if (!fits(0, 0)) return null;
+  const fill = Array(n).fill(false), empty = Array(n).fill(false);
+  const seen = new Set();
+  const walk = (i, k) => {
+    if (i >= n) return;
+    const key = i * 64 + k;
+    if (seen.has(key)) return;
+    seen.add(key);
+    if (known[i] !== 1 && fits(i + 1, k)) { empty[i] = true; walk(i + 1, k); }
+    if (k < m && placeable(i, runs[k]) && fits(i + runs[k] + 1, k + 1)) {
+      for (let j = i; j < i + runs[k]; j++) fill[j] = true;
+      if (i + runs[k] < n) empty[i + runs[k]] = true;
+      walk(i + runs[k] + 1, k + 1);
+    }
+  };
+  walk(0, 0);
+  return { fill, empty };
+}
+
 // Undo history and chosen tool survive a screen resize.
 const UNDO = {};
 const TOOL = { current: 'fill' };
@@ -22,7 +63,6 @@ class PlayScene extends Phaser.Scene {
   }
 
   create() {
-    if (window.HOUSE_KIT) HOUSE_KIT.showCorner(false);   // the arcade button shows on the title screen only
     setupCamera(this);
     const p = this.p;
     this.R = p.rows.length;
@@ -49,17 +89,25 @@ class PlayScene extends Phaser.Scene {
     this.fillCount = 0;
 
     drawBackground(this);
-    this.buildHeader();
+    const solvedView = this.showSolved && Store.isSolved(p.id);
+    const { cols, rows } = puzzleSize(p);
+    HUD.showPlay(this, {
+      title: Store.isSolved(p.id) ? p.name : `Puzzle ${this.index + 1}`,
+      size: `${cols}×${rows}`, solvedView,
+    });
 
-    if (this.showSolved && Store.isSolved(p.id)) {
+    if (solvedView) {
       this.locked = true;
       this.buildSolvedView(null);
       return;
     }
 
+    // The first two puzzles carry a little tip under the buttons (set before layout: it takes room).
+    if (this.index === 0) HUD.setTip('Each number is a run of filled squares in that line. Runs have at least one gap between them.');
+    else if (this.index === 1) HUD.setTip('Tip: drag to fill a whole run at once. Mark (or right-click) puts a little x where nothing goes.');
     this.layoutBoard();
     this.buildBoard();
-    this.buildFooter();
+    this.setTool(this.tool, true);
     this.setupInput();
     this.refreshClues(false);
     this.drawBoard();
@@ -70,13 +118,12 @@ class PlayScene extends Phaser.Scene {
   layoutBoard() {
     const { w, h } = viewSize(this);
     this.W = w; this.H = h;
-    this.headerH = 62;
-    this.footerH = 86;
-    const pad = 12;
-    const showTip = this.index < 2;
-    this.tipH = showTip ? 40 : 0;
+    // The house frame and puzzle bar sit above, the tools below: the board gets the room between.
+    this.headerH = HUD.topBottom();
+    const bottom = HUD.footTop();
+    const pad = 14;
     const availW = w - pad * 2;
-    const availH = h - this.headerH - this.footerH - this.tipH - pad * 2;
+    const availH = bottom - this.headerH - pad * 2;
 
     const k = 0.56; // clue font size compared to a square
     const maxRowChars = Math.max(...this.rowClues.map(c => c.join('  ').length));
@@ -95,79 +142,16 @@ class PlayScene extends Phaser.Scene {
     this.gy = Math.round(this.headerH + pad + (availH - totalH) / 2 + this.colClueH);
   }
 
-  // ---------- Header & footer ----------
+  // ---------- Bars (page elements, see hud.js) ----------
 
-  buildHeader() {
-    const { w } = viewSize(this);
-    const back = addButton(this, 58, 32, 92, 38, '‹ Puzzles', {
-      size: 15, onClick: () => { this.endStroke(); this.scene.start('Select'); },
-    });
-    this.backBtn = back;
-    const solved = Store.isSolved(this.p.id);
-    const { cols, rows } = puzzleSize(this.p);
-    this.titleText = addText(this, w / 2, 24, solved ? this.p.name : `Puzzle ${this.index + 1}`,
-      Math.min(22, w * 0.05), THEME.ink, { knock: true, fontStyle: '600' }).setOrigin(0.5);
-    this.subText = addText(this, w / 2, 46, `${cols} × ${rows}`, 13, THEME.inkSoft, { knock: true }).setOrigin(0.5);
-    this.oopsText = addText(this, w - 16, 32, '', 15, THEME.inkSoft, { knock: true, fontStyle: '600' }).setOrigin(1, 0.5);
-    this.updateOops();
-  }
+  goBack() { this.endStroke(); HUD.hideWin(); this.scene.start('Select'); }
 
-  updateOops() {
-    if (this.showSolved && Store.isSolved(this.p.id)) { this.oopsText.setText(''); return; }
-    this.oopsText.setText(this.mistakes ? `Oops × ${this.mistakes}` : 'No oops yet');
-    this.oopsText.setColor(this.mistakes ? THEME.wrong : THEME.inkSoft);
-  }
+  updateOops(bump) { HUD.setOops(this.mistakes, bump); }
 
-  buildFooter() {
-    const { w, h } = viewSize(this);
-    const y = h - this.footerH / 2 - 4;
-    const small = w < 420;
-    const tw = small ? 76 : 96, bh = 46;
-    const ux = small ? 64 : 84, rxw = small ? 74 : 92;
-    const gap = small ? 8 : 12;
-    const total = tw * 2 + ux + rxw + gap * 3;
-    let x = w / 2 - total / 2;
-
-    this.fillBtn = addButton(this, x + tw / 2, y, tw, bh, '■ Fill', { size: 16, onClick: () => this.setTool('fill') });
-    x += tw + gap;
-    this.markBtn = addButton(this, x + tw / 2, y, tw, bh, '✕ Mark', { size: 16, onClick: () => this.setTool('mark') });
-    x += tw + gap;
-    this.undoBtn = addButton(this, x + ux / 2, y, ux, bh, 'Undo', { size: 15, onClick: () => this.doUndo() });
-    x += ux + gap;
-    let armed = false;
-    const restart = addButton(this, x + rxw / 2, y, rxw, bh, 'Restart', {
-      size: 15,
-      onClick: () => {
-        if (!armed) {
-          armed = true;
-          restart.label.setText('Sure?').setColor(THEME.wrong);
-          this.time.delayedCall(2200, () => { armed = false; if (restart.active) restart.label.setText('Restart').setColor(THEME.ink); });
-        } else {
-          this.restartPuzzle();
-        }
-      },
-    });
-    this.footerObjs = [this.fillBtn, this.markBtn, this.undoBtn, restart];
-    this.setTool(this.tool, true);
-
-    if (this.tipH) {
-      const tip = this.index === 0
-        ? 'Numbers show how many squares in a row are filled. Gaps go between groups!'
-        : 'Tip: drag to fill many squares. Right-click (or the ✕ button) marks a square as empty.';
-      this.tip = addText(this, w / 2, h - this.footerH - this.tipH / 2 - 2, tip, 13, THEME.inkSoft, {
-        align: 'center', knock: true, wordWrap: { width: Math.min(w - 32, 520) },
-      }).setOrigin(0.5);
-      this.footerObjs.push(this.tip);
-    }
-  }
-
-  setTool(tool, quiet) {
+  setTool(tool) {
     this.tool = tool;
     TOOL.current = tool;
-    const on = (b) => b.draw(THEME.ink, THEME.ink, '#ffffff');
-    const off = (b) => b.draw(THEME.card, THEME.cardEdge, THEME.ink);
-    if (tool === 'fill') { on(this.fillBtn); off(this.markBtn); } else { on(this.markBtn); off(this.fillBtn); }
-    if (!quiet) this.tweens.add({ targets: tool === 'fill' ? this.fillBtn : this.markBtn, scale: { from: 1.12, to: 1 }, duration: 160 });
+    HUD.setTool(tool);
   }
 
   // ---------- Board ----------
@@ -178,9 +162,9 @@ class PlayScene extends Phaser.Scene {
     const m = 8;
     const x0 = gx - this.rowClueW - m, y0 = gy - this.colClueH - m;
     const bw = this.rowClueW + C * cell + m * 2, bh = this.colClueH + R * cell + m * 2;
-    this.gCard.fillStyle(0x000000, 0.07).fillRoundedRect(x0, y0 + 6, bw, bh, 18);
-    this.gCard.fillStyle(hex(THEME.card)).fillRoundedRect(x0, y0, bw, bh, 18);
-    this.gCard.lineStyle(2, hex(THEME.cardEdge)).strokeRoundedRect(x0, y0, bw, bh, 18);
+    this.gCard.fillStyle(hex(THEME.shadow)).fillRoundedRect(x0, y0 + 4, bw, bh, 16);
+    this.gCard.fillStyle(hex(THEME.card)).fillRoundedRect(x0, y0, bw, bh, 16);
+    this.gCard.lineStyle(2.5, hex(THEME.cardEdge)).strokeRoundedRect(x0, y0, bw, bh, 16);
 
     this.gBands = this.add.graphics();
     this.gCells = this.add.graphics();
@@ -208,7 +192,7 @@ class PlayScene extends Phaser.Scene {
     g.lineStyle(2, hex(THEME.grid5), 1);
     for (let c = 5; c < C; c += 5) g.lineBetween(gx + c * cell, gy, gx + c * cell, gy + R * cell);
     for (let r = 5; r < R; r += 5) g.lineBetween(gx, gy + r * cell, gx + C * cell, gy + r * cell);
-    g.lineStyle(2.5, hex(THEME.ink), 1).strokeRect(gx, gy, C * cell, R * cell);
+    g.lineStyle(2, hex(THEME.cardEdge), 1).strokeRect(gx, gy, C * cell, R * cell);
   }
 
   drawBoard() {
@@ -307,6 +291,7 @@ class PlayScene extends Phaser.Scene {
       if ((e.ctrlKey || e.metaKey) && k === 'z') this.doUndo();
       else if (k === 'x' || k === ' ') this.setTool(this.tool === 'fill' ? 'mark' : 'fill');
       else if (k === 'f') this.setTool('fill');
+      else if (k === 'h') this.hint();
     });
   }
 
@@ -318,7 +303,7 @@ class PlayScene extends Phaser.Scene {
   }
 
   onDown(p) {
-    if (this.locked) return;
+    if (this.locked || !onCanvas(p)) return;
     const cell = this.cellAt(p);
     if (!cell) return;
     this.hover = cell;
@@ -373,11 +358,10 @@ class PlayScene extends Phaser.Scene {
       } else {
         this.setCell(r, c, WRONG);
         this.mistakes++;
-        this.updateOops();
+        this.updateOops(true);
         Sfx.oops();
         this.cameras.main.shake(140, 0.004);
         this.popRing(r, c, THEME.wrong);
-        this.tweens.add({ targets: this.oopsText, scale: { from: 1.3, to: 1 }, duration: 250 });
         st.dead = true; // stop the drag so one slip isn't many mistakes
       }
     } else if (st.action === 'mark') {
@@ -414,7 +398,7 @@ class PlayScene extends Phaser.Scene {
   doUndo() {
     if (this.locked) return;
     const changes = this.undo.pop();
-    if (!changes) { this.tweens.add({ targets: this.undoBtn, x: { from: this.undoBtn.x - 4, to: this.undoBtn.x }, duration: 200, ease: 'Bounce.Out' }); return; }
+    if (!changes) { HUD.nudge('undo-btn'); return; }
     for (let i = changes.length - 1; i >= 0; i--) {
       const { r, c, prev } = changes[i];
       this.cells[r][c] = prev;
@@ -422,6 +406,53 @@ class PlayScene extends Phaser.Scene {
     this.refreshClues(false);
     this.drawBoard();
     Store.saveBoard(this.p.id, this.cells, this.mistakes);
+  }
+
+  // ---------- Hint ----------
+
+  // Fills one square the player can be sure of: one that line logic forces from what's on the board,
+  // using only marks that are right. It never counts as an oops.
+  hint() {
+    if (this.locked) return;
+    this.endStroke();
+    const { R, C } = this;
+    // What's known: 1 filled, 0 empty, -1 not yet. A wrong mark is ignored, so a slip never blocks a hint.
+    const know = this.cells.map((row, r) => row.map((s, c) => s === FILLED ? 1 : (s === WRONG || (s === MARKED && !this.sol[r][c])) ? 0 : -1));
+    let pick = null, why = null;
+    for (let pass = 0; pass < 60 && !pick; pass++) {
+      let changed = false;
+      const lines = [];
+      for (let r = 0; r < R; r++) lines.push({ kind: 'row', i: r, clue: this.rowClues[r], get: (k) => know[r][k], set: (k, v) => { know[r][k] = v; }, at: (k) => [r, k], n: C });
+      for (let c = 0; c < C; c++) lines.push({ kind: 'column', i: c, clue: this.colClues[c], get: (k) => know[k][c], set: (k, v) => { know[k][c] = v; }, at: (k) => [k, c], n: R });
+      for (const L of lines) {
+        const cur = [...Array(L.n)].map((_, k) => L.get(k));
+        const res = solveLine(L.clue, cur);
+        if (!res) continue;
+        for (let k = 0; k < L.n; k++) {
+          if (cur[k] !== -1) continue;
+          if (res.fill[k] && !res.empty[k]) {
+            L.set(k, 1); changed = true;
+            const [r, c] = L.at(k);
+            if (this.cells[r][c] === EMPTY || this.cells[r][c] === MARKED) { pick = { r, c }; why = pass === 0 ? L : null; break; }
+          } else if (res.empty[k] && !res.fill[k]) { L.set(k, 0); changed = true; }
+        }
+        if (pick) break;
+      }
+      if (!changed) break;
+    }
+    if (!pick) {   // not reachable by line logic: any square of the picture still to fill
+      for (let r = 0; r < R && !pick; r++) for (let c = 0; c < C && !pick; c++) if (this.sol[r][c] && this.cells[r][c] !== FILLED) pick = { r, c };
+    }
+    if (!pick) return;
+    const { r, c } = pick;
+    this.stroke = { action: 'hint', changes: [], steps: 0 };
+    this.setCell(r, c, FILLED);
+    Sfx.fill(2);
+    this.popRing(r, c, THEME.mint);
+    this.time.delayedCall(140, () => this.popRing(r, c, THEME.mint));
+    HUD.setTip(why ? `Hint: ${why.kind} ${why.i + 1} (${why.clue.join(' ')}) has to fill this square.` : 'Hint: this square has to be filled.');
+    this.afterChange();   // lines it finishes get their x's inside the same undo step
+    this.endStroke();
   }
 
   restartPuzzle() {
@@ -450,8 +481,9 @@ class PlayScene extends Phaser.Scene {
     this.input.removeAllListeners('pointerdown');
 
     const { cell, gx, gy, R, C } = this;
-    const fade = [...this.rowTexts, ...this.colTexts, ...this.footerObjs, this.oopsText];
+    const fade = [...this.rowTexts, ...this.colTexts];
     this.tweens.add({ targets: fade, alpha: 0, duration: 400 });
+    HUD.hideFoot();
     this.drawBoard();
 
     // Each square flips into its real colour in a diagonal wave.
@@ -481,6 +513,12 @@ class PlayScene extends Phaser.Scene {
       sparkleBurst(this, pic.x, pic.y, 16, Object.values(p.palette).concat([THEME.sun, THEME.accent]), C * cell * 0.7);
       this.tweens.add({ targets: this.gCard, alpha: 0, duration: 350 });
       this.buildSolvedView(pic);
+      // then the gentle card: the finished pal hops out of the picture
+      const next = this.nextIndex();
+      this.time.delayedCall(1100, () => HUD.showWin(p, this.mistakes, next, {
+        onNext: () => this.scene.start(next === null ? 'Select' : 'Play', next === null ? {} : { index: next }),
+        onAdmire: () => this.revealSolved && this.revealSolved(),
+      }));
     });
   }
 
@@ -489,7 +527,7 @@ class PlayScene extends Phaser.Scene {
     const { w, h } = viewSize(this);
     const p = this.p;
     const { cols, rows } = puzzleSize(p);
-    const headerH = 62;
+    const headerH = HUD.topBottom();
     const S = Math.min(w * 0.72, (h - headerH) * 0.46, 360);
     const px = S / Math.max(cols, rows);
     const picW = cols * px, picH = rows * px;
@@ -501,12 +539,12 @@ class PlayScene extends Phaser.Scene {
     const top = headerH + Math.max(8, (h - headerH - cardH - textBlock) / 2);
     const cy = top + cardH / 2;
 
-    this.titleText.setText(p.name);
+    HUD.setTitle(p.name);
 
     const card = this.add.graphics().setDepth(8);
-    card.fillStyle(0x000000, 0.08).fillRoundedRect(cx - cardW / 2, cy - cardH / 2 + 8, cardW, cardH, 22);
-    card.fillStyle(hex(THEME.card)).fillRoundedRect(cx - cardW / 2, cy - cardH / 2, cardW, cardH, 22);
-    card.lineStyle(3, hex(THEME.mint)).strokeRoundedRect(cx - cardW / 2, cy - cardH / 2, cardW, cardH, 22);
+    card.fillStyle(hex(THEME.shadow)).fillRoundedRect(cx - cardW / 2, cy - cardH / 2 + 5, cardW, cardH, 20);
+    card.fillStyle(hex(THEME.card)).fillRoundedRect(cx - cardW / 2, cy - cardH / 2, cardW, cardH, 20);
+    card.lineStyle(2.5, hex(THEME.cardEdge)).strokeRoundedRect(cx - cardW / 2, cy - cardH / 2, cardW, cardH, 20);
 
     if (pic) {
       card.setAlpha(0);
@@ -530,7 +568,7 @@ class PlayScene extends Phaser.Scene {
     const delay = pic ? 650 : 0;
     const items = [];
     items.push(addText(this, cx, y, p.name, Math.min(30, w * 0.075), THEME.accent, {
-      fontStyle: '600', stroke: '#ffffff', strokeThickness: 6,
+      fontStyle: '600', knock: true,
     }).setOrigin(0.5, 0));
     y += Math.min(30, w * 0.075) * 1.35;
     items.push(addText(this, cx, y, p.caption, 15, THEME.inkSoft, {
@@ -539,25 +577,31 @@ class PlayScene extends Phaser.Scene {
     y += 44;
     const record = Store.solved()[p.id];
     const m = pic ? this.mistakes : (record ? record.mistakes : 0);
-    items.push(addText(this, cx, y, m === 0 ? '★ Perfect! No oops at all ★' : `Solved with ${m} oops`, 14,
-      m === 0 ? '#e0a400' : THEME.inkSoft, { knock: true, fontStyle: '600' }).setOrigin(0.5, 0));
+    items.push(addText(this, cx, y, m === 0 ? 'Perfect: no oops at all' : `Solved with ${m} oops`, 14,
+      m === 0 ? '#9a6c00' : THEME.inkSoft, { knock: true, fontStyle: '600' }).setOrigin(0.5, 0));
     y += 40;
 
     const next = this.nextIndex();
     const bw = Math.min(150, (w - 48) / 2), bh = 46;
     const nextBtn = addButton(this, cx + bw / 2 + 6, y + bh / 2, bw, bh, next === null ? 'All done!' : 'Next  ›', {
-      fill: THEME.accent, edge: THEME.accentDark, color: '#ffffff', size: 17,
+      fill: THEME.accent, edge: THEME.cardEdge, shadow: THEME.accentDark, color: '#ffffff', size: 17,
       onClick: () => this.scene.start(next === null ? 'Select' : 'Play', next === null ? {} : { index: next }),
     });
     const againBtn = addButton(this, cx - bw / 2 - 6, y + bh / 2, bw, bh, 'Play again', {
       size: 16, onClick: () => this.restartPuzzle(),
     });
     items.push(nextBtn, againBtn);
-    items.forEach((o, k) => {
-      o.setDepth(20).setAlpha(0);
-      this.tweens.add({ targets: o, alpha: 1, y: { from: o.y + 14, to: o.y }, duration: 380, delay: delay + k * 90, ease: 'Back.Out' });
-    });
-    this.tweens.add({ targets: nextBtn, scale: { from: 1, to: 1.06 }, duration: 700, yoyo: true, repeat: -1, delay: delay + 900, ease: 'Sine.InOut' });
+    items.forEach((o) => o.setDepth(20).setAlpha(0));
+    // After a win the card covers this view, so its words and buttons wait for "Admire it".
+    this.revealSolved = () => {
+      this.revealSolved = null;
+      const d = pic ? 0 : delay;
+      items.forEach((o, k) => {
+        this.tweens.add({ targets: o, alpha: 1, y: { from: o.y + 14, to: o.y }, duration: 380, delay: d + k * 90, ease: 'Back.Out' });
+      });
+      this.tweens.add({ targets: nextBtn, scale: { from: 1, to: 1.06 }, duration: 700, yoyo: true, repeat: -1, delay: d + 900, ease: 'Sine.InOut' });
+    };
+    if (!pic) this.revealSolved();
   }
 
   // The next puzzle that hasn't been solved yet (or simply the next one).

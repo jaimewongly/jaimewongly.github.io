@@ -6,30 +6,39 @@
 const DPR = Math.min(window.devicePixelRatio || 1, 3);
 const FONT = '"Fredoka", "Trebuchet MS", "Segoe UI", sans-serif';
 
+// House colours (2026-12-21 refresh): the shared brown outline, cream paper and flat shadows.
 const THEME = {
-  bg: '#fff4e8',
+  bg: '#f2e4cf',
   dot: '#ffe6d1',
-  ink: '#4a3f55',
-  inkSoft: '#9b8aa6',
-  card: '#ffffff',
-  cardEdge: '#f0e2d4',
-  accent: '#ff6b8b',
-  accentDark: '#e04f72',
+  ink: '#5a4636',
+  inkSoft: '#8a7463',
+  card: '#fffaf3',
+  cardEdge: '#7a4e32',     // the house outline
+  shadow: '#e3cdb4',       // flat shadow under cards and buttons
+  accent: '#ec5f86',
+  accentDark: '#c9476b',
   mint: '#7bd3c3',
-  mintDark: '#4fb3a1',
-  sun: '#ffd166',
-  fill: '#4a3f55',
+  mintDark: '#3f9e8c',
+  sun: '#ffd45e',
+  fill: '#5a4636',
   board: '#fffdf9',
-  band: '#fbefe3',
-  hover: '#ffe7c2',
-  grid: '#eadfd3',
-  grid5: '#bba99b',
-  xmark: '#b8a9c4',
-  wrong: '#ff4d6d',
+  band: '#f7ecde',
+  hover: '#fff1c9',
+  grid: '#eadccb',
+  grid5: '#c7ab8f',
+  xmark: '#c4ab96',
+  wrong: '#e2475f',
   wrongBg: '#ffe0e6',
 };
 
 function hex(s) { return parseInt(s.replace('#', ''), 16); }
+
+// Phaser also hears taps on the page parts laid over the canvas (buttons, sheets, the win card);
+// only a tap that landed on the canvas itself counts.
+function onCanvas(ptr) {
+  const ev = ptr && ptr.event;
+  return !ev || !window.game || ev.target === window.game.canvas;
+}
 
 function viewSize(scene) {
   return { w: scene.scale.width / DPR, h: scene.scale.height / DPR };
@@ -62,7 +71,20 @@ function addText(scene, x, y, str, size, color, extra = {}) {
 // The choice is saved in the browser; the picker has a link to switch.
 const BACKGROUNDS = [
   {
-    // the default since 2026-12-20 (Jaime's pick): tiny cross-stitch flowers on soft mint
+    // the default since 2026-12-21 (Jaime's pick): calm graph paper a shade darker than the board, so the board stands out
+    id: 'paper', name: 'Graph Paper', knock: '#f2e4cf',
+    draw(g, w, h) {
+      g.fillStyle(0xf2e4cf).fillRect(0, 0, w, h);
+      g.lineStyle(1, 0xe6d3b9, 1);
+      for (let x = 18; x < w; x += 18) if (x % 90) g.lineBetween(x, 0, x, h);
+      for (let y = 18; y < h; y += 18) if (y % 90) g.lineBetween(0, y, w, y);
+      g.lineStyle(1.5, 0xdcc3a2, 1);
+      for (let x = 90; x < w; x += 90) g.lineBetween(x, 0, x, h);
+      for (let y = 90; y < h; y += 90) g.lineBetween(0, y, w, y);
+    },
+  },
+  {
+    // tiny cross-stitch flowers on soft mint (the default from 2026-12-20 to 2026-12-21)
     id: 'stitch', name: 'Cross-stitch Garden', knock: '#f3faf1',
     draw(g, w, h) {
       g.fillStyle(0xf3faf1).fillRect(0, 0, w, h);
@@ -165,8 +187,10 @@ const BACKGROUNDS = [
   },
 ];
 
+// A new key for the 2026-12-21 refresh, so everyone starts on the new default once; the menu still offers all of them.
+const BG_KEY = 'pixelpals.background';
 function currentBackground() {
-  const id = localStorage.getItem('pixelpals.bg');
+  const id = localStorage.getItem(BG_KEY);
   return BACKGROUNDS.find(b => b.id === id) || BACKGROUNDS[0];
 }
 
@@ -197,7 +221,7 @@ function addButton(scene, x, y, w, h, label, opts = {}) {
   const r = Math.min(h / 2, 16);
   c.draw = (fill, edge, textColor) => {
     g.clear();
-    g.fillStyle(0x000000, 0.08).fillRoundedRect(-w / 2, -h / 2 + 3, w, h, r);
+    g.fillStyle(hex(opts.shadow || THEME.shadow)).fillRoundedRect(-w / 2, -h / 2 + 3, w, h, r);
     g.fillStyle(hex(fill)).fillRoundedRect(-w / 2, -h / 2, w, h, r);
     g.lineStyle(2, hex(edge), 1).strokeRoundedRect(-w / 2, -h / 2, w, h, r);
     if (textColor) t.setColor(textColor);
@@ -212,11 +236,14 @@ function addButton(scene, x, y, w, h, label, opts = {}) {
   c.on('pointerout', () => scene.tweens.add({ targets: c, scale: 1, duration: 90 }));
   c.on('pointerdown', (p, lx, ly, ev) => {
     if (ev) ev.stopPropagation();
+    c.pressed = onCanvas(p);
     c.setScale(0.94);
   });
   c.on('pointerup', (p, lx, ly, ev) => {
     if (ev) ev.stopPropagation();
     c.setScale(1);
+    if (!c.pressed || !onCanvas(p)) return;
+    c.pressed = false;
     Sfx.click();
     if (opts.onClick) opts.onClick();
   });
