@@ -167,7 +167,7 @@ window.ART = (() => {
   }
 
   // One stone head: a long face with a single brow line over deep shadowed sockets, a long straight nose,
-  // a thin pressed mouth, a chin in shadow that joins the shadowed side, and long ears. Our own drawing.
+  // a thin pressed mouth and long ears. Our own drawing.
   // mood: "calm"; "worried" (the brow lifts a little in the middle); "happy" (shallower, softer sockets).
   function head(ctx, cx, top, S, bot, mood, moss) {
     const e = Math.round(S * 0.11), w = S / 2 - e, B = top + 20, t = mood === "worried" ? 3 : 0, sh = mood === "happy" ? 7 : 10;
@@ -188,8 +188,6 @@ window.ART = (() => {
       ctx.beginPath(); ctx.moveTo(a, B - t * 0.86); ctx.lineTo(b, B); ctx.bezierCurveTo(b, B + sh * 1.3, a, B + sh * 1.3, a, B - t * 0.86); ctx.fill();
     }
     const nl = 36, tw = Math.max(3, w * 0.1), bw = Math.max(8, w * 0.27), M = B + nl + 14, mw = w * 0.42;
-    ctx.fillStyle = C.side;                                                                   // the chin, in shadow, joined to the side
-    ctx.beginPath(); ctx.roundRect(cx - mw - 5, M + 5, w + mw + 6, 18, [5, 0, 0, 5]); ctx.fill();
     ctx.restore();
     ctx.strokeStyle = O; ctx.lineWidth = 3.4;                                                 // one brow line
     ctx.beginPath(); ctx.moveTo(cx - w - 1, B); ctx.lineTo(cx, B - t); ctx.lineTo(cx + w + 1, B); ctx.stroke();
