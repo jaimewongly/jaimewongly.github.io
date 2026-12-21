@@ -536,3 +536,5 @@
   if (!S.settings.seenHow) openHow();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (board) board.setPx(layout()); });
 })();
+// the house soft tap for buttons that make no sound of their own (house-kit.js)
+if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.tick());
