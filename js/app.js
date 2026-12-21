@@ -1,4 +1,4 @@
-// Toy Box: the game screen. Slide the wooden blocks along their length so the red car gets out
+// Tiki Getaway: the game screen. Slide the wooden blocks along their length so the tiki mask gets out
 // through the gap in the right-hand side of the box. Levels come from js/levels.js (made and checked
 // by tools/make-levels.html): every one is solvable, and each knows its fewest possible moves.
 (function () {
@@ -49,6 +49,7 @@
   }
   function build() {
     const size = N * S;
+    A.mask = (store.level[store.diff] || 0) % A.MASKS;   // the hero wears a different carved mask from level to level
     board.setAttribute("viewBox", `${-W} ${-W} ${size + 2 * W} ${size + 2 * W}`);
     let g = `<g>${A.box(N, T.EXIT_ROW)}${A.exitArrow(N, T.EXIT_ROW)}</g><g id="blocks">`;
     blocks.forEach((b, k) => {
@@ -166,31 +167,34 @@
     delete store.boards[key];
     save(); updateBars();
     $("board-wrap").classList.add("won");
-    // the red car whooshes out through the gap, and the others give a little hop
+    // the mask whooshes out through the gap with fire in its eyes, the torches flare, and the others give a little hop
     const hero = el(0);
     if (!reduced()) {
-      hero.classList.add("out");
-      requestAnimationFrame(() => { hero.style.transform = `translate(${(N + 0.9) * S}px, ${T.EXIT_ROW * S}px)`; });
+      hero.classList.add("out");   // its eyes light up first, then it slides out
+      setTimeout(() => { if (done) hero.style.transform = `translate(${(N + 0.9) * S}px, ${T.EXIT_ROW * S}px)`; }, 450);
       blocks.forEach((b, k) => { if (k) { const e = el(k); e.style.setProperty("--d", (0.25 + Math.random() * 0.25).toFixed(2) + "s"); e.classList.add("hop"); } });
-      setTimeout(confetti, 380);
+      setTimeout(confetti, 750);
     }
+    $("win-art").innerHTML = A.winArt();
     SND.out();
     const perfect = moves === fewest;
     $("win-moves").textContent = perfect ? `Perfect! You got out in ${moves} moves.` : `You got out in ${moves} moves.`;   // the fewest possible is already shown above the board
     $("win-best").textContent = newBest && prev != null ? "A new best for this level!" : (prev != null ? `Your best here: ${Math.min(prev, moves)} moves` : "");
     const last = store.level[store.diff] >= L[store.diff].length - 1;
     $("win-next").textContent = last ? "Pick a level" : "Next level";
-    say(perfect ? "Out in the fewest moves possible. Lovely!" : `Out of the box! Can you do it in ${fewest}? Tap Restart to try again.`);
-    setTimeout(() => { if (done) { SND.win(0.05); $("win").hidden = false; } }, reduced() ? 200 : 1100);
+    say(perfect ? "Out in the fewest moves possible. Lovely!" : `It got away! Can you do it in ${fewest}? Tap Restart to try again.`);
+    setTimeout(() => { if (done) { SND.win(0.05); $("win").hidden = false; } }, reduced() ? 200 : 1500);
   }
   function confetti() {
     const fx = $("confetti"); fx.innerHTML = "";
-    const cols = [A.colors.hero, ...A.colors.woods, A.colors.star];
+    // leaves and flowers burst out of the gap
+    const cols = [A.colors.leaf, A.colors.flower, A.colors.leaf, A.colors.flame, "#6d9a5f", A.colors.flameCore];
     const ex = ((N * S + W * 2 - 4) / (N * S + 2 * W)) * 100, ey = ((T.EXIT_ROW + 0.5) * S + W) / (N * S + 2 * W) * 100;
     for (let j = 0; j < 14; j++) {
       const s = document.createElement("span");
       s.style.left = ex + "%"; s.style.top = ey + "%";
       s.style.background = cols[j % cols.length];
+      s.className = j % 2 ? "petal" : "leaf";
       s.style.animationDelay = (Math.random() * 0.25).toFixed(2) + "s";
       s.style.setProperty("--dx", (-30 - Math.random() * 150).toFixed(0) + "px");
       s.style.setProperty("--dy", (-60 - Math.random() * 120).toFixed(0) + "px");
@@ -275,7 +279,7 @@
 
   // ---------- how to play and settings ----------
   function howPic() {
-    // a little 4x4 box: the tall block slides down, then the red car drives out
+    // a little 4x4 box: the tall block slides down, then the tiki mask slides out
     const n = 4, size = n * S;
     const blk = (cls, x, y, w, h, kind, seed) => `<g class="${cls}"><g transform="translate(${x} ${y})">${A.block(w, h, kind, seed)}</g></g>`;
     return `<svg viewBox="${-W} ${-W} ${size + 2 * W + 30} ${size + 2 * W}" aria-hidden="true">${A.box(n, 1)}${A.exitArrow(n, 1)}` +

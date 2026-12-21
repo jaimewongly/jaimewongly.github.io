@@ -145,7 +145,12 @@ window.SND = (() => {
   }
 
   // loudness of each Sound Lab sound, matched to the sound it replaced
-  const LAB_LEVEL = { sun: 1.02, moon: 1.23, win: 0.708, clear: 0.97, mistake: 1.76, line: 1.12, tap: 1.8 };
+  const LAB_LEVEL = { sun: 1.02, moon: 1.23, win: 0.708, clear: 0.97, mistake: 1.76, line: 1.12, tap: 1.8, drum: 1.3 };
+  // one tiki drum hit: a skin that drops in pitch, plus a soft thump of air
+  function drum(v, at, f, vol, dur) {
+    v.tone({ at, f, to: f * 0.55, glide: dur * 0.7, dur, vol, type: "sine", attack: 0.002 });
+    v.noise({ at, filter: "lowpass", f: 700, dur: 0.05, vol: vol * 0.45, attack: 0.001 });
+  }
 
   return {
     get on() { return on; },
@@ -154,12 +159,13 @@ window.SND = (() => {
 
     // picking a block up: the house Soft Tick
     pick() { lab(LAB_LEVEL.tap, (v) => v.tone({ f: 900, dur: 0.035, vol: 0.07, type: "triangle", lp: 2600, attack: 0.002 })); },
-    // a block settling into place: a soft wooden knock (lower for a longer slide)
+    // a block settling into place: a soft hollow coconut clack, two halves knocking (lower for a longer slide)
     knock(cells = 1) {
-      const f = 330 - Math.min(cells, 4) * 22;
+      const f = 640 - Math.min(cells, 4) * 40;
       lab(LAB_LEVEL.moon, (v) => {
-        v.noise({ filter: "bandpass", f: 1100, q: 2.2, dur: 0.06, vol: 0.13, attack: 0.002 });
-        v.tone({ f, to: f * 0.8, dur: 0.11, vol: 0.09, type: "sine", lp: 1500, attack: 0.002 });
+        v.noise({ filter: "bandpass", f: 2300, q: 4, dur: 0.025, vol: 0.09, attack: 0.001 });
+        v.tone({ f, to: f * 0.9, dur: 0.07, vol: 0.1, type: "triangle", lp: 2400, attack: 0.001 });
+        v.tone({ at: 0.045, f: f * 1.12, to: f * 1.02, dur: 0.05, vol: 0.055, type: "triangle", lp: 2400, attack: 0.001 });
       });
     },
     // undo, restart: "Puff" from the Sound Lab's house sounds
@@ -173,14 +179,16 @@ window.SND = (() => {
         v.bell({ at: 0.08, f: LN.C6, vol: 0.06, parts: LINST.glock, wet: 0.3 });
       }, t);
     },
-    // the red block whooshing out through the gap: a quick rising run
+    // the mask getting away through the gap: a little tiki drum roll that swells
     out() {
-      lab(LAB_LEVEL.sun, (v) => [LN.C5, LN.E5, LN.G5, LN.C6].forEach((f, i) => v.bell({ at: i * 0.06, f, vol: 0.08, parts: LINST.glock, len: 0.3, wet: 0.25 })));
+      lab(LAB_LEVEL.drum, (v) => { for (let i = 0; i < 9; i++) drum(v, i * 0.065, i % 2 ? 300 : 280, 0.05 + i * 0.012, 0.12); });
     },
-    // the win: "Music-Box Sky", a sweet little music-box melody
+    // the win: a tiki drum pattern, BOOM boom-boom BOOM, with a bright little bongo on top
     win(t = 0) {
-      lab(LAB_LEVEL.win, (v) => [[LN.E6, 0], [LN.D6, 0.15], [LN.C6, 0.3], [LN.G5, 0.45], [LN.C6, 0.65], [LN.E6, 0.8], [LN.G6, 1.0]]
-        .forEach(([f, at]) => v.bell({ at, f, vol: 0.1, parts: LINST.musicBox, wet: 0.35 })), t);
+      lab(LAB_LEVEL.drum, (v) => {
+        [[0, 150, 0.2], [0.3, 170, 0.13], [0.45, 170, 0.13], [0.6, 140, 0.22]].forEach(([at, f, vol]) => drum(v, at, f, vol, 0.32));
+        [[0.15, 360], [0.52, 400], [0.9, 330]].forEach(([at, f]) => drum(v, at, f, 0.07, 0.12));
+      }, t);
     },
   };
 })();

@@ -1,16 +1,16 @@
-/* Toy Box look: a warm playroom page, flat cream panels, warm-brown outlines, honey-wood blocks.
+/* Tiki Getaway look: a tiki lounge page, flat cream panels, warm-brown outlines, coconut and carved-wood blocks.
    Theme colours live in :root (and js/art.js). */
 :root {
   --ink: #5a4636;
   --ink-soft: #85705f;
   --outline: #7a4e32;
   --cream: #fffaf3;
-  --accent: #c98a4b;        /* picked tabs, primary buttons: honey wood, a shade deeper */
-  --accent-shadow: #9c6633;
-  --accent-2: #d65a4d;      /* the red car */
-  --accent-2-shadow: #a8443a;
-  --page: #dfe9d3;
-  --page-dot: #e9f0df;
+  --accent: #b0733f;        /* picked tabs, primary buttons: carved wood */
+  --accent-shadow: #845328;
+  --accent-2: #c9472f;      /* the tiki mask's torch red */
+  --accent-2-shadow: #9e3a2c;
+  --page: #e9d7ad;          /* bamboo tan */
+  --page-dot: #e2cd9d;
   --shadow: #e3cdb4;
 }
 * { box-sizing: border-box; }
@@ -19,9 +19,9 @@ body {
   font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
   color: var(--ink);
   background-color: var(--page);
-  /* sage playroom wallpaper: flat stripes of soft green and paler green */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='8'%3E%3Crect x='22' width='22' height='8' fill='%23e9f0df'/%3E%3C/svg%3E");
-  background-size: 44px 8px;
+  /* tiki wallpaper: torches, hibiscus, palm leaves, bamboo and little lagoon waves on bamboo tan */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22118%22 height=%22118%22%3E%3Cg transform=%22translate(24 50) scale(0.9)%22%3E%3Crect x=%22-2.5%22 width=%225%22 height=%2230%22 rx=%222%22 fill=%22%23d8bc8e%22/%3E%3Cpath d=%22M-2.5 9h5M-2.5 19h5%22 stroke=%22%23c6a676%22 stroke-width=%222%22/%3E%3Cpath d=%22M-7 -6h14l-3 7h-8z%22 fill=%22%23c9a676%22/%3E%3Cpath d=%22M0 -22C-8 -14 -7 -8 0 -6C7 -8 8 -14 0 -22Z%22 fill=%22%23f0b080%22/%3E%3Cpath d=%22M0 -15C-4 -11 -3.5 -8 0 -7C3.5 -8 4 -11 0 -15Z%22 fill=%22%23f3d48e%22/%3E%3C/g%3E%3Cg transform=%22translate(84 24) scale(1)%22%3E%3Cellipse cy=%22-6%22 rx=%225%22 ry=%226.5%22 fill=%22%23eeac8e%22 transform=%22rotate(0)%22/%3E%3Cellipse cy=%22-6%22 rx=%225%22 ry=%226.5%22 fill=%22%23eeac8e%22 transform=%22rotate(72)%22/%3E%3Cellipse cy=%22-6%22 rx=%225%22 ry=%226.5%22 fill=%22%23eeac8e%22 transform=%22rotate(144)%22/%3E%3Cellipse cy=%22-6%22 rx=%225%22 ry=%226.5%22 fill=%22%23eeac8e%22 transform=%22rotate(216)%22/%3E%3Cellipse cy=%22-6%22 rx=%225%22 ry=%226.5%22 fill=%22%23eeac8e%22 transform=%22rotate(288)%22/%3E%3Ccircle r=%222.6%22 fill=%22%23f3d48e%22/%3E%3C/g%3E%3Cg transform=%22translate(46 100) rotate(-20) scale(0.85)%22%3E%3Cpath d=%22M0 0Q14 -10 30 -4%22 fill=%22none%22 stroke=%22%23a3bf92%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M6 -5.0l-3 -10l7 7z%22 fill=%22%23a3bf92%22/%3E%3Cpath d=%22M6 -4.0l1 9l5 -6z%22 fill=%22%23a3bf92%22/%3E%3Cpath d=%22M12 -4.6l-3 -10l7 7z%22 fill=%22%23a3bf92%22/%3E%3Cpath d=%22M12 -3.6l1 9l5 -6z%22 fill=%22%23a3bf92%22/%3E%3Cpath d=%22M18 -4.2l-3 -10l7 7z%22 fill=%22%23a3bf92%22/%3E%3Cpath d=%22M18 -3.2l1 9l5 -6z%22 fill=%22%23a3bf92%22/%3E%3Cpath d=%22M24 -3.8l-3 -10l7 7z%22 fill=%22%23a3bf92%22/%3E%3Cpath d=%22M24 -2.8l1 9l5 -6z%22 fill=%22%23a3bf92%22/%3E%3C/g%3E%3Crect x=%22104%22 y=%2256%22 width=%227%22 height=%2262%22 rx=%223%22 fill=%22%23d9c48f%22/%3E%3Crect x=%22103%22 y=%2270%22 width=%229%22 height=%222.4%22 rx=%221.2%22 fill=%22%23c9b27b%22/%3E%3Crect x=%22103%22 y=%2286%22 width=%229%22 height=%222.4%22 rx=%221.2%22 fill=%22%23c9b27b%22/%3E%3Crect x=%22103%22 y=%22102%22 width=%229%22 height=%222.4%22 rx=%221.2%22 fill=%22%23c9b27b%22/%3E%3Cg transform=%22translate(58 66) scale(0.6)%22%3E%3Cellipse cy=%22-6%22 rx=%225%22 ry=%226.5%22 fill=%22%23e69c86%22 transform=%22rotate(0)%22/%3E%3Cellipse cy=%22-6%22 rx=%225%22 ry=%226.5%22 fill=%22%23e69c86%22 transform=%22rotate(72)%22/%3E%3Cellipse cy=%22-6%22 rx=%225%22 ry=%226.5%22 fill=%22%23e69c86%22 transform=%22rotate(144)%22/%3E%3Cellipse cy=%22-6%22 rx=%225%22 ry=%226.5%22 fill=%22%23e69c86%22 transform=%22rotate(216)%22/%3E%3Cellipse cy=%22-6%22 rx=%225%22 ry=%226.5%22 fill=%22%23e69c86%22 transform=%22rotate(288)%22/%3E%3Ccircle r=%222.6%22 fill=%22%23f3d48e%22/%3E%3C/g%3E%3Cg transform=%22translate(4 96) rotate(-40) scale(0.75)%22%3E%3Cpath d=%22M0 0Q14 -10 30 -4%22 fill=%22none%22 stroke=%22%2394b287%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M6 -5.0l-3 -10l7 7z%22 fill=%22%2394b287%22/%3E%3Cpath d=%22M6 -4.0l1 9l5 -6z%22 fill=%22%2394b287%22/%3E%3Cpath d=%22M12 -4.6l-3 -10l7 7z%22 fill=%22%2394b287%22/%3E%3Cpath d=%22M12 -3.6l1 9l5 -6z%22 fill=%22%2394b287%22/%3E%3Cpath d=%22M18 -4.2l-3 -10l7 7z%22 fill=%22%2394b287%22/%3E%3Cpath d=%22M18 -3.2l1 9l5 -6z%22 fill=%22%2394b287%22/%3E%3Cpath d=%22M24 -3.8l-3 -10l7 7z%22 fill=%22%2394b287%22/%3E%3Cpath d=%22M24 -2.8l1 9l5 -6z%22 fill=%22%2394b287%22/%3E%3C/g%3E%3Cpath d=%22M70 92q4 -4 8 0t8 0t8 0%22 fill=%22none%22 stroke=%22%2395c5be%22 stroke-width=%222.2%22 stroke-linecap=%22round%22/%3E%3Cg transform=%22translate(60 22) rotate(160) scale(0.6)%22%3E%3Cpath d=%22M0 0Q14 -10 30 -4%22 fill=%22none%22 stroke=%22%2394b287%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M6 -5.0l-3 -10l7 7z%22 fill=%22%2394b287%22/%3E%3Cpath d=%22M6 -4.0l1 9l5 -6z%22 fill=%22%2394b287%22/%3E%3Cpath d=%22M12 -4.6l-3 -10l7 7z%22 fill=%22%2394b287%22/%3E%3Cpath d=%22M12 -3.6l1 9l5 -6z%22 fill=%22%2394b287%22/%3E%3Cpath d=%22M18 -4.2l-3 -10l7 7z%22 fill=%22%2394b287%22/%3E%3Cpath d=%22M18 -3.2l1 9l5 -6z%22 fill=%22%2394b287%22/%3E%3Cpath d=%22M24 -3.8l-3 -10l7 7z%22 fill=%22%2394b287%22/%3E%3Cpath d=%22M24 -2.8l1 9l5 -6z%22 fill=%22%2394b287%22/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 118px 118px;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
 }
@@ -47,7 +47,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .nav-btn { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 2.5px solid var(--outline); background: var(--cream);
   box-shadow: 0 3px 0 var(--shadow); display: grid; place-items: center; color: var(--outline); padding: 0; }
 .nav-btn svg { width: 22px; height: 22px; }
-.nav-btn:disabled { opacity: .4; cursor: default; }
+.nav-btn:disabled { color: #c4b19e; border-color: #c4ab93; box-shadow: 0 3px 0 #eadbc8; cursor: default; }
 .nav-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--shadow); }
 .level-pill { flex: 1; max-width: 270px; min-height: 44px; border-radius: 999px; border: 2.5px solid var(--outline); background: var(--cream);
   box-shadow: 0 3px 0 var(--shadow); font-size: 17px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
@@ -71,11 +71,19 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 #board .blk.out { transition: transform .55s cubic-bezier(.5,0,.6,1); }
 #board .blk .lift { transition: transform .12s ease; }
 .won #board .blk { cursor: default; }
-/* a little life: the red car's headlights blink now and then, and it gives a tiny engine shiver */
-#board .hero-lights { animation: lights-blink 5s ease-in-out infinite; }
-#board .hero:not(.drag):not(.out) .car { transform-box: fill-box; transform-origin: 50% 50%; animation: car-idle 5s ease-in-out infinite; }
-@keyframes lights-blink { 0%, 80%, 86%, 100% { opacity: 1; } 83% { opacity: .15; } }
-@keyframes car-idle { 0%, 86%, 100% { transform: translate(0, 0); } 88% { transform: translate(.8px, -.6px); } 90% { transform: translate(-.8px, .4px); } 92% { transform: translate(.6px, -.4px); } 94% { transform: translate(0, 0); } }
+/* a little life: the mask gives a fierce little shudder now and then, and the torches flicker */
+#board .hero:not(.drag):not(.out) .lift { animation: mask-idle 5s ease-in-out infinite; }
+@keyframes mask-idle { 0%, 86%, 100% { transform: translate(0, 0); } 88% { transform: translate(.8px, -.6px); } 90% { transform: translate(-.8px, .4px); } 92% { transform: translate(.6px, -.4px); } 94% { transform: translate(0, 0); } }
+.flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker 1.3s ease-in-out infinite; }
+.torch:nth-of-type(2n) .flame { animation-delay: -.6s; }
+@keyframes flicker { 0%, 100% { scale: 1 1; } 30% { scale: .94 1.06; } 60% { scale: 1.05 .95; } }
+/* the getaway: fire flickers in the mask's eyes and the torches flare up */
+.eye-fire { opacity: 0; transition: opacity .2s; }
+.eye-fire.lit, .won #board .eye-fire { opacity: 1; }
+.eye-fire path { transform-box: fill-box; transform-origin: 50% 100%; }
+.eye-fire.lit path, .won #board .eye-fire path { animation: flicker .5s ease-in-out infinite; }
+.won #board .flame { animation: flare .5s ease-out 3; }
+@keyframes flare { 0%, 100% { scale: 1 1; } 50% { scale: 1.35 1.7; } }
 #board .exit-arrow { animation: nudge 1.6s ease-in-out infinite; }
 @keyframes nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
 #board .hint-ring { animation: hint-pulse .9s ease-in-out 4; }
@@ -85,10 +93,11 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 #board .blk.hop .lift { animation: hop .5s ease-out var(--d, 0s) both; }
 @keyframes hop { 0%, 100% { transform: translate(0, 0); } 40% { transform: translate(0, -7px); } }
 
-/* little blocks that pop up when the red car gets out */
+/* leaves and flower petals that burst out when the mask gets away */
 .confetti { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
-.confetti span { position: absolute; top: 40%; width: 16px; height: 11px; border-radius: 3px; border: 2px solid var(--outline);
+.confetti span { position: absolute; top: 40%; width: 18px; height: 10px; border-radius: 1px 12px; border: 2px solid var(--outline);
   animation: pop-up 1.6s cubic-bezier(.2,.7,.4,1) both; }
+.confetti span.petal { width: 12px; height: 12px; border-radius: 50% 50% 50% 0; }
 @keyframes pop-up { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 12% { opacity: 1; }
   60% { transform: translate(var(--dx, 0), var(--dy, -120px)) rotate(var(--rot, 90deg)); opacity: 1; }
   100% { transform: translate(var(--dx, 0), calc(var(--dy, -120px) + 60px)) rotate(var(--rot, 90deg)); opacity: 0; } }
@@ -98,10 +107,10 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .btn { border: 2.5px solid var(--outline); min-height: 44px; padding: 0 16px; border-radius: 999px; font-size: 16.5px; font-weight: 500;
   background: var(--cream); color: var(--ink); box-shadow: 0 3px 0 var(--shadow); display: inline-flex; align-items: center; gap: 6px; }
 .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent-shadow); box-shadow: 0 3px 0 var(--accent-shadow); }
-.btn:disabled { opacity: .45; cursor: default; }
+.btn:disabled { color: #b9a796; border-color: #c4ab93; box-shadow: 0 3px 0 #eadbc8; cursor: default; }   /* solid, so the wallpaper never shows through */
 .btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--shadow); }
 .btn[hidden] { display: none; }
-.hint { margin: 10px auto 0; color: var(--ink-soft); font-size: 15px; text-align: center; max-width: 380px; min-height: 2.6em; line-height: 1.3; }
+.hint { padding: 5px 12px; border-radius: 14px; background: rgba(255, 250, 243, .88); margin: 10px auto 0; color: var(--ink-soft); font-size: 15px; text-align: center; max-width: 380px; min-height: 2.6em; line-height: 1.3; }
 
 /* ---------- win card ---------- */
 .win { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgba(90,70,54,.22); }
@@ -109,8 +118,13 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .win-card { width: min(100%, 340px); background: var(--cream); border: 3px solid var(--outline); border-radius: 22px; box-shadow: 0 6px 0 var(--shadow);
   padding: 18px 18px 16px; text-align: center; animation: pop-in .35s ease-out; }
 @keyframes pop-in { 0% { transform: scale(.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-.win-art svg { width: 130px; height: 76px; overflow: visible; }
+.win-art svg { width: 204px; height: 96px; overflow: visible; }
 .win-art .win-hop { animation: win-hop 1.4s ease-in-out infinite; transform-box: fill-box; }
+.win-art .win-flare .flame { animation: win-flare 1s ease-in-out infinite; }
+@keyframes win-flare { 0%, 100% { scale: 1 1; } 50% { scale: 1.1 1.22; } }
+.win-art .win-flare.b .flame { animation-delay: -.5s; }
+.win-art .win-burst { transform-box: fill-box; transform-origin: 0% 50%; animation: burst .6s ease-out both; }
+@keyframes burst { 0% { scale: .3; opacity: 0; } 100% { scale: 1; opacity: 1; } }
 @keyframes win-hop { 0%, 100% { translate: 0 0; } 45% { translate: 3px -6px; } }
 .win-card h2 { margin: 4px 0 6px; color: var(--accent-2); font-weight: 600; font-size: 25px; }
 .win-card p { margin: 4px 0; font-size: 17px; }
