@@ -20,6 +20,7 @@ portfolio-src/, a tint and the portfolio file name; the whole source picture is 
 
 Adding a game: take one 1200x720 capture into raw/<id>.jpg, add a SUBJECT, COLOR and NAMES line, run both commands.
 """
+import math
 import shutil
 import sys
 from pathlib import Path
@@ -124,8 +125,19 @@ MASCOT = {"carrot-patch": "carrot-patch-bunny.png", "big-top-meadow": "big-top-m
           "cookie-rush": "cookie-rush-cubby.png", "cozy-kitchen": "cozy-kitchen-pepper.png", "chess-pals": "chess-pals-daisy.png",
           "tile-garden": "tile-garden-hazel.png", "spider-solitaire": "spider-solitaire-lacey.png", "flying-pig-racers": "flying-pig-racers-rosie.png"}
 # mascot art is rendered from each game's own drawing code (transparent PNG, cropped to the character)
+# each mascot's head: (top of the skull, under any hat or ears; the chin) as shares of the art's height, and the face's centre across;
+# round all-in-one characters (Lacey, the teapot, Rosie the pig, Pom) count their whole round body-head.
+# Every mascot is sized so its head is the same height on every tile, its head top at the same spot (Jaime, 2026-12-21)
+HEAD = {"big-top-meadow-bear.png": (0.27, 0.63, 0.45), "carrot-patch-bunny.png": (0.33, 0.65, 0.53), "chess-pals-daisy.png": (0.33, 0.66, 0.45),
+        "cookie-rush-cubby.png": (0.19, 0.60, 0.42), "cozy-kitchen-pepper.png": (0.15, 0.57, 0.42), "flying-pig-racers-rosie.png": (0.10, 0.62, 0.56),
+        "parcel-post-mabel.png": (0.24, 0.62, 0.46), "snowfall-stars-pom.png": (0.10, 0.52, 0.47), "sock-drawer-tumble.png": (0.07, 0.58, 0.40),
+        "spider-solitaire-lacey.png": (0.08, 0.75, 0.50), "teacup-cryptics-rosie.png": (0.35, 0.90, 0.48), "tile-garden-hazel.png": (0.20, 0.66, 0.56),
+        "yarn-paws-mochi.png": (0.12, 0.60, 0.47)}
 SCREEN_H = 0.86              # screen height as a share of the card height
 SCREEN_W = 0.90              # ...and the most width it may take
+HEAD_H = 0.28                # every peeking mascot's head height, as a share of the card height
+HEAD_Y = 0.52                # ...and where its head top sits
+FACE_OUT = 0.50              # its face centre sits this many head-heights left of the board
 
 
 def hexrgb(h):
@@ -153,12 +165,13 @@ def framed(src, box, color, W, H, mascot=None):
     pad = 10
     sub = src.crop((max(0, x0 - pad), max(0, y0 - pad), min(src.width, x1 + pad), min(src.height, y1 + pad)))
     mas, maxw = None, w * SCREEN_W
-    if mascot:      # sized first: 62% of the card height, no wider than 55% of it
+    if mascot:      # sized first, by its head: every mascot's head is HEAD_H of the card height
         mas = Image.open(HERE / "art" / mascot).convert("RGBA")
         mas = mas.crop(mas.getbbox())
-        mh = round(min(h * 0.62, h * 0.55 * mas.height / mas.width))
+        ht, hb, hx = HEAD[mascot]
+        mh = round(h * HEAD_H / (hb - ht))
         mas = mas.resize((round(mas.width * mh / mas.height), mh), Image.LANCZOS)
-        maxw = min(maxw, w - 1.1 * mas.width)                 # a wide board leaves the mascot room to peek
+        maxw = min(maxw, w - 2 * (FACE_OUT + 0.65) * h * HEAD_H)   # room left of the board for the whole face
     k = min(h * SCREEN_H / sub.height, maxw / sub.width)
     sub = sub.resize((round(sub.width * k), round(sub.height * k)), Image.LANCZOS)
     r, ow, sh = round(0.044 * h), max(2 * S, round(0.011 * h)), round(0.019 * h)
@@ -167,9 +180,12 @@ def framed(src, box, color, W, H, mascot=None):
 
     if mas:         # peeks out from behind the board's lower-left corner, leaning out, body running off the bottom
         mas = mas.rotate(9, resample=Image.BICUBIC, expand=True)
-        vis = 0.70 if mas.width < mh * 0.95 else 0.64            # share of the mascot left of the board's edge
-        mx = max(round(px - mas.width * vis), round(-mas.width * 0.06))
-        card.paste(mas, (mx, h - round(mas.height * 0.84)), mas)
+        mx = round(px - FACE_OUT * h * HEAD_H - hx * mas.width)  # every face peeks the same way out past the board's edge
+        mx = max(mx, round(0.7 * h * HEAD_H - hx * mas.width))   # ...but never runs off the card's left edge (Lacey's wide face)
+        top = mas.height / 2 + (ht * mh - mh / 2) * math.cos(math.radians(9))     # the head's top, in the turned art
+        my = round(h * HEAD_Y - top)
+        my = max(my, h - round(mas.height * 0.97))                # short all-in-one characters still run off the bottom
+        card.paste(mas, (mx, my), mas)
 
     d.rounded_rectangle((px, py + sh, px + sub.width, py + sub.height + sh), r, fill=INK)     # flat shadow
     mask = Image.new("L", sub.size, 0)
