@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#dff3f8">
+  <title>Bath Time · a toy-finding logic puzzle</title>
+  <meta name="description" content="Bath Time: a cozy logic puzzle. Rubber ducks and toy boats are hiding under the bubbles. Use the numbers to find every toy. Every puzzle has exactly one answer.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Bath Time · a toy-finding logic puzzle">
+  <meta property="og:description" content="Rubber ducks and toy boats are hiding under the bubbles. Use the numbers to find every toy.">
+  <meta property="og:url" content="https://jaimewongly.github.io/bath-time/">
+  <meta name="twitter:card" content="summary">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/house-frame.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=20261221b">
+</head>
+<body>
+  <div class="bath-bubbles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="app">
+    <header class="hf">
+      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="help-btn" aria-label="How to play">?</button></div>
+      <h1 class="hf-plate"><span class="hf-name" id="game-name"></span><span class="hf-tag" id="game-tag"></span><span class="hf-orn" id="orn" aria-hidden="true"></span></h1>
+      <div class="hf-side hf-r"><button class="hf-btn" id="settings-btn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
+    </header>
+
+    <div class="pm-modes" id="modes" role="radiogroup" aria-label="How do you want to play?"></div>
+    <div class="optrow"><span class="lb" id="size-lbl">Size</span><nav class="tabs" id="sizes" aria-labelledby="size-lbl"></nav></div>
+    <div class="optrow"><span class="lb" id="diff-lbl">Difficulty</span><nav class="tabs small" id="diffs" aria-labelledby="diff-lbl"></nav></div>
+    <div class="daily-row" id="daily-row" hidden><i data-hi="daily"></i> <span id="daily-info"></span></div>
+
+    <div class="status">
+      <div class="pill" title="Time"><span class="lbl"><i data-hi="timer"></i></span><b id="time">0:00</b></div>
+      <div class="pill" id="best-pill"><span class="lbl">best</span><b id="best">–</b></div>
+    </div>
+
+    <div class="fleet" id="fleet" aria-label="Toys to find"></div>
+
+    <main class="board-wrap" id="board-wrap">
+      <div class="board" id="board" role="grid" aria-label="The bath"></div>
+    </main>
+
+    <div class="controls">
+      <button class="btn" id="undo-btn"><i data-hi="undo"></i> Undo</button>
+      <button class="btn" id="hint-btn"><i data-hi="hint"></i> Hint</button>
+      <button class="btn" id="restart-btn">Restart</button>
+      <button class="btn" id="new-btn">New puzzle</button>
+    </div>
+    <p class="hint" id="hint" aria-live="polite"></p>
+  </div>
+
+  <div class="ribbon" id="ribbon" aria-live="polite">
+    <div class="r-art" id="r-art" aria-hidden="true"></div>
+    <div class="r-text">
+      <div class="r-title">All found!</div>
+      <div class="r-sub" id="r-sub"></div>
+    </div>
+    <div class="r-btns">
+      <button class="btn" id="admire-btn">Admire it</button>
+      <button class="btn primary" id="next-btn">Next puzzle</button>
+    </div>
+  </div>
+
+  <dialog id="help" class="sheet">
+    <h2>How to play</h2>
+    <p>Rubber ducks and toy boats are hiding under the bubbles. Find them all!</p>
+    <ul class="rules">
+      <li><span class="rule-art" id="rule-1"></span><span>The <b>numbers</b> say how many toy squares are in each row and column.</span></li>
+      <li><span class="rule-art" id="rule-2"></span><span>Ducks fill one square. Boats are <b>straight lines</b> of two to four squares.</span></li>
+      <li><span class="rule-art" id="rule-3"></span><span>Toys <b>never touch</b>, not even at a corner.</span></li>
+    </ul>
+    <p>The list above the bath shows every toy you need to find. Some squares start filled in to help you. Every puzzle has exactly one answer.</p>
+    <p class="small-print">Tap a square to cycle: toy, bubbles, empty. Right-click goes back. Drag to fill several squares at once. Tap a number when its row or column has all its toys to fill the rest with bubbles. On a keyboard: arrows move, <kbd>T</kbd> toy, <kbd>B</kbd> bubbles, <kbd>Space</kbd> cycles, <kbd>Backspace</kbd> clears, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes.</p>
+    <form method="dialog"><button class="btn primary">Let's play</button></form>
+  </dialog>
+
+  <dialog id="settings" class="sheet">
+    <h2>Settings</h2>
+    <label class="toggle"><input type="checkbox" id="opt-sound"> <span>Sound<small>Soft little sounds as you play.</small></span></label>
+    <label class="toggle"><input type="checkbox" id="opt-mistakes"> <span>Show rule breaks<small>Toys that touch, and rows or columns with too many toys, turn pink.</small></span></label>
+    <form method="dialog"><button class="btn primary">Done</button></form>
+  </dialog>
+
+  <script src="js/house-kit.js?v=1"></script>
+  <script src="js/house-icons.js?v=2"></script>
+  <script src="js/theme.js?v=20261221b"></script>
+  <script src="js/sound.js?v=20261221b"></script>
+  <script src="js/engine.js?v=20261221b"></script>
+  <script src="js/game.js?v=20261221b"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>
