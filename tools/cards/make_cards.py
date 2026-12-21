@@ -32,10 +32,10 @@ INK = (122, 78, 50)          # house outline #7a4e32
 SUBJECT = {
     "sock-drawer":           (106, 66, 704, 712),    # Day 6 mid-play: four pairs, a few dots, the clothesline above (no full answer)
     "cozy-kitchen":          (368, 0, 832, 720),    # home screen at 2x, fresh save: the centre panel (Pepper peeks beside it; house eyes 2026-12-20)
-    "fish-tanks":            (372, 134, 832, 590),
+    "fish-tanks":            (374, 168, 834, 628),    # Easy puzzle 1 with three tanks part-filled (refreshed 2026-12-21)
     "little-lagoons":        (334, 64, 868, 604),
     "double-bubble":         (293, 52, 908, 668),    # early fish board, tiers 2-128 only (no spoilers), fins-and-frosting 53f5972
-    "noon-and-moon":         (446, 312, 754, 620),    # 8x8 Medium, puzzle 1 fresh: suns with the house eyes (2026-12-20)
+    "noon-and-moon":         (446, 312, 754, 620),    # 6x6 Easy after eight hints (refreshed 2026-12-21)
     "little-constellations": (372, 217, 828, 673),
     "patchwork-sums":        (140, 66, 740, 668),
     "picross":               (290, 66, 910, 632),
@@ -47,11 +47,11 @@ SUBJECT = {
     "fours-company":         (294, 160, 906, 528),
     "moss-and-pip":          (234, 60, 966, 634),
     "music-shrine":          (284, 74, 902, 680),
-    "lantern-festival":      (408, 303, 792, 687),
+    "lantern-festival":      (424, 322, 776, 674),    # 7x7 Easy with lanterns lit after four hints (refreshed 2026-12-21)
     "big-top-meadow":        (428, 192, 772, 524),
     "lets-go-fishing-remake": (24, 150, 744, 490),    # Sheba in the boat, rod up, fish shadows (house eyes, 2026-12-20)
     "flying-pig-racers":     (232, 54, 968, 592),    # 760x720 capture of ?shot&round=5&steps=40, centred: mid-race, rainbow trail
-    "snowfall-stars":        (380, 168, 824, 612),    # 8x8 Medium mid-play, 4 of 8 Puffy stars, corner frost (2026-12-20 polish)
+    "snowfall-stars":        (420, 356, 796, 714),    # 8x8 Medium with three stars placed (refreshed 2026-12-21)
     "yarn-paws":             (522, 128, 1120, 720),    # 6x6 Medium Endless, fresh: kittens with the house eyes (2026-12-20)
     "teacup-cryptics":       (102, 118, 674, 610),   # puzzle 3 just started: clue bar + grid, three scattered letters, no whole answer (Rosie era)
     "spider-solitaire":      (796, 170, 1090, 412),   # three columns close up, card tops showing: 6, a crowned J Suit Buddy and the smiling A (square tile, 2026-12-21)
@@ -65,13 +65,13 @@ SUBJECT = {
     "cake-stacks":           (460, 284, 740, 570),    # Cake Stacks café look, after hints (2026-12-21 graduation)
     "masyu":                 (420, 298, 780, 658),    # Breezy Blimp: hot-air balloon wallpaper, part of the flight path from hints (2026-12-21 graduation)
     "slitherlink":           (460, 325, 745, 610),    # Choo-Choo Circuit: mountain scene, partial track from hints (2026-12-21 graduation)
-    "crossroads":            (400, 180, 800, 580),    # Beep Beep Crossing: the crossing at n=120 (2026-12-21 graduation)
+    "crossroads":            (400, 180, 800, 580),    # Beep Beep Crossing: a busy moment at n=300 (refreshed 2026-12-21)
     "galaxies":              (450, 308, 750, 608),    # Many Monsters: 5x5 after hints (2026-12-21 graduation)
     "balance":               (456, 262, 744, 532),    # Wobble Rock island look: stone heads in the teal sea, plank and dome on top (2026-12-21)
     "toy-box":               (433, 263, 767, 594),    # Tiki Getaway: torch-lit dusk look, Level 1 Easy after one move (2026-12-21)
     "cookie-box":            (590, 205, 1050, 466),   # the cookie box and tray, one hint in (2026-12-21)
     "circuit-trace":         (630, 180, 1010, 650),   # the green board with net labels, two hints in (retaken 2026-12-21 from 7eed6f0)
-    "hamster-tubes":         (416, 246, 784, 614),    # Level 1 after three hints; remake when the hamsters are redrawn (2026-12-21)
+    "hamster-tubes":         (414, 252, 788, 626),    # Level 1 after eight hints, seeds wallpaper and new hamsters (refreshed 2026-12-21)
 }
 COLOR = {  # each game's tile colour in arcade/js/games.js
     "sock-drawer": "#e6d2f3",
