@@ -1,0 +1,498 @@
+// Cake Stacks: a Skyscrapers logic puzzle. Board, number pad, notes, hints, saving and the win.
+(() => {
+  "use strict";
+  const ST = window.Stacks, ART = window.ART, HI = window.HOUSE_ICONS;
+  const SIZES = [4, 5, 6], DIFFS = ["easy", "medium", "hard"];
+  const DIFF_NAME = { easy: "Easy", medium: "Medium", hard: "Hard" };
+  const LEVELS = 50;                       // numbered orders for each size and difficulty
+  const KEY = "cakestacks:v1";
+  const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = id => document.getElementById(id);
+  document.title = `${ART.NAME} · ${ART.TAG}`;
+  $("game-name").textContent = ART.NAME;
+  $("game-tag").textContent = ART.TAG;
+
+  // ---------- saved state ----------
+  const blank = () => ({ cur: { n: 4, diff: "easy" }, mode: "levels", games: {}, best: {}, solved: {}, endless: {}, daily: {}, opts: { mistakes: true, sound: true }, seenHelp: false });
+  let S;
+  try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = blank(); }
+  if (!["levels", "daily", "endless"].includes(S.mode)) S.mode = "levels";
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode: play on without saving */ } };
+  SND.set(S.opts.sound);
+  ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => SND.unlock(), { once: true, capture: true }));
+
+  const key = (n, d) => n + "-" + d;
+  const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  const hash = str => { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const gk = () => S.mode === "daily" ? `daily-${today()}-${key(n, diff)}` : S.mode === "endless" ? `endless-${key(n, diff)}` : key(n, diff);
+  const bestKey = () => (S.mode === "levels" ? "" : S.mode + "-") + key(n, diff);
+
+  // ---------- making puzzles (in a worker when the browser has one) ----------
+  let worker = null, jobId = 0;
+  const waiting = {};
+  try { worker = new Worker("js/worker.js?v=20261221b"); worker.onmessage = e => { const f = waiting[e.data.id]; delete waiting[e.data.id]; if (f) f(e.data.puz); }; worker.onerror = () => { worker = null; }; } catch { worker = null; }
+  function make(nn, dd, seed) {
+    return new Promise(res => {
+      if (worker) { const id = ++jobId; waiting[id] = res; worker.postMessage({ id, n: nn, diff: dd, seed }); }
+      else setTimeout(() => res(ST.generate(nn, dd, seed)), 30);
+    });
+  }
+
+  // ---------- the current game ----------
+  let n = 4, diff = "easy", idx = 0, seed = 0, puz = null, grid = [], notes = [], hist = [], elapsed = 0, done = false, hints = 0;
+  let pick = -1, notesMode = false, celebrating = false, loadTicket = 0;
+  let cells = [], clueEls = [];
+
+  async function loadGame(nn, dd, fresh) {
+    n = nn; diff = dd; S.cur = { n, diff };
+    const ticket = ++loadTicket;
+    const saved = S.games[gk()];
+    hideRibbon();
+    if (!fresh && saved && !saved.done && saved.puz && saved.puz.n === n) {
+      ({ idx, seed, puz } = saved); grid = saved.grid.slice(); notes = saved.notes.slice(); hist = saved.hist || []; elapsed = saved.time || 0; hints = saved.hints || 0; done = false;
+    } else {
+      if (S.mode === "levels") { idx = typeof fresh === "number" ? fresh : nextUnsolved(saved && saved.done ? saved.idx : -1); seed = hash(`cake-${n}-${diff}-${idx}`); }
+      else if (S.mode === "daily") { idx = 0; seed = hash(`daily-${today()}-${n}-${diff}`); }
+      else { idx = 0; seed = (Math.random() * 4294967296) >>> 0; }
+      // a solved daily stays solved for the day: show it finished
+      if (S.mode === "daily" && saved && saved.done && !fresh) { ({ puz } = saved); grid = saved.grid.slice(); notes = grid.map(() => 0); hist = []; elapsed = saved.time; hints = saved.hints || 0; done = true; }
+      else {
+        $("board-wrap").classList.add("busy");
+        const p = await make(n, diff, seed);
+        if (ticket !== loadTicket) return;           // they picked something else while it baked
+        $("board-wrap").classList.remove("busy");
+        puz = p; grid = puz.givens.slice(); notes = grid.map(() => 0); hist = []; elapsed = 0; hints = 0; done = false;
+      }
+    }
+    pick = -1; celebrating = false;
+    persist();
+    buildBoard();
+    renderAll();
+    renderChrome();
+    startTimer();
+    if (done) { $("board").classList.add("won"); setHint("Today's cakes are all served. Come back tomorrow for a new one, or try Orders or Endless.", true); }
+    else setHint(TIPS[0]);
+  }
+
+  function nextUnsolved(after) {
+    const solved = new Set(S.solved[key(n, diff)] || []);
+    for (let s = 1; s <= LEVELS; s++) { const i = (after + s + LEVELS) % LEVELS; if (!solved.has(i)) return i; }
+    return (after + 1 + LEVELS) % LEVELS;
+  }
+
+  function persist() {
+    if (!puz) return;
+    S.games[gk()] = { idx, seed, puz, grid, notes, hist: hist.slice(-200), time: Math.round(elapsed), hints, done };
+    // keep only today's daily games
+    for (const k of Object.keys(S.games)) if (k.startsWith("daily-") && !k.startsWith(`daily-${today()}`)) delete S.games[k];
+    save();
+  }
+
+  // ---------- timer ----------
+  let timerId = 0, tickStart = 0;
+  function startTimer() { clearInterval(timerId); tickStart = performance.now(); timerId = setInterval(tick, 250); showTime(); }
+  function tick() {
+    if (done || document.hidden || !puz) { tickStart = performance.now(); return; }
+    const now = performance.now(); elapsed += now - tickStart; tickStart = now; showTime();
+  }
+  const fmt = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = s % 60;
+    return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(ss).padStart(2, "0"); };
+  function showTime() { $("time").textContent = fmt(elapsed); }
+  document.addEventListener("visibilitychange", () => { tickStart = performance.now(); if (document.hidden) persist(); });
+  window.addEventListener("pagehide", persist);
+  setInterval(() => { if (!done && puz) persist(); }, 5000);
+
+  // ---------- board ----------
+  // The board is an (n+2) x (n+2) grid: customers in the outer ring, cakes inside.
+  function buildBoard() {
+    const b = $("board");
+    b.className = "board";
+    b.style.gridTemplateColumns = `var(--clue) repeat(${n}, var(--cell)) var(--clue)`;
+    b.style.gridTemplateRows = `var(--clue) repeat(${n}, var(--cell)) var(--clue)`;
+    b.innerHTML = `<div class="counter" aria-hidden="true"></div>`;
+    cells = []; clueEls = new Array(4 * n); clueCache.length = 0;
+    const SIDES = ["top", "right", "bottom", "left"];
+    for (let R = 0; R < n + 2; R++) for (let C = 0; C < n + 2; C++) {
+      const inner = R > 0 && R <= n && C > 0 && C <= n;
+      let el;
+      if (inner) {
+        const i = (R - 1) * n + (C - 1);
+        el = document.createElement("button");
+        el.className = "cell"; el.dataset.i = i; el.tabIndex = -1;
+        el.setAttribute("role", "gridcell");
+        cells[i] = el;
+      } else {
+        el = document.createElement("div");
+        let k = -1;
+        if (R === 0 && C > 0 && C <= n) k = C - 1;
+        else if (C === n + 1 && R > 0 && R <= n) k = n + R - 1;
+        else if (R === n + 1 && C > 0 && C <= n) k = 2 * n + C - 1;
+        else if (C === 0 && R > 0 && R <= n) k = 3 * n + R - 1;
+        el.className = "clue" + (k >= 0 ? " " + SIDES[Math.floor(k / n)] : "");
+        if (k >= 0) { clueEls[k] = el; el.dataset.k = k; }
+      }
+      el.style.gridArea = `${R + 1} / ${C + 1}`;
+      b.appendChild(el);
+    }
+    cells[0].tabIndex = 0;
+    buildPad();
+    fitBoard();
+  }
+
+  function fitBoard() {
+    if (!cells.length) return;
+    const wrap = $("board-wrap");
+    const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--gap")) || 3;
+    const w = wrap.clientWidth - 8, h = wrap.clientHeight - 10;
+    const CL = 0.74;                                   // a customer's bubble is 3/4 of a square
+    const chrome = (n + 1) * gap + 8;
+    const cell = Math.floor(Math.max(26, Math.min(76, (Math.min(w, h) - chrome) / (n + 2 * CL))));
+    document.documentElement.style.setProperty("--cell", cell + "px");
+    document.documentElement.style.setProperty("--clue", Math.round(cell * CL) + "px");
+  }
+  window.addEventListener("resize", fitBoard);
+  window.addEventListener("load", fitBoard);
+  if (document.fonts) document.fonts.ready.then(fitBoard);
+
+  // which cakes clash: the same height twice in a row or column
+  function clashes() {
+    const bad = new Set();
+    for (let a = 0; a < n; a++) for (let b1 = 0; b1 < n; b1++) for (let b2 = b1 + 1; b2 < n; b2++) {
+      const r1 = a * n + b1, r2 = a * n + b2, c1 = b1 * n + a, c2 = b2 * n + a;
+      if (grid[r1] && grid[r1] === grid[r2]) { bad.add(r1); bad.add(r2); }
+      if (grid[c1] && grid[c1] === grid[c2]) { bad.add(c1); bad.add(c2); }
+    }
+    return bad;
+  }
+  // a customer's mood: "happy" when their full line shows the right number, "worried" when it can't
+  function mood(k) {
+    const want = puz.clues[k];
+    if (!want) return "";
+    const line = ST.clueLine(n, k).map(i => grid[i]);
+    if (line.every(v => v)) return ST.seen(line) === want ? "happy" : (S.opts.mistakes ? "worried" : "");
+    if (!S.opts.mistakes) return "";
+    // counting the cakes from the front up to the first gap: already too many, or the tallest
+    // cake is in place and hides the rest, so the count can't change any more
+    let m = 0, s = 0;
+    for (const v of line) { if (!v) break; if (v > m) { m = v; s++; } }
+    // a customer who sees just 1 must be looking straight at the tallest cake
+    return s > want || (m === n && s !== want) || (want === 1 && line[0] && line[0] !== n) ? "worried" : "";
+  }
+
+  const clueCache = [];
+  function renderAll() {
+    const bad = S.opts.mistakes ? clashes() : new Set();
+    const pr = pick >= 0 ? Math.floor(pick / n) : -1, pc = pick >= 0 ? pick % n : -1, pv = pick >= 0 ? grid[pick] : 0;
+    for (let i = 0; i < n * n; i++) {
+      const c = cells[i], v = grid[i], given = !!puz.givens[i];
+      const sig = v + ":" + notes[i] + ":" + n;
+      if (c.dataset.sig !== sig) {
+        if (v) c.innerHTML = ART.cake(v, n) + `<span class="num">${v}</span>`;
+        else if (notes[i]) {
+          let h = `<span class="notes${n === 4 ? " n4" : ""}">`;
+          for (let d = 1; d <= n; d++) h += `<span>${notes[i] & (1 << d) ? d : ""}</span>`;
+          c.innerHTML = h + "</span>";
+        } else c.innerHTML = "";
+        c.dataset.sig = sig;
+      }
+      const r = Math.floor(i / n), col = i % n;
+      c.classList.toggle("given", given);
+      c.classList.toggle("pick", i === pick);
+      c.classList.toggle("line", i !== pick && (r === pr || col === pc));
+      c.classList.toggle("same", i !== pick && !!pv && v === pv);
+      c.classList.toggle("err", bad.has(i));
+      c.setAttribute("aria-label", `Row ${r + 1}, column ${col + 1}: ${v ? `cake ${v} tall` : "empty"}${given ? ", already on the counter" : ""}${bad.has(i) ? ", same size as another in its line" : ""}`);
+    }
+    for (let k = 0; k < 4 * n; k++) {
+      const el = clueEls[k], want = puz.clues[k];
+      const m = done ? (want ? "happy" : "") : mood(k);
+      const sig = want + m;
+      if (clueCache[k] !== sig) {
+        if (want && clueCache[k] !== undefined && m === "happy" && !celebrating && !reduced()) { el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
+        el.innerHTML = want ? ART.clue(want, Math.floor(k / n), m) : "";
+        el.setAttribute("aria-label", want ? `Customer sees ${want}${m === "happy" ? ", happy" : m === "worried" ? ", their line is not right" : ""}` : "");
+        clueCache[k] = sig;
+      }
+    }
+    renderPad();
+    $("undo-btn").disabled = !hist.length || done;
+    $("hint-btn").disabled = done;
+    $("restart-btn").disabled = done || grid.every((v, i) => v === puz.givens[i]) && notes.every(x => !x);
+  }
+
+  // ---------- number pad ----------
+  function buildPad() {
+    let h = "";
+    for (let d = 1; d <= n; d++) h += `<button class="key" data-d="${d}" aria-label="Cake ${d} tall">${ART.cake(d, n)}<span class="k">${d}</span></button>`;
+    h += `<button class="key tool" id="notes-key" aria-pressed="false" aria-label="Notes">${HI.svg("pencil")}<span class="k">Notes</span></button>`;
+    h += `<button class="key tool" data-d="0" aria-label="Clear the square">${HI.svg("close")}<span class="k">Clear</span></button>`;
+    $("pad").innerHTML = h;
+  }
+  function renderPad() {
+    const count = new Array(n + 1).fill(0);
+    grid.forEach(v => { if (v) count[v]++; });
+    $("pad").querySelectorAll(".key[data-d]").forEach(k => {
+      const d = +k.dataset.d;
+      if (!d) return;
+      k.classList.toggle("done", count[d] === n && !clashes().size);
+      k.classList.toggle("cur", pick >= 0 && grid[pick] === d);
+    });
+    const nk = $("notes-key");
+    nk.classList.toggle("on", notesMode); nk.setAttribute("aria-pressed", notesMode);
+    $("pad").classList.toggle("notes-on", notesMode);
+  }
+
+  // ---------- moves ----------
+  const snap = () => [grid.slice(), notes.slice()];
+  function enter(d) {
+    if (done || celebrating || !puz) return;
+    if (pick < 0) { setHint("Tap a square on the counter first, then pick a cake.", true); return; }
+    if (puz.givens[pick]) { nudge(cells[pick]); setHint("That cake was already on the counter, so it stays.", true); return; }
+    const i = pick;
+    if (notesMode && d) {
+      if (grid[i]) { nudge(cells[i]); return; }
+      hist.push(snap());
+      notes[i] ^= 1 << d;
+      SND.pencil();
+    } else {
+      const v = d && grid[i] === d ? 0 : d;          // the same size again takes it off
+      if (v === grid[i] && !notes[i]) return;
+      hist.push(snap());
+      const before = clashes().size, happyBefore = happyCount();
+      grid[i] = v; if (v) notes[i] = 0; else if (!d) notes[i] = 0;
+      if (v) {
+        // tidy notes: that size can't go anywhere else in this row or column
+        const r = Math.floor(i / n), c = i % n;
+        for (let t = 0; t < n; t++) { notes[r * n + t] &= ~(1 << v); notes[t * n + c] &= ~(1 << v); }
+        SND.place(v);
+        if (!reduced()) { const el = cells[i]; el.classList.remove("placed"); void el.offsetWidth; el.classList.add("placed"); }
+      } else SND.erase();
+      renderAll();
+      if (S.opts.mistakes && clashes().size > before) { SND.boop(); setHint("Two cakes the same size in one line. Each row and column needs one of each.", true); }
+      else if (happyCount() > happyBefore && !full()) SND.happy();
+      persist();
+      checkWin();
+      return;
+    }
+    renderAll(); persist();
+  }
+  const full = () => grid.every(v => v);
+  const happyCount = () => { let h = 0; for (let k = 0; k < 4 * n; k++) if (puz.clues[k] && mood(k) === "happy") h++; return h; };
+
+  function undo() {
+    if (done || celebrating || !hist.length) return;
+    [grid, notes] = hist.pop();
+    SND.tick(); renderAll(); persist();
+  }
+  function restart() {
+    if (done || celebrating) return;
+    hist.push(snap());
+    grid = puz.givens.slice(); notes = grid.map(() => 0);
+    SND.erase(); renderAll(); persist();
+    setHint("Fresh counter. Take your time.");
+  }
+
+  // Hint: first point out a cake in the wrong place, otherwise set out one cake that is easy to explain.
+  function hint() {
+    if (done || celebrating) return;
+    const wrong = grid.findIndex((v, i) => v && v !== puz.sol[i]);
+    if (wrong >= 0) {
+      select(wrong);
+      setHint("This cake doesn't fit here in the finished counter. Try clearing it and looking at its customers again.", true);
+      SND.boop();
+      return;
+    }
+    // the empty square with the fewest sizes left for it by its row and column
+    let bestI = -1, bestC = 99;
+    for (let i = 0; i < n * n; i++) {
+      if (grid[i]) continue;
+      const r = Math.floor(i / n), c = i % n, used = new Set();
+      for (let t = 0; t < n; t++) { used.add(grid[r * n + t]); used.add(grid[t * n + c]); }
+      const left = n - [...used].filter(Boolean).length;
+      if (left < bestC) { bestC = left; bestI = i; }
+    }
+    if (bestI < 0) return;
+    hist.push(snap());
+    hints++;
+    select(bestI);
+    grid[bestI] = puz.sol[bestI]; notes[bestI] = 0;
+    SND.place(grid[bestI]);
+    renderAll();
+    setHint(bestC === 1 ? `Only a cake ${grid[bestI]} tall is left for this square's row and column.` : `Here's one to get you going: a cake ${grid[bestI]} tall goes here.`, true);
+    persist();
+    checkWin();
+  }
+
+  function select(i) {
+    pick = i;
+    cells.forEach((c, j) => { c.tabIndex = j === i ? 0 : -1; });
+    renderAll();
+  }
+  function nudge(c) { if (reduced() || !c) return; c.classList.remove("nudge"); void c.offsetWidth; c.classList.add("nudge"); }
+
+  // ---------- input ----------
+  $("board").addEventListener("click", e => {
+    const c = e.target.closest(".cell");
+    if (!c || done || celebrating) return;
+    const i = +c.dataset.i;
+    if (pick === i && !puz.givens[i] && !notesMode && !grid[i]) { /* second tap on an empty square: nothing to do */ }
+    select(i);
+    SND.tick();
+  });
+  $("pad").addEventListener("click", e => {
+    const k = e.target.closest(".key");
+    if (!k) return;
+    if (k.id === "notes-key") { notesMode = !notesMode; SND.pencil(); renderPad(); setHint(notesMode ? "Notes on: tap sizes to jot them in the square. Tap Notes again to place cakes." : "Notes off: sizes place cakes again."); return; }
+    enter(+k.dataset.d);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("dialog")) return;
+    if ((e.ctrlKey || e.metaKey) && (e.key === "z" || e.key === "Z")) { e.preventDefault(); undo(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey || !puz || done) return;
+    const k = e.key;
+    const arrows = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] };
+    if (arrows[k]) {
+      e.preventDefault();
+      const cur = pick < 0 ? 0 : pick, r = Math.floor(cur / n), c = cur % n;
+      const nr = Math.min(n - 1, Math.max(0, r + arrows[k][0])), nc = Math.min(n - 1, Math.max(0, c + arrows[k][1]));
+      select(pick < 0 ? 0 : nr * n + nc); cells[pick].focus({ preventScroll: true });
+      return;
+    }
+    if (/^[1-9]$/.test(k) && +k <= n) { e.preventDefault(); if (pick < 0) select(0); enter(+k); }
+    else if (k === "Backspace" || k === "Delete" || k === "0") { e.preventDefault(); enter(0); }
+    else if (k === "n" || k === "N") { notesMode = !notesMode; renderPad(); }
+  });
+
+  // ---------- hint line ----------
+  const TIPS = [
+    "Tap a square, then a cake size below. Taller cakes hide the shorter ones behind them.",
+    "A customer who sees 1 is looking straight at the tallest cake.",
+    "A customer who sees every cake has them lined up from shortest to tallest.",
+  ];
+  let tipTimer = 0;
+  function setHint(t, kind) {
+    const h = $("hint"); h.textContent = t; h.classList.toggle("kind", !!kind);
+    clearTimeout(tipTimer);
+    if (kind) tipTimer = setTimeout(() => { if (!done) setHint(tipFor()); }, 6000);
+  }
+  const tipFor = () => n === 4 ? TIPS[1] : n === 5 ? TIPS[2] : `A customer who sees ${n} has the cakes lined up from 1 to ${n}.`;
+
+  // ---------- win ----------
+  function checkWin() {
+    if (!full() || clashes().size) return;
+    for (let k = 0; k < 4 * n; k++) if (puz.clues[k] && ST.seen(ST.clueLine(n, k).map(i => grid[i])) !== puz.clues[k]) return;
+    for (let i = 0; i < n * n; i++) if (puz.givens[i] && grid[i] !== puz.givens[i]) return;
+    done = true;
+    clearInterval(timerId);
+    const bk = bestKey(), prev = S.best[bk], t = Math.round(elapsed), isBest = !prev || t < prev;
+    if (isBest) S.best[bk] = t;
+    if (S.mode === "endless") S.endless[key(n, diff)] = (S.endless[key(n, diff)] || 0) + 1;
+    else if (S.mode === "levels") S.solved[key(n, diff)] = [...new Set([...(S.solved[key(n, diff)] || []), idx])];
+    else S.daily[today()] = true;
+    pick = -1;
+    persist();
+    celebrate(() => showRibbon(t, isBest, !prev));
+  }
+
+  function celebrate(then) {
+    celebrating = true;
+    $("board").classList.add("won");
+    renderAll();
+    $("mascot").classList.add("cheer");
+    SND.win();
+    if (reduced()) { celebrating = false; setTimeout(then, 200); return; }
+    // the customers cheer round the edge, then the cakes hop in a wave, with a shower of sprinkles
+    const order = [];
+    for (let k = 0; k < 4 * n; k++) if (puz.clues[k]) order.push(k);
+    order.forEach((k, j) => setTimeout(() => { const el = clueEls[k]; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }, j * 40));
+    cells.forEach((c, i) => {
+      const r = Math.floor(i / n), col = i % n;
+      setTimeout(() => { c.classList.remove("hop"); void c.offsetWidth; c.classList.add("hop"); }, 250 + (r + col) * 70);
+    });
+    sprinkles();
+    setTimeout(() => { celebrating = false; then(); }, 250 + (2 * n) * 70 + 500);
+  }
+  function sprinkles() {
+    const box = document.createElement("div"); box.className = "sprinkles";
+    const cols = ["#ffb0c0", "#ffe08a", "#a8dcb8", "#b6cdfa", "#d6c2fb", "#ffc49a"];
+    for (let s = 0; s < 46; s++) {
+      const i = document.createElement("i");
+      i.style.left = Math.random() * 100 + "%";
+      i.style.background = cols[s % cols.length];
+      i.style.animationDuration = 1.6 + Math.random() * 1.4 + "s";
+      i.style.animationDelay = Math.random() * .6 + "s";
+      i.style.setProperty("--spin", (Math.random() * 720 - 360) + "deg");
+      box.appendChild(i);
+    }
+    document.body.appendChild(box);
+    setTimeout(() => box.remove(), 3800);
+  }
+
+  function showRibbon(t, isBest, first) {
+    $("r-art").innerHTML = ART.mascot();
+    const what = S.mode === "daily" ? "Today's cake" : S.mode === "endless" ? `Endless ${S.endless[key(n, diff)]}` : `Order ${idx + 1}`;
+    $("r-sub").innerHTML = `${what} · ${n}×${n} ${DIFF_NAME[diff]} · ${fmt(t)}${hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : ""}` +
+      (isBest ? `<br><span class="nb">${first ? "First one served!" : "New best time!"}</span>` : `<br>Best ${fmt(S.best[bestKey()])}`);
+    renderChrome();
+    $("best-pill").classList.toggle("new-best", isBest);
+    $("next-btn").textContent = S.mode === "daily" ? "Try Endless" : "Next puzzle";
+    $("back-btn").textContent = $("next-btn").textContent;
+    $("ribbon").classList.add("show");
+    $("back-btn").classList.remove("show");
+    setHint("Every customer is happy. Lovely baking!");
+    setTimeout(() => $("next-btn").focus({ preventScroll: true }), 300);
+  }
+  function hideRibbon() { $("ribbon").classList.remove("show"); $("back-btn").classList.remove("show"); $("mascot").classList.remove("cheer"); }
+  function next() {
+    hideRibbon();
+    if (S.mode === "daily") { S.mode = "endless"; renderChrome(); }
+    loadGame(n, diff, S.mode === "levels" ? nextUnsolved(idx) : true);
+  }
+
+  // ---------- chrome ----------
+  function renderChrome() {
+    $("sizes").innerHTML = SIZES.map(s => `<button class="tab ${s === n ? "active" : ""}" data-n="${s}" aria-pressed="${s === n}">${s}×${s}</button>`).join("");
+    $("diffs").innerHTML = DIFFS.map(d => `<button class="tab ${d === diff ? "active" : ""}" data-d="${d}" aria-pressed="${d === diff}">${DIFF_NAME[d]}</button>`).join("");
+    const solved = (S.solved[key(n, diff)] || []).length;
+    $("modes").innerHTML = [
+      ["levels", HI.svg("levels") + "Orders", `${solved} of ${LEVELS} served`],
+      ["daily", HI.svg("daily") + "Daily", S.daily[today()] ? "Today's is served" : "Today's cake"],
+      ["endless", HI.svg("endless") + "Endless", "A new one every time"],
+    ].map(([m, t, ds]) => `<button class="pm-card${m === S.mode ? " on" : ""}" role="radio" data-m="${m}" aria-checked="${m === S.mode}"><span class="nm">${t}</span><span class="ds">${ds}</span></button>`).join("");
+    const best = S.best[bestKey()];
+    $("best").textContent = best ? fmt(best) : "–";
+    $("best-pill").classList.remove("new-best");
+    $("num").innerHTML = S.mode === "daily" ? `${HI.svg("daily")} ${new Date().toLocaleDateString(undefined, { day: "numeric", month: "short" })}`
+      : S.mode === "endless" ? `${HI.svg("endless")} ${(S.endless[key(n, diff)] || 0) + (done ? 0 : 1)}` : `Order ${idx + 1}`;
+    $("new-btn").hidden = S.mode === "daily";
+  }
+
+  $("sizes").addEventListener("click", e => { const t = e.target.closest("[data-n]"); if (t && +t.dataset.n !== n) { persist(); loadGame(+t.dataset.n, diff); } });
+  $("diffs").addEventListener("click", e => { const t = e.target.closest("[data-d]"); if (t && t.dataset.d !== diff) { persist(); loadGame(n, t.dataset.d); } });
+  $("modes").addEventListener("click", e => { const t = e.target.closest("[data-m]"); if (t && t.dataset.m !== S.mode) { persist(); S.mode = t.dataset.m; loadGame(n, diff); } });
+  $("undo-btn").addEventListener("click", undo);
+  $("hint-btn").addEventListener("click", hint);
+  $("restart-btn").addEventListener("click", restart);
+  $("new-btn").addEventListener("click", () => { persist(); loadGame(n, diff, S.mode === "levels" ? nextUnsolved(idx) : true); });
+  $("next-btn").addEventListener("click", next);
+  $("back-btn").addEventListener("click", next);
+  $("admire-btn").addEventListener("click", () => { $("ribbon").classList.remove("show"); $("back-btn").classList.add("show"); });
+
+  // How to play, with little pictures: a row of cakes seen from the left
+  $("rule-1").innerHTML = ART.ruleRow([2, 4, 1, 3], 4);
+  $("rule-2").innerHTML = `<span class="bub">${ART.clue(2, 3, "happy")}</span>` +
+    [2, 4, 1, 3].map((h, j) => `<span class="mini${j >= 2 ? " hid" : ""}">${ART.cake(h, 4)}</span>`).join("");
+  $("help-btn").addEventListener("click", () => $("help").showModal());
+  $("settings-btn").addEventListener("click", () => { $("opt-mistakes").checked = S.opts.mistakes; $("opt-sound").checked = S.opts.sound; $("settings").showModal(); });
+  $("opt-sound").addEventListener("change", e => { S.opts.sound = e.target.checked; save(); SND.set(S.opts.sound); if (S.opts.sound) SND.happy(); });
+  $("opt-mistakes").addEventListener("change", e => { S.opts.mistakes = e.target.checked; save(); clueCache.length = 0; if (puz) renderAll(); });
+
+  // ---------- go ----------
+  $("mascot").innerHTML = ART.mascot();
+  const cur = S.cur && SIZES.includes(S.cur.n) && DIFFS.includes(S.cur.diff) ? S.cur : { n: 4, diff: "easy" };
+  renderChrome();
+  loadGame(cur.n, cur.diff);
+  if (!S.seenHelp) { S.seenHelp = true; save(); $("help").showModal(); }
+})();
+// the house soft tap for buttons that make no sound of their own (house-kit.js)
+if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.tick());
