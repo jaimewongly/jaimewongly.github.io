@@ -134,8 +134,20 @@
     const covered = (x, y) => boxes.some((b) => x > b.l && x < b.r && y > b.t && y < b.b);
     Theme.drawSky(svg, W, H, Hashi.mulberry32(20261219), covered, geo, 34, 0.36);
   }
+  // The board takes the height left once the header, hint line and buttons are in, so the
+  // puzzle screen never scrolls (unless the board would be smaller than 300 px).
+  function fitBoard() {
+    const scr = $('play-screen'), wrap = $('board-wrap');
+    if (scr.hidden) return;
+    const cs = getComputedStyle($('app'));
+    const other = scr.getBoundingClientRect().height - wrap.getBoundingClientRect().height +
+      parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    wrap.style.setProperty('--fit-h', Math.floor(document.documentElement.clientHeight - other) + 'px');
+  }
+  fitBoard();
+  addEventListener('resize', fitBoard);
   let skyTimer = 0;
-  if (document.fonts) document.fonts.ready.then(() => drawPageSky());
+  if (document.fonts) document.fonts.ready.then(() => { fitBoard(); drawPageSky(); });
   addEventListener('resize', () => { clearTimeout(skyTimer); skyTimer = setTimeout(drawPageSky, 150); });
 
   function buildBoard() {
@@ -615,6 +627,7 @@
   function closeChart() {
     $('chart-screen').hidden = true;
     $('play-screen').hidden = false;
+    fitBoard();
     resumeTimer();
     syncNameAgain();
     drawPageSky();
