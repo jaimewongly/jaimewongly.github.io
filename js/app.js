@@ -345,7 +345,8 @@
   function flash(e) {
     const g = M.grid(G.n), [a, b] = g.edgeCells[e];
     const mx = (cx(a) + cx(b)) / 2, my = (cy(a) + cy(b)) / 2;
-    layerFx.innerHTML = `<circle class="flash" cx="${mx}" cy="${my}" r="${S * 0.42}" fill="none" stroke="${A.colors.outline}" stroke-width="2.5" stroke-dasharray="5 4"/>`;
+    const m = board.getScreenCTM(), k = m ? Math.hypot(m.a, m.b) || 1 : 1, f2 = (v) => +v.toFixed(2);   // the dashed ring stays 2.5px on screen
+    layerFx.innerHTML = `<circle class="flash" cx="${mx}" cy="${my}" r="${S * 0.42}" fill="none" stroke="${A.colors.outline}" stroke-width="${f2(2.5 / k)}" stroke-dasharray="5 4"/>`;
     clearTimeout(flash.t); flash.t = setTimeout(() => { layerFx.innerHTML = ""; }, 2400);
   }
 

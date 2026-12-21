@@ -74,7 +74,7 @@
       const c = ART.colors;
       return `<path d="${d}" fill="none" stroke="${c.trail}" stroke-width="${12 * w}" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>` +
         `<path d="${d}" fill="none" stroke="${O}" stroke-width="${7 * w}" stroke-linecap="round" stroke-dasharray="0.01 ${10 * w}"/>` +
-        `<path class="core" d="${d}" fill="none" stroke="${done ? c.lineWin : c.lineCore}" stroke-width="${3.9 * w}" stroke-linecap="round" stroke-dasharray="0.01 ${10 * w}"/>`;
+        `<path class="core" d="${d}" fill="none" stroke="${done ? c.lineWin : c.lineCore}" stroke-width="${5.3 * w}" stroke-linecap="round" stroke-dasharray="0.01 ${10 * w}"/>`;
     },
 
     // one cloud at (x, y), r = size (13 in a 40 cell). type 1 white cloud (straight), 2 rain cloud (turn)
