@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/house-frame.css?v=1">
+  <link rel="stylesheet" href="css/house-frame.css?v=2">
   <style>
     /* Let's Go Fishing!: the house plate floats over the lake; a fishing bobber bobs on its corner.
        The fish tank and boat-pet chips sit in a small row under it. */
@@ -35,7 +35,7 @@
 
   <header class="hud">
     <div class="hf">
-      <div class="hf-side hf-l"><button id="btn-help" class="hf-btn" title="How to play (H)" aria-label="How to play">?</button></div>
+      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button id="btn-help" class="hf-btn" title="How to play (H)" aria-label="How to play">?</button></div>
       <h1 class="hf-plate"><span class="hf-name">Let's Go Fishing!</span><span class="hf-tag">a cozy fishing game</span><span class="hf-orn" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 2v8" stroke="#7a4e32" stroke-width="2" stroke-linecap="round"/><path d="M8 22a12 12 0 0 1 24 0Z" fill="#ff7b6e" stroke="#7a4e32" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 22a12 12 0 0 0 24 0Z" fill="#fffaf3" stroke="#7a4e32" stroke-width="2.4" stroke-linejoin="round"/><rect x="17.5" y="8" width="5" height="3.4" rx="1.2" fill="#ffd45e" stroke="#7a4e32" stroke-width="1.6"/></svg></span></h1>
       <div class="hf-side hf-r"><button id="btn-sound" class="hf-btn" title="Sound on/off (M)" aria-label="Sound"></button></div>
     </div>
@@ -52,7 +52,7 @@
       <div class="track"><div class="zone"></div><img class="rfish" alt=""></div>
       <div class="catch-row"><span>Catch</span><div class="meter catch"><div class="fill"></div></div></div>
     </div>
-    <button id="act" class="act">Hold to cast</button>
+    <button id="act" class="act" data-no-tap>Hold to cast</button>
   </section>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -109,11 +109,12 @@
     </div>
   </div>
 
-  <script src="js/house-icons.js?v=1"></script>
+  <script src="js/house-kit.js?v=2"></script>
+  <script src="js/house-icons.js?v=2"></script>
   <script src="js/sprites.js?v=23"></script>
   <script src="js/art.js?v=23"></script>
   <script src="js/scene.js?v=22"></script>
   <script src="js/sounds.js?v=21261220s"></script>
-  <script src="js/game.js?v=20261220hf"></script>
+  <script src="js/game.js?v=20261220tap"></script>
 </body>
 </html>

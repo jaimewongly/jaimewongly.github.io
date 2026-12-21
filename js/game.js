@@ -677,3 +677,5 @@
   // for testing in the console
   window.LGF = { get state() { return state; }, freeze(v) { frozen = !!v; }, save: () => save, reel, cast, wait, nextTime, hearts, store };
 })();
+// the house soft tap for buttons that make no sound of their own (house-kit.js)
+if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => LGF_SOUNDS.play("tap"));
