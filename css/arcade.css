@@ -129,6 +129,8 @@ a.tile-in:focus-visible { outline: 4px solid var(--rose); outline-offset: 4px; }
 .pic .art svg { display: block; width: 100%; height: 100%; }
 .body { flex: 1; display: flex; flex-direction: column; padding: 12px 14px 14px; background: linear-gradient(var(--c), var(--c)) top / 100% 6px no-repeat, var(--cream); }
 .body h2 { margin: 4px 0 2px; font-size: 21px; line-height: 1.15; font-weight: 800; }
+.body .kind { margin: 0 0 5px; font-size: 12px; line-height: 1.2; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-soft); opacity: .8; }
+.is-soon .kind { color: #b59f8e; }
 .blurb { margin: 0 0 10px; font-size: 14.5px; line-height: 1.35; color: var(--ink-soft); font-weight: 600; }
 .stats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
 .stat {
@@ -187,6 +189,7 @@ a.tile-in:focus-visible { outline: 4px solid var(--rose); outline-offset: 4px; }
   .tile-in { border-radius: 16px; box-shadow: 0 4px 0 var(--ink); }
   .body { padding: 8px 10px 10px; }
   .body h2 { font-size: 16.5px; }
+  .body .kind { font-size: 10.5px; margin-bottom: 4px; }
   .blurb { font-size: 12.5px; margin-bottom: 8px; }
   .stat { font-size: 12px; padding: 2px 7px; }
   .tags { display: none; }

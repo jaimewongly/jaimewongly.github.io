@@ -19,6 +19,20 @@
 // result and no offline pre-load.
 window.ARCADE_HIDDEN = ["flying-pig-racers", "lets-go-fishing", "moss-and-pip", "sunny-slice", "snack-snake", "cookie-rush", "cozy-kitchen"];  // cookie-rush and cozy-kitchen retired by Jaime 2026-12-21 (cozy-kitchen: "not polished enough ... now that we have Cookie Box"); their pages stay online
 
+// KIND: the classic puzzle type, shown small under each tile's name (Jaime, 2026-12-21: "it would be enticing").
+// Mostly the portfolio's labels, kept short. Also searchable. A game with no entry just shows no line.
+window.ARCADE_KIND = {
+  "chess-pals": "Chess", "sunny-stacks": "Word game", "carrot-patch": "Minesweeper", "double-bubble": "2048",
+  "spider-solitaire": "Card solitaire", "sparkle-swap": "Match-3", "teacup-cryptics": "Cryptic crossword",
+  "tile-garden": "Mahjong solitaire", "fours-company": "Word groups", "patchwork-sums": "Killer Sudoku",
+  "little-lagoons": "Nurikabe", "picross": "Nonogram", "fish-tanks": "Aquarium", "noon-and-moon": "Binairo",
+  "little-constellations": "Hashi", "lantern-festival": "Light Up", "parcel-post": "Shikaku", "big-top-meadow": "Tents",
+  "yarn-paws": "Numberlink", "snowfall-stars": "Star Battle", "sock-drawer": "Norinori", "cookie-box": "Logic grid",
+  "circuit-trace": "Numberlink", "hamster-tubes": "Net puzzle", "cake-stacks": "Skyscrapers", "masyu": "Masyu",
+  "slitherlink": "Slitherlink", "crossroads": "Traffic rush", "galaxies": "Galaxies", "balance": "Physics stacking",
+  "toy-box": "Sliding block", "dress-up": "Dress-up",
+};
+
 window.ARCADE_ORDER = [
   "hamster-tubes",
   "cookie-box",
@@ -412,7 +426,7 @@ window.ARCADE_GAMES = [
   },
 
   // ---------- new games (2026-12-21): one line each; tile pictures from tools/cards ----------
-  { id: "cookie-box", name: "Cookie Box", url: "/cookie-box/", img: "img/cookie-box.jpg", blurb: "Arrange the cookies in the box so every clue on the order card is true.", color: "#f9cdd6", tags: ["puzzle", "cozy"],
+  { id: "cookie-box", name: "Cookie Box", url: "/cookie-box/", img: "img/cookie-box.jpg", blurb: "Read a friend's cookie wishes, pack their box just right, and watch them munch!", color: "#f9cdd6", tags: ["puzzle", "cozy"],
     read: (s) => { const d = s.json("cookiebox:v1"), n = d && d.served ? s.vals(d.served).reduce((a, v) => a + (typeof v === "number" ? v : 0), 0) + (d.freeServed || 0) : 0; return { stats: [n && `${n} box${n === 1 ? "" : "es"} packed`] }; } },
   { id: "circuit-trace", name: "Circuit Trace", url: "/circuit-trace/", img: "img/circuit-trace.jpg", blurb: "Draw a copper trace between each pair of matching pads, filling every square.", color: "#b9dcc4", tags: ["puzzle"],
     read: (s) => { const d = s.json("circuit-trace.v1"), n = d && d.levels ? s.vals(d.levels).filter(Boolean).length : 0; return { stats: [n && `${n} level${n === 1 ? "" : "s"} done`] }; } },
