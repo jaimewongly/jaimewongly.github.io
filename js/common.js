@@ -44,6 +44,12 @@ function setupCamera(scene) {
 }
 
 function addText(scene, x, y, str, size, color, extra = {}) {
+  // Text that sits straight on a patterned background passes { knock: true }: it gets a thin halo in the
+  // background's base colour, so the pattern never shows through the letters.
+  extra = Object.assign({}, extra);
+  const knock = extra.knock && !extra.stroke && currentBackground().knock;
+  delete extra.knock;
+  if (knock) Object.assign(extra, { stroke: knock, strokeThickness: Math.max(6, Math.round(size * 0.45)) });
   return scene.add.text(x, y, str, Object.assign({
     fontFamily: FONT,
     fontSize: Math.round(size) + 'px',
@@ -57,7 +63,7 @@ function addText(scene, x, y, str, size, color, extra = {}) {
 const BACKGROUNDS = [
   {
     // the default since 2026-12-20 (Jaime's pick): tiny cross-stitch flowers on soft mint
-    id: 'stitch', name: 'Cross-stitch Garden',
+    id: 'stitch', name: 'Cross-stitch Garden', knock: '#f3faf1',
     draw(g, w, h) {
       g.fillStyle(0xf3faf1).fillRect(0, 0, w, h);
       const X = (x, y, c) => { g.lineStyle(2, c, 0.8); g.lineBetween(x - 3, y - 3, x + 3, y + 3); g.lineBetween(x - 3, y + 3, x + 3, y - 3); };

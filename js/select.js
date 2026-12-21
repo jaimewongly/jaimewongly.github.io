@@ -27,7 +27,7 @@ class SelectScene extends Phaser.Scene {
     content.add(title);
     this.tweens.add({ targets: title, angle: { from: -1.5, to: 1.5 }, duration: 1800, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     y += titleSize * 1.12;
-    content.add(addText(this, w / 2, y, 'a cozy picross collection', Math.min(w * 0.045, 20), THEME.inkSoft)
+    content.add(addText(this, w / 2, y, 'a cozy picross collection', Math.min(w * 0.045, 20), THEME.inkSoft, { knock: true })
       .setOrigin(0.5, 0));
     y += Math.min(w * 0.045, 20) * 1.6;
 
@@ -62,8 +62,8 @@ class SelectScene extends Phaser.Scene {
       if (!list.length) return;
       const found = list.filter(({ p }) => solved[p.id]).length;
       y += 6;
-      const head = addText(this, x0 + 4, y, set.title, 22, set.color, { fontStyle: '600' }).setOrigin(0, 0.5);
-      const count = addText(this, head.x + head.width + 12, y + 1, `${found} / ${list.length}`, 14, THEME.inkSoft, { fontStyle: '600' })
+      const head = addText(this, x0 + 4, y, set.title, 22, set.color, { knock: true, fontStyle: '600' }).setOrigin(0, 0.5);
+      const count = addText(this, head.x + head.width + 12, y + 1, `${found} / ${list.length}`, 14, THEME.inkSoft, { knock: true, fontStyle: '600' })
         .setOrigin(0, 0.5);
       const line = this.add.graphics();
       line.lineStyle(2, hex(THEME.cardEdge)).lineBetween(count.x + count.width + 12, y, x0 + gridW - 4, y);
@@ -79,7 +79,7 @@ class SelectScene extends Phaser.Scene {
     y += 2;
 
     // Small footer links.
-    const bgLink = addText(this, w / 2, y + 10, `Background: ${currentBackground().name}  ›`, 14, THEME.ink, { fontStyle: '600' })
+    const bgLink = addText(this, w / 2, y + 10, `Background: ${currentBackground().name}  ›`, 14, THEME.ink, { knock: true, fontStyle: '600' })
       .setOrigin(0.5);
     tapArea(bgLink);
     bgLink.on('pointerup', () => {
@@ -91,13 +91,13 @@ class SelectScene extends Phaser.Scene {
     });
     content.add(bgLink);
     y += 44;
-    const sound = addText(this, w / 2 - 70, y + 10, '', 14, THEME.inkSoft, { fontStyle: '600' })
+    const sound = addText(this, w / 2 - 70, y + 10, '', 14, THEME.inkSoft, { knock: true, fontStyle: '600' })
       .setOrigin(0.5);
     const setSoundLabel = () => sound.setText(Sfx.muted ? 'Sound: off' : 'Sound: on');
     setSoundLabel();
     tapArea(sound);
     sound.on('pointerup', () => { Sfx.setMuted(!Sfx.muted); setSoundLabel(); Sfx.click(); });
-    const reset = addText(this, w / 2 + 70, y + 10, 'Reset progress', 14, THEME.inkSoft, { fontStyle: '600' })
+    const reset = addText(this, w / 2 + 70, y + 10, 'Reset progress', 14, THEME.inkSoft, { knock: true, fontStyle: '600' })
       .setOrigin(0.5);
     tapArea(reset);
     let armed = false;

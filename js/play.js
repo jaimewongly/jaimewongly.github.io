@@ -106,9 +106,9 @@ class PlayScene extends Phaser.Scene {
     const solved = Store.isSolved(this.p.id);
     const { cols, rows } = puzzleSize(this.p);
     this.titleText = addText(this, w / 2, 24, solved ? this.p.name : `Puzzle ${this.index + 1}`,
-      Math.min(22, w * 0.05), THEME.ink, { fontStyle: '600' }).setOrigin(0.5);
-    this.subText = addText(this, w / 2, 46, `${cols} × ${rows}`, 13, THEME.inkSoft).setOrigin(0.5);
-    this.oopsText = addText(this, w - 16, 32, '', 15, THEME.inkSoft, { fontStyle: '600' }).setOrigin(1, 0.5);
+      Math.min(22, w * 0.05), THEME.ink, { knock: true, fontStyle: '600' }).setOrigin(0.5);
+    this.subText = addText(this, w / 2, 46, `${cols} × ${rows}`, 13, THEME.inkSoft, { knock: true }).setOrigin(0.5);
+    this.oopsText = addText(this, w - 16, 32, '', 15, THEME.inkSoft, { knock: true, fontStyle: '600' }).setOrigin(1, 0.5);
     this.updateOops();
   }
 
@@ -155,7 +155,7 @@ class PlayScene extends Phaser.Scene {
         ? 'Numbers show how many squares in a row are filled. Gaps go between groups!'
         : 'Tip: drag to fill many squares. Right-click (or the ✕ button) marks a square as empty.';
       this.tip = addText(this, w / 2, h - this.footerH - this.tipH / 2 - 2, tip, 13, THEME.inkSoft, {
-        align: 'center', wordWrap: { width: Math.min(w - 32, 520) },
+        align: 'center', knock: true, wordWrap: { width: Math.min(w - 32, 520) },
       }).setOrigin(0.5);
       this.footerObjs.push(this.tip);
     }
@@ -534,13 +534,13 @@ class PlayScene extends Phaser.Scene {
     }).setOrigin(0.5, 0));
     y += Math.min(30, w * 0.075) * 1.35;
     items.push(addText(this, cx, y, p.caption, 15, THEME.inkSoft, {
-      align: 'center', wordWrap: { width: Math.min(w - 40, 420) },
+      align: 'center', knock: true, wordWrap: { width: Math.min(w - 40, 420) },
     }).setOrigin(0.5, 0));
     y += 44;
     const record = Store.solved()[p.id];
     const m = pic ? this.mistakes : (record ? record.mistakes : 0);
     items.push(addText(this, cx, y, m === 0 ? '★ Perfect! No oops at all ★' : `Solved with ${m} oops`, 14,
-      m === 0 ? '#e0a400' : THEME.inkSoft, { fontStyle: '600' }).setOrigin(0.5, 0));
+      m === 0 ? '#e0a400' : THEME.inkSoft, { knock: true, fontStyle: '600' }).setOrigin(0.5, 0));
     y += 40;
 
     const next = this.nextIndex();
