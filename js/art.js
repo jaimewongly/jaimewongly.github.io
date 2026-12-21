@@ -231,10 +231,11 @@
   // ---------- Hazel the squirrel, the garden's helper (Mabel's body: viewBox 0 0 200 250) ----------
   // Jaime picked her on 2026-12-20: a big fluffy tail on her left, an acorn held in her right paw.
   // pose: "idle" | "wave" | "think" | "cheer"; opt.happy closes her eyes in a smile
+  let hazelId = 0;
   function hazel(pose = "idle", opt = {}) {
     const FUR = "#f2ad6c", BODY = "#eba062", BELLY = "#fde6c8", SW = 5;
     const head = "M100,56 C146,56 172,78 172,114 C172,150 142,168 100,168 C58,168 28,150 28,114 C28,78 54,56 100,56 Z";
-    const ears = ["M42,90 C32,68 34,42 50,32 C60,46 70,60 72,72 Z", "M158,90 C168,68 166,42 150,32 C140,46 130,60 128,72 Z"];
+    const ears = ["M42,90 C32,68 34,42 48,32 C56,46 62,60 64,74 Z", "M158,90 C168,68 166,42 152,32 C144,46 138,60 136,74 Z"];
     const body = "M70,158 C60,182 56,206 60,222 C63,236 90,238 96,230 L104,230 C110,238 137,236 140,222 C144,206 140,182 130,158 Z";
     const armR0 = "M116,159 C134,157 150,167 160,181 C166,190 172,196 170,204 C168,212 158,214 154,208 C150,203 146,196 140,190 Z";
     const armL0 = "M84,159 C66,157 50,167 40,181 C34,190 28,196 30,204 C32,212 42,214 46,208 C50,203 54,196 60,190 Z";
@@ -255,19 +256,23 @@
     const TAIL_IN = "M87.6,209.5 Q80.2,199.7 65.3,194.3 Q67.6,197.7 68.0,200.3 Q66.5,188.6 55.6,178.9 Q56.1,183.0 55.4,185.5 Q56.2,171.7 47.2,156.9 Q46.5,161.0 45.1,163.2 Q47.4,146.9 40.1,127.8 Q38.8,131.6 37.0,133.5 Q40.6,115.3 35.0,93.1 Q33.2,96.7 31.2,98.4 Q35.9,79.2 31.9,55.2 Q29.7,58.6 27.6,60.1 Q27.5,40.5 19.2,15.3 Q16.8,18.6 14.5,19.9 L16.0,20.0 Q3.6,39.9 -3.1,64.9 Q-1.3,63.4 0.6,59.9 Q-5.2,80.9 -3.3,106.4 Q-1.6,104.7 -0.0,101.1 Q-3.1,121.7 2.1,145.9 Q3.6,144.0 4.7,140.2 Q4.9,159.6 13.9,181.1 Q15.0,179.0 15.4,175.1 Q20.0,192.3 33.5,209.2 Q34.0,206.9 33.3,203.0 Q43.5,216.1 61.8,225.1 Q61.3,222.8 58.9,219.7 Q73.7,223.7 93.6,220.2 Q91.9,218.5 88.3,217.0 Z";
     const TAIL_FUR = "M65.1,182.6 q-0.5,-3.3 -4.6,-6.6 M26.1,209.9 q-2.9,-1.6 -4.6,-6.6 M55.2,160.7 q0.4,-3.3 -2.6,-7.6 M5.2,178.1 q-2.4,-2.3 -2.6,-7.6 M46.8,130.2 q1.0,-3.2 -1.3,-7.9 M-6.2,139.2 q-2.0,-2.7 -1.3,-7.9 M40.3,93.6 q1.3,-3.1 -0.4,-8.0 M-10.0,96.3 q-1.7,-2.9 -0.4,-8.0";
     s += `<path d="${TAIL}" fill="#d98c52" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/><path d="${TAIL_IN}" fill="#f2b47a"/><path d="${TAIL_FUR}" fill="none" stroke="#c0763e" stroke-width="2.6" stroke-linecap="round"/>`;
-    // the acorn sits behind her right paw, so the paw itself holds it
+    // the acorn sits on top of her right paw (Jaime, 2026-12-21)
     const acorn = `<path d="M-11,0 C-11,13 -5,20 0,20 C5,20 11,13 11,0 Z" fill="#f0c88a" stroke="${O}" stroke-width="3.2" stroke-linejoin="round"/>` +
       `<path d="M-14,1 C-14,-10 14,-10 14,1 C14,4 -14,4 -14,1 Z" fill="#9c6436" stroke="${O}" stroke-width="3.2" stroke-linejoin="round"/><path d="M-8,-3 h16 M-6,-7 h12" stroke="#8a5a32" stroke-width="1.8" stroke-linecap="round"/>` +
       `<path d="M0,-7 C0,-12 2,-15 5,-16" fill="none" stroke="${O}" stroke-width="3.6" stroke-linecap="round"/><ellipse cx="-5" cy="9" rx="2.4" ry="4" fill="#fff" opacity=".5"/>`;
-    if (!upR) s += `<g transform="translate(180,194) rotate(14) scale(1.15)">${acorn}</g>`;
     // body, arms and head: one silhouette, so the outline wraps them all
     s += `<g stroke="${O}" stroke-width="${SW * 2}" stroke-linejoin="round" fill="${O}">` + [...furParts, ...headParts].map(P).join("") + `</g>`;
     s += `<g fill="${BODY}">` + furParts.map(P).join("") + `</g>`;
     s += `<g fill="${FUR}">` + headParts.map(P).join("") + `</g>`;
     s += `<path d="M82,178 C80,196 84,214 100,216 C116,214 120,196 118,178 C110,172 90,172 82,178 Z" fill="${BELLY}"/>`;
+    // chin line (the house neck rule): the head's lower outline drawn over the body, so the head sits on top of it
+    const u = ++hazelId, out = `hzo${u}`, low = `hzl${u}`;
+    s += `<defs><clipPath id="${out}"><path d="M-80,-80 H280 V340 H-80 Z ${head}" clip-rule="evenodd" ${HU}/></clipPath><clipPath id="${low}"><rect x="-80" y="120" width="360" height="240" ${HU}/></clipPath></defs>` +
+      `<g clip-path="url(#${out})"><g clip-path="url(#${low})"><path d="${head}" fill="none" stroke="${O}" stroke-width="${SW * 2}" stroke-linejoin="round" ${HU}/></g></g>`;
+    if (!upR) s += `<g transform="translate(166,204) rotate(16) scale(1.2)">${acorn}</g>`;
     // face
     s += `<g ${HU}>`;
-    s += `<path d="M48,78 C43,64 45,52 51,46 C56,54 61,62 63,70 Z M152,78 C157,64 155,52 149,46 C144,54 139,62 137,70 Z" fill="#ffc9b4"/>`;
+    s += `<path d="M47,78 C43,64 44,52 49,46 C53,54 57,62 58,72 Z M153,78 C157,64 156,52 151,46 C147,54 143,62 142,72 Z" fill="#ffc9b4"/>`;
     s += `<ellipse cx="100" cy="133" rx="27" ry="19" fill="${BELLY}"/>`;
     if (opt.happy) s += `<path d="M${ex1 - 8},${ey + 1} Q${ex1},${ey - 9} ${ex1 + 8},${ey + 1} M${ex2 - 8},${ey + 1} Q${ex2},${ey - 9} ${ex2 + 8},${ey + 1}" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
     else s += `<ellipse cx="${ex1}" cy="${ey - 1}" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="${ex2}" cy="${ey - 1}" rx="5.33" ry="10.4" fill="${O}"/><circle cx="${ex1 + 1.82}" cy="${ey - 5.68}" r="1.71" fill="#fff"/><circle cx="${ex2 + 1.82}" cy="${ey - 5.68}" r="1.71" fill="#fff"/>`;
@@ -278,6 +283,18 @@
       : pose === "think" ? `<path d="M93,${my + 2} Q100,${my - 1} 107,${my + 2}" fill="none" stroke="${O}" stroke-width="3.2" stroke-linecap="round"/>`
         : `<path d="M91,${my} Q95.5,${my + 5} 100,${my} Q104.5,${my + 5} 109,${my}" fill="none" stroke="${O}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`;
     s += `</g>`;
+    // her straw sun hat (Jaime, 2026-12-21): worn in front with a green hatband and a flower; her ears come up through
+    // two outlined slits in the brim (each ear is drawn again on top, cut off at its slit)
+    const ear = `hze${u}`;
+    s += `<defs><clipPath id="${ear}"><rect x="-40" y="-60" width="280" height="126" ${HU}/></clipPath></defs><g ${HU}>` +
+      `<path d="M16,71 C16,52 184,52 184,71 C184,90 16,90 16,71 Z" fill="#f3d47e" stroke="${O}" stroke-width="5"/>` +
+      `<path d="M36,73 Q66,79 100,79 Q134,79 164,73" fill="none" stroke="#d9a845" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<path d="M62,66 C58,30 80,14 100,14 C120,14 142,30 138,66 Z" fill="#f6db8c"/><path d="M66,40 Q100,32 134,40" fill="none" stroke="#d9a845" stroke-width="2.4" stroke-linecap="round"/>` +
+      `<path d="M60,54 C86,48 114,48 140,54 L139,66 L61,66 Z" fill="#8fd47a"/><path d="M60,54 C86,48 114,48 140,54" fill="none" stroke="${O}" stroke-width="3" stroke-linecap="round"/>` +
+      `<path d="M62,66 C58,30 80,14 100,14 C120,14 142,30 138,66 Z" fill="none" stroke="${O}" stroke-width="5" stroke-linejoin="round"/><circle cx="128.0" cy="59.0" r="4.2" fill="#ff9ab5" stroke="${O}" stroke-width="1.8"/><circle cx="123.9" cy="64.7" r="4.2" fill="#ff9ab5" stroke="${O}" stroke-width="1.8"/><circle cx="117.1" cy="62.5" r="4.2" fill="#ff9ab5" stroke="${O}" stroke-width="1.8"/><circle cx="117.1" cy="55.5" r="4.2" fill="#ff9ab5" stroke="${O}" stroke-width="1.8"/><circle cx="123.9" cy="53.3" r="4.2" fill="#ff9ab5" stroke="${O}" stroke-width="1.8"/><circle cx="122" cy="59" r="3" fill="#ffd45a" stroke="${O}" stroke-width="1.6"/><ellipse cx="48" cy="66" rx="15" ry="5" fill="#b9873a" stroke="${O}" stroke-width="3"/><ellipse cx="152" cy="66" rx="15" ry="5" fill="#b9873a" stroke="${O}" stroke-width="3"/></g>` +
+      `<g clip-path="url(#${ear})">` + ears.map(e => `<path d="${e}" fill="${O}" stroke="${O}" stroke-width="${SW * 2}" stroke-linejoin="round" ${HU}/>`).join("") +
+      `<g ${HU}>` + ears.map(e => `<path d="${e}" fill="${FUR}"/>`).join("") +
+      `<path d="M47,78 C43,64 44,52 49,46 C53,54 57,62 58,72 Z M153,78 C157,64 156,52 151,46 C147,54 143,62 142,72 Z" fill="#ffc9b4"/></g></g>`;
     // ta-da: she lifts the acorn up high, resting on her raised paw
     if (upR) s += `<g transform="translate(176,134) rotate(-4) scale(1.15)">${acorn}</g>`;
     // little motion marks beside the waving paw
