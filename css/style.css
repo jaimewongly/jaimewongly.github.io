@@ -109,7 +109,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn { border: 0; min-height: 44px; padding: 0 16px; border-radius: 999px; font-size: 17px; font-weight: 500;
   background: #fff; color: var(--ink); box-shadow: 0 3px 0 rgba(90,70,54,.16); display: inline-flex; align-items: center; gap: 5px; justify-content: center; }
 .btn.primary { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
-.btn.ghost { background: transparent; box-shadow: none; color: var(--ink-soft); min-height: 36px; padding: 0 10px; font-size: 15px; }
+.btn.ghost { background: #fff; color: var(--ink); min-height: 44px; min-width: 132px; padding: 0 18px; font-size: 16px; box-shadow: 0 3px 0 rgba(90,70,54,.16); }
 .btn:disabled { opacity: .45; cursor: default; }
 .btn:active:not(:disabled), .tab:active, .pm-card:active { transform: translateY(2px); }
 .hint { margin: 8px auto 0; color: var(--ink-soft); font-size: 15px; text-align: center; max-width: 380px; min-height: 2.6em; }
@@ -126,7 +126,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .r-title { font-size: 25px; font-weight: 600; color: var(--accent); line-height: 1.1; }
 .r-sub { font-size: 14.5px; color: var(--ink-soft); margin-top: 2px; }
 .r-sub .nb { color: #c98a00; font-weight: 600; }
-.r-btns { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 4px; }
+.r-btns { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 4px 0 4px; }
+.r-btns .btn { min-width: 150px; }
 
 /* ---------- dialogs ---------- */
 .sheet { border: 3px solid var(--outline); border-radius: 24px; background: var(--cream); color: var(--ink);
@@ -136,7 +137,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sheet p { margin: 8px 0; line-height: 1.4; }
 .sheet form { text-align: center; margin-top: 12px; }
 .demo { display: flex; justify-content: center; margin: 4px 0 6px; }
-.demo svg { width: 150px; height: 150px; }
+.demo svg { width: 116px; height: 116px; }
 .demo .dr { animation: demo 7s infinite both; }
 @keyframes demo { 0% { opacity: 0; } 8%, 88% { opacity: 1; } 100% { opacity: 0; } }
 .rules { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 8px; }
