@@ -252,7 +252,7 @@
   }
   function showLose() {
     sound("lose");
-    showOverlay(`<h2>No more moves</h2><p>You scored <b>${state.score}</b>${state.score >= settings.best && state.score > 0 ? " - a new best!" : "."}</p>`,
+    showOverlay(`<h2>No more moves</h2><p>You scored <b>${state.score}</b>${state.score >= settings.best && state.score > 0 ? ", a new best!" : "."}</p>`,
       [["Undo", "primary", () => { hideOverlay(); undo(); }], ["New game", "", () => { hideOverlay(); newGame(); }]]);
   }
   function confetti() {
