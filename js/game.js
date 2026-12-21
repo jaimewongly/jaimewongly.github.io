@@ -697,6 +697,8 @@
       },
     };
   })();
+  // the house soft tap for buttons that make no sound of their own (house-kit.js)
+  if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => sfx.blip(520));
 
   // ---------- effects ----------
   function burst(x, y, colors, n) {
