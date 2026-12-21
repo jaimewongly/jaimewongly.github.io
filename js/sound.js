@@ -157,8 +157,8 @@ window.SND = (() => {
     set(v) { on = !!v; },
     unlock() { ensure(); },
 
-    // picking a block up: the house Soft Tick
-    pick() { lab(LAB_LEVEL.tap, (v) => v.tone({ f: 900, dur: 0.035, vol: 0.07, type: "triangle", lp: 2600, attack: 0.002 })); },
+    // picking a block up: a light fingertip tap on the tiki drum (softer, shorter and higher than the slide thump)
+    pick() { lab(LAB_LEVEL.drum, (v) => drum(v, 0, 330 * (0.98 + Math.random() * 0.04), 0.05, 0.08)); },
     // a block settling into place: a soft, short tiki-drum thump, the same drum as the win.
     // Longer blocks sound a little lower, the mask a little higher, longer slides a touch lower,
     // with a tiny random wobble so it never gets repetitive.
