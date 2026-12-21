@@ -14,4 +14,5 @@ window.FRIENDS = [
   { id: "carrot-patch",     name: "Clover",  w: 68, h: 107, hx: 0.529, hb: 0.7062 },
   { id: "big-top-meadow",   name: "Jingles", w: 70, h: 110, hx: 0.45,  hb: 0.6609 },
   { id: "slitherlink",      name: "Baba",    w: 64, h: 80,  hx: 0.5,   hb: 0.64 },
+  { id: "little-lagoons",   name: "Capy",    w: 61, h: 84,  hx: 0.5,   hb: 0.6382 },
 ];
