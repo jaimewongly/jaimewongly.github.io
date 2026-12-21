@@ -40,7 +40,7 @@ SUBJECT = {
     "patchwork-sums":        (140, 66, 740, 668),
     "picross":               (290, 66, 910, 632),
     "carrot-patch":          (368, 192, 830, 658),
-    "sunny-stacks":          (202, 124, 676, 600),
+    "sunny-stacks":          (202, 124, 676, 602),
     "sunny-slice":           (30, 84, 1000, 600),    # Day 2 kitchen, doors open: Rory at the counter (house eyes, 2026-12-20)
     "snack-snake":           (0, 0, 1200, 720),      # crop of the sage board from the snake session (commit 9409558, house-style snacks)
     "cookie-rush":           (24, 0, 860, 720),      # ovens, shelves and bowl (Cubby peeks beside them)
