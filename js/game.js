@@ -85,12 +85,14 @@
 
   const xy = (i) => [(i % W) * cell, Math.floor(i / W) * cell];
   function place(el, i) { const [x, y] = xy(i); el.style.transform = `translate(${x}px, ${y}px)`; }
+  // special gems, Jaime's picks (2026-12-20): starry on a gold star, cross with four gold arrows,
+  // rainbow a clear diamond in a ring of seven colours. Each is one centred drawing.
+  const SP_LOOK = { burst: "starB", cross: "crossB", rainbow: "rainbowB" };
+  const spSrc = (sp, k) => GEMS.specialGemUrl(SP_LOOK[sp], S.opts.set, k == null ? "red" : GEMS.KINDS[k]);
   function makeGemEl(g, i) {
     const el = document.createElement("div");
     el.className = "gem" + (g.sp ? " sp sp-" + g.sp : "");
-    el.innerHTML = g.sp === "rainbow" ? `<img alt="" src="${GEMS.specialUrl("rainbow")}">`
-      : `<img alt="" src="${GEMS.url(S.opts.set, GEMS.KINDS[g.k])}">` +
-        (g.sp === "burst" ? `<img class="ring" alt="" src="${GEMS.specialUrl("ring")}">` : g.sp === "cross" ? `<img class="xmark" alt="" src="${GEMS.specialUrl("cross")}">` : "");
+    el.innerHTML = `<img alt="" src="${g.sp ? spSrc(g.sp, g.k) : GEMS.url(S.opts.set, GEMS.KINDS[g.k])}">`;
     el.dataset.k = g.k == null ? "rainbow" : g.k;
     gemsEl.appendChild(el);
     els.set(g.id, el); idx.set(g.id, i); place(el, i);
@@ -574,8 +576,7 @@
   // how to play
   $("demo").innerHTML = ["red", "red", "blue", "red", "yellow"].map((k, n) => `<img class="d${n}" alt="" src="${GEMS.url(S.opts.set, k)}">`).join("") + `<span class="hand">${GEMS.icon("tap")}</span>`;
   // the help card's special gems: each one drawn as it looks on the board
-  const spPic = (sp) => `<span class="gem sp sp-${sp} sp-pic">` + (sp === "rainbow" ? `<img alt="" src="${GEMS.specialUrl("rainbow")}">`
-    : `<img alt="" src="${GEMS.url(S.opts.set, sp === "burst" ? "red" : "green")}"><img class="${sp === "burst" ? "ring" : "xmark"}" alt="" src="${GEMS.specialUrl(sp === "burst" ? "ring" : "cross")}">`) + "</span>";
+  const spPic = (sp) => `<span class="gem sp sp-${sp} sp-pic"><img alt="" src="${spSrc(sp, sp === "burst" ? 0 : sp === "cross" ? 2 : null)}"></span>`;
   $("help-specials").innerHTML = [
     ["burst", "<b>Line up 4</b> to make a <b>starry gem</b>. Match it and it clears the gems around it."],
     ["cross", "<b>Make an L or T</b> to make a <b>cross gem</b>. It clears its whole row and column."],
