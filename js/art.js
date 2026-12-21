@@ -126,19 +126,19 @@
 
   const PALS = {};
 
-  // DAISY the BUNNY (easy, Jaime's pick 2026-12-20, replacing the horse). Peachy cream, tall ears with pink insides,
-  // a pink button nose, whiskers (every house bunny has them), a cotton tail. Holds a pawn.
+  // DAISY the BUNNY (easy, Jaime's pick 2026-12-20, replacing the horse). Since 2026-12-21 she is drawn exactly like the
+  // Carrot Patch bunny (one house bunny, Jaime's pick): tall rounded ears with pink insides, a little pink triangle nose,
+  // three whiskers a side; only her colours are her own (peachy cream). A cotton tail; holds a pawn.
   PALS.bunny = (() => {
     const FUR = '#f8e5d8', IN = '#ffc2d0', BELLY = '#fffaf3';
-    const ear = 'M74,70 C62,50 58,18 68,4 C82,8 90,38 90,68 Z', earIn = 'M77,62 C69,46 67,24 72,14 C80,20 84,40 84,60 Z';
     return {
-      fur: FUR, ears: both(ear), belly: BELLY, paws: BELLY,
-      earIn: `<path d="${earIn} ${mir(earIn)}" fill="${IN}"/>`,
+      fur: FUR, ears: both('M66,66 C58,40 56,6 62,-16 C66,-30 82,-30 86,-16 C90,6 90,40 86,62 Z'), belly: BELLY, paws: BELLY,
+      earIn: `<path d="M70,56 C66,34 64,10 68,-8 C70,-16 78,-16 79,-8 C82,10 82,34 80,54 Z" fill="${IN}"/>` +
+        `<path d="M130,56 C134,34 136,10 132,-8 C130,-16 122,-16 121,-8 C118,10 118,34 120,54 Z" fill="${IN}"/>`,
       tail: `<circle cx="142" cy="220" r="15" fill="${BELLY}" stroke="${O}" stroke-width="${SW}"/>`,
-      headPatch: `<ellipse cx="100" cy="138" rx="24" ry="16" fill="${BELLY}"/>`,
-      face: (o) => eyes({ ...o, ey: 110, edx: 26 }) + cheeks(128, 46) +
-        `<path d="M94,127 Q100,124 106,127 Q104,133 100,134 Q96,133 94,127 Z" fill="#ff8fb0" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>` + mouth(140, o) +
-        `<path d="M78,133 L56,128 M78,140 L55,142 M122,133 L144,128 M122,140 L145,142" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>`,
+      face: (o) => eyes({ ...o, ey: 116 }) + cheeks(134) +
+        `<path d="M45,127 L23,122 M44,133 L20,133 M45,139 L23,144 M155,127 L177,122 M156,133 L180,133 M155,139 L177,144" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>` +
+        `<path d="M95,124 L105,124 L100,129 Z" fill="#ff8fb0" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>` + mouth(133, o),
       item: held('p', 'w', 164, 204, 0.5),
     };
   })();
