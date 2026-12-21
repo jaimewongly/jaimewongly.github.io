@@ -133,7 +133,7 @@
     }
     save.size = n; save.diff = d; store();
     $("menu").hidden = true; $("play").hidden = false; $("win").hidden = true; $("play").classList.remove("won");
-    $("pTitle").innerHTML = endless ? `${DIFFS.find(x => x[0] === d)[1]} · ${HOUSE_ICONS.svg("endless")} ${num}` : `${DIFFS.find(x => x[0] === d)[1]} · No. ${i + 1}`;
+    $("pTitle").innerHTML = endless ? `${DIFFS.find(x => x[0] === d)[1]} · ${HOUSE_ICONS.svg("endless")} ${num}` : `${DIFFS.find(x => x[0] === d)[1]} · Puzzle ${i + 1}`;
     $("pSub").textContent = `${N} × ${N}`;
     setMode("water");
     render({});
