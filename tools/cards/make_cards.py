@@ -69,6 +69,9 @@ SUBJECT = {
     "galaxies":              (450, 308, 750, 608),    # Many Monsters: 5x5 after hints (2026-12-21 graduation)
     "balance":               (430, 240, 770, 540),    # Wobble Rock: current look, plank on the rock; remake after its refresh (2026-12-21)
     "toy-box":               (424, 254, 776, 604),    # Toy Box: Level 1 Easy after one move, red toy car, sage stripes (2026-12-21 graduation)
+    "cookie-box":            (590, 205, 1050, 466),   # the cookie box and tray, one hint in (2026-12-21)
+    "circuit-trace":         (630, 180, 1010, 650),   # the green board, three hints in (2026-12-21)
+    "hamster-tubes":         (416, 246, 784, 614),    # Level 1 after three hints; remake when the hamsters are redrawn (2026-12-21)
 }
 COLOR = {  # each game's tile colour in arcade/js/games.js
     "sock-drawer": "#e6d2f3",
@@ -81,6 +84,7 @@ COLOR = {  # each game's tile colour in arcade/js/games.js
     "flying-pig-racers": "#ffc9d5", "yarn-paws": "#f6c8e0", "snowfall-stars": "#cfe4f7",
     "teacup-cryptics": "#ffe6c4", "spider-solitaire": "#cde3c0", "chess-pals": "#d6ebc4", "tile-garden": "#cfe8b8", "parcel-post": "#b8d8f8", "sparkle-swap": "#d3d6f3", "flying-pig-racers": "#ffd6e4",
     "bath-time": "#a8dcf0", "cake-stacks": "#ffcfb8", "masyu": "#b9daf3", "slitherlink": "#b5e3d3", "crossroads": "#b8e3a0", "balance": "#cfe6f2", "toy-box": "#f6dcb4", "galaxies": "#d9cdf0",
+    "cookie-box": "#f9cdd6", "circuit-trace": "#b9dcc4", "hamster-tubes": "#f3dca6",
 }
 NAMES = {  # id: (arcade img name, portfolio images name)
     "sock-drawer": ("sock-drawer", "sockdrawer"),
@@ -116,6 +120,7 @@ NAMES = {  # id: (arcade img name, portfolio images name)
     "masyu": ("masyu", "masyu"), "slitherlink": ("slitherlink", "slitherlink"),
     "crossroads": ("crossroads", "crossroads"), "balance": ("balance", "balance"), "toy-box": ("toy-box", "toybox"),
     "galaxies": ("galaxies", "galaxies"),
+    "cookie-box": ("cookie-box", "cookiebox"), "circuit-trace": ("circuit-trace", "circuittrace"), "hamster-tubes": ("hamster-tubes", "hamstertubes"),
     "flying-pig-racers": ("flying-pig-racers", "flyingpigracersremake"),
 }
 

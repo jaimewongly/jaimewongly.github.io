@@ -20,6 +20,9 @@
 window.ARCADE_HIDDEN = ["flying-pig-racers", "lets-go-fishing", "moss-and-pip", "sunny-slice", "snack-snake"];
 
 window.ARCADE_ORDER = [
+  "hamster-tubes",
+  "cookie-box",
+  "circuit-trace",
   "toy-box",
   "galaxies",
   "balance",
@@ -407,6 +410,14 @@ window.ARCADE_GAMES = [
       };
     },
   },
+
+  // ---------- new games (2026-12-21): one line each; tile pictures from tools/cards ----------
+  { id: "cookie-box", name: "Cookie Box", url: "/cookie-box/", img: "img/cookie-box.jpg", blurb: "Arrange the cookies in the box so every clue on the order card is true.", color: "#f9cdd6", tags: ["puzzle", "cozy"],
+    read: (s) => { const d = s.json("cookiebox:v1"), n = d && d.served ? s.vals(d.served).reduce((a, v) => a + (typeof v === "number" ? v : 0), 0) + (d.freeServed || 0) : 0; return { stats: [n && `${n} box${n === 1 ? "" : "es"} packed`] }; } },
+  { id: "circuit-trace", name: "Circuit Trace", url: "/circuit-trace/", img: "img/circuit-trace.jpg", blurb: "Draw a copper trace between each pair of matching pads, filling every square.", color: "#b9dcc4", tags: ["puzzle"],
+    read: (s) => { const d = s.json("circuit-trace.v1"), n = d && d.levels ? s.vals(d.levels).filter(Boolean).length : 0; return { stats: [n && `${n} level${n === 1 ? "" : "s"} done`] }; } },
+  { id: "hamster-tubes", name: "Hamster Tubes", url: "/hamster-tubes/", img: "img/hamster-tubes.jpg", blurb: "Turn the play tubes until every hamster house joins the snack bowl.", color: "#f3dca6", tags: ["puzzle", "cozy"],
+    read: (s) => { const d = s.json("hamstertubes:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0; return { stats: [n && `${n} puzzle${n === 1 ? "" : "s"} solved`] }; } },
 
   // ---------- graduated from Coming soon (Jaime, 2026-12-21): one line each; tile pictures from tools/cards ----------
   // tabled by Jaime (2026-12-21); tile picture kept in img/bath-time.jpg. Uncomment to bring it back.
