@@ -497,13 +497,28 @@
   const skip = (e) => { if (winSkip && $('win').hidden) { e.preventDefault(); e.stopPropagation(); winSkip(); } };
   document.addEventListener('pointerdown', skip, true);
   document.addEventListener('keydown', skip, true);
+  // the win card sits in the middle of the board, kept on screen
+  function cardOverBoard(card, board) {
+    if (!card || !board) return;
+    card.style.translate = "";
+    if (!card.offsetWidth) return;
+    const p = card.offsetParent, o = p ? p.getBoundingClientRect() : { left: 0, top: 0 };
+    const b = board.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
+    if (!b.height || h > innerHeight - 16) return;
+    const x = Math.max(8, Math.min(innerWidth - w - 8, b.left + b.width / 2 - w / 2));
+    const y = Math.max(8, Math.min(innerHeight - h - 8, b.top + b.height / 2 - h / 2));
+    card.style.translate = `${Math.round(x - o.left - card.offsetLeft)}px ${Math.round(y - o.top - card.offsetTop)}px`;
+  }
+  const winOverBoard = () => cardOverBoard($('win').querySelector('.wincard'), $('mat'));
+  addEventListener("resize", winOverBoard);
+
   function showWin(score, t, isBest) {
     $('winArt').innerHTML = Art.lacey('tada');
     $('winTitle').textContent = isDaily() ? 'Today’s deal is done!' : 'All eight runs home!';
     $('winInfo').textContent = `${isDaily() ? 'Daily' : DIFF[S.settings.suits][0] + ' · ' + DIFF[S.settings.suits][1]} · score ${score} · ${g.moves} moves${S.settings.timer ? ' · ' + fmt(t) : ''}`;
     const st = stat();
     $('winBest').innerHTML = isDaily() ? IC('daily') + (streak() > 1 ? `${streak()}-day streak!` : 'Come back tomorrow for a new one') : isBest ? IC('star') + (st.won > 1 ? 'New best score!' : 'Your first win at this level!') : `Best score ${st.best} · ${st.won} won`;
-    $('win').hidden = false; $('winNext').focus();
+    $('win').hidden = false; winOverBoard(); $('winNext').focus();
   }
   function closeWin(quiet) {
     winTimers.forEach(clearTimeout); winTimers = []; winSkip = null;
