@@ -37,7 +37,7 @@
   // Drivers are cautious: they cruise slowly and wait at each crossing until you rush them through
   // with a swipe. Left waiting too long, they lose patience and set off by themselves, looking or not.
   const BASE_SPEED = 52;      // a calm cruise
-  const RUSH = 2.8;           // a rushed vehicle goes this many times faster
+  const RUSH = 4.2;           // a rushed vehicle goes this many times faster, all the way out of town
   const STOP_LINE = ROAD + 14; // cautious drivers wait this far before a crossing's centre (behind the zebra)
   const speedUp = (score) => 1 + Math.min(1.1, score * 0.009);
   const spawnGap = (score, open) => Math.max(0.5, 2.1 * Math.pow(0.988, score)) / (1 + 0.14 * (open - 2));
@@ -123,10 +123,11 @@
     });
     return best;
   }
-  // a swipe: rush this vehicle through the next crossing (it still never bumps the one ahead)
+  // a swipe: rush this vehicle all the way out of town (it still never bumps the one ahead)
   function rushIt(v) {
+    if (v.rush && !v.stopped) return;
     v.stopped = false; v.waited = 0; v.lineWait = 0;
-    v.rush = true; v.rushC = nextCrossing(v);
+    v.rush = true;
     SND.go();
   }
 
@@ -155,7 +156,6 @@
     for (const v of cars) {
       const front = v.pos + v.dir * v.L / 2;
       const c = nextCrossing(v);
-      if (v.rush && v.rushC !== c) v.rush = false;          // rushed through it: back to a calm cruise
       if (v.go !== null && v.go !== c) v.go = null;
       let want = v.stopped ? 0 : v.rush ? v.top * RUSH : v.top;
       v.atLine = false;
@@ -179,11 +179,12 @@
         const d = (o.pos - v.pos) * v.dir - (o.L + v.L) / 2;
         if (d > -4 && d < gap) { gap = d; ahead = o; }
       }
-      const acc = v.rush ? (v.heavy ? 170 : 420) : v.heavy ? 100 : 220, brake = v.heavy ? 260 : 520;
+      const acc = v.rush ? (v.heavy ? 260 : 700) : v.heavy ? 100 : 220, brake = v.heavy ? 260 : 520;
       if (ahead) {
         // the fastest speed from which it can still stop 8 behind the one ahead (with room to spare)
         if (gap < 8) want = Math.min(want, ahead.speed * 0.9);
-        else want = Math.min(want, ahead.speed + Math.sqrt(2 * brake * 0.55 * (gap - 8)));
+        // (assuming the one ahead might brake as hard as anyone can, at 520)
+        else want = Math.min(want, Math.sqrt(ahead.speed * ahead.speed * (brake / 520) + 2 * brake * 0.6 * (gap - 8)));
       }
       v.speed = v.speed < want ? Math.min(want, v.speed + acc * dt) : Math.max(want, v.speed - brake * dt);
       v.pos += v.speed * v.dir * dt;
