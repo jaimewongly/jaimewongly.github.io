@@ -121,16 +121,16 @@ PORTFOLIO_ONLY = {
 }
 MASCOT = {"carrot-patch": "carrot-patch-bunny.png", "big-top-meadow": "big-top-meadow-bear.png",
           "sock-drawer": "sock-drawer-tumble.png", "teacup-cryptics": "teacup-cryptics-rosie.png",
-          "parcel-post": "parcel-post-mabel.png", "snowfall-stars": "snowfall-stars-pom.png", "yarn-paws": "yarn-paws-mochi.png",
+          "parcel-post": "parcel-post-mabel.png", "snowfall-stars": "snowfall-stars-snowball.png", "yarn-paws": "yarn-paws-mochi.png",
           "cookie-rush": "cookie-rush-cubby.png", "cozy-kitchen": "cozy-kitchen-pepper.png", "chess-pals": "chess-pals-daisy.png",
           "tile-garden": "tile-garden-hazel.png", "spider-solitaire": "spider-solitaire-lacey.png", "flying-pig-racers": "flying-pig-racers-rosie.png"}
 # mascot art is rendered from each game's own drawing code (transparent PNG, cropped to the character)
 # each mascot's head: (top of the skull, under any hat or ears; the chin) as shares of the art's height, and the face's centre across;
-# round all-in-one characters (Lacey, the teapot, Rosie the pig, Pom) count their whole round body-head.
+# round all-in-one characters (Lacey, the teapot, Rosie the pig) count their whole round body-head.
 # Every mascot is sized so its head is the same height on every tile, its head top at the same spot (Jaime, 2026-12-21)
 HEAD = {"big-top-meadow-bear.png": (0.20, 0.66, 0.45), "carrot-patch-bunny.png": (0.30, 0.67, 0.53), "chess-pals-daisy.png": (0.30, 0.67, 0.48),
         "cookie-rush-cubby.png": (0.19, 0.60, 0.42), "cozy-kitchen-pepper.png": (0.15, 0.57, 0.42), "flying-pig-racers-rosie.png": (0.10, 0.62, 0.56),
-        "parcel-post-mabel.png": (0.24, 0.62, 0.46), "snowfall-stars-pom.png": (0.10, 0.52, 0.47), "sock-drawer-tumble.png": (0.07, 0.58, 0.40),
+        "parcel-post-mabel.png": (0.24, 0.62, 0.46), "snowfall-stars-snowball.png": (0.01, 0.62, 0.50), "sock-drawer-tumble.png": (0.07, 0.58, 0.40),
         "spider-solitaire-lacey.png": (0.08, 0.75, 0.50), "teacup-cryptics-rosie.png": (0.35, 0.90, 0.48), "tile-garden-hazel.png": (0.20, 0.66, 0.56),
         "yarn-paws-mochi.png": (0.125, 0.62, 0.47)}
 SCREEN_H = 0.86              # screen height as a share of the card height
