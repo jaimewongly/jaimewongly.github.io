@@ -25,8 +25,8 @@
   const eyes = (o = {}) => {
     const y = o.ey || 113, dx = o.edx || 22;
     if (o.happy) return `<path d="M${100 - dx - 8},${y + 1} Q${100 - dx},${y - 9} ${100 - dx + 8},${y + 1} M${100 + dx - 8},${y + 1} Q${100 + dx},${y - 9} ${100 + dx + 8},${y + 1}" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
-    return `<ellipse cx="${100 - dx}" cy="${y}" rx="5.4" ry="6.2" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y}" rx="5.4" ry="6.2" fill="${O}"/>` +
-      `<circle cx="${100 - dx + 2}" cy="${y - 2.5}" r="1.7" fill="#fff"/><circle cx="${100 + dx + 2}" cy="${y - 2.5}" r="1.7" fill="#fff"/>`;
+    return `<ellipse cx="${100 - dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/>` +
+      `<circle cx="${100 - dx + 1.82}" cy="${y - 5.68}" r="1.71" fill="#fff"/><circle cx="${100 + dx + 1.82}" cy="${y - 5.68}" r="1.71" fill="#fff"/>`;
   };
   const cheeks = (y = 132, dx = 40) => `<ellipse cx="${100 - dx}" cy="${y}" rx="11" ry="6.5" fill="${CH}"/><ellipse cx="${100 + dx}" cy="${y}" rx="11" ry="6.5" fill="${CH}"/>`;
   let MOOD = "idle";
@@ -96,7 +96,7 @@
     const fo = { happy: false, open: up || mood === "happy", worried: mood === "worried" };
     let face = s.face(fo);
     MOOD = "idle";
-    if (fo.worried && s.brow) { const [dx, y] = s.brow; face += `<path d="M${100 - dx - 9},${y + 3} L${100 - dx + 6},${y - 2} M${100 + dx + 9},${y + 3} L${100 + dx - 6},${y - 2}" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>`; }
+    if (fo.worried && s.brow) { const [dx, y] = s.brow; face += `<path d="M${100 - dx - 9},${y - 3} L${100 - dx + 6},${y - 8} M${100 + dx + 9},${y - 3} L${100 + dx - 6},${y - 8}" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>`; }
     o += `<g ${HU}>${face}${s.faceExtra || ""}${s.hat || ""}${opt.hatExtra || ""}</g>`;
     if (!opt.noItem) o += typeof s.item === "function" ? s.item(opt) : (s.item || "");
     if (s.over) o += s.over(up, opt);
@@ -141,7 +141,7 @@
       headPatch: `<path d="M20,104 C40,92 76,96 100,104 C124,96 160,92 180,104 C178,122 160,130 138,126 C124,124 112,118 100,122 C88,118 76,124 62,126 C40,130 22,122 20,104 Z" fill="${DARK}"/>` +
         `<path d="M66,86 C74,80 86,82 90,88 C82,90 72,90 66,86 Z M134,86 C126,80 114,82 110,88 C118,90 128,90 134,86 Z" fill="${CREAM}"/>` +
         `<ellipse cx="100" cy="134" rx="24" ry="18" fill="${CREAM}"/>`,
-      face: (o) => (o.happy ? eyes(o) : `<circle cx="78" cy="112" r="8" fill="${CREAM}"/><circle cx="122" cy="112" r="8" fill="${CREAM}"/>` + eyes({ ...o, ey: 112 })) +
+      face: (o) => (o.happy ? eyes(o) : `<ellipse cx="78" cy="111" rx="8" ry="13" fill="${CREAM}"/><ellipse cx="122" cy="111" rx="8" ry="13" fill="${CREAM}"/>` + eyes({ ...o, ey: 112 })) +
         cheeks(136, 46) + `<ellipse cx="100" cy="126" rx="6" ry="4.5" fill="${O}"/>` + wMouth(134, o.open),
       // a striped sock held in his right paw
       item: `<g transform="translate(166,198) rotate(-14)"><path d="M-8,-20 L8,-20 L8,6 C8,14 2,18 -6,18 L-14,18 C-20,18 -22,10 -16,6 L-8,2 Z" fill="#8fc6f0" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/><path d="M-8,-12 H8 M-8,-4 H8" stroke="#fffaf0" stroke-width="3.4"/></g>`,
