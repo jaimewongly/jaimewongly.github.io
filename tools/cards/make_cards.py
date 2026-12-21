@@ -216,8 +216,8 @@ def build():
             strip = src.crop((src.width - 40, 0, src.width - 20, src.height)).resize((20, src.height))
             src.paste(strip, (src.width - 20, 0))
         # arcade tiles are square, just the game and a little of its colour round it (Jaime, 2026-12-21);
-        # the portfolio cards keep the wide frame with the peeking mascot
-        for W, H, tag, mas in ((480, 480, "tile", None), (800, 480, "card", MASCOT.get(gid))):
+        # portfolio cards: the same wide frame, also without mascots, so every card matches (Jaime, 2026-12-21)
+        for W, H, tag, mas in ((480, 480, "tile", None), (800, 480, "card", None)):
             framed(src, box, COLOR[gid], W, H, mas).save(
                 out / f"{gid}-{tag}.jpg", quality=86, optimize=True, progressive=True)
     print("built", len(SUBJECT), "games into", out)
