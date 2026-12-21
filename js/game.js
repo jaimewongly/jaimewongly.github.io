@@ -678,6 +678,21 @@
   ["rulesX", "rulesOk"].forEach((id) => $(id).addEventListener("click", () => closeSheet("rulesBack")));
 
   /* ---------------- win ---------------- */
+  // the win card sits in the middle of the board, kept on screen
+  function cardOverBoard(card, board) {
+    if (!card || !board) return;
+    card.style.translate = "";
+    if (!card.offsetWidth) return;
+    const p = card.offsetParent, o = p ? p.getBoundingClientRect() : { left: 0, top: 0 };
+    const b = board.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
+    if (!b.height || h > innerHeight - 16) return;
+    const x = Math.max(8, Math.min(innerWidth - w - 8, b.left + b.width / 2 - w / 2));
+    const y = Math.max(8, Math.min(innerHeight - h - 8, b.top + b.height / 2 - h / 2));
+    card.style.translate = `${Math.round(x - o.left - card.offsetLeft)}px ${Math.round(y - o.top - card.offsetTop)}px`;
+  }
+  const winOverBoard = () => cardOverBoard($("winBack").querySelector(".sheet"), $("grid"));
+  addEventListener("resize", winOverBoard);
+
   function win() {
     flushTime();
     S.done = true; S.w = []; timerStart = 0;
@@ -695,7 +710,7 @@
     $("winNext").textContent = idx < MODELS.length - 1 ? "Next puzzle" : "All puzzles";
     setHint(`Solved! Tap any clue and press <b class="ib">${ICON.pot} Explain</b> to see how it works.`, true);
     $("toast").classList.remove("show");
-    setTimeout(() => openSheet("winBack"), reduced ? 100 : 700);
+    setTimeout(() => { openSheet("winBack"); winOverBoard(); }, reduced ? 100 : 700);
   }
   function burst() {
     if (reduced) return;
