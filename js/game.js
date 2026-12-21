@@ -118,24 +118,47 @@
     };
     return v;
   }
-  const MARIMBA = [[1, 1, 0.45], [3.93, 0.3, 0.07], [9.2, 0.06, 0.025]];
-  const CELESTA = [[1, 1, 0.55], [2, 0.18, 0.2], [4, 0.06, 0.07]];
   function lab(level, fn) {
     if (!soundOn) return;
     try { const c = ctx(); fn(labVoice(c, out, c.currentTime, level)); } catch (e) { /* no audio */ }
   }
+  /* Teacup Cryptics' own tea-party sounds (Jaime's picks in Sound Lab, 2026-12-21), copied from
+     sound-lab/js/games/teacup-cryptics.js. Levels are Sound Lab's matched dB, turned into this game's
+     scale with the same factor as the House "Soft Boop" it used before (0.785 here = +4.8 dB there). */
+  const LAB = (db) => 0.4517 * Math.pow(10, db / 20);
+  const NOTE = (n, oct) => 440 * Math.pow(2, ("C Db D Eb E F Gb G Ab A Bb B".split(" ").indexOf(n) - 9) / 12 + (oct - 4));
+  const CUP = [[1, 1, 0.22], [2.32, 0.45, 0.12], [4.25, 0.2, 0.06], [6.7, 0.08, 0.035]];
+  const SAUCER = [[1, 1, 0.12], [2.61, 0.35, 0.07], [5.1, 0.12, 0.03]];
+  const MUSICBOX = [[1, 1, 1.1], [3.98, 0.12, 0.25], [6.2, 0.06, 0.09]];
+  const touch = (v, at, vol, f) => v.noise({ at, f: f || 6500, q: 1.5, dur: 0.012, vol, attack: 0.001 });
+  const clink = (v, at, f, vol, wet, len) => { touch(v, at, vol * 0.5); v.bell({ at, f, vol, parts: CUP, attack: 0.0015, wet: wet == null ? 0.15 : wet, lp: 9000, len: len || 1 }); };
+  // tea pouring: band-passed noise whose ring rises as the cup fills, with a few soft burbles
+  const pour = (v, at, dur, vol, from, to) => {
+    v.noise({ at, f: from || 650, to: to || 1500, glide: dur, q: 3.2, dur, vol, attack: 0.05, wet: 0.2 });
+    v.noise({ at, filter: "lowpass", f: 900, dur: dur * 0.9, vol: vol * 0.45, attack: 0.04 });
+    const n = Math.round(dur / 0.07);
+    for (let i = 0; i < n; i++) {
+      const f = 420 + (i / n) * 380 + ((i * 137) % 90);
+      v.tone({ at: at + 0.03 + i * 0.07 + ((i * 53) % 20) / 1000, f, to: f * 1.35, glide: 0.035, dur: 0.05, vol: vol * 0.35, attack: 0.004, lp: 2400 });
+    }
+  };
+  const box = (v, notes, vol, wet) => notes.forEach(([f, at, mul]) => v.bell({ at, f, vol: vol * (mul || 1), parts: MUSICBOX, wet: wet || 0.35 }));
+  const [G5, A5, B5, C5, C6, D6, E6, G6] = [["G", 5], ["A", 5], ["B", 5], ["C", 5], ["C", 6], ["D", 6], ["E", 6], ["G", 6]].map(([n, o]) => NOTE(n, o));
   const sfx = {
-    // Tile Click: a small wooden tile (each letter typed)
-    type: () => lab(0.9, (v) => v.bell({ f: 659.25, vol: 0.1, parts: MARIMBA, wet: 0.05 })),
+    // Porcelain Clink: two teacups touching (each letter typed); a tiny pitch nudge so fast typing isn't machine-like
+    type: () => lab(LAB(-1.4), (v) => { const k = 0.985 + Math.random() * 0.03; clink(v, 0, 1680 * k, 0.035, 0.06, 0.4); clink(v, 0.014, 1745 * k, 0.025, 0.06, 0.4); }),
     select: () => tone(560, 0, 0.06, "triangle", 0.06),
-    // Click Together: a word solved
-    word: () => lab(0.977, (v) => { [0, 0.06, 0.12, 0.18].forEach((at, i) => v.bell({ at, f: 523.25 * (1 + i * 0.12), vol: 0.06, parts: MARIMBA, wet: 0.05 })); v.bell({ at: 0.28, f: 1567.98, vol: 0.05, parts: CELESTA, wet: 0.4 }); }),
-    // Soft Boop: a letter to look at again
-    wrong: () => lab(0.785, (v) => v.tone({ f: 620, to: 470, glide: 0.12, dur: 0.16, vol: 0.12, type: "triangle", lp: 1800, attack: 0.01 })),
-    // a soft card flick for reveals and hints
-    reveal: () => lab(1.2, (v) => v.noise({ f: 2600, to: 1400, dur: 0.06, vol: 0.14, q: 0.9, attack: 0.002 })),
+    // Quick Pour: a word solved
+    word: () => lab(LAB(9.1), (v) => pour(v, 0, 0.26, 0.12, 750, 1500)),
+    // Cup Down: a letter to look at again
+    wrong: () => lab(LAB(9.7), (v) => { v.noise({ filter: "lowpass", f: 900, dur: 0.05, vol: 0.12, attack: 0.002 }); v.bell({ f: 620, vol: 0.06, parts: SAUCER, lp: 2000 }); }),
+    // Spoon Stir: a hint from Rosie
+    hint: () => lab(LAB(4.4), (v) => { v.noise({ f: 1200, to: 1900, glide: 0.35, q: 4, dur: 0.38, vol: 0.05, attack: 0.05 }); [0.08, 0.2, 0.32].forEach((at, i) => clink(v, at, 2150 + i * 60, 0.025, 0.2)); }),
+    // Peek Pour: a letter or word revealed
+    reveal: () => lab(LAB(12.2), (v) => pour(v, 0, 0.16, 0.08, 900, 1500)),
     good: () => [784, 1047].forEach((f, i) => tone(f, i * 0.08, 0.2, "triangle", 0.08)),
-    win: () => [523, 659, 784, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.11, 0.3, "triangle", 0.11)),
+    // Teatime Waltz: the whole puzzle solved
+    win: () => lab(LAB(-4.1), (v) => box(v, [[G5, 0], [E6, 0.2], [D6, 0.4], [C6, 0.6], [D6, 0.8], [E6, 1.0], [G5, 1.2], [A5, 1.4], [B5, 1.6], [C6, 1.85], [E6, 1.85, 0.6], [G6, 1.85, 0.5], [C5, 1.85, 0.6]], 0.09)),
   };
   function drawSoundBtn() {
     $("soundIco").innerHTML = soundOn ? ICON.sound : ICON.mute;
@@ -561,7 +584,7 @@
     }
     if (isSolved(e)) { setHint(`Already solved! <b class="ib">${ICON.pot} Explain</b> shows how it works.`); return; }
     hintLevel[e.key] = Object.assign(hintLevel[e.key] || {}, { [k]: true });
-    sfx.reveal();
+    sfx.hint();
     render(); setHint(rosieSays(k === "def" ? defText(e) : typeText(e)));
   });
   function setHint(html, quiet) {
