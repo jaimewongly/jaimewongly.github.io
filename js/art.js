@@ -8,16 +8,16 @@ window.THEME = (() => {
   // the little engine from the theme sheet: red cab with a window, teal face, dark wheels and chimney.
   // (x, y) is the sheet's anchor; it is about 23.5*s wide and 18.3*s tall, facing right.
   const engine = (x, y, s, col = "#ff7a6b") =>
-    `<rect x="${x - 11 * s}" y="${y - 10 * s}" width="${9 * s}" height="${13 * s}" rx="${1.6 * s}" fill="${col}" stroke="${O}" stroke-width="${1.5 * s}"/>` +
+    `<rect x="${x - 11 * s}" y="${y - 10 * s}" width="${9 * s}" height="${13 * s}" rx="${1.6 * s}" fill="${col}" stroke="${O}" stroke-width="${0.7 * s}"/>` +
     `<rect x="${x - 9 * s}" y="${y - 8 * s}" width="${5 * s}" height="${4.4 * s}" rx="${1 * s}" fill="#fffaf0"/>` +
     `<path d="M${x - 12.5 * s},${y - 10.5 * s} H${x - 0.5 * s}" stroke="${O}" stroke-width="${2.4 * s}" stroke-linecap="round"/>` +
-    `<rect x="${x + 4 * s}" y="${y - 10 * s}" width="${4 * s}" height="${6 * s}" rx="${1 * s}" fill="#4f4466" stroke="${O}" stroke-width="${1.3 * s}"/>` +
-    `<rect x="${x - 3 * s}" y="${y - 5 * s}" width="${14 * s}" height="${8.5 * s}" rx="${4 * s}" fill="#8fd0c8" stroke="${O}" stroke-width="${1.5 * s}"/>` +
+    `<rect x="${x + 4 * s}" y="${y - 10 * s}" width="${4 * s}" height="${6 * s}" rx="${1 * s}" fill="#4f4466" stroke="${O}" stroke-width="${0.6 * s}"/>` +
+    `<rect x="${x - 3 * s}" y="${y - 5 * s}" width="${14 * s}" height="${8.5 * s}" rx="${4 * s}" fill="#8fd0c8" stroke="${O}" stroke-width="${0.7 * s}"/>` +
     `<ellipse cx="${x + 4 * s}" cy="${y - 1.6 * s}" rx="${0.8 * s}" ry="${1.2 * s}" fill="${O}"/>` +
     `<ellipse cx="${x + 8 * s}" cy="${y - 1.6 * s}" rx="${0.8 * s}" ry="${1.2 * s}" fill="${O}"/>` +
     `<ellipse cx="${x + 2.8 * s}" cy="${y + 0.8 * s}" rx="${1.3 * s}" ry="${0.8 * s}" fill="#ffb0c0"/>` +
-    `<circle cx="${x - 6.5 * s}" cy="${y + 4.5 * s}" r="${3.3 * s}" fill="#4f4466" stroke="${O}" stroke-width="${1.3 * s}"/>` +
-    `<circle cx="${x + 5.5 * s}" cy="${y + 4.5 * s}" r="${3.3 * s}" fill="#4f4466" stroke="${O}" stroke-width="${1.3 * s}"/>`;
+    `<circle cx="${x - 6.5 * s}" cy="${y + 4.5 * s}" r="${3.3 * s}" fill="#4f4466" stroke="${O}" stroke-width="${0.6 * s}"/>` +
+    `<circle cx="${x + 5.5 * s}" cy="${y + 4.5 * s}" r="${3.3 * s}" fill="#4f4466" stroke="${O}" stroke-width="${0.6 * s}"/>`;
 
   // the conductor bear (house mascot kit), as an svg string
   const bear = (pose, attrs = "") => window.MASCOTS ? MASCOTS.build(MASCOTS.A.conductor, pose, { attrs }) : "";
@@ -25,19 +25,19 @@ window.THEME = (() => {
   const engineBear = (x, y, s, col = "#ff7a6b") => {
     const b = bear("tada").replace(/viewBox="[^"]*"/, 'viewBox="0 14 200 196"')
       .replace("<svg ", `<svg x="${x - 13 * s}" y="${y - 15.6 * s}" width="${12.5 * s}" height="${12.25 * s}" `);
-    return `<rect x="${x - 11 * s}" y="${y - 16.5 * s}" width="${1.4 * s}" height="${14 * s}" fill="${col}" stroke="${O}" stroke-width="${1.1 * s}"/>` +
-      `<rect x="${x - 3.4 * s}" y="${y - 16.5 * s}" width="${1.4 * s}" height="${14 * s}" fill="${col}" stroke="${O}" stroke-width="${1.1 * s}"/>` +
+    return `<rect x="${x - 11 * s}" y="${y - 16.5 * s}" width="${1.4 * s}" height="${14 * s}" fill="${col}" stroke="${O}" stroke-width="${0.5 * s}"/>` +
+      `<rect x="${x - 3.4 * s}" y="${y - 16.5 * s}" width="${1.4 * s}" height="${14 * s}" fill="${col}" stroke="${O}" stroke-width="${0.5 * s}"/>` +
       b +
-      `<rect x="${x - 11 * s}" y="${y - 4.4 * s}" width="${9 * s}" height="${7.4 * s}" rx="${1.6 * s}" fill="${col}" stroke="${O}" stroke-width="${1.5 * s}"/>` +
-      `<path d="M${x - 12.5 * s},${y - 17 * s} H${x - 0.5 * s}" stroke="${O}" stroke-width="${3 * s}" stroke-linecap="round"/>` +
-      `<path d="M${x - 12.2 * s},${y - 17 * s} H${x - 0.8 * s}" stroke="${col}" stroke-width="${1.2 * s}" stroke-linecap="round"/>` +
-      `<rect x="${x + 4 * s}" y="${y - 10 * s}" width="${4 * s}" height="${6 * s}" rx="${1 * s}" fill="#4f4466" stroke="${O}" stroke-width="${1.3 * s}"/>` +
-      `<rect x="${x - 3 * s}" y="${y - 5 * s}" width="${14 * s}" height="${8.5 * s}" rx="${4 * s}" fill="#8fd0c8" stroke="${O}" stroke-width="${1.5 * s}"/>` +
+      `<rect x="${x - 11 * s}" y="${y - 4.4 * s}" width="${9 * s}" height="${7.4 * s}" rx="${1.6 * s}" fill="${col}" stroke="${O}" stroke-width="${0.7 * s}"/>` +
+      `<path d="M${x - 12.5 * s},${y - 17 * s} H${x - 0.5 * s}" stroke="${O}" stroke-width="${2.4 * s}" stroke-linecap="round"/>` +
+      `<path d="M${x - 12.5 * s},${y - 17 * s} H${x - 0.5 * s}" stroke="${col}" stroke-width="${1.2 * s}" stroke-linecap="round"/>` +
+      `<rect x="${x + 4 * s}" y="${y - 10 * s}" width="${4 * s}" height="${6 * s}" rx="${1 * s}" fill="#4f4466" stroke="${O}" stroke-width="${0.6 * s}"/>` +
+      `<rect x="${x - 3 * s}" y="${y - 5 * s}" width="${14 * s}" height="${8.5 * s}" rx="${4 * s}" fill="#8fd0c8" stroke="${O}" stroke-width="${0.7 * s}"/>` +
       `<ellipse cx="${x + 4 * s}" cy="${y - 1.6 * s}" rx="${0.8 * s}" ry="${1.2 * s}" fill="${O}"/>` +
       `<ellipse cx="${x + 8 * s}" cy="${y - 1.6 * s}" rx="${0.8 * s}" ry="${1.2 * s}" fill="${O}"/>` +
       `<ellipse cx="${x + 2.8 * s}" cy="${y + 0.8 * s}" rx="${1.3 * s}" ry="${0.8 * s}" fill="#ffb0c0"/>` +
-      `<circle cx="${x - 6.5 * s}" cy="${y + 4.5 * s}" r="${3.3 * s}" fill="#4f4466" stroke="${O}" stroke-width="${1.3 * s}"/>` +
-      `<circle cx="${x + 5.5 * s}" cy="${y + 4.5 * s}" r="${3.3 * s}" fill="#4f4466" stroke="${O}" stroke-width="${1.3 * s}"/>`;
+      `<circle cx="${x - 6.5 * s}" cy="${y + 4.5 * s}" r="${3.3 * s}" fill="#4f4466" stroke="${O}" stroke-width="${0.6 * s}"/>` +
+      `<circle cx="${x + 5.5 * s}" cy="${y + 4.5 * s}" r="${3.3 * s}" fill="#4f4466" stroke="${O}" stroke-width="${0.6 * s}"/>`;
   };
 
   return {

@@ -113,7 +113,9 @@
 
   // ---------- drawing the board ----------
   const dotXY = v => [(v % T.D) * U, Math.floor(v / T.D) * U];
+  let gen = 0;   // goes up with every new board, so timers from an old win leave the new board alone
   function buildBoard() {
+    gen++;
     const W = n * U + 2 * M, svg = $("svg");
     svg.setAttribute("viewBox", `${-M} ${-M} ${W} ${W}`);
     let cellsS = "", cluesS = "", linesO = "", linesF = "", grooves = "", sleepers = "", railsO = "", railsI = "", crosses = "", dots = "", flashes = "";
@@ -437,12 +439,12 @@
       cells.sort((a, b) => (Math.floor(a / n) + a % n) - (Math.floor(b / n) + b % n))
         .forEach(k => setTimeout(() => el.cell[k] && el.cell[k].classList.add("in"), 40 * (Math.floor(k / n) + k % n)));
     }
-    const loop = loopVerts(), edgesInOrder = loop.map((v, i) => edgeBetween(v, loop[(i + 1) % loop.length]));
+    const myGen = gen, loop = loopVerts(), edgesInOrder = loop.map((v, i) => edgeBetween(v, loop[(i + 1) % loop.length]));
     edgesInOrder.forEach((e, i) => {
-      const show = () => { if (!el.sl[e]) return; el.lg[e].classList.remove("on"); [el.sl[e], el.ro[e], el.ri[e]].forEach(x => x.classList.add("on")); };
+      const show = () => { if (gen !== myGen || !el.sl[e]) return; el.lg[e].classList.remove("on"); [el.sl[e], el.ro[e], el.ri[e]].forEach(x => x.classList.add("on")); };
       if (instant || reduced()) show(); else setTimeout(show, 30 * i);
     });
-    setTimeout(startRunner, instant || reduced() ? 0 : 30 * edgesInOrder.length);
+    runWait = setTimeout(() => { if (gen === myGen) startRunner(); }, instant || reduced() ? 0 : 30 * edgesInOrder.length);
     renderChrome();
     const subs = TH.words.winSubs;
     let sub = `${subs[Math.floor(Math.random() * subs.length)]} ${fmt(elapsed)}`;
@@ -458,8 +460,8 @@
   function hideRibbon() { $("ribbon").classList.remove("show"); }
 
   // the engine rides round the finished circuit
-  let runRAF = 0;
-  function stopRunner() { cancelAnimationFrame(runRAF); runRAF = 0; const l = $("runner-layer"); if (l) l.innerHTML = ""; }
+  let runRAF = 0, runWait = 0;
+  function stopRunner() { cancelAnimationFrame(runRAF); clearTimeout(runWait); runRAF = 0; const l = $("runner-layer"); if (l) l.innerHTML = ""; }
   function startRunner() {
     stopRunner();
     const pts = loopPoints(); if (pts.length < 3) return;
@@ -475,7 +477,7 @@
     if (reduced()) return;
     const t0 = performance.now();
     const step = now => {
-      const s = (now - t0) / 1000;
+      const s = Math.max(0, (now - t0) / 1000);   // the first frame can be stamped just before t0
       // one quick lap to celebrate, then a slow amble while you admire it
       const lap = Math.max(2.4, L * 0.09);
       const pos = s < lap ? (s / lap) * L : L + (s - lap) * 1.1;
@@ -584,5 +586,3 @@
   loadGame(S.cur.n, S.cur.diff);
   if (!S.seenHelp) $("help").showModal();
 })();
-// mock only (bear-mock branch): #mockwin solves the board with hints so a picture of the win can be taken
-if (location.hash === "#mockwin") setTimeout(() => { document.getElementById("help").close(); let i = 0; while (!document.getElementById("board").classList.contains("won") && i++ < 200) document.getElementById("hint-btn").click(); }, 400);

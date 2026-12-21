@@ -41,6 +41,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   padding: max(8px, env(safe-area-inset-top)) 6px max(8px, env(safe-area-inset-bottom));
 }
 
+/* the mascot kit's chin mask: the neckerchief shape in white */
+.mk-nk * { fill: #fff !important; stroke: #fff !important; }
+
 /* plate ornament: the buddy bobs gently */
 .chug { animation: chug 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
 @keyframes chug { 0%,100% { transform: translateY(0) } 12% { transform: translateY(-1.5px) } 24% { transform: translateY(0) } 36% { transform: translateY(-1px) } 48% { transform: translateY(0) } }
