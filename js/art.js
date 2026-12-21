@@ -160,7 +160,8 @@ window.ART = (() => {
     ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1);
     ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.strokeStyle = O; ctx.lineWidth = 2.6;
     ctx.fillStyle = "#ffe58a";
-    ctx.beginPath(); ctx.moveTo(-20, -4); ctx.quadraticCurveTo(-22, -20, -4, -18); ctx.quadraticCurveTo(8, -18, 12, -10); ctx.lineTo(18, -10); ctx.quadraticCurveTo(16, 2, 0, 2); ctx.lineTo(-20, 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // body: round chest at the front (under the head), a little tail tipped up at the back
+    ctx.beginPath(); ctx.moveTo(16, 2); ctx.quadraticCurveTo(24, -12, 10, -16); ctx.lineTo(-10, -15); ctx.lineTo(-22, -21); ctx.quadraticCurveTo(-24, 0, -8, 2); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.arc(8, -26, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#ffa65c"; ctx.beginPath(); ctx.moveTo(18, -27); ctx.quadraticCurveTo(26, -26, 25, -22); ctx.quadraticCurveTo(21, -20, 17, -22); ctx.closePath(); ctx.fill(); ctx.lineWidth = 1.8; ctx.stroke();
     ctx.fillStyle = O; ctx.beginPath(); ctx.arc(11, -28, 1.8, 0, Math.PI * 2); ctx.fill();

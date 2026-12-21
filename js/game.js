@@ -4,7 +4,7 @@
   const { Engine, Bodies, Body, Composite, Query, Events } = Matter;
   const ART = window.ART, LV = window.LEVELS, HI = window.HOUSE_ICONS;
   const W = LV.W, H = LV.H, WATER = LV.WATER;
-  const COUNT_MS = 3000, STEP = Math.PI / 4;                // count length; one press of a turn button is 45 degrees
+  const SETTLE_MS = 700, STEP = Math.PI / 4;                // still this long once all are placed = won; one turn press is 45 degrees
   const FLIP_MS = 1800;                                      // the gravity block flips gravity this long after it's placed
   let skew = 0;                                              // lets the tests run time faster
   const clock = () => performance.now() + skew;
@@ -249,11 +249,14 @@
   function checkAll() {
     if (phase !== "play") return;
     const ready = !held && blocks.every(b => (b.state === "world" || b.state === "gone") && !b.flipAt);
-    if (ready && !countStart) { countStart = clock(); lastShown = 0; setHint("Hold steady…"); }
+    if (ready && !countStart) { countStart = clock(); stillSince = 0; setHint("Letting it settle…"); }
     if (!ready) stopCount();
   }
-  let lastShown = 0;
-  function stopCount() { countStart = 0; $("count").className = "count"; }
+  // No countdown (Jaime: it made the game feel slow). Once every block is placed, the level is won
+  // as soon as the whole stack has stayed still for a moment.
+  let stillSince = 0;
+  function stopCount() { countStart = 0; stillSince = 0; }
+  const settled = () => blocks.every(b => b.state !== "world" || (b.body.speed < 0.06 && Math.abs(b.body.angularVelocity) < 0.003));
   function lost(body) {
     const p = body.position;
     return p.y > WATER + 18 || p.y < -160 || p.x < -260 || p.x > W + 260;
@@ -285,9 +288,9 @@
       }
     }
     if (countStart) {
-      const left = COUNT_MS - (now - countStart), n = Math.max(1, Math.ceil(left / 1000));
-      if (n !== lastShown) { lastShown = n; const c = $("count"); c.textContent = n; c.className = "count on"; void c.offsetWidth; c.classList.add("go"); SND.tick(); }
-      if (left <= 0) win();
+      if (!settled()) stillSince = 0;
+      else if (!stillSince) stillSince = now;
+      else if (now - stillSince >= SETTLE_MS && now - countStart >= 300) win();
     }
   }
 
