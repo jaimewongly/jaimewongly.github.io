@@ -5,22 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f6ead9">
   <title>Toy Box · a sliding block puzzle</title>
-  <meta name="description" content="Toy Box: slide the wooden blocks along their length to clear a path, so the red block gets out through the gap in the side. 300 levels, each checked to be solvable.">
+  <meta name="description" content="Toy Box: slide the wooden blocks along their length to clear a path, so the little red car gets out through the gap in the side. 300 levels, each checked to be solvable.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Toy Box · a sliding block puzzle">
-  <meta property="og:description" content="Slide the wooden blocks aside so the red block gets out of the toy box.">
+  <meta property="og:description" content="Slide the wooden blocks aside so the little red car gets out of the toy box.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/house-frame.css?v=2">
+  <link rel="stylesheet" href="css/house-frame.css?v=3">
   <style>
-    /* Toy Box: a red-block title; the little red block rocks at the plate's corner */
+    /* Toy Box: a red title; the little red car rocks at the plate's corner */
     .hf { --hf-title: #d65a4d; --hf-shadow: #f3d3c3; }
     .hf .hf-orn { left: -18px; top: -14px; width: 36px; height: 36px; }
     .hf .hf-orn .orn-swing { transform-box: fill-box; transform-origin: 50% 100%; animation: hf-sway 4.5s ease-in-out infinite; }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=2">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='1' y='1' width='38' height='38' rx='9' fill='%23d9b48c' stroke='%237a4e32' stroke-width='2'/%3E%3Crect x='6' y='6' width='28' height='28' rx='4' fill='%23f2e0c4'/%3E%3Crect x='7' y='15' width='22' height='11' rx='3.5' fill='%23e8685b' stroke='%237a4e32' stroke-width='2'/%3E%3Crect x='27' y='8' width='6' height='15' rx='2.5' fill='%23f3d6a4' stroke='%237a4e32' stroke-width='1.6' transform='translate(0 12)'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css?v=3">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='1' y='1' width='38' height='38' rx='9' fill='%23d9b48c' stroke='%237a4e32' stroke-width='2'/%3E%3Crect x='5' y='5' width='30' height='30' rx='4' fill='%23f2e0c4'/%3E%3Cg stroke='%237a4e32' stroke-width='1.6'%3E%3Crect x='10' y='10' width='7' height='4' rx='1.5' fill='%235c4a63'/%3E%3Crect x='23' y='10' width='7' height='4' rx='1.5' fill='%235c4a63'/%3E%3Crect x='10' y='26' width='7' height='4' rx='1.5' fill='%235c4a63'/%3E%3Crect x='23' y='26' width='7' height='4' rx='1.5' fill='%235c4a63'/%3E%3C/g%3E%3Crect x='6' y='12' width='29' height='16' rx='5' fill='%23e8685b' stroke='%237a4e32' stroke-width='2'/%3E%3Crect x='22' y='15' width='5' height='10' rx='2' fill='%23bfe3ee' stroke='%237a4e32' stroke-width='1.4'/%3E%3Crect x='12' y='16' width='4' height='8' rx='1.5' fill='%23bfe3ee' stroke='%237a4e32' stroke-width='1.4'/%3E%3C/svg%3E">
 </head>
 <body>
   <div id="app">
@@ -80,7 +80,7 @@
   <dialog id="help" class="sheet">
     <h2>How to play</h2>
     <div class="how-pic" id="how-pic"></div>
-    <p>Get the <b>red block</b> out of the toy box through the <b>gap</b> in the right-hand side.</p>
+    <p>Get the little <b>red car</b> out of the toy box through the <b>gap</b> in the right-hand side.</p>
     <p><b>Drag</b> a block to slide it. Blocks only slide <b>along their length</b>: long-ways blocks slide left and right, tall blocks slide up and down. Slide the others aside to clear a path.</p>
     <p class="small-print">Sliding one block, however far, counts as one move. Every level can be solved, and it tells you the fewest moves possible. Try to match it, or just get out! Undo and Restart are always there, and Hint shows a good next move.</p>
     <form method="dialog"><button class="btn primary">Let's play</button></form>
@@ -92,13 +92,13 @@
     <form method="dialog"><button class="btn primary">Done</button></form>
   </dialog>
 
-  <script src="js/house-kit.js?v=2"></script>
-  <script src="js/house-icons.js?v=2"></script>
-  <script src="js/art.js?v=2"></script>
-  <script src="js/sound.js?v=2"></script>
-  <script src="js/engine.js?v=2"></script>
-  <script src="js/levels.js?v=2"></script>
-  <script src="js/app.js?v=2"></script>
+  <script src="js/house-kit.js?v=3"></script>
+  <script src="js/house-icons.js?v=3"></script>
+  <script src="js/art.js?v=3"></script>
+  <script src="js/sound.js?v=3"></script>
+  <script src="js/engine.js?v=3"></script>
+  <script src="js/levels.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

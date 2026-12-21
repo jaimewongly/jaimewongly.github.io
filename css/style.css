@@ -7,7 +7,7 @@
   --cream: #fffaf3;
   --accent: #c98a4b;        /* picked tabs, primary buttons: honey wood, a shade deeper */
   --accent-shadow: #9c6633;
-  --accent-2: #d65a4d;      /* the red block */
+  --accent-2: #d65a4d;      /* the red car */
   --accent-2-shadow: #a8443a;
   --page: #f6ead9;
   --page-dot: #eedcc3;
@@ -71,8 +71,11 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 #board .blk.out { transition: transform .55s cubic-bezier(.5,0,.6,1); }
 #board .blk .lift { transition: transform .12s ease; }
 .won #board .blk { cursor: default; }
-#board .hero-star { transform-box: fill-box; animation: star-twinkle 5s ease-in-out infinite; }
-@keyframes star-twinkle { 0%, 82%, 100% { transform: scale(1) rotate(0deg); } 88% { transform: scale(1.25) rotate(14deg); } 94% { transform: scale(.95) rotate(-4deg); } }
+/* a little life: the red car's headlights blink now and then, and it gives a tiny engine shiver */
+#board .hero-lights { animation: lights-blink 5s ease-in-out infinite; }
+#board .hero:not(.drag):not(.out) .car { transform-box: fill-box; transform-origin: 50% 50%; animation: car-idle 5s ease-in-out infinite; }
+@keyframes lights-blink { 0%, 80%, 86%, 100% { opacity: 1; } 83% { opacity: .15; } }
+@keyframes car-idle { 0%, 86%, 100% { transform: translate(0, 0); } 88% { transform: translate(.8px, -.6px); } 90% { transform: translate(-.8px, .4px); } 92% { transform: translate(.6px, -.4px); } 94% { transform: translate(0, 0); } }
 #board .exit-arrow { animation: nudge 1.6s ease-in-out infinite; }
 @keyframes nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
 #board .hint-ring { animation: hint-pulse .9s ease-in-out 4; }
@@ -82,7 +85,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 #board .blk.hop .lift { animation: hop .5s ease-out var(--d, 0s) both; }
 @keyframes hop { 0%, 100% { transform: translate(0, 0); } 40% { transform: translate(0, -7px); } }
 
-/* little blocks and stars that pop up when the red block gets out */
+/* little blocks that pop up when the red car gets out */
 .confetti { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
 .confetti span { position: absolute; top: 40%; width: 16px; height: 11px; border-radius: 3px; border: 2px solid var(--outline);
   animation: pop-up 1.6s cubic-bezier(.2,.7,.4,1) both; }

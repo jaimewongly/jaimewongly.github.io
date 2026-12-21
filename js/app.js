@@ -1,4 +1,4 @@
-// Toy Box: the game screen. Slide the wooden blocks along their length so the red block gets out
+// Toy Box: the game screen. Slide the wooden blocks along their length so the red car gets out
 // through the gap in the right-hand side of the box. Levels come from js/levels.js (made and checked
 // by tools/make-levels.html): every one is solvable, and each knows its fewest possible moves.
 (function () {
@@ -166,7 +166,7 @@
     delete store.boards[key];
     save(); updateBars();
     $("board-wrap").classList.add("won");
-    // the red block whooshes out through the gap, and the others give a little hop
+    // the red car whooshes out through the gap, and the others give a little hop
     const hero = el(0);
     if (!reduced()) {
       hero.classList.add("out");
@@ -275,7 +275,7 @@
 
   // ---------- how to play and settings ----------
   function howPic() {
-    // a little 4x4 box: the tall block slides down, then the red block slides out
+    // a little 4x4 box: the tall block slides down, then the red car drives out
     const n = 4, size = n * S;
     const blk = (cls, x, y, w, h, kind, seed) => `<g class="${cls}"><g transform="translate(${x} ${y})">${A.block(w, h, kind, seed)}</g></g>`;
     return `<svg viewBox="${-W} ${-W} ${size + 2 * W + 30} ${size + 2 * W}" aria-hidden="true">${A.box(n, 1)}${A.exitArrow(n, 1)}` +

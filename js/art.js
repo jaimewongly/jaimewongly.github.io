@@ -1,5 +1,5 @@
 // Toy Box art: EVERYTHING the game looks like lives here (plus the page colours in css/style.css :root).
-// Theme: honey-wood toy blocks in a wooden toy box, and one red-painted block that wants out through
+// Theme: honey-wood toy blocks in a wooden toy box, and one little red toy car that wants out through
 // the gap in the side. House style: flat fills, warm-brown #7a4e32 outlines, no gradients, gloss or blur.
 (function () {
   "use strict";
@@ -10,7 +10,7 @@
     // the game's display name: the one place to change it (page title and title plate read it)
     NAME: "Toy Box",
     TAG: "a sliding block puzzle",
-    hero: "red block",
+    hero: "red car",
     winTitle: "Out of the box!",
 
     S: 60,       // one cell in board units
@@ -25,7 +25,9 @@
       woods: ["#f3d6a4", "#efcd92", "#f6ddb3", "#ecc88b"],   // honey woods, a touch different block to block
       grain: "#c99560",
       hero: "#e8685b",
-      heroDark: "#c9524a",
+      wheel: "#5c4a63",
+      glass: "#bfe3ee",
+      light: "#ffe08a",
       star: "#fff3d6",
       hint: "#ffd45e",
     },
@@ -54,12 +56,7 @@
     // one block drawn at (0, 0): w x h board units. kind "hero" or "wood"; seed picks its wood and grain
     block(w, h, kind, seed = 0) {
       const c = ART.colors, p = 3.5, x = p, y = p, bw = w - 2 * p, bh = h - 2 * p;
-      if (kind === "hero") {
-        const sx = w - 22, sy = h / 2;   // a small cream star painted near the front
-        return `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="11" fill="${c.hero}" stroke="${O}" stroke-width="2.8"/>` +
-          `<path d="M${x + 9} ${y + 8}H${x + bw - 9}" stroke="#f08a7e" stroke-width="3" stroke-linecap="round"/>` +
-          `<g class="hero-star" style="transform-origin:${sx}px ${sy}px">${star(sx, sy, 8.5, c.star)}</g>`;
-      }
+      if (kind === "hero") return car(w, h);
       const wood = c.woods[seed % c.woods.length];
       let g = `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="10" fill="${wood}" stroke="${O}" stroke-width="2.8"/>`;
       g += grain(x, y, bw, bh, w >= h, seed);
@@ -79,11 +76,11 @@
         `<path d="${d}" fill="none" stroke="${ART.colors.hint}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
     },
 
-    // the title plate's ornament: a tiny red block that rocks to and fro
+    // the title plate's ornament: a tiny red toy car that rocks to and fro
     ornament() {
-      return `<svg viewBox="0 0 40 40"><g class="orn-swing" transform="translate(4 12)">${ART.block(34, 18, "hero").replace(/rx="11"/, 'rx="5"').replace(/stroke-width="2.8"/, 'stroke-width="2.2"')}</g></svg>`;
+      return `<svg viewBox="0 0 40 40"><g class="orn-swing" transform="translate(2 11)">${miniCar(36, 19)}</g></svg>`;
     },
-    // the win card picture: the red block hopping out of an open toy box
+    // the win card picture: the red toy car hopping out of an open toy box
     winArt() {
       const c = ART.colors;
       return `<svg viewBox="0 0 120 70" aria-hidden="true">
@@ -91,24 +88,46 @@
         <path d="M10 30H90V38H10Z" fill="${c.wallTop}" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>
         <g transform="translate(22 14) rotate(-8)">${smallBlock(26, 18, c.woods[0])}</g>
         <g transform="translate(46 16) rotate(6)">${smallBlock(18, 16, c.woods[1])}</g>
-        <g class="win-hop" transform="translate(76 6) rotate(-14)"><rect x="0" y="0" width="36" height="19" rx="5" fill="${c.hero}" stroke="${O}" stroke-width="2.4"/>${star(26, 9.5, 5, c.star)}</g>
+        <g class="win-hop" transform="translate(74 4) rotate(-14)">${miniCar(40, 21)}</g>
       </svg>`;
     },
   };
 
+  // the red toy car, seen from above and facing right (towards the gap), drawn in a w x h cell space
+  // (made for 120 x 60; it scales with w and h). Wheels peek out top and bottom, two windows, two headlights.
+  function car(w, h) {
+    const c = ART.colors, p = 3.5, bw = w - 2 * p, bh = h - 2 * p;
+    const sx = w / 120, sy = h / 60, X = (v) => f2(v * sx), Y = (v) => f2(v * sy);
+    let g = "";
+    for (const wx of [18, 80]) for (const wy of [0.5, 51.5]) {   // wheels, under the body so only their edges peek out
+      g += `<rect x="${X(wx)}" y="${Y(wy)}" width="${X(22)}" height="${Y(8)}" rx="${Y(3)}" fill="${c.wheel}" stroke="${O}" stroke-width="2"/>`;
+    }
+    g += `<rect x="${p}" y="${p}" width="${bw}" height="${bh}" rx="${Y(12)}" fill="${c.hero}" stroke="${O}" stroke-width="2.8"/>`;
+    g += `<path d="M${X(14)} ${Y(10.5)}H${X(56)}" stroke="#f08a7e" stroke-width="${f2(3 * sy)}" stroke-linecap="round"/>`;   // a flat painted shine line
+    // the back window, then the windscreen (a bit bigger, nearer the front)
+    g += `<rect x="${X(32)}" y="${Y(15.5)}" width="${X(13)}" height="${Y(29)}" rx="${Y(5)}" fill="${c.glass}" stroke="${O}" stroke-width="2.2"/>`;
+    g += `<rect x="${X(65)}" y="${Y(13.5)}" width="${X(17)}" height="${Y(33)}" rx="${Y(6)}" fill="${c.glass}" stroke="${O}" stroke-width="2.2"/>`;
+    g += `<g class="hero-lights">` + [17, 43].map((ly) => `<circle cx="${X(108)}" cy="${Y(ly)}" r="${f2(3.6 * sy)}" fill="${c.light}" stroke="${O}" stroke-width="1.6"/>`).join("") + `</g>`;
+    return `<g class="car">${g}</g>`;
+  }
+
+  // a simpler car for small pictures (title ornament, win card): fewer parts, so the outlines stay readable
+  function miniCar(w, h) {
+    const c = ART.colors, wl = w * 0.24, wh = h * 0.2;
+    let g = "";
+    for (const wx of [w * 0.14, w * 0.6]) for (const wy of [-wh * 0.35, h - wh * 0.65]) {
+      g += `<rect x="${f2(wx)}" y="${f2(wy)}" width="${f2(wl)}" height="${f2(wh)}" rx="${f2(wh * 0.4)}" fill="${c.wheel}" stroke="${O}" stroke-width="1.6"/>`;
+    }
+    g += `<rect x="0" y="0" width="${w}" height="${h}" rx="${f2(h * 0.24)}" fill="${c.hero}" stroke="${O}" stroke-width="2.2"/>`;
+    g += `<rect x="${f2(w * 0.52)}" y="${f2(h * 0.2)}" width="${f2(w * 0.17)}" height="${f2(h * 0.6)}" rx="${f2(h * 0.12)}" fill="${c.glass}" stroke="${O}" stroke-width="1.6"/>`;
+    g += `<rect x="${f2(w * 0.22)}" y="${f2(h * 0.24)}" width="${f2(w * 0.13)}" height="${f2(h * 0.52)}" rx="${f2(h * 0.1)}" fill="${c.glass}" stroke="${O}" stroke-width="1.6"/>`;
+    g += [0.27, 0.73].map((t) => `<circle cx="${f2(w * 0.9)}" cy="${f2(h * t)}" r="${f2(h * 0.08)}" fill="${c.light}"/>`).join("");
+    return g;
+  }
+
   function smallBlock(w, h, fill) {
     return `<rect x="0" y="0" width="${w}" height="${h}" rx="4" fill="${fill}" stroke="${O}" stroke-width="2.2"/>` +
       `<path d="M4 ${f2(h * 0.4)}q${f2(w * 0.25)} -3 ${f2(w * 0.5)} 0t${f2(w * 0.4)} 0" fill="none" stroke="${ART.colors.grain}" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>`;
-  }
-
-  // a five-point star with rounded corners
-  function star(cx, cy, r, fill) {
-    let d = "";
-    for (let i = 0; i < 10; i++) {
-      const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.48 : r;
-      d += `${i ? "L" : "M"}${f2(cx + Math.cos(a) * rr)} ${f2(cy + Math.sin(a) * rr)}`;
-    }
-    return `<path d="${d}Z" fill="${fill}" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>`;
   }
 
   // wood grain: two or three gentle wavy lines running along the block, and sometimes a little knot
