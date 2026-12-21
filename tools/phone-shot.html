@@ -3,9 +3,9 @@
 <body><iframe id="f"></iframe>
 <script>
 // for 2x renders of the real game at phone size: closes the first-visit help and lays a few hint pieces.
-// ?n=5 size, ?hints=8 pieces, ?train=0 no waiting engine, ?solve=1 hint to the end and hide the win card
+// ?n=5 size, ?hints=8 pieces, ?solve=1 hint to the end and hide the win card
 const f = document.getElementById("f"), qs = new URLSearchParams(location.search);
-f.src = "../index.html?shot=1" + (qs.get("train") === "0" ? "&train=0" : "");
+f.src = "../index.html?shot=1";
 f.addEventListener("load", () => setTimeout(() => {
   const d = f.contentDocument, h = d.getElementById("help"); if (h && h.open) h.close();
   const n = qs.get("n") || "7", hints = +(qs.get("hints") || 9), solve = qs.get("solve") === "1";
@@ -14,10 +14,10 @@ f.addEventListener("load", () => setTimeout(() => {
     for (let i = 0; i < (solve ? 200 : hints); i++) { if (d.getElementById("board").classList.contains("won")) break; d.getElementById("hint-btn").click(); }
     if (solve) d.getElementById("ribbon").style.display = "none";
     // ?freeze=K: hold the win once K pieces of track have dropped (later pieces are put back to the brown line),
-    // pose the falling ones by hand, and keep the engine where it waited
+    // pose the falling ones by hand
     const K = +(qs.get("freeze") || 0); if (!K) return;
     const st = d.createElement("style"); st.textContent = ".cellbg, .clue { transition: none !important; }"; d.head.appendChild(st);
-    const order = [], board = d.getElementById("board"), train = qs.get("train") !== "0";
+    const order = [], board = d.getElementById("board");
     const fix = () => {
       mo.disconnect();
       d.querySelectorAll(".sl.drop").forEach(x => { if (!order.includes(x.dataset.e)) order.push(x.dataset.e); });
@@ -27,7 +27,6 @@ f.addEventListener("load", () => setTimeout(() => {
       });
       d.getElementById("runner-layer").style.display = "none";
       d.querySelectorAll(".flash").forEach(x => x.style.display = "none");
-      const pk = d.querySelector(".park"); if (train && pk) pk.classList.add("on");
       // headless renders don't run animations, so the last few pieces are posed mid-fall by hand
       const lift = [[-5, .35], [-2.6, .8], [-.8, 1]];
       order.slice(0, K).forEach((e, j) => {

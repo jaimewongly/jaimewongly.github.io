@@ -115,9 +115,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes blpop { 40% { stroke-width: 2.1; } }
 .lo.drop, .lf.drop, .sl.drop { animation: drop .38s cubic-bezier(.3, 1.4, .6, 1) both; }
 @keyframes drop { from { transform: translateY(-7px); opacity: 0; } 45% { opacity: 1; } }
-.park { opacity: 0; transition: transform .28s ease-out, opacity .2s; pointer-events: none; }
-.park.on { opacity: 1; }
-.park .flip { transition: transform .2s; }
 .cross { stroke: var(--cross); stroke-width: .75; stroke-linecap: round; fill: none; opacity: 0; }
 .cross.on { opacity: 1; }
 .flash { fill: none; stroke: var(--hintc); stroke-width: 4.2; stroke-linecap: round; opacity: 0; pointer-events: none; }
@@ -125,6 +122,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .flash.bad { stroke: var(--oops); }
 @keyframes flash { 0%, 60% { opacity: .75; } 100% { opacity: 0; } }
 .runner { pointer-events: none; }
+/* the engine hops on once the track is down */
+.runner .hop { animation: hopon .45s cubic-bezier(.3, 1.5, .6, 1) both; }
+@keyframes hopon { from { transform: translateY(-9px) scale(.5); opacity: 0; } 40% { opacity: 1; } }
 
 /* ---------- controls ---------- */
 .controls { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }

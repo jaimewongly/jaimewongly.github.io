@@ -132,14 +132,13 @@
       crosses += `<path class="cross" data-e="${e}" d="M${mx - s} ${my - s}L${mx + s} ${my + s}M${mx + s} ${my - s}L${mx - s} ${my + s}"/>`;
     }
     for (let v = 0; v < T.V; v++) { const [x, y] = dotXY(v); dots += `<circle class="ring" data-v="${v}" cx="${x}" cy="${y}" r="2"/><circle class="dot" data-v="${v}" cx="${x}" cy="${y}" r=".55"/>`; }
-    svg.innerHTML = `<rect x="${-M}" y="${-M}" width="${W}" height="${W}" fill="transparent"/><g>${cellsS}</g><g>${cluesS}</g><g>${flashes}</g><g>${crosses}</g><g>${dots}</g><g id="t-b">${lines}</g><g id="t-o"></g><g id="t-f"></g><g id="t-s"></g><g id="park-layer"></g><g id="runner-layer"></g>`;
+    svg.innerHTML = `<rect x="${-M}" y="${-M}" width="${W}" height="${W}" fill="transparent"/><g>${cellsS}</g><g>${cluesS}</g><g>${flashes}</g><g>${crosses}</g><g>${dots}</g><g id="t-b">${lines}</g><g id="t-o"></g><g id="t-f"></g><g id="t-s"></g><g id="runner-layer"></g>`;
     const pick = (sel, attr, len) => { const a = new Array(len); svg.querySelectorAll(sel).forEach(x => a[+x.dataset[attr]] = x); return a; };
     el = { cell: pick(".cellbg", "k", n * n), clue: pick(".clue", "k", n * n), lo: [], lf: [], sl: [], bl: pick(".bl", "e", T.E),
       cross: pick(".cross", "e", T.E), flash: pick(".flash", "e", T.E), dot: pick(".dot", "v", T.V), ring: pick(".ring", "v", T.V) };
     $("board").classList.remove("won");
     // thinner track on big boards, a bit bolder on small ones
-    parkV = -1; trackKey = ""; laid = new Uint8Array(T.E);
-    $("park-layer").innerHTML = `<g class="park"><g class="flip">${TH.engine(0.78)}</g></g>`;
+    trackKey = ""; laid = new Uint8Array(T.E);
     fitBoard();
   }
 
@@ -252,7 +251,6 @@
       const bad = S.opts.mistakes && deg[v] > 2;
       el.dot[v].classList.toggle("bad", bad); el.ring[v].classList.toggle("on", bad);
     }
-    park(deg);
     $("svg").setAttribute("aria-label", `Puzzle board, ${n} by ${n}. ${Array.from(P).filter(v => v === 1).length} pieces of track laid.`);
     $("undo-btn").disabled = !hist.length || done;
     $("restart-btn").disabled = done || !P.some(v => v);
@@ -265,45 +263,10 @@
   const headingOf = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
   const levelSide = h => Math.abs(h) < 45 ? 1 : Math.abs(h) > 135 ? -1 : 0;   // 0: up or down
   const turnTo = (from, to) => from + ((((to - from) % 360) + 540) % 360 - 180);   // the short way round
-  const pose = (ang, side) => `rotate(${ang.toFixed(2)}deg) scaleY(${side.toFixed(3)})`;
 
-  // while you play, the engine waits at the end of the track you laid last
-  // Jaime hasn't decided whether the engine waits on the board while you solve (train=0 in the address leaves it off for now)
-  const WAITS = new URLSearchParams(location.search).get("train") !== "0";
-  let laid = new Uint8Array(0), parkFrom = -1;
-  let parkV = -1, parkTo = -1, parkAng = 0, parkSide = 1;
-  function park(deg) {
-    const g = $("park-layer").firstChild; if (!g) return;
-    if (done && WAITS && g.classList.contains("on")) return;   // stays put while the track is laid, then rides off
-    // the piece that closes the loop: stay where you are (no loose end left to wait at)
-    if (parkV >= 0 && deg[parkV] === 2 && g.classList.contains("on") && !deg.some(d => d === 1)) return;
-    if (parkTo >= 0 && deg[parkTo] === 1) { parkV = parkTo; }
-    parkTo = -1;
-    if (parkV >= 0 && deg[parkV] !== 1) parkV = -1;
-    if (parkV < 0) for (let v = 0; v < T.V && parkV < 0; v++) if (deg[v] === 1) parkV = v;
-    if (!WAITS || done || parkV < 0) { g.classList.remove("on"); return; }
-    // the track leads in from o, so the engine heads from o towards the loose end
-    const e = T.vEdges[parkV].find(f => P[f] === 1), o = T.ends[e][0] === parkV ? T.ends[e][1] : T.ends[e][0]; parkFrom = o;
-    const [x, y] = dotXY(parkV), [ox, oy] = dotXY(o);
-    const h = headingOf([ox, oy], [x, y]);
-    let side = levelSide(h);
-    if (!side) {   // up or down: walk back along the track to the last level piece
-      let prev = parkV, cur = o; side = parkSide;
-      for (let k = 0; k < T.E; k++) {
-        const f = T.vEdges[cur].find(q => P[q] === 1 && !T.ends[q].includes(prev)); if (f === undefined) break;
-        const nx = T.ends[f][0] === cur ? T.ends[f][1] : T.ends[f][0];
-        const s2 = levelSide(headingOf(dotXY(nx), dotXY(cur)));
-        if (s2) { side = s2; break; }
-        prev = cur; cur = nx; if (cur === parkV) break;
-      }
-    }
-    parkAng = turnTo(parkAng, h); parkSide = side;
-    // sit a little way back from the end, on the last piece
-    const px = x + (ox - x) * 0.32, py = y + (oy - y) * 0.32;
-    g.style.transform = `translate(${px}px, ${py}px)`;
-    g.firstChild.style.transform = pose(parkAng, side);
-    g.classList.add("on");
-  }
+  // which pieces of the real track are down: while you solve it's a plain brown line, and on the win
+  // the track drops in round the loop and the engine hops on (Jaime)
+  let laid = new Uint8Array(0);
 
   function mistakeCount() {
     const { clueOn, deg } = lineCounts(); let m = 0;
@@ -354,7 +317,6 @@
   }
   function setOne(e, v) {
     if (done || busy || P[e] === v) return;
-    if (v === 1) parkTo = lineCounts().deg[T.ends[e][1]] === 0 ? T.ends[e][1] : T.ends[e][0];
     const before = mistakeCount(), prev = P[e];
     apply(e, v); sound(v);
     commit([[e, prev, v]], before);
@@ -459,7 +421,7 @@
       if (!ptr.first.has(e)) ptr.first.set(e, P[e]);
       if (!ptr.mode) ptr.mode = P[e] === 1 ? "erase" : "draw";
       const v = ptr.mode === "draw" ? 1 : (P[e] === 1 ? 0 : P[e]);
-      if (P[e] !== v) { apply(e, v); sound(v); if (v === 1) parkTo = b; }
+      if (P[e] !== v) { apply(e, v); sound(v); }
       ptr.path.push(b);
       renderAll();
     }
@@ -519,7 +481,7 @@
       cells.sort((a, b) => (Math.floor(a / n) + a % n) - (Math.floor(b / n) + b % n))
         .forEach(k => setTimeout(() => el.cell[k] && el.cell[k].classList.add("in"), 40 * (Math.floor(k / n) + k % n)));
     }
-    const myGen = gen, loop = loopRound(), edgesInOrder = loop.map((v, i) => edgeBetween(v, loop[(i + 1) % loop.length]));
+    const myGen = gen, loop = loopVerts(), edgesInOrder = loop.map((v, i) => edgeBetween(v, loop[(i + 1) % loop.length]));
     const quick = instant || reduced(), DROP = 70;
     // the real track drops into place piece by piece round the circuit, then the engine rides it
     edgesInOrder.forEach((e, i) => {
@@ -548,11 +510,10 @@
   function stopRunner() { cancelAnimationFrame(runRAF); clearTimeout(runWait); runRAF = 0; const l = $("runner-layer"); if (l) l.innerHTML = ""; }
   function startRunner() {
     stopRunner();
-    const pk = $("park-layer").firstChild; if (pk) pk.classList.remove("on");
     const pts = loopPoints(); if (pts.length < 3) return;
     const layer = $("runner-layer");
-    layer.innerHTML = `<g class="runner"><g class="flip">${TH.engineBear(n >= 10 ? 1.05 : 1.25)}</g></g>`;
-    const g = layer.firstChild, flip = g.firstChild, L = pts.length;
+    layer.innerHTML = `<g class="runner"><g class="hop"><g class="flip">${TH.engineBear(n >= 10 ? 1.05 : 1.25)}</g></g></g>`;
+    const g = layer.firstChild, flip = g.firstChild.firstChild, L = pts.length;
     // the heading of each piece round the loop, and which side up the engine rides it
     const hd = pts.map((a, i) => headingOf(a, pts[(i + 1) % L]));
     const sd = hd.map(levelSide), h0 = sd.findIndex(v => v !== 0);
@@ -580,15 +541,7 @@
     };
     runRAF = requestAnimationFrame(step);
   }
-  const loopPoints = () => loopRound().map(dotXY);
-  // the loop, starting from where the engine was waiting (if it was)
-  function loopRound() {
-    let vs = loopVerts(); const i = WAITS && parkV >= 0 ? vs.indexOf(parkV) : -1;
-    if (i < 0) return vs;
-    vs = vs.slice(i).concat(vs.slice(0, i));
-    // carry on the way it was facing, not back the way it came
-    return vs[1] === parkFrom ? [vs[0]].concat(vs.slice(1).reverse()) : vs;
-  }
+  const loopPoints = () => loopVerts().map(dotXY);
   function loopVerts() {
     const adj = Array.from({ length: T.V }, () => []);
     for (let e = 0; e < T.E; e++) if (P[e] === 1) { const [a, b] = T.ends[e]; adj[a].push(b); adj[b].push(a); }
