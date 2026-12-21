@@ -467,9 +467,16 @@
     $("next-btn").textContent = S.mode === "daily" ? "Try Endless" : "Next puzzle";
     if (instant) return;
     if (newBest) $("best-pill").classList.add("new-best");
-    setTimeout(() => $("ribbon").classList.add("show"), reduced() ? 0 : Math.min(1400, 90 * D + 400));
+    setTimeout(() => { placeRibbon(); $("ribbon").classList.add("show"); }, reduced() ? 0 : Math.min(1400, 90 * D + 400));
   }
   function hideRibbon() { $("ribbon").classList.remove("show"); }
+  // the win card sits right over the middle of the board
+  function placeRibbon() {
+    const r = $("board").getBoundingClientRect(), rb = $("ribbon");
+    rb.style.setProperty("--rx", `${r.left + r.width / 2}px`);
+    rb.style.setProperty("--ry", `${r.top + r.height / 2}px`);
+  }
+  window.addEventListener("resize", () => { if ($("ribbon").classList.contains("show")) placeRibbon(); });
 
   // ---------- mode, size and difficulty pickers ----------
   function renderChrome() {
