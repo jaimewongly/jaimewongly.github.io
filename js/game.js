@@ -34,10 +34,14 @@
     { axis: "h", at: 0.2, score: 10 }, { axis: "v", at: 0.8, score: 24 },
     { axis: "h", at: 0.82, score: 42 }, { axis: "v", at: 0.2, score: 64 },
   ];
-  const BASE_SPEED = 78;
-  const speedUp = (score) => 1 + Math.min(1.25, score * 0.011);
-  const spawnGap = (score, open) => Math.max(0.42, 1.85 * Math.pow(0.986, score)) / (1 + 0.14 * (open - 2));
-  const patience = (score) => 5.6 - Math.min(2.6, score * 0.028);
+  // Drivers are cautious: they cruise slowly and wait at each crossing until you rush them through
+  // with a swipe. Left waiting too long, they lose patience and set off by themselves, looking or not.
+  const BASE_SPEED = 52;      // a calm cruise
+  const RUSH = 2.8;           // a rushed vehicle goes this many times faster
+  const STOP_LINE = ROAD + 14; // cautious drivers wait this far before a crossing's centre (behind the zebra)
+  const speedUp = (score) => 1 + Math.min(1.1, score * 0.009);
+  const spawnGap = (score, open) => Math.max(0.5, 2.1 * Math.pow(0.988, score)) / (1 + 0.14 * (open - 2));
+  const patience = (score) => 6 - Math.min(3.2, score * 0.03);
 
   // ---------- canvas and the town ----------
   const canvas = $("town"), ctx = canvas.getContext("2d"), wrap = $("town-wrap");
@@ -67,7 +71,7 @@
     hideCard(); $("look-btn").hidden = true; $("pause-btn").hidden = false;
     paused = false; $("pause-btn").textContent = "Pause";
     hud();
-    setHint("Tap a vehicle to make it stop. Tap it again to let it go.");
+    setHint("Swipe a waiting vehicle the way it’s driving to rush it through.");
   }
 
   const roadPos = (r) => r.at * (r.axis === "v" ? W : H);
@@ -97,13 +101,33 @@
         id: nextId++, kind, axis: r.axis, dir, lane, pos: start, L: k.L, W: k.W,
         top: k.speed * BASE_SPEED * speedUp(score) * (0.9 + Math.random() * 0.2),
         speed: 0, stopped: false, waited: 0, mood: "happy", colour: T.colourFor(kind, Math.random()),
-        heavy: !!k.heavy,
+        heavy: !!k.heavy, rush: false, rushC: null, go: null, lineWait: 0, atLine: false,
       };
       v.speed = v.top;
       cars.push(v);
       return true;
     }
     return false;
+  }
+
+  // the centre of the next crossing on a vehicle's way that its back hasn't cleared yet (null: none left)
+  function nextCrossing(v) {
+    let best = null, bd = Infinity;
+    const tail = v.pos - v.dir * v.L / 2;
+    ROADS.forEach((r, i) => {
+      if (i >= open || r.axis === v.axis) return;
+      const c = roadPos(r);
+      if ((c + v.dir * ROAD - tail) * v.dir <= 0) return;   // already through this one
+      const d = (c - v.pos) * v.dir;
+      if (d < bd) { bd = d; best = c; }
+    });
+    return best;
+  }
+  // a swipe: rush this vehicle through the next crossing (it still never bumps the one ahead)
+  function rushIt(v) {
+    v.stopped = false; v.waited = 0; v.lineWait = 0;
+    v.rush = true; v.rushC = nextCrossing(v);
+    SND.go();
   }
 
   // where a vehicle is on the ground, and its footprint
@@ -126,25 +150,54 @@
     spawnIn -= dt;
     if (spawnIn <= 0) { spawn(); spawnIn = spawnGap(score, open) * (0.75 + Math.random() * 0.5); }
     const wait = patience(score);
+    // front vehicles first in every lane, so the ones behind always know where the one ahead ends up
+    cars.sort((a, b) => b.pos * b.dir - a.pos * a.dir);
     for (const v of cars) {
-      let want = v.stopped ? 0 : v.top;
-      // don't bump the vehicle in front in the same lane: slow down and queue behind it
+      const front = v.pos + v.dir * v.L / 2;
+      const c = nextCrossing(v);
+      if (v.rush && v.rushC !== c) v.rush = false;          // rushed through it: back to a calm cruise
+      if (v.go !== null && v.go !== c) v.go = null;
+      let want = v.stopped ? 0 : v.rush ? v.top * RUSH : v.top;
+      v.atLine = false;
+      // cautious: ease to a stop at the next crossing's line and wait there
+      if (!v.stopped && !v.rush && c !== null && v.go !== c) {
+        const dist = (c - v.dir * STOP_LINE - front) * v.dir;
+        if (dist < -3) v.go = c;                               // already past the line (e.g. let go mid-crossing)
+        else {
+          want = Math.min(want, Math.sqrt(2 * 150 * Math.max(0, dist - 0.5)));
+          if (dist < 4 && v.speed < 6) {
+            v.atLine = true; v.lineWait += dt;
+            if (v.lineWait > wait) { v.go = c; v.lineWait = 0; v.heavy ? SND.bigHonk() : SND.honk(); }
+          }
+        }
+      }
+      if (!v.atLine) v.lineWait = 0;
+      // never bump the vehicle in front in the same lane: match its speed early enough to stop in time
       let ahead = null, gap = Infinity;
       for (const o of cars) {
         if (o === v || o.axis !== v.axis || o.dir !== v.dir || Math.abs(o.lane - v.lane) > 1) continue;
         const d = (o.pos - v.pos) * v.dir - (o.L + v.L) / 2;
         if (d > -4 && d < gap) { gap = d; ahead = o; }
       }
-      if (ahead) { if (gap < 9) want = 0; else if (gap < 42) want = Math.min(want, ahead.speed); }
-      const acc = v.heavy ? 110 : 240, brake = v.heavy ? 150 : 460;
+      const acc = v.rush ? (v.heavy ? 170 : 420) : v.heavy ? 100 : 220, brake = v.heavy ? 260 : 520;
+      if (ahead) {
+        // the fastest speed from which it can still stop 8 behind the one ahead (with room to spare)
+        if (gap < 8) want = Math.min(want, ahead.speed * 0.9);
+        else want = Math.min(want, ahead.speed + Math.sqrt(2 * brake * 0.55 * (gap - 8)));
+      }
       v.speed = v.speed < want ? Math.min(want, v.speed + acc * dt) : Math.max(want, v.speed - brake * dt);
       v.pos += v.speed * v.dir * dt;
+      // the hard rule: never closer than 3 to the one ahead, whatever happens
+      if (ahead) {
+        const g = (ahead.pos - v.pos) * v.dir - (ahead.L + v.L) / 2;
+        if (g < 3) { v.pos = ahead.pos - v.dir * ((ahead.L + v.L) / 2 + 3); v.speed = Math.min(v.speed, ahead.speed); }
+      }
       v.braking = v.speed < v.top * 0.6;
       if (v.stopped) {
         v.waited += dt;
         v.mood = v.waited > wait - 1.8 ? "worried" : "happy";
-        if (v.waited > wait) { v.stopped = false; v.waited = 0; v.mood = "happy"; v.honked = clock; v.heavy ? SND.bigHonk() : SND.honk(); }
-      } else v.mood = "happy";
+        if (v.waited > wait) { v.stopped = false; v.waited = 0; v.mood = "happy"; v.go = c; v.heavy ? SND.bigHonk() : SND.honk(); }
+      } else v.mood = v.atLine && v.lineWait > wait - 1.8 ? "worried" : "happy";
       place(v);
     }
     // through safely
@@ -238,6 +291,7 @@
       const k = T.KINDS[v.kind];
       const top = v.axis === "h" ? v.y + v.W / 2 - k.H - v.W * 0.55 - 14 : v.y - v.L / 2 - k.H - 14;
       if (v.stopped) T.bubble(ctx, v.x, top, v.mood === "worried" ? "waiting" : "stopped", t);
+      else if (v.atLine) T.bubble(ctx, v.x, top, v.mood === "worried" ? "waiting" : "queue", t);
     }
     if (crash) { crash.t += 1 / 60; T.bonk(ctx, crash.x, crash.y, crash.t); }
     ctx.restore();
@@ -270,16 +324,54 @@
     }
     return best;
   }
+  // a swipe along a vehicle's way rushes it (one stroke can usher several); a tap stops it or lets it go
+  let stroke = null;
+  const local = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const along = (v, dx, dy) => {
+    const len = Math.hypot(dx, dy) || 1;
+    return ((v.axis === "h" ? dx : dy) * v.dir) / len;
+  };
   canvas.addEventListener("pointerdown", (e) => {
     if (state !== "play" || paused) return;
     e.preventDefault();
-    const r = canvas.getBoundingClientRect();
-    const v = hit(e.clientX - r.left, e.clientY - r.top);
-    if (!v) return;
-    v.stopped = !v.stopped; v.waited = 0;
-    if (v.stopped) SND.stop(); else SND.go();
-    if (!S.rounds && clock < 30 && v.stopped) setHint("Waiting vehicles get impatient and set off on their own, so let them go in time.");
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* not a live pointer: carry on without capture */ }
+    const [x, y] = local(e);
+    stroke = { id: e.pointerId, x0: x, y0: y, lx: x, ly: y, first: hit(x, y), done: new Set(), swiped: false, wrongWay: false };
   });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!stroke || e.pointerId !== stroke.id || state !== "play") return;
+    const [x, y] = local(e);
+    const dx = x - stroke.lx, dy = y - stroke.ly;
+    if (Math.hypot(dx, dy) < 18) return;
+    // the vehicles under this bit of the swipe (and the one it started on)
+    const under = new Set();
+    if (stroke.first) under.add(stroke.first);
+    for (let k = 0; k <= 3; k++) { const v = hit(stroke.lx + dx * k / 3, stroke.ly + dy * k / 3); if (v) under.add(v); }
+    for (const v of under) {
+      if (stroke.done.has(v)) continue;
+      if (along(v, dx, dy) > 0.5) { stroke.done.add(v); rushIt(v); }
+      else if (along(v, dx, dy) < -0.5) stroke.wrongWay = true;
+    }
+    stroke.first = null; stroke.swiped = true; stroke.lx = x; stroke.ly = y;
+  });
+  const endStroke = (e) => {
+    if (!stroke || e.pointerId !== stroke.id) return;
+    const st = stroke; stroke = null;
+    if (state !== "play" || paused) return;
+    const [x, y] = local(e);
+    if (!st.swiped && Math.hypot(x - st.x0, y - st.y0) < 14) {
+      const v = st.first || hit(x, y);
+      if (!v) return;
+      v.stopped = !v.stopped; v.waited = 0; v.rush = false;
+      if (v.stopped) SND.stop(); else { SND.go(); v.go = nextCrossing(v); }
+      tipped.stop = true;
+    } else if (st.done.size) {
+      if (!tipped.rush) { tipped.rush = true; setHint("Rushed! Time your swipes so nothing meets in a crossing."); }
+    } else if (st.wrongWay) setHint("Swipe the way the vehicle is driving to rush it through.");
+  };
+  const tipped = { rush: false, stop: false };
+  canvas.addEventListener("pointerup", endStroke);
+  canvas.addEventListener("pointercancel", (e) => { if (stroke && e.pointerId === stroke.id) stroke = null; });
   canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 
   // ---------- screens and buttons ----------
@@ -324,22 +416,24 @@
   });
   document.addEventListener("visibilitychange", () => { if (document.hidden && state === "play") setPause(true); });
 
-  const mini = (id, kind, axis, dir, colour, w, h, mood) => {
+  const mini = (id, kind, axis, dir, colour, w, h, mood, rushing) => {
     const c = $(id); if (!c) return;
     const r = Math.min(2, devicePixelRatio || 1);
     c.width = w * r; c.height = h * r;
     const x = c.getContext("2d"); x.scale(r, r);
     const k = T.KINDS[kind];
-    const v = { id: 1, kind, axis, dir, colour, mood: mood || "happy", speed: 0 };
-    if (axis === "h") { v.x = w / 2; v.y = h - k.W / 2 - 2; } else { v.x = w / 2; v.y = h - k.L / 2 - 2; }
+    const v = { id: 1, kind, axis, dir, colour, mood: mood || "happy", speed: rushing ? 200 : 0, rush: !!rushing };
+    if (axis === "h") { v.x = rushing ? w / 2 + 12 : w / 2; v.y = h - k.W / 2 - 2; } else { v.x = w / 2; v.y = h - k.L / 2 - 2; }
     x.translate(0, 0); T.vehicle(x, v, 0);
     return x;
   };
   function drawHelp() {
-    mini("rule-1", "car", "h", 1, T.PAL.cars[1], 64, 58);
-    const x = mini("rule-2", "car", "v", 1, T.PAL.cars[0], 48, 92);
-    if (x) T.bubble(x, 24, 14, "stopped", 0);
-    mini("rule-3", "monster", "h", 1, T.PAL.truck, 74, 66);
+    const x1 = mini("rule-1", "car", "v", 1, T.PAL.cars[1], 48, 92);
+    if (x1) T.bubble(x1, 24, 14, "queue", 0);
+    const x2 = mini("rule-2", "car", "h", 1, T.PAL.cars[3], 74, 58, "happy", true);
+    const x3 = mini("rule-3", "car", "v", 1, T.PAL.cars[0], 48, 92);
+    if (x3) T.bubble(x3, 24, 14, "stopped", 0);
+    mini("rule-4", "monster", "h", 1, T.PAL.truck, 74, 66);
   }
   $("help-btn").addEventListener("click", () => { setPause(true); drawHelp(); $("help").showModal(); });
   $("settings-btn").addEventListener("click", () => { setPause(true); $("opt-sound").checked = S.opts.sound; $("settings").showModal(); });
@@ -350,7 +444,7 @@
 
   // a test hook for checking the game by script: only with ?test in the address
   if (/[?&]test\b/.test(location.search)) window.CROSSROADS_TEST = {
-    step, draw, hit, newRound,
+    step, draw, hit, newRound, rushIt, nextCrossing,
     info: () => ({ state, score, open, cars: cars.length, best: S.best, view, W, H }),
     cars: () => cars,
   };
@@ -360,7 +454,7 @@
   hud();
   $("start-best").textContent = S.best ? `Best score: ${S.best}` : "";
   showCard("start-card");
-  setHint("Tap Play to open the town.");
+  setHint("Swipe to rush vehicles through. Tap to stop one.");
   requestAnimationFrame(frame);
   if (!S.seenHelp) { S.seenHelp = true; save(); drawHelp(); $("help").showModal(); }
 })();

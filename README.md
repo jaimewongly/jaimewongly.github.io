@@ -1,11 +1,12 @@
 # Crossroads
 
-A cozy traffic game: cars, vans, buses and the odd chunky monster truck come from every side of the crossroads. Tap a vehicle to make it stop, tap again to let it go. One bump ends the round, and your score is how many vehicles got through safely.
+A cozy traffic rush game: cars, vans, buses and the odd chunky monster truck come from every side of the crossroads. Careful drivers wait at each crossing, so you usher them through: swipe a vehicle the way it's driving to rush it across, or tap one to stop it. Two vehicles meeting in a crossing ends the round, and your score is how many got through safely.
 
 Play it here: https://jaimewongly.github.io/crossroads/
 
 - The town grows as you play: new roads and crossings open, and the traffic gets faster and busier.
-- Vehicles left waiting too long get impatient and set off by themselves, so you can't just stop everything.
+- A rushed vehicle never rear-ends the one ahead in its lane: it only speeds up while its lane is clear. Bumps only happen in crossings, from your timing.
+- Drivers left waiting too long lose patience and set off without looking, so you have to keep the traffic flowing.
 - Monster trucks are big, slow and heavy: they take a moment to stop.
 - Your best score is saved.
 

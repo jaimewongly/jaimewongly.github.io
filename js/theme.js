@@ -9,7 +9,7 @@
 window.THEME = (() => {
   "use strict";
   const NAME = "Crossroads";
-  const TAGLINE = "a tap-to-stop traffic game";
+  const TAGLINE = "a traffic rush game";
 
   const O = "#7a4e32";
   const PAL = {
@@ -77,8 +77,29 @@ window.THEME = (() => {
     ctx.fillStyle = "rgba(0,0,0,.08)";
     if (v.axis === "h") { rr(ctx, -L / 2, -W / 2 + 2, L, W, 8); ctx.fill(); }
     else { rr(ctx, -W / 2, -L / 2 + 2, W, L, 8); ctx.fill(); }
+    if (v.rush && v.speed > 60) whoosh(ctx, v, L, W, H, t);
     if (v.axis === "h") side(ctx, v, k, L, W, H, lift, bob);
     else end(ctx, v, k, L, W, H, lift, bob);
+    ctx.restore();
+  }
+
+  // a rushed vehicle: three short speed lines streaming out behind it
+  function whoosh(ctx, v, L, W, H, t) {
+    ctx.save();
+    ctx.strokeStyle = O; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.globalAlpha = 0.55;
+    const wob = Math.sin(t * 40) * 2;
+    for (let i = 0; i < 3; i++) {
+      const len = 10 + (i === 1 ? 6 : 0) + wob;
+      ctx.beginPath();
+      if (v.axis === "h") {
+        const x0 = -v.dir * (L / 2 + 5), y0 = W / 2 - H * 0.25 - i * H * 0.3;
+        ctx.moveTo(x0, y0); ctx.lineTo(x0 - v.dir * len, y0);
+      } else {
+        const y0 = -v.dir * (L / 2 + 5) - H * 0.4, x0 = (i - 1) * W * 0.32;
+        ctx.moveTo(x0, y0); ctx.lineTo(x0, y0 - v.dir * len);
+      }
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
@@ -176,7 +197,10 @@ window.THEME = (() => {
     ctx.fillStyle = kind === "waiting" ? PAL.wait : PAL.bubble; ctx.fill();
     ctx.lineWidth = 2; ctx.strokeStyle = O; ctx.lineJoin = "round"; ctx.stroke();
     ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fillStyle = kind === "waiting" ? PAL.wait : PAL.bubble; ctx.fill();
-    if (kind === "stopped") {
+    if (kind === "queue") {
+      // politely waiting for a turn: three little dots
+      for (const dx of [-4, 0, 4]) dot(ctx, dx, 0.5, 1.5, O);
+    } else if (kind === "stopped") {
       ctx.fillStyle = PAL.stop;
       rr(ctx, -4.5, -4.5, 3.4, 9, 1.4); ctx.fill(); rr(ctx, 1.1, -4.5, 3.4, 9, 1.4); ctx.fill();
     } else {
