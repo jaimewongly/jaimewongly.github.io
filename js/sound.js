@@ -28,7 +28,7 @@ window.SND = (() => {
       master = ctx.createGain(); master.gain.value = VOLUME;
       outChain(ctx, master);
     }
-    if (ctx.state === "suspended") ctx.resume();
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
     return ctx;
   }
 
