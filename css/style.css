@@ -184,13 +184,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .hint { font-size: 13.5px; margin-top: 6px; }
   .board { border-width: 2.5px; border-radius: 14px; }
 }
-/* phone first: size and difficulty share one row, and the board sits low so the peaks rise into the sky above it */
+/* phone first: size on one row and difficulty on the next (four sizes don't fit beside three difficulties),
+   and the board sits low so the peaks rise into the sky above it */
 @media (max-width: 520px) {
-  .opts { display: flex; justify-content: center; gap: 10px; margin-top: 8px; }
+  .opts { display: flex; flex-direction: column; align-items: center; gap: 5px; margin-top: 7px; }
   .opts .optrow { width: auto; margin: 0; }
   .opts .lb { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .opts .tabs { flex-wrap: nowrap; gap: 4px; }
-  .opts .tab { padding: 0 8px; font-size: 14.5px; }
+  .opts .tab { padding: 0 11px; font-size: 14.5px; min-height: 32px; }
   .board { margin: auto auto 0; }
 }
 @media (max-height: 700px) { .hint { display: none; } }

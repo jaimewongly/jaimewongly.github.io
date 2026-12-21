@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   const X = window.SLINK, TH = window.THEME;
-  const SIZES = [5, 7, 10], DIFFS = ["easy", "medium", "hard"];
+  const SIZES = [4, 5, 7, 10], DIFFS = ["easy", "medium", "hard"];   // 4×4 is the gentle starter size (Jaime)
   const DIFF_NAME = { easy: "Easy", medium: "Medium", hard: "Hard" };
   const PER_LEVEL = 200;            // numbered puzzles for each size and difficulty
   const KEY = "slitherlink:v1";
@@ -19,13 +19,13 @@
   $("favicon").href = TH.favicon;
 
   // ---------- saved state ----------
-  const blank = () => ({ cur: { n: 5, diff: "easy" }, mode: "levels", games: {}, best: {}, solved: {}, endless: {}, daily: {},
+  const blank = () => ({ cur: { n: 4, diff: "easy" }, mode: "levels", games: {}, best: {}, solved: {}, endless: {}, daily: {},
     opts: { mistakes: true, sound: true, fade: true }, seenHelp: false });
   let S;
   try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = blank(); }
   S.opts = Object.assign(blank().opts, S.opts || {});
   if (!["levels", "daily", "endless"].includes(S.mode)) S.mode = "levels";
-  if (!SIZES.includes(S.cur.n)) S.cur.n = 5;
+  if (!SIZES.includes(S.cur.n)) S.cur.n = 4;
   if (!DIFFS.includes(S.cur.diff)) S.cur.diff = "easy";
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private browsing: play on without saving */ } };
 
@@ -146,7 +146,7 @@
     if (!n) return;
     const wrap = $("board-wrap");
     const w = wrap.clientWidth - 10, h = wrap.clientHeight - 16;
-    const bw = Math.floor(Math.max(200, Math.min(w, h, n * 70 + 80)));
+    const bw = Math.floor(Math.max(200, Math.min(w, h, Math.max(n * 70 + 80, 420))));   // a 4×4 still gets a good-sized board
     document.documentElement.style.setProperty("--bw", bw + "px");
     layTrack(bw);
     if (typeof paintScenery === "function") paintScenery();

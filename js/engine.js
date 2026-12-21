@@ -208,6 +208,9 @@
       const { st: sol, inside } = makeLoop(n, R);
       const clues = new Int8Array(n * n);
       for (let k = 0; k < n * n; k++) { let on = 0; for (const e of T.cEdges[k]) on += sol[e]; clues[k] = on; }
+      // some loops can't be worked out step by step even with every number showing: those would come
+      // out as a full board that needs guessing, so try another loop
+      if (!solve(clues, n, LEVEL[diff]).solved && attempt < 29) continue;
       const order = [...Array(n * n).keys()];
       for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
       const minKeep = diff === "easy" ? Math.ceil(n * n * EASY_KEEP) : 0;
