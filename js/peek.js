@@ -1,75 +1,70 @@
-/* A game's own friend pops up from behind its card whenever you scroll it into view: a peek over
-   the card's top edge, on the right (where the card above has no words), then back down. Several can peek at once,
-   straight away (Jaime: 'if your placement would have triggered a peek, we should see one'); the same card waits COOLDOWN before its friend peeks again. Never takes taps. Off with reduced motion. */
+/* Each game's own friend peeks over the top of its card, and how far is set by where the card is on the screen,
+   straight from the scroll position (Jaime, 2026-12-21: "the friends that peek around each game card ... that's the
+   peeking I'm looking for"). As a card comes up from the bottom of the screen its friend rises from behind it, is
+   fully up while the card is in the middle and upper part, then sinks again as the card heads off the top. Scroll a
+   little and they move a little; stop and they stay put. No timers, easing or pops. Reduced motion: a still half peek.
+   On the right of the card, where the card above has no words. Never takes taps. */
 (() => {
   const FRIENDS = {"carrot-patch": {"w": 68, "h": 107, "hx": 0.529, "hb": 0.7062}, "big-top-meadow": {"w": 70, "h": 110, "hx": 0.45, "hb": 0.6609}, "sock-drawer": {"w": 68, "h": 84, "hx": 0.433, "hb": 0.6244}, "teacup-cryptics": {"w": 79, "h": 78, "hx": 0.48, "hb": 0.8932}, "parcel-post": {"w": 65, "h": 89, "hx": 0.46, "hb": 0.6364}, "snowfall-stars": {"w": 67, "h": 81, "hx": 0.5, "hb": 0.5641}, "yarn-paws": {"w": 71, "h": 86, "hx": 0.433, "hb": 0.6327}, "cookie-rush": {"w": 67, "h": 96, "hx": 0.42, "hb": 0.6382}, "cozy-kitchen": {"w": 68, "h": 100, "hx": 0.42, "hb": 0.6191}, "chess-pals": {"w": 64, "h": 110, "hx": 0.48, "hb": 0.7009}, "tile-garden": {"w": 88, "h": 94, "hx": 0.592, "hb": 0.6521}, "spider-solitaire": {"w": 94, "h": 64, "hx": 0.5, "hb": 0.7673}, "slitherlink": {"w": 64, "h": 80, "hx": 0.5, "hb": 0.64}};          // id: { w, h, hx (face centre across), hb (chin, share of height) }
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const COOLDOWN = 9000;  // ms before the same card's friend peeks again (Jaime: "every time you scrolled past")
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // where the card's top edge is, as a share of the screen height (1 = bottom edge, 0 = top edge)
+  const RISE_FROM = 0.98, RISE_TO = 0.62;     // comes up as the card climbs the lower part of the screen
+  const SINK_FROM = 0.28, SINK_TO = 0.02;     // goes down as the card's top heads off the top
   const css = document.createElement("style");
   css.textContent = `
-    .tile.peeking { z-index: 3; }
-    .peeker { position: absolute; z-index: -1; pointer-events: none; transform-origin: 50% 100%;
-      transform: translateY(var(--rise)); animation: peekUp 3.4s cubic-bezier(.3,.7,.3,1) both; }
-    .peeker img { display: block; width: 100%; height: 100%; }
-    @keyframes peekUp {
-      0% { transform: translateY(var(--rise)); }
-      9% { transform: translateY(-3px) rotate(0deg); }
-      15% { transform: translateY(0) rotate(0deg); }
-      30% { transform: translateY(0) rotate(-6deg); }
-      46% { transform: translateY(0) rotate(5deg); }
-      64%, 74% { transform: translateY(0) rotate(0deg); }
-      100% { transform: translateY(var(--rise)); }
-    }`;
+    .tile.has-peeker { z-index: 3; }
+    .peeker { position: absolute; z-index: -1; pointer-events: none; will-change: transform; }
+    .peeker img { display: block; width: 100%; height: 100%; }`;
   document.head.appendChild(css);
-  const last = {};            // id -> when its friend last peeked
-  const waiting = new Set();  // cards in view whose friend hasn't had a turn yet
   const idOf = (tile) => {
     // finished games carry data-id; coming-soon tiles carry data-peek (no data-id, so a tap doesn't count as played)
     const a = tile.querySelector("a.tile-in[data-id], a.tile-in[data-peek]");
     return a && (a.dataset.id || a.dataset.peek);
   };
-  function next() {
-    for (const tile of waiting) {
-      const id = idOf(tile);
-      if (!tile.isConnected || !id || !FRIENDS[id]) { waiting.delete(tile); continue; }
-      if (Date.now() - (last[id] || 0) < COOLDOWN) continue;
-      const r = tile.getBoundingClientRect();                       // really on screen (not just scrolling away)
-      if (r.bottom < 0 || r.top > innerHeight) { waiting.delete(tile); continue; }
-      if (tile.querySelector(".peeker")) continue;
-      waiting.delete(tile); last[id] = Date.now();
-      play(tile, id);
-    }
-  }
-  function play(tile, id) {
-    const f = FRIENDS[id];
-    if (!f || !tile.isConnected) return;
+  const peekers = new Map();    // tile -> { el, rise }
+  function attach(tile) {
+    const id = idOf(tile), f = id && FRIENDS[id];
+    if (!f) return null;
     const el = document.createElement("div"), img = new Image();
-    img.src = `img/friends/${id}.png`; img.alt = ""; el.appendChild(img); el.className = "peeker";
+    img.src = `img/friends/${id}.png`; img.alt = ""; img.decoding = "async"; el.appendChild(img); el.className = "peeker";
     el.style.width = f.w + "px"; el.style.height = f.h + "px";
-    // face on the right of the card (the card above keeps its words on the left); the whole head and shoulders come
-    // up over the card's top edge (Jaime: "I like seeing a lot of them", 2026-12-21)
     el.style.left = Math.min(tile.offsetWidth * 0.8 - f.hx * f.w, tile.offsetWidth - f.w - 4) + "px";  // never past the card's right edge
-    el.style.top = (-12 - f.hb * f.h) + "px";
-    el.style.setProperty("--rise", (f.hb * f.h + 22) + "px");
-    const finish = () => { el.remove(); tile.classList.remove("peeking"); };
-    img.decode().catch(() => {}).then(() => {
-      if (!tile.isConnected) return;
-      tile.classList.add("peeking"); tile.appendChild(el);
-    });
-    el.addEventListener("animationend", finish);
+    el.style.top = (-12 - f.hb * f.h) + "px";      // fully up: head and shoulders over the card's top edge
+    const p = { el, rise: f.hb * f.h + 22 };       // this far down, it's hidden behind its card
+    tile.classList.add("has-peeker"); tile.appendChild(el); peekers.set(tile, p);
+    return p;
   }
-  const io = new IntersectionObserver((list) => {
-    for (const e of list) {
-      if (e.isIntersecting) waiting.add(e.target); else waiting.delete(e.target);
+  const clamp = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+  function amount(top, H) {
+    if (still) return 0.5;
+    const y = top / H;
+    if (y > RISE_TO) return clamp((RISE_FROM - y) / (RISE_FROM - RISE_TO));
+    if (y < SINK_FROM) return clamp((y - SINK_TO) / (SINK_FROM - SINK_TO));
+    return 1;
+  }
+  let queued = false;
+  function update() {
+    queued = false;
+    const H = innerHeight;
+    for (const tile of document.querySelectorAll("#shelf .tile, #soon-shelf .tile")) {
+      const r = tile.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > H * 1.5) continue;         // well off screen: leave it as it is
+      const p = peekers.get(tile) || attach(tile);
+      if (!p) continue;
+      const q = amount(r.top, H);
+      p.el.style.transform = `translateY(${(p.rise * (1 - q)).toFixed(2)}px)`;
     }
-    next();
-  }, { threshold: 0.6 });
-  const seen = new WeakSet();
-  const watch = () => document.querySelectorAll("#shelf .tile, #soon-shelf .tile").forEach((t) => {
-    if (!seen.has(t)) { seen.add(t); io.observe(t); }
-  });
-  watch();
-  for (const id of ["shelf", "soon-shelf"]) { const box = document.getElementById(id); if (box) new MutationObserver(watch).observe(box, { childList: true }); }
-  // a card in view that was still on its cooldown (or waiting its turn) gets it when you next scroll a little
-  addEventListener("scroll", () => { if (waiting.size) next(); }, { passive: true });
+  }
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  if (!still) {
+    addEventListener("scroll", queue, { passive: true });
+    addEventListener("resize", queue, { passive: true });
+  }
+  // the shelf redraws on filters and search: forget old cards and place friends on the new ones
+  for (const id of ["shelf", "soon-shelf"]) {
+    const box = document.getElementById(id);
+    if (box) new MutationObserver(() => { for (const t of peekers.keys()) if (!t.isConnected) peekers.delete(t); queue(); }).observe(box, { childList: true });
+  }
+  if (still) addEventListener("scroll", queue, { passive: true });   // still attach friends as cards come near, just don't move them
+  queue();
 })();
