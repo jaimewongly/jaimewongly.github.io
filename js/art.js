@@ -1,19 +1,22 @@
 // Wobble Rock art: every picture is drawn here (canvas for the scene, SVG for the tray), so a new theme
-// drops in by replacing this one file. PLACEHOLDER ART: flat fills, the house brown outline, plain wood.
+// drops in by replacing this one file. The island look: tall, slim stone heads standing in the sea hold up
+// the tower; the pieces are plain stones, and whole coconuts are the one special piece.
 window.ART = (() => {
   "use strict";
   const NAME = "Wobble Rock";                       // the game's display name, used everywhere
   const TAG = "a block balancing game";
   const O = "#7a4e32";
-  const WOOD = ["#f2c88e", "#eab878", "#f6d7a4", "#e7bf86"];
-  const GRAIN = "#d29e62";
+  const STONE = ["#d8d2ca", "#cec7be", "#e0dbd3", "#d3cbc0"];          // a few close greys, so neighbours read apart
+  const FLECK = "#bcb3a8", SHINE = "#ece8e2";
+  const COCO = { shell: "#9b6a45", lite: "#b78457", fibre: "#7d5234" };
   const ICE = "#d4f0fb", ICE_LINE = "#a9d9ec";
   const C = {
-    // a zen garden: sage hills, raked sand, bamboo, a teal pond with a koi living in it
-    sky: "#e7f0df", cloud: "#ffffff", hill: "#cfe0c7", hill2: "#b9d2b4", sand: "#f2e7cf", rake: "#e0d1b0",
-    bamboo: "#a8cf8e", leaf: "#bfe0a5",
-    water: "#9fd6cf", water2: "#bfe6e0", foam: "#e6f6f2",
+    // an island sea: pale sky, a soft sun, far green islands, teal water
+    sky: "#e1f1f6", cloud: "#ffffff", sun: "#ffe7a8", isle: "#b9d9a6", isle2: "#cde6bd",
+    water: "#8fd3d0", water2: "#a9dfdc", foam: "#e9f7f5",
     stone: "#d9d0c6", stoneDark: "#c6bbae", danger: "#f08a96",
+    // the stone heads
+    face: "#bcae9f", side: "#a69686", hollow: "#6f6258", lite: "#cec2b5", seam: "#8d7d6e", moss: "#9fcf7c", mossLite: "#c4e5a7",
   };
 
   // Every block kind as a polygon (or a circle). outline() moves it so (0, 0) is the centre of mass, which is
@@ -71,11 +74,13 @@ window.ART = (() => {
     return { minX, maxX, minY, maxY };
   }
 
-  // a block's look: wood (one of a few warm tones), ice, vanishing (dotted edge) or the gravity block (lilac, arrows)
+  // a block's look: stone (one of a few close greys), a whole coconut (the round pieces), ice, vanishing
+  // (dotted edge) or the gravity block (lilac, arrows)
   const GRAV = "#d9cdf7", GRAV_LINE = "#b6a5e6";
   function blockLook(b, i) {
     if (b.k === "grav") return { fill: GRAV, line: GRAV_LINE, dashed: false, grav: true };
-    return { fill: b.ice ? ICE : WOOD[i % WOOD.length], line: b.ice ? ICE_LINE : GRAIN, dashed: !!b.vanish };
+    if (SHAPES[b.k].r && !b.ice) return { fill: COCO.shell, line: COCO.fibre, dashed: !!b.vanish, coco: true };
+    return { fill: b.ice ? ICE : STONE[i % STONE.length], line: b.ice ? ICE_LINE : FLECK, dashed: !!b.vanish, ice: !!b.ice };
   }
 
   // ---------- canvas drawing (world units; the caller scales) ----------
@@ -97,6 +102,24 @@ window.ART = (() => {
     ctx.save(); ctx.clip();
     ctx.strokeStyle = look.line; ctx.lineWidth = lw * 0.7;
     if (look.grav) { ctx.restore(); arrows(ctx, lw); ctx.save(); }
+    else if (look.coco) {   // a whole coconut: a soft shine, a few fibre ticks and its three little pores; it turns as it rolls
+      const r = s.r;
+      ctx.strokeStyle = COCO.lite; ctx.lineWidth = lw * 1.4;
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.68, Math.PI * 1.08, Math.PI * 1.42); ctx.stroke();
+      ctx.strokeStyle = COCO.fibre; ctx.lineWidth = lw * 0.55; ctx.beginPath();
+      for (const [dx, dy] of [[-.5, .2], [.45, .35], [.1, .62], [-.2, -.6], [.6, -.3]]) { ctx.moveTo(dx * r, dy * r); ctx.lineTo(dx * r + r * .15, dy * r + r * .09); }
+      ctx.stroke(); ctx.fillStyle = COCO.fibre;
+      for (const [dx, dy] of [[-.22, -.05], [.22, -.05], [0, .28]]) { ctx.beginPath(); ctx.arc(dx * r, dy * r, r * .1, 0, Math.PI * 2); ctx.fill(); }
+    }
+    else if (!look.ice) {   // stone: one soft shine near the top edge and a few flecks
+      const e = extent(k, 0), Wd = e.maxX - e.minX, Hd = e.maxY - e.minY;
+      ctx.strokeStyle = SHINE; ctx.lineWidth = lw * 1.5; ctx.beginPath();
+      if (s.half) { const yb = Math.max(...pts.map(p => p[1])); ctx.arc(0, yb, s.half * 0.74, Math.PI * 1.18, Math.PI * 1.45); }
+      else if (Wd >= Hd) { const yy = e.minY + Math.min(9, Hd * 0.25); ctx.moveTo(e.minX + Wd * 0.1, yy); ctx.lineTo(e.minX + Wd * 0.42, yy); }
+      else { const xx = e.minX + Math.min(9, Wd * 0.25); ctx.moveTo(xx, e.minY + Hd * 0.12); ctx.lineTo(xx, e.minY + Hd * 0.4); }
+      ctx.stroke(); ctx.fillStyle = FLECK;
+      for (const [fx, fy, fr] of [[0.68, 0.62, 2.6], [0.3, 0.72, 2], [0.82, 0.35, 1.8]]) { ctx.beginPath(); ctx.arc(e.minX + Wd * fx, e.minY + Hd * fy, fr, 0, Math.PI * 2); ctx.fill(); }
+    }
     else if (!pts) { ctx.beginPath(); ctx.arc(0, 0, s.r * 0.55, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, s.r * 0.2, 0, Math.PI * 2); ctx.stroke(); }
     else if (s.half) { const yb = Math.max(...pts.map(p => p[1])); ctx.beginPath(); ctx.arc(0, yb, s.half * 0.55, Math.PI, 0); ctx.stroke(); }
     else {
@@ -116,7 +139,16 @@ window.ART = (() => {
     ctx.restore();
   }
 
-  function drawStone(ctx, piece, lw = 3) {
+  // A stone that stands in the sea is drawn as tall, slim stone heads side by side (one for a narrow pillar,
+  // two or three for a wide base); its top is still the stone's flat top. Other stones (a rock overhead) stay rock.
+  const standing = (p, water) => !p.pts && p.y + p.h / 2 >= water;
+  const headsOf = p => { const n = Math.max(1, Math.round(p.w / 85)), S = p.w / n; return Array.from({ length: n }, (_, i) => ({ cx: p.x - p.w / 2 + S * (i + 0.5), S })); };
+  function drawStone(ctx, piece, lw = 3, mood = "calm", water = 660) {
+    if (standing(piece, water)) {
+      const top = piece.y - piece.h / 2, bot = piece.y + piece.h / 2;
+      headsOf(piece).forEach(h => head(ctx, h.cx, top, h.S, bot, mood, false));   // (the moss cap is kept but off: under the pieces it read as a smudge)
+      return;
+    }
     ctx.save(); ctx.lineJoin = "round";
     const pts = piece.pts || [[piece.x - piece.w / 2, piece.y - piece.h / 2], [piece.x + piece.w / 2, piece.y - piece.h / 2], [piece.x + piece.w / 2, piece.y + piece.h / 2], [piece.x - piece.w / 2, piece.y + piece.h / 2]];
     pathPoly(ctx, pts); ctx.fillStyle = C.stone; ctx.fill();
@@ -134,30 +166,91 @@ window.ART = (() => {
     ctx.restore();
   }
 
-  // the koi from Double Bubble, kept as a picture (img/koi.svg) so it is exactly the same fish
-  const KOI = new Image(); KOI.src = "img/koi.svg";
-  function ridge(ctx, x0, x1, base, pts, fill) {           // a soft line of hills, pts as [fraction across, height]
-    ctx.fillStyle = fill; ctx.beginPath(); ctx.moveTo(x0 - 40, base);
-    pts.forEach(([fx, h]) => ctx.lineTo(x0 + (x1 - x0) * fx, base - h));
-    ctx.lineTo(x1 + 40, base); ctx.closePath(); ctx.fill();
-  }
-  function bamboo(ctx, x, top, base) {
-    ctx.save(); ctx.strokeStyle = O; ctx.lineWidth = 3; ctx.fillStyle = C.bamboo;
-    ctx.beginPath(); ctx.roundRect(x - 9, top, 18, base - top, 6); ctx.fill(); ctx.stroke();
-    ctx.lineWidth = 2.4; for (let y = top + 70; y < base - 10; y += 70) { ctx.beginPath(); ctx.moveTo(x - 9, y); ctx.lineTo(x + 9, y); ctx.stroke(); }
-    ctx.fillStyle = C.leaf; ctx.beginPath(); ctx.ellipse(x + 22, top + 40, 22, 7, -0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  // One stone head: a long face with a single brow line over deep shadowed sockets, a long straight nose,
+  // a thin pressed mouth, a chin in shadow that joins the shadowed side, and long ears. Our own drawing.
+  // mood: "calm"; "worried" (the brow lifts a little in the middle); "happy" (shallower, softer sockets).
+  function head(ctx, cx, top, S, bot, mood, moss) {
+    const e = Math.round(S * 0.11), w = S / 2 - e, B = top + 20, t = mood === "worried" ? 3 : 0, sh = mood === "happy" ? 7 : 10;
+    ctx.save(); ctx.lineJoin = "round"; ctx.lineCap = "round";
+    for (const d of [-1, 1]) {   // long ears
+      ctx.beginPath(); ctx.roundRect(d < 0 ? cx - w - e : cx + w, top + 24, e, 44, d < 0 ? [3, 0, 0, 6] : [0, 3, 6, 0]);
+      ctx.fillStyle = C.side; ctx.fill(); ctx.strokeStyle = O; ctx.lineWidth = 2.6; ctx.stroke();
+      ctx.strokeStyle = C.seam; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(cx + d * (w + e / 2), top + 32); ctx.lineTo(cx + d * (w + e / 2), top + 58); ctx.stroke();
+    }
+    const face = () => { ctx.beginPath(); ctx.roundRect(cx - w, top, 2 * w, bot - top, [6, 6, 0, 0]); };
+    face(); ctx.fillStyle = C.face; ctx.fill();
+    ctx.save(); face(); ctx.clip();
+    ctx.fillStyle = C.side; ctx.fillRect(cx + w * 0.7, top, w * 0.3 + 1, bot - top);        // the shadowed side
+    ctx.fillStyle = C.lite; ctx.fillRect(cx - w, top, 2 * w, 5);
+    ctx.fillStyle = C.hollow;                                                                 // deep eye sockets
+    for (const d of [-1, 1]) {
+      const a = cx + d * w * 0.14, b = cx + d * w * 0.8;
+      ctx.beginPath(); ctx.moveTo(a, B - t * 0.86); ctx.lineTo(b, B); ctx.bezierCurveTo(b, B + sh * 1.3, a, B + sh * 1.3, a, B - t * 0.86); ctx.fill();
+    }
+    const nl = 36, tw = Math.max(3, w * 0.1), bw = Math.max(8, w * 0.27), M = B + nl + 14, mw = w * 0.42;
+    ctx.fillStyle = C.side;                                                                   // the chin, in shadow, joined to the side
+    ctx.beginPath(); ctx.roundRect(cx - mw - 5, M + 5, w + mw + 6, 18, [5, 0, 0, 5]); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = O; ctx.lineWidth = 3.4;                                                 // one brow line
+    ctx.beginPath(); ctx.moveTo(cx - w - 1, B); ctx.lineTo(cx, B - t); ctx.lineTo(cx + w + 1, B); ctx.stroke();
+    ctx.beginPath();                                                                          // a long straight nose
+    ctx.moveTo(cx - tw, B + 1); ctx.lineTo(cx + tw, B + 1); ctx.lineTo(cx + bw - 3, B + nl - 4);
+    ctx.quadraticCurveTo(cx + bw + 3, B + nl, cx + bw - 2, B + nl + 4); ctx.lineTo(cx - bw + 2, B + nl + 4);
+    ctx.quadraticCurveTo(cx - bw - 3, B + nl, cx - bw + 3, B + nl - 4); ctx.closePath();
+    ctx.fillStyle = C.lite; ctx.fill(); ctx.lineWidth = 2.6; ctx.stroke();
+    ctx.strokeStyle = C.seam; ctx.lineWidth = 1.6; ctx.beginPath();
+    ctx.moveTo(cx - bw + 3, B + nl + 2); ctx.quadraticCurveTo(cx - bw + 6, B + nl - 1, cx - bw + 9, B + nl + 2);
+    ctx.moveTo(cx + bw - 9, B + nl + 2); ctx.quadraticCurveTo(cx + bw - 6, B + nl - 1, cx + bw - 3, B + nl + 2); ctx.stroke();
+    ctx.strokeStyle = O; ctx.lineWidth = 2.6; ctx.beginPath();                                // a thin pressed mouth
+    if (mood === "happy") { ctx.moveTo(cx - mw, M - 1); ctx.quadraticCurveTo(cx, M + 4, cx + mw, M - 1); }
+    else if (mood === "worried") { ctx.moveTo(cx - mw, M + 1); ctx.quadraticCurveTo(cx - mw / 2, M - 3, cx, M + 1); ctx.quadraticCurveTo(cx + mw / 2, M + 4, cx + mw, M + 1); }
+    else { ctx.moveTo(cx - mw, M); ctx.lineTo(cx + mw, M); }
+    ctx.stroke();
+    if (moss) {   // a simple moss cap draped over the crown, below the flat top the pieces sit on
+      const mx0 = cx - w, mx1 = cx + w * 0.35;
+      ctx.beginPath(); ctx.moveTo(mx0, top + 3); ctx.quadraticCurveTo(mx0, top, mx0 + 4, top); ctx.lineTo(mx1, top);
+      ctx.quadraticCurveTo(mx1 + 4, top + 5, mx1 - 2, top + 8);
+      const n = 4, step = (mx1 - 2 - mx0) / n;
+      for (let i = 0; i < n; i++) { const x = mx1 - 2 - step * (i + 0.5); ctx.quadraticCurveTo(x + step * 0.3, top + (i % 2 ? 9 : 14), x, top + (i % 2 ? 8 : 13)); ctx.quadraticCurveTo(x - step * 0.3, top + 8, x - step * 0.5, top + 7); }
+      ctx.lineTo(mx0, top + 9); ctx.closePath();
+      ctx.fillStyle = C.moss; ctx.fill(); ctx.strokeStyle = O; ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.strokeStyle = C.mossLite; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(mx0 + 5, top + 3.5); ctx.lineTo(mx1 - 8, top + 3.5); ctx.stroke();
+    }
+    face(); ctx.strokeStyle = O; ctx.lineWidth = 3; ctx.stroke();
     ctx.restore();
   }
-  // a zen garden: sage hills, bamboo and raked sand behind; a teal pond in front, where the koi lives
+  // foam where each head meets the sea (drawn after the water)
+  function drawFoam(ctx, piece, water, t) {
+    if (!standing(piece, water)) return;
+    ctx.save(); ctx.fillStyle = C.foam;
+    for (const h of headsOf(piece)) {
+      const hw = h.S / 2 + 6, bob = Math.sin(t * 0.002 + h.cx * 0.05) * 1.5;
+      ctx.beginPath(); ctx.ellipse(h.cx, water + 3 + bob, hw, 6, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function cloud(ctx, x, y, s) {
+    ctx.save(); ctx.fillStyle = C.cloud; ctx.strokeStyle = O; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(x - 30 * s, y); ctx.quadraticCurveTo(x - 30 * s, y - 14 * s, x - 14 * s, y - 13 * s);
+    ctx.quadraticCurveTo(x - 6 * s, y - 28 * s, x + 10 * s, y - 20 * s); ctx.quadraticCurveTo(x + 30 * s, y - 20 * s, x + 30 * s, y); ctx.closePath();
+    ctx.fill(); ctx.stroke(); ctx.restore();
+  }
+  function isle(ctx, x, w, h, water, fill) {
+    ctx.save(); ctx.fillStyle = fill; ctx.strokeStyle = O; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(x - w / 2, water + 2); ctx.quadraticCurveTo(x - w * 0.3, water - h, x, water - h); ctx.quadraticCurveTo(x + w * 0.35, water - h, x + w / 2, water + 2); ctx.closePath();
+    ctx.fill(); ctx.stroke(); ctx.restore();
+  }
+  // the island sea: a pale sky with a soft sun, clouds and far green islands behind; teal water in front
   function drawScene(ctx, x0, x1, H, water, t, front) {
     if (!front) {
       ctx.fillStyle = C.sky; ctx.fillRect(x0, -400, x1 - x0, H + 800);
-      ridge(ctx, x0, x1, water, [[0, 190], [0.22, 260], [0.45, 180], [0.62, 230], [0.82, 280], [1, 200]], C.hill);
-      ridge(ctx, x0, x1, water, [[0, 100], [0.18, 140], [0.4, 80], [0.6, 120], [0.85, 90], [1, 140]], C.hill2);
-      ctx.fillStyle = C.sand; ctx.fillRect(x0 - 40, water - 40, x1 - x0 + 80, 44);
-      ctx.strokeStyle = C.rake; ctx.lineWidth = 2.5;
-      for (let y = water - 32; y < water; y += 8) { ctx.beginPath(); ctx.moveTo(x0 - 40, y); ctx.lineTo(x1 + 40, y); ctx.stroke(); }
-      bamboo(ctx, x0 + 26, water - 360, water + 10); bamboo(ctx, x0 + 56, water - 300, water + 10); bamboo(ctx, x1 - 34, water - 330, water + 10);
+      ctx.fillStyle = C.sun; ctx.beginPath(); ctx.arc(x1 - 70, 250, 34, 0, Math.PI * 2); ctx.fill();
+      const drift = t ? (t * 0.004) % 60 : 0;
+      cloud(ctx, x0 + 80 + drift, 300, 1.1); cloud(ctx, x0 + (x1 - x0) * 0.55 - drift * 0.6, 236, 0.9);
+      ctx.save(); ctx.strokeStyle = O; ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.beginPath();
+      for (const [gx, gy] of [[x0 + 150, 360], [x1 - 150, 390]]) { ctx.moveTo(gx - 10, gy); ctx.quadraticCurveTo(gx - 5, gy - 6, gx, gy); ctx.quadraticCurveTo(gx + 5, gy - 6, gx + 10, gy); }
+      ctx.stroke(); ctx.restore();
+      isle(ctx, x0 + 40, 150, 34, water, C.isle2); isle(ctx, x1 - 50, 190, 52, water, C.isle);
       return;
     }
     ctx.save();
@@ -170,28 +263,15 @@ window.ART = (() => {
       const wx = x0 + ((i * 173 + t * 0.01) % (x1 - x0)), wy = water + 40 + (i % 4) * 34;
       ctx.beginPath(); ctx.moveTo(wx, wy); ctx.quadraticCurveTo(wx + 12, wy - 6, wx + 24, wy); ctx.stroke();
     }
-    koi(ctx, x0, x1, water, t);
+    ctx.strokeStyle = C.foam; ctx.lineWidth = 3;
+    for (let i = 0; i < 5; i++) {
+      const wx = x0 + ((i * 131 + 60 - t * 0.006) % (x1 - x0) + (x1 - x0)) % (x1 - x0), wy = water + 24 + (i % 3) * 22;
+      ctx.beginPath(); ctx.moveTo(wx, wy); ctx.quadraticCurveTo(wx + 8, wy - 5, wx + 16, wy); ctx.quadraticCurveTo(wx + 24, wy + 5, wx + 32, wy); ctx.stroke();
+    }
     ctx.strokeStyle = O; ctx.lineWidth = 3; ctx.lineJoin = "round";
     ctx.beginPath(); for (let x = x0; x <= x1 + 20; x += 20) { const y = water + Math.sin(x * 0.03 + t * 0.002) * 3; x === x0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke();
     ctx.restore();
   }
-  // The koi swims a slow loop around the stone, about 40 seconds a lap: nearer (bigger, clearer) one way,
-  // further off (smaller, fainter) the other, and it turns by narrowing to a sliver at each end.
-  function koi(ctx, x0, x1, water, t) {
-    if (!KOI.complete || !KOI.naturalWidth) return;
-    const p = t * Math.PI * 2 / 40000, near = Math.sin(p);
-    const cx = (x0 + x1) / 2, R = Math.min(250, (x1 - x0) / 2 - 70);
-    const x = cx + R * Math.cos(p), y = water + 36 + near * 8 + Math.sin(t * 0.0011) * 2;   // just under the surface, which is all a phone shows
-    const dir = Math.max(-1, Math.min(1, -Math.sin(p) * 4));   // +1 swimming right, -1 left; through 0 as it turns
-    const s = 0.95 + near * 0.15, w = 92 * s, h = w * 57 / 86;
-    ctx.save();
-    ctx.globalAlpha = 0.72 + near * 0.18;
-    ctx.translate(x, y); ctx.rotate(Math.sin(t * 0.0035) * 0.04);
-    ctx.scale(Math.sign(dir || 1) * Math.max(0.12, Math.abs(dir)), 1);
-    ctx.drawImage(KOI, -w / 2, -h / 2, w, h);
-    ctx.restore();
-  }
-
   // ---------- SVG for the tray ----------
   function blockSVG(k, ang, look, size = 56) {
     const s = SHAPES[k], pts = outline(k);
@@ -199,7 +279,9 @@ window.ART = (() => {
     const vb = ext * 2 + 10, sw = Math.max(2.4, vb / size * 2.2);
     const deg = ang * 180 / Math.PI;
     const shape = pts ? `<polygon points="${pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ")}"` : `<circle r="${s.r}"`;
-    const mark = look.grav ? `<path d="M-10 18V-16M-17 -9L-10 -16L-3 -9M10 -18V16M3 9L10 16L17 9" fill="none" stroke="${O}" stroke-width="${(sw * 0.9).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>` : "";
+    let mark = look.grav ? `<path d="M-10 18V-16M-17 -9L-10 -16L-3 -9M10 -18V16M3 9L10 16L17 9" fill="none" stroke="${O}" stroke-width="${(sw * 0.9).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>` : "";
+    if (look.coco) { const r = s.r; mark = `<path d="M${(-r * .62).toFixed(1)} ${(-r * .2).toFixed(1)}a${r * .68} ${r * .68} 0 0 1 ${(r * .42).toFixed(1)} ${(-r * .45).toFixed(1)}" fill="none" stroke="${COCO.lite}" stroke-width="${(sw * 1.4).toFixed(2)}" stroke-linecap="round"/>` + [[-.22, -.05], [.22, -.05], [0, .28]].map(([dx, dy]) => `<circle cx="${(dx * r).toFixed(1)}" cy="${(dy * r).toFixed(1)}" r="${(r * .1).toFixed(1)}" fill="${COCO.fibre}"/>`).join(""); }
+    else if (pts && !look.grav && !look.ice) { const e = extent(k, 0), Wd = e.maxX - e.minX, Hd = e.maxY - e.minY; mark = [[0.68, 0.62, 3.2], [0.3, 0.72, 2.6]].map(([fx, fy, fr]) => `<circle cx="${(e.minX + Wd * fx).toFixed(1)}" cy="${(e.minY + Hd * fy).toFixed(1)}" r="${fr}" fill="${FLECK}"/>`).join(""); }
     return `<svg viewBox="${-vb / 2} ${-vb / 2} ${vb} ${vb}" aria-hidden="true"><g transform="rotate(${deg.toFixed(1)})">${shape} fill="${look.fill}" stroke="${O}" stroke-width="${sw.toFixed(2)}" stroke-linejoin="round"${look.dashed ? ` stroke-dasharray="${(sw * 2).toFixed(1)} ${(sw * 1.5).toFixed(1)}"` : ""}/>${mark}</g></svg>`;
   }
 
@@ -207,12 +289,12 @@ window.ART = (() => {
   function mascot() {
     return `<svg viewBox="0 0 40 40" aria-hidden="true"><g class="m-bal">
       <ellipse cx="20" cy="34" rx="9" ry="4.4" fill="${C.stone}" stroke="${O}" stroke-width="2"/>
-      <g class="m-top"><rect x="5" y="24" width="30" height="6" rx="1.6" fill="${WOOD[0]}" stroke="${O}" stroke-width="2"/>
-      <rect x="14" y="13" width="12" height="11" rx="1.6" fill="${WOOD[1]}" stroke="${O}" stroke-width="2"/>
+      <g class="m-top"><rect x="5" y="24" width="30" height="6" rx="1.6" fill="${STONE[0]}" stroke="${O}" stroke-width="2"/>
+      <rect x="14" y="13" width="12" height="11" rx="1.6" fill="${STONE[2]}" stroke="${O}" stroke-width="2"/>
       <circle cx="17.6" cy="18" r="1.1" fill="${O}"/><circle cx="22.4" cy="18" r="1.1" fill="${O}"/>
       <path d="M18.8 20.2q1.2 1 2.4 0" fill="none" stroke="${O}" stroke-width="1.1" stroke-linecap="round"/></g>
     </g></svg>`;
   }
 
-  return { NAME, TAG, O, C, SHAPES, outline, partsOf, extent, blockLook, drawBlock, drawStone, drawScene, blockSVG, mascot };
+  return { NAME, TAG, O, C, SHAPES, outline, partsOf, extent, blockLook, drawBlock, drawStone, drawFoam, drawScene, blockSVG, mascot };
 })();

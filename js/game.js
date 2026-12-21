@@ -262,7 +262,8 @@
       lastThud.set(mover.id, now);
       if (!A.isStatic && !B.isStatic) lastThud.set((mover === A ? B : A).id, now);
       const vol = Math.min(1, 0.12 + (speed - 0.7) / 12);
-      if (A.isStatic || B.isStatic) SND.tock(vol); else SND.knock(vol);
+      if (A.label === "Circle Body" || B.label === "Circle Body") SND.clonk(vol);   // a coconut: a hollow clonk
+      else if (A.isStatic || B.isStatic) SND.tock(vol); else SND.knock(vol);
     }
   });
 
@@ -417,7 +418,10 @@
     const x0 = -ox / scale, x1 = (r.width - ox) / scale;
     const t = reduced() ? 0 : now;
     ART.drawScene(ctx, x0, x1, H, WATER, t, false);
-    level.platform.forEach(p => ART.drawStone(ctx, p));
+    // the stone heads react a little: the brow lifts while the tower moves, and the eyes soften once it's balanced
+    if (phase === "play" && blocks.some(b => b.state === "world" && (b.body.speed > 0.25 || Math.abs(b.body.angularVelocity) > 0.01))) lastMove = now;
+    const mood = phase === "won" ? "happy" : phase === "lost" || now - lastMove < 500 ? "worried" : "calm";
+    level.platform.forEach(p => ART.drawStone(ctx, p, 3, mood, WATER));
     for (const b of blocks) if (b.state === "world") {
       let alpha = 1;
       if (b.spec.vanish) { const left = b.spec.vanish - (now - b.placedAt); if (left < 800) alpha = 0.3 + 0.7 * Math.abs(Math.sin(left / 90)); }
@@ -429,11 +433,12 @@
       }
     }
     ART.drawScene(ctx, x0, x1, H, WATER, t, true);
+    level.platform.forEach(p => ART.drawFoam(ctx, p, WATER, t));
     // ripples where a block splashed, little puffs where one vanished
-    // the hold: a small ring on the stone fills up, with a soft pulse
+    // the hold: a small ring in the water below the heads fills up, with a soft pulse
     if (holdSince && phase === "play" && level.platform.length) {
       const p = level.platform[0], k = Math.min(1, (now - holdSince) / HOLD_MS);
-      const rx = p.x, ry = Math.min(p.y, p.y - p.h / 2 + 40), r = 22 + (reduced() ? 0 : Math.sin(now / 140) * 1.5);
+      const rx = p.x, ry = WATER + 42, r = 22 + (reduced() ? 0 : Math.sin(now / 140) * 1.5);
       ctx.fillStyle = "#fffaf3"; ctx.strokeStyle = ART.O; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(rx, ry, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.strokeStyle = "#7bbf8a"; ctx.lineWidth = 7; ctx.lineCap = "round";
@@ -452,12 +457,13 @@
     }
   }
 
-  let last = performance.now(), acc = 0;
+  let last = performance.now(), acc = 0, lastMove = 0, lastWave = 0;
   function frame(now) {
     acc += Math.min(100, now - last); last = now;
     while (acc >= 1000 / 60) { Engine.update(engine, 1000 / 60); acc -= 1000 / 60; }
     step(now + skew);
     draw(now + skew);
+    if (now - lastWave > 9000) { lastWave = now; SND.waves(); }   // a gentle wave now and then (only once sound is unlocked)
     requestAnimationFrame(frame);
   }
 

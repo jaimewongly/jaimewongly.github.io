@@ -49,10 +49,22 @@ window.SND = (() => {
     set(v) { on = !!v; if (!on && ctx) ctx.suspend().catch(() => {}); if (on && ctx) ctx.resume().catch(() => {}); },
     unlock() { ensure(); },
     pick() { note(523, 0, 0.1, 0.4, "triangle"); },
-    // a block landing on another block: a light, hollow wooden knock
-    knock(v = 1) { note(330, 0, 0.09, 0.55 * v, "triangle"); note(220, 0, 0.12, 0.35 * v, "sine"); noise(0, 0.05, 0.45 * v, 1300, 2.5); },
-    // a block landing on the stone: a deeper, duller tock
-    tock(v = 1) { note(131, 0, 0.16, 0.8 * v, "sine"); note(98, 0.005, 0.2, 0.45 * v, "triangle"); noise(0, 0.07, 0.5 * v, 420, 1.2, "lowpass"); },
+    // a stone landing on another stone: a soft, solid thunk
+    knock(v = 1) { note(165, 0, 0.12, 0.7 * v, "sine"); note(247, 0, 0.06, 0.28 * v, "triangle"); noise(0, 0.06, 0.5 * v, 700, 1, "lowpass"); },
+    // a piece landing on a stone head: deeper and duller
+    tock(v = 1) { note(110, 0, 0.18, 0.8 * v, "sine"); note(82, 0.005, 0.22, 0.45 * v, "triangle"); noise(0, 0.08, 0.5 * v, 420, 1.2, "lowpass"); },
+    // a coconut bumping anything: a hollow, woody clonk
+    clonk(v = 1) { note(392, 0, 0.14, 0.6 * v, "sine"); note(588, 0, 0.06, 0.28 * v, "triangle"); noise(0, 0.03, 0.3 * v, 950, 3); },
+    // a gentle wave washing in: a slow swell of soft, low noise (only plays once sound is unlocked and on)
+    waves() {
+      if (!ctx || !on || ctx.state !== "running") return;
+      const t = ctx.currentTime, len = 3.2, n = Math.ceil(ctx.sampleRate * len), buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      src.buffer = buf; f.type = "lowpass"; f.frequency.setValueAtTime(380, t); f.frequency.linearRampToValueAtTime(650, t + 1.2); f.frequency.linearRampToValueAtTime(300, t + len);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 1.2); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      src.connect(f).connect(g).connect(master); src.start(t); src.stop(t + len + 0.05);
+    },
     turn() { note(740, 0, 0.05, 0.25); },
     splash() { noise(0, 0.45, 0.8, 700, 0.6, "lowpass"); note(330, 0.02, 0.25, 0.3); note(262, 0.12, 0.3, 0.25); },
     tick() { note(880, 0, 0.08, 0.35); },

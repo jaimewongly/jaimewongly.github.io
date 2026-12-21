@@ -1,10 +1,10 @@
 # Wobble Rock
 
-A cozy physics game from Jaime's Cozy Arcade. Drag wooden blocks and rocking half circles onto a stone in a zen garden pond and stack them so nothing falls in. (It was called Balance; the repo and address keep that name.)
+A cozy physics game from Jaime's Cozy Arcade. Drag stones, rocking half-moon stones and whole coconuts onto tall stone heads standing in the sea, and stack them so nothing falls in. (It was called Balance; the repo and address keep that name.)
 
 Play it at https://jaimewongly.github.io/balance/
 
-- 8 hand-made levels of tall, tense towers. Half circles rock on their round side, so a stack wobbles and settles slowly, and a block placed off centre can tip it all into the pond. A T that drops into a slot and a finale with ball nests add a little puzzle. A splash ends the round with a Try again card. Progress saves on the device and it plays offline
+- 8 hand-made levels of tall, tense towers. Half circles rock on their round side, so a stack wobbles and settles slowly, and a block placed off centre can tip it all into the sea. A T that drops into a slot and a finale with ball nests add a little puzzle. A splash ends the round with a Try again card. Progress saves on the device and it plays offline
 - Drag to place; turn in 45 degree steps with the arrow buttons, a two-finger twist, the mouse wheel or Q and E
 - A Twists picker with sample levels: quickly vanishing blocks, a lilac gravity block that flips gravity a moment after it is placed, and slippery ice
 - `tools/check.js` proves every level can be won: it plays a recorded solution for each with the real physics, and can jiggle every placement to see how forgiving a level is. Its naive check drops every block unturned in tray order to make sure that does not win, and `tryLevel` tries out a draft level and times how long the tower rocks
