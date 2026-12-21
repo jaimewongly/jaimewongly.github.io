@@ -312,3 +312,8 @@ h2.unveil { animation: unveil .8s cubic-bezier(.3, 1.5, .5, 1) both; }
   .toast { top: 70px; font-size: 16px; }
   .reveal-title { font-size: 19px; padding: 5px 14px; }
 }
+
+/* Tall colour blocks (Jaime's pick, 2026-12-20): flat columns in the four group colours, softened toward cream.
+   Each column is one colour; the 400px tile repeats across, so every screen width is filled. */
+.blobs { display: none; }
+html { background: url("img/tall-blocks.svg") 0 0 / 400px 100px repeat, var(--cream); }
