@@ -199,9 +199,10 @@ TIGHT = {
     "circuit-trace":         (642, 184, 998, 640),
     "picross":               (381, 154, 818, 548),     # refreshed capture (graph paper look, 2026-12-21)
     "chess-pals":            (187, 150, 691, 654),
+    "crossroads":            (370, 166, 830, 626),     # inside the board, softer greens (2026-12-21)
 }
 # Not tight: Fish Tanks and Big Top Meadow keep clue numbers outside the board; Spider Solitaire, Tile Garden and
-# Four's Company have no board frame; Beep Beep Crossing waits on new game colours.
+# Four's Company have no board frame.
 
 
 def framed(src, box, color, W, H, mascot=None, pad=10):
