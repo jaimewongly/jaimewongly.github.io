@@ -281,14 +281,20 @@ window.ART = (() => {
     }
     ctx.restore();
   }
-  function isle(ctx, x, w, h, water, fill) {
-    ctx.save(); ctx.fillStyle = fill; ctx.strokeStyle = O; ctx.lineWidth = 2.6;
-    ctx.beginPath(); ctx.moveTo(x - w / 2, water + 2); ctx.quadraticCurveTo(x - w * 0.3, water - h, x, water - h); ctx.quadraticCurveTo(x + w * 0.35, water - h, x + w / 2, water + 2); ctx.closePath();
-    ctx.fill(); ctx.stroke(); ctx.restore();
-  }
   // The sky behind the canvas: the sun, drifting clouds and gliding birds, as plain SVG moved only by CSS
   // transforms, so the browser animates them smoothly on its own (no stepping when the game is busy).
   // The game sets --s (pixels per world unit), --oy (where world y = 0 is, in px) and --w (the stage width).
+  // flat colour bands that warm toward the horizon (a sunny afternoon), one step at a time: no gradients
+  const SKY_BANDS = [[330, "#e3f3f1"], [400, "#ebf4e6"], [455, "#f4f1db"], [505, "#faebcf"], [550, "#fde4c1"]];
+  function sunSVG() {   // a smiling sun with rounded rays (the rays turn very slowly)
+    let rays = "";
+    for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + 0.2, c = Math.cos(a), sn = Math.sin(a); rays += `<path d="M${(c * 46).toFixed(1)} ${(sn * 46).toFixed(1)}L${(c * 60).toFixed(1)} ${(sn * 60).toFixed(1)}"/>`; }
+    return `<g class="rays" fill="none" stroke="#ffd36a" stroke-width="8" stroke-linecap="round">${rays}</g>
+<circle r="36" fill="#ffe08a" stroke="${O}" stroke-width="3"/>
+<circle cx="-11" cy="-4" r="3.4" fill="${O}"/><circle cx="11" cy="-4" r="3.4" fill="${O}"/>
+<path d="M-10 9q10 8.5 20 0" fill="none" stroke="${O}" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="-21" cy="7" rx="5" ry="3.4" fill="#ffc27a"/><ellipse cx="21" cy="7" rx="5" ry="3.4" fill="#ffc27a"/>`;
+  }
   function skyLayer() {
     const cloudSVG = `<svg viewBox="-33 -30 66 32"><path d="M-30 0Q-30 -14 -14 -13Q-6 -28 10 -20Q30 -20 30 0Z" fill="${C.cloud}" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
     const birdSVG = `<svg viewBox="-11 -7 22 9"><path class="wing" d="M-10 0Q-5 -4.5 0 0Q5 -4.5 10 0" fill="none" stroke="${O}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -297,45 +303,99 @@ window.ART = (() => {
     return `<style>
 #sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 #sky .it { position: absolute; left: 0; top: calc(var(--oy, 0px) + var(--y) * var(--s, 1) * 1px); will-change: transform; }
-#sky .sun { left: auto; right: calc(36px * var(--s, 1)); width: calc(68px * var(--s, 1)); height: calc(68px * var(--s, 1)); border-radius: 50%; background: ${C.sun}; }
+#sky .band { position: absolute; left: 0; right: 0; height: calc(400px * var(--s, 1)); top: calc(var(--oy, 0px) + var(--y) * var(--s, 1) * 1px); }
+#sky .sun { left: auto; right: calc(18px * var(--s, 1)); width: calc(130px * var(--s, 1)); }
+#sky .sun svg { display: block; width: 100%; overflow: visible; }
+#sky .rays { transform-box: view-box; transform-origin: 0 0; animation: sky-spin 60s linear infinite; }
 #sky .cloud svg { display: block; width: calc(66px * var(--s, 1) * var(--k)); overflow: visible; }
 #sky .bird svg { display: block; width: calc(22px * var(--s, 1) * var(--k)); overflow: visible; }
 #sky .drift { animation: sky-drift linear infinite; }
 #sky .bob { animation: sky-bob 6.5s ease-in-out infinite alternate; }
 #sky .bird { transform-origin: 50% 90%; animation: sky-flap ease-in-out infinite; }
+@keyframes sky-spin { to { transform: rotate(36deg); } }
 @keyframes sky-drift { from { transform: translateX(calc(-80px * var(--s, 1))); } to { transform: translateX(calc(var(--w, 1000px) + 10px)); } }
 @keyframes sky-bob { from { transform: translateY(calc(-7px * var(--s, 1))); } to { transform: translateY(calc(7px * var(--s, 1))); } }
 @keyframes sky-flap { 0%, 58% { transform: scaleY(1); } 63% { transform: scaleY(1.7); } 68% { transform: scaleY(0.5); } 73% { transform: scaleY(1.7); } 78% { transform: scaleY(0.5); } 83% { transform: scaleY(1.5); } 89%, 100% { transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) { #sky * { animation: none !important; } #sky .drift { left: var(--p); } }
 </style>
-<div class="it sun" style="--y:216"></div>
+${SKY_BANDS.map(([y, c]) => `<div class="band" style="--y:${y};background:${c}"></div>`).join("")}
+<div class="it sun" style="--y:150"><svg viewBox="-65 -65 130 130">${sunSVG()}</svg></div>
 ${cloud(300, 1.1, 240, -70, "8%")}${cloud(236, 0.9, 320, -230, "52%")}
 ${bird(360, 1, 62, -12, 7.5, "22%")}${bird(392, 1, 78, -50, 9, "70%")}${bird(340, 0.8, 70, -31, 8.2, "45%")}`;
   }
-  // the island sea: a pale sky with a soft sun, clouds and far green islands behind; teal water in front
-  function drawScene(ctx, x0, x1, H, water, t, front) {
-    if (!front) {
-      // (the sky, sun, clouds and birds are a separate layer behind the canvas: see skyLayer)
-      isle(ctx, x0 + 40, 150, 34, water, C.isle2); isle(ctx, x1 - 50, 190, 52, water, C.isle);
-      return;
+  // a little palm on the far island
+  function palm(ctx, x, by, h, lean) {
+    const tx = x + lean * h * 0.25, ty = by - h;
+    ctx.fillStyle = "#c9a274"; ctx.strokeStyle = O; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(x - 4, by); ctx.quadraticCurveTo(x + lean * h * 0.1, by - h * 0.5, tx - 3, ty); ctx.lineTo(tx + 3, ty);
+    ctx.quadraticCurveTo(x + lean * h * 0.15 + 6, by - h * 0.5, x + 4, by); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#8fc178"; ctx.lineWidth = 2;
+    for (const [d, l] of [[-150, 1], [-110, .8], [-60, .85], [-20, 1], [20, .7]]) {
+      const r = d * Math.PI / 180, ex = tx + Math.cos(r) * 30 * l, ey = ty + Math.sin(r) * 18 * l + 10 * l;
+      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo((tx + ex) / 2 + Math.sin(r) * 6, (ty + ey) / 2 - 10, ex, ey);
+      ctx.quadraticCurveTo((tx + ex) / 2, (ty + ey) / 2, tx, ty + 3); ctx.closePath(); ctx.fill(); ctx.stroke();
     }
-    ctx.save();
+    ctx.fillStyle = COCO.shell; ctx.lineWidth = 1.6;
+    for (const dx of [-3, 4]) { ctx.beginPath(); ctx.arc(tx + dx, ty + 5.5, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+  }
+  function sparkle(ctx, x, y, r) {   // a four-pointed glint
+    ctx.beginPath(); ctx.moveTo(x, y - r);
+    ctx.quadraticCurveTo(x + r * .2, y - r * .2, x + r, y); ctx.quadraticCurveTo(x + r * .2, y + r * .2, x, y + r);
+    ctx.quadraticCurveTo(x - r * .2, y + r * .2, x - r, y); ctx.quadraticCurveTo(x - r * .2, y - r * .2, x, y - r); ctx.fill();
+  }
+  const HORIZON = 600;
+  // Sunny lagoon: (behind the canvas) banded sky, smiling sun, clouds and gulls; here, a far sea with a horizon,
+  // a palm island and twinkling glints; in front, teal water with drifting rows of crests and a turtle that
+  // pops up now and then, well to the side of the play area
+  function drawScene(ctx, x0, x1, H, water, t, front) {
+    ctx.save(); ctx.lineJoin = "round"; ctx.lineCap = "round";
+    if (!front) {
+      ctx.fillStyle = C.water2; ctx.fillRect(x0 - 10, HORIZON, x1 - x0 + 20, water - HORIZON + 20);
+      const ix = x0 + 85;   // the island, at the left edge
+      ctx.fillStyle = C.isle; ctx.strokeStyle = O; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(ix - 75, HORIZON + 1); ctx.quadraticCurveTo(ix - 45, HORIZON - 26, ix, HORIZON - 26); ctx.quadraticCurveTo(ix + 45, HORIZON - 26, ix + 75, HORIZON + 1); ctx.closePath(); ctx.fill(); ctx.stroke();
+      palm(ctx, ix - 22, HORIZON - 16, 62, -1); palm(ctx, ix + 16, HORIZON - 14, 76, 1);
+      ctx.fillStyle = "#f3e2bd"; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(ix - 83, HORIZON + 1); ctx.quadraticCurveTo(ix, HORIZON - 9, ix + 83, HORIZON + 1); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = O; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(x0 - 10, HORIZON); ctx.lineTo(x1 + 10, HORIZON); ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      [[170, 622, 7, 0], [430, 628, 6, 1.7], [560, 642, 5, 3.1], [40, 640, 5, 4.4]].forEach(([x, y, r, ph]) => {
+        const k = t ? 0.55 + 0.45 * Math.sin(t * 0.0021 + ph) : 1;
+        if (x > x0 && x < x1) sparkle(ctx, x, y, r * k);
+      });
+      ctx.restore(); return;
+    }
+    const wave = x => water + Math.sin(x * 0.03 + t * 0.002) * 3;
     ctx.fillStyle = C.water;
     ctx.beginPath(); ctx.moveTo(x0, H + 400);
-    for (let x = x0; x <= x1 + 20; x += 20) ctx.lineTo(x, water + Math.sin(x * 0.03 + t * 0.002) * 3);
+    for (let x = x0; x <= x1 + 20; x += 20) ctx.lineTo(x, wave(x));
     ctx.lineTo(x1 + 20, H + 400); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = C.water2; ctx.lineWidth = 4; ctx.lineCap = "round";
-    for (let i = 0; i < 8; i++) {
-      const wx = x0 + ((i * 173 + t * 0.01) % (x1 - x0)), wy = water + 40 + (i % 4) * 34;
-      ctx.beginPath(); ctx.moveTo(wx, wy); ctx.quadraticCurveTo(wx + 12, wy - 6, wx + 24, wy); ctx.stroke();
-    }
+    // rows of little crests, each row drifting its own way
     ctx.strokeStyle = C.foam; ctx.lineWidth = 3;
-    for (let i = 0; i < 5; i++) {
-      const wx = x0 + ((i * 131 + 60 - t * 0.006) % (x1 - x0) + (x1 - x0)) % (x1 - x0), wy = water + 24 + (i % 3) * 22;
-      ctx.beginPath(); ctx.moveTo(wx, wy); ctx.quadraticCurveTo(wx + 8, wy - 5, wx + 16, wy); ctx.quadraticCurveTo(wx + 24, wy + 5, wx + 32, wy); ctx.stroke();
+    [[water + 26, 150, 0.006, 0], [water + 50, 120, -0.004, 40], [water + 74, 170, 0.003, 90]].forEach(([y, gap, v, off]) => {
+      const sh = ((t * v + off) % gap + gap) % gap;
+      for (let x = x0 - gap + sh; x < x1 + gap; x += gap) {
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 9, y - 7, x + 18, y); ctx.quadraticCurveTo(x + 23, y - 4, x + 28, y - 1); ctx.stroke();
+      }
+    });
+    // the turtle: rises, looks about, sinks again, every 16 seconds (stays up with reduced motion)
+    const tx = Math.min(x1 - 70, 560), ty = water + 44, ph = t ? (t % 16000) / 16000 : 0.4;
+    const pop = ph < 0.25 ? 0 : ph < 0.3 ? (ph - 0.25) / 0.05 : ph < 0.6 ? 1 : ph < 0.65 ? 1 - (ph - 0.6) / 0.05 : 0;
+    if (pop > 0 && tx - 40 > x0) {
+      ctx.save(); ctx.beginPath(); ctx.rect(tx - 50, ty - 40, 100, 41); ctx.clip();
+      ctx.translate(0, (1 - pop) * 28); ctx.strokeStyle = O; ctx.lineWidth = 2.4;
+      ctx.fillStyle = "#b8dc95"; ctx.beginPath(); ctx.moveTo(tx + 20, ty - 4); ctx.quadraticCurveTo(tx + 34, ty - 20, tx + 44, ty - 6); ctx.quadraticCurveTo(tx + 40, ty + 3, tx + 20, ty); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = O; ctx.beginPath(); ctx.arc(tx + 36, ty - 9, 2.4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#9fcf7c"; ctx.beginPath(); ctx.moveTo(tx - 28, ty); ctx.quadraticCurveTo(tx - 2, ty - 32, tx + 26, ty); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#6fa65a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(tx - 16, ty - 6); ctx.lineTo(tx - 6, ty - 14); ctx.lineTo(tx + 6, ty - 6); ctx.lineTo(tx + 16, ty - 14); ctx.stroke();
+      ctx.restore();
+      ctx.strokeStyle = C.foam; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(tx - 34, ty + 1); ctx.lineTo(tx + 50, ty + 1); ctx.stroke();
     }
-    ctx.strokeStyle = O; ctx.lineWidth = 3; ctx.lineJoin = "round";
-    ctx.beginPath(); for (let x = x0; x <= x1 + 20; x += 20) { const y = water + Math.sin(x * 0.03 + t * 0.002) * 3; x === x0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke();
+    // a couple of glints on the near water
+    ctx.fillStyle = "#ffffff";
+    [[90, water + 60, 5, 0.8], [470, water + 30, 5, 2.6]].forEach(([x, y, r, p2]) => { if (x > x0 && x < x1) sparkle(ctx, x, y, r * (t ? 0.55 + 0.45 * Math.sin(t * 0.0018 + p2) : 1)); });
+    ctx.strokeStyle = O; ctx.lineWidth = 3;
+    ctx.beginPath(); for (let x = x0; x <= x1 + 20; x += 20) { x === x0 ? ctx.moveTo(x, wave(x)) : ctx.lineTo(x, wave(x)); } ctx.stroke();
     ctx.restore();
   }
   // ---------- SVG for the tray ----------
