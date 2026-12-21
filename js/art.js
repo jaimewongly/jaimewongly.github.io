@@ -9,8 +9,10 @@ window.ART = (() => {
   const GRAIN = "#d29e62";
   const ICE = "#d4f0fb", ICE_LINE = "#a9d9ec";
   const C = {
-    sky: "#e3f3f8", cloud: "#ffffff", hill: "#cfe9d9", hill2: "#bfe0c9",
-    water: "#9fd6e6", water2: "#b9e4ef", foam: "#e8f7fb",
+    // a zen garden: sage hills, raked sand, bamboo, a teal pond with a koi living in it
+    sky: "#e7f0df", cloud: "#ffffff", hill: "#cfe0c7", hill2: "#b9d2b4", sand: "#f2e7cf", rake: "#e0d1b0",
+    bamboo: "#a8cf8e", leaf: "#bfe0a5",
+    water: "#9fd6cf", water2: "#bfe6e0", foam: "#e6f6f2",
     stone: "#d9d0c6", stoneDark: "#c6bbae", danger: "#f08a96",
   };
 
@@ -132,50 +134,62 @@ window.ART = (() => {
     ctx.restore();
   }
 
-  // sky, far hills and a drifting cloud; water with gentle waves, and a little duck bobbing about
+  // the koi from Double Bubble, kept as a picture (img/koi.svg) so it is exactly the same fish
+  const KOI = new Image(); KOI.src = "img/koi.svg";
+  function ridge(ctx, x0, x1, base, pts, fill) {           // a soft line of hills, pts as [fraction across, height]
+    ctx.fillStyle = fill; ctx.beginPath(); ctx.moveTo(x0 - 40, base);
+    pts.forEach(([fx, h]) => ctx.lineTo(x0 + (x1 - x0) * fx, base - h));
+    ctx.lineTo(x1 + 40, base); ctx.closePath(); ctx.fill();
+  }
+  function bamboo(ctx, x, top, base) {
+    ctx.save(); ctx.strokeStyle = O; ctx.lineWidth = 3; ctx.fillStyle = C.bamboo;
+    ctx.beginPath(); ctx.roundRect(x - 9, top, 18, base - top, 6); ctx.fill(); ctx.stroke();
+    ctx.lineWidth = 2.4; for (let y = top + 70; y < base - 10; y += 70) { ctx.beginPath(); ctx.moveTo(x - 9, y); ctx.lineTo(x + 9, y); ctx.stroke(); }
+    ctx.fillStyle = C.leaf; ctx.beginPath(); ctx.ellipse(x + 22, top + 40, 22, 7, -0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+  // a zen garden: sage hills, bamboo and raked sand behind; a teal pond in front, where the koi lives
   function drawScene(ctx, x0, x1, H, water, t, front) {
     if (!front) {
       ctx.fillStyle = C.sky; ctx.fillRect(x0, -400, x1 - x0, H + 800);
-      const cx = ((t * 0.008) % (x1 - x0 + 300)) + x0 - 150;
-      cloud(ctx, cx, 150, 1); cloud(ctx, ((cx + (x1 - x0) * 0.55) % (x1 - x0 + 300)) + x0 - 150, 260, 0.7);
-      ctx.fillStyle = C.hill2; ctx.beginPath(); ctx.ellipse(x0 + (x1 - x0) * 0.18, water + 10, 240, 90, 0, Math.PI, 0); ctx.fill();
-      ctx.fillStyle = C.hill; ctx.beginPath(); ctx.ellipse(x0 + (x1 - x0) * 0.85, water + 10, 280, 70, 0, Math.PI, 0); ctx.fill();
+      ridge(ctx, x0, x1, water, [[0, 190], [0.22, 260], [0.45, 180], [0.62, 230], [0.82, 280], [1, 200]], C.hill);
+      ridge(ctx, x0, x1, water, [[0, 100], [0.18, 140], [0.4, 80], [0.6, 120], [0.85, 90], [1, 140]], C.hill2);
+      ctx.fillStyle = C.sand; ctx.fillRect(x0 - 40, water - 40, x1 - x0 + 80, 44);
+      ctx.strokeStyle = C.rake; ctx.lineWidth = 2.5;
+      for (let y = water - 32; y < water; y += 8) { ctx.beginPath(); ctx.moveTo(x0 - 40, y); ctx.lineTo(x1 + 40, y); ctx.stroke(); }
+      bamboo(ctx, x0 + 26, water - 360, water + 10); bamboo(ctx, x0 + 56, water - 300, water + 10); bamboo(ctx, x1 - 34, water - 330, water + 10);
       return;
     }
-    // water in front of the stones
     ctx.save();
     ctx.fillStyle = C.water;
     ctx.beginPath(); ctx.moveTo(x0, H + 400);
     for (let x = x0; x <= x1 + 20; x += 20) ctx.lineTo(x, water + Math.sin(x * 0.03 + t * 0.002) * 3);
     ctx.lineTo(x1 + 20, H + 400); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = O; ctx.lineWidth = 3; ctx.lineJoin = "round";
-    ctx.beginPath(); for (let x = x0; x <= x1 + 20; x += 20) { const y = water + Math.sin(x * 0.03 + t * 0.002) * 3; x === x0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke();
     ctx.strokeStyle = C.water2; ctx.lineWidth = 4; ctx.lineCap = "round";
     for (let i = 0; i < 8; i++) {
       const wx = x0 + ((i * 173 + t * 0.01) % (x1 - x0)), wy = water + 40 + (i % 4) * 34;
       ctx.beginPath(); ctx.moveTo(wx, wy); ctx.quadraticCurveTo(wx + 12, wy - 6, wx + 24, wy); ctx.stroke();
     }
-    ctx.restore();
-    duck(ctx, x0 + 60 + Math.sin(t * 0.0004) * 30, water + Math.sin(t * 0.003) * 2.5, Math.cos(t * 0.0004) < 0);
-  }
-  function cloud(ctx, x, y, s) {
-    ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = C.cloud;
-    ctx.beginPath(); ctx.ellipse(0, 0, 60, 22, 0, 0, Math.PI * 2); ctx.ellipse(-22, -14, 26, 20, 0, 0, Math.PI * 2); ctx.ellipse(18, -18, 30, 24, 0, 0, Math.PI * 2); ctx.fill();
+    koi(ctx, x0, x1, water, t);
+    ctx.strokeStyle = O; ctx.lineWidth = 3; ctx.lineJoin = "round";
+    ctx.beginPath(); for (let x = x0; x <= x1 + 20; x += 20) { const y = water + Math.sin(x * 0.03 + t * 0.002) * 3; x === x0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke();
     ctx.restore();
   }
-  function duck(ctx, x, y, flip) {
-    ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1);
-    ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.strokeStyle = O; ctx.lineWidth = 2.6;
-    ctx.fillStyle = "#ffe58a";
-    // body: round chest at the front (under the head), a little tail tipped up at the back
-    ctx.beginPath(); ctx.moveTo(16, 2); ctx.quadraticCurveTo(24, -12, 10, -16); ctx.lineTo(-10, -15); ctx.lineTo(-22, -21); ctx.quadraticCurveTo(-24, 0, -8, 2); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.arc(8, -26, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#ffa65c"; ctx.beginPath(); ctx.moveTo(18, -27); ctx.quadraticCurveTo(26, -26, 25, -22); ctx.quadraticCurveTo(21, -20, 17, -22); ctx.closePath(); ctx.fill(); ctx.lineWidth = 1.8; ctx.stroke();
-    ctx.fillStyle = O; ctx.beginPath(); ctx.arc(11, -28, 1.8, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#ffb0c0"; ctx.beginPath(); ctx.ellipse(6, -21, 2.6, 1.6, 0, 0, Math.PI * 2); ctx.fill();
+  // The koi swims a slow loop around the stone, about 40 seconds a lap: nearer (bigger, clearer) one way,
+  // further off (smaller, fainter) the other, and it turns by narrowing to a sliver at each end.
+  function koi(ctx, x0, x1, water, t) {
+    if (!KOI.complete || !KOI.naturalWidth) return;
+    const p = t * Math.PI * 2 / 40000, near = Math.sin(p);
+    const cx = (x0 + x1) / 2, R = Math.min(250, (x1 - x0) / 2 - 70);
+    const x = cx + R * Math.cos(p), y = water + 36 + near * 8 + Math.sin(t * 0.0011) * 2;   // just under the surface, which is all a phone shows
+    const dir = Math.max(-1, Math.min(1, -Math.sin(p) * 4));   // +1 swimming right, -1 left; through 0 as it turns
+    const s = 0.95 + near * 0.15, w = 92 * s, h = w * 57 / 86;
+    ctx.save();
+    ctx.globalAlpha = 0.72 + near * 0.18;
+    ctx.translate(x, y); ctx.rotate(Math.sin(t * 0.0035) * 0.04);
+    ctx.scale(Math.sign(dir || 1) * Math.max(0.12, Math.abs(dir)), 1);
+    ctx.drawImage(KOI, -w / 2, -h / 2, w, h);
     ctx.restore();
-    // the water line drawn across the duck's bottom
-    ctx.fillStyle = C.water; ctx.fillRect(x - 24, y + 1, 48, 6);
   }
 
   // ---------- SVG for the tray ----------

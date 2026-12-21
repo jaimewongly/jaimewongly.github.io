@@ -10,7 +10,7 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
-body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: var(--ink); background: #e3f3f8;
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: var(--ink); background: #e7f0df;
   -webkit-tap-highlight-color: transparent; overflow: hidden; overscroll-behavior: none; }
 button { font: inherit; color: inherit; cursor: pointer; }
 
@@ -27,7 +27,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* the scene: the canvas fills it; the world is fitted inside */
 .stage { flex: 1; min-height: 0; position: relative; border: 3px solid var(--outline); border-radius: 20px; overflow: hidden;
-  background: #e3f3f8; box-shadow: 0 4px 0 #b9d6de; }
+  background: #e7f0df; box-shadow: 0 4px 0 #c4d6bd; }
 #world { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 
 /* the tray of blocks still to place */
