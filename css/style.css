@@ -237,7 +237,7 @@ body[data-fit="cover"] .mini img { object-fit: cover; }
 .toast {
   position: fixed;
   left: 50%; top: 14px;
-  transform: translate(-50%, -140%);
+  transform: translate(-50%, calc(-100% - 60px)); /* fully out of sight, shadow too */
   display: flex; align-items: center; gap: 8px;
   padding: 6px 16px 6px 8px;
   background: #fff;
