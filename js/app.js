@@ -176,7 +176,7 @@
     }
     SND.out();
     const perfect = moves === fewest;
-    $("win-moves").textContent = perfect ? `Perfect! ${moves} moves, the fewest possible.` : `You got out in ${moves} moves. The fewest possible is ${fewest}.`;
+    $("win-moves").textContent = perfect ? `Perfect! You got out in ${moves} moves.` : `You got out in ${moves} moves.`;   // the fewest possible is already shown above the board
     $("win-best").textContent = newBest && prev != null ? "A new best for this level!" : (prev != null ? `Your best here: ${Math.min(prev, moves)} moves` : "");
     const last = store.level[store.diff] >= L[store.diff].length - 1;
     $("win-next").textContent = last ? "Pick a level" : "Next level";
