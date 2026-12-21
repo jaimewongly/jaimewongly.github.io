@@ -256,8 +256,15 @@
     updateTip(clueOn, deg);
   }
 
+  // the engine always faces along the track, the way it's heading. Going left it is mirrored so it
+  // stays upright; on an up-or-down piece it keeps the side it had on the last level piece.
+  const headingOf = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+  const levelSide = h => Math.abs(h) < 45 ? 1 : Math.abs(h) > 135 ? -1 : 0;   // 0: up or down
+  const turnTo = (from, to) => from + ((((to - from) % 360) + 540) % 360 - 180);   // the short way round
+  const pose = (ang, side) => `rotate(${ang.toFixed(2)}deg) scaleY(${side.toFixed(3)})`;
+
   // while you play, the engine waits at the end of the track you laid last
-  let parkV = -1, parkTo = -1, parkFace = 1;
+  let parkV = -1, parkTo = -1, parkAng = 0, parkSide = 1;
   function park(deg) {
     const g = $("park-layer").firstChild; if (!g) return;
     if (parkTo >= 0 && deg[parkTo] === 1) { parkV = parkTo; }
@@ -265,14 +272,26 @@
     if (parkV >= 0 && deg[parkV] !== 1) parkV = -1;
     if (parkV < 0) for (let v = 0; v < T.V && parkV < 0; v++) if (deg[v] === 1) parkV = v;
     if (done || parkV < 0) { g.classList.remove("on"); return; }
-    // which way the track leads in, so the engine faces along it
+    // the track leads in from o, so the engine heads from o towards the loose end
     const e = T.vEdges[parkV].find(f => P[f] === 1), o = T.ends[e][0] === parkV ? T.ends[e][1] : T.ends[e][0];
     const [x, y] = dotXY(parkV), [ox, oy] = dotXY(o);
-    if (x !== ox) parkFace = x > ox ? 1 : -1;
+    const h = headingOf([ox, oy], [x, y]);
+    let side = levelSide(h);
+    if (!side) {   // up or down: walk back along the track to the last level piece
+      let prev = parkV, cur = o; side = parkSide;
+      for (let k = 0; k < T.E; k++) {
+        const f = T.vEdges[cur].find(q => P[q] === 1 && !T.ends[q].includes(prev)); if (f === undefined) break;
+        const nx = T.ends[f][0] === cur ? T.ends[f][1] : T.ends[f][0];
+        const s2 = levelSide(headingOf(dotXY(nx), dotXY(cur)));
+        if (s2) { side = s2; break; }
+        prev = cur; cur = nx; if (cur === parkV) break;
+      }
+    }
+    parkAng = turnTo(parkAng, h); parkSide = side;
     // sit a little way back from the end, on the last piece
     const px = x + (ox - x) * 0.32, py = y + (oy - y) * 0.32;
     g.style.transform = `translate(${px}px, ${py}px)`;
-    g.firstChild.style.transform = `scaleX(${parkFace})`;
+    g.firstChild.style.transform = pose(parkAng, side);
     g.classList.add("on");
   }
 
@@ -519,10 +538,19 @@
     const layer = $("runner-layer");
     layer.innerHTML = `<g class="runner"><g class="flip">${TH.engineBear(n >= 10 ? 1.05 : 1.25)}</g></g>`;
     const g = layer.firstChild, flip = g.firstChild, L = pts.length;
-    let face = 1;
+    // the heading of each piece round the loop, and which side up the engine rides it
+    const hd = pts.map((a, i) => headingOf(a, pts[(i + 1) % L]));
+    const sd = hd.map(levelSide), h0 = sd.findIndex(v => v !== 0);
+    for (let k = 1; k <= L; k++) { const i = (h0 + k) % L; if (!sd[i]) sd[i] = sd[(i - 1 + L) % L]; }
+    const C = 0.35, ease = u => u * u * (3 - 2 * u);
     const place = t => { const i = Math.floor(t) % L, f = t - Math.floor(t), a = pts[i], b = pts[(i + 1) % L];
-      if (b[0] !== a[0]) face = b[0] > a[0] ? 1 : -1;   // stays upright like a toy, turning to face left or right
-      flip.setAttribute("transform", `scale(${face} 1)`);
+      // round a corner: turn smoothly over the last and first bit of each piece
+      let j = i, k = i, u = 0;
+      if (f < C) { j = (i - 1 + L) % L; u = 0.5 + f / (2 * C); }
+      else if (f > 1 - C) { k = (i + 1) % L; u = (f - (1 - C)) / (2 * C); }
+      u = ease(u);
+      const ang = turnTo(0, hd[j]) + (turnTo(hd[j], hd[k]) - hd[j]) * u, side = sd[j] + (sd[k] - sd[j]) * u;
+      flip.setAttribute("transform", `rotate(${ang.toFixed(2)}) scale(1 ${side.toFixed(3)})`);
       g.setAttribute("transform", `translate(${a[0] + (b[0] - a[0]) * f} ${a[1] + (b[1] - a[1]) * f})`); };
     place(0);
     if (reduced()) return;
