@@ -224,6 +224,12 @@ button { font: inherit; color: inherit; }
   .btn.round { width: 31px; }
   .controls { gap: 4px; }
 }
+/* the narrowest phones: Undo shows just its arrow (it keeps its aria-label), so the row stays one line */
+@media (max-width: 359px) {
+  #undo-btn { width: 40px; padding: 4px 0; display: inline-grid; place-items: center; }
+  #undo-btn .bt { display: none; }
+  #undo-btn svg { width: 19px; height: 19px; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
