@@ -251,7 +251,7 @@ dialog form { text-align: center; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
-/* Revealed moles (win or loss) have no grass tuft drawn over them */
-.cell.mole .t::after, .cell.boom .t::after { display: none; }
+/* Revealed moles (win or loss) and "shh" signs have no grass tuft drawn over them */
+.cell.mole .t::after, .cell.boom .t::after, .cell.flag .t::after { display: none; }
 /* No double-tap zoom anywhere on the page (iPhone zoomed in so the page looked wider than the screen) */
 html, body { touch-action: manipulation; }
