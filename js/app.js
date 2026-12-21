@@ -1,4 +1,4 @@
-// Masyu: the game screen. Draw one loop through the cell centres that passes every bead.
+// Breezy Blimp (a Masyu puzzle): the game screen. Draw one loop through the cell centres that passes every cloud.
 (function () {
   "use strict";
   const M = window.MASYU, A = window.ART, $ = (id) => document.getElementById(id);
@@ -93,7 +93,7 @@
     showLoading(false);
     buildBoard(); refresh(true); updateBars();
     $("board-wrap").classList.toggle("won", !!G.done);
-    if (G.done) { say(store.mode === "daily" ? "Today's puzzle is done. Come back tomorrow for a new one!" : "Solved! Tap New puzzle for another."); }
+    if (G.done) { sail(false); say(store.mode === "daily" ? "Today's puzzle is done. Come back tomorrow for a new one!" : "Solved! Tap New puzzle for another."); }
     else if (G.started) { startClock(); defaultHint(); }
     else defaultHint();
     showTime();
@@ -110,7 +110,8 @@
     let grid = `<rect x="0" y="0" width="${W}" height="${W}" fill="${c.board}"/>`;
     for (let k = 1; k < n; k++) grid += `<path d="M${k * S} 0V${W}M0 ${k * S}H${W}" stroke="${c.gridLine}" stroke-width="1.2"/>`;
     for (let i = 0; i < n * n; i++) grid += `<circle cx="${cx(i)}" cy="${cy(i)}" r="2.2" fill="${c.dot}"/>`;
-    board.innerHTML = `<g>${grid}</g><g id="l-halo"></g><g id="l-lines"></g><g id="l-marks"></g><g id="l-beads"></g><g id="l-fx"></g>`;
+    board.innerHTML = `<g>${grid}</g><g id="l-halo"></g><g id="l-lines"></g><g id="l-marks"></g><g id="l-beads"></g><g id="l-fx"></g><g id="l-blimp"></g>`;
+    sailTok++;   // a new board stops any blimp that was sailing the old one
     layerHalo = $("l-halo"); layerLines = $("l-lines"); layerMarks = $("l-marks"); layerBeads = $("l-beads"); layerFx = $("l-fx");
     board.setAttribute("aria-label", `${n} by ${n} puzzle board`);
   }
@@ -149,8 +150,7 @@
     // the loop: one brown outline pass, then the pastel core
     let d = "";
     for (let e = 0; e < g.E; e++) if (le[e]) { const [a, b] = g.edgeCells[e]; d += `M${cx(a)} ${cy(a)}L${cx(b)} ${cy(b)}`; }
-    layerLines.innerHTML = d ? `<path d="${d}" fill="none" stroke="${c.outline}" stroke-width="${A.lineOuter}" stroke-linecap="round" stroke-linejoin="round"/>` +
-      `<path class="core" d="${d}" fill="none" stroke="${G.done ? c.lineWin : c.lineCore}" stroke-width="${A.lineInner}" stroke-linecap="round" stroke-linejoin="round"/>` : "";
+    layerLines.innerHTML = d ? A.trail(d, G.done) : "";
     // "no line" marks
     let m = "";
     for (let e = 0; e < g.E; e++) if (G.edges[e] === 2) { const [a, b] = g.edgeCells[e]; m += A.cross((cx(a) + cx(b)) / 2, (cy(a) + cy(b)) / 2); }
@@ -161,8 +161,8 @@
     let h = "", bd = "";
     for (let i = 0; i < g.N; i++) {
       const forked = deg[i] > 2;
-      if (showBad && (bad.has(i) || forked)) h += `<circle cx="${cx(i)}" cy="${cy(i)}" r="${R + 6}" fill="${c.bad}"/>`;
-      else if (G.beads[i] && happy.has(i)) h += `<circle cx="${cx(i)}" cy="${cy(i)}" r="${R + 5.5}" fill="${c.good}"/>`;
+      if (showBad && (bad.has(i) || forked)) h += A.halo(cx(i), cy(i), R, c.bad);
+      else if (G.beads[i] && happy.has(i)) h += A.halo(cx(i), cy(i), R, c.good);
       if (G.beads[i]) bd += `<g class="bead" data-i="${i}" style="--d:${0}s">${A.bead(G.beads[i], cx(i), cy(i), R)}</g>`;
     }
     layerHalo.innerHTML = h; layerBeads.innerHTML = bd;
@@ -179,14 +179,14 @@
   function say(t) { $("hint").textContent = t; }
   function defaultHint() {
     if (!G) return;
-    if (!G.edges.some((v) => v === 1)) say(`Drag from cell to cell to draw the ${A.words.loop}. It must pass through every bead.`);
+    if (!G.edges.some((v) => v === 1)) say(`Drag from cell to cell to draw the ${A.words.loop}. It's one loop through every ${A.words.bead}.`);
     else say(statusLine());
   }
   function statusLine() {
     const le = lineEdges(), g = M.grid(G.n), deg = degrees(le);
     if ([...deg].some((x) => x > 2)) return "A line splits in three somewhere. Each cell only takes one way in and one way out.";
     const bad = M.beadBreaks(G.n, G.beads, le, false);
-    if (bad.length && store.mistakes) return "A bead's rule is broken: look for the pink one.";
+    if (bad.length && store.mistakes) return `A ${A.words.bead}'s rule is broken: look for the pink one.`;
     if ([...deg].every((x) => x !== 1)) {
       // no loose ends: count the loops
       const res = M.check(G.n, G.beads, le);
@@ -194,12 +194,12 @@
       for (let e = 0; e < g.E; e++) if (le[e]) { const [a, b] = g.edgeCells[e]; parent[find(a)] = find(b); }
       const roots = new Set(); for (let i = 0; i < g.N; i++) if (deg[i]) roots.add(find(i));
       if (roots.size > 1) return `That's ${roots.size} little loops. It needs to be one big loop.`;
-      if (res.missed && res.missed.length) return `Lovely loop! It just needs to pass through every bead too.`;
-      if (res.why === "bead") return "The loop is closed, but a bead's rule isn't met yet.";
+      if (res.missed && res.missed.length) return `Lovely loop! It just needs to pass through every ${A.words.bead} too.`;
+      if (res.why === "bead") return `The loop is closed, but a ${A.words.bead}'s rule isn't met yet.`;
     }
     const tips = [
       `${cap(A.words.lights)}: go straight through, then turn in the cell just before or after.`,
-      `${cap(A.words.darks)}: turn on the bead, then go straight for two cells both ways.`,
+      `${cap(A.words.darks)}: turn on the ${A.words.bead}, then go straight for two cells both ways.`,
       "Tap between two cells to mark \u201cno line here\u201d.",
       "Drag back along a line to rub it out.",
     ];
@@ -360,14 +360,14 @@
     if (store.mode === "daily") store.daily[today()] = Math.round(t);
     persist(); refresh(true); updateBars();
     $("board-wrap").classList.add("won");
-    celebrate();
-    SND.win(0.1);
-    say(store.mode === "daily" ? "Today's puzzle is done. Come back tomorrow for a new one!" : "Solved! Every bead is on the loop.");
+    const lap = celebrate();
+    say(store.mode === "daily" ? "Today's puzzle is done. Come back tomorrow for a new one!" : `Solved! Every ${A.words.bead} is on the ${A.words.loop}.`);
     $("win-time").textContent = `Time: ${fmt(t)}`;
     $("win-best").textContent = newBest ? (prevBest ? "A new best time!" : "Your first one at this size!") : `Best: ${fmt(prevBest)}`;
     if (store.mode === "daily") $("win-best").textContent += ` · ${streak()}-day streak`;
     $("win-new").textContent = store.mode === "daily" ? "Play Endless" : "New puzzle";
-    setTimeout(() => { if (G && G.done) $("win").hidden = false; }, reduced() ? 200 : 1300);
+    // the card comes up once the blimp has sailed its first lap
+    setTimeout(() => { if (G && G.done) { SND.win(0.1); $("win").hidden = false; } }, reduced() ? 200 : lap + 250);
   }
   function hideWin() { $("win").hidden = true; }
   $("admire-btn").addEventListener("click", hideWin);
@@ -376,25 +376,77 @@
     if (store.mode === "daily") { store.mode = "endless"; save(); updateBars(); openGame(false); } else openGame(true);
   });
 
-  // the beads hop one after another around the finished loop, and a few beads float up
-  function celebrate() {
-    if (reduced()) return;
+  // the cells of the finished loop, in order, starting where the blimp can head off to the right
+  function loopOrder() {
     const g = M.grid(G.n), le = lineEdges(), order = [];
-    let start = -1; for (let i = 0; i < g.N; i++) if (G.beads[i]) { start = i; break; }
-    let prev = -1, cur = start, guard = 0;
+    let start = -1;
+    for (let i = 0; i < g.N && start < 0; i++) if (le[g.cellEdge[i][1]] && g.cellEdge[i][1] >= 0) start = i;   // leftmost cell of a rightward step
+    if (start < 0) return order;
+    let prev = -1, cur = start, guard = 0, first = true;
     do {
       order.push(cur);
       let next = -1;
-      for (let d = 0; d < 4; d++) { const e = g.cellEdge[cur][d]; if (e >= 0 && le[e] && g.cellNb[cur][d] !== prev) { next = g.cellNb[cur][d]; break; } }
-      prev = cur; cur = next;
+      for (const d of first ? [1] : [0, 1, 2, 3]) { const e = g.cellEdge[cur][d]; if (e >= 0 && le[e] && g.cellNb[cur][d] !== prev) { next = g.cellNb[cur][d]; break; } }
+      first = false; prev = cur; cur = next;
     } while (cur !== start && cur >= 0 && guard++ < g.N);
-    let k = 0;
-    for (const i of order) if (G.beads[i]) {
-      const el = layerBeads.querySelector(`[data-i="${i}"]`);
-      if (el) { el.style.setProperty("--d", (k++ * 0.08).toFixed(2) + "s"); el.classList.add("hop"); }
+    return order;
+  }
+
+  // the blimp sails the finished loop: one brisk lap where each cloud hops as it passes,
+  // then it keeps cruising slowly round while you admire it. Returns the first lap's length in ms.
+  let sailTok = 0;
+  function sail(firstLap) {
+    const tok = ++sailTok, order = loopOrder(), N = order.length;
+    const layer = $("l-blimp");
+    if (!layer || N < 4) return 0;
+    const pts = order.map((i) => [cx(i), cy(i)]);
+    layer.innerHTML = `<g class="blimp-ride">${A.blimp(1.08)}</g>`;
+    const ride = layer.firstChild;
+    const place = (x, y, ang, sx) => ride.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${ang.toFixed(2)}) scale(${sx.toFixed(3)} 1)`);
+    if (reduced()) { place(pts[0][0], pts[0][1] - 3, 0, 1); return 0; }
+    const fast = Math.min(150, 4000 / N), slow = 520;   // ms per cell
+    const lapMs = firstLap ? fast * N : 0;
+    let t0 = null, last = 0, face = 1, sx = 1, ang = 0, lastK = -1, hops = 0;
+    function frame(ts) {
+      if (tok !== sailTok || !G || !G.done || !layer.isConnected) return;
+      if (t0 === null) t0 = last = ts;
+      const el = ts - t0, dt = Math.min(100, ts - last); last = ts;
+      const ease = (tau) => 1 - Math.exp(-dt / tau);       // smoothing that doesn't depend on the frame rate
+      const u = el < lapMs ? el / fast : N * (lapMs ? 1 : 0) + (el - lapMs) / slow;
+      const k = Math.floor(u) % N, f = u - Math.floor(u);
+      const [x0, y0] = pts[k], [x1, y1] = pts[(k + 1) % N];
+      const dx = x1 - x0, dy = y1 - y0;
+      if (dx) face = dx > 0 ? 1 : -1;
+      sx += (face - sx) * ease(lapMs && el < lapMs ? 45 : 110);   // turning round is a quick little squish
+      const want = dy ? (dy > 0 ? 13 : -13) * face : 0;          // nose dips going down, lifts going up
+      ang += (want - ang) * ease(lapMs && el < lapMs ? 60 : 160);
+      place(x0 + dx * f, y0 + dy * f - 3 + Math.sin(ts / 280) * 1.3, ang, sx);
+      // each cloud hops as the blimp passes through it (first lap only; catches up if frames were skipped)
+      const reached = Math.min(Math.floor(u), N);
+      while (firstLap && lastK < reached) {
+        const cell = order[++lastK % N];
+        if (lastK < N && G.beads[cell]) {
+          const b = layerBeads.querySelector(`[data-i="${cell}"]`);
+          if (b) { b.classList.remove("hop"); b.getBoundingClientRect(); b.classList.add("hop"); }
+          SND.step(hops++ % 8);   // a little rising run of notes that starts over every eight clouds
+        }
+      }
+      requestAnimationFrame(frame);
     }
+    requestAnimationFrame(frame);
+    return lapMs;
+  }
+
+  // the blimp's victory lap, then a few puffs float up
+  function celebrate() {
+    const lap = sail(true);
+    if (reduced()) return 0;
+    setTimeout(() => { if (G && G.done) puffs(); }, lap);
+    return lap;
+  }
+  function puffs() {
     const fx = $("confetti"); fx.innerHTML = "";
-    const cols = [A.colors.lineCore, A.colors.lineWin, A.colors.darkBead, A.colors.good, A.colors.lightBead];
+    const cols = [A.colors.blimp, A.colors.lineWin, A.colors.lightBead, A.colors.darkBead, A.colors.good];
     for (let j = 0; j < 18; j++) {
       const s = document.createElement("span");
       s.style.left = (5 + Math.random() * 90) + "%";
@@ -446,8 +498,10 @@
     let g = `<rect x="1.5" y="1.5" width="${W - 3}" height="${rows * s - 3}" rx="8" fill="${A.colors.board}" stroke="${A.colors.outline}" stroke-width="2"/>`;
     for (let r = 0; r < rows; r++) for (let c = 0; c < n; c++) g += `<circle cx="${c * s + s / 2}" cy="${r * s + s / 2}" r="1.8" fill="${A.colors.dot}"/>`;
     const d = path.map(([r, c], k) => `${k ? "L" : "M"}${c * s + s / 2} ${r * s + s / 2}`).join("");
-    g += `<path class="demo-line" pathLength="1" d="${d}" fill="none" stroke="${A.colors.outline}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`;
-    g += `<path class="demo-line" pathLength="1" d="${d}" fill="none" stroke="${A.colors.lineCore}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    // the dotted trail is revealed by a mask that draws itself along the path
+    const id = "dm" + (demo.k = (demo.k || 0) + 1);
+    g += `<mask id="${id}" maskUnits="userSpaceOnUse"><path class="demo-line" pathLength="1" d="${d}" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></mask>`;
+    g += `<g mask="url(#${id})">${A.trail(d, false, 0.75)}</g>`;
     for (const [t, r, c] of beadAt) g += A.bead(t, c * s + s / 2, r * s + s / 2, 9.5);
     return `<svg viewBox="0 0 ${W} ${rows * s}" aria-hidden="true">${g}</svg>`;
   }

@@ -1,10 +1,10 @@
-# Masyu (working name)
+# Breezy Blimp
 
-A Masyu loop logic puzzle. Play it at https://jaimewongly.github.io/masyu/
+A Masyu loop logic puzzle: steer a little blimp round one loop through the clouds. Play it at https://jaimewongly.github.io/masyu/
 
-Draw one loop through the middles of the squares that passes through every bead:
-- **White beads:** go straight through, then turn in the square just before or just after (or both).
-- **Black beads:** turn on the bead, then go straight for two squares both ways.
+Draw one loop through the middles of the squares that passes through every cloud:
+- **White clouds:** go straight through, then turn in the square just before or just after (or both).
+- **Rain clouds:** turn on the cloud, then go straight for two squares both ways.
 
 Plain HTML, CSS and JavaScript. No build step: open `index.html` through any web server.
 
@@ -13,7 +13,7 @@ Plain HTML, CSS and JavaScript. No build step: open `index.html` through any web
 - Drag from square to square to draw. Drag over a line, or back the way you came, to rub it out.
 - Tap between two squares to cycle: line, "no line here" mark, empty.
 - Undo, Restart (undoable), Hint (points out a wrong line, or adds one correct piece), timer and best times.
-- Settings: sound, and "Show rule breaks" (broken beads and three-way splits glow pink; happy beads glow green).
+- Settings: sound, and "Show rule breaks" (broken clouds and three-way splits glow pink; happy clouds glow green).
 - Progress is saved in the browser, and the game works offline (network-first service worker, `sw.js`).
 
 ## How the puzzles are made (`js/engine.js`)
@@ -30,8 +30,10 @@ Plain HTML, CSS and JavaScript. No build step: open `index.html` through any web
 Puzzles are built in a Web Worker (`js/worker.js`), usually in well under half a second.
 `tools/check.html` re-checks generated puzzles with a much bigger search: each must have exactly one answer.
 
-## Theme (to come)
-The theme is still being chosen (chunky beads, flower lei or blimp route). All of the look is kept in one place:
-- `js/art.js`: the display name (`ART.NAME`, the one constant), tagline, piece names, colours, bead and ornament drawings.
+## Theme: the blimp flight path
+A little smiling blimp follows a dotted trail through the sky. When the loop is finished it sails a victory lap
+(each cloud hops as it passes), then keeps cruising slowly round while you admire it.
+All of the look is kept in one place:
+- `js/art.js`: the display name (`ART.NAME`, the one constant), tagline, piece names, colours, and the cloud, trail, blimp and ornament drawings.
 - `css/style.css` `:root`: the page colours.
-- `index.html` `<head>`: the link-preview title and description (update these with the name).
+- `index.html` `<head>`: the link-preview title and description, and the tab icon (update these with the name).
