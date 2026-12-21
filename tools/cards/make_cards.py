@@ -36,7 +36,7 @@ SUBJECT = {
     "little-lagoons":        (334, 64, 868, 604),
     "double-bubble":         (293, 52, 908, 668),    # early fish board, tiers 2-128 only (no spoilers), fins-and-frosting 53f5972
     "noon-and-moon":         (446, 312, 754, 620),    # 8x8 Medium, puzzle 1 fresh: suns with the house eyes (2026-12-20)
-    "little-constellations": (372, 152, 828, 606),
+    "little-constellations": (372, 217, 828, 673),
     "patchwork-sums":        (140, 66, 740, 668),
     "picross":               (290, 66, 910, 632),
     "carrot-patch":          (368, 192, 830, 658),
@@ -47,7 +47,7 @@ SUBJECT = {
     "fours-company":         (294, 160, 906, 528),
     "moss-and-pip":          (234, 60, 966, 634),
     "music-shrine":          (284, 74, 902, 680),
-    "lantern-festival":      (412, 179, 788, 553),
+    "lantern-festival":      (408, 303, 792, 687),
     "big-top-meadow":        (428, 192, 772, 524),
     "lets-go-fishing-remake": (24, 150, 744, 490),    # Sheba in the boat, rod up, fish shadows (house eyes, 2026-12-20)
     "flying-pig-racers":     (232, 54, 968, 592),    # 760x720 capture of ?shot&round=5&steps=40, centred: mid-race, rainbow trail
