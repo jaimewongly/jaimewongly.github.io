@@ -1,7 +1,7 @@
 """Card pictures for Jaime's games, house style "framed screen" (Option B, picked 2026-12-19).
 
 One source capture per game feeds both sites:
-    arcade tile     600x360  -> arcade/img/<arcade name>.jpg
+    arcade tile     480x480  -> arcade/img/<arcade name>.jpg  (square, no mascot)
     portfolio card  800x480  -> portfolio/images/<portfolio name>.jpg
 
 Source: raw/<id>.jpg, a 1200x720 (5:3) screenshot of the live game mid-play
@@ -54,7 +54,7 @@ SUBJECT = {
     "snowfall-stars":        (380, 168, 824, 612),    # 8x8 Medium mid-play, 4 of 8 Puffy stars, corner frost (2026-12-20 polish)
     "yarn-paws":             (522, 128, 1120, 720),    # 6x6 Medium Endless, fresh: kittens with the house eyes (2026-12-20)
     "teacup-cryptics":       (102, 118, 674, 610),   # puzzle 3 just started: clue bar + grid, three scattered letters, no whole answer (Rosie era)
-    "spider-solitaire":      (698, 178, 1086, 406),   # the right four columns, close up: two crowned J Suit Buddies and the smiling A, Garland backs (Jaime: less empty background, 2026-12-21)
+    "spider-solitaire":      (796, 170, 1090, 412),   # three columns close up, card tops showing: 6, a crowned J Suit Buddy and the smiling A (square tile, 2026-12-21)
     "chess-pals":            (176, 140, 702, 664),    # warm-wood board, classic pieces (fbe135c), mid-game vs Daisy: the board only (Daisy peeks beside it)
     "parcel-post":           (517, 88, 1043, 613),    # 7x7 Medium mid-sheet, 7 of 12 parcels wrapped
     "tile-garden":           (538, 110, 1006, 650),   # values from the Tile Garden session (d5f7fdc); rebuilds the live tile (2026-12-20)
@@ -207,8 +207,10 @@ def build():
         if gid == "music-shrine":            # hide the page scrollbar in that capture
             strip = src.crop((src.width - 40, 0, src.width - 20, src.height)).resize((20, src.height))
             src.paste(strip, (src.width - 20, 0))
-        for W, H, tag in ((600, 360, "tile"), (800, 480, "card")):
-            framed(src, box, COLOR[gid], W, H, MASCOT.get(gid)).save(
+        # arcade tiles are square, just the game and a little of its colour round it (Jaime, 2026-12-21);
+        # the portfolio cards keep the wide frame with the peeking mascot
+        for W, H, tag, mas in ((480, 480, "tile", None), (800, 480, "card", MASCOT.get(gid))):
+            framed(src, box, COLOR[gid], W, H, mas).save(
                 out / f"{gid}-{tag}.jpg", quality=86, optimize=True, progressive=True)
     print("built", len(SUBJECT), "games into", out)
 

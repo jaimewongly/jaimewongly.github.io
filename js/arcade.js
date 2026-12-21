@@ -120,7 +120,7 @@
   function tileHTML(g) {
     const p = g.soon ? { stats: [], cont: false } : progressOf(g), isNew = !g.soon && !played(g);
     const pic = g.img
-      ? `<img src="${g.img}" alt="" loading="lazy" width="600" height="360">`
+      ? `<img src="${g.img}" alt="" loading="lazy" width="480" height="480">`
       : `<div class="art">${ART[g.art] || ""}</div>`;
     const sticker = g.soon ? `<span class="sticker soon">Coming soon</span>`
       : isNew ? `<span class="sticker new">${IC.sparkle}New!</span>` : "";
