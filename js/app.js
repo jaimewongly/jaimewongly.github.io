@@ -1,0 +1,483 @@
+// Masyu: the game screen. Draw one loop through the cell centres that passes every bead.
+(function () {
+  "use strict";
+  const M = window.MASYU, A = window.ART, $ = (id) => document.getElementById(id);
+  const S = 40, R = 13;   // board units: one cell, bead radius
+  const SIZES = [6, 8, 10], DIFFS = ["easy", "medium", "hard"];
+  const DIFF_NAME = { easy: "Easy", medium: "Medium", hard: "Hard" };
+  const DAILY = { n: 8, diff: "medium" };
+  const STORE = "masyu-v1";
+  const reduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- saved things ----------
+  const DEFAULTS = { mode: "endless", n: 6, diff: "easy", sound: true, mistakes: true, seenHow: false, games: {}, best: {}, daily: {} };
+  let store;
+  try { store = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(STORE) || "{}")); } catch (e) { store = Object.assign({}, DEFAULTS); }
+  if (!SIZES.includes(store.n)) store.n = 6;
+  if (!DIFFS.includes(store.diff)) store.diff = "easy";
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) { /* private mode */ } };
+
+  const pad = (x) => String(x).padStart(2, "0");
+  const dateStr = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const today = () => dateStr(new Date());
+  const dailySeed = () => { const d = new Date(); return (d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()) * 2654435761 >>> 0; };
+  const fmt = (ms) => { const s = Math.floor(ms / 1000); return s >= 3600 ? `${Math.floor(s / 3600)}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}` : `${Math.floor(s / 60)}:${pad(s % 60)}`; };
+  const keyFor = () => (store.mode === "daily" ? "d-" + today() : `e-${store.n}-${store.diff}`);
+  const bestKey = () => (store.mode === "daily" ? "daily" : `${store.n}-${store.diff}`);
+
+  // ---------- game state ----------
+  // G.edges: 0 nothing, 1 line, 2 "no line" mark
+  let G = null, GKEY = "", undo = [], openToken = 0;
+  let runFrom = 0, timerId = 0;
+
+  // ---------- making puzzles (in a worker, so the page never freezes) ----------
+  let worker = null, reqId = 0;
+  const pending = new Map();
+  function localMake(n, diff, seed) {
+    let p = null, s = seed;
+    for (let k = 0; !p && k < 20; k++) { p = M.generate(n, diff, s); if (s != null) s = (s * 31 + 7) >>> 0; }
+    return p;
+  }
+  function makePuzzle(n, diff, seed) {
+    return new Promise((resolve) => {
+      try {
+        if (!worker) {
+          worker = new Worker("js/worker.js?v=20261221");
+          worker.onmessage = (e) => { const f = pending.get(e.data.id); pending.delete(e.data.id); if (f) f.resolve(e.data.p || localMake(f.n, f.diff, f.seed)); };
+          worker.onerror = () => { worker = null; for (const [, f] of pending) f.resolve(localMake(f.n, f.diff, f.seed)); pending.clear(); };
+        }
+        const id = ++reqId;
+        pending.set(id, { resolve, n, diff, seed });
+        worker.postMessage({ id, n, diff, seed });
+      } catch (e) { setTimeout(() => resolve(localMake(n, diff, seed)), 30); }
+    });
+  }
+
+  // ---------- the timer ----------
+  function elapsed() { return G ? G.time + (runFrom ? performance.now() - runFrom : 0) : 0; }
+  function startClock() { if (!G || G.done || runFrom || document.hidden) return; runFrom = performance.now(); clearInterval(timerId); timerId = setInterval(showTime, 500); showTime(); }
+  function stopClock() { if (runFrom && G) { G.time += performance.now() - runFrom; } runFrom = 0; clearInterval(timerId); showTime(); }
+  function showTime() { $("time").textContent = fmt(elapsed()); }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { stopClock(); persist(); } else if (G && G.started) startClock(); });
+  window.addEventListener("pagehide", () => { stopClock(); persist(); });
+
+  function persist() {
+    if (!G) return;
+    if (runFrom) { G.time += performance.now() - runFrom; runFrom = performance.now(); }
+    store.games[GKEY] = G;
+    // keep only the newest few finished endless boards and old dailies out of storage
+    for (const k of Object.keys(store.games)) if (k.startsWith("d-") && k !== "d-" + today()) delete store.games[k];
+    save();
+  }
+
+  // ---------- opening a puzzle ----------
+  async function openGame(fresh) {
+    persist(); stopClock();
+    const token = ++openToken, key = keyFor();
+    const saved = store.games[key];
+    hideWin();
+    if (saved && saved.beads && !fresh && (store.mode === "daily" || !saved.done)) { setGame(key, saved); return; }
+    const { n, diff } = store.mode === "daily" ? DAILY : store;
+    showLoading(true);
+    const p = await makePuzzle(n, diff, store.mode === "daily" ? dailySeed() : null);
+    if (token !== openToken) return;   // picked something else meanwhile
+    showLoading(false);
+    if (!p) { say("Hmm, that one didn't string together. Tap New puzzle to try again."); return; }
+    setGame(key, { n, diff, beads: p.beads, solution: p.solution, edges: new Array(p.solution.length).fill(0), time: 0, done: false, started: false });
+    persist();
+  }
+
+  function setGame(key, g) {
+    GKEY = key; G = g; undo = [];
+    if (!Array.isArray(G.edges) || G.edges.length !== G.solution.length) G.edges = new Array(G.solution.length).fill(0);
+    showLoading(false);
+    buildBoard(); refresh(true); updateBars();
+    $("board-wrap").classList.toggle("won", !!G.done);
+    if (G.done) { say(store.mode === "daily" ? "Today's puzzle is done. Come back tomorrow for a new one!" : "Solved! Tap New puzzle for another."); }
+    else if (G.started) { startClock(); defaultHint(); }
+    else defaultHint();
+    showTime();
+  }
+
+  // ---------- drawing the board ----------
+  const board = $("board");
+  let layerLines, layerMarks, layerBeads, layerHalo, layerFx;
+  const cx = (i) => (i % G.n) * S + S / 2, cy = (i) => Math.floor(i / G.n) * S + S / 2;
+
+  function buildBoard() {
+    const n = G.n, W = n * S, c = A.colors;
+    board.setAttribute("viewBox", `0 0 ${W} ${W}`);
+    let grid = `<rect x="0" y="0" width="${W}" height="${W}" fill="${c.board}"/>`;
+    for (let k = 1; k < n; k++) grid += `<path d="M${k * S} 0V${W}M0 ${k * S}H${W}" stroke="${c.gridLine}" stroke-width="1.2"/>`;
+    for (let i = 0; i < n * n; i++) grid += `<circle cx="${cx(i)}" cy="${cy(i)}" r="2.2" fill="${c.dot}"/>`;
+    board.innerHTML = `<g>${grid}</g><g id="l-halo"></g><g id="l-lines"></g><g id="l-marks"></g><g id="l-beads"></g><g id="l-fx"></g>`;
+    layerHalo = $("l-halo"); layerLines = $("l-lines"); layerMarks = $("l-marks"); layerBeads = $("l-beads"); layerFx = $("l-fx");
+    board.setAttribute("aria-label", `${n} by ${n} puzzle board`);
+  }
+
+  const lineEdges = () => G.edges.map((v) => (v === 1 ? 1 : 0));
+  function degrees(le) {
+    const g = M.grid(G.n), deg = new Int8Array(g.N);
+    for (let e = 0; e < g.E; e++) if (le[e]) { const [a, b] = g.edgeCells[e]; deg[a]++; deg[b]++; }
+    return deg;
+  }
+  // a bead is happy when it has its two lines and its rule is visibly met
+  function happyBeads(le) {
+    const g = M.grid(G.n), out = new Set();
+    const on = (e) => e >= 0 && le[e] === 1;
+    const bad = new Set(M.beadBreaks(G.n, G.beads, le, false));
+    for (let i = 0; i < g.N; i++) {
+      const b = G.beads[i]; if (!b || bad.has(i)) continue;
+      const es = g.cellEdge[i], nb = g.cellNb[i];
+      if (es.filter(on).length !== 2) continue;
+      if (b === 1) {
+        const ax = on(es[1]) ? [1, 3] : [0, 2];
+        const turns = ax.some((d) => { const j = nb[d]; return on(g.cellEdge[j][(d + 1) % 4]) || on(g.cellEdge[j][(d + 3) % 4]); });
+        if (turns) out.add(i);
+      } else {
+        let ok = true;
+        for (let d = 0; d < 4; d++) if (on(es[d]) && !on(g.cellEdge[nb[d]][d])) ok = false;
+        if (ok) out.add(i);
+      }
+    }
+    return { happy: out, bad };
+  }
+
+  let lastHappy = 0, lastBad = 0;
+  function refresh(silent) {
+    const g = M.grid(G.n), c = A.colors, le = lineEdges();
+    // the loop: one brown outline pass, then the pastel core
+    let d = "";
+    for (let e = 0; e < g.E; e++) if (le[e]) { const [a, b] = g.edgeCells[e]; d += `M${cx(a)} ${cy(a)}L${cx(b)} ${cy(b)}`; }
+    layerLines.innerHTML = d ? `<path d="${d}" fill="none" stroke="${c.outline}" stroke-width="${A.lineOuter}" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path class="core" d="${d}" fill="none" stroke="${G.done ? c.lineWin : c.lineCore}" stroke-width="${A.lineInner}" stroke-linecap="round" stroke-linejoin="round"/>` : "";
+    // "no line" marks
+    let m = "";
+    for (let e = 0; e < g.E; e++) if (G.edges[e] === 2) { const [a, b] = g.edgeCells[e]; m += A.cross((cx(a) + cx(b)) / 2, (cy(a) + cy(b)) / 2); }
+    layerMarks.innerHTML = m;
+    // beads and their halos
+    const { happy, bad } = happyBeads(le), deg = degrees(le);
+    const showBad = store.mistakes && !G.done;
+    let h = "", bd = "";
+    for (let i = 0; i < g.N; i++) {
+      const forked = deg[i] > 2;
+      if (showBad && (bad.has(i) || forked)) h += `<circle cx="${cx(i)}" cy="${cy(i)}" r="${R + 6}" fill="${c.bad}"/>`;
+      else if (G.beads[i] && happy.has(i)) h += `<circle cx="${cx(i)}" cy="${cy(i)}" r="${R + 5.5}" fill="${c.good}"/>`;
+      if (G.beads[i]) bd += `<g class="bead" data-i="${i}" style="--d:${0}s">${A.bead(G.beads[i], cx(i), cy(i), R)}</g>`;
+    }
+    layerHalo.innerHTML = h; layerBeads.innerHTML = bd;
+    if (!silent) {
+      const badNow = showBad ? bad.size + [...deg].filter((x) => x > 2).length : 0;
+      if (badNow > lastBad) SND.boop();
+      else if (happy.size > lastHappy) SND.chime();
+      lastBad = badNow;
+    } else lastBad = showBad ? bad.size + [...deg].filter((x) => x > 2).length : 0;
+    lastHappy = happy.size;
+  }
+
+  // ---------- the friendly hint line ----------
+  function say(t) { $("hint").textContent = t; }
+  function defaultHint() {
+    if (!G) return;
+    if (!G.edges.some((v) => v === 1)) say(`Drag from cell to cell to draw the ${A.words.loop}. It must pass through every bead.`);
+    else say(statusLine());
+  }
+  function statusLine() {
+    const le = lineEdges(), g = M.grid(G.n), deg = degrees(le);
+    if ([...deg].some((x) => x > 2)) return "A line splits in three somewhere. Each cell only takes one way in and one way out.";
+    const bad = M.beadBreaks(G.n, G.beads, le, false);
+    if (bad.length && store.mistakes) return "A bead's rule is broken: look for the pink one.";
+    if ([...deg].every((x) => x !== 1)) {
+      // no loose ends: count the loops
+      const res = M.check(G.n, G.beads, le);
+      const parent = Array.from({ length: g.N }, (_, i) => i), find = (x) => (parent[x] === x ? x : (parent[x] = find(parent[x])));
+      for (let e = 0; e < g.E; e++) if (le[e]) { const [a, b] = g.edgeCells[e]; parent[find(a)] = find(b); }
+      const roots = new Set(); for (let i = 0; i < g.N; i++) if (deg[i]) roots.add(find(i));
+      if (roots.size > 1) return `That's ${roots.size} little loops. It needs to be one big loop.`;
+      if (res.missed && res.missed.length) return `Lovely loop! It just needs to pass through every bead too.`;
+      if (res.why === "bead") return "The loop is closed, but a bead's rule isn't met yet.";
+    }
+    const tips = [
+      `${cap(A.words.lights)}: go straight through, then turn in the cell just before or after.`,
+      `${cap(A.words.darks)}: turn on the bead, then go straight for two cells both ways.`,
+      "Tap between two cells to mark \u201cno line here\u201d.",
+      "Drag back along a line to rub it out.",
+    ];
+    return tips[(G.edges.filter((v) => v === 1).length >> 2) % tips.length];
+  }
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+  // ---------- drawing with a finger or mouse ----------
+  // A stroke walks from cell to cell. The first step decides: over an empty gap it draws,
+  // over a line it rubs out. Walking back the way you came takes back that stroke's last step.
+  let stroke = null;
+  function boardPoint(ev) {
+    const r = board.getBoundingClientRect(), W = G.n * S;
+    return { x: ((ev.clientX - r.left) / r.width) * W, y: ((ev.clientY - r.top) / r.height) * W, k: r.width / W };
+  }
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const cellAt = (p) => clamp(Math.floor(p.y / S), 0, G.n - 1) * G.n + clamp(Math.floor(p.x / S), 0, G.n - 1);
+
+  board.addEventListener("pointerdown", (ev) => {
+    if (!G || G.done || ev.button > 0 || $("loading").hidden === false) return;
+    ev.preventDefault();
+    try { board.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
+    const p = boardPoint(ev);
+    stroke = { id: ev.pointerId, cur: cellAt(p), path: [cellAt(p)], drawn: [], mode: null, before: G.edges.slice(), changed: false, p0: p, moved: false, steps: 0 };
+  });
+  board.addEventListener("pointermove", (ev) => {
+    if (!stroke || ev.pointerId !== stroke.id) return;
+    const p = boardPoint(ev);
+    if (!stroke.moved && Math.hypot(p.x - stroke.p0.x, p.y - stroke.p0.y) > S * 0.3) stroke.moved = true;
+    // only leave a cell once the finger is well past its edge (no jitter on the border)
+    const cur = stroke.cur, ccx = cx(cur), ccy = cy(cur);
+    if (Math.abs(p.x - ccx) < S * 0.62 && Math.abs(p.y - ccy) < S * 0.62) return;
+    const target = cellAt(p);
+    let guard = 0;
+    while (stroke.cur !== target && guard++ < 40) {
+      const n = G.n, cr = Math.floor(stroke.cur / n), cc = stroke.cur % n, tr = Math.floor(target / n), tc = target % n;
+      const dx = tc - cc, dy = tr - cr;
+      const next = Math.abs(dx) >= Math.abs(dy) ? stroke.cur + Math.sign(dx) : stroke.cur + Math.sign(dy) * n;
+      step(stroke.cur, next);
+      stroke.cur = next;
+    }
+  });
+  const endStroke = (ev) => {
+    if (!stroke || (ev && ev.pointerId !== stroke.id)) return;
+    const s = stroke; stroke = null;
+    const real = s.before.some((v, i) => v !== G.edges[i]);
+    if (!s.changed && !s.moved && ev && ev.type === "pointerup") tapAt(boardPoint(ev));
+    else if (real) commit(s.before);
+  };
+  board.addEventListener("pointerup", endStroke);
+  board.addEventListener("pointercancel", endStroke);
+  board.addEventListener("contextmenu", (ev) => ev.preventDefault());
+
+  function step(a, b) {
+    const g = M.grid(G.n), e = g.between(a, b);
+    if (e < 0) return;
+    const s = stroke, path = s.path;
+    // walking back: take back this stroke's last step
+    if (path.length >= 2 && path[path.length - 2] === b && s.drawn.length && s.drawn[s.drawn.length - 1][0] === e) {
+      const [, prev] = s.drawn.pop(); G.edges[e] = prev; path.pop();
+      s.steps = Math.max(0, s.steps - 1);
+      SND.tick(); changed(); return;
+    }
+    if (s.mode === null) s.mode = G.edges[e] === 1 ? "erase" : "draw";
+    if (s.mode === "draw" && G.edges[e] !== 1) {
+      s.drawn.push([e, G.edges[e]]); G.edges[e] = 1; SND.step(s.steps++); changed();
+    } else if (s.mode === "erase" && G.edges[e] === 1) {
+      s.drawn.push([e, 1]); G.edges[e] = 0; SND.tick(); changed();
+    } else s.drawn.push([e, G.edges[e]]);
+    path.push(b);
+  }
+  function changed() {
+    stroke.changed = stroke.drawn.length > 0;
+    if (!G.started) { G.started = true; startClock(); }
+    refresh(); defaultHint();
+  }
+
+  // a tap between two cells cycles: line, "no line" mark, empty
+  function tapAt(p) {
+    const g = M.grid(G.n);
+    let best = -1, bd = 1e9;
+    for (let e = 0; e < g.E; e++) {
+      const [a, b] = g.edgeCells[e], mx = (cx(a) + cx(b)) / 2, my = (cy(a) + cy(b)) / 2, dd = Math.hypot(p.x - mx, p.y - my);
+      if (dd < bd) { bd = dd; best = e; }
+    }
+    if (best < 0 || bd > S * 0.36) return;
+    const before = G.edges.slice();
+    const v = G.edges[best];
+    G.edges[best] = v === 0 ? 1 : v === 1 ? 2 : 0;
+    if (G.edges[best] === 1) SND.step(0); else if (G.edges[best] === 2) SND.mark(); else SND.tick();
+    if (!G.started) { G.started = true; startClock(); }
+    refresh(); defaultHint(); commit(before);
+  }
+
+  function commit(before) {
+    undo.push(before); if (undo.length > 300) undo.shift();
+    $("undo-btn").disabled = false;
+    persist();
+    if (M.check(G.n, G.beads, lineEdges()).ok) win();
+  }
+
+  // ---------- buttons ----------
+  $("undo-btn").addEventListener("click", () => {
+    if (!G || G.done || !undo.length) return;
+    G.edges = undo.pop(); SND.tick(); refresh(true); defaultHint(); persist();
+    $("undo-btn").disabled = !undo.length;
+  });
+  $("restart-btn").addEventListener("click", () => {
+    if (!G || G.done || !G.edges.some((v) => v)) return;
+    undo.push(G.edges.slice()); G.edges = G.edges.map(() => 0);
+    SND.tick(); refresh(true); persist(); $("undo-btn").disabled = false;
+    say("Fresh start! Undo brings your lines back.");
+  });
+  $("new-btn").addEventListener("click", () => openGame(true));
+  $("hint-btn").addEventListener("click", hint);
+
+  // Hint: first point out a line that isn't part of the answer; otherwise draw one more piece of the loop
+  function hint() {
+    if (!G || G.done) return;
+    const g = M.grid(G.n), sol = G.solution;
+    const wrong = [];
+    for (let e = 0; e < g.E; e++) if ((G.edges[e] === 1 && !sol[e]) || (G.edges[e] === 2 && sol[e])) wrong.push(e);
+    if (wrong.length) {
+      const e = wrong[0];
+      flash(e);
+      say(G.edges[e] === 1 ? "This line isn't part of the loop. Tap it, or drag back over it, to rub it out." : "This mark is hiding part of the loop. Tap it to clear it.");
+      return;
+    }
+    // a missing piece of the answer: next to what's drawn if possible, else at a bead
+    const le = lineEdges(), deg = degrees(le);
+    let pick = -1;
+    for (let e = 0; e < g.E && pick < 0; e++) if (sol[e] && !le[e]) { const [a, b] = g.edgeCells[e]; if (deg[a] === 1 || deg[b] === 1) pick = e; }
+    for (let e = 0; e < g.E && pick < 0; e++) if (sol[e] && !le[e]) { const [a, b] = g.edgeCells[e]; if (G.beads[a] === 2 || G.beads[b] === 2) pick = e; }
+    for (let e = 0; e < g.E && pick < 0; e++) if (sol[e] && !le[e]) pick = e;
+    if (pick < 0) return;
+    const before = G.edges.slice();
+    G.edges[pick] = 1;
+    if (!G.started) { G.started = true; startClock(); }
+    SND.step(2); refresh(); flash(pick);
+    say("Here's one more piece of the loop.");
+    commit(before);
+  }
+  function flash(e) {
+    const g = M.grid(G.n), [a, b] = g.edgeCells[e];
+    const mx = (cx(a) + cx(b)) / 2, my = (cy(a) + cy(b)) / 2;
+    layerFx.innerHTML = `<circle class="flash" cx="${mx}" cy="${my}" r="${S * 0.42}" fill="none" stroke="${A.colors.outline}" stroke-width="2.5" stroke-dasharray="5 4"/>`;
+    clearTimeout(flash.t); flash.t = setTimeout(() => { layerFx.innerHTML = ""; }, 2400);
+  }
+
+  // ---------- winning ----------
+  function win() {
+    stopClock();
+    G.done = true;
+    const t = G.time, bk = bestKey();
+    const prevBest = store.best[bk];
+    const newBest = !prevBest || t < prevBest;
+    if (newBest) store.best[bk] = t;
+    if (store.mode === "daily") store.daily[today()] = Math.round(t);
+    persist(); refresh(true); updateBars();
+    $("board-wrap").classList.add("won");
+    celebrate();
+    SND.win(0.1);
+    say(store.mode === "daily" ? "Today's puzzle is done. Come back tomorrow for a new one!" : "Solved! Every bead is on the loop.");
+    $("win-time").textContent = `Time: ${fmt(t)}`;
+    $("win-best").textContent = newBest ? (prevBest ? "A new best time!" : "Your first one at this size!") : `Best: ${fmt(prevBest)}`;
+    if (store.mode === "daily") $("win-best").textContent += ` · ${streak()}-day streak`;
+    $("win-new").textContent = store.mode === "daily" ? "Play Endless" : "New puzzle";
+    setTimeout(() => { if (G && G.done) $("win").hidden = false; }, reduced() ? 200 : 1300);
+  }
+  function hideWin() { $("win").hidden = true; }
+  $("admire-btn").addEventListener("click", hideWin);
+  $("win-new").addEventListener("click", () => {
+    hideWin();
+    if (store.mode === "daily") { store.mode = "endless"; save(); updateBars(); openGame(false); } else openGame(true);
+  });
+
+  // the beads hop one after another around the finished loop, and a few beads float up
+  function celebrate() {
+    if (reduced()) return;
+    const g = M.grid(G.n), le = lineEdges(), order = [];
+    let start = -1; for (let i = 0; i < g.N; i++) if (G.beads[i]) { start = i; break; }
+    let prev = -1, cur = start, guard = 0;
+    do {
+      order.push(cur);
+      let next = -1;
+      for (let d = 0; d < 4; d++) { const e = g.cellEdge[cur][d]; if (e >= 0 && le[e] && g.cellNb[cur][d] !== prev) { next = g.cellNb[cur][d]; break; } }
+      prev = cur; cur = next;
+    } while (cur !== start && cur >= 0 && guard++ < g.N);
+    let k = 0;
+    for (const i of order) if (G.beads[i]) {
+      const el = layerBeads.querySelector(`[data-i="${i}"]`);
+      if (el) { el.style.setProperty("--d", (k++ * 0.08).toFixed(2) + "s"); el.classList.add("hop"); }
+    }
+    const fx = $("confetti"); fx.innerHTML = "";
+    const cols = [A.colors.lineCore, A.colors.lineWin, A.colors.darkBead, A.colors.good, A.colors.lightBead];
+    for (let j = 0; j < 18; j++) {
+      const s = document.createElement("span");
+      s.style.left = (5 + Math.random() * 90) + "%";
+      s.style.background = cols[j % cols.length];
+      s.style.animationDelay = (Math.random() * 0.6).toFixed(2) + "s";
+      s.style.setProperty("--dx", (Math.random() * 60 - 30).toFixed(0) + "px");
+      fx.appendChild(s);
+    }
+    setTimeout(() => { fx.innerHTML = ""; }, 3200);
+  }
+
+  function streak() {
+    let k = 0; const d = new Date();
+    while (store.daily[dateStr(d)] != null) { k++; d.setDate(d.getDate() - 1); }
+    return k;
+  }
+
+  // ---------- pickers and bars ----------
+  function updateBars() {
+    const daily = store.mode === "daily";
+    $("modes").innerHTML = [
+      ["endless", HOUSE_ICONS.svg("endless") + " Endless", "A new puzzle every time"],
+      ["daily", HOUSE_ICONS.svg("daily") + " Daily", store.daily[today()] != null ? "Today's is done" : "Today's puzzle"],
+    ].map(([m, t, ds]) => `<button class="pm-card${m === store.mode ? " on" : ""}" role="radio" data-m="${m}" aria-checked="${m === store.mode}"><span class="nm">${t}</span><span class="ds">${ds}</span></button>`).join("");
+    $("sizes").innerHTML = SIZES.map((n) => `<button class="tab${n === store.n ? " active" : ""}" data-n="${n}" aria-pressed="${n === store.n}">${n}×${n}</button>`).join("");
+    $("diffs").innerHTML = DIFFS.map((d) => `<button class="tab${d === store.diff ? " active" : ""}" data-d="${d}" aria-pressed="${d === store.diff}">${DIFF_NAME[d]}</button>`).join("");
+    $("size-row").hidden = $("diff-row").hidden = daily;
+    $("daily-row").hidden = !daily;
+    $("daily-info").textContent = `Today's puzzle · ${DAILY.n}×${DAILY.n} ${DIFF_NAME[DAILY.diff]}` + (streak() ? ` · ${streak()}-day streak` : "");
+    $("new-btn").hidden = daily;
+    const b = store.best[bestKey()];
+    $("best").textContent = b ? fmt(b) : "–";
+    lockTools();
+  }
+  function lockTools() {
+    const done = !G || !!G.done;
+    $("undo-btn").disabled = done || !undo.length;
+    $("restart-btn").disabled = $("hint-btn").disabled = done;
+  }
+  $("modes").addEventListener("click", (e) => { const t = e.target.closest("[data-m]"); if (t && t.dataset.m !== store.mode) { persist(); store.mode = t.dataset.m; save(); updateBars(); openGame(false); } });
+  $("sizes").addEventListener("click", (e) => { const t = e.target.closest("[data-n]"); if (t && +t.dataset.n !== store.n) { persist(); store.n = +t.dataset.n; save(); updateBars(); openGame(false); } });
+  $("diffs").addEventListener("click", (e) => { const t = e.target.closest("[data-d]"); if (t && t.dataset.d !== store.diff) { persist(); store.diff = t.dataset.d; save(); updateBars(); openGame(false); } });
+
+  function showLoading(on) { $("loading").hidden = !on; if (on) { $("loading").textContent = A.loading; } }
+
+  // ---------- how to play and settings ----------
+  function demo(cells, n, beadAt, path) {
+    const s = 30, W = n * s, rows = cells;
+    let g = `<rect x="1.5" y="1.5" width="${W - 3}" height="${rows * s - 3}" rx="8" fill="${A.colors.board}" stroke="${A.colors.outline}" stroke-width="2"/>`;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < n; c++) g += `<circle cx="${c * s + s / 2}" cy="${r * s + s / 2}" r="1.8" fill="${A.colors.dot}"/>`;
+    const d = path.map(([r, c], k) => `${k ? "L" : "M"}${c * s + s / 2} ${r * s + s / 2}`).join("");
+    g += `<path class="demo-line" pathLength="1" d="${d}" fill="none" stroke="${A.colors.outline}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`;
+    g += `<path class="demo-line" pathLength="1" d="${d}" fill="none" stroke="${A.colors.lineCore}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    for (const [t, r, c] of beadAt) g += A.bead(t, c * s + s / 2, r * s + s / 2, 9.5);
+    return `<svg viewBox="0 0 ${W} ${rows * s}" aria-hidden="true">${g}</svg>`;
+  }
+  function fillHow() {
+    $("how-light").innerHTML = demo(3, 4, [[1, 1, 1]], [[1, 0], [1, 1], [1, 2], [2, 2], [2, 3]]);
+    $("how-dark").innerHTML = demo(4, 4, [[2, 1, 1]], [[3, 1], [2, 1], [1, 1], [1, 2], [1, 3]]);
+    document.querySelectorAll("[data-word]").forEach((el) => { el.textContent = cap(A.words[el.dataset.word]); });
+  }
+  $("help-btn").addEventListener("click", () => $("help").showModal());
+  $("settings-btn").addEventListener("click", () => {
+    $("opt-sound").checked = store.sound; $("opt-mistakes").checked = store.mistakes; $("settings").showModal();
+  });
+  $("opt-sound").addEventListener("change", (e) => { store.sound = e.target.checked; SND.set(store.sound); save(); });
+  $("opt-mistakes").addEventListener("change", (e) => { store.mistakes = e.target.checked; save(); if (G) { refresh(true); defaultHint(); } });
+  $("help").addEventListener("close", () => { if (!store.seenHow) { store.seenHow = true; save(); } });
+
+  window.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); $("undo-btn").click(); }
+  });
+
+  // ---------- start ----------
+  document.title = `${A.NAME} · ${A.TAG}`;
+  $("game-name").textContent = A.NAME;
+  $("game-tag").textContent = A.TAG;
+  $("orn").innerHTML = A.ornament();
+  $("win-art").innerHTML = A.winArt();
+  $("win-title").textContent = A.winTitle;
+  SND.set(store.sound);
+  if (window.HOUSE_KIT && HOUSE_KIT.tapSound) HOUSE_KIT.tapSound(() => SND.tap());
+  fillHow(); updateBars(); openGame(false);
+  if (!store.seenHow) $("help").showModal();
+  window.MASYU_APP = { get G() { return G; }, store, win, openGame };   // for testing
+})();

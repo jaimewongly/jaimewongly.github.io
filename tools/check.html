@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Masyu puzzle check</title>
+<style>body{font:14px/1.4 system-ui;margin:20px} pre{white-space:pre-wrap}</style>
+<h1>Masyu puzzle check</h1>
+<p>Makes puzzles at every size and level, then re-solves each one with a much bigger search to make sure it has exactly one answer and that the stored answer follows every rule.</p>
+<pre id="out">running…</pre>
+<script src="../js/engine.js"></script>
+<script>
+(async () => {
+  const M = self.MASYU, out = document.getElementById("out"), q = new URLSearchParams(location.search);
+  const per = +(q.get("per") || 6);
+  let lines = [], allOk = true;
+  for (const n of [6, 8, 10]) for (const lv of ["easy", "medium", "hard"]) {
+    let ms = [], beads = 0, bad = 0, fails = 0;
+    for (let k = 0; k < per; k++) {
+      await new Promise((r) => setTimeout(r, 0));
+      const t = performance.now(); const p = M.generate(n, lv, 7919 * (k + 1) + n * 101 + lv.length); ms.push(Math.round(performance.now() - t));
+      if (!p) { fails++; continue; }
+      beads += p.beads.filter(Boolean).length;
+      const s = M.solve(n, p.beads, 2, { maxNodes: 3e6 });
+      if (s.gaveUp || s.count !== 1 || !M.check(n, p.beads, p.solution).ok || s.solution.some((v, i) => (v === 1 ? 1 : 0) !== p.solution[i])) bad++;
+    }
+    if (bad || fails) allOk = false;
+    lines.push(`${n}x${n} ${lv.padEnd(6)} ms [${ms.join(", ")}] max ${Math.max(...ms)}  beads avg ${(beads / per).toFixed(1)}  not-unique ${bad}  failed ${fails}`);
+    out.textContent = lines.join("\n");
+  }
+  lines.push(allOk ? "ALL OK" : "PROBLEMS FOUND"); out.textContent = lines.join("\n");
+  window.DONE = { allOk, text: lines.join("\n") };
+})();
+</script>
