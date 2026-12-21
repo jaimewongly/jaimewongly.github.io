@@ -199,7 +199,7 @@ window.SND = (() => {
       for (let i = 0; i < 9; i++) noise({ t: 0.1 + i * 0.11, dur: 0.07, from: 8500, to: 7000, vol: 0.1, q: 3 });
       [1046.5, 1318.5, 1568, 2093].forEach((f, i) => bell(f, 0.35 + i * 0.16, 0.16, 0.9));
     },
-    // Pom cheers: Pom's Squeak, two cheerful little penguin squeaks
+    // the mascot cheers (Snowball; this was Pom's Squeak): two cheerful little squeaks
     cheer() { lab(LEVEL.cheer, (v) => [0, 0.16].forEach((at, i) => v.tone({ at, f: 900 + i * 200, to: 1300 + i * 250, glide: 0.08, dur: 0.12, vol: 0.16, attack: 0.008, vib: [20, 30], lp: 3000 }))); },
   };
 })();

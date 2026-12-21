@@ -181,7 +181,7 @@
     'Tip: the 8 squares around a star can never hold another star, so dot them.',
     'Tip: if a patch fits inside one row, that row’s star has to be in that patch.',
     'Tip: two patches squeezed into the same two rows use up both of those rows.',
-    'Tip: stuck? Tap Hint and Pom will point the way.',
+    'Tip: stuck? Tap Hint and Snowball will point the way.',
     'Tip: Undo (or Ctrl+Z) takes back any move, even a whole dotted drag.',
   ];
   const CONTROLS = 'Tap for a star · long-press or right-click for a “no star” dot';
@@ -230,7 +230,7 @@
 
   /* ---------- the Hint button ----------
      First it points at anything that can't be right (a clash, then a star or dot that doesn't fit the answer),
-     and only when the board is all good does Pom place one star: the one in the tightest row, column or patch. */
+     and only when the board is all good does Snowball place one star: the one in the tightest row, column or patch. */
   function solution() {
     if (!sol) { const st = StarEngine.solve(p).st; sol = Array.from(st, (v) => v === StarEngine.STAR); }
     return sol;
@@ -268,7 +268,7 @@
     }
     if (pick < 0) return;
     commit([[pick, stateOf(pick), 1]], { sound: () => SND.press() });
-    if (!game.solved) { board.flash([pick]); say(`Pom placed a star: its ${unitName(bestU)} had the fewest open squares left.`); }
+    if (!game.solved) { board.flash([pick]); say(`Snowball placed a star: its ${unitName(bestU)} had the fewest open squares left.`); }
   }
   $('hintBtn').addEventListener('click', hint);
 
@@ -413,7 +413,7 @@
   });
 
   /* ---------- the win ----------
-     The stars hop, the window glows patch by patch, snow falls and Pom pops up: about 2 seconds in all,
+     The stars hop, the window glows patch by patch, snow falls and Snowball pops up: about 2 seconds in all,
      then the card. A tap (or key) anywhere skips straight to the end. */
   let winTimers = [], winRunning = false, winSkip = null;
   const later = (ms, f) => winTimers.push(setTimeout(f, ms));
@@ -442,7 +442,7 @@
       g.classList.remove('hop'); g.getBoundingClientRect(); g.classList.add('hop');
       SND.hop(k);
     }));
-    // then the window lights up warm, patch by patch, snow starts to fall and Pom pops up to cheer
+    // then the window lights up warm, patch by patch, snow starts to fall and Snowball pops up to cheer
     const t1 = 80 + stars.length * STEP + 150, GSTEP = Math.min(70, 600 / p.n);
     later(t1, () => glow(false));
     later(t1 + p.n * GSTEP + 50, pom);
@@ -460,7 +460,7 @@
   document.addEventListener('pointerdown', skip, true);
   document.addEventListener('keydown', skip, true);
 
-  /* Pom stands on the window sill: outside the window, to its right, when there's room (desktop),
+  /* Snowball stands on the window sill: outside the window, to its right, when there's room (desktop),
      otherwise at the bottom corner; after "Admire it" he hops off a small screen into the header. */
   function showPom() {
     const d = document.createElement('div'), wrap = $('wrap').getBoundingClientRect();
@@ -504,7 +504,7 @@
     winTimers.forEach(clearTimeout); winTimers = []; winSkip = null; winRunning = false;
     const wasOpen = !$('win').hidden;
     $('win').hidden = true;
-    // on a small screen Pom stands over the corner of the window: he hops up into the header instead
+    // on a small screen Snowball stands over the corner of the window: he hops up into the header instead
     const pom = $('fx').querySelector('.pom:not(.out)');
     if (pom && wasOpen && !quiet) { pom.remove(); $('logo').innerHTML = Art.pom('tada'); }
     if (board && game) refresh();
