@@ -169,6 +169,15 @@ window.SND = (() => {
         v.bell({ at: 0.08, f: LN.C6, vol: 0.06, parts: LINST.glock, wet: 0.3 });
       }, t);
     },
+    // the engine sets off on its lap: a soft little toy whistle, toot-toot
+    toot() {
+      lab(0.9, (v) => [0, 0.26].forEach((at, i) => [LN.A5, LN.Db6].forEach((f) =>
+        v.tone({ at, f, dur: i ? 0.3 : 0.16, vol: 0.045, type: "triangle", lp: 2200, attack: 0.03, vib: [5.5, 5], wet: 0.2 }))));
+    },
+    // one soft puff of the engine's chugga-chugga; strong puffs are a touch louder and lower
+    chug(strong) {
+      lab(0.9, (v) => v.noise({ filter: "bandpass", f: strong ? 520 : 680, to: strong ? 260 : 340, q: 0.8, dur: 0.11, vol: strong ? 0.11 : 0.075, attack: 0.012 }));
+    },
     // the win: "Music-Box Sky" from the Sound Lab, a sweet little music-box melody while night
     // sweeps the board and the morning comes back
     win(t = 0) {

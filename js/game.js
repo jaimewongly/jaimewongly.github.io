@@ -261,7 +261,6 @@
   // the engine always faces along the track, the way it's heading. Going left it is mirrored so it
   // stays upright; on an up-or-down piece it keeps the side it had on the last level piece.
   const headingOf = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
-  const levelSide = h => Math.abs(h) < 45 ? 1 : Math.abs(h) > 135 ? -1 : 0;   // 0: up or down
   const turnTo = (from, to) => from + ((((to - from) % 360) + 540) % 360 - 180);   // the short way round
 
   // which pieces of the real track are down: while you solve it's a plain brown line, and on the win
@@ -490,7 +489,8 @@
         el.bl[e].classList.remove("on"); };
       if (quick) lay(); else setTimeout(lay, DROP * i);
     });
-    runWait = setTimeout(() => { if (gen === myGen) startRunner(); }, quick ? 0 : DROP * edgesInOrder.length + 350);
+    const rideAt = quick ? 0 : DROP * edgesInOrder.length + 350;
+    runWait = setTimeout(() => { if (gen === myGen) startRunner(!quick); }, rideAt);
     renderChrome();
     const subs = TH.words.winSubs;
     let sub = `${subs[Math.floor(Math.random() * subs.length)]} ${fmt(elapsed)}`;
@@ -501,42 +501,49 @@
     $("next-btn").textContent = S.mode === "daily" ? "Try Endless" : "Next puzzle";
     if (instant) return;
     if (newBest) $("best-pill").classList.add("new-best");
-    setTimeout(() => $("ribbon").classList.add("show"), reduced() ? 0 : 650);
+    // the card waits so you can enjoy the ride: about one lap, at most 3 seconds after he hops on
+    const cardAt = reduced() ? 0 : rideAt + 1000 * Math.min(lapSecs(edgesInOrder.length), 3);
+    setTimeout(() => { if (gen === myGen) $("ribbon").classList.add("show"); }, cardAt);
   }
   function hideRibbon() { $("ribbon").classList.remove("show"); }
 
   // the engine rides round the finished circuit
   let runRAF = 0, runWait = 0;
+  // one lap to celebrate: about 23% gentler than before (Jaime: "maybe a touch slower")
+  function lapSecs(L) { return Math.max(3.1, L * 0.117); }
+  const CHUG = 0.17;   // seconds between puffs
   function stopRunner() { cancelAnimationFrame(runRAF); clearTimeout(runWait); runRAF = 0; const l = $("runner-layer"); if (l) l.innerHTML = ""; }
-  function startRunner() {
+  function startRunner(withSound) {
     stopRunner();
     const pts = loopPoints(); if (pts.length < 3) return;
     const layer = $("runner-layer");
     layer.innerHTML = `<g class="runner"><g class="hop"><g class="flip">${TH.engineBear(n >= 10 ? 1.05 : 1.25)}</g></g></g>`;
     const g = layer.firstChild, flip = g.firstChild.firstChild, L = pts.length;
-    // the heading of each piece round the loop, and which side up the engine rides it
+    // the loop runs clockwise, so the engine rides on the outer side of the track; at each corner it
+    // turns smoothly through 90 degrees to face the new way (never mirrored: Jaime)
     const hd = pts.map((a, i) => headingOf(a, pts[(i + 1) % L]));
-    const sd = hd.map(levelSide), h0 = sd.findIndex(v => v !== 0);
-    for (let k = 1; k <= L; k++) { const i = (h0 + k) % L; if (!sd[i]) sd[i] = sd[(i - 1 + L) % L]; }
     const C = 0.35, ease = u => u * u * (3 - 2 * u);
     const place = t => { const i = Math.floor(t) % L, f = t - Math.floor(t), a = pts[i], b = pts[(i + 1) % L];
-      // round a corner: turn smoothly over the last and first bit of each piece
       let j = i, k = i, u = 0;
       if (f < C) { j = (i - 1 + L) % L; u = 0.5 + f / (2 * C); }
       else if (f > 1 - C) { k = (i + 1) % L; u = (f - (1 - C)) / (2 * C); }
       u = ease(u);
-      const ang = turnTo(0, hd[j]) + (turnTo(hd[j], hd[k]) - hd[j]) * u, side = sd[j] + (sd[k] - sd[j]) * u;
-      flip.setAttribute("transform", `rotate(${ang.toFixed(2)}) scale(1 ${side.toFixed(3)})`);
+      const ang = hd[j] + (turnTo(hd[j], hd[k]) - hd[j]) * u;
+      flip.setAttribute("transform", `rotate(${ang.toFixed(2)})`);
       g.setAttribute("transform", `translate(${a[0] + (b[0] - a[0]) * f} ${a[1] + (b[1] - a[1]) * f})`); };
     place(0);
     if (reduced()) return;
-    const t0 = performance.now();
+    const t0 = performance.now(), lap = lapSecs(L);
+    if (withSound) SND.toot();
+    let puffs = 0;
     const step = now => {
       const s = Math.max(0, (now - t0) / 1000);   // the first frame can be stamped just before t0
-      // one quick lap to celebrate, then a slow amble while you admire it
-      const lap = Math.max(2.4, L * 0.09);
-      const pos = s < lap ? (s / lap) * L : L + (s - lap) * 1.1;
+      // one celebration lap, then a slow amble while you admire it
+      const pos = s < lap ? (s / lap) * L : L + (s - lap) * 0.85;
       place(pos);
+      // a soft chugga-chugga for the celebration lap
+      const due = Math.floor(s / CHUG);
+      if (due > puffs) { puffs = due; if (withSound && s < lap) SND.chug(puffs % 2 === 1); }
       runRAF = requestAnimationFrame(step);
     };
     runRAF = requestAnimationFrame(step);
@@ -550,7 +557,8 @@
     for (let v = 0; v < T.V; v++) if (adj[v].length === 2) { s = v; break; }
     const pts = []; let prev = -1, cur = s;
     do { pts.push(cur); const nx = adj[cur][0] !== prev ? adj[cur][0] : adj[cur][1]; prev = cur; cur = nx; } while (cur !== s && pts.length <= T.V);
-    return pts;
+    // always clockwise (right first from the top-left corner), so the engine rides the outside
+    return pts.length > 1 && pts[1] !== s + 1 ? [s].concat(pts.slice(1).reverse()) : pts;
   }
 
   // ---------- mode, size and difficulty pickers ----------
