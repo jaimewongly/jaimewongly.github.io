@@ -624,20 +624,88 @@
   });
 
   // ---------- help and settings ----------
+  // ---------- the How to play demo: a tiny 3×3 circuit, just like the game ----------
+  // The brown line draws itself, a long-press puts a little cross where the track can't go, then the
+  // real track drops in piece by piece and the engine hops on for a lap. It loops while the sheet is open.
+  const DEMO = { nums: [[3, 2, 1], [2, 3, 1], [0, 1, 0]], pts: [[0, 0], [10, 0], [20, 0], [20, 10], [20, 20], [10, 20], [10, 10], [0, 10]],
+    cross: [10, 25], LOOP: 11 };
   function demoSVG() {
-    // a tiny 3x3 example: the loop draws itself round the numbers
-    const nums = [[3, 2, 1], [2, 3, 1], [0, 1, 0]];
-    let s = `<svg viewBox="-4 -4 38 38"><rect x="-4" y="-4" width="38" height="38" rx="6" fill="#fbf4e6"/>`;
-    nums.forEach((row, r) => row.forEach((q, c) => { s += `<text class="clue" x="${c * 10 + 5}" y="${r * 10 + 5.3}">${q}</text>`; }));
-    const d = "M0 0H20V20H10V10H0Z";
-    s += `<path class="dl" pathLength="100" d="${d}" fill="none" stroke="#7a4e32" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;
-    s += `<path class="dl" pathLength="100" d="${d}" fill="none" stroke="#e2b47c" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>`;
-    for (let r = 0; r <= 3; r++) for (let c = 0; c <= 3; c++) s += `<circle cx="${c * 10}" cy="${r * 10}" r=".8" fill="#cdb497"/>`;
+    const { nums, pts, cross } = DEMO;
+    let s = `<svg viewBox="-6 -6 42 42"><rect x="-6" y="-6" width="42" height="42" rx="6" fill="#fbf4e6"/>`;
+    nums.forEach((row, r) => row.forEach((q, c) => { s += `<text class="clue dclue" x="${c * 10 + 5}" y="${r * 10 + 5.3}">${q}</text>`; }));
+    for (let r = 0; r <= 3; r++) for (let c = 0; c <= 3; c++) s += `<circle class="dot" cx="${c * 10}" cy="${r * 10}" r=".55"/>`;
+    const d = "M" + pts.map(p => p.join(" ")).join("L") + "Z";
+    s += `<path id="d-line" class="dline" pathLength="100" d="${d}"/>`;
+    s += `<circle id="d-press" class="dpress" cx="${cross[0]}" cy="${cross[1]}" r="2.6"/>`;
+    s += `<path id="d-cross" class="cross on" d="M${cross[0] - 1.3} ${cross[1] - 1.3}L${cross[0] + 1.3} ${cross[1] + 1.3}M${cross[0] + 1.3} ${cross[1] - 1.3}L${cross[0] - 1.3} ${cross[1] + 1.3}"/>`;
+    // the real track, one piece per side of the loop (same look as the board: grey rails, wooden slats on top)
+    const k = U / 28, rd = 3.4 * k, ext = 3.4 * k, slL = 13 * k, slW = 4 * k;
+    let o = "", f = "", sl = "";
+    pts.forEach((a, i) => {
+      const b = pts[(i + 1) % pts.length], h = a[1] === b[1];
+      const path = h ? `M${Math.min(a[0], b[0]) - ext} ${a[1] - rd}H${Math.max(a[0], b[0]) + ext}M${Math.min(a[0], b[0]) - ext} ${a[1] + rd}H${Math.max(a[0], b[0]) + ext}`
+        : `M${a[0] - rd} ${Math.min(a[1], b[1]) - ext}V${Math.max(a[1], b[1]) + ext}M${a[0] + rd} ${Math.min(a[1], b[1]) - ext}V${Math.max(a[1], b[1]) + ext}`;
+      o += `<path class="lo on dpiece" data-i="${i}" d="${path}" stroke-width=".85"/>`;
+      f += `<path class="lf on dpiece" data-i="${i}" d="${path}" stroke-width=".4"/>`;
+      let g = "";
+      for (const t of [0.25, 0.75]) {
+        const cx = a[0] + (b[0] - a[0]) * t, cy = a[1] + (b[1] - a[1]) * t, w = h ? slW : slL, ht = h ? slL : slW;
+        g += `<rect class="so" x="${cx - w / 2}" y="${cy - ht / 2}" width="${w}" height="${ht}" rx=".3"/><rect class="si" x="${cx - w / 2 + .18}" y="${cy - ht / 2 + .18}" width="${w - .36}" height="${ht - .36}" rx=".15"/>`;
+      }
+      sl += `<g class="sl on dpiece" data-i="${i}">${g}</g>`;
+    });
+    s += `<g>${o}</g><g>${f}</g><g>${sl}</g><g id="d-train"></g>`;
     return s + `</svg>`;
   }
   $("demo").innerHTML = demoSVG();
-  $("help-btn").addEventListener("click", () => { SND.tap(); $("help").showModal(); });
-  $("help").addEventListener("close", () => { if (!S.seenHelp) { S.seenHelp = true; save(); } });
+  let demoRAF = 0;
+  function demoFrame(t) {   // t: seconds into the loop
+    const { pts, LOOP } = DEMO, L = pts.length, svgD = $("demo").firstChild; if (!svgD) return;
+    const clamp = x => Math.max(0, Math.min(1, x)), ease = u => u * u * (3 - 2 * u);
+    const DRAW = [0.5, 3.0], PRESS = 3.2, DROP = 5.0, STEP = 0.14, FALL = 0.35, RIDE = DROP + L * STEP + 0.45, LAP = 3.2, OUT = LOOP - 0.6;
+    const fadeOut = 1 - clamp((t - OUT) / 0.5);
+    // the brown line draws itself, then gives way to the track
+    const line = svgD.querySelector("#d-line");
+    line.style.strokeDashoffset = 100 - 100 * ease(clamp((t - DRAW[0]) / (DRAW[1] - DRAW[0])));
+    line.style.opacity = t < DROP + L * STEP ? 1 : 0;
+    // a long-press: a little ring, then the cross; crosses tidy away on the win, as in the game
+    const pr = clamp((t - PRESS) / 0.45);
+    const press = svgD.querySelector("#d-press");
+    press.style.opacity = pr > 0 && pr < 1 ? 0.55 * (1 - pr) + 0.2 : 0;
+    press.setAttribute("r", (1 + 2 * pr).toFixed(2));
+    svgD.querySelector("#d-cross").style.opacity = t > PRESS + 0.4 && t < DROP ? 1 : 0;
+    // the numbers fade back once the circuit is done
+    svgD.querySelectorAll(".dclue").forEach(c => c.style.opacity = t > DROP ? 0.25 + 0.75 * (1 - fadeOut) : 1);
+    // the track drops in round the loop
+    svgD.querySelectorAll(".dpiece").forEach(p => {
+      const u = clamp((t - DROP - +p.dataset.i * STEP) / FALL);
+      p.style.opacity = (u > 0 ? Math.min(1, u * 2.2) : 0) * fadeOut;
+      p.style.transform = `translateY(${(-6 * (1 - ease(u))).toFixed(2)}px)`;
+    });
+    // the engine hops on and rides one lap, turning at the corners, then waits
+    const tr = svgD.querySelector("#d-train");
+    if (t < RIDE) { if (tr.firstChild) tr.innerHTML = ""; return; }
+    if (!tr.firstChild) tr.innerHTML = `<g class="runner"><g class="hop"><g class="flip">${TH.engineBear(1.05)}</g></g></g>`;
+    const pos = Math.min(L, ((t - RIDE) / LAP) * L), i = Math.floor(pos) % L, fr = pos - Math.floor(pos), a = pts[i], b = pts[(i + 1) % L];
+    const hd = pts.map((p, j) => headingOf(p, pts[(j + 1) % L])), C = 0.35;
+    let j = i, kk = i, u = 0;
+    if (fr < C) { j = (i - 1 + L) % L; u = 0.5 + fr / (2 * C); } else if (fr > 1 - C) { kk = (i + 1) % L; u = (fr - (1 - C)) / (2 * C); }
+    const ang = pos >= L ? hd[0] : hd[j] + (turnTo(hd[j], hd[kk]) - hd[j]) * ease(u);
+    const [x, y] = pos >= L ? pts[0] : [a[0] + (b[0] - a[0]) * fr, a[1] + (b[1] - a[1]) * fr];
+    const run = tr.firstChild; run.setAttribute("transform", `translate(${x} ${y})`); run.style.opacity = fadeOut;
+    run.firstChild.firstChild.setAttribute("transform", `rotate(${ang.toFixed(2)})`);
+  }
+  function startDemo() {
+    cancelAnimationFrame(demoRAF);
+    if (reduced()) { demoFrame(DEMO.LOOP - 0.9); return; }   // still: the finished circuit with the engine on it
+    const t0 = performance.now();
+    const tick = now => { demoFrame(((now - t0) / 1000) % DEMO.LOOP); demoRAF = requestAnimationFrame(tick); };
+    demoRAF = requestAnimationFrame(tick);
+  }
+  function stopDemo() { cancelAnimationFrame(demoRAF); demoRAF = 0; }
+  const openHelp = () => { $("help").showModal(); startDemo(); };
+  $("help-btn").addEventListener("click", () => { SND.tap(); openHelp(); });
+  $("help").addEventListener("close", () => { stopDemo(); if (!S.seenHelp) { S.seenHelp = true; save(); } });
   $("settings-btn").addEventListener("click", () => {
     SND.tap();
     $("opt-sound").checked = S.opts.sound; $("opt-mistakes").checked = S.opts.mistakes; $("opt-fade").checked = S.opts.fade;
@@ -649,5 +717,5 @@
 
   // ---------- go ----------
   loadGame(S.cur.n, S.cur.diff);
-  if (!S.seenHelp) $("help").showModal();
+  if (!S.seenHelp) openHelp();
 })();

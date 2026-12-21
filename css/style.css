@@ -160,9 +160,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sheet p { margin: 8px 0; line-height: 1.4; }
 .sheet form { text-align: center; margin-top: 12px; }
 .demo { display: flex; justify-content: center; margin: 4px 0 6px; }
-.demo svg { width: 150px; height: 150px; }
-.demo .dl { stroke-dasharray: 100; stroke-dashoffset: 100; animation: draw 4.5s ease-in-out infinite; }
-@keyframes draw { 0% { stroke-dashoffset: 100; } 55%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+.demo svg { width: 160px; height: 160px; overflow: visible; }
+.demo .dline { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
+.demo .dpress { fill: var(--line); opacity: 0; }
+.demo .dpiece { opacity: 0; }
+.demo #d-cross { opacity: 0; }
 .rules { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 8px; }
 .rules li { display: flex; align-items: flex-start; gap: 10px; line-height: 1.35; }
 .dotnum { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--wood); border: 2px solid var(--outline); display: grid; place-items: center; font-size: 13px; font-weight: 600; }
@@ -199,5 +201,4 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
   .ribbon, .ribbon.show { transition: opacity .3s, visibility 0s !important; transform: translate(-50%, -50%); }
-  .demo .dl { stroke-dashoffset: 0; }
 }
