@@ -3,7 +3,7 @@ const E = (typeof require !== "undefined") ? require("../js/engine.js") : self.C
 let fail = 0;
 for (const diff of ["easy", "medium", "hard"]) {
   const counts = {}, kinds = {}; let t0 = Date.now(), worst = 0;
-  const N = diff === "hard" ? 120 : 300;
+  const N = diff === "hard" ? 200 : 400;
   for (let i = 0; i < N; i++) {
     const s = Date.now();
     const p = E.generate(diff, E.hash(diff + "-" + i));

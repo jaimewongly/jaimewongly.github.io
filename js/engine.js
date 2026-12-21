@@ -177,34 +177,60 @@
   }
 
   // ---------- every way to arrange the loose cookies ----------
-  function perms(m) {
-    const out = [], a = [...Array(m).keys()];
-    const go = (i) => { if (i === m) { out.push(a.slice()); return; } for (let j = i; j < m; j++) { [a[i], a[j]] = [a[j], a[i]]; go(i + 1); [a[i], a[j]] = [a[j], a[i]]; } };
+
+  // Every order of n cookies in n spots, as one flat table: T[p * n + k] = the spot of cookie k in order p.
+  // Built once per box size and shared, so the maker never builds 362,880 little arrays for a 3 by 3 tin.
+  const TABLES = {};
+  function permTable(n) {
+    if (TABLES[n]) return TABLES[n];
+    let count = 1; for (let i = 2; i <= n; i++) count *= i;
+    const T = new Int8Array(count * n), a = Int8Array.from({ length: n }, (_, i) => i);
+    let p = 0;
+    const go = (i) => { if (i === n) { T.set(a, p++ * n); return; } for (let j = i; j < n; j++) { let t = a[i]; a[i] = a[j]; a[j] = t; go(i + 1); t = a[i]; a[i] = a[j]; a[j] = t; } };
     go(0);
+    return (TABLES[n] = { T, count });
+  }
+  // A clue only looks at a few cookies, so it is worked out once for every way those cookies can sit
+  // (a small lookup table), then read off for any order p. Returns ok(p).
+  function compile(G, cl, n) {
+    const { T } = permTable(n), pos = new Array(n).fill(-1), ks = cookieList(cl), m = ks.length;
+    if (m > 4) return (p) => { for (let k = 0; k < n; k++) pos[k] = T[p * n + k]; return holds(G, cl, pos); };
+    const tbl = new Uint8Array(n ** m), spots = new Array(m);
+    for (let idx = 0; idx < tbl.length; idx++) {
+      let x = idx;
+      for (let j = m - 1; j >= 0; j--) { spots[j] = x % n; x = (x - spots[j]) / n; }
+      if (new Set(spots).size < m) continue;
+      pos.fill(-1); for (let j = 0; j < m; j++) pos[ks[j]] = spots[j];
+      tbl[idx] = holds(G, cl, pos) ? 1 : 0;
+    }
+    if (m === 1) { const a = ks[0]; return (p) => tbl[T[p * n + a]]; }
+    if (m === 2) { const a = ks[0], b = ks[1]; return (p) => tbl[T[p * n + a] * n + T[p * n + b]]; }
+    return (p) => { let idx = 0; const o = p * n; for (let j = 0; j < m; j++) idx = idx * n + T[o + ks[j]]; return tbl[idx]; };
+  }
+  // the orders (by number) that every one of these tests passes, stopping at limit
+  function filterAll(n, tests, limit = Infinity) {
+    const { count } = permTable(n), out = [];
+    for (let p = 0; p < count && out.length < limit; p++) { let ok = true; for (const t of tests) if (!t(p)) { ok = false; break; } if (ok) out.push(p); }
     return out;
   }
+  const orderAt = (n, p) => Array.from(permTable(n).T.subarray(p * n, p * n + n));
 
-  // Count the arrangements that make every clue true (givens stay put). Used by the maker and the tests.
+  // Find the arrangements that make every clue true (up to limit). Used by the tests.
   function solve(G, cookies, clues, givens, limit = 2) {
-    const n = cookies.length, loose = [], freeCells = [], fixed = new Array(n).fill(-1);
-    const taken = new Set();
-    for (const [k, cell] of Object.entries(givens || {})) { fixed[+k] = cell; taken.add(cell); }
-    for (let k = 0; k < n; k++) if (fixed[k] < 0) loose.push(k);
-    for (let i = 0; i < G.n; i++) if (!taken.has(i)) freeCells.push(i);
-    const found = [];
-    for (const p of perms(loose.length)) {
-      const pos = fixed.slice();
-      loose.forEach((k, j) => { pos[k] = freeCells[p[j]]; });
-      if (clues.every((cl) => holds(G, cl, pos))) { found.push(pos); if (found.length >= limit) break; }
-    }
-    return found;
+    const n = cookies.length, fixed = Object.entries(givens || {});
+    const tests = clues.map((cl) => compile(G, cl, n)), { T } = permTable(n);
+    if (fixed.length) tests.unshift((p) => fixed.every(([k, cell]) => T[p * n + +k] === cell));
+    return filterAll(n, tests, limit).map((p) => orderAt(n, p));
   }
 
   // ---------- the puzzle maker ----------
   const LEVEL = {
     easy:   { boxes: [[1, 3], [1, 4]], givens: [0, 0], min: [2, 3], max: [3, 4], kinds: ["at", "notat", "left", "next", "notnext", "justleft", "between"] },
-    medium: { boxes: [[2, 3]], givens: [1], min: [3], max: [5], kinds: ["at", "notat", "left", "above", "next", "notnext", "justleft", "samerow", "samecol", "apart", "allin", "grouprow"] },
-    hard:   { boxes: [[3, 3]], givens: [3], min: [4], max: [6], kinds: ["at", "notat", "left", "above", "next", "notnext", "justleft", "samerow", "samecol", "between", "apart", "allin", "grouprow", "eachrow"] },
+    medium: { boxes: [[2, 3]], givens: [0], min: [4], max: [6], kinds: ["at", "notat", "left", "above", "next", "notnext", "justleft", "samerow", "samecol", "apart", "allin", "grouprow"] },
+    hard:   { boxes: [[3, 3]], givens: [0], min: [5], max: [6], kinds: ["at", "notat", "left", "above", "next", "notnext", "justleft", "samerow", "samecol", "between", "apart", "allin", "grouprow", "eachrow"],
+              // nine loose cookies need clues that say more, so the card stays short
+              draw: 6, slack: 2,
+              boost: { at: 2.6, justleft: 2.4, between: 2.6, next: 1.6, allin: 2.2, eachrow: 1.6, left: 0.7, above: 0.7, notat: 0.35, notnext: 0.35, samerow: 0.6, samecol: 0.6 } },
   };
   const WEIGHT = { at: 0.55, notat: 0.5, left: 1.2, above: 1.1, next: 1, notnext: 0.8, justleft: 0.9, samerow: 0.8, samecol: 0.8, between: 1.1, apart: 3.2, allin: 1.3, grouprow: 1.8, eachrow: 1.4 };
 
@@ -256,36 +282,37 @@
     for (let tries = 0; tries < 60; tries++) {
       const cookies = pickCookies(diff, n, R);
       const sol = shuffle([...Array(n).keys()], R);         // sol[cookie] = spot
-      const givens = {};
-      // givens sit in spots the clues talk about least: pick them at random, never two side by side
-      const gk = shuffle([...Array(n).keys()], R);
-      for (const k of gk) { if (Object.keys(givens).length >= L.givens[bi]) break; if (Object.values(givens).some((cell) => G.adj(cell, sol[k]))) continue; givens[k] = sol[k]; }
-      const loose = [...Array(n).keys()].filter((k) => givens[k] === undefined);
-      const freeCells = [...Array(n).keys()].filter((i) => !Object.values(givens).includes(i));
-      const P = perms(loose.length).map((p) => { const pos = new Array(n); for (const k in givens) pos[k] = givens[k]; loose.forEach((k, j) => { pos[k] = freeCells[p[j]]; }); return pos; });
-      let alive = P.map(() => 1), count = P.length;
-      // a clue that only names cookies already sitting in the box (givens) tells nothing new
-      const cand = pool(G, cookies, sol, L.kinds).filter((cl) => cookieList(cl).some((k) => givens[k] === undefined));
-      const chosen = [], masks = [];
-      while (count > 1 && cand.length) {
+      const givens = {};   // every cookie starts on the shelf
+      let alive = null;                                   // orders still possible (null = all of them)
+      const { count: NP } = permTable(n);
+      const cand = pool(G, cookies, sol, L.kinds);
+      const chosen = [], tests = [];
+      while ((alive ? alive.length : NP) > 1 && cand.length && chosen.length < L.max[bi] + (L.slack || 3)) {
         const used = (x) => chosen.filter((y) => y.t === x.t).length;   // keep the card varied
-        const cl = pickW(cand, (x) => (WEIGHT[x.t] || 1) / (1 + 2 * used(x)), R);
-        cand.splice(cand.indexOf(cl), 1);
-        const mask = P.map((pos) => (holds(G, cl, pos) ? 1 : 0));
-        let nc = 0; for (let i = 0; i < P.length; i++) if (alive[i] && mask[i]) nc++;
-        if (nc === count) continue;                        // tells nothing new
-        if (nc === 1 && chosen.length + 1 < L.min[bi]) continue;   // too strong this early
-        alive = alive.map((v, i) => v & mask[i]); count = nc; chosen.push(cl); masks.push(mask);
+        // draw a few clues (Hard draws three) and keep the one that rules out the most orders
+        const before = alive ? alive.length : NP;
+        let pick = null;
+        for (let d = 0; d < (L.draw || 1) && cand.length; d++) {
+          const cl = pickW(cand, (x) => (WEIGHT[x.t] || 1) * ((L.boost || {})[x.t] || 1) / (1 + 2 * used(x)), R);
+          cand.splice(cand.indexOf(cl), 1);
+          const t = compile(G, cl, n);
+          const next = alive ? alive.filter(t) : filterAll(n, [t]);
+          if (next.length === before) continue;            // tells nothing new
+          if (next.length === 1 && chosen.length + 1 < L.min[bi]) continue;   // too strong this early
+          if (!pick || next.length < pick.next.length) { if (pick) cand.push(pick.cl); pick = { cl, t, next }; } else cand.push(cl);
+        }
+        if (!pick) continue;
+        const { cl, t, next } = pick;
+        alive = next; chosen.push(cl); tests.push(t);
       }
-      if (count !== 1) continue;
-      // trim clues that aren't needed
+      if (!alive || alive.length !== 1) continue;
+      // trim clues that aren't needed: drop one if the rest still leave a single answer
+      const keepIt = chosen.map(() => true);
       for (const i of shuffle([...chosen.keys()], R).sort((x, y) => (chosen[x].t === "at") - (chosen[y].t === "at")).reverse()) {
-        const keep = masks.filter((_, j) => j !== i && masks[j]);
-        let nc = 0;
-        for (let p = 0; p < P.length && nc < 2; p++) if (keep.every((m) => m[p])) nc++;
-        if (nc === 1) masks[i] = null;
+        const rest = tests.filter((_, j) => j !== i && keepIt[j]);
+        if (filterAll(n, rest, 2).length === 1) keepIt[i] = false;
       }
-      const clues = chosen.filter((_, i) => masks[i]);
+      const clues = chosen.filter((_, i) => keepIt[i]);
       const puz = { diff, r, c, cookies, sol, givens, clues: shuffle(clues, R), names: nameCookies(cookies, R) };
       const ok = clues.length >= L.min[bi] && clues.length <= L.max[bi];
       if (ok) return finish(puz);

@@ -140,7 +140,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .shelf::before { content: ""; position: absolute; inset: 0 0 14px; background: var(--shelf-back); border: 2px solid var(--outline); border-radius: 14px 14px 4px 4px; }
 .shelf::after { content: ""; position: absolute; left: -2px; right: -2px; bottom: 0; height: 20px; background: var(--wood); border: 2px solid var(--outline); border-radius: 6px; box-shadow: 0 3px 0 var(--shadow); }
 .shelf.hover::before { background: #f1dcf0; }
-.shelf .items { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; }
+.shelf .items { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px var(--sgap, 6px); }
 .shelf.free .items { gap: 2px 4px; }
 .slot { width: var(--slot, 54px); height: var(--slot, 54px); border: 0; padding: 0; background: none; display: grid; place-items: center; position: relative;
   border-radius: 50%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; outline: none; }
@@ -171,6 +171,25 @@ svg.ck [stroke="#7a4e32"] { vector-effect: non-scaling-stroke; stroke-width: 2px
 .btn:disabled { opacity: .45; cursor: default; }
 .btn[hidden] { display: none; }
 .btn:active:not(:disabled), .tab:active, .pm-card:active { transform: translateY(2px); }
+.give { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 8px; margin-top: 10px; }
+.give[hidden] { display: none; }
+.give-lbl { font-weight: 500; color: var(--ink-soft); }
+.give-arrow { width: 40px; height: 40px; min-width: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+.give-arrow svg { width: 20px; height: 20px; }
+.give-who { display: flex; align-items: center; gap: 6px; min-width: 112px; }
+.give-who b { font-weight: 600; color: var(--accent-deep); }
+.give-face { position: relative; flex: none; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: #fff4ee; border: 2.5px solid var(--outline); }
+.give-face img { position: absolute; max-width: none; }
+.give-btn { flex-basis: 100%; max-width: 260px; justify-content: center; }
+.cell svg.ck.chomp { animation: chomp .22s ease-out; }
+.cell svg.ck.gone { transition: transform .25s ease-in, opacity .25s ease-in; transform: scale(.4); opacity: 0; }
+@keyframes chomp { 0% { transform: scale(1); } 40% { transform: scale(.9) rotate(-4deg); } 100% { transform: scale(1); } }
+.crumbs { position: fixed; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; }
+.crumbs i { position: absolute; border-radius: 42%; border: 1.5px solid var(--outline); box-sizing: border-box; }
+.face-crumbs { position: absolute; left: 0; top: 0; pointer-events: none; }
+.face-crumbs svg { display: block; animation: crumbsIn .3s ease-out both; }
+.friend.bob .face-crumbs svg { animation: crumbsIn .3s ease-out both, friendBob 3.2s ease-in-out .3s infinite; }
+@keyframes crumbsIn { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
 .hint { margin: 8px auto 0; color: var(--ink-soft); font-size: 14.5px; text-align: center; max-width: 380px; min-height: 2.5em; line-height: 1.3; text-wrap: balance; }
 .hint.kind { color: var(--accent-deep); }
 

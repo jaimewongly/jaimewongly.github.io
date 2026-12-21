@@ -39,6 +39,18 @@
     return E.hash(seedKey) % FR.length;
   }
 
+  // puzzles made ahead of time in a background worker (Hard can take a moment on a phone)
+  const READY = {}, asked = new Set();
+  let maker = null;
+  try { maker = new Worker("js/maker.js?v=20261221m"); maker.onmessage = (e) => { READY[e.data.key] = e.data.puz; }; maker.onerror = () => { maker = null; }; } catch { maker = null; }
+  function prepare(diff, key) { if (!maker || asked.has(key) || READY[key]) return; asked.add(key); maker.postMessage({ diff, key }); }
+  function prepareAhead() {
+    for (const d of DIFFS) {
+      if (!S.games[`orders-${d}`]) prepare(d, `order-${d}-${S.order[d]}`);
+      if (!S.games[`daily-${today()}-${d}`]) prepare(d, `daily-${today()}-${d}`);
+    }
+    prepare(S.diff, `order-${S.diff}-${S.order[S.diff] + 1}`);
+  }
   function loadGame(fresh) {
     hideRibbon(); celebrating = false; sel = null;
     const k = gameKey(), saved = S.games[k];
@@ -51,20 +63,21 @@
       if (!fresh && saved && saved.puz && (!saved.done || daily)) { puz = saved.puz; pos = saved.pos.slice(); hist = saved.hist || []; hints = saved.hints || 0; done = !!saved.done; friend = saved.friend; }
       else {
         const seedKey = daily ? `daily-${today()}-${S.diff}` : `order-${S.diff}-${S.order[S.diff]}`;
-        puz = E.generate(S.diff, E.hash(seedKey));
+        puz = READY[seedKey] || E.generate(S.diff, E.hash(seedKey)); delete READY[seedKey];
         pos = puz.cookies.map((_, i) => (puz.givens[i] !== undefined ? puz.givens[i] : -1));
         hist = []; hints = 0; done = false; friend = friendFor(seedKey);
       }
       fp = null; G = E.geo(puz.r, puz.c);
     }
     persist();
+    setTimeout(prepareAhead, 400);
     buildBox(); buildShelf(); renderAll(true);
     showFriend(true);
     renderChrome();
     document.documentElement.style.setProperty("--cell", "100px");
     fitBox();
     if (done) { $("box").classList.add("closed"); setHint("Today's box is packed and tied. Come back tomorrow for a new one, or try Orders or Make your own.", true); showAdmire(); }
-    else if (S.mode === "free") setHint("Any box that fits the order counts, so make it pretty! Close the lid when you're happy.");
+    else if (S.mode === "free") setHint("Any box that fits the order counts, so make it pretty! Then call a friend over to share it.");
     else {
       const g = Object.keys(puz.givens).length, left = puz.cookies.length - g;
       setHint(g ? `${g === 1 ? "One cookie" : (g === 2 ? "Two cookies" : "Three cookies")} came already in the box, on a pink doily. The other ${left} are on the shelf.`
@@ -85,11 +98,14 @@
   // ---------- the friend at the counter ----------
   function showFriend(arrive) {
     const F = FR[friend], img = $("friend-img"), box = $("friend");
-    const wide = matchMedia("(min-width: 900px)").matches, sc = wide ? 1.4 : 1.25;
+    // tall friends (long ears, hats) peek a little smaller, so they never poke into the row above
+    const wide = matchMedia("(min-width: 900px)").matches, sc = Math.min(wide ? 1.4 : 1.25, (wide ? 96 : 86) / (F.hb * F.h));
     const w = F.w * sc, h = F.h * sc, chin = F.hb * h;
     img.src = `img/friends/${F.id}.png`; img.width = Math.round(w); img.height = Math.round(h);
     box.style.width = Math.round(w) + "px"; box.style.height = Math.round(chin + 4) + "px";
     $("counter").style.setProperty("--bx", Math.round(Math.max(w, 70) + 18) + "px");
+    box.querySelectorAll(".face-crumbs").forEach((x) => x.remove());
+    faceAt = { w, h, F };
     box.className = "friend" + (arrive && !reduced() ? " arrive" : "");
     if (arrive) setTimeout(() => { if (!celebrating) box.className = "friend bob"; }, 600);
     say(greeting());
@@ -160,12 +176,13 @@
     let cell = Math.floor((maxW - (G.c - 1) * 7) / G.c);
     cell = Math.max(54, Math.min(wide || tab ? 100 : 84, cell));
     document.documentElement.style.setProperty("--cell", cell + "px");
-    // shrink until the page fits the screen height
+    // shrink until the page fits the screen height (a 3 by 3 tin may go a little smaller on a phone)
+    const MINC = G.r >= 3 && innerWidth < 520 ? 46 : 50;
     {
       for (let guard = 0; guard < 12; guard++) {
         const over = document.documentElement.scrollHeight - innerHeight;
-        if (over <= 0 || cell <= 50) break;
-        cell = Math.max(50, cell - Math.ceil(over / G.r) - 1);
+        if (over <= 0 || cell <= MINC) break;
+        cell = Math.max(MINC, cell - Math.ceil(over / G.r) - 1);
         document.documentElement.style.setProperty("--cell", cell + "px");
       }
     }
@@ -189,8 +206,11 @@
     const n = slotKeys.length, W = Math.min(innerWidth - 20, matchMedia("(min-width: 900px)").matches ? 470 : innerWidth >= 600 ? 560 : 460) - 20;
     const perRow = fp ? 8 : n;
     $("shelf").classList.toggle("free", !!fp);
-    const slot = Math.max(fp ? 34 : 38, Math.min(innerWidth < 520 ? 50 : 62, Math.floor((W - 16 - (perRow - 1) * (fp ? 4 : 6)) / perRow)));
+    // a 3 by 3 tin's nine cookies sit in one row on a phone: tighter gaps, slightly smaller slots
+    const gap = fp ? 4 : n > 6 && innerWidth < 520 ? 3 : 6;
+    const slot = Math.max(fp ? 34 : n > 6 ? 32 : 38, Math.min(innerWidth < 520 ? 50 : 62, Math.floor((W - 16 - (perRow - 1) * gap) / perRow)));
     $("shelf").style.setProperty("--slot", slot + "px");
+    $("shelf").style.setProperty("--sgap", gap + "px");
   }
   const designOf = (key) => { const [f, s] = key.split("-"); return { s, f }; };
 
@@ -230,7 +250,9 @@
     $("undo-btn").disabled = !hist.length || done;
     $("hint-btn").disabled = done;
     $("restart-btn").disabled = done || (fp ? box.every((d) => !d) : pos.every((p, k) => p < 0 || puz.givens[k] !== undefined));
-    $("close-btn").hidden = !fp || !full || !statuses.every((s) => s.st === "ok") || done;
+    const ready = !!fp && full && statuses.every((s) => s.st === "ok") && !done;
+    if (ready && $("give").hidden) { giveTo = friend; renderGive(); $("give").hidden = false; fitBox(); }
+    $("give").hidden = !ready;
   }
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const cookieName = (k) => `${E.FIN_ADJ[k.f]} ${E.SHAPE_WORD[k.s][0]}`;
@@ -471,8 +493,86 @@
     setHint(`${F.name} points: the ${cookieName(puz.cookies[k])} goes ${G.cellName(pos[k])}.`, true);
     SND.place(); commit();
   });
-  $("close-btn").addEventListener("click", () => { if (fp && !done) win(); });
-  $("close-ic").innerHTML = ART.BOXICON;
+  // ---------- Make your own: call a friend over to eat the box ----------
+  let giveTo = 0, faceAt = null;
+  function renderGive() {
+    const F = FR[giveTo], s = 40 / (F.hb * F.h * 1.02), w = F.w * s, h = F.h * s;
+    $("give-face").innerHTML = `<img src="img/friends/${F.id}.png" alt="" style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;left:${(20 - F.hx * w).toFixed(1)}px;top:${(42 - F.hb * h).toFixed(1)}px">`;
+    $("give-name").textContent = $("give-name2").textContent = F.name;
+  }
+  const turnGive = (d) => { if (done || celebrating) return; giveTo = (giveTo + d + FR.length) % FR.length; renderGive(); SND.lift(); };
+  $("give-prev").addEventListener("click", () => turnGive(-1));
+  $("give-next").addEventListener("click", () => turnGive(1));
+  $("give-btn").addEventListener("click", () => { if (fp && !done) giveBox(); });
+
+  const wait = (ms) => new Promise((r) => setTimeout(r, reduced() ? Math.min(ms, 250) : ms));
+  async function giveBox() {
+    done = true; celebrating = true; sel = null; renderSel();
+    S.freeServed++; friend = giveTo; persist(); renderAll(); setHint("");
+    $("give").hidden = true;
+    const F = FR[friend];
+    if ($("friend-img").getAttribute("src") !== `img/friends/${F.id}.png`) { showFriend(true); SND.call(); await wait(700); }
+    const hello = ["Wow, delicious!", "Thank you, I love them!", "For me? They look so yummy!", "Ooh, all my favourites!", "Mmm, they smell amazing!"];
+    say(`<b>${F.name}</b>: ${hello[(S.freeServed + friend) % hello.length]}`);
+    SND.yum(); $("friend").className = "friend" + (reduced() ? "" : " wiggle");
+    await wait(1300);
+    $("friend").className = "friend bob";
+    const bites = G.n > 6 ? 2 : 3;
+    for (let i = 0; i < G.n; i++) {
+      const el = cellEls[i], ck = el.querySelector("svg.ck");
+      if (!ck || !box[i]) continue;
+      const d = designOf(box[i]);
+      for (let j = 0; j < bites; j++) { bite(ck, d, j); SND.chomp(); await wait(250); }
+      ck.classList.add("gone"); crumbBurst(ck.getBoundingClientRect(), d, 0.5, 0.5, 6);
+      await wait(260);
+    }
+    faceCrumbs();
+    const after = ["Mmm, every last crumb!", "That was the best box ever!", "Oops, I ate them all!", "So good! Thank you!"];
+    say(`<b>${F.name}</b>: ${after[(S.freeServed + friend) % after.length]}`);
+    SND.yum();
+    await wait(1500);
+    showRibbon(F);
+  }
+  // a bite out of a cookie: one big round bite with two little tooth scallops beside it
+  const BITE_AT = [-0.7, 2.6, 1.1];
+  function bite(ck, d, j) {
+    const r = ck.getBoundingClientRect(), size = r.width, th = BITE_AT[j % 3];
+    const circ = (ang, dist, rad) => ({ x: 50 + Math.cos(ang) * dist, y: 50 + Math.sin(ang) * dist, r: rad * size });
+    const cuts = [circ(th, 47, 0.2), circ(th - 0.46, 41, 0.1), circ(th + 0.46, 41, 0.1)];
+    ck._bites = (ck._bites || []).concat(cuts.map((c) => `radial-gradient(circle at ${c.x.toFixed(1)}% ${c.y.toFixed(1)}%, transparent ${c.r.toFixed(1)}px, #000 ${(c.r + 0.8).toFixed(1)}px)`));
+    const img = ck._bites.join(", ");
+    ck.style.webkitMaskImage = ck.style.maskImage = img;
+    ck.style.webkitMaskComposite = "source-in"; ck.style.maskComposite = "intersect";
+    ck.classList.remove("chomp"); void ck.getBoundingClientRect(); ck.classList.add("chomp");
+    crumbBurst(r, d, cuts[0].x / 100, cuts[0].y / 100, 7);
+  }
+  const CRUMB = { sprinkle: ["#ff9fbf", "#8fd0ff", "#ffe07a", "#9fe0a8"], chocDip: ["#7a4a2e"], chocStripe: ["#7a4a2e", "#ffadc9"], pinkLace: ["#ffadc9"] };
+  function crumbBurst(r, d, fx, fy, count) {
+    if (reduced()) return;
+    const layer = $("crumbs"), x0 = r.left + r.width * fx, y0 = r.top + r.height * fy;
+    for (let i = 0; i < count; i++) {
+      const c = document.createElement("i"), sz = 4 + Math.random() * 4;
+      const fin = CRUMB[d.f] || ["#f3c98f"], col = Math.random() < 0.6 ? "#f3c98f" : fin[Math.floor(Math.random() * fin.length)];
+      c.style.cssText = `left:${x0}px;top:${y0}px;width:${sz.toFixed(1)}px;height:${sz.toFixed(1)}px;background:${col}`;
+      layer.appendChild(c);
+      const dx = (Math.random() - 0.5) * 2 * (24 + Math.random() * 40) + (fx - 0.5) * 50, up = 16 + Math.random() * 30, fall = 40 + Math.random() * 50, rot = (Math.random() - 0.5) * 540;
+      c.animate([
+        { transform: "translate(-50%, -50%) translate(0, 0) rotate(0deg)", opacity: 1 },
+        { transform: `translate(-50%, -50%) translate(${(dx * 0.55).toFixed(1)}px, ${(-up).toFixed(1)}px) rotate(${(rot / 2).toFixed(0)}deg)`, opacity: 1, offset: 0.35 },
+        { transform: `translate(-50%, -50%) translate(${dx.toFixed(1)}px, ${fall.toFixed(1)}px) rotate(${rot.toFixed(0)}deg)`, opacity: 0 },
+      ], { duration: 700 + Math.random() * 350, easing: "cubic-bezier(.25,.6,.45,1)" }).onfinish = () => c.remove();
+    }
+  }
+  // crumbs left on the friend's face, around the mouth
+  function faceCrumbs() {
+    if (!faceAt) return;
+    const { w, h, F } = faceAt, mx = F.hx * w, my = F.hb * h - 0.085 * h, u = w / 46;
+    const dots = [[-7, 1, 2.1, "#f3c98f"], [6.5, 2, 1.8, "#f3c98f"], [-2, 5.5, 1.5, "#7a4a2e"], [9, -3, 1.4, "#ffadc9"], [-10, -4, 1.3, "#f3c98f"]];
+    const g = dots.map(([dx, dy, rr, col]) => `<circle cx="${(mx + dx * u).toFixed(1)}" cy="${(my + dy * u).toFixed(1)}" r="${(rr * u).toFixed(1)}" fill="${col}" stroke="#7a4e32" stroke-width="${(0.9 * u).toFixed(2)}"/>`).join("");
+    const el = document.createElement("div"); el.className = "face-crumbs";
+    el.innerHTML = `<svg viewBox="0 0 ${w.toFixed(1)} ${h.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" aria-hidden="true">${g}</svg>`;
+    $("friend").appendChild(el);
+  }
 
   // ---------- the win ----------
   function checkWin() {
@@ -488,8 +588,7 @@
   }
   function win() {
     done = true; celebrating = true; sel = null; renderSel();
-    if (fp) S.freeServed++;
-    else if (S.mode === "daily") S.dailyDone[`${today()}-${S.diff}`] = true;
+    if (S.mode === "daily") S.dailyDone[`${today()}-${S.diff}`] = true;
     else S.served[S.diff]++;
     persist(); renderAll();
     const F = FR[friend];
@@ -506,9 +605,11 @@
   function showRibbon(F) {
     celebrating = false;
     $("r-art").innerHTML = `<img src="img/friends/${F.id}.png" alt="">`;
-    $("r-title").textContent = fp ? "Box packed!" : S.mode === "daily" ? "Today's box is packed!" : "Order packed!";
+    $("r-title").textContent = fp ? "All gone!" : S.mode === "daily" ? "Today's box is packed!" : "Order packed!";
+    $("admire-btn").hidden = !!fp;
+    if (fp) $("next-btn").textContent = $("back-btn").textContent = "Make another";
     const n = fp ? S.freeServed : S.mode === "daily" ? 0 : S.served[S.diff];
-    $("r-sub").textContent = fp ? `${F.name} loves it. ${n} free ${n === 1 ? "box" : "boxes"} packed.`
+    $("r-sub").textContent = fp ? `${F.name} ate every cookie. ${n} ${n === 1 ? "box" : "boxes"} shared.`
       : S.mode === "daily" ? `${F.name} loves it. A new daily box comes tomorrow.`
       : `${F.name} loves it. ${n} ${DIFF_NAME[S.diff].toLowerCase()} ${n === 1 ? "order" : "orders"} packed${hints ? `, with ${hints} ${hints === 1 ? "hint" : "hints"}` : ""}.`;
     const r = $("box").getBoundingClientRect();

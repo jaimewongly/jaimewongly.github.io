@@ -50,7 +50,12 @@ window.SND = (() => {
     set(v) { on = !!v; if (!on && ctx) ctx.suspend().catch(() => {}); if (on && ctx) ctx.resume().catch(() => {}); },
     unlock() { ensure(); },
     lift() { note(587, 0, 0.09, 0.35, "sine", 1.25); },
-    place() { puff(0, 0.07, 0.35, 900); note(523, 0.01, 0.16, 0.7, "triangle"); note(1046, 0.02, 0.1, 0.18); },
+    // a soft cookie thump as it lands on the doily: a low round knock and a little papery pat
+    place() { note(150, 0, 0.13, 0.85, "sine", 0.6); puff(0, 0.06, 0.45, 380); note(300, 0.005, 0.06, 0.18, "triangle", 0.7); },
+    // one bite: a crunchy crackle and a soft jaw thump
+    chomp() { puff(0, 0.05, 0.55, 2600); puff(0.04, 0.05, 0.4, 1900); puff(0.085, 0.04, 0.3, 2900); note(120, 0, 0.1, 0.55, "sine", 0.7); },
+    yum() { note(523, 0, 0.14, 0.45, "triangle"); note(659, 0.1, 0.14, 0.45, "triangle"); note(880, 0.2, 0.24, 0.4, "triangle", 1.04); },
+    call() { note(784, 0, 0.12, 0.4); note(988, 0.09, 0.18, 0.38); },
     swap() { note(494, 0, 0.12, 0.55, "triangle"); note(659, 0.07, 0.14, 0.5, "triangle"); },
     back() { note(440, 0, 0.14, 0.45, "triangle", 0.8); },
     tick() { note(784, 0, 0.14, 0.45); note(1175, 0.06, 0.18, 0.35); },
