@@ -4,7 +4,8 @@
 //   blocks:   the wooden pieces in the tray, by kind (see SHAPES in art.js), with optional twists:
 //             ice: true      slippery: very low friction
 //             vanish: ms     the block disappears this long after it's placed
-//   gravity:  1 is normal, -1 makes everything fall upwards
+//             kind "grav"    the gravity block: flips gravity a moment after it's placed
+//   gravity:  1 is normal, -1 starts the level falling upwards (a world setting, unused for now)
 //   tip:      a friendly line under the board
 window.LEVELS = (() => {
   "use strict";
@@ -19,37 +20,44 @@ window.LEVELS = (() => {
   const peak = (w, flat, top = TOP) => ({ pts: [[300 - flat / 2, top], [300 + flat / 2, top], [300 + w / 2, top + 90], [300 + w / 2, 700], [300 - w / 2, 700], [300 - w / 2, top + 90]] });
   const tilt = (w, drop, top = TOP) => ({ pts: [[300 - w / 2, top], [300 + w / 2, top + drop], [300 + w / 2, 700], [300 - w / 2, 700]] });
 
+  const rock = (w, bottom) => ({ x: 300, y: (bottom - 220) / 2, w, h: bottom + 220 });   // a rock hanging from above
+
+  // The ramp comes from shapes that fight each other (round pieces that roll, top-heavy pieces,
+  // pieces that only balance one way), not from the width of the stone. Every level has one awkward piece.
   const base = [
-    { name: "First blocks", platform: [slab(280)], blocks: ["rect", "rect"], tip: "Drag a block from the tray onto the stone." },
-    { name: "Little tower", platform: [slab(220)], blocks: ["square", "square", "square"], tip: "Stack them up. Nothing may fall in the water before the count ends." },
-    { name: "Plank and pegs", platform: [slab(240)], blocks: ["square", "square", "plank"], tip: "Two pegs can hold up one long plank." },
-    { name: "Round top", platform: [dome(220, 18)], blocks: ["rect", "plank"], tip: "Turn a block with the arrow buttons before you drop it." },
-    { name: "Half moon", platform: [slab(240)], blocks: ["half", "rect", "square"], tip: "A half circle sits happily on its flat side." },
-    { name: "Skinny stone", platform: [slab(90)], blocks: ["plank", "square", "square"], tip: "Keep the weight even on both sides." },
-    { name: "Two stones", platform: [{ x: 180, y: 630, w: 80, h: 140 }, { x: 420, y: 630, w: 80, h: 140 }], blocks: ["long", "square", "square"], tip: "Bridge the gap, then weigh down each end." },
-    { name: "Plus sign", platform: [slab(220)], blocks: ["plus", "rect"], tip: "The plus stands nicely on one of its arms." },
-    { name: "Tall and thin", platform: [slab(180)], blocks: ["tall", "tall", "plank"], tip: "Two posts and a plank make a little table." },
-    { name: "Wobbly dome", platform: [dome(150, 26)], blocks: ["plank", "square", "square"], tip: "Find the very top of the dome, and keep the weight in the middle." },
-    { name: "Wheels", platform: [slab(230)], blocks: ["square", "square", "circle", "plank"], tip: "A wheel rolls away unless something holds it still." },
-    { name: "Slanted", platform: [tilt(240, 30)], blocks: ["rect", "rect", "square"], tip: "Wood grips the stone well, even on a slope." },
-    { name: "Steps", platform: [{ x: 230, y: 640, w: 120, h: 120 }, { x: 370, y: 610, w: 120, h: 180 }], blocks: ["plank", "square", "square", "rect"], tip: "Level things out before you build up." },
-    { name: "Pointy rock", platform: [peak(200, 34)], blocks: ["plank", "square", "square"], tip: "Centre the plank on the point. One block at a time at the end will tip it." },
-    { name: "Two half moons", platform: [slab(220)], blocks: ["half", "half", "plank", "square"], tip: "Flat sides down make the steadiest feet." },
-    { name: "Far apart", platform: [{ x: 160, y: 640, w: 64, h: 120 }, { x: 440, y: 640, w: 64, h: 120 }], blocks: ["long", "tall", "tall", "square"], tip: "Posts first, then the long plank across." },
+    { name: "Half moon", platform: [slab(260)], blocks: ["rect", "half"], tip: "Drag a block from the tray onto the stone. The half circle rocks on its round side." },
+    { name: "Rolling start", platform: [slab(260)], blocks: ["square", "square", "circle"], tip: "A ball rolls away unless something holds it still." },
+    { name: "Plus sign", platform: [slab(240)], blocks: ["plus", "plank"], tip: "The plus stands on one of its arms." },
+    { name: "Ramps", platform: [slab(240)], blocks: ["wedge", "wedge", "rect"], tip: "Turn a block with the arrow buttons. Two ramps can make a box." },
+    { name: "Plus and ball", platform: [slab(240)], blocks: ["plus", "circle", "square"], tip: "Turn the plus into an X: its top makes a cosy nest for the ball." },
+    { name: "Hand in glove", platform: [slab(240)], blocks: ["ell", "ell", "plank"], tip: "Turn one L right round and the two fit together." },
+    { name: "Top heavy", platform: [slab(220)], blocks: ["trap", "trap", "square"], tip: "Wide side down is steady. Wide side up wants to tip." },
+    { name: "Lopsided", platform: [slab(240)], blocks: ["lop", "lop", "rect"], tip: "Lopsided blocks are heavier at their tall end." },
+    { name: "Two wheels", platform: [slab(260)], blocks: ["circle", "circle", "plank", "ell"], tip: "A plank across two balls makes a wobbly cart." },
+    { name: "Tip to tip", platform: [slab(260)], blocks: ["tri", "tri", "plank", "circle"], tip: "Two points can hold one plank." },
+    { name: "Chocks", platform: [slab(260)], blocks: ["wedge", "wedge", "big"], tip: "Two ramps facing each other hold a big ball. One ramp needs a different turn." },
+    { name: "Juggler", platform: [slab(220)], blocks: ["plus", "plus", "circle", "circle", "plank"], tip: "Two X shapes, two nests, and a lid on top." },
     { name: "A bit of everything", platform: [slab(220)], blocks: ["plank", "square", "square", "circle", "half", "plus"], tip: "Big flat pieces low, round pieces where they can't roll." },
-    { name: "The needle", platform: [slab(54)], blocks: ["plank", "square", "square", "small", "small"], tip: "Tiny moves. Build straight up the middle." },
+    { name: "Mushroom", platform: [slab(200)], blocks: ["tee", "square", "square"], tip: "The T stands on its stem. Weigh each side of its cap the same." },
+    { name: "On the point", platform: [slab(240)], blocks: ["tri", "plank", "small", "small"], tip: "Centre the plank on the point, then keep the weight in the middle." },
+    { name: "Hammer", platform: [slab(220)], blocks: ["tee", "plank", "lop", "small"], tip: "Turn the T over for a steady base." },
+    { name: "Ball pit", platform: [slab(240)], blocks: ["plus", "circle", "plank", "circle"], tip: "A ball in the X's nest can hold up a plank, just about." },
+    { name: "Grand finale", platform: [slab(200)], blocks: ["plus", "plus", "circle", "plank", "trap", "tri"], tip: "Everything you've learned, all at once." },
   ];
 
   // one sample level for each twist; Jaime will decide later how twists come in
   const twists = [
-    { id: "vanish", name: "Now you see it", twist: "Blocks with a dotted edge vanish a little while after you place them.",
+    { id: "vanish", name: "Now you see it", twist: "Blocks with a dotted edge vanish soon after you place them.",
       platform: [{ x: 180, y: 630, w: 80, h: 140 }, { x: 420, y: 630, w: 80, h: 140 }],
-      blocks: ["long", { k: "square", vanish: 6000 }, "square", "square"], tip: "The dotted block vanishes 6 seconds after it's placed. Use it as a helper." },
-    { id: "upside", name: "Upside down", twist: "Everything falls upwards. Build down from the rock above.", gravity: -1,
-      platform: [{ x: 300, y: 90, w: 240, h: 260 }],
-      blocks: ["rect", "square", "plank"], tip: "Blocks fall up! Drop them below the rock and they'll float up to it.", lose: "sky" },
+      blocks: ["long", { k: "square", vanish: 2500 }, "square", "square"], tip: "The dotted block vanishes 2 seconds after it's placed." },
+    { id: "gravity", name: "Flip side", twist: "The lilac block flips gravity a moment after you place it.",
+      platform: [slab(240), rock(240, 260)],
+      blocks: ["rect", "square", "grav"], tip: "Gravity flips once the lilac block is placed. Build a stack that holds both ways up." },
+    { id: "gravity2", name: "Both ways up", twist: "Plan for the flip: the stack must hold either way up.",
+      platform: [slab(240), rock(260, 254)],
+      blocks: ["tall", "tall", "half", "grav"], tip: "A stack that reaches the rock can't go flying." },
     { id: "ice", name: "Slippery ice", twist: "Ice blocks barely grip anything.",
-      platform: [slab(260)], blocks: [{ k: "rect", ice: true }, { k: "square", ice: true }, { k: "plank", ice: true }, "rect"], tip: "Ice slides on a slope. Keep it flat." },
+      platform: [slab(260)], blocks: [{ k: "rect", ice: true }, { k: "square", ice: true }, { k: "plank", ice: true }, "wedge"], tip: "Ice slides on any slope. Keep it flat." },
   ];
   const norm = l => Object.assign({ gravity: 1 }, l, { blocks: l.blocks.map(b => typeof b === "string" ? { k: b } : b) });
   return { base: base.map(norm), twists: twists.map(norm), WATER: 660, W: 600, H: 800 };

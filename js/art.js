@@ -14,33 +14,70 @@ window.ART = (() => {
     stone: "#d9d0c6", stoneDark: "#c6bbae", danger: "#f08a96",
   };
 
-  // Each block kind as an outline around its centre of mass (what Matter.js uses as the body's position).
+  // Every block kind as a polygon (or a circle). outline() moves it so (0, 0) is the centre of mass, which is
+  // where Matter.js keeps a body's position. Shapes with a dent (plus, L, T) also list convex `parts`.
+  const box = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
   const SHAPES = {
-    rect: { w: 130, h: 50 }, square: { w: 62, h: 62 }, small: { w: 44, h: 44 }, plank: { w: 240, h: 26 },
-    long: { w: 320, h: 26 }, tall: { w: 40, h: 120 }, circle: { r: 32 }, half: { r: 62, half: true },
-    plus: { arm: 112, thick: 36, plus: true },
+    rect: { pts: box(0, 0, 130, 50) }, square: { pts: box(0, 0, 62, 62) }, small: { pts: box(0, 0, 44, 44) },
+    plank: { pts: box(0, 0, 240, 26) }, long: { pts: box(0, 0, 320, 26) }, tall: { pts: box(0, 0, 40, 120) },
+    circle: { r: 32 }, big: { r: 46 },
+    half: { half: 62 },
+    plus: { pts: [[42, 0], [78, 0], [78, 42], [120, 42], [120, 78], [78, 78], [78, 120], [42, 120], [42, 78], [0, 78], [0, 42], [42, 42]],
+      parts: [box(42, 0, 78, 120), box(0, 42, 42, 78), box(78, 42, 120, 78)] },
+    ell: { pts: [[0, 0], [36, 0], [36, 74], [96, 74], [96, 110], [0, 110]], parts: [box(0, 0, 36, 110), box(36, 74, 96, 110)] },
+    tee: { pts: [[0, 0], [130, 0], [130, 34], [83, 34], [83, 100], [47, 100], [47, 34], [0, 34]], parts: [box(0, 0, 130, 34), box(47, 34, 83, 100)] },
+    tri: { pts: [[0, 86], [100, 86], [50, 0]] },                         // point up
+    wedge: { pts: [[0, 0], [0, 70], [116, 70]] },                         // a ramp: tall at the left
+    trap: { pts: [[0, 0], [140, 0], [105, 52], [35, 52]] },               // wide at the top: top-heavy
+    lop: { pts: [[0, 52], [130, 52], [130, 30], [70, 0], [0, 0]] },       // lopsided: one end sloped off
+    grav: { pts: box(0, 0, 62, 62), grav: true },                          // flips gravity when placed
   };
-  function outline(k) {
+  function centroid(pts) {
+    let a = 0, cx = 0, cy = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const [x0, y0] = pts[i], [x1, y1] = pts[(i + 1) % pts.length], f = x0 * y1 - x1 * y0;
+      a += f; cx += (x0 + x1) * f; cy += (y0 + y1) * f;
+    }
+    return [cx / (3 * a), cy / (3 * a)];
+  }
+  const cache = {};
+  function geom(k) {
+    if (cache[k]) return cache[k];
     const s = SHAPES[k];
-    if (s.r && !s.half) return null;
-    if (s.half) {
-      const pts = [], cy = (4 * s.r) / (3 * Math.PI);           // centre of mass sits this far above the flat side
-      for (let i = 0; i <= 16; i++) { const t = Math.PI * i / 16; pts.push([s.r * Math.cos(t), -s.r * Math.sin(t) + cy]); }
-      return pts;
-    }
-    if (s.plus) {
-      const a = s.arm / 2, t = s.thick / 2;
-      return [[-t, -a], [t, -a], [t, -t], [a, -t], [a, t], [t, t], [t, a], [-t, a], [-t, t], [-a, t], [-a, -t], [-t, -t]];
-    }
-    const w = s.w / 2, h = s.h / 2;
-    return [[-w, -h], [w, -h], [w, h], [-w, h]];
+    let pts = s.pts;
+    if (s.half) { pts = []; for (let i = 0; i <= 16; i++) { const t = Math.PI * i / 16; pts.push([s.half * Math.cos(t), -s.half * Math.sin(t)]); } }
+    if (!pts) return (cache[k] = { pts: null, parts: null });
+    const [cx, cy] = centroid(pts), mv = p => p.map(([x, y]) => [x - cx, y - cy]);
+    return (cache[k] = { pts: mv(pts), parts: s.parts ? s.parts.map(mv) : null });
+  }
+  const outline = k => geom(k).pts;
+  const partsOf = k => geom(k).parts;
+  // the shape's box after turning it by `ang`, around its centre of mass
+  function extent(k, ang) {
+    const pts = outline(k);
+    if (!pts) { const r = SHAPES[k].r; return { minX: -r, maxX: r, minY: -r, maxY: r }; }
+    const c = Math.cos(ang), s = Math.sin(ang);
+    let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+    for (const [x, y] of pts) { const X = x * c - y * s, Y = x * s + y * c; minX = Math.min(minX, X); maxX = Math.max(maxX, X); minY = Math.min(minY, Y); maxY = Math.max(maxY, Y); }
+    return { minX, maxX, minY, maxY };
   }
 
-  // a block's look: wood (one of a few warm tones), ice, or vanishing (dotted edge)
-  function blockLook(b, i) { return { fill: b.ice ? ICE : WOOD[i % WOOD.length], line: b.ice ? ICE_LINE : GRAIN, dashed: !!b.vanish }; }
+  // a block's look: wood (one of a few warm tones), ice, vanishing (dotted edge) or the gravity block (lilac, arrows)
+  const GRAV = "#d9cdf7", GRAV_LINE = "#b6a5e6";
+  function blockLook(b, i) {
+    if (b.k === "grav") return { fill: GRAV, line: GRAV_LINE, dashed: false, grav: true };
+    return { fill: b.ice ? ICE : WOOD[i % WOOD.length], line: b.ice ? ICE_LINE : GRAIN, dashed: !!b.vanish };
+  }
 
   // ---------- canvas drawing (world units; the caller scales) ----------
   function pathPoly(ctx, pts) { ctx.beginPath(); pts.forEach(([x, y], j) => j ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); }
+  function arrows(ctx, lw) {   // the gravity block's mark: one arrow up, one arrow down
+    ctx.strokeStyle = O; ctx.lineWidth = lw * 0.9; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(-10, 18); ctx.lineTo(-10, -16); ctx.moveTo(-17, -9); ctx.lineTo(-10, -16); ctx.lineTo(-3, -9);
+    ctx.moveTo(10, -18); ctx.lineTo(10, 16); ctx.moveTo(3, 9); ctx.lineTo(10, 16); ctx.lineTo(17, 9);
+    ctx.stroke();
+  }
   function drawBlock(ctx, k, x, y, ang, look, alpha = 1, lw = 3) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.globalAlpha = alpha;
     ctx.lineJoin = "round"; ctx.lineCap = "round";
@@ -50,16 +87,15 @@ window.ART = (() => {
     // a few drawn grain lines, kept inside the shape
     ctx.save(); ctx.clip();
     ctx.strokeStyle = look.line; ctx.lineWidth = lw * 0.7;
-    if (!pts) { ctx.beginPath(); ctx.arc(0, 0, s.r * 0.55, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, s.r * 0.2, 0, Math.PI * 2); ctx.stroke(); }
-    else if (s.half) { ctx.beginPath(); ctx.arc(0, (4 * s.r) / (3 * Math.PI), s.r * 0.55, Math.PI, 0); ctx.stroke(); }
-    else if (s.plus) { ctx.beginPath(); ctx.moveTo(-s.arm / 2 + 8, -4); ctx.lineTo(s.arm / 2 - 14, -4); ctx.moveTo(4, -s.arm / 2 + 10); ctx.lineTo(4, s.arm / 2 - 8); ctx.stroke(); }
+    if (look.grav) { ctx.restore(); arrows(ctx, lw); ctx.save(); }
+    else if (!pts) { ctx.beginPath(); ctx.arc(0, 0, s.r * 0.55, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, s.r * 0.2, 0, Math.PI * 2); ctx.stroke(); }
+    else if (s.half) { const yb = Math.max(...pts.map(p => p[1])); ctx.beginPath(); ctx.arc(0, yb, s.half * 0.55, Math.PI, 0); ctx.stroke(); }
     else {
-      const long = s.w >= s.h, L = long ? s.w : s.h, T = long ? s.h : s.w;
+      const e = extent(k, 0), Wd = e.maxX - e.minX, Hd = e.maxY - e.minY, long = Wd >= Hd;
       ctx.beginPath();
-      for (const [f, off] of [[0.28, -0.18], [0.62, 0.16]]) {
-        const a = -L / 2 + L * 0.12, b = -L / 2 + L * (0.12 + f), o = T * off;
-        if (long) { ctx.moveTo(a + L * 0.1 * (off > 0), o); ctx.lineTo(b + L * 0.1 * (off > 0), o); }
-        else { ctx.moveTo(o, a + L * 0.1 * (off > 0)); ctx.lineTo(o, b + L * 0.1 * (off > 0)); }
+      for (const [a, b, off] of [[0.12, 0.42, 0.3], [0.5, 0.86, 0.68]]) {
+        if (long) { const yy = e.minY + Hd * off; ctx.moveTo(e.minX + Wd * a, yy); ctx.lineTo(e.minX + Wd * b, yy); }
+        else { const xx = e.minX + Wd * off; ctx.moveTo(xx, e.minY + Hd * a); ctx.lineTo(xx, e.minY + Hd * b); }
       }
       ctx.stroke();
     }
@@ -140,8 +176,9 @@ window.ART = (() => {
     const ext = pts ? Math.max(...pts.map(([x, y]) => Math.hypot(x, y))) : s.r;
     const vb = ext * 2 + 10, sw = Math.max(2.4, vb / size * 2.2);
     const deg = ang * 180 / Math.PI;
-    const shape = pts ? `<polygon points="${pts.map(p => p.join(",")).join(" ")}"` : `<circle r="${s.r}"`;
-    return `<svg viewBox="${-vb / 2} ${-vb / 2} ${vb} ${vb}" aria-hidden="true"><g transform="rotate(${deg.toFixed(1)})">${shape} fill="${look.fill}" stroke="${O}" stroke-width="${sw.toFixed(2)}" stroke-linejoin="round"${look.dashed ? ` stroke-dasharray="${(sw * 2).toFixed(1)} ${(sw * 1.5).toFixed(1)}"` : ""}/></g></svg>`;
+    const shape = pts ? `<polygon points="${pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ")}"` : `<circle r="${s.r}"`;
+    const mark = look.grav ? `<path d="M-10 18V-16M-17 -9L-10 -16L-3 -9M10 -18V16M3 9L10 16L17 9" fill="none" stroke="${O}" stroke-width="${(sw * 0.9).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>` : "";
+    return `<svg viewBox="${-vb / 2} ${-vb / 2} ${vb} ${vb}" aria-hidden="true"><g transform="rotate(${deg.toFixed(1)})">${shape} fill="${look.fill}" stroke="${O}" stroke-width="${sw.toFixed(2)}" stroke-linejoin="round"${look.dashed ? ` stroke-dasharray="${(sw * 2).toFixed(1)} ${(sw * 1.5).toFixed(1)}"` : ""}/>${mark}</g></svg>`;
   }
 
   // the little ornament on the title plate: two blocks balanced on a pebble
@@ -155,5 +192,5 @@ window.ART = (() => {
     </g></svg>`;
   }
 
-  return { NAME, TAG, O, C, SHAPES, outline, blockLook, drawBlock, drawStone, drawScene, blockSVG, mascot };
+  return { NAME, TAG, O, C, SHAPES, outline, partsOf, extent, blockLook, drawBlock, drawStone, drawScene, blockSVG, mascot };
 })();

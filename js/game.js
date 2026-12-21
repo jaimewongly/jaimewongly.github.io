@@ -4,7 +4,11 @@
   const { Engine, Bodies, Body, Composite, Query } = Matter;
   const ART = window.ART, LV = window.LEVELS, HI = window.HOUSE_ICONS;
   const W = LV.W, H = LV.H, WATER = LV.WATER;
-  const COUNT_MS = 3000, STEP = Math.PI / 12;               // count length; one press of a turn button is 15 degrees
+  const COUNT_MS = 3000, STEP = Math.PI / 4;                // count length; one press of a turn button is 45 degrees
+  const FLIP_MS = 1800;                                      // the gravity block flips gravity this long after it's placed
+  let skew = 0;                                              // lets the tests run time faster
+  const clock = () => performance.now() + skew;
+  const gdir = () => (engine.gravity.y < 0 ? -1 : 1);
   const KEY = "balance:v1";
   const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = id => document.getElementById(id);
@@ -29,11 +33,16 @@
   function makeBody(b, x, y, ang) {
     const s = ART.SHAPES[b.k];
     const opts = { friction: b.spec.ice ? 0.02 : 0.9, frictionStatic: b.spec.ice ? 0.04 : 1.2, restitution: 0.02, density: 0.0015, slop: 0.03 };
+    const V = pts => pts.map(([px, py]) => ({ x: px, y: py }));
     let body;
-    if (s.plus) body = Body.create(Object.assign({ parts: [Bodies.rectangle(x, y, s.arm, s.thick), Bodies.rectangle(x, y, s.thick, s.arm)] }, opts));
-    else if (s.half) body = Bodies.fromVertices(x, y, [ART.outline(b.k).map(([px, py]) => ({ x: px, y: py }))], opts);
+    const parts = ART.partsOf(b.k);
+    if (parts) body = Body.create(Object.assign({ parts: parts.map(pp => {
+      // each convex part sits at its own centre, measured from the block's centre of mass
+      const cx = pp.reduce((t, q) => t + q[0], 0) / pp.length, cy = pp.reduce((t, q) => t + q[1], 0) / pp.length;
+      return Bodies.fromVertices(x + cx, y + cy, [V(pp)]);
+    }) }, opts));
     else if (s.r) body = Bodies.circle(x, y, s.r, opts, 32);
-    else body = Bodies.rectangle(x, y, s.w, s.h, opts);
+    else body = Bodies.fromVertices(x, y, [V(ART.outline(b.k))], opts);
     Body.setPosition(body, { x, y });
     Body.setAngle(body, ang);
     return body;
@@ -56,7 +65,7 @@
       return body;
     });
     Composite.add(engine.world, stones);
-    blocks = level.blocks.map((spec, j) => ({ k: spec.k, spec, look: ART.blockLook(spec, j), angle: 0, state: "tray", body: null, placedAt: 0 }));
+    blocks = level.blocks.map((spec, j) => ({ k: spec.k, spec, look: ART.blockLook(spec, j), angle: 0, state: "tray", body: null, placedAt: 0, flipAt: 0 }));
     held = null; selected = 0; phase = "play"; splashes = 0; ripples = []; poofs = [];
     hideRibbon(); stopCount();
     renderTray(); renderStatus();
@@ -71,11 +80,13 @@
     dpr = Math.min(2.5, window.devicePixelRatio || 1);
     cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
     // show the play area from a little above the stones' tops down into the water
-    const viewTop = level && level.gravity < 0 ? -40 : 180, viewBot = level && level.gravity < 0 ? 620 : 740;
+    // levels with a rock overhead show more sky
+    const ceiling = level && level.platform.some(p => (p.pts ? Math.min(...p.pts.map(q => q[1])) : p.y - p.h / 2) < 300);
+    const viewTop = ceiling ? -40 : 180, viewBot = 740;
     scale = Math.min(r.width / (W + 20), r.height / (viewBot - viewTop));
     ox = (r.width - W * scale) / 2;
     oy = (r.height - (viewBot - viewTop) * scale) / 2 - viewTop * scale;
-    if (level && level.gravity > 0) oy = Math.max(oy, r.height - (WATER + 90) * scale);   // keep the waterline low on tall screens
+    if (!ceiling) oy = Math.max(oy, r.height - (WATER + 90) * scale);   // keep the waterline low on tall screens
   }
   window.addEventListener("resize", fit);
   const toWorld = (cx, cy) => { const r = cv.getBoundingClientRect(); return { x: (cx - r.left - ox) / scale, y: (cy - r.top - oy) / scale }; };
@@ -107,7 +118,7 @@
     const b = blocks[j];
     if (!b.body) b.body = makeBody(b, p.x, p.y, b.angle);
     if (b.state === "world") Composite.remove(engine.world, b.body);
-    b.state = "held"; held = b; selected = j;
+    b.state = "held"; held = b; selected = j; b.flipAt = 0;
     Body.setVelocity(b.body, { x: 0, y: 0 }); Body.setAngularVelocity(b.body, 0);
     stopCount();
     SND.pick();
@@ -123,11 +134,17 @@
     held = null;
     if (backToTray) { b.state = "tray"; b.angle = b.body.angle; b.body = null; SND.turn(); renderTray(); checkAll(); return; }
     // never drop a block inside another: lift it (against gravity) until it's clear
-    const up = level.gravity > 0 ? -1 : 1;
-    for (let k = 0; k < 300 && overlaps(b.body); k++) Body.setPosition(b.body, { x: b.body.position.x, y: b.body.position.y + up * 2 });
+    // try lifting it first (against gravity), then nudging it the other way (under a rock overhead)
+    const up = -gdir(), x0 = b.body.position.x, y0 = b.body.position.y;
+    search: for (let d = 0; d <= 400; d += 2) for (const sgn of [up, -up]) {
+      Body.setPosition(b.body, { x: x0, y: y0 + sgn * d });
+      if (!overlaps(b.body)) break search;
+      if (d === 400) Body.setPosition(b.body, { x: x0, y: y0 });
+    }
     Body.setVelocity(b.body, { x: 0, y: 0 }); Body.setAngularVelocity(b.body, 0);
     Composite.add(engine.world, b.body);
-    b.state = "world"; b.placedAt = performance.now();
+    b.state = "world"; b.placedAt = clock();
+    if (b.k === "grav") { b.flipAt = b.placedAt + FLIP_MS; setHint("The gravity block is about to flip everything. Hold on!", true); }
     SND.knock(0.6);
     selected = blocks.findIndex(x => x.state === "tray");
     renderTray();
@@ -167,7 +184,8 @@
     if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (twist && held && pointers.size >= 2) {
       const [a, c] = [...pointers.values()];
-      Body.setAngle(held.body, twist.base + Math.atan2(c.y - a.y, c.x - a.x) - twist.a0);
+      const turned = Math.round((Math.atan2(c.y - a.y, c.x - a.x) - twist.a0) / STEP) * STEP;   // snaps to 45 degree steps
+      if (Math.abs(twist.base + turned - held.body.angle) > 0.01) { Body.setAngle(held.body, twist.base + turned); SND.turn(); }
     }
     if (!drag || e.pointerId !== drag.id) return;
     if (drag.fromTray && !drag.moved) {
@@ -207,32 +225,39 @@
   // ---------- the count, splashes and the win ----------
   function checkAll() {
     if (phase !== "play") return;
-    const ready = !held && blocks.every(b => b.state === "world" || b.state === "gone");
-    if (ready && !countStart) { countStart = performance.now(); lastShown = 0; setHint("Hold steady…"); }
+    const ready = !held && blocks.every(b => (b.state === "world" || b.state === "gone") && !b.flipAt);
+    if (ready && !countStart) { countStart = clock(); lastShown = 0; setHint("Hold steady…"); }
     if (!ready) stopCount();
   }
   let lastShown = 0;
   function stopCount() { countStart = 0; $("count").className = "count"; }
   function lost(body) {
     const p = body.position;
-    if (level.gravity < 0) return p.y < -140 || p.x < -260 || p.x > W + 260 || p.y > WATER + 20;
-    return p.y > WATER + 18 || p.x < -260 || p.x > W + 260;
+    return p.y > WATER + 18 || p.y < -160 || p.x < -260 || p.x > W + 260;
   }
   function step(now) {
     if (phase === "won") return;
     for (const b of blocks) {
       if (b.state !== "world") continue;
+      if (b.flipAt && now >= b.flipAt) {
+        b.flipAt = 0;
+        engine.gravity.y = -engine.gravity.y;
+        SND.flip();
+        setHint(gdir() < 0 ? "Gravity flipped! Everything falls upwards now." : "Gravity flipped back down!", true);
+        checkAll();
+      }
       if (b.spec.vanish && now - b.placedAt > b.spec.vanish) {
         Composite.remove(engine.world, b.body); b.state = "gone"; poofs.push({ x: b.body.position.x, y: b.body.position.y, t: now }); SND.poof(); checkAll();
         continue;
       }
       if (lost(b.body)) {
         Composite.remove(engine.world, b.body);
-        ripples.push({ x: b.body.position.x, t: now });
-        b.state = "tray"; b.angle = 0; b.body = null;
+        const sky = b.body.position.y < WATER;
+        if (!sky) ripples.push({ x: b.body.position.x, t: now });
+        b.state = "tray"; b.angle = 0; b.body = null; b.flipAt = 0;
         splashes++; S.splashes[levelId(setName, li)] = (S.splashes[levelId(setName, li)] || 0) + 1; save();
         SND.splash(); renderTray(); renderStatus();
-        setHint(level.gravity < 0 ? "Whoosh! That one floated away and came back to your tray." : "Splash! That one floated back to your tray. Try again.", true);
+        setHint(sky ? "Whoosh! That one floated away and came back to your tray." : "Splash! That one floated back to your tray. Try again.", true);
         stopCount(); checkAll();
       }
     }
@@ -290,8 +315,13 @@
     level.platform.forEach(p => ART.drawStone(ctx, p));
     for (const b of blocks) if (b.state === "world") {
       let alpha = 1;
-      if (b.spec.vanish) { const left = b.spec.vanish - (now - b.placedAt); if (left < 1500) alpha = 0.35 + 0.65 * Math.abs(Math.sin(left / 120)); }
+      if (b.spec.vanish) { const left = b.spec.vanish - (now - b.placedAt); if (left < 800) alpha = 0.3 + 0.7 * Math.abs(Math.sin(left / 90)); }
       ART.drawBlock(ctx, b.k, b.body.position.x, b.body.position.y, b.body.angle, b.look, alpha);
+      if (b.flipAt) {   // a ring that fills up until gravity flips
+        const k = 1 - (b.flipAt - now) / FLIP_MS, p = b.body.position;
+        ctx.strokeStyle = ART.O; ctx.lineWidth = 5; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.arc(p.x, p.y, 52, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, Math.min(1, k))); ctx.stroke();
+      }
     }
     ART.drawScene(ctx, x0, x1, H, WATER, t, true);
     // ripples where a block splashed, little puffs where one vanished
@@ -301,7 +331,7 @@
     for (const pf of poofs) { const k = (now - pf.t) / 600; ctx.fillStyle = "#fff"; ctx.globalAlpha = 1 - k; for (let a = 0; a < 6; a++) { ctx.beginPath(); ctx.arc(pf.x + Math.cos(a) * 30 * k, pf.y + Math.sin(a) * 30 * k, 10 * (1 - k) + 3, 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = 1; }
     if (held) {
       // a soft guide straight down (or up) so it's easy to see where the block will land
-      const g = level.gravity > 0 ? 1 : -1, p = held.body.position;
+      const g = gdir(), p = held.body.position;
       ctx.strokeStyle = ART.O; ctx.globalAlpha = 0.25; ctx.lineWidth = 2; ctx.setLineDash([6, 8]);
       ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x, g > 0 ? WATER : -200); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
       ART.drawBlock(ctx, held.k, p.x, p.y, held.body.angle, held.look, overlaps(held.body) ? 0.6 : 0.92);
@@ -312,8 +342,8 @@
   function frame(now) {
     acc += Math.min(100, now - last); last = now;
     while (acc >= 1000 / 60) { Engine.update(engine, 1000 / 60); acc -= 1000 / 60; }
-    step(now);
-    draw(now);
+    step(now + skew);
+    draw(now + skew);
     requestAnimationFrame(frame);
   }
 
@@ -370,6 +400,9 @@
   if (!S.seenHelp) { S.seenHelp = true; save(); $("help").showModal(); }
   // for testing: place block j at a spot, as if dragged there
   window.__balance = { blocks: () => blocks, engine, loadLevel, phase: () => phase, splashes: () => splashes,
-    place(j, x, y, ang = 0) { blocks[j].angle = ang; startHold(j, { x, y }); moveHeld({ x, y }); drop(false); } };
+    place(j, x, y, ang = 0) { blocks[j].angle = ang; startHold(j, { x, y }); moveHeld({ x, y }); drop(false); },
+    // run the world `ms` forward as fast as it will go
+    run(ms) { for (let t = 0; t < ms; t += 1000 / 60) { Engine.update(engine, 1000 / 60); skew += 1000 / 60; step(performance.now() + skew); } },
+    gravity: () => engine.gravity.y };
 })();
 if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.tap());
