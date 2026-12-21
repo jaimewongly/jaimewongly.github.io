@@ -4,6 +4,7 @@ class TitleScene extends Phaser.Scene {
   constructor() { super('Title'); }
 
   create() {
+    if (window.HOUSE_KIT) HOUSE_KIT.showCorner(true);   // the arcade button shows on the title screen only
     setupCamera(this);
     makeArt(this);
     const { w, h } = viewSize(this);

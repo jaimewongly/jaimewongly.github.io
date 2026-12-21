@@ -16,6 +16,7 @@ class RoomScene extends Phaser.Scene {
   restartData() { return { room: this.roomId, from: this.fromRoom, restart: true }; }
 
   create() {
+    if (window.HOUSE_KIT) HOUSE_KIT.showCorner(false);   // the arcade button shows on the title screen only
     setupCamera(this);
     makeArt(this);
     const def = this.roomId === 0 ? GLADE : ROOMS[this.roomId - 1];

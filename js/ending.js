@@ -7,6 +7,7 @@ class EndingScene extends Phaser.Scene {
   constructor() { super('Ending'); }
 
   create() {
+    if (window.HOUSE_KIT) HOUSE_KIT.showCorner(false);   // the arcade button shows on the title screen only
     setupCamera(this);
     makeArt(this);
     this.finished = false;
