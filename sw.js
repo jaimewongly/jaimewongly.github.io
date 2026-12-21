@@ -1,6 +1,6 @@
 /* Jaime's Arcade service worker: caches the arcade page itself so it opens instantly
  * and works offline. It only handles /arcade/ (its own folder); the games load as normal. */
-const CACHE = "arcade-v64";
+const CACHE = "arcade-v65";
 const SHELL = [
   "./", "index.html", "css/arcade.css", "js/art.js", "js/games.js", "js/icons.js", "js/arcade.js",
   "manifest.webmanifest", "icons/favicon.svg", "icons/icon-192.png",
@@ -11,7 +11,8 @@ self.addEventListener("install", (e) => {
 });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+    // Only the arcade's own old versions: every game on this site keeps its own "<game>-vN" cache here too.
+    .then((keys) => Promise.all(keys.filter((k) => k.startsWith("arcade-") && k !== CACHE).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -25,6 +26,6 @@ self.addEventListener("fetch", (e) => {
         if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
         return res;
       })
-      .catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit || caches.match("./")))
+      .catch(() => caches.open(CACHE).then((c) => c.match(req, { ignoreSearch: true })).then((hit) => hit || caches.open(CACHE).then((c) => c.match("./"))))
   );
 });

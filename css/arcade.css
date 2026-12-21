@@ -218,6 +218,8 @@ a.tile-in:focus-visible { outline: 4px solid var(--rose); outline-offset: 4px; }
 
 /* Installed as an app (home screen): no "< Portfolio" button. The web page keeps it for visitors from the portfolio. */
 html.installed .back { display: none; }
+/* keyboard focus: the same rose ring as the tiles */
+.chip:focus-visible, .back:focus-visible, .search-clear:focus-visible { outline: 4px solid var(--rose); outline-offset: 3px; }
 @media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) { .back { display: none; } }
 
 /* ---------- search field: a cream pill like the chips, a drawn magnifier, a round clear button ---------- */
