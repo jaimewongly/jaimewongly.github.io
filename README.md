@@ -8,7 +8,7 @@ Play it here: https://jaimewongly.github.io/crossroads/
 - A rushed vehicle never rear-ends the one ahead in its lane: it only speeds up while its lane is clear. Bumps only happen in crossings, from your timing.
 - Drivers left waiting too long lose patience and set off without looking, so you have to keep the traffic flowing.
 - Big vehicles are slow and heavy: they take a moment to stop.
-- Traffic sounds, all made in the browser: a vroom when you rush, horns (deeper for buses and monster trucks), a brake squeak, a soft engine hum and a cartoon crash.
+- Traffic sounds, all made in the browser: a little toy-car "beep beep" when you rush (higher for cars, deeper for buses and monster trucks), impatient horns, a brake squeak, a soft engine hum and a cartoon crash.
 
 Placeholder art for now: the name and all the drawings live in `js/theme.js`, and the page colours in the variables at the top of `css/style.css`, so the real theme can drop in later.
 

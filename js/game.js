@@ -50,7 +50,7 @@
   // Drivers are cautious: they cruise slowly and wait at each crossing until you rush them through
   // with a swipe. Left waiting too long, they lose patience and set off by themselves, looking or not.
   const BASE_SPEED = 52;      // a calm cruise
-  const RUSH = 4.2;           // a rushed vehicle goes this many times faster, all the way out of town
+  const RUSH = 6.5;           // a rushed vehicle goes this many times faster, all the way out of town
   const patience = (score) => 6 - Math.min(3.2, score * 0.03);
   let L = LAYOUTS[S.layout];
   const hw = (r) => 34 * r.lanes;                       // half a road's width
@@ -152,7 +152,7 @@
     if (v.rush && !v.stopped) return;
     v.stopped = false; v.waited = 0; v.lineWait = 0;
     v.rush = true;
-    SND.vroom(v.heavy || v.kind === "bus");
+    SND.beep(v.kind);
   }
 
   // the gap a vehicle keeps behind the one ahead in its lane
@@ -211,7 +211,7 @@
         const d = (o.pos - v.pos) * v.dir - (o.L + v.L) / 2;
         if (d > -4 && d < gap) { gap = d; ahead = o; }
       }
-      const acc = v.rush ? (v.heavy ? 260 : 700) : v.heavy ? 100 : 220, brake = v.heavy ? 260 : 520;
+      const acc = v.rush ? (v.heavy ? 420 : 1100) : v.heavy ? 100 : 220, brake = v.heavy ? 260 : 520;
       if (ahead) {
         // the fastest speed from which it can still stop 8 behind the one ahead (with room to spare)
         // in an up-and-down lane the lower vehicle's body is drawn rising over the one above it, so keep that much more room
@@ -381,7 +381,11 @@
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    if (state === "play" && !paused && !document.hidden) step(dt);
+    // rushed vehicles are fast, so a slow frame is split into small steps (nothing can skip through another)
+    if (state === "play" && !paused && !document.hidden) {
+      const n = Math.ceil(dt / 0.0175);
+      for (let i = 0; i < n && state === "play"; i++) step(dt / n);
+    }
     // the engine hum follows the traffic: louder with more moving, higher when it's going fast
     humT -= dt;
     if (humT <= 0) {
@@ -544,7 +548,7 @@
   }
   $("help-btn").addEventListener("click", () => { setPause(true); drawHelp(); $("help").showModal(); });
   $("settings-btn").addEventListener("click", () => { setPause(true); $("opt-sound").checked = S.opts.sound; $("settings").showModal(); });
-  $("opt-sound").addEventListener("change", (e) => { S.opts.sound = e.target.checked; save(); SND.set(S.opts.sound); if (S.opts.sound) SND.vroom(false); });
+  $("opt-sound").addEventListener("change", (e) => { S.opts.sound = e.target.checked; save(); SND.set(S.opts.sound); if (S.opts.sound) SND.beep("car"); });
   $("help").addEventListener("close", () => { if (state === "ready") return; setHint("Paused. Tap Carry on when you're ready."); });
 
   addEventListener("resize", () => sizeTown(state === "ready"));

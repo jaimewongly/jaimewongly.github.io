@@ -145,7 +145,7 @@ window.SND = (() => {
   }
 
   // loudness of each sound, matched to the house loudness target (volume-standard.md)
-  const LAB_LEVEL = { vroom: 1.1, horn: 0.9, squeak: 1.0, through: 0.8, crash: 1.25, road: 1.12, tap: 1.8, win: 0.708 };
+  const LAB_LEVEL = { vroom: 1.1, horn: 0.9, beep: 1.0, squeak: 1.0, through: 0.8, crash: 1.25, road: 1.12, tap: 1.8, win: 0.708 };
 
   // ---------- the engine hum: one soft, low, continuous rumble that follows the traffic ----------
   let hum = null;
@@ -183,13 +183,20 @@ window.SND = (() => {
       h.lp.frequency.setTargetAtTime(220 + pace * 260, t, 0.3);
     },
 
-    // a vehicle is rushed: a cute "vroom" (an engine revving up) with a little whoosh of air
-    vroom(heavy) {
-      lab(LAB_LEVEL.vroom, (v) => {
-        const lo = heavy ? 55 : 85, hi = heavy ? 150 : 260;
-        v.tone({ f: lo, to: hi, glide: 0.32, dur: 0.48, vol: 0.1, type: "sawtooth", lp: heavy ? 700 : 1100, attack: 0.02, vib: [24, heavy ? 6 : 9] });
-        v.tone({ f: lo * 1.5, to: hi * 1.5, glide: 0.32, dur: 0.4, vol: 0.04, type: "square", lp: 900, attack: 0.02 });
-        v.noise({ filter: "bandpass", f: 500, to: 2600, glide: 0.35, dur: 0.42, vol: 0.06, q: 0.8, attack: 0.05 });
+    // a vehicle is rushed: a soft toy-car "beep beep", two short honks. Little cars toot high,
+    // vans a bit lower, buses and monster trucks give a deeper honk.
+    beep(kind) {
+      const set = kind === "monster" ? { f: [233, 294], len: 0.14, gap: 0.2, lp: 900, vol: 0.05 }
+        : kind === "bus" ? { f: [311, 392], len: 0.13, gap: 0.19, lp: 1200, vol: 0.045 }
+        : kind === "van" ? { f: [523, 659], len: 0.1, gap: 0.15, lp: 1900, vol: 0.036 }
+        : kind === "taxi" ? { f: [740, 932], len: 0.085, gap: 0.13, lp: 2400, vol: 0.032 }
+        : { f: [698, 880], len: 0.085, gap: 0.13, lp: 2400, vol: 0.032 };
+      lab(LAB_LEVEL.beep, (v) => {
+        for (const at of [0, set.gap]) for (const f of set.f) {
+          // a round toy tone with a hint of buzz, and a tiny upward "bip" at the start of each honk
+          v.tone({ at, f: f * 0.94, to: f, glide: 0.025, dur: set.len, vol: set.vol, type: "triangle", lp: set.lp, attack: 0.006 });
+          v.tone({ at, f: f * 0.94, to: f, glide: 0.025, dur: set.len * 0.9, vol: set.vol * 0.35, type: "square", lp: set.lp * 0.7, attack: 0.006 });
+        }
       });
     },
     // let go after a stop: a small, quieter rev
