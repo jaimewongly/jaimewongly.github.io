@@ -1,4 +1,4 @@
-/* Circuit Trace. Warm cream page with faint silkscreen traces, a deep green circuit board with
+/* Circuit Trace. A schematic on drafting paper behind the board, a deep green circuit board with
    gold pads and copper traces, and a row of chibi components along the top of the board. */
 :root {
   --text: #5b3a26;
@@ -218,10 +218,14 @@ button.modecard[aria-checked="true"]::after {
   .boardwrap { grid-row: 2 / 8; }
 }
 
-/* Page: warm cream with faint silkscreen traces and vias */
+/* Page: a schematic on drafting paper (faint grid, resistor, capacitor, ground, LED, junction dots) */
 html body {
-  background: url("../img/traces.svg") 0 0 / 240px repeat, #f4f1e4;
+  background: url("../img/traces.svg?v=2") 0 0 / 240px repeat, #f4f1e4;
 }
+/* the words sit on a little patch of clean paper, so no symbol or grid line runs behind them */
+.status > span:not(:empty) { background: #f4f1e4; border-radius: 8px; padding: 0 6px; }
+.hint { width: fit-content; margin-left: auto; margin-right: auto; background: #f4f1e4; border-radius: 10px; padding: 2px 10px; }
+@media (min-width: 900px) and (min-height: 560px) { .hint { margin-left: 0; } }
 
 /* very narrow phones (320): keep the picked mode's name clear of its tick */
 @media (max-width: 359px) {
