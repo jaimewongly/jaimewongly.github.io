@@ -276,8 +276,8 @@
 
   // the friendly tip under the board
   const TIPS = [
-    "A 0 means no track round that square: cross off all four sides.",
-    "Crosses help: mark the places the track can't go.",
+    "A 0 means no track goes round that square, on any of its four sides.",
+    "Long-press between two pegs to mark a place the track can't go.",
     "A peg with one piece of track must carry on: the circuit has no loose ends.",
     "A 3 in a corner of the board uses both of the corner's outside sides.",
     "Stuck? Hint lays a piece of track you can be sure of.",
@@ -393,7 +393,9 @@
       return;
     }
     if (q.long) return;
-    if (!q.drag) { setOne(q.edge, (P[q.edge] + 1) % 3); return; }
+    // a tap lays or lifts track (a cross only comes from a long-press or right-click: Jaime found the
+    // crosses popping up on a second tap more confusing than helpful)
+    if (!q.drag) { setOne(q.edge, P[q.edge] === 1 ? 0 : 1); return; }
     const move = []; q.first.forEach((prev, e) => { if (P[e] !== prev) move.push([e, prev, P[e]]); });
     commit(move, q.before);
   };
@@ -435,7 +437,7 @@
     const wrong = [], crossWrong = [];
     for (let e = 0; e < T.E; e++) { if (P[e] === 1 && sol[e] === "0") wrong.push(e); if (P[e] === 2 && sol[e] === "1") crossWrong.push(e); }
     if (wrong.length) { wrong.forEach(e => flash(e, true)); SND.boop();
-      say(wrong.length === 1 ? "This piece of track isn't part of the circuit. Tap it to change it." : `These ${wrong.length} pieces of track aren't part of the circuit.`); return; }
+      say(wrong.length === 1 ? "This piece of track isn't part of the circuit. Tap it to pick it up." : `These ${wrong.length} pieces of track aren't part of the circuit.`); return; }
     if (crossWrong.length) { flash(crossWrong[0], true); SND.boop(); say("This cross is sitting where the circuit needs track."); return; }
     const st = new Int8Array(T.E); for (let e = 0; e < T.E; e++) st[e] = P[e] === 1 ? 1 : P[e] === 2 ? 0 : -1;
     const t = Int8Array.from(st);
