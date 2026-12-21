@@ -56,6 +56,23 @@ function addText(scene, x, y, str, size, color, extra = {}) {
 // The choice is saved in the browser; the picker has a link to switch.
 const BACKGROUNDS = [
   {
+    // the default since 2026-12-20 (Jaime's pick): tiny cross-stitch flowers on soft mint
+    id: 'stitch', name: 'Cross-stitch Garden',
+    draw(g, w, h) {
+      g.fillStyle(0xf3faf1).fillRect(0, 0, w, h);
+      const X = (x, y, c) => { g.lineStyle(2, c, 0.8); g.lineBetween(x - 3, y - 3, x + 3, y + 3); g.lineBetween(x - 3, y + 3, x + 3, y - 3); };
+      const petals = [0xff9fb5, 0xffbf6b, 0xb7a3ee];
+      let row = 0;
+      for (let y = 40; y < h + 40; y += 110, row++) {
+        for (let x = (row % 2) * 60 + 40, k = 0; x < w + 40; x += 120, k++) {
+          const c = petals[(k + row) % 3];
+          X(x, y - 8, c); X(x - 8, y, c); X(x + 8, y, c); X(x, y + 8, c); X(x, y, 0xffd36b);
+          X(x, y + 18, 0x8fcf8f); X(x - 6, y + 24, 0x8fcf8f); X(x, y + 26, 0x8fcf8f);
+        }
+      }
+    },
+  },
+  {
     id: 'polka', name: 'Peach Polka',
     draw(g, w, h) {
       g.fillStyle(hex(THEME.bg)).fillRect(0, 0, w, h);
