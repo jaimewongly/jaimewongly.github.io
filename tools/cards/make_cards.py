@@ -66,6 +66,7 @@ SUBJECT = {
     "masyu":                 (420, 298, 780, 658),    # Breezy Blimp: the cloud-loop look (2026-12-21)
     "slitherlink":           (437, 298, 763, 624),    # Choo-Choo Circuit: OLD capture, retake when the train art lands
     "crossroads":            (440, 200, 760, 520),
+    "galaxies":              (451, 312, 750, 611),    # Monster Mix-Up: 7x7 mid-play, top monsters filled in
     "balance":               (430, 240, 770, 540),    # two blocks stacked on the stone (drag simulated; physics is paused headless)    # ?test, round stepped 6 s: a bus and a truck queue at the crossing
 }
 COLOR = {  # each game's tile colour in arcade/js/games.js
@@ -78,7 +79,7 @@ COLOR = {  # each game's tile colour in arcade/js/games.js
     "lantern-festival": "#ffc4b0", "big-top-meadow": "#ffb8b0", "lets-go-fishing-remake": "#9fd8dc",
     "flying-pig-racers": "#ffc9d5", "yarn-paws": "#f6c8e0", "snowfall-stars": "#cfe4f7",
     "teacup-cryptics": "#ffe6c4", "spider-solitaire": "#cde3c0", "chess-pals": "#d6ebc4", "tile-garden": "#cfe8b8", "parcel-post": "#b8d8f8", "sparkle-swap": "#d3d6f3", "flying-pig-racers": "#ffd6e4",
-    "bath-time": "#a8dcf0", "cake-stacks": "#ffcfb8", "masyu": "#b9daf3", "slitherlink": "#b5e3d3", "crossroads": "#b8e3a0", "balance": "#cfe6f2",
+    "bath-time": "#a8dcf0", "cake-stacks": "#ffcfb8", "masyu": "#b9daf3", "slitherlink": "#b5e3d3", "crossroads": "#b8e3a0", "balance": "#cfe6f2", "galaxies": "#d9cdf0",
 }
 NAMES = {  # id: (arcade img name, portfolio images name)
     "sock-drawer": ("sock-drawer", "sockdrawer"),
@@ -113,6 +114,7 @@ NAMES = {  # id: (arcade img name, portfolio images name)
     "bath-time": ("bath-time", "bathtime"), "cake-stacks": ("cake-stacks", "cakestacks"),
     "masyu": ("masyu", "masyu"), "slitherlink": ("slitherlink", "slitherlink"),
     "crossroads": ("crossroads", "crossroads"), "balance": ("balance", "balance"),
+    "galaxies": ("galaxies", "galaxies"),
     "flying-pig-racers": ("flying-pig-racers", "flyingpigracersremake"),
 }
 

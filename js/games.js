@@ -407,6 +407,7 @@ window.ARCADE_GAMES = [
   { id: "masyu", name: "Breezy Blimp", url: "/masyu/", img: "img/masyu.jpg", blurb: "Fly one loop through every cloud.", color: "#b9daf3", tags: ["puzzle"], soon: "open" },
   { id: "slitherlink", name: "Choo-Choo Circuit", url: "/slitherlink/", img: "img/slitherlink.jpg", blurb: "Lay one loop of track around the numbers.", color: "#b5e3d3", tags: ["puzzle"], soon: "open" },
   { id: "crossroads", name: "Crossroads", url: "/crossroads/", img: "img/crossroads.jpg", blurb: "Tap the traffic to stop and go, and keep the town's crossings safe.", color: "#b8e3a0", tags: ["action"], soon: "open" },
+  { id: "galaxies", name: "Monster Mix-Up", url: "/galaxies/", img: "img/galaxies.jpg", blurb: "Split the board into one-eyed monsters that match when spun round.", color: "#d9cdf0", tags: ["puzzle"], soon: "open" },
   { id: "balance", name: "Balance", url: "/balance/", img: "img/balance.jpg", blurb: "Stack the blocks on the stone and hold steady.", color: "#cfe6f2", tags: ["action"], soon: "open" },
   {
     id: "dress-up", name: "Dress-Up Studio", url: "/dress-up/", art: "dressup",
