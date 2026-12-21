@@ -167,6 +167,8 @@ a.tile-in:focus-visible { outline: 4px solid var(--rose); outline-offset: 4px; }
 .is-soon .blurb, .is-soon .tag { color: #b59f8e; }
 
 .foot { text-align: center; padding: 6px 20px 30px; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+.offline-note { margin: 4px 0 0; font-size: 12.5px; opacity: .8; }
+.offline-note:empty { display: none; }
 
 /* ---------- phone ---------- */
 @media (max-width: 560px) {

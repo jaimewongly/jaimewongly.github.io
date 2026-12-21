@@ -239,6 +239,58 @@
 
   // ---------- install as an app ----------
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
-    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+      setTimeout(() => preloadGames().catch(() => {}), 2500); // after the shelf has settled
+    });
+  }
+
+  // ---------- installed app: every game ready offline ----------
+  // Only when the arcade runs as the installed app (home screen), never on the normal web page: there it
+  // would download every game for a visitor who came to look at one. Each game has its own service worker
+  // (/<game>/sw.js, scoped to its folder) that keeps a lean copy in its own "<game>-vN" cache. Registering
+  // it from here installs that copy without opening the game. One game at a time, when the device is idle,
+  // and only again when the game list changes or a week has passed (register/update re-checks each game's
+  // worker, which only downloads anything if the game changed). No prompts; a small note in the footer.
+  // (?preload on the web page forces a run, for testing.)
+  const OFF_KEY = "arcade.offline", WEEK = 7 * 864e5;
+  const installed = () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  function offlineNote(t) { const n = $("offline"); if (n) n.textContent = t || ""; }
+  const idle = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 4000 }) : setTimeout(r, 400)));
+  // resolves true once the game's worker has its copy (installed or active), false if it has no worker yet
+  async function readyOffline(g, recheck) {
+    const scope = new URL(g.url, location.href).pathname;
+    let reg;
+    try { reg = await navigator.serviceWorker.register(scope + "sw.js", { scope }); } catch (e) { return false; }
+    if (recheck && reg.active) { try { await reg.update(); } catch (e) { /* offline: keep what it has */ } }
+    const w = reg.installing || reg.waiting;
+    if (!w) return !!reg.active;
+    await new Promise((done) => {
+      const t = setTimeout(finish, 90000);
+      function finish() { clearTimeout(t); w.removeEventListener("statechange", check); done(); }
+      function check() { if (w.state !== "installing") finish(); }
+      w.addEventListener("statechange", check); check();
+    });
+    return w.state !== "redundant" || !!reg.active;
+  }
+  async function preloadGames() {
+    const forced = /[?&]preload\b/.test(location.search);
+    if (!(installed() || forced) || !("serviceWorker" in navigator) || location.protocol === "file:") return;
+    if (navigator.connection && navigator.connection.saveData) return;
+    const list = GAMES.filter((g) => !g.soon && typeof g.url === "string" && g.url.startsWith("/"));
+    const sig = list.map((g) => g.id).join(",");
+    const st = s.json(OFF_KEY) || {};
+    if (!forced && st.sig === sig && Date.now() - (st.at || 0) < WEEK) {
+      if (st.ready) offlineNote(st.ready === list.length ? "All games ready offline" : `${st.ready} games ready offline`);
+      return;
+    }
+    let ready = 0;
+    for (const g of list) {
+      if (!navigator.onLine) return; // try again next time
+      await idle();
+      if (await readyOffline(g, st.sig === sig || forced)) ready++;
+    }
+    try { ls && ls.setItem(OFF_KEY, JSON.stringify({ sig, at: Date.now(), ready })); } catch (e) { /* private mode */ }
+    offlineNote(ready === list.length ? "All games ready offline" : ready ? `${ready} games ready offline` : "");
   }
 })();
