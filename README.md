@@ -1,4 +1,4 @@
-# Toy Box (working name)
+# Tiki Getaway
 
 A sliding-block escape puzzle in a wooden toy box. Play it at https://jaimewongly.github.io/toy-box/
 

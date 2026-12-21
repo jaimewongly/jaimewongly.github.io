@@ -8,7 +8,7 @@
 
   const ART = {
     // the game's display name: the one place to change it (page title and title plate read it)
-    NAME: "Toy Box",
+    NAME: "Tiki Getaway",
     TAG: "a sliding block puzzle",
     hero: "red car",
     winTitle: "Out of the box!",
