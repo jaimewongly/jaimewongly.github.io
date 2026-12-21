@@ -54,7 +54,7 @@ SUBJECT = {
     "yarn-paws":             (514, 52, 1126, 668),    # 6x6 Medium Endless, side-panel layout, tuxedo kitten happy with his Sky yarn
     "teacup-cryptics":       (102, 118, 674, 610),   # puzzle 3 just started: clue bar + grid, three scattered letters, no whole answer (Rosie era)
     "spider-solitaire":      (296, 170, 1112, 622),   # Easy mid-play: runs building, an Ace face and a Queen, the bottom-left home row (2026-12-20)
-    "chess-pals":            (176, 146, 688, 658),    # vs Daisy after 5 moves: the board only (Daisy peeks beside it)
+    "chess-pals":            (176, 140, 702, 664),    # warm-wood board, classic pieces (fbe135c), mid-game vs Daisy: the board only (Daisy peeks beside it)
     "parcel-post":           (517, 88, 1043, 613),    # 7x7 Medium mid-sheet, 7 of 12 parcels wrapped
     "tile-garden":           (538, 110, 1006, 650),   # values from the Tile Garden session (d5f7fdc); rebuilds the live tile (2026-12-20)
     "sparkle-swap":          (478, 106, 1064, 694),   # Relax after a few moves: the Brilliant cut gems, no toast (2026-12-20)
