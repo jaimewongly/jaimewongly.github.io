@@ -3,7 +3,7 @@
 // compressor, then a safety limiter for the peaks.
 window.SND = (() => {
   "use strict";
-  let ctx = null, master = null, on = true;
+  let ctx = null, master = null, on = true, noise = null;
   const VOLUME = 0.0988;
 
   function ensure() {
@@ -48,6 +48,18 @@ window.SND = (() => {
     // a hamster wakes up: a tiny squeak
     squeak(k = 0) { const b = 1300 + (k % 4) * 90; note(b, 0, 0.09, 0.3, "sine", b * 1.35); note(b * 1.1, 0.1, 0.08, 0.22, "sine", b * 1.45); },
     boop() { note(262, 0, 0.18, 0.55, "triangle"); note(247, 0.09, 0.2, 0.45, "triangle"); },
+    // a soft crunch: a tiny burst of filtered noise, two or three times, louder with a bigger crowd
+    crunch(level = 1) {
+      const c = ensure(); if (!c) return;
+      if (!noise) { noise = c.createBuffer(1, Math.floor(c.sampleRate * 0.08), c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+      const bites = 2 + Math.floor(Math.random() * 2);
+      for (let i = 0; i < bites; i++) {
+        const t = c.currentTime + i * 0.065 + Math.random() * 0.02, src = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
+        src.buffer = noise; bp.type = "bandpass"; bp.frequency.value = 1500 + Math.random() * 1600; bp.Q.value = 1.4;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.55 + 0.35 * level, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+        src.connect(bp).connect(g).connect(master); src.start(t); src.stop(t + 0.07);
+      }
+    },
     munch() { for (let i = 0; i < 3; i++) note(180 + i * 15, i * 0.09, 0.05, 0.35, "triangle", 120); },
     win() { [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.11, 0.35, 0.7, "triangle")); note(1319, 0.48, 0.5, 0.4); }
   };

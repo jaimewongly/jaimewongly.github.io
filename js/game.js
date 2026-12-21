@@ -135,6 +135,9 @@
       if (c.dataset.sig !== sig) {
         c.innerHTML = ART.tile(cur[i], { lit: on, px, bowl: i === puz.bowl, house: houseNo[i] || 0 });
         c.dataset.sig = sig;
+        // a fresh drawing would replay any turn or wake-up animation left on this tile from an
+        // earlier tap, making untouched tiles look as if they turned; only the tile just tapped spins
+        c.classList.remove("spin", "spin-l", "wake");
       }
       c.classList.toggle("pin", !!pins[i] && !done);
       const r = Math.floor(i / n) + 1, col = (i % n) + 1;
@@ -230,6 +233,7 @@
   // ---------- input: tap to turn, press and hold (or right-click) to pin ----------
   let press = null;
   const board = $("board");
+  board.addEventListener("animationend", e => { const c = e.target.closest && e.target.closest(".cell"); if (c) c.classList.remove("spin", "spin-l", "wake"); });
   board.addEventListener("pointerdown", e => {
     const c = e.target.closest(".cell"); if (!c || done || celebrating) return;
     if (e.button === 2) return;
@@ -300,24 +304,71 @@
   }
 
   function centre(i) { const c = cells[i]; return [c.offsetLeft + c.offsetWidth / 2, c.offsetTop + c.offsetHeight / 2]; }
-  // where the k-th hamster sits round the bowl: a ring close in, then a wider ring
-  function slot(k, total) {
-    const rings = [8, 14, 20, 26];
-    let r = 0, start = 0;
-    while (r < rings.length - 1 && k >= start + rings[r]) { start += rings[r]; r++; }
-    const inRing = Math.min(rings[r], total - start), j = k - start;
-    const ang = -Math.PI / 2 + (j / inRing) * Math.PI * 2 + r * 0.4;
-    const rad = px * (0.8 + r * 0.56);
-    const [bx, by] = centre(puz.bowl);
-    return [bx + Math.cos(ang) * rad, by + Math.sin(ang) * rad * 0.85];
+  // side-on hamsters, a little wider than tall; a bit smaller when a big crowd comes to eat
+  const crowd = () => puz.houses.length > 20 ? 0.88 : puz.houses.length > 10 ? 0.94 : 1;
+  const runnerSize = () => { const w = Math.round(px * 0.86 * crowd()); return [w, Math.round(w * 46 / 62)]; };
+  const at = (x, y) => { const [w, h] = runnerSize(); return `translate(${x - w / 2}px, ${y - h * 0.6}px)`; };
+  // Seats round the bowl, each hamster with its own spot: oval rings, spaced along the ring by a
+  // hamster's width, the next ring one hamster further out. Inner rings fill first; the last ring
+  // spreads its hamsters evenly all the way round.
+  function seats(total) {
+    const [w, h] = runnerSize(), [bx, by] = centre(puz.bowl), out = [];
+    for (let ring = 0; out.length < total; ring++) {
+      const a = px * 0.5 + w * (0.55 + ring * 0.98), b = px * 0.42 + h * (0.62 + ring * 1.05);
+      const steps = 360, pts = [[bx + a * Math.cos(-Math.PI / 2), by + b * Math.sin(-Math.PI / 2)]], len = [0];
+      for (let i = 1; i <= steps; i++) {
+        const t = -Math.PI / 2 + (i / steps) * Math.PI * 2, p = [bx + a * Math.cos(t), by + b * Math.sin(t)];
+        len.push(len[i - 1] + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1])); pts.push(p);
+      }
+      const room = Math.max(1, Math.floor(len[steps] / (w * 0.96)));
+      const here = Math.min(room, total - out.length);
+      const shift = ring % 2 ? 0.5 : 0;       // stagger the rings so nobody sits right behind someone
+      for (let j = 0; j < here; j++) {
+        const want = ((j + shift) / here) * len[steps];
+        let i = 0; while (i < steps && len[i] < want) i++;
+        out.push(pts[i]);
+      }
+    }
+    return out;
   }
-  // side-on hamsters: a little wider than tall
-  const runnerSize = () => { const w = Math.round(px * 0.86); return [w, Math.round(w * 46 / 62)]; };
-  const at = (x, y) => { const [w, h] = runnerSize(); return `translate(${x - w / 2}px, ${y - h * 0.72}px)`; };
+  const munchers = [];                       // hamsters at the bowl, for the flying crumbs
+  function seat(el, x, y, bx) {
+    placeRunner(el, x, y); const dir = x > bx + 1 ? -1 : 1; face(el, dir);
+    el.style.zIndex = 10 + Math.round(y);    // the ones in front overlap the ones behind, never heads on heads
+    munchers.push({ x, y, dir });
+  }
   function placeRunner(el, x, y) { el.style.transform = at(x, y); }
   // turn to face a way: 1 is right, -1 is left
   function face(el, dir) { el.querySelector(".fl").style.transform = `scaleX(${dir})`; }
-  function clearRunners() { const r = $("runners"); if (r) r.innerHTML = ""; }
+  let feastTimer = 0, feastEnd = 0;
+  function clearRunners() { const r = $("runners"); if (r) r.innerHTML = ""; munchers.length = 0; clearInterval(feastTimer); feastTimer = 0; }
+  // the feast: crunchy munching sounds and crumbs flying from the hamsters' mouths, for a few seconds
+  function feast(ms) {
+    feastEnd = performance.now() + ms;
+    if (feastTimer) return;
+    let beat = 0;
+    feastTimer = setInterval(() => {
+      if (!done || performance.now() > feastEnd || !munchers.length) { clearInterval(feastTimer); feastTimer = 0; return; }
+      beat++;
+      if (beat % 2 === 0) SND.crunch(Math.min(1, munchers.length / 6));
+      if (reduced()) return;
+      const [w, h] = runnerSize(), layer = $("runners");
+      for (let n = 0; n < 2; n++) {
+        const m = munchers[Math.floor(Math.random() * munchers.length)];
+        const c = document.createElement("i"); c.className = "crumb";
+        const x0 = m.x + m.dir * w * 0.44, y0 = m.y - h * 0.6 + h * 0.62;
+        c.style.left = x0 + "px"; c.style.top = y0 + "px"; c.style.zIndex = 600;
+        const s = Math.max(3, Math.round(px * 0.09)); c.style.width = s + "px"; c.style.height = Math.round(s * .8) + "px";
+        layer.appendChild(c);
+        const dx = m.dir * (6 + Math.random() * 16), up = 8 + Math.random() * 14, fall = 10 + Math.random() * 10;
+        const a = c.animate([{ transform: "translate(0,0) rotate(0)", opacity: 1 },
+          { transform: `translate(${dx * .6}px, ${-up}px) rotate(120deg)`, opacity: 1, offset: .45 },
+          { transform: `translate(${dx}px, ${fall}px) rotate(260deg)`, opacity: 0 }], { duration: 650 + Math.random() * 300, easing: "ease-out" });
+        a.onfinish = () => c.remove();
+      }
+    }, 110);
+  }
+
   function newRunner(munch, k) {
     const el = document.createElement("div"); el.className = "runner";
     const [w, h] = runnerSize(); el.style.width = w + "px"; el.style.height = h + "px";
@@ -329,8 +380,8 @@
   function settleHamsters() {
     clearRunners();
     puz.houses.forEach(h => cells[h].classList.add("left"));
-    const bx = centre(puz.bowl)[0];
-    puz.houses.forEach((h, k) => { const el = newRunner(true, houseNo[h] - 1); el.classList.add("eat"); el.style.zIndex = 100 - k; const [x, y] = slot(k, puz.houses.length); placeRunner(el, x, y); face(el, x > bx ? -1 : 1); });
+    const bx = centre(puz.bowl)[0], spots = seats(puz.houses.length);
+    puz.houses.forEach((h, k) => { const el = newRunner(true, houseNo[h] - 1); el.classList.add("eat"); seat(el, ...spots[k], bx); });
   }
 
   function celebrate() {
@@ -340,15 +391,16 @@
     renderAll(true);
     $("mascot").classList.add("cheer");
     SND.win();
-    if (reduced()) { b.classList.add("munching"); settleHamsters(); celebrating = false; setTimeout(showRibbon, 300); return; }
+    if (reduced()) { b.classList.add("munching"); settleHamsters(); feast(2500); celebrating = false; setTimeout(() => { if (done) showRibbon(); }, 1800); return; }
     const STEP = n >= 9 ? 95 : 120, total = puz.houses.length;
     // nearest hamsters set off first, so they arrive in a tidy trickle
+    const spots = seats(total);
     const runs = puz.houses.map(h => ({ h, path: TB.routeHome(n, puz.sol, h, puz.bowl) })).sort((a, c) => a.path.length - c.path.length);
     let arrived = 0, longest = 0;
     runs.forEach((run, k) => {
       const delay = 350 + k * 70;
       const pts = run.path.slice(0, -1).map(centre);
-      const end = slot(k, total);
+      const end = spots[k];
       pts.push(end);
       const frames = pts.map(([x, y]) => ({ transform: at(x, y) }));
       // which way it faces on each stretch: the way it's heading, keeping its last facing on up and down runs
@@ -358,7 +410,7 @@
         if (Math.abs(nx) > 1) dir = nx > 0 ? 1 : -1;
         dirs.push(dir);
       }
-      const bx = centre(puz.bowl)[0], endDir = end[0] > bx + 1 ? -1 : 1;
+      const bx = centre(puz.bowl)[0];
       const dur = Math.max(1, pts.length - 1) * STEP;
       longest = Math.max(longest, delay + dur);
       setTimeout(() => {
@@ -371,15 +423,17 @@
         const fl = el.querySelector(".fl");
         const turns = fl.animate(dirs.map(d => ({ transform: `scaleX(${d})`, easing: "steps(1, end)" })), { duration: dur, fill: "forwards" });
         a.onfinish = () => {
-          placeRunner(el, ...end); a.cancel(); turns.cancel();
-          el.innerHTML = `<div class="fl">${ART.hamster(runnerSize()[0], true, who)}</div>`; face(el, endDir);
+          a.cancel(); turns.cancel();
+          el.innerHTML = `<div class="fl">${ART.hamster(runnerSize()[0], true, who)}</div>`; seat(el, ...end, bx);
           el.classList.remove("go"); el.classList.add("eat");
           if (++arrived === 1) b.classList.add("munching");
           if (arrived % 3 === 1) SND.munch();
+          feast(3200);
         };
       }, delay);
     });
-    setTimeout(() => { celebrating = false; if (done) showRibbon(); }, Math.min(longest + 250, 3200));
+    // the card waits until everyone has arrived and had a good munch, so the party isn't hidden
+    setTimeout(() => { celebrating = false; if (done) showRibbon(); }, longest + 2600);
   }
 
   function showRibbon() {
