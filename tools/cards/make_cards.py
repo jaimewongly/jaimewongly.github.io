@@ -67,7 +67,7 @@ SUBJECT = {
     "slitherlink":           (460, 325, 745, 610),    # Choo-Choo Circuit: mountain scene, partial track from hints (2026-12-21 graduation)
     "crossroads":            (400, 180, 800, 580),    # Beep Beep Crossing: a busy moment at n=300 (refreshed 2026-12-21)
     "galaxies":              (450, 308, 750, 608),    # Many Monsters: 5x5 after hints (2026-12-21 graduation)
-    "balance":               (456, 262, 744, 532),    # Wobble Rock island look: stone heads in the teal sea, plank and dome on top (2026-12-21)
+    "balance":               (452, 238, 752, 538),    # Wobble Rock island look: stone heads in the teal sea, plank and dome on top (2026-12-21)
     "toy-box":               (433, 263, 767, 594),    # Tiki Getaway: torch-lit dusk look, Level 1 Easy after one move (2026-12-21)
     "cookie-box":            (590, 205, 1050, 466),   # the cookie box and tray, one hint in (2026-12-21)
     "circuit-trace":         (630, 180, 1010, 650),   # the green board with net labels, two hints in (retaken 2026-12-21 from 7eed6f0)
