@@ -70,7 +70,7 @@ SUBJECT = {
     "balance":               (456, 262, 744, 532),    # Wobble Rock island look: stone heads in the teal sea, plank and dome on top (2026-12-21)
     "toy-box":               (433, 263, 767, 594),    # Tiki Getaway: torch-lit dusk look, Level 1 Easy after one move (2026-12-21)
     "cookie-box":            (590, 205, 1050, 466),   # the cookie box and tray, one hint in (2026-12-21)
-    "circuit-trace":         (630, 180, 1010, 650),   # the green board, three hints in (2026-12-21)
+    "circuit-trace":         (630, 180, 1010, 650),   # the green board with net labels, two hints in (retaken 2026-12-21 from 7eed6f0)
     "hamster-tubes":         (416, 246, 784, 614),    # Level 1 after three hints; remake when the hamsters are redrawn (2026-12-21)
 }
 COLOR = {  # each game's tile colour in arcade/js/games.js
