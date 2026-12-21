@@ -219,6 +219,8 @@
     win: () => [523, 659, 784, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.11, 0.3, "triangle", 0.11)),
     lose: () => [392, 349, 311, 262].forEach((f, i) => tone(f, i * 0.18, 0.35, "sine", 0.1)),
   };
+  // the house soft tap for buttons that make no sound of their own (house-kit.js)
+  if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => { if (soundOn) sfx.tap(); });
   function drawSoundBtn() {
     els.sound.innerHTML = soundOn
       ? '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>'

@@ -18,7 +18,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="house-frame.css?v=1">
+  <link rel="stylesheet" href="house-frame.css?v=2">
+  <style>/* in a puzzle the back button sits there instead (the arcade is one tap further, on the puzzle list) */ .hf-l:has(#backBtn:not([hidden])) a[data-arcade] { display: none; }</style>
   <style>
     /* Four's Company: the four coloured squares at the plate's corner swap places every few seconds */
     .hf { --hf-title: #4a3f55; --hf-shadow: #e7dcea; }
@@ -34,7 +35,7 @@
   <div class="blobs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
   <header class="hf">
-      <div class="hf-side hf-l"><button class="icon-btn hf-btn" id="backBtn" aria-label="Back to all puzzles" hidden>
+      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="icon-btn hf-btn" id="backBtn" aria-label="Back to all puzzles" hidden>
       <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
     </button><button class="icon-btn hf-btn" id="helpBtn" aria-label="How to play">?</button></div>
       <h1 class="hf-plate" id="logo"><span class="hf-name">Four's Company</span><span class="hf-tag">a cozy word-grouping puzzle</span><span class="hf-orn" aria-hidden="true"><span class="logo-dots hf-dots"><b></b><b></b><b></b><b></b></span></span></h1>
@@ -103,7 +104,8 @@
 
   <div id="confetti" class="confetti" aria-hidden="true"></div>
 
-  <script src="house-icons.js?v=1"></script>
-  <script src="game.js?v=20261220hf"></script>
+  <script src="house-kit.js?v=2"></script>
+  <script src="house-icons.js?v=2"></script>
+  <script src="game.js?v=20261220tap"></script>
 </body>
 </html>
