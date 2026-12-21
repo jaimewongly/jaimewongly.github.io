@@ -19,6 +19,7 @@ window.THEME = (() => {
     bubble: "#fffaf3", stop: "#ff8f8f", wait: "#ffd45e", star: "#ffd45e",
     cars: ["#ff9f8f", "#8fc6f0", "#ffd45e", "#8fdc9a", "#c7a6f0", "#ffb8c8"],
     van: "#fff1e2", bus: "#ffad5c", truck: "#7fd3c8", truckTrim: "#ff9fb2",
+    cone: "#ff9f6b", coneBand: "#fffaf3", newLane: "#ffe27a",
   };
 
   // vehicle kinds: length and width on the road, how tall the body is, speed share, how often
@@ -84,6 +85,15 @@ window.THEME = (() => {
   }
 
   // a rushed vehicle: three short speed lines streaming out behind it
+  // a little traffic cone standing on the ground point (x, y), drawn upright for the three-quarter view
+  function cone(ctx, x, y, a = 1) {
+    ctx.save(); ctx.globalAlpha *= a;
+    oval(ctx, x, y, 8, 3.2, PAL.roadEdge);
+    ctx.beginPath(); ctx.moveTo(x - 6, y); ctx.lineTo(x - 1.6, y - 15); ctx.lineTo(x + 1.6, y - 15); ctx.lineTo(x + 6, y); ctx.closePath();
+    shape(ctx, PAL.cone, 1.8);
+    ctx.fillStyle = PAL.coneBand; ctx.fillRect(x - 3.6, y - 8.6, 7.2, 3);
+    ctx.restore();
+  }
   function whoosh(ctx, v, L, W, H, t) {
     ctx.save();
     ctx.strokeStyle = O; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.globalAlpha = 0.55;
@@ -260,5 +270,5 @@ window.THEME = (() => {
   const ornament = () => `<span class="orn-car">${carSvg}</span>`;
   const favicon = () => "data:image/svg+xml," + encodeURIComponent(carSvg);
 
-  return { NAME, TAGLINE, PAL, KINDS, colourFor, vehicle, bubble, bonk, star, scenery, ornament, favicon, rr, shape };
+  return { NAME, TAGLINE, PAL, KINDS, colourFor, vehicle, bubble, bonk, star, scenery, ornament, favicon, rr, shape, cone };
 })();

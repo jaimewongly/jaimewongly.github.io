@@ -4,7 +4,7 @@ A cozy traffic rush game: cars, vans, buses and the odd chunky monster truck com
 
 Play it here: https://jaimewongly.github.io/crossroads/
 
-- Two layouts, each with its own best score: **One crossing** (a single crossroads where more lanes open and the traffic gets faster and thicker) and **Busy town** (new roads and crossings open as you go).
+- Two layouts, each with its own best score: **One crossing** (a single crossroads where the coned-off lanes open up and the traffic gets faster and thicker) and **Busy town** (new roads and crossings open as you go).
 - A rushed vehicle never rear-ends the one ahead in its lane: it only speeds up while its lane is clear. Bumps only happen in crossings, from your timing.
 - Drivers left waiting too long lose patience and set off without looking, so you have to keep the traffic flowing.
 - Monster trucks are big, slow and heavy: they take a moment to stop.

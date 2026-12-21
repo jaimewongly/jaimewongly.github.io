@@ -176,8 +176,8 @@
     if (stage < L.stages.length && score >= L.stages[stage].score) {
       const g = L.stages[stage++], fresh = g.lane === 0;
       laneAge[g.road][g.lane] = 0;
-      ground = null; SND.road(); toast(fresh ? "A new road is open!" : "More lanes are open!");
-      setHint(fresh ? "New road! Keep an eye on every crossing." : "More lanes! Traffic is coming in thicker now.");
+      ground = null; SND.road(); toast(fresh ? "A new road is open!" : "A new lane is open!");
+      setHint(fresh ? "New road! Keep an eye on every crossing." : "The cones are gone: a new lane is open at the same crossing.");
       hud();
     }
     spawnIn -= dt;
@@ -311,6 +311,36 @@
       });
     });
   }
+  // lanes not open yet are coned off; when one opens it glows and the cones slide away
+  function drawLaneWork(c) {
+    L.roads.forEach((r, i) => {
+      if (!roadOpen(i)) return;
+      const hz = r.axis === "h", len = hz ? W : H, mid = len / 2;
+      const across = L.roads.filter((o, j) => o.axis !== r.axis && roadOpen(j));
+      const blocked = (u) => across.some((o) => Math.abs(u - roadPos(o)) < hw(o) + 26);
+      for (let k = 1; k < r.lanes; k++) {
+        const age = laneAge[i][k];
+        if (age >= 2.6) continue;
+        for (const dir of [1, -1]) {
+          const p = laneOf(r, dir, k);
+          if (age >= 0) {
+            const fade = 1 - Math.max(0, age - 1.8) / 0.8;
+            c.save(); c.globalAlpha = 0.8 * fade * (0.7 + 0.3 * Math.sin(age * 9));
+            c.fillStyle = T.PAL.newLane;
+            if (hz) c.fillRect(-20, p - 14, W + 40, 28); else c.fillRect(p - 14, -20, 28, H + 40);
+            c.restore();
+          }
+          if (age >= 1.2) continue;
+          const slide = age < 0 ? 0 : Math.pow(age / 1.2, 2) * len * 0.6, a = age < 0 ? 1 : 1 - age / 1.2;
+          for (let u = 30; u < len; u += 64) {
+            if (blocked(u)) continue;
+            const w = u + Math.sign(u - mid || 1) * slide;
+            if (hz) T.cone(c, w, p + 6, a); else T.cone(c, p, w + 6, a);
+          }
+        }
+      }
+    });
+  }
   function draw(t) {
     if (!ground) drawGround();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -318,6 +348,7 @@
     ctx.setTransform(dpr * view.s, 0, 0, dpr * view.s, dpr * view.ox, dpr * view.oy);
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
     drawRoads(ctx);
+    drawLaneWork(ctx);
     const order = cars.slice().sort((a, b) => foot(a)[3] - foot(b)[3]);
     for (const v of order) T.vehicle(ctx, v, t);
     for (const v of order) {
