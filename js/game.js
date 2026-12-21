@@ -615,6 +615,7 @@
   let lastFocus = null;
   function openSheet(id) {
     lastFocus = document.activeElement;
+    $("toast").classList.remove("show"); // a leftover toast would sit on top of the sheet
     $(id).hidden = false;
     const b = $(id).querySelector(".btn-main") || $(id).querySelector("button");
     if (b) setTimeout(() => b.focus({ preventScroll: true }), 30);
