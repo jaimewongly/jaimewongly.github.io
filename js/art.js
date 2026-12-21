@@ -197,11 +197,18 @@ window.Art = (() => {
     const band = (y0 = -1, h = 5) => `<path d="M-17,${y0 + h} L-17,${y0} C-6,${y0 - 2.6} 6,${y0 - 2.6} 17,${y0} L17,${y0 + h} C6,${y0 + h - 2.6} -6,${y0 + h - 2.6} -17,${y0 + h} Z" fill="${GOLD}" ${ln(SW2)}/>`;
     // round 9 mocks (2026-12-20): headwear that floats just above the suit, no pearls; the accent is the other suit colour
     // (lilac on the red suits, rose on the lilac ones) so nothing is red on red
-    if (set === 'd' || set === 'e' || set === 'f') {
+    if (set === 'd' || set === 'e' || set === 'f' || set === 'g' || set === 'h') {
       const red = suit === 'hearts' || suit === 'diamonds', acc = red ? '#8f8bbb' : '#f27f98', soft = red ? '#d9d6f0' : '#ffd3dc';
       const capBand = `<path d="M-18,3 C-8,-1 9,-1 19,2 L18.6,6 C9,2.6 -8,2.6 -17.6,7 Z" fill="${GOLD}" ${ln(1.3)}/>`;
       const cap = (fill) => `<path d="M-18,3 C-21,-8 -8,-15 3,-14 C14,-13 22,-6 19,2 C9,-1 -8,-1 -18,3 Z" fill="${fill}" ${ln()}/>` + shine('M-11,-8 C-6,-11 0,-12 5,-11.4');
       const flower = (x, y, r, c) => `<g transform="translate(${x} ${y})">${[0, 90, 180, 270].map((t) => `<ellipse cx="0" cy="${-r * 0.55}" rx="${r * 0.45}" ry="${r * 0.6}" fill="${CREAM}" ${ln(1)} transform="rotate(${t + 45})"/>`).join('')}<circle r="${r * 0.32}" fill="${c}" ${ln(0.9)}/></g>`;
+      // round 10 mocks: Storybook with a gold circlet for the Jack, a plainer little cousin of the Queen's tiara
+      if ((set === 'g' || set === 'h') && rank === 11) {
+        const band = `<path d="M-15,5 C-5,2 5,2 15,5 L15,0.6 C5,-2.4 -5,-2.4 -15,0.6 Z" fill="${GOLD}" ${ln(1.3)}/>`;
+        if (set === 'g') return band + `<path d="M-6,-0.6 C-6,-6 -3,-9.6 0,-10.6 C3,-9.6 6,-6 6,-0.6 C2,-1.6 -2,-1.6 -6,-0.6 Z" fill="${GOLD}" ${ln(1.2)}/>` + pip(suit, 0, -3.6, 5.6, acc, 0.9) + shine('M-11.5,1.6 L-8,0.6');
+        return band + `<path d="M-5.4,-0.8 L0,-8.4 L5.4,-0.8 C2,-1.6 -2,-1.6 -5.4,-0.8 Z" fill="${GOLD}" ${ln(1.2)}/>` + pip(suit, 0, -2.8, 4.8, acc, 0.9) + shine('M-12,1.6 L-8.6,0.8');
+      }
+      if (set === 'g' || set === 'h') set = 'd';
       if (set === 'd') {   // Storybook: the knave's feathered cap, a pointed tiara, a tall crown with the suit on top
         if (rank === 11) return `<g transform="rotate(-9)"><path d="M11,-8 C14,-19 23,-25 31,-23 C29,-15 22,-9 14,-4 Z" fill="${CREAM}" ${ln(1.3)}/><path d="M13,-6 C18,-14 23,-19 29,-21.5" fill="none" stroke="${O}" stroke-width="1.2" stroke-linecap="round"/>` + cap(soft) + capBand + `</g>`;
         if (rank === 12) return `<path d="M-15,4 C-15,-1 -13,-4 -11,-7 C-9,-3 -6,-2 -4,-4 C-3,-9 -1,-13 0,-15 C1,-13 3,-9 4,-4 C6,-2 9,-3 11,-7 C13,-4 15,-1 15,4 C5,1 -5,1 -15,4 Z" fill="${GOLD}" ${ln(1.4)}/>` +
@@ -265,7 +272,7 @@ window.Art = (() => {
     const T = (!deck.four && deck.tune) || {}, jewel = colour === '#4a4370' || (T.colours && colour === T.colours.spades) ? (T.jewel || '#ff9fb4') : colour;
     let hatSvg = deck.hats ? buddyHat(card.rank, jewel, deck.hats, card.suit) : card.rank === 11 ? buddyHat(11, jewel, 'c', card.suit) : hat(card.rank, jewel, 0);
     if (T.gold) hatSvg = hatSvg.split(GOLD).join(T.gold).split(GOLD2).join(T.gold2 || T.gold);
-    const fl = deck.hats && 'def'.includes(deck.hats) ? { spades: 6, hearts: 11, clubs: 9, diamonds: 7 }[card.suit] : 0;   // round 9: the new headwear floats a little above the suit
+    const fl = deck.hats && 'defgh'.includes(deck.hats) ? { spades: 6, hearts: 11, clubs: 9, diamonds: 7 }[card.suit] : 0;   // round 9: the new headwear floats a little above the suit
     const spark = (x, y, r) => `<path d="M${x},${y - r} Q${x + r * .2},${y - r * .2} ${x + r},${y} Q${x + r * .2},${y + r * .2} ${x},${y + r} Q${x - r * .2},${y + r * .2} ${x - r},${y} Q${x - r * .2},${y - r * .2} ${x},${y - r} Z" fill="#fff" stroke="${O}" stroke-width="0.9" stroke-linejoin="round"/>`;
     return `<ellipse cx="50" cy="88" rx="44" ry="48" fill="${tint}"/>${ring}` +
       pip(card.suit, 50, 92, 50, colour, 2.2, true) +
@@ -721,7 +728,7 @@ window.Art = (() => {
   const DECKS = {
     // Jaime's pick (2026-12-20): the suit itself is the court card; Jacks wear the plain band, Queens and Kings the round 1 tiara and crown
     // Jaime's round 8 pick (2026-12-20): spades and clubs in Lacey's own lilac, rose hearts, pink gems
-    buddies: { name: 'Suit Buddies', courtStyle: 'buddy', court: ['bunny', 'kitty', 'bear'], back: 'petalGarland', colours: COLOURS.classic, four: false, tune: BUDDY_TUNES[5] },
+    buddies: { name: 'Suit Buddies', courtStyle: 'buddy', court: ['bunny', 'kitty', 'bear'], back: 'petalGarland', colours: COLOURS.classic, four: false, tune: BUDDY_TUNES[5], hats: 'h' },   // hats 'h' (Jaime, round 10): Storybook Queen and King, a gold circlet Jack, all floating
     meadow: { name: 'Meadow Friends', court: ['bunny', 'kitty', 'bear'], back: 'web', colours: COLOURS.classic, four: false },
     garden: { name: 'Bug Garden', court: ['bee', 'ladybird', 'spider'], back: 'web', colours: COLOURS.classic, four: false },
     pets: { name: 'Royal Pets', court: ['puppy', 'kitten', 'lion'], back: 'stars', colours: COLOURS.classic, four: false },
