@@ -442,6 +442,13 @@
     setHint("Every customer is happy. Lovely baking!");
     setTimeout(() => $("next-btn").focus({ preventScroll: true }), 300);
   }
+  // the win pop-up sits centred over the board, wherever the board is on this screen
+  function centreRibbon() {
+    const r = $("board-wrap").getBoundingClientRect(), rb = $("ribbon").style;
+    rb.setProperty("--rx", (r.left + r.width / 2) + "px"); rb.setProperty("--ry", (r.top + r.height / 2) + "px");
+  }
+  window.addEventListener("resize", centreRibbon);
+  new MutationObserver(centreRibbon).observe($("ribbon"), { attributes: true, attributeFilter: ["class"] });
   function hideRibbon() { $("ribbon").classList.remove("show"); $("back-btn").classList.remove("show"); $("mascot").classList.remove("cheer"); }
   function next() {
     hideRibbon();
