@@ -47,7 +47,7 @@ window.ART = (() => {
   }
   // the tube part of a tile, in its own group so it can turn while a house on top stays upright
   function tubes(mask, lit, px) {
-    const w = sw(2, px), p = arms(mask).join(" ");
+    const w = sw(1.5, px), p = arms(mask).join(" ");
     const tc = lit ? C.tubeLit : C.tube, rc = lit ? C.ringLit : C.ring;
     return `<g class="tb">` +
       `<path d="${p}" fill="none" stroke="${O}" stroke-width="${f(W + 2 * w)}" stroke-linecap="round" stroke-linejoin="round"/>` +
@@ -57,7 +57,7 @@ window.ART = (() => {
 
   // a little hamster house; the hamster in the doorway naps until its tube is joined to the bowl
   function house(colour, awake, px) {
-    const w = sw(2, px), wf = sw(1.5, px);
+    const w = sw(1.5, px), wf = sw(1.2, px);
     const eyes = awake
       ? `<circle cx="18.1" cy="27.4" r="0.95" fill="${O}"/><circle cx="21.9" cy="27.4" r="0.95" fill="${O}"/>`
       : `<path d="M17.2 27.5q.9 .9 1.8 0M21 27.5q.9 .9 1.8 0" fill="none" stroke="${O}" stroke-width="${wf}" stroke-linecap="round"/>`;
@@ -79,13 +79,12 @@ window.ART = (() => {
 
   // the snack bowl, heaped with seeds
   function bowl(px) {
-    const w = sw(2, px), wf = sw(1.4, px);
+    const w = sw(1.5, px), wf = sw(1.2, px);
     return `<g class="bw">` +
       `<path d="M11 21.5c1.5-6.5 16.5-6.5 18 0z" fill="${C.seeds}" stroke="${O}" stroke-width="${w}" stroke-linejoin="round"/>` +
       `<g fill="${C.seed}"><ellipse cx="16" cy="18.6" rx="1.5" ry=".8" transform="rotate(-25 16 18.6)"/><ellipse cx="21" cy="17.2" rx="1.5" ry=".8" transform="rotate(15 21 17.2)"/><ellipse cx="24.6" cy="19.6" rx="1.5" ry=".8" transform="rotate(35 24.6 19.6)"/><ellipse cx="19" cy="20.4" rx="1.4" ry=".75"/></g>` +
       `<path d="M8 22h24c0 6.5-5 10-12 10S8 28.5 8 22z" fill="${C.bowl}" stroke="${O}" stroke-width="${w}" stroke-linejoin="round"/>` +
       `<rect x="7" y="20.4" width="26" height="3.6" rx="1.8" fill="${C.bowlRim}" stroke="${O}" stroke-width="${wf}"/>` +
-      `<path d="M16.5 27.6q1.2 1.1 2.4 0M21.1 27.6q1.2 1.1 2.4 0" fill="none" stroke="${O}" stroke-width="${wf}" stroke-linecap="round"/>` +
       `</g>`;
   }
 
