@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e3f3f8">
+  <title>Balance · a block balancing game</title>
+  <meta name="description" content="Balance: a cozy physics game. Stack plain wooden blocks on a stone in the water, and keep them all out of the water until the count ends.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Balance · a block balancing game">
+  <meta property="og:description" content="Stack plain wooden blocks on a stone in the water, and keep them all dry until the count ends.">
+  <meta property="og:url" content="https://jaimewongly.github.io/balance/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/house-frame.css?v=20261221">
+  <style>
+    /* Balance: warm wood title; two blocks rock gently on a pebble at the plate's corner */
+    .hf { --hf-title: #b9763c; --hf-shadow: #e3cdb4; }
+    .hf .hf-orn { left: -18px; top: -18px; width: 36px; height: 36px; }
+    .hf .hf-orn .m-top { animation: hf-rock 3.4s ease-in-out infinite; transform-box: view-box; transform-origin: 20px 30px; }
+    @keyframes hf-rock { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+  </style>
+  <link rel="stylesheet" href="css/style.css?v=20261221a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cellipse cx='20' cy='34' rx='9' ry='4.4' fill='%23d9d0c6' stroke='%237a4e32' stroke-width='2'/%3E%3Crect x='5' y='24' width='30' height='6' rx='1.6' fill='%23f2c88e' stroke='%237a4e32' stroke-width='2'/%3E%3Crect x='14' y='13' width='12' height='11' rx='1.6' fill='%23eab878' stroke='%237a4e32' stroke-width='2'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div id="app">
+    <header class="hf">
+      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="help-btn" aria-label="How to play">?</button></div>
+      <h1 class="hf-plate"><span class="hf-name" id="game-name">Balance</span><span class="hf-tag" id="game-tag">a block balancing game</span><span class="hf-orn" aria-hidden="true" id="mascot"></span></h1>
+      <div class="hf-side hf-r"><button class="hf-btn" id="settings-btn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
+    </header>
+
+    <div class="status">
+      <button class="pill pick" id="level-pill" aria-label="Pick a level"><i data-hi="levels"></i><b id="level-num">Level 1</b><span id="level-name">First blocks</span></button>
+      <div class="pill" title="Splashes"><span class="lbl">Splashes</span><b id="splashes">0</b></div>
+    </div>
+
+    <main class="stage" id="stage">
+      <canvas id="world" aria-label="The stone in the water, with your blocks"></canvas>
+      <div class="count" id="count" aria-live="polite"></div>
+    </main>
+
+    <div class="tray" id="tray" aria-label="Blocks to place"></div>
+    <div class="controls">
+      <button class="btn round" id="rot-l" aria-label="Turn left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5H4v4M4.6 8.6A8 8 0 1 1 5 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="btn round" id="rot-r" aria-label="Turn right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h4v4M19.4 8.6A8 8 0 1 0 19 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="btn" id="retry-btn">Retry</button>
+      <button class="btn" id="levels-btn"><i data-hi="levels"></i> Levels</button>
+      <button class="btn" id="twists-btn"><i data-hi="sparkle"></i> Twists</button>
+    </div>
+    <p class="hint" id="hint"></p>
+  </div>
+
+  <div class="ribbon" id="ribbon" aria-live="polite">
+    <div class="r-art" id="r-art" aria-hidden="true"></div>
+    <div class="r-text">
+      <div class="r-title">Balanced!</div>
+      <div class="r-sub" id="r-sub"></div>
+    </div>
+    <div class="r-btns">
+      <button class="btn" id="admire-btn">Admire it</button>
+      <button class="btn primary" id="next-btn">Next level</button>
+    </div>
+  </div>
+  <button class="btn primary mini-next" id="back-btn">Next level</button>
+
+  <dialog id="help" class="sheet">
+    <h2>How to play</h2>
+    <ul class="rules">
+      <li><span class="num">1</span><span><b>Drag</b> each wooden block from the tray onto the stone.</span></li>
+      <li><span class="num">2</span><span><b>Turn</b> a block with the arrow buttons, or twist it with two fingers while you hold it. You can pick placed blocks up again.</span></li>
+      <li><span class="num">3</span><span>When every block is out of the tray, a short <b>count</b> starts. If nothing falls in the water before it ends, you've done it.</span></li>
+    </ul>
+    <p>A block that splashes into the water floats back to the tray, so you can always try again.</p>
+    <p class="small-print">On a computer: drag with the mouse, turn with the mouse wheel or the <kbd>Q</kbd> and <kbd>E</kbd> keys.</p>
+    <form method="dialog"><button class="btn primary">Let's stack</button></form>
+  </dialog>
+
+  <dialog id="levels" class="sheet wide">
+    <h2 id="levels-title">Levels</h2>
+    <div class="pm-modes" id="lv-modes" role="radiogroup" aria-label="Which levels?"></div>
+    <div class="lv-grid" id="lv-grid"></div>
+    <form method="dialog"><button class="btn">Close</button></form>
+  </dialog>
+
+  <dialog id="settings" class="sheet">
+    <h2>Settings</h2>
+    <label class="toggle"><input type="checkbox" id="opt-sound"> <span>Sound<small>Soft knocks, splashes and a little tune when you win.</small></span></label>
+    <form method="dialog"><button class="btn primary">Done</button></form>
+  </dialog>
+
+  <script src="js/house-kit.js?v=20261221"></script>
+  <script src="js/house-icons.js?v=20261221"></script>
+  <script src="js/vendor/matter.min.js?v=0.20.0"></script>
+  <script src="js/art.js?v=20261221a"></script>
+  <script src="js/levels.js?v=20261221a"></script>
+  <script src="js/sound.js?v=20261221a"></script>
+  <script src="js/game.js?v=20261221a"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+// Soft little sounds made with the Web Audio API (no sound files).
+// Follows the shared loudness standard (volume-standard.md): one master volume, a gentle
+// compressor, then a safety limiter for the peaks.
+window.SND = (() => {
+  "use strict";
+  let ctx = null, master = null, on = true;
+  const VOLUME = 0.0988;
+
+  function ensure() {
+    if (!on) return null;
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 4800;
+      master = ctx.createGain(); master.gain.value = VOLUME;
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -30; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.2;
+      const lim = ctx.createDynamicsCompressor();
+      lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.1;
+      master.connect(lp); lp.connect(comp).connect(lim).connect(ctx.destination);
+    }
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    return ctx;
+  }
+
+  // one soft note: a sine with a quick rise and a gentle fall
+  function note(freq, at = 0, len = 0.22, vol = 1, type = "sine") {
+    const c = ensure(); if (!c) return;
+    const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(g).connect(master); o.start(t); o.stop(t + len + 0.02);
+  }
+
+  // a short burst of soft noise, for wooden knocks and splashes
+  function noise(at, len, vol, freq, q = 1, type = "bandpass") {
+    const c = ensure(); if (!c) return;
+    const t = c.currentTime + at, n = Math.ceil(c.sampleRate * len), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = buf; f.type = type; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    src.connect(f).connect(g).connect(master); src.start(t); src.stop(t + len + 0.02);
+  }
+  return {
+    set(v) { on = !!v; if (!on && ctx) ctx.suspend().catch(() => {}); if (on && ctx) ctx.resume().catch(() => {}); },
+    unlock() { ensure(); },
+    pick() { note(523, 0, 0.1, 0.4, "triangle"); },
+    knock(v = 1) { note(196, 0, 0.12, 0.7 * v, "triangle"); noise(0, 0.06, 0.5 * v, 900, 2); },
+    turn() { note(740, 0, 0.05, 0.25); },
+    splash() { noise(0, 0.45, 0.8, 700, 0.6, "lowpass"); note(330, 0.02, 0.25, 0.3); note(262, 0.12, 0.3, 0.25); },
+    tick() { note(880, 0, 0.08, 0.35); },
+    poof() { noise(0, 0.25, 0.4, 2400, 1.2); },
+    tap() { note(660, 0, 0.06, 0.3); },
+    win() { [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.11, 0.35, 0.7, "triangle")); note(1319, 0.48, 0.5, 0.4); }
+  };
+})();

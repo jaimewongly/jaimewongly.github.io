@@ -1,0 +1,375 @@
+// Balance: drag wooden blocks onto a stone over the water. Matter.js does the physics; we draw everything.
+(() => {
+  "use strict";
+  const { Engine, Bodies, Body, Composite, Query } = Matter;
+  const ART = window.ART, LV = window.LEVELS, HI = window.HOUSE_ICONS;
+  const W = LV.W, H = LV.H, WATER = LV.WATER;
+  const COUNT_MS = 3000, STEP = Math.PI / 12;               // count length; one press of a turn button is 15 degrees
+  const KEY = "balance:v1";
+  const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = id => document.getElementById(id);
+  document.title = `${ART.NAME} · ${ART.TAG}`;
+  $("game-name").textContent = ART.NAME; $("game-tag").textContent = ART.TAG;
+
+  // ---------- saved progress ----------
+  const blank = () => ({ cur: { set: "base", i: 0 }, done: {}, splashes: {}, sound: true, seenHelp: false });
+  let S;
+  try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = blank(); }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode: play on without saving */ } };
+  SND.set(S.sound);
+  ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => SND.unlock(), { once: true, capture: true }));
+  const levelId = (set, i) => set === "base" ? "b" + i : "t-" + LV.twists[i].id;
+  const unlocked = i => i === 0 || S.done[levelId("base", i - 1)] || S.done[levelId("base", i)];
+
+  // ---------- the world ----------
+  const engine = Engine.create({ positionIterations: 10, velocityIterations: 8 });
+  let level, setName, li, blocks = [], stones = [], held = null, selected = -1, phase = "play", countStart = 0, splashes = 0, ripples = [], poofs = [];
+
+  // A block: { k, spec, look, angle (tray turn), state: tray|held|world|gone, body, placedAt }
+  function makeBody(b, x, y, ang) {
+    const s = ART.SHAPES[b.k];
+    const opts = { friction: b.spec.ice ? 0.02 : 0.9, frictionStatic: b.spec.ice ? 0.04 : 1.2, restitution: 0.02, density: 0.0015, slop: 0.03 };
+    let body;
+    if (s.plus) body = Body.create(Object.assign({ parts: [Bodies.rectangle(x, y, s.arm, s.thick), Bodies.rectangle(x, y, s.thick, s.arm)] }, opts));
+    else if (s.half) body = Bodies.fromVertices(x, y, [ART.outline(b.k).map(([px, py]) => ({ x: px, y: py }))], opts);
+    else if (s.r) body = Bodies.circle(x, y, s.r, opts, 32);
+    else body = Bodies.rectangle(x, y, s.w, s.h, opts);
+    Body.setPosition(body, { x, y });
+    Body.setAngle(body, ang);
+    return body;
+  }
+
+  function loadLevel(set, i) {
+    setName = set; li = i;
+    level = set === "base" ? LV.base[i] : LV.twists[i];
+    S.cur = { set, i }; save();
+    Composite.clear(engine.world, false);
+    engine.gravity.y = level.gravity;
+    stones = level.platform.map(p => {
+      const body = p.pts ? Bodies.fromVertices(0, 0, [p.pts.map(([x, y]) => ({ x, y }))], { isStatic: true })
+        : Bodies.rectangle(p.x, p.y, p.w, p.h, { isStatic: true });
+      if (p.pts) { // fromVertices centres the shape on its middle: move it back where the level put it
+        const minX = Math.min(...p.pts.map(q => q[0])), minY = Math.min(...p.pts.map(q => q[1]));
+        Body.setPosition(body, { x: body.position.x + (minX - body.bounds.min.x), y: body.position.y + (minY - body.bounds.min.y) });
+      }
+      body.friction = 0.9; body.frictionStatic = 1.2;
+      return body;
+    });
+    Composite.add(engine.world, stones);
+    blocks = level.blocks.map((spec, j) => ({ k: spec.k, spec, look: ART.blockLook(spec, j), angle: 0, state: "tray", body: null, placedAt: 0 }));
+    held = null; selected = 0; phase = "play"; splashes = 0; ripples = []; poofs = [];
+    hideRibbon(); stopCount();
+    renderTray(); renderStatus();
+    setHint(level.tip);
+  }
+
+  // ---------- fitting the world into the stage ----------
+  const cv = $("world"), ctx = cv.getContext("2d");
+  let scale = 1, ox = 0, oy = 0, dpr = 1;
+  function fit() {
+    const r = cv.getBoundingClientRect();
+    dpr = Math.min(2.5, window.devicePixelRatio || 1);
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    // show the play area from a little above the stones' tops down into the water
+    const viewTop = level && level.gravity < 0 ? -40 : 180, viewBot = level && level.gravity < 0 ? 620 : 740;
+    scale = Math.min(r.width / (W + 20), r.height / (viewBot - viewTop));
+    ox = (r.width - W * scale) / 2;
+    oy = (r.height - (viewBot - viewTop) * scale) / 2 - viewTop * scale;
+    if (level && level.gravity > 0) oy = Math.max(oy, r.height - (WATER + 90) * scale);   // keep the waterline low on tall screens
+  }
+  window.addEventListener("resize", fit);
+  const toWorld = (cx, cy) => { const r = cv.getBoundingClientRect(); return { x: (cx - r.left - ox) / scale, y: (cy - r.top - oy) / scale }; };
+
+  // ---------- the tray ----------
+  function renderTray() {
+    const t = $("tray");
+    const waiting = blocks.map((b, j) => [b, j]).filter(([b]) => b.state === "tray" || b.state === "held");
+    if (!waiting.length) { t.innerHTML = `<div class="empty">All placed. Hold steady…</div>`; return; }
+    t.classList.toggle("many", waiting.length > 5);
+    t.innerHTML = waiting.map(([b, j]) => `<button class="tb${j === selected ? " sel" : ""}${b.state === "held" ? " out" : ""}" data-j="${j}" aria-label="${b.k} block${b.spec.ice ? ", ice" : ""}${b.spec.vanish ? ", vanishes" : ""}">${ART.blockSVG(b.k, b.angle, b.look)}</button>`).join("");
+  }
+  function renderStatus() {
+    $("level-num").textContent = setName === "base" ? `Level ${li + 1}` : "Twist";
+    $("level-name").textContent = level.name;
+    $("splashes").textContent = splashes;
+  }
+
+  // ---------- holding and dropping ----------
+  let drag = null;           // { j, id, dx, dy, startX, startY, moved, fromTray }
+  const pointers = new Map(); let twist = null;
+  function grabFromTray(j, e) {
+    const b = blocks[j];
+    selected = j;
+    drag = { j, id: e.pointerId, startX: e.clientX, startY: e.clientY, moved: false, fromTray: true, dx: 0, dy: 0, touch: e.pointerType === "touch" };
+    renderTray();
+  }
+  function startHold(j, p) {
+    const b = blocks[j];
+    if (!b.body) b.body = makeBody(b, p.x, p.y, b.angle);
+    if (b.state === "world") Composite.remove(engine.world, b.body);
+    b.state = "held"; held = b; selected = j;
+    Body.setVelocity(b.body, { x: 0, y: 0 }); Body.setAngularVelocity(b.body, 0);
+    stopCount();
+    SND.pick();
+    renderTray();
+  }
+  function moveHeld(p) {
+    if (!held) return;
+    Body.setPosition(held.body, { x: Math.max(-20, Math.min(W + 20, p.x)), y: Math.max(-120, Math.min(WATER - 10, p.y)) });
+  }
+  function overlaps(body) { return Query.collides(body, Composite.allBodies(engine.world)).length > 0; }
+  function drop(backToTray) {
+    const b = held; if (!b) return;
+    held = null;
+    if (backToTray) { b.state = "tray"; b.angle = b.body.angle; b.body = null; SND.turn(); renderTray(); checkAll(); return; }
+    // never drop a block inside another: lift it (against gravity) until it's clear
+    const up = level.gravity > 0 ? -1 : 1;
+    for (let k = 0; k < 300 && overlaps(b.body); k++) Body.setPosition(b.body, { x: b.body.position.x, y: b.body.position.y + up * 2 });
+    Body.setVelocity(b.body, { x: 0, y: 0 }); Body.setAngularVelocity(b.body, 0);
+    Composite.add(engine.world, b.body);
+    b.state = "world"; b.placedAt = performance.now();
+    SND.knock(0.6);
+    selected = blocks.findIndex(x => x.state === "tray");
+    renderTray();
+    checkAll();
+  }
+  function turn(dir) {
+    if (phase === "won") return;
+    if (held) { Body.setAngle(held.body, held.body.angle + dir * STEP); SND.turn(); return; }
+    const b = blocks[selected];
+    if (b && b.state === "tray") { b.angle += dir * STEP; SND.turn(); renderTray(); }
+    else setHint("Pick a block in the tray first, or turn one while you hold it.", true);
+  }
+
+  $("tray").addEventListener("pointerdown", e => {
+    const t = e.target.closest(".tb"); if (!t || phase === "won") return;
+    e.preventDefault();
+    grabFromTray(+t.dataset.j, e);
+  });
+  cv.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (held && pointers.size === 2) {                 // a second finger: twist the held block
+      const [a, c] = [...pointers.values()];
+      twist = { base: held.body.angle, a0: Math.atan2(c.y - a.y, c.x - a.x) };
+      return;
+    }
+    if (phase === "won" || drag) return;
+    const p = toWorld(e.clientX, e.clientY);
+    const hit = Query.point(blocks.filter(b => b.state === "world").map(b => b.body), p)[0];
+    if (!hit) return;
+    const j = blocks.findIndex(b => b.body === hit);
+    drag = { j, id: e.pointerId, moved: true, fromTray: false, dx: hit.position.x - p.x, dy: hit.position.y - p.y };
+    try { cv.setPointerCapture(e.pointerId); } catch { /* fine */ }
+    startHold(j, p);
+  });
+  window.addEventListener("pointermove", e => {
+    if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (twist && held && pointers.size >= 2) {
+      const [a, c] = [...pointers.values()];
+      Body.setAngle(held.body, twist.base + Math.atan2(c.y - a.y, c.x - a.x) - twist.a0);
+    }
+    if (!drag || e.pointerId !== drag.id) return;
+    if (drag.fromTray && !drag.moved) {
+      if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < 8) return;
+      drag.moved = true;
+      if (drag.touch) drag.dy = -70 / scale;   // on a phone the block rides a little above the finger, so it can be seen
+      const p = toWorld(e.clientX, e.clientY);
+      startHold(drag.j, { x: p.x, y: p.y + drag.dy });
+    }
+    const p = toWorld(e.clientX, e.clientY);
+    moveHeld({ x: p.x + drag.dx, y: p.y + drag.dy });
+  });
+  function endPointer(e) {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) twist = null;
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null;
+    if (d.fromTray && !d.moved) { SND.tap(); renderTray(); return; }   // just a tap: pick this block to turn
+    // let go over the tray (or below the scene): it goes back to the tray
+    const r = cv.getBoundingClientRect();
+    drop(e.clientY > r.bottom || e.type === "pointercancel");
+  }
+  window.addEventListener("pointerup", endPointer);
+  window.addEventListener("pointercancel", endPointer);
+  cv.addEventListener("wheel", e => { e.preventDefault(); turn(e.deltaY > 0 ? 1 : -1); }, { passive: false });
+  cv.addEventListener("contextmenu", e => e.preventDefault());
+  $("rot-l").addEventListener("click", () => turn(-1));
+  $("rot-r").addEventListener("click", () => turn(1));
+  // the turn buttons work while a finger holds a block: don't let them steal that touch
+  ["rot-l", "rot-r"].forEach(id => $(id).addEventListener("pointerdown", e => e.stopPropagation()));
+  document.addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("dialog")) return;
+    if (e.key === "q" || e.key === "Q") turn(-1);
+    else if (e.key === "e" || e.key === "E") turn(1);
+  });
+
+  // ---------- the count, splashes and the win ----------
+  function checkAll() {
+    if (phase !== "play") return;
+    const ready = !held && blocks.every(b => b.state === "world" || b.state === "gone");
+    if (ready && !countStart) { countStart = performance.now(); lastShown = 0; setHint("Hold steady…"); }
+    if (!ready) stopCount();
+  }
+  let lastShown = 0;
+  function stopCount() { countStart = 0; $("count").className = "count"; }
+  function lost(body) {
+    const p = body.position;
+    if (level.gravity < 0) return p.y < -140 || p.x < -260 || p.x > W + 260 || p.y > WATER + 20;
+    return p.y > WATER + 18 || p.x < -260 || p.x > W + 260;
+  }
+  function step(now) {
+    if (phase === "won") return;
+    for (const b of blocks) {
+      if (b.state !== "world") continue;
+      if (b.spec.vanish && now - b.placedAt > b.spec.vanish) {
+        Composite.remove(engine.world, b.body); b.state = "gone"; poofs.push({ x: b.body.position.x, y: b.body.position.y, t: now }); SND.poof(); checkAll();
+        continue;
+      }
+      if (lost(b.body)) {
+        Composite.remove(engine.world, b.body);
+        ripples.push({ x: b.body.position.x, t: now });
+        b.state = "tray"; b.angle = 0; b.body = null;
+        splashes++; S.splashes[levelId(setName, li)] = (S.splashes[levelId(setName, li)] || 0) + 1; save();
+        SND.splash(); renderTray(); renderStatus();
+        setHint(level.gravity < 0 ? "Whoosh! That one floated away and came back to your tray." : "Splash! That one floated back to your tray. Try again.", true);
+        stopCount(); checkAll();
+      }
+    }
+    if (countStart) {
+      const left = COUNT_MS - (now - countStart), n = Math.max(1, Math.ceil(left / 1000));
+      if (n !== lastShown) { lastShown = n; const c = $("count"); c.textContent = n; c.className = "count on"; void c.offsetWidth; c.classList.add("go"); SND.tick(); }
+      if (left <= 0) win();
+    }
+  }
+
+  function win() {
+    phase = "won"; stopCount();
+    const id = levelId(setName, li), first = !S.done[id];
+    S.done[id] = true; save();
+    SND.win();
+    $("mascot").classList.add("cheer");
+    if (!reduced()) shavings();
+    setTimeout(() => {
+      $("r-art").innerHTML = ART.mascot();
+      $("r-sub").innerHTML = `${setName === "base" ? `Level ${li + 1}` : "Twist"} · ${level.name}${splashes ? ` · ${splashes} ${splashes === 1 ? "splash" : "splashes"}` : " · no splashes"}${first ? "<br>New level done!" : ""}`;
+      const last = setName === "base" && li === LV.base.length - 1;
+      $("next-btn").textContent = setName === "twists" || last ? "Pick a level" : "Next level";
+      $("back-btn").textContent = $("next-btn").textContent;
+      $("ribbon").classList.add("show");
+      setHint("Everything stayed dry. Lovely balancing!");
+    }, reduced() ? 100 : 700);
+  }
+  function shavings() {
+    const box = document.createElement("div"); box.className = "shavings";
+    const cols = ["#f2c88e", "#eab878", "#f6d7a4", "#ffb0c0", "#b9e4ef", "#cfe9d9"];
+    for (let s = 0; s < 40; s++) {
+      const i = document.createElement("i");
+      i.style.left = Math.random() * 100 + "%"; i.style.background = cols[s % cols.length];
+      i.style.animationDuration = 1.6 + Math.random() * 1.4 + "s"; i.style.animationDelay = Math.random() * 0.6 + "s";
+      i.style.setProperty("--spin", (Math.random() * 720 - 360) + "deg");
+      box.appendChild(i);
+    }
+    document.body.appendChild(box); setTimeout(() => box.remove(), 3800);
+  }
+  function hideRibbon() { $("ribbon").classList.remove("show"); $("back-btn").classList.remove("show"); $("mascot").classList.remove("cheer"); }
+  function next() {
+    hideRibbon();
+    if (setName === "base" && li < LV.base.length - 1) loadLevel("base", li + 1); else openLevels();
+  }
+
+  // ---------- drawing ----------
+  function draw(now) {
+    const r = cv.getBoundingClientRect();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, r.width, r.height);
+    ctx.translate(ox, oy); ctx.scale(scale, scale);
+    const x0 = -ox / scale, x1 = (r.width - ox) / scale;
+    const t = reduced() ? 0 : now;
+    ART.drawScene(ctx, x0, x1, H, WATER, t, false);
+    level.platform.forEach(p => ART.drawStone(ctx, p));
+    for (const b of blocks) if (b.state === "world") {
+      let alpha = 1;
+      if (b.spec.vanish) { const left = b.spec.vanish - (now - b.placedAt); if (left < 1500) alpha = 0.35 + 0.65 * Math.abs(Math.sin(left / 120)); }
+      ART.drawBlock(ctx, b.k, b.body.position.x, b.body.position.y, b.body.angle, b.look, alpha);
+    }
+    ART.drawScene(ctx, x0, x1, H, WATER, t, true);
+    // ripples where a block splashed, little puffs where one vanished
+    ripples = ripples.filter(rp => now - rp.t < 900);
+    for (const rp of ripples) { const k = (now - rp.t) / 900; ctx.strokeStyle = ART.O; ctx.globalAlpha = 1 - k; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(rp.x, WATER + 4, 20 + k * 60, 5 + k * 8, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; }
+    poofs = poofs.filter(pf => now - pf.t < 600);
+    for (const pf of poofs) { const k = (now - pf.t) / 600; ctx.fillStyle = "#fff"; ctx.globalAlpha = 1 - k; for (let a = 0; a < 6; a++) { ctx.beginPath(); ctx.arc(pf.x + Math.cos(a) * 30 * k, pf.y + Math.sin(a) * 30 * k, 10 * (1 - k) + 3, 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = 1; }
+    if (held) {
+      // a soft guide straight down (or up) so it's easy to see where the block will land
+      const g = level.gravity > 0 ? 1 : -1, p = held.body.position;
+      ctx.strokeStyle = ART.O; ctx.globalAlpha = 0.25; ctx.lineWidth = 2; ctx.setLineDash([6, 8]);
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x, g > 0 ? WATER : -200); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+      ART.drawBlock(ctx, held.k, p.x, p.y, held.body.angle, held.look, overlaps(held.body) ? 0.6 : 0.92);
+    }
+  }
+
+  let last = performance.now(), acc = 0;
+  function frame(now) {
+    acc += Math.min(100, now - last); last = now;
+    while (acc >= 1000 / 60) { Engine.update(engine, 1000 / 60); acc -= 1000 / 60; }
+    step(now);
+    draw(now);
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- hint line ----------
+  let tipTimer = 0;
+  function setHint(t, kind) {
+    const h = $("hint"); h.textContent = t; h.classList.toggle("kind", !!kind);
+    clearTimeout(tipTimer);
+    if (kind) tipTimer = setTimeout(() => { if (phase === "play" && !countStart) setHint(level.tip); }, 5000);
+  }
+
+  // ---------- level picker ----------
+  let pickerSet = "base";
+  function openLevels(set) {
+    pickerSet = set || (setName === "twists" ? "twists" : "base");
+    renderLevels(); $("levels").showModal();
+  }
+  function renderLevels() {
+    const doneCount = LV.base.filter((_, i) => S.done[levelId("base", i)]).length;
+    $("lv-modes").innerHTML = [["base", HI.svg("levels") + "Levels", `${doneCount} of ${LV.base.length} done`], ["twists", HI.svg("sparkle") + "Twists", "Try something new"]]
+      .map(([m, t, d]) => `<button class="pm-card${m === pickerSet ? " on" : ""}" role="radio" aria-checked="${m === pickerSet}" data-m="${m}"><span class="nm">${t}</span><span class="ds">${d}</span></button>`).join("");
+    const g = $("lv-grid");
+    g.classList.toggle("list", pickerSet === "twists");
+    if (pickerSet === "base") g.innerHTML = LV.base.map((l, i) => {
+      const ok = unlocked(i), done = S.done[levelId("base", i)], cur = setName === "base" && li === i;
+      return `<button class="lv${done ? " done" : ""}${cur ? " cur" : ""}" data-set="base" data-i="${i}" ${ok ? "" : "disabled"} aria-label="Level ${i + 1}, ${l.name}${done ? ", done" : ok ? "" : ", locked"}">${ok ? i + 1 : HI.svg("lock")}${done ? `<span class="tick">${HI.svg("check")}</span>` : ""}</button>`;
+    }).join("");
+    else g.innerHTML = LV.twists.map((l, i) => `<button class="lv tw${S.done[levelId("twists", i)] ? " done" : ""}" data-set="twists" data-i="${i}">${l.name}${S.done[levelId("twists", i)] ? ` ${HI.svg("check")}` : ""}<small>${l.twist}</small></button>`).join("");
+  }
+  $("lv-modes").addEventListener("click", e => { const t = e.target.closest("[data-m]"); if (t) { pickerSet = t.dataset.m; renderLevels(); } });
+  $("lv-grid").addEventListener("click", e => { const t = e.target.closest("[data-i]"); if (!t || t.disabled) return; $("levels").close(); loadLevel(t.dataset.set, +t.dataset.i); fit(); });
+
+  // ---------- buttons ----------
+  $("retry-btn").addEventListener("click", () => { loadLevel(setName, li); fit(); });
+  $("levels-btn").addEventListener("click", () => openLevels("base"));
+  $("twists-btn").addEventListener("click", () => openLevels("twists"));
+  $("level-pill").addEventListener("click", () => openLevels());
+  $("next-btn").addEventListener("click", () => { next(); fit(); });
+  $("back-btn").addEventListener("click", () => { next(); fit(); });
+  $("admire-btn").addEventListener("click", () => { $("ribbon").classList.remove("show"); $("back-btn").classList.add("show"); });
+  $("help-btn").addEventListener("click", () => $("help").showModal());
+  $("settings-btn").addEventListener("click", () => { $("opt-sound").checked = S.sound; $("settings").showModal(); });
+  $("opt-sound").addEventListener("change", e => { S.sound = e.target.checked; save(); SND.set(S.sound); if (S.sound) SND.knock(); });
+
+  // ---------- go ----------
+  $("mascot").innerHTML = ART.mascot();
+  const c = S.cur || {};
+  if (c.set === "twists" && LV.twists[c.i]) loadLevel("twists", c.i);
+  else loadLevel("base", LV.base[c.i] && unlocked(c.i) ? c.i : 0);
+  fit();
+  if (document.fonts) document.fonts.ready.then(fit);
+  window.addEventListener("load", fit);
+  requestAnimationFrame(frame);
+  if (!S.seenHelp) { S.seenHelp = true; save(); $("help").showModal(); }
+  // for testing: place block j at a spot, as if dragged there
+  window.__balance = { blocks: () => blocks, engine, loadLevel, phase: () => phase, splashes: () => splashes,
+    place(j, x, y, ang = 0) { blocks[j].angle = ang; startHold(j, { x, y }); moveHeld({ x, y }); drop(false); } };
+})();
+if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.tap());
