@@ -125,8 +125,8 @@ body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height
 .gem.sp:not(.sel):not(.hint):not(.doomed) img { animation: sp-breathe 2.2s ease-in-out infinite; }
 /* special gems waiting to be used: a soft glow breathing behind them (the rainbow's is a slowly turning rainbow halo) */
 .gem.sp::after { content: ""; position: absolute; inset: 0; border-radius: 50%; z-index: -1; pointer-events: none; animation: sp-halo 2.2s ease-in-out infinite; }
-.gem.sp-burst::after { background: radial-gradient(circle, rgba(255, 190, 80, 0.9) 0%, rgba(255, 190, 80, 0.45) 45%, rgba(255, 190, 80, 0) 70%); }
-.gem.sp-cross::after { background: radial-gradient(circle, rgba(255, 222, 110, 0.95) 0%, rgba(255, 222, 110, 0.45) 45%, rgba(255, 222, 110, 0) 70%); }
+.gem.sp-burst::after { inset: 17.5% 12.5% -2.5% 7.5%; border: 3px solid #ffbe50; } /* a flat ring around the bomb's body (Jaime, 2026-12-21: no soft glows) */
+.gem.sp-cross::after { inset: 6%; border: 3px solid #ffde6e; }
 .gem.sp-rainbow::after { inset: -6%; background: conic-gradient(#ff4f6d, #ff9a2e, #ffd23a, #36c97e, #3f9cff, #9a5cf0, #ff6ec2, #ff4f6d);
   -webkit-mask: radial-gradient(circle, transparent 46%, #000 52%, #000 56%, transparent 68%); mask: radial-gradient(circle, transparent 46%, #000 52%, #000 56%, transparent 68%);
   opacity: 0.85; animation: sp-halo-spin 5s linear infinite; }
