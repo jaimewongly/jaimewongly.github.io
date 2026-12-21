@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6ead9">
+  <title>Toy Box · a sliding block puzzle</title>
+  <meta name="description" content="Toy Box: slide the wooden blocks along their length to clear a path, so the red block gets out through the gap in the side. 300 levels, each checked to be solvable.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Toy Box · a sliding block puzzle">
+  <meta property="og:description" content="Slide the wooden blocks aside so the red block gets out of the toy box.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/house-frame.css?v=1">
+  <style>
+    /* Toy Box: a red-block title; the little red block rocks at the plate's corner */
+    .hf { --hf-title: #d65a4d; --hf-shadow: #f3d3c3; }
+    .hf .hf-orn { left: -18px; top: -14px; width: 36px; height: 36px; }
+    .hf .hf-orn .orn-swing { transform-box: fill-box; transform-origin: 50% 100%; animation: hf-sway 4.5s ease-in-out infinite; }
+  </style>
+  <link rel="stylesheet" href="css/style.css?v=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='1' y='1' width='38' height='38' rx='9' fill='%23d9b48c' stroke='%237a4e32' stroke-width='2'/%3E%3Crect x='6' y='6' width='28' height='28' rx='4' fill='%23f2e0c4'/%3E%3Crect x='7' y='15' width='22' height='11' rx='3.5' fill='%23e8685b' stroke='%237a4e32' stroke-width='2'/%3E%3Crect x='27' y='8' width='6' height='15' rx='2.5' fill='%23f3d6a4' stroke='%237a4e32' stroke-width='1.6' transform='translate(0 12)'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div id="app">
+    <header class="hf">
+      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="help-btn" aria-label="How to play">?</button></div>
+      <h1 class="hf-plate"><span class="hf-name" id="game-name">Toy Box</span><span class="hf-tag" id="game-tag">a sliding block puzzle</span><span class="hf-orn" id="orn" aria-hidden="true"></span></h1>
+      <div class="hf-side hf-r"><button class="hf-btn" id="settings-btn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
+    </header>
+
+    <div class="pm-modes" id="diffs" role="radiogroup" aria-label="Difficulty"></div>
+    <div class="levelrow">
+      <button class="nav-btn" id="prev-btn" aria-label="Previous level"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="level-pill" id="level-btn" aria-haspopup="dialog"><span id="level-name">Level 1</span> <i data-hi="levels"></i></button>
+      <button class="nav-btn" id="next-btn" aria-label="Next level"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+
+    <div class="status">
+      <div class="pill"><span class="lbl">Moves</span><b id="moves">0</b></div>
+      <div class="pill"><span class="lbl">Fewest possible</span><b id="fewest">–</b></div>
+      <div class="pill" id="best-pill"><span class="lbl"><i data-hi="star"></i></span><b id="best">–</b></div>
+    </div>
+
+    <main class="board-wrap" id="board-wrap">
+      <svg id="board" role="img" aria-label="Toy box puzzle board"></svg>
+      <div class="confetti" id="confetti" aria-hidden="true"></div>
+    </main>
+
+    <div class="controls">
+      <button class="btn" id="undo-btn" disabled><i data-hi="undo"></i> Undo</button>
+      <button class="btn" id="restart-btn" disabled>Restart</button>
+      <button class="btn" id="hint-btn"><i data-hi="hint"></i> Hint</button>
+      <button class="btn primary" id="go-next">Next level</button>
+    </div>
+    <p class="hint" id="hint" aria-live="polite"></p>
+  </div>
+
+  <div class="win" id="win" hidden>
+    <div class="win-card" role="dialog" aria-labelledby="win-title">
+      <div class="win-art" id="win-art"></div>
+      <h2 id="win-title">Out of the box!</h2>
+      <p id="win-moves"></p>
+      <p id="win-best" class="muted"></p>
+      <div class="win-btns">
+        <button class="btn" id="admire-btn">Admire it</button>
+        <button class="btn primary" id="win-next">Next level</button>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="levels" class="sheet">
+    <h2 id="levels-title">Levels</h2>
+    <p class="small-print" id="levels-sub"></p>
+    <div class="level-grid" id="level-grid"></div>
+    <form method="dialog"><button class="btn">Close</button></form>
+  </dialog>
+
+  <dialog id="help" class="sheet">
+    <h2>How to play</h2>
+    <div class="how-pic" id="how-pic"></div>
+    <p>Get the <b>red block</b> out of the toy box through the <b>gap</b> in the right-hand side.</p>
+    <p><b>Drag</b> a block to slide it. Blocks only slide <b>along their length</b>: long-ways blocks slide left and right, tall blocks slide up and down. Slide the others aside to clear a path.</p>
+    <p class="small-print">Sliding one block, however far, counts as one move. Every level can be solved, and it tells you the fewest moves possible. Try to match it, or just get out! Undo and Restart are always there, and Hint shows a good next move.</p>
+    <form method="dialog"><button class="btn primary">Let's play</button></form>
+  </dialog>
+
+  <dialog id="settings" class="sheet">
+    <h2>Settings</h2>
+    <label class="toggle"><input type="checkbox" id="opt-sound"> <span>Sound<small>Soft wooden knocks as the blocks slide.</small></span></label>
+    <form method="dialog"><button class="btn primary">Done</button></form>
+  </dialog>
+
+  <script src="js/house-kit.js?v=1"></script>
+  <script src="js/house-icons.js?v=1"></script>
+  <script src="js/art.js?v=1"></script>
+  <script src="js/sound.js?v=1"></script>
+  <script src="js/engine.js?v=1"></script>
+  <script src="js/levels.js?v=1"></script>
+  <script src="js/app.js?v=1"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>
