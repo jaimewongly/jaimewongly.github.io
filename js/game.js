@@ -17,31 +17,44 @@
   const ico = document.createElement("link"); ico.rel = "icon"; ico.href = T.favicon(); document.head.appendChild(ico);
 
   // ---------- saved state ----------
-  const blank = () => ({ best: 0, rounds: 0, opts: { sound: true }, seenHelp: false });
+  const blank = () => ({ layout: "one", bests: {}, rounds: 0, opts: { sound: true }, seenHelp: false });
   let S;
   try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { S = blank(); }
   S.opts = Object.assign({ sound: true }, S.opts);
+  S.bests = Object.assign({ one: 0, town: S.best || 0 }, S.bests); delete S.best;   // the old single best was the town's
+  if (S.layout !== "one" && S.layout !== "town") S.layout = "one";
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private browsing */ } };
   SND.set(S.opts.sound);
   ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, () => SND.unlock(), { once: true, capture: true }));
 
-  // ---------- tuning: how the town grows and the traffic speeds up ----------
-  const LANE = 17;            // a lane's centre is this far from the road's centre line
-  const ROAD = 34;            // half a road's width
-  // roads open in this order (as a share of the town's width or height), at these scores
-  const ROADS = [
-    { axis: "v", at: 0.5, score: 0 }, { axis: "h", at: 0.52, score: 0 },
-    { axis: "h", at: 0.2, score: 10 }, { axis: "v", at: 0.8, score: 24 },
-    { axis: "h", at: 0.82, score: 42 }, { axis: "v", at: 0.2, score: 64 },
-  ];
+  // ---------- tuning: two layouts, and how each one gets busier ----------
+  // A road has 1 or 2 lanes each way. Lanes are 34 wide; a road is 34 x lanes either side of its centre line.
+  // Stages open a road's lanes as the score climbs (lane 0 is the one nearest the centre line).
+  const LAYOUTS = {
+    one: {
+      name: "One crossing", desc: "One crossroads that gets wilder and wilder",
+      roads: [{ axis: "v", at: 0.5, lanes: 2 }, { axis: "h", at: 0.5, lanes: 2 }],
+      stages: [{ score: 0, road: 0, lane: 0 }, { score: 0, road: 1, lane: 0 }, { score: 8, road: 1, lane: 1 }, { score: 20, road: 0, lane: 1 }],
+      speedUp: (score) => 1 + Math.min(1.5, score * 0.013),
+      spawnGap: (score, lanes) => Math.max(0.3, 1.9 * Math.pow(0.984, score)) / (1 + 0.25 * (lanes - 2)),
+    },
+    town: {
+      name: "Busy town", desc: "New roads and crossings open as you go",
+      roads: [{ axis: "v", at: 0.5, lanes: 1 }, { axis: "h", at: 0.52, lanes: 1 }, { axis: "h", at: 0.2, lanes: 1 },
+        { axis: "v", at: 0.8, lanes: 1 }, { axis: "h", at: 0.82, lanes: 1 }, { axis: "v", at: 0.2, lanes: 1 }],
+      stages: [0, 0, 10, 24, 42, 64].map((score, road) => ({ score, road, lane: 0 })),
+      speedUp: (score) => 1 + Math.min(1.1, score * 0.009),
+      spawnGap: (score, lanes) => Math.max(0.5, 2.1 * Math.pow(0.988, score)) / (1 + 0.14 * (lanes - 2)),
+    },
+  };
   // Drivers are cautious: they cruise slowly and wait at each crossing until you rush them through
   // with a swipe. Left waiting too long, they lose patience and set off by themselves, looking or not.
   const BASE_SPEED = 52;      // a calm cruise
   const RUSH = 4.2;           // a rushed vehicle goes this many times faster, all the way out of town
-  const STOP_LINE = ROAD + 14; // cautious drivers wait this far before a crossing's centre (behind the zebra)
-  const speedUp = (score) => 1 + Math.min(1.1, score * 0.009);
-  const spawnGap = (score, open) => Math.max(0.5, 2.1 * Math.pow(0.988, score)) / (1 + 0.14 * (open - 2));
   const patience = (score) => 6 - Math.min(3.2, score * 0.03);
+  let L = LAYOUTS[S.layout];
+  const hw = (r) => 34 * r.lanes;                       // half a road's width
+  const stopLine = (r) => hw(r) + 14;                    // cautious drivers wait behind the zebra
 
   // ---------- canvas and the town ----------
   const canvas = $("town"), ctx = canvas.getContext("2d"), wrap = $("town-wrap");
@@ -61,12 +74,19 @@
   }
 
   // ---------- the round ----------
-  let state = "ready", score = 0, open = 2, cars = [], nextId = 1, spawnIn = 1, clock = 0, crash = null, paused = false;
-  let roadAge = ROADS.map((r, i) => (i < 2 ? 99 : -1));  // seconds since each road opened (-1: not yet)
+  let state = "ready", score = 0, stage = 0, cars = [], nextId = 1, spawnIn = 1, clock = 0, crash = null, paused = false;
+  let laneAge = [];  // seconds since each road's lanes opened (-1: not yet)
+  function setLayout() {
+    L = LAYOUTS[S.layout];
+    laneAge = L.roads.map((r) => new Array(r.lanes).fill(-1));
+    stage = 0;
+    while (stage < L.stages.length && L.stages[stage].score <= 0) { const g = L.stages[stage++]; laneAge[g.road][g.lane] = 99; }
+    ground = null;
+  }
   function newRound() {
     sizeTown(true);
-    score = 0; open = 2; cars = []; spawnIn = 0.6; clock = 0; crash = null;
-    roadAge = ROADS.map((r, i) => (i < 2 ? 99 : -1));
+    setLayout();
+    score = 0; cars = []; spawnIn = 0.6; clock = 0; crash = null;
     state = "play";
     hideCard(); $("look-btn").hidden = true; $("pause-btn").hidden = false;
     paused = false; $("pause-btn").textContent = "Pause";
@@ -75,8 +95,11 @@
   }
 
   const roadPos = (r) => r.at * (r.axis === "v" ? W : H);
-  const openRoads = () => ROADS.slice(0, open);
-  function laneOf(r, dir) { const c = roadPos(r); return r.axis === "v" ? c - dir * LANE : c + dir * LANE; }
+  const roadOpen = (i) => laneAge[i] && laneAge[i][0] >= 0;
+  const openRoads = () => L.roads.filter((r, i) => roadOpen(i));
+  const openLanes = () => laneAge.reduce((a, l) => a + l.filter((x) => x >= 0).length, 0);
+  // lane k's centre for traffic going dir (drive on the right)
+  function laneOf(r, dir, k) { const c = roadPos(r), off = 17 + 34 * k; return r.axis === "v" ? c - dir * off : c + dir * off; }
 
   function pickKind() {
     const kinds = Object.entries(T.KINDS).filter(([k]) => k !== "monster" || score >= 4);
@@ -87,21 +110,21 @@
   }
   function spawn() {
     const entries = [];
-    openRoads().forEach((r, i) => { if (roadAge[i] > 1.4) entries.push([r, 1], [r, -1]); });
-    for (let tries = 0; tries < 6 && entries.length; tries++) {
-      const [r, dir] = entries.splice(Math.floor(Math.random() * entries.length), 1)[0];
+    L.roads.forEach((r, i) => laneAge[i].forEach((age, k) => { if (age > 1.4) entries.push([r, 1, k], [r, -1, k]); }));
+    for (let tries = 0; tries < 8 && entries.length; tries++) {
+      const [r, dir, lk] = entries.splice(Math.floor(Math.random() * entries.length), 1)[0];
       const kind = pickKind(), k = T.KINDS[kind], len = r.axis === "v" ? H : W;
       const start = dir > 0 ? -k.L / 2 - 4 : len + k.L / 2 + 4;
-      const lane = laneOf(r, dir);
+      const lane = laneOf(r, dir, lk);
       // keep a gap behind the last vehicle that came in on this lane
       const clear = cars.every((c) => c.axis !== r.axis || c.dir !== dir || Math.abs(c.lane - lane) > 1 ||
-        (c.pos - start) * dir > (c.L + k.L) / 2 + 26);
+        (c.pos - start) * dir > (c.L + k.L) / 2 + 26 + (r.axis === "v" ? 38 : 0));
       if (!clear) continue;
       const v = {
         id: nextId++, kind, axis: r.axis, dir, lane, pos: start, L: k.L, W: k.W,
-        top: k.speed * BASE_SPEED * speedUp(score) * (0.9 + Math.random() * 0.2),
+        top: k.speed * BASE_SPEED * L.speedUp(score) * (0.9 + Math.random() * 0.2),
         speed: 0, stopped: false, waited: 0, mood: "happy", colour: T.colourFor(kind, Math.random()),
-        heavy: !!k.heavy, rush: false, rushC: null, go: null, lineWait: 0, atLine: false,
+        heavy: !!k.heavy, rush: false, go: null, lineWait: 0, atLine: false,
       };
       v.speed = v.top;
       cars.push(v);
@@ -110,16 +133,16 @@
     return false;
   }
 
-  // the centre of the next crossing on a vehicle's way that its back hasn't cleared yet (null: none left)
+  // the next road to cross on a vehicle's way that its back hasn't cleared yet (null: none left)
   function nextCrossing(v) {
     let best = null, bd = Infinity;
     const tail = v.pos - v.dir * v.L / 2;
-    ROADS.forEach((r, i) => {
-      if (i >= open || r.axis === v.axis) return;
+    L.roads.forEach((r, i) => {
+      if (!roadOpen(i) || r.axis === v.axis) return;
       const c = roadPos(r);
-      if ((c + v.dir * ROAD - tail) * v.dir <= 0) return;   // already through this one
+      if ((c + v.dir * hw(r) - tail) * v.dir <= 0) return;   // already through this one
       const d = (c - v.pos) * v.dir;
-      if (d < bd) { bd = d; best = c; }
+      if (d < bd) { bd = d; best = r; }
     });
     return best;
   }
@@ -128,7 +151,14 @@
     if (v.rush && !v.stopped) return;
     v.stopped = false; v.waited = 0; v.lineWait = 0;
     v.rush = true;
-    SND.go();
+    SND.vroom(v.heavy || v.kind === "bus");
+  }
+
+  // the gap a vehicle keeps behind the one ahead in its lane
+  function queueRoom(v, ahead) {
+    if (v.axis === "h") return 8;
+    const lower = v.dir > 0 ? ahead : v;   // going down, the one ahead is lower on screen
+    return 8 + T.KINDS[lower.kind].H + 4;
   }
 
   // where a vehicle is on the ground, and its footprint
@@ -141,15 +171,17 @@
 
   function step(dt) {
     clock += dt;
-    roadAge = roadAge.map((a) => (a >= 0 ? a + dt : a));
-    // a new road opens
-    if (open < ROADS.length && score >= ROADS[open].score) {
-      roadAge[open] = 0; open++;
-      ground = null; SND.road(); toast("A new road is open!");
-      setHint("New road! Keep an eye on every crossing.");
+    laneAge = laneAge.map((l) => l.map((a) => (a >= 0 ? a + dt : a)));
+    // new lanes or a new road open
+    if (stage < L.stages.length && score >= L.stages[stage].score) {
+      const g = L.stages[stage++], fresh = g.lane === 0;
+      laneAge[g.road][g.lane] = 0;
+      ground = null; SND.road(); toast(fresh ? "A new road is open!" : "More lanes are open!");
+      setHint(fresh ? "New road! Keep an eye on every crossing." : "More lanes! Traffic is coming in thicker now.");
+      hud();
     }
     spawnIn -= dt;
-    if (spawnIn <= 0) { spawn(); spawnIn = spawnGap(score, open) * (0.75 + Math.random() * 0.5); }
+    if (spawnIn <= 0) { spawn(); spawnIn = L.spawnGap(score, openLanes()) * (0.75 + Math.random() * 0.5); }
     const wait = patience(score);
     // front vehicles first in every lane, so the ones behind always know where the one ahead ends up
     cars.sort((a, b) => b.pos * b.dir - a.pos * a.dir);
@@ -161,13 +193,13 @@
       v.atLine = false;
       // cautious: ease to a stop at the next crossing's line and wait there
       if (!v.stopped && !v.rush && c !== null && v.go !== c) {
-        const dist = (c - v.dir * STOP_LINE - front) * v.dir;
+        const dist = (roadPos(c) - v.dir * stopLine(c) - front) * v.dir;
         if (dist < -3) v.go = c;                               // already past the line (e.g. let go mid-crossing)
         else {
           want = Math.min(want, Math.sqrt(2 * 150 * Math.max(0, dist - 0.5)));
           if (dist < 4 && v.speed < 6) {
             v.atLine = true; v.lineWait += dt;
-            if (v.lineWait > wait) { v.go = c; v.lineWait = 0; v.heavy ? SND.bigHonk() : SND.honk(); }
+            if (v.lineWait > wait) { v.go = c; v.lineWait = 0; SND.horn(v.kind); }
           }
         }
       }
@@ -182,22 +214,25 @@
       const acc = v.rush ? (v.heavy ? 260 : 700) : v.heavy ? 100 : 220, brake = v.heavy ? 260 : 520;
       if (ahead) {
         // the fastest speed from which it can still stop 8 behind the one ahead (with room to spare)
-        if (gap < 8) want = Math.min(want, ahead.speed * 0.9);
+        // in an up-and-down lane the lower vehicle's body is drawn rising over the one above it, so keep that much more room
+        const room = queueRoom(v, ahead);
+        if (gap < room) want = Math.min(want, ahead.speed * 0.9);
         // (assuming the one ahead might brake as hard as anyone can, at 520)
-        else want = Math.min(want, Math.sqrt(ahead.speed * ahead.speed * (brake / 520) + 2 * brake * 0.6 * (gap - 8)));
+        else want = Math.min(want, Math.sqrt(ahead.speed * ahead.speed * (brake / 520) + 2 * brake * 0.6 * (gap - room)));
       }
       v.speed = v.speed < want ? Math.min(want, v.speed + acc * dt) : Math.max(want, v.speed - brake * dt);
       v.pos += v.speed * v.dir * dt;
       // the hard rule: never closer than 3 to the one ahead, whatever happens
       if (ahead) {
         const g = (ahead.pos - v.pos) * v.dir - (ahead.L + v.L) / 2;
-        if (g < 3) { v.pos = ahead.pos - v.dir * ((ahead.L + v.L) / 2 + 3); v.speed = Math.min(v.speed, ahead.speed); }
+        const hard = queueRoom(v, ahead) - 5;
+        if (g < hard) { v.pos = ahead.pos - v.dir * ((ahead.L + v.L) / 2 + hard); v.speed = Math.min(v.speed, ahead.speed); }
       }
       v.braking = v.speed < v.top * 0.6;
       if (v.stopped) {
         v.waited += dt;
         v.mood = v.waited > wait - 1.8 ? "worried" : "happy";
-        if (v.waited > wait) { v.stopped = false; v.waited = 0; v.mood = "happy"; v.go = c; v.heavy ? SND.bigHonk() : SND.honk(); }
+        if (v.waited > wait) { v.stopped = false; v.waited = 0; v.mood = "happy"; v.go = c; SND.horn(v.kind); }
       } else v.mood = v.atLine && v.lineWait > wait - 1.8 ? "worried" : "happy";
       place(v);
     }
@@ -222,10 +257,10 @@
     state = "over";
     a.mood = b.mood = "dizzy"; a.speed = b.speed = 0;
     crash = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, t: 0 };
-    SND.bonk();
+    SND.crash(); SND.hum(0, 0);
     if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(60);
-    const isBest = score > S.best, first = !S.rounds;
-    if (isBest) S.best = score;
+    const isBest = score > S.bests[S.layout], first = !S.rounds;
+    if (isBest) S.bests[S.layout] = score;
     S.rounds++;
     save(); hud();
     $("pause-btn").hidden = true;
@@ -234,7 +269,7 @@
 
   // ---------- drawing ----------
   function isRoadAt(x, y, pad) {
-    return openRoads().some((r) => Math.abs((r.axis === "v" ? x : y) - roadPos(r)) < ROAD + pad);
+    return openRoads().some((r) => Math.abs((r.axis === "v" ? x : y) - roadPos(r)) < hw(r) + pad);
   }
   function drawGround() {
     const g = document.createElement("canvas");
@@ -247,37 +282,34 @@
     ground = g;
   }
   function drawRoads(c) {
-    const roads = openRoads();
-    roads.forEach((r, i) => {
-      const a = Math.min(1, roadAge[i] / 0.8);
-      c.globalAlpha = a;
-      const p = roadPos(r);
+    L.roads.forEach((r, i) => {
+      if (!roadOpen(i)) return;
+      c.globalAlpha = Math.min(1, laneAge[i][0] / 0.8);
+      const p = roadPos(r), R = hw(r), hz = r.axis === "h";
+      const line = (off, len) => { if (hz) { c.moveTo(-20, p + off); c.lineTo(W + 20, p + off); } else { c.moveTo(p + off, -20); c.lineTo(p + off, H + 20); } };
       c.fillStyle = T.PAL.road;
-      if (r.axis === "h") c.fillRect(-20, p - ROAD, W + 40, ROAD * 2); else c.fillRect(p - ROAD, -20, ROAD * 2, H + 40);
+      if (hz) c.fillRect(-20, p - R, W + 40, R * 2); else c.fillRect(p - R, -20, R * 2, H + 40);
       c.strokeStyle = "#7a4e32"; c.lineWidth = 2.4;
-      c.beginPath();
-      if (r.axis === "h") { c.moveTo(-20, p - ROAD); c.lineTo(W + 20, p - ROAD); c.moveTo(-20, p + ROAD); c.lineTo(W + 20, p + ROAD); }
-      else { c.moveTo(p - ROAD, -20); c.lineTo(p - ROAD, H + 20); c.moveTo(p + ROAD, -20); c.lineTo(p + ROAD, H + 20); }
-      c.stroke();
-      c.strokeStyle = T.PAL.dash; c.lineWidth = 3; c.setLineDash([14, 12]); c.lineCap = "round";
-      c.beginPath();
-      if (r.axis === "h") { c.moveTo(0, p); c.lineTo(W, p); } else { c.moveTo(p, 0); c.lineTo(p, H); }
-      c.stroke(); c.setLineDash([]);
+      c.beginPath(); line(-R); line(R); c.stroke();
+      c.strokeStyle = T.PAL.dash; c.lineCap = "round";
+      c.lineWidth = 3; c.setLineDash([14, 12]); c.beginPath(); line(0); c.stroke();
+      // lanes going the same way are split by short thin dashes; a lane not open yet stays empty
+      if (r.lanes > 1) { c.lineWidth = 2; c.setLineDash([6, 14]); c.beginPath(); line(-34); line(34); c.stroke(); }
+      c.setLineDash([]);
       c.globalAlpha = 1;
     });
     // crossings: a clear square with zebra stripes on every side
-    for (const v of roads) if (v.axis === "v") for (const h of roads) if (h.axis === "h") {
-      const x = roadPos(v), y = roadPos(h);
-      const a = Math.min(1, Math.min(roadAge[ROADS.indexOf(v)], roadAge[ROADS.indexOf(h)]) / 0.8);
-      c.globalAlpha = a;
-      c.fillStyle = T.PAL.road; c.fillRect(x - ROAD + 1.2, y - ROAD + 1.2, ROAD * 2 - 2.4, ROAD * 2 - 2.4);
-      c.fillStyle = T.PAL.zebra;
-      for (let k = -ROAD + 6; k < ROAD - 4; k += 10) {
-        c.fillRect(x + k, y - ROAD - 12, 5, 9); c.fillRect(x + k, y + ROAD + 3, 5, 9);
-        c.fillRect(x - ROAD - 12, y + k, 9, 5); c.fillRect(x + ROAD + 3, y + k, 9, 5);
-      }
-      c.globalAlpha = 1;
-    }
+    L.roads.forEach((v, vi) => { if (v.axis !== "v" || !roadOpen(vi)) return;
+      L.roads.forEach((h, hi) => { if (h.axis !== "h" || !roadOpen(hi)) return;
+        const x = roadPos(v), y = roadPos(h), RX = hw(v), RY = hw(h);
+        c.globalAlpha = Math.min(1, Math.min(laneAge[vi][0], laneAge[hi][0]) / 0.8);
+        c.fillStyle = T.PAL.road; c.fillRect(x - RX + 1.2, y - RY + 1.2, RX * 2 - 2.4, RY * 2 - 2.4);
+        c.fillStyle = T.PAL.zebra;
+        for (let k = -RX + 6; k < RX - 4; k += 10) { c.fillRect(x + k, y - RY - 12, 5, 9); c.fillRect(x + k, y + RY + 3, 5, 9); }
+        for (let k = -RY + 6; k < RY - 4; k += 10) { c.fillRect(x - RX - 12, y + k, 9, 5); c.fillRect(x + RX + 3, y + k, 9, 5); }
+        c.globalAlpha = 1;
+      });
+    });
   }
   function draw(t) {
     if (!ground) drawGround();
@@ -299,11 +331,21 @@
   }
 
   // ---------- the loop ----------
-  let last = performance.now();
+  let last = performance.now(), humT = 0;
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     if (state === "play" && !paused && !document.hidden) step(dt);
+    // the engine hum follows the traffic: louder with more moving, higher when it's going fast
+    humT -= dt;
+    if (humT <= 0) {
+      humT = 0.2;
+      if (state === "play" && !paused && !document.hidden) {
+        const moving = cars.filter((v) => v.speed > 5);
+        const avg = moving.reduce((a, v) => a + v.speed, 0) / (moving.length || 1);
+        SND.hum(Math.min(1, moving.length / 8), Math.min(1, avg / 220));
+      } else SND.hum(0, 0);
+    }
     draw(now / 1000);
     requestAnimationFrame(frame);
   }
@@ -364,7 +406,7 @@
       const v = st.first || hit(x, y);
       if (!v) return;
       v.stopped = !v.stopped; v.waited = 0; v.rush = false;
-      if (v.stopped) SND.stop(); else { SND.go(); v.go = nextCrossing(v); }
+      if (v.stopped) SND.squeak(); else { SND.go(v.heavy || v.kind === "bus"); v.go = nextCrossing(v); }
       tipped.stop = true;
     } else if (st.done.size) {
       if (!tipped.rush) { tipped.rush = true; setHint("Rushed! Time your swipes so nothing meets in a crossing."); }
@@ -378,8 +420,8 @@
   // ---------- screens and buttons ----------
   function hud(pulse) {
     $("score").textContent = score;
-    $("best").textContent = S.best;
-    $("level").textContent = Math.max(1, open - 1);
+    $("best").textContent = S.bests[S.layout];
+    $("level").textContent = Math.max(1, stage - 1);
     if (pulse && !reduced()) { const p = $("score-pill"); p.classList.remove("pulse"); void p.offsetWidth; p.classList.add("pulse"); }
   }
   function setHint(s) { $("hint").textContent = s; }
@@ -391,10 +433,25 @@
     setTimeout(() => { const b = $(which).querySelector(".btn.primary"); if (b) b.focus({ preventScroll: true }); }, 50);
   }
   function hideCard() { $("card-wrap").hidden = true; }
+  // the layout picker (the shared mode-card pattern): picking a card only picks, Play starts
+  function renderModes() {
+    const html = `<p class="pm-label">Where do you want to play?</p><div class="pm-modes" role="radiogroup" aria-label="Pick a layout">` +
+      Object.entries(LAYOUTS).map(([k, l]) => `<button class="pm-card${k === S.layout ? " on" : ""}" role="radio" aria-checked="${k === S.layout}" data-layout="${k}">` +
+        `<span class="nm">${l.name}</span><span class="ds">${l.desc}</span><span class="st">${S.bests[k] ? "Best " + S.bests[k] : "Not played yet"}</span></button>`).join("") + `</div>`;
+    document.querySelectorAll(".modes-slot").forEach((el) => { el.innerHTML = html; });
+  }
+  function pick(k) {
+    if (state === "play" || !LAYOUTS[k] || k === S.layout) return;
+    S.layout = k; save();
+    if (state === "over") { state = "ready"; cars = []; crash = null; }
+    sizeTown(true); setLayout(); hud(); renderModes();
+  }
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-layout]"); if (b) pick(b.dataset.layout); });
   function showOver(isBest, first) {
     $("over-score").textContent = score;
     $("over-sub").innerHTML = score === 1 ? "vehicle got through safely" : "vehicles got through safely";
-    $("over-best").innerHTML = isBest ? `<span class="nb">${first ? "Your first round!" : "New best score!"}</span>` : `Best ${S.best}`;
+    $("over-best").innerHTML = isBest ? `<span class="nb">${first ? "Your first round!" : "New best score!"}</span>` : `Best ${S.bests[S.layout]}`;
+    renderModes();
     if (isBest) SND.win(0.2);
     showCard("over-card");
     setHint("Bonk! Nobody is hurt, just a little dizzy.");
@@ -438,22 +495,23 @@
   }
   $("help-btn").addEventListener("click", () => { setPause(true); drawHelp(); $("help").showModal(); });
   $("settings-btn").addEventListener("click", () => { setPause(true); $("opt-sound").checked = S.opts.sound; $("settings").showModal(); });
-  $("opt-sound").addEventListener("change", (e) => { S.opts.sound = e.target.checked; save(); SND.set(S.opts.sound); if (S.opts.sound) SND.go(); });
+  $("opt-sound").addEventListener("change", (e) => { S.opts.sound = e.target.checked; save(); SND.set(S.opts.sound); if (S.opts.sound) SND.vroom(false); });
   $("help").addEventListener("close", () => { if (state === "ready") return; setHint("Paused. Tap Carry on when you're ready."); });
 
   addEventListener("resize", () => sizeTown(state === "ready"));
 
   // a test hook for checking the game by script: only with ?test in the address
   if (/[?&]test\b/.test(location.search)) window.CROSSROADS_TEST = {
-    step, draw, hit, newRound, rushIt, nextCrossing,
-    info: () => ({ state, score, open, cars: cars.length, best: S.best, view, W, H }),
+    step, draw, hit, newRound, rushIt, nextCrossing, pick,
+    info: () => ({ state, score, stage, lanes: openLanes(), layout: S.layout, cars: cars.length, best: S.bests[S.layout], view, W, H }),
     cars: () => cars,
   };
 
   // ---------- go ----------
   sizeTown(true);
   hud();
-  $("start-best").textContent = S.best ? `Best score: ${S.best}` : "";
+  setLayout();
+  renderModes();
   showCard("start-card");
   setHint("Swipe to rush vehicles through. Tap to stop one.");
   requestAnimationFrame(frame);

@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/house-frame.css?v=2">
-  <link rel="stylesheet" href="css/style.css?v=20261221c">
+  <link rel="stylesheet" href="css/style.css?v=20261221d">
 </head>
 <body>
   <div id="app">
@@ -37,8 +37,8 @@
       <div class="card-wrap" id="card-wrap">
         <div class="card" id="start-card">
           <h2 data-name>Crossroads</h2>
-          <p>Cars, vans, buses and the odd monster truck are coming from every side. Swipe a vehicle to rush it through the crossing, and tap one to stop it.</p>
-          <p class="card-best" id="start-best"></p>
+          <p>Cars, vans, buses and the odd monster truck are coming from every side. Swipe a vehicle to rush it through, and tap one to stop it.</p>
+          <div class="modes-slot"></div>
           <button class="btn primary big" id="play-btn">Play</button>
         </div>
         <div class="card" id="over-card" hidden>
@@ -46,6 +46,7 @@
           <div class="big-num" id="over-score">0</div>
           <p class="card-sub" id="over-sub">vehicles got through safely</p>
           <p class="card-best" id="over-best"></p>
+          <div class="modes-slot"></div>
           <div class="card-btns">
             <button class="btn" id="view-btn">Look at the town</button>
             <button class="btn primary" id="again-btn">Play again</button>
@@ -69,7 +70,8 @@
       <li><canvas class="rule-art" id="rule-3"></canvas><span><b>Tap</b> a vehicle to <b>stop</b> it, and tap again to let it go.</span></li>
       <li><canvas class="rule-art" id="rule-4"></canvas><span>Drivers left waiting too long lose patience and set off <b>without looking</b>. Monster trucks are big, slow and heavy.</span></li>
     </ul>
-    <p>Two vehicles meeting in a crossing ends the round. Your score is how many get through safely. New roads open as you go, and the traffic gets busier.</p>
+    <p>Two vehicles meeting in a crossing ends the round. Your score is how many get through safely.</p>
+    <p><b>One crossing</b>: a single crossroads where more lanes open and the traffic gets faster and thicker. <b>Busy town</b>: new roads and crossings open as you go. Each has its own best score.</p>
     <p class="small-print">On a computer, drag with the mouse to swipe. <kbd>Space</kbd> pauses.</p>
     <form method="dialog"><button class="btn primary">Let's go</button></form>
   </dialog>
@@ -82,9 +84,9 @@
 
   <script src="js/house-kit.js?v=1"></script>
   <script src="js/house-icons.js?v=2"></script>
-  <script src="js/theme.js?v=20261221c"></script>
-  <script src="js/sound.js?v=20261221c"></script>
-  <script src="js/game.js?v=20261221c"></script>
+  <script src="js/theme.js?v=20261221d"></script>
+  <script src="js/sound.js?v=20261221d"></script>
+  <script src="js/game.js?v=20261221d"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

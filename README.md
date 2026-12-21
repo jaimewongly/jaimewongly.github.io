@@ -4,11 +4,11 @@ A cozy traffic rush game: cars, vans, buses and the odd chunky monster truck com
 
 Play it here: https://jaimewongly.github.io/crossroads/
 
-- The town grows as you play: new roads and crossings open, and the traffic gets faster and busier.
+- Two layouts, each with its own best score: **One crossing** (a single crossroads where more lanes open and the traffic gets faster and thicker) and **Busy town** (new roads and crossings open as you go).
 - A rushed vehicle never rear-ends the one ahead in its lane: it only speeds up while its lane is clear. Bumps only happen in crossings, from your timing.
 - Drivers left waiting too long lose patience and set off without looking, so you have to keep the traffic flowing.
 - Monster trucks are big, slow and heavy: they take a moment to stop.
-- Your best score is saved.
+- Traffic sounds, all made in the browser: a vroom when you rush, horns (deeper for buses and monster trucks), a brake squeak, a soft engine hum and a cartoon crash.
 
 Placeholder art for now: the name and all the drawings live in `js/theme.js`, and the page colours in the variables at the top of `css/style.css`, so the real theme can drop in later.
 
