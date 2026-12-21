@@ -279,8 +279,14 @@
   // that wins after LOOSE_MS, and a hard limit HARD_MS after the last block went down, as long as the
   // tower is still standing: every block above the stones' top (below their underside when gravity is up).
   const LOOSE_MS = 1500, HARD_MS = 6000;
-  let stillSince = 0, looseSince = 0, winWhy = "";   // winWhy: which check ended the level (for tools/check.js)
-  function stopCount() { countStart = 0; stillSince = 0; looseSince = 0; }
+  // When a check passes, the tower is held for HOLD_MS ("Holding…", a ring on the stone) before the win.
+  // If a block crosses the base line, moves fast, or the tower creeps (its average place over the
+  // first half-second differs from the last half-second), it was not really balanced: the hold is
+  // called off and the checks start again. Averages, so shaking on the spot does not count as creeping.
+  // This stops "Balanced!" followed by a slow topple.
+  const HOLD_MS = 1500, WIN_MS = 500, DRIFT = 3, TURN = 0.035;
+  let stillSince = 0, looseSince = 0, winWhy = "", holdSince = 0, holdA = [], holdB = [];   // winWhy: which check ended the level (for tools/check.js)
+  function stopCount() { countStart = 0; stillSince = 0; looseSince = 0; holdSince = 0; }
   const calm = (lim, alim) => blocks.every(b => b.state !== "world" || (b.body.speed < lim && Math.abs(b.body.angularVelocity) < alim));
   const settled = () => calm(0.06, 0.003);
   const nearlyStill = () => calm(0.08, 0.004), fairlyCalm = () => calm(0.25, 0.012);
@@ -314,8 +320,28 @@
       if (!settled()) stillSince = 0; else if (!stillSince) stillSince = now;
       if (!nearlyStill() || !standing()) looseSince = 0; else if (!looseSince) looseSince = now;
       if (now - countStart < 300) return;
+      if (holdSince) {
+        const el = now - holdSince, off = () => { holdSince = 0; stillSince = 0; looseSince = 0; setHint("Letting it settle…"); trayNote("All placed. Letting it settle…"); };
+        if (!standing() || blocks.some(b => b.state === "world" && b.body.speed > 2)) return off();
+        blocks.forEach((b, i) => {
+          if (b.state !== "world") return;
+          const acc = el < WIN_MS ? holdA[i] : el >= HOLD_MS - WIN_MS ? holdB[i] : null;
+          if (acc) { acc.x += b.body.position.x; acc.y += b.body.position.y; acc.a += b.body.angle; acc.n++; }
+        });
+        if (el < HOLD_MS) return;
+        const crept = blocks.some((b, i) => {
+          const A = holdA[i], Bm = holdB[i];
+          if (b.state !== "world" || !A.n || !Bm.n) return false;
+          return Math.hypot(A.x / A.n - Bm.x / Bm.n, A.y / A.n - Bm.y / Bm.n) > DRIFT || Math.abs(A.a / A.n - Bm.a / Bm.n) > TURN;
+        });
+        return crept ? off() : win();
+      }
       winWhy = stillSince && now - stillSince >= SETTLE_MS ? "still" : looseSince && now - looseSince >= LOOSE_MS ? "nearly still" : now - countStart >= HARD_MS && standing() && fairlyCalm() ? "time limit" : "";
-      if (winWhy) win();
+      if (winWhy) {
+        holdSince = now;
+        holdA = blocks.map(() => ({ x: 0, y: 0, a: 0, n: 0 })); holdB = blocks.map(() => ({ x: 0, y: 0, a: 0, n: 0 }));
+        setHint("Holding…"); trayNote("Holding still…");
+      }
     }
   }
 
@@ -404,6 +430,15 @@
     }
     ART.drawScene(ctx, x0, x1, H, WATER, t, true);
     // ripples where a block splashed, little puffs where one vanished
+    // the hold: a small ring on the stone fills up, with a soft pulse
+    if (holdSince && phase === "play" && level.platform.length) {
+      const p = level.platform[0], k = Math.min(1, (now - holdSince) / HOLD_MS);
+      const rx = p.x, ry = Math.min(p.y, p.y - p.h / 2 + 40), r = 22 + (reduced() ? 0 : Math.sin(now / 140) * 1.5);
+      ctx.fillStyle = "#fffaf3"; ctx.strokeStyle = ART.O; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(rx, ry, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#7bbf8a"; ctx.lineWidth = 7; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.arc(rx, ry, r - 8, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); ctx.stroke(); ctx.lineCap = "butt";
+    }
     ripples = ripples.filter(rp => now - rp.t < 900);
     for (const rp of ripples) { const k = Math.max(0, (now - rp.t) / 900); ctx.strokeStyle = ART.O; ctx.globalAlpha = 1 - k; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(rp.x, WATER + 4, 20 + k * 60, 5 + k * 8, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; }
     poofs = poofs.filter(pf => now - pf.t < 600);
@@ -428,6 +463,7 @@
 
   // ---------- hint line ----------
   let tipTimer = 0;
+  function trayNote(text) { const e = document.querySelector("#tray .empty"); if (e) e.textContent = text; }
   function setHint(t, kind) {
     const h = $("hint"); h.textContent = t; h.classList.toggle("kind", !!kind);
     clearTimeout(tipTimer);

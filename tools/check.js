@@ -32,7 +32,7 @@ window.checkLevels = (only, jitter = 0) => {
       B.place(j, cx + dx - (e.minX + e.maxX) / 2, bottom - e.maxY - 0.5 - Math.random() * jitter, ang);
       B.run(1200);
     }
-    B.run(6000);
+    for (let ms = 0; B.phase() === "play" && ms < 15000; ms += 250) B.run(250);   // wait as a player would, up to 15 s
     out.push(`${key} ${lv.name}: ${B.phase() === "won" ? "won" : "NOT WON"}, splashes ${B.splashes()}`);
     out.won = (out.won || 0) + (B.phase() === "won" ? 1 : 0);
   });
