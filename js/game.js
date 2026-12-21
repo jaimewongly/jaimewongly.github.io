@@ -42,7 +42,7 @@
   // puzzles made ahead of time in a background worker (Hard can take a moment on a phone)
   const READY = {}, asked = new Set();
   let maker = null;
-  try { maker = new Worker("js/maker.js?v=20261221s"); maker.onmessage = (e) => { READY[e.data.key] = e.data.puz; }; maker.onerror = () => { maker = null; }; } catch { maker = null; }
+  try { maker = new Worker("js/maker.js?v=20261221t"); maker.onmessage = (e) => { READY[e.data.key] = e.data.puz; }; maker.onerror = () => { maker = null; }; } catch { maker = null; }
   function prepare(diff, key) { if (!maker || asked.has(key) || READY[key]) return; asked.add(key); maker.postMessage({ diff, key }); }
   function prepareAhead() {
     for (const d of DIFFS) {
@@ -61,7 +61,9 @@
       puz = null; G = E.geo(fp.r, fp.c);
     } else {
       const daily = S.mode === "daily";
-      if (!fresh && saved && saved.puz && (!saved.done || daily)) { puz = saved.puz; pos = saved.pos.slice(); hist = saved.hist || []; hints = saved.hints || 0; done = !!saved.done; friend = saved.friend; }
+      // a puzzle saved before cookies stopped being pre-filled is made again, with no cookies in the box
+      const oldGivens = saved && saved.puz && Object.keys(saved.puz.givens || {}).length > 0;
+      if (!fresh && saved && saved.puz && !oldGivens && (!saved.done || daily)) { puz = saved.puz; pos = saved.pos.slice(); hist = saved.hist || []; hints = saved.hints || 0; done = !!saved.done; friend = saved.friend; }
       else {
         const seedKey = daily ? `daily-${today()}-${S.diff}` : `order-${S.diff}-${S.order[S.diff]}`;
         puz = READY[seedKey] || E.generate(S.diff, E.hash(seedKey)); delete READY[seedKey];
