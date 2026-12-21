@@ -222,7 +222,7 @@
   const fmt = (t) => { const s = Math.floor(t / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   function refresh() {
     $('score').textContent = g.score;
-    $('moves').textContent = g.moves;
+    $('moves').textContent = g.moves; $('movesLbl').textContent = g.moves === 1 ? 'move' : 'moves';
     $('timer').textContent = fmt(ms);
     $('timerWrap').hidden = !S.settings.timer;
     $('undoBtn').disabled = locked || !hist.length;
