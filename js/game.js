@@ -42,7 +42,7 @@
   // puzzles made ahead of time in a background worker (Hard can take a moment on a phone)
   const READY = {}, asked = new Set();
   let maker = null;
-  try { maker = new Worker("js/maker.js?v=20261221o"); maker.onmessage = (e) => { READY[e.data.key] = e.data.puz; }; maker.onerror = () => { maker = null; }; } catch { maker = null; }
+  try { maker = new Worker("js/maker.js?v=20261221p"); maker.onmessage = (e) => { READY[e.data.key] = e.data.puz; }; maker.onerror = () => { maker = null; }; } catch { maker = null; }
   function prepare(diff, key) { if (!maker || asked.has(key) || READY[key]) return; asked.add(key); maker.postMessage({ diff, key }); }
   function prepareAhead() {
     for (const d of DIFFS) {
@@ -52,6 +52,7 @@
     prepare(S.diff, `order-${S.diff}-${S.order[S.diff] + 1}`);
   }
   function loadGame(fresh) {
+    $("mess").innerHTML = "";
     hideRibbon(); celebrating = false; sel = null;
     const k = gameKey(), saved = S.games[k];
     if (S.mode === "free") {
@@ -524,16 +525,16 @@
     say(`<b>${F.name}</b>: ${met ? W.yay + " Thank you!" : hello[(S.freeServed + friend) % hello.length]}`);
     SND.yum(); if (met) { setTimeout(() => SND.bow(), 260); heartBurst(); }
     $("friend").className = "friend" + (reduced() ? "" : met ? " wiggle big" : " wiggle");
-    await wait(met ? 1700 : 1300);
+    await wait(met ? 1400 : 1000);
     $("friend").className = "friend bob";
     const bites = G.n > 6 ? 2 : 3;
     for (let i = 0; i < G.n; i++) {
       const el = cellEls[i], ck = el.querySelector("svg.ck");
       if (!ck || !box[i]) continue;
       const d = designOf(box[i]);
-      for (let j = 0; j < bites; j++) { bite(ck, d, j); SND.chomp(); await wait(250); }
-      ck.classList.add("gone"); crumbBurst(ck.getBoundingClientRect(), d, 0.5, 0.5, 6);
-      await wait(260);
+      for (let j = 0; j < bites; j++) { bite(ck, d, j); SND.chomp(); await wait(160); }
+      ck.classList.add("gone"); crumbBurst(ck.getBoundingClientRect(), d, 0.5, 0.5, 26);
+      await wait(150);
     }
     faceCrumbs();
     const after = ["Mmm, every last crumb!", "That was the best box ever!", "Oops, I ate them all!", "So good! Thank you!"];
@@ -570,23 +571,42 @@
     ck.style.webkitMaskImage = ck.style.maskImage = img;
     ck.style.webkitMaskComposite = "source-in"; ck.style.maskComposite = "intersect";
     ck.classList.remove("chomp"); void ck.getBoundingClientRect(); ck.classList.add("chomp");
-    crumbBurst(r, d, cuts[0].x / 100, cuts[0].y / 100, 7);
+    crumbBurst(r, d, cuts[0].x / 100, cuts[0].y / 100, 18);
   }
   const CRUMB = { sprinkle: ["#ff9fbf", "#8fd0ff", "#ffe07a", "#9fe0a8"], chocDip: ["#7a4a2e"], chocStripe: ["#7a4a2e", "#ffadc9"], pinkLace: ["#ffadc9"] };
+  // crumbs fly out in an arc, land on the table at the foot of the box, bounce, and roll to a stop.
+  // A few stay behind as a happy mess until the next box.
   function crumbBurst(r, d, fx, fy, count) {
     if (reduced()) return;
     const layer = $("crumbs"), x0 = r.left + r.width * fx, y0 = r.top + r.height * fy;
+    const floor = $("box").getBoundingClientRect().bottom - 3;
+    const fin = CRUMB[d.f] || ["#f3c98f"];
     for (let i = 0; i < count; i++) {
-      const c = document.createElement("i"), sz = 4 + Math.random() * 4;
-      const fin = CRUMB[d.f] || ["#f3c98f"], col = Math.random() < 0.6 ? "#f3c98f" : fin[Math.floor(Math.random() * fin.length)];
-      c.style.cssText = `left:${x0}px;top:${y0}px;width:${sz.toFixed(1)}px;height:${sz.toFixed(1)}px;background:${col}`;
+      const c = document.createElement("i"), sz = 3.5 + Math.random() * 6;
+      const col = Math.random() < 0.55 ? (Math.random() < 0.5 ? "#f3c98f" : "#e8b877") : fin[Math.floor(Math.random() * fin.length)];
+      c.style.cssText = `left:${x0.toFixed(1)}px;top:${y0.toFixed(1)}px;width:${sz.toFixed(1)}px;height:${sz.toFixed(1)}px;background:${col}`;
       layer.appendChild(c);
-      const dx = (Math.random() - 0.5) * 2 * (24 + Math.random() * 40) + (fx - 0.5) * 50, up = 16 + Math.random() * 30, fall = 40 + Math.random() * 50, rot = (Math.random() - 0.5) * 540;
-      c.animate([
-        { transform: "translate(-50%, -50%) translate(0, 0) rotate(0deg)", opacity: 1 },
-        { transform: `translate(-50%, -50%) translate(${(dx * 0.55).toFixed(1)}px, ${(-up).toFixed(1)}px) rotate(${(rot / 2).toFixed(0)}deg)`, opacity: 1, offset: 0.35 },
-        { transform: `translate(-50%, -50%) translate(${dx.toFixed(1)}px, ${fall.toFixed(1)}px) rotate(${rot.toFixed(0)}deg)`, opacity: 0 },
-      ], { duration: 700 + Math.random() * 350, easing: "cubic-bezier(.25,.6,.45,1)" }).onfinish = () => c.remove();
+      // a little physics: throw, fall, bounce twice, slide to a stop
+      const ang = -Math.PI / 2 + (Math.random() - 0.5) * 2.6 + (fx - 0.5) * 0.8, sp = 160 + Math.random() * 300;
+      let vx = Math.cos(ang) * sp, vy = Math.sin(ang) * sp - 60, x = 0, y = 0, rot = 0, bounces = 0;
+      const vr = (Math.random() - 0.5) * 1400, g = 1500, dt = 0.03, frames = [], fy0 = floor - y0 - sz / 2;
+      for (let t = 0; t < 2.2 && bounces < 3; t += dt) {
+        vy += g * dt; x += vx * dt; y += vy * dt; rot += vr * dt * (bounces ? 0.4 : 1);
+        if (y > fy0 && vy > 0) { y = fy0; vy *= -(0.42 - bounces * 0.1); vx *= 0.6; bounces++; }
+        frames.push({ transform: `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${rot.toFixed(0)}deg)` });
+      }
+      for (let k = 0; k < 5; k++) { x += vx * dt * (1 - k / 5); frames.push({ transform: `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${rot.toFixed(0)}deg)` }); }
+      const stay = Math.random() < 0.11;
+      if (!stay) frames.push({ ...frames[frames.length - 1], opacity: 0 });
+      const anim = c.animate(frames, { duration: frames.length * dt * 1000 + (stay ? 0 : 500), easing: "linear", fill: "forwards" });
+      anim.onfinish = () => {
+        if (!stay || $("mess").children.length >= 24) { c.remove(); return; }
+        // keep it as part of the mess, pinned to the box so it scrolls with the page
+        const wrap = $("mess"), wr = wrap.getBoundingClientRect(), cr = c.getBoundingClientRect();
+        const keep = document.createElement("i");
+        keep.style.cssText = c.style.cssText + `;left:${(cr.left + cr.width / 2 - wr.left).toFixed(1)}px;top:${(cr.top + cr.height / 2 - wr.top).toFixed(1)}px;transform:translate(-50%, -50%) rotate(${rot.toFixed(0)}deg)`;
+        wrap.appendChild(keep); c.remove();
+      };
     }
   }
   // crumbs left on the friend's face, around the mouth
