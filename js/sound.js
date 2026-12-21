@@ -211,6 +211,8 @@ window.SND = (() => {
     chime(t = 0.05) {
       lab(LAB_LEVEL.ticket, (v) => [[LN.C6, 0], [LN.G6, 0.08]].forEach(([f, at]) => v.bell({ at, f, vol: 0.07, parts: LINST.triangle, len: 0.5, wet: 0.3 })), t);
     },
+    // a hint: the house Bright Idea, two soft glockenspiel twinkles going up
+    hint() { lab(LAB_LEVEL.ticket, (v) => { v.bell({ f: LN.E6, vol: 0.05, parts: LINST.glock, wet: 0.3 }); v.bell({ at: 0.1, f: LN.A6, vol: 0.05, parts: LINST.glock, wet: 0.3 }); }); },
     // two tents touching: "Clown Honk" from the Sound Lab, a small, silly bicycle-horn honk
     boop() {
       lab(LAB_LEVEL.touch, (v) => {

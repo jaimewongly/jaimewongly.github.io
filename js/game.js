@@ -29,7 +29,7 @@
   const fresh = (n, d) => TentsGen.generate(n, d, (Math.random() * 4294967296) >>> 0).p;
 
   // ---------- current game ----------
-  let n, diff, idx, puz, tree, sol, rows, cols, grid, hist, elapsed, done;
+  let n, diff, idx, puz, tree, sol, rows, cols, grid, hist, elapsed, done, hintCount = 0;
   let cells = [], focusIdx = 0, pending = [], prevOk = new Set(), prevErr = new Set(), lay = {};
   const orth = [], king = [];
 
@@ -52,13 +52,13 @@
     const prevPuz = puz;
     grid = null;
     if (forceIdx === undefined && usable) {
-      idx = saved.idx; puz = saved.p; grid = saved.grid.split("").map(Number); hist = saved.hist || []; elapsed = saved.time || 0; done = false;
+      idx = saved.idx; puz = saved.p; grid = saved.grid.split("").map(Number); hist = saved.hist || []; elapsed = saved.time || 0; done = false; hintCount = saved.hints || 0;
     } else if (endless()) {
-      idx = -1; hist = []; elapsed = 0; done = false;
+      idx = -1; hist = []; elapsed = 0; done = false; hintCount = 0;
       puz = forceIdx === "same" && prevPuz && prevPuz.length === n * n ? prevPuz : fresh(n, diff);
     } else {
       idx = forceIdx !== undefined ? forceIdx : nextUnsolved(n, diff, saved ? saved.idx : -1);
-      hist = []; elapsed = 0; done = false;
+      hist = []; elapsed = 0; done = false; hintCount = 0;
     }
     if (!endless()) puz = list(n, diff)[idx];
     tree = puz.split("").map(ch => ch === "T");
@@ -85,7 +85,7 @@
   }
 
   function persist() {
-    S.games[gk(n, diff)] = { idx, p: puz, grid: grid.join(""), hist: hist.slice(-300), time: Math.round(elapsed), done };
+    S.games[gk(n, diff)] = { idx, p: puz, grid: grid.join(""), hist: hist.slice(-300), time: Math.round(elapsed), done, hints: hintCount };
     save();
   }
 
@@ -226,6 +226,7 @@
     $("best").textContent = b ? fmt(b) : "–";
     $("num").innerHTML = endless() ? `${HOUSE_ICONS.svg("endless")} ${(S.endless[key(n, diff)] || 0) + (done ? 0 : 1)}` : `${idx + 1} of ${list(n, diff).length}`;
     $("undo-btn").disabled = !hist.length || done;
+    $("hint-btn").disabled = done;
     showTime();
   }
 
@@ -319,6 +320,71 @@
     for (let k = 0; k < n; k++) if (lineCount(true, k) !== rows[k] || lineCount(false, k) !== cols[k]) return false;
     for (let i = 0; i < n * n; i++) if (grid[i] === T && king[i].some(j => grid[j] === T)) return false;
     return matched();
+  }
+
+  // ---------- hint ----------
+  // One gentle step, no penalty: a wrong mark put right first; else a square the puzzle's own logic
+  // solver (js/gen.js) can work out from the marks so far, close to her progress if it can; else
+  // one tent straight from the answer.
+  const STEPS = [["t_around_tents", "Tents never touch, not even corner to corner, so this square is grass."],
+    ["t_line_counts", null], ["t_lonely_tree", "This tree has just one free side left, so its tent goes here."],
+    ["t_pairing", null], ["t_tree_choices", "Whichever side this tree's tent goes, it would touch this square, so it's grass."],
+    ["t_tree_pairs", null], ["t_line_logic", null], ["t_two_lines", null],
+    ["t_no_tree", "No tree right beside this square, so it can only be grass."]];
+  const want = i => (sol[i] ? T : G);
+  const nearMarks = i => king[i].some(j => !tree[j] && grid[j] !== U);
+  function hintStep() {
+    // 1. a mistake: a tent where there's no tent, or grass where a tent goes
+    const wrong = [];
+    for (let i = 0; i < n * n; i++) if (!tree[i] && grid[i] !== U && grid[i] !== want(i)) wrong.push(i);
+    if (wrong.length) {
+      wrong.sort((a, b) => (grid[b] === T) - (grid[a] === T));
+      const i = wrong[0];
+      return { i, v: want(i), msg: grid[i] === T ? "That tent didn't belong there, so Pip rolled out grass instead." : "A tent goes where that grass was. Pip pitched it for you." };
+    }
+    // 2. a step the rules force, from the marks so far
+    const solver = new TentsGen.Solver(n, tree, rows, cols);
+    for (let i = 0; i < n * n; i++) if (!tree[i] && grid[i] !== U) solver.v[i] = grid[i];
+    try { solver.apply(solver.t_no_tree()); } catch { /* fine: the techniques below still work */ }
+    let best = null;
+    STEPS.forEach(([name, why], rank) => {
+      let ded = [];
+      try { ded = name === "t_no_tree" ? new TentsGen.Solver(n, tree, rows, cols).t_no_tree() : solver[name](); } catch { ded = []; }
+      for (const [i, v] of ded) {
+        if (tree[i] || grid[i] !== U || v !== want(i)) continue;
+        const score = (nearMarks(i) ? 2 : 0) + (v === T ? 1 : 0);
+        if (!best || score > best.score || (score === best.score && rank < best.rank)) best = { i, v, score, rank, why };
+      }
+    });
+    if (best) {
+      const { i, v } = best;
+      const msg = best.why || (STEPS[best.rank][0] === "t_line_counts" ? (v === G ? "This row or column already has all its tents, so this square is grass."
+        : "This row or column needs every open square left for its tents.")
+        : v === T ? "Pip worked it out: a tent has to go here." : "Pip worked it out: no tent can go here, so it's grass.");
+      return { i, v, msg };
+    }
+    // 3. nothing forced right now: one tent from the answer, next to her progress if possible
+    const left = [];
+    for (let i = 0; i < n * n; i++) if (sol[i] && grid[i] !== T) left.push(i);
+    if (!left.length) return null;
+    left.sort((a, b) => nearMarks(b) - nearMarks(a));
+    return { i: left[0], v: T, msg: "Pip peeked at the answer: a tent goes here." };
+  }
+  let hintTimer = 0;
+  function hint() {
+    if (done || ptr) return;
+    const h = hintStep();
+    if (!h) return;
+    hintCount++;
+    setCell(h.i, h.v, false);
+    commit();
+    if (done) return;   // that step finished the puzzle: the win takes over
+    SND.hint();
+    toast(h.msg);
+    cells.forEach(el => el.classList.remove("hinted"));
+    const el = cells[h.i];
+    if (el) { void el.offsetWidth; el.classList.add("hinted"); clearTimeout(hintTimer); hintTimer = setTimeout(() => el.classList.remove("hinted"), 2400); }
+    if (el && !reduced()) focusCell(h.i, false);
   }
 
   // ---------- pointer + touch input ----------
@@ -439,8 +505,8 @@
     persist();
     $("board").classList.add("won");
     renderAll(); renderChrome();
-    $("win-what").textContent = endless() ? `${n}×${n} · ${DIFF_NAME[diff]} · endless show ${S.endless[key(n, diff)]}`
-      : `${n}×${n} · ${DIFF_NAME[diff]} · show ${idx + 1}`;
+    $("win-what").textContent = (endless() ? `${n}×${n} · ${DIFF_NAME[diff]} · endless show ${S.endless[key(n, diff)]}`
+      : `${n}×${n} · ${DIFF_NAME[diff]} · show ${idx + 1}`) + (hintCount ? ` · ${hintCount} hint${hintCount > 1 ? "s" : ""}` : "");
     $("win-time").innerHTML = HOUSE_ICONS.svg("timer") + " " + fmt(ms);
     $("win-best").innerHTML = isBest ? HOUSE_ICONS.svg("star") + (prev ? ` new best (was ${fmt(prev)})` : " your first time here!") : `best ${fmt(prev)}`;
     $("win-bear").innerHTML = ART.bear();
@@ -705,6 +771,7 @@
     if (b && b.dataset.m !== S.mode) { clearFx(); setRunning(false); S.mode = b.dataset.m; loadGame(n, diff); }
   });
   $("undo-btn").addEventListener("click", undo);
+  $("hint-btn").addEventListener("click", hint);
   $("restart-btn").addEventListener("click", () => { clearFx(); restart(); });
   $("new-btn").addEventListener("click", () => { clearFx(); setRunning(false); loadGame(n, diff, endless() ? "new" : nextUnsolved(n, diff, idx)); });
   $("help-btn").addEventListener("click", () => openModal($("help")));
