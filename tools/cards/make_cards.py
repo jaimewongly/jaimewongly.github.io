@@ -30,17 +30,17 @@ INK = (122, 78, 50)          # house outline #7a4e32
 
 SUBJECT = {
     "sock-drawer":           (106, 66, 704, 712),    # Day 6 mid-play: four pairs, a few dots, the clothesline above (no full answer)
-    "cozy-kitchen":          (368, 0, 832, 720),     # home screen at 2x, fresh save: the centre panel (Pepper peeks beside it)
+    "cozy-kitchen":          (368, 0, 832, 720),    # home screen at 2x, fresh save: the centre panel (Pepper peeks beside it; house eyes 2026-12-20)
     "fish-tanks":            (372, 134, 832, 590),
     "little-lagoons":        (334, 64, 868, 604),
     "double-bubble":         (293, 52, 908, 668),    # early fish board, tiers 2-128 only (no spoilers), fins-and-frosting 53f5972
-    "noon-and-moon":         (364, 226, 836, 696),
+    "noon-and-moon":         (446, 312, 754, 620),    # 8x8 Medium, puzzle 1 fresh: suns with the house eyes (2026-12-20)
     "little-constellations": (372, 152, 828, 606),
     "patchwork-sums":        (140, 66, 740, 668),
     "picross":               (290, 66, 910, 632),
     "carrot-patch":          (368, 192, 830, 658),
     "sunny-stacks":          (202, 124, 676, 600),
-    "sunny-slice":           (0, 84, 1200, 720),
+    "sunny-slice":           (30, 84, 1000, 600),    # Day 2 kitchen, doors open: Rory at the counter (house eyes, 2026-12-20)
     "snack-snake":           (0, 0, 1200, 720),      # crop of the sage board from the snake session (commit 9409558, house-style snacks)
     "cookie-rush":           (24, 0, 860, 720),      # ovens, shelves and bowl (Cubby peeks beside them)
     "fours-company":         (294, 160, 906, 528),
@@ -51,9 +51,9 @@ SUBJECT = {
     "lets-go-fishing-remake": (60, 150, 900, 570),    # Sheba reeling in a rainbow trout, with fish shadows
     "flying-pig-racers":     (232, 54, 968, 592),    # 760x720 capture of ?shot&round=5&steps=40, centred: mid-race, rainbow trail
     "snowfall-stars":        (380, 168, 824, 612),    # 8x8 Medium mid-play, 4 of 8 Puffy stars, corner frost (2026-12-20 polish)
-    "yarn-paws":             (514, 52, 1126, 668),    # 6x6 Medium Endless, side-panel layout, tuxedo kitten happy with his Sky yarn
+    "yarn-paws":             (522, 128, 1120, 720),    # 6x6 Medium Endless, fresh: kittens with the house eyes (2026-12-20)
     "teacup-cryptics":       (102, 118, 674, 610),   # puzzle 3 just started: clue bar + grid, three scattered letters, no whole answer (Rosie era)
-    "spider-solitaire":      (296, 170, 1112, 622),   # Easy mid-play: runs building, an Ace face and a Queen, the bottom-left home row (2026-12-20)
+    "spider-solitaire":      (44, 164, 704, 470),    # Easy fresh deal: A, J and K Suit Buddies (house eyes, 2026-12-20); short, so Lacey's face clears the board
     "chess-pals":            (176, 140, 702, 664),    # warm-wood board, classic pieces (fbe135c), mid-game vs Daisy: the board only (Daisy peeks beside it)
     "parcel-post":           (517, 88, 1043, 613),    # 7x7 Medium mid-sheet, 7 of 12 parcels wrapped
     "tile-garden":           (538, 110, 1006, 650),   # values from the Tile Garden session (d5f7fdc); rebuilds the live tile (2026-12-20)
