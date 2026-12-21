@@ -253,7 +253,7 @@
   // and only again when the game list changes or a week has passed (register/update re-checks each game's
   // worker, which only downloads anything if the game changed). No prompts; a small note in the footer.
   // (?preload on the web page forces a run, for testing.)
-  const OFF_KEY = "arcade.offline", WEEK = 7 * 864e5;
+  const OFF_KEY = "arcade.offline", DAY = 864e5, WEEK = 7 * DAY;
   const installed = () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
   function offlineNote(t) { const n = $("offline"); if (n) n.textContent = t || ""; }
   const idle = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 4000 }) : setTimeout(r, 400)));
@@ -280,7 +280,8 @@
     const list = GAMES.filter((g) => !g.soon && typeof g.url === "string" && g.url.startsWith("/"));
     const sig = list.map((g) => g.id).join(",");
     const st = s.json(OFF_KEY) || {};
-    if (!forced && st.sig === sig && Date.now() - (st.at || 0) < WEEK) {
+    // all ready: re-check weekly; some missing (a game without its worker yet): daily
+    if (!forced && st.sig === sig && Date.now() - (st.at || 0) < (st.ready === list.length ? WEEK : DAY)) {
       if (st.ready) offlineNote(st.ready === list.length ? "All games ready offline" : `${st.ready} games ready offline`);
       return;
     }
@@ -290,6 +291,7 @@
       await idle();
       if (await readyOffline(g, st.sig === sig || forced)) ready++;
     }
+    if (!ready) return; // nothing worked (offline, blocked): try again next launch
     try { ls && ls.setItem(OFF_KEY, JSON.stringify({ sig, at: Date.now(), ready })); } catch (e) { /* private mode */ }
     offlineNote(ready === list.length ? "All games ready offline" : ready ? `${ready} games ready offline` : "");
   }
