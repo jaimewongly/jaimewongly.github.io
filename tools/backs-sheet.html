@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!-- Card backs close-up for Jaime (2026-12-20). ?shot=<file url of the in-game stock crop> -->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 22px 26px 26px; width: 1148px; background: #fbf6ee; font-family: Fredoka, sans-serif; color: #5a3a26; }
+  h1 { margin: 0 0 4px; color: #7a4e32; font-size: 30px; font-weight: 600; }
+  .lead { margin: 0 0 16px; font-size: 15px; color: #8a7463; }
+  .wrap { display: flex; gap: 22px; align-items: stretch; }
+  section { background: #fffaf3; border: 3px solid #7a4e32; border-radius: 22px; padding: 14px 18px 16px; box-shadow: 0 4px 0 #ead9c4; }
+  h2 { margin: 0 0 10px; font-size: 20px; font-weight: 600; }
+  .shot { display: block; border: 2px solid #7a4e32; border-radius: 12px; width: 360px; }
+  .backs { display: flex; gap: 18px; }
+  figure { margin: 0; text-align: center; }
+  figure svg { width: 140px; height: 196px; display: block; }
+  figcaption { margin-top: 8px; font-size: 16px; font-weight: 500; }
+  figcaption small { display: block; font-size: 13px; color: #8a7463; font-weight: 400; }
+  .on svg { outline: 4px solid #ffd36a; outline-offset: 4px; border-radius: 12px; }
+</style></head><body>
+<h1>Spider Solitaire: the backs of the cards</h1>
+<p class="lead">The face-down cards in the columns and the stock pile (bottom right) show the card back. The mint gingham is the new default with the green table; the others can be picked any time in Settings (the gear).</p>
+<div class="wrap">
+  <section><h2>In the game (iPad)</h2><img class="shot" id="shot"></section>
+  <section><h2>All four backs</h2><div class="backs" id="backs"></div></section>
+</div>
+<script src="../js/art.js"></script>
+<script>
+  document.getElementById('shot').src = new URLSearchParams(location.search).get('shot');
+  const names = { gingham: ['Mint gingham', 'the default: a daisy on a mint check'], web: ['Lavender web', 'the old default: Lacey on her web'], stars: ['Night stars', 'navy with a moon and stars'], hearts: ['Pink hearts', 'little hearts on pink'] };
+  document.getElementById('backs').innerHTML = ['gingham', 'web', 'stars', 'hearts'].map((b) => `<figure class="${b === 'gingham' ? 'on' : ''}">${Art.back({ back: b })}<figcaption>${names[b][0]}<small>${names[b][1]}</small></figcaption></figure>`).join('');
+</script></body></html>

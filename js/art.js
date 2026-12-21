@@ -34,6 +34,14 @@ window.Art = (() => {
   };
   const shapeEl = (p, attrs) => (p[0] === 'path' ? `<path d="${p[1]}" ${attrs}/>` : `<circle cx="${p[1]}" cy="${p[2]}" r="${p[3]}" ${attrs}/>`);
   /* a suit pip with one clean outline all round (outline drawn underneath at double width, fill on top) */
+  // house eyes (Jaime, 2026-12-20): tall ovals at +30%. r = the old round dot's radius; s = r / 6.2 (house-eyes-spec.md)
+  const r4 = (n) => Math.round(n * 1e4) / 1e4;
+  function eye(cx, cy, r, fill, hl = false) {
+    const k = r / 6.2;
+    let e = `<ellipse cx="${r4(cx)}" cy="${r4(cy - k)}" rx="${r4(5.33 * k)}" ry="${r4(10.4 * k)}" fill="${fill}"/>`;
+    if (hl) e += `<circle cx="${r4(cx + 1.82 * k)}" cy="${r4(cy - 5.68 * k)}" r="${r4(1.71 * k)}" fill="#fff"/>`;
+    return e;
+  }
   function pip(suit, x, y, size, colour, outline = 1.4, face = false, rot = 0) {
     const w = outline / size;
     let s = `<g transform="translate(${x} ${y}) scale(${size})${rot ? ` rotate(${rot})` : ''}">`;
@@ -43,7 +51,7 @@ window.Art = (() => {
       // a little face for the aces: dot eyes, pink cheeks, a tiny smile (cream eyes on the dark suits)
       const dark = colour === COLOURS.classic.spades || colour === COLOURS.four.clubs;
       const ink = dark ? '#fff4e6' : O, fy = suit === 'spades' || suit === 'clubs' ? 0.05 : -0.06;
-      s += `<circle cx="-0.13" cy="${fy}" r="0.045" fill="${ink}"/><circle cx="0.13" cy="${fy}" r="0.045" fill="${ink}"/>`;
+      s += eye(-0.13, fy, 0.045, ink) + eye(0.13, fy, 0.045, ink);
       s += `<ellipse cx="-0.23" cy="${fy + 0.09}" rx="0.06" ry="0.035" fill="${BLUSH}" opacity="${dark ? 0.85 : 1}"/><ellipse cx="0.23" cy="${fy + 0.09}" rx="0.06" ry="0.035" fill="${BLUSH}" opacity="${dark ? 0.85 : 1}"/>`;
       s += `<path d="M-0.05,${fy + 0.07} Q-0.025,${fy + 0.11} 0,${fy + 0.075} Q0.025,${fy + 0.11} 0.05,${fy + 0.07}" fill="none" stroke="${ink}" stroke-width="0.022" stroke-linecap="round" stroke-linejoin="round"/>`;
     }
@@ -75,7 +83,7 @@ window.Art = (() => {
     const ey = opt.ey ?? 3, ex = opt.ex ?? 9, ink = opt.ink || O;
     let s = `<ellipse cx="${-ex - 6}" cy="${ey + 7}" rx="4.6" ry="2.8" fill="${BLUSH}"/><ellipse cx="${ex + 6}" cy="${ey + 7}" rx="4.6" ry="2.8" fill="${BLUSH}"/>`;
     if (opt.sleepy) s += `<path d="M${-ex - 3},${ey} Q${-ex},${ey + 3} ${-ex + 3},${ey} M${ex - 3},${ey} Q${ex},${ey + 3} ${ex + 3},${ey}" fill="none" ${ln(SW2)} stroke="${ink}"/>`;
-    else s += `<circle cx="${-ex}" cy="${ey}" r="2.6" fill="${ink}"/><circle cx="${ex}" cy="${ey}" r="2.6" fill="${ink}"/>`;
+    else s += eye(-ex, ey, 2.6, ink) + eye(ex, ey, 2.6, ink);
     if (opt.muzzle) s += `<ellipse cx="0" cy="${ey + 8}" rx="8" ry="5.6" fill="${opt.muzzle}"/>`;
     if (opt.nose) s += `<path d="M-2.6,${ey + 5.4} H2.6 L0,${ey + 8} Z" fill="${opt.nose}" ${ln(1.2)}/>`;
     s += `<path d="M-3.2,${ey + 9} Q-1.6,${ey + 11.4} 0,${ey + 9.4} Q1.6,${ey + 11.4} 3.2,${ey + 9}" fill="none" ${ln(1.5)} stroke="${ink}"/>`;
@@ -351,7 +359,7 @@ window.Art = (() => {
     // face
     s += `<ellipse cx="-30" cy="22" rx="9" ry="5.6" fill="${BLUSH}"/><ellipse cx="30" cy="22" rx="9" ry="5.6" fill="${BLUSH}"/>`;
     if (pose === 'tada') s += `<path d="M-24,6 Q-18,-1 -12,6 M12,6 Q18,-1 24,6" fill="none" stroke="${O}" stroke-width="4.4" stroke-linecap="round"/>`;
-    else s += `<circle cx="-18" cy="6" r="5.4" fill="${O}"/><circle cx="18" cy="6" r="5.4" fill="${O}"/><circle cx="-16.4" cy="4.2" r="1.7" fill="#fff"/><circle cx="19.6" cy="4.2" r="1.7" fill="#fff"/>`;
+    else s += eye(-18, 6, 5.4, O, true) + eye(18, 6, 5.4, O, true);
     s += pose === 'tada' ? `<path d="M-9,20 Q0,33 9,20 Z" fill="#ff8fa3" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>`
       : `<path d="M-7,20 Q-3.5,25 0,21 Q3.5,25 7,20" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`;
     // bow on top
