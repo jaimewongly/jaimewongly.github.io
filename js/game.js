@@ -9,14 +9,17 @@
   const DAILY = { n: 8, diff: 'medium' };          // today's window: one new 8×8 Medium for everyone each day
 
   /* ---------- saved data ----------
-     settings: size, diff, mode ('windows' | 'daily'), marks, sound, seenHow
+     settings: size, diff, mode ('windows' | 'endless' | 'daily'), marks, sound, seenHow
      games:  'size-diff#idx' (a window) or 'daily#YYYY-MM-DD' -> { m: marks string, ms, solved }   (the Arcade reads these)
      cur:    'size-diff' -> the window you're on     solved: 'size-diff' -> [idx, ...]
-     best:   'size-diff' or 'daily' -> fastest ms   dailyDone: date -> ms   daily: { date, str } (today's puzzle)  wins */
+     best:   'size-diff', 'endless-size-diff' or 'daily' -> fastest ms   dailyDone: date -> ms   daily: { date, str } (today's puzzle)  wins
+     endless: 'size-diff' -> the Endless window you're on (puzzle string)   endlessNext: 'size-diff' -> one made ahead
+     endlessDone: 'size-diff' -> how many Endless windows solved; its marks are in games['endless#size-diff'] */
   let S;
   try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
   S.settings = Object.assign({ size: 5, diff: 'easy', mode: 'windows', marks: true, sound: true, seenHow: false }, S.settings);
-  for (const k of ['best', 'games', 'cur', 'solved', 'dailyDone']) if (!S[k] || typeof S[k] !== 'object') S[k] = {};
+  if (!['windows', 'endless', 'daily'].includes(S.settings.mode)) S.settings.mode = 'windows';
+  for (const k of ['best', 'games', 'cur', 'solved', 'dailyDone', 'endless', 'endlessNext', 'endlessDone']) if (!S[k] || typeof S[k] !== 'object') S[k] = {};
   S.wins = S.wins || 0;
   // from the first version: one random board per size, kept as { idx, m, ms, solved } under 'size-diff'
   for (const k of Object.keys(S.games)) {
@@ -33,6 +36,8 @@
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const dayNum = (ds) => { const [y, m, d] = ds.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
   const isDaily = () => S.settings.mode === 'daily';
+  const isEndless = () => S.settings.mode === 'endless';
+  const sizeDiff = () => S.settings.size + '-' + S.settings.diff;
   const COUNT = (k) => PUZZLES[k].length;
   const solvedList = (k) => (S.solved[k] = S.solved[k] || []);
   function streak() {
@@ -64,9 +69,52 @@
     return g.str;
   }
 
+  /* ---------- Endless: fresh windows from a Web Worker (big boards can take a few seconds),
+     always one made ahead for each size and difficulty, kept so it's ready next visit too ---------- */
+  let worker = null, wid = 0, making = null;
+  const wanted = {}, asked = {};
+  function maker() {
+    if (worker === null) {
+      try { worker = new Worker('js/worker.js?v=1'); worker.onmessage = (e) => made(wanted[e.data.id], e.data.str); }
+      catch (e) { worker = false; }   // no workers (opened from a file): make them here instead
+    }
+    return worker;
+  }
+  function ask(sd) {
+    if (S.endlessNext[sd] || asked[sd]) return;
+    asked[sd] = true;
+    const [n, diff] = sd.split('-'), seed = (Math.random() * 4294967296) >>> 0, w = maker();
+    if (w) { wanted[++wid] = sd; w.postMessage({ id: wid, n: +n, diff, seed }); }
+    else setTimeout(() => {
+      for (let s = seed; ; s = (s + 7919) >>> 0) { const g = StarEngine.generate(+n, diff, s); if (g && StarEngine.countSolutions(StarEngine.parse(g.str), 2) === 1) { made(sd, g.str); return; } }
+    }, 30);
+  }
+  function made(sd, str) {
+    asked[sd] = false; S.endlessNext[sd] = str; save();
+    if (making === sd) { making = null; if (isEndless() && sizeDiff() === sd) start({ newPuzzle: true }); }
+  }
+
   function start(opt = {}) {
     closeWin(true);
-    if (isDaily()) {
+    if (isEndless()) {
+      const sd = sizeDiff();
+      if (opt.newPuzzle || !S.endless[sd]) {
+        if (!S.endlessNext[sd]) {
+          // making one takes a moment: hide the old board (so it can't be played by mistake) and say so
+          making = sd; ask(sd); locked = true;
+          renderPickers();
+          $('levelbar').innerHTML = '<span class="solved">Making a new window…</span>';
+          $('newBtn').disabled = true; $('wrap').style.visibility = 'hidden';
+          return;
+        }
+        S.endless[sd] = S.endlessNext[sd]; delete S.endlessNext[sd];
+        S.games['endless#' + sd] = { m: '', ms: 0, solved: false };
+      }
+      making = null; $('newBtn').disabled = false; $('wrap').style.visibility = '';
+      key = 'endless-' + sd; idx = 0; gkey = 'endless#' + sd;
+      p = StarEngine.parse(S.endless[sd]);
+      ask(sd);   // have the next one ready
+    } else if (isDaily()) {
       if (!(S.daily && S.daily.date === today())) {
         // making a window takes a moment: say so, then build it after this paint
         $('levelbar').innerHTML = '<span class="solved">Making today’s window…</span>';
@@ -76,6 +124,7 @@
       key = 'daily'; idx = 0; gkey = 'daily#' + today();
       p = StarEngine.parse(dailyStr());
     } else {
+      making = null; $('newBtn').disabled = false; $('wrap').style.visibility = '';
       key = S.settings.size + '-' + S.settings.diff;
       idx = opt.idx != null ? opt.idx : S.cur[key] != null && PUZZLES[key][S.cur[key]] ? S.cur[key] : firstUnsolved(key);
       S.cur[key] = idx; gkey = key + '#' + idx;
@@ -121,7 +170,7 @@
   /* ---------- picker: mode cards, labelled size and difficulty, which window ---------- */
   function renderPickers() {
     const m = S.settings.mode, doneToday = !!S.dailyDone[today()];
-    $('modes').innerHTML = [['windows', HOUSE_ICONS.svg('snowflake') + ' Windows', '30 per size, in order'], ['daily', HOUSE_ICONS.svg('daily') + ' Daily', doneToday ? 'Done today ' + HOUSE_ICONS.svg('check') : 'A new one each day']]
+    $('modes').innerHTML = [['windows', HOUSE_ICONS.svg('snowflake') + ' Windows', '30 per size, in order'], ['endless', HOUSE_ICONS.svg('endless') + ' Endless', 'New every time'], ['daily', HOUSE_ICONS.svg('daily') + ' Daily', doneToday ? 'Done today ' + HOUSE_ICONS.svg('check') : 'A new one each day']]
       .map(([v, nm, ds]) => `<button class="pm-card${m === v ? ' on' : ''}" role="radio" aria-checked="${m === v}" data-mode="${v}"><span class="nm">${nm}</span><span class="ds">${ds}</span></button>`).join('');
     $('sizeRow').hidden = $('diffRow').hidden = isDaily();
     $('sizes').innerHTML = SIZES.map((s) => `<button data-size="${s}" aria-pressed="${s === S.settings.size}">${s}×${s}</button>`).join('');
@@ -129,26 +178,30 @@
     if (isDaily()) {
       const st = streak();
       $('levelbar').innerHTML = `<span>Today’s window · ${DAILY.n}×${DAILY.n} ${DIFF_NAME[DAILY.diff]}</span>` + (st ? `<span class="solved">· ${st}-day streak</span>` : '');
+    } else if (isEndless()) {
+      const done = S.endlessDone[sizeDiff()] || 0;
+      $('levelbar').innerHTML = `<span>Endless · ${S.settings.size}×${S.settings.size} ${DIFF_NAME[S.settings.diff]}</span>` + (done ? `<span class="solved">· ${done} solved</span>` : '');
     } else {
       const nDone = solvedList(key).length, won = solvedList(key).includes(idx);
       $('levelbar').innerHTML = `<button id="prevWin" aria-label="Previous window">‹</button><span>Window ${idx + 1} of ${COUNT(key)}${won ? ' <span class="won">' + HOUSE_ICONS.svg('check') + '</span>' : ''}</span>` +
         `<button id="nextWin" aria-label="Next window number">›</button><span class="solved">${nDone} solved</span>`;
     }
-    $('newBtn').textContent = isDaily() ? 'Play windows' : 'Next window';
-    $('winNext').textContent = isDaily() ? 'Play windows' : 'Next window';
+    $('newBtn').textContent = isDaily() ? 'Play windows' : isEndless() ? 'New window' : 'Next window';
+    $('winNext').textContent = isDaily() ? 'Play windows' : isEndless() ? 'New window' : 'Next window';
   }
   const switchTo = (f) => { persist(); f(); start(); };
   $('modes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.dataset.mode === S.settings.mode) return; switchTo(() => (S.settings.mode = b.dataset.mode)); });
   $('sizes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; switchTo(() => (S.settings.size = +b.dataset.size)); });
   $('diffs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; switchTo(() => (S.settings.diff = b.dataset.diff)); });
   $('levelbar').addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b || isDaily()) return;
+    const b = e.target.closest('button'); if (!b || isDaily() || isEndless()) return;
     const N = COUNT(key), to = (idx + (b.id === 'prevWin' ? N - 1 : 1)) % N;
     persist(); start({ idx: to });
   });
   function nextWindow() {
     persist();
     if (isDaily()) { S.settings.mode = 'windows'; start(); return; }
+    if (isEndless()) { if (!making) start({ newPuzzle: true }); return; }
     start({ idx: firstUnsolved(key, idx) });
   }
 
@@ -323,7 +376,7 @@
   });
   $('restartBtn').addEventListener('click', () => {
     if (winRunning) return;
-    if (game.solved) { start({ idx, fresh: true }); return; }   // "Play again" on a finished window
+    if (game.solved) { start({ idx, fresh: true }); return; }   // "Play again" on a finished window (in Endless, the same one again)
     const ch = [];
     for (let i = 0; i < p.N; i++) if (stateOf(i)) ch.push([i, stateOf(i), 0]);
     if (ch.length) commit(ch, { sound: () => SND.peel() });
@@ -424,6 +477,7 @@
     if (isBest) S.best[key] = ms;
     S.wins = (S.wins || 0) + 1;   // read by the Arcade page
     if (isDaily()) S.dailyDone[today()] = Math.min(ms, S.dailyDone[today()] || Infinity);
+    else if (isEndless()) S.endlessDone[sizeDiff()] = (S.endlessDone[sizeDiff()] || 0) + 1;
     else if (!solvedList(key).includes(idx)) solvedList(key).push(idx);
     persist(); renderPickers(); refresh();
     const card = () => { winRunning = false; winSkip = null; refresh(); showWin(ms, isBest, prevBest); };
@@ -510,6 +564,7 @@
     $('winTitle').textContent = isDaily() ? 'Today’s window glows!' : 'All aglow!';
     $('winInfo').textContent = isDaily()
       ? `Daily · ${fmt(ms)}` + (streak() > 1 ? ` · ${streak()}-day streak` : '')
+      : isEndless() ? `Endless · ${p.n}×${p.n} ${DIFF_NAME[S.settings.diff]} · ${fmt(ms)}`
       : `Window ${idx + 1} · ${p.n}×${p.n} ${DIFF_NAME[S.settings.diff]} · ${fmt(ms)}`;
     $('winBest').innerHTML = isBest ? HOUSE_ICONS.svg('star') + (prevBest ? ' New best time!' : isDaily() ? ' Your first daily window!' : ' Your first time at this size!') : 'Best ' + fmt(prevBest);
     $('win').hidden = false; winOverBoard();
