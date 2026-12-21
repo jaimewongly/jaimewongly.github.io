@@ -135,8 +135,8 @@ window.SND = (() => {
   // how loud each sound plays (1 = as written); the clear chime is the main sound
   // balanced 2026-12-20 (Jaime: "some were louder than the others"), measured as the loudest 100 ms:
   // a plain match -32; special moments about -29.5 even with the match under them; the win -28;
-  // swap and landing quieter, about -40 and -42
-  const LEVEL = { land: 0.8, tap: 1, swap: 1.8, clear: 0.8, clink: 0.8, cross: 0.38, beam: 1, rainbow: 1, bad: 0.6, made: 0.6, blast: 0.75, shuffle: 1, win: 0.65, section: 1 };
+  // swap and landing quieter, about -40 and -39 to -41
+  const LEVEL = { land: 1.1, tap: 1, swap: 1.8, clear: 0.8, clink: 0.8, cross: 0.38, beam: 1, rainbow: 1, bad: 0.6, made: 0.6, blast: 0.75, shuffle: 1, win: 0.65, section: 1 };
   // the clear chime climbs a major scale as a cascade goes on, so chains sound like a little tune
   const CHAIN = [N.E5, N.G5, N.A5, N.C6, N.D6, N.E6, N.G6, N.A6];
 
@@ -146,10 +146,31 @@ window.SND = (() => {
     unlock() { ensure(); },
     // is the sound asleep (an iPad/phone paused it)? used to show "tap anywhere for sound"
     asleep() { return on && !!ctx && (audioStale || ctx.state !== "running"); },
-    // gems landing after they fall (Jaime: "when the gems fill in there should be a sound"): one soft,
-    // muted settle per fall, like gems dropping onto velvet, a touch lower for bigger falls
-    land(rows) {
-      const r = Math.min(4, rows || 1), f = 620 - r * 40;
+    // gems landing after they fall (Jaime: "when the gems fill in there should be a sound"). Options for her
+    // to pick on the try-it page; quiet, under the match clink. cols = the columns that filled, left to right.
+    //   settle  one soft, muted settle, like gems dropping onto velvet (live since 2026-12-20)
+    //   patter  a light pitter-patter of tiny crystal taps, one per column as it settles
+    //   marble  soft round marble plinks, a few, staggered
+    //   ripple  a gentle little chime ripple down a pentatonic scale
+    //   none    silence
+    landStyle: "settle",
+    land(rows, cols, style) {
+      const st = style || S.landStyle, r = Math.min(4, rows || 1);
+      const cs = (cols && cols.length ? cols : [3, 4]).slice().sort((a, b) => a - b);
+      if (st === "none") return;
+      if (st === "patter") return lab(LEVEL.land * 0.93, (v) => cs.forEach((c, n) => {
+        const f = 2300 + c * 90 + (Math.random() * 120 - 60);
+        v.tone({ at: n * 0.032, f, to: f * 0.92, glide: 0.02, dur: 0.035, vol: 0.05, type: "triangle", lp: 5200, attack: 0.001, wet: 0.25 });
+        v.tone({ at: n * 0.032, f: f * 2.01, dur: 0.02, vol: 0.012, type: "sine", attack: 0.001 });
+      }));
+      if (st === "marble") return lab(LEVEL.land * 0.73, (v) => cs.filter((_, n) => n % 2 === 0).slice(0, 4).forEach((c, n) => {
+        const f = 980 + c * 35 - n * 60;
+        v.tone({ at: n * 0.055, f: f * 1.25, to: f, glide: 0.018, dur: 0.11, vol: 0.07, type: "sine", attack: 0.002, wet: 0.3 });
+        v.tone({ at: n * 0.055, f: f * 2.7, dur: 0.04, vol: 0.012, type: "sine", attack: 0.001 });
+      }));
+      if (st === "ripple") return lab(LEVEL.land * 0.92, (v) => [N.A6, N.E6, N.D6, N.A5].slice(0, 2 + Math.min(2, cs.length >> 1)).forEach((f, n) =>
+        v.bell({ at: n * 0.045, f, vol: 0.022, parts: INST.celesta, len: 0.5, wet: 0.4 })));
+      const f = 620 - r * 40;
       lab(LEVEL.land, (v) => {
         v.tone({ f, to: f * 0.82, glide: 0.05, dur: 0.07, vol: 0.09, type: "triangle", lp: 1800, attack: 0.002, wet: 0.15 });
         v.tone({ at: 0.045, f: f * 1.5, to: f * 1.3, glide: 0.04, dur: 0.05, vol: 0.04, type: "triangle", lp: 2200, attack: 0.002, wet: 0.15 });
