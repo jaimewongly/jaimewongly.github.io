@@ -139,11 +139,13 @@
     ["Dandelion", () => L("M20,22 V37", STEM, 2.6) + S("M20,35.4 L13.6,33.4 L15.6,31.4 L10.6,29.6 L13.4,28 L9.4,25.4 C14.6,25.6 19,29 20,35.4 Z", LEAF2, 1.8) +
       U([pc(20, 13.5, 8.4), ...Array.from({ length: 12 }, (_, i) => pc(20 + 8.8 * Math.cos(i * Math.PI / 6), 13.5 + 8.8 * Math.sin(i * Math.PI / 6), 3.4))], "#ffd23f") +
       ring(12, a => `<path d="M20,13.5 V5.4" stroke="#eaa520" stroke-width="1.3" stroke-linecap="round" transform="rotate(${a + 15} 20 13.5)"/>`) + D(20, 13.5, 2.4, "#ffe066")],
-    // Turtle "Spotty" (Jaime's pick, 2026-12-20): smooth dome with round spots, big friendly head out front, no blush
-    ["Turtle", () => E(10.6, 31.4, 3.8, 3, "#c6e27a") + E(23.6, 31.4, 3.8, 3, "#c6e27a") + S("M4,27.6 L1.4,29.2 L4.4,30.4 Z", "#c6e27a", 1.6) +
-      C(32.6, 22, 6.2, "#c6e27a") + D(34.6, 20.4, 1.7, O) + D(35.1, 19.8, 0.55, "#fff") + L("M33.6,24.6 q1.8,1.4 3.6,-0.2", O, 1.4) +
-      S("M3,28.4 C3,12 29,12 29,28.4 Z", "#8fd07a") + D(16, 18.8, 2.6, "#5a9a48") + D(9.4, 23.4, 2.1, "#5a9a48") + D(22.6, 23.4, 2.1, "#5a9a48") + D(16, 25.4, 1.6, "#5a9a48") +
-      S("M2,27.6 H30 V30.4 H2 Z", "#c6e27a", 1.8)],
+    // Turtle "Classic, dark lines" (Jaime's pick, 2026-12-20): round dome, centre plate, every plate line in the house outline;
+    // head out front on a short neck, a little smile, no blush. Drawn at 92.5% so his nose (outline and all) clears the tile edge.
+    ["Turtle", () => `<g transform="translate(0.76,2.48) scale(.925)">` + E(11, 31, 3.6, 3, "#c6e27a") + E(24, 31, 3.6, 3, "#c6e27a") + S("M4.4,27 L1.6,28.6 L4.6,29.8 Z", "#c6e27a", 1.6) +
+      U([pp("M27,24 C28,21 30,19 32,19"), pe(33.4, 20.6, 5.4, 4.8)], "#c6e27a") + D(35, 19.4, 1.7, O) + D(35.5, 18.8, 0.55, "#fff") + L("M35.4,23 q1.4,0.8 2.6,-0.4", O, 1.3) +
+      `<clipPath id="tg-shell"><path d="M3.5,28 C3.5,12 30,12 30,28 Z"/></clipPath>` + S("M3.5,28 C3.5,12 30,12 30,28 Z", "#8fd07a") +
+      `<g clip-path="url(#tg-shell)">` + S("M12.6,28 L13.6,19.6 H19.9 L20.9,28 Z", "#b2e09a", 1.6) + L("M13.6,19.6 L11.4,14 M19.9,19.6 L22.1,14 M12.6,23.8 H4 M20.9,23.8 H30", O, 1.6) + `</g>` +
+      S("M2.4,27.4 H31.2 V30.2 H2.4 Z", "#c6e27a", 1.8) + `</g>`],
   ];
   PICKED.forEach(([n, d]) => { byName[n] = d; });
   const KEPT_FIX = {
