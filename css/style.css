@@ -86,7 +86,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .tab.active { background: var(--sea-2); color: #fff; box-shadow: 0 3px 0 var(--sea-deep); }
 
 .endless { border: 0; width: 100%; margin: 12px 0 0; padding: 13px 16px; border-radius: 18px; color: #fff; text-align: center; align-items: center; cursor: pointer;
-  background: linear-gradient(120deg, var(--sea-2), var(--sea-deep)); box-shadow: 0 4px 0 #24768c, 0 6px 14px rgba(52,70,90,.12);
+  background: var(--sea-2); box-shadow: 0 4px 0 #24768c;
   display: flex; flex-direction: column; gap: 2px; font-family: inherit; transition: transform .12s; }
 .endless #endless-title { font-size: 20px; font-weight: 600; }
 .endless .sub { font-size: 14px; opacity: .9; }
