@@ -130,7 +130,7 @@
       flashes += `<line class="flash" data-e="${e}" ${seg}/>`;
       crosses += `<path class="cross" data-e="${e}" d="M${mx - s} ${my - s}L${mx + s} ${my + s}M${mx + s} ${my - s}L${mx - s} ${my + s}"/>`;
     }
-    for (let v = 0; v < T.V; v++) { const [x, y] = dotXY(v); dots += `<circle class="ring" data-v="${v}" cx="${x}" cy="${y}" r="2"/><circle class="dot" data-v="${v}" cx="${x}" cy="${y}" r=".8"/>`; }
+    for (let v = 0; v < T.V; v++) { const [x, y] = dotXY(v); dots += `<circle class="ring" data-v="${v}" cx="${x}" cy="${y}" r="2"/><circle class="dot" data-v="${v}" cx="${x}" cy="${y}" r=".55"/>`; }
     svg.innerHTML = `<rect x="${-M}" y="${-M}" width="${W}" height="${W}" fill="transparent"/><g>${cellsS}</g><g>${cluesS}</g><g>${flashes}</g><g>${crosses}</g><g>${dots}</g><g id="t-o"></g><g id="t-f"></g><g id="t-s"></g><g id="park-layer"></g><g id="runner-layer"></g>`;
     const pick = (sel, attr, len) => { const a = new Array(len); svg.querySelectorAll(sel).forEach(x => a[+x.dataset[attr]] = x); return a; };
     el = { cell: pick(".cellbg", "k", n * n), clue: pick(".clue", "k", n * n), lo: [], lf: [], sl: [],

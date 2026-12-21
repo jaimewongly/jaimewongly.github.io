@@ -13,10 +13,10 @@
   --wood: #e2b47c;            /* the wooden toy engine's pegs, the help dots */
   --rail: #b9c0cf;
   --sleeper: #c99560;
-  --dot: #cdb497;             /* the pegs */
+  --dot: #dccdb8;             /* the pegs: small and light, so the board reads calm */
   --cross: #d6b9a3;
-  --clue: #6b5442;
-  --clue-done: #cdbba8;
+  --clue: #7d6553;
+  --clue-done: #d8cab9;
   --oops: #f07b8e;
   --inside: #e3efd3;          /* the finished circuit's inside: a little meadow */
   --hintc: #ffbe3d;
@@ -86,7 +86,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* svg parts */
 .cellbg { fill: transparent; transition: fill .3s; }
 .cellbg.in { fill: var(--inside); }
-.clue { font-family: "Fredoka", "Trebuchet MS", sans-serif; font-weight: 600; font-size: 5.8px; fill: var(--clue); text-anchor: middle; dominant-baseline: central; transition: fill .2s; pointer-events: none; }
+.clue { font-family: "Fredoka", "Trebuchet MS", sans-serif; font-weight: 500; font-size: 4.7px; fill: var(--clue); text-anchor: middle; dominant-baseline: central; transition: fill .2s; pointer-events: none; }
 .clue.done { fill: var(--clue-done); }
 /* on the win the numbers fade back as a wave of slats runs round the circuit, so the finished circuit reads calm (Jaime) */
 .board.won .clue { opacity: .25; transition: opacity 1.2s ease-out .2s; }

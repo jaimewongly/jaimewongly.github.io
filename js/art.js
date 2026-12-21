@@ -116,10 +116,11 @@ window.THEME = (() => {
           const depth = Math.min(L[1], R[1]) - py, f = 0.3, cy = py + depth * f;
           // where the cap's edge meets each slope, at the same height on both sides
           const lx = px + (L[0] - px) * ((cy - py) / (L[1] - py)), rx = px + (R[0] - px) * ((cy - py) / (R[1] - py));
-          const teeth = 4, dz = depth * 0.07;
+          // the edge between snow and stone, drawn like a kid would: a few small zigzag teeth pointing down
+          const teeth = 3, tw = (rx - lx) / teeth, dz = Math.abs(tw) * 0.55;
           let edge = "";
-          for (let j = teeth - 1; j >= 1; j--) edge += ` L${rx + (lx - rx) * (j / teeth) + (rnd() - .5) * 2},${cy + (j % 2 ? dz : -dz * 0.35)}`;
-          caps += `<path d="M${px},${py} L${rx},${cy}${edge} L${lx},${cy} Z" fill="#fff" stroke-linejoin="round"/>`;
+          for (let j = teeth - 1; j >= 0; j--) edge += ` L${lx + tw * (j + 0.5)},${cy + dz} L${lx + tw * j},${cy}`;
+          caps += `<path d="M${px},${py} L${rx},${cy}${edge} Z" fill="#fff" stroke-linejoin="round"/>`;
         }
         return `<path d="${d} L${w * 1.05},${base} Z" fill="${col}"/>${caps}`;
       };

@@ -6,7 +6,8 @@
 const f = document.getElementById("f");
 f.addEventListener("load", () => setTimeout(() => {
   const d = f.contentDocument, h = d.getElementById("help"); if (h && h.open) h.close();
-  const s = d.querySelector('[data-n="7"]'); if (s) s.click();
-  setTimeout(() => { for (let i = 0; i < 9; i++) d.getElementById("hint-btn").click(); }, 600);
+  const qs = new URLSearchParams(location.search), n = qs.get("n") || "7", hints = +(qs.get("hints") || 9);
+  const s = d.querySelector(`[data-n="${n}"]`); if (s) s.click();
+  setTimeout(() => { for (let i = 0; i < hints; i++) d.getElementById("hint-btn").click(); }, 600);
 }, 600));
 </script></body></html>
