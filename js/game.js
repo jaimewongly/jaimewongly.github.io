@@ -1,7 +1,7 @@
 // Balance: drag wooden blocks onto a stone over the water. Matter.js does the physics; we draw everything.
 (() => {
   "use strict";
-  const { Engine, Bodies, Body, Composite, Query } = Matter;
+  const { Engine, Bodies, Body, Composite, Query, Events } = Matter;
   const ART = window.ART, LV = window.LEVELS, HI = window.HOUSE_ICONS;
   const W = LV.W, H = LV.H, WATER = LV.WATER;
   const COUNT_MS = 3000, STEP = Math.PI / 4;                // count length; one press of a turn button is 45 degrees
@@ -145,7 +145,7 @@
     Composite.add(engine.world, b.body);
     b.state = "world"; b.placedAt = clock();
     if (b.k === "grav") { b.flipAt = b.placedAt + FLIP_MS; setHint("The gravity block is about to flip everything. Hold on!", true); }
-    SND.knock(0.6);
+    SND.turn();   // a soft let-go; the thud comes when it lands
     selected = blocks.findIndex(x => x.state === "tray");
     renderTray();
     checkAll();
@@ -220,6 +220,29 @@
     if (e.target.closest && e.target.closest("dialog")) return;
     if (e.key === "q" || e.key === "Q") turn(-1);
     else if (e.key === "e" || e.key === "E") turn(1);
+  });
+
+  // ---------- landing sounds: a stony tock on stone, a woody knock on another block ----------
+  const LAND_COOLDOWN = 160;                 // ms per block, so resting contacts and jitter don't rattle
+  let quiet = false;                         // the fast test runs stay silent
+  const lastThud = new Map();
+  Events.on(engine, "collisionStart", e => {
+    if (quiet) return;
+    const now = clock();
+    for (const pair of e.pairs) {
+      const A = pair.bodyA.parent, B = pair.bodyB.parent;
+      if (A.isStatic && B.isStatic) continue;
+      // how hard they met: their closing speed along the contact (Matter.js speeds are per 1/60 second)
+      const n = pair.collision.normal;
+      const speed = Math.abs((A.velocity.x - B.velocity.x) * n.x + (A.velocity.y - B.velocity.y) * n.y);
+      if (speed < 0.7) continue;
+      const mover = A.isStatic ? B : A;
+      if (now - (lastThud.get(mover.id) || 0) < LAND_COOLDOWN) continue;
+      lastThud.set(mover.id, now);
+      if (!A.isStatic && !B.isStatic) lastThud.set((mover === A ? B : A).id, now);
+      const vol = Math.min(1, 0.12 + (speed - 0.7) / 12);
+      if (A.isStatic || B.isStatic) SND.tock(vol); else SND.knock(vol);
+    }
   });
 
   // ---------- the count, splashes and the win ----------
@@ -402,7 +425,7 @@
   window.__balance = { blocks: () => blocks, engine, loadLevel, phase: () => phase, splashes: () => splashes,
     place(j, x, y, ang = 0) { blocks[j].angle = ang; startHold(j, { x, y }); moveHeld({ x, y }); drop(false); },
     // run the world `ms` forward as fast as it will go
-    run(ms) { for (let t = 0; t < ms; t += 1000 / 60) { Engine.update(engine, 1000 / 60); skew += 1000 / 60; step(performance.now() + skew); } },
+    run(ms) { quiet = true; for (let t = 0; t < ms; t += 1000 / 60) { Engine.update(engine, 1000 / 60); skew += 1000 / 60; step(performance.now() + skew); } quiet = false; },
     gravity: () => engine.gravity.y };
 })();
 if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.tap());

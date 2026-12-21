@@ -49,7 +49,10 @@ window.SND = (() => {
     set(v) { on = !!v; if (!on && ctx) ctx.suspend().catch(() => {}); if (on && ctx) ctx.resume().catch(() => {}); },
     unlock() { ensure(); },
     pick() { note(523, 0, 0.1, 0.4, "triangle"); },
-    knock(v = 1) { note(196, 0, 0.12, 0.7 * v, "triangle"); noise(0, 0.06, 0.5 * v, 900, 2); },
+    // a block landing on another block: a light, hollow wooden knock
+    knock(v = 1) { note(330, 0, 0.09, 0.55 * v, "triangle"); note(220, 0, 0.12, 0.35 * v, "sine"); noise(0, 0.05, 0.45 * v, 1300, 2.5); },
+    // a block landing on the stone: a deeper, duller tock
+    tock(v = 1) { note(131, 0, 0.16, 0.8 * v, "sine"); note(98, 0.005, 0.2, 0.45 * v, "triangle"); noise(0, 0.07, 0.5 * v, 420, 1.2, "lowpass"); },
     turn() { note(740, 0, 0.05, 0.25); },
     splash() { noise(0, 0.45, 0.8, 700, 0.6, "lowpass"); note(330, 0.02, 0.25, 0.3); note(262, 0.12, 0.3, 0.25); },
     tick() { note(880, 0, 0.08, 0.35); },
