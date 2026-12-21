@@ -107,5 +107,6 @@
   <script src="house-kit.js?v=2"></script>
   <script src="house-icons.js?v=2"></script>
   <script src="game.js?v=20261220tap"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
