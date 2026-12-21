@@ -29,6 +29,8 @@
 
   // ---------- the world ----------
   const engine = Engine.create({ positionIterations: 10, velocityIterations: 8 });
+  // No sleeping or damping of tiny motion: both were tried, and both froze a block that was only just
+  // starting to tip, so towers that should fall "won". Endless jitter is handled by the win safeguards below.
   let level, setName, li, blocks = [], stones = [], held = null, selected = -1, phase = "play", countStart = 0, splashes = 0, ripples = [], poofs = [];
 
   // A block: { k, spec, look, angle (tray turn), state: tray|held|world|gone, body, placedAt }
@@ -273,9 +275,20 @@
   }
   // No countdown (Jaime: it made the game feel slow). Once every block is placed, the level is won
   // as soon as the whole stack has stayed still for a moment.
-  let stillSince = 0;
-  function stopCount() { countStart = 0; stillSince = 0; }
-  const settled = () => blocks.every(b => b.state !== "world" || (b.body.speed < 0.06 && Math.abs(b.body.angularVelocity) < 0.003));
+  // Safeguards so physics jitter can never stop a level finishing (Jaime): a gentler stillness check
+  // that wins after LOOSE_MS, and a hard limit HARD_MS after the last block went down, as long as the
+  // tower is still standing: every block above the stones' top (below their underside when gravity is up).
+  const LOOSE_MS = 1500, HARD_MS = 6000;
+  let stillSince = 0, looseSince = 0, winWhy = "";   // winWhy: which check ended the level (for tools/check.js)
+  function stopCount() { countStart = 0; stillSince = 0; looseSince = 0; }
+  const calm = (lim, alim) => blocks.every(b => b.state !== "world" || (b.body.speed < lim && Math.abs(b.body.angularVelocity) < alim));
+  const settled = () => calm(0.06, 0.003);
+  const nearlyStill = () => calm(0.08, 0.004), fairlyCalm = () => calm(0.25, 0.012);
+  function standing() {
+    if (!stones.length) return true;
+    if (engine.gravity.y >= 0) { const base = Math.max(...stones.map(st => st.bounds.min.y)); return blocks.every(b => b.state !== "world" || b.body.bounds.max.y <= base + 6); }
+    const base = Math.min(...stones.map(st => st.bounds.max.y)); return blocks.every(b => b.state !== "world" || b.body.bounds.min.y >= base - 6);
+  }
   function lost(body) {
     const p = body.position;
     return p.y > WATER + 18 || p.y < -160 || p.x < -260 || p.x > W + 260;
@@ -298,9 +311,11 @@
       if (lost(b.body)) { roundOver(b, now); return; }
     }
     if (countStart) {
-      if (!settled()) stillSince = 0;
-      else if (!stillSince) stillSince = now;
-      else if (now - stillSince >= SETTLE_MS && now - countStart >= 300) win();
+      if (!settled()) stillSince = 0; else if (!stillSince) stillSince = now;
+      if (!nearlyStill() || !standing()) looseSince = 0; else if (!looseSince) looseSince = now;
+      if (now - countStart < 300) return;
+      winWhy = stillSince && now - stillSince >= SETTLE_MS ? "still" : looseSince && now - looseSince >= LOOSE_MS ? "nearly still" : now - countStart >= HARD_MS && standing() && fairlyCalm() ? "time limit" : "";
+      if (winWhy) win();
     }
   }
 
@@ -464,7 +479,7 @@
   requestAnimationFrame(frame);
   if (!S.seenHelp) { S.seenHelp = true; save(); $("help").showModal(); }
   // for testing: place block j at a spot, as if dragged there
-  window.__balance = { blocks: () => blocks, engine, loadLevel, phase: () => phase, splashes: () => splashes,
+  window.__balance = { blocks: () => blocks, engine, loadLevel, phase: () => phase, splashes: () => splashes, winWhy: () => winWhy,
     place(j, x, y, ang = 0) { blocks[j].angle = ang; startHold(j, { x, y }); moveHeld({ x, y }); drop(false); },
     // run the world `ms` forward as fast as it will go
     run(ms) { quiet = true; for (let t = 0; t < ms; t += 1000 / 60) { Engine.update(engine, 1000 / 60); skew += 1000 / 60; step(performance.now() + skew); } quiet = false; },
