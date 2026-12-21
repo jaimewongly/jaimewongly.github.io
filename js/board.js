@@ -22,7 +22,7 @@ class TraceBoard {
   setPuzzle(p) {
     this.p = p;
     this.paths = p.ends.map(() => []);
-    this.pops = {}; this.fx = []; this.power = null; this.powered = false; this.marks = null;
+    this.pops = {}; this.fx = []; this.power = null; this.powered = false; this.marks = null; this.flashT = 0;
     this.draw();
   }
   setPx(css) {
@@ -137,6 +137,12 @@ class TraceBoard {
         Art.pad(g, x, y, s * 0.27 * sc, done || this.powered, Math.max(1.4, Math.min(2, s * 0.045)));
       }
     });
+    // the power comes on: one quick flat brighten over the whole board
+    if (this.flashT) {
+      const t = (now - this.flashT) / 650;
+      if (t < 1) { g.fillStyle = `rgba(255, 246, 196, ${0.5 * (1 - t) * (1 - t)})`; g.fillRect(0, 0, this.px, this.px); busy = true; }
+      else this.flashT = 0;
+    }
     // keyboard cursor
     if (this.cursor >= 0) {
       const c = this.cursor % n, r = (this.cursor / n) | 0;

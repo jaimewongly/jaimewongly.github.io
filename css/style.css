@@ -109,6 +109,14 @@ button.modecard[aria-checked="true"]::after {
 .part-cap .blink { animation-delay: 3.1s; }
 @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
 .friend.lit .halo { animation: halo 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.friend .flash { opacity: 0; transform-box: fill-box; transform-origin: center; }
+/* the win: each LED pops on with a bursting ring, blinks happily a few times, then glows steadily */
+.crew.on .part-led { animation: ledpop .55s cubic-bezier(.3, 1.7, .5, 1) var(--d) both; }
+.crew.on .part-led .halo { animation: ledblink 1.3s steps(1, end) var(--d) both, halo 1.6s ease-in-out calc(var(--d) + 1.3s) infinite; }
+.crew.on .part-led .flash { animation: ledflash .6s ease-out var(--d) both; }
+@keyframes ledpop { 0% { transform: scale(.85); } 45% { transform: scale(1.3) translateY(-2px); } 100% { transform: scale(1); } }
+@keyframes ledblink { 0% { opacity: 1; } 22% { opacity: .15; } 34% { opacity: 1; } 56% { opacity: .15; } 68% { opacity: 1; } 100% { opacity: 1; } }
+@keyframes ledflash { 0% { opacity: 1; transform: scale(.7); } 100% { opacity: 0; transform: scale(2.1); } }
 @keyframes halo { 0%, 100% { transform: scale(.92); } 50% { transform: scale(1.04); } }
 .crew.on .part { animation: hop .45s ease both; }
 .crew.on .part:nth-of-type(2) { animation-delay: .08s; } .crew.on .part:nth-of-type(3) { animation-delay: .16s; } .crew.on .part:nth-of-type(4) { animation-delay: .24s; }

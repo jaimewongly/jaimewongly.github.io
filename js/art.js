@@ -4,7 +4,7 @@
    look only has to change this file and style.css. */
 window.Art = (() => {
   const OUT = '#7a4e32', BLUSH = '#ffb0c0', CREAM = '#fffaf2';
-  const GOLD = '#f6c955', COPPER = '#f39a55', LIT = '#ffe27a';
+  const GOLD = '#f6c955', COPPER = '#f39a55', LIT = '#fff08a';
   // the board: deep green solder mask, two soft tones, and a faint silkscreen grid
   const PCB = { a: '#2f6f4d', b: '#2c6949', line: '#3f8460', silk: '#f4f0df', mask: '#245a3d' };
 
@@ -74,6 +74,7 @@ window.Art = (() => {
   const NETS = 'ABCDEFGHJKLM';
   function pad(g, x, y, r, lit = false, lw = 1.6) {
     g.lineJoin = 'round';
+    if (lit) { g.beginPath(); g.arc(x, y, r * 1.5, 0, 7); g.fillStyle = 'rgba(255, 236, 140, 0.4)'; g.fill(); }
     g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = lit ? '#ffe07a' : GOLD; g.fill();
     g.strokeStyle = OUT; g.lineWidth = lw; g.stroke();
     g.beginPath(); g.arc(x, y, r * 0.36, 0, 7); g.fillStyle = PCB.mask; g.fill();
@@ -95,6 +96,7 @@ window.Art = (() => {
     if (pts.length < 2) return;
     const line = (P) => { g.beginPath(); P.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); };
     g.lineJoin = 'round'; g.lineCap = 'round';
+    if (lit > 0) { line(partOf(pts, lit)); g.strokeStyle = 'rgba(255, 236, 140, 0.42)'; g.lineWidth = cell * 0.66; g.stroke(); }   // a flat glow band round the lit part
     line(pts); g.strokeStyle = OUT; g.lineWidth = cell * 0.34; g.stroke();
     line(pts); g.strokeStyle = COPPER; g.lineWidth = cell * 0.23; g.stroke();
     if (lit > 0) {
@@ -147,11 +149,13 @@ window.Art = (() => {
     // D1, D2: little LEDs; pale when off, bright with a flat halo and a big grin when the power is on
     led: (st) => {
       const col = st.color || '#ff7f95', off = mix(col, '#ffffff', 0.62);
-      const halo = st.on ? `<circle class="halo" cx="24" cy="22" r="17.5" fill="${mix(col, '#fffbe6', 0.62)}"/>` : '';
+      // lit: two flat glow rings (no blur), and a cream ring that bursts outward once as it pops on
+      const halo = st.on ? `<g class="halo"><circle cx="24" cy="22" r="24" fill="${mix(col, '#fffbe6', 0.78)}" opacity=".6"/><circle cx="24" cy="22" r="18.5" fill="${mix(col, '#fffbe6', 0.5)}"/></g>` : '';
+      const flash = st.on ? `<circle class="flash" cx="24" cy="22" r="15" fill="none" stroke="#fffbe6" stroke-width="3" vector-effect="non-scaling-stroke"/>` : '';
       return wrap(halo + legs([20], 37, 47) + legs([28], 37, 45) +
         `<path d="M12.5 36V21C12.5 9.5 35.5 9.5 35.5 21V36Z" fill="${st.on ? col : off}" ${S}/>` +
         `<rect x="10.5" y="34" width="27" height="4.4" rx="1.6" fill="${st.on ? col : off}" ${S}/>` +
-        eyes(20, 28, 22.5, st.on ? 'happy' : 'calm') + cheeks(16.6, 31.4, 27) + mouth(24, 28, st.on ? 'grin' : 'small'), 'led' + (st.on ? ' lit' : ''));
+        eyes(20, 28, 22.5, st.on ? 'happy' : 'calm') + cheeks(16.6, 31.4, 27) + mouth(24, 28, st.on ? 'grin' : 'small') + flash, 'led' + (st.on ? ' lit' : ''));
     },
     // B1: a battery with a little power switch at its side (OFF until the circuit is complete)
     battery: (st) => wrap(
@@ -199,7 +203,7 @@ window.Art = (() => {
     const pins = CREW.map(([kind, label, pp, more], i) => {
       const x0 = gap + i * (PW + gap), px = pp.map((p) => x0 + (p - 6) * k);
       const st = Object.assign({ on: kind === 'switch' ? switchOn : on }, more);
-      parts += `<g class="part part-${kind}">` + FRIENDS[kind](st).replace('<svg ', `<svg x="${x0.toFixed(1)}" y="${top}" width="${PW}" height="${PH}" overflow="visible" `) + '</g>';
+      parts += `<g class="part part-${kind}" style="--d:${kind === 'led' ? (i === CREW.length - 1 ? 0.45 : 0.1) : 0}s">` + FRIENDS[kind](st).replace('<svg ', `<svg x="${x0.toFixed(1)}" y="${top}" width="${PW}" height="${PH}" overflow="visible" `) + '</g>';
       const l = Math.min(px[0], x0 + 4) - 5, r = Math.max(px[1], x0 + PW - 4) + 5;
       foot += `<rect x="${l.toFixed(1)}" y="${top + 2}" width="${(r - l).toFixed(1)}" height="${(pinY - top + 4).toFixed(1)}" rx="4" fill="none" stroke="${PCB.silk}" stroke-opacity=".3" stroke-width="1"/>`;
       labels += `<text x="${(x0 + PW / 2).toFixed(1)}" y="${top - 3}" text-anchor="middle" font-size="9" font-weight="600" letter-spacing=".8" fill="${PCB.silk}" fill-opacity=".85" font-family="Fredoka, sans-serif">${label}</text>`;

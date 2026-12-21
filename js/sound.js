@@ -215,22 +215,22 @@ window.SND = (() => {
     tap() { lab(LEVEL.tap, (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: 'triangle', lp: 3200, attack: 0.002 })); },
     // Mochi's hint: the house Bright Idea, two twinkles going up, 'ding-ding!'
     hint() { lab(LEVEL.hint, (v) => { v.bell({ f: 1318.51, vol: 0.05, parts: INST.glock, wet: 0.3 }); v.bell({ at: 0.1, f: 1760, vol: 0.05, parts: INST.glock, wet: 0.3 }); }); },
-    // a kitten in the win wave: Heart Pings, a little thumb-piano note per heart, climbing kitten by kitten
-    cheer(k) { lab(LEVEL.cheer, (v) => v.bell({ f: note(5 + (k % 9)) * 2, vol: 0.14, parts: INST.kalimba, len: 0.6, wet: 0.3 })); },
-    // the win: a happy run up and a soft purr underneath
+    // a trace lights up in the win wave: a tiny chiptune blip, climbing trace by trace
+    cheer(k) { lab(LEVEL.cheer, (v) => v.tone({ f: note(5 + (k % 9)) * 2, dur: 0.09, vol: 0.09, type: 'square', lp: 2600, attack: 0.003 })); },
+    // the power comes on: a happy little computer jingle, quick rising beeps ending in a bright chord
     win() {
-      [0, 2, 4, 5, 7, 10].forEach((k, i) => tone({ f0: note(k + 3), t: i * 0.09, dur: 0.32, vol: 0.27, type: 'triangle' }));
-      tone({ f0: note(13), t: 0.6, dur: 0.7, vol: 0.22, vib: 6 });
-      const c = ensure(); if (!c) return;
-      // purr: a low hum wobbling about 24 times a second
-      const t0 = c.currentTime + 0.05, o = c.createOscillator(), am = c.createOscillator(), amg = c.createGain(), gn = c.createGain();
-      o.type = 'triangle'; o.frequency.value = 92;
-      am.frequency.value = 24; amg.gain.value = 0.16;
-      gn.gain.setValueAtTime(0.0001, t0); gn.gain.exponentialRampToValueAtTime(0.18, t0 + 0.25);
-      gn.gain.setValueAtTime(0.18, t0 + 1.0); gn.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.6);
-      am.connect(amg).connect(gn.gain);
-      o.connect(gn).connect(master);
-      o.start(t0); am.start(t0); o.stop(t0 + 1.7); am.stop(t0 + 1.7);
+      lab(1, (v) => {
+        const C6 = 1046.5, E6 = 1318.5, G6 = 1568, A6 = 1760, C7 = 2093;
+        const run = [[C6, 0], [E6, 0.08], [G6, 0.16], [C7, 0.24], [G6, 0.36], [C7, 0.44]];
+        for (const [f, at] of run) v.tone({ at, f, dur: 0.075, vol: 0.1, type: 'square', lp: 3000, attack: 0.002 });
+        v.tone({ at: 0.56, f: A6, dur: 0.06, vol: 0.06, type: 'square', lp: 3000, attack: 0.002 });
+        // the chord: a soft square on top for the sparkle, triangles underneath for warmth
+        for (const f of [C6, E6, G6]) v.tone({ at: 0.66, f, dur: 0.7, vol: 0.07, type: 'triangle', attack: 0.004, wet: 0.25 });
+        v.tone({ at: 0.66, f: C7, dur: 0.55, vol: 0.04, type: 'square', lp: 3200, attack: 0.004, wet: 0.25 });
+        v.tone({ at: 0.66, f: C6 / 2, dur: 0.6, vol: 0.06, type: 'triangle', attack: 0.004 });
+      });
     },
+    // an LED pops on: a bright two-note 'bip-bip'
+    blip(k = 0) { const p = Math.pow(2, (k % 3) * 4 / 12); lab(LEVEL.cheer, (v) => { v.tone({ f: 1568 * p, dur: 0.05, vol: 0.08, type: 'square', lp: 3000, attack: 0.002 }); v.tone({ at: 0.06, f: 2093 * p, dur: 0.07, vol: 0.08, type: 'square', lp: 3000, attack: 0.002 }); }); },
   };
 })();

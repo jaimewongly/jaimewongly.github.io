@@ -592,8 +592,15 @@
       order.forEach((c, k) => later(k * 110 + 650, () => { board.sparks(p.kit[c], 2, true); sound(() => SND.cheer(k)); }));
     });
     const end = 250 + order.length * 110 + 650;
-    later(end, () => { board.power = null; board.powered = true; board.draw(); crew(true); sound(() => SND.win()); });
-    later(end + 1500, card);
+    later(end, () => {
+      board.power = null; board.powered = true;
+      if (!TraceBoard.reduced) { board.flashT = performance.now(); board.animate(); } else board.draw();
+      crew(true); sound(() => SND.win());
+    });
+    // the two LEDs pop on, each with its own 'bip-bip', then blink happily (style.css)
+    later(end + 100, () => sound(() => SND.blip(0)));
+    later(end + 450, () => sound(() => SND.blip(1)));
+    later(end + 2300, card);
   }
   // the parts along the top of the board: unlit until the power comes on (switchOnly: just the switch flips first)
   let crewOn = false, crewSw = false;
