@@ -490,6 +490,21 @@
     }
   }
 
+  // the win card sits in the middle of the board, kept on screen
+  function cardOverBoard(card, board) {
+    if (!card || !board) return;
+    card.style.translate = "";
+    if (!card.offsetWidth) return;
+    const p = card.offsetParent, o = p ? p.getBoundingClientRect() : { left: 0, top: 0 };
+    const b = board.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
+    if (!b.height || h > innerHeight - 16) return;
+    const x = Math.max(8, Math.min(innerWidth - w - 8, b.left + b.width / 2 - w / 2));
+    const y = Math.max(8, Math.min(innerHeight - h - 8, b.top + b.height / 2 - h / 2));
+    card.style.translate = `${Math.round(x - o.left - card.offsetLeft)}px ${Math.round(y - o.top - card.offsetTop)}px`;
+  }
+  const winOverBoard = () => cardOverBoard($('win').querySelector('.wincard'), $('board'));
+  addEventListener("resize", winOverBoard);
+
   function showWin(ms, isBest, prevBest) {
     $('winArt').innerHTML = Art.pom('tada');
     $('winTitle').textContent = isDaily() ? 'Today’s window glows!' : 'All aglow!';
@@ -497,7 +512,7 @@
       ? `Daily · ${fmt(ms)}` + (streak() > 1 ? ` · ${streak()}-day streak` : '')
       : `Window ${idx + 1} · ${p.n}×${p.n} ${DIFF_NAME[S.settings.diff]} · ${fmt(ms)}`;
     $('winBest').innerHTML = isBest ? HOUSE_ICONS.svg('star') + (prevBest ? ' New best time!' : isDaily() ? ' Your first daily window!' : ' Your first time at this size!') : 'Best ' + fmt(prevBest);
-    $('win').hidden = false;
+    $('win').hidden = false; winOverBoard();
     $('winNext').focus();
   }
   function closeWin(quiet) {
