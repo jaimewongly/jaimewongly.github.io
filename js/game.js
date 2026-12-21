@@ -41,7 +41,7 @@
   }
 
   // the current game
-  let n, diff, idx, puz, givens, grid, hist, elapsed, done;
+  let n, diff, idx, puz, givens, grid, hist, elapsed, done, hints, sol;
   let cells = [], focusIdx = 0, sweeping = false, tickStart = 0;
 
   function loadGame(nn, dd, forceIdx) {
@@ -50,15 +50,16 @@
     const usable = saved && !saved.done && Array.isArray(saved.grid) &&
       (endless() ? typeof saved.p === "string" && saved.p.length === n * n : list(n, diff)[saved.idx] === saved.p);
     if (forceIdx === undefined && usable) {
-      idx = saved.idx; puz = saved.p; grid = saved.grid.slice(); hist = saved.hist || []; elapsed = saved.time || 0; done = false;
+      idx = saved.idx; puz = saved.p; grid = saved.grid.slice(); hist = saved.hist || []; elapsed = saved.time || 0; done = false; hints = saved.hints || 0;
     } else if (endless()) {
-      idx = -1; puz = fresh(n, diff); grid = null; hist = []; elapsed = 0; done = false;
+      idx = -1; puz = fresh(n, diff); grid = null; hist = []; elapsed = 0; done = false; hints = 0;
     } else {
       idx = forceIdx !== undefined ? forceIdx : nextUnsolved(n, diff, saved && saved.done ? saved.idx : -1);
-      grid = null; hist = []; elapsed = 0; done = false;
+      grid = null; hist = []; elapsed = 0; done = false; hints = 0;
     }
     if (!endless()) puz = list(n, diff)[idx];
     givens = B.decode(puz);
+    sol = null;
     if (!grid || grid.length !== n * n) grid = givens.slice();
     sweeping = false;
     persist();
@@ -76,7 +77,7 @@
   }
 
   function persist() {
-    S.games[gk(n, diff)] = { idx, p: puz, grid, hist: hist.slice(-300), time: Math.round(elapsed), done };
+    S.games[gk(n, diff)] = { idx, p: puz, grid, hist: hist.slice(-300), time: Math.round(elapsed), done, hints };
     save();
   }
 
@@ -164,6 +165,7 @@
       c.setAttribute("aria-label", `row ${Math.floor(i / n) + 1}, column ${(i % n) + 1}: ${v === -1 ? "empty" : v === 0 ? "sun" : "moon"}${given ? " (given)" : ""}${err ? ", three in a row" : ""}`);
     }
     $("undo-btn").disabled = !hist.length || done;
+    $("hint-btn").disabled = done;
     $("restart-btn").disabled = done || grid.every((v, i) => v === givens[i]);
   }
   // in an overfull line, the symbol that is overfull looks worried
@@ -239,10 +241,79 @@
     renderAll(); persist();
   }
 
+  // ---------- hint: fix one wrong piece, or show one square the rules force ----------
+  // The answer comes from the game's own logic solver (every puzzle is solvable by logic alone).
+  function solution() {
+    if (!sol) { const r = B.solve(givens, n, 3); sol = r.solved ? r.grid : null; }
+    return sol;
+  }
+  const SYM = v => (v === 0 ? "sun" : "moon");
+  function hint() {
+    if (done || sweeping) return;
+    const ans = solution();
+    if (!ans) return;
+    const free = i => givens[i] === -1;
+    // 1. a wrong piece comes first: one that breaks a rule, else the one placed most recently
+    const wrong = [];
+    for (let i = 0; i < n * n; i++) if (free(i) && grid[i] !== -1 && grid[i] !== ans[i]) wrong.push(i);
+    if (wrong.length) {
+      const trip = B.check(grid, n).triples, order = hist.map(h => h[0]);
+      wrong.sort((a, b) => trip.has(b) - trip.has(a) || order.lastIndexOf(b) - order.lastIndexOf(a));
+      const i = wrong[0];
+      giveHint(i, ans[i], `That one should be a <b>${SYM(ans[i])}</b>, so I've turned it over.`);
+      return;
+    }
+    // 2. a square the rules force from here, close to where the player has been working
+    const step = B.nextStep(grid, n, 3);
+    let pool = step && step.cells.length ? step.cells.filter(([i, v]) => v === ans[i]) : [];
+    let why = !step ? "" : step.level === 1 ? "Its neighbours decide it" : step.level === 2 ? "Its row or column only works one way" : "No two rows or columns can match";
+    if (!pool.length) {   // nothing forced on its own: take one square from the answer
+      pool = []; for (let i = 0; i < n * n; i++) if (grid[i] === -1) pool.push([i, ans[i]]);
+      why = "Here's one to build on";
+    }
+    if (!pool.length) return;
+    const near = nearProgress();
+    pool.sort((a, b) => near(a[0]) - near(b[0]) || a[0] - b[0]);
+    const [i, v] = pool[0];
+    giveHint(i, v, `${why}: this one must be a <b>${SYM(v)}</b>.`);
+  }
+  // distance from a square to the player's latest move (or any piece they have placed)
+  function nearProgress() {
+    const last = [...hist].reverse().find(h => typeof h[0] === "number" && grid[h[0]] !== -1);
+    const mine = [];
+    for (let i = 0; i < n * n; i++) if (givens[i] === -1 && grid[i] !== -1) mine.push(i);
+    const d = (a, b) => Math.abs(Math.floor(a / n) - Math.floor(b / n)) + Math.abs((a % n) - (b % n));
+    return i => (last ? d(i, last[0]) * 100 : 0) + (mine.length ? Math.min(...mine.map(j => d(i, j))) : 0);
+  }
+  function giveHint(i, v, msg) {
+    hist.push([i, grid[i]]);
+    grid[i] = v;
+    hints++;
+    focusCell(i, false);
+    renderAll();
+    SND.hint();
+    const c = cells[i];
+    if (!reduced()) { c.classList.remove("placed", "hinted"); void c.offsetWidth; c.classList.add("placed", "hinted"); }
+    toast(msg);
+    persist();
+    checkWin();
+  }
+  let toastT = 0;
+  function toast(html) {
+    const t = $("toast");
+    t.innerHTML = html;
+    const r = document.querySelector(".status").getBoundingClientRect();   // over the time pills, clear of the board
+    t.style.top = Math.round(r.top + r.height / 2) + "px";
+    t.classList.add("show");
+    clearTimeout(toastT);
+    toastT = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
   // ---------- pointer controls: tap = forward, long-press / right-click = backward ----------
   const LONG = 430;
   let press = null;
   const board = $("board");
+  board.addEventListener("animationend", e => { if (e.animationName === "hintpulse") e.target.classList.remove("hinted"); });
   board.addEventListener("pointerdown", e => {
     const c = e.target.closest(".cell");
     if (!c || (e.pointerType === "mouse" && e.button !== 0)) return;
@@ -357,6 +428,7 @@
   function showRibbon(t, isBest, first) {
     $("r-art").innerHTML = ART.sun("happy") + ART.moon("happy");
     $("r-sub").innerHTML = `${n}×${n} · ${DIFF_NAME[diff]}${endless() ? " · Endless " + S.endless[key(n, diff)] : ""} · ${fmt(t)}` +
+      (hints ? ` · ${hints} hint${hints === 1 ? "" : "s"}` : "") +
       (isBest ? `<br><span class="nb">${first ? "First solve!" : "New best time!"}</span>` : `<br>Best ${fmt(S.best[gk(n, diff)])}`);
     $("best").textContent = fmt(S.best[gk(n, diff)]);
     $("best-pill").classList.toggle("new-best", isBest);
@@ -364,7 +436,7 @@
     renderMascot(true);
     setTimeout(() => $("next-btn").focus({ preventScroll: true }), 300);
   }
-  function hideRibbon() { $("ribbon").classList.remove("show"); $("mascot").classList.remove("cheer"); renderMascot(false); }
+  function hideRibbon() { $("toast").classList.remove("show"); $("ribbon").classList.remove("show"); $("mascot").classList.remove("cheer"); renderMascot(false); }
 
   function renderMascot(happy) {
     $("mascot").innerHTML = ART.sun(happy ? "happy" : "idle") + ART.moon(happy ? "happy" : "idle");
@@ -375,6 +447,7 @@
   $("diffs").addEventListener("click", e => { const t = e.target.closest("[data-d]"); if (t && t.dataset.d !== diff) { persist(); loadGame(n, t.dataset.d); } });
   $("undo-btn").addEventListener("click", undo);
   $("restart-btn").addEventListener("click", restart);
+  $("hint-btn").addEventListener("click", hint);
   $("modes").addEventListener("click", e => { const t = e.target.closest("[data-m]"); if (t && t.dataset.m !== S.mode) { persist(); S.mode = t.dataset.m; loadGame(n, diff); } });
   $("new-btn").addEventListener("click", () => { persist(); loadGame(n, diff, endless() ? "new" : nextUnsolved(n, diff, idx)); });
   $("next-btn").addEventListener("click", () => loadGame(n, diff, endless() ? "new" : nextUnsolved(n, diff, idx)));

@@ -173,6 +173,24 @@
     }
   }
 
+  // The hint's next step: the cells that one pass of the easiest technique that makes progress
+  // fills in from this grid (each one a certain deduction). Returns { level, cells: [[i, v]] },
+  // { level: 0, cells: [] } if nothing is forced, or null if the grid already breaks a rule.
+  function nextStep(g, n, maxLevel = 3) {
+    if (!check(g, n).ok) return null;
+    for (let level = 1; level <= maxLevel; level++) {
+      const t = g.slice();
+      const r = level === 1 ? stepBasic(t, n) : stepLines(t, n, level === 3);
+      if (r === "x") return null;
+      if (r) {
+        const cells = [];
+        for (let i = 0; i < t.length; i++) if (t[i] !== g[i]) cells.push([i, t[i]]);
+        return { level, cells };
+      }
+    }
+    return { level: 0, cells: [] };
+  }
+
   // Full logic solve: only forced moves, never a guess. Returns { solved, level, grid, stats }.
   function solve(givens, n, maxLevel = 3) {
     const g = givens.slice();
@@ -309,5 +327,5 @@
   const encode = g => g.map(v => (v === -1 ? "." : String(v))).join("");
   const decode = s => [...s].map(ch => (ch === "." ? -1 : +ch));
 
-  root.Binairo = { rng, validLines, lines, check, isFull, solve, countSolutions, countSolutionsBrute, generate, randomSolution, encode, decode, LEVELS };
+  root.Binairo = { rng, validLines, lines, check, isFull, solve, nextStep, countSolutions, countSolutionsBrute, generate, randomSolution, encode, decode, LEVELS };
 })(typeof self !== "undefined" ? self : this);

@@ -169,6 +169,13 @@ window.SND = (() => {
         v.bell({ at: 0.08, f: LN.C6, vol: 0.06, parts: LINST.glock, wet: 0.3 });
       }, t);
     },
+    // a hint: two soft celesta notes, rising, quieter than a placed piece
+    hint() {
+      lab(LAB_LEVEL.moon, (v) => {
+        v.bell({ f: LN.C5, vol: 0.08, parts: LINST.celesta, len: 0.5, wet: 0.35 });
+        v.bell({ at: 0.11, f: LN.G5, vol: 0.08, parts: LINST.celesta, len: 0.6, wet: 0.35 });
+      });
+    },
     // the win: "Music-Box Sky" from the Sound Lab, a sweet little music-box melody while night
     // sweeps the board and the morning comes back
     win(t = 0) {
