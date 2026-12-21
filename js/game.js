@@ -14,18 +14,20 @@
      dailyDone: date -> { score, ms }     wins: total (read by the Arcade) */
   let S;
   try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
-  S.settings = Object.assign({ mode: 'classic', suits: 1, deck: 'buddies', back: 'lattice', four: false, timer: true, sound: true, seenHow: false }, S.settings);
+  S.settings = Object.assign({ mode: 'classic', suits: 1, deck: 'buddies', back: 'classicPetal', four: false, timer: true, sound: true, seenHow: false }, S.settings);
   for (const k of ['games', 'stats', 'dailyDone']) if (!S[k] || typeof S[k] !== 'object') S[k] = {};
   S.wins = S.wins || 0;
   if (!Art.DECKS[S.settings.deck]) S.settings.deck = 'buddies';
   // Suit Buddies became the default deck (Jaime, 2026-12-20): anyone still on the old default moves over once
   if (!S.settings.buddies) { if (S.settings.deck === 'meadow') S.settings.deck = 'buddies'; S.settings.buddies = 1; }
-  if (!Art.BACKS.includes(S.settings.back)) S.settings.back = 'lattice';
+  if (!Art.BACKS.includes(S.settings.back)) S.settings.back = 'classicPetal';
   // pastel felt became the house colours (Jaime, 2026-12-20): the lavender web back becomes the mint gingham once,
   // unless someone had already picked another back
   if (!S.settings.felt) { if (S.settings.back === 'web') S.settings.back = 'gingham'; S.settings.felt = 1; }
   // Jaime picked the lattice back (2026-12-20): the daisy gingham default becomes the lattice once; any other pick stays
   if (!S.settings.lattice) { if (S.settings.back === 'gingham') S.settings.back = 'lattice'; S.settings.lattice = 1; }
+  // then the Four petals Classic back (Jaime, 2026-12-20): the lattice default becomes it once; any other pick stays
+  if (!S.settings.petal) { if (S.settings.back === 'lattice') S.settings.back = 'classicPetal'; S.settings.petal = 1; }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } };
   SND.set(S.settings.sound);
 
@@ -47,8 +49,6 @@
   const Q = new URLSearchParams(location.search);
   const homeRow = Q.get('home') !== 'stack';   // the classic row of eight finished-run spots, bottom-left (Jaime, 2026-12-20)
   const pal = Q.get('pal') || 'felt';   // pastel felt is the default (Jaime, 2026-12-20); ?pal=lavender|cream|sky to compare
-  // round 6 mock: ?wall=1|2 tiles Tiny Suits behind the table instead of the flower sprigs
-  if (Q.get('wall')) document.body.style.background = `url("data:image/svg+xml,${encodeURIComponent(Art.suitsWall(+Q.get('wall')))}") 0 0 / 88px auto repeat, var(--page)`;
   if (pal && pal !== 'lavender') document.documentElement.classList.add('pal-' + pal);
   if (homeRow) { document.documentElement.classList.add('home-row'); $('mat').append($('donePile'), $('stock')); }
   // drawn icons on the buttons (no emoji anywhere)
@@ -531,7 +531,7 @@
       const dk = Art.withColours(d, S.settings.four);
       return `<button role="radio" aria-checked="${k === S.settings.deck}" data-deck="${k}"><span class="prev">${Art.card({ suit: 'hearts', rank: 11 }, dk)}${Art.card({ suit: 'spades', rank: 12 }, dk)}${Art.card({ suit: 'diamonds', rank: 13 }, dk)}</span>${d.name}</button>`;
     }).join('');
-    $('backChoices').innerHTML = Art.BACKS.map((b) => `<button role="radio" aria-checked="${b === S.settings.back}" data-back="${b}" aria-label="${b} back"><span class="prev">${Art.back({ back: b })}</span></button>`).join('');
+    $('backChoices').innerHTML = Art.BACKS.map((b) => `<button role="radio" aria-checked="${b === S.settings.back}" data-back="${b}" aria-label="${Art.BACK_NAMES[b] || b} back"><span class="prev">${Art.back({ back: b })}</span></button>`).join('');
     $('optFour').checked = S.settings.four; $('optTimer').checked = S.settings.timer; $('optSound').checked = S.settings.sound;
   }
   function restyle() { setDeck(); els.forEach((el) => (el._key = '')); render(false); renderSettings(); save(); }
@@ -550,9 +550,7 @@
   $('setHow').addEventListener('click', () => { closeSettings(); openHow(); });
 
   /* ---------- go ---------- */
-  // round 6 mock: ?lacey=1|2|3 draws her without the bow in faint tints of the spade navy
-  const LOOK = { 1: { fill: '#8f8bbb', bow: false }, 2: { fill: '#aaa7cf', bow: false }, 3: { fill: '#c4c2e1', bow: false } }[Q.get('lacey')];
-  $('orn').innerHTML = '<i class="thread"></i>' + Art.lacey('idle', 'a', LOOK);
+  $('orn').innerHTML = '<i class="thread"></i>' + Art.lacey('idle');
   setDeck();
   start();
   if ('ResizeObserver' in window) new ResizeObserver(() => { if (g) { layout(); render(false); } }).observe($('mat'));

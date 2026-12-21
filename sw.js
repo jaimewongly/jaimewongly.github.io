@@ -3,7 +3,7 @@
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "spider-solitaire-v";
 const CACHE = PREFIX + "1";
-const SHELL = [ "./", "css/house-frame.css", "css/style.css", "img/icon-180.png", "img/sprigs.svg", "index.html", "js/art.js", "js/engine.js", "js/game.js", "js/house-icons.js", "js/house-kit.js", "js/how.js", "js/sound.js" ];
+const SHELL = [ "./", "css/house-frame.css", "css/style.css", "img/icon-180.png", "img/suits.svg", "index.html", "js/art.js", "js/engine.js", "js/game.js", "js/house-icons.js", "js/house-kit.js", "js/how.js", "js/sound.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;
 const key = (url) => { const u = new URL(url, self.registration.scope); u.search = ""; u.hash = ""; return u.href; };

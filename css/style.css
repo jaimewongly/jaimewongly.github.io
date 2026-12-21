@@ -1,4 +1,4 @@
-/* Spider Solitaire: a cozy card table, with soft flower sprigs in the top corners (no webs: Jaime, 2026-12-20). */
+/* Spider Solitaire: a cozy card table on a Tiny Suits wallpaper (Jaime, 2026-12-20; no webs). */
 :root {
   --text: #5a3a26;
   --muted: #8a7463;
@@ -23,7 +23,7 @@
 html, body { margin: 0; height: 100%; }
 body {
   font-family: var(--font); color: var(--text); overflow: hidden;
-  background: url("../img/sprigs.svg?v=1") top center / max(1100px, 100vw) auto no-repeat, linear-gradient(var(--bg1), var(--bg2) 60%, var(--bg3));
+  background: url("../img/suits.svg?v=1") 0 0 / 123px auto repeat, linear-gradient(var(--bg1), var(--bg2) 60%, var(--bg3));
   background-color: var(--page);
   -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
 }
@@ -202,7 +202,7 @@ html.pal-cream { --page: #f7efe2; --bg1: #f6eadb; --bg2: #faf3e8; --bg3: #fcf8f1
   --mat: #f0cfa6; --mat-line: #dcae7a; --mat-shadow: #d9b48b; --slot: #c8955e; }
 html.pal-sky { --page: #e4eef8; --bg1: #dbe8f6; --bg2: #ebf2fa; --bg3: #f4f8fc; --title: #4a76b8; --shadow: #cfdcec; --soft: #d2e0f0; --soft2: #b5cbe6; --lav: #4a76b8;
   --mat: #bcd9ef; --mat-line: #97c0e0; --mat-shadow: #9cbfdc; --slot: #7aa9d2; }
-html.pal-felt body, html.pal-cream body, html.pal-sky body { background-image: url("../img/sprigs.svg?v=1"), linear-gradient(var(--bg1), var(--bg2) 60%, var(--bg3)); }
+html.pal-felt body, html.pal-cream body, html.pal-sky body { background-image: url("../img/suits.svg?v=1"), linear-gradient(var(--bg1), var(--bg2) 60%, var(--bg3)); }
 
 /* ---------- the classic home row (round 2 option): finished runs bottom-left, stock bottom-right, inside the table ---------- */
 .home-row .mat .pile { position: absolute; z-index: 3; }

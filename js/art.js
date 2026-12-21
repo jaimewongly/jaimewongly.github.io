@@ -532,34 +532,36 @@ window.Art = (() => {
         leafPair(36, 1, CL) + leafPair(104, -1, CL));
     },
   });
-  // Tiny Suits as page wallpaper (round 6 mock): a quiet repeating tile; tone 1 is softest
-  function suitsWall(tone = 1) {
+  // Tiny Suits as the page wallpaper (Jaime, 2026-12-20: "pretty cute, maybe bigger"); tools/wall.html saves it as img/suits.svg
+  function suitsWall(tone = 1, k = 1.4) {
     const c = tone === 1 ? ['#d3e5cd', '#dbe9d6'] : ['#c4dcbd', '#d1e4cb'];
-    const order = ['hearts', 'spades', 'diamonds', 'clubs'];
+    const order = ['hearts', 'spades', 'diamonds', 'clubs'], W = Math.round(88 * k), H = Math.round(76 * k);
     let m = '';
-    for (let r = 0; r < 4; r++) for (let c2 = 0; c2 < 4; c2++) m += pip(order[(c2 + r) % 4], 9 + c2 * 22 + (r % 2 ? 11 : 0), 9 + r * 19, 6.4, (c2 + r) % 2 ? c[1] : c[0], 0);
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="88" height="76" viewBox="0 0 88 76">${m}</svg>`;
+    for (let r = 0; r < 4; r++) for (let c2 = 0; c2 < 4; c2++) m += pip(order[(c2 + r) % 4], (9 + c2 * 22 + (r % 2 ? 11 : 0)) * k, (9 + r * 19) * k, 6.4 * k, (c2 + r) % 2 ? c[1] : c[0], 0);
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${m}</svg>`;
   }
   // the Settings picker, in order, two rows of four (damask II stays reachable with ?back=damask2)
-  const SHOWN_BACKS = ['lattice', 'damask', 'brocade', 'lace', 'gingham', 'web', 'stars', 'hearts'];
+  // Four petals is the default (Jaime, 2026-12-20); the web back left the picker (no spiders)
+  const SHOWN_BACKS = ['classicPetal', 'lattice', 'damask', 'brocade', 'lace', 'gingham', 'stars', 'hearts'];
+  const BACK_NAMES = { classicPetal: 'Four petals', lattice: 'Lattice', damask: 'Damask', brocade: 'Brocade', lace: 'Lace doily', gingham: 'Daisy', stars: 'Starry night', hearts: 'Sweethearts' };
   function back(deck) {
-    const inner = (BACKS[deck.back] || BACKS.lattice)({});
+    const inner = (BACKS[deck.back] || BACKS.classicPetal)({});
     return svg(`${inner}` +
       `<rect x="7" y="7" width="86" height="126" rx="6" fill="none" stroke="#fffaf3" stroke-width="2.6"/>` +
       `<rect x="1.2" y="1.2" width="97.6" height="137.6" rx="9" fill="none" stroke="${O}" stroke-width="2.4"/>`, 'cardback');
   }
 
-  /* ---------- Lacey, the mascot: a little round lavender spider with a pink bow ----------
+  /* ---------- Lacey, the mascot: a little round dusk-navy spider (her pink bow retired, 2026-12-20) ----------
      200-unit art centred on 0,0 (head-body about 120 tall). Mabel's rounded build, short arms from
      the shoulders and round paws; six little legs. Poses: idle, tada (arms up), hang (on a thread), peek. */
-  const LAV0 = '#c3b2ea', LAV2 = '#a894d8';
+  const LAV0 = '#8f8bbb', LAV2 = '#a894d8';   // dusk navy, a faint spade navy (Jaime, 2026-12-20; was lavender #c3b2ea)
   // round 3 mock shapes (Jaime: rounder and shorter, no shadow under the chin, as soft as can be)
   const LACEY_V = {
     a: { w: 60, top: -52, bot: 60, legs: 'M-52,4 C-64,-10 -77,-7 -80,9 M-55,22 C-70,13 -81,20 -83,36 M-49,40 C-62,37 -74,46 -74,61', lw: 8 },
     b: { w: 60, top: -52, bot: 60, legs: 'M-54,2 C-66,-8 -77,-4 -80,8 M-57,22 C-70,18 -80,26 -81,37 M-50,40 C-60,42 -68,50 -68,59', lw: 11, toes: 1 },
     c: { w: 65, top: -46, bot: 54, legs: 'M-59,2 C-68,-2 -74,3 -76,9 M-62,22 C-71,22 -77,29 -77,35 M-55,39 C-62,43 -66,49 -65,54', lw: 12, toes: 1 },
   };
-  function laceyBody(pose = 'idle', v = 'a', look) {   // look = { fill, bow: false }: colour mocks (round 6)
+  function laceyBody(pose = 'idle', v = 'a', look) {   // look = { fill, bow: true }: colour mocks
     const LAV = (look && look.fill) || LAV0;   // shape A, rounder, is Lacey now (Jaime, 2026-12-20); v = 'old' draws the round 1 egg
     const sw = 5, V = LACEY_V[v];
     const legs = V ? V.legs : 'M-48,8 C-64,-10 -80,-6 -84,14 M-50,26 C-68,14 -84,22 -86,42 M-44,44 C-60,38 -76,48 -76,66';
@@ -586,7 +588,7 @@ window.Art = (() => {
     s += pose === 'tada' ? `<path d="M-9,20 Q0,33 9,20 Z" fill="#ff8fa3" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>`
       : `<path d="M-7,20 Q-3.5,25 0,21 Q3.5,25 7,20" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`;
     // bow on top
-    if (!look || look.bow !== false) s += `<g transform="translate(26 ${V ? V.top + 7 : -50}) rotate(14)"><path d="M0,0 C-8,-12 -24,-12 -24,0 C-24,12 -8,12 0,0 Z M0,0 C8,-12 24,-12 24,0 C24,12 8,12 0,0 Z" fill="#ff9fb4" stroke="${O}" stroke-width="4" stroke-linejoin="round"/><circle r="5.6" fill="#ff7f9c" stroke="${O}" stroke-width="3.4"/></g>`;
+    if (look && look.bow) s += `<g transform="translate(26 ${V ? V.top + 7 : -50}) rotate(14)"><path d="M0,0 C-8,-12 -24,-12 -24,0 C-24,12 -8,12 0,0 Z M0,0 C8,-12 24,-12 24,0 C24,12 8,12 0,0 Z" fill="#ff9fb4" stroke="${O}" stroke-width="4" stroke-linejoin="round"/><circle r="5.6" fill="#ff7f9c" stroke="${O}" stroke-width="3.4"/></g>`;
     // arms: short, from the shoulders, round paws
     const ax = V ? V.w - 56 : 0;
     const arm = pose === 'tada' ? [`M${-46 - ax},12 C${-58 - ax},-2 ${-66 - ax},-14 ${-70 - ax},-26`, [-71 - ax, -30]] : pose === 'hang' ? [`M${-50 - ax},20 C${-62 - ax},12 ${-68 - ax},4 ${-70 - ax},-6`, [-71 - ax, -10]]
@@ -631,12 +633,12 @@ window.Art = (() => {
   /* ---------- the deck options ---------- */
   const DECKS = {
     // Jaime's pick (2026-12-20): the suit itself is the court card; Jacks wear the plain band, Queens and Kings the round 1 tiara and crown
-    buddies: { name: 'Suit Buddies', courtStyle: 'buddy', court: ['bunny', 'kitty', 'bear'], back: 'lattice', colours: COLOURS.classic, four: false },
+    buddies: { name: 'Suit Buddies', courtStyle: 'buddy', court: ['bunny', 'kitty', 'bear'], back: 'classicPetal', colours: COLOURS.classic, four: false },
     meadow: { name: 'Meadow Friends', court: ['bunny', 'kitty', 'bear'], back: 'web', colours: COLOURS.classic, four: false },
     garden: { name: 'Bug Garden', court: ['bee', 'ladybird', 'spider'], back: 'web', colours: COLOURS.classic, four: false },
     pets: { name: 'Royal Pets', court: ['puppy', 'kitten', 'lion'], back: 'stars', colours: COLOURS.classic, four: false },
   };
   const withColours = (deck, four) => Object.assign({}, deck, { colours: four ? COLOURS.four : COLOURS.classic, four });
 
-  return { suitsWall, O, SUITS, RANKS, COLOURS, KINDS, DECKS, BACKS: SHOWN_BACKS, card, back, pip, lacey, laceyBody, mix, withColours, svg, icon, suitIcon, ICONS: Object.keys(ICONS) };
+  return { suitsWall, O, SUITS, RANKS, COLOURS, KINDS, DECKS, BACKS: SHOWN_BACKS, BACK_NAMES, card, back, pip, lacey, laceyBody, mix, withColours, svg, icon, suitIcon, ICONS: Object.keys(ICONS) };
 })();
