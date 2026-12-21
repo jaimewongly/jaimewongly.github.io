@@ -33,6 +33,7 @@ window.ARCADE_ORDER = [
   "sunny-stacks",
   "sunny-slice",
   "snack-snake",
+  "flying-pig-racers",
   "cookie-rush",
   "teacup-cryptics",
   "spider-solitaire",
@@ -43,6 +44,15 @@ window.ARCADE_ORDER = [
 ];
 
 window.ARCADE_GAMES = [
+  {
+    id: "flying-pig-racers", name: "Flying Pig Racers", url: "/flying-pig-racers-remake/", img: "img/flying-pig-racers.jpg",
+    blurb: "Race rainbow trails through the sky with Rosie the pig.", color: "#ffd6e4", tags: ["action"],
+    read(s) {
+      const v = s.json("flyingpigs.save") || {};
+      const best = +v.best || 0, round = +v.bestRound || 0;
+      return { stats: [best && `Best ${best.toLocaleString()}`, round > 1 && `Round ${round}`] };
+    },
+  },
   {
     id: "cookie-rush", name: "Cookie Rush", url: "/cookie-rush/", img: "img/cookie-rush.jpg",
     blurb: "Mix, bake, ice and pack orders before closing.", color: "#ffc7a3", tags: ["action"],
