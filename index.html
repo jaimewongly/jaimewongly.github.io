@@ -29,6 +29,15 @@
   </header>
 
   <main>
+    <div class="search" role="search">
+      <label class="search-box">
+        <span class="search-ic" id="search-ic"></span>
+        <span class="sr-only">Search games</span>
+        <input id="q" type="search" placeholder="Find a game…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+        <button type="button" id="q-clear" class="search-clear" aria-label="Clear search" hidden></button>
+      </label>
+      <p id="q-count" class="sr-only" aria-live="polite"></p>
+    </div>
     <nav id="filters" class="filters" aria-label="Filter games"></nav>
     <p id="going" class="going" aria-live="polite"></p>
     <section id="favrow" class="favrow" aria-label="Your favourites" hidden></section>

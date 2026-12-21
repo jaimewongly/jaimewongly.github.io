@@ -215,3 +215,29 @@ a.tile-in:focus-visible { outline: 4px solid var(--rose); outline-offset: 4px; }
 .stat .ic { margin-right: 4px; width: 1.2em; height: 1.2em; vertical-align: -0.25em; }
 .empty .ic { width: 1.3em; height: 1.3em; vertical-align: -0.25em; margin: 0 4px; }
 .empty-big .ic { width: 1em; height: 1em; margin: 0 8px; }
+
+/* ---------- search field: a cream pill like the chips, a drawn magnifier, a round clear button ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.search { display: flex; justify-content: center; margin: 14px 0 4px; }
+.search-box { position: relative; display: flex; align-items: center; width: min(100%, 460px);
+  background: var(--cream); border: 2.5px solid var(--ink); border-radius: 999px; box-shadow: 0 3px 0 var(--ink); cursor: text; }
+.search-box:focus-within { background: #fff; box-shadow: 0 3px 0 var(--ink), 0 0 0 4px var(--mint); }
+.search-ic { display: grid; place-items: center; padding-left: 14px; }
+.search-ic .ic { width: 24px; height: 24px; vertical-align: 0; }
+.search input { flex: 1; min-width: 0; font: inherit; font-size: 17px; font-weight: 700; color: var(--ink);
+  background: transparent; border: 0; outline: 0; padding: 10px 8px; min-height: 46px; -webkit-appearance: none; appearance: none; }
+.search input::placeholder { color: var(--ink-soft); opacity: .75; }
+.search input::-webkit-search-cancel-button, .search input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
+.search-clear { display: grid; place-items: center; flex: none; width: 34px; height: 34px; margin-right: 6px; padding: 0;
+  background: var(--pink); border: 2px solid var(--ink); border-radius: 50%; cursor: pointer; }
+.search-clear[hidden] { display: none; }
+.search-clear:hover { background: var(--rose); }
+.search-clear .ic { width: 18px; height: 18px; vertical-align: 0; }
+.empty-big .ic { margin-right: 10px; }
+#search-all { background: var(--mint); margin-right: 6px; }
+@media (max-width: 560px) {
+  .search { margin: 10px 0 2px; }
+  .search input { font-size: 16px; min-height: 42px; padding: 8px 6px; } /* 16px+: iPhone won't zoom in on focus */
+  .search-ic { padding-left: 11px; }
+  .search-ic .ic { width: 21px; height: 21px; }
+}

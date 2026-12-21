@@ -71,6 +71,15 @@
   }
   const heartHTML = (g) => `<button type="button" class="fav" data-fav="${g.id}" aria-pressed="${isFav(g)}" aria-label="Favourite ${esc(g.name)}">${isFav(g) ? IC.heartOn : IC.heartOff}</button>`;
 
+  // ---------- search (as you type; not saved, so every visit starts with the whole shelf) ----------
+  // Matches the name, the blurb and the tag words; every word typed must match somewhere. Accents and
+  // punctuation are ignored, so "lets go" finds "Let's Go Fishing!".
+  const norm = (t) => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  const HAY = new Map(GAMES.map((g) => [g.id, " " + norm([g.name, g.blurb, ...(g.tags || []), g.soon ? "coming soon" : ""].join(" "))]));
+  let query = "";
+  const words = () => norm(query).split(" ").filter(Boolean);
+  const matches = (g) => { const h = HAY.get(g.id); return words().every((w) => h.includes(" " + w) || (w.length > 2 && h.includes(w))); };
+
   const inFilter = (g, f) => f === "all" || (f === "new" ? !g.soon && !played(g) : f === "favs" ? isFav(g) : g.tags.includes(f));
 
   // ---------- header ----------
@@ -133,7 +142,13 @@
   }
 
   function renderShelf() {
-    const list = GAMES.filter((g) => inFilter(g, filter));
+    const searching = words().length > 0;
+    const list = GAMES.filter((g) => inFilter(g, filter) && (!searching || matches(g)));
+    if (searching) {
+      const n = list.filter((g) => !g.soon).length;
+      $("q-count").textContent = n ? `${n} game${n === 1 ? "" : "s"} found` : "No games found";
+      if (!list.length) return emptySearch();
+    } else $("q-count").textContent = "";
     const empty = filter === "favs"
       ? [`No favourites yet`, `Tap the ${IC.heartOff} on a game to keep it here.`]
       : [`${IC.sparkles}You've tried them all!${IC.sparkles}`, `Every game on the shelf has been played. New ones will show up here.`];
@@ -149,11 +164,26 @@
       : "";
   }
 
+  // Nothing matches the search: say so kindly, offer to clear it, and point to matches under "All games".
+  function emptySearch() {
+    const elsewhere = filter === "all" ? 0 : GAMES.filter((g) => !g.soon && matches(g)).length;
+    const label = (FILTERS.find((f) => f.id === filter) || FILTERS[0]).label.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, "");
+    $("shelf").innerHTML = `<li class="empty"><p class="empty-big">${IC.search}No games match “${esc(query.trim())}”</p>` +
+      (elsewhere
+        ? `<p>Nothing in ${esc(label)}, but ${elsewhere} game${elsewhere === 1 ? "" : "s"} in all games ${elsewhere === 1 ? "matches" : "match"}.</p>` +
+          `<button type="button" class="chip" id="search-all">Search all games</button> `
+        : `<p>Try another word, like a game’s name or “puzzle”.</p>`) +
+      `<button type="button" class="chip" id="search-clear2">Clear search</button></li>`;
+    const all = $("search-all"); if (all) all.onclick = () => setFilter("all");
+    $("search-clear2").onclick = () => { setQuery(""); $("q").focus(); };
+    $("favrow").hidden = true; $("favrow").innerHTML = "";
+  }
+
   // "Your favourites": a short row of hearted games above the shelf, one tap to play. Hidden with none,
   // and on the Favourites filter (the shelf below is already just them).
   function renderFavRow() {
     const list = GAMES.filter(isFav), box = $("favrow");
-    box.hidden = !list.length || filter === "favs";
+    box.hidden = !list.length || filter === "favs" || words().length > 0; // searching: just the results
     if (box.hidden) { box.innerHTML = ""; return; }
     box.innerHTML = `<h2 class="favrow-h">${IC.heartOn}Your favourites</h2><ul class="favrow-list">` + list.map((g) =>
       `<li><a class="fav-mini" data-id="${g.id}" href="${g.url}" style="--c:${g.color}">` +
@@ -161,8 +191,25 @@
       `<span>${esc(g.name)}</span></a></li>`).join("") + `</ul>`;
   }
 
+  // ---------- search field ----------
+  const q = $("q"), qClear = $("q-clear");
+  $("search-ic").innerHTML = IC.search; qClear.innerHTML = IC.clear;
+  function setQuery(v) {
+    query = v; if (q.value !== v) q.value = v;
+    qClear.hidden = !v; document.body.classList.toggle("searching", !!v.trim());
+    renderShelf();
+  }
+  q.addEventListener("input", () => setQuery(q.value));
+  q.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && q.value) { e.preventDefault(); setQuery(""); }
+    if (e.key === "Enter") { e.preventDefault(); q.blur(); } // phones: hide the keyboard to see the results
+  });
+  qClear.addEventListener("click", () => { setQuery(""); q.focus(); });
+  if (q.value) query = q.value; // a browser that restored the field on Back
+
   renderFilters();
   renderShelf();
+  if (query) setQuery(query);
   // Opening a game from its tile counts as playing it (covers games with no save to read). Hearts toggle in place.
   const onShelfClick = (e) => {
     const h = e.target.closest("button.fav");
