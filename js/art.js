@@ -43,7 +43,33 @@ window.ART = (() => {
       parts: [box(0, 36, 110, 50), box(0, 0, 14, 36), box(96, 0, 110, 36)] },
     slot: { pts: [[0, 0], [29, 0], [41, 12], [41, 70], [79, 70], [79, 12], [91, 0], [120, 0], [120, 84], [0, 84]],  // the T's stem drops in
       parts: [[[0, 0], [29, 0], [41, 12], [41, 84], [0, 84]], [[91, 0], [120, 0], [120, 84], [79, 84], [79, 12]], box(41, 70, 79, 84)] },   // (bevelled to guide it; the cap rests on top)
+    // awkward pieces (Jaime's third playtest): they don't sit flat everywhere, so towers need thought
+    zee: { pts: [[0, 0], [80, 0], [80, 40], [120, 40], [120, 80], [40, 80], [40, 40], [0, 40]], parts: [box(0, 0, 80, 40), box(40, 40, 120, 80)] },
+    totem: { pts: [[0, 0], [70, 0], [70, 40], [60, 40], [60, 54], [66, 54], [66, 96], [76, 96], [76, 116], [-6, 116], [-6, 96], [4, 96], [4, 54], [10, 54], [10, 40], [0, 40]],
+      parts: [box(0, 0, 70, 40), box(10, 40, 60, 54), box(4, 54, 66, 96), box(-6, 96, 76, 116)], carved: true },   // a little carved stone totem on a wide foot
+    cluster: { balls: [[-25, 12, 22], [25, 12, 22], [0, -24, 22]] },     // three coconuts grown together: lumpy, it won't sit just anywhere
   };
+  // the shapes worked out from curves
+  (() => {
+    // an arch: a flat-topped bridge with a round hole underneath; it stands on its two feet
+    const arc = []; for (let i = 0; i <= 8; i++) { const a = Math.PI * i / 8; arc.push([75 + 43 * Math.cos(a), 80 - 43 * Math.sin(a)]); }   // right to left
+    const slices = []; for (let i = 0; i < 8; i++) slices.push([[arc[i + 1][0], 0], [arc[i][0], 0], arc[i], arc[i + 1]]);
+    SHAPES.arch = { pts: [[0, 0], [150, 0], [150, 80], ...arc, [0, 80]], parts: [box(0, 0, 32, 80), box(118, 0, 150, 80), ...slices] };
+    // a crescent, cupped upwards: thick in the middle, thin at the tips; a coconut fits in the cup
+    const outer = [], inner = [], n = 5;   // an odd count leaves a flat facet at the bottom, so it sits until pushed off-centre
+    for (let i = 0; i <= n; i++) { const t = (10 + 160 * i / n) * Math.PI / 180, th = 6 + 24 * Math.sin(t); outer.push([70 * Math.cos(t), 70 * Math.sin(t)]); inner.push([(70 - th) * Math.cos(t), (70 - th) * Math.sin(t)]); }
+    SHAPES.moon = { pts: [...outer, ...inner.slice().reverse()], parts: outer.slice(0, n).map((o, i) => [o, outer[i + 1], inner[i + 1], inner[i]]) };
+    // a round hub with four stubby arms
+    const R = 30, hw = 12, R2 = 50, f = Math.asin(hw / R), d = Math.sqrt(R * R - hw * hw), hub = [], ring = [];
+    for (let k = 0; k < 4; k++) {
+      const a = k * Math.PI / 2, u = [Math.cos(a), Math.sin(a)], v = [-Math.sin(a), Math.cos(a)];
+      for (const [m, w] of [[d, -hw], [R2 - 9, -hw], [R2, 0], [R2 - 9, hw], [d, hw]]) hub.push([u[0] * m + v[0] * w, u[1] * m + v[1] * w]);   // pointed tips: it can't stand on one arm
+      for (let j = 1; j < 4; j++) { const b = a + f + (Math.PI / 2 - 2 * f) * j / 4; hub.push([R * Math.cos(b), R * Math.sin(b)]); }
+    }
+    for (let i = 0; i < 16; i++) ring.push([R * Math.cos(i * Math.PI / 8), R * Math.sin(i * Math.PI / 8)]);
+    const arm = k => { const a = k * Math.PI / 2, c = Math.cos(a), sn = Math.sin(a); return [[0, -hw], [R2 - 9, -hw], [R2, 0], [R2 - 9, hw], [0, hw]].map(([m, w]) => [c * m - sn * w, sn * m + c * w]); };
+    SHAPES.hub = { pts: hub, parts: [ring, arm(0), arm(1), arm(2), arm(3)] };
+  })();
   function centroid(pts) {
     let a = 0, cx = 0, cy = 0;
     for (let i = 0; i < pts.length; i++) {
@@ -58,15 +84,25 @@ window.ART = (() => {
     const s = SHAPES[k];
     let pts = s.pts;
     if (s.half) { pts = []; for (let i = 0; i <= 61; i++) { const t = Math.PI * i / 61; pts.push([s.half * Math.cos(t), -s.half * Math.sin(t)]); } }
+    if (s.balls) {   // a cluster of balls: centred on their middle (all the same size, so the plain average)
+      const cx = s.balls.reduce((a, b) => a + b[0], 0) / s.balls.length, cy = s.balls.reduce((a, b) => a + b[1], 0) / s.balls.length;
+      return (cache[k] = { pts: null, parts: null, balls: s.balls.map(([x, y, r]) => [x - cx, y - cy, r]) });
+    }
     if (!pts) return (cache[k] = { pts: null, parts: null });
     const [cx, cy] = centroid(pts), mv = p => p.map(([x, y]) => [x - cx, y - cy]);
     return (cache[k] = { pts: mv(pts), parts: s.parts ? s.parts.map(mv) : null });
   }
   const outline = k => geom(k).pts;
   const partsOf = k => geom(k).parts;
+  const ballsOf = k => geom(k).balls || null;
   // the shape's box after turning it by `ang`, around its centre of mass
   function extent(k, ang) {
     const pts = outline(k);
+    if (ballsOf(k)) {
+      const c = Math.cos(ang), s = Math.sin(ang); let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+      for (const [x, y, r] of ballsOf(k)) { const X = x * c - y * s, Y = x * s + y * c; minX = Math.min(minX, X - r); maxX = Math.max(maxX, X + r); minY = Math.min(minY, Y - r); maxY = Math.max(maxY, Y + r); }
+      return { minX, maxX, minY, maxY };
+    }
     if (!pts) { const r = SHAPES[k].r; return { minX: -r, maxX: r, minY: -r, maxY: r }; }
     const c = Math.cos(ang), s = Math.sin(ang);
     let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
@@ -79,7 +115,7 @@ window.ART = (() => {
   const GRAV = "#d9cdf7", GRAV_LINE = "#b6a5e6";
   function blockLook(b, i) {
     if (b.k === "grav") return { fill: GRAV, line: GRAV_LINE, dashed: false, grav: true };
-    if (SHAPES[b.k].r && !b.ice) return { fill: COCO.shell, line: COCO.fibre, dashed: !!b.vanish, coco: true };
+    if ((SHAPES[b.k].r || SHAPES[b.k].balls) && !b.ice) return { fill: COCO.shell, line: COCO.fibre, dashed: !!b.vanish, coco: true };
     return { fill: b.ice ? ICE : STONE[i % STONE.length], line: b.ice ? ICE_LINE : FLECK, dashed: !!b.vanish, ice: !!b.ice };
   }
 
@@ -92,9 +128,27 @@ window.ART = (() => {
     ctx.moveTo(10, -18); ctx.lineTo(10, 16); ctx.moveTo(3, 9); ctx.lineTo(10, 16); ctx.lineTo(17, 9);
     ctx.stroke();
   }
+  function cocoMarks(ctx, r, lw) {   // a coconut's shine, fibre ticks and three little pores, around (0, 0)
+    ctx.strokeStyle = COCO.lite; ctx.lineWidth = lw * 1.4;
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.68, Math.PI * 1.08, Math.PI * 1.42); ctx.stroke();
+    ctx.strokeStyle = COCO.fibre; ctx.lineWidth = lw * 0.55; ctx.beginPath();
+    for (const [dx, dy] of [[-.5, .2], [.45, .35], [.1, .62], [-.2, -.6], [.6, -.3]]) { ctx.moveTo(dx * r, dy * r); ctx.lineTo(dx * r + r * .15, dy * r + r * .09); }
+    ctx.stroke(); ctx.fillStyle = COCO.fibre;
+    for (const [dx, dy] of [[-.22, -.05], [.22, -.05], [0, .28]]) { ctx.beginPath(); ctx.arc(dx * r, dy * r, r * .1, 0, Math.PI * 2); ctx.fill(); }
+  }
   function drawBlock(ctx, k, x, y, ang, look, alpha = 1, lw = 3) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.globalAlpha = alpha;
     ctx.lineJoin = "round"; ctx.lineCap = "round";
+    if (ballsOf(k)) {   // a coconut cluster: each nut drawn whole, back to front
+      for (const [bx, by, r] of ballsOf(k)) {
+        ctx.save(); ctx.translate(bx, by);
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fillStyle = look.fill; ctx.fill();
+        if (look.coco) cocoMarks(ctx, r, lw);
+        ctx.strokeStyle = O; ctx.lineWidth = lw; if (look.dashed) ctx.setLineDash([lw * 2.2, lw * 1.6]);
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      }
+      ctx.restore(); return;
+    }
     const s = SHAPES[k], pts = outline(k);
     if (pts) pathPoly(ctx, pts); else { ctx.beginPath(); ctx.arc(0, 0, s.r, 0, Math.PI * 2); }
     ctx.fillStyle = look.fill; ctx.fill();
@@ -102,15 +156,7 @@ window.ART = (() => {
     ctx.save(); ctx.clip();
     ctx.strokeStyle = look.line; ctx.lineWidth = lw * 0.7;
     if (look.grav) { ctx.restore(); arrows(ctx, lw); ctx.save(); }
-    else if (look.coco) {   // a whole coconut: a soft shine, a few fibre ticks and its three little pores; it turns as it rolls
-      const r = s.r;
-      ctx.strokeStyle = COCO.lite; ctx.lineWidth = lw * 1.4;
-      ctx.beginPath(); ctx.arc(0, 0, r * 0.68, Math.PI * 1.08, Math.PI * 1.42); ctx.stroke();
-      ctx.strokeStyle = COCO.fibre; ctx.lineWidth = lw * 0.55; ctx.beginPath();
-      for (const [dx, dy] of [[-.5, .2], [.45, .35], [.1, .62], [-.2, -.6], [.6, -.3]]) { ctx.moveTo(dx * r, dy * r); ctx.lineTo(dx * r + r * .15, dy * r + r * .09); }
-      ctx.stroke(); ctx.fillStyle = COCO.fibre;
-      for (const [dx, dy] of [[-.22, -.05], [.22, -.05], [0, .28]]) { ctx.beginPath(); ctx.arc(dx * r, dy * r, r * .1, 0, Math.PI * 2); ctx.fill(); }
-    }
+    else if (look.coco) cocoMarks(ctx, s.r, lw);   // a whole coconut; it turns as it rolls
     else if (!look.ice) {   // stone: one soft shine near the top edge and a few flecks
       const e = extent(k, 0), Wd = e.maxX - e.minX, Hd = e.maxY - e.minY;
       ctx.strokeStyle = SHINE; ctx.lineWidth = lw * 1.5; ctx.beginPath();
@@ -119,6 +165,11 @@ window.ART = (() => {
       else { const xx = e.minX + Math.min(9, Wd * 0.25); ctx.moveTo(xx, e.minY + Hd * 0.12); ctx.lineTo(xx, e.minY + Hd * 0.4); }
       ctx.stroke(); ctx.fillStyle = FLECK;
       for (const [fx, fy, fr] of [[0.68, 0.62, 2.6], [0.3, 0.72, 2], [0.82, 0.35, 1.8]]) { ctx.beginPath(); ctx.arc(e.minX + Wd * fx, e.minY + Hd * fy, fr, 0, Math.PI * 2); ctx.fill(); }
+      if (s.carved) {   // the totem's carved face, in its top block
+        const cx = (e.minX + e.maxX) / 2, t0 = e.minY;
+        ctx.fillStyle = "#a99f93"; ctx.fillRect(cx - 19, t0 + 11, 13, 8); ctx.fillRect(cx + 6, t0 + 11, 13, 8);
+        ctx.strokeStyle = "#a99f93"; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(cx - 13, t0 + 29); ctx.lineTo(cx + 13, t0 + 29); ctx.stroke();
+      }
     }
     else if (!pts) { ctx.beginPath(); ctx.arc(0, 0, s.r * 0.55, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, s.r * 0.2, 0, Math.PI * 2); ctx.stroke(); }
     else if (s.half) { const yb = Math.max(...pts.map(p => p[1])); ctx.beginPath(); ctx.arc(0, yb, s.half * 0.55, Math.PI, 0); ctx.stroke(); }
@@ -292,12 +343,16 @@ ${bird(360, 1, 62, -12, 7.5, "22%")}${bird(392, 1, 78, -50, 9, "70%")}${bird(340
   // thumbnails keep their true sizes against each other; the svg is then exactly that size.
   function blockSVG(k, ang, look, size = 56, px = 0) {
     const s = SHAPES[k], pts = outline(k);
-    const ext = pts ? Math.max(...pts.map(([x, y]) => Math.hypot(x, y))) : s.r;
+    const ext = pts ? Math.max(...pts.map(([x, y]) => Math.hypot(x, y))) : ballsOf(k) ? Math.max(...ballsOf(k).map(([x, y, r]) => Math.hypot(x, y) + r)) : s.r;
     const vb = ext * 2 + 10, sw = px ? 2.2 / px : Math.max(2.4, vb / size * 2.2);
     const deg = ang * 180 / Math.PI;
     const e = extent(k, ang), p = sw;
     const box = px ? `viewBox="${(e.minX - p).toFixed(1)} ${(e.minY - p).toFixed(1)} ${(e.maxX - e.minX + 2 * p).toFixed(1)} ${(e.maxY - e.minY + 2 * p).toFixed(1)}" width="${((e.maxX - e.minX + 2 * p) * px).toFixed(1)}" height="${((e.maxY - e.minY + 2 * p) * px).toFixed(1)}"`
       : `viewBox="${-vb / 2} ${-vb / 2} ${vb} ${vb}"`;
+    if (ballsOf(k)) {
+      const balls = ballsOf(k).map(([bx, by, r]) => `<circle cx="${bx}" cy="${by}" r="${r}" fill="${look.fill}" stroke="${O}" stroke-width="${sw.toFixed(2)}"/>` + [[-.22, -.05], [.22, -.05], [0, .28]].map(([dx, dy]) => `<circle cx="${(bx + dx * r).toFixed(1)}" cy="${(by + dy * r).toFixed(1)}" r="${(r * .1).toFixed(1)}" fill="${COCO.fibre}"/>`).join("")).join("");
+      return `<svg ${box} aria-hidden="true"><g transform="rotate(${deg.toFixed(1)})">${balls}</g></svg>`;
+    }
     const shape = pts ? `<polygon points="${pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ")}"` : `<circle r="${s.r}"`;
     let mark = look.grav ? `<path d="M-10 18V-16M-17 -9L-10 -16L-3 -9M10 -18V16M3 9L10 16L17 9" fill="none" stroke="${O}" stroke-width="${(sw * 0.9).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>` : "";
     if (look.coco) { const r = s.r; mark = `<path d="M${(-r * .62).toFixed(1)} ${(-r * .2).toFixed(1)}a${r * .68} ${r * .68} 0 0 1 ${(r * .42).toFixed(1)} ${(-r * .45).toFixed(1)}" fill="none" stroke="${COCO.lite}" stroke-width="${(sw * 1.4).toFixed(2)}" stroke-linecap="round"/>` + [[-.22, -.05], [.22, -.05], [0, .28]].map(([dx, dy]) => `<circle cx="${(dx * r).toFixed(1)}" cy="${(dy * r).toFixed(1)}" r="${(r * .1).toFixed(1)}" fill="${COCO.fibre}"/>`).join(""); }
@@ -316,5 +371,5 @@ ${bird(360, 1, 62, -12, 7.5, "22%")}${bird(392, 1, 78, -50, 9, "70%")}${bird(340
     </g></svg>`;
   }
 
-  return { NAME, TAG, O, C, SHAPES, outline, partsOf, extent, blockLook, drawBlock, drawStone, drawFoam, drawScene, skyLayer, blockSVG, mascot };
+  return { NAME, TAG, O, C, SHAPES, outline, partsOf, ballsOf, extent, blockLook, drawBlock, drawStone, drawFoam, drawScene, skyLayer, blockSVG, mascot };
 })();

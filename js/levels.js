@@ -23,15 +23,18 @@ window.LEVELS = (() => {
 
   const rock = (w, bottom) => ({ x: 300, y: (bottom - 220) / 2, w, h: bottom + 220 });   // a rock hanging from above
 
-  // Tall, tense towers (Jaime's second playtest): half circles rock on their round side, so a tower wobbles
-  // and settles slowly, and an off-centre block can tip it. No long warm-up: it starts at a fair challenge and
-  // climbs. Nests that hold a ball appear in one level only (the finale); the T-in-a-slot fit in one more.
+  const pillar = (x, w = 56, top = TOP) => ({ x, y: top + 70, w, h: 140 });   // a narrow stone
+
+  // Third playtest: no two levels alike, awkward new pieces (Z, arch, crescent, hub, coconut cluster, totem),
+  // and a steady climb to the finale. Every level's answer stands for good, not just for a moment. Pieces that must rock start round side down, so few turns are needed.
   const base = [
     { name: "Moonrise", platform: [slab(260)], blocks: ["half", "long", { k: "half", turn: 4 }, "rect", "square"], tip: "One half circle sits flat, the other rocks. A long plank across both calms them down." },
-    { name: "Little bridge", platform: [slab(240)], blocks: ["small", "long", { k: "half", turn: 4 }, "square", { k: "half", turn: 4 }], tip: "Turn both half circles round side up, then lay a bridge across the hills." },
     { name: "Two rockers", platform: [slab(260)], blocks: ["small", "square", "long", "half", "square", "half"], tip: "Two rocking half circles, one long plank. Keep the weight even." },
-    { name: "Twin peaks", platform: [slab(260)], blocks: ["small", "plank", "half", "plank", "half", "half"], tip: "Build a rocker on top of two hills. Hold your breath." },
-    { name: "Rock on", platform: [slab(260)], blocks: ["small", "plank", "half", "long", "half", "half"], tip: "A rocker on top of rockers. Place gently, then let it settle." },
+    { name: "Coconut cradle", platform: [slab(220)], blocks: ["plank", "saddle", "moon", "circle", "circle"], tip: "Coconuts roll. Give each one something to sit in." },
+    { name: "Starfish", platform: [slab(160)], blocks: ["hub", "long", "square", "square"], tip: "Tap a picked block again to turn it. The star stands best on two arms." },
+    { name: "Arch bridge", platform: [pillar(241), pillar(359)], blocks: ["arch", "plank", { k: "half", turn: 4 }, { k: "half", turn: 4 }, "square"], tip: "Bridge the gap first, then build on top." },
+    { name: "Zig and zag", platform: [slab(160), rock(260, 400)], blocks: ["zee", "zee", "plank", "small", "small"], tip: "Not enough room to stack them. Some shapes fit together like puzzle pieces." },
+    { name: "Totem pole", platform: [slab(260)], blocks: [{ k: "half", turn: 4 }, { k: "half", turn: 4 }, "plank", "totem", "cluster"], tip: "A tall totem on a rocking base. Keep it right in the middle." },
     { name: "Tower of moons", platform: [slab(220)], blocks: ["small", "plank", "half", "plank", "bighalf"], tip: "One rocker on top of another. Keep everything in the middle." },
     { name: "Mushroom", platform: [slab(180), rock(260, 360)], blocks: ["square", "square", { k: "tee", turn: 4 }, "slot"], tip: "Not much room under the rock. Weigh each side of the cap the same." },
     { name: "Grand finale", platform: [slab(220)], blocks: ["circle", "saddle", "plank", "circle", { k: "tee", turn: 4 }, "saddle", "slot"], tip: "Everything you've learned, all at once." },

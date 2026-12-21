@@ -20,7 +20,7 @@
   let S;
   try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = blank(); }
   // the main levels were redesigned (set 3: tall rocking towers): old ticks belong to different levels
-  if (S.levelSet !== 3) { for (const k of Object.keys(S.done)) if (k[0] === "b") delete S.done[k]; S.levelSet = 3; S.cur = null; }
+  if (S.levelSet !== 4) { for (const k of Object.keys(S.done)) if (k[0] === "b") delete S.done[k]; S.levelSet = 4; S.cur = null; }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode: play on without saving */ } };
   SND.set(S.sound);
   ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => SND.unlock(), { once: true, capture: true }));
@@ -31,7 +31,7 @@
   const engine = Engine.create({ positionIterations: 10, velocityIterations: 8 });
   // No sleeping or damping of tiny motion: both were tried, and both froze a block that was only just
   // starting to tip, so towers that should fall "won". Endless jitter is handled by the win safeguards below.
-  let level, setName, li, blocks = [], stones = [], held = null, selected = -1, phase = "play", countStart = 0, splashes = 0, ripples = [], poofs = [];
+  let level, setName, li, blocks = [], stones = [], held = null, selected = -1, tapped = -1, phase = "play", countStart = 0, splashes = 0, ripples = [], poofs = [];
 
   // A block: { k, spec, look, angle (tray turn), state: tray|held|world|gone, body, placedAt }
   function makeStone(p) {
@@ -59,6 +59,7 @@
       cx /= 3 * A; cy /= 3 * A;
       return Bodies.fromVertices(x + cx, y + cy, [V(pp)]);
     }) }, opts));
+    else if (ART.ballsOf(b.k)) body = Body.create(Object.assign({ parts: ART.ballsOf(b.k).map(([bx, by, r]) => Bodies.circle(x + bx, y + by, r, {}, 24)) }, opts));
     else if (s.r) body = Bodies.circle(x, y, s.r, opts, 32);
     else body = Bodies.fromVertices(x, y, [V(ART.outline(b.k))], opts);
     Body.setPosition(body, { x, y });
@@ -75,7 +76,7 @@
     stones = level.platform.map(makeStone);
     Composite.add(engine.world, stones);
     blocks = level.blocks.map((spec, j) => ({ k: spec.k, spec, look: ART.blockLook(spec, j), angle: (spec.turn || 0) * STEP, state: "tray", body: null, placedAt: 0, flipAt: 0 }));
-    held = null; selected = 0; phase = "play"; splashes = 0; ripples = []; poofs = [];
+    held = null; selected = 0; tapped = -1; phase = "play"; splashes = 0; ripples = []; poofs = [];
     hideRibbon(); stopCount();
     renderTray(); renderStatus();
     setHint(level.tip);
@@ -137,9 +138,9 @@
   let drag = null;           // { j, id, dx, dy, startX, startY, moved, fromTray }
   const pointers = new Map(); let twist = null;
   function grabFromTray(j, e) {
-    const b = blocks[j];
-    selected = j;
-    drag = { j, id: e.pointerId, startX: e.clientX, startY: e.clientY, moved: false, fromTray: true, dx: 0, dy: 0, touch: e.pointerType === "touch" };
+    const b = blocks[j], again = tapped === j;   // a tap on the piece you last tapped turns it
+    selected = j; tapped = j;
+    drag = { j, id: e.pointerId, startX: e.clientX, startY: e.clientY, moved: false, fromTray: true, again, dx: 0, dy: 0, touch: e.pointerType === "touch" };
     renderTray();
   }
   function startHold(j, p) {
@@ -236,7 +237,10 @@
     if (pointers.size < 2) twist = null;
     if (!drag || e.pointerId !== drag.id) return;
     const d = drag; drag = null;
-    if (d.fromTray && !d.moved) { SND.tap(); renderTray(); return; }   // just a tap: pick this block to turn
+    if (d.fromTray && !d.moved) {   // just a tap: the first picks this block, each one after turns it 45 degrees
+      if (d.again) { blocks[d.j].angle += STEP; SND.turn(); } else SND.tap();
+      renderTray(); return;
+    }
     // let go over the tray (or below the scene): it goes back to the tray
     const r = cv.getBoundingClientRect();
     drop(e.clientY > r.bottom || e.type === "pointercancel");
@@ -320,10 +324,11 @@
 
   // ---------- the look-ahead: a quick win for a tower that is clearly stable ----------
   // As soon as everything is at rest, a copy of the world (same stones, same pieces, same speeds) is run
-  // ahead invisibly for 3 simulated seconds, 60 steps a frame so it never stalls a phone. If nothing in the
-  // copy moves, creeps or falls, the level is won straight away. If it would topple, play just goes on
-  // (the normal checks and the hold still apply). Not used while a block is about to vanish or flip gravity.
-  const PEEK_STEPS = 180, PEEK_DRIFT = 1.5, PEEK_TURN = 0.02;
+  // ahead invisibly, 60 steps a frame so it never stalls a phone. If nothing in the copy moves or creeps in
+  // the first 3 simulated seconds, and nothing falls in 10, the level is won straight away. If it would topple,
+  // even slowly, play just goes on, and the hold won't call it a win either. Not used while a block is about
+  // to vanish or flip gravity.
+  const PEEK_STEPS = 180, PEEK_LONG = 600, PEEK_DRIFT = 1.5, PEEK_TURN = 0.02;
   let peek = null, peekAgain = 0, falls = false, fallsAt = 0;
   function startPeek() {
     if (blocks.some(b => b.state === "world" && (b.flipAt || b.spec.vanish))) return;
@@ -336,18 +341,21 @@
       return c;
     });
     Composite.add(sim.world, sts.concat(bodies));
-    peek = { sim, sts, bodies, from: bodies.map(c => ({ x: c.position.x, y: c.position.y, a: c.angle })), steps: 0 };
+    peek = { sim, sts, bodies, from: bodies.map(c => ({ x: c.position.x, y: c.position.y, a: c.angle })), steps: 0, calm: null };
   }
   function advancePeek() {   // null while still running; then true (stable) or false
-    for (let i = 0; i < 60 && peek.steps < PEEK_STEPS; i++, peek.steps++) Engine.update(peek.sim, 1000 / 60);
-    if (peek.steps < PEEK_STEPS) return null;
-    const { bodies, from, sts, sim } = peek; peek = null;
+    for (let i = 0; i < 60 && peek.steps < PEEK_LONG; i++, peek.steps++) Engine.update(peek.sim, 1000 / 60);
+    const { bodies, from, sts, sim } = peek;
+    if (peek.calm === null && peek.steps >= PEEK_STEPS)   // after 3 s: is everything still where it was, and at rest?
+      peek.calm = bodies.every((c, i) => !lost(c) && Math.hypot(c.position.x - from[i].x, c.position.y - from[i].y) < PEEK_DRIFT &&
+        Math.abs(c.angle - from[i].a) < PEEK_TURN && c.speed < 0.06 && Math.abs(c.angularVelocity) < 0.003) && standingOf(sts, bodies, sim.gravity.y);
+    if (peek.steps < PEEK_LONG) return null;
+    const calm = peek.calm; peek = null;
     // also remember whether it would really fall (drop, tip off the base, or slide well away): the hold won't
     // call that a win, even when it looks still for now
     falls = bodies.some((c, i) => lost(c) || Math.hypot(c.position.x - from[i].x, c.position.y - from[i].y) > 8) || !standingOf(sts, bodies, sim.gravity.y);
     fallsAt = performance.now() + skew;
-    return bodies.every((c, i) => !lost(c) && Math.hypot(c.position.x - from[i].x, c.position.y - from[i].y) < PEEK_DRIFT &&
-      Math.abs(c.angle - from[i].a) < PEEK_TURN && c.speed < 0.06 && Math.abs(c.angularVelocity) < 0.003) && standingOf(sts, bodies, sim.gravity.y);
+    return calm && !falls;
   }
   function lost(body) {
     const p = body.position;
@@ -459,8 +467,9 @@
   window.addEventListener("resize", centreRibbon);
   new MutationObserver(centreRibbon).observe($("ribbon"), { attributes: true, attributeFilter: ["class"] });
   // names a screen reader says for the tray pieces
-  const SAY = { bighalf: "big half circle", half: "half circle", small: "small square", long: "long plank", tall: "tall post", big: "big ball", circle: "ball",
-    ell: "L-shaped", tee: "T-shaped", tri: "triangle", trap: "trapezium", lop: "lopsided", grav: "gravity", plus: "plus-shaped", rect: "brick" };
+  const SAY = { bighalf: "big half circle", half: "half circle", small: "small square", long: "long plank", tall: "tall post",
+    ell: "L-shaped", tee: "T-shaped", tri: "triangle", trap: "trapezium", lop: "lopsided", grav: "gravity", plus: "plus-shaped", rect: "brick",
+    circle: "coconut", big: "big coconut", zee: "Z-shaped", arch: "arch", moon: "crescent", hub: "star", cluster: "coconut cluster", totem: "totem", saddle: "notched", slot: "slotted" };
   function hideRibbon() { $("ribbon").classList.remove("show", "oops"); $("back-btn").classList.remove("show"); $("mascot").classList.remove("cheer"); }
   function next() {
     hideRibbon();
