@@ -178,3 +178,12 @@ button.modecard[aria-checked="true"]::after {
   .app > .hf { grid-column: 1 / -1; grid-row: 1; }
   .boardwrap { grid-row: 2 / 8; }
 }
+
+/* Yellow gingham background (Jaime's pick, 2026-12-20): warm gingham with paw prints, yarn balls and pink and yellow hearts. */
+html body {
+  background:
+    url("../img/gingham-friends.svg") 0 0 / 220px repeat,
+    repeating-linear-gradient(0deg, rgba(255, 214, 107, .22) 0 22px, transparent 22px 44px),
+    repeating-linear-gradient(90deg, rgba(255, 214, 107, .22) 0 22px, transparent 22px 44px),
+    #fffbec;
+}
