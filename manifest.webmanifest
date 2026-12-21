@@ -1,7 +1,7 @@
 {
-  "name": "Jaime's Arcade",
-  "short_name": "Arcade",
-  "description": "Jaime's cozy little arcade: puzzle and cooking games, no ads.",
+  "name": "Cozy Arcade",
+  "short_name": "Cozy Arcade",
+  "description": "Cozy Arcade: Jaime's little puzzle and cooking games, no ads.",
   "id": "/arcade/",
   "start_url": "/arcade/",
   "scope": "/",

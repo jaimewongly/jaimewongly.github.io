@@ -15,10 +15,10 @@ window.ARCADE_ART = (function () {
   <svg viewBox="0 0 120 140" class="cabinet" aria-hidden="true">
     <ellipse cx="60" cy="134" rx="40" ry="5" fill="#000" opacity=".08"/>
     <g class="cab-body">
-      <path d="M26 30 Q26 14 42 14 H78 Q94 14 94 30 V126 Q94 131 89 131 H31 Q26 131 26 126 Z" fill="#ffb8c8" ${line} stroke-width="2.8"/>
+      <path d="M26 30 Q26 14 42 14 H78 Q94 14 94 30 V126 Q94 131 89 131 H31 Q26 131 26 126 Z" fill="#a8d4f2" ${line} stroke-width="2.8"/>
       <path d="M32 20 H88 Q90 20 90 22 V34 H30 V22 Q30 20 32 20 Z" fill="#ffe08a" ${line} stroke-width="2.2"/>
       <path d="M60 22.5 l2.2 4.4 4.8 .7 -3.5 3.4 .8 4.8 -4.3 -2.3 -4.3 2.3 .8 -4.8 -3.5 -3.4 4.8 -.7 Z" fill="#ff9a4d" ${line} stroke-width="1.4" transform="translate(0 -2) scale(1) "/>
-      <rect x="34" y="40" width="52" height="42" rx="9" fill="#bfe7e4" ${line} stroke-width="2.4"/>
+      <rect x="34" y="40" width="52" height="42" rx="9" fill="#e3f6f2" ${line} stroke-width="2.4"/>
       <g class="cab-face">${face(60, 59, 1)}</g>
       <path d="M28 92 H92 L96 106 H24 Z" fill="#f9dfb0" ${line} stroke-width="2.4"/>
       <line x1="44" y1="98" x2="44" y2="90" ${line} stroke-width="2.4"/>
