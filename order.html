@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Arcade order picker</title>
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <!-- A helper for Jaime only (not linked from the arcade): drag the games into the order she wants,
+       then copy the list and paste it to Claude. It reads js/games.js, so new games show up by themselves.
+       Saves only to its own key, "arcade.orderpick". -->
+  <style>
+    :root { --ink: #7a4e32; --ink-soft: #9a6e50; --cream: #fffdf8; --wall: #e2f2fb; --wall-stripe: #d3eaf7;
+      --pink: #ffb8c8; --rose: #ff7f9c; --mint: #bfe7e4; --wood-light: #f9dfb0;
+      --font: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", "Segoe UI", system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; font-family: var(--font); color: var(--ink); background-color: var(--wall);
+      background-image: repeating-linear-gradient(90deg, var(--wall) 0 28px, var(--wall-stripe) 28px 56px);
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) calc(120px + env(safe-area-inset-bottom)) env(safe-area-inset-left); }
+    main { max-width: 520px; margin: 0 auto; padding: 16px 12px; }
+    .sign { background: var(--cream); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 4px 0 var(--ink);
+      padding: 12px 16px; text-align: center; margin: 4px 0 14px; }
+    .sign h1 { margin: 0; font-size: 24px; font-weight: 800; }
+    .sign p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.35; color: var(--ink-soft); font-weight: 600; }
+    .list { list-style: none; margin: 0; padding: 0; }
+    .row { display: flex; align-items: center; gap: 8px; background: var(--cream); border: 2.5px solid var(--ink);
+      border-radius: 14px; box-shadow: 0 3px 0 var(--ink); padding: 6px 6px 6px 4px; margin: 0 0 9px; min-height: 60px;
+      -webkit-user-select: none; user-select: none; }
+    .row.hid { background: #f2ebe4; }
+    .row.hid .nm, .row.hid .pic { opacity: .7; }
+    .handle { flex: none; width: 40px; height: 48px; display: grid; place-items: center; touch-action: none; cursor: grab; border-radius: 10px; }
+    .handle svg { width: 22px; height: 22px; }
+    .handle:active { background: var(--wood-light); }
+    .n { flex: none; width: 26px; text-align: right; font-weight: 800; font-size: 16px; }
+    .hid .n { visibility: hidden; }
+    .pic { flex: none; width: 46px; height: 46px; border-radius: 9px; border: 2px solid var(--ink); background: var(--c, #eee) center / cover no-repeat; }
+    .nm { flex: 1; min-width: 0; font-weight: 800; font-size: 16px; line-height: 1.15; }
+    .nm small { display: block; font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+    .new { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 99px;
+      background: var(--mint); border: 1.5px solid var(--ink); vertical-align: 2px; }
+    .ud { flex: none; display: flex; flex-direction: column; gap: 4px; }
+    .ud button { width: 34px; height: 26px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; color: var(--ink);
+      display: grid; place-items: center; padding: 0; cursor: pointer; }
+    .ud button svg { width: 14px; height: 14px; }
+    .ud button:active { background: var(--wood-light); }
+    .divider { display: flex; align-items: center; gap: 8px; margin: 18px 0 10px; padding: 10px 12px; border: 2.5px dashed var(--ink);
+      border-radius: 14px; background: rgba(255,255,255,.65); font-weight: 800; cursor: pointer; -webkit-user-select: none; user-select: none; }
+    .divider svg { width: 16px; height: 16px; transition: transform .15s; }
+    .divider.open svg { transform: rotate(90deg); }
+    .divider span.hint { margin-left: auto; font-size: 12.5px; color: var(--ink-soft); font-weight: 700; }
+    .collapsed .row.hid { display: none; }
+    .ph { border: 2.5px dashed var(--ink-soft); border-radius: 14px; margin: 0 0 9px; background: rgba(255,255,255,.5); }
+    .drag { position: fixed; z-index: 10; pointer-events: none; box-shadow: 0 10px 0 rgba(122,78,50,.35); transform: rotate(-1.5deg) scale(1.02); }
+    .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(226,242,251,.92); border-top: 3px solid var(--ink); display: flex; gap: 10px; justify-content: center; }
+    .bar button { font: inherit; font-weight: 800; border: 3px solid var(--ink); border-radius: 14px; box-shadow: 0 3px 0 var(--ink); cursor: pointer; color: var(--ink); }
+    #copy { flex: 1; max-width: 330px; font-size: 18px; padding: 12px 10px; background: var(--rose); color: #fff; }
+    #reset { font-size: 14px; padding: 8px 12px; background: #fff; }
+    .bar button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+    #toast { position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--cream);
+      border: 2.5px solid var(--ink); border-radius: 99px; padding: 7px 16px; font-weight: 800; white-space: nowrap; opacity: 0; transition: opacity .2s; pointer-events: none; }
+    #toast.on { opacity: 1; }
+    #fallback { width: 100%; height: 160px; margin-top: 12px; font: 14px/1.35 var(--font); color: var(--ink); border: 2.5px solid var(--ink); border-radius: 12px; padding: 8px; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="sign">
+    <h1>Arcade order</h1>
+    <p>Drag the grip to move a game, or use the arrows. Drag a game below "Hidden games" to take it off the arcade, or drag one up to bring it back. Then tap Copy my order and paste it to Claude.</p>
+  </div>
+  <ol class="list collapsed" id="list"></ol>
+  <textarea id="fallback" hidden readonly></textarea>
+</main>
+<div class="bar"><button id="reset" type="button">Reset to live order</button><button id="copy" type="button">Copy my order</button></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="js/games.js"></script>
+<script>
+(() => {
+  "use strict";
+  const KEY = "arcade.orderpick";
+  const ALL = window.ARCADE_GAMES.filter((g) => !g.soon);          // coming-soon tiles always sit at the end, so they aren't ordered here
+  const BY = new Map(ALL.map((g) => [g.id, g]));
+  const LIVE_ORDER = window.ARCADE_ORDER || [];
+  const LIVE_HIDDEN = (window.ARCADE_HIDDEN || []).filter((id) => BY.has(id));
+  const liveState = () => ({ order: ALL.map((g) => g.id).filter((id) => !LIVE_HIDDEN.includes(id)), hidden: LIVE_HIDDEN.slice() });
+  let st;
+  try { st = JSON.parse(localStorage.getItem(KEY)); } catch (e) { st = null; }
+  if (!st || !Array.isArray(st.order) || !Array.isArray(st.hidden)) st = liveState();
+  // keep up with games added or retired since the last visit: drop unknown ids, add new ones at the bottom
+  st.order = st.order.filter((id) => BY.has(id)); st.hidden = st.hidden.filter((id) => BY.has(id) && !st.order.includes(id));
+  for (const g of ALL) if (!st.order.includes(g.id) && !st.hidden.includes(g.id)) (LIVE_HIDDEN.includes(g.id) ? st.hidden : st.order).push(g.id);
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+
+  const O = "#7a4e32";
+  const GRIP = `<svg viewBox="0 0 22 22" aria-hidden="true">${[5, 11, 17].map((y) => `<circle cx="7.5" cy="${y}" r="2" fill="${O}"/><circle cx="14.5" cy="${y}" r="2" fill="${O}"/>`).join("")}</svg>`;
+  const UP = `<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 9 L7 4.5 L11 9" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const DOWN = `<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5 L7 9.5 L11 5" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const ARROW = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3 L11 8 L6 13" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+  const list = document.getElementById("list");
+  let open = false;
+  function rowHTML(id) {
+    const g = BY.get(id), isNew = !LIVE_ORDER.includes(id) && !LIVE_HIDDEN.includes(id);
+    return `<li class="row" data-id="${id}" style="--c:${g.color || "#eee"}">
+      <span class="handle" aria-label="Drag ${esc(g.name)}">${GRIP}</span><span class="n"></span>
+      <span class="pic"${g.img ? ` style="background-image:url('${g.img}')"` : ""}></span>
+      <span class="nm">${esc(g.name)}${isNew ? '<span class="new">New</span>' : ""}${window.ARCADE_KIND && ARCADE_KIND[id] ? `<small>${esc(ARCADE_KIND[id])}</small>` : ""}</span>
+      <span class="ud"><button type="button" data-mv="-1" aria-label="Move ${esc(g.name)} up">${UP}</button><button type="button" data-mv="1" aria-label="Move ${esc(g.name)} down">${DOWN}</button></span></li>`;
+  }
+  function render() {
+    list.innerHTML = st.order.map(rowHTML).join("") +
+      `<li class="divider${open ? " open" : ""}" id="divider">${ARROW}Hidden games (${st.hidden.length})<span class="hint">${open ? "tap to fold" : "tap to show"}</span></li>` +
+      st.hidden.map(rowHTML).join("");
+    list.classList.toggle("collapsed", !open);
+    numberRows();
+  }
+  // read the order back from the page (rows above the divider are shown, rows below are hidden)
+  function readBack() {
+    st.order = []; st.hidden = [];
+    let below = false;
+    for (const el of list.children) {
+      if (el.id === "divider") { below = true; continue; }
+      if (el.dataset.id) (below ? st.hidden : st.order).push(el.dataset.id);
+    }
+    save();
+  }
+  function numberRows() {
+    let n = 0, below = false;
+    for (const el of list.children) {
+      if (el.id === "divider") { below = true; el.firstChild.nextSibling.textContent = `Hidden games (${st.hidden.length})`; continue; }
+      if (!el.dataset.id) continue;
+      el.classList.toggle("hid", below);
+      el.querySelector(".n").textContent = below ? "" : ++n;
+    }
+  }
+  function setOpen(v) { open = v; list.classList.toggle("collapsed", !open); const d = document.getElementById("divider"); d.classList.toggle("open", open); d.querySelector(".hint").textContent = open ? "tap to fold" : "tap to show"; }
+  render();
+
+  list.addEventListener("click", (e) => {
+    if (e.target.closest("#divider")) { setOpen(!open); return; }
+    const b = e.target.closest("button[data-mv]"); if (!b) return;
+    const row = b.closest(".row"), dir = +b.dataset.mv;
+    const sib = dir < 0 ? row.previousElementSibling : row.nextElementSibling;
+    if (!sib) return;
+    if (sib.id === "divider" && dir > 0 && !open) setOpen(true);
+    dir < 0 ? list.insertBefore(row, sib) : list.insertBefore(sib, row);
+    readBack(); numberRows();
+    row.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    b.focus();
+  });
+
+  // ---------- drag by the grip: pointer events (touch, pen and mouse), with auto-scroll near the screen edges ----------
+  let drag = null;
+  list.addEventListener("pointerdown", (e) => {
+    const h = e.target.closest(".handle"); if (!h || drag) return;
+    const row = h.closest(".row"), r = row.getBoundingClientRect();
+    e.preventDefault();
+    try { h.setPointerCapture(e.pointerId); } catch (err) {}
+    const ph = document.createElement("li"); ph.className = "ph"; ph.style.height = r.height + "px";
+    list.insertBefore(ph, row);
+    row.classList.add("drag"); row.style.width = r.width + "px"; row.style.left = r.left + "px"; row.style.top = r.top + "px";
+    document.body.appendChild(row);
+    drag = { row, ph, h, id: e.pointerId, dy: e.clientY - r.top, y: e.clientY, raf: 0 };
+    if (navigator.vibrate) navigator.vibrate(10);
+    tick();
+  });
+  function place() {
+    const d = drag; d.row.style.top = d.y - d.dy + "px";
+    const mid = d.y - d.dy + d.row.offsetHeight / 2;
+    // the placeholder goes before the first item whose middle is below the dragged row's middle
+    let before = null;
+    for (const el of list.children) {
+      if (el === d.ph || (el.classList.contains("row") && el.classList.contains("hid") && !open)) continue;
+      const r = el.getBoundingClientRect();
+      if (mid < r.top + r.height / 2) { before = el; break; }
+    }
+    if (!before && !open) { setOpen(true); }               // dragged past the divider while it was folded: unfold it
+    if (before !== d.ph.nextElementSibling || (!before && list.lastElementChild !== d.ph)) list.insertBefore(d.ph, before);
+  }
+  function tick() {
+    if (!drag) return;
+    const edge = 90, H = innerHeight - 70, y = drag.y;   // 70: the copy bar at the bottom
+    let v = 0;
+    if (y < edge) v = -Math.ceil((edge - y) / 6);
+    else if (y > H - edge) v = Math.ceil((y - (H - edge)) / 6);
+    if (v) scrollBy(0, v);
+    place();
+    drag.raf = requestAnimationFrame(tick);
+  }
+  addEventListener("pointermove", (e) => { if (drag && e.pointerId === drag.id) { drag.y = e.clientY; e.preventDefault(); } }, { passive: false });
+  const end = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    cancelAnimationFrame(drag.raf);
+    const { row, ph } = drag;
+    row.classList.remove("drag"); row.style.cssText = row.style.cssText.replace(/width:[^;]*;|left:[^;]*;|top:[^;]*;/g, "");
+    list.insertBefore(row, ph); ph.remove(); drag = null;
+    readBack(); numberRows();
+  };
+  addEventListener("pointerup", end); addEventListener("pointercancel", end);
+  // stop the page scrolling under a finger that's dragging
+  list.addEventListener("touchmove", (e) => { if (drag) e.preventDefault(); }, { passive: false });
+
+  // ---------- copy and reset ----------
+  const toast = (t) => { const el = document.getElementById("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 1800); };
+  function text() {
+    const lines = [`My arcade order (${st.order.length} games):`, ...st.order.map((id, i) => `${i + 1}. ${BY.get(id).name}`)];
+    lines.push("", `Hidden (${st.hidden.length}): ${st.hidden.length ? st.hidden.map((id) => BY.get(id).name).join(", ") : "none"}`);
+    return lines.join("\n");
+  }
+  document.getElementById("copy").addEventListener("click", async () => {
+    const t = text(), fb = document.getElementById("fallback");
+    try { await navigator.clipboard.writeText(t); toast("Copied! Paste it to Claude."); fb.hidden = true; }
+    catch (e) { fb.value = t; fb.hidden = false; fb.focus(); fb.select(); try { document.execCommand("copy"); toast("Copied! Paste it to Claude."); } catch (e2) { toast("Select the text below and copy it."); } }
+  });
+  document.getElementById("reset").addEventListener("click", () => {
+    if (!confirm("Put every game back in the arcade's live order?")) return;
+    st = liveState(); save(); render(); toast("Back to the live order");
+  });
+})();
+</script>
+</body>
+</html>
