@@ -9,7 +9,7 @@
   --accent-soft: #f6e3f7; /* picked mode card fill */
   --shadow: #14173a;      /* deep navy flat shadow (Midnight sky, Jaime's pick 2026-12-20) */
   --cell-a: #fffaf3;
-  --cell-b: #f1ecfa;
+  --cell-b: #e6e8f6;     /* cream with a soft navy-tint check (Jaime's pick on Midnight sky) */
   --board: 360px;         /* set by game.js to fit the screen */
 }
 * { box-sizing: border-box; }

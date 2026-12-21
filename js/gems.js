@@ -346,6 +346,18 @@ window.GEMS = (function () {
       [[5.2, 5.2], [34.8, 5.2], [5.2, 34.8], [34.8, 34.8]].map(([x, y]) => sparkle(x, y, 4.4, "#ffc93a")).join(""),
     // starry gem, B: the gem on a gold eight-point star (a "burst" shape behind it)
     starB: (gem) => `<path d="${star8(19.6, 13.2, 8)}" fill="#ffd25a" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>` + shrink(gem, 0.72),
+    // starry gem, C "cute bomb" (Jaime's pick, 2026-12-20): a round bomb in the gem's own colour, the gem
+    // on its tummy, a lit fuse on top. Needs the kind for its colour, so it takes (gem, kind).
+    bomb: (gem, kind) => {
+      const t = (JEWEL2[kind] || JEWEL2.red), fuse = "M24.4 8.6 C26 4.6 29.4 3.6 31.4 5.2";
+      let sp = ""; for (let i = 0; i < 8; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 4, q = i % 2 ? 1.85 : 4.4; sp += (i ? "L" : "M") + (33 + Math.cos(a) * q).toFixed(2) + " " + (4.6 + Math.sin(a) * q).toFixed(2); }
+      return `<path d="${fuse}" fill="none" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/><path d="${fuse}" fill="none" stroke="#e8c48a" stroke-width="1.6" stroke-linecap="round"/>` +
+        `<rect x="19.6" y="7.4" width="7" height="4.4" rx="1.2" transform="rotate(30 23 9.6)" fill="#9aa3b5" stroke="${INK}" stroke-width="1.3"/>` +
+        `<circle cx="19" cy="23" r="14.4" fill="${t[3]}" stroke="${INK}" stroke-width="2"/><circle cx="19" cy="23" r="11.4" fill="${t[2]}"/>` +
+        `<path d="M10.6 17.4c1.4-3 3.8-4.8 6.8-5.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.85"/>` +
+        `<g transform="translate(19 24) scale(0.5) translate(-20 -20)">${gem}</g>` +
+        `<path d="${sp}Z" fill="#ffd25a" stroke="${INK}" stroke-width="1" stroke-linejoin="round"/><circle cx="33" cy="4.6" r="1.3" fill="#ff7a3d"/>`;
+    },
     // cross gem (L or T), A: a cream "+" of light behind the gem, reaching the edges
     crossA: (gem) => `<path d="M15.6 1.2h8.8v14.4h14.4v8.8H24.4v14.4h-8.8V24.4H1.2v-8.8h14.4Z" fill="#fff8d6" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>` + shrink(gem, 0.72),
     // cross gem, B: four gold arrowheads pointing out along the row and the column
@@ -384,7 +396,7 @@ window.GEMS = (function () {
     const key = look + "/" + set + "/" + kind;
     if (!spCache.has(key)) {
       const body = look === "rainbowA" ? rainbowDiamond() : look === "rainbowB" ? rainbowRing()
-        : SPECIAL_LOOKS[look]((SETS[set] || SETS[DEFAULT_SET]).draw(kind));
+        : SPECIAL_LOOKS[look]((SETS[set] || SETS[DEFAULT_SET]).draw(kind), kind);
       spCache.set(key, "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg(body)));
     }
     return spCache.get(key);
