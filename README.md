@@ -1,8 +1,8 @@
 # Sunny Stacks (working title)
 
 A word game set in a bright, sunny library reading room. You swipe through touching letter tiles (sideways, up, down
-or diagonally) to make words. The default is a 4×4 board in Relaxed mode (no clock: press "I'm done" when you've had
-enough); Timed mode (1:30 or 3:00) and a 5×5 board are options, and your picks are remembered. It wears the house
+or diagonally) to make words. The default is a 4×4 board, Timed at 1:30 (bite-sized rounds and fresh boards); 3:00, Relaxed
+(no clock: press "I'm done" when you've had enough) and a 5×5 board are options, and your picks are remembered. It wears the house
 frame (title plate, ? and settings buttons, sound in Settings), and Sunny the reading sun is the mascot (js/sunny.js).
 When you finish, a gentle win card shows your words and score; "See all the words" opens the library card. Plain HTML, CSS and JavaScript, with no
 build step and no runtime API.
@@ -22,8 +22,8 @@ accepted: they get a 💎 and a bonus point, but they never show up in the
   its own tile, so look for a **U** next to it.
 - Scoring (classic): 3–4 letters = 1 point, 5 = 2, 6 = 3, 7 = 5, 8+ = 11.
   Rare words get +1.
-- You can play a 4×4 (default) or a 5×5 board, Relaxed (default, no clock)
-  or Timed with a 1:30 or 3:00 clock. Your personal best for each mode is saved in
+- You can play a 4×4 (default) or a 5×5 board, Timed with a 1:30 (default)
+  or 3:00 clock, or Relaxed with no clock. Your personal best for each mode is saved in
   localStorage.
 
 ## Running it

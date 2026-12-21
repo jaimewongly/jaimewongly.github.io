@@ -56,8 +56,9 @@
   function saveBest(all) {
     try { localStorage.setItem(BEST_KEY, JSON.stringify(all)); } catch (e) { /* private mode */ }
   }
-  // Relaxed (no clock) is the default; Timed keeps the 1:30 and 3:00 clocks. Your picks are remembered.
-  const PREFS_KEY = "sunnystacks.prefs.v1";
+  // Timed (1:30) is the default, Jaime's pick: bite-sized rounds and fresh boards. Relaxed has no clock.
+  // Your picks are remembered (v2: v1 saved Relaxed for everyone while it was briefly the default).
+  const PREFS_KEY = "sunnystacks.prefs.v2";
   function readMenuChoice() {
     state.size = Number(document.querySelector("input[name=size]:checked").value);
     const timed = document.querySelector("input[name=pace-kind]:checked").value === "timed";
@@ -70,7 +71,7 @@
     try { p = JSON.parse(localStorage.getItem(PREFS_KEY)) || {}; } catch (e) { /* none yet */ }
     const pick = (name, value) => { const el = document.querySelector(`input[name=${name}][value="${value}"]`); if (el) el.checked = true; };
     if (p.size) pick("size", p.size);
-    if (p.timed) pick("pace-kind", "timed");
+    if (p.timed === false) pick("pace-kind", "relaxed");
     if (p.pace) pick("pace", p.pace);
   })();
   function showMenuBest() {

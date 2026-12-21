@@ -39,10 +39,10 @@
 
       <fieldset class="cards" id="pace-kind">
         <legend>How do you want to play?</legend>
-        <label class="pick"><input type="radio" name="pace-kind" value="relaxed" checked><span class="nm"><i data-hi="endless"></i>Relaxed</span><span class="ds">No clock. Take your time.</span></label>
-        <label class="pick"><input type="radio" name="pace-kind" value="timed"><span class="nm"><i data-hi="timer"></i>Timed</span><span class="ds">A race against the clock</span></label>
+        <label class="pick"><input type="radio" name="pace-kind" value="timed" checked><span class="nm"><i data-hi="timer"></i>Timed</span><span class="ds">Quick rounds, fresh boards</span></label>
+        <label class="pick"><input type="radio" name="pace-kind" value="relaxed"><span class="nm"><i data-hi="endless"></i>Relaxed</span><span class="ds">No clock. Take your time.</span></label>
       </fieldset>
-      <fieldset class="cards chips" id="pace-len" hidden>
+      <fieldset class="cards chips" id="pace-len">
         <legend>Clock</legend>
         <label class="pick"><input type="radio" name="pace" value="90" checked><span class="nm">1:30</span></label>
         <label class="pick"><input type="radio" name="pace" value="180"><span class="nm">3:00</span></label>
@@ -151,7 +151,7 @@
     <div class="step"><div class="pic" data-pic="swipe"></div><p><b>Swipe across touching tiles</b>, any direction, even diagonally. You can tap the tiles or type too.</p></div>
     <div class="step"><div class="pic" data-pic="score"></div><p><b>3 letters or more.</b> Longer words score more: 1 point for 3 or 4 letters, then 2, 3, 5, and 11 for 8 letters or more.</p></div>
     <div class="step"><div class="pic" data-pic="gem"></div><p><b>Rare words</b> get a gem and a bonus point. Look for a <b>U</b> next to the <b>Q</b>!</p></div>
-    <div class="step"><div class="pic" data-pic="clock"></div><p><b>Relaxed</b> has no clock: press <b>I'm done</b> when you've had enough. Fancy a race? Pick <b>Timed</b> on the start screen.</p></div>
+    <div class="step"><div class="pic" data-pic="clock"></div><p><b>Timed</b> rounds are quick: 1:30 or 3:00, then a fresh board. Want no clock? Pick <b>Relaxed</b> and press <b>I'm done</b> when you've had enough.</p></div>
     <form method="dialog"><button class="btn btn-primary">Got it</button></form>
   </dialog>
 
@@ -185,7 +185,7 @@
   <script src="js/dictionary.js?v=20261220"></script>
   <script src="js/board.js?v=20261220fun"></script>
   <script src="js/sunny.js?v=1"></script>
-  <script src="js/game.js?v=20261222house"></script>
+  <script src="js/game.js?v=20261222timed"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
