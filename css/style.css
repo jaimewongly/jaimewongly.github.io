@@ -1,4 +1,4 @@
-/* Crossroads: PLACEHOLDER look. All page colours live in the variables below; the town and the
+/* Beep Beep Crossing: PLACEHOLDER look. All page colours live in the variables below; the town and the
    vehicles are drawn from js/theme.js. House rules: flat fills, #7a4e32 outlines, no gloss. */
 :root {
   --ink: #5a4636;
@@ -33,6 +33,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* the house title plate, in town colours, with a little car on its corner */
 .hf { --hf-title: var(--accent-deep); --hf-shadow: var(--paper-shadow); }
+.hf { --hf-size-tight: clamp(16px, 4.8vw, 22px); } /* longer name: shrinks to fit the plate on phones */
+@media (max-width: 359px) { .hf { --hf-size-tight: 17px; } .hf .hf-name { white-space: normal; line-height: 1.05; } }
 .hf-orn { left: -22px; top: -16px; width: 40px; height: 36px; }
 .hf-orn .orn-car { display: block; width: 100%; height: 100%; animation: hf-bob 1.6s ease-in-out infinite; }
 .hf-orn svg { width: 100%; height: 100%; }

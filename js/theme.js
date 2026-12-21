@@ -1,4 +1,4 @@
-// Crossroads: the name and all the PLACEHOLDER art live here, so a real theme can drop in later
+// Beep Beep Crossing: the name and all the PLACEHOLDER art live here, so a real theme can drop in later
 // by replacing this one file (and the colour variables at the top of css/style.css).
 // House rules: flat fills, the warm-brown outline #7a4e32, round joins, dot eyes, pink cheeks,
 // no gradients, gloss or blur. Everything is drawn on the canvas in world units.
@@ -8,7 +8,7 @@
 // shows its face, traffic driving away shows its back).
 window.THEME = (() => {
   "use strict";
-  const NAME = "Crossroads";
+  const NAME = "Beep Beep Crossing";
   const TAGLINE = "a traffic rush game";
 
   const O = "#7a4e32";

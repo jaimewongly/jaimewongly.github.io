@@ -1,4 +1,4 @@
-// Crossroads: traffic comes from every side. Tap a vehicle to make it stop or go.
+// Beep Beep Crossing: traffic comes from every side. Tap a vehicle to make it stop or go.
 // One bump ends the round; the score is how many vehicles got through safely.
 // The town grows as you play: new roads open, and the traffic gets faster and busier.
 (() => {
