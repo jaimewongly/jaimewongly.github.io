@@ -145,8 +145,28 @@ window.SND = (() => {
     asleep() { return on && !!ctx && (audioStale || ctx.state !== "running"); },
     // picking a gem: Soft Tick (house tap)
     tap() { lab(LEVEL.tap, (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: "triangle", lp: 3200, attack: 0.002 })); },
-    // two gems trade places: a soft little swish
-    swap() { lab(LEVEL.swap, (v) => v.noise({ f: 900, to: 2200, q: 1.3, dur: 0.11, vol: 0.12, attack: 0.03 })); },
+    // two gems trade places. Jaime found the first swish "dry", so there are gem-like options:
+    //   swish   the original soft brushy swish
+    //   clack   two little crystal taps, like gems knocking together as they pass
+    //   slide   a short glassy glide up with a whisper of shimmer
+    //   pop     a round, soft bubble pop
+    swapStyle: "swish",
+    swap(style) {
+      const st = style || S.swapStyle;
+      if (st === "clack") lab(LEVEL.swap * 0.35, (v) => {
+        v.bell({ f: N.G6, vol: 0.07, parts: [[1, 1, 0.07], [2.32, 0.45, 0.04], [4.1, 0.2, 0.025]], wet: 0.2 });
+        v.bell({ at: 0.055, f: N.C7, vol: 0.06, parts: [[1, 1, 0.08], [2.32, 0.4, 0.045]], wet: 0.25 });
+      });
+      else if (st === "slide") lab(LEVEL.swap * 0.5, (v) => {
+        v.tone({ f: N.A5, to: N.E6, glide: 0.09, dur: 0.12, vol: 0.06, type: "triangle", lp: 4000, attack: 0.012, wet: 0.25 });
+        v.noise({ filter: "highpass", f: 7000, at: 0.04, dur: 0.12, vol: 0.025, attack: 0.03 });
+      });
+      else if (st === "pop") lab(LEVEL.swap * 0.35, (v) => {
+        v.tone({ f: 1300, to: 620, glide: 0.05, dur: 0.07, vol: 0.12, attack: 0.002 });
+        v.noise({ filter: "bandpass", f: 2600, q: 2, dur: 0.02, vol: 0.05, attack: 0.001 });
+      });
+      else lab(LEVEL.swap, (v) => v.noise({ f: 900, to: 2200, q: 1.3, dur: 0.11, vol: 0.12, attack: 0.03 }));
+    },
     // gems sparkle away: a celesta note plus a tiny twinkle; higher for each step of a cascade
     clear(chain, size) {
       const c = ensure(); if (!c) return;
