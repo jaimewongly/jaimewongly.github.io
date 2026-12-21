@@ -12,7 +12,7 @@
     cheek: '#ffb0c0', cheekOnRed: '#ffc9c0',
     tassel: '#ffd36e',
     // "Warm cream" (Jaime's pick 2026-12-19): soft candle-cream lit squares, quiet dusk dark squares on a deep panel
-    cellDark: '#36335f', cellLit: '#fbe8c8', cellWave: '#fffaf0', panel: '#1f1e46',
+    cellDark: '#433f6e', cellLit: '#fbe8c8', cellWave: '#fffaf0', panel: '#2f2c55',
     dotDark: '#8a80b8', dotLit: '#c9a57a',
     wood: '#5e4036', woodSeam: '#4b322b', roof: '#9a4f45', roofEdge: '#b9675a',
     badge: '#fff4dc', badgeOk: '#c4ecaa', badgeOkText: '#2f6a2a', badgeOver: '#ffb3b3', badgeOverText: '#9a2d33',
@@ -164,9 +164,9 @@
     return { svg: s, w: W, h: H, lit };
   }
 
-  /* Flat banded dusk sky: navy -> plum -> rose. */
-  const DUSK_PAGE = ['#1a1c45', '#20204d', '#272455', '#30285d', '#3b2c63', '#4a3067', '#5b3569', '#6e3b6b', '#83436c'];
-  const DUSK_BOARD = ['#1f2150', '#242352', '#2a2556', '#31285a', '#3a2b5e', '#452f62', '#523365', '#613867'];
+  /* Flat banded dusk sky: Dusk #4a4370 -> dusty rose. */
+  const DUSK_PAGE = ['#37345e', '#3d3963', '#433d69', '#4a4370', '#524674', '#5c4a77', '#684f79', '#76547a', '#855a7b'];
+  const DUSK_BOARD = ['#302d55', '#34305a', '#39335e', '#3f3763', '#453a66', '#4c3d69', '#54416b', '#5c456d'];
   function bands(x, y, w, h, cols) {
     const bh = h / cols.length;
     return cols.map((c, i) => `<rect x="${f(x)}" y="${f(y + i * bh)}" width="${f(w)}" height="${f(bh + 0.6)}" fill="${c}"/>`).join('');

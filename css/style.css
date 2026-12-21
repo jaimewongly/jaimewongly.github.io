@@ -1,9 +1,9 @@
 /* Lantern Festival. Dusk sky in flat bands, Warm cream squares, house-style chibi art. */
 :root {
   --text: #fff6e4;
-  --muted: #d6cae6;
-  --surface: #2c2a62;
-  --surface-line: #5e4f93;
+  --muted: #ddd3ec;
+  --surface: #4f4a7c;
+  --surface-line: #7a72aa;
   --accent: #ffd95a;
   --accent-text: #5a3a26;
   --outline: #7a4e32;
@@ -11,12 +11,12 @@
   --card-text: #5a3a26;
   --coral: #d8634f;
   /* board: "Warm cream" */
-  --panel: #1f1e46;
-  --sq-dark: #36335f;
+  --panel: #2f2c55;
+  --sq-dark: #433f6e;
   --sq-lit: #fbe8c8;
   --sq-wave: #ffe08a;
   --sq-oops: #ffd3dc;
-  --dot-dark: #8a80b8;
+  --dot-dark: #a39bcc;
   --dot-lit: #c9a57a;
   --font: Fredoka, "Trebuchet MS", system-ui, sans-serif;
 }
@@ -25,10 +25,10 @@ html, body { margin: 0; min-height: 100%; }
 body {
   font-family: var(--font);
   color: var(--text);
-  /* flat bands, navy -> plum -> rose (hard stops, no blending) */
+  /* flat bands, Dusk #4a4370 -> dusty rose; Jaime picked this middle night, 2026-12-21 (hard stops, no blending) */
   background: linear-gradient(180deg,
-    #1a1c45 0 11.1%, #20204d 11.1% 22.2%, #272455 22.2% 33.3%, #30285d 33.3% 44.4%, #3b2c63 44.4% 55.5%,
-    #4a3067 55.5% 66.6%, #5b3569 66.6% 77.7%, #6e3b6b 77.7% 88.8%, #83436c 88.8% 100%) fixed;
+    #37345e 0 11.1%, #3d3963 11.1% 22.2%, #433d69 22.2% 33.3%, #4a4370 33.3% 44.4%, #524674 44.4% 55.5%,
+    #5c4a77 55.5% 66.6%, #684f79 66.6% 77.7%, #76547a 77.7% 88.8%, #855a7b 88.8% 100%) fixed;
   min-height: 100vh;
   min-height: 100dvh;
   -webkit-tap-highlight-color: transparent;
@@ -65,7 +65,7 @@ button:disabled { opacity: .45; cursor: default; }
 /* how to play: two equal mode cards (shared picker pattern), then labelled option rows */
 .pm-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(100%, 420px); }
 .pm-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 6px 12px; text-align: left; cursor: pointer;
-  border: 2px solid var(--surface-line); border-radius: 16px; background: rgba(28, 27, 66, .65); color: var(--text); box-shadow: none; }
+  border: 2px solid var(--surface-line); border-radius: 16px; background: rgba(47, 44, 85, .6); color: var(--text); box-shadow: none; }
 .pm-card .nm { padding-right: 22px; font-size: 16px; font-weight: 600; line-height: 1.25; }
 .pm-card .ds { font-size: 12.5px; color: var(--muted); line-height: 1.2; }
 .pm-card.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
@@ -74,7 +74,7 @@ button:disabled { opacity: .45; cursor: default; }
   background: var(--accent-text); color: var(--accent); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
 .optrow { display: flex; align-items: center; gap: 8px; width: min(100%, 420px); }
 .optrow .lb { flex: 0 0 70px; font-size: 13px; font-weight: 600; color: var(--muted); }
-.seg { display: flex; gap: 4px; padding: 4px; background: rgba(28, 27, 66, .65); border: 2px solid var(--surface-line); border-radius: 999px; }
+.seg { display: flex; gap: 4px; padding: 4px; background: rgba(47, 44, 85, .6); border: 2px solid var(--surface-line); border-radius: 999px; }
 .seg button { border: 0; box-shadow: none; background: transparent; padding: 6px 12px; font-size: 14.5px; }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
 
@@ -102,7 +102,7 @@ button:disabled { opacity: .45; cursor: default; }
 .lfboard.dusk .sq.lit .tile { animation: dusk .9s ease calc(var(--wd, 0) * 70ms) both; }
 .lfboard.dusk .sq.lit.ember .tile { animation-name: dusk-ember; }
 @keyframes dusk { 0% { fill: var(--sq-lit); } 45% { fill: #c99a9a; } 100% { fill: var(--sq-dark); } }
-@keyframes dusk-ember { 0% { fill: var(--sq-lit); } 45% { fill: #c99a9a; } 100% { fill: #5a3f62; } }
+@keyframes dusk-ember { 0% { fill: var(--sq-lit); } 45% { fill: #c99a9a; } 100% { fill: #66507a; } }
 .lfboard .twk { fill: #fff6d8; transform-box: fill-box; transform-origin: center; opacity: 0; animation: twk .85s ease-out both; }
 .lfboard .twk.gold { fill: #ffe08a; }
 @keyframes twk { 0% { opacity: 0; transform: scale(.2); } 30% { opacity: 1; transform: scale(1.15) rotate(20deg); } 100% { opacity: 0; transform: scale(.4) translateY(-30%) rotate(45deg); } }
@@ -125,9 +125,9 @@ button:disabled { opacity: .45; cursor: default; }
 .hint { margin: 2px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
 
 /* dialogs */
-.overlay { position: fixed; inset: 0; background: rgba(20, 18, 50, .62); display: grid; place-items: center; padding: 14px; z-index: 10; }
+.overlay { position: fixed; inset: 0; background: rgba(35, 32, 62, .6); display: grid; place-items: center; padding: 14px; z-index: 10; }
 .overlay[hidden] { display: none; }
-.overlay.soft { background: rgba(20, 18, 50, .25); }
+.overlay.soft { background: rgba(35, 32, 62, .25); }
 .dialog { background: var(--card); color: var(--card-text); border: 3px solid var(--outline); border-radius: 26px; padding: 18px 20px; width: min(420px, 100%); box-shadow: 0 6px 0 rgba(0, 0, 0, .2); animation: slidein .35s ease; max-height: 100%; overflow: auto; }
 @keyframes slidein { from { transform: translateY(24px); opacity: 0; } }
 .dialog h2 { margin: 0 0 10px; font-size: 24px; color: var(--coral); font-weight: 600; text-align: center; }
