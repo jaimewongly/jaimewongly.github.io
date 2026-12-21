@@ -12,7 +12,7 @@ window.FRIENDS = [
   { id: "teacup-cryptics",  name: "Rosie",   w: 79, h: 78,  hx: 0.48,  hb: 0.8932 },
   { id: "spider-solitaire", name: "Lacey",   w: 94, h: 64,  hx: 0.5,   hb: 0.7673 },
   { id: "chess-pals",       name: "Daisy",   w: 64, h: 110, hx: 0.48,  hb: 0.7009 },
-  { id: "carrot-patch",     name: "Clover",  w: 68, h: 107, hx: 0.529, hb: 0.7062, placeholder: true },
-  { id: "big-top-meadow",   name: "Bingo",   w: 70, h: 110, hx: 0.45,  hb: 0.6609, placeholder: true },
+  { id: "carrot-patch",     name: "Clover",  w: 68, h: 107, hx: 0.529, hb: 0.7062 },
+  { id: "big-top-meadow",   name: "Jingles", w: 70, h: 110, hx: 0.45,  hb: 0.6609 },
   { id: "slitherlink",      name: "Barnaby", w: 64, h: 80,  hx: 0.5,   hb: 0.64,   placeholder: true },
 ];

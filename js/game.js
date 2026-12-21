@@ -15,13 +15,14 @@
 
   // ---------- saved state ----------
   const blank = () => ({ mode: "orders", diff: "easy", size: "small", order: { easy: 1, medium: 1, hard: 1 }, served: { easy: 0, medium: 0, hard: 0 }, freeServed: 0,
-    games: {}, dailyDone: {}, opts: { sound: true, mistakes: true }, seenHelp: false });
+    games: {}, dailyDone: {}, opts: { sound: true, mistakes: true }, doily: "lace", seenHelp: false });
   let S;
   try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = blank(); }
   if (!["orders", "daily", "free"].includes(S.mode)) S.mode = "orders";
   let frozen = false;   // set by the test hook while it resets
   const save = () => { if (frozen) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode: play on without saving */ } };
   SND.set(S.opts.sound);
+  ART.setDoily(S.doily);
   ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, () => SND.unlock(), { once: true, capture: true }));
 
   const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
@@ -139,6 +140,11 @@
       el.className = "cell"; el.dataset.i = i; el.setAttribute("role", "gridcell");
       grid.appendChild(el); cellEls.push(el);
     }
+    // the doily button: just for looks, it never touches the puzzle
+    const db = document.createElement("button");
+    db.className = "doily-btn"; db.id = "doily-btn"; db.innerHTML = ART.DOILY_ICON;
+    db.setAttribute("aria-label", `Doilies: ${ART.DOILIES[ART.doilyStyle].name}. Tap for the next design`);
+    b.appendChild(db);
   }
   // the shell is drawn to the box's measured size
   function drawShell() {
@@ -465,6 +471,16 @@
     flash(cellEls[pos[k]], "placed"); flash(cellEls[pos[k]], "hint", 3100);
     setHint(`${F.name} points: the ${cookieName(puz.cookies[k])} goes ${G.cellName(pos[k])}.`, true);
     SND.place(); commit();
+  });
+  $("box").addEventListener("click", (e) => {
+    if (!e.target.closest("#doily-btn")) return;
+    e.stopPropagation();
+    const order = ART.DOILY_ORDER, next = order[(order.indexOf(ART.doilyStyle) + 1) % order.length];
+    S.doily = next; ART.setDoily(next); save();
+    SND.lift();
+    $("doily-btn").setAttribute("aria-label", `Doilies: ${ART.DOILIES[next].name}. Tap for the next design`);
+    renderAll(true);
+    setHint(`Doilies: ${ART.DOILIES[next].name}.`, false);
   });
   $("close-btn").addEventListener("click", () => { if (fp && !done) win(); });
   $("close-ic").innerHTML = ART.BOXICON;
