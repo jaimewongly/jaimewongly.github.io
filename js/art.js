@@ -320,7 +320,7 @@ window.Art = (() => {
       return `<rect x="1.2" y="1.2" width="97.6" height="137.6" rx="9" fill="#ffd0da"/>${h}`;
     },
   };
-  /* round 4 back mocks (Jaime: something more ornamental than the daisy), all in the pastel felt greens */
+  /* ornamental backs in the pastel felt greens (2026-12-20): Jaime picked the lattice as the default */
   const clipIn = (inner) => `<svg x="7" y="7" width="86" height="126" viewBox="7 7 86 126" overflow="hidden">${inner}</svg>`;
   const ground = (c) => `<rect x="1.2" y="1.2" width="97.6" height="137.6" rx="9" fill="${c}"/>`;
   // one damask flourish: a pointed centre leaf with a vein, curled side leaves, low leaves and a bud; accent colours the seed
@@ -398,8 +398,10 @@ window.Art = (() => {
         [0, 60, 120, 180, 240, 300].map((a) => `<ellipse cx="0" cy="-4.6" rx="2.6" ry="4.4" fill="#ffd36a" opacity=".85" transform="rotate(${a})"/>`).join('') + `<circle r="2.6" fill="#ffb8c8"/></g>`);
     },
   });
+  // the Settings picker, in order, two rows of four (damask II stays reachable with ?back=damask2)
+  const SHOWN_BACKS = ['lattice', 'damask', 'brocade', 'lace', 'gingham', 'web', 'stars', 'hearts'];
   function back(deck) {
-    const inner = BACKS[deck.back]({});
+    const inner = (BACKS[deck.back] || BACKS.lattice)({});
     return svg(`${inner}` +
       `<rect x="7" y="7" width="86" height="126" rx="6" fill="none" stroke="#fffaf3" stroke-width="2.6"/>` +
       `<rect x="1.2" y="1.2" width="97.6" height="137.6" rx="9" fill="none" stroke="${O}" stroke-width="2.4"/>`, 'cardback');
@@ -486,12 +488,12 @@ window.Art = (() => {
   /* ---------- the deck options ---------- */
   const DECKS = {
     // Jaime's pick (2026-12-20): the suit itself is the court card; Jacks wear the plain band, Queens and Kings the round 1 tiara and crown
-    buddies: { name: 'Suit Buddies', courtStyle: 'buddy', court: ['bunny', 'kitty', 'bear'], back: 'gingham', colours: COLOURS.classic, four: false },
+    buddies: { name: 'Suit Buddies', courtStyle: 'buddy', court: ['bunny', 'kitty', 'bear'], back: 'lattice', colours: COLOURS.classic, four: false },
     meadow: { name: 'Meadow Friends', court: ['bunny', 'kitty', 'bear'], back: 'web', colours: COLOURS.classic, four: false },
     garden: { name: 'Bug Garden', court: ['bee', 'ladybird', 'spider'], back: 'web', colours: COLOURS.classic, four: false },
     pets: { name: 'Royal Pets', court: ['puppy', 'kitten', 'lion'], back: 'stars', colours: COLOURS.classic, four: false },
   };
   const withColours = (deck, four) => Object.assign({}, deck, { colours: four ? COLOURS.four : COLOURS.classic, four });
 
-  return { O, SUITS, RANKS, COLOURS, KINDS, DECKS, BACKS: Object.keys(BACKS), card, back, pip, lacey, laceyBody, mix, withColours, svg, icon, suitIcon, ICONS: Object.keys(ICONS) };
+  return { O, SUITS, RANKS, COLOURS, KINDS, DECKS, BACKS: SHOWN_BACKS, card, back, pip, lacey, laceyBody, mix, withColours, svg, icon, suitIcon, ICONS: Object.keys(ICONS) };
 })();

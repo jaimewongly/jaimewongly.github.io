@@ -14,16 +14,18 @@
      dailyDone: date -> { score, ms }     wins: total (read by the Arcade) */
   let S;
   try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
-  S.settings = Object.assign({ mode: 'classic', suits: 1, deck: 'buddies', back: 'web', four: false, timer: true, sound: true, seenHow: false }, S.settings);
+  S.settings = Object.assign({ mode: 'classic', suits: 1, deck: 'buddies', back: 'lattice', four: false, timer: true, sound: true, seenHow: false }, S.settings);
   for (const k of ['games', 'stats', 'dailyDone']) if (!S[k] || typeof S[k] !== 'object') S[k] = {};
   S.wins = S.wins || 0;
   if (!Art.DECKS[S.settings.deck]) S.settings.deck = 'buddies';
   // Suit Buddies became the default deck (Jaime, 2026-12-20): anyone still on the old default moves over once
   if (!S.settings.buddies) { if (S.settings.deck === 'meadow') S.settings.deck = 'buddies'; S.settings.buddies = 1; }
-  if (!Art.BACKS.includes(S.settings.back)) S.settings.back = 'gingham';
+  if (!Art.BACKS.includes(S.settings.back)) S.settings.back = 'lattice';
   // pastel felt became the house colours (Jaime, 2026-12-20): the lavender web back becomes the mint gingham once,
   // unless someone had already picked another back
   if (!S.settings.felt) { if (S.settings.back === 'web') S.settings.back = 'gingham'; S.settings.felt = 1; }
+  // Jaime picked the lattice back (2026-12-20): the daisy gingham default becomes the lattice once; any other pick stays
+  if (!S.settings.lattice) { if (S.settings.back === 'gingham') S.settings.back = 'lattice'; S.settings.lattice = 1; }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } };
   SND.set(S.settings.sound);
 
