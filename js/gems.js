@@ -291,7 +291,7 @@ window.GEMS = (function () {
     royal:   { name: "Royal", blurb: "Cushion, marquise and oval cuts in deep jewel tones", draw: (k) => cutGem(k, CUTS.royal, ROYAL, "ro") },
     faces:   { name: "Gem buddies", blurb: "Cute house-style gems with little faces", draw: (k) => face(k) },
   };
-  const DEFAULT_SET = "classic";
+  const DEFAULT_SET = "v21"; // Brilliant v2.1, Jaime's pick (2026-12-20)
 
   const svg = (inner, vb) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb || "0 0 40 40"}">${inner}</svg>`;
   const cache = new Map();
@@ -316,8 +316,9 @@ window.GEMS = (function () {
   // ---- little pieces of UI art -------------------------------------------------------------------
   // the title plate's ornament: a small blue round brilliant with a sparkle that twinkles (see CSS .orn-twinkle)
   function ornament() {
-    return svg(cutGem("blue", CUTS.classic, JEWEL, "orn").replace(/<path d="M[\d.]+ [\d.]+ Q[^"]+" fill="#fff"\/>$/, "") +
-      `<g class="orn-twinkle">${sparkle(30, 9, 6.5)}</g>`, "0 0 40 40");
+    // the blue classic diamond, gently swaying, with a twinkle that comes and goes
+    return svg(`<g class="orn-gem">${cutGem("blue", CUTS.v21, JEWEL2, "orn").replace(/<path d="M[\d.]+ [\d.]+ Q[^"]+" fill="#fff"\/>$/, "")}</g>` +
+      `<g class="orn-twinkle">${sparkle(31, 7, 6.5)}</g>`, "0 0 40 40");
   }
   // a sparkle used for the burst when gems clear and for the idle twinkle
   const twinkle = (fill) => svg(sparkle(20, 20, 18, fill || "#fff"));

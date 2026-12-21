@@ -52,7 +52,7 @@ window.SND = (() => {
     ctx = null; master = null;
     const c = ensure(); if (c) unlockBlip(c);
   }
-  ["touchend", "pointerup", "click", "keydown"].forEach((ev) => document.addEventListener(ev, revive, { capture: true, passive: true }));
+  ["pointerdown", "touchstart", "touchend", "pointerup", "click", "keydown"].forEach((ev) => document.addEventListener(ev, revive, { capture: true, passive: true }));
 
   // ---- the Sound Lab toolkit (tones, filtered noise, bells, a small soft room) -------------------
   const INST = {
@@ -133,7 +133,7 @@ window.SND = (() => {
   }
 
   // how loud each sound plays (1 = as written); the clear chime is the main sound
-  const LEVEL = { tap: 1, swap: 1.8, clear: 1, bad: 0.6, made: 1, blast: 1, shuffle: 1, win: 0.9, section: 1 };
+  const LEVEL = { tap: 1, swap: 1.8, clear: 0.8, clink: 0.8, cross: 0.85, bad: 0.6, made: 1, blast: 1, shuffle: 1, win: 0.9, section: 1 };
   // the clear chime climbs a major scale as a cascade goes on, so chains sound like a little tune
   const CHAIN = [N.E5, N.G5, N.A5, N.C6, N.D6, N.E6, N.G6, N.A6];
 
@@ -157,7 +157,23 @@ window.SND = (() => {
         v.bell({ at: 0.05, f: f * 2, vol: 0.03, parts: INST.triangle, len: 0.4, wet: 0.45 });
         if ((size || 3) >= 4) v.bell({ at: 0.1, f: f * 1.5, vol: 0.05, parts: INST.celesta, wet: 0.35 });
       });
+      S.clink(chain);
     },
+    // the match itself: a bright glassy "clink" as the gems pop (two crystal taps and a tiny
+    // sparkle of air), pitched up a step for each link of a combo like the chime
+    clink(chain) {
+      const k = Math.pow(2, Math.min(7, (chain || 1) - 1) * 2 / 12);
+      lab(LEVEL.clink, (v) => {
+        v.noise({ filter: "highpass", f: 5200, dur: 0.05, vol: 0.06, attack: 0.002 });
+        v.bell({ f: N.A6 * k, vol: 0.075, parts: [[1, 1, 0.16], [2.32, 0.5, 0.09], [4.1, 0.25, 0.05]], wet: 0.25 });
+        v.bell({ at: 0.035, f: N.E7 * k, vol: 0.05, parts: [[1, 1, 0.12], [2.32, 0.4, 0.07]], wet: 0.3 });
+      });
+    },
+    // one swap made a row AND a column at once: a bright little fanfare, both chimes together
+    cross() { lab(LEVEL.cross, (v) => {
+      [N.C6, N.E6, N.G6].forEach((f) => v.bell({ f, vol: 0.05, parts: INST.glock, wet: 0.35 }));
+      [N.C7, N.E7, N.G7, N.C8].forEach((f, i) => v.bell({ at: 0.09 + i * 0.045, f, vol: 0.03, parts: INST.triangle, len: 0.5, wet: 0.5 }));
+    }); },
     // the swap didn't make a line: Soft Boop (house mistake), and the gems slide back
     bad() { lab(LEVEL.bad, (v) => v.tone({ f: 620, to: 470, glide: 0.12, dur: 0.16, vol: 0.12, type: "triangle", lp: 1800, attack: 0.01 })); },
     // a sparkly gem is made: Magic Dust, a soft shimmer that floats down

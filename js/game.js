@@ -146,7 +146,7 @@
   function defaultHint() {
     const m = M();
     if (S.mode === "zen") say("<b>Swap</b> two gems side by side to line up 3 of a kind. No timer, no rush.");
-    if (S.mode === "levels") say(`Reach <b>${fmt(lvTarget(m.level))}</b> points. Run out of moves? You can always have more.`);
+    if (S.mode === "levels") say(`Reach <b>${fmt(lvTarget(m.level))}</b> points in <b>${lvMoves(m.level)}</b> moves.`);
     if (S.mode === "daily") say(m.done ? "Today's board is done. Come back tomorrow for a new one!" : `Everyone gets this same board today. You have <b>${DAILY_MOVES}</b> moves.`);
   }
 
@@ -212,6 +212,7 @@
     if (S.mode === "levels" && m.score >= lvTarget(m.level)) { levelDone(false); return; }
     if ((S.mode !== "zen") && m.movesLeft <= 0) { afterMove(); return; }
     if (S.mode === "daily" && m.done) { say("Today's board is done. Tap <b>Start over</b> to play it again."); return; }
+    if (S.opts.sound && SND.asleep()) soundNag();
     busy = true; rush = false; clearHint();
     const ea = elAt(a), eb = elAt(b);
     SND.swap();
@@ -244,6 +245,8 @@
     // 1. the matched gems sparkle away
     const biggest = step.runs.reduce((s, r) => Math.max(s, r.len), 0);
     SND.clear(step.chain, biggest);
+    // a row and a column sharing a gem (an L, T or + shape): a special little fanfare
+    if (step.runs.some((r, i) => step.runs.some((q, j) => j > i && r.cells.some((c) => q.cells.includes(c))))) SND.cross();
     if (step.blasts.length) SND.blast();
     if (step.chain >= 2) showWord(step.chain);
     const gone = [];
@@ -572,9 +575,18 @@
   let toastT = 0;
   function toast(msg, ms) { const t = $("toast"); t.innerHTML = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), ms || 2200); }
   // sound asleep after switching apps on an iPad / phone: say so, the next tap wakes it
+  // The reminder stays up until the sound really is awake again (a swipe alone may not wake it).
+  let nagT = 0;
+  function soundNag() {
+    if (nagT) return;
+    toast(GEMS.icon("sound") + " Tap anywhere for sound", 60000);
+    nagT = setInterval(() => {
+      if (!SND.asleep() || !S.opts.sound) { clearInterval(nagT); nagT = 0; $("toast").classList.remove("show"); }
+    }, 400);
+  }
   document.addEventListener("visibilitychange", () => {
     if (document.hidden || !S.opts.sound) return;
-    setTimeout(() => { if (SND.asleep()) toast(GEMS.icon("sound") + " Tap anywhere for sound", 2600); }, 400);
+    setTimeout(() => { if (SND.asleep()) soundNag(); }, 400);
   });
   // a new day while the page stayed open
   document.addEventListener("visibilitychange", () => { if (!document.hidden && S.mode === "daily" && S.daily.day !== today() && !busy) openMode("daily"); });
