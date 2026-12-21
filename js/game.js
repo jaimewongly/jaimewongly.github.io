@@ -2,6 +2,7 @@
 // partner (a pair); pairs never touch side by side.
 (function () {
   const A = ART, N = NORI, AU = SD_AUDIO, { U, S, E } = N;
+  if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => AU.play("tap"));
   const $ = (id) => document.getElementById(id);
   const KEY = "sockdrawer.v1";
   const TIER_NAMES = ["Gentle", "Tricky", "Tough"];
@@ -64,7 +65,7 @@
     cur.prev = analyse();
     show("play");
     $("label").textContent = o.label;
-    say(saved && saved.r === o.packed.r && !saved.won ? "Welcome back! Your socks are where you left them." : opener(), "idle");
+    say(saved && saved.r === o.packed.r && !saved.won ? "Welcome back! Your socks are where you left them." : (o.kind === "level" && o.idx < 2 ? "Tip: a pair can stretch across two drawers. Each drawer just needs two socks." : opener()), "idle");
     render(); sizeBoard(); resumeClock();
     persist();
   }
@@ -85,7 +86,7 @@
     const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), mx = Math.max(...v);
     return "#" + v.map((x) => Math.round(x - (mx - x) * t - 3).toString(16).padStart(2, "0")).join("");
   }
-  const opener = () => ["Tap a square for a sock. Tap again for a dot.", "Two socks in every drawer, please!", "Pairs side by side are fine. Pairs touching is a mix-up!"][Math.floor(Math.random() * 3)];
+  const opener = () => ["Tap a square for a sock. Tap again for a dot.", "Two socks in every drawer, please!", "Pairs side by side are fine. Pairs touching is a mix-up!", "Tip: a pair can stretch across two drawers. Each drawer just needs two socks."][Math.floor(Math.random() * 3)];
   function persist() {
     if (!cur) return;
     save.slots[cur.slot] = { r: cur.packed.r, st: cur.st.join(""), ms: cur.ms + (tStart ? Date.now() - tStart : 0), hints: cur.hints, won: cur.won, packed: cur.packed, kind: cur.kind, label: cur.label, n: cur.n, tier: cur.tier };
@@ -271,12 +272,14 @@
     const was = cur.prev, info = analyse();
     cur.prev = info;
     if (info.pairs.length > was.pairs.length) AU.play("pair");
-    if ([...info.full].some((r) => !was.full.has(r))) setTimeout(() => AU.play("drawer"), 120);
+    // a newly filled drawer only cheers when its two socks are the right ones (Jaime got cheered for a wrong drawer)
+    const goodNew = [...info.full].filter((r) => !was.full.has(r) && cur.G.cellsOf[r].every((i) => (cur.st[i] === S) === (cur.P.sol[i] === 1)));
+    if (goodNew.length) setTimeout(() => AU.play("drawer"), 120);
     const newMix = info.mixed.length > was.mixed.length || info.over.size > was.over.size || info.stuck.length > was.stuck.length;
     if (quiet) { /* keep Tumble's hint message */ } else if (newMix) {
       if (save.hl) AU.play("oops");
       say(mistakeLine(info, was), "worried");
-    } else if ([...info.full].some((r) => !was.full.has(r))) {
+    } else if (goodNew.length) {
       const cheers = ["That drawer is sorted!", "Neat and tidy!", "Another drawer done!", "Perfect pair!"];
       say(cheers[Math.floor(Math.random() * cheers.length)], "happy");
     }
@@ -578,7 +581,10 @@
       [pk({}, 1, 2, "h", 2)], [pk({}, 1, 2, "h", 2)]] },
     { text: "Two pairs can't <b>touch side by side</b>. Corners are fine!", steps: [
       [pk({}, 0, 0, "h", 1)], [pk(pk({}, 0, 0, "h", 1, "worried", "bad"), 0, 2, "h", 4, "worried", "bad")],
-      [pk(pk({}, 0, 0, "h", 1, "worried", "bad"), 0, 2, "h", 4, "worried", "bad")], [pk(pk({}, 0, 0, "h", 1), 1, 2, "h", 4)]] }
+      [pk(pk({}, 0, 0, "h", 1, "worried", "bad"), 0, 2, "h", 4, "worried", "bad")], [pk(pk({}, 0, 0, "h", 1), 1, 2, "h", 4)]] },
+    { text: "A pair can <b>stretch across two drawers</b>. Each drawer just needs two socks.", steps: [
+      [{ "0,1": { t: "sock", pair: A.LONE, mood: "idle", tilt: -6 } }, ghostAt(0, 2)], [pk({}, 0, 1, "h", 3)],
+      [pk(pk(pk({}, 0, 1, "h", 3), 1, 0, "v", 0), 1, 3, "v", 2)], [pk(pk(pk(pk({}, 0, 1, "h", 3), 1, 0, "v", 0), 1, 3, "v", 2), 3, 1, "h", 4)]] }
   ];
   let howI = 0, howStep = 0, howTimer = null;
   function howDraw() {
