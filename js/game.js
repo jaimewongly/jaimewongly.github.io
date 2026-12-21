@@ -303,7 +303,10 @@
       L.roads.forEach((h, hi) => { if (h.axis !== "h" || !roadOpen(hi)) return;
         const x = roadPos(v), y = roadPos(h), RX = hw(v), RY = hw(h);
         c.globalAlpha = Math.min(1, Math.min(laneAge[vi][0], laneAge[hi][0]) / 0.8);
-        c.fillStyle = T.PAL.road; c.fillRect(x - RX + 1.2, y - RY + 1.2, RX * 2 - 2.4, RY * 2 - 2.4);
+        // one clean surface: cover both roads' edge lines where they run through the crossing
+        c.fillStyle = T.PAL.road;
+        c.fillRect(x - RX - 1.6, y - RY + 1.2, RX * 2 + 3.2, RY * 2 - 2.4);
+        c.fillRect(x - RX + 1.2, y - RY - 1.6, RX * 2 - 2.4, RY * 2 + 3.2);
         c.fillStyle = T.PAL.zebra;
         for (let k = -RX + 6; k < RX - 4; k += 10) { c.fillRect(x + k, y - RY - 12, 5, 9); c.fillRect(x + k, y + RY + 3, 5, 9); }
         for (let k = -RY + 6; k < RY - 4; k += 10) { c.fillRect(x - RX - 12, y + k, 9, 5); c.fillRect(x + RX + 3, y + k, 9, 5); }
@@ -410,7 +413,7 @@
     e.preventDefault();
     try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* not a live pointer: carry on without capture */ }
     const [x, y] = local(e);
-    stroke = { id: e.pointerId, x0: x, y0: y, lx: x, ly: y, first: hit(x, y), done: new Set(), swiped: false, wrongWay: false };
+    stroke = { id: e.pointerId, x0: x, y0: y, lx: x, ly: y, first: hit(x, y), done: new Set(), swiped: false, wrongWay: false, lane: null };
   });
   canvas.addEventListener("pointermove", (e) => {
     if (!stroke || e.pointerId !== stroke.id || state !== "play") return;
@@ -423,7 +426,10 @@
     for (let k = 0; k <= 3; k++) { const v = hit(stroke.lx + dx * k / 3, stroke.ly + dy * k / 3); if (v) under.add(v); }
     for (const v of under) {
       if (stroke.done.has(v)) continue;
-      if (along(v, dx, dy) > 0.5) { stroke.done.add(v); rushIt(v); }
+      // one swipe stays in one lane: it can rush a queue, never the vehicle in the lane beside it
+      const lc = v.axis === "h" ? v.y : v.x;
+      if (stroke.lane && (stroke.lane.axis !== v.axis || Math.abs(stroke.lane.c - lc) > 8)) continue;
+      if (along(v, dx, dy) > 0.5) { stroke.done.add(v); stroke.lane = { axis: v.axis, c: lc }; rushIt(v); }
       else if (along(v, dx, dy) < -0.5) stroke.wrongWay = true;
     }
     stroke.first = null; stroke.swiped = true; stroke.lx = x; stroke.ly = y;
@@ -522,7 +528,7 @@
     const x2 = mini("rule-2", "car", "h", 1, T.PAL.cars[3], 74, 58, "happy", true);
     const x3 = mini("rule-3", "car", "v", 1, T.PAL.cars[0], 48, 92);
     if (x3) T.bubble(x3, 24, 14, "stopped", 0);
-    mini("rule-4", "monster", "h", 1, T.PAL.truck, 74, 66);
+    mini("rule-4", "bus", "h", 1, T.PAL.bus, 74, 66);
   }
   $("help-btn").addEventListener("click", () => { setPause(true); drawHelp(); $("help").showModal(); });
   $("settings-btn").addEventListener("click", () => { setPause(true); $("opt-sound").checked = S.opts.sound; $("settings").showModal(); });

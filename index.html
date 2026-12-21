@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#cdeccf">
   <title>Crossroads · a traffic rush game</title>
-  <meta name="description" content="Crossroads: a cozy traffic game. Cars, vans, buses and the odd monster truck come from every side. Swipe to rush vehicles through the crossings, tap to stop them, and get everyone through safely.">
+  <meta name="description" content="Crossroads: a cozy traffic game. Cars, vans and buses come from every side. Swipe to rush vehicles through the crossings, tap to stop them, and get everyone through safely.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Crossroads · a traffic rush game">
-  <meta property="og:description" content="Swipe to rush them through, tap to stop. Get every car, bus and monster truck through the crossroads safely.">
+  <meta property="og:description" content="Swipe to rush them through, tap to stop. Get every car, van and bus through the crossroads safely.">
   <meta property="og:url" content="https://jaimewongly.github.io/crossroads/">
   <meta name="twitter:card" content="summary">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/house-frame.css?v=2">
-  <link rel="stylesheet" href="css/style.css?v=20261221e">
+  <link rel="stylesheet" href="css/style.css?v=20261221f">
 </head>
 <body>
   <div id="app">
@@ -37,7 +37,7 @@
       <div class="card-wrap" id="card-wrap">
         <div class="card" id="start-card">
           <h2 data-name>Crossroads</h2>
-          <p>Cars, vans, buses and the odd monster truck are coming from every side. Swipe a vehicle to rush it through, and tap one to stop it.</p>
+          <p>Cars, vans and buses are coming from every side. Swipe a vehicle to rush it through, and tap one to stop it.</p>
           <div class="modes-slot"></div>
           <button class="btn primary big" id="play-btn">Play</button>
         </div>
@@ -68,7 +68,7 @@
       <li><canvas class="rule-art" id="rule-1"></canvas><span>Traffic comes from <b>every side</b>. Careful drivers <b>wait at each crossing</b> for their turn.</span></li>
       <li><canvas class="rule-art" id="rule-2"></canvas><span><b>Swipe</b> a vehicle the way it's driving to <b>rush</b> it: it zooms through every crossing until it's out of town. One swipe can rush a few in a row. A rushed vehicle never bumps into the one ahead of it.</span></li>
       <li><canvas class="rule-art" id="rule-3"></canvas><span><b>Tap</b> a vehicle to <b>stop</b> it, and tap again to let it go.</span></li>
-      <li><canvas class="rule-art" id="rule-4"></canvas><span>Drivers left waiting too long lose patience and set off <b>without looking</b>. Monster trucks are big, slow and heavy.</span></li>
+      <li><canvas class="rule-art" id="rule-4"></canvas><span>Drivers left waiting too long lose patience and set off <b>without looking</b>. Big vehicles are slow and take a moment to stop.</span></li>
     </ul>
     <p>Two vehicles meeting in a crossing ends the round. Your score is how many get through safely.</p>
     <p><b>One crossing</b>: a single crossroads where the coned-off lanes open up and the traffic gets faster and thicker. <b>Busy town</b>: new roads and crossings open as you go. Each has its own best score.</p>
@@ -84,9 +84,9 @@
 
   <script src="js/house-kit.js?v=1"></script>
   <script src="js/house-icons.js?v=2"></script>
-  <script src="js/theme.js?v=20261221e"></script>
-  <script src="js/sound.js?v=20261221e"></script>
-  <script src="js/game.js?v=20261221e"></script>
+  <script src="js/theme.js?v=20261221f"></script>
+  <script src="js/sound.js?v=20261221f"></script>
+  <script src="js/game.js?v=20261221f"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
