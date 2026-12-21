@@ -406,6 +406,7 @@ window.ARCADE_GAMES = [
   { id: "cake-stacks", name: "Cake Stacks", url: "/cake-stacks/", img: "img/cake-stacks.jpg", blurb: "Stack the cakes so every customer sees just the right number.", color: "#ffcfb8", tags: ["puzzle"], soon: "open" },
   { id: "masyu", name: "Masyu", url: "/masyu/", img: "img/masyu.jpg", blurb: "Draw one loop through every bead.", color: "#dcc8ec", tags: ["puzzle"], soon: "open" },
   { id: "slitherlink", name: "Slitherlink", url: "/slitherlink/", img: "img/slitherlink.jpg", blurb: "Join the dots into one closed loop.", color: "#b5e3d3", tags: ["puzzle"], soon: "open" },
+  { id: "crossroads", name: "Crossroads", url: "/crossroads/", img: "img/crossroads.jpg", blurb: "Tap the traffic to stop and go, and keep the town's crossings safe.", color: "#b8e3a0", tags: ["action"], soon: "open" },
   {
     id: "dress-up", name: "Dress-Up Studio", url: "/dress-up/", art: "dressup",
     blurb: "Sparkly outfits, my passion project.", color: "#ffd0e0", tags: ["cozy"], soon: true,
