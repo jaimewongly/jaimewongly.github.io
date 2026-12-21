@@ -418,7 +418,8 @@ window.GEMS = (function () {
   // E: extra bold: a thick saturated ring on a midnight disc, the bold facet diamond, and shine sparkles
   const SUPER = {
     rainbowC: () => rbRing({}) + shrink(rainbowDiamond(), 0.66),
-    rainbowD: () => rbRing({}) + shrink(facetDiamond({}), 0.66),
+    // Jaime's pick (2026-12-20), with the inside of the ring left clear so the board square shows through
+    rainbowD: () => rbRing({ inner: "none" }) + shrink(facetDiamond({}), 0.66),
     rainbowE: () => rbRing({ R: 19.2, r: 13.2, inner: "#2c3270", shine: true, cols: ["#ff4f6d", "#ff9a2e", "#ffd23a", "#36c97e", "#3f9cff", "#9a5cf0", "#ff6ec2"] }) +
       shrink(facetDiamond({ bold: true }), 0.62) + sparkle(31.5, 8.5, 3.6, "#fff") + sparkle(8, 31, 2.6, "#fff"),
   };

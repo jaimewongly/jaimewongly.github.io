@@ -123,6 +123,16 @@ body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height
 @keyframes hint-glow { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.95; } }
 /* special gems (one centred drawing each): a gentle breathing, so they stand out without moving off their square */
 .gem.sp:not(.sel):not(.hint):not(.doomed) img { animation: sp-breathe 2.2s ease-in-out infinite; }
+/* special gems waiting to be used: a soft glow breathing behind them (the rainbow's is a slowly turning rainbow halo) */
+.gem.sp::after { content: ""; position: absolute; inset: 0; border-radius: 50%; z-index: -1; pointer-events: none; animation: sp-halo 2.2s ease-in-out infinite; }
+.gem.sp-burst::after { background: radial-gradient(circle, rgba(255, 190, 80, 0.9) 0%, rgba(255, 190, 80, 0.45) 45%, rgba(255, 190, 80, 0) 70%); }
+.gem.sp-cross::after { background: radial-gradient(circle, rgba(255, 222, 110, 0.95) 0%, rgba(255, 222, 110, 0.45) 45%, rgba(255, 222, 110, 0) 70%); }
+.gem.sp-rainbow::after { inset: -6%; background: conic-gradient(#ff4f6d, #ff9a2e, #ffd23a, #36c97e, #3f9cff, #9a5cf0, #ff6ec2, #ff4f6d);
+  -webkit-mask: radial-gradient(circle, transparent 46%, #000 52%, #000 56%, transparent 68%); mask: radial-gradient(circle, transparent 46%, #000 52%, #000 56%, transparent 68%);
+  opacity: 0.85; animation: sp-halo-spin 5s linear infinite; }
+.gem.sp.doomed::after, .sp-pic::after { display: none; }
+@keyframes sp-halo { 0%, 100% { transform: scale(0.86); opacity: 0.55; } 50% { transform: scale(1.06); opacity: 1; } }
+@keyframes sp-halo-spin { to { transform: rotate(360deg); } }
 @keyframes sp-breathe { 0%, 100% { transform: scale(0.95); } 50% { transform: scale(1.04); } }
 
 /* effects layer: sparkle bursts, score pops, idle twinkles */
@@ -250,7 +260,7 @@ body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 @media (prefers-reduced-motion: reduce) {
-  .sky img, .ic-bulb .rays, .hf-orn, .hf-orn .orn-gem, .hf-orn .orn-twinkle, .gem.sel img, .gem.sp img, .gem.doomed img, .demo *, .res-gems img { animation: none !important; }
+  .sky img, .ic-bulb .rays, .hf-orn, .hf-orn .orn-gem, .hf-orn .orn-twinkle, .gem.sel img, .gem.sp img, .gem.sp::after, .gem.doomed img, .demo *, .res-gems img { animation: none !important; }
   .gem.hint img { animation: none; }
 }
 

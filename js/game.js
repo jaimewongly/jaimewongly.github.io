@@ -98,7 +98,7 @@
   function place(el, i) { const [x, y] = xy(i); el.style.transform = `translate(${x}px, ${y}px)`; }
   // special gems, Jaime's picks (2026-12-20): starry a cute bomb in its own colour, cross with four gold arrows,
   // rainbow a clear diamond in a ring of seven colours. Each is one centred drawing.
-  const SP_LOOK = { burst: "bomb", cross: "crossB", rainbow: "rainbowB" };
+  const SP_LOOK = { burst: "bomb", cross: "crossB", rainbow: "rainbowD" };
   const spSrc = (sp, k) => GEMS.specialGemUrl(SP_LOOK[sp], S.opts.set, k == null ? "red" : GEMS.KINDS[k]);
   function makeGemEl(g, i) {
     const el = document.createElement("div");
@@ -225,9 +225,9 @@
     anim(h, [{ transform: "scaleX(0)", opacity: 1, transformOrigin: `${x + cell / 2}px 50%` }, { transform: "scaleX(1)", opacity: 1, offset: 0.45, transformOrigin: `${x + cell / 2}px 50%` }, { transform: "scaleX(1) scaleY(0.2)", opacity: 0, transformOrigin: `${x + cell / 2}px 50%` }], 600).then(() => h.remove());
     anim(v, [{ transform: "scaleY(0)", opacity: 1, transformOrigin: `50% ${y + cell / 2}px` }, { transform: "scaleY(1)", opacity: 1, offset: 0.45, transformOrigin: `50% ${y + cell / 2}px` }, { transform: "scaleY(1) scaleX(0.2)", opacity: 0, transformOrigin: `50% ${y + cell / 2}px` }], 600).then(() => v.remove());
   }
-  // a stronger "super rainbow" firing, for Jaime to compare (2026-12-20); off until she picks it:
+  // the stronger "super rainbow" firing (Jaime picked it, 2026-12-20):
   // a big rainbow burst, a quick rainbow flash sweeping the board, and longer trails of coloured sparkles
-  let RB_FX = 1;
+  let RB_FX = 2;
   const RBC = ["#ff4f6d", "#ff9a2e", "#ffd23a", "#36c97e", "#3f9cff", "#9a5cf0", "#ff6ec2"];
   function rainbowFx2(rb) {
     const [x0, y0] = xy(rb.i), cx = x0 + cell / 2, cy = y0 + cell / 2, sz = cell * 0.38;
@@ -581,17 +581,44 @@
   }
   board.addEventListener("blur", () => { if (cursorEl) { cursorEl.remove(); cursorEl = null; } });
 
-  // ---- idle twinkles: now and then a gem catches the light ---------------------------------------------------
+  // ---- idle twinkles: the gems catch the light (Jaime: "I want them to show off") ----------------------------
+  // about three times as often as before, sometimes two at once; the special gems fizz and glint on their own
+  const twinkleSrc = {};
+  const twUrl = (c) => twinkleSrc[c] || (twinkleSrc[c] = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(GEMS.twinkle(c === "#fff" ? undefined : c))}`);
+  function glint(px, py, sz, color, ms, drift) {
+    const s = document.createElement("img");
+    s.src = twUrl(color || "#fff"); s.style.width = s.style.height = sz + "px";
+    const t = `translate(${px - sz / 2}px, ${py - sz / 2}px)`, [dx, dy] = drift || [0, 0];
+    s.style.transform = t; fx.appendChild(s);
+    anim(s, [{ transform: t + " scale(0) rotate(0deg)", opacity: 0 }, { transform: t + ` translate(${dx * 0.5}px, ${dy * 0.5}px) scale(1) rotate(45deg)`, opacity: 1, offset: 0.45 },
+      { transform: t + ` translate(${dx}px, ${dy}px) scale(0) rotate(90deg)`, opacity: 0 }], ms || 900, "ease-in-out").then(() => s.remove());
+  }
+  const RING = ["#ff4f6d", "#ff9a2e", "#ffd23a", "#36c97e", "#3f9cff", "#9a5cf0", "#ff6ec2"];
+  let tick = 0;
   setInterval(() => {
-    if (busy || reduced.matches || document.hidden || !game) return;
-    const i = Math.floor(Math.random() * W * H), [x, y] = xy(i), s = document.createElement("img"), sz = cell * 0.34;
-    s.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(GEMS.twinkle())}`;
-    s.style.width = s.style.height = sz + "px";
-    const t = `translate(${x + cell * 0.12}px, ${y + cell * 0.1}px)`;
-    s.style.transform = t;
-    fx.appendChild(s);
-    anim(s, [{ transform: t + " scale(0) rotate(0deg)", opacity: 0 }, { transform: t + " scale(1) rotate(45deg)", opacity: 1, offset: 0.5 }, { transform: t + " scale(0) rotate(90deg)", opacity: 0 }], 900, "ease-in-out").then(() => s.remove());
-  }, 2400);
+    if (busy || reduced.matches || document.hidden || !game || modalOpen()) return;
+    tick++;
+    // an ordinary gem catching the light, near its top-left facet where the light comes from
+    for (let n = Math.random() < 0.3 ? 2 : 1; n > 0; n--) {
+      const i = Math.floor(Math.random() * W * H), [x, y] = xy(i);
+      glint(x + cell * (0.22 + Math.random() * 0.22), y + cell * (0.18 + Math.random() * 0.2), cell * (0.34 + Math.random() * 0.12), "#fff", 900);
+    }
+    // the special gems: the bomb's fuse fizzes, the cross glints at its arrow tips, the rainbow throws coloured sparkles
+    game.grid.forEach((g, i) => {
+      if (!g.sp) return;
+      const [x, y] = xy(i);
+      if (g.sp === "burst" && Math.random() < 0.75)
+        glint(x + cell * 0.82, y + cell * 0.12, cell * 0.2, Math.random() < 0.5 ? "#ffb13d" : "#ffd25a", 620, [cell * (0.05 + Math.random() * 0.12), -cell * (0.1 + Math.random() * 0.12)]);
+      if (g.sp === "cross" && Math.random() < 0.55) {
+        const [ax, ay] = [[0.5, 0.06], [0.94, 0.5], [0.5, 0.94], [0.06, 0.5]][tick % 4];
+        glint(x + cell * ax, y + cell * ay, cell * 0.24, "#ffd25a", 700);
+      }
+      if (g.sp === "rainbow" && Math.random() < 0.8) {
+        const a = Math.random() * Math.PI * 2;
+        glint(x + cell * (0.5 + Math.cos(a) * 0.5), y + cell * (0.5 + Math.sin(a) * 0.5), cell * 0.24, RING[Math.floor(Math.random() * 7)], 800, [Math.cos(a) * cell * 0.15, Math.sin(a) * cell * 0.15]);
+      }
+    });
+  }, 800);
 
   // ---- pop-up cards -------------------------------------------------------------------------------------------
   const modals = ["help", "settings", "levels", "result"].map($);
