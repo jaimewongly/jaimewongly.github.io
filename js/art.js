@@ -267,8 +267,8 @@
     s += `<path d="M48,78 C43,64 45,52 51,46 C56,54 61,62 63,70 Z M152,78 C157,64 155,52 149,46 C144,54 139,62 137,70 Z" fill="#ffc9b4"/>`;
     s += `<ellipse cx="100" cy="133" rx="27" ry="19" fill="${BELLY}"/>`;
     if (opt.happy) s += `<path d="M${ex1 - 8},${ey + 1} Q${ex1},${ey - 9} ${ex1 + 8},${ey + 1} M${ex2 - 8},${ey + 1} Q${ex2},${ey - 9} ${ex2 + 8},${ey + 1}" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
-    else s += `<ellipse cx="${ex1}" cy="${ey}" rx="5.4" ry="6.2" fill="${O}"/><ellipse cx="${ex2}" cy="${ey}" rx="5.4" ry="6.2" fill="${O}"/><circle cx="${ex1 + 2}" cy="${ey - 2.6}" r="1.8" fill="#fff"/><circle cx="${ex2 + 2}" cy="${ey - 2.6}" r="1.8" fill="#fff"/>`;
-    if (pose === "think") s += `<path d="M66,101 L84,96 M134,101 L116,96" stroke="${O}" stroke-width="3.6" stroke-linecap="round"/>`;
+    else s += `<ellipse cx="${ex1}" cy="${ey - 1}" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="${ex2}" cy="${ey - 1}" rx="5.33" ry="10.4" fill="${O}"/><circle cx="${ex1 + 1.82}" cy="${ey - 5.68}" r="1.71" fill="#fff"/><circle cx="${ex2 + 1.82}" cy="${ey - 5.68}" r="1.71" fill="#fff"/>`;
+    if (pose === "think") s += `<path d="M66,96 L84,91 M134,96 L116,91" stroke="${O}" stroke-width="3.6" stroke-linecap="round"/>`;
     s += `<ellipse cx="${ex1 - 18}" cy="${ey + 19}" rx="11" ry="6.5" fill="#ffb0c0"/><ellipse cx="${ex2 + 18}" cy="${ey + 19}" rx="11" ry="6.5" fill="#ffb0c0"/>`;
     s += `<path d="M93,124 Q100,120 107,124 Q104,130 100,131 Q96,130 93,124 Z" fill="#5a4636" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>`;
     s += pose === "cheer" || pose === "wave" ? `<path d="M90,${my + 1} Q100,${my + 14} 110,${my + 1} Z" fill="#e8687f" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`

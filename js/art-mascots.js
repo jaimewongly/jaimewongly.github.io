@@ -34,8 +34,8 @@
     if (spec.muzzle) s += spec.muzzle;
     const er = spec.eyeR || [5.4, 6.2];
     if (opt.happy) s += `<path d="M${ex1 - 8},${ey + 1} Q${ex1},${ey - 9} ${ex1 + 8},${ey + 1} M${ex2 - 8},${ey + 1} Q${ex2},${ey - 9} ${ex2 + 8},${ey + 1}" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
-    else s += `<ellipse cx="${ex1}" cy="${ey}" rx="${er[0]}" ry="${er[1]}" fill="${O}"/><ellipse cx="${ex2}" cy="${ey}" rx="${er[0]}" ry="${er[1]}" fill="${O}"/><circle cx="${ex1 + 2}" cy="${ey - 2.6}" r="${er[0] * 0.34}" fill="#fff"/><circle cx="${ex2 + 2}" cy="${ey - 2.6}" r="${er[0] * 0.34}" fill="#fff"/>` +
-      (spec.shine2 ? `<circle cx="${ex1 - 2}" cy="${ey + 2.6}" r="1" fill="#fff"/><circle cx="${ex2 - 2}" cy="${ey + 2.6}" r="1" fill="#fff"/>` : "");
+    else { const k = er[1] / 6.2; s += `<ellipse cx="${ex1}" cy="${ey - k}" rx="${5.33 * k}" ry="${10.4 * k}" fill="${O}"/><ellipse cx="${ex2}" cy="${ey - k}" rx="${5.33 * k}" ry="${10.4 * k}" fill="${O}"/><circle cx="${ex1 + 1.82 * k}" cy="${ey - 5.68 * k}" r="${1.71 * k}" fill="#fff"/><circle cx="${ex2 + 1.82 * k}" cy="${ey - 5.68 * k}" r="${1.71 * k}" fill="#fff"/>` +
+      (spec.shine2 ? `<circle cx="${ex1 - 2 * k}" cy="${ey + 4 * k}" r="${1 * k}" fill="#fff"/><circle cx="${ex2 - 2 * k}" cy="${ey + 4 * k}" r="${1 * k}" fill="#fff"/>` : ""); }
     s += `<ellipse cx="${ex1 - 18}" cy="${ey + 19}" rx="11" ry="6.5" fill="#ffb0c0"/><ellipse cx="${ex2 + 18}" cy="${ey + 19}" rx="11" ry="6.5" fill="#ffb0c0"/>`;
     s += spec.nose || `<ellipse cx="100" cy="127" rx="8" ry="6" fill="#5a4636" stroke="${O}" stroke-width="2.4"/><circle cx="97.5" cy="125" r="1.8" fill="#fff" opacity=".8"/>`;
     s += pose === "cheer" ? `<path d="M${spec.wide ? 82 : 90},${my + 1} Q100,${my + (spec.wide ? 20 : 14)} ${spec.wide ? 118 : 110},${my + 1} Z" fill="#e8687f" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`
