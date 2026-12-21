@@ -95,7 +95,7 @@
   function renderTray() {
     const t = $("tray");
     const waiting = blocks.map((b, j) => [b, j]).filter(([b]) => b.state === "tray" || b.state === "held");
-    if (!waiting.length) { t.innerHTML = `<div class="empty">All placed. Hold steady…</div>`; return; }
+    if (!waiting.length) { t.innerHTML = `<div class="empty">All placed. Letting it settle…</div>`; return; }
     t.classList.toggle("many", waiting.length > 5);
     t.innerHTML = waiting.map(([b, j]) => `<button class="tb${j === selected ? " sel" : ""}${b.state === "held" ? " out" : ""}" data-j="${j}" aria-label="${b.k} block${b.spec.ice ? ", ice" : ""}${b.spec.vanish ? ", vanishes" : ""}">${ART.blockSVG(b.k, b.angle, b.look)}</button>`).join("");
   }
@@ -323,6 +323,13 @@
     }
     document.body.appendChild(box); setTimeout(() => box.remove(), 3800);
   }
+  // the win pop-up sits centred over the board, wherever the board is on this screen
+  function centreRibbon() {
+    const r = $("stage").getBoundingClientRect(), rb = $("ribbon").style;
+    rb.setProperty("--rx", (r.left + r.width / 2) + "px"); rb.setProperty("--ry", (r.top + r.height / 2) + "px");
+  }
+  window.addEventListener("resize", centreRibbon);
+  new MutationObserver(centreRibbon).observe($("ribbon"), { attributes: true, attributeFilter: ["class"] });
   function hideRibbon() { $("ribbon").classList.remove("show"); $("back-btn").classList.remove("show"); $("mascot").classList.remove("cheer"); }
   function next() {
     hideRibbon();
