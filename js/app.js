@@ -647,3 +647,5 @@
   // for testing in the console
   window.HashiApp = { get game() { return game; }, get graph() { return g; }, cycle, store, renderChart };
 })();
+// the house soft tap for buttons that make no sound of their own (house-kit.js)
+if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => Sfx.tap());

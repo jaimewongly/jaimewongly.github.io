@@ -20,11 +20,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/house-frame.css?v=1">
+  <link rel="stylesheet" href="css/house-frame.css?v=2">
   <style>
     /* Little Constellations: indigo title on the cream plate (long name, so a little smaller);
        the sleepy moon sits at the corner and one star on the plate twinkles */
-    .hf { --hf-title: #4b4596; --hf-shadow: #15143a; --hf-tag: #7a6a8f; --hf-size: 21px; --hf-size-wide: 28px; }
+    .hf { --hf-title: #4b4596; --hf-shadow: #15143a; --hf-tag: #7a6a8f; --hf-size: 21px; --hf-size-tight: 17px; --hf-size-wide: 28px; }
     .hf .hf-orn { left: -22px; top: -18px; width: 38px; height: 38px; }
     .hf .hf-orn .mascot { width: 38px; height: 38px; display: block; }
     .hf .lc-star { position: absolute; right: 9px; top: 6px; width: 14px; height: 14px; animation: lc-twinkle 2.6s ease-in-out infinite; }
@@ -44,7 +44,7 @@
     <section id="play-screen" class="screen">
       <header class="top">
         <div class="hf">
-      <div class="hf-side hf-l"><button class="icon-btn hf-btn" id="how-btn" aria-label="How to play">?</button></div>
+      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="icon-btn hf-btn" id="how-btn" aria-label="How to play">?</button></div>
       <h1 class="hf-plate"><span class="hf-name">Little Constellations</span><span class="hf-tag">a Hashi bridges logic puzzle</span><span class="hf-orn" aria-hidden="true"><span class="mascot" id="mascot"></span></span><svg class="lc-star" viewBox="0 0 20 20"><path d="M10 1.6l2.3 5.2 5.6.6-4.2 3.8 1.2 5.5L10 13.9l-4.9 2.8 1.2-5.5-4.2-3.8 5.6-.6Z" fill="#ffd95a" stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round"/></svg></h1>
       <div class="hf-side hf-r"><button class="icon-btn sound-btn hf-btn" id="sound-btn" aria-pressed="true" aria-label="Sound on">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
@@ -178,11 +178,12 @@
     </div>
   </div>
 
-  <script src="js/house-icons.js?v=1"></script>
+  <script src="js/house-kit.js?v=2"></script>
+  <script src="js/house-icons.js?v=2"></script>
   <script src="js/hashi.js?v=20261220"></script>
   <script src="js/theme.js?v=20261220"></script>
   <script src="js/names.js?v=20261220"></script>
-  <script src="js/sound.js?v=20261220s"></script>
-  <script src="js/app.js?v=20261220hf"></script>
+  <script src="js/sound.js?v=20261220tap"></script>
+  <script src="js/app.js?v=20261220tap"></script>
 </body>
 </html>

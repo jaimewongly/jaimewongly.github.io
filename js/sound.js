@@ -181,7 +181,7 @@
   }
 
   // loudness of each Sound Lab sound, matched to the sound it replaced
-  const LAB_LEVEL = { remove: 3.85, chime: 1.51, starDone: 1.46, boop: 2.85 };
+  const LAB_LEVEL = { remove: 3.85, chime: 1.51, starDone: 1.46, boop: 2.85, tap: 6.5 };
 
   // C major pentatonic, for the rising win twinkle
   const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760, 2093];
@@ -192,6 +192,8 @@
 
     line() { note(659.25, { dur: 0.55, gain: 0.45, partial: 0.18 }); },        // E5
     double() { note(783.99, { dur: 0.6, gain: 0.45, partial: 0.2 }); },       // G5
+    // a button with no sound of its own: the house Soft Tick, a tiny wooden tick
+    tap() { lab(LAB_LEVEL.tap, (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: 'triangle', lp: 3200, attack: 0.002 })); },
     // "Unhook" from the Sound Lab: a tiny soft blip, like letting go
     remove() { lab(LAB_LEVEL.remove, (v) => v.tone({ f: 900, to: 650, glide: 0.04, dur: 0.06, vol: 0.2, type: 'triangle', lp: 2500, attack: 0.004 })); },
     // "Sparkle" from the Sound Lab: a quick little two-note sparkle
