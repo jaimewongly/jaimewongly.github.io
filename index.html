@@ -25,7 +25,7 @@
     .hf .hf-orn .mascot { display: block; width: 44px; height: 40px; }
     .hf .hf-orn .mascot svg { width: 100%; height: 100%; overflow: visible; }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=20261221flat">
+  <link rel="stylesheet" href="css/style.css?v=20261221capy">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%2368c9d3'/%3E%3Cellipse cx='20' cy='27' rx='12' ry='5' fill='%23f6d58e'/%3E%3Cpath d='M20 27 Q19 18 22 12' stroke='%23a8743f' stroke-width='3' fill='none'/%3E%3Cpath d='M22 12 q-8 -2 -11 4 M22 12 q8 -3 11 3 M22 12 q-3 -7 -9 -6 M22 12 q4 -7 10 -5' stroke='%2350b36a' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -81,7 +81,7 @@
       <div id="board-wrap">
         <div id="board"></div>
       </div>
-      <p id="status" class="status">Tap a square to make it sea. Tap again for an island dot.</p>
+      <div class="host"><span class="host-capy" id="host-capy" aria-hidden="true"></span><p id="status" class="status">Tap a square to make it sea. Tap again for an island dot.</p></div>
       <nav class="toolbar">
         <button class="tool" id="undo-btn"><svg viewBox="0 0 24 24"><path d="M9 7 L4 12 L9 17 M4 12 H14 a6 6 0 0 1 0 12" transform="translate(0 -3)"/></svg><span>Undo</span></button>
         <button class="tool" id="redo-btn"><svg viewBox="0 0 24 24"><path d="M15 7 L20 12 L15 17 M20 12 H10 a6 6 0 0 0 0 12" transform="translate(0 -3)"/></svg><span>Redo</span></button>
@@ -95,7 +95,7 @@
   <!-- Win overlay -->
   <div id="win" class="overlay" hidden>
     <div class="card win-card">
-      <div class="mascot big" id="win-mascot"></div>
+      <div class="win-capy" id="win-mascot" aria-hidden="true"></div>
       <h2 id="win-title">Lagoon found!</h2>
       <p id="win-text"></p>
       <div class="row">
@@ -128,8 +128,9 @@
   <script src="js/horizon.js?v=20261222"></script>
   <script src="js/puzzles.js?v=20261222"></script>
   <script src="js/gen.js?v=20261222"></script>
+  <script src="js/mascots.js?v=20261221capy"></script>
   <script src="js/art.js?v=20261222"></script>
-  <script src="js/game.js?v=20261221mid"></script>
+  <script src="js/game.js?v=20261221capy"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

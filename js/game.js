@@ -51,7 +51,9 @@
   // ---------- home screen ----------
   let diff = "Easy";
   $("#home-mascot").innerHTML = ART.crab("happy");
-  $("#win-mascot").innerHTML = ART.crab("happy");
+  // Capy the capybara hosts: he peeks up beside the tips, and waves on the win card
+  $("#host-capy").innerHTML = MASCOTS.build(MASCOTS.A.capy, "idle", { vb: "14 22 172 162" });
+  $("#win-mascot").innerHTML = MASCOTS.build(MASCOTS.A.capy, "tada", { vb: "-10 0 220 250", mood: "happy" });
 
   function renderHome() {
     document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.diff === diff));
@@ -204,6 +206,13 @@
     }
   }
 
+  // Capy's tips on a fresh board: the rules, as How to play gives them
+  const TIPS = [
+    "Every island holds exactly one number.", "Each number says how many squares its island has.",
+    "Islands never touch side by side, but corners are fine.", "All the sea joins up into one sea.",
+    "No pools: the sea never makes a solid 2 × 2 block.",
+  ];
+
   function sizeBoard() {
     if (!P) return;
     const wrap = $("#board-wrap");
@@ -321,7 +330,7 @@
     else if (grid.some((v) => v === SEA)) {
       const left = grid.filter((v, i) => v === EMPTY).length;
       st.textContent = left ? `${left} square${left === 1 ? "" : "s"} still blank.` : "Hmm, every square is filled but something's not quite right.";
-    } else st.textContent = "Tap a square to make it sea. Tap again for an island dot.";
+    } else st.textContent = Object.keys(save.solved).length ? TIPS[(P.num || 0) % TIPS.length] : "Tap a square to make it sea. Tap again for an island dot.";
     if (isSolved()) win();
   }
 
@@ -446,6 +455,7 @@
     cells[i].classList.remove("hint");
     void cells[i].offsetWidth;
     cells[i].classList.add("hint");
+    if (won) return;   // that hint finished the puzzle: keep the "Solved" line
     $("#status").className = "status";
     $("#status").textContent = msg;
   });
@@ -498,7 +508,7 @@
     refreshButtons();
     const lines = [
       "Every island found its shape!", "The sea is all joined up. Lovely!",
-      "Coco the crab approves.", "What a cozy little lagoon.", "Sunny skies and tidy islands!",
+      "Capy approves. Time for a soak.", "What a cozy little lagoon.", "Sunny skies and tidy islands!",
     ];
     $("#win-title").textContent = ["Lagoon found!", "Island time!", "You did it!"][P.id % 3];
     $("#win-text").textContent = `${lines[P.id % lines.length]} Solved in ${fmtTime(seconds)}${hints ? ` with ${hints} hint${hints > 1 ? "s" : ""}` : ""}.` +

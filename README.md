@@ -2,8 +2,8 @@
 
 A cozy islands-and-pools logic puzzle (also known as Nurikabe) for the browser, made with
 plain HTML, CSS and JavaScript. Work out which squares are sea, and when you solve a puzzle
-the islands come alive with palm trees, flowers, shells and little turtles, cheered on by
-Coco the crab.
+the islands come alive with palm trees, flowers, shells and little turtles, hosted by
+Capy the capybara, with Coco the crab on the title.
 
 **Play it here: https://jaimewongly.github.io/little-lagoons/**
 
