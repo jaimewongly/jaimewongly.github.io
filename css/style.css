@@ -782,3 +782,87 @@ body { min-height: 100dvh; }
 .shelf-word:hover { color: var(--ribbon); }
 .shelf-word[aria-pressed="true"] { color: #fff; background: #e0a23a; }
 .shelf-word:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
+
+/* ===== Cartoon wood (Jaime's pick, 2026-12-21: "cartoon A"): the whole game in the flat house style =====
+   Flat fills, the house brown outline, solid offset shadows. No gloss, gradients, texture or blurred shadows. */
+:root {
+  --line-ink: #7a4e32;                    /* the house outline, as on the arcade button */
+  --wood: #d9aa79; --wood-edge: #7a4e32; --tile-ink: #5a3620;
+  --tile-depth: 5px;
+  --board-bg: #a8d9b7;
+  --cream: #fffaf3;
+  --shadow-soft: 0 4px 0 var(--line-ink);
+  --stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23b98757' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M9 17 C17 14 25 19 34 16'/%3E%3Cpath d='M62 87 C71 84 80 89 91 86'/%3E%3Cpath d='M80 42 C85 40 89 44 93 42'/%3E%3C/g%3E%3C/svg%3E");
+  --stroke-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23b98757' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M64 15 C72 12 81 17 91 14'/%3E%3Cpath d='M9 85 C18 82 27 87 38 84'/%3E%3C/g%3E%3C/svg%3E");
+  --stroke-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23b98757' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M13 14 C22 11 32 16 42 13'/%3E%3Cpath d='M7 57 C11 55 15 59 20 57'/%3E%3Cpath d='M58 88 C67 85 77 90 88 87'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* tiles: flat wood, brown outline, a few drawn grain strokes, a solid block edge */
+.tile-face, .tile:not(.selected) .tile-face {
+  background: var(--stroke) center / 100% 100% no-repeat, var(--wood);
+  border: 2.5px solid var(--line-ink);
+  box-shadow: 0 var(--tile-depth) 0 var(--line-ink);
+}
+.tile:nth-child(3n+2) .tile-face { background-image: var(--stroke-2); }
+.tile:nth-child(3n) .tile-face { background-image: var(--stroke-3); }
+.tile-letter { text-shadow: none; color: var(--tile-ink); }
+.tile.selected .tile-face {
+  background-color: #f4c3cd;              /* flat pink, like the ribbon */
+  box-shadow: 0 1px 0 var(--line-ink);
+  filter: none;
+}
+.tile.pop .tile-face { filter: none; background-color: #f2c48f; }
+.tile.flash-bad .tile-face { filter: none; background-color: #f0a8b6; }
+.tile.lit:not(.selected) .tile-face {
+  filter: none;
+  background-color: #f8d68a;
+  box-shadow: 0 0 0 3px #f4b840, 0 var(--tile-depth) 0 var(--line-ink);
+}
+.title-tiles .tile { --tile-depth: 4px; }
+.board.peek-board { --tile-depth: 3px; }
+.peek-board .tile-face { border-width: 1.5px; }
+
+/* the board: flat mint tray with the house outline */
+.board {
+  background: var(--board-bg);
+  border: 3px solid var(--line-ink);
+  box-shadow: inset 0 0 0 4px #c9ebd3, 0 5px 0 var(--line-ink);
+}
+.board::after { background: linear-gradient(105deg, transparent 44%, rgba(255, 250, 225, 0.6) 44% 56%, transparent 56%); background-size: 300% 100%; }
+.board.peek-board { border-width: 2px; box-shadow: inset 0 0 0 3px #c9ebd3, 0 3px 0 var(--line-ink); }
+
+/* buttons and choices */
+.btn, .choice label { border: 2.5px solid var(--line-ink); background: var(--cream); box-shadow: 0 3px 0 var(--line-ink); }
+.btn:hover { border-color: var(--line-ink); }
+.btn:active { box-shadow: 0 1px 0 var(--line-ink); }
+.btn-primary, .choice label:has(input:checked) { background: var(--accent); color: #fff; border-color: var(--line-ink); box-shadow: 0 3px 0 var(--line-ink); }
+.btn-primary:hover { background: var(--accent); filter: none; border-color: var(--line-ink); }
+.btn-primary:active { box-shadow: 0 1px 0 var(--line-ink); }
+.btn-quiet, .btn-quiet:hover { background: transparent; border-color: transparent; box-shadow: none; }
+
+/* timer and score bar, found panel */
+.hud, .words-panel { background: var(--cream); border: 2.5px solid var(--line-ink); box-shadow: 0 4px 0 var(--line-ink); }
+.hud-sound { border: 2.5px solid var(--line-ink); background: var(--cream); box-shadow: 0 2px 0 var(--line-ink); }
+.word-list li { border: 1.5px solid var(--line-ink); border-left: 5px solid #c49163; background: #fff; }
+.word-list li.rare { border-left-color: var(--teal); }
+
+/* how to play: a cream card so it reads clearly over the meadow */
+.how { background: var(--cream); border: 2.5px solid var(--line-ink); border-radius: var(--radius); box-shadow: 0 3px 0 var(--line-ink); padding: 8px 14px; }
+.how ul { margin: 6px 0 4px; padding-left: 1.2em; }
+
+/* results: the library book, card and pocket, flat */
+.book {
+  background: #f3e7c9;
+  border: 3px solid var(--line-ink);
+  box-shadow: inset 0 0 0 9px #8fd0c8, inset 0 0 0 11px var(--line-ink), 0 5px 0 var(--line-ink);
+}
+.card { box-shadow: 0 0 0 2px var(--line-ink), 0 3px 0 2px var(--line-ink); border-radius: 4px; }
+.pocket {
+  background: #e2c287;
+  border: 2.5px solid var(--line-ink); border-bottom: 0;
+  box-shadow: none;
+}
+.card .peek { box-shadow: none; }
+.fly { text-shadow: none; -webkit-text-stroke: 0.18em #fff; }
+@keyframes bestGlow { 50% { transform: scale(1.06); color: #d9861c; } }
+.peek-board .tile-face { background-image: none; }
