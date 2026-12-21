@@ -214,7 +214,7 @@
     if (reduced.matches) return;
     const [x, y] = xy(i), d = fxEl("", "sfx-ring");
     d.style.left = x + cell / 2 + "px"; d.style.top = y + cell / 2 + "px"; d.style.width = d.style.height = cell * 3 + "px";
-    anim(d, [{ transform: "translate(-50%,-50%) scale(0.25)", opacity: 1 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 0.9, offset: 0.6 }, { transform: "translate(-50%,-50%) scale(1.1)", opacity: 0 }], 420).then(() => d.remove());
+    anim(d, [{ transform: "translate(-50%,-50%) scale(0.25)", opacity: 1 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 0.9, offset: 0.6 }, { transform: "translate(-50%,-50%) scale(1.1)", opacity: 0 }], 760).then(() => d.remove());
   }
   function beamFx(i) { // cross: a bright beam along the row and one down the column
     if (reduced.matches) return;
@@ -222,8 +222,8 @@
     const h = fxEl("", "sfx-beam"), v = fxEl("", "sfx-beam");
     h.style.left = "0px"; h.style.top = y + cell * 0.3 + "px"; h.style.width = W * cell + "px"; h.style.height = cell * 0.4 + "px";
     v.style.top = "0px"; v.style.left = x + cell * 0.3 + "px"; v.style.height = W * cell + "px"; v.style.width = cell * 0.4 + "px";
-    anim(h, [{ transform: "scaleX(0)", opacity: 1, transformOrigin: `${x + cell / 2}px 50%` }, { transform: "scaleX(1)", opacity: 1, offset: 0.45, transformOrigin: `${x + cell / 2}px 50%` }, { transform: "scaleX(1) scaleY(0.2)", opacity: 0, transformOrigin: `${x + cell / 2}px 50%` }], 460).then(() => h.remove());
-    anim(v, [{ transform: "scaleY(0)", opacity: 1, transformOrigin: `50% ${y + cell / 2}px` }, { transform: "scaleY(1)", opacity: 1, offset: 0.45, transformOrigin: `50% ${y + cell / 2}px` }, { transform: "scaleY(1) scaleX(0.2)", opacity: 0, transformOrigin: `50% ${y + cell / 2}px` }], 460).then(() => v.remove());
+    anim(h, [{ transform: "scaleX(0)", opacity: 1, transformOrigin: `${x + cell / 2}px 50%` }, { transform: "scaleX(1)", opacity: 1, offset: 0.45, transformOrigin: `${x + cell / 2}px 50%` }, { transform: "scaleX(1) scaleY(0.2)", opacity: 0, transformOrigin: `${x + cell / 2}px 50%` }], 820).then(() => h.remove());
+    anim(v, [{ transform: "scaleY(0)", opacity: 1, transformOrigin: `50% ${y + cell / 2}px` }, { transform: "scaleY(1)", opacity: 1, offset: 0.45, transformOrigin: `50% ${y + cell / 2}px` }, { transform: "scaleY(1) scaleX(0.2)", opacity: 0, transformOrigin: `50% ${y + cell / 2}px` }], 820).then(() => v.remove());
   }
   function rainbowFx(rb) { // rainbow: sparkles fly from the rainbow gem to every gem of the chosen colour
     if (reduced.matches) return;
@@ -233,11 +233,11 @@
       const [x1, y1] = xy(j), s = document.createElement("img");
       s.src = tw; s.style.width = s.style.height = sz + "px"; fx.appendChild(s);
       const a = (cx, cy) => `translate(${cx + cell / 2 - sz / 2}px, ${cy + cell / 2 - sz / 2}px)`;
-      anim(s, [{ transform: a(x0, y0) + " scale(0.4)", opacity: 0 }, { transform: a(x0, y0) + " scale(0.8)", opacity: 1, offset: 0.15 }, { transform: a(x1, y1) + " scale(1.2) rotate(180deg)", opacity: 1, offset: 0.85 }, { transform: a(x1, y1) + " scale(0.6) rotate(220deg)", opacity: 0 }], 300 + n * 12).then(() => s.remove());
+      anim(s, [{ transform: a(x0, y0) + " scale(0.4)", opacity: 0 }, { transform: a(x0, y0) + " scale(0.8)", opacity: 1, offset: 0.15 }, { transform: a(x1, y1) + " scale(1.2) rotate(180deg)", opacity: 1, offset: 0.85 }, { transform: a(x1, y1) + " scale(0.6) rotate(220deg)", opacity: 0 }], 560 + n * 22).then(() => s.remove());
     });
     const d = fxEl("", "sfx-ring sfx-rainbow");
     d.style.left = x0 + cell / 2 + "px"; d.style.top = y0 + cell / 2 + "px"; d.style.width = d.style.height = cell * 2.6 + "px";
-    anim(d, [{ transform: "translate(-50%,-50%) scale(0.2)", opacity: 1 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 0 }], 480).then(() => d.remove());
+    anim(d, [{ transform: "translate(-50%,-50%) scale(0.2)", opacity: 1 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 0 }], 820).then(() => d.remove());
   }
   const WORDS = ["", "", "Nice!", "Sparkly!", "Dazzling!", "Brilliant!", "Radiant!"];
   function showWord(chain) {
@@ -306,15 +306,20 @@
       if (step.blasts.some((b) => b.type === "cross")) SND.beam();
       if (step.blasts.some((b) => b.type === "burst")) SND.blast();
       for (const b of step.blasts) (b.type === "cross" ? beamFx : ringFx)(b.i);
-      await wait(step.rainbow.length ? 320 : 170);
+      // Jaime (2026-12-20): slower, so you can see what's happening. The gems about to go light up and
+      // wobble while the effect plays, then a short hold before they pop. A tap during a move still hurries it.
+      for (const c of step.cleared) { const el = els.get(c.id); if (el) el.classList.add("doomed"); }
+      await wait(step.rainbow.length ? 760 : 620);
+      await wait(160);
     }
+    const special = step.rainbow.length > 0 || step.blasts.length > 0;
     if (step.chain >= 2) showWord(step.chain);
     const gone = [];
     for (const c of step.cleared) {
       const el = els.get(c.id); if (!el) continue;
       els.delete(c.id); idx.delete(c.id);
       burst(c.i, c.k);
-      gone.push(anim(el, [{ transform: tr(c.i) + " scale(1)", opacity: 1 }, { transform: tr(c.i) + " scale(1.2)", opacity: 1, offset: 0.35 }, { transform: tr(c.i) + " scale(0.1)", opacity: 0 }], 170).then(() => el.remove()));
+      gone.push(anim(el, [{ transform: tr(c.i) + " scale(1)", opacity: 1 }, { transform: tr(c.i) + " scale(1.2)", opacity: 1, offset: 0.35 }, { transform: tr(c.i) + " scale(0.1)", opacity: 0 }], special ? 280 : 170).then(() => el.remove()));
     }
     if (step.runs.length) step.runs.forEach((r) => scorePop(r.cells, Math.round(step.points * r.cells.length / step.cleared.length)));
     else scorePop(step.cleared.map((c) => c.i), step.points);
@@ -329,6 +334,7 @@
     if (step.made.some((m) => m.gem.sp === "rainbow")) SND.madeRainbow();
     else if (step.made.some((m) => m.gem.sp === "burst")) SND.made();
     await Promise.all(gone);
+    if (special) await wait(140);
     // 2. gems fall into the gaps; new ones drop in from above
     const moves = [];
     const fall = (rows) => Math.min(330, 90 + rows * 40);

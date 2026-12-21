@@ -122,13 +122,17 @@ body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height
 @keyframes hint-nudge { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(var(--nx, 0), var(--ny, 0)); } }
 @keyframes hint-glow { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.95; } }
 /* special gems (one centred drawing each): a gentle breathing, so they stand out without moving off their square */
-.gem.sp:not(.sel):not(.hint) img { animation: sp-breathe 2.2s ease-in-out infinite; }
+.gem.sp:not(.sel):not(.hint):not(.doomed) img { animation: sp-breathe 2.2s ease-in-out infinite; }
 @keyframes sp-breathe { 0%, 100% { transform: scale(0.95); } 50% { transform: scale(1.04); } }
 
 /* effects layer: sparkle bursts, score pops, idle twinkles */
 .fx { pointer-events: none; overflow: visible; }
 /* the three special gems */
 .sfx { position: absolute; pointer-events: none; }
+/* gems a special is about to clear: a soft cream glow and a little wobble, so you can see what goes */
+.gem.doomed::before { content: ""; position: absolute; inset: 4%; border-radius: 50%; background: #fff3a8; opacity: 0.9; }
+.gem.doomed img { animation: doomed-wobble 0.32s ease-in-out infinite; }
+@keyframes doomed-wobble { 0%, 100% { transform: rotate(0) scale(1.04); } 25% { transform: rotate(-6deg) scale(1.08); } 75% { transform: rotate(6deg) scale(1.08); } }
 .sp-h { margin: 12px 0 4px; font-size: 17px; color: var(--accent); }
 .sp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .sp-list li { display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 1.3; text-align: left; }
@@ -244,7 +248,7 @@ body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 @media (prefers-reduced-motion: reduce) {
-  .sky img, .ic-bulb .rays, .hf-orn, .hf-orn .orn-gem, .hf-orn .orn-twinkle, .gem.sel img, .gem.sp img, .demo *, .res-gems img { animation: none !important; }
+  .sky img, .ic-bulb .rays, .hf-orn, .hf-orn .orn-gem, .hf-orn .orn-twinkle, .gem.sel img, .gem.sp img, .gem.doomed img, .demo *, .res-gems img { animation: none !important; }
   .gem.hint img { animation: none; }
 }
 
