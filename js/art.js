@@ -2,7 +2,7 @@
    swapped later without touching the game. House style: flat fills, one warm-brown outline (#7a4e32),
    dot eyes, pink cheeks, no gradients or gloss.
    Pieces:    Art.piece(type, side)        type 'p','n','b','r','q','k'; side 'w' | 'b'
-   Opponents: Art.pal(name, pose)          name 'horse' | 'alligator' | 'lion'; pose 'idle' | 'tada' | 'think' | 'sad'
+   Opponents: Art.pal(name, pose)          name 'bunny' | 'alligator' | 'lion'; pose 'idle' | 'tada' | 'think' | 'sad'
               Art.palHead(name, pose)      the same, cropped to the head (for small portraits)
    Ornament:  Art.ornament()               the little piece that sits on the title plate */
 (function () {
@@ -126,20 +126,19 @@
 
   const PALS = {};
 
-  // Hazel? no names yet: the HORSE (easy). A cream pony with a pink mane and forelock, soft muzzle, holds a pawn.
-  PALS.horse = (() => {
-    const FUR = '#f7e2c8', MANE = '#ff9fbd', MUZ = '#fff6ea', HOOF = '#c99a7a';
-    const [eL, eR] = both('M54,70 C44,56 42,38 48,26 C60,30 72,44 78,58 Z');
+  // DAISY the BUNNY (easy, Jaime's pick 2026-12-20, replacing the horse). Peachy cream, tall ears with pink insides,
+  // a pink button nose, whiskers (every house bunny has them), a cotton tail. Holds a pawn.
+  PALS.bunny = (() => {
+    const FUR = '#f8e5d8', IN = '#ffc2d0', BELLY = '#fffaf3';
+    const ear = 'M74,70 C62,50 58,18 68,4 C82,8 90,38 90,68 Z', earIn = 'M77,62 C69,46 67,24 72,14 C80,20 84,40 84,60 Z';
     return {
-      fur: FUR, ears: [eL, eR],
-      earIn: '<path d="M56,60 C50,50 50,40 52,34 C60,38 66,46 70,54 Z M144,60 C150,50 150,40 148,34 C140,38 134,46 130,54 Z" fill="#ffc2d0"/>',
-      paws: HOOF, feet: HOOF, belly: '#fff3e6',
-      headPatch: `<ellipse cx="100" cy="140" rx="36" ry="24" fill="${MUZ}"/>`,
-      // forelock tuft on the forehead, a mane flowing down behind the head
-      behind: `<path d="M126,58 C150,60 166,84 168,112 C170,136 160,156 146,164 C152,140 150,112 138,90 C132,78 126,70 120,64 Z" fill="${MANE}" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/>`,
-      hat: `<path d="M84,58 C86,44 98,40 104,46 C110,38 124,44 120,58 C114,66 100,68 92,66 C88,64 85,62 84,58 Z" fill="${MANE}" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>`,
-      face: (o) => eyes({ ...o, ey: 108, edx: 24 }) + cheeks(124, 48) +
-        `<ellipse cx="88" cy="136" rx="3.4" ry="2.6" fill="${O}"/><ellipse cx="112" cy="136" rx="3.4" ry="2.6" fill="${O}"/>` + mouth(146, o),
+      fur: FUR, ears: both(ear), belly: BELLY, paws: BELLY,
+      earIn: `<path d="${earIn} ${mir(earIn)}" fill="${IN}"/>`,
+      tail: `<circle cx="142" cy="220" r="15" fill="${BELLY}" stroke="${O}" stroke-width="${SW}"/>`,
+      headPatch: `<ellipse cx="100" cy="138" rx="24" ry="16" fill="${BELLY}"/>`,
+      face: (o) => eyes({ ...o, ey: 110, edx: 26 }) + cheeks(128, 46) +
+        `<path d="M94,127 Q100,124 106,127 Q104,133 100,134 Q96,133 94,127 Z" fill="#ff8fb0" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>` + mouth(140, o) +
+        `<path d="M78,133 L56,128 M78,140 L55,142 M122,133 L144,128 M122,140 L145,142" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>`,
       item: held('p', 'w', 164, 204, 0.5),
     };
   })();

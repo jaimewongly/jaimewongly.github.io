@@ -6,9 +6,9 @@
   const C = root.Chess;
   const { PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING, BLACK } = C;
 
-  // ---- the three opponents (Jaime, 2026-12-20: Horse easy ~800, Alligator medium ~1200, Lion hard ~1600) ----
+  // ---- the three opponents (Jaime, 2026-12-20: Bunny easy ~800 (Daisy was a horse until 2026-12-20), Alligator medium ~1200, Lion hard ~1600) ----
   const BOTS = {
-    horse: { elo: 800 },
+    bunny: { elo: 800 },
     alligator: { elo: 1200 },
     lion: { elo: 1600 },
   };

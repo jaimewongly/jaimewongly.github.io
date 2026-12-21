@@ -5,13 +5,13 @@
   const C = window.Chess, $ = (id) => document.getElementById(id);
   const TYPE = { [C.PAWN]: 'p', [C.KNIGHT]: 'n', [C.BISHOP]: 'b', [C.ROOK]: 'r', [C.QUEEN]: 'q', [C.KING]: 'k' };
   const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
-  const VER = '20261220';
+  const VER = '20261220bun';
 
   // ---------------- the pals: names and what they say. Strength is in bot.js (Bot.BOTS), one Elo each. ----------------
   const PALS = {
-    horse: {
-      name: 'Daisy', full: 'Daisy the Horse', level: 'Easy',
-      hello: ["Hi, I'm Daisy! I'm still learning, so go easy on me.", "Ooh, a game! Knights are my favourite.", "Hello! Let's have a gentle game."],
+    bunny: {
+      name: 'Daisy', full: 'Daisy the Bunny', level: 'Easy',
+      hello: ["Hi, I'm Daisy! I'm still learning, so go easy on me.", "Ooh, a game! Knights hop like me.", "Hello! Let's have a gentle game."],
       think: ['Hmm, hmm…', 'Which way do knights go again?', 'Let me see…', 'Ooh, so many squares…'],
       takes: ['Ooh, I got one!', 'Is it okay that I took that?', 'Yum, a piece!'],
       lost: ['Oh no, my piece!', 'Hey, I liked that one!', 'Eep!'],
@@ -49,7 +49,7 @@
       undo: ['Even kings take a breath.', 'Very well.'],
     },
   };
-  const ORDER = ['horse', 'alligator', 'lion'];
+  const ORDER = ['bunny', 'alligator', 'lion'];
   const elo = (k) => (window.Bot && Bot.BOTS[k] ? Bot.BOTS[k].elo : 1000);
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
@@ -66,11 +66,15 @@
   const KEY = 'chesspals.v1';
   const S = Object.assign({
     settings: { sound: true, hints: true, coords: true, faces: true, board: 'wood', set: 'cocoa' },
-    pal: 'horse', side: 'w', stats: {}, game: null, seenHow: false,
+    pal: 'bunny', side: 'w', stats: {}, game: null, seenHow: false,
   }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
   S.settings = Object.assign({ sound: true, hints: true, coords: true, faces: true, board: 'wood', set: 'cocoa' }, S.settings);
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } };
   if (!BOARDS[S.settings.board]) S.settings.board = 'wood';   // older saves had the pink boards
+  // Daisy was a horse until 2026-12-20: carry her record, the picked pal and a game in progress over to the bunny
+  if (S.stats.horse) { S.stats.bunny = S.stats.horse; delete S.stats.horse; }
+  if (S.pal === 'horse') S.pal = 'bunny';
+  if (S.game && S.game.pal === 'horse') S.game.pal = 'bunny';
   const rec = (k) => (S.stats[k] = S.stats[k] || { w: 0, d: 0, l: 0 });
 
   // ---------------- the bots' worker (or the page itself if workers can't run) ----------------
@@ -295,7 +299,7 @@
     if (Math.random() < 0.35 && !G.pos.inCheck()) say(pick(P.think));
     G.req = think(moves, elo(G.pal), (r) => {
       if (G !== myGame || r.id !== G.req) return;   // undone or left meanwhile
-      // a short pause, so every pal looks like it's thinking (the horse never "snaps" back instantly)
+      // a short pause, so every pal looks like it's thinking (the bunny never "snaps" back instantly)
       const wait = Math.max(0, 550 + Math.random() * 500 - (performance.now() - t0));
       setTimeout(() => {
         if (G !== myGame || r.id !== G.req) return;
@@ -446,7 +450,7 @@
   // ---------------- how to play, settings ----------------
   $('helpBtn').addEventListener('click', () => { $('how').hidden = false; $('howOk').focus(); });
   $('howOk').addEventListener('click', () => { $('how').hidden = true; S.seenHow = true; save(); });
-  $('howPal').innerHTML = Art.palHead('horse');
+  $('howPal').innerHTML = Art.palHead('bunny');
   $('howPiece').innerHTML = Art.piece('n', 'w', look());
   $('howKing').innerHTML = Art.piece('k', 'w', look());
   $('setBtn').addEventListener('click', () => { drawSettings(); $('settings').hidden = false; $('setOk').focus(); });

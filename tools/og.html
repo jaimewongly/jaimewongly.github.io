@@ -28,7 +28,7 @@
   <script src="../js/art.js"></script>
   <script>
     document.getElementById('orn').innerHTML = Art.ornament();
-    document.getElementById('pals').innerHTML = [['horse', 'Easy', 'idle'], ['alligator', 'Medium', 'tada'], ['lion', 'Hard', 'idle']]
+    document.getElementById('pals').innerHTML = [['bunny', 'Easy', 'idle'], ['alligator', 'Medium', 'tada'], ['lion', 'Hard', 'idle']]
       .map(([k, lv, pose]) => `<div>${Art.pal(k, pose)}<i>${lv}</i></div>`).join('');
     // an Italian-ish opening, a few moves in
     const rows = ['r.bqk..r', 'pppp.ppp', '..n..n..', '..b.p...', '..B.P...', '.....N..', 'PPPP.PPP', 'RNBQ.RK.'];
