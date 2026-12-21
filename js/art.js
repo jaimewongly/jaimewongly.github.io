@@ -114,6 +114,15 @@
     b += s.body || '';
     o += `<g clip-path="url(#${bc})">${b}</g>`;
     o += `<path d="${s.head || HEAD}" fill="${s.headFill || s.fur}" ${HU}/>`;
+    // chin line (the house neck rule, as in Carrot Patch): the head's lower outline drawn over the body, so the head
+    // reads as sitting on top of it. Pals opt in with chin: true (Daisy, 2026-12-21)
+    if (s.chin) {
+      const oc = id('oh'), hd = s.head || HEAD;
+      const hdUp = hd.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${x},${+(y - UP).toFixed(1)}`);
+      o += `<defs><clipPath id="${oc}"><path d="M-60,-60 H260 V320 H-60 Z ${hdUp}" clip-rule="evenodd"/></clipPath>` +
+        `<clipPath id="${oc}l"><rect x="-60" y="120" width="320" height="200"/></clipPath></defs>` +
+        `<g clip-path="url(#${oc})"><g clip-path="url(#${oc}l)"><path d="${hd}" fill="none" stroke="${O}" stroke-width="${SW * 2}" stroke-linejoin="round" ${HU}/></g></g>`;
+    }
     o += `<g ${HU}>${s.earIn || ''}</g>`;
     if (s.headPatch) o += `<g clip-path="url(#${hc})"><g ${HU}>${s.headPatch}</g></g>`;
     const f = { happy: pose === 'tada', open: up, think: pose === 'think', sad: pose === 'sad' };
@@ -132,7 +141,7 @@
   PALS.bunny = (() => {
     const FUR = '#f8e5d8', IN = '#ffc2d0', BELLY = '#fffaf3';
     return {
-      fur: FUR, ears: both('M66,66 C58,40 56,6 62,-16 C66,-30 82,-30 86,-16 C90,6 90,40 86,62 Z'), belly: BELLY, paws: BELLY,
+      fur: FUR, ears: both('M66,66 C58,40 56,6 62,-16 C66,-30 82,-30 86,-16 C90,6 90,40 86,62 Z'), belly: BELLY, paws: BELLY, chin: true,
       earIn: `<path d="M70,56 C66,34 64,10 68,-8 C70,-16 78,-16 79,-8 C82,10 82,34 80,54 Z" fill="${IN}"/>` +
         `<path d="M130,56 C134,34 136,10 132,-8 C130,-16 122,-16 121,-8 C118,10 118,34 120,54 Z" fill="${IN}"/>`,
       tail: `<circle cx="142" cy="220" r="15" fill="${BELLY}" stroke="${O}" stroke-width="${SW}"/>`,
