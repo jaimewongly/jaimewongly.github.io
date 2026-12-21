@@ -111,6 +111,20 @@ h1 { font-family: var(--font-title); font-size: 1.5rem; margin: 0; font-weight: 
 .preview.remove .core { stroke-dasharray: 0.1 0.14; opacity: 0.7; }
 @keyframes flash { 50% { opacity: 0.25; } }
 
+/* a hint: the hinted line and its two stars pulse softly a few times */
+.bridge.hinted .glow { stroke: var(--bridge-lit-glow); animation: hint-glow 0.8s ease-in-out 3; }
+.bridge.hinted .core { stroke: var(--bridge-lit); }
+.island.hinted .island-halo { animation: hint-halo 0.8s ease-in-out 3; }
+@keyframes hint-glow { 50% { opacity: 0.7; } }
+@keyframes hint-halo { 50% { opacity: 0.95; } }
+.hint-toast {
+  position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); max-width: calc(100% - 24px);
+  padding: 5px 12px; border-radius: 999px; background: #fff6e4; white-space: nowrap; color: #5a3a26; border: 2px solid var(--outline);
+  font-size: 0.92rem; font-weight: 500; text-align: center; pointer-events: none; z-index: 2;
+}
+.hint-toast.show { animation: toast-in 0.25s ease-out; }
+@keyframes toast-in { from { transform: translate(-50%, 6px); } }
+
 /* the win: lines light up one by one (delays set in app.js) */
 .bridge.lit .glow { stroke: var(--bridge-lit-glow); opacity: 0.5; }
 .bridge.lit .core { stroke: var(--bridge-lit); }
@@ -218,7 +232,7 @@ h1 { font-family: var(--font-title); font-size: 1.5rem; margin: 0; font-weight: 
   h1 { font-size: 1.2rem; line-height: 1.05; }
   .tag { font-size: 0.76rem; line-height: 1.2; margin-top: 2px; white-space: nowrap; }
   .mascot { width: 40px; height: 40px; }
-  .tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .tools { display: grid; grid-template-columns: repeat(5, auto); gap: 5px; justify-content: stretch; }
   .tool { padding: 0 2px; font-size: 0.9rem; white-space: nowrap; }
   #board-wrap { width: min(100%, calc(100dvh - 320px)); }
   .chart-grid { grid-template-columns: repeat(2, 1fr); }

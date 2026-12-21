@@ -205,6 +205,7 @@
     $('undo-btn').disabled = !game.undo.length || game.solved;
     $('restart-btn').disabled = game.solved || !game.counts.some(Boolean);
     $('group-btn').disabled = game.solved;
+    $('hint-btn').disabled = game.solved;
     $('group-btn').setAttribute('aria-pressed', String(store.showGroup));
   }
 
@@ -270,6 +271,53 @@
     afterMove();
   }
 
+  /* ---------- hint ---------- */
+  // One gentle step: a wrong line is put right first; otherwise the solver, starting from the
+  // player's own lines, finds a line the rules force (falling back to the answer if it can't).
+  // Steps next to the last star touched, or to the lines already drawn, are preferred.
+  let toastTimer = 0;
+  function toast(text) {
+    const t = $('hint-toast');
+    t.textContent = text; t.hidden = false;
+    t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; t.classList.remove('show'); }, 2600);
+  }
+  function pulse(eid) {
+    const e = g.edges[eid];
+    for (const n of [bridgeEls[eid], islandEls[e.a], islandEls[e.b]]) {
+      n.classList.remove('hinted'); void n.getBBox(); n.classList.add('hinted');
+    }
+    setTimeout(() => [bridgeEls[eid], islandEls[e.a], islandEls[e.b]].forEach((n) => n.classList.remove('hinted')), 2600);
+  }
+  function hint() {
+    if (!game || game.solved || drag || !$('loading').hidden) return;
+    const h = Hashi.hint(g, game.counts);
+    if (!h) return;
+    let list = h.fix.length ? h.fix : h.forced;
+    if (!list.length) list = g.edges.map((e, k) => k).filter((k) => h.answer[k] > game.counts[k]);
+    if (!list.length) return;
+    const sums = islandSums();
+    const score = (k) => {
+      const e = g.edges[k];
+      if (focus != null && (e.a === focus || e.b === focus)) return 0;
+      return sums[e.a] || sums[e.b] ? 1 : 2;
+    };
+    const eid = list.reduce((b, k) => (score(k) < score(b) ? k : b), list[0]);
+    const fixing = h.fix.length > 0;
+    game.undo.push(game.counts.slice());
+    if (game.undo.length > 300) game.undo.shift();
+    game.counts[eid] = fixing ? h.answer[eid] : game.counts[eid] + 1;
+    game.hints = (game.hints || 0) + 1;
+    focus = g.edges[eid].a;
+    afterMove();
+    pulse(eid);
+    if (game.solved) return;            // the win has its own sounds
+    Sfx.hint();
+    toast(fixing ? (game.counts[eid] ? 'Those two need just one line.' : 'That line didn\'t belong.')
+      : 'This line has to be there.');
+  }
+
   /* ---------- the win ---------- */
   // Light the lines one by one, spreading out from the last star touched.
   function lightUp(animate) {
@@ -315,7 +363,7 @@
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       date: Date.now(), size: game.puzzle.w, diff: store.diff, ms: Math.round(t),
       name: store.suggestNames ? StarNames.random() : '',
-      puzzle: game.puzzle, counts: game.counts.slice(),
+      puzzle: game.puzzle, counts: game.counts.slice(), hints: game.hints || 0,
     };
     store.chart.unshift(entry);
     if (store.chart.length > 400) store.chart.length = 400;
@@ -338,7 +386,8 @@
   // The win card. Only its own buttons close it (never a click outside), and the
   // "✨ Name it" button under the board reopens it while the solved puzzle is showing.
   function fillWinCard(entry, bestText) {
-    $('win-time').textContent = `Time: ${fmt(entry.ms)}`;
+    const n = entry.hints || 0;
+    $('win-time').textContent = `Time: ${fmt(entry.ms)}` + (n ? ` · ${n} ${n === 1 ? 'hint' : 'hints'}` : '');
     $('win-best').textContent = bestText;
     $('win-thumb').innerHTML = thumbSVG(entry);
     $('name-input').value = entry.name;
@@ -602,6 +651,7 @@
 
   $('undo-btn').onclick = undo;
   $('restart-btn').onclick = restart;
+  $('hint-btn').onclick = hint;
   function syncSound() {
     Sfx.setEnabled(store.sound);
     $('sound-btn').setAttribute('aria-pressed', String(store.sound));
@@ -660,7 +710,7 @@
   if (!store.seenHow) { openHow(); store.seenHow = true; saveStore(); }
 
   // for testing in the console
-  window.HashiApp = { get game() { return game; }, get graph() { return g; }, cycle, store, renderChart };
+  window.HashiApp = { get game() { return game; }, get graph() { return g; }, cycle, hint, undo, store, renderChart };
 })();
 // the house soft tap for buttons that make no sound of their own (house-kit.js)
 if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => Sfx.tap());

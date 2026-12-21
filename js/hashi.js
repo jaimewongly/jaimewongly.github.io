@@ -262,6 +262,40 @@
     return { status: 'solved', level, trials, counts };
   }
 
+  /* Hint: the next step for a player whose bridges so far are `counts`.
+     Returns null if the puzzle can't be solved, else
+       { answer, fix: [edges with more bridges than the answer],
+         forced: [edges the logic says need at least one more bridge], level }
+     Wrong bridges come first (forced is then empty). Otherwise the solver starts
+     from the player's bridges (each edge holds at least what it has now) and runs
+     the simplest logic first, stopping as soon as some edge must gain a bridge. */
+  function hint(g, counts) {
+    const r = solve(g, 3);
+    if (r.status !== 'solved') return null;
+    const answer = r.counts;
+    const fix = [];
+    for (let k = 0; k < answer.length; k++) if (counts[k] > answer[k]) fix.push(k);
+    if (fix.length) return { answer, fix, forced: [], level: 0 };
+    const dom = new Uint8Array(g.edges.length);
+    for (let k = 0; k < dom.length; k++) dom[k] = rangeMask(counts[k], 2);
+    const more = () => { const out = []; for (let k = 0; k < dom.length; k++) if (LO[dom[k]] > counts[k]) out.push(k); return out; };
+    let level = 1;
+    for (;;) {
+      if (basic(g, dom) < 0) break;
+      const f = more();
+      if (f.length) return { answer, fix, forced: f, level };
+      if (allDecided(dom)) break;
+      let rc = connection(g, dom);
+      if (rc < 0) break;
+      if (rc > 0) { level = Math.max(level, 2); continue; }
+      rc = trial(g, dom);
+      if (rc < 0) break;
+      if (rc > 0) { level = 3; continue; }
+      break;
+    }
+    return { answer, fix, forced: [], level: 0 };
+  }
+
   /* ---------- generator ---------- */
 
   const DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];
@@ -351,7 +385,7 @@
     return best;
   }
 
-  const api = { mulberry32, buildGraph, solve, generate, checkCounts, groupOf, connectedCount, SETTINGS };
+  const api = { mulberry32, buildGraph, solve, hint, generate, checkCounts, groupOf, connectedCount, SETTINGS };
   root.Hashi = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof self !== 'undefined' ? self : this);
