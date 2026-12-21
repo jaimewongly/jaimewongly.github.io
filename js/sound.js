@@ -21,8 +21,34 @@ window.SND = (() => {
       master.connect(lp); lp.connect(comp).connect(lim).connect(ctx.destination);
     }
     if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    startSea();                                   // the sea starts with the first sound the player makes (a tap)
     return ctx;
   }
+
+  // The sea: a low, constant bed of soft water noise. Brown noise (deep, smooth) through a gentle band,
+  // looped from an 8 second buffer whose end is cross-faded into its start, so the loop has no seam; two very
+  // slow, small swells (at unrelated rates) keep it alive without any repeating whoosh.
+  let sea = null;
+  function startSea() {
+    if (sea || !ctx || !on) return;
+    const rate = ctx.sampleRate, n = Math.floor(rate * 8), fade = Math.floor(rate * 0.5), raw = new Float32Array(n + fade);
+    let b = 0, peak = 0;
+    for (let i = 0; i < raw.length; i++) { b = (b + 0.02 * (Math.random() * 2 - 1)) / 1.02; raw[i] = b; }
+    const buf = ctx.createBuffer(1, n, rate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = i < fade ? raw[i] * (i / fade) + raw[n + i] * (1 - i / fade) : raw[i];
+    for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(d[i]));
+    for (let i = 0; i < n; i++) d[i] /= peak || 1;
+    const src = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = buf; src.loop = true;
+    hp.type = "highpass"; hp.frequency.value = 70; lp.type = "lowpass"; lp.frequency.value = 600; lp.Q.value = 0.4;
+    const t = ctx.currentTime;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.32, t + 2.5);       // fade in softly on the first tap
+    for (const [f, depth] of [[0.071, 0.05], [0.113, 0.04]]) { const o = ctx.createOscillator(), og = ctx.createGain(); o.frequency.value = f; og.gain.value = depth; o.connect(og).connect(g.gain); o.start(t); }
+    src.connect(hp).connect(lp).connect(g).connect(master); src.start(t);
+    sea = src;
+  }
+  // a hidden page goes quiet; it comes back when shown (if sound is on)
+  document.addEventListener("visibilitychange", () => { if (!ctx) return; if (document.hidden) ctx.suspend().catch(() => {}); else if (on) ctx.resume().catch(() => {}); });
 
   // one soft note: a sine with a quick rise and a gentle fall
   function note(freq, at = 0, len = 0.22, vol = 1, type = "sine") {
@@ -46,8 +72,8 @@ window.SND = (() => {
     src.connect(f).connect(g).connect(master); src.start(t); src.stop(t + len + 0.02);
   }
   return {
-    set(v) { on = !!v; if (!on && ctx) ctx.suspend().catch(() => {}); if (on && ctx) ctx.resume().catch(() => {}); },
-    unlock() { ensure(); },
+    set(v) { on = !!v; if (!on && ctx) ctx.suspend().catch(() => {}); if (on && ctx) { ctx.resume().catch(() => {}); startSea(); } },
+    unlock() { if (ensure()) startSea(); },
     pick() { note(523, 0, 0.1, 0.4, "triangle"); },
     // a stone landing on another stone: a soft, solid thunk
     knock(v = 1) { note(165, 0, 0.12, 0.7 * v, "sine"); note(247, 0, 0.06, 0.28 * v, "triangle"); noise(0, 0.06, 0.5 * v, 700, 1, "lowpass"); },
@@ -55,16 +81,6 @@ window.SND = (() => {
     tock(v = 1) { note(110, 0, 0.18, 0.8 * v, "sine"); note(82, 0.005, 0.22, 0.45 * v, "triangle"); noise(0, 0.08, 0.5 * v, 420, 1.2, "lowpass"); },
     // a coconut bumping anything: a hollow, woody clonk
     clonk(v = 1) { note(392, 0, 0.14, 0.6 * v, "sine"); note(588, 0, 0.06, 0.28 * v, "triangle"); noise(0, 0.03, 0.3 * v, 950, 3); },
-    // a gentle wave washing in: a slow swell of soft, low noise (only plays once sound is unlocked and on)
-    waves() {
-      if (!ctx || !on || ctx.state !== "running") return;
-      const t = ctx.currentTime, len = 3.2, n = Math.ceil(ctx.sampleRate * len), buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
-      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-      const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-      src.buffer = buf; f.type = "lowpass"; f.frequency.setValueAtTime(380, t); f.frequency.linearRampToValueAtTime(650, t + 1.2); f.frequency.linearRampToValueAtTime(300, t + len);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 1.2); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
-      src.connect(f).connect(g).connect(master); src.start(t); src.stop(t + len + 0.05);
-    },
     turn() { note(740, 0, 0.05, 0.25); },
     splash() { noise(0, 0.45, 0.8, 700, 0.6, "lowpass"); note(330, 0.02, 0.25, 0.3); note(262, 0.12, 0.3, 0.25); },
     tick() { note(880, 0, 0.08, 0.35); },

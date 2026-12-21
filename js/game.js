@@ -34,6 +34,16 @@
   let level, setName, li, blocks = [], stones = [], held = null, selected = -1, phase = "play", countStart = 0, splashes = 0, ripples = [], poofs = [];
 
   // A block: { k, spec, look, angle (tray turn), state: tray|held|world|gone, body, placedAt }
+  function makeStone(p) {
+    const body = p.pts ? Bodies.fromVertices(0, 0, [p.pts.map(([x, y]) => ({ x, y }))], { isStatic: true })
+      : Bodies.rectangle(p.x, p.y, p.w, p.h, { isStatic: true });
+    if (p.pts) { // fromVertices centres the shape on its middle: move it back where the level put it
+      const minX = Math.min(...p.pts.map(q => q[0])), minY = Math.min(...p.pts.map(q => q[1]));
+      Body.setPosition(body, { x: body.position.x + (minX - body.bounds.min.x), y: body.position.y + (minY - body.bounds.min.y) });
+    }
+    body.friction = 0.9; body.frictionStatic = 1.2;
+    return body;
+  }
   function makeBody(b, x, y, ang) {
     const s = ART.SHAPES[b.k];
     const opts = { friction: b.spec.ice ? 0.02 : 0.9, frictionStatic: b.spec.ice ? 0.04 : 1.2, restitution: 0.02, density: 0.0015, slop: 0.03,
@@ -62,16 +72,7 @@
     S.cur = { set, i }; save();
     Composite.clear(engine.world, false);
     engine.gravity.y = level.gravity;
-    stones = level.platform.map(p => {
-      const body = p.pts ? Bodies.fromVertices(0, 0, [p.pts.map(([x, y]) => ({ x, y }))], { isStatic: true })
-        : Bodies.rectangle(p.x, p.y, p.w, p.h, { isStatic: true });
-      if (p.pts) { // fromVertices centres the shape on its middle: move it back where the level put it
-        const minX = Math.min(...p.pts.map(q => q[0])), minY = Math.min(...p.pts.map(q => q[1]));
-        Body.setPosition(body, { x: body.position.x + (minX - body.bounds.min.x), y: body.position.y + (minY - body.bounds.min.y) });
-      }
-      body.friction = 0.9; body.frictionStatic = 1.2;
-      return body;
-    });
+    stones = level.platform.map(makeStone);
     Composite.add(engine.world, stones);
     blocks = level.blocks.map((spec, j) => ({ k: spec.k, spec, look: ART.blockLook(spec, j), angle: (spec.turn || 0) * STEP, state: "tray", body: null, placedAt: 0, flipAt: 0 }));
     held = null; selected = 0; phase = "play"; splashes = 0; ripples = []; poofs = [];
@@ -82,6 +83,8 @@
 
   // ---------- fitting the world into the stage ----------
   const cv = $("world"), ctx = cv.getContext("2d");
+  const sky = document.createElement("div"); sky.id = "sky"; sky.setAttribute("aria-hidden", "true");   // sun, clouds and birds, behind the canvas
+  sky.innerHTML = ART.skyLayer(); cv.parentNode.insertBefore(sky, cv);
   let scale = 1, ox = 0, oy = 0, dpr = 1;
   function fit() {
     const r = cv.getBoundingClientRect();
@@ -95,6 +98,7 @@
     ox = (r.width - W * scale) / 2;
     oy = (r.height - (viewBot - viewTop) * scale) / 2 - viewTop * scale;
     if (!ceiling) oy = Math.max(oy, r.height - (WATER + 90) * scale);   // keep the waterline low on tall screens
+    sky.style.setProperty("--s", scale.toFixed(4)); sky.style.setProperty("--oy", oy.toFixed(1) + "px"); sky.style.setProperty("--w", r.width.toFixed(0) + "px");
   }
   window.addEventListener("resize", () => { fit(); if (level) renderTray(); });
   const toWorld = (cx, cy) => { const r = cv.getBoundingClientRect(); return { x: (cx - r.left - ox) / scale, y: (cy - r.top - oy) / scale }; };
@@ -303,14 +307,47 @@
   // This stops "Balanced!" followed by a slow topple.
   const HOLD_MS = 1500, WIN_MS = 500, DRIFT = 3, TURN = 0.035;
   let stillSince = 0, looseSince = 0, winWhy = "", holdSince = 0, holdA = [], holdB = [];   // winWhy: which check ended the level (for tools/check.js)
-  function stopCount() { countStart = 0; stillSince = 0; looseSince = 0; holdSince = 0; }
+  function stopCount() { countStart = 0; stillSince = 0; looseSince = 0; holdSince = 0; peek = null; peekAgain = 0; falls = false; }
   const calm = (lim, alim) => blocks.every(b => b.state !== "world" || (b.body.speed < lim && Math.abs(b.body.angularVelocity) < alim));
   const settled = () => calm(0.06, 0.003);
   const nearlyStill = () => calm(0.08, 0.004), fairlyCalm = () => calm(0.25, 0.012);
-  function standing() {
-    if (!stones.length) return true;
-    if (engine.gravity.y >= 0) { const base = Math.max(...stones.map(st => st.bounds.min.y)); return blocks.every(b => b.state !== "world" || b.body.bounds.max.y <= base + 6); }
-    const base = Math.min(...stones.map(st => st.bounds.max.y)); return blocks.every(b => b.state !== "world" || b.body.bounds.min.y >= base - 6);
+  function standingOf(sts, bodies, g) {
+    if (!sts.length) return true;
+    if (g >= 0) { const base = Math.max(...sts.map(st => st.bounds.min.y)); return bodies.every(bd => bd.bounds.max.y <= base + 6); }
+    const base = Math.min(...sts.map(st => st.bounds.max.y)); return bodies.every(bd => bd.bounds.min.y >= base - 6);
+  }
+  const standing = () => standingOf(stones, blocks.filter(b => b.state === "world").map(b => b.body), engine.gravity.y);
+
+  // ---------- the look-ahead: a quick win for a tower that is clearly stable ----------
+  // As soon as everything is at rest, a copy of the world (same stones, same pieces, same speeds) is run
+  // ahead invisibly for 3 simulated seconds, 60 steps a frame so it never stalls a phone. If nothing in the
+  // copy moves, creeps or falls, the level is won straight away. If it would topple, play just goes on
+  // (the normal checks and the hold still apply). Not used while a block is about to vanish or flip gravity.
+  const PEEK_STEPS = 180, PEEK_DRIFT = 1.5, PEEK_TURN = 0.02;
+  let peek = null, peekAgain = 0, falls = false, fallsAt = 0;
+  function startPeek() {
+    if (blocks.some(b => b.state === "world" && (b.flipAt || b.spec.vanish))) return;
+    const sim = Engine.create({ positionIterations: 10, velocityIterations: 8 });
+    sim.gravity.y = engine.gravity.y;
+    const sts = level.platform.map(makeStone);
+    const bodies = blocks.filter(b => b.state === "world").map(b => {
+      const c = makeBody(b, b.body.position.x, b.body.position.y, b.body.angle);
+      Body.setVelocity(c, b.body.velocity); Body.setAngularVelocity(c, b.body.angularVelocity);
+      return c;
+    });
+    Composite.add(sim.world, sts.concat(bodies));
+    peek = { sim, sts, bodies, from: bodies.map(c => ({ x: c.position.x, y: c.position.y, a: c.angle })), steps: 0 };
+  }
+  function advancePeek() {   // null while still running; then true (stable) or false
+    for (let i = 0; i < 60 && peek.steps < PEEK_STEPS; i++, peek.steps++) Engine.update(peek.sim, 1000 / 60);
+    if (peek.steps < PEEK_STEPS) return null;
+    const { bodies, from, sts, sim } = peek; peek = null;
+    // also remember whether it would really fall (drop, tip off the base, or slide well away): the hold won't
+    // call that a win, even when it looks still for now
+    falls = bodies.some((c, i) => lost(c) || Math.hypot(c.position.x - from[i].x, c.position.y - from[i].y) > 8) || !standingOf(sts, bodies, sim.gravity.y);
+    fallsAt = performance.now() + skew;
+    return bodies.every((c, i) => !lost(c) && Math.hypot(c.position.x - from[i].x, c.position.y - from[i].y) < PEEK_DRIFT &&
+      Math.abs(c.angle - from[i].a) < PEEK_TURN && c.speed < 0.06 && Math.abs(c.angularVelocity) < 0.003) && standingOf(sts, bodies, sim.gravity.y);
   }
   function lost(body) {
     const p = body.position;
@@ -337,6 +374,11 @@
       if (!settled()) stillSince = 0; else if (!stillSince) stillSince = now;
       if (!nearlyStill() || !standing()) looseSince = 0; else if (!looseSince) looseSince = now;
       if (now - countStart < 300) return;
+      if (peek) {
+        const ok = advancePeek();
+        if (ok && nearlyStill() && standing()) { winWhy = "look-ahead"; win(); return; }
+        if (ok === false || ok) peekAgain = now + 1200;   // it would move: let play go on, and look again a little later
+      } else if (now >= peekAgain && nearlyStill() && standing()) startPeek();
       if (holdSince) {
         const el = now - holdSince, off = () => { holdSince = 0; stillSince = 0; looseSince = 0; setHint("Letting it settle…"); trayNote("All placed. Letting it settle…"); };
         if (!standing() || blocks.some(b => b.state === "world" && b.body.speed > 2)) return off();
@@ -351,7 +393,7 @@
           if (b.state !== "world" || !A.n || !Bm.n) return false;
           return Math.hypot(A.x / A.n - Bm.x / Bm.n, A.y / A.n - Bm.y / Bm.n) > DRIFT || Math.abs(A.a / A.n - Bm.a / Bm.n) > TURN;
         });
-        return crept ? off() : win();
+        return crept || (falls && now - fallsAt < 3000) ? off() : win();   // (or the look-ahead says it will fall)
       }
       winWhy = stillSince && now - stillSince >= SETTLE_MS ? "still" : looseSince && now - looseSince >= LOOSE_MS ? "nearly still" : now - countStart >= HARD_MS && standing() && fairlyCalm() ? "time limit" : "";
       if (winWhy) {
@@ -364,7 +406,7 @@
 
   // A block in the water (or flown off) ends the round: a small card with Try again (Jaime's call).
   function roundOver(b, now) {
-    phase = "lost"; stopCount();
+    phase = "lost"; stopCount(); lostAt = now;
     const sky = b.body.position.y < WATER;
     if (!sky) ripples.push({ x: b.body.position.x, t: now });
     splashes++; S.splashes[levelId(setName, li)] = (S.splashes[levelId(setName, li)] || 0) + 1; save();
@@ -436,8 +478,9 @@
     ART.drawScene(ctx, x0, x1, H, WATER, t, false);
     // the stone heads react a little: the brow lifts while the tower moves, and the eyes soften once it's balanced
     if (phase === "play" && blocks.some(b => b.state === "world" && (b.body.speed > 0.25 || Math.abs(b.body.angularVelocity) > 0.01))) lastMove = now;
-    const mood = phase === "won" ? "happy" : phase === "lost" || now - lastMove < 500 ? "worried" : "calm";
-    level.platform.forEach(p => ART.drawStone(ctx, p, 3, mood, WATER));
+    const mood = phase === "won" ? "happy" : phase === "lost" ? "oops" : now - lastMove < 500 ? "worried" : "calm";
+    const since = now - lostAt, jolt = phase === "lost" && !reduced() && since < 500 ? Math.sin(since * 0.09) * 4 * (1 - since / 500) : 0;   // a little start of surprise
+    level.platform.forEach(p => ART.drawStone(ctx, p, 3, mood, WATER, jolt));
     for (const b of blocks) if (b.state === "world") {
       let alpha = 1;
       if (b.spec.vanish) { const left = b.spec.vanish - (now - b.placedAt); if (left < 800) alpha = 0.3 + 0.7 * Math.abs(Math.sin(left / 90)); }
@@ -473,13 +516,12 @@
     }
   }
 
-  let last = performance.now(), acc = 0, lastMove = 0, lastWave = 0;
+  let last = performance.now(), acc = 0, lastMove = 0, lostAt = 0;
   function frame(now) {
     acc += Math.min(100, now - last); last = now;
     while (acc >= 1000 / 60) { Engine.update(engine, 1000 / 60); acc -= 1000 / 60; }
     step(now + skew);
     draw(now + skew);
-    if (now - lastWave > 9000) { lastWave = now; SND.waves(); }   // a gentle wave now and then (only once sound is unlocked)
     requestAnimationFrame(frame);
   }
 

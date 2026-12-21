@@ -143,10 +143,10 @@ window.ART = (() => {
   // two or three for a wide base); its top is still the stone's flat top. Other stones (a rock overhead) stay rock.
   const standing = (p, water) => !p.pts && p.y + p.h / 2 >= water;
   const headsOf = p => { const n = Math.max(1, Math.round(p.w / 85)), S = p.w / n; return Array.from({ length: n }, (_, i) => ({ cx: p.x - p.w / 2 + S * (i + 0.5), S })); };
-  function drawStone(ctx, piece, lw = 3, mood = "calm", water = 660) {
+  function drawStone(ctx, piece, lw = 3, mood = "calm", water = 660, jolt = 0) {
     if (standing(piece, water)) {
       const top = piece.y - piece.h / 2, bot = piece.y + piece.h / 2;
-      headsOf(piece).forEach(h => head(ctx, h.cx, top, h.S, bot, mood, false));   // (the moss cap is kept but off: under the pieces it read as a smudge)
+      headsOf(piece).forEach(h => head(ctx, h.cx + jolt, top, h.S, bot, mood, false));   // (the moss cap is kept but off: under the pieces it read as a smudge)
       return;
     }
     ctx.save(); ctx.lineJoin = "round";
@@ -168,9 +168,10 @@ window.ART = (() => {
 
   // One stone head: a long face with a single brow line over deep shadowed sockets, a long straight nose,
   // a thin pressed mouth and long ears. Our own drawing.
-  // mood: "calm"; "worried" (the brow lifts a little in the middle); "happy" (shallower, softer sockets).
+  // mood: "calm"; "worried" (the brow lifts a little in the middle); "happy" (shallower, softer sockets);
+  // "oops" after a splash (the brow jumps up high and arches, the sockets go round, the mouth a small "o").
   function head(ctx, cx, top, S, bot, mood, moss) {
-    const e = Math.round(S * 0.11), w = S / 2 - e, B = top + 20, t = mood === "worried" ? 3 : 0, sh = mood === "happy" ? 7 : 10;
+    const e = Math.round(S * 0.11), w = S / 2 - e, B = top + 20, oops = mood === "oops", t = mood === "worried" ? 3 : 0, sh = mood === "happy" ? 7 : oops ? 13 : 10;
     ctx.save(); ctx.lineJoin = "round"; ctx.lineCap = "round";
     for (const d of [-1, 1]) {   // long ears
       ctx.beginPath(); ctx.roundRect(d < 0 ? cx - w - e : cx + w, top + 24, e, 44, d < 0 ? [3, 0, 0, 6] : [0, 3, 6, 0]);
@@ -190,7 +191,8 @@ window.ART = (() => {
     const nl = 36, tw = Math.max(3, w * 0.1), bw = Math.max(8, w * 0.27), M = B + nl + 14, mw = w * 0.42;
     ctx.restore();
     ctx.strokeStyle = O; ctx.lineWidth = 3.4;                                                 // one brow line
-    ctx.beginPath(); ctx.moveTo(cx - w - 1, B); ctx.lineTo(cx, B - t); ctx.lineTo(cx + w + 1, B); ctx.stroke();
+    if (oops) { ctx.beginPath(); ctx.moveTo(cx - w - 1, B - 3); ctx.quadraticCurveTo(cx, B - 13, cx + w + 1, B - 3); ctx.stroke(); }
+    else { ctx.beginPath(); ctx.moveTo(cx - w - 1, B); ctx.lineTo(cx, B - t); ctx.lineTo(cx + w + 1, B); ctx.stroke(); }
     ctx.beginPath();                                                                          // a long straight nose
     ctx.moveTo(cx - tw, B + 1); ctx.lineTo(cx + tw, B + 1); ctx.lineTo(cx + bw - 3, B + nl - 4);
     ctx.quadraticCurveTo(cx + bw + 3, B + nl, cx + bw - 2, B + nl + 4); ctx.lineTo(cx - bw + 2, B + nl + 4);
@@ -200,7 +202,8 @@ window.ART = (() => {
     ctx.moveTo(cx - bw + 3, B + nl + 2); ctx.quadraticCurveTo(cx - bw + 6, B + nl - 1, cx - bw + 9, B + nl + 2);
     ctx.moveTo(cx + bw - 9, B + nl + 2); ctx.quadraticCurveTo(cx + bw - 6, B + nl - 1, cx + bw - 3, B + nl + 2); ctx.stroke();
     ctx.strokeStyle = O; ctx.lineWidth = 2.6; ctx.beginPath();                                // a thin pressed mouth
-    if (mood === "happy") { ctx.moveTo(cx - mw, M - 1); ctx.quadraticCurveTo(cx, M + 4, cx + mw, M - 1); }
+    if (oops) { ctx.ellipse(cx, M + 1, 3.6, 4.6, 0, 0, Math.PI * 2); ctx.fillStyle = C.hollow; ctx.fill(); }
+    else if (mood === "happy") { ctx.moveTo(cx - mw, M - 1); ctx.quadraticCurveTo(cx, M + 4, cx + mw, M - 1); }
     else if (mood === "worried") { ctx.moveTo(cx - mw, M + 1); ctx.quadraticCurveTo(cx - mw / 2, M - 3, cx, M + 1); ctx.quadraticCurveTo(cx + mw / 2, M + 4, cx + mw, M + 1); }
     else { ctx.moveTo(cx - mw, M); ctx.lineTo(cx + mw, M); }
     ctx.stroke();
@@ -227,35 +230,41 @@ window.ART = (() => {
     }
     ctx.restore();
   }
-  function cloud(ctx, x, y, s) {
-    ctx.save(); ctx.fillStyle = C.cloud; ctx.strokeStyle = O; ctx.lineWidth = 2.4;
-    ctx.beginPath(); ctx.moveTo(x - 30 * s, y); ctx.quadraticCurveTo(x - 30 * s, y - 14 * s, x - 14 * s, y - 13 * s);
-    ctx.quadraticCurveTo(x - 6 * s, y - 28 * s, x + 10 * s, y - 20 * s); ctx.quadraticCurveTo(x + 30 * s, y - 20 * s, x + 30 * s, y); ctx.closePath();
-    ctx.fill(); ctx.stroke(); ctx.restore();
-  }
   function isle(ctx, x, w, h, water, fill) {
     ctx.save(); ctx.fillStyle = fill; ctx.strokeStyle = O; ctx.lineWidth = 2.6;
     ctx.beginPath(); ctx.moveTo(x - w / 2, water + 2); ctx.quadraticCurveTo(x - w * 0.3, water - h, x, water - h); ctx.quadraticCurveTo(x + w * 0.35, water - h, x + w / 2, water + 2); ctx.closePath();
     ctx.fill(); ctx.stroke(); ctx.restore();
   }
+  // The sky behind the canvas: the sun, drifting clouds and gliding birds, as plain SVG moved only by CSS
+  // transforms, so the browser animates them smoothly on its own (no stepping when the game is busy).
+  // The game sets --s (pixels per world unit), --oy (where world y = 0 is, in px) and --w (the stage width).
+  function skyLayer() {
+    const cloudSVG = `<svg viewBox="-33 -30 66 32"><path d="M-30 0Q-30 -14 -14 -13Q-6 -28 10 -20Q30 -20 30 0Z" fill="${C.cloud}" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
+    const birdSVG = `<svg viewBox="-11 -7 22 9"><path class="wing" d="M-10 0Q-5 -4.5 0 0Q5 -4.5 10 0" fill="none" stroke="${O}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const cloud = (y, k, dur, delay, p) => `<div class="it drift" style="--y:${y - 30 * k};--k:${k};--p:${p};animation-duration:${dur}s;animation-delay:${delay}s"><div class="cloud">${cloudSVG}</div></div>`;
+    const bird = (y, k, dur, delay, flap, p) => `<div class="it drift" style="--y:${y - 6 * k};--k:${k};--p:${p};animation-duration:${dur}s;animation-delay:${delay}s"><div class="bob" style="animation-delay:${delay / 7}s"><div class="bird" style="animation-duration:${flap}s;animation-delay:${delay / 3}s">${birdSVG}</div></div></div>`;
+    return `<style>
+#sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+#sky .it { position: absolute; left: 0; top: calc(var(--oy, 0px) + var(--y) * var(--s, 1) * 1px); will-change: transform; }
+#sky .sun { left: auto; right: calc(36px * var(--s, 1)); width: calc(68px * var(--s, 1)); height: calc(68px * var(--s, 1)); border-radius: 50%; background: ${C.sun}; }
+#sky .cloud svg { display: block; width: calc(66px * var(--s, 1) * var(--k)); overflow: visible; }
+#sky .bird svg { display: block; width: calc(22px * var(--s, 1) * var(--k)); overflow: visible; }
+#sky .drift { animation: sky-drift linear infinite; }
+#sky .bob { animation: sky-bob 6.5s ease-in-out infinite alternate; }
+#sky .bird { transform-origin: 50% 90%; animation: sky-flap ease-in-out infinite; }
+@keyframes sky-drift { from { transform: translateX(calc(-80px * var(--s, 1))); } to { transform: translateX(calc(var(--w, 1000px) + 10px)); } }
+@keyframes sky-bob { from { transform: translateY(calc(-7px * var(--s, 1))); } to { transform: translateY(calc(7px * var(--s, 1))); } }
+@keyframes sky-flap { 0%, 58% { transform: scaleY(1); } 63% { transform: scaleY(1.7); } 68% { transform: scaleY(0.5); } 73% { transform: scaleY(1.7); } 78% { transform: scaleY(0.5); } 83% { transform: scaleY(1.5); } 89%, 100% { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { #sky * { animation: none !important; } #sky .drift { left: var(--p); } }
+</style>
+<div class="it sun" style="--y:216"></div>
+${cloud(300, 1.1, 240, -70, "8%")}${cloud(236, 0.9, 320, -230, "52%")}
+${bird(360, 1, 62, -12, 7.5, "22%")}${bird(392, 1, 78, -50, 9, "70%")}${bird(340, 0.8, 70, -31, 8.2, "45%")}`;
+  }
   // the island sea: a pale sky with a soft sun, clouds and far green islands behind; teal water in front
   function drawScene(ctx, x0, x1, H, water, t, front) {
     if (!front) {
-      ctx.fillStyle = C.sky; ctx.fillRect(x0, -400, x1 - x0, H + 800);
-      ctx.fillStyle = C.sun; ctx.beginPath(); ctx.arc(x1 - 70, 250, 34, 0, Math.PI * 2); ctx.fill();
-      // gentle life: clouds drift slowly right and wrap round; birds glide, bob and now and then flap.
-      // t is 0 with reduced motion, so everything holds still then.
-      const span = x1 - x0 + 160, wrap = (base, speed) => x0 - 80 + ((base + t * speed) % span + span) % span;
-      cloud(ctx, wrap(160, 0.003), 300, 1.1); cloud(ctx, wrap(160 + span * 0.55, 0.0022), 236, 0.9);
-      ctx.save(); ctx.strokeStyle = O; ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.beginPath();
-      for (const [i, base, gy, speed] of [[0, 230, 360, 0.011], [1, 260 + span * 0.5, 392, 0.009], [2, 300 + span * 0.62, 340, 0.01]]) {
-        const gx = wrap(base, speed), y = gy + Math.sin(t * 0.0005 + i * 2) * 10;
-        const flapping = Math.sin(t * 0.0009 + i * 2.4) > 0.55;                 // a short burst of flaps, then a long glide
-        const lift = flapping ? 4 + Math.sin(t * 0.018 + i) * 4 : 4.5, s = i === 2 ? 0.8 : 1;
-        ctx.moveTo(gx - 10 * s, y + (flapping ? 0 : 1)); ctx.quadraticCurveTo(gx - 5 * s, y - lift * s, gx, y);
-        ctx.quadraticCurveTo(gx + 5 * s, y - lift * s, gx + 10 * s, y + (flapping ? 0 : 1));
-      }
-      ctx.stroke(); ctx.restore();
+      // (the sky, sun, clouds and birds are a separate layer behind the canvas: see skyLayer)
       isle(ctx, x0 + 40, 150, 34, water, C.isle2); isle(ctx, x1 - 50, 190, 52, water, C.isle);
       return;
     }
@@ -307,5 +316,5 @@ window.ART = (() => {
     </g></svg>`;
   }
 
-  return { NAME, TAG, O, C, SHAPES, outline, partsOf, extent, blockLook, drawBlock, drawStone, drawFoam, drawScene, blockSVG, mascot };
+  return { NAME, TAG, O, C, SHAPES, outline, partsOf, extent, blockLook, drawBlock, drawStone, drawFoam, drawScene, skyLayer, blockSVG, mascot };
 })();
