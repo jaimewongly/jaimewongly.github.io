@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=20261220hf">
-  <link rel="stylesheet" href="css/house-frame.css?v=1">
+  <link rel="stylesheet" href="css/house-frame.css?v=2">
   <style>
     /* Lantern Festival: the same cream plate, hung on the night sky like a festival sign */
     .hf { --hf-title: #d8634f; --hf-plate: #fffaf2; --hf-shadow: #15143a; --hf-tag: #8a6a52; }
@@ -36,7 +36,7 @@
   <div class="sky" id="sky" aria-hidden="true"></div>
   <main class="app" id="app">
     <header class="hf">
-      <div class="hf-side hf-l"><button class="hf-btn" id="helpBtn" aria-label="How to play" title="How to play">?</button></div>
+      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="helpBtn" aria-label="How to play" title="How to play">?</button></div>
       <h1 class="hf-plate"><span class="hf-name">Lantern Festival</span><span class="hf-tag">a Light Up logic puzzle</span><span class="hf-orn" aria-hidden="true"><i class="hf-string"></i><svg id="logo" viewBox="-0.5 -0.5 1 1"></svg></span></h1>
       <div class="hf-side hf-r">
         <button class="hf-btn" id="soundBtn" aria-label="Sound on" title="Sound" hidden></button>
@@ -112,13 +112,14 @@
     </div>
   </div>
 
-  <script src="js/house-icons.js?v=1"></script>
+  <script src="js/house-kit.js?v=2"></script>
+  <script src="js/house-icons.js?v=2"></script>
   <script src="js/art.js?v=20261222"></script>
   <script src="js/engine.js?v=20261222"></script>
   <script src="js/puzzles.js?v=20261222"></script>
   <script src="js/sound.js?v=20261222s"></script>
   <script src="js/board.js?v=20261222"></script>
   <script src="js/how.js?v=20261222"></script>
-  <script src="js/game.js?v=20261220hf"></script>
+  <script src="js/game.js?v=20261220tap"></script>
 </body>
 </html>
