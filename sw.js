@@ -1,9 +1,9 @@
 /* Jaime's Arcade service worker: caches the arcade page itself so it opens instantly
  * and works offline. It only handles /arcade/ (its own folder); the games load as normal. */
-const CACHE = "arcade-v93";
+const CACHE = "arcade-v94";
 const SHELL = [
   "./", "index.html", "css/arcade.css", "js/art.js", "js/games.js", "js/icons.js", "js/arcade.js", "js/peek.js",
-  "manifest.webmanifest", "icons/favicon.svg", "icons/icon-192.png",
+  "manifest.webmanifest", "icons/favicon.svg", "icons/icon-192.png", "img/friends-group.png",
 ];
 
 self.addEventListener("install", (e) => {
@@ -26,6 +26,12 @@ self.addEventListener("fetch", (e) => {
         if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
         return res;
       })
-      .catch(() => caches.open(CACHE).then((c) => c.match(req, { ignoreSearch: true })).then((hit) => hit || caches.open(CACHE).then((c) => c.match("./"))))
+      .catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => {
+        if (hit) return hit;
+        // Only a page visit falls back to the arcade page. A picture or script that can't be fetched must never get
+        // the page instead: iPhones then show a broken-picture "?" (the friends picture, 2026-12-21). Try it once more.
+        if (req.mode === "navigate") return caches.open(CACHE).then((c) => c.match("./"));
+        return fetch(req);
+      }))
   );
 });
