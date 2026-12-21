@@ -17,7 +17,7 @@
       `fill="${fill}" stroke="${O}" stroke-width="${f(1.7 * s)}" stroke-linejoin="round"/>`;
     if (sleepy) {
       g += `<path d="M${f(x - 4.4 * s)},${f(y + 0.6 * s)} q${f(1.2 * s)},${f(1.3 * s)} ${f(2.4 * s)},0 M${f(x + 2 * s)},${f(y + 0.6 * s)} q${f(1.2 * s)},${f(1.3 * s)} ${f(2.4 * s)},0" ` +
-        `fill="none" stroke="${O}" stroke-width="${f(1 * s)}" stroke-linecap="round"/>` +
+        `fill="none" stroke="${O}" stroke-width="${f(0.65 * s)}" stroke-linecap="round"/>` +
         `<ellipse cx="${f(x - 6.2 * s)}" cy="${f(y + 2.8 * s)}" rx="${f(1.5 * s)}" ry="${f(0.9 * s)}" fill="#ffb0c0"/>` +
         `<ellipse cx="${f(x + 6.6 * s)}" cy="${f(y + 2.8 * s)}" rx="${f(1.5 * s)}" ry="${f(0.9 * s)}" fill="#ffb0c0"/>`;
     }
@@ -31,14 +31,14 @@
     const finPath = (k) => `<path d="M-7 ${-5.5 * k}L-13.5 ${-10.2 * k}Q-16.6 ${-11.4 * k} -16.6 ${-8.4 * k}L-15.5 ${-2.5 * k}Z" fill="${fin}" stroke="${O}" stroke-width="1.1" stroke-linejoin="round"/>`;
     return `<g transform="scale(${s})">` + finPath(1) + finPath(-1) +
       `<rect x="-17.4" y="-1.3" width="6" height="2.6" rx="1.3" fill="${fin}" stroke="${O}" stroke-width="1.1"/>` +
-      `<path d="M-17.4 0H-19.6" stroke="${O}" stroke-width="1"/>` +
+      `<path d="M-17.4 0H-19.6" stroke="${O}" stroke-width=".7"/>` +
       `<ellipse cx="-20" cy="-2.6" rx="1" ry="2.6" fill="${trim}" stroke="${O}" stroke-width=".9"/><ellipse cx="-20" cy="2.6" rx="1" ry="2.6" fill="${trim}" stroke="${O}" stroke-width=".9"/><circle cx="-20" cy="0" r=".9" fill="${O}"/>` +
       `<rect x="-5" y="5" width="11" height="5" rx="2.2" fill="${trim}" stroke="${O}" stroke-width="1"/>` +
       [-2.2, 0.5, 3.2].map((x) => `<circle cx="${x}" cy="7.9" r=".95" fill="${fin}"/>`).join("") +
       `<ellipse cx="0" cy="0" rx="14" ry="7" fill="${col}" stroke="${O}" stroke-width="1.15"/>` +
       `<path d="M-4 -6.4Q-6 0 -4 6.4" fill="none" stroke="${trim}" stroke-width="1.8"/>` +
       `<ellipse cx="6.4" cy="-1" rx=".9" ry="1.35" fill="${O}"/><ellipse cx="10.2" cy="-1" rx=".9" ry="1.35" fill="${O}"/>` +
-      `<ellipse cx="5" cy="2" rx="1.5" ry=".9" fill="#ffb0c0"/><path d="M7.4 1.6q.9 1 1.8 0" fill="none" stroke="${O}" stroke-width=".75" stroke-linecap="round"/></g>`;
+      `<ellipse cx="5" cy="2" rx="1.5" ry=".9" fill="#ffb0c0"/><path d="M7.4 1.6q.9 1 1.8 0" fill="none" stroke="${O}" stroke-width=".6" stroke-linecap="round"/></g>`;
   }
 
   const ART = {

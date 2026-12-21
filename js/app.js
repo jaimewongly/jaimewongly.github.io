@@ -102,6 +102,13 @@
   // ---------- drawing the board ----------
   const board = $("board");
   let layerLines, layerMarks, layerBeads, layerHalo, layerFx;
+  // outline weight for the board pieces, on screen: light like Double Bubble's pieces (about 1.55px on a phone 6x6),
+  // thinner on dense boards, never more than 1.7px (css/style.css reads --ol)
+  function setLine() {
+    const w = board.getBoundingClientRect().width, n = (G && G.n) || 6;
+    if (w) board.style.setProperty("--ol", Math.min(1.7, Math.max(1.1, (w / n) * 0.026)).toFixed(2) + "px");
+  }
+  if (window.ResizeObserver) new ResizeObserver(() => setLine()).observe(board);
   const cx = (i) => (i % G.n) * S + S / 2, cy = (i) => Math.floor(i / G.n) * S + S / 2;
 
   function buildBoard() {
@@ -113,6 +120,7 @@
     board.innerHTML = `<g>${grid}</g><g id="l-halo"></g><g id="l-lines"></g><g id="l-marks"></g><g id="l-beads"></g><g id="l-fx"></g><g id="l-blimp"></g>`;
     sailTok++;   // a new board stops any blimp that was sailing the old one
     layerHalo = $("l-halo"); layerLines = $("l-lines"); layerMarks = $("l-marks"); layerBeads = $("l-beads"); layerFx = $("l-fx");
+    setLine();
     board.setAttribute("aria-label", `${n} by ${n} puzzle board`);
   }
 
