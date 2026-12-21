@@ -54,7 +54,7 @@ SUBJECT = {
     "snowfall-stars":        (380, 168, 824, 612),    # 8x8 Medium mid-play, 4 of 8 Puffy stars, corner frost (2026-12-20 polish)
     "yarn-paws":             (522, 128, 1120, 720),    # 6x6 Medium Endless, fresh: kittens with the house eyes (2026-12-20)
     "teacup-cryptics":       (102, 118, 674, 610),   # puzzle 3 just started: clue bar + grid, three scattered letters, no whole answer (Rosie era)
-    "spider-solitaire":      (310, 176, 987, 432),   # Easy fresh deal on the warm meadow felt: A and two crowned J Suit Buddies in Lacey lilac, Garland backs (01cd22a); short, so Lacey's face clears the board
+    "spider-solitaire":      (698, 178, 1086, 406),   # the right four columns, close up: two crowned J Suit Buddies and the smiling A, Garland backs (Jaime: less empty background, 2026-12-21)
     "chess-pals":            (176, 140, 702, 664),    # warm-wood board, classic pieces (fbe135c), mid-game vs Daisy: the board only (Daisy peeks beside it)
     "parcel-post":           (517, 88, 1043, 613),    # 7x7 Medium mid-sheet, 7 of 12 parcels wrapped
     "tile-garden":           (538, 110, 1006, 650),   # values from the Tile Garden session (d5f7fdc); rebuilds the live tile (2026-12-20)
@@ -128,11 +128,11 @@ MASCOT = {"carrot-patch": "carrot-patch-bunny.png", "big-top-meadow": "big-top-m
 # each mascot's head: (top of the skull, under any hat or ears; the chin) as shares of the art's height, and the face's centre across;
 # round all-in-one characters (Lacey, the teapot, Rosie the pig, Pom) count their whole round body-head.
 # Every mascot is sized so its head is the same height on every tile, its head top at the same spot (Jaime, 2026-12-21)
-HEAD = {"big-top-meadow-bear.png": (0.27, 0.63, 0.45), "carrot-patch-bunny.png": (0.33, 0.65, 0.53), "chess-pals-daisy.png": (0.33, 0.66, 0.45),
+HEAD = {"big-top-meadow-bear.png": (0.20, 0.66, 0.45), "carrot-patch-bunny.png": (0.30, 0.67, 0.53), "chess-pals-daisy.png": (0.30, 0.67, 0.48),
         "cookie-rush-cubby.png": (0.19, 0.60, 0.42), "cozy-kitchen-pepper.png": (0.15, 0.57, 0.42), "flying-pig-racers-rosie.png": (0.10, 0.62, 0.56),
         "parcel-post-mabel.png": (0.24, 0.62, 0.46), "snowfall-stars-pom.png": (0.10, 0.52, 0.47), "sock-drawer-tumble.png": (0.07, 0.58, 0.40),
         "spider-solitaire-lacey.png": (0.08, 0.75, 0.50), "teacup-cryptics-rosie.png": (0.35, 0.90, 0.48), "tile-garden-hazel.png": (0.20, 0.66, 0.56),
-        "yarn-paws-mochi.png": (0.12, 0.60, 0.47)}
+        "yarn-paws-mochi.png": (0.125, 0.62, 0.47)}
 SCREEN_H = 0.86              # screen height as a share of the card height
 SCREEN_W = 0.90              # ...and the most width it may take
 HEAD_H = 0.28                # every peeking mascot's head height, as a share of the card height
