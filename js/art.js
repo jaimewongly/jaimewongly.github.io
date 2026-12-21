@@ -159,7 +159,7 @@
     const bump = (cx) => `M${cx - 22},74 C${cx - 22},58 ${cx - 12},48 ${cx},48 C${cx + 12},48 ${cx + 22},58 ${cx + 22},74 C${cx + 22},86 ${cx + 12},94 ${cx},94 C${cx - 12},94 ${cx - 22},86 ${cx - 22},74 Z`;
     const tail = 'M132,214 C150,222 176,226 196,214 C202,210 200,204 194,204 C176,206 156,202 138,194 Z';
     return {
-      fur: FUR, ears: [bump(64), bump(136)],
+      fur: FUR, chin: true, ears: [bump(64), bump(136)],
       extra: ['M86,56 C86,44 94,40 100,40 C106,40 114,44 114,56 Z', 'M150,96 C160,92 170,96 172,104 L160,108 Z', 'M50,96 C40,92 30,96 28,104 L40,108 Z'],
       tail: `<path d="${tail}" fill="${FUR}" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/><path d="M160,214 L166,206 M176,216 L182,209" stroke="${DARK}" stroke-width="4" stroke-linecap="round"/>`,
       belly: BELLY, bellyRx: 26, bellyRy: 26,
@@ -194,7 +194,7 @@
     mane += 'Z';
     const tail = 'M134,216 C160,224 178,214 182,194';
     return {
-      fur: FUR,
+      fur: FUR, chin: true,
       ears: [], // the ears sit on the mane, drawn in `behind`
       behind: `<g transform="translate(0,-${UP})"><path d="${mane}" fill="${MANE}" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/>` +
         `<path d="M46,66 C44,52 52,42 64,44 C74,46 78,56 74,66 Z M154,66 C156,52 148,42 136,44 C126,46 122,56 126,66 Z" fill="${FUR}" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/>` +
