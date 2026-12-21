@@ -13,13 +13,18 @@
     resultsScore: $("results-score"), resultsBest: $("results-best"),
     foundCount: $("found-count"), missedCount: $("missed-count"),
     resultsFound: $("results-found"), resultsMissed: $("results-missed"),
-    again: $("again"), toMenu: $("to-menu"),
+    again: $("again"), toMenu: $("to-menu"), same: $("same"),
+    daily: $("daily"), dailyNote: $("daily-note"), scoreItem: $("score-item"),
+    peek: $("peek"), peekLabel: $("peek-label"), boardBest: $("board-best"),
   };
   const currentWord = ui.current.querySelector(".current-word");
   const currentNote = ui.current.querySelector(".current-note");
   const trailLines = [...ui.trail.querySelectorAll("polyline")]; // ribbon + its shine
 
   const BEST_KEY = "wordgrid.best.v1";
+  const BOARDS_KEY = "sunnystacks.boards.v1";   // best score on each board you've played
+  const DAILY_KEY = "sunnystacks.daily.v1";     // what you found on each day's board
+  const COMBO_GAP = 4000;                       // words this close together make a combo
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const state = {
@@ -28,6 +33,8 @@
     path: [],          // tile indexes of the word being built
     typed: "",         // letters typed on the keyboard
     endsAt: 0, timerId: 0,
+    daily: false, prevBest: 0, beatBest: false,   // the board's own best, from earlier games on it
+    combo: 0, lastFound: -1e9,
   };
 
   // ---------- Scoring ----------
@@ -58,6 +65,39 @@
     readMenuChoice();
     const best = loadBest()[modeKey()];
     ui.menuBest.textContent = best ? `Personal best: ${best} points` : "";
+    const days = loadJSON(DAILY_KEY), today = days[dayKey(0) + "|" + state.size], yday = days[dayKey(-1) + "|" + state.size];
+    ui.dailyNote.textContent = today ? `Today's board: you found ${words(today.found)}`
+      : yday ? `Yesterday you found ${words(yday.found)}` : "";
+  }
+
+  // ---------- Each board's own best, and the daily board ----------
+  function loadJSON(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
+  function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
+  const words = (n) => `${n} ${n === 1 ? "word" : "words"}`;
+  function dayKey(offset) {
+    const d = new Date();
+    d.setDate(d.getDate() + offset);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+  // the same letters for everyone on the same day: a small seeded random number maker
+  function seeded(text) {
+    let h = 1779033703 ^ text.length;
+    for (let i = 0; i < text.length; i++) { h = Math.imul(h ^ text.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+    let a = h >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function boardKey() { return `${state.tiles.join("")}|${state.seconds || "relaxed"}`; }
+  // keep only the newest entries so the saved list never grows without end
+  function remember(key, all, k, value, keep) {
+    delete all[k]; all[k] = value;
+    const ks = Object.keys(all);
+    for (let i = 0; i < ks.length - keep; i++) delete all[ks[i]];
+    saveJSON(key, all);
   }
 
   // ---------- Screens ----------
@@ -140,7 +180,7 @@
     if (shown || !currentNote.textContent) currentWord.textContent = shown;
   }
 
-  function note(kind, text, word) {
+  function note(kind, text, word, ms) {
     clearTimeout(noteTimer);
     ui.current.className = "current " + kind;
     currentWord.textContent = word || "";
@@ -154,7 +194,7 @@
       ui.current.className = "current";
       currentWord.textContent = "";
       currentNote.textContent = "";
-    }, 1400);
+    }, ms || 1400);
   }
 
   function flash(indexes, cls) {
@@ -192,8 +232,14 @@
     ui.count.textContent = state.found.size;
     const li = addFoundItem(ui.found, word, pts, rare, true);
     if (!reducedMotion.matches) li.classList.add("new");
+    // words found close together climb in pitch, like a combo
+    const now = performance.now();
+    state.combo = now - state.lastFound <= COMBO_GAP ? state.combo + 1 : 0;
+    state.lastFound = now;
     celebrate(path, word.length);
-    Sound.found(word.length, rare);
+    flyUp(path, pts, word.length, state.combo);
+    Sound.found(word.length, rare, state.combo);
+    if (state.prevBest > 0 && !state.beatBest && state.score > state.prevBest) newBestMoment();
     const praise = PRAISE[Math.min(word.length, 8)] || "";
     note(rare ? "good rare" : "good", `${rare ? "rare " : praise}+${pts}`, word);
     if (rare) currentNote.insertAdjacentHTML("afterbegin", HOUSE_ICONS.svg("gem") + " ");
@@ -205,6 +251,15 @@
   // found a word: the tiles hop one after another; long words get a sunbeam
   function celebrate(path, length) {
     if (reducedMotion.matches) return;
+    const big = Math.min(Math.max(length - 4, 0), 4);        // 0 for 3-4 letters, up to 4 for 8+
+    ui.board.style.setProperty("--hop", -(14 + big * 5) + "%");
+    ui.board.style.setProperty("--pop", 1 + big * 0.03);
+    if (length >= 5) {
+      const g = geometry || measure();
+      path.forEach((i, k) => {
+        for (let n = 0; n < (length >= 7 ? 2 : 1); n++) sparkle(ui.board, g.centres[i].x, g.centres[i].y, g.tileW * (0.38 + big * 0.05), k * 45 + n * 120, g.tileW);
+      });
+    }
     path.forEach((i, k) => {
       const el = tileEls[i];
       el.classList.remove("pop");
@@ -222,6 +277,137 @@
       void ui.board.offsetWidth;
       ui.board.classList.add("sunbeam");
       setTimeout(() => ui.board.classList.remove("sunbeam"), 900);
+    }
+  }
+
+  // the points fly from the word up into the score; longer words send bigger numbers
+  function flyUp(path, pts, length, combo) {
+    if (reducedMotion.matches) return;
+    const g = geometry || measure(), c = g.centres[path[path.length - 1]];
+    const el = document.createElement("span");
+    el.className = "fly" + (length >= 6 ? " fly-big" : "");
+    el.textContent = "+" + pts;
+    if (combo >= 1) { const s = document.createElement("small"); s.textContent = `${combo + 1} in a row`; el.appendChild(s); }
+    el.style.fontSize = (1.5 + Math.min(Math.max(length - 4, 0), 4) * 0.35) + "rem";
+    el.style.left = c.x + "px"; el.style.top = c.y + "px";
+    ui.board.appendChild(el);
+    const b = ui.board.getBoundingClientRect(), s = ui.score.getBoundingClientRect();
+    const tx = s.left + s.width / 2 - b.left - c.x, ty = s.top + s.height / 2 - b.top - c.y;
+    const at = "translate(-50%, -50%)";
+    el.animate([
+      { transform: `${at} scale(0.3)`, opacity: 0 },
+      { transform: `${at} translateY(-60%) scale(1.15)`, opacity: 1, offset: 0.2 },
+      { transform: `${at} translateY(-80%) scale(1)`, opacity: 1, offset: 0.55 },
+      { transform: `${at} translate(${tx}px, ${ty}px) scale(0.45)`, opacity: 0.2 },
+    ], { duration: 950, easing: "cubic-bezier(.4,0,.6,1)" }).onfinish = () => {
+      el.remove();
+      ui.score.classList.remove("bump"); void ui.score.offsetWidth; ui.score.classList.add("bump");
+    };
+  }
+
+  // a little drawn four-point sparkle that twinkles and drifts
+  const SPARK = '<svg viewBox="-10 -10 20 20"><path d="M0-9.5C.9-2.6 2.6-.9 9.5 0 2.6.9.9 2.6 0 9.5-.9 2.6-2.6.9-9.5 0-2.6-.9-.9-2.6 0-9.5Z" fill="#fff8d2" stroke="#e0a23a" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+  function sparkle(boardEl, x, y, size, delay, spread) {
+    if (reducedMotion.matches) return;
+    const s = document.createElement("span");
+    s.className = "spark";
+    s.innerHTML = SPARK;
+    const a = Math.random() * Math.PI * 2, r = (spread || size * 2) * (0.25 + Math.random() * 0.3);
+    s.style.cssText = `left:${x}px;top:${y}px;width:${size}px;height:${size}px;--dx:${Math.cos(a) * r}px;--dy:${Math.sin(a) * r}px;animation-delay:${delay || 0}ms`;
+    boardEl.appendChild(s);
+    setTimeout(() => s.remove(), 900 + (delay || 0));
+  }
+
+  // ---------- Tracing a word on a board, tile by tile, with a golden trail ----------
+  function goldTrail(boardEl) {
+    let svg = boardEl.querySelector(".gold-trail");
+    if (!svg) {
+      svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "trail gold-trail");
+      svg.setAttribute("aria-hidden", "true");
+      svg.innerHTML = '<polyline class="ribbon" points=""/><polyline class="ribbon-shine" points=""/>';
+      boardEl.appendChild(svg);
+    }
+    return svg;
+  }
+  function clearTrace(boardEl) {
+    boardEl._trace = (boardEl._trace || 0) + 1;
+    for (const t of boardEl.querySelectorAll(".tile.lit")) t.classList.remove("lit");
+    for (const l of goldTrail(boardEl).querySelectorAll("polyline")) l.setAttribute("points", "");
+  }
+  // resolves true when the whole word is drawn, false if another trace took over
+  function trace(boardEl, path, stepMs, onStep) {
+    clearTrace(boardEl);
+    const my = boardEl._trace;
+    const tiles = [...boardEl.querySelectorAll(".tile")];
+    const b = boardEl.getBoundingClientRect();
+    const pts = tiles.map((el) => { const r = el.getBoundingClientRect(); return { x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2 }; });
+    const w = tiles[0].getBoundingClientRect().width;
+    const lines = [...goldTrail(boardEl).querySelectorAll("polyline")];
+    lines[0].style.strokeWidth = w * 0.2 + "px";
+    lines[1].style.strokeWidth = w * 0.07 + "px";
+    const step = reducedMotion.matches ? 0 : stepMs;
+    return new Promise((resolve) => {
+      let k = 0;
+      (function next() {
+        if (boardEl._trace !== my) return resolve(false);
+        const upto = step ? k + 1 : path.length;
+        for (; k < upto; k++) {
+          tiles[path[k]].classList.add("lit");
+          sparkle(boardEl, pts[path[k]].x, pts[path[k]].y, w * 0.36, 0, w);
+          if (onStep) onStep(k + 1);
+        }
+        const line = path.slice(0, k).map((i) => `${pts[i].x},${pts[i].y}`).join(" ");
+        for (const l of lines) l.setAttribute("points", line);
+        if (k >= path.length) return resolve(true);
+        setTimeout(next, step);
+      })();
+    });
+  }
+
+  // time's up: the board stays a moment and the longest word you missed spells itself out
+  function bestMissedMoment(word) {
+    const path = Board.findPath(state.tiles, state.size, word);
+    if (!path) return Promise.resolve();
+    ui.game.classList.add("reveal");
+    clearTimeout(noteTimer);
+    ui.current.className = "current missed";
+    currentNote.textContent = "Best word you missed";
+    currentWord.textContent = "";
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        document.removeEventListener("click", finish, true);
+        document.removeEventListener("keydown", finish, true);
+        ui.game.classList.remove("reveal");
+        resolve();
+      };
+      // a tap or key skips ahead to the card
+      setTimeout(() => {
+        document.addEventListener("click", finish, true);
+        document.addEventListener("keydown", finish, true);
+      }, 250);
+      trace(ui.board, path, 240, (n) => {
+        currentWord.textContent = word.slice(0, n);
+        Sound.tok(n);
+      }).then((whole) => {
+        if (!whole) return;
+        Sound.twinkle();
+        setTimeout(finish, 1700);
+      });
+    });
+  }
+
+  // you just beat your own best on this board
+  function newBestMoment() {
+    state.beatBest = true;
+    ui.scoreItem.classList.add("best-now");
+    setTimeout(() => Sound.best(), 380);
+    if (!reducedMotion.matches) {
+      const b = ui.board.getBoundingClientRect(), s = ui.score.getBoundingClientRect();
+      for (let n = 0; n < 5; n++) sparkle(ui.board, s.left + s.width / 2 - b.left, s.top + s.height / 2 - b.top, 18, n * 70, 60);
     }
   }
 
@@ -372,13 +558,24 @@
   }
 
   // ---------- Game flow ----------
-  function startGame() {
-    readMenuChoice();
-    const { tiles, words } = Board.newBoard(state.size, Dictionary);
+  // mode: "new" (a fresh board), "daily" (today's board, the same for everyone) or "same" (this board again)
+  function startGame(mode) {
+    let tiles, solutions;
+    if (mode === "same" && state.tiles.length) {
+      ({ tiles, solutions } = state);
+    } else {
+      readMenuChoice();
+      state.daily = mode === "daily";
+      const rng = state.daily ? seeded(`sunny-stacks|${dayKey(0)}|${state.size}`) : undefined;
+      ({ tiles, words: solutions } = Board.newBoard(state.size, Dictionary, rng));
+    }
     Object.assign(state, {
-      tiles, solutions: words, found: new Map(), score: 0, path: [], typed: "", running: true,
-      tickedAt: 0,
+      tiles, solutions, found: new Map(), score: 0, path: [], typed: "", running: true,
+      tickedAt: 0, combo: 0, lastFound: -1e9, beatBest: false,
     });
+    state.prevBest = loadJSON(BOARDS_KEY)[boardKey()] || 0;
+    ui.scoreItem.classList.remove("best-now");
+    ui.finish.disabled = false;
     ui.score.textContent = "0";
     ui.count.textContent = "0";
     ui.found.innerHTML = "";
@@ -398,15 +595,45 @@
       ui.timer.innerHTML = HOUSE_ICONS.svg("endless");
       ui.timer.classList.remove("low");
     }
+    // a friendly word to start: the score to beat on this board, or how yesterday's daily went
+    const yday = loadJSON(DAILY_KEY)[dayKey(-1) + "|" + state.size];
+    const intro = state.prevBest ? `Your best on this board: ${state.prevBest} points`
+      : state.daily ? (yday ? `Yesterday you found ${words(yday.found)}` : "Today's board") : "";
+    if (intro) note("info", intro, "", 3200);
   }
 
-  function endGame(timeUp) {
+  async function endGame(timeUp) {
     if (!state.running) return;
     state.running = false;
     clearInterval(state.timerId);
     drag.id = null;
     state.path = [];
+    state.typed = "";
     drawPath();
+    ui.finish.disabled = true;
+
+    const byLength = (a, b) => b.length - a.length || a.localeCompare(b);
+    const missed = [...state.solutions].filter((w) => !state.found.has(w)).sort(byLength);
+    if (missed.length) await bestMissedMoment(missed[0]);
+    showResults(timeUp, missed, byLength);
+  }
+
+  function showResults(timeUp, missed, byLength) {
+    // this board's own best, and today's daily
+    const boards = loadJSON(BOARDS_KEY), bk = boardKey(), prev = state.prevBest;
+    if (state.score > (boards[bk] || 0)) remember(BOARDS_KEY, boards, bk, state.score, 80);
+    const beat = prev > 0 && state.score > prev;
+    const bits = [];
+    if (prev > 0) bits.push(beat ? "New best on this board!" : `Your best on this board: ${prev} points`);
+    if (state.daily) {
+      const days = loadJSON(DAILY_KEY), dk = dayKey(0) + "|" + state.size, t = days[dk] || { found: 0, score: 0 };
+      remember(DAILY_KEY, days, dk, { found: Math.max(t.found, state.found.size), score: Math.max(t.score, state.score) }, 30);
+      const yday = days[dayKey(-1) + "|" + state.size];
+      bits.push(yday ? `Yesterday you found ${words(yday.found)}` : "Today's board");
+    }
+    ui.boardBest.textContent = bits.join(" · ");
+    ui.boardBest.className = "best board-best" + (beat ? " new" : "");
+    ui.boardBest.hidden = !bits.length;
 
     const all = loadBest();
     const key = modeKey();
@@ -418,7 +645,6 @@
     ui.resultsBest.className = "best" + (isBest ? " new" : "");
     ui.resultsBest.textContent = isBest ? "New personal best!" : `Personal best: ${all[key] || 0} points`;
 
-    const byLength = (a, b) => b.length - a.length || a.localeCompare(b);
     const stampDate = new Date().toLocaleDateString("en-GB",
       { day: "2-digit", month: "short", year: "2-digit" }).toUpperCase();
 
@@ -447,7 +673,6 @@
     const commonFound = foundWords.filter((w) => !state.found.get(w).rare).length;
     ui.foundCount.textContent = `(${state.found.size})`;
 
-    const missed = [...state.solutions].filter((w) => !state.found.has(w)).sort(byLength);
     // highlight the longest missed words: the longest two lengths (5+ letters),
     // or just the longest length if that would be more than 10 words
     const longest = missed.length ? missed[0].length : 0;
@@ -456,7 +681,13 @@
     ui.resultsMissed.innerHTML = "";
     for (const w of missed) {
       const li = document.createElement("li");
-      li.textContent = w;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "shelf-word";
+      btn.textContent = w;
+      btn.setAttribute("aria-pressed", "false");
+      btn.addEventListener("click", () => showOnPeek(w, btn, true));
+      li.appendChild(btn);
       if (w.length >= cutoff) li.classList.add("longest");
       ui.resultsMissed.appendChild(li);
     }
@@ -469,16 +700,49 @@
     const stamp = $("slip-stamp");
     stamp.innerHTML = "";
     const small = document.createElement("small");
-    small.textContent = isBest ? "New best!" : stampDate;
+    small.textContent = isBest || beat ? "New best!" : stampDate;
     stamp.append(small, `${state.score} pts`);
     show(ui.results);
     Sound.stamp();
+    if (beat) setTimeout(() => Sound.best(), 900);
     window.scrollTo(0, 0);
+
+    // the board you played, beside the card: the best missed word is already lit on it
+    ui.peek.style.setProperty("--size", state.size);
+    for (const t of ui.peek.querySelectorAll(".tile, .spark")) t.remove();
+    const trailEl = goldTrail(ui.peek);
+    for (const el of tileEls) {
+      const c = el.cloneNode(true);
+      c.className = "tile";
+      c.removeAttribute("style");
+      c.style.setProperty("--gx", el.style.getPropertyValue("--gx"));
+      c.style.setProperty("--gy", el.style.getPropertyValue("--gy"));
+      ui.peek.insertBefore(c, trailEl);
+    }
+    clearTrace(ui.peek);
+    const first = ui.resultsMissed.querySelector(".shelf-word");
+    if (first) showOnPeek(missed[0], first, false);
+    else ui.peekLabel.textContent = "You found every word!";
+  }
+
+  // tap a missed word on the card to see where it was hiding
+  function showOnPeek(word, btn, withSound) {
+    const path = Board.findPath(state.tiles, state.size, word);
+    for (const b of ui.resultsMissed.querySelectorAll(".shelf-word")) b.setAttribute("aria-pressed", String(b === btn));
+    ui.peekLabel.innerHTML = "";
+    const small = document.createElement("small");
+    small.textContent = btn === ui.resultsMissed.querySelector(".shelf-word") ? "Best word you missed" : "Still on the shelf";
+    const big = document.createElement("b");
+    big.textContent = word;
+    ui.peekLabel.append(small, big);
+    if (path) trace(ui.peek, path, withSound ? 110 : 0, withSound ? (n) => Sound.tok(n) : null);
   }
 
   ui.finish.addEventListener("click", () => endGame(false));
-  ui.play.addEventListener("click", startGame);
-  ui.again.addEventListener("click", startGame);
+  ui.play.addEventListener("click", () => startGame("new"));
+  ui.daily.addEventListener("click", () => startGame("daily"));
+  ui.again.addEventListener("click", () => startGame("new"));
+  ui.same.addEventListener("click", () => startGame("same"));
   ui.toMenu.addEventListener("click", () => { showMenuBest(); show(ui.menu); });
   for (const input of document.querySelectorAll(".choice input")) {
     input.addEventListener("change", showMenuBest);
@@ -533,6 +797,7 @@
   showMenuBest();
   Dictionary.load().then(() => {
     ui.play.disabled = false;
+    ui.daily.disabled = false;
     ui.play.textContent = "Play";
   }).catch((err) => {
     console.error(err);
@@ -540,7 +805,7 @@
   });
 
   // for tests in the browser console
-  window.__wordgrid = { state, submit, endGame };
+  window.__wordgrid = { state, submit, endGame, startGame, trace, ui };
 })();
 // the house soft tap for buttons that make no sound of their own (house-kit.js)
 if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => Sound.tap());

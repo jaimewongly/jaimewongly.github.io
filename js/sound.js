@@ -233,7 +233,11 @@
   const { N, INST } = LAB;
   // plays a Sound Lab recipe through the master volume; LEVEL matches each one to the loudness of
   // the sound it replaced (loudest 100 ms, ear-weighted, measured through this game's output chain)
-  const LEVEL = { thud: 2.265, found: 1.66, big: 1.531, rare: 1, tick: 0.4955, stamp: 1.023, tap: 1.7 };
+  const LEVEL = { thud: 2.265, found: 1.66, big: 1.531, rare: 1, tick: 0.4955, stamp: 1.023, tap: 1.7, twinkle: 0.9, best: 1.1 };
+  // combos: each quick word after the last climbs a step up a gentle five-note scale, then holds;
+  // the higher bells are turned down a touch so a long combo is no louder than one word
+  const COMBO = [0, 2, 4, 7, 9, 12];
+  const climb = (combo) => COMBO[Math.min(combo || 0, COMBO.length - 1)];
   function lab(fn, level, at) {
     if (audioStale || ctx.state !== "running") hintTap();
     LAB.play(ctx, master, fn, level, at);
@@ -262,13 +266,28 @@
 
     // a found word: the front-desk bell; a music-box flourish for 6+ letters; plus a gem twinkle
     // on top for a rare word (Jaime's Sound Lab picks: Library Desk Bell, Music-Box Run, Gem Twinkle)
-    found(length, rare) {
+    found(length, rare, combo) {
       if (!ready()) return;
+      const semis = climb(combo), up = Math.pow(2, semis / 12), soft = 1 / (1 + semis * 0.035);
       if (length >= 6) lab((v) => [N.G5, N.C6, N.E6, N.G6, N.C7].forEach((f, i) =>
-        v.bell({ at: i * 0.08, f, vol: 0.09, parts: INST.musicBox, wet: 0.35 })), LEVEL.big);
-      else lab((v) => deskBell(v, 0), LEVEL.found);
+        v.bell({ at: i * 0.08, f: f * up, vol: 0.09, parts: INST.musicBox, wet: 0.35 })), LEVEL.big * soft);
+      else lab((v) => deskBell(v, 0, N.E6 * up), LEVEL.found * soft);
       if (rare) lab((v) => [N.E7, N.B6, N.G7].forEach((f, i) =>
         v.bell({ at: 0.14 + i * 0.07, f, vol: 0.04, parts: INST.triangle, len: 0.5, wet: 0.5 })), LEVEL.rare);
+    },
+
+    // the best missed word has finished spelling itself: a soft high twinkle
+    twinkle() {
+      if (!ready()) return;
+      lab((v) => [N.B6, N.E7, N.Gb7].forEach((f, i) =>
+        v.bell({ at: i * 0.09, f, vol: 0.035, parts: INST.triangle, len: 0.6, wet: 0.5 })), LEVEL.twinkle);
+    },
+
+    // you beat your own best on this board: a little music-box "ta-da", gentle, not a fanfare
+    best() {
+      if (!ready()) return;
+      lab((v) => [N.C6, N.E6, N.G6, N.E6, N.C7].forEach((f, i) =>
+        v.bell({ at: [0, 0.1, 0.2, 0.34, 0.34][i], f, vol: i === 3 ? 0.03 : 0.06, parts: INST.musicBox, wet: 0.4 })), LEVEL.best);
     },
 
     // a round little "boop" going down for "not a word" or "already found" (house sound: Soft Boop)

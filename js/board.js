@@ -104,10 +104,10 @@
     return tiles.every((t, i) => t !== "q" || nb[i].some((j) => tiles[j] === "u"));
   }
 
-  function newBoard(size, dict) {
+  function newBoard(size, dict, rng) {
     let best = null;
     for (let tries = 0; tries < 300; tries++) {
-      const tiles = roll(size);
+      const tiles = roll(size, rng || Math.random);
       if (!qHasU(tiles, size)) continue;
       const words = solve(tiles, size, dict);
       let long = false;
