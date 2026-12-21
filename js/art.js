@@ -195,6 +195,37 @@ window.Art = (() => {
   const shine = (d) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".75"/>`;
   function buddyHat(rank, col, set, suit) {
     const band = (y0 = -1, h = 5) => `<path d="M-17,${y0 + h} L-17,${y0} C-6,${y0 - 2.6} 6,${y0 - 2.6} 17,${y0} L17,${y0 + h} C6,${y0 + h - 2.6} -6,${y0 + h - 2.6} -17,${y0 + h} Z" fill="${GOLD}" ${ln(SW2)}/>`;
+    // round 9 mocks (2026-12-20): headwear that floats just above the suit, no pearls; the accent is the other suit colour
+    // (lilac on the red suits, rose on the lilac ones) so nothing is red on red
+    if (set === 'd' || set === 'e' || set === 'f') {
+      const red = suit === 'hearts' || suit === 'diamonds', acc = red ? '#8f8bbb' : '#f27f98', soft = red ? '#d9d6f0' : '#ffd3dc';
+      const capBand = `<path d="M-18,3 C-8,-1 9,-1 19,2 L18.6,6 C9,2.6 -8,2.6 -17.6,7 Z" fill="${GOLD}" ${ln(1.3)}/>`;
+      const cap = (fill) => `<path d="M-18,3 C-21,-8 -8,-15 3,-14 C14,-13 22,-6 19,2 C9,-1 -8,-1 -18,3 Z" fill="${fill}" ${ln()}/>` + shine('M-11,-8 C-6,-11 0,-12 5,-11.4');
+      const flower = (x, y, r, c) => `<g transform="translate(${x} ${y})">${[0, 90, 180, 270].map((t) => `<ellipse cx="0" cy="${-r * 0.55}" rx="${r * 0.45}" ry="${r * 0.6}" fill="${CREAM}" ${ln(1)} transform="rotate(${t + 45})"/>`).join('')}<circle r="${r * 0.32}" fill="${c}" ${ln(0.9)}/></g>`;
+      if (set === 'd') {   // Storybook: the knave's feathered cap, a pointed tiara, a tall crown with the suit on top
+        if (rank === 11) return `<g transform="rotate(-9)"><path d="M11,-8 C14,-19 23,-25 31,-23 C29,-15 22,-9 14,-4 Z" fill="${CREAM}" ${ln(1.3)}/><path d="M13,-6 C18,-14 23,-19 29,-21.5" fill="none" stroke="${O}" stroke-width="1.2" stroke-linecap="round"/>` + cap(soft) + capBand + `</g>`;
+        if (rank === 12) return `<path d="M-15,4 C-15,-1 -13,-4 -11,-7 C-9,-3 -6,-2 -4,-4 C-3,-9 -1,-13 0,-15 C1,-13 3,-9 4,-4 C6,-2 9,-3 11,-7 C13,-4 15,-1 15,4 C5,1 -5,1 -15,4 Z" fill="${GOLD}" ${ln(1.4)}/>` +
+          pip(suit, 0, -3.4, 6.6, acc, 1) + shine('M-11,-1.4 C-10,-3 -9.4,-4 -9.4,-4');
+        return `<path d="M-17,5 L-18,-11 L-11,-4 L-6,-13 L0,-6 L6,-13 L11,-4 L18,-11 L17,5 C6,2 -6,2 -17,5 Z" fill="${GOLD}" ${ln()}/>` +
+          `<path d="M-17,5 L-17,0 C-6,-2.6 6,-2.6 17,0 L17,5 C6,2.4 -6,2.4 -17,5 Z" fill="${GOLD2}" ${ln(1.2)}/>` +
+          [-9, 0, 9].map((x) => `<path d="M${x},${-0.6} l2,2 l-2,2 l-2,-2 Z" fill="${acc}" ${ln(0.8)}/>`).join('') + pip(suit, 0, -10, 7, acc, 1) + shine('M-14.5,-4 L-15.2,-8');
+      }
+      if (set === 'e') {   // Garden: a leafy cap, a crown of four-petal flowers (like the card back), a soft gold crown with a flower
+        const leaf = (x, y, r) => `<path d="M0,0 C3,-5 9,-6 12,-3 C9,1 4,2 0,0 Z" fill="#9fd0ad" ${ln(1)} transform="translate(${x} ${y}) rotate(${r})"/>`;
+        if (rank === 11) return `<g transform="rotate(-9)">` + leaf(12, -9, -50) + leaf(12, -9, -95) + cap('#fff4e6') + capBand + `</g>`;
+        if (rank === 12) return leaf(-13, -1, -160) + leaf(13, -1, -20) + `<path d="M-15,3 C-6,-1 6,-1 15,3" fill="none" stroke="#7fbb92" stroke-width="2.6" stroke-linecap="round"/>` +
+          [[-11, -2, 8], [0, -6, 10], [11, -2, 8]].map(([x, y, r]) => flower(x, y, r, acc)).join('');
+        return `<path d="M-17,5 L-17,-6 C-14,-12 -10,-12 -8.5,-6 C-6,-14 -2,-15 0,-15 C2,-15 6,-14 8.5,-6 C10,-12 14,-12 17,-6 L17,5 C6,2 -6,2 -17,5 Z" fill="${GOLD}" ${ln()}/>` +
+          flower(0, -3, 11, acc) + shine('M-14.5,-3 L-14.8,-6.5');
+      }
+      // set f, Velvet: soft velvet caps under gold rims, like a real deck's royals
+      const velvet = (h) => `<path d="M-13,0 C-13,${-h} 13,${-h} 13,0 Z" fill="${acc}" ${ln()}/>` + shine(`M-8,${(-h * 0.55).toFixed(1)} C-6,${(-h * 0.75).toFixed(1)} -3,${(-h * 0.82).toFixed(1)} 0,${(-h * 0.84).toFixed(1)}`);
+      if (rank === 11) return `<g transform="rotate(-9)">` + cap(acc) + capBand + `<path d="M-2.4,-1 l2.4,-3 l2.4,3 l-2.4,3 Z" fill="${CREAM}" ${ln(0.9)} transform="translate(-8 2.2)"/></g>`;
+      if (rank === 12) return velvet(16) + `<path d="M-15,5 L-15,-3 L-9,1 L-4.5,-7 L0,0 L4.5,-7 L9,1 L15,-3 L15,5 C5,2 -5,2 -15,5 Z" fill="${GOLD}" ${ln(1.4)}/>` + pip('hearts', 0, 2.2, 4.6, acc, 0.9);
+      return velvet(21) + `<path d="M-17,6 L-17,-6 L-10,-1 L-5,-10 L0,-3 L5,-10 L10,-1 L17,-6 L17,6 C6,3 -6,3 -17,6 Z" fill="${GOLD}" ${ln()}/>` +
+        `<path d="M0,-15 V-26 M-4.4,-22 H4.4" stroke="${O}" stroke-width="4.6" stroke-linecap="round"/><path d="M0,-15 V-26 M-4.4,-22 H4.4" stroke="${GOLD}" stroke-width="2.2" stroke-linecap="round"/>` +
+        [-9, 0, 9].map((x) => `<path d="M${x},${1} l2,2 l-2,2 l-2,-2 Z" fill="${acc}" ${ln(0.8)}/>`).join('');
+    }
     if (set === 'a') {
       if (rank === 11) return `<g transform="rotate(-10)"><path d="M-21,3 C-27,-5 -16,-15 1,-15 C18,-15 28,-7 21,2 C10,-1 -10,-1 -21,3 Z" fill="${col}" ${ln()}/>` +
         `<path d="M1,-15 C1,-19 3,-21 6.5,-20.5" fill="none" stroke="${O}" stroke-width="2.8" stroke-linecap="round"/>` + shine('M-13,-9 C-7,-12 0,-12.8 7,-11.6') + `</g>`;
@@ -234,9 +265,11 @@ window.Art = (() => {
     const T = (!deck.four && deck.tune) || {}, jewel = colour === '#4a4370' || (T.colours && colour === T.colours.spades) ? (T.jewel || '#ff9fb4') : colour;
     let hatSvg = deck.hats ? buddyHat(card.rank, jewel, deck.hats, card.suit) : card.rank === 11 ? buddyHat(11, jewel, 'c', card.suit) : hat(card.rank, jewel, 0);
     if (T.gold) hatSvg = hatSvg.split(GOLD).join(T.gold).split(GOLD2).join(T.gold2 || T.gold);
+    const fl = deck.hats && 'def'.includes(deck.hats) ? { spades: 6, hearts: 11, clubs: 9, diamonds: 7 }[card.suit] : 0;   // round 9: the new headwear floats a little above the suit
+    const spark = (x, y, r) => `<path d="M${x},${y - r} Q${x + r * .2},${y - r * .2} ${x + r},${y} Q${x + r * .2},${y + r * .2} ${x},${y + r} Q${x - r * .2},${y + r * .2} ${x - r},${y} Q${x - r * .2},${y - r * .2} ${x},${y - r} Z" fill="#fff" stroke="${O}" stroke-width="0.9" stroke-linejoin="round"/>`;
     return `<ellipse cx="50" cy="88" rx="44" ry="48" fill="${tint}"/>${ring}` +
       pip(card.suit, 50, 92, 50, colour, 2.2, true) +
-      `<g transform="translate(50 ${capY}) scale(1.25)">${hatSvg}</g>`;
+      `<g transform="translate(50 ${capY - fl}) scale(1.25)">${hatSvg}</g>` + (fl ? spark(24, capY - fl + 2, 3.2) + spark(77, capY - fl + 6, 2.4) : '');
   }
   // round 1: suit-tinted arch frame with the character inside (Jack, Queen or King)
   function courtArch(card, deck, colour, tint) {
@@ -551,6 +584,41 @@ window.Art = (() => {
         leafPair(36, 1, CL) + leafPair(104, -1, CL));
     },
   });
+  /* round 9 mocks (2026-12-20): more Four petals backs, greens and cream with Lacey's lilac instead of the old navy */
+  const LL = '#8f8bbb';
+  const bigPetal = (cx, cy, k, centre) => `<g transform="translate(${cx} ${cy}) scale(${k})">` +
+    [45, 135, 225, 315].map((a) => `<ellipse cx="0" cy="-19" rx="3.2" ry="5.6" fill="${CM}" transform="rotate(${a})"/>`).join('') +
+    [0, 90, 180, 270].map((a) => `<ellipse cx="0" cy="-13" rx="11" ry="14" fill="${CL}" transform="rotate(${a})"/>`).join('') + `<circle r="10" fill="${CM}"/>` +
+    [0, 90, 180, 270].map((a) => `<ellipse cx="0" cy="-4.6" rx="2.4" ry="3.8" fill="${centre}" transform="rotate(${a})"/>`).join('') + `<circle r="2" fill="${CL}"/></g>`;
+  const tinyPetal = (x, y, r, c, p = CL) => `<g transform="translate(${x} ${y})">${[0, 90, 180, 270].map((a) => `<ellipse cx="0" cy="${-r * .55}" rx="${r * .42}" ry="${r * .58}" fill="${p}" transform="rotate(${a})"/>`).join('')}<circle r="${r * .28}" fill="${c}"/></g>`;
+  Object.assign(BACKS, {
+    // 1: today's Four petals, the navy heart of the flower turned to Lacey's lilac
+    petalLilac: () => ground('#7fbb92') + clipIn(
+      [[50, 9], [50, 131], [9, 70], [91, 70]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="${CL}"/>`).join('') +
+      `<path d="${arch(16, 17, 84, 123, 20)}" fill="none" stroke="${CL}" stroke-width="1.8"/>` + bigPetal(50, 70, 1, LL) + leafPair(36, 1, CL) + leafPair(104, -1, CL)),
+    // 2: a meadow of little four-petal flowers, the big one in a cream ring
+    petalField: () => { let f = ''; for (let r = 0; r < 9; r++) for (let c = 0; c < 6; c++) f += tinyPetal(12 + c * 16 + (r % 2 ? 8 : 0), 12 + r * 15.5, 6, r % 3 ? CM : LL, '#a9d9b8');
+      return ground('#7fbb92') + clipIn(f + `<circle cx="50" cy="70" r="27" fill="#7fbb92"/><circle cx="50" cy="70" r="27" fill="none" stroke="${CL}" stroke-width="2"/><circle cx="50" cy="70" r="23" fill="none" stroke="${CL}" stroke-width="1" stroke-dasharray="2 2"/>` + bigPetal(50, 70, 0.88, LL)); },
+    // 3: a garland: an oval ring of leaves with little lilac-hearted flowers around the big flower
+    petalGarland: () => { let w = '';
+      for (let k = 0; k < 22; k++) { const a = k / 22 * Math.PI * 2, x = 50 + Math.cos(a) * 31, y = 70 + Math.sin(a) * 45, d = a * 180 / Math.PI;
+        w += `<ellipse cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" rx="2.4" ry="5.4" fill="${CM}" transform="rotate(${(d + 30).toFixed(1)} ${x.toFixed(2)} ${y.toFixed(2)})"/>`; }
+      for (let k = 0; k < 6; k++) { const a = (k / 6 + 1 / 12) * Math.PI * 2; w += tinyPetal(50 + Math.cos(a) * 31, 70 + Math.sin(a) * 45, 8, LL); }
+      return ground('#7fbb92') + clipIn([[11, 11], [89, 11], [11, 129], [89, 129]].map(([x, y]) => tinyPetal(x, y, 8, LL)).join('') + w + bigPetal(50, 70, 0.95, LL)); },
+    // 4: quilted: a soft diamond lattice with a tiny flower at every crossing
+    petalQuilt: () => { let l = '', f = '';
+      for (let k = -8; k < 10; k++) l += `M${k * 16},0 L${k * 16 + 140},140 M${k * 16 + 140},0 L${k * 16},140 `;
+      for (let r = 0; r < 10; r++) for (let c = -1; c < 8; c++) { const x = c * 16 + (r % 2 ? 8 : 0) + 2, y = r * 8 * 2 - 6; if (Math.hypot(x - 50, (y - 70) * .75) > 28) f += tinyPetal(x, y, 5.4, LL); }
+      return ground('#86c39b') + clipIn(`<path d="${l}" stroke="#a9d9b8" stroke-width="1.4"/>` + f + `<circle cx="50" cy="70" r="25" fill="${CL}" opacity=".35"/>` + bigPetal(50, 70, 0.9, LL)); },
+    // 5: a cream panel in the middle, the flower turned green on cream, so the card shows on any felt
+    petalPanel: () => ground('#7fbb92') + clipIn(
+      [[50, 11], [50, 129]].map(([x, y]) => tinyPetal(x, y, 7, LL)).join('') +
+      `<path d="${arch(17, 19, 83, 121, 20)}" fill="${CL}"/><path d="${arch(21, 23, 79, 117, 17)}" fill="none" stroke="${CM}" stroke-width="1.2" stroke-dasharray="2.2 2"/>` +
+      `<g transform="translate(50 70)">${[45, 135, 225, 315].map((a) => `<ellipse cx="0" cy="-19" rx="3.2" ry="5.6" fill="#cfe9d6" transform="rotate(${a})"/>`).join('')}` +
+      [0, 90, 180, 270].map((a) => `<ellipse cx="0" cy="-13" rx="11" ry="14" fill="#7fbb92" transform="rotate(${a})"/>`).join('') + `<circle r="10" fill="${CL}"/>` +
+      [0, 90, 180, 270].map((a) => `<ellipse cx="0" cy="-4.6" rx="2.4" ry="3.8" fill="${LL}" transform="rotate(${a})"/>`).join('') + `<circle r="2" fill="${CL}"/></g>` +
+      leafPair(37, 1, '#a6d6b5') + leafPair(103, -1, '#a6d6b5')),
+  });
   // Tiny Suits as the page wallpaper (Jaime, 2026-12-20: "pretty cute, maybe bigger"); tools/wall.html saves it as img/suits.svg
   function suitsWall(tone = 1, k = 1.4) {
     const c = tone === 1 ? ['#d3e5cd', '#dbe9d6'] : ['#c4dcbd', '#d1e4cb'];
@@ -559,10 +627,10 @@ window.Art = (() => {
     for (let r = 0; r < 4; r++) for (let c2 = 0; c2 < 4; c2++) m += pip(order[(c2 + r) % 4], (9 + c2 * 22 + (r % 2 ? 11 : 0)) * k, (9 + r * 19) * k, 6.4 * k, (c2 + r) % 2 ? c[1] : c[0], 0);
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${m}</svg>`;
   }
-  // the Settings picker, in order, two rows of four (damask II stays reachable with ?back=damask2)
+  // the Settings picker, in order, five then four (Garland first, Jaime 2026-12-20) (damask II stays reachable with ?back=damask2)
   // Four petals is the default (Jaime, 2026-12-20); the web back left the picker (no spiders)
-  const SHOWN_BACKS = ['classicPetal', 'lattice', 'damask', 'brocade', 'lace', 'gingham', 'stars', 'hearts'];
-  const BACK_NAMES = { classicPetal: 'Four petals', lattice: 'Lattice', damask: 'Damask', brocade: 'Brocade', lace: 'Lace doily', gingham: 'Daisy', stars: 'Starry night', hearts: 'Sweethearts' };
+  const SHOWN_BACKS = ['petalGarland', 'classicPetal', 'lattice', 'damask', 'brocade', 'lace', 'gingham', 'stars', 'hearts'];
+  const BACK_NAMES = { petalGarland: 'Garland', classicPetal: 'Four petals', lattice: 'Lattice', damask: 'Damask', brocade: 'Brocade', lace: 'Lace doily', gingham: 'Daisy', stars: 'Starry night', hearts: 'Sweethearts' };
   function back(deck) {
     const inner = (BACKS[deck.back] || BACKS.classicPetal)({});
     return svg(`${inner}` +
@@ -653,7 +721,7 @@ window.Art = (() => {
   const DECKS = {
     // Jaime's pick (2026-12-20): the suit itself is the court card; Jacks wear the plain band, Queens and Kings the round 1 tiara and crown
     // Jaime's round 8 pick (2026-12-20): spades and clubs in Lacey's own lilac, rose hearts, pink gems
-    buddies: { name: 'Suit Buddies', courtStyle: 'buddy', court: ['bunny', 'kitty', 'bear'], back: 'classicPetal', colours: COLOURS.classic, four: false, tune: BUDDY_TUNES[5] },
+    buddies: { name: 'Suit Buddies', courtStyle: 'buddy', court: ['bunny', 'kitty', 'bear'], back: 'petalGarland', colours: COLOURS.classic, four: false, tune: BUDDY_TUNES[5] },
     meadow: { name: 'Meadow Friends', court: ['bunny', 'kitty', 'bear'], back: 'web', colours: COLOURS.classic, four: false },
     garden: { name: 'Bug Garden', court: ['bee', 'ladybird', 'spider'], back: 'web', colours: COLOURS.classic, four: false },
     pets: { name: 'Royal Pets', court: ['puppy', 'kitten', 'lion'], back: 'stars', colours: COLOURS.classic, four: false },

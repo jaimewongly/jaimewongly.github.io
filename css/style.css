@@ -126,7 +126,7 @@ button:disabled { opacity: .45; cursor: default; transform: none; }
 .dialog.small p { text-align: center; margin: 0; }
 .setlabel { font-size: 13px; font-weight: 600; color: var(--muted); margin: 10px 0 6px; }
 .choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.choices.backs { grid-template-columns: repeat(4, 1fr); }
+.choices.backs { grid-template-columns: repeat(5, 1fr); }   /* nine backs: a row of five, then four */
 .choices button { border-radius: 14px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; box-shadow: none; border-color: var(--soft); }
 .choices button[aria-checked="true"] { background: var(--accent); border-color: var(--outline); }
 .choices .prev { display: flex; justify-content: center; }

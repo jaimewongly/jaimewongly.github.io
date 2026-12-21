@@ -14,13 +14,13 @@
      dailyDone: date -> { score, ms }     wins: total (read by the Arcade) */
   let S;
   try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
-  S.settings = Object.assign({ mode: 'classic', suits: 1, deck: 'buddies', back: 'classicPetal', four: false, timer: true, sound: true, seenHow: false }, S.settings);
+  S.settings = Object.assign({ mode: 'classic', suits: 1, deck: 'buddies', back: 'petalGarland', four: false, timer: true, sound: true, seenHow: false }, S.settings);
   for (const k of ['games', 'stats', 'dailyDone']) if (!S[k] || typeof S[k] !== 'object') S[k] = {};
   S.wins = S.wins || 0;
   if (!Art.DECKS[S.settings.deck]) S.settings.deck = 'buddies';
   // Suit Buddies became the default deck (Jaime, 2026-12-20): anyone still on the old default moves over once
   if (!S.settings.buddies) { if (S.settings.deck === 'meadow') S.settings.deck = 'buddies'; S.settings.buddies = 1; }
-  if (!Art.BACKS.includes(S.settings.back)) S.settings.back = 'classicPetal';
+  if (!Art.BACKS.includes(S.settings.back)) S.settings.back = 'petalGarland';
   // pastel felt became the house colours (Jaime, 2026-12-20): the lavender web back becomes the mint gingham once,
   // unless someone had already picked another back
   if (!S.settings.felt) { if (S.settings.back === 'web') S.settings.back = 'gingham'; S.settings.felt = 1; }
@@ -28,6 +28,8 @@
   if (!S.settings.lattice) { if (S.settings.back === 'gingham') S.settings.back = 'lattice'; S.settings.lattice = 1; }
   // then the Four petals Classic back (Jaime, 2026-12-20): the lattice default becomes it once; any other pick stays
   if (!S.settings.petal) { if (S.settings.back === 'lattice') S.settings.back = 'classicPetal'; S.settings.petal = 1; }
+  // Jaime's round 9 pick (2026-12-20): Garland is the new default; Four petals players move to it once
+  if (!S.settings.garland) { if (S.settings.back === 'classicPetal') S.settings.back = 'petalGarland'; S.settings.garland = 1; }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } };
   SND.set(S.settings.sound);
 
@@ -61,6 +63,7 @@
   function setDeck() {
     deck = Object.assign(Art.withColours(Art.DECKS[S.settings.deck], S.settings.four), { back: S.settings.back, tune: Art.BUDDY_TUNES[Q.get('buddy')] || Art.DECKS[S.settings.deck].tune });   // ?buddy=n tries the other tunes
     if (Q.get('back')) deck.back = Q.get('back');
+    if (Q.get('hats')) deck.hats = Q.get('hats');   // round 9 mock: ?hats=d|e|f
     if (Q.get('court')) { deck.courtStyle = Q.get('court'); if (Q.get('court') === 'mirror') deck.court = ['puppy', 'kitty', 'bear']; }
     faceCache = new Map(); backSvg = Art.back(deck);
   }
@@ -518,7 +521,7 @@
   function danceWin() {
     SND.win(); kingsBounce();
     const len = Math.round(innerHeight * 0.1), size = Math.min(170, innerWidth * 0.3);
-    const d = fxEl('lacey-dance', `<i style="position:absolute;left:50%;top:0;width:2px;margin-left:-1px;height:${len + 8}px;background:#7a4e32"></i><div style="position:absolute;left:50%;top:${len}px;width:${size}px;height:${size}px;margin-left:${-size / 2}px">${Art.lacey('tada')}</div>`,
+    const d = fxEl('lacey-dance', `<i style="position:absolute;left:50%;top:0;width:2px;margin-left:-1px;height:${len + Math.round(size * 0.21)}px;background:#7a4e32"></i><div style="position:absolute;left:50%;top:${len}px;width:${size}px;height:${size}px;margin-left:${-size / 2}px">${Art.lacey('tada')}</div>`,
       { position: 'absolute', left: '50%', top: 0, width: 0, height: (len + size) + 'px', transformOrigin: '0 0' });
     d.animate([{ transform: 'translateY(-110%)' }, { transform: 'translateY(6%)', offset: 0.7 }, { transform: 'translateY(0)' }], { duration: 800, easing: 'ease-out', fill: 'both' });
     d.animate([{ rotate: '-10deg' }, { rotate: '10deg' }], { duration: 650, delay: 800, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
