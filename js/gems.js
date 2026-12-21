@@ -408,6 +408,10 @@ window.GEMS = (function () {
     sparkle: () => `<path d="M12 2 Q13.4 10.6 22 12 Q13.4 13.4 12 22 Q10.6 13.4 2 12 Q10.6 10.6 12 2 Z" fill="#ffd25a" ${st}/>`,
     // the how-to-play demo's "tap here": a fingertip dot with a ring
     tap: () => `<circle cx="12" cy="12" r="9.5" fill="none" stroke="#b4569a" stroke-width="1.6" opacity="0.6"/><circle cx="12" cy="12" r="5.2" fill="#ffb3d4" ${st}/>`,
+    // back to the arcade: a little arcade cabinet (the house icon, drawn the same as in house-icons.js)
+    arcade: () => `<path d="M6.2 2.8h11.6v18.4H6.2Z" fill="#ff9fb2" ${st}/><path d="M6.2 2.8h11.6v3.4H6.2Z" fill="#ffd45e" ${st}/>` +
+      `<path d="M8.4 8h7.2v5.4H8.4Z" fill="#8fc6f0" ${st}/><path d="M6.2 15.6h11.6M10 17.6v-2" fill="none" ${st}/>` +
+      `<circle cx="10" cy="17.8" r="1.3" fill="#ff7a6b" ${st}/><circle cx="14.2" cy="18.2" r="1" fill="#ffd45e" ${st}/>`,
     chevron: () => `<path d="M6.5 9.5 L12 15 L17.5 9.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
     arrow: () => `<path d="M4.5 12 H18.5 M13 6.5 L18.5 12 L13 17.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
     check: () => `<path d="M6 12.5 L10.2 16.6 L18 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,

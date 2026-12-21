@@ -160,6 +160,7 @@ body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height
 .hintline b { color: var(--text); font-weight: 600; }
 
 /* ---- drawn house icons (no emojis) ---------------------------------------------------------- */
+.hf .hf-btn[data-arcade] .ic { width: 25px; height: 25px; }
 .ic { width: 1.3em; height: 1.3em; vertical-align: -0.3em; overflow: visible; flex: none; }
 [data-icon] { display: inline-flex; }
 .mode .mi .ic { width: 26px; height: 26px; vertical-align: 0; }
