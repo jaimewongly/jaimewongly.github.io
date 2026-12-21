@@ -68,7 +68,7 @@ SUBJECT = {
     "crossroads":            (440, 200, 760, 520),
     "galaxies":              (451, 312, 750, 611),    # Monster Mix-Up: 7x7 mid-play, top monsters filled in
     "balance":               (430, 240, 770, 540),    # two blocks stacked on the stone (drag simulated; physics is paused headless)    # ?test, round stepped 6 s: a bus and a truck queue at the crossing
-    "toy-box":               (424, 254, 776, 604),    # Level 1 Easy after one move (the lower block slid left)
+    "toy-box":               (424, 254, 776, 604),    # Level 1 Easy after one move (the lower block slid left); the red toy car look (2026-12-21)
 }
 COLOR = {  # each game's tile colour in arcade/js/games.js
     "sock-drawer": "#e6d2f3",
