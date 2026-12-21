@@ -25,8 +25,8 @@
   const eyes = (o = {}) => {
     const y = o.ey || 113, dx = o.edx || 22;
     if (o.happy) return `<path d="M${100 - dx - 8},${y + 1} Q${100 - dx},${y - 9} ${100 - dx + 8},${y + 1} M${100 + dx - 8},${y + 1} Q${100 + dx},${y - 9} ${100 + dx + 8},${y + 1}" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
-    return `<ellipse cx="${100 - dx}" cy="${y}" rx="5.4" ry="6.2" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y}" rx="5.4" ry="6.2" fill="${O}"/>` +
-      `<circle cx="${100 - dx + 2}" cy="${y - 2.5}" r="1.7" fill="#fff"/><circle cx="${100 + dx + 2}" cy="${y - 2.5}" r="1.7" fill="#fff"/>`;
+    return `<ellipse cx="${100 - dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/>` +
+      `<circle cx="${100 - dx + 1.82}" cy="${y - 5.68}" r="1.71" fill="#fff"/><circle cx="${100 + dx + 1.82}" cy="${y - 5.68}" r="1.71" fill="#fff"/>`;
   };
   // whiskers (round 8): three thin lines each side. The bunny's start just outside her blush; Pip's fan out from his muzzle dots, under his blush.
   const WH_BUNNY = `<path d="M45,127 L23,122 M44,133 L20,133 M45,139 L23,144 M155,127 L177,122 M156,133 L180,133 M155,139 L177,144" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>`;
@@ -99,7 +99,7 @@
     const fo = { happy: false, open: up || mood === "happy", worried: mood === "worried" };
     let face = s.face(fo);
     MOOD = "idle";
-    if (fo.worried && s.brow) { const [dx, y] = s.brow; face += `<path d="M${100 - dx - 9},${y + 3} L${100 - dx + 6},${y - 2} M${100 + dx + 9},${y + 3} L${100 + dx - 6},${y - 2}" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>`; }
+    if (fo.worried && s.brow) { const [dx, y] = s.brow; face += `<path d="M${100 - dx - 9},${y - 3} L${100 - dx + 6},${y - 8} M${100 + dx + 9},${y - 3} L${100 + dx - 6},${y - 8}" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>`; }
     o += `<g ${HU}>${face}${s.faceExtra || ""}${s.hat || ""}${opt.hatExtra || ""}</g>`;
     if (!opt.noItem) o += typeof s.item === "function" ? s.item(opt) : (s.item || "");
     if (s.over) o += s.over(up, opt);
@@ -138,7 +138,7 @@
       earInR: `<path d="M130,56 C134,34 136,10 132,-8 C130,-16 122,-16 121,-8 C118,10 118,34 120,54 Z" fill="#ffc2d4"/>`,
       get earIn() { return this.earInL + this.earInR; },
       // the game shows these only when she's sad (.mascot.sad .b-sad)
-      faceExtra: `<path class="b-sad" d="M64,104 L80,98 M136,104 L120,98" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>`,
+      faceExtra: `<path class="b-sad" d="M64,98 L80,92 M136,98 L120,92" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>`,
       over: (up) => up ? `<path class="b-wave" d="M24,146 q-6,4 -6,12 M15,140 q-8,6 -8,18" fill="none" stroke="${O}" stroke-width="3.5" stroke-linecap="round"/>` : "",
       belly: "#fff1e8",
       face: (o) => eyes({ ...o, ey: 116 }) + cheeks(134) + WH_BUNNY + `<path d="M95,124 L105,124 L100,129 Z" fill="#ff8fb0" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>` + wMouth(133, o.open),
