@@ -203,13 +203,18 @@ const ART2 = {};
     // eyes
     const frog = kind === 'frog';
     const ex = frog ? 25 : 18, ey = frog ? hy - 36 : hy - 2, er = frog ? 6.5 : 5;
-    if (frog) s += [-1, 1].map(d => `<circle cx="${hx + ex * d}" cy="${ey}" r="12" fill="#fffdf6" stroke="${OL}" stroke-width="2"/>`).join('');
+    // frog eyeballs are a little taller so the tall oval eyes sit inside them
+    if (frog) s += [-1, 1].map(d => `<ellipse cx="${hx + ex * d}" cy="${ey - 1}" rx="12.5" ry="14" fill="#fffdf6" stroke="${OL}" stroke-width="2"/>`).join('');
     const eye = (x, y, r, mood) => {
       if (mood === 'happy') return `<path d="M${x - r * 1.3},${y + 1.5} q${r * 1.3},${-r * 1.8} ${r * 2.6},0" stroke="#1d1715" stroke-width="3.4" stroke-linecap="round" fill="none"/>`;
-      let e = `<circle cx="${x}" cy="${y}" r="${mood === 'wow' ? r * 1.3 : r}" fill="#1d1715"/>`;
-      if (mood === 'wow') e += `<path d="M${x + 1},${y - r * 1.05} l1.1,2.2 2.3,.3 -1.7,1.6 .4,2.3 -2.1,-1.1 -2.1,1.1 .4,-2.3 -1.7,-1.6 2.3,-.3Z" fill="#fff"/><circle cx="${x - r * 0.5}" cy="${y + r * 0.5}" r="1.2" fill="#fff" opacity=".85"/>`;
-      else e += `<circle cx="${x + r * 0.35}" cy="${y - r * 0.38}" r="${f(r * 0.32)}" fill="#fff"/>`;
-      if (mood === 'meh') e += `<path d="M${x - r - 2},${y - 1} Q${x},${y - r * 1.8} ${x + r + 2},${y - 1} L${x + r + 2},${y - r - 4} L${x - r - 2},${y - r - 4} Z" fill="${frog ? '#fffdf6' : fur}"/><path d="M${x - r - 1},${y - 0.5} L${x + r + 1},${y - 0.5}" stroke="#1d1715" stroke-width="2.2" stroke-linecap="round"/>`;
+      // House eyes: a tall oval scaled from the old round eye (house dot ry 6.2 -> k = radius / 6.2)
+      const k = (mood === 'wow' ? r * (frog ? 1.1 : 1.3) : r) / 6.2;
+      const oy = y - k, orx = 5.33 * k, ory = 10.4 * k;
+      let e = `<ellipse cx="${x}" cy="${f(oy)}" rx="${f(orx)}" ry="${f(ory)}" fill="#1d1715"/>`;
+      const hlx = x + 1.82 * k, hly = y - 5.68 * k;
+      if (mood === 'wow') e += `<path transform="translate(${f(hlx)} ${f(hly)}) scale(.8)" d="M0,-3.5 l1.1,2.2 2.3,.3 -1.7,1.6 .4,2.3 -2.1,-1.1 -2.1,1.1 .4,-2.3 -1.7,-1.6 2.3,-.3Z" fill="#fff"/><circle cx="${f(x - orx * 0.45)}" cy="${f(oy + ory * 0.4)}" r="1.2" fill="#fff" opacity=".85"/>`;
+      else e += `<circle cx="${f(hlx)}" cy="${f(hly)}" r="${f(1.71 * k)}" fill="#fff"/>`;
+      if (mood === 'meh') e += `<path d="M${x - r - 2},${y - 1} Q${x},${y - r * 1.8} ${x + r + 2},${y - 1} L${x + r + 2},${f(oy - ory - 2)} L${x - r - 2},${f(oy - ory - 2)} Z" fill="${frog ? '#fffdf6' : fur}"/><path d="M${x - r - 1},${y - 0.5} L${x + r + 1},${y - 0.5}" stroke="#1d1715" stroke-width="2.2" stroke-linecap="round"/>`;
       return e;
     };
     s += eye(hx - ex, ey, er, mood) + eye(hx + ex, ey, er, mood);

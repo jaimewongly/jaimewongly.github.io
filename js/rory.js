@@ -110,10 +110,12 @@ const RORY = {
     // messy fringe peeking under the hat
     s += `<path d="M${hx - 26},${hy - 34} q6,14 14,4 q4,12 12,2 q6,10 14,-2 q6,8 12,-4" fill="#f2c763" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/>`;
     // face: bead eyes, one cocky raised brow, cream muzzle, black nose, smirk
-    s += `<path d="M${hx - 24},${hy - 8} q8,-4 14,0" stroke="#8a5a1c" stroke-width="3" stroke-linecap="round" fill="none"/>
+    // eyes are the house tall ovals, scaled from the old 4.2 bead (k = 4.2 / 6.2)
+    const eye = (x, y, k = 4.2 / 6.2) => `<ellipse cx="${x}" cy="${+(y - k).toFixed(2)}" rx="${+(5.33 * k).toFixed(2)}" ry="${+(10.4 * k).toFixed(2)}" fill="#1d1715"/><circle cx="${+(x + 1.82 * k).toFixed(2)}" cy="${+(y - 5.68 * k).toFixed(2)}" r="${+(1.71 * k).toFixed(2)}" fill="#fff"/>`;
+    s += `<path d="M${hx - 24},${hy - 12} q8,-4 14,0" stroke="#8a5a1c" stroke-width="3" stroke-linecap="round" fill="none"/>
           <path d="M${hx + 10},${hy - 12} q8,-7 15,-2" stroke="#8a5a1c" stroke-width="3" stroke-linecap="round" fill="none"/>
-          <circle cx="${hx - 17}" cy="${hy + 1}" r="4.2" fill="#1d1715"/><circle cx="${hx - 15.6}" cy="${hy - 0.6}" r="1.3" fill="#fff"/>
-          <circle cx="${hx + 17}" cy="${hy}" r="4.2" fill="#1d1715"/><circle cx="${hx + 18.4}" cy="${hy - 1.6}" r="1.3" fill="#fff"/>
+          ${eye(hx - 17, hy + 1)}
+          ${eye(hx + 17, hy)}
           <ellipse cx="${hx + 2}" cy="${hy + 21}" rx="23" ry="16" fill="url(#muzzle)" stroke="#cdbfa8" stroke-width="2"/>
           <path d="M${hx - 6},${hy + 11} q8,-3 16,0 q0,7 -8,10 q-8,-3 -8,-10Z" fill="#1f1a17" stroke="#1f1a17" stroke-width="1.5" stroke-linejoin="round"/>
           <ellipse cx="${hx}" cy="${hy + 12.5}" rx="3" ry="1.3" fill="#fff" opacity=".6"/>
