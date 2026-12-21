@@ -210,3 +210,7 @@ body::before, body::after { content: ""; position: fixed; top: 0; bottom: 0; poi
           mask-image: linear-gradient(180deg, transparent 0, transparent 150px, rgba(0,0,0,.5) 230px, #000 330px); }
 body::before { left: 0; right: 50%; inset: 0 50% 0 0; background: url("../img/day.svg") 0 0 / 200px repeat; }
 body::after { left: 50%; right: 0; inset: 0 0 0 50%; background: url("../img/night.svg") 0 0 / 200px repeat; }
+
+/* House outline standard (2026-12-21): board pieces have a 2 px outline on screen at every board size */
+#board svg g[stroke-width="2.2"] { stroke-width: 2px; }
+#board svg g[stroke-width="2.2"] > * { vector-effect: non-scaling-stroke; }
