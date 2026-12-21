@@ -128,7 +128,7 @@ window.ARCADE_GAMES = [
   },
   {
     id: "spider-solitaire", name: "Spider Solitaire", url: "/spider-solitaire/", img: "img/spider-solitaire.jpg",
-    blurb: "Build pretty card runs from King to Ace.", color: "#e6ddf6", tags: ["puzzle", "cozy"],
+    blurb: "Build pretty card runs from King to Ace.", color: "#cde3c0", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("spider-solitaire.v1") || {};
       const n = +d.wins || 0;
