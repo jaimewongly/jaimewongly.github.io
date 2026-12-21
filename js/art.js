@@ -94,9 +94,9 @@
         `<path d="${d}" fill="none" stroke="${ART.colors.hint}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
     },
 
-    // the title plate's ornament: a small crowned tiki mask that rocks to and fro
+    // the title plate's ornament: a tall carved tiki mask with horns that rocks to and fro
     ornament() {
-      return `<svg viewBox="0 0 40 40"><g class="orn-swing"><g transform="translate(1 12) scale(.32)">${MASKS[1]()}</g></g></svg>`;
+      return `<svg viewBox="0 0 40 40"><g class="orn-swing">${tallMask()}</g></svg>`;
     },
     // the win card picture: the mask leaps out of the box with fire in its eyes, the torches flare,
     // and leaves and flowers burst out
@@ -167,6 +167,20 @@
       return g;
     },
   ];
+  // a tall, long-faced tiki mask for small spaces (the title plate), drawn in a 40 x 40 box
+  function tallMask() {
+    const c = ART.colors, o = (w) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round"`;
+    let g = `<path d="M12 9C9 7 7 4 7.5 0.5C10 2.5 13 4 16 5.5Z" fill="${c.bone}" ${o(1.3)}/><path d="M28 9C31 7 33 4 32.5 0.5C30 2.5 27 4 24 5.5Z" fill="${c.bone}" ${o(1.3)}/>`;
+    g += `<rect x="10" y="4" width="20" height="35" rx="4" fill="${c.hero}" ${o(1.6)}/>`;
+    g += `<path d="M12 10.5L20 13.5L28 10.5V13.5L20 16.5L12 13.5Z" fill="${c.carve}" ${o(1)}/>`;
+    g += `<path d="M12.6 15.6L18.8 17.6Q17.6 20.6 15.2 20.2Q12.8 19.4 12.6 15.6Z" fill="${c.bone}" ${o(1)}/><path d="M27.4 15.6L21.2 17.6Q22.4 20.6 24.8 20.2Q27.2 19.4 27.4 15.6Z" fill="${c.bone}" ${o(1)}/>`;
+    g += `<circle cx="16.3" cy="18.2" r="1.1" fill="${c.eye}"/><circle cx="23.7" cy="18.2" r="1.1" fill="${c.eye}"/>`;
+    g += `<path d="M20 16.5L23.6 27H16.4Z" fill="${c.carve}" ${o(1.1)}/>`;
+    g += `<rect x="12.5" y="28.5" width="15" height="7" rx="1.5" fill="${c.mouth}" ${o(1.2)}/>`;
+    g += `<path d="M13 29.1L14.7 32L16.4 29.1L18.1 32L19.8 29.1L21.5 32L23.2 29.1L24.9 32L26.6 29.1Z" fill="${c.bone}"/><path d="M14.7 35L16.4 32.6L18.1 35L19.8 32.6L21.5 35L23.2 32.6L24.9 35Z" fill="${c.bone}"/>`;
+    g += `<path d="M12.4 20.5v6M27.6 20.5v6M16 37.4h8" stroke="${c.carve}" stroke-width="1.2" stroke-linecap="round"/>`;
+    return g;
+  }
   const EYES = [[[41, 33], [79, 33]], [[40, 32], [80, 32]], [[39, 31.5], [81, 31.5]]];
   // fire in the mask's eyes: hidden until the getaway (the page shows it), or always when lit
   function eyeFire(m, lit) {
