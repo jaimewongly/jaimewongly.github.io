@@ -151,7 +151,8 @@
   function layout() {
     if (wide()) {
       const n = p ? p.n : 7, W = document.documentElement.clientWidth;
-      const bw = Math.floor(Math.max(300, Math.min(window.innerHeight - 70, W - 400 - 40 - 64, n * 96, 760)));
+      const hf = document.querySelector('.app > .hf'), plate = hf ? Math.ceil(hf.getBoundingClientRect().height) + 14 : 0;   // the title plate sits above the board here
+      const bw = Math.floor(Math.max(300, Math.min(window.innerHeight - 76 - plate, W - 400 - 40 - 64, n * 96, 760)));
       document.documentElement.style.setProperty('--bw', bw + 'px');
       if (p) board.setPx(bw);
       return;
