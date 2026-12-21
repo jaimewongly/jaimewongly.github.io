@@ -66,7 +66,7 @@ window.ARCADE_GAMES = [
   },
   {
     id: "chess-pals", name: "Chess Pals", url: "/chess-pals/", img: "img/chess-pals.jpg",
-    blurb: "Take on a horse, an alligator or a lion at chess.", color: "#d6ebc4", tags: ["puzzle", "cozy"],
+    blurb: "Take on a bunny, an alligator or a lion at chess.", color: "#d6ebc4", tags: ["puzzle", "cozy"],
     read(s) {
       const st = (s.json("chesspals.v1") || {}).stats || {};
       const wins = s.vals(st).reduce((n, r) => n + ((r && r.w) || 0), 0);
