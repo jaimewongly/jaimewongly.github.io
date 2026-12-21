@@ -1,0 +1,217 @@
+/* Circuit Trace. Warm cream page with faint silkscreen traces, a deep green circuit board with
+   gold pads and copper traces, and a row of chibi components along the top of the board. */
+:root {
+  --text: #5b3a26;
+  --muted: #a07a5c;
+  --outline: #7a4e32;
+  --page: #fff7ec;
+  --card: #fffaf2;
+  --pink: #2f7d55;          /* the game's accent: board green */
+  --pink-soft: #cfeedd;
+  --butter: #ffe7a8;
+  --btn: #fffaf2;
+  --btn-lip: #d8d2bd;
+  --frame: #245a3d;         /* the board's edge (solder mask) */
+  --frame-lip: #173f2a;
+  --silk: #f4f0df;          /* silkscreen text */
+  --crew: 66px;             /* the row of component friends above the squares */
+  --font: Fredoka, "Trebuchet MS", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  font-family: var(--font);
+  color: var(--text);
+  background-color: var(--page);
+  min-height: 100vh;
+  min-height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font-family: inherit; }
+
+.app { max-width: 640px; margin: 0 auto; padding: 18px 12px 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+
+.top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.logo { width: 48px; height: 48px; flex: none; }
+h1 { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.05; white-space: nowrap; color: var(--pink); }
+.sub { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
+.hbtns { display: flex; gap: 6px; }
+button.icon { width: 40px; height: 40px; border-radius: 50%; padding: 0; display: grid; place-items: center; font-size: 18px; font-weight: 700; }
+button.icon svg { width: 22px; height: 22px; }
+button.icon.small { width: 34px; height: 34px; font-size: 22px; line-height: 1; }
+
+button {
+  background: var(--btn); color: var(--outline); border: 2px solid var(--outline);
+  border-radius: 999px; padding: 8px 16px; font-size: 15px; font-weight: 600; cursor: pointer;
+  box-shadow: 0 3px 0 var(--btn-lip);
+  touch-action: manipulation;
+}
+button:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--btn-lip); }
+button:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+.board:focus { outline: none; }  /* the keyboard cursor square shows focus instead */
+button.primary { background: var(--pink-soft); }
+button.pink { background: #fff1c4; }
+button:disabled { opacity: .45; cursor: default; }
+
+.pickers { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 7px; align-items: stretch; }
+/* mode cards: three equal choices side by side; the picked one is filled pink with a tick */
+.modecards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+button.modecard {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+  border-radius: 14px; padding: 7px 10px 8px; text-align: left; background: var(--card);
+}
+.mc-name { font-size: 15.5px; font-weight: 700; display: flex; align-items: center; gap: 5px; }
+.mc-icon { font-size: 14px; line-height: 1; }
+.mc-desc { font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+button.modecard[aria-checked="true"] { background: var(--pink); color: #fff; }
+button.modecard[aria-checked="true"] .mc-desc { color: #d6f1e2; }
+button.modecard[aria-checked="true"]::after {
+  content: var(--hi-check); position: absolute; top: 6px; right: 7px; width: 19px; height: 19px; border-radius: 50%;
+  background: #fff; color: var(--pink); font-size: 12px; font-weight: 700; display: grid; place-items: center;
+}
+/* option rows, each with a small label at the start */
+.optrow { display: flex; align-items: center; gap: 10px; }
+.optrow[hidden] { display: none; }
+.optlabel { width: 74px; flex: none; font-size: 13px; font-weight: 600; color: var(--muted); }
+.seg { display: flex; gap: 3px; padding: 3px; background: #f1eedd; border: 2px solid var(--btn-lip); border-radius: 999px; }
+.seg button { border: 0; box-shadow: none; background: transparent; padding: 6px 11px; font-size: 14.5px; }
+.seg button[aria-pressed="true"] { background: var(--butter); box-shadow: inset 0 0 0 2px var(--outline); }
+.levelbar { gap: 6px; }
+.levelbar .optlabel { margin-right: 4px; }
+.levelname { min-width: 150px; }
+
+.making { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--muted); font-size: 17px; z-index: 1; }
+.making[hidden] { display: none; }
+.status { width: 100%; max-width: calc(var(--bw, 560px) + 20px); display: flex; align-items: baseline; gap: 10px; font-size: 14px; color: var(--muted); padding: 0 4px; }
+.timer { font-size: 18px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.left { margin-left: auto; text-align: right; }
+
+.boardwrap { position: relative; width: calc(var(--bw, 560px) + 20px); height: calc(var(--bw, 560px) + 44px + var(--crew)); }
+.frame { position: absolute; inset: 0 0 6px 0; padding: calc(10px + var(--crew)) 10px 28px; background: var(--frame); border: 2.5px solid var(--outline); border-radius: 16px; box-shadow: 0 6px 0 var(--frame-lip); }
+/* mounting holes in the corners: gold rings, like a real board */
+.frame::before, .frame::after { content: ""; position: absolute; width: 9px; height: 9px; border-radius: 50%; background: var(--frame-lip); border: 2.5px solid #f6c955; bottom: 6px; }
+.frame::before { left: 7px; }
+.frame::after { right: 7px; }
+.board { border-radius: 3px; }
+.silkline { position: absolute; left: 28px; right: 28px; bottom: 5px; display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 600; letter-spacing: 1.4px; color: var(--silk); opacity: .8; pointer-events: none; }
+/* the component friends sit on the board above the squares, each with its silkscreen label */
+.crew { position: absolute; left: 10px; right: 10px; top: 4px; height: calc(var(--crew) + 4px); display: flex; justify-content: space-around; align-items: flex-end; pointer-events: none; }
+.part { position: relative; width: 46px; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.part .friend { width: 44px; height: 55px; display: block; overflow: visible; }
+.part .silk { font-size: 9.5px; line-height: 1; font-weight: 600; letter-spacing: .8px; color: var(--silk); opacity: .85; margin-top: 1px; }
+.friend .zz { animation: zz 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes zz { 0% { transform: translate(0, 3px); opacity: 0; } 30%, 70% { opacity: 1; } 100% { transform: translate(3px, -4px); opacity: 0; } }
+.friend .blink { animation: blink 5.5s infinite; transform-box: fill-box; transform-origin: center; }
+.part:nth-child(4) .blink { animation-delay: 1.7s; }
+.part:nth-child(5) .blink { animation-delay: 3.1s; }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+.friend.led { animation: ledbob 3.2s ease-in-out infinite; }
+.part:last-child .friend.led { animation-delay: -1.6s; }
+@keyframes ledbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+.friend .knob { transition: x .35s ease, fill .35s; }
+.friend.lit .halo { animation: halo 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes halo { 0%, 100% { transform: scale(.92); } 50% { transform: scale(1.04); } }
+.crew.on .part { animation: hop .45s ease both; }
+.crew.on .part:nth-child(2) { animation-delay: .08s; } .crew.on .part:nth-child(3) { animation-delay: .16s; } .crew.on .part:nth-child(4) { animation-delay: .24s; }
+.crew.on .part:nth-child(5) { animation-delay: .32s; } .crew.on .part:nth-child(6) { animation-delay: .4s; } .crew.on .part:nth-child(7) { animation-delay: .48s; }
+@keyframes hop { 40% { transform: translateY(-6px); } }
+.board { width: var(--bw, 560px); height: var(--bw, 560px); display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+
+.tools { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 2px; }
+.hint { margin: 2px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
+
+.toast { position: fixed; left: 50%; top: 70%; transform: translate(-50%, 12px); background: var(--card); border: 2px solid var(--outline); border-radius: 18px; padding: 10px 16px; font-size: 15px; font-weight: 500; box-shadow: 0 4px 0 var(--btn-lip); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 20; max-width: min(92vw, 420px); text-align: center; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* wide screens: controls in a side panel on the left, the board as big as the window allows */
+@media (min-width: 900px) and (min-height: 560px) {
+  .app {
+    max-width: none; min-height: 100vh; display: grid; grid-template-columns: 400px auto;
+    grid-template-rows: auto auto auto auto auto 1fr; column-gap: 40px; row-gap: 14px;
+    justify-content: center; align-content: center; justify-items: stretch; padding: 24px 24px;
+  }
+  .top, .pickers, .status, .tools, .hint { grid-column: 1; }
+  .pickers { max-width: none; }
+  .status { max-width: none; padding: 0 2px; }
+  .tools { justify-content: flex-start; }
+  .hint { text-align: left; font-size: 14px; min-height: 2.6em; }
+  .boardwrap { grid-column: 2; grid-row: 1 / 7; align-self: center; }
+}
+
+/* dialogs */
+.overlay { position: fixed; inset: 0; background: rgba(91, 58, 38, .38); display: grid; place-items: center; padding: 14px; z-index: 10; }
+.overlay[hidden] { display: none; }
+.overlay.soft { background: rgba(91, 58, 38, .14); }
+.dialog { background: var(--card); color: var(--text); border: 3px solid var(--outline); border-radius: 26px; padding: 18px 20px; width: min(420px, 100%); box-shadow: 0 6px 0 var(--btn-lip); animation: slidein .35s ease; max-height: 100%; overflow: auto; }
+@keyframes slidein { from { transform: translateY(24px); opacity: 0; } }
+.dialog h2 { margin: 0 0 10px; font-size: 24px; color: var(--pink); font-weight: 700; text-align: center; }
+.dialog .row { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+.toggle { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; padding: 8px 0; cursor: pointer; }
+.toggle input { width: 22px; height: 22px; accent-color: var(--pink); margin: 1px 0 0; flex: none; }
+.toggle small { display: block; font-size: 13px; color: var(--muted); }
+
+.how { width: min(440px, 100%); }
+.howstage { position: relative; display: grid; place-items: center; }
+.howboard { width: min(250px, 66vw); height: min(250px, 66vw); background: var(--frame); border-radius: 6px; border-radius: 14px; box-shadow: 0 0 0 7px var(--frame), 0 11px 0 7px var(--frame-lip); margin: 8px 0 14px; }
+.finger { position: absolute; left: 0; top: 0; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: rgba(255, 250, 242, .35); border: 2px solid rgba(255, 250, 242, .8); pointer-events: none; opacity: 0; transition: opacity .2s; }
+.finger.on { opacity: 1; }
+.finger.tap { animation: tap .4s ease; }
+@keyframes tap { 50% { transform: scale(.7); } }
+.howtext { min-height: 66px; margin: 6px 2px 0; font-size: 16px; line-height: 1.35; text-align: center; }
+.howtext b { color: var(--pink); font-weight: 600; }
+.howdots { display: flex; gap: 6px; justify-content: center; margin-top: 8px; }
+.howdots i { width: 9px; height: 9px; border-radius: 50%; background: #dfe3d2; }
+.howdots i.on { background: var(--pink); }
+
+.levels { width: min(480px, 100%); }
+.levgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px; }
+.levgrid button { padding: 8px 0; font-size: 15px; display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+.levgrid button small { font-size: 11px; color: var(--muted); font-weight: 500; }
+.levgrid button.done { background: #dff2e4; }
+.levgrid button.here { background: var(--butter); }
+.levgroup { grid-column: 1 / -1; font-size: 14px; color: var(--muted); margin: 6px 0 -2px; font-weight: 600; }
+
+.wincard { text-align: center; }
+.winart { display: flex; justify-content: center; align-items: flex-end; gap: 2px; margin: -4px auto 4px; padding: 10px 14px 6px; background: var(--frame); border: 2.5px solid var(--outline); border-radius: 14px; width: max-content; }
+.winart .friend { width: 48px; height: 60px; overflow: visible; }
+.wincard p { margin: 4px 0; font-size: 16px; }
+.winbest { font-weight: 600; color: var(--pink); }
+
+@media (max-width: 420px) {
+  .app { padding-top: 12px; gap: 8px; }
+  h1 { font-size: 23px; }
+  .sub { font-size: 12px; }
+  .logo { width: 40px; height: 40px; }
+  button.icon { width: 36px; height: 36px; }
+  .seg button { padding: 5px 8px; font-size: 13.5px; }
+  .optlabel { width: 60px; font-size: 12px; }
+  button.modecard { padding: 6px 8px 7px; border-radius: 12px; }
+  .mc-name { font-size: 14px; }
+  .mc-desc { font-size: 11px; }
+  button.modecard[aria-checked="true"]::after { width: 16px; height: 16px; font-size: 10px; top: 5px; right: 5px; }
+  .tools button { padding: 7px 12px; font-size: 14px; }
+  .frame { padding: calc(7px + var(--crew)) 7px 24px; border-radius: 14px; }
+  .boardwrap { width: calc(var(--bw, 340px) + 14px); height: calc(var(--bw, 340px) + 37px + var(--crew)); }
+  .crew { left: 4px; right: 4px; }
+  .part, .part .friend { width: 42px; } .part .friend { height: 52.5px; }
+  .crew { justify-content: space-between; }
+  .silkline { left: 24px; right: 24px; font-size: 9.5px; }
+  .status { max-width: calc(var(--bw, 340px) + 14px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+}
+
+/* house title plate: on wide screens it spans both columns, centred over the whole page */
+@media (min-width: 900px) and (min-height: 560px) {
+  .app { grid-template-rows: auto auto auto auto auto auto 1fr; }
+  .app > .hf { grid-column: 1 / -1; grid-row: 1; }
+  .boardwrap { grid-row: 2 / 8; }
+}
+
+/* Page: warm cream with faint silkscreen traces and vias */
+html body {
+  background: url("../img/traces.svg") 0 0 / 240px repeat, #f4f1e4;
+}

@@ -1,0 +1,46 @@
+# Circuit Trace
+
+A cozy circuit path puzzle. A little green circuit board has pairs of matching gold pads:
+draw a copper trace from each pad to its partner. Traces can't cross, and every square on
+the board needs a trace. Fill the board and the power comes on: a glow runs along every
+trace, and the little LEDs light up and grin.
+
+Each pair of pads has its own colour **and** its own little shape, so colour is never the only clue.
+A row of chibi components sits along the top of the board (a sleepy resistor, a battery, a chip
+with tiny legs, a capacitor and two LEDs), each with its silkscreen label: B1, R1, U1, C2, D1, D2.
+Chip, the little chip, gives friendly hints.
+
+## How to play
+
+- **Draw:** drag from a pad to its matching pad.
+- **Rewind:** drag back along your trace.
+- **Clear:** tap a trace to clear it.
+- Dragging through another trace cuts it; back off and it comes back.
+- Keyboard: arrows move, Space picks up and puts down a trace end, Delete clears a trace, Ctrl+Z undoes.
+
+## Modes
+
+- **Levels:** 60 hand-checked puzzles, 5×5 up to 10×10, Easy to Hard.
+- **Endless:** fresh puzzles made in your browser, 5×5 to 10×10, three difficulties.
+- **Daily:** one 8×8 Medium puzzle a day, the same for everyone.
+
+Each mode has undo, restart, hints, a timer, best times and saved progress.
+
+## How the puzzles are made
+
+The puzzle engine, solver, levels and drag controls come from
+[Yarn Paws](https://github.com/jaimewongly/yarn-paws) (copied, not shared). `js/engine.js` lays
+random paths that cover the board, then a solver keeps only boards with exactly **one** answer
+that fills every square, with no long dull corridors, rated by how many real choices it needs.
+Endless runs this in a Web Worker (`js/worker.js`), so the page never freezes.
+
+## Files
+
+- `index.html`, `css/style.css`: the page.
+- `js/art.js`: pads, traces and the component friends (all drawn in code; every colour lives here).
+- `js/board.js`: the board canvas and animations (the power-on glow).
+- `js/game.js`: modes, saving, drag controls, hints, win.
+- `js/how.js`: the animated how-to-play.
+- `js/sound.js`: sounds made with Web Audio (no sound files).
+
+No build step: open `index.html` from any web server.
