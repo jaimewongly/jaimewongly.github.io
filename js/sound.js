@@ -3,7 +3,7 @@
 // compressor, then a safety limiter for the peaks.
 window.SND = (() => {
   "use strict";
-  let ctx = null, master = null, on = true, noise = null;
+  let ctx = null, master = null, on = true, noise = null, bite = 0;
   const VOLUME = 0.0988;
 
   function ensure() {
@@ -48,17 +48,24 @@ window.SND = (() => {
     // a hamster wakes up: a tiny squeak
     squeak(k = 0) { const b = 1300 + (k % 4) * 90; note(b, 0, 0.09, 0.3, "sine", b * 1.35); note(b * 1.1, 0.1, 0.08, 0.22, "sine", b * 1.45); },
     boop() { note(262, 0, 0.18, 0.55, "triangle"); note(247, 0.09, 0.2, 0.45, "triangle"); },
-    // a soft crunch: a tiny burst of filtered noise, two or three times, louder with a bigger crowd
+    // the hamsters eating: Sound Lab's "Cosy Crunch, softest" (Jaime's pick), one or two steps softer still.
+    // Each bite is a few tiny, rounded crackle grains in the low-mids over a soft "cheek" thump; every
+    // sixth bite is a pause, like chewing. Played every 220 ms by the feast; louder with a bigger crowd.
     crunch(level = 1) {
       const c = ensure(); if (!c) return;
-      if (!noise) { noise = c.createBuffer(1, Math.floor(c.sampleRate * 0.08), c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-      const bites = 2 + Math.floor(Math.random() * 2);
-      for (let i = 0; i < bites; i++) {
-        const t = c.currentTime + i * 0.065 + Math.random() * 0.02, src = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
-        src.buffer = noise; bp.type = "bandpass"; bp.frequency.value = 1500 + Math.random() * 1600; bp.Q.value = 1.4;
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.55 + 0.35 * level, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
-        src.connect(bp).connect(g).connect(master); src.start(t); src.stop(t + 0.07);
-      }
+      if (!noise) { noise = c.createBuffer(1, Math.floor(c.sampleRate * 0.6), c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+      if (++bite % 6 === 0) return;
+      // the lab's levels for this recipe, scaled to the game's mix, then about 3 dB quieter
+      const k = (2.75 + 1.75 * level) * 2.02 * 0.7, t0 = c.currentTime + Math.random() * 0.015;
+      const grain = (t, f, q, attack, dur, vol) => {
+        const src = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
+        src.buffer = noise; bp.type = "bandpass"; bp.frequency.value = f; bp.Q.value = q;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(dur, attack + 0.01));
+        src.connect(bp).connect(g).connect(master); src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
+      };
+      // crackles: lower (650 Hz instead of 780) and duller (slower attack, longer and rounder grains)
+      for (let n = 0; n < 6; n++) grain(t0 + Math.pow(Math.random(), 1.6) * 0.065, 650 * (0.8 + 0.4 * Math.random()), 1.2, 0.009, 0.014 + 0.016 * Math.random(), 0.12 * k * (0.5 + 0.5 * Math.random()));
+      grain(t0, 300, 0.9, 0.017, 0.065, 0.045 * k);     // the soft cheek thump under it
     },
     // snacks popping out of the bowl: a soft rising pop and a little rattle of seeds
     pour() {
