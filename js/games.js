@@ -409,6 +409,7 @@ window.ARCADE_GAMES = [
   { id: "crossroads", name: "Crossroads", url: "/crossroads/", img: "img/crossroads.jpg", blurb: "Tap the traffic to stop and go, and keep the town's crossings safe.", color: "#b8e3a0", tags: ["action"], soon: "open" },
   { id: "galaxies", name: "Monster Mix-Up", url: "/galaxies/", img: "img/galaxies.jpg", blurb: "Split the board into one-eyed monsters that match when spun round.", color: "#d9cdf0", tags: ["puzzle"], soon: "open" },
   { id: "balance", name: "Balance", url: "/balance/", img: "img/balance.jpg", blurb: "Stack the blocks on the stone and hold steady.", color: "#cfe6f2", tags: ["action"], soon: "open" },
+  { id: "toy-box", name: "Toy Box", url: "/toy-box/", img: "img/toy-box.jpg", blurb: "Slide the wooden blocks so the red one can escape the toy box.", color: "#f6dcb4", tags: ["puzzle"], soon: "open" },
   {
     id: "dress-up", name: "Dress-Up Studio", url: "/dress-up/", art: "dressup",
     blurb: "Sparkly outfits, my passion project.", color: "#ffd0e0", tags: ["cozy"], soon: true,
