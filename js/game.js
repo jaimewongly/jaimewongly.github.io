@@ -42,7 +42,7 @@
   // puzzles made ahead of time in a background worker (Hard can take a moment on a phone)
   const READY = {}, asked = new Set();
   let maker = null;
-  try { maker = new Worker("js/maker.js?v=20261221t"); maker.onmessage = (e) => { READY[e.data.key] = e.data.puz; }; maker.onerror = () => { maker = null; }; } catch { maker = null; }
+  try { maker = new Worker("js/maker.js?v=20261221u"); maker.onmessage = (e) => { READY[e.data.key] = e.data.puz; }; maker.onerror = () => { maker = null; }; } catch { maker = null; }
   function prepare(diff, key) { if (!maker || asked.has(key) || READY[key]) return; asked.add(key); maker.postMessage({ diff, key }); }
   function prepareAhead() {
     for (const d of DIFFS) {
