@@ -133,7 +133,7 @@ window.SND = (() => {
   }
 
   // how loud each sound plays (1 = as written); the clear chime is the main sound
-  const LEVEL = { tap: 1, swap: 1.8, clear: 0.8, clink: 0.8, cross: 0.85, bad: 0.6, made: 1, blast: 1, shuffle: 1, win: 0.9, section: 1 };
+  const LEVEL = { tap: 1, swap: 1.8, clear: 0.8, clink: 0.8, cross: 0.85, beam: 1, rainbow: 1, bad: 0.6, made: 1, blast: 1, shuffle: 1, win: 0.9, section: 1 };
   // the clear chime climbs a major scale as a cascade goes on, so chains sound like a little tune
   const CHAIN = [N.E5, N.G5, N.A5, N.C6, N.D6, N.E6, N.G6, N.A6];
 
@@ -202,6 +202,24 @@ window.SND = (() => {
     // a sparkly gem goes off: a soft puff and a chime shimmer
     blast() { lab(LEVEL.blast, (v) => { v.noise({ filter: "lowpass", f: 2400, to: 700, dur: 0.16, vol: 0.14, attack: 0.01 });
       [N.A6, N.E6, N.C7, N.G6].forEach((f, i) => v.bell({ at: 0.03 + i * 0.045, f, vol: 0.03, parts: INST.chime, len: 0.6, wet: 0.45 })); }); },
+    // a cross gem goes off: two bright beams sweep out along the row and the column ("zing")
+    beam() { lab(LEVEL.beam, (v) => {
+      v.noise({ f: 1500, to: 7000, q: 3, dur: 0.22, vol: 0.09, attack: 0.01 });
+      v.noise({ at: 0.03, f: 1200, to: 5500, q: 3, dur: 0.22, vol: 0.07, attack: 0.01 });
+      v.tone({ f: N.E6, to: N.E7, glide: 0.18, dur: 0.24, vol: 0.05, type: "triangle", lp: 6000, wet: 0.3 });
+      [N.B6, N.E7].forEach((f, i) => v.bell({ at: 0.16 + i * 0.06, f, vol: 0.035, parts: INST.chime, len: 0.6, wet: 0.45 }));
+    }); },
+    // a rainbow gem goes off: a sweep of celesta notes, one for each colour, climbing into a shimmer
+    rainbow() { lab(LEVEL.rainbow, (v) => {
+      [N.C6, N.D6, N.E6, N.G6, N.A6, N.C7, N.E7].forEach((f, i) => v.bell({ at: i * 0.045, f, vol: 0.045, parts: INST.celesta, wet: 0.45 }));
+      v.noise({ filter: "highpass", f: 6500, at: 0.1, dur: 0.45, vol: 0.035, attack: 0.08 });
+      v.bell({ at: 0.34, f: N.G7, vol: 0.03, parts: INST.triangle, len: 0.7, wet: 0.55 });
+    }); },
+    // a rainbow gem is made: a music-box twinkle going up
+    madeRainbow() { lab(LEVEL.made, (v) => {
+      [N.G6, N.B6, N.D7, N.G7].forEach((f, i) => v.bell({ at: i * 0.06, f, vol: 0.04, parts: INST.musicBox, wet: 0.45 }));
+      v.noise({ filter: "highpass", f: 6000, dur: 0.3, vol: 0.03, attack: 0.05 });
+    }); },
     // no moves left, the gems mix: Puff (house clear) then Chime Sparkle
     shuffle() { lab(LEVEL.shuffle, (v) => { v.noise({ filter: "lowpass", f: 2400, to: 900, dur: 0.1, vol: 0.12, attack: 0.02 });
       [N.A6, N.E6, N.C7, N.G6].forEach((f, i) => v.bell({ at: 0.12 + i * 0.05, f, vol: 0.03, parts: INST.chime, len: 0.6, wet: 0.45 })); }); },

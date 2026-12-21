@@ -24,7 +24,7 @@
   function defaults() {
     return {
       v: 1, mode: "zen", seenHelp: false,
-      opts: { sound: true, hints: true, sparkles: false, set: GEMS.DEFAULT_SET },
+      opts: { sound: true, hints: true, specials: true, set: GEMS.DEFAULT_SET },
       zen: { save: null, score: 0, best: 0, next: MILESTONE },
       levels: { level: 1, unlocked: 1, stars: {}, save: null, score: 0, movesLeft: lvMoves(1), extra: 0 },
       daily: { day: null, save: null, score: 0, movesLeft: DAILY_MOVES, done: false, best: {}, streak: 0, lastDay: null },
@@ -37,6 +37,8 @@
         const d = defaults(); for (const k of ["opts", "zen", "levels", "daily"]) s[k] = Object.assign(d[k], s[k]);
         // players from before the v2.1 launch kept the old default gems; move them over unless they picked a set
         if (!s.opts.setPicked && s.opts.set !== GEMS.DEFAULT_SET) s.opts.set = GEMS.DEFAULT_SET;
+        // the old "Sparkly gems" switch (off by default) became "Special gems" (on by default)
+        delete s.opts.sparkles;
         return Object.assign(d, s);
       }
     } catch (e) { /* a fresh start */ }
@@ -85,9 +87,11 @@
   function place(el, i) { const [x, y] = xy(i); el.style.transform = `translate(${x}px, ${y}px)`; }
   function makeGemEl(g, i) {
     const el = document.createElement("div");
-    el.className = "gem" + (g.sp ? " sp" : "");
-    el.innerHTML = `<img alt="" src="${GEMS.url(S.opts.set, GEMS.KINDS[g.k])}">` + (g.sp ? `<img class="ring" alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(GEMS.specialRing())}">` : "");
-    el.dataset.k = g.k;
+    el.className = "gem" + (g.sp ? " sp sp-" + g.sp : "");
+    el.innerHTML = g.sp === "rainbow" ? `<img alt="" src="${GEMS.specialUrl("rainbow")}">`
+      : `<img alt="" src="${GEMS.url(S.opts.set, GEMS.KINDS[g.k])}">` +
+        (g.sp === "burst" ? `<img class="ring" alt="" src="${GEMS.specialUrl("ring")}">` : g.sp === "cross" ? `<img class="xmark" alt="" src="${GEMS.specialUrl("cross")}">` : "");
+    el.dataset.k = g.k == null ? "rainbow" : g.k;
     gemsEl.appendChild(el);
     els.set(g.id, el); idx.set(g.id, i); place(el, i);
     return el;
@@ -100,9 +104,9 @@
 
   function newGame(mode) {
     const m = S[mode];
-    if (mode === "zen") return new E.Game({ seed: (Math.random() * 2 ** 32) >>> 0, kinds: 6, sparkles: S.opts.sparkles });
-    if (mode === "levels") return new E.Game({ seed: (Math.random() * 2 ** 32) >>> 0, kinds: lvKinds(m.level), sparkles: S.opts.sparkles });
-    return new E.Game({ seed: E.daySeed(m.day), kinds: 6, sparkles: S.opts.sparkles });
+    if (mode === "zen") return new E.Game({ seed: (Math.random() * 2 ** 32) >>> 0, kinds: 6, specials: S.opts.specials });
+    if (mode === "levels") return new E.Game({ seed: (Math.random() * 2 ** 32) >>> 0, kinds: lvKinds(m.level), specials: S.opts.specials });
+    return new E.Game({ seed: E.daySeed(m.day), kinds: 6, specials: S.opts.specials });
   }
   function resetMode(mode) {
     const m = S[mode];
@@ -115,7 +119,7 @@
     S.mode = mode;
     const m = S[mode];
     if (mode === "daily" && m.day !== today()) { m.day = today(); resetMode("daily"); }
-    game = m.save ? new E.Game(Object.assign({ sparkles: S.opts.sparkles }, m.save)) : newGame(mode);
+    game = m.save ? new E.Game(Object.assign({ specials: S.opts.specials }, m.save)) : newGame(mode);
     if (!m.save) m.save = game.save();
     save();
     renderAll(); renderModes(); renderStats(); defaultHint(); resetIdle();
@@ -166,7 +170,7 @@
   const tr = (i, dy) => { const [x, y] = xy(i); return `translate(${x}px, ${y + (dy || 0)}px)`; };
 
   function burst(i, k) {
-    if (reduced.matches) return;
+    if (reduced.matches || k == null) return;
     const [x, y] = xy(i), c = cell;
     for (let n = 0; n < 3; n++) {
       const s = document.createElement("img");
@@ -190,6 +194,37 @@
     fx.appendChild(p);
     anim(p, [{ opacity: 0, transform: "translate(-50%, -30%) scale(0.7)" }, { opacity: 1, transform: "translate(-50%, -60%) scale(1)", offset: 0.25 },
       { opacity: 0, transform: "translate(-50%, -140%) scale(1)" }], 750).then(() => p.remove());
+  }
+  // special gem effects (flat shapes in the fx layer; skipped for reduced motion)
+  const fxEl = (html, css) => { const d = document.createElement("div"); d.className = "sfx " + css; d.innerHTML = html || ""; fx.appendChild(d); return d; };
+  function ringFx(i) { // burst: a golden ring that opens over the 3x3
+    if (reduced.matches) return;
+    const [x, y] = xy(i), d = fxEl("", "sfx-ring");
+    d.style.left = x + cell / 2 + "px"; d.style.top = y + cell / 2 + "px"; d.style.width = d.style.height = cell * 3 + "px";
+    anim(d, [{ transform: "translate(-50%,-50%) scale(0.25)", opacity: 1 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 0.9, offset: 0.6 }, { transform: "translate(-50%,-50%) scale(1.1)", opacity: 0 }], 420).then(() => d.remove());
+  }
+  function beamFx(i) { // cross: a bright beam along the row and one down the column
+    if (reduced.matches) return;
+    const [x, y] = xy(i);
+    const h = fxEl("", "sfx-beam"), v = fxEl("", "sfx-beam");
+    h.style.left = "0px"; h.style.top = y + cell * 0.3 + "px"; h.style.width = W * cell + "px"; h.style.height = cell * 0.4 + "px";
+    v.style.top = "0px"; v.style.left = x + cell * 0.3 + "px"; v.style.height = W * cell + "px"; v.style.width = cell * 0.4 + "px";
+    anim(h, [{ transform: "scaleX(0)", opacity: 1, transformOrigin: `${x + cell / 2}px 50%` }, { transform: "scaleX(1)", opacity: 1, offset: 0.45, transformOrigin: `${x + cell / 2}px 50%` }, { transform: "scaleX(1) scaleY(0.2)", opacity: 0, transformOrigin: `${x + cell / 2}px 50%` }], 460).then(() => h.remove());
+    anim(v, [{ transform: "scaleY(0)", opacity: 1, transformOrigin: `50% ${y + cell / 2}px` }, { transform: "scaleY(1)", opacity: 1, offset: 0.45, transformOrigin: `50% ${y + cell / 2}px` }, { transform: "scaleY(1) scaleX(0.2)", opacity: 0, transformOrigin: `50% ${y + cell / 2}px` }], 460).then(() => v.remove());
+  }
+  function rainbowFx(rb) { // rainbow: sparkles fly from the rainbow gem to every gem of the chosen colour
+    if (reduced.matches) return;
+    const [x0, y0] = xy(rb.i), sz = cell * 0.42;
+    const tw = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(GEMS.twinkle(rb.k == null ? "#fff" : GEMS.PAL[GEMS.KINDS[rb.k]][1]))}`;
+    rb.cells.filter((j) => j !== rb.i).forEach((j, n) => {
+      const [x1, y1] = xy(j), s = document.createElement("img");
+      s.src = tw; s.style.width = s.style.height = sz + "px"; fx.appendChild(s);
+      const a = (cx, cy) => `translate(${cx + cell / 2 - sz / 2}px, ${cy + cell / 2 - sz / 2}px)`;
+      anim(s, [{ transform: a(x0, y0) + " scale(0.4)", opacity: 0 }, { transform: a(x0, y0) + " scale(0.8)", opacity: 1, offset: 0.15 }, { transform: a(x1, y1) + " scale(1.2) rotate(180deg)", opacity: 1, offset: 0.85 }, { transform: a(x1, y1) + " scale(0.6) rotate(220deg)", opacity: 0 }], 300 + n * 12).then(() => s.remove());
+    });
+    const d = fxEl("", "sfx-ring sfx-rainbow");
+    d.style.left = x0 + cell / 2 + "px"; d.style.top = y0 + cell / 2 + "px"; d.style.width = d.style.height = cell * 2.6 + "px";
+    anim(d, [{ transform: "translate(-50%,-50%) scale(0.2)", opacity: 1 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 0 }], 480).then(() => d.remove());
   }
   const WORDS = ["", "", "Nice!", "Sparkly!", "Dazzling!", "Brilliant!", "Radiant!"];
   function showWord(chain) {
@@ -249,10 +284,17 @@
     const m = M();
     // 1. the matched gems sparkle away
     const biggest = step.runs.reduce((s, r) => Math.max(s, r.len), 0);
-    SND.clear(step.chain, biggest);
+    if (step.runs.length) SND.clear(step.chain, biggest);
     // a row and a column sharing a gem (an L, T or + shape): a special little fanfare
     if (step.runs.some((r, i) => step.runs.some((q, j) => j > i && r.cells.some((c) => q.cells.includes(c))))) SND.cross();
-    if (step.blasts.length) SND.blast();
+    // special gems going off: each has its own sound and a flat light effect on the board
+    if (step.rainbow.length || step.blasts.length) {
+      for (const rb of step.rainbow) { SND.rainbow(); rainbowFx(rb); }
+      if (step.blasts.some((b) => b.type === "cross")) SND.beam();
+      if (step.blasts.some((b) => b.type === "burst")) SND.blast();
+      for (const b of step.blasts) (b.type === "cross" ? beamFx : ringFx)(b.i);
+      await wait(step.rainbow.length ? 320 : 170);
+    }
     if (step.chain >= 2) showWord(step.chain);
     const gone = [];
     for (const c of step.cleared) {
@@ -261,7 +303,8 @@
       burst(c.i, c.k);
       gone.push(anim(el, [{ transform: tr(c.i) + " scale(1)", opacity: 1 }, { transform: tr(c.i) + " scale(1.2)", opacity: 1, offset: 0.35 }, { transform: tr(c.i) + " scale(0.1)", opacity: 0 }], 170).then(() => el.remove()));
     }
-    step.runs.forEach((r) => scorePop(r.cells, Math.round(step.points * r.cells.length / step.cleared.length)));
+    if (step.runs.length) step.runs.forEach((r) => scorePop(r.cells, Math.round(step.points * r.cells.length / step.cleared.length)));
+    else scorePop(step.cleared.map((c) => c.i), step.points);
     m.score += step.points;
     renderStats();
     // sparkly gems made by a run of 4 or more
@@ -269,7 +312,9 @@
       const el = makeGemEl(mk.gem, mk.i);
       anim(el, [{ transform: tr(mk.i) + " scale(0.2)", opacity: 0 }, { transform: tr(mk.i) + " scale(1)", opacity: 1 }], 220);
     }
-    if (step.made.length) SND.made();
+    // a new special gem: burst = the shimmer, rainbow = a music-box sparkle (cross already had its fanfare)
+    if (step.made.some((m) => m.gem.sp === "rainbow")) SND.madeRainbow();
+    else if (step.made.some((m) => m.gem.sp === "burst")) SND.made();
     await Promise.all(gone);
     // 2. gems fall into the gaps; new ones drop in from above
     const moves = [];
@@ -528,25 +573,33 @@
 
   // how to play
   $("demo").innerHTML = ["red", "red", "blue", "red", "yellow"].map((k, n) => `<img class="d${n}" alt="" src="${GEMS.url(S.opts.set, k)}">`).join("") + `<span class="hand">${GEMS.icon("tap")}</span>`;
+  // the help card's special gems: each one drawn as it looks on the board
+  const spPic = (sp) => `<span class="gem sp sp-${sp} sp-pic">` + (sp === "rainbow" ? `<img alt="" src="${GEMS.specialUrl("rainbow")}">`
+    : `<img alt="" src="${GEMS.url(S.opts.set, sp === "burst" ? "red" : "green")}"><img class="${sp === "burst" ? "ring" : "xmark"}" alt="" src="${GEMS.specialUrl(sp === "burst" ? "ring" : "cross")}">`) + "</span>";
+  $("help-specials").innerHTML = [
+    ["burst", "<b>Line up 4</b> to make a <b>starry gem</b>. Match it and it clears the gems around it."],
+    ["cross", "<b>Make an L or T</b> to make a <b>cross gem</b>. It clears its whole row and column."],
+    ["rainbow", "<b>Line up 5</b> to make a <b>rainbow gem</b>. Swap it with any gem to clear every gem of that colour."],
+  ].map(([sp, t]) => `<li>${spPic(sp)}<span>${t}</span></li>`).join("");
   $("help-btn").onclick = () => { SND.tap(); openModal($("help")); };
   $("help").addEventListener("click", (e) => { if (e.target.closest("[data-close]")) { S.seenHelp = true; save(); } });
 
   // settings
   const optSound = $("opt-sound"), optHints = $("opt-hints"), optSp = $("opt-sparkles");
   function renderSettings() {
-    optSound.checked = S.opts.sound; optHints.checked = S.opts.hints; optSp.checked = S.opts.sparkles;
+    optSound.checked = S.opts.sound; optHints.checked = S.opts.hints; optSp.checked = S.opts.specials;
     $("sets").innerHTML = Object.entries(GEMS.SETS).map(([id, s]) =>
       `<button class="setopt" role="radio" aria-checked="${id === S.opts.set}" data-set="${id}"><span class="g">${["red", "blue", "pink"].map((k) => `<img alt="" src="${GEMS.url(id, k)}">`).join("")}</span><span>${s.name}</span></button>`).join("");
     for (const b of $("sets").querySelectorAll(".setopt")) b.onclick = () => { S.opts.set = b.dataset.set; S.opts.setPicked = true; save(); SND.tap(); renderSettings(); restyle(); };
   }
   function restyle() {
-    for (const [id, el] of els) { const g = game.grid[idx.get(id)]; if (g) el.querySelector("img").src = GEMS.url(S.opts.set, GEMS.KINDS[g.k]); }
+    for (const [id, el] of els) { const g = game.grid[idx.get(id)]; if (g && g.k != null) el.querySelector("img").src = GEMS.url(S.opts.set, GEMS.KINDS[g.k]); }
     $("demo").querySelectorAll("img").forEach((im, n) => { im.src = GEMS.url(S.opts.set, ["red", "red", "blue", "red", "yellow"][n]); });
   }
   $("settings-btn").onclick = () => { SND.tap(); renderSettings(); openModal($("settings")); };
   optSound.onchange = () => { S.opts.sound = optSound.checked; SND.set(S.opts.sound); save(); SND.tap(); };
   optHints.onchange = () => { S.opts.hints = optHints.checked; save(); SND.tap(); if (!S.opts.hints) clearHint(); resetIdle(); };
-  optSp.onchange = () => { S.opts.sparkles = optSp.checked; game.sparkles = S.opts.sparkles; save(); SND.tap(); };
+  optSp.onchange = () => { S.opts.specials = optSp.checked; game.sparkles = S.opts.specials; save(); SND.tap(); };
 
   // levels list
   function openLevels() {

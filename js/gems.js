@@ -313,6 +313,29 @@ window.GEMS = (function () {
     return svg(`<circle cx="20" cy="20" r="17.5" fill="none" stroke="#e08fc6" stroke-width="1.6" stroke-dasharray="0.1 3.6" stroke-linecap="round"/>` + s);
   }
 
+  // ---- the three special gems (Jaime picked all three, 2026-12-20) ----------------------------------
+  // burst gem: the gem wears specialRing() (golden stars turning on a dotted pink ring)
+  // cross gem: the gem with a bright "+" of light over it
+  function crossMark() {
+    const bar = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(w, h) / 2}" fill="#fff8d6" stroke="${INK}" stroke-width="1.3"/>`;
+    return svg(bar(1, 17.2, 38, 5.6) + bar(17.2, 1, 5.6, 38) + `<rect x="17.85" y="17.85" width="4.3" height="4.3" fill="#fff8d6"/>` + sparkle(20, 20, 5.2, "#ffc93a"));
+  }
+  // rainbow gem: no colour of its own, so it wears all seven: a round cut in seven flat slices
+  function rainbowGem() {
+    const cols = ["#f2566c", "#ff9a42", "#ffca38", "#3ec383", "#5aaaf6", "#9d67e1", "#ff80c0"];
+    let f = "";
+    for (let i = 0; i < 7; i++) {
+      const a0 = -Math.PI / 2 + (i / 7) * Math.PI * 2, a1 = -Math.PI / 2 + ((i + 1) / 7) * Math.PI * 2, R = 16.8;
+      f += `<path d="M20 20 L${(20 + Math.cos(a0) * R).toFixed(2)} ${(20 + Math.sin(a0) * R).toFixed(2)} A${R} ${R} 0 0 1 ${(20 + Math.cos(a1) * R).toFixed(2)} ${(20 + Math.sin(a1) * R).toFixed(2)} Z" fill="${cols[i]}"/>`;
+    }
+    return svg(f + `<circle cx="20" cy="20" r="8.4" fill="#fffaf3" stroke="${INK}" stroke-width="1.2" opacity="0.95"/>` +
+      `<circle cx="20" cy="20" r="16.8" fill="none" stroke="${INK}" stroke-width="${SW}"/>` + sparkle(20, 20, 4.4, "#ffc93a") + sparkle(12.5, 11.5, 3.2));
+  }
+  const dataUrl = (x) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(x);
+  const SPECIAL_ART = { ring: () => dataUrl(specialRing()), cross: () => dataUrl(crossMark()), rainbow: () => dataUrl(rainbowGem()) };
+  const specialCache = {};
+  const specialUrl = (name) => specialCache[name] || (specialCache[name] = SPECIAL_ART[name]());
+
   // ---- little pieces of UI art -------------------------------------------------------------------
   // the title plate's ornament: a small blue round brilliant with a sparkle that twinkles (see CSS .orn-twinkle)
   function ornament() {
@@ -392,5 +415,5 @@ window.GEMS = (function () {
   const icon = (name, cls) => `<svg class="ic ic-${name}${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICON_ART[name]()}</svg>`;
   const iconUrl = (name) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${ICON_ART[name]()}</svg>`);
 
-  return { icon, iconUrl, KINDS, NAMES, PAL, JEWEL, CUTS, SETS, SHAPE_OF, DEFAULT_SET, url, markup, specialRing, ornament, twinkle, backdropTile, scallops, sparkle, svg };
+  return { specialUrl, icon, iconUrl, KINDS, NAMES, PAL, JEWEL, CUTS, SETS, SHAPE_OF, DEFAULT_SET, url, markup, specialRing, ornament, twinkle, backdropTile, scallops, sparkle, svg };
 })();
