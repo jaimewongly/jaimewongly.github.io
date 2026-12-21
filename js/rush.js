@@ -355,7 +355,8 @@ class RushScene extends Phaser.Scene {
     this.coinText = addText(this, 1214, 36, '0', 28, THEME.ink, { fontStyle: '600' }).setOrigin(1, 0.5).setDepth(10);
     const cg = this.add.graphics().setDepth(9);
     drawCoin(cg, 1130, 36, 17);
-    this.streakText = addText(this, 1000, 36, '', 21, THEME.redDark, { fontStyle: '600' }).setOrigin(0.5).setDepth(10);
+    this.streakText = addText(this, 1012, 36, '', 21, THEME.redDark, { fontStyle: '600' }).setOrigin(0.5).setDepth(10);
+    this.streakIcon = hiIcon(this, 986, 35, 'fire', 24).setDepth(10); this.streakIcon.wantVisible = false;
   }
 
   buildChef() {
@@ -603,7 +604,7 @@ class RushScene extends Phaser.Scene {
     this.served++;
     const S = SPOTS[c.spot];
     this.say(S.x + 150, S.y - 10, '+' + total + (tip ? '  (' + tip + ' tip)' : ''), THEME.coinDark, 26);
-    if (this.streak === 3) { this.say(640, 260, 'Hot streak! 🔥', THEME.red, 40); Sfx.yay(); }
+    if (this.streak === 3) { this.say(640, 260, 'Hot streak!', THEME.red, 40); Sfx.yay(); }
     Sfx.coin(0); Sfx.coin(1);
     this.customerLeaves(c, true);
     void p;
@@ -978,7 +979,9 @@ class RushScene extends Phaser.Scene {
     if (gk > 0) u.fillStyle(gk >= 1 ? hex(THEME.mint) : hex(THEME.sun)).fillRoundedRect(gx, 22, Math.max(28, gw * gk), 28, 14);
     this.goalText.setText('Goal ' + this.earned + ' / ' + d.goal);
     this.coinText.setText(String(this.earned));
-    this.streakText.setText(this.streak >= 3 ? '🔥 x' + this.streak : '');
+    this.streakText.setText(this.streak >= 3 ? 'x' + this.streak : '');
+    this.streakIcon.wantVisible = this.streak >= 3;
+    if (this.streakIcon.texture.key !== '__WHITE') { this.streakIcon.setVisible(this.streak >= 3); this.streakIcon.x = this.streakText.x - this.streakText.width / 2 - 16; }
     }
 
     // clear away pizza pictures that weren't shown this frame (eaten, trashed, or left with a customer)

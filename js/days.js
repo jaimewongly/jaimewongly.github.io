@@ -41,7 +41,8 @@ class DaysScene extends Phaser.Scene {
     addText(this, x + 22, y + 16, label, 34, open ? THEME.red : THEME.inkSoft, { fontStyle: '600' });
     addText(this, x + 22, y + 56, d.n === 11 ? 'Go for a high score!' : d.title, 23, open ? THEME.ink : THEME.inkSoft, { wordWrap: { width: w - 40 } });
     if (!open) {
-      addText(this, x + w / 2, y + h - 48, '🔒 Finish day ' + (d.n - 1) + ' first', 21, THEME.inkSoft).setOrigin(0.5);
+      const lk = addText(this, x + w / 2 + 14, y + h - 48, 'Finish day ' + (d.n - 1) + ' first', 21, THEME.inkSoft).setOrigin(0.5);
+      hiIcon(this, lk.x - lk.width / 2 - 18, y + h - 49, 'lock', 26);
       return;
     }
     addText(this, x + 22, y + h - 76, d.n === 11 ? 'Best: ' + (Save.data.bestCoins[11] || 0) + ' coins' : 'Goal: ' + d.goal + ' coins', 20, THEME.inkSoft);

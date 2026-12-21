@@ -74,7 +74,7 @@ function addButton(scene, x, y, w, h, label, opts = {}) {
   const g = scene.add.graphics();
   const t = addText(scene, 0, 0, label, opts.size || 26, opts.color || THEME.ink, { fontStyle: '600', align: 'center' })
     .setOrigin(0.5);
-  const r = Math.min(h / 2, 22);
+  const r = opts.round ? h / 2 : Math.min(h / 2, 22);
   c.enabled = true;
   c.draw = (fill, edge, textColor) => {
     c.fillColor = fill; c.edgeColor = edge;
@@ -626,23 +626,53 @@ const Music = {
   },
 };
 
+// Drawn house icons (js/house-icons.js) as Phaser textures, in place of emoji.
+const HI_IMG = {};
+function hiIcon(scene, x, y, name, px) {
+  const key = 'hi-' + name;
+  let im = HI_IMG[name];
+  if (!im) { im = HI_IMG[name] = new Image(); im.src = HOUSE_ICONS.url(name, 128); }
+  const s = scene.add.image(x, y, '__WHITE').setVisible(false);
+  const put = () => {
+    if (!s.scene) return;
+    if (!scene.textures.exists(key)) scene.textures.addImage(key, im);
+    s.setTexture(key).setDisplaySize(px, px).setVisible(s.wantVisible !== false);
+  };
+  s.swap = (n) => { name = n; const k2 = 'hi-' + n; let i2 = HI_IMG[n]; if (!i2) { i2 = HI_IMG[n] = new Image(); i2.src = HOUSE_ICONS.url(n, 128); }
+    const go = () => { if (!s.scene) return; if (!scene.textures.exists(k2)) scene.textures.addImage(k2, i2); s.setTexture(k2).setDisplaySize(px, px); };
+    if (i2.complete && i2.naturalWidth) go(); else i2.addEventListener('load', go, { once: true }); };
+  if (im.complete && im.naturalWidth) put(); else im.addEventListener('load', put, { once: true });
+  return s;
+}
+['music', 'sound', 'sound-off', 'lock', 'fire', 'arcade'].forEach((n) => { HI_IMG[n] = new Image(); HI_IMG[n].src = HOUSE_ICONS.url(n, 128); });
+
+// Back to the arcade: the same little cabinet button every one of Jaime's games has, top-left.
+function addArcadeButton(scene, x, y) {
+  const b = addButton(scene, x, y, 58, 58, '', { round: true, onClick: () => { location.href = 'https://jaimewongly.github.io/arcade/'; } });
+  b.add(hiIcon(scene, 0, 0, 'arcade', 34));
+  return b;
+}
+
 function addMusicButton(scene, x, y) {
-  const b = addButton(scene, x, y, 64, 58, '🎵', {
-    size: 26,
-    onClick: () => { Music.setOn(!Music.on); b.label.setAlpha(Music.on ? 1 : 0.3); },
+  const b = addButton(scene, x, y, 58, 58, '', {
+    round: true,
+    onClick: () => { Music.setOn(!Music.on); ic.setAlpha(Music.on ? 1 : 0.3); },
   });
-  b.label.setAlpha(Music.on ? 1 : 0.3);
+  const ic = hiIcon(scene, 0, 0, 'music', 32).setAlpha(Music.on ? 1 : 0.3);
+  b.add(ic);
   return b;
 }
 
 function addMuteButton(scene, x, y) {
-  const b = addButton(scene, x, y, 64, 58, Sfx.muted ? '🔇' : '🔊', {
-    size: 26,
+  const b = addButton(scene, x, y, 58, 58, '', {
+    round: true,
     onClick: () => {
       Sfx.setMuted(!Sfx.muted);
-      b.label.setText(Sfx.muted ? '🔇' : '🔊');
+      ic.swap(Sfx.muted ? 'sound-off' : 'sound');
     },
   });
+  const ic = hiIcon(scene, 0, 0, Sfx.muted ? 'sound-off' : 'sound', 32);
+  b.add(ic);
   return b;
 }
 
