@@ -118,7 +118,7 @@
     gen++;
     const W = n * U + 2 * M, svg = $("svg");
     svg.setAttribute("viewBox", `${-M} ${-M} ${W} ${W}`);
-    let cellsS = "", cluesS = "", linesO = "", linesF = "", grooves = "", sleepers = "", railsO = "", railsI = "", crosses = "", dots = "", flashes = "";
+    let cellsS = "", cluesS = "", crosses = "", dots = "", flashes = "";
     for (let k = 0; k < n * n; k++) {
       const r = Math.floor(k / n), c = k % n;
       cellsS += `<rect class="cellbg" data-k="${k}" x="${c * U}" y="${r * U}" width="${U}" height="${U}"/>`;
@@ -127,27 +127,17 @@
     for (let e = 0; e < T.E; e++) {
       const [x1, y1] = dotXY(T.ends[e][0]), [x2, y2] = dotXY(T.ends[e][1]), mx = (x1 + x2) / 2, my = (y1 + y2) / 2, s = 1.3;
       const seg = `x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"`;
-      linesO += `<line class="lo" data-e="${e}" ${seg}/>`;
-      linesF += `<line class="lf" data-e="${e}" ${seg}/>`;
-      grooves += `<line class="lg" data-e="${e}" ${seg}/>`;
-      railsO += `<line class="ro" data-e="${e}" ${seg}/>`;
-      railsI += `<line class="ri" data-e="${e}" ${seg}/>`;
-      // two sleepers per piece of track, shown when the circuit is finished
-      const h = y1 === y2, sl = [0.3, 0.7].map(t => { const x = x1 + (x2 - x1) * t, y = y1 + (y2 - y1) * t;
-        return `<rect x="${x - (h ? .65 : 2.25)}" y="${y - (h ? 2.25 : .65)}" width="${h ? 1.3 : 4.5}" height="${h ? 4.5 : 1.3}" rx=".45"/>`; }).join("");
-      sleepers += `<g class="sl" data-e="${e}">${sl}</g>`;
       flashes += `<line class="flash" data-e="${e}" ${seg}/>`;
       crosses += `<path class="cross" data-e="${e}" d="M${mx - s} ${my - s}L${mx + s} ${my + s}M${mx + s} ${my - s}L${mx - s} ${my + s}"/>`;
     }
     for (let v = 0; v < T.V; v++) { const [x, y] = dotXY(v); dots += `<circle class="ring" data-v="${v}" cx="${x}" cy="${y}" r="2"/><circle class="dot" data-v="${v}" cx="${x}" cy="${y}" r=".8"/>`; }
-    svg.innerHTML = `<rect x="${-M}" y="${-M}" width="${W}" height="${W}" fill="transparent"/><g>${cellsS}</g><g>${cluesS}</g><g>${flashes}</g><g>${crosses}</g><g>${dots}</g><g>${sleepers}</g><g>${linesO}</g><g>${linesF}</g><g>${grooves}</g><g>${railsO}</g><g>${railsI}</g><g id="park-layer"></g><g id="runner-layer"></g>`;
+    svg.innerHTML = `<rect x="${-M}" y="${-M}" width="${W}" height="${W}" fill="transparent"/><g>${cellsS}</g><g>${cluesS}</g><g>${flashes}</g><g>${crosses}</g><g>${dots}</g><g id="t-o"></g><g id="t-f"></g><g id="t-s"></g><g id="park-layer"></g><g id="runner-layer"></g>`;
     const pick = (sel, attr, len) => { const a = new Array(len); svg.querySelectorAll(sel).forEach(x => a[+x.dataset[attr]] = x); return a; };
-    el = { cell: pick(".cellbg", "k", n * n), clue: pick(".clue", "k", n * n), lo: pick(".lo", "e", T.E), lf: pick(".lf", "e", T.E),
-      lg: pick(".lg", "e", T.E), sl: pick(".sl", "e", T.E), ro: pick(".ro", "e", T.E), ri: pick(".ri", "e", T.E),
+    el = { cell: pick(".cellbg", "k", n * n), clue: pick(".clue", "k", n * n), lo: [], lf: [], sl: [],
       cross: pick(".cross", "e", T.E), flash: pick(".flash", "e", T.E), dot: pick(".dot", "v", T.V), ring: pick(".ring", "v", T.V) };
     $("board").classList.remove("won");
     // thinner track on big boards, a bit bolder on small ones
-    parkV = -1;
+    parkV = -1; trackKey = "";
     $("park-layer").innerHTML = `<g class="park"><g class="flip">${TH.engine(0.78)}</g></g>`;
     fitBoard();
   }
@@ -158,7 +148,62 @@
     const w = wrap.clientWidth - 10, h = wrap.clientHeight - 16;
     const bw = Math.floor(Math.max(200, Math.min(w, h, n * 70 + 80)));
     document.documentElement.style.setProperty("--bw", bw + "px");
+    layTrack(bw);
   }
+
+  // The track, from the first sketch: two grey rails with wooden slats on top.
+  // It is laid out in device pixels so every rail and slat edge lands on a whole pixel and stays crisp
+  // (Jaime: no scaling blur). Redrawn whenever the board's size or place on screen changes.
+  let trackKey = "", lastBw = 0;
+  function layTrack(bw) {
+    if (!T || !el.lo || !$("t-o")) return;
+    lastBw = bw;
+    const svgEl = $("svg"), r = svgEl.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    const W = n * U + 2 * M, q = (bw / W) * dpr;                      // device pixels per board unit
+    const ox = ((r.left * dpr) % 1 + 1) % 1, oy = ((r.top * dpr) % 1 + 1) % 1;   // where the svg starts inside a pixel
+    const key = [n, bw, dpr, ox.toFixed(3), oy.toFixed(3)].join();
+    if (key === trackKey && el.lo.length) return;
+    trackKey = key;
+    // board units -> the nearest whole device pixel, back in board units
+    const sx = u => (Math.round((u + M) * q + ox) - ox) / q - M, sy = u => (Math.round((u + M) * q + oy) - oy) / q - M;
+    const px = d => d / q;                                            // a length of d device pixels, in board units
+    const k = U / 28;                                                 // the sheet's track was drawn for 26-unit cells
+    const inW = Math.max(2, 2 * Math.round(1.3 * k * q / 2));         // rail widths are even, so the centre sits on a pixel line
+    const edge = Math.max(1, Math.round(0.85 * k * q)), outW = inW + 2 * edge;
+    const d = 3.4 * k, ext = 3.4 * k, slL = 13 * k, slW = 4 * k, b = Math.max(1, Math.round(0.5 * k * q));
+    let o = "", f = "", sl = "";
+    for (let e = 0; e < T.E; e++) {
+      const [x1, y1] = dotXY(T.ends[e][0]), [x2, y2] = dotXY(T.ends[e][1]), h = y1 === y2;
+      let path;
+      if (h) { const a = sx(Math.min(x1, x2) - ext), z = sx(Math.max(x1, x2) + ext);
+        path = `M${a} ${sy(y1 - d)}H${z}M${a} ${sy(y1 + d)}H${z}`; }
+      else { const a = sy(Math.min(y1, y2) - ext), z = sy(Math.max(y1, y2) + ext);
+        path = `M${sx(x1 - d)} ${a}V${z}M${sx(x1 + d)} ${a}V${z}`; }
+      o += `<path class="lo" data-e="${e}" d="${path}" stroke-width="${px(outW)}"/>`;
+      f += `<path class="lf" data-e="${e}" d="${path}" stroke-width="${px(inW)}"/>`;
+      let g = "";
+      for (const t of [0.25, 0.75]) {
+        const cx = x1 + (x2 - x1) * t, cy = y1 + (y2 - y1) * t, hw = (h ? slW : slL) / 2, hh = (h ? slL : slW) / 2;
+        const L = sx(cx - hw), R = sx(cx + hw), Tp = sy(cy - hh), B = sy(cy + hh);
+        g += `<rect class="so" x="${L}" y="${Tp}" width="${R - L}" height="${B - Tp}" rx="${px(Math.max(1, Math.round(.9 * k * q)))}"/>` +
+          `<rect class="si" x="${L + px(b)}" y="${Tp + px(b)}" width="${R - L - 2 * px(b)}" height="${B - Tp - 2 * px(b)}" rx="${px(Math.max(0, Math.round(.5 * k * q)))}"/>`;
+      }
+      sl += `<g class="sl" data-e="${e}">${g}</g>`;
+    }
+    $("t-o").innerHTML = o; $("t-f").innerHTML = f; $("t-s").innerHTML = sl;
+    const pick = (sel, len) => { const a = new Array(len); svgEl.querySelectorAll(sel).forEach(x => a[+x.dataset.e] = x); return a; };
+    el.lo = pick(".lo", T.E); el.lf = pick(".lf", T.E); el.sl = pick(".sl", T.E);
+    if (P && P.length === T.E) for (let e = 0; e < T.E; e++) [el.lo[e], el.lf[e], el.sl[e]].forEach(x => x.classList.toggle("on", P[e] === 1));
+  }
+  // the scenery behind everything, drawn to the window's size
+  let sceneKey = "";
+  function paintScenery() {
+    const w = window.innerWidth, h = window.innerHeight, key = w + "x" + h;
+    if (key === sceneKey || !TH.scenery) return; sceneKey = key;
+    $("scenery").innerHTML = TH.scenery(w, h);
+  }
+  paintScenery();
+  window.addEventListener("resize", paintScenery);
   window.addEventListener("resize", fitBoard);
   window.addEventListener("load", fitBoard);
   if (document.fonts) document.fonts.ready.then(fitBoard);
@@ -180,9 +225,10 @@
   }
 
   function renderAll() {
+    if (lastBw) layTrack(lastBw);   // the board may have shifted a fraction of a pixel
     const { clueOn, clueX, deg } = lineCounts();
     for (let e = 0; e < T.E; e++) {
-      el.lo[e].classList.toggle("on", P[e] === 1); el.lf[e].classList.toggle("on", P[e] === 1); el.lg[e].classList.toggle("on", P[e] === 1);
+      el.lo[e].classList.toggle("on", P[e] === 1); el.lf[e].classList.toggle("on", P[e] === 1); el.sl[e].classList.toggle("on", P[e] === 1);
       el.cross[e].classList.toggle("on", P[e] === 2);
     }
     for (let k = 0; k < n * n; k++) {
@@ -263,7 +309,9 @@
     const now = performance.now(); if (now - lastSound < 55) return; lastSound = now;
     if (v === 1) SND.sun(); else if (v === 2) SND.moon(); else SND.tick();
   }
-  function apply(e, v) { P[e] = v; if (v === 1 && !reduced()) { el.lf[e].classList.remove("pulse"); void el.lf[e].getBBox(); el.lf[e].classList.add("pulse"); } }
+  function apply(e, v) { P[e] = v; if (v === 1 && !reduced()) bounce(e); }
+  // a freshly laid piece: its slats pop in
+  function bounce(e) { const g = el.sl[e]; if (!g) return; g.classList.remove("pulse"); void g.getBBox(); g.classList.add("pulse"); }
   function commit(move, mistakesBefore) {
     if (!move.length) return;
     hist.push(move);
@@ -441,8 +489,8 @@
     }
     const myGen = gen, loop = loopVerts(), edgesInOrder = loop.map((v, i) => edgeBetween(v, loop[(i + 1) % loop.length]));
     edgesInOrder.forEach((e, i) => {
-      const show = () => { if (gen !== myGen || !el.sl[e]) return; el.lg[e].classList.remove("on"); [el.sl[e], el.ro[e], el.ri[e]].forEach(x => x.classList.add("on")); };
-      if (instant || reduced()) show(); else setTimeout(show, 30 * i);
+      const show = () => { if (gen !== myGen || !el.sl[e]) return; bounce(e); };   // a wave of slats runs round the circuit
+      if (!(instant || reduced())) setTimeout(show, 30 * i);
     });
     runWait = setTimeout(() => { if (gen === myGen) startRunner(); }, instant || reduced() ? 0 : 30 * edgesInOrder.length);
     renderChrome();

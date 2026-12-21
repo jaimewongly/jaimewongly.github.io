@@ -4,15 +4,14 @@
   --ink-soft: #85705f;
   --outline: #7a4e32;
   --cream: #fffaf3;
-  --bg: #eaf3e1;              /* the playroom floor: soft meadow green */
+  --bg: #e6f1f5;              /* Country line: meadow. The sky; the hills and trees are drawn by THEME.scenery */
   --accent: #3f9e90;          /* main buttons (the engine's teal) */
   --accent-deep: #2f7f73;
   --accent-2: #ff8a76;        /* difficulty tabs (the engine's red) */
   --accent-2-deep: #d9654f;
   --ground: #fbf4e6;          /* the board */
-  --wood: #e2b47c;            /* the wooden track */
-  --groove: #f6dcb3;
-  --rail: #8d95ab;
+  --wood: #e2b47c;            /* the wooden toy engine's pegs, the help dots */
+  --rail: #b9c0cf;
   --sleeper: #c99560;
   --dot: #cdb497;             /* the pegs */
   --cross: #d6b9a3;
@@ -29,11 +28,13 @@ html, body { margin: 0; height: 100%; }
 body {
   font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
   color: var(--ink);
-  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Ccircle cx='18' cy='18' r='2.2' fill='%23d4e6c4'/%3E%3C/svg%3E") 0 0 / 36px 36px;
+  background: var(--bg);
   -webkit-tap-highlight-color: transparent;
   overflow: hidden;
 }
 button { font: inherit; color: inherit; cursor: pointer; }
+#scenery { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+#scenery svg { display: block; }
 
 #app {
   position: relative; z-index: 1;
@@ -87,7 +88,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cellbg.in { fill: var(--inside); }
 .clue { font-family: "Fredoka", "Trebuchet MS", sans-serif; font-weight: 600; font-size: 5.8px; fill: var(--clue); text-anchor: middle; dominant-baseline: central; transition: fill .2s; pointer-events: none; }
 .clue.done { fill: var(--clue-done); }
-/* on the win the numbers fade back while the rails fill in, so the finished circuit reads calm (Jaime) */
+/* on the win the numbers fade back as a wave of slats runs round the circuit, so the finished circuit reads calm (Jaime) */
 .board.won .clue { opacity: .25; transition: opacity 1.2s ease-out .2s; }
 .clue.over { fill: var(--oops); }
 .clue.pop { animation: cluepop .3s ease-out; transform-box: fill-box; transform-origin: center; }
@@ -96,17 +97,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .dot.bad { fill: var(--oops); }
 .ring { fill: none; stroke: var(--oops); stroke-width: .9; opacity: 0; }
 .ring.on { opacity: 1; }
-/* the wooden track: an outlined strip with a soft groove; rails and sleepers only on the win */
-.lo, .lf, .lg, .ro, .ri { stroke-linecap: round; fill: none; opacity: 0; }
-.lo { stroke: var(--outline); stroke-width: 3.1; }
-.lf { stroke: var(--wood); stroke-width: 2; }
-.lg { stroke: var(--groove); stroke-width: .45; }
-.ro { stroke: var(--rail); stroke-width: 1.9; }
-.ri { stroke: var(--wood); stroke-width: .9; }
-.sl { fill: var(--sleeper); stroke: var(--outline); stroke-width: .3; opacity: 0; }
-.lo.on, .lf.on, .lg.on, .ro.on, .ri.on, .sl.on { opacity: 1; }
-.sl.on { animation: popin .3s ease-out; transform-box: fill-box; transform-origin: center; }
-@keyframes popin { from { transform: scale(.4); } }
+/* the track from the first sketch: grey rails, wooden slats on top. Widths are set per board in game.js (pixel-snapped). */
+.lo, .lf { fill: none; opacity: 0; }
+.lo { stroke: var(--outline); }
+.lf { stroke: var(--rail); }
+.so { fill: var(--outline); }
+.si { fill: var(--sleeper); }
+.sl { opacity: 0; }
+.lo.on, .lf.on, .sl.on { opacity: 1; }
+.sl.pulse { animation: popin .3s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes popin { 40% { transform: scale(1.25); } }
 .park { opacity: 0; transition: transform .28s ease-out, opacity .2s; pointer-events: none; }
 .park.on { opacity: 1; }
 .park .flip { transition: transform .2s; }
@@ -116,8 +116,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .flash.on { animation: flash 1.6s ease-out; }
 .flash.bad { stroke: var(--oops); }
 @keyframes flash { 0%, 60% { opacity: .75; } 100% { opacity: 0; } }
-.lf.pulse, .lo.pulse { animation: pulse .25s ease-out; }
-@keyframes pulse { 0% { opacity: .3; } 100% { opacity: 1; } }
 .runner { pointer-events: none; }
 
 /* ---------- controls ---------- */
@@ -128,7 +126,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn.ghost { background: transparent; box-shadow: none; color: var(--ink-soft); min-height: 36px; padding: 0 10px; font-size: 15px; }
 .btn:disabled { opacity: .45; cursor: default; }
 .btn:active:not(:disabled), .tab:active, .pm-card:active { transform: translateY(2px); }
-.hint { margin: 8px auto 0; color: var(--ink-soft); font-size: 15px; text-align: center; max-width: 380px; min-height: 2.6em; }
+.hint { margin: 8px auto 0; color: var(--ink); font-size: 15px; text-align: center; max-width: 380px; min-height: 2.6em; }
 
 /* ---------- win ribbon ---------- */
 /* the win card pops up centred over the board (Jaime: in every game) */
