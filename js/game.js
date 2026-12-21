@@ -276,8 +276,13 @@
     if (!g.stock.length) return;
     if (!Spider.canDeal(g)) {
       SND.nope(); shakePile('stock');
-      g.cols.forEach((c, k) => { if (!c.length) { slots[k].classList.add('hint'); setTimeout(() => slots[k].classList.remove('hint'), 2200); } });
-      say('Every column needs at least one card before you can deal. Fill the empty space first.', 'warn');
+      // one shared timer, so a second tap restarts the glow instead of an older tap's timer cutting it short
+      clearTimeout(deal.glow);
+      slots.forEach((sl) => sl.classList.remove('hint')); board.offsetWidth;
+      g.cols.forEach((c, k) => { if (!c.length) slots[k].classList.add('hint'); });
+      deal.glow = setTimeout(() => slots.forEach((sl) => sl.classList.remove('hint')), 2200);
+      // classic Spider rule: no deal while a column is empty; said gently, with the empty spots glowing
+      say(IC('hint') + 'A new row needs a card in every column. Move any card into the glowing empty spot, then tap the stock again.', 'help');
       return;
     }
     snapshot(); counted();

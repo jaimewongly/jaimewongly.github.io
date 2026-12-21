@@ -88,7 +88,7 @@ button:disabled { opacity: .45; cursor: default; transform: none; }
 .card.drag { transition: none; }
 .card.hint svg .hintring, .card.hint::after { }
 .card.hint::after { content: ""; position: absolute; inset: -3px; border: 3px solid #f2a93a; border-radius: calc(var(--cw) * .11); animation: ring .7s ease-in-out 3; pointer-events: none; }
-.slot.hint { border: 3px solid #f2a93a; animation: ring .7s ease-in-out 3; }
+.slot.hint { border: 3px solid #f2a93a; background: rgba(255, 214, 107, .45); box-shadow: 0 0 0 4px rgba(255, 214, 107, .45); animation: ring .7s ease-in-out 3; }
 @keyframes ring { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
 .card.shake { animation: shake .35s ease; }
 @keyframes shake { 20% { translate: -4px 0; } 40% { translate: 4px 0; } 60% { translate: -3px 0; } 80% { translate: 2px 0; } }
