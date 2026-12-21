@@ -408,6 +408,21 @@
     return bad;
   }
 
+  // the win card sits in the middle of the board, kept on screen
+  function cardOverBoard(card, board) {
+    if (!card || !board) return;
+    card.style.translate = "";
+    if (!card.offsetWidth) return;
+    const p = card.offsetParent, o = p ? p.getBoundingClientRect() : { left: 0, top: 0 };
+    const b = board.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
+    if (!b.height || h > innerHeight - 16) return;
+    const x = Math.max(8, Math.min(innerWidth - w - 8, b.left + b.width / 2 - w / 2));
+    const y = Math.max(8, Math.min(innerHeight - h - 8, b.top + b.height / 2 - h / 2));
+    card.style.translate = `${Math.round(x - o.left - card.offsetLeft)}px ${Math.round(y - o.top - card.offsetTop)}px`;
+  }
+  const winOverBoard = () => cardOverBoard($("winOverlay").querySelector(".card"), $("board"));
+  addEventListener("resize", winOverBoard);
+
   function checkWin() {
     if (vals.some((v, i) => v !== cur.solution[i])) return;
     won = true;
@@ -438,7 +453,7 @@
     $("nextBtn").textContent = more ? "Next puzzle" : T.pickLevel;
     renderHelper();
     // a moment to admire the quilt and the stars before the card opens
-    setTimeout(() => { if (won) { celebrate(); $("winOverlay").classList.remove("hidden"); $("nextBtn").focus(); } }, 2900);
+    setTimeout(() => { if (won) { celebrate(); $("winOverlay").classList.remove("hidden"); winOverBoard(); $("nextBtn").focus(); } }, 2900);
   }
 
   // little 4- and 5-point stars that pop out across the board as the quilt appears
