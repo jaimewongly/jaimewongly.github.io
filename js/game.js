@@ -122,7 +122,7 @@
         (c.pos - start) * dir > (c.L + k.L) / 2 + 26 + (r.axis === "v" ? 38 : 0));
       if (!clear) continue;
       const v = {
-        id: nextId++, kind, axis: r.axis, dir, lane, pos: start, L: k.L, W: k.W,
+        id: nextId++, kind, axis: r.axis, dir, lane, pos: start, L: T.lengthOn(kind, r.axis), W: k.W,
         top: k.speed * BASE_SPEED * L.speedUp(score) * (0.9 + Math.random() * 0.2),
         speed: 0, stopped: false, waited: 0, mood: "happy", ...T.dress(kind),
         heavy: !!k.heavy, rush: false, go: null, lineWait: 0, atLine: false,
@@ -530,7 +530,7 @@
     const x = c.getContext("2d"); x.scale(r, r);
     const k = T.KINDS[kind];
     const v = { id: 1, kind, axis, dir, colour, mood: mood || "happy", speed: rushing ? 200 : 0, rush: !!rushing };
-    if (axis === "h") { v.x = rushing ? w / 2 + 12 : w / 2; v.y = h - k.W / 2 - 2; } else { v.x = w / 2; v.y = h - k.L / 2 - 2; }
+    if (axis === "h") { v.x = rushing ? w / 2 + 12 : w / 2; v.y = h - k.W / 2 - 2; } else { v.x = w / 2; v.y = h - T.lengthOn(kind, "v") / 2 - 2; }
     x.translate(0, 0); T.vehicle(x, v, 0);
     return x;
   };
