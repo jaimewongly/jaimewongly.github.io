@@ -32,7 +32,7 @@
   // ---------- making puzzles (in a worker when the browser has one) ----------
   let worker = null, jobId = 0;
   const waiting = {};
-  try { worker = new Worker("js/worker.js?v=20261221a"); worker.onmessage = e => { const f = waiting[e.data.id]; delete waiting[e.data.id]; if (f) f(e.data.puz); }; worker.onerror = () => { worker = null; }; } catch { worker = null; }
+  try { worker = new Worker("js/worker.js?v=20261221b"); worker.onmessage = e => { const f = waiting[e.data.id]; delete waiting[e.data.id]; if (f) f(e.data.puz); }; worker.onerror = () => { worker = null; }; } catch { worker = null; }
   function make(nn, sd) {
     return new Promise(res => {
       const local = () => setTimeout(() => res(TB.generate(nn, sd) || TB.generate(nn, sd + 1)), 30);
@@ -65,6 +65,7 @@
       $("board-wrap").classList.remove("busy");
       puz = p; cur = puz.start.slice(); pins = cur.map(() => 0); hist = []; hints = 0; done = false;
     }
+    puz.start[puz.bowl] = puz.sol[puz.bowl]; cur[puz.bowl] = puz.sol[puz.bowl];
     houseNo = {}; puz.houses.forEach((h, k) => { houseNo[h] = k + 1; });
     celebrating = false; litNow = null;
     persist();
@@ -235,9 +236,11 @@
   const board = $("board");
   board.addEventListener("animationend", e => { const c = e.target.closest && e.target.closest(".cell"); if (c) c.classList.remove("spin", "spin-l", "wake"); });
   board.addEventListener("pointerdown", e => {
-    const c = e.target.closest(".cell"); if (!c || done || celebrating) return;
+    const c = e.target.closest(".cell"); if (!c || !puz) return;
     if (e.button === 2) return;
     const i = +c.dataset.i;
+    if (i === puz.bowl) { press = { i, x: e.clientX, y: e.clientY, bowl: true }; return; }   // the bowl pours snacks, even after the win
+    if (done || celebrating) return;
     press = { i, x: e.clientX, y: e.clientY, held: false, t: setTimeout(() => { if (press && press.i === i) { press.held = true; pin(i); if (navigator.vibrate) try { navigator.vibrate(12); } catch { /* fine */ } } }, 450) };
   });
   board.addEventListener("pointermove", e => { if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 14) { clearTimeout(press.t); press = null; } });
@@ -247,6 +250,7 @@
     const p = press; press = null;
     if (cancel || p.held) { if (p.held) lastHeld = Date.now(); return; }
     const c = e.target.closest && e.target.closest(".cell");
+    if (p.bowl) { if (c && +c.dataset.i === p.i) pour(); return; }
     if (c && +c.dataset.i === p.i) { focus(p.i); turn(p.i, e.shiftKey); }
   };
   let lastHeld = 0;
@@ -254,7 +258,7 @@
   board.addEventListener("pointercancel", e => endPress(e, true));
   board.addEventListener("contextmenu", e => {
     e.preventDefault();
-    const c = e.target.closest(".cell"); if (!c || Date.now() - lastHeld < 800 || (press && press.held)) return;
+    const c = e.target.closest(".cell"); if (!c || +c.dataset.i === (puz && puz.bowl) || Date.now() - lastHeld < 800 || (press && press.held)) return;
     if (press) { clearTimeout(press.t); press = null; }
     focus(+c.dataset.i); pin(+c.dataset.i);
   });
@@ -273,6 +277,7 @@
       return;
     }
     if (!e.target.closest || !e.target.closest(".cell")) return;   // Space on a button keeps pressing that button
+    if (at === puz.bowl && (k === " " || k === "Enter")) { e.preventDefault(); pour(); return; }
     if (k === " " || k === "Enter") { e.preventDefault(); turn(at, e.shiftKey); }
     else if (k === "p" || k === "P") { e.preventDefault(); pin(at); }
   });
@@ -283,6 +288,7 @@
     "Tiles on the edge can't point off the board, so that often leaves just one way to turn them.",
     "Two hamster houses can never join each other: that would leave them cut off from the bowl.",
     "A straight tube in a corner? It can't be, so look for corners and dead-ends there.",
+    "The snack bowl always sits the right way round. Tap it for a little treat.",
   ];
   let tipTimer = 0, tipN = 0;
   function setHint(t, kind) {
@@ -343,6 +349,43 @@
   let feastTimer = 0, feastEnd = 0;
   function clearRunners() { const r = $("runners"); if (r) r.innerHTML = ""; munchers.length = 0; clearInterval(feastTimer); feastTimer = 0; }
   // the feast: crunchy munching sounds and crumbs flying from the hamsters' mouths, for a few seconds
+  // Tap the bowl: a little burst of seeds and snack bits pops out. After the win the hamsters
+  // munch the extras. It never turns a tube.
+  const SNACKS = [["#9b7a63", 1.6, 0.9], ["#f3d29a", 1, 1], ["#e9b872", 1, 1], ["#9bd583", 0.9, 0.9], ["#fffdf8", 1.4, 0.8]];
+  function pour() {
+    if (!puz) return;
+    SND.pour();
+    const cell = cells[puz.bowl];
+    if (!reduced()) { const bw = cell.querySelector(".bw"); if (bw) bw.animate([{ transform: "translateY(0) scale(1)" }, { transform: "translateY(-6%) scale(1.06, .95)" }, { transform: "translateY(0) scale(1)" }], { duration: 260, easing: "ease-out" }); }
+    if (done) {
+      feast(1800);
+      if (!reduced()) $("runners").querySelectorAll(".runner.eat").forEach((r, j) => {
+        const sv = r.querySelector("svg");
+        if (sv) setTimeout(() => sv.animate([{ transform: "translateY(0)" }, { transform: "translateY(-14%)" }, { transform: "translateY(0)" }], { duration: 300, easing: "ease-out" }), 120 + (j % 6) * 40);
+      });
+      setTimeout(() => SND.crunch(1), 260);
+    }
+    if (reduced()) return;
+    const [bx, by] = centre(puz.bowl), layer = $("runners");
+    const count = 9 + Math.floor(Math.random() * 4);
+    for (let n = 0; n < count; n++) {
+      const [col, wf, hf] = SNACKS[n % SNACKS.length], s = Math.max(4, px * 0.11);
+      const bit = document.createElement("i"); bit.className = "snack";
+      bit.style.width = s * wf + "px"; bit.style.height = s * hf * 0.75 + "px"; bit.style.background = col;
+      bit.style.left = bx + "px"; bit.style.top = (by - px * 0.12) + "px"; bit.style.zIndex = 700;
+      layer.appendChild(bit);
+      const ang = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, sp = px * (0.7 + Math.random() * 0.8);
+      const dx = Math.cos(ang) * sp, up = Math.sin(ang) * sp, land = px * (0.25 + Math.random() * 0.35);
+      const spin = (Math.random() - 0.5) * 540;
+      const a = bit.animate([
+        { transform: "translate(-50%, -50%) rotate(0)", opacity: 1 },
+        { transform: `translate(calc(-50% + ${dx * .55}px), calc(-50% + ${up}px)) rotate(${spin * .5}deg)`, opacity: 1, offset: .4 },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${land}px)) rotate(${spin}deg)`, opacity: 1, offset: .8 },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${land}px)) rotate(${spin}deg)`, opacity: 0 }],
+        { duration: 900 + Math.random() * 300, easing: "cubic-bezier(.2,.7,.4,1)" });
+      a.onfinish = () => bit.remove();
+    }
+  }
   function feast(ms) {
     feastEnd = performance.now() + ms;
     if (feastTimer) return;

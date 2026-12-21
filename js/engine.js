@@ -182,6 +182,7 @@
     let start;
     for (let t = 0; t < 50; t++) {
       start = sol.map((m) => rot(m, Math.floor(R() * 4)));
+      start[bowl] = sol[bowl];          // the bowl's own tubes always start the right way: tapping it pours snacks instead
       const right = start.filter((m, i) => m === sol[i]).length;
       if (right <= Math.ceil(n * n * 0.25)) break;
     }

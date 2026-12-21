@@ -114,9 +114,9 @@ window.ART = (() => {
   const PATCH_FILL = { orange: "#f6b46a", greyw: "#bfb8c6", patch: "#f6b46a" };
   const CAST = [
     ["smooth", "golden", "sprout"], ["fluffy", "orange", "flower"], ["smooth", "greyw", "glasses"], ["fluffy", "cream", "bow"],
-    ["fluffy", "grey", "sprout"], ["smooth", "patch", ""], ["fluffy", "golden", "crumbs"], ["smooth", "orange", "bow"],
+    ["fluffy", "grey", "sprout"], ["smooth", "patch", ""], ["fluffy", "golden", ""], ["smooth", "orange", "bow"],
   ];
-  const HERO = 6;                                   // the golden crumbs hamster: title plate and win card
+  const HERO = 6;                                   // the golden fluffy hamster: title plate and win card (crumbs didn't read at that size, so he's plain)
   // the loaf: a squashed super-ellipse with a flat bottom; the fluffy one has soft bumps on the back, bum and cheek
   function loafPt(t) {
     const c = Math.cos(t), s = Math.sin(t), e = 2.35;
@@ -154,8 +154,12 @@ window.ART = (() => {
         front: `<path d="M26.2 8.6C22.6 4.4 17.6 4.6 18 7.6C18.3 10.2 22.8 10.6 26.2 8.6Z" fill="#ff9fb3" ${s}/><path d="M26.2 8.6C29.8 4.4 34.8 4.6 34.4 7.6C34.1 10.2 29.6 10.6 26.2 8.6Z" fill="#ff9fb3" ${s}/>` +
           `<path d="M25.4 9.4L22.8 14.2M27 9.4L29.6 14.2" fill="none" ${s}/><circle cx="26.2" cy="8.8" r="1.7" fill="#ff8fa6" ${s}/>` };
       case "crumbs": {
-        const r = big ? 1.4 : 0.9;
-        return { front: `<g fill="#d7a96f" stroke="${O}" stroke-width="${f(sf * .6)}"><circle cx="51.4" cy="29.8" r="${r}"/><circle cx="48.4" cy="31.6" r="${f(r * .85)}"/><circle cx="53.4" cy="32.2" r="${f(r * .8)}"/>${big ? `<circle cx="50.2" cy="34.2" r="${f(r * .7)}"/>` : ""}</g>` };
+        // a little biscuit piece by the mouth and crumbs stuck on the cheek
+        const k = big ? 1.35 : 1;
+        return { front: `<g stroke="${O}" stroke-width="${f(sf * .7)}" stroke-linejoin="round">` +
+          `<path d="M${f(50.2)} ${f(29.4)}l${f(4.4 * k)} ${f(-0.6 * k)}l${f(0.5 * k)} ${f(3.6 * k)}l${f(-4.2 * k)} ${f(0.9 * k)}z" fill="#e9b872"/>` +
+          `<circle cx="${f(52.4 + .4 * k)}" cy="${f(31 + .3 * k)}" r="${f(.45 * k)}" fill="#a8784a" stroke="none"/>` +
+          `<circle cx="45.6" cy="27.4" r="${f(.95 * k)}" fill="#e9b872"/><circle cx="48.6" cy="28.9" r="${f(.75 * k)}" fill="#e9b872"/><circle cx="47.2" cy="25.6" r="${f(.6 * k)}" fill="#e9b872"/></g>` };
       }
       default: return {};
     }
@@ -182,13 +186,12 @@ window.ART = (() => {
       `<g class="ey"><circle cx="46" cy="20.5" r="1.75" fill="${O}"/></g>` + cheek +
       `<ellipse cx="53.7" cy="23.6" rx="1.3" ry="1.05" fill="${C.nose}"/>` +
       `<path d="M53.3 26.2q-.8 1.2-1.9.5" fill="none" stroke="${O}" stroke-width="${sf}" stroke-linecap="round"/>` +
-      (munch ? `<ellipse cx="55.4" cy="28.4" rx="1.9" ry="1.2" fill="${C.seed}" stroke="${O}" stroke-width="${f(sf * .8)}" transform="rotate(-20 55.4 28.4)"/>` : "") +
       `<ellipse cx="45" cy="38.3" rx="2.6" ry="1.4" fill="#ffc7d2" stroke="${O}" stroke-width="${sf}"/><ellipse cx="15" cy="38.3" rx="2.6" ry="1.4" fill="#ffc7d2" stroke="${O}" stroke-width="${sf}"/>` +
       (x.front || "") + `</svg>`;
   }
   const peekColour = (k) => COAT[CAST[k % CAST.length][1]].peek;
 
-  // the title plate's little friend: the golden crumbs hamster, sitting on the plate
+  // the title plate's little friend: the golden fluffy hamster, sitting on the plate
   const mascot = (px = 56) => hamster(px, false, HERO, true);
 
   // the page wallpaper: soft wood shavings and a few seeds

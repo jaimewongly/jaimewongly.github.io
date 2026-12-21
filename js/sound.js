@@ -60,6 +60,11 @@ window.SND = (() => {
         src.connect(bp).connect(g).connect(master); src.start(t); src.stop(t + 0.07);
       }
     },
+    // snacks popping out of the bowl: a soft rising pop and a little rattle of seeds
+    pour() {
+      note(420, 0, 0.12, 0.45, "triangle", 760);
+      for (let i = 0; i < 4; i++) note(1600 + Math.random() * 900, 0.06 + i * 0.045, 0.04, 0.12);
+    },
     munch() { for (let i = 0; i < 3; i++) note(180 + i * 15, i * 0.09, 0.05, 0.35, "triangle", 120); },
     win() { [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.11, 0.35, 0.7, "triangle")); note(1319, 0.48, 0.5, 0.4); }
   };
