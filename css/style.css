@@ -210,6 +210,12 @@ button { font: inherit; color: inherit; }
   .btn { font-size: 14px; padding: 4px 7px; }
   .optrow .lb { display: none; }
   .controls { gap: 4px; }
+  .hf { --hf-tag-tight: 9.6px; } /* the tagline still fits beside two buttons on a side */
+}
+@media (max-width: 340px) {
+  .btn { font-size: 13px; padding: 4px 5px; }
+  .controls { gap: 3px; }
+  .controls .btn .ic { margin-right: 1px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

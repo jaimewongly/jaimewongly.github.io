@@ -1,12 +1,12 @@
 /* ============================================================================================
-   House frame (shared header, from the hub notes house-frame.css). One header for every game: [?]  [ title plate ]  [⚙]
+   House frame v1 (approved by Jaime, 2026-12-20). One header for every game: [?]  [ title plate ]  [gear]
    A game themes it only through the --hf-* colours below and one small ornament (.hf-orn).
    Markup:
      <header class="hf">
        <div class="hf-side hf-l"><button class="hf-btn" id="…help…" aria-label="How to play">?</button></div>
        <h1 class="hf-plate"><span class="hf-name">Game Name</span><span class="hf-tag">a … puzzle</span>
          <span class="hf-orn" aria-hidden="true">…one small svg…</span></h1>
-       <div class="hf-side hf-r"><button class="hf-btn" id="…settings…" aria-label="Settings">⚙</button></div>
+       <div class="hf-side hf-r"><button class="hf-btn" id="…settings…" aria-label="Settings">(gear svg)</button></div>
      </header>
    ============================================================================================ */
 .hf {
@@ -81,3 +81,21 @@
 @keyframes hf-tilt { 0%, 100% { transform: rotate(8deg); } 50% { transform: rotate(13deg); } }
 @keyframes hf-rise { 0% { transform: translateY(6px) scale(0.6); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-26px) scale(1); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .hf *, .hf *::before, .hf *::after { animation: none !important; } }
+
+/* the drawn check for "done" badges (replaces content: "\2713"): .badge::after { content: var(--hi-check); } */
+:root { --hi-check: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20width%3D%2215%22%20height%3D%2215%22%3E%3Cpath%20d%3D%22M5.4%2012.6l4.4%204.4%208.8-9.6%22%20fill%3D%22none%22%20stroke%3D%22%237a4e32%22%20stroke-width%3D%226.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M5.4%2012.6l4.4%204.4%208.8-9.6%22%20fill%3D%22none%22%20stroke%3D%22%238fdc9a%22%20stroke-width%3D%223.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E"); }
+
+/* back-to-arcade button (2026-12-20): an <a class="hf-btn" data-arcade> first on the left side.
+   On narrow phones a side with two buttons can't fit beside a centred plate, so that header lets each
+   side take what it needs and centres the plate in the room left over. */
+.hf a.hf-btn { text-decoration: none; box-sizing: border-box; }
+.hf .hf-btn .hi-arcade { width: 25px; height: 25px; }
+@media (max-width: 520px) {
+  .hf:has(.hf-side > :not([hidden]) ~ :not([hidden])) { grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; padding-left: 10px; padding-right: 10px; }
+  .hf:has(.hf-side > :not([hidden]) ~ :not([hidden])) .hf-plate { justify-self: center; }
+  .hf .hf-side { gap: 6px; }
+  .hf .hf-side > .hf-btn { flex: none; }
+  .hf:has(.hf-side > :not([hidden]) ~ :not([hidden])) .hf-plate { padding-left: 12px; padding-right: 12px; min-width: 0; }
+  .hf:has(.hf-side > :not([hidden]) ~ :not([hidden])) .hf-name { font-size: min(var(--hf-size-tight, var(--hf-size, 25px)), 22px); }
+  .hf:has(.hf-side > :not([hidden]) ~ :not([hidden])) .hf-tag { font-size: var(--hf-tag-tight, 11.5px); }
+}
