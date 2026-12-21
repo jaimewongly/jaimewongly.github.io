@@ -141,6 +141,15 @@
       faceExtra: `<path class="b-sad" d="M64,98 L80,92 M136,98 L120,92" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>`,
       over: (up) => up ? `<path class="b-wave" d="M24,146 q-6,4 -6,12 M15,140 q-8,6 -8,18" fill="none" stroke="${O}" stroke-width="3.5" stroke-linecap="round"/>` : "",
       belly: "#fff1e8",
+      // a red gingham neckerchief, tucked under her chin and knotted at one side (Jaime, 2026-12-21)
+      neck: `<defs><pattern id="ging" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#e8504f"/><rect width="5" height="10" fill="#fff" opacity=".45"/><rect width="10" height="5" fill="#fff" opacity=".45"/></pattern></defs>` +
+        `<path d="M66,154 C88,166 112,166 134,154 L104,200 C102,203 98,203 96,200 Z" fill="url(#ging)" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>` +
+        `<path d="M128,158 L146,166 L138,174 Z M130,160 L140,178 L130,180 Z" fill="url(#ging)" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`,
+      // a little pink flower with carrot-leaf fronds, tucked at the base of her right ear
+      hat: `<g transform="translate(136,58) scale(1.45) translate(-136,-58)">` +
+        `<path d="M140,62 Q150,46 162,40 Q158,52 146,62 Z M138,64 Q156,58 168,60 Q158,68 142,68 Z" fill="#8fd47a" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>` +
+        `<path d="M134,60 Q138,40 148,30 Q150,44 140,60 Z" fill="#a6de8f" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>` +
+        `<ellipse cx="136.0" cy="45.0" rx="5" ry="5" fill="#ff9ab5" stroke="${O}" stroke-width="2"/><ellipse cx="142.7" cy="49.8" rx="5" ry="5" fill="#ff9ab5" stroke="${O}" stroke-width="2"/><ellipse cx="140.1" cy="57.7" rx="5" ry="5" fill="#ff9ab5" stroke="${O}" stroke-width="2"/><ellipse cx="131.9" cy="57.7" rx="5" ry="5" fill="#ff9ab5" stroke="${O}" stroke-width="2"/><ellipse cx="129.3" cy="49.8" rx="5" ry="5" fill="#ff9ab5" stroke="${O}" stroke-width="2"/><circle cx="136" cy="52" r="4" fill="#ffd45a" stroke="${O}" stroke-width="2"/></g>`,
       face: (o) => eyes({ ...o, ey: 116 }) + cheeks(134) + WH_BUNNY + `<path d="M95,124 L105,124 L100,129 Z" fill="#ff8fb0" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>` + wMouth(133, o.open),
       item: `<g transform="translate(168,200) rotate(-30)"><path d="M-6,-14 L6,-14 L1,22 Q0,25 -1,22 Z" fill="#ff9a4d" stroke="${O}" stroke-width="3.2" stroke-linejoin="round"/><path d="M-2,-14 Q-10,-28 -4,-30 Q0,-24 0,-14 M2,-14 Q8,-28 12,-24 Q6,-18 2,-14" fill="#8fd47a" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/></g>`,
     };
