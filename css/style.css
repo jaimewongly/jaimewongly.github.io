@@ -169,3 +169,13 @@ button:disabled { opacity: .45; cursor: default; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
 }
+
+/* Title fits its plate on phones (2026-12-21): the plate sits between two buttons on the left and the
+   gear on the right, so the title shrinks with the screen, and on the narrowest phones it goes onto
+   two lines (the plate grows taller) instead of running into the gear. */
+html .hf { --hf-size-tight: clamp(18px, calc((100vw - 228px) / 7.6), 22px); }
+@media (max-width: 369px) {
+  html .hf { --hf-size-tight: 20px; --hf-tag-tight: 11px; }
+  html .hf .hf-plate { padding-left: 8px; padding-right: 8px; }
+  html .hf .hf-name, html .hf .hf-tag { white-space: normal; text-wrap: balance; line-height: 1.05; }
+}
