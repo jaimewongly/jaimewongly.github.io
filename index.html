@@ -40,7 +40,7 @@
     <!-- 1. how to play: two equal choices; 2. the fabric both use; 3. the chosen one's own panel -->
     <p class="ask" id="askLbl">How do you want to play?</p>
     <div class="pm-modes" id="modes" role="radiogroup" aria-labelledby="askLbl">
-      <button class="pm-card" role="radio" data-m="levels"><span class="nm"><i data-hi="levels"></i> Levels</span><span class="ds">56 hand-checked quilts</span><span class="st" id="stLevels"></span></button>
+      <button class="pm-card" role="radio" data-m="levels"><span class="nm"><i data-hi="levels"></i> Levels</span><span class="ds">56 quilts</span><span class="st" id="stLevels"></span></button>
       <button class="pm-card" role="radio" data-m="endless"><span class="nm"><i data-hi="endless"></i> Endless</span><span class="ds">A new quilt every time</span><span class="st" id="stEndless"></span></button>
     </div>
     <p class="ask" id="fabricLbl">Fabric (difficulty)</p>
@@ -145,5 +145,6 @@
   <script src="js/art.js?v=20261222"></script>
   <script src="js/sound.js?v=20261220tap"></script>
   <script src="js/game.js?v=20261220tap"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
