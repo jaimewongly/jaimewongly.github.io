@@ -364,6 +364,21 @@
     repetition: () => 'The same position came up three times.',
     material: () => 'Neither side has enough pieces left to checkmate.',
   };
+  // the win card sits in the middle of the board, kept on screen
+  function cardOverBoard(card, board) {
+    if (!card || !board) return;
+    card.style.translate = "";
+    if (!card.offsetWidth) return;
+    const p = card.offsetParent, o = p ? p.getBoundingClientRect() : { left: 0, top: 0 };
+    const b = board.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
+    if (!b.height || h > innerHeight - 16) return;
+    const x = Math.max(8, Math.min(innerWidth - w - 8, b.left + b.width / 2 - w / 2));
+    const y = Math.max(8, Math.min(innerHeight - h - 8, b.top + b.height / 2 - h / 2));
+    card.style.translate = `${Math.round(x - o.left - card.offsetLeft)}px ${Math.round(y - o.top - card.offsetTop)}px`;
+  }
+  const winOverBoard = () => cardOverBoard($('endCard').querySelector('.card'), $('board'));
+  addEventListener("resize", winOverBoard);
+
   function finish(st) {
     G.over = st; G.req = 0; sel = -1; targets = []; G.hint = null;
     $('themBar').classList.remove('thinking');
@@ -383,7 +398,7 @@
     tip(draw ? 'A draw. Undo to try that ending again, or start a new game.' : youWon ? `You beat <b>${P.name}</b>!` : 'Undo to take moves back and try a different idea.');
     setTimeout(() => {
       if (G.over !== st) return;
-      $('endCard').hidden = false; $('againBtn').focus(); drawBars();
+      $('endCard').hidden = false; winOverBoard(); $('againBtn').focus(); drawBars();
       if (youWon) { SND.win(); party(); } else if (draw) SND.draw(); else SND.lose();
     }, st.reason === 'resign' ? 100 : 700);
   }
@@ -405,7 +420,7 @@
   }
   $('againBtn').addEventListener('click', () => { closeEnd(); startGame(G.pal, S.side); });
   $('admireBtn').addEventListener('click', () => { closeEnd(); tip('Admiring the board. <b>Show the result</b> brings the card back.'); });
-  $('resultBtn').addEventListener('click', () => { $('endCard').hidden = false; drawBars(); });
+  $('resultBtn').addEventListener('click', () => { $('endCard').hidden = false; winOverBoard(); drawBars(); });
   $('pickBtn').addEventListener('click', () => { closeEnd(); toMenu(); });
   $('menuBtn').addEventListener('click', () => toMenu());
 
