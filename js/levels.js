@@ -768,5 +768,13 @@ window.SL_LEVELS = {
  "teacup-cryptics/hint/steam-puff": -2.2,
  "teacup-cryptics/reveal/lid-lift": 3.2,
  "teacup-cryptics/reveal/sugar-sparkle": -2.8,
- "teacup-cryptics/reveal/peek-pour": 12.2
+ "teacup-cryptics/reveal/peek-pour": 12.2,
+ /* Hamster Tubes munch (2026-12-21, set by hand from offline RMS, not by tools/level-match): the
+    ideas sit 3 dB under today's sound, since it is played over and over */
+ "hamster-tubes/munch/soft-nibble": 14.7,
+ "hamster-tubes/munch/seed-crunch": 13.4,
+ "hamster-tubes/munch/nom-squeak": 6.4,
+ "hamster-tubes/munch/chubby-cheeks": -2.7,
+ "hamster-tubes/munch/wood-nibble": -8.9,
+ "hamster-tubes/munch/kalimba-nom": -6.2
 };
