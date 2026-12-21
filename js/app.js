@@ -11,18 +11,25 @@
 
   // ---------- saved progress ----------
   const KEY = "toy-box-v1";
-  const store = Object.assign({ diff: "easy", level: { easy: 0, medium: 0, hard: 0 }, best: {}, boards: {}, sound: true, seenHow: false },
+  const store = Object.assign({ diff: "easy", level: { easy: 0, medium: 0, hard: 0 }, best: {}, boards: {}, sound: true, seenHow: false,
+    mode: "levels", endless: { easy: null, medium: null, hard: null }, endlessNext: { easy: null, medium: null, hard: null }, endlessDone: { easy: 0, medium: 0, hard: 0 } },
     (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
-  const lkey = (d = store.diff, i = store.level[d]) => `${d}-${i}`;
+  const endless = () => store.mode === "endless";
+  const lkey = (d = store.diff, i = store.level[d]) => (endless() ? `e-${d}` : `${d}-${i}`);
 
   // ---------- the current level ----------
   let blocks, start, fewest, pos, moves = 0, hist = [], done = false;
 
   function openLevel() {
+    if (endless()) { openEndless(); return; }
     const d = store.diff, i = Math.max(0, Math.min(store.level[d] || 0, L[d].length - 1));
     store.level[d] = i;
     const [str, best] = L[d][i];
+    loadBoard(str, best);
+  }
+  function loadBoard(str, best) {
+    $("loading").hidden = true;
     blocks = T.parse(str); start = blocks.map((b) => b.pos); fewest = best;
     const saved = store.boards[lkey()];
     if (saved && Array.isArray(saved.pos) && saved.pos.length === blocks.length && T.occupancyOk(blocks, saved.pos)) {
@@ -31,6 +38,48 @@
     done = false; hideWin(); clearHint();
     $("board-wrap").classList.remove("won");
     build(); updateBars(); defaultHint();
+  }
+
+  // ---------- endless: a fresh puzzle every time, carved by a Web Worker (js/maker.js) ----------
+  let maker = null, makerId = 0;
+  const waiting = new Map();   // request id -> callback
+  function carve(d, cb) {
+    const id = ++makerId, seed = (Math.random() * 4294967296) >>> 0;
+    try {
+      if (!maker) {
+        maker = new Worker("js/maker.js?v=10");
+        maker.onmessage = (e) => { const f = waiting.get(e.data.id); waiting.delete(e.data.id); if (f) f(e.data.error ? null : e.data); };
+        maker.onerror = () => { maker = null; waiting.forEach((f) => f(null)); waiting.clear(); };
+      }
+      waiting.set(id, (r) => cb(r || fallback(d)));
+      maker.postMessage({ id, diff: d, seed });
+    } catch (e) { cb(fallback(d)); }
+  }
+  // if the worker can't run, pick one of the made levels at random (still solvable, still rated)
+  function fallback(d) { const [str, best] = L[d][Math.floor(Math.random() * L[d].length)]; return { diff: d, str, best }; }
+  const asked = { easy: false, medium: false, hard: false };
+  function prefetch(d) {   // carve the next one quietly while this one is being played
+    if (store.endlessNext[d] || asked[d]) return;
+    asked[d] = true;
+    carve(d, (r) => { asked[d] = false; store.endlessNext[d] = { str: r.str, best: r.best }; save(); });
+  }
+  function openEndless() {
+    const d = store.diff;
+    if (!store.endless[d] && store.endlessNext[d]) { store.endless[d] = store.endlessNext[d]; store.endlessNext[d] = null; save(); }
+    const cur = store.endless[d];
+    if (cur) { loadBoard(cur.str, cur.best); prefetch(d); return; }
+    $("loading").hidden = false; updateBars();
+    asked[d] = true;
+    // Hard puzzles can take a while to carve on a phone: if this one is slow, start on one of the
+    // made levels straight away and keep the carved one for next time.
+    let settled = false;
+    const use = (r) => { store.endless[d] = { str: r.str, best: r.best }; save(); if (endless() && store.diff === d) openEndless(); };
+    const timer = setTimeout(() => { if (!settled) { settled = true; use(fallback(d)); } }, 2500);
+    carve(d, (r) => {
+      asked[d] = false;
+      if (settled) { if (!store.endlessNext[d]) { store.endlessNext[d] = { str: r.str, best: r.best }; save(); } return; }
+      settled = true; clearTimeout(timer); use(r);
+    });
   }
   function persist() {
     if (done || (!moves && !hist.length)) delete store.boards[lkey()];
@@ -49,7 +98,7 @@
   }
   function build() {
     const size = N * S;
-    A.mask = (store.level[store.diff] || 0) % A.MASKS;   // the hero wears a different carved mask from level to level
+    A.mask = (endless() ? store.endlessDone[store.diff] || 0 : store.level[store.diff] || 0) % A.MASKS;   // the hero wears a different carved mask from level to level
     board.setAttribute("viewBox", `${-W} ${-W} ${size + 2 * W} ${size + 2 * W}`);
     let g = `<g>${A.box(N, T.EXIT_ROW)}${A.exitArrow(N, T.EXIT_ROW)}</g><g id="blocks">`;
     blocks.forEach((b, k) => {
@@ -161,9 +210,10 @@
   // ---------- winning ----------
   function win() {
     done = true;
-    const key = lkey(), prev = store.best[key];
+    const key = lkey(), prev = endless() ? null : store.best[key];
     const newBest = prev == null || moves < prev;
-    if (newBest) store.best[key] = moves;
+    if (endless()) store.endlessDone[store.diff] = (store.endlessDone[store.diff] || 0) + 1;
+    else if (newBest) store.best[key] = moves;
     delete store.boards[key];
     save(); updateBars();
     $("board-wrap").classList.add("won");
@@ -179,9 +229,15 @@
     SND.out();
     const perfect = moves === fewest;
     $("win-moves").textContent = perfect ? `Perfect! You got out in ${moves} moves.` : `You got out in ${moves} moves.`;   // the fewest possible is already shown above the board
-    $("win-best").textContent = newBest && prev != null ? "A new best for this level!" : (prev != null ? `Your best here: ${Math.min(prev, moves)} moves` : "");
-    const last = store.level[store.diff] >= L[store.diff].length - 1;
-    $("win-next").textContent = last ? "Pick a level" : "Next level";
+    if (endless()) {
+      const n = store.endlessDone[store.diff];
+      $("win-best").textContent = `${n} endless ${DIFF_NAME[store.diff].toLowerCase()} puzzle${n === 1 ? "" : "s"} solved`;
+      $("win-next").textContent = "New puzzle";
+    } else {
+      $("win-best").textContent = newBest && prev != null ? "A new best for this level!" : (prev != null ? `Your best here: ${Math.min(prev, moves)} moves` : "");
+      const last = store.level[store.diff] >= L[store.diff].length - 1;
+      $("win-next").textContent = last ? "Pick a level" : "Next level";
+    }
     say(perfect ? "Out in the fewest moves possible. Lovely!" : `It got away! Can you do it in ${fewest}? Tap Restart to try again.`);
     setTimeout(() => { if (done) { SND.win(0.05); $("win").hidden = false; } }, reduced() ? 200 : 1500);
   }
@@ -207,6 +263,7 @@
   $("admire-btn").addEventListener("click", hideWin);
   function nextLevel() {
     const d = store.diff;
+    if (endless()) { store.endless[d] = null; delete store.boards[lkey()]; save(); hideWin(); openEndless(); return; }
     if (store.level[d] >= L[d].length - 1) { hideWin(); openLevels(); return; }
     store.level[d]++; save(); openLevel();
   }
@@ -216,25 +273,37 @@
   // ---------- bars, pickers ----------
   const doneCount = (d) => L[d].reduce((n, _, i) => n + (store.best[`${d}-${i}`] != null ? 1 : 0), 0);
   function updateBars() {
+    const E = endless();
+    $("modes").innerHTML = [["levels", "Levels"], ["endless", "Endless"]].map(([m, t]) =>
+      `<button class="mode${store.mode === m ? " on" : ""}" role="radio" data-m="${m}" aria-checked="${store.mode === m}">${t}</button>`).join("");
     $("diffs").innerHTML = DIFFS.map((d) => `<button class="pm-card${d === store.diff ? " on" : ""}" role="radio" data-d="${d}" aria-checked="${d === store.diff}">` +
-      `<span class="nm">${DIFF_NAME[d]}</span><span class="ds">${doneCount(d)} of ${L[d].length} done</span></button>`).join("");
-    const d = store.diff, i = store.level[d], b = store.best[lkey()];
-    $("level-name").textContent = `Level ${i + 1} · ${DIFF_NAME[d]}`;
+      `<span class="nm">${DIFF_NAME[d]}</span><span class="ds">${E ? `${store.endlessDone[d] || 0} solved` : `${doneCount(d)} of ${L[d].length} done`}</span></button>`).join("");
+    const d = store.diff, i = store.level[d], b = E ? null : store.best[lkey()];
+    document.querySelector(".levelrow").classList.toggle("endless", E);
+    $("level-btn").disabled = E;
+    $("level-name").textContent = E ? `Endless · ${DIFF_NAME[d]} · Puzzle ${(store.endlessDone[d] || 0) + (done ? 0 : 1)}` : `Level ${i + 1} · ${DIFF_NAME[d]}`;
     $("prev-btn").disabled = i <= 0;
     $("next-btn").disabled = i >= L[d].length - 1;
-    $("go-next").textContent = i >= L[d].length - 1 ? "All levels" : "Next level";
+    $("go-next").textContent = E ? "New puzzle" : i >= L[d].length - 1 ? "All levels" : "Next level";
+    $("best-pill").hidden = E;
     $("best").textContent = b != null ? b : "–";
     $("best-pill").title = "Your best for this level";
     $("best-pill").classList.toggle("match", b != null && b === fewest);
     updateStatus();
   }
   function updateStatus() {
+    if (!blocks) return;
     $("moves").textContent = moves;
     $("fewest").textContent = fewest;
     $("undo-btn").disabled = done || !hist.length;
     $("restart-btn").disabled = !done && !moves && pos.every((p, k) => p === start[k]);
     $("hint-btn").disabled = done;
   }
+  $("modes").addEventListener("click", (e) => {
+    const t = e.target.closest("[data-m]");
+    if (!t || t.dataset.m === store.mode) return;
+    store.mode = t.dataset.m; save(); SND.tap(); openLevel();
+  });
   $("diffs").addEventListener("click", (e) => {
     const t = e.target.closest("[data-d]");
     if (!t || t.dataset.d === store.diff) return;
@@ -257,7 +326,7 @@
     const cur = $("level-grid").querySelector(".cur");
     if (cur) cur.scrollIntoView({ block: "center" });
   }
-  $("level-btn").addEventListener("click", () => { SND.tap(); openLevels(); });
+  $("level-btn").addEventListener("click", () => { if (endless()) return; SND.tap(); openLevels(); });
   $("level-grid").addEventListener("click", (e) => {
     const t = e.target.closest("[data-i]");
     if (!t) return;
@@ -315,5 +384,5 @@
   if (window.HOUSE_KIT && HOUSE_KIT.tapSound) HOUSE_KIT.tapSound(() => SND.tap());
   openLevel();
   if (!store.seenHow) $("help").showModal();
-  window.TOYBOX_APP = { get pos() { return pos; }, get blocks() { return blocks; }, get moves() { return moves; }, get done() { return done; }, store, openLevel };   // for testing
+  window.TOYBOX_APP = { get pos() { return pos; }, get blocks() { return blocks; }, get moves() { return moves; }, get done() { return done; }, get fewest() { return fewest; }, store, openLevel };   // for testing
 })();

@@ -6,6 +6,7 @@ Slide the coconut and carved-wood blocks along their length (long-ways blocks go
 and down) to clear a path, so the fierce little tiki mask gets away through the gap in the right-hand side of the box.
 
 - 300 levels: 100 each of Easy (4 to 9 moves), Medium (10 to 17) and Hard (18 and up).
+- Endless mode: a fresh puzzle carved every time by a Web Worker (`js/maker.js`), using the same maker and solver. Easy is 6 to 9 moves, Medium 10 to 17, Hard 18 and up, and every one is checked solvable. If a Hard puzzle takes over 2.5 seconds to carve, a made level is shown and the carved one is kept for next time.
 - Each level shows the fewest moves possible. Match it to earn a star in the level list.
 - Drag to slide, Undo, Restart (can be undone), and Hint (shows the best next move).
 - Progress saves on the device, including a half-finished board.
