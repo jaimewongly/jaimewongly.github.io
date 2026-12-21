@@ -413,24 +413,21 @@ window.GEMS = (function () {
   const twinkle = (fill) => svg(sparkle(20, 20, 18, fill || "#fff"));
   // the backdrop: a soft lilac sky scattered with flat sparkles (scenery may use a soft gradient)
   function backdropTile() {
-    // sparkles, tiny dots and a few faint outlined gems (white, low contrast) on a 260 x 280 repeat
-    const stars = [[30, 40, 5, 0.75], [150, 20, 3.5, 0.6], [210, 110, 6, 0.7], [90, 150, 3, 0.55], [20, 200, 4, 0.6], [170, 220, 3, 0.5], [120, 80, 2.4, 0.5], [235, 250, 4.5, 0.65], [60, 250, 2.6, 0.5]];
+    // a starry night: tiny sparkles and dots on a 260 x 280 repeat. Kept small (no outlined gems any more),
+    // so nothing half-hidden behind a card or cut at the screen edge reads as a stray shape (hub review 2026-12-20).
+    const stars = [[30, 40, 3, 0.7], [150, 20, 2.4, 0.55], [210, 110, 3.2, 0.65], [90, 150, 2.2, 0.5], [20, 200, 2.6, 0.55], [170, 220, 2.2, 0.5], [120, 80, 2, 0.5], [235, 250, 2.8, 0.6], [60, 250, 2, 0.5]];
     const dots = [[70, 30], [200, 60], [40, 120], [140, 130], [240, 180], [100, 210], [190, 270], [10, 270]];
-    const gemsOut = [
-      `<path d="M86 96 l9 -9 h10 l9 9 l-14 16 Z M86 96 h28 M95 87 l5 9 l5 -9 M100 96 v16" />`,
-      `<path d="M206 176 l8 -12 l8 12 l-8 12 Z M206 176 h16" />`,
-      `<path d="M40 166 a8 8 0 1 0 0.01 0 Z" /><path d="M36 172 l4 -4 l4 4" />`,
-    ];
     return svg(
-      `<g fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.55">${gemsOut.join("")}</g>` +
       dots.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#fff" opacity="0.7"/>`).join("") +
       stars.map(([x, y, r, o]) => `<g opacity="${o}">${sparkle(x, y, r, "#fff")}</g>`).join(""), "0 0 260 280");
   }
   // the jewellery-box lining along the bottom of the screen: soft scallops with a stitched edge
   function scallops() {
-    return svg(`<path d="M0 30 V14 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 V30 Z" fill="#343b82"/>` +
-      `<path d="M0 14 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0" fill="none" stroke="#4b54a6" stroke-width="2"/>` +
-      `<path d="M4 17 a6 6 0 0 1 12 0 M24 17 a6 6 0 0 1 12 0 M44 17 a6 6 0 0 1 12 0 M64 17 a6 6 0 0 1 12 0" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="1.5 2.5" stroke-linecap="round" opacity="0.9"/>`, "0 0 80 30");
+    // Midnight lining: deep navy velvet, a soft lilac edge and a gold stitch
+    return svg(`<path d="M0 30 V14 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 V30 Z" fill="#191d4c"/>` +
+      `<path d="M0 14 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0" fill="none" stroke="#b9a7f0" stroke-width="2.2"/>` +
+      `<path d="M4 18 a6 6 0 0 1 12 0 M24 18 a6 6 0 0 1 12 0 M44 18 a6 6 0 0 1 12 0 M64 18 a6 6 0 0 1 12 0" fill="none" stroke="#ffd25a" stroke-width="1.5" stroke-dasharray="1.6 2.4" stroke-linecap="round"/>` +
+      `<circle cx="20" cy="22" r="1.3" fill="#ffd25a"/><circle cx="60" cy="22" r="1.3" fill="#ffd25a"/>`, "0 0 80 30");
   }
 
 

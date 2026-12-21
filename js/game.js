@@ -58,6 +58,17 @@
   sky.innerHTML = [[6, 14, 26, 0], [92, 10, 22, 1.4], [4, 62, 18, 2.6], [95, 55, 26, 0.7], [50, 4, 16, 3.3], [88, 88, 20, 2], [10, 90, 22, 4]]
     .map(([x, y, sz, d]) => `<img alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(GEMS.twinkle())}" style="left:${x}%;top:${y}%;width:${sz}px;height:${sz}px;animation-delay:${d}s">`).join("");
   document.body.prepend(sky);
+  // keep the big twinkles in open sky: hide any that would sit behind (and peek out from) a button, card or the board
+  const placeSky = () => {
+    const solid = [...document.querySelectorAll(".hf-btn, .hf-plate, .mode, .stats, .pill, .board, .hintline")].map((e) => e.getBoundingClientRect());
+    sky.querySelectorAll("img").forEach((im) => {
+      const r = im.getBoundingClientRect(), pad = 6, cx = r.left + r.width / 2, cy = r.top + r.height / 2, h = parseFloat(im.style.width) / 2 + pad;
+      const hit = solid.some((b) => cx + h > b.left && cx - h < b.right && cy + h > b.top && cy - h < b.bottom);
+      const edge = cx - h < 0 || cx + h > innerWidth || cy - h < 0 || cy + h > innerHeight - 30;
+      im.style.visibility = hit || edge ? "hidden" : "";
+    });
+  };
+  addEventListener("resize", placeSky); requestAnimationFrame(() => requestAnimationFrame(placeSky)); setTimeout(placeSky, 600);
   $("orn").innerHTML = GEMS.ornament();
   $("cells").innerHTML = "<i></i>".repeat(W * H);
   // drawn house icons in place of emojis

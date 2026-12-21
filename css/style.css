@@ -32,7 +32,7 @@ button { font-family: inherit; color: inherit; }
 .sky img { position: absolute; opacity: 0.8; transform: translate(-50%, -50%) scale(0.7); animation: sky-twinkle 6s ease-in-out infinite; }
 @keyframes sky-twinkle { 0%, 100% { opacity: 0.25; transform: translate(-50%, -50%) scale(0.55) rotate(0deg); } 50% { opacity: 0.9; transform: translate(-50%, -50%) scale(1) rotate(20deg); } }
 body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 30px; pointer-events: none; z-index: 0;
-  background: var(--scallops, none) repeat-x left bottom / 80px 30px; opacity: 0.9; }
+  background: var(--scallops, none) repeat-x left bottom / 80px 30px; }
 .hf, .layout { position: relative; z-index: 1; }
 
 /* ---- the house frame, in Sparkle Swap's colours ----------------------------------------------- */
