@@ -76,7 +76,9 @@
     stones = level.platform.map(makeStone);
     Composite.add(engine.world, stones);
     blocks = level.blocks.map((spec, j) => ({ k: spec.k, spec, look: ART.blockLook(spec, j), angle: (spec.turn || 0) * STEP, state: "tray", body: null, placedAt: 0, flipAt: 0 }));
-    held = null; selected = 0; tapped = -1; phase = "play"; splashes = 0; ripples = []; poofs = [];
+    held = null; selected = 0; tapped = -1; phase = "play";
+    cueOn = !S.tapTurned && (S.cueShown || 0) < 2;
+    if (cueOn) { S.cueShown = (S.cueShown || 0) + 1; save(); } splashes = 0; ripples = []; poofs = [];
     hideRibbon(); stopCount();
     renderTray(); renderStatus();
     setHint(level.tip);
@@ -108,7 +110,7 @@
   function renderTray() {
     const t = $("tray");
     const waiting = blocks.map((b, j) => [b, j]).filter(([b]) => b.state === "tray" || b.state === "held");
-    if (!waiting.length) { t.innerHTML = `<div class="empty">All placed. Letting it settle…</div>`; return; }
+    if (!waiting.length) { t.innerHTML = `<div class="empty">All placed. Letting it settle…</div>`; placeCue(); return; }
     t.classList.toggle("many", waiting.length > 5);
     // one shared scale for the whole level, so a bigger piece always looks bigger; if the pieces would not
     // fit, they all shrink together (the tray can still scroll sideways as a last resort)
@@ -127,7 +129,25 @@
     if (px < FLOOR) { px = Math.max(FLOOR, Math.min(top, fitTo(2 * avail - 80, top))); wrap = true; }   // too small in one row: use two rows instead
     t.classList.toggle("wrap", wrap);
     t.innerHTML = waiting.map(([b, j]) => `<button class="tb${j === selected ? " sel" : ""}${b.state === "held" ? " out" : ""}" data-j="${j}" aria-label="${SAY[b.k] || b.k} block${b.spec.ice ? ", ice" : ""}${b.spec.vanish ? ", vanishes" : ""}">${ART.blockSVG(b.k, b.angle, b.look, 56, px)}</button>`).join("");
+    placeCue();
   }
+  // "Tap to turn": a small cue over a tray block, shown on the first two levels played until the player has
+  // turned something with a tap; then it's remembered and never shown again
+  let cueOn = false;
+  const cue = document.createElement("div");
+  cue.className = "turn-cue"; cue.hidden = true; cue.setAttribute("aria-hidden", "true");
+  cue.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16"><path d="M5 13a7 7 0 1 0 2.2-5.1M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Tap to turn`;
+  document.body.appendChild(cue);
+  function placeCue() {
+    const tb = cueOn && phase === "play" && (document.querySelector("#tray .tb.sel:not(.out)") || document.querySelector("#tray .tb:not(.out)"));
+    if (!tb) { cue.hidden = true; return; }
+    cue.hidden = false;
+    const r = tb.getBoundingClientRect(), w = cue.offsetWidth, h = cue.offsetHeight;
+    cue.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + scrollX + "px";
+    cue.style.top = r.top - h - 10 + scrollY + "px";
+    cue.style.setProperty("--tail", Math.round(r.left + r.width / 2 - parseFloat(cue.style.left) + scrollX) + "px");
+  }
+  function tapTurned() { if (!S.tapTurned) { S.tapTurned = true; save(); } cueOn = false; cue.hidden = true; }
   function renderStatus() {
     $("level-num").textContent = setName === "base" ? `Level ${li + 1}` : "Twist";
     $("level-name").textContent = level.name;
@@ -183,6 +203,17 @@
     renderTray();
     checkAll();
   }
+  // a tap on a placed block turns it where it is: it's lifted just clear of anything it would now overlap,
+  // keeping its bottom where it was, and let go again
+  function turnPlaced(j) {
+    const b = blocks[j]; if (phase !== "play" || b.state !== "world") return;
+    const down = gdir() > 0, edge = down ? b.body.bounds.max.y : b.body.bounds.min.y;
+    startHold(j, b.body.position);
+    Body.setAngle(b.body, b.body.angle + STEP);
+    Body.translate(b.body, { x: 0, y: edge - (down ? b.body.bounds.max.y : b.body.bounds.min.y) });
+    tapTurned();
+    drop(false);
+  }
   function turn(dir) {
     if (phase !== "play") return;
     if (held) { Body.setAngle(held.body, held.body.angle + dir * STEP); SND.turn(); return; }
@@ -210,9 +241,9 @@
     const hit = Query.point(blocks.filter(b => b.state === "world").map(b => b.body), p)[0];
     if (!hit) return;
     const j = blocks.findIndex(b => b.body === hit);
-    drag = { j, id: e.pointerId, moved: true, fromTray: false, dx: hit.position.x - p.x, dy: hit.position.y - p.y };
+    // wait to see whether it's a tap (turn it where it is) or a drag (pick it up)
+    drag = { j, id: e.pointerId, startX: e.clientX, startY: e.clientY, moved: false, fromTray: false, dx: hit.position.x - p.x, dy: hit.position.y - p.y };
     try { cv.setPointerCapture(e.pointerId); } catch { /* fine */ }
-    startHold(j, p);
   });
   window.addEventListener("pointermove", e => {
     if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -222,12 +253,14 @@
       if (Math.abs(twist.base + turned - held.body.angle) > 0.01) { Body.setAngle(held.body, twist.base + turned); SND.turn(); }
     }
     if (!drag || e.pointerId !== drag.id) return;
-    if (drag.fromTray && !drag.moved) {
+    if (!drag.moved) {
       if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < 8) return;
       drag.moved = true;
-      if (drag.touch) drag.dy = -70 / scale;   // on a phone the block rides a little above the finger, so it can be seen
       const p = toWorld(e.clientX, e.clientY);
-      startHold(drag.j, { x: p.x, y: p.y + drag.dy });
+      if (drag.fromTray) {
+        if (drag.touch) drag.dy = -70 / scale;   // on a phone the block rides a little above the finger, so it can be seen
+        startHold(drag.j, { x: p.x, y: p.y + drag.dy });
+      } else startHold(drag.j, p);
     }
     const p = toWorld(e.clientX, e.clientY);
     moveHeld({ x: p.x + drag.dx, y: p.y + drag.dy });
@@ -237,10 +270,12 @@
     if (pointers.size < 2) twist = null;
     if (!drag || e.pointerId !== drag.id) return;
     const d = drag; drag = null;
-    if (d.fromTray && !d.moved) {   // just a tap: the first picks this block, each one after turns it 45 degrees
-      if (d.again) { blocks[d.j].angle += STEP; SND.turn(); } else SND.tap();
-      renderTray(); return;
+    if (!d.moved && e.type !== "pointercancel") {   // just a tap: turn the block 45 degrees
+      if (d.fromTray) { blocks[d.j].angle += STEP; SND.turn(); tapTurned(); renderTray(); }
+      else turnPlaced(d.j);
+      return;
     }
+    if (!d.moved) return;
     // let go over the tray (or below the scene): it goes back to the tray
     const r = cv.getBoundingClientRect();
     drop(e.clientY > r.bottom || e.type === "pointercancel");
@@ -414,6 +449,7 @@
 
   // A block in the water (or flown off) ends the round: a small card with Try again (Jaime's call).
   function roundOver(b, now) {
+    cue.hidden = true;
     phase = "lost"; stopCount(); lostAt = now;
     const sky = b.body.position.y < WATER;
     if (!sky) ripples.push({ x: b.body.position.x, t: now });
@@ -430,6 +466,7 @@
     }, reduced() ? 100 : 650);
   }
   function win() {
+    cue.hidden = true;
     phase = "won"; stopCount();
     const id = levelId(setName, li), first = !S.done[id];
     S.done[id] = true; save();

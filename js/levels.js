@@ -31,7 +31,7 @@ window.LEVELS = (() => {
     { name: "Moonrise", platform: [slab(260)], blocks: ["half", "long", { k: "half", turn: 4 }, "rect", "square"], tip: "One half circle sits flat, the other rocks. A long plank across both calms them down." },
     { name: "Two rockers", platform: [slab(260)], blocks: ["small", "square", "long", "half", "square", "half"], tip: "Two rocking half circles, one long plank. Keep the weight even." },
     { name: "Coconut cradle", platform: [slab(220)], blocks: ["plank", "saddle", "moon", "circle", "circle"], tip: "Coconuts roll. Give each one something to sit in." },
-    { name: "Starfish", platform: [slab(160)], blocks: ["hub", "long", "square", "square"], tip: "Tap a picked block again to turn it. The star stands best on two arms." },
+    { name: "Starfish", platform: [slab(160)], blocks: ["hub", "long", "square", "square"], tip: "Tap a block to turn it. The star stands best on two arms." },
     { name: "Arch bridge", platform: [pillar(241), pillar(359)], blocks: ["arch", "plank", { k: "half", turn: 4 }, { k: "half", turn: 4 }, "square"], tip: "Bridge the gap first, then build on top." },
     { name: "Zig and zag", platform: [slab(160), rock(260, 400)], blocks: ["zee", "zee", "plank", "small", "small"], tip: "Not enough room to stack them. Some shapes fit together like puzzle pieces." },
     { name: "Totem pole", platform: [slab(260)], blocks: [{ k: "half", turn: 4 }, { k: "half", turn: 4 }, "plank", "totem", "cluster"], tip: "A tall totem on a rocking base. Keep it right in the middle." },

@@ -135,3 +135,13 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3cdb4; borde
 .tray.many { gap: 4px; padding: 6px 6px; }
 .tray.many .tb { min-width: 40px; height: 50px; }
 .tray.wrap { flex-wrap: wrap; row-gap: 6px; }               /* lots of pieces on a narrow screen: two rows, so they stay big enough to read */
+
+/* "Tap to turn": a one-time cue over a tray block */
+.turn-cue { position: absolute; z-index: 20; display: flex; align-items: center; gap: 5px; padding: 5px 11px 5px 9px; pointer-events: none;
+  background: #fffaf3; color: var(--outline); border: 2.5px solid var(--outline); border-radius: 14px; font-weight: 600; font-size: 14px; line-height: 1;
+  font-family: inherit; white-space: nowrap; box-shadow: 0 2px 0 #e3cdb4; animation: cue-bob 1.6s ease-in-out infinite; }
+.turn-cue::after { content: ""; position: absolute; left: calc(var(--tail, 50%) - 6px); bottom: -8px; width: 10px; height: 10px; background: #fffaf3;
+  border-right: 2.5px solid var(--outline); border-bottom: 2.5px solid var(--outline); transform: rotate(45deg); }
+.turn-cue[hidden] { display: none; }
+@keyframes cue-bob { 50% { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .turn-cue { animation: none; } }
