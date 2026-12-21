@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e6f4ef">
+  <title>Slitherlink · a loop logic puzzle</title>
+  <meta name="description" content="A cozy loop logic puzzle. Join the dots into one closed loop so every number shows how many of its sides the loop uses. Every puzzle has exactly one answer.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Slitherlink · a loop logic puzzle">
+  <meta property="og:description" content="Join the dots into one closed loop so every number shows how many of its sides the loop uses.">
+  <meta property="og:url" content="https://jaimewongly.github.io/slitherlink/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/house-frame.css?v=20261221fit">
+  <style>
+    .hf { --hf-title: #3f9e90; --hf-shadow: #cfe9e2; }
+    .hf .hf-orn { left: -26px; top: -24px; width: 44px; height: 34px; }
+    .hf .hf-orn svg { width: 44px; height: 34px; display: block; overflow: visible; }
+  </style>
+  <link rel="stylesheet" href="css/style.css?v=20261221a">
+  <link rel="icon" id="favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='6' y='6' width='28' height='28' rx='9' fill='none' stroke='%237a4e32' stroke-width='7'/%3E%3Crect x='6' y='6' width='28' height='28' rx='9' fill='none' stroke='%239fd8cf' stroke-width='3.4'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div id="app">
+    <header class="hf">
+      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="help-btn" aria-label="How to play">?</button></div>
+      <h1 class="hf-plate"><span class="hf-name" id="game-name">Slitherlink</span><span class="hf-tag" id="game-tag">a loop logic puzzle</span><span class="hf-orn" aria-hidden="true" id="ornament"></span></h1>
+      <div class="hf-side hf-r"><button class="hf-btn" id="settings-btn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
+    </header>
+
+    <div class="pm-modes" id="modes" role="radiogroup" aria-label="How do you want to play?"></div>
+    <div class="optrow"><span class="lb" id="size-lbl">Size</span><nav class="tabs" id="sizes" aria-labelledby="size-lbl"></nav></div>
+    <div class="optrow"><span class="lb" id="diff-lbl">Difficulty</span><nav class="tabs small" id="diffs" aria-labelledby="diff-lbl"></nav></div>
+
+    <div class="status">
+      <div class="pill" title="Time"><span class="lbl"><i data-hi="timer"></i></span><b id="time">0:00</b></div>
+      <div class="pill best" id="best-pill"><span class="lbl">best</span><b id="best">–</b></div>
+      <div class="pill num"><span class="lbl" id="num-lbl">puzzle</span><b id="num">1</b></div>
+    </div>
+
+    <main class="board-wrap" id="board-wrap">
+      <div class="board" id="board"><svg id="svg" role="img" aria-label="Puzzle board"></svg></div>
+    </main>
+
+    <div class="controls">
+      <button class="btn" id="undo-btn"><i data-hi="undo"></i> Undo</button>
+      <button class="btn" id="hint-btn"><i data-hi="hint"></i> Hint</button>
+      <button class="btn" id="restart-btn">Restart</button>
+      <button class="btn" id="new-btn">New puzzle</button>
+    </div>
+    <p class="hint" id="hint" aria-live="polite"></p>
+  </div>
+
+  <div class="ribbon" id="ribbon" aria-live="polite">
+    <div class="r-art" id="r-art" aria-hidden="true"></div>
+    <div class="r-text">
+      <div class="r-title" id="r-title">Loop closed!</div>
+      <div class="r-sub" id="r-sub"></div>
+    </div>
+    <div class="r-btns">
+      <button class="btn primary" id="next-btn">Next puzzle</button>
+      <button class="btn ghost" id="admire-btn">Admire it</button>
+    </div>
+  </div>
+
+  <dialog id="help" class="sheet">
+    <h2>How to play</h2>
+    <div class="demo" id="demo" aria-hidden="true"></div>
+    <ul class="rules">
+      <li><span class="dotnum">1</span><span>Join the dots with lines to make <b>one closed loop</b>.</span></li>
+      <li><span class="dotnum">2</span><span>Each number says <b>how many of its four sides</b> the loop uses. Squares with no number can have any amount.</span></li>
+      <li><span class="dotnum">3</span><span>The loop never <b>crosses itself</b> or <b>splits in two</b>: every dot has two lines or none.</span></li>
+    </ul>
+    <p class="small-print"><b>Tap</b> between two dots for a line, tap again for a little cross (meaning "no line here"), and again to clear it. <b>Drag</b> from dot to dot to draw a run of lines; drag back over them to rub them out. Long-press or right-click puts a cross straight away.</p>
+    <p class="small-print">Every puzzle has exactly one answer. <b><i data-hi="levels"></i> Puzzles</b> are numbered, <b><i data-hi="daily"></i> Daily</b> is one new puzzle each day, and <b><i data-hi="endless"></i> Endless</b> makes a fresh one every time.</p>
+    <form method="dialog"><button class="btn primary">Let's play</button></form>
+  </dialog>
+
+  <dialog id="settings" class="sheet">
+    <h2>Settings</h2>
+    <label class="toggle"><input type="checkbox" id="opt-sound"> <span>Sound<small>Soft little sounds as you play.</small></span></label>
+    <label class="toggle"><input type="checkbox" id="opt-mistakes"> <span>Show rule breaks<small>Numbers with too many lines, and dots with more than two, turn pink.</small></span></label>
+    <label class="toggle"><input type="checkbox" id="opt-fade"> <span>Fade finished numbers<small>A number with exactly the right lines goes soft.</small></span></label>
+    <form method="dialog"><button class="btn primary">Done</button></form>
+  </dialog>
+
+  <script src="js/house-kit.js?v=2"></script>
+  <script src="js/house-icons.js?v=2"></script>
+  <script src="js/art.js?v=20261221a"></script>
+  <script src="js/sound.js?v=20261221a"></script>
+  <script src="js/engine.js?v=20261221a"></script>
+  <script src="js/game.js?v=20261221a"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>
