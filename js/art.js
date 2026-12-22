@@ -89,13 +89,15 @@ window.ART = (() => {
   }
 
   // The host: Daisy in a balloon drawn by the same envelope() as the board's (same sash, same seams), just bigger.
-  // Her ears reach up between the ropes; her chin hides behind the basket's rim.
+  // Her ears reach up between the ropes; her chin hides behind the basket's rim. The balloon is about three times
+  // taller than it used to be (Jaime, 2026-12-22: it was far too small for the basket); it rises above the
+  // basket's old box, so the viewBox reaches up and out to fit it.
   function host() {
-    const e = envelope(50, 4, 25, HOST.h, 3), k = 0.3;
-    return `<svg class="host-svg" viewBox="0 0 100 172" aria-hidden="true">
+    const R = 75, my = 64, e = envelope(50, my - R * 2.18, R, HOST.h, 3.4), k = 0.3;
+    return `<svg class="host-svg" viewBox="-28 -100 156 270" aria-hidden="true">
       <g class="h-bal">${e.svg}
-        <rect x="${50 - e.mx - 2}" y="${e.my - 2}" width="${2 * e.mx + 4}" height="5" rx="2" fill="${ENV2[HOST.h]}" stroke="${O}" stroke-width="2.4"/></g>
-      <path d="M${50 - e.mx} ${e.my + 3} L21 132 M${50 + e.mx} ${e.my + 3} L79 132" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>
+        <rect x="${50 - e.mx - 2}" y="${e.my - 2}" width="${2 * e.mx + 4}" height="6" rx="2.5" fill="${ENV2[HOST.h]}" stroke="${O}" stroke-width="2.6"/></g>
+      <path d="M${50 - e.mx + 2} ${e.my + 4} L21 132 M${50 + e.mx - 2} ${e.my + 4} L79 132" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>
       <g class="daisy" transform="translate(${50 - 100 * k} 84) scale(${k})">${daisy()}</g>
       <rect x="23" y="136" width="54" height="30" rx="6" fill="${BASKET}" stroke="${O}" stroke-width="3"/>
       <path d="M23 146 H77 M23 156 H77" stroke="${O}" stroke-width="1.5" opacity=".3"/>
