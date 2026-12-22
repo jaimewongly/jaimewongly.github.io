@@ -113,18 +113,23 @@
 
   // ---------- the friend at the counter ----------
   function showFriend(arrive) {
-    const F = FR[friend], img = $("friend-img"), box = $("friend");
-    // tall friends (long ears, hats) peek a little smaller, so they never poke into the row above
-    const wide = matchMedia("(min-width: 900px)").matches, sc = Math.min(wide ? 1.4 : 1.25, (wide ? 96 : 86) / (F.hb * F.h));
-    const w = F.w * sc, h = F.h * sc, chin = F.hb * h;
-    img.src = `img/friends/${F.id}.png`; img.width = Math.round(w); img.height = Math.round(h);
-    box.style.width = Math.round(w) + "px"; box.style.height = Math.round(chin + 4) + "px";
-    $("counter").style.setProperty("--bx", Math.round(Math.max(w, 70) + 18) + "px");
+    const box = $("friend");
+    placeFriend();
     box.querySelectorAll(".face-crumbs").forEach((x) => x.remove());
-    faceAt = { w, h, F };
     box.className = "friend" + (arrive && !reduced() ? " arrive" : "");
     if (arrive) setTimeout(() => { if (!celebrating) box.className = "friend bob"; }, 600);
     say(greeting());
+  }
+  // the friend's picture, sized and placed by their face (in their closet outfit, if they have one)
+  function placeFriend() {
+    const F = VISITORS.fit(FR[friend]), img = $("friend-img"), box = $("friend");
+    // tall friends (long ears, hats) peek a little smaller, so they never poke into the row above
+    const wide = matchMedia("(min-width: 900px)").matches, sc = Math.min(wide ? 1.4 : 1.25, (wide ? 96 : 86) / (F.hb * F.h));
+    const w = F.w * sc, h = F.h * sc, chin = F.hb * h;
+    img.src = F.src || `img/friends/${F.id}.png`; img.width = Math.round(w); img.height = Math.round(h);
+    box.style.width = Math.round(w) + "px"; box.style.height = Math.round(chin + 4) + "px";
+    $("counter").style.setProperty("--bx", Math.round(Math.max(w, 70) + 18) + "px");
+    faceAt = { w, h, F };
   }
   // Make your own: every friend has one favourite. It's only a wish: any box makes them happy.
   const WISHES = [
@@ -508,8 +513,9 @@
   };
   // the friend picker: every friend's face, name and favourite; tap one to call them over
   function faceHtml(F, size) {
+    F = VISITORS.fit(F);
     const sc = size / (F.hb * F.h * 1.02), w = F.w * sc, h = F.h * sc;
-    return `<img src="img/friends/${F.id}.png" alt="" style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;left:${(size / 2 - F.hx * w).toFixed(1)}px;top:${(size + 2 - F.hb * h).toFixed(1)}px">`;
+    return `<img src="${F.src || `img/friends/${F.id}.png`}" alt="" style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;left:${(size / 2 - F.hx * w).toFixed(1)}px;top:${(size + 2 - F.hb * h).toFixed(1)}px">`;
   }
   function openPals() {
     if (done || celebrating || !fp) return;
@@ -728,7 +734,8 @@
   }
   function showRibbon(F, met) {
     celebrating = false;
-    $("r-art").innerHTML = `<img src="img/friends/${F.id}.png" alt="">`;
+    const L = VISITORS.look(F.id, F.name);
+    $("r-art").innerHTML = `<img src="${L ? L.src : `img/friends/${F.id}.png`}" alt="">`;
     $("r-title").textContent = fp ? "All gone!" : S.mode === "daily" ? "Today's box is packed!" : "Order packed!";
     $("admire-btn").hidden = !!fp;
     if (fp) $("next-btn").textContent = $("back-btn").textContent = "Make another";
@@ -774,6 +781,8 @@
   // a solved daily from an earlier day is cleared by persist(); start where they left off
   if (S.mode === "daily" && S.games[gameKey()] === undefined && S.dailyDone[`${today()}-${S.diff}`]) S.mode = "orders";
   loadGame(false);
+  // closet outfits arrive a moment after the page: dress whoever is at the counter (crumbs and all stay put)
+  VISITORS.ready.then(() => { if (VISITORS.look(FR[friend].id, FR[friend].name)) placeFriend(); });
   const startHelp = () => { if (!S.seenHelp) { fillHelp(); $("help").showModal(); } };
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitBox(); startHelp(); }); else startHelp();
   // test hook for the automated checks (tools/): read-only peek at the game
