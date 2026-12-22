@@ -356,9 +356,10 @@
       `<path d="M${L + r} ${y - 2} Q${x} ${y - 8} ${R - r} ${y - 2}" stroke-linecap="round"/></g>`;
     // big chunky square frames in black, and heart-shaped frames (Jaime, batch 12); no lenses, like the round ones
     if (kind === "square") {
-      const sq = (cx) => `<rect x="${cx - 17}" y="${y - 14}" width="34" height="28" rx="6"/>`;
-      return `<g fill="none" stroke="#7a4e32" stroke-width="9"><g>${sq(L)}${sq(R)}</g><path d="M${L + 17} ${y - 3} H${R - 17}"/></g>` +
-        `<g fill="none" stroke="#3d3540" stroke-width="5.4"><g>${sq(L)}${sq(R)}</g><path d="M${L + 17} ${y - 3} H${R - 17}"/></g>`;
+      // (Jaime, 2026-12-23) thinner frames and bigger windows, about the same size overall
+      const sq = (cx) => `<rect x="${cx - 18.5}" y="${y - 15}" width="37" height="30" rx="6.5"/>`;
+      return `<g fill="none" stroke="#7a4e32" stroke-width="6.4"><g>${sq(L)}${sq(R)}</g><path d="M${L + 18.5} ${y - 3} H${R - 18.5}"/></g>` +
+        `<g fill="none" stroke="#3d3540" stroke-width="3.2"><g>${sq(L)}${sq(R)}</g><path d="M${L + 18.5} ${y - 3} H${R - 18.5}"/></g>`;
     }
     if (kind === "heart") {
       const ht = (cx) => `<path d="M${cx},${y + 15} C${cx - 10},${y + 8} ${cx - 19},${y + 1} ${cx - 19},${y - 7} C${cx - 19},${y - 14} ${cx - 13},${y - 18} ${cx - 8},${y - 18} C${cx - 4},${y - 18} ${cx - 1},${y - 15} ${cx},${y - 12} C${cx + 1},${y - 15} ${cx + 4},${y - 18} ${cx + 8},${y - 18} C${cx + 13},${y - 18} ${cx + 19},${y - 14} ${cx + 19},${y - 7} C${cx + 19},${y + 1} ${cx + 10},${y + 8} ${cx},${y + 15} Z"/>`;
@@ -586,7 +587,7 @@
   for (const f of FRIENDS) f.pieces = f.pieces.map((p, i) => [p, i]).sort((a, b) => ((SLOT[a[0].marker] || 0) - (SLOT[b[0].marker] || 0)) || a[1] - b[1]).map(([p]) => p);
   // (Jaime, 2026-12-23) one order in every tab, the same for every friend:
   //   1. the bare option ("No hat", "Nothing in hand"...)
-  //   2. the friend's own things: the look they have in their own game first (kept as p.home, marked "at home"), then the
+  //   2. the friend's own things: the look they have in their own game first (kept as p.home), then the
   //      rest of their own, kind by kind, each kind's colours in COLOURS order
   //   3. the shared things, in the order of that tab's list below: grouped by kind, colours in COLOURS order.
   // A new shared item goes into its tab's list here; one left out still shows, at the end, with a warning in the console.
@@ -681,7 +682,7 @@
   // ---------------- the usual look: everyday clothes, not the home-game costume (Jaime, 2026-12-22) ----------------
   // A friend's costume (the conductor's cap, the jester hat, a chef's hat) belongs to their own game. Everywhere else,
   // and in the closet when nothing is saved, they wear an everyday look; "Back to usual" returns to it. The costume
-  // pieces stay in the closet, marked "at home".
+  // pieces stay in the closet.
   // Jaime (2026-12-22): visiting means just themselves, fully bare. Kept: Capy's yuzu, Jingles' nose (part of his
   // drawing), Rosie (a teapot). Pip's ball comes off cleanly, so it goes too.
   const VISIT = {
@@ -911,7 +912,7 @@
       const sel = tileSel(friend, piece, o, base);
       return `<button class="tile${o === cur ? " on" : ""}" data-o="${o.id}" aria-pressed="${o === cur}">` +
         (o === cur ? `<span class="tick">${HOUSE_ICONS.svg("check")}</span>` : "") +
-        `<span class="pic">${drawFriend(friend, sel, o.crop || piece.crop, 72)}</span><span class="lb">${o.label}${!colours && o === usualOf(friend, piece) ? "<small>usual</small>" : o === home(piece) ? "<small>at home</small>" : ""}</span></button>`;
+        `<span class="pic">${drawFriend(friend, sel, o.crop || piece.crop, 72)}</span><span class="lb">${o.label}${!colours && o === usualOf(friend, piece) ? "<small>usual</small>" : ""}</span></button>`;
     }).join("");
     $("tiles").querySelectorAll(".tile").forEach((b) => b.onclick = () => wear(piece.options.find((o) => o.id === b.dataset.o)));
     const changed = friend.pieces.some((p) => chosen(friend, p) !== usualOf(friend, p));
