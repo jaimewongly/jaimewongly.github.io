@@ -121,8 +121,9 @@
       const x0 = footX - cw * 0.98, x1 = side + 2, x = (x0 + x1) / 2, w = (x1 - x0) / 2;
       const base = G * 0.3 + 0.38 * cw, h = cw * 0.82;
       const pt = (u, v) => `${(x + u * w).toFixed(1)} ${(base + v * h).toFixed(1)}`;
-      const d = `M${pt(-1, 0)}A${(w * .26).toFixed(1)} ${(h * .42).toFixed(1)} 0 0 1 ${pt(-.5, -.52)}` +
-        `A${(w * .3).toFixed(1)} ${(h * .55).toFixed(1)} 0 0 1 ${pt(.08, -.78)}` +
+      // the inner bumps stay low so the bottom horses' feet stay clear
+      const d = `M${pt(-1, 0)}A${(w * .26).toFixed(1)} ${(h * .3).toFixed(1)} 0 0 1 ${pt(-.5, -.34)}` +
+        `A${(w * .3).toFixed(1)} ${(h * .4).toFixed(1)} 0 0 1 ${pt(.08, -.5)}` +
         `A${(w * .3).toFixed(1)} ${(h * .55).toFixed(1)} 0 0 1 ${pt(.66, -.86)}` +
         `A${(w * .3).toFixed(1)} ${(h * .6).toFixed(1)} 0 0 1 ${pt(1.1, -.1)}L${pt(1.1, 0)}Z`;
       el("path", { d, fill: "#fffdf8", stroke: O, "stroke-width": 2.4, "stroke-linejoin": "round", transform: sx < 0 ? "scale(-1 1)" : "" }, gClouds);
