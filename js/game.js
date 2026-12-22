@@ -192,15 +192,18 @@
     say(talk(e, n, st.rows - st.guesses.length));
   }
   function talk(e, n, left) {
-    const S_ = st.slots, pl = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+    // short lines: the bubble has room for about three
+    const S_ = st.slots;
     let t;
-    if (e + n === 0) t = "None of those are in my box! You can cross all of them off.";
-    else if (e + n === S_ && e === 0) t = "All the right flavours, but every one is in the wrong spot. Shuffle them!";
-    else if (e + n === S_) t = `All the right flavours! ${pl(e, "is", "are")} in the right spot. Now the order.`;
-    else if (e === 0) t = `${pl(n, "flavour is", "flavours are")} in my box, just not where you put ${n === 1 ? "it" : "them"}.`;
-    else if (n === 0) t = `${pl(e, "chocolate is", "chocolates are")} exactly right. The others aren't in my box.`;
-    else t = `${pl(e, "gold star", "gold stars")} and ${pl(n, "chocolate star", "chocolate stars")}. Getting warmer!`;
-    if (left === 1) t += " Last try, you've got this!";
+    if (e + n === 0) t = "None of those are in my box! Cross them all off.";
+    else if (e + n === S_ && e === 0) t = "All the right flavours, all in the wrong spots!";
+    else if (e + n === S_) t = "All the right flavours! Now just the order.";
+    else if (e === 0) t = `${n} ${n === 1 ? "is" : "are"} in my box, but in other spots.`;
+    else if (n === 0) t = `${e} spot on. The rest aren't in my box.`;
+    else t = `${e} spot on, and ${n} more somewhere else.`;
+    // the first few times, the customer spells out that stars are a count, not a position
+    if (e + n > 0 && e + n < S_ && (save.told || 0) < 3) { t += " Which? Not telling!"; save.told = (save.told || 0) + 1; persist(); }
+    else if (left === 1) t += " Last try!";
     return t;
   }
   function reveal() {
@@ -324,7 +327,10 @@
   $("how-ok").addEventListener("click", () => { how.close ? how.close() : how.removeAttribute("open"); save.seenHow = true; persist(); });
 
   // the little legend under the board, and the cherry ornament on the title plate
-  $("legend").innerHTML = `<span><svg viewBox="2 2 16 16">${star(10, 10, GOLD, 7)}</svg>right spot</span><span><svg viewBox="2 2 16 16">${star(10, 10, CHOC, 7)}</svg>right flavour, wrong spot</span>`;
+  $("legend").innerHTML = `<span><svg viewBox="2 2 16 16">${star(10, 10, GOLD, 7)}</svg>right spot</span><span><svg viewBox="2 2 16 16">${star(10, 10, CHOC, 7)}</svg>wrong spot</span><span class="any">stars in any order</span>`;
+  // How to play: an example row (caramel, rose, coffee, coconut against a box of coffee, caramel, pistachio, mint)
+  $("how-eg").innerHTML = ["caramel", "rose", "coffee", "coconut"].map((k) => `<span class="tr">${T.svg(k)}</span>`).join("") +
+    `<div class="clues">${clueSvg(1, 1, 4, false)}</div>`;
   $("orn").innerHTML = T.svg("cherry");
 
   // start: continue a half-finished box, or a new one
