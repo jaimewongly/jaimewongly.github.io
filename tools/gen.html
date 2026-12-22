@@ -22,6 +22,7 @@ async function spiderHats() {
   return { king: tok(A.buddyHat(13, "#f27f98", "h", "clubs")), queen: tok(A.buddyHat(12, "#f27f98", "h", "clubs")), jack: tok(A.buddyHat(11, "#f27f98", "h", "clubs")) };
 }
 const OUT = { friends: {} };
+const SHARED = {}; let BABA_NECK = "", FLOWER = "";
 const need = (cond, msg) => { if (!cond) throw new Error(msg); };
 
 async function run() {
@@ -32,7 +33,7 @@ async function run() {
     const BODY = "M70,158 C60,182 56,206 60,222 C63,236 90,238 96,230 L104,230 C110,238 137,236 140,222 C144,206 140,182 130,158 Z";
     // the overalls stay inside his body, so his paws sit on top (the round-5 paw fix)
     const body = `<defs><clipPath id="ovb"><path d="${BODY}"/></clipPath></defs><g clip-path="url(#ovb)">${rec(T.body, { "#6f9fd8": "@ov@", "#5b88c2": "@ovp@" })}</g>`;
-    const svg = M.build({ ...T, body, item: "@ITEM@" }, "idle", { vb: VB });
+    const svg = M.build({ ...T, body, item: "@ITEM@", hat: "@HAT@" }, "idle", { vb: VB });
     const held = (pair) => `<g transform="translate(168 192) rotate(-10)">` + ART.sock(0, 0, 60, { pair, mood: "happy" }).replace(/stroke-width="([\d.]+)"/g, (_, w) => `stroke-width="${+(w * 1.15).toFixed(2)}"`) + `</g>`;
     const P = ART.PAIRS;
     OUT.friends.tumble = { svg, frags: { ITEM: { hearts: held(P[1]), stripes: T.item, daisies: held(P[0]), zigzag: held(P[3]), gingham: held(P[4]), stars: held(P[5]), dots: held(P[6]), rainbow: held(P[7]) } } };
@@ -59,25 +60,30 @@ async function run() {
     const M = await kit("slitherlink/js/mascot-kit.js"), B = M.A.conductor;
     const hat = rec(B.hat, { "#7fa7d6": "@cap@", "#5b7fb4": "@capb@", "#fffaf3": "@caps@", "#ffd166": "@badge@" });
     const neck = rec(B.neck, { "#e5534b": "@nk@", "#d8433b": "@nkd@" });
-    OUT.friends.baba = { svg: M.build({ ...B, hat, neck }, "idle", { vb: VB }) };
+    OUT.friends.baba = { svg: M.build({ ...B, hat: "@HAT@", neck }, "idle", { vb: VB }), frags: { HAT: { own: hat } } };
+    SHARED.cap = B.hat;
+    // Pepper's neckerchief (batch 4): Baba's, with the round knot at the front and both ends hanging down
+    BABA_NECK = rec(B.neck.replace('transform="rotate(90 72 172)" d="M72,174 L50,198 L62,204 Z M72,174 L70,206 L82,202 Z"', 'd="M100,182 L84,210 L96,214 Z M100,182 L102,216 L114,210 Z"')
+      .replace(/<ellipse cx="72" cy="172" rx="9" ry="7.5"/, '<ellipse cx="100" cy="180" rx="10" ry="8.5"'), { "#e5534b": "@nk@", "#d8433b": "@nkd@" });
+    need(BABA_NECK.includes('cx="100" cy="180"') && BABA_NECK.includes("M100,182 L84,210"), "baba neck for pepper");
   }
   // ---------------- Daisy (Carrot Patch) ----------------
   {
     const M = await kit("carrot-patch/js/mascots.js"), D = M.A.bunny;
     need(count(D.neck, "#e8504f") === 1, "daisy neck colour");
-    const svg = M.build({ ...D, neck: rec(D.neck, { "#e8504f": "@nk@" }) }, "idle", { vb: VB, hooks: { earL: "ear-l", earR: "ear-r" } })
+    const svg = M.build({ ...D, hat: "@HAT@", neck: rec(D.neck, { "#e8504f": "@nk@" }) }, "idle", { vb: VB, hooks: { earL: "ear-l", earR: "ear-r" } })
       .replace("<style>", "<style>.b-sad{display:none}");
     OUT.friends.daisy = { svg };
   }
   // ---------------- Pepper (Cozy Kitchen) ----------------
   {
     const M = await kit("cozy-kitchen/js/mascots.js"), P = M.A.pepper;
-    OUT.friends.pepper = { svg: M.build({ ...P, neck: rec(P.neck, { "#e5534b": "@nk@", "#d8433b": "@nkd@" }) }, "idle", { vb: VB }) };
+    OUT.friends.pepper = { svg: M.build({ ...P, hat: "@HAT@", neck: BABA_NECK }, "idle", { vb: VB }), frags: { HAT: { own: P.hat } } };
   }
   // ---------------- Mochi (Yarn Paws) ----------------
   {
     const M = await kit("yarn-paws/js/mascots.js"), K = M.A.mochi;
-    OUT.friends.mochi = { svg: M.build({ ...K, neck: rec(K.neck, { "#ff8fb8": "@bt@" }) }, "idle", { vb: VB }) };
+    OUT.friends.mochi = { svg: M.build({ ...K, hat: "@HAT@", neck: rec(K.neck, { "#ff8fb8": "@bt@" }) }, "idle", { vb: VB }) };
   }
   // ---------------- Jingles and Pip (Big Top Meadow) ----------------
   {
@@ -85,14 +91,15 @@ async function run() {
     const hat = rec(J.hat, { "#4ecdc4": "@h1@", "#ff6b6b": "@h2@", "#ffd166": "@hb@" });
     const neck = rec(J.neck, { "#ffd166": "@rf@", "#f2b43a": "@rfd@" });
     const item = rec(J.item, { "#ffd166": "@b1@", "#ff6b6b": "@b2@" });
-    OUT.friends.jingles = { svg: M.build({ ...J, hat, neck, item }, "idle", { vb: VB }) };
-    const over = S.over;
-    OUT.friends.pip = { svg: M.build({ ...S, over: (u, o) => rec(over(u, o), { "#ff8070": "@ball@", "#fff4dc": "@band@" }) }, "idle", { vb: VB }) };
+    OUT.friends.jingles = { svg: M.build({ ...J, hat: "@HAT@", neck, item }, "idle", { vb: VB }), frags: { HAT: { own: hat } } };
+    // Pip's ball is drawn over everything, outside the head group; it becomes his own head frag
+    const ball = rec(S.over(false, {}), { "#ff8070": "@ball@", "#fff4dc": "@band@" });
+    OUT.friends.pip = { svg: M.build({ ...S, over: () => "@HAT@" }, "idle", { vb: VB }), frags: { HAT: { own: ball } } };
   }
   // ---------------- Leelee (Dim Sums) ----------------
   {
     const M = await kit("kakuro/js/mascots.js"); await load(CODE + "kakuro/js/dimsum.js"); await load(CODE + "kakuro/js/leelee.js");
-    let svg = LEELEE.svg("a", "idle", { noItem: true, vb: VB });
+    let svg = LEELEE.svg("a", "idle", { noItem: true, vb: VB, hatExtra: "@HAT@" });
     need(count(svg, "#f5bf4f") >= 3, "leelee bow");
     svg = svg.split("#f5bf4f").join("@bow@").replace("</g></svg>", "@ITEM@</g></svg>");
     // her chopsticks, with the bow's colour on the tips, holding one piece of dim sum (as leelee.js draws them)
@@ -107,8 +114,15 @@ async function run() {
   {
     delete window.ART; await load(CODE + "parcel-post/js/art.js");
     let s = ART.mouse("idle");
-    s = rec(s, { "#8fbdf0": "@cap@", "#6f9fd6": "@capd@", "#f7cf55": "@bag@" }).replace(/viewBox="[^"]*"/, `viewBox="${VB}"`);
-    OUT.friends.mabel = { svg: s };
+    // the satchel's clasp stays yellow whatever colour the satchel is (Jaime, batch 3)
+    const clasp = /(<rect x="124\.5" y="204\.5"[^>]*?fill=")#f7cf55/;
+    need(clasp.test(s), "mabel clasp"); s = s.replace(clasp, "$1@BUCKLE@");
+    const ca = s.indexOf('<path d="M64,70 C62,50'), cb = s.indexOf('</g>', s.indexOf('<path d="M91.5,49 L100,55.5'));
+    need(ca > 0 && cb > ca, "mabel cap");
+    const cap = s.slice(ca, cb); s = s.slice(0, ca) + "@HAT@" + s.slice(cb);
+    const tok = (t) => rec(t, { "#8fbdf0": "@cap@", "#6f9fd6": "@capd@", "#f7cf55": "@bag@" }).split("@BUCKLE@").join("#f7cf55");
+    s = tok(s).replace(/viewBox="[^"]*"/, `viewBox="${VB}"`);
+    OUT.friends.mabel = { svg: s, frags: { HAT: { own: tok(cap) } } };
   }
   // ---------------- Snowball (Snowfall Stars) ----------------
   {
@@ -118,6 +132,8 @@ async function run() {
     let s = window.Art.pom("idle");
     need(count(s, "#ff7a6b") > 0, "snowball scarf");
     s = rec(s, { "#ff7a6b": "@sc@", "#fff4e8": "@scs@" }).replace(/viewBox="[^"]*"/, `viewBox="${VB}"`);
+    need(/<\/g><\/svg>\s*$/.test(s), "snowball end");
+    s = s.replace(/<\/g><\/svg>\s*$/, '<g transform="translate(0,-6)">@HAT@</g></g></svg>');
     OUT.friends.snowball = { svg: s };
   }
   // ---------------- Lion (Chess Pals) ----------------
@@ -148,7 +164,13 @@ async function run() {
     // Hazel: her straw sun hat's band and flowers
     let h = TG.hazel("idle");
     need(count(h, "#8fd47a") > 0 && count(h, "#ff9ab5") > 0, "hazel hat");
-    OUT.friends.hazel = { svg: grow(roundBelly(rec(h, { "#8fd47a": "@hb@", "#ff9ab5": "@fl@" }))) };
+    {
+      const a = h.indexOf('<defs><clipPath id="hze'); const b = h.indexOf('</g></g>', a) + 8;
+      need(a > 0, "hazel hat block");
+      const hz = rec(h, { "#8fd47a": "@hb@", "#ff9ab5": "@fl@" });
+      const a2 = hz.indexOf('<defs><clipPath id="hze'), b2 = hz.indexOf('</g></g>', a2) + 8;
+      OUT.friends.hazel = { svg: grow(roundBelly(hz.slice(0, a2) + "@HAT@" + hz.slice(b2))), frags: { HAT: { own: hz.slice(a2, b2) } } };
+    }
     // Skunky: Hazel's shape in the black bear's colour, white stripe, chef's hat, and a Cookie Box cookie in her paw
     let v = TG.hazel("idle");
     const a = v.indexOf('<defs><clipPath id="hze'); const b = v.indexOf('</g></g>', a) + 8; v = v.slice(0, a) + v.slice(b);
@@ -159,6 +181,7 @@ async function run() {
     const fl = h.match(/<circle cx="1\d\d\.\d" cy="\d\d\.\d" r="4\.2" fill="#ff9ab5"[^>]*\/>/g) || [];
     const mid = h.match(/<circle cx="122" cy="59" r="3"[^>]*\/>/);
     need(fl.length === 5 && mid, "hazel flower");
+    FLOWER = fl.join("") + mid[0];
     const flower = `<g transform="translate(0,-6) translate(151 80) rotate(20) scale(1.35) translate(-122 -59)">${fl.join("").replaceAll("#ff9ab5", "@skf@")}${mid[0]}</g>`;
     const SKHAT = { chef: chefHat, none: "", flower };
     v = roundBelly(v);
@@ -173,7 +196,24 @@ async function run() {
     OUT.friends.skunky = { svg: grow(v), frags: { ITEM, HAT: SKHAT } };
   }
 }
-run().then(() => { document.getElementById("out").textContent = JSON.stringify(OUT); })
+// ---------------- shared head pieces (batch 4): in the house kit's head coordinates (head top y 52, centre x 100) ----------------
+async function heads() {
+  // crowns: Spider Solitaire's, gold and rose
+  for (const k of ["king", "queen", "jack"]) SHARED[k] = `<g transform="translate(100 50) scale(1.7)">${OUT.crowns[k]}</g>`;
+  // fruit: Capy's own (Little Lagoons), a smaller set for everyone else
+  for (const k of ["peach", "strawberry", "orange"]) SHARED[k] = OUT.friends.capy.frags.HAT[k];
+  // the flower from Hazel's sun hat (Tile Garden), centred on its middle; the closet tucks it by each friend's ear
+  SHARED.flower = `<g transform="scale(1.35) translate(-122 -59)">${FLOWER}</g>`;
+  // the little green sprout, as Hamster Tubes draws it on a hamster's head (its "sprout" extra), stem foot on the head top
+  const sf = 0.95, st = `stroke="${O}" stroke-width="${sf}" stroke-linejoin="round" stroke-linecap="round"`;
+  SHARED.sprout = `<g transform="translate(101 55) scale(4.4) translate(-46 -10.2)"><path d="M46 10.2C46 7.4 46.4 5.4 47.4 4" fill="none" ${st}/>` +
+    `<path d="M47.4 4.4C44.4 1.9 40.9 2.7 40.4 5.1C42.9 6.5 45.8 6.3 47.4 4.4Z" fill="#9bd583" ${st}/><path d="M47.4 4.5C48.6 1.5 52 .7 53.6 2.5C52.2 4.9 49.6 5.7 47.4 4.5Z" fill="#7cc46a" ${st}/></g>`;
+  // a single leaf resting on the head (the sleepy-animal-with-a-leaf look): our own simple flat leaf
+  SHARED.leaf = `<g transform="translate(98 50) rotate(-14)"><path d="M-24,0 C-14,-13 10,-14 24,-2 C12,9 -12,10 -24,0 Z" fill="#8fcf7a" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
+    `<path d="M-20,0 C-6,-3 8,-3 19,-2" fill="none" stroke="#6fb35f" stroke-width="2.6" stroke-linecap="round"/><path d="M-24,0 L-31,3" stroke="${O}" stroke-width="4" stroke-linecap="round"/></g>`;
+  OUT.heads = SHARED;
+}
+run().then(heads).then(() => { document.getElementById("out").textContent = JSON.stringify(OUT); })
   .catch((e) => { document.getElementById("out").textContent = "ERROR " + e.message + "\n" + e.stack; });
 </script>
 </body></html>
