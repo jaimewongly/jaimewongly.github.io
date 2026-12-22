@@ -43,6 +43,10 @@
       s.setAttribute("viewBox", `${x} ${y} ${w} ${h}`);
       s.removeAttribute("width"); s.removeAttribute("height");
       s.setAttribute("aria-hidden", "true"); s.setAttribute("focusable", "false");
+      // outlines drawn as fixed screen pixels (Jingles' ruff: vector-effect non-scaling-stroke, 4px) are sized for the
+      // closet's big view and look heavy this small: remember their width in drawing units and size them as we go
+      s.querySelectorAll('[vector-effect="non-scaling-stroke"]').forEach((e) => { e.dataset.su = 4; });
+      s.dataset.vbw = w;
       box.removeChild(s);
       return { node: s, ar: w / h, w, h };
     } catch (e) { return null; }
@@ -101,6 +105,18 @@
     SIDE_PEEK.setCast(list);
   }
 
+  // fixed-pixel outlines at the same thickness, in drawing units, as the rest of the friend
+  function fitFixed() {
+    document.querySelectorAll("svg[data-vbw]").forEach((s) => {
+      const px = s.getBoundingClientRect().width;
+      if (!(px > 0)) return;
+      const k = px / +s.dataset.vbw;
+      s.querySelectorAll("[data-su]").forEach((e) => e.setAttribute("stroke-width", Math.max(0.6, e.dataset.su * k * 0.8).toFixed(2)));
+    });
+  }
+  let fitT = 0;
+  const fitSoon = () => { clearTimeout(fitT); fitT = setTimeout(fitFixed, 120); };
+
   Promise.race([load(SRC).then(() => window.COZY_VISIT && window.COZY_VISIT.ready), timeout(10000)])
     .then(() => {
       const V = window.COZY_VISIT;
@@ -111,6 +127,7 @@
       if (!ids.length) return;
       try { hill(V, ids); } catch (e) { /* today's hill stays */ }
       try { peekers(V, ids); } catch (e) { /* today's peekers stay */ }
+      try { fitFixed(); addEventListener("resize", fitSoon, { passive: true }); } catch (e) { /* outlines stay as drawn */ }
     })
     .catch(() => { /* the closet module isn't there: today's friends stay */ });
 })();
