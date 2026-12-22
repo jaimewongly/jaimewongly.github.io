@@ -217,13 +217,25 @@
     right: () => lab("right", (v) => { [0, 0.06, 0.12, 0.18].forEach((at, i) => v.bell({ at, f: 523.25 * (1 + i * 0.12), vol: 0.06, parts: MARIMBA, wet: 0.05 })); v.bell({ at: 0.28, f: 1567.98, vol: 0.05, parts: CELESTA, wet: 0.4 }); }),
     // Soft Boop (a house sound): a round little "boop" going down
     wrong: () => lab("wrong", (v) => v.tone({ f: 620, to: 470, glide: 0.12, dur: 0.16, vol: 0.12, type: "triangle", lp: 1800, attack: 0.01 })),
-    win: () => [523, 659, 784, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.11, 0.3, "triangle", 0.11)),
+    // the win: "Jazz Club Ta-Da", Jaime's Sound Lab pick (winsound.js), played into the master so mute applies
+    win: () => {
+      if (!soundOn) return;
+      try {
+        audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+        if (!out) { out = audio.createGain(); out.gain.value = VOLUME; outChain(audio, out); }
+        hushWin(); winH = WinSound.play(audio, out, WIN_GAIN);
+      } catch (e) { /* no audio, no problem */ }
+    },
     // the reveal: one celesta chime per lit bar, rising C6 E6 G6 C7 (the "Click Together" ting's bell)
     chime: (i) => lab("chime", (v) => v.bell({ f: [1046.5, 1318.51, 1567.98, 2093][i], vol: 0.06, parts: CELESTA, wet: 0.4 })),
     // the title stamp: a soft marimba thump with the chord ringing over it
     stamp: () => lab("chime", (v) => { v.tone({ f: 160, to: 90, glide: 0.08, dur: 0.16, vol: 0.12, type: "sine", attack: 0.002 }); v.noise({ f: 700, dur: 0.05, vol: 0.05, q: 0.8, attack: 0.001 }); [523.25, 659.25, 783.99, 1046.5].forEach((f, k) => v.bell({ at: 0.04 + k * 0.03, f, vol: 0.045, parts: MARIMBA, wet: 0.25 })); }),
     lose: () => [392, 349, 311, 262].forEach((f, i) => tone(f, i * 0.18, 0.35, "sine", 0.1)),
   };
+  const WIN_GAIN = 0.35;
+  let winH = null;
+  // stops the win sound (a puzzle opens)
+  function hushWin() { if (winH) { winH.stop(); winH = null; } }
   // the house soft tap for buttons that make no sound of their own (house-kit.js)
   if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => { if (soundOn) sfx.tap(); });
   function drawSoundBtn() {
@@ -279,7 +291,7 @@
 
   /* ---------------- Play ---------------- */
   function openPuzzle(i, restart) {
-    endShow();
+    endShow(); hushWin();
     const p = puzzles[i];
     if (restart) saves[puzzleKey(p)] = freshState(p);
     current = { index: i, puzzle: p, state: stateFor(p) };
@@ -594,7 +606,8 @@
       sfx.chime(i);
       if (i === bars.length - 1) { stampTitle(); sfx.stamp(); }
     }, i * STEP));
-    const done = () => { endShow(); showEnd(true); };
+    // the win sound plays as the end panel comes in (after the chimes, or at once on a skip)
+    const done = () => { endShow(); showEnd(true); sfx.win(); };
     later(done, LAST + 1000);
     skipOn = (e) => {
       if (!els.title.classList.contains("stamp")) stampTitle(true);
