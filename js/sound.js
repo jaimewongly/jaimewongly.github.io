@@ -191,6 +191,9 @@ window.SND = (() => {
   const BEAT = 0.16;
   const LEVEL = { step: 1, mew: 2.24, snip: 0.78, cheer: 0.79, boop: 3.1, hint: 2.2, tap: 2.1 };
   // the pluck climbs with the yarn; these steps keep each note as loud as the old pluck at that note
+  const WIN_GAIN = 0.8;
+  let winH = null;
+  const hush = () => { if (winH) { winH.stop(); winH = null; } };
   const stepLevel = (len) => LEVEL.step * Math.pow(10, (5.8 - 0.7 * Math.min(12, len)) / 20);
 
   return {
@@ -219,26 +222,12 @@ window.SND = (() => {
     hint() { lab(LEVEL.hint, (v) => { v.bell({ f: 1318.51, vol: 0.05, parts: INST.glock, wet: 0.3 }); v.bell({ at: 0.1, f: 1760, vol: 0.05, parts: INST.glock, wet: 0.3 }); }); },
     // a trace lights up in the win wave: a tiny chiptune blip, climbing trace by trace
     cheer(k) { lab(LEVEL.cheer, (v) => v.tone({ f: note(5 + (k % 9)) * 2, dur: 0.09, vol: 0.09, type: 'square', lp: 2600, attack: 0.003 })); },
-    // the power comes on: "Power On", a little original chiptune (C major, about 4 seconds).
-    // A square-wave tune over a soft triangle bass that walks C - F - G - C, ending on a bright C chord.
-    // Times are in eighth notes (BEAT seconds each); the game lights the LEDs on notes 16 and 18 and
-    // flashes the board on the chord at 20.
-    win() {
-      const N = (name) => { const [, l, o] = name.match(/([A-G]#?)(\d)/); return 440 * Math.pow(2, (['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'].indexOf(l) - 9) / 12 + (o - 4)); };
-      const B = BEAT;
-      const tune = [['G5', 0, 2], ['E5', 2, 1], ['G5', 3, 1], ['C6', 4, 2], ['B5', 6, 1], ['C6', 7, 1],
-        ['A5', 8, 2], ['F5', 10, 1], ['A5', 11, 1], ['D6', 12, 2], ['C6', 14, 1], ['B5', 15, 1],
-        ['C6', 16, 1], ['E6', 17, 1], ['G6', 18, 2]];
-      const bass = [['C4', 0], ['G4', 2], ['E4', 4], ['G4', 6], ['F3', 8], ['C4', 10], ['G3', 12], ['D4', 14], ['C4', 16], ['G4', 18]];
-      lab(1, (v) => {
-        for (const [n, at, len] of tune) v.tone({ at: at * B, f: N(n), dur: len * B * 0.85, vol: 0.075, type: 'square', lp: 2800, attack: 0.004, wet: 0.15 });
-        for (const [n, at] of bass) v.tone({ at: at * B, f: N(n), dur: B * 1.7, vol: 0.09, type: 'triangle', attack: 0.004 });
-        // the final chord: warm triangles, a little square sparkle on top, and a low C underneath
-        for (const n of ['C5', 'E5', 'G5', 'C6']) v.tone({ at: 20 * B, f: N(n), dur: 1.1, vol: 0.055, type: 'triangle', attack: 0.005, wet: 0.3 });
-        v.tone({ at: 20 * B, f: N('E6'), dur: 0.8, vol: 0.035, type: 'square', lp: 3000, attack: 0.005, wet: 0.3 });
-        v.tone({ at: 20 * B, f: N('C3'), dur: 1.0, vol: 0.08, type: 'triangle', attack: 0.005 });
-      });
-    },
+    // the power comes on: "Full Power", Jaime's Sound Lab pick (js/winsound.js), played into master so
+    // the sound switch, compressor and limiter apply; WIN_GAIN matches it to the old tune's loudness
+    win() { const c = ensure(); if (!c) return; hush(); winH = WinSound.play(c, master, WIN_GAIN); },
+    // stops the win sound (a new puzzle starts)
+    hush,
+    // the old power-on tune's eighth note: the win show still lights the LEDs and flashes the board by it
     BEAT,
     // an LED pops on: a bright two-note 'bip-bip'
     blip(k = 0) { const p = Math.pow(2, (k % 3) * 4 / 12); lab(LEVEL.cheer, (v) => { v.tone({ f: 1568 * p, dur: 0.05, vol: 0.08, type: 'square', lp: 3000, attack: 0.002 }); v.tone({ at: 0.06, f: 2093 * p, dur: 0.07, vol: 0.08, type: 'square', lp: 3000, attack: 0.002 }); }); },

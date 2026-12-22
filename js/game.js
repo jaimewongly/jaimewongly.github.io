@@ -81,7 +81,7 @@
   function take(b) { const q = ready[b]; ready[b] = null; if (!b.startsWith('daily')) ask(b); return q; }
 
   function start(fresh) {
-    closeWin();
+    closeWin(); SND.hush();
     let g, n;
     if (mode() === 'levels') {
       waiting = null; loading(false);
