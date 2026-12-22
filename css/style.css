@@ -1,3 +1,6 @@
+/* iPhone: quick taps stay taps, never a double-tap zoom (pinch zoom still works). Rules further down that set
+   their own touch-action (boards, drag areas) still win. */
+html, body, button, a, input, select, textarea, label { touch-action: manipulation; }
 /* Chess Pals: page styles. The art itself lives in js/art.js. */
 :root {
   --ink: #7a4e32; --ink2: #5a4636; --soft: #8a7463; --paper: #fffaf3; --shade: #e3cdb4;
