@@ -297,8 +297,8 @@
   function updateStatus() {
     $("spins").textContent = G0.spins;
     $("par").textContent = G0.par;
-    $("num-lbl").textContent = S.mode === "levels" ? "level" : DIFFS[S.diff].name.toLowerCase();
-    $("num").textContent = S.mode === "levels" ? S.level + 1 : (S.endless[S.diff] ? S.endless[S.diff].solved : 0) + 1;
+    $("num-lbl").textContent = S.mode === "levels" ? "level" : "completed";
+    $("num").textContent = S.mode === "levels" ? S.level + 1 : (S.endless[S.diff] ? S.endless[S.diff].solved : 0);
     $("undo-btn").disabled = !G0.hist.length || G0.done;
     $("restart-btn").disabled = !G0.hist.length;
     $("hint-btn").disabled = !!G0.done;
