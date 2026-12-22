@@ -275,7 +275,7 @@
 
   // ---------- buttons ----------
   function newGame() {
-    finishPending();
+    finishPending(); hushWin();
     hideOverlay();
     state = freshState();
     history = [];
@@ -404,16 +404,6 @@
     if (actx && (audioStale || actx.state !== "running") && (kind === "slide" || kind === "merge")) hintTap();
     try {
       wakeAudio(false);
-      const t = actx.currentTime;
-      const blip = (f, start, dur, type, vol) => {
-        const o = actx.createOscillator(), g = actx.createGain();
-        o.type = type || "sine"; o.frequency.setValueAtTime(f, t + start);
-        g.gain.setValueAtTime(0.0001, t + start);
-        g.gain.exponentialRampToValueAtTime(vol || 0.12, t + start + 0.012);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + start + dur);
-        o.connect(g).connect(actx.__out);
-        o.start(t + start); o.stop(t + start + dur + 0.02);
-      };
       // a move with no merge: a soft swish for the theme (a merge plays only its merge sound)
       if (kind === "slide") FF_SOUNDS.play(actx, FF_SOUNDS.SLIDE[settings.theme === "cupcake" ? "cupcake" : "fish"], 2, null, actx.__out);
       // merges and new friends: the sounds Jaime picked in the Sound Lab (js/sounds.js);
@@ -422,13 +412,19 @@
       else if (kind === "friend") FF_SOUNDS.play(actx, "newFriend", 2, null, actx.__out);
       // undo: Rewind Pip, Jaime's house pick in the Sound Lab (js/sounds.js)
       else if (kind === "undo") FF_SOUNDS.play(actx, "undo", 2, null, actx.__out);
-      else if (kind === "win") [523, 659, 784, 1047].forEach((f, i) => blip(f, i * 0.11, 0.22, "triangle", 0.12));
+      // the win: Jaime's Sound Lab picks (js/winsound.js), "Rainbow Bubbles" for fish, "Birthday Party" for cupcakes
+      else if (kind === "win") { const th = settings.theme === "cupcake" ? "cupcake" : "fish"; hushWin(); winH = WinSound.play(actx, actx.__out, WIN_GAIN[th], th); }
       // game over: Sleepy Bubbles, Jaime's pick in the Sound Lab (js/sounds.js)
       else if (kind === "lose") FF_SOUNDS.play(actx, "gameOver", 2, null, actx.__out);
       // a button with no sound of its own: the house Soft Tick (js/sounds.js)
       else if (kind === "tap") FF_SOUNDS.play(actx, "tap", 2, null, actx.__out);
     } catch (e) { /* no sound, no problem */ }
   }
+  // loudness match per theme: each win's peak sits with the old win blips
+  const WIN_GAIN = { fish: 0.5, cupcake: 0.3 };
+  let winH = null;
+  // stops the win sound (a new game starts)
+  function hushWin() { if (winH) { winH.stop(); winH = null; } }
   // the house soft tap for buttons that make no sound of their own (house-kit.js)
   if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => sound("tap"));
 
