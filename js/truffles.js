@@ -6,11 +6,12 @@ window.TRUF = (function () {
   let uid = 0;
   const S = (f, w = 2.4) => `fill="${f}" stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
   const SH = { white: "#fbf0d9", milk: "#b97c4b", dark: "#5e3624" };
-  const face = (cx, cy, dark) => {
+  // the little face; s scales it (the rose heart uses a smaller one so it fits inside its moulded heart)
+  const face = (cx, cy, dark, s = 1) => {
     const e = dark ? "#fbf0d9" : O;
-    return `<circle cx="${cx - 5.5}" cy="${cy}" r="1.8" fill="${e}"/><circle cx="${cx + 5.5}" cy="${cy}" r="1.8" fill="${e}"/>` +
-      `<ellipse cx="${cx - 9.5}" cy="${cy + 3.2}" rx="2.5" ry="1.5" fill="#ffb0a8"/><ellipse cx="${cx + 9.5}" cy="${cy + 3.2}" rx="2.5" ry="1.5" fill="#ffb0a8"/>` +
-      `<path d="M${cx - 2} ${cy + 2.2} Q${cx} ${cy + 4.2} ${cx + 2} ${cy + 2.2}" fill="none" stroke="${e}" stroke-width="1.4" stroke-linecap="round"/>`;
+    return `<circle cx="${cx - 5.5 * s}" cy="${cy}" r="${1.8 * s}" fill="${e}"/><circle cx="${cx + 5.5 * s}" cy="${cy}" r="${1.8 * s}" fill="${e}"/>` +
+      `<ellipse cx="${cx - 9.5 * s}" cy="${cy + 3.2 * s}" rx="${2.5 * s}" ry="${1.5 * s}" fill="#ffb0a8"/><ellipse cx="${cx + 9.5 * s}" cy="${cy + 3.2 * s}" rx="${2.5 * s}" ry="${1.5 * s}" fill="#ffb0a8"/>` +
+      `<path d="M${cx - 2 * s} ${cy + 2.2 * s} Q${cx} ${cy + 4.2 * s} ${cx + 2 * s} ${cy + 2.2 * s}" fill="none" stroke="${e}" stroke-width="${1.4 * s}" stroke-linecap="round"/>`;
   };
   const ring = (cx, cy, r0, amp, n, steps = 120, ry = 1) => {
     let d = "";
@@ -38,13 +39,19 @@ window.TRUF = (function () {
       `<path d="M16 23 C18 19 26 18 31 19 C38 20 42 22 41 24" fill="none" stroke="#c97f2e" stroke-width="1.8" stroke-linecap="round"/>` +
       `<ellipse ${S("#f6d59a", 1.8)} cx="30" cy="19.5" rx="5.5" ry="3.8"/><path d="M30 16.5 V22.5" stroke="#d9a565" stroke-width="1.3" stroke-linecap="round"/>` +
       (f ? face(30, 38) : ""),
-    // rose water: white, heart mould, a painted rose on top
-    rose: (f) =>
-      `<path ${S(SH.white)} d="M30 51 C15 42 8 34 8 24 C8 16 14 11 20.5 11 C25 11 28 14 30 18 C32 14 35 11 39.5 11 C46 11 52 16 52 24 C52 34 45 42 30 51 Z"/>` +
-      `<path ${S("#8fbf6a", 1.6)} d="M21 22 C17 20 15 22 15 24 C18 25 20 24 21 22 Z M39 22 C43 20 45 22 45 24 C42 25 40 24 39 22 Z"/>` +
-      `<circle ${S("#ef9aa6", 2)} cx="30" cy="21" r="7"/>` +
-      `<path d="M30 21 m-3 0 a3 3 0 1 1 3 3 M27 18 a4.5 4.5 0 0 1 7 1" fill="none" stroke="#c9677a" stroke-width="1.5" stroke-linecap="round"/>` +
-      (f ? face(30, 34) : ""),
+    // rose water: white, heart mould with a small moulded heart in the middle (always fully showing, the face inside it),
+    // and a painted rose with two leaves nestled in the top dip (Jaime's pick, round 5 option 1)
+    rose: (f) => {
+      const H = "M30 51 C15 42 8 34 8 24 C8 16 14 11 20.5 11 C25 11 28 14 30 18 C32 14 35 11 39.5 11 C46 11 52 16 52 24 C52 34 45 42 30 51 Z";
+      return `<path ${S(SH.white)} d="${H}"/>` +
+        `<path d="${H}" fill="none" stroke="#d9c59f" stroke-width="1.8" stroke-linejoin="round" transform="translate(30 32) scale(0.5) translate(-30 -31)" vector-effect="non-scaling-stroke"/>` +
+        `<g transform="translate(30 15) scale(0.66)">` +
+          `<path ${S("#8fbf6a", 1.6)} d="M-9 1 C-13 -1 -15 1 -15 3 C-12 4 -10 3 -9 1 Z M9 1 C13 -1 15 1 15 3 C12 4 10 3 9 1 Z"/>` +
+          `<circle ${S("#ef9aa6", 2 / 0.66)} cx="0" cy="0" r="7"/>` +
+          `<path d="M0 0 m-3 0 a3 3 0 1 1 3 3 M-3 -3 a4.5 4.5 0 0 1 7 1" fill="none" stroke="#c9677a" stroke-width="1.5" stroke-linecap="round"/>` +
+        `</g>` +
+        (f ? face(30, 31, false, 0.8) : "");
+    },
     // cherry cordial: dark, tall swirl-top kiss mould, a cherry with a stem
     cherry: (f) =>
       `<path ${S(SH.dark)} d="M30 14 C34 21 46 26 48.5 37 C50.5 46 42 51 30 51 C18 51 9.5 46 11.5 37 C14 26 26 21 30 14 Z"/>` +
