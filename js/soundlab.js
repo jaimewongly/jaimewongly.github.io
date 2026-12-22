@@ -34,6 +34,13 @@
   };
 
   let placeIdx = 0;
+  // the music box tune shared by the win options (Jaime likes this part), with its little bass
+  function mbTune(v) {
+    const mel = [N.C5, N.E5, N.G5, N.C6, N.G5, N.A5, N.B5, N.C6, N.E6, N.D6, N.C6], tm = [0, 0.13, 0.26, 0.39, 0.6, 0.73, 0.86, 0.99, 1.2, 1.36, 1.52];
+    mel.forEach((f, i) => v.bell({ at: tm[i], f, vol: 0.18, parts: INST.musicBox, wet: 0.3, len: i === mel.length - 1 ? 1.6 : 0.7 }));
+    [N.C4, N.G4, N.E4, N.C4].forEach((f, i) => v.tone({ at: i * 0.39, f, type: "triangle", dur: 0.36, vol: 0.12, lp: 1400 }));
+    v.tone({ at: 1.52, f: N.C4, type: "triangle", dur: 1.2, vol: 0.12, lp: 1400 });
+  }
   const SOUNDS = [
     { id: "place", title: "Putting a chocolate in the row", note: "You hear this the most, so it should be tiny.", opts: [
       { name: "Paper plop", desc: "A soft drop into a paper doily (in the game now).", fn: (v) => { v.tone({ f: 520, to: 300, dur: 0.12, vol: 0.3 }); v.tone({ f: 1040, dur: 0.05, vol: 0.05, type: "triangle" }); } },
@@ -63,12 +70,30 @@
       { name: "Music box lid", desc: "A box opening, then a soft 'ta-da, here they are'.", fn: (v) => { v.noise({ f: 900, to: 500, q: 3, dur: 0.25, vol: 0.05 }); [N.G5, N.E5, N.C5, N.D5, N.C5].forEach((f, i) => v.bell({ at: 0.3 + i * 0.2 + (i === 4 ? 0.1 : 0), f, vol: 0.15, parts: INST.musicBox, wet: 0.3, len: i === 4 ? 1.4 : 0.8 })); } },
     ] },
     { id: "win", title: "The win! The customer throws chocolates everywhere", note: "The big one. About 3 seconds each.", opts: [
-      { name: "Music box shop", desc: "A twinkly music-box tune, then a few very gentle plinks. (Jaime's pick, in the game now, chimes softened.)", fn: (v) => {
+      { name: "Music box shop", desc: "A twinkly music-box tune, then a few very gentle plinks. (In the game now. Jaime: the plinks at the end are still a bit grating.)", fn: (v) => {
         const mel = [N.C5, N.E5, N.G5, N.C6, N.G5, N.A5, N.B5, N.C6, N.E6, N.D6, N.C6], tm = [0, 0.13, 0.26, 0.39, 0.6, 0.73, 0.86, 0.99, 1.2, 1.36, 1.52];
         mel.forEach((f, i) => v.bell({ at: tm[i], f, vol: 0.18, parts: INST.musicBox, wet: 0.3, len: i === mel.length - 1 ? 1.6 : 0.7 }));
         [N.C4, N.G4, N.E4, N.C4].forEach((f, i) => v.tone({ at: i * 0.39, f, type: "triangle", dur: 0.36, vol: 0.12, lp: 1400 }));
         v.tone({ at: 1.52, f: N.C4, type: "triangle", dur: 1.2, vol: 0.12, lp: 1400 });
         for (let i = 0; i < 10; i++) v.bell({ at: 1.8 + i * 0.16 + Math.random() * 0.06, f: 900 + Math.random() * 900, vol: 0.022, parts: INST.musicBox, lp: 2400, wet: 0.45, len: 0.6 });
+      } },
+      { name: "A: Tune only, winding down", desc: "NEW. The same music box tune, then the box winds down: three last notes, slower and softer, like the spring running out. No chimes at all.", fn: (v) => {
+        mbTune(v);
+        [[N.G5, 1.95], [N.E5, 2.25], [N.C5, 2.65]].forEach(([f, at], i) => v.bell({ at, f, vol: 0.12 - i * 0.03, parts: INST.musicBox, wet: 0.3, lp: 3000, len: i === 2 ? 1.6 : 0.8 }));
+        v.tone({ at: 2.65, f: N.C3, type: "triangle", dur: 1.2, vol: 0.08, lp: 900 });
+      } },
+      { name: "B: Tune, then a warm hum", desc: "NEW. The same tune, and instead of chimes a soft, warm chord swells underneath and fades, like a cosy sigh.", fn: (v) => {
+        mbTune(v);
+        [N.C4, N.E4, N.G4, N.C5].forEach((f) => v.tone({ at: 1.55, f, type: "sine", dur: 1.9, vol: 0.05, attack: 0.45, lp: 1600, wet: 0.35 }));
+      } },
+      { name: "C: Tune, then soft plops", desc: "NEW. The same tune, then the chocolates land around you as low, woody marimba plops instead of high bells.", fn: (v) => {
+        mbTune(v);
+        const pl = [N.G4, N.C4, N.E4, N.A3, N.D4, N.G3, N.C4, N.E4];
+        pl.forEach((f, i) => v.bell({ at: 1.85 + i * 0.17 + Math.random() * 0.05, f, vol: 0.07, parts: INST.marimba, lp: 1800, wet: 0.2 }));
+      } },
+      { name: "D: Tune, then a low music box echo", desc: "NEW. The same tune, then the music box answers itself an octave lower, slow and soft, like a lullaby. Gentle, no sparkle.", fn: (v) => {
+        mbTune(v);
+        [N.C5, N.G4, N.E4, N.G4, N.C5].forEach((f, i) => v.bell({ at: 1.95 + i * 0.26, f, vol: 0.1, parts: INST.musicBox, lp: 2200, wet: 0.35, len: i === 4 ? 1.6 : 0.9 }));
       } },
       { name: "Café waltz", desc: "A little accordion waltz from a French chocolate shop, oom-pa-pa, ending in a bell shower.", fn: (v) => {
         const b = 0.2, mel = [[N.G5, 0, 2], [N.E5, 2, 1], [N.F5, 3, 1], [N.G5, 4, 1], [N.A5, 5, 1], [N.G5, 6, 2], [N.C6, 8, 1], [N.B5, 9, 1], [N.D6, 10, 1], [N.C6, 11, 4]];
