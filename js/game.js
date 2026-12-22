@@ -564,7 +564,8 @@
   });
 
   /* ---------- the win ---------- */
-  let winTimers = [];
+  let winTimers = [], skipWin = null;
+  function noSkip() { if (!skipWin) return; window.removeEventListener('pointerdown', skipWin, true); window.removeEventListener('keydown', skipWin, true); skipWin = null; }
   const later = (ms, f) => winTimers.push(setTimeout(f, ms));
   function win() {
     if (game.solved) return;
@@ -589,13 +590,28 @@
     const B = SND.BEAT * 1000, LEDS = 16 * B, CHORD = 20 * B;
     crew(false, true);
     sound(() => SND.win());
-    if (TraceBoard.reduced) { board.powered = true; board.draw(); crew(true); later(CHORD + 600, card); return; }
+    if (TraceBoard.reduced) { board.powered = true; board.draw(); crew(true); later(300, card); return; }
+    // a tap or key press anywhere skips the show: the board jumps to its powered state and the card shows
+    skipWin = (e) => {
+      e.stopPropagation();
+      winTimers.forEach(clearTimeout); winTimers = []; noSkip();
+      const box = $('frame').querySelector('.fizzbox'); if (box) box.textContent = '';
+      board.power = null; board.fx = []; board.flashT = 0; board.powered = true; board.draw(); crew(true);
+      // the click that follows the skip tap mustn't land on the card or its backdrop
+      const eat = (c) => { c.stopPropagation(); c.preventDefault(); };
+      window.addEventListener('click', eat, { capture: true, once: true });
+      setTimeout(() => window.removeEventListener('click', eat, true), 500);
+      card();
+    };
+    window.addEventListener('pointerdown', skipWin, true);
+    window.addEventListener('keydown', skipWin, true);
     const step = Math.min(200, (LEDS - 250 - 650) / Math.max(1, order.length - 1));
     later(250, () => {
       board.power = { t0: performance.now(), order, step };
       board.animate();
       order.forEach((c, k) => later(k * step + 650, () => board.sparks(p.kit[c], 2, true)));
     });
+    [[300, 0.28, 30], [1200, 0.72, 34], [2100, 0.5, 40]].forEach(([t, at, n], k) => later(t, () => fizz(at, n, k === 2)));   // spark fireworks out of the battery
     later(LEDS, () => { board.power = null; board.powered = true; board.draw(); crew(true); });
     later(CHORD, () => { board.flashT = performance.now(); board.animate(); });
     later(CHORD + 1400, card);
@@ -611,16 +627,62 @@
     el.innerHTML = Art.crewSVG(W, Math.round(el.clientHeight) || 84, crewOn, crewSw);
     el.classList.toggle('on', crewOn && !TraceBoard.reduced);
   }
+  // fireworks: a spark shoots up out of B1 (the battery), arcs over the board and bursts there in a ring of
+  // little flat sparks that fall away; everything stays inside the board frame (the .fizzbox clips it)
+  const FIZZ = [Art.GOLD, Art.COPPER, Art.LIT, '#ff7f95', '#ffd24d', Art.CREAM];
+  const STAR = 'M10 2Q11.4 8.6 18 10Q11.4 11.4 10 18Q8.6 11.4 2 10Q8.6 8.6 10 2Z';
+  function fizzPiece(box, x, y, star, sz, fill) {
+    const el = document.createElement('span');
+    el.className = 'fizz';
+    el.style.cssText = `left:${(x - sz / 2).toFixed(1)}px;top:${(y - sz / 2).toFixed(1)}px;width:${sz}px;height:${sz}px`;
+    el.innerHTML = star ? `<svg viewBox="0 0 20 20" width="${sz}" height="${sz}" overflow="visible"><path d="${STAR}" fill="${fill}" stroke="${Art.OUT}" stroke-width="4" stroke-linejoin="round" paint-order="stroke" vector-effect="non-scaling-stroke"/></svg>`
+      : `<svg viewBox="0 0 10 10" width="${sz}" height="${sz}"><circle cx="5" cy="5" r="5" fill="${fill}"/></svg>`;
+    box.appendChild(el);
+    return el;
+  }
+  // at: where across the board it bursts (0..1); n: how many pieces; big: the last, biggest volley
+  function fizz(at, n, big) {
+    const b = document.querySelector('#crew .part-battery'), fr = $('frame');
+    if (!b) return;
+    let box = fr.querySelector('.fizzbox');
+    if (!box) { box = document.createElement('div'); box.className = 'fizzbox'; fr.appendChild(box); }
+    const f = box.getBoundingClientRect(), r = b.getBoundingClientRect(), c = $('board').getBoundingClientRect();
+    const x0 = r.left + r.width / 2 - f.left, y0 = r.top + r.height * 0.1 - f.top;
+    const x1 = c.left - f.left + c.width * at, y1 = c.top - f.top + c.height * (big ? 0.4 : 0.32), U = c.width / 340;
+    // the rocket: up out of the battery first, then over and down to the burst point
+    const rk = fizzPiece(box, x0, y0, true, 16, Art.LIT), path = [];
+    for (let i = 0; i <= 10; i++) {
+      const t = i / 10, cx = x0, cy = Math.max(8, y0 - 50);
+      const px = (1 - t) * (1 - t) * x0 + 2 * t * (1 - t) * cx + t * t * x1, py = (1 - t) * (1 - t) * y0 + 2 * t * (1 - t) * cy + t * t * y1;
+      path.push({ transform: `translate(${(px - x0).toFixed(1)}px, ${(py - y0).toFixed(1)}px) rotate(${i * 36}deg)` });
+    }
+    rk.animate(path, { duration: 450, easing: 'ease-in' }).onfinish = () => rk.remove();
+    later(450, () => {
+      for (let k = 0; k < n; k++) {
+        const star = k % 3 < 2, sz = star ? 14 + Math.random() * 8 : 10 + Math.random() * 3, fill = FIZZ[(Math.random() * FIZZ.length) | 0];
+        const el = fizzPiece(box, x1, y1, star, sz, fill);
+        // out in a ring, then gravity pulls the pieces down over the board
+        const a = (k / n) * Math.PI * 2 + (Math.random() - 0.5) * 0.25, R = (big ? 125 : 100) * U * (0.75 + Math.random() * 0.4), G = 160 * U, T = 1.1 + Math.random() * 0.3;
+        const spin = (Math.random() - 0.5) * 540, frames = [];
+        for (let i = 0; i <= 12; i++) {
+          const t = (i / 12) * T, e = (1 - Math.exp(-4 * t)) / (1 - Math.exp(-4 * T));   // fast out, then slowing as it drifts
+          frames.push({ transform: `translate(${(Math.cos(a) * R * e).toFixed(1)}px, ${(Math.sin(a) * R * e + G * t * t / 2).toFixed(1)}px) rotate(${(spin * t).toFixed(0)}deg) scale(${i ? 1 : 0.3})`, opacity: i < 8 ? 1 : (12 - i) / 4 });
+        }
+        el.animate(frames, { duration: T * 1000, easing: 'linear' }).onfinish = () => el.remove();
+      }
+    });
+  }
   function showWin(ms, isBest, prevBest) {
     $('winArt').innerHTML = ['led', 'battery', 'chip', 'resistor', 'led'].map((k, i) => Art.FRIENDS[k]({ on: true, color: i ? '#ffd24d' : '#ff7f95' })).join('');
     const where = mode() === 'levels' ? `Level ${S.settings.level + 1} · ` : mode() === 'daily' ? 'Daily puzzle · ' : '';
     $('winInfo').textContent = `${where}${p.n}×${p.n}${mode() === 'endless' ? ' · ' + DIFF_NAME[S.settings.diff] + ' · Endless ' + S.endless[base()] : ''} · ${fmt(ms)}${hints ? ' · ' + hints + (hints === 1 ? ' hint' : ' hints') : ''}`;
     $('winBest').innerHTML = isBest ? HOUSE_ICONS.svg('star') + (prevBest ? ' New best time!' : ' Your first time on this one!') : 'Best ' + fmt(prevBest);
     $('winNext').textContent = mode() === 'levels' ? (S.settings.level < LEVELS.length - 1 ? 'Next level' : 'Play again') : mode() === 'daily' ? 'Try Endless' : 'Next puzzle';
+    noSkip();
     $('win').hidden = false;
     $('winNext').focus();
   }
-  function closeWin() { winTimers.forEach(clearTimeout); winTimers = []; $('win').hidden = true; if (board && board.power) { board.power = null; board.powered = !!(game && game.solved); board.draw(); if (game && game.solved) crew(true); } }
+  function closeWin() { winTimers.forEach(clearTimeout); winTimers = []; noSkip(); $('win').hidden = true; if (board && board.power) { board.power = null; board.powered = !!(game && game.solved); board.draw(); if (game && game.solved) crew(true); } }
   $('winAdmire').addEventListener('click', closeWin);
   $('winNext').addEventListener('click', () => {
     closeWin();
