@@ -521,29 +521,39 @@
     setTimeout(() => { if (won) { Sound.play("win"); rain(); } }, 900);
     setTimeout(() => { if (won && !$("play").classList.contains("hidden")) { $("winOverlay").classList.remove("hidden"); $("nextBtn").focus(); } }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 1700 : 2600);
   }
-  // the win rain: steamers pop up along the bottom, dim sum fly out of them and rain down (about 2.8 s)
+  // the win rain, extra big: steamers pop up along the bottom and fire dim sum up in bursts,
+  // while more dim sum tumble down from the top (about 3.3 s; skipped for reduced motion)
   function rain() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const box = $("confetti"); box.innerHTML = "";
     const W = innerWidth, H = innerHeight, small = W < 820;
-    const xs = small ? [0.16, 0.84] : [0.14, 0.5, 0.86];
-    const ss = small ? 64 : 84, fs = small ? 38 : 50;
+    const xs = small ? [0.12, 0.5, 0.88] : [0.08, 0.29, 0.5, 0.71, 0.92];
+    const ss = small ? 62 : 84, fs = small ? 36 : 48;
     xs.forEach((f, k) => {
       const e = document.createElement("i");
       e.className = "pot"; e.innerHTML = A.steamer();
-      e.style.cssText = `left:${f * W - ss / 2}px;width:${ss}px;height:${ss}px;animation-delay:${k * 0.08}s`;
+      e.style.cssText = `left:${f * W - ss / 2}px;width:${ss}px;height:${ss}px;animation-delay:${k * 0.06}s,${0.45 + k * 0.06}s`;
       box.appendChild(e);
     });
-    const g = H * 2.1, bits = [], count = small ? 16 : 27;
-    for (let k = 0; k < count; k++) {
-      const e = document.createElement("i");
-      e.className = "bite"; e.innerHTML = A.food(A.kinds[k % A.kinds.length]);
-      e.style.width = e.style.height = fs + "px";
-      box.appendChild(e);
-      const from = xs[k % xs.length] * W, peak = H * (0.45 + Math.random() * 0.4);
-      bits.push({ e, x: from - fs / 2, y: H - ss * 0.8, vx: (Math.random() - 0.5) * W * 0.5 + (W / 2 - from) * 0.25,
-        vy: -Math.sqrt(2 * g * peak), r: Math.random() * 40 - 20, vr: (Math.random() - 0.5) * 420, t0: 0.15 + (k / count) * 0.55 });
+    const g = H * 2.1, bits = [];
+    const add = (b) => {
+      const e = document.createElement("i"), z = 0.75 + Math.random() * 0.6;
+      e.className = "bite"; e.innerHTML = A.food(A.kinds[bits.length % A.kinds.length]);
+      e.style.width = e.style.height = fs * z + "px";
+      box.appendChild(e); b.e = e; b.h = fs * z / 2; bits.push(b);
+    };
+    // fired up out of the steamers, three bursts each
+    const up = small ? 42 : 72;
+    for (let k = 0; k < up; k++) {
+      const from = xs[k % xs.length] * W, burst = Math.floor(k / xs.length) % 3, peak = H * (0.4 + Math.random() * 0.55);
+      add({ x: from, y: H - ss * 0.7, vx: (Math.random() - 0.5) * W * 0.7 + (W / 2 - from) * 0.2,
+        vy: -Math.sqrt(2 * g * peak), r: Math.random() * 40 - 20, vr: (Math.random() - 0.5) * 600, t0: 0.12 + burst * 0.42 + Math.random() * 0.25 });
     }
+    // and a shower from the top
+    const down = small ? 24 : 44;
+    for (let k = 0; k < down; k++)
+      add({ x: Math.random() * W, y: -fs * 1.5, vx: (Math.random() - 0.5) * 90, vy: H * (0.1 + Math.random() * 0.25),
+        r: Math.random() * 360, vr: (Math.random() - 0.5) * 360, t0: 0.35 + Math.random() * 1.3 });
     const start = performance.now();
     (function step(now) {
       const t = (now - start) / 1000;
@@ -551,9 +561,9 @@
         const u = t - b.t0;
         if (u < 0) { b.e.style.opacity = 0; continue; }
         b.e.style.opacity = 1;
-        b.e.style.transform = `translate(${b.x + b.vx * u}px,${b.y + b.vy * u + 0.5 * g * u * u}px) rotate(${b.r + b.vr * u}deg)`;
+        b.e.style.transform = `translate(${b.x - b.h + b.vx * u}px,${b.y - b.h + b.vy * u + 0.5 * g * u * u}px) rotate(${b.r + b.vr * u}deg)`;
       }
-      if (t < 2.8) requestAnimationFrame(step);
+      if (t < 3.3) requestAnimationFrame(step);
       else { box.classList.add("done"); setTimeout(() => { box.innerHTML = ""; box.classList.remove("done"); }, 350); }
     })(start);
   }
