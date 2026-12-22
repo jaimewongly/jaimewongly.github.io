@@ -188,6 +188,15 @@ main { max-width: 640px; margin: 0 auto; padding: 0 12px 40px; }
 .lv2 { background: var(--lv2); border-color: var(--lv2-edge); }
 .lv3 { background: var(--lv3); border-color: var(--lv3-edge); }
 @keyframes pop { 0% { transform: scale(.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+/* the win reveal: each bar flashes bright in its own colour (no movement) */
+.lv0 { --lit: var(--lv0-edge); } .lv1 { --lit: var(--lv1-edge); } .lv2 { --lit: var(--lv2-edge); } .lv3 { --lit: var(--lv3-edge); }
+.group-bar.lit { animation: lit .75s ease-out; }
+@keyframes lit {
+  0% { box-shadow: 0 0 0 0 var(--lit); }
+  12% { background: #fff; box-shadow: 0 0 0 7px var(--lit); }
+  40% { background: var(--lit); box-shadow: 0 0 0 5px var(--lit); }
+  100% { box-shadow: 0 0 0 0 var(--lit); }
+}
 
 .hearts-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 18px 0 14px; font-size: 16px; }
 .hearts { display: flex; gap: 6px; }
@@ -236,10 +245,13 @@ main { max-width: 640px; margin: 0 auto; padding: 0 12px 40px; }
 .unveil .reveal-label { animation: unveil .6s ease both; }
 .unveil .reveal-title { animation: unveil .8s cubic-bezier(.3, 1.5, .5, 1) .35s both, shimmer 1.6s ease 1.2s 2; }
 h2.unveil { animation: unveil .8s cubic-bezier(.3, 1.5, .5, 1) both; }
+/* the hidden title stamps in on the last lit bar */
+h2.stamp { animation: stamp .5s cubic-bezier(.3, .7, .4, 1) both; }
+@keyframes stamp { 0% { opacity: 0; transform: scale(2.6) rotate(-7deg); } 55% { opacity: 1; transform: scale(.9) rotate(-2deg); } 78% { transform: scale(1.05) rotate(0); } 100% { opacity: 1; transform: scale(1); } }
 @keyframes unveil { 0% { opacity: 0; filter: blur(8px); transform: scale(.7); } 100% { opacity: 1; filter: blur(0); transform: scale(1); } }
 @keyframes shimmer { 0%, 100% { transform: scale(1) rotate(0); } 30% { transform: scale(1.06) rotate(-2deg); } 60% { transform: scale(1.06) rotate(2deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .unveil .reveal-label, .unveil .reveal-title, h2.unveil, .tile.jump { animation: none; }
+  .unveil .reveal-label, .unveil .reveal-title, h2.unveil, h2.stamp, .group-bar.lit, .tile.jump { animation: none; }
 }
 .end-panel p { margin: 6px 0 14px; color: var(--ink-soft); }
 .share-grid { display: inline-grid; gap: 4px; margin-bottom: 16px; }
@@ -286,9 +298,6 @@ h2.unveil { animation: unveil .8s cubic-bezier(.3, 1.5, .5, 1) both; }
 .legend span { flex: 1; text-align: center; padding: 6px 4px; border-radius: 10px; border: 2px solid; border-bottom-width: 4px; font-weight: 600; }
 
 /* ---------- Confetti ---------- */
-.confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 35; }
-.confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 3px; animation: fall linear forwards; }
-@keyframes fall { to { transform: translate(var(--dx), 110vh) rotate(var(--rot)); } }
 
 [hidden] { display: none !important; }
 

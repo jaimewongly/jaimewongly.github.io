@@ -9,7 +9,6 @@
   const MAX_MISTAKES = 4;
   const LEVEL_NAMES = ["Peach", "Mint", "Sky", "Berry"];
   const LEVEL_EMOJI = ["🟧", "🟩", "🟦", "🟥"];
-  const CONFETTI_COLOURS = ["#ffb77a", "#87d9a0", "#88c2f2", "#f590b4", "#ffe08a", "#c8a8f0"];
 
   const $ = (id) => document.getElementById(id);
   const els = {
@@ -19,7 +18,7 @@
     end: $("endPanel"), reveal: $("reveal"), revealLabel: $("revealLabel"), revealTitle: $("revealTitle"), endTitle: $("endTitle"), endText: $("endText"), endGrid: $("endGrid"),
     share: $("shareBtn"), again: $("againBtn"), more: $("moreBtn"),
     toast: $("toast"), help: $("help"), helpBtn: $("helpBtn"), helpClose: $("helpClose"), helpOk: $("helpOk"),
-    sound: $("soundBtn"), confetti: $("confetti"),
+    sound: $("soundBtn"),
   };
 
   let puzzles = [];
@@ -65,7 +64,7 @@
     return current.puzzle.groups.findIndex((g) => g.words.map(clean).includes(word));
   }
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  // Reduced motion: no hops, slides, confetti or smooth scroll; jump straight to the end
+  // Reduced motion: no hops, slides, bar reveal or smooth scroll; jump straight to the end
   const calm = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------------- Sound (made in the browser, no files) ---------------- */
@@ -198,7 +197,7 @@
 
   // Jaime's Sound Lab picks (sound-lab js/games/fours-company.js and house.js), each turned to the
   // loudness of the sound it replaced (loudest 100 ms, ear-weighted, through this game's own output)
-  const LAB = { shuffle: 2.29, right: 0.977, wrong: 0.785 };
+  const LAB = { shuffle: 2.29, right: 0.977, wrong: 0.785, chime: 0.977 };
   const MARIMBA = [[1, 1, 0.45], [3.93, 0.3, 0.07], [9.2, 0.06, 0.025]];
   const CELESTA = [[1, 1, 0.55], [2, 0.18, 0.2], [4, 0.06, 0.07]];
   function lab(name, fn) {
@@ -219,6 +218,10 @@
     // Soft Boop (a house sound): a round little "boop" going down
     wrong: () => lab("wrong", (v) => v.tone({ f: 620, to: 470, glide: 0.12, dur: 0.16, vol: 0.12, type: "triangle", lp: 1800, attack: 0.01 })),
     win: () => [523, 659, 784, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.11, 0.3, "triangle", 0.11)),
+    // the reveal: one celesta chime per lit bar, rising C6 E6 G6 C7 (the "Click Together" ting's bell)
+    chime: (i) => lab("chime", (v) => v.bell({ f: [1046.5, 1318.51, 1567.98, 2093][i], vol: 0.06, parts: CELESTA, wet: 0.4 })),
+    // the title stamp: a soft marimba thump with the chord ringing over it
+    stamp: () => lab("chime", (v) => { v.tone({ f: 160, to: 90, glide: 0.08, dur: 0.16, vol: 0.12, type: "sine", attack: 0.002 }); v.noise({ f: 700, dur: 0.05, vol: 0.05, q: 0.8, attack: 0.001 }); [523.25, 659.25, 783.99, 1046.5].forEach((f, k) => v.bell({ at: 0.04 + k * 0.03, f, vol: 0.045, parts: MARIMBA, wet: 0.25 })); }),
     lose: () => [392, 349, 311, 262].forEach((f, i) => tone(f, i * 0.18, 0.35, "sine", 0.1)),
   };
   // the house soft tap for buttons that make no sound of their own (house-kit.js)
@@ -241,6 +244,7 @@
 
   /* ---------------- Picker ---------------- */
   function showPicker() {
+    endShow();
     current = null;
     els.play.hidden = true;
     els.picker.hidden = false;
@@ -275,6 +279,7 @@
 
   /* ---------------- Play ---------------- */
   function openPuzzle(i, restart) {
+    endShow();
     const p = puzzles[i];
     if (restart) saves[puzzleKey(p)] = freshState(p);
     current = { index: i, puzzle: p, state: stateFor(p) };
@@ -301,7 +306,7 @@
     const done = !!current.state.result;
     els.title.textContent = done ? p.title : `Puzzle #${n}`;
     els.by.textContent = done ? [`Puzzle #${n}`, by].filter(Boolean).join(" · ") : by;
-    els.title.classList.remove("unveil");
+    els.title.classList.remove("unveil", "stamp");
     if (reveal) { void els.title.offsetWidth; els.title.classList.add("unveil"); }
   }
 
@@ -565,9 +570,52 @@
 
   function finish(won) {
     els.controls.hidden = true;
-    if (won) { sfx.win(); confetti(); } else sfx.lose();
+    if (won && !calm()) { reveal(); return; }
+    if (won) sfx.win(); else sfx.lose();
     showTitle(true);
     showEnd(true);
+  }
+
+  // The reveal: the four solved bars light up one by one in their own colours, each with a chime, and
+  // on the last one the hidden puzzle title stamps in. Then the end panel. A tap or key skips to it.
+  let showT = [], skipOn = null;
+  function endShow() {
+    showT.forEach(clearTimeout); showT = [];
+    if (skipOn) { window.removeEventListener("pointerdown", skipOn, true); window.removeEventListener("keydown", skipOn, true); skipOn = null; }
+  }
+  function reveal() {
+    endShow();
+    const later = (fn, ms) => showT.push(setTimeout(fn, ms));
+    const bars = [...els.board.querySelectorAll(".group-bar")];
+    const STEP = 380, LAST = STEP * (bars.length - 1);
+    bars.forEach((bar, i) => later(() => {
+      bar.style.animation = "";
+      bar.classList.remove("lit"); void bar.offsetWidth; bar.classList.add("lit");
+      sfx.chime(i);
+      if (i === bars.length - 1) { stampTitle(); sfx.stamp(); }
+    }, i * STEP));
+    const done = () => { endShow(); showEnd(true); };
+    later(done, LAST + 1000);
+    skipOn = (e) => {
+      if (!els.title.classList.contains("stamp")) stampTitle(true);
+      bars.forEach((b) => { b.style.animation = "none"; b.classList.remove("lit"); });
+      // swallow the click that follows the tap, so it can't land on the end panel
+      if (e.type === "pointerdown") {
+        const eat = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+        window.addEventListener("click", eat, { capture: true, once: true });
+        setTimeout(() => window.removeEventListener("click", eat, true), 600);
+      }
+      done();
+    };
+    window.addEventListener("pointerdown", skipOn, true);
+    window.addEventListener("keydown", skipOn, true);
+  }
+  // the real title replaces "Puzzle #n" with a stamp (still = no stamp motion, for a skip)
+  function stampTitle(still) {
+    showTitle(false);
+    if (still) return;
+    void els.title.offsetWidth;
+    els.title.classList.add("stamp");
   }
 
   function showEnd(scroll) {
@@ -625,22 +673,6 @@
     }
     if (ok) { els.share.innerHTML = "Copied! " + HOUSE_ICONS.svg("check"); toast("Copied! Paste it anywhere to share."); }
     else toast("Couldn't copy, sorry!");
-  }
-
-  function confetti() {
-    if (calm()) return;
-    for (let i = 0; i < 90; i++) {
-      const c = document.createElement("i");
-      c.style.left = Math.random() * 100 + "vw";
-      c.style.background = CONFETTI_COLOURS[i % CONFETTI_COLOURS.length];
-      c.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
-      c.style.setProperty("--rot", (Math.random() * 900 - 450) + "deg");
-      c.style.animationDuration = 1.8 + Math.random() * 1.6 + "s";
-      c.style.animationDelay = Math.random() * 0.5 + "s";
-      if (Math.random() < 0.4) { c.style.borderRadius = "50%"; c.style.height = "10px"; }
-      els.confetti.appendChild(c);
-    }
-    setTimeout(() => { els.confetti.innerHTML = ""; }, 4500);
   }
 
   /* ---------------- Help ---------------- */
