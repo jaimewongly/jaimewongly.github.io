@@ -458,7 +458,7 @@
     ["tee-red-mustard", "Mustard overalls over a red-striped tee", "tee-overalls", { t1: "#fff4dc", t2: "#e5534b", n1: "#ebb54a", n2: "#d29a35" }],
     ["vest", "Vest and shorts", "vest", { v1: "#7fa7d6", v2: "#56709f" }],
     ...[["red, navy shorts", "#e5534b", "#56709f"], ["mustard, brown shorts", "#ebb54a", "#8a5f40"], ["sage, brown shorts", "#a3b98a", "#8a5f40"],
-      ["navy, denim shorts", "#56709f", "#6f9fd8"], ["grey, navy shorts", "#a9a6b2", "#56709f"], ["charcoal, grey shorts", "#6e6a78", "#a9a6b2", "#fdfdfb"], ["tomato, denim shorts", "#ee8079", "#6f9fd8"], ["green, cream shorts", "#5fb487", "#e2cda5"]]
+      ["navy, denim shorts", "#56709f", "#6f9fd8"], ["grey, navy shorts", "#a9a6b2", "#56709f", "#fdfdfb"], ["charcoal, grey shorts", "#6e6a78", "#a9a6b2", "#fdfdfb"], ["tomato, denim shorts", "#ee8079", "#6f9fd8"], ["green, cream shorts", "#5fb487", "#e2cda5"]]
       .map(([n, v1, v2, v3]) => ["vest-" + n.split(",")[0], "Vest, " + n, "vest", v3 ? { v1, v2, v3 } : { v1, v2 }]),
     // (batch 14) vertical stripes
     ["vest-bluestripe", "Vest, blue stripes, navy shorts", "vest", { v1: "url(#pvb)", v2: "#56709f" }, { defs: PAT.vstripes("pvb", "#fff4dc", "#7fa7d6") }],
