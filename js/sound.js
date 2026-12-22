@@ -1,11 +1,13 @@
-// Soft little sounds made with the Web Audio API (no sound files): a burner whoosh, airy chimes and a warm
-// win (Jaime's Sound Lab picks). Hooks: place, pencil, erase, tick, boop, happy, check, win.
+// Soft little sounds made with the Web Audio API (no sound files): a burner whoosh, airy chimes and a
+// "Lift-Off" win (Jaime's Sound Lab picks). Hooks: place, pencil, erase, tick, boop, happy, check, win.
 // Follows the shared loudness standard (volume-standard.md): one master volume, a gentle
 // compressor, then a safety limiter for the peaks.
 window.SND = (() => {
   "use strict";
   let ctx = null, master = null, on = true;
   const VOLUME = 0.0331;   // measured with sound-lab/tools/volume-check: place lands at -32 (volume-standard.md)
+  const WIN_GAIN = 4.5;   // loudness match for the win (WinFX), measured against today's win and place
+  let winH = null;
 
   function ensure() {
     if (!on) return null;
@@ -62,7 +64,7 @@ window.SND = (() => {
   // heights climb a soft major scale: higher balloons, higher notes
   const SCALE = [0, 392, 440, 494, 523, 587, 659, 740];
   return {
-    set(v) { on = !!v; if (!on && ctx) ctx.suspend().catch(() => {}); if (on && ctx) ctx.resume().catch(() => {}); },
+    set(v) { on = !!v; if (!on) this.hush(); if (!on && ctx) ctx.suspend().catch(() => {}); if (on && ctx) ctx.resume().catch(() => {}); },
     get on() { return on; },
     unlock() { ensure(); },
     // Jaime's picks from the Sound Lab (2026-12-21): the Lofty set, except Notes on or off, which keeps today's sound
@@ -73,10 +75,9 @@ window.SND = (() => {
     boop() { note(294, 0, 0.22, 0.4, "triangle", 0.97); note(277, 0.1, 0.24, 0.35, "triangle", 0.97); },
     happy() { chime(784, 0, 0.7, 0.4); chime(988, 0.09, 0.8, 0.35); },
     check() { chime(659, 0, 0.6, 0.35); chime(988, 0.08, 0.7, 0.3); },
-    win() {
-      whoosh(0, 1.1, 0.9, 260, 1600, 0.8);
-      [392, 494, 587, 784].forEach((f, i) => { note(f, 0.08 + i * 0.09, 1.4, 0.32, "triangle", 1.015); note(f * 1.004, 0.08 + i * 0.09, 1.4, 0.18, "sine"); });
-      [1568, 1319, 1175, 988, 1175, 1568, 1976].forEach((f, i) => chime(f, 0.55 + i * 0.11, 1.0, 0.22));
-    }
+    // the win: "Lift-Off" (js/winsound.js), Jaime's Sound Lab pick, into the master so mute and volume apply
+    win() { const c = ensure(); if (!c) return; if (winH) winH.stop(); winH = WinSound.play(c, master, WIN_GAIN); },
+    // stop a win still sounding (a new game, or sound turned off)
+    hush() { if (winH) { winH.stop(); winH = null; } }
   };
 })();
