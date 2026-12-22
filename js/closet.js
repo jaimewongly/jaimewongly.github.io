@@ -195,7 +195,7 @@
   // three crowns, the flower from Hazel's sun hat, Baba's ball cap, Hamster Tubes' sprout, a leaf, or a fruit from Capy's
   // set (Capy keeps all of his). The shared pieces (window.HEADS) are drawn for the house kit's head (top y 52, centre x 100);
   // T moves them onto a friend whose game places the head differently, and ear is where the flower tucks in [x, y, turn].
-  const SHARED = [["king", "King's crown"], ["queen", "Queen's tiara"], ["jack", "Jack's circlet"], ["flower", "Flower"],
+  const SHARED = [["party", "Party hat"], ["party-mint", "Party hat, mint"], ["king", "King's crown"], ["queen", "Queen's tiara"], ["jack", "Jack's circlet"], ["flower", "Flower"],
     ["cap", "Ball cap"], ["sprout", "Sprout"], ["leaf", "Leaf"],
     // every fruit but the yuzu, which stays Capy's alone (Jaime, batch 5)
     ["peach", "Peach"], ["lime", "Lime"], ["strawberry", "Strawberry"], ["pineapple", "Pineapple"], ["orange", "Orange"], ["banana", "Banana"]];
@@ -225,6 +225,49 @@
       p.options.splice(at, 0, ...CHEF_OPTS.map(([k, label]) => ({ id: "chef-" + k, label, f: "chef-" + k })));
     }
     for (const [k, label] of SHARED) if (!(H.skip || []).includes(k) && !p.options.some((o) => o.id === k)) p.options.push({ id: k, label, head: k });
+  }
+  // ---------------- one thing per slot (Jaime, batch 8): Head, Glasses, Neck and In paw each hold one piece ----------------
+  // Neck: every friend's own neck piece (in its colours), then the shared ones: Baba's knotted neckerchief, Daisy's gingham
+  // one, Mochi's bow tie and a classic long tie. Picking one takes the other off, so two neck pieces never stack.
+  const NECK_SHARED = [
+    ["knot-red", "Knotted neckerchief, red", "knot", { n1: "#e5534b", n2: "#d8433b" }], ["knot-sky", "Knotted neckerchief, sky", "knot", { n1: "#7fa7d6", n2: "#5b7fb4" }],
+    ["ging-red", "Gingham neckerchief, red", "gingham", { n1: "#e8504f" }], ["ging-sky", "Gingham neckerchief, sky", "gingham", { n1: "#6fa8de" }],
+    ["bow-coral", "Bow tie, coral", "bowtie", { n1: "#ff8466" }], ["bow-sky", "Bow tie, sky", "bowtie", { n1: "#7fb6e8" }],
+    ["tie-red", "Long tie, red", "tie", { n1: "#e5534b", n2: "#e5534b" }], ["tie-navy", "Long tie, navy", "tie", { n1: "#56709f", n2: "#56709f" }],
+    ["tie-stripe", "Long tie, striped", "tie", { n1: "#56709f", n2: "#ffd166" }],
+  ];
+  // the friend's own neck piece and its noun; shared pieces they already own in some form are left out
+  const NECK_OWN = { capy: ["lei", "", ["gingham"]], baba: ["neck", "neckerchief", ["knot"]], daisy: ["neck", "", ["gingham"]], pepper: ["neck", "neckerchief", ["knot"]],
+    mochi: ["bowtie", "bow tie", ["bowtie"]], jingles: ["ruff", "ruff", []], leelee: ["bow", "bow", []], snowball: ["scarf", "scarf", []] };
+  // where each friend's neck sits, when it isn't where the house kit puts it
+  const NECK_T = {};
+  for (const f of FRIENDS) {
+    const [pid, noun, skip] = NECK_OWN[f.id] || [null, "", []];
+    let p = pid && f.pieces.find((x) => x.id === pid);
+    if (p) {
+      p.marker = "NECK";
+      for (const o of p.options) { if (!o.f) o.f = "own"; if (noun && !o.label.toLowerCase().includes(noun)) o.label += " " + noun; }
+    } else { p = { id: "neck", label: "Neck", marker: "NECK", crop: "", options: [{ id: "none", label: "Nothing", f: "none" }] }; f.pieces.push(p); }
+    p.label = "Neck"; p.crop = `${f.dx + 44} 138 112 92`; f.neckT = NECK_T[f.id] || "";
+    const keep = p.options[0].c || {};   // tokens the rest of the drawing still uses (Leelee's chopstick tips match her bow)
+    for (const [id, label, key, nc] of NECK_SHARED) if (!skip.includes(key)) p.options.push({ id, label, neck: key, nc, c: keep });
+    if (!p.options.some((o) => o.id === "none")) p.options.push({ id: "none", label: "Nothing", f: "none", c: keep });
+  }
+  // Glasses: round ones like the arcade covers draw (Sunny Stacks' Lion, Circuit Trace's Mabel), in brown or gold rims.
+  // EYES: where each friend's eyes are, in the hat's coordinates [centre x, y, half the gap between the eyes]
+  const EYES = {};
+  for (const f of FRIENDS) f.pieces.splice(Math.min(1, f.pieces.length), 0, { id: "face", label: "Glasses", marker: "FACE", crop: `${f.dx + 36} 50 128 100`,
+    options: [{ id: "none", label: "No glasses", f: "none" }, { id: "round", label: "Round glasses", face: "round" }, { id: "gold", label: "Gold glasses", face: "gold" }] });
+  function glasses(f, kind) {
+    const [x, y, dx] = EYES[f.id] || [100, 112, 24], r = 16, L = x - dx, R = x + dx;
+    const ring = (w, col) => `<g fill="none" stroke="${col}" stroke-width="${w}"><circle cx="${L}" cy="${y}" r="${r}"/><circle cx="${R}" cy="${y}" r="${r}"/>` +
+      `<path d="M${L + r} ${y - 2} Q${x} ${y - 8} ${R - r} ${y - 2}" stroke-linecap="round"/></g>`;
+    return kind === "gold" ? ring(6.4, "#7a4e32") + ring(2.6, "#f5c95a") : ring(4, "#7a4e32");
+  }
+  function sharedNeck(f, o) {
+    let g = (window.NECKS || {})[o.neck] || "";
+    for (const [t, col] of Object.entries(o.nc || {})) g = g.split(`@${t}@`).join(col);
+    return f.neckT ? `<g transform="${f.neckT}">${g}</g>` : g;
   }
   // a shared head piece, placed for this friend
   function sharedHead(f, key) {
@@ -270,6 +313,8 @@
       const o = p.options.find((x) => x.id === sel[p.id]) || p.options[0];
       if (o.f && p.marker) frags[p.marker] = o.f;
       if (o.head && p.marker) direct[p.marker] = sharedHead(f, o.head);
+      if (o.neck && p.marker) direct[p.marker] = sharedNeck(f, o);
+      if (o.face && p.marker) direct[p.marker] = f.hatT ? `<g transform="${f.hatT}">${glasses(f, o.face)}</g>` : glasses(f, o.face);
       if (o.c) for (const [t, col] of Object.entries(o.c)) s = s.split(`@${t}@`).join(col);
       if (o.defs) s = s.replace(/^(\s*<svg[^>]*>)/, `$1<defs>${o.defs}</defs>`);
     }
