@@ -1,4 +1,4 @@
-# Cross Sums (working name)
+# Dim Sums
 
 A cozy number crossword (kakuro). Fill the white squares with 1 to 9 so every run of white
 squares adds up to its clue, with no number used twice in a run. The clue above a square's

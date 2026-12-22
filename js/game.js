@@ -264,11 +264,11 @@
         const cl = clues[i];
         if (cl) {
           el.className = "cell clue";
-          el.innerHTML = `<svg class="diag" viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L10 10"/></svg>` +
+          el.innerHTML = `<svg class="diag" viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><path class="slat" d="M0 3.4H10M0 6.6H10"/><path d="M0 0L10 10"/></svg>` +
             (cl.a != null ? `<span class="ca" data-r="${cl.a}">${Pz.runs[cl.a].sum}</span>` : "") +
             (cl.d != null ? `<span class="cd" data-r="${cl.d}">${Pz.runs[cl.d].sum}</span>` : "");
           el.setAttribute("aria-label", [cl.a != null ? `${Pz.runs[cl.a].sum} across` : "", cl.d != null ? `${Pz.runs[cl.d].sum} down` : ""].filter(Boolean).join(", "));
-        } else el.className = "cell blank";
+        } else { el.className = "cell blank"; el.innerHTML = `<i class="food">${A.blankFood(i)}</i>`; }
       } else {
         el.className = "cell w";
         el.innerHTML = `<span class="v">${still && Pz.sol ? Pz.sol[i] : ""}</span>` + (still ? "" : `<div class="notes">${"<span></span>".repeat(9)}</div>`);
@@ -518,22 +518,44 @@
     $("nextBtn").textContent = nextLabel;
     $("winText").textContent = A.winText(fmt(seconds)) + (hints ? ` ${hints} hint${hints === 1 ? "" : "s"} used.` : "") + extra;
     renderHelper();
-    setTimeout(() => { if (won) { Sound.play("win"); confetti(); } }, 900);
-    setTimeout(() => { if (won && !$("play").classList.contains("hidden")) { $("winOverlay").classList.remove("hidden"); $("nextBtn").focus(); } }, 1700);
+    setTimeout(() => { if (won) { Sound.play("win"); rain(); } }, 900);
+    setTimeout(() => { if (won && !$("play").classList.contains("hidden")) { $("winOverlay").classList.remove("hidden"); $("nextBtn").focus(); } }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 1700 : 2600);
   }
-  function confetti() {
+  // the win rain: steamers pop up along the bottom, dim sum fly out of them and rain down (about 2.8 s)
+  function rain() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const box = $("confetti"), bits = ["star", "sparkle", "heart"];
-    const count = innerWidth < 820 ? 18 : 32;
+    const box = $("confetti"); box.innerHTML = "";
+    const W = innerWidth, H = innerHeight, small = W < 820;
+    const xs = small ? [0.16, 0.84] : [0.14, 0.5, 0.86];
+    const ss = small ? 64 : 84, fs = small ? 38 : 50;
+    xs.forEach((f, k) => {
+      const e = document.createElement("i");
+      e.className = "pot"; e.innerHTML = A.steamer();
+      e.style.cssText = `left:${f * W - ss / 2}px;width:${ss}px;height:${ss}px;animation-delay:${k * 0.08}s`;
+      box.appendChild(e);
+    });
+    const g = H * 2.1, bits = [], count = small ? 16 : 27;
     for (let k = 0; k < count; k++) {
       const e = document.createElement("i");
-      e.innerHTML = HOUSE_ICONS.svg(bits[k % bits.length]);
-      e.style.left = Math.random() * 100 + "vw";
-      e.style.animationDuration = 2.2 + Math.random() * 2 + "s";
-      e.style.animationDelay = Math.random() * 0.8 + "s";
+      e.className = "bite"; e.innerHTML = A.food(A.kinds[k % A.kinds.length]);
+      e.style.width = e.style.height = fs + "px";
       box.appendChild(e);
-      setTimeout(() => e.remove(), 5200);
+      const from = xs[k % xs.length] * W, peak = H * (0.45 + Math.random() * 0.4);
+      bits.push({ e, x: from - fs / 2, y: H - ss * 0.8, vx: (Math.random() - 0.5) * W * 0.5 + (W / 2 - from) * 0.25,
+        vy: -Math.sqrt(2 * g * peak), r: Math.random() * 40 - 20, vr: (Math.random() - 0.5) * 420, t0: 0.15 + (k / count) * 0.55 });
     }
+    const start = performance.now();
+    (function step(now) {
+      const t = (now - start) / 1000;
+      for (const b of bits) {
+        const u = t - b.t0;
+        if (u < 0) { b.e.style.opacity = 0; continue; }
+        b.e.style.opacity = 1;
+        b.e.style.transform = `translate(${b.x + b.vx * u}px,${b.y + b.vy * u + 0.5 * g * u * u}px) rotate(${b.r + b.vr * u}deg)`;
+      }
+      if (t < 2.8) requestAnimationFrame(step);
+      else { box.classList.add("done"); setTimeout(() => { box.innerHTML = ""; box.classList.remove("done"); }, 350); }
+    })(start);
   }
   function next() {
     $("winOverlay").classList.add("hidden");
@@ -588,10 +610,11 @@
     document.title = A.name;
     document.querySelectorAll("[data-name]").forEach((e) => (e.textContent = A.name));
     document.querySelectorAll("[data-tag]").forEach((e) => (e.textContent = A.tag));
-    document.querySelectorAll("[data-orn]").forEach((e) => (e.innerHTML = A.ornament));
+    document.querySelectorAll("[data-orn]").forEach((e) => (e.innerHTML = A.ornament()));
     $("winTitle").textContent = A.winTitle;
-    $("winArt").innerHTML = A.winArt;
-    $("favicon").href = "data:image/svg+xml," + A.favicon;
+    $("winArt").innerHTML = A.winArt();
+    if ($("howHost")) $("howHost").innerHTML = A.howArt();
+    $("favicon").href = A.favicon;
     const pad = $("pad");
     for (let d = 1; d <= 9; d++) {
       const b = document.createElement("button");
