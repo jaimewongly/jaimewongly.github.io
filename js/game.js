@@ -1,0 +1,572 @@
+// Balloon Heights: an inequality Latin-square logic puzzle. Board, number pad, notes, hints, check, saving and the win.
+(() => {
+  "use strict";
+  const HT = window.Heights, ART = window.ART, HI = window.HOUSE_ICONS;
+  const SIZES = [4, 5, 6, 7], DIFFS = ["easy", "medium", "hard"];
+  const DIFF_NAME = { easy: "Easy", medium: "Medium", hard: "Hard" };
+  const LEVELS = 50;                       // numbered levels for each size and difficulty
+  const KEY = "balloonheights:v1";
+  const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = id => document.getElementById(id);
+  document.title = `${ART.NAME} · ${ART.TAG}`;
+  $("game-name").textContent = ART.NAME;
+  $("game-tag").textContent = ART.TAG;
+
+  // ---------- saved state ----------
+  const blank = () => ({ cur: { n: 4, diff: "easy" }, mode: "levels", games: {}, best: {}, solved: {}, endless: {}, daily: {}, opts: { mistakes: true, sound: true }, seenHelp: false });
+  let S;
+  try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = blank(); }
+  if (!["levels", "daily", "endless"].includes(S.mode)) S.mode = "levels";
+  S.opts = Object.assign({ mistakes: true, sound: true }, S.opts);
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode: play on without saving */ } };
+  SND.set(S.opts.sound);
+  ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => SND.unlock(), { once: true, capture: true }));
+
+  const key = (n, d) => n + "-" + d;
+  const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  const hash = str => { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const gk = () => S.mode === "daily" ? `daily-${today()}-${key(n, diff)}` : S.mode === "endless" ? `endless-${key(n, diff)}` : key(n, diff);
+  const bestKey = () => (S.mode === "levels" ? "" : S.mode + "-") + key(n, diff);
+  const dailyKey = () => today() + "-" + key(n, diff);
+
+  // ---------- making puzzles (in a worker when the browser has one) ----------
+  let worker = null, jobId = 0, useWorker = true;
+  let waiting = {};
+  function newWorker() {
+    try { worker = new Worker("js/worker.js?v=20261221a"); worker.onmessage = e => { const f = waiting[e.data.id]; delete waiting[e.data.id]; if (f) f(e.data.puz); }; worker.onerror = () => { worker = null; useWorker = false; }; }
+    catch { worker = null; useWorker = false; }
+  }
+  newWorker();
+  function make(nn, dd, seed) {
+    // a puzzle still being made for an earlier pick is no longer wanted: start a fresh helper instead of waiting
+    if (worker && Object.keys(waiting).length) { worker.terminate(); waiting = {}; newWorker(); }
+    return new Promise(res => {
+      if (worker && useWorker) { const id = ++jobId; waiting[id] = res; worker.postMessage({ id, n: nn, diff: dd, seed }); }
+      else setTimeout(() => res(HT.generate(nn, dd, seed)), 30);
+    });
+  }
+
+  // ---------- the current game ----------
+  let n = 4, diff = "easy", idx = 0, seed = 0, puz = null, grid = [], notes = [], hist = [], elapsed = 0, done = false, hints = 0;
+  let pick = -1, notesMode = false, celebrating = false, loadTicket = 0;
+  let cells = [], hEls = [], vEls = [], offTimer = 0;
+
+  async function loadGame(nn, dd, fresh) {
+    n = nn; diff = dd; S.cur = { n, diff };
+    const ticket = ++loadTicket;
+    const saved = S.games[gk()];
+    hideRibbon();
+    if (!fresh && saved && !saved.done && saved.puz && saved.puz.n === n) {
+      ({ idx, seed, puz } = saved); grid = saved.grid.slice(); notes = saved.notes.slice(); hist = saved.hist || []; elapsed = saved.time || 0; hints = saved.hints || 0; done = false;
+    } else {
+      if (S.mode === "levels") { idx = typeof fresh === "number" ? fresh : nextUnsolved(saved && saved.done ? saved.idx : -1); seed = hash(`balloon-${n}-${diff}-${idx}`); }
+      else if (S.mode === "daily") { idx = 0; seed = hash(`daily-${today()}-${n}-${diff}`); }
+      else { idx = 0; seed = (Math.random() * 4294967296) >>> 0; }
+      // a solved daily stays solved for the day: show it finished
+      if (S.mode === "daily" && saved && saved.done && !fresh) { ({ puz } = saved); grid = saved.grid.slice(); notes = grid.map(() => 0); hist = []; elapsed = saved.time; hints = saved.hints || 0; done = true; }
+      else {
+        $("board-wrap").classList.add("busy");
+        renderChrome();
+        const p = await make(n, diff, seed);
+        if (ticket !== loadTicket) return;           // they picked something else while it was made
+        $("board-wrap").classList.remove("busy");
+        puz = p; grid = puz.givens.slice(); notes = grid.map(() => 0); hist = []; elapsed = 0; hints = 0; done = false;
+      }
+    }
+    pick = -1; celebrating = false;
+    persist();
+    buildBoard();
+    renderAll();
+    renderChrome();
+    startTimer();
+    if (done) { $("board").classList.add("won"); setHint("Today's sky is all flown. Come back tomorrow for a new one, or try Levels or Endless.", true); }
+    else setHint(TIPS[0]);
+  }
+
+  function nextUnsolved(after) {
+    const solved = new Set(S.solved[key(n, diff)] || []);
+    for (let s = 1; s <= LEVELS; s++) { const i = (after + s + LEVELS) % LEVELS; if (!solved.has(i)) return i; }
+    return (after + 1 + LEVELS) % LEVELS;
+  }
+
+  function persist() {
+    if (!puz) return;
+    S.games[gk()] = { idx, seed, puz, grid, notes, hist: hist.slice(-200), time: Math.round(elapsed), hints, done };
+    // keep only today's daily games
+    for (const k of Object.keys(S.games)) if (k.startsWith("daily-") && !k.startsWith(`daily-${today()}`)) delete S.games[k];
+    save();
+  }
+
+  // ---------- timer ----------
+  let timerId = 0, tickStart = 0;
+  function startTimer() { clearInterval(timerId); tickStart = performance.now(); timerId = setInterval(tick, 250); showTime(); }
+  function tick() {
+    if (done || document.hidden || !puz) { tickStart = performance.now(); return; }
+    const now = performance.now(); elapsed += now - tickStart; tickStart = now; showTime();
+  }
+  const fmt = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = s % 60;
+    return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(ss).padStart(2, "0"); };
+  function showTime() { $("time").textContent = fmt(elapsed); }
+  document.addEventListener("visibilitychange", () => { tickStart = performance.now(); if (document.hidden) persist(); });
+  window.addEventListener("pagehide", persist);
+  setInterval(() => { if (!done && puz) persist(); }, 5000);
+
+  // ---------- board ----------
+  // A (2n-1) x (2n-1) grid: squares on the odd tracks, arrow strips between them.
+  function buildBoard() {
+    const b = $("board");
+    b.className = "board";
+    const tracks = `repeat(${n - 1}, var(--cell) var(--sg)) var(--cell)`;
+    b.style.gridTemplateColumns = tracks;
+    b.style.gridTemplateRows = tracks;
+    b.innerHTML = `<div class="frame" aria-hidden="true"></div>`;
+    cells = []; hEls = []; vEls = []; sigCache.clear();
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      const i = r * n + c, el = document.createElement("button");
+      el.className = "cell"; el.dataset.i = i; el.tabIndex = -1;
+      el.setAttribute("role", "gridcell");
+      el.style.gridArea = `${2 * r + 1} / ${2 * c + 1}`;
+      cells[i] = el; b.appendChild(el);
+    }
+    for (let r = 0; r < n; r++) for (let c = 0; c < n - 1; c++) {
+      const k = r * (n - 1) + c, s = puz.hs[k];
+      if (!s) continue;
+      const el = document.createElement("div"); el.className = "sg h"; el.style.gridArea = `${2 * r + 1} / ${2 * c + 2}`;
+      hEls[k] = el; b.appendChild(el);
+    }
+    for (let r = 0; r < n - 1; r++) for (let c = 0; c < n; c++) {
+      const k = r * n + c, s = puz.vs[k];
+      if (!s) continue;
+      const el = document.createElement("div"); el.className = "sg v"; el.style.gridArea = `${2 * r + 2} / ${2 * c + 1}`;
+      vEls[k] = el; b.appendChild(el);
+    }
+    cells[0].tabIndex = 0;
+    buildPad();
+    fitBoard();
+  }
+
+  function fitBoard() {
+    if (!cells.length) return;
+    const wrap = $("board-wrap");
+    const w = wrap.clientWidth - 20, h = wrap.clientHeight - 20;
+    const SG = n >= 6 ? 0.3 : 0.36;                                   // an arrow strip is about a third of a square
+    const cell = Math.floor(Math.max(28, Math.min(70, Math.min(w, h) / (n + (n - 1) * SG))));
+    document.documentElement.style.setProperty("--cell", cell + "px");
+    document.documentElement.style.setProperty("--sg", Math.round(cell * SG) + "px");
+  }
+  window.addEventListener("resize", fitBoard);
+  window.addEventListener("load", fitBoard);
+  if (document.fonts) document.fonts.ready.then(fitBoard);
+
+  // every arrow as { el, a, b, hiCell, loCell, dir }
+  function arrows() {
+    const out = [];
+    for (let r = 0; r < n; r++) for (let c = 0; c < n - 1; c++) {
+      const k = r * (n - 1) + c, s = puz.hs[k]; if (!s) continue;
+      const a = r * n + c, b = a + 1;
+      out.push({ el: hEls[k], hi: s > 0 ? a : b, lo: s > 0 ? b : a, dir: s > 0 ? "left" : "right" });
+    }
+    for (let r = 0; r < n - 1; r++) for (let c = 0; c < n; c++) {
+      const k = r * n + c, s = puz.vs[k]; if (!s) continue;
+      const a = r * n + c, b = a + n;
+      out.push({ el: vEls[k], hi: s > 0 ? a : b, lo: s > 0 ? b : a, dir: s > 0 ? "up" : "down" });
+    }
+    return out;
+  }
+  const broken = ar => grid[ar.hi] && grid[ar.lo] && grid[ar.hi] <= grid[ar.lo];
+
+  // slips: the same height twice in a line, or both ends of an arrow filled the wrong way round
+  function clashes() {
+    const bad = new Set();
+    for (let a = 0; a < n; a++) for (let b1 = 0; b1 < n; b1++) for (let b2 = b1 + 1; b2 < n; b2++) {
+      const r1 = a * n + b1, r2 = a * n + b2, c1 = b1 * n + a, c2 = b2 * n + a;
+      if (grid[r1] && grid[r1] === grid[r2]) { bad.add(r1); bad.add(r2); }
+      if (grid[c1] && grid[c1] === grid[c2]) { bad.add(c1); bad.add(c2); }
+    }
+    for (const ar of arrows()) if (broken(ar)) { bad.add(ar.hi); bad.add(ar.lo); }
+    return bad;
+  }
+
+  const sigCache = new Map();
+  function renderAll() {
+    const bad = S.opts.mistakes ? clashes() : new Set();
+    const pr = pick >= 0 ? Math.floor(pick / n) : -1, pc = pick >= 0 ? pick % n : -1, pv = pick >= 0 ? grid[pick] : 0;
+    for (let i = 0; i < n * n; i++) {
+      const c = cells[i], v = grid[i], given = !!puz.givens[i];
+      const sig = v + ":" + notes[i] + ":" + n;
+      if (c.dataset.sig !== sig) {
+        if (v) c.innerHTML = ART.balloon(v, n);
+        else if (notes[i]) {
+          let h = `<span class="notes${n === 4 ? " n4" : n === 7 ? " n7" : ""}">`;
+          for (let d = 1; d <= n; d++) h += `<span>${notes[i] & (1 << d) ? d : ""}</span>`;
+          c.innerHTML = h + "</span>";
+        } else c.innerHTML = "";
+        c.dataset.sig = sig;
+      }
+      const r = Math.floor(i / n), col = i % n;
+      c.classList.toggle("given", given);
+      c.classList.toggle("pick", i === pick);
+      c.classList.toggle("line", i !== pick && (r === pr || col === pc));
+      c.classList.toggle("same", i !== pick && !!pv && v === pv);
+      c.classList.toggle("err", bad.has(i));
+      c.setAttribute("aria-label", `Row ${r + 1}, column ${col + 1}: ${v ? `balloon at height ${v}` : "empty"}${given ? ", already flying at the start" : ""}${bad.has(i) ? ", a slip" : ""}`);
+    }
+    for (const ar of arrows()) {
+      const st = S.opts.mistakes && broken(ar) ? "bad" : "";
+      const sig = ar.dir + st;
+      if (sigCache.get(ar.el) !== sig) {
+        ar.el.innerHTML = ART.arrow(ar.dir, st);
+        sigCache.set(ar.el, sig);
+      }
+    }
+    renderPad();
+    $("undo-btn").disabled = !hist.length || done;
+    $("hint-btn").disabled = done;
+    $("check-btn").disabled = done;
+    $("restart-btn").disabled = done || grid.every((v, i) => v === puz.givens[i]) && notes.every(x => !x);
+  }
+
+  // ---------- number pad ----------
+  function buildPad() {
+    let h = "";
+    for (let d = 1; d <= n; d++) h += `<button class="key" data-d="${d}" aria-label="Height ${d}">${ART.key(d)}<span class="k">${d}</span></button>`;
+    h += `<button class="key tool" id="notes-key" aria-pressed="false" aria-label="Notes">${HI.svg("pencil")}<span class="k">Notes</span></button>`;
+    h += `<button class="key tool" data-d="0" aria-label="Clear the square">${HI.svg("close")}<span class="k">Clear</span></button>`;
+    $("pad").innerHTML = h;
+  }
+  function renderPad() {
+    const count = new Array(n + 1).fill(0);
+    grid.forEach(v => { if (v) count[v]++; });
+    const clean = !clashes().size;
+    $("pad").querySelectorAll(".key[data-d]").forEach(k => {
+      const d = +k.dataset.d;
+      if (!d) return;
+      k.classList.toggle("done", count[d] === n && clean);
+      k.classList.toggle("cur", pick >= 0 && grid[pick] === d);
+    });
+    const nk = $("notes-key");
+    nk.classList.toggle("on", notesMode); nk.setAttribute("aria-pressed", notesMode);
+    $("pad").classList.toggle("notes-on", notesMode);
+  }
+
+  // ---------- moves ----------
+  const snap = () => [grid.slice(), notes.slice()];
+  function clearOff() { clearTimeout(offTimer); cells.forEach(c => c.classList.remove("off")); }
+  function enter(d) {
+    if (done || celebrating || !puz) return;
+    if (pick < 0) { setHint("Tap a square in the sky first, then pick a height.", true); return; }
+    if (puz.givens[pick]) { nudge(cells[pick]); setHint("That balloon was flying from the start, so it stays.", true); return; }
+    const i = pick;
+    clearOff();
+    if (notesMode && d) {
+      if (grid[i]) { nudge(cells[i]); return; }
+      hist.push(snap());
+      notes[i] ^= 1 << d;
+      SND.pencil();
+    } else {
+      const v = d && grid[i] === d ? 0 : d;          // the same height again takes it off
+      if (v === grid[i] && !notes[i]) return;
+      hist.push(snap());
+      const before = clashes().size, linesBefore = goodLines();
+      grid[i] = v; notes[i] = 0;
+      if (v) {
+        // tidy notes: that height can't go anywhere else in this row or column
+        const r = Math.floor(i / n), c = i % n;
+        for (let t = 0; t < n; t++) { notes[r * n + t] &= ~(1 << v); notes[t * n + c] &= ~(1 << v); }
+        SND.place(v);
+        if (!reduced()) { const el = cells[i]; el.classList.remove("placed"); void el.offsetWidth; el.classList.add("placed"); }
+      } else SND.erase();
+      renderAll();
+      if (S.opts.mistakes && clashes().size > before) { SND.boop(); setHint(slipWhy(i), true); }
+      else if (goodLines() > linesBefore && !full()) SND.happy();
+      persist();
+      checkWin();
+      return;
+    }
+    renderAll(); persist();
+  }
+  const full = () => grid.every(v => v);
+  // how many rows and columns are complete with no slips
+  function goodLines() {
+    const bad = clashes();
+    let g = 0;
+    for (let a = 0; a < n; a++) {
+      let rowOk = true, colOk = true;
+      for (let t = 0; t < n; t++) { const ri = a * n + t, ci = t * n + a; if (!grid[ri] || bad.has(ri)) rowOk = false; if (!grid[ci] || bad.has(ci)) colOk = false; }
+      g += rowOk + colOk;
+    }
+    return g;
+  }
+  function slipWhy(i) {
+    for (const ar of arrows()) if ((ar.hi === i || ar.lo === i) && broken(ar)) return "That arrow points to the balloon that should fly higher. Try another height here.";
+    return "Two balloons at the same height in one line. Each row and column has one of each height.";
+  }
+
+  function undo() {
+    if (done || celebrating || !hist.length) return;
+    clearOff();
+    [grid, notes] = hist.pop();
+    SND.tick(); renderAll(); persist();
+  }
+  function restart() {
+    if (done || celebrating) return;
+    clearOff();
+    hist.push(snap());
+    grid = puz.givens.slice(); notes = grid.map(() => 0);
+    SND.erase(); renderAll(); persist();
+    setHint("A clear sky. Take your time.");
+  }
+
+  // Check: gently rings any balloon at the wrong height. Nothing is taken away and nothing is counted.
+  function check() {
+    if (done || celebrating) return;
+    clearOff();
+    const placed = grid.filter((v, i) => v && !puz.givens[i]).length;
+    if (!placed) { setHint("Nothing to check yet. Put a balloon up first.", true); SND.tick(); return; }
+    const wrong = [];
+    grid.forEach((v, i) => { if (v && !puz.givens[i] && v !== puz.sol[i]) wrong.push(i); });
+    if (!wrong.length) { SND.check(); setHint(`All ${placed} ${placed === 1 ? "balloon you've put up is" : "balloons you've put up are"} at the right height. Lovely flying!`, true); return; }
+    wrong.forEach(i => cells[i].classList.add("off"));
+    SND.boop();
+    setHint(wrong.length === 1 ? "One balloon is at a different height in the finished sky. It's ringed in orange: change it whenever you like."
+      : `${wrong.length} balloons are at different heights in the finished sky. They're ringed in orange: change them whenever you like.`, true);
+    offTimer = setTimeout(clearOff, 6000);
+  }
+
+  // Hint: first point out a balloon at the wrong height, otherwise set out the next one logic can place, and say why.
+  function hint() {
+    if (done || celebrating) return;
+    clearOff();
+    const wrong = grid.findIndex((v, i) => v && !puz.givens[i] && v !== puz.sol[i]);
+    if (wrong >= 0) {
+      select(wrong);
+      cells[wrong].classList.add("off");
+      setHint("This balloon is at a different height in the finished sky. Try clearing it, then look at its row, column and arrows again.", true);
+      SND.boop();
+      return;
+    }
+    const step = HT.nextStep(puz, grid);
+    let i, v, why;
+    if (step) {
+      ({ i, v } = step);
+      const near = arrows().some(ar => ar.hi === i || ar.lo === i);
+      const base = step.kind === "hidden"
+        ? `Height ${v} has only this one place left in its ${step.line}.`
+        : `Its row${near ? ", column and arrows" : " and column"} leave only height ${v} for this square.`;
+      why = step.level === 3 ? `A tricky one: trying other heights nearby soon gets stuck. ${base}`
+        : step.level === 2 ? `Look for a pair: two squares in a line that can only hold the same two heights keep them to themselves. ${base}`
+        : base;
+    } else {
+      // should never happen: every puzzle here is solved by logic. Just set out a balloon.
+      i = grid.findIndex(x => !x); v = puz.sol[i];
+      why = `Here's one to get you going: height ${v} flies here.`;
+    }
+    if (i < 0) return;
+    hist.push(snap());
+    hints++;
+    grid[i] = v; notes[i] = 0;
+    const r = Math.floor(i / n), c = i % n;
+    for (let t = 0; t < n; t++) { notes[r * n + t] &= ~(1 << v); notes[t * n + c] &= ~(1 << v); }
+    select(i);
+    SND.place(v);
+    if (!reduced()) { const el = cells[i]; el.classList.remove("hinted", "placed"); void el.offsetWidth; el.classList.add("hinted", "placed"); }
+    setHint(why, true, 9000);
+    persist();
+    checkWin();
+  }
+
+  function select(i) {
+    pick = i;
+    cells.forEach((c, j) => { c.tabIndex = j === i ? 0 : -1; });
+    renderAll();
+  }
+  function nudge(c) { if (reduced() || !c) return; c.classList.remove("nudge"); void c.offsetWidth; c.classList.add("nudge"); }
+
+  // ---------- input ----------
+  $("board").addEventListener("click", e => {
+    const c = e.target.closest(".cell");
+    if (!c || done || celebrating) return;
+    select(+c.dataset.i);
+    SND.tick();
+  });
+  $("pad").addEventListener("click", e => {
+    const k = e.target.closest(".key");
+    if (!k) return;
+    if (k.id === "notes-key") { toggleNotes(); return; }
+    enter(+k.dataset.d);
+  });
+  function toggleNotes() {
+    notesMode = !notesMode; SND.pencil(); renderPad();
+    setHint(notesMode ? "Notes on: tap heights to jot them in the square. Tap Notes again to put balloons up." : "Notes off: heights put balloons up again.");
+  }
+  document.addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("dialog")) return;
+    if ((e.ctrlKey || e.metaKey) && (e.key === "z" || e.key === "Z")) { e.preventDefault(); undo(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey || !puz || done) return;
+    const k = e.key;
+    const moves = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] };
+    if (moves[k]) {
+      e.preventDefault();
+      const cur = pick < 0 ? 0 : pick, r = Math.floor(cur / n), c = cur % n;
+      const nr = Math.min(n - 1, Math.max(0, r + moves[k][0])), nc = Math.min(n - 1, Math.max(0, c + moves[k][1]));
+      select(pick < 0 ? 0 : nr * n + nc); cells[pick].focus({ preventScroll: true });
+      return;
+    }
+    if (/^[1-9]$/.test(k) && +k <= n) { e.preventDefault(); if (pick < 0) select(0); enter(+k); }
+    else if (k === "Backspace" || k === "Delete" || k === "0") { e.preventDefault(); enter(0); }
+    else if (k === "n" || k === "N") toggleNotes();
+  });
+
+  // ---------- hint line ----------
+  const TIPS = [
+    "Tap a square, then a height below. Each arrow points to the higher balloon.",
+    "A square with an arrow pointing away from it can't hold the top height.",
+    "A square that an arrow points to can't hold height 1.",
+    "Follow a chain of arrows: three in a row means the top one is at least 3 high.",
+  ];
+  let tipTimer = 0, tipIdx = 0;
+  function setHint(t, kind, ms = 6000) {
+    const h = $("hint"); h.textContent = t; h.classList.toggle("kind", !!kind);
+    clearTimeout(tipTimer);
+    if (kind) tipTimer = setTimeout(() => { if (!done) setHint(TIPS[1 + (tipIdx++ % 3)]); }, ms);
+  }
+
+  // ---------- win ----------
+  function checkWin() {
+    if (!full() || clashes().size) return;
+    for (let i = 0; i < n * n; i++) if (puz.givens[i] && grid[i] !== puz.givens[i]) return;
+    done = true;
+    clearInterval(timerId);
+    clearOff();
+    const bk = bestKey(), prev = S.best[bk], t = Math.round(elapsed), isBest = !prev || t < prev;
+    if (isBest) S.best[bk] = t;
+    if (S.mode === "endless") S.endless[key(n, diff)] = (S.endless[key(n, diff)] || 0) + 1;
+    else if (S.mode === "levels") S.solved[key(n, diff)] = [...new Set([...(S.solved[key(n, diff)] || []), idx])];
+    else S.daily[dailyKey()] = true;
+    pick = -1;
+    persist();
+    celebrate(() => showRibbon(t, isBest, !prev));
+  }
+
+  function celebrate(then) {
+    celebrating = true;
+    $("board").classList.add("won");
+    renderAll();
+    $("mascot").classList.add("cheer");
+    SND.win();
+    if (reduced()) { celebrating = false; setTimeout(then, 200); return; }
+    // every balloon lifts, in a wave from the bottom-left corner up to the top-right
+    cells.forEach((c, i) => {
+      const r = Math.floor(i / n), col = i % n;
+      setTimeout(() => { c.classList.remove("lift"); void c.offsetWidth; c.classList.add("lift"); }, ((n - 1 - r) + col) * 70);
+    });
+    streamers();
+    setTimeout(() => { celebrating = false; then(); }, (2 * n) * 70 + 700);
+  }
+  function streamers() {
+    const box = document.createElement("div"); box.className = "streamers";
+    const cols = ART.ENV.slice(1);
+    for (let s = 0; s < 40; s++) {
+      const i = document.createElement("i");
+      i.style.left = Math.random() * 100 + "%";
+      i.style.background = cols[s % cols.length];
+      i.style.animationDuration = 1.6 + Math.random() * 1.4 + "s";
+      i.style.animationDelay = Math.random() * .6 + "s";
+      i.style.setProperty("--spin", (Math.random() * 720 - 360) + "deg");
+      box.appendChild(i);
+    }
+    document.body.appendChild(box);
+    setTimeout(() => box.remove(), 3800);
+  }
+
+  function showRibbon(t, isBest, first) {
+    $("r-art").innerHTML = ART.win();
+    const what = S.mode === "daily" ? "Today's sky" : S.mode === "endless" ? `Endless ${S.endless[key(n, diff)]}` : `Level ${idx + 1}`;
+    $("r-sub").innerHTML = `${what} · ${n}×${n} ${DIFF_NAME[diff]} · ${fmt(t)}${hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : ""}` +
+      (isBest ? `<br><span class="nb">${first ? "First flight!" : "New best time!"}</span>` : `<br>Best ${fmt(S.best[bestKey()])}`);
+    renderChrome();
+    $("best-pill").classList.toggle("new-best", isBest);
+    $("next-btn").textContent = S.mode === "daily" ? "Try Endless" : "Next puzzle";
+    $("back-btn").textContent = $("next-btn").textContent;
+    $("ribbon").classList.add("show");
+    $("back-btn").classList.remove("show");
+    setHint("Every balloon is flying at just the right height. Lovely!");
+    setTimeout(() => $("next-btn").focus({ preventScroll: true }), 300);
+  }
+  // the win card sits centred over the board, wherever the board is on this screen
+  function centreRibbon() {
+    const r = $("board-wrap").getBoundingClientRect(), rb = $("ribbon").style;
+    rb.setProperty("--rx", (r.left + r.width / 2) + "px"); rb.setProperty("--ry", (r.top + r.height / 2) + "px");
+  }
+  window.addEventListener("resize", centreRibbon);
+  new MutationObserver(centreRibbon).observe($("ribbon"), { attributes: true, attributeFilter: ["class"] });
+  function hideRibbon() { $("ribbon").classList.remove("show"); $("back-btn").classList.remove("show"); $("mascot").classList.remove("cheer"); }
+  function next() {
+    hideRibbon();
+    if (S.mode === "daily") { S.mode = "endless"; renderChrome(); }
+    loadGame(n, diff, S.mode === "levels" ? nextUnsolved(idx) : true);
+  }
+
+  // ---------- chrome ----------
+  function renderChrome() {
+    $("sizes").innerHTML = SIZES.map(s => `<button class="tab ${s === n ? "active" : ""}" data-n="${s}" aria-pressed="${s === n}">${s}×${s}</button>`).join("");
+    $("diffs").innerHTML = DIFFS.map(d => `<button class="tab ${d === diff ? "active" : ""}" data-d="${d}" aria-pressed="${d === diff}">${DIFF_NAME[d]}</button>`).join("");
+    const solved = (S.solved[key(n, diff)] || []).length;
+    $("modes").innerHTML = [
+      ["levels", HI.svg("levels") + "Levels", `${solved} of ${LEVELS} flown`],
+      ["daily", HI.svg("daily") + "Daily", S.daily[dailyKey()] ? "Today's is flown" : "Today's sky"],
+      ["endless", HI.svg("endless") + "Endless", "A fresh sky each time"],
+    ].map(([m, t, ds]) => `<button class="pm-card${m === S.mode ? " on" : ""}" role="radio" data-m="${m}" aria-checked="${m === S.mode}"><span class="nm">${t}</span><span class="ds">${ds}</span></button>`).join("");
+    const best = S.best[bestKey()];
+    $("best").textContent = best ? fmt(best) : "–";
+    $("best-pill").classList.remove("new-best");
+    $("num").innerHTML = S.mode === "daily" ? `${HI.svg("daily")} ${new Date().toLocaleDateString(undefined, { day: "numeric", month: "short" })}`
+      : S.mode === "endless" ? `${HI.svg("endless")} ${(S.endless[key(n, diff)] || 0) + (done ? 0 : 1)}` : `Level ${idx + 1}`;
+    $("new-btn").hidden = S.mode === "daily";
+    soundIcon();
+  }
+  function soundIcon() {
+    const b = $("sound-btn");
+    b.innerHTML = HI.svg(S.opts.sound ? "sound" : "sound-off");
+    b.setAttribute("aria-label", S.opts.sound ? "Sound on" : "Sound off");
+    b.title = S.opts.sound ? "Sound on" : "Sound off";
+  }
+  function setSound(on) { S.opts.sound = on; save(); SND.set(on); if (on) SND.happy(); soundIcon(); }
+
+  $("sizes").addEventListener("click", e => { const t = e.target.closest("[data-n]"); if (t && +t.dataset.n !== n) { persist(); loadGame(+t.dataset.n, diff); } });
+  $("diffs").addEventListener("click", e => { const t = e.target.closest("[data-d]"); if (t && t.dataset.d !== diff) { persist(); loadGame(n, t.dataset.d); } });
+  $("modes").addEventListener("click", e => { const t = e.target.closest("[data-m]"); if (t && t.dataset.m !== S.mode) { persist(); S.mode = t.dataset.m; loadGame(n, diff); } });
+  $("undo-btn").addEventListener("click", undo);
+  $("hint-btn").addEventListener("click", hint);
+  $("check-btn").addEventListener("click", check);
+  $("restart-btn").addEventListener("click", restart);
+  $("new-btn").addEventListener("click", () => { persist(); loadGame(n, diff, S.mode === "levels" ? nextUnsolved(idx) : true); });
+  $("next-btn").addEventListener("click", next);
+  $("back-btn").addEventListener("click", next);
+  $("admire-btn").addEventListener("click", () => { $("ribbon").classList.remove("show"); $("back-btn").classList.add("show"); });
+  $("sound-btn").addEventListener("click", () => setSound(!S.opts.sound));
+
+  // How to play, with little pictures: a row with one of each height, and an arrow pair
+  $("rule-1").innerHTML = [2, 4, 1, 3].map(h => `<span class="mini">${ART.balloon(h, 4)}</span>`).join("");
+  $("rule-2").innerHTML = `<span class="mini">${ART.balloon(3, 4)}</span><span class="ar">${ART.arrow("left", "")}</span><span class="mini">${ART.balloon(1, 4)}</span>`;
+  $("help-btn").addEventListener("click", () => $("help").showModal());
+  $("settings-btn").addEventListener("click", () => { $("opt-mistakes").checked = S.opts.mistakes; $("opt-sound").checked = S.opts.sound; $("settings").showModal(); });
+  $("opt-sound").addEventListener("change", e => setSound(e.target.checked));
+  $("opt-mistakes").addEventListener("change", e => { S.opts.mistakes = e.target.checked; save(); sigCache.clear(); if (puz) renderAll(); });
+
+  // the sky behind: a few slow clouds
+  (function clouds() {
+    const sky = $("sky");
+    const spots = [[8, 70, 95], [22, 54, 130], [46, 84, 110], [68, 60, 150], [86, 76, 120]];
+    sky.innerHTML = spots.map(([top, w, dur], j) => `<span class="cl" style="top:${top}%;animation-duration:${dur}s;animation-delay:-${(j * 37) % dur}s">${ART.cloud(w)}</span>`).join("");
+  })();
+
+  // ---------- go ----------
+  $("mascot").innerHTML = ART.mascot();
+  const cur = S.cur && SIZES.includes(S.cur.n) && DIFFS.includes(S.cur.diff) ? S.cur : { n: 4, diff: "easy" };
+  renderChrome();
+  loadGame(cur.n, cur.diff);
+  if (!S.seenHelp) { S.seenHelp = true; save(); $("help").showModal(); }
+})();
+// the house soft tap for buttons that make no sound of their own (house-kit.js)
+if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.tick());
