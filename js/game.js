@@ -166,6 +166,13 @@
   }
   VISITORS.ready.then(() => { try { drawHost(); } catch (e) { /* not started yet: render() dresses them */ } });
   addEventListener("resize", () => { if ($("host").querySelector("img").style.width) drawHost(); });
+  // our regulars: the favourites pinned on the closet's Photo wall, on a string under the buttons. It only takes
+  // spare height: if the board needs it (a short phone), the string stays away rather than squeeze the board.
+  const regs = $("regulars");
+  const roomForRegs = () => { if (!regs.dataset.h) return; regs.hidden = false; regs.style.height = regs.dataset.h; if (regs.clientHeight < parseFloat(regs.dataset.h) - 1) regs.hidden = true; };
+  regs.addEventListener("regulars", () => { regs.dataset.h = regs.style.height; roomForRegs(); });
+  addEventListener("resize", roomForRegs);
+  VISITORS.regulars(regs, CUSTOMERS);
   function hop() { const h = $("host"); h.classList.remove("hop"); void h.offsetWidth; h.classList.add("hop"); }
 
   // ---------- play ----------

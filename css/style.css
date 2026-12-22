@@ -140,3 +140,6 @@ dialog#how .btn { width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   .host img, .host.hop img, .slot .tr.pop svg, .clues.fresh .s, .card-in { animation: none !important; }
 }
+
+/* our regulars (js/visitors.js): spare height only, it gives way before the board does */
+#app > .regs { flex: 0 1000 auto; min-height: 0; overflow: hidden; margin-top: 2px; }
