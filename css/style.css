@@ -114,6 +114,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* hamsters running home at the win */
 .runners { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 .runner { position: absolute; left: 0; top: 0; will-change: transform; }
+/* the win's tube chase: lights running along the tubes from every house to the bowl */
+.runners .chase { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; z-index: 1; }
+.runners .chase path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .runner .fl, .runner svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .runner.go svg { animation: hop .22s ease-in-out infinite; transform-origin: 50% 100%; }
 @keyframes hop { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12%); } }
