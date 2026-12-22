@@ -1,3 +1,6 @@
+/* iPhone: quick taps stay taps, never a double-tap zoom (pinch zoom still works). Rules further down that set
+   their own touch-action (boards, drag areas) still win. */
+html, body, button, a, input, select, textarea, label { touch-action: manipulation; }
 /* Circuit Trace. A schematic on drafting paper behind the board, a deep green circuit board with
    gold pads and copper traces, and a row of chibi components along the top of the board. */
 :root {
