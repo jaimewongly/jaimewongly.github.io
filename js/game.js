@@ -95,7 +95,7 @@
   }
 
   function start(opt = {}) {
-    closeWin(true);
+    closeWin(true); SND.hush();
     if (isEndless()) {
       const sd = sizeDiff();
       if (opt.newPuzzle || !S.endless[sd]) {
@@ -483,8 +483,9 @@
     const card = () => { winRunning = false; winSkip = null; refresh(); showWin(ms, isBest, prevBest); };
     board.joy = true;
     let glowOn = false, pomOn = false;
-    const glow = (instant) => { if (glowOn) return; glowOn = true; board.setGlow(true, instant ? { instant: true } : { step: GSTEP }); if (!instant) SND.glow(); if (!reduced) snowfall(); };
+    const glow = (instant) => { if (glowOn) return; glowOn = true; board.setGlow(true, instant ? { instant: true } : { step: GSTEP }); if (!reduced) snowfall(); };
     const pom = () => { if (pomOn) return; pomOn = true; showPom(); SND.cheer(); };
+    SND.win();
     if (reduced) { board.update({ instant: true }); glow(true); later(400, card); return; }
     winRunning = true; refresh();
     // each star smiles and hops, one after another, in reading order
@@ -494,7 +495,6 @@
     stars.forEach((i, k) => later(80 + k * STEP, () => {
       const g = joyStar(i);
       g.classList.remove('hop'); g.getBoundingClientRect(); g.classList.add('hop');
-      SND.hop(k);
     }));
     // then the window lights up warm, patch by patch, snow starts to fall and Snowball pops up to cheer
     const t1 = 80 + stars.length * STEP + 150, GSTEP = Math.min(70, 600 / p.n);
@@ -550,7 +550,7 @@
       t.animate([{ transform: 'translate(0, 0)', opacity: 0 }, { opacity: 1, offset: 0.2 }, { transform: `translate(${(dx * 0.85).toFixed(1)}px, ${(dy * 0.85).toFixed(1)}px)`, opacity: 0 }],
         { duration: RISE, delay: 50 + j * 45, easing: 'cubic-bezier(.3, .1, .35, 1)', fill: 'both' }).onfinish = () => t.remove();
     }
-    later(RISE - 40, () => { burst(ax, ay, b.width, k); SND.hop(k + 3); });
+    later(RISE - 40, () => burst(ax, ay, b.width, k));
     // the star drops back into its square once its burst has opened
     later(RISE + 380, () => { g.style.opacity = ''; joyStarBack(g); });
   }

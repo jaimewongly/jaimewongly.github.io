@@ -6,7 +6,7 @@
 // rebuilds the sound if it's asleep; a long-press can't, so the game shows a "tap to bring the sound back" hint.
 window.SND = (() => {
   const VOLUME = 0.05;   // tuned with sound-lab's volume-check so "press" measures -32
-  let ctx = null, out = null, on = true, noiseBuf = null, lastHop = 0, stale = false;
+  let ctx = null, out = null, on = true, noiseBuf = null, stale = false;
 
   // The loudness standard shared by all the games: one master volume, a gentle compressor so the
   // win never gets harsh, then a safety limiter for the peaks.
@@ -162,13 +162,16 @@ window.SND = (() => {
   // how loud each picked sound plays, matched to the loudness of the sound it replaced
   // (loudest 100 ms, ear-weighted, measured through this game's own output chain)
   const LEVEL = { peel: 4.4, chime: 2.15, boop: 4.3, cheer: 1.95 };
+  // the win (WinFX): its loudness match against the old win, and the one playing, so it can be stopped
+  const WIN_GAIN = 2.9;
+  let winH = null;
 
   const SCALE = [783.99, 880, 987.77, 1046.5, 1174.7, 1318.5, 1568, 1760];
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
   return {
     get on() { return on; },
-    set(v) { on = !!v; },
+    set(v) { on = !!v; if (!on) this.hush(); },
     unlock,
     /* true when sound is on but asleep and only a real tap can wake it */
     asleep() { return on && !!ctx && (stale || ctx.state !== 'running'); },
@@ -186,19 +189,11 @@ window.SND = (() => {
     chime() { lab(LEVEL.chime, (v) => { v.bell({ f: 783.99, vol: 0.06, parts: INST.glock, wet: 0.3 }); v.bell({ at: 0.08, f: 1046.5, vol: 0.06, parts: INST.glock, wet: 0.3 }); }); },
     // stars too close: the house Soft Boop, a round little 'boop' going down
     boop() { lab(LEVEL.boop, (v) => v.tone({ f: 620, to: 470, glide: 0.12, dur: 0.16, vol: 0.12, type: 'triangle', lp: 1800, attack: 0.01 })); },
-    // the win: a bell for each star as it hops, rising
-    hop(k = 0) {
-      const c = ensure(); if (!c) return;
-      if (c.currentTime - lastHop < 0.04) return;
-      lastHop = c.currentTime;
-      bell(SCALE[k % SCALE.length], 0, 0.19, 0.45);
-    },
-    // the window glows: a warm swell, sleigh-bell shimmer and a soft music-box run
-    glow() {
-      [261.63, 329.63, 392, 523.25].forEach((f, i) => tone({ f0: f, dur: 2.4, vol: 0.1, type: 'sine', attack: 0.5, t: i * 0.05 }));
-      for (let i = 0; i < 9; i++) noise({ t: 0.1 + i * 0.11, dur: 0.07, from: 8500, to: 7000, vol: 0.1, q: 3 });
-      [1046.5, 1318.5, 1568, 2093].forEach((f, i) => bell(f, 0.35 + i * 0.16, 0.16, 0.9));
-    },
+    // the win: "Snowflake Waltz" (js/winsound.js), Jaime's Sound Lab pick, into the master volume so the
+    // sound switch, the compressor and the limiter apply
+    win() { const c = ensure(); if (!c) return; this.hush(); winH = WinSound.play(c, out, WIN_GAIN); },
+    // stop a win still sounding (a new window, or sound turned off)
+    hush() { if (winH) { winH.stop(); winH = null; } },
     // the mascot cheers (Snowball; this was Pom's Squeak): two cheerful little squeaks
     cheer() { lab(LEVEL.cheer, (v) => [0, 0.16].forEach((at, i) => v.tone({ at, f: 900 + i * 200, to: 1300 + i * 250, glide: 0.08, dur: 0.12, vol: 0.16, attack: 0.008, vib: [20, 30], lp: 3000 }))); },
   };
