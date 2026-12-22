@@ -626,8 +626,8 @@
     cells[i].appendChild(d);
   }
 
-  // the win: flat hibiscus and plumeria (Capy's lei colours) float up off the lagoon and fade, over the board
-  // rather than the buttons below it
+  // the win: flat hibiscus and plumeria (Capy's lei colours) float up off the lagoon and blow away on a breeze,
+  // up past the top of the screen
   const LEI = [["#ffa3bd", "#ef7396"], ["#ff8466", "#e0563c"], ["#ffc94a", "#f2a92c"], ["#ee4e5c", "#c23442"]];
   const PETAL_O = "#7a4e32";
   const hibiscus = ([c, d]) => `<svg viewBox="-20 -20 40 40" xmlns="http://www.w3.org/2000/svg">` +
@@ -639,7 +639,9 @@
     `<circle r="4" fill="#ffc94a" stroke="${PETAL_O}" stroke-width="2"/></svg>`;
   function floatFlowers() {
     const r = board.getBoundingClientRect();
-    const n = r.width < 420 ? 14 : 18;
+    const n = r.width < 420 ? 34 : 46;
+    // a breeze blows them all one way (left or right this time), each one swaying as it climbs past the top
+    const wind = Math.random() < 0.5 ? -1 : 1;
     for (let k = 0; k < n; k++) {
       const f = document.createElement("div");
       f.className = "win-flower";
@@ -647,14 +649,17 @@
       f.innerHTML = k % 2 ? plumeria(k % 4 === 1 ? ["#fff3dc"] : col) : hibiscus(col);
       f.style.width = f.style.height = s + "px";
       f.style.left = (r.left + 6 + ((k + Math.random()) / n) * (r.width - 12) - s / 2).toFixed(1) + "px";
-      f.style.top = (r.bottom - s * 0.8).toFixed(1) + "px";
-      f.style.setProperty("--rise", -(r.height * (0.75 + Math.random() * 0.35)).toFixed(0) + "px");
-      f.style.setProperty("--dx", (Math.random() * 40 - 20).toFixed(0) + "px");
-      f.style.setProperty("--spin", (Math.random() * 120 - 60).toFixed(0) + "deg");
-      f.style.animationDuration = (2.3 + Math.random() * 0.7).toFixed(2) + "s";
-      f.style.animationDelay = (Math.random() * 0.6).toFixed(2) + "s";
+      const top = r.bottom - s * 0.8 - Math.random() * r.height * 0.45;
+      f.style.top = top.toFixed(1) + "px";
       document.body.appendChild(f);
-      setTimeout(() => f.remove(), 5000);
+      // it climbs a little faster as it goes, drifts with the breeze and sways side to side
+      const rise = -(top + s * 1.6 + 30), dx = wind * (50 + Math.random() * 90), sw = 12 + Math.random() * 14;
+      const spin = wind * (90 + Math.random() * 180), ph = Math.random() * Math.PI * 2, kf = [];
+      for (let j = 0; j <= 16; j++) {
+        const t = j / 16, y = rise * (0.6 * t + 0.4 * t * t), x = dx * Math.pow(t, 1.3) + sw * Math.sin(t * Math.PI * 3 + ph);
+        kf.push({ transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${(spin * t).toFixed(0)}deg) scale(${t < 0.1 ? (0.4 + 6 * t).toFixed(2) : 1})`, opacity: t < 0.1 ? +(t * 10).toFixed(2) : 1 });
+      }
+      f.animate(kf, { duration: 2400 + Math.random() * 900, delay: Math.random() * 1100, easing: "linear", fill: "both" }).onfinish = () => f.remove();
     }
   }
 
