@@ -793,5 +793,15 @@ window.SL_LEVELS = {
  "wobble-rock/one-head/grunt": -18.6,
  "wobble-rock/one-head/boop": -20.1,
  "wobble-rock/one-head/hum": -21.3,
- "wobble-rock/one-head/oof": -17.7
+ "wobble-rock/one-head/oof": -17.7,
+ "wobble-rock/deep-chorus/deep-hup": -27.7,
+ "wobble-rock/deep-chorus/ho-ho": -26.4,
+ "wobble-rock/deep-chorus/hey-ho": -27.7,
+ "wobble-rock/deep-chorus/yeah": -27.3,
+ "wobble-rock/deep-chorus/gentle-giant": -26.5,
+ "wobble-rock/deep-one-head/deep-hup": -28.1,
+ "wobble-rock/deep-one-head/ho-ho": -26.5,
+ "wobble-rock/deep-one-head/hey-ho": -28.4,
+ "wobble-rock/deep-one-head/yeah": -27.8,
+ "wobble-rock/deep-one-head/gentle-giant": -25.8
 };
