@@ -184,6 +184,21 @@ if (C === "little-lagoons") {
   }
 }
 
+// batch 5: games with their own friend; boards cropped inside their frames (Big Top Meadow without its outside clue tickets)
+const B5 = {
+  "yarn-paws":      ["#fbe3ef", 122, 26, 330, "yarn-paws", 6, 300, 150],
+  "sock-drawer":    ["#f1e6f8", 124, 26, 330, "sock-drawer", 6, 300, 144],
+  "parcel-post":    ["#dcebfb", 124, 28, 328, "parcel-post", 8, 290, 138],
+  "snowfall-stars": ["#e6f0fa", 124, 28, 330, "snowfall-stars", 6, 304, 142],
+  "big-top-meadow": ["#ffe6e0", 126, 28, 326, "big-top-meadow", 6, 244, 148],
+};
+if (B5[C]) {
+  const [w, bx, by, bw, f, fx, fy, fw] = B5[C];
+  wall(w);
+  board(C, bx + (+(Q.get("bx") || 0)), by, bw, 2);
+  if (FRIENDS) friend(f, fx, fy, fw);
+}
+
 if (C === "fours-company") {
   wall("#e6d8f6");
   board("fours-company", 38, 104, 416, 2);
@@ -219,13 +234,8 @@ if (C === "picross") {
   document.body.style.backgroundImage = "linear-gradient(#dcc3a2 1.5px, transparent 1.5px), linear-gradient(90deg, #dcc3a2 1.5px, transparent 1.5px), linear-gradient(#e6d3b9 1px, transparent 1px), linear-gradient(90deg, #e6d3b9 1px, transparent 1px)";
   document.body.style.backgroundSize = "90px 90px, 90px 90px, 18px 18px, 18px 18px";
   add(`<img class="board" src="boards/picross.png" style="left:110px;top:22px;width:330px;transform:rotate(2deg);background:#fffaf3;box-shadow:0 5px 0 #e3cdb4;border-width:2.5px">`);
-  // Ember the Fuzzball, flat pixel art with no outline (as in the game), big over the board's corner
-  const rows = ["Y........Y", ".YR.RR.RY.", ".RRRRRRRR.", "RRWWRRWWRR", "RRWKRRWKRR", "RPRRRRRRPR", "RRMRRRRMRR", "RRRMMMMRRR", ".RRRRRRRR.", ".RR....RR."];
-  const pal = { Y: "#ffd166", R: "#e63946", W: "#ffffff", K: "#2b2d42", P: "#ff8fab", M: "#7a1020" };
-  const px = Number(Q.get("px") || 19), ex = Number(Q.get("ex") || 20), ey = Number(Q.get("ey") || 252);
-  let g = `<ellipse cx="${ex + 5 * px}" cy="${ey + 10 * px + 8}" rx="${4.2 * px}" ry="${0.55 * px}" fill="#dcc3a2"/>`;
-  rows.forEach((row, r) => [...row].forEach((ch, c) => { if (pal[ch]) g += `<rect x="${ex + c * px}" y="${ey + r * px}" width="${px + 0.5}" height="${px + 0.5}" fill="${pal[ch]}"/>`; }));
-  svg(`<g shape-rendering="crispEdges">${g}</g>`);
+  // the friend: the Four's Company cat body recoloured in Yarn Paws' tuxedo palette (fur #8a8592, white blaze and muzzle), at its true size
+  if (FRIENDS) add(`<img class="fr" src="boards/picross-cat.png" style="left:6px;top:300px;width:150px">`);
 }
 if (C === "balance") {
   // Wobble Rock: drawn with the game's own art (sea, island, stone heads, blocks), a stacked tower of mixed pieces
