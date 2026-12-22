@@ -115,18 +115,30 @@
     // a cloud at each foot of the rainbow: a horse sliding off one end goes behind it and comes out of the other
     const gClouds = el("g", { class: "clouds" }, svg);
     const footX = (outer + inner) / 2, cw = (outer - inner) / 2 + 6;
-    for (const sx of [-1, 1]) {
-      // one smooth outline (no stacked circles): a flat base and three soft bumps, stretched out to the board's side
-      // the outer bump rises over the foot of the awning, so the rainbow sits nestled in the cloud
-      const x0 = footX - cw * 0.98, x1 = side + 2, x = (x0 + x1) / 2, w = (x1 - x0) / 2;
-      const base = G * 0.3 + 0.38 * cw, h = cw * 0.82;
-      const pt = (u, v) => `${(x + u * w).toFixed(1)} ${(base + v * h).toFixed(1)}`;
-      // the inner bumps stay low so the bottom horses' feet stay clear
-      const d = `M${pt(-1, 0)}A${(w * .26).toFixed(1)} ${(h * .36).toFixed(1)} 0 0 1 ${pt(-.5, -.42)}` +
-        `A${(w * .3).toFixed(1)} ${(h * .42).toFixed(1)} 0 0 1 ${pt(.08, -.56)}` +
-        `A${(w * .3).toFixed(1)} ${(h * .48).toFixed(1)} 0 0 1 ${pt(.66, -.74)}` +
-        `A${(w * .3).toFixed(1)} ${(h * .55).toFixed(1)} 0 0 1 ${pt(1.1, -.1)}L${pt(1.1, 0)}Z`;
-      el("path", { d, fill: "#fffdf8", stroke: O, "stroke-width": 2.4, "stroke-linejoin": "round", transform: sx < 0 ? "scale(-1 1)" : "" }, gClouds);
+    // one smooth outline per foot (no stacked circles), drawn for the right foot and mirrored for the left. The
+    // dips sit under the bottom horses and the bumps rise in the gaps between them, so every horse stays in view;
+    // the outermost bump rises over the awning's foot, so the rainbow sits nestled in the cloud.
+    {
+      const th = step / 2, cs = Math.cos(th), sn = Math.sin(th), base = G * 0.3 + 0.38 * cw;
+      const hx = (rad) => rad * cs, hy = (rad) => -rad * sn;          // a bottom horse's pole point
+      const pts = [];                                                  // [x, y, peak y of the bump that ends here]
+      const valley = (rad) => Math.min(base - G * 0.3, hy(rad) + G * 0.74);
+      pts.push([hx(inner) - G * 0.3, base]);
+      for (let u = R - 1; u >= 0; u--) {                               // inside band out to the outside band
+        const rad = radOf(u), edge = rad - G / 2;
+        pts.push([hx(rad), valley(rad), null]);
+      }
+      pts.push([hx(outer + AW / 2 + 6), Math.min(base - G * 0.3, -G * 0.05), null]);
+      pts.push([side + 2, base - G * 0.2, -G * 0.28]);
+      let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+      for (let i = 1; i < pts.length; i++) {   // each bump a round cubic whose top reaches its peak
+        const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+        const py = pts[i][2] != null ? pts[i][2] : Math.min(y0, y1) - G * 0.13;   // small bumps, just under the horses
+        const c = (py - (y0 + y1) / 8) / 0.75, k = (x1 - x0) * 0.08;
+        d += `C${(x0 - k).toFixed(1)} ${c.toFixed(1)} ${(x1 + k).toFixed(1)} ${c.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+      }
+      d += `L${(side + 2).toFixed(1)} ${base.toFixed(1)}Z`;
+      for (const sx of [-1, 1]) el("path", { d, fill: "#fffdf8", stroke: O, "stroke-width": 2.4, "stroke-linejoin": "round", transform: sx < 0 ? "scale(-1 1)" : "" }, gClouds);
     }
     // the awning's bulbs, the hint arrow and the win flash sit on top of everything
     const gTopBulbs = el("g", { class: "bulbs" }, svg), awnBulbs = [];
