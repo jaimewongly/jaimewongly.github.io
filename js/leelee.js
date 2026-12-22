@@ -4,7 +4,7 @@
 window.LEELEE = (function () {
   "use strict";
   const O = "#7a4e32", SW = 5;
-  const FUR = "#fffdf8", DARK = "#5e5359", BELLY = "#fff1df", MUZ = "#fff6ea";
+  const FUR = "#fffdf8", DARK = "#5e5359", BELLY = "#fbe7cf", MUZ = "#fff6ea";
   const HEAD = "M100,52 C146,52 172,74 172,112 C172,150 142,168 100,168 C58,168 28,150 28,112 C28,74 54,52 100,52 Z";
   const ARM_R = "M116,159 C134,157 150,167 160,181 C166,190 172,196 170,204 C168,212 158,214 154,208 C150,203 146,196 140,190 Z";
   const ARM_L = "M84,159 C66,157 50,167 40,181 C34,190 28,196 30,204 C32,212 42,214 46,208 C50,203 54,196 60,190 Z";
@@ -15,11 +15,11 @@ window.LEELEE = (function () {
   // the dark ears (the builder fills ears with the fur colour, so they're painted dark outside the head)
   const earsDark = `<defs><clipPath id="llx"><path d="M-60,-60 H260 V320 H-60 Z ${HEAD}" clip-rule="evenodd"/></clipPath></defs>` +
     `<g clip-path="url(#llx)" fill="${DARK}"><path d="${EAR}"/><path d="${mir(EAR)}"/></g>`;
-  // eye patches: soft drops that tilt down and out
-  const patch = () => `<ellipse cx="77" cy="114" rx="18" ry="21" fill="${DARK}" transform="rotate(24 77 114)"/><ellipse cx="123" cy="114" rx="18" ry="21" fill="${DARK}" transform="rotate(-24 123 114)"/>`;
-  // plush touches: a stitched seam over the crown and a stitched belly patch
-  const SEAM = `<path d="M100,52 Q102,66 100,80" fill="none" stroke="#d9cbbf" stroke-width="2.4" stroke-dasharray="4 4" stroke-linecap="round"/>`;
-  const bellyStitch = `<ellipse cx="100" cy="206" rx="19" ry="18" fill="none" stroke="#e3cdb2" stroke-width="2.2" stroke-dasharray="3.5 3.5" stroke-linecap="round"/>`;
+  // eye patches: big, tall soft drops that tilt down and out (Jaime picked these over brows, 2026-12-21)
+  const patch = () => `<ellipse cx="77" cy="111" rx="20" ry="25.5" fill="${DARK}" transform="rotate(22 77 111)"/><ellipse cx="123" cy="111" rx="20" ry="25.5" fill="${DARK}" transform="rotate(-22 123 111)"/>`;
+  const BODY = "M70,158 C60,182 56,206 60,222 C63,236 90,238 96,230 L104,230 C110,238 137,236 140,222 C144,206 140,182 130,158 Z";
+  const FEET = "M50,222 C58,214 92,214 100,226 L100,250 L50,250 Z M150,222 C142,214 108,214 100,226 L100,250 L150,250 Z";
+  // plush touches: pink paw pads
   const pads = `<ellipse cx="78" cy="228" rx="7" ry="4.5" fill="#f2b8b8"/><ellipse cx="122" cy="228" rx="7" ry="4.5" fill="#f2b8b8"/>`;
   const face = (o) => {
     const eye = (x) => `<ellipse cx="${x}" cy="112" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${x}" cy="112" rx="5.33" ry="10.4" fill="${O}"/><circle cx="${x + 1.82}" cy="107.3" r="1.71" fill="#fff"/>`;
@@ -32,9 +32,13 @@ window.LEELEE = (function () {
   // dark arms and the shoulder band, then the belly on top again
   const marks = (up, belly = true) => {
     const tf = up ? ` transform="rotate(80 64 182)"` : "";
-    return `<path d="M40,150 H160 V172 Q100,184 40,172 Z" fill="${DARK}"/><path d="${ARM_R}" fill="${DARK}"/><path d="${ARM_L}" fill="${DARK}"${tf}/>` +
-      (up ? `<circle cx="76" cy="168" r="12" fill="${DARK}"/>` : "") +
-      (belly ? `<ellipse cx="100" cy="206" rx="24" ry="23" fill="${BELLY}"/>` + bellyStitch : "") + pads;
+    const band = `<path d="M40,150 H160 V172 Q100,184 40,172 Z" fill="${DARK}"/>`;
+    // raised: the arm tucks behind her body (body redrawn on top with its own outline), so no black spills onto her front
+    return band + `<path d="${ARM_R}" fill="${DARK}"/><path d="${ARM_L}" fill="${DARK}"${tf}/>` +
+      (up ? `<path d="${BODY}" fill="${FUR}" stroke="${O}" stroke-width="5" stroke-linejoin="round"/><path d="${FEET}" fill="${DARK}"/>` +
+        `<clipPath id="llb"><path d="${BODY}"/></clipPath><g clip-path="url(#llb)">${band}<path d="${ARM_R}" fill="${DARK}"/></g>` : "") +
+      (belly ? `<ellipse cx="100" cy="199" rx="23" ry="21" fill="${BELLY}"/>` : "") + pads +
+""
   };
 
   // chopsticks in her right paw, holding one piece of dim sum (from js/dimsum.js)
