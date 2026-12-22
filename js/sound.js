@@ -175,6 +175,24 @@ window.SND = (() => {
     tap() { lab(LAB_LEVEL.tap, (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: "triangle", lp: 3200, attack: 0.002 })); },
     // a hint: a soft celesta note
     hint() { lab(LAB_LEVEL.hint, (v) => v.bell({ f: LN.E6, vol: 0.12, parts: LINST.celesta, len: 0.6, wet: 0.35 })); },
+    // the win show's carousel waltz: an original little tune in 3/4 on the music box, oom-pah-pah underneath,
+    // four bars (C, G, F, G) and a bright C chord on beat 12, when the board flashes. One beat = BEAT seconds.
+    BEAT: 0.2,
+    waltz(t = 0) {
+      const B = 0.2;
+      const tune = [["G5", 0], ["C6", 2], ["E6", 3], ["D6", 4], ["C6", 5], ["A5", 6], ["C6", 8], ["B5", 9], ["D6", 10], ["G6", 11]];
+      const bass = [["C4", 0], ["G3", 3], ["F3", 6], ["G3", 9]];
+      const pah = [["E5", "G5"], ["F5", "B5"], ["F5", "A5"], ["F5", "B5"]];
+      lab(LAB_LEVEL.win, (v) => {
+        for (const [n, at] of tune) v.bell({ at: at * B, f: LN[n], vol: 0.085, parts: LINST.musicBox, wet: 0.3 });
+        bass.forEach(([n, at], bar) => {
+          v.tone({ at: at * B, f: LN[n], dur: B * 0.9, vol: 0.07, type: "triangle", attack: 0.004 });
+          for (const k of [1, 2]) for (const m of pah[bar]) v.bell({ at: (at + k) * B, f: LN[m], vol: 0.03, parts: LINST.glock, wet: 0.2 });
+        });
+        for (const n of ["C6", "E6", "G6", "C7"]) v.bell({ at: 12 * B, f: LN[n], vol: 0.07, parts: LINST.musicBox, wet: 0.4 });
+        v.tone({ at: 12 * B, f: LN.C3, dur: 0.9, vol: 0.08, type: "triangle", attack: 0.005 });
+      }, t);
+    },
     // the win: "Music-Box Sky" from the Sound Lab, the house music-box melody
     win(t = 0) {
       lab(LAB_LEVEL.win, (v) => [[LN.E6, 0], [LN.D6, 0.15], [LN.C6, 0.3], [LN.G5, 0.45], [LN.C6, 0.65], [LN.E6, 0.8], [LN.G6, 1.0]]

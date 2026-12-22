@@ -88,6 +88,20 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes march { to { stroke-dashoffset: -16; } }
 .pick, .clouds { pointer-events: none; }
 
+/* marquee bulbs (flat): off = cream, on = gold with a soft halo; "pop" bursts a ring once */
+.bulbs { pointer-events: none; }
+.bulb .b { fill: #fff3d6; stroke: var(--outline); transition: fill .12s; }
+.bulb .halo { fill: #fff1a6; opacity: 0; transition: opacity .12s; }
+.bulb .ring { fill: none; stroke: #fffbe6; stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.bulb.on .b { fill: #ffd23f; }
+.bulb.on .halo { opacity: .6; }
+.bulb.pop .ring { animation: bulbring .55s ease-out var(--d, 0s) both; }
+@keyframes bulbring { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(3.2); } }
+.flash { fill: #fff6c4; opacity: 0; pointer-events: none; }
+.flash.go { animation: boardflash .7s ease-out both; }
+@keyframes boardflash { 0% { opacity: .7; } 100% { opacity: 0; } }
+.board.showing svg { cursor: pointer; }
+
 /* ---------- arrow buttons (for a tapped horse) ---------- */
 .mvrow { display: flex; justify-content: center; gap: 12px; margin: 6px 0 8px; }
 .mvpair { display: flex; align-items: center; gap: 4px; padding: 3px 4px 3px 12px; border-radius: 999px; background: #fff;

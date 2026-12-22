@@ -84,6 +84,24 @@
     }
     el("circle", { cx: 0, cy: -A2 - 7, r: 7, fill: "#ffd45e", stroke: O, "stroke-width": 2 }, gRims);
 
+    // marquee bulbs: along each band's outer rim (they light when the band is finished) and on the awning's
+    // scallop points (they light in the win show). Flat: a soft halo ring, the bulb, and a ring that bursts once.
+    const gBulbs = el("g", { class: "bulbs" }, svg);
+    function bulb(x, y, r, parent) {
+      const g = el("g", { class: "bulb" }, parent);
+      el("circle", { cx: x, cy: y, r: r * 2, class: "halo" }, g);
+      el("circle", { cx: x, cy: y, r, class: "ring" }, g);
+      el("circle", { cx: x, cy: y, r, class: "b", "stroke-width": 1.4 }, g);
+      return g;
+    }
+    const bandBulbs = [];
+    for (let r = 0; r < R; r++) {
+      const list = [];
+      for (const rad of r === R - 1 ? [radOf(r) + G / 2, inner] : [radOf(r) + G / 2])
+        for (let k = 1; k < 2 * C; k++) { const a = Math.PI + k * step / 2; list.push(bulb(rad * Math.cos(a), rad * Math.sin(a), k % 2 ? 3.6 : 4.4, gBulbs)); }
+      bandBulbs.push(list);
+    }
+
     // horses
     const gHorses = el("g", { class: "horses" }, svg);
     const hs = (G * 1.0) / 62;
@@ -93,7 +111,7 @@
       horseAt = [...state].map((ch) => {
         const g = el("g", { class: "horse" }, gHorses);
         const b = el("g", { class: "hb", transform: `scale(${hs.toFixed(4)})` }, g);
-        b.innerHTML = TH.horse(+ch, { w: 2.6 });
+        b.innerHTML = TH.horse(+ch, { w: 2.3 });
         return { c: +ch, g, b };
       });
     }
@@ -107,8 +125,19 @@
       for (const [cx, cy, r] of puffs) el("circle", { cx, cy, r: r + 2.4, fill: O }, gClouds);
       for (const [cx, cy, r] of puffs) el("circle", { cx, cy, r, fill: "#fffdf8" }, gClouds);
     }
-    // the hint arrow sits on top of everything
+    // the awning's bulbs, the hint arrow and the win flash sit on top of everything
+    const gTopBulbs = el("g", { class: "bulbs" }, svg), awnBulbs = [];
+    // two rows: the scallop points underneath, and along the top edge between them (lit in turn, round the arch)
+    for (let k = 1; k < 2 * n; k++) {
+      const a = Math.PI + k * Math.PI / n / 2, rad = k % 2 ? A2 : A1;
+      awnBulbs.push(bulb(rad * Math.cos(a), rad * Math.sin(a), 5, gTopBulbs));
+    }
     const gHint = el("g", { class: "hint-arrow" }, svg);
+    const flashEl = el("rect", { x: vb.x, y: vb.y, width: vb.w, height: vb.h, class: "flash" }, svg);
+    const lightBulb = (g, on, pop) => {
+      g.classList.toggle("on", !!on);
+      if (on && pop) { g.classList.remove("pop"); void g.getBBox(); g.classList.add("pop"); }
+    };
 
     let state = startState;
     placeHorses(state);
@@ -126,6 +155,10 @@
           bob = reduced() ? 0 : -G * 0.12 * sn * sn * (p.c % 2 ? 1 : -0.6);   // up and down on their poles, alternately
         }
         if (live && live.kind === "ray" && live.c === p.c && live.g) { u = wrap(p.r - live.g, R); op = fade(u, R); }
+        if (live && live.kind === "spin") {   // the win: every band goes round like a carousel, horses bobbing
+          const f = live.f[p.r]; t = wrap(p.c + f, C); op = fade(t, C);
+          bob = reduced() ? 0 : -G * 0.1 * Math.sin(live.ph * 2 * Math.PI + p.c * 1.7 + p.r);
+        }
         const a = ang(t), rad = radOf(u);
         h.g.setAttribute("transform", `translate(${(rad * Math.cos(a)).toFixed(2)} ${(rad * Math.sin(a) + bob).toFixed(2)})`);
         h.g.style.opacity = op < 1 ? Math.max(0, op).toFixed(2) : "";
@@ -140,13 +173,14 @@
       state = E.spin(sh, state, ring, dir);
       live = null; render();
     }
-    function reset(st) { state = st; live = null; placeHorses(st); render(); }
+    function reset(st) { state = st; live = null; placeHorses(st); render(); awnBulbs.forEach((g) => lightBulb(g, false)); }
     // which bands are finished (their floor brightens)
     function refresh() {
       const done = [];
       for (let r = 0; r < R; r++) {
         const ok = sh.rings[r].ids.every((id) => state[id] === sh.target[id]);
         bandEls[r].setAttribute("stroke", ok ? TH.COLOURS[sh.bands[r]].pole : TH.COLOURS[sh.bands[r]].deck);
+        bandBulbs[r].forEach((g, i) => { const was = g.classList.contains("on"); lightBulb(g, ok, ok && !was); if (ok && !was) g.style.setProperty("--d", `${i * 0.04}s`); });
         done.push(ok);
       }
       return done;
@@ -194,6 +228,8 @@
       get state() { return state; },
       get horseAt() { return horseAt; },
       setLive, commit, reset, render, refresh, showPick, showArrow, locate,
+      awnBulbs, allBulbs: () => [...awnBulbs, ...bandBulbs.flat()], lightBulb,
+      flash() { flashEl.classList.remove("go"); void flashEl.getBBox(); flashEl.classList.add("go"); },
       bandRing: (r) => r, rayRing: (c) => R + c,
     };
   }
@@ -223,9 +259,11 @@
       S.games[gameKey()] = g; save();
     }
     G0 = g;
+    stopShow();
     B = makeBoard(svg, G0.shape, G0.start);
     for (const [r, st] of G0.hist) for (let i = 0; i < Math.abs(st); i++) B.commit(r, Math.sign(st));
     lastDone = B.refresh();
+    if (G0.done) B.allBulbs().forEach((g) => B.lightBulb(g, true));
     hintShown = false;
     pick(null);
     fit();
@@ -440,7 +478,7 @@
     if (busy || !G0.hist.length) return;
     G0.hist = []; G0.spins = 0; G0.done = false;
     SND.tick();
-    B.reset(G0.start); lastDone = B.refresh(); clearHint(); hideRibbon(); pick(null);
+    stopShow(); B.reset(G0.start); lastDone = B.refresh(); clearHint(); hideRibbon(); pick(null);
     $("board").classList.remove("won");
     save(); updateStatus(); tip();
   }
@@ -525,15 +563,57 @@
     else { const e = S.endless[S.diff] || (S.endless[S.diff] = { solved: 0, three: 0 }); e.solved++; if (st === 3) e.three++; }
     $("board").classList.add("won");
     say("A rainbow of horses! Tap <b>Next</b> for another.");
-    SND.win(0.25);
-    // the horses hop in a wave, left to right
-    B.horseAt.forEach((h, id) => { h.g.style.setProperty("--d", `${(id % B.C) * 0.08 + Math.floor(id / B.C) * 0.04}s`); h.g.classList.add("cheer"); });
-    setTimeout(() => B.horseAt.forEach((h) => h.g.classList.remove("cheer")), 1900);
+    show();
     $("r-stars").innerHTML = [1, 2, 3].map((i) => `<i data-hi="${i <= st ? "star" : "star-empty"}"></i>`).join("");
     $("r-sub").innerHTML = `${G0.spins} swipe${G0.spins === 1 ? "" : "s"}` + (G0.spins <= G0.par ? " · the fewest possible!" : ` · it can be done in ${G0.par}`);
     $("next-btn").textContent = S.mode === "levels" && S.level === LEVELS.length - 1 ? "Play Endless" : "Next puzzle";
-    setTimeout(showRibbon, reduced() ? 200 : 950);
   }
+  // The win show, like the circuit game's power-on: the awning's bulbs light one by one round the arch, then the
+  // whole carousel turns to a little waltz with the bulbs chasing on every beat, then everything flashes on the
+  // final chord, the horses hop, and the card comes. A tap on the board skips to the card.
+  let showTimers = [], showRaf = 0;
+  const later = (ms, f) => showTimers.push(setTimeout(f, ms));
+  function stopShow() {
+    showTimers.forEach(clearTimeout); showTimers = [];
+    cancelAnimationFrame(showRaf); showRaf = 0;
+    $("board").classList.remove("showing");
+  }
+  function show() {
+    stopShow();
+    const b = B, all = b.allBulbs(), awn = b.awnBulbs;
+    if (reduced()) { all.forEach((g) => b.lightBulb(g, true)); SND.win(0.2); later(700, showRibbon); return; }
+    $("board").classList.add("showing");
+    SND.win(0.1);
+    const WAVE = 1200, step = WAVE / awn.length;
+    awn.forEach((g, i) => later(150 + i * step, () => b.lightBulb(g, true, true)));
+    const T0 = 150 + WAVE + 150, BEAT = SND.BEAT * 1000, SPIN = 12 * BEAT;
+    later(T0, () => {
+      SND.waltz();
+      // the carousel turns: every band goes all the way round (so it ends where it started), alternate ways
+      const t0 = performance.now(), dirs = Array.from({ length: b.R }, (_, r) => (r % 2 ? -1 : 1));
+      const frame = (now) => {
+        const t = Math.min(1, (now - t0) / SPIN), e = t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t);
+        b.setLive({ kind: "spin", f: dirs.map((d) => d * b.C * e), ph: (now - t0) / (BEAT * 3) });
+        if (t < 1) showRaf = requestAnimationFrame(frame); else b.setLive(null);
+      };
+      showRaf = requestAnimationFrame(frame);
+    });
+    // the bulbs chase on every beat: odd and even swap
+    for (let k = 0; k < 12; k++) later(T0 + k * BEAT, () => all.forEach((g, i) => b.lightBulb(g, (i + k) % 2 === 0)));
+    // the final chord: all on, one bright flash, the horses hop in a wave
+    later(T0 + SPIN, () => {
+      all.forEach((g) => b.lightBulb(g, true, true));
+      b.flash();
+      b.horseAt.forEach((h, id) => { h.g.style.setProperty("--d", `${(id % b.C) * 0.07 + Math.floor(id / b.C) * 0.05}s`); h.g.classList.add("cheer"); });
+    });
+    later(T0 + SPIN + 1700, () => { b.horseAt.forEach((h) => h.g.classList.remove("cheer")); $("board").classList.remove("showing"); });
+    later(T0 + SPIN + 900, showRibbon);
+  }
+  // a tap during the show skips to the end
+  $("board").addEventListener("pointerdown", () => {
+    if (!$("board").classList.contains("showing") || !B) return;
+    stopShow(); B.setLive(null); B.allBulbs().forEach((g) => B.lightBulb(g, true)); showRibbon();
+  });
   function showRibbon() {
     const r = $("board").getBoundingClientRect(), rb = $("ribbon");
     rb.style.setProperty("--rx", `${r.left + r.width / 2}px`);
