@@ -199,13 +199,40 @@ if (B5[C]) {
   if (FRIENDS) f === "luigi" ? add(`<img class="fr" src="boards/picross-cat.png" style="left:${fx}px;top:${fy}px;width:${fw}px">`) : friend(f, fx, fy, fw);
 }
 
+const B6 = {   // the approved friends sheet (Jaime, 2026-12-21): [wall, board x, y, w, friend x, y, w]; friends exported from newfriends.html at its scale x1.06
+  "fish-tanks": ["#d8eff8", 128, 24, 330, 4, 302, 137],
+  "double-bubble": ["#d8eff8", 130, 24, 328, 4, 276, 152],
+  "noon-and-moon": ["#fff1ca", 128, 24, 330, 4, 276, 144],
+  "little-constellations": ["#e6e4f8", 128, 24, 330, 4, 293, 159],
+  "patchwork-sums": ["#ffeaef", 128, 24, 330, 4, 265, 180],
+  "sunny-stacks": ["#e2f3e8", 129, 24, 329, 4, 292, 153],
+  "lantern-festival": ["#ffe4db", 128, 24, 330, 4, 291, 155],
+  "spider-solitaire": ["#e8f2e3", 128, 40, 330, 4, 252, 152],
+  "tile-garden": ["#e9f5df", 171, 24, 287, 4, 279, 187],
+  "sparkle-swap": ["#ebedfa", 128, 24, 330, 4, 252, 183],
+  "cake-stacks": ["#ffe9df", 128, 24, 330, 4, 275, 151],
+  "masyu": ["#e0eefa", 128, 24, 330, 4, 299, 137],
+  "crossroads": ["#dff2d4", 128, 24, 330, 4, 265, 151],
+  "toy-box": ["#cdd8c7", 146, 24, 312, 4, 293, 134],
+  "galaxies": ["#eee8f8", 128, 24, 330, 4, 300, 139],
+  "cookie-box": ["#fce8ed", 128, 50, 330, 4, 271, 179],
+  "circuit-trace": ["#e0efe4", 200, 24, 258, 4, 278, 160],
+  "hamster-tubes": ["#faefd7", 128, 24, 330, 4, 307, 135],
+};
+if (B6[C]) {
+  const [w, bx, by, bw, fx, fy, fw] = B6[C];
+  wall(w);
+  board(C, bx + (+(Q.get("bx") || 0)), by, bw, 2);
+  if (FRIENDS) C === "tile-garden" ? friend("tile-garden", fx, fy, fw) : add(`<img class="fr" src="boards/fr-${C}.png" style="left:${fx}px;top:${fy}px;width:${fw}px">`);
+}
+
 if (C === "fours-company") {
   wall("#e6d8f6");
   board("fours-company", 38, 104, 416, 2);
   if (FRIENDS) friend("yarn-paws", 6, 300, 150);
 }
 
-if (C === "toy-box") {
+if (C === "toy-box-v1") {
   await load(CODE + "toy-box/js/art.js");
   wall("#f3e2c4");   // a light sand card, so the dark board and its outline read
   board("toy-box", 126, 30, 320, 2);
@@ -214,7 +241,7 @@ if (C === "toy-box") {
   art(ART.ornament(), 12, 318, 120, 120, "transform:rotate(-6deg)");
 }
 
-if (C === "masyu") {
+if (C === "masyu-v1") {
   await load(CODE + "masyu/js/art.js");
   wall("#e6dcf5");
   board("masyu", 104, 26, 328, 2);
@@ -259,13 +286,15 @@ if (C === "balance") {
   });
   try { ART.drawScene(ctx, wx0, wx1, 900, WATER, 0, true); } catch (err) { document.title = "front: " + err.message; }
   ctx.restore();
+  // Pip with his stone stack (the approved friends sheet), lower left
+  if (FRIENDS) add(`<img class="fr" src="boards/fr-balance.png" style="left:4px;top:261px;width:128px;z-index:2">`);
   // the smiling sun, top right
   svg(`<g transform="translate(404 66)">${Array.from({ length: 8 }, (_, i) => `<rect x="-5" y="-46" width="10" height="16" rx="5" fill="#ffd36a" transform="rotate(${i * 45})"/>`).join("")}
     <circle r="27" fill="#ffe08a" ${S}/><circle cx="-9" cy="-3" r="2.6" fill="${O}"/><circle cx="9" cy="-3" r="2.6" fill="${O}"/><path d="M-7 7 q7 6 14 0" fill="none" ${S}/>
     <ellipse cx="-16" cy="6" rx="4.5" ry="3" fill="#ffc6a0"/><ellipse cx="16" cy="6" rx="4.5" ry="3" fill="#ffc6a0"/></g>`);
 }
 
-if (C === "sunny-stacks") {
+if (C === "sunny-stacks-v1") {
   await load(CODE + "word-grid/js/sunny.js");
   wall("#cfe9c6");
   board("sunny-stacks", 120, 18, 340, 2);
