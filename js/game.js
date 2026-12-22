@@ -407,6 +407,8 @@
     $("board").innerHTML = A.board(regionsGrid(), cellsFor(info, cur.st, true), { cell: 56, colorOf: (r) => cur.colors[r] }).svg;
     say("All paired up! You're a laundry legend.", "happy");
     AU.play("win");
+    // reduced motion: the card shows at once and every pair is already on the line
+    const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     setTimeout(() => {
       $("winTitle").textContent = cur.kind === "daily" ? "Daily sock sorted!" : "All paired up!";
       const bits = [fmt(t)];
@@ -429,14 +431,16 @@
       list.forEach((g, k) => {
         const pr = lookOf(g), r = Math.floor(k / per), inRow = r < rows - 1 ? per : n - per * (rows - 1);
         const x = (w / sc) * ((k - r * per) + 0.5) / inRow;
-        setTimeout(() => {
+        const hang = () => {
           const gEl = document.createElementNS("http://www.w3.org/2000/svg", "g");
-          gEl.setAttribute("class", "hang");
+          if (!calm) gEl.setAttribute("class", "hang");
           gEl.innerHTML = `<g ${rowG(r)}>${A.clothesline(w / sc, [{ x: x - 15, pair: pr }, { x: x + 15, pair: pr, flip: true }]).replace(/^<path[^>]*\/>/, "")}</g>`;
-          line.appendChild(gEl); AU.play("clip", { step: k });
-        }, 500 + Math.min(k, 12) * 230 + Math.max(0, k - 12) * 90);
+          line.appendChild(gEl);
+          if (!calm || k === 0) AU.play("clip", { step: k });
+        };
+        if (calm) hang(); else setTimeout(hang, 500 + Math.min(k, 12) * 230 + Math.max(0, k - 12) * 90);
       });
-    }, 650);
+    }, calm ? 0 : 650);
   }
   $("winMenu").onclick = () => { hideWin(); goMenu(); };
   const hideWin = () => { $("winOv").hidden = true; $("winOv").classList.remove("admiring"); $("playLine").style.visibility = ""; $("play").classList.remove("won"); };
