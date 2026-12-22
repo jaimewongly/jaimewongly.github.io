@@ -455,16 +455,7 @@ body:not(.board-plain) .cages path { filter: drop-shadow(0 0 1.5px #fff); }
   box-shadow: 0 4px 0 #d8b35e, 0 4px 0 2px var(--ink);
 }
 
-/* ---------- the finish: the quilt stitches itself together ---------- */
-.board.stitched .cages path {
-  stroke-dasharray: 5 4;
-  animation: sew 1s ease-out var(--d) both;
-}
-@keyframes sew {
-  0% { stroke-dashoffset: 72; stroke: var(--lacquer); stroke-width: 4; }
-  70% { stroke: var(--lacquer); }
-  100% { stroke-dashoffset: 0; }
-}
+/* ---------- the finish: the patches puff and the tags flip (the stitches stay as they are: Jaime) ---------- */
 .board.stitched .patch {
   transform-box: fill-box; transform-origin: center;
   animation: puff 0.7s ease-out var(--d) both;
@@ -479,7 +470,7 @@ body:not(.board-plain) .cages path { filter: drop-shadow(0 0 1.5px #fff); }
 .board-wrap:has(.board.stitched) { animation: hug 0.6s ease-in-out 1.45s both; }
 @keyframes hug { 35% { transform: scale(1.025) rotate(-0.6deg); } 70% { transform: scale(0.995) rotate(0.4deg); } }
 /* a tap skipped the show: everything jumps to its finished look */
-.board.skipped .cages path, .board.skipped .patch, .board.skipped .sum, .board-wrap:has(.board.skipped) { animation: none !important; }
+.board.skipped .patch, .board.skipped .sum, .board-wrap:has(.board.skipped) { animation: none !important; }
 
 /* the spool's happy dance on the win card */
 .win-emoji { animation: none; height: 104px; display: flex; justify-content: center; }
@@ -503,7 +494,7 @@ body:not(.board-plain) .cages path { filter: drop-shadow(0 0 1.5px #fff); }
   .board.has-art .cell { font-size: calc(var(--size) / 9 * 0.5); padding-top: 10%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .board.stitched .cages path, .board.stitched .patch, .board.stitched .sum, .board-wrap, .win-emoji svg, .mascot svg { animation: none !important; }
+  .board.stitched .patch, .board.stitched .sum, .board-wrap, .win-emoji svg, .mascot svg { animation: none !important; }
 }
 /* the win burst falls behind the win card so the message stays readable */
 #winOverlay { z-index: 31; background: rgba(74, 53, 64, 0.28); }

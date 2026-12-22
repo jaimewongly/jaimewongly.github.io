@@ -447,7 +447,7 @@
     store.del("save-" + sk());
     sel = null;
     render();
-    // the finish: the quilt stitches itself together, then stars and confetti burst out of the patches
+    // the finish: the patches puff and the tags flip (no effect on the stitches), then stars and confetti burst out of the patches
     // together and rain down past the bottom of the screen; the card opens as the burst peaks
     // (a tap or key skips straight to the card)
     const board = $("board");
