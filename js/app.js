@@ -93,7 +93,7 @@
     showLoading(false);
     buildBoard(); refresh(true); updateBars();
     $("board-wrap").classList.toggle("won", !!G.done);
-    if (G.done) { sail(false); say(store.mode === "daily" ? "Today's puzzle is done. Come back tomorrow for a new one!" : "Solved! Tap New puzzle for another."); }
+    if (G.done) { rainbow(true); sail(false); say(store.mode === "daily" ? "Today's puzzle is done. Come back tomorrow for a new one!" : "Solved! Tap New puzzle for another."); }
     else if (G.started) { startClock(); defaultHint(); }
     else defaultHint();
     showTime();
@@ -117,7 +117,7 @@
     let grid = `<rect x="0" y="0" width="${W}" height="${W}" fill="${c.board}"/>`;
     for (let k = 1; k < n; k++) grid += `<path d="M${k * S} 0V${W}M0 ${k * S}H${W}" stroke="${c.gridLine}" stroke-width="1.2"/>`;
     for (let i = 0; i < n * n; i++) grid += `<circle cx="${cx(i)}" cy="${cy(i)}" r="2.2" fill="${c.dot}"/>`;
-    board.innerHTML = `<g>${grid}</g><g id="l-halo"></g><g id="l-lines"></g><g id="l-marks"></g><g id="l-beads"></g><g id="l-fx"></g><g id="l-blimp"></g>`;
+    board.innerHTML = `<g>${grid}</g><g id="l-rain"></g><g id="l-halo"></g><g id="l-lines"></g><g id="l-marks"></g><g id="l-beads"></g><g id="l-fx"></g><g id="l-blimp"></g>`;
     sailTok++;   // a new board stops any blimp that was sailing the old one
     disarmSkip(); clearTimeout(cardT);
     layerHalo = $("l-halo"); layerLines = $("l-lines"); layerMarks = $("l-marks"); layerBeads = $("l-beads"); layerFx = $("l-fx");
@@ -376,10 +376,10 @@
     $("win-best").textContent = newBest ? (prevBest ? "A new best time!" : "Your first one at this size!") : `Best: ${fmt(prevBest)}`;
     if (store.mode === "daily") $("win-best").textContent += ` · ${streak()}-day streak`;
     $("win-new").textContent = store.mode === "daily" ? "Play Endless" : "New puzzle";
-    // the card comes up once the blimp has sailed its first lap and the last cloud has settled back;
-    // a tap or key during the lap brings it at once and parks the blimp
+    // the card comes up once the rainbow has drawn, the blimp has sailed its first lap and the last cloud
+    // has settled back; a tap or key during the show brings it at once, rainbow whole and the blimp parked
     const showCard = () => { disarmSkip(); clearTimeout(cardT); if (G && G.done) { SND.win(0.1); $("win").hidden = false; } };
-    if (!reduced()) armSkip(() => { parkBlimp(); showCard(); });
+    if (!reduced()) armSkip(() => { rainbowDone(); parkBlimp(); showCard(); });
     cardT = setTimeout(showCard, reduced() ? 200 : lap + 650);
   }
   let cardT = 0;
@@ -431,7 +431,7 @@
   const headingOf = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
   const turnTo = (from, to) => from + ((((to - from) % 360) + 540) % 360 - 180);   // the short way round
   let sailTok = 0;
-  function sail(firstLap) {
+  function sail(firstLap, wait = 0) {
     const tok = ++sailTok, order = loopOrder(), N = order.length;
     const layer = $("l-blimp");
     if (!layer || N < 4) return 0;
@@ -443,11 +443,13 @@
     if (reduced()) { place(pts[0][0], pts[0][1] - 3, 0, 1); return 0; }
     const fast = Math.min(150, 4000 / N), slow = 520;   // ms per cell
     const lapMs = firstLap ? fast * N : 0;
+    place(pts[0][0], pts[0][1] - 3, 0, 1);   // waiting at the start while the rainbow draws
     const C = 0.4, smooth = (u) => u * u * (3 - 2 * u);   // the corner turn starts 0.4 of a cell before the corner
     let t0 = null, last = 0, face = 1, sx = 1, lastK = -1, hops = 0;
     function frame(ts) {
       if (tok !== sailTok || !G || !G.done || !layer.isConnected) return;
-      if (t0 === null) t0 = last = ts;
+      if (t0 === null) t0 = last = ts + wait;
+      if (ts < t0) { last = ts; requestAnimationFrame(frame); return; }
       const el = ts - t0, dt = Math.min(100, ts - last); last = ts;
       const u = el < lapMs ? el / fast : N * (lapMs ? 1 : 0) + (el - lapMs) / slow;
       const k = Math.floor(u) % N, f = u - Math.floor(u);
@@ -480,9 +482,48 @@
     return lapMs;
   }
 
-  // the blimp's victory lap: each cloud it passes swells gently and settles back
+  // a flat pastel rainbow across the sky behind the loop (under the trail, clouds and blimp): at the win it
+  // draws itself quickly first, then the blimp sets off (Jaime: "rainbow first quickly, then she can fly").
+  // It stays until the board is rebuilt for a new puzzle.
+  const RAIN_MS = 750;
+  const RAIN = ["#ff9f87", "#ffd45e", "#bfe8b4", "#9fd3f0", "#b9b3d6"];
+  let rainTok = 0;
+  function rainbow(still) {
+    const g = $("l-rain"), tok = ++rainTok;
+    if (!g) return 0;
+    const W = G.n * S, bw = W * 0.045, x = W / 2, y = W * 0.98, R = W * 0.47;
+    const arc = (r) => `M${(x - r).toFixed(1)} ${y.toFixed(1)}A${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${(x + r).toFixed(1)} ${y.toFixed(1)}`;
+    // the brown outline is one wide stroke under the bands, a little wider than all five together
+    let h = `<path d="${arc(R - (RAIN.length - 1) * bw / 2)}" fill="none" stroke="${A.colors.outline}" stroke-width="${(bw * RAIN.length + 2.4).toFixed(2)}" pathLength="1"/>`;
+    RAIN.forEach((c, i) => { h += `<path d="${arc(R - i * bw)}" fill="none" stroke="${c}" stroke-width="${(bw + 0.3).toFixed(2)}" pathLength="1"/>`; });
+    g.innerHTML = h;
+    if (still || reduced()) return 0;
+    const paths = [...g.children];
+    const set = (e) => paths.forEach((p) => { p.style.strokeDasharray = "1 1"; p.style.strokeDashoffset = String(1 - e); });
+    set(0);
+    let t0 = null;
+    const tick = (ts) => {
+      if (tok !== rainTok || !g.isConnected) return;
+      if (t0 === null) t0 = ts;
+      const k = Math.min(1, (ts - t0) / RAIN_MS);
+      set(k * k * (3 - 2 * k));
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    return RAIN_MS;
+  }
+  // skipping: the rainbow is shown whole at once
+  function rainbowDone() {
+    rainTok++;
+    const g = $("l-rain");
+    if (g) [...g.children].forEach((p) => { p.style.strokeDasharray = ""; p.style.strokeDashoffset = ""; });
+  }
+
+  // the win: the rainbow draws, then the blimp's victory lap, where each cloud it passes swells gently and settles back.
+  // Returns the time until the lap ends.
   function celebrate() {
-    return sail(true);
+    const wait = rainbow(false);
+    return wait + sail(true, wait);
   }
   // skipping the lap: the blimp stops, parked still at the start of the loop
   function parkBlimp() {
