@@ -367,26 +367,23 @@
       setTimeout(() => SND.crunch(1), 260);
     }
     if (reduced()) return;
-    snackBurst(9 + Math.floor(Math.random() * 4), 1);
-  }
-  // the bowl's burst of seeds and snack bits; `power` 1 is a tap, bigger throws them higher and further
-  function snackBurst(count, power) {
     const [bx, by] = centre(puz.bowl), layer = $("runners");
+    const count = 9 + Math.floor(Math.random() * 4);
     for (let n = 0; n < count; n++) {
-      const [col, wf, hf] = SNACKS[n % SNACKS.length], s = Math.max(4, px * 0.11) * (power > 1 ? 1.5 : 1);
+      const [col, wf, hf] = SNACKS[n % SNACKS.length], s = Math.max(4, px * 0.11);
       const bit = document.createElement("i"); bit.className = "snack";
       bit.style.width = s * wf + "px"; bit.style.height = s * hf * 0.75 + "px"; bit.style.background = col;
       bit.style.left = bx + "px"; bit.style.top = (by - px * 0.12) + "px"; bit.style.zIndex = 700;
       layer.appendChild(bit);
-      const ang = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, sp = px * (0.7 + Math.random() * 0.8) * power;
-      const dx = Math.cos(ang) * sp, up = Math.sin(ang) * sp, land = px * (0.25 + Math.random() * 0.35) * Math.sqrt(power);
+      const ang = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, sp = px * (0.7 + Math.random() * 0.8);
+      const dx = Math.cos(ang) * sp, up = Math.sin(ang) * sp, land = px * (0.25 + Math.random() * 0.35);
       const spin = (Math.random() - 0.5) * 540;
       const a = bit.animate([
         { transform: "translate(-50%, -50%) rotate(0)", opacity: 1 },
         { transform: `translate(calc(-50% + ${dx * .55}px), calc(-50% + ${up}px)) rotate(${spin * .5}deg)`, opacity: 1, offset: .4 },
         { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${land}px)) rotate(${spin}deg)`, opacity: 1, offset: .8 },
         { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${land}px)) rotate(${spin}deg)`, opacity: 0 }],
-        { duration: (900 + Math.random() * 300) * (1 + (power - 1) * 0.3), easing: "cubic-bezier(.2,.7,.4,1)" });
+        { duration: 900 + Math.random() * 300, easing: "cubic-bezier(.2,.7,.4,1)" });
       a.onfinish = () => bit.remove();
     }
   }
@@ -444,7 +441,7 @@
     // nearest hamsters set off first, so they arrive in a tidy trickle
     const spots = seats(total);
     const runs = puz.houses.map(h => ({ h, path: TB.routeHome(n, puz.sol, h, puz.bowl) })).sort((a, c) => a.path.length - c.path.length);
-    let arrived = 0, longest = 0, first = Infinity;
+    let arrived = 0, longest = 0;
     runs.forEach((run, k) => {
       const delay = 350 + k * 70;
       const pts = run.path.slice(0, -1).map(centre);
@@ -460,7 +457,7 @@
       }
       const bx = centre(puz.bowl)[0];
       const dur = Math.max(1, pts.length - 1) * STEP;
-      longest = Math.max(longest, delay + dur); first = Math.min(first, delay + dur);
+      longest = Math.max(longest, delay + dur);
       const go = () => {
         if (run.went || !done || !$("runners")) return;
         run.went = true;
@@ -484,54 +481,10 @@
       run.go = go; later(delay, go);
     });
     winRunsLeft = runs;
-    chase(longest + 300);
-    fountain(first, longest + 450);
     // the card waits until everyone has arrived and had a good munch, so the party isn't hidden
     later(longest + 2600, () => { celebrating = false; if (done) showRibbon(); });
   }
 
-  /* ---------- Jaime's batch 2 pick (2026-12-21): the tube chase and the snack fountain ---------- */
-  // lights chase along the real tubes from every house to the bowl, each in its house's colour (lit up)
-  const LIGHTS = ["#ff9bb5", "#6fd49c", "#b49cf0", "#ffb84d", "#7fb2f5"];   // ART.HOUSES, brighter
-  function chase(until) {
-    const layer = $("runners"); if (!layer) return;
-    const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
-    svg.setAttribute("class", "chase"); svg.setAttribute("aria-hidden", "true");
-    layer.prepend(svg);
-    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], P = ([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
-    const seg = px * 0.42, gap = px * 0.5, wid = px * 0.17, train = 3 * seg + 2 * gap, speed = px / 85;   // px per ms
-    puz.houses.forEach((h, k) => {
-      const cs = TB.routeHome(n, puz.sol, h, puz.bowl).map(centre);
-      if (cs.length < 2) return;
-      // from the house's doorway out through the middle of each tube (round the bends) and into the bowl
-      let d = `M${P(mid(cs[0], cs[1]))}`;
-      for (let i = 1; i < cs.length - 1; i++) {
-        const a = mid(cs[i - 1], cs[i]), b = mid(cs[i], cs[i + 1]);
-        const straight = Math.abs(a[0] - b[0]) < 1 || Math.abs(a[1] - b[1]) < 1;
-        d += straight ? ` L${P(b)}` : ` Q${P(cs[i])} ${P(b)}`;
-      }
-      const e = cs[cs.length - 1], m = mid(cs[cs.length - 2], e);
-      d += ` L${P([m[0] + (e[0] - m[0]) * 0.4, m[1] + (e[1] - m[1]) * 0.4])}`;
-      const path = document.createElementNS(NS, "path");
-      path.setAttribute("d", d);
-      svg.appendChild(path);
-      const L = path.getTotalLength();
-      Object.assign(path.style, { stroke: LIGHTS[houseNo[h] % LIGHTS.length], strokeWidth: wid + "px", strokeDasharray: `${seg} ${gap} ${seg} ${gap} ${seg} ${L + train + px}`, strokeDashoffset: (train + wid) + "px" });
-      const dur = (L + train + wid * 2) / speed;
-      path.animate([{ strokeDashoffset: (train + wid) + "px" }, { strokeDashoffset: -(L + wid) + "px" }], { duration: dur, delay: (k % 3) * 60, iterations: Math.max(2, Math.ceil(until / dur)), fill: "both" });
-    });
-    later(until, () => { const a = svg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "forwards" }); a.onfinish = () => svg.remove(); });
-  }
-  // as the hamsters reach the bowl it throws its snacks up in a big fountain of seeds and nuts
-  function fountain(from, to) {
-    for (let t = from, k = 0; t <= to; t += 170, k++) later(t, () => {
-      if (!done) return;
-      if (k % 3 === 0) SND.pour();
-      const bw = cells[puz.bowl].querySelector(".bw");
-      if (bw) bw.animate([{ transform: "translateY(0) scale(1)" }, { transform: "translateY(-8%) scale(1.08, .94)" }, { transform: "translateY(0) scale(1)" }], { duration: 220, easing: "ease-out", composite: "add" });
-      snackBurst(n >= 9 ? 10 : 13, 2.4);
-    });
-  }
   // tap-to-skip: a tap or key during the show seats everyone at the bowl and shows the card at once
   let winTimers = [], winRuns = [], winRunsLeft = [], skipArmed = false;
   const later = (t, f) => winTimers.push(setTimeout(f, t));
@@ -539,7 +492,6 @@
     if (!done || $("ribbon").classList.contains("show")) { disarmSkip(); return; }
     e.preventDefault(); e.stopPropagation();
     winTimers.forEach(clearTimeout); winTimers = [];
-    const sv = document.querySelector("#runners .chase"); if (sv) sv.remove();
     // everyone still on the way gets to the bowl now, to the very spot they were running to
     winRunsLeft.forEach(r => r.go && r.go());
     winRuns.forEach(a => { try { a.finish(); } catch { /* already done */ } });
