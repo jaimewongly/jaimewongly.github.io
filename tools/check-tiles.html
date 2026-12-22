@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Closet check: the lit tile is what's worn</title></head>
+<body style="font:14px sans-serif">
+<!-- For every friend and every tab, in each starting state (nothing saved, after "back to the usual look", old saves):
+     1. the lit tile's picture is exactly the friend as drawn, and tapping it changes nothing;
+        with no tile lit (a hat colour while that hat is off) no colour changes the drawing;
+     2. tapping any tile gives exactly what that tile showed, and lights that tile.
+     Open in Chrome (file:// is fine). Ends with "N=... BAD=0" when all is well. -->
+<script>localStorage.clear(); window.__CLOSET_HEADLESS = true;</script>
+<script src="../js/house-icons.js"></script><script src="../js/cast.js"></script><script src="../js/closet.js"></script>
+<script>
+const C = window.CLOSET, KEY = "cozy.wardrobe", bad = []; let n = 0;
+const norm = (svg) => svg.replace(/\bc[0-9a-z]+_/g, "c_");
+const pic = (f, sel) => norm(C.drawFriend(f, sel, `${f.dx || 0} -30 200 280`, 100));
+const STATES = {
+  "nothing saved": null,
+  "back to the usual look": "RESET",
+  "old v1 save": { pip: { ball: "sky" }, baba: { cap: "red", neck: "sky" }, mabel: { cap: "mint" }, skunky: { shape: "heart", finish: "sprinkle" },
+    hazel: { band: "coral" }, lion: { gem: "sky" }, jingles: { hat: "navy" }, tumble: { sock: "stars" } },
+  "v2 save, colour kept with the hat off": { v: 2, pip: { ball: "sky" }, baba: { cap: "red" }, mabel: { cap: "mint" }, hazel: { band: "coral", flowers: "white" },
+    lion: { crown: "silver" }, jingles: { hat: "navy" } },
+  "v2 save, hats on": { v: 2, pip: { head: "own", ball: "sky" }, baba: { head: "own", cap: "red" }, mabel: { head: "own" }, lion: { style: "chess" } },
+};
+for (const [state, save] of Object.entries(STATES)) {
+  const setUp = () => {
+    localStorage.clear();
+    if (save && save !== "RESET") localStorage.setItem(KEY, JSON.stringify(save));
+    C.reread();
+    if (save === "RESET") for (const f of C.FRIENDS) {   // try a few things on, then back to the usual look
+      for (const p of f.pieces) C.wearOn(f, p, p.options[p.options.length - 1]);
+      C.forget(f);
+    }
+    if (save === "RESET") { localStorage.setItem(KEY, JSON.stringify({ v: 2 })); C.reread(); }
+  };
+  setUp();
+  const start = localStorage.getItem(KEY);
+  for (const f of C.FRIENDS) for (const p of f.pieces) {
+    const where = `${state} / ${f.id} / ${p.label}`;
+    const base = C.selOf(f), now = pic(f, base), cur = C.curOf(f, p);
+    n++;
+    if (cur) {
+      if (pic(f, C.tileSel(f, p, cur, base)) !== now) bad.push(`${where}: lit tile "${cur.label}" isn't what's drawn`);
+      if (C.wearOn(f, p, cur)) bad.push(`${where}: tapping the lit tile changed something`);
+    } else {
+      for (const o of p.options) if (pic(f, Object.assign({}, base, { [p.id]: o.id })) !== now) { bad.push(`${where}: nothing lit, but "${o.label}" shows on the drawing`); break; }
+    }
+    for (const o of p.options) {
+      n++;
+      const want = pic(f, C.tileSel(f, p, o, base));
+      C.wearOn(f, p, o);
+      if (pic(f, C.selOf(f)) !== want) bad.push(`${where}: tapping "${o.label}" doesn't give what its tile shows`);
+      if (C.curOf(f, p) !== o) bad.push(`${where}: after tapping "${o.label}", "${(C.curOf(f, p) || { label: "nothing" }).label}" is lit`);
+      if (start === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, start);
+      C.reread();
+    }
+  }
+}
+document.body.innerHTML = `<pre id="o">N=${n} BAD=${bad.length}\n${bad.slice(0, 60).join("\n")}</pre>`;
+</script></body></html>
