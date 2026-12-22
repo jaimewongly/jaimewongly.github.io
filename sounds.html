@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Sweet Sleuth: sound options</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=20261222c">
+  <style>
+    body { overflow: auto; }
+    .lab { max-width: 560px; margin: 0 auto; padding: 16px 12px 40px; }
+    .lab h1 { margin: 4px 0 2px; color: #b5523f; font-size: 26px; }
+    .lab > p { margin: 0 0 14px; color: var(--ink-soft); font-size: 14.5px; }
+    .sec { background: var(--paper); border: 2.5px solid var(--ink); border-radius: 18px; box-shadow: 0 3px 0 var(--ledge); padding: 10px 12px 12px; margin-bottom: 14px; }
+    .sec.win { border-width: 3px; background: #fff3dc; }
+    .sec h2 { margin: 0 0 2px; font-size: 18px; }
+    .sec .note { margin: 0 0 6px; font-size: 13px; color: var(--ink-soft); }
+    .opt { display: flex; gap: 10px; align-items: center; padding: 7px 0; border-top: 1.5px dashed #e3cdb4; }
+    .opt:first-of-type { border-top: 0; }
+    .opt .btn { flex: none; width: 64px; height: 42px; font-size: 15px; padding: 0; }
+    .opt b { display: block; font-size: 15.5px; }
+    .opt .desc { font-size: 13px; color: var(--ink-soft); line-height: 1.25; display: block; }
+    .letter { display: inline-block; width: 22px; height: 22px; line-height: 19px; text-align: center; border: 2px solid var(--ink); border-radius: 50%; font-size: 12px; font-weight: 700; margin-right: 4px; background: #f4c443; }
+    .back { display: inline-block; margin-top: 6px; color: var(--ink); font-weight: 600; }
+  </style>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='22' r='16' fill='%235e3624' stroke='%237a4e32' stroke-width='2.4'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div class="lab">
+    <h1>Sweet Sleuth sound options</h1>
+    <p>A hidden page for picking sounds. Tap Play to hear each one, then tell me your favourite letter for each moment (for example "place B, win C").</p>
+    <div id="list"></div>
+    <a class="back" href="./">Back to the game</a>
+  </div>
+  <script src="js/winfx.js?v=20261222c"></script>
+  <script src="js/soundlab.js?v=20261222c"></script>
+  <script>
+    const L = SOUNDLAB, ABC = "ABCDE";
+    document.getElementById("list").innerHTML = L.SOUNDS.map((s) =>
+      `<section class="sec${s.id === "win" ? " win" : ""}"><h2>${s.title}</h2>${s.note ? `<p class="note">${s.note}</p>` : ""}` +
+      s.opts.map((o, i) => `<div class="opt"><button class="btn go" data-s="${s.id}" data-i="${i}">Play</button><div><b><span class="letter">${ABC[i]}</span>${o.name}</b><span class="desc">${o.desc}</span></div></div>`).join("") +
+      `</section>`).join("");
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-s]"); if (!b) return;
+      const s = L.SOUNDS.find((x) => x.id === b.dataset.s); L.play(s.opts[+b.dataset.i].fn);
+    });
+  </script>
+</body>
+</html>

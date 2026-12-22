@@ -116,6 +116,8 @@ dialog#how ol { margin: 0 0 6px; padding-left: 20px; }
 .how-flavours span { width: 64px; font-size: 10.5px; text-align: center; line-height: 1.1; }
 .how-flavours svg { width: 40px; height: 40px; display: block; margin: 0 auto; }
 dialog#how .btn { width: 100%; }
+.how-sounds { margin: 10px 0 0 !important; text-align: center; font-size: 12px; }
+.how-sounds a { color: var(--ink-soft); }
 
 @media (max-height: 620px) {
   .counter { height: 64px; } .host { height: 60px; width: 60px; } .host img { max-height: 60px; max-width: 64px; }
