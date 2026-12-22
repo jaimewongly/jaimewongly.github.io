@@ -145,13 +145,16 @@
     // face (moves up with the head)
     s += `<g ${HU}>`;
     const blink = opt.happy;
+    // soft white brows and one lash tucked behind each eye (Jaime, 2026-12-22); thinking, the brows tip up at the inner ends
+    const tilt = pose === "think" ? 20 : 0, by = tilt ? 85 : 86;
+    s += [78, 122].map((x, i) => `<ellipse cx="${x}" cy="${by}" rx="6.5" ry="3.6" fill="#fffaf2"${tilt ? ` transform="rotate(${i ? tilt : -tilt} ${x} ${by})"` : ""}/>`).join("");
     if (blink) {
       s += `<path d="M70,114 Q78,104 86,114 M114,114 Q122,104 130,114" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
     } else {
+      s += `<path d="M74.02,106.19 L66.09,103.14 M125.98,106.19 L133.91,103.14" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/>`;
       s += `<ellipse cx="78" cy="112" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="78" cy="112" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="122" cy="112" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="122" cy="112" rx="5.33" ry="10.4" fill="${O}"/>`;
       s += `<circle cx="79.82" cy="107.32" r="1.71" fill="#fff"/><circle cx="123.82" cy="107.32" r="1.71" fill="#fff"/>`;
     }
-    if (pose === "think") s += `<path d="M66,94 L84,89 M134,94 L116,89" stroke="${O}" stroke-width="3.6" stroke-linecap="round"/>`;
     s += `<ellipse cx="60" cy="132" rx="11" ry="6.5" fill="#ffb0c0"/><ellipse cx="140" cy="132" rx="11" ry="6.5" fill="#ffb0c0"/>`;
     s += `<path d="M94,122 Q100,118 106,122 Q104,128 100,130 Q96,128 94,122 Z" fill="#ff7f9c" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>`;
     s += pose === "cheer" ? `<path d="M90,135 Q100,148 110,135 Z" fill="#e8687f" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`
@@ -163,7 +166,6 @@
     s += `<path d="M58,72 C76,64 124,64 142,72 C146,74 146,80 140,80 C122,76 78,76 60,80 C54,80 54,74 58,72 Z" fill="${CAPD}" stroke="${O}" stroke-width="${SW - 1}" stroke-linejoin="round"/>`;
     s += `<rect x="91" y="48" width="18" height="12" rx="2" fill="#fffdf7" stroke="${O}" stroke-width="2.4"/><path d="M91.5,49 L100,55.5 L108.5,49" fill="none" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`;
     s += `</g>`;
-    if (pose === "cheer") s += `<path d="M14,108 l8,-3 M18,92 l8,2 M186,108 l-8,-3 M182,92 l-8,2" stroke="#f7cf55" stroke-width="4" stroke-linecap="round"/>`;
     return s + `</svg>`;
   }
 
