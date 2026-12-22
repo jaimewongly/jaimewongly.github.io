@@ -41,8 +41,8 @@ a { color: inherit; }
 }
 .back:hover { background: var(--wood-light); }
 /* the Dress-Up Closet: a pill like Portfolio's, top right, with a little drawn wardrobe (Jaime, 2026-12-22) */
+.pills { position: absolute; top: 14px; right: 20px; z-index: 3; display: flex; gap: 8px; }
 .closet {
-  position: absolute; top: 14px; right: 20px; z-index: 3;
   display: flex; align-items: center; gap: 4px;
   font-size: 14px; font-weight: 700; text-decoration: none;
   background: var(--cream); border: 2px solid var(--ink); border-radius: 999px;
@@ -188,7 +188,8 @@ a.tile-in:focus-visible { outline: 4px solid var(--rose); outline-offset: 4px; }
 @media (max-width: 560px) {
   .top { padding: 12px 14px 0; }
   .back { position: static; display: inline-block; font-size: 13px; }
-  .closet { top: 12px; right: 14px; font-size: 13px; padding: 1px 11px 1px 5px; }
+  .pills { top: 12px; right: 14px; gap: 6px; }
+  .closet { font-size: 13px; padding: 1px 11px 1px 5px; }
   .sign { margin-top: 10px; gap: 8px; }
   .mascot { width: 74px; }
   .sign-text { padding: 8px 14px 10px; }
