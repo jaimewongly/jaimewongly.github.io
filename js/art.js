@@ -113,9 +113,11 @@ window.ART = (() => {
   // a block's look: stone (one of a few close greys), a whole coconut (the round pieces), ice, vanishing
   // (dotted edge) or the gravity block (lilac, arrows)
   const GRAV = "#d9cdf7", GRAV_LINE = "#b6a5e6";
+  const BASALT = "#8d8580", BASALT_LINE = "#a39b95";
   function blockLook(b, i) {
     if (b.k === "grav") return { fill: GRAV, line: GRAV_LINE, dashed: false, grav: true };
     if ((SHAPES[b.k].r || SHAPES[b.k].balls) && !b.ice) return { fill: COCO.shell, line: COCO.fibre, dashed: !!b.vanish, coco: true };
+    if (b.heavy) return { fill: BASALT, line: BASALT_LINE, dashed: !!b.vanish, heavy: true };   // dark basalt: three times as heavy
     return { fill: b.ice ? ICE : STONE[i % STONE.length], line: b.ice ? ICE_LINE : FLECK, dashed: !!b.vanish, ice: !!b.ice };
   }
 

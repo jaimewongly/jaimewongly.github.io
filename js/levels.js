@@ -2,11 +2,14 @@
 // The world is 600 wide; the water's surface is at y = 660 (y grows downwards).
 //   platform: a list of stone pieces, each a rect {x, y, w, h} (centre and size) or a convex poly {pts}
 //   blocks:   the wooden pieces in the tray, by kind (see SHAPES in art.js), with optional twists:
-//             ice: true      slippery: very low friction
+//             heavy: true    dark basalt, three times as heavy
 //             vanish: ms     the block disappears this long after it's placed
 //             kind "grav"    the gravity block: flips gravity a moment after it's placed
 //             turn: n        starts in the tray turned n eighths of the way round
 //   gravity:  1 is normal, -1 starts the level falling upwards (a world setting, unused for now)
+//   order:    one at a time: only this many blocks can be picked at first; each placed block unlocks the next,
+//             and placed blocks stay put
+//   wave:     (tried, not used) the stones are shoved by a passing wave every few seconds
 //   tip:      a friendly line under the board
 window.LEVELS = (() => {
   "use strict";
@@ -50,19 +53,40 @@ window.LEVELS = (() => {
     { name: "Grand finale", platform: [slab(260)], blocks: [ROCK, ROCK, "long", "tall", "tall", "long", "saddle", "saddle", "circle", "circle"], tip: "The tallest tower yet: rockers, trunks, a bridge and two coconuts." },
   ];
 
-  // one sample level for each twist; Jaime will decide later how twists come in
+  // Twists (Jaime: a couple of harder levels per twist, where the twist really changes the answer). Each was
+  // checked: its recorded solution wins, and stacking the blocks in tray order in the middle does not.
+  const HEAVY = k => ({ k, heavy: true });
   const twists = [
-    { id: "vanish", name: "Now you see it", twist: "Blocks with a dotted edge vanish soon after you place them.",
-      platform: [{ x: 180, y: 630, w: 80, h: 140 }, { x: 420, y: 630, w: 80, h: 140 }],
-      blocks: ["long", { k: "square", vanish: 2500 }, "square", "square"], tip: "The dotted block vanishes 2 seconds after it's placed." },
-    { id: "gravity", name: "Flip side", twist: "The lilac block flips gravity a moment after you place it.",
-      platform: [slab(240), rock(240, 260)],
-      blocks: ["rect", "square", "grav"], tip: "Gravity flips once the lilac block is placed. Build a stack that holds both ways up." },
-    { id: "gravity2", name: "Both ways up", twist: "Plan for the flip: the stack must hold either way up.",
+    // vanishing blocks as scaffolding: the dotted block props one end of the plank while you add the weight that
+    // balances it, then it vanishes and the plank must hold on its own
+    { id: "scaffold", name: "Scaffold", twist: "A dotted block is a prop: it holds things up for a while, then vanishes.",
+      platform: [pillar(300, 40), pillar(432, 60, 610), rock(240, 446)],
+      blocks: ["long", { k: "small", vanish: 8000 }, "cluster", "rect"],
+      tip: "Prop the plank's end on the little stone, load it, then balance it before the prop vanishes (8 seconds)." },
+    { id: "scaffold2", name: "Hold it up", twist: "Use the dotted prop while you build, then let it go.",
+      platform: [pillar(300, 40), pillar(168, 60, 610), rock(240, 446)],
+      blocks: ["long", { k: "small", vanish: 8000 }, "cup", "circle", "rect"],
+      tip: "The prop lasts 8 seconds. The coconut and its cup need something just as heavy on the other side." },
+    // one at a time: each block placed unlocks the next, and placed blocks stay put
+    { id: "order", name: "One at a time", twist: "Blocks unlock one at a time, and stay where you put them.", order: 2,
+      platform: [slab(260)], blocks: ["tall", "tall", "long", "saddle", "saddle", "circle", "circle"],
+      tip: "Each block you place unlocks the next. No moving them after, so leave room for what's coming." },
+    { id: "order2", name: "Leave room", twist: "The coconuts come first. Build around them.", order: 1,
+      platform: [slab(260)], blocks: ["cluster", "tall", "tall", "long", "cup", "circle"],
+      tip: "The coconuts come first, and the bridge comes later. Where should they go?" },
+    { id: "order3", name: "Rockers first", twist: "A tall rocking tower, one block at a time.", order: 1,
+      platform: [slab(260)], blocks: [ROCK, ROCK, "long", "tall", "tall", "long", "cup", "circle"],
+      tip: "Rockers at the bottom, a coconut at the very top. Every block has to stand before the next." },
+    // a seesaw on a skinny stone; dark basalt is three times as heavy as the rest
+    { id: "seesaw", name: "Seesaw", twist: "A plank on a skinny stone tips easily. Dark basalt is three times as heavy.",
+      platform: [pillar(300, 56), rock(360, 450)], blocks: ["long", "cup", HEAVY("square"), "circle"],
+      tip: "The rock is too low to stack. Balance the coconut against the heavy dark stone." },
+    { id: "seesaw2", name: "Heavy seesaw", twist: "One heavy basalt stone against three light ones.",
+      platform: [pillar(300, 56), rock(360, 466)], blocks: ["long", "square", "square", HEAVY("square"), "square"],
+      tip: "One layer only under the rock. The dark stone weighs as much as three of the others. Keep it level as you go." },
+    { id: "gravity2", name: "Both ways up", twist: "The lilac block flips gravity: the stack must hold either way up.",
       platform: [slab(240), rock(260, 254)],
       blocks: ["tall", "tall", "half", "grav"], tip: "A stack that reaches the rock can't go flying." },
-    { id: "ice", name: "Slippery ice", twist: "Ice blocks barely grip anything.",
-      platform: [slab(260)], blocks: [{ k: "rect", ice: true }, { k: "square", ice: true }, { k: "plank", ice: true }, "wedge"], tip: "Ice slides on any slope. Keep it flat." },
   ];
   const norm = l => Object.assign({ gravity: 1 }, l, { blocks: l.blocks.map(b => typeof b === "string" ? { k: b } : b) });
   return { base: base.map(norm), twists: twists.map(norm), WATER: 660, W: 600, H: 800 };

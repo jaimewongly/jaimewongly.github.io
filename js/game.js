@@ -31,6 +31,7 @@
   const engine = Engine.create({ positionIterations: 10, velocityIterations: 8 });
   // No sleeping or damping of tiny motion: both were tried, and both froze a block that was only just
   // starting to tip, so towers that should fall "won". Endless jitter is handled by the win safeguards below.
+  let waveT0 = 0, waveDx = 0, waveSaid = false;
   let level, setName, li, blocks = [], stones = [], held = null, selected = -1, tapped = -1, phase = "play", countStart = 0, splashes = 0, ripples = [], poofs = [], bits = [], partyAt = [];
 
   // A block: { k, spec, look, angle (tray turn), state: tray|held|world|gone, body, placedAt }
@@ -46,7 +47,7 @@
   }
   function makeBody(b, x, y, ang) {
     const s = ART.SHAPES[b.k];
-    const opts = { friction: b.spec.ice ? 0.02 : 0.9, frictionStatic: b.spec.ice ? 0.04 : 1.2, restitution: 0.02, density: 0.0015, slop: 0.03,
+    const opts = { friction: b.spec.ice ? 0.02 : 0.9, frictionStatic: b.spec.ice ? 0.04 : 1.2, restitution: 0.02, density: b.spec.heavy ? 0.0045 : 0.0015, slop: 0.03,
       frictionAir: s.half ? 0.005 : 0.01 };   // half circles keep rocking a little longer, so a tower wobbles before it settles
     const V = pts => pts.map(([px, py]) => ({ x: px, y: py }));
     let body;
@@ -73,7 +74,7 @@
     S.cur = { set, i }; save();
     Composite.clear(engine.world, false);
     engine.gravity.y = level.gravity;
-    stones = level.platform.map(makeStone);
+    stones = level.platform.map(makeStone); stones.forEach(st => { st.home = { x: st.position.x, y: st.position.y }; }); waveT0 = clock(); waveDx = 0; waveSaid = false;
     Composite.add(engine.world, stones);
     blocks = level.blocks.map((spec, j) => ({ k: spec.k, spec, look: ART.blockLook(spec, j), angle: (spec.turn || 0) * STEP, state: "tray", body: null, placedAt: 0, flipAt: 0 }));
     held = null; selected = 0; tapped = -1; phase = "play";
@@ -107,6 +108,11 @@
   window.addEventListener("resize", () => { fit(); if (level) renderTray(); });
   const toWorld = (cx, cy) => { const r = cv.getBoundingClientRect(); return { x: (cx - r.left - ox) / scale, y: (cy - r.top - oy) / scale }; };
 
+  // One at a time (a twist): only the first `level.order` blocks in the tray can be picked; each block put down
+  // unlocks the next. Once down, a block stays where it is (it can't be moved or turned again), so the order
+  // is the puzzle: leave room for what's coming.
+  const placedCount = () => blocks.filter(b => b.everPlaced).length;
+  const lockedOut = j => !!level.order && j >= level.order + placedCount();
   // ---------- the tray ----------
   function renderTray() {
     const t = $("tray");
@@ -129,7 +135,7 @@
     let px = fitTo(avail, top), wrap = false;
     if (px < FLOOR) { px = Math.max(FLOOR, Math.min(top, fitTo(2 * avail - 80, top))); wrap = true; }   // too small in one row: use two rows instead
     t.classList.toggle("wrap", wrap);
-    t.innerHTML = waiting.map(([b, j]) => `<button class="tb${j === selected ? " sel" : ""}${b.state === "held" ? " out" : ""}" data-j="${j}" aria-label="${SAY[b.k] || b.k} block${b.spec.ice ? ", ice" : ""}${b.spec.vanish ? ", vanishes" : ""}">${ART.blockSVG(b.k, b.angle, b.look, 56, px)}</button>`).join("");
+    t.innerHTML = waiting.map(([b, j]) => `<button class="tb${j === selected ? " sel" : ""}${b.state === "held" ? " out" : ""}${lockedOut(j) ? " locked" : ""}" data-j="${j}" aria-label="${SAY[b.k] || b.k} block${b.spec.heavy ? ", heavy basalt" : ""}${b.spec.vanish ? ", vanishes" : ""}${lockedOut(j) ? ", locked until you place the ones before it" : ""}">${ART.blockSVG(b.k, b.angle, b.look, 56, px)}</button>`).join("");
     placeCue();
   }
   // "Tap to turn": a small cue over a tray block, shown on the first two levels played until the player has
@@ -159,6 +165,7 @@
   let drag = null;           // { j, id, dx, dy, startX, startY, moved, fromTray }
   const pointers = new Map(); let twist = null;
   function grabFromTray(j, e) {
+    if (lockedOut(j)) { setHint("Locked for now. Put a block down to unlock the next one.", true); return; }
     const b = blocks[j], again = tapped === j;   // a tap on the piece you last tapped turns it
     selected = j; tapped = j;
     drag = { j, id: e.pointerId, startX: e.clientX, startY: e.clientY, moved: false, fromTray: true, again, dx: 0, dy: 0, touch: e.pointerType === "touch" };
@@ -197,10 +204,10 @@
     }
     Body.setVelocity(b.body, { x: 0, y: 0 }); Body.setAngularVelocity(b.body, 0);
     Composite.add(engine.world, b.body);
-    b.state = "world"; b.placedAt = clock();
+    b.state = "world"; b.placedAt = clock(); b.everPlaced = true;
     if (b.k === "grav") { b.flipAt = b.placedAt + FLIP_MS; setHint("The gravity block is about to flip everything. Hold on!", true); }
     SND.turn();   // a soft let-go; the thud comes when it lands
-    selected = blocks.findIndex(x => x.state === "tray");
+    selected = blocks.findIndex((x, j) => x.state === "tray" && !lockedOut(j));
     renderTray();
     checkAll();
   }
@@ -219,7 +226,7 @@
     if (phase !== "play") return;
     if (held) { Body.setAngle(held.body, held.body.angle + dir * STEP); SND.turn(); return; }
     const b = blocks[selected];
-    if (b && b.state === "tray") { b.angle += dir * STEP; SND.turn(); renderTray(); }
+    if (b && b.state === "tray" && !lockedOut(selected)) { b.angle += dir * STEP; SND.turn(); renderTray(); }
     else setHint("Pick a block in the tray first, or turn one while you hold it.", true);
   }
 
@@ -241,6 +248,7 @@
     const p = toWorld(e.clientX, e.clientY);
     const hit = Query.point(blocks.filter(b => b.state === "world").map(b => b.body), p)[0];
     if (!hit) return;
+    if (level.order) { setHint("In this twist, a block stays where you put it.", true); return; }
     const j = blocks.findIndex(b => b.body === hit);
     // wait to see whether it's a tap (turn it where it is) or a drag (pick it up)
     drag = { j, id: e.pointerId, startX: e.clientX, startY: e.clientY, moved: false, fromTray: false, dx: hit.position.x - p.x, dy: hit.position.y - p.y };
@@ -330,7 +338,7 @@
   // ---------- the count, splashes and the win ----------
   function checkAll() {
     if (phase !== "play") return;
-    const ready = !held && blocks.every(b => (b.state === "world" || b.state === "gone") && !b.flipAt);
+    const ready = !held && blocks.every(b => (b.state === "world" || b.state === "gone") && !b.flipAt && !(b.state === "world" && b.spec.vanish));
     if (ready && !countStart) { countStart = clock(); stillSince = 0; setHint("Letting it settle…"); }
     if (!ready) stopCount();
   }
@@ -353,8 +361,9 @@
   const nearlyStill = () => calm(0.08, 0.004), fairlyCalm = () => calm(0.25, 0.012);
   function standingOf(sts, bodies, g) {
     if (!sts.length) return true;
-    if (g >= 0) { const base = Math.max(...sts.map(st => st.bounds.min.y)); return bodies.every(bd => bd.bounds.max.y <= base + 6); }
-    const base = Math.min(...sts.map(st => st.bounds.max.y)); return bodies.every(bd => bd.bounds.min.y >= base - 6);
+    const sl = level.slack || 6;   // a seesaw tips a little: its ends may dip below the pivot's top
+    if (g >= 0) { const base = Math.max(...sts.map(st => st.bounds.min.y)); return bodies.every(bd => bd.bounds.max.y <= base + sl); }
+    const base = Math.min(...sts.map(st => st.bounds.max.y)); return bodies.every(bd => bd.bounds.min.y >= base - sl);
   }
   const standing = () => standingOf(stones, blocks.filter(b => b.state === "world").map(b => b.body), engine.gravity.y);
 
@@ -367,7 +376,7 @@
   const PEEK_STEPS = 180, PEEK_LONG = 600, PEEK_DRIFT = 1.5, PEEK_TURN = 0.02;
   let peek = null, peekAgain = 0, falls = false, fallsAt = 0;
   function startPeek() {
-    if (blocks.some(b => b.state === "world" && (b.flipAt || b.spec.vanish))) return;
+    if (level.wave || blocks.some(b => b.state === "world" && (b.flipAt || b.spec.vanish))) return;
     const sim = Engine.create({ positionIterations: 10, velocityIterations: 8 });
     sim.gravity.y = engine.gravity.y;
     const sts = level.platform.map(makeStone);
@@ -397,8 +406,18 @@
     const p = body.position;
     return p.y > WATER + 18 || p.y < -160 || p.x < -260 || p.x > W + 260;
   }
+  // Big wave (a twist): every WAVE_GAP the stones in the sea are shoved sideways and back by a passing wave.
+  const WAVE_GAP = 3600, WAVE_LEN = 1000, WAVE_A = 9;
+  function waveStep(now) {
+    const u = ((now - waveT0) % WAVE_GAP) / WAVE_LEN, prev = waveDx;
+    waveDx = u < 1 ? WAVE_A * Math.sin(2 * Math.PI * u) * Math.sin(Math.PI * u) : 0;
+    if (u < 1 && !waveSaid && blocks.some(b => b.state === "world")) { waveSaid = true; setHint("Here comes a wave!", true); }
+    if (u >= 1) waveSaid = false;
+    stones.forEach(st => { Body.setPosition(st, { x: st.home.x + waveDx, y: st.home.y }); Body.setVelocity(st, { x: waveDx - prev, y: 0 }); });
+  }
   function step(now) {
     if (phase !== "play") return;
+    if (level.wave) waveStep(now);
     for (const b of blocks) {
       if (b.state !== "world") continue;
       if (b.flipAt && now >= b.flipAt) {
@@ -418,6 +437,7 @@
       if (!settled()) stillSince = 0; else if (!stillSince) stillSince = now;
       if (!nearlyStill() || !standing()) looseSince = 0; else if (!looseSince) looseSince = now;
       if (now - countStart < 300) return;
+      if (level.wave && now - countStart < WAVE_GAP + 400) return;   // ride out a wave first
       if (peek) {
         const ok = advancePeek();
         if (ok && nearlyStill() && standing()) { winWhy = "look-ahead"; win(); return; }
@@ -482,7 +502,7 @@
       $("r-art").innerHTML = ART.mascot();
       $("r-sub").innerHTML = `${setName === "base" ? `Level ${li + 1}` : "Twist"} · ${level.name}${splashes ? ` · ${splashes} ${splashes === 1 ? "splash" : "splashes"}` : " · no splashes"}${first ? "<br>New level done!" : ""}`;
       const last = setName === "base" && li === LV.base.length - 1;
-      $("next-btn").textContent = setName === "twists" || last ? "Pick a level" : "Next level";
+      $("next-btn").textContent = setName === "twists" ? (li < LV.twists.length - 1 ? "Next twist" : "Pick a level") : last ? "Pick a level" : "Next level";
       $("back-btn").textContent = $("next-btn").textContent;
       $("ribbon").classList.add("show");
       setHint("Everything stayed dry. Lovely balancing!");
@@ -514,7 +534,8 @@
   function hideRibbon() { $("ribbon").classList.remove("show", "oops"); $("back-btn").classList.remove("show"); $("mascot").classList.remove("cheer"); }
   function next() {
     hideRibbon();
-    if (setName === "base" && li < LV.base.length - 1) loadLevel("base", li + 1); else openLevels();
+    const list = setName === "base" ? LV.base : LV.twists;
+    if (li < list.length - 1) loadLevel(setName, li + 1); else openLevels();
   }
 
   // ---------- drawing ----------
@@ -532,7 +553,9 @@
     const since = now - lostAt, jolt = phase === "lost" && !reduced() && since < 500 ? Math.sin(since * 0.09) * 4 * (1 - since / 500) : 0;   // a little start of surprise
     tumble(now);
     const hop = headHop(now);
+    ctx.save(); ctx.translate(waveDx, 0);
     level.platform.forEach(p => ART.drawStone(ctx, p, 3, mood, WATER, jolt, hop));
+    ctx.restore();
     for (const b of blocks) if (b.state === "world") {
       let alpha = 1;
       if (b.spec.vanish) { const left = b.spec.vanish - (now - b.placedAt); if (left < 800) alpha = 0.3 + 0.7 * Math.abs(Math.sin(left / 90)); }
@@ -544,7 +567,7 @@
       }
     }
     ART.drawScene(ctx, x0, x1, H, WATER, t, true);
-    level.platform.forEach(p => ART.drawFoam(ctx, p, WATER, t));
+    ctx.save(); ctx.translate(waveDx, 0); level.platform.forEach(p => ART.drawFoam(ctx, p, WATER, t)); ctx.restore();
     // ripples where a block splashed, little puffs where one vanished
     // settling: one steady little ring in the water below the heads, turning evenly from the moment the last
     // block is down until the win or a splash (it never resets or blinks while the tower decides)
