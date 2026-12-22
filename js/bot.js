@@ -1,17 +1,70 @@
 /* Chess Pals: the animal bots' brain. A small alpha-beta search written for this game (no outside engine).
    Each bot's strength is ONE number, its target Elo (see BOTS); strength() turns that into search depth,
-   time, how much it fuzzes its judgement, and how often it slips up. Retune a bot by changing its elo only. */
+   time, how much it fuzzes its judgement, and how often it slips up. Retune a bot by changing its elo only.
+   Each bot also has a STYLE (see STYLES): small evaluation tweaks, a nudge among near-best moves and a few
+   favourite openings. A style changes how a pal plays, not how well; strength still comes from the elo. */
 (function (root) {
   'use strict';
   const C = root.Chess;
   const { PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING, BLACK } = C;
 
   // ---- the three opponents (Jaime, 2026-12-20: Bunny easy ~800 (Daisy was a horse until 2026-12-20), Alligator medium ~1200, Lion hard ~1600) ----
+  // (Jaime, 2026-12-22: each pal plays differently, so his dad stays on his toes)
   const BOTS = {
-    bunny: { elo: 800 },
-    alligator: { elo: 1200 },
-    lion: { elo: 1600 },
+    bunny: { elo: 800, style: 'hopper' },
+    alligator: { elo: 1200, style: 'ambusher' },
+    lion: { elo: 1600, style: 'royal' },
   };
+
+  // ---- styles: how a pal likes to play. Eval terms are in centipawns and only touch the pal's own side
+  // (bc = the pal's colour), so a pal can be a little over-keen, like a person with a favourite plan.
+  //  atk/atkOpp: per unit of pieces crowding the enemy king (pal / opponent); storm: per rank a pawn has
+  //  marched toward the enemy king; line: rook or queen on an open file at the enemy king; pawn: change to
+  //  the pal's own pawn value (below 0 = happy to give one for play); knight/npst: knight bonus and
+  //  knight-square weight; lurk: minor piece settled in the enemy half; greed: extra worth of enemy material (%);
+  //  trade: per 100 of pieces off the board.  pick: nudges among near-best moves (cp): cap, check, fork,
+  //  pin, hop (knight move), zone (lands next to the enemy king), push (pawn storm).  book: favourite openings.
+  const STYLES = {
+    // Daisy: hops her knights about and can't resist a capture
+    hopper: {
+      atk: 0, atkOpp: 0, storm: 0, line: 0, pawn: 0, knight: 15, npst: 1.6, lurk: 0, greed: 6, trade: 4,
+      pick: { cap: 30, check: 10, hop: 70 },
+      book: {
+        '': ['g1f3', 'b1c3', 'e2e4', 'd2d4'],
+        'e2e4': ['b8c6', 'g8f6', 'e7e5'], 'd2d4': ['g8f6', 'd7d5', 'b8c6'], 'c2c4': ['g8f6', 'b8c6'], 'g1f3': ['g8f6', 'b8c6', 'd7d5'], 'b1c3': ['g8f6', 'b8c6', 'd7d5'],
+        'g1f3 g8f6': ['b1c3', 'd2d4'], 'g1f3 d7d5': ['b1c3', 'd2d4'], 'g1f3 b8c6': ['b1c3', 'd2d4', 'e2e4'], 'b1c3 e7e5': ['g1f3'], 'b1c3 g8f6': ['g1f3', 'e2e4'], 'b1c3 b8c6': ['g1f3', 'e2e4'],
+        'e2e4 e7e5': ['g1f3', 'b1c3'], 'e2e4 b8c6': ['g1f3', 'b1c3'], 'e2e4 g8f6': ['b1c3'], 'd2d4 d7d5': ['b1c3', 'g1f3'], 'd2d4 g8f6': ['g1f3', 'b1c3'],
+        'e2e4 e7e5 g1f3': ['b8c6'], 'e2e4 e7e5 b1c3': ['g8f6', 'b8c6'], 'd2d4 d7d5 g1f3': ['g8f6', 'b8c6'], 'd2d4 g8f6 g1f3': ['d7d5', 'b8c6'],
+      },
+    },
+    // Gus: lurks, then snaps: checks, forks and pins, and he'll leave a pawn out as bait
+    ambusher: {
+      atk: 2, atkOpp: 2, storm: 0, line: 8, pawn: -12, knight: 0, npst: 1, lurk: 12, greed: 0, trade: 0,
+      pick: { cap: 10, check: 35, fork: 45, pin: 25 },
+      book: {
+        '': ['e2e4', 'd2d4', 'g1f3', 'b1c3'],
+        'e2e4': ['g8f6', 'e7e5', 'd7d5', 'e7e6', 'b8c6'], 'd2d4': ['g8f6', 'd7d5', 'b8c6'], 'c2c4': ['e7e5', 'g8f6'], 'g1f3': ['d7d5', 'g8f6'], 'b1c3': ['d7d5', 'e7e5', 'g8f6'],
+        'e2e4 e7e5': ['g1f3', 'f1c4', 'b1c3'], 'e2e4 e7e6': ['d2d4'], 'e2e4 c7c6': ['d2d4'], 'e2e4 b8c6': ['d2d4', 'g1f3'], 'e2e4 g8f6': ['b1c3', 'e4e5'], 'e2e4 d7d5': ['e4d5'],
+        'd2d4 d7d5': ['g1f3', 'b1c3', 'c1f4'], 'd2d4 g8f6': ['g1f3', 'c1f4', 'b1c3'], 'g1f3 d7d5': ['d2d4', 'e2e3'], 'g1f3 g8f6': ['d2d4', 'b1c3'],
+        'e2e4 e7e5 g1f3': ['b8c6', 'g8f6'], 'e2e4 e7e5 g1f3 b8c6': ['f1c4', 'f1b5', 'd2d4'], 'e2e4 e7e5 f1c4': ['g8f6', 'b8c6'], 'd2d4 d7d5 c2c4': ['d5c4', 'b8c6'],
+        'e2e4 g8f6 e4e5': ['f6d5'], 'e2e4 d7d5 e4d5': ['d8d5', 'g8f6'],
+      },
+    },
+    // Lion: goes for the king: pieces near it, open lines at it, pawns marching on it, even for a pawn or two
+    royal: {
+      atk: 4, atkOpp: 3, storm: 5, line: 16, pawn: -8, knight: 0, npst: 1, lurk: 4, greed: 0, trade: 0,
+      pick: { cap: 0, check: 15, zone: 25, push: 15 },
+      book: {
+        '': ['e2e4', 'd2d4', 'g1f3', 'e2e4'],
+        'e2e4': ['e7e5', 'd7d5', 'g8f6', 'e7e5'], 'd2d4': ['d7d5', 'g8f6'], 'c2c4': ['e7e5', 'g8f6'], 'g1f3': ['d7d5', 'g8f6'], 'b1c3': ['d7d5', 'e7e5'],
+        'e2e4 e7e5': ['g1f3', 'b1c3', 'd2d4'], 'e2e4 e7e6': ['d2d4'], 'e2e4 c7c6': ['d2d4'], 'e2e4 c7c5': ['g1f3', 'b1c3'], 'e2e4 b8c6': ['d2d4', 'g1f3'], 'e2e4 g8f6': ['b1c3', 'e4e5'], 'e2e4 d7d5': ['e4d5'],
+        'd2d4 d7d5': ['g1f3', 'c1f4', 'b1c3'], 'd2d4 g8f6': ['g1f3', 'c1f4', 'b1c3'], 'g1f3 d7d5': ['d2d4'], 'g1f3 g8f6': ['d2d4', 'b1c3'],
+        'e2e4 e7e5 g1f3': ['b8c6', 'g8f6'], 'e2e4 e7e5 g1f3 b8c6': ['f1c4', 'd2d4', 'f1b5'], 'e2e4 e7e5 b1c3': ['g8f6', 'b8c6'], 'e2e4 d7d5 e4d5': ['d8d5', 'g8f6'],
+        'd2d4 d7d5 c2c4': ['d5c4', 'e7e6'], 'd2d4 d7d5 g1f3': ['g8f6', 'c8f5'],
+      },
+    },
+  };
+  const styleOf = (s) => (typeof s === 'string' ? STYLES[s] || (BOTS[s] && STYLES[BOTS[s].style]) || null : s || null);
 
   // Elo -> how the bot plays. Rough calibration: 1 ply with heavy noise and frequent slips plays like a
   // beginner; 2 plies with captures resolved like a club novice; 4+ plies with little noise like a solid club player.
@@ -42,9 +95,21 @@
   const idx = (s, black) => (black ? (s >> 4) * 8 : (7 - (s >> 4)) * 8) + (s & 7);
   const centreDist = (s) => Math.max(3 - (s >> 4), (s >> 4) - 4) + Math.max(3 - (s & 7), (s & 7) - 4);
 
-  function evaluate(pos) {
+  const ATKW = [0, 0, 2, 2, 3, 4, 0];   // how much each piece type counts when crowding a king
+  const fileOf = new Int8Array(16);    // scratch: [colour * 8 + file] = pawns on that file
+  const lines = [];                    // scratch: squares of the pal's rooks and queens
+  let EW = null, EC = 0;               // the style in use and the pal's colour (set by search())
+  // a style's knight bonus by square, worked out once (the evaluation runs millions of times, so integers only)
+  const knights = (W) => W.kn || (W.kn = Int16Array.from(T[KNIGHT], (v) => Math.round(W.knight + (W.npst - 1) * v)));
+
+  // W = a style (or none for the plain evaluation), bc = the pal's colour
+  function evaluate(pos, W = EW, bc = EC) {
     const B = pos.board;
     let mg = [0, 0], eg = [0, 0], phase = 0, mat = [0, 0], bishops = [0, 0];
+    let atk0 = 0, atk1 = 0, storm = 0, lurk = 0, nl = 0, pawns = 0, kn = 0;
+    const ek0 = pos.kings[1], ek1 = pos.kings[0];   // the enemy king of white, of black
+    const KN = W ? knights(W) : null;
+    if (W) fileOf.fill(0);
     for (let s = 0; s < 128; s++) {
       if (s & 0x88) { s += 7; continue; }
       const p = B[s]; if (!p) continue;
@@ -54,8 +119,34 @@
       mg[c] += v; eg[c] += v; mat[c] += VAL[t];
       if (t === KNIGHT || t === BISHOP) phase += 1; else if (t === ROOK) phase += 2; else if (t === QUEEN) phase += 4;
       if (t === BISHOP) bishops[c]++;
+      if (!W) continue;
+      const ek = c ? ek1 : ek0, df0 = (s & 7) - (ek & 7), dr0 = (s >> 4) - (ek >> 4), df = df0 < 0 ? -df0 : df0, dr = dr0 < 0 ? -dr0 : dr0;
+      if (t === PAWN) {
+        fileOf[c * 8 + (s & 7)]++;
+        if (c === bc) { pawns++; if (df <= 1) storm += c ? 6 - (s >> 4) : (s >> 4) - 1; }   // ranks marched from home
+        continue;
+      }
+      const d = df > dr ? df : dr;
+      if (d <= 2) { if (c) atk1 += ATKW[t] * (3 - d); else atk0 += ATKW[t] * (3 - d); }
+      if (c !== bc) continue;
+      if (t === KNIGHT) kn += KN[i];
+      if ((t === KNIGHT || t === BISHOP) && (c ? (s >> 4) <= 3 : (s >> 4) >= 4)) lurk++;
+      if (t === ROOK || t === QUEEN) { lines[nl++] = s; }
     }
     for (let c = 0; c < 2; c++) if (bishops[c] >= 2) { mg[c] += 30; eg[c] += 40; }
+    if (W) {
+      const them = bc ^ 1;
+      const both = W.pawn * pawns + kn;
+      mg[bc] += both + W.atk * (bc ? atk1 : atk0) + W.storm * storm + W.lurk * lurk; eg[bc] += both;
+      mg[them] += W.atkOpp * (them ? atk1 : atk0);
+      // a rook or queen on a file with none of the pal's pawns, at or beside the enemy king's file
+      if (W.line) {
+        const ekf = pos.kings[them] & 7;
+        for (let j = 0; j < nl; j++) { const f = lines[j] & 7; if (f - ekf <= 1 && ekf - f <= 1 && !fileOf[bc * 8 + f]) mg[bc] += fileOf[them * 8 + f] ? W.line >> 1 : W.line; }
+      }
+      if (W.greed) { const g = (W.greed * mat[them] / 100) | 0; mg[them] += g; eg[them] += g; }
+      if (W.trade) { const off = 8000 - mat[0] - mat[1], g = off > 0 ? (W.trade * off / 100) | 0 : 0; mg[bc] += g; eg[bc] += g; }
+    }
     const ph = Math.min(24, phase);
     let score = ((mg[0] - mg[1]) * ph + (eg[0] - eg[1]) * (24 - ph)) / 24;
     // mop-up: when well ahead late on, herd the lone king to the edge and walk your king over (helps finish mates)
@@ -76,6 +167,7 @@
 
   function search(pos, opts = {}) {
     const S = Object.assign({ depth: 4, quiesce: true, ms: 2000 }, opts);
+    EW = styleOf(S.style); EC = pos.turn;
     const t0 = Date.now(), deadline = t0 + S.ms;
     let nodes = 0, stop = false;
     const killers = [], tt = new Map();
@@ -175,17 +267,74 @@
     return { scored, depth: done, nodes, ms: Date.now() - t0 };
   }
 
-  // the bot's move: search, then pick like a player of that Elo would
-  function choose(pos, elo, rand = Math.random) {
-    const st = strength(elo);
-    const res = search(pos, { depth: st.depth, quiesce: st.quiesce, ms: st.ms, window: Math.max(st.noise * 2, st.slipWindow) });
+  // ---- style at the root: what a move "looks like" to the pal (checks it, forks, pins, lands by the king) ----
+  const N_OFF = [33, 31, 18, 14, -33, -31, -18, -14], K_OFF = [17, 15, -17, -15, 16, -16, 1, -1];
+  const DIAG = [17, 15, -17, -15], ORTH = [16, -16, 1, -1];
+  function flavour(pos, m, P) {
+    let b = 0;
+    const t = m.promo || (m.piece & 7), me = pos.turn, them = me ^ 1, ek = pos.kings[them];
+    if (m.cap && P.cap) b += P.cap;
+    if (t === KNIGHT && P.hop) b += P.hop;
+    if (P.zone && t !== KING && t !== PAWN && Math.max(Math.abs((m.to >> 4) - (ek >> 4)), Math.abs((m.to & 7) - (ek & 7))) <= 2) b += P.zone;
+    if (P.push && t === PAWN && Math.abs((m.to & 7) - (ek & 7)) <= 1 && Math.abs((m.to >> 4) - (ek >> 4)) <= 4) b += P.push;
+    if (!P.check && !P.fork && !P.pin) return b;
+    pos.make(m);
+    const B = pos.board;
+    if (P.check && pos.inCheck()) b += P.check;
+    if (P.fork || P.pin) {
+      // the moved piece now hits two worthwhile targets (fork), or a piece with a bigger one behind it (pin/skewer)
+      let hits = 0, pin = 0;
+      const tgt = (q) => q && (q & BLACK ? 1 : 0) === them && ((q & 7) === KING || VAL[q & 7] > VAL[t] || (q & 7) >= KNIGHT && !pos.attacked(m.to, them));
+      if (t === KNIGHT || t === KING) { for (const d of t === KNIGHT ? N_OFF : K_OFF) { const s = m.to + d; if (!(s & 0x88) && tgt(B[s])) hits++; } }
+      else if (t === PAWN) { const f = me ? -16 : 16; for (const d of [f - 1, f + 1]) { const s = m.to + d; if (!(s & 0x88) && B[s] && (B[s] & BLACK ? 1 : 0) === them && (B[s] & 7) > PAWN) hits++; } }
+      else {
+        const dirs = t === BISHOP ? DIAG : t === ROOK ? ORTH : DIAG.concat(ORTH);
+        for (const d of dirs) {
+          let s = m.to + d, first = 0;
+          while (!(s & 0x88)) {
+            const q = B[s];
+            if (q) {
+              if (!first) { if ((q & BLACK ? 1 : 0) !== them) break; first = q; if (tgt(q)) hits++; }
+              else { if ((q & BLACK ? 1 : 0) === them && (first & 7) !== KING && ((q & 7) === KING || VAL[q & 7] > VAL[first & 7])) pin++; break; }
+            }
+            s += d;
+          }
+        }
+      }
+      if (P.fork && hits >= 2) b += P.fork;
+      if (P.pin && pin) b += P.pin;
+    }
+    pos.unmake();
+    return b;
+  }
+
+  // a favourite opening move, if the game so far is in the pal's book (most of the time: a quarter of the
+  // time the pal just thinks for itself, so openings keep changing)
+  function bookMove(pos, W, rand) {
+    if (!W || !W.book || pos.stack.length > 5 || rand() < 0.25) return null;
+    const line = pos.stack.map((u) => u.m && C.sqName(u.m.from) + C.sqName(u.m.to)).join(' ');
+    const opts = W.book[line];
+    return opts ? opts[Math.floor(rand() * opts.length)] : null;
+  }
+
+  // the bot's move: search, then pick like a player of that Elo (and style) would
+  function choose(pos, elo, rand = Math.random, style = null) {
+    const st = strength(elo), W = styleOf(style);
+    const res = search(pos, { depth: st.depth, quiesce: st.quiesce, ms: st.ms, window: Math.max(st.noise * 2, st.slipWindow), style: W });
     if (!res) return null;
     const list = res.scored;
     const best = list[0].v;
     // never miss a mate in one, and never fuzz away a forced mate
     if (best > MATE - 100) return { m: list[0].m, v: best, depth: res.depth, nodes: res.nodes };
-    // fuzz each move's score, so equal-ish moves vary from game to game
-    let pick = list.map((r) => ({ m: r.m, v: r.v + (rand() * 2 - 1) * st.noise })).sort((a, b) => b.v - a.v)[0];
+    // a favourite opening, as long as the search doesn't think it's a mistake here
+    const bk = bookMove(pos, W, rand);
+    if (bk) {
+      const r = list.find((x) => C.sqName(x.m.from) + C.sqName(x.m.to) === bk);
+      if (r && r.v >= best - 60) return { m: r.m, v: r.v, depth: res.depth, nodes: res.nodes, book: true };
+    }
+    // fuzz each move's score, so equal-ish moves vary from game to game; a pal's style tips near-equal moves its way
+    const P = W && W.pick;
+    let pick = list.map((r) => ({ m: r.m, v: r.v + (rand() * 2 - 1) * st.noise + (P && r.v > -MATE + 100 && r.v >= best - 150 ? flavour(pos, r.m, P) : 0) })).sort((a, b) => b.v - a.v)[0];
     // sometimes slip: play a different move that's somewhat worse, but not a blunder that loses on the spot to mate
     if (rand() < st.slip) {
       // slips should look like a person's mistake, so never a pointless king walk while the queens are still on
@@ -198,5 +347,5 @@
     return { m: pick.m, v: pick.v, depth: res.depth, nodes: res.nodes };
   }
 
-  root.Bot = { BOTS, strength, evaluate, search, choose };
+  root.Bot = { BOTS, STYLES, strength, evaluate, search, choose };
 })(typeof self !== 'undefined' ? self : this);

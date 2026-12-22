@@ -5,14 +5,16 @@
   const C = window.Chess, $ = (id) => document.getElementById(id);
   const TYPE = { [C.PAWN]: 'p', [C.KNIGHT]: 'n', [C.BISHOP]: 'b', [C.ROOK]: 'r', [C.QUEEN]: 'q', [C.KING]: 'k' };
   const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
-  const VER = '20261220bun';
+  const VER = '20261222style';
 
-  // ---------------- the pals: names and what they say. Strength is in bot.js (Bot.BOTS), one Elo each. ----------------
+  // ---------------- the pals: names and what they say. Strength is in bot.js (Bot.BOTS), one Elo each;
+  // how they play is their style there too (style: the line on the menu that says so in their own voice). ----------------
   const PALS = {
     bunny: {
       name: 'Daisy', full: 'Daisy the Bunny', level: 'Easy',
+      style: "Hop hop! I love my knights, and I can't resist a capture.",
       hello: ["Hi, I'm Daisy! I'm still learning, so go easy on me.", "Ooh, a game! Knights hop like me.", "Hello! Let's have a gentle game."],
-      think: ['Hmm, hmm…', 'Which way do knights go again?', 'Let me see…', 'Ooh, so many squares…'],
+      think: ['Hmm, hmm…', 'Which way do knights go again?', 'Let me see…', 'Ooh, so many squares…', 'Can a knight hop there?', 'Is anything up for grabs?'],
       takes: ['Ooh, I got one!', 'Is it okay that I took that?', 'Yum, a piece!'],
       lost: ['Oh no, my piece!', 'Hey, I liked that one!', 'Eep!'],
       check: ['Check! Did I do that right?', 'Check! Hee hee.'],
@@ -24,8 +26,9 @@
     },
     alligator: {
       name: 'Gus', full: 'Gus the Alligator', level: 'Medium',
+      style: 'Snap! I lurk, then strike with sneaky checks and forks.',
       hello: ["Gus here. I'm sneakier than I look.", 'Ready to get snapped?', "Let's play. I'll try not to bite."],
-      think: ['Snap, snap… let me see.', 'Hmm. Sneaky options.', 'Lurking…', 'Patience, patience…'],
+      think: ['Snap, snap… let me see.', 'Hmm. Sneaky options.', 'Lurking…', 'Patience, patience…', 'Is there a sneaky check?', 'Ooh, a little trap…'],
       takes: ['Chomp!', "Snap! That one's mine.", 'Mmm, crunchy.'],
       lost: ['Hmph. Lucky snap.', 'Hey! I was using that.', 'Okay, okay.'],
       check: ['Check! Watch your tail.', 'Check! Snap snap.'],
@@ -37,8 +40,9 @@
     },
     lion: {
       name: 'Lion', full: 'Lion', level: 'Hard',
+      style: 'I hunt kings. Guard yours.',
       hello: ["I'm Lion. A king plays like a king.", 'Welcome to my court. Shall we?', 'Let us have a royal game.'],
-      think: ['A king thinks before he roars…', 'Mm. Interesting.', 'Let me consider…', 'Patience is royal.'],
+      think: ['A king thinks before he roars…', 'Mm. Interesting.', 'Let me consider…', 'Patience is royal.', 'Where is your king hiding?', 'The hunt is on…'],
       takes: ['Mine now.', 'A royal snack.', 'Thank you kindly.'],
       lost: ['Hm. Well played.', 'A fine move.', 'Clever.'],
       check: ['Check. Mind your crown.', 'Check.'],
@@ -85,13 +89,14 @@
     worker.onmessage = (e) => { const cb = pending.get(e.data.id); pending.delete(e.data.id); if (cb) cb(e.data); };
     worker.onerror = () => { worker = null; };
   } catch (e) { worker = null; }
-  function think(moves, strengthElo, cb) {
+  // style: the pal's key, so it plays its own way (none for hints)
+  function think(moves, strengthElo, cb, style = null) {
     const id = ++reqSeq;
-    if (worker) { pending.set(id, cb); worker.postMessage({ id, fen: C.START, moves, elo: strengthElo }); return id; }
+    if (worker) { pending.set(id, cb); worker.postMessage({ id, fen: C.START, moves, elo: strengthElo, style }); return id; }
     setTimeout(() => {
       const pos = new C.Position(C.START);
       for (const [f, t, pr] of moves) pos.make(pos.find(f, t, pr || C.QUEEN));
-      const r = Bot.choose(pos, strengthElo);
+      const r = Bot.choose(pos, strengthElo, Math.random, style);
       cb({ id, move: r ? [r.m.from, r.m.to, r.m.promo] : null });
     }, 30);
     return id;
@@ -313,7 +318,7 @@
         if (!m) { const st = G.pos.status(); if (st.over) finish(st); return; }
         play(m, true);
       }, wait);
-    });
+    }, G.pal);
     render(); tipNow();
   }
 
@@ -486,6 +491,7 @@
     $('panelHead').textContent = `${P.full} · ${P.level}`;
     $('panelPal').innerHTML = Art.pal(S.pal, 'idle');
     $('panelSay').textContent = pick(P.hello);
+    $('panelStyle').textContent = P.style;
     const games = r.w + r.d + r.l;
     $('panelStats').textContent = games ? `Your record: ${r.w} won · ${r.d} drawn · ${r.l} lost` : `Rating about ${elo(S.pal)}. You haven't played ${P.name} yet.`;
     const g = S.game;
