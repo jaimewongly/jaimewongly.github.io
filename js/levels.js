@@ -834,5 +834,11 @@ window.SL_LEVELS = {
  "lofty/erase/now": -4,
  "lofty/erase/lofty": -4.1,
  "lofty/tick/now": -4,
- "lofty/tick/lofty": -0.3
+ "lofty/tick/lofty": -0.3,
+ "dim-sums/win/now": -4,
+ "dim-sums/win/gong-and-bell": -2.7,
+ "dim-sums/win/bell-tower": -5.7,
+ "dim-sums/win/temple-bell": -3.2,
+ "dim-sums/win/lantern-cascade": -6.6,
+ "dim-sums/win/imperial-gong": -4.9
 };
