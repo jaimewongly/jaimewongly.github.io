@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Cross sums: level builder</title></head>
+<body>
+<p>Level builder and engine test bench. Open the console, or run <code>buildLevels()</code>.</p>
+<pre id="out"></pre>
+<script src="../js/engine.js"></script>
+<script>
+// The Levels list: sizes and difficulties in order, seeds tried until a puzzle comes out.
+const PLAN = [
+  [6, "easy", 6], [7, "easy", 6], [8, "easy", 6], [8, "medium", 6], [9, "medium", 6],
+  [10, "medium", 6], [10, "hard", 4], [11, "hard", 4], [12, "hard", 4],
+];
+function buildLevels() {
+  const out = [];
+  let seed = 1000;
+  for (const [n, diff, count] of PLAN) {
+    let got = 0;
+    while (got < count) {
+      const g = Kakuro.generate(n, diff, seed++);
+      if (!g) continue;
+      out.push({ n, d: diff, s: g.text });
+      got++;
+    }
+  }
+  const js = "// Levels: made by tools/build.html with js/engine.js. Each one: n x n board, difficulty, and\n" +
+    "// the board text (\"#\" = clue square, digits = the answer). Every one has exactly one answer, reachable by logic.\n" +
+    "window.LEVELS = [\n" + out.map((L) => "  " + JSON.stringify(L)).join(",\n") + "\n];\n";
+  document.getElementById("out").textContent = js;
+  return js;
+}
+</script>
+</body>
+</html>
