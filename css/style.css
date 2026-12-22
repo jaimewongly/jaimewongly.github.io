@@ -1,3 +1,6 @@
+/* iPhone: quick taps stay taps, never a double-tap zoom (pinch zoom still works). Rules further down that set
+   their own touch-action (boards, drag areas) still win. */
+html, body, button, a, input, select, textarea, label { touch-action: manipulation; }
 /* Breezy Blimp look: a pale sky page, flat cream panels, warm-brown outlines, pastel fills.
    Theme colours live in :root (and js/art.js). */
 :root {
