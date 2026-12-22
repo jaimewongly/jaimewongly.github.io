@@ -65,7 +65,7 @@
   }
   function loadGame(fresh) {
     $("mess").innerHTML = "";
-    endShow(); $("box").classList.remove("settled");
+    endShow(); SND.hush(); $("box").classList.remove("settled");
     hideRibbon(); celebrating = false; sel = null;
     const k = gameKey(), saved = S.games[k];
     if (S.mode === "free") {
@@ -656,7 +656,7 @@
     else S.served[S.diff]++;
     persist(); renderAll();
     const F = FR[friend];
-    SND.win(); setTimeout(() => SND.lid(), 80); setTimeout(() => SND.bow(), 760);
+    SND.win();
     $("box").classList.add("closed");
     const thank = () => {
       $("friend").className = "friend" + (reduced() ? "" : " wiggle");

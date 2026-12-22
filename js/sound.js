@@ -46,6 +46,10 @@ window.SND = (() => {
     src.connect(bp).connect(g).connect(master); src.start(t);
   }
 
+  const WIN_GAIN = 1.7;
+  let winH = null;
+  const hush = () => { if (winH) { winH.stop(); winH = null; } };
+
   return {
     set(v) { on = !!v; if (!on && ctx) ctx.suspend().catch(() => {}); if (on && ctx) ctx.resume().catch(() => {}); },
     unlock() { ensure(); },
@@ -61,8 +65,11 @@ window.SND = (() => {
     tick() { note(784, 0, 0.14, 0.45); note(1175, 0.06, 0.18, 0.35); },
     boop() { note(262, 0, 0.18, 0.5, "triangle"); note(247, 0.09, 0.2, 0.4, "triangle"); },
     hint() { note(659, 0, 0.12, 0.4); note(880, 0.08, 0.16, 0.35); },
-    lid() { puff(0, 0.16, 0.7, 500); note(196, 0, 0.18, 0.5, "triangle"); },
     bow() { [659, 784, 988, 1319].forEach((f, i) => note(f, i * 0.05, 0.16, 0.35)); },
-    win() { [523, 659, 784, 1047].forEach((f, i) => note(f, 0.25 + i * 0.11, 0.35, 0.6, "triangle")); note(1319, 0.73, 0.5, 0.35); },
+    // an order is packed: "Ribbon Waltz", Jaime's Sound Lab pick (js/winsound.js; it stands for the old win run,
+    // lid puff and bow sparkle together), played into master so the sound switch and volume apply
+    win() { const c = ensure(); if (!c) return; hush(); winH = WinSound.play(c, master, WIN_GAIN); },
+    // stops the win sound (a new box starts)
+    hush,
   };
 })();
