@@ -358,7 +358,7 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
 .win-buttons .btn-main { margin: 0; min-width: 0; }
 
 /* steam burst when a puzzle is finished */
-.steam-burst { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
+.steam-burst { position: fixed; inset: 0; pointer-events: none; z-index: 49; overflow: hidden; }
 .steam-burst i { position: absolute; bottom: -40px; width: 36px; height: 36px; animation: rise 2.4s ease-out forwards; }
 .steam-burst i svg { width: 100%; height: 100%; }
 @keyframes rise { from { transform: translateY(0) rotate(0); opacity: 1; } to { transform: translateY(-110vh) rotate(var(--r)); opacity: 0.2; } }
