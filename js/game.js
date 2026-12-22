@@ -392,9 +392,55 @@
   $("pad").addEventListener("click", e => {
     const k = e.target.closest(".key");
     if (!k) return;
+    if (dragJustDropped) { dragJustDropped = false; return; }    // that press was a drag, already handled
     if (k.id === "notes-key") { toggleNotes(); return; }
     enter(+k.dataset.d);
   });
+  // Drag a balloon from the tray straight onto a square (tapping still works as before).
+  // The drag starts once the finger or mouse moves a little; the square under it lights up.
+  let drag = null, dragJustDropped = false;
+  function cellAt(x, y) {
+    const el = document.elementFromPoint(x, y), c = el && el.closest && el.closest(".cell");
+    return c && !puz.givens[+c.dataset.i] ? c : null;
+  }
+  function endDrag() {
+    if (!drag) return;
+    if (drag.ghost) drag.ghost.remove();
+    if (drag.over) drag.over.classList.remove("drop");
+    drag = null;
+  }
+  $("pad").addEventListener("pointerdown", e => {
+    const k = e.target.closest(".key[data-d]");
+    if (!k || !+k.dataset.d || done || celebrating || !puz || e.button > 0) return;
+    drag = { d: +k.dataset.d, x: e.clientX, y: e.clientY, ghost: null, over: null, id: e.pointerId, key: k };
+  });
+  window.addEventListener("pointermove", e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.ghost) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+      drag.ghost = document.createElement("div");
+      drag.ghost.className = "drag-ghost";
+      drag.ghost.innerHTML = ART.key(drag.d);
+      document.body.appendChild(drag.ghost);
+      SND.tick();
+    }
+    drag.ghost.style.left = e.clientX + "px"; drag.ghost.style.top = e.clientY + "px";
+    const c = cellAt(e.clientX, e.clientY);
+    if (c !== drag.over) { if (drag.over) drag.over.classList.remove("drop"); if (c) c.classList.add("drop"); drag.over = c; }
+  });
+  window.addEventListener("pointerup", e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const { ghost, over, d } = drag;
+    endDrag();
+    if (!ghost) return;                              // just a tap: the click handler places it
+    dragJustDropped = true; setTimeout(() => { dragJustDropped = false; }, 400);
+    if (!over) return;
+    const i = +over.dataset.i;
+    select(i);
+    if (grid[i] !== d || notesMode) enter(d);
+  });
+  window.addEventListener("pointercancel", endDrag);
+
   function toggleNotes() {
     notesMode = !notesMode; SND.pencil(); renderPad();
     setHint(notesMode ? "Notes on: tap heights to jot them in the square. Tap Notes again to put balloons up." : "Notes off: heights put balloons up again.");
@@ -559,7 +605,7 @@
     const sky = $("sky");
     const spots = [[8, 70, 95], [22, 54, 130], [46, 84, 110], [68, 60, 150], [86, 76, 120]];
     // two far-off balloons drifting up and down very slowly, and the meadow along the bottom
-    const fars = [[4, 30, 22, 1], [90, 58, 18, 5]];
+    const fars = [[3, 29, 34, 1], [88, 55, 28, 6], [82, 12, 22, 3]];
     sky.innerHTML = spots.map(([top, w, dur], j) => `<span class="cl" style="top:${top}%;animation-duration:${dur}s;animation-delay:-${(j * 37) % dur}s">${ART.cloud(w)}</span>`).join("") +
       fars.map(([left, top, w, h], j) => `<span class="far" style="left:${left}%;top:${top}%;width:${w}px;animation-delay:-${j * 4}s">${ART.far(h)}</span>`).join("");
     $("meadow").innerHTML = ART.meadow();

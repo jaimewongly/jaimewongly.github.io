@@ -18,10 +18,10 @@ window.ART = (() => {
 
   // One balloon's envelope, centred on cx, top at ty, radius R. Everything scales with R, so the host's big
   // balloon has exactly the same shape, sash thickness and seams as the little ones on the board.
-  function envelope(cx, ty, R, h, sw) {
+  function envelope(cx, ty, R, h, sw, slim) {
     const cy = ty + R, my = ty + 2 * R + R * 0.18, mx = R * 0.25;          // the mouth: y and half-width
     const d = `M${cx - mx} ${my} C${cx - R * 0.58} ${my - R * 0.3} ${cx - R} ${cy + R * 0.42} ${cx - R} ${cy} A${R} ${R} 0 1 1 ${cx + R} ${cy} C${cx + R} ${cy + R * 0.42} ${cx + R * 0.58} ${my - R * 0.3} ${cx + mx} ${my} Z`;
-    const bt = cy - R * 0.38, bb = cy + R * 0.42, id = "lf" + (uid++);
+    const bt = cy - R * (slim ? 0.16 : 0.38), bb = cy + R * (slim ? 0.18 : 0.42), id = "lf" + (uid++);
     const seams = `M${cx} ${ty - 1} C${cx - R * 0.38} ${ty + R * 0.42} ${cx - R * 0.38} ${bt} ${cx - R * 0.33} ${bt} M${cx} ${ty - 1} C${cx + R * 0.38} ${ty + R * 0.42} ${cx + R * 0.38} ${bt} ${cx + R * 0.33} ${bt}`;
     const svg = `<clipPath id="${id}"><path d="${d}"/></clipPath>
       <path d="${d}" fill="${ENV[h]}"/>
@@ -33,8 +33,8 @@ window.ART = (() => {
   }
 
   // A small balloon in a 40-unit box, envelope top at ty, with its basket on two ropes and an optional number.
-  function balloonShape(ty, h, label, sw = 1.6) {
-    const cx = 20, e = envelope(cx, ty, 12, h, sw);
+  function balloonShape(ty, h, label, sw = 1.6, slim) {
+    const cx = 20, e = envelope(cx, ty, 12, h, sw, slim);
     return `${e.svg}
       <path d="M${cx - e.mx} ${e.my} L${cx - 2.8} ${e.my + 3.2} M${cx + e.mx} ${e.my} L${cx + 2.8} ${e.my + 3.2}" stroke="${O}" stroke-width="${(sw * 0.8).toFixed(2)}" stroke-linecap="round"/>
       <rect x="${cx - 3.2}" y="${e.my + 3}" width="6.4" height="4.6" rx="1.3" fill="${BASKET}" stroke="${O}" stroke-width="${sw}" stroke-linejoin="round"/>
@@ -82,7 +82,7 @@ window.ART = (() => {
   }
 
   // The little balloon on the title plate (it bobs).
-  function mascot() { return `<svg viewBox="0 0 40 40" aria-hidden="true"><g class="m-bal">${balloonShape(1, 5, "", 2.2)}</g></svg>`; }
+  function mascot() { return `<svg viewBox="6 0 28 38" aria-hidden="true"><g class="m-bal">${balloonShape(1, 5, "", 2.2)}</g></svg>`; }
 
   // the win card: Luigi waving from his balloon
   function win() { return host(); }
@@ -92,7 +92,7 @@ window.ART = (() => {
     return `<svg viewBox="0 0 60 26" width="${w}" aria-hidden="true"><path d="M8 22a7 7 0 0 1 2-13.6A10 10 0 0 1 28 5a9 9 0 0 1 15 4 7 7 0 0 1 9 13Z" fill="#ffffff" stroke="${O}" stroke-opacity=".18" stroke-width="2" stroke-linejoin="round"/></svg>`;
   }
   // a far-away balloon drifting in the sky
-  function far(h) { return `<svg viewBox="6 0 28 38" aria-hidden="true">${balloonShape(1, h, "", 2.2)}</svg>`; }
+  function far(h) { return `<svg viewBox="6 0 28 38" aria-hidden="true">${balloonShape(1, h, "", 2, true)}</svg>`; }
   // the meadow along the bottom of the screen: two rolling hills
   function meadow() {
     return `<svg viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">
