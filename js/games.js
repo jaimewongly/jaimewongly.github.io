@@ -38,7 +38,6 @@ window.ARCADE_ORDER = [
   "sweet-sleuth",
   "carousel",
   "dress-up",
-  "kakuro",
   "balloon-heights",
   "plain-crossword",
   "hamster-tubes",
@@ -47,6 +46,7 @@ window.ARCADE_ORDER = [
   "little-lagoons",
   "toy-box",
   "masyu",
+  "kakuro",   // Dim Sums moved down the shelf: Jaime finds it very hard (2026-12-23)
   "slitherlink",
   "fish-tanks",
   "double-bubble",
