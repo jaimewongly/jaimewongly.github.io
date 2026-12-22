@@ -59,6 +59,48 @@ window.DIMSUM = (function () {
       `<path d="M30 19.5 V46.5 M30 26 L18 20.5 M30 34 L13 28 M30 26 L42 20.5 M30 34 L47 28 M30 41 L14 36.5 M30 41 L46 36.5 M30 46 L19 43.5 M30 46 L41 43.5" stroke="#6a9a4c" stroke-width="1.6" stroke-linecap="round" fill="none"/>` +
       `<path d="M8 33 H52" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="M8 33 H52" stroke="#f3dfb5" stroke-width="2.4" stroke-linecap="round"/>` +
       `<path ${S("#f3dfb5", 2)} d="M30 33 l-7 -6 q-2 6 0 9 Z M30 33 l7 -6 q2 6 0 9 Z"/>` + (f ? face(30, 42, 0.75) : ""),
+    // sesame ball (jin deui): a golden fried ball covered in sesame seeds, a little shine
+    sesame: (f) => {
+      const seeds = [[30, 15, 0], [40, 20, -30], [14, 30, 60], [46, 31, -60], [24, 26, 20], [36, 26, -20], [17, 41, 80], [43, 42, -80], [30, 24, 0], [23, 47, 30], [37, 47, -30], [30, 49, 90]];
+      return `<circle ${S("#e7a24a")} cx="30" cy="32" r="20"/>` +
+        seeds.map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="2.1" ry="1.1" fill="#fff3d6" transform="rotate(${r} ${x} ${y})"/>`).join("") +
+        `<path d="M17 25 Q20 18 27 16" fill="none" stroke="#f6c97c" stroke-width="3" stroke-linecap="round"/>` + (f ? face(30, 36, 0.85) : "");
+    },
+    // xiao long bao: a soup dumpling, pleats swirling up to a little twisted knot
+    xlb: (f) =>
+      `<path ${S("#fbf6ea")} d="M7 42 C7 30 17 20 30 18 C43 20 53 30 53 42 C49 50 11 50 7 42 Z"/>` +
+      `<path d="M30 18 C24 22 18 28 15 36 M30 18 C27 23 25 29 24 35 M30 18 C33 23 35 29 36 35 M30 18 C36 22 42 28 45 36" fill="none" stroke="#d9cbb4" stroke-width="1.8" stroke-linecap="round"/>` +
+      `<path ${S("#fbf6ea", 2.2)} d="M25 19 C25 13 35 13 35 19 C33 21 27 21 25 19 Z"/><path d="M27 16 Q30 13 33 16" fill="none" stroke="${O}" stroke-width="1.6" stroke-linecap="round"/>` +
+      (f ? face(30, 38, 0.85) : ""),
+    // ---- candidates (not yet in the game's mix; Jaime is choosing) ----
+    // turnip cake A (lo bak go): a pan-fried block, golden seared top, little bits of sausage inside
+    turnip: (f) =>
+      `<path ${S("#f4e6c8")} d="M10 24 L50 24 L50 46 Q50 49 47 49 H13 Q10 49 10 46 Z"/>` +
+      `<path ${S("#e2a957")} d="M10 24 L16 16 H54 L50 24 Z"/><path ${S("#e2a957")} d="M50 24 L54 16 V40 L50 46 Z"/>` +
+      `<circle cx="16" cy="30" r="1.4" fill="#c9553f"/><circle cx="44" cy="31" r="1.4" fill="#c9553f"/><circle cx="20" cy="44" r="1.2" fill="#8fbf6a"/><circle cx="41" cy="44" r="1.3" fill="#c9553f"/>` +
+      `<path d="M22 19.5 H30 M35 19.5 H44" stroke="#f3c983" stroke-width="2" stroke-linecap="round"/>` + (f ? face(30, 37, 0.8) : ""),
+    // mango pudding: turned out of a fluted mould: a round top, ridges running down, a little shine on the side
+    mango: (f, k) => {
+      const body = "M11 46 C11 36 14 26 19 20 C22 17 38 17 41 20 C46 26 49 36 49 46 Z";
+      return `<ellipse ${S("#fffaf0", 2.2)} cx="30" cy="47" rx="23" ry="5"/>` +
+        `<defs><clipPath id="mg${k}"><path d="${body}"/></clipPath></defs>` +
+        `<path d="${body}" fill="#ffb347"/>` +
+        `<g clip-path="url(#mg${k})"><path d="M22 21 C19 30 17 38 16 47 M26 22 C25 31 24 39 24 47 M34 22 C35 31 36 39 36 47 M38 21 C41 30 43 38 44 47" fill="none" stroke="#f09a2e" stroke-width="1.8" stroke-linecap="round"/></g>` +
+        `<ellipse ${S("#ffc165", 2)} cx="30" cy="20" rx="10.5" ry="3.4"/>` +
+        `<path ${S("none")} d="${body}"/>` +
+        `<path d="M15.5 40 Q15.5 33 17.5 28" fill="none" stroke="#ffd79a" stroke-width="2.6" stroke-linecap="round"/>` + (f ? face(30, 36, 0.85) : "");
+    },
+    // turnip cake B: a flat front-facing slice, golden seared top band, bits of sausage and spring onion
+    turnip2: (f, k) => {
+      const body = "M9 22 Q9 18 13 18 H47 Q51 18 51 22 V44 Q51 48 47 48 H13 Q9 48 9 44 Z";
+      return `<defs><clipPath id="tc${k}"><path d="${body}"/></clipPath></defs>` +
+        `<path d="${body}" fill="#f4e6c8"/>` +
+        `<g clip-path="url(#tc${k})"><path d="M0 0 H60 V25 Q45 27 30 25 Q15 23 0 25 Z" fill="#e2a957"/>` +
+        `<path d="M0 48 H60 V44 Q45 46 30 44 Q15 42 0 44 Z" fill="#ecc489"/></g>` +
+        `<path d="M15 21 H24 M33 21 H42" stroke="#f3c983" stroke-width="2" stroke-linecap="round"/>` +
+        `<rect x="14" y="31" width="3.2" height="2.4" rx="1" fill="#c9553f"/><rect x="43" y="32" width="3.2" height="2.4" rx="1" fill="#c9553f"/><circle cx="19" cy="39" r="1.3" fill="#8fbf6a"/><circle cx="41" cy="40" r="1.3" fill="#8fbf6a"/>` +
+        `<path ${S("none")} d="${body}"/>` + (f ? face(30, 35, 0.8) : "");
+    },
     // a bamboo steamer with its lid: slats sit under the band
     steamer: () =>
       `<path ${S("#e8c48a")} d="M6 32 H54 V48 Q54 52 50 52 H10 Q6 52 6 48 Z"/>` +
@@ -68,8 +110,9 @@ window.DIMSUM = (function () {
       `<rect ${S("#e8c48a", 2.2)} x="25" y="15" width="10" height="5" rx="2.5"/>`,
   };
   return {
-    kinds: ["hargow", "siumai", "bao", "tart", "lomaigai"],
-    names: { hargow: "har gow", siumai: "siu mai", bao: "char siu bao", tart: "egg tart", lomaigai: "lo mai gai", steamer: "steamer" },
+    kinds: ["hargow", "siumai", "bao", "tart", "lomaigai", "xlb", "sesame"],
+    candidates: ["mango", "turnip", "turnip2"],
+    names: { hargow: "har gow", siumai: "siu mai", bao: "char siu bao", tart: "egg tart", lomaigai: "lo mai gai", steamer: "steamer", sesame: "sesame ball", xlb: "xiao long bao", turnip: "turnip cake A", turnip2: "turnip cake B", mango: "mango pudding" },
     svg(kind, o = {}) {
       const k = "d" + ++uid;
       return `<svg viewBox="0 0 60 60" aria-hidden="true">${D[kind](o.face !== false, k)}</svg>`;
