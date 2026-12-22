@@ -40,6 +40,18 @@ a { color: inherit; }
   padding: 5px 12px;
 }
 .back:hover { background: var(--wood-light); }
+/* the Dress-Up Closet: a pill like Portfolio's, top right, with a little drawn wardrobe (Jaime, 2026-12-22) */
+.closet {
+  position: absolute; top: 14px; right: 20px; z-index: 3;
+  display: flex; align-items: center; gap: 4px;
+  font-size: 14px; font-weight: 700; text-decoration: none;
+  background: var(--cream); border: 2px solid var(--ink); border-radius: 999px;
+  padding: 2px 12px 2px 6px; transition: transform .15s, background .15s;
+}
+.closet .ic { width: 28px; height: 28px; vertical-align: 0; }
+.closet:hover, .closet:active { background: var(--wood-light); transform: translateY(-1px); }
+.closet:hover .ic { animation: closet-rock 1.2s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes closet-rock { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
 .sign {
   display: flex; align-items: center; justify-content: center; gap: 14px;
   margin: 30px auto 0;
@@ -176,6 +188,7 @@ a.tile-in:focus-visible { outline: 4px solid var(--rose); outline-offset: 4px; }
 @media (max-width: 560px) {
   .top { padding: 12px 14px 0; }
   .back { position: static; display: inline-block; font-size: 13px; }
+  .closet { top: 12px; right: 14px; font-size: 13px; padding: 1px 11px 1px 5px; }
   .sign { margin-top: 10px; gap: 8px; }
   .mascot { width: 74px; }
   .sign-text { padding: 8px 14px 10px; }
@@ -223,7 +236,7 @@ a.tile-in:focus-visible { outline: 4px solid var(--rose); outline-offset: 4px; }
 /* Installed as an app (home screen): no "< Portfolio" button. The web page keeps it for visitors from the portfolio. */
 html.installed .back { display: none; }
 /* keyboard focus: the same rose ring as the tiles */
-.chip:focus-visible, .back:focus-visible, .search-clear:focus-visible { outline: 4px solid var(--rose); outline-offset: 3px; }
+.chip:focus-visible, .back:focus-visible, .closet:focus-visible, .search-clear:focus-visible { outline: 4px solid var(--rose); outline-offset: 3px; }
 @media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) { .back { display: none; } }
 
 /* ---------- search field: a cream pill like the chips, a drawn magnifier, a round clear button ---------- */
