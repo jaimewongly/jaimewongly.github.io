@@ -196,7 +196,7 @@ button { font-family: inherit; color: inherit; }
 .swatches .pcs { display: flex; } .swatches .pcs svg { width: 30px; height: 30px; }
 .set .big { display: block; margin: 16px auto 0; }
 
-.party { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 3; }
+.party { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
 .party i { position: absolute; top: -40px; width: 26px; height: 26px; animation: fall linear forwards; }
 .party i svg { width: 100%; height: 100%; }
 @keyframes fall { to { transform: translateY(110vh) rotate(var(--r, 200deg)); } }
