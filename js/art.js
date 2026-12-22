@@ -13,7 +13,7 @@ window.ART = (() => {
   const ENV  = ["", "#ffb98a", "#ffe07a", "#b6e3a0", "#8fd6cb", "#9fc8f2", "#ff9f8a", "#f2c992"];
   const ENV2 = ["", "#f39a66", "#f4c94e", "#91cf78", "#66c0b3", "#76aee6", "#ef7f69", "#dca866"];
   const BASKET = "#d9a46a", RIM = "#b98a52";
-  const HOST = { h: 4 };    // the colour of Daisy's balloon
+  const HOST = { h: 2 };    // the colour of Daisy's balloon: sunny yellow (Jaime, 2026-12-22; it was teal)
   let uid = 0;
 
   // One balloon's envelope, centred on cx, top at ty, radius R. Everything scales with R, so the host's big
