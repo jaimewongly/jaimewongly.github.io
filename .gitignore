@@ -4,3 +4,4 @@ tools/*.txt
 !tools/words.txt
 !tools/extra-words.txt
 tools/mock/crossword-mock.*
+tools/mock/word-nook-live.jpg
