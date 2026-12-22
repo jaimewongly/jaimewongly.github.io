@@ -982,5 +982,10 @@ window.SL_LEVELS = {
  "win-screens/noon-and-moon-2/moon-then-sun": 1.2,
  "win-screens/noon-and-moon-2/sunrise-box": -0.2,
  "win-screens/noon-and-moon-2/starlight-to-sunlight": -1,
- "win-screens/noon-and-moon-2/morning-birds": -1.1
+ "win-screens/noon-and-moon-2/morning-birds": -1.1,
+ "win-screens/snowfall-stars-2/crystal-cascade": 0,
+ "win-screens/snowfall-stars-2/star-hops-crystal": 0.6,
+ "win-screens/snowfall-stars-2/snowflake-waltz": 0.1,
+ "win-screens/snowfall-stars-2/frost-sparkle": -2.8,
+ "win-screens/sunny-stacks/stamp-and-twinkle": 4.3
 };

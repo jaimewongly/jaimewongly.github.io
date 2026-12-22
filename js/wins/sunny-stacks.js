@@ -80,6 +80,13 @@
         [N.C6, N.E6, N.G6].forEach((f) => deskBell(v, 1.56, f, 0.06));
         [N.E6, N.G6, N.C7].forEach((f, i) => box(v, 1.56 + i * 0.03, f, 0.045));
       } },
+      { id: "stamp-and-twinkle", name: "Stamp and Twinkle (Jaime's pick)", desc: "Stamp of Approval's stamp and riffling pages, then today's three soft twinkles, with no desk bells or music box", play: (v) => {
+        v.tone({ f: 420, to: 180, glide: 0.09, dur: 0.16, vol: 0.16, attack: 0.002 });
+        v.noise({ filter: "lowpass", f: 900, dur: 0.08, vol: 0.14, attack: 0.001 });
+        v.noise({ f: 1500, dur: 0.06, vol: 0.1, q: 1, attack: 0.001 });
+        pages(v, 0.2, 18, 0.5, 0.05);
+        [N.B6, N.E7, N.Gb7].forEach((f, i) => v.bell({ at: 0.8 + i * 0.09, f, vol: 0.035, parts: INST.triangle, len: 0.6, wet: 0.5 }));
+      } },
       { id: "clock-chimes", name: "Reading-Room Clock", desc: "The library clock plays its chime tune on big tubular bells, then a deep bong and a sparkle", play: (v) => {
         [N.E5, N.C5, N.D5, N.G4].forEach((f, i) => rbell(v, i * 0.2, f, 0.04, 0.6));
         [N.G4, N.D5, N.E5, N.C5].forEach((f, i) => rbell(v, 0.88 + i * 0.2, f, 0.04, i === 3 ? 1 : 0.6));
