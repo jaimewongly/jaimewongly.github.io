@@ -86,36 +86,52 @@ window.SND = (() => {
     }
     g.connect(master); o.start(t); o.stop(t + len + 0.03); lfo.start(t); lfo.stop(t + len + 0.03);
   }
-  // A deep, real-sounding voice (from Sound Lab, round 2, "Gentle Giant", Jaime's pick): a buzz from the
-  // "throat" through three resonances in a row (the mouth's formants) that move through the vowel, a breathy
-  // "h", and a little natural unsteadiness in the pitch. A bigger head (lower p) has a bigger mouth too.
+  // The heads' voice: "Happy Hoo" (Sound Lab round 3, Jaime's pick). Made like a real voice: a vocal-fold
+  // pulse (a Rosenberg glottal pulse, so no hard buzz) through three mouth resonances in a row that move
+  // through the vowel; the pitch and loudness wander at random (jitter and shimmer); each word scoops up into
+  // its note; a breathy "h" before it. A bigger head (lower p) has a bigger mouth too.
   const VOWEL = { uh: [600, 1120, 2350], o: [470, 800, 2350], u: [330, 740, 2250], p: [260, 700, 2150] };
   const BW = [100, 130, 210];
-  const GIANT = 0.44;   // level: measured through this chain to match the old grunt (energy within 1 dB, same peak)
+  const GIANT = 0.44;   // level: measured through this chain to match the old grunt
+  let pulse = null;
+  function glottal(c) {   // one period of the pulse's slope, as a wave an oscillator can play (made once)
+    if (pulse) return pulse;
+    const tp = 0.42, tn = 0.22, N = 2048, g = new Float32Array(N), d = new Float32Array(N);
+    for (let i = 0; i < N; i++) { const t = i / N; g[i] = t < tp ? 0.5 * (1 - Math.cos(Math.PI * t / tp)) : t < tp + tn ? Math.cos(Math.PI * (t - tp) / (2 * tn)) : 0; }
+    for (let i = 0; i < N; i++) d[i] = g[(i + 1) % N] - g[i];
+    const H = 64, re = new Float32Array(H + 1), im = new Float32Array(H + 1);
+    for (let k = 1; k <= H; k++) { let a = 0, b = 0; for (let i = 0; i < N; i++) { const w = 2 * Math.PI * k * i / N; a += d[i] * Math.cos(w); b += d[i] * Math.sin(w); } re[k] = a; im[k] = b; }
+    return (pulse = c.createPeriodicWave(re, im));
+  }
+  function wander(c, t, len, rate) {   // a smooth random line between -1 and 1, rate new points a second
+    const sr = c.sampleRate, n = Math.ceil(sr * len), b = c.createBuffer(1, n, sr), d = b.getChannelData(0), step = Math.round(sr / rate);
+    let a = Math.random() * 2 - 1, z = Math.random() * 2 - 1;
+    for (let i = 0; i < n; i++) { const k = i % step; if (k === 0 && i) { a = z; z = Math.random() * 2 - 1; } d[i] = a + (z - a) * (1 - Math.cos(Math.PI * k / step)) / 2; }
+    const src = c.createBufferSource(); src.buffer = b; src.start(t); src.stop(t + len); return src;
+  }
   function say(sy, p, at) {
     const c = ensure(); if (!c) return;
     const size = 0.94 / Math.pow(p, 0.3), t0 = c.currentTime + at, tv = t0 + (sy.h || 0), end = tv + sy.dur;
-    const mouth = c.createGain(), res = [0, 1, 2].map(() => c.createBiquadFilter()), top = c.createBiquadFilter(), amp = c.createGain();
+    const mouth = c.createGain(), res = [0, 1, 2].map(() => c.createBiquadFilter()), top = c.createBiquadFilter(), sh = c.createGain(), amp = c.createGain();
     res.forEach((r, k) => {
       r.type = "lowpass";
       sy.fm.forEach(([t, vw], j) => { const hz = VOWEL[vw][k] * size; if (j === 0) r.frequency.setValueAtTime(hz, t0); else r.frequency.linearRampToValueAtTime(hz, tv + t); });
       r.Q.value = 20 * Math.log10(VOWEL[sy.fm[0][1]][k] / BW[k]);
     });
-    top.type = "lowpass"; top.frequency.value = 3600; top.Q.value = 0;
-    mouth.connect(res[0]).connect(res[1]).connect(res[2]).connect(top).connect(amp);
+    top.type = "lowpass"; top.frequency.value = 2600; top.Q.value = -3;
+    mouth.connect(res[0]).connect(res[1]).connect(res[2]).connect(top).connect(sh).connect(amp);
+    sh.gain.value = 1; const shg = c.createGain(); shg.gain.value = 0.06; wander(c, t0, end - t0 + 0.1, 18).connect(shg).connect(sh.gain);   // shimmer
     amp.gain.value = GIANT * (sy.vol || 1); amp.connect(master);
-    const o = c.createOscillator(), vg = c.createGain();
-    o.type = "sawtooth";
-    sy.f.forEach(([t, hz], j) => { if (j === 0) o.frequency.setValueAtTime(hz * p, tv); else o.frequency.exponentialRampToValueAtTime(hz * p, tv + t); });
-    for (const [rate, depth] of [[5.3, 0.012], [2.1, 0.008], [11.7, 0.004]]) {
-      const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = rate * (0.9 + Math.random() * 0.2); lg.gain.value = sy.f[0][1] * p * depth;
-      l.connect(lg).connect(o.frequency); l.start(tv); l.stop(end + 0.05);
-    }
-    vg.gain.setValueAtTime(0.0001, tv); vg.gain.exponentialRampToValueAtTime(1, tv + 0.035);
+    const f0 = sy.f[0][1] * p, o = c.createOscillator(), vg = c.createGain();
+    o.setPeriodicWave(glottal(c));
+    o.frequency.setValueAtTime(f0 * 0.93, tv); o.frequency.exponentialRampToValueAtTime(f0, tv + 0.05);   // scoop up into the note
+    sy.f.forEach(([t, hz], j) => { if (j) o.frequency.exponentialRampToValueAtTime(hz * p, tv + t); });
+    for (const [rate, depth] of [[16, 0.012], [3.5, 0.01]]) { const wg = c.createGain(); wg.gain.value = f0 * depth; wander(c, tv, sy.dur + 0.1, rate).connect(wg).connect(o.frequency); }   // jitter
+    vg.gain.setValueAtTime(0.0001, tv); vg.gain.exponentialRampToValueAtTime(1, tv + 0.045);
     if (sy.close) { vg.gain.setValueAtTime(1, end - 0.03); vg.gain.exponentialRampToValueAtTime(0.0001, end); }
-    else { vg.gain.setValueAtTime(1, tv + sy.dur * 0.45); vg.gain.exponentialRampToValueAtTime(0.0001, end); }
+    else { vg.gain.setValueAtTime(1, tv + sy.dur * 0.4); vg.gain.exponentialRampToValueAtTime(0.0001, end); }
     o.connect(vg).connect(mouth); o.start(tv); o.stop(end + 0.05);
-    const n = c.createBufferSource(), nh = c.createBiquadFilter(), ng = c.createGain(), br = sy.breath == null ? 0.12 : sy.breath;
+    const n = c.createBufferSource(), nh = c.createBiquadFilter(), ng = c.createGain(), br = sy.breath == null ? 0.25 : sy.breath;
     const len = sy.dur + (sy.h || 0) + 0.1, buf = c.createBuffer(1, Math.ceil(c.sampleRate * len), c.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     n.buffer = buf; nh.type = "highpass"; nh.frequency.value = 300;
@@ -127,13 +143,13 @@ window.SND = (() => {
     n.connect(nh).connect(ng).connect(mouth); n.start(t0); n.stop(end + 0.05);
   }
   const GIANT_SAYS = {
-    hup: { h: 0.03, dur: 0.15, f: [[0, 80], [0.15, 90]], fm: [[0, "u"], [0.11, "u"], [0.15, "p"]], close: true, breath: 0.25 },
-    hoh: { h: 0.04, dur: 0.52, f: [[0, 88], [0.1, 86], [0.52, 64]], fm: [[0, "u"], [0.25, "o"], [0.52, "u"]], breath: 0.3 },
-    oof: { h: 0.02, dur: 0.22, f: [[0, 76], [0.22, 58]], fm: [[0, "uh"], [0.12, "uh"], [0.22, "u"]], breath: 0.3 },   // a falling tower: a short, low "uhf"
+    hup: { h: 0.06, dur: 0.17, f: [[0, 82], [0.17, 92]], fm: [[0, "u"], [0.13, "u"], [0.17, "p"]], close: true, breath: 0.3 },              // "hoop!"
+    hoh: { h: 0.06, dur: 0.6, f: [[0, 86], [0.18, 96], [0.6, 64]], fm: [[0, "u"], [0.2, "u"], [0.4, "o"], [0.6, "u"]], breath: 0.3 },     // "hoo-ooh", lifts then falls
+    oof: { h: 0.02, dur: 0.22, f: [[0, 76], [0.22, 58]], fm: [[0, "uh"], [0.12, "uh"], [0.22, "u"]], breath: 0.3, vol: 1.4 },              // a falling tower: a short, low "uhf", a bit louder so it is heard
   };
   // The heads' voices when a level is won: each head has its own pitch (p, about 0.85 to 1.3), first a short
   // rising "hup" as it hops, then a falling "hoh" as it lands its second hop. Other styles to try (Sound Lab):
-  //   giant (default, Gentle Giant), grunt, boop (round and soft), hum (closed-mouth "mm"), oof (a low thump of a voice)
+  //   giant (default, Happy Hoo), grunt, boop (round and soft), hum (closed-mouth "mm"), oof (a low thump of a voice)
   const VOICES = {
     giant: [(p, at) => say(GIANT_SAYS.hup, p, at), (p, at) => say(GIANT_SAYS.hoh, p, at)],
     "giant-oof": [(p, at) => say(GIANT_SAYS.oof, p, at), (p, at) => say(GIANT_SAYS.oof, p, at)],
