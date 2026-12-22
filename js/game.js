@@ -297,8 +297,71 @@
   function hideCard() { $("card").hidden = true; }
 
   // ---------- wiring ----------
-  $("tray").addEventListener("click", (e) => { const b = e.target.closest(".pick"); if (b) pick(b.dataset.k); });
-  $("board").addEventListener("click", (e) => { const b = e.target.closest("button.slot"); if (b) takeOut(+b.dataset.slot); });
+  $("tray").addEventListener("click", (e) => { if (dragged()) return; const b = e.target.closest(".pick"); if (b) pick(b.dataset.k); });
+  $("board").addEventListener("click", (e) => { if (dragged()) return; const b = e.target.closest("button.slot"); if (b) takeOut(+b.dataset.slot); });
+
+  // ---------- dragging (Jaime): tray to any spot, or spot to spot to swap; off the row takes it out ----------
+  // Taps still work as before. A drag starts once the finger moves a few pixels.
+  let drag = null, justDragged = 0;
+  const dragged = () => Date.now() - justDragged < 350;
+  function dropOn(k, from, to) {   // from: a spot number, or -1 for the tray; to: a spot number, or -1 for off the row
+    if (from >= 0 && to === from) return;
+    if (to < 0) { if (from >= 0) { st.cur[from] = null; st.sel = from; S.sfx.remove(); persist(); render(); } return; }
+    if (from >= 0) { const there = st.cur[to]; st.cur[to] = k; st.cur[from] = there; }   // swap (or move to an empty spot)
+    else {
+      const was = st.repeats ? -1 : st.cur.indexOf(k);
+      if (was >= 0) st.cur[was] = st.cur[to];   // that flavour was already in the row: the two trade places
+      st.cur[to] = k;
+    }
+    st.sel = null;
+    S.sfx.place();
+    persist(); render(-1, to);
+  }
+  function startDrag(e) {
+    if (st.done || e.button > 0) return;
+    const pickEl = e.target.closest(".pick"), slotEl = e.target.closest(".row.cur button.slot");
+    let k, from;
+    if (pickEl) { k = pickEl.dataset.k; from = -1; }
+    else if (slotEl && st.cur[+slotEl.dataset.slot]) { from = +slotEl.dataset.slot; k = st.cur[from]; }
+    else return;
+    drag = { k, from, x: e.clientX, y: e.clientY, id: e.pointerId, on: false, ghost: null, src: pickEl || slotEl };
+  }
+  function overSpot(x, y) {
+    const el = document.elementFromPoint(x, y), s = el && el.closest(".row.cur button.slot");
+    return s ? +s.dataset.slot : -1;
+  }
+  addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.on) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 7) return;
+      drag.on = true;
+      const g = document.createElement("div");
+      g.className = "drag-ghost"; g.innerHTML = T.svg(drag.k, { face: true });
+      document.body.appendChild(g); drag.ghost = g;
+      if (drag.from >= 0) drag.src.classList.add("lifted");
+      S.sfx.tap();
+    }
+    drag.ghost.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+    const to = overSpot(e.clientX, e.clientY);
+    document.querySelectorAll(".row.cur button.slot").forEach((b) => b.classList.toggle("over", +b.dataset.slot === to));
+    e.preventDefault();
+  }, { passive: false });
+  function endDrag(e, cancel) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null;
+    if (!d.on) return;
+    justDragged = Date.now();
+    d.ghost.remove(); d.src.classList.remove("lifted");
+    document.querySelectorAll(".row.cur button.slot.over").forEach((b) => b.classList.remove("over"));
+    if (cancel) return;
+    const to = overSpot(e.clientX, e.clientY);
+    if (to < 0 && d.from < 0) return;   // a tray chocolate dropped nowhere: nothing happens
+    dropOn(d.k, d.from, to);
+  }
+  $("tray").addEventListener("pointerdown", startDrag);
+  $("board").addEventListener("pointerdown", startDrag);
+  addEventListener("pointerup", (e) => endDrag(e, false));
+  addEventListener("pointercancel", (e) => endDrag(e, true));
   $("undo").addEventListener("click", undo);
   $("serve").addEventListener("click", serve);
   $("again").addEventListener("click", () => { hideCard(); stopRain(); newGame(); });
@@ -322,6 +385,7 @@
     "Psst: gold is a right flavour, right spot. Chocolate is right flavour, wrong spot.",
     "Psst: try moving just one chocolate at a time to see which star changes.",
     "Psst: tap a chocolate in your row to take it back out.",
+    "Psst: drag a chocolate onto any spot, or drag two in your row to swap them.",
   ];
   let tipI = 0;
   $("host").addEventListener("click", () => { hop(); say(TIPS[tipI++ % TIPS.length]); });

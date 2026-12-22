@@ -143,3 +143,11 @@ dialog#how .btn { width: 100%; }
 
 /* our regulars (js/visitors.js): spare height only, it gives way before the board does */
 #app > .regs { flex: 0 1000 auto; min-height: 0; overflow: hidden; margin-top: 2px; }
+
+/* dragging chocolates (tray to a spot, spot to spot) */
+.pick, .row.cur button.slot { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.drag-ghost { position: fixed; left: -26px; top: -40px; width: 52px; height: 52px; pointer-events: none; z-index: 50; }
+.drag-ghost svg { width: 100%; height: 100%; display: block; }
+.row.cur button.slot.over .doily path { stroke-dasharray: 3 2.5; }
+.row.cur button.slot.over .doily { transform: translateX(-50%) scale(1.12); }
+button.slot.lifted .tr { opacity: 0.3; }
