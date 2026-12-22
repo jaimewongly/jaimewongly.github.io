@@ -840,5 +840,10 @@ window.SL_LEVELS = {
  "dim-sums/win/bell-tower": -5.7,
  "dim-sums/win/temple-bell": -3.2,
  "dim-sums/win/lantern-cascade": -6.6,
- "dim-sums/win/imperial-gong": -4.9
+ "dim-sums/win/imperial-gong": -4.9,
+ "dim-sums/win-2/great-gong": -5.8,
+ "dim-sums/win-2/drums-and-gong": -4.3,
+ "dim-sums/win-2/firecracker-gong": -3.2,
+ "dim-sums/win-2/gong-temple-bells": -4.1,
+ "dim-sums/win-2/grand-finale": -6.5
 };
