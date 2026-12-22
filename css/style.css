@@ -45,8 +45,9 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .secret svg { display: block; width: 96px; height: 48px; }
 
 /* the board: a chocolate box, one row per guess, a line between rows */
-.board { flex: 1 1 auto; min-height: 0; margin: 6px 10px 0; background: var(--box); border: 3px solid var(--ink); border-radius: 16px; padding: 4px 6px; display: flex; flex-direction: column; }
-.row { flex: 1 1 0; min-height: 0; max-height: 46px; display: flex; align-items: center; gap: 4px; border-bottom: 2px solid var(--box-line); padding: 0 2px; }
+/* the board hugs its rows (each up to 46px); on tall phones the spare height becomes wallpaper below the buttons */
+.board { flex: 0 1 auto; min-height: 0; margin: 6px 10px 0; background: var(--box); border: 3px solid var(--ink); border-radius: 16px; padding: 4px 6px; display: flex; flex-direction: column; }
+.row { flex: 1 1 46px; min-height: 0; max-height: 46px; display: flex; align-items: center; gap: 4px; border-bottom: 2px solid var(--box-line); padding: 0 2px; }
 .row:last-child { border-bottom: 0; }
 .row.cur { background: var(--cur); border-radius: 10px; border-bottom-color: transparent; }
 .row .n { width: 14px; flex: none; font-size: 12px; font-weight: 600; text-align: center; opacity: 0.7; }
