@@ -1,4 +1,4 @@
-/* Win screens: turns SL_WINS (one entry per game, from js/wins/*.js) into one Sound Lab section. */
+/* Win screens: turns SL_WINS (one entry per game, from js/wins/<game>.js) into one Sound Lab section. */
 (function () {
   "use strict";
   const wins = window.SL_WINS || [];

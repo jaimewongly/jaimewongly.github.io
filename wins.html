@@ -45,11 +45,15 @@
   </main>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <script>
+  // this page has one section: open it, whatever game Sound Lab last remembered
+  if (location.hash.slice(1) !== "win-screens") history.replaceState(null, "", "#win-screens");
+  </script>
   <script src="js/synth.js?v=20261221w"></script>
   <script src="js/levels.js?v=20261221w"></script>
   <script src="js/lab.js?v=20261220u"></script>
   <script src="js/decided.js?v=20261220e"></script>
-  <script src="js/wins/_start.js?v=20261221a"></script>
+  <script src="js/wins/0-start.js?v=20261221b"></script>
   <script src="js/wins/beep-beep-crossing.js?v=20261221a"></script>
   <script src="js/wins/big-top-meadow.js?v=20261221a"></script>
   <script src="js/wins/breezy-blimp.js?v=20261221a"></script>
@@ -80,7 +84,7 @@
   <script src="js/wins/tiki-getaway.js?v=20261221a"></script>
   <script src="js/wins/tile-garden.js?v=20261221a"></script>
   <script src="js/wins/yarn-paws.js?v=20261221a"></script>
-  <script src="js/wins/_end.js?v=20261221a"></script>
+  <script src="js/wins/z-end.js?v=20261221b"></script>
   <script>
   // one chip per game, jumping to its row (the section's own headings)
   window.addEventListener("DOMContentLoaded", () => setTimeout(() => {
