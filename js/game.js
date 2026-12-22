@@ -651,11 +651,11 @@
   function burst() {
     const sky = $("sky"), pm = $("postmark").getBoundingClientRect(), r = board.getBoundingClientRect();
     const fills = ["#fffdf7", "#ffd3dc", "#cfe3fb", "#fff0a8", "#c9ecd9", "#e8d8f6"];
-    const count = window.innerWidth < 600 ? 34 : 40, reach = Math.max(r.width, 300) * 0.75;
+    const count = window.innerWidth < 600 ? 51 : 60, reach = Math.max(r.width, 300) * 0.85;   // 1.5x (Jaime)
     const ox = pm.left + pm.width * 0.27, oy = pm.top + pm.height / 2;   // the round date-stamp
     let h = "";
     for (let i = 0; i < count; i++) {
-      const kind = i % 3, a = (i / count) * Math.PI * 2 + Math.random() * 0.3, d = reach * (0.45 + Math.random() * 0.6);
+      const kind = i % 3, a = (i / count) * Math.PI * 2 + Math.random() * 0.3, d = reach * (0.3 + ((i * 0.618) % 1) * 0.7 + Math.random() * 0.15);   // near and far rings, so the burst fills out evenly
       const dx = Math.cos(a) * d, dy = Math.sin(a) * d * 0.85 - 60, fall = 160 + Math.random() * 220;
       const s = kind === 0 ? 30 + Math.random() * 16 : kind === 1 ? 24 + Math.random() * 12 : 32 + Math.random() * 14;
       const art = kind === 0 ? ART.envelope(fills[i % fills.length]) : kind === 1 ? stampPiece(i) : bowPiece();
