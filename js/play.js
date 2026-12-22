@@ -512,25 +512,168 @@ class PlayScene extends Phaser.Scene {
     if (calm) [this.gLines, this.gCells, this.gBands].forEach((o) => o.setAlpha(0));
     else this.tweens.add({ targets: [this.gLines, this.gCells, this.gBands], alpha: 0, duration: 500, delay: 250 + maxDelay * 0.5 });
 
-    this.time.delayedCall(calm ? 0 : maxDelay + 450, () => {
+    // The picture lands on its card (still = at once, for reduced motion or a skip).
+    let landed = false, cardUp = false;
+    const land = (still) => {
+      landed = true;
       Sfx.win();
-      if (calm) this.gCard.setAlpha(0);
+      if (still) this.gCard.setAlpha(0);
       else {
         sparkleBurst(this, pic.x, pic.y, 16, Object.values(p.palette).concat([THEME.sun, THEME.accent]), C * cell * 0.7);
         this.tweens.add({ targets: this.gCard, alpha: 0, duration: 350 });
       }
-      this.buildSolvedView(pic);
-      // then the gentle card: the finished pal hops out of the picture
-      const next = this.nextIndex();
-      this.time.delayedCall(calm ? 0 : 1100, () => HUD.showWin(p, this.mistakes, next, {
+      this.buildSolvedView(pic, still);
+    };
+    // then the gentle card: the finished pal hops out of the picture
+    const next = this.nextIndex();
+    const showCard = () => {
+      if (cardUp) return;
+      cardUp = true;
+      if (this.winSkipOff) this.winSkipOff();
+      HUD.showWin(p, this.mistakes, next, {
         onNext: () => this.scene.start(next === null ? 'Select' : 'Play', next === null ? {} : { index: next }),
         onAdmire: () => this.revealSolved && this.revealSolved(),
-      }));
+      });
+    };
+    if (calm) { land(true); showCard(); return; }
+
+    this.time.delayedCall(maxDelay + 450, () => {
+      land(false);
+      const peak = this.pixelFireworks();
+      this.time.delayedCall(peak, showCard); // the card waits for the fireworks to peak
+    });
+
+    // Tap-to-skip: a tap or key anywhere during the show settles the picture on its card and brings the card now.
+    const tiles = pic.list.slice();
+    this.armSkip(() => {
+      this.tweens.killAll();
+      this.time.removeAllEvents();
+      this.children.list.filter((o) => o.depth >= 50).forEach((o) => o.destroy()); // sparkles and firework pixels
+      fade.forEach((t) => t.setAlpha(0));
+      tiles.forEach((t) => t.setScale(1));
+      [this.gLines, this.gCells, this.gBands].forEach((o) => o.setAlpha(0));
+      if (!landed) land(true);
+      else {
+        const { cx, cy, scale } = this.picHome;
+        pic.setPosition(cx, cy).setScale(scale);
+        this.solvedCard.setAlpha(1);
+        this.gCard.setAlpha(0);
+      }
+      this.tweens.add({ targets: pic, scale: pic.scale * 1.03, duration: 1300, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+      showCard();
     });
   }
 
+  // Listens for a tap or key anywhere on the page until the card shows (or the scene ends), then calls onSkip
+  // and swallows the click that follows the tap, so it can't land on the card.
+  armSkip(onSkip) {
+    const eat = (e) => { e.stopPropagation(); e.preventDefault(); };
+    const go = (e) => {
+      if (e.type === 'keydown' && ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+      off();
+      e.preventDefault();
+      if (e.type === 'pointerdown') {
+        window.addEventListener('click', eat, { capture: true, once: true });
+        setTimeout(() => window.removeEventListener('click', eat, true), 600);
+      }
+      onSkip();
+    };
+    const off = () => {
+      window.removeEventListener('pointerdown', go, true);
+      window.removeEventListener('keydown', go, true);
+      this.winSkipOff = null;
+    };
+    window.addEventListener('pointerdown', go, true);
+    window.addEventListener('keydown', go, true);
+    this.winSkipOff = off;
+    this.events.once('shutdown', off);
+  }
+
+  // The win's fireworks, in the finished picture's own colours: first the picture's squares burst out
+  // as pixels where it lands, then pixel rockets climb and pop into bigger copies of the picture that
+  // spread out, droop and fade. Returns when the show peaks (ms from now), for the card.
+  pixelFireworks() {
+    const { w, h } = viewSize(this);
+    const p = this.p, { cx, cy, S } = this.picHome;
+    const big = Math.max(this.C, this.R), sqPx = S / big;
+    const squares = []; // every coloured square: its offset from the picture's middle (in squares) and its colour
+    p.rows.forEach((row, r) => [...row].forEach((ch, c) => {
+      if (ch !== '.') squares.push([c + 0.5 - this.C / 2, r + 0.5 - this.R / 2, hex(p.palette[ch])]);
+    }));
+    const some = (n) => (squares.length <= n ? squares : Phaser.Utils.Array.Shuffle(squares.slice()).slice(0, n));
+    // one pixel: flies from (x0, y0) by (vx, vy) easing out, falls a little, then fades
+    const pixel = (x0, y0, size, col, vx, vy, drop, dur, delay) => {
+      const px = this.add.rectangle(x0, y0, size, size, col).setDepth(60).setVisible(false);
+      this.tweens.addCounter({
+        from: 0, to: 1, duration: dur, delay,
+        onStart: () => px.setVisible(true),
+        onUpdate: (tw) => {
+          const t = tw.getValue(), e = 1 - Math.pow(1 - t, 3);
+          px.setPosition(x0 + vx * e, y0 + vy * e + drop * t * t);
+          px.setAlpha(t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4);
+          px.setScale(1 - 0.35 * t);
+        },
+        onComplete: () => px.destroy(),
+      });
+    };
+    // 1) the picture bursts: a pixel flies out of every square, straight out from the middle
+    const main = 700; // the glide onto the card ends here
+    const mainSize = Math.max(8, Math.min(sqPx * 0.6, 30));
+    const copies = squares.length < 40 ? 2 : 1;
+    some(150).forEach(([dx, dy, col], i) => {
+      for (let k = 0; k < copies; k++) {
+        const len = Math.hypot(dx, dy);
+        const a = (len > 0.01 ? Math.atan2(dy, dx) : Math.random() * Math.PI * 2) + (Math.random() - 0.5) * (k ? 0.9 : 0.35);
+        const d = Math.min(w, h) * (0.28 + Math.random() * 0.22) * (k ? 0.65 : 1) * (0.55 + 0.45 * Math.min(1, (len * 2) / big + 0.3));
+        pixel(cx + dx * sqPx, cy + dy * sqPx, mainSize * (k ? 0.7 : 1), col, Math.cos(a) * d, Math.sin(a) * d, 90, 1300 + Math.random() * 400, main + Math.random() * 60);
+      }
+    });
+    this.time.delayedCall(main, () => Sfx.pop(4));
+    // 2) rockets climb from the bottom and pop into a picture made of pixels that grows outward
+    //    They pop in the open sky around the picture's card (below it on a phone, beside it on a wide screen).
+    const top = HUD.topBottom(), half = S / 2 + 24;
+    const room = { above: cy - half - top, below: h - (cy + half), side: w / 2 - half };
+    let spots = [];
+    if (room.side >= 170) {
+      const l = (w / 2 - half) / 2, r = w - l;
+      spots.push([l, top + (h - top) * 0.3], [r, top + (h - top) * 0.36], [l, top + (h - top) * 0.72], [r, top + (h - top) * 0.68]);
+    }
+    if (room.below >= 150) {
+      const b = cy + half, H = room.below;
+      spots.push([w * 0.27, b + H * 0.38], [w * 0.73, b + H * 0.32], [w * 0.5, b + H * 0.66]);
+    }
+    if (room.above >= 110) spots.push([w * 0.2, top + room.above * 0.5], [w * 0.8, top + room.above * 0.45]);
+    if (spots.length < 3) spots.push([w * 0.25, cy - S * 0.25], [w * 0.75, cy - S * 0.3], [w * 0.5, cy + S * 0.3]);
+    spots = spots.slice(0, 5);
+    const shellSize = Math.max(9, Math.min(14, w / 30));
+    const reach = Math.min(w, h, 700) * 0.3;
+    const rings = squares.length < 40 ? [1, 0.7, 0.4] : squares.length < 100 ? [1, 0.6] : [1];
+    let last = main;
+    spots.forEach(([x, y], n) => {
+      const at = 850 + n * 220, climb = 420;
+      last = at + climb;
+      const rocket = this.add.rectangle(x + (Math.random() - 0.5) * 40, h + 10, shellSize, shellSize, hex(THEME.sun)).setDepth(60).setVisible(false);
+      this.tweens.add({
+        targets: rocket, x, y, duration: climb, delay: at, ease: 'Cubic.Out',
+        onStart: () => rocket.setVisible(true),
+        onUpdate: () => { if (Math.random() < 0.5) pixel(rocket.x, rocket.y, shellSize * 0.6, hex(THEME.sun), 0, 6, 10, 350, 0); },
+        onComplete: () => {
+          rocket.destroy();
+          Sfx.pop(n * 2);
+          for (const [dx, dy, col] of some(90)) {
+            for (const k of rings) {
+              const f = (2 * reach * k) / big, j = shellSize * 0.6;
+              pixel(x + dx * 3, y + dy * 3, shellSize, col, dx * f + (Math.random() - 0.5) * j, dy * f + (Math.random() - 0.5) * j, 70, 1300 + Math.random() * 300, 0);
+            }
+          }
+        },
+      });
+    });
+    return last + 200;
+  }
+
   // Shows the finished picture on a card. If `pic` is given it glides into place.
-  buildSolvedView(pic) {
+  buildSolvedView(pic, still) {
     const { w, h } = viewSize(this);
     const p = this.p;
     const { cols, rows } = puzzleSize(p);
@@ -553,7 +696,9 @@ class PlayScene extends Phaser.Scene {
     card.fillStyle(hex(THEME.card)).fillRoundedRect(cx - cardW / 2, cy - cardH / 2, cardW, cardH, 20);
     card.lineStyle(2.5, hex(THEME.cardEdge)).strokeRoundedRect(cx - cardW / 2, cy - cardH / 2, cardW, cardH, 20);
 
-    const calm = calmMotion();
+    const calm = still || calmMotion();
+    this.picHome = { cx, cy, S, scale: pic ? S / (Math.max(this.C, this.R) * this.cell) : 1 };
+    this.solvedCard = card;
     if (pic && calm) {
       pic.setPosition(cx, cy).setScale(S / (Math.max(this.C, this.R) * this.cell));
     } else if (pic) {
@@ -561,7 +706,6 @@ class PlayScene extends Phaser.Scene {
       this.tweens.add({ targets: card, alpha: 1, duration: 500, delay: 150 });
       const currentSize = Math.max(this.C, this.R) * this.cell;
       this.tweens.add({ targets: pic, x: cx, y: cy, scale: S / currentSize, duration: 700, ease: 'Cubic.InOut' });
-      this.time.delayedCall(250, () => confetti(this, Object.values(p.palette).concat([THEME.sun, THEME.accent, THEME.mint])));
     } else {
       const g = this.add.graphics().setDepth(10);
       drawPixelArt(g, p, cx - picW / 2, cy - picH / 2, px);

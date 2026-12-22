@@ -335,23 +335,3 @@ function sparkleBurst(scene, x, y, count, colors, spread) {
     });
   }
 }
-
-function confetti(scene, colors) {
-  const { w, h } = viewSize(scene);
-  for (let i = 0; i < 80; i++) {
-    const cw = Phaser.Math.Between(6, 11);
-    const rect = scene.add.rectangle(Math.random() * w, -20 - Math.random() * 80, cw, cw * 0.6,
-      hex(Phaser.Utils.Array.GetRandom(colors))).setDepth(60);
-    rect.angle = Math.random() * 360;
-    scene.tweens.add({
-      targets: rect,
-      y: h + 30,
-      x: rect.x + Phaser.Math.Between(-80, 80),
-      angle: rect.angle + Phaser.Math.Between(-540, 540),
-      duration: Phaser.Math.Between(1800, 3400),
-      delay: Math.random() * 500,
-      ease: 'Sine.In',
-      onComplete: () => rect.destroy(),
-    });
-  }
-}
