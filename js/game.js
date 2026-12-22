@@ -126,10 +126,8 @@
      sound-lab/js/games/teacup-cryptics.js. Levels are Sound Lab's matched dB, turned into this game's
      scale with the same factor as the House "Soft Boop" it used before (0.785 here = +4.8 dB there). */
   const LAB = (db) => 0.4517 * Math.pow(10, db / 20);
-  const NOTE = (n, oct) => 440 * Math.pow(2, ("C Db D Eb E F Gb G Ab A Bb B".split(" ").indexOf(n) - 9) / 12 + (oct - 4));
   const CUP = [[1, 1, 0.22], [2.32, 0.45, 0.12], [4.25, 0.2, 0.06], [6.7, 0.08, 0.035]];
   const SAUCER = [[1, 1, 0.12], [2.61, 0.35, 0.07], [5.1, 0.12, 0.03]];
-  const MUSICBOX = [[1, 1, 1.1], [3.98, 0.12, 0.25], [6.2, 0.06, 0.09]];
   const touch = (v, at, vol, f) => v.noise({ at, f: f || 6500, q: 1.5, dur: 0.012, vol, attack: 0.001 });
   const clink = (v, at, f, vol, wet, len) => { touch(v, at, vol * 0.5); v.bell({ at, f, vol, parts: CUP, attack: 0.0015, wet: wet == null ? 0.15 : wet, lp: 9000, len: len || 1 }); };
   // tea pouring: band-passed noise whose ring rises as the cup fills, with a few soft burbles
@@ -142,8 +140,6 @@
       v.tone({ at: at + 0.03 + i * 0.07 + ((i * 53) % 20) / 1000, f, to: f * 1.35, glide: 0.035, dur: 0.05, vol: vol * 0.35, attack: 0.004, lp: 2400 });
     }
   };
-  const box = (v, notes, vol, wet) => notes.forEach(([f, at, mul]) => v.bell({ at, f, vol: vol * (mul || 1), parts: MUSICBOX, wet: wet || 0.35 }));
-  const [G5, A5, B5, C5, C6, D6, E6, G6] = [["G", 5], ["A", 5], ["B", 5], ["C", 5], ["C", 6], ["D", 6], ["E", 6], ["G", 6]].map(([n, o]) => NOTE(n, o));
   const sfx = {
     // Porcelain Clink: two teacups touching (each letter typed); a tiny pitch nudge so fast typing isn't machine-like
     type: () => lab(LAB(-1.4), (v) => { const k = 0.985 + Math.random() * 0.03; clink(v, 0, 1680 * k, 0.035, 0.06, 0.4); clink(v, 0.014, 1745 * k, 0.025, 0.06, 0.4); }),
@@ -157,9 +153,16 @@
     // Peek Pour: a letter or word revealed
     reveal: () => lab(LAB(12.2), (v) => pour(v, 0, 0.16, 0.08, 900, 1500)),
     good: () => [784, 1047].forEach((f, i) => tone(f, i * 0.08, 0.2, "triangle", 0.08)),
-    // Teatime Waltz: the whole puzzle solved
-    win: () => lab(LAB(-4.1), (v) => box(v, [[G5, 0], [E6, 0.2], [D6, 0.4], [C6, 0.6], [D6, 0.8], [E6, 1.0], [G5, 1.2], [A5, 1.4], [B5, 1.6], [C6, 1.85], [E6, 1.85, 0.6], [G6, 1.85, 0.5], [C5, 1.85, 0.6]], 0.09)),
+    // Kettle's Song (js/winsound.js, Jaime's Sound Lab pick): the whole puzzle solved
+    win: () => {
+      if (!soundOn || !window.WinSound) return;
+      try { const c = ctx(); stopWinSound(); winSound = window.WinSound.play(c, out, WIN_GAIN); } catch (e) { /* no audio */ }
+    },
   };
+  // the win sound's handle, so a new puzzle, the picker or turning sound off can stop it
+  const WIN_GAIN = 0.3;
+  let winSound = null;
+  function stopWinSound() { if (winSound) { winSound.stop(); winSound = null; } }
   function drawSoundBtn() {
     $("soundIco").innerHTML = soundOn ? ICON.sound : ICON.mute;
     $("soundBtn").setAttribute("aria-checked", String(soundOn));
@@ -223,7 +226,7 @@
 
   /* ---------------- screens ---------------- */
   function showPicker() {
-    stopShow();
+    stopShow(); stopWinSound();
     if (M) persist();
     M = null; timerStart = 0;
     $("play").hidden = true; $("picker").hidden = false; $("backBtn").hidden = true; $("helpBtn").hidden = false; $("arcadeBtn").hidden = false;
@@ -255,7 +258,7 @@
   });
 
   function openPuzzle(idx) {
-    stopShow();
+    stopShow(); stopWinSound();
     M = MODELS[idx];
     S = getState(M.raw.id);
     S.L = S.L || {}; S.rv = S.rv || []; S.w = S.w || [];
@@ -813,7 +816,7 @@
     soundOn = !soundOn;
     localStorage.setItem(SOUND_KEY, soundOn ? "on" : "off");
     drawSoundBtn();
-    if (soundOn) { wakeAudio(); sfx.select(); }
+    if (soundOn) { wakeAudio(); sfx.select(); } else stopWinSound();
   });
   addEventListener("pagehide", persist);
   document.addEventListener("visibilitychange", () => { if (document.hidden) persist(); else if (M && !S.done) timerStart = Date.now(); });
