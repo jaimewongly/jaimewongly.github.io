@@ -1,8 +1,10 @@
 /* Side peekers (Jaime, 2026-12-21: "I love it a lot"; they replace the friends that peeked over every card): favourite
-   friends take turns peeking in from the left and right edges of the screen. Where each one is comes straight from
-   the scroll position, like the card peekers: scroll down and the friend leans out further, scroll back up and they
-   slide away again; stop and they stay put. The page is split into one stretch per friend, in a fresh order each
-   visit, sides alternating. Never takes taps. Reduced motion: no side peekers. */
+   friends take turns peeking in from the left and right edges of the screen, in a fresh order each visit, sides
+   alternating. Calmer (Jaime, 2026-12-22: on desktop "they leave too fast"; on phones, scrolling fast, they came and
+   went too quickly and it felt chaotic): a friend only comes out once you stop scrolling, never mid-scroll, and only one
+   at a time. They ease in and out slowly, stay a good while, and there's a rest before the next one. On phones they're
+   smaller, rest longer between visits, and slip gently away when you start scrolling again. Never takes taps.
+   Reduced motion: no side peekers. */
 (() => {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   // the peekers in their party hats (Jaime, 2026-12-21): file in img/friends, and its width:height
@@ -14,7 +16,7 @@
   for (let i = ROSTER.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ROSTER[i], ROSTER[j]] = [ROSTER[j], ROSTER[i]]; }
   const css = document.createElement("style");
   css.textContent = `
-    .side-peek { position: fixed; z-index: 40; pointer-events: none; will-change: transform; top: 46vh; }
+    .side-peek { position: fixed; z-index: 40; pointer-events: none; will-change: transform; top: 46vh; visibility: hidden; }
     .side-peek img { display: block; width: 100%; height: 100%; }
     .side-peek.l { left: 0; transform-origin: 0 100%; }
     .side-peek.r { right: 0; transform-origin: 100% 100%; }`;
@@ -22,30 +24,61 @@
   const els = ROSTER.map(([f, ar], i) => {
     const el = document.createElement("div"), img = new Image();
     img.src = `img/friends/${f}.png`; img.alt = ""; img.decoding = "async"; el.appendChild(img);
-    el.className = "side-peek " + (i % 2 ? "r" : "l"); el.dataset.ar = ar; el.style.visibility = "hidden";
+    el.className = "side-peek " + (i % 2 ? "r" : "l"); el.dataset.ar = ar;
     document.body.appendChild(el); return el;
   });
+
+  const phone = () => innerWidth < 700;
+  // in ms: wait after the last scroll, ease in, stay out, ease out, rest before the next friend, slip away early
+  const T = () => phone() ? { settle: 450, inn: 1100, stay: 3500, out: 1000, rest: 6000, away: 700 }
+                          : { settle: 250, inn: 1400, stay: 6000, out: 1400, rest: 2500, away: 1400 };
   const ease = (x) => x * x * (3 - 2 * x);
-  // within its stretch: hidden, then leans out as you scroll, stays out, then slides away for the next friend
-  const amount = (p) => p < 0.12 ? 0 : p < 0.55 ? ease((p - 0.12) / 0.43) : p < 0.78 ? 1 : p < 0.96 ? ease((0.96 - p) / 0.18) : 0;
-  let queued = false;
-  function update() {
-    queued = false;
-    const W = Math.round(Math.min(150, innerWidth * 0.26));
-    const max = Math.max(1, document.documentElement.scrollHeight - innerHeight) * 0.92;   // the grass bank keeps the very bottom
-    const pos = Math.min(scrollY / max, 0.9999) * els.length, k = Math.floor(pos), p = pos - k;
-    els.forEach((el, i) => {
-      const a = i === k ? amount(p) : 0;
-      if (a <= 0) { el.style.visibility = "hidden"; return; }
-      const w = W, h = Math.round(W / el.dataset.ar), left = el.classList.contains("l");
-      el.style.width = w + "px"; el.style.height = h + "px"; el.style.visibility = "visible";
-      const show = 0.58 * w;                  // fully out: a little over half of them, head and a paw
-      const x = (left ? -1 : 1) * (w - show * a);
-      el.style.transform = `translateX(${x.toFixed(1)}px) rotate(${(left ? 1 : -1) * 16 * a}deg)`;
-    });
+
+  let next = 0, cur = null, idleTimer = 0, restUntil = 0, travel = 0, lastY = scrollY;
+  // cur: { el, phase: "in" | "stay" | "out", t0, dur, from }
+
+  function place(el, a) {
+    if (a <= 0) { el.style.visibility = "hidden"; return; }
+    const W = Math.round(phone() ? Math.min(80, innerWidth * 0.2) : Math.min(150, innerWidth * 0.26));
+    const left = el.classList.contains("l"), h = Math.round(W / el.dataset.ar), show = 0.58 * W;   // out: head and a paw
+    el.style.width = W + "px"; el.style.height = h + "px"; el.style.visibility = "visible";
+    el.style.transform = `translateX(${((left ? -1 : 1) * (W - show * a)).toFixed(1)}px) rotate(${(left ? 1 : -1) * 16 * a}deg)`;
   }
-  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
-  addEventListener("scroll", queue, { passive: true });
-  addEventListener("resize", queue, { passive: true });
-  queue();
+  function amountNow(now) {
+    const p = Math.min(1, (now - cur.t0) / cur.dur);
+    return cur.phase === "in" ? cur.from + (1 - cur.from) * ease(p) : cur.phase === "stay" ? 1 : cur.from * (1 - ease(p));
+  }
+  function frame(now) {
+    if (!cur) return;
+    place(cur.el, amountNow(now));
+    if (now - cur.t0 >= cur.dur) {
+      const t = T();
+      if (cur.phase === "in") cur = { ...cur, phase: "stay", t0: now, dur: t.stay };
+      else if (cur.phase === "stay") cur = { ...cur, phase: "out", t0: now, dur: t.out, from: 1 };
+      else { place(cur.el, 0); cur = null; restUntil = now + t.rest; return; }
+    }
+    requestAnimationFrame(frame);
+  }
+  function leave(dur) {          // slip away early, from wherever they are now
+    if (!cur || cur.phase === "out") return;
+    const now = performance.now();
+    cur = { ...cur, phase: "out", from: amountNow(now), t0: now, dur };
+  }
+  function settled() {           // scrolling has stopped: maybe it's someone's turn
+    const now = performance.now();
+    travel += Math.abs(scrollY - lastY); lastY = scrollY;
+    if (cur || now < restUntil) return;
+    if (travel < innerHeight * 0.35) return;    // a little nudge isn't enough; they come out as you browse the shelves
+    if (document.documentElement.scrollHeight - innerHeight - scrollY < 120) return;   // the grass bank keeps the very bottom
+    travel = 0;
+    cur = { el: els[next], phase: "in", t0: now, dur: T().inn, from: 0 };
+    next = (next + 1) % els.length;
+    requestAnimationFrame(frame);
+  }
+  addEventListener("scroll", () => {
+    travel += Math.abs(scrollY - lastY); lastY = scrollY;
+    if (phone() && cur) leave(T().away);        // on phones they never ride along with a scroll
+    clearTimeout(idleTimer); idleTimer = setTimeout(settled, T().settle);
+  }, { passive: true });
+  addEventListener("resize", () => { if (cur) place(cur.el, amountNow(performance.now())); }, { passive: true });
 })();
