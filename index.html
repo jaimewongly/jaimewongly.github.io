@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#e2f4ee">
   <title>Lofty · a sky-high logic puzzle</title>
-  <meta name="description" content="Lofty: a cozy logic puzzle. Fly a balloon at every height in each row and column, and follow the little arrows that point to the higher balloon. Every puzzle has exactly one answer.">
+  <meta name="description" content="Lofty: a cozy logic puzzle. Fly a balloon at every height in each row and column, and follow the little wind gusts that blow toward the higher balloon. Every puzzle has exactly one answer.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Lofty · a sky-high logic puzzle">
-  <meta property="og:description" content="Fly a balloon at every height in each row and column, and follow the arrows to the higher balloon. Every puzzle has exactly one answer.">
+  <meta property="og:description" content="Fly a balloon at every height in each row and column, and follow the wind gusts to the higher balloon. Every puzzle has exactly one answer.">
   <meta property="og:url" content="https://jaimewongly.github.io/balloon-heights/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,7 +20,7 @@
     .hf .hf-orn { left: -18px; top: -16px; width: 36px; height: 36px; }
     .hf .hf-orn .m-bal { animation: hf-bob 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=20261221b">
+  <link rel="stylesheet" href="css/style.css?v=20261221c">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 27C13 23 9 19 9 14a11 11 0 0 1 22 0c0 5-4 9-11 13Z' fill='%238fd6cb' stroke='%237a4e32' stroke-width='2.4' stroke-linejoin='round'/%3E%3Crect x='16' y='30' width='8' height='6' rx='1.6' fill='%23d9a46a' stroke='%237a4e32' stroke-width='2.2'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -79,7 +79,7 @@
     <p>Fill the sky with hot-air balloons. Each balloon's number is how high it flies: on a 4 by 4 sky the heights are 1 to 4, and so on.</p>
     <ul class="rules">
       <li><span class="rule-art" id="rule-1"></span><span>Every row and every column has <b>one balloon at each height</b>.</span></li>
-      <li><span class="rule-art" id="rule-2"></span><span>A little <b>arrow points to the higher balloon</b> of the two next to it.</span></li>
+      <li><span class="rule-art" id="rule-2"></span><span>A little <b>wind gust blows toward the higher balloon</b> of the two next to it.</span></li>
     </ul>
     <p>Some balloons are already up when you start. Every puzzle has exactly one answer, found by logic alone.</p>
     <p class="small-print">Tap a square, then a height below the sky. Tap the same height again to take it off. Turn on <b>Notes</b> to jot small reminders. <b>Check</b> gently rings any balloon at the wrong height. Stuck? <b>Hint</b> sets out the next balloon that logic can place, and says why. On a keyboard: arrows move, number keys place, <kbd>Backspace</kbd> clears, <kbd>N</kbd> switches notes, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes.</p>
@@ -89,7 +89,7 @@
   <dialog id="settings" class="sheet">
     <h2>Settings</h2>
     <label class="toggle"><input type="checkbox" id="opt-sound"> <span>Sound<small>Soft little sounds as you play.</small></span></label>
-    <label class="toggle"><input type="checkbox" id="opt-mistakes"> <span>Show slips as you go<small>Two balloons at the same height in a line, or an arrow that isn't followed, turn soft pink.</small></span></label>
+    <label class="toggle"><input type="checkbox" id="opt-mistakes"> <span>Show slips as you go<small>Two balloons at the same height in a line, or a wind gust that isn't followed, turn soft pink.</small></span></label>
     <form method="dialog"><button class="btn primary">Done</button></form>
   </dialog>
 
@@ -98,7 +98,7 @@
   <script src="js/art.js?v=20261221b"></script>
   <script src="js/sound.js?v=20261221a"></script>
   <script src="js/engine.js?v=20261221a"></script>
-  <script src="js/game.js?v=20261221b"></script>
+  <script src="js/game.js?v=20261221c"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

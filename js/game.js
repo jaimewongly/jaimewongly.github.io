@@ -298,7 +298,7 @@
     return g;
   }
   function slipWhy(i) {
-    for (const ar of arrows()) if ((ar.hi === i || ar.lo === i) && broken(ar)) return "That arrow points to the balloon that should fly higher. Try another height here.";
+    for (const ar of arrows()) if ((ar.hi === i || ar.lo === i) && broken(ar)) return "That wind gust blows toward the balloon that should fly higher. Try another height here.";
     return "Two balloons at the same height in one line. Each row and column has one of each height.";
   }
 
@@ -341,7 +341,7 @@
     if (wrong >= 0) {
       select(wrong);
       cells[wrong].classList.add("off");
-      setHint("This balloon is at a different height in the finished sky. Try clearing it, then look at its row, column and arrows again.", true);
+      setHint("This balloon is at a different height in the finished sky. Try clearing it, then look at its row, column and wind gusts again.", true);
       SND.boop();
       return;
     }
@@ -352,7 +352,7 @@
       const near = arrows().some(ar => ar.hi === i || ar.lo === i);
       const base = step.kind === "hidden"
         ? `Height ${v} has only this one place left in its ${step.line}.`
-        : `Its row${near ? ", column and arrows" : " and column"} leave only height ${v} for this square.`;
+        : `Its row${near ? ", column and wind gusts" : " and column"} leave only height ${v} for this square.`;
       why = step.level === 3 ? `A tricky one: trying other heights nearby soon gets stuck. ${base}`
         : step.level === 2 ? `Look for a pair: two squares in a line that can only hold the same two heights keep them to themselves. ${base}`
         : base;
@@ -419,10 +419,10 @@
 
   // ---------- hint line ----------
   const TIPS = [
-    "Tap a square, then a height below. Each arrow points to the higher balloon.",
-    "A square with an arrow pointing away from it can't hold the top height.",
-    "A square that an arrow points to can't hold height 1.",
-    "Follow a chain of arrows: three in a row means the top one is at least 3 high.",
+    "Tap a square, then a height below. Each wind gust blows toward the higher balloon.",
+    "A balloon with a gust blowing away from it can't be the highest one.",
+    "A balloon that a gust blows toward can't be at height 1.",
+    "Follow a chain of gusts: three in a row means the last balloon is at least 3 high.",
   ];
   let tipTimer = 0, tipIdx = 0;
   function setHint(t, kind, ms = 6000) {
