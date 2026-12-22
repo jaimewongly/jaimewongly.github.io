@@ -966,5 +966,13 @@ window.SL_LEVELS = {
  "win-screens/yarn-paws/now": 0.1,
  "win-screens/yarn-paws/kitten-chorus": -1.9,
  "win-screens/yarn-paws/unrolling-yarn": -2.4,
- "win-screens/yarn-paws/mochis-hooray": -2.9
+ "win-screens/yarn-paws/mochis-hooray": -2.9,
+ "win-screens/fours-company-2/four-friends-cheers": -4.4,
+ "win-screens/fours-company-2/jazz-club": -6.3,
+ "win-screens/fours-company-2/game-show": -2,
+ "win-screens/fours-company-2/party-poppers": 0.6,
+ "win-screens/lantern-festival-2/sky-full": -1,
+ "win-screens/lantern-festival-2/golden-willow": -0.3,
+ "win-screens/lantern-festival-2/firecracker-festival": -1.8,
+ "win-screens/lantern-festival-2/grand-barrage": 1
 };
