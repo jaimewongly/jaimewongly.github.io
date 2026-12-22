@@ -36,8 +36,8 @@
       undo: ['Changed your mind? Sure.', 'Go on, try again.'],
     },
     lion: {
-      name: 'Leo', full: 'Leo the Lion', level: 'Hard',
-      hello: ["I'm Leo. A king plays like a king.", 'Welcome to my court. Shall we?', 'Let us have a royal game.'],
+      name: 'Lion', full: 'Lion', level: 'Hard',
+      hello: ["I'm Lion. A king plays like a king.", 'Welcome to my court. Shall we?', 'Let us have a royal game.'],
       think: ['A king thinks before he roars…', 'Mm. Interesting.', 'Let me consider…', 'Patience is royal.'],
       takes: ['Mine now.', 'A royal snack.', 'Thank you kindly.'],
       lost: ['Hm. Well played.', 'A fine move.', 'Clever.'],
