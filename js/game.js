@@ -554,7 +554,20 @@
   // ---------- the win ----------
   let winTimers = [], bowSet = new Set();
   const later = (fn, ms) => winTimers.push(setTimeout(fn, ms));
+  // While the win plays, a tap or key anywhere (tabs and pickers too) finishes it and shows the card,
+  // so a stray tap can't switch the game away. The click that follows that tap is eaten too.
+  let showEnd = null, ateTap = false;
+  function guardShow(e) {
+    if (e.type === "click") { if (showEnd || ateTap) { e.preventDefault(); e.stopPropagation(); } ateTap = false; return; }
+    if (e.type === "pointerdown") ateTap = false;
+    if (!showEnd) return;
+    e.preventDefault(); e.stopPropagation();
+    if (e.type === "pointerdown") ateTap = true;
+    showEnd();
+  }
+  ["pointerdown", "click", "keydown"].forEach(t => document.addEventListener(t, guardShow, true));
   function clearFx() {
+    showEnd = null;
     winTimers.forEach(clearTimeout); winTimers = [];
     bowSet = new Set();
     $("sky").innerHTML = "";
@@ -588,7 +601,15 @@
     m.innerHTML = ART.mouse("cheer", { happy: true }); m.classList.add("cheer");
     // bows pop on in a ripple from the top-left corner
     const order = parcels.map((p, i) => [p.r + p.h / 2 + p.c + p.w / 2, i]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-    const card = () => showCard(t, isBest && !!prev, !prev);
+    const card = () => { showEnd = null; showCard(t, isBest && !!prev, !prev); };
+    showEnd = () => {
+      winTimers.forEach(clearTimeout); winTimers = [];
+      $("sky").innerHTML = "";
+      bowsAll();
+      $("postmark").innerHTML = ART.postmark(); $("postmark").classList.add("on");
+      m.classList.remove("cheer"); m.innerHTML = ART.mouse("wave"); m.classList.add("waving");
+      card();
+    };
     if (reduced()) {
       bowsAll();
       $("postmark").innerHTML = ART.postmark(); $("postmark").classList.add("on");
