@@ -143,10 +143,9 @@
       ] },
     ] },
     { id: "lion", name: "Lion", game: "Chess Pals", pieces: [
-      // Spider Solitaire's Storybook court crowns (King, Queen, Jack), drawn by that game's own code
+      // his own crown from Chess Pals; the Spider Solitaire crowns came off in batch 11
       { id: "style", label: "Head", marker: "HAT", options: [
-        { id: "chess", label: "His own crown", f: "chess" }, { id: "king", label: "King's crown", f: "king" },
-        { id: "queen", label: "Queen's tiara", f: "queen" }, { id: "jack", label: "Jack's circlet", f: "jack" },
+        { id: "chess", label: "His own crown", f: "chess" },
       ] },
       { id: "crown", label: "Crown colour", crop: "56 2 88 68", options: [
         { id: "gold", label: "Gold", c: { cr: "#ffd166" } }, { id: "silver", label: "Silver", c: { cr: "#e2e6ee" } }, { id: "rose", label: "Rose gold", c: { cr: "#f5b99a" } },
@@ -214,11 +213,11 @@
     options: HAND[f.id].map(([k, label]) => ({ id: k, label, f: k })).concat([{ id: "none", label: "Nothing in hand", f: "none" }]) });
 
   // ---------------- head pieces for everyone (Jaime, batches 2 to 4) ----------------
-  // Every friend has a Head tab: their own headgear (if they wear one), nothing, or any shared piece: Spider Solitaire's
-  // three crowns, the flower from Hazel's sun hat, Baba's ball cap, Hamster Tubes' sprout, a leaf, or a fruit from Capy's
+  // Every friend has a Head tab: their own headgear (if they wear one), nothing, or any shared piece: a party hat,
+  // the flower from Hazel's sun hat, Baba's ball cap, Hamster Tubes' sprout, a leaf, or a fruit from Capy's
   // set (Capy keeps all of his). The shared pieces (window.HEADS) are drawn for the house kit's head (top y 52, centre x 100);
   // T moves them onto a friend whose game places the head differently, and ear is where the flower tucks in [x, y, turn].
-  const SHARED = [["party", "Party hat"], ["party-mint", "Party hat, mint"], ["king", "King's crown"], ["queen", "Queen's tiara"], ["jack", "Jack's circlet"], ["flower", "Flower"],
+  const SHARED = [["party", "Party hat"], ["party-mint", "Party hat, mint"], ["flower", "Flower"],
     ["cap", "Ball cap"], ["sprout", "Sprout"], ["leaf", "Leaf"], ["leaf2", "Little leaf"], ["leafhat", "Leaf hat"],
     ["bird-yellow", "Songbird, yellow"], ["bird-blue", "Songbird, blue"],
     // every fruit but the yuzu, which stays Capy's alone (Jaime, batch 5)
@@ -316,6 +315,23 @@
     }
     p.label = "Outfit"; p.crop = `${f.dx + 44} 140 112 104`;
   }
+  // ---------------- crossover things to hold (Jaime, batch 11): everyone but Rosie (a teapot has no paws) ----------------
+  // One thing in the paw at a time, so the four sit in the same In paw tab as a friend's own item (Tumble's sock,
+  // Leelee's dim sum, Skunky's cookie, Lion's chess piece...). window.HELD draws each with the paw at 0,0; PAW is where
+  // that paw is on each friend (the house kit's right paw by default).
+  const HELD_OPTS = [["blimp", "Breezy's blimp"], ["letter", "Parcel Post letter"], ["wand", "Star wand"], ["yarn", "Ball of yarn"]];
+  const PAW = { hazel: [182, 206], skunky: [182, 206], lion: [166, 202], tumble: [168, 204], rosie: null };
+  for (const f of FRIENDS) {
+    if (PAW[f.id] === null) continue;
+    f.paw = PAW[f.id] || [168, 200];
+    let p = f.pieces.find((x) => x.marker === "ITEM" && x.id !== "finish");
+    if (!p) { p = { id: "hand", marker: "ITEM", options: [{ id: "none", label: "Nothing in hand", f: "none" }] }; f.pieces.push(p); }
+    p.label = "In paw"; p.crop = `${f.paw[0] - 64} ${f.paw[1] - 66} 112 112`;
+    const at = p.options.findIndex((o) => o.id === "none"), opts = HELD_OPTS.map(([k, label]) => ({ id: "held-" + k, label, f: "none", held: k,
+      crop: k === "blimp" ? `${f.paw[0] - 70} ${f.paw[1] - 230} 108 108` : k === "wand" ? `${f.paw[0] - 64} ${f.paw[1] - 100} 112 112` : null }));
+    // after their own items, before "nothing"; where nothing is the usual (a new tab, or Jingles' empty paws) it stays first
+    p.options.splice(at <= 0 ? p.options.length : at, 0, ...opts);
+  }
   // every friend's tabs in one order: their own colour tabs first, then Head, Glasses, Neck, Outfit, In paw
   const SLOT = { HAT: 1, FACE: 2, NECK: 3, OUTFIT: 4, ITEM: 5 };
   for (const f of FRIENDS) f.pieces = f.pieces.map((p, i) => [p, i]).sort((a, b) => ((SLOT[a[0].marker] || 0) - (SLOT[b[0].marker] || 0)) || a[1] - b[1]).map(([p]) => p);
@@ -377,7 +393,7 @@
   function drawFriend(f, sel, vb, px, cls) {
     const C = window.CAST[f.id];
     let s = C.svg;
-    const frags = f.frag ? f.frag(sel) : {}, direct = {};
+    const frags = f.frag ? f.frag(sel) : {}, direct = {}; let held = "";
     for (const p of f.pieces) {
       const o = p.options.find((x) => x.id === sel[p.id]) || p.options[0];
       if (o.f && p.marker) frags[p.marker] = o.f;
@@ -386,6 +402,7 @@
       if (o.outfit && p.marker) direct[p.marker] = sharedOutfit(o);
       if (o.face && p.marker) direct[p.marker] = f.hatT ? `<g transform="${f.hatT}">${glasses(f, o.face)}</g>` : glasses(f, o.face);
       if (o.c) for (const [t, col] of Object.entries(o.c)) s = s.split(`@${t}@`).join(col);
+      if (o.held && f.paw && window.HELD) held = `<g transform="translate(${f.paw[0]} ${f.paw[1]})">${HELD[o.held]}</g>`;
       if (o.defs) s = s.replace(/^(\s*<svg[^>]*>)/, `$1<defs>${o.defs}</defs>`);
     }
     for (const [m, key] of Object.entries(frags)) {
@@ -395,6 +412,7 @@
       s = s.split(`@${m}@`).join(frag);
     }
     for (const [m, g] of Object.entries(direct)) s = s.split(`@${m}@`).join(g);
+    if (held) s = s.replace(/<\/svg>\s*$/, held + "</svg>");
     // the outer <svg> tag only: our own viewBox, class and size (some games put a class or size there already)
     s = s.replace(/^\s*<svg[^>]*>/, (tag) => tag.replace(/\s(class|width|height|aria-hidden|viewBox)="[^"]*"/g, "")
       .replace("<svg", `<svg class="${cls || ""}" aria-hidden="true" viewBox="${vb || "0 -40 200 290"}"`));
@@ -435,7 +453,7 @@
       const sel = Object.assign({}, base, o.pair || {}, { [piece.id]: o.id });
       return `<button class="tile${o === cur ? " on" : ""}" data-o="${o.id}" aria-pressed="${o === cur}">` +
         (o === cur ? `<span class="tick">${HOUSE_ICONS.svg("check")}</span>` : "") +
-        `<span class="pic">${drawFriend(friend, sel, piece.crop, 72)}</span><span class="lb">${o.label}${i === 0 ? "<small>usual</small>" : ""}</span></button>`;
+        `<span class="pic">${drawFriend(friend, sel, o.crop || piece.crop, 72)}</span><span class="lb">${o.label}${i === 0 ? "<small>usual</small>" : ""}</span></button>`;
     }).join("");
     $("tiles").querySelectorAll(".tile").forEach((b) => b.onclick = () => wear(piece.options.find((o) => o.id === b.dataset.o)));
     const changed = friend.pieces.some((p) => chosen(friend, p) !== p.options[0]);

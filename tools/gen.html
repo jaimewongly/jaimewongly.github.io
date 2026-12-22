@@ -14,16 +14,6 @@ const kit = async (path) => { delete window.MASCOTS; await load(CODE + path); co
 const rec = (s, map) => { let t = s; Object.keys(map).forEach((k, i) => { t = t.split(k).join("\u0001" + i + "\u0001"); }); Object.values(map).forEach((v, i) => { t = t.split("\u0001" + i + "\u0001").join(v); }); return t; };
 const count = (s, k) => s.split(k).length - 1;
 const VB = "0 -40 200 290";
-// Spider Solitaire's crowns (King, Queen, Jack of the live Storybook set), in the clubs colouring (rose accent, never lilac)
-async function spiderHats() {
-  let src = await (await fetch(CODE + "spider-solitaire/js/art.js")).text();
-  need(src.includes("return { BUDDY_TUNES,"), "spider art export");
-  src = src.replace("return { BUDDY_TUNES,", "return { buddyHat, BUDDY_TUNES,");
-  const keep = window.Art; (0, eval)(src); const A = window.Art; window.Art = keep;
-  // gold becomes the crown-colour token and the rose accent the jewel token, so the Lion's crown and jewel tiles still apply
-  const tok = (g) => rec(g, { "#ffd36a": "@cr@", "#f5bf4f": "@cr@", "#f27f98": "@gem@" });
-  return { king: tok(A.buddyHat(13, "#f27f98", "h", "clubs")), queen: tok(A.buddyHat(12, "#f27f98", "h", "clubs")), jack: tok(A.buddyHat(11, "#f27f98", "h", "clubs")) };
-}
 const OUT = { friends: {} };
 const SHARED = {}, NECKS = {}, OUTFITS = {}; let BABA_NECK = "", FLOWER = "";
 // ---------------- the chef's hat (Jaime, batch 5): Cozy Kitchen's, redrawn so the band sits square under the puff ----------------
@@ -206,6 +196,9 @@ async function run() {
     const sa = s.indexOf('<defs><clipPath id="sbsc'), sb = s.indexOf('<path d="M100,52 C146,52', sa);
     need(sa > 0 && sb > sa, "snowball scarf block");
     const scarf = s.slice(sa, sb); s = s.slice(0, sa) + "@OUTFIT@@NECK@" + s.slice(sb);
+    // the six little fur lines on his feet read as stray marks at closet size (Jaime, batch 11): take them off
+    const toes = /<path d="M67,217 L66,225[^"]*" stroke="#7a4e32"[^>]*\/>/;
+    need(toes.test(s), "snowball foot lines"); s = s.replace(toes, "");
     need(/<\/g><\/svg>\s*$/.test(s), "snowball end");
     s = s.replace(/<\/g><\/svg>\s*$/, '<g transform="translate(0,-6)">@HAT@</g></g></svg>');
     OUT.friends.snowball = { svg: s, frags: { NECK: { own: scarf } } };
@@ -218,11 +211,8 @@ async function run() {
     need(a > 0, "lion crown");
     const b = s.indexOf("</g>", a) + 4;
     const crown = rec(s.slice(a, b), { "#ffd166": "@cr@", "#ff8fb8": "@gem@" });
-    // Spider Solitaire's own Storybook court headwear (the live Suit Buddies deck, hats 'h'), drawn by its art.js.
-    // buddyHat is private to that file, so the generator reads the file and exposes it on the returned object.
-    const SP = await spiderHats();
-    const at = (g) => `<g transform="translate(100,47) scale(1.55)">${g}</g>`;
-    const HAT = { chess: crown, king: at(SP.king), queen: at(SP.queen), jack: at(SP.jack) };
+    // his own crown from Chess Pals (Jaime took the Spider Solitaire crowns off, batch 11)
+    const HAT = { chess: crown };
     // the chess piece in his paw, as Chess Pals' held() draws it (white pieces)
     const heldPiece = (t) => `<g transform="translate(164,198) rotate(-12) scale(0.52) translate(-50,-60)">${window.Art.piece(t, "w", { faces: false }).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "").replace(/<ellipse cx="50" cy="95"[^>]*\/>/, "")}</g>`;
     let ls = s.slice(0, a) + "@HAT@" + s.slice(b);
@@ -231,9 +221,6 @@ async function run() {
     ls = ls.replace(heldPiece("k"), "@ITEM@");
     const ITEM = {}; for (const t of ["k", "q", "r", "b", "n", "p"]) ITEM[t] = heldPiece(t);
     OUT.friends.lion = { svg: ls, frags: { HAT, ITEM } };
-    // the same three crowns in their own gold and rose, for every other friend (Jaime: crown your favourite)
-    const gold = (g) => g.split("@cr@").join("#ffd36a").split("@gem@").join("#f27f98");
-    OUT.crowns = { king: gold(SP.king), queen: gold(SP.queen), jack: gold(SP.jack) };
   }
   // ---------------- Hazel and Skunky (Tile Garden; Skunky as the arcade draws her for Cookie Box) ----------------
   {
@@ -349,8 +336,6 @@ async function newFriends() {
 }
 // ---------------- shared head pieces (batch 4): in the house kit's head coordinates (head top y 52, centre x 100) ----------------
 async function heads() {
-  // crowns: Spider Solitaire's, gold and rose
-  for (const k of ["king", "queen", "jack"]) SHARED[k] = `<g transform="translate(100 50) scale(1.7)">${OUT.crowns[k]}</g>`;
   // fruit: Capy's own (Little Lagoons), a smaller set for everyone else
   for (const k of ["peach", "lime", "strawberry", "pineapple", "orange", "banana"]) SHARED[k] = OUT.friends.capy.frags.HAT[k];
   // the flower from Hazel's sun hat (Tile Garden), centred on its middle; the closet tucks it by each friend's ear
@@ -426,7 +411,25 @@ async function heads() {
   // the face slot (glasses) sits just under each friend's hat
   for (const [id, f] of Object.entries(OUT.friends)) { need(count(f.svg, "@HAT@") === 1 && (id === "rosie" || count(f.svg, "@NECK@") >= 1), id + " markers " + count(f.svg, "@HAT@") + "/" + count(f.svg, "@NECK@")); f.svg = f.svg.replace("@HAT@", "@FACE@@HAT@"); }
 }
-run().then(newFriends).then(heads).then(() => { document.getElementById("out").textContent = JSON.stringify(OUT); })
+// ---------------- crossover things to hold (Jaime, batch 11), drawn with the paw at 0,0 ----------------
+// Breezy Blimp's blimp (masyu art) on a string, Parcel Post's letter, Snowfall Stars' star on a stick, and a ball of yarn
+// for Yarn Paws (that game draws on canvas, so the yarn is redrawn in house style).
+async function held() {
+  const O = "#7a4e32", at = (g) => `<g transform="translate(-168 -200)">${g}</g>`;
+  delete window.ART; await load(CODE + "masyu/js/art.js"); const blimp = window.ART.blimp(1);
+  delete window.ART; await load(CODE + "parcel-post/js/art.js"); const env = window.ART.envelope().replace("<svg ", '<svg x="-22" y="-16" width="44" height="33" ');
+  const keep = window.Art; delete window.Art; await load(CODE + "snowfall-stars/js/art.js"); const star = window.Art.star("joy", { r: 0.42 }); window.Art = keep;
+  need(blimp && env.includes("<svg") && star, "held art");
+  OUT.held = {
+    // up above the head on the right, inside the closet stage (x 0 to 200), clear of the ears
+    blimp: at(`<path d="M167,202 C188,160 186,80 160,10" fill="none" stroke="${O}" stroke-width="2.2" stroke-linecap="round"/><g transform="translate(164,-6) rotate(-6) scale(2.1)">${blimp}</g>`),
+    letter: at(`<g transform="translate(172,194) rotate(-10) scale(1.45)">${env}</g>`),
+    wand: at(`<path d="M167,206 L174,150" stroke="${O}" stroke-width="7.6" stroke-linecap="round"/><path d="M167,206 L174,150" stroke="#e3b878" stroke-width="3.4" stroke-linecap="round"/><g transform="translate(176,132) scale(62)">${star}</g>`),
+    yarn: at(`<g transform="translate(172,194) scale(1.3)"><path d="M-6,13 C-14,24 -4,30 -12,38" fill="none" stroke="#ff9f8a" stroke-width="3" stroke-linecap="round"/><circle r="15" fill="#ff9f8a" stroke="${O}" stroke-width="3.6"/>` +
+      `<path d="M-12,-6 C-4,-2 4,8 6,14 M-6,-13 C2,-6 10,2 13,7 M-14,4 C-8,2 -2,6 2,13 M3,-14 C7,-8 13,-5 14,-2" fill="none" stroke="#e8806c" stroke-width="2.2" stroke-linecap="round"/></g>`),
+  };
+}
+run().then(newFriends).then(heads).then(held).then(() => { document.getElementById("out").textContent = JSON.stringify(OUT); })
   .catch((e) => { document.getElementById("out").textContent = "ERROR " + e.message + "\n" + e.stack; });
 </script>
 </body></html>
