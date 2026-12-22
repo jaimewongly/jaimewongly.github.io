@@ -303,7 +303,7 @@
     ["ging-butter", "Gingham neckerchief, butter", "gingham", { n1: "#ebb54a" }], ["ging-mint", "Gingham neckerchief, mint", "gingham", { n1: "#5fb487" }],
     ["flower-red", "Flower neckerchief, red", "flowerchief", { n1: "#fff4dc", n2: "#e5534b" }], ["flower-sky", "Flower neckerchief, sky", "flowerchief", { n1: "#9fcbf0", n2: "#fffaf2" }],
     ["neck-heart", "Heart charm necklace", "charmheart", { n1: "#ff7f9c" }], ["neck-star", "Star charm necklace", "charmstar", { n1: "#ffd166" }],
-    ["neck-cherry", "Cherry charm necklace", "charmcherry", {}], ["beads", "Beaded necklace", "beads", {}], ["beads-heart", "Beaded heart necklace", "beadsheart", {}], ["pearls", "Pearl necklace", "pearls", {}],
+    ["neck-cherry", "Cherry charm necklace", "charmcherry", {}], ["beads", "Beaded necklace", "beads", {}], ["beads-heart", "Beaded heart necklace", "beadsheart", {}], ["shapes", "Little shapes necklace", "shapes", {}], ["pearls", "Pearl necklace", "pearls", {}],
     ["flower-butter", "Flower neckerchief, butter", "flowerchief", { n1: "#f7d36e", n2: "#ff9f8a" }], ["dots-red", "Dotted neckerchief, red", "dotchief", { n1: "#e5534b", n2: "#fffaf2" }],
     ["bow-coral", "Bow tie, coral", "bowtie", { n1: "#ff8466" }], ["bow-sky", "Bow tie, sky", "bowtie", { n1: "#7fb6e8" }],
     // Leelee's bow, for everyone (batch 10)
@@ -528,6 +528,15 @@
     // Jaime's pick: blue, teal, purple and green beads between the flower, heart and star
     const MIX = ["#7fb6e8", "#5fb4a8", "#9b86cf", "#7cc47f"];
     WRIST.shapes = shapes(MIX);
+    // (batch 14) the matching necklace: the same flower, heart and star, a little bigger, on the necklace string
+    if (window.NECKS) {
+      const nx = (t) => [(1 - t) * (1 - t) * 72 + 2 * (1 - t) * t * 100 + t * t * 128, (1 - t) * (1 - t) * 160 + 2 * (1 - t) * t * 188 + t * t * 160];
+      const big = (t, fn, c) => { const [x, y] = nx(t); return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(1.45) translate(${(-x).toFixed(1)} ${(-y).toFixed(1)})">${fn(x, y, c)}</g>`; };
+      const bead = (t, c) => { const [x, y] = nx(t); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="${c}" stroke="${O}" stroke-width="1.6"/>`; };
+      NECKS.shapes = `<path d="M72,160 Q100,188 128,160" fill="none" stroke="${O}" stroke-width="2"/>` +
+        bead(0, MIX[0]) + bead(0.13, MIX[1]) + big(0.27, flowerAt, "#ff9f8a") + bead(0.4, MIX[2]) + big(0.5, smallHeart, "#ff7f9c") +
+        bead(0.6, MIX[3]) + big(0.73, smallStar, "#ffd166") + bead(0.87, MIX[0]) + bead(1, MIX[1]);
+    }
   }
   for (const f of FRIENDS) {
     if (f.id === "rosie" || f.pieces.some((p) => p.id === "wrist")) continue;
