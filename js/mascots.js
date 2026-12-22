@@ -135,6 +135,26 @@
       `<path d="M0,-17 V-12" stroke="${O}" stroke-width="3" stroke-linecap="round"/><circle cx="0" cy="0" r="14" fill="#ffc94a" stroke="${O}" stroke-width="3.6"/>` +
       `<circle cx="-4" cy="-5" r="1.6" fill="#f2a92c"/><circle cx="5" cy="3" r="1.6" fill="#f2a92c"/><circle cx="-2" cy="6" r="1.4" fill="#f2a92c"/></g>`;
     const sleepy = [72, 128].map((x) => `<path d="M${x - 9},102 Q${x},111 ${x + 9},102" fill="none" stroke="${O}" stroke-width="4.4" stroke-linecap="round"/>`).join("");
+    // his hibiscus lei (Jaime, 2026-12-21): seven flowers on a loose, deep loop that tucks under his head, in warm
+    // tropical colours: soft pink, coral, his yuzu's yellow and a hibiscus red, with little leaves between
+    const lei = (() => {
+      const hib = (x, y, rot, [c, d]) => `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${rot}) scale(1.08)">` +
+        [0, 72, 144, 216, 288].map((a) => `<path transform="rotate(${a})" d="M0,0 C-7,-3 -10,-10 -7,-14 C-5,-16.5 -2,-15 0,-14 C2,-15 5,-16.5 7,-14 C10,-10 7,-3 0,0 Z" fill="${c}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`).join("") +
+        `<circle r="4.6" fill="${d}"/><path d="M0,0 L7,-9" stroke="${O}" stroke-width="3.6" stroke-linecap="round"/><path d="M0,0 L7,-9" stroke="#fff1c9" stroke-width="1.6" stroke-linecap="round"/>` +
+        `<circle cx="8" cy="-10.5" r="1.9" fill="#ffd45c" stroke="${O}" stroke-width="1.2"/><circle cx="5" cy="-11.5" r="1.6" fill="#ffd45c" stroke="${O}" stroke-width="1.2"/><circle cx="9.6" cy="-7.6" r="1.6" fill="#ffd45c" stroke="${O}" stroke-width="1.2"/></g>`;
+      const leaf = (x, y, rot) => `<path transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${rot})" d="M0,-6 C5,-2 5,2 0,6 C-5,2 -5,-2 0,-6 Z" fill="#9fd68a" stroke="${O}" stroke-width="1.6"/>`;
+      const K = ["#ffa3bd", "#ef7396"], C = ["#ff8466", "#e0563c"], Y = ["#ffc94a", "#f2a92c"], R = ["#ee4e5c", "#c23442"];
+      const cols = [K, C, Y, R, K, Y, C], spin = [-20, 30, -60, 10, 60, -10, 40];
+      // the loop: a curve from shoulder to shoulder; flowers spaced evenly along its length
+      const at = (t) => { const u = 1 - t; return [u * u * 64 + 2 * u * t * 100 + t * t * 136, u * u * 150 + 2 * u * t * 268 + t * t * 150]; };
+      const pts = Array.from({ length: 401 }, (_, k) => at(k / 400)), len = [0];
+      for (let k = 1; k < pts.length; k++) len.push(len[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
+      const along = (f) => pts[Math.max(0, len.findIndex((v) => v >= f * len[400]))];
+      let s = "";
+      for (let i = 0; i < 6; i++) { const [x, y] = along((i + 0.5) / 6); s += leaf(x, y, 90 + (i % 2 ? 40 : -40)); }
+      for (let i = 0; i < 7; i++) { const [x, y] = along(i / 6); s += hib(x, y, spin[i], cols[i]); }
+      return s;
+    })();
     return {
       fur: FUR, head: HEAD,
       ears: ["M44,84 C34,66 44,48 60,51 C72,53 76,64 72,74 Z", "M156,84 C166,66 156,48 140,51 C128,53 124,64 128,74 Z"],
@@ -145,6 +165,7 @@
         (o.open ? `<path d="M92,138 Q100,150 108,138 Z" fill="#e8687f" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`
           : `<path d="M91,137 Q95.5,142 100,137 Q104.5,142 109,137" fill="none" stroke="${O}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`),
       hat: yuzu,
+      neck: lei, fullChin: true,
     };
   })();
 
