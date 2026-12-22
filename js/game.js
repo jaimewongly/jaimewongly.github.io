@@ -788,8 +788,10 @@
     const b = $("burst");
     // flat shelf cookies (js/cookies-art.js, as in Comfy Clues) float up: thrown teacups would smash
     const kinds = Object.keys(window.COOKIES);
-    b.innerHTML = Array.from({ length: 14 }, (_, k) => `<i style="left:${5 + Math.random() * 90}%;animation-delay:${k * 0.08}s;--r:${Math.round(Math.random() * 120 - 60)}deg"><svg viewBox="-60 -60 120 120" xmlns="http://www.w3.org/2000/svg">${window.COOKIES[kinds[k % kinds.length]]}</svg></i>`).join("");
-    setTimeout(() => { b.innerHTML = ""; }, 3600);
+    // 28 opaque cookies rise from below and leave past the top, spread in even lanes across the screen
+    const N = 28;
+    b.innerHTML = Array.from({ length: N }, (_, k) => `<i style="left:${1 + ((k * 11) % N + Math.random()) * (90 / N)}%;animation-delay:${(k * 0.05).toFixed(2)}s;--r:${Math.round(Math.random() * 120 - 60)}deg"><svg viewBox="-60 -60 120 120" xmlns="http://www.w3.org/2000/svg">${window.COOKIES[kinds[k % kinds.length]]}</svg></i>`).join("");
+    setTimeout(() => { b.innerHTML = ""; }, 4200);
   }
   $("winAdmire").addEventListener("click", () => closeSheet("winBack"));
   $("winAll").addEventListener("click", () => { closeSheet("winBack"); showPicker(); });
