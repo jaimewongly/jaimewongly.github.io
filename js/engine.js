@@ -1,4 +1,4 @@
-// Balloon Heights puzzle engine: makes inequality Latin-square puzzles and checks each has exactly one answer.
+// Lofty puzzle engine: makes inequality Latin-square puzzles and checks each has exactly one answer.
 // A grid of size n holds balloons flying at heights 1..n, one of each height in every row and column.
 // Between some neighbouring squares a little arrow points at the balloon that flies higher.
 // A puzzle is { n, sol, givens, hs, vs, level, rating }:

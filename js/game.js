@@ -1,4 +1,4 @@
-// Balloon Heights: an inequality Latin-square logic puzzle. Board, number pad, notes, hints, check, saving and the win.
+// Lofty: an inequality Latin-square logic puzzle. Board, number pad, notes, hints, check, saving and the win.
 (() => {
   "use strict";
   const HT = window.Heights, ART = window.ART, HI = window.HOUSE_ICONS;

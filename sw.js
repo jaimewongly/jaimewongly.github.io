@@ -1,4 +1,4 @@
-/* Balloon Heights offline helper: keeps a copy of this game on the device so it plays with no internet.
+/* Lofty offline helper: keeps a copy of this game on the device so it plays with no internet.
  * It only looks after this game's own folder (plus its font and game engine). When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "balloon-heights-v";

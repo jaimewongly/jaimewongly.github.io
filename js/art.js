@@ -1,9 +1,9 @@
-// Balloon Heights art: every picture in the game is drawn here, so a new theme drops in by replacing
+// Lofty art: every picture in the game is drawn here, so a new theme drops in by replacing
 // this one file (and the colour variables at the top of css/style.css).
 // PLACEHOLDER ART: flat fills, the house brown outline, pastel balloons, simple shapes.
 window.ART = (() => {
   "use strict";
-  const NAME = "Balloon Heights";                 // the game's display name, used everywhere (working name)
+  const NAME = "Lofty";                 // the game's display name, used everywhere (working name)
   const TAG = "a sky-high logic puzzle";
   const O = "#7a4e32";
   // one colour per height, so heights read by colour as well as by how high they fly

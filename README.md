@@ -1,6 +1,6 @@
-# Balloon Heights
+# Lofty
 
-A cozy logic puzzle (working name; the display name lives in one constant, `NAME` in `js/art.js`).
+A cozy logic puzzle (working name, not final: "Lofty Balloons" is a possible variant; the display name lives in one constant, `NAME` in `js/art.js`).
 
 Fill the sky with hot-air balloons. Each balloon's number is how high it flies. Every row and column has one balloon at each height, and a little arrow between two squares points to the higher balloon. Every puzzle has exactly one answer, found by logic alone.
 
