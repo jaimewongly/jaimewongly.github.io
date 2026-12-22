@@ -828,43 +828,111 @@
   const TILT = [-4, 3, -2, 4, -3];
   // a friend's photo: head, shoulders and some of the outfit
   const photo = (f) => drawFriend(f, selOf(f), `${f.dx - 12} -30 224 224`, 64).replace("<svg", '<svg preserveAspectRatio="xMidYMin slice"');
-  let asking = null;
+  // Where each favourite hangs: five spots, a friend's id or null, kept with the closet's own settings. cozy.favourites
+  // (what the games read) is the same friends in spot order. Another page may change the favourites: friends no longer
+  // in it come down, and new ones take the first free spots.
+  function spots() {
+    const L = (Array.isArray(own.wall) ? own.wall : []).slice(0, FAV_MAX).map((id) => (typeof id === "string" && favs.includes(id) ? id : null));
+    while (L.length < FAV_MAX) L.push(null);
+    for (const id of favs) if (!L.includes(id)) { const i = L.indexOf(null); if (i >= 0) L[i] = id; }
+    return L.map((id, i) => (L.indexOf(id) === i ? id : null));
+  }
+  function setSpots(L) {
+    own.wall = L.slice(); saveOwn();
+    favs = L.filter(Boolean); saveFavs(); drawWall();
+  }
   function drawWall() {
+    const L = spots();
     // the rope sags in the middle, tied to a nail at each end (Jaime: anchored, not ending in mid-air); each pin sits on it
     let h = `<svg class="rope" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 Q50 24 100 4" fill="none" stroke="#7a4e32" stroke-width="2.6" vector-effect="non-scaling-stroke"/></svg>` +
       NAIL.replace('class="nail"', 'class="nail l"') + NAIL.replace('class="nail"', 'class="nail r"');
     for (let i = 0; i < FAV_MAX; i++) {
-      const t = (i + 0.5) / FAV_MAX, sag = 4 + 40 * t * (1 - t), id = favs[i], f = id && BY[id];
+      const t = (i + 0.5) / FAV_MAX, sag = 4 + 40 * t * (1 - t), f = L[i] && BY[L[i]];
       const style = `left:${t * 100}%;top:calc(${sag / 20} * var(--rope));transform:translateX(-50%) rotate(${TILT[i]}deg)`;
-      h += f ? `<button class="pol" data-id="${f.id}" style="${style}" aria-label="${f.name}. Tap to take down">${PIN}<span class="fr"><span class="ph">${photo(f)}</span><span class="nm">${f.name}</span></span></button>`
-        : `<button class="pol blank" style="${style}" aria-label="Empty spot">${PIN}<span class="fr"><span class="ph">+</span><span class="nm"></span></span></button>`;
+      h += f ? `<button class="pol" data-spot="${i}" data-id="${f.id}" style="${style}" aria-label="${f.name}. Tap to take down">${PIN}<span class="fr"><span class="ph">${photo(f)}</span><span class="nm">${f.name}</span></span></button>`
+        : `<button class="pol blank" data-spot="${i}" style="${style}" aria-label="Empty spot">${PIN}<span class="fr"><span class="ph">+</span><span class="nm"></span></span></button>`;
     }
     $("line").innerHTML = h;
-    $("line").querySelectorAll(".pol").forEach((b) => b.onclick = () => b.dataset.id ? ask(BY[b.dataset.id]) : pin(null));
     // the whole cast, to pin from
-    const left = FAV_MAX - favs.length;
-    $("castHead").textContent = left ? `Tap a friend to pin them up (${left} ${left === 1 ? "spot" : "spots"} left)` : "The wall is full. Tap a friend to take them down.";
-    $("castGrid").innerHTML = FRIENDS.map((f) => { const on = favs.includes(f.id);
-      return `<button class="cf${on ? " on" : ""}" data-f="${f.id}" aria-pressed="${on}"><span class="ring">${drawFriend(f, selOf(f), f.head, 60)}</span>${on ? PIN : ""}<span class="nm">${f.name}</span></button>`; }).join("");
-    $("castGrid").querySelectorAll(".cf").forEach((b) => b.onclick = () => { const f = BY[b.dataset.f]; if (favs.includes(f.id)) ask(f); else pin(f); });
-    drawAsk();
+    const left = L.filter((x) => !x).length;
+    $("castHead").textContent = left ? `Tap a friend to pin them up, or drag them to a spot (${left} ${left === 1 ? "spot" : "spots"} left)` : "The wall is full. Tap a photo to take it down, or drag a friend onto one to swap.";
+    $("castGrid").innerHTML = FRIENDS.map((f) => { const on = L.includes(f.id);
+      return `<button class="cf${on ? " on" : ""}" data-f="${f.id}" aria-pressed="${on}" aria-label="${f.name}${on ? ", on the wall. Tap to take down" : ""}"><span class="ring">${drawFriend(f, selOf(f), f.head, 60)}</span>${on ? PIN : ""}<span class="nm">${f.name}</span></button>`; }).join("");
   }
-  function pin(f) {
-    if (!f) { wallHint("Pick a friend below to pin them up."); return; }
-    if (favs.length >= FAV_MAX) { wallHint("The wall is full. Take someone down first."); play("tap"); return; }
-    favs = favs.concat(f.id); saveFavs(); asking = null; play("hat", favs.length); drawWall();
-    wallHint(`${f.name} is up on the wall.`);
+  // tap: a friend in the list goes up in the first free spot (or comes down, if already up); a photo comes straight down
+  function tapFriend(id) { const L = spots(), at = L.indexOf(id); if (at >= 0) takeDown(at); else putUp(id, L.indexOf(null)); }
+  function putUp(id, i) {
+    const L = spots(), f = BY[id];
+    if (i < 0) { wallHint("The wall is full. Tap a photo to take it down first."); play("tap"); return; }
+    const from = L.indexOf(id), was = L[i];
+    if (from === i) return;
+    if (from >= 0) { L[from] = was; L[i] = id; setSpots(L); play("wear", i); wallHint(was ? `${f.name} and ${BY[was].name} swapped spots.` : `${f.name} moved.`); return; }
+    L[i] = id; setSpots(L); play("hat", i);
+    wallHint(was ? `${f.name} is up, and ${BY[was].name} is back in the list.` : `${f.name} is up on the wall.`);
   }
-  function ask(f) { asking = asking === f.id ? null : f.id; play("tap"); drawAsk(); }
-  function drawAsk() {
-    const f = asking && BY[asking];
-    $("ask").hidden = !f;
-    if (!f) return;
-    $("ask").innerHTML = `<span>Take down ${f.name}?</span><button class="btn" id="askYes">Take down</button><button class="btn ghost" id="askNo">Keep</button>`;
-    $("askYes").onclick = () => { favs = favs.filter((id) => id !== f.id); saveFavs(); asking = null; play("reset"); drawWall(); wallHint(`${f.name} is off the wall.`); };
-    $("askNo").onclick = () => { asking = null; drawAsk(); };
+  function takeDown(i) {
+    const L = spots(), id = L[i]; if (!id) return;
+    L[i] = null; setSpots(L); play("reset"); wallHint(`${BY[id].name} is off the wall.`);
   }
   const wallHint = (m) => { $("wallHint").textContent = m || ""; };
+
+  // Drag a friend (from the list, or a photo on the line) onto a spot: an empty spot takes them, a taken one swaps.
+  // Mouse and pen: drag as soon as the pointer moves. Touch: press and hold a moment first, so a swipe still scrolls.
+  function wallDrag() {
+    const HOLD = 260, MOVE = 6;
+    let d = null;   // { id, from (spot or -1), x0, y0, ghost, timer, on, touch, over }
+    const spotAt = (x, y) => { const el = document.elementFromPoint(x, y); const p = el && el.closest(".pol"); return p ? +p.dataset.spot : -1; };
+    const begin = () => {
+      d.on = true; clearTimeout(d.timer);
+      const f = BY[d.id], g = document.createElement("div");
+      g.className = "drag-ghost"; g.innerHTML = `<span class="ring">${drawFriend(f, selOf(f), f.head, 60)}</span>`;
+      document.body.appendChild(g); d.ghost = g; move(d.x, d.y);
+      document.body.classList.add("dragging"); d.src.classList.add("lifted"); play("tap");
+    };
+    const move = (x, y) => {
+      d.ghost.style.transform = `translate(${x - 34}px, ${y - 40}px)`;
+      const i = spotAt(x, y);
+      if (i !== d.over) { $("line").querySelectorAll(".pol.over").forEach((p) => p.classList.remove("over")); const p = $("line").querySelector(`.pol[data-spot="${i}"]`); if (p) p.classList.add("over"); d.over = i; }
+    };
+    const end = (drop, x, y) => {
+      if (!d) return;
+      clearTimeout(d.timer);
+      const was = d; d = null;
+      if (!was.on) return;
+      was.ghost.remove(); was.src.classList.remove("lifted"); document.body.classList.remove("dragging");
+      $("line").querySelectorAll(".pol.over").forEach((p) => p.classList.remove("over"));
+      suppressClick = true; setTimeout(() => { suppressClick = false; }, 350);
+      const i = drop ? spotAt(x, y) : -1;
+      if (i >= 0) putUp(was.id, i); else drawWall();
+    };
+    let suppressClick = false;
+    const wall = $("wall");
+    wall.addEventListener("pointerdown", (e) => {
+      if (d || (e.pointerType === "mouse" && e.button !== 0)) return;
+      const src = e.target.closest(".cf, .pol[data-id]"); if (!src) return;
+      d = { id: src.dataset.f || src.dataset.id, src, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false, over: -1, touch: e.pointerType === "touch", pid: e.pointerId };
+      if (d.touch) d.timer = setTimeout(() => { if (d && !d.on) begin(); }, HOLD);
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!d || e.pointerId !== d.pid) return;
+      d.x = e.clientX; d.y = e.clientY;
+      const far = Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > MOVE;
+      if (!d.on) { if (far) { if (d.touch) { clearTimeout(d.timer); d = null; } else begin(); } return; }   // a touch that moves first is a scroll
+      e.preventDefault(); move(e.clientX, e.clientY);
+    }, { passive: false });
+    window.addEventListener("pointerup", (e) => { if (d && e.pointerId === d.pid) end(true, e.clientX, e.clientY); });
+    window.addEventListener("pointercancel", (e) => { if (d && e.pointerId === d.pid) end(false); });
+    // while a touch drag is on, the page must not scroll (iPhone Safari needs this on touchmove itself)
+    window.addEventListener("touchmove", (e) => { if (d && d.on) e.preventDefault(); }, { passive: false });
+    wall.addEventListener("contextmenu", (e) => { if (e.target.closest(".cf, .pol")) e.preventDefault(); });
+    // taps (and keyboard): Enter/Space on a button gives a click too
+    wall.addEventListener("click", (e) => {
+      if (suppressClick) { suppressClick = false; e.preventDefault(); e.stopPropagation(); return; }   // the click a drop makes
+      const c = e.target.closest(".cf"); if (c) return tapFriend(c.dataset.f);
+      const p = e.target.closest(".pol"); if (!p) return;
+      if (p.dataset.id) takeDown(+p.dataset.spot); else wallHint("Tap a friend below to pin them up, or drag one here.");
+    }, true);
+  }
 
   // the friend row scrolls sideways: a chevron says so (and scrolls on); it goes once the row is at its end
   function chev() {
@@ -927,12 +995,12 @@
   }
   // the Photo wall page
   function startWall() {
-    drawSnd(); drawWall();
+    drawSnd(); drawWall(); wallDrag();
     $("snd").onclick = () => { own.sound = !own.sound; saveOwn(); drawSnd(); play("tap"); };
     window.addEventListener("storage", (e) => {
       if (e.key === KEY) { wardrobe = loadWardrobe().w; drawWall(); }
       if (e.key === FAV) { favs = readFavs(); drawWall(); }
-      if (e.key === OWN) { Object.assign(own, readJSON(OWN) || {}); drawSnd(); }
+      if (e.key === OWN) { Object.assign(own, readJSON(OWN) || {}); drawSnd(); drawWall(); }
     });
     // back from the closet with new outfits (the page may come from the back/forward cache)
     window.addEventListener("pageshow", (e) => { if (e.persisted) { reread(); drawWall(); } });
