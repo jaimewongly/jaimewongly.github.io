@@ -1,3 +1,6 @@
+/* iPhone: quick taps stay taps, never a double-tap zoom (pinch zoom still works). Rules further down that set
+   their own touch-action (boards, drag areas) still win. */
+html, body, button, a, input, select, textarea, label { touch-action: manipulation; }
 /* Spider Solitaire: a cozy card table on a Tiny Suits wallpaper (Jaime, 2026-12-20; no webs). */
 :root {
   --text: #5a3a26;
