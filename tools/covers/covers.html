@@ -280,8 +280,8 @@ if (C === "balloon-heights") {
       h = h.replace(/(<g clip-path="url\(#lf\d+\)">)/, `$1${g}`);
       h = h.replace(/(<g clip-path="url\(#lf\d+\)"><path[\s\S]*?<rect [^>]*?)fill="#f4c94e"/, '$1fill="none"');   // panels run the whole way down
     }
-    const L = (+Q.get("fx") || 30) - 28 * K, T = (+Q.get("fy") || 100) - 100 * K;
-    const st = (z) => `left:${L}px;top:${T}px;transform:rotate(-4deg);transform-origin:${78 * K}px ${250 * K}px;z-index:${z}`;
+    const L = (+Q.get("fx") || 10) - 28 * K, T = (+Q.get("fy") || 100) - 100 * K;
+    const st = (z) => `left:${L}px;top:${T}px;transform:rotate(${Q.get("rot") || -12}deg);transform-origin:${78 * K}px ${250 * K}px;z-index:${z}`;
     add(`<div class="art" style="${st(0)}">${h.replace(/<path d="M[\d.]+ [\d.]+ L21 132[\s\S]*<\/svg>/, "</svg>")}</div>`);
     add(`<div class="art" style="${st(2)}">${h.replace(/<g class="h-bal">[\s\S]*?stroke-width="[\d.]+"\/><\/g>/, "")}</div>`);
     document.querySelector("img.board").style.zIndex = 1;
@@ -316,7 +316,7 @@ if (C === "chess-pals") {
   wall("#e8f3dc");
   shelf();
   board("chess-pals", 128, 26, 314, 2);
-  art(Art.pal("lion", "idle"), 6, 247, 161, 233);   // the same size as on Sunny Stacks and Lantern Festival (Jaime)   // just the lion (Jaime)
+  if (FRIENDS) art(Art.pal("lion", "idle"), 6, 247, 161, 233);   // the same size as on Sunny Stacks and Lantern Festival (Jaime)   // just the lion (Jaime)
 }
 // Merry Rounds (carousel): two bands finished with their bulbs lit, the inner two still mixed; Lion "for now" (Jaime, 2026-12-22)
 if (C === "carousel") {
@@ -372,6 +372,52 @@ if (C === "sunny-stacks-v1") {
   board("sunny-stacks", 120, 18, 340, 2);
   band(446, "#b6dca4");
   if (FRIENDS) art(SUNNY.sunny("read"), 0, 278, 180, 180);
+}
+// The cover blueprint (Jaime, 2026-12-23; the hub notes' cover-blueprint.md): every board fitted to one height (300, a wide
+// one up to 360 across, a tall one up to 330 high), centred at x 270 y 190, tilted +2deg; the buddy lower left on the
+// shelf, in front of the board, at the covers' true scale (0.825px a closet unit). ?bp=0 shows a cover's old layout.
+// Friends redrawn for Jaime's cover review come from friends2.html (boards/fr2-<id>.png); &bare=<closet id> previews
+// a friend's bare closet look instead.
+const FR2 = {   // closet units [width, height] of boards/fr2-<id>.png
+  "little-lagoons": [151.3, 223.7], "little-constellations": [184.7, 223.7], "toy-box": [156.0, 223.7], "fish-tanks": [151.3, 248.3],
+  "noon-and-moon": [160.7, 244.0], "big-top-meadow": [166.0, 273.7], "sparkle-swap": [221.7, 266.7], "spider-solitaire": [184.3, 210.0],
+  "cake-stacks": [182.7, 239.3], "patchwork-sums": [210.7, 251.7], "carousel": [189.3, 232.3], "dress-up": [182.3, 221.0], "fours-company": [188.0, 226.0],
+};
+if (Q.get("bp") !== "0") {
+  const BOX = +(Q.get("bs") || 300), CX = +(Q.get("bcx") || (C === "balloon-heights" ? 296 : 270))   /* Lofty: her balloon leans left, clear of the board (Jaime) */, CY = +(Q.get("bcy") || 190);
+  const b = document.querySelector("img.board");
+  if (b && !Q.get("keepboard")) {
+    await b.decode().catch(() => {});
+    // one height for every board (300); a wide board may run to 360 across, a tall one to 330 high
+    const ar = b.naturalWidth / b.naturalHeight, w = ar >= 1 ? Math.min(BOX * ar, +(Q.get("wmax") || 360)) : Math.min(BOX / ar, +(Q.get("hmax") || 330)) * ar, h = w / ar;
+    Object.assign(b.style, { left: CX - w / 2 + "px", top: CY - h / 2 + "px", width: w + "px" });
+  }
+  if (FR2[C] && FRIENDS && !Q.get("bare")) {
+    scene.querySelectorAll("img.fr, .clip, .art").forEach((e) => e.remove());
+    const [uw, uh] = FR2[C], k = 0.825;
+    add(`<img class="fr" src="boards/fr2-${C}.png" style="left:6px;top:${(452 - uh * k).toFixed(1)}px;width:${(uw * k).toFixed(1)}px;z-index:3">`);
+    await scene.querySelector("img.fr").decode().catch(() => {});
+  }
+  // Many Monsters: Snowball's monster mask in mint (Jaime: not the purple)
+  if (C === "galaxies") scene.querySelectorAll("img.fr").forEach((e) => { e.src = e.src.replace("fr-galaxies", "fr2-galaxies"); });
+  // Pixel Pals Picross: Luigi holds a pencil (Jaime)
+  if (C === "picross" && FRIENDS) add(`<svg class="layer" viewBox="0 0 480 480" style="z-index:4"><g transform="translate(140 410) rotate(-38)"><rect x="-6" y="-46" width="12" height="44" rx="2" fill="#ffd27a" ${S}/>
+    <path d="M-6 -46 L0 -60 L6 -46 Z" fill="#f3d9b6" ${S}/><path d="M-2.4 -55 L0 -60 L2.4 -55 Z" fill="${O}"/><rect x="-6" y="-6" width="12" height="9" rx="2" fill="#ffb0c0" ${S}/></g></svg>`);
+  const bare = Q.get("bare");
+  if (bare && FRIENDS) {
+    scene.querySelectorAll("img.fr, .clip, .art").forEach((e) => e.remove());
+    localStorage.removeItem("cozy.wardrobe"); localStorage.removeItem("cozy.favourites");
+    await load(CODE + "dress-up/js/visit.js"); await COZY_VISIT.ready;
+    const k = +(Q.get("k") || 0.825), d = document.createElement("div");
+    d.className = "art"; d.innerHTML = COZY_VISIT.drawFriend(bare);
+    const s = d.querySelector("svg"); s.setAttribute("viewBox", "-20 -40 240 290");
+    d.style.cssText = `left:0;top:0;width:${240 * k}px;height:${290 * k}px;z-index:3`;
+    scene.appendChild(d);
+    const bb = s.getBBox();   // place them: left edge at fx, the bottom of their ground shadow on the shelf line
+    d.style.left = (+(Q.get("fx") || 6) - (bb.x + 20) * k) + "px";
+    d.style.top = (+(Q.get("fb") || 452) - (bb.y + bb.height + 40) * k) + "px";
+  }
+  scene.querySelectorAll("img.fr, .clip, .art").forEach((e) => { if (!e.style.zIndex) e.style.zIndex = 3; });
 }
 document.title = "ready";
 })();
