@@ -19,7 +19,9 @@
   <style>
     /* Cookie Box: raspberry title; a little sprinkle heart bobs at the plate's corner */
     .hf { --hf-title: #d9668a; --hf-tag: #a07a62; --hf-shadow: #f0d3c2; }
-    .hf .hf-orn { left: -15px; top: -17px; width: 34px; height: 34px; }
+    .hf .hf-orn { left: -15px; top: -11px; width: 34px; height: 34px; }
+    /* with the menu button the header has four buttons: a touch smaller on phones so the plate keeps its one-line tag */
+    @media (max-width: 420px) { .hf:has(#menu-btn) .hf-btn { width: 38px; height: 38px; } .hf:has(#menu-btn) .hf-btn svg { width: 22px; height: 22px; } .hf:has(#menu-btn) .hf-side { gap: 5px; } .hf:has(#menu-btn) .hf-tag { white-space: nowrap; font-size: 10.5px; } }
     .hf .hf-orn svg { animation: hf-bob 3s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
   </style>
   <link rel="stylesheet" href="css/style.css?v=20261222bow">
@@ -30,7 +32,7 @@
     <header class="hf">
       <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="help-btn" aria-label="How to play">?</button></div>
       <h1 class="hf-plate"><span class="hf-name" id="game-name">Cookie Box</span><span class="hf-tag" id="game-tag">a cozy cookie logic puzzle</span><span class="hf-orn" aria-hidden="true" id="orn"></span></h1>
-      <div class="hf-side hf-r"><button class="hf-btn" id="settings-btn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
+      <div class="hf-side hf-r"><a class="hf-btn" id="menu-btn" href="menu.html" aria-label="The menu: every cookie" title="The menu"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:28px;height:28px"><path d="M12 6.2 C9.6 4.6 6 4.4 2.6 5 V19 C6 18.4 9.6 18.6 12 20.2 C14.4 18.6 18 18.4 21.4 19 V5 C18 4.4 14.4 4.6 12 6.2 Z" fill="#fffaf3" stroke="#7a4e32" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 6.2 V20.2" stroke="#7a4e32" stroke-width="1.4"/><circle cx="7.3" cy="12.6" r="3.3" fill="#f8d7a4" stroke="#7a4e32" stroke-width="1.2"/><circle cx="7.3" cy="12.6" r="2" fill="#ffadc9"/><path d="M14.2 9.6 H19.2 M14.2 12.6 H19.2 M14.2 15.6 H17.6" stroke="#e9b98c" stroke-width="1.5" stroke-linecap="round"/></svg></a><button class="hf-btn" id="settings-btn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
     </header>
 
     <!-- how to play: three equal choices, then the option that mode uses, labelled -->
@@ -115,7 +117,7 @@
 
   <script src="js/house-kit.js?v=20261221u"></script>
   <script src="js/house-icons.js?v=20261221u"></script>
-  <script src="js/cookies.js?v=20261221u"></script>
+  <script src="js/cookies.js?v=20261222d"></script>
   <script src="js/art.js?v=20261221u"></script>
   <script src="js/friends.js?v=20261222b"></script>
   <script src="js/winfx.js?v=20261222w"></script>

@@ -182,6 +182,8 @@ const Art = (() => {
     cocoa: { fill: '#9b5f3f', dot: '#6c3c25' },
     raw: { fill: '#fdeed6', dot: '#ebcfa3' },
     burnt: { fill: '#5f3e2f', dot: '#3b251a' },
+    peanut: { fill: '#e6ad6c', dot: '#b5763c' },
+    golden: { fill: '#dfa260', dot: '#b06c34' },
   };
   const ICING = {
     pink: ['#ffadc9', '#ec84a8'],
@@ -448,6 +450,25 @@ const Art = (() => {
         }
         return icing(shape, inset, 'cocoa') + clipTo(shape, inset + 1, stripes);
       }
+      case 'jam': {
+        // a jam-centre shortbread (Jaime's photo): grooves pressed in a pinwheel swirl round a
+        // sugared raspberry jam centre. The teddy keeps his face and wears the jam on his tummy.
+        const sug = (cx, cy, rr, seed) => { const r = rng(seed); let o = ''; for (let i = 0; i < 11; i++) { const a = r() * TAU, q = Math.sqrt(r()) * rr; const x = cx + Math.cos(a) * q, y = cy + Math.sin(a) * q; o += `<rect x="${f(x - 1.1)}" y="${f(y - 1.1)}" width="2.2" height="2.2" rx=".5" fill="#fff4ee" transform="rotate(${Math.round(r() * 90)} ${f(x)} ${f(y)})"/>`; } return o; };
+        const jam = (cx, cy, rr) => `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="#a8243f" stroke="${OUT}" stroke-width="2.6"/>` +
+          `<path d="M${f(cx - rr * 0.55)} ${f(cy - rr * 0.1)} Q${f(cx - rr * 0.45)} ${f(cy - rr * 0.55)} ${f(cx - rr * 0.05)} ${f(cy - rr * 0.6)}" fill="none" stroke="#c94a63" stroke-width="2.4" stroke-linecap="round"/>` + sug(cx, cy, rr * 0.8, 17);
+        if (face) return teddyFace(d.dot, d.dot) + jam(0, 15, 10);
+        // fewer grooves, each a real curve (an arc) sweeping from the jam out to the edge (Jaime)
+        // the grooves: [how far each one turns, how round its curve is (bigger = flatter), how many] (Jaime's pick: option 3)
+        const GV = [0.6, 0.9, 10];
+        const pts = SHAPES[shape].pts(9, 240), n = GV[2], rIn = 21;
+        let g = '';
+        for (let i = 0; i < n; i++) {
+          const p = pts[Math.floor((i / n) * 240)], a = Math.atan2(p[1], p[0]), a0 = a - GV[0];
+          const x0 = Math.cos(a0) * rIn, y0 = Math.sin(a0) * rIn, ch = Math.hypot(p[0] - x0, p[1] - y0);
+          g += `<path d="M${f(x0)} ${f(y0)} A${f(ch * GV[1])} ${f(ch * GV[1])} 0 0 1 ${f(p[0])} ${f(p[1])}" fill="none" stroke="${d.dot}" stroke-width="2.4" stroke-linecap="round"/>`;
+        }
+        return clipTo(shape, 4, g) + jam(0, 0, 17);
+      }
       case 'pinkLace':
         // all pink with a darker pink outline: no dots
         if (face) return coat(shape, LACE[0], LACE[2], d.fill) + outline(shape) + teddyFace('#a33d62', '#a33d62');
@@ -463,6 +484,35 @@ const Art = (() => {
   for (const sh of SET_SHAPES) for (const [fk, F] of Object.entries(FINISHES)) {
     DESIGNS[`${fk}-${sh}`] = { name: F.name, finish: fk, shape: sh, deco: (s, d) => ({ body: finishBody(fk, s, d) }) };
   }
+  // more specials for the menu: classic cookie flavours (drafts)
+  DESIGNS.chocChip = { name: 'Chocolate chip', shape: 'round', dough: 'golden', deco: () => {
+    const chips = [[-20, -17, 20], [4, -27, -30], [22, -10, 60], [-2, -4, 10], [-26, 7, -50], [11, 11, 40], [-9, 24, -20], [24, 16, 80], [-13, -33, 70], [24, -29, -10], [-33, -9, 30], [7, 31, 15], [-24, 25, 55], [32, 0, -35], [14, -14, 5], [-12, 8, 75]];
+    return { body: chips.map(([x, y, r]) => `<path d="M-5.6 2.4 Q-4.8 -4.2 0 -5.4 Q5 -4.2 5.6 2.2 Q0 5.8 -5.6 2.4Z" fill="#5e3624" transform="translate(${x} ${y}) rotate(${r})"/>`).join('') };
+  } };
+  DESIGNS.pbCross = { name: 'Peanut butter', shape: 'round', dough: 'peanut', deco: (s, d) => {
+    let g = '';
+    for (const x of [-15, -5, 5, 15]) g += `M${x} -32 V32 `;  // four fork tines, pressed twice, big
+    const id = nid('pb');
+    return { body: `<clipPath id="${id}"><circle r="33"/></clipPath><g clip-path="url(#${id})" fill="none" stroke="${d.dot}" stroke-width="3.6" stroke-linecap="round">` +
+      `<path d="${g}" transform="rotate(45)"/><path d="${g}" transform="rotate(-45)"/></g>` +
+      '' };
+  } };
+  DESIGNS.pinwheel = { name: 'Pinwheel', shape: 'round', deco: () => {
+    let sp = '';
+    for (let i = 0; i <= 220; i++) { const t = (i / 220) * 4.2 * Math.PI, r = 2 + t * 2.75; sp += (i ? 'L' : 'M') + `${f(Math.cos(t) * r)} ${f(Math.sin(t) * r)}`; }
+    const id = nid('pw');
+    const r = rng(41); let sugar = '';
+    for (let i = 0; i < 26; i++) { const a = r() * TAU, q = 6 + Math.sqrt(r()) * 32, x = Math.cos(a) * q, y = Math.sin(a) * q; sugar += `<rect x="${f(x - 1.1)}" y="${f(y - 1.1)}" width="2.2" height="2.2" rx=".5" fill="#fff4ee" transform="rotate(${Math.round(r() * 90)} ${f(x)} ${f(y)})"/>`; }
+    return { body: `<clipPath id="${id}"><path d="${shapePath('round', 1.7)}"/></clipPath><path d="${sp}" fill="none" stroke="${DOUGH.cocoa.fill}" stroke-width="8.6" stroke-linecap="round" clip-path="url(#${id})"/>` + sugar };
+  } };
+  DESIGNS.macadamia = { name: 'White chocolate macadamia', shape: 'round', dough: 'golden', deco: () => {
+    const chunks = [[-17, -15, 20], [10, -23, -30], [22, 7, 60], [-22, 15, -50], [4, 24, 40], [-2, -1, 0]];
+    const nuts = [[-6, -28], [19, -8], [-28, -2], [-9, 14], [24, 25], [26, -24]];
+    return { body: nuts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.6" fill="#f6e3b8" stroke="${OUT}" stroke-width="1.8"/><path d="M${x - 2} ${y + 1.6} Q${x} ${y + 3} ${x + 2} ${y + 1.6}" fill="none" stroke="#d8b878" stroke-width="1.2" stroke-linecap="round"/>`).join('') +
+      chunks.map(([x, y, r]) => `<path d="M-7 2.6 L-5.2 -5.4 L4.8 -6.2 L7.2 3.2 L0.4 6.6 Z" fill="#f4e4c6" stroke="${OUT}" stroke-width="2" stroke-linejoin="round" transform="translate(${x} ${y}) rotate(${r})"/>`).join('') };
+  } };
+  // a special for the menu (Jaime's photo): a round shortbread pressed in a swirl, with a sugared jam centre
+  DESIGNS.jamSwirl = { name: 'Jam swirl', finish: 'jam', shape: 'scallop', deco: (s, d) => ({ body: finishBody('jam', s, d) }) };
 
   function design(key, size) {
     const D = DESIGNS[key];
