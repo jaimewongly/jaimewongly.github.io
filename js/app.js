@@ -254,7 +254,7 @@
   function skipShow(e) {
     if (!done) { endShow(); return; }
     e.preventDefault(); e.stopPropagation();
-    heroOut(); $("confetti").innerHTML = ""; $("sparks").innerHTML = "";
+    heroOut(); fxStop();
     showCard();
     if (e.type === "pointerdown") {   // swallow the click that follows this tap, so it can't hit the card
       const eat = (c) => { c.preventDefault(); c.stopPropagation(); };
@@ -262,46 +262,98 @@
       setTimeout(() => window.removeEventListener("click", eat, true), 700);
     }
   }
-  function confetti() {
-    const fx = $("confetti"); fx.innerHTML = "";
-    // leaves and flowers burst out of the gap
-    const cols = [A.colors.leaf, A.colors.flower, A.colors.leaf, A.colors.flame, "#6d9a5f", A.colors.flameCore];
-    const ex = ((N * S + W * 2 - 4) / (N * S + 2 * W)) * 100, ey = ((T.EXIT_ROW + 0.5) * S + W) / (N * S + 2 * W) * 100;
-    for (let j = 0; j < 14; j++) {
-      const s = document.createElement("span");
-      s.style.left = ex + "%"; s.style.top = ey + "%";
-      s.style.background = cols[j % cols.length];
-      s.className = j % 2 ? "petal" : "leaf";
-      s.style.animationDelay = (Math.random() * 0.25).toFixed(2) + "s";
-      s.style.setProperty("--dx", (-30 - Math.random() * 150).toFixed(0) + "px");
-      s.style.setProperty("--dy", (-60 - Math.random() * 120).toFixed(0) + "px");
-      s.style.setProperty("--rot", (Math.random() * 360 - 180).toFixed(0) + "deg");
-      fx.appendChild(s);
-    }
-    setTimeout(() => { fx.innerHTML = ""; }, 2200);
+  // ---------- the win show: leaves and flowers spray out of the gap across the whole board, and the torches throw
+  // up a fountain of sparks. Hundreds of bits, so they are drawn on one canvas rather than as page elements.
+  let fxParts = [], fxRaf = 0, fxLast = 0;
+  function fxCanvas() {
+    const cv = $("winfx"), dpr = Math.min(2, window.devicePixelRatio || 1), w = innerWidth, h = innerHeight;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    cv.hidden = false;
+    return cv;
   }
-  // sparks and embers rise from each torch flame as the mask gets away
+  function fxAdd(parts) {
+    fxCanvas(); fxParts.push(...parts);
+    if (!fxRaf) { fxLast = performance.now(); fxRaf = requestAnimationFrame(fxTick); }
+  }
+  function fxStop() {
+    cancelAnimationFrame(fxRaf); fxRaf = 0; fxParts = [];
+    const cv = $("winfx"); cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); cv.hidden = true;
+  }
+  function fxTick(now) {
+    const dt = Math.min(0.05, (now - fxLast) / 1000); fxLast = now;
+    const cv = $("winfx"), ctx = cv.getContext("2d"), dpr = cv.width / innerWidth;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.lineWidth = 2; ctx.strokeStyle = A.colors.outline || "#7a4e32"; ctx.lineJoin = "round";
+    let live = 0;
+    for (const p of fxParts) {
+      p.t += dt;
+      if (p.t < 0) { fxParts[live++] = p; continue; }
+      if (p.t > p.life) continue;
+      fxParts[live++] = p;
+      if (p.leaf != null) {   // confetti: flies on its arc to its spot on the board, then flutters down
+        if (p.t < p.fly) { p.vy += p.g * dt; }
+        else { p.vx *= 1 - 2.5 * dt; p.vy += (p.fall - p.vy) * 4 * dt; p.x += Math.sin(p.t * 6 + p.ph) * 30 * p.k * dt; }
+        p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+        const a = Math.min(1, p.t / 0.08, (p.life - p.t) / 0.35), sc = p.k * Math.cos(p.t * p.flip + p.ph);
+        const c = Math.cos(p.rot), s = Math.sin(p.rot);
+        ctx.globalAlpha = Math.max(0, a);
+        ctx.setTransform(dpr * c, dpr * s, -dpr * s * sc, dpr * c * sc, dpr * p.x, dpr * p.y);
+        ctx.beginPath();
+        if (p.leaf) { ctx.moveTo(-9 * p.k, 5 * p.k); ctx.quadraticCurveTo(-9 * p.k, -5 * p.k, 9 * p.k, -5 * p.k); ctx.quadraticCurveTo(9 * p.k, 5 * p.k, -9 * p.k, 5 * p.k); }
+        else { const r = 6 * p.k; ctx.moveTo(-r, r); ctx.lineTo(-r, 0); ctx.arc(0, 0, r, Math.PI, Math.PI * 2.5); ctx.closePath(); }
+        ctx.fillStyle = p.col; ctx.fill(); ctx.setTransform(dpr, 0, 0, dpr, dpr * p.x, dpr * p.y); ctx.stroke();
+      } else {   // a spark: shoots up out of the flame, slows, falls back and flickers out
+        p.vy += p.g * dt; p.vx *= 1 - 0.9 * dt; p.vy *= 1 - 0.9 * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        const fade = Math.min(1, p.t / 0.06, (p.life - p.t) / 0.4);
+        ctx.globalAlpha = Math.max(0, fade * (0.55 + 0.45 * Math.abs(Math.sin(p.t * p.flick + p.ph))));
+        ctx.setTransform(dpr, 0, 0, dpr, dpr * p.x, dpr * p.y);
+        const r = p.r * (1 - 0.4 * p.t / p.life);
+        ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r, 0); ctx.lineTo(0, r); ctx.lineTo(-r, 0); ctx.closePath();
+        ctx.fillStyle = p.col; ctx.fill();
+        if (p.big) ctx.stroke();
+      }
+    }
+    fxParts.length = live;
+    ctx.globalAlpha = 1;
+    if (live) fxRaf = requestAnimationFrame(fxTick);
+    else fxStop();
+  }
+  function boardBox() {
+    const r = $("board").getBoundingClientRect();
+    return { r, k: Math.max(0.8, Math.min(1.5, r.width / 360)) };
+  }
+  function confetti() {
+    // leaves and flowers burst out of the gap and fly to every corner of the board before fluttering down
+    const { r, k } = boardBox(), cols = [A.colors.leaf, A.colors.flower, A.colors.leaf, A.colors.flame, "#6d9a5f", A.colors.flameCore];
+    const x0 = r.left + r.width * (N * S + W * 2 - 4) / (N * S + 2 * W), y0 = r.top + r.height * ((T.EXIT_ROW + 0.5) * S + W) / (N * S + 2 * W);
+    const parts = [], g = 700 * k;
+    for (let j = 0; j < 72; j++) {
+      const delay = Math.random() * 0.35, fly = 0.7 + Math.random() * 0.35;
+      const tx = r.left + r.width * (-0.04 + Math.random() * 1.04), ty = r.top + r.height * (-0.06 + Math.random() * 1.0);
+      parts.push({ leaf: j % 2 === 0, col: cols[j % cols.length], k, x: x0, y: y0, t: -delay, fly, g, life: fly + 0.5 + Math.random() * 0.25,
+        vx: (tx - x0) / fly, vy: (ty - y0 - 0.5 * g * fly * fly) / fly, fall: (50 + Math.random() * 40) * k,
+        rot: Math.random() * 6.3, vr: (Math.random() * 8 - 4), flip: 5 + Math.random() * 6, ph: Math.random() * 6.3 });
+    }
+    fxAdd(parts);
+  }
   function sparks() {
-    const fx = $("sparks"); fx.innerHTML = "";
-    const box = fx.getBoundingClientRect();
-    const cols = [A.colors.flame, A.colors.flameCore, A.colors.hero, A.colors.flame, A.colors.flameCore];
+    // a fountain of sparks and embers out of each torch flame as the mask gets away
+    const { r: br, k } = boardBox(), cols = [A.colors.flame, A.colors.flameCore, A.colors.hero, A.colors.flame, A.colors.flameCore, "#fff1c9"];
+    const parts = [];
     document.querySelectorAll("#board .torch .flame").forEach((f) => {
-      const r = f.getBoundingClientRect(), x = r.left + r.width / 2 - box.left, y = r.top + r.height * 0.3 - box.top;
-      for (let j = 0; j < 14; j++) {
-        const s = document.createElement("span"), big = j % 4 === 0;
-        s.className = big ? "spark big" : "spark";
-        s.style.left = (x + Math.random() * 8 - 4).toFixed(1) + "px"; s.style.top = y.toFixed(1) + "px";
-        s.style.background = cols[j % cols.length];
-        s.style.animationDelay = (Math.random() * 0.5).toFixed(2) + "s";
-        s.style.animationDuration = (1 + Math.random() * 0.6).toFixed(2) + "s";
-        s.style.setProperty("--dx", (Math.random() * 60 - 30).toFixed(0) + "px");
-        s.style.setProperty("--dy", (-70 - Math.random() * 90).toFixed(0) + "px");
-        fx.appendChild(s);
+      const fr = f.getBoundingClientRect(), x = fr.left + fr.width / 2, y = fr.top + fr.height * 0.3;
+      const inward = x > br.left + br.width / 2 ? 1 : -1;   // lean the fountain in over the board
+      for (let j = 0; j < 290; j++) {
+        const ang = -Math.PI / 2 - inward * 0.35 + (Math.random() - 0.5) * 1.8, sp = (190 + Math.random() * 360) * k, big = j % 11 === 0;
+        parts.push({ x: x + (Math.random() * 8 - 4) * k, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, g: 520 * k,
+          t: -Math.pow(Math.random(), 1.6) * 0.9, life: 0.7 + Math.random() * 0.7, col: cols[j % cols.length], big,
+          r: (big ? 5.5 : 2.2 + Math.random() * 2.2) * k, flick: 14 + Math.random() * 20, ph: Math.random() * 6.3 });
       }
     });
-    setTimeout(() => { fx.innerHTML = ""; }, 2600);
+    fxAdd(parts);
   }
-  function hideWin() { endShow(); $("win").hidden = true; }
+  function hideWin() { endShow(); fxStop(); $("win").hidden = true; }
   $("admire-btn").addEventListener("click", hideWin);
   function nextLevel() {
     const d = store.diff;
@@ -426,5 +478,5 @@
   if (window.HOUSE_KIT && HOUSE_KIT.tapSound) HOUSE_KIT.tapSound(() => SND.tap());
   openLevel();
   if (!store.seenHow) $("help").showModal();
-  window.TOYBOX_APP = { get pos() { return pos; }, get blocks() { return blocks; }, get moves() { return moves; }, get done() { return done; }, get fewest() { return fewest; }, store, openLevel };   // for testing
+  window.TOYBOX_APP = { get pos() { return pos; }, get blocks() { return blocks; }, get moves() { return moves; }, get done() { return done; }, get fewest() { return fewest; }, get fx() { return fxParts.length; }, store, openLevel };   // for testing
 })();
