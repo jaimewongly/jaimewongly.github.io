@@ -1,3 +1,6 @@
+/* iPhone: quick taps stay taps, never a double-tap zoom (pinch zoom still works). Rules further down that set
+   their own touch-action (boards, drag areas) still win. */
+html, body, button, a, input, select, textarea, label { touch-action: manipulation; }
 /* Cookie Box: a bakery counter in warm cream. Placeholder art: the box, shelf and counter are flat shapes,
    and every colour that a theme would change is a variable here.
    Pink on the box means a mistake and nothing else. */
