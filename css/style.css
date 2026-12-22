@@ -983,3 +983,14 @@ body { font-weight: 400; }
 .shelf .hint { font-family: var(--ui-font); }
 
 @media (prefers-reduced-motion: reduce) { .sunny, .sunny .sunny-rays, .hf-orn svg .orn-rays { animation: none; } }
+
+/* ---------- a personal best: a big flat sunburst spins behind the win card ---------- */
+.pb-burst { position: fixed; inset: 0; z-index: 50; overflow: hidden; pointer-events: none; background: #ffe9a8; }
+.pb-burst svg { position: absolute; left: 50%; top: 50%; width: 160vmax; height: 160vmax; margin: -80vmax 0 0 -80vmax; display: block; }
+.pb-burst .pb-rays { animation: pbSpin 16s linear infinite; }
+.pb-burst.in svg { animation: pbIn 650ms cubic-bezier(.2, 1.3, .4, 1) both; }
+.pb-burst.still .pb-rays, .pb-burst.still svg { animation: none; }
+@keyframes pbSpin { to { transform: rotate(360deg); } }
+@keyframes pbIn { from { transform: scale(0) rotate(-60deg); } }
+.win-card.is-best::backdrop { background: transparent; }
+@media (prefers-reduced-motion: reduce) { .pb-burst .pb-rays, .pb-burst svg { animation: none; } }

@@ -602,6 +602,7 @@
       tickedAt: 0, combo: 0, lastFound: -1e9, beatBest: false,
     });
     state.prevBest = loadJSON(BOARDS_KEY)[boardKey()] || 0;
+    clearSunburst();
     ui.scoreItem.classList.remove("best-now");
     ui.finish.disabled = false;
     ui.score.textContent = "0";
@@ -643,8 +644,61 @@
 
     const byLength = (a, b) => b.length - a.length || a.localeCompare(b);
     const missed = [...state.solutions].filter((w) => !state.found.has(w)).sort(byLength);
-    if (missed.length) await bestMissedMoment(missed[0]);
+    // a personal best: the sun bursts out and the card comes first; the best missed word waits for the library card
+    const pb = state.score > 0 && (state.score > (loadBest()[modeKey()] || 0) || (state.prevBest > 0 && state.score > state.prevBest));
+    traceOnPeek = pb;
+    if (pb) await sunburstMoment();
+    else if (missed.length) await bestMissedMoment(missed[0]);
     showResults(timeUp, missed, byLength);
+  }
+
+  // ---------- Personal best: a big flat sunburst spins up behind the win card ----------
+  let burstEl = null;
+  function sunburst() {
+    if (burstEl) burstEl.remove();
+    const N = 24, R = 100;
+    let wedges = "";
+    for (let i = 0; i < N; i++) {
+      const a0 = (i / N) * 2 * Math.PI, a1 = ((i + 1) / N) * 2 * Math.PI;
+      const p = (a) => `${(R * Math.cos(a)).toFixed(2)} ${(R * Math.sin(a)).toFixed(2)}`;
+      wedges += `<path d="M0 0L${p(a0)}L${p(a1)}Z" fill="${i % 2 ? "#ffe9a8" : "#ffd45e"}"/>`;
+    }
+    burstEl = document.createElement("div");
+    burstEl.className = "pb-burst";
+    burstEl.setAttribute("aria-hidden", "true");
+    burstEl.innerHTML = `<svg viewBox="-100 -100 200 200"><g class="pb-rays">${wedges}</g>` +
+      `<circle r="16" fill="#ffc24a"/><circle r="9" fill="#ffd45e"/></svg>`;
+    document.body.appendChild(burstEl);
+    return burstEl;
+  }
+  function clearSunburst() { if (burstEl) { burstEl.remove(); burstEl = null; } }
+
+  function sunburstMoment() {
+    const el = sunburst();
+    if (reducedMotion.matches) { el.classList.add("still"); return Promise.resolve(); }
+    el.classList.add("in");
+    return new Promise((resolve) => {
+      let done = false, timer = 0;
+      const finish = (e) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        document.removeEventListener("pointerdown", skip, true);
+        document.removeEventListener("keydown", skip, true);
+        if (e) {
+          // swallow the click that follows the tap, so it can't land on the card
+          const eat = (c) => { c.stopPropagation(); c.preventDefault(); };
+          document.addEventListener("click", eat, { capture: true, once: true });
+          setTimeout(() => document.removeEventListener("click", eat, true), 400);
+          el.classList.remove("in");
+        }
+        resolve();
+      };
+      const skip = (e) => finish(e);
+      document.addEventListener("pointerdown", skip, true);
+      document.addEventListener("keydown", skip, true);
+      timer = setTimeout(() => finish(null), 650);   // the card arrives as the rays reach full size
+    });
   }
 
   function showResults(timeUp, missed, byLength) {
@@ -738,7 +792,7 @@
   }
 
   // ---------- The win card ----------
-  let pendingMissed = null;
+  let pendingMissed = null, traceOnPeek = false;
   const win = $("win");
   function openWin(timeUp, foundWords, best, bestText) {
     const n = state.found.size;
@@ -767,6 +821,7 @@
   $("win-card").addEventListener("click", openCard);
   $("win-new").addEventListener("click", () => { win.close(); startGame("new"); });
   win.addEventListener("cancel", (e) => { e.preventDefault(); openCard(); });   // Esc: still go on to the card
+  win.addEventListener("close", clearSunburst);
 
   function showPeek(missed) {
     // the board you played, beside the card: the best missed word is already lit on it
@@ -783,8 +838,10 @@
     }
     clearTrace(ui.peek);
     const first = ui.resultsMissed.querySelector(".shelf-word");
-    if (first) showOnPeek(missed[0], first, false);
+    // after a personal best the best missed word spells itself out here, after the card
+    if (first) showOnPeek(missed[0], first, traceOnPeek && !reducedMotion.matches);
     else ui.peekLabel.textContent = "You found every word!";
+    traceOnPeek = false;
   }
 
   // tap a missed word on the card to see where it was hiding
