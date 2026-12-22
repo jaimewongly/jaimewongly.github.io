@@ -188,15 +188,12 @@ main { max-width: 640px; margin: 0 auto; padding: 0 12px 40px; }
 .lv2 { background: var(--lv2); border-color: var(--lv2-edge); }
 .lv3 { background: var(--lv3); border-color: var(--lv3-edge); }
 @keyframes pop { 0% { transform: scale(.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-/* the win reveal: each bar flashes bright in its own colour (no movement) */
-.lv0 { --lit: var(--lv0-edge); } .lv1 { --lit: var(--lv1-edge); } .lv2 { --lit: var(--lv2-edge); } .lv3 { --lit: var(--lv3-edge); }
-.group-bar.lit { animation: lit .75s ease-out; }
-@keyframes lit {
-  0% { box-shadow: 0 0 0 0 var(--lit); }
-  12% { background: #fff; box-shadow: 0 0 0 7px var(--lit); }
-  40% { background: var(--lit); box-shadow: 0 0 0 5px var(--lit); }
-  100% { box-shadow: 0 0 0 0 var(--lit); }
-}
+/* the win reveal: the bars light softly one by one, a gentle fade to a lighter tint of their own colour
+   (flat, no flash or halo); they stay lit until the end panel, then fade back softly */
+.lv0 { --lit: color-mix(in srgb, var(--lv0) 50%, #fff); } .lv1 { --lit: color-mix(in srgb, var(--lv1) 50%, #fff); }
+.lv2 { --lit: color-mix(in srgb, var(--lv2) 50%, #fff); } .lv3 { --lit: color-mix(in srgb, var(--lv3) 50%, #fff); }
+.group-bar { transition: background-color .9s ease-in-out; }
+.group-bar.lit { background-color: var(--lit); transition: background-color .6s ease-out; }
 
 .hearts-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 18px 0 14px; font-size: 16px; }
 .hearts { display: flex; gap: 6px; }
@@ -251,7 +248,8 @@ h2.stamp { animation: stamp .5s cubic-bezier(.3, .7, .4, 1) both; }
 @keyframes unveil { 0% { opacity: 0; filter: blur(8px); transform: scale(.7); } 100% { opacity: 1; filter: blur(0); transform: scale(1); } }
 @keyframes shimmer { 0%, 100% { transform: scale(1) rotate(0); } 30% { transform: scale(1.06) rotate(-2deg); } 60% { transform: scale(1.06) rotate(2deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .unveil .reveal-label, .unveil .reveal-title, h2.unveil, h2.stamp, .group-bar.lit, .tile.jump { animation: none; }
+  .unveil .reveal-label, .unveil .reveal-title, h2.unveil, h2.stamp, .tile.jump { animation: none; }
+  .group-bar, .group-bar.lit { transition: none; }
 }
 .end-panel p { margin: 6px 0 14px; color: var(--ink-soft); }
 .share-grid { display: inline-grid; gap: 4px; margin-bottom: 16px; }

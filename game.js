@@ -588,8 +588,9 @@
     showEnd(true);
   }
 
-  // The reveal: the four solved bars light up one by one in their own colours, each with a chime, and
-  // on the last one the hidden puzzle title stamps in. Then the end panel. A tap or key skips to it.
+  // The reveal: the four solved bars light softly one by one (a gentle fade to a lighter tint of their own
+  // colour, no flash), each with a chime, and on the last one the hidden puzzle title stamps in. Then the
+  // end panel, as the bars fade back softly. A tap or key skips to it.
   let showT = [], skipOn = null;
   function endShow() {
     showT.forEach(clearTimeout); showT = [];
@@ -601,17 +602,15 @@
     const bars = [...els.board.querySelectorAll(".group-bar")];
     const STEP = 380, LAST = STEP * (bars.length - 1);
     bars.forEach((bar, i) => later(() => {
-      bar.style.animation = "";
-      bar.classList.remove("lit"); void bar.offsetWidth; bar.classList.add("lit");
+      bar.classList.add("lit");
       sfx.chime(i);
       if (i === bars.length - 1) { stampTitle(); sfx.stamp(); }
     }, i * STEP));
     // the win sound plays as the end panel comes in (after the chimes, or at once on a skip)
-    const done = () => { endShow(); showEnd(true); sfx.win(); };
+    const done = () => { endShow(); bars.forEach((b) => b.classList.remove("lit")); showEnd(true); sfx.win(); };
     later(done, LAST + 1000);
     skipOn = (e) => {
       if (!els.title.classList.contains("stamp")) stampTitle(true);
-      bars.forEach((b) => { b.style.animation = "none"; b.classList.remove("lit"); });
       // swallow the click that follows the tap, so it can't land on the end panel
       if (e.type === "pointerdown") {
         const eat = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
