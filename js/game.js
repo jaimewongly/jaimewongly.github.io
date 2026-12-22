@@ -100,6 +100,9 @@
     $('fx').innerHTML = '';
     cursor = null; board.setCursor(null);
     renderPickers(); refresh(); save();
+    // the pickers above the board are only drawn now, so measure again: on the first visit the board
+    // was sized as if they weren't there and pushed the buttons below the fold on laptops
+    const px2 = layout(); if (px2 !== px) board.setPx(px2);
   }
 
   // while the first Endless puzzle for a board is being made
@@ -129,6 +132,8 @@
   }
   let rsz;
   window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { const px = layout(); if (board) board.setPx(px); }, 120); });
+  // the header's web font can arrive after the first layout and change its height: measure once more then
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { const px = layout(); if (board) board.setPx(px); });
 
   /* ---------- top bar ---------- */
   function renderPickers() {
