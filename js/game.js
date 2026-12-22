@@ -47,7 +47,7 @@
     n = nn; diff = dd; S.cur = { n, diff };
     const ticket = ++loadTicket;
     const saved = S.games[gk()];
-    hideRibbon();
+    hideRibbon(); SND.hush();
     if (!fresh && saved && !saved.done && saved.puz && saved.puz.n === n) {
       ({ idx, seed, puz } = saved); grid = saved.grid.slice(); notes = saved.notes.slice(); hist = saved.hist || []; elapsed = saved.time || 0; hints = saved.hints || 0; done = false;
     } else {

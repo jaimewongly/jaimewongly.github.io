@@ -5,6 +5,10 @@ window.SND = (() => {
   "use strict";
   let ctx = null, master = null, on = true;
   const VOLUME = 0.0988;
+  // the win sound ("Order Up!", js/winsound.js) plays into the master gain; WIN_GAIN matches its loudness
+  const WIN_GAIN = 3;   // peak -11.6 dBFS, like the old win (-11.6); a cake place peaks -10.7
+  let winH = null;
+  function hush() { if (winH) { winH.stop(); winH = null; } }
 
   function ensure() {
     if (!on) return null;
@@ -38,7 +42,7 @@ window.SND = (() => {
   // cake heights climb a soft major scale
   const SCALE = [0, 392, 440, 494, 523, 587, 659, 740];
   return {
-    set(v) { on = !!v; if (!on && ctx) ctx.suspend().catch(() => {}); if (on && ctx) ctx.resume().catch(() => {}); },
+    set(v) { on = !!v; if (!on) hush(); if (!on && ctx) ctx.suspend().catch(() => {}); if (on && ctx) ctx.resume().catch(() => {}); },
     unlock() { ensure(); },
     place(h) { note(SCALE[h] || 523, 0, 0.2, 0.9, "triangle"); note((SCALE[h] || 523) * 2, 0.01, 0.12, 0.25); },
     pencil() { note(880, 0, 0.08, 0.35); },
@@ -46,6 +50,7 @@ window.SND = (() => {
     tick() { note(660, 0, 0.06, 0.3); },
     boop() { note(262, 0, 0.18, 0.55, "triangle"); note(247, 0.09, 0.2, 0.45, "triangle"); },
     happy() { note(784, 0, 0.16, 0.5); note(988, 0.08, 0.2, 0.45); },
-    win() { [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.11, 0.35, 0.7, "triangle")); note(1319, 0.48, 0.5, 0.4); }
+    win() { const c = ensure(); if (!c) return; hush(); winH = WinSound.play(c, master, WIN_GAIN); },
+    hush
   };
 })();
