@@ -72,7 +72,7 @@
 
   // ---------- opening a puzzle ----------
   async function openGame(fresh) {
-    persist(); stopClock();
+    persist(); stopClock(); SND.stopWin();
     const token = ++openToken, key = keyFor();
     const saved = store.games[key];
     hideWin();

@@ -68,7 +68,6 @@ window.SND = (() => {
     glock: [[1, 1, 0.9], [2.76, 0.35, 0.25], [5.4, 0.15, 0.08]],
     chime: [[1, 1, 1], [2.76, 0.18, 0.35], [5.4, 0.05, 0.12]],
     celesta: [[1, 1, 0.55], [2, 0.18, 0.2], [4, 0.06, 0.07]],
-    musicBox: [[1, 1, 1.1], [3.98, 0.12, 0.25], [6.2, 0.06, 0.09]],
   };
   const labKits = new WeakMap();
   function labKit(c) {
@@ -145,11 +144,16 @@ window.SND = (() => {
   }
 
   // loudness of each Sound Lab sound, matched to the sound it replaced
-  const LAB_LEVEL = { sun: 1.02, moon: 1.23, win: 0.708, clear: 0.97, mistake: 1.76, line: 1.12, tap: 1.8 };
+  const LAB_LEVEL = { sun: 1.02, moon: 1.23, clear: 0.97, mistake: 1.76, line: 1.12, tap: 1.8 };
+
+  // the win sound's loudness match: its peak sits level with the old win's (measured, see the commit)
+  const WIN_GAIN = 0.33;
+  let winH = null, winT = 0;
+  function stopWin() { clearTimeout(winT); winT = 0; if (winH) { winH.stop(); winH = null; } }
 
   return {
     get on() { return on; },
-    set(v) { on = !!v; },
+    set(v) { on = !!v; if (!on) stopWin(); },
     unlock() { ensure(); },
 
     // one step of the loop: a bright little glockenspiel note that climbs a gentle scale as the line grows
@@ -173,10 +177,14 @@ window.SND = (() => {
         v.bell({ at: 0.08, f: LN.C6, vol: 0.06, parts: LINST.glock, wet: 0.3 });
       }, t);
     },
-    // the win: "Music-Box Sky", a sweet little music-box melody
+    // the win: "Victory Loop", Jaime's Sound Lab pick (js/winsound.js), into the master volume like every
+    // other sound; t = a little delay in seconds. stopWin() fades it out (a new puzzle, sound turned off).
     win(t = 0) {
-      lab(LAB_LEVEL.win, (v) => [[LN.E6, 0], [LN.D6, 0.15], [LN.C6, 0.3], [LN.G5, 0.45], [LN.C6, 0.65], [LN.E6, 0.8], [LN.G6, 1.0]]
-        .forEach(([f, at]) => v.bell({ at, f, vol: 0.1, parts: LINST.musicBox, wet: 0.35 })), t);
+      stopWin();
+      const go = () => { winT = 0; const c = ensure(); if (c && master && window.WinSound) winH = WinSound.play(c, master, WIN_GAIN); };
+      if (!on) return;
+      if (t > 0) winT = setTimeout(go, t * 1000); else go();
     },
+    stopWin,
   };
 })();
