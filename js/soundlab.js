@@ -46,12 +46,12 @@
     ] },
     { id: "serve", title: "Serving the box", opts: [
       { name: "Counter bell", desc: "One soft 'ding' of a shop counter bell.", fn: (v) => v.bell({ f: N.A5, vol: 0.14, parts: INST.softBell, wet: 0.3, len: 0.7 }) },
-      { name: "Box lid tap-tap", desc: "Two wooden taps, like closing the lid.", fn: (v) => { v.bell({ f: N.C4, vol: 0.2, parts: INST.marimba }); v.bell({ at: 0.09, f: N.G4, vol: 0.2, parts: INST.marimba }); } },
+      { name: "Box lid tap-tap", desc: "Two wooden taps, like closing the lid. (Jaime's pick, in the game now.)", fn: (v) => { v.bell({ f: N.C4, vol: 0.2, parts: INST.marimba }); v.bell({ at: 0.09, f: N.G4, vol: 0.2, parts: INST.marimba }); } },
       { name: "Quiet (no sound)", desc: "Let the stars do the talking.", fn: () => {} },
     ] },
     { id: "clues", title: "The clue stars appearing", note: "Each example plays 2 gold stars and 1 chocolate star.", opts: [
-      { name: "Bell ticks", desc: "Gold rings high, chocolate rings lower (in the game now).", fn: (v) => [1, 1, 0].forEach((g, i) => { v.tone({ at: i * 0.09, f: g ? 1568 : 988, dur: 0.35, vol: g ? 0.13 : 0.11 }); }) },
-      { name: "Music box steps", desc: "Each gold star climbs a music-box scale; chocolate stars are soft low notes.", fn: (v) => { [N.C6, N.E6].forEach((f, i) => v.bell({ at: i * 0.12, f, vol: 0.16, parts: INST.musicBox, wet: 0.25 })); v.bell({ at: 0.24, f: N.G4, vol: 0.14, parts: INST.musicBox, wet: 0.25 }); } },
+      { name: "Bell ticks", desc: "Gold rings high, chocolate rings lower.", fn: (v) => [1, 1, 0].forEach((g, i) => { v.tone({ at: i * 0.09, f: g ? 1568 : 988, dur: 0.35, vol: g ? 0.13 : 0.11 }); }) },
+      { name: "Music box steps", desc: "Each gold star climbs a music-box scale; chocolate stars are soft low notes. (Jaime's pick, in the game now.)", fn: (v) => { [N.C6, N.E6].forEach((f, i) => v.bell({ at: i * 0.12, f, vol: 0.16, parts: INST.musicBox, wet: 0.25 })); v.bell({ at: 0.24, f: N.G4, vol: 0.14, parts: INST.musicBox, wet: 0.25 }); } },
       { name: "Glass clinks", desc: "Little clinks, like stars dropping into a glass jar.", fn: (v) => [1, 1, 0].forEach((g, i) => v.bell({ at: i * 0.1, f: g ? 2400 + i * 200 : 1500, vol: 0.09, parts: INST.chime, wet: 0.3, len: 0.6 })) },
     ] },
     { id: "nostars", title: "A row with no stars at all", opts: [
@@ -63,12 +63,12 @@
       { name: "Music box lid", desc: "A box opening, then a soft 'ta-da, here they are'.", fn: (v) => { v.noise({ f: 900, to: 500, q: 3, dur: 0.25, vol: 0.05 }); [N.G5, N.E5, N.C5, N.D5, N.C5].forEach((f, i) => v.bell({ at: 0.3 + i * 0.2 + (i === 4 ? 0.1 : 0), f, vol: 0.15, parts: INST.musicBox, wet: 0.3, len: i === 4 ? 1.4 : 0.8 })); } },
     ] },
     { id: "win", title: "The win! The customer throws chocolates everywhere", note: "The big one. About 3 seconds each.", opts: [
-      { name: "Music box shop", desc: "A twinkly music-box tune, then a shower of tiny bell plinks (in the game now).", fn: (v) => {
+      { name: "Music box shop", desc: "A twinkly music-box tune, then a few very gentle plinks. (Jaime's pick, in the game now, chimes softened.)", fn: (v) => {
         const mel = [N.C5, N.E5, N.G5, N.C6, N.G5, N.A5, N.B5, N.C6, N.E6, N.D6, N.C6], tm = [0, 0.13, 0.26, 0.39, 0.6, 0.73, 0.86, 0.99, 1.2, 1.36, 1.52];
         mel.forEach((f, i) => v.bell({ at: tm[i], f, vol: 0.18, parts: INST.musicBox, wet: 0.3, len: i === mel.length - 1 ? 1.6 : 0.7 }));
         [N.C4, N.G4, N.E4, N.C4].forEach((f, i) => v.tone({ at: i * 0.39, f, type: "triangle", dur: 0.36, vol: 0.12, lp: 1400 }));
         v.tone({ at: 1.52, f: N.C4, type: "triangle", dur: 1.2, vol: 0.12, lp: 1400 });
-        plinks(v, 1.7, 18, 1.3);
+        for (let i = 0; i < 10; i++) v.bell({ at: 1.8 + i * 0.16 + Math.random() * 0.06, f: 900 + Math.random() * 900, vol: 0.022, parts: INST.musicBox, lp: 2400, wet: 0.45, len: 0.6 });
       } },
       { name: "Café waltz", desc: "A little accordion waltz from a French chocolate shop, oom-pa-pa, ending in a bell shower.", fn: (v) => {
         const b = 0.2, mel = [[N.G5, 0, 2], [N.E5, 2, 1], [N.F5, 3, 1], [N.G5, 4, 1], [N.A5, 5, 1], [N.G5, 6, 2], [N.C6, 8, 1], [N.B5, 9, 1], [N.D6, 10, 1], [N.C6, 11, 4]];

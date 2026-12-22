@@ -181,7 +181,7 @@
     st.guesses.push({ g, e, n });
     st.cur = Array(st.slots).fill(null); st.sel = 0;
     S.sfx.serve();
-    for (let i = 0; i < e + n; i++) S.sfx.star(i, i < e);
+    if (e + n) S.sfx.clues(e, n);
     if (e === st.slots) { st.done = true; st.won = true; save.wins[st.lvl] = (save.wins[st.lvl] || 0) + 1; }
     else if (st.guesses.length >= st.rows) { st.done = true; st.won = false; }
     persist();

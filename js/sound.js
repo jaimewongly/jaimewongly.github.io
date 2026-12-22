@@ -43,28 +43,38 @@ window.Sound = (function () {
     o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.02);
   }
   const jit = () => 1 + (Math.random() - 0.5) * 0.06;
+  // short sounds drawn with the WinFX voice (the Sound Lab instruments), into the same master volume
+  function voice(fn) { const c = ac(); if (!c || !on || !window.WinFX) return; WinFX.play(c, master, (v) => fn(v, WinFX.N, WinFX.INST), 1); }
 
   const sfx = {
     place() { const j = jit(); tone(520 * j, { to: 300 * j, dur: 0.12, vol: 0.32 }); tone(1040 * j, { dur: 0.05, vol: 0.06, type: "triangle" }); },
     remove() { const j = jit(); tone(340 * j, { to: 560 * j, dur: 0.1, vol: 0.2, type: "triangle" }); },
     tap() { tone(880 * jit(), { dur: 0.04, vol: 0.08, type: "triangle" }); },
     nope() { tone(300, { to: 250, dur: 0.14, vol: 0.14, type: "triangle" }); },
-    // one tick per clue star: gold rings higher than chocolate
-    star(i, gold) { tone(gold ? 1568 : 988, { at: i * 0.09, dur: 0.35, vol: gold ? 0.13 : 0.11, type: "sine" }); tone(gold ? 3136 : 1976, { at: i * 0.09, dur: 0.18, vol: 0.03 }); },
-    serve() { tone(660, { dur: 0.08, vol: 0.1, type: "triangle" }); },
+    // Jaime's picks (2026-12-22): "Box lid tap-tap" for serving, "Music box steps" for the clue stars
+    serve() { voice((v, N, I) => { v.bell({ f: N.C4, vol: 0.2, parts: I.marimba }); v.bell({ at: 0.09, f: N.G4, vol: 0.2, parts: I.marimba }); }); },
+    // gold stars climb a music-box scale; chocolate stars are soft low notes. Starts after the lid taps.
+    clues(e, n) {
+      voice((v, N, I) => {
+        const up = [N.C6, N.E6, N.G6, N.C7, N.E7], low = [N.G4, N.E4, N.C4, N.G3, N.E3];
+        for (let i = 0; i < e + n; i++) v.bell({ at: 0.22 + i * 0.12, f: i < e ? up[i] : low[i - e], vol: i < e ? 0.16 : 0.14, parts: I.musicBox, wet: 0.25 });
+      });
+    },
     reveal() { [659, 587, 523, 494].forEach((f, i) => tone(f, { at: i * 0.16, dur: 0.4, vol: 0.13, type: "triangle" })); },
     win() {
       const c = ac(); if (!c || !on || !window.WinFX) return;
       stopWin();
       const N = WinFX.N;
       // a music-box shop jingle, then a shower of little bell plinks as the chocolates fly
+      // "Music box shop" (Jaime's pick), with the plinks at the end made very gentle: fewer, lower, softer
       win = WinFX.play(c, master, (v) => {
+        const I = WinFX.INST;
         const mel = [N.C5, N.E5, N.G5, N.C6, N.G5, N.A5, N.B5, N.C6, N.E6, N.D6, N.C6];
         const tm = [0, 0.13, 0.26, 0.39, 0.6, 0.73, 0.86, 0.99, 1.2, 1.36, 1.52];
-        mel.forEach((f, i) => v.bell({ at: tm[i], f, vol: 0.3, wet: 0.3, len: i === mel.length - 1 ? 1.6 : 0.7 }));
+        mel.forEach((f, i) => v.bell({ at: tm[i], f, vol: 0.18, parts: I.musicBox, wet: 0.3, len: i === mel.length - 1 ? 1.6 : 0.7 }));
         [N.C4, N.G4, N.E4, N.C4].forEach((f, i) => v.tone({ at: i * 0.39, f, type: "triangle", dur: 0.36, vol: 0.12, lp: 1400 }));
         v.tone({ at: 1.52, f: N.C4, type: "triangle", dur: 1.2, vol: 0.12, lp: 1400 });
-        for (let i = 0; i < 18; i++) v.bell({ at: 1.7 + i * 0.07 + Math.random() * 0.04, f: 1400 + Math.random() * 1800, vol: 0.06, wet: 0.35, len: 0.4 });
+        for (let i = 0; i < 10; i++) v.bell({ at: 1.8 + i * 0.16 + Math.random() * 0.06, f: 900 + Math.random() * 900, vol: 0.022, parts: I.musicBox, lp: 2400, wet: 0.45, len: 0.6 });
       }, 1);
     },
   };
