@@ -119,6 +119,7 @@
     for (let i = 0; i < n * n; i++) grid += `<circle cx="${cx(i)}" cy="${cy(i)}" r="2.2" fill="${c.dot}"/>`;
     board.innerHTML = `<g>${grid}</g><g id="l-halo"></g><g id="l-lines"></g><g id="l-marks"></g><g id="l-beads"></g><g id="l-fx"></g><g id="l-blimp"></g>`;
     sailTok++;   // a new board stops any blimp that was sailing the old one
+    disarmSkip(); clearTimeout(cardT);
     layerHalo = $("l-halo"); layerLines = $("l-lines"); layerMarks = $("l-marks"); layerBeads = $("l-beads"); layerFx = $("l-fx");
     setLine();
     board.setAttribute("aria-label", `${n} by ${n} puzzle board`);
@@ -375,10 +376,31 @@
     $("win-best").textContent = newBest ? (prevBest ? "A new best time!" : "Your first one at this size!") : `Best: ${fmt(prevBest)}`;
     if (store.mode === "daily") $("win-best").textContent += ` · ${streak()}-day streak`;
     $("win-new").textContent = store.mode === "daily" ? "Play Endless" : "New puzzle";
-    // the card comes up once the blimp has sailed its first lap
-    setTimeout(() => { if (G && G.done) { SND.win(0.1); $("win").hidden = false; } }, reduced() ? 200 : lap + 250);
+    // the card comes up once the blimp has sailed its first lap and the last cloud's puffs have risen;
+    // a tap or key during the lap brings it at once and parks the blimp
+    const showCard = () => { disarmSkip(); clearTimeout(cardT); if (G && G.done) { SND.win(0.1); $("win").hidden = false; } };
+    if (!reduced()) armSkip(() => { parkBlimp(); $("confetti").innerHTML = ""; showCard(); });
+    cardT = setTimeout(showCard, reduced() ? 200 : lap + 650);
   }
-  function hideWin() { $("win").hidden = true; }
+  let cardT = 0;
+  function hideWin() { disarmSkip(); clearTimeout(cardT); $("win").hidden = true; }
+
+  // tap-to-skip: the first pointerdown or key during the lap finishes it; the click that follows is swallowed
+  let skipOff = null;
+  function armSkip(finish) {
+    disarmSkip();
+    const onSkip = (e) => {
+      disarmSkip();
+      if (e.type === "keydown") e.preventDefault();
+      const eat = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+      addEventListener("click", eat, { capture: true, once: true });
+      setTimeout(() => removeEventListener("click", eat, { capture: true }), 600);
+      finish();
+    };
+    addEventListener("pointerdown", onSkip, true); addEventListener("keydown", onSkip, true);
+    skipOff = () => { removeEventListener("pointerdown", onSkip, true); removeEventListener("keydown", onSkip, true); };
+  }
+  function disarmSkip() { if (skipOff) { skipOff(); skipOff = null; } }
   $("admire-btn").addEventListener("click", hideWin);
   $("win-new").addEventListener("click", () => {
     hideWin();
@@ -436,8 +458,9 @@
         const cell = order[++lastK % N];
         if (lastK < N && G.beads[cell]) {
           const b = layerBeads.querySelector(`[data-i="${cell}"]`);
-          if (b) { b.classList.remove("hop"); b.getBoundingClientRect(); b.classList.add("hop"); }
+          if (b) { b.classList.remove("hop", "lit"); b.getBoundingClientRect(); b.classList.add("hop", "lit"); }
           SND.step(hops++ % 8);   // a little rising run of notes that starts over every eight clouds
+          cloudLit(cell);
         }
       }
       requestAnimationFrame(frame);
@@ -446,25 +469,38 @@
     return lapMs;
   }
 
-  // the blimp's victory lap, with a few puffs floating up along the way (all done before the card comes up)
+  // the blimp's victory lap: each cloud it passes lights up and gives a puff
   function celebrate() {
-    const lap = sail(true);
-    if (reduced()) return 0;
-    puffs(Math.max(0, lap - 2400 - 600) / 1000);
-    return lap;
+    $("confetti").innerHTML = "";
+    return sail(true);
   }
-  function puffs(spread) {
-    const fx = $("confetti"); fx.innerHTML = "";
-    const cols = [A.colors.blimp, A.colors.lineWin, A.colors.lightBead, A.colors.darkBead, A.colors.good];
-    for (let j = 0; j < 18; j++) {
+  // skipping the lap: the blimp stops, parked still at the start of the loop
+  function parkBlimp() {
+    sailTok++;
+    const order = loopOrder(), ride = $("l-blimp") && $("l-blimp").firstChild;
+    if (ride && order.length) ride.setAttribute("transform", `translate(${cx(order[0])} ${cy(order[0]) - 3})`);
+  }
+  // a cloud the blimp passes catches the light (a flat sunny flash behind it, its own fill brightens in css) and puffs
+  const PUFF_COLS = [A.colors.blimp, A.colors.lineWin, A.colors.lightBead, A.colors.darkBead, A.colors.good];
+  let puffK = 0;
+  function cloudLit(cell) {
+    const fl = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    fl.setAttribute("class", "cloud-flash"); fl.setAttribute("cx", cx(cell)); fl.setAttribute("cy", cy(cell)); fl.setAttribute("r", (R * 1.45).toFixed(1));
+    layerHalo.appendChild(fl); setTimeout(() => fl.remove(), 900);
+    const b = layerBeads.querySelector(`[data-i="${cell}"]`);
+    if (b) b.style.setProperty("--lit", G.beads[cell] === 1 ? "#fff2b0" : "#d4cdee");   // white clouds go sunny, rain clouds a pale lilac
+    const fx = $("confetti"), fr = fx.getBoundingClientRect(), br = board.getBoundingClientRect(), k = br.width / (G.n * S);
+    const x = br.left - fr.left + cx(cell) * k, y = br.top - fr.top + cy(cell) * k, many = G.beads.filter(Boolean).length;
+    for (let j = 0, m = many > 14 ? 3 : 4; j < m; j++) {
       const s = document.createElement("span");
-      s.style.left = (5 + Math.random() * 90) + "%";
-      s.style.background = cols[j % cols.length];
-      s.style.animationDelay = (j / 17 * spread + Math.random() * 0.6).toFixed(2) + "s";
-      s.style.setProperty("--dx", (Math.random() * 60 - 30).toFixed(0) + "px");
-      fx.appendChild(s);
+      s.className = "cloud-puff";
+      s.style.left = (x + (Math.random() * 2 - 1) * 9 * k * 1.6).toFixed(0) + "px";
+      s.style.top = (y - 4 * k).toFixed(0) + "px";
+      s.style.background = PUFF_COLS[puffK++ % PUFF_COLS.length];
+      s.style.animationDelay = (j * 0.07).toFixed(2) + "s";
+      s.style.setProperty("--dx", ((j - (m - 1) / 2) * 24 + Math.random() * 12 - 6).toFixed(0) + "px");
+      fx.appendChild(s); setTimeout(() => s.remove(), 1900);
     }
-    setTimeout(() => { fx.innerHTML = ""; }, 3200 + spread * 1000);
   }
 
   function streak() {
