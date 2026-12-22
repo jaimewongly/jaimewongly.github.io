@@ -522,8 +522,12 @@
     const smallStar = (x, y, c) => `<path d="${[...Array(10)].map((_, i) => { const r = i % 2 ? 1.6 : 3.6, a = -Math.PI / 2 + i * Math.PI / 5; return (i ? "L" : "M") + (x + r * Math.cos(a)).toFixed(1) + "," + (y + r * Math.sin(a)).toFixed(1); }).join(" ")} Z" fill="${c}" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/>`;
     const dot = (t, c) => { const [x, y] = pt(t); return `<circle cx="${x}" cy="${y}" r="1.7" fill="${c}" stroke="${O}" stroke-width="1.2"/>`; };
     const at = (t, fn, c) => { const [x, y] = pt(t); return fn(+x, +y, c); };
-    const shapes = (b) => turn(string + dot(0, b) + at(0.2, flowerAt, "#ff9f8a") + dot(0.38, b) + at(0.52, smallHeart, "#ff7f9c") + dot(0.68, b) + at(0.84, smallStar, "#ffd166") + dot(1, b));
-    WRIST.shapes = shapes("#fffaf2"); WRIST["shapes-sky"] = shapes("#7fb6e8"); WRIST["shapes-navy"] = shapes("#56709f"); WRIST["shapes-teal"] = shapes("#5fb4a8");
+    // each round bead its own colour: [b0, b1, b2, b3], or one colour for all four
+    const shapes = (b) => { const c = Array.isArray(b) ? b : [b, b, b, b];
+      return turn(string + dot(0, c[0]) + at(0.2, flowerAt, "#ff9f8a") + dot(0.38, c[1]) + at(0.52, smallHeart, "#ff7f9c") + dot(0.68, c[2]) + at(0.84, smallStar, "#ffd166") + dot(1, c[3])); };
+    // Jaime's pick: blue, teal, purple and green beads between the flower, heart and star
+    const MIX = ["#7fb6e8", "#5fb4a8", "#9b86cf", "#7cc47f"];
+    WRIST.shapes = shapes(MIX);
   }
   for (const f of FRIENDS) {
     if (f.id === "rosie" || f.pieces.some((p) => p.id === "wrist")) continue;
