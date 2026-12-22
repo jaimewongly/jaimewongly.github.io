@@ -11,6 +11,16 @@ const kit = async (path) => { delete window.MASCOTS; await load(CODE + path); re
 const rec = (s, map) => { let t = s; Object.keys(map).forEach((k, i) => { t = t.split(k).join("\u0001" + i + "\u0001"); }); Object.values(map).forEach((v, i) => { t = t.split("\u0001" + i + "\u0001").join(v); }); return t; };
 const count = (s, k) => s.split(k).length - 1;
 const VB = "0 -40 200 290";
+// Spider Solitaire's crowns (King, Queen, Jack of the live Storybook set), in the clubs colouring (rose accent, never lilac)
+async function spiderHats() {
+  let src = await (await fetch(CODE + "spider-solitaire/js/art.js")).text();
+  need(src.includes("return { BUDDY_TUNES,"), "spider art export");
+  src = src.replace("return { BUDDY_TUNES,", "return { buddyHat, BUDDY_TUNES,");
+  const keep = window.Art; (0, eval)(src); const A = window.Art; window.Art = keep;
+  // gold becomes the crown-colour token and the rose accent the jewel token, so the Lion's crown and jewel tiles still apply
+  const tok = (g) => rec(g, { "#ffd36a": "@cr@", "#f5bf4f": "@cr@", "#f27f98": "@gem@" });
+  return { king: tok(A.buddyHat(13, "#f27f98", "h", "clubs")), queen: tok(A.buddyHat(12, "#f27f98", "h", "clubs")), jack: tok(A.buddyHat(11, "#f27f98", "h", "clubs")) };
+}
 const OUT = { friends: {} };
 const need = (cond, msg) => { if (!cond) throw new Error(msg); };
 
@@ -118,7 +128,12 @@ async function run() {
     need(a > 0, "lion crown");
     const b = s.indexOf("</g>", a) + 4;
     const crown = rec(s.slice(a, b), { "#ffd166": "@cr@", "#ff8fb8": "@gem@" });
-    OUT.friends.lion = { svg: s.slice(0, a) + crown + s.slice(b) };
+    // Spider Solitaire's own Storybook court headwear (the live Suit Buddies deck, hats 'h'), drawn by its art.js.
+    // buddyHat is private to that file, so the generator reads the file and exposes it on the returned object.
+    const SP = await spiderHats();
+    const at = (g) => `<g transform="translate(100,47) scale(1.55)">${g}</g>`;
+    const HAT = { chess: crown, king: at(SP.king), queen: at(SP.queen), jack: at(SP.jack) };
+    OUT.friends.lion = { svg: s.slice(0, a) + "@HAT@" + s.slice(b), frags: { HAT } };
   }
   // ---------------- Hazel and Skunky (Tile Garden; Skunky as the arcade draws her for Cookie Box) ----------------
   {
@@ -136,7 +151,13 @@ async function run() {
     const a = v.indexOf('<defs><clipPath id="hze'); const b = v.indexOf('</g></g>', a) + 8; v = v.slice(0, a) + v.slice(b);
     v = v.replace(/<g transform="translate\(166,204\) rotate\(16\) scale\(1\.2\)">[\s\S]*?<\/g>/, "@ITEM@");
     need(v.includes("@ITEM@"), "skunky acorn");
-    v = v.replace(/<\/g><\/svg>$/, chefHat + "</g></svg>");
+    v = v.replace(/<\/g><\/svg>$/, "@HAT@</g></svg>");
+    // the flower from Hazel's sun hat (Tile Garden), tucked in front of Skunky's right ear
+    const fl = h.match(/<circle cx="1\d\d\.\d" cy="\d\d\.\d" r="4\.2" fill="#ff9ab5"[^>]*\/>/g) || [];
+    const mid = h.match(/<circle cx="122" cy="59" r="3"[^>]*\/>/);
+    need(fl.length === 5 && mid, "hazel flower");
+    const flower = `<g transform="translate(0,-6) translate(151 80) rotate(20) scale(1.35) translate(-122 -59)">${fl.join("").replaceAll("#ff9ab5", "@skf@")}${mid[0]}</g>`;
+    const SKHAT = { chef: chefHat, none: "", flower };
     v = roundBelly(v);
     v = v.replaceAll("#f2ad6c", "#8983aa").replaceAll("#eba062", "#8983aa").replaceAll("#fde6c8", "#fffaf2").replaceAll("#d98c52", "#8983aa").replaceAll("#f2b47a", "#fffaf2").replace(/<path d="M65\.1,182\.6[^>]*\/>/, "");
     v = v.replace(/(<g transform="translate\(0,-6\)">)(<path d="M47,78)/, `$1<clipPath id="skh"><path d="M100,56 C146,56 172,78 172,114 C172,150 142,168 100,168 C58,168 28,150 28,114 C28,78 54,56 100,56 Z"/></clipPath><path clip-path="url(#skh)" d="M86,40 C88,66 92,92 94,118 L106,118 C108,92 112,66 114,40 Z" fill="#fffaf2"/>$2`);
@@ -146,7 +167,7 @@ async function run() {
     const CK = window.ART, ITEM = {};
     for (const sh of ["flower", "heart", "scallop", "teddy"]) for (const f of ["chocDip", "sprinkle", "chocStripe", "pinkLace"])
       ITEM[sh + "-" + f] = CK.cookie({ s: sh, f }).replace(/<svg [^>]*?(viewBox="[^"]*")[^>]*>/, (m, vb) => `<svg x="133" y="166" width="66" height="66" ${vb} overflow="visible">`);
-    OUT.friends.skunky = { svg: grow(v), frags: { ITEM } };
+    OUT.friends.skunky = { svg: grow(v), frags: { ITEM, HAT: SKHAT } };
   }
 }
 run().then(() => { document.getElementById("out").textContent = JSON.stringify(OUT); })

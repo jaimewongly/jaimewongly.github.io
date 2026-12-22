@@ -57,9 +57,17 @@
         { id: "yellow", label: "Yellow", c: { nk: "#f5bf4f", nkd: "#e0a93c" } },
         { id: "sky", label: "Sky blue", c: { nk: "#7fa7d6", nkd: "#5b7fb4" } },
         { id: "forest", label: "Forest", c: { nk: "#6aa96b", nkd: "#4f8a55" } },
+        // Jaime (2026-12-22): the polka-dot scarf from the first mock-up, back in
+        { id: "dots", label: "Polka dot", c: { nk: "url(#bdots)", nkd: "url(#bdotsd)" },
+          defs: '<pattern id="bdots" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#e5534b"/><circle cx="2" cy="2" r="1.5" fill="#fffaf3"/><circle cx="6" cy="6" r="1.5" fill="#fffaf3"/></pattern>' +
+            '<pattern id="bdotsd" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#d8433b"/><circle cx="2" cy="2" r="1.5" fill="#fffaf3"/><circle cx="6" cy="6" r="1.5" fill="#fffaf3"/></pattern>' },
       ] },
     ] },
     { id: "skunky", name: "Skunky", game: "Cookie Box", pieces: [
+      // Jaime (2026-12-22): her hat can change too (the one piece that isn't a recolour)
+      { id: "head", label: "Head", marker: "HAT", crop: "34 -30 160 160", options: [
+        { id: "chef", label: "Chef's hat", f: "chef" }, { id: "flower", label: "Flower", f: "flower", c: { skf: "#ff9ab5" } }, { id: "none", label: "No hat", f: "none" },
+      ] },
       { id: "shape", label: "Cookie shape", marker: "ITEM", crop: "128 160 80 80", options: [
         { id: "flower", label: "Flower" }, { id: "heart", label: "Heart" }, { id: "scallop", label: "Scallop" }, { id: "teddy", label: "Teddy" },
       ] },
@@ -128,10 +136,15 @@
       ] },
     ] },
     { id: "lion", name: "Lion", game: "Chess Pals", pieces: [
-      { id: "crown", label: "Crown", crop: "64 12 72 56", options: [
+      // Spider Solitaire's Storybook court crowns (King, Queen, Jack), drawn by that game's own code
+      { id: "style", label: "Crown", marker: "HAT", crop: "56 2 88 68", options: [
+        { id: "chess", label: "His own", f: "chess" }, { id: "king", label: "King's crown", f: "king" },
+        { id: "queen", label: "Queen's tiara", f: "queen" }, { id: "jack", label: "Jack's circlet", f: "jack" },
+      ] },
+      { id: "crown", label: "Crown colour", crop: "56 2 88 68", options: [
         { id: "gold", label: "Gold", c: { cr: "#ffd166" } }, { id: "silver", label: "Silver", c: { cr: "#e2e6ee" } }, { id: "rose", label: "Rose gold", c: { cr: "#f5b99a" } },
       ] },
-      { id: "gem", label: "Jewel", crop: "64 12 72 56", options: [
+      { id: "gem", label: "Jewel", crop: "56 2 88 68", options: [
         { id: "pink", label: "Pink", c: { gem: "#ff8fb8" } }, { id: "sky", label: "Sky", c: { gem: "#7fb6e8" } },
         { id: "mint", label: "Mint", c: { gem: "#7fd1b4" } }, { id: "red", label: "Ruby", c: { gem: "#e5534b" } },
       ] },
@@ -198,6 +211,7 @@
       const o = p.options.find((x) => x.id === sel[p.id]) || p.options[0];
       if (o.f && p.marker) frags[p.marker] = o.f;
       if (o.c) for (const [t, col] of Object.entries(o.c)) s = s.split(`@${t}@`).join(col);
+      if (o.defs) s = s.replace(/^(\s*<svg[^>]*>)/, `$1<defs>${o.defs}</defs>`);
     }
     for (const [m, key] of Object.entries(frags)) {
       let frag = (C.frags && C.frags[m] && C.frags[m][key]) || "";
