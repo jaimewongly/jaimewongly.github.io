@@ -86,10 +86,57 @@ window.SND = (() => {
     }
     g.connect(master); o.start(t); o.stop(t + len + 0.03); lfo.start(t); lfo.stop(t + len + 0.03);
   }
+  // A deep, real-sounding voice (from Sound Lab, round 2, "Gentle Giant", Jaime's pick): a buzz from the
+  // "throat" through three resonances in a row (the mouth's formants) that move through the vowel, a breathy
+  // "h", and a little natural unsteadiness in the pitch. A bigger head (lower p) has a bigger mouth too.
+  const VOWEL = { uh: [600, 1120, 2350], o: [470, 800, 2350], u: [330, 740, 2250], p: [260, 700, 2150] };
+  const BW = [100, 130, 210];
+  const GIANT = 0.44;   // level: measured through this chain to match the old grunt (energy within 1 dB, same peak)
+  function say(sy, p, at) {
+    const c = ensure(); if (!c) return;
+    const size = 0.94 / Math.pow(p, 0.3), t0 = c.currentTime + at, tv = t0 + (sy.h || 0), end = tv + sy.dur;
+    const mouth = c.createGain(), res = [0, 1, 2].map(() => c.createBiquadFilter()), top = c.createBiquadFilter(), amp = c.createGain();
+    res.forEach((r, k) => {
+      r.type = "lowpass";
+      sy.fm.forEach(([t, vw], j) => { const hz = VOWEL[vw][k] * size; if (j === 0) r.frequency.setValueAtTime(hz, t0); else r.frequency.linearRampToValueAtTime(hz, tv + t); });
+      r.Q.value = 20 * Math.log10(VOWEL[sy.fm[0][1]][k] / BW[k]);
+    });
+    top.type = "lowpass"; top.frequency.value = 3600; top.Q.value = 0;
+    mouth.connect(res[0]).connect(res[1]).connect(res[2]).connect(top).connect(amp);
+    amp.gain.value = GIANT * (sy.vol || 1); amp.connect(master);
+    const o = c.createOscillator(), vg = c.createGain();
+    o.type = "sawtooth";
+    sy.f.forEach(([t, hz], j) => { if (j === 0) o.frequency.setValueAtTime(hz * p, tv); else o.frequency.exponentialRampToValueAtTime(hz * p, tv + t); });
+    for (const [rate, depth] of [[5.3, 0.012], [2.1, 0.008], [11.7, 0.004]]) {
+      const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = rate * (0.9 + Math.random() * 0.2); lg.gain.value = sy.f[0][1] * p * depth;
+      l.connect(lg).connect(o.frequency); l.start(tv); l.stop(end + 0.05);
+    }
+    vg.gain.setValueAtTime(0.0001, tv); vg.gain.exponentialRampToValueAtTime(1, tv + 0.035);
+    if (sy.close) { vg.gain.setValueAtTime(1, end - 0.03); vg.gain.exponentialRampToValueAtTime(0.0001, end); }
+    else { vg.gain.setValueAtTime(1, tv + sy.dur * 0.45); vg.gain.exponentialRampToValueAtTime(0.0001, end); }
+    o.connect(vg).connect(mouth); o.start(tv); o.stop(end + 0.05);
+    const n = c.createBufferSource(), nh = c.createBiquadFilter(), ng = c.createGain(), br = sy.breath == null ? 0.12 : sy.breath;
+    const len = sy.dur + (sy.h || 0) + 0.1, buf = c.createBuffer(1, Math.ceil(c.sampleRate * len), c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    n.buffer = buf; nh.type = "highpass"; nh.frequency.value = 300;
+    ng.gain.setValueAtTime(0.0001, t0);
+    if (sy.h) { ng.gain.exponentialRampToValueAtTime(0.35, t0 + sy.h * 0.5); ng.gain.setValueAtTime(0.35, tv - 0.01); }
+    ng.gain.exponentialRampToValueAtTime(Math.max(br * 0.35, 0.0002), tv + 0.04);
+    ng.gain.setValueAtTime(Math.max(br * 0.35, 0.0002), end - sy.dur * 0.4);
+    ng.gain.exponentialRampToValueAtTime(0.0001, end);
+    n.connect(nh).connect(ng).connect(mouth); n.start(t0); n.stop(end + 0.05);
+  }
+  const GIANT_SAYS = {
+    hup: { h: 0.03, dur: 0.15, f: [[0, 80], [0.15, 90]], fm: [[0, "u"], [0.11, "u"], [0.15, "p"]], close: true, breath: 0.25 },
+    hoh: { h: 0.04, dur: 0.52, f: [[0, 88], [0.1, 86], [0.52, 64]], fm: [[0, "u"], [0.25, "o"], [0.52, "u"]], breath: 0.3 },
+    oof: { h: 0.02, dur: 0.22, f: [[0, 76], [0.22, 58]], fm: [[0, "uh"], [0.12, "uh"], [0.22, "u"]], breath: 0.3 },   // a falling tower: a short, low "uhf"
+  };
   // The heads' voices when a level is won: each head has its own pitch (p, about 0.85 to 1.3), first a short
   // rising "hup" as it hops, then a falling "hoh" as it lands its second hop. Other styles to try (Sound Lab):
-  //   grunt (default), boop (round and soft), hum (closed-mouth "mm"), oof (a low thump of a voice)
+  //   giant (default, Gentle Giant), grunt, boop (round and soft), hum (closed-mouth "mm"), oof (a low thump of a voice)
   const VOICES = {
+    giant: [(p, at) => say(GIANT_SAYS.hup, p, at), (p, at) => say(GIANT_SAYS.hoh, p, at)],
+    "giant-oof": [(p, at) => say(GIANT_SAYS.oof, p, at), (p, at) => say(GIANT_SAYS.oof, p, at)],
     grunt: [(p, at) => { noise(at, 0.05, 0.22, 1400, 0.8); voiced(105 * p, 135 * p, at + 0.03, 0.13, [[340, 4, 2.6], [860, 6, 1.3]], 1); },
             (p, at) => { noise(at, 0.06, 0.22, 1100, 0.8); voiced(120 * p, 88 * p, at + 0.04, 0.24, [[480, 4, 2.6], [880, 6, 1.2]], 1); }],
     boop:  [(p, at) => { note(220 * p, at, 0.12, 0.6, "sine"); note(330 * p, at + 0.02, 0.08, 0.2, "sine"); },
@@ -100,7 +147,7 @@ window.SND = (() => {
             (p, at) => { noise(at, 0.05, 0.3, 900, 0.8); voiced(85 * p, 62 * p, at + 0.03, 0.26, [[380, 4, 2.6], [760, 6, 1.2]], 1); }],
   };
   return {
-    voice(p = 1, which = 0, at = 0, style = "grunt") { (VOICES[style] || VOICES.grunt)[which ? 1 : 0](p, at); },
+    voice(p = 1, which = 0, at = 0, style = "giant") { (VOICES[style] || VOICES.giant)[which ? 1 : 0](p, at); },
     VOICE_STYLES: Object.keys(VOICES),
     set(v) { on = !!v; if (!on && ctx) ctx.suspend().catch(() => {}); if (on && ctx) { ctx.resume().catch(() => {}); startSea(); } },
     unlock() { if (ensure()) startSea(); },

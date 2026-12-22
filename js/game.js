@@ -452,7 +452,7 @@
     cue.hidden = true;
     // the heads say a low, short "oof" each, a little apart and each at its own pitch, as they jump in surprise
     level.platform.filter(p => p.h && p.y + p.h / 2 >= WATER).flatMap(p => ART.headsOf(p)).forEach((h, i) =>
-      SND.voice([0.95, 0.8, 1.08, 0.88, 1.02][i % 5], 0, 0.05 + i * 0.07, "oof"));
+      SND.voice([0.95, 0.8, 1.08, 0.88, 1.02][i % 5], 0, 0.05 + i * 0.07, "giant-oof"));
     phase = "lost"; stopCount(); lostAt = now;
     const sky = b.body.position.y < WATER;
     if (!sky) ripples.push({ x: b.body.position.x, t: now });
