@@ -665,22 +665,11 @@
     };
     setHint("");
     if (reduced()) { thank(); setTimeout(() => showRibbon(F), 200); return; }
-    // the bow pops (CSS, at 0.7 s): the crumb-and-sprinkle burst from Make your own goes off from it (Jaime's pick,
-    // 2026-12-21) and the card waits until the crumbs have landed. A tap or key anywhere skips to the card.
+    // the lid shuts and the bow pops (CSS), then the card. A tap or key anywhere skips to the card.
     winShow([
       [650, thank],
-      [850, bowBurst],
-      [BOW_CARD_MS, () => showRibbon(F)],
+      [1500, () => showRibbon(F)],
     ], () => { $("box").classList.add("settled"); thank(); showRibbon(F); });
-  }
-  const BOW_CARD_MS = 2500;
-  function bowBurst() {
-    const bow = $("box").querySelector("svg.bow");
-    if (!bow) return;
-    const r = bow.getBoundingClientRect(), d = { f: "sprinkle" };
-    crumbBurst(r, d, 0.5, 0.55, 90);
-    crumbBurst(r, d, 0.2, 0.4, 35);
-    crumbBurst(r, d, 0.8, 0.4, 35);
   }
   // a show before the card: timed steps; a pointerdown or key anywhere runs skip() at once and eats the click after it
   let show = null;
