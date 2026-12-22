@@ -193,9 +193,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 12px; }
 }
 .cell.pop .l { animation: pop 0.18s ease-out; }
 @keyframes pop { from { transform: scale(0.6); } to { transform: scale(1); } }
-.grid.won .cell:not(.block) { animation: wonWave 0.7s ease-out both; animation-delay: calc(var(--d) * 28ms); }
-@keyframes wonWave { 0% { background: #fffdf8; } 40% { background: var(--mint); } 100% { background: #e3f1ec; } }
-/* then the answers shine softly word by word: js/wordshine.js (shared with Teacup Cryptics); on the cursor square it stays inside the ring */
+/* the win: the answers shine softly word by word (js/wordshine.js, shared with Teacup Cryptics; no board wave); on the cursor square it stays inside the ring */
 .cell.cur { --ws-inset: max(5px, calc(var(--cell) * 0.13)); }
 
 .tools { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }

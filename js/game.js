@@ -611,7 +611,7 @@
     winTimers.push(setTimeout(showCard, sh.end + 150));
     armSkip(showCard);
   }
-  // Ends the shine (the squares settle back to mint, every clue keeps its tick) and stops the skip listener.
+  // Ends the shine (every clue keeps its tick) and stops the skip listener.
   let winTimers = [], winSkipOff = null;
   function stopShow() {
     winTimers.forEach(clearTimeout); winTimers = [];
