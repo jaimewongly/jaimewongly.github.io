@@ -247,12 +247,12 @@ if (B6[C]) {
   if (FRIENDS) PEEK[C] ? friend(C, fx, fy, fw) : add(`<img class="fr" src="boards/fr-${C}.png" style="left:${fx}px;top:${fy}px;width:${fw}px">`);
 }
 
-// Comfy Clues (plain-crossword): a nearly finished 9x9, Luigi on the shelf (hub launch, 2026-12-22)
+// Comfy Clues (plain-crossword): a nearly finished 9x9, Leelee with her book (Jaime, 2026-12-22), same scale as on Dim Sums
 if (C === "plain-crossword") {
   wall("#f6e6d0");
   shelf();
   board(C, 136, 24, 322, 2);
-  if (FRIENDS) add(`<img class="fr" src="boards/picross-cat.png" style="left:6px;top:${Q.get("fy") || 300}px;width:150px">`);
+  if (FRIENDS) add(`<img class="fr" src="boards/fr-plain-crossword.png" style="left:4px;top:${Q.get("fy") || 295}px;width:134px">`);
 }
 
 // Lofty (balloon-heights): a 6x6 sky with three balloons to go; Luigi waves from his own balloon (the game's host art)
