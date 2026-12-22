@@ -54,6 +54,7 @@
   let tStart = 0, ticker = null;
 
   function startGame(o) {
+    endWinShow(); document.querySelectorAll(".spray").forEach((l) => l.remove());
     $("play").classList.remove("won"); $("winOv").hidden = true; $("winOv").classList.remove("admiring");
     // o: { slot, kind, label, packed, idx }
     const P = N.unpack36(o.packed), G = N.prep(P), saved = save.slots[o.slot];
@@ -409,7 +410,13 @@
     AU.play("win");
     // reduced motion: the card shows at once and every pair is already on the line
     const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setTimeout(() => {
+    // every pair on the board gives off a spray of stars and sparkles, one pair after another; the
+    // card opens once the last spray has peaked (a tap or key skips straight to the card)
+    const order = info.pairs.slice().sort((a, b) => Math.min(...a) - Math.min(...b));
+    const gap = order.length > 10 ? 70 : 110, cardAt = 200 + (order.length - 1) * gap + 750;
+    const openCard = () => {
+      endWinShow();
+      if (!cur || !cur.won) return;
       $("winTitle").textContent = cur.kind === "daily" ? "Daily sock sorted!" : "All paired up!";
       const bits = [fmt(t)];
       if (prevBest && t >= prevBest) bits.push("best " + fmt(prevBest)); else if (prevBest) bits.push("new best!");
@@ -440,7 +447,90 @@
         };
         if (calm) hang(); else setTimeout(hang, 500 + Math.min(k, 12) * 230 + Math.max(0, k - 12) * 90);
       });
-    }, calm ? 0 : 650);
+    };
+    if (calm) { openCard(); return; }
+    order.forEach((g, k) => winLater(200 + k * gap, () => spray(g, order.length)));
+    winLater(cardAt, openCard);
+    winSkip = () => { document.querySelectorAll(".spray").forEach((l) => l.remove()); openCard(); };
+    setTimeout(() => { if (winSkip) { addEventListener("pointerdown", skipWin, true); addEventListener("keydown", skipWin, true); } }, 0);
+  }
+
+  // the win show's timers and tap-to-skip
+  let winTimers = [], winSkip = null;
+  const winLater = (ms, f) => winTimers.push(setTimeout(f, ms));
+  function skipWin(e) {
+    if (!winSkip) return;
+    e.preventDefault(); e.stopPropagation();
+    const go = winSkip;
+    // the click that follows this tap must not land on the card
+    const eat = (ev) => { ev.preventDefault(); ev.stopPropagation(); };
+    addEventListener("click", eat, true);
+    setTimeout(() => removeEventListener("click", eat, true), 450);
+    go();
+  }
+  function endWinShow() {
+    winTimers.forEach(clearTimeout); winTimers = []; winSkip = null;
+    removeEventListener("pointerdown", skipWin, true); removeEventListener("keydown", skipWin, true);
+  }
+
+  // the star spray (the same stars, sparkles and flight as Patchwork Sums' win burst): each one pops
+  // out of the pair, then drifts down and out past the bottom of the screen
+  const STAR4 = "M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z";
+  const STAR5 = (() => {
+    let d = "";
+    for (let k = 0; k < 10; k++) {
+      const r = k % 2 ? 4.8 : 11.5, a = -Math.PI / 2 + (k * Math.PI) / 5;
+      d += (k ? "L" : "M") + (12 + r * Math.cos(a)).toFixed(2) + " " + (12.5 + r * Math.sin(a)).toFixed(2);
+    }
+    return d + "Z";
+  })();
+  const STAR_COLOURS = ["#ffc94d", "#f5b82e", "#ffd97a", "#ff8fb1", "#b89cff", "#6fd3a5", "#7cc0ff", "#ffc94d"];
+  const starSvg = (k) => `<svg viewBox="-2 -2 28 28"><path d="${k % 3 ? STAR4 : STAR5}" fill="${STAR_COLOURS[k % STAR_COLOURS.length]}" ` +
+    `stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+  // one star's flight: a quick pop outwards, then air drag slows it and it drifts down at a gentle
+  // falling speed, swaying a little, until it is below the bottom of the screen
+  function fly(el, x0, y0, size, delay) {
+    const W = innerWidth, H = innerHeight;
+    const ang = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.5;
+    const sp = 0.35 + Math.random() * 0.9;
+    const vx = Math.cos(ang) * sp * Math.min(W, 900) * 1.3, vy = Math.sin(ang) * sp * H * (Math.sin(ang) < 0 ? 1.1 : 0.4);
+    const fall = H * (0.28 + Math.random() * 0.12), tau = 0.42;
+    const sway = 6 + Math.random() * 12, ph = Math.random() * 6.3, spin = (Math.random() - 0.5) * 540;
+    const frames = [];
+    let t = 0;
+    for (;;) {
+      const e = 1 - Math.exp(-t / tau);
+      const x = x0 + vx * tau * e + Math.sin(t * 3 + ph) * sway * Math.min(1, t);
+      const y = y0 + fall * t + (vy - fall) * tau * e;
+      const sc = Math.min(1, 0.3 + t * 5);
+      frames.push({ transform: `translate(${(x - size / 2).toFixed(1)}px,${(y - size / 2).toFixed(1)}px) rotate(${(spin * t).toFixed(0)}deg) scale(${sc.toFixed(2)})`, offset: t });
+      if (y > H + size || t > 9) break;
+      t += 0.1;
+    }
+    frames.forEach((f) => (f.offset /= t));
+    el.style.width = el.style.height = size + "px";
+    el.animate(frames, { duration: t * 1000, delay: delay * 1000, fill: "both", easing: "linear" });
+    return t + delay;
+  }
+  function spray(g, pairs) {
+    if (!cur) return;
+    const r = $("board").getBoundingClientRect(), k = r.width / cur.W, n = cur.P.n, cell = 56 * k;
+    const at = (i) => [r.left + (6 + (i % n + 0.5) * 56) * k, r.top + (6 + (Math.floor(i / n) + 0.5) * 56) * k];
+    const [ax, ay] = at(g[0]), [bx, by] = at(g[1]);
+    const layer = document.createElement("div");
+    layer.className = "spray";
+    layer.setAttribute("aria-hidden", "true");
+    const count = Math.max(6, Math.min(14, Math.round((innerWidth < 820 ? 84 : 120) / pairs)));
+    let end = 0;
+    for (let j = 0; j < count; j++) {
+      const el = document.createElement("i"), f = Math.random();
+      el.innerHTML = starSvg(j + pairs);
+      layer.appendChild(el);
+      const size = Math.max(16, Math.min(44, cell * (0.32 + Math.random() * 0.3)));
+      end = Math.max(end, fly(el, ax + (bx - ax) * f + (Math.random() - 0.5) * cell * 0.4, ay + (by - ay) * f + (Math.random() - 0.5) * cell * 0.4, size, Math.random() * 0.12));
+    }
+    document.body.appendChild(layer);
+    setTimeout(() => layer.remove(), end * 1000 + 200);
   }
   $("winMenu").onclick = () => { hideWin(); goMenu(); };
   const hideWin = () => { $("winOv").hidden = true; $("winOv").classList.remove("admiring"); $("playLine").style.visibility = ""; $("play").classList.remove("won"); };
@@ -461,7 +551,7 @@
     if (id === "menu") pauseClock();
     window.scrollTo(0, 0);
   }
-  function goMenu() { persist(); pauseClock(); cur = null; show("menu"); drawMenu(); }
+  function goMenu() { endWinShow(); persist(); pauseClock(); cur = null; show("menu"); drawMenu(); }
   $("back").onclick = goMenu;
 
   function levelLabel(i) { return `Day ${i + 1} · ${LEVELS[i].n}×${LEVELS[i].n}`; }
