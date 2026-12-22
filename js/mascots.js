@@ -25,8 +25,13 @@
   // ---- face pieces (in head space, before the UP shift is applied by the caller) ----
   const eyes = (o = {}) => {
     const y = o.ey || 113, dx = o.edx || 22;
-    if (o.happy) return `<path d="M${100 - dx - 8},${y + 1} Q${100 - dx},${y - 9} ${100 - dx + 8},${y + 1} M${100 + dx - 8},${y + 1} Q${100 + dx},${y - 9} ${100 + dx + 8},${y + 1}" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
-    return `<ellipse cx="${100 - dx}" cy="${y - 1}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 - dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/>` +
+    if (o.happy) return (o.brow ? `<ellipse cx="${100 - dx}" cy="${y - 27}" rx="6.5" ry="3.6" fill="${o.brow}"/><ellipse cx="${100 + dx}" cy="${y - 27}" rx="6.5" ry="3.6" fill="${o.brow}"/>` : "") + `<path d="M${100 - dx - 8},${y + 1} Q${100 - dx},${y - 9} ${100 - dx + 8},${y + 1} M${100 + dx - 8},${y + 1} Q${100 + dx},${y - 9} ${100 + dx + 8},${y + 1}" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
+    // brows and lashes (Jaime, 2026-12-22): o.brow = a colour for soft oval brows 26 above the eye's centre (while worried,
+    // tipped up at the inner ends); o.lash = one lash at each eye's outer top corner, tucked behind the eye's white ring
+    const cy = y - 1, lash = o.lash ? `<path d="M${100 - dx - 3.98},${cy - 5.81} L${100 - dx - 11.91},${cy - 8.86} M${100 + dx + 3.98},${cy - 5.81} L${100 + dx + 11.91},${cy - 8.86}" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/>` : "";
+    const tilt = o.worried ? 20 : 0, by = cy - 26 - (o.worried ? 1 : 0);   // worried: the same ovals, inner ends tipped up
+    const brow = o.brow ? `<ellipse cx="${100 - dx}" cy="${by}" rx="6.5" ry="3.6" fill="${o.brow}" transform="rotate(${-tilt} ${100 - dx} ${by})"/><ellipse cx="${100 + dx}" cy="${by}" rx="6.5" ry="3.6" fill="${o.brow}" transform="rotate(${tilt} ${100 + dx} ${by})"/>` : "";
+    return brow + lash + `<ellipse cx="${100 - dx}" cy="${y - 1}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 - dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/>` +
       `<circle cx="${100 - dx + 1.82}" cy="${y - 5.68}" r="1.71" fill="#fff"/><circle cx="${100 + dx + 1.82}" cy="${y - 5.68}" r="1.71" fill="#fff"/>`;
   };
   // whiskers (round 8): three thin lines each side. The bunny's start just outside her blush; Pip's fan out from his muzzle dots, under his blush.
@@ -100,7 +105,7 @@
     const fo = { happy: false, open: up || mood === "happy", worried: mood === "worried" };
     let face = s.face(fo);
     MOOD = "idle";
-    if (fo.worried && s.brow) { const [dx, y] = s.brow; face += `<path d="M${100 - dx - 9},${y - 3} L${100 - dx + 6},${y - 8} M${100 + dx + 9},${y - 3} L${100 + dx - 6},${y - 8}" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>`; }
+    if (fo.worried && s.brow && !s.ovalBrows) { const [dx, y] = s.brow; face += `<path d="M${100 - dx - 9},${y - 3} L${100 - dx + 6},${y - 8} M${100 + dx + 9},${y - 3} L${100 + dx - 6},${y - 8}" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>`; }
     o += `<g ${HU}>${face}${s.faceExtra || ""}${s.hat || ""}${opt.hatExtra || ""}</g>`;
     if (!opt.noItem) o += typeof s.item === "function" ? s.item(opt) : (s.item || "");
     if (s.over) o += s.over(up, opt);
@@ -139,15 +144,16 @@
       earInL: `<path d="M70,56 C66,34 64,10 68,-8 C70,-16 78,-16 79,-8 C82,10 82,34 80,54 Z" fill="${IN}"/>`,
       earInR: `<path d="M130,56 C134,34 136,10 132,-8 C130,-16 122,-16 121,-8 C118,10 118,34 120,54 Z" fill="${IN}"/>`,
       get earIn() { return this.earInL + this.earInR; },
-      // the game shows these only when she's sad (.mascot.sad .b-sad)
-      faceExtra: `<path class="b-sad" d="M64,98 L80,92 M136,98 L120,92" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>`,
+      // soft white brows (Jaime, 2026-12-22); when she's sad (.mascot.sad) the game swaps them for the same brows tipped up inside
+      faceExtra: `<g class="b-calm" fill="#fffaf2"><ellipse cx="78" cy="89" rx="6.5" ry="3.6"/><ellipse cx="122" cy="89" rx="6.5" ry="3.6"/></g>` +
+        `<g class="b-sad" fill="#fffaf2"><ellipse cx="78" cy="88" rx="6.5" ry="3.6" transform="rotate(-20 78 88)"/><ellipse cx="122" cy="88" rx="6.5" ry="3.6" transform="rotate(20 122 88)"/></g>`,
       over: (up) => up ? `<path class="b-wave" d="M24,146 q-6,4 -6,12 M15,140 q-8,6 -8,18" fill="none" stroke="${O}" stroke-width="3.5" stroke-linecap="round"/>` : "",
       belly: BELLY, paws: BELLY,
       // a red gingham neckerchief, tucked under her chin and knotted at one side (Jaime, 2026-12-21)
       neck: `<defs><pattern id="ging" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#e8504f"/><rect width="5" height="10" fill="#fff" opacity=".45"/><rect width="10" height="5" fill="#fff" opacity=".45"/></pattern></defs>` +
         `<path d="M66,154 C88,166 112,166 134,154 L104,200 C102,203 98,203 96,200 Z" fill="url(#ging)" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>` +
         `<path d="M128,158 L146,166 L138,174 Z M130,160 L140,178 L130,180 Z" fill="url(#ging)" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`,
-      face: (o) => eyes({ ...o, ey: 116 }) + cheeks(134) + WH_BUNNY + `<path d="M95,124 L105,124 L100,129 Z" fill="#ff8fb0" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>` + wMouth(133, o.open),
+      face: (o) => eyes({ ...o, ey: 116, lash: true }) + cheeks(134) + WH_BUNNY + `<path d="M95,124 L105,124 L100,129 Z" fill="#ff8fb0" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>` + wMouth(133, o.open),
       item: `<g transform="translate(168,200) rotate(-30)"><path d="M-6,-14 L6,-14 L1,22 Q0,25 -1,22 Z" fill="#ff9a4d" stroke="${O}" stroke-width="3.2" stroke-linejoin="round"/><path d="M-2,-14 Q-10,-28 -4,-30 Q0,-24 0,-14 M2,-14 Q8,-28 12,-24 Q6,-18 2,-14" fill="#8fd47a" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/></g>`,
     };
   })();

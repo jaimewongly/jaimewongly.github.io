@@ -53,6 +53,7 @@ h1 { margin: 0; font-size: clamp(28px, 6vw, 42px); font-weight: 600; color: var(
 .mascot .b-wave { animation: wave-marks 2.4s ease-in-out infinite; }
 .mascot .b-sad { display: none; }
 .mascot.sad .b-sad { display: inline; }
+.mascot.sad .b-calm { display: none; }
 .mascot.sad .b-wave { display: none; }
 .mascot.sad .b-arm { animation: none; }
 @keyframes wave { 0%,55%,100% { transform: rotate(0); } 65% { transform: rotate(-14deg); } 75% { transform: rotate(8deg); } 85% { transform: rotate(-10deg); } }
