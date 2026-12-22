@@ -72,7 +72,7 @@
       { id: "head", label: "Head", marker: "HAT", crop: "34 -30 160 160", options: [
         { id: "chef", label: "Chef's hat", f: "chef" }, { id: "flower", label: "Flower, pink", f: "flower", c: { skf: "#ff9ab5" } }, { id: "none", label: "No hat", f: "none" },
       ] },
-      // (Jaime, 2026-12-23) one tile per cookie, every cookie in her bakery; at home she holds a chocolate-dipped flower
+      // (Jaime, 2026-12-23) one tile per cookie, every cookie in her bakery
       { id: "hand", label: "In paw", marker: "ITEM", options: "COOKIES" },
     ] },
     { id: "leelee", name: "Leelee", game: "Dim Sums", pieces: [
@@ -513,7 +513,7 @@
   const SAMPLER = ["heart-sprinkle", "teddy-chocDip", "flower-chocStripe", "scallop-pinkLace", ...CK_SPECIAL.map(([k]) => k)].map((k) => "cookie-" + k);
   for (const f of FRIENDS) for (const p of f.pieces) if (p.options === "COOKIES") {
     p.options = ALL_COOKIES.map((o) => Object.assign({}, o)).concat([{ id: "none", label: "No cookie", f: "none" }]);
-    p.home = p.options.find((o) => o.id === "cookie-flower-chocDip");
+    p.home = p.options.find((o) => o.id === "none");   // (Jaime, 2026-12-23) no cookie of her own: same In paw as everyone
   }
   const HELD_OPTS = [["blimp", "Breezy's blimp"], ["letter", "Parcel Post letter"], ["wand", "Star wand"], ["yarn", "Ball of yarn"], ["lantern", "Paper lantern"]];
   const PAW = { hazel: [182, 206], skunky: [182, 206], lion: [166, 202], tumble: [168, 204], rosie: null };
@@ -904,7 +904,10 @@
     if (hop && !reduced()) { const fig = $("who"); fig.classList.remove("hop"); void fig.offsetWidth; fig.classList.add("hop"); }
   }
   function drawTabs() {
-    $("tabs").innerHTML = friend.pieces.map((p) => `<button class="tab${p === piece ? " on" : ""}" data-p="${p.id}" role="tab" aria-selected="${p === piece}">${p.label}</button>`).join("");
+    // (Jaime, 2026-12-23) a hat's colour tabs (Lion's crown colour and jewel, Pip's ball...) only show while that hat is on
+    const shown = friend.pieces.filter((p) => !hatOff(friend, p));
+    if (!shown.includes(piece)) piece = hatPiece(friend) || shown[0];
+    $("tabs").innerHTML = shown.map((p) => `<button class="tab${p === piece ? " on" : ""}" data-p="${p.id}" role="tab" aria-selected="${p === piece}">${p.label}</button>`).join("");
     $("tabs").querySelectorAll(".tab").forEach((b) => b.onclick = () => { piece = friend.pieces.find((p) => p.id === b.dataset.p); drawTabs(); drawTiles(); });
   }
   function drawTiles() {
@@ -932,7 +935,10 @@
     // a new thing (a hat, glasses, a tie, an outfit) pops; a new colour dings; a whole new look gets the flourish
     if (allNow && !allBefore) { if (window.CLOSET_SOUND) CLOSET_SOUND.cancelSaved(); play("done"); }
     else { play(o.f || o.head || o.neck || o.face || o.outfit ? "hat" : "wear", piece.options.indexOf(o)); saved(); }
-    drawStage(true); drawTiles(); refreshPickerFace();
+    drawStage(true); drawTabs(); drawTiles(); refreshPickerFace();
+    const hp = hatPiece(friend);
+    if (piece === hp && o === home(hp)) { const cols = friend.pieces.filter((p) => friend.hatColours.includes(p.id)).map((p) => p.label);
+      hint(`${o.label} on. Pick its colours in the ${cols.join(" and ")} tab${cols.length > 1 ? "s" : ""}.`); }
     if (o.pair) hint(`${o.label} hat, with its matching ruff.`);
   }
   function refreshPickerFace() {
@@ -1103,7 +1109,7 @@
     const on = $("friends").querySelector(".fr.on"); if (on) on.scrollIntoView({ block: "nearest", inline: "center" });
     $("reset").onclick = () => {
       delete wardrobe[friend.id]; saveWardrobe(); play("reset"); saved();
-      drawStage(true); drawTiles(); refreshPickerFace(); hint(`${friend.name} is back in the usual look.`);
+      drawStage(true); drawTabs(); drawTiles(); refreshPickerFace(); hint(`${friend.name} is back in the usual look.`);
     };
     $("chev").onclick = () => { const r = $("friends"); r.scrollBy({ left: r.clientWidth * 0.7, behavior: reduced() ? "auto" : "smooth" }); };
     $("friends").addEventListener("scroll", chev, { passive: true });
