@@ -201,7 +201,7 @@
   // the round picker icons: a square crop centred on each face (measured from the drawings: house-kit heads sit at
   // 100,104; Tile Garden's Hazel and Skunky at 114,101; the lion's mane makes his face wider)
   const FACE = { hazel: [114, 101, 180], skunky: [114, 101, 180], lion: [100, 106, 198], rosie: [100, 146, 196], cheese: [100, 110, 184] };
-  for (const f of FRIENDS) { const [cx, cy, S] = FACE[f.id] || [100, 104, 176]; f.head = `${cx - S / 2} ${cy - S / 2} ${S} ${S}`; f.dx = cx - 100; }
+  for (const f of FRIENDS) { const [cx, cy, S] = FACE[f.id] || [100, 104, 176]; f.head = `${cx - S / 2} ${cy - S / 2} ${S} ${S}`; f.dx = cx - 100; f.dy = cy - 104; }
   // ---------------- things held in a paw (Jaime, batch 6): every holder can also hold nothing ----------------
   const HAND = {
     baba: [["ticket", "Ticket"], ["controller", "Remote control"], ["whistle", "Whistle"], ["engine", "Toy engine"]],
@@ -827,7 +827,8 @@
   const PIN = `<svg class="pin" viewBox="-7 -11 14 22" aria-hidden="true"><path d="M-3.5 -9 H3.5 C5 -9 5.5 -8 5.5 -7 V7 C5.5 8 5 9 3.5 9 H-3.5 C-5 9 -5.5 8 -5.5 7 V-7 C-5.5 -8 -5 -9 -3.5 -9 Z" fill="#e7b57e" stroke="#7a4e32" stroke-width="1.8" stroke-linejoin="round"/><path d="M0 -8 V8" stroke="#7a4e32" stroke-width="1.3"/><path d="M-5.5 -1 H5.5" stroke="#f9dfb0" stroke-width="2"/></svg>`;
   const TILT = [-4, 3, -2, 4, -3];
   // a friend's photo: head, shoulders and some of the outfit
-  const photo = (f) => drawFriend(f, selOf(f), `${f.dx - 12} -30 224 224`, 64).replace("<svg", '<svg preserveAspectRatio="xMidYMin slice"');
+  // (follows where the face sits: Rosie's is lower down her teapot, so her photo frames lower too)
+  const photo = (f) => drawFriend(f, selOf(f), `${f.dx - 12} ${-30 + (Math.abs(f.dy) > 10 ? f.dy : 0)} 224 224`, 64).replace("<svg", '<svg preserveAspectRatio="xMidYMin slice"');
   // Where each favourite hangs: five spots, a friend's id or null, kept with the closet's own settings. cozy.favourites
   // (what the games read) is the same friends in spot order. Another page may change the favourites: friends no longer
   // in it come down, and new ones take the first free spots.

@@ -41,6 +41,8 @@ button { font-family: inherit; color: inherit; }
 [hidden] { display: none !important; }
 .to-wall { display: block; width: max-content; max-width: 100%; margin: 4px auto 0; padding: 6px 14px; border-radius: 999px; font-weight: 600; font-size: 14px; color: var(--ink); text-decoration: none; background: var(--paper); border: 2px solid var(--ink); }
 .to-wall span { color: #ff6f91; }
+.to-wall .pola { width: 14px; height: 16px; vertical-align: -3px; margin-right: 3px; transform: rotate(-6deg); }
+.wardrobe .to-wall { margin-top: 2px; }
 .wall .to-wall { margin-top: 16px; }
 .to-wall:focus-visible { outline: 3px solid var(--berry); outline-offset: 2px; }
 
