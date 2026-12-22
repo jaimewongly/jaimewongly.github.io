@@ -28,9 +28,14 @@
   // ---- face pieces (in head space, before the UP shift is applied by the caller) ----
   const eyes = (o = {}) => {
     const y = o.ey || 113, dx = o.edx || 22;
-    if (o.happy) return `<path d="M${100 - dx - 8},${y + 1} Q${100 - dx},${y - 9} ${100 - dx + 8},${y + 1} M${100 + dx - 8},${y + 1} Q${100 + dx},${y - 9} ${100 + dx + 8},${y + 1}" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
+    if (o.happy) return (o.brow ? `<ellipse cx="${100 - dx}" cy="${y - 27}" rx="6.5" ry="3.6" fill="${o.brow}"/><ellipse cx="${100 + dx}" cy="${y - 27}" rx="6.5" ry="3.6" fill="${o.brow}"/>` : "") + `<path d="M${100 - dx - 8},${y + 1} Q${100 - dx},${y - 9} ${100 - dx + 8},${y + 1} M${100 + dx - 8},${y + 1} Q${100 + dx},${y - 9} ${100 + dx + 8},${y + 1}" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
     // the house eyes, tall ovals like the rest of the cast (Jaime, 2026-12-21)
-    return `<ellipse cx="${100 - dx}" cy="${y - 1}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 - dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/>` +
+    // brows and lashes (Jaime, 2026-12-22): o.brow = a colour for soft oval brows 26 above the eye's centre (while worried,
+    // tipped up at the inner ends); o.lash = one lash at each eye's outer top corner, tucked behind the eye's white ring
+    const cy = y - 1, lash = o.lash ? `<path d="M${100 - dx - 3.98},${cy - 5.81} L${100 - dx - 11.91},${cy - 8.86} M${100 + dx + 3.98},${cy - 5.81} L${100 + dx + 11.91},${cy - 8.86}" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/>` : "";
+    const tilt = o.worried ? 20 : 0, by = cy - (o.browUp || 26) - (o.worried ? 1 : 0);   // o.browUp: lower brows where a cap brim sits   // worried: the same ovals, inner ends tipped up
+    const brow = o.brow ? `<ellipse cx="${100 - dx}" cy="${by}" rx="6.5" ry="3.6" fill="${o.brow}" transform="rotate(${-tilt} ${100 - dx} ${by})"/><ellipse cx="${100 + dx}" cy="${by}" rx="6.5" ry="3.6" fill="${o.brow}" transform="rotate(${tilt} ${100 + dx} ${by})"/>` : "";
+    return brow + lash + `<ellipse cx="${100 - dx}" cy="${y - 1}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 - dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/>` +
       `<circle cx="${100 - dx + 1.82}" cy="${y - 5.68}" r="1.71" fill="#fff"/><circle cx="${100 + dx + 1.82}" cy="${y - 5.68}" r="1.71" fill="#fff"/>`;
   };
   const cheeks = (y = 132, dx = 40) => `<ellipse cx="${100 - dx}" cy="${y}" rx="11" ry="6.5" fill="${CH}"/><ellipse cx="${100 + dx}" cy="${y}" rx="11" ry="6.5" fill="${CH}"/>`;
@@ -102,7 +107,7 @@
     const fo = { happy: false, open: up || mood === "happy", worried: mood === "worried" };
     let face = s.face(fo);
     MOOD = "idle";
-    if (fo.worried && s.brow) { const [dx, y] = s.brow; face += `<path d="M${100 - dx - 9},${y + 3} L${100 - dx + 6},${y - 2} M${100 + dx + 9},${y + 3} L${100 + dx - 6},${y - 2}" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>`; }
+    if (fo.worried && s.brow && !s.ovalBrows) { const [dx, y] = s.brow; face += `<path d="M${100 - dx - 9},${y + 3} L${100 - dx + 6},${y - 2} M${100 + dx + 9},${y + 3} L${100 + dx - 6},${y - 2}" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>`; }
     o += `<g ${HU}>${face}${s.faceExtra || ""}${s.hat || ""}${opt.hatExtra || ""}</g>`;
     if (!opt.noItem) o += typeof s.item === "function" ? s.item(opt) : (s.item || "");
     if (s.over) o += s.over(up, opt);
@@ -124,7 +129,7 @@
     const crown = "M54,80 C50,50 70,30 100,30 C130,30 150,50 146,80 Z", cc = id("cap");
     let stripes = ""; for (let x = 56; x <= 146; x += 11) stripes += `<rect x="${x}" y="26" width="4.5" height="60" fill="#fffaf3"/>`;
     return {
-      fur: FUR, ears: [ear(40), ear(160)], brow: [22, 100],
+      fur: FUR, ears: [ear(40), ear(160)], brow: [22, 100], ovalBrows: true,
       earIn: `<circle cx="40" cy="72" r="11" fill="#c9b3cc"/><circle cx="160" cy="72" r="11" fill="#c9b3cc"/>`,
       belly: "#a29dbf", bellyRx: 22, bellyRy: 22,
       headPatch: `<ellipse cx="100" cy="135" rx="27" ry="20" fill="${SNOUT}"/>`,
@@ -133,7 +138,7 @@
       neck: `<path d="M56,148 Q100,162 144,148 L142,168 Q100,186 58,168 Z" fill="${RED}" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
         `<path transform="rotate(90 72 172)" d="M72,174 L50,198 L62,204 Z M72,174 L70,206 L82,202 Z" fill="${RED}" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
         `<ellipse cx="72" cy="172" rx="9" ry="7.5" fill="#d8433b" stroke="${O}" stroke-width="3.6"/>`,
-      face: (o) => eyes(o) + cheeks(126, 48) + `<path d="M92,122 Q100,118 108,122 Q105,129 100,130 Q95,129 92,122 Z" fill="#4a3a44" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` + wMouth(137, o.open),
+      face: (o) => eyes({ ...o, brow: "#c9b3cc" }) + cheeks(126, 48) + `<path d="M92,122 Q100,118 108,122 Q105,129 100,130 Q95,129 92,122 Z" fill="#4a3a44" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` + wMouth(137, o.open),
       // striped conductor's cap with a darker brim, sitting between the ears
       hat: `<defs><clipPath id="${cc}"><path d="${crown}"/></clipPath></defs><path d="${crown}" fill="${CAP}"/><g clip-path="url(#${cc})">${stripes}</g>` +
         `<path d="${crown}" fill="none" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
