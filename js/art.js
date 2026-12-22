@@ -99,11 +99,11 @@
       return `<svg viewBox="0 0 40 40"><g class="orn-swing"><g transform="translate(21 21) rotate(-10)">${blimp(1.05, ART.colors.blimp)}</g></g></svg>`;
     },
 
-    // the win card picture: the blimp on its dotted trail between two clouds
+    // the win card picture: the blimp on its dotted trail between two clouds (both with the board clouds' sleepy face)
     winArt() {
       const d = "M8 40 C 20 10, 60 10, 72 40";
       return `<svg viewBox="0 0 80 50" aria-hidden="true">${ART.trail(d, true, 0.7)}
-        ${cloud(12, 36, 0.75, ART.colors.lightBead, false)}${cloud(68, 36, 0.75, ART.colors.darkBead, true)}
+        ${cloud(12, 36, 0.75, ART.colors.lightBead, true)}${cloud(68, 36, 0.75, ART.colors.darkBead, true)}
         <g transform="translate(41 17)">${blimp(1.1, ART.colors.blimp)}</g></svg>`;
     },
   };
