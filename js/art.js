@@ -264,7 +264,7 @@
     s += `<g stroke="${O}" stroke-width="${SW * 2}" stroke-linejoin="round" fill="${O}">` + [...furParts, ...headParts].map(P).join("") + `</g>`;
     s += `<g fill="${BODY}">` + furParts.map(P).join("") + `</g>`;
     s += `<g fill="${FUR}">` + headParts.map(P).join("") + `</g>`;
-    s += `<path d="M82,178 C80,196 84,214 100,216 C116,214 120,196 118,178 C110,172 90,172 82,178 Z" fill="${BELLY}"/>`;
+    s += `<ellipse cx="100" cy="198" rx="20" ry="20" fill="${BELLY}"/>`; // round belly, like the rest of the cast (Jaime, 2026-12-21)
     // chin line (the house neck rule): the head's lower outline drawn over the body, so the head sits on top of it
     const u = ++hazelId, out = `hzo${u}`, low = `hzl${u}`;
     s += `<defs><clipPath id="${out}"><path d="M-80,-80 H280 V340 H-80 Z ${head}" clip-rule="evenodd" ${HU}/></clipPath><clipPath id="${low}"><rect x="-80" y="120" width="360" height="240" ${HU}/></clipPath></defs>` +
