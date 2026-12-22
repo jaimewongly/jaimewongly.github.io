@@ -31,10 +31,11 @@ window.ARCADE_KIND = {
   "circuit-trace": "Numberlink", "hamster-tubes": "Net puzzle", "cake-stacks": "Skyscrapers", "masyu": "Masyu",
   "slitherlink": "Slitherlink", "crossroads": "Traffic rush", "galaxies": "Galaxies", "balance": "Physics stacking",
   "toy-box": "Sliding block", "dress-up": "Dress-up",
-  "plain-crossword": "Crossword", "balloon-heights": "Futoshiki",
+  "plain-crossword": "Crossword", "balloon-heights": "Futoshiki", "kakuro": "Kakuro",
 };
 
 window.ARCADE_ORDER = [
+  "kakuro",
   "balloon-heights",
   "plain-crossword",
   "hamster-tubes",
@@ -437,6 +438,12 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("hamstertubes:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0; return { stats: [n && `${n} puzzle${n === 1 ? "" : "s"} solved`] }; } },
 
   // ---------- launched by the hub (2026-12-22) ----------
+  { id: "kakuro", name: "Dim Sums", url: "/kakuro/", img: "img/kakuro.jpg", blurb: "Number crosswords where every run adds up just right, served with dim sum.", color: "#e6efcf", tags: ["puzzle", "cozy"],
+    read(s) {
+      const n = s.size(s.json("kakuro.done"));
+      const going = s.keys("kakuro.save-").length > 0;
+      return { stats: [n && `${n} solved`], cont: going };
+    } },
   { id: "plain-crossword", name: "Comfy Clues", url: "/plain-crossword/", img: "img/plain-crossword.jpg", blurb: "Cosy crosswords with everyday words. No trivia, ever.", color: "#f6e6d0", tags: ["puzzle", "cozy"],
     read(s) {
       const all = s.vals(s.json("plain-crossword-progress-v1"));
