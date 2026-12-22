@@ -11,6 +11,8 @@ class TraceBoard {
     this.held = -1;             // pair being drawn (its end gets a soft ring)
     this.pops = {};             // pair -> time its pads last popped
     this.fx = [];               // floating sparks
+    this.power = null;          // win: { t0, order: [pair...], step } the glow runs along each trace in turn
+    this.powered = false;       // after the win's glow: every trace stays lit (until the next puzzle)
     this.px = 300;
     this.dpr = Math.min(3, window.devicePixelRatio || 1);
     this.raf = 0;
@@ -20,7 +22,7 @@ class TraceBoard {
   setPuzzle(p) {
     this.p = p;
     this.paths = p.ends.map(() => []);
-    this.pops = {}; this.fx = []; this.marks = null;
+    this.pops = {}; this.fx = []; this.power = null; this.powered = false; this.marks = null;
     this.draw();
   }
   setPx(css) {
@@ -95,13 +97,20 @@ class TraceBoard {
     }
     // the printed net letter beside each pad, so pairs can be matched without colour
     p.ends.forEach((e, c) => { for (const i of e) { const [x, y] = this.centre(i); Art.netLabel(g, c, x, y, s); } });
-    // traces (the win doesn't light them: a solved board keeps its copper traces and joined pads)
+    // traces (at the win a glow runs along each one from its starting pad to the other; no whole-board flash)
+    const pw = this.power;
     p.ends.forEach((_, c) => {
       const P = this.paths[c];
       if (P.length < 2) return;
+      let lit = this.powered ? 1 : 0;
+      if (pw) {
+        const k = pw.order.indexOf(c), t = (now - pw.t0 - k * (pw.step || 110)) / 650;
+        lit = Math.max(0, Math.min(1, t));
+        if (t < 1) busy = true;
+      }
       const pts = P.map((i) => this.centre(i));
       if (P[0] !== p.ball[c] && P[P.length - 1] === p.ball[c]) pts.reverse();
-      Art.trace(g, pts, Art.PAIRS[c][1], s);
+      Art.trace(g, pts, Art.PAIRS[c][1], s, lit);
     });
     // the end being drawn gets a soft ring
     if (this.held >= 0 && this.paths[this.held].length) {
@@ -118,9 +127,14 @@ class TraceBoard {
         const t = (now - pt) / 380;
         if (t < 1) { sc = 1 + 0.2 * Math.sin(t * Math.PI) * (1 - t * 0.4); busy = true; }
       }
+      if (pw && !TraceBoard.reduced) {
+        const k = pw.order.indexOf(c), t = (now - pw.t0 - k * (pw.step || 110) - 650) / 420;
+        if (t > 0 && t < 1) sc *= 1 + 0.22 * Math.sin(t * Math.PI);
+        if (t < 1) busy = true;
+      }
       for (const i of e) {
         const [x, y] = this.centre(i);
-        Art.pad(g, x, y, s * 0.27 * sc, done, Math.max(1.4, Math.min(2, s * 0.045)));
+        Art.pad(g, x, y, s * 0.27 * sc, done || this.powered, Math.max(1.4, Math.min(2, s * 0.045)));
       }
     });
     // keyboard cursor

@@ -280,7 +280,7 @@
   function tip(happy, bare) {
     let t;
     const drawn = board.paths.some((P) => P.length > 1);
-    if (game.solved) t = mode() === 'levels' ? (S.settings.level < LEVELS.length - 1 ? 'Lovely! The power is on. Next level is ready when you are.' : 'Lovely! You finished every level. Endless never runs out.') : mode() === 'daily' ? 'Lovely! Come back tomorrow for a new Daily board.' : 'Lovely! The power is on. New puzzle etches another.';
+    if (game.solved) t = mode() === 'levels' ? (S.settings.level < LEVELS.length - 1 ? 'Lovely! The traces light up. Next level is ready when you are.' : 'Lovely! You finished every level. Endless never runs out.') : mode() === 'daily' ? 'Lovely! Come back tomorrow for a new Daily board.' : 'Lovely! The traces light up. New puzzle etches another.';
     else if (!drawn) t = 'Drag from a pad to its matching pad · drag back to rewind · tap a trace to clear it';
     else if (happy === p.K && bare) t = `Every pair is joined! Now reroute a trace through the ${bare === 1 ? 'bare square' : bare + ' bare squares'}.`;
     else if (board.marks && board.marks.size) t = 'The glowing squares are boxed in: no trace can reach them that way. Try another route.';
@@ -582,19 +582,20 @@
     }
     board.marks = null;
     persist(); refresh(); renderPickers();
-    // the power switch flips on and "Full Power" starts (js/winsound.js): it charges up, and on its boom
-    // (about 0.95 s in) the LEDs above the board pop on. The board itself stays as solved: no glow runs
-    // along the traces and nothing flashes over it. The card comes once the boom has landed.
+    // the power switch flips on and "Full Power" starts (js/winsound.js): while it charges up a glow runs
+    // along every trace in turn (gold sparks at the far pad), on its boom (about 0.95 s in) the LEDs above
+    // the board pop on, and the card comes once the last trace is lit. Nothing flashes over the whole board.
+    const order = [...Array(p.K).keys()].sort((a, b) => p.ball[a] - p.ball[b]);
     const card = () => showWin(ms, isBest, prevBest);
-    const BOOM = 950, CARD = 1700;
+    const BOOM = 950, RUN = 100, RUN_END = 1600, CARD = RUN_END + 300;
     crew(false, true);
     sound(() => SND.win());
-    if (TraceBoard.reduced) { crew(true); later(300, card); return; }
+    if (TraceBoard.reduced) { board.powered = true; board.draw(); crew(true); later(300, card); return; }
     // a tap or key press anywhere skips the show: the LEDs come on and the card shows
     skipWin = (e) => {
       e.stopPropagation();
       winTimers.forEach(clearTimeout); winTimers = []; noSkip();
-      crew(true);
+      board.power = null; board.fx = []; board.powered = true; board.draw(); crew(true);
       // the click that follows the skip tap mustn't land on the card or its backdrop
       const eat = (c) => { c.stopPropagation(); c.preventDefault(); };
       window.addEventListener('click', eat, { capture: true, once: true });
@@ -603,8 +604,15 @@
     };
     window.addEventListener('pointerdown', skipWin, true);
     window.addEventListener('keydown', skipWin, true);
+    const step = Math.min(200, (RUN_END - RUN - 650) / Math.max(1, order.length - 1));
+    later(RUN, () => {
+      board.power = { t0: performance.now(), order, step };
+      board.animate();
+      order.forEach((c, k) => later(k * step + 650, () => board.sparks(p.kit[c], 2, true)));
+    });
     later(BOOM, () => crew(true));
-    later(CARD, card);   // the card follows the boom
+    later(RUN_END, () => { board.power = null; board.powered = true; board.draw(); });
+    later(CARD, card);   // the card follows the last trace's glow
   }
   // the parts along the top of the board: unlit until the power comes on (switchOnly: just the switch flips first)
   let crewOn = false, crewSw = false;
@@ -627,7 +635,7 @@
     $('win').hidden = false;
     $('winNext').focus();
   }
-  function closeWin() { winTimers.forEach(clearTimeout); winTimers = []; noSkip(); $('win').hidden = true; if (game && game.solved && !crewOn) crew(true); }
+  function closeWin() { winTimers.forEach(clearTimeout); winTimers = []; noSkip(); $('win').hidden = true; if (board && board.power) { board.power = null; board.powered = !!(game && game.solved); board.draw(); } if (game && game.solved && !crewOn) crew(true); }
   $('winAdmire').addEventListener('click', closeWin);
   $('winNext').addEventListener('click', () => {
     closeWin();

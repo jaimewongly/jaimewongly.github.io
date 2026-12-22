@@ -49,7 +49,7 @@ window.HowTo = (() => {
 
   async function play(id) {
     for (;;) {
-      board.paths = p.ends.map(() => []); board.marks = null; board.draw(); finger(-1, false);
+      board.paths = p.ends.map(() => []); board.marks = null; board.power = null; board.powered = false; board.draw(); finger(-1, false);
       await wait(500, id);
       if (step === 0) {
         await drawYarn(0, id);
@@ -57,6 +57,7 @@ window.HowTo = (() => {
       } else if (step === 1) {
         for (const c of [0, 1, 2, 3]) { await drawYarn(c, id, 120); }
         finger(-1, false);
+        board.power = { t0: performance.now(), order: [0, 1, 2, 3] }; board.animate();
         for (const c of [0, 1, 2, 3]) board.sparks(p.kit[c], 2);
         await wait(2200, id);
       } else if (step === 2) {

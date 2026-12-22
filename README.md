@@ -2,7 +2,8 @@
 
 A cozy circuit path puzzle. A little green circuit board has pairs of matching gold pads:
 draw a copper trace from each pad to its partner. Traces can't cross, and every square on
-the board needs a trace. Fill the board and the power comes on: the little LEDs light up and grin.
+the board needs a trace. Fill the board and the power comes on: a glow runs along every
+trace, and the little LEDs light up and grin.
 
 Pads are plain gold with a drill hole, and each has a tiny printed net letter beside it (A, B, C…),
 like a real board: matching letters make a pair, so colour is never needed. Colour only shows on a
@@ -39,7 +40,7 @@ Endless runs this in a Web Worker (`js/worker.js`), so the page never freezes.
 
 - `index.html`, `css/style.css`: the page.
 - `js/art.js`: pads, traces and the component friends (all drawn in code; every colour lives here).
-- `js/board.js`: the board canvas and animations (pad pops and sparks).
+- `js/board.js`: the board canvas and animations (pad pops, sparks and the power-on glow).
 - `js/game.js`: modes, saving, drag controls, hints, win.
 - `js/how.js`: the animated how-to-play.
 - `js/sound.js`: sounds made with Web Audio (no sound files).
