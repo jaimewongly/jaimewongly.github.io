@@ -426,7 +426,17 @@
   // every drawing gets its own id prefix: each game's mascot code counts its ids from 1, so two friends on one
   // page would otherwise share clip ids, and a shared id is what loses a chin line
   let U = 0;
-  const uniq = (svg) => { const p = "c" + (++U).toString(36) + "_"; return svg.replace(/ id="([^"]+)"/g, ` id="${p}$1"`).replace(/url\(#([^)]+)\)/g, `url(#${p}$1)`).replace(/href="#([^"]+)"/g, `href="#${p}$1"`); };
+  // every id in a drawing made unique: a prefix per drawing, and a number for each repeat inside it (a piece the kit draws
+  // twice, like the neck inside the chin mask, brings its clip ids twice). Its own defs come before its uses, so each
+  // reference points to the copy defined most recently.
+  const uniq = (svg) => {
+    const p = "c" + (++U).toString(36) + "_", seen = {}, cur = {};
+    return svg.replace(/ id="([^"]+)"|url\(#([^)]+)\)|href="#([^"]+)"/g, (m, id, u, h) => {
+      if (id) { seen[id] = (seen[id] || 0) + 1; cur[id] = p + id + (seen[id] > 1 ? "_" + seen[id] : ""); return ` id="${cur[id]}"`; }
+      const r = u || h, to = cur[r] || p + r;
+      return u ? `url(#${to})` : `href="#${to}"`;
+    });
+  };
   // keep the house outline (5 units) at no more than 2.5 px on screen
   const fitStrokes = (svg, px) => { const k = Math.min(1, 100 / px); return k === 1 ? svg : svg.replace(/stroke-width="([\d.]+)"/g, (_, w) => `stroke-width="${+(w * k).toFixed(2)}"`); };
   // the friend wearing a set of choices (sel: {pieceId: optionId}); vb crops the picture; px is its width on screen
