@@ -347,6 +347,7 @@
       burst(c.i, c.k);
       gone.push(anim(el, [{ transform: tr(c.i) + " scale(1)", opacity: 1 }, { transform: tr(c.i) + " scale(1.2)", opacity: 1, offset: 0.35 }, { transform: tr(c.i) + " scale(0.1)", opacity: 0 }], special ? 220 : 170).then(() => el.remove()));
     }
+    if (step.cleared.length) lastClear = [step.cleared.reduce((t, c) => t + (c.i % W), 0) / step.cleared.length, step.cleared.reduce((t, c) => t + Math.floor(c.i / W), 0) / step.cleared.length];
     if (step.runs.length) step.runs.forEach((r) => scorePop(r.cells, Math.round(step.points * r.cells.length / step.cleared.length)));
     else scorePop(step.cleared.map((c) => c.i), step.points);
     m.score += step.points;
@@ -440,22 +441,93 @@
     }
   }
 
-  function celebrate() {
-    // gems rain down the board for a moment; a tap skips it
-    SND.win();
-    if (reduced.matches) return wait(250);
-    const drops = [];
-    for (let n = 0; n < 16; n++) {
+  // the level-clear show (Jaime's pick, 2026-12-21: "gem glint"): every gem left on the board catches the light
+  // in a chain spreading out from the last match, then gems rain down the whole screen; the card waits for it.
+  // A tap or key anywhere skips to the card (and the click that follows can't land on it).
+  let lastClear = [3.5, 3.5]; // where the last match was, in cells (col, row)
+  let glintUrl = null, glintFor = 0;
+  function bigGlintUrl() { // a white sparkle with the brown outline, drawn so the line is 2px on screen
+    const sz = cell * 0.9;
+    if (glintUrl && glintFor === sz) return glintUrl;
+    const sw = (2 * 40 / sz).toFixed(2);
+    glintFor = sz;
+    const r = 19 - sw / 2, k = r * 0.17; // a slimmer four-point star than the clearing sparkle, so it reads as a glint
+    const d = `M20 ${20 - r} Q${20 + k} ${20 - k} ${20 + r} 20 Q${20 + k} ${20 + k} 20 ${20 + r} Q${20 - k} ${20 + k} ${20 - r} 20 Q${20 - k} ${20 - k} 20 ${20 - r} Z`;
+    return (glintUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(GEMS.svg(`<path d="${d}" fill="#fff" stroke="#7a4e32" stroke-width="${sw}" stroke-linejoin="round"/>`))}`);
+  }
+  function glintChain() { // returns how long the chain takes (ms)
+    const [cx, cy] = lastClear, sz = cell * 0.9, step = 75;
+    let longest = 0;
+    game.grid.forEach((g, i) => {
+      const c = i % W, r = Math.floor(i / W), d = Math.hypot(c - cx, r - cy), delay = d * step;
+      longest = Math.max(longest, delay);
+      const [x, y] = xy(i), s = document.createElement("img");
+      s.src = bigGlintUrl(); s.style.width = s.style.height = sz + "px";
+      const t = `translate(${x + cell / 2 - sz / 2}px, ${y + cell / 2 - sz / 2}px)`;
+      s.style.transform = t + " scale(0)"; fx.appendChild(s);
+      const a = s.animate([{ transform: t + " scale(0) rotate(-20deg)" }, { transform: t + " scale(1.2) rotate(0deg)", offset: 0.4 }, { transform: t + " scale(0) rotate(25deg)" }],
+        { duration: 560, delay, easing: "ease-out", fill: "backwards" });
+      a.finished.then(() => s.remove(), () => s.remove());
+      // a tiny second twinkle off the gem's top-left facet, a beat later
+      const tw = document.createElement("img"), ts = cell * 0.36;
+      tw.src = twUrl("#fff"); tw.style.width = tw.style.height = ts + "px";
+      const t2 = `translate(${x + cell * 0.22 - ts / 2}px, ${y + cell * 0.2 - ts / 2}px)`;
+      tw.style.transform = t2 + " scale(0)"; fx.appendChild(tw);
+      tw.animate([{ transform: t2 + " scale(0)" }, { transform: t2 + " scale(1) rotate(45deg)", offset: 0.5 }, { transform: t2 + " scale(0) rotate(90deg)" }],
+        { duration: 420, delay: delay + 200, easing: "ease-out", fill: "backwards" }).finished.then(() => tw.remove(), () => tw.remove());
+    });
+    return longest + 560;
+  }
+  let rainEl = null;
+  function gemRain() { // about 45 gems falling the whole height of the screen, fully opaque
+    if (!rainEl) { rainEl = document.createElement("div"); rainEl.className = "gem-rain"; rainEl.setAttribute("aria-hidden", "true"); document.body.appendChild(rainEl); }
+    const vw = innerWidth, vh = innerHeight, sz = Math.max(30, Math.min(64, cell * 0.85));
+    let longest = 0;
+    for (let n = 0; n < 45; n++) {
       const im = document.createElement("img");
       im.src = GEMS.url(S.opts.set, GEMS.KINDS[n % 6]);
-      const sz = cell * 0.7, x = Math.random() * (cell * 8 - sz), d = Math.random() * 300;
+      const x = ((n * 0.618) % 1) * (vw - sz), delay = (n / 45) * 450 + Math.random() * 100, dur = 1100 + Math.random() * 400, rot = (Math.random() - 0.5) * 240;
       im.style.width = im.style.height = sz + "px";
       im.style.transform = `translate(${x}px, ${-sz}px)`;
-      fx.appendChild(im);
-      drops.push(anim(im, [{ transform: `translate(${x}px, ${-sz}px) rotate(0deg)`, opacity: 1 }, { transform: `translate(${x}px, ${cell * 8}px) rotate(${(Math.random() - 0.5) * 120}deg)`, opacity: 0.2 }],
-        900 + d, "ease-in").then(() => im.remove()));
+      rainEl.appendChild(im);
+      longest = Math.max(longest, delay + dur);
+      im.animate([{ transform: `translate(${x}px, ${-sz - 10}px) rotate(0deg)` }, { transform: `translate(${x + (Math.random() - 0.5) * 60}px, ${vh + 10}px) rotate(${rot}deg)` }],
+        { duration: dur, delay, easing: "cubic-bezier(.45,0,.85,.6)", fill: "backwards" }).finished.then(() => im.remove(), () => im.remove());
     }
-    return new Promise((res) => { celebrating = res; Promise.race([Promise.all(drops), wait(1100)]).then(res); }).then(() => { celebrating = null; });
+    return longest;
+  }
+  function endShow() {
+    for (const el of [...fx.querySelectorAll("img")]) el.remove();
+    if (rainEl) rainEl.innerHTML = "";
+  }
+  function celebrate() {
+    SND.win();
+    if (reduced.matches) return wait(250);
+    const timers = [];
+    let done;
+    const ended = new Promise((res) => { done = res; });
+    const chainMs = glintChain();
+    let rainMs = 0;
+    timers.push(setTimeout(() => { rainMs = gemRain(); timers.push(setTimeout(finish, rainMs)); }, chainMs * 0.35));
+    function finish() {
+      if (!done) return;
+      timers.forEach(clearTimeout);
+      removeEventListener("pointerdown", skip, true); removeEventListener("keydown", skip, true);
+      const d = done; done = null; celebrating = null;
+      d();
+    }
+    function skip(e) { // a tap or key anywhere: straight to the card; eat the click that follows
+      e.preventDefault(); e.stopPropagation();
+      if (e.type === "pointerdown") {
+        const eat = (ev) => { ev.preventDefault(); ev.stopPropagation(); removeEventListener("click", eat, true); };
+        addEventListener("click", eat, true);
+        setTimeout(() => removeEventListener("click", eat, true), 600);
+      }
+      endShow(); finish();
+    }
+    addEventListener("pointerdown", skip, true); addEventListener("keydown", skip, true);
+    celebrating = skip;
+    return ended;
   }
   const starsHtml = (n) => `<span class="stars" aria-label="${n} of 3 stars">${[1, 2, 3].map((i) => GEMS.icon(i <= n ? "star" : "starOff")).join("")}</span>`;
 
@@ -535,7 +607,7 @@
     return c >= 0 && c < W && rw >= 0 && rw < H ? rw * W + c : -1;
   }
   board.addEventListener("pointerdown", (e) => {
-    if (celebrating) { celebrating(); return; }
+    if (celebrating) { celebrating(e); return; }
     if (busy) { rush = true; return; }
     const i = cellAt(e); if (i < 0) return;
     clearHint(); resetIdle();

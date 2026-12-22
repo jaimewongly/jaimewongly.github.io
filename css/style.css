@@ -154,6 +154,9 @@ body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height
 .sfx-rbburst { border-radius: 50%; }
 .sfx-beam { background: #fff8d6; border: 2px solid #7a4e32; border-radius: 999px; box-shadow: 0 0 0 3px #ffd25a inset; }
 .fx img { position: absolute; pointer-events: none; }
+/* the level-clear gem rain: the whole screen, under the result card */
+.gem-rain { position: fixed; inset: 0; z-index: 15; pointer-events: none; overflow: hidden; }
+.gem-rain img { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; }
 .pop { position: absolute; transform: translate(-50%, -50%); font-weight: 600; font-size: 20px; color: var(--accent);
   -webkit-text-stroke: 4px #fffaf3; paint-order: stroke fill; pointer-events: none; white-space: nowrap; }
 .word { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%) scale(0.6); opacity: 0; pointer-events: none;
