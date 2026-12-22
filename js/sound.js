@@ -2,7 +2,7 @@
    Loudness follows the shared standard (hub notes: volume-standard.md): every sound goes through
    one master volume, a gentle compressor, then a safety limiter. */
 window.SND = (() => {
-  let ctx = null, master = null, on = true, noiseBuf = null;
+  let ctx = null, master = null, on = true, noiseBuf = null, winH = null;
 
   // master volume, tuned so the yarn pluck (the sound you hear most) measures -32
   const VOLUME = 0.086;
@@ -187,7 +187,7 @@ window.SND = (() => {
   }
   // how loud each picked sound plays, matched to the loudness of the sound it replaced
   // (loudest 100 ms, ear-weighted, measured through this game's own output chain)
-  const LEVEL = { step: 1, mew: 2.24, snip: 0.78, cheer: 0.79, boop: 3.1, hint: 2.2, tap: 2.1 };
+  const LEVEL = { step: 1, mew: 2.24, snip: 0.78, boop: 3.1, hint: 2.2, tap: 2.1 };
   // the pluck climbs with the yarn; these steps keep each note as loud as the old pluck at that note
   const stepLevel = (len) => LEVEL.step * Math.pow(10, (5.8 - 0.7 * Math.min(12, len)) / 20);
 
@@ -215,22 +215,13 @@ window.SND = (() => {
     tap() { lab(LEVEL.tap, (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: 'triangle', lp: 3200, attack: 0.002 })); },
     // Mochi's hint: the house Bright Idea, two twinkles going up, 'ding-ding!'
     hint() { lab(LEVEL.hint, (v) => { v.bell({ f: 1318.51, vol: 0.05, parts: INST.glock, wet: 0.3 }); v.bell({ at: 0.1, f: 1760, vol: 0.05, parts: INST.glock, wet: 0.3 }); }); },
-    // a kitten in the win wave: Heart Pings, a little thumb-piano note per heart, climbing kitten by kitten
-    cheer(k) { lab(LEVEL.cheer, (v) => v.bell({ f: note(5 + (k % 9)) * 2, vol: 0.14, parts: INST.kalimba, len: 0.6, wet: 0.3 })); },
-    // the win: a happy run up and a soft purr underneath
+    // the win: Unrolling Yarn, Jaime's Sound Lab pick (js/winsound.js), into the master volume
     win() {
-      [0, 2, 4, 5, 7, 10].forEach((k, i) => tone({ f0: note(k + 3), t: i * 0.09, dur: 0.32, vol: 0.27, type: 'triangle' }));
-      tone({ f0: note(13), t: 0.6, dur: 0.7, vol: 0.22, vib: 6 });
-      const c = ensure(); if (!c) return;
-      // purr: a low hum wobbling about 24 times a second
-      const t0 = c.currentTime + 0.05, o = c.createOscillator(), am = c.createOscillator(), amg = c.createGain(), gn = c.createGain();
-      o.type = 'triangle'; o.frequency.value = 92;
-      am.frequency.value = 24; amg.gain.value = 0.16;
-      gn.gain.setValueAtTime(0.0001, t0); gn.gain.exponentialRampToValueAtTime(0.18, t0 + 0.25);
-      gn.gain.setValueAtTime(0.18, t0 + 1.0); gn.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.6);
-      am.connect(amg).connect(gn.gain);
-      o.connect(gn).connect(master);
-      o.start(t0); am.start(t0); o.stop(t0 + 1.7); am.stop(t0 + 1.7);
+      const c = ensure(); if (!c || !master || !window.WinSound) return;
+      if (winH) winH.stop();
+      winH = WinSound.play(c, master);
     },
+    // a new puzzle starts: fade out a win sound that is still playing
+    stopWin() { if (winH) { winH.stop(); winH = null; } },
   };
 })();

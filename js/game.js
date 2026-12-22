@@ -83,7 +83,7 @@
   function take(b) { const q = ready[b]; ready[b] = null; if (!b.startsWith('daily')) ask(b); return q; }
 
   function start(fresh) {
-    closeWin();
+    closeWin(); SND.stopWin();
     let g, n;
     if (mode() === 'levels') {
       waiting = null; loading(false);
@@ -579,15 +579,16 @@
     }
     board.marks = null;
     persist(); refresh(); renderPickers();
-    // every kitten cheers in turn along the board, hearts float up, then a purr
+    // every kitten cheers in turn along the board and hearts float up, to the win sound
     const order = [...Array(p.K).keys()].sort((a, b) => p.kit[a] - p.kit[b]);
     const card = () => showWin(ms, isBest, prevBest);
     if (YarnBoard.reduced) { sound(() => SND.win()); later(400, card); return; }
     board.cheer = { t0: performance.now() + 150, order };
     board.animate();
-    order.forEach((c, k) => later(150 + k * 130, () => { board.hearts(p.kit[c], 2); sound(() => SND.cheer(k)); }));
+    // the win sound (Unrolling Yarn) starts with the wave: its tumbling run plays as the kittens cheer
+    later(150, () => sound(() => SND.win()));
+    order.forEach((c, k) => later(150 + k * 130, () => board.hearts(p.kit[c], 2)));
     const end = 150 + order.length * 130;
-    later(end + 150, () => sound(() => SND.win()));
     later(end + 1500, card);
   }
   function showWin(ms, isBest, prevBest) {
