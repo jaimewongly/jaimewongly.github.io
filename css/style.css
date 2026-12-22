@@ -204,6 +204,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cell.clue .deco { inset: auto 0 52% 46%; width: 60%; height: 60%; }
 .wave-ring { position: absolute; inset: 0; border-radius: inherit; border: 2px solid rgba(255,255,255,.7); animation: ring 1.4s ease-out forwards; pointer-events: none; }
 @keyframes ring { from { transform: scale(.6); opacity: 1 } to { transform: scale(1.6); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) {
+  #board.won .cell, #board.won .deco { animation: none !important; transition: none !important; }
+  #board.won .wave-ring { display: none; }
+  #win, #win .card { animation: none; }
+}
 
 .overlay { position: fixed; inset: 0; background: rgba(47,80,100,.35); display: flex; align-items: center; justify-content: center;
   padding: 18px; z-index: 10; animation: fade .25s; }

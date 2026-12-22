@@ -515,8 +515,10 @@
     $("#win-text").textContent = `${lines[P.id % lines.length]} Solved in ${fmtTime(seconds)}${hints ? ` with ${hints} hint${hints > 1 ? "s" : ""}` : ""}.` +
       (P.endless ? ` Endless ${P.difficulty} lagoon ${P.num}${firstBest ? ", your best yet!" : "."}` : "");
     $("#win-next").textContent = P.endless ? "Next lagoon" : P.id < PUZ.length - 1 ? "Next puzzle" : "All puzzles";
-    setTimeout(() => { if (won) { $("#win").hidden = false; winOverBoard(); } }, 1700);
-    bubbles();
+    // reduced motion: the board is already in its still, decorated state, so the card comes at once and no bubbles
+    const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(() => { if (won) { $("#win").hidden = false; winOverBoard(); } }, calm ? 0 : 1700);
+    if (!calm) bubbles();
   }
   function refreshButtons() {
     ["#undo-btn", "#redo-btn", "#hint-btn", "#reset-btn", "#check-btn"].forEach((s) => { $(s).disabled = true; });
