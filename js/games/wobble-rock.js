@@ -143,6 +143,103 @@
     ["gentle-giant", "Gentle Giant", "The deepest and softest: 'oop' then a long 'ooh'"],
   ];
 
+  /* Round 3: Gentle Giant, more human. Jaime picked Gentle Giant but it still sounded a bit machine-like
+   * and buzzy. What changes:
+   *   - the throat is a real vocal-fold pulse (a Rosenberg glottal pulse) instead of a sawtooth: its
+   *     overtones fall away like a voice's do, so there's no hard buzz on top;
+   *   - the pitch and loudness wander randomly (jitter and shimmer), never in a regular wobble;
+   *   - each word scoops up into its note, as people do; a softer top and a little more room.
+   * Options: warmer/breathier, two throats a hair apart (fuller), a gravelly end (creak), and an "hoo". */
+  const waves = new WeakMap();
+  function glottal(c, tp, tn) {         // one period of the pulse's slope, as a wave the oscillator can play
+    const key = tp + "/" + tn, m = waves.get(c) || new Map(); waves.set(c, m);
+    if (m.has(key)) return m.get(key);
+    const N = 2048, g = new Float32Array(N), d = new Float32Array(N);
+    for (let i = 0; i < N; i++) { const t = i / N; g[i] = t < tp ? 0.5 * (1 - Math.cos(Math.PI * t / tp)) : t < tp + tn ? Math.cos(Math.PI * (t - tp) / (2 * tn)) : 0; }
+    for (let i = 0; i < N; i++) d[i] = g[(i + 1) % N] - g[i];
+    const H = 64, re = new Float32Array(H + 1), im = new Float32Array(H + 1);
+    for (let k = 1; k <= H; k++) { let a = 0, b = 0; for (let i = 0; i < N; i++) { const w = 2 * Math.PI * k * i / N; a += d[i] * Math.cos(w); b += d[i] * Math.sin(w); } re[k] = a; im[k] = b; }
+    const w = c.createPeriodicWave(re, im); m.set(key, w); return w;
+  }
+  // a smooth random line between -1 and 1 (rate = new points per second), to wander a pitch or a loudness
+  function wander(c, t, len, rate) {
+    const sr = c.sampleRate, n = Math.ceil(sr * len), b = c.createBuffer(1, n, sr), d = b.getChannelData(0), step = sr / rate;
+    let a = Math.random() * 2 - 1, z = Math.random() * 2 - 1;
+    for (let i = 0; i < n; i++) { const k = i % Math.round(step); if (k === 0 && i) { a = z; z = Math.random() * 2 - 1; } const u = k / Math.round(step); d[i] = a + (z - a) * (1 - Math.cos(Math.PI * u)) / 2; }
+    const s = c.createBufferSource(); s.buffer = b; s.start(t); s.stop(t + len); return s;
+  }
+  // s as for say(), plus: tp/tn (pulse shape: a longer tn is softer), jit, shim, dbl (a second throat, cents),
+  // creak (gravel at the end), top (the top cut), wet
+  function sayHuman(v, s, p, size) {
+    const c = v.ctx, t0 = v.t0 + s.at, tv = t0 + (s.h || 0), end = tv + s.dur;
+    const mouth = c.createGain(), res = [0, 1, 2].map(() => c.createBiquadFilter()), top = c.createBiquadFilter(), sh = c.createGain(), amp = c.createGain();
+    res.forEach((r, k) => {
+      r.type = "lowpass";
+      s.fm.forEach(([at, vw], j) => { const hz = V[vw][k] * size; if (j === 0) r.frequency.setValueAtTime(hz, t0); else r.frequency.linearRampToValueAtTime(hz, tv + at); });
+      r.Q.value = 20 * Math.log10(V[s.fm[0][1]][k] / BW[k]);
+    });
+    top.type = "lowpass"; top.frequency.value = s.top || 2600; top.Q.value = -3;
+    mouth.connect(res[0]).connect(res[1]).connect(res[2]).connect(top).connect(sh).connect(amp);
+    // shimmer: the loudness wanders a few percent
+    sh.gain.value = 1; const shw = wander(c, t0, end - t0 + 0.1, 18), shg = c.createGain(); shg.gain.value = s.shim == null ? 0.06 : s.shim; shw.connect(shg).connect(sh.gain);
+    amp.gain.value = s.vol || 1;
+    v.out(amp, s.wet == null ? 0.18 : s.wet);
+    const f0 = s.f[0][1] * p, wave = glottal(c, s.tp || 0.42, s.tn || 0.22);
+    const throat = (detune, gain, delay) => {
+      const o = c.createOscillator(), vg = c.createGain(), tt = tv + delay;
+      o.setPeriodicWave(wave); o.detune.value = detune;
+      o.frequency.setValueAtTime(f0 * 0.93, tt);                         // scoop up into the note
+      o.frequency.exponentialRampToValueAtTime(f0, tt + 0.05);
+      s.f.forEach(([at, hz], j) => { if (j) o.frequency.exponentialRampToValueAtTime(hz * p * (s.creak && j === s.f.length - 1 ? 0.8 : 1), tt + at); });
+      // jitter: quick small random pitch wander, plus a slower drift
+      for (const [rate, depth] of [[16, s.jit == null ? 0.012 : s.jit], [3.5, 0.01]]) { const w = wander(c, tt, s.dur + 0.1, rate), wg = c.createGain(); wg.gain.value = f0 * depth; w.connect(wg).connect(o.frequency); }
+      if (s.creak) {                       // gravel: big, fast pitch roughness that grows at the very end
+        const w = wander(c, tt, s.dur + 0.1, 45), wg = c.createGain();
+        wg.gain.setValueAtTime(0, tt); wg.gain.setValueAtTime(0, tt + s.dur * 0.55); wg.gain.linearRampToValueAtTime(f0 * 0.12, tt + s.dur);
+        w.connect(wg).connect(o.frequency);
+      }
+      vg.gain.setValueAtTime(0.0001, tt);
+      vg.gain.exponentialRampToValueAtTime(gain, tt + 0.045);
+      if (s.close) { vg.gain.setValueAtTime(gain, end - 0.03); vg.gain.exponentialRampToValueAtTime(0.0001, end); }
+      else { vg.gain.setValueAtTime(gain, tt + s.dur * 0.4); vg.gain.exponentialRampToValueAtTime(0.0001, end); }
+      o.connect(vg).connect(mouth); o.start(tt); o.stop(end + 0.05);
+    };
+    throat(0, 1, 0);
+    if (s.dbl) throat(s.dbl, 0.7, 0.012);
+    // breath, as in say()
+    const n = c.createBufferSource(), nh = c.createBiquadFilter(), ng = c.createGain(), br = s.breath == null ? 0.25 : s.breath;
+    const len = s.dur + (s.h || 0) + 0.1, buf = c.createBuffer(1, Math.ceil(c.sampleRate * len), c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    n.buffer = buf; nh.type = "highpass"; nh.frequency.value = 300;
+    ng.gain.setValueAtTime(0.0001, t0);
+    if (s.h) { ng.gain.exponentialRampToValueAtTime(0.35, t0 + s.h * 0.5); ng.gain.setValueAtTime(0.35, tv - 0.01); }
+    ng.gain.exponentialRampToValueAtTime(Math.max(br * 0.35, 0.0002), tv + 0.04);
+    ng.gain.setValueAtTime(Math.max(br * 0.35, 0.0002), end - s.dur * 0.4);
+    ng.gain.exponentialRampToValueAtTime(0.0001, end);
+    n.connect(nh).connect(ng).connect(mouth); n.start(t0); n.stop(end + 0.05);
+  }
+  const GG = DEEP["gentle-giant"], gg = (k, extra) => GG[k].map((s) => Object.assign({}, s, extra));
+  const GIANT = {
+    "human-giant": [gg(0), gg(1)],
+    "warm-giant": [gg(0, { tn: 0.32, breath: 0.45, top: 2200 }), gg(1, { tn: 0.32, breath: 0.5, top: 2200 })],
+    "rich-giant": [gg(0, { dbl: 9 }), gg(1, { dbl: 9 })],
+    "rumbly-giant": [gg(0), gg(1, { creak: true })],
+    "hoo-giant": [
+      [{ at: 0, h: 0.06, dur: 0.17, f: [[0, 82], [0.17, 92]], fm: [[0, "u"], [0.13, "u"], [0.17, "p"]], close: true, breath: 0.3 }],
+      [{ at: 0, h: 0.06, dur: 0.6, f: [[0, 86], [0.18, 96], [0.6, 64]], fm: [[0, "u"], [0.2, "u"], [0.4, "o"], [0.6, "u"]], breath: 0.3 }],
+    ],
+  };
+  const giantBlip = (v, style, which, p, at) => GIANT[style][which].forEach((s) => sayHuman(v, Object.assign({}, s, { at: at + s.at }), p, 0.94 / Math.pow(p, 0.3)));
+  const giantHead = (v, style, p, d) => { giantBlip(v, style, 0, p, d + 0.06); giantBlip(v, style, 1, p, d + HOP2 + 0.3); };
+  const giantChorus = (v, style) => [[1, 0.05], [1.22, 0.2], [0.88, 0.35]].forEach(([p, d]) => giantHead(v, style, p, d));
+  const GIANT_STYLES = [
+    ["human-giant", "More Human", "Gentle Giant with a real throat: softer, no buzz, a natural wobble"],
+    ["warm-giant", "Warm and Breathy", "Softer still, with more breath in it, like a sleepy giant"],
+    ["rich-giant", "Rich and Full", "Two throats a hair apart, for a fuller, rounder voice"],
+    ["rumbly-giant", "Rumbly", "The long 'ooh' ends in a gentle, gravelly rumble"],
+    ["hoo-giant", "Happy Hoo", "A breathy 'hoop!' then a 'hoo-ooh' that lifts, then falls"],
+  ];
+
   const STYLES = [
     ["grunt", "Grunt (in the game now)", "A breathy 'h' then a low buzzy 'hup!' and 'hoh'"],
     ["boop", "Boop", "Round and soft: a gentle 'boop', then a sliding 'ooh'"],
@@ -157,11 +254,23 @@
     group: "spotlight",
     spotlight: true,
     // loudness for tools/level-match: every style sits at the House win level
-    levelAs: { "deep-chorus": ["win", 0], "deep-one-head": ["win", -2], chorus: ["win", 0], "one-head": ["win", -2] },
+    levelAs: { "giant-chorus": ["win", 0], "giant-one-head": ["win", -2], "deep-chorus": ["win", 0], "deep-one-head": ["win", -2], chorus: ["win", 0], "one-head": ["win", -2] },
     accent: "#7f8fa6",
     accent2: "#9fd3c7",
-    blurb: "The stone heads cheer when you win a level: each one hops twice, saying a rising 'hup' and then a falling 'hoh', each at its own pitch. Round 2 is deep, real-sounding voices (round 1 was too honky and buzzy). Grunt is in the game now; heart a different one and it'll be switched.",
+    blurb: "The stone heads cheer when you win a level: each one hops twice, saying a rising 'hup' and then a falling 'hoh', each at its own pitch. Gentle Giant (round 2) is going into the game. Round 3 tries to make it sound more human: richer, with no machine buzz.",
     events: [
+      {
+        id: "giant-chorus", name: "Round 3: Gentle Giant, more human, all three heads", emoji: "🎉",
+        note: "Gentle Giant (round 2, going into the game) is first, to compare. The rest have a real vocal-fold throat instead of a buzzing one, a voice that wanders naturally, and a scoop into each word.",
+        candidates: [{ id: "gentle-giant", levelKey: "wobble-rock/deep-chorus/gentle-giant", name: "Gentle Giant (round 2)", desc: "Your pick, for comparison", play: (v) => deepChorus(v, "gentle-giant") }]
+          .concat(GIANT_STYLES.map(([id, name, desc]) => ({ id, name, desc, play: (v) => giantChorus(v, id) }))),
+      },
+      {
+        id: "giant-one-head", name: "Round 3: one head", emoji: "🗣️",
+        note: "One head on its own, so you can hear the voice clearly. Gentle Giant (round 2) first.",
+        candidates: [{ id: "gentle-giant", levelKey: "wobble-rock/deep-one-head/gentle-giant", name: "Gentle Giant (round 2)", desc: "Your pick, for comparison", play: (v) => deepHead(v, "gentle-giant", 1, 0) }]
+          .concat(GIANT_STYLES.map(([id, name, desc]) => ({ id, name, desc, play: (v) => giantHead(v, id, 1, 0) }))),
+      },
       {
         id: "deep-chorus", name: "Round 2: deep voices, all three heads", emoji: "🎉",
         note: "Real-sounding deep voices instead of buzzy noises: a throat, a mouth that moves through the vowel, and a bit of breath. Three heads, as a level win plays in the game. Grunt (round 1, in the game now) is first, to compare.",
