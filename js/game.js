@@ -474,6 +474,7 @@
     const id = levelId(setName, li), first = !S.done[id];
     S.done[id] = true; save();
     SND.win();
+    setHint("It balanced! Party time!"); trayNote("It balanced! Party time!");
     celebrate(clock());   // (the same clock the drawing uses)
     $("mascot").classList.add("cheer");
     setTimeout(() => {
