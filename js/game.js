@@ -452,7 +452,7 @@
     celebrating = true;
     $("board").classList.add("won");
     renderAll();
-    $("mascot").classList.add("cheer");
+    $("mascot").classList.add("cheer"); $("host").classList.add("cheer");
     SND.win();
     if (reduced()) { celebrating = false; setTimeout(then, 200); return; }
     // every balloon lifts, in a wave from the bottom-left corner up to the top-right
@@ -500,7 +500,7 @@
   }
   window.addEventListener("resize", centreRibbon);
   new MutationObserver(centreRibbon).observe($("ribbon"), { attributes: true, attributeFilter: ["class"] });
-  function hideRibbon() { $("ribbon").classList.remove("show"); $("back-btn").classList.remove("show"); $("mascot").classList.remove("cheer"); }
+  function hideRibbon() { $("ribbon").classList.remove("show"); $("back-btn").classList.remove("show"); $("mascot").classList.remove("cheer"); $("host").classList.remove("cheer"); }
   function next() {
     hideRibbon();
     if (S.mode === "daily") { S.mode = "endless"; renderChrome(); }
@@ -558,7 +558,12 @@
   (function clouds() {
     const sky = $("sky");
     const spots = [[8, 70, 95], [22, 54, 130], [46, 84, 110], [68, 60, 150], [86, 76, 120]];
-    sky.innerHTML = spots.map(([top, w, dur], j) => `<span class="cl" style="top:${top}%;animation-duration:${dur}s;animation-delay:-${(j * 37) % dur}s">${ART.cloud(w)}</span>`).join("");
+    // two far-off balloons drifting up and down very slowly, and the meadow along the bottom
+    const fars = [[4, 30, 22, 1], [90, 58, 18, 5]];
+    sky.innerHTML = spots.map(([top, w, dur], j) => `<span class="cl" style="top:${top}%;animation-duration:${dur}s;animation-delay:-${(j * 37) % dur}s">${ART.cloud(w)}</span>`).join("") +
+      fars.map(([left, top, w, h], j) => `<span class="far" style="left:${left}%;top:${top}%;width:${w}px;animation-delay:-${j * 4}s">${ART.far(h)}</span>`).join("");
+    $("meadow").innerHTML = ART.meadow();
+    $("host").innerHTML = ART.host();
   })();
 
   // ---------- go ----------
