@@ -1,16 +1,23 @@
-/* Customers come in their Dress-Up Closet outfits (Jaime, 2026-12-22: "home outfit at home, closet outfit when
-   visiting"). A customer with a saved closet outfit is drawn by the closet's own module (../dress-up/js/visit.js),
-   in the same frame as their picture in img/friends, so they stand in exactly the same spot; a hat or anything else
-   that reaches past that frame gets room added above or to the side.
-   - Nothing saved in the closet (cozy.wardrobe): visit.js isn't loaded at all, and every customer is their picture.
-   - A customer with nothing saved, or any trouble (visit.js missing, slow, or can't draw them): their picture.
-   The same file is in Cookie Box and Sweet Sleuth; the pictures and their frames are the same in both.
+/* The Dress-Up Closet in the shop (Jaime, 2026-12-22/23).
+   - Customers come in their closet outfits ("home outfit at home, closet outfit when visiting"): a customer with a
+     saved outfit is drawn by the closet's own module (../dress-up/js/visit.js), in the same frame as their picture
+     in img/friends, so they stand in exactly the same spot; a hat or anything else that reaches past that frame gets
+     room added above or to the side.
+   - Faces in round frames (Cookie Box's friend picker) are framed the way the closet frames its own picker circles.
+   - "Our regulars": the favourites pinned on the closet's Photo wall (cozy.favourites, up to 5) hang on a little
+     string of Polaroids, in their outfits.
+   Nothing saved in the closet (no outfits, no favourites): visit.js isn't loaded at all, every customer is their
+   picture and there's no string. A customer with nothing saved, or any trouble (visit.js missing, slow, or can't
+   draw them): their picture. The same file is in Cookie Box and Sweet Sleuth; the pictures are the same in both.
 
    VISITORS.ready             resolves once the drawings can be had (or it's clear they can't); never rejects
    VISITORS.look(id, name)    null, or { src, fx, fy, fw, fh, ar }: an image URL of the dressed friend, where the
                               picture's own frame sits inside it (shares of the new image's width and height), and
                               that frame's width over height
-   VISITORS.fit(F)            F itself, or a copy with src and its w, h, hx, hb redone for the bigger frame */
+   VISITORS.fit(F)            F itself, or a copy with src and its w, h, hx, hb redone for the bigger frame
+   VISITORS.face(F, size)     an <img> for a size x size round frame, showing the friend's head as the closet does
+   VISITORS.regulars(el, FR)  fills el (data-size, data-label) with the regulars' string, or leaves it hidden;
+                              FR: the shop's friends ({ id, name }), for pictures if the drawings can't be had */
 window.VISITORS = (() => {
   // each picture's frame in closet drawing units: [x, y, width, height] (fitted to the pictures in img/friends)
   const FRAME = {
@@ -27,19 +34,24 @@ window.VISITORS = (() => {
     "little-lagoons": [17.5, 21.6, 163.2, 224.8],
     "kakuro": [22.7, 28.0, 154.7, 217.3],
   };
-  const none = { ready: Promise.resolve(), look: () => null, fit: (F) => F };
-  const saved = {};
-  try {
-    const w = JSON.parse(localStorage.getItem("cozy.wardrobe") || "null");
-    if (w && typeof w === "object") for (const k of Object.keys(w)) if (k !== "v" && w[k] && typeof w[k] === "object" && Object.keys(w[k]).length) saved[k] = true;
-  } catch (e) { return none; }
-  if (!Object.keys(saved).length) return none;
+  // where the closet centres each friend's face, and how much it shows round it: [x, y, size] (dress-up/js/closet.js)
+  const FACE = { hazel: [114, 101, 180], skunky: [114, 101, 180], lion: [100, 106, 198], rosie: [100, 146, 196], cheese: [100, 110, 184] };
+  const faceOf = (cid) => FACE[cid] || [100, 104, 176];
+  // the closet's Polaroid crop: the face's sideways shift, and lower down for a face well below the usual (Rosie)
+  const photoBox = (cid) => { const [cx, cy] = faceOf(cid), dy = cy - 104; return [cx - 112, -30 + (Math.abs(dy) > 10 ? dy : 0), 224, 224]; };
 
-  const q = new URLSearchParams(location.search);
-  const SRC = (location.protocol === "file:" && q.get("visit")) || "../dress-up/js/visit.js";   // a local stub, for tests only
+  const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+  const saved = {};
+  const w = read("cozy.wardrobe");
+  if (w && typeof w === "object") for (const k of Object.keys(w)) if (k !== "v" && w[k] && typeof w[k] === "object" && Object.keys(w[k]).length) saved[k] = true;
+  let favs = read("cozy.favourites");
+  favs = Array.isArray(favs) ? [...new Set(favs.filter((x) => typeof x === "string"))].slice(0, 5) : [];
+
   let V = null;
-  const ready = new Promise((done) => {
-    const s = document.createElement("script"); s.src = SRC; s.async = true;
+  const ready = !Object.keys(saved).length && !favs.length ? Promise.resolve() : new Promise((done) => {
+    const q = new URLSearchParams(location.search);
+    const s = document.createElement("script"); s.async = true;
+    s.src = (location.protocol === "file:" && q.get("visit")) || "../dress-up/js/visit.js";   // a local stub, for tests only
     const t = setTimeout(done, 8000);
     s.onerror = () => { clearTimeout(t); done(); };
     s.onload = () => {
@@ -95,5 +107,77 @@ window.VISITORS = (() => {
     if (!L) return F;
     return Object.assign({}, F, { src: L.src, w: F.w / L.fw, h: F.h / L.fh, hx: L.fx + F.hx * L.fw, hb: L.fy + F.hb * L.fh });
   }
-  return { ready, look, fit };
+  // the picture (or outfit drawing) placed so a size x size box shows the square [bx, by, bs] of closet units
+  function placed(F, box, size, alt) {
+    const fr = FRAME[F.id];
+    if (!fr) return `<img src="img/friends/${F.id}.png" alt="${alt || ""}" style="width:100%">`;
+    let [x, y, w, h] = fr, src = `img/friends/${F.id}.png`;
+    const L = look(F.id, F.name);
+    if (L) { const W = w / L.fw, H = h / L.fh; x -= L.fx * W; y -= L.fy * H; w = W; h = H; src = L.src; }
+    const k = size / box[2];
+    return `<img src="${src}" alt="${alt || ""}" style="position:absolute;max-width:none;width:${(w * k).toFixed(1)}px;height:${(h * k).toFixed(1)}px;` +
+      `left:${((x - box[0]) * k).toFixed(1)}px;top:${((y - box[1]) * k).toFixed(1)}px">`;
+  }
+  function face(F, size) {
+    const [cx, cy, S] = faceOf(String(F.name || "").toLowerCase());
+    return placed(F, [cx - S / 2, cy - S / 2, S], size);
+  }
+
+  // ---------- our regulars: a little string of Polaroids ----------
+  const O = "#7a4e32";
+  const CSS = `.regs{position:relative;width:300px;max-width:calc(100% - 16px);margin:4px auto 0;pointer-events:none}
+.regs[hidden]{display:none}
+.regs .rope{position:absolute;left:0;top:0;width:100%;height:24px;overflow:visible}
+.regs .nail{position:absolute;top:0.5px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#b9855a;border:1.5px solid ${O};box-sizing:border-box}
+.regs .p{position:absolute;transform-origin:50% 0}
+.regs .fr{background:#fffaf3;border:2px solid ${O};border-radius:3px;padding:3px 3px 0;box-shadow:0 2px 0 rgba(122,78,50,.18)}
+.regs .ph{position:relative;aspect-ratio:1/1;border:1.5px solid ${O};border-radius:2px;overflow:hidden;background:#e6eef5}
+.regs .ph svg{display:block;width:100%;height:100%}
+.regs .nm{display:block;text-align:center;font-weight:600;font-size:9.5px;color:${O};height:14px;line-height:14px;white-space:nowrap;overflow:hidden}
+.regs .nm.no{height:5px}
+.regs .pin{position:absolute;left:50%;top:-7px;width:8px;height:13px;margin-left:-4px;z-index:1}
+.regs .lab{position:absolute;left:0;right:0;text-align:center;font-weight:600;font-size:12px;color:${O}}
+.regs .lab span{background:#fffaf3;border:2px solid ${O};border-radius:999px;padding:1px 10px}`;
+  const PIN = `<svg class="pin" viewBox="0 0 12 20" aria-hidden="true"><rect x="2" y="1" width="8" height="18" rx="2" fill="#e9b97a" stroke="${O}" stroke-width="1.6"/><path d="M2 9 H10" stroke="${O}" stroke-width="1.4"/></svg>`;
+  function regulars(el, FR) {
+    if (!el) return;
+    ready.then(() => {
+      try {
+        const size = +el.dataset.size || 44, label = el.dataset.label || "", names = size >= 44;
+        const ids = V ? (V.favourites() || []).slice(0, 5) : favs;
+        const people = V ? V.friends() : [];
+        const shots = [];
+        for (const cid of ids) {
+          const shop = (FR || []).find((f) => String(f.name).toLowerCase() === cid);
+          const name = (people.find((p) => p.id === cid) || shop || {}).name;
+          let ph = null;
+          if (V) {
+            const b = photoBox(cid), svg = V.drawFriend(cid, { viewBox: b.join(" "), px: size });
+            if (typeof svg === "string" && /^\s*<svg[\s>]/.test(svg)) ph = svg;
+          }
+          if (!ph && shop && FRAME[shop.id]) ph = placed(shop, photoBox(cid), size - 9);
+          if (ph && name) shots.push({ ph, name });
+        }
+        if (!shots.length) return;
+        if (!document.getElementById("regs-css")) { const st = document.createElement("style"); st.id = "regs-css"; st.textContent = CSS; document.head.appendChild(st); }
+        const n = shots.length, sag = 10, tilt = [-4, 3, -2, 4, -3];
+        let h = `<svg class="rope" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><path d="M2 4 Q50 ${4 + 2 * sag} 98 4" fill="none" stroke="#9a6f4c" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>` +
+          `<span class="nail" style="left:2%"></span><span class="nail" style="left:98%"></span>`;
+        shots.forEach((s, i) => {
+          const t = (i + 0.5) / n, x = 2 + 96 * t, y = 4 + 4 * sag * t * (1 - t);
+          h += `<div class="p" style="left:calc(${x.toFixed(2)}% - ${size / 2}px);top:${(y + 3).toFixed(1)}px;width:${size}px;transform:rotate(${tilt[i]}deg)">${PIN}` +
+            `<div class="fr"><div class="ph">${s.ph}</div><span class="nm${names ? "" : " no"}">${names ? s.name : ""}</span></div></div>`;
+        });
+        const tall = sag + 3 + size + (names ? 20 : 11);
+        if (label) h += `<div class="lab" style="top:${tall + 4}px"><span>${label}</span></div>`;
+        el.innerHTML = h;
+        el.style.height = (tall + (label ? 26 : 2)) + "px";
+        el.setAttribute("role", "img");
+        el.setAttribute("aria-label", `${label || "Our regulars"}: ${shots.map((s) => s.name).join(", ")}`);
+        el.hidden = false;
+        el.dispatchEvent(new Event("regulars"));
+      } catch (e) { el.hidden = true; }
+    });
+  }
+  return { ready, look, fit, face, regulars };
 })();

@@ -512,11 +512,8 @@
     showFriend(true); renderGive(); SND.call();
   };
   // the friend picker: every friend's face, name and favourite; tap one to call them over
-  function faceHtml(F, size) {
-    F = VISITORS.fit(F);
-    const sc = size / (F.hb * F.h * 1.02), w = F.w * sc, h = F.h * sc;
-    return `<img src="${F.src || `img/friends/${F.id}.png`}" alt="" style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;left:${(size / 2 - F.hx * w).toFixed(1)}px;top:${(size + 2 - F.hb * h).toFixed(1)}px">`;
-  }
+  // the friend's head in the picker's round frame, framed the way the closet frames its own picker (js/visitors.js)
+  const faceHtml = (F, size) => VISITORS.face(F, size);
   function openPals() {
     if (done || celebrating || !fp) return;
     $("pal-list").innerHTML = FR.map((F, i) => `<li><button class="pal${i === friend ? " here" : ""}" data-i="${i}" aria-pressed="${i === friend}">
@@ -784,6 +781,7 @@
   loadGame(false);
   // closet outfits arrive a moment after the page: dress whoever is at the counter (crumbs and all stay put)
   VISITORS.ready.then(() => { if (VISITORS.look(FR[friend].id, FR[friend].name)) placeFriend(); });
+  VISITORS.regulars($("regulars"), FR);   // the favourites pinned on the closet's Photo wall, on a string
   const startHelp = () => { if (!S.seenHelp) { fillHelp(); $("help").showModal(); } };
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitBox(); startHelp(); }); else startHelp();
   // test hook for the automated checks (tools/): read-only peek at the game
