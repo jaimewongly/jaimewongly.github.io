@@ -21,19 +21,20 @@
       ] },
       { id: "sock", label: "Sock", marker: "ITEM", crop: "128 140 80 80", options: [
         { id: "hearts", label: "Sky hearts", f: "hearts" },
-        { id: "stripes", label: "Stripes", f: "stripes" },
         { id: "daisies", label: "Daisies", f: "daisies" },
         { id: "zigzag", label: "Zigzag", f: "zigzag" },
         { id: "gingham", label: "Gingham", f: "gingham" },
         { id: "stars", label: "Starry night", f: "stars" },
         { id: "dots", label: "Butter dots", f: "dots" },
         { id: "rainbow", label: "Rainbow", f: "rainbow" },
+        { id: "none", label: "Nothing in hand", f: "none" },
       ] },
     ] },
     { id: "capy", name: "Capy", game: "Little Lagoons", pieces: [
       { id: "fruit", label: "Head", marker: "HAT", options: [
         { id: "yuzu", label: "Yuzu", f: "yuzu" }, { id: "peach", label: "Peach", f: "peach" }, { id: "lime", label: "Lime", f: "lime" },
         { id: "strawberry", label: "Strawberry", f: "strawberry" }, { id: "pineapple", label: "Pineapple", f: "pineapple" }, { id: "orange", label: "Orange", f: "orange" },
+        { id: "banana", label: "Banana", f: "banana" },
       ] },
       { id: "lei", label: "Lei", crop: "48 140 104 92", options: [
         { id: "hibiscus", label: "Hibiscus", c: { l0: "#ffa3bd", l1: "#ef7396", l2: "#ff8466", l3: "#e0563c", l4: "#ffc94a", l5: "#f2a92c", l6: "#ee4e5c", l7: "#c23442" } },
@@ -69,7 +70,7 @@
         { id: "chef", label: "Chef's hat", f: "chef" }, { id: "flower", label: "Flower", f: "flower", c: { skf: "#ff9ab5" } }, { id: "none", label: "No hat", f: "none" },
       ] },
       { id: "shape", label: "Cookie shape", marker: "ITEM", crop: "128 160 80 80", options: [
-        { id: "flower", label: "Flower" }, { id: "heart", label: "Heart" }, { id: "scallop", label: "Scallop" }, { id: "teddy", label: "Teddy" },
+        { id: "flower", label: "Flower" }, { id: "heart", label: "Heart" }, { id: "scallop", label: "Scallop" }, { id: "teddy", label: "Teddy" }, { id: "none", label: "No cookie" },
       ] },
       { id: "finish", label: "Cookie finish", marker: "ITEM", crop: "128 160 80 80", options: [
         { id: "chocDip", label: "Chocolate dip" }, { id: "sprinkle", label: "Sprinkles" }, { id: "chocStripe", label: "Choc stripe" }, { id: "pinkLace", label: "Pink lace" },
@@ -83,6 +84,7 @@
       { id: "dimsum", label: "Dim sum", marker: "ITEM", crop: "128 104 84 84", options: [
         { id: "hargow", label: "Har gow", f: "hargow" }, { id: "siumai", label: "Siu mai", f: "siumai" }, { id: "bao", label: "Bao", f: "bao" },
         { id: "tart", label: "Egg tart", f: "tart" }, { id: "xlb", label: "Soup dumpling", f: "xlb" }, { id: "mango", label: "Mango pudding", f: "mango" },
+        { id: "none", label: "Nothing in hand", f: "none" },
       ] },
     ] },
     { id: "jingles", name: "Jingles", game: "Big Top Meadow", pieces: [
@@ -98,9 +100,9 @@
         { id: "coral", label: "Coral", c: { rf: "#ffc4b4", rfd: "#f5a08a" } }, { id: "sky", label: "Sky", c: { rf: "#cfe6f7", rfd: "#a9cdea" } },
         { id: "mint", label: "Mint", c: { rf: "#bfe7d6", rfd: "#98d3bd" } },
       ] },
-      { id: "ball", label: "Ball", crop: "136 180 70 70", options: [
-        { id: "classic", label: "Yellow and red", c: { b1: "#ffd166", b2: "#ff6b6b" } }, { id: "teal", label: "Teal and yellow", c: { b1: "#4ecdc4", b2: "#ffd166" } },
-        { id: "sky", label: "Sky and cream", c: { b1: "#7fb6e8", b2: "#fff6dc" } }, { id: "coral", label: "Coral and mint", c: { b1: "#ff8466", b2: "#bfe7d6" } },
+      // Jaime (batch 6): the circus ball only made sense in Big Top Meadow; empty paws are his usual, or a jingle stick
+      { id: "hand", label: "In paw", marker: "ITEM", crop: "112 146 104 104", options: [
+        { id: "none", label: "Nothing in hand", f: "none" }, { id: "stick", label: "Jingle stick", f: "stick" },
       ] },
     ] },
     { id: "daisy", name: "Daisy", game: "Carrot Patch", pieces: [
@@ -175,13 +177,27 @@
   // 100,104; Tile Garden's Hazel and Skunky at 114,101; the lion's mane makes his face wider)
   const FACE = { hazel: [114, 101, 180], skunky: [114, 101, 180], lion: [100, 106, 198] };
   for (const f of FRIENDS) { const [cx, cy, S] = FACE[f.id] || [100, 104, 176]; f.head = `${cx - S / 2} ${cy - S / 2} ${S} ${S}`; f.dx = cx - 100; }
+  // ---------------- things held in a paw (Jaime, batch 6): every holder can also hold nothing ----------------
+  const HAND = {
+    baba: [["ticket", "Ticket"], ["controller", "Remote control"], ["whistle", "Whistle"], ["engine", "Toy engine"]],
+    daisy: [["carrot", "Carrot"], ["can", "Watering can"], ["sunflower", "Sunflower"]],
+    lion: [["k", "King"], ["q", "Queen"], ["r", "Rook"], ["b", "Bishop"], ["n", "Knight"], ["p", "Pawn"]],
+    hazel: [["acorn", "Acorn"]],
+  };
+  for (const f of FRIENDS) if (HAND[f.id]) f.pieces.push({ id: "hand", label: "In paw", marker: "ITEM", crop: `${(f.dx || 0) + 112} 146 104 104`,
+    options: HAND[f.id].map(([k, label]) => ({ id: k, label, f: k })).concat([{ id: "none", label: "Nothing in hand", f: "none" }]) });
+
   // ---------------- head pieces for everyone (Jaime, batches 2 to 4) ----------------
   // Every friend has a Head tab: their own headgear (if they wear one), nothing, or any shared piece: Spider Solitaire's
   // three crowns, the flower from Hazel's sun hat, Baba's ball cap, Hamster Tubes' sprout, a leaf, or a fruit from Capy's
   // set (Capy keeps all of his). The shared pieces (window.HEADS) are drawn for the house kit's head (top y 52, centre x 100);
   // T moves them onto a friend whose game places the head differently, and ear is where the flower tucks in [x, y, turn].
   const SHARED = [["king", "King's crown"], ["queen", "Queen's tiara"], ["jack", "Jack's circlet"], ["flower", "Flower"],
-    ["cap", "Ball cap"], ["sprout", "Sprout"], ["leaf", "Leaf"], ["peach", "Peach"], ["strawberry", "Strawberry"], ["orange", "Orange"]];
+    ["cap", "Ball cap"], ["sprout", "Sprout"], ["leaf", "Leaf"],
+    // every fruit but the yuzu, which stays Capy's alone (Jaime, batch 5)
+    ["peach", "Peach"], ["lime", "Lime"], ["strawberry", "Strawberry"], ["pineapple", "Pineapple"], ["orange", "Orange"], ["banana", "Banana"]];
+  // the chef's hat in its variants (Pepper and Skunky)
+  const CHEF_OPTS = [["pink", "Chef's hat, pink flowers"], ["blue", "Chef's hat, blue flowers"], ["band", "Chef's hat, flower band"], ["ribbon", "Chef's hat, ribbon"]];
   const HEAD = {
     tumble: { ear: [148, 60, 20] }, capy: { ear: [144, 66, 20] }, baba: { own: "Conductor's cap", ear: [150, 64, 20], skip: ["cap"] },
     daisy: { ear: [128, 60, 10] }, pepper: { own: "Chef's hat", ear: [148, 60, 20] }, mochi: { ear: [148, 60, 20] },
@@ -201,6 +217,10 @@
       f.pieces.push(p);
     } else if (!p.options.some((o) => o.id === "none")) p.options.push({ id: "none", label: f.id === "lion" ? "No crown" : f.id === "capy" ? "No fruit" : "Nothing", f: "none" });
     p.label = "Head"; p.crop = crop;
+    if (f.id === "pepper" || f.id === "skunky") {
+      const at = p.options.findIndex((o) => o.id === "own" || o.id === "chef") + 1;
+      p.options.splice(at, 0, ...CHEF_OPTS.map(([k, label]) => ({ id: "chef-" + k, label, f: "chef-" + k })));
+    }
     for (const [k, label] of SHARED) if (!(H.skip || []).includes(k) && !p.options.some((o) => o.id === k)) p.options.push({ id: k, label, head: k });
   }
   // a shared head piece, placed for this friend

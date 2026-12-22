@@ -13,32 +13,31 @@ h1{margin:10px 12px 2px;text-align:center;font-size:21px;font-weight:600;color:#
 .c.u{background:#e6f5f3}.c.n{background:#fff0c9}
 .c svg{display:block;width:100%;height:auto;margin:0 auto}
 </style></head><body>
-<h1>Dress-Up Closet: batches 3 and 4</h1>
+<h1>Dress-Up Closet: batches 5 and 6</h1>
 <p class="sub">Mint = the usual look. Butter = new.</p>
 <div id="out"></div>
 <script src="../js/house-icons.js"></script><script src="../js/cast.js"></script><script src="../js/closet.js"></script>
 <script>
 const C = window.CLOSET, by = Object.fromEntries(C.FRIENDS.map((f) => [f.id, f]));
-const head = (f) => f.pieces.find((p) => p.marker === "HAT");
+const pc = (f, id) => f.pieces.find((p) => p.id === id);
 const cell = (f, sel, vb, label, cls) => `<div class="c ${cls}">${C.drawFriend(f, Object.assign({}, C.selOf(f), sel), vb, 86, "")}${label}</div>`;
 const card = (title, note, cells) => `<div class="card"><h2>${title}</h2>${note ? `<p>${note}</p>` : ""}<div class="row">${cells.join("")}</div></div>`;
-const hv = (f) => `${(f.dx || 0) + 4} -10 192 200`;
+const hv = (f) => `${(f.dx || 0) + 18} -18 164 164`, bv = (f) => `${(f.dx || 0) + 10} -26 196 290`;
 let h = "";
-// a few friends in the new head pieces
-const show = [["tumble", "leaf"], ["daisy", "flower"], ["mochi", "sprout"], ["snowball", "cap"], ["leelee", "strawberry"], ["pip", "queen"], ["mabel", "leaf"], ["lion", "sprout"]];
-h += card("A Head tab for every friend", "Their own headgear (if they wear one), nothing, or any shared piece: Spider Solitaire's three crowns, the flower from Hazel's sun hat, Baba's ball cap, Hamster Tubes' sprout, a leaf, or a fruit from Capy's set (Capy keeps all six of his). The Crown tab is now part of Head.",
-  show.map(([id, k]) => { const f = by[id], o = head(f).options.find((x) => x.id === k); return cell(f, { [head(f).id]: k }, hv(f), `${f.name}<br>${o.label.toLowerCase()}`, "n"); }));
-// friends who wear something: own, off, and a swap
-const own = [["baba", "own", "none", "leaf"], ["pepper", "own", "none", "flower"], ["jingles", "own", "none", "king"], ["hazel", "own", "none", "sprout"]];
-h += card("Friends who already wear something", "They can keep it, take it off, or swap it for any shared piece.",
-  own.flatMap(([id, ...ks]) => ks.slice(0, 1).concat(ks.slice(1)).map((k, i) => { const f = by[id], o = head(f).options.find((x) => x.id === k); return cell(f, { [head(f).id]: k }, hv(f), `${f.name}<br>${o.label.toLowerCase()}`, i ? "n" : "u"); })).concat([cell(by.capy, { fruit: "none" }, hv(by.capy), "Capy<br>no fruit", "n"), cell(by.capy, { fruit: "leaf" }, hv(by.capy), "Capy<br>leaf", "n"), cell(by.skunky, { head: "cap" }, hv(by.skunky), "Skunky<br>ball cap", "n"), cell(by.pip, { head: "none" }, hv(by.pip), "Pip<br>no ball", "n")]));
-// Pepper's neckerchief
-const P = by.pepper, nk = P.pieces.find((p) => p.id === "neck");
-h += card("Pepper: Baba's neckerchief", "The round knot with two ends, knotted at the front and hanging down. Her four colours stay.",
-  nk.options.map((o, i) => cell(P, { neck: o.id }, "26 -10 148 250", o.label, i ? "n" : "u")));
-// Mabel's satchel: yellow buckle on every colour
-const M = by.mabel, bag = M.pieces.find((p) => p.id === "bag");
-h += card("Mabel: a yellow buckle on every satchel", "", bag.options.map((o, i) => cell(M, { bag: o.id }, "90 150 80 90", o.label, i ? "n" : "u")));
+const chefs = (f, pid, first) => pc(f, pid).options.filter((o) => o.id === first || o.id.startsWith("chef-"));
+h += card("The chef's hat, redrawn", "The band now sits square under the puff, with very faint pleat lines. New: pink or blue flower print, a flower band, and a ribbon (the maybe).",
+  chefs(by.pepper, "head", "own").map((o, i) => cell(by.pepper, { head: o.id }, hv(by.pepper), o.label.replace("Chef's hat, ", ""), i ? "n" : "u"))
+    .concat(chefs(by.skunky, "head", "chef").slice(0, 3).map((o, i) => cell(by.skunky, { head: o.id }, hv(by.skunky), "Skunky<br>" + o.label.replace("Chef's hat, ", "").replace("Chef's hat", "plain"), i ? "n" : "u"))));
+h += card("Fruit: everything but the yuzu, plus a banana", "The yuzu stays Capy's alone. Everyone else can pick peach, lime, strawberry, pineapple, orange or the new banana.",
+  [cell(by.capy, {}, hv(by.capy), "Capy<br>yuzu (his own)", "u"), cell(by.capy, { fruit: "banana" }, hv(by.capy), "Capy<br>banana", "n"), cell(by.mochi, { head: "banana" }, hv(by.mochi), "Mochi<br>banana", "n"), cell(by.tumble, { head: "pineapple" }, hv(by.tumble), "Tumble<br>pineapple", "n"),
+   cell(by.snowball, { head: "lime" }, hv(by.snowball), "Snowball<br>lime", "n"), cell(by.daisy, { head: "strawberry" }, hv(by.daisy), "Daisy<br>strawberry", "n"), cell(by.pip, { head: "orange" }, hv(by.pip), "Pip<br>orange", "n"), cell(by.leelee, { head: "peach" }, hv(by.leelee), "Leelee<br>peach", "n")]);
+const hand = (id, pid, labelOf) => pc(by[id], pid).options.map((o, i) => cell(by[id], { [pid]: o.id }, bv(by[id]), labelOf ? labelOf(o) : o.label, i ? "n" : "u"));
+h += card("Jingles: no ball", "His paws are empty by default now; or a little jingle stick.", hand("jingles", "hand"));
+h += card("Baba: what's in his paw", "His ticket (the one that looked like a remote), a real remote control with an antenna, a conductor's whistle, a toy engine, or nothing.", hand("baba", "hand"));
+h += card("Daisy: carrot, watering can or sunflower", "", hand("daisy", "hand"));
+h += card("Tumble: only the Sock Drawer socks", "The old little striped sock is gone. Sky Hearts stays his usual, and he can hold nothing.", [cell(by.tumble, {}, bv(by.tumble), "Sky hearts", "u"), cell(by.tumble, { sock: "none" }, bv(by.tumble), "Nothing in hand", "n")]);
+h += card("Lion: any chess piece", "He holds a Chess Pals piece, not cards, so the player can change the piece.", hand("lion", "hand"));
+h += card("Everyone else who holds something can now hold nothing", "", [cell(by.hazel, { hand: "none" }, bv(by.hazel), "Hazel<br>no acorn", "n"), cell(by.leelee, { dimsum: "none" }, bv(by.leelee), "Leelee<br>no dim sum", "n"), cell(by.skunky, { shape: "none" }, bv(by.skunky), "Skunky<br>no cookie", "n")]);
 document.getElementById("out").innerHTML = h;
 setTimeout(() => { document.title = "H" + document.documentElement.scrollHeight; }, 50);
 </script></body></html>
