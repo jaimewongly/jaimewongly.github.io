@@ -322,6 +322,30 @@
     stripes: (id, c, s2) => `<pattern id="${id}" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="${c}"/><rect width="8" height="3.6" fill="${s2}"/></pattern>`,
   };
   const pat = (kind, id, ...a) => ({ defs: PAT[kind](id, ...a), n1: `url(#${id})` });
+  // (batch 13) outfits with sleeves, from the approved mock-ups: a sleeve is a band of colour on the upper arm, inside the
+  // arm's outline, with a cuff line; a seam line runs from the shoulder to the armpit. Colours are @tokens@.
+  {
+    const O = "#7a4e32";
+    const BODY = "M70,158 C60,182 56,206 60,222 C63,236 90,238 96,230 L104,230 C110,238 137,236 140,222 C144,206 140,182 130,158 Z";
+    const ARMS = "M84,159 C66,157 50,167 40,181 C34,190 28,196 30,204 C32,212 42,214 46,208 C50,203 54,196 60,190 Z M116,159 C134,157 150,167 160,181 C166,190 172,196 170,204 C168,212 158,214 154,208 C150,203 146,196 140,190 Z";
+    const ZONE = "M36,163 L65,197 L120,150 L80,108 Z M164,163 L135,197 L80,150 L120,108 Z";
+    const SEAM = `<path d="M84,159 L60,190 M116,159 L140,190" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>`;
+    const sleeves = (c) => `<defs><clipPath id="arm"><path d="${ARMS}"/></clipPath></defs><g clip-path="url(#arm)"><path d="${ZONE}" fill="${c}"/>` +
+      `<path d="M34,161 L68,200 M166,161 L132,200" stroke="${O}" stroke-width="4"/></g>` + SEAM;
+    const offArms = (inner, id) => `<defs><mask id="${id}m" maskUnits="userSpaceOnUse" x="0" y="100" width="200" height="160"><rect x="0" y="100" width="200" height="160" fill="#fff"/><path d="${ARMS}" fill="#000"/></mask></defs><g mask="url(#${id}m)">${inner}</g>`;
+    const inBody = (inner, id) => `<defs><clipPath id="${id}"><path d="${BODY}"/></clipPath></defs><g clip-path="url(#${id})">${inner}</g>`;
+    const OUT = window.OUTFITS = window.OUTFITS || {};
+    // a striped tee (@t1@ with @t2@ stripes) under the overalls (@n1@, @n2@)
+    OUT["tee-overalls"] = `<defs><pattern id="TS" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="@t1@"/><rect width="9" height="4" fill="@t2@"/></pattern></defs>` +
+      sleeves("url(#TS)") + inBody(`<rect x="40" y="150" width="120" height="50" fill="url(#TS)"/>`, "tb") + (OUT.overalls || "");
+    OUT.vest = sleeves("#fff4dc") + offArms(inBody(`<rect x="40" y="150" width="120" height="90" fill="#fff4dc"/>` +
+      `<path d="M40,206 H160 V240 H40 Z" fill="#56709f"/><path d="M100,212 V232" stroke="${O}" stroke-width="3"/><path d="M40,206 H160" stroke="${O}" stroke-width="3.4"/>` +
+      `<path d="M40,150 H90 L96,204 H40 Z M160,150 H110 L104,204 H160 Z" fill="#7fa7d6" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>` +
+      `<circle cx="86" cy="186" r="2.6" fill="#ffd166" stroke="${O}" stroke-width="1.6"/><circle cx="114" cy="186" r="2.6" fill="#ffd166" stroke="${O}" stroke-width="1.6"/>`, "vb"), "vb") + SEAM;
+    OUT["collar-dress"] = sleeves("@n1@") + inBody(`<path d="M40,150 H160 V214 C130,221 70,221 40,214 Z" fill="@n1@"/><path d="M40,214 C70,221 130,221 160,214" fill="none" stroke="${O}" stroke-width="3.6"/>` +
+      `<circle cx="100" cy="186" r="5" fill="#fffaf2" stroke="${O}" stroke-width="2.6"/><circle cx="100" cy="201" r="5" fill="#fffaf2" stroke="${O}" stroke-width="2.6"/>`, "cd") + SEAM +
+      `<path d="M100,164 C100,172 93,177 86,177 C78,177 73,172 72,164 Z M100,164 C100,172 107,177 114,177 C122,177 127,172 128,164 Z" fill="#fffaf2" stroke="${O}" stroke-width="3.2" stroke-linejoin="round"/>`;
+  }
   const OUTFIT_SHARED = [
     ["ov-denim", "Overalls, denim", "overalls", { n1: "#6f9fd8", n2: "#5b88c2" }], ["ov-navy", "Overalls, navy", "overalls", { n1: "#56709f", n2: "#46608c" }],
     ["ov-tomato", "Overalls, tomato", "overalls", { n1: "#ee8079", n2: "#d9655e" }], ["ov-mint", "Overalls, mint", "overalls", { n1: "#8fd3bd", n2: "#72bea5" }],
@@ -334,6 +358,13 @@
     ["sd-gingham", "Sundress, sky gingham", "sundress", { n2: "#fff4dc" }, pat("gingham", "psg", "#6fa8de")],
     ["sd-flowers", "Sundress, little flowers", "sundress", { n2: "#9fdcc6" }, pat("flowers", "psf", "#fff4dc", "#ff9f8a")],
     ["sd-stripes", "Sundress, peach stripes", "sundress", { n2: "#ff9f8a" }, pat("stripes", "pss", "#fff4dc", "#ffb59a")],
+    ["tee-red", "Overalls over a red-striped tee", "tee-overalls", { t1: "#fff4dc", t2: "#e5534b", n1: "#6f9fd8", n2: "#5b88c2" }],
+    ["tee-navy", "Overalls over a navy-striped tee", "tee-overalls", { t1: "#fff4dc", t2: "#56709f", n1: "#ebb54a", n2: "#d29a35" }],
+    ["tee-mint", "Overalls over a mint-striped tee", "tee-overalls", { t1: "#fff4dc", t2: "#72bea5", n1: "#ee8079", n2: "#d9655e" }],
+    ["tee-butter", "Overalls over a butter tee", "tee-overalls", { t1: "#f7d36e", t2: "#f7d36e", n1: "#56709f", n2: "#46608c" }],
+    ["vest", "Vest and shorts", "vest", {}],
+    ...[["sky", "#7fb0e6"], ["cherry", "#e5534b"], ["mint", "#8fd0a8"], ["butter", "#f2c94c"], ["navy", "#56709f"], ["coral", "#f28a6b"], ["sage", "#a3b98a"], ["rose", "#f29bb0"]]
+      .map(([n, c]) => ["cd-" + n, "Round-collar dress, " + n, "collar-dress", { n1: c }]),
   ].map(([id, label, key, nc, P]) => [id, label, key, P ? Object.assign({}, nc, { n1: P.n1 }) : nc, P && P.defs]);
   for (const f of FRIENDS) {
     if (f.id === "rosie") continue;
