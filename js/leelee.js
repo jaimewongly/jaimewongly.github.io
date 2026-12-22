@@ -16,12 +16,14 @@ window.LEELEE = (function () {
   const earsDark = `<defs><clipPath id="llx"><path d="M-60,-60 H260 V320 H-60 Z ${HEAD}" clip-rule="evenodd"/></clipPath></defs>` +
     `<g clip-path="url(#llx)" fill="${DARK}"><path d="${EAR}"/><path d="${mir(EAR)}"/></g>`;
   // eye patches: big, tall soft drops that tilt down and out (Jaime picked these over brows, 2026-12-21)
-  const patch = () => `<ellipse cx="77" cy="111" rx="20" ry="25.5" fill="${DARK}" transform="rotate(22 77 111)"/><ellipse cx="123" cy="111" rx="20" ry="25.5" fill="${DARK}" transform="rotate(-22 123 111)"/>`;
+  // 10% bigger and each 2 further out (Jaime, 2026-12-22)
+  const patch = () => `<ellipse cx="75" cy="111" rx="22" ry="28.05" fill="${DARK}" transform="rotate(22 75 111)"/><ellipse cx="125" cy="111" rx="22" ry="28.05" fill="${DARK}" transform="rotate(-22 125 111)"/>`;
   const BODY = "M70,158 C60,182 56,206 60,222 C63,236 90,238 96,230 L104,230 C110,238 137,236 140,222 C144,206 140,182 130,158 Z";
   const FEET = "M50,222 C58,214 92,214 100,226 L100,250 L50,250 Z M150,222 C142,214 108,214 100,226 L100,250 L150,250 Z";
   const face = (o) => {
     const eye = (x) => `<ellipse cx="${x}" cy="112" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${x}" cy="112" rx="5.33" ry="10.4" fill="${O}"/><circle cx="${x + 1.82}" cy="107.3" r="1.71" fill="#fff"/>`;
-    return eye(78) + eye(122) +
+    // one white lash at each eye's outer top corner (Jaime, 2026-12-22)
+    return eye(78) + eye(122) + `<path d="M71.22,105.11 L66.56,103.32 M128.78,105.11 L133.44,103.32" stroke="#fffaf2" stroke-width="2.6" stroke-linecap="round"/>` +
       `<ellipse cx="54" cy="140" rx="11" ry="6.5" fill="#ffb0c0"/><ellipse cx="146" cy="140" rx="11" ry="6.5" fill="#ffb0c0"/>` +
       `<path d="M93,128 Q100,124 107,128 Q105,134 100,135 Q95,134 93,128 Z" fill="${DARK}" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` +
       (o.open ? `<path d="M90,140 Q100,153 110,140 Z" fill="#e8687f" stroke="${O}" stroke-width="3.2" stroke-linejoin="round"/>`
