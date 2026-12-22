@@ -101,9 +101,14 @@
   let G = null;   // { pal, you (0 white, 1 black), pos, hist: [move], sans: [string], over, req, hint }
   let sel = -1, targets = [], anim = null, promoWait = null, drag = null;
   const yourTurn = () => G && !G.over && G.pos.turn === G.you && !G.req;
+  const reduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wonBy = (st) => (st.result === '1-0' && G.you === 0) || (st.result === '0-1' && G.you === 1);
+  // when you checkmate a pal, their king lies tipped over on its square
+  const toppled = () => (G && G.over && G.over.reason === 'checkmate' && wonBy(G.over) ? G.pos.kings[G.pos.turn] : -1);
 
   function startGame(pal, side, moves = []) {
     const you = side === 'r' ? (Math.random() < 0.5 ? 0 : 1) : side === 'b' ? 1 : 0;
+    disarm();
     G = { pal, you, pos: new C.Position(C.START), hist: [], sans: [], over: null, req: 0, hint: null, recorded: false };
     for (const [f, t, pr] of moves) {
       const m = G.pos.find(f, t, pr || C.QUEEN); if (!m) break;
@@ -131,7 +136,7 @@
   const sqAt = (r, f) => (G.you ? ((r) << 4) | (7 - f) : ((7 - r) << 4) | f);   // screen row/col -> square
   function render() {
     const B = $('board'), pos = G.pos, last = G.hist[G.hist.length - 1];
-    const chk = pos.inCheck() ? pos.kings[pos.turn] : -1;
+    const chk = pos.inCheck() ? pos.kings[pos.turn] : -1, down = toppled();
     let h = '';
     for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
       const s = sqAt(r, f), p = pos.board[s], dark = ((s >> 4) + (s & 7)) % 2 === 0;
@@ -140,7 +145,7 @@
       if (s === sel) cls.push('sel');
       if (G.hint && (s === G.hint[0] || s === G.hint[1])) cls.push('hint');
       if (s === chk) cls.push('chk');
-      let inner = p ? `<div class="pc" data-s="${s}">${pieceSvg(p)}</div>` : '';
+      let inner = p ? (s === down ? `<div class="pc toppled${f === 7 ? ' left' : ''}" data-s="${s}">` : `<div class="pc" data-s="${s}">`) + `${pieceSvg(p)}</div>` : '';
       if (S.settings.hints && targets.includes(s)) inner += p || (G.pos.ep === s && C.typeOf(pos.board[sel]) === C.PAWN) ? '<span class="ring"></span>' : '<span class="dot"></span>';
       if (S.settings.coords) {
         if (r === 7) inner += `<span class="co f">${C.FILES[s & 7]}</span>`;
@@ -379,10 +384,17 @@
   const winOverBoard = () => cardOverBoard($('endCard').querySelector('.card'), $('board'));
   addEventListener("resize", winOverBoard);
 
+  // tap-to-skip while the mated king topples: the card at once, and the click after the tap is swallowed
+  let cardT = 0, skipOn = null;
+  function disarm() {
+    clearTimeout(cardT);
+    if (skipOn) { window.removeEventListener('pointerdown', skipOn, true); window.removeEventListener('keydown', skipOn, true); skipOn = null; }
+  }
   function finish(st) {
+    disarm();
     G.over = st; G.req = 0; sel = -1; targets = []; G.hint = null;
     $('themBar').classList.remove('thinking');
-    const P = PALS[G.pal], youWon = (st.result === '1-0' && G.you === 0) || (st.result === '0-1' && G.you === 1), draw = st.result === '1/2-1/2';
+    const P = PALS[G.pal], youWon = wonBy(st), draw = st.result === '1/2-1/2';
     const r = rec(G.pal);
     if (!G.recorded) { G.recorded = true; if (draw) r.d++; else if (youWon) r.w++; else r.l++; }
     persist();
@@ -396,13 +408,45 @@
     say($('endSay').textContent);
     $('endRec').textContent = `You vs ${P.name}: ${r.w} won · ${r.d} drawn · ${r.l} lost`;
     tip(draw ? 'A draw. Undo to try that ending again, or start a new game.' : youWon ? `You beat <b>${P.name}</b>!` : 'Undo to take moves back and try a different idea.');
-    setTimeout(() => {
+    const showCard = () => {
+      disarm();
       if (G.over !== st) return;
       $('endCard').hidden = false; winOverBoard(); $('againBtn').focus(); drawBars();
       if (youWon) { SND.win(); party(); } else if (draw) SND.draw(); else SND.lose();
-    }, st.reason === 'resign' ? 100 : 700);
+    };
+    // checkmate topple: the mated king tips over on its square with a wooden thunk; the card waits to let you see it
+    const king = $('board').querySelector('.pc.toppled');
+    if (king && !reduced()) {
+      const tip = king.classList.contains('left') ? -86 : 86, D = 760, DELAY = 220;
+      const fall = king.animate([
+        { transform: 'rotate(0deg)' },
+        { transform: `rotate(${-tip * 0.07}deg)`, offset: 0.2, easing: 'cubic-bezier(.5,0,.9,.6)' },
+        { transform: `rotate(${tip}deg)`, offset: 0.72, easing: 'ease-out' },
+        { transform: `rotate(${tip * 0.9}deg)`, offset: 0.84, easing: 'ease-in' },
+        { transform: `rotate(${tip}deg)` },
+      ], { duration: D, delay: DELAY, fill: 'backwards' });
+      const thunk = setTimeout(() => SND.thunk(), DELAY + D * 0.72);
+      cardT = setTimeout(showCard, 1500);
+      setTimeout(() => {
+        if (G.over !== st || $('endCard').hidden === false) return;
+        skipOn = (e) => {
+          try { fall.finish(); } catch (err) { /* already done */ }
+          clearTimeout(thunk);
+          if (e.type === 'pointerdown') {
+            const eat = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+            window.addEventListener('click', eat, { capture: true, once: true });
+            setTimeout(() => window.removeEventListener('click', eat, true), 600);
+          }
+          showCard();
+        };
+        window.addEventListener('pointerdown', skipOn, true);
+        window.addEventListener('keydown', skipOn, true);
+      }, 0);
+      return;
+    }
+    cardT = setTimeout(showCard, st.reason === 'resign' || reduced() ? 100 : 700);
   }
-  function closeEnd() { $('endCard').hidden = true; $('party').innerHTML = ''; if (G) drawBars(); }
+  function closeEnd() { disarm(); $('endCard').hidden = true; $('party').innerHTML = ''; if (G) drawBars(); }
   function party() {
     // crowns and hearts float down (the themed win)
     const box = $('party'); box.innerHTML = '';

@@ -82,6 +82,8 @@ window.SND = (() => {
     hint() { bell(notes(16), 0, 0.12, 0.5); bell(notes(21), 0.1, 0.12, 0.5); },
     undo() { tone({ f0: 700, f1: 520, dur: 0.12, vol: 0.18, type: 'triangle' }); },
     win() { [0, 4, 7, 12, 16].forEach((k, i) => bell(notes(k), i * 0.1, 0.2, 0.55)); bell(notes(24), 0.55, 0.2, 1.0); },
+    // the mated king tips over: a low wooden thunk on the board, then a small bounce knock
+    thunk() { noise({ dur: 0.09, vol: 0.6, f0: 1400, f1: 380, q: 1.6 }); tone({ f0: 210, f1: 115, dur: 0.24, vol: 0.75, type: 'triangle', attack: 0.002 }); tok(0.09, 0.7, 0.35); },
     lose() { [7, 4, 0, -5].forEach((k, i) => tone({ f0: notes(k), t: i * 0.16, dur: 0.3, vol: 0.28, type: 'triangle' })); },
     draw() { bell(notes(4), 0, 0.2, 0.6); bell(notes(4), 0.22, 0.2, 0.8); },
     start() { bell(notes(0), 0, 0.14, 0.4); bell(notes(7), 0.08, 0.14, 0.5); },
