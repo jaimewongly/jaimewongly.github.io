@@ -99,9 +99,6 @@ button.modecard[aria-checked="true"]::after {
 /* the component friends sit on the board above the squares, each with its silkscreen label */
 .crew { position: absolute; left: 10px; right: 10px; top: 4px; height: var(--crew); pointer-events: none; }
 .crewsvg { display: block; overflow: visible; }
-.fizzbox { position: absolute; inset: 0; z-index: 2; overflow: hidden; border-radius: 14px; pointer-events: none; }
-.fizz { position: absolute; pointer-events: none; }
-.fizz svg { display: block; overflow: visible; }
 .crewsvg .part { transform-box: fill-box; transform-origin: 50% 100%; }
 .crewsvg .part-led { animation: ledbob 3.2s ease-in-out infinite; }
 .crewsvg .part-led:last-of-type { animation-delay: -1.6s; }
