@@ -567,13 +567,65 @@
   }
   const SLOT = { HAT: 1, FACE: 2, NECK: 3, OUTFIT: 4, WRIST: 4.5, ITEM: 5 };
   for (const f of FRIENDS) f.pieces = f.pieces.map((p, i) => [p, i]).sort((a, b) => ((SLOT[a[0].marker] || 0) - (SLOT[b[0].marker] || 0)) || a[1] - b[1]).map(([p]) => p);
-  // (Jaime, 2026-12-23) the bare option is the first tile in every tab. The look a friend has in their own game was the
-  // first option until now; it's kept as p.home ("at home"), wherever its tile now sits.
+  // (Jaime, 2026-12-23) one order in every tab, the same for every friend:
+  //   1. the bare option ("No hat", "Nothing in hand"...)
+  //   2. the friend's own things: the look they have in their own game first (kept as p.home, marked "at home"), then the
+  //      rest of their own, kind by kind, each kind's colours in COLOURS order
+  //   3. the shared things, in the order of that tab's list below: grouped by kind, colours in COLOURS order.
+  // A new shared item goes into its tab's list here; one left out still shows, at the end, with a warning in the console.
+  const ORDER = {
+    HAT: ["party", "party-mint",
+      "cap-red", "cap-butter", "cap-mint", "cap-sky", "cap-navy",
+      "cap-red-cream", "cap-cream-red", "cap-butter-tomato", "cap-mint-cream", "cap-sage-brown", "cap-sky-navy",
+      "flower", "sprout", "leaf", "leaf2", "leafhat", "lily",
+      "bird-yellow", "bird-blue",
+      "strawberry", "peach", "orange", "banana", "pineapple", "lime"],
+    FACE: ["round", "gold", "square", "heart"],
+    NECK: [// neckerchiefs
+      "knot-red", "knot-sky", "ging-red", "ging-butter", "ging-mint", "ging-sky", "flower-red", "flower-butter", "flower-sky", "dots-red",
+      // bows
+      "ribbon-coral", "ribbon-butter", "ribbon-sky", "bow-coral", "bow-sky",
+      // ties
+      "tie-red", "tie-navy", "tie-stripe",
+      // necklaces
+      "neck-heart", "neck-star", "neck-cherry", "beads", "beads-heart", "shapes", "pearls"],
+    OUTFIT: [// overalls
+      "ov-tomato", "ov-mustard", "ov-mint", "ov-sage", "ov-denim", "ov-navy", "ov-cream", "ov-brown", "ov-gingham", "ov-ticking",
+      // overalls over a striped tee (by the tee's colour)
+      "tee-red", "tee-red-navy", "tee-red-mustard", "tee-yellow", "tee-yellow-sage", "tee-green", "tee-green-mustard",
+      "tee-blue", "tee-blue-tomato", "tee-blue-mustard",
+      // vest and shorts
+      "vest", "vest-red", "vest-tomato", "vest-mustard", "vest-green", "vest-sage", "vest-navy", "vest-grey", "vest-charcoal",
+      "vest-redstripe", "vest-bluestripe",
+      // sundresses: plain, then dots, gingham, stripes, flowers
+      "sd-tomato", "sd-coral", "sd-butter", "sd-mint", "sd-sage", "sd-sky", "sd-denim",
+      "sd-cherry", "sd-skydots", "sd-navydots", "sd-lemonging", "sd-mintging", "sd-gingham", "sd-stripes", "sd-butterstripes",
+      "sd-redflowers", "sd-cherryflowers", "sd-flowers",
+      // round-collar dresses
+      "cd-cherry", "cd-coral", "cd-rose", "cd-butter", "cd-mint", "cd-sage", "cd-sky", "cd-navy"],
+    WRIST: ["charmbeads", "shapes", "goldstar", "pearls"],
+    ITEM: ["held-blimp", "held-letter", "held-wand", "held-yarn", "held-lantern", ...ALL_COOKIES.map((o) => o.id)],
+  };
+  const COLOURS = ["red", "tomato", "ruby", "cherry", "coral", "rose", "rosebud", "pink", "peach", "butter", "yellow", "lemon", "mustard",
+    "gold", "mint", "sage", "green", "meadow", "leaf", "forest", "teal", "sky", "blue", "denim", "navy", "white", "cream", "silver", "brown",
+    "grey", "charcoal"];
+  const colourOf = (o) => { const w = o.label.toLowerCase().split(/[^a-z]+/); const i = w.map((x) => COLOURS.indexOf(x)).find((i) => i >= 0); return i === undefined ? 99 : i; };
+  const kindOf = (o) => o.label.toLowerCase().split(/[^a-z']+/).filter((x) => x && !COLOURS.includes(x) && x !== "and").join(" ");
+  const isShared = (o) => o.head || o.face || o.neck || o.outfit || o.wrist || (o.held && o.id !== "cracker");
+  const unlisted = [];
   for (const f of FRIENDS) for (const p of f.pieces) {
     p.home = p.home || p.options[0];
-    const n = p.options.findIndex((o) => o.id === "none");
-    if (n > 0) p.options.unshift(...p.options.splice(n, 1));
+    const list = ORDER[p.marker] || [], none = p.options.filter((o) => o.id === "none");
+    const shared = p.options.filter((o) => o !== p.home && o.id !== "none" && isShared(o));
+    const own = p.options.filter((o) => o !== p.home && o.id !== "none" && !isShared(o));
+    for (const o of shared) if (!list.includes(o.id) && !unlisted.includes(o.id)) unlisted.push(o.id);
+    const kinds = [p.home, ...own].map(kindOf).filter((k, i, a) => a.indexOf(k) === i);
+    const at = (o) => list.includes(o.id) ? list.indexOf(o.id) : list.length;
+    p.options = [...none, ...(p.home.id === "none" ? [] : [p.home]),
+      ...own.map((o, i) => [o, i]).sort((a, b) => kinds.indexOf(kindOf(a[0])) - kinds.indexOf(kindOf(b[0])) || colourOf(a[0]) - colourOf(b[0]) || a[1] - b[1]).map(([o]) => o),
+      ...shared.map((o, i) => [o, i]).sort((a, b) => at(a[0]) - at(b[0]) || a[1] - b[1]).map(([o]) => o)];
   }
+  if (unlisted.length && typeof console !== "undefined") console.warn("closet: add these to ORDER in closet.js:", unlisted.join(", "));
   const home = (p) => p.home || p.options[0];
   function sharedOutfit(o) {
     let g = (window.OUTFITS || {})[o.outfit] || "";
@@ -1051,7 +1103,7 @@
   // reread what's saved (another page may have changed it): used by js/visit.js, which draws visiting friends elsewhere
   const reread = () => { wardrobe = loadWardrobe().w; favs = readFavs(); };
   const outfitOf = (id) => !!(wardrobe[id] && typeof wardrobe[id] === "object" && Object.keys(wardrobe[id]).length);
-  window.CLOSET = { FRIENDS, drawFriend, selOf, reread, favourites: () => favs.slice(), hasOutfit: outfitOf };
+  window.CLOSET = { FRIENDS, unlisted, drawFriend, selOf, reread, favourites: () => favs.slice(), hasOutfit: outfitOf };
   // js/visit.js runs this file away from the closet page: no page to set up there
   if (!window.__CLOSET_HEADLESS) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start(); }
 })();
