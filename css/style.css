@@ -110,6 +110,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* crumbs flying from the hamsters' mouths at the feast */
 .crumb { position: absolute; left: 0; top: 0; margin: -2px 0 0 -2px; border-radius: 50%; background: #d7a96f; border: 1px solid var(--outline); pointer-events: none; }
+.crumb.tiny { border: 0; margin: -1px 0 0 -1px; }
+.crumb.big { border-width: 2px; border-radius: 45% 55% 50% 40%; }
 
 /* hamsters running home at the win */
 .runners { position: absolute; inset: 0; pointer-events: none; z-index: 2; }

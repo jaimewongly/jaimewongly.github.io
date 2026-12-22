@@ -396,21 +396,45 @@
       beat++;
       if (beat % 2 === 0) SND.crunch(Math.min(1, munchers.length / 6));
       if (reduced()) return;
-      const [w, h] = runnerSize(), layer = $("runners");
-      for (let n = 0; n < 2; n++) {
+      const [w, h] = runnerSize();
+      for (let n = 0; n < 9; n++) {
         const m = munchers[Math.floor(Math.random() * munchers.length)];
-        const c = document.createElement("i"); c.className = "crumb";
-        const x0 = m.x + m.dir * w * 0.44, y0 = m.y - h * 0.6 + h * 0.62;
-        c.style.left = x0 + "px"; c.style.top = y0 + "px"; c.style.zIndex = 600;
-        const s = Math.max(3, Math.round(px * 0.09)); c.style.width = s + "px"; c.style.height = Math.round(s * .8) + "px";
-        layer.appendChild(c);
-        const dx = m.dir * (6 + Math.random() * 16), up = 8 + Math.random() * 14, fall = 10 + Math.random() * 10;
-        const a = c.animate([{ transform: "translate(0,0) rotate(0)", opacity: 1 },
-          { transform: `translate(${dx * .6}px, ${-up}px) rotate(120deg)`, opacity: 1, offset: .45 },
-          { transform: `translate(${dx}px, ${fall}px) rotate(260deg)`, opacity: 0 }], { duration: 650 + Math.random() * 300, easing: "ease-out" });
-        a.onfinish = () => c.remove();
+        // mostly forward out of the mouth, a few flicked back over the shoulder; up, out and well down past the bowl
+        const back = Math.random() < 0.2 ? -1 : 1;
+        crumb(m.x + m.dir * w * 0.44, m.y + h * 0.02, m.dir * back * px * (0.2 + Math.random() * 1.5),
+          px * (0.3 + Math.random() * 0.9), px * (0.6 + Math.random() * 1.8), 700 + Math.random() * 500);
       }
     }, 110);
+  }
+
+  // one crumb: flies up out of a hamster's mouth in an arc, tumbles and falls away. Seed, nut and
+  // biscuit bits; the bigger ones have the brown outline, the tiny ones none.
+  const CRUMBS = ["#d7a96f", "#f3d29a", "#e9b872", "#9b7a63", "#c98f52", "#fffdf8"];
+  function crumb(x0, y0, dx, up, fall, dur) {
+    const layer = $("runners"); if (!layer) return;
+    const c = document.createElement("i"), r = Math.random();
+    const s = Math.max(2, Math.round(px * (r < 0.35 ? 0.06 : r < 0.8 ? 0.11 : 0.16)));
+    c.className = "crumb" + (r < 0.35 ? " tiny" : r < 0.8 ? "" : " big");
+    c.style.left = x0 + "px"; c.style.top = y0 + "px"; c.style.zIndex = 600;
+    c.style.width = s + "px"; c.style.height = Math.round(s * (0.7 + Math.random() * 0.3)) + "px";
+    c.style.background = CRUMBS[Math.floor(Math.random() * CRUMBS.length)];
+    layer.appendChild(c);
+    const spin = (Math.random() < 0.5 ? -1 : 1) * (200 + Math.random() * 400);
+    const a = c.animate([{ transform: "translate(0,0) rotate(0)", opacity: 1 },
+      { transform: `translate(${dx * .5}px, ${-up}px) rotate(${spin * .4}deg)`, opacity: 1, offset: .35, easing: "ease-in" },
+      { transform: `translate(${dx * .9}px, ${fall * .8}px) rotate(${spin * .85}deg)`, opacity: 1, offset: .85 },
+      { transform: `translate(${dx}px, ${fall}px) rotate(${spin}deg)`, opacity: 0 }], { duration: dur, easing: "ease-out" });
+    a.onfinish = () => c.remove();
+  }
+  // a hamster's first bite: a big spray of crumbs bursting out all round and raining down
+  function crumbBurst(m) {
+    if (reduced() || !celebrating || !m) return;     // not after a skip: the card is up
+    const [w, h] = runnerSize(), count = puz.houses.length > 12 ? 12 : 22;
+    for (let n = 0; n < count; n++) {
+      const ang = -Math.PI / 2 + m.dir * 0.35 + (Math.random() - 0.5) * 2.9, sp = px * (0.9 + Math.random() * 2.4);
+      crumb(m.x + m.dir * w * 0.44, m.y + h * 0.02, Math.cos(ang) * sp, Math.max(px * 0.2, -Math.sin(ang) * sp),
+        px * (1.2 + Math.random() * 2.8), 1100 + Math.random() * 700);
+    }
   }
 
   function newRunner(munch, k) {
@@ -475,6 +499,7 @@
           el.classList.remove("go"); el.classList.add("eat");
           if (++arrived === 1) b.classList.add("munching");
           if (arrived % 3 === 1) SND.munch();
+          crumbBurst(munchers[munchers.length - 1]);
           feast(3200);
         };
       };
