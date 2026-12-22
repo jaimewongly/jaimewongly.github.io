@@ -146,9 +146,26 @@
   function drawHost() {
     const c = CUSTOMERS.find((x) => x.id === st.cust) || CUSTOMERS[0];
     const img = $("host").querySelector("img");
-    if (!img.src.endsWith(`img/friends/${c.id}.png`)) img.src = `img/friends/${c.id}.png`;
+    dress(img, c, null);
     $("host").setAttribute("aria-label", c.name);
   }
+  // a customer's picture, or their closet outfit if they have one saved (js/visitors.js). The outfit drawing has the
+  // picture's own frame inside it, plus room for a hat; that frame is kept at the size the picture would be, in the
+  // same place, and the extra reaches past it. tall: the picture's set height (the card), or null for the counter,
+  // where the picture fits inside the host's max height and width.
+  function dress(img, c, tall) {
+    const L = VISITORS.look(c.id, c.name), src = L ? L.src : `img/friends/${c.id}.png`;
+    if (img.getAttribute("src") !== src) img.setAttribute("src", src);
+    img.style.width = img.style.height = img.style.maxWidth = img.style.maxHeight = img.style.left = img.style.position = "";
+    if (!L) return;
+    const cs = getComputedStyle(img);
+    const fh = tall || Math.min(parseFloat(cs.maxHeight), parseFloat(cs.maxWidth) / L.ar), fw = fh * L.ar;
+    const w = fw / L.fw, h = fh / L.fh;
+    Object.assign(img.style, { width: w.toFixed(1) + "px", height: h.toFixed(1) + "px", maxWidth: "none", maxHeight: "none",
+      position: "relative", left: (-(L.fx + L.fw / 2 - 0.5) * w).toFixed(1) + "px" });
+  }
+  VISITORS.ready.then(() => { try { drawHost(); } catch (e) { /* not started yet: render() dresses them */ } });
+  addEventListener("resize", () => { if ($("host").querySelector("img").style.width) drawHost(); });
   function hop() { const h = $("host"); h.classList.remove("hop"); void h.offsetWidth; h.classList.add("hop"); }
 
   // ---------- play ----------
@@ -259,7 +276,8 @@
 
   function showCard(won) {
     const c = CUSTOMERS.find((x) => x.id === st.cust) || CUSTOMERS[0];
-    $("c-art").innerHTML = `<img src="img/friends/${c.id}.png" alt="${c.name}">`;
+    $("c-art").innerHTML = `<img alt="${c.name}">`;
+    dress($("c-art").querySelector("img"), c, 104);
     const n = st.guesses.length;
     $("c-title").textContent = won ? `Exactly right!` : `Here's the box`;
     $("c-msg").textContent = won
