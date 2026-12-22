@@ -230,7 +230,7 @@
 
   // ---------- the shelf ----------
   // puzzle: one slot per loose cookie, always in the same place (an empty crumb spot once it's in the box)
-  // free: all sixteen Cookie Rush cookies, as many of each as you like
+  // free: all twenty-two cookies (sixteen iced, then the six specials), as many of each as you like
   let slotKeys = [];
   function buildShelf() {
     const items = $("shelf-items");
@@ -294,7 +294,7 @@
     $("give-prev").disabled = $("give-next").disabled = !fp || done;
   }
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-  const cookieName = (k) => `${E.FIN_ADJ[k.f]} ${E.SHAPE_WORD[k.s][0]}`;
+  const cookieName = (k) => E.nameOf(k);
 
   // clue pictures: the cookies it names, a little sign between them
   // Jaime's pick B: a sign for the kind of clue; spot, row and column clues show a little map of the box
@@ -770,6 +770,7 @@
     $("rule-1").innerHTML = ART.SIGN.left;
     $("rule-2").innerHTML = ART.status.ok + ART.status.bad;
     $("rule-3").innerHTML = ART.BOXICON.replace("<svg ", '<svg style="width:36px;height:36px" ');
+    $("rule-4").innerHTML = ck("round", "chocChip");
   }
   $("help-btn").addEventListener("click", () => { fillHelp(); $("help").showModal(); });
   $("help").addEventListener("close", () => { if (!S.seenHelp) { S.seenHelp = true; save(); } });

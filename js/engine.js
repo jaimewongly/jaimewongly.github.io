@@ -4,11 +4,30 @@
 (function (root) {
   "use strict";
 
-  const SHAPES = ["scallop", "heart", "teddy", "flower"];
+  // Five shapes. The four iced shapes come in every icing; "round" is only ever a plain special.
+  const SHAPES = ["scallop", "heart", "teddy", "flower", "round"];
+  const ICED_SHAPES = ["scallop", "heart", "teddy", "flower"];
   const FINISHES = ["sprinkle", "chocDip", "chocStripe", "pinkLace"];
-  const SHAPE_WORD = { scallop: ["scallop", "scallops"], heart: ["heart", "hearts"], teddy: ["teddy", "teddies"], flower: ["flower", "flowers"] };
-  const FIN_ADJ = { sprinkle: "sprinkly", chocDip: "dipped", chocStripe: "stripy", pinkLace: "pink" };
-  const FIN_NOUN = { sprinkle: "sprinkles", chocDip: "chocolate dip", chocStripe: "chocolate stripes", pinkLace: "pink lace" };
+  const SHAPE_WORD = { scallop: ["scallop", "scallops"], heart: ["heart", "hearts"], teddy: ["teddy", "teddies"], flower: ["flower", "flowers"], round: ["round cookie", "round cookies"] };
+  // icing words say "iced" (or "dipped"), so a chocolate chip cookie never reads as sprinkly (Jaime)
+  const FIN_ADJ = { sprinkle: "sprinkly iced", chocDip: "chocolate-dipped", chocStripe: "stripy iced", pinkLace: "pink iced" };
+  const FIN_NOUN = { sprinkle: "sprinkly icing", chocDip: "chocolate dip", chocStripe: "stripy icing", pinkLace: "pink icing" };
+  // The bakery's specials: plain (no icing), each counts as its shape. A special's f is its own key, which
+  // is never an icing, so icing clues never include it. It is named by its own name (or its shape).
+  const SPECIALS = {
+    jamSwirl: { s: "scallop", name: "jam swirl" },
+    cocoaTeddy: { s: "teddy", name: "cocoa teddy" },
+    chocChip: { s: "round", name: "chocolate chip cookie" },
+    pbCross: { s: "round", name: "peanut butter cookie" },
+    pinwheel: { s: "round", name: "pinwheel" },
+    macadamia: { s: "round", name: "macadamia cookie" },
+  };
+  const isIced = (k) => FINISHES.includes(k.f);
+  // every cookie in the bakery: the sixteen iced ones, then the specials
+  const ALL = [];
+  for (const s of ICED_SHAPES) for (const f of FINISHES) ALL.push({ s, f });
+  for (const [f, X] of Object.entries(SPECIALS)) ALL.push({ s: X.s, f });
+  const nameOf = (k) => (SPECIALS[k.f] ? SPECIALS[k.f].name : `${FIN_ADJ[k.f]} ${SHAPE_WORD[k.s][0]}`);
 
   // a tiny seeded random (mulberry32), so a number always makes the same puzzle
   function rng(seed) {
@@ -84,8 +103,9 @@
     return cookies.map((k) => {
       const opts = [];
       if (sc[k.s] === 1) opts.push({ text: SHAPE_WORD[k.s][0], icon: { s: k.s } });
-      if (fc[k.f] === 1) opts.push({ text: FIN_ADJ[k.f] + " cookie", icon: { f: k.f } });
-      if (!opts.length) opts.push({ text: FIN_ADJ[k.f] + " " + SHAPE_WORD[k.s][0], icon: { s: k.s, f: k.f } });
+      if (SPECIALS[k.f]) opts.push({ text: SPECIALS[k.f].name, icon: { s: k.s, f: k.f } });
+      else if (fc[k.f] === 1) opts.push({ text: FIN_ADJ[k.f] + " cookie", icon: { f: k.f } });
+      if (!opts.length) opts.push({ text: nameOf(k), icon: { s: k.s, f: k.f } });
       return opts[Math.floor(R() * opts.length)];
     });
   }
@@ -235,13 +255,14 @@
   const WEIGHT = { at: 0.55, notat: 0.5, left: 1.2, above: 1.1, next: 1, notnext: 0.8, justleft: 0.9, samerow: 0.8, samecol: 0.8, between: 1.1, apart: 3.2, allin: 1.3, grouprow: 1.8, eachrow: 1.4 };
 
   function pickCookies(diff, n, R) {
-    if (diff === "easy") {   // every cookie has its own shape and its own icing
-      const s = shuffle(SHAPES.slice(), R), f = shuffle(FINISHES.slice(), R);
-      return Array.from({ length: n }, (_, i) => ({ s: s[i], f: f[i] }));
+    if (diff === "easy") {   // every cookie has its own shape and its own icing (or is a special)
+      for (;;) {
+        const pick = [], ss = new Set(), ff = new Set();
+        for (const k of shuffle(ALL.slice(), R)) if (!ss.has(k.s) && !ff.has(k.f)) { pick.push(k); ss.add(k.s); ff.add(k.f); if (pick.length === n) return pick; }
+      }
     }
-    const all = [];
-    for (const s of SHAPES) for (const f of FINISHES) all.push({ s, f });
-    for (;;) {   // keep a good mix: at least three shapes and three icings
+    const all = ALL.slice();
+    for (;;) {   // keep a good mix: at least three shapes and three icings (a special counts as its own)
       const pick = shuffle(all.slice(), R).slice(0, n);
       if (new Set(pick.map((k) => k.s)).size >= 3 && new Set(pick.map((k) => k.f)).size >= 3) return pick;
     }
@@ -335,7 +356,7 @@
 
   // ---------- Free boxes: loose orders, any box that fits counts ----------
   // A free box holds any cookies, repeats allowed. design = "finish-shape", as in Cookie Rush.
-  const DESIGNS = []; for (const s of SHAPES) for (const f of FINISHES) DESIGNS.push({ s, f });
+  const DESIGNS = ALL.slice();
   const FREE_BOXES = { small: [2, 3], big: [3, 3], long: [2, 4] };
   // free rules: { t, by, v, n, cell, row } on a box = array of {s,f} or null
   function freeTest(G, rule, box) {
@@ -349,24 +370,24 @@
       case "spot": { const cells = rule.cells; const bad = cells.filter((i) => box[i] && !has(box[i], rule.by, rule.v)); if (bad.length) return { st: "bad", cells: bad }; return cells.every((i) => box[i]) ? { st: "ok" } : { st: "open" }; }
       case "nosame": { const bad = new Set(); for (let i = 0; i < G.n; i++) for (let j = i + 1; j < G.n; j++) if (G.adj(i, j) && box[i] && box[j] && box[i].s === box[j].s && box[i].f === box[j].f) { bad.add(i); bad.add(j); } return bad.size ? { st: "bad", cells: [...bad] } : { st: full ? "ok" : "open" }; }
       case "mirror": { const bad = new Set(); for (let i = 0; i < G.n; i++) { const j = G.row(i) * G.c + (G.c - 1 - G.col(i)); if (box[i] && box[j] && (box[i].s !== box[j].s || box[i].f !== box[j].f)) { bad.add(i); bad.add(j); } } return bad.size ? { st: "bad", cells: [...bad] } : { st: full ? "ok" : "open" }; }
-      case "allshapes": { const n = new Set(box.filter(Boolean).map((k) => k.s)).size; return n === 4 ? { st: "ok" } : { st: full ? "bad" : "open", cells: [] }; }
+      case "allshapes": { const n = new Set(box.filter(Boolean).map((k) => k.s)).size; return n >= 4 ? { st: "ok" } : { st: full ? "bad" : "open", cells: [] }; }
     }
     return { st: "open" };
   }
   function freeWords(G, rule) {
-    const word = (by, v, n) => (by === "s" ? (n === 1 ? "a " + SHAPE_WORD[v][0] : SHAPE_WORD[v][1]) : (n === 1 ? "something " + FIN_ADJ[v] : FIN_ADJ[v] + " cookies"));
+    const word = (by, v, n) => (by === "s" ? (n === 1 ? "a " + SHAPE_WORD[v][0] : SHAPE_WORD[v][1]) : (n === 1 ? "a " + FIN_ADJ[v] + " cookie" : FIN_ADJ[v] + " cookies"));
     const num = ["no", "one", "two", "three", "four", "five", "six"];
     switch (rule.t) {
       case "has": return rule.n === 1 ? cap(word(rule.by, rule.v, 1)) + ", please!" : `At least ${num[rule.n]} ${word(rule.by, rule.v, 2)}.`;
       case "none": return rule.by === "s" ? `No ${SHAPE_WORD[rule.v][1]}, please.` : `No ${FIN_NOUN[rule.v]}, please.`;
       case "exact": return `Exactly ${num[rule.n]} ${rule.n === 1 ? (rule.by === "s" ? SHAPE_WORD[rule.v][0] : FIN_ADJ[rule.v] + " cookie") : word(rule.by, rule.v, 2)}.`;
       case "spot": {
-        const what = rule.by === "s" ? (rule.cells.length === 1 ? "A " + SHAPE_WORD[rule.v][0] : cap(SHAPE_WORD[rule.v][1])) : (rule.cells.length === 1 ? "Something " + FIN_ADJ[rule.v] : cap(FIN_ADJ[rule.v]) + " cookies");
+        const what = rule.by === "s" ? (rule.cells.length === 1 ? "A " + SHAPE_WORD[rule.v][0] : cap(SHAPE_WORD[rule.v][1])) : (rule.cells.length === 1 ? "A " + FIN_ADJ[rule.v] + " cookie" : cap(FIN_ADJ[rule.v]) + " cookies");
         return `${what} ${rule.where}.`;
       }
       case "nosame": return "No two matching cookies side by side.";
       case "mirror": return "The left and right sides match, like a mirror.";
-      case "allshapes": return "All four shapes somewhere in the box.";
+      case "allshapes": return "At least four different shapes in the box.";
     }
     return "";
   }
@@ -386,15 +407,16 @@
     for (const s of SHAPES) { const m = cnt("s", s); if (!m) cands.push({ t: "none", by: "s", v: s, g: "no" }); else { cands.push({ t: "has", by: "s", v: s, n: Math.min(m, 1 + Math.floor(R() * m)), g: "has" }); if (m <= 3) cands.push({ t: "exact", by: "s", v: s, n: m, g: "has" }); } }
     for (const f of FINISHES) { const m = cnt("f", f); if (!m) cands.push({ t: "none", by: "f", v: f, g: "no" }); else cands.push({ t: "has", by: "f", v: f, n: Math.min(m, 1 + Math.floor(R() * Math.min(m, 3))), g: "has" }); }
     // spots
-    if (G.centre >= 0) for (const by of ["s", "f"]) cands.push({ t: "spot", by, v: target[G.centre][by], cells: [G.centre], where: "right in the middle", g: "spot" });
+    const nameable = (by, v) => by === "s" || FINISHES.includes(v);   // a special's own key is not an icing word
+    if (G.centre >= 0) for (const by of ["s", "f"]) if (nameable(by, target[G.centre][by])) cands.push({ t: "spot", by, v: target[G.centre][by], cells: [G.centre], where: "right in the middle", g: "spot" });
     const corners = [...Array(n).keys()].filter(G.corner);
-    for (const by of ["s", "f"]) if (corners.every((i) => target[i][by] === target[corners[0]][by])) cands.push({ t: "spot", by, v: target[corners[0]][by], cells: corners, where: "in every corner", g: "spot" });
-    for (let rr = 0; rr < r; rr++) { const cells = [...Array(c).keys()].map((x) => rr * c + x); for (const by of ["s", "f"]) if (cells.every((i) => target[i][by] === target[cells[0]][by])) cands.push({ t: "spot", by, v: target[cells[0]][by], cells, where: `all along the ${G.rowName(rr)} row`, g: "spot" }); }
-    for (const i of corners) for (const by of ["s", "f"]) cands.push({ t: "spot", by, v: target[i][by], cells: [i], where: G.cellName(i), g: "spot" });
+    for (const by of ["s", "f"]) if (nameable(by, target[corners[0]][by]) && corners.every((i) => target[i][by] === target[corners[0]][by])) cands.push({ t: "spot", by, v: target[corners[0]][by], cells: corners, where: "in every corner", g: "spot" });
+    for (let rr = 0; rr < r; rr++) { const cells = [...Array(c).keys()].map((x) => rr * c + x); for (const by of ["s", "f"]) if (nameable(by, target[cells[0]][by]) && cells.every((i) => target[i][by] === target[cells[0]][by])) cands.push({ t: "spot", by, v: target[cells[0]][by], cells, where: `all along the ${G.rowName(rr)} row`, g: "spot" }); }
+    for (const i of corners) for (const by of ["s", "f"]) if (nameable(by, target[i][by])) cands.push({ t: "spot", by, v: target[i][by], cells: [i], where: G.cellName(i), g: "spot" });
     let nosame = true; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (G.adj(i, j) && target[i] === target[j]) nosame = false;
     if (nosame) cands.push({ t: "nosame", g: "look" });
     if (mirror) cands.push({ t: "mirror", g: "look" });
-    if (new Set(target.map((k) => k.s)).size === 4) cands.push({ t: "allshapes", g: "look" });
+    if (new Set(target.map((k) => k.s)).size >= 4) cands.push({ t: "allshapes", g: "look" });
     // one of each kind where we can: something to include, a place, and a "no" or a look
     const want = n >= 8 ? ["has", "spot", "no", "look"] : ["has", "spot", "no"];
     const rules = [];
@@ -407,7 +429,7 @@
     return { r, c, size, rules, target };
   }
 
-  const API = { SHAPES, FINISHES, SHAPE_WORD, FIN_ADJ, FIN_NOUN, DESIGNS, FREE_BOXES, LEVEL, rng, hash, geo, regions, regCells, inReg, test, holds, words, solve, generate, cookieList, groups, freeTest, freeWords, makeFree };
+  const API = { SHAPES, ICED_SHAPES, FINISHES, SHAPE_WORD, FIN_ADJ, FIN_NOUN, SPECIALS, ALL, isIced, nameOf, DESIGNS, FREE_BOXES, LEVEL, rng, hash, geo, regions, regCells, inReg, test, holds, words, solve, generate, cookieList, groups, freeTest, freeWords, makeFree };
   if (typeof module !== "undefined") module.exports = API;
   root.CookieEngine = API;
 })(typeof self !== "undefined" ? self : this);

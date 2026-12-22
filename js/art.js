@@ -15,7 +15,7 @@ window.ART = (() => {
     if (!cache[id]) {
       const shape = k.s || "round";
       const D = k.f ? Art.DESIGNS[`${k.f}-${k.s || "scallop"}`] : null;
-      cache[id] = Art.cookie(shape, { size: 60, deco: D ? D.deco : undefined }).replace(/ width="60" height="60"/, "");
+      cache[id] = Art.cookie(shape, { size: 60, dough: D ? D.dough : undefined, deco: D ? D.deco : undefined }).replace(/ width="60" height="60"/, "");
     }
     // ids inside each cookie (clip paths) must be unique on the page
     const n = ++uid;
