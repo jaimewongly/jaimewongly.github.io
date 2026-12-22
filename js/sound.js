@@ -190,6 +190,8 @@ window.Sound = (function () {
       kalimba: [[1, 1, 0.7], [5.95, 0.22, 0.07], [3.01, 0.06, 0.12]],
       glock: [[1, 1, 0.9], [2.76, 0.35, 0.25], [5.4, 0.15, 0.08]],
       softBell: [[1, 1, 1.6], [2.0, 0.45, 0.9], [2.99, 0.25, 0.5], [4.16, 0.12, 0.3]],
+      // a big, round tea-house bell: a low hum under the strike, a minor-third shimmer, long fades
+      bigBell: [[0.5, 0.5, 3.2], [1, 1, 2.6], [1.19, 0.32, 1.8], [1.5, 0.28, 1.4], [2, 0.4, 1.2], [2.52, 0.14, 0.7], [3.01, 0.08, 0.5]],
     };
     return { play, N, INST };
   })();
@@ -198,8 +200,18 @@ window.Sound = (function () {
   // plays a Sound Lab recipe through the master volume; LEVEL matches each one to the loudness of
   // the sound it replaced (loudest 100 ms, ear-weighted, measured through this game's output chain);
   // erase is the exception: Jaime wanted it louder, so it sits with the other games' small taps (about -40)
-  const LEVEL = { erase: 0.4, bad: 0.5559, cage: 0.7244, stitch: 0.3388, win: 0.4677, tap: 0.4 };
+  const LEVEL = { erase: 0.4, bad: 0.5559, cage: 0.7244, stitch: 0.3388, win: 0.3495, tap: 0.4 };
   function lab(fn, level) { const c = ac(); LAB.play(c, master, fn, level); }
+  function winBell(v) {
+    v.bell({ f: N.C4, vol: 0.09, parts: INST.bigBell, wet: 0.55, attack: 0.004 });
+    v.noise({ f: 900, dur: 0.05, vol: 0.05, q: 0.8, attack: 0.001 }); // the strike
+    [0.22, 0.3, 0.37, 0.46, 0.52, 0.61, 0.68, 0.78].forEach((t, i) =>
+      v.noise({ at: t, f: 1500 + (i % 3) * 400, dur: 0.035, vol: 0.035, q: 2.5, attack: 0.002 })); // bamboo rattle
+    [N.C5, N.D5, N.E5, N.G5, N.A5, N.C6, N.D6, N.E6].forEach((f, i) =>
+      v.bell({ at: 0.3 + i * 0.085, f, vol: 0.045, parts: INST.glock, wet: 0.35 }));
+    v.bell({ at: 1.1, f: N.G3, vol: 0.07, parts: INST.bigBell, wet: 0.6, attack: 0.004 });
+    [N.C5, N.E5, N.G5, N.C6].forEach((f, i) => v.bell({ at: 1.12 + i * 0.03, f, vol: 0.045, parts: INST.softBell, len: 1.4, wet: 0.5 }));
+  }
 
   function play(name) {
     if (!on) return;
@@ -242,11 +254,9 @@ window.Sound = (function () {
         }), LEVEL.stitch);
       }
       else if (name === "win") {
-        // soft bells ringing up into a warm chord (Sound Lab pick: Cozy Bells)
-        lab((v) => {
-          [N.C5, N.E5, N.G5].forEach((f, i) => v.bell({ at: i * 0.14, f, vol: 0.07, parts: INST.softBell, len: 0.8, wet: 0.35 }));
-          [N.C6, N.E6, N.G6].forEach((f) => v.bell({ at: 0.5, f, vol: 0.05, parts: INST.softBell, len: 0.8, wet: 0.4 }));
-        }, LEVEL.win);
+        // Tea-House Bell (Jaime's pick): a grand bell strike, the steamer baskets rattling,
+        // bright chimes running up, then the bell again blooming into a warm chord
+        lab((v) => winBell(v), LEVEL.win);
       }
     } catch (e) { /* audio not available */ }
   }
