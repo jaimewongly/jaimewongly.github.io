@@ -196,10 +196,10 @@
     const tail = 'M134,216 C160,224 178,214 182,194';
     return {
       fur: FUR, chin: true,
-      ears: [], // the ears sit on the mane, drawn in `behind`
-      behind: `<g transform="translate(0,-${UP})"><path d="${mane}" fill="${MANE}" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/>` +
-        `<path d="M46,66 C44,52 52,42 64,44 C74,46 78,56 74,66 Z M154,66 C156,52 148,42 136,44 C126,46 122,56 126,66 Z" fill="${FUR}" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/>` +
-        `<path d="M54,62 C54,54 58,50 64,51 C69,52 70,58 68,63 Z M146,62 C146,54 142,50 136,51 C131,52 130,58 132,63 Z" fill="#ffb6c6"/></g>`,
+      // the ears join the head outline, as every house animal's do (Jaime, 2026-12-21); only the mane sits behind
+      ears: ["M46,70 C44,52 52,42 64,44 C74,46 80,56 78,70 Z", "M154,70 C156,52 148,42 136,44 C126,46 120,56 122,70 Z"],
+      earIn: `<ellipse cx="62" cy="59" rx="9" ry="10" fill="#ffb6c6"/><ellipse cx="138" cy="59" rx="9" ry="10" fill="#ffb6c6"/>`,
+      behind: `<g transform="translate(0,-${UP})"><path d="${mane}" fill="${MANE}" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/></g>`,
       tail: `<path d="${tail}" fill="none" stroke="${O}" stroke-width="13" stroke-linecap="round"/><path d="${tail}" fill="none" stroke="${FUR}" stroke-width="5" stroke-linecap="round"/>` +
         `<path d="M182,194 C172,190 172,176 182,172 C188,176 196,180 194,190 C192,196 186,196 182,194 Z" fill="${MANE}" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>`,
       belly: '#fff0d0',
