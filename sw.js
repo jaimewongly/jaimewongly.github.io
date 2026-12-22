@@ -2,8 +2,8 @@
  * It only looks after this game's own folder (plus its font and game engine). When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "dress-up-v";
-const CACHE = PREFIX + "25";
-const SHELL = [ "./", "css/house-frame.css", "css/style.css", "index.html", "js/cast.js", "js/closet.js", "js/house-icons.js", "js/house-kit.js", "js/sound.js" ];
+const CACHE = PREFIX + "26";
+const SHELL = [ "./", "css/house-frame.css", "css/style.css", "index.html", "photo-wall.html", "js/cast.js", "js/closet.js", "js/house-icons.js", "js/house-kit.js", "js/sound.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;
 const key = (url) => { const u = new URL(url, self.registration.scope); u.search = ""; u.hash = ""; return u.href; };

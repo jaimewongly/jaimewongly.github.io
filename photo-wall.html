@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Photo Wall</title>
+<meta name="description" content="Pin up to five favourite arcade friends on a cozy photo wall. They come and visit you in the games, dressed in their closet outfits.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Photo Wall">
+<meta property="og:description" content="Pin your favourite arcade friends on a cozy photo wall.">
+<meta property="og:url" content="https://jaimewongly.github.io/dress-up/photo-wall.html">
+<meta property="og:image" content="https://jaimewongly.github.io/dress-up/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Photo Wall">
+<meta name="twitter:description" content="Pin your favourite arcade friends on a cozy photo wall.">
+<meta name="twitter:image" content="https://jaimewongly.github.io/dress-up/og-image.jpg">
+<meta name="theme-color" content="#fdf3e7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 9a3 3 0 1 1 3 3l-3 2' fill='none' stroke='%237a4e32' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M20 14 L4 27 Q3 30 6 30 H34 Q37 30 36 27 Z' fill='%23f9dfb0' stroke='%237a4e32' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/house-frame.css?v=20261223h">
+<style>
+  /* Photo Wall: the closet's berry title; a little clothespin swings from the plate's corner */
+  .hf { --hf-title: #c0567a; --hf-shadow: #ecd3bf; }
+  .hf-orn { left: -16px; top: -18px; width: 40px; height: 34px; }
+  .hf-orn .peg { transform-box: fill-box; transform-origin: 50% 0; animation: hf-sway 3.6s ease-in-out infinite; }
+</style>
+<link rel="stylesheet" href="css/style.css?v=20261223h">
+<script src="js/house-kit.js?v=20261223h"></script>
+</head>
+<body class="wp-rosette">
+<div id="app">
+  <header class="hf">
+    <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a></div>
+    <h1 class="hf-plate"><span class="hf-name">Photo Wall</span><span class="hf-tag">your favourite friends</span><span class="hf-orn" aria-hidden="true"><svg viewBox="0 0 40 34"><g class="peg" transform="translate(20 17) rotate(-12)"><path d="M-3.5 -13 H3.5 C5 -13 5.5 -12 5.5 -10.5 V10.5 C5.5 12 5 13 3.5 13 H-3.5 C-5 13 -5.5 12 -5.5 10.5 V-10.5 C-5.5 -12 -5 -13 -3.5 -13 Z" fill="#e7b57e" stroke="#7a4e32" stroke-width="2.2" stroke-linejoin="round"/><path d="M0 -11.5 V11.5" stroke="#7a4e32" stroke-width="1.6"/><path d="M-5.5 -1.5 H5.5" stroke="#f9dfb0" stroke-width="2.6"/></g></svg></span></h1>
+    <div class="hf-side hf-r"><button class="hf-btn snd" id="snd" aria-label="Sound"></button></div>
+  </header>
+
+  <main class="closet">
+    <!-- favourite friends: up to five Polaroids on a clothesline (saved under "cozy.favourites", shared with the closet and the games) -->
+    <section class="wall" id="wall" aria-label="Photo wall">
+      <div class="board">
+        <h2 class="board-title">My favourites <span aria-hidden="true">♥</span></h2>
+        <div class="line" id="line"></div>
+        <div class="ask" id="ask" hidden></div>
+      </div>
+      <p class="wall-cap">Your favourites come and visit in their closet outfits: <b>on the arcade hill</b>, <b>in the peekers</b>, and as <b>the regulars</b> in Cookie Box and Sweet Sleuth.</p>
+      <div class="cast">
+        <p class="cast-head" id="castHead"></p>
+        <div class="cast-grid" id="castGrid"></div>
+        <p class="hint" id="wallHint" aria-live="polite"></p>
+      </div>
+      <a class="to-wall" href="./"><span aria-hidden="true">♥</span> Dress them up in the Dress-Up Closet</a>
+    </section>
+  </main>
+</div>
+<script src="js/house-icons.js?v=20261223h"></script>
+<script src="js/cast.js?v=20261223h"></script>
+<script src="js/sound.js?v=20261222revive"></script>
+<script src="js/closet.js?v=20261223h"></script>
+<script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});</script>
+</body>
+</html>
