@@ -70,13 +70,14 @@
       { name: "Music box lid", desc: "A box opening, then a soft 'ta-da, here they are'.", fn: (v) => { v.noise({ f: 900, to: 500, q: 3, dur: 0.25, vol: 0.05 }); [N.G5, N.E5, N.C5, N.D5, N.C5].forEach((f, i) => v.bell({ at: 0.3 + i * 0.2 + (i === 4 ? 0.1 : 0), f, vol: 0.15, parts: INST.musicBox, wet: 0.3, len: i === 4 ? 1.4 : 0.8 })); } },
     ] },
     { id: "win", title: "The win! The customer throws chocolates everywhere", note: "The big one. About 3 seconds each.", opts: [
-      { name: "Music box shop", desc: "A twinkly music-box tune, then a few very gentle plinks. (In the game now. Jaime: the plinks at the end are still a bit grating.)", fn: (v) => {
+      { name: "Music box shop", desc: "A twinkly music-box tune, then a few very gentle plinks. (The old one. Jaime: the plinks at the end are a bit grating.)", fn: (v) => {
         const mel = [N.C5, N.E5, N.G5, N.C6, N.G5, N.A5, N.B5, N.C6, N.E6, N.D6, N.C6], tm = [0, 0.13, 0.26, 0.39, 0.6, 0.73, 0.86, 0.99, 1.2, 1.36, 1.52];
         mel.forEach((f, i) => v.bell({ at: tm[i], f, vol: 0.18, parts: INST.musicBox, wet: 0.3, len: i === mel.length - 1 ? 1.6 : 0.7 }));
         [N.C4, N.G4, N.E4, N.C4].forEach((f, i) => v.tone({ at: i * 0.39, f, type: "triangle", dur: 0.36, vol: 0.12, lp: 1400 }));
         v.tone({ at: 1.52, f: N.C4, type: "triangle", dur: 1.2, vol: 0.12, lp: 1400 });
         for (let i = 0; i < 10; i++) v.bell({ at: 1.8 + i * 0.16 + Math.random() * 0.06, f: 900 + Math.random() * 900, vol: 0.022, parts: INST.musicBox, lp: 2400, wet: 0.45, len: 0.6 });
       } },
+      { name: "Tune only", desc: "The music box tune and its little bass, with nothing after it. (Jaime's pick, in the game now.)", fn: (v) => mbTune(v) },
       { name: "A: Tune only, winding down", desc: "NEW. The same music box tune, then the box winds down: three last notes, slower and softer, like the spring running out. No chimes at all.", fn: (v) => {
         mbTune(v);
         [[N.G5, 1.95], [N.E5, 2.25], [N.C5, 2.65]].forEach(([f, at], i) => v.bell({ at, f, vol: 0.12 - i * 0.03, parts: INST.musicBox, wet: 0.3, lp: 3000, len: i === 2 ? 1.6 : 0.8 }));

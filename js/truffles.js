@@ -35,6 +35,8 @@ window.TRUF = (function () {
     pbcup: (f) =>
       `<path ${S(SH.milk)} d="M8 24 L52 24 L46 50 L14 50 Z"/>` +
       `<path d="M15 28 L18 49 M22 28 L24 49.5 M30 28 V50 M38 28 L36 49.5 M45 28 L42 49" stroke="#9a6236" stroke-width="1.7" stroke-linecap="round"/>` +
+      // the cup's outline again, on top of the wrapper lines, so the lines tuck inside it (Jaime)
+      `<path ${S("none")} d="M8 24 L52 24 L46 50 L14 50 Z"/>` +
       `<ellipse ${S("#e9a24e")} cx="30" cy="23" rx="22" ry="7.5"/>` +
       `<path d="M16 23 C18 19 26 18 31 19 C38 20 42 22 41 24" fill="none" stroke="#c97f2e" stroke-width="1.8" stroke-linecap="round"/>` +
       `<ellipse ${S("#f6d59a", 1.8)} cx="30" cy="19.5" rx="5.5" ry="3.8"/><path d="M30 16.5 V22.5" stroke="#d9a565" stroke-width="1.3" stroke-linecap="round"/>` +
@@ -54,11 +56,11 @@ window.TRUF = (function () {
     },
     // cherry cordial: dark, tall swirl-top kiss mould, a cherry with a stem
     cherry: (f) =>
-      `<path ${S(SH.dark)} d="M30 14 C34 21 46 26 48.5 37 C50.5 46 42 51 30 51 C18 51 9.5 46 11.5 37 C14 26 26 21 30 14 Z"/>` +
-      `<path d="M17 31 C24 34 36 34 43 31 M14 40 C24 44 36 44 46 40" fill="none" stroke="#8a5640" stroke-width="2" stroke-linecap="round"/>` +
-      `<path d="M30 11 C31 6 34 3 39 2" fill="none" stroke="${O}" stroke-width="2.2" stroke-linecap="round"/>` +
-      `<circle ${S("#d9443c", 2.2)} cx="29" cy="13" r="6"/><circle cx="26.8" cy="11.3" r="1.5" fill="#f58b80"/>` +
-      (f ? face(30, 43, true) : ""),
+      `<path ${S(SH.dark)} d="M30 17 C34 24 46 28 48.5 39 C50 46 48.5 51 43 51.5 L17 51.5 C11.5 51 10 46 11.5 39 C14 28 26 24 30 17 Z"/>` +
+      `<path d="M16 33 C24 36 36 36 44 33 M13 42 C24 46 36 46 47 42" fill="none" stroke="#8a5640" stroke-width="2" stroke-linecap="round"/>` +
+      `<g transform="translate(0 3)"><path d="M30 11 C31 6 34 3 39 2" fill="none" stroke="${O}" stroke-width="2.2" stroke-linecap="round"/>` +
+      `<circle ${S("#d9443c", 2.2)} cx="29" cy="13" r="6"/><circle cx="26.8" cy="11.3" r="1.5" fill="#f58b80"/></g>` +
+      (f ? face(30, 44.5, true) : ""),
     // coffee bean: dark, low oval dome, a coffee bean on top
     coffee: (f) =>
       `<path ${S(SH.dark)} d="M8 48 C8 30 18 20 30 20 C42 20 52 30 52 48 Z"/>` +
@@ -115,11 +117,15 @@ window.TRUF = (function () {
     coffee: "Coffee bean", coconut: "Coconut snow", pistachio: "Pistachio", hazelnut: "Hazelnut praline",
     mint: "Mint leaf", orange: "Candied orange" };
   const KINDS = Object.keys(D);
+  // how far to lift each drawing so every chocolate's base rests at the same height (y 47),
+  // just below the middle of its doily, with the frill showing in front
+  const SEAT = { caramel: -2, pbcup: -3, rose: -4, cherry: -4.5, coffee: -1, coconut: -4, pistachio: -3.5, hazelnut: -3.8, mint: -3.5, orange: -4 };
+  const seat = (kind, body) => `<g transform="translate(0 ${SEAT[kind] || 0})">${body}</g>`;
   function svg(kind, o = {}) {
     const k = ++uid, s = o.size || 40;
-    return `<svg viewBox="0 0 60 60" width="${s}" height="${s}" role="img" aria-label="${NAMES[kind]}">${D[kind](!!o.face, k)}</svg>`;
+    return `<svg viewBox="0 0 60 60" width="${s}" height="${s}" role="img" aria-label="${NAMES[kind]}">${seat(kind, D[kind](!!o.face, k))}</svg>`;
   }
   // the drawing alone (no <svg> wrapper), in the 60 x 60 box, for placing inside another drawing
-  const inner = (kind, face) => D[kind](!!face, ++uid);
+  const inner = (kind, face) => seat(kind, D[kind](!!face, ++uid));
   return { svg, inner, KINDS, NAMES };
 })();

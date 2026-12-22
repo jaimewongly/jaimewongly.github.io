@@ -83,8 +83,8 @@ window.Sound = (function () {
       const c = ac(); if (!c || !on || !window.WinFX) return;
       stopWin();
       const N = WinFX.N;
-      // a music-box shop jingle, then a shower of little bell plinks as the chocolates fly
-      // "Music box shop" (Jaime's pick), with the plinks at the end made very gentle: fewer, lower, softer
+      // the music-box shop jingle and its little bass, nothing after it
+      // Jaime's pick: "Tune only", no chimes or plinks at the end
       win = WinFX.play(c, master, (v) => {
         const I = WinFX.INST;
         const mel = [N.C5, N.E5, N.G5, N.C6, N.G5, N.A5, N.B5, N.C6, N.E6, N.D6, N.C6];
@@ -92,7 +92,6 @@ window.Sound = (function () {
         mel.forEach((f, i) => v.bell({ at: tm[i], f, vol: 0.18, parts: I.musicBox, wet: 0.3, len: i === mel.length - 1 ? 1.6 : 0.7 }));
         [N.C4, N.G4, N.E4, N.C4].forEach((f, i) => v.tone({ at: i * 0.39, f, type: "triangle", dur: 0.36, vol: 0.12, lp: 1400 }));
         v.tone({ at: 1.52, f: N.C4, type: "triangle", dur: 1.2, vol: 0.12, lp: 1400 });
-        for (let i = 0; i < 10; i++) v.bell({ at: 1.8 + i * 0.16 + Math.random() * 0.06, f: 900 + Math.random() * 900, vol: 0.022, parts: I.musicBox, lp: 2400, wet: 0.45, len: 0.6 });
       }, 1);
     },
   };

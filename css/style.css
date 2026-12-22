@@ -53,7 +53,8 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .slots { display: flex; gap: 2px; flex: 1; min-width: 0; height: 100%; }
 .slot { position: relative; flex: 1; max-width: 58px; height: 100%; border: 0; background: none; padding: 0; display: grid; place-items: center; }
 .slot .doily { position: absolute; left: 50%; bottom: 6%; width: 94%; height: 46%; transform: translateX(-50%); }
-.slot .tr { position: relative; height: 136%; aspect-ratio: 1; margin-top: -22%; pointer-events: none; }
+/* the chocolate is a little wider than its spot on big screens: the negative side margins keep it centred instead of spilling right */
+.slot .tr { position: relative; height: 136%; aspect-ratio: 1; margin: -22% -10px 0; pointer-events: none; }
 .slot .tr svg { width: 100%; height: 100%; display: block; }
 /* in the row being filled the whole chocolate is the tap target (it pokes above its spot), so tapping it takes it out */
 button.slot { cursor: pointer; }
