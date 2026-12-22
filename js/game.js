@@ -62,6 +62,9 @@
     const arc = (rad) => `M${-rad} 0A${rad} ${rad} 0 0 1 ${rad} 0`;
     const P = (rad, a) => `${(rad * Math.cos(a)).toFixed(1)} ${(rad * Math.sin(a)).toFixed(1)}`;
 
+    // the tent floor under the carousel (sand, so nothing below the arch is plain white)
+    el("path", { d: `M${vb.x - 4} ${(G * 0.32).toFixed(1)}H${(vb.x + vb.w + 4).toFixed(1)}V${(vb.y + vb.h + 8).toFixed(1)}H${vb.x - 4}Z`, fill: "#f1dcbd" }, svg);
+    el("path", { d: `M${vb.x - 4} ${(G * 0.32).toFixed(1)}H${(vb.x + vb.w + 4).toFixed(1)}`, stroke: O, "stroke-width": 1.6, opacity: .25 }, svg);
     // bands
     const gBands = el("g", { class: "bands" }, svg);
     const bandEls = [];
@@ -156,8 +159,10 @@
           const f = live.f[p.r]; t = wrap(p.c + f, C); op = fade(t, C);
           bob = reduced() ? 0 : -G * 0.1 * Math.sin(live.ph * 2 * Math.PI + p.c * 1.7 + p.r);
         }
-        const a = ang(t), rad = radOf(u);
-        h.g.setAttribute("transform", `translate(${(rad * Math.cos(a)).toFixed(2)} ${(rad * Math.sin(a) + bob).toFixed(2)})`);
+        // each horse leans with the arch (its pole points at the centre), so only the one at the top stands straight;
+        // the bob runs up and down its own pole
+        const a = ang(t), rad = radOf(u), tilt = (a - 1.5 * Math.PI) * 180 / Math.PI;
+        h.g.setAttribute("transform", `translate(${(rad * Math.cos(a)).toFixed(2)} ${(rad * Math.sin(a)).toFixed(2)}) rotate(${tilt.toFixed(2)}) translate(0 ${bob.toFixed(2)})`);
         h.g.style.opacity = op < 1 ? Math.max(0, op).toFixed(2) : "";
       });
     }

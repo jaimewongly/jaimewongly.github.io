@@ -74,7 +74,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- board ---------- */
 .board-wrap { flex: 1; min-height: 0; display: flex; padding: 4px 0 4px; }
-.board { margin: auto; position: relative; background: var(--ground); border: 3px solid var(--outline); border-radius: 22px;
+.board { margin: auto; position: relative; overflow: hidden;
+  /* inside the big top: the same soft tent stripes, a shade warmer than the page */
+  background: repeating-linear-gradient(90deg, #fdf3e6 0 26px, #f9e7d2 26px 52px); border: 3px solid var(--outline); border-radius: 22px;
   box-shadow: 0 5px 0 #e0cbb0; padding: 4px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .board svg { display: block; width: 300px; height: 300px; cursor: grab; overflow: visible; }
 .board svg:active { cursor: grabbing; }
