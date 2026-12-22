@@ -217,15 +217,19 @@
   // the flower from Hazel's sun hat, Baba's ball cap, Hamster Tubes' sprout, a leaf, or a fruit from Capy's
   // set (Capy keeps all of his). The shared pieces (window.HEADS) are drawn for the house kit's head (top y 52, centre x 100);
   // T moves them onto a friend whose game places the head differently, and ear is where the flower tucks in [x, y, turn].
+  // (batch 14) two-tone ball caps, no stripes: a crown colour and a brim colour, drawn from the navy cap
+  if (window.HEADS && HEADS["cap-navy"]) for (const [k, c1, c2] of [["cap-cream-red", "#fff4dc", "#e5534b"], ["cap-red-cream", "#e5534b", "#fff4dc"],
+    ["cap-sky-navy", "#9fcbf0", "#56709f"], ["cap-mint-cream", "#8fd3bd", "#fff4dc"], ["cap-butter-tomato", "#f7d36e", "#ee6b5f"], ["cap-sage-brown", "#a3b98a", "#8a5f40"]])
+    HEADS[k] = HEADS["cap-navy"].split("#56709f").join(c1).split("#3f5682").join(c2);
   const SHARED = [["party", "Party hat"], ["party-mint", "Party hat, mint"], ["flower", "Flower"],
-    ["cap-navy", "Ball cap, navy"], ["cap-red", "Ball cap, red"], ["cap-sky", "Ball cap, sky"], ["cap-mint", "Ball cap, mint"], ["cap-butter", "Ball cap, butter"], ["sprout", "Sprout"], ["leaf", "Leaf"], ["leaf2", "Little leaf"], ["leafhat", "Leaf hat"], ["lily", "Round leaf"],
+    ["cap-navy", "Ball cap, navy"], ["cap-red", "Ball cap, red"], ["cap-sky", "Ball cap, sky"], ["cap-mint", "Ball cap, mint"], ["cap-butter", "Ball cap, butter"], ["cap-cream-red", "Ball cap, cream and red"], ["cap-red-cream", "Ball cap, red and cream"], ["cap-sky-navy", "Ball cap, sky and navy"], ["cap-mint-cream", "Ball cap, mint and cream"], ["cap-butter-tomato", "Ball cap, butter and tomato"], ["cap-sage-brown", "Ball cap, sage and brown"], ["sprout", "Sprout"], ["leaf", "Leaf"], ["leaf2", "Little leaf"], ["leafhat", "Leaf hat"], ["lily", "Round leaf"],
     ["bird-yellow", "Songbird, yellow"], ["bird-blue", "Songbird, blue"],
     // every fruit but the yuzu, which stays Capy's alone (Jaime, batch 5)
     ["peach", "Peach"], ["lime", "Lime"], ["strawberry", "Strawberry"], ["pineapple", "Pineapple"], ["orange", "Orange"], ["banana", "Banana"]];
   // the chef's hat in its variants (Pepper and Skunky)
   const CHEF_OPTS = [["pink", "Chef's hat, pink flowers"], ["blue", "Chef's hat, blue flowers"], ["band", "Chef's hat, flower band"], ["ribbon", "Chef's hat, ribbon"]];
   const HEAD = {
-    tumble: { ear: [148, 60, 20] }, capy: { ear: [144, 66, 20] }, baba: { own: "Conductor's cap", ear: [150, 64, 20], skip: ["cap-navy", "cap-red", "cap-sky", "cap-mint", "cap-butter"] },
+    tumble: { ear: [148, 60, 20] }, capy: { ear: [144, 66, 20] }, baba: { own: "Conductor's cap", ear: [150, 64, 20], skip: ["cap-navy", "cap-red", "cap-sky", "cap-mint", "cap-butter", "cap-cream-red", "cap-red-cream", "cap-sky-navy", "cap-mint-cream", "cap-butter-tomato", "cap-sage-brown"] },
     daisy: { ear: [128, 60, 10] }, pepper: { own: "Chef's hat", ear: [148, 60, 20] }, mochi: { ear: [148, 60, 20] },
     jingles: { own: "Jester hat", ear: [150, 64, 20] }, pip: { own: "Ball", T: "translate(0,-6)", ear: [148, 64, 20] },
     leelee: { ear: [150, 64, 20] }, mabel: { own: "Postal cap", ear: [148, 66, 20] }, snowball: { ear: [150, 64, 20] },
@@ -233,7 +237,7 @@
     skunky: { T: "translate(0,-6)", ear: [151, 80, 20] },
     luigi: { ear: [148, 60, 20] }, cheese: { ear: [146, 68, 20] }, // Rosie: things sit on her lid around the knob (Jaime, batch 12); the bird and sprout perch on the knob, the leaves a bit right
     // (batch 13) the fruits and the flower sit right over her lid's knob; the ball cap and the bigger leaves don't suit her
-    rosie: { T: "translate(0,14)", ear: [100, 44, 0], skip: ["cap-navy", "cap-red", "cap-sky", "cap-mint", "cap-butter", "leaf", "leafhat", "lily"],
+    rosie: { T: "translate(0,14)", ear: [100, 44, 0], skip: ["cap-navy", "cap-red", "cap-sky", "cap-mint", "cap-butter", "cap-cream-red", "cap-red-cream", "cap-sky-navy", "cap-mint-cream", "cap-butter-tomato", "cap-sage-brown", "leaf", "leafhat", "lily"],
       at: { leaf2: "translate(14,-6)", "bird-yellow": "translate(0,-22)", "bird-blue": "translate(0,-22)", sprout: "translate(0,-22)",
         peach: "translate(-10,-5)", lime: "translate(-10,-5)", strawberry: "translate(-10,-5)", pineapple: "translate(-10,-5)", orange: "translate(-10,-5)", banana: "translate(-6,-5)" } },
   };
@@ -257,9 +261,19 @@
   // ---------------- one thing per slot (Jaime, batch 8): Head, Glasses, Neck and In paw each hold one piece ----------------
   // Neck: every friend's own neck piece (in its colours), then the shared ones: Baba's knotted neckerchief, Daisy's gingham
   // one, Mochi's bow tie and a classic long tie. Picking one takes the other off, so two neck pieces never stack.
+  // (batch 14) Daisy's triangle neckerchief in little flowers (@n1@ ground, @n2@ petals) and dots
+  if (window.NECKS && NECKS.gingham) {
+    const tri = NECKS.gingham.replace(/<pattern id="ging"[\s\S]*?<\/pattern>/, "@PAT@");
+    NECKS.flowerchief = tri.replace("@PAT@", `<pattern id="ging" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="@n1@"/>` + [[4, 4], [12, 12]].map(([x, y]) =>
+      [0, 72, 144, 216, 288].map((a) => `<circle cx="${(x + Math.sin(a * Math.PI / 180) * 2).toFixed(2)}" cy="${(y - Math.cos(a * Math.PI / 180) * 2).toFixed(2)}" r="1.5" fill="@n2@"/>`).join("") + `<circle cx="${x}" cy="${y}" r="1.1" fill="#ffd166"/>`).join("") + `</pattern>`);
+    NECKS.dotchief = tri.replace("@PAT@", `<pattern id="ging" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="@n1@"/><circle cx="3" cy="3" r="2.1" fill="@n2@"/><circle cx="9" cy="9" r="2.1" fill="@n2@"/></pattern>`);
+  }
   const NECK_SHARED = [
     ["knot-red", "Knotted neckerchief, red", "knot", { n1: "#e5534b", n2: "#d8433b" }], ["knot-sky", "Knotted neckerchief, sky", "knot", { n1: "#7fa7d6", n2: "#5b7fb4" }],
     ["ging-red", "Gingham neckerchief, red", "gingham", { n1: "#e8504f" }], ["ging-sky", "Gingham neckerchief, sky", "gingham", { n1: "#6fa8de" }],
+    ["ging-butter", "Gingham neckerchief, butter", "gingham", { n1: "#ebb54a" }], ["ging-mint", "Gingham neckerchief, mint", "gingham", { n1: "#5fb487" }],
+    ["flower-red", "Flower neckerchief, red", "flowerchief", { n1: "#fff4dc", n2: "#e5534b" }], ["flower-sky", "Flower neckerchief, sky", "flowerchief", { n1: "#9fcbf0", n2: "#fffaf2" }],
+    ["flower-butter", "Flower neckerchief, butter", "flowerchief", { n1: "#f7d36e", n2: "#ff9f8a" }], ["dots-red", "Dotted neckerchief, red", "dotchief", { n1: "#e5534b", n2: "#fffaf2" }],
     ["bow-coral", "Bow tie, coral", "bowtie", { n1: "#ff8466" }], ["bow-sky", "Bow tie, sky", "bowtie", { n1: "#7fb6e8" }],
     // Leelee's bow, for everyone (batch 10)
     ["ribbon-butter", "Bow, butter", "bow", { n1: "#f5bf4f" }], ["ribbon-coral", "Bow, coral", "bow", { n1: "#ff8466" }], ["ribbon-sky", "Bow, sky", "bow", { n1: "#7fb6e8" }],
@@ -351,17 +365,25 @@
     // a striped tee (@t1@ with @t2@ stripes) under the overalls (@n1@, @n2@)
     OUT["tee-overalls"] = `<defs><pattern id="TS" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="@t1@"/><rect width="9" height="4" fill="@t2@"/></pattern></defs>` +
       sleeves("url(#TS)") + inBody(`<rect x="40" y="150" width="120" height="56" fill="url(#TS)"/>`, "tb") + SEAM + (OUT.overalls || "");
-    // (batch 14) the sundress is sleeveless, so the arms hang in front of it: the arm shape comes out of the dress, and
-    // the arm's inner edge is outlined where it crosses the dress (the same fix as the vest)
-    const EDGE = `<defs><clipPath id="sde"><path d="M0,175 H200 V240 H0 Z"/></clipPath></defs><g clip-path="url(#sde)">${SEAM}</g>`;
-    if (OUT.sundress && !OUT.sundress.includes('id="sdam"')) OUT.sundress = offArms(OUT.sundress, "sda") + EDGE;
+    // (batch 14) the sundress is sleeveless: its sides follow the arms' inner edges (so its own outline is the arm line),
+    // and the arm shape comes out of it, so the arms always hang in front
+    if (OUT.sundress && !OUT.sundress.includes('id="sdam"')) OUT.sundress = offArms(OUT.sundress, "sda");
     if (OUT["sundress-skirt"] && !OUT["sundress-skirt"].includes('id="skam"')) OUT["sundress-skirt"] = offArms(OUT["sundress-skirt"], "ska");
-    OUT.vest = sleeves("#fff4dc") + offArms(inBody(`<rect x="40" y="150" width="120" height="90" fill="#fff4dc"/>` +
-      `<path d="M40,206 H160 V240 H40 Z" fill="#56709f"/><path d="M100,212 V232" stroke="${O}" stroke-width="3"/><path d="M40,206 H160" stroke="${O}" stroke-width="3.4"/>` +
-      `<path d="M40,150 H90 L96,204 H40 Z M160,150 H110 L104,204 H160 Z" fill="#7fa7d6" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>` +
-      `<circle cx="86" cy="186" r="2.6" fill="#ffd166" stroke="${O}" stroke-width="1.6"/><circle cx="114" cy="186" r="2.6" fill="#ffd166" stroke="${O}" stroke-width="1.6"/>`, "vb"), "vb") + SEAM;
+    // (batch 14) denim: the same dress with classic yellow stitching under the neckline and above the hem trim
+    const STITCH = (d) => `<path d="${d}" fill="none" stroke="#f7d46a" stroke-width="1.8" stroke-dasharray="4 4"/>`;
+    OUT["sundress-denim"] = (OUT.sundress || "") + STITCH("M71,185 H129");
+    OUT["sundress-denim-skirt"] = (OUT["sundress-skirt"] || "") + STITCH("M60,206.5 C80,211.5 120,211.5 140,206.5");
+    // (batch 14) the vest: one piece with a V neck that closes at a point, two buttons below it on the opening line; the
+    // shorts end above the feet like the overalls' legs. @v1@ is the vest, @v2@ the shorts.
+    const LEGS = "M40,206 H160 L150,226 C142,218 108,218 100,230 C92,218 58,218 50,226 Z";
+    OUT.vest = sleeves("#fff4dc") + offArms(inBody(`<rect x="40" y="150" width="120" height="60" fill="#fff4dc"/>` +
+      `<path d="${LEGS}" fill="@v2@"/><path d="M150,226 C142,218 108,218 100,230 C92,218 58,218 50,226" fill="none" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>` +
+      `<path d="M100,213 V229" stroke="${O}" stroke-width="3" stroke-linecap="round"/>` +
+      `<path d="M40,150 H74 L100,191 L126,150 H160 V207 H40 Z" fill="@v1@" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>` +
+      `<path d="M100,191 V206" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/><path d="M48,206 H152" stroke="${O}" stroke-width="3.4"/>` +
+      `<circle cx="100" cy="196.5" r="2.5" fill="#ffd166" stroke="${O}" stroke-width="1.6"/><circle cx="100" cy="202.5" r="2.5" fill="#ffd166" stroke="${O}" stroke-width="1.6"/>`, "vb"), "vb") + SEAM;
     OUT["collar-dress"] = sleeves("@n1@") + inBody(`<path d="M40,150 H160 V214 C130,221 70,221 40,214 Z" fill="@n1@"/><path d="M40,214 C70,221 130,221 160,214" fill="none" stroke="${O}" stroke-width="3.6"/>` +
-      `<circle cx="100" cy="186" r="5" fill="#fffaf2" stroke="${O}" stroke-width="2.6"/><circle cx="100" cy="201" r="5" fill="#fffaf2" stroke="${O}" stroke-width="2.6"/>`, "cd") + SEAM +
+      `<circle cx="100" cy="184" r="3.8" fill="#fffaf2" stroke="${O}" stroke-width="2.2"/><circle cx="100" cy="194" r="3.8" fill="#fffaf2" stroke="${O}" stroke-width="2.2"/>`, "cd") + SEAM +
       `<path d="M100,164 C100,172 93,177 86,177 C78,177 73,172 72,164 Z M100,164 C100,172 107,177 114,177 C122,177 127,172 128,164 Z" fill="#fffaf2" stroke="${O}" stroke-width="3.2" stroke-linejoin="round"/>`;
   }
   const OUTFIT_SHARED = [
@@ -376,13 +398,32 @@
     ["sd-gingham", "Sundress, sky gingham", "sundress", { n2: "#fff4dc" }, pat("gingham", "psg", "#6fa8de")],
     ["sd-flowers", "Sundress, little flowers", "sundress", { n2: "#9fdcc6" }, pat("flowers", "psf", "#fff4dc", "#ff9f8a")],
     ["sd-stripes", "Sundress, peach stripes", "sundress", { n2: "#ff9f8a" }, pat("stripes", "pss", "#fff4dc", "#ffb59a")],
+    // (batch 14) more sundresses
+    ["sd-navydots", "Sundress, navy dots", "sundress", { n2: "#fff4dc" }, pat("dots", "psn", "#56709f", "#fffaf2")],
+    ["sd-mintging", "Sundress, mint gingham", "sundress", { n2: "#fff4dc" }, pat("gingham", "psm", "#5fb487")],
+    ["sd-lemonging", "Sundress, lemon gingham", "sundress", { n2: "#fff4dc" }, pat("gingham", "psl", "#f2c94c")],
+    ["sd-redflowers", "Sundress, red flowers", "sundress", { n2: "#9fdcc6" }, pat("flowers", "psr", "#fff4dc", "#e5534b")],
+    ["sd-tomato", "Sundress, tomato", "sundress", { n1: "#ee6b5f", n2: "#fff4dc" }], ["sd-sage", "Sundress, sage", "sundress", { n1: "#a3b98a", n2: "#fff4dc" }],
+    ["sd-denim", "Sundress, denim", "sundress-denim", { n1: "#6f9fd8", n2: "#fff4dc" }],
+    ["sd-butterstripes", "Sundress, butter stripes", "sundress", { n2: "#f2c94c" }, pat("stripes", "psb", "#fff4dc", "#f7d36e")],
+    ["sd-skydots", "Sundress, sky dots", "sundress", { n2: "#fff4dc" }, pat("dots", "psk", "#9fcbf0", "#fffaf2")],
+    ["sd-cherryflowers", "Sundress, cherry flowers", "sundress", { n2: "#ff9f8a" }, pat("flowers", "psc", "#e5534b", "#fffaf2")],
+    ["ov-brown", "Overalls, corduroy brown", "overalls", { n1: "#a0714f", n2: "#8a5f40" }], ["ov-cream", "Overalls, cream", "overalls", { n1: "#f3e3c3", n2: "#e2cda5" }],
     // (batch 14) the striped tee in four colours, all under denim overalls, plus blue stripes under mustard
     ["tee-red", "Overalls over a red-striped tee", "tee-overalls", { t1: "#fff4dc", t2: "#e5534b", n1: "#6f9fd8", n2: "#5b88c2" }],
     ["tee-yellow", "Overalls over a yellow-striped tee", "tee-overalls", { t1: "#fff4dc", t2: "#f2c94c", n1: "#6f9fd8", n2: "#5b88c2" }],
     ["tee-blue", "Overalls over a blue-striped tee", "tee-overalls", { t1: "#fff4dc", t2: "#56709f", n1: "#6f9fd8", n2: "#5b88c2" }],
     ["tee-green", "Overalls over a green-striped tee", "tee-overalls", { t1: "#fff4dc", t2: "#5fb487", n1: "#6f9fd8", n2: "#5b88c2" }],
     ["tee-blue-mustard", "Mustard overalls over a blue-striped tee", "tee-overalls", { t1: "#fff4dc", t2: "#56709f", n1: "#ebb54a", n2: "#d29a35" }],
-    ["vest", "Vest and shorts", "vest", {}],
+    ["tee-red-navy", "Navy overalls over a red-striped tee", "tee-overalls", { t1: "#fff4dc", t2: "#e5534b", n1: "#56709f", n2: "#46608c" }],
+    ["tee-yellow-sage", "Sage overalls over a yellow-striped tee", "tee-overalls", { t1: "#fff4dc", t2: "#f2c94c", n1: "#a9c99a", n2: "#8fb37f" }],
+    ["tee-green-mustard", "Mustard overalls over a green-striped tee", "tee-overalls", { t1: "#fff4dc", t2: "#5fb487", n1: "#ebb54a", n2: "#d29a35" }],
+    ["tee-blue-tomato", "Tomato overalls over a blue-striped tee", "tee-overalls", { t1: "#fff4dc", t2: "#56709f", n1: "#ee8079", n2: "#d9655e" }],
+    ["tee-red-mustard", "Mustard overalls over a red-striped tee", "tee-overalls", { t1: "#fff4dc", t2: "#e5534b", n1: "#ebb54a", n2: "#d29a35" }],
+    ["vest", "Vest and shorts", "vest", { v1: "#7fa7d6", v2: "#56709f" }],
+    ...[["red, navy shorts", "#e5534b", "#56709f"], ["mustard, brown shorts", "#ebb54a", "#8a5f40"], ["sage, brown shorts", "#a3b98a", "#8a5f40"],
+      ["navy, denim shorts", "#56709f", "#6f9fd8"], ["tomato, denim shorts", "#ee8079", "#6f9fd8"], ["green, cream shorts", "#5fb487", "#e2cda5"]]
+      .map(([n, v1, v2]) => ["vest-" + n.split(",")[0], "Vest, " + n, "vest", { v1, v2 }]),
     ...[["sky", "#7fb0e6"], ["cherry", "#e5534b"], ["mint", "#8fd0a8"], ["butter", "#f2c94c"], ["navy", "#56709f"], ["coral", "#f28a6b"], ["sage", "#a3b98a"], ["rose", "#f29bb0"]]
       .map(([n, c]) => ["cd-" + n, "Round-collar dress, " + n, "collar-dress", { n1: c }]),
   ].map(([id, label, key, nc, P]) => [id, label, key, P ? Object.assign({}, nc, { n1: P.n1 }) : nc, P && P.defs]);
@@ -517,12 +558,13 @@
       if (o.f && p.marker) frags[p.marker] = o.f;
       if (o.head && p.marker) direct[p.marker] = sharedHead(f, o.head);
       if (o.neck && p.marker) direct[p.marker] = sharedNeck(f, o);
-      if (o.outfit && p.marker) { direct[p.marker] = sharedOutfit(o); if (o.outfit === "sundress") skirt = sharedOutfit({ outfit: "sundress-skirt", nc: o.nc }); }
+      if (o.outfit && p.marker) { direct[p.marker] = sharedOutfit(o); if (/^sundress/.test(o.outfit)) skirt = sharedOutfit({ outfit: o.outfit + "-skirt", nc: o.nc }); }
       if (o.face && p.marker) direct[p.marker] = f.hatT ? `<g transform="${f.hatT}">${glasses(f, o.face)}</g>` : glasses(f, o.face);
       if (o.c) for (const [t, col] of Object.entries(o.c)) s = s.split(`@${t}@`).join(col);
       if (o.held && f.paw && window.HELD) held = `<g transform="translate(${f.paw[0]} ${f.paw[1]})">${HELD[o.held]}</g>`;
       if (o.defs) s = s.replace(/^(\s*<svg[^>]*>)/, `$1<defs>${o.defs}</defs>`);
     }
+    if (skirt) s = s.replace("@NECK@", "@SKIRT@@NECK@");
     for (const [m, key] of Object.entries(frags)) {
       let frag = (C.frags && C.frags[m] && C.frags[m][key]) || "";
       // colour tokens can sit inside a part too (Leelee's chopstick tips match her bow)
@@ -540,7 +582,11 @@
     for (const [m, g] of Object.entries(direct)) s = s.split(`@${m}@`).join(g);
     // under an outfit the belly circle goes (Jaime, batch 12: it showed through below Lion's overalls, and read oddly on the cat and bunny)
     if (direct.OUTFIT) s = s.replace(/<ellipse cx="100" cy="(?:204|199|198)" rx="\d+" ry="\d+" fill="#[0-9a-f]{6}"\/>/g, "");
-    if (skirt) { const T = bodyT(C.svg); s = s.replace(/<\/svg>\s*$/, (T ? `<g transform="${T}">${skirt}</g>` : skirt) + "</svg>"); }
+    // the skirt layer goes just before the neck piece (same drawing frame as the outfit), so a neckerchief's point hangs
+    // over the dress instead of being covered by it (Jaime, batch 14); drawn last only if a friend has no neck slot
+    if (skirt && s.includes("@SKIRT@")) s = s.replace("@SKIRT@", skirt);
+    else if (skirt) { const T = bodyT(C.svg); s = s.replace(/<\/svg>\s*$/, (T ? `<g transform="${T}">${skirt}</g>` : skirt) + "</svg>"); }
+    s = s.replace("@SKIRT@", "");
     if (held) s = s.replace(/<\/svg>\s*$/, held + "</svg>");
     // the outer <svg> tag only: our own viewBox, class and size (some games put a class or size there already)
     s = s.replace(/^\s*<svg[^>]*>/, (tag) => tag.replace(/\s(class|width|height|aria-hidden|viewBox)="[^"]*"/g, "")

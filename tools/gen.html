@@ -411,19 +411,22 @@ async function heads() {
     let hem = "", x = 145; while (x > 56) { hem += ` Q${x - 5.5},227 ${x - 11},221`; x -= 11; }
     // (Jaime, batch 12) the bodice follows the body down to the waist, the full width of the chest, so it reads as a
     // dress and not an apron; only the skirt flares out past the body, ending above the paws
-    const DRESS = `M62,176 H138 C139,186 140,196 141,204 L145,221${hem} L59,204 C60,196 61,186 62,176 Z`;
+    const DRESS = `M68,180 H132 L140,190 C140.4,196 140.7,200 141,204 L145,221${hem} L59,204 C59.3,200 59.6,196 60,190 Z`;
     const AREA = `${BODY} M54,200 H146 V236 H54 Z`;
-    OUTFITS.sundress = `<defs><clipPath id="sdb"><path d="${AREA}"/></clipPath><clipPath id="sdd"><path d="${DRESS}"/></clipPath></defs><g clip-path="url(#sdb)">` +
-      `<path d="M80,178 L86,159 M120,178 L114,159" stroke="${O}" stroke-width="8" stroke-linecap="round"/><path d="M80,178 L86,159 M120,178 L114,159" stroke="@n1@" stroke-width="3.6" stroke-linecap="round"/>` +
+    // (batch 14) no dress outline where it runs along the body's own edge (the body's outline already marks it): the two
+    // together made a thick dark diamond in the crease between the arm and the dress
+    const NOCREASE = `<mask id="sdx" maskUnits="userSpaceOnUse" x="-10" y="-10" width="220" height="280"><rect x="-10" y="-10" width="220" height="280" fill="#fff"/><path d="${BODY}" fill="none" stroke="#000" stroke-width="5"/></mask>`;
+    OUTFITS.sundress = `<defs>${NOCREASE}<clipPath id="sdb"><path d="${AREA}"/></clipPath><clipPath id="sdd"><path d="${DRESS}"/></clipPath></defs><g clip-path="url(#sdb)">` +
+      `<path d="M80,182 L86,159 M120,182 L114,159" stroke="${O}" stroke-width="8" stroke-linecap="round"/><path d="M80,182 L86,159 M120,182 L114,159" stroke="@n1@" stroke-width="3.6" stroke-linecap="round"/>` +
       `<path d="${DRESS}" fill="@n1@"/><path d="M40,211 C70,217 130,217 160,211 V240 H40 Z" fill="@n2@" clip-path="url(#sdd)"/>` +
       `<path d="M40,211 C70,217 130,217 160,211" fill="none" stroke="${O}" stroke-width="3" clip-path="url(#sdd)"/>` +
-      `<path d="${DRESS}" fill="none" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/></g>`;
+      `<path d="${DRESS}" fill="none" stroke="${O}" stroke-width="3.4" stroke-linejoin="round" mask="url(#sdx)"/></g>`;
     // the skirt, drawn over the legs and feet (the house kit clips the body slot at the waist), from the waist seam down
     const SK = "M57,194 H143 V240 H57 Z";
-    OUTFITS["sundress-skirt"] = `<defs><clipPath id="sks"><path d="${SK}"/></clipPath><clipPath id="skd"><path d="${DRESS}"/></clipPath></defs><g clip-path="url(#sks)">` +
+    OUTFITS["sundress-skirt"] = `<defs>${NOCREASE}<clipPath id="sks"><path d="${SK}"/></clipPath><clipPath id="skd"><path d="${DRESS}"/></clipPath></defs><g clip-path="url(#sks)">` +
       `<path d="${DRESS}" fill="@n1@"/><path d="M40,211 C70,217 130,217 160,211 V240 H40 Z" fill="@n2@" clip-path="url(#skd)"/>` +
       `<path d="M40,211 C70,217 130,217 160,211" fill="none" stroke="${O}" stroke-width="3" clip-path="url(#skd)"/>` +
-      `<path d="${DRESS}" fill="none" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/></g>`;
+      `<path d="${DRESS}" fill="none" stroke="${O}" stroke-width="3.4" stroke-linejoin="round" mask="url(#sdx)"/></g>`;
   }
   OUT.outfits = OUTFITS;
   // each friend's ears and head outline (as drawn), so the leaf hat can let the ears through
