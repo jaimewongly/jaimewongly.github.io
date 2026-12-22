@@ -1,4 +1,4 @@
-/* Plain Crossword (working name): the game. Layout and engine are Teacup Cryptics', adapted for straight clues.
+/* Word Nook (working name): the game. Layout and engine are Teacup Cryptics', adapted for straight clues.
    Puzzles come from js/puzzles.js (built and checked by tools/check.py). */
 (function () {
   "use strict";
@@ -609,7 +609,7 @@
     let w, h;
     if (vw >= 900) {
       w = Math.min(560, vw - 400 - 24 - 48);
-      h = vh - head - 52 - 44 - 22 - 70 - (document.body.classList.contains("has-kb") ? 175 : 0);
+      h = vh - head - 52 - 44 - 22 - 70 - (document.body.classList.contains("has-kb") ? 175 : 72); // 72: room for the bookshelf
     } else {
       w = Math.min(vw - 32, 640);
       const kb = document.body.classList.contains("has-kb") ? (vw <= 420 ? 160 : 175) : 0;
@@ -624,6 +624,10 @@
   /* ---------------- start ---------------- */
   $("helloHost").innerHTML = window.ART.host("idle");
   $("plateOrn").innerHTML = window.ART.ornament();
+  // the bookshelf along the bottom, redrawn to fit when the window changes width
+  const bgEl = document.querySelector(".bg"); let shelfW = 0, shelfT = 0;
+  const drawShelf = () => { const w = Math.ceil(window.innerWidth); if (w === shelfW) return; shelfW = w; bgEl.innerHTML = window.ART.shelf(w); };
+  drawShelf(); window.addEventListener("resize", () => { clearTimeout(shelfT); shelfT = setTimeout(drawShelf, 120); });
   $("gameName").textContent = window.ART.NAME; $("gameTag").textContent = window.ART.TAG;
   window.fillIcons();
   $("setBtn").addEventListener("click", () => openSheet("setBack"));

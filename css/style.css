@@ -1,19 +1,22 @@
-/* Plain Crossword (working name): PLACEHOLDER look. Flat cream panels, #7a4e32 outlines, soft pastel fills.
-   Every colour is a variable here so the chosen theme drops in later. Layout is Teacup Cryptics'. */
+/* Word Nook (working name): the bookshop-nook look. Teal and mustard on paper cream, #7a4e32 outlines,
+   a shelf of books along the bottom (drawn by ART.shelf in js/art.js). Layout is Teacup Cryptics'. */
 :root {
-  --bg: #f8f3e8;
-  --paper: #fffaf3;
+  --bg: #f6ecda;
+  --paper: #fffaf0;
   --ink: #5b3a26;
   --ink-soft: #8a6650;
   --ol: #7a4e32;
-  --accent: #a9cfb0;
-  --accent-deep: #6fae7c;
-  --peach: #ffe1b8;
-  --peach-soft: #fff1dc;
-  --mint: #c6e8c8;
-  --mint-deep: #8fcf97;
-  --butter: #fff0b8;
-  --block: #7a4e32;
+  --accent: #9fd0c8;
+  --accent-deep: #3f7f7b;
+  --peach: #f8dd93;
+  --peach-soft: #fbf1da;
+  --mint: #cfe6dc;
+  --mint-deep: #5fa59b;
+  --butter: #fbe3a0;
+  --block: #3f6f6c;
+  --mustard: #f2c66d;
+  --coral-soft: #f6c9ae;
+  --shelf-h: 86px;
   --wrong: #e46a6a;
   --cell: 38px;
   --font: "Nunito", system-ui, sans-serif;
@@ -35,15 +38,12 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
 button:disabled { cursor: default; }
 :focus-visible { outline: 3px solid var(--accent-deep); outline-offset: 2px; }
 
-/* placeholder background: flat cream with a soft grid of squares (a nod to the crossword) */
+/* background: plain paper cream, with the bookshelf along the bottom */
 .bg {
-  position: fixed; inset: 0; z-index: -1;
+  position: fixed; inset: 0; z-index: -1; overflow: hidden;
   background-color: var(--bg);
-  background-image:
-    linear-gradient(rgba(122, 78, 50, 0.06) 2px, transparent 2px),
-    linear-gradient(90deg, rgba(122, 78, 50, 0.06) 2px, transparent 2px);
-  background-size: 44px 44px;
 }
+.bg .shelf { position: absolute; left: 0; bottom: 0; display: block; }
 
 /* ---------- house header: the shared house title plate (css/house-frame.css) ---------- */
 .top {
@@ -51,7 +51,7 @@ button:disabled { cursor: default; }
   background: var(--bg); padding-top: env(safe-area-inset-top);
 }
 .top .hf {
-  --hf-title: #4f8a5c; --hf-tag: var(--ink-soft); --hf-icon: var(--ink); --hf-shadow: #ecd3bd;
+  --hf-title: #3f7f7b; --hf-tag: var(--ink-soft); --hf-icon: var(--ink); --hf-shadow: #e2cfae;
   padding-bottom: 10px;
 }
 .top .hf { padding-top: 22px; }
@@ -59,7 +59,7 @@ button:disabled { cursor: default; }
 .top .hf-orn { width: 40px; height: 40px; left: -24px; top: -24px; }
 .top .hf-btn svg { width: 22px; height: 22px; }
 .top .hf-btn .ico { width: 24px; height: 24px; }
-/* the ornament: a little pencil that taps */
+/* the ornament: a little open book that tilts */
 .hf-orn svg { animation: hf-tilt 3.2s ease-in-out infinite; transform-origin: 70% 80%; }
 
 /* drawn house icons (js/icons.js): never emoji */
@@ -88,7 +88,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 12px; }
 .screen[hidden] { display: none !important; }
 
 /* ---------- picker ---------- */
-#picker { padding: 16px 0 40px; max-width: 720px; margin: 0 auto; }
+#picker { padding: 16px 0 calc(var(--shelf-h) + 24px); max-width: 720px; margin: 0 auto; }
 .hello {
   display: flex; align-items: center; gap: 14px;
   background: var(--paper); border: 2.5px solid var(--ol); border-radius: 22px;
@@ -114,7 +114,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 12px; }
 .pz-level { display: inline-block; font-size: 12px; font-weight: 800; border-radius: 99px; padding: 2px 9px; border: 2px solid var(--ol); margin-right: 6px; }
 .lv-gentle { background: var(--mint); }
 .lv-medium { background: var(--butter); }
-.lv-mediumplus { background: var(--peach); }
+.lv-mediumplus { background: var(--coral-soft); }
 .pz-bar { height: 9px; border-radius: 9px; border: 2px solid var(--ol); background: #fff; overflow: hidden; margin-top: auto; }
 .pz-bar i { display: block; height: 100%; background: var(--accent); }
 .pz-state { position: absolute; top: 10px; right: 12px; font-size: 13px; font-weight: 800; }
@@ -172,9 +172,9 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 12px; }
 }
 .cell .l { transform: translateY(calc(var(--cell) * 0.05)); }
 .cell.in-word { background: var(--peach); }
-.cell.solved-word { background: #eaf6ea; }
-.cell.in-word.solved-word { background: #d6efd7; }
-/* the cursor: pink fill plus a thick brown ring, so it stays easy to spot on green (solved) or filled squares */
+.cell.solved-word { background: #e3f1ec; }
+.cell.in-word.solved-word { background: #d2e9e1; }
+/* the cursor: soft teal fill plus a thick brown ring, so it stays easy to spot on green (solved) or filled squares */
 .cell.cur, .cell.cur.in-word, .cell.cur.solved-word, .cell.cur.in-word.solved-word {
   background: var(--accent); z-index: 1;
   box-shadow: inset 0 0 0 max(3px, calc(var(--cell) * 0.08)) var(--ol), inset 0 0 0 max(5px, calc(var(--cell) * 0.13)) #fffdf8;
@@ -190,14 +190,14 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 12px; }
 .cell.pop .l { animation: pop 0.18s ease-out; }
 @keyframes pop { from { transform: scale(0.6); } to { transform: scale(1); } }
 .grid.won .cell:not(.block) { animation: wonWave 0.7s ease-out both; animation-delay: calc(var(--d) * 28ms); }
-@keyframes wonWave { 0% { background: #fffdf8; } 40% { background: var(--mint); } 100% { background: #eaf6ea; } }
+@keyframes wonWave { 0% { background: #fffdf8; } 40% { background: var(--mint); } 100% { background: #e3f1ec; } }
 
 .tools { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .tool {
   min-height: 44px; min-width: 44px; padding: 6px 14px; border-radius: 14px;
   border: 2.5px solid var(--ol); background: var(--paper); font-weight: 800; font-size: 15px;
 }
-.tool-main { background: var(--mint); }
+.tool-main { background: var(--mustard); }
 .tool:disabled { opacity: 0.45; }
 .menu-wrap { position: relative; }
 .menu {
@@ -284,7 +284,7 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
   .play-wrap { flex-direction: row; align-items: flex-start; justify-content: center; gap: 24px; }
   .board-col { flex: none; }
   .lists {
-    width: 400px; grid-template-columns: 1fr 1fr; max-height: calc(100vh - 110px); overflow-y: auto;
+    width: 400px; grid-template-columns: 1fr 1fr; max-height: calc(100vh - 110px - var(--shelf-h)); overflow-y: auto;
     background: var(--paper); border: 2.5px solid var(--ol); border-radius: 18px; padding: 14px;
   }
   #play { padding-top: 18px; }
@@ -383,11 +383,11 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
 }
 
 /* ---------- straight-clue extras ---------- */
-.k-def { text-decoration: none; background: var(--peach); border-radius: 6px; padding: 0 4px; }
+.k-def { text-decoration: none; background: var(--coral-soft); border-radius: 6px; padding: 0 4px; }
 .k-blank { background: #d7e8f5; border-radius: 6px; padding: 0 4px; }
 .k-play { background: var(--butter); border-radius: 6px; padding: 0 4px; }
 .kind-pill { display: inline-block; border: 2px solid var(--ol); border-radius: 99px; padding: 1px 10px; font-size: 14px; font-family: var(--font); font-weight: 800; }
-.kind-definition { background: var(--peach); }
+.kind-definition { background: var(--coral-soft); }
 .kind-blank { background: #d7e8f5; }
 .kind-playful { background: var(--butter); }
 .ex-why { background: var(--paper); border: 2px solid var(--ol); border-radius: 14px; padding: 10px 12px; margin: 8px 0 0; line-height: 1.5; font-size: 16px; }
@@ -397,7 +397,7 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
 .pz-theme { font-size: 14px; color: var(--ink-soft); }
 .lv-easy { background: var(--mint); }
 .lv-cosy { background: var(--butter); }
-.lv-chewy { background: var(--peach); }
+.lv-chewy { background: var(--coral-soft); }
 .demo-clue { font-style: normal; }
 .demo-tiles b.empty { background: #fff; color: transparent; }
 .burst i { position: absolute; bottom: -40px; width: 30px; height: 30px; animation: rise 2.4s ease-out forwards; }
