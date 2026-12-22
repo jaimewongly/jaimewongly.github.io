@@ -13,8 +13,8 @@ window.ART = (function () {
     winText: (time) => `Solved in ${time}. Leelee saved you a har gow.`,
     making: "Steaming a new puzzle…",
     // the title plate corner: a little bundle of dim sum (Leelee hosts elsewhere)
-    ornament: () => `<svg viewBox="0 0 76 60" aria-hidden="true">` +
-      `<svg x="0" y="14" width="44" height="44" viewBox="0 0 60 60">${D.inner("bao")}</svg>` +
+    ornament: () => `<svg viewBox="0 0 76 62" aria-hidden="true">` +
+      `<svg x="0" y="17" width="44" height="44" viewBox="0 0 60 60">${D.inner("bao")}</svg>` +
       `<svg x="32" y="14" width="44" height="44" viewBox="0 0 60 60">${D.inner("siumai")}</svg>` +
       `<svg x="15" y="0" width="46" height="46" viewBox="0 0 60 60">${D.inner("hargow")}</svg></svg>`,
     // the mode cards: one dim sum each
