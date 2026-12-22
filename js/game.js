@@ -116,14 +116,15 @@
     const gClouds = el("g", { class: "clouds" }, svg);
     const footX = (outer + inner) / 2, cw = (outer - inner) / 2 + 6;
     for (const sx of [-1, 1]) {
-      // one smooth outline (no stacked circles): a flat base and three soft bumps
-      const x = sx * footX, base = G * 0.3 + 0.38 * cw, w = cw * 0.98, h = cw * 0.62;
+      // one smooth outline (no stacked circles): a flat base and three soft bumps, stretched out to the board's side
+      const x0 = footX - cw * 0.98, x1 = side - 3, x = (x0 + x1) / 2, w = (x1 - x0) / 2;
+      const base = G * 0.3 + 0.38 * cw, h = cw * 0.62;
       const pt = (u, v) => `${(x + u * w).toFixed(1)} ${(base + v * h).toFixed(1)}`;
       const d = `M${pt(-1, 0)}A${(w * .3).toFixed(1)} ${(h * .5).toFixed(1)} 0 0 1 ${pt(-.52, -.62)}` +
         `A${(w * .36).toFixed(1)} ${(h * .62).toFixed(1)} 0 0 1 ${pt(.18, -.78)}` +
         `A${(w * .3).toFixed(1)} ${(h * .5).toFixed(1)} 0 0 1 ${pt(.7, -.42)}` +
         `A${(w * .2).toFixed(1)} ${(h * .3).toFixed(1)} 0 0 1 ${pt(1, 0)}Z`;
-      el("path", { d, fill: "#fffdf8", stroke: O, "stroke-width": 2.4, "stroke-linejoin": "round" }, gClouds);
+      el("path", { d, fill: "#fffdf8", stroke: O, "stroke-width": 2.4, "stroke-linejoin": "round", transform: sx < 0 ? "scale(-1 1)" : "" }, gClouds);
     }
     // the awning's bulbs, the hint arrow and the win flash sit on top of everything
     const gTopBulbs = el("g", { class: "bulbs" }, svg), awnBulbs = [];
@@ -308,7 +309,7 @@
   // ---------- fitting the board to the screen ----------
   function fit() {
     if (!B) return;
-    const wrapEl = $("board-wrap"), w = wrapEl.clientWidth - 12, h = wrapEl.clientHeight - 12;
+    const wrapEl = $("board-wrap"), w = wrapEl.clientWidth - 32, h = wrapEl.clientHeight - 36;   // room for the ring's curb
     const W = Math.max(200, Math.min(w, h * B.vb.w / B.vb.h, 720));
     svg.style.width = Math.floor(W) + "px";
     svg.style.height = Math.floor(W * B.vb.h / B.vb.w) + "px";

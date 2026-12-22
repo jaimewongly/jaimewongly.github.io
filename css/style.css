@@ -75,9 +75,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ---------- board ---------- */
 .board-wrap { flex: 1; min-height: 0; display: flex; padding: 4px 0 4px; }
 .board { margin: auto; position: relative; overflow: hidden;
-  /* inside the big top: the same soft tent stripes, a shade warmer than the page */
-  background: repeating-linear-gradient(90deg, #fdf3e6 0 26px, #f9e7d2 26px 52px); border: 3px solid var(--outline); border-radius: 22px;
-  box-shadow: 0 5px 0 #e0cbb0; padding: 4px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  /* a circus ring: a sawdust floor inside a plain red curb (outlined), with a sandy lip under it */
+  --curb: 0 0 0 7px #e8705a, 0 0 0 9.5px var(--outline), 0 6px 0 9.5px #d9b98f;
+  background: #f6e3c6; border: 0; border-radius: 22px;
+  box-shadow: var(--curb); padding: 4px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .board svg { display: block; width: 300px; height: 300px; cursor: grab; overflow: visible; }
 .board svg:active { cursor: grabbing; }
 .board.won svg { cursor: default; }
@@ -120,8 +121,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .board.thump { animation: thump .32s ease-out; }
 @keyframes thump { 0% { transform: scale(1); } 30% { transform: scale(1.025); } 100% { transform: scale(1); } }
 /* a flat ring of light round the board while the show runs, pulsing on each thump */
-.board.showing { box-shadow: 0 5px 0 #e0cbb0, 0 0 0 7px rgba(255, 212, 94, .55), 0 0 0 16px rgba(255, 212, 94, .22); transition: box-shadow .3s; }
-.board.showing.thump { box-shadow: 0 5px 0 #e0cbb0, 0 0 0 10px rgba(255, 212, 94, .75), 0 0 0 24px rgba(255, 212, 94, .3); }
+.board.showing { box-shadow: var(--curb), 0 0 0 17px rgba(255, 212, 94, .55), 0 0 0 26px rgba(255, 212, 94, .22); transition: box-shadow .3s; }
+.board.showing.thump { box-shadow: var(--curb), 0 0 0 20px rgba(255, 212, 94, .75), 0 0 0 30px rgba(255, 212, 94, .3); }
 
 /* ---------- arrow buttons (for a tapped horse) ---------- */
 .mvrow { display: flex; justify-content: center; gap: 12px; margin: 6px 0 8px; }
@@ -195,7 +196,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .controls { gap: 6px; }
   .btn { padding: 0 11px; font-size: 15.5px; }
   .hint { font-size: 13.5px; margin-top: 6px; }
-  .board { border-width: 2.5px; border-radius: 18px; padding: 2px; }
+  .board { border-radius: 18px; padding: 2px; }
   .mvrow { gap: 8px; }
   .mv { width: 42px; }
 }
