@@ -256,6 +256,7 @@
       [["Undo", "primary", () => { hideOverlay(); undo(); }], ["New game", "", () => { hideOverlay(); newGame(); }]]);
   }
   function confetti() {
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const box = document.createElement("div");
     box.className = "confetti";
     const cols = ["#ff7aa8", "#ffd23f", "#6cc8ff", "#7be08a", "#b48bff"];
