@@ -491,7 +491,21 @@ async function held() {
       `<path d="M-12,-6 C-4,-2 4,8 6,14 M-6,-13 C2,-6 10,2 13,7 M-14,4 C-8,2 -2,6 2,13 M3,-14 C7,-8 13,-5 14,-2" fill="none" stroke="#e8806c" stroke-width="2.2" stroke-linecap="round"/></g>`),
   };
 }
-run().then(newFriends).then(heads).then(held).then(() => { document.getElementById("out").textContent = JSON.stringify(OUT); })
+// ---------------- one house bear nose (Jaime, 2026-12-22): Snowball's soft triangle on every bear ----------------
+// Placed by the mouth: with the mouth's centre at (100, m), the nose is
+//   M92,m-15 Q100,m-19 108,m-15 Q105,m-8 100,m-7 Q95,m-8 92,m-15 Z  fill #4a3a44, outline #7a4e32 2.4 (round joins).
+// Baba's round nose and Jingles' red clown nose (Big Top Meadow) give way to it; Leelee's takes its exact size and colour.
+const BEAR_NOSE = (m) => `<path d="M92,${m - 15} Q100,${m - 19} 108,${m - 15} Q105,${m - 8} 100,${m - 7} Q95,${m - 8} 92,${m - 15} Z" fill="#4a3a44" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>`;
+function bearNoses() {
+  const fix = [
+    ["baba", /<ellipse cx="100" cy="127" rx="8" ry="5\.6" fill="#7a4e32"\/><ellipse cx="97\.5" cy="125\.5" rx="2\.2" ry="1\.4" fill="#fff" opacity="\.7"\/>/, 137],
+    ["jingles", /<circle cx="100" cy="126" r="8" fill="#ff6b6b" stroke="#7a4e32" stroke-width="3"\/><circle cx="97" cy="123" r="2\.2" fill="#fff"\/>/, 138],
+    ["leelee", /<path d="M93,128 Q100,124 107,128 Q105,134 100,135 Q95,134 93,128 Z" fill="#5e5359" stroke="#7a4e32" stroke-width="2\.4" stroke-linejoin="round"\/>/, 140],
+  ];
+  for (const [id, re, m] of fix) { const F = OUT.friends[id]; need(re.test(F.svg), id + " nose"); F.svg = F.svg.replace(re, BEAR_NOSE(m)); }
+  need(OUT.friends.snowball.svg.includes(BEAR_NOSE(139).replace(/"\/>$/, "")), "snowball nose is the house nose");
+}
+run().then(newFriends).then(heads).then(held).then(bearNoses).then(() => { document.getElementById("out").textContent = JSON.stringify(OUT); })
   .catch((e) => { document.getElementById("out").textContent = "ERROR " + e.message + "\n" + e.stack; });
 </script>
 </body></html>
