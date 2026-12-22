@@ -1,68 +1,30 @@
 // Comfy Clues: all the art in one place.
-// The look is a bookshop nook: teal and mustard, paper-cream squares, a real-looking shelf of books.
+// The look is a bookshop nook: teal and mustard, paper-cream squares, a real-looking shelf of books
+// with a steaming coffee and a plate of Cookie Box cookies.
 // house style: flat fills, one outline colour #7a4e32, dot eyes, flat pink cheeks, no gradients.
-// ART.host(pose): Luigi, the tuxedo kitten from Yarn Paws (pose: idle, think, tada)
+// ART.host(pose): Leelee the panda (js/leelee.js), at her Dim Sums size. idle: holds a book; think: a pencil
+//   to her chin and thought bubbles; tada: waves, book in her other paw. Never dim sum.
+// ART.badge(): Leelee's head and shoulders, for the small round spot in the floating hint bubble
 // ART.tile(letter, size): a small letter tile, used in the win burst
 // ART.ornament(): the title plate's one small ornament, an open book
-// ART.shelf(width): the bookshelf along the bottom of the page, drawn to fit the width
+// ART.shelf(width, opt): the bookshelf along the bottom of the page, drawn to fit the width;
+//   opt.leelee: she sits on the shelf at the left (wide screens only, so she never crowds the board)
 (function () {
   "use strict";
   const OL = "#7a4e32";
   const NAME = "Comfy Clues";                 // the display name lives here: one constant
-  const TAG = "cosy everyday crosswords";
+  const TAG = "cozy everyday crosswords";
 
-  // ---------- Luigi: Yarn Paws' tuxedo kitten head (40 box), on a little seated body ----------
-  const FUR = "#8a8592", WHITE = "#fffaf2", BLUSH = "#ffb0c0", NOSE = "#ff8fa8", INNER = "#ffc2d0", BOW = "#6aa8f5";
-  const HEAD = "M20 36 C10 36 4.5 31 4.5 24 C4.5 19 6 15.5 8 13.5 L8.5 5.8 Q8.8 4.1 10.4 4.9 L16 9.7 Q20 8.7 24 9.7 L29.6 4.9 Q31.2 4.1 31.5 5.8 L32 13.5 C34 15.5 35.5 19 35.5 24 C35.5 31 30 36 20 36 Z";
-  const BLAZE = "M20 11.6 Q18.9 16.4 18.4 20.4 C15.4 20.8 12.6 23.2 12.8 26.6 C12.9 30 10.6 33 8 38 L32 38 C29.4 33 27.1 30 27.2 26.6 C27.4 23.2 24.6 20.8 21.6 20.4 Q21.1 16.4 20 11.6 Z";
-  let uid = 0;
-
-  function head(pose) {
-    const id = "lh" + (++uid);
-    let eyes;
-    if (pose === "tada") eyes = `<path d="M12.1 22.4 a1.9 1.9 0 0 1 3.8 0 M24.1 22.4 a1.9 1.9 0 0 1 3.8 0" fill="none" stroke="${OL}" stroke-width="1.4" stroke-linecap="round"/>`;
-    else if (pose === "think") eyes = `<g class="host-eyes"><ellipse cx="15" cy="20.4" rx="1.5" ry="2.9" fill="${OL}"/><ellipse cx="27" cy="20.4" rx="1.5" ry="2.9" fill="${OL}"/></g>`;
-    else eyes = `<g class="host-eyes"><ellipse cx="14" cy="21.3" rx="1.5" ry="2.9" fill="${OL}"/><ellipse cx="26" cy="21.3" rx="1.5" ry="2.9" fill="${OL}"/></g>`;
-    const mouth = pose === "tada"
-      ? `<path d="M18.2 25.4 Q20 28.6 21.8 25.4 Z" fill="#e0715c" stroke="${OL}" stroke-width="1" stroke-linejoin="round"/>`
-      : `<path d="M17.8 25.5 a1.1 1.1 0 0 0 2.2 0 a1.1 1.1 0 0 0 2.2 0" fill="none" stroke="${OL}" stroke-width="1.1" stroke-linecap="round"/>`;
-    return `<g transform="translate(12 6) scale(2.4)">
-      <clipPath id="${id}"><path d="${HEAD}"/></clipPath>
-      <path d="${HEAD}" fill="${FUR}" stroke="${OL}" stroke-width="2.3" paint-order="stroke" stroke-linejoin="round"/>
-      <path d="M10 8.2 L10.6 13.2 L14.6 10.6 Z M30 8.2 L29.4 13.2 L25.4 10.6 Z" fill="${INNER}"/>
-      <path d="${BLAZE}" fill="${WHITE}" clip-path="url(#${id})"/>
-      <ellipse cx="10.4" cy="25.6" rx="2.6" ry="1.6" fill="${BLUSH}"/><ellipse cx="29.6" cy="25.6" rx="2.6" ry="1.6" fill="${BLUSH}"/>
-      <path d="M12.2 24.4 L7.4 23.4 M12.2 26.4 L7.4 27.2 M27.8 24.4 L32.6 23.4 M27.8 26.4 L32.6 27.2" stroke="${WHITE}" stroke-width="0.95" stroke-linecap="round"/>
-      ${eyes}
-      <path d="M18.7 23.5 L21.3 23.5 L20 25 Z" fill="${NOSE}"/>
-      ${mouth}
-    </g>`;
-  }
-
-  // a little limb: a fur-coloured stroke with the house outline, ending in a white mitten
-  const arm = (d, px, py) => `<path d="${d}" fill="none" stroke="${OL}" stroke-width="15" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${FUR}" stroke-width="9" stroke-linecap="round"/>
-    <circle cx="${px}" cy="${py}" r="7.5" fill="${WHITE}" stroke="${OL}" stroke-width="4"/>`;
-  const paw = (cx) => `<ellipse cx="${cx}" cy="114" rx="9" ry="5.5" fill="${WHITE}" stroke="${OL}" stroke-width="4"/>`;
-
+  // ---------- Leelee ----------
+  // the view box Dim Sums uses for her (how-to and win art), so she keeps her true cast size
+  const VB = "0 20 210 230";
+  const HOLD = { idle: "book", think: "pencil", tada: "book" };
   function host(pose) {
-    pose = pose || "idle";
-    const tail = `<path d="M82 112 C100 114 108 100 101 88" fill="none" stroke="${OL}" stroke-width="13" stroke-linecap="round"/><path d="M82 112 C100 114 108 100 101 88" fill="none" stroke="${FUR}" stroke-width="7.5" stroke-linecap="round"/>`;
-    const body = `<path d="M36 116 C33 98 42 86 60 86 C78 86 87 98 84 116 Z" fill="${FUR}" stroke="${OL}" stroke-width="5" stroke-linejoin="round"/>
-      <path d="M49 116 C48 103 53 94 60 94 C67 94 72 103 71 116 Z" fill="${WHITE}"/>`;
-    const paws = pose === "tada" ? paw(70) + arm("M40 102 Q22 96 13 70", 12, 66)
-      : pose === "think" ? paw(50) + arm("M76 108 Q84 100 80 92", 79, 89)
-        : paw(50) + paw(70);
-    const bow = `<g stroke="${OL}" stroke-width="3" stroke-linejoin="round"><path d="M60 92 L49 86 L49 98 Z M60 92 L71 86 L71 98 Z" fill="${BOW}"/><circle cx="60" cy="92" r="3.6" fill="${BOW}"/></g>`;
-    const extra = pose === "think"
-      ? `<circle cx="104" cy="22" r="4" fill="#fffaf3" stroke="${OL}" stroke-width="2.5"/><circle cx="113" cy="9" r="6" fill="#fffaf3" stroke="${OL}" stroke-width="2.5"/>`
-      : pose === "tada"
-        ? `<path d="M10 36 l5 5 M2 50 h7 M108 30 l-6 5 M112 46 h-8" stroke="${OL}" stroke-width="3" stroke-linecap="round"/>`
-        : "";
-    return `<svg class="host host-${pose}" viewBox="0 0 120 124" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="62" cy="119" rx="38" ry="4.5" fill="rgba(0,0,0,0.08)"/>
-      ${tail}${body}${pose === "think" ? "" : paws}${head(pose)}${bow}${pose === "think" ? paws : ""}${extra}
-    </svg>`;
+    pose = HOLD[pose] ? pose : "idle";
+    return window.LEELEE.svg("a", pose === "tada" ? "tada" : "idle",
+      { vb: VB, hold: HOLD[pose], think: pose === "think", mood: pose === "tada" ? "happy" : "idle", attrs: `class="host host-${pose}"` });
   }
+  const badge = () => window.LEELEE.svg("a", "idle", { vb: "24 38 152 152", hold: "none", attrs: 'class="host host-badge"' });
 
   const tile = (ch, size) => `<svg viewBox="0 0 40 40" width="${size || 30}" height="${size || 30}" xmlns="http://www.w3.org/2000/svg">
     <rect x="3" y="3" width="34" height="34" rx="7" fill="#fffaf0" stroke="${OL}" stroke-width="2.5"/>
@@ -85,7 +47,27 @@
   function rng(seed) {
     return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   }
-  function shelf(width) {
+  // a steaming mug of coffee (the steam drifts up, css .steam) and a little plate of cookies
+  function treats(x) {
+    const ck = (k, cx, cy, size, rot) => `<svg x="${cx - size / 2}" y="${cy - size / 2}" width="${size}" height="${size}" viewBox="-60 -60 120 120" overflow="visible"><g transform="rotate(${rot})">${window.COOKIES[k]}</g></svg>`;
+    const m = x, p = x + 40;
+    return `<g class="treats">` +
+      `<g class="steam" fill="none" stroke="#fffaf0" stroke-width="3" stroke-linecap="round"><path d="M${m + 10} ${BASE - 30} q-4 -6 0 -11 q4 -5 0 -10"/><path d="M${m + 18} ${BASE - 32} q-4 -6 0 -11 q4 -5 0 -10"/></g>` +
+      `<path d="M${m + 26} ${BASE - 21} q10 0 10 7 q0 7 -10 7" fill="none" stroke="${OL}" stroke-width="7" stroke-linecap="round"/><path d="M${m + 26} ${BASE - 21} q10 0 10 7 q0 7 -10 7" fill="none" stroke="#3f7f7b" stroke-width="3" stroke-linecap="round"/>` +
+      `<path d="M${m} ${BASE - 26} H${m + 28} V${BASE - 6} a6 6 0 0 1 -6 6 H${m + 6} a6 6 0 0 1 -6 -6 Z" fill="#3f7f7b" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>` +
+      `<ellipse cx="${m + 14}" cy="${BASE - 26}" rx="14" ry="3.2" fill="#8a5a3c" stroke="${OL}" stroke-width="2.2"/>` +
+      `<rect x="${m}" y="${BASE - 18}" width="28" height="5" fill="#f2c66d"/>` +
+      ck("biscuit", p + 14, BASE - 19, 30, -8) + ck("sprinkle", p + 40, BASE - 18, 31, 7) + ck("dipped", p + 27, BASE - 12, 27, -3) +
+      `<path d="M${p - 2} ${BASE - 4} H${p + 56} Q${p + 54} ${BASE} ${p + 49} ${BASE} H${p + 5} Q${p} ${BASE} ${p - 2} ${BASE - 4} Z" fill="#fffaf0" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/></g>`;
+  }
+  const TREATS_W = 106, LEE_W = 100;
+
+  function shelf(width, opt) {
+    opt = opt || {};
+    // reserved spots: the treats a little right of centre (on phones, right where the picker list ends), Leelee at the left
+    const spots = [[Math.round(width * 0.56 - TREATS_W / 2), TREATS_W, "treats"]];
+    if (opt.leelee) spots.unshift([18, LEE_W, "leelee"]);
+    const extra = [];
     const R = rng(20261221), pick = (a) => a[Math.floor(R() * a.length)], rand = (a, b) => a + R() * (b - a);
     const recent = [];
     const colour = () => { let c; do c = pick(BOOKS); while (recent.includes(c)); recent.push(c); if (recent.length > 3) recent.shift(); return c; };
@@ -99,14 +81,26 @@
     };
     const book = (x, w, h, c) => `<rect x="${x.toFixed(1)}" y="${BASE - h}" width="${w}" height="${h}" rx="2" fill="${c}" stroke="${OL}" stroke-width="2"/>` + deco(+x.toFixed(1), BASE - h, w, h, c);
     let x = rand(-6, 6), last = "start", planted = false;
+    // the next reserved spot: books stop short of it, the spot is drawn, and the books carry on after it
+    const nextSpot = () => spots.length ? spots[0] : null;
+    const takeSpot = () => {
+      const [sx, sw, kind] = spots.shift();
+      if (kind === "treats") extra.push(treats(sx + 6));
+      else extra.push(`<svg x="${sx + 6}" y="${BASE - 92}" width="88" height="96" viewBox="0 20 210 230" overflow="visible">${window.LEELEE.svg("a", "idle", { vb: "0 20 210 230", hold: "book" }).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`);
+      x = sx + sw; last = "gap";
+    };
     while (x < width + 10) {
       // a run of upright books
       const n = 3 + Math.floor(R() * 7);
       for (let i = 0; i < n && x < width + 10; i++) {
         const tall = R() < 0.22, w = Math.round(tall ? rand(14, 22) : rand(8, 19)), h = Math.round(tall ? rand(54, 64) : rand(32, 54));
+        const sp = nextSpot();
+        if (sp && x + w > sp[0]) { takeSpot(); break; }
         out.push(book(x, w, h, colour()));
         x += w;
       }
+      const sp = nextSpot();
+      if (sp && x + 50 > sp[0]) { takeSpot(); continue; }
       // then something that breaks the rhythm (never the same thing twice running; one plant at most)
       let k; do k = pick(["lean", "lean", "stack", "stack", "gap", "bookend", "plant"]); while (k === last || (k === "plant" && planted));
       last = k;
@@ -140,8 +134,8 @@
       }
     }
     const plank = `<rect x="-4" y="${BASE}" width="${width + 8}" height="11" fill="#c99560" stroke="${OL}" stroke-width="2.5"/><rect x="-4" y="${BASE + 12}" width="${width + 8}" height="${SHELF_H - BASE - 12}" fill="#a97a4c"/>`;
-    return `<svg class="shelf" viewBox="0 0 ${width} ${SHELF_H}" width="${width}" height="${SHELF_H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${out.join("")}${plank}</svg>`;
+    return `<svg class="shelf" viewBox="0 0 ${width} ${SHELF_H}" width="${width}" height="${SHELF_H}" overflow="visible" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${out.join("")}${extra.join("")}${plank}</svg>`;
   }
 
-  window.ART = { NAME, TAG, host, tile, ornament, shelf };
+  window.ART = { NAME, TAG, host, badge, tile, ornament, shelf };
 })();

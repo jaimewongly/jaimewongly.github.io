@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- One phone-width sheet for Jaime: Leelee's three poses, the hint bubble, and the cozier shelf. Drawn live from the game's art. -->
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@600;700;800&display=block" rel="stylesheet">
+<style>
+html,body{margin:0;background:#f6ecda;font-family:Nunito,sans-serif;color:#5b3a26;width:420px}
+.wrap{padding:18px 16px 22px}
+h1{font-family:Fredoka,sans-serif;font-weight:600;font-size:25px;margin:0;color:#3f7f7b}
+.sub{margin:4px 0 14px;font-size:14px;color:#8a6650;line-height:1.35}
+.card{background:#fffaf0;border:3px solid #7a4e32;border-radius:18px;padding:12px 10px 10px;margin-top:12px}
+.card h2{font-family:Fredoka,sans-serif;font-weight:600;font-size:17px;margin:0 4px 8px}
+.poses{display:flex;justify-content:space-around;align-items:flex-end}
+.pose{text-align:center;font-size:13px;font-weight:800;width:122px}
+.pose .art{height:150px;display:flex;justify-content:center;align-items:flex-end}
+.pose .art svg{height:100%;width:auto;overflow:visible}
+.pose small{display:block;font-weight:700;color:#8a6650;font-size:12px;margin-top:2px}
+.toast{display:flex;align-items:center;gap:10px;background:#5b3a26;color:#fffaf0;border-radius:14px;padding:8px 14px 8px 8px;font-weight:700;font-size:14px;margin:4px 6px 2px}
+.toast .b{width:40px;height:40px;background:#fffaf0;border-radius:50%;padding:3px;flex:none;box-sizing:border-box}
+.toast .b svg{width:100%;height:100%;display:block;overflow:hidden;border-radius:50%}
+.shelfbox{overflow:hidden;border-radius:10px;border:2px solid #e2cfae;background:#f6ecda;position:relative}
+.note{font-size:13px;color:#8a6650;margin:8px 4px 0;line-height:1.35}
+.z2{height:172px}.z2>svg{transform:scale(1.55);transform-origin:0 100%;position:absolute;bottom:0;left:-150px}
+.z1{height:150px}.z1>svg{position:absolute;bottom:0;left:0}
+</style></head><body><div class="wrap">
+<h1>Comfy Clues: Leelee moves in</h1>
+<p class="sub">Leelee, exactly as in Dim Sums, holds a book or a pencil instead of dim sum. She's the same size as in Dim Sums.</p>
+<div class="card"><h2>Her three poses</h2><div class="poses">
+ <div class="pose"><div class="art" id="p1"></div>Hello<small>holding a book</small></div>
+ <div class="pose"><div class="art" id="p2"></div>Thinking<small>pencil to her chin</small></div>
+ <div class="pose"><div class="art" id="p3"></div>All filled in!<small>a wave, book in paw</small></div>
+</div></div>
+<div class="card"><h2>The floating hint bubble</h2><div class="toast"><span class="b" id="bd"></span>A nudge: a recipe for beginners is this.</div></div>
+<div class="card"><h2>The cozier shelf</h2>
+ <div class="shelfbox z2" id="s1"></div>
+ <p class="note">A steaming mug of coffee (the steam drifts up) and a little plate of Cookie Box cookies, among the books.</p>
+ <div class="shelfbox z1" id="s2" style="margin-top:10px"></div>
+ <p class="note">On a computer, Leelee sits on the shelf beside the puzzle. On a phone, the keyboard covers the shelf on the puzzle page, so there she shows in the hint bubble and when you solve a puzzle.</p>
+</div></div>
+<script src="../../js/mascots.js"></script><script src="../../js/leelee.js"></script><script src="../../js/cookies-art.js"></script><script src="../../js/art.js"></script>
+<script>
+const $=(i)=>document.getElementById(i);
+$("p1").innerHTML=ART.host("idle");$("p2").innerHTML=ART.host("think");$("p3").innerHTML=ART.host("tada");
+$("bd").innerHTML=ART.badge();
+$("s1").innerHTML=ART.shelf(375);
+$("s2").innerHTML=ART.shelf(1280,{leelee:true});
+</script></body></html>

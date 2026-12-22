@@ -87,7 +87,7 @@
   function toast(msg, ms, withHost) {
     const t = $("toast");
     t.textContent = msg;
-    if (withHost) t.insertAdjacentHTML("afterbegin", `<span class="hint-host" aria-hidden="true">${window.ART.host("think")}</span>`);
+    if (withHost) t.insertAdjacentHTML("afterbegin", `<span class="hint-host" aria-hidden="true">${window.ART.badge()}</span>`);
     t.classList.toggle("with-host", !!withHost); t.classList.add("show");
     clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), ms || 1900);
   }
@@ -449,7 +449,7 @@
     return parts.length ? hostSays(parts.join(" ")) : "";
   }
   // a hint comes with the little thinking host beside it
-  const hostSays = (html) => `<span class="hint-host" aria-hidden="true">${window.ART.host("think")}</span>` + html;
+  const hostSays = (html) => `<span class="hint-host" aria-hidden="true">${window.ART.badge()}</span>` + html;
   $("hintBtn").addEventListener("click", (ev) => {
     ev.stopPropagation();
     const e = curEntry();
@@ -626,7 +626,8 @@
   $("plateOrn").innerHTML = window.ART.ornament();
   // the bookshelf along the bottom, redrawn to fit when the window changes width
   const bgEl = document.querySelector(".bg"); let shelfW = 0, shelfT = 0;
-  const drawShelf = () => { const w = Math.ceil(window.innerWidth); if (w === shelfW) return; shelfW = w; bgEl.innerHTML = window.ART.shelf(w); };
+  // Leelee sits on the shelf only where there's clear room beside the board (wide screens)
+  const drawShelf = () => { const w = Math.ceil(window.innerWidth); if (w === shelfW) return; shelfW = w; bgEl.innerHTML = window.ART.shelf(w, { leelee: w >= 1200 }); };
   drawShelf(); window.addEventListener("resize", () => { clearTimeout(shelfT); shelfT = setTimeout(drawShelf, 120); });
   $("gameName").textContent = window.ART.NAME; $("gameTag").textContent = window.ART.TAG;
   window.fillIcons();

@@ -1,6 +1,6 @@
 # Comfy Clues
 
-Cosy crosswords with everyday words only, a sister to Teacup Cryptics (same layout and engine).
+Cozy crosswords with everyday words only, a sister to Teacup Cryptics (same layout and engine).
 The promise: no names of people or places, no brands, sports, news or pop culture, no abbreviations or crosswordese.
 Clues are straight definitions with a smile, fill-in-the-blanks, and playful "?" clues. Each puzzle has a light theme,
 and every answer has a short explanation.

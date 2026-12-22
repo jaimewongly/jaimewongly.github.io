@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import fill as F
 
 KINDS = {"definition", "blank", "playful"}
-LEVELS = ["Mini", "Easy", "Cosy", "Chewy"]
+LEVELS = ["Mini", "Easy", "Cozy", "Chewy"]
 # words a clue may start a sentence with or contain capitalised (only "I")
 OK_CAPS = {"I"}
 

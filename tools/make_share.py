@@ -8,7 +8,7 @@ sys.path.insert(0, r"C:/Users/justi/code/arcade/tools/og")
 import make_og
 
 NAME = "Comfy Clues"
-BLURB = "Cosy crosswords with everyday words. No trivia, ever."
+BLURB = "Cozy crosswords with everyday words. No trivia, ever."
 
 png = os.path.join(HERE, "tile.png")
 subprocess.run([make_og.EDGE, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",

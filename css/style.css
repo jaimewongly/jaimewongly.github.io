@@ -43,7 +43,11 @@ button:disabled { cursor: default; }
   position: fixed; inset: 0; z-index: -1; overflow: hidden;
   background-color: var(--bg);
 }
-.bg .shelf { position: absolute; left: 0; bottom: 0; display: block; }
+.bg .shelf { position: absolute; left: 0; bottom: 0; display: block; overflow: visible; }
+.bg .steam path { animation: steam 3.2s ease-in-out infinite; opacity: 0; }
+.bg .steam path + path { animation-delay: 1.6s; }
+@keyframes steam { 0% { opacity: 0; transform: translateY(4px); } 30% { opacity: 0.9; } 100% { opacity: 0; transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .bg .steam path { animation: none; opacity: 0.8; } }
 
 /* ---------- house header: the shared house title plate (css/house-frame.css) ---------- */
 .top {
@@ -94,7 +98,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 12px; }
   background: var(--paper); border: 2.5px solid var(--ol); border-radius: 22px;
   padding: 12px 16px 12px 8px;
 }
-.hello-host { width: 112px; height: 112px; flex: none; }
+.hello-host { width: 88px; height: 96px; flex: none; margin: 0 6px; }  /* Leelee at her Dim Sums size */
 .hello-host svg, .ex-host svg, .win-host svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .hello-big { font-family: var(--title); font-weight: 600; font-size: 20px; margin: 0 0 4px; }
 .hello-small { margin: 0; color: var(--ink-soft); font-size: 15px; line-height: 1.4; }
@@ -215,7 +219,7 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
 .hint-line b { color: var(--ink); }
 /* the host, thinking, beside a hint */
 .hint-host { display: inline-block; width: 34px; height: 34px; vertical-align: middle; margin: -6px 6px -4px 0; }
-.hint-host svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.hint-host svg { width: 100%; height: 100%; display: block; overflow: hidden; border-radius: 50%; }
 .toast.with-host { display: flex; align-items: center; gap: 10px; text-align: left; width: min(360px, calc(100% - 32px)); }
 .toast.with-host .hint-host { flex: none; width: 40px; height: 40px; margin: -4px 0; background: var(--paper); border-radius: 50%; padding: 3px; }
 
@@ -311,7 +315,7 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
 .sheet .btn-main { display: block; margin: 14px auto 0; min-width: 160px; }
 
 .ex-head { display: flex; align-items: center; gap: 10px; padding-right: 36px; }
-.ex-host { width: 78px; height: 78px; flex: none; }
+.ex-host { width: 77px; height: 84px; flex: none; }
 .ex-kicker { margin: 0; font-weight: 800; font-size: 13px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.05em; }
 .ex-clue { font-size: 18px; font-weight: 700; background: var(--peach-soft); border: 2px solid var(--ol); border-radius: 14px; padding: 10px 12px; line-height: 1.4; }
 .ex-clue u, .k-def { text-decoration: underline; text-decoration-color: var(--accent-deep); text-decoration-thickness: 3px; text-underline-offset: 3px; }
@@ -347,7 +351,7 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
 
 /* win */
 .win { text-align: center; }
-.win-host { width: 140px; height: 140px; margin: -4px auto 0; }
+.win-host { width: 137px; height: 150px; margin: -4px auto 0; }
 .win-host .host { animation: hop 0.9s ease-in-out 2; }
 @keyframes hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-14px); } }
 .win-buttons { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
@@ -396,7 +400,7 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
 .rules-sub { font-family: var(--title); font-weight: 600; font-size: 18px; margin: 14px 0 8px; }
 .pz-theme { font-size: 14px; color: var(--ink-soft); }
 .lv-easy { background: var(--mint); }
-.lv-cosy { background: var(--butter); }
+.lv-cozy { background: var(--butter); }
 .lv-chewy { background: var(--coral-soft); }
 .demo-clue { font-style: normal; }
 .demo-tiles b.empty { background: #fff; color: transparent; }

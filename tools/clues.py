@@ -141,7 +141,7 @@ P["p6"] = ("The Toolbox", "Easy", "Hammer, tape and a good strong screw.", [
  ("13D", "d", "Line of seats, or move a boat with oars", "In a theatre, you might sit in the front one.",
   "A *row* is a line of things side by side. To row is to move a boat with oars."),
 ])
-P["p7"] = ("Baking Day", "Cosy", "Flour on the counter and something sweet in the oven.", [
+P["p7"] = ("Baking Day", "Cozy", "Flour on the counter and something sweet in the oven.", [
  ("1A", "d", "Simple, with no frills", "A recipe for beginners is this.",
   "*Basic* means simple and plain: a basic sponge is the first cake many people learn."),
  ("4A", "d", "Metal dish the cake bakes in", "Grease it first so nothing sticks!",
@@ -208,7 +208,7 @@ P["p8"] = ("Snow Day", "Easy", "No school, a sled, and cocoa after.", [
   "To *yell* is to shout as loud as you can."),
  ("4D", "b", "Pay ___ (listen carefully)", "What a teacher asks for.",
   "To pay *attention* is to listen and watch carefully."),
- ("5D", "p", "Toss a snowball, or snuggle under one on the sofa?", "Two meanings: to toss, and a cosy blanket.",
+ ("5D", "p", "Toss a snowball, or snuggle under one on the sofa?", "Two meanings: to toss, and a cozy blanket.",
   "To *throw* is to toss, like a snowball. A throw is also a soft blanket draped over the sofa."),
  ("8D", "p", "Toe warmers that vanish in the wash?", "They come in pairs, until they don't.",
   "*Socks* keep toes warm in snow boots, and one of every pair seems to vanish in the washing machine!"),
@@ -217,7 +217,7 @@ P["p8"] = ("Snow Day", "Easy", "No school, a sled, and cocoa after.", [
  ("13D", "b", "Play it by ___ (make it up as you go)", "You hear with it.",
   "To play it by *ear* means deciding as you go, without a plan. Just right for a snow day!"),
 ])
-P["p9"] = ("The Picnic", "Cosy", "A blanket, a basket and a few hopeful ants.", [
+P["p9"] = ("The Picnic", "Cozy", "A blanket, a basket and a few hopeful ants.", [
  ("1A", "d", "Thin crisp biscuit, nice with ice cream", "Very thin and very crunchy.",
   "A *wafer* is a light, thin, crispy biscuit, often tucked into ice cream."),
  ("4A", "d", "Top for the sandwich box", "Pop it on to keep the ants out.",
@@ -356,7 +356,7 @@ P["p14"] = ("Laundry Day", "Chewy", "Pegs on the line and a sock gone missing.",
   "To *taste* is to try food. Good taste also means a good sense of style."),
  ("17D", "d", "Sticky juice inside a tree", "Maple syrup is made from it.",
   "*Sap* is the sugary, sticky liquid that flows inside a tree."),
- ("19D", "d", "Cosy little place to stay the night", "Travellers once stopped at one along the road.",
+ ("19D", "d", "Cozy little place to stay the night", "Travellers once stopped at one along the road.",
   "An *inn* is a small, old-fashioned place to eat and stay the night."),
 ])
 P["p15"] = ("Camping Trip", "Chewy", "Twigs for the fire and a zip on the tent.", [
@@ -414,7 +414,7 @@ P["p15"] = ("Camping Trip", "Chewy", "Twigs for the fire and a zip on the tent."
   "A *zip* closes tent doors and sleeping bags with a quick 'zzzip!'"),
 ])
 
-P["p10"] = ("Something Tasty", "Cosy", "A whole menu: fried, dipped, munched and twirled.", [
+P["p10"] = ("Something Tasty", "Cozy", "A whole menu: fried, dipped, munched and twirled.", [
  ("1A", "d", "Cooked in a sizzling pan", "Eggs done sunny side up are this.",
   "*Fried* food is cooked in hot oil in a pan, like an egg sizzling for breakfast."),
  ("4A", "p", "Pink meat for a sandwich, or an actor who overdoes it?", "Two meanings: a sandwich filling, and showing off on stage.",
@@ -452,7 +452,7 @@ P["p10"] = ("Something Tasty", "Cosy", "A whole menu: fried, dipped, munched and
  ("13D", "d", "Creamy sauce for crunchy crisps", "Also a quick swim.",
   "A *dip* is a thick sauce to scoop up with crisps or carrot sticks. A quick swim is a dip too."),
 ])
-P["p11"] = ("Circus Day", "Cosy", "Clowns, a tightrope and a very big tent.", [
+P["p11"] = ("Circus Day", "Cozy", "Clowns, a tightrope and a very big tent.", [
  ("1A", "d", "Cut the grass", "Do it with a lawnmower.",
   "To *mow* is to cut grass, like the field before the big tent goes up."),
  ("3A", "d", "Pointy sign showing the way to the tickets", "Shot from a bow, too.",
@@ -490,7 +490,7 @@ P["p11"] = ("Circus Day", "Cosy", "Clowns, a tightrope and a very big tent.", [
  ("13D", "b", "The big ___ (the circus tent)", "A spinning toy, or the highest point.",
   "The big *top* is the huge striped tent where the circus happens."),
 ])
-P["p12"] = ("Rodeo Day", "Cosy", "Hay bales, horseshoes and a swinging lasso.", [
+P["p12"] = ("Rodeo Day", "Cozy", "Hay bales, horseshoes and a swinging lasso.", [
  ("1A", "d", "Looped rope for catching a calf", "Swung round and round over a rider's head.",
   "A *lasso* is a rope with a loop at the end that tightens when pulled, used to catch cattle."),
  ("4A", "b", "Make ___ while the sun shines", "Dried grass for horses.",
