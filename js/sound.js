@@ -1,7 +1,7 @@
 // Soft garden sounds made with the Web Audio API (no sound files). The engine is shared with Parcel Post.
 // Everything runs through one quiet master gain and a soft low-pass filter.
 window.SND = (() => {
-  let ctx = null, master = null, on = true, noiseBuf = null, lastRustle = 0, lastTick = 0;
+  let ctx = null, master = null, on = true, noiseBuf = null, lastRustle = 0, lastTick = 0, winH = null;
 
   // master volume, tuned to the shared loudness target (see the note above)
   const VOLUME = 0.196;
@@ -56,25 +56,6 @@ window.SND = (() => {
     const c = ensure(); if (c) unlockBlip(c);
   }
   ["touchend", "pointerup", "click", "keydown"].forEach((ev) => document.addEventListener(ev, revive, { capture: true, passive: true }));
-
-  function tone({ f0, f1 = f0, t = 0, dur = 0.12, vol = 0.5, type = "sine", attack = 0.008, vib = 0 }) {
-    const c = ensure(); if (!c) return;
-    const s = c.currentTime + t;
-    const o = c.createOscillator(), g = c.createGain();
-    o.type = type;
-    o.frequency.setValueAtTime(f0, s);
-    if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, s + dur * 0.8);
-    if (vib) { // a little wobble, like a steam organ pipe
-      const l = c.createOscillator(), lg = c.createGain();
-      l.frequency.value = 6.2; lg.gain.value = f0 * vib;
-      l.connect(lg); lg.connect(o.frequency); l.start(s); l.stop(s + dur + 0.05);
-    }
-    g.gain.setValueAtTime(0.0001, s);
-    g.gain.exponentialRampToValueAtTime(vol, s + attack);
-    g.gain.exponentialRampToValueAtTime(0.0001, s + dur);
-    o.connect(g); g.connect(master);
-    o.start(s); o.stop(s + dur + 0.05);
-  }
 
   function noise({ t = 0, dur = 0.12, from = 2000, to = 2000, vol = 0.05, q = 1, type = "bandpass" }) {
     const c = ensure(); if (!c) return;
@@ -183,11 +164,10 @@ window.SND = (() => {
   // with them. Not yet run through the volume-check tool.
   const LEVEL = { pick: 0.7, match: 0.89, tap: 0.47, boop: 2.25, hint: 0.66, shuffle: 1.6 };
   const N = { C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880, B5: 987.77, C6: 1046.5, D6: 1174.66, E6: 1318.5, G6: 1567.98, G4: 392, C4: 261.63, E4: 329.63 };
-  const SCALE = [N.C5, N.D5, N.E5, N.G5, N.A5, N.C6, N.D6, N.E6];
 
   return {
     get on() { return on; },
-    set(v) { on = !!v; },
+    set(v) { on = !!v; if (!on && winH) { winH.stop(); winH = null; } },
     unlock() { ensure(); },
     asleep() { return on && !!ctx && (audioStale || ctx.state !== "running"); },
 
@@ -216,17 +196,12 @@ window.SND = (() => {
         v.noise({ f: 1500, to: 900, dur: 0.4, vol: 0.03, q: 0.6, attack: 0.05 });
       });
     },
-    // the garden blooms: little pops climbing the scale, then a twinkly run
-    bloom(t = 0, k = 0) {
-      const f = SCALE[k % SCALE.length] * (k >= SCALE.length ? 2 : 1);
-      tone({ f0: f * 0.9, f1: f * 1.6, t, dur: 0.08, vol: 0.12, attack: 0.003 });
-      tone({ f0: f * 2, t: t + 0.02, dur: 0.12, vol: 0.03, type: "triangle", attack: 0.002 });
+    // the win: Jaime's Sound Lab pick, Songbird Garden (js/winsound.js), into the master volume; hush() fades it
+    win() {
+      const c = ensure(); if (!c || !master || !window.WinSound) return;
+      if (winH) winH.stop();
+      winH = window.WinSound.play(c, master);
     },
-    twinkle(t = 0) {
-      const run = [N.C5, N.E5, N.G5, N.C6, N.E6, N.D6, N.C6, N.G5, N.C6];
-      run.forEach((f, i) => tone({ f0: f, t: t + i * 0.085, dur: 0.3, vol: 0.06, type: "triangle", attack: 0.006 }));
-      tone({ f0: N.C4, t, dur: 0.5, vol: 0.08, type: "triangle" });
-      tone({ f0: N.G4, t: t + 0.34, dur: 0.6, vol: 0.06, type: "triangle" });
-    },
+    hush() { if (winH) { winH.stop(); winH = null; } },
   };
 })();

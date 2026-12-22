@@ -60,7 +60,7 @@
       const d = D.deal(t.layout, t.seed);
       G = { ...t, start: d.kinds.slice(), kinds: d.kinds, alive: pos.map(() => true), hist: [], elapsed: 0, shuffles: MAX_SHUFFLES, won: false };
     }
-    sel = -1; hintPair = null; streak = 0; stopTimer(); endShow(); $("sky").textContent = ""; busy = false;
+    sel = -1; hintPair = null; streak = 0; stopTimer(); endShow(); SND.hush(); $("sky").textContent = ""; busy = false;
     S.game = G; save();
     $("win").hidden = true; $("stuck").hidden = true;
     renderAll(); layout(); updateUI();
@@ -293,7 +293,7 @@
 
   function restart() {
     G.kinds = G.start.slice(); G.alive = pos.map(() => true); G.hist = []; G.elapsed = 0; G.shuffles = MAX_SHUFFLES; G.won = false;
-    sel = -1; hintPair = null; streak = 0; stopTimer(); endShow(); $("sky").textContent = ""; busy = false;
+    sel = -1; hintPair = null; streak = 0; stopTimer(); endShow(); SND.hush(); $("sky").textContent = ""; busy = false;
     $("win").hidden = true; renderAll(); updateUI(); save();
     say("A fresh start. " + HINT0);
   }
@@ -322,8 +322,8 @@
     say("<b>Every tile picked!</b> Look at your garden bloom!", "yay");
     hazel.classList.add("cheer"); pose("cheer", 2600, { happy: true });
     setTimeout(() => hazel.classList.remove("cheer"), 2300);
-    const still = calm(), show = bloomField(true, !still);
-    SND.twinkle(show.waveEnd / 1000);
+    const still = calm(), show = bloomField(!still);
+    SND.win(); // Jaime's Sound Lab pick, Songbird Garden: its birds sing while the beds rise and its chord rings as the wave blooms
     const card = () => {
       endShow();
       busy = false;
@@ -360,7 +360,7 @@
   // the buds pop open bigger one after another in a wave that sweeps across the beds; every flower flings its petals
   // and a leaf or two, and they swirl up the screen. Nothing of it exists while you play: it's drawn into the fx layer at the win.
   // move = false draws the bloomed garden still (a won garden reloaded, or reduced motion).
-  function bloomField(withSound, move) {
+  function bloomField(move) {
     const [bx, by, bw, bh] = bounds(), O = A.O;
     const rows = bh > 300 ? 3 : 2, rowH = bh / rows, cols = Math.max(4, Math.round((bw - 16) / 42));
     const step = (bw - 16) / cols, stemH = Math.min(40, rowH - 46);
@@ -379,7 +379,6 @@
         h += `<path class="stem" pathLength="1" style="animation-delay:${d}ms" d="M${x},${soil + 2} V${soil - stemH}" stroke="#6fb35a" stroke-width="2.6" stroke-linecap="round"/>`;
         h += `<g transform="translate(${x - 1},${soil - stemH * 0.42})"><path class="bloom" style="animation-delay:${d + 150}ms" d="M0,0 q-7,-3 -9,-9 q7,0 9,7 Z" fill="#7cc46a" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/></g>`;
         h += `<g transform="translate(${x - 16},${soil - stemH - 18}) scale(.8)"><g class="bloom" style="animation-delay:${d + 250}ms"><g class="wave" style="animation-delay:${w}ms">${draw()}</g></g></g>`;
-        if (withSound && move) SND.bloom(w / 1000 + 0.1, spots.length % 12);
         spots.push({ x, y: soil - stemH - 4, t: w + 150, hues: hues(draw()) });
         waveEnd = Math.max(waveEnd, w + 600);
       }
