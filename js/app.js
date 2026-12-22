@@ -376,10 +376,10 @@
     $("win-best").textContent = newBest ? (prevBest ? "A new best time!" : "Your first one at this size!") : `Best: ${fmt(prevBest)}`;
     if (store.mode === "daily") $("win-best").textContent += ` · ${streak()}-day streak`;
     $("win-new").textContent = store.mode === "daily" ? "Play Endless" : "New puzzle";
-    // the card comes up once the blimp has sailed its first lap and the last cloud's puffs have risen;
+    // the card comes up once the blimp has sailed its first lap and the last cloud has settled back;
     // a tap or key during the lap brings it at once and parks the blimp
     const showCard = () => { disarmSkip(); clearTimeout(cardT); if (G && G.done) { SND.win(0.1); $("win").hidden = false; } };
-    if (!reduced()) armSkip(() => { parkBlimp(); $("confetti").innerHTML = ""; showCard(); });
+    if (!reduced()) armSkip(() => { parkBlimp(); showCard(); });
     cardT = setTimeout(showCard, reduced() ? 200 : lap + 650);
   }
   let cardT = 0;
@@ -423,44 +423,55 @@
     return order;
   }
 
-  // the blimp sails the finished loop: one brisk lap where each cloud hops as it passes,
+  // the blimp sails the finished loop: one brisk lap where each cloud swells gently as it passes,
   // then it keeps cruising slowly round while you admire it. Returns the first lap's length in ms.
+  // It always faces along the path, turning smoothly through each corner (like the engine in Choo-Choo
+  // Circuit). Heading left it is mirrored rather than rotated past 90 degrees, so the gondola stays
+  // underneath; on an up-or-down stretch it keeps the side it had (Jaime).
+  const headingOf = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+  const turnTo = (from, to) => from + ((((to - from) % 360) + 540) % 360 - 180);   // the short way round
   let sailTok = 0;
   function sail(firstLap) {
     const tok = ++sailTok, order = loopOrder(), N = order.length;
     const layer = $("l-blimp");
     if (!layer || N < 4) return 0;
     const pts = order.map((i) => [cx(i), cy(i)]);
+    const hd = pts.map((p, i) => headingOf(p, pts[(i + 1) % N]));
     layer.innerHTML = `<g class="blimp-ride">${A.blimp(1.08)}</g>`;
     const ride = layer.firstChild;
     const place = (x, y, ang, sx) => ride.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${ang.toFixed(2)}) scale(${sx.toFixed(3)} 1)`);
     if (reduced()) { place(pts[0][0], pts[0][1] - 3, 0, 1); return 0; }
     const fast = Math.min(150, 4000 / N), slow = 520;   // ms per cell
     const lapMs = firstLap ? fast * N : 0;
-    let t0 = null, last = 0, face = 1, sx = 1, ang = 0, lastK = -1, hops = 0;
+    const C = 0.4, smooth = (u) => u * u * (3 - 2 * u);   // the corner turn starts 0.4 of a cell before the corner
+    let t0 = null, last = 0, face = 1, sx = 1, lastK = -1, hops = 0;
     function frame(ts) {
       if (tok !== sailTok || !G || !G.done || !layer.isConnected) return;
       if (t0 === null) t0 = last = ts;
       const el = ts - t0, dt = Math.min(100, ts - last); last = ts;
-      const ease = (tau) => 1 - Math.exp(-dt / tau);       // smoothing that doesn't depend on the frame rate
       const u = el < lapMs ? el / fast : N * (lapMs ? 1 : 0) + (el - lapMs) / slow;
       const k = Math.floor(u) % N, f = u - Math.floor(u);
       const [x0, y0] = pts[k], [x1, y1] = pts[(k + 1) % N];
-      const dx = x1 - x0, dy = y1 - y0;
-      if (dx) face = dx > 0 ? 1 : -1;
-      sx += (face - sx) * ease(lapMs && el < lapMs ? 45 : 110);   // turning round is a quick little squish
-      const want = dy ? (dy > 0 ? 13 : -13) * face : 0;          // nose dips going down, lifts going up
-      ang += (want - ang) * ease(lapMs && el < lapMs ? 60 : 160);
-      place(x0 + dx * f, y0 + dy * f - 3 + Math.sin(ts / 280) * 1.3, ang, sx);
-      // each cloud hops as the blimp passes through it (first lap only; catches up if frames were skipped)
+      // the heading, eased round the corner either side of each cell centre
+      let j = k, m = k, w = 0;
+      if (f < C) { j = (k - 1 + N) % N; w = 0.5 + f / (2 * C); }
+      else if (f > 1 - C) { m = (k + 1) % N; w = (f - (1 - C)) / (2 * C); }
+      const h = hd[j] + (turnTo(hd[j], hd[m]) - hd[j]) * smooth(w);
+      const c = Math.cos(h * Math.PI / 180);
+      if (c > 0.02) face = 1; else if (c < -0.02) face = -1;
+      // changing sides is a quick squash through edge-on (it happens while the blimp points up or down)
+      sx += (face - sx) * (1 - Math.exp(-dt / 40));
+      if (Math.abs(face - sx) < 0.01) sx = face;
+      const ang = sx >= 0 ? h : h - 180;
+      place(x0 + (x1 - x0) * f, y0 + (y1 - y0) * f - 3 + Math.sin(ts / 280) * 1.3, ang, sx);
+      // each cloud swells as the blimp passes through it (first lap only; catches up if frames were skipped)
       const reached = Math.min(Math.floor(u), N);
       while (firstLap && lastK < reached) {
         const cell = order[++lastK % N];
         if (lastK < N && G.beads[cell]) {
           const b = layerBeads.querySelector(`[data-i="${cell}"]`);
-          if (b) { b.classList.remove("hop", "lit"); b.getBoundingClientRect(); b.classList.add("hop", "lit"); }
+          if (b) { b.classList.remove("swell"); b.getBoundingClientRect(); b.classList.add("swell"); }
           SND.step(hops++ % 8);   // a little rising run of notes that starts over every eight clouds
-          cloudLit(cell);
         }
       }
       requestAnimationFrame(frame);
@@ -469,9 +480,8 @@
     return lapMs;
   }
 
-  // the blimp's victory lap: each cloud it passes lights up and gives a puff
+  // the blimp's victory lap: each cloud it passes swells gently and settles back
   function celebrate() {
-    $("confetti").innerHTML = "";
     return sail(true);
   }
   // skipping the lap: the blimp stops, parked still at the start of the loop
@@ -479,28 +489,7 @@
     sailTok++;
     const order = loopOrder(), ride = $("l-blimp") && $("l-blimp").firstChild;
     if (ride && order.length) ride.setAttribute("transform", `translate(${cx(order[0])} ${cy(order[0]) - 3})`);
-  }
-  // a cloud the blimp passes catches the light (a flat sunny flash behind it, its own fill brightens in css) and puffs
-  const PUFF_COLS = [A.colors.blimp, A.colors.lineWin, A.colors.lightBead, A.colors.darkBead, A.colors.good];
-  let puffK = 0;
-  function cloudLit(cell) {
-    const fl = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-    fl.setAttribute("class", "cloud-flash"); fl.setAttribute("cx", cx(cell)); fl.setAttribute("cy", cy(cell)); fl.setAttribute("r", (R * 1.45).toFixed(1));
-    layerHalo.appendChild(fl); setTimeout(() => fl.remove(), 900);
-    const b = layerBeads.querySelector(`[data-i="${cell}"]`);
-    if (b) b.style.setProperty("--lit", G.beads[cell] === 1 ? "#fff2b0" : "#d4cdee");   // white clouds go sunny, rain clouds a pale lilac
-    const fx = $("confetti"), fr = fx.getBoundingClientRect(), br = board.getBoundingClientRect(), k = br.width / (G.n * S);
-    const x = br.left - fr.left + cx(cell) * k, y = br.top - fr.top + cy(cell) * k, many = G.beads.filter(Boolean).length;
-    for (let j = 0, m = many > 14 ? 3 : 4; j < m; j++) {
-      const s = document.createElement("span");
-      s.className = "cloud-puff";
-      s.style.left = (x + (Math.random() * 2 - 1) * 9 * k * 1.6).toFixed(0) + "px";
-      s.style.top = (y - 4 * k).toFixed(0) + "px";
-      s.style.background = PUFF_COLS[puffK++ % PUFF_COLS.length];
-      s.style.animationDelay = (j * 0.07).toFixed(2) + "s";
-      s.style.setProperty("--dx", ((j - (m - 1) / 2) * 24 + Math.random() * 12 - 6).toFixed(0) + "px");
-      fx.appendChild(s); setTimeout(() => s.remove(), 1900);
-    }
+    layerBeads.querySelectorAll(".swell").forEach((b) => b.classList.remove("swell"));
   }
 
   function streak() {
