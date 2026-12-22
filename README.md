@@ -4,7 +4,7 @@ A cozy physics game from Jaime's Cozy Arcade. Drag stones, rocking half-moon sto
 
 Play it at https://jaimewongly.github.io/balance/
 
-- 10 hand-made levels, each with something new: rocking half circles, coconuts that need a cradle, a star that stands on two arms, an arch over a gap, Z pieces that fit together under a low rock, a totem on a rocking base, a T that drops into a slot, and a finale that uses it all. A splash ends the round with a Try again card. Tap a picked block again to turn it. Progress saves on the device and it plays offline
+- 18 hand-made levels in two chapters, each with something new: rocking half circles, coconuts that need a cradle, a star that stands on two arms, an arch over a gap, Z pieces that fit together under a low rock, a totem on a rocking base, a T that drops into a slot; then a second chapter of very tall, wobbly towers full of coconuts, up to a grand finale. A splash ends the round with a Try again card. Tap a block to turn it. Progress saves on the device and it plays offline
 - Drag to place; turn in 45 degree steps with the arrow buttons, a two-finger twist, the mouse wheel or Q and E
 - A Twists picker with sample levels: quickly vanishing blocks, a lilac gravity block that flips gravity a moment after it is placed, and slippery ice
 - `tools/check.js` proves every level can be won: it plays a recorded solution for each with the real physics, and can jiggle every placement to see how forgiving a level is. Its naive check drops every block unturned in tray order to make sure that does not win, and `tryLevel` tries out a draft level and times how long the tower rocks

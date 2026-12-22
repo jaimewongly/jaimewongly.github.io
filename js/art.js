@@ -202,6 +202,7 @@ window.ART = (() => {
       headsOf(piece).forEach(h => {
         const m = hop && hop(h.cx);
         if (m) { ctx.save(); ctx.translate(h.cx, water + m.dy); ctx.scale(m.sx, m.sy); ctx.translate(-h.cx, -water); }
+        if (m && m.feet) feet(ctx, h.cx, bot, h.S, m.kick || 0);
         head(ctx, h.cx + jolt, top, h.S, bot, mood, false);   // (the moss cap is kept but off: under the pieces it read as a smudge)
         if (m) ctx.restore();
       });
@@ -332,6 +333,22 @@ ${SKY_BANDS.map(([y, c]) => `<div class="band" style="--y:${y};background:${c}">
 ${cloud(300, 1.1, 240, -70, "8%")}${cloud(236, 0.9, 320, -230, "52%")}
 ${bird(360, 1, 62, -12, 7.5, "22%")}${bird(392, 1, 78, -50, 9, "70%")}${bird(340, 0.8, 70, -31, 8.2, "45%")}`;
   }
+  // two stubby stone feet under a head (only seen when a head leaps out of the water to celebrate)
+  function feet(ctx, cx, bot, S, kick) {
+    const w = S / 2 - Math.round(S * 0.11);
+    ctx.save(); ctx.lineJoin = "round"; ctx.lineCap = "round";
+    for (const d of [-1, 1]) {
+      const fx = cx + d * w * 0.5, k = d * kick;
+      ctx.save(); ctx.translate(fx, bot - 4); ctx.rotate(k);
+      ctx.fillStyle = C.side; ctx.strokeStyle = O; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.roundRect(-7, -4, 14, 12, 3); ctx.fill(); ctx.stroke();                 // a short leg
+      ctx.beginPath(); ctx.ellipse(d * 5, 11, 13, 7, 0, 0, Math.PI * 2); ctx.fillStyle = C.face; ctx.fill(); ctx.stroke();   // a round foot, toes out
+      ctx.strokeStyle = C.seam; ctx.lineWidth = 1.6; ctx.beginPath();
+      for (const t of [0, 5, 10]) { const x = d * (8 + t * 0.4); ctx.moveTo(x, 6 + t * 0.2); ctx.lineTo(x + d * 2, 9 + t * 0.2); }
+      ctx.stroke(); ctx.restore();
+    }
+    ctx.restore();
+  }
   // The great rock that hangs over some levels is a giant stone head peering down, its chin the rock's
   // underside (same footprint and physics). Drawn as a normal head scaled up, with its outlines kept a
   // little bolder than the small heads' rather than scaled up with it.
@@ -341,8 +358,9 @@ ${bird(360, 1, 62, -12, 7.5, "22%")}${bird(392, 1, 78, -50, 9, "70%")}${bird(340
       get: (t, n) => { const v = t[n]; return typeof v === "function" ? v.bind(t) : v; },
       set: (t, n, v) => { t[n] = n === "lineWidth" ? v * thick : v; return true; }
     });
-    ctx.save(); ctx.translate(piece.x + jolt, bot); ctx.scale(k, k);
-    head(g, 0, (top - bot) / k, 80, 0, mood, false, -96, [0, 0, 10, 10]);
+    // upside down (Jaime): crown towards the tower, chin up out of sight; turning it round also puts the shade on the sunny side's opposite
+    ctx.save(); ctx.translate(piece.x + jolt, bot); ctx.rotate(Math.PI); ctx.scale(k, k);
+    head(g, 0, 0, 80, (bot - top) / k, mood, false, 0, [10, 10, 0, 0]);
     ctx.restore();
   }
   // a little palm on the far island

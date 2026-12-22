@@ -23,6 +23,7 @@ window.LEVELS = (() => {
 
   const rock = (w, bottom) => ({ x: 300, y: (bottom - 220) / 2, w, h: bottom + 220 });   // a rock hanging from above
 
+  const ROCK = { k: "half", turn: 4 };   // a half circle that starts round side down, ready to rock
   const pillar = (x, w = 56, top = TOP) => ({ x, y: top + 70, w, h: 140 });   // a narrow stone
 
   // Third playtest: no two levels alike, awkward new pieces (Z, arch, crescent, hub, coconut cluster, totem),
@@ -37,7 +38,16 @@ window.LEVELS = (() => {
     { name: "Totem pole", platform: [slab(260)], blocks: [{ k: "half", turn: 4 }, { k: "half", turn: 4 }, "plank", "totem", "cluster"], tip: "A tall totem on a rocking base. Keep it right in the middle." },
     { name: "Tower of moons", platform: [slab(220)], blocks: ["small", "plank", "half", "plank", "bighalf"], tip: "One rocker on top of another. Keep everything in the middle." },
     { name: "Mushroom", platform: [slab(180), rock(260, 360)], blocks: ["square", "square", { k: "tee", turn: 4 }, "slot"], tip: "Not much room under the rock. Weigh each side of the cap the same." },
-    { name: "Grand finale", platform: [slab(220)], blocks: ["circle", "saddle", "plank", "circle", { k: "tee", turn: 4 }, "saddle", "slot"], tip: "Everything you've learned, all at once." },
+    { name: "All together", platform: [slab(220)], blocks: ["circle", "saddle", "plank", "circle", { k: "tee", turn: 4 }, "saddle", "slot"], tip: "Everything you've learned, all at once." },
+    // Chapter two (Jaime: more levels, very tall wobbly towers, more coconuts). Added after, so saved progress keeps its place.
+    { name: "Twin palms", platform: [slab(260)], blocks: ["tall", "tall", "long", "saddle", "saddle", "circle", "circle"], tip: "Two tall trunks, a bridge across, and a coconut on each side." },
+    { name: "Tall totems", platform: [slab(260)], blocks: [ROCK, ROCK, "plank", "totem", "rect", "totem", "cluster"], tip: "Two totems on a rocking base. Tall and wobbly!" },
+    { name: "Coconut swing", platform: [slab(260)], blocks: [ROCK, ROCK, "long", "saddle", "saddle", "circle", "circle"], tip: "Coconuts on a rocking bridge. Keep both sides even." },
+    { name: "Coconut bowl", platform: [pillar(241), pillar(359)], blocks: ["arch", "plank", "moon", "circle", "saddle", "circle"], tip: "One coconut in the crescent, one in the notch. Mind the gap below." },
+    { name: "Double decker", platform: [slab(260)], blocks: [ROCK, ROCK, "long", ROCK, ROCK, "long", "cluster"], tip: "Rockers on rockers. Let each layer settle before the next." },
+    { name: "Palm on a swing", platform: [slab(220)], blocks: [ROCK, ROCK, "plank", "tall", "saddle", "circle"], tip: "One tall trunk on a rocking base, with a coconut right at the top." },
+    { name: "Star tower", platform: [slab(200)], blocks: ["hub", "plank", "hub", "plank", "cluster"], tip: "Two stars, each standing on two arms, and a bunch of coconuts on top." },
+    { name: "Grand finale", platform: [slab(260)], blocks: [ROCK, ROCK, "long", "tall", "tall", "long", "saddle", "saddle", "circle", "circle"], tip: "The tallest tower yet: rockers, trunks, a bridge and two coconuts." },
   ];
 
   // one sample level for each twist; Jaime will decide later how twists come in

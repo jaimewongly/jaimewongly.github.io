@@ -450,6 +450,9 @@
   // A block in the water (or flown off) ends the round: a small card with Try again (Jaime's call).
   function roundOver(b, now) {
     cue.hidden = true;
+    // the heads say a low, short "oof" each, a little apart and each at its own pitch, as they jump in surprise
+    level.platform.filter(p => p.h && p.y + p.h / 2 >= WATER).flatMap(p => ART.headsOf(p)).forEach((h, i) =>
+      SND.voice([0.95, 0.8, 1.08, 0.88, 1.02][i % 5], 0, 0.05 + i * 0.07, "oof"));
     phase = "lost"; stopCount(); lostAt = now;
     const sky = b.body.position.y < WATER;
     if (!sky) ripples.push({ x: b.body.position.x, t: now });
@@ -572,11 +575,19 @@
   let celebAt = 0, tumbled = false, snap = null, splashSounds = 0;
   const CELEB_MS = 2400;
   const headDelay = cx => 0.05 + Math.max(0, Math.min(1, cx / W)) * 0.3;   // left to right, a ripple of hops (s)
+  const LEAP = !new URLSearchParams(location.search).has("hop");   // heads leap right out of the water on little feet (Jaime's idea); ?hop for the old squashy hop
   function hopAt(u) {   // u: seconds since this hop began
+    if (LEAP) return leapAt(u);
     if (u < 0 || u > 0.45) return null;
     if (u < 0.08) { const q = u / 0.08; return { dy: 0, sx: 1 + 0.08 * q, sy: 1 - 0.12 * q }; }   // crouch
     if (u < 0.37) { const q = (u - 0.08) / 0.29; return { dy: -30 * 4 * q * (1 - q), sx: 0.95, sy: 1.08 }; }   // up and down, stretched
     const q = (u - 0.37) / 0.08; return { dy: 0, sx: 1.07 - 0.07 * q, sy: 0.9 + 0.1 * q };   // land with a squash
+  }
+  function leapAt(u) {   // a big leap clear of the water: feet show, they kick a little in the air
+    if (u < 0 || u > 0.62) return null;
+    if (u < 0.08) { const q = u / 0.08; return { dy: 0, sx: 1 + 0.08 * q, sy: 1 - 0.1 * q }; }
+    if (u < 0.54) { const q = (u - 0.08) / 0.46, dy = -125 * 4 * q * (1 - q); return { dy, sx: 0.96, sy: 1.06, feet: dy < -8, kick: Math.sin(q * Math.PI * 3) * 0.25 }; }
+    const q = (u - 0.54) / 0.08; return { dy: 0, sx: 1.08 - 0.08 * q, sy: 0.9 + 0.1 * q };
   }
   const HOP2 = 0.6;   // the second hop starts this much later
   function celebrate(now) {

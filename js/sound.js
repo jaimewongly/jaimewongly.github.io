@@ -96,7 +96,7 @@ window.SND = (() => {
             (p, at) => { voiced(260 * p, 170 * p, at, 0.2, [[400, 2, 2.2]], 0.8, "triangle"); }],
     hum:   [(p, at) => { voiced(140 * p, 150 * p, at, 0.12, [[250, 3, 3]], 1, "triangle"); },
             (p, at) => { voiced(150 * p, 120 * p, at, 0.22, [[250, 3, 3], [600, 5, 0.6]], 1, "triangle"); }],
-    oof:   [(p, at) => { noise(at, 0.07, 0.4, 500, 1, "lowpass"); voiced(90 * p, 70 * p, at, 0.12, [[420, 4, 2.6], [900, 6, 1]], 1); },
+    oof:   [(p, at) => { noise(at, 0.07, 0.4, 500, 1, "lowpass"); voiced(82 * p, 58 * p, at, 0.15, [[400, 4, 2.8], [820, 6, 1]], 1); },   // (also the lose "oof")
             (p, at) => { noise(at, 0.05, 0.3, 900, 0.8); voiced(85 * p, 62 * p, at + 0.03, 0.26, [[380, 4, 2.6], [760, 6, 1.2]], 1); }],
   };
   return {
