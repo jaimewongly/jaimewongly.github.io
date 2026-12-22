@@ -19,6 +19,18 @@
   let S;
   try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = blank(); }
   if (!["orders", "daily", "free"].includes(S.mode)) S.mode = "orders";
+  // saves from before the 2026-12-22 cast change hold a friend's old place in the list: find the same friend again
+  // (Clover's boxes go to Daisy; Cubby's and Lacey's to Tumble), and never keep a place that's off the end of the list
+  {
+    const FR0 = window.FRIENDS, BEFORE = window.FRIENDS_BEFORE || [], MOVED = { "carrot-patch": "chess-pals" };
+    const at = (id) => Math.max(0, FR0.findIndex((F) => F.id === id));
+    for (const g of Object.values(S.games || {})) {
+      if (!g || typeof g !== "object") continue;
+      if (!S.cast2 && Number.isInteger(g.friend) && BEFORE[g.friend]) { const id = BEFORE[g.friend]; g.friend = at(MOVED[id] || id); }
+      if (!Number.isInteger(g.friend) || g.friend < 0 || g.friend >= FR0.length) g.friend = 0;
+    }
+    S.cast2 = true;
+  }
   let frozen = false;   // set by the test hook while it resets
   const save = () => { if (frozen) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode: play on without saving */ } };
   SND.set(S.opts.sound);
@@ -124,7 +136,7 @@
     { by: "f", v: "chocStripe", text: "stripy cookies", yay: "Stripes! My favourite!", loved: "loved the stripes" },
     { by: "s", v: "scallop", text: "scallop cookies", yay: "Scallops! My favourite!", loved: "loved the scallops" },
   ];
-  const wishOf = (i) => (FR[i] && FR[i].wish) || WISHES[i % WISHES.length];
+  const wishOf = (i) => (FR[i] && FR[i].wish) || WISHES[((FR[i] && FR[i].was) ?? i) % WISHES.length];
   const greeting = () => {
     const F = FR[friend], n = G.n;
     if (S.mode === "free") return `<b>${F.name}</b> loves ${wishOf(friend).text}! Pack any box you like.`;
