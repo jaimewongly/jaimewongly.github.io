@@ -131,7 +131,7 @@
       neck: `<path d="M56,148 Q100,162 144,148 L142,168 Q100,186 58,168 Z" fill="${RED}" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
         `<path transform="rotate(90 72 172)" d="M72,174 L50,198 L62,204 Z M72,174 L70,206 L82,202 Z" fill="${RED}" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
         `<ellipse cx="72" cy="172" rx="9" ry="7.5" fill="#d8433b" stroke="${O}" stroke-width="3.6"/>`,
-      face: (o) => eyes(o) + cheeks(126, 48) + `<ellipse cx="100" cy="127" rx="8" ry="5.6" fill="${O}"/><ellipse cx="97.5" cy="125.5" rx="2.2" ry="1.4" fill="#fff" opacity=".7"/>` + wMouth(137, o.open),
+      face: (o) => eyes(o) + cheeks(126, 48) + `<path d="M92,122 Q100,118 108,122 Q105,129 100,130 Q95,129 92,122 Z" fill="#4a3a44" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` + wMouth(137, o.open),
       // striped conductor's cap with a darker brim, sitting between the ears
       hat: `<defs><clipPath id="${cc}"><path d="${crown}"/></clipPath></defs><path d="${crown}" fill="${CAP}"/><g clip-path="url(#${cc})">${stripes}</g>` +
         `<path d="${crown}" fill="none" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
