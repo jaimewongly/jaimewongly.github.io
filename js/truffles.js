@@ -112,14 +112,67 @@ window.TRUF = (function () {
       `<path d="M21.5 24.5 A8.5 8.5 0 0 1 38.5 24.5" fill="none" stroke="#ffd27a" stroke-width="1.6"/>` +
       `<path d="M30 26 V17.5 M30 26 L24.5 19.5 M30 26 L35.5 19.5" stroke="#d9772a" stroke-width="1.4" stroke-linecap="round"/>` +
       (f ? face(30, 41, true) : ""),
+    // cherry blossom: white, a five-petal sakura mould with a notch in each petal tip, a soft blush heart (draft)
+    sakura: (f) => {
+      let d = "";
+      for (let i = 0; i <= 200; i++) {
+        const t = (i / 200) * Math.PI * 2, u = t + Math.PI / 2, lobe = Math.pow(Math.abs(Math.cos(2.5 * u)), 0.55);
+        const near = Math.min(...[0, 1, 2, 3, 4].map((j) => Math.abs(Math.atan2(Math.sin(t - (-Math.PI / 2 + j * 2 * Math.PI / 5)), Math.cos(t - (-Math.PI / 2 + j * 2 * Math.PI / 5))))));
+        const r = 22.5 * (0.68 + 0.32 * lobe) - 3.2 * Math.exp(-Math.pow(near / 0.11, 2));
+        d += (i ? " L" : "M") + (30 + Math.cos(t) * r).toFixed(1) + " " + (30.5 + Math.sin(t) * r).toFixed(1);
+      }
+      return `<path ${S(SH.white)} d="${d} Z"/>` +
+        [0, 1, 2, 3, 4].map((j) => { const t = -Math.PI / 2 + j * 2 * Math.PI / 5; return `<path d="M${(30 + Math.cos(t) * 5).toFixed(1)} ${(25.5 + Math.sin(t) * 5).toFixed(1)} L${(30 + Math.cos(t) * 9).toFixed(1)} ${(25.5 + Math.sin(t) * 9).toFixed(1)}" stroke="#ecd3b4" stroke-width="1.5" stroke-linecap="round"/>`; }).join("") +
+        `<circle cx="30" cy="25.5" r="4" fill="#f7c9cf" stroke="#e6a0ab" stroke-width="1.4"/>` +
+        [0, 1, 2, 3, 4].map((j) => { const t = -Math.PI / 2 + (j + 0.5) * 2 * Math.PI / 5; return `<circle cx="${(30 + Math.cos(t) * 2.2).toFixed(1)}" cy="${(25.5 + Math.sin(t) * 2.2).toFixed(1)}" r=".8" fill="#d97f8e"/>`; }).join("") +
+        (f ? face(30, 36.5, false, 0.82) : "");
+    },
+    // chestnut: dark, a plump chestnut with a little point on top and a pale nut-coloured bottom,
+    // rolled in chopped hazelnuts so it is all fuzzy and a bit kooky (draft)
+    chestnut: (f, k) => {
+      let d = "";
+      for (let i = 0; i <= 160; i++) {
+        const t = (i / 160) * Math.PI * 2, x = Math.sin(t), y = -Math.cos(t);
+        const tip = Math.pow(Math.max(0, y), 14) * 7, flat = y < -0.55 ? (y + 0.55) * 7 : 0, fuzz = 1.1 * Math.sin(t * 23) + 0.6 * Math.sin(t * 37);
+        const r = 18 + tip + flat + fuzz;
+        d += (i ? " L" : "M") + (30 + x * r * 1.08).toFixed(1) + " " + (32.5 + y * r * -0.92).toFixed(1);
+      }
+      const crumbs = [[22, 22, 20], [36, 20, -30], [17, 31, 50], [43, 30, -50], [27, 27, 0], [34, 27, 70], [14, 40, 30], [46, 39, -20], [30, 18, 10]];
+      return `<defs><clipPath id="ss-cn${k}"><path d="${d} Z"/></clipPath></defs>` +
+        `<path d="${d} Z" fill="${SH.dark}"/>` +
+        `<g clip-path="url(#ss-cn${k})"><path d="M0 44.5 Q30 41 60 44.5 V60 H0 Z" fill="#c9965e"/>` +
+        crumbs.map(([x, y, r]) => `<path d="M-2.2 .8 L-1 -1.8 L1.9 -1.2 L2.1 1.4 Z" fill="#a8774b" transform="translate(${x} ${y}) rotate(${r})"/>`).join("") + `</g>` +
+        `<path ${S("none")} d="${d} Z"/>` + (f ? face(30, 36, true) : "");
+    },
+    // peppermint bark: a broken shard, dark chocolate underneath, white chocolate on top, crushed peppermint candy (draft)
+    bark: (f, k) => {
+      const body = "M9 24 L27 19 L45 16 L52 27 L50 47 L30 49.5 L11 47 L8 35 Z";
+      // crushed peppermint: solid red pieces and white pieces with a red stripe, each with a thin outline
+      const bits = [[15.5, 25, 15, 0], [24, 22.5, -20, 1], [33, 21, 40, 0], [42, 20.5, -10, 1], [47.5, 27, 60, 0], [21, 29.5, 80, 1], [38.5, 27.5, 25, 1], [29.5, 28, -35, 0]];
+      return `<defs><clipPath id="ss-pb${k}"><path d="${body}"/></clipPath></defs>` +
+        `<path d="${body}" fill="${SH.dark}"/>` +
+        `<g clip-path="url(#ss-pb${k})"><path d="M0 0 H60 V33 Q45 36 30 33.5 Q15 31 0 34 Z" fill="${SH.white}"/>` +
+        bits.map(([x, y, r, w]) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-3.2 -2 L2.8 -2.8 L3.4 2.2 L-2.4 3 Z" fill="${w ? "#fffaf2" : "#d93a42"}" stroke="${O}" stroke-width="1.1" stroke-linejoin="round"/>` + (w ? `<path d="M-1.6 -2.2 L-0.4 2.6 M1.2 -2.5 L2.2 2.3" stroke="#d93a42" stroke-width="1.3"/>` : "") + `</g>`).join("") + `</g>` +
+        `<path ${S("none")} d="${body}"/>` + (f ? face(30, 41.5, true) : "");
+    },
+    // cocoa truffle: dark, a hand-rolled round truffle (a little lumpy), with soft cocoa powder settled on top
+    truffle: (f, k) => {
+      const d = ring(30, 32.5, 17.5, 0.9, 5, 120);
+      return `<defs><clipPath id="ss-tf${k}"><path d="${d}"/></clipPath></defs>` +
+        `<path d="${d}" fill="${SH.dark}"/>` +
+        `<g clip-path="url(#ss-tf${k})"><path d="M8 27 C14 22 19 25 24 22.5 C29 20 33 24 38 21.5 C43 19 47 24 52 25 V0 H8 Z" fill="#8f5d3d"/></g>` +
+        `<path ${S("none")} d="${d}"/>` + (f ? face(30, 37, true) : "");
+    },
   };
   const NAMES = { caramel: "Salted caramel", pbcup: "Peanut butter cup", rose: "Rose water", cherry: "Cherry cordial",
     coffee: "Coffee bean", coconut: "Coconut snow", pistachio: "Pistachio", hazelnut: "Hazelnut praline",
-    mint: "Mint leaf", orange: "Candied orange" };
-  const KINDS = Object.keys(D);
+    mint: "Mint leaf", orange: "Candied orange", sakura: "Cherry blossom", chestnut: "Chestnut crunch", bark: "Peppermint bark", truffle: "Cocoa truffle" };
+  // every chocolate: the game picks each box's flavours from all of them, and the menu shows them all
+  const ALL = Object.keys(D);
+  const KINDS = ALL;
   // how far to lift each drawing so every chocolate's base rests at the same height (y 47),
   // just below the middle of its doily, with the frill showing in front
-  const SEAT = { caramel: -2, pbcup: -3, rose: -4, cherry: -4.5, coffee: -1, coconut: -4, pistachio: -3.5, hazelnut: -3.8, mint: -3.5, orange: -4 };
+  const SEAT = { caramel: -2, pbcup: -3, rose: -4, cherry: -4.5, coffee: -1, coconut: -4, pistachio: -3.5, hazelnut: -3.8, mint: -3.5, orange: -4, sakura: -3, chestnut: -3, bark: -2.5, truffle: -1.5 };
   const seat = (kind, body) => `<g transform="translate(0 ${SEAT[kind] || 0})">${body}</g>`;
   function svg(kind, o = {}) {
     const k = ++uid, s = o.size || 40;
@@ -127,5 +180,5 @@ window.TRUF = (function () {
   }
   // the drawing alone (no <svg> wrapper), in the 60 x 60 box, for placing inside another drawing
   const inner = (kind, face) => seat(kind, D[kind](!!face, ++uid));
-  return { svg, inner, KINDS, NAMES };
+  return { svg, inner, KINDS, ALL, NAMES };
 })();
