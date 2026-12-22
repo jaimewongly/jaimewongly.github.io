@@ -77,7 +77,7 @@
   for (let c = 0; c < 10; c++) { const s = document.createElement('div'); s.className = 'slot'; board.appendChild(s); slots.push(s); }
 
   function start(opt = {}) {
-    closeWin(true);
+    closeWin(true); SND.stopWin();
     gkey = isDaily() ? 'daily-' + today() : 'classic-' + S.settings.suits;
     let saved = S.games[gkey];
     if (opt.fresh || !saved || !saved.g || saved.g.suits !== suits()) {

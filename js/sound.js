@@ -5,7 +5,10 @@
 // Phones and iPads pause audio when the page is hidden: the next real tap wakes it again (Double Bubble's wakeAudio).
 window.SND = (() => {
   const VOLUME = 0.095;  // measured with sound-lab volume-check: place ≈ -32, win ≈ -21, peaks under -14 dBFS
-  let ctx = null, out = null, on = true, noiseBuf = null, lastHop = 0, stale = false;
+  let ctx = null, out = null, on = true, noiseBuf = null, lastHop = 0, stale = false, winH = null;
+  // the win: "Card Cascade", Jaime's pick in the Sound Lab (js/winsound.js), played through js/winfx.js into
+  // the master volume; WIN_GAIN matches its peak to the old kalimba-tune win
+  const WIN_GAIN = 1.6;
 
   // The loudness standard shared by all the games: one master volume, a gentle compressor so the
   // win never gets harsh, then a safety limiter for the peaks.
@@ -83,7 +86,6 @@ window.SND = (() => {
     glock: [[1, 1, 0.9], [2.76, 0.35, 0.25], [5.4, 0.15, 0.08]],
     marimba: [[1, 1, 0.45], [3.93, 0.3, 0.07], [9.2, 0.06, 0.025]],
     celesta: [[1, 1, 0.55], [2, 0.18, 0.2], [4, 0.06, 0.07]],
-    kalimba: [[1, 1, 0.7], [5.95, 0.22, 0.07], [3.01, 0.06, 0.12]],
   };
   // one soft room (a made-up 1.4 s echo) per audio context, so a fresh context after a phone
   // wake-up gets a fresh room and nothing from the old context is ever reused
@@ -188,13 +190,13 @@ window.SND = (() => {
     hint() { lab(1.9, (v) => { v.bell({ f: N.E5, vol: 0.06, parts: INST.celesta, wet: 0.25 }); v.bell({ at: 0.07, f: N.A5, vol: 0.06, parts: INST.celesta, wet: 0.25 }); }); },
     // a whole King-to-Ace run is done: a quick happy glockenspiel run up
     run() { lab(2.4, (v) => [N.C6, N.E6, N.G6, N.C7].forEach((f, i) => v.bell({ at: i * 0.07, f, vol: 0.05, parts: INST.glock, wet: 0.3 }))); },
-    // all eight runs: a warm kalimba tune with a sparkle on top
+    // all eight runs: Card Cascade as the cards bounce home; a new game fades it out (stopWin)
     win() {
-      lab(3.3, (v) => {
-        [N.C5, N.E5, N.G5, N.C6, N.G5, N.C6, N.E6].forEach((f, i) => v.bell({ at: i * 0.12, f, vol: 0.09, parts: INST.kalimba, wet: 0.3 }));
-        [N.C7, N.G6, N.E6].forEach((f, i) => v.bell({ at: 0.95 + i * 0.08, f, vol: 0.035, parts: INST.celesta, wet: 0.4 }));
-      });
+      const c = ensure(); if (!c || !window.WinSound) return;
+      this.stopWin();
+      winH = window.WinSound.play(c, out, WIN_GAIN);
     },
+    stopWin() { if (winH) { winH.stop(); winH = null; } },
     // button taps in menus: a tiny click
     tap() { noise({ dur: 0.03, from: 2400, to: 1600, vol: 0.6, q: 1.4 }); },
   };
