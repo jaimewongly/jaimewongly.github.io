@@ -279,6 +279,8 @@
     if (pose === "think") s += `<path d="M66,96 L84,91 M134,96 L116,91" stroke="${O}" stroke-width="3.6" stroke-linecap="round"/>`;
     s += `<ellipse cx="${ex1 - 18}" cy="${ey + 19}" rx="11" ry="6.5" fill="#ffb0c0"/><ellipse cx="${ex2 + 18}" cy="${ey + 19}" rx="11" ry="6.5" fill="#ffb0c0"/>`;
     s += `<path d="M93,124 Q100,120 107,124 Q104,130 100,131 Q96,130 93,124 Z" fill="#5a4636" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    // whiskers, like the cats and Cheese (Jaime, 2026-12-21)
+    s += `<path d="M45,127 L23,122 M44,133 L20,133 M155,127 L177,122 M156,133 L180,133" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>`;
     s += pose === "cheer" || pose === "wave" ? `<path d="M90,${my + 1} Q100,${my + 14} 110,${my + 1} Z" fill="#e8687f" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`
       : pose === "think" ? `<path d="M93,${my + 2} Q100,${my - 1} 107,${my + 2}" fill="none" stroke="${O}" stroke-width="3.2" stroke-linecap="round"/>`
         : `<path d="M91,${my} Q95.5,${my + 5} 100,${my} Q104.5,${my + 5} 109,${my}" fill="none" stroke="${O}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`;
