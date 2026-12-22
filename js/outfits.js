@@ -72,6 +72,10 @@
       const c = 50 + (i - (n - 1) / 2) * step;
       el.classList.add("fb");
       el.style.left = (c - wPct / 2).toFixed(3) + "%"; el.style.width = wPct.toFixed(3) + "%";
+      // a small soft shadow on the grass under their feet (Jaime: they shouldn't look like they float)
+      const sh = document.createElement("span"); sh.className = "fb-sh";
+      sh.style.left = (c - wPct * 0.34).toFixed(3) + "%"; sh.style.width = (wPct * 0.68).toFixed(3) + "%";
+      row.appendChild(sh);
       row.appendChild(el);
     });
     row.classList.add("dressed");
