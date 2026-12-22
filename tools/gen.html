@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"></head><body>
+<pre id="out">working</pre>
+<script>
+// Dress-Up Closet generator: draws every friend from their own game's code, with each swappable colour
+// turned into a token (@name@) and each swappable part into a marker (@HAT@, @ITEM@). The closet fills them in.
+const CODE = "file:///C:/Users/justi/code/";
+const O = "#7a4e32";
+const load = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error(src)); document.head.appendChild(s); });
+const kit = async (path) => { delete window.MASCOTS; await load(CODE + path); return window.MASCOTS; };
+const rec = (s, map) => { let t = s; Object.keys(map).forEach((k, i) => { t = t.split(k).join("\u0001" + i + "\u0001"); }); Object.values(map).forEach((v, i) => { t = t.split("\u0001" + i + "\u0001").join(v); }); return t; };
+const count = (s, k) => s.split(k).length - 1;
+const VB = "0 -40 200 290";
+const OUT = { friends: {} };
+const need = (cond, msg) => { if (!cond) throw new Error(msg); };
+
+async function run() {
+  // ---------------- Tumble (Sock Drawer) ----------------
+  {
+    const M = await kit("sock-drawer/js/mascots.js"); delete window.ART; await load(CODE + "sock-drawer/js/art.js"); const ART = window.ART;
+    const T = M.A.tumble;
+    const BODY = "M70,158 C60,182 56,206 60,222 C63,236 90,238 96,230 L104,230 C110,238 137,236 140,222 C144,206 140,182 130,158 Z";
+    // the overalls stay inside his body, so his paws sit on top (the round-5 paw fix)
+    const body = `<defs><clipPath id="ovb"><path d="${BODY}"/></clipPath></defs><g clip-path="url(#ovb)">${rec(T.body, { "#6f9fd8": "@ov@", "#5b88c2": "@ovp@" })}</g>`;
+    const svg = M.build({ ...T, body, item: "@ITEM@" }, "idle", { vb: VB });
+    const held = (pair) => `<g transform="translate(168 192) rotate(-10)">` + ART.sock(0, 0, 60, { pair, mood: "happy" }).replace(/stroke-width="([\d.]+)"/g, (_, w) => `stroke-width="${+(w * 1.15).toFixed(2)}"`) + `</g>`;
+    const P = ART.PAIRS;
+    OUT.friends.tumble = { svg, frags: { ITEM: { hearts: held(P[1]), stripes: T.item, daisies: held(P[0]), zigzag: held(P[3]), gingham: held(P[4]), stars: held(P[5]), dots: held(P[6]), rainbow: held(P[7]) } } };
+  }
+  // ---------------- Capy (Little Lagoons) ----------------
+  {
+    const M = await kit("little-lagoons/js/mascots.js"), C = M.A.capy;
+    const neck = rec(C.neck, { "#ffa3bd": "@l0@", "#ef7396": "@l1@", "#ff8466": "@l2@", "#e0563c": "@l3@", "#ffc94a": "@l4@", "#f2a92c": "@l5@", "#ee4e5c": "@l6@", "#c23442": "@l7@" });
+    const svg = M.build({ ...C, hat: "@HAT@", neck }, "idle", { vb: VB });
+    const at = (inner) => `<g transform="translate(110 50) rotate(10) scale(1.05)">${inner}</g>`;
+    const leaf = `<path d="M2,-16 C8,-24 18,-24 22,-20 C16,-14 8,-14 2,-16 Z" fill="#7cc46a" stroke="${O}" stroke-width="3" stroke-linejoin="round"/><path d="M0,-17 V-12" stroke="${O}" stroke-width="3" stroke-linecap="round"/>`;
+    const pineBody = "M0,-11 C8,-11 11,-5 11,2 C11,10 6,14 0,14 C-6,14 -11,10 -11,2 C-11,-5 -8,-11 0,-11 Z";
+    OUT.friends.capy = { svg, frags: { HAT: {
+      yuzu: C.hat,
+      peach: at(leaf + `<path d="M0,-13 C10,-15 15,-6 14,2 C13,10 7,14 0,14 C-7,14 -13,10 -14,2 C-15,-6 -10,-15 0,-13 Z" fill="#ffbe94" stroke="${O}" stroke-width="3.6" stroke-linejoin="round"/><path d="M0,-12 C-5,-4 -5,6 -1,12" fill="none" stroke="#e8946a" stroke-width="2.2" stroke-linecap="round"/>`),
+      lime: at(leaf + `<circle r="13.5" fill="#a9d86e" stroke="${O}" stroke-width="3.6"/><circle cx="-4" cy="-4" r="1.5" fill="#86bf4e"/><circle cx="5" cy="2" r="1.5" fill="#86bf4e"/><circle cx="-1" cy="6" r="1.3" fill="#86bf4e"/>`),
+      strawberry: at(`<path d="M0,-12 C9,-14 15,-8 14,0 C13,8 6,14 0,17 C-6,14 -13,8 -14,0 C-15,-8 -9,-14 0,-12 Z" fill="#ee5a5a" stroke="${O}" stroke-width="3.6" stroke-linejoin="round"/><g fill="#ffe7a3"><ellipse cx="-6" cy="-2" rx="1.2" ry="1.8"/><ellipse cx="5" cy="-3" rx="1.2" ry="1.8"/><ellipse cx="0" cy="5" rx="1.2" ry="1.8"/><ellipse cx="-5" cy="8" rx="1.2" ry="1.8"/><ellipse cx="6" cy="7" rx="1.2" ry="1.8"/></g><path d="M-9,-12 L-3,-9 L0,-15 L3,-9 L9,-12 L5,-7 Q0,-5 -5,-7 Z" fill="#7cc46a" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>`),
+      pineapple: at(`<g transform="translate(0 -2) scale(1.3)"><path d="M0,-10 L-7,-24 L-2,-18 L0,-28 L2,-18 L7,-24 Z" fill="#7cc46a" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/><defs><clipPath id="pn"><path d="${pineBody}"/></clipPath></defs><path d="${pineBody}" fill="#ffc94a"/><g clip-path="url(#pn)"><path d="M-14,-8 L10,16 M-14,2 L4,20 M-6,-14 L16,8 M-14,8 L10,-16 M-8,16 L14,-6 M-2,20 L16,2" stroke="#e0a93c" stroke-width="2"/></g><path d="${pineBody}" fill="none" stroke="${O}" stroke-width="3.6" stroke-linejoin="round"/></g>`),
+      orange: at(leaf + `<circle r="15" fill="#ff9a4d" stroke="${O}" stroke-width="3.6"/><circle cx="-5" cy="-4" r="1.5" fill="#ef8034"/><circle cx="5" cy="3" r="1.5" fill="#ef8034"/><circle cx="-2" cy="7" r="1.3" fill="#ef8034"/><circle cx="6" cy="-6" r="1.3" fill="#ef8034"/>`),
+    } } };
+  }
+  // ---------------- Baba (Choo-Choo) ----------------
+  {
+    const M = await kit("slitherlink/js/mascot-kit.js"), B = M.A.conductor;
+    const hat = rec(B.hat, { "#7fa7d6": "@cap@", "#5b7fb4": "@capb@", "#fffaf3": "@caps@", "#ffd166": "@badge@" });
+    const neck = rec(B.neck, { "#e5534b": "@nk@", "#d8433b": "@nkd@" });
+    OUT.friends.baba = { svg: M.build({ ...B, hat, neck }, "idle", { vb: VB }) };
+  }
+  // ---------------- Daisy (Carrot Patch) ----------------
+  {
+    const M = await kit("carrot-patch/js/mascots.js"), D = M.A.bunny;
+    need(count(D.neck, "#e8504f") === 1, "daisy neck colour");
+    const svg = M.build({ ...D, neck: rec(D.neck, { "#e8504f": "@nk@" }) }, "idle", { vb: VB, hooks: { earL: "ear-l", earR: "ear-r" } })
+      .replace("<style>", "<style>.b-sad{display:none}");
+    OUT.friends.daisy = { svg };
+  }
+  // ---------------- Pepper (Cozy Kitchen) ----------------
+  {
+    const M = await kit("cozy-kitchen/js/mascots.js"), P = M.A.pepper;
+    OUT.friends.pepper = { svg: M.build({ ...P, neck: rec(P.neck, { "#e5534b": "@nk@", "#d8433b": "@nkd@" }) }, "idle", { vb: VB }) };
+  }
+  // ---------------- Mochi (Yarn Paws) ----------------
+  {
+    const M = await kit("yarn-paws/js/mascots.js"), K = M.A.mochi;
+    OUT.friends.mochi = { svg: M.build({ ...K, neck: rec(K.neck, { "#ff8fb8": "@bt@" }) }, "idle", { vb: VB }) };
+  }
+  // ---------------- Jingles and Pip (Big Top Meadow) ----------------
+  {
+    const M = await kit("circus-tents/js/mascots.js"), J = M.A.bear, S = M.A.seal;
+    const hat = rec(J.hat, { "#4ecdc4": "@h1@", "#ff6b6b": "@h2@", "#ffd166": "@hb@" });
+    const neck = rec(J.neck, { "#ffd166": "@rf@", "#f2b43a": "@rfd@" });
+    const item = rec(J.item, { "#ffd166": "@b1@", "#ff6b6b": "@b2@" });
+    OUT.friends.jingles = { svg: M.build({ ...J, hat, neck, item }, "idle", { vb: VB }) };
+    const over = S.over;
+    OUT.friends.pip = { svg: M.build({ ...S, over: (u, o) => rec(over(u, o), { "#ff8070": "@ball@", "#fff4dc": "@band@" }) }, "idle", { vb: VB }) };
+  }
+  // ---------------- Leelee (Dim Sums) ----------------
+  {
+    const M = await kit("kakuro/js/mascots.js"); await load(CODE + "kakuro/js/dimsum.js"); await load(CODE + "kakuro/js/leelee.js");
+    let svg = LEELEE.svg("a", "idle", { noItem: true, vb: VB });
+    need(count(svg, "#f5bf4f") >= 3, "leelee bow");
+    svg = svg.split("#f5bf4f").join("@bow@").replace("</g></svg>", "@ITEM@</g></svg>");
+    // her chopsticks, with the bow's colour on the tips, holding one piece of dim sum (as leelee.js draws them)
+    const chop = (kind) => `<g transform="translate(162 204) rotate(14)">` +
+      `<path d="M-4 8 L-2 -42 M4 8 L2 -42" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M-4 8 L-2 -42 M4 8 L2 -42" stroke="#e3b878" stroke-width="3" stroke-linecap="round"/>` +
+      `<path d="M-3.4 -4 L-3.1 6 M3.4 -4 L3.1 6" stroke="@bow@" stroke-width="3" stroke-linecap="butt"/>` +
+      `<svg x="-21" y="-80" width="42" height="42" viewBox="0 0 60 60" overflow="visible">${DIMSUM.inner(kind)}</svg></g>`;
+    const ITEM = {}; for (const k of ["hargow", "siumai", "bao", "tart", "xlb", "mango"]) ITEM[k] = chop(k);
+    OUT.friends.leelee = { svg, frags: { ITEM } };
+  }
+  // ---------------- Mabel (Parcel Post) ----------------
+  {
+    delete window.ART; await load(CODE + "parcel-post/js/art.js");
+    let s = ART.mouse("idle");
+    s = rec(s, { "#8fbdf0": "@cap@", "#6f9fd6": "@capd@", "#f7cf55": "@bag@" }).replace(/viewBox="[^"]*"/, `viewBox="${VB}"`);
+    OUT.friends.mabel = { svg: s };
+  }
+  // ---------------- Snowball (Snowfall Stars) ----------------
+  {
+    window.Art = {};
+    const src = await (await fetch(CODE + "snowfall-stars/js/pom.js")).text();
+    (0, eval)(src);
+    let s = window.Art.pom("idle");
+    need(count(s, "#ff7a6b") > 0, "snowball scarf");
+    s = rec(s, { "#ff7a6b": "@sc@", "#fff4e8": "@scs@" }).replace(/viewBox="[^"]*"/, `viewBox="${VB}"`);
+    OUT.friends.snowball = { svg: s };
+  }
+  // ---------------- Lion (Chess Pals) ----------------
+  {
+    delete window.Art; await load(CODE + "chess-pals/js/art.js");
+    let s = window.Art.pal("lion", "idle");
+    const a = s.indexOf('<g transform="translate(100,50)"><path d="M-20,6');
+    need(a > 0, "lion crown");
+    const b = s.indexOf("</g>", a) + 4;
+    const crown = rec(s.slice(a, b), { "#ffd166": "@cr@", "#ff8fb8": "@gem@" });
+    OUT.friends.lion = { svg: s.slice(0, a) + crown + s.slice(b) };
+  }
+  // ---------------- Hazel and Skunky (Tile Garden; Skunky as the arcade draws her for Cookie Box) ----------------
+  {
+    const M = await kit("cozy-kitchen/js/mascots.js");
+    const chefHat = `<g transform="translate(0,-6)">${M.A.pepper.hat}</g>`;
+    delete window.ART; await load(CODE + "tile-garden/js/art.js"); const TG = window.ART;
+    const grow = (v) => v.replace(/(<svg[^>]*>)/, '$1<g transform="translate(100 244) scale(1.16) translate(-100 -244)">').replace(/<\/svg>\s*$/, "</g></svg>").replace('viewBox="0 0 200 250"', `viewBox="${VB}"`);
+    const roundBelly = (v) => v.replace(/<path d="M82,178 C80,196 84,214 100,216[^>]*\/>/, (m) => `<ellipse cx="100" cy="198" rx="20" ry="20" fill="${(m.match(/fill="([^"]+)"/) || [])[1]}"/>`);
+    // Hazel: her straw sun hat's band and flowers
+    let h = TG.hazel("idle");
+    need(count(h, "#8fd47a") > 0 && count(h, "#ff9ab5") > 0, "hazel hat");
+    OUT.friends.hazel = { svg: grow(roundBelly(rec(h, { "#8fd47a": "@hb@", "#ff9ab5": "@fl@" }))) };
+    // Skunky: Hazel's shape in the black bear's colour, white stripe, chef's hat, and a Cookie Box cookie in her paw
+    let v = TG.hazel("idle");
+    const a = v.indexOf('<defs><clipPath id="hze'); const b = v.indexOf('</g></g>', a) + 8; v = v.slice(0, a) + v.slice(b);
+    v = v.replace(/<g transform="translate\(166,204\) rotate\(16\) scale\(1\.2\)">[\s\S]*?<\/g>/, "@ITEM@");
+    need(v.includes("@ITEM@"), "skunky acorn");
+    v = v.replace(/<\/g><\/svg>$/, chefHat + "</g></svg>");
+    v = roundBelly(v);
+    v = v.replaceAll("#f2ad6c", "#8983aa").replaceAll("#eba062", "#8983aa").replaceAll("#fde6c8", "#fffaf2").replaceAll("#d98c52", "#8983aa").replaceAll("#f2b47a", "#fffaf2").replace(/<path d="M65\.1,182\.6[^>]*\/>/, "");
+    v = v.replace(/(<g transform="translate\(0,-6\)">)(<path d="M47,78)/, `$1<clipPath id="skh"><path d="M100,56 C146,56 172,78 172,114 C172,150 142,168 100,168 C58,168 28,150 28,114 C28,78 54,56 100,56 Z"/></clipPath><path clip-path="url(#skh)" d="M86,40 C88,66 92,92 94,118 L106,118 C108,92 112,66 114,40 Z" fill="#fffaf2"/>$2`);
+    // Cookie Box's own cookies: four shapes x four finishes
+    delete window.ART; delete window.Art;
+    await load(CODE + "cookie-box/js/house-kit.js"); await load(CODE + "cookie-box/js/cookies.js"); await load(CODE + "cookie-box/js/art.js");
+    const CK = window.ART, ITEM = {};
+    for (const sh of ["flower", "heart", "scallop", "teddy"]) for (const f of ["chocDip", "sprinkle", "chocStripe", "pinkLace"])
+      ITEM[sh + "-" + f] = CK.cookie({ s: sh, f }).replace(/<svg [^>]*?(viewBox="[^"]*")[^>]*>/, (m, vb) => `<svg x="133" y="166" width="66" height="66" ${vb} overflow="visible">`);
+    OUT.friends.skunky = { svg: grow(v), frags: { ITEM } };
+  }
+}
+run().then(() => { document.getElementById("out").textContent = JSON.stringify(OUT); })
+  .catch((e) => { document.getElementById("out").textContent = "ERROR " + e.message + "\n" + e.stack; });
+</script>
+</body></html>

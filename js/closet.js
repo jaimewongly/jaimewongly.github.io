@@ -1,0 +1,347 @@
+// Dress-Up Closet: dress the arcade friends in the things they already wear, in new colours.
+// The formula (Jaime, 2026-12-22): tried-and-true pieces each friend already has, in solid colours;
+// patterns only where a game already draws them (Tumble's socks, Cookie Box's cookies, Leelee's dim sum).
+// Choices save to the shared key "cozy.wardrobe" on jaimewongly.github.io, so games can pick them up later:
+//   {"v":1,"tumble":{"overalls":"mint","sock":"hearts"},"capy":{"fruit":"peach","lei":"seaglass"}, ...}
+// Only choices that differ from the usual look are stored.
+(function () {
+  "use strict";
+  const KEY = "cozy.wardrobe", OWN = "dressup.v1";
+
+  // ---------------- the friends and their pieces ----------------
+  // piece: { id, label, crop (viewBox for the tile picture), options: [{ id, label, c: {token: colour} } | { id, label, f: frag key }] }
+  // The first option is always the usual look.
+  const FRIENDS = [
+    { id: "tumble", name: "Tumble", game: "Sock Drawer", pieces: [
+      { id: "overalls", label: "Overalls", crop: "40 140 120 104", options: [
+        { id: "denim", label: "Denim", c: { ov: "#6f9fd8", ovp: "#5b88c2" } },
+        { id: "tomato", label: "Tomato", c: { ov: "#ee8079", ovp: "#d9655e" } },
+        { id: "mint", label: "Mint", c: { ov: "#8fd3bd", ovp: "#72bea5" } },
+        { id: "mustard", label: "Mustard", c: { ov: "#ebb54a", ovp: "#d29a35" } },
+      ] },
+      { id: "sock", label: "Sock", marker: "ITEM", crop: "128 140 80 80", options: [
+        { id: "hearts", label: "Sky hearts", f: "hearts" },
+        { id: "stripes", label: "Stripes", f: "stripes" },
+        { id: "daisies", label: "Daisies", f: "daisies" },
+        { id: "zigzag", label: "Zigzag", f: "zigzag" },
+        { id: "gingham", label: "Gingham", f: "gingham" },
+        { id: "stars", label: "Starry night", f: "stars" },
+        { id: "dots", label: "Butter dots", f: "dots" },
+        { id: "rainbow", label: "Rainbow", f: "rainbow" },
+      ] },
+    ] },
+    { id: "capy", name: "Capy", game: "Little Lagoons", pieces: [
+      { id: "fruit", label: "Head fruit", marker: "HAT", crop: "62 -6 96 84", options: [
+        { id: "yuzu", label: "Yuzu", f: "yuzu" }, { id: "peach", label: "Peach", f: "peach" }, { id: "lime", label: "Lime", f: "lime" },
+        { id: "strawberry", label: "Strawberry", f: "strawberry" }, { id: "pineapple", label: "Pineapple", f: "pineapple" }, { id: "orange", label: "Orange", f: "orange" },
+      ] },
+      { id: "lei", label: "Lei", crop: "48 140 104 92", options: [
+        { id: "hibiscus", label: "Hibiscus", c: { l0: "#ffa3bd", l1: "#ef7396", l2: "#ff8466", l3: "#e0563c", l4: "#ffc94a", l5: "#f2a92c", l6: "#ee4e5c", l7: "#c23442" } },
+        { id: "seaglass", label: "Sea glass", c: { l0: "#9fdcc6", l1: "#5fb89c", l2: "#8fd0e8", l3: "#5aa8c8", l4: "#fff3dc", l5: "#ffc94a", l6: "#9fdcc6", l7: "#5fb89c" } },
+        { id: "sunshine", label: "Sunshine", c: { l0: "#fff3dc", l1: "#ffc94a", l2: "#ffc94a", l3: "#f2a92c", l4: "#ffe08a", l5: "#ff9a4d", l6: "#ff9a4d", l7: "#e0763c" } },
+        { id: "coral", label: "Coral", c: { l0: "#fff3dc", l1: "#ff8466", l2: "#ff8466", l3: "#e0563c", l4: "#fff3dc", l5: "#ff8466", l6: "#ff8466", l7: "#e0563c" } },
+      ] },
+    ] },
+    { id: "baba", name: "Baba", game: "Choo-Choo Circuit", pieces: [
+      { id: "cap", label: "Cap", crop: "44 14 112 90", options: [
+        { id: "blue", label: "Blue stripes", c: { cap: "#7fa7d6", capb: "#5b7fb4", caps: "#fffaf3", badge: "#ffd166" } },
+        { id: "green", label: "Green stripes", c: { cap: "#8cc98a", capb: "#5f9e6a", caps: "#fffaf3", badge: "#ffd166" } },
+        { id: "red", label: "Red stripes", c: { cap: "#ee6a60", capb: "#c4463e", caps: "#fffaf3", badge: "#fffaf3" } },
+        { id: "solid-red", label: "Solid red", c: { cap: "#e5605a", capb: "#c4463e", caps: "#e5605a", badge: "#ffd166" } },
+        { id: "solid-navy", label: "Solid navy", c: { cap: "#56709f", capb: "#3f5682", caps: "#56709f", badge: "#ffd166" } },
+        { id: "solid-forest", label: "Solid forest", c: { cap: "#6aa96b", capb: "#4f8a55", caps: "#6aa96b", badge: "#ffd166" } },
+        { id: "solid-mustard", label: "Solid mustard", c: { cap: "#f0c055", capb: "#d9a63e", caps: "#f0c055", badge: "#fff6dc" } },
+      ] },
+      { id: "neck", label: "Neckerchief", crop: "40 136 120 90", options: [
+        { id: "red", label: "Red", c: { nk: "#e5534b", nkd: "#d8433b" } },
+        { id: "yellow", label: "Yellow", c: { nk: "#f5bf4f", nkd: "#e0a93c" } },
+        { id: "sky", label: "Sky blue", c: { nk: "#7fa7d6", nkd: "#5b7fb4" } },
+        { id: "forest", label: "Forest", c: { nk: "#6aa96b", nkd: "#4f8a55" } },
+      ] },
+    ] },
+    { id: "skunky", name: "Skunky", game: "Cookie Box", pieces: [
+      { id: "shape", label: "Cookie shape", marker: "ITEM", crop: "128 160 80 80", options: [
+        { id: "flower", label: "Flower" }, { id: "heart", label: "Heart" }, { id: "scallop", label: "Scallop" }, { id: "teddy", label: "Teddy" },
+      ] },
+      { id: "finish", label: "Cookie finish", marker: "ITEM", crop: "128 160 80 80", options: [
+        { id: "chocDip", label: "Chocolate dip" }, { id: "sprinkle", label: "Sprinkles" }, { id: "chocStripe", label: "Choc stripe" }, { id: "pinkLace", label: "Pink lace" },
+      ] },
+    ], frag: (sel) => ({ ITEM: (sel.shape || "flower") + "-" + (sel.finish || "chocDip") }) },
+    { id: "leelee", name: "Leelee", game: "Dim Sums", pieces: [
+      { id: "bow", label: "Bow", crop: "60 140 80 70", options: [
+        { id: "mustard", label: "Mustard", c: { bow: "#f5bf4f" } }, { id: "mint", label: "Mint", c: { bow: "#8fd3bd" } },
+        { id: "coral", label: "Coral", c: { bow: "#ff8466" } }, { id: "sky", label: "Sky blue", c: { bow: "#7fb6e8" } }, { id: "red", label: "Red", c: { bow: "#e5534b" } },
+      ] },
+      { id: "dimsum", label: "Dim sum", marker: "ITEM", crop: "128 104 84 84", options: [
+        { id: "hargow", label: "Har gow", f: "hargow" }, { id: "siumai", label: "Siu mai", f: "siumai" }, { id: "bao", label: "Bao", f: "bao" },
+        { id: "tart", label: "Egg tart", f: "tart" }, { id: "xlb", label: "Soup dumpling", f: "xlb" }, { id: "mango", label: "Mango pudding", f: "mango" },
+      ] },
+    ] },
+    { id: "jingles", name: "Jingles", game: "Big Top Meadow", pieces: [
+      { id: "hat", label: "Jester hat", crop: "50 -14 100 84", options: [
+        { id: "teal", label: "Teal and red", c: { h1: "#4ecdc4", h2: "#ff6b6b", hb: "#ffd166" } },
+        { id: "sky", label: "Sky and butter", c: { h1: "#7fb6e8", h2: "#f5c95a", hb: "#ff8466" } },
+        { id: "mint", label: "Mint and coral", c: { h1: "#8fd3bd", h2: "#ff8466", hb: "#ffd166" } },
+        { id: "navy", label: "Navy and red", c: { h1: "#56709f", h2: "#ff6b6b", hb: "#ffd166" } },
+      ] },
+      { id: "ruff", label: "Ruff", crop: "40 132 120 84", options: [
+        { id: "yellow", label: "Yellow", c: { rf: "#ffd166", rfd: "#f2b43a" } }, { id: "cream", label: "Cream", c: { rf: "#fff6dc", rfd: "#ecd9b0" } },
+        { id: "mint", label: "Mint", c: { rf: "#bfe7d6", rfd: "#98d3bd" } }, { id: "sky", label: "Sky", c: { rf: "#cfe6f7", rfd: "#a9cdea" } },
+      ] },
+      { id: "ball", label: "Ball", crop: "136 180 70 70", options: [
+        { id: "classic", label: "Yellow and red", c: { b1: "#ffd166", b2: "#ff6b6b" } }, { id: "teal", label: "Teal and yellow", c: { b1: "#4ecdc4", b2: "#ffd166" } },
+        { id: "sky", label: "Sky and cream", c: { b1: "#7fb6e8", b2: "#fff6dc" } }, { id: "coral", label: "Coral and mint", c: { b1: "#ff8466", b2: "#bfe7d6" } },
+      ] },
+    ] },
+    { id: "daisy", name: "Daisy", game: "Carrot Patch", pieces: [
+      { id: "neck", label: "Neckerchief", crop: "52 140 110 74", options: [
+        { id: "red", label: "Red gingham", c: { nk: "#e8504f" } }, { id: "sky", label: "Sky gingham", c: { nk: "#6fa8de" } },
+        { id: "meadow", label: "Meadow gingham", c: { nk: "#6fbf5f" } }, { id: "butter", label: "Butter gingham", c: { nk: "#ebb54a" } },
+        { id: "navy", label: "Navy gingham", c: { nk: "#56709f" } },
+      ] },
+    ] },
+    { id: "mabel", name: "Mabel", game: "Parcel Post", pieces: [
+      { id: "cap", label: "Cap", crop: "40 20 120 84", options: [
+        { id: "sky", label: "Sky blue", c: { cap: "#8fbdf0", capd: "#6f9fd6" } }, { id: "red", label: "Tomato", c: { cap: "#ee8079", capd: "#d9655e" } },
+        { id: "mint", label: "Mint", c: { cap: "#8fd3bd", capd: "#72bea5" } }, { id: "mustard", label: "Mustard", c: { cap: "#ebb54a", capd: "#d29a35" } },
+      ] },
+      { id: "bag", label: "Satchel", crop: "100 170 80 70", options: [
+        { id: "yellow", label: "Yellow", c: { bag: "#f7cf55" } }, { id: "coral", label: "Coral", c: { bag: "#ff8466" } },
+        { id: "mint", label: "Mint", c: { bag: "#8fd3bd" } }, { id: "sky", label: "Sky", c: { bag: "#8fc6f0" } },
+      ] },
+    ] },
+    { id: "snowball", name: "Snowball", game: "Snowfall Stars", pieces: [
+      { id: "scarf", label: "Scarf", crop: "40 136 120 100", options: [
+        { id: "coral", label: "Coral", c: { sc: "#ff7a6b", scs: "#fff4e8" } }, { id: "sky", label: "Sky blue", c: { sc: "#7fb6e8", scs: "#fff4e8" } },
+        { id: "mint", label: "Mint", c: { sc: "#8fd3bd", scs: "#fff4e8" } }, { id: "red", label: "Red", c: { sc: "#e5534b", scs: "#fff4e8" } },
+        { id: "mustard", label: "Mustard", c: { sc: "#ebb54a", scs: "#fff4e8" } },
+      ] },
+    ] },
+    { id: "hazel", name: "Hazel", game: "Tile Garden", pieces: [
+      { id: "band", label: "Hatband", crop: "20 6 160 90", options: [
+        { id: "green", label: "Leaf green", c: { hb: "#8fd47a" } }, { id: "sky", label: "Sky", c: { hb: "#8fc6f0" } },
+        { id: "coral", label: "Coral", c: { hb: "#ff9a7a" } }, { id: "butter", label: "Butter", c: { hb: "#f5c95a" } },
+      ] },
+      { id: "flowers", label: "Hat flowers", crop: "90 20 90 74", options: [
+        { id: "pink", label: "Pink", c: { fl: "#ff9ab5" } }, { id: "white", label: "White", c: { fl: "#fffaf2" } },
+        { id: "yellow", label: "Yellow", c: { fl: "#ffd45c" } }, { id: "coral", label: "Coral", c: { fl: "#ff8466" } },
+      ] },
+    ] },
+    { id: "lion", name: "Lion", game: "Chess Pals", pieces: [
+      { id: "crown", label: "Crown", crop: "64 12 72 56", options: [
+        { id: "gold", label: "Gold", c: { cr: "#ffd166" } }, { id: "silver", label: "Silver", c: { cr: "#e2e6ee" } }, { id: "rose", label: "Rose gold", c: { cr: "#f5b99a" } },
+      ] },
+      { id: "gem", label: "Jewel", crop: "64 12 72 56", options: [
+        { id: "pink", label: "Pink", c: { gem: "#ff8fb8" } }, { id: "sky", label: "Sky", c: { gem: "#7fb6e8" } },
+        { id: "mint", label: "Mint", c: { gem: "#7fd1b4" } }, { id: "red", label: "Ruby", c: { gem: "#e5534b" } },
+      ] },
+    ] },
+    { id: "pepper", name: "Pepper", game: "Cozy Kitchen", pieces: [
+      { id: "neck", label: "Neckerchief", crop: "50 136 100 76", options: [
+        { id: "red", label: "Red", c: { nk: "#e5534b", nkd: "#d8433b" } }, { id: "sky", label: "Sky blue", c: { nk: "#7fa7d6", nkd: "#5b7fb4" } },
+        { id: "mint", label: "Mint", c: { nk: "#8fd3bd", nkd: "#72bea5" } }, { id: "mustard", label: "Mustard", c: { nk: "#ebb54a", nkd: "#d29a35" } },
+      ] },
+    ] },
+    { id: "mochi", name: "Mochi", game: "Yarn Paws", pieces: [
+      { id: "bowtie", label: "Bow tie", crop: "64 144 72 56", options: [
+        { id: "pink", label: "Pink", c: { bt: "#ff8fb8" } }, { id: "sky", label: "Sky blue", c: { bt: "#7fb6e8" } },
+        { id: "mint", label: "Mint", c: { bt: "#7fd1b4" } }, { id: "butter", label: "Butter", c: { bt: "#f5c95a" } }, { id: "coral", label: "Coral", c: { bt: "#ff8466" } },
+      ] },
+    ] },
+    { id: "pip", name: "Pip", game: "Big Top Meadow", pieces: [
+      { id: "ball", label: "Ball", crop: "62 -8 76 64", options: [
+        { id: "coral", label: "Coral", c: { ball: "#ff8070", band: "#fff4dc" } }, { id: "sky", label: "Sky blue", c: { ball: "#7fb6e8", band: "#fff4dc" } },
+        { id: "mint", label: "Mint", c: { ball: "#8fd3bd", band: "#fff4dc" } }, { id: "butter", label: "Butter", c: { ball: "#f5c95a", band: "#fff4dc" } },
+        { id: "red", label: "Red", c: { ball: "#ee5a5a", band: "#fff4dc" } },
+      ] },
+    ] },
+  ];
+  // the round picker icons: a square crop centred on each face (measured from the drawings: house-kit heads sit at
+  // 100,104; Tile Garden's Hazel and Skunky at 114,101; the lion's mane makes his face wider)
+  const FACE = { hazel: [114, 101, 180], skunky: [114, 101, 180], lion: [100, 106, 198] };
+  for (const f of FRIENDS) { const [cx, cy, S] = FACE[f.id] || [100, 104, 176]; f.head = `${cx - S / 2} ${cy - S / 2} ${S} ${S}`; f.dx = cx - 100; }
+  const BY = Object.fromEntries(FRIENDS.map((f) => [f.id, f]));
+
+  // ---------------- saving ----------------
+  const ls = (() => { try { return window.localStorage; } catch (e) { return null; } })();
+  const readJSON = (k) => { try { return JSON.parse(ls.getItem(k)) || null; } catch (e) { return null; } };
+  let wardrobe = readJSON(KEY);
+  if (!wardrobe || typeof wardrobe !== "object") wardrobe = { v: 1 };
+  const own = Object.assign({ friend: "tumble", sound: true, seenHow: false }, readJSON(OWN) || {});
+  const saveWardrobe = () => { try { ls.setItem(KEY, JSON.stringify(wardrobe)); } catch (e) { /* private mode: just this visit */ } };
+  const saveOwn = () => { try { ls.setItem(OWN, JSON.stringify(own)); } catch (e) { /* ignore */ } };
+  // the current choice for a piece (the usual look when nothing is saved, or the saved one no longer exists)
+  function chosen(f, p) {
+    const id = wardrobe[f.id] && wardrobe[f.id][p.id];
+    return p.options.find((o) => o.id === id) || p.options[0];
+  }
+  function choose(f, p, o) {
+    const w = Object.assign({}, wardrobe[f.id]);
+    if (o === p.options[0]) delete w[p.id]; else w[p.id] = o.id;
+    if (Object.keys(w).length) wardrobe[f.id] = w; else delete wardrobe[f.id];
+    saveWardrobe();
+  }
+
+  // ---------------- drawing ----------------
+  // every drawing gets its own id prefix: each game's mascot code counts its ids from 1, so two friends on one
+  // page would otherwise share clip ids, and a shared id is what loses a chin line
+  let U = 0;
+  const uniq = (svg) => { const p = "c" + (++U).toString(36) + "_"; return svg.replace(/ id="([^"]+)"/g, ` id="${p}$1"`).replace(/url\(#([^)]+)\)/g, `url(#${p}$1)`).replace(/href="#([^"]+)"/g, `href="#${p}$1"`); };
+  // keep the house outline (5 units) at no more than 2.5 px on screen
+  const fitStrokes = (svg, px) => { const k = Math.min(1, 100 / px); return k === 1 ? svg : svg.replace(/stroke-width="([\d.]+)"/g, (_, w) => `stroke-width="${+(w * k).toFixed(2)}"`); };
+  // the friend wearing a set of choices (sel: {pieceId: optionId}); vb crops the picture; px is its width on screen
+  function drawFriend(f, sel, vb, px, cls) {
+    const C = window.CAST[f.id];
+    let s = C.svg;
+    const frags = f.frag ? f.frag(sel) : {};
+    for (const p of f.pieces) {
+      const o = p.options.find((x) => x.id === sel[p.id]) || p.options[0];
+      if (o.f && p.marker) frags[p.marker] = o.f;
+      if (o.c) for (const [t, col] of Object.entries(o.c)) s = s.split(`@${t}@`).join(col);
+    }
+    for (const [m, key] of Object.entries(frags)) {
+      let frag = (C.frags && C.frags[m] && C.frags[m][key]) || "";
+      // colour tokens can sit inside a part too (Leelee's chopstick tips match her bow)
+      for (const p of f.pieces) { const o = p.options.find((x) => x.id === sel[p.id]) || p.options[0]; if (o.c) for (const [t, col] of Object.entries(o.c)) frag = frag.split(`@${t}@`).join(col); }
+      s = s.split(`@${m}@`).join(frag);
+    }
+    // the outer <svg> tag only: our own viewBox, class and size (some games put a class or size there already)
+    s = s.replace(/^\s*<svg[^>]*>/, (tag) => tag.replace(/\s(class|width|height|aria-hidden|viewBox)="[^"]*"/g, "")
+      .replace("<svg", `<svg class="${cls || ""}" aria-hidden="true" viewBox="${vb || "0 -40 200 290"}"`));
+    return uniq(fitStrokes(s, px));
+  }
+  const selOf = (f) => Object.fromEntries(f.pieces.map((p) => [p.id, chosen(f, p).id]));
+
+  // ---------------- sound: one soft tap, made on the fly (house volume standard: compressor, then limiter) ----------------
+  let actx = null;
+  function audio() {
+    if (!actx) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+      actx = new AC();
+      const out = actx.createGain(); out.gain.value = 0.174;
+      const comp = actx.createDynamicsCompressor(); comp.threshold.value = -30; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.2;
+      const lim = actx.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.1;
+      out.connect(comp).connect(lim).connect(actx.destination); actx.__out = out;
+    }
+    if (actx.state === "suspended") actx.resume().catch(() => {});
+    return actx;
+  }
+  // a soft wooden "tok" for buttons; a little two-note chime for trying something on
+  function play(kind) {
+    if (!own.sound) return;
+    const c = audio(); if (!c) return;
+    const t = c.currentTime + 0.01;
+    const note = (f, at, dur, vol, type) => {
+      const o = c.createOscillator(), g = c.createGain(); o.type = type || "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      o.connect(g).connect(c.__out); o.start(at); o.stop(at + dur + 0.05);
+    };
+    if (kind === "wear") { note(784, t, 0.22, 0.5); note(1175, t + 0.07, 0.28, 0.38); }
+    else if (kind === "reset") { note(659, t, 0.2, 0.45); note(523, t + 0.08, 0.26, 0.4); }
+    else note(520, t, 0.09, 0.42, "triangle");
+  }
+  if (window.HOUSE_KIT && HOUSE_KIT.tapSound) HOUSE_KIT.tapSound(() => play("tap"));
+
+  // ---------------- the page ----------------
+  const $ = (id) => document.getElementById(id);
+  let friend = BY[own.friend] || FRIENDS[0];
+  let piece = friend.pieces[0];
+
+  function drawPicker() {
+    $("friends").innerHTML = FRIENDS.map((f) =>
+      `<button class="fr${f === friend ? " on" : ""}" data-f="${f.id}" aria-pressed="${f === friend}" aria-label="${f.name}">` +
+      `<span class="ring">${drawFriend(f, selOf(f), f.head, 64)}</span><span class="nm">${f.name}</span></button>`).join("");
+    $("friends").querySelectorAll(".fr").forEach((b) => b.onclick = () => pickFriend(BY[b.dataset.f]));
+  }
+  function drawStage(hop) {
+    const w = Math.min(230, $("stage").clientWidth * 0.62 || 200);
+    $("who").innerHTML = drawFriend(friend, selOf(friend), `${friend.dx} -30 200 280`, w, "fig");
+    $("who").style.width = w + "px";
+    $("seen").textContent = "Seen in " + friend.game;
+    if (hop && !reduced()) { const fig = $("who"); fig.classList.remove("hop"); void fig.offsetWidth; fig.classList.add("hop"); }
+  }
+  function drawTabs() {
+    $("tabs").innerHTML = friend.pieces.map((p) => `<button class="tab${p === piece ? " on" : ""}" data-p="${p.id}" role="tab" aria-selected="${p === piece}">${p.label}</button>`).join("");
+    $("tabs").querySelectorAll(".tab").forEach((b) => b.onclick = () => { piece = friend.pieces.find((p) => p.id === b.dataset.p); drawTabs(); drawTiles(); });
+  }
+  function drawTiles() {
+    const cur = chosen(friend, piece), base = selOf(friend);
+    $("tiles").innerHTML = piece.options.map((o, i) => {
+      const sel = Object.assign({}, base, { [piece.id]: o.id });
+      return `<button class="tile${o === cur ? " on" : ""}" data-o="${o.id}" aria-pressed="${o === cur}">` +
+        (o === cur ? `<span class="tick">${HOUSE_ICONS.svg("check")}</span>` : "") +
+        `<span class="pic">${drawFriend(friend, sel, piece.crop, 72)}</span><span class="lb">${o.label}${i === 0 ? "<small>usual</small>" : ""}</span></button>`;
+    }).join("");
+    $("tiles").querySelectorAll(".tile").forEach((b) => b.onclick = () => wear(piece.options.find((o) => o.id === b.dataset.o)));
+    const changed = friend.pieces.some((p) => chosen(friend, p) !== p.options[0]);
+    $("reset").disabled = !changed;
+    hint();
+  }
+  function hint(msg) {
+    if (msg) { $("hint").textContent = msg; return; }
+    const worn = friend.pieces.map((p) => chosen(friend, p)).filter((o, i) => o !== friend.pieces[i].options[0]).map((o) => o.label.toLowerCase());
+    $("hint").textContent = worn.length ? `${friend.name} is wearing: ${worn.join(", ")}. It saves by itself.` : `Tap a tile to try it on ${friend.name}. Everything saves by itself.`;
+  }
+  function wear(o) {
+    if (chosen(friend, piece) === o) return;
+    choose(friend, piece, o); play("wear");
+    drawStage(true); drawTiles(); refreshPickerFace();
+  }
+  function refreshPickerFace() {
+    const b = $("friends").querySelector(`[data-f="${friend.id}"] .ring`);
+    if (b) b.innerHTML = drawFriend(friend, selOf(friend), friend.head, 64);
+  }
+  function pickFriend(f) {
+    if (f === friend) return;
+    friend = f; piece = f.pieces[0]; own.friend = f.id; saveOwn();
+    $("friends").querySelectorAll(".fr").forEach((b) => { const on = b.dataset.f === f.id; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    drawStage(true); drawTabs(); drawTiles();
+  }
+  const reduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // how to play: first visit, and the ? button
+  function how(open) {
+    $("how").hidden = !open;
+    if (open) { $("howFig").innerHTML = drawFriend(BY.capy, { fruit: "peach", lei: "seaglass" }, "0 -30 200 280", 110, "fig"); $("howOk").focus(); }
+    else if (!own.seenHow) { own.seenHow = true; saveOwn(); }
+  }
+  function drawSnd() {
+    const b = $("snd"); b.innerHTML = HOUSE_ICONS.svg(own.sound ? "sound" : "sound-off");
+    b.classList.toggle("muted", !own.sound); b.setAttribute("aria-label", own.sound ? "Sound on" : "Sound off");
+  }
+
+  // wallpaper: rosette is the closet's own paper; the house stripes stay as an option
+  const PAPERS = [["rosette", "Rosette"], ["trellis", "Trellis"], ["sprig", "Sprig"], ["stripes", "House stripes"]];
+  function drawPapers() {
+    const w = PAPERS.some((p) => p[0] === own.paper) ? own.paper : "rosette";
+    document.body.className = document.body.className.replace(/\bwp-\w+/g, "").trim() + " wp-" + w;
+    $("papers").innerHTML = PAPERS.map(([id, name]) =>
+      `<button class="paper${id === w ? " on" : ""}" data-w="${id}" aria-label="${name} wallpaper" aria-pressed="${id === w}" title="${name}"></button>`).join("");
+    $("papers").querySelectorAll(".paper").forEach((b) => b.onclick = () => {
+      if (own.paper === b.dataset.w) return;
+      own.paper = b.dataset.w; saveOwn(); play("tap"); drawPapers();
+      hint(`${b.title} wallpaper is up.`);
+    });
+  }
+
+  function start() {
+    if (!$("friends")) return;   // tools/sheet.html uses the drawings only
+    drawPicker(); drawStage(false); drawTabs(); drawTiles(); drawSnd(); drawPapers();
+    const on = $("friends").querySelector(".fr.on"); if (on) on.scrollIntoView({ block: "nearest", inline: "center" });
+    $("reset").onclick = () => {
+      delete wardrobe[friend.id]; saveWardrobe(); play("reset");
+      drawStage(true); drawTiles(); refreshPickerFace(); hint(`${friend.name} is back in the usual look.`);
+    };
+    $("snd").onclick = () => { own.sound = !own.sound; saveOwn(); drawSnd(); play("tap"); };
+    $("howBtn").onclick = () => how(true);
+    $("howOk").onclick = () => how(false);
+    $("how").addEventListener("click", (e) => { if (e.target === $("how")) how(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("how").hidden) how(false); });
+    // another tab (or, later, a game) changed the wardrobe: show it
+    window.addEventListener("storage", (e) => { if (e.key === KEY) { wardrobe = readJSON(KEY) || { v: 1 }; drawPicker(); drawStage(false); drawTiles(); } });
+    let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => drawStage(false), 150); });
+    if (!own.seenHow) how(true);
+  }
+  window.CLOSET = { FRIENDS, drawFriend, selOf };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();

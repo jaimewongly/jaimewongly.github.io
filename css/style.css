@@ -1,0 +1,135 @@
+/* Dress-Up Closet: flat retro chibi, one warm-brown outline, flat fills. A cozy closet: peach wallpaper,
+   a wooden rail with hangers, a round mint rug for the friend to stand on. */
+:root {
+  --ink: #7a4e32; --ink-soft: #8a7463; --cream: #fffaf3; --paper: #fffdf8;
+  --wall: #fdf3e7; --wall-stripe: #f9e9d6; --wood: #c99560; --wood-light: #f9dfb0;
+  --mint: #bfe7e4; --mint-deep: #8fcfca; --berry: #c0567a; --shadow: #ecd3bf;
+  --font: Fredoka, "Trebuchet MS", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; font-family: var(--font); color: var(--ink);
+  background-color: var(--wall);
+  /* flat striped wallpaper with little dots (hard colour stops, no blending) */
+  background-image: radial-gradient(circle at 14px 14px, #f6dcc4 0 2.2px, transparent 2.6px),
+    repeating-linear-gradient(90deg, var(--wall) 0 28px, var(--wall-stripe) 28px 56px);
+  background-size: 56px 56px, auto;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+button { font-family: inherit; color: inherit; }
+#app { max-width: 1040px; margin: 0 auto; padding-bottom: 28px; }
+.hf .snd.muted { opacity: 1; }
+
+/* ---------- friend picker: a scrolling row of round faces ---------- */
+.friends {
+  display: flex; gap: 10px; overflow-x: auto; padding: 8px 14px 10px; margin: 2px 0 0;
+  scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: #e3cdb4 transparent; -webkit-overflow-scrolling: touch;
+}
+.fr { flex: none; scroll-snap-align: center; background: none; border: 0; padding: 0; cursor: pointer; text-align: center; width: 66px; }
+.fr .ring {
+  display: block; width: 60px; height: 60px; margin: 0 auto;
+  border-radius: 50%; overflow: hidden; background: var(--paper); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--shadow);
+}
+.fr .ring svg { display: block; width: 100%; height: 100%; }
+.fr .nm { display: block; margin-top: 5px; font-size: 13px; font-weight: 600; }
+.fr.on .ring { background: var(--mint); box-shadow: 0 0 0 3px var(--paper), 0 0 0 5.5px var(--ink); }
+.fr:focus-visible { outline: none; }
+.fr:focus-visible .ring { outline: 3px solid var(--berry); outline-offset: 3px; }
+
+/* ---------- the room: stage, then the wardrobe (side by side on wide screens) ---------- */
+.room { display: grid; gap: 14px; padding: 4px 14px 0; }
+@media (min-width: 860px) {
+  .room { grid-template-columns: minmax(340px, 420px) 1fr; align-items: start; gap: 22px; padding-top: 10px; }
+  .stage { position: sticky; top: 14px; }
+}
+.stage {
+  position: relative; height: 330px; overflow: hidden;
+  background: #fff6e6; background-image: repeating-linear-gradient(90deg, #fff6e6 0 22px, #fcefd8 22px 44px);
+  border: 3px solid var(--ink); border-radius: 22px; box-shadow: 0 5px 0 var(--ink);
+}
+@media (min-width: 860px) { .stage { height: 440px; } }
+.rail { position: absolute; left: 0; right: 0; top: 10px; width: 100%; height: 24px; }
+.hangers { position: absolute; left: 0; right: 0; top: 12px; display: flex; justify-content: space-between; padding: 0 22px; pointer-events: none; }
+.hangers svg { width: 38px; height: 32px; }
+.hangers svg:nth-child(2) { margin-right: auto; margin-left: 10px; }
+.floor { position: absolute; left: 0; right: 0; bottom: 0; height: 74px; background: #e9c08e; border-top: 3px solid var(--ink); }
+.rug { position: absolute; left: 50%; bottom: 18px; width: 240px; height: 42px; margin-left: -120px; border-radius: 50%; background: var(--mint); border: 2.5px solid var(--ink); }
+.rug i { position: absolute; inset: 7px 20px; border-radius: 50%; border: 2px dashed var(--mint-deep); }
+.who { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); }
+.who svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* a little life: a slow, gentle bob; a happy hop when something new goes on */
+.who .fig { transform-box: fill-box; transform-origin: 50% 100%; animation: bob 3.2s ease-in-out infinite; }
+.who.hop .fig { animation: hop 0.5s ease-out, bob 3.2s ease-in-out 0.5s infinite; }
+@keyframes bob { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-3px) scaleY(1.01); } }
+@keyframes hop { 0% { transform: translateY(0) scale(1, 1); } 25% { transform: translateY(0) scale(1.04, 0.95); } 55% { transform: translateY(-14px) scale(0.98, 1.03); } 100% { transform: translateY(0) scale(1, 1); } }
+.seen { position: absolute; left: 12px; top: 44px; font-size: 12px; font-weight: 600; background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; padding: 3px 10px; }
+
+/* ---------- the wardrobe: tabs, tiles, reset, hint ---------- */
+.wardrobe { background: var(--paper); border: 3px solid var(--ink); border-radius: 22px; box-shadow: 0 5px 0 var(--shadow); padding: 12px 12px 10px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.tab {
+  min-height: 40px; font-size: 15px; font-weight: 600; background: var(--cream); border: 2.5px solid var(--ink);
+  border-radius: 999px; padding: 6px 16px; cursor: pointer; box-shadow: 0 3px 0 var(--shadow);
+}
+.tab.on { background: var(--mint); box-shadow: 0 3px 0 var(--ink); }
+.tab:focus-visible, .tile:focus-visible, .btn:focus-visible { outline: 3px solid var(--berry); outline-offset: 2px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 9px; margin-top: 12px; }
+@media (min-width: 860px) { .tiles { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); } }
+.tile {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: var(--cream); border: 2.5px solid var(--ink); border-radius: 16px; padding: 6px 4px 7px; cursor: pointer;
+  box-shadow: 0 3px 0 var(--shadow); transition: transform .12s;
+}
+.tile:hover { transform: translateY(-1px); }
+.tile:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--shadow); }
+.tile.on { background: var(--mint); box-shadow: 0 3px 0 var(--ink); }
+.tile .pic { display: block; width: 100%; aspect-ratio: 1; border-radius: 10px; overflow: hidden; }
+.tile .pic svg { display: block; width: 100%; height: 100%; }
+.tile .lb { font-size: 12px; font-weight: 600; line-height: 1.15; text-align: center; }
+.tile .lb small { display: block; font-size: 10.5px; font-weight: 500; color: var(--ink-soft); }
+.tick { position: absolute; right: -8px; top: -8px; width: 26px; height: 26px; }
+.tick svg { width: 100%; height: 100%; }
+.btn {
+  display: block; min-height: 44px; font-size: 15px; font-weight: 600; background: var(--wood-light); border: 2.5px solid var(--ink);
+  border-radius: 999px; padding: 8px 20px; cursor: pointer; box-shadow: 0 3px 0 var(--ink);
+}
+.btn.ghost { background: var(--cream); margin: 14px auto 0; }
+.btn:disabled { opacity: .45; cursor: default; box-shadow: 0 3px 0 var(--shadow); }
+.hint { margin: 12px 4px 2px; text-align: center; font-size: 14px; font-weight: 500; color: var(--ink-soft); min-height: 2.4em; }
+
+/* ---------- how to play ---------- */
+.how { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(122, 78, 50, .28); }
+.how[hidden] { display: none; }
+.how .card { width: 100%; max-width: 360px; background: var(--paper); border: 3px solid var(--ink); border-radius: 22px; box-shadow: 0 5px 0 var(--ink); padding: 16px 18px 18px; text-align: center; }
+.how h2 { margin: 0; font-size: 22px; font-weight: 600; color: var(--berry); }
+.howfig { width: 110px; margin: 6px auto 2px; }
+.howfig svg { display: block; width: 100%; height: auto; }
+.howfig .fig { transform-box: fill-box; transform-origin: 50% 100%; animation: bob 3.2s ease-in-out infinite; }
+.how ol { text-align: left; margin: 8px 0 14px; padding-left: 22px; font-size: 15px; line-height: 1.4; }
+.how li { margin: 4px 0; }
+.how .btn { margin: 0 auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .who .fig, .who.hop .fig, .howfig .fig, .hf-orn .hanger { animation: none; }
+  .tile { transition: none; }
+}
+
+/* ==== wallpapers (made by tools/wallpapers.py) ==== */
+/* Jaime, 2026-12-22: something cozier than the house stripes, rosette first. Flat repeating tiles, no outlines;
+   the stage wall uses a paler copy of the same paper. */
+body.wp-rosette { background-color: transparent; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%23fdf1e4'/%3E%3Ccircle cx='38.40' cy='32.00' r='4.74' fill='%23f7d3b4'/%3E%3Ccircle cx='36.53' cy='36.53' r='4.74' fill='%23f7d3b4'/%3E%3Ccircle cx='32.00' cy='38.40' r='4.74' fill='%23f7d3b4'/%3E%3Ccircle cx='27.47' cy='36.53' r='4.74' fill='%23f7d3b4'/%3E%3Ccircle cx='25.60' cy='32.00' r='4.74' fill='%23f7d3b4'/%3E%3Ccircle cx='27.47' cy='27.47' r='4.74' fill='%23f7d3b4'/%3E%3Ccircle cx='32.00' cy='25.60' r='4.74' fill='%23f7d3b4'/%3E%3Ccircle cx='36.53' cy='27.47' r='4.74' fill='%23f7d3b4'/%3E%3Ccircle cx='32' cy='32' r='4.35' fill='%23f0b48f'/%3E%3Ccircle cx='32' cy='32' r='1.66' fill='%23fdf1e4'/%3E%3Ccircle cx='3.20' cy='0.00' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='0.00' cy='3.20' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='-3.20' cy='0.00' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='-0.00' cy='-3.20' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='0' cy='0' r='1.92' fill='%23f7e3c6'/%3E%3Ccircle cx='67.20' cy='0.00' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='64.00' cy='3.20' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='60.80' cy='0.00' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='64.00' cy='-3.20' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='64' cy='0' r='1.92' fill='%23f7e3c6'/%3E%3Ccircle cx='3.20' cy='64.00' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='0.00' cy='67.20' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='-3.20' cy='64.00' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='-0.00' cy='60.80' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='0' cy='64' r='1.92' fill='%23f7e3c6'/%3E%3Ccircle cx='67.20' cy='64.00' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='64.00' cy='67.20' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='60.80' cy='64.00' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='64.00' cy='60.80' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='64' cy='64' r='1.92' fill='%23f7e3c6'/%3E%3C/svg%3E"); background-size: auto; }
+body.wp-rosette .stage { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%23fff8ee'/%3E%3Ccircle cx='38.40' cy='32.00' r='4.74' fill='%23fadfc6'/%3E%3Ccircle cx='36.53' cy='36.53' r='4.74' fill='%23fadfc6'/%3E%3Ccircle cx='32.00' cy='38.40' r='4.74' fill='%23fadfc6'/%3E%3Ccircle cx='27.47' cy='36.53' r='4.74' fill='%23fadfc6'/%3E%3Ccircle cx='25.60' cy='32.00' r='4.74' fill='%23fadfc6'/%3E%3Ccircle cx='27.47' cy='27.47' r='4.74' fill='%23fadfc6'/%3E%3Ccircle cx='32.00' cy='25.60' r='4.74' fill='%23fadfc6'/%3E%3Ccircle cx='36.53' cy='27.47' r='4.74' fill='%23fadfc6'/%3E%3Ccircle cx='32' cy='32' r='4.35' fill='%23f4c3a3'/%3E%3Ccircle cx='32' cy='32' r='1.66' fill='%23fff8ee'/%3E%3Ccircle cx='3.20' cy='0.00' r='2.56' fill='%23e1eed9'/%3E%3Ccircle cx='0.00' cy='3.20' r='2.56' fill='%23e1eed9'/%3E%3Ccircle cx='-3.20' cy='0.00' r='2.56' fill='%23e1eed9'/%3E%3Ccircle cx='-0.00' cy='-3.20' r='2.56' fill='%23e1eed9'/%3E%3Ccircle cx='0' cy='0' r='1.92' fill='%23fbecd6'/%3E%3Ccircle cx='67.20' cy='0.00' r='2.56' fill='%23e1eed9'/%3E%3Ccircle cx='64.00' cy='3.20' r='2.56' fill='%23e1eed9'/%3E%3Ccircle cx='60.80' cy='0.00' r='2.56' fill='%23e1eed9'/%3E%3Ccircle cx='64.00' cy='-3.20' r='2.56' fill='%23e1eed9'/%3E%3Ccircle cx='64' cy='0' r='1.92' fill='%23fbecd6'/%3E%3Ccircle cx='3.20' cy='64.00' r='2.56' fill='%23e1eed9'/%3E%3Ccircle cx='0.00' cy='67.20' r='2.56' fill='%23e1eed9'/%3E%3Ccircle cx='-3.20' cy='64.00' r='2.56' fill='%23e1eed9'/%3E%3Ccircle cx='-0.00' cy='60.80' r='2.56' fill='%23e1eed9'/%3E%3Ccircle cx='0' cy='64' r='1.92' fill='%23fbecd6'/%3E%3Ccircle cx='67.20' cy='64.00' r='2.56' fill='%23e1eed9'/%3E%3Ccircle cx='64.00' cy='67.20' r='2.56' fill='%23e1eed9'/%3E%3Ccircle cx='60.80' cy='64.00' r='2.56' fill='%23e1eed9'/%3E%3Ccircle cx='64.00' cy='60.80' r='2.56' fill='%23e1eed9'/%3E%3Ccircle cx='64' cy='64' r='1.92' fill='%23fbecd6'/%3E%3C/svg%3E"); }
+body.wp-trellis { background-color: transparent; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' fill='%23fff3dc'/%3E%3Cpath d='M0 0 L48 48 M48 0 L0 48' stroke='%23f1dcb0' stroke-width='2.2'/%3E%3Ccircle cx='0' cy='0' r='2.8' fill='%23e8c18a'/%3E%3Ccircle cx='48' cy='0' r='2.8' fill='%23e8c18a'/%3E%3Ccircle cx='0' cy='48' r='2.8' fill='%23e8c18a'/%3E%3Ccircle cx='48' cy='48' r='2.8' fill='%23e8c18a'/%3E%3Ccircle cx='24' cy='24' r='2.8' fill='%23e8c18a'/%3E%3C/svg%3E"); background-size: auto; }
+body.wp-trellis .stage { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' fill='%23fffaf0'/%3E%3Cpath d='M0 0 L48 48 M48 0 L0 48' stroke='%23f5e6c6' stroke-width='2.2'/%3E%3Ccircle cx='0' cy='0' r='2.8' fill='%23efd2a6'/%3E%3Ccircle cx='48' cy='0' r='2.8' fill='%23efd2a6'/%3E%3Ccircle cx='0' cy='48' r='2.8' fill='%23efd2a6'/%3E%3Ccircle cx='48' cy='48' r='2.8' fill='%23efd2a6'/%3E%3Ccircle cx='24' cy='24' r='2.8' fill='%23efd2a6'/%3E%3C/svg%3E"); }
+body.wp-sprig { background-color: transparent; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%23eef7f0'/%3E%3Cg transform='translate(18 20) rotate(-18)'%3E%3Cpath d='M0 8 V-8' stroke='%23bfdcc5' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M0 -2 C-6 -4 -7 -10 -6 -12 C-1 -10 0 -6 0 -2 Z M0 2 C6 0 7 -6 6 -8 C1 -6 0 -2 0 2 Z' fill='%23bfdcc5'/%3E%3C/g%3E%3Cg transform='translate(50 50) rotate(22)'%3E%3Cpath d='M0 8 V-8' stroke='%23bfdcc5' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M0 -2 C-6 -4 -7 -10 -6 -12 C-1 -10 0 -6 0 -2 Z M0 2 C6 0 7 -6 6 -8 C1 -6 0 -2 0 2 Z' fill='%23bfdcc5'/%3E%3C/g%3E%3Ccircle cx='50' cy='16' r='2.6' fill='%23f5d6b6'/%3E%3Ccircle cx='14' cy='50' r='2.6' fill='%23f5d6b6'/%3E%3C/svg%3E"); background-size: auto; }
+body.wp-sprig .stage { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%23f6fbf6'/%3E%3Cg transform='translate(18 20) rotate(-18)'%3E%3Cpath d='M0 8 V-8' stroke='%23d3e8d6' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M0 -2 C-6 -4 -7 -10 -6 -12 C-1 -10 0 -6 0 -2 Z M0 2 C6 0 7 -6 6 -8 C1 -6 0 -2 0 2 Z' fill='%23d3e8d6'/%3E%3C/g%3E%3Cg transform='translate(50 50) rotate(22)'%3E%3Cpath d='M0 8 V-8' stroke='%23d3e8d6' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M0 -2 C-6 -4 -7 -10 -6 -12 C-1 -10 0 -6 0 -2 Z M0 2 C6 0 7 -6 6 -8 C1 -6 0 -2 0 2 Z' fill='%23d3e8d6'/%3E%3C/g%3E%3Ccircle cx='50' cy='16' r='2.6' fill='%23f8e2cb'/%3E%3Ccircle cx='14' cy='50' r='2.6' fill='%23f8e2cb'/%3E%3C/svg%3E"); }
+.papers { position: absolute; right: 10px; top: 44px; display: flex; flex-direction: column; gap: 7px; z-index: 2; }
+.paper { width: 30px; height: 30px; border-radius: 50%; border: 2.5px solid var(--ink); padding: 0; cursor: pointer; box-shadow: 0 2px 0 var(--ink); }
+.paper.on { box-shadow: 0 0 0 2.5px var(--paper), 0 0 0 5px var(--ink); }
+.paper:focus-visible { outline: 3px solid var(--berry); outline-offset: 3px; }
+.paper[data-w="rosette"] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%23fdf1e4'/%3E%3Ccircle cx='38.40' cy='32.00' r='4.74' fill='%23f7d3b4'/%3E%3Ccircle cx='36.53' cy='36.53' r='4.74' fill='%23f7d3b4'/%3E%3Ccircle cx='32.00' cy='38.40' r='4.74' fill='%23f7d3b4'/%3E%3Ccircle cx='27.47' cy='36.53' r='4.74' fill='%23f7d3b4'/%3E%3Ccircle cx='25.60' cy='32.00' r='4.74' fill='%23f7d3b4'/%3E%3Ccircle cx='27.47' cy='27.47' r='4.74' fill='%23f7d3b4'/%3E%3Ccircle cx='32.00' cy='25.60' r='4.74' fill='%23f7d3b4'/%3E%3Ccircle cx='36.53' cy='27.47' r='4.74' fill='%23f7d3b4'/%3E%3Ccircle cx='32' cy='32' r='4.35' fill='%23f0b48f'/%3E%3Ccircle cx='32' cy='32' r='1.66' fill='%23fdf1e4'/%3E%3Ccircle cx='3.20' cy='0.00' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='0.00' cy='3.20' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='-3.20' cy='0.00' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='-0.00' cy='-3.20' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='0' cy='0' r='1.92' fill='%23f7e3c6'/%3E%3Ccircle cx='67.20' cy='0.00' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='64.00' cy='3.20' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='60.80' cy='0.00' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='64.00' cy='-3.20' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='64' cy='0' r='1.92' fill='%23f7e3c6'/%3E%3Ccircle cx='3.20' cy='64.00' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='0.00' cy='67.20' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='-3.20' cy='64.00' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='-0.00' cy='60.80' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='0' cy='64' r='1.92' fill='%23f7e3c6'/%3E%3Ccircle cx='67.20' cy='64.00' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='64.00' cy='67.20' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='60.80' cy='64.00' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='64.00' cy='60.80' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='64' cy='64' r='1.92' fill='%23f7e3c6'/%3E%3C/svg%3E"); background-position: center; }
+.paper[data-w="trellis"] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' fill='%23fff3dc'/%3E%3Cpath d='M0 0 L48 48 M48 0 L0 48' stroke='%23f1dcb0' stroke-width='2.2'/%3E%3Ccircle cx='0' cy='0' r='2.8' fill='%23e8c18a'/%3E%3Ccircle cx='48' cy='0' r='2.8' fill='%23e8c18a'/%3E%3Ccircle cx='0' cy='48' r='2.8' fill='%23e8c18a'/%3E%3Ccircle cx='48' cy='48' r='2.8' fill='%23e8c18a'/%3E%3Ccircle cx='24' cy='24' r='2.8' fill='%23e8c18a'/%3E%3C/svg%3E"); background-position: center; }
+.paper[data-w="sprig"] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%23eef7f0'/%3E%3Cg transform='translate(18 20) rotate(-18)'%3E%3Cpath d='M0 8 V-8' stroke='%23bfdcc5' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M0 -2 C-6 -4 -7 -10 -6 -12 C-1 -10 0 -6 0 -2 Z M0 2 C6 0 7 -6 6 -8 C1 -6 0 -2 0 2 Z' fill='%23bfdcc5'/%3E%3C/g%3E%3Cg transform='translate(50 50) rotate(22)'%3E%3Cpath d='M0 8 V-8' stroke='%23bfdcc5' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M0 -2 C-6 -4 -7 -10 -6 -12 C-1 -10 0 -6 0 -2 Z M0 2 C6 0 7 -6 6 -8 C1 -6 0 -2 0 2 Z' fill='%23bfdcc5'/%3E%3C/g%3E%3Ccircle cx='50' cy='16' r='2.6' fill='%23f5d6b6'/%3E%3Ccircle cx='14' cy='50' r='2.6' fill='%23f5d6b6'/%3E%3C/svg%3E"); background-position: center; }
+.paper[data-w="stripes"] { background-image: repeating-linear-gradient(90deg, #fdf3e7 0 7px, #f2dcc2 7px 14px); }
+/* ==== end wallpapers ==== */

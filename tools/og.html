@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- the share picture (og-image.jpg, 1200x630): headless Chrome screenshot of this page -->
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:1200px;height:630px;overflow:hidden}
+body{font-family:Fredoka,"Segoe UI",system-ui,sans-serif;color:#7a4e32;background:#fdf1e4;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%23fdf1e4'/%3E%3Ccircle cx='38.40' cy='32.00' r='4.74' fill='%23f7d3b4'/%3E%3Ccircle cx='36.53' cy='36.53' r='4.74' fill='%23f7d3b4'/%3E%3Ccircle cx='32.00' cy='38.40' r='4.74' fill='%23f7d3b4'/%3E%3Ccircle cx='27.47' cy='36.53' r='4.74' fill='%23f7d3b4'/%3E%3Ccircle cx='25.60' cy='32.00' r='4.74' fill='%23f7d3b4'/%3E%3Ccircle cx='27.47' cy='27.47' r='4.74' fill='%23f7d3b4'/%3E%3Ccircle cx='32.00' cy='25.60' r='4.74' fill='%23f7d3b4'/%3E%3Ccircle cx='36.53' cy='27.47' r='4.74' fill='%23f7d3b4'/%3E%3Ccircle cx='32' cy='32' r='4.35' fill='%23f0b48f'/%3E%3Ccircle cx='32' cy='32' r='1.66' fill='%23fdf1e4'/%3E%3Ccircle cx='3.20' cy='0.00' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='0.00' cy='3.20' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='-3.20' cy='0.00' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='-0.00' cy='-3.20' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='0' cy='0' r='1.92' fill='%23f7e3c6'/%3E%3Ccircle cx='67.20' cy='0.00' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='64.00' cy='3.20' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='60.80' cy='0.00' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='64.00' cy='-3.20' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='64' cy='0' r='1.92' fill='%23f7e3c6'/%3E%3Ccircle cx='3.20' cy='64.00' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='0.00' cy='67.20' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='-3.20' cy='64.00' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='-0.00' cy='60.80' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='0' cy='64' r='1.92' fill='%23f7e3c6'/%3E%3Ccircle cx='67.20' cy='64.00' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='64.00' cy='67.20' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='60.80' cy='64.00' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='64.00' cy='60.80' r='2.56' fill='%23d6e6cd'/%3E%3Ccircle cx='64' cy='64' r='1.92' fill='%23f7e3c6'/%3E%3C/svg%3E")}
+.plate{position:absolute;left:50%;top:44px;transform:translateX(-50%);background:#fffdf8;border:5px solid #7a4e32;border-radius:30px;padding:14px 46px 16px;text-align:center;box-shadow:0 8px 0 #7a4e32}
+.plate h1{margin:0;font-size:76px;font-weight:600;color:#c0567a;line-height:1}
+.plate p{margin:8px 0 0;font-size:30px;font-weight:500}
+.floor{position:absolute;left:0;right:0;bottom:0;height:120px;background:#e9c08e;border-top:5px solid #7a4e32}
+.row{position:absolute;left:0;right:0;bottom:30px;display:flex;justify-content:center;align-items:flex-end;gap:6px}
+.row svg{width:230px;height:auto;overflow:visible}
+</style></head><body>
+<div class="floor"></div>
+<div class="plate"><h1>Dress-Up Closet</h1><p>new colours for the arcade friends</p></div>
+<div class="row" id="row"></div>
+<script src="../js/house-icons.js"></script><script src="../js/cast.js"></script><script src="../js/closet.js"></script>
+<script>
+const C = window.CLOSET, by = Object.fromEntries(C.FRIENDS.map((f) => [f.id, f]));
+const picks = [["capy", { fruit: "pineapple" }], ["tumble", {}], ["baba", {}], ["leelee", {}], ["skunky", {}]];
+document.getElementById("row").innerHTML = picks.map(([id, s]) => { const f = by[id]; return C.drawFriend(f, Object.assign({}, C.selOf(f), s), (f.dx || 0) + " -30 200 280", 230, ""); }).join("");
+</script>
+</body></html>
