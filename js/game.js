@@ -103,7 +103,9 @@
   /* ---------- layout: card size from the table's width and height ---------- */
   let cw = 60, gap = 7, x0 = 0, top0 = 0, H = 400, side = false, sideStep = 0;
   function layout() {
-    const m = $('mat').getBoundingClientRect();
+    // the table's inside (clientWidth/Height leave out its border), where the cards are placed,
+    // so the ten columns sit centred and the last one never runs under the right-hand frame
+    const mat = $('mat'), m = { width: mat.clientWidth, height: mat.clientHeight };
     // a wide, short table (a phone held sideways) has width to spare and no height:
     // there the eight spots stand in a strip left of the columns and the stock right of them
     side = homeRow && m.width / m.height > 3;
