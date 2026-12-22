@@ -22,16 +22,16 @@ window.DIMSUM = (function () {
         `<path ${S("none")} d="${body}"/>` + (f ? face(30, 40, 0.85) : "");
     },
     // siu mai: an open yellow wrapper round pork filling, frilled edge standing up, a dot of orange roe on top
-    siumai: (f) =>
-      `<path ${S("#ffd86b")} d="M14 24 L12 46 C12 52 48 52 48 46 L46 24 Z"/>` +
-      // the back of the wrapper, scalloped, peeking up behind the pork
-      `<path ${S("#ffd86b", 2)} d="M15.5 22 Q16.5 11.5 20.5 16 Q23 9.5 27 15 Q30 8.5 33 15 Q37 9.5 39.5 16 Q43.5 11.5 44.5 22 Z"/>` +
-      `<ellipse ${S("#e9a27c")} cx="30" cy="22" rx="13" ry="4.8"/>` +
-      // the front of the wrapper: one shape, kept inside the side outlines
-      `<path d="M14.0 26 Q16.2 19 18.4 25 Q21.1 18 23.8 24.5 Q26.9 18 30.0 24.5 Q33.1 18 36.2 24.5 Q38.9 18 41.6 25 Q43.8 19 46.0 26 L46 31 L14 31 Z" fill="#ffd86b"/>` +
-      `<path d="M14.0 26 Q16.2 19 18.4 25 Q21.1 18 23.8 24.5 Q26.9 18 30.0 24.5 Q33.1 18 36.2 24.5 Q38.9 18 41.6 25 Q43.8 19 46.0 26" fill="none" stroke="${O}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` +
-      `<path d="M14 24 L13.5 30 M46 24 L46.5 30" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/>` +
-      `<circle ${S("#ff8a3d", 2)} cx="30" cy="18" r="4.2"/>` + (f ? face(30, 39, 0.85) : ""),
+    // siu mai: an open yellow wrapper round pork filling. The frilled top is one scalloped ring,
+    // so the back (behind the pork) and the front (over the cup) join up at the sides. A dot of roe on top.
+    siumai: (f) => {
+      let ring = "";
+      for (let i = 0; i <= 140; i++) { const t = (i / 140) * Math.PI * 2, k = 0.88 + 0.16 * Math.abs(Math.sin(t * 7)); ring += (i ? " L" : "M") + (30 + Math.cos(t) * 15.6 * k).toFixed(1) + " " + (22 + Math.sin(t) * 7.4 * k).toFixed(1); }
+      return `<path ${S("#ffd86b")} d="M14 23 L12 46 C12 52 48 52 48 46 L46 23 Z"/>` +
+        `<path ${S("#ffd86b", 2.2)} d="${ring} Z"/>` +
+        `<ellipse ${S("#e9a27c", 2.2)} cx="30" cy="21.5" rx="11" ry="3.8"/>` +
+        `<circle ${S("#ff8a3d", 2)} cx="30" cy="18" r="4"/>` + (f ? face(30, 39, 0.85) : "");
+    },
     // baked char siu bao: a golden bun, glossy dark-gold egg-washed top over a paler base, a red dot on top
     bao: (f, k) => {
       const body = "M8 40 C6 24 18 13 30 13 C42 13 54 24 52 40 C50 50 10 50 8 40 Z";
