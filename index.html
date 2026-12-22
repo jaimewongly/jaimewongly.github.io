@@ -19,6 +19,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/house-frame.css?v=20261221a">
   <link rel="stylesheet" href="css/style.css?v=20261221m">
+  <style>
+    /* with the menu button the home header has four buttons: a touch smaller on phones so the plate keeps its one-line tag */
+    @media (max-width: 420px) { #menu .hf .hf-btn, .hf:has(#menuBtn) .hf-btn { width: 38px; height: 38px; } .hf:has(#menuBtn) .hf-btn svg { width: 22px; height: 22px; } .hf:has(#menuBtn) .hf-side { gap: 5px; } .hf:has(#menuBtn) .hf-tag { white-space: nowrap; font-size: 10.5px; } }
+  </style>
   <link rel="icon" id="favicon" href="data:,">
 </head>
 <body>
@@ -27,7 +31,7 @@
     <header class="hf">
       <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="howBtn" aria-label="How to play" title="How to play">?</button></div>
       <h1 class="hf-plate"><span class="hf-name" data-name>Dim Sums</span><span class="hf-tag" data-tag></span><span class="hf-orn" data-orn aria-hidden="true"></span></h1>
-      <div class="hf-side hf-r"><button class="hf-btn" id="soundBtnMenu" aria-label="Sound on or off" title="Sound"></button></div>
+      <div class="hf-side hf-r"><a class="hf-btn" id="menuBtn" href="menu.html" aria-label="The menu: every dish" title="The menu"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:28px;height:28px"><path d="M12 6.2 C9.6 4.6 6 4.4 2.6 5 V19 C6 18.4 9.6 18.6 12 20.2 C14.4 18.6 18 18.4 21.4 19 V5 C18 4.4 14.4 4.6 12 6.2 Z" fill="#fffaf0" stroke="#7a4e32" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 6.2 V20.2" stroke="#7a4e32" stroke-width="1.4"/><path d="M4.4 15 C4.2 12 5.6 10.2 7.4 10.2 C9.2 10.2 10.6 12 10.4 15 C10.2 16 4.6 16 4.4 15 Z" fill="#f0cf96" stroke="#7a4e32" stroke-width="1.2" stroke-linejoin="round"/><circle cx="7.4" cy="11.6" r="0.9" fill="#d9443a"/><path d="M14.2 9.6 H19.2 M14.2 12.6 H19.2 M14.2 15.6 H17.6" stroke="#cc9c5c" stroke-width="1.5" stroke-linecap="round"/></svg></a><button class="hf-btn" id="soundBtnMenu" aria-label="Sound on or off" title="Sound"></button></div>
     </header>
 
     <p class="ask" id="askLbl">How do you want to play?</p>
@@ -126,7 +130,7 @@
   <script src="js/house-kit.js?v=2"></script>
   <script src="js/house-icons.js?v=2"></script>
   <script src="js/mascots.js?v=20261221m"></script>
-  <script src="js/dimsum.js?v=20261221m"></script>
+  <script src="js/dimsum.js?v=20261222d"></script>
   <script src="js/leelee.js?v=20261221m"></script>
   <script src="js/art.js?v=20261221m"></script>
   <script src="js/engine.js?v=20261221a"></script>

@@ -1,5 +1,5 @@
 /* Dim Sums: the food, drawn in house style (flat fills, #7a4e32 outline, little faces).
-   DIMSUM.svg(kind, opts) -> an <svg> string in a 60 x 60 box. Kinds: hargow, siumai, bao, tart, lomaigai, steamer.
+   DIMSUM.svg(kind, opts) -> an <svg> string in a 60 x 60 box. Kinds: the twelve in `kinds`, plus steamer.
    opts: { face: true|false, id: unique suffix for clip ids } */
 window.DIMSUM = (function () {
   "use strict";
@@ -89,6 +89,31 @@ window.DIMSUM = (function () {
         `<path ${S("none")} d="${body}"/>` +
         `<path d="M15.5 40 Q15.5 33 17.5 28" fill="none" stroke="#ffd79a" stroke-width="2.6" stroke-linecap="round"/>` + (f ? face(30, 36, 0.85) : "");
     },
+    // fried shrimp wonton (zha xia yun tun): one crisp golden wrapper, its corners flared out in short crinkly frills
+    // and gathered round a plump middle. One outline all round; the fold lines stay clear of the middle and the edge.
+    wonton: (f) =>
+      `<path ${S("#e9a94e")} d="M5.5 35 Q9 32.5 7.5 28.5 Q12 27.5 12.5 24 L10.5 19 Q15.5 19 19 16.5 Q22 19.5 25.5 18.5 L30 23 L34.5 18.5 Q38 19.5 41 16.5 Q44.5 19 49.5 19 L47.5 24 Q48 27.5 52.5 28.5 Q51 32.5 54.5 35 Q48 37.5 46.5 41 C46.5 47.5 40 50 30 50 C20 50 13.5 47.5 13.5 41 Q12 37.5 5.5 35 Z"/>` +
+      `<path d="M16.5 41 C16.5 33 22.5 28.5 30 28.5 C37.5 28.5 43.5 33 43.5 41 C43.5 45.5 38.5 47.5 30 47.5 C21.5 47.5 16.5 45.5 16.5 41 Z" fill="#f2bd62"/>` +
+      `<path d="M15 23.5 Q17.5 25.5 19 29 M45 23.5 Q42.5 25.5 41 29 M10.5 32 Q13 33.5 14.5 36 M49.5 32 Q47 33.5 45.5 36" fill="none" stroke="#c98634" stroke-width="1.5" stroke-linecap="round"/>` +
+      (f ? face(30, 40.5, 0.8) : ""),
+    // cheung fun: two silky rice noodle rolls with shrimp showing through and a little spring onion,
+    // on a small white plate with sweet soy pooled round them (Jaime's pick)
+    cheungfun: (f, k) => {
+      const back = "M17 18.5 H43 Q50.5 18.5 50.5 26 Q50.5 33.5 43 33.5 H17 Q9.5 33.5 9.5 26 Q9.5 18.5 17 18.5 Z";
+      const front = "M15.5 29 H44.5 Q53.5 29 53.5 38.5 Q53.5 48 44.5 48 H15.5 Q6.5 48 6.5 38.5 Q6.5 29 15.5 29 Z";
+      return `<ellipse cx="30" cy="48" rx="27" ry="5" fill="#fffaf0" stroke="${O}" stroke-width="2.2"/><ellipse cx="30" cy="48.3" rx="21" ry="2.8" fill="#b9814f"/>` +
+        `<defs><clipPath id="cf${k}a"><path d="${back}"/></clipPath><clipPath id="cf${k}b"><path d="${front}"/></clipPath></defs>` +
+        `<path d="${back}" fill="#fbf6ea"/><g clip-path="url(#cf${k}a)"><path d="M16 26 Q19 22 23 24 Q24 28 20 29 Z M36 25 Q40 21 44 24 Q44 28 40 28.5 Z" fill="#ffd5c2"/></g><path ${S("none")} d="${back}"/>` +
+        `<path d="${front}" fill="#fbf6ea"/><g clip-path="url(#cf${k}b)"><path d="M10 37 Q14 32.5 19 35 Q19.5 39 15 40 Z M41 36 Q46 32 50 35.5 Q49.5 39.5 45 40 Z" fill="#ffd5c2"/><path d="M10 44.5 Q30 47.5 50 44.5" fill="none" stroke="#efe5cf" stroke-width="2" stroke-linecap="round"/></g><path ${S("none")} d="${front}"/>` +
+        `<path d="M21 18.5 l2.2 -2.6 M26.5 18 l-1.6 -2.8 M36 18.2 l2 -2.6 M24 29.5 l2.2 -2.4 M39 29.3 l-1.6 -2.7" stroke="#6fae58" stroke-width="2.2" stroke-linecap="round"/>` +
+        (f ? face(30, 41, 0.8) : "");
+    },
+    // custard bun (lau sa bao): a soft, round white steamed bun with a dot of golden custard on top
+    custard: (f) =>
+      `<path ${S("#fdf8ee")} d="M8 41 C7 28 17 19 30 19 C43 19 53 28 52 41 C50 49 10 49 8 41 Z"/>` +
+      `<ellipse cx="30" cy="24.5" rx="3.6" ry="2.4" fill="#ffc43d" stroke="${O}" stroke-width="1.8"/>` +
+      `<path d="M14 33 Q16 27 22 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>` +
+      (f ? face(30, 37, 0.85) : ""),
     // a bamboo steamer with its lid: slats sit under the band
     steamer: () =>
       `<path ${S("#e8c48a")} d="M6 32 H54 V48 Q54 52 50 52 H10 Q6 52 6 48 Z"/>` +
@@ -98,8 +123,9 @@ window.DIMSUM = (function () {
       `<rect ${S("#e8c48a", 2.2)} x="25" y="15" width="10" height="5" rx="2.5"/>`,
   };
   return {
-    kinds: ["hargow", "siumai", "bao", "tart", "lomaigai", "xlb", "sesame", "mango", "turnip"],
-    names: { hargow: "har gow", siumai: "siu mai", bao: "char siu bao", tart: "egg tart", lomaigai: "lo mai gai", steamer: "steamer", sesame: "sesame ball", xlb: "xiao long bao", turnip: "turnip cake", mango: "mango pudding" },
+    // every dish the game draws on its board (and the menu lists)
+    kinds: ["hargow", "siumai", "bao", "tart", "lomaigai", "xlb", "sesame", "mango", "turnip", "wonton", "cheungfun", "custard"],
+    names: { hargow: "har gow", siumai: "siu mai", bao: "char siu bao", tart: "egg tart", lomaigai: "lo mai gai", steamer: "steamer", sesame: "sesame ball", xlb: "xiao long bao", turnip: "turnip cake", mango: "mango pudding", wonton: "fried shrimp wonton", cheungfun: "cheung fun", custard: "custard bun" },
     svg(kind, o = {}) {
       const k = "d" + ++uid;
       return `<svg viewBox="0 0 60 60" aria-hidden="true">${D[kind](o.face !== false, k)}</svg>`;
