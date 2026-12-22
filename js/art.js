@@ -136,6 +136,31 @@ window.ART = (() => {
     ctx.stroke(); ctx.fillStyle = COCO.fibre;
     for (const [dx, dy] of [[-.22, -.05], [.22, -.05], [0, .28]]) { ctx.beginPath(); ctx.arc(dx * r, dy * r, r * .1, 0, Math.PI * 2); ctx.fill(); }
   }
+  // the totem's carving (Jaime's pick, "Elder and little one"): a stern elder with a carved beard on top, and a
+  // little face below that says "oh!". Drawn in the totem's own units, (0, 0) at the top left of its top block.
+  const TOTEM_FACE = [
+    ["s", "#ece8e2", 3, "M4 6H66"],
+    ["f", "#6f6258", 0, "M10 14l15 -3v8q-8 4-15 0zM60 14l-15 -3v8q8 4 15 0z"],
+    ["s", O, 2.2, "M8 11l17 -4M62 11l-17 -4"],
+    ["f", "#ece8e2", 1.5, "M32 12h6l2 14h-10z"],
+    ["s", O, 1.8, "M24 31q11 3 22 0"],
+    ["f", "#b3a99c", 0, "M14 38h42l-4 10H18z"],
+    ["s", O, 1.2, "M22 39v8M29 39v9M36 39v9M43 39v9M50 39v8"],
+    ["s", O, 1.8, "M16 60q5 -4 10 0M44 60q5 -4 10 0"],
+    ["f", "#6f6258", 0, "M17 67a4 4 0 1 0 8 0a4 4 0 1 0 -8 0zM45 67a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z"],
+    ["f", "#ece8e2", 1.3, "M33 70h4l2 8h-8z"],
+    ["f", "#6f6258", 1.4, "M30 86a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z"],
+    ["s", "#b3a99c", 2.4, "M-4 106H74"],
+  ].map(([kind, col, w, d]) => ({ kind, col, w, path: typeof Path2D === "function" ? new Path2D(d) : null }));
+  function totemFace(ctx, x0, y0, k) {
+    ctx.save(); ctx.translate(x0, y0); ctx.lineCap = "round"; ctx.lineJoin = "round";
+    for (const { kind, col, w, path } of TOTEM_FACE) {
+      if (!path) continue;
+      if (kind === "f") { ctx.fillStyle = col; ctx.fill(path); if (w) { ctx.strokeStyle = O; ctx.lineWidth = w * k; ctx.stroke(path); } }
+      else { ctx.strokeStyle = col; ctx.lineWidth = w * k; ctx.stroke(path); }
+    }
+    ctx.restore();
+  }
   function drawBlock(ctx, k, x, y, ang, look, alpha = 1, lw = 3) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.globalAlpha = alpha;
     ctx.lineJoin = "round"; ctx.lineCap = "round";
@@ -165,11 +190,7 @@ window.ART = (() => {
       else { const xx = e.minX + Math.min(9, Wd * 0.25); ctx.moveTo(xx, e.minY + Hd * 0.12); ctx.lineTo(xx, e.minY + Hd * 0.4); }
       ctx.stroke(); ctx.fillStyle = FLECK;
       for (const [fx, fy, fr] of [[0.68, 0.62, 2.6], [0.3, 0.72, 2], [0.82, 0.35, 1.8]]) { ctx.beginPath(); ctx.arc(e.minX + Wd * fx, e.minY + Hd * fy, fr, 0, Math.PI * 2); ctx.fill(); }
-      if (s.carved) {   // the totem's carved face, in its top block
-        const cx = (e.minX + e.maxX) / 2, t0 = e.minY;
-        ctx.fillStyle = "#a99f93"; ctx.fillRect(cx - 19, t0 + 11, 13, 8); ctx.fillRect(cx + 6, t0 + 11, 13, 8);
-        ctx.strokeStyle = "#a99f93"; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(cx - 13, t0 + 29); ctx.lineTo(cx + 13, t0 + 29); ctx.stroke();
-      }
+      if (s.carved) totemFace(ctx, e.minX + 6, e.minY, lw / 2.4);
     }
     else if (!pts) { ctx.beginPath(); ctx.arc(0, 0, s.r * 0.55, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, s.r * 0.2, 0, Math.PI * 2); ctx.stroke(); }
     else if (s.half) { const yb = Math.max(...pts.map(p => p[1])); ctx.beginPath(); ctx.arc(0, yb, s.half * 0.55, Math.PI, 0); ctx.stroke(); }
