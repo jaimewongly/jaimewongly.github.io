@@ -45,6 +45,7 @@
   let cells = [], focusIdx = 0, sweeping = false, tickStart = 0;
 
   function loadGame(nn, dd, forceIdx) {
+    SND.hush();
     n = nn; diff = dd; S.cur = { n, diff };
     const k = gk(n, diff), saved = S.games[k];
     const usable = saved && !saved.done && Array.isArray(saved.grid) &&
