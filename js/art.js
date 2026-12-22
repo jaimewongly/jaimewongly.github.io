@@ -1,3 +1,4 @@
+// eye rings: a cream oval behind every open eye, as Tumble has (Jaime, 2026-12-21)
 // Parcel Post art: flat retro chibi, one warm-brown outline (#7a4e32), drawn in code.
 (function () {
   const O = "#7a4e32";
@@ -146,7 +147,7 @@
     if (blink) {
       s += `<path d="M70,114 Q78,104 86,114 M114,114 Q122,104 130,114" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
     } else {
-      s += `<ellipse cx="78" cy="112" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="122" cy="112" rx="5.33" ry="10.4" fill="${O}"/>`;
+      s += `<ellipse cx="78" cy="112" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="78" cy="112" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="122" cy="112" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="122" cy="112" rx="5.33" ry="10.4" fill="${O}"/>`;
       s += `<circle cx="79.82" cy="107.32" r="1.71" fill="#fff"/><circle cx="123.82" cy="107.32" r="1.71" fill="#fff"/>`;
     }
     if (pose === "think") s += `<path d="M66,94 L84,89 M134,94 L116,89" stroke="${O}" stroke-width="3.6" stroke-linecap="round"/>`;
