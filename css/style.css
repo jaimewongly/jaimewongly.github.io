@@ -198,6 +198,15 @@ dialog ul { padding-left: 20px; margin: 0 0 14px; line-height: 1.45; }
 dialog li { margin-bottom: 6px; }
 dialog form { text-align: center; }
 
+/* ---------- the harvest: a carrot top pops up out of every dug square ---------- */
+.cell .ctop { position: absolute; inset: 2px; border-radius: 9px; overflow: hidden; pointer-events: none; z-index: 1; }
+.cell .ctop svg { position: absolute; left: 4%; bottom: 0; width: 92%; height: 92%; transform-origin: 50% 100%; }
+.cell .ctop.grow svg { animation: top-grow .5s cubic-bezier(.3,1.5,.5,1) both; animation-delay: var(--d, 0ms); }
+.cell .ctop.appear svg { animation: top-appear .3s steps(1, start) both; animation-delay: var(--d, 0ms); }
+.board.settled .ctop svg { animation: none !important; }
+@keyframes top-grow { 0% { transform: translateY(70%) scale(.7, .9); } 55% { transform: translateY(-8%) scale(1.06, 1.08); } 100% { transform: none; } }
+@keyframes top-appear { 0% { visibility: hidden; } 100% { visibility: visible; } }
+
 /* ---------- confetti ---------- */
 #confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 4; }
 #confetti div { position: absolute; top: -50px; width: 34px; height: 34px; animation: fall linear forwards; }

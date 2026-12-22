@@ -260,6 +260,8 @@
     st = { diff, cols, rows, n, total: d.moles, mole: new Uint8Array(n), adj: new Uint8Array(n),
       open: new Uint8Array(n), flag: new Uint8Array(n), placed: false, over: false, won: false, last: {}, opened: 0, flags: 0, start: 0, end: 0 };
     clearInterval(timerId);
+    endShow();
+    boardEl.classList.remove("settled");
     build();
     layout();
     hideRibbon();
@@ -327,7 +329,7 @@
       }
     }
     sfx.dig(count);
-    if (st.opened === st.n - st.total) win();
+    if (st.opened === st.n - st.total) win(i);
   }
 
   function chord(i) {
@@ -440,7 +442,7 @@
     showRibbon("lose", "Oops! You woke a mole.", "It's a bit grumpy, but it'll nap again soon. Try another patch?", ART.mole(true));
   }
 
-  function win() {
+  function win(from) {
     st.over = true;
     st.won = true;
     document.getElementById("app").classList.add("won");
@@ -460,8 +462,66 @@
     sfx.win();
     confetti();
     const carrots = st.n - st.total;
-    showRibbon("win", isBest ? "New best time!" : "Harvest complete!",
+    const card = () => showRibbon("win", isBest ? "New best time!" : "Harvest complete!",
       `${carrots} carrots in ${fmt(time)}s, and every mole still snoozing.` + (!isBest ? ` Best: ${fmt(prev)}s.` : ""), ART.carrot());
+    harvest(from == null ? 0 : from);
+    if (reducedMotion.matches) card();
+    else startShow(card, HARVEST_MS);
+  }
+
+  // ---------- the harvest (Jaime's pick, 2026-12-21) ----------
+  // Every dug square grows a carrot top that pops up out of the soil, in a wave spreading from the last dig;
+  // the ribbon waits for the wave. With reduced motion the tops are simply there and the ribbon comes at once.
+  // Big patches: only about MAX_POP tops bounce up; the rest appear in place at their moment, so the wave still
+  // reads across the whole patch.
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const MAX_POP = 80, WAVE_MS = 1300, HARVEST_MS = 2000;
+  function harvest(from) {
+    const fr = (from / st.cols) | 0, fc = from % st.cols, still = reducedMotion.matches;
+    const dug = [];
+    for (let i = 0; i < st.n; i++) if (st.open[i] && !st.mole[i]) dug.push(i);
+    const dist = (i) => Math.hypot(((i / st.cols) | 0) - fr, (i % st.cols) - fc);
+    const maxD = Math.max(1, ...dug.map(dist)), every = dug.length / MAX_POP;
+    dug.forEach((i, k) => {
+      const s = document.createElement("span");
+      s.className = "ctop";
+      s.setAttribute("aria-hidden", "true");
+      s.innerHTML = ART.carrotTop;
+      if (!still) {
+        // pick about MAX_POP evenly spread squares to bounce; the others just appear
+        const pops = every <= 1 || Math.floor(k / every) !== Math.floor((k - 1) / every);
+        s.classList.add(pops ? "grow" : "appear");
+        s.style.setProperty("--d", Math.round(120 + (dist(i) / maxD) * WAVE_MS) + "ms");
+      }
+      st.cells[i].appendChild(s);
+    });
+  }
+
+  // the show before the card: a tap or key anywhere shows the card at once (and eats the click that follows)
+  let show = null;
+  function startShow(card, ms) {
+    endShow();
+    const skip = (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (e.type === "pointerdown") {
+        const eat = (ev) => { ev.preventDefault(); ev.stopPropagation(); window.removeEventListener("click", eat, true); };
+        window.addEventListener("click", eat, true);
+        setTimeout(() => window.removeEventListener("click", eat, true), 600);
+      }
+      boardEl.classList.add("settled");
+      finish();
+    };
+    const finish = () => { endShow(); card(); };
+    show = { timer: setTimeout(finish, ms), skip };
+    window.addEventListener("pointerdown", skip, true);
+    window.addEventListener("keydown", skip, true);
+  }
+  function endShow() {
+    if (!show) return;
+    clearTimeout(show.timer);
+    window.removeEventListener("pointerdown", show.skip, true);
+    window.removeEventListener("keydown", show.skip, true);
+    show = null;
   }
 
   function showRibbon(kind, title, msg, art) {

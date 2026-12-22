@@ -22,6 +22,20 @@ window.ART = (() => {
  </g>
 </svg>`;
 
+  // The carrot's own leafy top (same leaves, a little bigger) with its orange shoulder peeking out of a soil mound:
+  // what pops up from every dug square when the patch is harvested.
+  const carrotTop = `
+<svg viewBox="0 0 40 40" aria-hidden="true">
+ <g stroke="${O}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <g transform="translate(20 23) scale(1.3) translate(-20 -14)">
+   <path d="M20 12 C16 6 11 5 8 7 C11 10 15 12 19 14 Z M20 12 C20 6 22 3 25 2 C25 6 23 10 21 13 Z M21 13 C25 8 29 7 32 9 C29 12 25 13 21 15 Z" fill="${LEAF}" stroke-width="1.55"/>
+  </g>
+  <path d="M11.5 33 C11.5 23.5 28.5 23.5 28.5 33 Z" fill="${ORANGE}"/>
+  <path d="M15.5 28.5 h3" stroke-width="1.6"/>
+  <path d="M5 37 C8 31 32 31 35 37 Z" fill="${SOIL}"/>
+ </g>
+</svg>`;
+
   const sprout = `
 <svg viewBox="0 0 40 40" aria-hidden="true">
  <g stroke="${O}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
@@ -87,5 +101,5 @@ window.ART = (() => {
 ${on ? '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>'
      : '<path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}</svg>`;
 
-  return { carrot, sprout, sign, mole, bunny, sound };
+  return { carrot, carrotTop, sprout, sign, mole, bunny, sound };
 })();
