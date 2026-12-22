@@ -119,6 +119,7 @@
     for (let i = 0; i < n * n; i++) grid += `<circle cx="${cx(i)}" cy="${cy(i)}" r="2.2" fill="${c.dot}"/>`;
     board.innerHTML = `<g>${grid}</g><g id="l-rain"></g><g id="l-halo"></g><g id="l-lines"></g><g id="l-marks"></g><g id="l-beads"></g><g id="l-fx"></g><g id="l-blimp"></g>`;
     sailTok++;   // a new board stops any blimp that was sailing the old one
+    clearTimeout(haloT); keepHalos = false;
     disarmSkip(); clearTimeout(cardT);
     layerHalo = $("l-halo"); layerLines = $("l-lines"); layerMarks = $("l-marks"); layerBeads = $("l-beads"); layerFx = $("l-fx");
     setLine();
@@ -171,7 +172,7 @@
     for (let i = 0; i < g.N; i++) {
       const forked = deg[i] > 2;
       if (showBad && (bad.has(i) || forked)) h += A.halo(cx(i), cy(i), R, c.bad);
-      else if (G.beads[i] && happy.has(i)) h += A.halo(cx(i), cy(i), R, c.good);
+      else if (G.beads[i] && happy.has(i) && (!G.done || keepHalos)) h += A.halo(cx(i), cy(i), R, c.good);
       if (G.beads[i]) bd += `<g class="bead" data-i="${i}" style="--d:${0}s">${A.bead(G.beads[i], cx(i), cy(i), R)}</g>`;
     }
     layerHalo.innerHTML = h; layerBeads.innerHTML = bd;
@@ -368,6 +369,7 @@
     const newBest = !prevBest || t < prevBest;
     if (newBest) store.best[bk] = t;
     if (store.mode === "daily") store.daily[today()] = Math.round(t);
+    keepHalos = !reduced();   // the green circles stay just long enough to shrink away (see shrinkHalos)
     persist(); refresh(true); updateBars();
     $("board-wrap").classList.add("won");
     const lap = celebrate();
@@ -379,7 +381,7 @@
     // the card comes up once the rainbow has drawn, the blimp has sailed its first lap and the last cloud
     // has settled back; a tap or key during the show brings it at once, rainbow whole and the blimp parked
     const showCard = () => { disarmSkip(); clearTimeout(cardT); if (G && G.done) { SND.win(0.1); $("win").hidden = false; } };
-    if (!reduced()) armSkip(() => { rainbowDone(); parkBlimp(); showCard(); });
+    if (!reduced()) armSkip(() => { halosGone(); rainbowDone(); parkBlimp(); showCard(); });
     cardT = setTimeout(showCard, reduced() ? 200 : lap + 650);
   }
   let cardT = 0;
@@ -519,9 +521,23 @@
     if (g) [...g.children].forEach((p) => { p.style.strokeDasharray = ""; p.style.strokeDashoffset = ""; });
   }
 
+  // the win opens with the green circles behind the clouds shrinking away, a little staggered, while the
+  // rainbow starts to draw; once won they stay gone (a solved game reopens without them)
+  let keepHalos = false, haloT = 0;
+  function shrinkHalos() {
+    const cs = [...layerHalo.children];
+    if (reduced() || !cs.length) { halosGone(); return; }
+    const step = Math.min(40, 240 / cs.length);
+    cs.forEach((c, i) => { c.classList.add("halo-out"); c.style.animationDelay = `${(i * step) | 0}ms`; });
+    clearTimeout(haloT);
+    haloT = setTimeout(halosGone, 340 + cs.length * step + 60);
+  }
+  function halosGone() { clearTimeout(haloT); keepHalos = false; if (layerHalo) layerHalo.innerHTML = ""; }
+
   // the win: the rainbow draws, then the blimp's victory lap, where each cloud it passes swells gently and settles back.
   // Returns the time until the lap ends.
   function celebrate() {
+    shrinkHalos();
     const wait = rainbow(false);
     return wait + sail(true, wait);
   }
