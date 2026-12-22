@@ -17,16 +17,31 @@
   const css = document.createElement("style");
   css.textContent = `
     .side-peek { position: fixed; z-index: 40; pointer-events: none; will-change: transform; top: 46vh; visibility: hidden; }
-    .side-peek img { display: block; width: 100%; height: 100%; }
+    .side-peek img, .side-peek svg { display: block; width: 100%; height: 100%; overflow: visible; }
     .side-peek.l { left: 0; transform-origin: 0 100%; }
     .side-peek.r { right: 0; transform-origin: 100% 100%; }`;
   document.head.appendChild(css);
-  const els = ROSTER.map(([f, ar], i) => {
+  let els = ROSTER.map(([f, ar], i) => {
     const el = document.createElement("div"), img = new Image();
     img.src = `img/friends/${f}.png`; img.alt = ""; img.decoding = "async"; el.appendChild(img);
     el.className = "side-peek " + (i % 2 ? "r" : "l"); el.dataset.ar = ar;
     document.body.appendChild(el); return el;
   });
+  // js/outfits.js swaps in friends wearing their Dress-Up Closet outfits: items are { node (an <svg> or <img>), ar (width:height) }
+  window.SIDE_PEEK = {
+    order: () => ROSTER.map(([f]) => f.replace(/^party-/, "")),     // today's peek cast, in this visit's shuffled order
+    setCast(items) {
+      if (!items || !items.length) return;
+      if (cur) { place(cur.el, 0); cur = null; }
+      els.forEach((el) => el.remove());
+      els = items.map(({ node, ar }, i) => {
+        const el = document.createElement("div");
+        el.appendChild(node); el.className = "side-peek " + (i % 2 ? "r" : "l"); el.dataset.ar = ar;
+        document.body.appendChild(el); return el;
+      });
+      next = 0;
+    },
+  };
 
   const phone = () => innerWidth < 700;
   // in ms: wait after the last scroll, ease in, stay out, ease out, rest before the next friend, slip away early
