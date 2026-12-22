@@ -1,11 +1,11 @@
-// Soft little sounds made with the Web Audio API (no sound files). PLACEHOLDER voices: the hooks
-// (place, pencil, erase, tick, boop, happy, check, win) stay the same when the real sounds arrive.
+// Soft little sounds made with the Web Audio API (no sound files): a burner whoosh, airy chimes and a warm
+// win (Jaime's Sound Lab picks). Hooks: place, pencil, erase, tick, boop, happy, check, win.
 // Follows the shared loudness standard (volume-standard.md): one master volume, a gentle
 // compressor, then a safety limiter for the peaks.
 window.SND = (() => {
   "use strict";
   let ctx = null, master = null, on = true;
-  const VOLUME = 0.0988;   // the same level as Cake Stacks, whose voices these match; re-measure with the real sounds
+  const VOLUME = 0.0331;   // measured with sound-lab/tools/volume-check: place lands at -32 (volume-standard.md)
 
   function ensure() {
     if (!on) return null;
@@ -37,19 +37,46 @@ window.SND = (() => {
     o.connect(g).connect(master); o.start(t); o.stop(t + len + 0.02);
   }
 
+  // a breath of filtered noise: the burner "fwoosh". The band sweeps f0 -> f1 over len seconds.
+  let NOISE = null;
+  function noiseBuf(c) {
+    if (NOISE) return NOISE;
+    NOISE = c.createBuffer(1, c.sampleRate * 1.5, c.sampleRate);
+    const d = NOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return NOISE;
+  }
+  function whoosh(at = 0, len = 0.28, vol = 0.8, f0 = 500, f1 = 1400, q = 1.2) {
+    const c = ensure(); if (!c) return;
+    const t = c.currentTime + at, s = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = noiseBuf(c); bp.type = "bandpass"; bp.Q.value = q;
+    bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + len * 0.7);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + len * 0.25);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    s.connect(bp).connect(g).connect(master); s.start(t, Math.random()); s.stop(t + len + 0.05);
+  }
+  // a soft bell: sine partials with inharmonic overtones that fade faster (wind-chime colour)
+  function chime(freq, at = 0, len = 0.9, vol = 0.5) {
+    [[1, 1], [2.76, 0.28], [5.4, 0.1]].forEach(([m, v], k) => note(freq * m, at, len / (1 + k * 1.2), vol * v, "sine"));
+  }
+
   // heights climb a soft major scale: higher balloons, higher notes
   const SCALE = [0, 392, 440, 494, 523, 587, 659, 740];
   return {
     set(v) { on = !!v; if (!on && ctx) ctx.suspend().catch(() => {}); if (on && ctx) ctx.resume().catch(() => {}); },
     get on() { return on; },
     unlock() { ensure(); },
-    place(h) { const f = SCALE[h] || 523; note(f, 0, 0.22, 0.9, "triangle", 1.04); note(f * 2, 0.01, 0.12, 0.25); },
+    // Jaime's picks from the Sound Lab (2026-12-21): the Lofty set, except Notes on or off, which keeps today's sound
+    place(h) { const f = SCALE[h] || 523; whoosh(0, 0.26, 0.7, 380 + h * 60, 1100 + h * 140); note(f, 0.03, 0.3, 0.45, "sine", 1.03); },
     pencil() { note(880, 0, 0.08, 0.35); },
-    erase() { note(330, 0, 0.12, 0.5, "triangle", 0.94); },
-    tick() { note(660, 0, 0.06, 0.3); },
-    boop() { note(262, 0, 0.18, 0.55, "triangle"); note(247, 0.09, 0.2, 0.45, "triangle"); },
-    happy() { note(784, 0, 0.16, 0.5); note(988, 0.08, 0.2, 0.45); },
-    check() { note(659, 0, 0.12, 0.45); note(784, 0.07, 0.16, 0.4); },
-    win() { [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.11, 0.35, 0.7, "triangle", 1.02)); note(1319, 0.48, 0.5, 0.4); }
+    erase() { whoosh(0, 0.18, 1, 1200, 500, 0.9); },
+    tick() { note(1320, 0, 0.05, 0.36); },
+    boop() { note(294, 0, 0.22, 0.4, "triangle", 0.97); note(277, 0.1, 0.24, 0.35, "triangle", 0.97); },
+    happy() { chime(784, 0, 0.7, 0.4); chime(988, 0.09, 0.8, 0.35); },
+    check() { chime(659, 0, 0.6, 0.35); chime(988, 0.08, 0.7, 0.3); },
+    win() {
+      whoosh(0, 1.1, 0.9, 260, 1600, 0.8);
+      [392, 494, 587, 784].forEach((f, i) => { note(f, 0.08 + i * 0.09, 1.4, 0.32, "triangle", 1.015); note(f * 1.004, 0.08 + i * 0.09, 1.4, 0.18, "sine"); });
+      [1568, 1319, 1175, 988, 1175, 1568, 1976].forEach((f, i) => chime(f, 0.55 + i * 0.11, 1.0, 0.22));
+    }
   };
 })();
