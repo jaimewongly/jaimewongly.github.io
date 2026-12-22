@@ -140,7 +140,7 @@
     if (game.m && game.m.length === p.N) for (let i = 0; i < p.N; i++) { board.stars[i] = game.m[i] === '1' ? 1 : 0; board.dots[i] = game.m[i] === '2' ? 1 : 0; }
     if (game.solved) { board.joy = true; board.update({ instant: true }); board.setGlow(true, { instant: true }); }
     else board.update({ instant: true });
-    $('fx').innerHTML = ''; $('snow').innerHTML = ''; hideToast();
+    $('fx').innerHTML = ''; $('snow').innerHTML = ''; $('bursts').innerHTML = ''; hideToast();
     $('logo').innerHTML = Art.pom('idle');
     cursor = null; board.setCursor(null);
     $('rule').innerHTML = (p.k === 2 ? '<b>Two</b> stars' : '<b>One</b> star') + ' in every row, column and patch. Stars never touch.';
@@ -500,9 +500,15 @@
     const t1 = 80 + stars.length * STEP + 150, GSTEP = Math.min(70, 600 / p.n);
     later(t1, () => glow(false));
     later(t1 + p.n * GSTEP + 50, pom);
-    later(t1 + p.n * GSTEP + 650, card);
+    // then the stars shoot up off the window one after another and burst into snowflakes and little stars;
+    // the card waits for the last burst
+    const flyers = stars.length <= 8 ? stars : Array.from({ length: 8 }, (_, k) => stars[Math.round(k * (stars.length - 1) / 7)]);
+    const t2 = t1 + p.n * GSTEP + 150, LSTEP = Math.min(170, 1000 / flyers.length);
+    flyers.forEach((i, k) => later(t2 + k * LSTEP, () => launch(i, k)));
+    later(t2 + (flyers.length - 1) * LSTEP + RISE + 420, card);
     winSkip = () => {
       winTimers.forEach(clearTimeout); winTimers = [];
+      endBursts();
       stars.forEach(joyStar);
       if (glowOn) board.setGlow(true, { instant: true, force: true }); else glow(true);
       if (!pomOn) { pomOn = true; showPom(); }
@@ -513,6 +519,73 @@
   const skip = (e) => { if (winSkip && $('win').hidden) { e.preventDefault(); e.stopPropagation(); winSkip(); } };
   document.addEventListener('pointerdown', skip, true);
   document.addEventListener('keydown', skip, true);
+
+  /* a star rockets up off the board (its square stays empty while it flies), bursts into snowflakes and
+     little stars, then pops back into its square */
+  const RISE = 620;
+  function launch(i, k) {
+    const g = board.cellEl[i], c = board.centre(i), b = $('board').getBoundingClientRect(), box = $('bursts');
+    const W = window.innerWidth, cell = c.cell, sx = b.left + c.x, sy = b.top + c.y;
+    // burst points spread across the top of the window and the sky above it, alternating sides
+    const side = k % 2 ? 1 : -1, ax = Math.max(b.left + b.width * 0.14, Math.min(b.right - b.width * 0.14, sx + side * b.width * (0.08 + Math.random() * 0.22)));
+    const ay = Math.max(46, b.top - b.height * (0.05 + Math.random() * 0.28)) + (k % 3) * b.height * 0.04;
+    const rocket = document.createElement('i'), size = cell * 1.05;
+    Object.assign(rocket.style, { left: sx - size / 2 + 'px', top: sy - size / 2 + 'px', width: size + 'px', height: size + 'px' });
+    rocket.innerHTML = `<svg viewBox="-0.5 -0.5 1 1">${Art.star('joy', { sw: Math.max(0.045, 1.7 / size) })}</svg>`;
+    box.appendChild(rocket);
+    g.style.opacity = 0;
+    const dx = ax - sx, dy = ay - sy, spin = side * (200 + Math.random() * 160);
+    rocket.animate([
+      { transform: 'translate(0, 0) scale(1) rotate(0deg)' },
+      { transform: `translate(${(dx * 0.1).toFixed(1)}px, ${(cell * 0.25).toFixed(1)}px) scale(.88, 1.1) rotate(0deg)`, offset: 0.12 },
+      { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(1.6) rotate(${spin.toFixed(0)}deg)`, offset: 0.92 },
+      { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(0) rotate(${(spin + 40).toFixed(0)}deg)` },
+    ], { duration: RISE + 60, easing: 'cubic-bezier(.3, .1, .35, 1)', fill: 'forwards' }).onfinish = () => rocket.remove();
+    // a little trail of sparkles behind it
+    for (let j = 0; j < 5; j++) {
+      const t = document.createElement('i'), ts = cell * (0.42 - j * 0.05);
+      Object.assign(t.style, { left: sx - ts / 2 + 'px', top: sy - ts / 2 + 'px', width: ts + 'px', height: ts + 'px' });
+      t.innerHTML = `<svg viewBox="-0.5 -0.5 1 1">${Art.sparkle(0, 0, 0.45, j % 2 ? '#fff' : '#ffe49a')}</svg>`;
+      box.appendChild(t);
+      t.animate([{ transform: 'translate(0, 0)', opacity: 0 }, { opacity: 1, offset: 0.2 }, { transform: `translate(${(dx * 0.85).toFixed(1)}px, ${(dy * 0.85).toFixed(1)}px)`, opacity: 0 }],
+        { duration: RISE, delay: 50 + j * 45, easing: 'cubic-bezier(.3, .1, .35, 1)', fill: 'both' }).onfinish = () => t.remove();
+    }
+    later(RISE - 40, () => { burst(ax, ay, b.width, k); SND.hop(k + 3); });
+    // the star drops back into its square once its burst has opened
+    later(RISE + 380, () => { g.style.opacity = ''; joyStarBack(g); });
+  }
+  function joyStarBack(g) { g.classList.remove('pop'); g.getBoundingClientRect(); g.classList.add('pop'); }
+  const BURST_COLS = ['#ffe49a', '#a6d4f4', '#ff9fb4', '#fff6d6', '#cbeee0', '#e4d8f6'];
+  function burst(x, y, bw, k) {
+    const box = $('bursts'), N = window.innerWidth < 500 ? 22 : 28, R = Math.max(110, Math.min(200, bw * 0.4));
+    const flash = document.createElement('i'), fs = R * 0.7;
+    Object.assign(flash.style, { left: x - fs / 2 + 'px', top: y - fs / 2 + 'px', width: fs + 'px', height: fs + 'px' });
+    flash.innerHTML = `<svg viewBox="-0.5 -0.5 1 1">${Art.sparkle(0, 0, 0.5, '#fff')}${Art.sparkle(0, 0, 0.3, '#ffe49a')}</svg>`;
+    box.appendChild(flash);
+    flash.animate([{ transform: 'scale(.2) rotate(0deg)', opacity: 1 }, { transform: 'scale(1.1) rotate(45deg)', opacity: 1, offset: 0.35 }, { transform: 'scale(.4) rotate(90deg)', opacity: 0 }],
+      { duration: 520, easing: 'ease-out', fill: 'forwards' }).onfinish = () => flash.remove();
+    for (let j = 0; j < N; j++) {
+      const d = document.createElement('i'), flake = j % 2 === 0, s = (flake ? 20 : 18) + Math.random() * 10;
+      Object.assign(d.style, { left: x - s / 2 + 'px', top: y - s / 2 + 'px', width: s + 'px', height: s + 'px' });
+      const col = BURST_COLS[(j + k) % BURST_COLS.length];
+      d.innerHTML = `<svg viewBox="-0.5 -0.5 1 1">${flake ? Art.snowflake(0.42, '#fff', 0.15, '#7a4e32')
+        : `<path d="${Art.puffyPath(0.42)}" fill="${col}" stroke="#7a4e32" stroke-width="${(2 / s).toFixed(3)}" stroke-linejoin="round"/>`}</svg>`;
+      box.appendChild(d);
+      const a = (j / N) * Math.PI * 2 + Math.random() * 0.3, r = R * (0.7 + Math.random() * 0.45), ex = Math.cos(a) * r, ey = Math.sin(a) * r;
+      const fall = 40 + Math.random() * 50, spin = (Math.random() * 2 - 1) * 300;
+      d.animate([
+        { transform: 'translate(0, 0) scale(.3) rotate(0deg)', opacity: 1 },
+        { transform: `translate(${(ex * 0.8).toFixed(1)}px, ${(ey * 0.8).toFixed(1)}px) scale(1.15) rotate(${(spin * 0.4).toFixed(0)}deg)`, opacity: 1, offset: 0.28 },
+        { transform: `translate(${ex.toFixed(1)}px, ${(ey + fall * 0.4).toFixed(1)}px) scale(1) rotate(${(spin * 0.7).toFixed(0)}deg)`, opacity: 1, offset: 0.6 },
+        { transform: `translate(${(ex * 1.05).toFixed(1)}px, ${(ey + fall).toFixed(1)}px) scale(.6) rotate(${spin.toFixed(0)}deg)`, opacity: 0 },
+      ], { duration: 1200 + Math.random() * 400, easing: 'cubic-bezier(.2, .7, .4, 1)', fill: 'forwards' }).onfinish = () => d.remove();
+    }
+  }
+  // a skip (or a new window) clears the sky at once and puts every star back in its square
+  function endBursts() {
+    $('bursts').innerHTML = '';
+    if (board) board.cellEl.forEach((g) => { g.style.opacity = ''; });
+  }
 
   /* Snowball stands on the window sill: outside the window, to its right, when there's room (desktop),
      otherwise at the bottom corner; after "Admire it" he hops off a small screen into the header. */
@@ -572,6 +645,7 @@
   }
   function closeWin(quiet) {
     winTimers.forEach(clearTimeout); winTimers = []; winSkip = null; winRunning = false;
+    if (board) board.cellEl.forEach((g) => { g.style.opacity = ''; });   // no star left up in the sky
     const wasOpen = !$('win').hidden;
     $('win').hidden = true;
     // on a small screen Snowball stands over the corner of the window: he hops up into the header instead

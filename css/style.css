@@ -110,6 +110,10 @@ button:disabled { opacity: .45; cursor: default; transform: none; }
 .snowfall { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
 .snowfall i { position: absolute; top: -40px; display: block; }
 .snowfall i svg { width: 100%; height: 100%; display: block; overflow: visible; }
+/* the win: stars shoot up off the window and burst into snowflakes and little stars (made in game.js) */
+.bursts { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 6; }
+.bursts i { position: absolute; display: block; will-change: transform, opacity; }
+.bursts i svg { width: 100%; height: 100%; display: block; overflow: visible; }
 
 .notes { position: relative; width: 100%; display: flex; flex-direction: column; gap: 4px; align-items: center; min-height: 44px; }
 .toast { position: absolute; left: 50%; top: -2px; transform: translateX(-50%); width: min(100%, 440px); background: #fff1f3; border: 2px solid #f3b9c3; color: #8a3a48; border-radius: 14px; padding: 8px 12px; font-size: 14.5px; line-height: 1.35; z-index: 4; box-shadow: 0 3px 0 #f3d0d6; animation: slidein .3s ease; }
