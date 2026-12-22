@@ -391,39 +391,148 @@
     sweep(() => showRibbon(t, isBest, !prev));
   }
 
+  // The show: the night-to-dawn sweep runs over the board while, behind it, a big day-night wheel
+  // spins the sun and the moon up over the top in turn and the sky follows; it ends on day.
+  // A tap or key press during the show skips to the end (the "Solved!" ribbon at once).
+  let showT = [], skipOn = null, wheelRaf = 0;
+  const later = (fn, ms) => showT.push(setTimeout(fn, ms));
+  function endShow() {
+    showT.forEach(clearTimeout); showT = [];
+    cancelAnimationFrame(wheelRaf);
+    if (skipOn) { window.removeEventListener("pointerdown", skipOn, true); window.removeEventListener("keydown", skipOn, true); skipOn = null; }
+  }
+
   function sweep(then) {
+    endShow();
     sweeping = true;
     const b = $("board");
     b.classList.add("won");
     renderAll();
-    const finish = () => { sweeping = false; then(); };
+    let finished = false;
+    const finish = () => { if (finished) return; finished = true; endShow(); sweeping = false; then(); };
     if (reduced()) {
       SND.win(0.1);
       cells.forEach((c, i) => c.classList.add("dawn"));
-      setTimeout(finish, 250);
+      later(finish, 250);
       return;
     }
     const STEP = Math.max(55, 520 / n), NIGHT = 480;
     const star = `<span class="tstar"><svg viewBox="0 0 40 40">${ART.star(20, 20, 16)}</svg></span>`;
     let last = 0;
     SND.win();
+    const dawn = (c, i) => {
+      c.classList.remove("nt");
+      c.classList.add("dawn");
+      c.innerHTML = grid[i] === 0 ? ART.sun("happy") : ART.moon("happy");
+    };
     cells.forEach((c, i) => {
       const r = Math.floor(i / n), col = i % n, at = (col + r * 0.6) * STEP;
       last = Math.max(last, at);
-      setTimeout(() => {
+      later(() => {
         c.classList.add("nt");
         c.innerHTML = grid[i] === 0 ? ART.sun("sleepy") : ART.moon("happy");
         if ((r * 3 + col * 5) % 4 === 0) c.insertAdjacentHTML("beforeend", star);
       }, at);
-      setTimeout(() => {
-        c.classList.remove("nt");
-        c.classList.add("dawn");
-        c.innerHTML = grid[i] === 0 ? ART.sun("happy") : ART.moon("happy");
-      }, at + NIGHT);
+      later(() => dawn(c, i), at + NIGHT);
     });
     $("mascot").classList.add("cheer");
-    setTimeout(finish, last + NIGHT + 350);
+    const WHEEL_AT = 250, WHEEL = 3600;
+    later(() => wheel(WHEEL), WHEEL_AT);
+    later(finish, Math.max(last + NIGHT + 350, WHEEL_AT + WHEEL + 150));
+    // tap-to-skip: armed after the winning tap or key has finished its own trip
+    later(() => {
+      skipOn = e => {
+        endShow();
+        cells.forEach((c, i) => { if (!c.classList.contains("dawn")) dawn(c, i); });
+        wheelEnd();
+        // swallow the click that follows the tap, so it can't land on the ribbon
+        if (e.type === "pointerdown") {
+          const eat = ev => { ev.stopPropagation(); ev.preventDefault(); };
+          window.addEventListener("click", eat, { capture: true, once: true });
+          setTimeout(() => window.removeEventListener("click", eat, true), 600);
+        } else e.preventDefault();
+        finish();
+      };
+      window.addEventListener("pointerdown", skipOn, true);
+      window.addEventListener("keydown", skipOn, true);
+    }, 0);
   }
+
+  // ---------- the day-night wheel (behind the board) ----------
+  // the sky eases day -> gold -> dusk rose -> night and back, with no hard jumps
+  const SKY_STOPS = [[0, [143, 208, 255]], [0.35, [255, 200, 102]], [0.65, [176, 118, 158]], [1, [45, 50, 112]]];
+  const mix = (a, b, k) => a.map((v, j) => Math.round(v + (b[j] - v) * k));
+  function skyAt(night) {
+    for (let i = 1; i < SKY_STOPS.length; i++) {
+      const [k1, c1] = SKY_STOPS[i], [k0, c0] = SKY_STOPS[i - 1];
+      if (night <= k1) return mix(c0, c1, (night - k0) / (k1 - k0));
+    }
+    return SKY_STOPS[SKY_STOPS.length - 1][1];
+  }
+  let sky = null;
+  function skyLayer() {
+    if (sky) return sky;
+    sky = document.createElement("div");
+    sky.className = "sky";
+    sky.setAttribute("aria-hidden", "true");
+    // a few still stars that come out with the night sky
+    const spots = [[8, 14], [22, 34], [86, 10], [72, 30], [12, 62], [90, 56], [30, 88], [78, 86], [52, 6], [60, 94], [4, 40], [95, 76]];
+    sky.innerHTML = `<div class="sky-stars">${spots.map(([x, y], k) =>
+      `<svg viewBox="0 0 40 40" style="left:${x}%;top:${y}%;width:${k % 3 ? 18 : 26}px">${ART.star(20, 20, 16)}</svg>`).join("")}</div>` +
+      `<div class="wheel"><div class="w-sun">${ART.sun("happy")}</div><div class="w-moon">${ART.moon("happy")}</div></div>`;
+    // inside the app, over the controls round the board (dimming them) but under the board itself
+    $("app").insertBefore(sky, $("app").firstChild);
+    return sky;
+  }
+  // where the wheel turns: round the board's middle, on an arc that clears the (shrunk) board, so the
+  // sun and the moon pass whole through the open sky above and below it
+  const SHRINK = 0.82;
+  let geo = null;
+  function wheelGeo() {
+    const br = $("board").getBoundingClientRect();
+    const size = Math.round(Math.max(120, Math.min(190, Math.min(innerWidth, innerHeight) * 0.4)));
+    return { x: br.left + br.width / 2, y: br.top + br.height / 2, size, R: (br.height * SHRINK) / 2 + size * 0.6 };
+  }
+  // angle 0 = the sun at the top (day); 180 = the moon at the top (night)
+  function wheelPose(deg, skyOn) {
+    const L = sky, { x, y, size, R } = geo || (geo = wheelGeo());
+    const w = L.querySelector(".wheel");
+    w.style.left = x + "px";
+    w.style.top = y + "px";
+    w.style.setProperty("--sz", size + "px");
+    w.querySelector(".w-sun").style.transform = `rotate(${deg}deg) translateY(${-R}px) rotate(${-deg}deg)`;
+    w.querySelector(".w-moon").style.transform = `rotate(${deg}deg) translateY(${R}px) rotate(${-deg}deg)`;
+    const night = (1 - Math.cos(deg * Math.PI / 180)) / 2;   // follows the wheel smoothly, no steepening
+    const c = skyAt(night);
+    L.style.backgroundColor = `rgba(${c},.9)`;
+    L.querySelector(".sky-stars").style.opacity = skyOn ? Math.max(0, night * 1.6 - 0.6).toFixed(2) : 0;
+  }
+  // one and a half slow, even turns, from the moon up (night) through day and night to the sun up (day):
+  // each day-to-night change takes over a second, so nothing flashes
+  function wheel(dur) {
+    const L = skyLayer();
+    geo = wheelGeo();
+    L.classList.remove("rest");
+    L.classList.add("on");
+    $("board").classList.add("spin");
+    const t0 = performance.now(), from = 180, to = 720;
+    const ease = t => 0.6 * t + 0.4 * t * t * (3 - 2 * t);   // mostly even speed, soft start and stop
+    const frame = now => {
+      const t = Math.min(1, (now - t0) / dur);
+      wheelPose(from + (to - from) * ease(t), true);
+      if (t < 1) wheelRaf = requestAnimationFrame(frame); else wheelEnd();
+    };
+    wheelPose(from, true);
+    wheelRaf = requestAnimationFrame(frame);
+  }
+  // the end: the sun up on a day sky, which then melts away as the board grows back
+  function wheelEnd() {
+    $("board").classList.remove("spin");
+    if (!sky || !sky.classList.contains("on")) return;
+    wheelPose(0, true);
+    sky.classList.add("rest");
+  }
+  function wheelOff() { $("board").classList.remove("spin"); if (sky) sky.classList.remove("on", "rest"); }
 
   function showRibbon(t, isBest, first) {
     $("r-art").innerHTML = ART.sun("happy") + ART.moon("happy");
@@ -436,7 +545,7 @@
     renderMascot(true);
     setTimeout(() => $("next-btn").focus({ preventScroll: true }), 300);
   }
-  function hideRibbon() { $("toast").classList.remove("show"); $("ribbon").classList.remove("show"); $("mascot").classList.remove("cheer"); renderMascot(false); }
+  function hideRibbon() { endShow(); wheelOff(); $("toast").classList.remove("show"); $("ribbon").classList.remove("show"); $("mascot").classList.remove("cheer"); renderMascot(false); }
 
   function renderMascot(happy) {
     $("mascot").innerHTML = ART.sun(happy ? "happy" : "idle") + ART.moon(happy ? "happy" : "idle");
