@@ -242,6 +242,10 @@
     if (audioStale || ctx.state !== "running") hintTap();
     LAB.play(ctx, master, fn, level, at);
   }
+  // the round's win card: "Stamp and Twinkle", Jaime's pick in the Sound Lab (js/winsound.js), played through
+  // js/winfx.js into the master volume; WIN_GAIN matches it to the twinkle it replaced
+  const WIN_GAIN = 0.7;
+  let winH = null;
   // the front-desk bell
   const deskBell = (v, at, f, vol) => v.bell({ at, f: f || N.E6, vol: vol || 0.1, parts: INST.triangle, len: 0.8, wet: 0.3 });
 
@@ -282,6 +286,15 @@
       lab((v) => [N.B6, N.E7, N.Gb7].forEach((f, i) =>
         v.bell({ at: i * 0.09, f, vol: 0.035, parts: INST.triangle, len: 0.6, wet: 0.5 })), LEVEL.twinkle);
     },
+
+    // the win card opens after a round: Stamp and Twinkle (the card's own button or a new game fades it out)
+    win() {
+      if (!ready() || !window.WinSound) return;
+      if (audioStale) hintTap();
+      Sound.stopWin();
+      winH = window.WinSound.play(ctx, master, WIN_GAIN);
+    },
+    stopWin() { if (winH) { winH.stop(); winH = null; } },
 
     // you beat your own best on this board: a little music-box "ta-da", gentle, not a fanfare
     best() {

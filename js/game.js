@@ -588,6 +588,7 @@
   // ---------- Game flow ----------
   // mode: "new" (a fresh board), "daily" (today's board, the same for everyone) or "same" (this board again)
   function startGame(mode) {
+    Sound.stopWin();
     let tiles, solutions;
     if (mode === "same" && state.tiles.length) {
       ({ tiles, solutions } = state);
@@ -809,9 +810,10 @@
     $("win-best").hidden = !bestText;
     win.classList.toggle("is-best", best);
     if (!win.open) win.showModal();
-    if (best) setTimeout(() => Sound.best(), 250); else Sound.twinkle();
+    if (best) setTimeout(() => Sound.best(), 250); else Sound.win();
   }
   function openCard() {
+    Sound.stopWin();
     if (win.open) win.close();
     show(ui.results);
     Sound.stamp();
