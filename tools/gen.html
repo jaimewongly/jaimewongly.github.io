@@ -282,7 +282,9 @@ async function newFriends() {
       earIn: K.earIn.replace(/#ffc2d0/g, "#ffb6c6"),
       // as in his picture (Jaime, batch 12): a narrow blaze down the forehead into a small muzzle between the cheeks,
       // and a cream body with a pale grey belly (grey head, ears and tail)
-      headPatch: `<path d="M99.2,50 H100.8 L104,114 C120,114 133,124 134,142 C135,156 133,170 130,190 H70 C67,170 65,156 66,142 C67,124 80,114 96,114 Z" fill="${WHITE}"/>`,
+      // the muzzle (Jaime, batch 13): a sideways oval, a little narrower at the top, rounded below, well above the chin
+      headPatch: `<path d="M99.3,50 H100.7 L103.5,118 H96.5 Z" fill="${WHITE}"/>` +
+        `<path d="M100,115 C114,115 124,121 127,130 C131,143 118,153 100,153 C82,153 69,143 73,130 C76,121 86,115 100,115 Z" fill="${WHITE}"/>`,
       body: `<rect x="0" y="140" width="200" height="120" fill="${WHITE}"/><ellipse cx="100" cy="204" rx="24" ry="24" fill="#e6e2ec"/>`,
       // a cream tail with a grey tip, as in his picture
       tail: `<path d="${tail}" fill="none" stroke="${O}" stroke-width="25" stroke-linecap="round"/><path d="${tail}" fill="none" stroke="${WHITE}" stroke-width="15" stroke-linecap="round"/>` +
@@ -378,17 +380,13 @@ async function heads() {
       `<g clip-path="url(#lhb)" fill="none" stroke="#6fb35f" stroke-width="2.6" stroke-linecap="round"><path d="M100,42 C72,52 42,74 24,98 M100,42 C128,52 158,74 176,98 M100,42 C86,56 72,70 62,84 M100,42 C114,56 128,70 138,84 M100,42 V78"/></g>` +
       `<path d="${blade}" fill="none" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>`;
   }
+  // a round leaf on the forehead (batch 13, from Jaime's reference): roundish with a slightly angular edge, a V-notch on
+  // one side, a little point at the bottom, a spike of stem standing up at the top, veins from the middle
   {
-    const L = "M100,8 C128,10 156,32 158,60 C159,70 150,76 138,73 L112,68 C106,68 102,71 100,76 C98,71 94,68 88,68 L62,73 C50,76 41,70 42,60 C44,32 72,10 100,8 Z";
-    // the splits: narrow wedges from the edge in towards the middle (cut out of the leaf), and two small holes
-    const S = "M155,44 L124,46 L156,50 Z M146,24 L120,34 L150,29 Z M157,62 L128,58 L154,67 Z M45,44 L76,46 L44,50 Z M54,24 L80,34 L50,29 Z M43,62 L72,58 L46,67 Z";
-    const H = "M118,50 a5,3.4 -20 1,0 10,0 a5,3.4 -20 1,0 -10,0 Z M72,50 a5,3.4 20 1,0 10,0 a5,3.4 20 1,0 -10,0 Z";
-    SHARED.monstera = `<defs><mask id="msm" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="100"><rect width="200" height="100" fill="#fff"/><path d="${S} ${H}" fill="#000"/></mask>` +
-      `<clipPath id="msc"><path d="${L}"/></clipPath></defs><g mask="url(#msm)"><path d="${L}" fill="#5fbf7e"/>` +
-      `<g clip-path="url(#msc)" fill="none" stroke="#45a165" stroke-width="2.6" stroke-linecap="round"><path d="M100,74 V14 M100,58 C112,50 128,40 140,38 M100,58 C88,50 72,40 60,38 M100,40 C108,32 118,24 128,20 M100,40 C92,32 82,24 72,20 M100,66 C114,62 130,60 146,62 M100,66 C86,62 70,60 54,62"/></g>` +
-      `<path d="${L}" fill="none" stroke="${O}" stroke-width="4" stroke-linejoin="round"/></g>` +
-      `<g clip-path="url(#msc)"><path d="${S} ${H}" fill="none" stroke="${O}" stroke-width="3.2" stroke-linejoin="round"/></g>` +
-      `<path d="M100,72 L100,80" stroke="${O}" stroke-width="8" stroke-linecap="round"/><path d="M100,72 L100,80" stroke="#45a165" stroke-width="3.6" stroke-linecap="round"/>`;
+    const LEAF = "M100,53 C104,46 113,43 120,47 C126,51 127,58 125,64 L111,68 L125,73 C124,84 113,91 104,94 L100,98 L96,94 C84,90 75,82 74,70 C73,58 78,47 88,45 C94,44 98,48 100,53 Z";
+    SHARED.lily = `<path d="${LEAF}" fill="#7fd8b0" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
+      `<path d="M100,57 V90 M100,62 L92,57 M100,60 L108,55 M100,70 L89,64 M100,70 L106,66 M100,80 L91,75 M100,80 L109,75" fill="none" stroke="#4fae85" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<path d="M96.5,54 L100,33 L103.5,54 Z" fill="#a6e07c" stroke="${O}" stroke-width="3.2" stroke-linejoin="round"/>`;
   }
   // a little songbird sitting on the head (batch 10): round and chibi, a dot eye, a tiny beak, a wing, two little feet. Not an owl.
   const bird = (c, w) => `<g transform="translate(100 44)"><path d="M-3,9 L-4,15 M4,9 L4,15" stroke="#e8984a" stroke-width="2.6" stroke-linecap="round"/>` +
@@ -419,15 +417,13 @@ async function heads() {
       `<path d="M80,178 L86,159 M120,178 L114,159" stroke="${O}" stroke-width="8" stroke-linecap="round"/><path d="M80,178 L86,159 M120,178 L114,159" stroke="@n1@" stroke-width="3.6" stroke-linecap="round"/>` +
       `<path d="${DRESS}" fill="@n1@"/><path d="M40,211 C70,217 130,217 160,211 V240 H40 Z" fill="@n2@" clip-path="url(#sdd)"/>` +
       `<path d="M40,211 C70,217 130,217 160,211" fill="none" stroke="${O}" stroke-width="3" clip-path="url(#sdd)"/>` +
-      `<path d="M62,203 C80,207 120,207 138,203" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round" clip-path="url(#sdd)"/>` +
       `<path d="${DRESS}" fill="none" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/></g>`;
     // the skirt, drawn over the legs and feet (the house kit clips the body slot at the waist), from the waist seam down
-    const SK = "M56,203 H144 V240 H56 Z";
+    const SK = "M57,194 H143 V240 H57 Z";
     OUTFITS["sundress-skirt"] = `<defs><clipPath id="sks"><path d="${SK}"/></clipPath><clipPath id="skd"><path d="${DRESS}"/></clipPath></defs><g clip-path="url(#sks)">` +
       `<path d="${DRESS}" fill="@n1@"/><path d="M40,211 C70,217 130,217 160,211 V240 H40 Z" fill="@n2@" clip-path="url(#skd)"/>` +
       `<path d="M40,211 C70,217 130,217 160,211" fill="none" stroke="${O}" stroke-width="3" clip-path="url(#skd)"/>` +
-      `<path d="${DRESS}" fill="none" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/></g>` +
-      `<path d="M59,204 C80,208 120,208 141,204" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>`;
+      `<path d="${DRESS}" fill="none" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/></g>`;
   }
   OUT.outfits = OUTFITS;
   // each friend's ears and head outline (as drawn), so the leaf hat can let the ears through

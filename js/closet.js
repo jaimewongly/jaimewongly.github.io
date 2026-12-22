@@ -218,7 +218,7 @@
   // set (Capy keeps all of his). The shared pieces (window.HEADS) are drawn for the house kit's head (top y 52, centre x 100);
   // T moves them onto a friend whose game places the head differently, and ear is where the flower tucks in [x, y, turn].
   const SHARED = [["party", "Party hat"], ["party-mint", "Party hat, mint"], ["flower", "Flower"],
-    ["cap-navy", "Ball cap, navy"], ["cap-red", "Ball cap, red"], ["cap-sky", "Ball cap, sky"], ["cap-mint", "Ball cap, mint"], ["cap-butter", "Ball cap, butter"], ["sprout", "Sprout"], ["leaf", "Leaf"], ["leaf2", "Little leaf"], ["leafhat", "Leaf hat"], ["monstera", "Monstera leaf"],
+    ["cap-navy", "Ball cap, navy"], ["cap-red", "Ball cap, red"], ["cap-sky", "Ball cap, sky"], ["cap-mint", "Ball cap, mint"], ["cap-butter", "Ball cap, butter"], ["sprout", "Sprout"], ["leaf", "Leaf"], ["leaf2", "Little leaf"], ["leafhat", "Leaf hat"], ["lily", "Round leaf"],
     ["bird-yellow", "Songbird, yellow"], ["bird-blue", "Songbird, blue"],
     // every fruit but the yuzu, which stays Capy's alone (Jaime, batch 5)
     ["peach", "Peach"], ["lime", "Lime"], ["strawberry", "Strawberry"], ["pineapple", "Pineapple"], ["orange", "Orange"], ["banana", "Banana"]];
@@ -232,8 +232,10 @@
     lion: { T: "translate(0,-2)", ear: [150, 64, 20] }, hazel: { own: "Sun hat", T: "translate(0,-6)", ear: [151, 80, 20] },
     skunky: { T: "translate(0,-6)", ear: [151, 80, 20] },
     luigi: { ear: [148, 60, 20] }, cheese: { ear: [146, 68, 20] }, // Rosie: things sit on her lid around the knob (Jaime, batch 12); the bird and sprout perch on the knob, the leaves a bit right
-    rosie: { T: "translate(0,14)", ear: [128, 66, 20], at: { leafhat: "translate(0,0)", monstera: "translate(0,-6)", leaf: "translate(14,-6)", leaf2: "translate(14,-6)",
-      "bird-yellow": "translate(0,-22)", "bird-blue": "translate(0,-22)", sprout: "translate(0,-22)" } },
+    // (batch 13) the fruits and the flower sit right over her lid's knob; the ball cap and the bigger leaves don't suit her
+    rosie: { T: "translate(0,14)", ear: [100, 44, 0], skip: ["cap-navy", "cap-red", "cap-sky", "cap-mint", "cap-butter", "leaf", "leafhat", "lily"],
+      at: { leaf2: "translate(14,-6)", "bird-yellow": "translate(0,-22)", "bird-blue": "translate(0,-22)", sprout: "translate(0,-22)",
+        peach: "translate(-10,-5)", lime: "translate(-10,-5)", strawberry: "translate(-10,-5)", pineapple: "translate(-10,-5)", orange: "translate(-10,-5)", banana: "translate(-6,-5)" } },
   };
   for (const f of FRIENDS) {
     const H = HEAD[f.id]; if (!H) continue;
@@ -286,12 +288,13 @@
   }
   // Glasses: round ones like the arcade covers draw (Sunny Stacks' Lion, Circuit Trace's Mabel), in brown or gold rims.
   // EYES: where each friend's eyes are, in the hat's coordinates [centre x, y, half the gap between the eyes]
-  const EYES = { rosie: [100, 163, 24] };
+  const EYES = { rosie: [100, 139, 24] };   // Jaime, batch 13: higher on her face
   for (const f of FRIENDS) f.pieces.splice(Math.min(1, f.pieces.length), 0, { id: "face", label: "Glasses", marker: "FACE", crop: `${f.dx + 36} 50 128 100`,
     options: [{ id: "none", label: "No glasses", f: "none" }, { id: "round", label: "Round glasses", face: "round" }, { id: "gold", label: "Gold glasses", face: "gold" },
       { id: "square", label: "Square glasses", face: "square" }, { id: "heart", label: "Heart glasses", face: "heart" }] });
   function glasses(f, kind) {
-    const [x, y, dx] = EYES[f.id] || [100, 112, 24], r = 16, L = x - dx, R = x + dx;
+    const NUDGE = { lion: { square: -4 }, skunky: { heart: 3 }, daisy: { heart: 3 } };   // Jaime, batch 13
+    const [x, y0, dx] = EYES[f.id] || [100, 112, 24], y = y0 + ((NUDGE[f.id] || {})[kind] || 0), r = 16, L = x - dx, R = x + dx;
     const ring = (w, col) => `<g fill="none" stroke="${col}" stroke-width="${w}"><circle cx="${L}" cy="${y}" r="${r}"/><circle cx="${R}" cy="${y}" r="${r}"/>` +
       `<path d="M${L + r} ${y - 2} Q${x} ${y - 8} ${R - r} ${y - 2}" stroke-linecap="round"/></g>`;
     // big chunky square frames in black, and heart-shaped frames (Jaime, batch 12); no lenses, like the round ones
@@ -302,7 +305,7 @@
     }
     if (kind === "heart") {
       const ht = (cx) => `<path d="M${cx},${y + 15} C${cx - 10},${y + 8} ${cx - 19},${y + 1} ${cx - 19},${y - 7} C${cx - 19},${y - 14} ${cx - 13},${y - 18} ${cx - 8},${y - 18} C${cx - 4},${y - 18} ${cx - 1},${y - 15} ${cx},${y - 12} C${cx + 1},${y - 15} ${cx + 4},${y - 18} ${cx + 8},${y - 18} C${cx + 13},${y - 18} ${cx + 19},${y - 14} ${cx + 19},${y - 7} C${cx + 19},${y + 1} ${cx + 10},${y + 8} ${cx},${y + 15} Z"/>`;
-      const fr = (w, col) => `<g fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round">${ht(L)}${ht(R)}<path d="M${L + 15} ${y - 6} Q${x} ${y - 11} ${R - 15} ${y - 6}"/></g>`;
+      const fr = (w, col) => `<g fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round">${ht(L)}${ht(R)}<path d="M${L + 19} ${y - 7} Q${x} ${y - 11} ${R - 19} ${y - 7}"/></g>`;
       return fr(7, "#7a4e32") + fr(3.4, "#ff7f9c");
     }
     return kind === "gold" ? ring(6.4, "#7a4e32") + ring(2.6, "#f5c95a") : ring(4, "#7a4e32");
@@ -345,8 +348,7 @@
       f.pieces.splice(Math.min(3, f.pieces.length), 0, p);
     }
     p.label = "Outfit"; p.crop = `${f.dx + 44} 140 112 104`;
-    // Tile Garden's Hazel and Skunky are drawn 1.16 times bigger about their feet; the skirt layer follows
-    if (f.id === "hazel" || f.id === "skunky") f.bodyT = "translate(100 244) scale(1.16) translate(-100 -244)";
+
   }
   // ---------------- crossover things to hold (Jaime, batch 11): everyone but Rosie (a teapot has no paws) ----------------
   // One thing in the paw at a time, so the four sit in the same In paw tab as a friend's own item (Tumble's sock,
@@ -395,7 +397,8 @@
       const CUT = "M-80,-80 H280 V114 H190 C180,88 142,60 100,54 C58,60 20,88 10,114 H-80 Z";
       g = `<defs><clipPath id="lhc"><path d="${CUT}"/></clipPath><clipPath id="lhn"><path d="${C.ears}"/></clipPath><clipPath id="lho"><path d="${R}${C.headD}" clip-rule="evenodd"/></clipPath>` +
         `<mask id="lhm" maskUnits="userSpaceOnUse" x="-80" y="-80" width="360" height="420"><rect x="-80" y="-80" width="360" height="420" fill="#fff"/><path d="${CUT}" fill="#000" clip-path="url(#lhn)"/></mask></defs>` +
-        `<g mask="url(#lhm)">${g}</g><g clip-path="url(#lhc)"><g clip-path="url(#lho)"><path d="${C.ears}" fill="none" stroke="#7a4e32" stroke-width="10" stroke-linejoin="round"/></g></g>` +
+        `<g mask="url(#lhm)">${g}</g><clipPath id="lhx"><path d="${R}${C.ears}" clip-rule="evenodd"/></clipPath>` +
+        `<g clip-path="url(#lhc)"><g clip-path="url(#lho)"><g clip-path="url(#lhx)"><path d="${C.ears}" fill="none" stroke="#7a4e32" stroke-width="10" stroke-linejoin="round"/></g></g></g>` +
         `<g clip-path="url(#lhn)"><path d="${LINE}" fill="none" stroke="#7a4e32" stroke-width="4" stroke-linecap="round"/></g>`;
     }
     return f.hatT ? `<g transform="${f.hatT}">${g}</g>` : g;
@@ -438,8 +441,22 @@
     });
   };
   // keep the house outline (5 units) at no more than 2.5 px on screen
-  const fitStrokes = (svg, px) => { const k = Math.min(1, 100 / px); return k === 1 ? svg : svg.replace(/stroke-width="([\d.]+)"/g, (_, w) => `stroke-width="${+(w * k).toFixed(2)}"`); };
+  // (batch 13) lines keep their full weight at every size, as each game draws them; thinning them on the big stage
+  // made the cast look less cute
+  const fitStrokes = (svg) => svg;
   // the friend wearing a set of choices (sel: {pieceId: optionId}); vb crops the picture; px is its width on screen
+  // the transforms in force where a friend's outfit is drawn, so the skirt layer (drawn last, on top of the legs) lines
+  // up exactly with the top half (Tile Garden's Hazel and Skunky are drawn bigger, inside their own groups)
+  const BODY_T = {};
+  function bodyT(svg) {
+    if (svg in BODY_T) return BODY_T[svg];
+    const stack = [];
+    for (const m of svg.slice(0, svg.indexOf("@OUTFIT@")).matchAll(/<(\/?)g\b([^>]*?)(\/?)>/g)) {
+      if (m[3]) continue;
+      if (m[1]) stack.pop(); else { const t = m[2].match(/transform="([^"]*)"/); stack.push(t ? t[1] : ""); }
+    }
+    return (BODY_T[svg] = stack.filter(Boolean).join(" "));
+  }
   function drawFriend(f, sel, vb, px, cls) {
     const C = window.CAST[f.id];
     let s = C.svg;
@@ -464,7 +481,7 @@
     for (const [m, g] of Object.entries(direct)) s = s.split(`@${m}@`).join(g);
     // under an outfit the belly circle goes (Jaime, batch 12: it showed through below Lion's overalls, and read oddly on the cat and bunny)
     if (direct.OUTFIT) s = s.replace(/<ellipse cx="100" cy="(?:204|199|198)" rx="\d+" ry="\d+" fill="#[0-9a-f]{6}"\/>/g, "");
-    if (skirt) s = s.replace(/<\/svg>\s*$/, (f.bodyT ? `<g transform="${f.bodyT}">${skirt}</g>` : skirt) + "</svg>");
+    if (skirt) { const T = bodyT(C.svg); s = s.replace(/<\/svg>\s*$/, (T ? `<g transform="${T}">${skirt}</g>` : skirt) + "</svg>"); }
     if (held) s = s.replace(/<\/svg>\s*$/, held + "</svg>");
     // the outer <svg> tag only: our own viewBox, class and size (some games put a class or size there already)
     s = s.replace(/^\s*<svg[^>]*>/, (tag) => tag.replace(/\s(class|width|height|aria-hidden|viewBox)="[^"]*"/g, "")
