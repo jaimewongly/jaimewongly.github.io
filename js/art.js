@@ -77,10 +77,12 @@
 
   const eyes = (o = {}) => {
     const y = o.ey || 113, dx = o.edx || 22;
-    if (o.happy) return `<path d="M${100 - dx - 8},${y + 1} Q${100 - dx},${y - 9} ${100 - dx + 8},${y + 1} M${100 + dx - 8},${y + 1} Q${100 + dx},${y - 9} ${100 + dx + 8},${y + 1}" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
+    // soft oval brows (Jaime, 2026-12-22): o.brow = their colour, 26 above the eye's centre; sad, they tip up at the inner ends
+    const ov = (cy, t) => o.brow ? [100 - dx, 100 + dx].map((x, i) => `<ellipse cx="${x}" cy="${cy}" rx="6.5" ry="3.6" fill="${o.brow}"${t ? ` transform="rotate(${i ? t : -t} ${x} ${cy})"` : ""}/>`).join("") : "";
+    if (o.happy) return ov(y - 27) + `<path d="M${100 - dx - 8},${y + 1} Q${100 - dx},${y - 9} ${100 - dx + 8},${y + 1} M${100 + dx - 8},${y + 1} Q${100 + dx},${y - 9} ${100 + dx + 8},${y + 1}" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
     if (o.sad) return `<ellipse cx="${100 - dx}" cy="${y + 1.13}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 - dx}" cy="${y + 1.13}" rx="4.64" ry="9.06" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y + 1.13}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 + dx}" cy="${y + 1.13}" rx="4.64" ry="9.06" fill="${O}"/>` +
-      `<path d="M${100 - dx - 9},${y - 13} L${100 - dx + 5},${y - 17} M${100 + dx + 9},${y - 13} L${100 + dx - 5},${y - 17}" stroke="${O}" stroke-width="4" stroke-linecap="round"/>`;
-    return `<ellipse cx="${100 - dx}" cy="${y - 1}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 - dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/>` +
+      (o.brow ? ov(y + 1.13 - 27, 20) : `<path d="M${100 - dx - 9},${y - 13} L${100 - dx + 5},${y - 17} M${100 + dx + 9},${y - 13} L${100 + dx - 5},${y - 17}" stroke="${O}" stroke-width="4" stroke-linecap="round"/>`);
+    return ov(y - 27) + `<ellipse cx="${100 - dx}" cy="${y - 1}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 - dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/>` +
       `<circle cx="${100 - dx + 1.82}" cy="${y - 5.68}" r="1.71" fill="#fff"/><circle cx="${100 + dx + 1.82}" cy="${y - 5.68}" r="1.71" fill="#fff"/>`;
   };
   const cheeks = (y = 132, dx = 40) => `<ellipse cx="${100 - dx}" cy="${y}" rx="11" ry="6.5" fill="${CH}"/><ellipse cx="${100 + dx}" cy="${y}" rx="11" ry="6.5" fill="${CH}"/>`;
@@ -130,7 +132,6 @@
     o += `<g ${HU}>${s.face(f)}${s.hat || ''}</g>`;
     o += s.item || '';
     if (pose === 'sad') o += `<path d="M150,90 C146,98 146,104 150,106 C154,104 154,98 150,90 Z" fill="#9fd3f5" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>`;
-    if (pose === 'think') o += `<g fill="#fffaf2" stroke="${O}" stroke-width="3"><circle cx="176" cy="30" r="5"/><circle cx="188" cy="12" r="7"/></g>`;
     return o + `</svg>`;
   }
 
@@ -204,7 +205,7 @@
         `<path d="M182,194 C172,190 172,176 182,172 C188,176 196,180 194,190 C192,196 186,196 182,194 Z" fill="${MANE}" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>`,
       belly: '#fff0d0',
       headPatch: `<path d="M68,136 C68,122 84,116 100,124 C116,116 132,122 132,136 C132,150 116,156 100,150 C84,156 68,150 68,136 Z" fill="${MUZ}"/>`,
-      face: (o) => eyes({ ...o, ey: 108, edx: 24 }) + cheeks(126, 46) +
+      face: (o) => eyes({ ...o, ey: 108, edx: 24, brow: "#fffaf2" }) + cheeks(126, 46) +
         `<path d="M92,124 Q100,120 108,124 Q106,131 100,132 Q94,131 92,124 Z" fill="#c9715a" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` + mouth(138, o) +
         `<path d="M66,134 L46,130 M66,141 L44,143 M134,134 L154,130 M134,141 L156,143" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>`,
       hat: `<g transform="translate(100,50)"><path d="M-20,6 L-22,-12 L-11,-4 L0,-16 L11,-4 L22,-12 L20,6 Z" fill="${GOLD}" stroke="${O}" stroke-width="4" stroke-linejoin="round"/><circle cx="0" cy="-2" r="3.6" fill="#ff8fb8" stroke="${O}" stroke-width="2.2"/></g>`,
