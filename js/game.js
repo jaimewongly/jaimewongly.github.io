@@ -87,7 +87,7 @@
     if (open) {
       const n = st.slots, w = 116, cw = (w - 8) / n;
       let s = `<svg viewBox="0 0 120 60" width="120" height="60"><rect x="2" y="12" width="116" height="44" rx="8" fill="${lid}" stroke="${O}" stroke-width="2.5"/>`;
-      st.secret.forEach((k, i) => { s += `<g transform="translate(${6 + i * cw + (cw - 32) / 2} 16) scale(${32 / 60})">${T.inner(k, false)}</g>`; });
+      st.secret.forEach((k, i) => { s += `<g transform="translate(${6 + i * cw + (cw - 32) / 2} 16) scale(${32 / 60})">${T.inner(k, true)}</g>`; });
       return s + "</svg>";
     }
     return `<svg viewBox="0 0 120 60" width="120" height="60"><rect x="4" y="14" width="112" height="42" rx="8" fill="${lid}" stroke="${O}" stroke-width="2.5"/>` +
@@ -116,8 +116,8 @@
         const pop = isCur && j === popSlot ? " pop" : "";
         const label = k ? T.NAMES[k] : "empty";
         slots += isCur
-          ? `<button class="slot${j === next ? " next" : ""}" data-slot="${j}" aria-label="Spot ${j + 1}: ${label}">${DOILY}${k ? `<span class="tr${pop}">${T.svg(k)}</span>` : ""}</button>`
-          : `<div class="slot" aria-label="${label}">${DOILY}${k ? `<span class="tr">${T.svg(k)}</span>` : ""}</div>`;
+          ? `<button class="slot${j === next ? " next" : ""}" data-slot="${j}" aria-label="Spot ${j + 1}: ${label}">${DOILY}${k ? `<span class="tr${pop}">${T.svg(k, { face: true })}</span>` : ""}</button>`
+          : `<div class="slot" aria-label="${label}">${DOILY}${k ? `<span class="tr">${T.svg(k, { face: true })}</span>` : ""}</div>`;
       }
       const clue = G ? `<div class="clues${st.slots > 4 ? " five" : ""}${r === fresh ? " fresh" : ""}" aria-label="${G.e} right spot, ${G.n} right flavour wrong spot">${clueSvg(G.e, G.n, st.slots, r === fresh)}</div>` : `<div class="clues${st.slots > 4 ? " five" : ""}"></div>`;
       h += `<div class="row${isCur ? " cur" : ""}" role="row"><span class="n">${r + 1}</span><div class="slots">${slots}</div>${clue}</div>`;
@@ -329,7 +329,7 @@
   // the little legend under the board, and the cherry ornament on the title plate
   $("legend").innerHTML = `<span><svg viewBox="2 2 16 16">${star(10, 10, GOLD, 7)}</svg>right spot</span><span><svg viewBox="2 2 16 16">${star(10, 10, CHOC, 7)}</svg>wrong spot</span><span class="any">stars in any order</span>`;
   // How to play: an example row (caramel, rose, coffee, coconut against a box of coffee, caramel, pistachio, mint)
-  $("how-eg").innerHTML = ["caramel", "rose", "coffee", "coconut"].map((k) => `<span class="tr">${T.svg(k)}</span>`).join("") +
+  $("how-eg").innerHTML = ["caramel", "rose", "coffee", "coconut"].map((k) => `<span class="tr">${T.svg(k, { face: true })}</span>`).join("") +
     `<div class="clues">${clueSvg(1, 1, 4, false)}</div>`;
   $("orn").innerHTML = T.svg("cherry");
 
