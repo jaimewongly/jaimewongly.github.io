@@ -446,25 +446,25 @@
     return lapMs;
   }
 
-  // the blimp's victory lap, then a few puffs float up
+  // the blimp's victory lap, with a few puffs floating up along the way (all done before the card comes up)
   function celebrate() {
     const lap = sail(true);
     if (reduced()) return 0;
-    setTimeout(() => { if (G && G.done) puffs(); }, lap);
+    puffs(Math.max(0, lap - 2400 - 600) / 1000);
     return lap;
   }
-  function puffs() {
+  function puffs(spread) {
     const fx = $("confetti"); fx.innerHTML = "";
     const cols = [A.colors.blimp, A.colors.lineWin, A.colors.lightBead, A.colors.darkBead, A.colors.good];
     for (let j = 0; j < 18; j++) {
       const s = document.createElement("span");
       s.style.left = (5 + Math.random() * 90) + "%";
       s.style.background = cols[j % cols.length];
-      s.style.animationDelay = (Math.random() * 0.6).toFixed(2) + "s";
+      s.style.animationDelay = (j / 17 * spread + Math.random() * 0.6).toFixed(2) + "s";
       s.style.setProperty("--dx", (Math.random() * 60 - 30).toFixed(0) + "px");
       fx.appendChild(s);
     }
-    setTimeout(() => { fx.innerHTML = ""; }, 3200);
+    setTimeout(() => { fx.innerHTML = ""; }, 3200 + spread * 1000);
   }
 
   function streak() {
