@@ -76,6 +76,7 @@
 
   // ---------- the round ----------
   let state = "ready", score = 0, stage = 0, cars = [], nextId = 1, spawnIn = 1, clock = 0, crash = null, paused = false;
+  let lights = null;   // a new best: every vehicle in town flashes its lights (null: lights as usual)
   let laneAge = [];  // seconds since each road's lanes opened (-1: not yet)
   function setLayout() {
     L = LAYOUTS[S.layout];
@@ -87,7 +88,8 @@
   function newRound() {
     sizeTown(true);
     setLayout();
-    score = 0; cars = []; spawnIn = 0.6; clock = 0; crash = null;
+    stopShow();
+    score = 0; cars = []; spawnIn = 0.6; clock = 0; crash = null; lights = null;
     state = "play";
     hideCard(); $("look-btn").hidden = true; $("pause-btn").hidden = false;
     paused = false; $("pause-btn").textContent = "Pause";
@@ -259,12 +261,47 @@
     crash = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, t: 0 };
     SND.crash(); SND.hum(0, 0);
     if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(60);
-    const isBest = score > S.bests[S.layout], first = !S.rounds;
+    const prev = S.bests[S.layout], isBest = score > prev, first = !S.rounds;
     if (isBest) S.bests[S.layout] = score;
     S.rounds++;
     save(); hud();
     $("pause-btn").hidden = true;
-    setTimeout(() => showOver(isBest && score > 0, first), reduced() ? 300 : 1100);
+    if (isBest && score > 0 && !first) newBestShow(prev);
+    else setTimeout(() => showOver(isBest && score > 0, first), reduced() ? 300 : 1100);
+  }
+
+  // ---------- a new best: the bump, then every vehicle in town flashes its lights to a happy chord of honks ----------
+  // Lights blink on, off, on, off and stay on; each "on" is a honk chord. The card comes on the last one.
+  const BLINKS = [[0, 190], [330, 520], [660, Infinity]];   // ms after the show starts: lights on .. off
+  let show = null;
+  function newBestShow(prev) {
+    const done = () => { stopShow(); lights = { t0: -1e9 }; showOver(true, false, prev); };
+    if (reduced()) { setTimeout(() => { SND.honkChord(2); done(); }, 300); return; }
+    show = { timers: [], skip: null };
+    const at = (ms, f) => show.timers.push(setTimeout(f, ms));
+    const START = 450;                                       // let the bonk land first
+    at(START, () => { lights = { t0: performance.now() }; });
+    BLINKS.forEach(([on], i) => at(START + on, () => SND.honkChord(i)));
+    at(START + BLINKS[2][0] + 380, done);
+    // tap or key anywhere: the card at once, and the click that follows can't land on it
+    show.skip = () => {
+      done();
+      const eat = (e) => { e.stopPropagation(); e.preventDefault(); };
+      document.addEventListener("click", eat, { capture: true, once: true });
+      setTimeout(() => document.removeEventListener("click", eat, true), 400);
+    };
+    ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, show.skip, true));
+  }
+  function stopShow() {
+    if (!show) return;
+    show.timers.forEach(clearTimeout);
+    ["pointerdown", "keydown"].forEach((ev) => document.removeEventListener(ev, show.skip, true));
+    show = null;
+  }
+  function lightsOn(now) {
+    if (!lights) return false;
+    const ms = now - lights.t0;
+    return BLINKS.some(([a, b]) => ms >= a && ms < b);
   }
 
   // ---------- drawing ----------
@@ -366,7 +403,8 @@
     drawRoads(ctx);
     drawLaneWork(ctx);
     const order = cars.slice().sort((a, b) => foot(a)[3] - foot(b)[3]);
-    for (const v of order) T.vehicle(ctx, v, t);
+    const lit = lightsOn(t * 1000);
+    for (const v of order) { v.lights = lit; T.vehicle(ctx, v, t); }
     for (const v of order) {
       const top = T.topOf(v) - 14;
       if (v.stopped) T.bubble(ctx, v.x, top, v.mood === "worried" ? "waiting" : "stopped", t);
@@ -500,12 +538,15 @@
     sizeTown(true); setLayout(); hud(); renderModes();
   }
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-layout]"); if (b) pick(b.dataset.layout); });
-  function showOver(isBest, first) {
+  function showOver(isBest, first, prev) {
+    const big = prev !== undefined;                          // after the lights-and-honks show
+    $("over-title").textContent = big ? "New best!" : "Bonk!";
+    $("over-card").classList.toggle("new-best", big);
     $("over-score").textContent = score;
     $("over-sub").innerHTML = score === 1 ? "vehicle got through safely" : "vehicles got through safely";
-    $("over-best").innerHTML = isBest ? `<span class="nb">${first ? "Your first round!" : "New best score!"}</span>` : `Best ${S.bests[S.layout]}`;
+    $("over-best").innerHTML = big ? `Bonk! Your old best was ${prev}` : isBest ? `<span class="nb">${first ? "Your first round!" : "New best score!"}</span>` : `Best ${S.bests[S.layout]}`;
     renderModes();
-    if (isBest) SND.win(0.2);
+    if (isBest && !big) SND.win(0.2);   // after the show the honk chord was the fanfare
     showCard("over-card");
     setHint("Bonk! Nobody is hurt, just a little dizzy.");
   }

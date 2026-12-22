@@ -223,6 +223,18 @@ window.SND = (() => {
         for (const at of [0, set.gap]) for (const f of set.f) v.tone({ at, f, dur: set.len, vol: set.vol, type: "square", lp: set.lp, attack: 0.008 });
       });
     },
+    // a new best: the whole town honks a happy major chord, in the same square-wave horn voice.
+    // n = 0, 1: a short "honk!"; n = 2: the big held one, a step higher, with a deep bus horn under it
+    honkChord(n) {
+      const last = n >= 2, len = last ? 0.5 : 0.16;
+      const f = last ? [LN.C4, LN.G4, LN.C5, LN.E5, LN.G5] : [LN.G4, LN.B4, LN.D5];
+      lab(LAB_LEVEL.horn, (v) => {
+        for (const fr of f) {
+          v.tone({ f: fr * 0.96, to: fr, glide: 0.03, dur: len, vol: 0.045, type: "square", lp: fr < 300 ? 1000 : 1900, attack: 0.01 });
+          v.tone({ f: fr * 0.96, to: fr, glide: 0.03, dur: len, vol: 0.03, type: "triangle", lp: 2400, attack: 0.01 });
+        }
+      });
+    },
     // a vehicle leaves town: the faintest whoosh as it goes by
     through() { lab(LAB_LEVEL.through, (v) => v.noise({ filter: "bandpass", f: 1400, to: 500, dur: 0.22, vol: 0.02, q: 1.2, attack: 0.03 })); },
     // the cartoon crash: a soft crunch, a clang, little bits tinkling down and a dizzy wobble

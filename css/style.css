@@ -67,6 +67,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .card-sub { color: var(--ink-soft); margin-top: 2px !important; }
 .card-best { color: var(--ink-soft); min-height: 1em; }
 .card-best .nb { color: #c98a00; font-weight: 600; }
+.card.new-best h2 { font-size: 40px; color: #c98a00; }
 /* the layout picker: the shared mode cards */
 .pm-label { margin: 12px 0 6px !important; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); text-align: left; }
 .pm-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 6px; }
