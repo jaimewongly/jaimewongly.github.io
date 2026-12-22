@@ -30,11 +30,12 @@ window.ARCADE_KIND = {
   "yarn-paws": "Numberlink", "snowfall-stars": "Star Battle", "sock-drawer": "Norinori", "cookie-box": "Logic grid",
   "circuit-trace": "Numberlink", "hamster-tubes": "Net puzzle", "cake-stacks": "Skyscrapers", "masyu": "Masyu",
   "slitherlink": "Slitherlink", "crossroads": "Traffic rush", "galaxies": "Galaxies", "balance": "Physics stacking",
-  "toy-box": "Sliding block", "dress-up": "Dress-up",
+  "toy-box": "Sliding block", "dress-up": "Dress-up", "sweet-sleuth": "Code-breaker",
   "plain-crossword": "Crossword", "balloon-heights": "Futoshiki", "kakuro": "Kakuro", "carousel": "Rotation puzzle",
 };
 
 window.ARCADE_ORDER = [
+  "sweet-sleuth",
   "carousel",
   "dress-up",
   "kakuro",
@@ -444,6 +445,13 @@ window.ARCADE_GAMES = [
     read(s) {
       const d = s.json("merry-rounds:v2"), n = d && d.stars ? s.vals(d.stars).filter((v) => v > 0).length : 0;
       const going = !!(d && d.games && s.vals(d.games).some((g) => g && !g.done && g.hist && g.hist.length));
+      return { stats: [n && `${n} solved`], cont: going };
+    } },
+  // Sweet Sleuth (2026-12-23): a chocolate code-breaker at Snowball's shop; progress: boxes guessed, a game in progress
+  { id: "sweet-sleuth", name: "Sweet Sleuth", url: "/sweet-sleuth/", img: "img/sweet-sleuth.jpg", blurb: "Work out which chocolates the customer picked, and in what order, from the stars on each box.", color: "#f7e8d8", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("sweet-sleuth.v1"), n = d && d.wins ? s.vals(d.wins).reduce((a, v) => a + (+v || 0), 0) : 0;
+      const going = !!(d && d.games && s.vals(d.games).some((g) => g && !g.done && g.guesses && g.guesses.length));
       return { stats: [n && `${n} solved`], cont: going };
     } },
   // the Dress-Up Closet (Jaime, 2026-12-23: cream card, Tumble beside his own hat tiles); progress: friends with a saved outfit
