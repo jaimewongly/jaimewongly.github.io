@@ -392,14 +392,17 @@
     // the board goes back to dusk so the lanterns glow; lanterns beam
     const toDusk = () => { board.joy = true; board.dusk = true; board.lampState = []; board.update(null, { instant: true }); };
     if (reduced) { board.svg.classList.add('dusk'); toDusk(); later(500, card); return; }
+    // Sky Full of Fireworks, Jaime's Sound Lab pick, starts with the finale (below) so its booms land
+    // with the bursts; started once (a skip before then starts it with the card)
+    let sounded = false;
+    const fireSound = () => { if (!sounded) { sounded = true; SND.win(); } };
     // tap or key during the show: straight to the lit board and the card
     armSkip(() => {
       winTimers.forEach(clearTimeout); winTimers = [];
       $('sky').innerHTML = ''; $('fx').innerHTML = '';
       board.svg.querySelectorAll('.twinkles, .flares').forEach((g) => g.remove());
-      board.svg.classList.add('dusk'); toDusk(); card();
+      board.svg.classList.add('dusk'); toDusk(); fireSound(); card();
     });
-    SND.win();   // Sky Full of Fireworks, Jaime's Sound Lab pick: the whole show's sound
     const STEP = 70, svgEl = (t, c) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); if (c) e.setAttribute('class', c); return e; };
     const tw = svgEl('g', 'twinkles'), fl = svgEl('g', 'flares');
     board.svg.insertBefore(tw, board.svg.querySelector('.lamps'));
@@ -450,12 +453,18 @@
         { duration: HOP, easing: 'ease-in-out', fill: 'forwards' });
     }));
     const chaseEnd = c0 + order.length * HOP;
-    // the finale: every lantern flares at once and the sky fills
+    // the finale: every lantern flares at once, the sky fills and the fireworks sound starts (its first
+    // mortar thump); the bursts go off on its booms. js/winsound.js fires rockets at 0, 0.35, 0.7, 1.0
+    // and 1.4 s that burst at + 0.03 + rise: 0.48, 0.88, 1.15, 1.53 and 2.03 s (the last one the big one).
     const t1 = Math.max(maxD * STEP + 1000, chaseEnd + 120);
-    later(t1, () => { toDusk(); lampSq.forEach((i) => flare(i, true)); skyFlight(); });
-    const NF = 14;
-    for (let k = 0; k < NF; k++) later(t1 + 300 + k * 170 + (k % 3) * 40, () => firework(k));
-    later(t1 + 300 + (NF - 1) * 170 + 1050, card);
+    later(t1, () => { toDusk(); lampSq.forEach((i) => flare(i, true)); skyFlight(); fireSound(); });
+    const BOOMS = [[480, 2], [880, 3], [1150, 2], [1530, 3], [2030, 4]];   // [ms after the sound starts, bursts]
+    let k = 0, lastBurst = 0;
+    for (const [b, count] of BOOMS) for (let j = 0; j < count; j++, k++) {
+      const kk = k; lastBurst = t1 + b + j * 80;   // a volley: the first on the boom, the rest just after
+      later(lastBurst, () => firework(kk));
+    }
+    later(lastBurst + 1050, card);
   }
 
   /* tap-to-skip: the first pointerdown or key during the show finishes it; the click that follows is swallowed */
