@@ -31,6 +31,8 @@ const THEME = {
   wrongBg: '#ffe0e6',
 };
 
+// Reduced motion: the win jumps straight to the finished picture (no particles or glides).
+function calmMotion() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
 function hex(s) { return parseInt(s.replace('#', ''), 16); }
 
 // Phaser also hears taps on the page parts laid over the canvas (buttons, sheets, the win card);

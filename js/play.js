@@ -481,8 +481,10 @@ class PlayScene extends Phaser.Scene {
     this.input.removeAllListeners('pointerdown');
 
     const { cell, gx, gy, R, C } = this;
+    const calm = calmMotion();
     const fade = [...this.rowTexts, ...this.colTexts];
-    this.tweens.add({ targets: fade, alpha: 0, duration: 400 });
+    if (calm) fade.forEach((t) => t.setAlpha(0));
+    else this.tweens.add({ targets: fade, alpha: 0, duration: 400 });
     HUD.hideFoot();
     this.drawBoard();
 
@@ -494,8 +496,9 @@ class PlayScene extends Phaser.Scene {
         const ch = p.rows[r][c];
         if (ch === '.') continue;
         const tile = this.add.rectangle(c * cell + cell / 2 - C * cell / 2, r * cell + cell / 2 - R * cell / 2,
-          cell + 0.8, cell + 0.8, hex(p.palette[ch])).setScale(0);
+          cell + 0.8, cell + 0.8, hex(p.palette[ch])).setScale(calm ? 1 : 0);
         pic.add(tile);
+        if (calm) continue;
         const delay = 250 + (r + c) * (C > 10 ? 32 : 45);
         maxDelay = Math.max(maxDelay, delay);
         const n = i++;
@@ -506,16 +509,20 @@ class PlayScene extends Phaser.Scene {
       }
     }
     // Grid lines and dark squares melt away underneath.
-    this.tweens.add({ targets: [this.gLines, this.gCells, this.gBands], alpha: 0, duration: 500, delay: 250 + maxDelay * 0.5 });
+    if (calm) [this.gLines, this.gCells, this.gBands].forEach((o) => o.setAlpha(0));
+    else this.tweens.add({ targets: [this.gLines, this.gCells, this.gBands], alpha: 0, duration: 500, delay: 250 + maxDelay * 0.5 });
 
-    this.time.delayedCall(maxDelay + 450, () => {
+    this.time.delayedCall(calm ? 0 : maxDelay + 450, () => {
       Sfx.win();
-      sparkleBurst(this, pic.x, pic.y, 16, Object.values(p.palette).concat([THEME.sun, THEME.accent]), C * cell * 0.7);
-      this.tweens.add({ targets: this.gCard, alpha: 0, duration: 350 });
+      if (calm) this.gCard.setAlpha(0);
+      else {
+        sparkleBurst(this, pic.x, pic.y, 16, Object.values(p.palette).concat([THEME.sun, THEME.accent]), C * cell * 0.7);
+        this.tweens.add({ targets: this.gCard, alpha: 0, duration: 350 });
+      }
       this.buildSolvedView(pic);
       // then the gentle card: the finished pal hops out of the picture
       const next = this.nextIndex();
-      this.time.delayedCall(1100, () => HUD.showWin(p, this.mistakes, next, {
+      this.time.delayedCall(calm ? 0 : 1100, () => HUD.showWin(p, this.mistakes, next, {
         onNext: () => this.scene.start(next === null ? 'Select' : 'Play', next === null ? {} : { index: next }),
         onAdmire: () => this.revealSolved && this.revealSolved(),
       }));
@@ -546,7 +553,10 @@ class PlayScene extends Phaser.Scene {
     card.fillStyle(hex(THEME.card)).fillRoundedRect(cx - cardW / 2, cy - cardH / 2, cardW, cardH, 20);
     card.lineStyle(2.5, hex(THEME.cardEdge)).strokeRoundedRect(cx - cardW / 2, cy - cardH / 2, cardW, cardH, 20);
 
-    if (pic) {
+    const calm = calmMotion();
+    if (pic && calm) {
+      pic.setPosition(cx, cy).setScale(S / (Math.max(this.C, this.R) * this.cell));
+    } else if (pic) {
       card.setAlpha(0);
       this.tweens.add({ targets: card, alpha: 1, duration: 500, delay: 150 });
       const currentSize = Math.max(this.C, this.R) * this.cell;
@@ -560,7 +570,7 @@ class PlayScene extends Phaser.Scene {
 
     // Gentle idle bob for the finished picture.
     const bobTarget = pic;
-    if (bobTarget) {
+    if (bobTarget && !calm) {
       this.time.delayedCall(900, () => this.tweens.add({ targets: bobTarget, scale: bobTarget.scale * 1.03, duration: 1300, yoyo: true, repeat: -1, ease: 'Sine.InOut' }));
     }
 
@@ -596,6 +606,7 @@ class PlayScene extends Phaser.Scene {
     this.revealSolved = () => {
       this.revealSolved = null;
       const d = pic ? 0 : delay;
+      if (calm) { items.forEach((o) => o.setAlpha(1)); return; }
       items.forEach((o, k) => {
         this.tweens.add({ targets: o, alpha: 1, y: { from: o.y + 14, to: o.y }, duration: 380, delay: d + k * 90, ease: 'Back.Out' });
       });
