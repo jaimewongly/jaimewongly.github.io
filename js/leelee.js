@@ -40,7 +40,7 @@ window.LEELEE = (function () {
 ""
   };
 
-  // what she holds in her right paw: a teal book with a mustard band, or a pencil at 45 degrees.
+  // what she holds in her right paw: a teal book with a mustard band, or a pencil tipped outwards at 45 degrees.
   // No second paw is drawn: the item is clipped away where her own paw is, so her paw shows in front of it.
   let hid = 0;
   const inPaw = (art) => { const c = "llhold" + (++hid);
@@ -52,7 +52,7 @@ window.LEELEE = (function () {
     `<rect ${COVER} fill="#3f7f7b"/><rect x="-16" y="-13" width="28" height="9" fill="#f2c66d"/><path d="M-16 -13 H12 M-16 -4 H12" stroke="${O}" stroke-width="2.2"/>` +
     `<path d="M13 -24 V18" stroke="#fbf3e2" stroke-width="5"/><path d="M10.5 -24 V18" stroke="${O}" stroke-width="2"/>` +
     `<rect ${COVER} fill="none" stroke="${O}" stroke-width="4" stroke-linejoin="round"/></g>`);
-  const PENCIL = inPaw(`<g transform="translate(160 206) rotate(-45)">` +
+  const PENCIL = inPaw(`<g transform="translate(160 206) rotate(45)">` +
     `<rect x="-6" y="-62" width="12" height="58" fill="#f2c66d"/><path d="M0 -61 V-5" stroke="#e5ac45" stroke-width="2.4"/>` +
     `<rect x="-6" y="-62" width="12" height="58" rx="2" fill="none" stroke="${O}" stroke-width="3.6"/>` +
     `<path d="M-6 -62 L0 -78 L6 -62 Z" ${S("#f4dfc4", 3.4)}/><path d="M-2.2 -72.5 L0 -78 L2.2 -72.5 Z" fill="${O}"/>` +
