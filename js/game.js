@@ -483,7 +483,13 @@
     const card = () => { winRunning = false; winSkip = null; refresh(); showWin(ms, isBest, prevBest); };
     board.joy = true;
     let glowOn = false, pomOn = false;
-    const glow = (instant) => { if (glowOn) return; glowOn = true; board.setGlow(true, instant ? { instant: true } : { step: GSTEP }); if (!reduced) snowfall(); };
+    const glow = (instant) => {
+      if (glowOn) return; glowOn = true; board.setGlow(true, instant ? { instant: true } : { step: GSTEP });
+      if (reduced) return;
+      snowfall();
+      // two waves of the bigger outlined snowflakes, the second right behind the first (not after a skip)
+      if (!instant) { bigFlakes(0); later(600, () => bigFlakes(1)); }
+    };
     const pom = () => { if (pomOn) return; pomOn = true; showPom(); SND.cheer(); };
     SND.win();
     if (reduced) { board.update({ instant: true }); glow(true); later(400, card); return; }
@@ -500,9 +506,11 @@
     const t1 = 80 + stars.length * STEP + 150, GSTEP = Math.min(70, 600 / p.n);
     later(t1, () => glow(false));
     later(t1 + p.n * GSTEP + 50, pom);
-    later(t1 + p.n * GSTEP + 650, card);
+    // the card waits until the second wave of big snowflakes is well into the window
+    later(Math.max(t1 + p.n * GSTEP + 650, t1 + 1950), card);
     winSkip = () => {
       winTimers.forEach(clearTimeout); winTimers = [];
+      $('snow').querySelectorAll('.big').forEach((d) => d.remove());
       stars.forEach(joyStar);
       if (glowOn) board.setGlow(true, { instant: true, force: true }); else glow(true);
       if (!pomOn) { pomOn = true; showPom(); }
@@ -542,20 +550,25 @@
       const an = d.animate(kf, { duration: 4200 + Math.random() * 2800, delay: Math.random() * 1600, easing: 'linear', fill: 'both' });
       an.onfinish = () => d.remove();
     }
-    // and some bigger flat snowflakes with the house brown outline drift gently down among them (Jaime liked these)
-    const M = W < 500 ? 12 : 18;
+  }
+  // bigger flat snowflakes with the house brown outline drift down the whole window in two waves (Jaime liked these);
+  // they start spread over the sky above the window so each wave comes down as a thick band
+  function bigFlakes(wave) {
+    const box = $('snow'), W = window.innerWidth, H = window.innerHeight, M = W < 500 ? 24 : 36;
     for (let k = 0; k < M; k++) {
       const d = document.createElement('i'), s = 20 + Math.random() * 10;
+      d.className = 'big';
       d.style.width = d.style.height = s + 'px';
       d.style.left = ((k + Math.random()) / M * W - s / 2) + 'px';
       d.innerHTML = `<svg viewBox="-0.5 -0.5 1 1">${Art.snowflake(0.42, '#fff', 0.15, '#7a4e32')}</svg>`;
       box.appendChild(d);
       const sway = 14 + Math.random() * 22, drift = (Math.random() * 2 - 1) * 40, spin = (Math.random() * 2 - 1) * 140, kf = [];
+      const y0 = -Math.random() * H * 0.25, ph = k + wave * 1.7;
       for (let j = 0; j <= 8; j++) {
         const t = j / 8;
-        kf.push({ transform: `translate(${(drift * t + Math.sin(t * Math.PI * 2.5 + k) * sway).toFixed(1)}px, ${((H + 70) * t).toFixed(1)}px) rotate(${(spin * t).toFixed(1)}deg)`, opacity: t > 0.85 ? 0.3 : 1 });
+        kf.push({ transform: `translate(${(drift * t + Math.sin(t * Math.PI * 2.5 + ph) * sway).toFixed(1)}px, ${(y0 + (H + 70 - y0) * t).toFixed(1)}px) rotate(${(spin * t).toFixed(1)}deg)` });
       }
-      const an = d.animate(kf, { duration: 5200 + Math.random() * 2600, delay: Math.random() * 1400, easing: 'linear', fill: 'both' });
+      const an = d.animate(kf, { duration: 2600 + Math.random() * 900, delay: Math.random() * 450, easing: 'linear', fill: 'both' });
       an.onfinish = () => d.remove();
     }
   }
