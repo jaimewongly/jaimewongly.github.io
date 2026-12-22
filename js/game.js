@@ -1,4 +1,4 @@
-/* Word Nook (working name): the game. Layout and engine are Teacup Cryptics', adapted for straight clues.
+/* Comfy Clues: the game. Layout and engine are Teacup Cryptics', adapted for straight clues.
    Puzzles come from js/puzzles.js (built and checked by tools/check.py). */
 (function () {
   "use strict";

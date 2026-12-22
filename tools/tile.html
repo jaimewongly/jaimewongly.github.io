@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- The 480x480 arcade tile, drawn with the game's own art (js/art.js). Rendered by tools/make_share.py. -->
+<style>
+html,body{margin:0;width:480px;height:480px;overflow:hidden;background:#f6ecda;font-family:Fredoka,Nunito,sans-serif}
+.dots{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.7) 2.5px,transparent 3px);background-size:32px 32px}
+.grid{position:absolute;left:54px;top:22px;display:grid;grid-template-columns:repeat(9,44px);border:4px solid #7a4e32;border-radius:10px;overflow:hidden;background:#7a4e32;transform:rotate(-3deg)}
+.grid i{width:44px;height:44px;background:#fffdf8;box-shadow:inset 0 0 0 1px rgba(122,78,50,.55);position:relative;font-style:normal;display:grid;place-items:center;color:#5b3a26;font-weight:600;font-size:26px}
+.grid i.b{background:#3f6f6c}.grid i.w{background:#f8dd93}.grid i.c{background:#9fd0c8;box-shadow:inset 0 0 0 4px #7a4e32,inset 0 0 0 6px #fffdf8}
+.grid i sup{position:absolute;top:2px;left:3px;font:800 10px Nunito,sans-serif;color:#8a6650}
+.host{position:absolute;left:6px;bottom:30px;width:200px;height:207px}
+.host svg{width:100%;height:100%;overflow:visible}
+.shelf{position:absolute;left:0;bottom:0}
+</style></head><body><div class="dots"></div><div class="grid" id="g"></div><div class="shelf" id="s"></div><div class="host" id="h"></div>
+<script src="../js/art.js"></script>
+<script>
+const G=["MOW#SIGN#","#.#.#.#.#","TIGHTROPE","#.###.#..",".....#...","##.#.###.","........."];
+const nums={"0,0":1,"0,2":2,"0,4":3,"0,6":4,"2,0":6};
+let h="";
+G.forEach((row,r)=>[...row].forEach((ch,c)=>{
+  const cls=ch==="#"?"b":(r===0&&c<3?"w":(r===0&&c===3?"":""));
+  let k=ch==="#"?"b":"";if(r===2)k="w";if(r===2&&c===5)k="c";
+  const L=(ch!=="#"&&ch!==".")?(r===2&&c>=5?"":ch):"";
+  h+=`<i class="${k}">${nums[r+","+c]?`<sup>${nums[r+","+c]}</sup>`:""}${L}</i>`;
+}));
+document.getElementById("g").innerHTML=h;
+document.getElementById("s").innerHTML=ART.shelf(480);
+document.getElementById("h").innerHTML=ART.host("tada");
+</script></body></html>

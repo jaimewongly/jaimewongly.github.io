@@ -1,4 +1,4 @@
-// Word Nook (working name; Comfy Clues is the other choice): all the art in one place.
+// Comfy Clues: all the art in one place.
 // The look is a bookshop nook: teal and mustard, paper-cream squares, a real-looking shelf of books.
 // house style: flat fills, one outline colour #7a4e32, dot eyes, flat pink cheeks, no gradients.
 // ART.host(pose): Luigi, the tuxedo kitten from Yarn Paws (pose: idle, think, tada)
@@ -8,7 +8,7 @@
 (function () {
   "use strict";
   const OL = "#7a4e32";
-  const NAME = "Word Nook";                 // the display name lives here: one constant
+  const NAME = "Comfy Clues";                 // the display name lives here: one constant
   const TAG = "cosy everyday crosswords";
 
   // ---------- Luigi: Yarn Paws' tuxedo kitten head (40 box), on a little seated body ----------

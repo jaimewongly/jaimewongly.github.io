@@ -1,4 +1,4 @@
-/* Word Nook: small drawn house icons (flat fills, #7a4e32 outline). No emoji anywhere in the game UI.
+/* Comfy Clues: small drawn house icons (flat fills, #7a4e32 outline). No emoji anywhere in the game UI.
    ICON.name returns an inline SVG string; any <span class="ico" data-i="name"></span> in the page is filled in. */
 (function () {
   const OL = "#7a4e32";

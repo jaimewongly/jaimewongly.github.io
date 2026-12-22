@@ -1,4 +1,4 @@
-# Plain Crossword (working name)
+# Comfy Clues
 
 Cosy crosswords with everyday words only, a sister to Teacup Cryptics (same layout and engine).
 The promise: no names of people or places, no brands, sports, news or pop culture, no abbreviations or crosswordese.
@@ -9,6 +9,7 @@ and every answer has a short explanation.
 - `tools/check.py`: checks every grid, crossing and clue (and the no-trivia promise), then builds `js/puzzles.js`.
   Run `python tools/clues.py && python tools/check.py` after editing. `--answers` also writes `tools/answers.md`.
 - `tools/fill.py`, `tools/theme.py`, `tools/dedupe.py`: grid-filling helpers used while writing.
-- `js/art.js`: placeholder art and the display name, in one place so the chosen theme drops in later.
+- `js/art.js`: all the art (Luigi, the open-book ornament, the bookshelf) and the display name, in one place.
+- `tools/tile.html` + `tools/make_share.py`: the square arcade tile (`img/tile.jpg`) and the share picture (`og-image.jpg`).
 
 Original grids, clues, name and art.
