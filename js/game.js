@@ -272,6 +272,7 @@
       open: new Uint8Array(n), flag: new Uint8Array(n), placed: false, over: false, won: false, last: {}, opened: 0, flags: 0, start: 0, end: 0 };
     clearInterval(timerId);
     endShow();
+    clearTimeout(sinkTimer);
     stopWin();
     boardEl.classList.remove("settled");
     build();
@@ -474,8 +475,9 @@
     sfx.win();
     confetti();
     const carrots = st.n - st.total;
-    const card = () => showRibbon("win", isBest ? "New best time!" : "Harvest complete!",
+    const card = () => { showRibbon("win", isBest ? "New best time!" : "Harvest complete!",
       `${carrots} carrots in ${fmt(time)}s, and every mole still snoozing.` + (!isBest ? ` Best: ${fmt(prev)}s.` : ""), ART.carrot());
+      sinkTops(); };
     harvest(from == null ? 0 : from);
     if (reducedMotion.matches) card();
     else startShow(card, HARVEST_MS);
@@ -507,6 +509,25 @@
       }
       st.cells[i].appendChild(s);
     });
+  }
+
+  // once the card is up the tops sink back into the soil (a little staggered), so the numbers show again;
+  // with reduced motion they simply go. A new patch rebuilds the board, so no top is ever left behind.
+  const SINK_AFTER = 250, SINK_MS = 420, SINK_SPREAD = 300;
+  let sinkTimer = 0;
+  function sinkTops() {
+    clearTimeout(sinkTimer);
+    const tops = [...boardEl.querySelectorAll(".ctop")];
+    if (!tops.length) return;
+    const gone = () => tops.forEach((s) => s.remove());
+    if (reducedMotion.matches) { gone(); return; }
+    sinkTimer = setTimeout(() => {
+      tops.forEach((s) => {
+        s.style.setProperty("--s", Math.round(Math.random() * SINK_SPREAD) + "ms");
+        s.classList.add("sink");
+      });
+      sinkTimer = setTimeout(gone, SINK_MS + SINK_SPREAD + 60);
+    }, SINK_AFTER);
   }
 
   // the show before the card: a tap or key anywhere shows the card at once (and eats the click that follows)

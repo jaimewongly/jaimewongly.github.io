@@ -204,6 +204,8 @@ dialog form { text-align: center; }
 .cell .ctop.grow svg { animation: top-grow .5s cubic-bezier(.3,1.5,.5,1) both; animation-delay: var(--d, 0ms); }
 .cell .ctop.appear svg { animation: top-appear .3s steps(1, start) both; animation-delay: var(--d, 0ms); }
 .board.settled .ctop svg { animation: none !important; }
+.board .cell .ctop.sink svg { animation: top-sink .42s cubic-bezier(.5,0,.75,.4) both !important; animation-delay: var(--s, 0ms) !important; }
+@keyframes top-sink { 0% { transform: none; } 25% { transform: translateY(-4%) scale(1.03, .97); } 100% { transform: translateY(105%) scale(.85, .9); } }
 @keyframes top-grow { 0% { transform: translateY(70%) scale(.7, .9); } 55% { transform: translateY(-8%) scale(1.06, 1.08); } 100% { transform: none; } }
 @keyframes top-appear { 0% { visibility: hidden; } 100% { visibility: visible; } }
 
