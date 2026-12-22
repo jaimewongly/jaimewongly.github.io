@@ -154,9 +154,8 @@
     s += `<path d="M94,122 Q100,118 106,122 Q104,128 100,130 Q96,128 94,122 Z" fill="#ff7f9c" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>`;
     s += pose === "cheer" ? `<path d="M90,135 Q100,148 110,135 Z" fill="#e8687f" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`
       : `<path d="M91,134 Q95.5,139 100,134 Q104.5,139 109,134" fill="none" stroke="${O}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`;
-    // whisker dots, and whiskers out from them (Jaime, 2026-12-21)
-    s += `<g fill="${O}"><circle cx="48" cy="122" r="1.8"/><circle cx="44" cy="130" r="1.8"/><circle cx="152" cy="122" r="1.8"/><circle cx="156" cy="130" r="1.8"/></g>`;
-    s += `<path d="M44,121 L22,116 M40,130 L18,131 M156,121 L178,116 M160,130 L182,131" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>`;
+    // whiskers (Jaime, 2026-12-21: whiskers, no dots)
+    s += `<path d="M48,122 L24,117 M45,130 L20,131 M152,122 L176,117 M155,130 L180,131" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>`;
     // postal cap: a soft crown and a brim, with a tiny envelope badge
     s += `<path d="M64,70 C62,50 78,38 100,38 C122,38 138,50 136,70 Z" fill="${CAP}" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/>`;
     s += `<path d="M58,72 C76,64 124,64 142,72 C146,74 146,80 140,80 C122,76 78,76 60,80 C54,80 54,74 58,72 Z" fill="${CAPD}" stroke="${O}" stroke-width="${SW - 1}" stroke-linejoin="round"/>`;
