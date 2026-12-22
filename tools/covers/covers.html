@@ -159,7 +159,7 @@ if (C === "teacup-cryptics") {
   if (FRIENDS) art(ART.owl("idle"), 4, 214, 214, 268);
 }
 
-if (C === "slitherlink") {
+if (C === "slitherlink-v1") {   // the first cover, with a train drawn just for it (Jaime: not the game's engine)
   wall("#c9ecdf");
   board("slitherlink", 96, 8, 300, 2);
   // a straight run of wooden track along the bottom, and the train on it, big
@@ -175,6 +175,15 @@ if (C === "slitherlink") {
     ${[-96, -46, 30, 84].map((x) => `<circle cx="${x}" cy="102" r="17" fill="#5c6f86" ${S} stroke-width="3"/><circle cx="${x}" cy="102" r="6" fill="#ffe08a" ${S} stroke-width="2"/>`).join("")}
     <path d="M-96 102 H84" ${S} stroke-width="4"/>
     <g fill="#fff" ${S} stroke-width="2.6"><circle cx="-100" cy="-12" r="12"/><circle cx="-112" cy="-34" r="9"/><circle cx="-128" cy="-50" r="6"/></g>`));
+}
+
+if (C === "slitherlink") {   // the game's own wooden toy engine (round 3), big, with Baba in the cab (Jaime, 2026-12-21)
+  wall("#c9ecdf");
+  board("slitherlink", 150, 8, 316, 2);
+  band(452, "#e9f7ef", `<g>${Array.from({ length: 34 }, (_, i) => `<rect x="${-400 + i * 40}" y="452" width="14" height="22" fill="#b98b62" ${S} stroke-width="2.5"/>`).join("")}</g><path d="M-400 458 H880 M-400 468 H880" stroke="${O}" stroke-width="3"/>`);
+  delete window.MASCOTS; await load(CODE + "slitherlink/js/mascot-kit.js"); await load(CODE + "slitherlink/js/art.js");
+  const K = +(Q.get("k") || 8.4);
+  svg(`<g transform="translate(${+(Q.get("ex") || 200)} 462) scale(${K})">${THEME.engineBear(5)}</g>`);
 }
 
 if (C === "little-lagoons-v2") {
