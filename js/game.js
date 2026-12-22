@@ -446,14 +446,16 @@
     // the finish: the quilt stitches itself together, then the spool comes out to dance
     $("board").classList.add("stitched");
     Sound.play("stitch");
-    setTimeout(() => { Sound.play("win"); sprinkleStars(); }, 1500); // stars sparkle with the warm chime
+    // reduced motion: the card opens at once (no falling icons, no stars over it); the sounds still play
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(() => { Sound.play("win"); if (!calm) sprinkleStars(); }, 1500); // stars sparkle with the warm chime
     const list = window.PUZZLES[cur.level];
     const more = cur.endless || cur.idx + 1 < list.length;
     $("winText").textContent = T.winText(fmt(seconds)) + (cur.endless ? ` Endless puzzle ${E(cur.level).n}${firstBest ? ", your best yet!" : "."}` : more ? "" : T.lastInLevel);
     $("nextBtn").textContent = more ? "Next puzzle" : T.pickLevel;
     renderHelper();
     // a moment to admire the quilt and the stars before the card opens
-    setTimeout(() => { if (won) { celebrate(); $("winOverlay").classList.remove("hidden"); winOverBoard(); $("nextBtn").focus(); } }, 2900);
+    setTimeout(() => { if (won) { if (!calm) celebrate(); $("winOverlay").classList.remove("hidden"); winOverBoard(); $("nextBtn").focus(); } }, calm ? 0 : 2900);
   }
 
   // little 4- and 5-point stars that pop out across the board as the quilt appears
