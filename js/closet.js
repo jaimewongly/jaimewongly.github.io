@@ -261,6 +261,18 @@
   // ---------------- one thing per slot (Jaime, batch 8): Head, Glasses, Neck and In paw each hold one piece ----------------
   // Neck: every friend's own neck piece (in its colours), then the shared ones: Baba's knotted neckerchief, Daisy's gingham
   // one, Mochi's bow tie and a classic long tie. Picking one takes the other off, so two neck pieces never stack.
+  // (batch 14) a soft fold line on each wing of the bows and bow ties (Jaime): the shared ones and Mochi's, Luigi's and
+  // Leelee's own, which are drawn the same way
+  {
+    const O = "#7a4e32";
+    const bowFold = `<path d="M-9,-1 C-14,-4 -19,-4 -23,-2 M9,-1 C14,-4 19,-4 23,-2" fill="none" stroke="${O}" stroke-width="2.2" stroke-linecap="round"/>`;
+    const tieFold = `<path d="M92,170 H83 M108,170 H117" fill="none" stroke="${O}" stroke-width="2.2" stroke-linecap="round"/>`;
+    const fold = (g) => g
+      .replace(/(d="M-2 0 C-12 -12 -30 -10 -28 0[^"]*"\/>(?:<path[^>]*d="M-4 3 L-12 20[^"]*"\/>)?)/, `$1${bowFold}`)
+      .replace(/(<path d="M100,170 L78,157 L78,183 Z M100,170 L122,157 L122,183 Z"[^>]*\/>)/, `$1${tieFold}`);
+    if (window.NECKS) for (const k of ["bow", "bowtie"]) if (NECKS[k] && !NECKS[k].includes("M-9,-1 C") && !NECKS[k].includes("M92,170 H83")) NECKS[k] = fold(NECKS[k]);
+    for (const id of ["mochi", "luigi", "leelee"]) { const fr = window.CAST && CAST[id] && CAST[id].frags && CAST[id].frags.NECK; if (fr && fr.own) fr.own = fold(fr.own); }
+  }
   // (batch 14) Daisy's triangle neckerchief in little flowers (@n1@ ground, @n2@ petals) and dots
   if (window.NECKS && NECKS.gingham) {
     const tri = NECKS.gingham.replace(/<pattern id="ging"[\s\S]*?<\/pattern>/, "@PAT@");
@@ -268,11 +280,30 @@
       [0, 72, 144, 216, 288].map((a) => `<circle cx="${(x + Math.sin(a * Math.PI / 180) * 2).toFixed(2)}" cy="${(y - Math.cos(a * Math.PI / 180) * 2).toFixed(2)}" r="1.5" fill="@n2@"/>`).join("") + `<circle cx="${x}" cy="${y}" r="1.1" fill="#ffd166"/>`).join("") + `</pattern>`);
     NECKS.dotchief = tri.replace("@PAT@", `<pattern id="ging" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="@n1@"/><circle cx="3" cy="3" r="2.1" fill="@n2@"/><circle cx="9" cy="9" r="2.1" fill="@n2@"/></pattern>`);
   }
+  // (batch 14) necklaces: charms on a gold chain, a beaded string, pearls. They hang just under the chin.
+  if (window.NECKS) {
+    const O = "#7a4e32", CH = "M72,160 Q100,188 128,160";
+    const chain = `<path d="${CH}" fill="none" stroke="${O}" stroke-width="4.4" stroke-linecap="round"/><path d="${CH}" fill="none" stroke="#e8bd4f" stroke-width="2" stroke-linecap="round"/>` +
+      `<circle cx="100" cy="175" r="2.6" fill="#e8bd4f" stroke="${O}" stroke-width="1.6"/>`;
+    NECKS.charmheart = chain + `<path d="M100,191 C92,185 88.5,181 91.5,177.5 C94,175 98,176 100,179 C102,176 106,175 108.5,177.5 C111.5,181 108,185 100,191 Z" fill="@n1@" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    NECKS.charmstar = chain + `<path d="M100.0,176.5 L101.9,181.3 L107.1,181.7 L103.1,185.0 L104.4,190.1 L100.0,187.3 L95.6,190.1 L96.9,185.0 L92.9,181.7 L98.1,181.3 Z" fill="@n1@" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    NECKS.charmcherry = chain + `<path d="M100,176 Q97,181 95.5,185 M100,176 Q103,181 105,186" fill="none" stroke="#4f9e5f" stroke-width="2" stroke-linecap="round"/>` +
+      `<path d="M100,176.5 C103,174 107,174.5 108.5,177 C105.5,178.5 102,178.5 100,176.5 Z" fill="#6fbf5f" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>` +
+      `<circle cx="95" cy="187" r="4.2" fill="#e5534b" stroke="${O}" stroke-width="2.2"/><circle cx="105.5" cy="188" r="4.2" fill="#e5534b" stroke="${O}" stroke-width="2.2"/>` +
+      `<circle cx="93.8" cy="185.8" r="1.1" fill="#fff" opacity=".8"/><circle cx="104.3" cy="186.8" r="1.1" fill="#fff" opacity=".8"/>`;
+    const beads = (cols, r) => [...Array(11)].map((_, i) => { const t = i / 10, x = (1 - t) * (1 - t) * 72 + 2 * (1 - t) * t * 100 + t * t * 128, y = (1 - t) * (1 - t) * 160 + 2 * (1 - t) * t * 188 + t * t * 160;
+      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${cols[i % cols.length]}" stroke="${O}" stroke-width="1.8"/>`; }).join("");
+    NECKS.beads = `<path d="${CH}" fill="none" stroke="${O}" stroke-width="2"/>` + beads(["#ff9f8a", "#f7d36e", "#7fb6e8", "#8fd3bd"], 3.4);
+    NECKS.beadsheart = NECKS.beads + `<path d="M100,190 C93,185 90,181 92.5,178 C94.5,176 98,176.8 100,179.5 C102,176.8 105.5,176 107.5,178 C110,181 107,185 100,190 Z" fill="#ff7f9c" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    NECKS.pearls = `<path d="${CH}" fill="none" stroke="${O}" stroke-width="2"/>` + beads(["#fffaf2"], 3.2);
+  }
   const NECK_SHARED = [
     ["knot-red", "Knotted neckerchief, red", "knot", { n1: "#e5534b", n2: "#d8433b" }], ["knot-sky", "Knotted neckerchief, sky", "knot", { n1: "#7fa7d6", n2: "#5b7fb4" }],
     ["ging-red", "Gingham neckerchief, red", "gingham", { n1: "#e8504f" }], ["ging-sky", "Gingham neckerchief, sky", "gingham", { n1: "#6fa8de" }],
     ["ging-butter", "Gingham neckerchief, butter", "gingham", { n1: "#ebb54a" }], ["ging-mint", "Gingham neckerchief, mint", "gingham", { n1: "#5fb487" }],
     ["flower-red", "Flower neckerchief, red", "flowerchief", { n1: "#fff4dc", n2: "#e5534b" }], ["flower-sky", "Flower neckerchief, sky", "flowerchief", { n1: "#9fcbf0", n2: "#fffaf2" }],
+    ["neck-heart", "Heart charm necklace", "charmheart", { n1: "#ff7f9c" }], ["neck-star", "Star charm necklace", "charmstar", { n1: "#ffd166" }],
+    ["neck-cherry", "Cherry charm necklace", "charmcherry", {}], ["beads", "Beaded necklace", "beads", {}], ["beads-heart", "Beaded heart necklace", "beadsheart", {}], ["pearls", "Pearl necklace", "pearls", {}],
     ["flower-butter", "Flower neckerchief, butter", "flowerchief", { n1: "#f7d36e", n2: "#ff9f8a" }], ["dots-red", "Dotted neckerchief, red", "dotchief", { n1: "#e5534b", n2: "#fffaf2" }],
     ["bow-coral", "Bow tie, coral", "bowtie", { n1: "#ff8466" }], ["bow-sky", "Bow tie, sky", "bowtie", { n1: "#7fb6e8" }],
     // Leelee's bow, for everyone (batch 10)
@@ -334,6 +365,7 @@
     flowers: (id, c, f) => `<pattern id="${id}" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="${c}"/>` + [[4, 4], [12, 12]].map(([x, y]) =>
       [0, 72, 144, 216, 288].map((a) => `<circle cx="${(x + Math.sin(a * Math.PI / 180) * 2).toFixed(2)}" cy="${(y - Math.cos(a * Math.PI / 180) * 2).toFixed(2)}" r="1.5" fill="${f}"/>`).join("") + `<circle cx="${x}" cy="${y}" r="1.1" fill="#ffd166"/>`).join("") + `</pattern>`,
     stripes: (id, c, s2) => `<pattern id="${id}" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="${c}"/><rect width="8" height="3.6" fill="${s2}"/></pattern>`,
+    vstripes: (id, c, s2) => `<pattern id="${id}" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="${c}"/><rect width="3.6" height="8" fill="${s2}"/></pattern>`,
   };
   const pat = (kind, id, ...a) => ({ defs: PAT[kind](id, ...a), n1: `url(#${id})` });
   // (batch 13) outfits with sleeves, from the approved mock-ups: a sleeve is a band of colour on the upper arm, inside the
@@ -367,8 +399,12 @@
       sleeves("url(#TS)") + inBody(`<rect x="40" y="150" width="120" height="56" fill="url(#TS)"/>`, "tb") + SEAM + (OUT.overalls || "");
     // (batch 14) the sundress is sleeveless: its sides follow the arms' inner edges (so its own outline is the arm line),
     // and the arm shape comes out of it, so the arms always hang in front
-    if (OUT.sundress && !OUT.sundress.includes('id="sdam"')) OUT.sundress = offArms(OUT.sundress, "sda");
-    if (OUT["sundress-skirt"] && !OUT["sundress-skirt"].includes('id="skam"')) OUT["sundress-skirt"] = offArms(OUT["sundress-skirt"], "ska");
+    // (batch 14, Jaime's idea) and the arm's own outline is drawn over the dress where the arm crosses it, as thick as the
+    // arm's outline everywhere else, so the crease between arm and dress reads like a bare friend's
+    const armLine = (region, id) => `<defs><mask id="${id}" maskUnits="userSpaceOnUse" x="-10" y="100" width="220" height="160"><path d="${region}" fill="#fff"/><path d="${ARMS}" fill="#000"/></mask></defs>` +
+      `<path d="${ARMS}" fill="none" stroke="${O}" stroke-width="10" stroke-linejoin="round" mask="url(#${id})"/>`;
+    if (OUT.sundress && !OUT.sundress.includes('id="sdam"')) OUT.sundress = offArms(OUT.sundress, "sda") + armLine("M68,180 H132 L141,192 L150,240 H50 L59,192 Z", "sdal");
+    if (OUT["sundress-skirt"] && !OUT["sundress-skirt"].includes('id="skam"')) OUT["sundress-skirt"] = offArms(OUT["sundress-skirt"], "ska") + armLine("M57,194 H143 L150,240 H50 Z", "skal");
     // (batch 14) denim: the same dress with classic yellow stitching under the neckline and above the hem trim
     const STITCH = (d) => `<path d="${d}" fill="none" stroke="#f7d46a" stroke-width="1.8" stroke-dasharray="4 4"/>`;
     OUT["sundress-denim"] = (OUT.sundress || "") + STITCH("M71,185 H129");
@@ -376,7 +412,7 @@
     // (batch 14) the vest: one piece with a V neck that closes at a point, two buttons below it on the opening line; the
     // shorts end above the feet like the overalls' legs. @v1@ is the vest, @v2@ the shorts.
     const LEGS = "M40,206 H160 L150,226 C142,218 108,218 100,230 C92,218 58,218 50,226 Z";
-    OUT.vest = sleeves("#fff4dc") + offArms(inBody(`<rect x="40" y="150" width="120" height="60" fill="#fff4dc"/>` +
+    OUT.vest = sleeves("@v3@") + offArms(inBody(`<rect x="40" y="150" width="120" height="60" fill="@v3@"/>` +
       `<path d="${LEGS}" fill="@v2@"/><path d="M150,226 C142,218 108,218 100,230 C92,218 58,218 50,226" fill="none" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>` +
       `<path d="M100,213 V229" stroke="${O}" stroke-width="3" stroke-linecap="round"/>` +
       `<path d="M40,150 H74 L100,191 L126,150 H160 V207 H40 Z" fill="@v1@" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>` +
@@ -422,11 +458,14 @@
     ["tee-red-mustard", "Mustard overalls over a red-striped tee", "tee-overalls", { t1: "#fff4dc", t2: "#e5534b", n1: "#ebb54a", n2: "#d29a35" }],
     ["vest", "Vest and shorts", "vest", { v1: "#7fa7d6", v2: "#56709f" }],
     ...[["red, navy shorts", "#e5534b", "#56709f"], ["mustard, brown shorts", "#ebb54a", "#8a5f40"], ["sage, brown shorts", "#a3b98a", "#8a5f40"],
-      ["navy, denim shorts", "#56709f", "#6f9fd8"], ["tomato, denim shorts", "#ee8079", "#6f9fd8"], ["green, cream shorts", "#5fb487", "#e2cda5"]]
-      .map(([n, v1, v2]) => ["vest-" + n.split(",")[0], "Vest, " + n, "vest", { v1, v2 }]),
+      ["navy, denim shorts", "#56709f", "#6f9fd8"], ["grey, navy shorts", "#a9a6b2", "#56709f"], ["charcoal, grey shorts", "#6e6a78", "#a9a6b2", "#fdfdfb"], ["tomato, denim shorts", "#ee8079", "#6f9fd8"], ["green, cream shorts", "#5fb487", "#e2cda5"]]
+      .map(([n, v1, v2, v3]) => ["vest-" + n.split(",")[0], "Vest, " + n, "vest", v3 ? { v1, v2, v3 } : { v1, v2 }]),
+    // (batch 14) vertical stripes
+    ["vest-bluestripe", "Vest, blue stripes, navy shorts", "vest", { v1: "url(#pvb)", v2: "#56709f" }, { defs: PAT.vstripes("pvb", "#fff4dc", "#7fa7d6") }],
+    ["vest-redstripe", "Vest, red stripes, denim shorts", "vest", { v1: "url(#pvr)", v2: "#6f9fd8" }, { defs: PAT.vstripes("pvr", "#fff4dc", "#e5534b") }],
     ...[["sky", "#7fb0e6"], ["cherry", "#e5534b"], ["mint", "#8fd0a8"], ["butter", "#f2c94c"], ["navy", "#56709f"], ["coral", "#f28a6b"], ["sage", "#a3b98a"], ["rose", "#f29bb0"]]
       .map(([n, c]) => ["cd-" + n, "Round-collar dress, " + n, "collar-dress", { n1: c }]),
-  ].map(([id, label, key, nc, P]) => [id, label, key, P ? Object.assign({}, nc, { n1: P.n1 }) : nc, P && P.defs]);
+  ].map(([id, label, key, nc, P]) => [id, label, key, P && P.n1 ? Object.assign({}, nc, { n1: P.n1 }) : nc, P && P.defs]);
   for (const f of FRIENDS) {
     if (f.id === "rosie") continue;
     let p = f.pieces.find((x) => x.id === "overalls");
@@ -462,11 +501,42 @@
     if (f.id === "cheese") p.options.splice(1, 0, { id: "cracker", label: "Cracker", f: "none", held: "cracker" });
   }
   // every friend's tabs in one order: their own colour tabs first, then Head, Glasses, Neck, Outfit, In paw
-  const SLOT = { HAT: 1, FACE: 2, NECK: 3, OUTFIT: 4, ITEM: 5 };
+  // (batch 14) charm bracelets, on the left forearm just above the paw (the other paw holds props). Drawn over the arm,
+  // in the outfit's own drawing frame, so they line up on friends drawn bigger too.
+  const WRIST = {};
+  {
+    const O = "#7a4e32";
+    const pt = (t) => { const x = (1 - t) * (1 - t) * 37 + 2 * (1 - t) * t * 46 + t * t * 58, y = (1 - t) * (1 - t) * 185 + 2 * (1 - t) * t * 194 + t * t * 192; return [x.toFixed(1), y.toFixed(1)]; };
+    const string = `<path d="M37,185 Q46,194 58,192" fill="none" stroke="${O}" stroke-width="2"/>`;
+    const beads = (cols, r) => [0, 0.2, 0.4, 0.6, 0.8, 1].map((t, i) => { const [x, y] = pt(t); return `<circle cx="${x}" cy="${y}" r="${r}" fill="${cols[i % cols.length]}" stroke="${O}" stroke-width="1.6"/>`; }).join("");
+    const heart = (x, y, c) => `<path d="M${x},${y + 7} C${x - 5},${y + 3} ${x - 7},${y} ${x - 4.8},${y - 2.2} C${x - 3},${y - 4} ${x - 0.8},${y - 2.8} ${x},${y - 1} C${x + 0.8},${y - 2.8} ${x + 3},${y - 4} ${x + 4.8},${y - 2.2} C${x + 7},${y} ${x + 5},${y + 3} ${x},${y + 7} Z" fill="${c}" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>`;
+    const starAt = (x, y, c) => `<path d="${[...Array(10)].map((_, i) => { const r = i % 2 ? 2.2 : 5, a = -Math.PI / 2 + i * Math.PI / 5; return (i ? "L" : "M") + (x + r * Math.cos(a)).toFixed(1) + "," + (y + r * Math.sin(a)).toFixed(1); }).join(" ")} Z" fill="${c}" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>`;
+    // (batch 14) turned about 12 degrees so the band sits square across the forearm
+    const turn = (g) => `<g transform="rotate(12 47 190)">${g}</g>`;
+    WRIST.charmbeads = turn(string + beads(["#ff9f8a", "#f7d36e", "#7fb6e8", "#8fd3bd"], 2.8));
+    WRIST.pearls = turn(string + beads(["#fffaf2"], 2.7));
+    WRIST.goldstar = turn(`<path d="M37,185 Q46,194 58,192" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="M37,185 Q46,194 58,192" fill="none" stroke="#e8bd4f" stroke-width="2.6" stroke-linecap="round"/>`);
+    // little shapes on a string: a flower, a heart, a star, between small beads
+    const flowerAt = (x, y, c) => [0, 72, 144, 216, 288].map((a) => `<circle cx="${(x + Math.sin(a * Math.PI / 180) * 2.1).toFixed(1)}" cy="${(y - Math.cos(a * Math.PI / 180) * 2.1).toFixed(1)}" r="1.7" fill="${c}" stroke="${O}" stroke-width="1"/>`).join("") + `<circle cx="${x}" cy="${y}" r="1.2" fill="#ffd166"/>`;
+    const smallHeart = (x, y, c) => `<path d="M${x},${y + 3.2} C${x - 2.6},${y + 1.4} ${x - 3.6},${y - 0.4} ${x - 2.4},${y - 1.8} C${x - 1.4},${y - 2.8} ${x - 0.4},${y - 2.1} ${x},${y - 1.1} C${x + 0.4},${y - 2.1} ${x + 1.4},${y - 2.8} ${x + 2.4},${y - 1.8} C${x + 3.6},${y - 0.4} ${x + 2.6},${y + 1.4} ${x},${y + 3.2} Z" fill="${c}" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/>`;
+    const smallStar = (x, y, c) => `<path d="${[...Array(10)].map((_, i) => { const r = i % 2 ? 1.6 : 3.6, a = -Math.PI / 2 + i * Math.PI / 5; return (i ? "L" : "M") + (x + r * Math.cos(a)).toFixed(1) + "," + (y + r * Math.sin(a)).toFixed(1); }).join(" ")} Z" fill="${c}" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/>`;
+    const dot = (t, c) => { const [x, y] = pt(t); return `<circle cx="${x}" cy="${y}" r="1.7" fill="${c}" stroke="${O}" stroke-width="1.2"/>`; };
+    const at = (t, fn, c) => { const [x, y] = pt(t); return fn(+x, +y, c); };
+    const shapes = (b) => turn(string + dot(0, b) + at(0.2, flowerAt, "#ff9f8a") + dot(0.38, b) + at(0.52, smallHeart, "#ff7f9c") + dot(0.68, b) + at(0.84, smallStar, "#ffd166") + dot(1, b));
+    WRIST.shapes = shapes("#fffaf2"); WRIST["shapes-sky"] = shapes("#7fb6e8"); WRIST["shapes-navy"] = shapes("#56709f"); WRIST["shapes-teal"] = shapes("#5fb4a8");
+  }
+  for (const f of FRIENDS) {
+    if (f.id === "rosie" || f.pieces.some((p) => p.id === "wrist")) continue;
+    f.pieces.push({ id: "wrist", label: "Wrist", marker: "WRIST", crop: `${(f.dx || 0) + 14} 160 70 60`, options: [{ id: "none", label: "Nothing on the wrist", f: "none" },
+      { id: "charmbeads", label: "Beaded bracelet", wrist: "charmbeads" }, { id: "shapes", label: "Little shapes bracelet", wrist: "shapes" },
+      { id: "goldstar", label: "Gold bangle", wrist: "goldstar" }, { id: "pearls", label: "Pearl bracelet", wrist: "pearls" }] });
+  }
+  const SLOT = { HAT: 1, FACE: 2, NECK: 3, OUTFIT: 4, WRIST: 4.5, ITEM: 5 };
   for (const f of FRIENDS) f.pieces = f.pieces.map((p, i) => [p, i]).sort((a, b) => ((SLOT[a[0].marker] || 0) - (SLOT[b[0].marker] || 0)) || a[1] - b[1]).map(([p]) => p);
   function sharedOutfit(o) {
     let g = (window.OUTFITS || {})[o.outfit] || "";
     for (const [t, col] of Object.entries(o.nc || {})) g = g.split(`@${t}@`).join(col);
+    g = g.split("@v3@").join("#fff4dc");   // the vest's shirt, cream unless the option says otherwise
     return g;
   }
   function sharedNeck(f, o) {
@@ -549,10 +619,23 @@
     }
     return (BODY_T[svg] = stack.filter(Boolean).join(" "));
   }
+  // (batch 14) a piece tucks under the friend's chin: the head's own shape (and its outline) is cut out of it. Most
+  // friends draw their head again over the outfit and neck piece anyway; Skunky and Hazel (drawn bigger in Tile Garden) don't.
+  const HEAD_RE = /<path d="(M100,\d+ C[^"]*)" transform="(translate\([^)]*\))"\/>/g;
+  function underChin(svg, marker, g) {
+    const heads = [...svg.slice(0, svg.indexOf(marker)).matchAll(HEAD_RE)], hd = heads.length && heads[heads.length - 1];
+    if (!hd) return g;
+    return `<defs><mask id="chin" maskUnits="userSpaceOnUse" x="-100" y="-100" width="400" height="450"><rect x="-100" y="-100" width="400" height="450" fill="#fff"/>` +
+      `<path d="${hd[1]}" transform="${hd[2]}" fill="#000" stroke="#000" stroke-width="10"/></mask></defs><g mask="url(#chin)">${g}</g>`;
+  }
+  // the neck piece needs it only where no head is drawn after it
+  const NECK_UNDER = {};
+  const neckUnder = (svg) => svg in NECK_UNDER ? NECK_UNDER[svg] :
+    (NECK_UNDER[svg] = svg.includes("@NECK@") && ![...svg.slice(svg.indexOf("@NECK@")).matchAll(HEAD_RE)].length);
   function drawFriend(f, sel, vb, px, cls) {
     const C = window.CAST[f.id];
     let s = C.svg;
-    const frags = f.frag ? f.frag(sel) : {}, direct = {}; let held = "", skirt = "";
+    const frags = f.frag ? f.frag(sel) : {}, direct = {}; let held = "", skirt = "", wrist = "";
     for (const p of f.pieces) {
       const o = p.options.find((x) => x.id === sel[p.id]) || p.options[0];
       if (o.f && p.marker) frags[p.marker] = o.f;
@@ -561,6 +644,7 @@
       if (o.outfit && p.marker) { direct[p.marker] = sharedOutfit(o); if (/^sundress/.test(o.outfit)) skirt = sharedOutfit({ outfit: o.outfit + "-skirt", nc: o.nc }); }
       if (o.face && p.marker) direct[p.marker] = f.hatT ? `<g transform="${f.hatT}">${glasses(f, o.face)}</g>` : glasses(f, o.face);
       if (o.c) for (const [t, col] of Object.entries(o.c)) s = s.split(`@${t}@`).join(col);
+      if (o.wrist) wrist = WRIST[o.wrist] || "";
       if (o.held && f.paw && window.HELD) held = `<g transform="translate(${f.paw[0]} ${f.paw[1]})">${HELD[o.held]}</g>`;
       if (o.defs) s = s.replace(/^(\s*<svg[^>]*>)/, `$1<defs>${o.defs}</defs>`);
     }
@@ -569,16 +653,13 @@
       let frag = (C.frags && C.frags[m] && C.frags[m][key]) || "";
       // colour tokens can sit inside a part too (Leelee's chopstick tips match her bow)
       for (const p of f.pieces) { const o = p.options.find((x) => x.id === sel[p.id]) || p.options[0]; if (o.c) for (const [t, col] of Object.entries(o.c)) frag = frag.split(`@${t}@`).join(col); }
+      if (m === "NECK" && neckUnder(C.svg)) frag = underChin(C.svg, "@NECK@", frag);
       s = s.split(`@${m}@`).join(frag);
     }
     // (batch 14) an outfit tucks under the friend's chin: the head's own shape (and its outline) is cut out of it. Most
     // friends draw their head again over the outfit anyway; Skunky and Hazel (drawn bigger in Tile Garden) don't.
-    if (direct.OUTFIT) {
-      const heads = [...C.svg.slice(0, C.svg.indexOf("@OUTFIT@")).matchAll(/<path d="(M100,\d+ C[^"]*)" transform="(translate\([^)]*\))"\/>/g)];
-      const hd = heads.length && heads[heads.length - 1];
-      if (hd) direct.OUTFIT = `<defs><mask id="chin" maskUnits="userSpaceOnUse" x="-100" y="-100" width="400" height="450"><rect x="-100" y="-100" width="400" height="450" fill="#fff"/>` +
-        `<path d="${hd[1]}" transform="${hd[2]}" fill="#000" stroke="#000" stroke-width="10"/></mask></defs><g mask="url(#chin)">${direct.OUTFIT}</g>`;
-    }
+    if (direct.OUTFIT) direct.OUTFIT = underChin(C.svg, "@OUTFIT@", direct.OUTFIT);
+    if (direct.NECK && neckUnder(C.svg)) direct.NECK = underChin(C.svg, "@NECK@", direct.NECK);
     for (const [m, g] of Object.entries(direct)) s = s.split(`@${m}@`).join(g);
     // under an outfit the belly circle goes (Jaime, batch 12: it showed through below Lion's overalls, and read oddly on the cat and bunny)
     if (direct.OUTFIT) s = s.replace(/<ellipse cx="100" cy="(?:204|199|198)" rx="\d+" ry="\d+" fill="#[0-9a-f]{6}"\/>/g, "");
@@ -587,6 +668,7 @@
     if (skirt && s.includes("@SKIRT@")) s = s.replace("@SKIRT@", skirt);
     else if (skirt) { const T = bodyT(C.svg); s = s.replace(/<\/svg>\s*$/, (T ? `<g transform="${T}">${skirt}</g>` : skirt) + "</svg>"); }
     s = s.replace("@SKIRT@", "");
+    if (wrist) { const T = C.svg.includes("@OUTFIT@") ? bodyT(C.svg) : ""; s = s.replace(/<\/svg>\s*$/, (T ? `<g transform="${T}">${wrist}</g>` : wrist) + "</svg>"); }
     if (held) s = s.replace(/<\/svg>\s*$/, held + "</svg>");
     // the outer <svg> tag only: our own viewBox, class and size (some games put a class or size there already)
     s = s.replace(/^\s*<svg[^>]*>/, (tag) => tag.replace(/\s(class|width|height|aria-hidden|viewBox)="[^"]*"/g, "")
