@@ -353,7 +353,9 @@
   // (Jaime, 2026-12-23) every pair a bit bigger (1.15x) and a touch higher, all in the round ones' brown; the gold
   // glasses and the pink hearts are gone (a saved pair of gold glasses becomes the round ones)
   function glasses(f, kind) {
-    const NUDGE = { lion: { square: -4 }, skunky: { heart: 3 }, daisy: { heart: 3 } };   // Jaime, batch 13
+    // Jaime, batch 13; (2026-12-23) Capy's and Skunky's hearts lower, Snowball's and Daisy's round and square ones lower
+    const NUDGE = { lion: { square: -4 }, skunky: { heart: 6 }, daisy: { heart: 3, round: 3, square: 3 }, capy: { heart: 5 },
+      snowball: { round: 3, square: 3, heart: 3 } };
     const K = 1.15, UP = { round: 3, square: 3, heart: 4 }, BROWN = "#7a4e32";
     const [x, y0, dx0] = EYES[f.id] || [100, 112, 24], y = y0 - UP[kind] + ((NUDGE[f.id] || {})[kind] || 0);
     if (kind === "square") {
@@ -362,11 +364,13 @@
       const sq = (cx) => `<rect x="${(cx - w).toFixed(1)}" y="${y - h}" width="${2 * w}" height="${2 * h}" rx="7"/>`;
       return `<g fill="none" stroke="${BROWN}" stroke-width="4.4">${sq(L)}${sq(R)}<path d="M${(L + w).toFixed(1)} ${y - 4} H${(R - w).toFixed(1)}" stroke-linecap="round"/></g>`;
     }
-    const dx = dx0 * 1.08, L = x - dx, R = x + dx;
     if (kind === "heart") {
+      // (2026-12-23) the hearts bigger again on their own (1.3x), so an eye fits inside, and set further apart
+      const K = 1.3, dx = dx0 * 1.16, L = x - dx, R = x + dx;
       const ht = (cx) => `<g transform="translate(${cx} ${y}) scale(${K}) translate(${-cx} ${-y})"><path d="M${cx},${y + 15} C${cx - 10},${y + 8} ${cx - 19},${y + 1} ${cx - 19},${y - 7} C${cx - 19},${y - 14} ${cx - 13},${y - 18} ${cx - 8},${y - 18} C${cx - 4},${y - 18} ${cx - 1},${y - 15} ${cx},${y - 12} C${cx + 1},${y - 15} ${cx + 4},${y - 18} ${cx + 8},${y - 18} C${cx + 13},${y - 18} ${cx + 19},${y - 14} ${cx + 19},${y - 7} C${cx + 19},${y + 1} ${cx + 10},${y + 8} ${cx},${y + 15} Z" stroke-width="${(4.4 / K).toFixed(2)}"/></g>`;
       return `<g fill="none" stroke="${BROWN}" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">${ht(L)}${ht(R)}<path d="M${(L + 19 * K).toFixed(1)} ${y - 8} Q${x} ${y - 12} ${(R - 19 * K).toFixed(1)} ${y - 8}"/></g>`;
     }
+    const dx = dx0 * 1.08, L = x - dx, R = x + dx;
     const r = 16 * K;
     return `<g fill="none" stroke="${BROWN}" stroke-width="4"><circle cx="${L}" cy="${y}" r="${r}"/><circle cx="${R}" cy="${y}" r="${r}"/>` +
       `<path d="M${(L + r).toFixed(1)} ${y - 2} Q${x} ${y - 8} ${(R - r).toFixed(1)} ${y - 2}" stroke-linecap="round"/></g>`;
