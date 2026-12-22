@@ -186,7 +186,7 @@ if (C === "little-lagoons") {
 
 // batch 5: games with their own friend; boards cropped inside their frames (Big Top Meadow without its outside clue tickets)
 const B5 = {
-  "yarn-paws":      ["#fbe3ef", 122, 26, 330, "yarn-paws", 6, 300, 150],
+  "yarn-paws":      ["#fbe3ef", 122, 26, 330, "luigi", 6, 300, 150],     // Luigi (Jaime, 2026-12-21); the orange cat stays on Four's Company
   "sock-drawer":    ["#f1e6f8", 124, 26, 330, "sock-drawer", 6, 300, 144],
   "parcel-post":    ["#dcebfb", 124, 28, 328, "parcel-post", 8, 290, 138],
   "snowfall-stars": ["#e6f0fa", 124, 28, 330, "snowfall-stars", 6, 304, 142],
@@ -196,7 +196,7 @@ if (B5[C]) {
   const [w, bx, by, bw, f, fx, fy, fw] = B5[C];
   wall(w);
   board(C, bx + (+(Q.get("bx") || 0)), by, bw, 2);
-  if (FRIENDS) friend(f, fx, fy, fw);
+  if (FRIENDS) f === "luigi" ? add(`<img class="fr" src="boards/picross-cat.png" style="left:${fx}px;top:${fy}px;width:${fw}px">`) : friend(f, fx, fy, fw);
 }
 
 if (C === "fours-company") {
