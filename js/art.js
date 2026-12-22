@@ -140,8 +140,8 @@
     s += `<g clip-path="url(#${cid}o)"><g clip-path="url(#${cid}l)"><path d="${head}" fill="none" stroke="${O}" stroke-width="${SW * 2}" stroke-linejoin="round" ${HU}/></g></g>`;
     s += `<path d="M110,196 H146 C150,196 152,199 152,203 V220 C152,226 148,228 144,228 H112 C108,228 104,226 104,220 V203 C104,199 106,196 110,196 Z" fill="${BAG}" stroke="${O}" stroke-width="${SW - 1}" stroke-linejoin="round"/>`;
     s += `<path d="M104,204 C116,214 140,214 152,204" fill="none" stroke="${O}" stroke-width="3.2" stroke-linecap="round"/>`;
-    // a little brown clasp on the flap, no letter poking out (Jaime, 2026-12-21)
-    s += `<rect x="122.5" y="205" width="11" height="10" rx="3" fill="#9c6436" stroke="${O}" stroke-width="2.8"/><circle cx="128" cy="210" r="1.6" fill="${O}"/>`;
+    // a little clasp on the flap in the bag's yellow, no letter poking out (Jaime, 2026-12-21)
+    s += `<rect x="124.5" y="204.5" width="7" height="11" rx="2.5" fill="${BAG}" stroke="${O}" stroke-width="2.8"/>`;
     // face (moves up with the head)
     s += `<g ${HU}>`;
     const blink = opt.happy;
