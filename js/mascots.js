@@ -179,13 +179,16 @@
   })();
 
   // Pip the seal (Big Top Meadow): blue-grey, no ears, whisker pad, ball balanced on his head, rear flippers for feet
+  const PIP_UP = 7;
   A.seal = (() => {
     const FUR = "#a9c6dc", BELLY = "#e4eff7";
     return {
       fur: FUR, belly: BELLY, bellyRx: 28, bellyRy: 28,
       headPatch: `<path d="M74,128 C74,118 88,114 100,120 C112,114 126,118 126,128 C126,140 112,144 100,138 C88,144 74,140 74,128 Z" fill="${BELLY}"/>`,
       face: (o) => eyes({ ...o, ey: 108, edx: 24, brow: "#e4eff7" }) + cheeks(126, 46) + `<path d="M93,118 Q100,114 107,118 Q105,125 100,126 Q95,125 93,118 Z" fill="${O}"/>` +
-        `<g fill="${O}"><circle cx="84" cy="130" r="1.9"/><circle cx="90" cy="135" r="1.9"/><circle cx="116" cy="130" r="1.9"/><circle cx="110" cy="135" r="1.9"/></g>` + WH_SEAL + (o.open && !o.worried ? `<path d="M94,138 Q100,146 106,138 Z" fill="#e8687f" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>` : wMouth(o.worried ? 137 : 140)),   // standing: the house w mouth, clear of his snout dots; worried: a little o (Jaime)
+        // freckles and mouth sit PIP_UP higher, so his nose-to-mouth gap matches the other house animals' (Jaime, 2026-12-22)
+        `<g fill="${O}" transform="translate(0,-${PIP_UP})"><circle cx="84" cy="130" r="1.9"/><circle cx="90" cy="135" r="1.9"/><circle cx="116" cy="130" r="1.9"/><circle cx="110" cy="135" r="1.9"/></g>` + WH_SEAL +
+        (o.open && !o.worried ? `<path d="M94,${138 - PIP_UP} Q100,${146 - PIP_UP} 106,${138 - PIP_UP} Z" fill="#e8687f" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>` : wMouth((o.worried ? 137 : 140) - PIP_UP)),   // standing: the house w mouth, clear of his snout dots; worried: a little o (Jaime)
       tail: `<g fill="${FUR}" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"><path d="M74,224 C62,232 44,236 34,230 C40,220 56,214 72,214 Z"/><path d="M126,224 C138,232 156,236 166,230 C160,220 144,214 128,214 Z"/></g>`,
       over: () =>
         `<g transform="translate(100,22)"><circle r="22" fill="#ff8070" stroke="${O}" stroke-width="4"/><path d="M-21,-6 H21 V6 H-21 Z" fill="#fff4dc"/><path d="M0,-6 L2,-1 L7,-1 L3,2 L4.5,7 L0,4 L-4.5,7 L-3,2 L-7,-1 L-2,-1 Z" fill="#f6c843" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/><circle r="22" fill="none" stroke="${O}" stroke-width="4"/></g>`,
