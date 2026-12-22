@@ -1,3 +1,6 @@
+/* iPhone: quick taps stay taps, never a double-tap zoom (pinch zoom still works). Rules further down that set
+   their own touch-action (boards, drag areas) still win. */
+html, body, button, a, input, select, textarea, label { touch-action: manipulation; }
 /* Lantern Festival. Dusk sky in flat bands, Warm cream squares, house-style chibi art. */
 :root {
   --text: #fff6e4;
