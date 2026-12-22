@@ -10,6 +10,11 @@
   --grass-edge: #86c072;
   --soil: #f4dfc4;
   --soil-2: #efd5b5;
+  --mound: #d9a877;       /* undug: a tilled soil mound (Jaime's pick B, 2026-12-22) */
+  --mound-2: #d4a170;
+  --mound-ledge: #a8764b;
+  --dug: #fbf1e2;         /* dug: flat pale opened earth */
+  --o: #7a4e32;
   --wood: #c99b6d;
   --wood-deep: #a87b52;
   --cream: #fffaf3;
@@ -69,13 +74,13 @@ h1 { margin: 0; font-size: clamp(28px, 6vw, 42px); font-weight: 600; color: var(
 
 /* ---------- tabs + status ---------- */
 .tabs { display: flex; gap: 8px; justify-content: center; margin: 10px 0 8px; }
-.tab { border: 0; background: rgba(255,255,255,.75); min-height: 44px; padding: 0 18px; border-radius: 999px;
-  font-size: 17px; font-weight: 500; color: var(--ink-soft); box-shadow: 0 2px 0 rgba(90,70,54,.1); }
-.tab.active { background: var(--leaf); color: #fff; box-shadow: 0 3px 0 var(--leaf-deep); }
+.tab { border: 2.5px solid var(--o); background: var(--cream); min-height: 44px; padding: 0 18px; border-radius: 14px;
+  font-size: 17px; font-weight: 500; color: var(--ink-soft); box-shadow: 0 3px 0 #dfd2b6; }
+.tab.active { background: #9bd583; color: #3d6b33; box-shadow: 0 3px 0 var(--leaf); }
 
 .status { display: flex; gap: 8px; justify-content: center; margin-bottom: 8px; }
-.pill { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,.8); border-radius: 999px;
-  padding: 4px 14px 4px 6px; min-height: 40px; box-shadow: 0 2px 0 rgba(90,70,54,.08); font-size: 18px; }
+.pill { display: flex; align-items: center; gap: 6px; background: var(--cream); border: 2px solid var(--o); border-radius: 14px;
+  padding: 4px 14px 4px 6px; min-height: 40px; box-shadow: 0 3px 0 #dfd2b6; font-size: 18px; }
 .pill b { font-weight: 600; min-width: 2.4ch; font-variant-numeric: tabular-nums; }
 .pill .ico { width: 30px; height: 30px; display: grid; place-items: center; }
 .pill .ico svg { width: 30px; height: 30px; }
@@ -86,23 +91,22 @@ h1 { margin: 0; font-size: clamp(28px, 6vw, 42px); font-weight: 600; color: var(
 /* ---------- board ---------- */
 .board-wrap { flex: 1; min-height: 0; overflow: auto; display: flex; padding: 2px 0 8px;
   -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
-.board { margin: auto; display: grid; padding: 4px; border-radius: 16px;
-  background: var(--wood);
-  box-shadow: 0 5px 0 var(--wood-deep), 0 12px 26px rgba(90,70,54,.18); }
+.board { margin: auto; display: grid; padding: 1px; border: 3px solid var(--o); border-radius: 16px;
+  background: var(--grass);
+  box-shadow: 0 5px 0 var(--grass-edge), 0 12px 26px rgba(90,70,54,.18); }
 .board.shake { animation: shake .4s; }
 @keyframes shake { 20% { transform: translateX(-5px) } 40% { transform: translateX(5px) } 60% { transform: translateX(-3px) } 80% { transform: translateX(2px) } }
 
 .cell { width: var(--cell); height: var(--cell); border: 0; padding: 0; background: none; position: relative;
   touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; outline: none; }
-.cell .t { position: absolute; inset: 2px; border-radius: 9px; display: grid; place-items: center;
-  background: var(--grass);
-  box-shadow: inset 0 -4px 0 var(--grass-edge), inset 0 2px 0 rgba(255,255,255,.45);
+.cell .t { position: absolute; inset: 2px 2px 6px 2px; border-radius: 50% 50% 10px 10px / 38% 38% 10px 10px; display: grid; place-items: center;
+  background: var(--mound);
+  box-shadow: 0 4px 0 var(--mound-ledge);
   font-weight: 600; font-size: calc(var(--cell) * .5); line-height: 1; transition: transform .08s; }
-.cell.alt .t { background: #aedc94; }
+.cell.alt .t { background: var(--mound-2); }
 .cell .t::after { content: ""; position: absolute; left: 18%; bottom: 22%; width: 26%; height: 22%;
   background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 14'%3E%3Cpath d='M3 14 q0 -8 -3 -12 q6 4 5 12 M9 14 q0 -10 2 -14 q2 7 0 14 M15 14 q1 -7 5 -10 q-2 5 -3 10' fill='%2378bb63'/%3E%3C/svg%3E"); opacity: 0; }
-.cell.v1 .t::after, .cell.v3 .t::after { opacity: .9; }
-.cell.v3 .t::after { left: auto; right: 16%; bottom: 46%; }
+.cell .t::after { opacity: .95; left: 37%; top: 6%; bottom: auto; filter: brightness(.85); }
 .cell .t svg { width: 82%; height: 82%; pointer-events: none; }
 @media (hover: hover) {
   .cell:not(.open):hover .t { filter: brightness(1.06); transform: translateY(-1px); }
@@ -110,20 +114,19 @@ h1 { margin: 0; font-size: clamp(28px, 6vw, 42px); font-weight: 600; color: var(
 .cell:focus-visible .t { outline: 3px solid var(--carrot); outline-offset: 1px; }
 .cell.pressing .t { transform: scale(.92); }
 
-.cell.open .t { background: var(--soil); box-shadow: inset 0 2px 0 rgba(90,70,54,.08); }
-.cell.open.alt .t { background: var(--soil-2); }
+.cell.open .t, .cell.open.alt .t { inset: 1px; border-radius: 6px; background: var(--dug); box-shadow: none; }
 .cell.open .t::after { opacity: 0; }
 .cell.open .t svg { width: 62%; height: 62%; opacity: .9; }
 .cell.flag .t svg { animation: plant .25s ease-out; }
-.cell.mole .t { background: #efe3ea; box-shadow: inset 0 2px 0 rgba(90,70,54,.08); }
+.cell.mole .t { inset: 1px; border-radius: 6px; background: #efe3ea; box-shadow: none; }
 .cell.mole .t svg, .cell.boom .t svg { width: 86%; height: 86%; opacity: 1; }
-.cell.boom .t { background: #ffc9c9; box-shadow: inset 0 0 0 3px #ff8e8e; }
+.cell.boom .t { inset: 1px; border-radius: 6px; background: #ffc9c9; box-shadow: inset 0 0 0 3px #ff8e8e; }
 .cell.boom .t svg { animation: wake .5s ease-out; }
 .cell.wrong .t::before { content: ""; position: absolute; inset: 18%; z-index: 1;
   background: linear-gradient(45deg, transparent 44%, #ef5d6c 44% 56%, transparent 56%),
               linear-gradient(-45deg, transparent 44%, #ef5d6c 44% 56%, transparent 56%); }
 .cell.pop .t { animation: pop .24s ease-out both; animation-delay: var(--d, 0ms); }
-@keyframes pop { 0% { transform: scale(.7); background: var(--grass-2); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@keyframes pop { 0% { transform: scale(.7); background: var(--mound); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
 @keyframes plant { 0% { transform: translateY(-8px) scale(.6); } 100% { transform: none; } }
 @keyframes wake { 0% { transform: translateY(8px) scale(.6); } 50% { transform: translateY(-4px) scale(1.12); } 100% { transform: none; } }
 
@@ -199,7 +202,7 @@ dialog li { margin-bottom: 6px; }
 dialog form { text-align: center; }
 
 /* ---------- the harvest: a carrot top pops up out of every dug square ---------- */
-.cell .ctop { position: absolute; inset: 2px; border-radius: 9px; overflow: hidden; pointer-events: none; z-index: 1; }
+.cell .ctop { position: absolute; inset: 1px; border-radius: 6px; overflow: hidden; pointer-events: none; z-index: 1; }
 .cell .ctop svg { position: absolute; left: 4%; bottom: 0; width: 92%; height: 92%; transform-origin: 50% 100%; }
 .cell .ctop.grow svg { animation: top-grow .5s cubic-bezier(.3,1.5,.5,1) both; animation-delay: var(--d, 0ms); }
 .cell .ctop.appear svg { animation: top-appear .3s steps(1, start) both; animation-delay: var(--d, 0ms); }
