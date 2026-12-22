@@ -974,5 +974,9 @@ window.SL_LEVELS = {
  "win-screens/lantern-festival-2/sky-full": -1,
  "win-screens/lantern-festival-2/golden-willow": -0.3,
  "win-screens/lantern-festival-2/firecracker-festival": -1.8,
- "win-screens/lantern-festival-2/grand-barrage": 1
+ "win-screens/lantern-festival-2/grand-barrage": 1,
+ "win-screens/lofty-2/puff-and-ping": -2,
+ "win-screens/lofty-2/lift-off": -0.9,
+ "win-screens/lofty-2/breezy-ta-da": -3,
+ "win-screens/lofty-2/sky-pop": -2
 };
