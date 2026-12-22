@@ -1,10 +1,10 @@
 /* Side peekers (Jaime, 2026-12-21: "I love it a lot"; they replace the friends that peeked over every card): favourite
    friends take turns peeking in from the left and right edges of the screen, in a fresh order each visit, sides
-   alternating. Calmer (Jaime, 2026-12-22: on desktop "they leave too fast"; on phones, scrolling fast, they came and
-   went too quickly and it felt chaotic): only one at a time. They ease in and out slowly, stay a good while, and there's
-   a rest before the next one. They can come out while you scroll at a browsing pace (Jaime, 2026-12-23: "I like it if
-   they do come out while you're scrolling"), but nobody new starts while the page is flying, and a friend who's out
-   finishes their visit. On phones they're smaller and rest longer between visits. Never takes taps.
+   alternating. The scroll leads them again (Jaime, 2026-12-23: with timers "they just peek at will and go away when
+   they're ready"): scroll down and the friend leans out further, scroll back up and they slide away, stop and they stay
+   put. Kept from the calm-down (2026-12-22): only one at a time, each friend's turn is a long stretch of scrolling with a
+   rest between friends, the lean moves no faster than a calm pace however hard the page is flung, and nobody new
+   starts while the page is flying. On phones they're smaller and the rest is longer. Never takes taps.
    Reduced motion: no side peekers. */
 (() => {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -33,68 +33,62 @@
     order: () => ROSTER.map(([f]) => f.replace(/^party-/, "")),     // today's peek cast, in this visit's shuffled order
     setCast(items) {
       if (!items || !items.length) return;
-      if (cur) { place(cur.el, 0); cur = null; }
+      if (cur) { place(cur, 0); cur = null; }
       els.forEach((el) => el.remove());
       els = items.map(({ node, ar }, i) => {
         const el = document.createElement("div");
         el.appendChild(node); el.className = "side-peek " + (i % 2 ? "r" : "l"); el.dataset.ar = ar;
         document.body.appendChild(el); return el;
       });
-      next = 0;
+      k = 0; shown = 0; kick();
     },
   };
 
   const phone = () => innerWidth < 700;
-  // in ms: wait after the last scroll, ease in, stay out, ease out, rest before the next friend
-  const T = () => phone() ? { settle: 450, inn: 1100, stay: 3500, out: 1000, rest: 6000 }
-                          : { settle: 250, inn: 1400, stay: 6000, out: 1400, rest: 2500 };
-  // Jaime (2026-12-23): they may come out while you scroll, just not while the page is flying. Faster than this
-  // (screens a second) nobody new starts; a friend who's already out stays and finishes their visit.
-  const FLING = 1.5;
+  // one friend's turn, in screens of scrolling, and where in it they start leaning out, are fully out, start leaving, are gone
+  const TURN = () => phone() ? { len: 2.2, a0: 0.24, a1: 0.48, a2: 0.74, a3: 0.92, pace: 0.9 }
+                             : { len: 1.8, a0: 0.10, a1: 0.38, a2: 0.72, a3: 0.92, pace: 1.1 };   // pace: most screens a second the lean follows
+  const FLING = 1.5;   // screens a second: faster than this, nobody new starts leaning out
   const ease = (x) => x * x * (3 - 2 * x);
+  function amount(p, t) {
+    return p < t.a0 ? 0 : p < t.a1 ? ease((p - t.a0) / (t.a1 - t.a0)) : p < t.a2 ? 1 : p < t.a3 ? ease((t.a3 - p) / (t.a3 - t.a2)) : 0;
+  }
 
-  let next = 0, cur = null, idleTimer = 0, restUntil = 0, travel = 0, lastY = scrollY, lastT = performance.now(), speed = 0;
-  // cur: { el, phase: "in" | "stay" | "out", t0, dur, from }
+  let k = 0, prog = 0, shown = 0, bottom = false, cur = null, lastY = scrollY, lastT = performance.now(), speed = 0, ticking = false;
+  // k: whose turn it is; prog: how far into their turn, in screens
 
   function place(el, a) {
-    if (a <= 0) { el.style.visibility = "hidden"; return; }
+    if (a <= 0.003) { el.style.visibility = "hidden"; return; }
     const W = Math.round(phone() ? Math.min(80, innerWidth * 0.2) : Math.min(150, innerWidth * 0.26));
     const left = el.classList.contains("l"), h = Math.round(W / el.dataset.ar), show = 0.58 * W;   // out: head and a paw
     el.style.width = W + "px"; el.style.height = h + "px"; el.style.visibility = "visible";
     el.style.transform = `translateX(${((left ? -1 : 1) * (W - show * a)).toFixed(1)}px) rotate(${(left ? 1 : -1) * 16 * a}deg)`;
   }
-  function amountNow(now) {
-    const p = Math.min(1, (now - cur.t0) / cur.dur);
-    return cur.phase === "in" ? cur.from + (1 - cur.from) * ease(p) : cur.phase === "stay" ? 1 : cur.from * (1 - ease(p));
+  function frame() {               // the friend follows the scroll, softened a touch so it never jitters
+    const el = els[k % els.length], t = TURN(), target = bottom ? 0 : amount(prog / t.len, t);   // down on the grass bank they slip away
+    if (cur && cur !== el) place(cur, 0);
+    cur = el;
+    shown += (target - shown) * 0.3;
+    if (Math.abs(target - shown) < 0.004) shown = target;
+    place(el, shown);
+    ticking = shown !== target;
+    if (ticking) requestAnimationFrame(frame);
   }
-  function frame(now) {
-    if (!cur) return;
-    place(cur.el, amountNow(now));
-    if (now - cur.t0 >= cur.dur) {
-      const t = T();
-      if (cur.phase === "in") cur = { ...cur, phase: "stay", t0: now, dur: t.stay };
-      else if (cur.phase === "stay") cur = { ...cur, phase: "out", t0: now, dur: t.out, from: 1 };
-      else { place(cur.el, 0); cur = null; restUntil = now + t.rest; return; }
-    }
-    requestAnimationFrame(frame);
-  }
-  function maybeStart() {        // after a good bit of browsing, at a calm pace or stopped: maybe it's someone's turn
-    const now = performance.now();
-    if (cur || now < restUntil) return;
-    if (speed > FLING * innerHeight / 1000) return;   // the page is flying: wait
-    if (travel < innerHeight * 0.35) return;    // a little nudge isn't enough; they come out as you browse the shelves
-    if (document.documentElement.scrollHeight - innerHeight - scrollY < 120) return;   // the grass bank keeps the very bottom
-    travel = 0;
-    cur = { el: els[next], phase: "in", t0: now, dur: T().inn, from: 0 };
-    next = (next + 1) % els.length;
-    requestAnimationFrame(frame);
-  }
+  const kick = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
+
   addEventListener("scroll", () => {
-    const now = performance.now(), dy = Math.abs(scrollY - lastY), dt = Math.max(8, now - lastT);
-    travel += dy; lastY = scrollY; lastT = now;
-    speed = dt > 250 ? dy / 16 : speed * 0.6 + (dy / dt) * 0.4;   // px a ms, smoothed; the first move after a pause counts as one frame's worth
-    maybeStart();
-    clearTimeout(idleTimer); idleTimer = setTimeout(() => { speed = 0; maybeStart(); }, T().settle);
+    const now = performance.now(), dy = scrollY - lastY, dt = Math.max(8, now - lastT), t = TURN(), H = innerHeight;
+    lastY = scrollY; lastT = now;
+    speed = dt > 250 ? Math.abs(dy) / 16 : speed * 0.6 + (Math.abs(dy) / dt) * 0.4;   // px a ms; the first move after a pause counts as one frame's worth
+    const cap = t.pace * H * Math.min(dt, 120) / 1000;           // however hard the flick, the lean moves at a calm pace
+    let next = prog + Math.max(-cap, Math.min(cap, dy)) / H;
+    const flying = speed > FLING * H / 1000, nearBottom = document.documentElement.scrollHeight - H - scrollY < 120;
+    // nobody new starts leaning out while the page is flying, or down on the grass bank: they wait at the edge
+    const gate = t.a0 * t.len;
+    if (prog <= gate && next > gate && (flying || nearBottom)) next = gate;
+    if (next < 0) next = 0;                                       // scrolling back up past a turn's start doesn't bring the last friend back
+    if (next >= t.len) { next -= t.len; k++; }                    // the next friend's turn (the rest between them is the gap at either end)
+    prog = next; bottom = nearBottom; kick();
   }, { passive: true });
-  addEventListener("resize", () => { if (cur) place(cur.el, amountNow(performance.now())); }, { passive: true });
+  addEventListener("resize", () => { shown = -1; kick(); }, { passive: true });
 })();
