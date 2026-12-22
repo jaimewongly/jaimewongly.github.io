@@ -217,6 +217,7 @@
 
   function buildBoard() {
     endWinShow();
+    document.querySelectorAll(".burst").forEach((l) => l.remove());
     const cellsBox = $("cells");
     cellsBox.innerHTML = "";
     cellEls.length = 0;
@@ -446,8 +447,9 @@
     store.del("save-" + sk());
     sel = null;
     render();
-    // the finish: the quilt stitches itself together and stars sparkle; then the card opens with the
-    // confetti (a tap or key skips straight to the card)
+    // the finish: the quilt stitches itself together, then stars and confetti burst out of the patches
+    // together and rain down past the bottom of the screen; the card opens as the burst peaks
+    // (a tap or key skips straight to the card)
     const board = $("board");
     board.classList.add("stitched");
     Sound.play("stitch");
@@ -463,16 +465,15 @@
     const openCard = () => {
       endWinShow();
       if (!won) return;
-      if (!calm) celebrate();
       $("winOverlay").classList.remove("hidden"); winOverBoard(); $("nextBtn").focus();
     };
     if (calm) { setTimeout(chime, 1500); openCard(); return; }   // the warm chime keeps its moment
-    winLater(1500, () => { chime(); sprinkleStars(); }); // stars sparkle with the warm chime
-    winLater(CARD_AT, openCard);   // a moment to admire the quilt and the stars first
+    winLater(1500, () => { chime(); burst(); }); // stars and confetti burst out with the warm chime
+    winLater(CARD_AT, openCard);   // the card waits for the burst to peak; the rain falls on behind it
     winSkip = () => {
       chime();
       board.classList.add("skipped");   // the stitching jumps to its finished look
-      document.querySelectorAll(".stars").forEach((l) => l.remove());
+      document.querySelectorAll(".burst").forEach((l) => l.remove());
       openCard();
     };
     setTimeout(() => { if (winSkip) { addEventListener("pointerdown", skipWin, true); addEventListener("keydown", skipWin, true); } }, 0);
@@ -497,7 +498,7 @@
     removeEventListener("pointerdown", skipWin, true); removeEventListener("keydown", skipWin, true);
   }
 
-  // little 4- and 5-point stars that pop out across the board as the quilt appears
+  // the win burst: stars and confetti pop out of the patches together, then rain down past the bottom
   const STAR4 = "M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z";
   const STAR5 = (() => {
     let d = "";
@@ -508,42 +509,57 @@
     return d + "Z";
   })();
   const STAR_COLOURS = ["#ffc94d", "#f5b82e", "#ffd97a", "#ff8fb1", "#b89cff", "#6fd3a5", "#7cc0ff", "#ffc94d"];
-  function sprinkleStars() {
-    const box = $("board").getBoundingClientRect();
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const n = calm ? 10 : window.innerWidth < 820 ? 24 : 40;
-    const layer = document.createElement("div");
-    layer.className = "stars" + (calm ? " calm" : "");
-    Object.assign(layer.style, { left: box.left + "px", top: box.top + "px", width: box.width + "px", height: box.height + "px" });
-    let html = "";
-    for (let k = 0; k < n; k++) {
-      const size = (box.width / 9) * (0.38 + Math.random() * 0.4);
-      const col = STAR_COLOURS[k % STAR_COLOURS.length];
-      const ang = Math.random() * Math.PI * 2, dist = box.width * (0.05 + Math.random() * 0.12);
-      html += `<svg viewBox="0 0 24 24" style="left:${(4 + Math.random() * 92).toFixed(1)}%;top:${(4 + Math.random() * 92).toFixed(1)}%;` +
-        `width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;--dx:${(Math.cos(ang) * dist).toFixed(1)}px;` +
-        `--dy:${(Math.abs(Math.sin(ang)) * dist * 0.6 + box.width * 0.06).toFixed(1)}px;--rot:${(Math.random() * 120 - 60).toFixed(0)}deg;` +
-        `--dur:${(1.5 + Math.random()).toFixed(2)}s;--delay:${(Math.random() * 0.6).toFixed(2)}s">` +
-        `<path d="${k % 3 ? STAR4 : STAR5}" fill="${col}" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+  const starSvg = (k) => `<svg viewBox="-2 -2 28 28"><path d="${k % 3 ? STAR4 : STAR5}" fill="${STAR_COLOURS[k % STAR_COLOURS.length]}" ` +
+    `stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+  // one bit's flight: a quick pop outwards, then air drag slows it and it drifts down at a gentle
+  // falling speed, swaying a little, until it is below the bottom of the screen
+  function fly(el, x0, y0, size, delay) {
+    const W = innerWidth, H = innerHeight;
+    const ang = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.5;
+    const sp = 0.35 + Math.random() * 0.9;
+    const vx = Math.cos(ang) * sp * Math.min(W, 900) * 1.3, vy = Math.sin(ang) * sp * H * (Math.sin(ang) < 0 ? 1.1 : 0.4);
+    const fall = H * (0.28 + Math.random() * 0.12), tau = 0.42;
+    const sway = 6 + Math.random() * 12, ph = Math.random() * 6.3, spin = (Math.random() - 0.5) * 540;
+    const frames = [];
+    let t = 0;
+    for (;;) {
+      const e = 1 - Math.exp(-t / tau);
+      const x = x0 + vx * tau * e + Math.sin(t * 3 + ph) * sway * Math.min(1, t);
+      const y = y0 + fall * t + (vy - fall) * tau * e;
+      const sc = Math.min(1, 0.3 + t * 5);
+      frames.push({ transform: `translate(${(x - size / 2).toFixed(1)}px,${(y - size / 2).toFixed(1)}px) rotate(${(spin * t).toFixed(0)}deg) scale(${sc.toFixed(2)})`, offset: t });
+      if (y > H + size || t > 9) break;
+      t += 0.1;
     }
-    layer.innerHTML = html;
-    document.body.appendChild(layer);
-    setTimeout(() => layer.remove(), 3400);
+    frames.forEach((f) => (f.offset /= t));
+    el.style.width = el.style.height = size + "px";
+    el.animate(frames, { duration: t * 1000, delay: delay * 1000, fill: "both", easing: "linear" });
+    return t + delay;
   }
-
-  function celebrate() {
-    const box = $("confetti");
-    const bits = T.confetti;
-    const count = window.innerWidth < 820 ? 22 : 40;
-    for (let n = 0; n < count; n++) {
-      const e = document.createElement("i");
-      e.innerHTML = HOUSE_ICONS.svg(bits[n % bits.length]);
-      e.style.left = Math.random() * 100 + "vw";
-      e.style.animationDuration = 2.2 + Math.random() * 2 + "s";
-      e.style.animationDelay = Math.random() * 0.8 + "s";
-      box.appendChild(e);
-      setTimeout(() => e.remove(), 5200);
+  function burst() {
+    const box = $("board").getBoundingClientRect();
+    const phone = innerWidth < 820;
+    const layer = document.createElement("div");
+    layer.className = "burst";
+    layer.setAttribute("aria-hidden", "true");
+    // the bits come out of the nine 3x3 blocks of the quilt
+    const origins = [];
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) origins.push([box.left + box.width * (c + 0.5) / 3, box.top + box.height * (r + 0.5) / 3]);
+    const stars = phone ? 40 : 64, n = stars + (phone ? 32 : 52);
+    let end = 0;
+    for (let k = 0; k < n; k++) {
+      const el = document.createElement("i");
+      const star = k < stars;
+      const [ox, oy] = origins[k % 9];
+      const jx = (Math.random() - 0.5) * box.width / 4, jy = (Math.random() - 0.5) * box.height / 4;
+      let size;
+      if (star) { el.innerHTML = starSvg(k); size = Math.min(48, (box.width / 9) * (0.55 + Math.random() * 0.45)); }
+      else { el.innerHTML = HOUSE_ICONS.svg(T.confetti[k % T.confetti.length]); size = phone ? 30 : 36; }
+      layer.appendChild(el);
+      end = Math.max(end, fly(el, ox + jx, oy + jy, size, Math.random() * 0.2));
     }
+    document.body.appendChild(layer);
+    setTimeout(() => layer.remove(), end * 1000 + 200);
   }
 
   // ---------- combination helper ----------
