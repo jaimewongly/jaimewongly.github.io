@@ -172,7 +172,7 @@ window.TRUF = (function () {
   const KINDS = ALL;
   // how far to lift each drawing so every chocolate's base rests at the same height (y 47),
   // just below the middle of its doily, with the frill showing in front
-  const SEAT = { caramel: -2, pbcup: -3, rose: -4, cherry: -4.5, coffee: -1, coconut: -4, pistachio: -3.5, hazelnut: -3.8, mint: -3.5, orange: -4, sakura: -3, chestnut: -3, bark: -2.5, truffle: -1.5 };
+  const SEAT = { caramel: -2, pbcup: -3, rose: -4, cherry: -4.5, coffee: -1, coconut: -4, pistachio: -3.5, hazelnut: -3.8, mint: -3.5, orange: -4, sakura: -3, chestnut: -0.6, bark: -2.5, truffle: -1.5 };
   const seat = (kind, body) => `<g transform="translate(0 ${SEAT[kind] || 0})">${body}</g>`;
   function svg(kind, o = {}) {
     const k = ++uid, s = o.size || 40;
