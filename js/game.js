@@ -60,7 +60,7 @@
       const d = D.deal(t.layout, t.seed);
       G = { ...t, start: d.kinds.slice(), kinds: d.kinds, alive: pos.map(() => true), hist: [], elapsed: 0, shuffles: MAX_SHUFFLES, won: false };
     }
-    sel = -1; hintPair = null; streak = 0; stopTimer();
+    sel = -1; hintPair = null; streak = 0; stopTimer(); endShow(); $("sky").textContent = ""; busy = false;
     S.game = G; save();
     $("win").hidden = true; $("stuck").hidden = true;
     renderAll(); layout(); updateUI();
@@ -293,7 +293,7 @@
 
   function restart() {
     G.kinds = G.start.slice(); G.alive = pos.map(() => true); G.hist = []; G.elapsed = 0; G.shuffles = MAX_SHUFFLES; G.won = false;
-    sel = -1; hintPair = null; streak = 0; stopTimer();
+    sel = -1; hintPair = null; streak = 0; stopTimer(); endShow(); $("sky").textContent = ""; busy = false;
     $("win").hidden = true; renderAll(); updateUI(); save();
     say("A fresh start. " + HINT0);
   }
@@ -305,6 +305,13 @@
   }
 
   // ---------- the win ----------
+  // the show's timers and its tap-to-skip, so a tap, a new garden or the card can stop it cleanly
+  let showT = [], skipOff = null;
+  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function endShow() {
+    showT.forEach(clearTimeout); showT = [];
+    if (skipOff) { skipOff(); skipOff = null; }
+  }
   function win() {
     G.won = true; stopTimer(); busy = true; sel = -1;
     const k = bestKey(), prev = S.best[k], secs = Math.floor(G.elapsed), isBest = !prev || secs < prev;
@@ -315,10 +322,10 @@
     say("<b>Every tile picked!</b> Look at your garden bloom!", "yay");
     hazel.classList.add("cheer"); pose("cheer", 2600, { happy: true });
     setTimeout(() => hazel.classList.remove("cheer"), 2300);
-    const n = bloomField(true);
-    SND.twinkle(n * 0.06 + 0.1);
-    setTimeout(flutter, 300);
-    setTimeout(() => {
+    const still = calm(), show = bloomField(true, !still);
+    SND.twinkle(show.waveEnd / 1000);
+    const card = () => {
+      endShow();
       busy = false;
       $("win-hazel").innerHTML = A.hazel("cheer", { happy: true });
       $("win-title").textContent = G.mode === "daily" ? "Today's garden bloomed!" : "The garden bloomed!";
@@ -328,45 +335,90 @@
       $("next-lbl").textContent = G.mode === "daily" ? "Play it again" : "Next garden";
       openModal("win", $("next-btn"));
       placeWinCard();
-    }, n * 60 + 1100);
+    };
+    if (still) return card(); // reduced motion: the bloomed garden stands still and the card comes at once
+    showT.push(setTimeout(card, show.peak));
+    // tap-to-skip: any tap or key during the show settles the garden and brings the card now
+    const skip = e => {
+      if (e.type === "keydown" && (e.key === "Shift" || e.key === "Control" || e.key === "Alt" || e.key === "Meta")) return;
+      e.preventDefault();
+      const eat = ev => { ev.stopPropagation(); ev.preventDefault(); };
+      if (e.type === "pointerdown") { addEventListener("click", eat, { capture: true, once: true }); setTimeout(() => removeEventListener("click", eat, true), 600); }
+      settle(); card();
+    };
+    showT.push(setTimeout(() => {
+      addEventListener("pointerdown", skip, true); addEventListener("keydown", skip, true);
+      skipOff = () => { removeEventListener("pointerdown", skip, true); removeEventListener("keydown", skip, true); };
+    }, 0));
   }
-  // the win (Jaime's pick, 2026-12-20): soil beds appear on the cleared board and flowers sprout in neat rows,
-  // bed by bed, one pair of kinds per bed. Nothing of it exists while you play: it's drawn into the fx layer at the win.
-  function bloomField(withSound) {
+  // skipping: every bed, stem and flower jumps to its bloomed look and the petals in the air go
+  function settle() {
+    $("fx").classList.add("settled");
+    $("sky").querySelectorAll(".swirl").forEach(el => el.remove());
+  }
+  // the win (Jaime's pick, 2026-12-21): soil beds rise on the cleared board, stems shoot up with a bud on each, then
+  // the buds pop open bigger one after another in a wave that sweeps across the beds; every flower flings its petals
+  // and a leaf or two, and they swirl up the screen. Nothing of it exists while you play: it's drawn into the fx layer at the win.
+  // move = false draws the bloomed garden still (a won garden reloaded, or reduced motion).
+  function bloomField(withSound, move) {
     const [bx, by, bw, bh] = bounds(), O = A.O;
     const rows = bh > 300 ? 3 : 2, rowH = bh / rows, cols = Math.max(4, Math.round((bw - 16) / 42));
-    const step = (bw - 16) / cols, stemH = Math.min(40, rowH - 42);
+    const step = (bw - 16) / cols, stemH = Math.min(40, rowH - 46);
     const r = D.rng(G.seed), flowers = A.SETS.garden.suits[0][1].slice(0, 9).map(f => [r(), f]).sort((p, q) => p[0] - q[0]).map(p => p[1]); // a different pair for every bed
-    let h = "", n = 0, last = 0;
+    const spots = [];
+    let h = "", waveEnd = 0;
     for (let k = 0; k < rows; k++) {
       const soil = by + rowH * (k + 1) - 20, pair = [flowers[2 * k], flowers[2 * k + 1]];
-      const bd = k * 380; // ms: each bed shows up as the one before it starts blooming
+      const bd = k * 150; // ms: the beds rise one after another
       h += `<g class="bed" style="animation-delay:${bd}ms"><rect x="${bx + 6}" y="${soil}" width="${bw - 12}" height="18" rx="9" fill="#b5794a" stroke="${O}" stroke-width="2.6"/>` +
         Array.from({ length: Math.floor((bw - 20) / 26) }, (_, q) => `<ellipse cx="${bx + 20 + q * 26}" cy="${soil + 10}" rx="2.4" ry="1.6" fill="#8a5a32"/>`).join("") +
         Array.from({ length: Math.floor((bw - 16) / 15) }, (_, q) => { const x = bx + 12 + q * 15; return `<path d="M${x - 4},${soil + 1} l1.6,-6 l2.4,4.4 l2.4,-7 l1.6,7" fill="#7cc46a" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>`; }).join("") + `</g>`;
       for (let c = 0; c < cols; c++) {
-        const x = bx + 8 + step * (c + 0.5), d = bd + 250 + c * 80, [, draw] = pair[c % 2];
+        const x = bx + 8 + step * (c + 0.5), d = bd + 200 + c * 30, [, draw] = pair[c % 2];
+        const w = 850 + c * 120 + k * 90; // the wave: it travels left to right, a step behind in each lower bed
         h += `<path class="stem" pathLength="1" style="animation-delay:${d}ms" d="M${x},${soil + 2} V${soil - stemH}" stroke="#6fb35a" stroke-width="2.6" stroke-linecap="round"/>`;
-        h += `<g transform="translate(${x - 1},${soil - stemH * 0.42})"><path class="bloom" style="animation-delay:${d + 200}ms" d="M0,0 q-7,-3 -9,-9 q7,0 9,7 Z" fill="#7cc46a" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/></g>`;
-        h += `<g transform="translate(${x - 16},${soil - stemH - 18}) scale(.8)"><g class="bloom" style="animation-delay:${d + 300}ms">${draw()}</g></g>`;
-        if (withSound) SND.bloom((d + 300) / 1000, n % 12);
-        n++; last = d + 300;
+        h += `<g transform="translate(${x - 1},${soil - stemH * 0.42})"><path class="bloom" style="animation-delay:${d + 150}ms" d="M0,0 q-7,-3 -9,-9 q7,0 9,7 Z" fill="#7cc46a" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/></g>`;
+        h += `<g transform="translate(${x - 16},${soil - stemH - 18}) scale(.8)"><g class="bloom" style="animation-delay:${d + 250}ms"><g class="wave" style="animation-delay:${w}ms">${draw()}</g></g></g>`;
+        if (withSound && move) SND.bloom(w / 1000 + 0.1, spots.length % 12);
+        spots.push({ x, y: soil - stemH - 4, t: w + 150, hues: hues(draw()) });
+        waveEnd = Math.max(waveEnd, w + 600);
       }
     }
     const g = document.createElementNS(NS, "g"); g.innerHTML = h; $("fx").appendChild(g);
-    return Math.ceil(last / 60); // the win card waits for the last flower
+    if (!move) g.classList.add("settled");
+    if (!move) return { waveEnd: 0, peak: 0 };
+    return { waveEnd, peak: swirl(spots) };
   }
-  function flutter() {
-    const sky = $("sky"), bf = A.KINDS.garden.find(k => k.name === "Butterfly").draw(), bee = A.KINDS.garden.find(k => k.name === "Bee").draw();
-    for (let n = 0; n < 9; n++) {
-      const el = document.createElement("div");
-      el.className = "flutter";
-      const s = 26 + Math.random() * 20;
-      el.style.cssText = `left:${10 + Math.random() * 80}%;top:${70 + Math.random() * 25}%;--s:${s}px;--dx:${(Math.random() * 160 - 80) | 0}px;--dy:${-(220 + Math.random() * 260) | 0}px;--r:${(Math.random() * 40 - 20) | 0}deg;--dur:${2.4 + Math.random() * 1.4}s;animation-delay:${n * 0.12}s`;
-      el.innerHTML = `<svg viewBox="0 0 40 40">${n % 3 === 2 ? bee : bf}</svg>`;
-      sky.appendChild(el);
-      setTimeout(() => el.remove(), 4400);
+  // a flower's own colours (its fills less the outline brown and the leaf greens), for its petals
+  const LEAFS = ["#7cc46a", "#9bd583", "#6fb35a"];
+  function hues(svg) {
+    const all = [...new Set((svg.match(/fill="#[0-9a-fA-F]{6}"/g) || []).map(s => s.slice(6, 13).toLowerCase()))];
+    const own = all.filter(c => c !== A.O && !LEAFS.includes(c) && c !== "#fffdf8" && c !== "#5a4636");
+    return own.length ? own : ["#ffc4d6"];
+  }
+  // petals and leaves swirl up the screen from each flower as the wave opens it; returns when the swirl peaks (ms)
+  function swirl(spots) {
+    const sky = $("sky"), m = board.getScreenCTM(); if (!m) return 2600;
+    const per = Math.max(1, Math.min(3, Math.round(54 / spots.length)));
+    const PETAL = '<path d="M10,1.5 C15.5,5 15.5,14 10,18.5 C4.5,14 4.5,5 10,1.5 Z" fill="F" stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round"/>';
+    const LEAF = '<path d="M10,1 C17,5 17,14 10,19 C3,14 3,5 10,1 Z" fill="F" stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round"/><path d="M10,4 V16" stroke="#7a4e32" stroke-width="1.2" fill="none" stroke-linecap="round"/>';
+    let peak = 0, n = 0;
+    for (const s of spots) {
+      const sx = m.a * s.x + m.c * s.y + m.e, sy = m.b * s.x + m.d * s.y + m.f;
+      for (let q = 0; q < per; q++, n++) {
+        const leaf = n % 4 === 3, el = document.createElement("div");
+        const size = (leaf ? 24 : 20) + Math.random() * 9, dur = 2.6 + Math.random() * 1.2, delay = s.t + Math.random() * 260;
+        const fill = leaf ? LEAFS[n % 2] : s.hues[(n + q) % s.hues.length];
+        el.className = "swirl";
+        el.style.cssText = `left:${sx - size / 2}px;top:${sy - size / 2}px;--s:${size.toFixed(1)}px;--dx:${(Math.random() * 120 - 60) | 0}px;--dy:${-(sy + 60) | 0}px;` +
+          `--dur:${dur.toFixed(2)}s;--a:${(18 + Math.random() * 26) | 0}px;--sw:${(0.55 + Math.random() * 0.35).toFixed(2)}s;--sp:${(0.8 + Math.random() * 0.9).toFixed(2)}s;animation-delay:${delay | 0}ms`;
+        el.innerHTML = `<i style="animation-delay:-${(Math.random() * 0.8).toFixed(2)}s"><svg viewBox="0 0 20 20" style="animation-direction:${n % 2 ? "reverse" : "normal"}">${(leaf ? LEAF : PETAL).replace("F", fill)}</svg></i>`;
+        sky.appendChild(el);
+        showT.push(setTimeout(() => el.remove(), delay + dur * 1000 + 50));
+        peak = Math.max(peak, delay);
+      }
     }
+    return peak + 700; // the card comes once the last flower's petals are well up in the air
   }
   function placeWinCard() {
     if ($("win").hidden) return;

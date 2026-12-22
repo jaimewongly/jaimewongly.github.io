@@ -82,6 +82,10 @@ button { font: inherit; color: inherit; }
 @keyframes bed { from { transform: scaleY(0); opacity: 0; } }
 .stem { fill: none; stroke-dasharray: 1; animation: stem .45s ease-out both; }
 @keyframes stem { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+/* then the wave: each bud pops open bigger in turn, sweeping across the beds, and stays big */
+.wave { transform-box: fill-box; transform-origin: 50% 100%; transform: scale(1.2); animation: wave .6s cubic-bezier(.3,1.3,.5,1) both; }
+@keyframes wave { 0% { transform: scale(.42); } 55% { transform: scale(1.6); } 100% { transform: scale(1.2); } }
+.settled .bed, .settled .stem, .settled .bloom, .settled .wave { animation: none; }
 /* tile overlays: */
 .drop { fill: #5a4636; opacity: .2; pointer-events: none; }
 .tile.ghost .drop { display: none; }
@@ -142,10 +146,13 @@ button { font: inherit; color: inherit; }
   background: var(--cream); border: 3px solid var(--o); border-radius: 14px; box-shadow: 0 4px 0 var(--shadow); padding: 10px 16px; font-weight: 500; text-align: center; }
 .toast[hidden] { display: none; }
 .sky { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 15; }
-.flutter { position: absolute; width: var(--s); animation: flutter-up var(--dur) cubic-bezier(.25,.6,.4,1) forwards; opacity: 0; }
-.flutter svg { display: block; width: 100%; height: auto; animation: rock .5s ease-in-out infinite alternate; }
-@keyframes flutter-up { 0% { opacity: 0; transform: translate(0, 0) scale(.5); } 10% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(1); } }
-@keyframes rock { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+/* the win's swirl: petals and leaves rise up the screen, swaying side to side and spinning as they go */
+.swirl { position: absolute; width: var(--s); opacity: 0; animation: swirl-up var(--dur) cubic-bezier(.3,.5,.5,1) forwards; }
+.swirl i { display: block; animation: sway var(--sw) ease-in-out infinite alternate; }
+.swirl svg { display: block; width: 100%; height: auto; animation: spin var(--sp) linear infinite; }
+@keyframes swirl-up { 0% { opacity: 0; transform: translate(0, 0) scale(.4); } 8% { opacity: 1; transform: translate(0, -10px) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.9); } }
+@keyframes sway { from { transform: translateX(calc(var(--a) * -1)); } to { transform: translateX(var(--a)); } }
+@keyframes spin { to { transform: rotate(360deg); } }
 
 /* ---------- modals ---------- */
 .modal { position: fixed; inset: 0; background: rgba(70, 60, 40, .28); display: grid; place-items: center; z-index: 20; padding: 14px; }
