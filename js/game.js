@@ -179,7 +179,7 @@
     seconds = prog ? prog.t || 0 : 0;
     hints = prog ? prog.h || 0 : 0;
     undo = []; redo = []; won = false;
-    stopShow();
+    stopShow(); stopWin();
     $("#play-name").textContent = P.endless ? `Endless ${P.difficulty}` : `${P.difficulty} ${P.num}`;
     $("#play-sub").innerHTML = `${P.w} × ${P.h}` + (P.endless ? ` · ${HOUSE_ICONS.svg("endless")} ${P.num}` : "");
     buildBoard();
@@ -463,6 +463,7 @@
   });
 
   function goHome() {
+    stopWin();
     saveProgress();
     $("#win").hidden = true;
     clearInterval(timerId);
@@ -667,6 +668,7 @@
   }
 
   function nextPuzzle() {
+    stopWin();
     $("#win").hidden = true;
     if (P.endless) { openEndless(P.difficulty, true); if (waitingFor) goHome(); }
     else if (P.id < PUZ.length - 1) openPuzzle(P.id + 1);
@@ -792,6 +794,9 @@
   })();
 
   const LAB_LEVEL = { sea: 1.161, dot: 1.047, clear: 0.7413, tap: 0.53 };
+  const WIN_GAIN = 0.7;
+  let winH = null;   // the playing win sound: a new puzzle or going home fades it out
+  function stopWin() { if (winH) { winH.stop(); winH = null; } }
   // the player's own sound switch and volume (Settings), on top of the house loudness standard
   const gainNow = () => VOLUME * (save.vol == null ? 1 : save.vol);
   function sound(kind) {
@@ -800,17 +805,6 @@
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
       if (!out) { out = actx.createGain(); out.gain.value = gainNow(); outChain(actx, out); }
       if (audioStale || actx.state !== "running") hintTap();
-      const now = actx.currentTime;
-      const note = (f, t, d, type, vol) => {
-        const o = actx.createOscillator(), g = actx.createGain();
-        o.type = type || "sine";
-        o.frequency.setValueAtTime(f, now + t);
-        g.gain.setValueAtTime(0.0001, now + t);
-        g.gain.exponentialRampToValueAtTime(vol || 0.12, now + t + 0.01);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + t + d);
-        o.connect(g).connect(out);
-        o.start(now + t); o.stop(now + t + d + 0.02);
-      };
       // sea: a round little "plip" of water; dot: a soft pat on warm sand (Jaime's Sound Lab picks:
       // Water Drop, Sand Pat). LAB_LEVEL matches each to the loudness of the beep it replaced
       // (loudest 100 ms, ear-weighted, measured through this game's output chain).
@@ -823,7 +817,9 @@
       else if (kind === EMPTY) LAB.play(actx, out, (v) => v.noise({ filter: "lowpass", f: 2400, to: 900, dur: 0.1, vol: 0.12, attack: 0.02 }), LAB_LEVEL.clear);
       // a button with no sound of its own: the house Soft Tick, a tiny wooden tick
       else if (kind === "tap") LAB.play(actx, out, (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: "triangle", lp: 3200, attack: 0.002 }), LAB_LEVEL.tap);
-      else if (kind === "win") [523, 659, 784, 1047, 784, 1047].forEach((f, n) => note(f, n * 0.11, 0.3, "triangle", 0.1));
+      // the win: "Ukulele Luau", Jaime's Sound Lab pick (js/winsound.js through js/winfx.js), into the same
+      // master volume; WIN_GAIN matches its peak to the old six-beep win
+      else if (kind === "win" && window.WinSound) { stopWin(); winH = WinSound.play(actx, out, WIN_GAIN); }
     } catch (e) { /* no audio, no problem */ }
   }
   // the house soft tap for buttons that make no sound of their own (house-kit.js)
