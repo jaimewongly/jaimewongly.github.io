@@ -73,11 +73,15 @@ window.ART = (() => {
 
   // ---------- Tumble the raccoon ----------
   // Now on the shared mascot body (js/mascots.js). Same call as before: tumble(mood, o), mood "idle" | "happy" |
-  // "worried". Happy is the ta-da pose. He holds a striped sock in his paw (o.basket is kept for old calls);
+  // "worried". Happy is the ta-da pose. He holds a Sky Hearts sock in his paw (o.basket is kept for old calls);
   // o.sockHat (the win) swaps that for one of the board's socks worn as a hat. Same 224 x 256 frame as before.
   function tumble(mood = "idle", o = {}) {
     const hat = o.sockHat ? `<g transform="translate(64 6) rotate(-12) scale(1.6)">${sock(20, 20, 40, { pair: PAIRS[7], mood: "happy" })}</g>` : "";
-    return MASCOTS.build(MASCOTS.A.tumble, mood === "happy" ? "tada" : "idle", {
+    // he holds one of the board's own socks, the Sky Hearts (Jaime, 2026-12-22: "makes more sense"), foot in, as before
+    // (its lines thickened to his outline weight, since the board's socks are drawn for a much smaller cell)
+    const held = `<g transform="translate(166,196) rotate(-14)">${sock(-7, -2, 46, { pair: PAIRS[1], flip: true })
+      .replace(/stroke-width="([\d.]+)"/g, (m, v) => `stroke-width="${(v * 1.45).toFixed(2)}"`)}</g>`;
+    return MASCOTS.build({ ...MASCOTS.A.tumble, item: held }, mood === "happy" ? "tada" : "idle", {
       mood: mood === "happy" || mood === "worried" ? mood : "idle", vb: "-12 -4 224 256",
       attrs: 'class="tumble"', noItem: !!o.sockHat, hatExtra: hat,
     });

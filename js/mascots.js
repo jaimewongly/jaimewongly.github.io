@@ -132,7 +132,7 @@
     const GREY = "#c9c3d3", DARK = "#7e7896", CREAM = "#fffaf0";
     const [eL, eR] = both("M42,86 C36,66 40,42 54,36 C66,32 80,44 90,58 Z");
     const tail = "M132,214 C158,226 194,214 198,182 C200,160 192,140 180,132 C172,148 170,166 162,180 C154,192 144,198 134,198 Z";
-    const tc = id("tt");
+    const tc = id("tt"), oc = id("ov");
     const stripes = `<g fill="${DARK}"><path d="M166,130 L204,146 L204,158 L162,144 Z"/><path d="M156,164 L204,170 L204,182 L152,178 Z"/><path d="M144,194 L204,194 L204,206 L142,208 Z"/></g>`;
     return {
       fur: GREY, ears: [eL, eR],
@@ -140,19 +140,20 @@
       tail: `<defs><clipPath id="${tc}"><path d="${tail}"/></clipPath></defs><path d="${tail}" fill="${GREY}" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/><g clip-path="url(#${tc})">${stripes}</g><path d="${tail}" fill="none" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/>`,
       paws: DARK, feet: DARK, belly: "#e6e1ec", brow: [22, 84],
       // denim overalls (Jaime, 2026-12-21): trousers down to the tops of his feet, a bib with a pocket and two buttons
-      body: `<path d="M40,198 H160 L150,222 C142,214 108,214 100,226 C92,214 58,214 50,222 Z" fill="#6f9fd8"/>` +
+      // clipped to the body alone, so the denim never runs onto his paws (Jaime, 2026-12-22)
+      body: `<clipPath id="${oc}"><path d="${BODY}"/></clipPath><g clip-path="url(#${oc})"><path d="M40,198 H160 L150,222 C142,214 108,214 100,226 C92,214 58,214 50,222 Z" fill="#6f9fd8"/>` +
         `<path d="M50,198 H150" stroke="${O}" stroke-width="3.4"/><path d="M58,205 H142" stroke="#f7d46a" stroke-width="1.8" stroke-dasharray="4 4"/>` +
         `<path d="M100,210 V226" stroke="${O}" stroke-width="3" stroke-linecap="round"/>` +
         `<path d="M76,199 V170 C76,166 78,164 82,164 H118 C122,164 124,166 124,170 V199" fill="#6f9fd8" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>` +
         `<path d="M81,196 V172 C81,170 82,169 84,169 H116 C118,169 119,170 119,172 V196" fill="none" stroke="#f7d46a" stroke-width="1.8" stroke-dasharray="4 4"/>` +
         `<rect x="90" y="176" width="20" height="15" rx="3" fill="#5b88c2" stroke="${O}" stroke-width="2.6"/>` +
-        `<circle cx="84" cy="171" r="3.6" fill="#f7d46a" stroke="${O}" stroke-width="2"/><circle cx="116" cy="171" r="3.6" fill="#f7d46a" stroke="${O}" stroke-width="2"/>`,
+        `<circle cx="84" cy="171" r="3.6" fill="#f7d46a" stroke="${O}" stroke-width="2"/><circle cx="116" cy="171" r="3.6" fill="#f7d46a" stroke="${O}" stroke-width="2"/></g>`,
       headPatch: `<path d="M20,104 C40,92 76,96 100,104 C124,96 160,92 180,104 C178,122 160,130 138,126 C124,124 112,118 100,122 C88,118 76,124 62,126 C40,130 22,122 20,104 Z" fill="${DARK}"/>` +
         `<path d="M66,86 C74,80 86,82 90,88 C82,90 72,90 66,86 Z M134,86 C126,80 114,82 110,88 C118,90 128,90 134,86 Z" fill="${CREAM}"/>` +
         `<ellipse cx="100" cy="134" rx="24" ry="18" fill="${CREAM}"/>`,
       face: (o) => (o.happy ? eyes(o) : `<ellipse cx="78" cy="111" rx="8" ry="13" fill="${CREAM}"/><ellipse cx="122" cy="111" rx="8" ry="13" fill="${CREAM}"/>` + eyes({ ...o, ey: 112 })) +
         cheeks(136, 46) + `<ellipse cx="100" cy="126" rx="6" ry="4.5" fill="${O}"/>` + wMouth(134, o.open),
-      // a striped sock held in his right paw
+      // a striped sock held in his right paw. Sock Drawer's art.js swaps in the game's own Sky Hearts sock (Jaime, 2026-12-22)
       item: `<g transform="translate(166,198) rotate(-14)"><path d="M-8,-20 L8,-20 L8,6 C8,14 2,18 -6,18 L-14,18 C-20,18 -22,10 -16,6 L-8,2 Z" fill="#8fc6f0" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/><path d="M-8,-12 H8 M-8,-4 H8" stroke="#fffaf0" stroke-width="3.4"/></g>`,
     };
   })();
