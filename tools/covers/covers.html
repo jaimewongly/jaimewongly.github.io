@@ -1,4 +1,16 @@
-<!DOCTYPE html><html><head><meta charset="utf-8">
+<!DOCTYPE html>
+<!--
+Illustrated arcade covers (480x480 tile; ?friends=0&sx=N at 800x480 for the friend-free portfolio card).
+Jaime's consistency rule (2026-12-21), for every cover:
+- Show the REAL game board (a tight capture: no game wallpaper at its edges), with the friend or the game's own hero as the charm.
+- The board tilts by a very small POSITIVE angle (+2deg, clockwise), always the same way.
+- The board sits on the RIGHT, the friend tucked at the lower LEFT (as Cookie Box, Choo-Choo, Little Lagoons, Carrot Patch).
+- Every board gets the dark #7a4e32 outline border (img.board).
+- Keep boards big and near the centre; don't shrink a board to show off a character.
+- Characters at their true size: line weights must match the house cast (about 4 to 5px outline at tile size).
+  Never enlarge a character so its lines go thick.
+-->
+<html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;width:100%;height:480px;overflow:hidden;font-family:Fredoka,sans-serif}
@@ -134,7 +146,7 @@ const band = (y, fill, extra = "") => svg(`<rect x="-400" y="${y}" width="1280" 
 if (C === "teacup-cryptics") {
   await load(CODE + "cryptic-crosswords/js/art.js");
   wall("#ffe3cc");
-  board("teacup-cryptics", 52, 22, 400, -3);
+  board("teacup-cryptics", 52, 22, 400, 2);
   band(424, "#ffd3dd", `<g stroke="#ffffff" stroke-width="5" opacity=".55">${Array.from({ length: 34 }, (_, i) => `<path d="M${-400 + i * 40} 424 V490"/>`).join("")}</g>`);
   // the matching teacups (from the game), and Rosie sitting nicely beside them
   const cups = FRIENDS ? [[236, 381, 64], [312, 381, 64]] : [[176, 381, 64], [252, 381, 64]];   // native size: the same scale as Rosie, so every line weight matches
@@ -174,33 +186,30 @@ if (C === "little-lagoons") {
 
 if (C === "fours-company") {
   wall("#e6d8f6");
-  board("fours-company", 20, 24, 440, -2);
-  if (FRIENDS) friend("yarn-paws", 18, 272, 160);
+  board("fours-company", 38, 104, 416, 2);
+  if (FRIENDS) friend("yarn-paws", 6, 300, 150);
 }
 
 if (C === "toy-box") {
   await load(CODE + "toy-box/js/art.js");
-  wall("#33503b", "rgba(255,214,140,.18)");
-  board("toy-box", 16, 12, 312, -2);
-  // two torches, and the fierce little mask itself, big, leaping out of the box's gap
-  const torch = (x, y) => `<g transform="translate(${x} ${y})"><rect x="-6" y="0" width="12" height="86" rx="4" fill="#9a6a3c" ${S}/><path d="M-13 0 H13 L9 -10 H-9 Z" fill="#6b4527" ${S}/>
-    <path d="M0 -58 C14 -40 18 -22 0 -12 C-18 -22 -14 -40 0 -58 Z" fill="#ff9a4a" ${S}/><path d="M0 -40 C7 -30 8 -20 0 -16 C-8 -20 -7 -30 0 -40 Z" fill="#ffe08a"/></g>`;
-  band(440, "#4a3424");
-  svg(torch(380, 352) + torch(446, 340));
-  art(ART.ornament(), Number(Q.get("mx") || 150), Number(Q.get("my") || 226), 236, 236, "transform:rotate(-8deg)");   // the tall title mask
+  wall("#f3e2c4");   // a light sand card, so the dark board and its outline read
+  board("toy-box", 126, 30, 320, 2);
+  band(440, "#e2c79a");
+  // the tall title mask at a size where its lines match the house cast (its 1.6 outline x 3 = about 5px)
+  art(ART.ornament(), 12, 318, 120, 120, "transform:rotate(-6deg)");
 }
 
 if (C === "masyu") {
   await load(CODE + "masyu/js/art.js");
   wall("#e6dcf5");
-  board("masyu", 140, 14, 322, 2);
+  board("masyu", 104, 26, 328, 2);
   art(`<svg viewBox="-34 -24 68 48">${ART.blimp(1)}</svg>`, -6, 278, 300, 212, "transform:rotate(-8deg)");
 }
 
 if (C === "chess-pals") {
   await load(CODE + "chess-pals/js/art.js");
   wall("#e8f3dc");
-  board("chess-pals", 150, 10, 318, 2);
+  board("chess-pals", 128, 26, 314, 2);
   band(430, "#d9b48c");
   art(Art.pal("lion", "idle"), 4, 196, 196, 284);   // just the lion (Jaime)
 }
@@ -209,7 +218,7 @@ if (C === "picross") {
   document.body.style.background = "#f2e4cf";
   document.body.style.backgroundImage = "linear-gradient(#dcc3a2 1.5px, transparent 1.5px), linear-gradient(90deg, #dcc3a2 1.5px, transparent 1.5px), linear-gradient(#e6d3b9 1px, transparent 1px), linear-gradient(90deg, #e6d3b9 1px, transparent 1px)";
   document.body.style.backgroundSize = "90px 90px, 90px 90px, 18px 18px, 18px 18px";
-  add(`<img class="board" src="boards/picross.png" style="left:136px;top:14px;width:330px;transform:rotate(2deg);background:#fffaf3;box-shadow:0 5px 0 #e3cdb4;border-width:2.5px">`);
+  add(`<img class="board" src="boards/picross.png" style="left:110px;top:22px;width:330px;transform:rotate(2deg);background:#fffaf3;box-shadow:0 5px 0 #e3cdb4;border-width:2.5px">`);
   // Ember the Fuzzball, flat pixel art with no outline (as in the game), big over the board's corner
   const rows = ["Y........Y", ".YR.RR.RY.", ".RRRRRRRR.", "RRWWRRWWRR", "RRWKRRWKRR", "RPRRRRRRPR", "RRMRRRRMRR", "RRRMMMMRRR", ".RRRRRRRR.", ".RR....RR."];
   const pal = { Y: "#ffd166", R: "#e63946", W: "#ffffff", K: "#2b2d42", P: "#ff8fab", M: "#7a1020" };
@@ -217,6 +226,41 @@ if (C === "picross") {
   let g = `<ellipse cx="${ex + 5 * px}" cy="${ey + 10 * px + 8}" rx="${4.2 * px}" ry="${0.55 * px}" fill="#dcc3a2"/>`;
   rows.forEach((row, r) => [...row].forEach((ch, c) => { if (pal[ch]) g += `<rect x="${ex + c * px}" y="${ey + r * px}" width="${px + 0.5}" height="${px + 0.5}" fill="${pal[ch]}"/>`; }));
   svg(`<g shape-rendering="crispEdges">${g}</g>`);
+}
+if (C === "balance") {
+  // Wobble Rock: drawn with the game's own art (sea, island, stone heads, blocks), a stacked tower of mixed pieces
+  await load(CODE + "balance/js/levels.js"); await load(CODE + "balance/js/art.js");
+  const W = document.documentElement.clientWidth, H = 480, k = Number(Q.get("k") || 0.7);
+  add(`<canvas id="wr" width="${W * 2}" height="${H * 2}" style="position:fixed;left:0;top:0;width:${W}px;height:${H}px"></canvas>`);
+  const cv = document.getElementById("wr"), ctx = cv.getContext("2d"), WATER = LEVELS.WATER || 660;
+  ctx.scale(2, 2);
+  // flat sky bands (the game's Sunny lagoon look)
+  const bands = ["#e1f1f6", "#e3f3f1", "#ebf4e6", "#f4f1db", "#faebcf", "#fde4c1"];
+  bands.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(0, i * (H * 0.62 / bands.length), W, H * 0.62 / bands.length + 1); });
+  const cx = 300, wx0 = cx - W / 2 / k, wx1 = cx + W / 2 / k, ty = Number(Q.get("ty") || 150);
+  ctx.save(); ctx.scale(k, k); ctx.translate(-wx0, -ty);
+  ART.drawScene(ctx, wx0, wx1, 900, WATER, 0, false);
+  ART.drawStone(ctx, { x: 300, y: 630, w: 260, h: 140 }, 3, "happy", WATER, 0);
+  let top = 560;
+  [["plank", 0], ["rect", -10], ["totem", 8], ["square", -4], ["half", 2]].forEach(([kind, dx], i) => {
+    const e = ART.extent(kind, 0), y = top - e.maxY;
+    ART.drawBlock(ctx, kind, 300 + dx, y, 0, ART.blockLook({ k: kind }, i), 1, 3);
+    top = y + e.minY;
+  });
+  try { ART.drawScene(ctx, wx0, wx1, 900, WATER, 0, true); } catch (err) { document.title = "front: " + err.message; }
+  ctx.restore();
+  // the smiling sun, top right
+  svg(`<g transform="translate(404 66)">${Array.from({ length: 8 }, (_, i) => `<rect x="-5" y="-46" width="10" height="16" rx="5" fill="#ffd36a" transform="rotate(${i * 45})"/>`).join("")}
+    <circle r="27" fill="#ffe08a" ${S}/><circle cx="-9" cy="-3" r="2.6" fill="${O}"/><circle cx="9" cy="-3" r="2.6" fill="${O}"/><path d="M-7 7 q7 6 14 0" fill="none" ${S}/>
+    <ellipse cx="-16" cy="6" rx="4.5" ry="3" fill="#ffc6a0"/><ellipse cx="16" cy="6" rx="4.5" ry="3" fill="#ffc6a0"/></g>`);
+}
+
+if (C === "sunny-stacks") {
+  await load(CODE + "word-grid/js/sunny.js");
+  wall("#cfe9c6");
+  board("sunny-stacks", 120, 18, 340, 2);
+  band(446, "#b6dca4");
+  if (FRIENDS) art(SUNNY.sunny("read"), 0, 278, 180, 180);
 }
 document.title = "ready";
 })();
