@@ -31,9 +31,12 @@ window.ARCADE_KIND = {
   "circuit-trace": "Numberlink", "hamster-tubes": "Net puzzle", "cake-stacks": "Skyscrapers", "masyu": "Masyu",
   "slitherlink": "Slitherlink", "crossroads": "Traffic rush", "galaxies": "Galaxies", "balance": "Physics stacking",
   "toy-box": "Sliding block", "dress-up": "Dress-up",
+  "plain-crossword": "Crossword", "balloon-heights": "Futoshiki",
 };
 
 window.ARCADE_ORDER = [
+  "balloon-heights",
+  "plain-crossword",
   "hamster-tubes",
   "cookie-box",
   "yarn-paws",
@@ -432,6 +435,21 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("circuit-trace.v1"), n = d && d.levels ? s.vals(d.levels).filter(Boolean).length : 0; return { stats: [n && `${n} level${n === 1 ? "" : "s"} done`] }; } },
   { id: "hamster-tubes", name: "Hamster Tubes", url: "/hamster-tubes/", img: "img/hamster-tubes.jpg", blurb: "Turn the play tubes until every hamster house joins the snack bowl.", color: "#f3dca6", tags: ["puzzle", "cozy"],
     read: (s) => { const d = s.json("hamstertubes:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0; return { stats: [n && `${n} puzzle${n === 1 ? "" : "s"} solved`] }; } },
+
+  // ---------- launched by the hub (2026-12-22) ----------
+  { id: "plain-crossword", name: "Comfy Clues", url: "/plain-crossword/", img: "img/plain-crossword.jpg", blurb: "Cosy crosswords with everyday words. No trivia, ever.", color: "#f6e6d0", tags: ["puzzle", "cozy"],
+    read(s) {
+      const all = s.vals(s.json("plain-crossword-progress-v1"));
+      const done = all.filter((p) => p && p.done).length;
+      const going = all.some((p) => p && !p.done && p.L && Object.keys(p.L).length);
+      return { stats: [done && `${done} solved`], cont: going };
+    } },
+  { id: "balloon-heights", name: "Lofty", url: "/balloon-heights/", img: "img/balloon-heights.jpg", blurb: "Fly every balloon at its own height, so each wind gust blows toward the higher one.", color: "#dcf1e4", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("balloonheights:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0;
+      const going = !!(d && d.games && s.vals(d.games).some((g) => g && !g.done && g.grid && g.puz && g.grid.some((v, i) => v && !g.puz.givens[i])));
+      return { stats: [n && `${n} flown`], cont: going };
+    } },
 
   // ---------- graduated from Coming soon (Jaime, 2026-12-21): one line each; tile pictures from tools/cards ----------
   // tabled by Jaime (2026-12-21); tile picture kept in img/bath-time.jpg. Uncomment to bring it back.

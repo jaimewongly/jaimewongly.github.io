@@ -246,6 +246,29 @@ if (B6[C]) {
   if (FRIENDS) PEEK[C] ? friend(C, fx, fy, fw) : add(`<img class="fr" src="boards/fr-${C}.png" style="left:${fx}px;top:${fy}px;width:${fw}px">`);
 }
 
+// Comfy Clues (plain-crossword): a nearly finished 9x9, Luigi on the shelf (hub launch, 2026-12-22)
+if (C === "plain-crossword") {
+  wall("#f6e6d0");
+  shelf();
+  board(C, 136, 24, 322, 2);
+  if (FRIENDS) add(`<img class="fr" src="boards/picross-cat.png" style="left:6px;top:${Q.get("fy") || 300}px;width:150px">`);
+}
+
+// Lofty (balloon-heights): a 6x6 sky with three balloons to go; Luigi waves from his own balloon (the game's host art)
+if (C === "balloon-heights") {
+  await load(CODE + "balloon-heights/js/art.js");
+  wall("#dcf1e4");
+  shelf();
+  board(C, +(Q.get("bx") || 168), 24, +(Q.get("bw") || 290), 2);
+  if (FRIENDS) {
+    const K = +(Q.get("k") || 2.05);
+    // the game's host, with lines thinned so they come out at the house weight once scaled up
+    let h = ART.host().replace(/stroke-width="([\d.]+)"/g, (m, v) => `stroke-width="${(v * 2.2 / K).toFixed(2)}"`)
+      .replace('href="img/luigi.png"', 'href="boards/picross-cat.png"').replace(/class="host-svg"/, `width="${100 * K}" height="${146 * K}"`);
+    add(`<div class="art" style="left:${Q.get("fx") || -4}px;top:${Q.get("fy") || 168}px;transform:rotate(-4deg)">${h}</div>`);
+  }
+}
+
 if (C === "fours-company") {
   wall("#e6d8f6");
   shelf();
