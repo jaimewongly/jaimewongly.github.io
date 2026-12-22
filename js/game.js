@@ -179,6 +179,7 @@
     seconds = prog ? prog.t || 0 : 0;
     hints = prog ? prog.h || 0 : 0;
     undo = []; redo = []; won = false;
+    stopShow();
     $("#play-name").textContent = P.endless ? `Endless ${P.difficulty}` : `${P.difficulty} ${P.num}`;
     $("#play-sub").innerHTML = `${P.w} × ${P.h}` + (P.endless ? ` · ${HOUSE_ICONS.svg("endless")} ${P.num}` : "");
     buildBoard();
@@ -501,7 +502,9 @@
     delete save.prog[sid(P)];
     persist();
     sound("win");
-    reveal();
+    // reduced motion: the board is already in its still, decorated state, so the card comes at once and no bubbles
+    const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    reveal(calm);
     const st = $("#status");
     st.className = "status good";
     st.innerHTML = `Solved in ${fmtTime(seconds)}! <button class="pill" id="st-next" style="font-size:15px;padding:6px 16px;margin-left:6px">Next</button>`;
@@ -515,18 +518,53 @@
     $("#win-text").textContent = `${lines[P.id % lines.length]} Solved in ${fmtTime(seconds)}${hints ? ` with ${hints} hint${hints > 1 ? "s" : ""}` : ""}.` +
       (P.endless ? ` Endless ${P.difficulty} lagoon ${P.num}${firstBest ? ", your best yet!" : "."}` : "");
     $("#win-next").textContent = P.endless ? "Next lagoon" : P.id < PUZ.length - 1 ? "Next puzzle" : "All puzzles";
-    // reduced motion: the board is already in its still, decorated state, so the card comes at once and no bubbles
-    const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setTimeout(() => { if (won) { $("#win").hidden = false; winOverBoard(); } }, calm ? 0 : 1700);
-    if (!calm) bubbles();
+    if (calm) { showCard(); return; }
+    // the show: rings roll out from every island, the decorations pop up one by one, bubbles rise;
+    // the card waits for the peak. A tap or key during the show skips straight to the card.
+    bubbles();
+    startShow();
+    showT.push(setTimeout(showCard, 2500));
+  }
+  function showCard() {
+    stopShow();
+    if (!won) return;
+    $("#win").hidden = false; winOverBoard();
+  }
+  let showT = [], showOn = false, ateTap = false;
+  function startShow() {
+    showOn = true; ateTap = false;
+    ["pointerdown", "keydown", "click"].forEach((t) => document.addEventListener(t, skipShow, true));
+  }
+  function stopShow() {
+    showT.forEach(clearTimeout); showT = [];
+    if (!showOn) return;
+    showOn = false;
+    ["pointerdown", "keydown"].forEach((t) => document.removeEventListener(t, skipShow, true));
+    // the click that follows a skipping tap is still on its way: the listener for it goes once it has been eaten
+    if (!ateTap) document.removeEventListener("click", skipShow, true);
+  }
+  function skipShow(e) {
+    if (e.type === "click") {
+      if (ateTap) { e.preventDefault(); e.stopPropagation(); ateTap = false; }
+      if (!showOn) document.removeEventListener("click", skipShow, true);
+      return;
+    }
+    if (!showOn) return;
+    e.preventDefault(); e.stopPropagation();
+    ateTap = e.type === "pointerdown";
+    board.classList.add("settled");
+    board.querySelectorAll(".ripples").forEach((r) => r.remove());
+    document.querySelectorAll(".bubble").forEach((b) => b.remove());
+    showCard();
   }
   function refreshButtons() {
     ["#undo-btn", "#redo-btn", "#hint-btn", "#reset-btn", "#check-btn"].forEach((s) => { $(s).disabled = true; });
   }
 
-  function reveal() {
+  function reveal(calm) {
     const R = rand(P.id + 1);
     board.classList.add("won");
+    board.classList.remove("settled");
     board.style.gap = "0px";
     const size = parseFloat(board.style.getPropertyValue("--cell"));
     // let the board grow a little so it keeps the same outer size without gaps
@@ -553,6 +591,7 @@
     // decorate every island
     const seen = new Uint8Array(grid.length);
     const flowers = ["#ff8fab", "#b48cf2", "#ffffff", "#ff7a6b"];
+    const decos = [], isles = [];
     P.sol.forEach((v, i) => {
       if (v === SEA || seen[i]) return;
       const comp = [], stack = [i];
@@ -570,35 +609,58 @@
         const x = R();
         picks.push(x < 0.3 ? ART.flower(flowers[Math.floor(R() * flowers.length)]) : x < 0.5 ? ART.shell : x < 0.65 ? ART.star : x < 0.75 ? ART.palm : "");
       }
-      spots.sort(() => R() - 0.5).forEach((j, n) => addDeco(j, picks[n], n));
-      if (!spots.length) addDeco(comp[0], ART.flower(flowers[Math.floor(R() * flowers.length)]), 0);
+      spots.sort(() => R() - 0.5).forEach((j, n) => decos.push([j, picks[n]]));
+      if (!spots.length) decos.push([comp[0], ART.flower(flowers[Math.floor(R() * flowers.length)])]);
+      isles.push(comp);
     });
     // a turtle or two out for a swim
     const seas = [];
     P.sol.forEach((v, i) => { if (v === SEA) seas.push(i); });
     const turtles = Math.min(seas.length, 1 + Math.floor(P.w / 5));
-    for (let t = 0; t < turtles; t++) addDeco(seas[Math.floor(R() * seas.length)], ART.turtle, t + 3);
-    cells.forEach((d) => { const ring = document.createElement("div"); ring.className = "wave-ring"; d.appendChild(ring); });
+    for (let t = 0; t < turtles; t++) decos.push([seas[Math.floor(R() * seas.length)], ART.turtle]);
+    // the flowers, shells and friends pop up in turn, island by island, all done by about 2.1 s
+    const real = decos.filter(([j, svg]) => svg);
+    const step = Math.min(0.12, 1.45 / Math.max(1, real.length));
+    real.forEach(([j, svg], k) => addDeco(j, svg, 0.6 + k * step));
+    if (!calm) ripples(isles);
   }
-  function addDeco(i, svg, n) {
+  function addDeco(i, svg, delay) {
     if (!svg || cells[i].querySelector(".deco")) return;
     const d = document.createElement("div");
     d.className = "deco";
-    d.style.animationDelay = `${0.6 + n * 0.12}s`;
+    d.style.animationDelay = `${delay.toFixed(2)}s`;
     d.innerHTML = svg;
     cells[i].appendChild(d);
   }
+  // rings of water spread out from every island across the sea (they pass under the islands)
+  function ripples(isles) {
+    const lay = document.createElement("div");
+    lay.className = "ripples";
+    isles.forEach((comp) => {
+      let r0 = 1e9, r1 = -1, c0 = 1e9, c1 = -1;
+      comp.forEach((j) => { const r = Math.floor(j / P.w), c = j % P.w; r0 = Math.min(r0, r); r1 = Math.max(r1, r); c0 = Math.min(c0, c); c1 = Math.max(c1, c); });
+      const a = c1 - c0 + 1.2, b = r1 - r0 + 1.2, t0 = 0.3 + 0.05 * (r0 + c0);
+      for (let k = 0; k < 3; k++) {
+        const g = document.createElement("i");
+        g.style.cssText = `--x:${(c0 + c1 + 1) / 2};--y:${(r0 + r1 + 1) / 2};--a:${a.toFixed(2)};--b:${b.toFixed(2)};animation-delay:${(t0 + k * 0.45).toFixed(2)}s`;
+        lay.appendChild(g);
+      }
+    });
+    board.appendChild(lay);
+    showT.push(setTimeout(() => lay.remove(), 3600));
+  }
 
   function bubbles() {
-    for (let k = 0; k < 22; k++) {
+    const n = innerWidth < 600 ? 70 : 100;
+    for (let k = 0; k < n; k++) {
       const b = document.createElement("div");
       b.className = "bubble";
-      const s = 10 + Math.random() * 26;
+      const s = 8 + Math.random() * 30;
       b.style.width = b.style.height = s + "px";
       b.style.left = Math.random() * 100 + "vw";
       b.style.setProperty("--dx", (Math.random() * 80 - 40) + "px");
-      b.style.animationDuration = 2.5 + Math.random() * 2.5 + "s";
-      b.style.animationDelay = Math.random() * 1.2 + "s";
+      b.style.animationDuration = 2.2 + Math.random() * 2.6 + "s";
+      b.style.animationDelay = Math.random() * 1.8 + "s";
       document.body.appendChild(b);
       setTimeout(() => b.remove(), 6500);
     }
