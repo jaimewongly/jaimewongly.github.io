@@ -423,7 +423,7 @@
         if (ok === false || ok) peekAgain = now + 1200;   // it would move: let play go on, and look again a little later
       } else if (now >= peekAgain && nearlyStill() && standing()) startPeek();
       if (holdSince) {
-        const el = now - holdSince, off = () => { holdSince = 0; stillSince = 0; looseSince = 0; setHint("Letting it settle…"); trayNote("All placed. Letting it settle…"); };
+        const el = now - holdSince, off = () => { holdSince = 0; stillSince = 0; looseSince = 0; };   // (the indicator stays as it is: no flicker)
         if (!standing() || blocks.some(b => b.state === "world" && b.body.speed > 2)) return off();
         blocks.forEach((b, i) => {
           if (b.state !== "world") return;
@@ -442,7 +442,6 @@
       if (winWhy) {
         holdSince = now;
         holdA = blocks.map(() => ({ x: 0, y: 0, a: 0, n: 0 })); holdB = blocks.map(() => ({ x: 0, y: 0, a: 0, n: 0 }));
-        setHint("Holding…"); trayNote("Holding still…");
       }
     }
   }
@@ -540,14 +539,14 @@
     ART.drawScene(ctx, x0, x1, H, WATER, t, true);
     level.platform.forEach(p => ART.drawFoam(ctx, p, WATER, t));
     // ripples where a block splashed, little puffs where one vanished
-    // the hold: a small ring in the water below the heads fills up, with a soft pulse
-    if (holdSince && phase === "play" && level.platform.length) {
-      const p = level.platform[0], k = Math.min(1, (now - holdSince) / HOLD_MS);
-      const rx = p.x, ry = WATER + 42, r = 22 + (reduced() ? 0 : Math.sin(now / 140) * 1.5);
+    // settling: one steady little ring in the water below the heads, turning evenly from the moment the last
+    // block is down until the win or a splash (it never resets or blinks while the tower decides)
+    if (countStart && phase === "play" && level.platform.length) {
+      const p = level.platform[0], rx = p.x, ry = WATER + 42, r = 22, a = reduced() ? 0 : (now - countStart) / 260;
       ctx.fillStyle = "#fffaf3"; ctx.strokeStyle = ART.O; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(rx, ry, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.strokeStyle = "#7bbf8a"; ctx.lineWidth = 7; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.arc(rx, ry, r - 8, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); ctx.stroke(); ctx.lineCap = "butt";
+      ctx.beginPath(); ctx.arc(rx, ry, r - 8, a - Math.PI / 2, a + Math.PI * 0.6); ctx.stroke(); ctx.lineCap = "butt";
     }
     ripples = ripples.filter(rp => now - rp.t < 900);
     for (const rp of ripples) { const k = Math.max(0, (now - rp.t) / 900); ctx.strokeStyle = ART.O; ctx.globalAlpha = 1 - k; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(rp.x, WATER + 4, 20 + k * 60, 5 + k * 8, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; }
