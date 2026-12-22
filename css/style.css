@@ -1,3 +1,6 @@
+/* iPhone: quick taps stay taps, never a double-tap zoom (pinch zoom still works). Rules further down that set
+   their own touch-action (boards, drag areas) still win. */
+html, body, button, a, input, select, textarea, label { touch-action: manipulation; }
 /* Tile Garden. Flat retro chibi: flat fills, one warm-brown outline, no gradients on the art. */
 :root {
   --o: #7a4e32; --ink: #5a4636; --soft: #8a7463; --title: #4f9a5b; --accent: #9bd583; --accentd: #7cc46a;
