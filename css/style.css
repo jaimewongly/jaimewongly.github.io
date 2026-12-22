@@ -175,6 +175,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .combos { display: flex; flex-wrap: wrap; gap: 5px; }
 .combo { background: var(--accent-soft); border-radius: 8px; padding: 2px 8px; font-weight: 600; letter-spacing: 0.5px; font-variant-numeric: tabular-nums; }
 .combo.no { background: #efe8e1; color: #b8a597; text-decoration: line-through; }
+.combo .got { font-style: normal; display: inline-block; min-width: 1.35em; padding: 0 0.2em; border-radius: 999px; background: var(--accent); color: #fff; text-align: center; }
 .combo.more { background: none; color: var(--ink-soft); font-weight: 400; letter-spacing: 0; }
 .must { margin-top: 6px; font-size: 0.85rem; color: var(--ink-soft); }
 .must.warn { color: var(--bad); }

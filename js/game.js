@@ -436,7 +436,9 @@
     const sorted = live.concat(all.filter((cb) => !ok(cb)));
     const join = run.cells.length > 4 ? "" : " + ";
     const max = run.cells.length > 5 ? 10 : 14;
-    let chips = sorted.slice(0, max).map((cb) => `<span class="combo${ok(cb) ? "" : " no"}">${K.digitsOf(cb).join(join)}</span>`).join("");
+    // in a set that still fits, the numbers already in the run are marked as placed
+    const digitsHtml = (cb) => K.digitsOf(cb).map((d) => ok(cb) && pm & (1 << d) ? `<i class="got" title="already placed">${d}</i>` : d).join(join);
+    let chips = sorted.slice(0, max).map((cb) => `<span class="combo${ok(cb) ? "" : " no"}">${digitsHtml(cb)}</span>`).join("");
     if (sorted.length > max) chips += `<span class="combo more">+${sorted.length - max} more</span>`;
     let must = "";
     if (live.length > 1) {
