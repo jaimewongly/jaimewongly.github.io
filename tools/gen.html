@@ -288,7 +288,18 @@ async function run() {
     const CK = window.ART, ITEM = {};
     for (const sh of ["flower", "heart", "scallop", "teddy"]) for (const f of ["chocDip", "sprinkle", "chocStripe", "pinkLace"])
       ITEM[sh + "-" + f] = CK.cookie({ s: sh, f }).replace(/<svg [^>]*?(viewBox="[^"]*")[^>]*>/, (m, vb) => `<svg x="133" y="166" width="66" height="66" ${vb} overflow="visible">`);
-    OUT.friends.skunky = { svg: grow(v).replace('<defs><clipPath id="hzo', '@OUTFIT@@NECK@<defs><clipPath id="hzo'), frags: { ITEM, HAT: SKHAT } };
+    // (2026-12-23) every cookie in the bakery, to hold: Skunky's cookie, at the same size and place in anyone's paw
+    // Her cookie sat at 133,166 (66 across) in her paw's layer (moved 12 right and scaled .88), in a drawing grown 1.16x about
+    // (100,244): in the closet that's 34.39 left of and 41.9 above her paw (182,206), 67.37 across. Held cookies are
+    // drawn for house-size friends (the closet scales them 1.0208x for Skunky and Hazel, whose paws are that bit bigger),
+    // with the paw at 168,200 as window.HELD has it.
+    const ENG = ["scallop", "heart", "teddy", "flower"], FIN = ["sprinkle", "chocDip", "chocStripe", "pinkLace"];
+    const SPECIAL = { jamSwirl: "scallop", cocoaTeddy: "teddy", chocChip: "round", pbCross: "round", pinwheel: "round", macadamia: "round" };
+    const inPaw = (svg) => svg.replace(/<svg [^>]*?(viewBox="[^"]*")[^>]*>/, (m, vb) => `<svg x="${(168 - 33.69).toFixed(2)}" y="${(200 - 41.05).toFixed(2)}" width="66" height="66" ${vb} overflow="visible">`);
+    window.__COOKIES = {};
+    for (const sh of ENG) for (const fi of FIN) __COOKIES[`cookie-${sh}-${fi}`] = inPaw(CK.cookie({ s: sh, f: fi }));
+    for (const [k, sh] of Object.entries(SPECIAL)) { const c = CK.cookie({ s: sh, f: k }); need(c && c.includes("<svg"), "cookie " + k); __COOKIES["cookie-" + k] = inPaw(c); }
+    OUT.friends.skunky = { svg: grow(v).replace('<defs><clipPath id="hzo', '@OUTFIT@@NECK@<defs><clipPath id="hzo'), frags: { HAT: SKHAT } };   // her cookie is one of the held cookies now (window.HELD)
   }
 }
 // ---------------- Luigi, Cheese and Rosie (batch 9) ----------------
@@ -454,7 +465,7 @@ async function heads() {
   for (const [id, f] of Object.entries(OUT.friends)) {
     const ears = [], heads = [];
     for (const g of f.svg.match(/<g stroke="#7a4e32" stroke-width="10"[^>]*>[\s\S]*?<\/g>/g) || [])
-      for (const m of g.matchAll(/<path d="([^"]+)" transform="translate\(0,-6\)"\/>/g)) (/^M100,5\d/.test(m[1]) ? heads : ears).push(m[1]);
+      for (const m of g.matchAll(/<path d="([^"]+)" transform="translate\(0,-6\)[^"]*"\/>/g)) (/^M100,5\d/.test(m[1]) ? heads : ears).push(m[1]);
     f.ears = ears.join(" "); f.headD = heads[0] || "";
   }
 
@@ -490,6 +501,8 @@ async function held() {
     yarn: at(`<g transform="translate(172,194) scale(1.3)"><path d="M-6,13 C-14,24 -4,30 -12,38" fill="none" stroke="#ff9f8a" stroke-width="3" stroke-linecap="round"/><circle r="15" fill="#ff9f8a" stroke="${O}" stroke-width="3.6"/>` +
       `<path d="M-12,-6 C-4,-2 4,8 6,14 M-6,-13 C2,-6 10,2 13,7 M-14,4 C-8,2 -2,6 2,13 M3,-14 C7,-8 13,-5 14,-2" fill="none" stroke="#e8806c" stroke-width="2.2" stroke-linecap="round"/></g>`),
   };
+  Object.assign(OUT.held, Object.fromEntries(Object.entries(window.__COOKIES || {}).map(([k, v]) => [k, at(v)])));
+  need(Object.keys(window.__COOKIES || {}).length === 22, "cookies to hold");
 }
 // ---------------- one house bear nose (Jaime, 2026-12-22): Snowball's soft triangle on every bear ----------------
 // Placed by the mouth: with the mouth's centre at (100, m), the nose is
@@ -515,8 +528,14 @@ function bearNoses() {
 // with it; the body stays house size.
 const HEAD_WIDTH = { capy: 0.92, baba: 0.92 };
 function headWidths() {
+  // Cheese is drawn on Capy's house shape, so her narrower head (now in Capy's own game) would come along: his stays
+  const NARROW = " translate(100,0) scale(0.92,1) translate(-100,0)";
+  OUT.friends.cheese.svg = OUT.friends.cheese.svg.split(NARROW).join("");
   for (const [id, k] of Object.entries(HEAD_WIDTH)) {
-    const F = OUT.friends[id], n = (F.svg.match(/ transform="translate\(0,-6\)"/g) || []).length;
+    const F = OUT.friends[id];
+    // their own games draw the narrower head too now (Capy's and Baba's, 2026-12-22): then there's nothing to do
+    if (F.svg.includes(`scale(${k},1)`)) continue;
+    const n = (F.svg.match(/ transform="translate\(0,-6\)"/g) || []).length;
     need(n > 5, id + " head parts");
     F.svg = F.svg.split(' transform="translate(0,-6)"').join(` transform="translate(0,-6) translate(100,0) scale(${k},1) translate(-100,0)"`);
   }

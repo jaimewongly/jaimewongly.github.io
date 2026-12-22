@@ -72,13 +72,9 @@
       { id: "head", label: "Head", marker: "HAT", crop: "34 -30 160 160", options: [
         { id: "chef", label: "Chef's hat", f: "chef" }, { id: "flower", label: "Flower", f: "flower", c: { skf: "#ff9ab5" } }, { id: "none", label: "No hat", f: "none" },
       ] },
-      { id: "shape", label: "Cookie shape", marker: "ITEM", crop: "128 160 80 80", options: [
-        { id: "flower", label: "Flower" }, { id: "heart", label: "Heart" }, { id: "scallop", label: "Scallop" }, { id: "teddy", label: "Teddy" }, { id: "none", label: "No cookie" },
-      ] },
-      { id: "finish", label: "Cookie finish", marker: "ITEM", crop: "128 160 80 80", options: [
-        { id: "chocDip", label: "Chocolate dip" }, { id: "sprinkle", label: "Sprinkles" }, { id: "chocStripe", label: "Choc stripe" }, { id: "pinkLace", label: "Pink lace" },
-      ] },
-    ], frag: (sel) => ({ ITEM: (sel.shape || "flower") + "-" + (sel.finish || "chocDip") }) },
+      // (Jaime, 2026-12-23) one tile per cookie, every cookie in her bakery; at home she holds a chocolate-dipped flower
+      { id: "hand", label: "In paw", marker: "ITEM", options: "COOKIES" },
+    ] },
     { id: "leelee", name: "Leelee", game: "Dim Sums", pieces: [
       { id: "bow", label: "Bow", crop: "60 140 80 70", options: [
         { id: "mustard", label: "Mustard", c: { bow: "#f5bf4f" } }, { id: "mint", label: "Mint", c: { bow: "#8fd3bd" } },
@@ -486,6 +482,21 @@
   // One thing in the paw at a time, so the four sit in the same In paw tab as a friend's own item (Tumble's sock,
   // Leelee's dim sum, Skunky's cookie, Lion's chess piece...). window.HELD draws each with the paw at 0,0; PAW is where
   // that paw is on each friend (the house kit's right paw by default).
+  // Cookie Box's cookies (its own art, drawn into window.HELD by tools/gen.html), one tile each (Jaime, 2026-12-23).
+  // Skunky has the whole bakery; everyone else a sampler: each iced shape once, each icing once, and the specials.
+  const CK_SHAPES = ["scallop", "heart", "teddy", "flower"], CK_FIN = { sprinkle: "Sprinkly iced", chocDip: "Chocolate-dipped", chocStripe: "Stripy iced", pinkLace: "Pink iced" };
+  const CK_SPECIAL = [["jamSwirl", "Jam swirl"], ["cocoaTeddy", "Cocoa teddy"], ["chocChip", "Chocolate chip cookie"], ["pbCross", "Peanut butter cookie"], ["pinwheel", "Pinwheel cookie"], ["macadamia", "Macadamia cookie"]];
+  const cookieOpt = (k, label) => ({ id: "cookie-" + k, label, f: "none", held: "cookie-" + k, cookie: true });
+  // Hazel's and Skunky's paws are a little bigger than the house size: a cookie grows with the paw holding it
+  const GROWN = { hazel: 1.0208, skunky: 1.0208 };
+  const ALL_COOKIES = [];
+  for (const sh of CK_SHAPES) for (const [fk, adj] of Object.entries(CK_FIN)) ALL_COOKIES.push(cookieOpt(`${sh}-${fk}`, `${adj} ${sh}`));
+  for (const [k, label] of CK_SPECIAL) ALL_COOKIES.push(cookieOpt(k, label));
+  const SAMPLER = ["heart-sprinkle", "teddy-chocDip", "flower-chocStripe", "scallop-pinkLace", ...CK_SPECIAL.map(([k]) => k)].map((k) => "cookie-" + k);
+  for (const f of FRIENDS) for (const p of f.pieces) if (p.options === "COOKIES") {
+    p.options = ALL_COOKIES.map((o) => Object.assign({}, o)).concat([{ id: "none", label: "No cookie", f: "none" }]);
+    p.home = p.options.find((o) => o.id === "cookie-flower-chocDip");
+  }
   const HELD_OPTS = [["blimp", "Breezy's blimp"], ["letter", "Parcel Post letter"], ["wand", "Star wand"], ["yarn", "Ball of yarn"], ["lantern", "Paper lantern"]];
   const PAW = { hazel: [182, 206], skunky: [182, 206], lion: [166, 202], tumble: [168, 204], rosie: null };
   for (const f of FRIENDS) {
@@ -500,6 +511,15 @@
     p.options.splice(at <= 0 ? p.options.length : at, 0, ...opts);
     // Cheese's saltine cracker, after the seed (Jaime, batch 12)
     if (f.id === "cheese") p.options.splice(1, 0, { id: "cracker", label: "Cracker", f: "none", held: "cracker" });
+    // and a cookie sampler from Cookie Box, after everything else (Skunky has the whole bakery already)
+    if (!p.options.some((o) => o.held && o.held.startsWith("cookie-"))) {
+      const n = p.options.findIndex((o) => o.id === "none");
+      p.options.splice(n <= 0 ? p.options.length : n, 0, ...SAMPLER.map((id) => Object.assign({}, ALL_COOKIES.find((o) => o.id === id))));
+    }
+    // a cookie's tile shows just the cookie and the paw (its centre is just left of and 8 above the paw, 66 across)
+    f.grown = GROWN[f.id] || 0;
+    const k = f.grown || 1;
+    for (const o of p.options) if (o.cookie) o.crop = `${(f.paw[0] - 0.7 * k - 44 * k).toFixed(1)} ${(f.paw[1] - 8 * k - 44 * k).toFixed(1)} ${(88 * k).toFixed(1)} ${(88 * k).toFixed(1)}`;
   }
   // every friend's tabs in one order: their own colour tabs first, then Head, Glasses, Neck, Outfit, In paw
   // (batch 14) charm bracelets, on the left forearm just above the paw (the other paw holds props). Drawn over the arm,
@@ -547,6 +567,14 @@
   }
   const SLOT = { HAT: 1, FACE: 2, NECK: 3, OUTFIT: 4, WRIST: 4.5, ITEM: 5 };
   for (const f of FRIENDS) f.pieces = f.pieces.map((p, i) => [p, i]).sort((a, b) => ((SLOT[a[0].marker] || 0) - (SLOT[b[0].marker] || 0)) || a[1] - b[1]).map(([p]) => p);
+  // (Jaime, 2026-12-23) the bare option is the first tile in every tab. The look a friend has in their own game was the
+  // first option until now; it's kept as p.home ("at home"), wherever its tile now sits.
+  for (const f of FRIENDS) for (const p of f.pieces) {
+    p.home = p.home || p.options[0];
+    const n = p.options.findIndex((o) => o.id === "none");
+    if (n > 0) p.options.unshift(...p.options.splice(n, 1));
+  }
+  const home = (p) => p.home || p.options[0];
   function sharedOutfit(o) {
     let g = (window.OUTFITS || {})[o.outfit] || "";
     for (const [t, col] of Object.entries(o.nc || {})) g = g.split(`@${t}@`).join(col);
@@ -591,7 +619,7 @@
     tumble: { overalls: "none", sock: "none" },
     capy: { lei: "none" },
     baba: { head: "none", neck: "none", hand: "none" },
-    skunky: { head: "none", shape: "none" },
+    skunky: { head: "none", hand: "none" },
     leelee: { bow: "none", dimsum: "none" },
     jingles: { head: "none", ruff: "none", hand: "none" },
     daisy: { neck: "none", hand: "none" },
@@ -609,10 +637,10 @@
   const HAT_COLOURS = { baba: ["cap"], jingles: ["hat"], hazel: ["band", "flowers"], lion: ["crown", "gem"], mabel: ["cap"], pip: ["ball"] };
   for (const f of FRIENDS) {
     f.usual = {};
-    for (const p of f.pieces) { const id = VISIT[f.id] && VISIT[f.id][p.id]; f.usual[p.id] = (id && p.options.find((o) => o.id === id)) || p.options[0]; }
+    for (const p of f.pieces) { const id = VISIT[f.id] && VISIT[f.id][p.id]; f.usual[p.id] = (id && p.options.find((o) => o.id === id)) || home(p); }
     f.hatColours = HAT_COLOURS[f.id] || [];
   }
-  const usualOf = (f, p) => f.usual[p.id] || p.options[0];
+  const usualOf = (f, p) => f.usual[p.id] || home(p);
   const hatPiece = (f) => f.hatColours.length ? f.pieces.find((p) => p.marker === "HAT") : null;
 
   // ---------------- saving ----------------
@@ -620,19 +648,28 @@
   const readJSON = (k) => { try { return JSON.parse(ls.getItem(k)) || null; } catch (e) { return null; } };
   // Saves from before the everyday looks (v1) left out pieces still at the home costume. Those pieces are written in
   // explicitly, so anyone who had saved an outfit sees exactly what they saw before (v2: left out = the everyday look).
+  // (2026-12-23) Skunky's cookie was two pieces, a shape and an icing; now it's one cookie in her paw
+  const oneCookie = (sel, v1) => {
+    if (!sel || typeof sel !== "object" || !("shape" in sel || "finish" in sel || v1)) return false;
+    const sh = sel.shape || (v1 ? "flower" : "none"), fi = sel.finish || "chocDip";
+    delete sel.shape; delete sel.finish;
+    if (!("hand" in sel)) { if (sh !== "none") sel.hand = `cookie-${sh}-${fi}`; else if (v1) sel.hand = "none"; }
+    return true;
+  };
   const upgrade = (w) => {
     if (!w || typeof w !== "object" || Array.isArray(w)) return { v: 2 };
-    if (w.v === 2) return w;
+    if (w.v === 2) { if (w.skunky && oneCookie(w.skunky, false)) { upgrade.changed = true; if (!Object.keys(w.skunky).length) delete w.skunky; } return w; }
+    if (w.skunky) oneCookie(w.skunky, true);
     const out = { v: 2 };
     for (const [id, sel] of Object.entries(w)) {
       if (id === "v" || !sel || typeof sel !== "object") continue;
       const f = BY[id], copy = Object.assign({}, sel);
-      if (f && Object.keys(copy).length) for (const p of f.pieces) if (!(p.id in copy) && usualOf(f, p) !== p.options[0]) copy[p.id] = p.options[0].id;
+      if (f && Object.keys(copy).length) for (const p of f.pieces) if (!(p.id in copy) && usualOf(f, p) !== home(p)) copy[p.id] = home(p).id;
       out[id] = copy;
     }
     return out;
   };
-  const loadWardrobe = () => { const raw = readJSON(KEY), w = upgrade(raw); return { w, changed: !!raw && raw.v !== 2 }; };
+  const loadWardrobe = () => { upgrade.changed = false; const raw = readJSON(KEY), w = upgrade(raw); return { w, changed: !!raw && (raw.v !== 2 || upgrade.changed) }; };
   let { w: wardrobe, changed: wasOld } = loadWardrobe();
   const own = Object.assign({ friend: "tumble", sound: true, seenHow: false }, readJSON(OWN) || {});
   const saveWardrobe = () => { try { ls.setItem(KEY, JSON.stringify(wardrobe)); } catch (e) { /* private mode: just this visit */ } };
@@ -706,7 +743,7 @@
     let s = C.svg;
     const frags = f.frag ? f.frag(sel) : {}, direct = {}; let held = "", skirt = "", wrist = "";
     for (const p of f.pieces) {
-      const o = p.options.find((x) => x.id === sel[p.id]) || p.options[0];
+      const o = p.options.find((x) => x.id === sel[p.id]) || home(p);
       if (o.f && p.marker) frags[p.marker] = o.f;
       if (o.head && p.marker) direct[p.marker] = sharedHead(f, o.head);
       if (o.neck && p.marker) direct[p.marker] = sharedNeck(f, o);
@@ -714,14 +751,14 @@
       if (o.face && p.marker) direct[p.marker] = f.hatT ? `<g transform="${f.hatT}">${glasses(f, o.face)}</g>` : glasses(f, o.face);
       if (o.c) for (const [t, col] of Object.entries(o.c)) s = s.split(`@${t}@`).join(col);
       if (o.wrist) wrist = WRIST[o.wrist] || "";
-      if (o.held && f.paw && window.HELD) held = `<g transform="translate(${f.paw[0]} ${f.paw[1]})">${HELD[o.held]}</g>`;
+      if (o.held && f.paw && window.HELD) held = `<g transform="translate(${f.paw[0]} ${f.paw[1]})${o.cookie && f.grown ? ` scale(${f.grown})` : ""}">${HELD[o.held]}</g>`;
       if (o.defs) s = s.replace(/^(\s*<svg[^>]*>)/, `$1<defs>${o.defs}</defs>`);
     }
     if (skirt) s = s.replace("@NECK@", "@SKIRT@@NECK@");
     for (const [m, key] of Object.entries(frags)) {
       let frag = (C.frags && C.frags[m] && C.frags[m][key]) || "";
       // colour tokens can sit inside a part too (Leelee's chopstick tips match her bow)
-      for (const p of f.pieces) { const o = p.options.find((x) => x.id === sel[p.id]) || p.options[0]; if (o.c) for (const [t, col] of Object.entries(o.c)) frag = frag.split(`@${t}@`).join(col); }
+      for (const p of f.pieces) { const o = p.options.find((x) => x.id === sel[p.id]) || home(p); if (o.c) for (const [t, col] of Object.entries(o.c)) frag = frag.split(`@${t}@`).join(col); }
       if (m === "NECK" && neckUnder(C.svg)) frag = underChin(C.svg, "@NECK@", frag);
       s = s.split(`@${m}@`).join(frag);
     }
@@ -780,10 +817,10 @@
     const cur = chosen(friend, piece), base = selOf(friend);
     $("tiles").innerHTML = piece.options.map((o, i) => {
       const hp = friend.hatColours.includes(piece.id) && hatPiece(friend);
-      const sel = Object.assign({}, base, hp ? { [hp.id]: hp.options[0].id } : {}, o.pair || {}, { [piece.id]: o.id });
+      const sel = Object.assign({}, base, hp ? { [hp.id]: home(hp).id } : {}, o.pair || {}, { [piece.id]: o.id });
       return `<button class="tile${o === cur ? " on" : ""}" data-o="${o.id}" aria-pressed="${o === cur}">` +
         (o === cur ? `<span class="tick">${HOUSE_ICONS.svg("check")}</span>` : "") +
-        `<span class="pic">${drawFriend(friend, sel, o.crop || piece.crop, 72)}</span><span class="lb">${o.label}${o === usualOf(friend, piece) ? "<small>usual</small>" : i === 0 ? "<small>at home</small>" : ""}</span></button>`;
+        `<span class="pic">${drawFriend(friend, sel, o.crop || piece.crop, 72)}</span><span class="lb">${o.label}${o === usualOf(friend, piece) ? "<small>usual</small>" : o === home(piece) ? "<small>at home</small>" : ""}</span></button>`;
     }).join("");
     $("tiles").querySelectorAll(".tile").forEach((b) => b.onclick = () => wear(piece.options.find((o) => o.id === b.dataset.o)));
     const changed = friend.pieces.some((p) => chosen(friend, p) !== usualOf(friend, p));
@@ -801,7 +838,7 @@
     choose(friend, piece, o);
     // a colour for their own hat (Baba's cap, Hazel's hatband) puts the hat back on if it was off
     const hp = friend.hatColours.includes(piece.id) && hatPiece(friend);
-    if (hp && chosen(friend, hp) !== hp.options[0]) choose(friend, hp, hp.options[0]);
+    if (hp && chosen(friend, hp) !== home(hp)) choose(friend, hp, home(hp));
     const allNow = friend.pieces.every((p) => chosen(friend, p) !== usualOf(friend, p));
     // a new thing (a hat, glasses, a tie, an outfit) pops; a new colour dings; a whole new look gets the flourish
     if (allNow && !allBefore) { if (window.CLOSET_SOUND) CLOSET_SOUND.cancelSaved(); play("done"); }
