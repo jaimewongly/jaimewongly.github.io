@@ -94,7 +94,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .eye { pointer-events: none; }
 .eye .lid { animation: blink 6s infinite; transform-box: fill-box; transform-origin: center; }
 .eye .white { fill: #fffdf8; stroke: var(--outline); stroke-width: .7; }
-.eye .pupil { fill: var(--outline); transition: transform .12s ease-out; }
+.eye .pupil { fill: var(--outline); }
+.eye .look { transition: transform .12s ease-out; }
 .eye.pick .lid { animation: pick .35s ease-out; }
 @keyframes pick { 50% { transform: scale(1.25); } }
 .eye.cheer .lid { animation: cheer .6s ease-in-out 2; }

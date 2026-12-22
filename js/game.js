@@ -129,20 +129,53 @@
 
   // ---------- drawing the board ----------
   const eyeXY = d => [P.dots[d].x * U / 2, P.dots[d].y * U / 2];
-  // little mouths with tiny flat teeth (Jaime asked for teeth: kept small, round and friendly)
-  const MOUTHS = [
-    `<path class="tooth" d="M-.95 3.72l.5 1 .5-1Z"/><path class="mouth" d="M-1.3 3.4q.65.85 1.3 0 .65.85 1.3 0"/>`,                        // one wee fang
-    `<path class="tooth" d="M-1.3 3.7l.52.95.52-.95ZM.26 3.7l.52.95.52-.95Z"/><path class="mouth" d="M-1.8 3.3q1.8 1.3 3.6 0"/>`,             // two fangs
-    `<path class="grin" d="M-1.7 3.1h3.4q-.1 2-1.7 2t-1.7-2Z"/><path class="teeth" d="M-1.45 3.15h2.9l-.48.8-.49-.8-.48.8-.49-.8-.48.8Z"/>`, // toothy grin
-  ];
+  // is the board point (x, y) inside monster d's own (finished) squares?
+  const inside = (d, x, y) => { const c = Math.floor(x / U), r = Math.floor(y / U);
+    return c >= 0 && r >= 0 && c < n && r < n && sol[r * n + c] === d; };
+  // Faces: each monster gets an eye style and a mouth, fixed by the puzzle (so redraws never change them) and
+  // spread out: the style least used next door, then least used on the board, ties settled by a hash of the eye.
+  // A mouth is only offered if it stays inside the monster (clear of the wall's own width, .45, or the edge's, .67).
+  let eyeOf = [], mouthOf = [], liftOf = [];
+  function assignFaces() {
+    const D = P.dots.length, near = Array.from({ length: D }, () => new Set());
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      const a = sol[r * n + c];
+      if (c < n - 1 && sol[r * n + c + 1] !== a) { near[a].add(sol[r * n + c + 1]); near[sol[r * n + c + 1]].add(a); }
+      if (r < n - 1 && sol[(r + 1) * n + c] !== a) { near[a].add(sol[(r + 1) * n + c]); near[sol[(r + 1) * n + c]].add(a); }
+    }
+    const choose = (d, opts, mine, salt) => {
+      const used = new Array(Math.max(...opts) + 1).fill(0);
+      mine.forEach(v => { if (v !== undefined) used[v]++; });
+      let best = opts[0], bs = Infinity;
+      for (const o of opts) {
+        let s = used[o];
+        near[d].forEach(e => { if (mine[e] === o) s += 100; });
+        s += (hashStr(`${salt}-${o}-${P.dots[d].x}-${P.dots[d].y}-${n}`) % 1000) / 1000;
+        if (s < bs) { bs = s; best = o; }
+      }
+      return best;
+    };
+    eyeOf = new Array(D); mouthOf = new Array(D); liftOf = new Array(D);
+    for (let d = 0; d < D; d++) {
+      const [x, y] = eyeXY(d);
+      eyeOf[d] = choose(d, TH.eyes.map((_, i) => i), eyeOf, "eye");
+      // the smallest lift (if any) that lets each mouth fit, in steps of .05
+      liftOf[d] = TH.mouths.map(m => { for (let up = 0; up <= m.lift + 1e-9; up += .05) {
+        const yy = y + m.low - up + .45;   // the board's own edge line is thicker (1.3): keep .67 clear of it
+        if ([-m.half, 0, m.half].every(dx => inside(d, x + dx, yy)) && yy + .22 < n * U) return +up.toFixed(2); } return -1; });
+      let fits = TH.mouths.map((_, i) => i).filter(i => liftOf[d][i] >= 0);
+      if (!fits.length) { const i = TH.mouths.reduce((b, m, i) => m.low - m.lift < TH.mouths[b].low - TH.mouths[b].lift ? i : b, 0); fits = [i]; liftOf[d][i] = TH.mouths[i].lift; }
+      mouthOf[d] = choose(d, fits, mouthOf, "mouth");
+    }
+  }
+  const mouthSvg = d => { const up = liftOf[d][mouthOf[d]], m = TH.mouths[mouthOf[d]].svg;
+    return up > 0 ? `<g transform="translate(0 ${-up})">${m}</g>` : m; };
   // about one monster in three gets horns or wings, but only if they fit inside its own (finished) shape
   function extraFor(d, x, y) {
     const pick = hashStr(`x-${d}-${P.dots[d].x}-${P.dots[d].y}-${n}`) % 9;
     if (pick > 2) return "";
     const order = [0, 1, 2].map(k => TH.extras[(pick + k) % 3]);
-    const inside = ([dx, dy]) => { const c = Math.floor((x + dx) / U), r = Math.floor((y + dy) / U);
-      return c >= 0 && r >= 0 && c < n && r < n && sol[r * n + c] === d; };
-    const ex = order.find(e => e.needs.every(inside));
+    const ex = order.find(e => e.needs.every(([dx, dy]) => inside(d, x + dx, y + dy)));
     return ex ? `<g class="extra">${ex.svg(TH.colours[col[d]])}</g>` : "";
   }
   function buildBoard() {
@@ -161,18 +194,20 @@
       bads += `<circle class="bad" data-k="${k}" cx="${c * U + U / 2}" cy="${r * U + U / 2}" r="1" opacity="0"/>`;
     }
     for (let i = 1; i < n; i++) grid += `M${i * U} 0V${n * U}M0 ${i * U}H${n * U}`;
+    assignFaces();
     for (let d = 0; d < D; d++) {
       const [x, y] = eyeXY(d);
-      faces += `<g class="face" data-d="${d}" transform="translate(${x} ${y})">${extraFor(d, x, y)}<ellipse class="cheek" cx="-3.2" cy="2.5" rx="1.05" ry=".65"/><ellipse class="cheek" cx="3.2" cy="2.5" rx="1.05" ry=".65"/>${MOUTHS[(d * 5 + col[d]) % MOUTHS.length]}</g>`;
+      faces += `<g class="face" data-d="${d}" transform="translate(${x} ${y})">${extraFor(d, x, y)}<ellipse class="cheek" cx="-3.2" cy="2.5" rx="1.05" ry=".65"/><ellipse class="cheek" cx="3.2" cy="2.5" rx="1.05" ry=".65"/>${mouthSvg(d)}</g>`;
       // every eye blinks on its own little timer
       const dur = 5 + ((d * 37) % 23) / 5, delay = -((d * 53) % 47) / 5;
-      eyes += `<g class="eye" data-d="${d}" transform="translate(${x} ${y})"><circle class="selring" r="3.7"/><g class="lid" style="animation-duration:${dur}s;animation-delay:${delay}s"><circle class="white" r="2.5"/><circle class="pupil" r="1.15"/></g></g>`;
+      eyes += `<g class="eye" data-d="${d}" transform="translate(${x} ${y})"><circle class="selring" r="3.7"/><g class="lid" style="animation-duration:${dur}s;animation-delay:${delay}s">${TH.eyes[eyeOf[d]].svg(TH.colours[col[d]])}</g></g>`;
     }
     svg.innerHTML = `<defs>${defs}</defs><rect class="frame" x="${-M}" y="${-M}" width="${W}" height="${W}"/><g>${cells}</g><path class="grid" d="${grid}"/><g>${flashes}</g><g>${bads}</g><path class="walls" id="walls"/><rect class="edge" x="0" y="0" width="${n * U}" height="${n * U}"/><g>${faces}</g><g>${eyes}</g>`;
     const pick = (sel, attr, len) => { const a = new Array(len); svg.querySelectorAll(sel).forEach(x => a[+x.dataset[attr]] = x); return a; };
     el = { cell: pick(".cell", "k", n * n), flash: pick(".flash", "k", n * n), bad: pick(".bad", "k", n * n),
       face: pick(".face", "d", D), eye: pick(".eye", "d", D), walls: $("walls") };
-    el.pupil = el.eye.map(e => e.querySelector(".pupil"));
+    el.look = el.eye.map(e => e.querySelector(".look"));
+    el.skin = el.eye.map(e => e.querySelector(".skin"));
     $("board").classList.remove("won");
     fitBoard();
   }
@@ -223,6 +258,7 @@
     }
     el.walls.setAttribute("d", w);
     el.face.forEach((f, d) => f.classList.toggle("on", done || fin[d]));
+    el.skin.forEach((k, d) => { if (k) k.style.fill = done || fin[d] ? TH.colours[col[d]].fill : TH.colours[col[d]].light; });
     const left = own.reduce((a, v) => a + (v < 0 ? 1 : 0), 0);
     $("svg").setAttribute("aria-label", `Puzzle board, ${n} by ${n}, with ${P.dots.length} monsters. ${left} squares still to fill.`);
     $("undo-btn").disabled = !hist.length || done;
@@ -317,8 +353,8 @@
   function look(p) {
     el.eye.forEach((e, d) => {
       let dx = 0, dy = 0;
-      if (p) { const [x, y] = eyeXY(d); dx = p.x - x; dy = p.y - y; const L = Math.hypot(dx, dy) || 1, s = Math.min(1, L / 6) * 1.05 / L; dx *= s; dy *= s; }
-      el.pupil[d].style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`;
+      if (p) { const [x, y] = eyeXY(d); dx = p.x - x; dy = p.y - y; const L = Math.hypot(dx, dy) || 1, s = Math.min(1, L / 6) * TH.eyes[eyeOf[d]].look / L; dx *= s; dy *= s; }
+      el.look[d].style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`;
     });
   }
   function pickEye(d) {

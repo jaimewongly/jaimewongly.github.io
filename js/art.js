@@ -46,6 +46,29 @@ window.THEME = (() => {
       startTip: "Tap a monster's eye to choose it, then tap or drag over empty squares to make it bigger.",
     },
 
+    // Faces: every monster has exactly one eye, in one of these styles, and one of these mouths (Jaime's picks
+    // from the face sheet, plus the originals). Drawn round the eye at (0, 0), one square = 10.
+    // Eyes: `look` is how far the pupil (the .look group) may follow your finger and stay inside the white.
+    // The sleepy lid is painted in the monster's own colour (.skin, set by the game as it changes).
+    eyes: [
+      { name: "round", look: 1.05, svg: () => `<circle class="white" r="2.5"/><g class="look"><circle class="pupil" r="1.15"/></g>` },
+      { name: "wide", look: 1.5, svg: () => `<circle class="white" r="3.05"/><g class="look"><circle class="pupil" r=".8"/></g>` },
+      { name: "slit", look: .4, svg: () => `<circle class="white" r="2.5"/><g class="look"><ellipse class="pupil" rx=".55" ry="1.75"/></g>` },
+      { name: "sleepy", look: .45, svg: (c) => `<circle class="white" r="2.5"/><g class="look"><circle class="pupil" r="1.1" cy=".55"/></g><path class="skin" d="M-2.45-.25A2.5 2.5 0 0 1 2.45-.25Z" fill="${c.fill}" stroke="${O}" stroke-width=".7" stroke-linejoin="round"/>` },
+      { name: "sparkle", look: .6, svg: () => `<circle class="white" r="2.5"/><g class="look"><circle class="pupil" r="1.5"/><circle r=".5" cx="-.55" cy="-.6" fill="#fffdf8"/></g>` },
+    ],
+    // Mouths: `low` is the lowest point it reaches (outline included) and `half` its half-width, so a mouth is
+    // only used where the monster's own squares reach past it (never over a wall or a neighbour). Where room is
+    // short a mouth may sit up to `lift` higher (still clear of the eye and cheeks).
+    mouths: [
+      { name: "wee fang", low: 4.85, half: 1.6, lift: .35, svg: `<path class="tooth" d="M-.95 3.72l.5 1 .5-1Z"/><path class="mouth" d="M-1.3 3.4q.65.85 1.3 0 .65.85 1.3 0"/>` },
+      { name: "two fangs", low: 4.78, half: 2.1, lift: .35, svg: `<path class="tooth" d="M-1.3 3.7l.52.95.52-.95ZM.26 3.7l.52.95.52-.95Z"/><path class="mouth" d="M-1.8 3.3q1.8 1.3 3.6 0"/>` },
+      { name: "grin", low: 5.25, half: 2, lift: 0, svg: `<path class="grin" d="M-1.7 3.1h3.4q-.1 2-1.7 2t-1.7-2Z"/><path class="teeth" d="M-1.45 3.15h2.9l-.48.8-.49-.8-.48.8-.49-.8-.48.8Z"/>` },
+      { name: "snaggletooth", low: 4.53, half: 2, lift: .3, svg: `<path class="mouth" d="M-1.7 3.3q1.7 1.35 3.4 0"/><path class="tooth" d="M.25 4.4l.4-1.35.5 1.2Z"/>` },
+      { name: "underbite", low: 4.45, half: 2.2, lift: .3, svg: `<path class="mouth" d="M-1.9 3.55q1.9 1.15 3.8 0"/><path class="tooth" d="M-1.45 4.15l.45-1.15.5 1.05ZM.5 4.05l.5-1.05.45 1.15Z"/>` },
+      { name: "big fangs", low: 5.2, half: 2.2, lift: 0, svg: `<path class="tooth" d="M-1.45 3.62l.62 1.45.6-1.2ZM.23 3.87l.6 1.2.62-1.45Z"/><path class="mouth" d="M-1.9 3.2q1.9 1.45 3.8 0"/>` },
+    ],
+
     // Horns and wings for some finished monsters (Jaime, polish pass). Drawn round the eye at (0, 0), one square = 10.
     // `needs`: points (relative to the eye) that must all lie inside the monster's own squares, so an extra only
     // appears where it fits: never over a wall, a neighbour or the eye. Wings take the monster's darker shade.
