@@ -28,6 +28,28 @@ window.SND = (() => {
     return ctx;
   }
 
+  // Phones pause audio when you leave the page, and iPhones sometimes leave it "running" but silent.
+  // Audio may only (re)start inside a real tap or key press (touchend, click, keydown; pointerdown
+  // and swipes don't count), so once the page has been hidden or reshown, the next real tap builds a
+  // fresh audio context (with its master volume and the rest) and plays a silent blip to unlock it.
+  // A context made in the last second is only resumed, so touchend + click don't build two.
+  let audioStale = false;
+  document.addEventListener("visibilitychange", () => { audioStale = true; });
+  window.addEventListener("pageshow", () => { audioStale = true; });
+  const stuckAudio = (c) => !!c && (audioStale || c.state !== "running") && performance.now() - (c.__born || 0) > 1000;
+  function unlockBlip(c) {
+    c.__born = performance.now(); audioStale = false;
+    const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource();
+    s.buffer = b; s.connect(c.destination); s.start(0);
+  }
+  function revive() {
+    if (ctx && !stuckAudio(ctx)) { audioStale = false; return; }
+    if (ctx) { try { ctx.close().catch(() => {}); } catch (e) { /* ignore */ } }
+    ctx = null; master = null;
+    const c = ensure(); if (c) unlockBlip(c);
+  }
+  ["touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, revive, { capture: true, passive: true }));
+
   // one soft note: a sine with a quick rise and a gentle fall
   function note(freq, at = 0, len = 0.22, vol = 1, type = "sine") {
     const c = ensure(); if (!c) return;
