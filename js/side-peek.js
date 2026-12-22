@@ -1,10 +1,9 @@
-/* PREVIEW (Jaime, 2026-12-21), only with ?peek=side on the address: instead of a friend over every card, favourite
+/* Side peekers (Jaime, 2026-12-21: "I love it a lot"; they replace the friends that peeked over every card): favourite
    friends take turns peeking in from the left and right edges of the screen. Where each one is comes straight from
    the scroll position, like the card peekers: scroll down and the friend leans out further, scroll back up and they
    slide away again; stop and they stay put. The page is split into one stretch per friend, in a fresh order each
    visit, sides alternating. Never takes taps. Reduced motion: no side peekers. */
 (() => {
-  if (!/[?&]peek=side\b/.test(location.search)) return;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const ROSTER = [   // file in img/friends, and its width:height
     ["yarn-paws", 142 / 172],        // Luigi
