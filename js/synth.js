@@ -10,6 +10,7 @@
  *       a few sine partials, each with its own decay: bells, glockenspiel, kalimba, marimba
  *   v.k   the pitch multiplier for the tile level being played (1 at the first merge)
  *   v.lv  the tile level itself (1 = the "2" tile, 11 = "2048", 14 = "16384")
+ *   v.ctx, v.out(node, wet)  the audio context and the way out, for a game's own code copied as it is
  * Times ("at", "dur") are in seconds from the start of the sound.
  */
 (function () {
@@ -91,6 +92,8 @@
     const out = (g, w) => { g.connect(dry); if (w) { const s = ctx.createGain(); s.gain.value = w; g.connect(s).connect(wet); } };
     const v = {
       t0, lv, k,
+      // for sounds copied from a game as they are: its own nodes, connected with v.out(node, wet)
+      ctx, out,
       tone(o) {
         const t = t0 + (o.at || 0), dur = o.dur || 0.2;
         const osc = ctx.createOscillator(), g = ctx.createGain();

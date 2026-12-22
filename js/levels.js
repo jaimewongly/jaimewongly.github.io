@@ -785,5 +785,13 @@ window.SL_LEVELS = {
  "hamster-tubes/munch-asmr/sunflower-seeds": 10.2,
  "hamster-tubes/cozy-soft/softer": 5.5,
  "hamster-tubes/cozy-soft/softest": 6.1,
- "hamster-tubes/cozy-soft/warm": 6.3
+ "hamster-tubes/cozy-soft/warm": 6.3,
+ "wobble-rock/chorus/grunt": -17.4,
+ "wobble-rock/chorus/boop": -21.3,
+ "wobble-rock/chorus/hum": -22.9,
+ "wobble-rock/chorus/oof": -17.5,
+ "wobble-rock/one-head/grunt": -18.6,
+ "wobble-rock/one-head/boop": -20.1,
+ "wobble-rock/one-head/hum": -21.3,
+ "wobble-rock/one-head/oof": -17.7
 };
