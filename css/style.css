@@ -135,6 +135,7 @@ h1 { margin: 0; font-size: clamp(28px, 6vw, 42px); font-weight: 600; color: var(
 
 /* ---------- the sun and the moon meet above the board (win show) ---------- */
 .meet { position: fixed; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
+.meet.bye { opacity: 0; transition: opacity .6s ease-in; }
 .m-sun, .m-moon { position: absolute; width: var(--sz); height: var(--sz); margin: calc(var(--sz) / -2) 0 0 calc(var(--sz) / -2); }
 .m-sun { transform-origin: 70% 80%; }
 .m-moon { transform-origin: 30% 80%; }

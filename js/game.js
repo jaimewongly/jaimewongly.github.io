@@ -409,7 +409,7 @@
     b.classList.add("won");
     renderAll();
     let finished = false;
-    const finish = () => { if (finished) return; finished = true; endShow(); sweeping = false; then(); };
+    const finish = () => { if (finished) return; finished = true; endShow(); sweeping = false; then(); meetBye(reduced() ? 1500 : 900); };
     if (reduced()) {
       SND.win(0.1);
       cells.forEach((c, i) => c.classList.add("dawn"));
@@ -466,7 +466,19 @@
   const HEART_COLS = ["#ef7f62", "#ffd45e", "#ef7f62", "#ffa94d", "#ffd45e", "#ef7f62"];
   const heartSvg = col => `<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20.2C6.2 15.8 2 12.4 2 7.6 2 4.6 4.3 2.4 7.1 2.4c2 0 3.7 1.1 4.9 2.9 1.2-1.8 2.9-2.9 4.9-2.9 2.8 0 5.1 2.2 5.1 5.2 0 4.8-4.2 8.2-10 12.6Z" fill="${col}" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
   let meetEl = null;
-  function meetClear() { if (meetEl) { meetEl.remove(); meetEl = null; } }
+  let meetByeT = 0;
+  function meetClear() { clearTimeout(meetByeT); if (meetEl) { meetEl.remove(); meetEl = null; } }
+  // once the ribbon is up, the pair fades away so the controls under it are clear again
+  function meetBye(ms) {
+    clearTimeout(meetByeT);
+    meetByeT = setTimeout(() => {
+      const el = meetEl;
+      if (!el) return;
+      if (reduced()) { meetClear(); return; }
+      el.classList.add("bye");
+      meetByeT = setTimeout(() => { if (meetEl === el) meetClear(); }, 700);
+    }, ms);
+  }
   // where they meet: over the board's middle, in the space between the title and the board
   function meetGeo() {
     const br = $("board").getBoundingClientRect(), hr = document.querySelector("h1").getBoundingClientRect();
