@@ -335,9 +335,22 @@
     const offArms = (inner, id) => `<defs><mask id="${id}m" maskUnits="userSpaceOnUse" x="0" y="100" width="200" height="160"><rect x="0" y="100" width="200" height="160" fill="#fff"/><path d="${ARMS}" fill="#000"/></mask></defs><g mask="url(#${id}m)">${inner}</g>`;
     const inBody = (inner, id) => `<defs><clipPath id="${id}"><path d="${BODY}"/></clipPath></defs><g clip-path="url(#${id})">${inner}</g>`;
     const OUT = window.OUTFITS = window.OUTFITS || {};
+    // (batch 14) the shared overalls, redrawn: a shorter bib with straps up over the shoulders, the waist a little lower,
+    // and the waistband drawn after the bib so no hairline of it peeks out underneath. Tumble keeps his own.
+    OUT.overalls = inBody(
+      `<path d="M40,203 H160 L150,226 C142,218 108,218 100,230 C92,218 58,218 50,226 Z" fill="@n1@"/>` +
+      `<path d="M150,226 C142,218 108,218 100,230 C92,218 58,218 50,226" fill="none" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>` +
+      `<path d="M84,182 L79,156 M116,182 L121,156" stroke="${O}" stroke-width="9" stroke-linecap="round"/><path d="M84,182 L79,156 M116,182 L121,156" stroke="@n1@" stroke-width="4.6" stroke-linecap="round"/>` +
+      `<path d="M48,203 H76 M124,203 H152" stroke="${O}" stroke-width="3.4"/>` +
+      `<path d="M76,205 V183 C76,180 78,178 81,178 H119 C122,178 124,180 124,183 V205" fill="@n1@" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>` +
+      `<path d="M81,201 V185 C81,184 82,183 83,183 H117 C118,183 119,184 119,185 V201" fill="none" stroke="#f7d46a" stroke-width="1.8" stroke-dasharray="4 4"/>` +
+      `<rect x="90" y="186" width="20" height="12" rx="3" fill="@n2@" stroke="${O}" stroke-width="2.6"/>` +
+      `<circle cx="84" cy="183" r="3.4" fill="#f7d46a" stroke="${O}" stroke-width="2"/><circle cx="116" cy="183" r="3.4" fill="#f7d46a" stroke="${O}" stroke-width="2"/>` +
+      `<path d="M56,210 H144" stroke="#f7d46a" stroke-width="1.8" stroke-dasharray="4 4"/>` +
+      `<path d="M100,215 V229" stroke="${O}" stroke-width="3" stroke-linecap="round"/>`, "ovs");
     // a striped tee (@t1@ with @t2@ stripes) under the overalls (@n1@, @n2@)
     OUT["tee-overalls"] = `<defs><pattern id="TS" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="@t1@"/><rect width="9" height="4" fill="@t2@"/></pattern></defs>` +
-      sleeves("url(#TS)") + inBody(`<rect x="40" y="150" width="120" height="50" fill="url(#TS)"/>`, "tb") + (OUT.overalls || "");
+      sleeves("url(#TS)") + inBody(`<rect x="40" y="150" width="120" height="56" fill="url(#TS)"/>`, "tb") + SEAM + (OUT.overalls || "");
     OUT.vest = sleeves("#fff4dc") + offArms(inBody(`<rect x="40" y="150" width="120" height="90" fill="#fff4dc"/>` +
       `<path d="M40,206 H160 V240 H40 Z" fill="#56709f"/><path d="M100,212 V232" stroke="${O}" stroke-width="3"/><path d="M40,206 H160" stroke="${O}" stroke-width="3.4"/>` +
       `<path d="M40,150 H90 L96,204 H40 Z M160,150 H110 L104,204 H160 Z" fill="#7fa7d6" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>` +
@@ -358,10 +371,12 @@
     ["sd-gingham", "Sundress, sky gingham", "sundress", { n2: "#fff4dc" }, pat("gingham", "psg", "#6fa8de")],
     ["sd-flowers", "Sundress, little flowers", "sundress", { n2: "#9fdcc6" }, pat("flowers", "psf", "#fff4dc", "#ff9f8a")],
     ["sd-stripes", "Sundress, peach stripes", "sundress", { n2: "#ff9f8a" }, pat("stripes", "pss", "#fff4dc", "#ffb59a")],
+    // (batch 14) the striped tee in four colours, all under denim overalls, plus blue stripes under mustard
     ["tee-red", "Overalls over a red-striped tee", "tee-overalls", { t1: "#fff4dc", t2: "#e5534b", n1: "#6f9fd8", n2: "#5b88c2" }],
-    ["tee-navy", "Overalls over a navy-striped tee", "tee-overalls", { t1: "#fff4dc", t2: "#56709f", n1: "#ebb54a", n2: "#d29a35" }],
-    ["tee-mint", "Overalls over a mint-striped tee", "tee-overalls", { t1: "#fff4dc", t2: "#72bea5", n1: "#ee8079", n2: "#d9655e" }],
-    ["tee-butter", "Overalls over a butter tee", "tee-overalls", { t1: "#f7d36e", t2: "#f7d36e", n1: "#56709f", n2: "#46608c" }],
+    ["tee-yellow", "Overalls over a yellow-striped tee", "tee-overalls", { t1: "#fff4dc", t2: "#f2c94c", n1: "#6f9fd8", n2: "#5b88c2" }],
+    ["tee-blue", "Overalls over a blue-striped tee", "tee-overalls", { t1: "#fff4dc", t2: "#56709f", n1: "#6f9fd8", n2: "#5b88c2" }],
+    ["tee-green", "Overalls over a green-striped tee", "tee-overalls", { t1: "#fff4dc", t2: "#5fb487", n1: "#6f9fd8", n2: "#5b88c2" }],
+    ["tee-blue-mustard", "Mustard overalls over a blue-striped tee", "tee-overalls", { t1: "#fff4dc", t2: "#56709f", n1: "#ebb54a", n2: "#d29a35" }],
     ["vest", "Vest and shorts", "vest", {}],
     ...[["sky", "#7fb0e6"], ["cherry", "#e5534b"], ["mint", "#8fd0a8"], ["butter", "#f2c94c"], ["navy", "#56709f"], ["coral", "#f28a6b"], ["sage", "#a3b98a"], ["rose", "#f29bb0"]]
       .map(([n, c]) => ["cd-" + n, "Round-collar dress, " + n, "collar-dress", { n1: c }]),
@@ -508,6 +523,14 @@
       // colour tokens can sit inside a part too (Leelee's chopstick tips match her bow)
       for (const p of f.pieces) { const o = p.options.find((x) => x.id === sel[p.id]) || p.options[0]; if (o.c) for (const [t, col] of Object.entries(o.c)) frag = frag.split(`@${t}@`).join(col); }
       s = s.split(`@${m}@`).join(frag);
+    }
+    // (batch 14) an outfit tucks under the friend's chin: the head's own shape (and its outline) is cut out of it. Most
+    // friends draw their head again over the outfit anyway; Skunky and Hazel (drawn bigger in Tile Garden) don't.
+    if (direct.OUTFIT) {
+      const heads = [...C.svg.slice(0, C.svg.indexOf("@OUTFIT@")).matchAll(/<path d="(M100,\d+ C[^"]*)" transform="(translate\([^)]*\))"\/>/g)];
+      const hd = heads.length && heads[heads.length - 1];
+      if (hd) direct.OUTFIT = `<defs><mask id="chin" maskUnits="userSpaceOnUse" x="-100" y="-100" width="400" height="450"><rect x="-100" y="-100" width="400" height="450" fill="#fff"/>` +
+        `<path d="${hd[1]}" transform="${hd[2]}" fill="#000" stroke="#000" stroke-width="10"/></mask></defs><g mask="url(#chin)">${direct.OUTFIT}</g>`;
     }
     for (const [m, g] of Object.entries(direct)) s = s.split(`@${m}@`).join(g);
     // under an outfit the belly circle goes (Jaime, batch 12: it showed through below Lion's overalls, and read oddly on the cat and bunny)
