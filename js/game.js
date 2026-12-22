@@ -81,7 +81,6 @@
 
   // ---------- the round ----------
   let state = "ready", score = 0, stage = 0, cars = [], nextId = 1, spawnIn = 1, clock = 0, crash = null, paused = false;
-  let lights = null;   // a new best: every vehicle in town flashes its lights (null: lights as usual)
   let laneAge = [];  // seconds since each road's lanes opened (-1: not yet)
   function setLayout() {
     L = LAYOUTS[S.layout];
@@ -94,7 +93,7 @@
     sizeTown(true);
     setLayout();
     stopShow(); SND.stopNewBest();
-    score = 0; cars = []; spawnIn = 0.6; clock = 0; crash = null; lights = null;
+    score = 0; cars = []; spawnIn = 0.6; clock = 0; crash = null;
     state = "play";
     hideCard(); $("look-btn").hidden = true; $("pause-btn").hidden = false;
     paused = false; $("pause-btn").textContent = "Pause";
@@ -283,19 +282,17 @@
     else setTimeout(() => showOver(isBest && score > 0, first), reduced() ? 300 : 1100);
   }
 
-  // ---------- a new best: the bump, then every vehicle in town flashes its lights while the town's horns play a fanfare ----------
-  // Lights blink on, off, on, off and stay on, to "Horn Orchestra" (SND.newBest). The card comes on the last one.
-  const BLINKS = [[0, 190], [330, 520], [660, Infinity]];   // ms after the show starts: lights on .. off
+  // ---------- a new best: the bump, then the town's horns play a fanfare ("Horn Orchestra", SND.newBest) ----------
+  // The "New best!" card waits for the fanfare to land.
   let show = null;
   function newBestShow(prev) {
-    const done = () => { stopShow(); lights = { t0: -1e9 }; showOver(true, false, prev); };
+    const done = () => { stopShow(); showOver(true, false, prev); };
     if (reduced()) { setTimeout(() => { SND.newBest(); done(); }, 300); return; }
     show = { timers: [], skip: null };
     const at = (ms, f) => show.timers.push(setTimeout(f, ms));
     const START = 450;                                       // let the bonk land first
-    at(START, () => { lights = { t0: performance.now() }; });
     at(START, () => SND.newBest());
-    at(START + BLINKS[2][0] + 380, done);
+    at(START + 1040, done);                                  // the card about 1.5 s after the bonk
     // tap or key anywhere: the card at once, and the click that follows can't land on it
     show.skip = () => {
       done();
@@ -310,11 +307,6 @@
     show.timers.forEach(clearTimeout);
     ["pointerdown", "keydown"].forEach((ev) => document.removeEventListener(ev, show.skip, true));
     show = null;
-  }
-  function lightsOn(now) {
-    if (!lights) return false;
-    const ms = now - lights.t0;
-    return BLINKS.some(([a, b]) => ms >= a && ms < b);
   }
 
   // ---------- drawing ----------
@@ -416,8 +408,7 @@
     drawRoads(ctx);
     drawLaneWork(ctx);
     const order = cars.slice().sort((a, b) => foot(a)[3] - foot(b)[3]);
-    const lit = lightsOn(t * 1000);
-    for (const v of order) { v.lights = lit; T.vehicle(ctx, v, t); }
+    for (const v of order) T.vehicle(ctx, v, t);
     for (const v of order) {
       const top = T.topOf(v) - 14;
       if (v.stopped) T.bubble(ctx, v.x, top, v.mood === "worried" ? "waiting" : "stopped", t);
@@ -552,7 +543,7 @@
   }
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-layout]"); if (b) pick(b.dataset.layout); });
   function showOver(isBest, first, prev) {
-    const big = prev !== undefined;                          // after the lights-and-honks show
+    const big = prev !== undefined;                          // after the new-best fanfare
     $("over-title").textContent = big ? "New best!" : "Bonk!";
     $("over-card").classList.toggle("new-best", big);
     $("over-score").textContent = score;

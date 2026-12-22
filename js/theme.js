@@ -221,8 +221,6 @@ window.THEME = (() => {
     ctx.fillStyle = "rgba(60,40,90,.13)";
     ctx.beginPath(); ctx.ellipse(0, (v.axis === "h" ? W : L) / 2 + 0.5, half, 3.2, 0, 0, Math.PI * 2); ctx.fill();
     if (v.rush && v.speed > 60) whoosh(ctx, v, L, W, t);
-    const paint = v.colour;
-    if (v.lights) v.colour = lighten(paint);                  // a new best: the body flashes bright with its lights
     if (v.axis === "h") {
       ctx.translate(0, W / 2);
       if (v.dir < 0) ctx.scale(-1, 1);
@@ -234,40 +232,7 @@ window.THEME = (() => {
       ctx.translate(0, L / 2);
       straight(ctx, v, v.dir > 0, bob);
     }
-    if (v.lights) lightsUp(ctx, v, bob);
-    v.colour = paint;
     ctx.restore();
-  }
-
-  // a new best: every vehicle flashes its lights. Flat beams of lamp light, big lit lamps and red tail lights,
-  // drawn over the vehicle in its own (already placed) view
-  const SIDE_LAMPS = { car: [21, -8.5, -21.5, -9.5], taxi: [21, -8.5, -21.5, -9.5], van: [25, -9.5, -26.5, -12], bus: [38, -12, -38, -12], monster: [29, -29, -28, -31] };
-  function lamp(ctx, x, y, r, fill, halo) {
-    ctx.save(); ctx.globalAlpha = 0.5; dot(ctx, x, y, r * 3, halo); ctx.restore();
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); shape(ctx, fill, 2);
-  }
-  function beam(ctx, pts) {
-    ctx.save(); ctx.globalAlpha = 0.7; poly(ctx, pts, 3); ctx.fillStyle = LAMP; ctx.fill(); ctx.restore();
-  }
-  function lightsUp(ctx, v, bob) {
-    if (v.axis === "h") {
-      const [fx, fy0, tx, ty0] = SIDE_LAMPS[v.kind], dy = v.kind === "monster" ? bob : 0, fy = fy0 + dy, ty = ty0 + dy;
-      beam(ctx, [[fx, fy - 3], [fx + 78, fy - 24], [fx + 78, fy + 20], [fx, fy + 3]]);
-      lamp(ctx, fx, fy, 5, LAMP, LAMP);
-      lamp(ctx, tx, ty, 4.2, PAL.tail, PAL.tail);
-      return;
-    }
-    const f = FRONT[v.kind === "monster" ? v.style || "pickup" : v.kind], mon = v.kind === "monster";
-    const base = f.base || -4, dy = mon ? bob : 0;
-    if (v.dir > 0) {   // coming towards us: headlights shine down the road at us
-      const xs = mon ? [-(f.rw - 4) * 0.8, 0, (f.rw - 4) * 0.8] : [-(f.hw - 3.2), f.hw - 3.2];
-      const y = mon ? f.roof - 2 + dy : base - 3.2;
-      for (const x of xs) beam(ctx, [[x - 3, y], [x + 3, y], [x + 20, y + 80], [x - 20, y + 80]]);
-      for (const x of xs) lamp(ctx, x, y, mon ? 3.6 : 4.6, LAMP, LAMP);
-    } else {           // driving away: the tail lights blaze red
-      const mid = (mon ? f.belt + 4 : base - 10) + dy;
-      for (const sx of [-1, 1]) lamp(ctx, sx * (f.hw - 4), mid + 1, 4.6, PAL.tail, PAL.tail);
-    }
   }
 
   // a rushed vehicle: three short speed lines streaming out behind it
