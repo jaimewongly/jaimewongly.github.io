@@ -31,10 +31,11 @@ window.ARCADE_KIND = {
   "circuit-trace": "Numberlink", "hamster-tubes": "Net puzzle", "cake-stacks": "Skyscrapers", "masyu": "Masyu",
   "slitherlink": "Slitherlink", "crossroads": "Traffic rush", "galaxies": "Galaxies", "balance": "Physics stacking",
   "toy-box": "Sliding block", "dress-up": "Dress-up",
-  "plain-crossword": "Crossword", "balloon-heights": "Futoshiki", "kakuro": "Kakuro",
+  "plain-crossword": "Crossword", "balloon-heights": "Futoshiki", "kakuro": "Kakuro", "carousel": "Rotation puzzle",
 };
 
 window.ARCADE_ORDER = [
+  "carousel",
   "kakuro",
   "balloon-heights",
   "plain-crossword",
@@ -438,6 +439,12 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("hamstertubes:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0; return { stats: [n && `${n} puzzle${n === 1 ? "" : "s"} solved`] }; } },
 
   // ---------- launched by the hub (2026-12-22) ----------
+  { id: "carousel", name: "Merry Rounds", url: "/carousel/", img: "img/carousel.jpg", blurb: "Slide the bands and rays of a rainbow carousel until every band is one colour.", color: "#e3f1fb", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("merry-rounds:v2"), n = d && d.stars ? s.vals(d.stars).filter((v) => v > 0).length : 0;
+      const going = !!(d && d.games && s.vals(d.games).some((g) => g && !g.done && g.hist && g.hist.length));
+      return { stats: [n && `${n} solved`], cont: going };
+    } },
   { id: "kakuro", name: "Dim Sums", url: "/kakuro/", img: "img/kakuro.jpg", blurb: "Number crosswords where every run adds up just right, served with dim sum.", color: "#e6efcf", tags: ["puzzle", "cozy"],
     read(s) {
       const n = s.size(s.json("kakuro.done"));

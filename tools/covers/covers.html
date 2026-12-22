@@ -300,6 +300,14 @@ if (C === "chess-pals") {
   board("chess-pals", 128, 26, 314, 2);
   art(Art.pal("lion", "idle"), 6, 247, 161, 233);   // the same size as on Sunny Stacks and Lantern Festival (Jaime)   // just the lion (Jaime)
 }
+// Merry Rounds (carousel): two bands finished with their bulbs lit, the inner two still mixed; Lion "for now" (Jaime, 2026-12-22)
+if (C === "carousel") {
+  await load(CODE + "chess-pals/js/art.js");
+  wall("#e3f1fb");
+  shelf();
+  board("carousel", +(Q.get("bx") || 70), +(Q.get("by") || 58), +(Q.get("bw") || 396), 2);
+  if (FRIENDS) art(Art.pal("lion", "idle"), 6, 247, 161, 233);   // the same size as on Chess Pals
+}
 if (C === "picross") {
   // graph paper (the game's default background)
   document.body.style.background = "#f2e4cf";
