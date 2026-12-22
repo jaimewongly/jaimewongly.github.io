@@ -1,9 +1,10 @@
 /* Side peekers (Jaime, 2026-12-21: "I love it a lot"; they replace the friends that peeked over every card): favourite
    friends take turns peeking in from the left and right edges of the screen, in a fresh order each visit, sides
    alternating. Calmer (Jaime, 2026-12-22: on desktop "they leave too fast"; on phones, scrolling fast, they came and
-   went too quickly and it felt chaotic): a friend only comes out once you stop scrolling, never mid-scroll, and only one
-   at a time. They ease in and out slowly, stay a good while, and there's a rest before the next one. On phones they're
-   smaller, rest longer between visits, and slip gently away when you start scrolling again. Never takes taps.
+   went too quickly and it felt chaotic): only one at a time. They ease in and out slowly, stay a good while, and there's
+   a rest before the next one. They can come out while you scroll at a browsing pace (Jaime, 2026-12-23: "I like it if
+   they do come out while you're scrolling"), but nobody new starts while the page is flying, and a friend who's out
+   finishes their visit. On phones they're smaller and rest longer between visits. Never takes taps.
    Reduced motion: no side peekers. */
 (() => {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -44,12 +45,15 @@
   };
 
   const phone = () => innerWidth < 700;
-  // in ms: wait after the last scroll, ease in, stay out, ease out, rest before the next friend, slip away early
-  const T = () => phone() ? { settle: 450, inn: 1100, stay: 3500, out: 1000, rest: 6000, away: 700 }
-                          : { settle: 250, inn: 1400, stay: 6000, out: 1400, rest: 2500, away: 1400 };
+  // in ms: wait after the last scroll, ease in, stay out, ease out, rest before the next friend
+  const T = () => phone() ? { settle: 450, inn: 1100, stay: 3500, out: 1000, rest: 6000 }
+                          : { settle: 250, inn: 1400, stay: 6000, out: 1400, rest: 2500 };
+  // Jaime (2026-12-23): they may come out while you scroll, just not while the page is flying. Faster than this
+  // (screens a second) nobody new starts; a friend who's already out stays and finishes their visit.
+  const FLING = 1.5;
   const ease = (x) => x * x * (3 - 2 * x);
 
-  let next = 0, cur = null, idleTimer = 0, restUntil = 0, travel = 0, lastY = scrollY;
+  let next = 0, cur = null, idleTimer = 0, restUntil = 0, travel = 0, lastY = scrollY, lastT = performance.now(), speed = 0;
   // cur: { el, phase: "in" | "stay" | "out", t0, dur, from }
 
   function place(el, a) {
@@ -74,15 +78,10 @@
     }
     requestAnimationFrame(frame);
   }
-  function leave(dur) {          // slip away early, from wherever they are now
-    if (!cur || cur.phase === "out") return;
+  function maybeStart() {        // after a good bit of browsing, at a calm pace or stopped: maybe it's someone's turn
     const now = performance.now();
-    cur = { ...cur, phase: "out", from: amountNow(now), t0: now, dur };
-  }
-  function settled() {           // scrolling has stopped: maybe it's someone's turn
-    const now = performance.now();
-    travel += Math.abs(scrollY - lastY); lastY = scrollY;
     if (cur || now < restUntil) return;
+    if (speed > FLING * innerHeight / 1000) return;   // the page is flying: wait
     if (travel < innerHeight * 0.35) return;    // a little nudge isn't enough; they come out as you browse the shelves
     if (document.documentElement.scrollHeight - innerHeight - scrollY < 120) return;   // the grass bank keeps the very bottom
     travel = 0;
@@ -91,9 +90,11 @@
     requestAnimationFrame(frame);
   }
   addEventListener("scroll", () => {
-    travel += Math.abs(scrollY - lastY); lastY = scrollY;
-    if (phone() && cur) leave(T().away);        // on phones they never ride along with a scroll
-    clearTimeout(idleTimer); idleTimer = setTimeout(settled, T().settle);
+    const now = performance.now(), dy = Math.abs(scrollY - lastY), dt = Math.max(8, now - lastT);
+    travel += dy; lastY = scrollY; lastT = now;
+    speed = dt > 250 ? dy / 16 : speed * 0.6 + (dy / dt) * 0.4;   // px a ms, smoothed; the first move after a pause counts as one frame's worth
+    maybeStart();
+    clearTimeout(idleTimer); idleTimer = setTimeout(() => { speed = 0; maybeStart(); }, T().settle);
   }, { passive: true });
   addEventListener("resize", () => { if (cur) place(cur.el, amountNow(performance.now())); }, { passive: true });
 })();
