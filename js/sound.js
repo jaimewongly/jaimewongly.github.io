@@ -1,7 +1,7 @@
 // Gentle circus sounds made with the Web Audio API (no sound files).
 // Everything runs through one quiet master gain and a soft low-pass filter.
 window.SND = (() => {
-  let ctx = null, master = null, on = true, noiseBuf = null, lastRustle = 0;
+  let ctx = null, master = null, on = true, noiseBuf = null, lastRustle = 0, lpf = null;
 
   // master volume, tuned to the shared loudness target (see the note above)
   const VOLUME = 0.196;
@@ -26,7 +26,7 @@ window.SND = (() => {
       const lp = ctx.createBiquadFilter();
       lp.type = "lowpass"; lp.frequency.value = 5000;
       master = ctx.createGain(); master.gain.value = VOLUME;
-      master.connect(lp); outChain(ctx, lp);
+      master.connect(lp); outChain(ctx, lp); lpf = lp;
       noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.8, ctx.sampleRate);
       const d = noiseBuf.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -190,6 +190,14 @@ window.SND = (() => {
     get on() { return on; },
     set(v) { on = !!v; },
     unlock() { ensure(); },
+    // silence everything already scheduled (the skipped win show) with a fresh master volume
+    hush() {
+      if (!ctx || !master || !lpf) return;
+      const old = master;
+      master = ctx.createGain(); master.gain.value = VOLUME; master.connect(lpf);
+      old.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
+      setTimeout(() => old.disconnect(), 300);
+    },
 
     // a soft "pop" as a tent goes up
     pop() {

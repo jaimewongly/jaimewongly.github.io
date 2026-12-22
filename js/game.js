@@ -485,6 +485,7 @@
   let winTimers = [];
   function later(fn, ms) { winTimers.push(setTimeout(fn, ms)); }
   function clearFx() {
+    skipOff();
     winTimers.forEach(clearTimeout); winTimers = [];
     $("fx").innerHTML = ""; $("lane").innerHTML = ""; $("lane").classList.remove("parked"); parked = null;
     $("controls").classList.remove("hide");
@@ -521,7 +522,30 @@
     SND.calliope(0.25);
     $("controls").classList.add("hide");
     later(runTrain, 450);
+    skipOn();
   }
+  // a tap or key press during the show skips to the end: train parked, tents happy, card up
+  function skipShow(e) {
+    skipOff();
+    if (!done || !$("win").hidden) return;
+    winTimers.forEach(clearTimeout); winTimers = [];
+    if (runRaf) cancelAnimationFrame(runRaf);
+    SND.hush();
+    $("fx").innerHTML = "";
+    for (let i = 0; i < n * n; i++) if (!tree[i] && grid[i] === U) { grid[i] = G; renderCell(i); }
+    persist();
+    cells.forEach(el => el.classList.remove("wave", "pop"));
+    $("pip").classList.remove("cheer");
+    parkTrain(makeTrain(), false);
+    showCard();
+    // the tap that skipped mustn't also land on the card (its backdrop closes it)
+    const eat = ev => { ev.stopPropagation(); ev.preventDefault(); off(); };
+    const off = () => { document.removeEventListener("click", eat, true); document.removeEventListener(e.type, off, true); };
+    document.addEventListener("click", eat, true);
+    setTimeout(() => document.addEventListener(e.type, off, true));
+  }
+  function skipOn() { document.addEventListener("pointerdown", skipShow, true); document.addEventListener("keydown", skipShow, true); }
+  function skipOff() { document.removeEventListener("pointerdown", skipShow, true); document.removeEventListener("keydown", skipShow, true); }
   // the win card sits in the middle of the board, kept on screen
   function cardOverBoard(card, board) {
     if (!card || !board) return;
@@ -538,6 +562,7 @@
   addEventListener("resize", winOverBoard);
 
   function showCard() {
+    skipOff();
     if (!parked) $("controls").classList.remove("hide");
     $("win").hidden = false; winOverBoard();
     // lift the card if it would sit on top of the parked train
