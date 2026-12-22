@@ -1,3 +1,6 @@
+/* iPhone: quick taps stay taps, never a double-tap zoom (pinch zoom still works). Rules further down that set
+   their own touch-action (boards, drag areas) still win. */
+html, body, button, a, input, select, textarea, label { touch-action: manipulation; }
 /* Dress-Up Closet: flat retro chibi, one warm-brown outline, flat fills. A cozy closet: peach wallpaper,
    a wooden rail with hangers, a round mint rug for the friend to stand on. */
 :root {
