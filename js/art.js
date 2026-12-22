@@ -73,6 +73,17 @@ window.ART = (() => {
     return d;
   };
 
+  // the top square of water with its wavy surface line (also lent to a lid-full tank while it sloshes at the win)
+  const surface = (x, y, S) => {
+    const top = y + S * 0.2;
+    const w = wavePath(x - S * 0.25, x + S * 1.25, top, S);
+    const body = wavePath(x, x + S, top, S);
+    return `<path d="${body} L${x + S} ${y + S + .5} L${x} ${y + S + .5} Z" fill="${WATER}"/>` +
+      `<svg x="${x}" y="${y}" width="${S}" height="${S}" viewBox="${x} ${y} ${S} ${S}" overflow="hidden"><g class="wave">` +
+      `<path d="${w}" transform="translate(0 ${S * 0.07})" fill="none" stroke="${CREST}" stroke-width="${S * 0.05}" stroke-linecap="round"/>` +
+      `<path d="${w}" fill="none" stroke="${WATER_LINE}" stroke-width="${S * 0.05}" stroke-linecap="round"/></g></svg>`;
+  };
+
   function board(regions, water, opts = {}) {
     const S = opts.S || 50, R = regions.length, C = regions[0].length;
     const showClues = opts.showClues !== false;
@@ -113,15 +124,11 @@ window.ART = (() => {
       const x = ox + c * S, y = oy + r * S;
       const open = tank(r - 1, c) === regions[r][c] && !isW(r - 1, c);
       const d = rise[r + "," + c];
-      s += `<g class="wc${d !== undefined ? " rise" : ""}"${d !== undefined ? ` style="animation-delay:${d}ms"` : ""}>`;
+      // top: the open surface of a part-filled tank; brim: the top square of a tank filled to the lid
+      const lip = open ? " top" : tank(r - 1, c) !== regions[r][c] ? " brim" : "";
+      s += `<g class="wc${lip}${d !== undefined ? " rise" : ""}" data-c="${c}"${d !== undefined ? ` style="animation-delay:${d}ms"` : ""}>`;
       if (open) {
-        const top = y + S * 0.2;
-        const w = wavePath(x - S * 0.25, x + S * 1.25, top, S);
-        const body = wavePath(x, x + S, top, S);
-        s += `<path d="${body} L${x + S} ${y + S + .5} L${x} ${y + S + .5} Z" fill="${WATER}"/>`;
-        s += `<svg x="${x}" y="${y}" width="${S}" height="${S}" viewBox="${x} ${y} ${S} ${S}" overflow="hidden"><g class="wave">` +
-          `<path d="${w}" transform="translate(0 ${S * 0.07})" fill="none" stroke="${CREST}" stroke-width="${S * 0.05}" stroke-linecap="round"/>` +
-          `<path d="${w}" fill="none" stroke="${WATER_LINE}" stroke-width="${S * 0.05}" stroke-linecap="round"/></g></svg>`;
+        s += surface(x, y, S);
       } else {
         s += `<rect x="${x}" y="${y}" width="${S + .5}" height="${S + .5}" fill="${WATER}"/>`;
       }
@@ -211,5 +218,5 @@ window.ART = (() => {
   const soundIcon = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${on
     ? '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>'
     : '<path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}</svg>`;
-  return { soundIcon, inner, fish, bubble, board, wavePath, FISH, O, WATER, WATER_LINE };
+  return { soundIcon, inner, fish, bubble, board, wavePath, surface, FISH, O, WATER, WATER_LINE };
 })();

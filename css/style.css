@@ -150,6 +150,14 @@ h1 { margin: 0; font-size: clamp(28px, 6vw, 40px); font-weight: 600; color: var(
 .rise-bubble { transform-box: fill-box; animation: bubble-up 2.2s ease-in infinite; opacity: 0; }
 @keyframes swim-in { from { transform: translateX(var(--from)); opacity: 0 } 15% { opacity: 1 } to { transform: translateX(0); opacity: 1 } }
 @keyframes fishbob { 0%,100% { transform: translateY(0) rotate(0) } 50% { transform: translateY(-4px) rotate(-4deg) } }
+/* win: the water sloshes up in a wave across the tanks, and bubbles fountain up from each tank */
+.board-svg .wc.slosh { transform-box: fill-box; transform-origin: 50% 100%; animation: slosh 1.15s ease-in-out both; }
+.board-svg .wc.brim.slosh { animation-name: slosh-brim; }
+@keyframes slosh { 0%,100% { transform: scaleY(1) } 22% { transform: scaleY(1.25) } 48% { transform: scaleY(.86) } 70% { transform: scaleY(1.12) } 88% { transform: scaleY(.97) } }
+@keyframes slosh-brim { 0%,100% { transform: scaleY(1.25) } 24% { transform: scaleY(.9) } 50% { transform: scaleY(1.22) } 72% { transform: scaleY(1.02) } 88% { transform: scaleY(1.2) } }
+.fount { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; animation: fount 1.5s cubic-bezier(.2,.75,.45,1) both; }
+@keyframes fount { 0% { transform: translate(0, 0) scale(.3); opacity: 0 } 12% { opacity: 1 } 75% { opacity: 1 } 100% { transform: translate(var(--dx), var(--dy)) scale(1.1); opacity: 0 } }
+#board.settled .swim, #board.settled .wc { animation: none !important; }
 @keyframes bubble-up { 0% { transform: translateY(0); opacity: 0 } 15% { opacity: 1 } 100% { transform: translateY(-40px); opacity: 0 } }
 
 /* ---------- modals ---------- */
@@ -180,7 +188,8 @@ h1 { margin: 0; font-size: clamp(28px, 6vw, 40px); font-weight: 600; color: var(
 .switch-row input:checked + i::after { transform: translateX(22px); }
 .switch-row input:focus-visible + i { outline: 3px solid var(--water); outline-offset: 2px; }
 
-.win { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 12px; pointer-events: none; }
+/* the win card sits below the board, where the tools were, so it never hides the fish */
+.win { display: flex; justify-content: center; padding: 6px 0 10px; }
 .win[hidden] { display: none; }
 .win-card { pointer-events: auto; }
 .win-card { text-align: left; animation: card-in .45s cubic-bezier(.3,1.4,.5,1) both; width: min(560px, 100%);
@@ -236,5 +245,5 @@ button:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   .sea-bg * { animation: none !important; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
-  .board-svg .pour, .rise-bubble { display: none; }
+  .board-svg .pour, .rise-bubble, .fountain { display: none; }
 }

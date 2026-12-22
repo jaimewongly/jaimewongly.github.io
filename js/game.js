@@ -32,6 +32,7 @@
   }
   function showMenu() {
     stopTimer();
+    stopShow();
     $("play").hidden = true; $("menu").hidden = false; $("win").hidden = true;
     tabs($("sizeTabs"), SIZES.map(s => [s, `${s}×${s}`]), save.size, v => { save.size = v; store(); showMenu(); });
     tabs($("diffTabs"), DIFFS, save.diff, v => { save.diff = v; store(); showMenu(); });
@@ -132,6 +133,7 @@
       G.elapsed = save.best[k] || 0;
     }
     save.size = n; save.diff = d; store();
+    stopShow(); $("board").classList.remove("settled");
     $("menu").hidden = true; $("play").hidden = false; $("win").hidden = true; $("play").classList.remove("won");
     $("pTitle").innerHTML = endless ? `${DIFFS.find(x => x[0] === d)[1]} · ${HOUSE_ICONS.svg("endless")} ${num}` : `${DIFFS.find(x => x[0] === d)[1]} · Puzzle ${i + 1}`;
     $("pSub").textContent = `${N} × ${N}`;
@@ -385,20 +387,41 @@
   function stopTimer() { clearInterval(tick); tick = null; }
 
   // ---------- the win ----------
-  // the win card sits in the middle of the board, kept on screen
-  function cardOverBoard(card, board) {
-    if (!card || !board) return;
-    card.style.translate = "";
-    if (!card.offsetWidth) return;
-    const p = card.offsetParent, o = p ? p.getBoundingClientRect() : { left: 0, top: 0 };
-    const b = board.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
-    if (!b.height || h > innerHeight - 16) return;
-    const x = Math.max(8, Math.min(innerWidth - w - 8, b.left + b.width / 2 - w / 2));
-    const y = Math.max(8, Math.min(innerHeight - h - 8, b.top + b.height / 2 - h / 2));
-    card.style.translate = `${Math.round(x - o.left - card.offsetLeft)}px ${Math.round(y - o.top - card.offsetTop)}px`;
+  // The card sits BELOW the board (in the place of the tools), so the fish and the water stay in view.
+  // During the show a tap or key anywhere skips to the card; the click that follows that tap is eaten.
+  let showT = [], showOn = false, ateTap = false;
+  function startShow() {
+    showOn = true; ateTap = false;
+    ["pointerdown", "keydown", "click"].forEach(t => document.addEventListener(t, skipShow, true));
   }
-  const winOverBoard = () => cardOverBoard($("win").querySelector(".win-card"), $("board"));
-  addEventListener("resize", winOverBoard);
+  function stopShow() {
+    showT.forEach(clearTimeout); showT = [];
+    if (!showOn) return;
+    showOn = false;
+    ["pointerdown", "keydown"].forEach(t => document.removeEventListener(t, skipShow, true));
+    if (!ateTap) document.removeEventListener("click", skipShow, true);
+  }
+  function skipShow(e) {
+    if (e.type === "click") {
+      if (ateTap) { e.preventDefault(); e.stopPropagation(); ateTap = false; }
+      if (!showOn) document.removeEventListener("click", skipShow, true);
+      return;
+    }
+    if (!showOn) return;
+    e.preventDefault(); e.stopPropagation();
+    ateTap = e.type === "pointerdown";
+    $("board").classList.add("settled");
+    G.svg && G.svg.querySelectorAll(".fountain").forEach(f => f.remove());
+    showCard();
+  }
+  function showCard() {
+    stopShow();
+    flatten();   // a skipped slosh gives the lid-full tanks their flat brims back
+    if (!G.done || $("play").hidden) return;
+    $("play").classList.add("won"); $("win").hidden = false;
+    $("nextBtn").focus({ preventScroll: true });
+    $("win").scrollIntoView({ block: "nearest", behavior: reduced() ? "auto" : "smooth" });
+  }
 
   function win() {
     stopTimer();
@@ -424,13 +447,47 @@
     render({}, { allOk: true });
     status("");
     const delay = swimFish();
+    if (!reduced()) { slosh(); startShow(); }
     setTimeout(() => SND.sparkle(), 150);
     $("winFish").innerHTML = A.fish(FISH_NAMES[G.i % 4], "joy");
     $("winTime").innerHTML = `${G.N}×${G.N} ${G.d}${G.endless ? " · endless " + E(G.n, G.d).n : ""} · ${fmt(secs)}` +
       (newBest && prev ? ` · <span class="new-best">new best!</span>` : prev ? ` · best ${fmt(prev)}` : "");
     const list = P[G.n][G.d];
     $("nextBtn").textContent = G.endless || G.i + 1 < list.length ? "Next puzzle" : "All puzzles";
-    setTimeout(() => { if (G.done && !$("play").hidden) { $("play").classList.add("won"); $("win").hidden = false; winOverBoard(); $("nextBtn").focus({ preventScroll: true }); } }, delay);
+    showT.push(setTimeout(showCard, delay));
+  }
+
+  // The water in every tank sloshes up and settles, in a wave that rolls across the tanks from the left,
+  // and bubbles fountain up out of each tank.
+  function slosh() {
+    const S = +G.svg.dataset.s, ox = +G.svg.dataset.ox, oy = +G.svg.dataset.oy;
+    let last = 0;
+    G.svg.querySelectorAll(".wc.top, .wc.brim").forEach(w => {
+      const d = +w.dataset.c * 85; last = Math.max(last, d);
+      // a tank full to the lid borrows a wavy surface while it sloshes (scaled to the brim at rest)
+      if (w.classList.contains("brim")) { const r = w.firstElementChild; w.dataset.flat = w.innerHTML; w.innerHTML = A.surface(+r.getAttribute("x"), +r.getAttribute("y"), S); }
+      w.classList.add("slosh"); w.style.animationDelay = d + "ms";
+    });
+    showT.push(setTimeout(flatten, last + 1250));
+    const per = innerWidth < 600 ? 9 : 11;
+    let h = "";
+    Object.keys(G.tanks).forEach(t => {
+      const top = G.level[t], cells = G.tanks[t].cells.filter(([r]) => r === top);
+      if (!cells.length) return;
+      for (let b = 0; b < per; b++) {
+        const [r, c] = cells[b % cells.length], bs = S * (0.2 + Math.random() * 0.24);
+        const x = ox + (c + 0.2 + Math.random() * 0.6) * S, y = oy + (r + 0.45) * S;
+        const dx = (Math.random() - 0.5) * S * 1.6, dy = -S * (1.5 + Math.random() * 1.8);
+        const delay = 150 + c * 85 + b * 120 + Math.random() * 80;
+        h += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="fount" style="--dx:${dx.toFixed(1)}px;--dy:${dy.toFixed(1)}px;animation-delay:${delay.toFixed(0)}ms;animation-duration:${(1.2 + Math.random() * 0.6).toFixed(2)}s">` +
+          `<g transform="scale(${(bs / 20).toFixed(3)}) translate(-10 -10)">${A.inner(A.bubble())}</g></g></g>`;
+      }
+    });
+    G.svg.querySelector(".fishlayer").insertAdjacentHTML("beforeend", `<g class="fountain">${h}</g>`);
+    showT.push(setTimeout(() => G.svg && G.svg.querySelectorAll(".fountain").forEach(f => f.remove()), 3400));
+  }
+  function flatten() {
+    G.svg && G.svg.querySelectorAll(".wc.slosh").forEach(w => { if (w.dataset.flat) { w.innerHTML = w.dataset.flat; delete w.dataset.flat; } w.classList.remove("slosh"); });
   }
 
   // Little fish swim into the fullest tanks, with bubbles.
