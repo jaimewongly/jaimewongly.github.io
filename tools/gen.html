@@ -146,7 +146,21 @@ async function run() {
   {
     const M = await kit("circus-tents/js/mascots.js"), J = M.A.bear, S = M.A.seal;
     const hat = rec(J.hat, { "#4ecdc4": "@h1@", "#ff6b6b": "@h2@", "#ffd166": "@hb@" });
-    const neck = rec(J.neck, { "#ffd166": "@rf@", "#f2b43a": "@rfd@" });
+    // his ruff's outline is drawn in the game with a non-scaling stroke (always 4 screen px), which reads heavy when he is
+    // drawn small (Jaime, via the arcade). Here the outline leaves the stretched group, its points worked out in his own
+    // frame, and gets an ordinary 4-unit line, so it scales with him like the rest of his outline.
+    const neck = ((g) => {
+      const m = g.match(/^<g transform="translate\(([-\d.]+),([-\d.]+)\) scale\(([-\d.]+),([-\d.]+)\) translate\(([-\d.]+),([-\d.]+)\)">([\s\S]*)<\/g>$/);
+      need(m, "jingles ruff group");
+      const [tx, ty, sx, sy, ox, oy] = m.slice(1, 7).map(Number);
+      const OUT_RE = /<path d="([^"]+)" fill="none" stroke="([^"]+)" stroke-width="([\d.]+)" vector-effect="non-scaling-stroke"([^>]*)\/>/;
+      const o = m[7].match(OUT_RE);
+      need(o, "jingles ruff outline");
+      let k = 0;
+      const d = o[1].replace(/-?\d+(?:\.\d+)?/g, (n) => (k++ % 2 === 0 ? tx + sx * (+n + ox) : ty + sy * (+n + oy)).toFixed(2));
+      return `<g transform="translate(${tx},${ty}) scale(${sx},${sy}) translate(${ox},${oy})">${m[7].replace(OUT_RE, "")}</g>` +
+        `<path d="${d}" fill="none" stroke="${o[2]}" stroke-width="${o[3]}"${o[4]}/>`;
+    })(rec(J.neck, { "#ffd166": "@rf@", "#f2b43a": "@rfd@" }));
     const item = rec(J.item, { "#ffd166": "@b1@", "#ff6b6b": "@b2@" });
     OUT.friends.jingles = { svg: M.build({ ...J, hat: "@HAT@", neck: "@NECK@", item: "@ITEM@" }, "idle", { vb: VB }), frags: { NECK: { own: neck }, HAT: { own: hat }, ITEM: { stick: PROPS.stick } } };
     // Pip's ball is drawn over everything, outside the head group; it becomes his own head frag
