@@ -19,8 +19,6 @@ window.LEELEE = (function () {
   const patch = () => `<ellipse cx="77" cy="111" rx="20" ry="25.5" fill="${DARK}" transform="rotate(22 77 111)"/><ellipse cx="123" cy="111" rx="20" ry="25.5" fill="${DARK}" transform="rotate(-22 123 111)"/>`;
   const BODY = "M70,158 C60,182 56,206 60,222 C63,236 90,238 96,230 L104,230 C110,238 137,236 140,222 C144,206 140,182 130,158 Z";
   const FEET = "M50,222 C58,214 92,214 100,226 L100,250 L50,250 Z M150,222 C142,214 108,214 100,226 L100,250 L150,250 Z";
-  // plush touches: pink paw pads
-  const pads = `<ellipse cx="78" cy="228" rx="7" ry="4.5" fill="#f2b8b8"/><ellipse cx="122" cy="228" rx="7" ry="4.5" fill="#f2b8b8"/>`;
   const face = (o) => {
     const eye = (x) => `<ellipse cx="${x}" cy="112" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${x}" cy="112" rx="5.33" ry="10.4" fill="${O}"/><circle cx="${x + 1.82}" cy="107.3" r="1.71" fill="#fff"/>`;
     return eye(78) + eye(122) +
@@ -37,7 +35,7 @@ window.LEELEE = (function () {
     return band + `<path d="${ARM_R}" fill="${DARK}"/><path d="${ARM_L}" fill="${DARK}"${tf}/>` +
       (up ? `<path d="${BODY}" fill="${FUR}" stroke="${O}" stroke-width="5" stroke-linejoin="round"/><path d="${FEET}" fill="${DARK}"/>` +
         `<clipPath id="llb"><path d="${BODY}"/></clipPath><g clip-path="url(#llb)">${band}<path d="${ARM_R}" fill="${DARK}"/></g>` : "") +
-      (belly ? `<ellipse cx="100" cy="199" rx="23" ry="21" fill="${BELLY}"/>` : "") + pads +
+      (belly ? `<ellipse cx="100" cy="199" rx="23" ry="21" fill="${BELLY}"/>` : "") +
 ""
   };
 

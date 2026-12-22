@@ -1,24 +1,25 @@
 /* Cross sums: layout and placeholder look. Theme colours are all in the first block, so a picked
    style drops in by changing these (plus js/art.js for names and drawings). */
 :root {
-  /* ---- theme colours: Dim Sums (look A, the dumpling house) ---- */
+  /* ---- theme colours: Dim Sums, the bamboo steamer look (Jaime's pick, 2026-12-21) ---- */
   --ink: #7a4e32;            /* house outline brown */
   --ink-soft: #8a6a55;
-  --bg: #e3f2e8;             /* soft mint tea */
+  --bg: #f6e6c4;             /* warm bamboo cream */
+  --bg-slat: #ecd6a9;        /* faint bamboo slats across the background */
   --paper: #fffaf0;
-  --accent: #e2715a;         /* title, chosen card, primary buttons: a warm coral */
-  --accent-dark: #c4573f;
-  --accent-soft: #fde2d6;
+  --accent: #3f9a85;         /* title, chosen card, primary buttons: jade-teal */
+  --accent-dark: #2f7d6b;
+  --accent-soft: #d6efe5;
   --sage: #8cc7a1;
-  --clue: #ecc98f;           /* clue squares: bamboo steamer lids */
-  --slat: #d3a464;           /* the lid's woven slats */
-  --blank: #d8ad6e;          /* squares with no clue: an empty steamer spot */
+  --clue: #e6c088;           /* clue squares: bamboo steamer lids */
+  --slat: #cc9c5c;           /* the lid's woven slats */
+  --blank: #cfa062;          /* squares with no clue: an empty steamer spot */
   --line: #7a4e32;           /* board lines */
-  --digit: #2f7d6b;          /* numbers you fill in: jade-teal ink */
-  --run: #fdebd4;            /* the run you're working on */
-  --cross: #f6f1e3;          /* the run crossing it */
+  --digit: #2f7d6b;          /* numbers you fill in: jade-teal (never red, which reads as wrong) */
+  --run: #fdf0d8;            /* the run you're working on */
+  --cross: #f8f1e1;          /* the run crossing it */
   --sel: #ffd37a;
-  --same: #d9f0e6;
+  --same: #d6efe5;
   --ok: #2f8a57;
   --bad: #d9443a;
   font-family: "Fredoka", system-ui, sans-serif;
@@ -27,14 +28,14 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
-body { background: var(--bg); -webkit-tap-highlight-color: transparent; }
+body { background: var(--bg) repeating-linear-gradient(180deg, transparent 0 37px, var(--bg-slat) 37px 40px); -webkit-tap-highlight-color: transparent; }
 button { font-family: inherit; color: inherit; cursor: pointer; }
 .hidden { display: none !important; }
 [hidden] { display: none !important; }
 
 /* ---------------- house title plate ---------------- */
-.hf { --hf-ink: var(--ink); --hf-title: var(--accent-dark); --hf-tag: var(--ink-soft); --hf-icon: var(--ink); --hf-shadow: #e8cfb3; }
-.hf-orn { left: -28px; top: -30px; width: 42px; height: 46px; animation: hf-bob 3.4s ease-in-out infinite; }
+.hf { --hf-ink: var(--ink); --hf-title: var(--accent-dark); --hf-tag: var(--ink-soft); --hf-icon: var(--ink); --hf-shadow: #e2c690; }
+.hf-orn { left: -18px; top: -40px; width: 72px; height: 57px; animation: hf-bob 3.4s ease-in-out infinite; }
 .hf-orn svg { width: 100%; height: 100%; display: block; }
 .hf-play { padding-top: 6px; padding-bottom: 8px; }
 .hf-play .hf-name { --hf-size: 21px; --hf-size-wide: 25px; --hf-size-tight: 18px; }
@@ -50,6 +51,8 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .pm-card:hover { transform: translateY(-2px); }
 .pm-card .nm { padding-right: 24px; font-size: 1.05rem; font-weight: 600; display: flex; align-items: center; gap: 5px; }
 .pm-card .nm svg { width: 1.1em; height: 1.1em; }
+#panelTitle .ds-food svg { width: 1.5em; height: 1.5em; vertical-align: -0.35em; }
+.pm-card .nm .ds-food svg { width: 1.6em; height: 1.6em; margin: -0.3em -0.1em -0.3em -0.2em; }
 .pm-card .ds { font-size: 0.8rem; color: var(--ink-soft); line-height: 1.2; }
 .pm-card .st { font-size: 0.78rem; font-weight: 600; color: var(--accent-dark); margin-top: 4px; }
 .pm-card.on { background: var(--accent); }
@@ -107,7 +110,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 #play { max-width: 1040px; margin: 0 auto; padding: 2px 12px 18px; }
 .play-area { display: flex; gap: 22px; justify-content: center; align-items: flex-start; }
 .boardcol { display: flex; flex-direction: column; align-items: center; }
-.board-wrap { --size: min(600px, calc(100vh - 150px), 58vw); padding: 3px; background: var(--line); border-radius: 14px; box-shadow: 0 5px 0 #e3c8a8; }
+.board-wrap { --size: min(600px, calc(100vh - 150px), 58vw); padding: 3px; background: var(--line); border-radius: 14px; box-shadow: 0 5px 0 #dcbd86; }
 .board {
   --n: 8; --cs: calc(var(--size) / var(--n));
   width: var(--size); height: var(--size);

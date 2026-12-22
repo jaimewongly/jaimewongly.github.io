@@ -127,7 +127,7 @@
     $("endlessPanel").hidden = mode !== "endless";
     $("dailyPanel").hidden = mode !== "daily";
     if (mode === "levels") {
-      $("panelTitle").innerHTML = `${HOUSE_ICONS.svg("levels")} Levels`;
+      $("panelTitle").innerHTML = `<i class="ds-food">${A.food(A.modeFood.levels, false)}</i> Levels`;
       $("panelCnt").textContent = `${nDone} of ${LEVELS.length} solved`;
       const box = $("levelGroups");
       box.innerHTML = "";
@@ -154,7 +154,7 @@
       });
     } else if (mode === "endless") {
       const k = eKey(eSize, eDiff), e = E(k), wait = waitingFor === k;
-      $("panelTitle").innerHTML = `${HOUSE_ICONS.svg("endless")} Endless`;
+      $("panelTitle").innerHTML = `<i class="ds-food">${A.food(A.modeFood.endless, false)}</i> Endless`;
       $("panelCnt").textContent = `${eSize} × ${eSize} · ${DNAME[eDiff]}`;
       seg($("sizes"), SIZES.map((n) => [n, `${n} × ${n}`]), eSize, (v) => { eSize = +v; store.set("eSize", eSize); renderMenu(); });
       seg($("diffs"), DIFFS, eDiff, (v) => { eDiff = v; store.set("eDiff", eDiff); renderMenu(); });
@@ -166,7 +166,7 @@
       $("carryBtn").hidden = wait || !(goodP(e.cur) && store.get("save-endless-" + k, null));
       fillStash(k);
     } else {
-      $("panelTitle").innerHTML = `${HOUSE_ICONS.svg("daily")} Daily`;
+      $("panelTitle").innerHTML = `<i class="ds-food">${A.food(A.modeFood.daily, false)}</i> Daily`;
       $("panelCnt").textContent = "";
       $("dayDate").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
       $("dStreak").textContent = streak;
@@ -611,6 +611,7 @@
     document.querySelectorAll("[data-name]").forEach((e) => (e.textContent = A.name));
     document.querySelectorAll("[data-tag]").forEach((e) => (e.textContent = A.tag));
     document.querySelectorAll("[data-orn]").forEach((e) => (e.innerHTML = A.ornament()));
+    document.querySelectorAll(".pm-card[data-m]").forEach((c) => { const i = c.querySelector(".nm i"); if (i && A.modeFood) { i.removeAttribute("data-hi"); i.className = "ds-food"; i.innerHTML = A.food(A.modeFood[c.dataset.m], false); } });
     $("winTitle").textContent = A.winTitle;
     $("winArt").innerHTML = A.winArt();
     if ($("howHost")) $("howHost").innerHTML = A.howArt();
