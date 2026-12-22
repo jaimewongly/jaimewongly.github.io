@@ -641,8 +641,10 @@
     if (reduced) return;
     const b = $("burst");
     const letters = M.whites.map((i) => M.sol[i]);
-    b.innerHTML = Array.from({ length: 14 }, (_, k) => `<i style="left:${5 + Math.random() * 90}%;animation-delay:${k * 0.08}s;--r:${Math.round(Math.random() * 60 - 30)}deg">${window.ART.tile(letters[(k * 7) % letters.length], 30)}</i>`).join("");
-    setTimeout(() => { b.innerHTML = ""; }, 3600);
+    // 28 opaque letter tiles rise from below and leave past the top, spread in even lanes across the screen
+    const N = 28;
+    b.innerHTML = Array.from({ length: N }, (_, k) => `<i style="left:${2 + ((k * 11) % N + Math.random()) * (92 / N)}%;animation-delay:${(k * 0.05).toFixed(2)}s;--r:${Math.round(Math.random() * 60 - 30)}deg">${window.ART.tile(letters[k % letters.length], 30)}</i>`).join("");
+    setTimeout(() => { b.innerHTML = ""; }, 4200);
   }
   $("winAdmire").addEventListener("click", () => closeSheet("winBack"));
   $("winAll").addEventListener("click", () => { closeSheet("winBack"); showPicker(); });
