@@ -119,11 +119,14 @@
     const gClouds = el("g", { class: "clouds" }, svg);
     const footX = (outer + inner) / 2, cw = (outer - inner) / 2 + 6;
     for (const sx of [-1, 1]) {
-      const x = sx * footX, y = G * 0.3;
-      const puffs = [[-0.62, 0.08, 0.28], [-0.24, -0.06, 0.36], [0.2, -0.04, 0.34], [0.6, 0.08, 0.26], [0, 0.12, 0.32]]
-        .map(([dx, dy, r]) => [x + dx * cw, y + dy * cw, r * cw]);
-      for (const [cx, cy, r] of puffs) el("circle", { cx, cy, r: r + 2.4, fill: O }, gClouds);
-      for (const [cx, cy, r] of puffs) el("circle", { cx, cy, r, fill: "#fffdf8" }, gClouds);
+      // one smooth outline (no stacked circles): a flat base and three soft bumps
+      const x = sx * footX, base = G * 0.3 + 0.38 * cw, w = cw * 0.98, h = cw * 0.62;
+      const pt = (u, v) => `${(x + u * w).toFixed(1)} ${(base + v * h).toFixed(1)}`;
+      const d = `M${pt(-1, 0)}A${(w * .3).toFixed(1)} ${(h * .5).toFixed(1)} 0 0 1 ${pt(-.52, -.62)}` +
+        `A${(w * .36).toFixed(1)} ${(h * .62).toFixed(1)} 0 0 1 ${pt(.18, -.78)}` +
+        `A${(w * .3).toFixed(1)} ${(h * .5).toFixed(1)} 0 0 1 ${pt(.7, -.42)}` +
+        `A${(w * .2).toFixed(1)} ${(h * .3).toFixed(1)} 0 0 1 ${pt(1, 0)}Z`;
+      el("path", { d, fill: "#fffdf8", stroke: O, "stroke-width": 2.4, "stroke-linejoin": "round" }, gClouds);
     }
     // the awning's bulbs, the hint arrow and the win flash sit on top of everything
     const gTopBulbs = el("g", { class: "bulbs" }, svg), awnBulbs = [];
