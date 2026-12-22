@@ -4,8 +4,8 @@
   /* ---- theme colours: Dim Sums, the bamboo steamer look (Jaime's pick, 2026-12-21) ---- */
   --ink: #7a4e32;            /* house outline brown */
   --ink-soft: #8a6a55;
-  --bg: #f6e6c4;             /* warm bamboo cream */
-  --bg-slat: #ecd6a9;        /* faint bamboo slats across the background */
+  --bg: #f3efe0;             /* picnic cream under the gingham */
+  --bg-check: rgba(198, 228, 211, 0.6); /* jade gingham stripes (where two cross, they deepen) */
   --paper: #fffaf0;
   --accent: #3f9a85;         /* title, chosen card, primary buttons: jade-teal */
   --accent-dark: #2f7d6b;
@@ -29,7 +29,7 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
-body { background: var(--bg) repeating-linear-gradient(180deg, transparent 0 37px, var(--bg-slat) 37px 40px); -webkit-tap-highlight-color: transparent; }
+body { background-color: var(--bg); background-image: linear-gradient(90deg, var(--bg-check) 50%, transparent 50%), linear-gradient(var(--bg-check) 50%, transparent 50%); background-size: 48px 48px; background-attachment: fixed; -webkit-tap-highlight-color: transparent; }
 button { font-family: inherit; color: inherit; cursor: pointer; }
 .hidden { display: none !important; }
 [hidden] { display: none !important; }
