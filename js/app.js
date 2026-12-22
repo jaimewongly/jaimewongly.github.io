@@ -92,6 +92,7 @@
     focus = null;
     runStart = null;
     $('win-modal').hidden = true;
+    stopShow(); clearShower();
     buildBoard();
     drawPageSky();
     render();
@@ -355,11 +356,113 @@
     return order.length * step;
   }
 
-  function shootingStar() {
-    if (reduceMotion()) { Sfx.whoosh(); return; }
-    const s = $('shooting');
-    s.classList.remove('go'); void s.offsetWidth; s.classList.add('go');
+  /* ---------- the win show: a shooting-star shower ----------
+     After the lines light up, 30+ flat shooting stars cross the whole sky (over and around the
+     board) in about 2.5 s: a few big "hero" stars and many small ones, each a star head with a
+     tapered tail in three flat star colours. The card waits for the busiest moment. A tap or key
+     during the show skips straight to the card. Reduced motion: no shower (see win()). */
+  const SHOWER_COLS = ['#ffd3e0', '#ffe3a3', '#fff6d8'];   // tail layers, outside in (the sky-star colours)
+  const SHOWER_PEAK = 1700;                                // ms after the shower starts: most stars in the sky
+  let show = null;                                         // { timers, skip } while the win show runs
+
+  function starD(r, ri) {
+    let d = '';
+    for (let k = 0; k < 10; k++) {
+      const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? ri : r;
+      d += (k ? 'L' : 'M') + (rr * Math.cos(a)).toFixed(2) + ' ' + (rr * Math.sin(a)).toFixed(2);
+    }
+    return d + 'Z';
+  }
+  // a tapered tail pointing back along -x from a head at 0,0: round at the head, a point at the end
+  const tailD = (w, len) => `M0 ${-w / 2}A${w / 2} ${w / 2} 0 0 1 0 ${w / 2}L${-len} 0Z`;
+
+  function showerLayer() {
+    let layer = $('shower');
+    if (!layer) {
+      layer = document.createElementNS(SVG, 'svg');
+      layer.id = 'shower';
+      layer.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(layer);
+    }
+    return layer;
+  }
+  function clearShower() { const l = $('shower'); if (l) l.remove(); }
+
+  // one shooting star: hero (big, outlined, slower) or small (flat, no outline, quick)
+  function launchStar(layer, o) {
+    const gEl = document.createElementNS(SVG, 'g');
+    const w = o.head * 2.3, len = o.tail;
+    const big = o.head >= 7;
+    SHOWER_COLS.forEach((c, i) => {
+      const f = [1, 0.62, 0.3][i];
+      const t = document.createElementNS(SVG, 'path');
+      t.setAttribute('d', tailD(w * f, len * [1, 0.72, 0.45][i]));
+      t.setAttribute('fill', c);
+      if (big && i === 0) { t.setAttribute('stroke', '#7a4e32'); t.setAttribute('stroke-width', '2'); t.setAttribute('stroke-linejoin', 'round'); }
+      gEl.appendChild(t);
+    });
+    const head = document.createElementNS(SVG, 'path');
+    head.setAttribute('d', starD(o.head * 1.55, o.head * 0.7));
+    head.setAttribute('fill', o.headCol);
+    head.setAttribute('class', 'shower-head');
+    if (big) { head.setAttribute('stroke', '#7a4e32'); head.setAttribute('stroke-width', '2'); head.setAttribute('stroke-linejoin', 'round'); }
+    gEl.appendChild(head);
+    layer.appendChild(gEl);
+    const rot = `rotate(${o.ang.toFixed(1)}deg)`;
+    const a = gEl.animate([
+      { transform: `translate(${o.x0}px, ${o.y0}px) ${rot}`, opacity: 0 },
+      { opacity: 1, offset: 0.12 },
+      { opacity: 1, offset: 0.78 },
+      { transform: `translate(${o.x1}px, ${o.y1}px) ${rot}`, opacity: 0 },
+    ], { duration: o.dur, easing: 'cubic-bezier(.35,.1,.7,1)', fill: 'both' });
+    head.animate([{ transform: 'rotate(0deg)' }, { transform: `rotate(${o.spin}deg)` }], { duration: o.dur, fill: 'both' });
+    a.onfinish = () => gEl.remove();
+  }
+
+  // the whole shower: ~36 stars, start times bunched toward the middle so the sky fills up, then thins out
+  function shootingShower(timers) {
+    const layer = showerLayer();
+    const W = innerWidth, H = innerHeight, s = Math.max(0.9, Math.min(1.5, Math.min(W, H) / 420));
+    const base = 44 + (Math.random() * 6 | 0);   // small stars
+    const heroes = [60, 350, 650, 900, 1150, 1450];  // ms: a few big hero stars spread through the shower
+    const stars = [];
+    heroes.forEach((t) => stars.push({ t: t + Math.random() * 120, hero: true }));
+    for (let k = 0; k < base; k++) stars.push({ t: (Math.random() + Math.random()) / 2 * 1900, hero: false });
+    const mainAng = 28 + Math.random() * 10;      // degrees below horizontal, falling left to right
+    for (const st of stars) {
+      const hero = st.hero, size = hero ? 10 + Math.random() * 3 : 3 + Math.random() * Math.random() * 5;
+      const ang = mainAng + (Math.random() - 0.5) * 22;
+      const rad = ang * Math.PI / 180;
+      const travel = (hero ? 0.85 : 0.4 + Math.random() * 0.4) * Math.hypot(W, H);
+      // start anywhere in the upper sky (they fade in, like real meteors) so they cross the board and the margins
+      const x0 = -0.15 * W + Math.random() * 1.05 * W;
+      const y0 = (hero ? -0.1 : -0.12 + Math.random() * 0.75) * H + (hero ? Math.random() * 0.3 * H : 0);
+      const o = {
+        head: size * s, tail: (hero ? 160 + Math.random() * 40 : 40 + size * 14 + Math.random() * 30) * s,
+        ang, x0: Math.round(x0), y0: Math.round(y0),
+        x1: Math.round(x0 + Math.cos(rad) * travel), y1: Math.round(y0 + Math.sin(rad) * travel),
+        dur: Math.round(hero ? 1300 + Math.random() * 250 : 800 + Math.random() * 450),
+        headCol: hero ? '#ffd95a' : SHOWER_COLS[2 - (Math.random() * 2 | 0)],
+        spin: (hero ? 160 : 90) * (Math.random() < 0.5 ? -1 : 1),
+      };
+      timers.push(setTimeout(() => launchStar(layer, o), Math.round(st.t)));
+    }
     Sfx.whoosh();
+    timers.push(setTimeout(() => Sfx.whoosh(), 800));
+  }
+
+  function stopShow() {
+    if (!show) return;
+    show.timers.forEach(clearTimeout);
+    document.removeEventListener('pointerdown', show.skip, true);
+    document.removeEventListener('keydown', show.skip, true);
+    show = null;
+  }
+  // a click that follows the skipping tap must not land on the card
+  function swallowNextClick() {
+    const eat = (ev) => { ev.preventDefault(); ev.stopPropagation(); document.removeEventListener('click', eat, true); };
+    document.addEventListener('click', eat, true);   // after sound.js's own unlock listener, which still runs
+    setTimeout(() => document.removeEventListener('click', eat, true), 600);
   }
 
   function win() {
@@ -383,16 +486,33 @@
     persist();
 
     render();
+    stopShow(); clearShower();
     const anim = !reduceMotion();
     const dur = lightUp(anim);
-    if (anim) setTimeout(shootingStar, Math.min(dur, 900));
 
     updateBest();
     fillWinCard(entry, isBest
       ? (prev ? 'A new best time!' : `Your first ${game.puzzle.w}×${game.puzzle.h} ${DIFF_NAME[store.diff]} solve!`)
       : `Best: ${fmt(prev)}`);
-    if (!anim) shootingStar();
-    setTimeout(() => { if (game.chartId === entry.id) { showWinCard(); Sfx.chime(); } }, anim ? dur + 1300 : 900);
+    const toCard = () => { stopShow(); if (game.chartId === entry.id) { showWinCard(); Sfx.chime(); } };
+    if (!anim) {   // reduced motion: no shower, lines lit at once, the card soon after
+      Sfx.whoosh();
+      setTimeout(toCard, 900);
+      return;
+    }
+    const timers = [];
+    const skip = (ev) => {
+      ev.preventDefault(); ev.stopPropagation();
+      clearShower(); lightUp(false);
+      if (ev.type === 'pointerdown' || ev.key === ' ' || ev.key === 'Enter') swallowNextClick();
+      toCard();
+    };
+    show = { timers, skip };
+    document.addEventListener('pointerdown', skip, true);   // added after sound.js's listeners, so they still run first
+    document.addEventListener('keydown', skip, true);
+    const start = Math.max(500, dur - 150);   // the shower starts as the last lines light
+    timers.push(setTimeout(() => shootingShower(timers), start));
+    timers.push(setTimeout(toCard, start + SHOWER_PEAK));
   }
 
   // The win card. Only its own buttons close it (never a click outside), and the
