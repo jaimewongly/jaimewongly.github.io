@@ -178,7 +178,8 @@
   // ---------- play ----------
   function pick(k) {
     if (st.done) return;
-    if (!st.repeats && st.cur.includes(k)) { S.sfx.nope(); say(`${T.NAMES[k]} is already in this row. Each flavour goes in once.`); return; }
+    // a grayed-out flavour (already in the row): tapping it again takes it back out (Jaime)
+    if (!st.repeats && st.cur.includes(k)) { const j = st.cur.indexOf(k); st.cur[j] = null; st.sel = j; S.sfx.remove(); persist(); render(); return; }
     const j = nextSlot();
     if (j < 0) { S.sfx.nope(); say("This row is full. Serve it, or tap one to take it out."); return; }
     st.cur[j] = k; st.sel = null;
