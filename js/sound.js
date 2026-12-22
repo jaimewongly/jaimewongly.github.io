@@ -31,7 +31,7 @@
       master = ctx.createGain(); master.gain.value = VOLUME;
       master.connect(soften); outChain(ctx, soften);
     }
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});   // a context closed by revive() rejects quietly
     return ctx;
   }
 
