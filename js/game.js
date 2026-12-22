@@ -506,8 +506,28 @@
       const r = Math.floor(i / n), col = i % n;
       setTimeout(() => { c.classList.remove("lift"); void c.offsetWidth; c.classList.add("lift"); }, ((n - 1 - r) + col) * 70);
     });
-    streamers();
+    storm();
     setTimeout(() => { celebrating = false; then(); }, (2 * n) * 70 + 700);
+  }
+  // The win: dozens of patterned balloons rise from the bottom, for about four seconds. A tap clears them.
+  function storm() {
+    const box = document.createElement("div"); box.className = "storm"; box.setAttribute("aria-hidden", "true");
+    const W = innerWidth, count = Math.round(Math.min(46, Math.max(26, W / 22)));
+    for (let s = 0; s < count; s++) {
+      const i = document.createElement("i"), size = 34 + Math.random() * 62;
+      i.innerHTML = ART.fancy(s + Math.random() * 1000);
+      i.style.width = size + "px"; i.style.height = size * 38 / 28 + "px";
+      i.style.left = (s / count * 104 - 4 + Math.random() * 4) + "%";
+      i.style.setProperty("--t", (2.3 + Math.random() * 1.1 - size / 200).toFixed(2) + "s");
+      i.style.setProperty("--d", (Math.random() * 1.3).toFixed(2) + "s");
+      i.style.setProperty("--s", (4 + Math.random() * 10).toFixed(0) + "px");
+      i.style.zIndex = Math.round(size);
+      box.appendChild(i);
+    }
+    const end = () => { if (!box.isConnected) return; box.classList.add("go"); setTimeout(() => box.remove(), 320); };
+    box.addEventListener("pointerdown", end);
+    document.body.appendChild(box);
+    setTimeout(end, 4300);
   }
   function streamers() {
     const box = document.createElement("div"); box.className = "streamers";
