@@ -319,6 +319,8 @@ async function newFriends() {
         `<path d="M100,115 C114,115 124,121 127,130 C131,143 118,153 100,153 C82,153 69,143 73,130 C76,121 86,115 100,115 Z" fill="${WHITE}"/>`,
       body: `<rect x="0" y="140" width="200" height="120" fill="${WHITE}"/><ellipse cx="100" cy="204" rx="24" ry="24" fill="#e6e2ec"/>`,
       // a cream tail with a grey tip, as in his picture
+      // Mochi's face with white brows and no lash (Jaime, 2026-12-22)
+      face: (o) => K.face(o).replaceAll('fill="#fff1e8"', `fill="${WHITE}"`).replace(/<path d="M[^"]*" stroke="#7a4e32" stroke-width="2\.6" stroke-linecap="round"\/>/, ""),
       tail: `<path d="${tail}" fill="none" stroke="${O}" stroke-width="25" stroke-linecap="round"/><path d="${tail}" fill="none" stroke="${WHITE}" stroke-width="15" stroke-linecap="round"/>` +
         `<path d="M181,180 C181,175 186,170 194,170" fill="none" stroke="${GREY}" stroke-width="15" stroke-linecap="round"/>` };
     OUT.friends.luigi = { svg: M.build(spec, "idle", { vb: VB }), frags: { NECK: { own: rec(K.neck, { "#ff8fb8": "@bt@" }) } } };
@@ -335,7 +337,7 @@ async function newFriends() {
       ears: ["M40,80 C30,60 46,44 62,52 C72,57 74,68 68,76 Z", "M160,80 C170,60 154,44 138,52 C128,57 126,68 132,76 Z"],
       earIn: `<path d="M48,72 C44,62 50,55 58,58 C64,61 65,67 62,71 Z M152,72 C156,62 150,55 142,58 C136,61 135,67 138,71 Z" fill="${PINK}"/>`,
       headPatch: `<path d="M30,140 C34,120 56,118 72,128 C84,122 116,122 128,128 C144,118 166,120 170,140 C170,164 136,174 100,174 C64,174 30,164 30,140 Z" fill="${CREAM}"/><ellipse cx="124" cy="104" rx="19" ry="21" fill="#c98444"/>`,
-      face: () => `<ellipse cx="76" cy="110" rx="8.2" ry="13.2" fill="#fffaf2"/><ellipse cx="124" cy="110" rx="8.2" ry="13.2" fill="#fffaf2"/><ellipse cx="76" cy="110" rx="5.6" ry="10.6" fill="${O}"/><ellipse cx="124" cy="110" rx="5.6" ry="10.6" fill="${O}"/><circle cx="78" cy="105" r="1.9" fill="#fff"/><circle cx="126" cy="105" r="1.9" fill="#fff"/>` +
+      face: () => `<ellipse cx="76" cy="84" rx="6.5" ry="3.6" fill="#fff3df"/><ellipse cx="124" cy="84" rx="6.5" ry="3.6" fill="#fff3df"/><ellipse cx="76" cy="110" rx="8.2" ry="13.2" fill="#fffaf2"/><ellipse cx="124" cy="110" rx="8.2" ry="13.2" fill="#fffaf2"/><ellipse cx="76" cy="110" rx="5.6" ry="10.6" fill="${O}"/><ellipse cx="124" cy="110" rx="5.6" ry="10.6" fill="${O}"/><circle cx="78" cy="105" r="1.9" fill="#fff"/><circle cx="126" cy="105" r="1.9" fill="#fff"/>` +
         `<ellipse cx="58" cy="132" rx="11" ry="6.5" fill="#ffb0c0"/><ellipse cx="142" cy="132" rx="11" ry="6.5" fill="#ffb0c0"/>` +
         `<path d="M94,122 Q100,118 106,122 Q104,128 100,130 Q96,128 94,122 Z" fill="#ff7f9c" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` +
         `<path d="M91,136 Q95.5,141 100,136 Q104.5,141 109,136" fill="none" stroke="${O}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>` + CRUMBS + WHISK };
