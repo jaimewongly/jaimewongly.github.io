@@ -617,7 +617,11 @@
       later(card, 700);
       return;
     }
-    const step = Math.max(45, Math.min(130, 1500 / order.length));
+    // the ripple: a wave rolls across the sheet from the top-left corner; each parcel hops as it
+    // reaches it and its bow spins down onto the knot. Timing follows distance, so the wave reads clearly.
+    const dist = parcels.map(p => p.r + p.h / 2 + p.c + p.w / 2), dMin = Math.min(...dist), dMax = Math.max(...dist);
+    const SPAN = Math.min(1500, 500 + 90 * n);
+    const at = i => 250 + (dMax > dMin ? (dist[i] - dMin) / (dMax - dMin) : 0) * SPAN;
     order.forEach((i, k) => later(() => {
       bowSet.add(i);
       const g = board.querySelector(`.parcel[data-i="${i}"]`);
@@ -626,34 +630,45 @@
         const inside = puz.clues.findIndex(([r, c]) => r >= p.r && r < p.r + p.h && c >= p.c && c < p.c + p.w);
         const stamp = inside >= 0 ? [puz.clues[inside][0] - p.r, puz.clues[inside][1] - p.c] : null;
         g.innerHTML = ART.parcel(pad + p.c * cs, pad + p.r * cs, p.w, p.h, cs, p.k, { stamp, bow: true });
-        g.classList.remove("hop"); void g.getBBox; g.classList.add("hop");
+        const b = g.querySelector(".bowpop"); if (b) b.classList.add("spin");
+        g.classList.remove("hop", "wave"); void g.getBBox; g.classList.add("wave");
       }
       SND.bow(0, k);
-    }, 250 + k * step));
-    const tPost = 250 + order.length * step + 300;
+    }, at(i)));
+    const tPost = 250 + SPAN + 450;
     later(() => {
       $("postmark").innerHTML = ART.postmark(); $("postmark").classList.add("on");
       const w = $("board-wrap"); w.classList.remove("thud"); void w.offsetWidth; w.classList.add("thud");
       SND.thump();
-      envelopes();
+      burst();
       SND.twinkle(0.25);
     }, tPost);
     later(() => { m.classList.remove("cheer"); m.innerHTML = ART.mouse("wave"); m.classList.add("waving"); }, tPost + 900);
-    later(card, tPost + 1500);
+    later(card, tPost + 1700);   // after the burst has peaked and begun to drift down
   }
-  function envelopes() {
-    const sky = $("sky"), r = board.getBoundingClientRect();
+  // The postmark's burst: the game's own envelopes, stamps and bows fly out from the postmark,
+  // spinning, then tumble down past the sheet.
+  function burst() {
+    const sky = $("sky"), pm = $("postmark").getBoundingClientRect(), r = board.getBoundingClientRect();
     const fills = ["#fffdf7", "#ffd3dc", "#cfe3fb", "#fff0a8", "#c9ecd9", "#e8d8f6"];
-    const count = window.innerWidth < 600 ? 14 : 22;
+    const count = window.innerWidth < 600 ? 34 : 40, reach = Math.max(r.width, 300) * 0.75;
+    const ox = pm.left + pm.width * 0.27, oy = pm.top + pm.height / 2;   // the round date-stamp
     let h = "";
     for (let i = 0; i < count; i++) {
-      const x = r.left + r.width * (0.1 + Math.random() * 0.8), y = r.top + r.height * (0.35 + Math.random() * 0.5);
-      const s = 28 + Math.random() * 20, dx = (Math.random() - 0.5) * 260, dy = -(r.top + r.height * 0.6 + 120 + Math.random() * 160);
-      h += `<div class="env" style="left:${x}px;top:${y}px;--s:${s}px;--dx:${dx}px;--dy:${dy}px;--r:${(Math.random() - 0.5) * 70}deg;--dur:${2.6 + Math.random() * 1.6}s;animation-delay:${Math.random() * 0.5}s">${ART.envelope(fills[i % fills.length])}</div>`;
+      const kind = i % 3, a = (i / count) * Math.PI * 2 + Math.random() * 0.3, d = reach * (0.45 + Math.random() * 0.6);
+      const dx = Math.cos(a) * d, dy = Math.sin(a) * d * 0.85 - 60, fall = 160 + Math.random() * 220;
+      const s = kind === 0 ? 30 + Math.random() * 16 : kind === 1 ? 24 + Math.random() * 12 : 32 + Math.random() * 14;
+      const art = kind === 0 ? ART.envelope(fills[i % fills.length]) : kind === 1 ? stampPiece(i) : bowPiece();
+      h += `<div class="pop" style="left:${ox}px;top:${oy}px;--s:${s}px;--dx:${dx.toFixed(0)}px;--dy:${dy.toFixed(0)}px;--fx:${(dx * 1.25).toFixed(0)}px;--fy:${(dy + fall).toFixed(0)}px;--r:${((Math.random() - 0.5) * 720).toFixed(0)}deg;--dur:${(2.3 + Math.random() * 0.9).toFixed(2)}s;animation-delay:${(Math.random() * 0.12).toFixed(2)}s">${art}</div>`;
     }
     sky.innerHTML = h;
-    later(() => { sky.innerHTML = ""; }, 5200);
+    later(() => { sky.innerHTML = ""; }, 3800);
   }
+  const stampPiece = i => {
+    const face = ART.STAMPS[i % ART.STAMPS.length];
+    return `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="${ART.stampPath(3, 3, 34, 34, 2.2)}" fill="#fffdf7" stroke="${ART.O}" stroke-width="2"/><rect x="9" y="9" width="22" height="22" rx="2" fill="${face}"/><path d="M17,19 c-3,-4 3,-6 3,-2 c0,-4 6,-2 3,2 l-3,3 z" fill="#fffdf7"/></svg>`;
+  };
+  const bowPiece = () => `<svg viewBox="-28 -20 56 40" xmlns="http://www.w3.org/2000/svg">${ART.bow(0, 0, 1)}</svg>`;
   function showCard(t, beat, first) {
     $("win-mabel").innerHTML = ART.mouse("cheer", { happy: true });
     $("win-title").textContent = mode() === "daily" ? "Today's sheet is wrapped!" : "All wrapped up!";

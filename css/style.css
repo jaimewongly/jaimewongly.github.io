@@ -72,6 +72,11 @@ button { font: inherit; color: inherit; }
 @keyframes hop { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-7px) scale(1.02); } }
 .bowpop { transform-box: fill-box; transform-origin: 50% 50%; animation: bow-in .34s cubic-bezier(.3,1.6,.5,1); }
 @keyframes bow-in { from { transform: scale(0) rotate(-30deg); } }
+/* the win ripple: each parcel bobs up as the wave passes and its bow spins down onto the knot */
+.parcel.wave { animation: wave-hop .5s cubic-bezier(.3,.7,.4,1); }
+@keyframes wave-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-12px) scale(1.04, 1.06); } 70% { transform: translateY(1px) scale(1.03, .96); } }
+.bowpop.spin { animation: bow-spin .62s cubic-bezier(.25,.8,.4,1.15); }
+@keyframes bow-spin { 0% { transform: translateY(-34px) scale(1.9) rotate(-720deg); opacity: 0; } 25% { opacity: 1; } 75% { transform: translateY(2px) scale(.92) rotate(12deg); } 100% { transform: none; } }
 .stamp-hint { animation: glow 0.7s ease-in-out 4 alternate; transform-box: fill-box; transform-origin: 50% 50%; }
 @keyframes glow { from { opacity: .35; transform: scale(.92); } to { opacity: 1; transform: scale(1.08); } }
 .drag-box { animation: march .6s linear infinite; }
@@ -100,17 +105,18 @@ button { font: inherit; color: inherit; }
 .board-wrap.thud { animation: thud .3s ease-out; }
 @keyframes thud { 30% { transform: translateY(3px); } }
 
-/* envelope confetti */
+/* the win sky (burst pieces fly here) */
 .sky { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 15; }
-.env { position: absolute; width: var(--s); animation: flutter-up var(--dur) cubic-bezier(.25,.6,.4,1) forwards; opacity: 0; }
-.env svg { display: block; width: 100%; height: auto; animation: rock .5s ease-in-out infinite alternate; }
-@keyframes flutter-up {
-  0% { opacity: 0; transform: translate(0, 0) rotate(0) scale(.5); }
-  10% { opacity: 1; }
-  80% { opacity: 1; }
-  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(1); }
+/* the postmark burst: envelopes, stamps and bows fly out, spinning, then tumble down */
+.pop { position: absolute; width: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); opacity: 0; animation: pop-out var(--dur) linear forwards; }
+.pop svg { display: block; width: 100%; height: auto; overflow: visible; }
+@keyframes pop-out {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0) scale(.3); animation-timing-function: cubic-bezier(.15,.8,.35,1); }
+  6% { opacity: 1; }
+  28% { transform: translate(var(--dx), var(--dy)) rotate(calc(var(--r) * .5)) scale(1.1); animation-timing-function: cubic-bezier(.5,0,.8,.6); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--fx), var(--fy)) rotate(var(--r)) scale(.9); }
 }
-@keyframes rock { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
 
 .toast {
   position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 30; width: max-content; max-width: min(90vw, 440px);
