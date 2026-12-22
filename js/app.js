@@ -8,6 +8,7 @@
   const S = A.S, N = T.N, W = A.WALL;
   const DIFFS = ["easy", "medium", "hard"], DIFF_NAME = { easy: "Easy", medium: "Medium", hard: "Hard" };
   const reduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let showTimers = [];   // the win show's pending timers
 
   // ---------- saved progress ----------
   const KEY = "toy-box-v1";
@@ -219,11 +220,14 @@
     $("board-wrap").classList.add("won");
     // the mask whooshes out through the gap with fire in its eyes, the torches flare, and the others give a little hop
     const hero = el(0);
+    endShow();
     if (!reduced()) {
       hero.classList.add("out");   // its eyes light up first, then it slides out
-      setTimeout(() => { if (done) hero.style.transform = `translate(${(N + 0.9) * S}px, ${T.EXIT_ROW * S}px)`; }, 450);
+      showTimers.push(setTimeout(() => { if (done) { heroOut(); sparks(); } }, 450));
       blocks.forEach((b, k) => { if (k) { const e = el(k); e.style.setProperty("--d", (0.25 + Math.random() * 0.25).toFixed(2) + "s"); e.classList.add("hop"); } });
-      setTimeout(confetti, 750);
+      showTimers.push(setTimeout(confetti, 750));
+      // a tap or a key press anywhere skips straight to the card
+      window.addEventListener("pointerdown", skipShow, true); window.addEventListener("keydown", skipShow, true);
     }
     $("win-art").innerHTML = A.winArt();
     SND.out();
@@ -239,7 +243,24 @@
       $("win-next").textContent = last ? "Pick a level" : "Next level";
     }
     say(perfect ? "Out in the fewest moves possible. Lovely!" : `It got away! Can you do it in ${fewest}? Tap Restart to try again.`);
-    setTimeout(() => { if (done) { SND.win(0.05); $("win").hidden = false; } }, reduced() ? 200 : 1500);
+    showTimers.push(setTimeout(() => { if (done) showCard(); }, reduced() ? 200 : 2500));
+  }
+  function heroOut() { el(0).style.transform = `translate(${(N + 0.9) * S}px, ${T.EXIT_ROW * S}px)`; }
+  function endShow() {
+    showTimers.forEach(clearTimeout); showTimers = [];
+    window.removeEventListener("pointerdown", skipShow, true); window.removeEventListener("keydown", skipShow, true);
+  }
+  function showCard() { endShow(); SND.win(0.05); $("win").hidden = false; }
+  function skipShow(e) {
+    if (!done) { endShow(); return; }
+    e.preventDefault(); e.stopPropagation();
+    heroOut(); $("confetti").innerHTML = ""; $("sparks").innerHTML = "";
+    showCard();
+    if (e.type === "pointerdown") {   // swallow the click that follows this tap, so it can't hit the card
+      const eat = (c) => { c.preventDefault(); c.stopPropagation(); };
+      window.addEventListener("click", eat, { capture: true, once: true });
+      setTimeout(() => window.removeEventListener("click", eat, true), 700);
+    }
   }
   function confetti() {
     const fx = $("confetti"); fx.innerHTML = "";
@@ -259,7 +280,28 @@
     }
     setTimeout(() => { fx.innerHTML = ""; }, 2200);
   }
-  function hideWin() { $("win").hidden = true; }
+  // sparks and embers rise from each torch flame as the mask gets away
+  function sparks() {
+    const fx = $("sparks"); fx.innerHTML = "";
+    const box = fx.getBoundingClientRect();
+    const cols = [A.colors.flame, A.colors.flameCore, A.colors.hero, A.colors.flame, A.colors.flameCore];
+    document.querySelectorAll("#board .torch .flame").forEach((f) => {
+      const r = f.getBoundingClientRect(), x = r.left + r.width / 2 - box.left, y = r.top + r.height * 0.3 - box.top;
+      for (let j = 0; j < 14; j++) {
+        const s = document.createElement("span"), big = j % 4 === 0;
+        s.className = big ? "spark big" : "spark";
+        s.style.left = (x + Math.random() * 8 - 4).toFixed(1) + "px"; s.style.top = y.toFixed(1) + "px";
+        s.style.background = cols[j % cols.length];
+        s.style.animationDelay = (Math.random() * 0.5).toFixed(2) + "s";
+        s.style.animationDuration = (1 + Math.random() * 0.6).toFixed(2) + "s";
+        s.style.setProperty("--dx", (Math.random() * 60 - 30).toFixed(0) + "px");
+        s.style.setProperty("--dy", (-70 - Math.random() * 90).toFixed(0) + "px");
+        fx.appendChild(s);
+      }
+    });
+    setTimeout(() => { fx.innerHTML = ""; }, 2600);
+  }
+  function hideWin() { endShow(); $("win").hidden = true; }
   $("admire-btn").addEventListener("click", hideWin);
   function nextLevel() {
     const d = store.diff;
