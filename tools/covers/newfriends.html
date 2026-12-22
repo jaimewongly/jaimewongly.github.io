@@ -267,6 +267,9 @@ const KIT = {
       return `<g transform="translate(166 236)">${c(-24, "&#9824;", O)}${c(0, "&#9829;", "#e8505b")}${c(24, "&#9827;", O)}</g>`; })() },
 };
 
+// a few cookie crumbs stuck on Cheese's cheeks (Jaime, 2026-12-21: "crumbs on the cheeks everywhere")
+const CRUMBS = [[48, 141, 4], [58, 147, 3], [145, 143, 3.8], [154, 136, 2.8]]
+  .map(([x, y, r]) => `<path d="M${x - r},${y} Q${x - r},${y - r} ${x},${y - r} Q${x + r * 1.1},${y - r * .8} ${x + r},${y + .3} Q${x + r * .7},${y + r} ${x - .2},${y + r} Q${x - r},${y + r * .9} ${x - r},${y} Z" fill="#e9b86e" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>`).join("");
 async function kitSvg(k) {
   if (k.snowball) {
     window.Art = window.Art || {};
@@ -324,14 +327,14 @@ async function kitSvg(k) {
   let spec = { ...MASCOTS.A[k.who], ...(k.patch || {}) };
   if (k.hamster) {
     const FUR = "#f2b56b", CREAM = "#fff3df", PINK = "#ffb6c6";
-    spec = { ...spec, fur: FUR, belly: CREAM, paws: "#e9a25a", feet: "#e9a25a", hat: "",
+    spec = { ...spec, fur: FUR, belly: CREAM, paws: "#e9a25a", feet: "#e9a25a", hat: "", neck: "", fullChin: false,   // no lei: that is Capy's
       ears: ["M40,80 C30,60 46,44 62,52 C72,57 74,68 68,76 Z", "M160,80 C170,60 154,44 138,52 C128,57 126,68 132,76 Z"],
       earIn: `<path d="M48,72 C44,62 50,55 58,58 C64,61 65,67 62,71 Z M152,72 C156,62 150,55 142,58 C136,61 135,67 138,71 Z" fill="${PINK}"/>`,
       headPatch: `<path d="M30,140 C34,120 56,118 72,128 C84,122 116,122 128,128 C144,118 166,120 170,140 C170,164 136,174 100,174 C64,174 30,164 30,140 Z" fill="${CREAM}"/><ellipse cx="124" cy="104" rx="19" ry="21" fill="#c98444"/>`,
       face: () => `<ellipse cx="76" cy="110" rx="8.2" ry="13.2" fill="#fffaf2"/><ellipse cx="124" cy="110" rx="8.2" ry="13.2" fill="#fffaf2"/><ellipse cx="76" cy="110" rx="5.6" ry="10.6" fill="${O}"/><ellipse cx="124" cy="110" rx="5.6" ry="10.6" fill="${O}"/><circle cx="78" cy="105" r="1.9" fill="#fff"/><circle cx="126" cy="105" r="1.9" fill="#fff"/>` +
         `<ellipse cx="58" cy="132" rx="11" ry="6.5" fill="#ffb0c0"/><ellipse cx="142" cy="132" rx="11" ry="6.5" fill="#ffb0c0"/>` +
         `<path d="M94,122 Q100,118 106,122 Q104,128 100,130 Q96,128 94,122 Z" fill="#ff7f9c" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` +
-        `<path d="M91,136 Q95.5,141 100,136 Q104.5,141 109,136" fill="none" stroke="${O}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>` };
+        `<path d="M91,136 Q95.5,141 100,136 Q104.5,141 109,136" fill="none" stroke="${O}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>` + CRUMBS };
   }  if (k.fix) spec = k.fix(spec);
   if (k.chef) spec = { ...spec, hat: CHEF };
 

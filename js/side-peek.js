@@ -5,14 +5,11 @@
    visit, sides alternating. Never takes taps. Reduced motion: no side peekers. */
 (() => {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const ROSTER = [   // file in img/friends, and its width:height
-    ["yarn-paws", 142 / 172],        // Luigi
-    ["little-lagoons", 122 / 168],   // Capy, in his lei
-    ["skunky", 150 / 174],           // Skunky
-    ["slitherlink", 239 / 300],        // Baba
-    ["big-top-meadow", 70 / 110],    // Jingles
-    ["sock-drawer", 68 / 84],        // Tumble
-    ["teacup-cryptics", 79 / 78],    // Rosie
+  // the peekers in their party hats (Jaime, 2026-12-21): file in img/friends, and its width:height
+  const ROSTER = [
+    ["party-luigi", 147 / 220], ["party-capy", 132 / 220], ["party-skunky", 175 / 220],
+    ["party-baba", 139 / 220], ["party-jingles", 140 / 220], ["party-tumble", 147 / 220],
+    ["party-rosie", 175 / 220], ["party-lion", 150 / 220], ["party-cheese", 131 / 220],
   ];
   for (let i = ROSTER.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ROSTER[i], ROSTER[j]] = [ROSTER[j], ROSTER[i]]; }
   const css = document.createElement("style");
