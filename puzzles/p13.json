@@ -1,0 +1,203 @@
+{
+ "id": "p13",
+ "title": "The Kitchen",
+ "level": "Chewy",
+ "blurb": "A ladle, a sieve and a very full freezer.",
+ "grid": [
+  "SIEVE#LADLE",
+  "O#V#A#E#A#M",
+  "BLESSED#YAP",
+  "E###T###T#T",
+  "RIM#EGO#ICY",
+  "##A#R#A#M##",
+  "SUN#NOT#EYE",
+  "T#A###M###A",
+  "EGG#FREEZER",
+  "A#E#R#A#O#N",
+  "MERRY#LIONS"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "SIEVE",
+   "kind": "blank",
+   "clue": "A memory like a ___ (forgets everything)",
+   "nudge": "A mesh bowl for sifting flour.",
+   "why": "A *sieve* is a mesh bowl that lets flour through but holds the lumps back. A memory like a sieve lets everything slip through!"
+  },
+  "4A": {
+   "answer": "LADLE",
+   "kind": "definition",
+   "clue": "Deep spoon for serving soup",
+   "nudge": "It has a long handle and a big round bowl.",
+   "why": "A *ladle* is a big, deep spoon for scooping soup into bowls."
+  },
+  "7A": {
+   "answer": "BLESSED",
+   "kind": "definition",
+   "clue": "Very lucky, and thankful for it",
+   "nudge": "Feeling lucky to have something.",
+   "why": "*Blessed* means very lucky or thankful, like being blessed with a big kitchen."
+  },
+  "8A": {
+   "answer": "YAP",
+   "kind": "definition",
+   "clue": "Little dog's bark",
+   "nudge": "Short, sharp and high.",
+   "why": "A *yap* is the high bark of a small dog, often heard when someone opens the fridge."
+  },
+  "9A": {
+   "answer": "RIM",
+   "kind": "definition",
+   "clue": "Edge of a plate or cup",
+   "nudge": "Run a finger round the top of a glass and you trace it.",
+   "why": "The *rim* is the edge around the top of a bowl, cup or plate."
+  },
+  "11A": {
+   "answer": "EGO",
+   "kind": "definition",
+   "clue": "Your sense of how important you are",
+   "nudge": "A big one makes someone boastful.",
+   "why": "Your *ego* is how you see yourself. Someone with a big ego thinks a lot of themselves."
+  },
+  "13A": {
+   "answer": "ICY",
+   "kind": "definition",
+   "clue": "Freezing cold to the touch",
+   "nudge": "Covered in ice.",
+   "why": "*Icy* means very cold, or covered in ice."
+  },
+  "14A": {
+   "answer": "SUN",
+   "kind": "playful",
+   "clue": "It rises every morning, no yeast needed?",
+   "nudge": "It's up in the sky all day.",
+   "why": "The *sun* rises every morning without any yeast at all, unlike bread dough!"
+  },
+  "15A": {
+   "answer": "NOT",
+   "kind": "blank",
+   "clue": "Believe it or ___",
+   "nudge": "A small word that turns yes into no.",
+   "why": "'Believe it or *not*' is what people say before something surprising."
+  },
+  "16A": {
+   "answer": "EYE",
+   "kind": "blank",
+   "clue": "Keep an ___ on the pot",
+   "nudge": "You see with it.",
+   "why": "To keep an *eye* on something is to watch it, like a pot that might boil over."
+  },
+  "18A": {
+   "answer": "EGG",
+   "kind": "playful",
+   "clue": "It's no use in the kitchen until it's cracked?",
+   "nudge": "Hens lay them.",
+   "why": "An *egg* has to be cracked open before you can bake or fry with it."
+  },
+  "19A": {
+   "answer": "FREEZER",
+   "kind": "definition",
+   "clue": "Very cold cupboard for ice cream and peas",
+   "nudge": "Even colder than the fridge.",
+   "why": "A *freezer* keeps food frozen solid, colder even than the fridge."
+  },
+  "21A": {
+   "answer": "MERRY",
+   "kind": "definition",
+   "clue": "Cheerful and jolly",
+   "nudge": "To make ... is to have a jolly time.",
+   "why": "*Merry* means happy and full of fun."
+  },
+  "22A": {
+   "answer": "LIONS",
+   "kind": "definition",
+   "clue": "Big cats that live in a pride",
+   "nudge": "The males have shaggy manes.",
+   "why": "*Lions* live in groups called prides, and the males have big shaggy manes."
+  },
+  "1D": {
+   "answer": "SOBER",
+   "kind": "definition",
+   "clue": "Serious and steady",
+   "nudge": "Calm and sensible, not silly.",
+   "why": "*Sober* means serious and sensible."
+  },
+  "2D": {
+   "answer": "EVE",
+   "kind": "definition",
+   "clue": "The night before a special day",
+   "nudge": "The ... of a birthday is the night before it.",
+   "why": "An *eve* is the evening, or day, before a special event."
+  },
+  "3D": {
+   "answer": "EASTERN",
+   "kind": "definition",
+   "clue": "In the direction of the sunrise",
+   "nudge": "The opposite of western.",
+   "why": "*Eastern* means towards the east, where the sun comes up."
+  },
+  "4D": {
+   "answer": "LED",
+   "kind": "definition",
+   "clue": "Went first and showed the way",
+   "nudge": "The past of 'lead'.",
+   "why": "*Led* is the past of lead: she led everyone into the kitchen."
+  },
+  "5D": {
+   "answer": "DAYTIME",
+   "kind": "definition",
+   "clue": "The hours between breakfast and dinner, roughly",
+   "nudge": "When it's light outside.",
+   "why": "*Daytime* is the time when it's light, from morning till evening."
+  },
+  "6D": {
+   "answer": "EMPTY",
+   "kind": "playful",
+   "clue": "What the biscuit tin always seems to be?",
+   "nudge": "Nothing left inside.",
+   "why": "*Empty* means with nothing inside, like the biscuit tin once everyone has had 'just one'."
+  },
+  "10D": {
+   "answer": "MANAGER",
+   "kind": "definition",
+   "clue": "Person in charge of a shop or restaurant",
+   "nudge": "Ask for this person if something goes wrong.",
+   "why": "A *manager* is the person in charge."
+  },
+  "12D": {
+   "answer": "OATMEAL",
+   "kind": "definition",
+   "clue": "Porridge, by another name",
+   "nudge": "Made from oats, with milk or water.",
+   "why": "*Oatmeal* is rolled or ground oats, and the warm breakfast made from them, also called porridge."
+  },
+  "14D": {
+   "answer": "STEAM",
+   "kind": "definition",
+   "clue": "Cloud that puffs out of the kettle",
+   "nudge": "Hot water turned to mist.",
+   "why": "*Steam* is water that has turned into a hot cloud, like the puff from a boiling kettle."
+  },
+  "17D": {
+   "answer": "EARNS",
+   "kind": "definition",
+   "clue": "Gets paid for doing work",
+   "nudge": "What you do when you're given money for a job.",
+   "why": "Someone who *earns* money gets it in return for work."
+  },
+  "19D": {
+   "answer": "FRY",
+   "kind": "definition",
+   "clue": "Cook in a pan with a little oil",
+   "nudge": "Eggs can be cooked this way.",
+   "why": "To *fry* is to cook food in hot oil or butter in a pan."
+  },
+  "20D": {
+   "answer": "ZOO",
+   "kind": "playful",
+   "clue": "Place full of wild creatures, like the kitchen at dinner time?",
+   "nudge": "Lions, giraffes and penguins all live in one.",
+   "why": "A *zoo* is a park full of animals. A busy kitchen at dinner time can feel just like one!"
+  }
+ }
+}

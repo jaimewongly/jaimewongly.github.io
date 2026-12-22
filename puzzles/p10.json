@@ -1,0 +1,145 @@
+{
+ "id": "p10",
+ "title": "Something Tasty",
+ "level": "Cosy",
+ "blurb": "A whole menu: fried, dipped, munched and twirled.",
+ "grid": [
+  "FRIED#HAM",
+  "I#M#I#U#U",
+  "GAP#SIREN",
+  "##R#H#R#C",
+  "PREY#FISH",
+  "A#S#D#C##",
+  "SUSHI#AND",
+  "T#E#S#N#I",
+  "ADD#CHEAP"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "FRIED",
+   "kind": "definition",
+   "clue": "Cooked in a sizzling pan",
+   "nudge": "Eggs done sunny side up are this.",
+   "why": "*Fried* food is cooked in hot oil in a pan, like an egg sizzling for breakfast."
+  },
+  "4A": {
+   "answer": "HAM",
+   "kind": "playful",
+   "clue": "Pink meat for a sandwich, or an actor who overdoes it?",
+   "nudge": "Two meanings: a sandwich filling, and showing off on stage.",
+   "why": "*Ham* is a meat for sandwiches. An actor who 'hams it up' plays every scene far too big!"
+  },
+  "6A": {
+   "answer": "GAP",
+   "kind": "definition",
+   "clue": "Space between two things",
+   "nudge": "Mind the ... between the train and the platform.",
+   "why": "A *gap* is an empty space, like the one between two teeth."
+  },
+  "7A": {
+   "answer": "SIREN",
+   "kind": "definition",
+   "clue": "Wailing alarm on a fire engine",
+   "nudge": "Nee-naw, nee-naw!",
+   "why": "A *siren* is the loud wailing alarm on an ambulance or a fire engine."
+  },
+  "8A": {
+   "answer": "PREY",
+   "kind": "definition",
+   "clue": "Animal hunted by another",
+   "nudge": "A mouse is this to a cat.",
+   "why": "*Prey* is an animal that is hunted for food, like a mouse chased by a cat."
+  },
+  "9A": {
+   "answer": "FISH",
+   "kind": "blank",
+   "clue": "Like a ___ out of water (feeling out of place)",
+   "nudge": "It swims, and it's often served with chips.",
+   "why": "Feeling like a *fish* out of water means feeling awkward somewhere unfamiliar."
+  },
+  "11A": {
+   "answer": "SUSHI",
+   "kind": "definition",
+   "clue": "Little rolls of rice, often with fish, eaten with chopsticks",
+   "nudge": "Often wrapped in seaweed.",
+   "why": "*Sushi* is rice seasoned with a little vinegar, often rolled in seaweed with fish or vegetables."
+  },
+  "12A": {
+   "answer": "AND",
+   "kind": "blank",
+   "clue": "Salt ___ pepper",
+   "nudge": "A little joining word.",
+   "why": "*And* joins words together, as in fish and chips, or salt and pepper."
+  },
+  "14A": {
+   "answer": "ADD",
+   "kind": "definition",
+   "clue": "Put in, like a pinch of salt",
+   "nudge": "Plus, in sums.",
+   "why": "To *add* is to put something more in, like a pinch of salt, or to put numbers together."
+  },
+  "15A": {
+   "answer": "CHEAP",
+   "kind": "blank",
+   "clue": "___ and cheerful",
+   "nudge": "Not costing much.",
+   "why": "'*Cheap* and cheerful' describes something that doesn't cost much but is still nice, like a good café lunch."
+  },
+  "1D": {
+   "answer": "FIG",
+   "kind": "definition",
+   "clue": "Soft purple fruit full of tiny seeds",
+   "nudge": "Dried, it's sweet and chewy.",
+   "why": "A *fig* is a soft, sweet fruit packed with little crunchy seeds."
+  },
+  "2D": {
+   "answer": "IMPRESSED",
+   "kind": "definition",
+   "clue": "Wowed by something",
+   "nudge": "How you feel when a meal is amazing.",
+   "why": "Being *impressed* means being wowed by how good something is."
+  },
+  "3D": {
+   "answer": "DISH",
+   "kind": "playful",
+   "clue": "It's served up, then washed up?",
+   "nudge": "Two meanings: a meal, and the plate it comes on.",
+   "why": "A *dish* is a meal, like a tasty pasta dish, and also the plate it's served on, which needs washing up afterwards."
+  },
+  "4D": {
+   "answer": "HURRICANE",
+   "kind": "definition",
+   "clue": "Huge storm with whirling winds",
+   "nudge": "Bigger than a gale, and it spins.",
+   "why": "A *hurricane* is an enormous spinning storm with very strong winds."
+  },
+  "5D": {
+   "answer": "MUNCH",
+   "kind": "definition",
+   "clue": "Chew noisily and happily",
+   "nudge": "Crunch, crunch, crunch.",
+   "why": "To *munch* is to eat steadily and noisily, like a rabbit with a carrot."
+  },
+  "8D": {
+   "answer": "PASTA",
+   "kind": "definition",
+   "clue": "Noodles, shells or twirls, served with sauce",
+   "nudge": "Boil it in salted water.",
+   "why": "*Pasta* is made from flour and water, sometimes with egg, and shaped into long strands, shells, twirls and more."
+  },
+  "10D": {
+   "answer": "DISC",
+   "kind": "definition",
+   "clue": "Flat round shape, like a coin",
+   "nudge": "A flat circle.",
+   "why": "A *disc* is a flat, round shape, like a coin or a plate."
+  },
+  "13D": {
+   "answer": "DIP",
+   "kind": "definition",
+   "clue": "Creamy sauce for crunchy crisps",
+   "nudge": "Also a quick swim.",
+   "why": "A *dip* is a thick sauce to scoop up with crisps or carrot sticks. A quick swim is a dip too."
+  }
+ }
+}

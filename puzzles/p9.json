@@ -1,0 +1,145 @@
+{
+ "id": "p9",
+ "title": "The Picnic",
+ "level": "Cosy",
+ "blurb": "A blanket, a basket and a few hopeful ants.",
+ "grid": [
+  "WAFER#LID",
+  "E#L#O#I#E",
+  "BOO#LEMON",
+  "##W#L#E#I",
+  "PIES#PLUM",
+  "E#R#H#I##",
+  "APPLE#GOT",
+  "C#O#R#H#E",
+  "HAT#EATEN"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "WAFER",
+   "kind": "definition",
+   "clue": "Thin crisp biscuit, nice with ice cream",
+   "nudge": "Very thin and very crunchy.",
+   "why": "A *wafer* is a light, thin, crispy biscuit, often tucked into ice cream."
+  },
+  "4A": {
+   "answer": "LID",
+   "kind": "definition",
+   "clue": "Top for the sandwich box",
+   "nudge": "Pop it on to keep the ants out.",
+   "why": "A *lid* is the top that closes a box or jar."
+  },
+  "6A": {
+   "answer": "BOO",
+   "kind": "playful",
+   "clue": "What a ghost says, or a crowd that isn't happy?",
+   "nudge": "A short word to make someone jump.",
+   "why": "*Boo!* is what a ghost says to give you a fright, and what a crowd shouts when it's not pleased."
+  },
+  "7A": {
+   "answer": "LEMON",
+   "kind": "definition",
+   "clue": "Sour yellow fruit for squeezing into a fizzy drink",
+   "nudge": "Squeeze it with sugar and water for a picnic drink.",
+   "why": "A *lemon* is a sour yellow fruit. Squeezed with sugar and water, it makes lemonade."
+  },
+  "8A": {
+   "answer": "PIES",
+   "kind": "definition",
+   "clue": "Pastry treats packed in the hamper",
+   "nudge": "Apple or cherry ones, for example.",
+   "why": "*Pies* have pastry around a filling, and they travel well in a picnic basket."
+  },
+  "9A": {
+   "answer": "PLUM",
+   "kind": "definition",
+   "clue": "Purple fruit with a stone in the middle",
+   "nudge": "Dried, it becomes a prune.",
+   "why": "A *plum* is a juicy purple fruit with a stone. A plum job is a very good one, too."
+  },
+  "11A": {
+   "answer": "APPLE",
+   "kind": "blank",
+   "clue": "An ___ a day keeps the doctor away",
+   "nudge": "Crunchy fruit, red or green.",
+   "why": "The saying 'an *apple* a day keeps the doctor away' means healthy food keeps you well."
+  },
+  "12A": {
+   "answer": "GOT",
+   "kind": "definition",
+   "clue": "Fetched, or understood",
+   "nudge": "'I ... it!' means I understand.",
+   "why": "*Got* is the past of get: you got the blanket, and you got the joke."
+  },
+  "14A": {
+   "answer": "HAT",
+   "kind": "definition",
+   "clue": "Sun shield for your head",
+   "nudge": "It might have a wide brim.",
+   "why": "A sun *hat* keeps the sun off your face and neck."
+  },
+  "15A": {
+   "answer": "EATEN",
+   "kind": "playful",
+   "clue": "What the ants hoped the sandwiches would be?",
+   "nudge": "Gobbled up.",
+   "why": "*Eaten* means gobbled up. The ants were hoping for leftovers!"
+  },
+  "1D": {
+   "answer": "WEB",
+   "kind": "definition",
+   "clue": "Stretchy skin between a duck's toes",
+   "nudge": "It helps a duck paddle.",
+   "why": "A *web* is the thin skin joining a duck's toes, turning its feet into paddles. That's why we say ducks have webbed feet."
+  },
+  "2D": {
+   "answer": "FLOWERPOT",
+   "kind": "definition",
+   "clue": "Clay home for a little plant",
+   "nudge": "Often orange, with a hole in the bottom.",
+   "why": "A *flowerpot* is a container, often orange clay, that a plant grows in."
+  },
+  "3D": {
+   "answer": "ROLL",
+   "kind": "definition",
+   "clue": "Bread bun for a picnic, or what a ball does downhill",
+   "nudge": "Two meanings: a small loaf, and a turning movement.",
+   "why": "A *roll* is a small round loaf, perfect for a picnic sandwich. It's also what a ball does down a hill."
+  },
+  "4D": {
+   "answer": "LIMELIGHT",
+   "kind": "definition",
+   "clue": "The centre of attention, as if on a stage",
+   "nudge": "Someone who loves being noticed loves being in it.",
+   "why": "To be in the *limelight* is to be the centre of attention. Old theatres lit up their stars with bright lamps called limelights."
+  },
+  "5D": {
+   "answer": "DENIM",
+   "kind": "definition",
+   "clue": "Tough blue cotton for jeans",
+   "nudge": "Jeans and jackets are often made of it.",
+   "why": "*Denim* is a strong cotton cloth, usually blue."
+  },
+  "8D": {
+   "answer": "PEACH",
+   "kind": "definition",
+   "clue": "Soft fuzzy fruit, lovely when ripe",
+   "nudge": "Its skin is velvety and its colour is orange-pink.",
+   "why": "A *peach* is a juicy fruit with soft, fuzzy skin."
+  },
+  "10D": {
+   "answer": "HERE",
+   "kind": "blank",
+   "clue": "Wish you were ___!",
+   "nudge": "Not there.",
+   "why": "'Wish you were *here*' is what people write on postcards from somewhere lovely."
+  },
+  "13D": {
+   "answer": "TEN",
+   "kind": "definition",
+   "clue": "Number of fingers, or of toes",
+   "nudge": "One more than nine.",
+   "why": "Most people have *ten* fingers and ten toes."
+  }
+ }
+}

@@ -1,0 +1,146 @@
+{
+ "id": "p7",
+ "title": "Baking Day",
+ "level": "Cosy",
+ "blurb": "Flour on the counter and something sweet in the oven.",
+ "grid": [
+  "BASIC#TIN",
+  "U#U#A#R#U",
+  "NAG#KNEAD",
+  "##A#E#E#G",
+  "TART#SHOE",
+  "U#C#S#O##",
+  "LLAMA#USE",
+  "I#N#L#S#A",
+  "PIE#TREAT"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "BASIC",
+   "kind": "definition",
+   "clue": "Simple, with no frills",
+   "nudge": "A recipe for beginners is this.",
+   "why": "*Basic* means simple and plain: a basic sponge is the first cake many people learn."
+  },
+  "4A": {
+   "answer": "TIN",
+   "kind": "definition",
+   "clue": "Metal dish the cake bakes in",
+   "nudge": "Grease it first so nothing sticks!",
+   "why": "A cake *tin* is the metal dish the batter goes into before the oven."
+  },
+  "6A": {
+   "answer": "NAG",
+   "kind": "definition",
+   "clue": "Keep on and on reminding someone",
+   "nudge": "Pester, pester, pester.",
+   "why": "To *nag* is to keep pestering someone, like asking 'Is it ready yet?' every two minutes."
+  },
+  "7A": {
+   "answer": "KNEAD",
+   "kind": "playful",
+   "clue": "Work the dough, which bread does really... need?",
+   "nudge": "Say the answer out loud.",
+   "why": "To *knead* is to push, fold and stretch dough so the bread rises well. It sounds exactly like 'need', which is the wink."
+  },
+  "8A": {
+   "answer": "TART",
+   "kind": "playful",
+   "clue": "Sweet pastry with a sour name?",
+   "nudge": "It also means sharp-tasting, like a lemon.",
+   "why": "A *tart* is a pastry case with a sweet filling, like jam. Tart also means sour and sharp. A sweet treat with a sour name!"
+  },
+  "9A": {
+   "answer": "SHOE",
+   "kind": "blank",
+   "clue": "If the ___ fits, wear it",
+   "nudge": "Something you lace up.",
+   "why": "'If the *shoe* fits, wear it' means if a description suits you, accept it."
+  },
+  "11A": {
+   "answer": "LLAMA",
+   "kind": "definition",
+   "clue": "Woolly animal with a long neck and a calm face",
+   "nudge": "Its fluffy cousin is the alpaca.",
+   "why": "A *llama* is a long-necked animal kept for its wool. Its name starts with a double letter!"
+  },
+  "12A": {
+   "answer": "USE",
+   "kind": "blank",
+   "clue": "It's no ___ crying over spilt milk",
+   "nudge": "Point or purpose.",
+   "why": "'No *use* crying over spilt milk' means there's no point getting upset about a little mess that's already happened."
+  },
+  "14A": {
+   "answer": "PIE",
+   "kind": "blank",
+   "clue": "As easy as ___",
+   "nudge": "Pastry on top, filling underneath.",
+   "why": "'Easy as *pie*' means very easy, though making good pastry can be tricky!"
+  },
+  "15A": {
+   "answer": "TREAT",
+   "kind": "definition",
+   "clue": "Something special, like a warm cookie",
+   "nudge": "A little reward.",
+   "why": "A *treat* is a special little something that makes you happy, like a biscuit fresh from the oven."
+  },
+  "1D": {
+   "answer": "BUN",
+   "kind": "definition",
+   "clue": "Small round sweet roll, maybe with icing",
+   "nudge": "Hair twisted into a round knot is one too.",
+   "why": "A *bun* is a small sweet bread roll. A hairstyle twisted into a round knot is a bun too."
+  },
+  "2D": {
+   "answer": "SUGARCANE",
+   "kind": "definition",
+   "clue": "Tall grassy plant that sweet crystals come from",
+   "nudge": "Its juice is boiled down for the sweet stuff in your baking.",
+   "why": "*Sugar cane* is a tall plant like giant grass. Its juice is boiled down to make sugar.",
+   "enum": "5,4"
+  },
+  "3D": {
+   "answer": "CAKE",
+   "kind": "blank",
+   "clue": "You can't have your ___ and eat it",
+   "nudge": "Sponge with icing, perhaps.",
+   "why": "Having your *cake* and eating it means wanting two things that can't both happen: once it's eaten, it's gone!"
+  },
+  "4D": {
+   "answer": "TREEHOUSE",
+   "kind": "definition",
+   "clue": "Little den up among the branches",
+   "nudge": "A ladder usually leads up to it.",
+   "why": "A *treehouse* is a small hut built in a tree, perfect for secret meetings and snacks."
+  },
+  "5D": {
+   "answer": "NUDGE",
+   "kind": "definition",
+   "clue": "Gentle push with the elbow",
+   "nudge": "Exactly what this hint is giving you!",
+   "why": "A *nudge* is a small push, or a gentle hint, like the ones in this game."
+  },
+  "8D": {
+   "answer": "TULIP",
+   "kind": "definition",
+   "clue": "Cup-shaped spring flower",
+   "nudge": "It grows from a bulb, in almost every colour.",
+   "why": "A *tulip* is a spring flower with a cup-shaped bloom that grows from a bulb."
+  },
+  "10D": {
+   "answer": "SALT",
+   "kind": "definition",
+   "clue": "A pinch goes into most bakes, even sweet ones",
+   "nudge": "It sits next to the pepper.",
+   "why": "*Salt* brings out flavour, so most cake and cookie recipes add a pinch, even sweet ones."
+  },
+  "13D": {
+   "answer": "EAT",
+   "kind": "definition",
+   "clue": "Tuck in!",
+   "nudge": "What everyone does once the baking's done.",
+   "why": "To *eat* is to have food. 'Tuck in!' means go ahead and eat."
+  }
+ }
+}

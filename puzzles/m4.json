@@ -1,0 +1,57 @@
+{
+ "id": "m4",
+ "title": "Bedtime",
+ "level": "Mini",
+ "blurb": "Lights out, after one more little puzzle.",
+ "grid": [
+  "SLEPT",
+  "H#A#I",
+  "EAGER",
+  "E#L#E",
+  "TREAD"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "SLEPT",
+   "kind": "playful",
+   "clue": "Was out like a light?",
+   "nudge": "What you did all night, in the past tense.",
+   "why": "Being 'out like a light' means falling fast asleep, as quickly as a lamp clicks off. So someone out like a light *slept*."
+  },
+  "4A": {
+   "answer": "EAGER",
+   "kind": "blank",
+   "clue": "An ___ beaver (someone very keen)",
+   "nudge": "So excited you can hardly wait.",
+   "why": "An *eager* beaver is someone keen to get going, like a beaver that never stops building."
+  },
+  "5A": {
+   "answer": "TREAD",
+   "kind": "definition",
+   "clue": "Step softly on the stairs so nobody wakes",
+   "nudge": "The grippy pattern on a boot sole has this name too.",
+   "why": "To *tread* is to step or walk. You tread softly at night, and the grip on a shoe sole is its tread."
+  },
+  "1D": {
+   "answer": "SHEET",
+   "kind": "definition",
+   "clue": "It goes on the bed before the blankets",
+   "nudge": "Also a single piece of paper.",
+   "why": "A *sheet* is the big piece of cloth you sleep on or under. A single piece of paper is a sheet too."
+  },
+  "2D": {
+   "answer": "EAGLE",
+   "kind": "definition",
+   "clue": "Big bird with famously sharp eyes",
+   "nudge": "Someone who spots every little detail is called ...-eyed.",
+   "why": "An *eagle* can spot tiny things from high in the sky, which is why sharp-sighted people are called eagle-eyed."
+  },
+  "3D": {
+   "answer": "TIRED",
+   "kind": "definition",
+   "clue": "Ready for bed, with heavy eyelids",
+   "nudge": "Lots of yawning is a big sign of it.",
+   "why": "When you're *tired*, your eyes feel heavy and the yawns start: time for bed!"
+  }
+ }
+}

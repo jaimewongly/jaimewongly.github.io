@@ -1,0 +1,5 @@
+tools/answers.md
+__pycache__/
+tools/*.txt
+!tools/words.txt
+!tools/extra-words.txt
