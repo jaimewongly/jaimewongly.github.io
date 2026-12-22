@@ -54,7 +54,7 @@
   let tStart = 0, ticker = null;
 
   function startGame(o) {
-    stopShow(); $("play").classList.remove("won"); $("winOv").hidden = true; $("winOv").classList.remove("admiring", "parade");
+    $("play").classList.remove("won"); $("winOv").hidden = true; $("winOv").classList.remove("admiring");
     // o: { slot, kind, label, packed, idx }
     const P = N.unpack36(o.packed), G = N.prep(P), saved = save.slots[o.slot];
     cur = { ...o, P, G, st: new Int8Array(G.N), hist: [], ms: 0, hints: 0, won: false, focus: null, prev: null, looks: null };
@@ -407,44 +407,9 @@
     $("board").innerHTML = A.board(regionsGrid(), cellsFor(info, cur.st, true), { cell: 56, colorOf: (r) => cur.colors[r] }).svg;
     say("All paired up! You're a laundry legend.", "happy");
     AU.play("win");
-    // The show: the win overlay opens without its card, so the smiling board stays in view while every
-    // pair hops up onto the clothesline, one clip at a time; the card follows at about 2.5 s.
-    // A tap or key during the show brings the card at once. Reduced motion: card at once, pairs already up.
+    // reduced motion: the card shows at once and every pair is already on the line
     const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    stopShow();
-    const ov = $("winOv");
-    // When the pairs don't all fit on one line at full size, the socks shrink a little and wrap onto a
-    // second (or third) line.
-    const line = $("winLine"), list = info.pairs, n = list.length;
-    let hung = 0;
-    const openLine = () => {
-      ov.classList.remove("admiring"); ov.classList.add("parade"); ov.hidden = false;
-      $("playLine").style.visibility = "hidden"; $("play").classList.add("won");
-      const w = line.clientWidth || 390, PW = 66, RH = 76;
-      // biggest socks whose lines still fit in the gap above the board (about 130 px), 1 to 3 lines
-      let rows = 1, best = -1;
-      for (let r = 1; r <= 3; r++) { const sr = Math.min(1, w / (Math.ceil(n / r) * PW)); if (r * RH * sr <= 130 && sr > best) { best = sr; rows = r; } }
-      const per = Math.ceil(n / rows), sc = Math.min(1, w / (per * PW)), H = Math.ceil(rows * RH * sc) + 4;
-      line.style.height = H + "px"; line.setAttribute("viewBox", `0 0 ${w} ${H}`); line.setAttribute("preserveAspectRatio", "xMidYMin meet");
-      const rowG = (r) => `transform="translate(0 ${(r * RH * sc).toFixed(1)}) scale(${sc.toFixed(3)})"`;
-      line.innerHTML = Array.from({ length: rows }, (_, r) => `<g ${rowG(r)}>${A.clothesline(w / sc, [])}</g>`).join("");
-      return list.map((g, k) => {
-        const pr = lookOf(g), r = Math.floor(k / per), inRow = r < rows - 1 ? per : n - per * (rows - 1);
-        const x = (w / sc) * ((k - r * per) + 0.5) / inRow;
-        return (hop, sound) => {
-          const gEl = document.createElementNS("http://www.w3.org/2000/svg", "g");
-          if (hop) gEl.setAttribute("class", "hang");
-          gEl.innerHTML = `<g ${rowG(r)}>${A.clothesline(w / sc, [{ x: x - 15, pair: pr }, { x: x + 15, pair: pr, flip: true }]).replace(/^<path[^>]*\/>/, "")}</g>`;
-          line.appendChild(gEl); hung = k + 1;
-          if (sound) AU.play("clip", { step: k });
-        };
-      });
-    };
-    let hangers = null;
-    const openCard = () => {
-      stopShow();
-      if (!hangers) hangers = openLine();
-      for (let k = hung; k < n; k++) hangers[k](false, false);   // skipped: the rest are simply up
+    setTimeout(() => {
       $("winTitle").textContent = cur.kind === "daily" ? "Daily sock sorted!" : "All paired up!";
       const bits = [fmt(t)];
       if (prevBest && t >= prevBest) bits.push("best " + fmt(prevBest)); else if (prevBest) bits.push("new best!");
@@ -452,39 +417,33 @@
       $("winText").textContent = bits.join(" · ");
       $("winNext").textContent = cur.kind === "level" ? (cur.idx < LEVELS.length - 1 ? "Next day" : "Endless basket") : cur.kind === "daily" ? "Endless basket" : "Next puzzle";
       $("winTumble").innerHTML = tumbleSvg("happy", { sockHat: true });
-      ov.classList.remove("parade", "admiring"); ov.hidden = false; winOverBoard();
-    };
-    if (calm) {
-      hangers = openLine(); hangers.forEach((h, k) => h(false, k === 0)); openCard();
-      return;
-    }
-    const later = (fn, ms) => winTimers.push(setTimeout(fn, ms));
-    const step = n > 1 ? Math.min(230, 1500 / (n - 1)) : 0;
-    later(() => { hangers = openLine(); hangers.forEach((h, k) => later(() => h(true, true), 50 + k * step)); }, 300);
-    later(openCard, 2500);
-    armSkip(openCard);
-  }
-  // Tap-to-skip: a tap or key anywhere during the show calls onSkip, and the click that follows the tap
-  // is swallowed so it can't land on the card. Stops listening when the card shows or a new game starts.
-  let winTimers = [], winSkipOff = null;
-  function stopShow() { winTimers.forEach(clearTimeout); winTimers = []; if (winSkipOff) winSkipOff(); }
-  function armSkip(onSkip) {
-    const eat = (e) => { e.stopPropagation(); e.preventDefault(); };
-    const go = (e) => {
-      if (e.type === "keydown" && ["Shift", "Control", "Alt", "Meta"].includes(e.key)) return;
-      off(); e.preventDefault(); e.stopPropagation();
-      if (e.type === "pointerdown") {
-        addEventListener("click", eat, { capture: true, once: true });
-        setTimeout(() => removeEventListener("click", eat, true), 600);
-      }
-      onSkip();
-    };
-    const off = () => { removeEventListener("pointerdown", go, true); removeEventListener("keydown", go, true); winSkipOff = null; };
-    addEventListener("pointerdown", go, true); addEventListener("keydown", go, true);
-    winSkipOff = off;
+      $("winOv").classList.remove("admiring"); $("winOv").hidden = false; $("playLine").style.visibility = "hidden"; $("play").classList.add("won"); winOverBoard();
+      // every pair hops up onto the clothesline, one clip at a time. When they don't all fit on one
+      // line at full size, the socks shrink a little and wrap onto a second (or third) line.
+      const line = $("winLine"), list = info.pairs, n = list.length, w = line.clientWidth || 390, PW = 66, RH = 76;
+      // biggest socks whose lines still fit in the gap above the board (about 130 px), 1 to 3 lines
+      let rows = 1, best = -1;
+      for (let r = 1; r <= 3; r++) { const sr = Math.min(1, w / (Math.ceil(n / r) * PW)); if (r * RH * sr <= 130 && sr > best) { best = sr; rows = r; } }
+      const per = Math.ceil(n / rows), sc = Math.min(1, w / (per * PW)), H = Math.ceil(rows * RH * sc) + 4;
+      line.style.height = H + "px"; line.setAttribute("viewBox", `0 0 ${w} ${H}`); line.setAttribute("preserveAspectRatio", "xMidYMin meet");
+      const rowG = (r) => `transform="translate(0 ${(r * RH * sc).toFixed(1)}) scale(${sc.toFixed(3)})"`;
+      line.innerHTML = Array.from({ length: rows }, (_, r) => `<g ${rowG(r)}>${A.clothesline(w / sc, [])}</g>`).join("");
+      list.forEach((g, k) => {
+        const pr = lookOf(g), r = Math.floor(k / per), inRow = r < rows - 1 ? per : n - per * (rows - 1);
+        const x = (w / sc) * ((k - r * per) + 0.5) / inRow;
+        const hang = () => {
+          const gEl = document.createElementNS("http://www.w3.org/2000/svg", "g");
+          if (!calm) gEl.setAttribute("class", "hang");
+          gEl.innerHTML = `<g ${rowG(r)}>${A.clothesline(w / sc, [{ x: x - 15, pair: pr }, { x: x + 15, pair: pr, flip: true }]).replace(/^<path[^>]*\/>/, "")}</g>`;
+          line.appendChild(gEl);
+          if (!calm || k === 0) AU.play("clip", { step: k });
+        };
+        if (calm) hang(); else setTimeout(hang, 500 + Math.min(k, 12) * 230 + Math.max(0, k - 12) * 90);
+      });
+    }, calm ? 0 : 650);
   }
   $("winMenu").onclick = () => { hideWin(); goMenu(); };
-  const hideWin = () => { stopShow(); $("winOv").hidden = true; $("winOv").classList.remove("admiring", "parade"); $("playLine").style.visibility = ""; $("play").classList.remove("won"); };
+  const hideWin = () => { $("winOv").hidden = true; $("winOv").classList.remove("admiring"); $("playLine").style.visibility = ""; $("play").classList.remove("won"); };
   $("winAdmire").onclick = () => { $("winOv").classList.add("admiring"); AU.play("tap"); $("barCard").focus(); };
   $("barCard").onclick = () => { $("winOv").classList.remove("admiring"); AU.play("tap"); $("winAdmire").focus(); };
   $("barMenu").onclick = () => $("winMenu").click();

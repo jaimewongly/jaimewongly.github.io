@@ -107,9 +107,6 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .win.admiring .admireBar { display: flex; }
 /* while the win card or the admire bar is up, the play toolbar steps aside so nothing peeks out under it */
 #play.won .tools { visibility: hidden; }
-/* the win show: the overlay is open for the clothesline, but the card waits and the board stays in view */
-.win.parade { background: transparent; pointer-events: none; }
-.win.parade .ovc { display: none; }
 #play.snug #boardWrap { flex: none; margin-top: auto; }
 #play.snug .msg { margin-bottom: auto; }
 .hang { animation: hang .5s cubic-bezier(.3, 1.6, .5, 1) both; }
