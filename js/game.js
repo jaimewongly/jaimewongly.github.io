@@ -65,7 +65,7 @@
   }
   function loadGame(fresh) {
     $("mess").innerHTML = "";
-    endShow(); SND.hush(); $("box").classList.remove("settled");
+    endShow(); stopHearts(); SND.hush(); $("box").classList.remove("settled");
     hideRibbon(); celebrating = false; sel = null;
     const k = gameKey(), saved = S.games[k];
     if (S.mode === "free") {
@@ -666,10 +666,40 @@
     setHint("");
     if (reduced()) { thank(); setTimeout(() => showRibbon(F), 200); return; }
     // the lid shuts and the bow pops (CSS), then the card. A tap or key anywhere skips to the card.
+    heartStream();
     winShow([
       [650, thank],
       [1500, () => showRibbon(F)],
-    ], () => { $("box").classList.add("settled"); thank(); showRibbon(F); });
+    ], () => { stopHearts(); $("box").classList.add("settled"); thank(); showRibbon(F); });
+  }
+  // the friend who ordered the box is so happy: a soft stream of hearts rises from them, swaying,
+  // up past the top of the screen
+  let luvTimers = [];
+  const LUV = ["#ffadc9", "#f08aa6", "#ff9fbf"];
+  function heartStream() {
+    stopHearts();
+    if (reduced()) return;
+    for (let i = 0; i < 13; i++) luvTimers.push(setTimeout(() => {
+      const fr = $("friend").getBoundingClientRect(), layer = $("crumbs");
+      if (!fr.width) return;
+      const h = document.createElement("b"); h.className = "luv rise";
+      h.innerHTML = ART.HEART.replace("#ffadc9", LUV[i % LUV.length]);
+      const sz = 22 + Math.random() * 10, x = fr.left + fr.width * (0.25 + Math.random() * 0.5), y = fr.top + fr.height * 0.35;
+      h.style.cssText = `left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;width:${sz.toFixed(0)}px;height:${sz.toFixed(0)}px`;
+      layer.appendChild(h);
+      const up = y + sz + 10, sway = 9 + Math.random() * 9, dir = Math.random() < 0.5 ? -1 : 1, drift = (Math.random() - 0.5) * 40;
+      const frames = [];
+      for (let k = 0; k <= 8; k++) {
+        const f = k / 8, sx = dir * sway * Math.sin(f * Math.PI * 3) + drift * f, sy = -up * f;
+        frames.push({ transform: `translate(-50%, -50%) translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) rotate(${(dir * 10 * Math.cos(f * Math.PI * 3)).toFixed(1)}deg) scale(${k ? 1 : 0.4})`, offset: k ? f : 0 });
+      }
+      frames.splice(1, 0, { transform: frames[0].transform.replace("scale(0.4)", "scale(1)"), offset: 0.04 });
+      h.animate(frames, { duration: up / (95 + Math.random() * 25) * 1000, easing: "linear", fill: "forwards" }).onfinish = () => h.remove();
+    }, 250 + i * 210));
+  }
+  function stopHearts() {
+    luvTimers.forEach(clearTimeout); luvTimers = [];
+    document.querySelectorAll("#crumbs b.luv.rise").forEach((h) => h.remove());
   }
   // a show before the card: timed steps; a pointerdown or key anywhere runs skip() at once and eats the click after it
   let show = null;

@@ -2,7 +2,7 @@
  * It only looks after this game's own folder (plus its font and game engine). When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "cookie-box-v";
-const CACHE = PREFIX + "25";
+const CACHE = PREFIX + "26";
 const SHELL = [ "./", "css/house-frame.css", "css/style.css", "index.html", "js/art.js", "js/cookies.js", "js/engine.js", "js/maker.js", "js/friends.js", "js/game.js", "js/house-icons.js", "js/house-kit.js", "js/sound.js", "js/winfx.js", "js/winsound.js", "img/friends/big-top-meadow.png", "img/friends/kakuro.png", "img/friends/chess-pals.png", "img/friends/cozy-kitchen.png", "img/friends/little-lagoons.png", "img/friends/parcel-post.png", "img/friends/slitherlink.png", "img/friends/snowfall-stars.png", "img/friends/sock-drawer.png", "img/friends/teacup-cryptics.png", "img/friends/tile-garden.png", "img/friends/yarn-paws.png" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;
