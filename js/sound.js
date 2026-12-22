@@ -1,7 +1,7 @@
 // Gentle circus sounds made with the Web Audio API (no sound files).
 // Everything runs through one quiet master gain and a soft low-pass filter.
 window.SND = (() => {
-  let ctx = null, master = null, on = true, noiseBuf = null, lastRustle = 0, lpf = null;
+  let ctx = null, master = null, on = true, noiseBuf = null, lastRustle = 0, lpf = null, winH = null;
 
   // master volume, tuned to the shared loudness target (see the note above)
   const VOLUME = 0.196;
@@ -184,14 +184,13 @@ window.SND = (() => {
   // loudness of each Sound Lab sound, matched to the sound it replaced
   const LAB_LEVEL = { parade: 1, clear: 0.8, ticket: 0.785, touch: 2.51, tap: 0.92 };
 
-  const N = { C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880, B5: 987.77, C6: 1046.5, G4: 392, E4: 329.63, C4: 261.63 };
-
   return {
     get on() { return on; },
     set(v) { on = !!v; },
     unlock() { ensure(); },
     // silence everything already scheduled (the skipped win show) with a fresh master volume
     hush() {
+      if (winH) { winH.stop(); winH = null; }
       if (!ctx || !master || !lpf) return;
       const old = master;
       master = ctx.createGain(); master.gain.value = VOLUME; master.connect(lpf);
@@ -228,23 +227,14 @@ window.SND = (() => {
         v.tone({ f: 780, to: 700, glide: 0.15, dur: 0.18, vol: 0.03, type: "triangle", attack: 0.01 });
       }, 0.05);
     },
-    // the win: a tiny calliope waltz
-    calliope(t = 0) {
-      const tune = [["G5", 1], ["E5", 1], ["G5", 1], ["C6", 2], ["B5", 1], ["A5", 1], ["G5", 1], ["E5", 1], ["F5", 1], ["D5", 1], ["G5", 3], ["C6", 3]];
-      const beat = 0.16;
-      let at = t;
-      tune.forEach(([nt, len]) => {
-        tone({ f0: N[nt], dur: beat * len * 0.95 + 0.06, vol: 0.075, type: "triangle", t: at, attack: 0.01, vib: 0.006 });
-        tone({ f0: N[nt] * 2, dur: beat * len * 0.6, vol: 0.02, type: "sine", t: at, attack: 0.01 });
-        at += beat * len;
-      });
-      // oom-pah under it
-      for (let b = 0; b < 6; b++) {
-        tone({ f0: b % 2 ? N.G4 / 2 : N.C4 / 2, dur: 0.16, vol: 0.09, type: "triangle", t: t + b * beat * 3, attack: 0.008 });
-        tone({ f0: N.E4, dur: 0.1, vol: 0.03, type: "triangle", t: t + b * beat * 3 + beat, attack: 0.005 });
-        tone({ f0: N.E4, dur: 0.1, vol: 0.03, type: "triangle", t: t + b * beat * 3 + beat * 2, attack: 0.005 });
-      }
+    // the win: "Calliope Galop", Jaime's Sound Lab pick (js/winsound.js), into the master volume.
+    // Mute skips it (ensure() is null when sound is off); stopWin() fades it for a skip or a new game.
+    win() {
+      const c = ensure(); if (!c || !master || !window.WinSound) return;
+      if (winH) winH.stop();
+      winH = WinSound.play(c, master);
     },
+    stopWin() { if (winH) { winH.stop(); winH = null; } },
     // the little train: soft chuffs and one toot
     chuff(t = 0, beats = 10, gap = 0.2, whistle = true) {
       for (let i = 0; i < beats; i++) noise({ t: t + i * (gap + (whistle ? 0 : i * 0.03)), dur: 0.12, from: 900, to: 500, vol: i % 2 ? 0.035 : 0.05, q: 0.6 });
@@ -277,7 +267,5 @@ window.SND = (() => {
     whee(t = 0) {
       for (let i = 0; i < 3; i++) tone({ f0: 420 + i * 90, f1: 820 + i * 140, dur: 0.34, vol: 0.05, type: "triangle", t: t + i * 0.11, attack: 0.02, vib: 0.01 });
     },
-    // popcorn pops
-    pops(t = 0, k = 7) { for (let i = 0; i < k; i++) noise({ t: t + i * 0.07 + Math.random() * 0.04, dur: 0.04, from: 2600, to: 1800, vol: 0.06, q: 2 }); },
   };
 })();
