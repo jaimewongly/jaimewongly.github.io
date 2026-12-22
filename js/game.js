@@ -36,7 +36,8 @@
       roads: [{ axis: "v", at: 0.5, lanes: 2 }, { axis: "h", at: 0.5, lanes: 2 }],
       stages: [{ score: 0, road: 0, lane: 0 }, { score: 0, road: 1, lane: 0 }, { score: 8, road: 1, lane: 1 }, { score: 20, road: 0, lane: 1 }],
       speedUp: (score) => 1 + Math.min(1.5, score * 0.013),
-      spawnGap: (score, lanes) => Math.max(0.3, 1.9 * Math.pow(0.984, score)) / (1 + 0.25 * (lanes - 2)),
+      // the same top speed as ever, reached about twice as slowly (it used to hit the wall at ~90 s for everyone)
+      spawnGap: (score, lanes) => Math.max(0.3, 1.9 * Math.pow(0.993, score)) / (1 + 0.25 * (lanes - 2)),
     },
     town: {
       name: "Busy town", desc: "New roads and crossings open as you go",
@@ -44,14 +45,18 @@
         { axis: "v", at: 0.8, lanes: 1 }, { axis: "h", at: 0.82, lanes: 1 }, { axis: "v", at: 0.2, lanes: 1 }],
       stages: [0, 0, 10, 24, 42, 64].map((score, road) => ({ score, road, lane: 0 })),
       speedUp: (score) => 1 + Math.min(1.1, score * 0.009),
-      spawnGap: (score, lanes) => Math.max(0.5, 2.1 * Math.pow(0.988, score)) / (1 + 0.14 * (lanes - 2)),
+      spawnGap: (score, lanes) => Math.max(0.5, 2.1 * Math.pow(0.994, score)) / (1 + 0.14 * (lanes - 2)),   // gentler ramp, same top
     },
   };
   // Drivers are cautious: they cruise slowly and wait at each crossing until you rush them through
   // with a swipe. Left waiting too long, they lose patience and set off by themselves, looking or not.
   const BASE_SPEED = 52;      // a calm cruise
   const RUSH = 6.5;           // a rushed vehicle goes this many times faster, all the way out of town
-  const patience = (score) => 6 - Math.min(3.2, score * 0.03);
+  const patience = (score) => 6 - Math.min(2.4, score * 0.02);   // never less than 3.6 s
+  // The relief valve: a lane with two drivers already waiting gets no new arrivals, and every driver
+  // waiting anywhere stretches the gap before the next arrival a little, so a jam can drain instead of
+  // feeding itself.
+  const QUEUE_FULL = 2, BACK_OFF = 0.3;
   let L = LAYOUTS[S.layout];
   const hw = (r) => 34 * r.lanes;                       // half a road's width
   const FOOTPATH = 8;
@@ -113,7 +118,11 @@
   }
   function spawn() {
     const entries = [];
-    L.roads.forEach((r, i) => laneAge[i].forEach((age, k) => { if (age > 1.4) entries.push([r, 1, k], [r, -1, k]); }));
+    const queued = (r, dir, k) => { const lane = laneOf(r, dir, k);
+      return cars.filter((c) => c.axis === r.axis && c.dir === dir && Math.abs(c.lane - lane) < 1 && (c.atLine || c.stopped || c.speed < 8)).length; };
+    L.roads.forEach((r, i) => laneAge[i].forEach((age, k) => {
+      if (age > 1.4) [1, -1].forEach((dir) => { if (queued(r, dir, k) < QUEUE_FULL) entries.push([r, dir, k]); });
+    }));
     for (let tries = 0; tries < 8 && entries.length; tries++) {
       const [r, dir, lk] = entries.splice(Math.floor(Math.random() * entries.length), 1)[0];
       const kind = pickKind(), k = T.KINDS[kind], len = r.axis === "v" ? H : W;
@@ -183,7 +192,11 @@
       hud();
     }
     spawnIn -= dt;
-    if (spawnIn <= 0) { spawn(); spawnIn = L.spawnGap(score, openLanes()) * (0.75 + Math.random() * 0.5); }
+    if (spawnIn <= 0) {
+      spawn();
+      const waiting = cars.filter((c) => c.atLine || c.stopped).length;
+      spawnIn = (1 + BACK_OFF * waiting) * L.spawnGap(score, openLanes()) * (0.75 + Math.random() * 0.5);
+    }
     const wait = patience(score);
     // front vehicles first in every lane, so the ones behind always know where the one ahead ends up
     cars.sort((a, b) => b.pos * b.dir - a.pos * a.dir);
