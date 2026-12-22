@@ -653,6 +653,23 @@
         } else if (p.kind === "star") {
           star(p.x, p.y, p.r, p.rot); cx.fillStyle = p.col; cx.fill();
           cx.strokeStyle = O; cx.lineWidth = 1.3; cx.lineJoin = "round"; cx.stroke();
+        } else if (p.kind === "ticket") {   // an admit-one stub: notched ends, a perforation line, a star
+          cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot); cx.scale(1, 0.35 + 0.65 * Math.abs(Math.cos(p.ph)));
+          const w = 9, h = 5.5;
+          cx.beginPath(); cx.moveTo(-w, -h); cx.lineTo(w, -h); cx.arc(w, 0, 2.2, -Math.PI / 2, Math.PI / 2, true);
+          cx.lineTo(w, h); cx.lineTo(-w, h); cx.arc(-w, 0, 2.2, Math.PI / 2, -Math.PI / 2, true); cx.closePath();
+          cx.fillStyle = p.col; cx.fill(); cx.strokeStyle = O; cx.lineWidth = 1.2; cx.lineJoin = "round"; cx.stroke();
+          cx.setLineDash([1.6, 1.6]); cx.beginPath(); cx.moveTo(w - 5, -h + 1); cx.lineTo(w - 5, h - 1); cx.stroke(); cx.setLineDash([]);
+          star(-2, 0, 2.6, 0); cx.fillStyle = "#fffaf3"; cx.fill();
+          cx.restore();
+        } else if (p.kind === "popcorn") {   // a puffy kernel: one smooth bumpy outline, a golden heart
+          cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot);
+          cx.beginPath(); cx.moveTo(-5, 3);
+          cx.bezierCurveTo(-9, 2, -8, -4, -4, -4); cx.bezierCurveTo(-3, -8, 3, -8, 3.5, -4);
+          cx.bezierCurveTo(8, -4.5, 8.5, 2, 5, 3.5); cx.bezierCurveTo(4, 7, -3.5, 7, -5, 3); cx.closePath();
+          cx.fillStyle = "#fff8e6"; cx.fill(); cx.strokeStyle = O; cx.lineWidth = 1.2; cx.lineJoin = "round"; cx.stroke();
+          cx.fillStyle = "#ffd45e"; cx.beginPath(); cx.arc(0.5, 2.6, 1.8, 0, 2 * Math.PI); cx.fill();
+          cx.restore();
         } else if (p.kind === "streamer") {
           cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot);
           cx.strokeStyle = p.col; cx.lineWidth = 3.4; cx.lineCap = "round"; cx.beginPath();
@@ -675,10 +692,11 @@
         P({ kind: "ring", x, y, r0: 6, r1: 55, col: "#fffaf3", life: 0.35 });
         for (let i = 0; i < n; i++) {
           const a = -Math.PI / 2 + dir * (0.25 + Math.random() * 0.55), v = 520 + Math.random() * 520;
-          const streamer = Math.random() < 0.22;
-          P({ kind: streamer ? "streamer" : "bit", x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 620, drag: 1.6,
+          const q = Math.random();   // mostly confetti, with streamers, ticket stubs and popcorn mixed in
+          const kind = q < 0.2 ? "streamer" : q < 0.3 ? "ticket" : q < 0.42 ? "popcorn" : "bit";
+          P({ kind, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 620, drag: 1.6,
             rot: Math.random() * 6, vr: (Math.random() - 0.5) * 9, vf: 6 + Math.random() * 10, w: 6 + Math.random() * 5, h: 4 + Math.random() * 3,
-            col: pick(COLS), life: 2.6 + Math.random() * 1.2 });
+            col: kind === "ticket" ? pick(["#ff9f8a", "#ffd45e", "#8fc6f0", "#8fdc9a"]) : pick(COLS), life: 2.6 + Math.random() * 1.2 });
         }
         run();
       },
