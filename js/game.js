@@ -116,6 +116,7 @@
 
   // i = the puzzle's number in the curated list, or -1 with `endless` = the Endless puzzle to play
   function openPuzzle(n, d, i, fresh = false, endless = null) {
+    SND.hush();
     const p = endless || P[n][d][i], N = +n;
     const regions = [...Array(N)].map((_, r) => p.r.slice(r * N, r * N + N).split(""));
     const tanks = {};
@@ -448,7 +449,7 @@
     status("");
     const delay = swimFish();
     if (!reduced()) { slosh(); startShow(); }
-    setTimeout(() => SND.sparkle(), 150);
+    setTimeout(() => SND.win(), 150);
     $("winFish").innerHTML = A.fish(FISH_NAMES[G.i % 4], "joy");
     $("winTime").innerHTML = `${G.N}×${G.N} ${G.d}${G.endless ? " · endless " + E(G.n, G.d).n : ""} · ${fmt(secs)}` +
       (newBest && prev ? ` · <span class="new-best">new best!</span>` : prev ? ` · best ${fmt(prev)}` : "");

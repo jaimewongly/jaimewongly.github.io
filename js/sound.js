@@ -99,7 +99,6 @@ window.SND = (() => {
   // bell recipes: [frequency ratio, loudness, seconds to fade]
   const LINST = {
     glock: [[1, 1, 0.9], [2.76, 0.35, 0.25], [5.4, 0.15, 0.08]],
-    chime: [[1, 1, 1], [2.76, 0.18, 0.35], [5.4, 0.05, 0.12]],
     celesta: [[1, 1, 0.55], [2, 0.18, 0.2], [4, 0.06, 0.07]],
   };
   const labKits = new WeakMap();
@@ -177,7 +176,11 @@ window.SND = (() => {
   }
 
   // loudness of each Sound Lab sound, matched to the sound it replaced
-  const LAB_LEVEL = { air: 1, clueOk: 1.53, over: 1.95, undo: 0.65, win: 1, fish: 2.1 };
+  const LAB_LEVEL = { air: 1, clueOk: 1.53, over: 1.95, undo: 0.65, fish: 2.1 };
+  // the win's loudness, matched to the old Bubble Fanfare's peak
+  const WIN_GAIN = 0.8;
+  let winH = null;
+  const hush = () => { if (winH) { winH.stop(); winH = null; } };
   // a little bubble from the Sound Lab: a quick upward blip with a touch of room
   const bubble = (v, f, at, vol) => v.tone({ at, f, to: f * 1.8, glide: 0.05, dur: 0.07, vol, attack: 0.004, wet: 0.2 });
 
@@ -211,13 +214,11 @@ window.SND = (() => {
     boop() { lab(LAB_LEVEL.over, (v) => v.tone({ f: 620, to: 480, glide: 0.18, dur: 0.22, vol: 0.12, type: "triangle", lp: 1800, attack: 0.02, vib: [9, 18] })); },
     // undo: "Back Bubble" from the Sound Lab, a tiny bubble going the other way
     tick() { lab(LAB_LEVEL.undo, (v) => v.tone({ f: 1500, to: 1000, glide: 0.04, dur: 0.05, vol: 0.1, attack: 0.003 })); },
-    // the win: "Bubble Fanfare" from the Sound Lab, a happy run of bubbles and bells
-    sparkle() {
-      lab(LAB_LEVEL.win, (v) => {
-        [LN.C6, LN.E6, LN.G6, LN.C7].forEach((f, i) => { bubble(v, f * 0.6, i * 0.1, 0.07); v.bell({ at: i * 0.1 + 0.02, f, vol: 0.07, parts: LINST.glock, wet: 0.35 }); });
-        v.bell({ at: 0.5, f: LN.E7, vol: 0.05, parts: LINST.chime, wet: 0.45 });
-      });
-    },
+    // the win: "Whale Hello", Jaime's Sound Lab pick (js/winsound.js), played into master so the
+    // sound switch and volume apply
+    win() { const c = ensure(); if (!c || !master) return; hush(); winH = WinSound.play(c, master, WIN_GAIN); },
+    // stops the win sound (a puzzle opens)
+    hush,
     // one fish swimming in: "Tiny Bubbles" from the Sound Lab, light little bubbles trailing behind
     bubbles(t = 0) {
       lab(LAB_LEVEL.fish, (v) => { for (let i = 0; i < 3; i++) bubble(v, 900 + Math.random() * 700, i * 0.07 + Math.random() * 0.02, 0.06); }, t);
