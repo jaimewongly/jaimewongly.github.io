@@ -194,12 +194,20 @@ window.ART = (() => {
   // two or three for a wide base); its top is still the stone's flat top. Other stones (a rock overhead) stay rock.
   const standing = (p, water) => !p.pts && p.y + p.h / 2 >= water;
   const headsOf = p => { const n = Math.max(1, Math.round(p.w / 85)), S = p.w / n; return Array.from({ length: n }, (_, i) => ({ cx: p.x - p.w / 2 + S * (i + 0.5), S })); };
-  function drawStone(ctx, piece, lw = 3, mood = "calm", water = 660, jolt = 0) {
+  // hop(cx): optional, for the win: { dy, sx, sy } for the head at cx (a hop, squashed and stretched about
+  // the waterline)
+  function drawStone(ctx, piece, lw = 3, mood = "calm", water = 660, jolt = 0, hop = null) {
     if (standing(piece, water)) {
       const top = piece.y - piece.h / 2, bot = piece.y + piece.h / 2;
-      headsOf(piece).forEach(h => head(ctx, h.cx + jolt, top, h.S, bot, mood, false));   // (the moss cap is kept but off: under the pieces it read as a smudge)
+      headsOf(piece).forEach(h => {
+        const m = hop && hop(h.cx);
+        if (m) { ctx.save(); ctx.translate(h.cx, water + m.dy); ctx.scale(m.sx, m.sy); ctx.translate(-h.cx, -water); }
+        head(ctx, h.cx + jolt, top, h.S, bot, mood, false);   // (the moss cap is kept but off: under the pieces it read as a smudge)
+        if (m) ctx.restore();
+      });
       return;
     }
+    if (!piece.pts) { giantHead(ctx, piece, mood, jolt); return; }
     ctx.save(); ctx.lineJoin = "round";
     const pts = piece.pts || [[piece.x - piece.w / 2, piece.y - piece.h / 2], [piece.x + piece.w / 2, piece.y - piece.h / 2], [piece.x + piece.w / 2, piece.y + piece.h / 2], [piece.x - piece.w / 2, piece.y + piece.h / 2]];
     pathPoly(ctx, pts); ctx.fillStyle = C.stone; ctx.fill();
@@ -221,15 +229,16 @@ window.ART = (() => {
   // a thin pressed mouth and long ears. Our own drawing.
   // mood: "calm"; "worried" (the brow lifts a little in the middle); "happy" (shallower, softer sockets);
   // "oops" after a splash (the brow jumps up high and arches, the sockets go round, the mouth a small "o").
-  function head(ctx, cx, top, S, bot, mood, moss) {
-    const e = Math.round(S * 0.11), w = S / 2 - e, B = top + 20, oops = mood === "oops", t = mood === "worried" ? 3 : 0, sh = mood === "happy" ? 7 : oops ? 13 : 10;
+  // ft: where the face's features start (the giant head puts them near its chin); radii: the face's corners
+  function head(ctx, cx, top, S, bot, mood, moss, ft = top, radii = [6, 6, 0, 0]) {
+    const e = Math.round(S * 0.11), w = S / 2 - e, B = ft + 20, oops = mood === "oops", t = mood === "worried" ? 3 : 0, sh = mood === "happy" ? 7 : oops ? 13 : 10;
     ctx.save(); ctx.lineJoin = "round"; ctx.lineCap = "round";
     for (const d of [-1, 1]) {   // long ears
-      ctx.beginPath(); ctx.roundRect(d < 0 ? cx - w - e : cx + w, top + 24, e, 44, d < 0 ? [3, 0, 0, 6] : [0, 3, 6, 0]);
+      ctx.beginPath(); ctx.roundRect(d < 0 ? cx - w - e : cx + w, ft + 24, e, 44, d < 0 ? [3, 0, 0, 6] : [0, 3, 6, 0]);
       ctx.fillStyle = C.side; ctx.fill(); ctx.strokeStyle = O; ctx.lineWidth = 2.6; ctx.stroke();
-      ctx.strokeStyle = C.seam; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(cx + d * (w + e / 2), top + 32); ctx.lineTo(cx + d * (w + e / 2), top + 58); ctx.stroke();
+      ctx.strokeStyle = C.seam; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(cx + d * (w + e / 2), ft + 32); ctx.lineTo(cx + d * (w + e / 2), ft + 58); ctx.stroke();
     }
-    const face = () => { ctx.beginPath(); ctx.roundRect(cx - w, top, 2 * w, bot - top, [6, 6, 0, 0]); };
+    const face = () => { ctx.beginPath(); ctx.roundRect(cx - w, top, 2 * w, bot - top, radii); };
     face(); ctx.fillStyle = C.face; ctx.fill();
     ctx.save(); face(); ctx.clip();
     ctx.fillStyle = C.side; ctx.fillRect(cx + w * 0.7, top, w * 0.3 + 1, bot - top);        // the shadowed side
@@ -322,6 +331,19 @@ ${SKY_BANDS.map(([y, c]) => `<div class="band" style="--y:${y};background:${c}">
 <div class="it sun" style="--y:150"><svg viewBox="-65 -65 130 130">${sunSVG()}</svg></div>
 ${cloud(300, 1.1, 240, -70, "8%")}${cloud(236, 0.9, 320, -230, "52%")}
 ${bird(360, 1, 62, -12, 7.5, "22%")}${bird(392, 1, 78, -50, 9, "70%")}${bird(340, 0.8, 70, -31, 8.2, "45%")}`;
+  }
+  // The great rock that hangs over some levels is a giant stone head peering down, its chin the rock's
+  // underside (same footprint and physics). Drawn as a normal head scaled up, with its outlines kept a
+  // little bolder than the small heads' rather than scaled up with it.
+  function giantHead(ctx, piece, mood, jolt) {
+    const top = piece.y - piece.h / 2, bot = piece.y + piece.h / 2, k = piece.w / 80;
+    const thick = 1.5 / k, g = new Proxy(ctx, {
+      get: (t, n) => { const v = t[n]; return typeof v === "function" ? v.bind(t) : v; },
+      set: (t, n, v) => { t[n] = n === "lineWidth" ? v * thick : v; return true; }
+    });
+    ctx.save(); ctx.translate(piece.x + jolt, bot); ctx.scale(k, k);
+    head(g, 0, (top - bot) / k, 80, 0, mood, false, -96, [0, 0, 10, 10]);
+    ctx.restore();
   }
   // a little palm on the far island
   function palm(ctx, x, by, h, lean) {
@@ -431,5 +453,5 @@ ${bird(360, 1, 62, -12, 7.5, "22%")}${bird(392, 1, 78, -50, 9, "70%")}${bird(340
     </g></svg>`;
   }
 
-  return { NAME, TAG, O, C, SHAPES, outline, partsOf, ballsOf, extent, blockLook, drawBlock, drawStone, drawFoam, drawScene, skyLayer, blockSVG, mascot };
+  return { NAME, TAG, O, C, SHAPES, headsOf, outline, partsOf, ballsOf, extent, blockLook, drawBlock, drawStone, drawFoam, drawScene, skyLayer, blockSVG, mascot };
 })();

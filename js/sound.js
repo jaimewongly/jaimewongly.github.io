@@ -71,7 +71,37 @@ window.SND = (() => {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
     src.connect(f).connect(g).connect(master); src.start(t); src.stop(t + len + 0.02);
   }
+  // A little voice: a buzzy tone gliding from f0 to f1, shaped by two vowel formants (band filters), with a
+  // touch of wobble. Short and low, so it reads as a grunt from a big stone, not as singing.
+  function voiced(f0, f1, at, len, formants, vol, type = "sawtooth") {
+    const c = ensure(); if (!c) return;
+    const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len);
+    lfo.frequency.value = 7; lg.gain.value = f0 * 0.025; lfo.connect(lg).connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+    g.gain.setValueAtTime(vol, t + len * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    for (const [fc, q, amp] of formants) {
+      const f = c.createBiquadFilter(), a = c.createGain(); f.type = "bandpass"; f.frequency.value = fc; f.Q.value = q; a.gain.value = amp;
+      o.connect(f).connect(a).connect(g);
+    }
+    g.connect(master); o.start(t); o.stop(t + len + 0.03); lfo.start(t); lfo.stop(t + len + 0.03);
+  }
+  // The heads' voices when a level is won: each head has its own pitch (p, about 0.85 to 1.3), first a short
+  // rising "hup" as it hops, then a falling "hoh" as it lands its second hop. Other styles to try (Sound Lab):
+  //   grunt (default), boop (round and soft), hum (closed-mouth "mm"), oof (a low thump of a voice)
+  const VOICES = {
+    grunt: [(p, at) => { noise(at, 0.05, 0.22, 1400, 0.8); voiced(105 * p, 135 * p, at + 0.03, 0.13, [[340, 4, 2.6], [860, 6, 1.3]], 1); },
+            (p, at) => { noise(at, 0.06, 0.22, 1100, 0.8); voiced(120 * p, 88 * p, at + 0.04, 0.24, [[480, 4, 2.6], [880, 6, 1.2]], 1); }],
+    boop:  [(p, at) => { note(220 * p, at, 0.12, 0.6, "sine"); note(330 * p, at + 0.02, 0.08, 0.2, "sine"); },
+            (p, at) => { voiced(260 * p, 170 * p, at, 0.2, [[400, 2, 2.2]], 0.8, "triangle"); }],
+    hum:   [(p, at) => { voiced(140 * p, 150 * p, at, 0.12, [[250, 3, 3]], 1, "triangle"); },
+            (p, at) => { voiced(150 * p, 120 * p, at, 0.22, [[250, 3, 3], [600, 5, 0.6]], 1, "triangle"); }],
+    oof:   [(p, at) => { noise(at, 0.07, 0.4, 500, 1, "lowpass"); voiced(90 * p, 70 * p, at, 0.12, [[420, 4, 2.6], [900, 6, 1]], 1); },
+            (p, at) => { noise(at, 0.05, 0.3, 900, 0.8); voiced(85 * p, 62 * p, at + 0.03, 0.26, [[380, 4, 2.6], [760, 6, 1.2]], 1); }],
+  };
   return {
+    voice(p = 1, which = 0, at = 0, style = "grunt") { (VOICES[style] || VOICES.grunt)[which ? 1 : 0](p, at); },
+    VOICE_STYLES: Object.keys(VOICES),
     set(v) { on = !!v; if (!on && ctx) ctx.suspend().catch(() => {}); if (on && ctx) { ctx.resume().catch(() => {}); startSea(); } },
     unlock() { if (ensure()) startSea(); },
     pick() { note(523, 0, 0.1, 0.4, "triangle"); },

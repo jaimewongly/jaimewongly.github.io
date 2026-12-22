@@ -77,6 +77,7 @@
     Composite.add(engine.world, stones);
     blocks = level.blocks.map((spec, j) => ({ k: spec.k, spec, look: ART.blockLook(spec, j), angle: (spec.turn || 0) * STEP, state: "tray", body: null, placedAt: 0, flipAt: 0 }));
     held = null; selected = 0; tapped = -1; phase = "play";
+    celebAt = 0; snap = null;
     cueOn = !S.tapTurned && (S.cueShown || 0) < 2;
     if (cueOn) { S.cueShown = (S.cueShown || 0) + 1; save(); } splashes = 0; ripples = []; poofs = [];
     hideRibbon(); stopCount();
@@ -470,6 +471,7 @@
     const id = levelId(setName, li), first = !S.done[id];
     S.done[id] = true; save();
     SND.win();
+    celebrate(clock());   // (the same clock the drawing uses)
     $("mascot").classList.add("cheer");
     if (!reduced()) shavings();
     setTimeout(() => {
@@ -481,7 +483,7 @@
       $("back-btn").textContent = $("next-btn").textContent;
       $("ribbon").classList.add("show");
       setHint("Everything stayed dry. Lovely balancing!");
-    }, reduced() ? 100 : 700);
+    }, reduced() ? 100 : CELEB_MS);
   }
   function shavings() {
     const box = document.createElement("div"); box.className = "shavings";
@@ -525,7 +527,9 @@
     if (phase === "play" && blocks.some(b => b.state === "world" && (b.body.speed > 0.25 || Math.abs(b.body.angularVelocity) > 0.01))) lastMove = now;
     const mood = phase === "won" ? "happy" : phase === "lost" ? "oops" : now - lastMove < 500 ? "worried" : "calm";
     const since = now - lostAt, jolt = phase === "lost" && !reduced() && since < 500 ? Math.sin(since * 0.09) * 4 * (1 - since / 500) : 0;   // a little start of surprise
-    level.platform.forEach(p => ART.drawStone(ctx, p, 3, mood, WATER, jolt));
+    tumble(now);
+    const hop = headHop(now);
+    level.platform.forEach(p => ART.drawStone(ctx, p, 3, mood, WATER, jolt, hop));
     for (const b of blocks) if (b.state === "world") {
       let alpha = 1;
       if (b.spec.vanish) { const left = b.spec.vanish - (now - b.placedAt); if (left < 800) alpha = 0.3 + 0.7 * Math.abs(Math.sin(left / 90)); }
@@ -562,6 +566,56 @@
   }
 
   let last = performance.now(), acc = 0, lastMove = 0, lostAt = 0;
+  // The win: every head hops twice (squash, stretch, a little hop) with its own "hup" and "hoh", and the
+  // first hop shakes the pieces off into the lagoon. "Admire it" puts the tower back. No motion with
+  // reduced motion: then the tower just stays.
+  let celebAt = 0, tumbled = false, snap = null, splashSounds = 0;
+  const CELEB_MS = 2400;
+  const headDelay = cx => 0.05 + Math.max(0, Math.min(1, cx / W)) * 0.3;   // left to right, a ripple of hops (s)
+  function hopAt(u) {   // u: seconds since this hop began
+    if (u < 0 || u > 0.45) return null;
+    if (u < 0.08) { const q = u / 0.08; return { dy: 0, sx: 1 + 0.08 * q, sy: 1 - 0.12 * q }; }   // crouch
+    if (u < 0.37) { const q = (u - 0.08) / 0.29; return { dy: -30 * 4 * q * (1 - q), sx: 0.95, sy: 1.08 }; }   // up and down, stretched
+    const q = (u - 0.37) / 0.08; return { dy: 0, sx: 1.07 - 0.07 * q, sy: 0.9 + 0.1 * q };   // land with a squash
+  }
+  const HOP2 = 0.6;   // the second hop starts this much later
+  function celebrate(now) {
+    snap = blocks.map(b => b.state === "world" ? { x: b.body.position.x, y: b.body.position.y, a: b.body.angle } : null);
+    tumbled = false; splashSounds = 0;
+    const cxs = level.platform.filter(p => p.h && p.y + p.h / 2 >= WATER).flatMap(p => ART.headsOf(p).map(h => h.cx));
+    cxs.forEach((cx, i) => {   // each head its own pitch, a little apart
+      const p = [1, 1.22, 0.88, 1.12, 0.95][i % 5], d = headDelay(cx);
+      SND.voice(p, 0, d + 0.06); SND.voice(p, 1, d + HOP2 + 0.3);
+    });
+    celebAt = reduced() ? 0 : now;
+  }
+  function headHop(now) {
+    if (!celebAt || phase !== "won") return null;
+    const el = (now - celebAt) / 1000;
+    if (el > 2) return null;
+    return cx => { const d = headDelay(cx); return hopAt(el - d) || hopAt(el - d - HOP2); };
+  }
+  function tumble(now) {   // the first hop throws the pieces off, with a splash each as they land in the water
+    if (!celebAt || phase !== "won") return;
+    if (!tumbled && now - celebAt > 260) {
+      tumbled = true;
+      for (const b of blocks) if (b.state === "world") {
+        const dx = b.body.position.x - 300, side = Math.abs(dx) > 8 ? Math.sign(dx) : Math.random() < 0.5 ? -1 : 1;
+        Body.setVelocity(b.body, { x: side * (5 + Math.random() * 3), y: -gdir() * (3.5 + Math.random() * 2.5) });
+        Body.setAngularVelocity(b.body, side * (0.08 + Math.random() * 0.1));
+      }
+    }
+    if (tumbled && gdir() > 0) for (const b of blocks) if (b.state === "world" && !b.dunked && b.body.position.y > WATER) {
+      b.dunked = true; ripples.push({ x: b.body.position.x, t: now });
+      if (splashSounds++ < 3) SND.splash();
+    }
+  }
+  function admire() {   // put the tower back as it was when it balanced, and keep it there
+    if (!snap) return;
+    blocks.forEach((b, i) => { const s0 = snap[i]; if (!s0) return;
+      Body.setStatic(b.body, true); Body.setPosition(b.body, { x: s0.x, y: s0.y }); Body.setAngle(b.body, s0.a); });
+    celebAt = 0;
+  }
   function frame(now) {
     acc += Math.min(100, now - last); last = now;
     while (acc >= 1000 / 60) { Engine.update(engine, 1000 / 60); acc -= 1000 / 60; }
@@ -608,7 +662,7 @@
   const onward = () => { if (phase === "lost") loadLevel(setName, li); else next(); fit(); };
   $("next-btn").addEventListener("click", onward);
   $("back-btn").addEventListener("click", onward);
-  $("admire-btn").addEventListener("click", () => { $("ribbon").classList.remove("show"); $("back-btn").classList.add("show"); });
+  $("admire-btn").addEventListener("click", () => { if (phase === "won") admire(); $("ribbon").classList.remove("show"); $("back-btn").classList.add("show"); });
   $("help-btn").addEventListener("click", () => $("help").showModal());
   $("settings-btn").addEventListener("click", () => { $("opt-sound").checked = S.sound; $("settings").showModal(); });
   $("opt-sound").addEventListener("change", e => { S.sound = e.target.checked; save(); SND.set(S.sound); if (S.sound) SND.knock(); });
