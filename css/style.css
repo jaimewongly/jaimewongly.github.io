@@ -37,6 +37,54 @@ button { font-family: inherit; color: inherit; }
 .fr:focus-visible { outline: none; }
 .fr:focus-visible .ring { outline: 3px solid var(--berry); outline-offset: 3px; }
 
+/* ---------- the two views: Dress up, and the photo wall of favourite friends ---------- */
+.views { display: flex; width: max-content; margin: 6px auto 2px; padding: 3px; gap: 2px; background: var(--paper); border: 2.5px solid var(--ink); border-radius: 999px; box-shadow: 0 3px 0 var(--shadow); }
+.view { font: 600 15px var(--font); color: var(--ink); background: none; border: 2.5px solid transparent; border-radius: 999px; padding: 4px 16px; cursor: pointer; }
+.view.on { background: var(--mint); border-color: var(--ink); }
+.view:focus-visible { outline: 3px solid var(--berry); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* the friend row scrolls sideways; a chevron at its right edge says so */
+.pick { position: relative; }
+.chev { position: absolute; right: 6px; top: 22px; width: 34px; height: 34px; padding: 0; border-radius: 50%; background: var(--paper); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--shadow); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.chev svg { width: 13px; height: 15px; margin-left: 2px; }
+.chev:focus-visible { outline: 3px solid var(--berry); outline-offset: 2px; }
+
+/* ---------- the photo wall: a cork board, a clothesline, up to five Polaroids ---------- */
+.wall { max-width: 560px; margin: 8px auto 0; padding: 0 12px 24px; }
+.board { --rope: 26px; position: relative; padding: 12px 8px 14px; border: 4px solid var(--ink); border-radius: 16px; background-color: #e2b27a;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='16'%3E%3Ccircle cx='4' cy='4' r='1.3' fill='%23c99560'/%3E%3Ccircle cx='13' cy='11' r='1.1' fill='%23d6a46e'/%3E%3C/svg%3E");
+  background-size: 18px 16px; box-shadow: inset 0 0 0 7px #c99560, 0 4px 0 var(--shadow); }
+.board-title { margin: 2px 0 0; text-align: center; font: 600 19px var(--font); color: var(--ink); }
+.board-title span { color: #ff6f91; }
+.line { position: relative; height: calc(var(--rope) + 118px); margin: 2px 4px 0; }
+.line .rope { position: absolute; left: 0; top: 0; width: 100%; height: var(--rope); overflow: visible; }
+.pol { position: absolute; width: 18%; max-width: 86px; padding: 0; background: none; border: 0; cursor: pointer; transform-origin: 50% 0; }
+.pol .pin { position: absolute; left: 50%; top: -10px; width: 12px; height: 20px; margin-left: -6px; z-index: 2; }
+.pol .fr { display: block; background: var(--cream); border: 2.5px solid var(--ink); border-radius: 4px; padding: 4px 4px 0; box-shadow: 0 3px 0 rgba(122, 78, 50, .18); }
+.pol .ph { display: block; aspect-ratio: 1 / 1; border: 2px solid var(--ink); border-radius: 2px; overflow: hidden; background: #e6eef5; }
+.pol .ph svg { display: block; width: 100%; height: 100%; }
+.pol .nm { display: block; height: 22px; line-height: 22px; font: 600 12px var(--font); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pol.blank .fr { background: rgba(255, 250, 243, .55); border: 2.5px dashed #9a6f4c; box-shadow: none; }
+.pol.blank .ph { border: 2px dashed #b48a66; background: none; display: flex; align-items: center; justify-content: center; font: 700 24px var(--font); color: #9a6f4c; }
+.pol:focus-visible { outline: 3px solid var(--berry); outline-offset: 3px; border-radius: 6px; }
+.ask { position: relative; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; margin: 4px auto 0; padding: 7px 9px; font-size: 14px; width: max-content; max-width: 100%;
+  background: var(--paper); border: 2.5px solid var(--ink); border-radius: 14px; font-weight: 600; }
+.ask .btn, .ask .btn.ghost { margin: 0; min-height: 36px; padding: 4px 12px; font-size: 14px; }
+.wall-cap { margin: 12px 6px; text-align: center; font-size: 14px; line-height: 1.4; }
+.wall-cap b { color: var(--berry); font-weight: 600; }
+.cast { background: var(--paper); border: 2.5px solid var(--ink); border-radius: 18px; padding: 12px 8px 4px; box-shadow: 0 4px 0 var(--shadow); }
+.cast-head { margin: 0 0 10px; text-align: center; font-weight: 600; }
+.cast-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 10px 4px; }
+.cf { position: relative; background: none; border: 0; padding: 0; cursor: pointer; text-align: center; color: var(--ink); font-family: var(--font); }
+.cf .ring { display: block; width: 58px; height: 58px; margin: 0 auto; border-radius: 50%; overflow: hidden; background: var(--paper); border: 2.5px solid var(--ink); }
+.cf .ring svg { display: block; width: 100%; height: 100%; }
+.cf.on .ring { background: var(--mint); }
+.cf .pin { position: absolute; left: 50%; top: -6px; width: 11px; height: 18px; margin-left: 14px; }
+.cf .nm { display: block; margin-top: 3px; font-size: 12px; font-weight: 600; }
+.cf:focus-visible { outline: none; }
+.cf:focus-visible .ring { outline: 3px solid var(--berry); outline-offset: 3px; }
+
 /* ---------- the room: stage, then the wardrobe (side by side on wide screens) ---------- */
 .room { display: grid; gap: 14px; padding: 4px 14px 0; }
 @media (min-width: 860px) {
@@ -63,7 +111,6 @@ button { font-family: inherit; color: inherit; }
 .who.hop .fig { animation: hop 0.5s ease-out, bob 3.2s ease-in-out 0.5s infinite; }
 @keyframes bob { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-3px) scaleY(1.01); } }
 @keyframes hop { 0% { transform: translateY(0) scale(1, 1); } 25% { transform: translateY(0) scale(1.04, 0.95); } 55% { transform: translateY(-14px) scale(0.98, 1.03); } 100% { transform: translateY(0) scale(1, 1); } }
-.seen { position: absolute; left: 12px; top: 44px; font-size: 12px; font-weight: 600; background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; padding: 3px 10px; }
 
 /* ---------- the wardrobe: tabs, tiles, reset, hint ---------- */
 .wardrobe { background: var(--paper); border: 3px solid var(--ink); border-radius: 22px; box-shadow: 0 5px 0 var(--shadow); padding: 12px 12px 10px; }

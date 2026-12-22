@@ -587,6 +587,11 @@
   if (!wardrobe || typeof wardrobe !== "object") wardrobe = { v: 1 };
   const own = Object.assign({ friend: "tumble", sound: true, seenHow: false }, readJSON(OWN) || {});
   const saveWardrobe = () => { try { ls.setItem(KEY, JSON.stringify(wardrobe)); } catch (e) { /* private mode: just this visit */ } };
+  // favourite friends (Jaime, round 3): up to five closet ids, in pinned order, shared with the arcade and the shops
+  const FAV = "cozy.favourites", FAV_MAX = 5;
+  const readFavs = () => { const a = readJSON(FAV); return Array.isArray(a) ? [...new Set(a.filter((id) => typeof id === "string" && BY[id]))].slice(0, FAV_MAX) : []; };
+  let favs = readFavs();
+  const saveFavs = () => { try { if (favs.length) ls.setItem(FAV, JSON.stringify(favs)); else ls.removeItem(FAV); } catch (e) { /* just this visit */ } };
   const saveOwn = () => { try { ls.setItem(OWN, JSON.stringify(own)); } catch (e) { /* ignore */ } };
   // the current choice for a piece (the usual look when nothing is saved, or the saved one no longer exists)
   function chosen(f, p) {
@@ -608,7 +613,7 @@
   // twice, like the neck inside the chin mask, brings its clip ids twice). Its own defs come before its uses, so each
   // reference points to the copy defined most recently.
   const uniq = (svg) => {
-    const p = "c" + (++U).toString(36) + "_", seen = {}, cur = {};
+    const p = (window.__CLOSET_IDP || "c") + (++U).toString(36) + "_", seen = {}, cur = {};
     return svg.replace(/ id="([^"]+)"|url\(#([^)]+)\)|href="#([^"]+)"/g, (m, id, u, h) => {
       if (id) { seen[id] = (seen[id] || 0) + 1; cur[id] = p + id + (seen[id] > 1 ? "_" + seen[id] : ""); return ` id="${cur[id]}"`; }
       const r = u || h, to = cur[r] || p + r;
@@ -694,7 +699,7 @@
   function play(kind, n) { if (!window.CLOSET_SOUND) return; CLOSET_SOUND.on = own.sound; CLOSET_SOUND.play(kind, n); }
   // Jaime (batch 12): no delayed "tucked away" chime after a change, just the one sound per tap
   const saved = () => {};
-  if (window.HOUSE_KIT && HOUSE_KIT.tapSound) HOUSE_KIT.tapSound(() => play("tap"));
+  if (!window.__CLOSET_HEADLESS && window.HOUSE_KIT && HOUSE_KIT.tapSound) HOUSE_KIT.tapSound(() => play("tap"));
 
   // ---------------- the page ----------------
   const $ = (id) => document.getElementById(id);
@@ -711,7 +716,6 @@
     const w = Math.min(230, $("stage").clientWidth * 0.62 || 200);
     $("who").innerHTML = drawFriend(friend, selOf(friend), `${friend.dx} -30 200 280`, w, "fig");
     $("who").style.width = w + "px";
-    $("seen").textContent = "Lives in " + friend.game;
     if (hop && !reduced()) { const fig = $("who"); fig.classList.remove("hop"); void fig.offsetWidth; fig.classList.add("hop"); }
   }
   function drawTabs() {
@@ -761,6 +765,68 @@
   }
   const reduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // ---------------- the photo wall: favourite friends on a clothesline ----------------
+  // the view's name is still being chosen ("Photo wall", "My friends", "Besties"): it lives here only
+  const WALL_NAME = "Photo wall";
+  // the deep link (?view=friends, the arcade's pill) stays the same whatever the name; these also open it
+  const WALL_LINKS = ["friends", "favourites", "favorites", "wall", "photos", "besties"];
+  let view = "dress";
+  function showView(v, push) {
+    view = v === "wall" ? "wall" : "dress";
+    $("vDress").classList.toggle("on", view === "dress"); $("vDress").setAttribute("aria-selected", view === "dress");
+    $("vWall").classList.toggle("on", view === "wall"); $("vWall").setAttribute("aria-selected", view === "wall");
+    $("pick").hidden = view === "wall"; document.querySelector(".room").hidden = view === "wall"; $("wall").hidden = view !== "wall";
+    if (view === "wall") drawWall(); else { drawStage(false); chev(); }
+    if (push) try { const u = new URL(location.href); u.hash = ""; if (view === "wall") u.searchParams.set("view", "friends"); else u.searchParams.delete("view"); history.replaceState(null, "", u); } catch (e) { /* file:// tests */ }
+  }
+  const PIN = `<svg class="pin" viewBox="-7 -11 14 22" aria-hidden="true"><path d="M-3.5 -9 H3.5 C5 -9 5.5 -8 5.5 -7 V7 C5.5 8 5 9 3.5 9 H-3.5 C-5 9 -5.5 8 -5.5 7 V-7 C-5.5 -8 -5 -9 -3.5 -9 Z" fill="#e7b57e" stroke="#7a4e32" stroke-width="1.8" stroke-linejoin="round"/><path d="M0 -8 V8" stroke="#7a4e32" stroke-width="1.3"/><path d="M-5.5 -1 H5.5" stroke="#f9dfb0" stroke-width="2"/></svg>`;
+  const TILT = [-4, 3, -2, 4, -3];
+  // a friend's photo: head, shoulders and some of the outfit
+  const photo = (f) => drawFriend(f, selOf(f), `${f.dx - 12} -30 224 224`, 64).replace("<svg", '<svg preserveAspectRatio="xMidYMin slice"');
+  let asking = null;
+  function drawWall() {
+    $("wallTitle").innerHTML = `${WALL_NAME} <span aria-hidden="true">♥</span>`;
+    // the rope sags in the middle; each pin sits on it (same curve as the line drawn under them)
+    let h = `<svg class="rope" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 Q50 24 100 4" fill="none" stroke="#7a4e32" stroke-width="2.6" vector-effect="non-scaling-stroke"/></svg>`;
+    for (let i = 0; i < FAV_MAX; i++) {
+      const t = (i + 0.5) / FAV_MAX, sag = 4 + 40 * t * (1 - t), id = favs[i], f = id && BY[id];
+      const style = `left:${t * 100}%;top:calc(${sag / 20} * var(--rope));transform:translateX(-50%) rotate(${TILT[i]}deg)`;
+      h += f ? `<button class="pol" data-id="${f.id}" style="${style}" aria-label="${f.name}. Tap to take down">${PIN}<span class="fr"><span class="ph">${photo(f)}</span><span class="nm">${f.name}</span></span></button>`
+        : `<button class="pol blank" style="${style}" aria-label="Empty spot. Tap to pin up ${friend.name}">${PIN}<span class="fr"><span class="ph">+</span><span class="nm"></span></span></button>`;
+    }
+    $("line").innerHTML = h;
+    $("line").querySelectorAll(".pol").forEach((b) => b.onclick = () => b.dataset.id ? ask(BY[b.dataset.id]) : pin(favs.includes(friend.id) ? null : friend));
+    // the whole cast, to pin from
+    const left = FAV_MAX - favs.length;
+    $("castHead").textContent = left ? `Tap a friend to pin them up (${left} ${left === 1 ? "spot" : "spots"} left)` : "The wall is full. Tap a friend to take them down.";
+    $("castGrid").innerHTML = FRIENDS.map((f) => { const on = favs.includes(f.id);
+      return `<button class="cf${on ? " on" : ""}" data-f="${f.id}" aria-pressed="${on}"><span class="ring">${drawFriend(f, selOf(f), f.head, 60)}</span>${on ? PIN : ""}<span class="nm">${f.name}</span></button>`; }).join("");
+    $("castGrid").querySelectorAll(".cf").forEach((b) => b.onclick = () => { const f = BY[b.dataset.f]; if (favs.includes(f.id)) ask(f); else pin(f); });
+    drawAsk();
+  }
+  function pin(f) {
+    if (!f) { wallHint("Pick a friend below to pin them up."); return; }
+    if (favs.length >= FAV_MAX) { wallHint("The wall is full. Take someone down first."); play("tap"); return; }
+    favs = favs.concat(f.id); saveFavs(); asking = null; play("hat", favs.length); drawWall();
+    wallHint(`${f.name} is up on the wall.`);
+  }
+  function ask(f) { asking = asking === f.id ? null : f.id; play("tap"); drawAsk(); }
+  function drawAsk() {
+    const f = asking && BY[asking];
+    $("ask").hidden = !f;
+    if (!f) return;
+    $("ask").innerHTML = `<span>Take down ${f.name}?</span><button class="btn" id="askYes">Take down</button><button class="btn ghost" id="askNo">Keep</button>`;
+    $("askYes").onclick = () => { favs = favs.filter((id) => id !== f.id); saveFavs(); asking = null; play("reset"); drawWall(); wallHint(`${f.name} is off the wall.`); };
+    $("askNo").onclick = () => { asking = null; drawAsk(); };
+  }
+  const wallHint = (m) => { $("wallHint").textContent = m || ""; };
+
+  // the friend row scrolls sideways: a chevron says so (and scrolls on); it goes once the row is at its end
+  function chev() {
+    const r = $("friends"), end = r.scrollLeft + r.clientWidth >= r.scrollWidth - 4;
+    $("chev").hidden = end;
+  }
+
   // how to play: first visit, and the ? button
   function how(open) {
     $("how").hidden = !open;
@@ -794,16 +860,30 @@
       delete wardrobe[friend.id]; saveWardrobe(); play("reset"); saved();
       drawStage(true); drawTiles(); refreshPickerFace(); hint(`${friend.name} is back in the usual look.`);
     };
+    $("vWall").textContent = WALL_NAME;
+    $("vDress").onclick = () => { if (view !== "dress") { play("tap"); showView("dress", true); } };
+    $("vWall").onclick = () => { if (view !== "wall") { play("tap"); showView("wall", true); } };
+    $("chev").onclick = () => { const r = $("friends"); r.scrollBy({ left: r.clientWidth * 0.7, behavior: reduced() ? "auto" : "smooth" }); };
+    $("friends").addEventListener("scroll", chev, { passive: true });
+    { const q = new URLSearchParams(location.search).get("view"), hsh = location.hash.slice(1);
+      showView(WALL_LINKS.includes((q || hsh || "").toLowerCase()) ? "wall" : "dress", false); }
     $("snd").onclick = () => { own.sound = !own.sound; saveOwn(); drawSnd(); play("tap"); };
     $("howBtn").onclick = () => how(true);
     $("howOk").onclick = () => how(false);
     $("how").addEventListener("click", (e) => { if (e.target === $("how")) how(false); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("how").hidden) how(false); });
     // another tab (or, later, a game) changed the wardrobe: show it
-    window.addEventListener("storage", (e) => { if (e.key === KEY) { wardrobe = readJSON(KEY) || { v: 1 }; drawPicker(); drawStage(false); drawTiles(); } });
-    let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => drawStage(false), 150); });
+    window.addEventListener("storage", (e) => {
+      if (e.key === KEY) { wardrobe = readJSON(KEY) || { v: 1 }; drawPicker(); drawStage(false); drawTiles(); if (view === "wall") drawWall(); }
+      if (e.key === FAV) { favs = readFavs(); if (view === "wall") drawWall(); }
+    });
+    let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { drawStage(false); chev(); }, 150); });
     if (!own.seenHow) how(true);
   }
-  window.CLOSET = { FRIENDS, drawFriend, selOf };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+  // reread what's saved (another page may have changed it): used by js/visit.js, which draws visiting friends elsewhere
+  const reread = () => { wardrobe = readJSON(KEY); if (!wardrobe || typeof wardrobe !== "object") wardrobe = { v: 1 }; favs = readFavs(); };
+  const outfitOf = (id) => !!(wardrobe[id] && typeof wardrobe[id] === "object" && Object.keys(wardrobe[id]).length);
+  window.CLOSET = { FRIENDS, drawFriend, selOf, reread, favourites: () => favs.slice(), hasOutfit: outfitOf };
+  // js/visit.js runs this file away from the closet page: no page to set up there
+  if (!window.__CLOSET_HEADLESS) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start(); }
 })();
