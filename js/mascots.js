@@ -25,8 +25,13 @@
   // ---- face pieces (in head space, before the UP shift is applied by the caller) ----
   const eyes = (o = {}) => {
     const y = o.ey || 113, dx = o.edx || 22;
-    if (o.happy) return `<path d="M${100 - dx - 8},${y + 1} Q${100 - dx},${y - 9} ${100 - dx + 8},${y + 1} M${100 + dx - 8},${y + 1} Q${100 + dx},${y - 9} ${100 + dx + 8},${y + 1}" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
-    return `<ellipse cx="${100 - dx}" cy="${y - 1}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 - dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/>` +
+    if (o.happy) return (o.brow ? `<ellipse cx="${100 - dx}" cy="${y - 27}" rx="6.5" ry="3.6" fill="${o.brow}"/><ellipse cx="${100 + dx}" cy="${y - 27}" rx="6.5" ry="3.6" fill="${o.brow}"/>` : "") + `<path d="M${100 - dx - 8},${y + 1} Q${100 - dx},${y - 9} ${100 - dx + 8},${y + 1} M${100 + dx - 8},${y + 1} Q${100 + dx},${y - 9} ${100 + dx + 8},${y + 1}" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
+    // brows and lashes (Jaime, 2026-12-22): o.brow = a colour for soft oval brows 26 above the eye's centre (while worried,
+    // tipped up at the inner ends); o.lash = one lash at each eye's outer top corner, tucked behind the eye's white ring
+    const cy = y - 1, lash = o.lash ? `<path d="M${100 - dx - 3.98},${cy - 5.81} L${100 - dx - 11.91},${cy - 8.86} M${100 + dx + 3.98},${cy - 5.81} L${100 + dx + 11.91},${cy - 8.86}" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/>` : "";
+    const tilt = o.worried ? 20 : 0, by = cy - 26 - (o.worried ? 1 : 0);   // worried: the same ovals, inner ends tipped up
+    const brow = o.brow ? `<ellipse cx="${100 - dx}" cy="${by}" rx="6.5" ry="3.6" fill="${o.brow}" transform="rotate(${-tilt} ${100 - dx} ${by})"/><ellipse cx="${100 + dx}" cy="${by}" rx="6.5" ry="3.6" fill="${o.brow}" transform="rotate(${tilt} ${100 + dx} ${by})"/>` : "";
+    return brow + lash + `<ellipse cx="${100 - dx}" cy="${y - 1}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 - dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/>` +
       `<circle cx="${100 - dx + 1.82}" cy="${y - 5.68}" r="1.71" fill="#fff"/><circle cx="${100 + dx + 1.82}" cy="${y - 5.68}" r="1.71" fill="#fff"/>`;
   };
   // whiskers (round 8): three thin lines each side. The bunny's start just outside her blush; Pip's fan out from his muzzle dots, under his blush.
@@ -100,7 +105,7 @@
     const fo = { happy: false, open: up || mood === "happy", worried: mood === "worried" };
     let face = s.face(fo);
     MOOD = "idle";
-    if (fo.worried && s.brow) { const [dx, y] = s.brow; face += `<path d="M${100 - dx - 9},${y - 3} L${100 - dx + 6},${y - 8} M${100 + dx + 9},${y - 3} L${100 + dx - 6},${y - 8}" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>`; }
+    if (fo.worried && s.brow && !s.ovalBrows) { const [dx, y] = s.brow; face += `<path d="M${100 - dx - 9},${y - 3} L${100 - dx + 6},${y - 8} M${100 + dx + 9},${y - 3} L${100 + dx - 6},${y - 8}" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>`; }
     o += `<g ${HU}>${face}${s.faceExtra || ""}${s.hat || ""}${opt.hatExtra || ""}</g>`;
     if (!opt.noItem) o += typeof s.item === "function" ? s.item(opt) : (s.item || "");
     if (s.over) o += s.over(up, opt);
@@ -167,7 +172,7 @@
       belly: IN,
       neck: ruff,
       headPatch: `<ellipse cx="100" cy="134" rx="28" ry="21" fill="${IN}"/>`,
-      face: (o) => eyes({ ...o, happy: true }) + cheeks(130, 46) + `<path d="M92,123 Q100,119 108,123 Q105,130 100,131 Q95,130 92,123 Z" fill="#4a3a44" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` + wMouth(138, o.open),
+      face: (o) => eyes({ ...o, happy: !o.worried, brow: "#fbe3c4" }) + cheeks(130, 46) + `<path d="M92,123 Q100,119 108,123 Q105,130 100,131 Q95,130 92,123 Z" fill="#4a3a44" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` + wMouth(138, o.open),
       hat, hatBells,
       item: `<g transform="translate(170,214)"><circle r="20" fill="${YEL}" stroke="${O}" stroke-width="4"/><path d="M-8,-18 Q-2,0 -8,18 M8,-18 Q14,0 8,18" stroke="${RED}" stroke-width="7" fill="none"/><circle r="20" fill="none" stroke="${O}" stroke-width="4"/></g>`,
     };
@@ -179,8 +184,8 @@
     return {
       fur: FUR, belly: BELLY, bellyRx: 28, bellyRy: 28,
       headPatch: `<path d="M74,128 C74,118 88,114 100,120 C112,114 126,118 126,128 C126,140 112,144 100,138 C88,144 74,140 74,128 Z" fill="${BELLY}"/>`,
-      face: (o) => eyes({ ...o, ey: 108, edx: 24 }) + cheeks(126, 46) + `<path d="M93,118 Q100,114 107,118 Q105,125 100,126 Q95,125 93,118 Z" fill="${O}"/>` +
-        `<g fill="${O}"><circle cx="84" cy="130" r="1.9"/><circle cx="90" cy="135" r="1.9"/><circle cx="116" cy="130" r="1.9"/><circle cx="110" cy="135" r="1.9"/></g>` + WH_SEAL + (o.open ? `<path d="M94,138 Q100,146 106,138 Z" fill="#e8687f" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>` : ""),
+      face: (o) => eyes({ ...o, ey: 108, edx: 24, brow: "#e4eff7" }) + cheeks(126, 46) + `<path d="M93,118 Q100,114 107,118 Q105,125 100,126 Q95,125 93,118 Z" fill="${O}"/>` +
+        `<g fill="${O}"><circle cx="84" cy="130" r="1.9"/><circle cx="90" cy="135" r="1.9"/><circle cx="116" cy="130" r="1.9"/><circle cx="110" cy="135" r="1.9"/></g>` + WH_SEAL + (o.open && !o.worried ? `<path d="M94,138 Q100,146 106,138 Z" fill="#e8687f" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>` : wMouth(o.worried ? 137 : 140)),   // standing: the house w mouth, clear of his snout dots; worried: a little o (Jaime)
       tail: `<g fill="${FUR}" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"><path d="M74,224 C62,232 44,236 34,230 C40,220 56,214 72,214 Z"/><path d="M126,224 C138,232 156,236 166,230 C160,220 144,214 128,214 Z"/></g>`,
       over: () =>
         `<g transform="translate(100,22)"><circle r="22" fill="#ff8070" stroke="${O}" stroke-width="4"/><path d="M-21,-6 H21 V6 H-21 Z" fill="#fff4dc"/><path d="M0,-6 L2,-1 L7,-1 L3,2 L4.5,7 L0,4 L-4.5,7 L-3,2 L-7,-1 L-2,-1 Z" fill="#f6c843" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/><circle r="22" fill="none" stroke="${O}" stroke-width="4"/></g>`,
