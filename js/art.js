@@ -358,8 +358,8 @@ ${bird(360, 1, 62, -12, 7.5, "22%")}${bird(392, 1, 78, -50, 9, "70%")}${bird(340
       get: (t, n) => { const v = t[n]; return typeof v === "function" ? v.bind(t) : v; },
       set: (t, n, v) => { t[n] = n === "lineWidth" ? v * thick : v; return true; }
     });
-    // upside down (Jaime): crown towards the tower, chin up out of sight; turning it round also puts the shade on the sunny side's opposite
-    ctx.save(); ctx.translate(piece.x + jolt, bot); ctx.rotate(Math.PI); ctx.scale(k, k);
+    // upside down (Jaime): crown towards the tower, chin up out of sight; mirrored so the shade stays on the right
+    ctx.save(); ctx.translate(piece.x + jolt, bot); ctx.rotate(Math.PI); ctx.scale(-k, k);   // mirrored so the shade stays on the right, like the small heads
     head(g, 0, 0, 80, (bot - top) / k, mood, false, 0, [10, 10, 0, 0]);
     ctx.restore();
   }
