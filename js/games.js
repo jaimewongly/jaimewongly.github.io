@@ -36,6 +36,7 @@ window.ARCADE_KIND = {
 
 window.ARCADE_ORDER = [
   "carousel",
+  "dress-up",
   "kakuro",
   "balloon-heights",
   "plain-crossword",
@@ -445,6 +446,12 @@ window.ARCADE_GAMES = [
       const going = !!(d && d.games && s.vals(d.games).some((g) => g && !g.done && g.hist && g.hist.length));
       return { stats: [n && `${n} solved`], cont: going };
     } },
+  // the Dress-Up Closet (Jaime, 2026-12-23: cream card, Tumble beside his own hat tiles); progress: friends with a saved outfit
+  { id: "dress-up", name: "Dress-Up Closet", url: "/dress-up/", img: "img/dress-up.jpg", blurb: "Dress the whole cast in hats, scarves and little extras.", color: "#f8efdc", tags: ["cozy"],
+    read(s) {
+      const w = s.json("cozy.wardrobe"), n = w ? Object.keys(w).filter((k) => k !== "v" && w[k] && Object.keys(w[k]).length).length : 0;
+      return { stats: [n && `${n} dressed`] };
+    } },
   { id: "kakuro", name: "Dim Sums", url: "/kakuro/", img: "img/kakuro.jpg", blurb: "Number crosswords where every run adds up just right, served with dim sum.", color: "#e6efcf", tags: ["puzzle", "cozy"],
     read(s) {
       const n = s.size(s.json("kakuro.done"));
@@ -483,10 +490,6 @@ window.ARCADE_GAMES = [
   { id: "toy-box", name: "Tiki Getaway", url: "/toy-box/", img: "img/toy-box.jpg", blurb: "Slide the carved blocks so the fierce little tiki mask can make its getaway.", color: "#8fa883", tags: ["puzzle"],
     read: (s) => (s.json("toy-box-v1"), { stats: [] }) },
   // ---------- coming soon ----------
-  {
-    id: "dress-up", name: "Dress-Up Studio", url: "/dress-up/", art: "dressup",
-    blurb: "Sparkly outfits, my passion project.", color: "#ffd0e0", tags: ["cozy"], soon: true,
-  },
 ];
 
 // Sort the shelf by ARCADE_ORDER (coming-soon games last). Array sort is stable, so ties keep written order.
