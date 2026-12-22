@@ -193,7 +193,7 @@ window.ARCADE_GAMES = [
   },
   {
     id: "teacup-cryptics", name: "Teacup Cryptics", url: "/cryptic-crosswords/", img: "img/teacup-cryptics.jpg",
-    blurb: "Cosy cryptic crosswords. Every clue explains itself.", color: "#ffe6c4", tags: ["puzzle", "cozy"],
+    blurb: "Cozy cryptic crosswords. Every clue explains itself.", color: "#ffe6c4", tags: ["puzzle", "cozy"],
     read(s) {
       const all = s.vals(s.json("teacup-cryptics-progress-v1"));
       const done = all.filter((p) => p && p.done).length;
@@ -444,7 +444,7 @@ window.ARCADE_GAMES = [
       const going = s.keys("kakuro.save-").length > 0;
       return { stats: [n && `${n} solved`], cont: going };
     } },
-  { id: "plain-crossword", name: "Comfy Clues", url: "/plain-crossword/", img: "img/plain-crossword.jpg", blurb: "Cosy crosswords with everyday words. No trivia, ever.", color: "#f6e6d0", tags: ["puzzle", "cozy"],
+  { id: "plain-crossword", name: "Comfy Clues", url: "/plain-crossword/", img: "img/plain-crossword.jpg", blurb: "Cozy crosswords with everyday words. No trivia, ever.", color: "#f6e6d0", tags: ["puzzle", "cozy"],
     read(s) {
       const all = s.vals(s.json("plain-crossword-progress-v1"));
       const done = all.filter((p) => p && p.done).length;

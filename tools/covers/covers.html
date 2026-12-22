@@ -151,7 +151,7 @@ const band = (y, fill, extra = "") => svg(`<rect x="-400" y="${y}" width="1280" 
 if (C === "teacup-cryptics") {
   await load(CODE + "cryptic-crosswords/js/art.js");
   wall("#ffe3cc");
-  board("teacup-cryptics", 52, 22, 400, 2);
+  board("teacup-cryptics", 156, 22, 304, 2);   // a nearly finished 9x9 (Jaime: never an empty board)
   band(424, "#ffd3dd", `<g stroke="#ffffff" stroke-width="5" opacity=".55">${Array.from({ length: 34 }, (_, i) => `<path d="M${-400 + i * 40} 424 V490"/>`).join("")}</g>`);
   // the matching teacups (from the game), and Rosie sitting nicely beside them
   const cups = FRIENDS ? [[236, 381, 64], [312, 381, 64]] : [[176, 381, 64], [252, 381, 64]];   // native size: the same scale as Rosie, so every line weight matches
