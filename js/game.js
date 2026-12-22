@@ -68,7 +68,7 @@
 
   function start(fresh) {
     // any win still playing out (timers, card, rising sky lanterns, fireworks) stops with the old board
-    closeWin();
+    closeWin(); SND.stopWin();
     $('sky').innerHTML = ''; $('fx').innerHTML = '';
     const b = base();
     key = (endless() ? 'endless-' : '') + b;
@@ -399,7 +399,7 @@
       board.svg.querySelectorAll('.twinkles, .flares').forEach((g) => g.remove());
       board.svg.classList.add('dusk'); toDusk(); card();
     });
-    SND.wave();
+    SND.win();   // Sky Full of Fireworks, Jaime's Sound Lab pick: the whole show's sound
     const STEP = 70, svgEl = (t, c) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); if (c) e.setAttribute('class', c); return e; };
     const tw = svgEl('g', 'twinkles'), fl = svgEl('g', 'flares');
     board.svg.insertBefore(tw, board.svg.querySelector('.lamps'));
@@ -442,7 +442,6 @@
     spark.innerHTML = '<circle r="0.2" fill="#fff6d8"/>' + Art.sparkle(0, 0, 0.3, '#ffe08a');
     order.forEach((i, k) => later(c0 + k * HOP, () => {
       flare(i, false);
-      if (k % 2 === 0 || order.length < 24) SND.twinkle();
       const nx = order[k + 1];
       if (nx == null) { spark.remove(); return; }
       if (!spark.parentNode) fl.appendChild(spark);
@@ -453,7 +452,7 @@
     const chaseEnd = c0 + order.length * HOP;
     // the finale: every lantern flares at once and the sky fills
     const t1 = Math.max(maxD * STEP + 1000, chaseEnd + 120);
-    later(t1, () => { toDusk(); lampSq.forEach((i) => flare(i, true)); SND.twinkle(); skyFlight(); });
+    later(t1, () => { toDusk(); lampSq.forEach((i) => flare(i, true)); skyFlight(); });
     const NF = 14;
     for (let k = 0; k < NF; k++) later(t1 + 300 + k * 170 + (k % 3) * 40, () => firework(k));
     later(t1 + 300 + (NF - 1) * 170 + 1050, card);
@@ -484,7 +483,6 @@
     const body = Math.max(48, Math.min(76, Math.min(W, H) * 0.145));
     const cols = [...Array(N).keys()];
     for (let i = N - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [cols[i], cols[j]] = [cols[j], cols[i]]; }
-    SND.whoosh();
     cols.forEach((col, k) => {
       const d = document.createElement('div'), sc = 0.8 + Math.random() * 0.65, size = body * sc * 1.8;
       d.className = 'flyer';
@@ -518,7 +516,6 @@
     const c1 = FW[(Math.random() * FW.length) | 0], c2 = FW[(FW.indexOf(c1) + 2) % FW.length];
     d.innerHTML = `<svg viewBox="-50 -50 100 100">${Art.firework(0, 0, 46, c1, 14 + ((Math.random() * 4) | 0))}<g transform="rotate(${(Math.random() * 30) | 0})">${Art.firework(0, 0, 27, c2, 9)}</g></svg>`;
     sky.appendChild(d);
-    SND.firework();
     setTimeout(() => d.remove(), 1400);
   }
 

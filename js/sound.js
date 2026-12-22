@@ -1,7 +1,7 @@
 // Gentle sounds made with the Web Audio API (no sound files). One quiet master gain and a soft
 // low-pass filter keep everything cozy.
 window.SND = (() => {
-  let ctx = null, master = null, on = true, noiseBuf = null, lastTwinkle = 0;
+  let ctx = null, master = null, on = true, noiseBuf = null, winH = null, winAt = 0;
 
   // master volume, tuned to the shared loudness target (see the note above)
   const VOLUME = 0.1289;
@@ -52,8 +52,12 @@ window.SND = (() => {
   function revive() {
     if (ctx && !stuckAudio(ctx)) { audioStale = false; return; }
     if (ctx) { try { ctx.close().catch(() => {}); } catch (e) { /* ignore */ } }
-    ctx = null; master = null; noiseBuf = null; lastTwinkle = -1;
-    const c = ensure(); if (c) unlockBlip(c);
+    ctx = null; master = null; noiseBuf = null;
+    // the winning tap can be the first since the page came back (a lantern hangs on pointerdown, before
+    // this tap rebuilds the audio): the win sound that just started on the old context starts again here
+    const again = winH && performance.now() - winAt < 800;
+    winH = null;
+    const c = ensure(); if (c) { unlockBlip(c); if (again) playWin(); }
   }
   ["touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, revive, { capture: true, passive: true }));
 
@@ -174,10 +178,16 @@ window.SND = (() => {
   }
 
   // loudness of each Sound Lab sound, matched to the sound it replaced
-  const LAB_LEVEL = { pomf: 1.12, firework: 4.07, conflict: 1.5, numberOk: 0.473 };
-
-  const PENTA = [1046.5, 1174.7, 1318.5, 1568, 1760, 2093, 2349.3];
-  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const LAB_LEVEL = { pomf: 1.12, conflict: 1.5, numberOk: 0.473 };
+  // the win: "Sky Full of Fireworks", Jaime's pick in the Sound Lab (js/winsound.js), played through
+  // js/winfx.js into the master volume; WIN_GAIN matches its peak to the old win show's sounds
+  const WIN_GAIN = 0.8;
+  function stopWin() { if (winH) { winH.stop(); winH = null; } }
+  function playWin() {
+    const c = ensure(); if (!c || !master || !window.WinSound) return;
+    stopWin();
+    winH = window.WinSound.play(c, master, WIN_GAIN); winAt = performance.now();
+  }
 
   return {
     get on() { return on; },
@@ -207,27 +217,8 @@ window.SND = (() => {
     hint() {
       lab(LAB_LEVEL.numberOk, (v) => [[LN.D6, 0], [LN.G6, 0.1]].forEach(([f, at]) => v.bell({ at, f, vol: 0.06, parts: LINST.chime, len: 0.6, wet: 0.35 })));
     },
-    // the win: a rising shimmer for the wave, then twinkles and firework pops
-    wave() {
-      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone({ f0: f, dur: 0.6, vol: 0.075, type: 'triangle', t: i * 0.11 }));
-      noise({ dur: 0.9, from: 700, to: 3000, vol: 0.03, q: 0.7, type: 'bandpass' });
-    },
-    twinkle() {
-      const c = ensure(); if (!c) return;
-      if (c.currentTime - lastTwinkle < 0.06) return;
-      lastTwinkle = c.currentTime;
-      const f = pick(PENTA);
-      tone({ f0: f, dur: 0.3, vol: 0.045, type: 'triangle', attack: 0.003 });
-      tone({ f0: f * 2, dur: 0.12, vol: 0.012, attack: 0.003 });
-    },
-    // a far-off firework: "Sparkle Burst" from the Sound Lab, a soft pop, then glittery crackles
-    firework() {
-      lab(LAB_LEVEL.firework, (v) => {
-        v.noise({ f: 1400, to: 600, dur: 0.1, vol: 0.1, q: 0.8, attack: 0.004 });
-        for (let k = 0; k < 12; k++) { const f = 3000 + Math.random() * 1500; v.noise({ at: 0.1 + Math.random() * 0.6, f, dur: 0.02, vol: 0.04, q: 1.5, attack: 0.002 }); }
-      });
-    },
-    // the sky lanterns lifting off: a slow, airy breath
-    whoosh() { noise({ dur: 1.4, from: 260, to: 1100, vol: 0.028, q: 0.6, type: 'bandpass' }); },
+    // the win: Sky Full of Fireworks as the light spreads; a new board fades it out (stopWin)
+    win: playWin,
+    stopWin,
   };
 })();
