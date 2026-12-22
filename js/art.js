@@ -234,7 +234,8 @@
   // pose: "idle" | "wave" | "think" | "cheer"; opt.happy closes her eyes in a smile
   let hazelId = 0;
   function hazel(pose = "idle", opt = {}) {
-    const FUR = "#f2ad6c", BODY = "#eba062", BELLY = "#fde6c8", SW = 5;
+    const FUR = "#f2ad6c", BODY = FUR,   // one orange, head and body alike (Jaime, 2026-12-22)
+      BELLY = "#fde6c8", SW = 5;
     const head = "M100,56 C146,56 172,78 172,114 C172,150 142,168 100,168 C58,168 28,150 28,114 C28,78 54,56 100,56 Z";
     const ears = ["M42,90 C32,68 34,42 48,32 C56,46 62,60 64,74 Z", "M158,90 C168,68 166,42 152,32 C144,46 138,60 136,74 Z"];
     const body = "M70,158 C60,182 56,206 60,222 C63,236 90,238 96,230 L104,230 C110,238 137,236 140,222 C144,206 140,182 130,158 Z";
@@ -275,9 +276,12 @@
     s += `<g ${HU}>`;
     s += `<path d="M47,78 C43,64 44,52 49,46 C53,54 57,62 58,72 Z M153,78 C157,64 156,52 151,46 C147,54 143,62 142,72 Z" fill="#ffc9b4"/>`;
     s += `<ellipse cx="100" cy="133" rx="27" ry="19" fill="${BELLY}"/>`;
+    // soft snout-cream brows and one lash tucked behind each eye (Jaime, 2026-12-22); thinking, the brows tip up at the inner ends
+    { const t = pose === "think" ? 20 : 0, by = ey - 27 - (t ? 1 : 0);
+      s += [ex1, ex2].map((x, i) => `<ellipse cx="${x}" cy="${by}" rx="6.5" ry="3.6" fill="#fde6c8"${t ? ` transform="rotate(${i ? t : -t} ${x} ${by})"` : ""}/>`).join("");
+      if (!opt.happy) s += `<path d="M${ex1 - 3.98},${ey - 1 - 5.81} L${ex1 - 11.91},${ey - 1 - 8.86} M${ex2 + 3.98},${ey - 1 - 5.81} L${ex2 + 11.91},${ey - 1 - 8.86}" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/>`; }
     if (opt.happy) s += `<path d="M${ex1 - 8},${ey + 1} Q${ex1},${ey - 9} ${ex1 + 8},${ey + 1} M${ex2 - 8},${ey + 1} Q${ex2},${ey - 9} ${ex2 + 8},${ey + 1}" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
     else s += `<ellipse cx="${ex1}" cy="${ey - 1}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${ex1}" cy="${ey - 1}" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="${ex2}" cy="${ey - 1}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${ex2}" cy="${ey - 1}" rx="5.33" ry="10.4" fill="${O}"/><circle cx="${ex1 + 1.82}" cy="${ey - 5.68}" r="1.71" fill="#fff"/><circle cx="${ex2 + 1.82}" cy="${ey - 5.68}" r="1.71" fill="#fff"/>`;
-    if (pose === "think") s += `<path d="M66,96 L84,91 M134,96 L116,91" stroke="${O}" stroke-width="3.6" stroke-linecap="round"/>`;
     s += `<ellipse cx="${ex1 - 18}" cy="${ey + 19}" rx="11" ry="6.5" fill="#ffb0c0"/><ellipse cx="${ex2 + 18}" cy="${ey + 19}" rx="11" ry="6.5" fill="#ffb0c0"/>`;
     s += `<path d="M93,124 Q100,120 107,124 Q104,130 100,131 Q96,130 93,124 Z" fill="#5a4636" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>`;
     // whiskers, like the cats and Cheese (Jaime, 2026-12-21)
