@@ -195,7 +195,7 @@ window.SND = (() => {
           v.noise({ at: at * B, filter: "lowpass", f: 180, dur: 0.12, vol: 0.12 });   // the bass drum on each "oom"
           for (const k of [1, 2]) {
             for (const m of pah[bar]) v.bell({ at: (at + k) * B, f: LN[m], vol: 0.028, parts: LINST.glock, wet: 0.2 });
-            v.noise({ at: (at + k) * B, filter: "highpass", f: 7000, dur: 0.05, vol: 0.035 });   // a tiny cymbal tick
+            v.noise({ at: (at + k) * B, filter: "bandpass", f: 7000, q: 0.8, dur: 0.05, vol: 0.035 });   // a tiny cymbal tick (bandpass: highpass bursts click)
           }
         });
         // the big finish: the full band on a C chord with a crash
