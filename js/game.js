@@ -503,9 +503,9 @@
     delete save.prog[sid(P)];
     persist();
     sound("win");
-    // reduced motion: the board is already in its still, decorated state, so the card comes at once and no bubbles
+    // reduced motion: the board is already in its still, decorated state, so the card comes at once and no flowers
     const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    reveal(calm);
+    reveal();
     const st = $("#status");
     st.className = "status good";
     st.innerHTML = `Solved in ${fmtTime(seconds)}! <button class="pill" id="st-next" style="font-size:15px;padding:6px 16px;margin-left:6px">Next</button>`;
@@ -520,11 +520,11 @@
       (P.endless ? ` Endless ${P.difficulty} lagoon ${P.num}${firstBest ? ", your best yet!" : "."}` : "");
     $("#win-next").textContent = P.endless ? "Next lagoon" : P.id < PUZ.length - 1 ? "Next puzzle" : "All puzzles";
     if (calm) { showCard(); return; }
-    // the show: rings roll out from every island, the decorations pop up one by one, bubbles rise;
-    // the card waits for the peak. A tap or key during the show skips straight to the card.
-    bubbles();
+    // the islands rise, the decorations pop up and flowers float up off the lagoon; the card follows.
+    // A tap or key during the show skips straight to the card.
+    floatFlowers();
     startShow();
-    showT.push(setTimeout(showCard, 2500));
+    showT.push(setTimeout(showCard, 2400));
   }
   function showCard() {
     stopShow();
@@ -554,15 +554,14 @@
     e.preventDefault(); e.stopPropagation();
     ateTap = e.type === "pointerdown";
     board.classList.add("settled");
-    board.querySelectorAll(".ripples").forEach((r) => r.remove());
-    document.querySelectorAll(".bubble").forEach((b) => b.remove());
+    document.querySelectorAll(".win-flower").forEach((b) => b.remove());
     showCard();
   }
   function refreshButtons() {
     ["#undo-btn", "#redo-btn", "#hint-btn", "#reset-btn", "#check-btn"].forEach((s) => { $(s).disabled = true; });
   }
 
-  function reveal(calm) {
+  function reveal() {
     const R = rand(P.id + 1);
     board.classList.add("won");
     board.classList.remove("settled");
@@ -592,7 +591,6 @@
     // decorate every island
     const seen = new Uint8Array(grid.length);
     const flowers = ["#ff8fab", "#b48cf2", "#ffffff", "#ff7a6b"];
-    const decos = [], isles = [];
     P.sol.forEach((v, i) => {
       if (v === SEA || seen[i]) return;
       const comp = [], stack = [i];
@@ -610,60 +608,53 @@
         const x = R();
         picks.push(x < 0.3 ? ART.flower(flowers[Math.floor(R() * flowers.length)]) : x < 0.5 ? ART.shell : x < 0.65 ? ART.star : x < 0.75 ? ART.palm : "");
       }
-      spots.sort(() => R() - 0.5).forEach((j, n) => decos.push([j, picks[n]]));
-      if (!spots.length) decos.push([comp[0], ART.flower(flowers[Math.floor(R() * flowers.length)])]);
-      isles.push(comp);
+      spots.sort(() => R() - 0.5).forEach((j, n) => addDeco(j, picks[n], n));
+      if (!spots.length) addDeco(comp[0], ART.flower(flowers[Math.floor(R() * flowers.length)]), 0);
     });
     // a turtle or two out for a swim
     const seas = [];
     P.sol.forEach((v, i) => { if (v === SEA) seas.push(i); });
     const turtles = Math.min(seas.length, 1 + Math.floor(P.w / 5));
-    for (let t = 0; t < turtles; t++) decos.push([seas[Math.floor(R() * seas.length)], ART.turtle]);
-    // the flowers, shells and friends pop up in turn, island by island, all done by about 2.1 s
-    const real = decos.filter(([j, svg]) => svg);
-    const step = Math.min(0.12, 1.45 / Math.max(1, real.length));
-    real.forEach(([j, svg], k) => addDeco(j, svg, 0.6 + k * step));
-    if (!calm) ripples(isles);
+    for (let t = 0; t < turtles; t++) addDeco(seas[Math.floor(R() * seas.length)], ART.turtle, t + 3);
   }
-  function addDeco(i, svg, delay) {
+  function addDeco(i, svg, n) {
     if (!svg || cells[i].querySelector(".deco")) return;
     const d = document.createElement("div");
     d.className = "deco";
-    d.style.animationDelay = `${delay.toFixed(2)}s`;
+    d.style.animationDelay = `${0.6 + n * 0.12}s`;
     d.innerHTML = svg;
     cells[i].appendChild(d);
   }
-  // rings of water spread out from every island across the sea (they pass under the islands)
-  function ripples(isles) {
-    const lay = document.createElement("div");
-    lay.className = "ripples";
-    isles.forEach((comp) => {
-      let r0 = 1e9, r1 = -1, c0 = 1e9, c1 = -1;
-      comp.forEach((j) => { const r = Math.floor(j / P.w), c = j % P.w; r0 = Math.min(r0, r); r1 = Math.max(r1, r); c0 = Math.min(c0, c); c1 = Math.max(c1, c); });
-      const a = c1 - c0 + 1.2, b = r1 - r0 + 1.2, t0 = 0.3 + 0.05 * (r0 + c0);
-      for (let k = 0; k < 3; k++) {
-        const g = document.createElement("i");
-        g.style.cssText = `--x:${(c0 + c1 + 1) / 2};--y:${(r0 + r1 + 1) / 2};--a:${a.toFixed(2)};--b:${b.toFixed(2)};animation-delay:${(t0 + k * 0.45).toFixed(2)}s`;
-        lay.appendChild(g);
-      }
-    });
-    board.appendChild(lay);
-    showT.push(setTimeout(() => lay.remove(), 3600));
-  }
 
-  function bubbles() {
-    const n = innerWidth < 600 ? 70 : 100;
+  // the win: flat hibiscus and plumeria (Capy's lei colours) float up off the lagoon and fade, over the board
+  // rather than the buttons below it
+  const LEI = [["#ffa3bd", "#ef7396"], ["#ff8466", "#e0563c"], ["#ffc94a", "#f2a92c"], ["#ee4e5c", "#c23442"]];
+  const PETAL_O = "#7a4e32";
+  const hibiscus = ([c, d]) => `<svg viewBox="-20 -20 40 40" xmlns="http://www.w3.org/2000/svg">` +
+    [0, 72, 144, 216, 288].map((a) => `<path transform="rotate(${a})" d="M0,0 C-7,-3 -10,-10 -7,-14 C-5,-16.5 -2,-15 0,-14 C2,-15 5,-16.5 7,-14 C10,-10 7,-3 0,0 Z" fill="${c}" stroke="${PETAL_O}" stroke-width="2" stroke-linejoin="round"/>`).join("") +
+    `<circle r="4.6" fill="${d}"/><path d="M0,0 L7,-9" stroke="${PETAL_O}" stroke-width="3.6" stroke-linecap="round"/><path d="M0,0 L7,-9" stroke="#fff1c9" stroke-width="1.6" stroke-linecap="round"/>` +
+    `<circle cx="8" cy="-10.5" r="2" fill="#ffd45c" stroke="${PETAL_O}" stroke-width="1.2"/></svg>`;
+  const plumeria = ([c]) => `<svg viewBox="-20 -20 40 40" xmlns="http://www.w3.org/2000/svg">` +
+    [0, 72, 144, 216, 288].map((a) => `<path transform="rotate(${a})" d="M0,0 C-3,-6 -2,-15 5,-16 C10,-16 10,-10 7,-6 C5,-3 2,-1 0,0 Z" fill="${c}" stroke="${PETAL_O}" stroke-width="2" stroke-linejoin="round"/>`).join("") +
+    `<circle r="4" fill="#ffc94a" stroke="${PETAL_O}" stroke-width="2"/></svg>`;
+  function floatFlowers() {
+    const r = board.getBoundingClientRect();
+    const n = r.width < 420 ? 14 : 18;
     for (let k = 0; k < n; k++) {
-      const b = document.createElement("div");
-      b.className = "bubble";
-      const s = 8 + Math.random() * 30;
-      b.style.width = b.style.height = s + "px";
-      b.style.left = Math.random() * 100 + "vw";
-      b.style.setProperty("--dx", (Math.random() * 80 - 40) + "px");
-      b.style.animationDuration = 2.2 + Math.random() * 2.6 + "s";
-      b.style.animationDelay = Math.random() * 1.8 + "s";
-      document.body.appendChild(b);
-      setTimeout(() => b.remove(), 6500);
+      const f = document.createElement("div");
+      f.className = "win-flower";
+      const s = 26 + Math.random() * 18, col = LEI[k % LEI.length];
+      f.innerHTML = k % 2 ? plumeria(k % 4 === 1 ? ["#fff3dc"] : col) : hibiscus(col);
+      f.style.width = f.style.height = s + "px";
+      f.style.left = (r.left + 6 + ((k + Math.random()) / n) * (r.width - 12) - s / 2).toFixed(1) + "px";
+      f.style.top = (r.bottom - s * 0.8).toFixed(1) + "px";
+      f.style.setProperty("--rise", -(r.height * (0.75 + Math.random() * 0.35)).toFixed(0) + "px");
+      f.style.setProperty("--dx", (Math.random() * 40 - 20).toFixed(0) + "px");
+      f.style.setProperty("--spin", (Math.random() * 120 - 60).toFixed(0) + "deg");
+      f.style.animationDuration = (2.3 + Math.random() * 0.7).toFixed(2) + "s";
+      f.style.animationDelay = (Math.random() * 0.6).toFixed(2) + "s";
+      document.body.appendChild(f);
+      setTimeout(() => f.remove(), 5000);
     }
   }
 
