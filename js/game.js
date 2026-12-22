@@ -46,8 +46,10 @@
     save.games[lvl] = st; persist();
     S.stopWin();
     render();
-    say(`${custName()} wants a ${L.name} of ${L.slots}${st.repeats ? "" : ", all different"}. Which ones?`);
+    say(hello());
   }
+  // the customer at the counter does the talking, in their own words
+  const hello = () => `Hi, I'm ${custName()}! Can you guess my ${LEVELS[st.lvl].name} of ${st.slots}?`;
   const custName = () => (CUSTOMERS.find((c) => c.id === st.cust) || CUSTOMERS[0]).name;
 
   function score(g, s) {
@@ -97,6 +99,7 @@
   }
 
   function render(fresh = -1, popSlot = -1) {
+    drawHost();
     // tabs
     document.querySelectorAll(".tab[data-lvl]").forEach((b) => b.classList.toggle("on", b.dataset.lvl === st.lvl));
     $("repeats").setAttribute("aria-pressed", String(save.repeats));
@@ -140,6 +143,12 @@
 
   // ---------- speech ----------
   function say(t) { const b = $("say"); b.textContent = t; }
+  function drawHost() {
+    const c = CUSTOMERS.find((x) => x.id === st.cust) || CUSTOMERS[0];
+    const img = $("host").querySelector("img");
+    if (!img.src.endsWith(`img/friends/${c.id}.png`)) img.src = `img/friends/${c.id}.png`;
+    $("host").setAttribute("aria-label", c.name);
+  }
   function hop() { const h = $("host"); h.classList.remove("hop"); void h.offsetWidth; h.classList.add("hop"); }
 
   // ---------- play ----------
@@ -185,25 +194,25 @@
   function talk(e, n, left) {
     const S_ = st.slots, pl = (k, one, many) => `${k} ${k === 1 ? one : many}`;
     let t;
-    if (e + n === 0) t = "None of those are in the box! You can cross all of them off.";
+    if (e + n === 0) t = "None of those are in my box! You can cross all of them off.";
     else if (e + n === S_ && e === 0) t = "All the right flavours, but every one is in the wrong spot. Shuffle them!";
     else if (e + n === S_) t = `All the right flavours! ${pl(e, "is", "are")} in the right spot. Now the order.`;
-    else if (e === 0) t = `${pl(n, "flavour is", "flavours are")} in the box, just not where you put ${n === 1 ? "it" : "them"}.`;
-    else if (n === 0) t = `${pl(e, "chocolate is", "chocolates are")} exactly right. The others aren't in the box.`;
+    else if (e === 0) t = `${pl(n, "flavour is", "flavours are")} in my box, just not where you put ${n === 1 ? "it" : "them"}.`;
+    else if (n === 0) t = `${pl(e, "chocolate is", "chocolates are")} exactly right. The others aren't in my box.`;
     else t = `${pl(e, "gold star", "gold stars")} and ${pl(n, "chocolate star", "chocolate stars")}. Getting warmer!`;
     if (left === 1) t += " Last try, you've got this!";
     return t;
   }
   function reveal() {
     S.sfx.reveal();
-    say(`Here's what ${custName()} picked. So close! Next customer?`);
+    say("Here's what I picked. So close! Shall we try another box?");
     showCard(false);
   }
 
   // ---------- win: the customer throws chocolates everywhere ----------
   function celebrate() {
     hop();
-    say(`You got it in ${st.guesses.length}! ${custName()} is thrilled.`);
+    say(`You got it in ${st.guesses.length}! That's exactly my box. Hooray!`);
     S.sfx.win();
     if (!reduced.matches) rain();
     setTimeout(() => showCard(true), reduced.matches ? 200 : 700);
@@ -252,7 +261,7 @@
     $("c-title").textContent = won ? `Exactly right!` : `Here's the box`;
     $("c-msg").textContent = won
       ? `${c.name} got the perfect box, and you only needed ${n} ${n === 1 ? "try" : "tries"}.`
-      : `${c.name} picked these. Every customer is a new puzzle!`;
+      : `${c.name} picked these. Every box is a new puzzle!`;
     $("c-box").innerHTML = st.secret.map((k) => T.svg(k, { face: true })).join("");
     $("admire").textContent = won ? "Admire it" : "See my rows";
     $("card").hidden = false;
@@ -271,7 +280,7 @@
     if (b.dataset.lvl === st.lvl) return;
     S.sfx.tap(); save.lvl = b.dataset.lvl; persist(); hideCard(); stopRain();
     const g = save.games[save.lvl];
-    if (g && !g.done && g.secret) { st = g; S.stopWin(); render(); say(`Back to ${custName()}'s ${LEVELS[st.lvl].name}. Where were we?`); }
+    if (g && !g.done && g.secret) { st = g; S.stopWin(); render(); say(`Hi again! It's ${custName()}. Still guessing my ${LEVELS[st.lvl].name}?`); }
     else newGame();
   }));
   $("repeats").addEventListener("click", () => {
@@ -281,10 +290,10 @@
     else { render(); say(save.repeats ? "Repeats on: from the next customer, a flavour can show up more than once." : "Repeats off: from the next customer, every chocolate is different."); }
   });
   const TIPS = [
-    "Tip: a row with no stars at all is great news. Those flavours are out!",
-    "Tip: gold means right flavour, right spot. Chocolate means right flavour, wrong spot.",
-    "Tip: try moving just one chocolate at a time to see which star changes.",
-    "Tip: tap a chocolate in your row to take it back out.",
+    "Psst: a row with no stars at all is great news. Those flavours are out!",
+    "Psst: gold is a right flavour, right spot. Chocolate is right flavour, wrong spot.",
+    "Psst: try moving just one chocolate at a time to see which star changes.",
+    "Psst: tap a chocolate in your row to take it back out.",
   ];
   let tipI = 0;
   $("host").addEventListener("click", () => { hop(); say(TIPS[tipI++ % TIPS.length]); });
@@ -322,7 +331,7 @@
   const g = save.games[save.lvl];
   if (g && !g.done && g.secret && g.flavours && g.flavours.every((k) => T.KINDS.includes(k))) {
     st = g; render();
-    say(g.guesses.length || g.cur.some(Boolean) ? `Welcome back! ${custName()} is still waiting for that box.` : `${custName()} wants a ${LEVELS[st.lvl].name} of ${st.slots}${st.repeats ? "" : ", all different"}. Which ones?`);
+    say(g.guesses.length || g.cur.some(Boolean) ? `Welcome back! It's ${custName()}, still waiting for my box.` : hello());
   } else newGame();
   if (!save.seenHow) openHow();
 })();
