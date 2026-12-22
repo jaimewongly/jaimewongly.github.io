@@ -47,7 +47,7 @@ const { FRIENDS, drawFriend, selOf } = window.CLOSET;
 let h = "";
 for (const f of FRIENDS) {
   const [lvl, why] = POT[f.id];
-  h += `<div class="card"><h2>${f.name}<small>${f.game}</small></h2><p class="pot"><b>Dress-up potential: ${lvl}.</b> ${why}</p>`;
+  h += `<div class="card"><h2>${f.name}<small>${f.game}</small></h2><p class="pot"><b>Dress-up potential: ${lvl}.</b> ${why.charAt(0).toUpperCase() + why.slice(1)}</p>`;
   for (const p of f.pieces) {
     h += `<div class="pc">${p.label}</div><div class="row">`;
     const base = Object.fromEntries(f.pieces.map((q) => [q.id, q.options[0].id]));
