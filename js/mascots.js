@@ -129,7 +129,7 @@
   // ---------- the animals ----------
   const A = {};
 
-  // The clown bear (Big Top Meadow): tan, round ears, the game's own two-horn jester hat, red nose, pleated ruff, striped ball
+  // The clown bear (Big Top Meadow): tan, round ears, the game's own two-horn jester hat, the house bear nose (Snowball's soft triangle, Jaime 2026-12-22; his red clown nose retired), pleated ruff, striped ball
   A.bear = (() => {
     const FUR = "#d9a066", IN = "#fbe3c4", YEL = "#ffd166", RED = "#ff6b6b", TEAL = "#4ecdc4";
     const ear = (cx) => `M${cx - 22},70 C${cx - 22},56 ${cx - 12},46 ${cx},46 C${cx + 12},46 ${cx + 22},56 ${cx + 22},70 C${cx + 22},84 ${cx + 12},92 ${cx},92 C${cx - 12},92 ${cx - 22},84 ${cx - 22},70 Z`;
@@ -167,7 +167,7 @@
       belly: IN,
       neck: ruff,
       headPatch: `<ellipse cx="100" cy="134" rx="28" ry="21" fill="${IN}"/>`,
-      face: (o) => eyes({ ...o, happy: true }) + cheeks(130, 46) + `<circle cx="100" cy="126" r="8" fill="${RED}" stroke="${O}" stroke-width="3"/><circle cx="97" cy="123" r="2.2" fill="#fff"/>` + wMouth(138, o.open),
+      face: (o) => eyes({ ...o, happy: true }) + cheeks(130, 46) + `<path d="M92,123 Q100,119 108,123 Q105,130 100,131 Q95,130 92,123 Z" fill="#4a3a44" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` + wMouth(138, o.open),
       hat, hatBells,
       item: `<g transform="translate(170,214)"><circle r="20" fill="${YEL}" stroke="${O}" stroke-width="4"/><path d="M-8,-18 Q-2,0 -8,18 M8,-18 Q14,0 8,18" stroke="${RED}" stroke-width="7" fill="none"/><circle r="20" fill="none" stroke="${O}" stroke-width="4"/></g>`,
     };
