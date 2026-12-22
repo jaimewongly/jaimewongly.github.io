@@ -92,7 +92,7 @@
     focus = null;
     runStart = null;
     $('win-modal').hidden = true;
-    stopShow(); clearShower();
+    stopShow(); clearShower(); Sfx.stopWin();
     buildBoard();
     drawPageSky();
     render();
@@ -347,7 +347,6 @@
       }
     }
     const step = Math.min(90, 1400 / Math.max(1, order.length));
-    if (animate) Sfx.winTwinkle(order.length, step / 1000);
     order.forEach((eid, k) => {
       const grp = bridgeEls[eid];
       grp.querySelectorAll('line').forEach((l) => { l.style.transitionDelay = animate ? `${Math.round(k * step)}ms` : '0ms'; });
@@ -447,8 +446,6 @@
       };
       timers.push(setTimeout(() => launchStar(layer, o), Math.round(st.t)));
     }
-    Sfx.whoosh();
-    timers.push(setTimeout(() => Sfx.whoosh(), 800));
   }
 
   function stopShow() {
@@ -486,9 +483,10 @@
     persist();
 
     render();
-    stopShow(); clearShower();
+    stopShow(); clearShower(); Sfx.stopWin();
     const anim = !reduceMotion();
     const dur = lightUp(anim);
+    Sfx.win();   // Supernova, Jaime's Sound Lab pick
 
     updateBest();
     fillWinCard(entry, isBest
@@ -496,14 +494,13 @@
       : `Best: ${fmt(prev)}`);
     const toCard = () => { stopShow(); if (game.chartId === entry.id) { showWinCard(); Sfx.chime(); } };
     if (!anim) {   // reduced motion: no shower, lines lit at once, the card soon after
-      Sfx.whoosh();
       setTimeout(toCard, 900);
       return;
     }
     const timers = [];
     const skip = (ev) => {
       ev.preventDefault(); ev.stopPropagation();
-      clearShower(); lightUp(false);
+      clearShower(); lightUp(false); Sfx.stopWin();   // the card's chime comes next: no clash
       if (ev.type === 'pointerdown' || ev.key === ' ' || ev.key === 'Enter') swallowNextClick();
       toCard();
     };

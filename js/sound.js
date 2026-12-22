@@ -4,7 +4,7 @@
    because browsers only allow sound after the player does something. */
 (function () {
   'use strict';
-  let ctx = null, master = null, enabled = true, noiseBuf = null;
+  let ctx = null, master = null, enabled = true, winH = null;
 
   // master volume, tuned to the shared loudness target (see the note above)
   const VOLUME = 0.027;
@@ -52,7 +52,7 @@
   function revive() {
     if (ctx && !stuckAudio(ctx)) { audioStale = false; return; }
     if (ctx) { try { ctx.close().catch(() => {}); } catch (e) { /* ignore */ } }
-    ctx = null; master = null; noiseBuf = null;
+    ctx = null; master = null;
     const c = ensure(); if (c) unlockBlip(c);
   }
   ["touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, revive, { capture: true, passive: true }));
@@ -80,15 +80,6 @@
       o2.type = 'sine'; o2.frequency.setValueAtTime(freq * 2.76, t);
       o2.connect(g2); o2.start(t); o2.stop(t + dur);
     }
-  }
-
-  function noise() {
-    if (noiseBuf) return noiseBuf;
-    const len = ctx.sampleRate * 1.5;
-    noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const d = noiseBuf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    return noiseBuf;
   }
 
   // ---------- Sound Lab voice ----------
@@ -183,8 +174,9 @@
   // loudness of each Sound Lab sound, matched to the sound it replaced
   const LAB_LEVEL = { remove: 3.85, chime: 1.51, starDone: 1.46, boop: 2.85, tap: 6.5 };
 
-  // C major pentatonic, for the rising win twinkle
-  const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760, 2093];
+  // the win: "Supernova", Jaime's pick in the Sound Lab (js/winsound.js), played through js/winfx.js into the
+  // master volume, so the sound switch and the limiter apply. WIN_GAIN matches it to the old win's loudness.
+  const WIN_GAIN = 1.2;
 
   const Sfx = {
     setEnabled(on) { enabled = !!on; if (on) ensure(); else if (ctx && ctx.state === 'running') ctx.suspend(); },
@@ -203,30 +195,13 @@
     // "Hmm-mm" from the Sound Lab: two soft low notes, a gentle 'nope'
     boop() { lab(LAB_LEVEL.boop, (v) => [[LN.A5, 0], [LN.E5, 0.12]].forEach(([f, at]) => v.tone({ at, f, dur: 0.12, vol: 0.2, type: 'triangle', lp: 1800, attack: 0.01 }))); },
 
-    // one note per lit line, rising; `step` seconds apart, at most ~16 notes
-    winTwinkle(count, step) {
-      const n = Math.min(count, 16), every = count / n;
-      for (let k = 0; k < n; k++) {
-        const f = PENTA[Math.min(PENTA.length - 1, Math.round(k * (PENTA.length - 1) / Math.max(1, n - 1)))];
-        note(f, { at: k * every * step, dur: 0.5, gain: 0.25, partial: 0.25 });
-      }
+    // the win sound; a skip or a new puzzle stops it (a quick fade)
+    win() {
+      const c = ensure(); if (!c || !master || !window.WinSound) return;
+      Sfx.stopWin();
+      winH = window.WinSound.play(c, master, WIN_GAIN);
     },
-
-    // the shooting star: a soft filtered whoosh with a few high sparkles
-    whoosh() {
-      const c = ensure(); if (!c) return;
-      const t = c.currentTime;
-      const src = c.createBufferSource(); src.buffer = noise();
-      const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.2;
-      bp.frequency.setValueAtTime(700, t); bp.frequency.exponentialRampToValueAtTime(3800, t + 0.9);
-      const g = c.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.32, t + 0.35);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
-      src.connect(bp); bp.connect(g); g.connect(master);
-      src.start(t); src.stop(t + 1.2);
-      [2093, 2637, 3136, 2349, 3520].forEach((f, i) => note(f, { at: 0.25 + i * 0.12, dur: 0.4, gain: 0.07 }));
-    },
+    stopWin() { if (winH) { winH.stop(); winH = null; } },
 
     // a hint: two soft, low bells, like a quiet "here"
     hint() {
