@@ -43,6 +43,7 @@ button { font-family: inherit; color: inherit; }
 .to-wall span { color: #ff6f91; }
 .to-wall .pola { width: 14px; height: 16px; vertical-align: -3px; margin-right: 3px; transform: rotate(-6deg); }
 .wardrobe .to-wall { margin-top: 2px; }
+.to-wall .ward { width: 19px; height: 19px; vertical-align: -4px; margin-right: 2px; }
 .wall .to-wall { margin-top: 16px; }
 .to-wall:focus-visible { outline: 3px solid var(--berry); outline-offset: 2px; }
 
