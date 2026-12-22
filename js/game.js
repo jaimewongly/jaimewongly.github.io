@@ -658,11 +658,15 @@
   function openHow() {
     pauseClock();
     howI = 0; howStep = 0; $("howTumble").innerHTML = tumbleSvg("happy", { basket: true });
+    clearInterval(howTimer); howTimer = null;
+    // reduced motion: each little board shows its finished picture and stays still
+    if (calmHow()) howStep = HOW[howI].steps.length - 1;
     $("howOv").hidden = false; howDraw();
-    clearInterval(howTimer); howTimer = setInterval(() => { howStep++; howDraw(); }, 900);
+    if (!calmHow()) howTimer = setInterval(() => { howStep++; howDraw(); }, 900);
   }
+  const calmHow = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   $("howNext").onclick = () => {
-    if (howI < HOW.length - 1) { howI++; howStep = 0; howDraw(); AU.play("tap"); return; }
+    if (howI < HOW.length - 1) { howI++; howStep = calmHow() ? HOW[howI].steps.length - 1 : 0; howDraw(); AU.play("tap"); return; }
     $("howOv").hidden = true; clearInterval(howTimer); save.seenHow = true; store(); resumeClock();
   };
   $("howBtn").onclick = openHow; $("howBtnM").onclick = openHow;
