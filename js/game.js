@@ -145,7 +145,6 @@
     const INST = {
       marimba: [[1, 1, 0.45], [3.93, 0.3, 0.07], [9.2, 0.06, 0.025]],
       kalimba: [[1, 1, 0.7], [5.95, 0.22, 0.07], [3.01, 0.06, 0.12]],
-      glock: [[1, 1, 0.9], [2.76, 0.35, 0.25], [5.4, 0.15, 0.08]],
     };
     return { play, N, INST };
   })();
@@ -191,7 +190,7 @@
   // Jaime's Sound Lab picks. LEVEL matches each to the loudness of the beep it replaced (loudest
   // 100 ms, ear-weighted, measured through this game's output chain).
   const { N, INST } = LAB;
-  const LEVEL = { dig: 0.4814, sign: 0.3055, unsign: 0.7328, lose: 0.6998, win: 0.3467, stretch: 0.6095, snore: 0.7413, wiggle: 0.2884, peek: 0.7674, tap: 0.32 };
+  const LEVEL = { dig: 0.4814, sign: 0.3055, unsign: 0.7328, lose: 0.6998, stretch: 0.6095, snore: 0.7413, wiggle: 0.2884, peek: 0.7674, tap: 0.32 };
   function lab(fn, level) {
     if (save.muted) return;
     try {
@@ -200,6 +199,9 @@
       LAB.play(ac, out, fn, level);
     } catch (e) { /* no audio */ }
   }
+  const WIN_GAIN = 0.18;
+  let winHandle = null;
+  function stopWin() { if (winHandle) { winHandle.stop(); winHandle = null; } }
   const sfx = {
     // a springy "pop" out of the ground (Carrot Pluck); a dig that opens a big area starts higher
     dig: (n) => { const k = (420 + Math.min(n, 30) * 6) / 426; lab((v) => {
@@ -210,9 +212,18 @@
     sign: () => lab((v) => { v.bell({ f: N.G5, vol: 0.11, parts: INST.marimba, len: 0.35 }); v.bell({ at: 0.07, f: N.C6, vol: 0.1, parts: INST.marimba, len: 0.4 }); }, LEVEL.sign),
     // a gentle "pop" back out of the soil (Soft Pop-Out)
     unsign: () => lab((v) => { v.noise({ f: 2200, dur: 0.03, vol: 0.06, q: 1, attack: 0.002 }); v.tone({ f: 950, to: 620, glide: 0.05, dur: 0.07, vol: 0.06, attack: 0.002 }); }, LEVEL.unsign),
-    // a bright, sunny little bell tune (Garden Glockenspiel)
-    win: () => lab((v) => [[N.C6, 0], [N.E6, 0.1], [N.G6, 0.2], [N.C7, 0.32], [N.G6, 0.46], [N.C7, 0.56]].forEach(([f, at]) =>
-      v.bell({ at, f, vol: 0.06, parts: INST.glock, wet: 0.3 })), LEVEL.win),
+    // the win: Harvest Hoedown (js/winsound.js), a banjo and fiddle reel, through WinFX into the same master
+    // volume; WIN_GAIN matches it to the old win's peak. stopWin() fades it (a new game, or sound turned off).
+    win: () => {
+      stopWin();
+      if (save.muted || !window.WinSound) return;
+      try {
+        ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+        if (!out) { out = ac.createGain(); out.gain.value = VOLUME; outChain(ac, out); }
+        if (ac.state === "suspended") ac.resume().catch(() => {});
+        winHandle = WinSound.play(ac, out, WIN_GAIN);
+      } catch (e) { /* no audio */ }
+    },
     // a sleepy, grumbly little "hrmph" (Grumpy Mole)
     lose: () => lab((v) => {
       v.tone({ f: 640, to: 420, glide: 0.25, dur: 0.3, vol: 0.1, type: "triangle", lp: 1600, attack: 0.02, vib: [18, 20] });
@@ -261,6 +272,7 @@
       open: new Uint8Array(n), flag: new Uint8Array(n), placed: false, over: false, won: false, last: {}, opened: 0, flags: 0, start: 0, end: 0 };
     clearInterval(timerId);
     endShow();
+    stopWin();
     boardEl.classList.remove("settled");
     build();
     layout();
@@ -647,7 +659,7 @@
   $("help").addEventListener("click", () => $("how").showModal());
   const soundBtn = $("sound");
   function drawSound() { soundBtn.innerHTML = ART.sound(!save.muted); }
-  soundBtn.addEventListener("click", () => { save.muted = !save.muted; persist(); drawSound(); if (!save.muted) sfx.sign(); });
+  soundBtn.addEventListener("click", () => { save.muted = !save.muted; persist(); drawSound(); if (save.muted) stopWin(); else sfx.sign(); });
   bunnyEl.addEventListener("click", () => { bunnyEl.classList.remove("hop"); void bunnyEl.offsetWidth; bunnyEl.classList.add("hop"); tone(880, 0.08, "sine", 0.05, 1200); });
   bunnyEl.addEventListener("animationend", (e) => { if (e.animationName === "hop") bunnyEl.classList.remove("hop"); });
 
