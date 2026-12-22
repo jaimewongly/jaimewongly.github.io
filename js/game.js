@@ -596,34 +596,28 @@
     stopShow();
     const showCard = () => { stopShow(); openSheet("winBack"); winOverBoard(); };
     if (reduced) { winTimers.push(setTimeout(showCard, 100)); return; }
-    // the finished answers light up word by word in clue order (Across, then Down), each one's squares
-    // flashing a brighter fill while its clue ticks off in the list. The whole run is capped near 1.5 s:
-    // with many words, several light up together. The card waits for the last one; a tap or key skips.
+    // the finished answers shine softly word by word in clue order (Across, then Down): a light warm tint
+    // eases along each word's squares (js/wordshine.js, shared with Teacup Cryptics) while its clue ticks
+    // off in the list. The run is capped near 1.5 s; the card waits for the last word; a tap or key skips.
     const order = [...M.entries.filter((x) => x.d === "A"), ...M.entries.filter((x) => x.d === "D")];
-    const FLASH = 450, per = Math.ceil(order.length / 10), groups = Math.ceil(order.length / per);
-    const gap = groups > 1 ? Math.min(160, (1500 - FLASH) / (groups - 1)) : 0, START = 400;
     const cellsEl = {};
     $("grid").querySelectorAll(".cell[data-i]").forEach((el) => { cellsEl[el.dataset.i] = el; });
     $("lists").classList.add("ticking");
-    for (let g = 0; g < groups; g++) {
-      winTimers.push(setTimeout(() => {
-        order.slice(g * per, (g + 1) * per).forEach((e) => {
-          e.cells.forEach((i) => { const el = cellsEl[i]; if (el) { el.classList.remove("lit"); void el.offsetWidth; el.classList.add("lit"); } });
-          const li = document.querySelector(`.list-col li[data-k="${e.key}"]`);
-          if (li) li.classList.add("lit");
-        });
-        tone(988 + g * 60, 0, 0.06, "triangle", 0.04);
-      }, START + g * gap));
-    }
-    winTimers.push(setTimeout(showCard, START + (groups - 1) * gap + FLASH + 150));
+    const words = order.map((e) => ({ cells: e.cells.map((i) => cellsEl[i]), clue: document.querySelector(`.list-col li[data-k="${e.key}"]`) }));
+    const sh = window.WordShine.run(words, {
+      start: 400, cap: 1500,
+      onBeat: (g, group) => { group.forEach((w) => { if (w.clue) w.clue.classList.add("lit"); }); tone(988 + g * 60, 0, 0.06, "triangle", 0.04); },
+    });
+    winTimers.push(setTimeout(showCard, sh.end + 150));
     armSkip(showCard);
   }
-  // Ends the light-up (the squares settle back to mint, every clue keeps its tick) and stops the skip listener.
+  // Ends the shine (the squares settle back to mint, every clue keeps its tick) and stops the skip listener.
   let winTimers = [], winSkipOff = null;
   function stopShow() {
     winTimers.forEach(clearTimeout); winTimers = [];
     if (winSkipOff) winSkipOff();
-    document.querySelectorAll(".cell.lit, .list-col li.lit").forEach((el) => el.classList.remove("lit"));
+    window.WordShine.stop();
+    document.querySelectorAll(".list-col li.lit").forEach((el) => el.classList.remove("lit"));
     $("lists").classList.remove("ticking");
   }
   // Tap-to-skip: a tap or key anywhere during the show calls onSkip, and the click that follows the tap
