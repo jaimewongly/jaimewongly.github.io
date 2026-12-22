@@ -64,14 +64,23 @@ window.TRUF = (function () {
       `<path ${S(SH.white)} d="${ring(30, 32, 18.5, 1.8, 14)}"/>` +
       `<path d="M20 24 l3 1.5 M33 19 l2.5 -1.5 M40 27 l2.5 2 M18 34 l2 2.5 M41 38 l-1 2.8 M27 44 l3 0.5 M36 46 l2 -1.6 M26 22 l1.6 2.4" stroke="#d9c59f" stroke-width="2" stroke-linecap="round"/>` +
       (f ? face(30, 33) : ""),
-    // pistachio: dark, pyramid mould, a flat green painted tip with nut crumbs
+    // pistachio: dark, pyramid mould, the tip heaped with chopped pistachios: angular chunks of mixed sizes,
+    // mostly pale green with a few yellow-tan insides and brown-skin bits
     pistachio: (f, k) => {
       const body = "M30 10 C32 10 33 11 34 13 L51 45 C52.5 48 51 50.5 47.5 50.5 H12.5 C9 50.5 7.5 48 9 45 L26 13 C27 11 28 10 30 10 Z";
+      const G = "#bfdc8e", M = "#9cc766", Y = "#e6d290", B = "#9a5c3a";
+      const chunks = [
+        [M, "26.5,13.5 31,11 35,15 33,19.5 28,18.5"], [G, "21,23.5 25.5,20 29.5,23.5 27,28.5 21.5,28"], [G, "31,21 36.5,19.5 39,24.5 34.5,28 30.5,25.5"],
+        [Y, "28.5,18.5 32.5,19 32,23 28.5,22.5"], [B, "24.5,17.5 27.5,16.5 27.5,20 24.5,20.5"], [M, "35,15.5 37.5,17 36.5,20 34,19"],
+        [G, "16.5,30 20.5,26.5 24,29.5 20.5,33"], [Y, "38.5,27.5 42.5,28.5 41.5,32 37.5,31"], [M, "26,29.5 30.5,27.5 32.5,31.5 27.5,33"],
+        [B, "33,28.5 36,28.5 35.5,31.5 32.5,31.5"], [G, "35.5,31 40,32.5 38,36 34.5,34"], [M, "21,33 24.5,32 25,35.5 21.5,35.5"],
+        [G, "29,33.5 32,33 32.5,35.5 29.5,36"],
+      ];
       return `<defs><clipPath id="ss-pi${k}"><path d="${body}"/></clipPath></defs>` +
         `<path d="${body}" fill="${SH.dark}"/>` +
-        `<g clip-path="url(#ss-pi${k})"><path d="M0 0 H60 V25 C50 28 42 23 36 27 C30 30 24 24 18 27 C12 29 6 26 0 27 Z" fill="#a9cf72"/></g>` +
-        `<path d="M24 18 l2 1 M31 14 l1.5 1.5 M34 21 l2 -0.6 M28 22 l1.5 1.2" stroke="#6f9a45" stroke-width="2" stroke-linecap="round"/>` +
-        `<path ${S("none")} d="${body}"/>` + (f ? face(30, 39, true) : "");
+        `<g clip-path="url(#ss-pi${k})" stroke="${O}" stroke-width="1.1" stroke-linejoin="round">` +
+        chunks.map(([c, p]) => `<polygon points="${p}" fill="${c}"/>`).join("") + `</g>` +
+        `<path ${S("none")} d="${body}"/>` + (f ? face(30, 42, true) : "");
     },
     // hazelnut praline: milk, wide fluted rosette mould, a whole hazelnut sitting in the middle
     hazelnut: (f) =>
