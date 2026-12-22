@@ -690,7 +690,7 @@
     const r = cv.getBoundingClientRect(), skyTop = -oy / scale - 60, x0 = -ox / scale, x1 = (r.width - ox) / scale;
     partyAt = partyAt.filter(e => {
       if (now < e.t) return true;
-      if (e.kind === "frond") bits.push({ kind: "frond", x: rnd(x0 + 20, x1 - 20), y: skyTop - rnd(0, 40), vx: rnd(-0.6, 0.6), vy: rnd(1.6, 2.8), a: rnd(0, 6.3), va: rnd(-0.06, 0.06), ph: rnd(0, 6.3), len: rnd(34, 54), green: Math.random() < 0.5 });
+      if (e.kind === "frond") bits.push({ kind: "frond", x: rnd(x0 + 20, x1 - 20), y: skyTop - rnd(0, 40), vx: rnd(-0.6, 0.6), vy: rnd(1.6, 2.8), a: rnd(0, 6.3), va: rnd(-0.06, 0.06), ph: rnd(0, 6.3), len: rnd(42, 60), green: Math.random() < 0.5 });
       else if (e.kind === "nut") bits.push({ kind: "nut", x: e.aim != null ? e.aim + rnd(-18, 18) : rnd(x0 + 30, x1 - 30), y: skyTop - rnd(0, 60), vx: rnd(-0.4, 0.4), vy: rnd(1, 3), a: 0, va: rnd(-0.08, 0.08), hits: 0 });
       else if (e.kind === "land") { splashAt(e.x - 18, now, 7, 0.9); splashAt(e.x + 18, now, 7, 0.9); }
       return false;
@@ -717,19 +717,29 @@
     bits = bits.filter(b => b.kind !== "bonk" || now - b.t < 320);
   }
   const COCO_LOOK = ART.blockLook({ k: "circle" });
+  function frondPath(ctx, L) {   // the frond's silhouette: four broad pointed leaflets a side, notched only part way in
+    const H = [10, 13, 12, 8], w = L * 0.24;
+    ctx.beginPath(); ctx.moveTo(-L / 2, 0);
+    for (const s of [-1, 1]) {
+      for (let k = 0; k < 4; k++) {
+        const i = s < 0 ? k : 3 - k, x = -L / 2 + L * 0.04 + w * i, h = s * H[i], n = h * 0.4;
+        if (s < 0) { ctx.lineTo(x, i ? n : -1.5); ctx.quadraticCurveTo(x + w * 0.35, h * 1.1, x + w * 1.2, h * 1.05); ctx.quadraticCurveTo(x + w * 1.05, h * 0.75, x + w, i < 3 ? H[i + 1] * -0.4 : -1); }
+        else { ctx.lineTo(x + w, i < 3 ? H[i + 1] * 0.4 : 1); ctx.quadraticCurveTo(x + w * 1.05, h * 0.75, x + w * 1.2, h * 1.05); ctx.quadraticCurveTo(x + w * 0.3, h * 1.05, x, i ? n : 1.5); }
+      }
+      if (s < 0) ctx.lineTo(L / 2 + 3, 0);
+    }
+    ctx.closePath();
+  }
   function drawBits(ctx, now) {
     ctx.lineJoin = "round"; ctx.lineCap = "round";
     for (const b of bits) {
-      if (b.kind === "frond") {   // a palm frond: a curved spine with leaflets either side
+      if (b.kind === "frond") {   // a palm frond: four broad leaflets either side, a thin green spine, one brown outline round it all
         ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a);
         const L = b.len;
-        ctx.fillStyle = b.green ? "#8fc178" : "#a6cf86"; ctx.strokeStyle = ART.O; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(-L / 2, 0);
-        for (let i = 0; i <= 6; i++) { const x = -L / 2 + L * i / 6; ctx.lineTo(x + 3, -9 + Math.abs(i - 3)); ctx.lineTo(x + 5, -2); }
-        ctx.lineTo(L / 2, 0);
-        for (let i = 6; i >= 0; i--) { const x = -L / 2 + L * i / 6; ctx.lineTo(x + 5, 2); ctx.lineTo(x + 3, 9 - Math.abs(i - 3)); }
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(-L / 2 - 6, 0); ctx.quadraticCurveTo(0, -2, L / 2 + 2, 0); ctx.stroke();
+        frondPath(ctx, L); ctx.fillStyle = b.green ? "#78c45e" : "#8fd06c"; ctx.fill();
+        ctx.strokeStyle = "#5c9e47"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(-L / 2 - 6, 0); ctx.quadraticCurveTo(0, -1.5, L / 2, 0); ctx.stroke();
+        frondPath(ctx, L); ctx.strokeStyle = ART.O; ctx.lineWidth = 2; ctx.stroke();
         ctx.restore();
       } else if (b.kind === "nut") { ctx.save(); ctx.translate(b.x, b.y); ctx.scale(0.69, 0.69); ART.drawBlock(ctx, "circle", 0, 0, b.a, COCO_LOOK, 1, 3 / 0.69 * 0.85); ctx.restore(); }   // a smaller coconut (r 22)
       else if (b.kind === "drop") {
