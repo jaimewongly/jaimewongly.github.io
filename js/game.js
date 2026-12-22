@@ -668,7 +668,7 @@
     const face = ART.STAMPS[i % ART.STAMPS.length];
     return `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="${ART.stampPath(3, 3, 34, 34, 2.2)}" fill="#fffdf7" stroke="${ART.O}" stroke-width="2"/><rect x="9" y="9" width="22" height="22" rx="2" fill="${face}"/><path d="M17,19 c-3,-4 3,-6 3,-2 c0,-4 6,-2 3,2 l-3,3 z" fill="#fffdf7"/></svg>`;
   };
-  const bowPiece = () => `<svg viewBox="-28 -20 56 40" xmlns="http://www.w3.org/2000/svg">${ART.bow(0, 0, 1)}</svg>`;
+  const bowPiece = () => `<svg viewBox="-28 -21 56 44" xmlns="http://www.w3.org/2000/svg">${ART.bow(0, 0, 1)}</svg>`;
   function showCard(t, beat, first) {
     $("win-mabel").innerHTML = ART.mouse("cheer", { happy: true });
     $("win-title").textContent = mode() === "daily" ? "Today's sheet is wrapped!" : "All wrapped up!";

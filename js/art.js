@@ -80,7 +80,7 @@
   // A two-loop bow (one silhouette: loops and tails, outlined as one piece), centred on the knot.
   function bow(cx, cy, s) {
     const d = `M0,0 C-6,-12 -22,-16 -24,-6 C-26,4 -12,6 0,0 C12,6 26,4 24,-6 C22,-16 6,-12 0,0 Z`;
-    const t = `M-2,1 L-10,15 L-5,13 L-3,17 L1,3 Z M2,1 L10,15 L5,13 L3,17 L-1,3 Z`;
+    const t = `M-2,1 L-12,19 L-7,17 L-4,21 L1,3 Z M2,1 L12,19 L7,17 L4,21 L-1,3 Z`;
     return `<g class="bow" transform="translate(${cx},${cy}) scale(${s})">` +
       `<path d="${t}" fill="#ff8fa6" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>` +
       `<path d="${d}" fill="#ff8fa6" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>` +

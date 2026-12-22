@@ -111,9 +111,9 @@ button { font: inherit; color: inherit; }
 .pop { position: absolute; width: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); opacity: 0; animation: pop-out var(--dur) linear forwards; }
 .pop svg { display: block; width: 100%; height: auto; overflow: visible; }
 @keyframes pop-out {
-  0% { opacity: 0; transform: translate(0, 0) rotate(0) scale(.3); animation-timing-function: cubic-bezier(.15,.8,.35,1); }
+  0% { opacity: 0; transform: translate(0, 0) rotate(0) scale(.3); animation-timing-function: cubic-bezier(.2,.7,.45,1); }
   6% { opacity: 1; }
-  28% { transform: translate(var(--dx), var(--dy)) rotate(calc(var(--r) * .5)) scale(1.1); animation-timing-function: cubic-bezier(.5,0,.8,.6); }
+  20% { transform: translate(var(--dx), var(--dy)) rotate(calc(var(--r) * .4)) scale(1.1); animation-timing-function: cubic-bezier(.4,.08,.8,.6); }
   85% { opacity: 1; }
   100% { opacity: 0; transform: translate(var(--fx), var(--fy)) rotate(var(--r)) scale(.9); }
 }
