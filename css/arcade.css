@@ -187,10 +187,13 @@ a.tile-in:focus-visible { outline: 4px solid var(--rose); outline-offset: 4px; }
 /* ---------- phone ---------- */
 @media (max-width: 560px) {
   .top { padding: 12px 14px 0; }
-  .back { position: static; display: inline-block; font-size: 13px; }
-  .pills { top: 12px; right: 14px; gap: 6px; }
-  .closet { font-size: 13px; padding: 1px 11px 1px 5px; }
-  .sign { margin-top: 10px; gap: 8px; }
+  /* Portfolio, Photo wall and Closet share their own row, in the flow, so they never sit on the sign (Jaime's iPhone, 2026-12-23) */
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 6px; }
+  .back { position: static; display: inline-block; font-size: 13px; order: 0; }
+  .pills { position: static; order: 1; gap: 6px; margin-left: auto; }
+  .closet { font-size: 13px; padding: 1px 10px 1px 4px; }
+  .closet .ic { width: 24px; height: 24px; }
+  .sign { order: 2; flex-basis: 100%; margin-top: 6px; gap: 8px; }
   .mascot { width: 74px; }
   .sign-text { padding: 8px 14px 10px; }
   .hello { font-size: 14px; }
