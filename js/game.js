@@ -75,8 +75,16 @@
     hint: () => [880, 1175].forEach((f, i) => tone(f, i * 0.09, 0.18, "sine", 0.06)),
     reveal: () => tone(698, 0, 0.18, "sine", 0.07),
     good: () => [784, 1047].forEach((f, i) => tone(f, i * 0.08, 0.2, "triangle", 0.08)),
-    win: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.13, 0.35, "triangle", 0.07)),
+    // the win: "Typewriter Ding", Jaime's Sound Lab pick (js/winsound.js), played into the master so mute applies
+    win: () => {
+      if (!soundOn) return;
+      try { hushWin(); winH = WinSound.play(ctx(), out, WIN_GAIN); } catch (e) { /* no audio, no problem */ }
+    },
   };
+  const WIN_GAIN = 0.15;
+  let winH = null;
+  // stops the win sound (a puzzle opens)
+  function hushWin() { if (winH) { winH.stop(); winH = null; } }
   function drawSoundBtn() {
     $("soundIco").innerHTML = soundOn ? ICON.sound : ICON.mute;
     $("soundBtn").setAttribute("aria-checked", String(soundOn));
@@ -172,7 +180,7 @@
   });
 
   function openPuzzle(idx) {
-    stopShow();
+    stopShow(); hushWin();
     M = MODELS[idx];
     S = getState(M.raw.id);
     S.L = S.L || {}; S.rv = S.rv || []; S.w = S.w || [];
