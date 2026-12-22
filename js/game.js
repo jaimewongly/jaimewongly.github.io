@@ -223,6 +223,7 @@
 
   /* ---------------- screens ---------------- */
   function showPicker() {
+    stopShow();
     if (M) persist();
     M = null; timerStart = 0;
     $("play").hidden = true; $("picker").hidden = false; $("backBtn").hidden = true; $("helpBtn").hidden = false; $("arcadeBtn").hidden = false;
@@ -254,6 +255,7 @@
   });
 
   function openPuzzle(idx) {
+    stopShow();
     M = MODELS[idx];
     S = getState(M.raw.id);
     S.L = S.L || {}; S.rv = S.rv || []; S.w = S.w || [];
@@ -733,7 +735,31 @@
     $("winNext").textContent = idx < MODELS.length - 1 ? "Next puzzle" : "All puzzles";
     setHint(`Solved! Tap any clue and press <b class="ib">${ICON.pot} Explain</b> to see how it works.`, true);
     $("toast").classList.remove("show");
-    setTimeout(() => { openSheet("winBack"); winOverBoard(); }, reduced ? 100 : 700);
+    // the card waits about 2 s so the grid's mint wave and the rising teacups are seen; a tap or key
+    // during the show brings it at once. Reduced motion: no show, the card at once.
+    stopShow();
+    const showCard = () => { stopShow(); openSheet("winBack"); winOverBoard(); };
+    winTimer = setTimeout(showCard, reduced ? 100 : 2000);
+    if (!reduced) armSkip(showCard);
+  }
+  // Tap-to-skip: a tap or key anywhere during the show calls onSkip, and the click that follows the tap
+  // is swallowed so it can't land on the card. Stops listening when the card shows or a puzzle opens.
+  let winTimer = 0, winSkipOff = null;
+  function stopShow() { clearTimeout(winTimer); winTimer = 0; if (winSkipOff) winSkipOff(); }
+  function armSkip(onSkip) {
+    const eat = (e) => { e.stopPropagation(); e.preventDefault(); };
+    const go = (e) => {
+      if (e.type === "keydown" && ["Shift", "Control", "Alt", "Meta"].includes(e.key)) return;
+      off(); e.preventDefault(); e.stopPropagation();
+      if (e.type === "pointerdown") {
+        addEventListener("click", eat, { capture: true, once: true });
+        setTimeout(() => removeEventListener("click", eat, true), 600);
+      }
+      onSkip();
+    };
+    const off = () => { removeEventListener("pointerdown", go, true); removeEventListener("keydown", go, true); winSkipOff = null; };
+    addEventListener("pointerdown", go, true); addEventListener("keydown", go, true);
+    winSkipOff = off;
   }
   function burst() {
     if (reduced) return;
