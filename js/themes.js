@@ -1,4 +1,4 @@
-/* Double Bubble - tile themes.
+/* Two by Two - tile themes.
  *
  * A theme is a list of tiles, one per level: level 1 is the "2" tile, level 2 is "4",
  * level 11 is "2048", and so on. Each tile has:

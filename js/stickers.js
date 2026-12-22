@@ -1,4 +1,4 @@
-/* Double Bubble - tile art, drawn in the flat chibi house style shared by all the games:
+/* Two by Two - tile art, drawn in the flat chibi house style shared by all the games:
  * one warm-brown outline (#7a4e32), dot eyes, pink cheeks, flat fills and smooth paths.
  * Each tile is drawn in a 100x100 box and scaled a little bigger up the chain, so it visibly grows.
  * FF_STICKERS.fish[i]() / FF_STICKERS.cupcake[i]() draw level i + 1 and return an image URL.

@@ -1,4 +1,4 @@
-/* Double Bubble - the sliding-tile game. */
+/* Two by Two (was Double Bubble) - the sliding-tile game. */
 (function () {
   "use strict";
   const SIZE = 4, WIN_LEVEL = 11, SLIDE_MS = 120, SAVE_KEY = "fins-frosting-v1" /* old name kept so saved games carry over */, HISTORY_MAX = 50;
@@ -16,7 +16,7 @@
   function load() {
     let data = null;
     try { data = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { /* ignore */ }
-    settings = { theme: "fish", best: 0, sound: true, foundLevel: 1, ...(data && data.settings) };
+    settings = { theme: "cupcake", best: 0, sound: true, foundLevel: 1, ...(data && data.settings) };
     // fish and cupcakes are discovered separately; an old single save counts for the theme it was played in
     if (!settings.found) settings.found = { [settings.theme]: settings.foundLevel || 1 };
     delete settings.foundLevel;

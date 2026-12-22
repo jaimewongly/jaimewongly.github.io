@@ -1,4 +1,4 @@
-/* Double Bubble: the How to play sheet (the ? button, and once on a first visit).
+/* Two by Two: the How to play sheet (the ? button, and once on a first visit).
    A little tank plays itself with a pretend finger, one idea per page, using the real tiles. */
 window.HowTo = (() => {
   const $ = (id) => document.getElementById(id);

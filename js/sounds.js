@@ -1,4 +1,4 @@
-// Double Bubble's merge and "new friend" sounds, the ones Jaime picked in the Sound Lab
+// Two by Two's merge and "new friend" sounds, the ones Jaime picked in the Sound Lab
 // (sound-lab js/games/double-bubble.js): Water Droplet for fish merges, Wind Chime for
 // cupcake merges and Kalimba Hello when a new friend turns up. Made on the fly, no files.
 // Same recipes as the lab, played through a small soft "room" and a limiter, and turned
