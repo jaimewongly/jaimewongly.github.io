@@ -31,7 +31,7 @@
   const engine = Engine.create({ positionIterations: 10, velocityIterations: 8 });
   // No sleeping or damping of tiny motion: both were tried, and both froze a block that was only just
   // starting to tip, so towers that should fall "won". Endless jitter is handled by the win safeguards below.
-  let level, setName, li, blocks = [], stones = [], held = null, selected = -1, tapped = -1, phase = "play", countStart = 0, splashes = 0, ripples = [], poofs = [];
+  let level, setName, li, blocks = [], stones = [], held = null, selected = -1, tapped = -1, phase = "play", countStart = 0, splashes = 0, ripples = [], poofs = [], bits = [], partyAt = [];
 
   // A block: { k, spec, look, angle (tray turn), state: tray|held|world|gone, body, placedAt }
   function makeStone(p) {
@@ -79,7 +79,7 @@
     held = null; selected = 0; tapped = -1; phase = "play";
     celebAt = 0; snap = null;
     cueOn = !S.tapTurned && (S.cueShown || 0) < 2;
-    if (cueOn) { S.cueShown = (S.cueShown || 0) + 1; save(); } splashes = 0; ripples = []; poofs = [];
+    if (cueOn) { S.cueShown = (S.cueShown || 0) + 1; save(); } splashes = 0; ripples = []; poofs = []; bits = []; partyAt = [];
     hideRibbon(); stopCount();
     renderTray(); renderStatus();
     setHint(level.tip);
@@ -476,7 +476,6 @@
     SND.win();
     celebrate(clock());   // (the same clock the drawing uses)
     $("mascot").classList.add("cheer");
-    if (!reduced()) shavings();
     setTimeout(() => {
       $("r-title").textContent = "Balanced!"; $("admire-btn").textContent = "Admire it"; $("ribbon").classList.remove("oops");
       $("r-art").innerHTML = ART.mascot();
@@ -559,6 +558,7 @@
     for (const rp of ripples) { const k = Math.max(0, (now - rp.t) / 900); ctx.strokeStyle = ART.O; ctx.globalAlpha = 1 - k; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(rp.x, WATER + 4, 20 + k * 60, 5 + k * 8, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; }
     poofs = poofs.filter(pf => now - pf.t < 600);
     for (const pf of poofs) { const k = (now - pf.t) / 600; ctx.fillStyle = "#fff"; ctx.globalAlpha = 1 - k; for (let a = 0; a < 6; a++) { ctx.beginPath(); ctx.arc(pf.x + Math.cos(a) * 30 * k, pf.y + Math.sin(a) * 30 * k, 10 * (1 - k) + 3, 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = 1; }
+    if (bits.length || partyAt.length) { stepBits(now); drawBits(ctx, now); }
     if (held) {
       // a soft guide straight down (or up) so it's easy to see where the block will land
       const g = gdir(), p = held.body.position;
@@ -599,6 +599,7 @@
       SND.voice(p, 0, d + 0.06); SND.voice(p, 1, d + HOP2 + 0.3);
     });
     celebAt = reduced() ? 0 : now;
+    if (celebAt) party(now, cxs);
   }
   function headHop(now) {
     if (!celebAt || phase !== "won") return null;
@@ -617,8 +618,93 @@
       }
     }
     if (tumbled && gdir() > 0) for (const b of blocks) if (b.state === "world" && !b.dunked && b.body.position.y > WATER) {
-      b.dunked = true; ripples.push({ x: b.body.position.x, t: now });
+      b.dunked = true; splashAt(b.body.position.x, now, 18, 1.3);
       if (splashSounds++ < 3) SND.splash();
+    }
+  }
+  // ---------- the island's party (Jaime: "make it overkill") ----------
+  // Palm fronds and coconuts rain down from the sky; the coconuts bonk off the heads' tops (they're hopping, so
+  // it's a bit of a juggle) and land in the lagoon with a splash. Every head lands its leaps with a spray, and
+  // every piece thrown off the tower goes in with a big splash. All of it is just drawing: nothing here touches
+  // the physics. None of it with reduced motion.
+  let bitsAt = 0, bonks = 0, dunks = 0;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function party(now, cxs) {
+    bits = []; partyAt = []; bonks = 0; dunks = 0; bitsAt = now;
+    if (gdir() < 0) return;   // upside-down gravity: no rain from the sky
+    for (let i = 0; i < 36; i++) partyAt.push({ t: now + rnd(0, 2100), kind: "frond" });
+    for (let i = 0; i < 16; i++) partyAt.push({ t: now + rnd(150, 1900), kind: "nut", aim: cxs.length && Math.random() < 0.7 ? cxs[i % cxs.length] : null });
+    if (LEAP) cxs.forEach(cx => { const d = headDelay(cx) * 1000; for (const h of [0, HOP2 * 1000]) partyAt.push({ t: now + d + h + 540, kind: "land", x: cx }); });
+  }
+  function splashAt(x, now, n = 10, big = 1) {   // a fan of droplets thrown up from the water, and a ripple
+    ripples.push({ x, t: now });
+    if (reduced()) return;
+    for (let i = 0; i < n; i++) bits.push({ kind: "drop", x: x + rnd(-10, 10), y: WATER - 2, vx: rnd(-3.4, 3.4) * big, vy: -rnd(4, 9) * big, r: rnd(3.5, 7) });
+  }
+  function headTops() {   // where each standing head's top is right now (they may be mid-leap)
+    const hop = headHop(clock()), out = [];
+    for (const p of level.platform) if (p.h && p.y + p.h / 2 >= WATER) for (const h of ART.headsOf(p)) {
+      const m = hop && hop(h.cx), top = p.y - p.h / 2;
+      out.push({ cx: h.cx, half: h.S * 0.42, y: m ? WATER + m.dy + (top - WATER) * m.sy : top });
+    }
+    return out;
+  }
+  function stepBits(now) {
+    const f = Math.max(0, Math.min(3, (now - bitsAt) / (1000 / 60))); bitsAt = now;
+    if (!f) return;
+    const r = cv.getBoundingClientRect(), skyTop = -oy / scale - 60, x0 = -ox / scale, x1 = (r.width - ox) / scale;
+    partyAt = partyAt.filter(e => {
+      if (now < e.t) return true;
+      if (e.kind === "frond") bits.push({ kind: "frond", x: rnd(x0 + 20, x1 - 20), y: skyTop - rnd(0, 40), vx: rnd(-0.6, 0.6), vy: rnd(1.6, 2.8), a: rnd(0, 6.3), va: rnd(-0.06, 0.06), ph: rnd(0, 6.3), len: rnd(34, 54), green: Math.random() < 0.5 });
+      else if (e.kind === "nut") bits.push({ kind: "nut", x: e.aim != null ? e.aim + rnd(-18, 18) : rnd(x0 + 30, x1 - 30), y: skyTop - rnd(0, 60), vx: rnd(-0.4, 0.4), vy: rnd(1, 3), a: 0, va: rnd(-0.08, 0.08), hits: 0 });
+      else if (e.kind === "land") { splashAt(e.x - 18, now, 7, 0.9); splashAt(e.x + 18, now, 7, 0.9); }
+      return false;
+    });
+    const tops = bits.some(b => b.kind === "nut") ? headTops() : [];
+    bits = bits.filter(b => {
+      if (b.kind === "frond") {
+        b.ph += 0.06 * f; b.x += (b.vx + Math.sin(b.ph) * 1.3) * f; b.y += b.vy * f; b.a += (b.va + Math.cos(b.ph) * 0.02) * f;
+        return b.y < WATER + 6;
+      }
+      if (b.kind === "drop") { b.vy += 0.38 * f; b.x += b.vx * f; b.y += b.vy * f; return !(b.vy > 0 && b.y > WATER + 4); }
+      // a coconut
+      const py = b.y; b.vy = Math.min(16, b.vy + 0.42 * f); b.x += b.vx * f; b.y += b.vy * f; b.a += b.va * f;
+      const R = 22;
+      if (b.vy > 0 && b.hits < 3) for (const t of tops) if (Math.abs(b.x - t.cx) < t.half && py + R <= t.y + 6 && b.y + R >= t.y) {
+        b.y = t.y - R; b.vy = -(b.vy * 0.62 + 2.5); b.vx = (b.x - t.cx) / t.half * 3.5 + rnd(-1.5, 1.5); b.va = b.vx * 0.04; b.hits++;
+        if (bonks++ < 8) SND.clonk(0.7);
+        bits.push({ kind: "bonk", x: b.x, y: t.y - 4, t: now });
+        break;
+      }
+      if (b.y > WATER + 4) { splashAt(b.x, now, 12, 1.1); if (dunks++ < 4) SND.splash(); return false; }
+      return true;
+    });
+    bits = bits.filter(b => b.kind !== "bonk" || now - b.t < 320);
+  }
+  const COCO_LOOK = ART.blockLook({ k: "circle" });
+  function drawBits(ctx, now) {
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+    for (const b of bits) {
+      if (b.kind === "frond") {   // a palm frond: a curved spine with leaflets either side
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a);
+        const L = b.len;
+        ctx.fillStyle = b.green ? "#8fc178" : "#a6cf86"; ctx.strokeStyle = ART.O; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-L / 2, 0);
+        for (let i = 0; i <= 6; i++) { const x = -L / 2 + L * i / 6; ctx.lineTo(x + 3, -9 + Math.abs(i - 3)); ctx.lineTo(x + 5, -2); }
+        ctx.lineTo(L / 2, 0);
+        for (let i = 6; i >= 0; i--) { const x = -L / 2 + L * i / 6; ctx.lineTo(x + 5, 2); ctx.lineTo(x + 3, 9 - Math.abs(i - 3)); }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-L / 2 - 6, 0); ctx.quadraticCurveTo(0, -2, L / 2 + 2, 0); ctx.stroke();
+        ctx.restore();
+      } else if (b.kind === "nut") { ctx.save(); ctx.translate(b.x, b.y); ctx.scale(0.69, 0.69); ART.drawBlock(ctx, "circle", 0, 0, b.a, COCO_LOOK, 1, 3 / 0.69 * 0.85); ctx.restore(); }   // a smaller coconut (r 22)
+      else if (b.kind === "drop") {
+        ctx.fillStyle = "#d4f1f4"; ctx.strokeStyle = ART.O; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (b.kind === "bonk") {   // little lines popping out where a coconut hits a head
+        const k = (now - b.t) / 320; ctx.strokeStyle = ART.O; ctx.lineWidth = 2.6; ctx.globalAlpha = 1 - k; ctx.beginPath();
+        for (const a of [-2.6, -2.0, -1.57, -1.1, -0.5]) { const r0 = 14 + k * 10, r1 = r0 + 9; ctx.moveTo(b.x + Math.cos(a) * r0, b.y + Math.sin(a) * r0); ctx.lineTo(b.x + Math.cos(a) * r1, b.y + Math.sin(a) * r1); }
+        ctx.stroke(); ctx.globalAlpha = 1;
+      }
     }
   }
   function admire() {   // put the tower back as it was when it balanced, and keep it there
