@@ -124,7 +124,7 @@
     s += `<path d="M58,64 C40,64 30,52 34,40 C38,28 54,26 62,34 C68,41 68,54 64,60 Z" fill="${INNER}"/>`;
     s += `<path d="M142,64 C160,64 170,52 166,40 C162,28 146,26 138,34 C132,41 132,54 136,60 Z" fill="${INNER}"/>`;
     s += `</g>`;
-    // satchel: strap across the chest, bag at the hip with an envelope peeking out
+    // satchel: strap across the chest, bag at the hip
     const cid = "mbl" + (++clipN), STRAP = "M72,155 L128,206";
     s += `<clipPath id="${cid}"><path d="${body}"/><path d="${armL}" ${tfL}/><path d="${armR}" ${tfR}/></clipPath>`;
     // round belly, like the rest of the cast (Jaime, 2026-12-21); the satchel strap goes over it
@@ -140,7 +140,8 @@
     s += `<g clip-path="url(#${cid}o)"><g clip-path="url(#${cid}l)"><path d="${head}" fill="none" stroke="${O}" stroke-width="${SW * 2}" stroke-linejoin="round" ${HU}/></g></g>`;
     s += `<path d="M110,196 H146 C150,196 152,199 152,203 V220 C152,226 148,228 144,228 H112 C108,228 104,226 104,220 V203 C104,199 106,196 110,196 Z" fill="${BAG}" stroke="${O}" stroke-width="${SW - 1}" stroke-linejoin="round"/>`;
     s += `<path d="M104,204 C116,214 140,214 152,204" fill="none" stroke="${O}" stroke-width="3.2" stroke-linecap="round"/>`;
-    s += `<path d="M114,196 L118,186 H138 L142,196" fill="#fffdf7" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`;
+    // a little brown clasp on the flap, no letter poking out (Jaime, 2026-12-21)
+    s += `<rect x="122.5" y="205" width="11" height="10" rx="3" fill="#9c6436" stroke="${O}" stroke-width="2.8"/><circle cx="128" cy="210" r="1.6" fill="${O}"/>`;
     // face (moves up with the head)
     s += `<g ${HU}>`;
     const blink = opt.happy;
