@@ -81,6 +81,7 @@
   }
 
   function start(g) {
+    SND.stopWin();
     G = g;
     P = { w: n, h: n, dots: g.dots };
     sol = g.sol;
