@@ -215,7 +215,43 @@
     return p;
   }
 
+  // the same border as one closed loop per piece, going round clockwise, for the thread chase at the finish
+  function cageLoops(cells, inset) {
+    const inCage = new Set(cells);
+    const has = (r, c) => r >= 0 && r < 9 && c >= 0 && c < 9 && inCage.has(r * 9 + c);
+    const edges = [];   // [x0, y0, x1, y1], inside on the right
+    for (const i of cells) {
+      const r = rowOf(i), c = colOf(i), x = c * 100, y = r * 100;
+      if (!has(r - 1, c)) edges.push([x, y, x + 100, y]);
+      if (!has(r, c + 1)) edges.push([x + 100, y, x + 100, y + 100]);
+      if (!has(r + 1, c)) edges.push([x + 100, y + 100, x, y + 100]);
+      if (!has(r, c - 1)) edges.push([x, y + 100, x, y]);
+    }
+    const from = new Map();
+    edges.forEach((e, k) => { const at = e[0] + "," + e[1]; if (!from.has(at)) from.set(at, []); from.get(at).push(k); });
+    const used = new Array(edges.length).fill(false), loops = [];
+    for (let k0 = 0; k0 < edges.length; k0++) {
+      if (used[k0]) continue;
+      const loop = [];
+      for (let k = k0; k != null && !used[k];) {
+        used[k] = true; loop.push(edges[k]);
+        k = (from.get(edges[k][2] + "," + edges[k][3]) || []).find((j) => !used[j]);
+      }
+      // keep only the corners, each pulled in towards the inside of the piece
+      const dir = (e) => [Math.sign(e[2] - e[0]), Math.sign(e[3] - e[1])];
+      const pts = [];
+      loop.forEach((e, k) => {
+        const a = dir(loop[(k + loop.length - 1) % loop.length]), b = dir(e);
+        if (a[0] === b[0] && a[1] === b[1]) return;
+        pts.push(`${e[0] + inset * (-a[1] - b[1])} ${e[1] + inset * (a[0] + b[0])}`);
+      });
+      if (pts.length > 2) loops.push("M" + pts.join("L") + "Z");
+    }
+    return loops.join("");
+  }
+
   function buildBoard() {
+    endWinShow();
     const cellsBox = $("cells");
     cellsBox.innerHTML = "";
     cellEls.length = 0;
@@ -244,8 +280,13 @@
       const delay = (colOf(first) + rowOf(first)) * 0.07; // finish animation sweeps across
       return `<path id="cp${k}" style="--d:${delay.toFixed(2)}s" d="${cagePath(cg.cells, 8)}"/>`;
     }).join("");
+    // bright thread that chases round every piece once the quilt is stitched (a brown edge, a gold thread)
+    $("chaseSvg").innerHTML = cur.cages.map((cg) => {
+      const first = Math.min(...cg.cells), d = cageLoops(cg.cells, 8);
+      return `<g style="--c:${((colOf(first) + rowOf(first)) * 0.022).toFixed(3)}s"><path class="ch-o" d="${d}"/><path class="ch-i" d="${d}"/></g>`;
+    }).join("");
     const board = $("board");
-    board.classList.remove("stitched");
+    board.classList.remove("stitched", "chasing", "skipped");
     if (window.ART) window.ART.paint(board, cur.cages, cur.cageOf);
   }
 
@@ -294,6 +335,7 @@
   }
 
   function toMenu() {
+    endWinShow();
     save();
     clearInterval(timerId);
     $("play").classList.add("hidden");
@@ -443,19 +485,57 @@
     store.del("save-" + sk());
     sel = null;
     render();
-    // the finish: the quilt stitches itself together, then the spool comes out to dance
-    $("board").classList.add("stitched");
+    // the finish: the quilt stitches itself together, stars sparkle, then a bright thread chases round
+    // every piece; the card opens once the chase has run (a tap or key skips straight to the card)
+    const board = $("board");
+    board.classList.add("stitched");
     Sound.play("stitch");
-    // reduced motion: the card opens at once (no falling icons, no stars over it); the sounds still play
+    // reduced motion: the card opens at once (no falling icons, no stars, no chase); the sounds still play
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setTimeout(() => { Sound.play("win"); if (!calm) sprinkleStars(); }, 1500); // stars sparkle with the warm chime
+    let chimed = false;
+    const chime = () => { if (!chimed) { chimed = true; Sound.play("win"); } };
     const list = window.PUZZLES[cur.level];
     const more = cur.endless || cur.idx + 1 < list.length;
     $("winText").textContent = T.winText(fmt(seconds)) + (cur.endless ? ` Endless puzzle ${E(cur.level).n}${firstBest ? ", your best yet!" : "."}` : more ? "" : T.lastInLevel);
     $("nextBtn").textContent = more ? "Next puzzle" : T.pickLevel;
     renderHelper();
-    // a moment to admire the quilt and the stars before the card opens
-    setTimeout(() => { if (won) { if (!calm) celebrate(); $("winOverlay").classList.remove("hidden"); winOverBoard(); $("nextBtn").focus(); } }, calm ? 0 : 2900);
+    const openCard = () => {
+      endWinShow();
+      if (!won) return;
+      if (!calm) celebrate();
+      $("winOverlay").classList.remove("hidden"); winOverBoard(); $("nextBtn").focus();
+    };
+    if (calm) { setTimeout(chime, 1500); openCard(); return; }   // the warm chime keeps its moment
+    winLater(1500, () => { chime(); sprinkleStars(); }); // stars sparkle with the warm chime
+    winLater(CHASE_AT, () => board.classList.add("chasing"));
+    winLater(CHASE_AT + CHASE_RUN, openCard);
+    winSkip = () => {
+      chime();
+      board.classList.remove("chasing");
+      board.classList.add("skipped");   // the stitching jumps to its finished look
+      document.querySelectorAll(".stars").forEach((l) => l.remove());
+      openCard();
+    };
+    setTimeout(() => { if (winSkip) { addEventListener("pointerdown", skipWin, true); addEventListener("keydown", skipWin, true); } }, 0);
+  }
+
+  // the win show's timers and tap-to-skip
+  const CHASE_AT = 1650, CHASE_RUN = 1450;   // the chase ripples over ~0.35 s, each piece runs 1.1 s
+  let winTimers = [], winSkip = null;
+  const winLater = (ms, f) => winTimers.push(setTimeout(f, ms));
+  function skipWin(e) {
+    if (!winSkip) return;
+    e.preventDefault(); e.stopPropagation();
+    const go = winSkip;
+    // the click that follows this tap must not land on the card
+    const eat = (ev) => { ev.preventDefault(); ev.stopPropagation(); };
+    addEventListener("click", eat, true);
+    setTimeout(() => removeEventListener("click", eat, true), 450);
+    go();
+  }
+  function endWinShow() {
+    winTimers.forEach(clearTimeout); winTimers = []; winSkip = null;
+    removeEventListener("pointerdown", skipWin, true); removeEventListener("keydown", skipWin, true);
   }
 
   // little 4- and 5-point stars that pop out across the board as the quilt appears
