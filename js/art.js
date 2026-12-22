@@ -126,6 +126,8 @@
     // satchel: strap across the chest, bag at the hip with an envelope peeking out
     const cid = "mbl" + (++clipN), STRAP = "M72,155 L128,206";
     s += `<clipPath id="${cid}"><path d="${body}"/><path d="${armL}" ${tfL}/><path d="${armR}" ${tfR}/></clipPath>`;
+    // round belly, like the rest of the cast (Jaime, 2026-12-21); the satchel strap goes over it
+    s += `<g clip-path="url(#${cid})"><ellipse cx="100" cy="204" rx="24" ry="24" fill="#fffaf3"/></g>`;
     s += `<g clip-path="url(#${cid})"><path d="${STRAP}" stroke="${O}" stroke-width="9" stroke-linecap="round"/><path d="${STRAP}" stroke="${CAPD}" stroke-width="4" stroke-linecap="round"/></g>`;
     // the strap runs up to the shoulder and tucks under the head: fill the head again on top
     s += `<path d="${head}" fill="${FUR}" ${HU}/>`;
