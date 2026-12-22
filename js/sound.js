@@ -1,0 +1,78 @@
+// Sweet Sleuth sounds: tiny Web Audio synth, no sound files. Soft and low for long sessions.
+// A chocolate "plop" into a paper doily, a little puff to take one out, a bell tick per clue star,
+// and a music-box shop jingle for the win (through WinFX, the Sound Lab voice).
+window.Sound = (function () {
+  "use strict";
+  let ctx = null, master = null;
+  let on = localStorage.getItem("sweet-sleuth.sound") !== "off";
+  const VOLUME = 0.46;   // the shared loudness target (hub: volume-standard.md)
+  let win = null;
+
+  function outChain(c, input) {
+    const comp = c.createDynamicsCompressor();
+    comp.threshold.value = -30; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.2;
+    const lim = c.createDynamicsCompressor();
+    lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.1;
+    input.connect(comp).connect(lim).connect(c.destination);
+  }
+  function ac() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3600;
+      master = ctx.createGain(); master.gain.value = VOLUME;
+      master.connect(lp); outChain(ctx, lp);
+    }
+    if (ctx.state === "suspended" && on) ctx.resume().catch(() => {});
+    return ctx;
+  }
+  // phones pause audio when the tab hides; wake it again when it comes back (and on the next tap, via house-kit)
+  document.addEventListener("visibilitychange", () => {
+    if (!ctx) return;
+    if (document.hidden) { ctx.suspend().catch(() => {}); ctx.__houseHeld = false; }
+    else if (on) ctx.resume().catch(() => {});
+  });
+
+  function tone(f, { at = 0, dur = 0.18, vol = 0.3, type = "sine", to = null, attack = 0.005 } = {}) {
+    const c = ac(); if (!c || !on) return;
+    const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.02);
+  }
+  const jit = () => 1 + (Math.random() - 0.5) * 0.06;
+
+  const sfx = {
+    place() { const j = jit(); tone(520 * j, { to: 300 * j, dur: 0.12, vol: 0.32 }); tone(1040 * j, { dur: 0.05, vol: 0.06, type: "triangle" }); },
+    remove() { const j = jit(); tone(340 * j, { to: 560 * j, dur: 0.1, vol: 0.2, type: "triangle" }); },
+    tap() { tone(880 * jit(), { dur: 0.04, vol: 0.08, type: "triangle" }); },
+    nope() { tone(300, { to: 250, dur: 0.14, vol: 0.14, type: "triangle" }); },
+    // one tick per clue star: gold rings higher than chocolate
+    star(i, gold) { tone(gold ? 1568 : 988, { at: i * 0.09, dur: 0.35, vol: gold ? 0.13 : 0.11, type: "sine" }); tone(gold ? 3136 : 1976, { at: i * 0.09, dur: 0.18, vol: 0.03 }); },
+    serve() { tone(660, { dur: 0.08, vol: 0.1, type: "triangle" }); },
+    reveal() { [659, 587, 523, 494].forEach((f, i) => tone(f, { at: i * 0.16, dur: 0.4, vol: 0.13, type: "triangle" })); },
+    win() {
+      const c = ac(); if (!c || !on || !window.WinFX) return;
+      stopWin();
+      const N = WinFX.N;
+      // a music-box shop jingle, then a shower of little bell plinks as the chocolates fly
+      win = WinFX.play(c, master, (v) => {
+        const mel = [N.C5, N.E5, N.G5, N.C6, N.G5, N.A5, N.B5, N.C6, N.E6, N.D6, N.C6];
+        const tm = [0, 0.13, 0.26, 0.39, 0.6, 0.73, 0.86, 0.99, 1.2, 1.36, 1.52];
+        mel.forEach((f, i) => v.bell({ at: tm[i], f, vol: 0.3, wet: 0.3, len: i === mel.length - 1 ? 1.6 : 0.7 }));
+        [N.C4, N.G4, N.E4, N.C4].forEach((f, i) => v.tone({ at: i * 0.39, f, type: "triangle", dur: 0.36, vol: 0.12, lp: 1400 }));
+        v.tone({ at: 1.52, f: N.C4, type: "triangle", dur: 1.2, vol: 0.12, lp: 1400 });
+        for (let i = 0; i < 18; i++) v.bell({ at: 1.7 + i * 0.07 + Math.random() * 0.04, f: 1400 + Math.random() * 1800, vol: 0.06, wet: 0.35, len: 0.4 });
+      }, 1);
+    },
+  };
+  function stopWin() { if (win) { try { win.stop(); } catch (e) { /* gone */ } win = null; } }
+  function setOn(v) {
+    on = v; localStorage.setItem("sweet-sleuth.sound", v ? "on" : "off");
+    if (!v) { stopWin(); if (ctx) ctx.suspend().catch(() => {}); }
+    else { const c = ac(); if (c) c.resume().catch(() => {}); }
+  }
+  return { sfx, isOn: () => on, setOn, stopWin };
+})();
