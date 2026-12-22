@@ -351,6 +351,11 @@
     // a striped tee (@t1@ with @t2@ stripes) under the overalls (@n1@, @n2@)
     OUT["tee-overalls"] = `<defs><pattern id="TS" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="@t1@"/><rect width="9" height="4" fill="@t2@"/></pattern></defs>` +
       sleeves("url(#TS)") + inBody(`<rect x="40" y="150" width="120" height="56" fill="url(#TS)"/>`, "tb") + SEAM + (OUT.overalls || "");
+    // (batch 14) the sundress is sleeveless, so the arms hang in front of it: the arm shape comes out of the dress, and
+    // the arm's inner edge is outlined where it crosses the dress (the same fix as the vest)
+    const EDGE = `<defs><clipPath id="sde"><path d="M0,175 H200 V240 H0 Z"/></clipPath></defs><g clip-path="url(#sde)">${SEAM}</g>`;
+    if (OUT.sundress && !OUT.sundress.includes('id="sdam"')) OUT.sundress = offArms(OUT.sundress, "sda") + EDGE;
+    if (OUT["sundress-skirt"] && !OUT["sundress-skirt"].includes('id="skam"')) OUT["sundress-skirt"] = offArms(OUT["sundress-skirt"], "ska");
     OUT.vest = sleeves("#fff4dc") + offArms(inBody(`<rect x="40" y="150" width="120" height="90" fill="#fff4dc"/>` +
       `<path d="M40,206 H160 V240 H40 Z" fill="#56709f"/><path d="M100,212 V232" stroke="${O}" stroke-width="3"/><path d="M40,206 H160" stroke="${O}" stroke-width="3.4"/>` +
       `<path d="M40,150 H90 L96,204 H40 Z M160,150 H110 L104,204 H160 Z" fill="#7fa7d6" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>` +
