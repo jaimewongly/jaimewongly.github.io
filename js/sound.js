@@ -20,6 +20,7 @@ window.Sound = (function () {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       ctx = new AC();
+      ctx.__born = performance.now();
       const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3600;
       master = ctx.createGain(); master.gain.value = VOLUME;
       master.connect(lp); outChain(ctx, lp);
@@ -27,12 +28,28 @@ window.Sound = (function () {
     if (ctx.state === "suspended" && on) ctx.resume().catch(() => {});
     return ctx;
   }
-  // phones pause audio when the tab hides; wake it again when it comes back (and on the next tap, via house-kit)
-  document.addEventListener("visibilitychange", () => {
-    if (!ctx) return;
-    if (document.hidden) { ctx.suspend().catch(() => {}); ctx.__houseHeld = false; }
-    else if (on) ctx.resume().catch(() => {});
-  });
+  // Phones pause audio when you leave the page, and iPhones sometimes leave it "interrupted" or "running" but silent.
+  // Audio may only (re)start inside a real tap or key press (touchend, click, keydown; pointerdown and swipes
+  // don't count), so once the page has been hidden or reshown, the next real tap builds a fresh audio context
+  // (with its master volume and the rest) and plays a silent blip to unlock it. A context made in the last
+  // second is only resumed, so touchend + click don't build two. (The house pattern, as in cookie-box.)
+  let audioStale = false;
+  document.addEventListener("visibilitychange", () => { audioStale = true; });
+  window.addEventListener("pageshow", () => { audioStale = true; });
+  const stuckAudio = (c) => !!c && (audioStale || c.state !== "running") && performance.now() - (c.__born || 0) > 1000;
+  function unlockBlip(c) {
+    c.__born = performance.now(); audioStale = false;
+    const b = c.createBuffer(1, 1, 22050), src = c.createBufferSource();
+    src.buffer = b; src.connect(c.destination); src.start(0);
+  }
+  function revive() {
+    if (!on) return;
+    if (ctx && !stuckAudio(ctx)) { audioStale = false; return; }
+    if (ctx) { try { ctx.close().catch(() => {}); } catch (e) { /* ignore */ } }
+    ctx = null; master = null; win = null;
+    const c = ac(); if (c) unlockBlip(c);
+  }
+  ["touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, revive, { capture: true, passive: true }));
 
   function tone(f, { at = 0, dur = 0.18, vol = 0.3, type = "sine", to = null, attack = 0.005 } = {}) {
     const c = ac(); if (!c || !on) return;
