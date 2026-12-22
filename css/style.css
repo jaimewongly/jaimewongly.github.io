@@ -1,3 +1,6 @@
+/* iPhone: quick taps stay taps, never a double-tap zoom (pinch zoom still works). Rules further down that set
+   their own touch-action (boards, drag areas) still win. */
+html, body, button, a, input, select, textarea, label { touch-action: manipulation; }
 :root {
   /* Patchwork Sums colours (the frame/accent names are kept from the first theme) */
   --ink: #4a3540;
