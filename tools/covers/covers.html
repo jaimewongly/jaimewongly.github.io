@@ -230,7 +230,7 @@ if (C === "picross") {
 if (C === "balance") {
   // Wobble Rock: drawn with the game's own art (sea, island, stone heads, blocks), a stacked tower of mixed pieces
   await load(CODE + "balance/js/levels.js"); await load(CODE + "balance/js/art.js");
-  const W = document.documentElement.clientWidth, H = 480, k = Number(Q.get("k") || 0.7);
+  const W = Math.max(window.innerWidth, document.documentElement.clientWidth) + 2, H = 480, k = Number(Q.get("k") || 0.7);
   add(`<canvas id="wr" width="${W * 2}" height="${H * 2}" style="position:fixed;left:0;top:0;width:${W}px;height:${H}px"></canvas>`);
   const cv = document.getElementById("wr"), ctx = cv.getContext("2d"), WATER = LEVELS.WATER || 660;
   ctx.scale(2, 2);
