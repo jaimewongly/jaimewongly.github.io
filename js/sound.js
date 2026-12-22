@@ -67,6 +67,10 @@ window.SND = (() => {
   const tok = (t = 0, pitch = 1, v = 1) => { noise({ t, dur: 0.05, vol: 0.5 * v, f0: 2600 * pitch, f1: 1200 * pitch, q: 3 }); tone({ f0: 520 * pitch, f1: 380 * pitch, t, dur: 0.09, vol: 0.55 * v, type: 'triangle', attack: 0.002 }); };
   const bell = (f, t = 0, v = 0.25, dur = 0.6) => { tone({ f0: f, t, dur, vol: v }); tone({ f0: f * 2.76, t, dur: dur * 0.35, vol: v * 0.25 }); };
   const C5 = 523.25, notes = (k) => C5 * Math.pow(2, k / 12);
+  // the win: Jaime's Sound Lab pick (js/winsound.js), played into master so mute and volume apply
+  const WIN_GAIN = 0.7;
+  let winH = null;
+  const hush = () => { if (winH) { winH.stop(); winH = null; } };
 
   return {
     set(v) { on = !!v; if (!on && ctx) { try { ctx.suspend(); } catch (e) { /* ignore */ } } },
@@ -81,7 +85,9 @@ window.SND = (() => {
     nope() { tone({ f0: 620, f1: 470, dur: 0.16, vol: 0.22, type: 'triangle', attack: 0.01 }); },
     hint() { bell(notes(16), 0, 0.12, 0.5); bell(notes(21), 0.1, 0.12, 0.5); },
     undo() { tone({ f0: 700, f1: 520, dur: 0.12, vol: 0.18, type: 'triangle' }); },
-    win() { [0, 4, 7, 12, 16].forEach((k, i) => bell(notes(k), i * 0.1, 0.2, 0.55)); bell(notes(24), 0.55, 0.2, 1.0); },
+    win() { const c = ensure(); if (!c) return; hush(); winH = WinSound.play(c, master, WIN_GAIN); },
+    // stops the win sound (a new game starts)
+    hush,
     // the mated king tips over: a low wooden thunk on the board, then a small bounce knock
     thunk() { noise({ dur: 0.09, vol: 0.6, f0: 1400, f1: 380, q: 1.6 }); tone({ f0: 210, f1: 115, dur: 0.24, vol: 0.75, type: 'triangle', attack: 0.002 }); tok(0.09, 0.7, 0.35); },
     lose() { [7, 4, 0, -5].forEach((k, i) => tone({ f0: notes(k), t: i * 0.16, dur: 0.3, vol: 0.28, type: 'triangle' })); },

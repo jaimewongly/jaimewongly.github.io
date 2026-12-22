@@ -108,7 +108,7 @@
 
   function startGame(pal, side, moves = []) {
     const you = side === 'r' ? (Math.random() < 0.5 ? 0 : 1) : side === 'b' ? 1 : 0;
-    disarm();
+    disarm(); SND.hush();
     G = { pal, you, pos: new C.Position(C.START), hist: [], sans: [], over: null, req: 0, hint: null, recorded: false };
     for (const [f, t, pr] of moves) {
       const m = G.pos.find(f, t, pr || C.QUEEN); if (!m) break;
