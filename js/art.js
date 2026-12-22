@@ -80,7 +80,8 @@ window.ART = (() => {
     return `<g stroke="${O}" stroke-width="10" stroke-linejoin="round" fill="${O}">${parts}</g><g fill="${DAISY.fur}">${parts}</g>
       <path d="M70,56 C66,34 64,10 68,-8 C70,-16 78,-16 79,-8 C82,10 82,34 80,54 Z" fill="${DAISY.inner}"/>
       <path d="M130,56 C134,34 136,10 132,-8 C130,-16 122,-16 121,-8 C118,10 118,34 120,54 Z" fill="${DAISY.inner}"/>
-      <g class="d-eyes">${eye(78)}${eye(122)}</g>
+      <ellipse cx="78" cy="89" rx="6.5" ry="3.6" fill="#fffaf2"/><ellipse cx="122" cy="89" rx="6.5" ry="3.6" fill="#fffaf2"/>
+      <g class="d-eyes"><path d="M74.02,109.19 L66.09,106.14 M125.98,109.19 L133.91,106.14" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/>${eye(78)}${eye(122)}</g>
       <path class="d-happy" d="M70,117 Q78,107 86,117 M114,117 Q122,107 130,117" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>
       <ellipse cx="60" cy="134" rx="11" ry="6.5" fill="${DAISY.cheek}"/><ellipse cx="140" cy="134" rx="11" ry="6.5" fill="${DAISY.cheek}"/>
       <path d="M45,127 L23,122 M44,133 L20,133 M45,139 L23,144 M155,127 L177,122 M156,133 L180,133 M155,139 L177,144" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>
