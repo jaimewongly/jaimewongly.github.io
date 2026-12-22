@@ -10,7 +10,7 @@ const load = (src) => new Promise((ok, no) => { const s = document.createElement
 // With a swappable neck (@NECK@), the chin line runs along the whole lower head (the kit's fullChin, as it draws
 // friends with nothing at the neck), so it sits right over any neck piece, or none.
 const kit = async (path) => { delete window.MASCOTS; await load(CODE + path); const M = window.MASCOTS, build = M.build;
-  M.build = (spec, ...r) => build(spec.neck === "@NECK@" ? { ...spec, fullChin: true } : spec, ...r); return M; };
+  M.build = (spec, ...r) => build(spec.neck === "@NECK@" ? { ...spec, fullChin: true, body: spec.body === "@OUTFIT@" ? spec.body : (spec.body || "") + "@OUTFIT@" } : spec, ...r); return M; };
 const rec = (s, map) => { let t = s; Object.keys(map).forEach((k, i) => { t = t.split(k).join("\u0001" + i + "\u0001"); }); Object.values(map).forEach((v, i) => { t = t.split("\u0001" + i + "\u0001").join(v); }); return t; };
 const count = (s, k) => s.split(k).length - 1;
 const VB = "0 -40 200 290";
@@ -25,7 +25,7 @@ async function spiderHats() {
   return { king: tok(A.buddyHat(13, "#f27f98", "h", "clubs")), queen: tok(A.buddyHat(12, "#f27f98", "h", "clubs")), jack: tok(A.buddyHat(11, "#f27f98", "h", "clubs")) };
 }
 const OUT = { friends: {} };
-const SHARED = {}, NECKS = {}; let BABA_NECK = "", FLOWER = "";
+const SHARED = {}, NECKS = {}, OUTFITS = {}; let BABA_NECK = "", FLOWER = "";
 // ---------------- the chef's hat (Jaime, batch 5): Cozy Kitchen's, redrawn so the band sits square under the puff ----------------
 // In house-kit head coordinates. The puff is symmetric about x 100 and ends exactly at the band's top corners; very faint
 // pleat lines on the puff; variants: a little flower print (two colours), a row of flowers on the band, a ribbon round the band.
@@ -84,10 +84,12 @@ async function run() {
     const BODY = "M70,158 C60,182 56,206 60,222 C63,236 90,238 96,230 L104,230 C110,238 137,236 140,222 C144,206 140,182 130,158 Z";
     // the overalls stay inside his body, so his paws sit on top (the round-5 paw fix)
     const body = `<defs><clipPath id="ovb"><path d="${BODY}"/></clipPath></defs><g clip-path="url(#ovb)">${rec(T.body, { "#6f9fd8": "@ov@", "#5b88c2": "@ovp@" })}</g>`;
-    const svg = M.build({ ...T, body, item: "@ITEM@", hat: "@HAT@", neck: "@NECK@" }, "idle", { vb: VB });
+    const svg = M.build({ ...T, body: "@OUTFIT@", item: "@ITEM@", hat: "@HAT@", neck: "@NECK@" }, "idle", { vb: VB });
+    // the overalls, for everyone (batch 10): his own, with the colour as @n1@ (and @n2@ the pocket shade)
+    OUTFITS.overalls = rec(body, { "@ov@": "@n1@", "@ovp@": "@n2@" }).replace(/id="ovb"/, 'id="ovs"').replace("url(#ovb)", "url(#ovs)");
     const held = (pair) => `<g transform="translate(168 192) rotate(-10)">` + ART.sock(0, 0, 60, { pair, mood: "happy" }).replace(/stroke-width="([\d.]+)"/g, (_, w) => `stroke-width="${+(w * 1.15).toFixed(2)}"`) + `</g>`;
     const P = ART.PAIRS;
-    OUT.friends.tumble = { svg, frags: { ITEM: { hearts: held(P[1]), daisies: held(P[0]), zigzag: held(P[3]), gingham: held(P[4]), stars: held(P[5]), dots: held(P[6]), rainbow: held(P[7]) } } };
+    OUT.friends.tumble = { svg, frags: { OUTFIT: { own: body }, ITEM: { hearts: held(P[1]), daisies: held(P[0]), zigzag: held(P[3]), gingham: held(P[4]), stars: held(P[5]), dots: held(P[6]), rainbow: held(P[7]) } } };
   }
   // ---------------- Capy (Little Lagoons) ----------------
   {
@@ -104,8 +106,10 @@ async function run() {
       lime: at(leaf + `<circle r="13.5" fill="#a9d86e" stroke="${O}" stroke-width="3.6"/><circle cx="-4" cy="-4" r="1.5" fill="#86bf4e"/><circle cx="5" cy="2" r="1.5" fill="#86bf4e"/><circle cx="-1" cy="6" r="1.3" fill="#86bf4e"/>`),
       strawberry: at(`<path d="M0,-12 C9,-14 15,-8 14,0 C13,8 6,14 0,17 C-6,14 -13,8 -14,0 C-15,-8 -9,-14 0,-12 Z" fill="#ee5a5a" stroke="${O}" stroke-width="3.6" stroke-linejoin="round"/><g fill="#ffe7a3"><ellipse cx="-6" cy="-2" rx="1.2" ry="1.8"/><ellipse cx="5" cy="-3" rx="1.2" ry="1.8"/><ellipse cx="0" cy="5" rx="1.2" ry="1.8"/><ellipse cx="-5" cy="8" rx="1.2" ry="1.8"/><ellipse cx="6" cy="7" rx="1.2" ry="1.8"/></g><path d="M-9,-12 L-3,-9 L0,-15 L3,-9 L9,-12 L5,-7 Q0,-5 -5,-7 Z" fill="#7cc46a" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>`),
       pineapple: at(`<g transform="translate(0 -2) scale(1.3)"><path d="M0,-10 L-7,-24 L-2,-18 L0,-28 L2,-18 L7,-24 Z" fill="#7cc46a" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/><defs><clipPath id="pn"><path d="${pineBody}"/></clipPath></defs><path d="${pineBody}" fill="#ffc94a"/><g clip-path="url(#pn)"><path d="M-14,-8 L10,16 M-14,2 L4,20 M-6,-14 L16,8 M-14,8 L10,-16 M-8,16 L14,-6 M-2,20 L16,2" stroke="#e0a93c" stroke-width="2"/></g><path d="${pineBody}" fill="none" stroke="${O}" stroke-width="3.6" stroke-linejoin="round"/></g>`),
-      banana: at(`<g transform="translate(-2 -1) rotate(-6) scale(1.45)"><path d="M-15,-7 C-10,9 10,13 17,1 C15,-1 14,-2 13,-4 C7,4 -4,3 -9,-9 Z" fill="#ffd75e" stroke="${O}" stroke-width="3.6" stroke-linejoin="round"/>` +
-        `<path d="M-9,-8 C-5,0 3,3 10,1" fill="none" stroke="#f0bb3c" stroke-width="2.2" stroke-linecap="round"/><path d="M-15,-7 L-17,-11" stroke="${O}" stroke-width="4.4" stroke-linecap="round"/><path d="M17,1 L19,1" stroke="${O}" stroke-width="4" stroke-linecap="round"/></g>`),
+      // a soft crescent banana lying across the head, rounded at both ends, a little brown stem tip (Jaime, batch 9)
+      banana: at(`<g transform="translate(-2 2) rotate(-28) scale(1.25)"><path d="M-17,-3 C-16,9 -4,15 8,13 C15,12 19,7 20,2 C20,0 18,-1 16.5,0.5 C13,6 5,8 -2,6 C-8,4 -12,0 -13,-5 C-13.5,-7.5 -17,-7 -17,-3 Z" fill="#ffd75e" stroke="${O}" stroke-width="3.2" stroke-linejoin="round"/>` +
+        `<path d="M-13,1 C-9,8 0,11 9,9" fill="none" stroke="#f0bb3c" stroke-width="2" stroke-linecap="round"/>` +
+        `<path d="M18.5,0.5 C19.5,-2 21.5,-4.5 23.5,-5" stroke="${O}" stroke-width="5.6" stroke-linecap="round" fill="none"/><path d="M18.5,0.5 C19.5,-2 21.5,-4.5 23.5,-5" stroke="#9c6b45" stroke-width="2.4" stroke-linecap="round" fill="none"/></g>`),
       orange: at(leaf + `<circle r="15" fill="#ff9a4d" stroke="${O}" stroke-width="3.6"/><circle cx="-5" cy="-4" r="1.5" fill="#ef8034"/><circle cx="5" cy="3" r="1.5" fill="#ef8034"/><circle cx="-2" cy="7" r="1.3" fill="#ef8034"/><circle cx="6" cy="-6" r="1.3" fill="#ef8034"/>`),
     } } };
   }
@@ -160,7 +164,7 @@ async function run() {
   {
     const M = await kit("kakuro/js/mascots.js"); await load(CODE + "kakuro/js/dimsum.js"); await load(CODE + "kakuro/js/leelee.js");
     const build0 = window.MASCOTS.build; let leeNeck = "";
-    window.MASCOTS.build = (spec, pose, opt) => { leeNeck = spec.neck || ""; return build0({ ...spec, neck: "@NECK@" }, pose, opt); };
+    window.MASCOTS.build = (spec, pose, opt) => { leeNeck = spec.neck || ""; return build0({ ...spec, neck: "@NECK@", body: (spec.body || "") + "@OUTFIT@" }, pose, opt); };
     let svg = LEELEE.svg("a", "idle", { noItem: true, vb: VB, hatExtra: "@HAT@" }); window.MASCOTS.build = build0;
     need(leeNeck.includes("#f5bf4f"), "leelee neck bow");
     need(count(svg + leeNeck, "#f5bf4f") >= 3, "leelee bow");
@@ -172,6 +176,8 @@ async function run() {
       `<svg x="-21" y="-80" width="42" height="42" viewBox="0 0 60 60" overflow="visible">${DIMSUM.inner(kind)}</svg></g>`;
     const ITEM = {}; for (const k of ["hargow", "siumai", "bao", "tart", "xlb", "mango"]) ITEM[k] = chop(k);
     OUT.friends.leelee = { svg, frags: { ITEM, NECK: { own: leeNeck.split("#f5bf4f").join("@bow@") } } };
+    // Leelee's bow, for everyone (batch 10)
+    NECKS.bow = leeNeck.split("#f5bf4f").join("@n1@");
   }
   // ---------------- Mabel (Parcel Post) ----------------
   {
@@ -186,6 +192,7 @@ async function run() {
     const tok = (t) => rec(t, { "#8fbdf0": "@cap@", "#6f9fd6": "@capd@", "#f7cf55": "@bag@" }).split("@BUCKLE@").join("#f7cf55");
     s = tok(s).replace(/viewBox="[^"]*"/, `viewBox="${VB}"`);
     s = beforeHead(s, "mabel");
+    const strap = s.search(/<g clip-path="url\(#mbl\d+\)"><path d="M72,155/); need(strap > 0, "mabel strap"); s = s.slice(0, strap) + "@OUTFIT@" + s.slice(strap);
     OUT.friends.mabel = { svg: s, frags: { HAT: { own: tok(cap) } } };
   }
   // ---------------- Snowball (Snowfall Stars) ----------------
@@ -198,7 +205,7 @@ async function run() {
     s = rec(s, { "#ff7a6b": "@sc@", "#fff4e8": "@scs@" }).replace(/viewBox="[^"]*"/, `viewBox="${VB}"`);
     const sa = s.indexOf('<defs><clipPath id="sbsc'), sb = s.indexOf('<path d="M100,52 C146,52', sa);
     need(sa > 0 && sb > sa, "snowball scarf block");
-    const scarf = s.slice(sa, sb); s = s.slice(0, sa) + "@NECK@" + s.slice(sb);
+    const scarf = s.slice(sa, sb); s = s.slice(0, sa) + "@OUTFIT@@NECK@" + s.slice(sb);
     need(/<\/g><\/svg>\s*$/.test(s), "snowball end");
     s = s.replace(/<\/g><\/svg>\s*$/, '<g transform="translate(0,-6)">@HAT@</g></g></svg>');
     OUT.friends.snowball = { svg: s, frags: { NECK: { own: scarf } } };
@@ -219,7 +226,7 @@ async function run() {
     // the chess piece in his paw, as Chess Pals' held() draws it (white pieces)
     const heldPiece = (t) => `<g transform="translate(164,198) rotate(-12) scale(0.52) translate(-50,-60)">${window.Art.piece(t, "w", { faces: false }).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "").replace(/<ellipse cx="50" cy="95"[^>]*\/>/, "")}</g>`;
     let ls = s.slice(0, a) + "@HAT@" + s.slice(b);
-    ls = beforeHead(ls, "lion");
+    ls = beforeHead(ls, "lion").replace("@NECK@", "@OUTFIT@@NECK@");
     need(ls.includes(heldPiece("k")), "lion held king");
     ls = ls.replace(heldPiece("k"), "@ITEM@");
     const ITEM = {}; for (const t of ["k", "q", "r", "b", "n", "p"]) ITEM[t] = heldPiece(t);
@@ -245,7 +252,7 @@ async function run() {
       const acornRe = /<g transform="translate\(166,204\) rotate\(16\) scale\(1\.2\)">[\s\S]*?<\/g>/;
       const acorn = (hz.match(acornRe) || [])[0]; need(acorn, "hazel acorn"); hz = hz.replace(acornRe, "@ITEM@");
       const a2 = hz.indexOf('<defs><clipPath id="hze'), b2 = hz.indexOf('</g></g>', a2) + 8;
-      OUT.friends.hazel = { svg: grow(roundBelly(hz.slice(0, a2) + "@HAT@" + hz.slice(b2))).replace('<defs><clipPath id="hzo', '@NECK@<defs><clipPath id="hzo'), frags: { HAT: { own: hz.slice(a2, b2) }, ITEM: { acorn } } };
+      OUT.friends.hazel = { svg: grow(roundBelly(hz.slice(0, a2) + "@HAT@" + hz.slice(b2))).replace('<defs><clipPath id="hzo', '@OUTFIT@@NECK@<defs><clipPath id="hzo'), frags: { HAT: { own: hz.slice(a2, b2) }, ITEM: { acorn } } };
     }
     // Skunky: Hazel's shape in the black bear's colour, white stripe, chef's hat, and a Cookie Box cookie in her paw
     let v = TG.hazel("idle");
@@ -270,7 +277,74 @@ async function run() {
     const CK = window.ART, ITEM = {};
     for (const sh of ["flower", "heart", "scallop", "teddy"]) for (const f of ["chocDip", "sprinkle", "chocStripe", "pinkLace"])
       ITEM[sh + "-" + f] = CK.cookie({ s: sh, f }).replace(/<svg [^>]*?(viewBox="[^"]*")[^>]*>/, (m, vb) => `<svg x="133" y="166" width="66" height="66" ${vb} overflow="visible">`);
-    OUT.friends.skunky = { svg: grow(v).replace('<defs><clipPath id="hzo', '@NECK@<defs><clipPath id="hzo'), frags: { ITEM, HAT: SKHAT } };
+    OUT.friends.skunky = { svg: grow(v).replace('<defs><clipPath id="hzo', '@OUTFIT@@NECK@<defs><clipPath id="hzo'), frags: { ITEM, HAT: SKHAT } };
+  }
+}
+// ---------------- Luigi, Cheese and Rosie (batch 9) ----------------
+async function newFriends() {
+  // Luigi (Pixel Pals Picross, Yarn Paws): only a picture so far, so he is drawn on the house cat (Mochi's, from Yarn Paws):
+  // grey and white tuxedo, white blaze and muzzle, white chest and paws, grey tail with a white tip, his blue bow tie
+  {
+    const M = await kit("yarn-paws/js/mascots.js"), K = M.A.mochi;
+    const GREY = "#7d7a8f", WHITE = "#fffaf2";
+    const tail = "M128,218 C158,226 182,212 180,188 C179,176 186,168 194,170";
+    const spec = { ...K, fur: GREY, belly: WHITE, paws: WHITE, feet: WHITE, hat: "@HAT@", neck: "@NECK@",
+      earIn: K.earIn.replace(/#ffc2d0/g, "#ffb6c6"),
+      headPatch: `<path d="M93,50 H107 L105,96 C120,100 146,112 150,138 C150,162 124,174 100,174 C76,174 50,162 50,138 C54,112 80,100 95,96 Z" fill="${WHITE}"/>`,
+      tail: `<path d="${tail}" fill="none" stroke="${O}" stroke-width="25" stroke-linecap="round"/><path d="${tail}" fill="none" stroke="${GREY}" stroke-width="15" stroke-linecap="round"/>` +
+        `<path d="M187,172 C190,170 192,170 194,170" fill="none" stroke="${WHITE}" stroke-width="15" stroke-linecap="round"/>` };
+    OUT.friends.luigi = { svg: M.build(spec, "idle", { vb: VB }), frags: { NECK: { own: rec(K.neck, { "#ff8fb8": "@bt@" }) } } };
+  }
+  // Cheese (Hamster Tubes, Cake Stacks), as the arcade draws Cheese on the house body: golden fur, cream cheeks, a brown
+  // patch over one eye, whiskers and cookie crumbs on the cheeks; a sunflower seed from the Hamster Tubes cover
+  {
+    const M = await kit("little-lagoons/js/mascots.js");
+    const FUR = "#f2b56b", CREAM = "#fff3df", PINK = "#ffb6c6";
+    const CRUMBS = [[48, 141, 4], [58, 147, 3], [145, 143, 3.8], [154, 136, 2.8]]
+      .map(([x, y, r]) => `<path d="M${x - r},${y} Q${x - r},${y - r} ${x},${y - r} Q${x + r * 1.1},${y - r * .8} ${x + r},${y + .3} Q${x + r * .7},${y + r} ${x - .2},${y + r} Q${x - r},${y + r * .9} ${x - r},${y} Z" fill="#e9b86e" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>`).join("");
+    const WHISK = `<path d="M45,127 L23,122 M44,133 L20,133 M155,127 L177,122 M156,133 L180,133" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>`;
+    const spec = { ...M.A.capy, fur: FUR, belly: CREAM, paws: "#e9a25a", feet: "#e9a25a", hat: "@HAT@", neck: "@NECK@", item: "@ITEM@",
+      ears: ["M40,80 C30,60 46,44 62,52 C72,57 74,68 68,76 Z", "M160,80 C170,60 154,44 138,52 C128,57 126,68 132,76 Z"],
+      earIn: `<path d="M48,72 C44,62 50,55 58,58 C64,61 65,67 62,71 Z M152,72 C156,62 150,55 142,58 C136,61 135,67 138,71 Z" fill="${PINK}"/>`,
+      headPatch: `<path d="M30,140 C34,120 56,118 72,128 C84,122 116,122 128,128 C144,118 166,120 170,140 C170,164 136,174 100,174 C64,174 30,164 30,140 Z" fill="${CREAM}"/><ellipse cx="124" cy="104" rx="19" ry="21" fill="#c98444"/>`,
+      face: () => `<ellipse cx="76" cy="110" rx="8.2" ry="13.2" fill="#fffaf2"/><ellipse cx="124" cy="110" rx="8.2" ry="13.2" fill="#fffaf2"/><ellipse cx="76" cy="110" rx="5.6" ry="10.6" fill="${O}"/><ellipse cx="124" cy="110" rx="5.6" ry="10.6" fill="${O}"/><circle cx="78" cy="105" r="1.9" fill="#fff"/><circle cx="126" cy="105" r="1.9" fill="#fff"/>` +
+        `<ellipse cx="58" cy="132" rx="11" ry="6.5" fill="#ffb0c0"/><ellipse cx="142" cy="132" rx="11" ry="6.5" fill="#ffb0c0"/>` +
+        `<path d="M94,122 Q100,118 106,122 Q104,128 100,130 Q96,128 94,122 Z" fill="#ff7f9c" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` +
+        `<path d="M91,136 Q95.5,141 100,136 Q104.5,141 109,136" fill="none" stroke="${O}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>` + CRUMBS + WHISK };
+    const seed = `<g transform="translate(166 200) rotate(-20)"><path fill="#5a4a46" stroke="${O}" stroke-width="4" stroke-linejoin="round" d="M0 -18 C12 -10 12 10 0 18 C-12 10 -12 -10 0 -18 Z"/><path d="M0 -14 V14 M-5 -10 Q-7 0 -5 10 M5 -10 Q7 0 5 10" stroke="#fffaf2" stroke-width="2.4" fill="none"/></g>`;
+    OUT.friends.cheese = { svg: M.build(spec, "idle", { vb: VB }), frags: { ITEM: { seed } } };
+  }
+  // Rosie (Teacup Cryptics): her own teapot code. The pot, lid, knob and paws are colour tokens; the pattern on the pot
+  // (band and roses, dots, hearts...) is a part, so every earlier colour draft and two new designs can be offered.
+  {
+    let src = await (await fetch(CODE + "cryptic-crosswords/js/art.js")).text();
+    need(src.includes("const POTS = {"), "rosie pots");
+    src = src.replace("const POTS = {", "window.__ROSIE = { rose, rosebud, teapot }; const POTS = window.__POTS = {");
+    const keep = window.ART; (0, eval)(src); const TP = window.ART; window.ART = keep;
+    const { rosebud, teapot } = window.__ROSIE, POTS = window.__POTS;
+    POTS.tok = { pot: "#010101", lid: "#020202", knob: "#030303", paw: "#040404", band: "#050505", pattern: () => "@PAT@", cupPattern: () => "" };
+    let r = teapot("tok", "idle", { noSteam: true });
+    r = rec(r, { "#010101": "@pt@", "#020202": "@ld@", "#030303": "@kn@", "#040404": "@pw@" }).replace(/^<svg[^>]*>/, `<svg viewBox="${VB}" xmlns="http://www.w3.org/2000/svg">`);
+    need(/<\/svg>$/.test(r), "rosie end"); r = r.replace(/<\/svg>$/, "@HAT@</svg>");
+    const PAT = {};
+    const rb = (o) => rosebud({ name: "", ...o }).pattern();
+    // the Rosebud pot in each colour draft (cream pot): today's pink, sage, butter, Butter & blue, Peach & sage
+    PAT.pink = rb({ band: "#f7b2cc" }); PAT.sage = rb({ band: "#cfe2c4" }); PAT.butter = rb({ band: "#fbe6a2" });
+    PAT.blue = rb({ band: "#c4dcf2", rose: ["#f7d77a", "#d4a93c"] }); PAT.peach = rb({ band: "#ffd5b6", rose: ["#f6a383", "#d4734f"] });
+    // round 1's other two pots: pink with white polka dots, mint with cream hearts
+    PAT.dots = [[52, 122], [86, 110], [118, 110], [150, 122], [40, 150], [160, 150], [36, 186], [166, 186], [62, 210], [100, 214], [138, 210], [72, 136], [130, 136]]
+      .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5.2" fill="#fffaf3"/>`).join("");
+    const heart = (x, y, k = 1, c = "#fffaf3") => `<path transform="translate(${x} ${y}) scale(${k})" d="M0,6 C-8,0 -9,-5 -6,-7 C-3,-9 -1,-7 0,-5 C1,-7 3,-9 6,-7 C9,-5 8,0 0,6 Z" fill="${c}"/>`;
+    PAT.hearts = [[54, 122, 1], [146, 122, 1], [100, 112, .9], [38, 162, 1], [162, 162, 1], [60, 206, 1.1], [100, 216, 1.1], [140, 206, 1.1]].map(([x, y, k]) => heart(x, y, k)).join("");
+    // two new designs (batch 10): café stripes (soft blue stripes, a butter band), and a strawberry patch on cream
+    PAT.stripes = [18, 46, 74, 126, 154, 182].map((x) => `<rect x="${x - 7}" y="90" width="14" height="150" fill="#c4dcf2"/>`).join("") +
+      `<rect x="0" y="194" width="200" height="12" fill="#fbe6a2"/><path d="M0,194 H200 M0,206 H200" stroke="#e8c96a" stroke-width="2"/>`;
+    const berry = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0,-6 C7,-8 11,-3 10,3 C9,8 4,12 0,14 C-4,12 -9,8 -10,3 C-11,-3 -7,-8 0,-6 Z" fill="#ee6a6a"/>` +
+      `<g fill="#ffe7a3"><circle cx="-4" cy="1" r="1"/><circle cx="3" cy="-1" r="1"/><circle cx="0" cy="6" r="1"/><circle cx="5" cy="5" r="1"/></g>` +
+      `<path d="M-7,-6 L-2,-4 L0,-9 L2,-4 L7,-6 L4,-2 Q0,0 -4,-2 Z" fill="#7cc46a"/></g>`;
+    PAT.berries = [[52, 124, 1], [148, 124, 1], [100, 112, .9], [36, 166, 1], [164, 166, 1], [64, 208, 1.1], [136, 208, 1.1]].map(([x, y, k]) => berry(x, y, k)).join("") +
+      `<path d="M0,226 Q10,218 20,226 Q30,218 40,226 Q50,218 60,226 Q70,218 80,226 Q90,218 100,226 Q110,218 120,226 Q130,218 140,226 Q150,218 160,226 Q170,218 180,226 Q190,218 200,226 V240 H0 Z" fill="#9fd8a8"/>`;
+    OUT.friends.rosie = { svg: r, frags: { PAT } };
   }
 }
 // ---------------- shared head pieces (batch 4): in the house kit's head coordinates (head top y 52, centre x 100) ----------------
@@ -295,6 +369,32 @@ async function heads() {
     `<path d="${cone}" fill="none" stroke="${O}" stroke-width="4" stroke-linejoin="round"/><circle cx="100" cy="10" r="6.5" fill="${pom}" stroke="${O}" stroke-width="3.6"/></g>`;
   SHARED.party = party("#8fc6f0", "#ffd166", "#ff8466");
   SHARED["party-mint"] = party("#8fd3bd", "#fff4dc", "#ffd166");
+  // a second, smaller leaf (batch 9): a wide rounded leaf with a pointed tip, a stem nub and simple veins, tilted on the brow
+  SHARED.leaf2 = `<g transform="translate(84 58) rotate(-24)"><path d="M-21,-24 L-26,-30" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M-21,-24 L-26,-30" stroke="#5fae8a" stroke-width="3" stroke-linecap="round"/>` +
+    `<path d="M-22,-23 C-6,-28 16,-22 24,-6 C27,0 28,6 30,12 C24,11 16,12 8,12 C-10,12 -22,2 -24,-10 C-25,-16 -24,-21 -22,-23 Z" fill="#7fcfa8" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
+    `<path d="M-19,-19 C-4,-12 12,-2 27,10 M-8,-13 L-10,-3 M2,-7 L0,4 M12,0 L11,9 M-6,-12 L3,-20 M5,-5 L14,-12 M15,2 L22,-3" fill="none" stroke="#5fae8a" stroke-width="2.2" stroke-linecap="round"/></g>`;
+  // the leaf hat (batch 9): a big wide leaf like an umbrella, its stem up from the middle, wavy edges draping over the sides.
+  // The closet cuts each friend's ears out of it (their own ear shapes), so the ears poke through, in front.
+  {
+    const pts = [], N = 9;
+    for (let i = 0; i <= N; i++) { const t = i / N; pts.push([190 - t * 180, 104 - Math.sin(t * Math.PI) * 26]); }
+    let bottom = "";
+    for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; bottom += ` Q${((x0 + x1) / 2).toFixed(1)},${((y0 + y1) / 2 + 7).toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`; }
+    const blade = `M10,104 C12,64 52,36 100,36 C148,36 188,64 190,104${bottom} Z`;
+    SHARED.leafhat = `<path d="M100,40 C98,26 104,16 112,12" fill="none" stroke="${O}" stroke-width="8" stroke-linecap="round"/><path d="M100,40 C98,26 104,16 112,12" fill="none" stroke="#7cc46a" stroke-width="3.6" stroke-linecap="round"/>` +
+      `<defs><clipPath id="lhb"><path d="${blade}"/></clipPath></defs><path d="${blade}" fill="#8fcf7a"/>` +
+      `<g clip-path="url(#lhb)" fill="none" stroke="#6fb35f" stroke-width="2.6" stroke-linecap="round"><path d="M100,38 C70,46 40,70 22,100 M100,38 C130,46 160,70 178,100 M100,38 C86,52 70,68 60,84 M100,38 C114,52 130,68 140,84 M100,38 V78"/></g>` +
+      `<path d="${blade}" fill="none" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>`;
+  }
+  // a little songbird sitting on the head (batch 10): round and chibi, a dot eye, a tiny beak, a wing, two little feet. Not an owl.
+  const bird = (c, w) => `<g transform="translate(100 44)"><path d="M-3,9 L-4,15 M4,9 L4,15" stroke="#e8984a" stroke-width="2.6" stroke-linecap="round"/>` +
+    `<path d="M-13,1 L-22,-3 L-19,7 Z" fill="${w}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>` +
+    `<path d="M0,-14 C11,-14 16,-6 16,1 C16,8 9,12 0,12 C-10,12 -15,7 -15,0 C-15,-8 -9,-14 0,-14 Z" fill="${c}" stroke="${O}" stroke-width="3.6"/>` +
+    `<path d="M-2,0 C-10,-1 -12,6 -6,8 C-1,9 3,5 -2,0 Z" fill="${w}"/>` +
+    `<path d="M15,-4 L21,-2 L15,1 Z" fill="#ffad5c" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>` +
+    `<circle cx="8" cy="-5" r="2.3" fill="${O}"/><circle cx="8.7" cy="-5.8" r=".7" fill="#fff"/><ellipse cx="9" cy="1.5" rx="2.6" ry="1.6" fill="#ffb0c0"/></g>`;
+  SHARED["bird-yellow"] = bird("#ffd95e", "#f2bb38");
+  SHARED["bird-blue"] = bird("#9fd0f2", "#6fa8de");
   OUT.heads = SHARED;
   // a classic long tie (batch 8): knot under the chin, blade over the tummy; @n1@ is its colour, @n2@ the stripes
   const blade = "M95.5,175 H104.5 L111,207 L100,220 L89,207 Z";
@@ -302,10 +402,31 @@ async function heads() {
     `<g clip-path="url(#tie)" stroke="@n2@" stroke-width="3.4"><path d="M84,186 L118,170 M84,198 L118,182 M84,210 L118,194 M84,222 L118,206"/></g>` +
     `<path d="${blade}" fill="none" stroke="${O}" stroke-width="4" stroke-linejoin="round"/><path d="M92,163 H108 L104.5,177 H95.5 Z" fill="@n1@" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>`;
   OUT.necks = NECKS;
+  // the sundress (batch 10): straps and bodice kept in, off the arms; a flared skirt with a wavy hem, above the feet.
+  // @n1@ is the dress, @n2@ its hem trim. Clipped to the body (not the arms), like Tumble's overalls.
+  {
+    const BODY = "M70,158 C60,182 56,206 60,222 C63,236 90,238 96,230 L104,230 C110,238 137,236 140,222 C144,206 140,182 130,158 Z";
+    let hem = "", x = 148; while (x > 52) { hem += ` Q${x - 6},227 ${x - 12},221`; x -= 12; }
+    const DRESS = `M80,182 H120 C124,192 130,198 140,204 L148,221${hem} C58,212 64,204 70,200 C76,196 78,190 80,182 Z`;
+    OUTFITS.sundress = `<defs><clipPath id="sdb"><path d="${BODY}"/></clipPath><clipPath id="sdd"><path d="${DRESS}"/></clipPath></defs><g clip-path="url(#sdb)">` +
+      `<path d="M86,183 L89,160 M114,183 L111,160" stroke="${O}" stroke-width="8" stroke-linecap="round"/><path d="M86,183 L89,160 M114,183 L111,160" stroke="@n1@" stroke-width="3.6" stroke-linecap="round"/>` +
+      `<path d="${DRESS}" fill="@n1@"/><path d="M40,211 C70,217 130,217 160,211 V240 H40 Z" fill="@n2@" clip-path="url(#sdd)"/>` +
+      `<path d="M50,211 C78,217 122,217 150,211" fill="none" stroke="${O}" stroke-width="3" clip-path="url(#sdd)"/>` +
+      `<path d="${DRESS}" fill="none" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/></g>`;
+  }
+  OUT.outfits = OUTFITS;
+  // each friend's ears and head outline (as drawn), so the leaf hat can let the ears through
+  for (const [id, f] of Object.entries(OUT.friends)) {
+    const ears = [], heads = [];
+    for (const g of f.svg.match(/<g stroke="#7a4e32" stroke-width="10"[^>]*>[\s\S]*?<\/g>/g) || [])
+      for (const m of g.matchAll(/<path d="([^"]+)" transform="translate\(0,-6\)"\/>/g)) (/^M100,5\d/.test(m[1]) ? heads : ears).push(m[1]);
+    f.ears = ears.join(" "); f.headD = heads[0] || "";
+  }
+
   // the face slot (glasses) sits just under each friend's hat
-  for (const [id, f] of Object.entries(OUT.friends)) { need(count(f.svg, "@HAT@") === 1 && count(f.svg, "@NECK@") >= 1, id + " markers " + count(f.svg, "@HAT@") + "/" + count(f.svg, "@NECK@")); f.svg = f.svg.replace("@HAT@", "@FACE@@HAT@"); }
+  for (const [id, f] of Object.entries(OUT.friends)) { need(count(f.svg, "@HAT@") === 1 && (id === "rosie" || count(f.svg, "@NECK@") >= 1), id + " markers " + count(f.svg, "@HAT@") + "/" + count(f.svg, "@NECK@")); f.svg = f.svg.replace("@HAT@", "@FACE@@HAT@"); }
 }
-run().then(heads).then(() => { document.getElementById("out").textContent = JSON.stringify(OUT); })
+run().then(newFriends).then(heads).then(() => { document.getElementById("out").textContent = JSON.stringify(OUT); })
   .catch((e) => { document.getElementById("out").textContent = "ERROR " + e.message + "\n" + e.stack; });
 </script>
 </body></html>

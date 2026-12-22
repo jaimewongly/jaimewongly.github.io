@@ -11,5 +11,5 @@ j = lambda v: json.dumps(v, ensure_ascii=False, separators=(',', ':'))
 head = ("// Generated from each friend's own game code by tools/gen.html (do not edit by hand).\n"
         "// Swappable colours are tokens (@name@); swappable parts are markers (@HAT@, @ITEM@) with their options in frags.\n"
         "// CROWNS: Spider Solitaire's King's crown, Queen's tiara and Jack's circlet. HEADS and NECKS: the shared head and neck pieces, in house-kit coordinates.\n")
-open('js/cast.js', 'w', encoding='utf-8').write(head + 'window.CAST = ' + j(O['friends']) + ';\nwindow.CROWNS = ' + j(O['crowns']) + ';\nwindow.HEADS = ' + j(O['heads']) + ';\nwindow.NECKS = ' + j(O['necks']) + ';\n')
+open('js/cast.js', 'w', encoding='utf-8').write(head + 'window.CAST = ' + j(O['friends']) + ';\nwindow.CROWNS = ' + j(O['crowns']) + ';\nwindow.HEADS = ' + j(O['heads']) + ';\nwindow.NECKS = ' + j(O['necks']) + ';\nwindow.OUTFITS = ' + j(O['outfits']) + ';\n')
 print('friends:', ', '.join(O['friends']))

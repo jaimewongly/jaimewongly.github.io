@@ -175,10 +175,32 @@
         { id: "red", label: "Red", c: { ball: "#ee5a5a", band: "#fff4dc" } },
       ] },
     ] },
+    // Batch 9: Luigi (drawn on the house cat, as only a picture of him existed), Cheese and Rosie
+    { id: "luigi", name: "Luigi", game: "Pixel Pals Picross", pieces: [
+      { id: "bowtie", label: "Bow tie", crop: "64 144 72 56", options: [
+        { id: "sky", label: "Sky blue", c: { bt: "#7fb6e8" } }, { id: "navy", label: "Navy", c: { bt: "#56709f" } },
+        { id: "red", label: "Red", c: { bt: "#e5534b" } }, { id: "mint", label: "Mint", c: { bt: "#7fd1b4" } }, { id: "butter", label: "Butter", c: { bt: "#f5c95a" } },
+      ] },
+    ] },
+    { id: "cheese", name: "Cheese", game: "Hamster Tubes", pieces: [] },
+    // Rosie is the teapot: her earlier colour drafts (Teacup Cryptics rounds 1 to 3) and two new designs
+    { id: "rosie", name: "Rosie", game: "Teacup Cryptics", pieces: [
+      { id: "pot", label: "Teapot", marker: "PAT", crop: "-6 30 212 220", options: [
+        { id: "pink", label: "Rosebud pink", f: "pink", c: { pt: "#fff6ea", ld: "#f7b2cc", kn: "#fff6ea", pw: "#f7b2cc" } },
+        { id: "sage", label: "Rosebud sage", f: "sage", c: { pt: "#fff6ea", ld: "#cfe2c4", kn: "#f7b2cc", pw: "#cfe2c4" } },
+        { id: "butter", label: "Rosebud butter", f: "butter", c: { pt: "#fff6ea", ld: "#fbe6a2", kn: "#f7b2cc", pw: "#fbe6a2" } },
+        { id: "blue", label: "Butter and blue", f: "blue", c: { pt: "#fff6ea", ld: "#c4dcf2", kn: "#fbe6a2", pw: "#c4dcf2" } },
+        { id: "peach", label: "Peach and sage", f: "peach", c: { pt: "#fff6ea", ld: "#cfe2c4", kn: "#ffd5b6", pw: "#ffd5b6" } },
+        { id: "dots", label: "Pink polka dots", f: "dots", c: { pt: "#f7b2cc", ld: "#fff6ea", kn: "#f7b2cc", pw: "#fff6ea" } },
+        { id: "hearts", label: "Mint hearts", f: "hearts", c: { pt: "#c6e8c8", ld: "#fff0b8", kn: "#f7b2cc", pw: "#fff6ea" } },
+        { id: "stripes", label: "Cafe stripes", f: "stripes", c: { pt: "#fff6ea", ld: "#c4dcf2", kn: "#fbe6a2", pw: "#c4dcf2" } },
+        { id: "berries", label: "Strawberry patch", f: "berries", c: { pt: "#fff6ea", ld: "#ee6a6a", kn: "#9fd8a8", pw: "#9fd8a8" } },
+      ] },
+    ] },
   ];
   // the round picker icons: a square crop centred on each face (measured from the drawings: house-kit heads sit at
   // 100,104; Tile Garden's Hazel and Skunky at 114,101; the lion's mane makes his face wider)
-  const FACE = { hazel: [114, 101, 180], skunky: [114, 101, 180], lion: [100, 106, 198] };
+  const FACE = { hazel: [114, 101, 180], skunky: [114, 101, 180], lion: [100, 106, 198], rosie: [100, 146, 196], cheese: [100, 110, 184] };
   for (const f of FRIENDS) { const [cx, cy, S] = FACE[f.id] || [100, 104, 176]; f.head = `${cx - S / 2} ${cy - S / 2} ${S} ${S}`; f.dx = cx - 100; }
   // ---------------- things held in a paw (Jaime, batch 6): every holder can also hold nothing ----------------
   const HAND = {
@@ -186,6 +208,7 @@
     daisy: [["carrot", "Carrot"], ["can", "Watering can"], ["sunflower", "Sunflower"]],
     lion: [["k", "King"], ["q", "Queen"], ["r", "Rook"], ["b", "Bishop"], ["n", "Knight"], ["p", "Pawn"]],
     hazel: [["acorn", "Acorn"]],
+    cheese: [["seed", "Sunflower seed"]],
   };
   for (const f of FRIENDS) if (HAND[f.id]) f.pieces.push({ id: "hand", label: "In paw", marker: "ITEM", crop: `${(f.dx || 0) + 112} 146 104 104`,
     options: HAND[f.id].map(([k, label]) => ({ id: k, label, f: k })).concat([{ id: "none", label: "Nothing in hand", f: "none" }]) });
@@ -196,7 +219,8 @@
   // set (Capy keeps all of his). The shared pieces (window.HEADS) are drawn for the house kit's head (top y 52, centre x 100);
   // T moves them onto a friend whose game places the head differently, and ear is where the flower tucks in [x, y, turn].
   const SHARED = [["party", "Party hat"], ["party-mint", "Party hat, mint"], ["king", "King's crown"], ["queen", "Queen's tiara"], ["jack", "Jack's circlet"], ["flower", "Flower"],
-    ["cap", "Ball cap"], ["sprout", "Sprout"], ["leaf", "Leaf"],
+    ["cap", "Ball cap"], ["sprout", "Sprout"], ["leaf", "Leaf"], ["leaf2", "Little leaf"], ["leafhat", "Leaf hat"],
+    ["bird-yellow", "Songbird, yellow"], ["bird-blue", "Songbird, blue"],
     // every fruit but the yuzu, which stays Capy's alone (Jaime, batch 5)
     ["peach", "Peach"], ["lime", "Lime"], ["strawberry", "Strawberry"], ["pineapple", "Pineapple"], ["orange", "Orange"], ["banana", "Banana"]];
   // the chef's hat in its variants (Pepper and Skunky)
@@ -208,10 +232,11 @@
     leelee: { ear: [150, 64, 20] }, mabel: { own: "Postal cap", ear: [148, 66, 20] }, snowball: { ear: [150, 64, 20] },
     lion: { T: "translate(0,-2)", ear: [150, 64, 20] }, hazel: { own: "Sun hat", T: "translate(0,-6)", ear: [151, 80, 20] },
     skunky: { T: "translate(0,-6)", ear: [151, 80, 20] },
+    luigi: { ear: [148, 60, 20] }, cheese: { ear: [146, 68, 20] }, rosie: { T: "translate(0,-8)", ear: [128, 66, 20], at: { leafhat: "translate(0,22)" } },
   };
   for (const f of FRIENDS) {
     const H = HEAD[f.id]; if (!H) continue;
-    f.hatT = H.T || ""; f.ear = H.ear;
+    f.hatT = H.T || ""; f.ear = H.ear; f.headAt = H.at || {};
     const crop = `${f.dx + 28} 4 144 144`;
     // Capy, Skunky and Lion already have a head tab with their own choices; everyone else gets a new one
     let p = f.pieces.find((x) => x.marker === "HAT");
@@ -233,15 +258,20 @@
     ["knot-red", "Knotted neckerchief, red", "knot", { n1: "#e5534b", n2: "#d8433b" }], ["knot-sky", "Knotted neckerchief, sky", "knot", { n1: "#7fa7d6", n2: "#5b7fb4" }],
     ["ging-red", "Gingham neckerchief, red", "gingham", { n1: "#e8504f" }], ["ging-sky", "Gingham neckerchief, sky", "gingham", { n1: "#6fa8de" }],
     ["bow-coral", "Bow tie, coral", "bowtie", { n1: "#ff8466" }], ["bow-sky", "Bow tie, sky", "bowtie", { n1: "#7fb6e8" }],
+    // Leelee's bow, for everyone (batch 10)
+    ["ribbon-butter", "Bow, butter", "bow", { n1: "#f5bf4f" }], ["ribbon-coral", "Bow, coral", "bow", { n1: "#ff8466" }], ["ribbon-sky", "Bow, sky", "bow", { n1: "#7fb6e8" }],
     ["tie-red", "Long tie, red", "tie", { n1: "#e5534b", n2: "#e5534b" }], ["tie-navy", "Long tie, navy", "tie", { n1: "#56709f", n2: "#56709f" }],
     ["tie-stripe", "Long tie, striped", "tie", { n1: "#56709f", n2: "#ffd166" }],
   ];
   // the friend's own neck piece and its noun; shared pieces they already own in some form are left out
   const NECK_OWN = { capy: ["lei", "", ["gingham"]], baba: ["neck", "neckerchief", ["knot"]], daisy: ["neck", "", ["gingham"]], pepper: ["neck", "neckerchief", ["knot"]],
-    mochi: ["bowtie", "bow tie", ["bowtie"]], jingles: ["ruff", "ruff", []], leelee: ["bow", "bow", []], snowball: ["scarf", "scarf", []] };
+    mochi: ["bowtie", "bow tie", ["bowtie"]], jingles: ["ruff", "ruff", []], leelee: ["bow", "bow", ["bow"]], snowball: ["scarf", "scarf", []],
+    luigi: ["bowtie", "bow tie", ["bowtie"]] };
   // where each friend's neck sits, when it isn't where the house kit puts it
   const NECK_T = {};
+  const NO_NECK = ["rosie"];   // a teapot has no neck
   for (const f of FRIENDS) {
+    if (NO_NECK.includes(f.id)) continue;
     const [pid, noun, skip] = NECK_OWN[f.id] || [null, "", []];
     let p = pid && f.pieces.find((x) => x.id === pid);
     if (p) {
@@ -255,7 +285,7 @@
   }
   // Glasses: round ones like the arcade covers draw (Sunny Stacks' Lion, Circuit Trace's Mabel), in brown or gold rims.
   // EYES: where each friend's eyes are, in the hat's coordinates [centre x, y, half the gap between the eyes]
-  const EYES = {};
+  const EYES = { rosie: [100, 163, 24] };
   for (const f of FRIENDS) f.pieces.splice(Math.min(1, f.pieces.length), 0, { id: "face", label: "Glasses", marker: "FACE", crop: `${f.dx + 36} 50 128 100`,
     options: [{ id: "none", label: "No glasses", f: "none" }, { id: "round", label: "Round glasses", face: "round" }, { id: "gold", label: "Gold glasses", face: "gold" }] });
   function glasses(f, kind) {
@@ -263,6 +293,36 @@
     const ring = (w, col) => `<g fill="none" stroke="${col}" stroke-width="${w}"><circle cx="${L}" cy="${y}" r="${r}"/><circle cx="${R}" cy="${y}" r="${r}"/>` +
       `<path d="M${L + r} ${y - 2} Q${x} ${y - 8} ${R - r} ${y - 2}" stroke-linecap="round"/></g>`;
     return kind === "gold" ? ring(6.4, "#7a4e32") + ring(2.6, "#f5c95a") : ring(4, "#7a4e32");
+  }
+  // Outfit (batch 10): none, the overalls (Tumble's own) or the sundress, for everyone but Rosie. Tumble's own overalls
+  // stay his usual. More colours and patterns once Jaime picks from the swatch sheet.
+  const OUTFIT_SHARED = [
+    ["ov-denim", "Overalls, denim", "overalls", { n1: "#6f9fd8", n2: "#5b88c2" }], ["ov-tomato", "Overalls, tomato", "overalls", { n1: "#ee8079", n2: "#d9655e" }],
+    ["ov-mint", "Overalls, mint", "overalls", { n1: "#8fd3bd", n2: "#72bea5" }], ["ov-mustard", "Overalls, mustard", "overalls", { n1: "#ebb54a", n2: "#d29a35" }],
+    ["sd-coral", "Sundress, coral", "sundress", { n1: "#ff9f8a", n2: "#fff4dc" }], ["sd-sky", "Sundress, sky", "sundress", { n1: "#9fcbf0", n2: "#fff4dc" }],
+    ["sd-butter", "Sundress, butter", "sundress", { n1: "#f7d36e", n2: "#fff4dc" }], ["sd-mint", "Sundress, mint", "sundress", { n1: "#9fdcc6", n2: "#fff4dc" }],
+  ];
+  for (const f of FRIENDS) {
+    if (f.id === "rosie") continue;
+    let p = f.pieces.find((x) => x.id === "overalls");
+    if (p) {   // Tumble: his own overalls first, then the sundresses
+      p.marker = "OUTFIT"; for (const o of p.options) { o.f = "own"; o.label += " overalls"; }
+      for (const [id, label, key, nc] of OUTFIT_SHARED) if (key !== "overalls") p.options.push({ id, label, outfit: key, nc });
+      p.options.push({ id: "none", label: "No outfit", f: "none" });
+    } else {
+      p = { id: "outfit", label: "Outfit", marker: "OUTFIT", options: [{ id: "none", label: "No outfit", f: "none" }]
+        .concat(OUTFIT_SHARED.map(([id, label, key, nc]) => ({ id, label, outfit: key, nc }))) };
+      f.pieces.splice(Math.min(3, f.pieces.length), 0, p);
+    }
+    p.label = "Outfit"; p.crop = `${f.dx + 44} 140 112 104`;
+  }
+  // every friend's tabs in one order: their own colour tabs first, then Head, Glasses, Neck, Outfit, In paw
+  const SLOT = { HAT: 1, FACE: 2, NECK: 3, OUTFIT: 4, ITEM: 5 };
+  for (const f of FRIENDS) f.pieces = f.pieces.map((p, i) => [p, i]).sort((a, b) => ((SLOT[a[0].marker] || 0) - (SLOT[b[0].marker] || 0)) || a[1] - b[1]).map(([p]) => p);
+  function sharedOutfit(o) {
+    let g = (window.OUTFITS || {})[o.outfit] || "";
+    for (const [t, col] of Object.entries(o.nc || {})) g = g.split(`@${t}@`).join(col);
+    return g;
   }
   function sharedNeck(f, o) {
     let g = (window.NECKS || {})[o.neck] || "";
@@ -273,6 +333,15 @@
   function sharedHead(f, key) {
     let g = (window.HEADS || {})[key] || "";
     if (key === "flower") { const [x, y, r] = f.ear || [146, 66, 20]; g = `<g transform="translate(${x} ${y}) rotate(${r}) scale(1.2)">${g}</g>`; }
+    // the leaf hat lets the ears through: their shapes are cut out of it, and their outline drawn again over it
+    // (outside the head, where an ear's outline shows)
+    if (f.headAt && f.headAt[key]) g = `<g transform="${f.headAt[key]}">${g}</g>`;
+    const C = (window.CAST || {})[f.id] || {};
+    if (key === "leafhat" && C.ears) {
+      const R = "M-80,-80 H280 V340 H-80 Z ";
+      g = `<defs><clipPath id="lhe"><path d="${R}${C.ears}" clip-rule="evenodd"/></clipPath><clipPath id="lho"><path d="${R}${C.headD}" clip-rule="evenodd"/></clipPath></defs>` +
+        `<g clip-path="url(#lhe)">${g}<g clip-path="url(#lho)"><path d="${C.ears}" fill="none" stroke="#7a4e32" stroke-width="10" stroke-linejoin="round"/></g></g>`;
+    }
     return f.hatT ? `<g transform="${f.hatT}">${g}</g>` : g;
   }
   const BY = Object.fromEntries(FRIENDS.map((f) => [f.id, f]));
@@ -314,6 +383,7 @@
       if (o.f && p.marker) frags[p.marker] = o.f;
       if (o.head && p.marker) direct[p.marker] = sharedHead(f, o.head);
       if (o.neck && p.marker) direct[p.marker] = sharedNeck(f, o);
+      if (o.outfit && p.marker) direct[p.marker] = sharedOutfit(o);
       if (o.face && p.marker) direct[p.marker] = f.hatT ? `<g transform="${f.hatT}">${glasses(f, o.face)}</g>` : glasses(f, o.face);
       if (o.c) for (const [t, col] of Object.entries(o.c)) s = s.split(`@${t}@`).join(col);
       if (o.defs) s = s.replace(/^(\s*<svg[^>]*>)/, `$1<defs>${o.defs}</defs>`);
@@ -332,34 +402,9 @@
   }
   const selOf = (f) => Object.fromEntries(f.pieces.map((p) => [p.id, chosen(f, p).id]));
 
-  // ---------------- sound: one soft tap, made on the fly (house volume standard: compressor, then limiter) ----------------
-  let actx = null;
-  function audio() {
-    if (!actx) {
-      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
-      actx = new AC();
-      const out = actx.createGain(); out.gain.value = 0.174;
-      const comp = actx.createDynamicsCompressor(); comp.threshold.value = -30; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.2;
-      const lim = actx.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.1;
-      out.connect(comp).connect(lim).connect(actx.destination); actx.__out = out;
-    }
-    if (actx.state === "suspended") actx.resume().catch(() => {});
-    return actx;
-  }
-  // a soft wooden "tok" for buttons; a little two-note chime for trying something on
-  function play(kind) {
-    if (!own.sound) return;
-    const c = audio(); if (!c) return;
-    const t = c.currentTime + 0.01;
-    const note = (f, at, dur, vol, type) => {
-      const o = c.createOscillator(), g = c.createGain(); o.type = type || "sine"; o.frequency.value = f;
-      g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-      o.connect(g).connect(c.__out); o.start(at); o.stop(at + dur + 0.05);
-    };
-    if (kind === "wear") { note(784, t, 0.22, 0.5); note(1175, t + 0.07, 0.28, 0.38); }
-    else if (kind === "reset") { note(659, t, 0.2, 0.45); note(523, t + 0.08, 0.26, 0.4); }
-    else note(520, t, 0.09, 0.42, "triangle");
-  }
+  // ---------------- sound: Sound Lab's set for the closet (js/sound.js); nothing plays while sound is off ----------------
+  function play(kind, n) { if (!window.CLOSET_SOUND) return; CLOSET_SOUND.on = own.sound; CLOSET_SOUND.play(kind, n); }
+  const saved = () => { if (window.CLOSET_SOUND) CLOSET_SOUND.saved(); };
   if (window.HOUSE_KIT && HOUSE_KIT.tapSound) HOUSE_KIT.tapSound(() => play("tap"));
 
   // ---------------- the page ----------------
@@ -404,7 +449,12 @@
   }
   function wear(o) {
     if (chosen(friend, piece) === o) return;
-    choose(friend, piece, o); play("wear");
+    const allBefore = friend.pieces.every((p) => chosen(friend, p) !== p.options[0]);
+    choose(friend, piece, o);
+    const allNow = friend.pieces.every((p) => chosen(friend, p) !== p.options[0]);
+    // a new thing (a hat, glasses, a tie, an outfit) pops; a new colour dings; a whole new look gets the flourish
+    if (allNow && !allBefore) { if (window.CLOSET_SOUND) CLOSET_SOUND.cancelSaved(); play("done"); }
+    else { play(o.f || o.head || o.neck || o.face || o.outfit ? "hat" : "wear", piece.options.indexOf(o)); saved(); }
     // a piece that comes with a partner (Jingles' hat and ruff) puts the partner on too
     if (o.pair) for (const [pid, oid] of Object.entries(o.pair)) { const p = friend.pieces.find((x) => x.id === pid); const po = p && p.options.find((x) => x.id === oid); if (po) choose(friend, p, po); }
     drawStage(true); drawTiles(); refreshPickerFace();
@@ -416,7 +466,7 @@
   }
   function pickFriend(f) {
     if (f === friend) return;
-    friend = f; piece = f.pieces[0]; own.friend = f.id; saveOwn();
+    friend = f; piece = f.pieces[0]; own.friend = f.id; saveOwn(); play("friend", FRIENDS.indexOf(f));
     $("friends").querySelectorAll(".fr").forEach((b) => { const on = b.dataset.f === f.id; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
     drawStage(true); drawTabs(); drawTiles();
   }
@@ -442,7 +492,7 @@
       `<button class="paper${id === w ? " on" : ""}" data-w="${id}" aria-label="${name} wallpaper" aria-pressed="${id === w}" title="${name}"></button>`).join("");
     $("papers").querySelectorAll(".paper").forEach((b) => b.onclick = () => {
       if (own.paper === b.dataset.w) return;
-      own.paper = b.dataset.w; saveOwn(); play("tap"); drawPapers();
+      own.paper = b.dataset.w; saveOwn(); play("paper"); drawPapers();
       hint(`${b.title} wallpaper is up.`);
     });
   }
@@ -452,7 +502,7 @@
     drawPicker(); drawStage(false); drawTabs(); drawTiles(); drawSnd(); drawPapers();
     const on = $("friends").querySelector(".fr.on"); if (on) on.scrollIntoView({ block: "nearest", inline: "center" });
     $("reset").onclick = () => {
-      delete wardrobe[friend.id]; saveWardrobe(); play("reset");
+      delete wardrobe[friend.id]; saveWardrobe(); play("reset"); saved();
       drawStage(true); drawTiles(); refreshPickerFace(); hint(`${friend.name} is back in the usual look.`);
     };
     $("snd").onclick = () => { own.sound = !own.sound; saveOwn(); drawSnd(); play("tap"); };
