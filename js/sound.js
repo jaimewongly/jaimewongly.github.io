@@ -198,7 +198,12 @@ window.Sound = (function () {
   // plays a Sound Lab recipe through the master volume; LEVEL matches each one to the loudness of
   // the sound it replaced (loudest 100 ms, ear-weighted, measured through this game's output chain);
   // erase is the exception: Jaime wanted it louder, so it sits with the other games' small taps (about -40)
-  const LEVEL = { erase: 0.4, bad: 0.5559, cage: 0.7244, stitch: 0.3388, win: 0.4677, tap: 0.4 };
+  const LEVEL = { erase: 0.4, bad: 0.5559, cage: 0.7244, stitch: 0.3388, tap: 0.4 };
+  // the win: "Grandfather Clock", Jaime's pick in the Sound Lab (js/winsound.js), played through js/winfx.js
+  // into the master volume; WIN_GAIN matches its peak to the old Cozy Bells win. A new puzzle fades it out.
+  const WIN_GAIN = 0.4;
+  let winH = null;
+  function stopWin() { if (winH) { winH.stop(); winH = null; } }
   function lab(fn, level) { const c = ac(); LAB.play(c, master, fn, level); }
 
   function play(name) {
@@ -242,17 +247,16 @@ window.Sound = (function () {
         }), LEVEL.stitch);
       }
       else if (name === "win") {
-        // soft bells ringing up into a warm chord (Sound Lab pick: Cozy Bells)
-        lab((v) => {
-          [N.C5, N.E5, N.G5].forEach((f, i) => v.bell({ at: i * 0.14, f, vol: 0.07, parts: INST.softBell, len: 0.8, wet: 0.35 }));
-          [N.C6, N.E6, N.G6].forEach((f) => v.bell({ at: 0.5, f, vol: 0.05, parts: INST.softBell, len: 0.8, wet: 0.4 }));
-        }, LEVEL.win);
+        // the cottage clock chimes and strikes the hour (Sound Lab pick: Grandfather Clock)
+        const c = ac(); stopWin();
+        if (window.WinSound) winH = window.WinSound.play(c, master, WIN_GAIN);
       }
     } catch (e) { /* audio not available */ }
   }
 
   return {
     play,
+    stopWin,
     get on() { return on; },
     toggle() { on = !on; localStorage.setItem("bento.sound", on ? "on" : "off"); if (on) play("place"); return on; },
   };

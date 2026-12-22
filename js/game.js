@@ -305,6 +305,7 @@
     seconds = saved ? saved.t : 0;
     undo = [];
     won = false;
+    Sound.stopWin();
     sel = saved && saved.s != null ? saved.s : 40;
     const L = LEVELS.find((x) => x.key === lv);
     $("playTitle").innerHTML = endless ? `${HOUSE_ICONS.svg(L.em)} ${L.name} ${HOUSE_ICONS.svg("endless")} ${(E(lv).n || 0) + 1}` : `${HOUSE_ICONS.svg(L.em)} ${L.name} #${idx + 1}`;
