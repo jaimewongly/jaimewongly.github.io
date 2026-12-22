@@ -93,7 +93,7 @@
   function newRound() {
     sizeTown(true);
     setLayout();
-    stopShow();
+    stopShow(); SND.stopNewBest();
     score = 0; cars = []; spawnIn = 0.6; clock = 0; crash = null; lights = null;
     state = "play";
     hideCard(); $("look-btn").hidden = true; $("pause-btn").hidden = false;
@@ -283,18 +283,18 @@
     else setTimeout(() => showOver(isBest && score > 0, first), reduced() ? 300 : 1100);
   }
 
-  // ---------- a new best: the bump, then every vehicle in town flashes its lights to a happy chord of honks ----------
-  // Lights blink on, off, on, off and stay on; each "on" is a honk chord. The card comes on the last one.
+  // ---------- a new best: the bump, then every vehicle in town flashes its lights while the town's horns play a fanfare ----------
+  // Lights blink on, off, on, off and stay on, to "Horn Orchestra" (SND.newBest). The card comes on the last one.
   const BLINKS = [[0, 190], [330, 520], [660, Infinity]];   // ms after the show starts: lights on .. off
   let show = null;
   function newBestShow(prev) {
     const done = () => { stopShow(); lights = { t0: -1e9 }; showOver(true, false, prev); };
-    if (reduced()) { setTimeout(() => { SND.honkChord(2); done(); }, 300); return; }
+    if (reduced()) { setTimeout(() => { SND.newBest(); done(); }, 300); return; }
     show = { timers: [], skip: null };
     const at = (ms, f) => show.timers.push(setTimeout(f, ms));
     const START = 450;                                       // let the bonk land first
     at(START, () => { lights = { t0: performance.now() }; });
-    BLINKS.forEach(([on], i) => at(START + on, () => SND.honkChord(i)));
+    at(START, () => SND.newBest());
     at(START + BLINKS[2][0] + 380, done);
     // tap or key anywhere: the card at once, and the click that follows can't land on it
     show.skip = () => {
@@ -559,7 +559,7 @@
     $("over-sub").innerHTML = score === 1 ? "vehicle got through safely" : "vehicles got through safely";
     $("over-best").innerHTML = big ? `Bonk! Your old best was ${prev}` : isBest ? `<span class="nb">${first ? "Your first round!" : "New best score!"}</span>` : `Best ${S.bests[S.layout]}`;
     renderModes();
-    if (isBest && !big) SND.win(0.2);   // after the show the honk chord was the fanfare
+    if (isBest && !big) SND.win(0.2);   // after the show Horn Orchestra was the fanfare
     showCard("over-card");
     setHint("Bonk! Nobody is hurt, just a little dizzy.");
   }

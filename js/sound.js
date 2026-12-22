@@ -147,6 +147,10 @@ window.SND = (() => {
   // loudness of each sound, matched to the house loudness target (volume-standard.md)
   const LAB_LEVEL = { vroom: 1.1, horn: 0.9, beep: 1.0, squeak: 1.0, through: 0.8, crash: 1.25, road: 1.12, tap: 1.8, win: 0.708 };
 
+  // the new-best fanfare playing now (a WinFX handle), and its loudness match
+  let fanfare = null;
+  const NEW_BEST_GAIN = 0.75;
+
   // ---------- the engine hum: one soft, low, continuous rumble that follows the traffic ----------
   let hum = null;
   function humNodes() {
@@ -168,6 +172,7 @@ window.SND = (() => {
     get on() { return on; },
     set(v) {
       on = !!v;
+      if (!on && fanfare) { fanfare.stop(); fanfare = null; }
       if (!on && hum) { try { hum.g.gain.setTargetAtTime(0, hum.c.currentTime, 0.05); } catch (e) { /* ignore */ } }
     },
     unlock() { ensure(); },
@@ -223,18 +228,14 @@ window.SND = (() => {
         for (const at of [0, set.gap]) for (const f of set.f) v.tone({ at, f, dur: set.len, vol: set.vol, type: "square", lp: set.lp, attack: 0.008 });
       });
     },
-    // a new best: the whole town honks a happy major chord, in the same square-wave horn voice.
-    // n = 0, 1: a short "honk!"; n = 2: the big held one, a step higher, with a deep bus horn under it
-    honkChord(n) {
-      const last = n >= 2, len = last ? 0.5 : 0.16;
-      const f = last ? [LN.C4, LN.G4, LN.C5, LN.E5, LN.G5] : [LN.G4, LN.B4, LN.D5];
-      lab(LAB_LEVEL.horn, (v) => {
-        for (const fr of f) {
-          v.tone({ f: fr * 0.96, to: fr, glide: 0.03, dur: len, vol: 0.045, type: "square", lp: fr < 300 ? 1000 : 1900, attack: 0.01 });
-          v.tone({ f: fr * 0.96, to: fr, glide: 0.03, dur: len, vol: 0.03, type: "triangle", lp: 2400, attack: 0.01 });
-        }
-      });
+    // a new best: "Horn Orchestra", Jaime's Sound Lab pick (js/winsound.js), every vehicle in town honking
+    // along. It plays into the master volume, so the sound switch and the limiter apply; stopNewBest() fades it.
+    newBest() {
+      const c = ensure(); if (!c || !master || !window.WinSound) return;
+      if (fanfare) fanfare.stop();
+      fanfare = WinSound.play(c, master, NEW_BEST_GAIN);
     },
+    stopNewBest() { if (fanfare) { fanfare.stop(); fanfare = null; } },
     // a vehicle leaves town: the faintest whoosh as it goes by
     through() { lab(LAB_LEVEL.through, (v) => v.noise({ filter: "bandpass", f: 1400, to: 500, dur: 0.22, vol: 0.02, q: 1.2, attack: 0.03 })); },
     // the cartoon crash: a soft crunch, a clang, little bits tinkling down and a dizzy wobble
