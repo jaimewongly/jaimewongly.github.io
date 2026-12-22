@@ -1,3 +1,4 @@
+// eye rings: a cream oval behind every open eye, as Tumble has (Jaime, 2026-12-21)
 /* Chess Pals: ALL the art lives here (pieces, opponents, ornament), as inline SVG strings, so any of it can be
    swapped later without touching the game. House style: flat fills, one warm-brown outline (#7a4e32),
    dot eyes, pink cheeks, no gradients or gloss.
@@ -77,9 +78,9 @@
   const eyes = (o = {}) => {
     const y = o.ey || 113, dx = o.edx || 22;
     if (o.happy) return `<path d="M${100 - dx - 8},${y + 1} Q${100 - dx},${y - 9} ${100 - dx + 8},${y + 1} M${100 + dx - 8},${y + 1} Q${100 + dx},${y - 9} ${100 + dx + 8},${y + 1}" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
-    if (o.sad) return `<ellipse cx="${100 - dx}" cy="${y + 1.13}" rx="4.64" ry="9.06" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y + 1.13}" rx="4.64" ry="9.06" fill="${O}"/>` +
+    if (o.sad) return `<ellipse cx="${100 - dx}" cy="${y + 1.13}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 - dx}" cy="${y + 1.13}" rx="4.64" ry="9.06" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y + 1.13}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 + dx}" cy="${y + 1.13}" rx="4.64" ry="9.06" fill="${O}"/>` +
       `<path d="M${100 - dx - 9},${y - 13} L${100 - dx + 5},${y - 17} M${100 + dx + 9},${y - 13} L${100 + dx - 5},${y - 17}" stroke="${O}" stroke-width="4" stroke-linecap="round"/>`;
-    return `<ellipse cx="${100 - dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/>` +
+    return `<ellipse cx="${100 - dx}" cy="${y - 1}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 - dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/>` +
       `<circle cx="${100 - dx + 1.82}" cy="${y - 5.68}" r="1.71" fill="#fff"/><circle cx="${100 + dx + 1.82}" cy="${y - 5.68}" r="1.71" fill="#fff"/>`;
   };
   const cheeks = (y = 132, dx = 40) => `<ellipse cx="${100 - dx}" cy="${y}" rx="11" ry="6.5" fill="${CH}"/><ellipse cx="${100 + dx}" cy="${y}" rx="11" ry="6.5" fill="${CH}"/>`;
@@ -167,8 +168,8 @@
       headPatch: `<path d="M44,128 C44,114 70,108 100,108 C130,108 156,114 156,128 C156,148 132,160 100,160 C68,160 44,148 44,128 Z" fill="#a6dcae"/>` +
         `<circle cx="70" cy="86" r="3" fill="${DARK}"/><circle cx="130" cy="86" r="3" fill="${DARK}"/><circle cx="100" cy="80" r="3" fill="${DARK}"/>`,
       face: (o) => (o.happy ? `<path d="M56,74 Q64,65 72,74 M128,74 Q136,65 144,74" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`
-        : o.sad ? `<ellipse cx="64" cy="75.13" rx="4.64" ry="9.06" fill="${O}"/><ellipse cx="136" cy="75.13" rx="4.64" ry="9.06" fill="${O}"/><path d="M54,61 L68,57 M146,61 L132,57" stroke="${O}" stroke-width="4" stroke-linecap="round"/>`
-          : `<ellipse cx="64" cy="73" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="136" cy="73" rx="5.33" ry="10.4" fill="${O}"/><circle cx="65.82" cy="68.32" r="1.71" fill="#fff"/><circle cx="137.82" cy="68.32" r="1.71" fill="#fff"/>`) +
+        : o.sad ? `<ellipse cx="64" cy="75.13" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="64" cy="75.13" rx="4.64" ry="9.06" fill="${O}"/><ellipse cx="136" cy="75.13" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="136" cy="75.13" rx="4.64" ry="9.06" fill="${O}"/><path d="M54,61 L68,57 M146,61 L132,57" stroke="${O}" stroke-width="4" stroke-linecap="round"/>`
+          : `<ellipse cx="64" cy="73" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="64" cy="73" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="136" cy="73" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="136" cy="73" rx="5.33" ry="10.4" fill="${O}"/><circle cx="65.82" cy="68.32" r="1.71" fill="#fff"/><circle cx="137.82" cy="68.32" r="1.71" fill="#fff"/>`) +
         cheeks(124, 52) + `<ellipse cx="90" cy="118" rx="3" ry="2.2" fill="${O}"/><ellipse cx="110" cy="118" rx="3" ry="2.2" fill="${O}"/>` +
         (o.open ? `<path d="M74,134 Q100,156 126,134 Z" fill="#e8687f" stroke="${O}" stroke-width="3.2" stroke-linejoin="round"/>`
           : o.sad ? `<path d="M82,144 Q100,132 118,144" fill="none" stroke="${O}" stroke-width="3.6" stroke-linecap="round"/>`
