@@ -125,9 +125,10 @@
       earIn: `<circle cx="40" cy="72" r="11" fill="#c9b3cc"/><circle cx="160" cy="72" r="11" fill="#c9b3cc"/>`,
       belly: "#a29dbf", bellyRx: 22, bellyRy: 22,
       headPatch: `<ellipse cx="100" cy="135" rx="27" ry="20" fill="${SNOUT}"/>`,
-      // red neckerchief round the neck, knotted on his right side with two short ends
+      // red neckerchief round the neck, knotted on his right side; the two short ends stick out sideways, so it reads
+      // as tied at the side rather than a scarf (Jaime, 2026-12-21)
       neck: `<path d="M56,148 Q100,162 144,148 L142,168 Q100,186 58,168 Z" fill="${RED}" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
-        `<path d="M72,174 L50,198 L62,204 Z M72,174 L70,206 L82,202 Z" fill="${RED}" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
+        `<path transform="rotate(90 72 172)" d="M72,174 L50,198 L62,204 Z M72,174 L70,206 L82,202 Z" fill="${RED}" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
         `<ellipse cx="72" cy="172" rx="9" ry="7.5" fill="#d8433b" stroke="${O}" stroke-width="3.6"/>`,
       face: (o) => eyes(o) + cheeks(126, 48) + `<ellipse cx="100" cy="127" rx="8" ry="5.6" fill="${O}"/><ellipse cx="97.5" cy="125.5" rx="2.2" ry="1.4" fill="#fff" opacity=".7"/>` + wMouth(137, o.open),
       // striped conductor's cap with a darker brim, sitting between the ears
