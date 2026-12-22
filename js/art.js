@@ -1,3 +1,4 @@
+// eye rings: a cream oval behind every open eye, as Tumble has (Jaime, 2026-12-21)
 // Teacup Cryptics: Rosie, the Rosebud teapot (today's pink), and her matching teacup.
 // House style: flat fills, #7a4e32 outline, dot eyes, pink cheeks, small w mouth. Drawn by the Cozy Kitchen session, round 3.
 // teapot(key, pose, opt): pose "idle" | "tada" | "think". 200x250 drawing space.
@@ -52,7 +53,7 @@
     else {
       const ox = pose === "think" ? 3 : 0, oy = pose === "think" ? -3 : 0;
       // house eyes: tall ovals at +30% (Jaime's pick, 2026-12-20)
-      s = `<ellipse cx="${100 - dx + ox}" cy="${y + oy - 1}" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="${100 + dx + ox}" cy="${y + oy - 1}" rx="5.33" ry="10.4" fill="${O}"/>` +
+      s = `<ellipse cx="${100 - dx + ox}" cy="${y + oy - 1}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 - dx + ox}" cy="${y + oy - 1}" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="${100 + dx + ox}" cy="${y + oy - 1}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 + dx + ox}" cy="${y + oy - 1}" rx="5.33" ry="10.4" fill="${O}"/>` +
         `<circle cx="${100 - dx + ox + 1.82}" cy="${y + oy - 5.68}" r="1.71" fill="#fff"/><circle cx="${100 + dx + ox + 1.82}" cy="${y + oy - 5.68}" r="1.71" fill="#fff"/>`;
       if (pose === "think") s += `<path d="M${100 + dx - 6},${y - 20} Q${100 + dx + 3},${y - 25} ${100 + dx + 11},${y - 20}" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>`;
     }
