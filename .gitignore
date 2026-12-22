@@ -3,3 +3,4 @@ __pycache__/
 tools/*.txt
 !tools/words.txt
 !tools/extra-words.txt
+tools/mock/crossword-mock.*
