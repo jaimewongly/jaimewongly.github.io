@@ -227,7 +227,7 @@ window.SND = (() => {
     win() { const c = ensure(); if (!c) return; hush(); winH = WinSound.play(c, master, WIN_GAIN); },
     // stops the win sound (a new puzzle starts)
     hush,
-    // the old power-on tune's eighth note: the win show still lights the LEDs and flashes the board by it
+    // the old power-on tune's eighth note (the win show no longer times anything by it)
     BEAT,
     // an LED pops on: a bright two-note 'bip-bip'
     blip(k = 0) { const p = Math.pow(2, (k % 3) * 4 / 12); lab(LEVEL.cheer, (v) => { v.tone({ f: 1568 * p, dur: 0.05, vol: 0.08, type: 'square', lp: 3000, attack: 0.002 }); v.tone({ at: 0.06, f: 2093 * p, dur: 0.07, vol: 0.08, type: 'square', lp: 3000, attack: 0.002 }); }); },

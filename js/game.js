@@ -124,7 +124,7 @@
     board.setPuzzle(p);
     if (Array.isArray(g.paths) && g.paths.length === p.K) board.paths = g.paths.map((P) => (Array.isArray(P) ? P.slice() : []));
     if (g.solved) { for (let c = 0; c < p.K; c++) board.paths[c] = p.sol[c].slice(); }
-    board.cursor = -1; board.held = -1; board.powered = !!g.solved;
+    board.cursor = -1; board.held = -1;
     crew(!!g.solved);
     renderPickers();   // first, so the board knows how much room is left under them
     layout();
@@ -280,7 +280,7 @@
   function tip(happy, bare) {
     let t;
     const drawn = board.paths.some((P) => P.length > 1);
-    if (game.solved) t = mode() === 'levels' ? (S.settings.level < LEVELS.length - 1 ? 'Lovely! The whole board lights up. Next level is ready when you are.' : 'Lovely! You finished every level. Endless never runs out.') : mode() === 'daily' ? 'Lovely! Come back tomorrow for a new Daily board.' : 'Lovely! The whole board lights up. New puzzle etches another.';
+    if (game.solved) t = mode() === 'levels' ? (S.settings.level < LEVELS.length - 1 ? 'Lovely! The power is on. Next level is ready when you are.' : 'Lovely! You finished every level. Endless never runs out.') : mode() === 'daily' ? 'Lovely! Come back tomorrow for a new Daily board.' : 'Lovely! The power is on. New puzzle etches another.';
     else if (!drawn) t = 'Drag from a pad to its matching pad · drag back to rewind · tap a trace to clear it';
     else if (happy === p.K && bare) t = `Every pair is joined! Now reroute a trace through the ${bare === 1 ? 'bare square' : bare + ' bare squares'}.`;
     else if (board.marks && board.marks.size) t = 'The glowing squares are boxed in: no trace can reach them that way. Try another route.';
@@ -582,20 +582,19 @@
     }
     board.marks = null;
     persist(); refresh(); renderPickers();
-    // the power switch flips on and the little power-on tune starts (sound.js, one eighth note = SND.BEAT s).
-    // The glow runs along every trace in turn during the first two bars, the LEDs pop on with the third
-    // bar (D1 on its downbeat, D2 two notes later), and the board flashes on the final chord.
-    const order = [...Array(p.K).keys()].sort((a, b) => p.ball[a] - p.ball[b]);
+    // the power switch flips on and "Full Power" starts (js/winsound.js): it charges up, and on its boom
+    // (about 0.95 s in) the LEDs above the board pop on. The board itself stays as solved: no glow runs
+    // along the traces and nothing flashes over it. The card comes once the boom has landed.
     const card = () => showWin(ms, isBest, prevBest);
-    const B = SND.BEAT * 1000, LEDS = 16 * B, CHORD = 20 * B;
+    const BOOM = 950, CARD = 1700;
     crew(false, true);
     sound(() => SND.win());
-    if (TraceBoard.reduced) { board.powered = true; board.draw(); crew(true); later(300, card); return; }
-    // a tap or key press anywhere skips the show: the board jumps to its powered state and the card shows
+    if (TraceBoard.reduced) { crew(true); later(300, card); return; }
+    // a tap or key press anywhere skips the show: the LEDs come on and the card shows
     skipWin = (e) => {
       e.stopPropagation();
       winTimers.forEach(clearTimeout); winTimers = []; noSkip();
-      board.power = null; board.fx = []; board.flashT = 0; board.powered = true; board.draw(); crew(true);
+      crew(true);
       // the click that follows the skip tap mustn't land on the card or its backdrop
       const eat = (c) => { c.stopPropagation(); c.preventDefault(); };
       window.addEventListener('click', eat, { capture: true, once: true });
@@ -604,15 +603,8 @@
     };
     window.addEventListener('pointerdown', skipWin, true);
     window.addEventListener('keydown', skipWin, true);
-    const step = Math.min(200, (LEDS - 250 - 650) / Math.max(1, order.length - 1));
-    later(250, () => {
-      board.power = { t0: performance.now(), order, step };
-      board.animate();
-      order.forEach((c, k) => later(k * step + 650, () => board.sparks(p.kit[c], 2, true)));
-    });
-    later(LEDS, () => { board.power = null; board.powered = true; board.draw(); crew(true); });
-    later(CHORD, () => { board.flashT = performance.now(); board.animate(); });
-    later(CHORD + 900, card);   // the card follows the flash on the final chord
+    later(BOOM, () => crew(true));
+    later(CARD, card);   // the card follows the boom
   }
   // the parts along the top of the board: unlit until the power comes on (switchOnly: just the switch flips first)
   let crewOn = false, crewSw = false;
@@ -635,7 +627,7 @@
     $('win').hidden = false;
     $('winNext').focus();
   }
-  function closeWin() { winTimers.forEach(clearTimeout); winTimers = []; noSkip(); $('win').hidden = true; if (board && board.power) { board.power = null; board.powered = !!(game && game.solved); board.draw(); if (game && game.solved) crew(true); } }
+  function closeWin() { winTimers.forEach(clearTimeout); winTimers = []; noSkip(); $('win').hidden = true; if (game && game.solved && !crewOn) crew(true); }
   $('winAdmire').addEventListener('click', closeWin);
   $('winNext').addEventListener('click', () => {
     closeWin();
