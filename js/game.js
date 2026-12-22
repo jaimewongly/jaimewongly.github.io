@@ -602,24 +602,37 @@
       if (beams) {   // two spotlights from the top corners sweeping back and forth across the board
         const t = (now - beams.t0) / 1000, k = Math.min(1, t * 3) * beams.a;
         beams.a += (beams.to - beams.a) * Math.min(1, dt * 4);
-        for (const side of [0, 1]) {
+        // two from each top corner: warm white, then (once the band strikes up) pink and blue as well
+        const BEAMS = [[0, 0, "255,246,205"], [1, 2.4, "255,246,205"], [0, 4.1, "255,190,170"], [1, 1.2, "170,215,255"]];
+        BEAMS.slice(0, beams.n).forEach(([side, ph, rgb], j) => {
           const ox = side ? W + 30 : -30, oy = -40;
-          const sw = Math.sin(t * 2.1 + side * 2.4) * 0.5 + 0.5;
-          const tx = beams.x0 + sw * (beams.x1 - beams.x0), ty = beams.y;
-          const ang = Math.atan2(ty - oy, tx - ox), len = Math.hypot(tx - ox, ty - oy), half = 0.12;
-          cx.fillStyle = `rgba(255,244,200,${(0.32 * k).toFixed(3)})`;
-          cx.beginPath(); cx.moveTo(ox, oy);
-          cx.lineTo(ox + len * Math.cos(ang - half), oy + len * Math.sin(ang - half));
-          cx.lineTo(ox + len * Math.cos(ang + half), oy + len * Math.sin(ang + half)); cx.closePath(); cx.fill();
-          cx.beginPath(); cx.ellipse(tx, ty, len * Math.tan(half), len * Math.tan(half) * 0.55, 0, 0, 2 * Math.PI); cx.fill();
-        }
+          const sw = Math.sin(t * (2.1 + j * 0.35) + ph) * 0.5 + 0.5;
+          const tx = beams.x0 + sw * (beams.x1 - beams.x0), ty = beams.y + (j > 1 ? beams.h * 0.25 : 0);
+          const ang = Math.atan2(ty - oy, tx - ox), len = Math.hypot(tx - ox, ty - oy);
+          for (const [half, al] of [[0.16, 0.3], [0.07, 0.35]]) {   // a wide soft beam and a bright core (flat, no blur)
+            cx.fillStyle = `rgba(${rgb},${(al * k).toFixed(3)})`;
+            cx.beginPath(); cx.moveTo(ox, oy);
+            cx.lineTo(ox + len * Math.cos(ang - half), oy + len * Math.sin(ang - half));
+            cx.lineTo(ox + len * Math.cos(ang + half), oy + len * Math.sin(ang + half)); cx.closePath(); cx.fill();
+            cx.beginPath(); cx.ellipse(tx, ty, len * Math.tan(half), len * Math.tan(half) * 0.55, 0, 0, 2 * Math.PI); cx.fill();
+          }
+        });
       }
       parts = parts.filter((p) => (p.life -= dt) > 0);
       for (const p of parts) {
         p.vx *= 1 - p.drag * dt; p.vy = p.vy * (1 - p.drag * dt) + p.g * dt;
         p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; p.ph += dt * p.vf;
         cx.globalAlpha = Math.min(1, p.life / 0.4);
-        if (p.kind === "ring") {
+        if (p.kind === "glow") {   // a flat disc of light that swells and fades
+          const f = 1 - p.life / p.max, r = p.r0 + f * p.r1;
+          cx.globalAlpha = 0.5 * (1 - f); cx.fillStyle = p.col; cx.beginPath(); cx.arc(p.x, p.y, r, 0, 2 * Math.PI); cx.fill();
+          cx.globalAlpha = 0.6 * (1 - f); cx.beginPath(); cx.arc(p.x, p.y, r * 0.5, 0, 2 * Math.PI); cx.fill();
+        } else if (p.kind === "spark") {   // a twinkling four-point sparkle
+          const r = p.r * (0.6 + 0.4 * Math.abs(Math.sin(p.ph)));
+          cx.fillStyle = p.col; cx.beginPath();
+          cx.moveTo(p.x, p.y - r); cx.quadraticCurveTo(p.x, p.y, p.x + r, p.y); cx.quadraticCurveTo(p.x, p.y, p.x, p.y + r);
+          cx.quadraticCurveTo(p.x, p.y, p.x - r, p.y); cx.quadraticCurveTo(p.x, p.y, p.x, p.y - r); cx.fill();
+        } else if (p.kind === "ring") {
           const r = p.r0 + (1 - p.life / p.max) * p.r1;
           cx.strokeStyle = p.col; cx.lineWidth = 3; cx.beginPath(); cx.arc(p.x, p.y, r, 0, 2 * Math.PI); cx.stroke();
         } else if (p.kind === "star") {
@@ -642,8 +655,9 @@
     const P = (o) => parts.push(Object.assign({ vx: 0, vy: 0, g: 0, drag: 0, rot: 0, vr: 0, ph: 0, vf: 0 }, o, { max: o.life }));
     return {
       // a cannon at a bottom corner of the board: confetti and streamers up and across
-      cannon(x, y, dir, n = 60) {
-        P({ kind: "ring", x, y, r0: 6, r1: 40, col: "#fffaf3", life: 0.35 });
+      cannon(x, y, dir, n = 110) {
+        P({ kind: "glow", x, y, r0: 8, r1: 70, col: "#fff3b0", life: 0.5 });
+        P({ kind: "ring", x, y, r0: 6, r1: 55, col: "#fffaf3", life: 0.35 });
         for (let i = 0; i < n; i++) {
           const a = -Math.PI / 2 + dir * (0.25 + Math.random() * 0.55), v = 520 + Math.random() * 520;
           const streamer = Math.random() < 0.22;
@@ -654,16 +668,34 @@
         run();
       },
       // a firework of little stars
-      burst(x, y, n = 18, col) {
-        P({ kind: "ring", x, y, r0: 4, r1: 70, col: col || "#ffd45e", life: 0.4 });
+      burst(x, y, n = 26, col) {
+        P({ kind: "glow", x, y, r0: 10, r1: 120, col: "#fff3b0", life: 0.7 });
+        P({ kind: "ring", x, y, r0: 4, r1: 110, col: col || "#ffd45e", life: 0.45 });
+        for (let i = 0; i < 10; i++) {
+          const a = Math.random() * 2 * Math.PI, v = 60 + Math.random() * 160;
+          P({ kind: "spark", x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 120, drag: 2, r: 7 + Math.random() * 6, vf: 14, col: "#fffbe6", life: 0.9 + Math.random() * 0.6 });
+        }
         for (let i = 0; i < n; i++) {
-          const a = (i / n) * 2 * Math.PI + Math.random() * 0.2, v = 170 + Math.random() * 120;
+          const a = (i / n) * 2 * Math.PI + Math.random() * 0.2, v = 220 + Math.random() * 170;
           P({ kind: "star", x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 260, drag: 1.8, r: 5 + Math.random() * 4,
             rot: Math.random() * 6, vr: (Math.random() - 0.5) * 6, col: col && Math.random() < 0.6 ? col : pick(COLS), life: 1.3 + Math.random() * 0.5 });
         }
         run();
       },
-      spots(box) { beams = { t0: performance.now(), x0: box.left + box.width * 0.15, x1: box.right - box.width * 0.15, y: box.top + box.height * 0.45, a: 0, to: 1 }; run(); },
+      spots(box) { beams = { t0: performance.now(), x0: box.left + box.width * 0.1, x1: box.right - box.width * 0.1, y: box.top + box.height * 0.42, h: box.height, a: 0, to: 1, n: 2 }; run(); },
+      moreSpots() { if (beams) beams.n = 4; },
+      // confetti raining down over the whole screen
+      rain(n = 160) {
+        for (let i = 0; i < n; i++) {
+          const streamer = Math.random() < 0.2;
+          P({ kind: streamer ? "streamer" : "bit", x: Math.random() * W, y: -20 - Math.random() * H * 0.5, vx: (Math.random() - 0.5) * 60, vy: 60 + Math.random() * 120,
+            g: 90, drag: 0.6, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 6, vf: 5 + Math.random() * 8, w: 7 + Math.random() * 5, h: 4 + Math.random() * 3,
+            col: pick(COLS), life: 3.2 + Math.random() * 1.2 });
+        }
+        run();
+      },
+      // a sparkle twinkling in place (the bulbs' extra shine)
+      twinkle(x, y) { P({ kind: "spark", x, y, r: 9 + Math.random() * 5, vf: 16, col: "#fffbe6", life: 0.45 }); run(); },
       spotsOff() { if (beams) beams.to = 0; setTimeout(() => { beams = null; }, 600); },
       dim(v) { dimTo = v; run(); },
       stop() { parts = []; beams = null; dim = dimTo = 0; },
@@ -702,13 +734,14 @@
       FX.dim(0); b.flash();
       const r = box();
       FX.cannon(r.left + 6, r.bottom - 6, 1); FX.cannon(r.right - 6, r.bottom - 6, -1);
-      FX.burst(r.left + r.width / 2, r.top + r.height * 0.12, 20, "#ffd45e");
+      FX.burst(r.left + r.width / 2, r.top + r.height * 0.12, 28, "#ffd45e");
+      FX.burst(r.left + r.width * 0.2, r.top + r.height * 0.3, 18, "#ff9f8a"); FX.burst(r.left + r.width * 0.8, r.top + r.height * 0.3, 18, "#8fc6f0");
       all.forEach((g) => b.lightBulb(g, true, true));
     });
     // 3. the gallop: every band goes a full lap (alternate ways) to the brass-band waltz
     const T0 = ROLL + 450, BEAT = SND.BEAT * 1000, SPIN = 12 * BEAT;
     later(T0, () => {
-      SND.waltz(0, SND.BEAT);
+      SND.waltz(0, SND.BEAT); FX.moreSpots();
       const t0 = performance.now(), dirs = Array.from({ length: b.R }, (_, r) => (r % 2 ? -1 : 1));
       const frame = (now) => {
         const t = Math.min(1, (now - t0) / SPIN), e = t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t);
@@ -721,15 +754,20 @@
     for (let k = 0; k < 12; k++) later(T0 + k * BEAT, () => {
       all.forEach((g) => b.lightBulb(g, Math.random() < 0.65, false, BULB_COLS[Math.floor(Math.random() * BULB_COLS.length)]));
       if (k % 3 === 0) { board.classList.remove("thump"); void board.offsetWidth; board.classList.add("thump"); }
+      // a few bulbs throw off a sparkle each beat
+      for (let j = 0; j < 4; j++) { const g = all[Math.floor(Math.random() * all.length)], q = g.getBoundingClientRect(); FX.twinkle(q.left + q.width / 2, q.top + q.height / 2); }
     });
-    later(T0 + 6 * BEAT, () => { const r = box(); FX.cannon(r.left + 6, r.bottom - 6, 1, 35); FX.cannon(r.right - 6, r.bottom - 6, -1, 35); });
+    // a volley every bar
+    for (const k of [3, 6, 9]) later(T0 + k * BEAT, () => { const r = box(); FX.cannon(r.left + 6, r.bottom - 6, 1, 60); FX.cannon(r.right - 6, r.bottom - 6, -1, 60); });
     // 4. the final chord: all gold, a flash, star fireworks over the big top, the horses hop
     later(T0 + SPIN, () => {
       all.forEach((g) => b.lightBulb(g, true, true));
       b.flash(); FX.spotsOff();
       const r = box();
-      [[0.5, 0.05, "#ffd45e"], [0.2, 0.2, "#ff9f8a"], [0.8, 0.2, "#8fc6f0"], [0.35, -0.08, "#8fdc9a"], [0.65, -0.08, "#ffd45e"]]
-        .forEach(([fx, fy, c], i) => later(i * 170, () => FX.burst(r.left + r.width * fx, r.top + r.height * fy, 16, c)));
+      FX.rain(180); FX.cannon(r.left + 6, r.bottom - 6, 1, 90); FX.cannon(r.right - 6, r.bottom - 6, -1, 90);
+      [[0.5, 0.05, "#ffd45e"], [0.2, 0.2, "#ff9f8a"], [0.8, 0.2, "#8fc6f0"], [0.35, -0.08, "#8fdc9a"], [0.65, -0.08, "#ffd45e"],
+        [0.1, -0.15, "#8fdc9a"], [0.9, -0.15, "#ff9f8a"], [0.5, -0.25, "#8fc6f0"], [0.3, 0.3, "#ffd45e"], [0.7, 0.3, "#8fdc9a"]]
+        .forEach(([fx, fy, c], i) => later(i * 140, () => FX.burst(r.left + r.width * fx, r.top + r.height * fy, 26, c)));
       b.horseAt.forEach((h, id) => { h.g.style.setProperty("--d", `${(id % b.C) * 0.07 + Math.floor(id / b.C) * 0.05}s`); h.g.classList.add("cheer"); });
     });
     later(T0 + SPIN + 1700, () => { b.horseAt.forEach((h) => h.g.classList.remove("cheer")); board.classList.remove("showing", "thump"); });
