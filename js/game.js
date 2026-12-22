@@ -392,7 +392,8 @@
     sweep(() => showRibbon(t, isBest, !prev));
   }
 
-  // The show: the night-to-dawn sweep runs over the board, then the "Solved!" ribbon comes.
+  // The show: the night-to-dawn sweep runs over the board while a big sun and a big moon float in and
+  // meet above it (meet() below), then the "Solved!" ribbon comes.
   // A tap or key press during the show skips to the end (the ribbon at once).
   let showT = [], skipOn = null;
   const later = (fn, ms) => showT.push(setTimeout(fn, ms));
@@ -412,6 +413,7 @@
     if (reduced()) {
       SND.win(0.1);
       cells.forEach((c, i) => c.classList.add("dawn"));
+      meetStill(true);
       later(finish, 250);
       return;
     }
@@ -435,12 +437,14 @@
       later(() => dawn(c, i), at + NIGHT);
     });
     $("mascot").classList.add("cheer");
-    later(finish, last + NIGHT + 350);
+    meet();
+    later(finish, Math.max(last + NIGHT + 350, MEET_MS));
     // tap-to-skip: armed after the winning tap or key has finished its own trip
     later(() => {
       skipOn = e => {
         endShow();
         cells.forEach((c, i) => { if (!c.classList.contains("dawn")) dawn(c, i); });
+        meetStill(false);
         // swallow the click that follows the tap, so it can't land on the ribbon
         if (e.type === "pointerdown") {
           const eat = ev => { ev.stopPropagation(); ev.preventDefault(); };
@@ -454,6 +458,76 @@
     }, 0);
   }
 
+  // ---------- the sun and the moon meet (Jaime's idea) ----------
+  // Above the board, a big sun floats in from the left and a big moon from the right; they meet with a
+  // soft little nuzzle and a few flat hearts float up between them. About 2.5 s, then they rest there
+  // (still) until the next game. Reduced motion: they sit side by side, still, with a few still hearts.
+  const MEET_MS = 2550;
+  const HEART_COLS = ["#ef7f62", "#ffd45e", "#ef7f62", "#ffa94d", "#ffd45e", "#ef7f62"];
+  const heartSvg = col => `<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20.2C6.2 15.8 2 12.4 2 7.6 2 4.6 4.3 2.4 7.1 2.4c2 0 3.7 1.1 4.9 2.9 1.2-1.8 2.9-2.9 4.9-2.9 2.8 0 5.1 2.2 5.1 5.2 0 4.8-4.2 8.2-10 12.6Z" fill="${col}" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+  let meetEl = null;
+  function meetClear() { if (meetEl) { meetEl.remove(); meetEl = null; } }
+  // where they meet: over the board's middle, in the space between the title and the board
+  function meetGeo() {
+    const br = $("board").getBoundingClientRect(), hr = document.querySelector("h1").getBoundingClientRect();
+    const size = Math.round(Math.max(110, Math.min(140, innerWidth * 0.34)));
+    const top = hr.bottom + 4, bottom = br.top - 4;
+    let cy = (top + bottom) / 2;
+    cy = Math.max(size / 2 + 4, Math.min(innerHeight - size / 2 - 4, cy));
+    const cx = br.left + br.width / 2, apart = size * 0.41;
+    return { size, cx, cy, sunX: cx - apart, moonX: cx + apart };
+  }
+  function meetLayer() {
+    meetClear();
+    const g = meetGeo();
+    meetEl = document.createElement("div");
+    meetEl.className = "meet";
+    meetEl.setAttribute("aria-hidden", "true");
+    meetEl.style.setProperty("--sz", g.size + "px");
+    meetEl.innerHTML = `<div class="m-sun">${ART.sun("happy")}</div><div class="m-moon">${ART.moon("happy")}</div>`;
+    const [sun, moon] = meetEl.children;
+    sun.style.left = g.sunX + "px"; sun.style.top = g.cy + "px";
+    moon.style.left = g.moonX + "px"; moon.style.top = g.cy + "px";
+    document.body.appendChild(meetEl);
+    return { g, sun, moon };
+  }
+  function heart(g, k, x, y, h) {
+    const el = document.createElement("div");
+    el.className = "m-heart";
+    el.style.left = x + "px"; el.style.top = y + "px"; el.style.setProperty("--h", h + "px");
+    el.innerHTML = heartSvg(HEART_COLS[k % HEART_COLS.length]);
+    meetEl.appendChild(el);
+    return el;
+  }
+  // the resting pose: side by side, still; with a few still hearts (reduced motion) or none (a skip)
+  function meetStill(hearts) {
+    const { g } = meetLayer();
+    if (hearts) [[-0.2, -0.6, 0.2], [0.02, -0.78, 0.25], [0.22, -0.58, 0.19]].forEach(([dx, dy, h], k) => heart(g, k, g.cx + dx * g.size, g.cy + dy * g.size, Math.round(h * g.size)));
+  }
+  function meet() {
+    const { g, sun, moon } = meetLayer();
+    const IN = 1200, NUZ = 420, ease = "cubic-bezier(.4,0,.25,1)";
+    // float in from the edges, with a soft little rise
+    sun.animate([{ transform: `translate(${-(g.sunX + g.size)}px, 18px)` }, { transform: "translate(0, 0)" }], { duration: IN, easing: ease, fill: "backwards" });
+    moon.animate([{ transform: `translate(${innerWidth - g.moonX + g.size}px, 18px)` }, { transform: "translate(0, 0)" }], { duration: IN, easing: ease, fill: "backwards" });
+    // the nuzzle: each leans in a little, then settles
+    const lean = g.size * 0.05;
+    sun.animate([{ transform: "none" }, { transform: `translateX(${lean}px) rotate(7deg)`, offset: 0.45 }, { transform: "none" }], { duration: NUZ, delay: IN, easing: "ease-in-out" });
+    moon.animate([{ transform: "none" }, { transform: `translateX(${-lean}px) rotate(-7deg)`, offset: 0.45 }, { transform: "none" }], { duration: NUZ, delay: IN, easing: "ease-in-out" });
+    // the hearts: six pop up between them, rise and fade
+    const SPOTS = [[-0.14, 0.22, -48], [0.12, 0.26, -62], [-0.01, 0.2, -56], [0.22, 0.19, -42], [-0.24, 0.21, -58], [0.05, 0.23, -46]];
+    SPOTS.forEach(([dx, h, rise], k) => {
+      const el = heart(g, k, g.cx + dx * g.size, g.cy - g.size * 0.25, Math.round(h * g.size));
+      const drift = dx * 40;
+      el.animate([
+        { transform: "translate(0, 0) scale(0)", opacity: 1 },
+        { transform: `translate(${drift * 0.2}px, ${rise * 0.15}px) scale(1.12)`, opacity: 1, offset: 0.18 },
+        { transform: `translate(${drift * 0.5}px, ${rise * 0.5}px) scale(1)`, opacity: 1, offset: 0.55 },
+        { transform: `translate(${drift}px, ${rise}px) scale(.9)`, opacity: 0 },
+      ], { duration: 900, delay: IN + 120 + k * 50, easing: "ease-out", fill: "both" });
+    });
+  }
+
   function showRibbon(t, isBest, first) {
     $("r-art").innerHTML = ART.sun("happy") + ART.moon("happy");
     $("r-sub").innerHTML = `${n}×${n} · ${DIFF_NAME[diff]}${endless() ? " · Endless " + S.endless[key(n, diff)] : ""} · ${fmt(t)}` +
@@ -465,7 +539,7 @@
     renderMascot(true);
     setTimeout(() => $("next-btn").focus({ preventScroll: true }), 300);
   }
-  function hideRibbon() { endShow(); $("toast").classList.remove("show"); $("ribbon").classList.remove("show"); $("mascot").classList.remove("cheer"); renderMascot(false); }
+  function hideRibbon() { endShow(); meetClear(); $("toast").classList.remove("show"); $("ribbon").classList.remove("show"); $("mascot").classList.remove("cheer"); renderMascot(false); }
 
   function renderMascot(happy) {
     $("mascot").innerHTML = ART.sun(happy ? "happy" : "idle") + ART.moon(happy ? "happy" : "idle");
