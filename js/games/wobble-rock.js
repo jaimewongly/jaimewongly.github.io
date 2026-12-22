@@ -2,7 +2,7 @@
  * "hup" on the first hop, then a falling "hoh" as it lands the second, each head at its own pitch.
  * note(), noise(), voiced() and VOICES are copied as they are from the game (balance repo, js/sound.js,
  * commit 531bddf); only the way out changes (v.out instead of the game's master).
- * Grunt is the one in the game now. No "Now" flag: levelAs puts every style at the House win level,
+ * Happy Hoo (round 3) is in the game now (balance 05b222f), flagged "now". levelAs puts the styles at the House win level,
  * so tools/level-match makes all four styles equally loud.
  */
 (function () {
@@ -241,7 +241,7 @@
   ];
 
   const STYLES = [
-    ["grunt", "Grunt (in the game now)", "A breathy 'h' then a low buzzy 'hup!' and 'hoh'"],
+    ["grunt", "Grunt (round 1)", "A breathy 'h' then a low buzzy 'hup!' and 'hoh'"],
     ["boop", "Boop", "Round and soft: a gentle 'boop', then a sliding 'ooh'"],
     ["hum", "Hum", "Closed-mouth 'mm-hm', warm and quiet"],
     ["oof", "Oof", "A low thump of a voice: 'oof!' and a deep 'hoh'"],
@@ -257,24 +257,24 @@
     levelAs: { "giant-chorus": ["win", 0], "giant-one-head": ["win", -2], "deep-chorus": ["win", 0], "deep-one-head": ["win", -2], chorus: ["win", 0], "one-head": ["win", -2] },
     accent: "#7f8fa6",
     accent2: "#9fd3c7",
-    blurb: "The stone heads cheer when you win a level: each one hops twice, saying a rising 'hup' and then a falling 'hoh', each at its own pitch. Gentle Giant (round 2) is going into the game. Round 3 tries to make it sound more human: richer, with no machine buzz.",
+    blurb: "The stone heads cheer when you win a level: each one hops twice, saying a rising 'hup' and then a falling 'hoh', each at its own pitch. Jaime picked Happy Hoo (round 3), and it's in the game now.",
     events: [
       {
         id: "giant-chorus", name: "Round 3: Gentle Giant, more human, all three heads", emoji: "🎉",
-        note: "Gentle Giant (round 2, going into the game) is first, to compare. The rest have a real vocal-fold throat instead of a buzzing one, a voice that wanders naturally, and a scoop into each word.",
-        candidates: [{ id: "gentle-giant", levelKey: "wobble-rock/deep-chorus/gentle-giant", name: "Gentle Giant (round 2)", desc: "Your pick, for comparison", play: (v) => deepChorus(v, "gentle-giant") }]
-          .concat(GIANT_STYLES.map(([id, name, desc]) => ({ id, name, desc, play: (v) => giantChorus(v, id) }))),
+        note: "Happy Hoo is the one in the game now. Gentle Giant (round 2) is first, to compare. The rest have a real vocal-fold throat instead of a buzzing one, a voice that wanders naturally, and a scoop into each word.",
+        candidates: [{ id: "gentle-giant", levelKey: "wobble-rock/deep-chorus/gentle-giant", name: "Gentle Giant (round 2)", desc: "Round 2's pick, for comparison", play: (v) => deepChorus(v, "gentle-giant") }]
+          .concat(GIANT_STYLES.map(([id, name, desc]) => ({ id, name, desc, now: id === "hoo-giant", play: (v) => giantChorus(v, id) }))),
       },
       {
         id: "giant-one-head", name: "Round 3: one head", emoji: "🗣️",
         note: "One head on its own, so you can hear the voice clearly. Gentle Giant (round 2) first.",
-        candidates: [{ id: "gentle-giant", levelKey: "wobble-rock/deep-one-head/gentle-giant", name: "Gentle Giant (round 2)", desc: "Your pick, for comparison", play: (v) => deepHead(v, "gentle-giant", 1, 0) }]
-          .concat(GIANT_STYLES.map(([id, name, desc]) => ({ id, name, desc, play: (v) => giantHead(v, id, 1, 0) }))),
+        candidates: [{ id: "gentle-giant", levelKey: "wobble-rock/deep-one-head/gentle-giant", name: "Gentle Giant (round 2)", desc: "Round 2's pick, for comparison", play: (v) => deepHead(v, "gentle-giant", 1, 0) }]
+          .concat(GIANT_STYLES.map(([id, name, desc]) => ({ id, name, desc, now: id === "hoo-giant", play: (v) => giantHead(v, id, 1, 0) }))),
       },
       {
         id: "deep-chorus", name: "Round 2: deep voices, all three heads", emoji: "🎉",
-        note: "Real-sounding deep voices instead of buzzy noises: a throat, a mouth that moves through the vowel, and a bit of breath. Three heads, as a level win plays in the game. Grunt (round 1, in the game now) is first, to compare.",
-        candidates: [{ id: "grunt", levelKey: "wobble-rock/chorus/grunt", name: "Grunt (in the game now)", desc: "Round 1's buzzy grunt, for comparison", play: (v) => chorus(v, "grunt") }]
+        note: "Real-sounding deep voices instead of buzzy noises: a throat, a mouth that moves through the vowel, and a bit of breath. Three heads, as a level win plays in the game. Grunt (round 1) is first, to compare.",
+        candidates: [{ id: "grunt", levelKey: "wobble-rock/chorus/grunt", name: "Grunt (round 1)", desc: "Round 1's buzzy grunt, for comparison", play: (v) => chorus(v, "grunt") }]
           .concat(DEEP_STYLES.map(([id, name, desc]) => ({ id, name, desc, play: (v) => deepChorus(v, id) }))),
       },
       {
