@@ -2,8 +2,8 @@
 // The look is a bookshop nook: teal and mustard, paper-cream squares, a real-looking shelf of books
 // with a steaming coffee and a plate of Cookie Box cookies.
 // house style: flat fills, one outline colour #7a4e32, dot eyes, flat pink cheeks, no gradients.
-// ART.host(pose): Leelee the panda (js/leelee.js), at her Dim Sums size. idle: holds a book; think: a pencil
-//   to her chin; tada: waves, book in her other paw. Never dim sum.
+// ART.host(pose): Leelee the panda (js/leelee.js), at her Dim Sums size. idle and think: holds her pencil; tada: waves,
+//   pencil in her other paw. Never dim sum.
 // ART.badge(): Leelee's head and shoulders, for the small round spot in the floating hint bubble
 // ART.tile(letter, size): a small letter tile, used in the win burst
 // ART.ornament(): the title plate's one small ornament, an open book
@@ -18,7 +18,7 @@
   // ---------- Leelee ----------
   // the view box Dim Sums uses for her (how-to and win art), so she keeps her true cast size
   const VB = "0 20 210 230";
-  const HOLD = { idle: "book", think: "pencil", tada: "book" };
+  const HOLD = { idle: "pencil", think: "pencil", tada: "pencil" };  // the pencil in every pose, no book (Jaime)
   function host(pose) {
     pose = HOLD[pose] ? pose : "idle";
     return window.LEELEE.svg("a", pose === "tada" ? "tada" : "idle",
@@ -94,7 +94,7 @@
     const takeSpot = () => {
       const [sx, sw, kind] = spots.shift();
       if (kind === "treats") extra.push(treats(sx + 6));
-      else extra.push(`<svg x="${sx + 6}" y="${BASE - 92}" width="88" height="96" viewBox="0 20 210 230" overflow="visible">${window.LEELEE.svg("a", "idle", { vb: "0 20 210 230", hold: "book" }).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`);
+      else extra.push(`<svg x="${sx + 6}" y="${BASE - 92}" width="88" height="96" viewBox="0 20 210 230" overflow="visible">${window.LEELEE.svg("a", "idle", { vb: "0 20 210 230", hold: "pencil" }).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`);
       x = sx + sw; last = "gap";
     };
     while (x < width + 10) {
