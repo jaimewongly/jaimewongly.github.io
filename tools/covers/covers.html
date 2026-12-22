@@ -25,7 +25,7 @@ img.board{position:absolute;display:block;border:3px solid #7a4e32;border-radius
 <div id="scene"></div>
 <script>
 const Q = new URLSearchParams(location.search), C = Q.get("c"), FRIENDS = Q.get("friends") !== "0";
-const FR = "file:///C:/Users/justi/code/arcade/img/friends/";
+const FR = "file:///C:/Users/justi/code/arcade/tools/covers/friends/";   // the covers' own poster copies: the arcade's img/friends are the bare visiting looks since 2026-12-23
 const O = "#7a4e32", S = `stroke="${O}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
 const scene = document.getElementById("scene");
 if (Q.get("sx")) scene.style.setProperty("--sx", Q.get("sx") + "px");

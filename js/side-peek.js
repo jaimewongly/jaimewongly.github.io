@@ -8,7 +8,7 @@
    Reduced motion: no side peekers. */
 (() => {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  // the peekers in their party hats (Jaime, 2026-12-21): file in img/friends, and its width:height
+  // the peekers (Jaime, 2026-12-21; just themselves, no party hats, since 2026-12-23): file in img/friends, and its width:height
   const ROSTER = [
     ["party-luigi", 147 / 220], ["party-capy", 132 / 220], ["party-skunky", 175 / 220],
     ["party-baba", 139 / 220], ["party-jingles", 140 / 220], ["party-tumble", 147 / 220],
