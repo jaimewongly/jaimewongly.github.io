@@ -24,7 +24,10 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode: play on without saving */ } };
   SND.set(S.sound);
   ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => SND.unlock(), { once: true, capture: true }));
-  const levelId = (set, i) => set === "base" ? "b" + i : "t-" + LV.twists[i].id;
+  const levelId = (set, i) => LV.base[i].id;   // (one sequence now: twists are levels too)
+  // saved place: by level id from now on (older saves kept an index into the old lists)
+  if (S.done["t-order"]) S.done.b10 = true;   // the old "One at a time" twist was Twin palms, one block at a time
+  if (S.cur && !S.cur.id) S.cur = S.cur.set === "base" ? { id: "b" + S.cur.i } : null;
   const unlocked = i => i === 0 || S.done[levelId("base", i - 1)] || S.done[levelId("base", i)];
 
   // ---------- the world ----------
@@ -69,9 +72,9 @@
   }
 
   function loadLevel(set, i) {
-    setName = set; li = i;
-    level = set === "base" ? LV.base[i] : LV.twists[i];
-    S.cur = { set, i }; save();
+    setName = "base"; li = i;
+    level = LV.base[i];
+    S.cur = { id: level.id }; save();
     Composite.clear(engine.world, false);
     engine.gravity.y = level.gravity;
     stones = level.platform.map(makeStone); stones.forEach(st => { st.home = { x: st.position.x, y: st.position.y }; }); waveT0 = clock(); waveDx = 0; waveSaid = false;
@@ -84,6 +87,15 @@
     hideRibbon(); stopCount();
     renderTray(); renderStatus();
     setHint(level.tip);
+    showIntro();
+  }
+  // the first time a twist turns up: a small card saying what's new
+  function showIntro() {
+    const it = level.intro; S.seenIntro = S.seenIntro || {};
+    if (!it || S.seenIntro[level.id]) return;
+    S.seenIntro[level.id] = true; save();
+    $("intro-title").textContent = it.title; $("intro-text").textContent = it.text;
+    if (!$("intro").open) $("intro").showModal();
   }
 
   // ---------- fitting the world into the stage ----------
@@ -156,7 +168,7 @@
   }
   function tapTurned() { if (!S.tapTurned) { S.tapTurned = true; save(); } cueOn = false; cue.hidden = true; }
   function renderStatus() {
-    $("level-num").textContent = setName === "base" ? `Level ${li + 1}` : "Twist";
+    $("level-num").textContent = `Level ${li + 1}`;
     $("level-name").textContent = level.name;
     $("splashes").textContent = splashes;
   }
@@ -483,7 +495,7 @@
       if (phase !== "lost") return;
       $("r-title").textContent = sky ? "Whoosh!" : "Splash!";
       $("r-art").innerHTML = ART.mascot();
-      $("r-sub").innerHTML = `${setName === "base" ? `Level ${li + 1}` : "Twist"} · ${level.name}<br>${sky ? "A block flew off the stack." : "A block fell in the water."}`;
+      $("r-sub").innerHTML = `Level ${li + 1} · ${level.name}<br>${sky ? "A block flew off the stack." : "A block fell in the water."}`;
       $("next-btn").textContent = "Try again"; $("back-btn").textContent = "Try again"; $("admire-btn").textContent = "Have a look";
       $("ribbon").classList.add("show", "oops");
     }, reduced() ? 100 : 650);
@@ -500,9 +512,9 @@
     setTimeout(() => {
       $("r-title").textContent = "Balanced!"; $("admire-btn").textContent = "Admire it"; $("ribbon").classList.remove("oops");
       $("r-art").innerHTML = ART.mascot();
-      $("r-sub").innerHTML = `${setName === "base" ? `Level ${li + 1}` : "Twist"} · ${level.name}${splashes ? ` · ${splashes} ${splashes === 1 ? "splash" : "splashes"}` : " · no splashes"}${first ? "<br>New level done!" : ""}`;
+      $("r-sub").innerHTML = `Level ${li + 1} · ${level.name}${splashes ? ` · ${splashes} ${splashes === 1 ? "splash" : "splashes"}` : " · no splashes"}${first ? "<br>New level done!" : ""}`;
       const last = setName === "base" && li === LV.base.length - 1;
-      $("next-btn").textContent = setName === "twists" ? (li < LV.twists.length - 1 ? "Next twist" : "Pick a level") : last ? "Pick a level" : "Next level";
+      $("next-btn").textContent = last ? "Pick a level" : "Next level";
       $("back-btn").textContent = $("next-btn").textContent;
       $("ribbon").classList.add("show");
       setHint("Everything stayed dry. Lovely balancing!");
@@ -534,8 +546,7 @@
   function hideRibbon() { $("ribbon").classList.remove("show", "oops"); $("back-btn").classList.remove("show"); $("mascot").classList.remove("cheer"); }
   function next() {
     hideRibbon();
-    const list = setName === "base" ? LV.base : LV.twists;
-    if (li < list.length - 1) loadLevel(setName, li + 1); else openLevels();
+    if (li < LV.base.length - 1) loadLevel("base", li + 1); else openLevels();
   }
 
   // ---------- drawing ----------
@@ -757,18 +768,18 @@
   // ---------- level picker ----------
   let pickerSet = "base";
   function openLevels(set) {
-    pickerSet = set || (setName === "twists" ? "twists" : "base");
+    pickerSet = "base";
     renderLevels(); $("levels").showModal();
   }
   function renderLevels() {
     const doneCount = LV.base.filter((_, i) => S.done[levelId("base", i)]).length;
-    $("lv-modes").innerHTML = [["base", HI.svg("levels") + "Levels", `${doneCount} of ${LV.base.length} done`], ["twists", HI.svg("sparkle") + "Twists", "Try something new"]]
+    $("lv-modes").innerHTML = [["base", HI.svg("levels") + "Levels", `${doneCount} of ${LV.base.length} done`]]
       .map(([m, t, d]) => `<button class="pm-card${m === pickerSet ? " on" : ""}" role="radio" aria-checked="${m === pickerSet}" data-m="${m}"><span class="nm">${t}</span><span class="ds">${d}</span></button>`).join("");
     const g = $("lv-grid");
     g.classList.toggle("list", pickerSet === "twists");
     if (pickerSet === "base") g.innerHTML = LV.base.map((l, i) => {
       const ok = unlocked(i), done = S.done[levelId("base", i)], cur = setName === "base" && li === i;
-      return `<button class="lv${done ? " done" : ""}${cur ? " cur" : ""}" data-set="base" data-i="${i}" ${ok ? "" : "disabled"} aria-label="Level ${i + 1}, ${l.name}${done ? ", done" : ok ? "" : ", locked"}">${ok ? i + 1 : HI.svg("lock")}${done ? `<span class="tick">${HI.svg("check")}</span>` : ""}</button>`;
+      return `<button class="lv${done ? " done" : ""}${cur ? " cur" : ""}" data-set="base" data-i="${i}" ${ok ? "" : "disabled"} aria-label="Level ${i + 1}, ${l.name}${l.intro ? ", something new" : ""}${done ? ", done" : ok ? "" : ", locked"}">${ok ? i + 1 : HI.svg("lock")}${done ? `<span class="tick">${HI.svg("check")}</span>` : ""}${l.intro && ok ? `<span class="new">${HI.svg("sparkle")}</span>` : ""}</button>`;
     }).join("");
     else g.innerHTML = LV.twists.map((l, i) => `<button class="lv tw${S.done[levelId("twists", i)] ? " done" : ""}" data-set="twists" data-i="${i}">${l.name}${S.done[levelId("twists", i)] ? ` ${HI.svg("check")}` : ""}<small>${l.twist}</small></button>`).join("");
   }
@@ -778,7 +789,6 @@
   // ---------- buttons ----------
   $("retry-btn").addEventListener("click", () => { loadLevel(setName, li); fit(); });
   $("levels-btn").addEventListener("click", () => openLevels("base"));
-  $("twists-btn").addEventListener("click", () => openLevels("twists"));
   $("level-pill").addEventListener("click", () => openLevels());
   const onward = () => { if (phase === "lost") loadLevel(setName, li); else next(); fit(); };
   $("next-btn").addEventListener("click", onward);
@@ -790,9 +800,10 @@
 
   // ---------- go ----------
   $("mascot").innerHTML = ART.mascot();
-  const c = S.cur || {};
-  if (c.set === "twists" && LV.twists[c.i]) loadLevel("twists", c.i);
-  else loadLevel("base", LV.base[c.i] && unlocked(c.i) ? c.i : 0);
+  const ci = LV.base.findIndex(l => l.id === (S.cur || {}).id);
+  // pick up where they were; if that's gone, the first level not yet done that's open
+  const first = LV.base.findIndex((l, i) => !S.done[l.id] && unlocked(i));
+  loadLevel("base", ci >= 0 && unlocked(ci) ? ci : Math.max(0, first));
   fit();
   if (document.fonts) document.fonts.ready.then(fit);
   window.addEventListener("load", fit);

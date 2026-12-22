@@ -23,7 +23,6 @@ window.SOLUTIONS = {
   b17: [[0, 240, 560, 4], [1, 360, 560, 4], [2, 300, 498], [3, 200, 472], [4, 400, 472], [5, 300, 352], [6, 220, 326], [7, 380, 326], [8, 220, 296], [9, 380, 296]],
   "t-scaffold": [[0, 300, 560], [1, 432, 610], [2, 412, 534], [3, 228, 534]],
   "t-scaffold2": [[0, 300, 560], [1, 168, 610], [2, 198, 534], [3, 198, 520], [4, 388, 534]],
-  "t-order": [[0, 200, 560], [1, 400, 560], [2, 300, 440], [3, 220, 414], [4, 380, 414], [5, 220, 384], [6, 380, 384]],
   "t-order2": [[0, 300, 560], [1, 205, 560], [2, 395, 560], [3, 300, 440], [4, 300, 414], [5, 300, 400]],
   "t-order3": [[0, 240, 560, 4], [1, 360, 560, 4], [2, 300, 498], [3, 220, 472], [4, 380, 472], [5, 300, 352], [6, 300, 326], [7, 300, 312]],
   "t-seesaw": [[0, 300, 560], [1, 395, 534], [2, 255, 534], [3, 395, 520]],
@@ -33,7 +32,7 @@ window.SOLUTIONS = {
 // jitter: shift every placement by up to this many units at random, to see how forgiving a level is
 window.checkLevels = (only, jitter = 0) => {
   const B = window.__balance, out = [];
-  const sets = [["base", LEVELS.base, i => "b" + i], ["twists", LEVELS.twists, i => "t-" + LEVELS.twists[i].id]];
+  const sets = [["base", LEVELS.base, i => LEVELS.base[i].id]];   // one sequence; solutions are keyed by level id
   for (const [set, list, id] of sets) list.forEach((lv, i) => {
     const key = id(i);
     if (only && !only.includes(key)) return;
@@ -64,7 +63,7 @@ window.forgiveness = (keys, tries = 6, jitter = 6) => keys.map(k => {
 window.naive = (only, tries = 4, jitter = 8) => {
   const B = window.__balance, out = [];
   LEVELS.base.forEach((lv, i) => {
-    const key = "b" + i;
+    const key = lv.id;
     if (only && !only.includes(key)) return;
     let won = 0;
     for (let t = 0; t < tries; t++) {

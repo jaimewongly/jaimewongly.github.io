@@ -27,7 +27,7 @@
     .hf .hf-orn .m-top { animation: hf-rock 3.4s ease-in-out infinite; transform-box: view-box; transform-origin: 20px 30px; }
     @keyframes hf-rock { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=20261229a">
+  <link rel="stylesheet" href="css/style.css?v=20261229b">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cellipse cx='20' cy='34' rx='9' ry='4.4' fill='%23d9d0c6' stroke='%237a4e32' stroke-width='2'/%3E%3Crect x='5' y='24' width='30' height='6' rx='1.6' fill='%23f2c88e' stroke='%237a4e32' stroke-width='2'/%3E%3Crect x='14' y='13' width='12' height='11' rx='1.6' fill='%23eab878' stroke='%237a4e32' stroke-width='2'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -53,7 +53,6 @@
       <button class="btn round" id="rot-r" aria-label="Turn right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h4v4M19.4 8.6A8 8 0 1 0 19 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button class="btn" id="retry-btn">Retry</button>
       <button class="btn" id="levels-btn"><i data-hi="levels"></i> Levels</button>
-      <button class="btn" id="twists-btn"><i data-hi="sparkle"></i> Twists</button>
     </div>
     <p class="hint" id="hint"></p>
   </div>
@@ -91,6 +90,12 @@
     <form method="dialog"><button class="btn">Close</button></form>
   </dialog>
 
+  <dialog id="intro" class="sheet">
+    <h2 id="intro-title">New!</h2>
+    <p id="intro-text"></p>
+    <form method="dialog"><button class="btn primary">Got it</button></form>
+  </dialog>
+
   <dialog id="settings" class="sheet">
     <h2>Settings</h2>
     <label class="toggle"><input type="checkbox" id="opt-sound"> <span>Sound<small>Soft knocks, splashes and a little tune when you win.</small></span></label>
@@ -101,9 +106,9 @@
   <script src="js/house-icons.js?v=20261221"></script>
   <script src="js/vendor/matter.min.js?v=0.20.0"></script>
   <script src="js/art.js?v=20261229a"></script>
-  <script src="js/levels.js?v=20261229a"></script>
+  <script src="js/levels.js?v=20261229b"></script>
   <script src="js/sound.js?v=20261227b"></script>
-  <script src="js/game.js?v=20261229a"></script>
+  <script src="js/game.js?v=20261229b"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

@@ -113,6 +113,9 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3cdb4; borde
 .lv:disabled { opacity: .45; cursor: default; }
 .lv svg { width: 18px; height: 18px; }
 .lv .tick { position: absolute; top: 3px; right: 4px; }
+.lv .new { position: absolute; bottom: 2px; right: 4px; }
+.lv .new svg { width: 13px; height: 13px; }
+.pm-modes:has(> :only-child) { grid-template-columns: 1fr; }
 .lv.tw { align-items: flex-start; text-align: left; padding: 8px 12px; font-size: 16px; }
 .lv.tw small { font-weight: 400; font-size: 13.5px; color: var(--ink-soft); }
 

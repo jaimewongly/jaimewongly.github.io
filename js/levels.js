@@ -68,9 +68,6 @@ window.LEVELS = (() => {
       blocks: ["long", { k: "small", vanish: 8000 }, "cup", "circle", "rect"],
       tip: "The prop lasts 8 seconds. The coconut and its cup need something just as heavy on the other side." },
     // one at a time: each block placed unlocks the next, and placed blocks stay put
-    { id: "order", name: "One at a time", twist: "Blocks unlock one at a time, and stay where you put them.", order: 2,
-      platform: [slab(260)], blocks: ["tall", "tall", "long", "saddle", "saddle", "circle", "circle"],
-      tip: "Each block you place unlocks the next. No moving them after, so leave room for what's coming." },
     { id: "order2", name: "Leave room", twist: "The coconuts come first. Build around them.", order: 1,
       platform: [slab(260)], blocks: ["cluster", "tall", "tall", "long", "cup", "circle"],
       tip: "The coconuts come first, and the bridge comes later. Where should they go?" },
@@ -89,5 +86,21 @@ window.LEVELS = (() => {
       blocks: ["tall", "tall", "half", "grav"], tip: "A stack that reaches the rock can't go flying." },
   ];
   const norm = l => Object.assign({ gravity: 1 }, l, { blocks: l.blocks.map(b => typeof b === "string" ? { k: b } : b) });
-  return { base: base.map(norm), twists: twists.map(norm), WATER: 660, W: 600, H: 800 };
+  // One sequence (Jaime: twists merged into the main levels, each where its difficulty fits). Every level has a
+  // lasting id, so saved ticks stay with their level whatever its place: the first eighteen keep "b0" to "b17",
+  // the twist levels "t-…". `intro`: a small card the first time a twist turns up.
+  const ids = {};
+  base.forEach((l, i) => { ids["b" + i] = Object.assign({ id: "b" + i }, l); });
+  twists.forEach(l => { ids["t-" + l.id] = Object.assign({}, l, { id: "t-" + l.id }); });
+  const intro = (id, title, text) => { ids[id].intro = { title, text }; };
+  // one at a time in two main levels too: Twin palms introduces it, and the Grand finale ends with it
+  Object.assign(ids.b10, { order: 2, tip: "Blocks unlock one at a time and stay where you put them. Two trunks, a bridge, a coconut each side." });
+  Object.assign(ids.b17, { order: 1, tip: "The tallest tower yet, one block at a time. Every block stays where you put it." });
+  intro("t-scaffold", "New: a disappearing prop!", "A dotted block holds things up for a while, then vanishes. Use it as a prop while you build, and balance everything before it goes.");
+  intro("t-seesaw", "New: seesaw and basalt!", "A plank on a skinny stone tips at the slightest push. The dark basalt stone is three times as heavy as the others.");
+  intro("t-gravity2", "New: gravity flip!", "The lilac block flips gravity a moment after you place it. Your stack has to hold either way up.");
+  intro("b10", "New: one at a time!", "Only the first blocks can be picked. Each one you place unlocks the next, and placed blocks stay put, so leave room for what's coming.");
+  const seq = ["b0", "b1", "b2", "b3", "b4", "t-scaffold", "b5", "b6", "t-seesaw", "b7", "t-gravity2", "b8", "b9",
+    "b10", "b11", "t-order2", "b12", "b13", "t-scaffold2", "b14", "t-seesaw2", "b15", "t-order3", "b16", "b17"];
+  return { base: seq.map(id => norm(ids[id])), twists: [], WATER: 660, W: 600, H: 800 };
 })();
