@@ -978,5 +978,9 @@ window.SL_LEVELS = {
  "win-screens/lofty-2/puff-and-ping": -2,
  "win-screens/lofty-2/lift-off": -0.9,
  "win-screens/lofty-2/breezy-ta-da": -3,
- "win-screens/lofty-2/sky-pop": -2
+ "win-screens/lofty-2/sky-pop": -2,
+ "win-screens/noon-and-moon-2/moon-then-sun": 1.2,
+ "win-screens/noon-and-moon-2/sunrise-box": -0.2,
+ "win-screens/noon-and-moon-2/starlight-to-sunlight": -1,
+ "win-screens/noon-and-moon-2/morning-birds": -1.1
 };
