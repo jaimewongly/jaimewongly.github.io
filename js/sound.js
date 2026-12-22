@@ -175,22 +175,52 @@ window.SND = (() => {
     tap() { lab(LAB_LEVEL.tap, (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: "triangle", lp: 3200, attack: 0.002 })); },
     // a hint: a soft celesta note
     hint() { lab(LAB_LEVEL.hint, (v) => v.bell({ f: LN.E6, vol: 0.12, parts: LINST.celesta, len: 0.6, wet: 0.35 })); },
-    // the win show's carousel waltz: an original little tune in 3/4 on the music box, oom-pah-pah underneath,
-    // four bars (C, G, F, G) and a bright C chord on beat 12, when the board flashes. One beat = BEAT seconds.
-    BEAT: 0.2,
-    waltz(t = 0) {
-      const B = 0.2;
+    // the win show's carousel waltz: an original little tune in 3/4 on the music box with a brass band doubling it,
+    // oom-pah-pah underneath, four bars (C, G, F, G) and a big C chord on beat 12. One beat = B seconds.
+    BEAT: 0.17,
+    waltz(t = 0, B = 0.17) {
       const tune = [["G5", 0], ["C6", 2], ["E6", 3], ["D6", 4], ["C6", 5], ["A5", 6], ["C6", 8], ["B5", 9], ["D6", 10], ["G6", 11]];
       const bass = [["C4", 0], ["G3", 3], ["F3", 6], ["G3", 9]];
       const pah = [["E5", "G5"], ["F5", "B5"], ["F5", "A5"], ["F5", "B5"]];
       lab(LAB_LEVEL.win, (v) => {
-        for (const [n, at] of tune) v.bell({ at: at * B, f: LN[n], vol: 0.085, parts: LINST.musicBox, wet: 0.3 });
+        const brass = (at, f, dur, vol) => {   // a bright brass-band note: two detuned saws through a soft lowpass
+          for (const d of [1, 1.004]) v.tone({ at, f: f * d, dur, vol, type: "sawtooth", attack: 0.035, lp: 2200, vib: [5.5, 2.5], wet: 0.2 });
+        };
+        for (const [n, at] of tune) {
+          v.bell({ at: at * B, f: LN[n], vol: 0.07, parts: LINST.musicBox, wet: 0.3 });
+          brass(at * B, LN[n] / 2, B * 0.95, 0.022);
+        }
         bass.forEach(([n, at], bar) => {
-          v.tone({ at: at * B, f: LN[n], dur: B * 0.9, vol: 0.07, type: "triangle", attack: 0.004 });
-          for (const k of [1, 2]) for (const m of pah[bar]) v.bell({ at: (at + k) * B, f: LN[m], vol: 0.03, parts: LINST.glock, wet: 0.2 });
+          v.tone({ at: at * B, f: LN[n], dur: B * 0.9, vol: 0.08, type: "triangle", attack: 0.004 });
+          v.noise({ at: at * B, filter: "lowpass", f: 180, dur: 0.12, vol: 0.12 });   // the bass drum on each "oom"
+          for (const k of [1, 2]) {
+            for (const m of pah[bar]) v.bell({ at: (at + k) * B, f: LN[m], vol: 0.028, parts: LINST.glock, wet: 0.2 });
+            v.noise({ at: (at + k) * B, filter: "highpass", f: 7000, dur: 0.05, vol: 0.035 });   // a tiny cymbal tick
+          }
         });
+        // the big finish: the full band on a C chord with a crash
         for (const n of ["C6", "E6", "G6", "C7"]) v.bell({ at: 12 * B, f: LN[n], vol: 0.07, parts: LINST.musicBox, wet: 0.4 });
-        v.tone({ at: 12 * B, f: LN.C3, dur: 0.9, vol: 0.08, type: "triangle", attack: 0.005 });
+        for (const n of ["C4", "E4", "G4", "C5"]) brass(12 * B, LN[n], 1.1, 0.026);
+        v.tone({ at: 12 * B, f: LN.C3, dur: 1.0, vol: 0.09, type: "triangle", attack: 0.005 });
+        v.noise({ at: 12 * B, filter: "highpass", f: 4500, dur: 1.3, vol: 0.09, wet: 0.4 });
+      }, t);
+    },
+    // the curtain-up: a snare drumroll that swells, then a crash and a brass "ta-ta-ta-taaa" (hit at roll seconds)
+    fanfare(t = 0, roll = 1.0) {
+      lab(LAB_LEVEL.win, (v) => {
+        for (let x = 0, i = 0; x < roll; x += 0.032, i++) {
+          const k = x / roll;
+          v.noise({ at: x, filter: "bandpass", f: 2600 + (i % 2) * 400, q: 0.8, dur: 0.05, vol: 0.02 + 0.07 * k * k });
+        }
+        v.noise({ at: roll, filter: "highpass", f: 4200, dur: 1.4, vol: 0.11, wet: 0.45 });   // crash
+        v.noise({ at: roll, filter: "lowpass", f: 160, dur: 0.25, vol: 0.2 });                 // boom
+        const brass = (at, f, dur, vol) => {
+          for (const d of [1, 1.005]) v.tone({ at, f: f * d, dur, vol, type: "sawtooth", attack: 0.03, lp: 2400, vib: [5.5, 3], wet: 0.25 });
+        };
+        [["G4", 0, 0.1], ["G4", 0.12, 0.1], ["G4", 0.24, 0.1], ["C5", 0.36, 0.5]].forEach(([n, at, d]) => {
+          brass(roll + at, LN[n], d, 0.03); brass(roll + at, LN[n] * 1.26, d, 0.022);   // in thirds
+        });
+        v.bell({ at: roll + 0.36, f: LN.C6, vol: 0.08, parts: LINST.glock, wet: 0.35 });
       }, t);
     },
     // the win: "Music-Box Sky" from the Sound Lab, the house music-box melody

@@ -134,8 +134,9 @@
     }
     const gHint = el("g", { class: "hint-arrow" }, svg);
     const flashEl = el("rect", { x: vb.x, y: vb.y, width: vb.w, height: vb.h, class: "flash" }, svg);
-    const lightBulb = (g, on, pop) => {
+    const lightBulb = (g, on, pop, col) => {
       g.classList.toggle("on", !!on);
+      if (col) g.style.setProperty("--bc", col); else g.style.removeProperty("--bc");
       if (on && pop) { g.classList.remove("pop"); void g.getBBox(); g.classList.add("pop"); }
     };
 
@@ -148,7 +149,7 @@
     function render() {
       horseAt.forEach((h, id) => {
         const p = sh.spots[id];
-        let t = p.c, u = p.r, bob = 0, op = 1;
+        let t = p.c, u = p.r, bob = 0, op = 1, rock = 0;
         if (live && live.kind === "band" && live.r === p.r && live.f) {
           t = wrap(p.c + live.f, C); op = fade(t, C);
           const sn = Math.sin(Math.PI * live.f);
@@ -157,11 +158,13 @@
         if (live && live.kind === "ray" && live.c === p.c && live.g) { u = wrap(p.r - live.g, R); op = fade(u, R); }
         if (live && live.kind === "spin") {   // the win: every band goes round like a carousel, horses bobbing
           const f = live.f[p.r]; t = wrap(p.c + f, C); op = fade(t, C);
-          bob = reduced() ? 0 : -G * 0.1 * Math.sin(live.ph * 2 * Math.PI + p.c * 1.7 + p.r);
+          const w = live.ph * 2 * Math.PI + p.c * 1.7 + p.r;
+          bob = reduced() ? 0 : -G * 0.16 * Math.abs(Math.sin(w));   // a gallop: bounding up the pole
+          rock = reduced() ? 0 : 10 * Math.cos(w);                  // and rocking nose-up, nose-down
         }
         // each horse leans with the arch (its pole points at the centre), so only the one at the top stands straight;
         // the bob runs up and down its own pole
-        const a = ang(t), rad = radOf(u), tilt = (a - 1.5 * Math.PI) * 180 / Math.PI;
+        const a = ang(t), rad = radOf(u), tilt = (a - 1.5 * Math.PI) * 180 / Math.PI + rock;
         h.g.setAttribute("transform", `translate(${(rad * Math.cos(a)).toFixed(2)} ${(rad * Math.sin(a)).toFixed(2)}) rotate(${tilt.toFixed(2)}) translate(0 ${bob.toFixed(2)})`);
         h.g.style.opacity = op < 1 ? Math.max(0, op).toFixed(2) : "";
       });
@@ -570,46 +573,167 @@
     $("r-sub").innerHTML = `${G0.spins} swipe${G0.spins === 1 ? "" : "s"}` + (G0.spins <= G0.par ? " · the fewest possible!" : ` · it can be done in ${G0.par}`);
     $("next-btn").textContent = S.mode === "levels" && S.level === LEVELS.length - 1 ? "Play Endless" : "Next puzzle";
   }
-  // The win show, like the circuit game's power-on: the awning's bulbs light one by one round the arch, then the
-  // whole carousel turns to a little waltz with the bulbs chasing on every beat, then everything flashes on the
-  // final chord, the horses hop, and the card comes. A tap on the board skips to the card.
+  // ---------- the circus FX layer: spotlights, confetti cannons and star fireworks, drawn flat on a canvas ----------
+  const FX = (() => {
+    const cv = document.createElement("canvas");
+    cv.className = "fx"; cv.setAttribute("aria-hidden", "true");
+    document.body.appendChild(cv);
+    const cx = cv.getContext("2d");
+    const COLS = ["#ff9f8a", "#ffd45e", "#8fdc9a", "#8fc6f0", "#fffaf3", "#e8705a"];
+    let W = 0, H = 0, raf = 0, last = 0, parts = [], beams = null, dim = 0, dimTo = 0;
+    const pick = (a) => a[Math.floor(Math.random() * a.length)];
+    function size() {
+      const d = Math.min(2, window.devicePixelRatio || 1);
+      W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);
+    }
+    function star(x, y, r, rot) {
+      cx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = rot + i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? r * 0.48 : r;
+        cx.lineTo(x + rr * Math.cos(a), y + rr * Math.sin(a));
+      }
+      cx.closePath();
+    }
+    function tick(now) {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      cx.clearRect(0, 0, W, H);
+      dim += (dimTo - dim) * Math.min(1, dt * 6);
+      if (dim > 0.01) { cx.fillStyle = `rgba(58,32,22,${dim.toFixed(3)})`; cx.fillRect(0, 0, W, H); }
+      if (beams) {   // two spotlights from the top corners sweeping back and forth across the board
+        const t = (now - beams.t0) / 1000, k = Math.min(1, t * 3) * beams.a;
+        beams.a += (beams.to - beams.a) * Math.min(1, dt * 4);
+        for (const side of [0, 1]) {
+          const ox = side ? W + 30 : -30, oy = -40;
+          const sw = Math.sin(t * 2.1 + side * 2.4) * 0.5 + 0.5;
+          const tx = beams.x0 + sw * (beams.x1 - beams.x0), ty = beams.y;
+          const ang = Math.atan2(ty - oy, tx - ox), len = Math.hypot(tx - ox, ty - oy), half = 0.12;
+          cx.fillStyle = `rgba(255,244,200,${(0.32 * k).toFixed(3)})`;
+          cx.beginPath(); cx.moveTo(ox, oy);
+          cx.lineTo(ox + len * Math.cos(ang - half), oy + len * Math.sin(ang - half));
+          cx.lineTo(ox + len * Math.cos(ang + half), oy + len * Math.sin(ang + half)); cx.closePath(); cx.fill();
+          cx.beginPath(); cx.ellipse(tx, ty, len * Math.tan(half), len * Math.tan(half) * 0.55, 0, 0, 2 * Math.PI); cx.fill();
+        }
+      }
+      parts = parts.filter((p) => (p.life -= dt) > 0);
+      for (const p of parts) {
+        p.vx *= 1 - p.drag * dt; p.vy = p.vy * (1 - p.drag * dt) + p.g * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; p.ph += dt * p.vf;
+        cx.globalAlpha = Math.min(1, p.life / 0.4);
+        if (p.kind === "ring") {
+          const r = p.r0 + (1 - p.life / p.max) * p.r1;
+          cx.strokeStyle = p.col; cx.lineWidth = 3; cx.beginPath(); cx.arc(p.x, p.y, r, 0, 2 * Math.PI); cx.stroke();
+        } else if (p.kind === "star") {
+          star(p.x, p.y, p.r, p.rot); cx.fillStyle = p.col; cx.fill();
+          cx.strokeStyle = O; cx.lineWidth = 1.3; cx.lineJoin = "round"; cx.stroke();
+        } else if (p.kind === "streamer") {
+          cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot);
+          cx.strokeStyle = p.col; cx.lineWidth = 3.4; cx.lineCap = "round"; cx.beginPath();
+          for (let i = 0; i <= 8; i++) cx.lineTo(Math.sin(p.ph + i * 0.9) * 5, i * 3.2);
+          cx.stroke(); cx.restore();
+        } else {
+          cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot); cx.scale(1, Math.cos(p.ph));
+          cx.fillStyle = p.col; cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cx.restore();
+        }
+      }
+      cx.globalAlpha = 1;
+      if (parts.length || beams || dim > 0.01 || dimTo > 0) raf = requestAnimationFrame(tick); else { raf = 0; cx.clearRect(0, 0, W, H); }
+    }
+    function run() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+    const P = (o) => parts.push(Object.assign({ vx: 0, vy: 0, g: 0, drag: 0, rot: 0, vr: 0, ph: 0, vf: 0 }, o, { max: o.life }));
+    return {
+      // a cannon at a bottom corner of the board: confetti and streamers up and across
+      cannon(x, y, dir, n = 60) {
+        P({ kind: "ring", x, y, r0: 6, r1: 40, col: "#fffaf3", life: 0.35 });
+        for (let i = 0; i < n; i++) {
+          const a = -Math.PI / 2 + dir * (0.25 + Math.random() * 0.55), v = 520 + Math.random() * 520;
+          const streamer = Math.random() < 0.22;
+          P({ kind: streamer ? "streamer" : "bit", x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 620, drag: 1.6,
+            rot: Math.random() * 6, vr: (Math.random() - 0.5) * 9, vf: 6 + Math.random() * 10, w: 6 + Math.random() * 5, h: 4 + Math.random() * 3,
+            col: pick(COLS), life: 2.6 + Math.random() * 1.2 });
+        }
+        run();
+      },
+      // a firework of little stars
+      burst(x, y, n = 18, col) {
+        P({ kind: "ring", x, y, r0: 4, r1: 70, col: col || "#ffd45e", life: 0.4 });
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * 2 * Math.PI + Math.random() * 0.2, v = 170 + Math.random() * 120;
+          P({ kind: "star", x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 260, drag: 1.8, r: 5 + Math.random() * 4,
+            rot: Math.random() * 6, vr: (Math.random() - 0.5) * 6, col: col && Math.random() < 0.6 ? col : pick(COLS), life: 1.3 + Math.random() * 0.5 });
+        }
+        run();
+      },
+      spots(box) { beams = { t0: performance.now(), x0: box.left + box.width * 0.15, x1: box.right - box.width * 0.15, y: box.top + box.height * 0.45, a: 0, to: 1 }; run(); },
+      spotsOff() { if (beams) beams.to = 0; setTimeout(() => { beams = null; }, 600); },
+      dim(v) { dimTo = v; run(); },
+      stop() { parts = []; beams = null; dim = dimTo = 0; },
+      size,
+    };
+  })();
+  FX.size(); addEventListener("resize", FX.size);
+
+  // The win show: the big top. The lights go down and a drumroll swells while two spotlights sweep the carousel and
+  // the awning bulbs race round the arch; BANG, a crash and a brass fanfare, the lights come up, confetti cannons
+  // fire from both sides. Then the whole carousel gallops a full lap to the waltz with the bulbs going wild in every
+  // colour, and on the final chord everything lights gold, the board flashes, star fireworks burst over the big top
+  // and the horses hop. A tap on the board skips to the card.
   let showTimers = [], showRaf = 0;
   const later = (ms, f) => showTimers.push(setTimeout(f, ms));
   function stopShow() {
     showTimers.forEach(clearTimeout); showTimers = [];
     cancelAnimationFrame(showRaf); showRaf = 0;
-    $("board").classList.remove("showing");
+    FX.stop();
+    $("board").classList.remove("showing", "thump");
   }
+  const BULB_COLS = ["#ff9f8a", "#ffd23f", "#8fdc9a", "#8fc6f0", "#fffaf3"];
   function show() {
     stopShow();
-    const b = B, all = b.allBulbs(), awn = b.awnBulbs;
+    const b = B, all = b.allBulbs(), awn = b.awnBulbs, board = $("board");
     if (reduced()) { all.forEach((g) => b.lightBulb(g, true)); SND.win(0.2); later(700, showRibbon); return; }
-    $("board").classList.add("showing");
-    SND.win(0.1);
-    const WAVE = 1200, step = WAVE / awn.length;
-    awn.forEach((g, i) => later(150 + i * step, () => b.lightBulb(g, true, true)));
-    const T0 = 150 + WAVE + 150, BEAT = SND.BEAT * 1000, SPIN = 12 * BEAT;
+    board.classList.add("showing");
+    const box = () => board.getBoundingClientRect();
+    // 1. lights down, drumroll, spotlights, the bulbs race round the arch (faster and faster)
+    const ROLL = 1100;
+    SND.fanfare(0, ROLL / 1000);
+    FX.dim(0.34); FX.spots(box());
+    awn.forEach((g, i) => { const k = i / awn.length; later(80 + ROLL * 0.9 * Math.sqrt(k), () => b.lightBulb(g, true, true)); });
+    // 2. BANG: lights up, flash, cannons from both sides, a first firework
+    later(ROLL, () => {
+      FX.dim(0); b.flash();
+      const r = box();
+      FX.cannon(r.left + 6, r.bottom - 6, 1); FX.cannon(r.right - 6, r.bottom - 6, -1);
+      FX.burst(r.left + r.width / 2, r.top + r.height * 0.12, 20, "#ffd45e");
+      all.forEach((g) => b.lightBulb(g, true, true));
+    });
+    // 3. the gallop: every band goes a full lap (alternate ways) to the brass-band waltz
+    const T0 = ROLL + 450, BEAT = SND.BEAT * 1000, SPIN = 12 * BEAT;
     later(T0, () => {
-      SND.waltz();
-      // the carousel turns: every band goes all the way round (so it ends where it started), alternate ways
+      SND.waltz(0, SND.BEAT);
       const t0 = performance.now(), dirs = Array.from({ length: b.R }, (_, r) => (r % 2 ? -1 : 1));
       const frame = (now) => {
         const t = Math.min(1, (now - t0) / SPIN), e = t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t);
-        b.setLive({ kind: "spin", f: dirs.map((d) => d * b.C * e), ph: (now - t0) / (BEAT * 3) });
+        b.setLive({ kind: "spin", f: dirs.map((d) => d * b.C * e), ph: (now - t0) / (BEAT * 1.5) });
         if (t < 1) showRaf = requestAnimationFrame(frame); else b.setLive(null);
       };
       showRaf = requestAnimationFrame(frame);
     });
-    // the bulbs chase on every beat: odd and even swap
-    for (let k = 0; k < 12; k++) later(T0 + k * BEAT, () => all.forEach((g, i) => b.lightBulb(g, (i + k) % 2 === 0)));
-    // the final chord: all on, one bright flash, the horses hop in a wave
+    // the bulbs go wild: every beat a new scatter of colours; the board thumps on each "oom"
+    for (let k = 0; k < 12; k++) later(T0 + k * BEAT, () => {
+      all.forEach((g) => b.lightBulb(g, Math.random() < 0.65, false, BULB_COLS[Math.floor(Math.random() * BULB_COLS.length)]));
+      if (k % 3 === 0) { board.classList.remove("thump"); void board.offsetWidth; board.classList.add("thump"); }
+    });
+    later(T0 + 6 * BEAT, () => { const r = box(); FX.cannon(r.left + 6, r.bottom - 6, 1, 35); FX.cannon(r.right - 6, r.bottom - 6, -1, 35); });
+    // 4. the final chord: all gold, a flash, star fireworks over the big top, the horses hop
     later(T0 + SPIN, () => {
       all.forEach((g) => b.lightBulb(g, true, true));
-      b.flash();
+      b.flash(); FX.spotsOff();
+      const r = box();
+      [[0.5, 0.05, "#ffd45e"], [0.2, 0.2, "#ff9f8a"], [0.8, 0.2, "#8fc6f0"], [0.35, -0.08, "#8fdc9a"], [0.65, -0.08, "#ffd45e"]]
+        .forEach(([fx, fy, c], i) => later(i * 170, () => FX.burst(r.left + r.width * fx, r.top + r.height * fy, 16, c)));
       b.horseAt.forEach((h, id) => { h.g.style.setProperty("--d", `${(id % b.C) * 0.07 + Math.floor(id / b.C) * 0.05}s`); h.g.classList.add("cheer"); });
     });
-    later(T0 + SPIN + 1700, () => { b.horseAt.forEach((h) => h.g.classList.remove("cheer")); $("board").classList.remove("showing"); });
-    later(T0 + SPIN + 900, showRibbon);
+    later(T0 + SPIN + 1700, () => { b.horseAt.forEach((h) => h.g.classList.remove("cheer")); board.classList.remove("showing", "thump"); });
+    later(T0 + SPIN + 1300, showRibbon);
   }
   // a tap during the show skips to the end
   $("board").addEventListener("pointerdown", () => {
@@ -733,5 +857,5 @@
   // ---------- go ----------
   load(false);
   if (!S.seenHelp) setTimeout(openHelp, 300);
-  window.__merry = { get B() { return B; }, get G() { return G0; }, hintMove, request };
+  window.__merry = { get B() { return B; }, get G() { return G0; }, hintMove, request, show };
 })();
