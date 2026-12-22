@@ -87,11 +87,12 @@ async function run() {
   {
     const M = await kit("little-lagoons/js/mascots.js"), C = M.A.capy;
     const neck = rec(C.neck, { "#ffa3bd": "@l0@", "#ef7396": "@l1@", "#ff8466": "@l2@", "#e0563c": "@l3@", "#ffc94a": "@l4@", "#f2a92c": "@l5@", "#ee4e5c": "@l6@", "#c23442": "@l7@" });
-    const svg = M.build({ ...C, hat: "@HAT@", neck }, "idle", { vb: VB });
+    // his neck holds the lei or (batch 7) Daisy's triangular gingham neckerchief, added in Daisy's part below
+    const svg = M.build({ ...C, hat: "@HAT@", neck: "@NECK@" }, "idle", { vb: VB });
     const at = (inner) => `<g transform="translate(110 50) rotate(10) scale(1.05)">${inner}</g>`;
     const leaf = `<path d="M2,-16 C8,-24 18,-24 22,-20 C16,-14 8,-14 2,-16 Z" fill="#7cc46a" stroke="${O}" stroke-width="3" stroke-linejoin="round"/><path d="M0,-17 V-12" stroke="${O}" stroke-width="3" stroke-linecap="round"/>`;
     const pineBody = "M0,-11 C8,-11 11,-5 11,2 C11,10 6,14 0,14 C-6,14 -11,10 -11,2 C-11,-5 -8,-11 0,-11 Z";
-    OUT.friends.capy = { svg, frags: { HAT: {
+    OUT.friends.capy = { svg, frags: { NECK: { lei: neck }, HAT: {
       yuzu: C.hat,
       peach: at(leaf + `<path d="M0,-13 C10,-15 15,-6 14,2 C13,10 7,14 0,14 C-7,14 -13,10 -14,2 C-15,-6 -10,-15 0,-13 Z" fill="#ffbe94" stroke="${O}" stroke-width="3.6" stroke-linejoin="round"/><path d="M0,-12 C-5,-4 -5,6 -1,12" fill="none" stroke="#e8946a" stroke-width="2.2" stroke-linecap="round"/>`),
       lime: at(leaf + `<circle r="13.5" fill="#a9d86e" stroke="${O}" stroke-width="3.6"/><circle cx="-4" cy="-4" r="1.5" fill="#86bf4e"/><circle cx="5" cy="2" r="1.5" fill="#86bf4e"/><circle cx="-1" cy="6" r="1.3" fill="#86bf4e"/>`),
@@ -121,6 +122,7 @@ async function run() {
     need(count(D.neck, "#e8504f") === 1, "daisy neck colour");
     const svg = M.build({ ...D, hat: "@HAT@", item: "@ITEM@", neck: rec(D.neck, { "#e8504f": "@nk@" }) }, "idle", { vb: VB, hooks: { earL: "ear-l", earR: "ear-r" } })
       .replace("<style>", "<style>.b-sad{display:none}");
+    OUT.friends.capy.frags.NECK.kerchief = rec(D.neck, { "#e8504f": "@nk@", "#ff8fb0": "@nk@" });
     OUT.friends.daisy = { svg, frags: { ITEM: { carrot: D.item, can: PROPS.can, sunflower: PROPS.sunflower } } };
   }
   // ---------------- Pepper (Cozy Kitchen) ----------------

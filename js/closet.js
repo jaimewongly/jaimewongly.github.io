@@ -36,11 +36,14 @@
         { id: "strawberry", label: "Strawberry", f: "strawberry" }, { id: "pineapple", label: "Pineapple", f: "pineapple" }, { id: "orange", label: "Orange", f: "orange" },
         { id: "banana", label: "Banana", f: "banana" },
       ] },
-      { id: "lei", label: "Lei", crop: "48 140 104 92", options: [
-        { id: "hibiscus", label: "Hibiscus", c: { l0: "#ffa3bd", l1: "#ef7396", l2: "#ff8466", l3: "#e0563c", l4: "#ffc94a", l5: "#f2a92c", l6: "#ee4e5c", l7: "#c23442" } },
-        { id: "seaglass", label: "Sea glass", c: { l0: "#9fdcc6", l1: "#5fb89c", l2: "#8fd0e8", l3: "#5aa8c8", l4: "#fff3dc", l5: "#ffc94a", l6: "#9fdcc6", l7: "#5fb89c" } },
-        { id: "sunshine", label: "Sunshine", c: { l0: "#fff3dc", l1: "#ffc94a", l2: "#ffc94a", l3: "#f2a92c", l4: "#ffe08a", l5: "#ff9a4d", l6: "#ff9a4d", l7: "#e0763c" } },
-        { id: "coral", label: "Coral", c: { l0: "#fff3dc", l1: "#ff8466", l2: "#ff8466", l3: "#e0563c", l4: "#fff3dc", l5: "#ff8466", l6: "#ff8466", l7: "#e0563c" } },
+      // Jaime (batch 7): a neckerchief instead of the lei, in Daisy's triangular gingham style
+      { id: "lei", label: "Neck", marker: "NECK", crop: "48 140 104 92", options: [
+        { id: "hibiscus", label: "Hibiscus lei", f: "lei", c: { l0: "#ffa3bd", l1: "#ef7396", l2: "#ff8466", l3: "#e0563c", l4: "#ffc94a", l5: "#f2a92c", l6: "#ee4e5c", l7: "#c23442" } },
+        { id: "seaglass", label: "Sea glass lei", f: "lei", c: { l0: "#9fdcc6", l1: "#5fb89c", l2: "#8fd0e8", l3: "#5aa8c8", l4: "#fff3dc", l5: "#ffc94a", l6: "#9fdcc6", l7: "#5fb89c" } },
+        { id: "sunshine", label: "Sunshine lei", f: "lei", c: { l0: "#fff3dc", l1: "#ffc94a", l2: "#ffc94a", l3: "#f2a92c", l4: "#ffe08a", l5: "#ff9a4d", l6: "#ff9a4d", l7: "#e0763c" } },
+        { id: "coral", label: "Coral lei", f: "lei", c: { l0: "#fff3dc", l1: "#ff8466", l2: "#ff8466", l3: "#e0563c", l4: "#fff3dc", l5: "#ff8466", l6: "#ff8466", l7: "#e0563c" } },
+        { id: "k-red", label: "Red gingham", f: "kerchief", c: { nk: "#e8504f" } }, { id: "k-sky", label: "Sky gingham", f: "kerchief", c: { nk: "#6fa8de" } },
+        { id: "k-meadow", label: "Meadow gingham", f: "kerchief", c: { nk: "#6fbf5f" } }, { id: "k-butter", label: "Butter gingham", f: "kerchief", c: { nk: "#ebb54a" } },
       ] },
     ] },
     { id: "baba", name: "Baba", game: "Choo-Choo Circuit", pieces: [
