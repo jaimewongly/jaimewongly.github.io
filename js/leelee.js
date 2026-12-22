@@ -1,8 +1,7 @@
 /* Leelee, the panda: host of Comfy Clues. Her look is final in Dim Sums (kakuro/js/leelee.js); this copy keeps
    it exactly and only swaps what she holds: a book or a pencil, never dim sum (Jaime, 2026-12-21).
    Drawn on the shared house body (js/mascots.js, Mabel's body), following house-style.md.
-   LEELEE.svg(look, pose, opt) -> <svg> string. look: "a", pose: "idle" | "tada", opt.hold: "book" | "pencil" | "none",
-   opt.think: true adds two thought bubbles. */
+   LEELEE.svg(look, pose, opt) -> <svg> string. look: "a", pose: "idle" | "tada", opt.hold: "book" | "pencil" | "none". */
 window.LEELEE = (function () {
   "use strict";
   const O = "#7a4e32", SW = 5;
@@ -41,19 +40,23 @@ window.LEELEE = (function () {
 ""
   };
 
-  // what she holds in her right paw: a teal book with a mustard band, or a pencil tipped up to her chin.
-  // Her dark paw is drawn again on top, so she's holding it, not standing behind it.
-  const PAW = `<ellipse cx="160" cy="203" rx="12.5" ry="10.5" ${S(DARK, 4)}/>`;
-  const BOOK = `<g transform="translate(172 184) rotate(12)">` +
-    `<rect x="-17" y="-25" width="34" height="44" rx="4" ${S("#3f7f7b")}/>` +
-    `<path d="M13 -24 V18" stroke="#fbf3e2" stroke-width="5"/><path d="M13 -24 V18" stroke="${O}" stroke-width="2"/>` +
-    `<rect x="-17" y="-13" width="30" height="9" fill="#f2c66d" stroke="${O}" stroke-width="2.4"/>` +
-    `<path d="M-8 -30 V-20 L-5 -23 L-2 -20 V-30" fill="#e0715c" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/></g>` + PAW;
-  const PENCIL = `<g transform="translate(160 206) rotate(-28)">` +
-    `<rect x="-6" y="-62" width="12" height="58" rx="2" ${S("#f2c66d", 3.6)}/><path d="M0 -60 V-6" stroke="#e5ac45" stroke-width="2.4"/>` +
+  // what she holds in her right paw: a teal book with a mustard band, or a pencil at 45 degrees.
+  // No second paw is drawn: the item is clipped away where her own paw is, so her paw shows in front of it.
+  let hid = 0;
+  const inPaw = (art) => { const c = "llhold" + (++hid);
+    return `<defs><clipPath id="${c}"><path clip-rule="evenodd" d="M-60,-60 H260 V320 H-60 Z M160,190 a15.5,13.5 0 1 0 0.1,0 Z"/></clipPath></defs><g clip-path="url(#${c})">${art}</g>`; };
+  const COVER = `x="-17" y="-25" width="34" height="44" rx="4"`;
+  // the cover's fill, then the band and spine inside it, then the cover's outline on top (bands never cross outlines)
+  const BOOK = inPaw(`<g transform="translate(172 184) rotate(12)">` +
+    `<path d="M-8 -30 V-20 L-5 -23 L-2 -20 V-30" fill="#e0715c" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>` +
+    `<rect ${COVER} fill="#3f7f7b"/><rect x="-16" y="-13" width="28" height="9" fill="#f2c66d"/><path d="M-16 -13 H12 M-16 -4 H12" stroke="${O}" stroke-width="2.2"/>` +
+    `<path d="M13 -24 V18" stroke="#fbf3e2" stroke-width="5"/><path d="M10.5 -24 V18" stroke="${O}" stroke-width="2"/>` +
+    `<rect ${COVER} fill="none" stroke="${O}" stroke-width="4" stroke-linejoin="round"/></g>`);
+  const PENCIL = inPaw(`<g transform="translate(160 206) rotate(-45)">` +
+    `<rect x="-6" y="-62" width="12" height="58" fill="#f2c66d"/><path d="M0 -61 V-5" stroke="#e5ac45" stroke-width="2.4"/>` +
+    `<rect x="-6" y="-62" width="12" height="58" rx="2" fill="none" stroke="${O}" stroke-width="3.6"/>` +
     `<path d="M-6 -62 L0 -78 L6 -62 Z" ${S("#f4dfc4", 3.4)}/><path d="M-2.2 -72.5 L0 -78 L2.2 -72.5 Z" fill="${O}"/>` +
-    `<rect x="-6" y="-8" width="12" height="7" fill="#c9c2b8" stroke="${O}" stroke-width="3"/><rect x="-6" y="-2" width="12" height="9" rx="3" ${S("#e39a6a", 3.4)}/></g>` + PAW;
-  const BUBBLES = `<circle cx="176" cy="62" r="6" ${S("#fffaf0", 3.4)}/><circle cx="192" cy="40" r="9" ${S("#fffaf0", 3.4)}/>`;
+    `<rect x="-6" y="-2" width="12" height="9" rx="3" ${S("#e39a6a", 3.4)}/><rect x="-6" y="-8" width="12" height="7" fill="#c9c2b8" stroke="${O}" stroke-width="3"/></g>`);
 
   // the final look (Jaime picked draft A, 2026-12-21): a plain plush with a mustard ribbon bow
   const LOOKS = {
@@ -74,7 +77,6 @@ window.LEELEE = (function () {
       headPatch: patch() + `<ellipse cx="100" cy="136" rx="22" ry="15" fill="${MUZ}"/>`,
       face, paws: DARK, feet: DARK,
       body: L.body(up), neck: L.neck || "", fullChin: !!L.fullChin, hat: L.hat || "", item: L.item,
-      over: (u, opt) => (opt.think ? BUBBLES : ""),
     };
   }
   return {

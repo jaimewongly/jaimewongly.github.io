@@ -3,7 +3,7 @@
 // with a steaming coffee and a plate of Cookie Box cookies.
 // house style: flat fills, one outline colour #7a4e32, dot eyes, flat pink cheeks, no gradients.
 // ART.host(pose): Leelee the panda (js/leelee.js), at her Dim Sums size. idle: holds a book; think: a pencil
-//   to her chin and thought bubbles; tada: waves, book in her other paw. Never dim sum.
+//   to her chin; tada: waves, book in her other paw. Never dim sum.
 // ART.badge(): Leelee's head and shoulders, for the small round spot in the floating hint bubble
 // ART.tile(letter, size): a small letter tile, used in the win burst
 // ART.ornament(): the title plate's one small ornament, an open book
@@ -22,9 +22,10 @@
   function host(pose) {
     pose = HOLD[pose] ? pose : "idle";
     return window.LEELEE.svg("a", pose === "tada" ? "tada" : "idle",
-      { vb: VB, hold: HOLD[pose], think: pose === "think", mood: pose === "tada" ? "happy" : "idle", attrs: `class="host host-${pose}"` });
+      { vb: VB, hold: HOLD[pose], mood: pose === "tada" ? "happy" : "idle", attrs: `class="host host-${pose}"` });
   }
-  const badge = () => window.LEELEE.svg("a", "idle", { vb: "24 38 152 152", hold: "none", attrs: 'class="host host-badge"' });
+  // the hint bubble's round portrait: her whole head, ears and bow, nothing cut off
+  const badge = () => window.LEELEE.svg("a", "idle", { vb: "0 6 200 200", hold: "none", attrs: 'class="host host-badge"' });
 
   const tile = (ch, size) => `<svg viewBox="0 0 40 40" width="${size || 30}" height="${size || 30}" xmlns="http://www.w3.org/2000/svg">
     <rect x="3" y="3" width="34" height="34" rx="7" fill="#fffaf0" stroke="${OL}" stroke-width="2.5"/>
@@ -49,16 +50,21 @@
   }
   // a steaming mug of coffee (the steam drifts up, css .steam) and a little plate of cookies
   function treats(x) {
-    const ck = (k, cx, cy, size, rot) => `<svg x="${cx - size / 2}" y="${cy - size / 2}" width="${size}" height="${size}" viewBox="-60 -60 120 120" overflow="visible"><g transform="rotate(${rot})">${window.COOKIES[k]}</g></svg>`;
+    // each cookie sits on the plate: its lowest edge (in Cookie Box's 120 box) rests on the plate's top
+    const LOW = { vanilla: 44.7, sprinkle: 45.7, dipped: 41.7 }, PLATE = BASE - 4;
+    const ck = (k, cx, size, rot) => { const cy = PLATE + 0.5 - LOW[k] * size / 120;
+      return `<svg x="${(cx - size / 2).toFixed(1)}" y="${(cy - size / 2).toFixed(1)}" width="${size}" height="${size}" viewBox="-60 -60 120 120" overflow="visible"><g transform="rotate(${rot})">${window.COOKIES[k]}</g></svg>`; };
     const m = x, p = x + 40;
+    const MUG = `M${m} ${BASE - 26} H${m + 28} V${BASE - 6} a6 6 0 0 1 -6 6 H${m + 6} a6 6 0 0 1 -6 -6 Z`;
     return `<g class="treats">` +
       `<g class="steam" fill="none" stroke="#fffaf0" stroke-width="3" stroke-linecap="round"><path d="M${m + 10} ${BASE - 30} q-4 -6 0 -11 q4 -5 0 -10"/><path d="M${m + 18} ${BASE - 32} q-4 -6 0 -11 q4 -5 0 -10"/></g>` +
       `<path d="M${m + 26} ${BASE - 21} q10 0 10 7 q0 7 -10 7" fill="none" stroke="${OL}" stroke-width="7" stroke-linecap="round"/><path d="M${m + 26} ${BASE - 21} q10 0 10 7 q0 7 -10 7" fill="none" stroke="#3f7f7b" stroke-width="3" stroke-linecap="round"/>` +
-      `<path d="M${m} ${BASE - 26} H${m + 28} V${BASE - 6} a6 6 0 0 1 -6 6 H${m + 6} a6 6 0 0 1 -6 -6 Z" fill="#3f7f7b" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>` +
+      // the mug: fill, then its mustard band (inside the walls), then the outline on top, so the band never crosses it
+      `<path d="${MUG}" fill="#3f7f7b"/><rect x="${m + 1}" y="${BASE - 18}" width="26" height="5" fill="#f2c66d"/>` +
+      `<path d="${MUG}" fill="none" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>` +
       `<ellipse cx="${m + 14}" cy="${BASE - 26}" rx="14" ry="3.2" fill="#8a5a3c" stroke="${OL}" stroke-width="2.2"/>` +
-      `<rect x="${m}" y="${BASE - 18}" width="28" height="5" fill="#f2c66d"/>` +
-      ck("biscuit", p + 14, BASE - 19, 30, -8) + ck("sprinkle", p + 40, BASE - 18, 31, 7) + ck("dipped", p + 27, BASE - 12, 27, -3) +
-      `<path d="M${p - 2} ${BASE - 4} H${p + 56} Q${p + 54} ${BASE} ${p + 49} ${BASE} H${p + 5} Q${p} ${BASE} ${p - 2} ${BASE - 4} Z" fill="#fffaf0" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/></g>`;
+      ck("vanilla", p + 15, 29, -8) + ck("sprinkle", p + 40, 30, 7) + ck("dipped", p + 27, 26, -3) +
+      `<path d="M${p - 2} ${PLATE} H${p + 56} Q${p + 54} ${BASE} ${p + 49} ${BASE} H${p + 5} Q${p} ${BASE} ${p - 2} ${PLATE} Z" fill="#fffaf0" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/></g>`;
   }
   const TREATS_W = 106, LEE_W = 100;
 
@@ -79,7 +85,9 @@
       if (r < 0.68) return `<rect x="${x}" y="${y + 7}" width="${w}" height="5" fill="${m}"/>`;
       return "";
     };
-    const book = (x, w, h, c) => `<rect x="${x.toFixed(1)}" y="${BASE - h}" width="${w}" height="${h}" rx="2" fill="${c}" stroke="${OL}" stroke-width="2"/>` + deco(+x.toFixed(1), BASE - h, w, h, c);
+    // spine bands and labels sit inside the book: fill, details, then the outline drawn again on top
+    const book = (x, w, h, c) => { const r = `x="${x.toFixed(1)}" y="${BASE - h}" width="${w}" height="${h}" rx="2"`;
+      return `<rect ${r} fill="${c}"/>` + deco(+x.toFixed(1), BASE - h, w, h, c) + `<rect ${r} fill="none" stroke="${OL}" stroke-width="2"/>`; };
     let x = rand(-6, 6), last = "start", planted = false;
     // the next reserved spot: books stop short of it, the spot is drawn, and the books carry on after it
     const nextSpot = () => spots.length ? spots[0] : null;

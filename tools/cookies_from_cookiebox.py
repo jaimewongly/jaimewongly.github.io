@@ -4,7 +4,7 @@ Runs cookies.js in headless Edge, so Cookie Box itself is never edited. Usage: p
 import os, re, html, json, subprocess, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 EDGE = r"C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
-WANT = {"biscuit": "Art.cookie('round',{size:60,dough:'cocoa'})",
+WANT = {"vanilla": "Art.cookie('round',{size:60})",
         "sprinkle": "Art.design('sprinkle-scallop',60)",
         "dipped": "Art.design('chocDip-heart',60)"}
 page = ('<!doctype html><body><pre id="o"></pre><script src="file:///C:/Users/justi/code/cookie-box/js/cookies.js"></script>'
