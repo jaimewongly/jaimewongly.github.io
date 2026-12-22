@@ -86,15 +86,17 @@
       ] },
     ] },
     { id: "jingles", name: "Jingles", game: "Big Top Meadow", pieces: [
+      // Jaime (2026-12-22): the hat and ruffle are one look, so each hat brings its own ruffle (the ruffle can still change after)
       { id: "hat", label: "Jester hat", crop: "50 -14 100 84", options: [
-        { id: "teal", label: "Teal and red", c: { h1: "#4ecdc4", h2: "#ff6b6b", hb: "#ffd166" } },
-        { id: "sky", label: "Sky and butter", c: { h1: "#7fb6e8", h2: "#f5c95a", hb: "#ff8466" } },
-        { id: "mint", label: "Mint and coral", c: { h1: "#8fd3bd", h2: "#ff8466", hb: "#ffd166" } },
-        { id: "navy", label: "Navy and red", c: { h1: "#56709f", h2: "#ff6b6b", hb: "#ffd166" } },
+        { id: "teal", label: "Teal and red", c: { h1: "#4ecdc4", h2: "#ff6b6b", hb: "#ffd166" }, pair: { ruff: "yellow" } },
+        { id: "sky", label: "Sky and butter", c: { h1: "#7fb6e8", h2: "#f5c95a", hb: "#ff8466" }, pair: { ruff: "cream" } },
+        { id: "mint", label: "Mint and coral", c: { h1: "#8fd3bd", h2: "#ff8466", hb: "#ffd166" }, pair: { ruff: "coral" } },
+        { id: "navy", label: "Navy and red", c: { h1: "#56709f", h2: "#ff6b6b", hb: "#ffd166" }, pair: { ruff: "sky" } },
       ] },
-      { id: "ruff", label: "Ruff", crop: "40 132 120 84", options: [
+      { id: "ruff", label: "Ruffle", crop: "40 132 120 84", options: [
         { id: "yellow", label: "Yellow", c: { rf: "#ffd166", rfd: "#f2b43a" } }, { id: "cream", label: "Cream", c: { rf: "#fff6dc", rfd: "#ecd9b0" } },
-        { id: "mint", label: "Mint", c: { rf: "#bfe7d6", rfd: "#98d3bd" } }, { id: "sky", label: "Sky", c: { rf: "#cfe6f7", rfd: "#a9cdea" } },
+        { id: "coral", label: "Coral", c: { rf: "#ffc4b4", rfd: "#f5a08a" } }, { id: "sky", label: "Sky", c: { rf: "#cfe6f7", rfd: "#a9cdea" } },
+        { id: "mint", label: "Mint", c: { rf: "#bfe7d6", rfd: "#98d3bd" } },
       ] },
       { id: "ball", label: "Ball", crop: "136 180 70 70", options: [
         { id: "classic", label: "Yellow and red", c: { b1: "#ffd166", b2: "#ff6b6b" } }, { id: "teal", label: "Teal and yellow", c: { b1: "#4ecdc4", b2: "#ffd166" } },
@@ -173,6 +175,20 @@
   // 100,104; Tile Garden's Hazel and Skunky at 114,101; the lion's mane makes his face wider)
   const FACE = { hazel: [114, 101, 180], skunky: [114, 101, 180], lion: [100, 106, 198] };
   for (const f of FRIENDS) { const [cx, cy, S] = FACE[f.id] || [100, 104, 176]; f.head = `${cx - S / 2} ${cy - S / 2} ${S} ${S}`; f.dx = cx - 100; }
+  // Jaime (2026-12-22): every friend can wear a crown, so a player can crown their favourite. The crowns are Spider
+  // Solitaire's King's crown, Queen's tiara and Jack's circlet (window.CROWNS). [x, y] is where the crown sits: the top of
+  // the head, or of the hat they already wear (measured from the drawings). Capy and Skunky take off the fruit or hat for it.
+  // Lion has his own Crown piece, with the same three.
+  const CROWN_AT = { tumble: [100, 44], capy: [100, 44, "HAT"], baba: [100, 24], skunky: [114, 33, "HAT"], leelee: [100, 44],
+    jingles: [100, 37], daisy: [100, 44], mabel: [100, 32], snowball: [100, 44], hazel: [114, 3], pepper: [100, 6], mochi: [100, 44], pip: [100, 0] };
+  for (const f of FRIENDS) {
+    const at = CROWN_AT[f.id]; if (!at) continue;
+    f.crownAt = at;
+    f.pieces.push({ id: "royal", label: "Crown", crop: `${at[0] - 62} ${at[1] - 34} 124 108`, options: [
+      { id: "none", label: "No crown" }, { id: "king", label: "King's crown", crown: "king" },
+      { id: "queen", label: "Queen's tiara", crown: "queen" }, { id: "jack", label: "Jack's circlet", crown: "jack" },
+    ] });
+  }
   const BY = Object.fromEntries(FRIENDS.map((f) => [f.id, f]));
 
   // ---------------- saving ----------------
@@ -213,12 +229,23 @@
       if (o.c) for (const [t, col] of Object.entries(o.c)) s = s.split(`@${t}@`).join(col);
       if (o.defs) s = s.replace(/^(\s*<svg[^>]*>)/, `$1<defs>${o.defs}</defs>`);
     }
+    // a crown sits on top of everything (and Capy's fruit or Skunky's hat comes off for it)
+    let crown = "";
+    if (f.crownAt) {
+      const o = (f.pieces.find((p) => p.id === "royal").options.find((x) => x.id === sel.royal)) || {};
+      if (o.crown && window.CROWNS) {
+        const [x, y, hides] = f.crownAt;
+        crown = `<g transform="translate(${x} ${y}) scale(1.7)">${window.CROWNS[o.crown]}</g>`;
+        if (hides) frags[hides] = "";
+      }
+    }
     for (const [m, key] of Object.entries(frags)) {
       let frag = (C.frags && C.frags[m] && C.frags[m][key]) || "";
       // colour tokens can sit inside a part too (Leelee's chopstick tips match her bow)
       for (const p of f.pieces) { const o = p.options.find((x) => x.id === sel[p.id]) || p.options[0]; if (o.c) for (const [t, col] of Object.entries(o.c)) frag = frag.split(`@${t}@`).join(col); }
       s = s.split(`@${m}@`).join(frag);
     }
+    if (crown) s = s.replace(/<\/svg>\s*$/, crown + "</svg>");
     // the outer <svg> tag only: our own viewBox, class and size (some games put a class or size there already)
     s = s.replace(/^\s*<svg[^>]*>/, (tag) => tag.replace(/\s(class|width|height|aria-hidden|viewBox)="[^"]*"/g, "")
       .replace("<svg", `<svg class="${cls || ""}" aria-hidden="true" viewBox="${vb || "0 -40 200 290"}"`));
@@ -281,7 +308,7 @@
   function drawTiles() {
     const cur = chosen(friend, piece), base = selOf(friend);
     $("tiles").innerHTML = piece.options.map((o, i) => {
-      const sel = Object.assign({}, base, { [piece.id]: o.id });
+      const sel = Object.assign({}, base, o.pair || {}, { [piece.id]: o.id });
       return `<button class="tile${o === cur ? " on" : ""}" data-o="${o.id}" aria-pressed="${o === cur}">` +
         (o === cur ? `<span class="tick">${HOUSE_ICONS.svg("check")}</span>` : "") +
         `<span class="pic">${drawFriend(friend, sel, piece.crop, 72)}</span><span class="lb">${o.label}${i === 0 ? "<small>usual</small>" : ""}</span></button>`;
@@ -299,7 +326,10 @@
   function wear(o) {
     if (chosen(friend, piece) === o) return;
     choose(friend, piece, o); play("wear");
+    // a piece that comes with a partner (Jingles' hat and ruffle) puts the partner on too
+    if (o.pair) for (const [pid, oid] of Object.entries(o.pair)) { const p = friend.pieces.find((x) => x.id === pid); const po = p && p.options.find((x) => x.id === oid); if (po) choose(friend, p, po); }
     drawStage(true); drawTiles(); refreshPickerFace();
+    if (o.pair) hint(`${o.label} hat, with its matching ruffle.`);
   }
   function refreshPickerFace() {
     const b = $("friends").querySelector(`[data-f="${friend.id}"] .ring`);

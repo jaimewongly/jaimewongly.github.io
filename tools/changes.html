@@ -13,27 +13,25 @@ h1{margin:10px 12px 2px;text-align:center;font-size:21px;font-weight:600;color:#
 .c.u{background:#e6f5f3}.c.n{background:#fff0c9}
 .c svg{display:block;width:100%;height:auto;margin:0 auto}
 </style></head><body>
-<h1>Dress-Up Closet: batch 1 changes</h1>
+<h1>Dress-Up Closet: batch 2 changes</h1>
 <p class="sub">Mint = the usual look. Butter = new.</p>
 <div id="out"></div>
 <script src="../js/house-icons.js"></script><script src="../js/cast.js"></script><script src="../js/closet.js"></script>
 <script>
 const C = window.CLOSET, by = Object.fromEntries(C.FRIENDS.map((f) => [f.id, f]));
-const rows = [
-  ["baba", "neck", "Baba: polka-dot neckerchief", "Back from the first mock-up, next to his four solid ones.", ["red", "dots"], { cap: "blue" }, "26 -10 148 250"],
-  ["skunky", "head", "Skunky: head", "Chef's hat, a flower by her ear (the flower from Hazel's sun hat), or no hat.", null, {}, "14 -26 200 270"],
-  ["lion", "style", "Lion: crowns from Spider Solitaire", "The King's crown, Queen's tiara and Jack's circlet from the Storybook court cards. The Crown colour and Jewel tiles work on all of them.", null, {}, "10 -16 180 250"],
-];
+const cell = (f, sel, vb, label, cls) => `<div class="c ${cls}">${C.drawFriend(f, Object.assign({}, C.selOf(f), sel), vb, 86, "")}${label}</div>`;
 let h = "";
-for (const [id, pid, title, note, only, extra, vb] of rows) {
-  const f = by[id], p = f.pieces.find((x) => x.id === pid);
-  const opts = only ? p.options.filter((o) => only.includes(o.id)) : p.options;
-  h += `<div class="card"><h2>${title}</h2><p>${note}</p><div class="row">` + opts.map((o) => {
-    const sel = Object.assign({}, C.selOf(f), extra, { [pid]: o.id });
-    return `<div class="c ${o === p.options[0] ? "u" : "n"}">${C.drawFriend(f, sel, vb, 86, "")}${o.label}</div>`; }).join("") + `</div></div>`;
-}
-h += `<div class="card"><h2>Lion with each crown in silver and a sky jewel</h2><div class="row">` + by.lion.pieces[0].options.map((o) =>
-  `<div class="c">${C.drawFriend(by.lion, { style: o.id, crown: "silver", gem: "sky" }, "10 -16 180 250", 86, "")}${o.label}</div>`).join("") + `</div></div>`;
+// Jingles: each hat with its own ruffle
+const J = by.jingles, hat = J.pieces.find((p) => p.id === "hat"), ruf = J.pieces.find((p) => p.id === "ruff");
+h += `<div class="card"><h2>Jingles: each hat brings its own ruffle</h2><p>Pick a hat and its matching ruffle goes on too (the ruffle can still be changed after). "Ruff" is now "Ruffle". A new coral ruffle pairs with the mint hat.</p><div class="row">` +
+  hat.options.map((o, i) => cell(J, Object.assign({ hat: o.id }, o.pair), "16 -24 168 250", `${o.label}<br>+ ${ruf.options.find((r) => r.id === o.pair.ruff).label.toLowerCase()} ruffle`, i ? "n" : "u")).join("") + `</div></div>`;
+// crowns: every friend in the King's crown
+const crowned = C.FRIENDS.filter((f) => f.crownAt);
+h += `<div class="card"><h2>A crown for every friend</h2><p>A Crown tab on every friend: no crown (usual), or Spider Solitaire's King's crown, Queen's tiara or Jack's circlet. Here: everyone in the King's crown. Capy and Skunky take off the fruit or hat for it; the rest wear it on top. Lion keeps his own Crown tab.</p><div class="row">` +
+  crowned.map((f) => cell(f, { royal: "king" }, `${(f.dx || 0) - 6} -52 212 300`, f.name, "n")).join("") + `</div></div>`;
+h += `<div class="card"><h2>The three crowns</h2><div class="row">` +
+  ["king", "queen", "jack"].map((k) => cell(by.tumble, { royal: k }, "10 -16 180 250", by.tumble.pieces.find((p) => p.id === "royal").options.find((o) => o.id === k).label, "n")).join("") +
+  cell(by.capy, { royal: "queen" }, "10 -16 180 250", "Capy, tiara", "n") + `</div></div>`;
 document.getElementById("out").innerHTML = h;
 setTimeout(() => { document.title = "H" + document.documentElement.scrollHeight; }, 50);
 </script></body></html>

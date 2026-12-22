@@ -134,6 +134,9 @@ async function run() {
     const at = (g) => `<g transform="translate(100,47) scale(1.55)">${g}</g>`;
     const HAT = { chess: crown, king: at(SP.king), queen: at(SP.queen), jack: at(SP.jack) };
     OUT.friends.lion = { svg: s.slice(0, a) + "@HAT@" + s.slice(b), frags: { HAT } };
+    // the same three crowns in their own gold and rose, for every other friend (Jaime: crown your favourite)
+    const gold = (g) => g.split("@cr@").join("#ffd36a").split("@gem@").join("#f27f98");
+    OUT.crowns = { king: gold(SP.king), queen: gold(SP.queen), jack: gold(SP.jack) };
   }
   // ---------------- Hazel and Skunky (Tile Garden; Skunky as the arcade draws her for Cookie Box) ----------------
   {
