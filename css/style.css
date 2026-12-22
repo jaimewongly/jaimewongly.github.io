@@ -19,6 +19,7 @@
   --run: #fdf0d8;            /* the run you're working on */
   --cross: #f8f1e1;          /* the run crossing it */
   --sel: #ffd37a;
+  --gold: #ffc93c;           /* the selected clue's lettering */
   --same: #d6efe5;
   --ok: #2f8a57;
   --bad: #d9443a;
@@ -132,9 +133,12 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 }
 .cell.clue .ca { top: 7%; right: 6%; }      /* across sum: above the line */
 .cell.clue .cd { bottom: 6%; left: 6%; }    /* down sum: below the line */
-.cell.clue span.focus { background: var(--paper); box-shadow: 0 0 0 1.5px var(--accent); }
+/* the clue you're working on: gold lettering with a brown outline, a touch bigger (no box) */
+.cell.clue span.focus { color: var(--gold); transform: scale(1.14);
+  text-shadow: 1.2px 0 var(--ink), -1.2px 0 var(--ink), 0 1.2px var(--ink), 0 -1.2px var(--ink), 1px 1px var(--ink), -1px -1px var(--ink), 1px -1px var(--ink), -1px 1px var(--ink); }
+.cell.clue .ca.focus { transform-origin: 100% 0; } .cell.clue .cd.focus { transform-origin: 0 100%; }
 .cell.clue span.ok { color: var(--ok); }
-.cell.clue span.over { color: #fff; background: var(--bad); box-shadow: none; }
+.cell.clue span.over { color: #fff; background: var(--bad); box-shadow: none; text-shadow: none; transform: none; }
 .cell.clue span.pop { animation: pop 0.5s; }
 @keyframes pop { 40% { transform: scale(1.45); } }
 

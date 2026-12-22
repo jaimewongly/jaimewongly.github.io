@@ -56,7 +56,7 @@ window.DIMSUM = (function () {
     // lo mai gai: sticky rice wrapped in a lotus leaf, tied with string
     lomaigai: (f) =>
       `<path ${S("#8fbf6a")} d="M8 26 C8 20 12 16 18 16 H42 C48 16 52 20 52 26 V40 C52 46 48 50 42 50 H18 C12 50 8 46 8 40 Z"/>` +
-      `<path d="M30 19.5 V46.5 M30 26 L18 20.5 M30 34 L13 28 M30 26 L42 20.5 M30 34 L47 28" stroke="#6a9a4c" stroke-width="1.6" stroke-linecap="round" fill="none"/>` +
+      `<path d="M30 19.5 V46.5 M30 26 L18 20.5 M30 34 L13 28 M30 26 L42 20.5 M30 34 L47 28 M30 41 L14 36.5 M30 41 L46 36.5 M30 46 L19 43.5 M30 46 L41 43.5" stroke="#6a9a4c" stroke-width="1.6" stroke-linecap="round" fill="none"/>` +
       `<path d="M8 33 H52" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="M8 33 H52" stroke="#f3dfb5" stroke-width="2.4" stroke-linecap="round"/>` +
       `<path ${S("#f3dfb5", 2)} d="M30 33 l-7 -6 q-2 6 0 9 Z M30 33 l7 -6 q2 6 0 9 Z"/>` + (f ? face(30, 42, 0.75) : ""),
     // a bamboo steamer with its lid: slats sit under the band
