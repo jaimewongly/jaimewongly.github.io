@@ -1,21 +1,22 @@
-# Merry Rounds (working name)
+# Merry Rounds
 
-A cozy carousel spinning puzzle for Jaime's Cozy Arcade. Two or three round carousels overlap, so some horse
-spots are shared. Spinning a carousel carries the horses on its shared spots into its neighbour. Spin them until
-every horse stands at the pole wearing its own colour (gold horses belong on the shared spots).
+A cozy rainbow carousel puzzle for Jaime's Cozy Arcade. Little carousel horses on striped poles ride the bands of a
+rainbow under a striped awning. Swipe along a band to slide its horses round (one leaving an end comes back in at the
+other), or swipe a horse outwards to move its whole ray out one band (the outside horse comes back in at the bottom).
+Make the rainbow: every band one colour.
 
 Play: https://jaimewongly.github.io/carousel/
 
-- **Engine** (`js/engine.js`): board shapes (two carousels of 8, three of 6, two of 12, three of 12 in a triangle),
-  spinning, and a two-way shortest-path search. Every puzzle is a scramble of the finished board, so it can always
-  be solved, and its "fewest spins" is the true shortest answer found by the solver.
-- **Modes:** 30 numbered levels (`js/levels.js`, made by `tools/make-levels.html`) and Endless in Easy (two carousels
-  of 8, 3–5 spins), Medium (three carousels of 6, 5–7) and Hard (three carousels of 12, 10–13).
-- **Controls:** drag a carousel round, or the arrow pair for each carousel under the board; keys 1–3 pick a carousel
-  and the arrow keys spin it. Undo, Restart, and Hint (the first spin of a shortest answer; if you've wandered far,
-  the quickest way back onto a known route).
-- **Stars:** three for the fewest spins, two for a few more, one otherwise.
-- **Difficulty check:** `tools/difficulty.html` makes puzzles in each band and reports how often simple strategies
-  solve them.
-- **Art:** PLACEHOLDER. Name, colours and the horse drawing live in `js/art.js`; page colours at the top of
-  `css/style.css`. The display name is `THEME.name`; if it changes, also update `<title>` and the og tags in `index.html`.
+- **Engine** (`js/engine.js`): rainbow boards (`rb3x4` = 3 bands of 4 horses, and so on). Every band and every ray is
+  a loop. A move is one swipe, so sliding a band two spots counts once. A two-way shortest-path search gives the
+  "fewest swipes". Every puzzle is a scramble of the finished rainbow, so it can always be solved.
+  (The older overlapping-carousel shapes are still in the engine, unused.)
+- **Modes:** 30 numbered levels (`js/levels.js`, made by `tools/make-levels.html`): 3 bands × 4 at 1–3 swipes, then
+  3 × 5, 3 × 6, and 4 × 5 (adds the blue band) up to 8. Endless in Easy (3 × 5, 2–3 swipes), Medium (3 × 6, 4–5) and
+  Hard (4 × 5, 6–8).
+- **Controls:** swipe the rainbow, or tap a horse and use the band (left/right) and ray (in/out) arrows under the
+  board; arrow keys too. Undo, Restart, and Hint (an arrow on the board for the first swipe of a shortest answer;
+  if you've wandered far, the quickest way back onto a known route).
+- **Stars:** three for the fewest swipes, two for a few more, one otherwise.
+- **Art:** name, colours and the horse drawing live in `js/art.js`; page colours at the top of `css/style.css`.
+  The display name is `THEME.name`; if it changes, also update `<title>` and the og tags in `index.html`.

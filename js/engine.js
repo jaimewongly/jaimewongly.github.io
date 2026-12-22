@@ -10,6 +10,8 @@
   // apart the middles are (2·cos(theta), in carousel radii) and the spots are lined up so the crossings land on spots.
   const RAD = Math.PI / 180;
   const SHAPES = {
+    // two carousels of 6 that just touch (10 spots, 2 shared): the calm, simplified board
+    duo6: { n: 6, theta: 30, centres: (d) => [[0, 0], [d, 0]] },
     // two carousels of 8 (14 spots, 2 shared)
     duo8: { n: 8, theta: 45, centres: (d) => [[0, 0], [d, 0]] },
     // three small carousels of 6 in a triangle, one spot shared by all three in the middle (13 spots)
@@ -55,18 +57,36 @@
     return { name, n: S.n, rings, spots, owners, target, minGap, moves: rings.length * 2 };
   }
 
+  // ---------- rainbow boards (Rainbow loop, chosen by Jaime 2026-12-21) ----------
+  // "rb3x5" = 3 bands of 5 horses arching over like a rainbow. Every band is a loop you slide along (the
+  // horse leaving one end comes back in at the other), and every ray (one horse from each band) is a loop
+  // too: moving a ray out sends each horse one band out and the outside one back in at the bottom.
+  // Rings are the bands first (ids left to right; dir +1 slides right), then the rays (ids outside in;
+  // dir +1 moves each horse one band in, so "out" is dir -1). Goal: each band one colour.
+  const BANDS = [0, 3, 2, 1];   // outside in: coral, gold, mint, blue
+  function buildRainbow(name) {
+    const m = /^rb(\d+)x(\d+)$/.exec(name);
+    const R = +m[1], C = +m[2];
+    const spots = [], rings = [];
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) spots.push({ r, c });
+    for (let r = 0; r < R; r++) rings.push({ kind: "band", r, ids: Array.from({ length: C }, (_, c) => r * C + c) });
+    for (let c = 0; c < C; c++) rings.push({ kind: "ray", c, ids: Array.from({ length: R }, (_, r) => r * C + c) });
+    const target = spots.map((p) => BANDS[p.r]).join("");
+    return { name, rainbow: true, R, C, rings, spots, target, bands: BANDS.slice(0, R), n: C };
+  }
+
   const cache = {};
-  const shape = (name) => cache[name] || (cache[name] = buildShape(name));
+  const shape = (name) => cache[name] || (cache[name] = /^rb/.test(name) ? buildRainbow(name) : buildShape(name));
 
   // ---------- spinning ----------
   // a move is [ring, dir]: dir +1 turns the carousel clockwise on screen by one spot, -1 anticlockwise
   // each move's "where does every spot's horse come from" list is worked out once per shape
   function perm(sh, ring, dir) {
-    const key = ring * 2 + (dir > 0 ? 0 : 1);
+    const key = ring * 32 + dir + 16;
     if (!sh.perms) sh.perms = [];
     if (sh.perms[key]) return sh.perms[key];
     const from = sh.spots.map((_, i) => i), ids = sh.rings[ring].ids, n = ids.length;
-    for (let k = 0; k < n; k++) from[ids[(k + dir + n) % n]] = ids[k];
+    for (let k = 0; k < n; k++) from[ids[(((k + dir) % n) + n) % n]] = ids[k];
     return (sh.perms[key] = from);
   }
   function spin(sh, state, ring, dir) {
@@ -75,7 +95,17 @@
     for (let i = 0; i < from.length; i++) o += state[from[i]];
     return o;
   }
-  const allMoves = (sh) => { const m = []; for (let r = 0; r < sh.rings.length; r++) m.push([r, 1], [r, -1]); return m; };
+  // a move is one carousel spin; on a rainbow it is one swipe, which may slide a band or ray several spots
+  const allMoves = (sh) => {
+    if (sh._mv) return sh._mv;
+    const m = [];
+    for (let r = 0; r < sh.rings.length; r++) {
+      if (!sh.rainbow) { m.push([r, 1], [r, -1]); continue; }
+      const k = sh.rings[r].ids.length;
+      for (let d = 1; d <= k / 2; d++) { m.push([r, d]); if (d !== k - d) m.push([r, -d]); }
+    }
+    return (sh._mv = m);
+  };
   const score = (sh, state) => { let s = 0; for (let i = 0; i < state.length; i++) if (state[i] === sh.target[i]) s++; return s; };
 
   // ---------- shortest path (two-way search) ----------
@@ -151,7 +181,7 @@
     return null;
   }
 
-  const API = { SHAPES, GOLD, shape, spin, allMoves, score, solve, generate, rng };
+  const API = { SHAPES, GOLD, BANDS, shape, spin, allMoves, score, solve, generate, rng };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   else root.CarouselEngine = API;
 })(typeof window !== "undefined" ? window : globalThis);

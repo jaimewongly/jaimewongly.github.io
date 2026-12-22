@@ -2,24 +2,26 @@
 <p>Makes js/levels.js: each level is a scramble of the finished board, and its par is the true shortest answer.
 Copy the text below into js/levels.js.</p>
 <pre id="out">working…</pre>
-<script src="../js/engine.js"></script>
+<script src="../js/engine.js?v=3"></script>
 <script>
 // [shape, fewest spins from, to]
 const SPEC = [
-  ["duo8", 1, 1], ["duo8", 2, 2], ["duo8", 2, 3], ["duo8", 3, 3], ["duo8", 3, 4], ["duo8", 4, 4], ["duo8", 4, 5], ["duo8", 5, 5],
-  ["trio6", 3, 4], ["trio6", 4, 5], ["trio6", 5, 5], ["trio6", 5, 6], ["trio6", 6, 6], ["trio6", 6, 7], ["trio6", 7, 8],
-  ["duo12", 4, 5], ["duo12", 5, 6], ["duo12", 6, 7], ["duo12", 7, 8], ["duo12", 8, 9],
-  ["trio12", 5, 6], ["trio12", 6, 7], ["trio12", 7, 8], ["trio12", 8, 9], ["trio12", 9, 10], ["trio12", 10, 11], ["trio12", 11, 12], ["trio12", 12, 12], ["trio12", 12, 13], ["trio12", 13, 13],
+  ["rb3x4", 1, 1], ["rb3x4", 1, 1], ["rb3x4", 2, 2], ["rb3x4", 2, 2], ["rb3x4", 3, 3], ["rb3x4", 3, 3],
+  ["rb3x5", 2, 2], ["rb3x5", 3, 3], ["rb3x5", 3, 3], ["rb3x5", 3, 3], ["rb3x5", 4, 4], ["rb3x5", 4, 4], ["rb3x5", 4, 4], ["rb3x5", 5, 5],
+  ["rb3x6", 3, 3], ["rb3x6", 4, 4], ["rb3x6", 4, 4], ["rb3x6", 5, 5], ["rb3x6", 5, 5], ["rb3x6", 5, 5], ["rb3x6", 6, 6], ["rb3x6", 6, 6],
+  ["rb4x5", 4, 4], ["rb4x5", 5, 5], ["rb4x5", 5, 5], ["rb4x5", 6, 6], ["rb4x5", 6, 6], ["rb4x5", 7, 7], ["rb4x5", 7, 7], ["rb4x5", 8, 8],
 ];
 setTimeout(() => {
-  const E = window.CarouselEngine, rows = [];
+  const E = window.CarouselEngine, rows = [], t0 = performance.now();
   SPEC.forEach(([shape, lo, hi], i) => {
     let p = null;
-    for (let seed = 4242 + i * 101; !p; seed++) p = E.generate(shape, lo, hi, seed);
+    // no two levels the same
+    for (let seed = 4242 + i * 101; !p || rows.some((r) => r.includes(p.start)); seed++) p = E.generate(shape, lo, hi, seed);
     rows.push(`  { shape: "${p.shape}", start: "${p.start}", par: ${p.par} },`);
   });
   document.getElementById("out").textContent =
-    "// The numbered levels, made by tools/make-levels.html (scrambles of the finished board; par = the true fewest spins).\n" +
+    "// The numbered levels, made by tools/make-levels.html (scrambles of the finished board; par = the true fewest swipes).\n" +
     "window.LEVELS = [\n" + rows.join("\n") + "\n];\n";
+  document.title = "done " + Math.round(performance.now() - t0) + " ms";
 }, 30);
 </script>
