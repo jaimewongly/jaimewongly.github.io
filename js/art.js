@@ -126,8 +126,8 @@ window.ART = (() => {
       <rect x="${cx - 3.2}" y="${my + 3}" width="6.4" height="4.6" rx="1.3" fill="${BASKET}" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
   }
 
-  // The little balloon on the title plate (it bobs).
-  function mascot() { return `<svg viewBox="6 0 28 38" aria-hidden="true"><g class="m-bal">${balloonShape(1, 5, "", 2.2)}</g></svg>`; }
+  // The little balloon on the title plate (it bobs), in Daisy's colour (Jaime, 2026-12-22: tidier when they match).
+  function mascot() { return `<svg viewBox="6 0 28 38" aria-hidden="true"><g class="m-bal">${balloonShape(1, HOST.h, "", 2.2)}</g></svg>`; }
 
   // the win card: Daisy in her balloon
   function win() { return host(); }
