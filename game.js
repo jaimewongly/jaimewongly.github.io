@@ -65,6 +65,8 @@
     return current.puzzle.groups.findIndex((g) => g.words.map(clean).includes(word));
   }
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  // Reduced motion: no hops, slides, confetti or smooth scroll; jump straight to the end
+  const calm = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------------- Sound (made in the browser, no files) ---------------- */
   let audio = null, out = null;
@@ -473,13 +475,15 @@
 
     // Little hop, in the order the words sit on the board
     const tiles = [...els.board.querySelectorAll(".tile")].filter((t) => picks.includes(t.dataset.word));
-    for (let k = 0; k < tiles.length; k++) {
-      tiles[k].classList.remove("jump");
-      void tiles[k].offsetWidth;
-      tiles[k].classList.add("jump");
-      await wait(90);
+    if (!calm()) {
+      for (let k = 0; k < tiles.length; k++) {
+        tiles[k].classList.remove("jump");
+        void tiles[k].offsetWidth;
+        tiles[k].classList.add("jump");
+        await wait(90);
+      }
+      await wait(380);
     }
-    await wait(380);
 
     const counts = {};
     levels.forEach((lv) => { counts[lv] = (counts[lv] || 0) + 1; });
@@ -515,8 +519,7 @@
     const solvedWords = st.order.filter((w) => st.solved.includes(groupOf(w)));
     const rest = st.order.filter((w) => !st.solved.includes(groupOf(w)) && !picks.includes(w));
     st.order = solvedWords.concat(picks, rest);
-    renderBoard(before);
-    await wait(420);
+    if (!calm()) { renderBoard(before); await wait(420); }
     // 2. Turn them into a coloured bar
     selected = [];
     st.solved.push(lv);
@@ -524,11 +527,11 @@
     sfx.right();
     renderBoard(null);
     const bars = els.board.querySelectorAll(".group-bar");
-    bars[bars.length - 1].style.animation = "";
+    if (!calm()) bars[bars.length - 1].style.animation = "";
     if (st.solved.length === 4) {
       st.result = "won";
       writeSaves();
-      await wait(450);
+      if (!calm()) await wait(450);
       finish(true);
     }
   }
@@ -595,7 +598,7 @@
     els.controls.hidden = true;
     renderHearts(false);
     els.share.textContent = "Copy my result";
-    if (scroll) setTimeout(() => els.end.scrollIntoView({ behavior: "smooth", block: "center" }), 150);
+    if (scroll) setTimeout(() => els.end.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "center" }), 150);
   }
 
   function shareText() {
@@ -625,6 +628,7 @@
   }
 
   function confetti() {
+    if (calm()) return;
     for (let i = 0; i < 90; i++) {
       const c = document.createElement("i");
       c.style.left = Math.random() * 100 + "vw";

@@ -238,6 +238,9 @@ main { max-width: 640px; margin: 0 auto; padding: 0 12px 40px; }
 h2.unveil { animation: unveil .8s cubic-bezier(.3, 1.5, .5, 1) both; }
 @keyframes unveil { 0% { opacity: 0; filter: blur(8px); transform: scale(.7); } 100% { opacity: 1; filter: blur(0); transform: scale(1); } }
 @keyframes shimmer { 0%, 100% { transform: scale(1) rotate(0); } 30% { transform: scale(1.06) rotate(-2deg); } 60% { transform: scale(1.06) rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .unveil .reveal-label, .unveil .reveal-title, h2.unveil, .tile.jump { animation: none; }
+}
 .end-panel p { margin: 6px 0 14px; color: var(--ink-soft); }
 .share-grid { display: inline-grid; gap: 4px; margin-bottom: 16px; }
 .share-grid .row { display: flex; gap: 4px; }
