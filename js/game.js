@@ -140,6 +140,7 @@
 
   /* ---------------- screens ---------------- */
   function showPicker() {
+    stopShow();
     if (M) persist();
     M = null; timerStart = 0;
     $("play").hidden = true; $("picker").hidden = false; $("backBtn").hidden = true; $("helpBtn").hidden = false; $("arcadeBtn").hidden = false;
@@ -171,6 +172,7 @@
   });
 
   function openPuzzle(idx) {
+    stopShow();
     M = MODELS[idx];
     S = getState(M.raw.id);
     S.L = S.L || {}; S.rv = S.rv || []; S.w = S.w || [];
@@ -583,7 +585,55 @@
     $("winNext").textContent = idx < MODELS.length - 1 ? "Next puzzle" : "All puzzles";
     setHint(`Solved! Tap any clue and press <b class="ib">${ICON.why} Explain</b> to see why it works.`, true);
     $("toast").classList.remove("show");
-    setTimeout(() => { openSheet("winBack"); winOverBoard(); }, reduced ? 100 : 700);
+    stopShow();
+    const showCard = () => { stopShow(); openSheet("winBack"); winOverBoard(); };
+    if (reduced) { winTimers.push(setTimeout(showCard, 100)); return; }
+    // the finished answers light up word by word in clue order (Across, then Down), each one's squares
+    // flashing a brighter fill while its clue ticks off in the list. The whole run is capped near 1.5 s:
+    // with many words, several light up together. The card waits for the last one; a tap or key skips.
+    const order = [...M.entries.filter((x) => x.d === "A"), ...M.entries.filter((x) => x.d === "D")];
+    const FLASH = 450, per = Math.ceil(order.length / 10), groups = Math.ceil(order.length / per);
+    const gap = groups > 1 ? Math.min(160, (1500 - FLASH) / (groups - 1)) : 0, START = 400;
+    const cellsEl = {};
+    $("grid").querySelectorAll(".cell[data-i]").forEach((el) => { cellsEl[el.dataset.i] = el; });
+    $("lists").classList.add("ticking");
+    for (let g = 0; g < groups; g++) {
+      winTimers.push(setTimeout(() => {
+        order.slice(g * per, (g + 1) * per).forEach((e) => {
+          e.cells.forEach((i) => { const el = cellsEl[i]; if (el) { el.classList.remove("lit"); void el.offsetWidth; el.classList.add("lit"); } });
+          const li = document.querySelector(`.list-col li[data-k="${e.key}"]`);
+          if (li) li.classList.add("lit");
+        });
+        tone(988 + g * 60, 0, 0.06, "triangle", 0.04);
+      }, START + g * gap));
+    }
+    winTimers.push(setTimeout(showCard, START + (groups - 1) * gap + FLASH + 150));
+    armSkip(showCard);
+  }
+  // Ends the light-up (the squares settle back to mint, every clue keeps its tick) and stops the skip listener.
+  let winTimers = [], winSkipOff = null;
+  function stopShow() {
+    winTimers.forEach(clearTimeout); winTimers = [];
+    if (winSkipOff) winSkipOff();
+    document.querySelectorAll(".cell.lit, .list-col li.lit").forEach((el) => el.classList.remove("lit"));
+    $("lists").classList.remove("ticking");
+  }
+  // Tap-to-skip: a tap or key anywhere during the show calls onSkip, and the click that follows the tap
+  // is swallowed so it can't land on the card. Stops listening when the card shows or a puzzle opens.
+  function armSkip(onSkip) {
+    const eat = (e) => { e.stopPropagation(); e.preventDefault(); };
+    const go = (e) => {
+      if (e.type === "keydown" && ["Shift", "Control", "Alt", "Meta"].includes(e.key)) return;
+      off(); e.preventDefault(); e.stopPropagation();
+      if (e.type === "pointerdown") {
+        addEventListener("click", eat, { capture: true, once: true });
+        setTimeout(() => removeEventListener("click", eat, true), 600);
+      }
+      onSkip();
+    };
+    const off = () => { removeEventListener("pointerdown", go, true); removeEventListener("keydown", go, true); winSkipOff = null; };
+    addEventListener("pointerdown", go, true); addEventListener("keydown", go, true);
+    winSkipOff = off;
   }
   function burst() {
     if (reduced) return;

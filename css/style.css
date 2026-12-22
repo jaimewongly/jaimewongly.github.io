@@ -195,6 +195,11 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 12px; }
 @keyframes pop { from { transform: scale(0.6); } to { transform: scale(1); } }
 .grid.won .cell:not(.block) { animation: wonWave 0.7s ease-out both; animation-delay: calc(var(--d) * 28ms); }
 @keyframes wonWave { 0% { background: #fffdf8; } 40% { background: var(--mint); } 100% { background: #e3f1ec; } }
+/* then the answers light up word by word: each word's squares flash mustard and their letters hop */
+.grid.won .cell.lit:not(.block) { animation: wonWave 0.7s ease-out both, litUp 0.45s ease-out; animation-delay: calc(var(--d) * 28ms), 0s; }
+@keyframes litUp { 0% { background: #e3f1ec; } 30% { background: var(--mustard); } 60% { background: var(--mustard); } 100% { background: #e3f1ec; } }
+.cell.lit .l { animation: litHop 0.45s ease-out; }
+@keyframes litHop { 0%, 100% { transform: translateY(calc(var(--cell) * 0.05)) scale(1); } 35% { transform: translateY(calc(var(--cell) * -0.06)) scale(1.28); } }
 
 .tools { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .tool {
@@ -235,6 +240,12 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
 .list-col li.cross { background: var(--peach-soft); }
 .list-col li.done { color: #9a8a80; }
 .list-col li.done span::after { content: " ✓"; color: var(--mint-deep); font-weight: 800; }
+/* while the answers light up, each clue gets its tick as its word lights */
+.lists.ticking li.done:not(.lit) span::after { visibility: hidden; }
+.list-col li.lit { animation: litClue 0.45s ease-out; }
+.list-col li.lit span::after { display: inline-block; animation: litTick 0.35s ease-out; }
+@keyframes litClue { 30%, 60% { background: var(--butter); } }
+@keyframes litTick { 0% { transform: scale(0.2); } 60% { transform: scale(1.5); } 100% { transform: scale(1); } }
 
 /* on-screen keyboard (touch screens) */
 .keyboard { display: none; }
