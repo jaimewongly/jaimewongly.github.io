@@ -1,4 +1,4 @@
-"""Draws img/footprints.svg: the sandy-dirt wallpaper tile with four monster trails
+"""Draws img/footprints.svg: the sandy-dirt wallpaper tile (and the two phone layers) with four monster trails
 (bird, claw, webbed, blobby), each one foot type walking left, right, left, right."""
 import math, pathlib
 BG, INK = "#f0e2cb", "#dcc29c"
@@ -12,14 +12,37 @@ T = 360  # tile size in CSS px
 # foot, start x, start y, heading (deg, 0 = up), steps, size
 TRAILS = [("bird", 40, 330, 20, 6, 1.7), ("claw", 330, 40, 200, 5, 1.8),
           ("web", 120, 70, 100, 5, 1.7), ("blob", 300, 300, 290, 4, 2.0)]
-out = []
-for k, x, y, ang, steps, sc in TRAILS:
-    r = math.radians(ang); fx, fy, sx, sy = math.sin(r), -math.cos(r), math.cos(r), math.sin(r)
-    stride, side = 15 * sc, 3.6 * sc
-    for i in range(steps):
-        left = i % 2 == 0; o = -side if left else side
-        px, py = x + fx * stride * i + sx * o, y + fy * stride * i + sy * o
-        out.append(f'<g transform="translate({px:.1f} {py:.1f}) rotate({ang}) scale({sc if left else -sc} {sc})">{FEET[k](INK, BG)}</g>')
-svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{T}" height="{T}" viewBox="0 0 {T} {T}">{"".join(out)}</svg>\n'
-pathlib.Path(__file__).resolve().parent.parent.joinpath("img", "footprints.svg").write_text(svg, encoding="utf-8")
-print(len(svg), "bytes")
+IMG = pathlib.Path(__file__).resolve().parent.parent / "img"
+
+def draw(trails, k_scale=1.0):
+    out = []
+    for k, x, y, ang, steps, sc in trails:
+        sc *= k_scale
+        r = math.radians(ang); fx, fy, sx, sy = math.sin(r), -math.cos(r), math.cos(r), math.sin(r)
+        stride, side = 15 * sc, 3.6 * sc
+        for i in range(steps):
+            left = i % 2 == 0; o = -side if left else side
+            px, py = x + fx * stride * i + sx * o, y + fy * stride * i + sy * o
+            out.append(f'<g transform="translate({px:.1f} {py:.1f}) rotate({ang}) scale({round(sc if left else -sc, 2)} {round(sc, 2)})">{FEET[k](INK, BG)}</g>')
+    return "".join(out)
+
+def write(name, w, h, body):
+    svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">{body}</svg>\n'
+    (IMG / name).write_text(svg, encoding="utf-8"); print(name, len(svg), "bytes")
+
+# the repeating tile (shown at 1.4x in css: 504px)
+write("footprints.svg", T, T, draw(TRAILS))
+
+# phones: the board covers most of the screen, so the trails walk through the open gaps instead.
+# Drawn 1:1 in CSS px at the tile's 1.4x size, for a 390px-wide phone (css centres them).
+P = 1.4
+PHONE_TOP = [  # 390 x 330, pinned to the top: header, pickers, the strip above the board
+  ("claw", 380, 84, 270, 6, 1.8),     # walks left between the header and the mode cards
+  ("bird", 378, 236, 300, 5, 1.7),    # climbs up-left through the gap right of the size/difficulty tabs
+  ("web", 14, 304, 90, 9, 1.7),       # crosses the strip between the pills and the board
+]
+PHONE_BOTTOM = [  # 390 x 160, pinned to the bottom: the strip under the board
+  ("blob", 372, 40, 272, 8, 2.0),     # walks left between the board and the bottom buttons
+]
+write("footprints-phone-top.svg", 390, 330, draw(PHONE_TOP, P))
+write("footprints-phone-bottom.svg", 390, 160, draw(PHONE_BOTTOM, P))

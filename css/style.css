@@ -25,6 +25,11 @@ body {
   -webkit-tap-highlight-color: transparent;
   overflow: hidden;
 }
+/* phones: the board would hide most of the tile, so a few trails walk through the open gaps instead */
+@media (max-width: 599px) {
+  body { background: url("../img/footprints-phone-top.svg") 50% 0 / 390px 330px no-repeat,
+    url("../img/footprints-phone-bottom.svg") 50% 100% / 390px 160px no-repeat, var(--bg); }
+}
 button { font: inherit; color: inherit; cursor: pointer; }
 
 #app {
