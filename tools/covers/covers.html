@@ -36,6 +36,7 @@ const friend = (id, x, y, w, extra = "") => FRIENDS && add(`<img class="fr" src=
 const friendCut = (id, x, y, w, h, extra = "") => FRIENDS && add(`<div class="clip" style="left:${x - 40}px;top:${y - 40}px;width:${w + 80}px;height:${h + 40}px"><img src="${FR}${id}.png" style="left:40px;top:40px;width:${w}px;${extra}"></div>`);
 // the soft wall: the page's colour lightened, with white polka dots (as Cookie Box)
 function wall(c, dots = "rgba(255,255,255,.55)") {
+  window.WALL = c;
   document.body.style.background = c;
   document.body.style.backgroundImage = `radial-gradient(${dots} 3px, transparent 3.6px)`;
   document.body.style.backgroundSize = "40px 40px";
@@ -112,7 +113,7 @@ if (C === "little-lagoons-v1") {
     <g fill="none" stroke="#e9fbf8" stroke-width="4" stroke-linecap="round"><path d="M150 296 q90 18 180 0"/><path d="M176 314 q64 12 128 0"/></g>`);
 }
 
-if (C === "carrot-patch") {
+if (C === "carrot-patch-v2") {
   wall("#d3f0c0");
   let g = "";
   const X0 = 196, Y0 = 262;
@@ -141,6 +142,10 @@ const CODE = "file:///C:/Users/justi/code/";
 const load = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
 const board = (id, x, y, w, rot = 0) => add(`<img class="board" src="boards/${id}.png" style="left:${x}px;top:${y}px;width:${w}px;transform:rotate(${rot}deg)">`);
 const art = (svgStr, x, y, w, h, extra = "") => add(`<div class="art" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${extra}">${svgStr}</div>`);
+// the shelf every friend stands on (Jaime, 2026-12-21: as Teacup Cryptics, so nobody floats): the wall colour a shade
+// deeper, with soft white stripes like a tablecloth. Drawn before the board, so the board sits in front of it.
+const shade = (hex, k = 0.9) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
+const shelf = (y = 440, fill) => band(y, fill || shade(window.WALL || "#f1e6f8"), `<g stroke="#ffffff" stroke-width="5" opacity=".55">${Array.from({ length: 34 }, (_, i) => `<path d="M${-400 + i * 40} ${y} V490"/>`).join("")}</g>`);
 const band = (y, fill, extra = "") => svg(`<rect x="-400" y="${y}" width="1280" height="${480 - y + 10}" fill="${fill}"/><path d="M-400 ${y} H880" ${S}/>${extra}`);
 
 if (C === "teacup-cryptics") {
@@ -172,7 +177,7 @@ if (C === "slitherlink") {
     <g fill="#fff" ${S} stroke-width="2.6"><circle cx="-100" cy="-12" r="12"/><circle cx="-112" cy="-34" r="9"/><circle cx="-128" cy="-50" r="6"/></g>`));
 }
 
-if (C === "little-lagoons") {
+if (C === "little-lagoons-v2") {
   wall("#bfe8e2");
   board("little-lagoons", 132, 14, 330, 2);
   band(398, "#7fd0cf", `<g fill="none" stroke="#e9fbf8" stroke-width="4" stroke-linecap="round"><path d="M250 436 q14 -8 28 0"/><path d="M380 450 q14 -8 28 0"/><path d="M200 462 q14 -8 28 0"/></g>
@@ -195,13 +200,14 @@ const B5 = {
 if (B5[C]) {
   const [w, bx, by, bw, f, fx, fy, fw] = B5[C];
   wall(w);
+  shelf();
   board(C, bx + (+(Q.get("bx") || 0)), by, bw, 2);
   if (FRIENDS) f === "luigi" ? add(`<img class="fr" src="boards/picross-cat.png" style="left:${fx}px;top:${fy}px;width:${fw}px">`) : friend(f, fx, fy, fw);
 }
 
 const B6 = {   // the approved friends sheet (Jaime, 2026-12-21): [wall, board x, y, w, friend x, y, w]; friends exported from newfriends.html at its scale x1.06
   "fish-tanks": ["#d8eff8", 128, 24, 330, 4, 302, 137],
-  "double-bubble": ["#d8eff8", 130, 24, 328, 4, 276, 152],
+  "double-bubble": ["#ffe6ee", 128, 24, 327, 4, 275, 157]   /* the cupcake style (Jaime) */,
   "noon-and-moon": ["#fff1ca", 128, 24, 330, 4, 276, 144],
   "little-constellations": ["#e6e4f8", 128, 24, 330, 4, 293, 159],
   "patchwork-sums": ["#ffeaef", 128, 24, 330, 4, 265, 180],
@@ -213,21 +219,27 @@ const B6 = {   // the approved friends sheet (Jaime, 2026-12-21): [wall, board x
   "cake-stacks": ["#ffe9df", 128, 24, 330, 4, 275, 151],
   "masyu": ["#e0eefa", 128, 24, 330, 4, 299, 137],
   "crossroads": ["#dff2d4", 128, 24, 330, 4, 265, 151],
-  "toy-box": ["#cdd8c7", 146, 24, 312, 4, 293, 134],
+  "toy-box": ["#cdd8c7", 128, 24, 330, 4, 293, 134]   /* medium level 82, a full box */,
   "galaxies": ["#eee8f8", 128, 24, 330, 4, 300, 139],
-  "cookie-box": ["#fce8ed", 128, 50, 330, 4, 271, 179],
+  "cookie-box": ["#fce8ed", 128, 24, 330, 4, 271, 179]   /* a hard 3x3 box with five cookies in */,
   "circuit-trace": ["#e0efe4", 200, 24, 258, 4, 278, 160],
   "hamster-tubes": ["#faefd7", 128, 24, 330, 4, 307, 135],
+  "carrot-patch": ["#e4f4da", 130, 24, 327, 4, 266, 123],      // Clover, the peeker drawing
+  "little-lagoons": ["#dcf2ee", 132, 24, 326, 4, 300, 129],    // Capy standing by the board, no water (Jaime)
+  "balance": ["#dcf2f1", 128, 24, 330, 4, 261, 128],           // a square of the real game, Pip with his stones
 };
+const PEEK = { "tile-garden": 1, "carrot-patch": 1, "little-lagoons": 1 };   // friends drawn from their arcade peeker
 if (B6[C]) {
   const [w, bx, by, bw, fx, fy, fw] = B6[C];
   wall(w);
+  shelf();
   board(C, bx + (+(Q.get("bx") || 0)), by, bw, 2);
-  if (FRIENDS) C === "tile-garden" ? friend("tile-garden", fx, fy, fw) : add(`<img class="fr" src="boards/fr-${C}.png" style="left:${fx}px;top:${fy}px;width:${fw}px">`);
+  if (FRIENDS) PEEK[C] ? friend(C, fx, fy, fw) : add(`<img class="fr" src="boards/fr-${C}.png" style="left:${fx}px;top:${fy}px;width:${fw}px">`);
 }
 
 if (C === "fours-company") {
   wall("#e6d8f6");
+  shelf();
   board("fours-company", 38, 104, 416, 2);
   if (FRIENDS) friend("yarn-paws", 6, 300, 150);
 }
@@ -260,11 +272,12 @@ if (C === "picross") {
   document.body.style.background = "#f2e4cf";
   document.body.style.backgroundImage = "linear-gradient(#dcc3a2 1.5px, transparent 1.5px), linear-gradient(90deg, #dcc3a2 1.5px, transparent 1.5px), linear-gradient(#e6d3b9 1px, transparent 1px), linear-gradient(90deg, #e6d3b9 1px, transparent 1px)";
   document.body.style.backgroundSize = "90px 90px, 90px 90px, 18px 18px, 18px 18px";
+  window.WALL = "#f2e4cf"; shelf();
   add(`<img class="board" src="boards/picross.png" style="left:110px;top:22px;width:330px;transform:rotate(2deg);background:#fffaf3;box-shadow:0 5px 0 #e3cdb4;border-width:2.5px">`);
   // the friend: the Four's Company cat body recoloured in Yarn Paws' tuxedo palette (fur #8a8592, white blaze and muzzle), at its true size
   if (FRIENDS) add(`<img class="fr" src="boards/picross-cat.png" style="left:6px;top:300px;width:150px">`);
 }
-if (C === "balance") {
+if (C === "balance-v2") {
   // Wobble Rock: drawn with the game's own art (sea, island, stone heads, blocks), a stacked tower of mixed pieces
   await load(CODE + "balance/js/levels.js"); await load(CODE + "balance/js/art.js");
   const W = Math.max(window.innerWidth, document.documentElement.clientWidth) + 2, H = 480, k = Number(Q.get("k") || 0.7);

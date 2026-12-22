@@ -241,10 +241,9 @@ const KIT = {
   // Patchwork Sums option: Skunky with the spool
   skunky: { skunky: true },
   hazelspool: { skunky: true, hazel: true },
-  cupcakeK: { src: "cozy-kitchen/js/mascots.js", who: "pepper", pose: "tada", noItem: true, patch: { belly: "#fff3e3" },
-    after: `<g transform="translate(30 116) scale(1.5)">
-      <path ${S("#9fd3ef", 3)} d="M-13 0 L-9 17 H9 L13 0 Z"/><path d="M-5 2 L-3.5 15 M5 2 L3.5 15" stroke="#fff" stroke-width="1.8"/>
-      <path ${S("#ffc2d0", 3)} d="M-15 1 Q-17 -9 -7 -10 Q-5 -19 4 -16 Q14 -14 13 -5 Q19 -2 15 1 Z"/><circle ${S("#e8505b", 3)} cx="1" cy="-19" r="4"/></g>` },
+  // Double Bubble: Pepper holds the game's own cherry cupcake (its 32 tile), the cupcake style on the cover (Jaime)
+  cupcakeK: { src: "cozy-kitchen/js/mascots.js", who: "pepper", pose: "tada", noItem: true, patch: { belly: "#fff3e3" }, ffcake: 4,
+    after: `FFCAKE` },
   cakeK: { src: "little-lagoons/js/mascots.js", who: "capy", pose: "idle", noItem: true, hamster: true, chef: true, fix: withWhiskers,
     after: `<g transform="translate(166 196) scale(1.8)">
       <ellipse ${S("#fffaf2", 3)} cx="0" cy="13" rx="18" ry="4"/><rect ${S("#f6c8e0", 3)} x="-14" y="-1" width="28" height="13" rx="3"/>
@@ -338,6 +337,7 @@ async function kitSvg(k) {
 
   const s = MASCOTS.build(spec, k.pose, { mood: "idle", noItem: !!k.noItem });
   let after = k.after || "";
+  if (k.ffcake !== undefined) { await load(CODE + "fins-and-frosting/js/stickers.js"); after = after.replace("FFCAKE", decodeURIComponent(FF_STICKERS.cupcake[k.ffcake]().split(",").slice(1).join(",")).replace(/<svg [^>]*?(viewBox="[^"]*")[^>]*>/, (m, vb) => `<svg x="-14" y="66" width="84" height="84" ${vb}>`)); }
   if (k.gems) { delete window.GEMS; await load(CODE + "sparkle-swap/js/gems.js"); after = after.replace(/GEM:(\w+)/g, (_, kd) => GEMS.url(GEMS.DEFAULT_SET, kd)); }
   return s.replace("</svg>", after + "</svg>");
 }
