@@ -475,10 +475,10 @@
   }
   function disarmSkip() { if (skipOff) { skipOff(); skipOff = null; } }
 
-  /* a sky full of coral sky lanterns rises from the bottom of the screen right up past the top */
+  /* a sky of coral sky lanterns rises from the bottom of the screen right up past the top */
   function skyFlight() {
     const sky = $('sky'), W = window.innerWidth, H = window.innerHeight;
-    const N = Math.round(Math.max(44, Math.min(60, W * H / 5200)));
+    const N = Math.round(Math.max(18, Math.min(26, W * H / 13000)));   // about 40% of the old 44-60 (Jaime: too many)
     // a lantern's paper body is about half its box: body ~40-70 px on a phone, a little more on a big screen
     const body = Math.max(48, Math.min(76, Math.min(W, H) * 0.145));
     const cols = [...Array(N).keys()];
