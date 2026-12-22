@@ -94,6 +94,7 @@
     hist = g.hist || []; done = !!g.done; hintsUsed = g.hints || 0;
     elapsed = g.time || 0;
     sel = -1;
+    stopWinShow();
     buildBoard();
     renderAll();
     renderChrome();
@@ -460,12 +461,15 @@
       el.face[d].classList.add("on");
       if (!instant && !reduced()) { const e = el.eye[d]; e.classList.remove("cheer"); void e.getBBox(); e.classList.add("cheer"); }
     };
-    if (instant || reduced()) { renderAll(); order.forEach(dress); }
+    stopWinShow();
+    const show = !instant && !reduced();
+    if (!show) { renderAll(); order.forEach(dress); }
     else {
       // paint the finished look over the light tints step by step
       const was = done; done = false; renderAll(); done = was;
-      order.forEach((d, i) => setTimeout(() => dress(d), 90 * i));
-      setTimeout(renderAll, 90 * D + 50);
+      winShow = { timers: [], skip: null };
+      order.forEach((d, i) => winShow.timers.push(setTimeout(() => dress(d), 90 * i)));
+      winShow.timers.push(setTimeout(renderAll, 90 * D + 50));
     }
     renderChrome();
     const subs = TH.words.winSubs;
@@ -477,7 +481,33 @@
     $("next-btn").textContent = S.mode === "daily" ? "Try Endless" : "Next puzzle";
     if (instant) return;
     if (newBest) $("best-pill").classList.add("new-best");
-    setTimeout(() => { placeRibbon(); $("ribbon").classList.add("show"); }, reduced() ? 0 : Math.min(1400, 90 * D + 400));
+    const toCard = () => { stopWinShow(); placeRibbon(); $("ribbon").classList.add("show"); };
+    if (!show) { setTimeout(toCard, 0); return; }
+    // the card waits about 2 s so the dressed-up monsters and their cheer are seen (longer on big boards)
+    winShow.timers.push(setTimeout(toCard, Math.min(3000, Math.max(2000, 90 * D + 1300))));
+    // a tap or key during the show skips to the card: everyone dressed at once, and the click after it is swallowed
+    winShow.skip = ev => {
+      ev.preventDefault(); ev.stopPropagation();
+      winShow.timers.forEach(clearTimeout);
+      renderAll();   // done is set, so every square gets its finished texture
+      el.face.forEach(f => f.classList.add("on"));
+      if (ev.type === "pointerdown" || ev.key === " " || ev.key === "Enter") swallowClick();
+      toCard();
+    };
+    document.addEventListener("pointerdown", winShow.skip, true);
+    document.addEventListener("keydown", winShow.skip, true);
+  }
+  let winShow = null;   // { timers, skip } while the win show runs
+  function stopWinShow() {
+    if (!winShow) return;
+    winShow.timers.forEach(clearTimeout);
+    if (winShow.skip) { document.removeEventListener("pointerdown", winShow.skip, true); document.removeEventListener("keydown", winShow.skip, true); }
+    winShow = null;
+  }
+  function swallowClick() {
+    const eat = ev => { ev.preventDefault(); ev.stopPropagation(); document.removeEventListener("click", eat, true); };
+    document.addEventListener("click", eat, true);
+    setTimeout(() => document.removeEventListener("click", eat, true), 600);
   }
   function hideRibbon() { $("ribbon").classList.remove("show"); }
   // the win card sits right over the middle of the board
