@@ -88,6 +88,20 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .face .tooth { fill: #fffdf8; stroke: var(--outline); stroke-width: .26; stroke-linejoin: round; stroke-linecap: round; }
 .face .grin { fill: var(--outline); stroke: var(--outline); stroke-width: .3; stroke-linejoin: round; }
 .face .teeth { fill: #fffdf8; }
+/* the win: mouths chomp on Monster Stomp's three stomps (0, .3, .6 s), open wide for its roar (.9 to 1.75 s), then rest;
+   wings flap round their roots. Only while .react is on (never with reduced motion). */
+.face .open { opacity: 0; }
+.face .gob { fill: var(--outline); stroke: var(--outline); stroke-width: .3; stroke-linejoin: round; }
+.face .tongue { fill: #f2849c; }
+.face.react .shut { animation: mshut 1.8s linear var(--rd, 0s) both; }
+.face.react .open { animation: mopen 1.8s linear var(--rd, 0s) both; transform-origin: 0 3.2px; }
+@keyframes mshut { 0%, 8.8% { opacity: 0; } 8.9%, 16.6% { opacity: 1; } 16.7%, 25.5% { opacity: 0; } 25.6%, 33.2% { opacity: 1; }
+  33.3%, 42.1% { opacity: 0; } 42.2%, 49.9% { opacity: 1; } 50%, 97.1% { opacity: 0; } 97.2%, 100% { opacity: 1; } }
+@keyframes mopen { 0%, 8.8% { opacity: 1; transform: scale(.92, .8); } 8.9%, 16.6% { opacity: 0; } 16.7%, 25.5% { opacity: 1; transform: scale(.92, .8); }
+  25.6%, 33.2% { opacity: 0; } 33.3%, 42.1% { opacity: 1; transform: scale(.92, .8); } 42.2%, 49.9% { opacity: 0; transform: scale(.92, .8); }
+  50% { opacity: 1; transform: scale(.92, .8); } 56%, 97.1% { opacity: 1; transform: none; } 97.2%, 100% { opacity: 0; } }
+.face.react .wing { animation: flap .3s ease-in-out var(--rd, 0s) 6; transform-origin: -3.1px -.2px; }
+@keyframes flap { 40% { transform: rotate(16deg); } 80% { transform: rotate(-7deg); } }
 .eye .selring { fill: #fffdf8; fill-opacity: .55; stroke: var(--accent); stroke-width: .75; stroke-dasharray: 1.5 1.1; opacity: 0; transition: opacity .2s; }
 .eye.sel .selring { opacity: 1; animation: selspin 6s linear infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes selspin { to { transform: rotate(360deg); } }

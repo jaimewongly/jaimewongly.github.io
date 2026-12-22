@@ -169,7 +169,8 @@
       mouthOf[d] = choose(d, fits, mouthOf, "mouth");
     }
   }
-  const mouthSvg = d => { const up = liftOf[d][mouthOf[d]], m = TH.mouths[mouthOf[d]].svg;
+  // the mouth as it rests (.shut) and wide open (.open, only seen while the monsters chomp and cheer on a win)
+  const mouthSvg = d => { const up = liftOf[d][mouthOf[d]], mo = TH.mouths[mouthOf[d]], m = `<g class="shut">${mo.svg}</g><g class="open">${mo.open}</g>`;
     return up > 0 ? `<g transform="translate(0 ${-up})">${m}</g>` : m; };
   // about one monster in three gets horns or wings, but only if they fit inside its own (finished) shape
   function extraFor(d, x, y) {
@@ -507,6 +508,11 @@
       winShow = { timers: [], skip: null };
       order.forEach((d, i) => winShow.timers.push(setTimeout(() => dress(d), 90 * i)));
       winShow.timers.push(setTimeout(renderAll, 90 * D + 50));
+      // and they all react together, in time with Monster Stomp: a chomp on each of its three stomps, a big open
+      // mouth for its roar, wings flapping all the while; then they rest (about 1.8 s, a hair apart)
+      el.face.forEach((f, d) => { f.classList.remove("react"); f.style.setProperty("--rd", `${(hashStr(`r-${d}`) % 5) * 12}ms`); });
+      void $("svg").getBBox();
+      el.face.forEach(f => f.classList.add("react"));
     }
     renderChrome();
     const subs = TH.words.winSubs;
@@ -527,7 +533,7 @@
       ev.preventDefault(); ev.stopPropagation();
       winShow.timers.forEach(clearTimeout);
       renderAll();   // done is set, so every square gets its finished texture
-      el.face.forEach(f => f.classList.add("on"));
+      el.face.forEach(f => { f.classList.add("on"); f.classList.remove("react"); });
       if (ev.type === "pointerdown" || ev.key === " " || ev.key === "Enter") swallowClick();
       toCard();
     };

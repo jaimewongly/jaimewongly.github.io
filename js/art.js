@@ -60,25 +60,28 @@ window.THEME = (() => {
     // Mouths: `low` is the lowest point it reaches (outline included) and `half` its half-width, so a mouth is
     // only used where the monster's own squares reach past it (never over a wall or a neighbour). Where room is
     // short a mouth may sit up to `lift` higher (still clear of the eye and cheeks).
+    // `open` is the same mouth wide open (its own teeth kept), for the win: the monsters chomp and cheer.
+    // It stays inside the closed mouth's `low` and `half`, so it never crosses a wall either.
     mouths: [
-      { name: "wee fang", low: 4.85, half: 1.6, lift: .35, svg: `<path class="tooth" d="M-.95 3.72l.5 1 .5-1Z"/><path class="mouth" d="M-1.3 3.4q.65.85 1.3 0 .65.85 1.3 0"/>` },
-      { name: "two fangs", low: 4.78, half: 2.1, lift: .35, svg: `<path class="tooth" d="M-1.3 3.7l.52.95.52-.95ZM.26 3.7l.52.95.52-.95Z"/><path class="mouth" d="M-1.8 3.3q1.8 1.3 3.6 0"/>` },
-      { name: "grin", low: 5.25, half: 2, lift: 0, svg: `<path class="grin" d="M-1.7 3.1h3.4q-.1 2-1.7 2t-1.7-2Z"/><path class="teeth" d="M-1.45 3.15h2.9l-.48.8-.49-.8-.48.8-.49-.8-.48.8Z"/>` },
-      { name: "snaggletooth", low: 4.53, half: 2, lift: .3, svg: `<path class="mouth" d="M-1.7 3.3q1.7 1.35 3.4 0"/><path class="tooth" d="M.25 4.4l.4-1.35.5 1.2Z"/>` },
-      { name: "underbite", low: 4.45, half: 2.2, lift: .3, svg: `<path class="mouth" d="M-1.9 3.55q1.9 1.15 3.8 0"/><path class="tooth" d="M-1.45 4.15l.45-1.15.5 1.05ZM.5 4.05l.5-1.05.45 1.15Z"/>` },
-      { name: "big fangs", low: 5.2, half: 2.2, lift: 0, svg: `<path class="tooth" d="M-1.45 3.62l.62 1.45.6-1.2ZM.23 3.87l.6 1.2.62-1.45Z"/><path class="mouth" d="M-1.9 3.2q1.9 1.45 3.8 0"/>` },
+      { name: "wee fang", low: 4.85, half: 1.6, lift: .35, svg: `<path class="tooth" d="M-.95 3.72l.5 1 .5-1Z"/><path class="mouth" d="M-1.3 3.4q.65.85 1.3 0 .65.85 1.3 0"/>`, open: `<path class="gob" d="M-1.3 3.3h2.6q0 1.3-1.3 1.3t-1.3-1.3Z"/><ellipse class="tongue" cx=".3" cy="4.25" rx=".6" ry=".28"/><path class="tooth" d="M-.95 3.32l.5 1 .5-1Z"/>` },
+      { name: "two fangs", low: 4.78, half: 2.1, lift: .35, svg: `<path class="tooth" d="M-1.3 3.7l.52.95.52-.95ZM.26 3.7l.52.95.52-.95Z"/><path class="mouth" d="M-1.8 3.3q1.8 1.3 3.6 0"/>`, open: `<path class="gob" d="M-1.8 3.2h3.6q-.2 1.35-1.8 1.35t-1.8-1.35Z"/><ellipse class="tongue" cy="4.28" rx=".8" ry=".28"/><path class="tooth" d="M-1.3 3.22l.52.95.52-.95ZM.26 3.22l.52.95.52-.95Z"/>` },
+      { name: "grin", low: 5.25, half: 2, lift: 0, svg: `<path class="grin" d="M-1.7 3.1h3.4q-.1 2-1.7 2t-1.7-2Z"/><path class="teeth" d="M-1.45 3.15h2.9l-.48.8-.49-.8-.48.8-.49-.8-.48.8Z"/>`, open: `<path class="gob" d="M-1.6 3.05h3.2q.05 2.05-1.6 2.05t-1.6-2.05Z"/><ellipse class="tongue" cy="4.75" rx=".85" ry=".3"/><path class="teeth" d="M-1.35 3.1h2.7l-.45.75-.45-.75-.45.75-.45-.75-.45.75Z"/>` },
+      { name: "snaggletooth", low: 4.53, half: 2, lift: .3, svg: `<path class="mouth" d="M-1.7 3.3q1.7 1.35 3.4 0"/><path class="tooth" d="M.25 4.4l.4-1.35.5 1.2Z"/>`, open: `<path class="gob" d="M-1.7 3.2h3.4q-.1 1.15-1.7 1.15t-1.7-1.15Z"/><ellipse class="tongue" cx="-.55" cy="4.08" rx=".55" ry=".22"/><path class="tooth" d="M.25 4.28l.4-1.1.5 1Z"/>` },
+      { name: "underbite", low: 4.45, half: 2.2, lift: .3, svg: `<path class="mouth" d="M-1.9 3.55q1.9 1.15 3.8 0"/><path class="tooth" d="M-1.45 4.15l.45-1.15.5 1.05ZM.5 4.05l.5-1.05.45 1.15Z"/>`, open: `<path class="gob" d="M-1.9 3.25h3.8q-.2 1.05-1.9 1.05t-1.9-1.05Z"/><path class="tooth" d="M-1.35 4.05l.45-1 .5.95ZM.4 4l.5-.95.45 1Z"/>` },
+      { name: "big fangs", low: 5.2, half: 2.2, lift: 0, svg: `<path class="tooth" d="M-1.45 3.62l.62 1.45.6-1.2ZM.23 3.87l.6 1.2.62-1.45Z"/><path class="mouth" d="M-1.9 3.2q1.9 1.45 3.8 0"/>`, open: `<path class="gob" d="M-1.9 3.1h3.8q-.1 1.75-1.9 1.75t-1.9-1.75Z"/><ellipse class="tongue" cy="4.55" rx=".75" ry=".25"/><path class="tooth" d="M-1.45 3.12l.62 1.45.6-1.2ZM.23 3.37l.6 1.2.62-1.45Z"/>` },
     ],
 
     // Horns and wings for some finished monsters (Jaime, polish pass). Drawn round the eye at (0, 0), one square = 10.
     // `needs`: points (relative to the eye) that must all lie inside the monster's own squares, so an extra only
-    // appears where it fits: never over a wall, a neighbour or the eye. Wings take the monster's darker shade.
+    // appears where it fits: never over a wall, a neighbour or the eye. Wings take the monster's darker shade;
+    // each wing (.wing) flaps round its root at about (-3.1, -.3) when the puzzle is won.
     extras: [
       { name: "horns", needs: [[-5.6, -10.2], [5.6, -10.2], [-1, -10.2], [1, -10.2], [-5.6, -4], [5.6, -4]],
         svg: () => [1, -1].map(s => `<path transform="scale(${s} 1)" d="M-1.3-4.6Q-1.7-7.6-4.8-8.8Q-3.9-6.4-3.9-4.3Q-2.6-3.9-1.3-4.6Z" fill="#fff3dc" stroke="${O}" stroke-width=".45" stroke-linejoin="round"/>`).join("") },
       { name: "bat", needs: [[-10.8, -4.6], [10.8, -4.6], [-10.8, 2.6], [10.8, 2.6], [-4.5, -4.6], [4.5, -4.6]],
-        svg: (c) => [1, -1].map(s => `<path transform="scale(${1.3 * s} 1.3)" d="M-3.1-.5q-1.3-2.2-4.1-2 .6 1.1.3 2.2 1-.4 1.5.4.7-.6 1.5.1.4-.7 1 .3Z" fill="${c.deep}" stroke="${O}" stroke-width=".35" stroke-linejoin="round"/>`).join("") },
+        svg: (c) => [1, -1].map(s => `<g transform="scale(${1.3 * s} 1.3)"><path class="wing" d="M-3.1-.5q-1.3-2.2-4.1-2 .6 1.1.3 2.2 1-.4 1.5.4.7-.6 1.5.1.4-.7 1 .3Z" fill="${c.deep}" stroke="${O}" stroke-width=".35" stroke-linejoin="round"/></g>`).join("") },
       { name: "dragon", needs: [[-11, -5.8], [11, -5.8], [-11, 3.4], [11, 3.4], [-4.5, -5.8], [4.5, -5.8]],
-        svg: (c) => [1, -1].map(s => `<g transform="scale(${1.2 * s} 1.2)"><path d="M-3.1-.3-7.6-3.6-6.8-.9-7.9.4-5.8.5-5.7 1.9-3.3 1Z" fill="${c.deep}" stroke="${O}" stroke-width=".38" stroke-linejoin="round"/><path d="M-3.4.1-6.9-2.9M-3.5.4-6.6.4" stroke="${O}" stroke-width=".26" stroke-linecap="round"/></g>`).join("") },
+        svg: (c) => [1, -1].map(s => `<g transform="scale(${1.2 * s} 1.2)"><g class="wing"><path d="M-3.1-.3-7.6-3.6-6.8-.9-7.9.4-5.8.5-5.7 1.9-3.3 1Z" fill="${c.deep}" stroke="${O}" stroke-width=".38" stroke-linejoin="round"/><path d="M-3.4.1-6.9-2.9M-3.5.4-6.6.4" stroke="${O}" stroke-width=".26" stroke-linecap="round"/></g></g>`).join("") },
     ],
 
     // title plate ornament: a little blob monster that bobs and blinks
