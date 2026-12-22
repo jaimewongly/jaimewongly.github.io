@@ -711,7 +711,7 @@
     const w = Math.min(230, $("stage").clientWidth * 0.62 || 200);
     $("who").innerHTML = drawFriend(friend, selOf(friend), `${friend.dx} -30 200 280`, w, "fig");
     $("who").style.width = w + "px";
-    $("seen").textContent = "Seen in " + friend.game;
+    $("seen").textContent = "Lives in " + friend.game;
     if (hop && !reduced()) { const fig = $("who"); fig.classList.remove("hop"); void fig.offsetWidth; fig.classList.add("hop"); }
   }
   function drawTabs() {
