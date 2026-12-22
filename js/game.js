@@ -738,17 +738,36 @@
     $("winNext").textContent = idx < MODELS.length - 1 ? "Next puzzle" : "All puzzles";
     setHint(`Solved! Tap any clue and press <b class="ib">${ICON.pot} Explain</b> to see how it works.`, true);
     $("toast").classList.remove("show");
-    // the card waits about 2 s so the grid's mint wave and the rising teacups are seen; a tap or key
+    // the finished answers shine softly word by word in clue order (Across, then Down): a light warm tint
+    // eases along each word's squares (js/wordshine.js, the same shine as Comfy Clues) while its clue ticks
+    // off in the list, and cookies float up. The card waits about 2 s, for the last word; a tap or key
     // during the show brings it at once. Reduced motion: no show, the card at once.
     stopShow();
     const showCard = () => { stopShow(); openSheet("winBack"); winOverBoard(); };
-    winTimer = setTimeout(showCard, reduced ? 100 : 2000);
-    if (!reduced) armSkip(showCard);
+    if (reduced) { winTimers.push(setTimeout(showCard, 100)); return; }
+    const order = [...M.entries.filter((x) => x.d === "A"), ...M.entries.filter((x) => x.d === "D")];
+    const cellsEl = {};
+    $("grid").querySelectorAll(".cell[data-i]").forEach((el) => { cellsEl[el.dataset.i] = el; });
+    $("lists").classList.add("ticking");
+    const words = order.map((e) => ({ cells: e.cells.map((i) => cellsEl[i]), clue: document.querySelector(`.list-col li[data-k="${e.key}"]`) }));
+    const sh = window.WordShine.run(words, {
+      start: 400, cap: 1500,
+      onBeat: (g, group) => { group.forEach((w) => { if (w.clue) w.clue.classList.add("lit"); }); },
+    });
+    winTimers.push(setTimeout(showCard, Math.max(2000, sh.end)));
+    armSkip(showCard);
   }
   // Tap-to-skip: a tap or key anywhere during the show calls onSkip, and the click that follows the tap
   // is swallowed so it can't land on the card. Stops listening when the card shows or a puzzle opens.
-  let winTimer = 0, winSkipOff = null;
-  function stopShow() { clearTimeout(winTimer); winTimer = 0; if (winSkipOff) winSkipOff(); }
+  // stopShow ends the shine (every clue keeps its tick) and stops the skip listener.
+  let winTimers = [], winSkipOff = null;
+  function stopShow() {
+    winTimers.forEach(clearTimeout); winTimers = [];
+    if (winSkipOff) winSkipOff();
+    window.WordShine.stop();
+    document.querySelectorAll(".list-col li.lit").forEach((el) => el.classList.remove("lit"));
+    $("lists").classList.remove("ticking");
+  }
   function armSkip(onSkip) {
     const eat = (e) => { e.stopPropagation(); e.preventDefault(); };
     const go = (e) => {
@@ -767,7 +786,9 @@
   function burst() {
     if (reduced) return;
     const b = $("burst");
-    b.innerHTML = Array.from({ length: 14 }, (_, k) => `<i style="left:${5 + Math.random() * 90}%;animation-delay:${k * 0.08}s;--r:${Math.round(Math.random() * 60 - 30)}deg">${window.ART.cup(36)}</i>`).join("");
+    // flat shelf cookies (js/cookies-art.js, as in Comfy Clues) float up: thrown teacups would smash
+    const kinds = Object.keys(window.COOKIES);
+    b.innerHTML = Array.from({ length: 14 }, (_, k) => `<i style="left:${5 + Math.random() * 90}%;animation-delay:${k * 0.08}s;--r:${Math.round(Math.random() * 120 - 60)}deg"><svg viewBox="-60 -60 120 120" xmlns="http://www.w3.org/2000/svg">${window.COOKIES[kinds[k % kinds.length]]}</svg></i>`).join("");
     setTimeout(() => { b.innerHTML = ""; }, 3600);
   }
   $("winAdmire").addEventListener("click", () => closeSheet("winBack"));

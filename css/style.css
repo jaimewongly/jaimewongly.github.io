@@ -193,8 +193,8 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 12px; }
 }
 .cell.pop .l { animation: pop 0.18s ease-out; }
 @keyframes pop { from { transform: scale(0.6); } to { transform: scale(1); } }
-.grid.won .cell:not(.block) { animation: wonWave 0.7s ease-out both; animation-delay: calc(var(--d) * 28ms); }
-@keyframes wonWave { 0% { background: #fffdf8; } 40% { background: var(--mint); } 100% { background: #eaf6ea; } }
+/* the win: the answers shine softly word by word (js/wordshine.js, the same shine as Comfy Clues); on the cursor square it stays inside the ring */
+.cell.cur { --ws-inset: max(5px, calc(var(--cell) * 0.13)); }
 
 .tools { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .tool {
@@ -235,6 +235,10 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
 .list-col li.cross { background: var(--peach-soft); }
 .list-col li.done { color: #9a8a80; }
 .list-col li.done span::after { content: " ✓"; color: var(--mint-deep); font-weight: 800; }
+/* while the answers shine, each clue gets its tick as its word shines */
+.lists.ticking li.done:not(.lit) span::after { visibility: hidden; }
+.list-col li.lit span::after { display: inline-block; animation: litTick 0.4s ease-out; }
+@keyframes litTick { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 
 /* on-screen keyboard (touch screens) */
 .keyboard { display: none; }
@@ -357,10 +361,11 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
 .win-buttons { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
 .win-buttons .btn-main { margin: 0; min-width: 0; }
 
-/* steam burst when a puzzle is finished */
+/* cookies float up when a puzzle is finished (flat shelf cookies; the outline drawn 2 px at this size) */
 .steam-burst { position: fixed; inset: 0; pointer-events: none; z-index: 49; overflow: hidden; }
-.steam-burst i { position: absolute; bottom: -40px; width: 36px; height: 36px; animation: rise 2.4s ease-out forwards; }
-.steam-burst i svg { width: 100%; height: 100%; }
+.steam-burst i { position: absolute; bottom: -50px; width: 46px; height: 46px; animation: rise 2.4s ease-out forwards; }
+.steam-burst i svg { width: 100%; height: 100%; overflow: visible; }
+.steam-burst i svg [stroke="#7a4e32"] { stroke-width: 5.2; }
 @keyframes rise { from { transform: translateY(0) rotate(0); opacity: 1; } to { transform: translateY(-110vh) rotate(var(--r)); opacity: 0.2; } }
 
 .toast {
