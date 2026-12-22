@@ -3,14 +3,14 @@
 // patterns only where a game already draws them (Tumble's socks, Cookie Box's cookies, Leelee's dim sum).
 // Choices save to the shared key "cozy.wardrobe" on jaimewongly.github.io, so games can pick them up later:
 //   {"v":1,"tumble":{"overalls":"mint","sock":"hearts"},"capy":{"fruit":"peach","lei":"seaglass"}, ...}
-// Only choices that differ from the usual look are stored.
+// Only choices that differ from the usual (everyday) look are stored ("v":2; see VISIT below).
 (function () {
   "use strict";
   const KEY = "cozy.wardrobe", OWN = "dressup.v1";
 
   // ---------------- the friends and their pieces ----------------
   // piece: { id, label, crop (viewBox for the tile picture), options: [{ id, label, c: {token: colour} } | { id, label, f: frag key }] }
-  // The first option is always the usual look.
+  // The first option is the friend's look in their own game; the usual look is that, except where VISIT says otherwise.
   const FRIENDS = [
     { id: "tumble", name: "Tumble", game: "Sock Drawer", pieces: [
       { id: "overalls", label: "Overalls", crop: "40 140 120 104", options: [
@@ -115,14 +115,15 @@
         { id: "navy", label: "Navy gingham", c: { nk: "#56709f" } },
       ] },
     ] },
-    { id: "mabel", name: "Mabel", game: "Parcel Post", pieces: [
+    { id: "mabel", name: "Mabel", game: "Parcel Post", frag: (sel) => ({ BAGSTRAP: sel.bag === "none" ? "none" : "own" }), pieces: [
       { id: "cap", label: "Cap", crop: "40 20 120 84", options: [
         { id: "sky", label: "Sky blue", c: { cap: "#8fbdf0", capd: "#6f9fd6" } }, { id: "red", label: "Tomato", c: { cap: "#ee8079", capd: "#d9655e" } },
         { id: "mint", label: "Mint", c: { cap: "#8fd3bd", capd: "#72bea5" } }, { id: "mustard", label: "Mustard", c: { cap: "#ebb54a", capd: "#d29a35" } },
       ] },
-      { id: "bag", label: "Satchel", crop: "100 170 80 70", options: [
-        { id: "yellow", label: "Yellow", c: { bag: "#f7cf55" } }, { id: "coral", label: "Coral", c: { bag: "#ff8466" } },
-        { id: "mint", label: "Mint", c: { bag: "#8fd3bd" } }, { id: "sky", label: "Sky", c: { bag: "#8fc6f0" } },
+      { id: "bag", label: "Satchel", marker: "BAG", crop: "100 170 80 70", options: [
+        { id: "yellow", label: "Yellow", f: "own", c: { bag: "#f7cf55" } }, { id: "coral", label: "Coral", f: "own", c: { bag: "#ff8466" } },
+        { id: "mint", label: "Mint", f: "own", c: { bag: "#8fd3bd" } }, { id: "sky", label: "Sky", f: "own", c: { bag: "#8fc6f0" } },
+        { id: "none", label: "No satchel", f: "none" },
       ] },
     ] },
     { id: "snowball", name: "Snowball", game: "Snowfall Stars", pieces: [
@@ -580,13 +581,63 @@
   }
   const BY = Object.fromEntries(FRIENDS.map((f) => [f.id, f]));
 
+  // ---------------- the usual look: everyday clothes, not the home-game costume (Jaime, 2026-12-22) ----------------
+  // A friend's costume (the conductor's cap, the jester hat, a chef's hat) belongs to their own game. Everywhere else,
+  // and in the closet when nothing is saved, they wear an everyday look; "Back to usual" returns to it. The costume
+  // pieces stay in the closet, marked "at home".
+  // Jaime (2026-12-22): visiting means just themselves, fully bare. Kept: Capy's yuzu, Jingles' nose (part of his
+  // drawing), Rosie (a teapot). Pip's ball comes off cleanly, so it goes too.
+  const VISIT = {
+    tumble: { overalls: "none", sock: "none" },
+    capy: { lei: "none" },
+    baba: { head: "none", neck: "none", hand: "none" },
+    skunky: { head: "none", shape: "none" },
+    leelee: { bow: "none", dimsum: "none" },
+    jingles: { head: "none", ruff: "none", hand: "none" },
+    daisy: { neck: "none", hand: "none" },
+    mabel: { head: "none", bag: "none" },
+    snowball: { scarf: "none" },
+    hazel: { head: "none", hand: "none" },
+    lion: { style: "none", hand: "none" },
+    pepper: { head: "none", neck: "none" },
+    mochi: { bowtie: "none" },
+    pip: { head: "none" },
+    luigi: { bowtie: "none" },
+    cheese: { hand: "none" },
+  };
+  // colour choices for a friend's own hat: choosing one puts the hat back on
+  const HAT_COLOURS = { baba: ["cap"], jingles: ["hat"], hazel: ["band", "flowers"], lion: ["crown", "gem"], mabel: ["cap"], pip: ["ball"] };
+  for (const f of FRIENDS) {
+    f.usual = {};
+    for (const p of f.pieces) { const id = VISIT[f.id] && VISIT[f.id][p.id]; f.usual[p.id] = (id && p.options.find((o) => o.id === id)) || p.options[0]; }
+    f.hatColours = HAT_COLOURS[f.id] || [];
+  }
+  const usualOf = (f, p) => f.usual[p.id] || p.options[0];
+  const hatPiece = (f) => f.hatColours.length ? f.pieces.find((p) => p.marker === "HAT") : null;
+
   // ---------------- saving ----------------
   const ls = (() => { try { return window.localStorage; } catch (e) { return null; } })();
   const readJSON = (k) => { try { return JSON.parse(ls.getItem(k)) || null; } catch (e) { return null; } };
-  let wardrobe = readJSON(KEY);
-  if (!wardrobe || typeof wardrobe !== "object") wardrobe = { v: 1 };
+  // Saves from before the everyday looks (v1) left out pieces still at the home costume. Those pieces are written in
+  // explicitly, so anyone who had saved an outfit sees exactly what they saw before (v2: left out = the everyday look).
+  const upgrade = (w) => {
+    if (!w || typeof w !== "object" || Array.isArray(w)) return { v: 2 };
+    if (w.v === 2) return w;
+    const out = { v: 2 };
+    for (const [id, sel] of Object.entries(w)) {
+      if (id === "v" || !sel || typeof sel !== "object") continue;
+      const f = BY[id], copy = Object.assign({}, sel);
+      if (f && Object.keys(copy).length) for (const p of f.pieces) if (!(p.id in copy) && usualOf(f, p) !== p.options[0]) copy[p.id] = p.options[0].id;
+      out[id] = copy;
+    }
+    return out;
+  };
+  const loadWardrobe = () => { const raw = readJSON(KEY), w = upgrade(raw); return { w, changed: !!raw && raw.v !== 2 }; };
+  let { w: wardrobe, changed: wasOld } = loadWardrobe();
   const own = Object.assign({ friend: "tumble", sound: true, seenHow: false }, readJSON(OWN) || {});
   const saveWardrobe = () => { try { ls.setItem(KEY, JSON.stringify(wardrobe)); } catch (e) { /* private mode: just this visit */ } };
+  // only the closet page writes the upgraded save back (js/visit.js reads it as it is)
+  if (wasOld && !window.__CLOSET_HEADLESS) saveWardrobe();
   // favourite friends (Jaime, round 3): up to five closet ids, in pinned order, shared with the arcade and the shops
   const FAV = "cozy.favourites", FAV_MAX = 5;
   const readFavs = () => { const a = readJSON(FAV); return Array.isArray(a) ? [...new Set(a.filter((id) => typeof id === "string" && BY[id]))].slice(0, FAV_MAX) : []; };
@@ -596,11 +647,11 @@
   // the current choice for a piece (the usual look when nothing is saved, or the saved one no longer exists)
   function chosen(f, p) {
     const id = wardrobe[f.id] && wardrobe[f.id][p.id];
-    return p.options.find((o) => o.id === id) || p.options[0];
+    return p.options.find((o) => o.id === id) || usualOf(f, p);
   }
   function choose(f, p, o) {
     const w = Object.assign({}, wardrobe[f.id]);
-    if (o === p.options[0]) delete w[p.id]; else w[p.id] = o.id;
+    if (o === usualOf(f, p)) delete w[p.id]; else w[p.id] = o.id;
     if (Object.keys(w).length) wardrobe[f.id] = w; else delete wardrobe[f.id];
     saveWardrobe();
   }
@@ -725,26 +776,30 @@
   function drawTiles() {
     const cur = chosen(friend, piece), base = selOf(friend);
     $("tiles").innerHTML = piece.options.map((o, i) => {
-      const sel = Object.assign({}, base, o.pair || {}, { [piece.id]: o.id });
+      const hp = friend.hatColours.includes(piece.id) && hatPiece(friend);
+      const sel = Object.assign({}, base, hp ? { [hp.id]: hp.options[0].id } : {}, o.pair || {}, { [piece.id]: o.id });
       return `<button class="tile${o === cur ? " on" : ""}" data-o="${o.id}" aria-pressed="${o === cur}">` +
         (o === cur ? `<span class="tick">${HOUSE_ICONS.svg("check")}</span>` : "") +
-        `<span class="pic">${drawFriend(friend, sel, o.crop || piece.crop, 72)}</span><span class="lb">${o.label}${i === 0 ? "<small>usual</small>" : ""}</span></button>`;
+        `<span class="pic">${drawFriend(friend, sel, o.crop || piece.crop, 72)}</span><span class="lb">${o.label}${o === usualOf(friend, piece) ? "<small>usual</small>" : i === 0 ? "<small>at home</small>" : ""}</span></button>`;
     }).join("");
     $("tiles").querySelectorAll(".tile").forEach((b) => b.onclick = () => wear(piece.options.find((o) => o.id === b.dataset.o)));
-    const changed = friend.pieces.some((p) => chosen(friend, p) !== p.options[0]);
+    const changed = friend.pieces.some((p) => chosen(friend, p) !== usualOf(friend, p));
     $("reset").disabled = !changed;
     hint();
   }
   function hint(msg) {
     if (msg) { $("hint").textContent = msg; return; }
-    const worn = friend.pieces.map((p) => chosen(friend, p)).filter((o, i) => o !== friend.pieces[i].options[0]).map((o) => o.label.toLowerCase());
+    const worn = friend.pieces.map((p) => chosen(friend, p)).filter((o, i) => o !== usualOf(friend, friend.pieces[i]) && o.id !== "none").map((o) => o.label.toLowerCase());
     $("hint").textContent = worn.length ? `${friend.name} is wearing: ${worn.join(", ")}. It saves by itself.` : `Tap a tile to try it on ${friend.name}. Everything saves by itself.`;
   }
   function wear(o) {
     if (chosen(friend, piece) === o) return;
-    const allBefore = friend.pieces.every((p) => chosen(friend, p) !== p.options[0]);
+    const allBefore = friend.pieces.every((p) => chosen(friend, p) !== usualOf(friend, p));
     choose(friend, piece, o);
-    const allNow = friend.pieces.every((p) => chosen(friend, p) !== p.options[0]);
+    // a colour for their own hat (Baba's cap, Hazel's hatband) puts the hat back on if it was off
+    const hp = friend.hatColours.includes(piece.id) && hatPiece(friend);
+    if (hp && chosen(friend, hp) !== hp.options[0]) choose(friend, hp, hp.options[0]);
+    const allNow = friend.pieces.every((p) => chosen(friend, p) !== usualOf(friend, p));
     // a new thing (a hat, glasses, a tie, an outfit) pops; a new colour dings; a whole new look gets the flourish
     if (allNow && !allBefore) { if (window.CLOSET_SOUND) CLOSET_SOUND.cancelSaved(); play("done"); }
     else { play(o.f || o.head || o.neck || o.face || o.outfit ? "hat" : "wear", piece.options.indexOf(o)); saved(); }
@@ -864,7 +919,7 @@
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("how").hidden) how(false); });
     // another tab (or, later, a game) changed the wardrobe: show it
     window.addEventListener("storage", (e) => {
-      if (e.key === KEY) { wardrobe = readJSON(KEY) || { v: 1 }; drawPicker(); drawStage(false); drawTiles(); }
+      if (e.key === KEY) { wardrobe = loadWardrobe().w; drawPicker(); drawStage(false); drawTiles(); }
       if (e.key === FAV) favs = readFavs();
     });
     let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { drawStage(false); chev(); }, 150); });
@@ -875,7 +930,7 @@
     drawSnd(); drawWall();
     $("snd").onclick = () => { own.sound = !own.sound; saveOwn(); drawSnd(); play("tap"); };
     window.addEventListener("storage", (e) => {
-      if (e.key === KEY) { wardrobe = readJSON(KEY) || { v: 1 }; drawWall(); }
+      if (e.key === KEY) { wardrobe = loadWardrobe().w; drawWall(); }
       if (e.key === FAV) { favs = readFavs(); drawWall(); }
       if (e.key === OWN) { Object.assign(own, readJSON(OWN) || {}); drawSnd(); }
     });
@@ -883,7 +938,7 @@
     window.addEventListener("pageshow", (e) => { if (e.persisted) { reread(); drawWall(); } });
   }
   // reread what's saved (another page may have changed it): used by js/visit.js, which draws visiting friends elsewhere
-  const reread = () => { wardrobe = readJSON(KEY); if (!wardrobe || typeof wardrobe !== "object") wardrobe = { v: 1 }; favs = readFavs(); };
+  const reread = () => { wardrobe = loadWardrobe().w; favs = readFavs(); };
   const outfitOf = (id) => !!(wardrobe[id] && typeof wardrobe[id] === "object" && Object.keys(wardrobe[id]).length);
   window.CLOSET = { FRIENDS, drawFriend, selOf, reread, favourites: () => favs.slice(), hasOutfit: outfitOf };
   // js/visit.js runs this file away from the closet page: no page to set up there

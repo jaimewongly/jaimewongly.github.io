@@ -200,7 +200,14 @@ async function run() {
     s = tok(s).replace(/viewBox="[^"]*"/, `viewBox="${VB}"`);
     s = beforeHead(s, "mabel");
     const strap = s.search(/<g clip-path="url\(#mbl\d+\)"><path d="M72,155/); need(strap > 0, "mabel strap"); s = s.slice(0, strap) + "@OUTFIT@" + s.slice(strap);
-    OUT.friends.mabel = { svg: s, frags: { HAT: { own: tok(cap) } } };
+    // the satchel can come off (Jaime, 2026-12-22: visiting looks): its strap and the bag itself become parts
+    const sa = s.indexOf("@OUTFIT@") + 8, sb = s.indexOf("</g>", sa) + 4;
+    need(s.slice(sa, sa + 40).startsWith('<g clip-path="url(#mbl'), "mabel strap group");
+    const strapG = s.slice(sa, sb); s = s.slice(0, sa) + "@BAGSTRAP@" + s.slice(sb);
+    const ba = s.indexOf('<path d="M110,196'), bb = s.indexOf("/>", s.indexOf('<rect x="124.5" y="204.5"')) + 2;
+    need(ba > 0 && bb > ba, "mabel bag");
+    const bagG = s.slice(ba, bb); s = s.slice(0, ba) + "@BAG@" + s.slice(bb);
+    OUT.friends.mabel = { svg: s, frags: { HAT: { own: tok(cap) }, BAG: { own: bagG }, BAGSTRAP: { own: strapG } } };
   }
   // ---------------- Snowball (Snowfall Stars) ----------------
   {
