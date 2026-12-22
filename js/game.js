@@ -492,7 +492,7 @@
     const card = () => { winSkip = null; showWin(score, t, isBest); };
     if (reduced) { later(500, card); return; }
     later(danceWin(), card);
-    winSkip = () => { winTimers.forEach(clearTimeout); winTimers = []; card(); };
+    winSkip = () => { winTimers.forEach(clearTimeout); winTimers = []; stopBounce(); card(); };
   }
   const skip = (e) => { if (winSkip && $('win').hidden) { e.preventDefault(); e.stopPropagation(); winSkip(); } };
   document.addEventListener('pointerdown', skip, true);
@@ -521,7 +521,7 @@
     $('win').hidden = false; winOverBoard(); $('winNext').focus();
   }
   function closeWin(quiet) {
-    winTimers.forEach(clearTimeout); winTimers = []; winSkip = null;
+    winTimers.forEach(clearTimeout); winTimers = []; winSkip = null; stopBounce();
     $('win').hidden = true;
     if (!quiet) $('fx').querySelectorAll('.lacey-pop, .lacey-dance').forEach((p) => p.remove());
   }
@@ -532,12 +532,72 @@
   /* ---------- Jaime's round 7 pick (2026-12-20): the Dance win, Lacey swinging on her thread in suit confetti ---------- */
   const fxEl = (cls, html, css) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; Object.assign(d.style, css); $('fx').appendChild(d); return d; };
   const kingsBounce = () => later(100, () => $('donePile').querySelectorAll('.mini').forEach((m, k) => m.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-14px) rotate(-6deg)' }, { transform: 'translateY(0)' }], { duration: 420, delay: k * 70 })));
+  /* Jaime's batch 2 pick (2026-12-21): the classic solitaire finale without the trail. Round by round (King first) each
+     finished run throws its top card; every card is one single moving card that bounces along the bottom of the table,
+     each bounce lower, and rolls off the side. The spot underneath shows the next card down while the show runs. */
+  let bouncers = [];
+  function stopBounce() {
+    if (!bouncers.length) return;
+    bouncers.forEach((b) => b.remove()); bouncers = [];
+    if (g) renderPiles();
+  }
+  // returns the time the last card leaves its spot (ms after the win)
+  function cardsBounce() {
+    const dp = $('donePile'), minis = [...dp.querySelectorAll('.mini')], mat = $('mat').getBoundingClientRect();
+    if (!minis.length) return 0;
+    const W = innerWidth, phone = W < 500, rounds = phone ? 3 : 5, step = phone ? 85 : 60, t0 = 700;
+    const cwB = Math.round(Math.max(cw, Math.min(64, W * 0.13))), chB = Math.round(cwB * 1.4);
+    const floor = mat.bottom - 6, fall = Math.max(160, floor - mat.top - chB);   // how far a card may rise
+    const gAcc = 2 * fall * 0.62 / (0.6 * 0.6);                                     // a first rise of about 0.6 s
+    const UP = 'cubic-bezier(.33,.67,.67,1)', DOWN = 'cubic-bezier(.33,0,.67,.33)';  // exact halves of a parabola
+    let n = 0;
+    for (let r = 0; r < rounds; r++) minis.forEach((mm, k) => {
+      const suit = g.done[k], rank = 13 - r, i = n++;
+      if (!suit || rank < 1) return;
+      later(t0 + i * step, () => {
+        const m = dp.querySelectorAll('.mini')[k] || mm, mr = m.getBoundingClientRect();   // (a re-render may have rebuilt the spots)
+        if (!mr.width) return;
+        const el = document.createElement('div');
+        el.className = 'bounce-card';
+        el.innerHTML = `<div><div style="width:${cwB}px;height:${chB}px;transform-origin:50% 100%">${faceSvg({ suit, rank })}</div></div>`;
+        $('fx').appendChild(el); bouncers.push(el);
+        if (rank > 1) m.innerHTML = faceSvg({ suit, rank: rank - 1 }); else m.style.visibility = 'hidden';
+        // across: a steady roll to just past one side of the screen
+        const x0 = mr.left + mr.width / 2 - cwB / 2, right = (i * 7 + k * 3) % 5 < 3 ? x0 < W / 2 : x0 >= W / 2;
+        const x1 = right ? W + 8 : -cwB - 8, T = 2000 + ((i * 389) % 900);
+        // down: arcs of a falling card, each bounce about half as high as the last
+        const y0 = mr.bottom - chB, yF = floor - chB;
+        let h = fall * (0.5 + ((i * 173) % 100) / 400);
+        let t = Math.sqrt(2 * h / gAcc) * 1000;
+        const ky = [{ t: 0, y: y0, easing: UP }, { t, y: y0 - h, easing: DOWN }];
+        t += Math.sqrt(2 * (yF - y0 + h) / gAcc) * 1000; ky.push({ t, y: yF, easing: UP });
+        h = yF - y0 + h;
+        while (t < T && h > 2) {
+          h *= 0.5; const half = Math.sqrt(2 * h / gAcc) * 1000;
+          ky.push({ t: t + half, y: yF - h, easing: DOWN }); t += 2 * half; ky.push({ t, y: yF, easing: UP });
+        }
+        const end = Math.max(T, t);
+        const frames = ky.map((f) => ({ transform: `translateY(${f.y.toFixed(1)}px)`, offset: Math.min(1, f.t / end), easing: f.easing }));
+        if (frames[frames.length - 1].offset < 1) frames.push({ transform: `translateY(${yF.toFixed(1)}px)`, offset: 1 });
+        const face = el.firstChild;
+        el.style.transform = `translateX(${x0}px)`;
+        el.animate([{ transform: `translateX(${x0}px)` }, { transform: `translateX(${x1}px)` }], { duration: T, easing: 'linear', fill: 'forwards' });
+        face.animate(frames, { duration: end, fill: 'forwards' });
+        face.firstChild.animate([{ transform: `scale(${(mr.width / cwB).toFixed(3)})` }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });   // it grows as it leaves its little spot
+        setTimeout(() => { if (!el.isConnected) return; el.remove(); bouncers = bouncers.filter((b) => b !== el); if (!bouncers.length && g) renderPiles(); }, T + 40);
+      });
+    });
+    return t0 + (n - 1) * step;
+  }
   // Lacey drops in on her thread and dances, swinging, while suit-shaped confetti rains in the table's colours
   function danceWin() {
-    SND.win(); kingsBounce();
-    const len = Math.round(innerHeight * 0.1), size = Math.min(170, innerWidth * 0.3);
-    const d = fxEl('lacey-dance', `<i style="position:absolute;left:50%;top:0;width:2px;margin-left:-1px;height:${len + Math.round(size * 0.21)}px;background:#7a4e32"></i><div style="position:absolute;left:50%;top:${len}px;width:${size}px;height:${size}px;margin-left:${-size / 2}px">${Art.lacey('tada')}</div>`,
+    SND.win(); kingsBounce(); const last = cardsBounce();
+    // (2026-12-21) she hangs from the table's top edge, so the pickers above it stay clear; the drop-in is clipped to the table
+    const len = Math.round(Math.min(innerHeight * 0.05, 40)), size = Math.min(170, innerWidth * 0.3);
+    const hang = fxEl('lacey-dance', '', { position: 'absolute', left: 0, right: 0, top: Math.round($('mat').getBoundingClientRect().top) + 'px', bottom: 0, overflow: 'hidden' });
+    const d = fxEl('', `<i style="position:absolute;left:50%;top:0;width:2px;margin-left:-1px;height:${len + Math.round(size * 0.21)}px;background:#7a4e32"></i><div style="position:absolute;left:50%;top:${len}px;width:${size}px;height:${size}px;margin-left:${-size / 2}px">${Art.lacey('tada')}</div>`,
       { position: 'absolute', left: '50%', top: 0, width: 0, height: (len + size) + 'px', transformOrigin: '0 0' });
+    hang.appendChild(d);
     d.animate([{ transform: 'translateY(-110%)' }, { transform: 'translateY(6%)', offset: 0.7 }, { transform: 'translateY(0)' }], { duration: 800, easing: 'ease-out', fill: 'both' });
     d.animate([{ rotate: '-10deg' }, { rotate: '10deg' }], { duration: 650, delay: 800, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
     const cols = ['#4a4370', '#8f8bbb', '#e4506a', '#7fbb92', '#fffaf3'];
@@ -550,7 +610,7 @@
       c.animate([{ transform: 'translate(0,0) rotate(0)' }, { transform: `translate(${((k * 37) % 160) - 80}px, ${innerHeight + 80}px) rotate(${((k * 53) % 720) - 360}deg)` }],
         { duration: 2600 + (k * 131) % 1500, delay: 300 + (k * 61) % 900, easing: 'cubic-bezier(.3,.1,.6,1)', fill: 'both' }).onfinish = () => c.remove();
     }
-    return 3400;
+    return Math.max(3400, last + 500);   // the card waits for the busiest moment of the bouncing cards
   }
   // for testing: ?winmock=1 finishes the game at once (&freeze=ms stops the scene at that moment)
   if (Q.get('winmock')) setTimeout(() => {
