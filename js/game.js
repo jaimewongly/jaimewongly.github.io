@@ -84,22 +84,16 @@
     }
     el("circle", { cx: 0, cy: -A2 - 7, r: 7, fill: "#ffd45e", stroke: O, "stroke-width": 2 }, gRims);
 
-    // marquee bulbs: along each band's outer rim (they light when the band is finished) and on the awning's
-    // scallop points (they light in the win show). Flat: a soft halo ring, the bulb, and a ring that bursts once.
-    const gBulbs = el("g", { class: "bulbs" }, svg);
+    // a finished band glows: a soft light sheen along its middle (the bulbs live on the awning only)
+    const gGlow = el("g", { class: "glows" }, svg);
+    const glowEls = [];
+    for (let r = 0; r < R; r++) glowEls.push(el("path", { d: arc(radOf(r)), class: "glow", "stroke-width": G - 10 }, gGlow));
     function bulb(x, y, r, parent) {
       const g = el("g", { class: "bulb" }, parent);
       el("circle", { cx: x, cy: y, r: r * 2, class: "halo" }, g);
       el("circle", { cx: x, cy: y, r, class: "ring" }, g);
       el("circle", { cx: x, cy: y, r, class: "b", "stroke-width": 1.4 }, g);
       return g;
-    }
-    const bandBulbs = [];
-    for (let r = 0; r < R; r++) {
-      const list = [];
-      for (const rad of r === R - 1 ? [radOf(r) + G / 2, inner] : [radOf(r) + G / 2])
-        for (let k = 1; k < 2 * C; k++) { const a = Math.PI + k * step / 2; list.push(bulb(rad * Math.cos(a), rad * Math.sin(a), k % 2 ? 3.6 : 4.4, gBulbs)); }
-      bandBulbs.push(list);
     }
 
     // horses
@@ -183,7 +177,7 @@
       for (let r = 0; r < R; r++) {
         const ok = sh.rings[r].ids.every((id) => state[id] === sh.target[id]);
         bandEls[r].setAttribute("stroke", ok ? TH.COLOURS[sh.bands[r]].pole : TH.COLOURS[sh.bands[r]].deck);
-        bandBulbs[r].forEach((g, i) => { const was = g.classList.contains("on"); lightBulb(g, ok, ok && !was); if (ok && !was) g.style.setProperty("--d", `${i * 0.04}s`); });
+        glowEls[r].classList.toggle("on", ok);
         done.push(ok);
       }
       return done;
@@ -231,7 +225,7 @@
       get state() { return state; },
       get horseAt() { return horseAt; },
       setLive, commit, reset, render, refresh, showPick, showArrow, locate,
-      awnBulbs, allBulbs: () => [...awnBulbs, ...bandBulbs.flat()], lightBulb,
+      awnBulbs, allBulbs: () => awnBulbs, lightBulb,
       flash() { flashEl.classList.remove("go"); void flashEl.getBBox(); flashEl.classList.add("go"); },
       bandRing: (r) => r, rayRing: (c) => R + c,
     };

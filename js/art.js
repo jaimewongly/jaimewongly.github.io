@@ -53,12 +53,11 @@ window.THEME = (() => {
     // the body in one piece, and its hooves
     s += `<path d="${BODY}" fill="${WHITE}" ${st}/>` +
       `<circle cx="15.6" cy="23.2" r="2.4" fill="${GOLD}" stroke="${O}" stroke-width="${w * .8}"/><circle cx="-17.6" cy="24" r="2.4" fill="${GOLD}" stroke="${O}" stroke-width="${w * .8}"/>`;
-    // saddle: deeper band colour, gold trim inset from the edge, a gold button and a stirrup, and the band's shape
+    // saddle: deeper band colour, gold trim inset from the edge, a gold button and a stirrup
     s += `<path d="M-1.6 9.6V14.4" stroke="${O}" stroke-width="1.2"/><rect x="-3.4" y="13.6" width="3.6" height="2.4" rx=".8" fill="${GOLD}" stroke="${O}" stroke-width="1"/>` +
       `<path d="M-10.4 1.2C-9.4 -1.6-4.2 -2.6.6 -2.6 4.4 -2.6 6.6 -1.4 7.2 1.2L7 8.6C1 10.8-5 10.8-10.8 8.6Z" fill="${deep}" ${st}/>` +
       `<path d="M-9.4 6.6C-4.2 8.5 1 8.5 6 6.6" fill="none" stroke="${GOLD}" stroke-width="1.7" stroke-linecap="round"/>` +
-      `<circle cx="5.2" cy="-.6" r="1.5" fill="${GOLD}" stroke="${O}" stroke-width="${w * .6}"/>` +
-      mark(c, -1.8, 2.6, .6, "#fffaf3");
+      `<circle cx="5.2" cy="-.6" r="1.5" fill="${GOLD}" stroke="${O}" stroke-width="${w * .6}"/>`;
     // ear and the forelock curl
     s += `<path d="M9.8 -18.6L10.4 -26.2 14.4 -19.8Z" fill="${WHITE}" ${st}/>` +
       `<path d="M11.2 -20.6C12.4 -24 17.6 -24.4 19 -20.6 17.8 -21.6 15.8 -21.4 15.2 -20 16.2 -19 15.8 -17.2 14.2 -16.8 14.6 -18 13.8 -19.2 12.2 -19Z" fill="${hair}" ${st}/>`;

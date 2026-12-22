@@ -21,12 +21,18 @@ html, body { margin: 0; height: 100%; }
 body {
   font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
   color: var(--ink);
-  background: var(--bg);
+  /* Big top (Jaime's pick): soft circus-tent stripes in cream and peach */
+  background: repeating-linear-gradient(90deg, var(--bg) 0 34px, #f2ddc4 34px 68px);
   -webkit-tap-highlight-color: transparent;
   overflow: hidden;
 }
 button { font: inherit; color: inherit; cursor: pointer; }
 [hidden] { display: none !important; }
+
+/* the big top's scalloped valance along the top and a soft sandy floor along the bottom (behind everything) */
+.bgx { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.bgx-top { position: absolute; top: 0; left: 0; right: 0; height: 34px; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2268%22%20height%3D%2234%22%20viewBox%3D%220%200%2068%2034%22%3E%3Cpath%20d%3D%22M0%200H68V14H0Z%22%20fill%3D%22%23ec9480%22/%3E%3Cpath%20d%3D%22M0%2014H34V19A17%2012%200%200%201%200%2019Z%22%20fill%3D%22%23ffb4a3%22%20stroke%3D%22%237a4e32%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221.6%22/%3E%3Cpath%20d%3D%22M34%2014H68V19A17%2012%200%200%201%2034%2019Z%22%20fill%3D%22%23fffaf3%22%20stroke%3D%22%237a4e32%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221.6%22/%3E%3C/svg%3E") repeat-x 0 0; opacity: .85; }
+.bgx-ground { position: absolute; left: -10%; right: -10%; bottom: 0; height: 44px; background: #ecd3ae; border-radius: 50% 50% 0 0 / 26px 26px 0 0; opacity: .85; }
 
 #app {
   position: relative; z-index: 1;
@@ -90,6 +96,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* marquee bulbs (flat): off = cream, on = gold with a soft halo; "pop" bursts a ring once */
 .bulbs { pointer-events: none; }
+.glows { pointer-events: none; }
+.glow { fill: none; stroke: #fffbe8; opacity: 0; transition: opacity .5s; }
+.glow.on { opacity: .55; }
 .bulb .b { fill: #fff3d6; stroke: var(--outline); transition: fill .12s; }
 .bulb .halo { fill: #fff1a6; opacity: 0; transition: opacity .12s; }
 .bulb .ring { fill: none; stroke: #fffbe6; stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
