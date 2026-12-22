@@ -49,13 +49,17 @@
   function face(pose) {
     const y = 156, dx = 24;
     let s;
-    if (pose === "tada") s = `<path d="M${100 - dx - 8},${y + 1} Q${100 - dx},${y - 9} ${100 - dx + 8},${y + 1} M${100 + dx - 8},${y + 1} Q${100 + dx},${y - 9} ${100 + dx + 8},${y + 1}" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
+    if (pose === "tada") s = `<path d="M${100 - dx - 8},${y + 1} Q${100 - dx},${y - 9} ${100 - dx + 8},${y + 1} M${100 + dx - 8},${y + 1} Q${100 + dx},${y - 9} ${100 + dx + 8},${y + 1}" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>` +
+      // a lash at the outer end of each closed eye (Jaime, 2026-12-22)
+      `<path d="M${100 - dx - 7},${y - 1} L${100 - dx - 12},${y - 4} M${100 + dx + 7},${y - 1} L${100 + dx + 12},${y - 4}" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/>`;
     else {
-      const ox = pose === "think" ? 3 : 0, oy = pose === "think" ? -3 : 0;
+      const ox = 0, oy = 0;   // her eyes stay put when she thinks (Jaime, 2026-12-22)
       // house eyes: tall ovals at +30% (Jaime's pick, 2026-12-20)
       s = `<ellipse cx="${100 - dx + ox}" cy="${y + oy - 1}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 - dx + ox}" cy="${y + oy - 1}" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="${100 + dx + ox}" cy="${y + oy - 1}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 + dx + ox}" cy="${y + oy - 1}" rx="5.33" ry="10.4" fill="${O}"/>` +
         `<circle cx="${100 - dx + ox + 1.82}" cy="${y + oy - 5.68}" r="1.71" fill="#fff"/><circle cx="${100 + dx + ox + 1.82}" cy="${y + oy - 5.68}" r="1.71" fill="#fff"/>`;
-      if (pose === "think") s += `<path d="M${100 + dx - 6},${y - 20} Q${100 + dx + 3},${y - 25} ${100 + dx + 11},${y - 20}" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>`;
+      // one lash at each eye's outer top corner, drawn over the eye from the pupil's edge (Jaime, 2026-12-22)
+      { const cy = y + oy - 1, l = 100 - dx + ox, r = 100 + dx + ox;
+        s += `<path d="M${l - 4.52},${cy - 5.51} L${l - 9.28},${cy - 7.04} M${r + 4.52},${cy - 5.51} L${r + 9.28},${cy - 7.04}" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/>`; }
     }
     s += `<ellipse cx="${100 - 42}" cy="${y + 16}" rx="11" ry="6.5" fill="${CH}"/><ellipse cx="${100 + 42}" cy="${y + 16}" rx="11" ry="6.5" fill="${CH}"/>`;
     const my = y + 16;
@@ -96,9 +100,10 @@
       `<circle cx="100" cy="58" r="10" fill="${P.knob}" stroke="${O}" stroke-width="${SW - 0.6}"/>` +
       `<path d="${RIM}" fill="${P.lid}" stroke="${O}" stroke-width="${SW - 0.6}" stroke-linejoin="round"/></g>`;
     s += face(pose);
-    if (pose === "idle" && !opt.noSteam) s += steam(4, 106);
-    if (up) s += steam(0, 104, 3) + sparkle(160, 56, 10, "#fff0b8") + sparkle(34, 64, 7, "#f7b2cc");
-    if (pose === "think") s += qmark + steam(6, 108, 1);
+    // the same steam in every pose (Jaime, 2026-12-22)
+    if (!opt.noSteam) s += steam(4, 106);
+    if (up) s += sparkle(160, 56, 10, "#fff0b8") + sparkle(34, 64, 7, "#f7b2cc");
+    if (pose === "think") s += qmark;
     return s + `</svg>`;
   }
 
