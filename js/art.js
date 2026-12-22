@@ -99,8 +99,7 @@
     ornament() {
       return `<svg viewBox="0 0 40 40"><g class="orn-swing">${tallMask()}</g></svg>`;
     },
-    // the win card picture: the mask leaps out of the box with fire in its eyes, the torches flare,
-    // and leaves and flowers burst out
+    // the win card picture: the mask leaps out of the box with fire in its eyes and the torches flare
     winArt() {
       const c = ART.colors;
       return `<svg viewBox="0 0 170 80" aria-hidden="true">
@@ -111,8 +110,6 @@
         <path d="M64 42h-12M66 48h-16M64 54h-12" stroke="${c.grain}" stroke-width="2.2" stroke-linecap="round"/>
         <g class="win-flare"><g transform="translate(10 76) scale(.85)">${torch(1, true)}</g></g>
         <g class="win-flare b"><g transform="translate(161 76) scale(.85)">${torch(1, true)}</g></g>
-        <g class="win-burst">${leaf(124, 10, -25, 0.55)}${leaf(92, 12, 200, 0.5)}${leaf(100, 74, 12, 0.55)}${flower(142, 64, 0.6)}${flower(140, 12, 0.5, c.flame)}${flower(122, 70, 0.45)}
-          <circle cx="132" cy="58" r="1.8" fill="${c.flameCore}"/><circle cx="106" cy="6" r="1.6" fill="${c.flameCore}"/><circle cx="150" cy="30" r="1.6" fill="${c.flameCore}"/></g>
         <g class="win-hop"><g transform="translate(84 24) rotate(-8) scale(.5)">${MASKS[ART.mask % MASKS.length]()}${eyeFire(ART.mask, true)}</g></g>
       </svg>`;
     },
@@ -244,22 +241,6 @@
     return `<g transform="scale(${s})"><rect x="-2.5" y="-26" width="5" height="26" rx="2" fill="#b98d5a" ${ol(1.6)}/>` +
       `<path d="M-7 -32h14l-3 7h-8z" fill="#8f6238" ${ol(1.6)}/><g class="flame" transform="translate(0 -26)">${flame}</g></g>`;
   }
-  function leaf(x, y, r, s = 1) {
-    const col = ART.colors.leaf;
-    return `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0Q14 -10 30 -4" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round"/>` +
-      [6, 12, 18, 24].map((t, i) => `<path d="M${t} ${f2(-5 + i * 0.4)}l-3 -10l7 7z" fill="${col}"/><path d="M${t} ${f2(-4 + i * 0.4)}l1 9l5 -6z" fill="${col}"/>`).join("") + `</g>`;
-  }
-  // a hibiscus: five broad ruffled petals, a darker throat, and a long stamen with a dotted tip
-  const dark = (h, k) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(h.substr(i, 2), 16) * k).toString(16).padStart(2, "0")).join("");
-  const PETAL = "M0 0C-5 -2 -9.5 -8 -8 -13Q-6.5 -15.5 -4.5 -14Q-3 -16.5 -0.5 -15.2Q2 -16.6 4 -14.6Q6.6 -15.4 7.8 -12.6C9.5 -8 5 -2 0 0Z";
-  function flower(x, y, s = 1, col = ART.colors.flower) {
-    const core = ART.colors.flameCore, throat = dark(col, 0.62);
-    return `<g transform="translate(${x} ${y}) scale(${f2(s * 0.75)})">` +
-      [0, 72, 144, 216, 288].map((a) => `<path d="${PETAL}" fill="${col}" transform="rotate(${a})"/><path d="M0 -1.5V-8" stroke="${dark(col, 0.78)}" stroke-width="1" stroke-linecap="round" transform="rotate(${a})"/>`).join("") +
-      `<circle r="3.6" fill="${throat}"/><path d="M0 0Q6 -6 9 -13" fill="none" stroke="${core}" stroke-width="1.4" stroke-linecap="round"/>` +
-      `<circle cx="9" cy="-13.4" r="1.3" fill="${core}"/><circle cx="7.4" cy="-12.4" r="1" fill="${core}"/><circle cx="10.4" cy="-12.2" r="1" fill="${core}"/></g>`;
-  }
-
   // wood grain: two or three gentle wavy lines running along the block, and sometimes a little knot
   function grain(x, y, w, h, along, seed, col) {
     const R = (k) => { const s = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453; return s - Math.floor(s); };
