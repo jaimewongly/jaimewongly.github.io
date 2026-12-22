@@ -630,7 +630,7 @@
       [[[0, 3], [1, 3], [2, 3], [3, 3]], [4, 7]],
     ];
     const cs = [0, 1, 3, 2, 4, 5], O = TH.outline;
-    let s = `<svg viewBox="-2 -2 44 44"><rect x="-2" y="-2" width="44" height="44" rx="4" fill="#f1e4cc"/><rect width="40" height="40" fill="#fbf4e6"/>`;
+    let s = `<svg viewBox="-2 -2 44 44"><rect x="-2" y="-2" width="44" height="44" rx="4" fill="#f0e2cb"/><rect width="40" height="40" fill="#fbf4e6"/>`;
     regions.forEach(([cells, [ex, ey]], i) => {
       const c = TH.colours[cs[i]];
       s += `<g class="dr" style="animation-delay:${i * 0.7}s">` + cells.map(([x, y]) => `<rect x="${x * 10}" y="${y * 10}" width="10.05" height="10.05" fill="${c.fill}"/>`).join("") + `</g>`;

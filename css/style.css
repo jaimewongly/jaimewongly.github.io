@@ -10,7 +10,7 @@
   --accent-2: #789a4c;        /* difficulty tabs (moss green) */
   --accent-2-deep: #5a7a34;
   --ground: #fbf4e6;          /* the unfilled board */
-  --frame: #f1e4cc;           /* the board's wooden-ish frame */
+  --frame: #f0e2cb;           /* the board frame: the same sand as the wallpaper (was #f1e4cc, a shade off) */
   --grid: #e4d4bd;
   --oops: #f07b8e;
   --hintc: #ffbe3d;
@@ -21,7 +21,7 @@ html, body { margin: 0; height: 100%; }
 body {
   font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
   color: var(--ink);
-  background: var(--bg) url("../img/footprints.svg") 0 0 / 360px 360px;
+  background: var(--bg) url("../img/footprints.svg") 0 0 / 504px 504px;  /* the 360px tile drawn 1.4x: bigger footprints, same spacing */
   -webkit-tap-highlight-color: transparent;
   overflow: hidden;
 }
@@ -68,7 +68,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .board-wrap { flex: 1; min-height: 0; display: flex; padding: 4px 0 8px; }
 .board { margin: auto; position: relative; background: var(--ground); border: 3px solid var(--outline); border-radius: 18px;
   box-shadow: 0 5px 0 #d3c2ad; padding: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.board svg { display: block; width: var(--bw, 300px); height: var(--bw, 300px); cursor: pointer; }
+.board svg { display: block; width: var(--bw, 300px); height: var(--bw, 300px); cursor: pointer; border-radius: 15px; } /* round like the board, so the frame stays inside its outline */
 .board.won svg { cursor: default; }
 .board.busy::after { content: "Making a new puzzle…"; position: absolute; inset: 0; display: grid; place-items: center; border-radius: 15px;
   background: rgba(255,250,243,.85); color: var(--ink-soft); font-size: 18px; }
