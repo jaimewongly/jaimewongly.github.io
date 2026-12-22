@@ -18,7 +18,7 @@
   const RAISE = 80, UP = 6, HU = `transform="translate(0,-${UP})"`;
   const joint = (cx) => `M${cx - 11},168 C${cx - 11},162 ${cx - 6},157 ${cx},157 C${cx + 6},157 ${cx + 11},162 ${cx + 11},168 C${cx + 11},174 ${cx + 6},179 ${cx},179 C${cx - 6},179 ${cx - 11},174 ${cx - 11},168 Z`;
 
-  // soft white brows above the eyes (Jaime, 2026-12-22), drawn with the face below
+  // soft grey brows above the eyes (Jaime, 2026-12-22: white barely showed on his fur), drawn with the face below
   const eyes = (y, dx) =>
     `<ellipse cx="${100 - dx}" cy="${y - 1}" rx="8" ry="13" fill="${CREAM}"/><ellipse cx="${100 - dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="8" ry="13" fill="${CREAM}"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/>` +
     `<circle cx="${100 - dx + 1.82}" cy="${y - 5.68}" r="1.71" fill="#fff"/><circle cx="${100 + dx + 1.82}" cy="${y - 5.68}" r="1.71" fill="#fff"/>`;
@@ -68,7 +68,7 @@
     // inner ears, the cream muzzle, then the face: eyes, cheeks, nose and a little w mouth
     o += `<g ${HU}><circle cx="42" cy="76" r="10" fill="${PINK}"/><circle cx="158" cy="76" r="10" fill="${PINK}"/></g>`;
     o += `<g clip-path="url(#${hc})"><g ${HU}><ellipse cx="100" cy="132" rx="27" ry="19" fill="${CREAM}"/></g></g>`;
-    o += `<g ${HU}><ellipse cx="76" cy="86" rx="6.5" ry="3.6" fill="#fffaf2"/><ellipse cx="124" cy="86" rx="6.5" ry="3.6" fill="#fffaf2"/>${eyes(113, 24)}${cheeks(132, 44)}` +
+    o += `<g ${HU}><ellipse cx="76" cy="86" rx="6.5" ry="3.6" fill="#d6d6dc"/><ellipse cx="124" cy="86" rx="6.5" ry="3.6" fill="#d6d6dc"/>${eyes(113, 24)}${cheeks(132, 44)}` +
       `<path d="M92,124 Q100,120 108,124 Q105,131 100,132 Q95,131 92,124 Z" fill="${NOSE}" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` +
       `<path d="M91,139 Q95.5,144 100,139 Q104.5,144 109,139" fill="none" stroke="${O}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></g>`;
     return o + `</svg>`;
