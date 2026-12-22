@@ -79,10 +79,12 @@
     const y = o.ey || 113, dx = o.edx || 22;
     // soft oval brows (Jaime, 2026-12-22): o.brow = their colour, 26 above the eye's centre; sad, they tip up at the inner ends
     const ov = (cy, t) => o.brow ? [100 - dx, 100 + dx].map((x, i) => `<ellipse cx="${x}" cy="${cy}" rx="6.5" ry="3.6" fill="${o.brow}"${t ? ` transform="rotate(${i ? t : -t} ${x} ${cy})"` : ""}/>`).join("") : "";
+    // o.lash: one lash at each eye's outer top corner, tucked behind the eye's white ring
+    const ls = (cy) => o.lash ? `<path d="M${100 - dx - 3.98},${cy - 5.81} L${100 - dx - 11.91},${cy - 8.86} M${100 + dx + 3.98},${cy - 5.81} L${100 + dx + 11.91},${cy - 8.86}" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/>` : "";
     if (o.happy) return ov(y - 27) + `<path d="M${100 - dx - 8},${y + 1} Q${100 - dx},${y - 9} ${100 - dx + 8},${y + 1} M${100 + dx - 8},${y + 1} Q${100 + dx},${y - 9} ${100 + dx + 8},${y + 1}" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
-    if (o.sad) return `<ellipse cx="${100 - dx}" cy="${y + 1.13}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 - dx}" cy="${y + 1.13}" rx="4.64" ry="9.06" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y + 1.13}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 + dx}" cy="${y + 1.13}" rx="4.64" ry="9.06" fill="${O}"/>` +
+    if (o.sad) return ls(y + 1.13) + `<ellipse cx="${100 - dx}" cy="${y + 1.13}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 - dx}" cy="${y + 1.13}" rx="4.64" ry="9.06" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y + 1.13}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 + dx}" cy="${y + 1.13}" rx="4.64" ry="9.06" fill="${O}"/>` +
       (o.brow ? ov(y + 1.13 - 27, 20) : `<path d="M${100 - dx - 9},${y - 13} L${100 - dx + 5},${y - 17} M${100 + dx + 9},${y - 13} L${100 + dx - 5},${y - 17}" stroke="${O}" stroke-width="4" stroke-linecap="round"/>`);
-    return ov(y - 27) + `<ellipse cx="${100 - dx}" cy="${y - 1}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 - dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/>` +
+    return ov(y - 27) + ls(y - 1) + `<ellipse cx="${100 - dx}" cy="${y - 1}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 - dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/>` +
       `<circle cx="${100 - dx + 1.82}" cy="${y - 5.68}" r="1.71" fill="#fff"/><circle cx="${100 + dx + 1.82}" cy="${y - 5.68}" r="1.71" fill="#fff"/>`;
   };
   const cheeks = (y = 132, dx = 40) => `<ellipse cx="${100 - dx}" cy="${y}" rx="11" ry="6.5" fill="${CH}"/><ellipse cx="${100 + dx}" cy="${y}" rx="11" ry="6.5" fill="${CH}"/>`;
@@ -147,7 +149,7 @@
       earIn: `<path d="M70,56 C66,34 64,10 68,-8 C70,-16 78,-16 79,-8 C82,10 82,34 80,54 Z" fill="${IN}"/>` +
         `<path d="M130,56 C134,34 136,10 132,-8 C130,-16 122,-16 121,-8 C118,10 118,34 120,54 Z" fill="${IN}"/>`,
       tail: `<circle cx="142" cy="220" r="15" fill="${BELLY}" stroke="${O}" stroke-width="${SW}"/>`,
-      face: (o) => eyes({ ...o, ey: 116 }) + cheeks(134) +
+      face: (o) => eyes({ ...o, ey: 116, brow: "#fffaf2", lash: true }) + cheeks(134) +
         `<path d="M45,127 L23,122 M44,133 L20,133 M45,139 L23,144 M155,127 L177,122 M156,133 L180,133 M155,139 L177,144" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>` +
         `<path d="M95,124 L105,124 L100,129 Z" fill="#ff8fb0" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>` + mouth(133, o),
       item: held('p', 'w', 164, 204, 0.5),
