@@ -20,13 +20,13 @@ window.TRUF = (function () {
   };
 
   const D = {
-    // salted caramel: milk, rounded square, gentle diagonal caramel stripes and salt flakes
+    // salted caramel: milk, rounded square, caramel drizzled corner to corner (no outline, Jaime's pick) and salt flakes
     caramel: (f, k) => {
       const body = `x="11" y="15" width="38" height="34" rx="8"`;
-      const st = "M6 30 L23 10 M16 36 L37 10 M30 38 L50 14";
+      const st = "M2 50 L36 4 M16 58 L54 6 M30 62 L62 18";
       return `<defs><clipPath id="ss-ca${k}"><rect ${body}/></clipPath></defs>` +
         `<rect ${body} fill="${SH.milk}"/>` +
-        `<g clip-path="url(#ss-ca${k})"><path d="${st}" fill="none" stroke="${O}" stroke-width="6" stroke-linecap="round"/><path d="${st}" fill="none" stroke="#f2b552" stroke-width="3.4" stroke-linecap="round"/></g>` +
+        `<g clip-path="url(#ss-ca${k})"><path d="${st}" fill="none" stroke="#f2b552" stroke-width="3.6" stroke-linecap="round"/></g>` +
         `<rect ${S("none")} ${body}/>` +
         `<rect x="18" y="20.5" width="3.2" height="3.2" fill="#fffaf3" stroke="${O}" stroke-width="0.8" transform="rotate(20 19.6 22.1)"/><rect x="38" y="20" width="3" height="3" fill="#fffaf3" stroke="${O}" stroke-width="0.8" transform="rotate(-15 39.5 21.5)"/><rect x="28" y="18" width="2.8" height="2.8" fill="#fffaf3" stroke="${O}" stroke-width="0.8" transform="rotate(35 29.4 19.4)"/>` +
         (f ? face(30, 38) : "");

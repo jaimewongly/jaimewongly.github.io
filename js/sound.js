@@ -65,7 +65,8 @@ window.Sound = (function () {
 
   const sfx = {
     place() { const j = jit(); tone(520 * j, { to: 300 * j, dur: 0.12, vol: 0.32 }); tone(1040 * j, { dur: 0.05, vol: 0.06, type: "triangle" }); },
-    remove() { const j = jit(); tone(340 * j, { to: 560 * j, dur: 0.1, vol: 0.2, type: "triangle" }); },
+    // a soft "pick up": a little lift, two quiet notes going up
+    remove() { const j = jit(); tone(520 * j, { to: 700 * j, dur: 0.07, vol: 0.09, type: "sine" }); tone(780 * j, { dur: 0.09, vol: 0.06, type: "sine", at: 0.05 }); },
     tap() { tone(880 * jit(), { dur: 0.04, vol: 0.08, type: "triangle" }); },
     nope() { tone(300, { to: 250, dur: 0.14, vol: 0.14, type: "triangle" }); },
     // Jaime's picks (2026-12-22): "Box lid tap-tap" for serving, "Music box steps" for the clue stars
