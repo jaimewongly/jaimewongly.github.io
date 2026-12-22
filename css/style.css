@@ -1,3 +1,6 @@
+/* iPhone: quick taps stay taps, never a double-tap zoom (pinch zoom still works). Rules further down that set
+   their own touch-action (boards, drag areas) still win. */
+html, body, button, a, input, select, textarea, label { touch-action: manipulation; }
 /* Sweet Sleuth: a chocolate shop in warm caramel and cream. House style: flat fills, #7a4e32 outline, no gradients that blend. */
 :root {
   --ink: #7a4e32;
