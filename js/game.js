@@ -122,10 +122,10 @@
       const base = G * 0.3 + 0.38 * cw, h = cw * 0.82;
       const pt = (u, v) => `${(x + u * w).toFixed(1)} ${(base + v * h).toFixed(1)}`;
       // the inner bumps stay low so the bottom horses' feet stay clear
-      const d = `M${pt(-1, 0)}A${(w * .26).toFixed(1)} ${(h * .3).toFixed(1)} 0 0 1 ${pt(-.5, -.34)}` +
-        `A${(w * .3).toFixed(1)} ${(h * .4).toFixed(1)} 0 0 1 ${pt(.08, -.5)}` +
-        `A${(w * .3).toFixed(1)} ${(h * .55).toFixed(1)} 0 0 1 ${pt(.66, -.86)}` +
-        `A${(w * .3).toFixed(1)} ${(h * .6).toFixed(1)} 0 0 1 ${pt(1.1, -.1)}L${pt(1.1, 0)}Z`;
+      const d = `M${pt(-1, 0)}A${(w * .26).toFixed(1)} ${(h * .36).toFixed(1)} 0 0 1 ${pt(-.5, -.42)}` +
+        `A${(w * .3).toFixed(1)} ${(h * .42).toFixed(1)} 0 0 1 ${pt(.08, -.56)}` +
+        `A${(w * .3).toFixed(1)} ${(h * .48).toFixed(1)} 0 0 1 ${pt(.66, -.74)}` +
+        `A${(w * .3).toFixed(1)} ${(h * .55).toFixed(1)} 0 0 1 ${pt(1.1, -.1)}L${pt(1.1, 0)}Z`;
       el("path", { d, fill: "#fffdf8", stroke: O, "stroke-width": 2.4, "stroke-linejoin": "round", transform: sx < 0 ? "scale(-1 1)" : "" }, gClouds);
     }
     // the awning's bulbs, the hint arrow and the win flash sit on top of everything
