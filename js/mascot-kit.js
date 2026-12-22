@@ -17,7 +17,9 @@
   const ARM_R = "M116,159 C134,157 150,167 160,181 C166,190 172,196 170,204 C168,212 158,214 154,208 C150,203 146,196 140,190 Z";
   const ARM_L = "M84,159 C66,157 50,167 40,181 C34,190 28,196 30,204 C32,212 42,214 46,208 C50,203 54,196 60,190 Z";
   const HEAD = "M100,52 C146,52 172,74 172,112 C172,150 142,168 100,168 C58,168 28,150 28,112 C28,74 54,52 100,52 Z";
-  const RAISE = 80, UP = 6, HU = `transform="translate(0,-${UP})"`;
+  // The head is 92% of the house width about its centre line (x 100): Jaime's pick for Baba (2026-12-22), as in the
+  // dress-up closet. Everything drawn with the head (ears, face, hat) narrows with it; the body stays house size.
+  const RAISE = 80, UP = 6, HEAD_W = 0.92, HU = `transform="translate(0,-${UP}) translate(100,0) scale(${HEAD_W},1) translate(-100,0)"`;
   const joint = (cx) => `M${cx - 11},168 C${cx - 11},162 ${cx - 6},157 ${cx},157 C${cx + 6},157 ${cx + 11},162 ${cx + 11},168 C${cx + 11},174 ${cx + 6},179 ${cx},179 C${cx - 6},179 ${cx - 11},174 ${cx - 11},168 Z`;
   // paw and foot tips (clipped inside arms / body), for animals with darker paws
   const PAW_R = `<ellipse cx="160" cy="203" rx="13" ry="11"/>`, PAW_L = `<ellipse cx="40" cy="203" rx="13" ry="11"/>`;
