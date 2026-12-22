@@ -387,79 +387,134 @@
     // the board goes back to dusk so the lanterns glow; lanterns beam
     const toDusk = () => { board.joy = true; board.dusk = true; board.lampState = []; board.update(null, { instant: true }); };
     if (reduced) { board.svg.classList.add('dusk'); toDusk(); later(500, card); return; }
+    // tap or key during the show: straight to the lit board and the card
+    armSkip(() => {
+      winTimers.forEach(clearTimeout); winTimers = [];
+      $('sky').innerHTML = ''; $('fx').innerHTML = '';
+      board.svg.querySelectorAll('.twinkles, .flares').forEach((g) => g.remove());
+      board.svg.classList.add('dusk'); toDusk(); card();
+    });
     SND.wave();
-    const STEP = 70, tw = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    tw.setAttribute('class', 'twinkles');
+    const STEP = 70, svgEl = (t, c) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); if (c) e.setAttribute('class', c); return e; };
+    const tw = svgEl('g', 'twinkles'), fl = svgEl('g', 'flares');
     board.svg.insertBefore(tw, board.svg.querySelector('.lamps'));
+    board.svg.insertBefore(fl, board.svg.querySelector('.lamps'));
     let maxD = 0;
     for (const i of p.whites) {
       const d = dist(i), r = (i / n) | 0, c = i % n;
       maxD = Math.max(maxD, d);
       board.sq[i].style.setProperty('--wd', d.toFixed(2));
-      if (board.lamps[i]) {
-        later(d * STEP + 260, () => {
-          board.lampEl[i].innerHTML = `<g class="inner">${Art.lanternGlow() + Art.lantern('joy', { sw: board.sw, glow: false })}</g>`;
-          board.lampState[i] = 'joy';
-          const lg = board.lampEl[i]; lg.classList.remove('pop', 'cheer'); lg.getBoundingClientRect(); lg.classList.add('cheer');
-          SND.twinkle();
-        });
-      } else {
-        // the lit square dissolves into tiny twinkles
-        for (let k = 0; k < 3; k++) {
-          const x = c + 0.2 + Math.random() * 0.6, y = r + 0.2 + Math.random() * 0.6, z = 0.08 + Math.random() * 0.07;
-          const sp = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-          sp.setAttribute('d', Art.sparkle(x, y, z).match(/d="([^"]+)"/)[1]);
-          sp.setAttribute('class', 'twk' + (k === 1 ? ' gold' : ''));
-          sp.style.animationDelay = (d * STEP + 120 + Math.random() * 260).toFixed(0) + 'ms';
-          tw.appendChild(sp);
-        }
+      if (board.lamps[i]) continue;
+      // the lit square dissolves into tiny twinkles
+      for (let k = 0; k < 3; k++) {
+        const x = c + 0.2 + Math.random() * 0.6, y = r + 0.2 + Math.random() * 0.6, z = 0.08 + Math.random() * 0.07;
+        const sp = svgEl('path', 'twk' + (k === 1 ? ' gold' : ''));
+        sp.setAttribute('d', Art.sparkle(x, y, z).match(/d="([^"]+)"/)[1]);
+        sp.style.animationDelay = (d * STEP + 120 + Math.random() * 260).toFixed(0) + 'ms';
+        tw.appendChild(sp);
       }
     }
     board.svg.classList.add('dusk');
-    const t1 = maxD * STEP + 1150;
-    later(t1, () => { toDusk(); skyFlight(); });
-    for (let k = 0; k < 6; k++) later(t1 + 500 + k * 430, firework);
-    later(t1 + 3600, card);
+    // the flare chase: a bright pulse hops lantern to lantern, from the last one hung, each flaring as it lands
+    const order = [last], left = lampSq.filter((i) => i !== last);
+    const at = (i) => [i % n + 0.5, ((i / n) | 0) + 0.5];
+    while (left.length) {
+      const [x0, y0] = at(order[order.length - 1]);
+      let bi = 0, bd = Infinity;
+      left.forEach((j, k) => { const [x, y] = at(j), dd = (x - x0) ** 2 + (y - y0) ** 2; if (dd < bd) { bd = dd; bi = k; } });
+      order.push(left.splice(bi, 1)[0]);
+    }
+    const HOP = Math.max(50, Math.min(130, 1600 / order.length)), c0 = 380;
+    const flare = (i, big) => {
+      const [x, y] = at(i), ring = svgEl('circle', 'flarering' + (big ? ' big' : ''));
+      ring.setAttribute('cx', x); ring.setAttribute('cy', y); ring.setAttribute('r', 0.62);
+      fl.appendChild(ring); setTimeout(() => ring.remove(), 800);
+      board.lampEl[i].innerHTML = `<g class="inner">${Art.lanternGlow() + Art.lantern('joy', { sw: board.sw, glow: false })}</g>`;
+      board.lampState[i] = 'joy';
+      const lg = board.lampEl[i]; lg.classList.remove('pop', 'cheer', 'flare'); lg.getBoundingClientRect(); lg.classList.add('flare');
+    };
+    const spark = svgEl('g', 'chasespark');
+    spark.innerHTML = '<circle r="0.2" fill="#fff6d8"/>' + Art.sparkle(0, 0, 0.3, '#ffe08a');
+    order.forEach((i, k) => later(c0 + k * HOP, () => {
+      flare(i, false);
+      if (k % 2 === 0 || order.length < 24) SND.twinkle();
+      const nx = order[k + 1];
+      if (nx == null) { spark.remove(); return; }
+      if (!spark.parentNode) fl.appendChild(spark);
+      const [x0, y0] = at(i), [x1, y1] = at(nx);
+      spark.animate([{ transform: `translate(${x0}px, ${y0}px) scale(.7)` }, { transform: `translate(${(x0 + x1) / 2}px, ${(y0 + y1) / 2 - 0.35}px) scale(1.15)` }, { transform: `translate(${x1}px, ${y1}px) scale(.7)` }],
+        { duration: HOP, easing: 'ease-in-out', fill: 'forwards' });
+    }));
+    const chaseEnd = c0 + order.length * HOP;
+    // the finale: every lantern flares at once and the sky fills
+    const t1 = Math.max(maxD * STEP + 1000, chaseEnd + 120);
+    later(t1, () => { toDusk(); lampSq.forEach((i) => flare(i, true)); SND.twinkle(); skyFlight(); });
+    const NF = 14;
+    for (let k = 0; k < NF; k++) later(t1 + 300 + k * 170 + (k % 3) * 40, () => firework(k));
+    later(t1 + 300 + (NF - 1) * 170 + 1050, card);
   }
 
-  /* a flock of coral sky lanterns rises from the bottom of the screen up into the sky */
+  /* tap-to-skip: the first pointerdown or key during the show finishes it; the click that follows is swallowed */
+  let skipOff = null;
+  function armSkip(finish) {
+    disarmSkip();
+    const onSkip = (e) => {
+      disarmSkip();
+      if (e.type === 'keydown') e.preventDefault();
+      const eat = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+      addEventListener('click', eat, { capture: true, once: true });
+      setTimeout(() => removeEventListener('click', eat, { capture: true }), 600);
+      finish();
+    };
+    addEventListener('pointerdown', onSkip, true); addEventListener('keydown', onSkip, true);
+    skipOff = () => { removeEventListener('pointerdown', onSkip, true); removeEventListener('keydown', onSkip, true); };
+  }
+  function disarmSkip() { if (skipOff) { skipOff(); skipOff = null; } }
+
+  /* a sky full of coral sky lanterns rises from the bottom of the screen right up past the top */
   function skyFlight() {
-    const sky = $('sky'), W = window.innerWidth, H = window.innerHeight, N = 14;
-    const base = Math.max(36, Math.min(74, Math.min(W, H) * 0.1));
-    // spread them across the width, in a shuffled order so they don't rise in a line
+    const sky = $('sky'), W = window.innerWidth, H = window.innerHeight;
+    const N = Math.round(Math.max(44, Math.min(60, W * H / 5200)));
+    // a lantern's paper body is about half its box: body ~40-70 px on a phone, a little more on a big screen
+    const body = Math.max(48, Math.min(76, Math.min(W, H) * 0.145));
     const cols = [...Array(N).keys()];
     for (let i = N - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [cols[i], cols[j]] = [cols[j], cols[i]]; }
     SND.whoosh();
     cols.forEach((col, k) => {
-      const d = document.createElement('div'), sc = 0.75 + Math.random() * 0.5, size = base * sc;
+      const d = document.createElement('div'), sc = 0.8 + Math.random() * 0.65, size = body * sc * 1.8;
       d.className = 'flyer';
       d.style.width = d.style.height = size + 'px';
-      d.innerHTML = `<svg viewBox="-0.9 -0.9 1.8 1.8">${Art.flyingLantern(Math.max(0.05, 1.6 / size))}</svg>`;
+      d.innerHTML = `<svg viewBox="-0.9 -0.9 1.8 1.8">${Art.flyingLantern(Math.max(0.03, 3.6 / size))}</svg>`;
       d.firstChild.style.animationDelay = (-Math.random() * 1.6).toFixed(2) + 's';
       sky.appendChild(d);
-      const x = W * (0.04 + 0.92 * (col + 0.2 + Math.random() * 0.6) / N) - size / 2;
-      const drift = (Math.random() * 2 - 1) * 26, frames = [];
+      const x = W * (-0.02 + 1.04 * (col + Math.random()) / N) - size / 2;
+      // some start low, some already part-way up, so the whole screen fills at once
+      const y0 = H + size * 0.1 - (k % 3 === 0 ? Math.random() * H * 0.45 : 0);
+      const drift = (Math.random() * 2 - 1) * 30, frames = [];
       for (let j = 0; j <= 10; j++) {
-        const t = j / 10, y = H + size * 0.2 + (-size * 1.4 - H - size * 0.2) * t;
-        const dx = drift * t + Math.sin(t * Math.PI * 2 + col) * 10;   // a gentle wander as it rises
+        const t = j / 10, y = y0 + (-size * 1.1 - y0) * t;
+        const dx = drift * t + Math.sin(t * Math.PI * 2 + col) * 12;   // a gentle wander as it rises
         frames.push({ transform: `translate(${(x + dx).toFixed(1)}px, ${(y - size / 2).toFixed(1)}px) scale(${(1 - t * 0.3).toFixed(2)})`, opacity: j === 0 ? 0 : j === 10 ? 0 : 1 });
       }
-      const an = d.animate(frames, { duration: 4300 + Math.random() * 1200, delay: k * 170 + Math.random() * 120, easing: 'cubic-bezier(.3,.05,.6,1)', fill: 'both' });
+      const an = d.animate(frames, { duration: (2700 + Math.random() * 900) * (y0 / (H + size)), delay: (k / N) * 1600 + Math.random() * 150, easing: 'cubic-bezier(.3,.05,.6,1)', fill: 'both' });
       an.onfinish = () => d.remove();
     });
   }
-  const FW = ['#ffe08a', '#ff9a7a', '#ffd36e', '#fff6d8'];
-  function firework() {
-    const fx = $('fx'), b = $('wrap').getBoundingClientRect();
-    const d = document.createElement('div');
+  const FW = ['#ffe08a', '#ff9a7a', '#ffd36e', '#fff6d8', '#ffb38a'];
+  /* a big two-ring firework high over the board; they spread across the whole top of the screen */
+  function firework(k = 0) {
+    const sky = $('sky'), W = window.innerWidth, H = window.innerHeight;
+    const d = document.createElement('div'), size = Math.max(190, Math.min(320, Math.min(W, H) * 0.6)) * (0.8 + Math.random() * 0.35);
     d.className = 'firework';
-    d.style.left = (b.width * (0.15 + Math.random() * 0.7)) + 'px';
-    d.style.top = (b.height * (0.08 + Math.random() * 0.35)) + 'px';
-    const col = FW[(Math.random() * FW.length) | 0];
-    d.innerHTML = `<svg viewBox="-50 -50 100 100">${Art.firework(0, 0, 44, col, 10 + ((Math.random() * 4) | 0))}</svg>`;
-    fx.appendChild(d);
+    d.style.width = d.style.height = size + 'px'; d.style.margin = `${-size / 2}px 0 0 ${-size / 2}px`;
+    const lane = (k * 0.37) % 1;   // walk the bursts left/right across the screen
+    d.style.left = (W * (0.12 + 0.76 * lane)) + 'px';
+    d.style.top = (H * (0.12 + Math.random() * 0.48)) + 'px';
+    const c1 = FW[(Math.random() * FW.length) | 0], c2 = FW[(FW.indexOf(c1) + 2) % FW.length];
+    d.innerHTML = `<svg viewBox="-50 -50 100 100">${Art.firework(0, 0, 46, c1, 14 + ((Math.random() * 4) | 0))}<g transform="rotate(${(Math.random() * 30) | 0})">${Art.firework(0, 0, 27, c2, 9)}</g></svg>`;
+    sky.appendChild(d);
     SND.firework();
-    setTimeout(() => d.remove(), 1200);
+    setTimeout(() => d.remove(), 1400);
   }
 
   // the win card sits in the middle of the board, kept on screen
@@ -481,10 +536,12 @@
     $('winLantern').innerHTML = Art.lantern('joy', { sw: 0.05 });
     $('winInfo').textContent = `${p.n}×${p.n} · ${DIFF_NAME[S.settings.diff]}${endless() ? ' · Endless ' + S.endless[base()] : ''} · ${fmt(ms)}${game.hints ? ' · ' + game.hints + (game.hints === 1 ? ' hint' : ' hints') : ''}`;
     $('winBest').innerHTML = isBest ? (prevBest ? HOUSE_ICONS.svg('star') + ' New best time!' : HOUSE_ICONS.svg('star') + ' Your first time on this board!') : 'Best ' + fmt(prevBest);
+    disarmSkip();
     $('win').hidden = false; winOverBoard();
     $('winNext').focus();
   }
   function closeWin() {
+    disarmSkip();
     winTimers.forEach(clearTimeout); winTimers = [];
     $('win').hidden = true;
   }
