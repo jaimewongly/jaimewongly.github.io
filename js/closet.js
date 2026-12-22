@@ -757,10 +757,13 @@
   let friend = BY[own.friend] || FRIENDS[0];
   let piece = friend.pieces[0];
 
+  // a favourite (pinned on the Photo wall) wears a tiny heart on their circle's shoulder (Jaime: option B, tucked in a
+  // little so it overlaps the circle)
+  const FAV_BADGE = `<span class="fav-b" title="On the Photo wall"><svg viewBox="0 0 18 17" aria-hidden="true"><path d="M9 15.2 C3.6 11.6 1.6 8.6 1.6 5.9 C1.6 3.4 3.4 1.7 5.5 1.7 C7.1 1.7 8.3 2.6 9 3.9 C9.7 2.6 10.9 1.7 12.5 1.7 C14.6 1.7 16.4 3.4 16.4 5.9 C16.4 8.6 14.4 11.6 9 15.2 Z" fill="#ff8fab" stroke="#7a4e32" stroke-width="1.8" stroke-linejoin="round"/></svg></span>`;
   function drawPicker() {
     $("friends").innerHTML = FRIENDS.map((f) =>
-      `<button class="fr${f === friend ? " on" : ""}" data-f="${f.id}" aria-pressed="${f === friend}" aria-label="${f.name}">` +
-      `<span class="ring">${drawFriend(f, selOf(f), f.head, 64)}</span><span class="nm">${f.name}</span></button>`).join("");
+      `<button class="fr${f === friend ? " on" : ""}" data-f="${f.id}" aria-pressed="${f === friend}" aria-label="${f.name}${favs.includes(f.id) ? ", a favourite" : ""}">` +
+      `<span class="ring">${drawFriend(f, selOf(f), f.head, 64)}</span>${favs.includes(f.id) ? FAV_BADGE : ""}<span class="nm">${f.name}</span></button>`).join("");
     $("friends").querySelectorAll(".fr").forEach((b) => b.onclick = () => pickFriend(BY[b.dataset.f]));
   }
   function drawStage(hop) {
@@ -989,8 +992,10 @@
     // another tab (or, later, a game) changed the wardrobe: show it
     window.addEventListener("storage", (e) => {
       if (e.key === KEY) { wardrobe = loadWardrobe().w; drawPicker(); drawStage(false); drawTiles(); }
-      if (e.key === FAV) favs = readFavs();
+      if (e.key === FAV) { favs = readFavs(); drawPicker(); }
     });
+    // back from the Photo wall (a page kept in memory): its favourites may have changed
+    window.addEventListener("pageshow", (e) => { if (e.persisted) { favs = readFavs(); drawPicker(); } });
     let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { drawStage(false); chev(); }, 150); });
     if (!own.seenHow) how(true);
   }

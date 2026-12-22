@@ -33,6 +33,9 @@ button { font-family: inherit; color: inherit; }
 }
 .fr .ring svg { display: block; width: 100%; height: 100%; }
 .fr .nm { display: block; margin-top: 5px; font-size: 13px; font-weight: 600; }
+.fr { position: relative; }
+.fr .fav-b { position: absolute; top: 1px; right: 3px; width: 19px; height: 18px; z-index: 1; pointer-events: none; filter: drop-shadow(0 1.5px 0 rgba(122, 78, 50, .25)); }
+.fr .fav-b svg { display: block; width: 100%; height: 100%; }
 .fr.on .ring { background: var(--mint); box-shadow: 0 0 0 3px var(--paper), 0 0 0 5.5px var(--ink); }
 .fr:focus-visible { outline: none; }
 .fr:focus-visible .ring { outline: 3px solid var(--berry); outline-offset: 3px; }
