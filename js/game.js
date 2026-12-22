@@ -65,6 +65,7 @@
   }
   function loadGame(fresh) {
     $("mess").innerHTML = "";
+    endShow(); $("box").classList.remove("settled");
     hideRibbon(); celebrating = false; sel = null;
     const k = gameKey(), saved = S.games[k];
     if (S.mode === "free") {
@@ -657,13 +658,54 @@
     const F = FR[friend];
     SND.win(); setTimeout(() => SND.lid(), 80); setTimeout(() => SND.bow(), 760);
     $("box").classList.add("closed");
-    setTimeout(() => {
+    const thank = () => {
       $("friend").className = "friend" + (reduced() ? "" : " wiggle");
       const thanks = ["Thank you! It's perfect!", "Oh, it's just right. Thank you!", "Look at that bow! Thank you so much!", "My favourite box ever!"];
       say(`<b>${F.name}</b>: ${thanks[(friend + G.n) % thanks.length]}`);
-    }, reduced() ? 0 : 650);
+    };
     setHint("");
-    setTimeout(() => showRibbon(F), reduced() ? 200 : 1500);
+    if (reduced()) { thank(); setTimeout(() => showRibbon(F), 200); return; }
+    // the bow pops (CSS, at 0.7 s): the crumb-and-sprinkle burst from Make your own goes off from it (Jaime's pick,
+    // 2026-12-21) and the card waits until the crumbs have landed. A tap or key anywhere skips to the card.
+    winShow([
+      [650, thank],
+      [850, bowBurst],
+      [BOW_CARD_MS, () => showRibbon(F)],
+    ], () => { $("box").classList.add("settled"); thank(); showRibbon(F); });
+  }
+  const BOW_CARD_MS = 2500;
+  function bowBurst() {
+    const bow = $("box").querySelector("svg.bow");
+    if (!bow) return;
+    const r = bow.getBoundingClientRect(), d = { f: "sprinkle" };
+    crumbBurst(r, d, 0.5, 0.55, 90);
+    crumbBurst(r, d, 0.2, 0.4, 35);
+    crumbBurst(r, d, 0.8, 0.4, 35);
+  }
+  // a show before the card: timed steps; a pointerdown or key anywhere runs skip() at once and eats the click after it
+  let show = null;
+  function winShow(steps, skip) {
+    endShow();
+    const timers = steps.map(([ms, fn], k) => setTimeout(() => { if (k === steps.length - 1) endShow(); fn(); }, ms));
+    const onSkip = (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (e.type === "pointerdown") {
+        const eat = (ev) => { ev.preventDefault(); ev.stopPropagation(); removeEventListener("click", eat, true); };
+        addEventListener("click", eat, true);
+        setTimeout(() => removeEventListener("click", eat, true), 600);
+      }
+      endShow(); skip();
+    };
+    show = { timers, onSkip };
+    addEventListener("pointerdown", onSkip, true);
+    addEventListener("keydown", onSkip, true);
+  }
+  function endShow() {
+    if (!show) return;
+    show.timers.forEach(clearTimeout);
+    removeEventListener("pointerdown", show.onSkip, true);
+    removeEventListener("keydown", show.onSkip, true);
+    show = null;
   }
   function showRibbon(F, met) {
     celebrating = false;

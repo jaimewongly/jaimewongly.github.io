@@ -142,6 +142,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .box.closed .lid-shut { opacity: 1; animation: lidDown .45s cubic-bezier(.3,1.2,.5,1) both; }
 .box.closed .rb-band { transform-box: fill-box; transform-origin: 50% 50%; animation: band .35s ease-out .4s both; }
 .box.closed .bow { opacity: 1; animation: bowPop .45s cubic-bezier(.3,1.6,.5,1) .7s both; }
+/* skipped to the card: the box is shut and tied at once */
+.box.closed.settled .lid-shut, .box.closed.settled .rb-band, .box.closed.settled .bow { animation: none; }
 @keyframes lidDown { 0% { transform: translateY(-45%) scaleY(.35); opacity: 0; } 40% { opacity: 1; } 100% { transform: none; opacity: 1; } }
 @keyframes band { 0% { transform: scale(0, 1); } 100% { transform: scale(1, 1); } }
 @keyframes bowPop { 0% { transform: scale(0) rotate(-20deg); } 100% { transform: scale(1) rotate(0); } }
