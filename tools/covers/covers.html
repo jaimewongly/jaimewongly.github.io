@@ -233,12 +233,12 @@ const B6 = {   // the approved friends sheet (Jaime, 2026-12-21): [wall, board x
   "cookie-box": ["#fce8ed", 128, 24, 330, 4, 271, 179]   /* a hard 3x3 box with five cookies in */,
   "circuit-trace": ["#e0efe4", 200, 24, 258, 4, 278, 160],
   "hamster-tubes": ["#faefd7", 128, 24, 330, 4, 307, 135],
-  "carrot-patch": ["#e4f4da", 130, 24, 327, 4, 266, 123],      // Clover, the peeker drawing
+  "carrot-patch": ["#e4f4da", 130, 24, 327, 4, 266, 121],      // Daisy in Clover's bandana, the game's own host (Jaime, 2026-12-22: one bunny)
   "little-lagoons": ["#dcf2ee", 132, 24, 326, 4, 300, 129],    // Capy standing by the board, no water (Jaime)
   "balance": ["#dcf2f1", 128, 24, 330, 4, 261, 128],           // a square of the real game, Pip with his stones
   "kakuro": ["#e6efcf", 128, 24, 330, 6, 295, 132],            // Dim Sums: Leelee with her dumpling (hub launch, 2026-12-22)
 };
-const PEEK = { "tile-garden": 1, "carrot-patch": 1, "little-lagoons": 1 };   // friends drawn from their arcade peeker
+const PEEK = { "tile-garden": 1, "little-lagoons": 1 };   // friends drawn from their arcade peeker
 if (B6[C]) {
   const [w, bx, by, bw, fx, fy, fw] = B6[C];
   wall(w);
@@ -247,7 +247,7 @@ if (B6[C]) {
   if (FRIENDS) PEEK[C] ? friend(C, fx, fy, fw) : add(`<img class="fr" src="boards/fr-${C}.png" style="left:${fx}px;top:${fy}px;width:${fw}px">`);
 }
 
-// Comfy Clues (plain-crossword): a nearly finished 9x9, Leelee with her book (Jaime, 2026-12-22), same scale as on Dim Sums
+// Comfy Clues (plain-crossword): a nearly finished 9x9, Leelee with her pencil (Jaime, 2026-12-22), same scale as on Dim Sums
 if (C === "plain-crossword") {
   wall("#f6e6d0");
   shelf();
@@ -255,18 +255,18 @@ if (C === "plain-crossword") {
   if (FRIENDS) add(`<img class="fr" src="boards/fr-plain-crossword.png" style="left:4px;top:${Q.get("fy") || 295}px;width:134px">`);
 }
 
-// Lofty (balloon-heights): a 6x6 sky with three balloons to go; Luigi waves from his own balloon (the game's host art)
+// Lofty (balloon-heights): a 6x6 sky with three balloons to go; Daisy rides her own balloon (the game's host art, Jaime 2026-12-22)
 if (C === "balloon-heights") {
   await load(CODE + "balloon-heights/js/art.js");
   wall("#dcf1e4");
   shelf();
-  board(C, +(Q.get("bx") || 168), 24, +(Q.get("bw") || 290), 2);
+  board(C, +(Q.get("bx") || 176), 24, +(Q.get("bw") || 284), 2);
   if (FRIENDS) {
     const K = +(Q.get("k") || 2.05);
-    // the game's host, with lines thinned so they come out at the house weight once scaled up
+    // the game's host, with lines thinned so they come out at the house weight once scaled up; her open eyes, not the cheer
     let h = ART.host().replace(/stroke-width="([\d.]+)"/g, (m, v) => `stroke-width="${(v * 2.2 / K).toFixed(2)}"`)
-      .replace('href="img/luigi.png"', 'href="boards/picross-cat.png"').replace(/class="host-svg"/, `width="${100 * K}" height="${146 * K}"`);
-    add(`<div class="art" style="left:${Q.get("fx") || -4}px;top:${Q.get("fy") || 168}px;transform:rotate(-4deg)">${h}</div>`);
+      .replace(/class="d-happy"/, 'class="d-happy" style="display:none"').replace(/class="host-svg"/, `width="${100 * K}" height="${172 * K}"`);
+    add(`<div class="art" style="left:${Q.get("fx") || -6}px;top:${Q.get("fy") || 100}px;transform:rotate(-4deg)">${h}</div>`);
   }
 }
 
