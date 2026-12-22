@@ -15,4 +15,8 @@ window.FRIENDS = [
   { id: "big-top-meadow",   name: "Jingles", w: 70, h: 110, hx: 0.45,  hb: 0.6609 },
   { id: "slitherlink",      name: "Baba",    w: 64, h: 80,  hx: 0.5,   hb: 0.64 },
   { id: "little-lagoons",   name: "Capy",    w: 61, h: 84,  hx: 0.5,   hb: 0.6382 },
+  // Leelee the panda (Dim Sums) visits in her plain look (Jaime, 2026-12-22). There is no almond cookie, so her favourite is
+  // the round, golden scallop: the closest to one. `wish` overrides the usual favourite-by-turn.
+  { id: "kakuro",           name: "Leelee",  w: 58, h: 82,  hx: 0.5,   hb: 0.6439,
+    wish: { by: "s", v: "scallop", text: "scallop cookies", yay: "Scallops! Just like almond cookies. My favourite!", loved: "loved the almond-cookie scallops" } },
 ];

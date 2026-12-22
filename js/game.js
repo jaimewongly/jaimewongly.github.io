@@ -124,7 +124,7 @@
     { by: "f", v: "chocStripe", text: "stripy cookies", yay: "Stripes! My favourite!", loved: "loved the stripes" },
     { by: "s", v: "scallop", text: "scallop cookies", yay: "Scallops! My favourite!", loved: "loved the scallops" },
   ];
-  const wishOf = (i) => WISHES[i % WISHES.length];
+  const wishOf = (i) => (FR[i] && FR[i].wish) || WISHES[i % WISHES.length];
   const greeting = () => {
     const F = FR[friend], n = G.n;
     if (S.mode === "free") return `<b>${F.name}</b> loves ${wishOf(friend).text}! Pack any box you like.`;
