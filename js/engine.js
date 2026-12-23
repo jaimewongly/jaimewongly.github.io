@@ -4,24 +4,28 @@
   "use strict";
 
   // ---------- the cast (no cats, owls or spiders; Mochi and Luigi are cats, Rosie is a teapot) ----------
+  // whisk: whiskers show (no nose line); tail: a tail shows beside the plushie. From the approved plushie sheets (2026-12-22).
   const FRIENDS = [
-    { id: "baba", name: "Baba", animal: "bear", fam: "bear" },
-    { id: "jingles", name: "Jingles", animal: "bear", fam: "bear" },
-    { id: "snowball", name: "Snowball", animal: "polar bear", fam: "bear" },
-    { id: "leelee", name: "Leelee", animal: "panda", fam: "bear" },
-    { id: "capy", name: "Capy", animal: "capybara", fam: "rodent" },
-    { id: "mabel", name: "Mabel", animal: "mouse", fam: "rodent" },
-    { id: "hazel", name: "Hazel", animal: "squirrel", fam: "rodent" },
-    { id: "cheese", name: "Cheese", animal: "hamster", fam: "rodent" },
-    { id: "tumble", name: "Tumble", animal: "raccoon", fam: "stripy" },
-    { id: "skunky", name: "Skunky", animal: "skunk", fam: "stripy" },
-    { id: "pepper", name: "Pepper", animal: "red panda", fam: "stripy" },
-    { id: "daisy", name: "Daisy", animal: "bunny", fam: null },
-    { id: "lion", name: "Lion", animal: "lion", fam: null },
-    { id: "pip", name: "Pip", animal: "seal", fam: null },
+    { id: "baba", name: "Baba", animal: "bear", fam: "bear", whisk: false, tail: false },
+    { id: "jingles", name: "Jingles", animal: "bear", fam: "bear", whisk: false, tail: false },
+    { id: "snowball", name: "Snowball", animal: "polar bear", fam: "bear", whisk: false, tail: false },
+    { id: "leelee", name: "Leelee", animal: "panda", fam: "bear", whisk: false, tail: false },
+    { id: "capy", name: "Capy", animal: "capybara", fam: "rodent", whisk: false, tail: false },
+    { id: "mabel", name: "Mabel", animal: "mouse", fam: "rodent", whisk: true, tail: true },
+    { id: "hazel", name: "Hazel", animal: "squirrel", fam: "rodent", whisk: true, tail: true },
+    { id: "cheese", name: "Cheese", animal: "hamster", fam: "rodent", whisk: true, tail: false },
+    { id: "tumble", name: "Tumble", animal: "raccoon", fam: "stripy", whisk: true, tail: true },
+    { id: "skunky", name: "Skunky", animal: "skunk", fam: "stripy", whisk: true, tail: true },
+    { id: "pepper", name: "Pepper", animal: "red panda", fam: "stripy", whisk: true, tail: true },
+    { id: "daisy", name: "Daisy", animal: "bunny", fam: null, whisk: true, tail: false },
+    { id: "lion", name: "Lion", animal: "lion", fam: null, whisk: true, tail: true },
+    { id: "pip", name: "Pip", animal: "seal", fam: null, whisk: true, tail: false },
+    // cats: only if Jaime wants them in (the brief said no cats)
+    { id: "mochi", name: "Mochi", animal: "cat", fam: "cat", whisk: true, tail: true, cat: true },
+    { id: "luigi", name: "Luigi", animal: "cat", fam: "cat", whisk: true, tail: true, cat: true },
   ];
   const COLOURS = ["red", "blue", "yellow", "green"];
-  const FAMS = ["bear", "rodent", "stripy"];
+  const FAMS = ["bear", "rodent", "stripy", "cat"];
   const SEATS = 4;
 
   // ---------- chips ----------
@@ -32,10 +36,12 @@
       case "tag": return p.tag === c.v;
       case "tie": return p.tie === c.v;
       case "heart": return !!p.heart;
+      case "whisk": return !!p.whisk;
+      case "tail": return !!p.tail;
     }
     return false;
   }
-  const FAM_WORD = { bear: ["bear", "bears"], rodent: ["rodent", "rodents"], stripy: ["stripy tail", "stripy tails"] };
+  const FAM_WORD = { bear: ["bear", "bears"], rodent: ["rodent", "rodents"], stripy: ["stripy tail", "stripy tails"], cat: ["cat", "cats"] };
   function chipText(c, plural) {
     const i = plural ? 1 : 0;
     switch (c.k) {
@@ -43,6 +49,8 @@
       case "tag": return c.v + (plural ? " tags" : " tag");
       case "tie": return c.v + (plural ? " bow ties" : " bow tie");
       case "heart": return plural ? "hearts" : "heart";
+      case "whisk": return plural ? "whiskered friends" : "whiskered friend";
+      case "tail": return plural ? "friends with tails" : "friend with a tail";
     }
   }
   function ruleText(r) {
@@ -284,11 +292,11 @@
     hard: { n: [10, 12], caps: [[4, 3, 3], [3, 3, 3, 3], [4, 4, 3], [3, 3, 2, 2], [4, 3, 3, 2]], kinds: ["fam", "tie", "tag", "heart"], types: ["only", "no", "exactly", "atleast"], rulesPerShelf: 3, extras: true, maxTier: 4, minFirst: 0, needTier: [4], orHard: 3, maxRules: 9 },
   };
 
-  function makePlushies(R, n, L) {
-    const fr = R.shuffle(FRIENDS.slice()).slice(0, n);
+  function makePlushies(R, n, L, opts) {
+    const fr = R.shuffle(FRIENDS.filter((f) => !f.cat || (opts && opts.cats))).slice(0, n);
     return fr.map((f) => {
-      const p = { id: f.id, name: f.name, animal: f.animal, fam: f.fam, tie: R.pick(COLOURS), tag: R.pick(COLOURS), heart: false };
-      if (L.extras && R() < 0.4) p.heart = true;
+      const p = { id: f.id, name: f.name, animal: f.animal, fam: f.fam, whisk: f.whisk, tail: f.tail, tie: R.pick(COLOURS), tag: R.pick(COLOURS), heart: false };
+      if (L.extras && !(opts && opts.noHeart) && R() < 0.4) p.heart = true;
       return p;
     });
   }
@@ -298,6 +306,8 @@
     if (L.kinds.includes("tie")) COLOURS.forEach((v) => out.push({ k: "tie", v }));
     if (L.kinds.includes("tag")) COLOURS.forEach((v) => out.push({ k: "tag", v }));
     if (L.kinds.includes("heart")) out.push({ k: "heart" });
+    if (L.kinds.includes("whisk")) out.push({ k: "whisk" });
+    if (L.kinds.includes("tail")) out.push({ k: "tail" });
     // only chips that split the plushies (some match, some don't)
     return out.filter((c) => { const k = P.filter((p) => matches(p, c)).length; return k > 0 && k < P.length; });
   }
@@ -328,7 +338,7 @@
     const caps = R.pick(L.caps).slice();
     const n = caps.reduce((a, b) => a + b, 0);
     if (n < L.n[0] || n > L.n[1]) return FAIL(1);
-    const P = makePlushies(R, n, L);
+    const P = makePlushies(R, n, L, opts);
     const order = R.shuffle(P.map((_, i) => i));
     const solution = new Array(n);
     let k = 0;
@@ -336,7 +346,7 @@
     const open = !!(opts && opts.open);   // open seats: every shelf shows SEATS seats, and how many get used is part of the puzzle
     const shelves = caps.map((cap) => ({ cap: open ? SEATS : cap, rules: [] }));
     const puz = { level, open, plushies: P, shelves, solution };
-    const chips = chipUniverse(P, L);
+    const chips = chipUniverse(P, opts && opts.kinds ? Object.assign({}, L, { kinds: opts.kinds[level] }) : L);
     const members = shelves.map((_, s) => P.map((_, i) => i).filter((i) => solution[i] === s));
     const pool = [];
     shelves.forEach((_, s) => candidateRules(P, members[s], chips, L).forEach((r) => pool.push({ s, r })));
