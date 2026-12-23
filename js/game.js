@@ -90,7 +90,7 @@
   SND.on = save.sound !== false;
   // the puzzle packs were remade with tighter shelves and mixed rules (2026-12-23): old puzzle numbers point at different
   // puzzles now, so start the solved marks and places fresh once
-  if (save.packs !== 2) { save.idx = { easy: 0, medium: 0, hard: 0 }; save.solved = { easy: [], medium: [], hard: [] }; save.packs = 2; }
+  if (save.packs !== 3) { save.idx = { easy: 0, medium: 0, hard: 0 }; save.solved = { easy: [], medium: [], hard: [] }; save.packs = 3; }
   if (save.picks !== 2) { delete save.winSound; delete save.winFx; save.picks = 2; }   // Jaime chose squeaks + heart wave: forget earlier lab tries
   if (save.winSound) SND.win = save.winSound;
 
@@ -103,14 +103,14 @@
   let L;   // current layout
   function layout() {
     const rows = puz.shelves.length;
-    const PW = rows >= 4 ? 74 : 82, PH = (PW * VB[3]) / VB[2], gpx = ((GROUND - VB[1]) / VB[3]) * PH;
+    const PW = rows >= 4 ? 74 : rows === 3 ? 82 : 100, PH = (PW * VB[3]) / VB[2], gpx = ((GROUND - VB[1]) / VB[3]) * PH;
     const faceH = 9, frontH = 32, rowH = Math.ceil(PH * 0.82) + 4 + faceH + frontH;   // the art box has headroom above the ears: let it overlap the shelf above
     const ct = 6 + (TREATS === "shoulders" ? 50 : TREATS === "nook" ? 38 : 0), cb = ct + 16, inTop = cb + 22, panelBot = inTop + rows * rowH, fb = panelBot + 8;
     // on a wide screen (desktop) the toy bin stands beside the bookcase instead of under it, so everything can be bigger
     const SIDE = window.innerWidth >= 700 && window.innerWidth > window.innerHeight * 1.15;
-    const perRow = SIDE ? 3 : 6, binRows = Math.ceil(N() / perRow), BW = SIDE ? 66 : N() > 6 ? 50 : 58, BH = (BW * VB[3]) / VB[2], bgpx = ((GROUND - VB[1]) / VB[3]) * BH;
+    const perRow = SIDE ? 3 : N() <= 8 ? 4 : 6, binRows = Math.ceil(N() / perRow), BW = SIDE ? 72 : N() <= 8 ? 64 : 50, BH = (BW * VB[3]) / VB[2], bgpx = ((GROUND - VB[1]) / VB[3]) * BH;
     const binGap = SIDE ? 12 : 8, binX = SIDE ? W + 10 : 10, binW = SIDE ? perRow * (BW + binGap) + 22 : W - 20;
-    const binTop = SIDE ? inTop : fb + (TREATS === "bin" ? 74 : 22), binRowH = Math.ceil(BH) + 10, binH = binRows * binRowH + 18;
+    const binTop = SIDE ? inTop : fb + (TREATS === "bin" ? 74 : 22), binRowH = Math.ceil(BH * 0.8) + 10, binH = binRows * binRowH + 18;
     const H = SIDE ? Math.max(fb + 14, binTop + binH + 6) : binTop + binH + 6, SW = SIDE ? binX + binW + 4 : W;
     const shelfY = (s) => { const rowTop = inTop + s * rowH; return { rowTop, faceY: rowTop + rowH - frontH - faceH }; };
     L = { rows, PW, PH, gpx, faceH, frontH, rowH, ct, cb, inTop, panelBot, fb, perRow, binRows, BW, BH, bgpx, binTop, binRowH, binH, H, shelfY, SIDE, binX, binW, binGap, SW };

@@ -300,8 +300,9 @@
   // one possible home before anyone is seated, so the rules can't simply sort everyone at a glance.
   const LEVELS = {
     easy: { n: [7, 8], caps: [[4, 4], [4, 3]], kinds: ["tie", "ears", "whisk", "fam"], types: ["only", "no"], rulesPerShelf: 2, extras: false, maxTier: 2, minFirst: 1, firstMax: 5, minKinds: 2, minRules: 3, everyShelf: true, maxRules: 4 },
-    medium: { n: [10, 12], caps: [[4, 4, 3], [4, 4, 4], [4, 3, 3]], kinds: ["tie", "ears", "whisk", "fam"], types: ["only", "no", "exactly", "atleast"], rulesPerShelf: 2, extras: false, maxTier: 3, minFirst: 1, firstMax: 3, minKinds: 3, everyShelf: true, needTier: [2, 3], maxRules: 6 },
-    hard: { n: [11, 12], caps: [[4, 4, 4], [4, 4, 3], [4, 3, 3, 2], [3, 3, 3, 3]], kinds: ["tie", "ears", "whisk", "fam"], types: ["only", "no", "exactly", "atleast"], rulesPerShelf: 3, extras: false, maxTier: 4, minFirst: 0, firstMax: 2, minKinds: 3, needTier: [4], orHard: 3, maxRules: 9 },
+    // two shelves on every level so the plushies can be big (Jaime, 2026-12-23): medium and hard get harder through the rules
+    medium: { n: [8, 8], caps: [[4, 4]], kinds: ["tie", "ears", "whisk", "fam"], types: ["only", "no", "exactly", "atleast"], rulesPerShelf: 2, extras: false, maxTier: 3, minFirst: 1, firstMax: 3, minKinds: 3, minRules: 4, everyShelf: true, needTier: [2, 3], minScore: 9, maxRules: 5 },
+    hard: { n: [8, 8], caps: [[4, 4]], kinds: ["tie", "ears", "whisk", "fam"], types: ["only", "no", "exactly", "atleast"], rulesPerShelf: 3, extras: false, maxTier: 4, minFirst: 0, firstMax: 1, minKinds: 3, minRules: 5, everyShelf: true, needTier: [4], orHard: 3, minScore: 13, maxRules: 6 },
   };
 
 
@@ -417,6 +418,7 @@
     const kindsUsed = new Set(); shelves.forEach((sh) => sh.rules.forEach((r) => (r.chips || [r.chip]).forEach((c) => kindsUsed.add(c.k))));
     if (L.minKinds && kindsUsed.size < L.minKinds) return FAIL(12);
     if (L.minRules && totalRules < L.minRules) return FAIL(13);
+    if (L.minScore && g.score < L.minScore) return FAIL(15);
     if (L.everyShelf && shelves.some((sh) => !sh.rules.length)) return FAIL(14);
     if (L.needTier && !L.needTier.some((t) => g.tiers[t] > 0) && !(L.orHard && g.tiers[2] + g.tiers[3] >= L.orHard)) return FAIL(9);
     if (level === "hard" && (g.tryDepth > 4 || g.tiers[4] > 1)) return FAIL(10);
