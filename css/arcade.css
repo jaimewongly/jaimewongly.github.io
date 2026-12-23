@@ -263,6 +263,15 @@ html.installed .back { display: none; }
 .search-clear[hidden] { display: none; }
 .search-clear:hover { background: var(--rose); }
 .search-clear .ic { width: 18px; height: 18px; vertical-align: 0; }
+/* List/Town toggle beside the search box (town preview visitors only, until Town goes live) */
+.search.has-seg { gap: 8px; padding: 0 12px; align-items: center; } .search.has-seg .search-box { flex: 1 1 auto; min-width: 0; }
+.viewseg { display: flex; flex: none; height: 46px; border: 2.5px solid var(--ink); border-radius: 999px; background: var(--cream); overflow: hidden;
+  box-shadow: 0 3px 0 var(--ink); font-size: 14px; font-weight: 900; }
+.viewseg[hidden] { display: none; }
+.viewseg > * { display: flex; align-items: center; gap: 5px; padding: 0 12px; color: var(--ink); text-decoration: none; }
+.viewseg > * + * { border-left: 2.5px solid var(--ink); }
+.viewseg .on { background: var(--pink); }
+@media (max-width: 374px) { .search.has-seg { gap: 6px; padding: 0 8px; } .viewseg { font-size: 12.5px; } .viewseg > * { padding: 0 8px; gap: 3px; } }
 .empty-big .ic { margin-right: 10px; }
 #search-all { background: var(--mint); margin-right: 6px; }
 @media (max-width: 560px) {

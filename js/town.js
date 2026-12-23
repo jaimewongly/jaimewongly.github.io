@@ -4,7 +4,7 @@
  *
  * Keys: reads arcade.played / arcade.favs (the List's own, so hearts and New! match), cozy.favourites (the closet's
  * favourite friends) and cozy.town (building versions, shared with the closet). Writes cozy.town, arcade.favs,
- * arcade.played, arcade.view (only when the toggle is used), arcade.towntip (the tip was dismissed) and
+ * arcade.played, arcade.view ("town" on opening, "list" from the toggle), arcade.towntip (the tip was dismissed) and
  * arcade.townseen (Town was opened, so the List's future "New!" badge on the toggle can go). */
 (function () {
   "use strict";
@@ -150,12 +150,29 @@
       return `<rect class="tap" data-place="${id}" x="${x}" y="${y}" width="${w}" height="${h}" rx="16" role="button" tabindex="0" aria-label="${esc(p.name)}: ${esc(p.sub)}${n}"/>`;
     }).join("")}</g>`;
   }
+  // the phone town's scale: full width if the Harbour's sign (y 612) fits above the bar, else smaller down to SMIN.
+  // Uses the height at load (and at each width change), not every Safari toolbar wobble while scrolling.
+  const SMIN = 0.72, HARBOUR_Y = 612;   // at 0.72 the smallest phones (320 x 568) still see the lighthouse, pier and sea
+  let phoneH = innerHeight, phoneW = innerWidth;
+  function phoneScale() {
+    const hdr = document.querySelector(".hdr"), bar = $("bar");
+    const room = phoneH - (hdr ? hdr.offsetHeight : 116) - (bar ? bar.offsetHeight : 62);
+    return Math.min(innerWidth / 390, Math.max(SMIN, room / HARBOUR_Y));
+  }
   function render() {
     const isWide = wide(), mid = !isWide && innerWidth > 500;
     const layout = isWide ? "wide" : "phone", L = T.LAYOUTS[layout];
     const lit = isWide ? open : spotPlace;
-    let svg = T.draw(layout, { pick, counts: counts(), friends: friends(), on: isWide ? open : null, hide: lit, spread: mid });
+    // phones: if the Harbour would sit under the Keep playing bar on first load, draw the town a little smaller (never
+    // below SMIN, so the signs stay readable) with scenery either side, so at least part of the Harbour shows
+    const phone = !isWide && !mid, s = phone ? phoneScale() : 1, shrink = phone && s < innerWidth / 390 - 0.005;
+    let svg = T.draw(layout, { pick, counts: counts(), friends: friends(), on: isWide ? open : null, hide: lit, spread: mid || shrink });
     let vb = L.viewBox, aspect = L.aspect || "xMinYMin slice";
+    if (shrink) {
+      const vw = innerWidth / s;
+      vb = `${(195 - vw / 2).toFixed(1)} 0 ${vw.toFixed(1)} 652`; aspect = "xMidYMin meet";
+      svg = svg.replace(/viewBox="[^"]*"/, `viewBox="${vb}"`).replace(/preserveAspectRatio="[^"]*"/, `preserveAspectRatio="${aspect}"`);
+    }
     if (mid) {   // tablets: the phone town centred, as much scenery either side as the window shows
       const m = $("map"), W = m.clientWidth || innerWidth, H = m.clientHeight || 652, vw = Math.min(1150, 652 * W / H);
       vb = `${(195 - vw / 2).toFixed(1)} 0 ${vw.toFixed(1)} 652`; aspect = "xMidYMid meet";
@@ -188,18 +205,23 @@
     return `<div class="sh"><div><h2 id="sheet-h">Your favourites</h2><p>${list.length ? `${list.length} game${list.length === 1 ? "" : "s"}` : "Heart a game to keep it here"}</p></div><button type="button" class="x" data-close aria-label="Close">${X}</button></div>
       ${list.length ? `<ul class="grid big">${list.map(tile).join("")}</ul>` : `<p class="empty">Tap the heart on any game, in a place on the map or in the List, and it waits for you here in the Town Square.</p>`}${extra}`;
   }
+  // Edit town's place tabs, in Jaime's order (2026-12-23), and the short names they show
+  const TABS = [["castle", "Castle"], ["observatory", "Observatory"], ["windmill", "Windmill"], ["booknook", "Book Nook"], ["bakery", "Bakery"],
+    ["cottage", "Cottage"], ["fair", "Fair"], ["station", "Station"], ["harbour", "Harbour"], ["clock", "Square"]];
   function editBody(only) {
-    const rows = (only ? [only] : swappable()).map((id) => {
+    const can = swappable(), order = TABS.map((t) => t[0]).filter((id) => can.includes(id)).concat(can.filter((id) => !TABS.some((t) => t[0] === id)));
+    const tabs = only ? "" : `<nav class="etabs" aria-label="Jump to a place">${order.map((id, i) => `<button type="button" class="chip et${i ? "" : " on"}" data-jump="${id}">${esc((TABS.find((t) => t[0] === id) || [0, T.PLACES[id].name])[1])}</button>`).join("")}</nav>`;
+    const rows = (only ? [only] : order).map((id) => {
       const list = T.BUILDINGS[id], cur = T.version(id, pick[id]).id, four = list.length >= 4;
-      return `<section class="row"><h3>${esc(T.PLACES[id].name)}<small>now: ${esc(T.version(id, cur).name)}</small></h3>
+      return `<section class="row" id="er-${id}" data-row="${id}"><h3>${esc(T.PLACES[id].name)}<small>now: ${esc(T.version(id, cur).name)}</small></h3>
         <div class="opts${four ? " c4" : ""}" role="radiogroup" aria-label="${esc(T.PLACES[id].name)}">${list.map((e) => `<button type="button" class="o${e.id === cur ? " on" : ""}" role="radio" aria-checked="${e.id === cur}" data-swap="${id}" data-v="${e.id}">${e.id === cur ? `<span class="ck">${CHECK}</span>` : ""}${T.icon(id, e.id, four ? 64 : 80, four ? 64 : 74)}<b>${esc(e.name)}</b></button>`).join("")}</div></section>`;
     }).join("");
     const title = only ? `Swap the ${T.PLACES[only].name}` : "Edit town";
     return `<div class="sh">${BRUSH(24)}<div><h2 id="sheet-h">${esc(title)}</h2><p>The games inside stay the same.</p></div><button type="button" class="x" data-close aria-label="Close">${X}</button></div>
-      ${rows}<p class="saved">Saved on this phone, like your outfits.</p><button type="button" class="chip done" data-close>Done</button>`;
+      ${tabs}${rows}<p class="saved">Saved on this phone, like your outfits.</p><button type="button" class="chip done" data-close>Done</button>`;
   }
 
-  let sheetKind = null, sheetArg = null, spotPlace = null, lastFocus = null;
+  let sheetKind = null, sheetArg = null, spotPlace = null, lastFocus = null, jumpLock = 0;
   function openSheet(kind, arg) {
     dismissTip();
     sheetKind = kind; sheetArg = arg;
@@ -213,6 +235,7 @@
     spotPlace = kind === "edit" && arg ? arg : null;
     render();
     s.tabIndex = -1; s.focus({ preventScroll: true });
+    const inner = s.querySelector(".sheet-in"); if (inner && kind === "edit" && !arg) inner.addEventListener("scroll", () => { if (!jumpLock) followTabs(); }, { passive: true });
   }
   function closeSheet() {
     if ($("sheet").hidden) return;
@@ -227,8 +250,25 @@
       const st = $("sheet").querySelector(".sheet-in").scrollTop;
       $("sheet").querySelector(".sheet-in").innerHTML = sheetKind === "place" ? placeBody(sheetArg) : sheetKind === "favs" ? favBody() : editBody(sheetArg);
       $("sheet").querySelector(".sheet-in").scrollTop = st;
+      if (sheetKind === "edit" && !sheetArg) followTabs();
     }
     if (wide()) showPanel();
+  }
+  // Edit town: light the tab of the place being looked at, and keep that tab in view in its sideways row
+  function markTab(id) {
+    const tabs = $("sheet").querySelector(".etabs"); if (!tabs) return;
+    tabs.querySelectorAll(".et").forEach((b) => {
+      const on = b.dataset.jump === id; b.classList.toggle("on", on);
+      if (on) { const l = b.offsetLeft - 12, r = b.offsetLeft + b.offsetWidth + 12; if (l < tabs.scrollLeft || r > tabs.scrollLeft + tabs.clientWidth) tabs.scrollTo({ left: l, behavior: "smooth" }); }
+    });
+  }
+  function followTabs() {
+    const box = $("sheet").querySelector(".sheet-in"), tabs = box && box.querySelector(".etabs"); if (!tabs) return;
+    const rows = box.querySelectorAll("[data-row]"); if (!rows.length) return;
+    let cur = rows[0].dataset.row; const top = box.scrollTop + tabs.offsetHeight + 24;
+    rows.forEach((r) => { if (r.offsetTop <= top) cur = r.dataset.row; });
+    if (box.scrollTop > 0 && box.scrollTop + box.clientHeight >= box.scrollHeight - 4) cur = rows[rows.length - 1].dataset.row;
+    markTab(cur);
   }
   // the building being swapped, lit up above the dimmed town
   // on desktop, the picked place, lit above a lightly dimmed town
@@ -313,6 +353,9 @@
     }
     const tap = el.closest(".tap, [data-place]");
     if (tap) { e.preventDefault(); if (pressed) { pressed = false; return; } const id = tap.dataset.place; openSheet(id === "clock" ? (wide() ? "place" : "favs") : "place", id); return; }
+    const jump = el.closest("[data-jump]");
+    if (jump) { const box = $("sheet").querySelector(".sheet-in"), row = $("er-" + jump.dataset.jump), tabs = box && box.querySelector(".etabs");
+      if (box && row) { clearTimeout(jumpLock); jumpLock = setTimeout(() => { jumpLock = 0; }, 700); box.scrollTo({ top: row.offsetTop - (tabs ? tabs.offsetHeight + 6 : 0), behavior: "smooth" }); } markTab(jump.dataset.jump); return; }
     const sw = el.closest("[data-swap]");
     if (sw) { savePick(sw.dataset.swap, sw.dataset.v); refreshSheet(); render(); return; }
     if (el.closest("[data-close]")) { if (wide() && $("sheet").hidden) { open = null; showPanel(); render(); } else closeSheet(); return; }
@@ -336,12 +379,15 @@
     const w = wide();
     if (w !== wasWide) { wasWide = w; closeSheet(); open = null; render(); showPanel(); return; }
     if (!w && innerWidth > 500) { clearTimeout(rT); rT = setTimeout(render, 120); }
+    else if (!w && innerWidth !== phoneW) { phoneW = innerWidth; phoneH = innerHeight; clearTimeout(rT); rT = setTimeout(render, 120); }
   });
   // a game opened from here and then Back: the page may come from the back-forward cache
   addEventListener("pageshow", (e) => { if (e.persisted) { Object.assign(tapped, obj("arcade.played")); bar(); } });
 
   // ---------- start ----------
   put("arcade.townseen", raw("arcade.townseen") || String(Date.now()));
+  // being here is choosing Town: every "back to the arcade" link (index.html) now brings this visitor back here
+  put("arcade.view", "town");
   setupTip(); header(); bar(); render(); showPanel(); dressFavourites();
   if (q.get("open")) { const id = q.get("open"); if (id === "edit") openSheet("edit", null); else if (id === "favs") openSheet(wide() ? "place" : "favs", "clock"); else if (T.PLACES[id]) openSheet("place", id); }
   if (q.get("swap") && T.PLACES[q.get("swap")]) openSheet("edit", q.get("swap"));
