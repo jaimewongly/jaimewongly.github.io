@@ -1,0 +1,407 @@
+// Plushie shelf puzzle engine: traits, shelf rules, solver, human-style grader and generator.
+// Plain JS, no DOM. window.SHELF (or module.exports).
+(function (G) {
+  "use strict";
+
+  // ---------- the cast (no cats, owls or spiders; Mochi and Luigi are cats, Rosie is a teapot) ----------
+  const FRIENDS = [
+    { id: "baba", name: "Baba", animal: "bear", fam: "bear" },
+    { id: "jingles", name: "Jingles", animal: "bear", fam: "bear" },
+    { id: "snowball", name: "Snowball", animal: "polar bear", fam: "bear" },
+    { id: "leelee", name: "Leelee", animal: "panda", fam: "bear" },
+    { id: "capy", name: "Capy", animal: "capybara", fam: "rodent" },
+    { id: "mabel", name: "Mabel", animal: "mouse", fam: "rodent" },
+    { id: "hazel", name: "Hazel", animal: "squirrel", fam: "rodent" },
+    { id: "cheese", name: "Cheese", animal: "hamster", fam: "rodent" },
+    { id: "tumble", name: "Tumble", animal: "raccoon", fam: "stripy" },
+    { id: "skunky", name: "Skunky", animal: "skunk", fam: "stripy" },
+    { id: "pepper", name: "Pepper", animal: "red panda", fam: "stripy" },
+    { id: "daisy", name: "Daisy", animal: "bunny", fam: null },
+    { id: "lion", name: "Lion", animal: "lion", fam: null },
+    { id: "pip", name: "Pip", animal: "seal", fam: null },
+  ];
+  const COLOURS = ["red", "blue", "yellow", "green"];
+  const ACCS = ["bow", "tie", "hat", "none"];
+  const FAMS = ["bear", "rodent", "stripy"];
+
+  // ---------- chips ----------
+  // { k: "fam", v } | { k: "acc", v } | { k: "tag", v } | { k: "wear", v } (the bow, tie or hat is that colour) | { k: "heart" }
+  function matches(p, c) {
+    switch (c.k) {
+      case "fam": return p.fam === c.v;
+      case "acc": return p.acc === c.v;
+      case "tag": return p.tag === c.v;
+      case "wear": return p.accCol === c.v;
+      case "heart": return !!p.heart;
+    }
+    return false;
+  }
+  const FAM_WORD = { bear: ["bear", "bears"], rodent: ["rodent", "rodents"], stripy: ["stripy tail", "stripy tails"] };
+  const ACC_WORD = { bow: ["bow", "bows"], tie: ["bow tie", "bow ties"], hat: ["hat", "hats"], none: ["bare head", "bare heads"] };
+  function chipText(c, plural) {
+    const i = plural ? 1 : 0;
+    switch (c.k) {
+      case "fam": return FAM_WORD[c.v][i];
+      case "acc": return ACC_WORD[c.v][i];
+      case "tag": return c.v + (plural ? " tags" : " tag");
+      case "wear": return c.v + (plural ? " accessories" : " accessory");
+      case "heart": return plural ? "hearts" : "heart";
+    }
+  }
+  function ruleText(r) {
+    if (r.t === "only") return r.chips.map((c) => chipText(c, true)).join(" or ") + " only";
+    if (r.t === "no") return "No " + chipText(r.chip, true);
+    if (r.t === "exactly") return "Exactly " + r.n + " " + chipText(r.chip, r.n !== 1);
+    if (r.t === "atleast") return "At least " + r.n + " " + chipText(r.chip, r.n !== 1);
+  }
+  const chipKey = (c) => c.k + ":" + (c.v || "");
+
+  const names = (arr) => (arr.length < 2 ? arr.join("") : arr.slice(0, -1).join(", ") + " and " + arr[arr.length - 1]);
+
+  // ---------- rng ----------
+  function rng(seed) {
+    let a = seed >>> 0;
+    const f = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    f.int = (n) => Math.floor(f() * n);
+    f.pick = (arr) => arr[f.int(arr.length)];
+    f.shuffle = (arr) => { for (let i = arr.length - 1; i > 0; i--) { const j = f.int(i + 1); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+    return f;
+  }
+
+  // ---------- checking ----------
+  function staticFit(p, shelf) {
+    for (const r of shelf.rules) {
+      if (r.t === "only" && !r.chips.some((c) => matches(p, c))) return false;
+      if (r.t === "no" && matches(p, r.chip)) return false;
+    }
+    return true;
+  }
+  // which rules does this shelf currently break? (for gentle feedback) full = shelf is full
+  function brokenRules(puz, shelfIdx, members) {
+    const shelf = puz.shelves[shelfIdx], out = [];
+    const full = members.length >= shelf.cap;
+    shelf.rules.forEach((r, ri) => {
+      if (r.t === "only" || r.t === "no") { if (members.some((p) => !staticFit(p, { rules: [r] }))) out.push(ri); }
+      else {
+        const k = members.filter((p) => matches(p, r.chip)).length;
+        if (r.t === "exactly" && (k > r.n || (full && k !== r.n))) out.push(ri);
+        if (r.t === "atleast" && full && k < r.n) out.push(ri);
+      }
+    });
+    return out;
+  }
+  function isSolution(puz, assign) {
+    const by = puz.shelves.map(() => []);
+    assign.forEach((s, i) => by[s].push(puz.plushies[i]));
+    return by.every((m, s) => m.length === puz.shelves[s].cap && brokenRules(puz, s, m).length === 0);
+  }
+
+  // ---------- exact solver: enumerate solutions (up to limit) ----------
+  function solve(puz, limit) {
+    const P = puz.plushies, S = puz.shelves, n = P.length;
+    const fit = P.map((p) => S.map((s) => staticFit(p, s)));
+    const order = P.map((_, i) => i).sort((a, b) => fit[a].filter(Boolean).length - fit[b].filter(Boolean).length);
+    const free = S.map((s) => s.cap);
+    const cnt = S.map((s) => s.rules.map(() => 0));
+    const assign = new Array(n).fill(-1), sols = [];
+    // remaining matching plushies per shelf-rule (for at least / exactly lower bounds)
+    const rem = S.map((s) => s.rules.map((r) => (r.chip ? P.filter((p, i) => fit[i][S.indexOf(s)] && matches(p, r.chip)).length : 0)));
+    function rec(d) {
+      if (sols.length >= limit) return;
+      if (d === n) {
+        for (let s = 0; s < S.length; s++) for (let ri = 0; ri < S[s].rules.length; ri++) {
+          const r = S[s].rules[ri];
+          if (r.t === "exactly" && cnt[s][ri] !== r.n) return;
+          if (r.t === "atleast" && cnt[s][ri] < r.n) return;
+        }
+        sols.push(assign.slice()); return;
+      }
+      const i = order[d], p = P[i];
+      for (let s = 0; s < S.length; s++) {
+        if (!fit[i][s] || free[s] === 0) continue;
+        let ok = true;
+        S[s].rules.forEach((r, ri) => { if (r.t === "exactly" && matches(p, r.chip) && cnt[s][ri] + 1 > r.n) ok = false; });
+        if (!ok) continue;
+        assign[i] = s; free[s]--;
+        S[s].rules.forEach((r, ri) => { if (r.chip && matches(p, r.chip)) cnt[s][ri]++; });
+        for (let t = 0; t < S.length; t++) S[t].rules.forEach((r, ri) => { if (r.chip && fit[i][t] && matches(p, r.chip)) rem[t][ri]--; });
+        // lower-bound prune
+        let feasible = true;
+        for (let t = 0; t < S.length && feasible; t++) S[t].rules.forEach((r, ri) => {
+          if ((r.t === "exactly" || r.t === "atleast") && cnt[t][ri] + Math.min(rem[t][ri], free[t]) < r.n) feasible = false;
+        });
+        if (feasible) rec(d + 1);
+        for (let t = 0; t < S.length; t++) S[t].rules.forEach((r, ri) => { if (r.chip && fit[i][t] && matches(p, r.chip)) rem[t][ri]++; });
+        S[s].rules.forEach((r, ri) => { if (r.chip && matches(p, r.chip)) cnt[s][ri]--; });
+        free[s]++; assign[i] = -1;
+      }
+    }
+    rec(0);
+    return sols;
+  }
+
+  // ---------- human-style solver: the reasoning chain ----------
+  // state: place[i] = shelf or -1; excl = Set("i|s")
+  function mkState(puz, place) {
+    return { place: place ? place.slice() : puz.plushies.map(() => -1), excl: new Set() };
+  }
+  function freeOf(puz, st, s) { return puz.shelves[s].cap - st.place.filter((x) => x === s).length; }
+  function placedMatching(puz, st, s, chip) { return st.place.reduce((a, x, i) => a + (x === s && matches(puz.plushies[i], chip) ? 1 : 0), 0); }
+  // basic candidates: shelf has room, plushie is allowed by only/no, not excluded by earlier reasoning,
+  // and no "exactly N" on that shelf is already full of this kind (saturation is basic: you can see it)
+  function cands(puz, st, i) {
+    const p = puz.plushies[i], out = [];
+    puz.shelves.forEach((sh, s) => {
+      if (freeOf(puz, st, s) === 0 || !staticFit(p, sh) || st.excl.has(i + "|" + s)) return;
+      for (const r of sh.rules) if (r.t === "exactly" && matches(p, r.chip) && placedMatching(puz, st, s, r.chip) >= r.n) return;
+      out.push(s);
+    });
+    return out;
+  }
+  function unplaced(st) { return st.place.map((x, i) => (x < 0 ? i : -1)).filter((i) => i >= 0); }
+  function contradiction(puz, st) {
+    const U = unplaced(st);
+    for (const i of U) if (cands(puz, st, i).length === 0) return true;
+    for (let s = 0; s < puz.shelves.length; s++) {
+      const f = freeOf(puz, st, s);
+      if (f < 0) return true;
+      const L = U.filter((i) => cands(puz, st, i).includes(s));
+      if (L.length < f) return true;
+      for (const r of puz.shelves[s].rules) {
+        if (!r.chip || r.t === "no") continue;
+        const have = placedMatching(puz, st, s, r.chip);
+        if (r.t === "exactly" && have > r.n) return true;
+        const need = r.n - have;
+        if (need > 0 && L.filter((i) => matches(puz.plushies[i], r.chip)).length < need) return true;
+        if (need > f) return true;
+        if (r.t === "exactly" && need >= 0 && L.filter((i) => !matches(puz.plushies[i], r.chip)).length < f - need) return true;
+      }
+    }
+    return false;
+  }
+  // find the next easiest deduction. tiers: 1 one-home, 2 shelf-fill, 3 count rule, 4 try-and-see
+  function nextStep(puz, st, maxTier) {
+    const U = unplaced(st), S = puz.shelves, P = puz.plushies;
+    // T1: a plushie with only one possible home
+    for (const i of U) {
+      const c = cands(puz, st, i);
+      if (c.length === 1) return { tier: 1, kind: "home", place: [[i, c[0]]], why: P[i].name + " has only one possible home: shelf " + (c[0] + 1) + "." };
+    }
+    if (maxTier < 2) return null;
+    // T2: a shelf whose free spots equal the plushies that can still go there
+    for (let s = 0; s < S.length; s++) {
+      const f = freeOf(puz, st, s); if (f === 0) continue;
+      const L = U.filter((i) => cands(puz, st, i).includes(s));
+      if (L.length === f) return { tier: 2, kind: "fill", place: L.map((i) => [i, s]), why: "Shelf " + (s + 1) + " has " + f + " spot" + (f > 1 ? "s" : "") + " and only " + names(L.map((i) => P[i].name)) + " can go there." };
+    }
+    if (maxTier < 3) return null;
+    // T3: count rules
+    for (let s = 0; s < S.length; s++) {
+      const f = freeOf(puz, st, s); if (f === 0) continue;
+      const L = U.filter((i) => cands(puz, st, i).includes(s));
+      for (const r of S[s].rules) {
+        if (r.t !== "exactly" && r.t !== "atleast") continue;
+        const need = r.n - placedMatching(puz, st, s, r.chip);
+        if (need <= 0) continue;
+        const LX = L.filter((i) => matches(P[i], r.chip));
+        if (LX.length === need) return { tier: 3, kind: "count-place", place: LX.map((i) => [i, s]), why: "Shelf " + (s + 1) + " (" + ruleText(r).toLowerCase() + ") still needs " + need + " more " + chipText(r.chip, need !== 1) + ", and only " + names(LX.map((i) => P[i].name)) + (LX.length > 1 ? " are" : " is") + " left to give " + (need > 1 ? "them." : "it.") };
+        if (need === f) {
+          const ex = L.filter((i) => !matches(P[i], r.chip));
+          if (ex.length) return { tier: 3, kind: "count-reserve", excl: ex.map((i) => [i, s]), why: "Shelf " + (s + 1) + "'s " + (f > 1 ? "last " + f + " spots are" : "last spot is") + " saved for " + chipText(r.chip, true) + ", so " + names(ex.map((i) => P[i].name)) + " can't go there." };
+        }
+      }
+      // exactly rules: if the non-matching plushies are needed to fill the rest
+      for (const r of S[s].rules) {
+        if (r.t !== "exactly") continue;
+        const need = r.n - placedMatching(puz, st, s, r.chip);
+        const nonX = L.filter((i) => !matches(P[i], r.chip));
+        if (need >= 0 && nonX.length === f - need && nonX.length > 0) return { tier: 3, kind: "count-rest", place: nonX.map((i) => [i, s]), why: "Shelf " + (s + 1) + " can take only " + need + " more " + chipText(r.chip, need !== 1) + ", so its other spots go to " + names(nonX.map((i) => P[i].name)) + "." };
+      }
+    }
+    if (maxTier < 4) return null;
+    // T4: try one of two homes and see it go wrong
+    for (const i of U) {
+      const c = cands(puz, st, i);
+      if (c.length !== 2) continue;
+      for (const s of c) {
+        const t = { place: st.place.slice(), excl: new Set(st.excl) };
+        t.place[i] = s;
+        const r = propagate(puz, t, 3, 40);
+        if (r.contra) {
+          const other = c[0] === s ? c[1] : c[0];
+          return { tier: 4, kind: "try", place: [[i, other]], depth: r.steps, why: "If " + P[i].name + " sat on shelf " + (s + 1) + ", " + r.reason + " So " + P[i].name + " goes on shelf " + (other + 1) + "." };
+        }
+      }
+    }
+    return null;
+  }
+  function apply(st, step) {
+    (step.place || []).forEach(([i, s]) => { st.place[i] = s; });
+    (step.excl || []).forEach(([i, s]) => st.excl.add(i + "|" + s));
+  }
+  function propagate(puz, st, maxTier, cap) {
+    let steps = 0;
+    while (steps < cap) {
+      if (contradiction(puz, st)) return { contra: true, steps, reason: "something runs out of room within " + (steps + 1) + " step" + (steps ? "s" : "") + "." };
+      if (unplaced(st).length === 0) return { contra: false, done: true, steps };
+      const step = nextStep(puz, st, maxTier);
+      if (!step) return { contra: false, steps };
+      apply(st, step); steps++;
+    }
+    return { contra: false, steps };
+  }
+  // full graded walkthrough
+  function grade(puz) {
+    const st = mkState(puz), path = [], tiers = [0, 0, 0, 0, 0];
+    let tryDepth = 0;
+    const firstOneHome = unplaced(st).filter((i) => cands(puz, st, i).length === 1).length;
+    while (unplaced(st).length) {
+      const step = nextStep(puz, st, 4);
+      if (!step) return { solved: false, path, tiers };
+      tiers[step.tier]++;
+      if (step.depth) tryDepth = Math.max(tryDepth, step.depth);
+      path.push(step); apply(st, step);
+    }
+    const ok = st.place.every((s, i) => s === puz.solution[i]);
+    // score: easy deductions count 1, packing 2, counting 3, try-and-see 6 + depth
+    const score = tiers[1] + 2 * tiers[2] + 3 * tiers[3] + path.filter((s) => s.tier === 4).reduce((a, s) => a + 6 + s.depth, 0);
+    return { solved: ok, path, tiers, score, firstOneHome, tryDepth };
+  }
+
+  // ---------- hint for play: given the player's board ----------
+  function hint(puz, place) {
+    // 1) anything sitting in the wrong home? point to it gently
+    const wrong = place.findIndex((s, i) => s >= 0 && s !== puz.solution[i]);
+    if (wrong >= 0) return { kind: "wrong", i: wrong, why: puz.plushies[wrong].name + " might be happier somewhere else." };
+    const st = mkState(puz, place);
+    const step = nextStep(puz, st, 4);
+    if (!step) return null;
+    return step;
+  }
+
+  // ---------- generator ----------
+  const LEVELS = {
+    easy: { n: [5, 6], caps: [[3, 2], [3, 3], [2, 2, 2]], kinds: ["fam", "acc", "tag"], types: ["only", "no"], rulesPerShelf: 2, extras: false, maxTier: 1, minFirst: 2, maxRules: 4 },
+    medium: { n: [8, 9], caps: [[3, 3, 2], [3, 3, 3], [4, 2, 2], [4, 3, 2]], kinds: ["fam", "acc", "tag", "heart"], types: ["only", "no", "exactly", "atleast"], rulesPerShelf: 2, extras: true, maxTier: 3, minFirst: 1, needTier: [2, 3], maxRules: 6 },
+    hard: { n: [10, 12], caps: [[4, 3, 3], [3, 3, 3, 3], [4, 4, 3], [3, 3, 2, 2], [4, 3, 3, 2]], kinds: ["fam", "acc", "tag", "wear", "heart"], types: ["only", "no", "exactly", "atleast"], rulesPerShelf: 3, extras: true, maxTier: 4, minFirst: 0, needTier: [4], orHard: 3, maxRules: 9 },
+  };
+
+  function makePlushies(R, n, L) {
+    const fr = R.shuffle(FRIENDS.slice()).slice(0, n);
+    return fr.map((f) => {
+      const acc = R.pick(ACCS);
+      const p = { id: f.id, name: f.name, animal: f.animal, fam: f.fam, acc, accCol: acc === "none" ? null : R.pick(COLOURS), tag: R.pick(COLOURS), heart: false };
+      if (L.extras && R() < 0.4) p.heart = true;
+      return p;
+    });
+  }
+  function chipUniverse(P, L) {
+    const out = [];
+    if (L.kinds.includes("fam")) FAMS.forEach((v) => out.push({ k: "fam", v }));
+    if (L.kinds.includes("acc")) ACCS.forEach((v) => out.push({ k: "acc", v }));
+    if (L.kinds.includes("tag")) COLOURS.forEach((v) => out.push({ k: "tag", v }));
+    if (L.kinds.includes("wear")) COLOURS.forEach((v) => out.push({ k: "wear", v }));
+    if (L.kinds.includes("heart")) out.push({ k: "heart" });
+    // only chips that split the plushies (some match, some don't)
+    return out.filter((c) => { const k = P.filter((p) => matches(p, c)).length; return k > 0 && k < P.length; });
+  }
+  function candidateRules(P, members, chips, L) {
+    const out = [];
+    const M = members.map((i) => P[i]);
+    const cov = (c) => M.filter((p) => matches(p, c)).length;
+    for (const c of chips) {
+      const k = cov(c);
+      if (L.types.includes("only") && k === M.length) out.push({ t: "only", chips: [c] });
+      if (L.types.includes("no") && k === 0) out.push({ t: "no", chip: c });
+      if (L.types.includes("exactly") && k >= 1 && k < M.length) out.push({ t: "exactly", n: k, chip: c });
+      if (L.types.includes("atleast") && k >= 2) out.push({ t: "atleast", n: k, chip: c });
+    }
+    if (L.types.includes("only")) for (let a = 0; a < chips.length; a++) for (let b = a + 1; b < chips.length; b++) {
+      const A = chips[a], B = chips[b];
+      if (A.k === B.k) {
+        const ka = cov(A), kb = cov(B);
+        if (ka < M.length && kb < M.length && M.every((p) => matches(p, A) || matches(p, B)) && ka && kb) out.push({ t: "only", chips: [A, B] });
+      }
+    }
+    return out;
+  }
+  function filterSols(puz, sols) { return sols.filter((a) => isSolution(puz, a)); }
+
+  function generateOne(R, level) {
+    const L = LEVELS[level];
+    const caps = R.pick(L.caps).slice();
+    const n = caps.reduce((a, b) => a + b, 0);
+    if (n < L.n[0] || n > L.n[1]) return FAIL(1);
+    const P = makePlushies(R, n, L);
+    const order = R.shuffle(P.map((_, i) => i));
+    const solution = new Array(n);
+    let k = 0;
+    caps.forEach((c, s) => { for (let j = 0; j < c; j++) solution[order[k++]] = s; });
+    const shelves = caps.map((cap) => ({ cap, rules: [] }));
+    const puz = { level, plushies: P, shelves, solution };
+    const chips = chipUniverse(P, L);
+    const members = shelves.map((_, s) => P.map((_, i) => i).filter((i) => solution[i] === s));
+    const pool = [];
+    shelves.forEach((_, s) => candidateRules(P, members[s], chips, L).forEach((r) => pool.push({ s, r })));
+    // seed: one "only"/"no" rule on each shelf so enumeration is small
+    shelves.forEach((sh, s) => {
+      const opts = pool.filter((x) => x.s === s && (x.r.t === "only" || x.r.t === "no"));
+      if (opts.length) sh.rules.push(R.pick(opts).r);
+    });
+    let sols = solve(puz, 20000);
+    if (sols.length >= 20000) return FAIL(2);
+    let totalRules = shelves.reduce((a, s) => a + s.rules.length, 0);
+    while (sols.length > 1) {
+      if (totalRules >= L.maxRules + 2) return FAIL(3);
+      // score each candidate by how many solutions it leaves; pick randomly among the better half, favour simple rule types
+      const scored = [];
+      for (const x of pool) {
+        const sh = shelves[x.s];
+        if (sh.rules.length >= L.rulesPerShelf) continue;
+        if (sh.rules.some((r) => JSON.stringify(r) === JSON.stringify(x.r))) continue;
+        if (x.r.t === "only" && sh.rules.some((r) => r.t === "only")) continue;
+        sh.rules.push(x.r);
+        const left = filterSols(puz, sols).length;
+        sh.rules.pop();
+        if (left < sols.length) scored.push({ x, left });
+      }
+      if (!scored.length) return FAIL(4);
+      scored.sort((a, b) => a.left - b.left);
+      const top = scored.slice(0, Math.max(1, Math.ceil(scored.length / 2)));
+      const pickd = R.pick(top).x;
+      shelves[pickd.s].rules.push(pickd.r);
+      totalRules++;
+      sols = filterSols(puz, sols);
+    }
+    // prune rules that aren't needed
+    for (let s = 0; s < shelves.length; s++) for (let ri = shelves[s].rules.length - 1; ri >= 0; ri--) {
+      const r = shelves[s].rules.splice(ri, 1)[0];
+      if (solve(puz, 2).length !== 1) shelves[s].rules.splice(ri, 0, r);
+    }
+    totalRules = shelves.reduce((a, s) => a + s.rules.length, 0);
+    if (totalRules > L.maxRules) return FAIL(5);
+    // check grade
+    const g = grade(puz);
+    if (!g.solved) return FAIL(6);
+    const maxT = g.tiers.reduce((m, c, t) => (c ? t : m), 0);
+    if (maxT > L.maxTier) return FAIL(7);
+    if (g.firstOneHome < L.minFirst) return FAIL(8);
+    if (L.needTier && !L.needTier.some((t) => g.tiers[t] > 0) && !(L.orHard && g.tiers[2] + g.tiers[3] >= L.orHard)) return FAIL(9);
+    if (level === "hard" && (g.tryDepth > 4 || g.tiers[4] > 1)) return FAIL(10);
+    puz.grade = { tiers: g.tiers, score: g.score, firstOneHome: g.firstOneHome, rules: totalRules };
+    puz.path = g.path;
+    return puz;
+  }
+  function generate(level, seed, tries) {
+    const R = rng(seed);
+    for (let t = 0; t < (tries || 4000); t++) {
+      const p = generateOne(R, level);
+      if (p) { p.seed = seed; p.attempt = t; return p; }
+    }
+    return null;
+  }
+
+  const STATS = {}; function FAIL(k) { STATS[k] = (STATS[k] || 0) + 1; return null; }
+  const API = { STATS, FRIENDS, COLOURS, ACCS, FAMS, LEVELS, matches, chipText, ruleText, staticFit, brokenRules, isSolution, solve, grade, hint, generate, rng };
+  if (typeof module !== "undefined") module.exports = API; else G.SHELF = API;
+})(typeof window !== "undefined" ? window : this);
