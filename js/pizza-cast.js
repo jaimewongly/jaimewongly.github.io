@@ -1,7 +1,7 @@
 // The arcade's cast in the pizzeria: Lion is the chef, everyone else comes in for pizza.
 // The friends are the Dress-Up Closet's own drawings (its visit.js: the same art every game shows,
 // in whatever outfit Jaime has saved for them), never redrawn here. This file only
-//   - frames each friend on their BODY (Hazel and Skunky are drawn a little to the right in their art),
+//   - frames each friend on their BODY (all centred on it now; Hazel and Skunky used to be drawn a little to the right),
 //   - adds a feeling (worried or cross brows, happy closed eyes, a little mark by the head),
 //   - and dresses Lion in a chef's hat and apron, tucked under his chin like a closet outfit.
 //
@@ -38,7 +38,7 @@ const PIZZA_CAST = (() => {
   api.ready = (async () => {
     try {
       if (/\.github\.io$/.test(location.hostname)) await script('../dress-up/js/visit.js', 4000);
-      if (!good()) { window.COZY_VISIT = undefined; await script('js/visit.js?v=a1370436', 8000); }
+      if (!good()) { window.COZY_VISIT = undefined; await script('js/visit.js?v=b16ebfab', 8000); }
       if (good()) {
         V = window.COZY_VISIT;
         stage = document.createElement('div');
