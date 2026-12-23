@@ -134,6 +134,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sprinkles { position: fixed; inset: 0; pointer-events: none; z-index: 4; overflow: hidden; }
 .sprinkles i { position: absolute; top: -20px; width: 12px; height: 4px; border-radius: 2px; animation: fall linear forwards; }
 @keyframes fall { to { transform: translateY(110vh) rotate(var(--spin)); } }
+/* the brighter, outlined sprinkles of the candle show (js/candle.js) */
+.sprinkles.big i { width: 20px; height: 7px; border-radius: 3.5px; border: 1.6px solid var(--outline); box-sizing: border-box; top: -30px; opacity: 1; }
 
 /* ---------- number pad ---------- */
 .pad { display: flex; justify-content: center; gap: 6px; margin: 4px auto 0; width: min(100%, 520px); flex-wrap: nowrap; }

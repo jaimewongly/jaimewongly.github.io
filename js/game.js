@@ -487,8 +487,10 @@
       const r = Math.floor(i / n), col = i % n;
       setTimeout(() => { c.classList.remove("hop"); void c.offsetWidth; c.classList.add("hop"); }, 250 + (r + col) * 70);
     });
-    sprinkles();
-    setTimeout(() => { if (ticket === loadTicket) celebrating = false; thenHere(); }, 250 + (2 * n) * 70 + 500);
+    // then the big cake and its candle (js/candle.js); the win card waits for the candle to be blown out
+    const SHOW = window.CAKE_WIN;
+    if (SHOW) SHOW.show(n); else sprinkles();
+    setTimeout(() => { if (ticket === loadTicket) celebrating = false; thenHere(); }, Math.max(250 + (2 * n) * 70 + 500, SHOW ? SHOW.CARD_AT : 0));
   }
   function sprinkles() {
     const box = document.createElement("div"); box.className = "sprinkles";
@@ -531,7 +533,7 @@
   window.addEventListener("resize", centreRibbon);
   window.addEventListener("scroll", () => { if ($("ribbon").classList.contains("show")) centreRibbon(); }, { passive: true });
   new MutationObserver(centreRibbon).observe($("ribbon"), { attributes: true, attributeFilter: ["class"] });
-  function hideRibbon() { $("ribbon").classList.remove("show"); $("back-btn").classList.remove("show"); $("mascot").classList.remove("cheer"); }
+  function hideRibbon() { if (window.CAKE_WIN) window.CAKE_WIN.stop(); $("ribbon").classList.remove("show"); $("back-btn").classList.remove("show"); $("mascot").classList.remove("cheer"); }
   function next() {
     hideRibbon();
     if (S.mode === "daily") { S.mode = "endless"; renderChrome(); }
