@@ -19,6 +19,18 @@
   let S;
   try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = blank(); }
   if (!["orders", "daily", "free"].includes(S.mode)) S.mode = "orders";
+  // a damaged save never stops the game: unknown settings go back to the defaults
+  {
+    const obj = (v) => v && typeof v === "object" && !Array.isArray(v), B = blank();
+    if (!DIFFS.includes(S.diff)) S.diff = B.diff;
+    if (!SIZES.includes(S.size)) S.size = B.size;
+    for (const k of ["order", "served", "games", "dailyDone", "opts"]) if (!obj(S[k])) S[k] = B[k];
+    for (const d of DIFFS) {
+      if (!Number.isInteger(S.order[d]) || S.order[d] < 1) S.order[d] = 1;
+      if (!Number.isFinite(S.served[d])) S.served[d] = 0;
+    }
+    if (!Number.isFinite(S.freeServed)) S.freeServed = 0;
+  }
   // saves from before the 2026-12-22 cast change hold a friend's old place in the list: find the same friend again
   // (Clover's boxes go to Daisy; Cubby's and Lacey's to Tumble), and never keep a place that's off the end of the list
   {
@@ -45,16 +57,20 @@
   let G = null, puz = null, pos = [], fp = null, box = [], hist = [], hints = 0, done = false, friend = 0, celebrating = false;
   // Make your own invites the whole cast, drawn whole (ears to feet) by the closet: the list comes from the closet's own
   // cast (js/visitors.js), so no friend can go missing. Until it's here, or if it can't be had, the friends with
-  // pictures stand in. A friend's place in Orders and Daily (FR) and in Make your own (FL) aren't the same.
+  // pictures stand in. A friend's place in Orders and Daily (OL) and in Make your own (FL) aren't the same.
+  // Orders and Daily: every friend places orders too (Jaime). The friends with pictures come first, in their old
+  // places (so saves keep their friend), then the rest of the closet's cast once its list is here; those peek over the
+  // order card in the closet's own drawing. A saved order remembers its friend by name as well.
   const cidOf = (F) => String(F.name).toLowerCase();
   let FL = FR.map((F) => Object.assign({}, F, { cid: cidOf(F) })), castIn = false, castAsked = false, waitingFor = null;
-  const cur = () => (S.mode === "free" ? FL : FR)[friend] || FR[0];
+  let OL = FL.slice(), ordWait = null;
+  const cur = () => (S.mode === "free" ? FL : OL)[friend] || OL[0];
   let statuses = [], sel = null;
 
   function friendFor(seedKey) {
-    if (S.mode === "orders") return (S.order[S.diff] - 1 + DIFFS.indexOf(S.diff) * 4) % FR.length;
+    if (S.mode === "orders") return (S.order[S.diff] - 1 + DIFFS.indexOf(S.diff) * 4) % OL.length;
     if (S.mode === "free") return (((S.freeServed + 7) % FL.length) + FL.length) % FL.length;
-    return E.hash(seedKey) % FR.length;
+    return E.hash(seedKey) % OL.length;
   }
 
   // puzzles made ahead of time in a background worker (Hard can take a moment on a phone)
@@ -70,22 +86,23 @@
     prepare(S.diff, `order-${S.diff}-${S.order[S.diff] + 1}`);
   }
   function loadGame(fresh) {
+    giveTok++;   // a friend still eating a Make your own box stops: they've gone home
     $("mess").innerHTML = "";
     winTok++; endShow(); stopHearts(); SND.hush(); $("box").classList.remove("settled", "open");
     hideRibbon(); celebrating = false; sel = null;
     const k = gameKey(), saved = S.games[k];
     // the page takes this mode's shape first, so the friend is sized for the counter they'll stand at
     document.body.classList.toggle("free", S.mode === "free"); $("card").hidden = S.mode === "free";
+    askCast();
     if (S.mode === "free") {
-      askCast();
-      if (!fresh && saved && saved.fp && !saved.done) { fp = saved.fp; box = saved.box.slice(); hist = saved.hist || []; hints = 0; done = false; friend = freeAt(saved); }
+      if (!fresh && saved && saved.fp && !saved.done && Array.isArray(saved.box)) { fp = saved.fp; box = saved.box.slice(); hist = saved.hist || []; hints = 0; done = false; friend = freeAt(saved); }
       else { const [r, c] = E.FREE_BOXES[S.size] || E.FREE_BOXES.small; fp = { r, c }; box = new Array(r * c).fill(null); hist = []; done = false; friend = friendFor(); }
       puz = null; G = E.geo(fp.r, fp.c);
     } else {
       const daily = S.mode === "daily";
       // a puzzle saved before cookies stopped being pre-filled is made again, with no cookies in the box
       const oldGivens = saved && saved.puz && Object.keys(saved.puz.givens || {}).length > 0;
-      if (!fresh && saved && saved.puz && !oldGivens && (!saved.done || daily)) { puz = saved.puz; pos = saved.pos.slice(); hist = saved.hist || []; hints = saved.hints || 0; done = !!saved.done; friend = saved.friend; }
+      if (!fresh && saved && saved.puz && Array.isArray(saved.puz.cookies) && Array.isArray(saved.pos) && !oldGivens && (!saved.done || daily)) { puz = saved.puz; pos = saved.pos.slice(); hist = saved.hist || []; hints = saved.hints || 0; done = !!saved.done; friend = ordAt(saved); }
       else {
         const seedKey = daily ? `daily-${today()}-${S.diff}` : `order-${S.diff}-${S.order[S.diff]}`;
         puz = READY[seedKey] || E.generate(S.diff, E.hash(seedKey)); delete READY[seedKey];
@@ -117,10 +134,18 @@
     if (i < 0 && !castIn) waitingFor = cid;   // a friend only the closet's list has: found again once it's here
     return i >= 0 ? i : 0;
   }
+  // a saved order remembers its friend by name too (older saves: by their place, which never moves for them)
+  function ordAt(g) {
+    ordWait = null;
+    if (!g.who) return Number.isInteger(g.friend) && g.friend >= 0 && g.friend < OL.length ? g.friend : 0;
+    const i = OL.findIndex((F) => F.cid === g.who);
+    if (i < 0 && !castIn) ordWait = g.who;   // one of the closet's friends: found again once the list is here
+    return i >= 0 ? i : 0;
+  }
   function persist() {
     const k = gameKey();
     if (S.mode === "free") S.games[k] = { fp, box, hist: hist.slice(-100), friend, who: cur().cid, done };
-    else S.games[k] = { puz, pos, hist: hist.slice(-100), hints, friend, done };
+    else S.games[k] = { puz, pos, hist: hist.slice(-100), hints, friend: ordWait ? -1 : friend, who: ordWait || cur().cid, done };
     for (const key of Object.keys(S.games)) if (key.startsWith("daily-") && !key.startsWith(`daily-${today()}`)) delete S.games[key];
     save();
   }
@@ -141,7 +166,7 @@
     const img = $("friend-img"), box = $("friend");
     $("counter").classList.remove("whole");
     $("bubble").style.top = "";
-    if (S.mode === "free" && !castIn) { img.style.visibility = "hidden"; faceAt = null; return; }   // the cast is on its way
+    if ((S.mode === "free" && !castIn) || ordWait) { img.style.visibility = "hidden"; faceAt = null; return; }   // the cast is on its way
     img.style.visibility = "";
     const Wh = S.mode === "free" && VISITORS.whole(cur().cid);
     if (Wh) {
@@ -156,7 +181,7 @@
       levelBubble();
       return;
     }
-    const F = VISITORS.fit(cur());
+    const F = cur().peek ? peekOf(cur()) : VISITORS.fit(cur());
     // tall friends (long ears, hats) peek a little smaller, so they never poke into the row above
     const wide = matchMedia("(min-width: 900px)").matches, sc = Math.min(wide ? 1.4 : 1.25, (wide ? 96 : 86) / (F.hb * F.h));
     const w = F.w * sc, h = F.h * sc, chin = F.hb * h;
@@ -164,6 +189,13 @@
     box.style.width = Math.round(w) + "px"; box.style.height = Math.round(chin + 4) + "px";
     $("counter").style.setProperty("--bx", Math.round(Math.max(w, 70) + 18) + "px");
     faceAt = { w, h, mx: F.hx * w, my: F.hb * h - 0.085 * h, u: w / 46 };
+  }
+  // a friend with no picture of their own, peeking over the order card like the others: the closet's whole drawing,
+  // sized like the pictures (3/8 px a closet unit), with their chin about 38 units below their mouth
+  function peekOf(F) {
+    const Wh = VISITORS.whole(F.cid);
+    if (!Wh) return Object.assign({}, FR[0], { name: F.name });
+    return { src: Wh.src, w: Wh.u * 0.375, h: Wh.uh * 0.375, hx: Wh.mx, hb: Math.min(0.95, Wh.my + 38 / Wh.uh) };
   }
   // Make your own: every friend has one favourite. It's only a wish: any box makes them happy.
   const WISHES = [
@@ -578,7 +610,10 @@
   $("give-btn").addEventListener("click", () => { if (fp && !done && box.some(Boolean)) giveBox(); });
 
   const wait = (ms) => new Promise((r) => setTimeout(r, reduced() ? Math.min(ms, 250) : ms));
+  // which Make your own box is being eaten: a trip to another mode or box size mid-feast ends it there
+  let giveTok = 0;
   async function giveBox() {
+    const tok = giveTok, gone = () => tok !== giveTok;
     done = true; celebrating = true; sel = null; renderSel();
     S.freeServed++; persist(); renderAll(); setHint("");
     const F = cur(), W = wishOf();
@@ -588,21 +623,24 @@
     SND.yum(); if (met) { setTimeout(() => SND.bow(), 260); heartBurst(); }
     $("friend").className = "friend" + (reduced() ? "" : met ? " wiggle big" : " wiggle");
     await wait(met ? 1200 : 850);
+    if (gone()) return;
     $("friend").className = "friend bob";
     const bites = G.n > 6 ? 2 : 3;
     for (let i = 0; i < G.n; i++) {
       const el = cellEls[i], ck = el.querySelector("svg.ck");
       if (!ck || !box[i]) continue;
       const d = designOf(box[i]);
-      for (let j = 0; j < bites; j++) { bite(ck, d, j); SND.chomp(); await wait(95); }
+      for (let j = 0; j < bites; j++) { bite(ck, d, j); SND.chomp(); await wait(95); if (gone()) return; }
       ck.classList.add("gone"); crumbBurst(ck.getBoundingClientRect(), d, 0.5, 0.5, 40);
       await wait(90);
+      if (gone()) return;
     }
     faceCrumbs();
     const after = ["Mmm, every last crumb!", "That was the best box ever!", "Oops, I ate them all!", "So good! Thank you!"];
     say(`<b>${F.name}</b>: ${after[(S.freeServed + friend) % after.length]}`);
     SND.yum();
     await wait(1500);
+    if (gone()) return;
     showRibbon(F, met);
   }
   // little hearts floating up from a happy friend
@@ -665,8 +703,10 @@
       const anim = c.animate(frames, { duration: frames.length * dt * 1000 + (stay ? 0 : 500), easing: "linear", fill: "forwards" });
       anim.onfinish = () => {
         if (!stay || $("mess").children.length >= 24) { c.remove(); return; }
-        // keep it as part of the mess, pinned to the box so it scrolls with the page
+        // keep it as part of the mess, pinned to the box so it scrolls with the page; one that rolled off the side
+        // of the screen goes (kept there, it would make the whole page wider on a phone and push the card off)
         const wrap = $("mess"), wr = wrap.getBoundingClientRect(), cr = c.getBoundingClientRect();
+        if (cr.left < 2 || cr.right > document.documentElement.clientWidth - 2) { c.remove(); return; }
         const keep = document.createElement("i");
         keep.style.cssText = c.style.cssText + `;left:${(cr.left + cr.width / 2 - wr.left).toFixed(1)}px;top:${(cr.top + cr.height / 2 - wr.top).toFixed(1)}px;transform:translate(-50%, -50%) rotate(${rot.toFixed(0)}deg)`;
         wrap.appendChild(keep); c.remove();
@@ -866,12 +906,14 @@
   function askCast() {
     if (castAsked) return; castAsked = true;
     VISITORS.cast().then((L) => {
-      const was = waitingFor || cur().cid; waitingFor = null;
+      const was = waitingFor || (S.mode === "free" ? cur().cid : null); waitingFor = null;
       if (L) {
         FL = L.map((c) => { const F = FR.find((f) => cidOf(f) === c.cid); return Object.assign({}, F || {}, { cid: c.cid, name: c.name }); });
+        OL = OL.concat(L.filter((c) => !OL.some((F) => F.cid === c.cid)).map((c) => ({ cid: c.cid, name: c.name, peek: true })));
       }
       castIn = true;   // no drawings: the friends with pictures, peeking as before
       if (S.mode === "free") { const i = FL.findIndex((F) => F.cid === was); friend = i >= 0 ? i : 0; persist(); showFriend(false); renderGive(); }
+      else if (ordWait) { const i = OL.findIndex((F) => F.cid === ordWait); ordWait = null; friend = i >= 0 ? i : 0; persist(); showFriend(false); }
     });
   }
   VISITORS.regulars($("regulars"), FR);   // the favourites pinned on the closet's Photo wall, on a string
