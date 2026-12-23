@@ -12,12 +12,18 @@
   const KEY = "fishtanks.v1";
   let save;
   try { save = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { save = {}; }
-  save.progress ||= {}; save.best ||= {}; save.done ||= {};
+  // a damaged save never stops the game: anything malformed is dropped
+  const isObj = o => !!o && typeof o === "object" && !Array.isArray(o);
+  if (!isObj(save)) save = {};
+  for (const k of ["progress", "best", "done"]) if (!isObj(save[k])) save[k] = {};
+  for (const k of Object.keys(save.done)) if (!isObj(save.done[k]) && save.done[k] !== true) delete save.done[k];
+  for (const k of Object.keys(save.progress)) if (!isObj(save.progress[k])) delete save.progress[k];
   // Endless, per board ("6-easy"): { n: solved, best: seconds, cur: the puzzle being played }; ready: made ahead
   if (!save.endless || typeof save.endless !== "object") save.endless = {};
   if (!save.ready || typeof save.ready !== "object") save.ready = {};
   save.colours ??= true;
-  save.size ||= "6"; save.diff ||= "easy";
+  if (!SIZES.includes(save.size)) save.size = "6";
+  if (!DIFFS.some(d => d[0] === save.diff)) save.diff = "easy";
   if (save.mode !== "endless") save.mode = "levels";
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
 
@@ -128,7 +134,7 @@
     const num = endless ? (E(n, d).n || 0) + 1 : i + 1;
     G = { n, d, i: endless ? num - 1 : i, N, k, p, regions, tanks, level: {}, air: new Set(), undo: [], elapsed: 0, done: solved, prevOk: null, endless: !!endless };
     for (const t in tanks) G.level[t] = tanks[t].bot + 1;
-    if (saved) { Object.assign(G.level, saved.lv); G.air = new Set(saved.air); G.elapsed = saved.t || 0; }
+    if (saved) { Object.assign(G.level, saved.lv); G.air = new Set(Array.isArray(saved.air) ? saved.air : []); G.elapsed = saved.t || 0; }
     if (G.done) { // show the solved board
       Object.assign(G.level, save.done[k].lv || {});
       G.elapsed = save.best[k] || 0;
