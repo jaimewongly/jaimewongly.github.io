@@ -6,23 +6,23 @@
   // ---------- the cast (no cats, owls or spiders; Mochi and Luigi are cats, Rosie is a teapot) ----------
   // whisk: whiskers show (no nose line); tail: a tail shows beside the plushie. From the approved plushie sheets (2026-12-22).
   const FRIENDS = [
-    { id: "baba", name: "Baba", animal: "bear", fam: "bear", whisk: false, tail: false },
-    { id: "jingles", name: "Jingles", animal: "bear", fam: "bear", whisk: false, tail: false },
-    { id: "snowball", name: "Snowball", animal: "polar bear", fam: "bear", whisk: false, tail: false },
-    { id: "leelee", name: "Leelee", animal: "panda", fam: "bear", whisk: false, tail: false },
-    { id: "capy", name: "Capy", animal: "capybara", fam: "rodent", whisk: false, tail: false },
-    { id: "mabel", name: "Mabel", animal: "mouse", fam: "rodent", whisk: true, tail: true },
-    { id: "hazel", name: "Hazel", animal: "squirrel", fam: "rodent", whisk: true, tail: true },
-    { id: "cheese", name: "Cheese", animal: "hamster", fam: "rodent", whisk: true, tail: false },
-    { id: "tumble", name: "Tumble", animal: "raccoon", fam: "stripy", whisk: true, tail: true },
-    { id: "skunky", name: "Skunky", animal: "skunk", fam: "stripy", whisk: true, tail: true },
-    { id: "pepper", name: "Pepper", animal: "red panda", fam: "stripy", whisk: true, tail: true },
-    { id: "daisy", name: "Daisy", animal: "bunny", fam: null, whisk: true, tail: false },
-    { id: "lion", name: "Lion", animal: "lion", fam: null, whisk: true, tail: true },
-    { id: "pip", name: "Pip", animal: "seal", fam: null, whisk: true, tail: false },
-    // cats: only if Jaime wants them in (the brief said no cats)
-    { id: "mochi", name: "Mochi", animal: "cat", fam: "cat", whisk: true, tail: true, cat: true },
-    { id: "luigi", name: "Luigi", animal: "cat", fam: "cat", whisk: true, tail: true, cat: true },
+    { id: "baba", name: "Baba", animal: "bear", fam: "bear", whisk: false, tail: false, ears: "round" },
+    { id: "jingles", name: "Jingles", animal: "bear", fam: "bear", whisk: false, tail: false, ears: "round" },
+    { id: "snowball", name: "Snowball", animal: "polar bear", fam: "bear", whisk: false, tail: false, ears: "round" },
+    { id: "leelee", name: "Leelee", animal: "panda", fam: "bear", whisk: false, tail: false, ears: "round" },
+    { id: "capy", name: "Capy", animal: "capybara", fam: "rodent", whisk: false, tail: false, ears: "round" },
+    { id: "mabel", name: "Mabel", animal: "mouse", fam: "rodent", whisk: true, tail: true, ears: "round" },
+    { id: "hazel", name: "Hazel", animal: "squirrel", fam: "rodent", whisk: true, tail: true, ears: "pointy" },
+    { id: "cheese", name: "Cheese", animal: "hamster", fam: "rodent", whisk: true, tail: false, ears: "round" },
+    { id: "tumble", name: "Tumble", animal: "raccoon", fam: "stripy", whisk: true, tail: true, ears: "pointy" },
+    { id: "skunky", name: "Skunky", animal: "skunk", fam: "stripy", whisk: true, tail: true, ears: "pointy" },
+    { id: "pepper", name: "Pepper", animal: "red panda", fam: "stripy", whisk: true, tail: true, ears: "pointy" },
+    { id: "daisy", name: "Daisy", animal: "bunny", fam: null, whisk: true, tail: false, ears: "long" },
+    { id: "lion", name: "Lion", animal: "lion", fam: "cat", whisk: true, tail: true, ears: "round" },
+    { id: "pip", name: "Pip", animal: "seal", fam: null, whisk: true, tail: false, ears: "none" },
+    // Jaime, 2026-12-22: the cats are in
+    { id: "mochi", name: "Mochi", animal: "cat", fam: "cat", whisk: true, tail: true, ears: "pointy" },
+    { id: "luigi", name: "Luigi", animal: "cat", fam: "cat", whisk: true, tail: true, ears: "pointy" },
   ];
   const COLOURS = ["red", "blue", "yellow", "green"];
   const FAMS = ["bear", "rodent", "stripy", "cat"];
@@ -38,6 +38,7 @@
       case "heart": return !!p.heart;
       case "whisk": return !!p.whisk;
       case "tail": return !!p.tail;
+      case "ears": return p.ears === c.v;
     }
     return false;
   }
@@ -50,7 +51,8 @@
       case "tie": return c.v + (plural ? " bow ties" : " bow tie");
       case "heart": return plural ? "hearts" : "heart";
       case "whisk": return plural ? "whiskered friends" : "whiskered friend";
-      case "tail": return plural ? "friends with tails" : "friend with a tail";
+      case "tail": return plural ? "friends with a tail showing" : "friend with a tail showing";
+      case "ears": return c.v === "none" ? (plural ? "friends without ears" : "friend without ears") : c.v + (plural ? "-eared friends" : "-eared friend");
     }
   }
   function ruleText(r) {
@@ -293,9 +295,9 @@
   };
 
   function makePlushies(R, n, L, opts) {
-    const fr = R.shuffle(FRIENDS.filter((f) => !f.cat || (opts && opts.cats))).slice(0, n);
+    const fr = R.shuffle(FRIENDS.slice()).slice(0, n);
     return fr.map((f) => {
-      const p = { id: f.id, name: f.name, animal: f.animal, fam: f.fam, whisk: f.whisk, tail: f.tail, tie: R.pick(COLOURS), tag: R.pick(COLOURS), heart: false };
+      const p = { id: f.id, name: f.name, animal: f.animal, fam: f.fam, whisk: f.whisk, tail: f.tail, ears: f.ears, tie: R.pick(COLOURS), tag: R.pick(COLOURS), heart: false };
       if (L.extras && !(opts && opts.noHeart) && R() < 0.4) p.heart = true;
       return p;
     });
@@ -308,6 +310,7 @@
     if (L.kinds.includes("heart")) out.push({ k: "heart" });
     if (L.kinds.includes("whisk")) out.push({ k: "whisk" });
     if (L.kinds.includes("tail")) out.push({ k: "tail" });
+    if (L.kinds.includes("ears")) ["round", "pointy", "long", "none"].forEach((v) => out.push({ k: "ears", v }));
     // only chips that split the plushies (some match, some don't)
     return out.filter((c) => { const k = P.filter((p) => matches(p, c)).length; return k > 0 && k < P.length; });
   }
