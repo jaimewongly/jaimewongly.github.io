@@ -500,7 +500,9 @@ body:not(.board-plain) .cages path { filter: drop-shadow(0 0 1.5px #fff); }
   .board.stitched .patch, .board.stitched .sum, .board-wrap, .win-emoji svg, .mascot svg { animation: none !important; }
 }
 /* the win burst falls behind the win card so the message stays readable */
-#winOverlay { z-index: 31; background: rgba(74, 53, 64, 0.28); }
+#winOverlay { z-index: 32; background: rgba(74, 53, 64, 0.28); }
+/* the cuckoo clock (js/cuckoo.js) sits over the burst and under the card; its colours come from the theme */
+:root { --cuckoo-z: 31; --cuckoo-roof: var(--lacquer); --cuckoo-face: var(--paper); --cuckoo-note: var(--pink); }
 
 /* calm fabrics (default): a linen wash softens the prints under the numbers.
    Bright fabrics shows them at full strength; finishing a puzzle lifts the wash as a reward. */

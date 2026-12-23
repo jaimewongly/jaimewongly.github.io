@@ -474,8 +474,13 @@
       $("winOverlay").classList.remove("hidden"); winOverBoard(); $("nextBtn").focus();
     };
     if (calm) { setTimeout(chime, 1500); openCard(); return; }   // the warm chime keeps its moment
-    winLater(1500, () => { chime(); burst(); }); // stars and confetti burst out with the warm chime
-    winLater(CARD_AT, openCard);   // the card waits for the burst to peak; the rain falls on behind it
+    // the cuckoo clock (js/cuckoo.js) drops in at the top of the board and rocks to the chime; on the hour bell
+    // the bird springs out and the stars and confetti burst with it; the card opens once the clock has hopped
+    // away, and the rain falls on behind it
+    const clock = window.Cuckoo.run({ board, chimeAt: 1500 });
+    winLater(1500, chime);
+    winLater(clock.hourAt, burst);
+    winLater(clock.end, openCard);
     winSkip = () => {
       chime();
       board.classList.add("skipped");   // the stitching jumps to its finished look
@@ -486,7 +491,6 @@
   }
 
   // the win show's timers and tap-to-skip
-  const CARD_AT = 2900;
   let winTimers = [], winSkip = null;
   const winLater = (ms, f) => winTimers.push(setTimeout(f, ms));
   function skipWin(e) {
@@ -501,6 +505,7 @@
   }
   function endWinShow() {
     winTimers.forEach(clearTimeout); winTimers = []; winSkip = null;
+    window.Cuckoo.stop();
     removeEventListener("pointerdown", skipWin, true); removeEventListener("keydown", skipWin, true);
   }
 
