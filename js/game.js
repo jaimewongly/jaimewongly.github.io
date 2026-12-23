@@ -19,6 +19,7 @@
   const blank = () => ({ cur: { set: "base", i: 0 }, done: {}, splashes: {}, sound: true, seenHelp: false });
   let S;
   try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = blank(); }
+  for (const k of ["done", "splashes"]) if (!S[k] || typeof S[k] !== "object") S[k] = {};   // a damaged save: start those fresh
   // the main levels were redesigned (set 3: tall rocking towers): old ticks belong to different levels
   if (S.levelSet !== 4) { for (const k of Object.keys(S.done)) if (k[0] === "b") delete S.done[k]; S.levelSet = 4; S.cur = null; }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode: play on without saving */ } };
@@ -509,7 +510,9 @@
     setHint("It balanced! Party time!"); trayNote("It balanced! Party time!");
     celebrate(clock());   // (the same clock the drawing uses)
     $("mascot").classList.add("cheer");
+    const wonLevel = level;
     setTimeout(() => {
+      if (phase !== "won" || level !== wonLevel) return;   // Retry or another level during the party: no card on the new round
       $("r-title").textContent = "Balanced!"; $("admire-btn").textContent = "Admire it"; $("ribbon").classList.remove("oops");
       $("r-art").innerHTML = ART.mascot();
       $("r-sub").innerHTML = `Level ${li + 1} · ${level.name}${splashes ? ` · ${splashes} ${splashes === 1 ? "splash" : "splashes"}` : " · no splashes"}${first ? "<br>New level done!" : ""}`;
