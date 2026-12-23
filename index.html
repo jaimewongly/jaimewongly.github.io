@@ -30,6 +30,11 @@
     #rotate .phone svg { position: absolute; left: 8px; top: 22px; width: 34px; height: 34px; }
     @media (prefers-reduced-motion: reduce) { #rotate .phone { animation: none; transform: rotate(-90deg); } }
     @keyframes tilt { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+    /* the way back to the arcade from the "turn your phone" screen: the same round button the game has, top-left */
+    #rotate .rot-arcade { position: absolute; left: max(14px, env(safe-area-inset-left)); top: max(14px, env(safe-area-inset-top)); width: 48px; height: 48px; box-sizing: border-box;
+      display: flex; align-items: center; justify-content: center; background: #fffaf3; border: 3px solid #7a4e32; border-radius: 50%; box-shadow: 0 4px 0 #dfd2b6; touch-action: manipulation; }
+    #rotate .rot-arcade:active { transform: translateY(3px); box-shadow: 0 1px 0 #dfd2b6; }
+    #rotate .rot-arcade svg, #rotate .rot-arcade img { width: 30px; height: 30px; display: block; }
     @media (orientation: portrait) and (max-width: 900px) { #rotate { display: flex; } }
     #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
       font: 600 22px "Fredoka", "Trebuchet MS", sans-serif; color: #7a4e32; }
@@ -38,18 +43,18 @@
 <body>
   <div id="loading">Warming up the oven…</div>
   <div id="game"></div>
-  <div id="rotate"><div class="phone" id="rotatePhone"></div>Turn your phone sideways<br>to run the kitchen!</div>
+  <div id="rotate"><a class="rot-arcade" data-arcade href="https://jaimewongly.github.io/arcade/" aria-label="Back to the arcade"></a><div class="phone" id="rotatePhone"></div>Turn your phone sideways<br>to run the kitchen!</div>
   <script src="js/house-kit.js?v=2"></script>
   <script src="js/house-icons.js?v=2"></script>
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
-  <script src="js/core.js?v=20261224a"></script>
-  <script src="js/data.js?v=20261224a"></script>
-  <script src="js/pizza-art.js?v=20261224a"></script>
+  <script src="js/core.js?v=20261224b"></script>
+  <script src="js/data.js?v=20261224b"></script>
+  <script src="js/pizza-art.js?v=20261224b"></script>
   <script src="js/pizza-cast.js?v=20261224camel"></script>
-  <script src="js/title.js?v=20261224a"></script>
-  <script src="js/shop.js?v=20261224a"></script>
-  <script src="js/rush.js?v=20261224a"></script>
-  <script src="js/main.js?v=20261224a"></script>
+  <script src="js/title.js?v=20261224b"></script>
+  <script src="js/shop.js?v=20261224b"></script>
+  <script src="js/rush.js?v=20261224b"></script>
+  <script src="js/main.js?v=20261224b"></script>
 <script>document.getElementById('rotatePhone').innerHTML = PIZZA_ART.sunny();</script>
 <script>if (/[?&]shot=/.test(location.search)) document.write('<script src="tools/shots.js"><\/script>');</script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
