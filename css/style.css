@@ -288,6 +288,24 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
   .key { height: 44px; }
 }
 
+/* the smallest phones: the four tools only just fit, so a little smaller (Explain was cut off at the edge) */
+@media (max-width: 345px) {
+  .tools { gap: 4px; }
+  .tool { font-size: 12.5px; padding: 6px 3px; gap: 3px; }
+  .tool svg { width: 15px; height: 15px; }
+}
+
+/* too short for board, tools and keys in one screen (fit() in game.js): the page scrolls, the title scrolls away
+   and the keys stay at the bottom */
+.has-kb.kb-scroll .top { position: static; }
+.has-kb.kb-scroll #play:not([hidden]) { height: auto; }
+.has-kb.kb-scroll .lists { flex: none; overflow: visible; }
+/* phones turned sideways: shorter keys too, and the board is sized to fit above them (layout()) */
+@media (max-width: 899px) and (max-height: 500px) and (orientation: landscape) {
+  .has-kb .keyboard { gap: 4px; padding-top: 5px; padding-bottom: max(5px, env(safe-area-inset-bottom)); }
+  .has-kb .key { height: 34px; font-size: 17px; }
+}
+
 /* desktop: board left, clue lists right */
 @media (min-width: 900px) {
   .play-wrap { flex-direction: row; align-items: flex-start; justify-content: center; gap: 24px; }

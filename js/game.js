@@ -11,7 +11,14 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------------- storage ---------------- */
-  function loadAll() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch (e) { return {}; } }
+  const isObj = (o) => !!o && typeof o === "object" && !Array.isArray(o);
+  // a damaged save is ignored (only well-formed puzzle states are kept), so it can never stop the game
+  function loadAll() {
+    let all; try { all = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { all = null; }
+    if (!isObj(all)) return {};
+    for (const k in all) if (!isObj(all[k]) || !isObj(all[k].L)) delete all[k];
+    return all;
+  }
   function saveAll(all) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(all)); } catch (e) { /* private mode */ } }
   let soundOn = localStorage.getItem(SOUND_KEY) !== "off";
 
@@ -152,7 +159,7 @@
     if (M) persist();
     M = null; timerStart = 0;
     $("play").hidden = true; $("picker").hidden = false; $("backBtn").hidden = true; $("helpBtn").hidden = false; $("arcadeBtn").hidden = false;
-    document.body.classList.remove("playing");
+    document.body.classList.remove("playing", "kb-scroll");
     drawPicker();
     window.scrollTo(0, 0);
   }
@@ -183,7 +190,7 @@
     stopShow(); hushWin();
     M = MODELS[idx];
     S = getState(M.raw.id);
-    S.L = S.L || {}; S.rv = S.rv || []; S.w = S.w || [];
+    S.L = S.L || {}; S.rv = Array.isArray(S.rv) ? S.rv : []; S.w = Array.isArray(S.w) ? S.w : []; S.t = +S.t || 0;
     for (const k in hintLevel) delete hintLevel[k];
     $("picker").hidden = true; $("play").hidden = false; $("backBtn").hidden = false; $("helpBtn").hidden = true; $("arcadeBtn").hidden = true;
     document.body.classList.add("playing");
@@ -192,8 +199,9 @@
     const first = M.entries.find((e) => !isSolved(e)) || M.entries[0];
     dir = first.d; cur = first.cells.find((i) => !S.L[i]) ?? first.cells[0];
     timerStart = S.done ? 0 : Date.now();
+    document.body.classList.remove("kb-scroll");
     layout(); render();
-    window.scrollTo(0, 0);
+    window.scrollTo(0, 0); fit();
     if (S.done) setHint(`Solved! Tap any clue and press <b class="ib">${ICON.why} Explain</b> to see why it works.`, true);
   }
 
@@ -655,6 +663,19 @@
   });
 
   /* ---------------- layout ---------------- */
+  const sideways = () => innerHeight <= 500 && innerWidth > innerHeight && innerWidth < 900 && document.body.classList.contains("has-kb");
+  // With the on-screen keys, the play area is one screen tall and nothing in it scrolls but the clue lists. Where even
+  // the smallest squares can't fit (a phone turned sideways, or a big grid on a small phone), the keys used to cover the
+  // bottom of the grid and the tools; there the page scrolls instead (body.kb-scroll), with the title scrolled away.
+  function fit() {
+    const b = document.body;
+    if (!M || !b.classList.contains("has-kb") || innerWidth >= 900) { b.classList.remove("kb-scroll"); return; }
+    const was = b.classList.contains("kb-scroll");
+    b.classList.remove("kb-scroll");
+    const need = sideways() || document.querySelector("#play .tools").getBoundingClientRect().bottom > $("keyboard").getBoundingClientRect().top + 1;
+    b.classList.toggle("kb-scroll", need);
+    if (need && !was) window.scrollTo(0, $("play").offsetTop);
+  }
   function layout() {
     const head = document.querySelector(".top").offsetHeight;
     document.documentElement.style.setProperty("--head-h", head + "px");
@@ -664,6 +685,10 @@
     if (vw >= 900) {
       w = Math.min(560, vw - 400 - 24 - 48);
       h = vh - head - 52 - 44 - 22 - 70 - (document.body.classList.contains("has-kb") ? 175 : 72); // 72: room for the bookshelf
+    } else if (sideways()) {
+      // a phone turned sideways: the page scrolls (see fit()), and the board fits between the clue bar and the short keys
+      w = Math.min(vw - 32, 640);
+      h = vh - 52 - 128 - 16;
     } else {
       w = Math.min(vw - 32, 640);
       const kb = document.body.classList.contains("has-kb") ? (vw <= 420 ? 160 : 175) : 0;
@@ -673,7 +698,7 @@
     const size = Math.max(22, Math.min(58, Math.floor(Math.min(w / M.C, h / M.R))));
     document.documentElement.style.setProperty("--cell", size + "px");
   }
-  addEventListener("resize", layout);
+  addEventListener("resize", () => { layout(); fit(); });
 
   /* ---------------- start ---------------- */
   $("helloHost").innerHTML = window.ART.host("idle");
