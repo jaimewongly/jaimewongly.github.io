@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ducks Ahoy! · clipping check</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 16px; color: #5a4636; background: #fffaf3; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  p { margin: 6px 0; line-height: 1.4; max-width: 720px; }
+  #sum { font-weight: 600; margin: 12px 0; }
+  .ok { color: #2a8592; } .bad { color: #c0392b; }
+  li { margin: 2px 0; font-size: 14px; }
+  iframe { width: 390px; height: 300px; border: 2px solid #dfd2b6; }
+</style>
+</head>
+<body>
+<h1>Clipping check</h1>
+<p>Draws every friend the way Ducks Ahoy! frames them and looks for anything cut off. Covered: Capy, Pip and Pickle in their usual look and in every closet option, one at a time, plus the whole cast in their usual look, in case the cast changes.</p>
+<ul>
+  <li><b>Face circles</b> at every size the game uses: the picker (74 and 92px), the strip (58px) and the end card (72px). A circle fails if the drawing touches the rim anywhere above a band just below the face, which is where hats, ears and tails are. The body is meant to run out of the bottom, as in the closet.</li>
+  <li><b>Full drawings</b> (the picker panel): a drawing fails if it touches any edge of its frame.</li>
+</ul>
+<p>Serve the folder that holds both bath-time and dress-up, then open this page. The result also lands in <code>window.__result</code>, for automated runs. Add <code>?quick</code> to check the usual looks only, and <code>?control</code> to check the closet's plain framing instead: that one should find problems, which shows the check works.</p>
+<div id="sum">Loading the game and the closet...</div>
+<ul id="out"></ul>
+<iframe id="game" src="../index.html" title="the game, for measuring"></iframe>
+<script>
+(async () => {
+  const $ = (id) => document.getElementById(id), sum = $("sum"), out = $("out");
+  const GAME = ["capy", "pip", "gator"], CIRCLES = [["picker", 74], ["picker, wide screens", 92], ["strip", 53], ["end card", 67]];   // inner sizes (the strip and card have a 2.5px ring)
+  const DPR = 2;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const frame = $("game"); await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  const W = frame.contentWindow; for (let t = 0; t < 200 && !W.__da; t++) await wait(20);
+  const add = (doc, src) => new Promise((ok, no) => { const s = doc.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; doc.head.appendChild(s); });
+  // the closet's own list of outfit pieces, from its own code, run without its page
+  const opt = document.createElement("iframe"); opt.style.display = "none"; document.body.appendChild(opt);
+  opt.contentWindow.__CLOSET_HEADLESS = true;
+  await add(opt.contentDocument, "../../dress-up/js/cast.js"); await add(opt.contentDocument, "../../dress-up/js/closet.js");
+  const FR = opt.contentWindow.CLOSET.FRIENDS;
+  await add(W.document, "../dress-up/js/visit.js"); await W.COZY_VISIT.ready;
+  const V = W.COZY_VISIT, D = W.__da, saved = W.localStorage.getItem("cozy.wardrobe");
+  const quick = location.search.includes("quick");
+  const cases = [];
+  for (const id of GAME) { cases.push([id, null, null]); if (!quick) for (const p of FR.find((f) => f.id === id).pieces) for (const o of p.options || []) cases.push([id, p.id, o.id]); }
+  for (const f of FR) if (!GAME.includes(f.id)) cases.push([f.id, null, null]);
+
+  const paint = (svg, w, h) => new Promise((ok) => {
+    const big = svg.replace(/<svg\b[^>]*>/, (t) => t.replace(/\s(width|height)="[^"]*"/g, "").replace(/<svg\b/, `<svg width="${w * DPR}" height="${h * DPR}"`));
+    const img = new Image(); img.onload = () => { const c = document.createElement("canvas"); c.width = w * DPR; c.height = h * DPR;
+      const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0, c.width, c.height); ok(g.getImageData(0, 0, c.width, c.height)); };
+    img.onerror = () => ok(null); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(big);
+  });
+  const alphaAt = (d, x, y) => d.data[(Math.round(y) * d.width + Math.round(x)) * 4 + 3];
+  const problems = [];
+  for (let i = 0; i < cases.length; i++) {
+    const [id, piece, o] = cases[i];
+    W.localStorage.setItem("cozy.wardrobe", JSON.stringify(piece ? { v: 2, [id]: { [piece]: o } } : { v: 2 }));
+    const svg = V.drawFriend(id); const name = `${id}${piece ? ` (${piece}: ${o})` : ""}`;
+    if (!svg) { problems.push(`${name}: no drawing`); continue; }
+    D.art[id] = svg; const hs = D.headArt[id] = D.withoutHeld(V, id) || svg;
+    D.headSvg(id); D.fullSvg(id);
+    for (let t = 0; t < 300 && !(D.fits.has(hs) && D.fits.has(svg)); t++) await wait(10);
+    const control = location.search.includes("control");   // the closet's plain crop, no fitting: proves the check catches clipping
+    const head = control ? hs.replace(/viewBox="[^"]*"/, 'viewBox="12 16 176 176"') : D.headSvg(id), full = control ? svg : D.fullSvg(id);
+    for (const [where, n] of CIRCLES) {
+      const d = await paint(head, n, n); if (!d) { problems.push(`${name}: couldn't draw the ${where} circle`); continue; }
+      const c = n * DPR / 2, r = c - 2.5;
+      for (let k = 0; k <= 180; k += 3) {
+        const a = Math.PI + k * Math.PI / 180, x = c + r * Math.cos(a), y = c + r * Math.sin(a);
+        if (y > c + 0.3 * r) continue;
+        if (alphaAt(d, x, y) > 60) { problems.push(`${name}: touches the ${where} circle (${n}px) at ${k}°`); break; }
+      }
+    }
+    const vb = full.match(/viewBox="([^"]+)"/)[1].split(/\s+/).map(Number), fw = 160, fh = fw * vb[3] / vb[2];
+    const d = await paint(full, fw, fh);
+    if (d) { let hit = false; for (let x = 1; x < d.width - 1 && !hit; x += 2) hit = alphaAt(d, x, 1) > 60 || alphaAt(d, x, d.height - 2) > 60;
+      for (let y = 1; y < d.height - 1 && !hit; y += 2) hit = alphaAt(d, 1, y) > 60 || alphaAt(d, d.width - 2, y) > 60;
+      if (hit) problems.push(`${name}: the full drawing touches its frame`); }
+    if (i % 10 === 0) sum.textContent = `Checking ${i + 1} of ${cases.length}...`;
+  }
+  if (saved === null) W.localStorage.removeItem("cozy.wardrobe"); else W.localStorage.setItem("cozy.wardrobe", saved);
+  sum.className = problems.length ? "bad" : "ok";
+  sum.textContent = `${cases.length} looks checked: ${problems.length ? problems.length + " problems" : "nothing cut off"}.`;
+  out.innerHTML = problems.map((p) => `<li>${p}</li>`).join("");
+  window.__result = { looks: cases.length, problems };
+})().catch((e) => { document.getElementById("sum").textContent = "The check couldn't run: " + e.message; window.__result = { error: String(e) }; });
+</script>
+</body>
+</html>

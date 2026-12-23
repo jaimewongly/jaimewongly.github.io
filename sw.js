@@ -2,7 +2,7 @@
  * It only looks after this game's own folder (plus its font). When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "bath-time-v";
-const CACHE = PREFIX + "4";
+const CACHE = PREFIX + "5";
 const SHELL = [ "./", "index.html", "css/house-frame.css", "css/style.css", "js/house-kit.js", "js/house-icons.js", "js/sound.js", "js/winfx.js", "js/art.js", "js/friends.js", "js/rules.js", "js/bots.js", "js/wins.js", "js/game.js", "og-image.jpg" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;

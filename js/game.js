@@ -83,20 +83,86 @@
 
   // ---------------- friend drawings: the closet's, in the player's saved closet outfit when there is one ----------------
   const art = {};   // id -> full-body svg string
+  const headArt = {};   // id -> the same outfit with nothing held in a paw (a held blimp or kite floats far above the head: no circle could hold it)
   function friendSvg(id) { return art[id] || window.FRIEND_ART[id] || ""; }
-  // the face, framed the way the closet frames its picker circles
-  const headSvg = (id) => friendSvg(id).replace('viewBox="-20 -40 240 290"', 'viewBox="12 16 176 176"');
+  // the face, framed exactly the way the closet frames its picker circles: the closet's own per-friend face spots
+  // (dress-up js/closet.js, FACE: [centre x, centre y, size]; everyone else is at 100, 104, 176), so a friend whose
+  // face sits lower or wider (Rosie, Lion, Hazel, Skunky, Cheese) is never cut off in a circle
+  const FACE = { hazel: [100, 101, 180], skunky: [100, 101, 180], lion: [100, 106, 198], rosie: [100, 146, 196], cheese: [100, 110, 184] };
+  const headBox = (id) => { const [cx, cy, n] = FACE[id] || [100, 104, 176]; return `${cx - n / 2} ${cy - n / 2} ${n} ${n}`; };
+  // ...and widened, about the same centre, whenever a hat, fruit, bird, ear or tail would touch the top half of the
+  // circle, or a tail would poke out of its side (Jaime: characters must never be clipped). Each drawing is measured once by painting it, much larger than
+  // its frame, onto a hidden canvas and reading which pixels it actually covers (the closet builds friends from shared
+  // pieces, so the pixels are the only honest answer). The full-body frame widens the same way. Until a drawing is
+  // measured the closet's own framing is used, then the friends are drawn again.
+  const FRAME = [-20, -40, 240, 290], fits = new Map(), measuring = new Set();
+  function measure(svg, id) {
+    if (!svg || fits.has(svg) || measuring.has(svg)) return;
+    measuring.add(svg);
+    const K = 2, X0 = -100, Y0 = -120, VW = 400, VH = 450;
+    const big = svg.replace(/<svg\b([^>]*?)\sviewBox="[^"]*"/, `<svg$1 viewBox="${X0} ${Y0} ${VW} ${VH}" width="${VW * K}" height="${VH * K}"`);
+    const img = new Image();
+    img.onload = () => {
+      measuring.delete(svg);
+      try {
+        const c = document.createElement("canvas"); c.width = VW * K; c.height = VH * K;
+        const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0);
+        const d = g.getImageData(0, 0, c.width, c.height).data, [cx, cy, n] = FACE[id] || [100, 104, 176];
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; const pts = [];
+        for (let py = 0; py < c.height; py += 1) for (let px = 0; px < c.width; px += 1) {
+          if (d[(py * c.width + px) * 4 + 3] < 24) continue;
+          const x = X0 + px / K, y = Y0 + py / K;
+          if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+          if (y < cy + 84 && px % 2 === 0 && py % 2 === 0) pts.push(x, y);
+        }
+        // the circle: as small as it can be while holding the top half and a band below the middle (where tails and
+        // paws reach out); it may slide up a little for tall ears or hats rather than shrink the face a lot
+        let best = null;
+        for (let up = 0; up <= 60; up += 4) {
+          const ccy = cy - up; let need = n / 2;
+          for (let k = 0; k < pts.length; k += 2) if (pts[k + 1] < ccy + 84) need = Math.max(need, Math.hypot(pts[k] - cx, pts[k + 1] - ccy));
+          if (!best || need < best.need - 3) best = { need, ccy };   // only slide up when it really helps
+        }
+        const m = Math.min((best.need + 14) * 2, 300), pad = 4;   // room for the outline and a little air
+        x0 = Math.min(FRAME[0], x0 - pad); x1 = Math.max(FRAME[0] + FRAME[2], x1 + pad); y0 = Math.min(FRAME[1], y0 - pad); y1 = Math.max(FRAME[1] + FRAME[3], y1 + pad);
+        const half = Math.max(100 - x0, x1 - 100), w = Math.max(half * 2, (y1 - y0) * FRAME[2] / FRAME[3]), h = w * FRAME[3] / FRAME[2], mx = 100;   // the closet's frame shape, symmetric about the body line (x = 100), feet on the same line
+        fits.set(svg, { head: `${cx - m / 2} ${best.ccy - m / 2} ${m} ${m}`, full: `${mx - w / 2} ${y1 - h} ${w} ${h}` });
+      } catch (e) { fits.set(svg, null); }
+      redrawFriends();
+    };
+    img.onerror = () => { measuring.delete(svg); fits.set(svg, null); };
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(big);
+  }
+  const framed = (svg, box) => box ? svg.replace(/(<svg\b[^>]*?\sviewBox=")[^"]*"/, `$1${box}"`) : svg;
+  const headSvg = (id) => { const svg = headArt[id] || friendSvg(id), f = fits.get(svg); if (f === undefined) measure(svg, id);
+    return framed(svg, f ? f.head : headBox(id)); };
+  const fullSvg = (id) => { const svg = friendSvg(id), f = fits.get(svg); if (f === undefined) measure(svg, id);
+    return framed(svg, f ? f.full : null); };
   (function outfits() {
     let w = null; try { w = JSON.parse(localStorage.getItem("cozy.wardrobe") || "null"); } catch (e) { w = null; }
     if (!isObj(w) || !ORDER.some((k) => isObj(w[k]) && Object.keys(w[k]).length)) return;   // nobody dressed up: no need to load the closet
     const s = document.createElement("script"); s.async = true; s.src = "../dress-up/js/visit.js";
     s.onload = () => {
       const V = window.COZY_VISIT; if (!V || !V.ready) return;
-      V.ready.then(() => { for (const k of ORDER) if (V.hasOutfit(k)) { const svg = V.drawFriend(k); if (svg) art[k] = svg; } redrawFriends(); }).catch(() => {});
+      V.ready.then(() => {
+        for (const k of ORDER) if (V.hasOutfit(k)) { const svg = V.drawFriend(k); if (svg) art[k] = svg; headArt[k] = withoutHeld(V, k) || svg; }
+        window.WINS_ART = art; redrawFriends();
+      }).catch(() => {});
     };
     document.head.appendChild(s);
   })();
-  function redrawFriends() { if (!$("menu").hidden) drawMenu(); else if (G) $("who").innerHTML = headSvg(G.pal); }
+  // the closet always reads the saved outfit, so draw once with the held item set to nothing, then put the save back
+  function withoutHeld(V, k) {
+    let raw = null; try { raw = localStorage.getItem("cozy.wardrobe"); const w = JSON.parse(raw); if (!w || !w[k] || !w[k].hand || w[k].hand === "none") return null;
+      w[k] = Object.assign({}, w[k], { hand: "none" }); localStorage.setItem("cozy.wardrobe", JSON.stringify(w)); return V.drawFriend(k);
+    } catch (e) { return null; } finally { try { if (raw !== null) localStorage.setItem("cozy.wardrobe", raw); } catch (e) { /* private mode */ } }
+  }
+  // just the pictures, wherever a friend is showing (their words stay as they are)
+  function redrawFriends() {
+    document.querySelectorAll(".pal-card").forEach((b) => { b.querySelector(".head").innerHTML = headSvg(b.dataset.k); });
+    if (!$("menu").hidden) $("panelPal").innerHTML = fullSvg(S.pal);
+    if (G) { $("who").innerHTML = headSvg(G.pal); if (!$("endCard").hidden && G.winner !== "me") $("endArt").innerHTML = headSvg(G.pal); }
+  }
 
   // ---------------- the page furniture ----------------
   $("backdrop").innerHTML = ART.backdrop();
@@ -118,7 +184,7 @@
     }).join("");
     const P = PALS[S.pal], r = rec(S.pal);
     $("panelHead").textContent = `${P.full} · ${P.level}`;
-    $("panelPal").innerHTML = friendSvg(S.pal);
+    $("panelPal").innerHTML = fullSvg(S.pal);
     $("panelSay").textContent = pick(P.hello);
     $("panelStyle").textContent = P.style;
     $("panelStats").textContent = r.w + r.l ? `Your games with ${P.name}: ${r.w} won · ${r.l} lost` : `You haven't played ${P.name} yet.`;
@@ -302,8 +368,15 @@
         if (R.fits(c2, G.mine)) { Object.assign(t, { v: c2.v, r: c2.r, c: c2.c }); SND.turn(); save(); render(); return; }
       }
     }
+    // no room right there: turn it in the nearest free spot instead (only a harbour with no room anywhere says no)
+    let best = null;
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      const cand = { ...t, v: !t.v, r, c }; if (!R.fits(cand, G.mine)) continue;
+      const d = Math.hypot(r - t.r, c - t.c); if (!best || d < best.d) best = { d, r, c };
+    }
+    if (best) { Object.assign(t, { v: !t.v, r: best.r, c: best.c }); SND.turn(); save(); render(); hintLine("No room to turn it right there, so it turned in the nearest free spot."); return; }
     const el = $("big").querySelector(`.toy[data-id="${t.id}"]`); nudge(el); SND.boop();
-    hintLine("No room to turn it there: it would touch another toy. Drag it somewhere roomier first.");
+    hintLine("No room to turn it anywhere: it would touch another toy. Drag a toy to make some room first.");
   }
   function wiggle(id) { const el = $("big").querySelector(`.toy[data-id="${id}"]`); if (!el || reduced()) return; el.classList.remove("wig"); void el.offsetWidth; el.classList.add("wig"); }
   function nudge(el) { if (!el || reduced()) return; el.classList.remove("nudge"); void el.offsetWidth; el.classList.add("nudge"); }
@@ -493,5 +566,5 @@
   // ---------------- start ----------------
   show("menu"); drawMenu(); fit();
   if (!S.seenHelp) { drawHow(); $("help").showModal(); }
-  window.__da = { get G() { return G; }, S, newGame, PALS, yourLook, get busy() { return busy; } };   // for testing
+  window.__da = { get G() { return G; }, S, newGame, PALS, yourLook, get busy() { return busy; }, headSvg, friendSvg, fullSvg, fits, art, headArt, withoutHeld, drawMenu };   // for testing
 })();

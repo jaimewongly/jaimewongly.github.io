@@ -147,7 +147,35 @@ window.SND = (() => {
   // loudness of each sound, matched by measuring (sound-lab tools/volume-check): the most-heard ones, splash and
   // plink, at the house -32; fanfares no more than about 11 dB above
   const LAB_LEVEL = { splash: 2.6, plink: 0.86, tap: 1.8, place: 2.5, pick: 3.0, turn: 7.0, shuffle: 2.0, rise: 1.6, plop: 1.7,
-    squeak: 2.7, toot: 1.6, win: 1.4, lose: 1.2, chime: 1.9, think: 3.4, mistake: 1.76 };
+    squeak: 2.7, toot: 1.6, win: 1.4, winHorns: 1.4, winBubbles: 1.68, lose: 1.2, chime: 1.9, think: 3.4, mistake: 1.76 };
+
+  // ---------------- the win tunes ----------------
+  const WINS = {
+    // A. "Music-Box Sky" from the Sound Lab: a little music box that tumbles down and climbs back up
+    musicbox(at = 0) {
+      lab(LAB_LEVEL.win, (v) => [[LN.E6, 0], [LN.D6, 0.15], [LN.C6, 0.3], [LN.G5, 0.45], [LN.C6, 0.65], [LN.E6, 0.8], [LN.G6, 1.0]]
+        .forEach(([f, at2]) => v.bell({ at: at2, f, vol: 0.1, parts: LINST.musicBox, wet: 0.35 })), at);
+    },
+    // B. "Harbour horns": two toy-boat toots, then a bright glockenspiel run and a ringing chime
+    horns(at = 0) {
+      lab(LAB_LEVEL.winHorns, (v) => {
+        [[0, LN.G3, LN.D4], [0.42, LN.C4, LN.G4]].forEach(([t, f1, f2]) => [f1, f2].forEach((f) =>
+          v.tone({ at: t, f, dur: 0.32, vol: 0.05, type: "triangle", lp: 1000, attack: 0.03, vib: [5, 2] })));
+        [[LN.C5, 0.9], [LN.E5, 1.02], [LN.G5, 1.14], [LN.C6, 1.26], [LN.E6, 1.38]].forEach(([f, t]) => v.bell({ at: t, f, vol: 0.08, parts: LINST.glock, wet: 0.3 }));
+        [LN.C6, LN.G6].forEach((f) => v.bell({ at: 1.58, f, vol: 0.07, parts: LINST.chime, len: 1.4, wet: 0.4 }));
+      }, at);
+    },
+    // C. "Bubble pops": a run of soft bubble pops climbing up, a celesta chord, and one happy duck squeak
+    bubbles(at = 0) {
+      lab(LAB_LEVEL.winBubbles, (v) => {
+        [LN.C5, LN.D5, LN.E5, LN.G5, LN.A5, LN.C6, LN.D6, LN.E6].forEach((f, i) =>
+          v.tone({ at: i * 0.09, f: f * 0.8, to: f * 1.25, glide: 0.05, dur: 0.07, vol: 0.07, type: "sine", lp: 3200, attack: 0.003 }));
+        [LN.C6, LN.E6, LN.G6].forEach((f, i) => v.bell({ at: 0.85 + i * 0.03, f, vol: 0.07, parts: LINST.celesta, len: 1.1, wet: 0.4 }));
+        v.tone({ at: 1.35, f: 1150, to: 1650, glide: 0.07, dur: 0.14, vol: 0.05, type: "triangle", lp: 3000, vib: [24, 30] });
+      }, at);
+    },
+  };
+  const WIN_TUNE = "horns";   // my pick until Jaime chooses by ear
 
   const api = {
     get on() { return on; },
@@ -201,11 +229,11 @@ window.SND = (() => {
     },
     // a sleepy "oops": you tapped a square you already tried
     boop() { lab(LAB_LEVEL.mistake, (v) => v.tone({ f: LN.B4, to: LN.F5, glide: 0.12, dur: 0.24, vol: 0.12, type: "triangle", lp: 1600, attack: 0.03, vib: [6, 8] }), 0.06); },
-    // you found every toy: "Music-Box Sky" from the Sound Lab
-    win(at = 0) {
-      lab(LAB_LEVEL.win, (v) => [[LN.E6, 0], [LN.D6, 0.15], [LN.C6, 0.3], [LN.G5, 0.45], [LN.C6, 0.65], [LN.E6, 0.8], [LN.G6, 1.0]]
-        .forEach(([f, at2]) => v.bell({ at: at2, f, vol: 0.1, parts: LINST.musicBox, wet: 0.35 })), at);
-    },
+    // you found every toy. Three win tunes for Jaime to pick by ear (tools/win-sounds.html plays them side by side);
+    // WIN_TUNE is the one the game plays until she picks.
+    win(at = 0) { (WINS[WIN_TUNE] || WINS.musicbox)(at); },
+    winTune(name, at = 0) { (WINS[name] || WINS.musicbox)(at); },
+    winTunes: () => Object.keys(WINS),
     // the friend found all of yours first: a gentle, warm little "good game" (never a sad trombone)
     lose(at = 0) {
       lab(LAB_LEVEL.lose, (v) => [[LN.C5, 0], [LN.E5, 0.16], [LN.G5, 0.32], [LN.E5, 0.5]].forEach(([f, at2]) =>

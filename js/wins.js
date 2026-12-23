@@ -70,7 +70,7 @@ window.WINS = (() => {
   function friendSprite(parent, key, tall) {
     const outer = el(parent, "g"), k = tall / 196, inner = el(outer, "g", { transform: `scale(${k.toFixed(4)})` });
     const all = window.FRIEND_ART || {};
-    let str = all[key] || all.pip || all.capy || "";
+    let str = (window.WINS_ART && WINS_ART[key]) || all[key] || all.pip || all.capy || "";   // their saved closet outfit when game.js has one
     const tag = "_wn" + (++friendN);
     str = str.replace(/(\bid="|url\(#|href="#)([\w-]+)/g, (m, a, b) => a + b + tag);   // ids stay unique per drawing
     try { inner.innerHTML = str; } catch (e) { /* no picture */ }
