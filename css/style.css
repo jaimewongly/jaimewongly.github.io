@@ -72,7 +72,11 @@ button { font-family: inherit; color: inherit; }
 .line .nail.l { left: -8px; } .line .nail.r { right: -8px; }
 .pol { position: absolute; width: 18%; max-width: 86px; padding: 0; background: none; border: 0; cursor: pointer; transform-origin: 50% 0; }
 .pol .pin { position: absolute; left: 50%; top: -10px; width: 12px; height: 20px; margin-left: -6px; z-index: 2; }
+/* (2026-12-23) the frame fills its photo spot (up to the closet picker's 66 px: the picker's own .fr width rule used
+   to apply here too, so on narrow phones every frame stayed 66 px wide and covered the next one's name) */
+.pol .fr { width: auto; max-width: 66px; margin: 0 auto; }
 .pol .fr { display: block; background: var(--cream); border: 2.5px solid var(--ink); border-radius: 4px; padding: 4px 4px 0; box-shadow: 0 3px 0 rgba(122, 78, 50, .18); }
+@media (max-width: 360px) { .pol .fr { padding: 3px 3px 0; } }
 .pol .ph { display: block; aspect-ratio: 1 / 1; border: 2px solid var(--ink); border-radius: 2px; overflow: hidden; background: #e6eef5; }
 .pol .ph svg { display: block; width: 100%; height: 100%; }
 .pol .nm { display: block; height: 22px; line-height: 22px; font: 600 12px var(--font); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

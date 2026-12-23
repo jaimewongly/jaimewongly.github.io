@@ -1000,6 +1000,8 @@
         : `<button class="pol blank" data-spot="${i}" style="${style}" aria-label="Empty spot">${PIN}<span class="fr"><span class="ph">+</span><span class="nm"></span></span></button>`;
     }
     $("line").innerHTML = h;
+    // a long name in a small photo: a touch smaller type rather than cut off
+    $("line").querySelectorAll(".pol .nm").forEach((n) => { for (let fs = 12; n.scrollWidth > n.clientWidth && fs > 9; ) n.style.fontSize = (fs -= 0.5) + "px"; });
     // the whole cast, to pin from
     const left = L.filter((x) => !x).length;
     $("castHead").textContent = left ? `Tap a friend to pin them up, or drag them to a spot (${left} ${left === 1 ? "spot" : "spots"} left)` : "The wall is full. Tap a photo to take it down, or drag a friend onto one to swap.";
