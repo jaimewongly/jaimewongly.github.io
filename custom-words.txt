@@ -12,3 +12,7 @@
 +apps
 +texted
 +texting
++cafe
++donut
++donuts
++wifi
