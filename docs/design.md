@@ -1,5 +1,27 @@
 # Stuffy Sort: design (step 1, 2026-12-22)
 
+# Decisions so far (latest first)
+
+**2026-12-22, rules and look (Jaime):**
+- **Cast:** all 16 approved plushies, Mochi and Luigi included. Rosie (a teapot) is out.
+- **Rule traits:**
+  - **Bow-tie colour** (coral, sky, butter, mint), on every level.
+  - **Ear shape** (round, pointy), on every level.
+  - **Whiskers** (yes or no), Medium and up.
+  - **Family** (bears, rodents, cats), Medium and up. Lion counts as a cat. Skunky, Tumble, Pepper, Daisy and Pip have no family. Rules only ever say who's *in* a family, so "no family" never needs a name.
+  - **Dropped:** tail showing (bears, Capy, Daisy, Cheese and Pip hide theirs), tag colour (tags are plain cream), the heart and the knee patch.
+- **Unclear friends never meet their tricky rule:**
+  - Tumble's ears could read as round or pointy, so a puzzle with an ear rule never includes Tumble.
+  - Daisy's long ears do the same for ear rules.
+  - "Is a bunny a rodent?" (it isn't) means a puzzle with a rodent rule never includes Daisy.
+  - The engine does this through each friend's `unclear` list.
+- **The helper message** (Jaime's idea): when a plushie breaks a rule, the glowing chip gets a little note saying why, for example "Tumble has pointy ears" or "Capy is a rodent". So a player who reads a trait differently learns it straight away.
+- **Seats:** every shelf shows four plushie-shaped ghost seats, **without ears**, and the rules decide how many plushies each shelf takes.
+- **Bookcase:** honey oak, with the scalloped top and carved heart, rules carved into each plank, and plushies resting on the wood.
+
+The older sections below are the first design pass, kept for the reasoning. Where they disagree with this list, this list wins.
+
+
 **Pitch:** a basket of plushie friends and a few wooden shelves. Each shelf has its own house rules carved into its front edge, and a number of spots. Every plushie has to find a seat, and there is exactly one way to seat them all. It is a little like packing and a little like sorting.
 
 **The working engine** (traits, rules, exact solver, human-style grader, generator, hints) is `js/engine.js`. It is plain JS and the game will use it as it is.

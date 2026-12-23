@@ -4,6 +4,8 @@
   "use strict";
 
   // ---------- the cast (no cats, owls or spiders; Mochi and Luigi are cats, Rosie is a teapot) ----------
+  // unclear: traits a player could read either way (Tumble's ears, Daisy's long ears, "is a bunny a rodent?").
+  //   A puzzle never has rules on that trait while that friend is in it.
   // whisk: whiskers show (no nose line); tail: a tail shows beside the plushie. From the approved plushie sheets (2026-12-22).
   const FRIENDS = [
     { id: "baba", name: "Baba", animal: "bear", fam: "bear", whisk: false, tail: false, ears: "round" },
@@ -14,10 +16,10 @@
     { id: "mabel", name: "Mabel", animal: "mouse", fam: "rodent", whisk: true, tail: true, ears: "round" },
     { id: "hazel", name: "Hazel", animal: "squirrel", fam: "rodent", whisk: true, tail: true, ears: "pointy" },
     { id: "cheese", name: "Cheese", animal: "hamster", fam: "rodent", whisk: true, tail: false, ears: "round" },
-    { id: "tumble", name: "Tumble", animal: "raccoon", fam: "stripy", whisk: true, tail: true, ears: "pointy" },
-    { id: "skunky", name: "Skunky", animal: "skunk", fam: "stripy", whisk: true, tail: true, ears: "pointy" },
-    { id: "pepper", name: "Pepper", animal: "red panda", fam: "stripy", whisk: true, tail: true, ears: "pointy" },
-    { id: "daisy", name: "Daisy", animal: "bunny", fam: null, whisk: true, tail: false, ears: "long" },
+    { id: "tumble", name: "Tumble", animal: "raccoon", fam: null, whisk: true, tail: true, ears: "pointy", unclear: ["ears"] },
+    { id: "skunky", name: "Skunky", animal: "skunk", fam: null, whisk: true, tail: true, ears: "pointy" },
+    { id: "pepper", name: "Pepper", animal: "red panda", fam: null, whisk: true, tail: true, ears: "pointy" },
+    { id: "daisy", name: "Daisy", animal: "bunny", fam: null, whisk: true, tail: false, ears: "long", unclear: ["ears", "fam:rodent"] },
     { id: "lion", name: "Lion", animal: "lion", fam: "cat", whisk: true, tail: true, ears: "round" },
     { id: "pip", name: "Pip", animal: "seal", fam: null, whisk: true, tail: false, ears: "none" },
     // Jaime, 2026-12-22: the cats are in
@@ -25,7 +27,7 @@
     { id: "luigi", name: "Luigi", animal: "cat", fam: "cat", whisk: true, tail: true, ears: "pointy" },
   ];
   const COLOURS = ["red", "blue", "yellow", "green"];
-  const FAMS = ["bear", "rodent", "stripy", "cat"];
+  const FAMS = ["bear", "rodent", "cat"];
   const SEATS = 4;
 
   // ---------- chips ----------
@@ -289,15 +291,15 @@
 
   // ---------- generator ----------
   const LEVELS = {
-    easy: { n: [5, 6], caps: [[3, 2], [3, 3], [2, 2, 2]], kinds: ["fam", "tie", "tag"], types: ["only", "no"], rulesPerShelf: 2, extras: false, maxTier: 1, minFirst: 2, maxRules: 4 },
-    medium: { n: [8, 9], caps: [[3, 3, 2], [3, 3, 3], [4, 2, 2], [4, 3, 2]], kinds: ["fam", "tie", "tag", "heart"], types: ["only", "no", "exactly", "atleast"], rulesPerShelf: 2, extras: true, maxTier: 3, minFirst: 1, needTier: [2, 3], maxRules: 6 },
-    hard: { n: [10, 12], caps: [[4, 3, 3], [3, 3, 3, 3], [4, 4, 3], [3, 3, 2, 2], [4, 3, 3, 2]], kinds: ["fam", "tie", "tag", "heart"], types: ["only", "no", "exactly", "atleast"], rulesPerShelf: 3, extras: true, maxTier: 4, minFirst: 0, needTier: [4], orHard: 3, maxRules: 9 },
+    easy: { n: [5, 6], caps: [[3, 2], [3, 3], [2, 2, 2]], kinds: ["tie", "ears"], types: ["only", "no"], rulesPerShelf: 2, extras: false, maxTier: 1, minFirst: 2, maxRules: 4 },
+    medium: { n: [8, 9], caps: [[3, 3, 2], [3, 3, 3], [4, 2, 2], [4, 3, 2]], kinds: ["tie", "ears", "whisk", "fam"], types: ["only", "no", "exactly", "atleast"], rulesPerShelf: 2, extras: false, maxTier: 3, minFirst: 1, needTier: [2, 3], maxRules: 6 },
+    hard: { n: [10, 12], caps: [[4, 3, 3], [3, 3, 3, 3], [4, 4, 3], [3, 3, 2, 2], [4, 3, 3, 2]], kinds: ["tie", "ears", "whisk", "fam"], types: ["only", "no", "exactly", "atleast"], rulesPerShelf: 3, extras: false, maxTier: 4, minFirst: 0, needTier: [4], orHard: 3, maxRules: 9 },
   };
 
   function makePlushies(R, n, L, opts) {
     const fr = R.shuffle(FRIENDS.slice()).slice(0, n);
     return fr.map((f) => {
-      const p = { id: f.id, name: f.name, animal: f.animal, fam: f.fam, whisk: f.whisk, tail: f.tail, ears: f.ears, tie: R.pick(COLOURS), tag: R.pick(COLOURS), heart: false };
+      const p = { id: f.id, name: f.name, animal: f.animal, fam: f.fam, whisk: f.whisk, tail: f.tail, ears: f.ears, unclear: f.unclear || [], tie: R.pick(COLOURS), tag: R.pick(COLOURS), heart: false };
       if (L.extras && !(opts && opts.noHeart) && R() < 0.4) p.heart = true;
       return p;
     });
@@ -310,7 +312,7 @@
     if (L.kinds.includes("heart")) out.push({ k: "heart" });
     if (L.kinds.includes("whisk")) out.push({ k: "whisk" });
     if (L.kinds.includes("tail")) out.push({ k: "tail" });
-    if (L.kinds.includes("ears")) ["round", "pointy", "long", "none"].forEach((v) => out.push({ k: "ears", v }));
+    if (L.kinds.includes("ears")) ["round", "pointy"].forEach((v) => out.push({ k: "ears", v }));
     // only chips that split the plushies (some match, some don't)
     return out.filter((c) => { const k = P.filter((p) => matches(p, c)).length; return k > 0 && k < P.length; });
   }
@@ -346,10 +348,11 @@
     const solution = new Array(n);
     let k = 0;
     caps.forEach((c, s) => { for (let j = 0; j < c; j++) solution[order[k++]] = s; });
-    const open = !!(opts && opts.open);   // open seats: every shelf shows SEATS seats, and how many get used is part of the puzzle
+    const open = !(opts && opts.open === false);   // default: four open seats per shelf (Jaime, 2026-12-22)   // open seats: every shelf shows SEATS seats, and how many get used is part of the puzzle
     const shelves = caps.map((cap) => ({ cap: open ? SEATS : cap, rules: [] }));
     const puz = { level, open, plushies: P, shelves, solution };
-    const chips = chipUniverse(P, opts && opts.kinds ? Object.assign({}, L, { kinds: opts.kinds[level] }) : L);
+    const tricky = new Set([].concat(...P.map((p) => p.unclear || [])));
+    const chips = chipUniverse(P, opts && opts.kinds ? Object.assign({}, L, { kinds: opts.kinds[level] }) : L).filter((c) => !tricky.has(c.k) && !tricky.has(c.k + ":" + c.v));
     const members = shelves.map((_, s) => P.map((_, i) => i).filter((i) => solution[i] === s));
     const pool = [];
     shelves.forEach((_, s) => candidateRules(P, members[s], chips, L).forEach((r) => pool.push({ s, r })));
