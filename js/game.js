@@ -92,7 +92,7 @@
   function newRound() {
     sizeTown(true);
     setLayout();
-    stopShow(); SND.stopNewBest();
+    stopShow(); SND.stopNewBest(); NEWBEST.stop();
     score = 0; cars = []; spawnIn = 0.6; clock = 0; crash = null;
     state = "play";
     hideCard(); $("look-btn").hidden = true; $("pause-btn").hidden = false;
@@ -283,16 +283,17 @@
   }
 
   // ---------- a new best: the bump, then the town's horns play a fanfare ("Horn Orchestra", SND.newBest) ----------
-  // The "New best!" card waits for the fanfare to land.
+  // and the Breezy Blimp tows a NEW BEST banner over town while the cones conga (js/newbest.js).
+  // The "New best!" card waits for the fanfare to land; the blimp and the cones carry on above and below it.
   let show = null;
   function newBestShow(prev) {
     const done = () => { stopShow(); showOver(true, false, prev); };
-    if (reduced()) { setTimeout(() => { SND.newBest(); done(); }, 300); return; }
+    if (reduced()) { setTimeout(() => { SND.newBest(); NEWBEST.start(); done(); }, 300); return; }   // a still banner, no motion
     show = { timers: [], skip: null };
     const at = (ms, f) => show.timers.push(setTimeout(f, ms));
     const START = 450;                                       // let the bonk land first
-    at(START, () => SND.newBest());
-    at(START + 1040, done);                                  // the card about 1.5 s after the bonk
+    at(START, () => { SND.newBest(); NEWBEST.start(); });
+    at(START + 1500, done);                                  // the card about 2 s after the bonk, once the banner is in
     // tap or key anywhere: the card at once, and the click that follows can't land on it
     show.skip = () => {
       done();
@@ -415,6 +416,7 @@
       else if (v.atLine) T.bubble(ctx, v.x, top, v.mood === "worried" ? "waiting" : "queue", t);
     }
     if (crash) { crash.t += 1 / 60; T.bonk(ctx, crash.x, crash.y, crash.t); }
+    NEWBEST.draw(ctx, W, H, T);                              // the banner blimp and the cone conga, over everything
     ctx.restore();
   }
 
@@ -527,7 +529,7 @@
     $("card-wrap").hidden = false;
     setTimeout(() => { const b = $(which).querySelector(".btn.primary"); if (b) b.focus({ preventScroll: true }); }, 50);
   }
-  function hideCard() { $("card-wrap").hidden = true; }
+  function hideCard() { $("card-wrap").hidden = true; $("card-wrap").classList.remove("clear"); }
   // the layout picker (the shared mode-card pattern): picking a card only picks, Play starts
   function renderModes() {
     const html = `<p class="pm-label">Where do you want to play?</p><div class="pm-modes" role="radiogroup" aria-label="Pick a layout">` +
@@ -538,7 +540,7 @@
   function pick(k) {
     if (state === "play" || !LAYOUTS[k] || k === S.layout) return;
     S.layout = k; save();
-    if (state === "over") { state = "ready"; cars = []; crash = null; }
+    if (state === "over") { state = "ready"; cars = []; crash = null; NEWBEST.stop(); }
     sizeTown(true); setLayout(); hud(); renderModes();
   }
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-layout]"); if (b) pick(b.dataset.layout); });
@@ -546,13 +548,14 @@
     const big = prev !== undefined;                          // after the new-best fanfare
     $("over-title").textContent = big ? "New best!" : "Bonk!";
     $("over-card").classList.toggle("new-best", big);
+    $("card-wrap").classList.toggle("clear", big);          // no green wash over the town: the blimp keeps its colours
     $("over-score").textContent = score;
     $("over-sub").innerHTML = score === 1 ? "vehicle got through safely" : "vehicles got through safely";
-    $("over-best").innerHTML = big ? `Bonk! Your old best was ${prev}` : isBest ? `<span class="nb">${first ? "Your first round!" : "New best score!"}</span>` : `Best ${S.bests[S.layout]}`;
+    $("over-best").innerHTML = big ? `You beat your old best of ${prev}` : isBest ? `<span class="nb">${first ? "Your first round!" : "New best score!"}</span>` : `Best ${S.bests[S.layout]}`;
     renderModes();
     if (isBest && !big) SND.win(0.2);   // after the show Horn Orchestra was the fanfare
     showCard("over-card");
-    setHint("Bonk! Nobody is hurt, just a little dizzy.");
+    setHint(big ? "A new best! Everyone is fine, just a little dizzy." : "Bonk! Nobody is hurt, just a little dizzy.");
   }
   function setPause(on) {
     if (state !== "play") return;

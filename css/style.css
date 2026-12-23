@@ -62,6 +62,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* start and round-over cards over the town */
 .card-wrap { position: absolute; inset: 0; display: grid; place-items: center; padding: 12px; overflow: auto; background: rgba(90, 120, 80, .18); }
+.card-wrap.clear { background: none; }   /* the new-best show plays around the card */
 .card { width: min(360px, 100%); background: var(--cream); border: 3px solid var(--outline); border-radius: 24px; padding: 18px 20px 20px;
   box-shadow: 0 6px 0 var(--paper-shadow); text-align: center; }
 .card h2 { margin: 0 0 6px; color: var(--accent-deep); font-weight: 600; font-size: 28px; }
