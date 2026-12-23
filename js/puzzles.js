@@ -1,4 +1,4 @@
-// Pixel Pals Picross: puzzle pictures.
+// Pixel Pals: puzzle pictures.
 //
 // Every puzzle is a small pixel drawing. Each letter is a colour from that
 // puzzle's palette and "." is an empty square. The clue numbers are worked out

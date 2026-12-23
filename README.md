@@ -1,6 +1,6 @@
-# Pixel Pals Picross
+# Pixel Pals
 
-A cozy picross (nonogram) puzzle game for the browser, made with [Phaser 3](https://phaser.io/).
+A cozy nonogram (picture logic) puzzle game for the browser, made with [Phaser 3](https://phaser.io/).
 Each solved grid turns into a little pixel-art picture in full colour: fuzzy monster friends,
 snacks, cozy things and a Circus Day set (18 puzzles so far).
 

@@ -1,4 +1,4 @@
-/* Pixel Pals Picross: the page around the canvas. The board and picker are drawn on the canvas;
+/* Pixel Pals: the page around the canvas. The board and picker are drawn on the canvas;
    the house frame, the bars above and below the board, and the sheets are ordinary page elements. */
 :root {
   --outline: #7a4e32; --ink: #5a4636; --ink-soft: #8a7463; --cream: #fffaf3; --shadow: #e3cdb4;
