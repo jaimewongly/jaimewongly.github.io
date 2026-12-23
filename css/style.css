@@ -269,3 +269,22 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
 @keyframes storm-rise { from { transform: translateY(110%); } to { transform: translateY(calc(-100vh - 120%)); } }
 @keyframes storm-sway { from { transform: translateX(calc(var(--s) * -1)) rotate(-5deg); } to { transform: translateX(var(--s)) rotate(5deg); } }
 .storm.go { transition: opacity .3s; opacity: 0; }
+
+/* ---------- very narrow phones (320px): the mode cards and the button row fit without spilling off the sides ---------- */
+@media (max-width: 360px) {
+  .pm-modes { gap: 4px; }
+  .pm-card { min-width: 0; padding: 4px 6px; }
+  .pm-card .nm { font-size: 13.5px; gap: 3px; padding-right: 15px; }
+  .pm-card .nm svg { width: 15px; height: 15px; }
+  .pm-card.on::after { right: 5px; }
+  .controls { gap: 3px; }
+  .controls .btn { padding: 0 6px; font-size: 14px; }
+}
+/* ---------- phones on their side: too short for everything at once, so the page scrolls and the sky,
+   balloon tray and buttons together fill one screen (before, the sky was squashed under the tray) ---------- */
+@media (orientation: landscape) and (max-height: 500px) {
+  html, body { height: auto; }
+  body { overflow-y: auto; }
+  #app { height: auto; min-height: 100dvh; }
+  .board-wrap { flex: none; height: calc(100dvh - 118px); min-height: 190px; }
+}

@@ -15,9 +15,11 @@
   // ---------- saved state ----------
   const blank = () => ({ cur: { n: 4, diff: "easy" }, mode: "levels", games: {}, best: {}, solved: {}, endless: {}, daily: {}, opts: { mistakes: true, sound: true }, seenHelp: false });
   let S;
-  try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = blank(); }
+  const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
+  try { const raw = JSON.parse(localStorage.getItem(KEY)); S = Object.assign(blank(), isObj(raw) ? raw : {}); } catch { S = blank(); }
+  for (const k of ["games", "best", "solved", "endless", "daily"]) if (!isObj(S[k])) S[k] = {};   // a damaged save can't stop the game
   if (!["levels", "daily", "endless"].includes(S.mode)) S.mode = "levels";
-  S.opts = Object.assign({ mistakes: true, sound: true }, S.opts);
+  S.opts = Object.assign({ mistakes: true, sound: true }, isObj(S.opts) ? S.opts : {});
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode: play on without saving */ } };
   SND.set(S.opts.sound);
   ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => SND.unlock(), { once: true, capture: true }));
@@ -54,16 +56,20 @@
   async function loadGame(nn, dd, fresh) {
     n = nn; diff = dd; S.cur = { n, diff };
     const ticket = ++loadTicket;
-    const saved = S.games[gk()];
+    // a saved game is only used when it's whole (a damaged one is set aside and a fresh sky made)
+    const N = nn * nn, arr = (v, len) => Array.isArray(v) && v.length === len;
+    const whole = g => isObj(g) && isObj(g.puz) && g.puz.n === nn && arr(g.puz.givens, N) && arr(g.puz.sol, N) &&
+      arr(g.puz.hs, nn * (nn - 1)) && arr(g.puz.vs, nn * (nn - 1)) && arr(g.grid, N) && (g.done || arr(g.notes, N));
+    const saved = whole(S.games[gk()]) ? S.games[gk()] : null;
     hideRibbon(); SND.hush();
     if (!fresh && saved && !saved.done && saved.puz && saved.puz.n === n) {
-      ({ idx, seed, puz } = saved); grid = saved.grid.slice(); notes = saved.notes.slice(); hist = saved.hist || []; elapsed = saved.time || 0; hints = saved.hints || 0; done = false;
+      ({ idx, seed, puz } = saved); if (!Number.isInteger(idx)) idx = 0; grid = saved.grid.slice(); notes = saved.notes.slice(); hist = Array.isArray(saved.hist) ? saved.hist : []; elapsed = saved.time || 0; hints = saved.hints || 0; done = false;
     } else {
-      if (S.mode === "levels") { idx = typeof fresh === "number" ? fresh : nextUnsolved(saved && saved.done ? saved.idx : -1); seed = hash(`balloon-${n}-${diff}-${idx}`); }
+      if (S.mode === "levels") { idx = typeof fresh === "number" ? fresh : nextUnsolved(saved && saved.done && Number.isInteger(saved.idx) ? saved.idx : -1); seed = hash(`balloon-${n}-${diff}-${idx}`); }
       else if (S.mode === "daily") { idx = 0; seed = hash(`daily-${today()}-${n}-${diff}`); }
       else { idx = 0; seed = (Math.random() * 4294967296) >>> 0; }
       // a solved daily stays solved for the day: show it finished
-      if (S.mode === "daily" && saved && saved.done && !fresh) { ({ puz } = saved); grid = saved.grid.slice(); notes = grid.map(() => 0); hist = []; elapsed = saved.time; hints = saved.hints || 0; done = true; }
+      if (S.mode === "daily" && saved && saved.done && !fresh) { ({ puz } = saved); grid = saved.grid.slice(); notes = grid.map(() => 0); hist = []; elapsed = saved.time || 0; hints = saved.hints || 0; done = true; }
       else {
         $("board-wrap").classList.add("busy");
         renderChrome();
@@ -150,7 +156,7 @@
     const wrap = $("board-wrap");
     const w = wrap.clientWidth - 20, h = wrap.clientHeight - 20;
     const SG = n >= 6 ? 0.3 : 0.36;                                   // an arrow strip is about a third of a square
-    const cell = Math.floor(Math.max(28, Math.min(70, Math.min(w, h) / (n + (n - 1) * SG))));
+    const cell = Math.floor(Math.max(22, Math.min(70, Math.min(w, h) / (n + (n - 1) * SG))));
     document.documentElement.style.setProperty("--cell", cell + "px");
     document.documentElement.style.setProperty("--sg", Math.round(cell * SG) + "px");
   }
@@ -567,14 +573,16 @@
     renderAll();
     $("mascot").classList.add("cheer"); $("host").classList.add("cheer");
     SND.win();
-    if (reduced()) { celebrating = false; setTimeout(then, 200); return; }
+    // if another puzzle is opened before the card is due, its card must not show up over the new puzzle
+    const ticket = loadTicket, thenHere = () => { if (ticket === loadTicket) then(); };
+    if (reduced()) { celebrating = false; setTimeout(thenHere, 200); return; }
     // every balloon lifts, in a wave from the bottom-left corner up to the top-right
     cells.forEach((c, i) => {
       const r = Math.floor(i / n), col = i % n;
       setTimeout(() => { c.classList.remove("lift"); void c.offsetWidth; c.classList.add("lift"); }, ((n - 1 - r) + col) * 70);
     });
     storm();
-    setTimeout(() => { celebrating = false; then(); }, (2 * n) * 70 + 700);
+    setTimeout(() => { if (ticket === loadTicket) celebrating = false; thenHere(); }, (2 * n) * 70 + 700);
   }
   // The win: dozens of patterned balloons rise from the bottom, for about four seconds. A tap clears them.
   function storm() {
@@ -627,11 +635,15 @@
     setTimeout(() => $("next-btn").focus({ preventScroll: true }), 300);
   }
   // the win card sits centred over the board, wherever the board is on this screen
+  // (kept inside the screen, so on a short landscape phone its buttons can't end up below the edge)
   function centreRibbon() {
-    const r = $("board-wrap").getBoundingClientRect(), rb = $("ribbon").style;
-    rb.setProperty("--rx", (r.left + r.width / 2) + "px"); rb.setProperty("--ry", (r.top + r.height / 2) + "px");
+    const r = $("board-wrap").getBoundingClientRect(), el = $("ribbon"), rb = el.style;
+    const fit = (v, half, max) => Math.max(half + 8, Math.min(max - half - 8, v));
+    rb.setProperty("--rx", fit(r.left + r.width / 2, el.offsetWidth / 2, innerWidth) + "px");
+    rb.setProperty("--ry", fit(r.top + r.height / 2, el.offsetHeight / 2, innerHeight) + "px");
   }
   window.addEventListener("resize", centreRibbon);
+  window.addEventListener("scroll", () => { if ($("ribbon").classList.contains("show")) centreRibbon(); }, { passive: true });
   new MutationObserver(centreRibbon).observe($("ribbon"), { attributes: true, attributeFilter: ["class"] });
   function hideRibbon() { $("ribbon").classList.remove("show"); $("back-btn").classList.remove("show"); $("mascot").classList.remove("cheer"); $("host").classList.remove("cheer"); }
   function next() {
