@@ -52,20 +52,26 @@
     return d + 'Z';
   }
 
-  /* little dot-eyes face with pink cheeks. st: 'star' | 'oops' | 'joy'; s scales it */
-  function face(st, s = 1, sw = 0.033, ey = 0.02) {
-    const ex = 0.085 * s, er = 0.028 * s, lw = f(sw * s);
+  /* little dot-eyes face with pink cheeks. st: 'star' | 'oops' | 'joy'; s scales it.
+     roomy (the stars): eyes raised and a touch wider apart, cheeks out to the sides, mouth below with clear space */
+  function face(st, s = 1, sw = 0.033, ey = 0.02, roomy = false) {
+    const ex = (roomy ? 0.0924 : 0.085) * s, er = 0.028 * s, lw = f(sw * s);
     const ck = st === 'oops' ? C.cheekOops : C.cheek;
-    let o = `<ellipse cx="${f(-ex - 0.045 * s)}" cy="${f(ey + 0.07 * s)}" rx="${f(0.042 * s)}" ry="${f(0.027 * s)}" fill="${ck}"/><ellipse cx="${f(ex + 0.045 * s)}" cy="${f(ey + 0.07 * s)}" rx="${f(0.042 * s)}" ry="${f(0.027 * s)}" fill="${ck}"/>`;
+    const cx = roomy ? 0.157 * s : ex + 0.045 * s, cy = ey + (roomy ? 0.064 : 0.07) * s, crx = (roomy ? 0.044 : 0.042) * s, cry = (roomy ? 0.0286 : 0.027) * s;
+    let o = `<ellipse cx="${f(-cx)}" cy="${f(cy)}" rx="${f(crx)}" ry="${f(cry)}" fill="${ck}"/><ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(crx)}" ry="${f(cry)}" fill="${ck}"/>`;
     if (st === 'joy') {
-      o += `<path d="M${f(-ex - er * 1.4)} ${f(ey + er)} q${f(er * 1.4)} ${f(-er * 2.4)} ${f(er * 2.8)} 0 M${f(ex - er * 1.4)} ${f(ey + er)} q${f(er * 1.4)} ${f(-er * 2.4)} ${f(er * 2.8)} 0" fill="none" stroke="${O}" stroke-width="${lw}" stroke-linecap="round"/>`;
-      o += `<path d="M${f(-0.045 * s)} ${f(ey + 0.058 * s)} q${f(0.045 * s)} ${f(0.075 * s)} ${f(0.09 * s)} 0 Z" fill="${O}" stroke="${O}" stroke-width="${f(lw * 0.5)}" stroke-linejoin="round"/>`;
+      // happy arc eyes: hw half-width, eh arc height, by the line they sit on; then the open smile
+      const hw = roomy ? 0.0429 * s : er * 1.4, eh = roomy ? 0.0714 * s : er * 2.4, by = roomy ? ey - 0.0075 * s : ey + er;
+      const my = ey + (roomy ? 0.0592 : 0.058) * s, mw = (roomy ? 0.038 : 0.045) * s, md = (roomy ? 0.063 : 0.075) * s;
+      o += `<path d="M${f(-ex - hw)} ${f(by)} q${f(hw)} ${f(-eh)} ${f(hw * 2)} 0 M${f(ex - hw)} ${f(by)} q${f(hw)} ${f(-eh)} ${f(hw * 2)} 0" fill="none" stroke="${O}" stroke-width="${lw}" stroke-linecap="round"/>`;
+      o += `<path d="M${f(-mw)} ${f(my)} q${f(mw)} ${f(md)} ${f(mw * 2)} 0 Z" fill="${O}" stroke="${O}" stroke-width="${f(lw * 0.5)}" stroke-linejoin="round"/>`;
       return o;
     }
-    o += `<circle cx="${f(-ex)}" cy="${f(ey)}" r="${f(er)}" fill="${O}"/><circle cx="${f(ex)}" cy="${f(ey)}" r="${f(er)}" fill="${O}"/>`;
+    const dy = roomy ? ey - 0.025 * s : ey;
+    o += `<circle cx="${f(-ex)}" cy="${f(dy)}" r="${f(er)}" fill="${O}"/><circle cx="${f(ex)}" cy="${f(dy)}" r="${f(er)}" fill="${O}"/>`;
     o += st === 'oops'
-      ? `<path d="M${f(-0.048 * s)} ${f(ey + 0.088 * s)} q${f(0.024 * s)} ${f(-0.032 * s)} ${f(0.048 * s)} 0 q${f(0.024 * s)} ${f(0.032 * s)} ${f(0.048 * s)} 0" fill="none" stroke="${O}" stroke-width="${lw}" stroke-linecap="round"/>`
-      : `<path d="M${f(-0.036 * s)} ${f(ey + 0.056 * s)} q${f(0.036 * s)} ${f(0.042 * s)} ${f(0.072 * s)} 0" fill="none" stroke="${O}" stroke-width="${lw}" stroke-linecap="round"/>`;
+      ? `<path d="M${f(-0.048 * s)} ${f(ey + (roomy ? 0.08 : 0.088) * s)} q${f(0.024 * s)} ${f(-0.032 * s)} ${f(0.048 * s)} 0 q${f(0.024 * s)} ${f(0.032 * s)} ${f(0.048 * s)} 0" fill="none" stroke="${O}" stroke-width="${lw}" stroke-linecap="round"/>`
+      : `<path d="M${f(-0.036 * s)} ${f(ey + (roomy ? 0.06 : 0.056) * s)} q${f(0.036 * s)} ${f(0.042 * s)} ${f(0.072 * s)} 0" fill="none" stroke="${O}" stroke-width="${lw}" stroke-linecap="round"/>`;
     return o;
   }
 
@@ -74,15 +80,14 @@
   }
   const sparkleO = (x, y, r, col, sw) => `<path d="M${f(x)} ${f(y - r)} Q${f(x)} ${f(y)} ${f(x + r)} ${f(y)} Q${f(x)} ${f(y)} ${f(x)} ${f(y + r)} Q${f(x)} ${f(y)} ${f(x - r)} ${f(y)} Q${f(x)} ${f(y)} ${f(x)} ${f(y - r)}Z" fill="${col}" stroke="${O}" stroke-width="${f(sw)}" stroke-linejoin="round"/>`;
 
-  /* A Puffy star: flat ice fill, soft rounded points, one shine and a face.
+  /* A Puffy star: flat ice fill, soft rounded points and a roomy face (no shine: house style has no gloss).
      state: 'star' | 'oops' (breaks a rule) | 'joy' (window done) | 'plain' (no face) */
   function star(state = 'star', opt = {}) {
     const sw = opt.sw || 0.05, r = opt.r || 0.42, d = puffyPath(r);
     const fill = state === 'oops' ? C.oops : state === 'joy' ? C.joy : C.ice;
     let s = `<path d="${d}" fill="${fill}" stroke="${O}" stroke-width="${f(sw * 1.2)}" stroke-linejoin="round"/>`;
-    s += `<ellipse cx="${f(-r * 0.42)}" cy="${f(-r * 0.12)}" rx="${f(r * 0.13)}" ry="${f(r * 0.065)}" transform="rotate(-30 ${f(-r * 0.42)} ${f(-r * 0.12)})" fill="${C.shine}" opacity=".9"/>`;
     if (state === 'plain') return s;
-    s += face(state, r / 0.4, sw * 0.68, r * 0.09);
+    s += face(state, r / 0.4, sw * 0.68, r * 0.09, true);
     if (state === 'joy') s += sparkleO(r * 0.78, -r * 0.74, r * 0.2, '#fff', sw * 0.5);
     return s;
   }
