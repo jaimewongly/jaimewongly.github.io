@@ -2,7 +2,7 @@
  * It only looks after this game's own folder (plus its font and game engine). When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "balance-v";
-const CACHE = PREFIX + "34";   // the prefix keeps the old name so earlier caches are cleared
+const CACHE = PREFIX + "35";   // the prefix keeps the old name so earlier caches are cleared
 const SHELL = [ "./", "css/house-frame.css", "css/style.css", "img/koi.svg", "index.html", "js/art.js", "js/game.js", "js/house-icons.js", "js/house-kit.js", "js/levels.js", "js/sound.js", "js/vendor/matter.min.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;

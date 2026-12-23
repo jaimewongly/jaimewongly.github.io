@@ -807,7 +807,7 @@
   $("next-btn").addEventListener("click", onward);
   $("back-btn").addEventListener("click", onward);
   $("admire-btn").addEventListener("click", () => { if (phase === "won") admire(); $("ribbon").classList.remove("show"); $("back-btn").classList.add("show"); });
-  $("help-btn").addEventListener("click", () => $("help").showModal());
+  $("help-btn").addEventListener("click", () => { $("help").showModal(); $("help").scrollTop = 0; });
   $("settings-btn").addEventListener("click", () => { $("opt-sound").checked = S.sound; $("settings").showModal(); });
   $("opt-sound").addEventListener("change", e => { S.sound = e.target.checked; save(); SND.set(S.sound); if (S.sound) SND.knock(); });
 
@@ -821,7 +821,7 @@
   if (document.fonts) document.fonts.ready.then(fit);
   window.addEventListener("load", fit);
   requestAnimationFrame(frame);
-  if (!S.seenHelp) { S.seenHelp = true; save(); $("help").showModal(); }
+  if (!S.seenHelp) { S.seenHelp = true; save(); $("help").showModal(); $("help").scrollTop = 0; }
   // for testing: place block j at a spot, as if dragged there
   window.__balance = { blocks: () => blocks, engine, loadLevel, phase: () => phase, splashes: () => splashes, winWhy: () => winWhy,
     place(j, x, y, ang = 0) { blocks[j].angle = ang; startHold(j, { x, y }); moveHeld({ x, y }); drop(false); },
