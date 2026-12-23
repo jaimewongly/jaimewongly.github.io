@@ -150,12 +150,15 @@
     const hat = hatOf(false), hatBells = hatOf(true);
     // the ruffle: centre at the neck (just under the chin), folds run out from there
     const cx = 48, cy = 60.5, rx = 24, ry = 8.4, k = 12, f = (v) => v.toFixed(2);
+    // drawn straight in body units (x: 100 + (x-48)*2.3, y: 150 + (y-60.5)*3.9), so the outline scales with him like every other line
+    // (it was a fixed 4 screen px via non-scaling-stroke, which looked far too heavy whenever he is drawn small: Jaime 2026-12-23)
+    const X = (v) => f(100 + (v - cx) * 2.3), Y = (v) => f(150 + (v - cy) * 3.9);
     let d = "";
     for (let i = 0; i <= k; i++) {
       const t = (i / k) * Math.PI * 2, P = [cx + rx * Math.cos(t), cy + ry * Math.sin(t)];
-      if (!i) { d = `M${f(P[0])} ${f(P[1])}`; continue; }
+      if (!i) { d = `M${X(P[0])} ${Y(P[1])}`; continue; }
       const t0 = ((i - 1) / k) * Math.PI * 2, sp = (Math.PI * 2) / k, m1 = t0 + sp * 0.12, m2 = t0 + sp * 0.88, b = 1.22;
-      d += ` C${f(cx + rx * b * Math.cos(m1))} ${f(cy + ry * b * Math.sin(m1))} ${f(cx + rx * b * Math.cos(m2))} ${f(cy + ry * b * Math.sin(m2))} ${f(P[0])} ${f(P[1])}`;
+      d += ` C${X(cx + rx * b * Math.cos(m1))} ${Y(cy + ry * b * Math.sin(m1))} ${X(cx + rx * b * Math.cos(m2))} ${Y(cy + ry * b * Math.sin(m2))} ${X(P[0])} ${Y(P[1])}`;
     }
     d += "Z";
     let folds = "";
@@ -163,9 +166,9 @@
       const t = (i / k) * Math.PI * 2;
       const Q = (r, wd) => { const nx = -rx * Math.sin(t), ny = ry * Math.cos(t), n = Math.hypot(nx, ny); return [cx + rx * r * Math.cos(t), cy + ry * r * Math.sin(t), nx / n * wd, ny / n * wd]; };
       const [ax, ay, au, av] = Q(0.08, 0.3), [bx, by, bu, bv] = Q(0.99, 2.1);
-      folds += `M${f(ax - au)} ${f(ay - av)} L${f(ax + au)} ${f(ay + av)} L${f(bx + bu)} ${f(by + bv)} L${f(bx - bu)} ${f(by - bv)}Z `;
+      folds += `M${X(ax - au)} ${Y(ay - av)} L${X(ax + au)} ${Y(ay + av)} L${X(bx + bu)} ${Y(by + bv)} L${X(bx - bu)} ${Y(by - bv)}Z `;
     }
-    const ruff = `<g transform="translate(100,150) scale(2.3,3.9) translate(-48,-60.5)"><path d="${d}" fill="${YEL}"/><path d="${folds}" fill="#f2b43a"/><path d="${d}" fill="none" stroke="${O}" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></g>`;
+    const ruff = `<path d="${d}" fill="${YEL}"/><path d="${folds}" fill="#f2b43a"/><path d="${d}" fill="none" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>`;
     return {
       fur: FUR, ears: [ear(44), ear(156)],
       earIn: `<circle cx="44" cy="70" r="11" fill="#ffb6c6"/><circle cx="156" cy="70" r="11" fill="#ffb6c6"/>`,
