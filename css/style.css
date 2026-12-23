@@ -260,6 +260,13 @@ dialog form { text-align: center; }
   #app { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
   .garden .gd-fence { height: 30px; }
 }
+/* (2026-12-23) phones on their side: the cells stay a good size to tap and the whole page scrolls down the patch,
+   instead of a window only about one row tall */
+@media (max-height: 480px) and (orientation: landscape) {
+  body { overflow: auto; }
+  #app { height: auto; min-height: 100dvh; }
+  .board-wrap { flex: none; overflow: visible; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .garden * { animation: none !important; }

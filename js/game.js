@@ -308,7 +308,9 @@
 
   function layout() {
     if (!st) return;
-    const W = wrap.clientWidth - 8, H = wrap.clientHeight - 18;
+    // a phone on its side scrolls the whole page (see style.css): size by the screen, not the grown board box
+    const scrolls = matchMedia("(max-height: 480px) and (orientation: landscape)").matches;
+    const W = wrap.clientWidth - 8, H = scrolls ? innerHeight - 18 : wrap.clientHeight - 18;
     let s = Math.floor(Math.min(W / st.cols, H / st.rows));
     s = Math.max(44, Math.min(58, s));
     boardEl.style.setProperty("--cell", s + "px");
