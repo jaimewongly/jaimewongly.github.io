@@ -32,6 +32,7 @@ window.ARCADE_KIND = {
   "slitherlink": "Slitherlink", "crossroads": "Busy crossing", "galaxies": "Galaxies", "balance": "Physics stacking",
   "toy-box": "Sliding block", "sunny-slice": "Time management", "dress-up": "Dress-up", "sweet-sleuth": "Code-breaker",
   "plain-crossword": "Crossword", "balloon-heights": "Futoshiki", "kakuro": "Kakuro", "carousel": "Rotation puzzle",
+  "bath-time": "Hide and seek boats",
 };
 
 // PLACE: where each game lives in the arcade town (town.html, Jaime approved 2026-12-23). Every game on the shelf
@@ -49,7 +50,7 @@ window.ARCADE_PLACE = {
   "big-top-meadow": "fair", "carousel": "fair", "balloon-heights": "fair",
   "slitherlink": "station", "masyu": "station", "crossroads": "station", "parcel-post": "station", "circuit-trace": "station",
   "little-lagoons": "harbour", "fish-tanks": "harbour", "toy-box": "harbour", "balance": "harbour",
-  "bath-time": "harbour",   // being reworked (duck and boat battles); its entry stays commented out until then
+  "bath-time": "harbour",   // Ducks Ahoy!
 };
 
 window.ARCADE_ORDER = [
@@ -92,6 +93,7 @@ window.ARCADE_ORDER = [
   "spider-solitaire",
   "chess-pals",
   "dress-up",
+  "bath-time",
   "flying-pig-racers",
   "lets-go-fishing",
   "moss-and-pip",
@@ -507,8 +509,10 @@ window.ARCADE_GAMES = [
     } },
 
   // ---------- graduated from Coming soon (Jaime, 2026-12-21): one line each; tile pictures from tools/cards ----------
-  // tabled by Jaime (2026-12-21); tile picture kept in img/bath-time.jpg. Uncomment to bring it back.
-  // { id: "bath-time", name: "Bath Time", url: "/bath-time/", img: "img/bath-time.jpg", blurb: "Find the rubber ducks and toy boats hiding under the bubbles.", color: "#a8dcf0", tags: ["puzzle"], soon: "open" },
+  // Ducks Ahoy! (was Bath Time, reworked and back on the shelf 2026-12-23; the address stays /bath-time/). Cover buddy: Pip.
+  { id: "bath-time", name: "Ducks Ahoy!", url: "/bath-time/", img: "img/bath-time.jpg", blurb: "Hide your toy boats and rubber duckies, then take turns finding a friend's.", color: "#a8dcf0", tags: ["puzzle", "cozy"],
+    read: (s) => { const d = s.json("ducksahoy.v1"), r = d && d.rec && typeof d.rec === "object" ? s.vals(d.rec) : [], w = r.reduce((a, v) => a + (v && +v.w || 0), 0);
+      return { stats: [w && `${w} win${w === 1 ? "" : "s"}`], cont: !!(d && d.game && d.game.phase && d.game.phase !== "over") }; } },
   { id: "cake-stacks", name: "Cake Stacks", url: "/cake-stacks/", img: "img/cake-stacks.jpg", blurb: "Stack the cakes so every customer sees just the right number.", color: "#ffcfb8", tags: ["puzzle"],
     read: (s) => { const d = s.json("cakestacks:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0; return { stats: [n && `${n} order${n === 1 ? "" : "s"} served`] }; } },
   { id: "masyu", name: "Breezy Blimp", url: "/masyu/", img: "img/masyu.jpg", blurb: "Fly one loop through every cloud.", color: "#b9daf3", tags: ["puzzle"],
