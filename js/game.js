@@ -30,7 +30,16 @@
   const KEY = "sweet-sleuth.v1";
   let save;
   try { save = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { save = {}; }
-  save = Object.assign({ lvl: "small", repeats: false, games: {}, wins: {}, seenHow: false }, save);
+  save = Object.assign({ lvl: "small", repeats: false, games: {}, wins: {}, seenHow: false }, save && typeof save === "object" ? save : {});
+  // a damaged save never stops the game
+  if (!LEVELS[save.lvl]) save.lvl = "small";
+  for (const k of ["games", "wins"]) if (!save[k] || typeof save[k] !== "object") save[k] = {};
+  // a saved box we can carry on with: everything the board needs is there and the right size
+  const okGame = (g, lvl) => g && typeof g === "object" && !g.done && g.lvl === lvl && LEVELS[lvl].slots === g.slots &&
+    Array.isArray(g.flavours) && g.flavours.every((k) => T.KINDS.includes(k)) &&
+    Array.isArray(g.secret) && g.secret.length === g.slots && g.secret.every((k) => g.flavours.includes(k)) &&
+    Array.isArray(g.cur) && g.cur.length === g.slots && Array.isArray(g.guesses) && g.guesses.every((G) => G && Array.isArray(G.g)) &&
+    Number.isInteger(g.rows) && g.guesses.length < g.rows;
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* private mode */ } };
 
   let st = null;   // the current game
@@ -261,7 +270,9 @@
     say(`You got it in ${st.guesses.length}! That's exactly my box. Hooray!`);
     S.sfx.win();
     if (!reduced.matches) rain();
-    setTimeout(() => showCard(true), reduced.matches ? 200 : 700);
+    // the card waits a moment for the rain; a new box or another tab in that moment means no card (it was for the old box)
+    const was = st;
+    setTimeout(() => { if (st === was) showCard(true); }, reduced.matches ? 200 : 700);
   }
   let rainRun = 0;
   function rain() {
@@ -390,7 +401,7 @@
     if (b.dataset.lvl === st.lvl) return;
     S.sfx.tap(); save.lvl = b.dataset.lvl; persist(); hideCard(); stopRain();
     const g = save.games[save.lvl];
-    if (g && !g.done && g.secret) { st = g; S.stopWin(); render(); say(`Hi again! It's ${custName()}. Still guessing my ${LEVELS[st.lvl].name}?`); }
+    if (okGame(g, save.lvl)) { st = g; S.stopWin(); render(); say(`Hi again! It's ${custName()}. Still guessing my ${LEVELS[st.lvl].name}?`); }
     else newGame();
   }));
   $("repeats").addEventListener("click", () => {
@@ -443,7 +454,7 @@
 
   // start: continue a half-finished box, or a new one
   const g = save.games[save.lvl];
-  if (g && !g.done && g.secret && g.flavours && g.flavours.every((k) => T.KINDS.includes(k))) {
+  if (okGame(g, save.lvl)) {
     st = g; render();
     say(g.guesses.length || g.cur.some(Boolean) ? `Welcome back! It's ${custName()}, still waiting for my box.` : hello());
   } else newGame();
