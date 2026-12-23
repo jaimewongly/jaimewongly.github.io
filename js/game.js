@@ -11,6 +11,20 @@
   let save;
   try { save = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { save = {}; }
   save = Object.assign({ done: {}, best: {}, slots: {}, hl: true, sound: true, seenHow: false, size: 8, tier: 0, daily: {} }, save);
+  // a damaged save never stops the game: anything malformed is dropped
+  const isObj = (o) => !!o && typeof o === "object" && !Array.isArray(o);
+  if (!isObj(save)) save = { done: {}, best: {}, slots: {}, hl: true, sound: true, seenHow: false, size: 8, tier: 0, daily: {} };
+  for (const k of ["done", "best", "slots", "daily"]) if (!isObj(save[k])) save[k] = {};
+  if (save.ends !== undefined && !isObj(save.ends)) delete save.ends;
+  if (save.ends) for (const k of Object.keys(save.ends)) { const e = save.ends[k]; if (!Array.isArray(e) || e.length !== 2 || !e.every(Number.isFinite)) delete save.ends[k]; }
+  if (![6, 8, 10].includes(save.size)) save.size = 8;
+  if (![0, 1, 2].includes(save.tier)) save.tier = 0;
+  const okPacked = (p) => isObj(p) && Number.isInteger(p.n) && typeof p.r === "string" && typeof p.s === "string" && p.r.length === p.n * p.n && p.s.length === p.n * p.n;
+  for (const k of Object.keys(save.slots)) {
+    const sl = save.slots[k];
+    if (!isObj(sl) || typeof sl.st !== "string" || (k === "E" && !okPacked(sl.packed))) delete save.slots[k];
+  }
+  if (save.dailyPuzzle && !(isObj(save.dailyPuzzle) && okPacked(save.dailyPuzzle.p))) delete save.dailyPuzzle;
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* private mode */ } };
   AU.setOn(save.sound);
 
@@ -59,14 +73,15 @@
     // o: { slot, kind, label, packed, idx }
     const P = N.unpack36(o.packed), G = N.prep(P), saved = save.slots[o.slot];
     cur = { ...o, P, G, st: new Int8Array(G.N), hist: [], ms: 0, hints: 0, won: false, focus: null, prev: null, looks: null };
-    if (saved && saved.r === o.packed.r && !saved.won) {
+    const resume = saved && saved.r === o.packed.r && !saved.won && saved.st.length === G.N;
+    if (resume) {
       cur.st = Int8Array.from([...saved.st].map(Number)); cur.ms = saved.ms || 0; cur.hints = saved.hints || 0;
     }
     cur.colors = colorRegions(G, P.n);
     cur.prev = analyse();
     show("play");
     $("label").textContent = o.label;
-    say(saved && saved.r === o.packed.r && !saved.won ? "Welcome back! Your socks are where you left them." : (o.kind === "level" && o.idx < 2 ? "Tip: a pair can stretch across two drawers. Each drawer just needs two socks." : opener()), "idle");
+    say(resume ? "Welcome back! Your socks are where you left them." : (o.kind === "level" && o.idx < 2 ? "Tip: a pair can stretch across two drawers. Each drawer just needs two socks." : opener()), "idle");
     render(); sizeBoard(); resumeClock();
     persist();
   }
@@ -358,7 +373,7 @@
   }
   $("undo").onclick = undo;
   $("restart").onclick = () => {
-    if (!cur) return;
+    if (!cur || cur.won) return;
     ask("Start over?", "This clears every sock and dot (the clock keeps going).", "Start over", () => {
       cur.hist.push(snapshot()); cur.st = new Int8Array(cur.G.N); cur.focus = null; cur.prev = analyse();
       say(opener(), "idle"); render(); persist();
@@ -417,6 +432,8 @@
     const openCard = () => {
       endWinShow();
       if (!cur || !cur.won) return;
+      // How to play opened during the show: the card waits until it is closed
+      if (!$("howOv").hidden) { winTimers.push(setTimeout(openCard, 300)); return; }
       $("winTitle").textContent = cur.kind === "daily" ? "Daily sock sorted!" : "All paired up!";
       const bits = [fmt(t)];
       if (prevBest && t >= prevBest) bits.push("best " + fmt(prevBest)); else if (prevBest) bits.push("new best!");
