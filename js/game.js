@@ -478,9 +478,10 @@
     const inside = G.inside || "";
     const cells = []; for (let k = 0; k < n * n; k++) if (inside[k] === "1") cells.push(k);
     if (instant || reduced()) cells.forEach(k => el.cell[k].classList.add("in"));
-    else { // the inside fills in like a ripple from the top-left
+    else { // the inside fills in like a ripple from the top-left (not onto a new board opened meanwhile)
+      const fillGen = gen;
       cells.sort((a, b) => (Math.floor(a / n) + a % n) - (Math.floor(b / n) + b % n))
-        .forEach(k => setTimeout(() => el.cell[k] && el.cell[k].classList.add("in"), 40 * (Math.floor(k / n) + k % n)));
+        .forEach(k => setTimeout(() => { if (gen === fillGen && el.cell[k]) el.cell[k].classList.add("in"); }, 40 * (Math.floor(k / n) + k % n)));
     }
     const myGen = gen, loop = loopVerts(), edgesInOrder = loop.map((v, i) => edgeBetween(v, loop[(i + 1) % loop.length]));
     // the track drops in at 70 ms a piece, but never takes longer than 1.6 s in all, so big boards don't wait (Jaime)
@@ -622,7 +623,8 @@
     };
   }
   // the big stop's steam: lots of puffs, so they're painted on one canvas over the whole screen (kept smooth on a
-  // phone). Each puff bursts out of the chimney, then floats on up, drifting sideways, until it's off the top.
+  // phone). Each puff shoots up out of the chimney, small, then floats on up off the top of the screen, spreading
+  // sideways more and more as it climbs and growing to about three times its size by the top (Jaime).
   // It sits inside the card, behind its words, so it moves with it and goes when it does.
   function Cloud(rib) {
     const cv = document.createElement("canvas"), ctx = cv.getContext("2d"), parts = [], dpr = Math.min(2, devicePixelRatio || 1);
@@ -639,10 +641,10 @@
       for (let i = parts.length - 1; i >= 0; i--) {
         const p = parts[i], u = (now - p.born) / p.life;
         if (u >= 1) { parts.splice(i, 1); continue; }
-        const e = 1 - Math.pow(1 - Math.min(1, u * 3), 2.2);          // the burst out of the chimney
+        const e = 1 - Math.pow(1 - Math.min(1, u * 3), 2.2);          // the push up out of the chimney
         const up = Math.pow(u, 1.15);                                  // then a steady float up and off the top
-        const x = p.x + p.dx * e + p.drift * u, y = p.y + p.dy * e - p.rise * up;
-        const rad = p.r0 + (p.r1 - p.r0) * Math.min(1, u * 2.5);
+        const x = p.x + p.dx * e + p.drift * Math.pow(up, 1.6), y = p.y + p.dy * e - p.rise * up;   // spreads out as it climbs
+        const rad = (p.r0 + (p.r1 - p.r0) * Math.min(1, u * 4)) * (1 + (p.grow - 1) * up);
         if (y + rad < -2) { parts.splice(i, 1); continue; }
         ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       }
@@ -711,11 +713,12 @@
       }
       while (nextPuff < puffAt.length && s >= puffAt[nextPuff]) {
         nextPuff++;
-        const a = (nextPuff % 2 ? rnd(-178, -95) : rnd(-120, -8)) * Math.PI / 180, d = rnd(14, 70) / px;   // alternately back and forward-up
+        // straight up out of the chimney in a narrow cone (Jaime): within about 18 degrees of vertical
+        const a = (-90 + rnd(-18, 18)) * Math.PI / 180, d = rnd(16, 46) / px;
         const b = big.getBoundingClientRect();          // the chimney, on screen
-        steam.puff(b.left + (13.5 + 25 + rnd(-1, 1)) / 50 * b.width, b.top + (-28.5 + 38 + by * px) / 39 * b.height,
-          { r0: rnd(1.2, 1.8) / px, r1: (Math.random() < 0.3 ? rnd(4, 5) : rnd(2.6, 3.8)) / px, dx: Math.cos(a) * d, dy: Math.sin(a) * d,
-            drift: rnd(-0.35, 0.35) * innerWidth, life: rnd(2600, 4200) });
+        steam.puff(b.left + (13.5 + 25 + rnd(-0.8, 0.8)) / 50 * b.width, b.top + (-28.5 + 38 + by * px) / 39 * b.height,
+          { r0: rnd(1.0, 1.4) / px, r1: rnd(2.0, 2.8) / px, dx: Math.cos(a) * d, dy: Math.sin(a) * d,
+            drift: rnd(-0.32, 0.32) * innerWidth, grow: rnd(2.5, 3), life: rnd(2800, 4300) });
       }
       const alive = steam.tick(now) + sparks.tick(now);
       if (k < 1 || alive || nextPuff < puffAt.length) big._raf = requestAnimationFrame(step);
