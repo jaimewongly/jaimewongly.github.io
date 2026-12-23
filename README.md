@@ -1,34 +1,33 @@
-# Patchwork Sums
+# Teatime Sums
 
-A cozy Killer Sudoku game for the browser. Each cage is a patch in a soft
-pastel colour, the cage sums are tiny fabric tags, and finishing a puzzle reveals the whole quilt
-(gingham, florals, little hearts, stripes and plaid). There are five fabrics, from easy to heirloom-hard:
+A cozy Killer Sudoku game for the browser, set at a tea table: a puzzle book, a plant, a cookie and a
+steaming cup. (It was first called Patchwork Sums; the address keeps that name.) The board is plain white
+with teal-ink numbers, and every line is drawn once, on the grid: thin lines inside a cage, dashes where
+two cages meet. Jingles the bear, in her square glasses, lists the sums a cage can make.
+There are five blends, from easy to very hard:
 
-| Fabric | Difficulty |
+| Blend | Difficulty |
 | --- | --- |
-| 🧵 Gingham | Easy |
-| 🌼 Calico | Medium |
-| 🧶 Patchwork | Hard |
-| 🧺 Heirloom | Expert |
-| 🎀 Grand Quilt | Master |
+| Mint | Easy |
+| Chamomile | Medium |
+| Lemon | Hard |
+| Earl Grey | Expert |
+| Matcha | Master |
 
-Every fabric from Calico up has **no givens**: the grid starts empty and there are no
-one-square cages, only cage sums. Grand Quilt is the hardest grade the generator makes.
+Every blend from Chamomile up has **no givens**: the grid starts empty and there are no
+one-square cages, only cage sums. Matcha is the hardest grade the generator makes.
 
-When you finish, the quilt stitches itself together: a stitch runs along every cage, the fabric
-appears and puffs up in a wave, and the spool mascot does a little dance.
-
-While you play, the board is plain pastel so the numbers are easy to read; the full quilt is
-revealed when you finish. The menu's **Board** button switches to faded or bright fabric instead.
+When you finish, the numbers hop in a sweep across the board, a little cuckoo clock drops in and chimes,
+and on the hour its bird springs out with a burst of stars.
 
 **Play it here: https://jaimewongly.github.io/patchwork-sums/**
 
 ## How to play
 
 - Fill the grid so every row, column and 3×3 box has the numbers 1 to 9 once each.
-- The dotted patches are **cages**. The small number in a cage's corner is what its numbers add up to,
+- The dotted shapes are **cages**. The small number in a cage's corner is what its numbers add up to,
   and a number can't repeat inside a cage.
-- Every row, column and box adds up to 45, which is the key trick for the harder fabrics.
+- Every row, column and box adds up to 45, which is the key trick for the harder blends.
 - **Notes** mode pencils in small maybe-numbers. Placing a number tidies that number out of the notes
   around it.
 - The **cage helper** lists every way the selected cage's sum can be made, and crosses out the ones
@@ -58,19 +57,19 @@ python tools/gen_puzzles.py      # make a fresh set (writes js/puzzles.js)
 python tools/check_puzzles.py    # re-check every puzzle
 ```
 
-The names, emoji and words of the theme are all in [`js/theme.js`](js/theme.js), the fabrics are
-drawn in [`js/art.js`](js/art.js), and the colours and stitching are in `css/style.css` (the variables
-at the top, plus the "Patchwork Sums theme" block at the end). The game can be re-themed without
+The names, words, mascot and table scene of the theme are all in [`js/theme.js`](js/theme.js), and the
+colours are in `css/style.css` (the variables at the top). The cuckoo clock win is one self-contained
+piece, [`js/cuckoo.js`](js/cuckoo.js), coloured by `--cuckoo-*` variables. The game can be re-themed without
 touching the game code. Saved progress uses `bento.` storage keys; keep those so nobody loses progress.
 
 ## Endless mode
 
-Each fabric has an **∞ Endless** button that makes a brand-new puzzle every time. `js/gen.js` is a
+Each blend has an **∞ Endless** button that makes a brand-new puzzle every time. `js/gen.js` is a
 line-for-line port of `tools/killer.py` and `tools/gen_puzzles.py`: the same cage repair, the same
 tiered logic solver and grading, and the same independent answer count (it grades all 56 curated
 puzzles the same). Web Workers (`js/worker.js`) make them: Easy to Hard take a few seconds at most;
 Expert and Master can take up to half a minute, so the game keeps one or two made ahead and saved
-for the fabric you pick and any you've played in Endless, and three workers race when you're
+for the blend you pick and any you've played in Endless, and three workers race when you're
 waiting. Endless keeps its own saved game, best time and count. Check the port with
 `tools/check_gen.html`:
 
@@ -91,5 +90,5 @@ then open http://localhost:8173.
 ## Credits
 
 - [Fredoka](https://fonts.google.com/specimen/Fredoka) font (SIL Open Font Licence), from Google Fonts.
-- Sounds are made on the fly with the browser's Web Audio synthesizer; the thread-spool mascot and all the fabric prints are drawn in SVG by hand-written code.
+- Sounds are made on the fly with the browser's Web Audio synthesizer; the scene, the icons and the cuckoo clock are drawn in SVG by hand-written code; Jingles is her own cast drawing from the Dress-Up Closet.
 - Made by Jaime.

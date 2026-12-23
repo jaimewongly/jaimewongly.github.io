@@ -96,7 +96,7 @@
     const btn = $("endlessBtn");
     btn.classList.toggle("waiting", wait);
     const started = goodP(e.cur) && store.get("save-endless-" + level, null);
-    $("endlessTitle").textContent = wait ? "Stitching a new quilt…" : `Play a new ${L ? L.name : ""} quilt`;
+    $("endlessTitle").textContent = wait ? T.making : `Play a new ${L ? L.name : ""} ${T.puzzleWord}`;
     $("endlessSub").textContent = wait ? (level === "expert" || level === "master" ? "The trickiest ones can take a minute or two the first time" : "Just a moment") : "";
     $("carryBtn").hidden = wait || !started;
     $("eSolved").textContent = e.n || 0; $("eBest").textContent = e.best ? fmt(e.best) : "–";
@@ -137,7 +137,7 @@
       const b = document.createElement("button");
       b.className = "level" + (L.key === level ? " on" : "");
       const en = E(L.key).n || 0;
-      b.innerHTML = `<span class="em">${HOUSE_ICONS.svg(L.em)}</span><span class="nm">${L.name}</span><span class="df">${L.diff}</span><span class="pr">${endless ? `${HOUSE_ICONS.svg("endless")} ${en} ${T.progressWord}` : `${n} / ${list.length} ${T.progressWord}`}</span>${noGivens ? `<span class="ng">${T.noGivens}</span>` : ""}`;
+      b.innerHTML = `<span class="em">${T.icon(L.em)}</span><span class="nm">${L.name}</span><span class="df">${L.diff}</span><span class="pr">${endless ? `${HOUSE_ICONS.svg("endless")} ${en} ${T.progressWord}` : `${n} / ${list.length} ${T.progressWord}`}</span>${noGivens ? `<span class="ng">${T.noGivens}</span>` : ""}`;
       b.setAttribute("aria-pressed", L.key === level);
       b.onclick = () => { level = L.key; store.set("level", level); renderMenu(); };
       lv.appendChild(b);
@@ -186,32 +186,38 @@
     return colour;
   }
 
-  function cagePath(cells, inset) {
-    // dotted outline drawn just inside the cage's edge (cell = 100 units)
-    const inCage = new Set(cells);
+  // Every line of the board is drawn once, on the grid line itself (cell = 100 units): a thin line between two
+  // squares of the same cage, a dashed one where two cages meet, and the heavier 3x3 box lines under the dashes.
+  const DASH_GAP = 6;   // a dashed side stops this far short of each corner, so every side shows whole dashes
+  function gridLines(cageOf) {
+    let thin = "", dash = "";
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {
+      const i = r * 9 + c, x = c * 100, y = r * 100;
+      if (c < 8) {   // the line on this square's right
+        if (cageOf[i] !== cageOf[i + 1]) dash += `M${x + 100} ${y + DASH_GAP}V${y + 100 - DASH_GAP}`;
+        else if ((c + 1) % 3) thin += `M${x + 100} ${y}V${y + 100}`;
+      }
+      if (r < 8) {   // the line under this square
+        if (cageOf[i] !== cageOf[i + 9]) dash += `M${x + DASH_GAP} ${y + 100}H${x + 100 - DASH_GAP}`;
+        else if ((r + 1) % 3) thin += `M${x} ${y + 100}H${x + 100}`;
+      }
+    }
+    const box = [300, 600].map((k) => `M${k} 0V900M0 ${k}H900`).join("");
+    return `<path class="ln-thin" d="${thin}"/><path class="ln-box" d="${box}"/><path class="ln-cage" d="${dash}"/>`;
+  }
+  // a cage's own outline, along the same grid lines (shown solid when the cage is selected);
+  // at the board's edge it sits just inside, so the whole line shows
+  function cagePath(cells) {
+    const inCage = new Set(cells), E = 4;
     const has = (r, c) => r >= 0 && r < 9 && c >= 0 && c < 9 && inCage.has(r * 9 + c);
-    const d = inset;
     let p = "";
     for (const i of cells) {
       const r = rowOf(i), c = colOf(i);
       const x0 = c * 100, y0 = r * 100, x1 = x0 + 100, y1 = y0 + 100;
-      // end of a side: inset if the side next to it is a border, flush if it continues,
-      // pushed outward on an inside corner
-      const endX = (side, dir) => {
-        // horizontal edge at row offset `side` (-1 top, +1 bottom), going dir (-1 left, +1 right)
-        if (!has(r, c + dir)) return dir < 0 ? x0 + d : x1 - d;
-        if (has(r + side, c + dir)) return dir < 0 ? x0 - d : x1 + d;
-        return dir < 0 ? x0 : x1;
-      };
-      const endY = (side, dir) => {
-        if (!has(r + dir, c)) return dir < 0 ? y0 + d : y1 - d;
-        if (has(r + dir, c + side)) return dir < 0 ? y0 - d : y1 + d;
-        return dir < 0 ? y0 : y1;
-      };
-      if (!has(r - 1, c)) p += `M${endX(-1, -1)} ${y0 + d}H${endX(-1, 1)}`;
-      if (!has(r + 1, c)) p += `M${endX(1, -1)} ${y1 - d}H${endX(1, 1)}`;
-      if (!has(r, c - 1)) p += `M${x0 + d} ${endY(-1, -1)}V${endY(-1, 1)}`;
-      if (!has(r, c + 1)) p += `M${x1 - d} ${endY(1, -1)}V${endY(1, 1)}`;
+      if (!has(r - 1, c)) p += `M${x0} ${r === 0 ? E : y0}H${x1}`;
+      if (!has(r + 1, c)) p += `M${x0} ${r === 8 ? 900 - E : y1}H${x1}`;
+      if (!has(r, c - 1)) p += `M${c === 0 ? E : x0} ${y0}V${y1}`;
+      if (!has(r, c + 1)) p += `M${c === 8 ? 900 - E : x1} ${y0}V${y1}`;
     }
     return p;
   }
@@ -227,6 +233,7 @@
       const el = document.createElement("div");
       el.className = "cell t" + tint[cur.cageOf[i]];
       el.dataset.i = i;
+      el.style.setProperty("--d", ((rowOf(i) + colOf(i)) * 0.07).toFixed(2) + "s");   // the finish hops across the board
       el.innerHTML = `<span class="v"></span><div class="notes">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(() => "<span></span>").join("")}</div>`;
       el.addEventListener("pointerdown", (e) => { e.preventDefault(); select(i); });
       cellsBox.appendChild(el);
@@ -242,14 +249,8 @@
       cellEls[first].classList.add("has-sum"); // its notes sit below the tag
     });
     const svg = $("cageSvg");
-    svg.innerHTML = cur.cages.map((cg, k) => {
-      const first = Math.min(...cg.cells);
-      const delay = (colOf(first) + rowOf(first)) * 0.07; // finish animation sweeps across
-      return `<path id="cp${k}" style="--d:${delay.toFixed(2)}s" d="${cagePath(cg.cells, 8)}"/>`;
-    }).join("");
-    const board = $("board");
-    board.classList.remove("stitched", "skipped");
-    if (window.ART) window.ART.paint(board, cur.cages, cur.cageOf);
+    svg.innerHTML = gridLines(cur.cageOf) + cur.cages.map((cg, k) => `<path class="ln-act" id="cp${k}" d="${cagePath(cg.cells)}"/>`).join("");
+    $("board").classList.remove("stitched", "skipped");
   }
 
   // ---------- starting / saving ----------
@@ -272,7 +273,7 @@
     Sound.stopWin();
     sel = saved && saved.s != null ? saved.s : 40;
     const L = LEVELS.find((x) => x.key === lv);
-    $("playTitle").innerHTML = endless ? `${HOUSE_ICONS.svg(L.em)} ${L.name} ${HOUSE_ICONS.svg("endless")} ${(E(lv).n || 0) + 1}` : `${HOUSE_ICONS.svg(L.em)} ${L.name} #${idx + 1}`;
+    $("playTitle").innerHTML = endless ? `${T.icon(L.em)} ${L.name} ${HOUSE_ICONS.svg("endless")} ${(E(lv).n || 0) + 1}` : `${T.icon(L.em)} ${L.name} #${idx + 1}`;
     // the win card shows the theme mascot (set in applyTheme)
     $("menu").classList.add("hidden");
     $("play").classList.remove("hidden");
@@ -383,7 +384,7 @@
   }
 
   function restart() {
-    if (won) return;   // a solved quilt stays solved (undo and erase skip it too)
+    if (won) return;   // a solved puzzle stays solved (undo and erase skip it too)
     if (!confirm("Start this puzzle over? Your numbers and notes will be cleared.")) return;
     pushUndo();
     vals.fill(0); notes.fill(0);
@@ -451,9 +452,8 @@
     store.del("save-" + sk());
     sel = null;
     render();
-    // the finish: the patches puff and the tags flip (no effect on the stitches), then stars and confetti burst out of the patches
-    // together and rain down past the bottom of the screen; the card opens as the burst peaks
-    // (a tap or key skips straight to the card)
+    // the finish: the numbers hop in a sweep across the board, then the cuckoo clock chimes, and stars and confetti
+    // burst out of the board and rain down past the bottom of the screen (a tap or key skips straight to the card)
     const board = $("board");
     board.classList.add("stitched");
     Sound.play("stitch");
@@ -483,7 +483,7 @@
     winLater(clock.end, openCard);
     winSkip = () => {
       chime();
-      board.classList.add("skipped");   // the stitching jumps to its finished look
+      board.classList.add("skipped");   // the finish jumps to its end
       document.querySelectorAll(".burst").forEach((l) => l.remove());
       openCard();
     };
@@ -509,7 +509,7 @@
     removeEventListener("pointerdown", skipWin, true); removeEventListener("keydown", skipWin, true);
   }
 
-  // the win burst: stars and confetti pop out of the patches together, then rain down past the bottom
+  // the win burst: stars and confetti pop out of the board together, then rain down past the bottom
   const STAR4 = "M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z";
   const STAR5 = (() => {
     let d = "";
@@ -553,7 +553,7 @@
     const layer = document.createElement("div");
     layer.className = "burst";
     layer.setAttribute("aria-hidden", "true");
-    // the bits come out of the nine 3x3 blocks of the quilt
+    // the bits come out of the nine 3x3 boxes of the board
     const origins = [];
     for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) origins.push([box.left + box.width * (c + 0.5) / 3, box.top + box.height * (r + 0.5) / 3]);
     const stars = phone ? 40 : 64, n = stars + (phone ? 32 : 52);
@@ -693,12 +693,14 @@
 
   function applyTheme() {
     $("gameName").textContent = T.title;
-    document.querySelector(".mascot").innerHTML = T.mascot;   // the little spool on the title plate's corner
+    document.querySelector(".mascot").innerHTML = T.ornament;   // the little teacup on the title plate's corner
     document.querySelector("#winOverlay h2").textContent = T.winHeading;
-    $("winEmoji").innerHTML = T.mascot;
+    $("winEmoji").innerHTML = T.mascot("w");
+    $("buddy").innerHTML = T.mascot("h");                        // the helper: Jingles, beside her speech bubble
+    document.querySelectorAll(".scene").forEach((el) => { el.innerHTML = T.scene; });
     $("howClose").textContent = T.howClose;
     const icon = document.querySelector("link[rel=icon]");
-    if (icon) icon.href = `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>${T.favicon}</text></svg>`;
+    if (icon) icon.href = "data:image/svg+xml," + encodeURIComponent(T.favicon);
   }
 
   function init() {
@@ -727,20 +729,7 @@
     $("howOverlay").addEventListener("click", (e) => { if (e.target.id === "howOverlay") $("howOverlay").classList.add("hidden"); });
     $("soundBtn").onclick = toggleSound;
     $("soundBtnMenu").onclick = toggleSound;
-    // board look: plain pastel (default), faded fabric or bright fabric; the quilt shows in full when you finish
-    const LOOKS = ["plain", "faded", "bright"], LOOK_NAMES = { plain: "plain", faded: "faded fabric", bright: "bright fabric" };
-    const showLook = () => {
-      let look = store.get("board", "plain");
-      if (!LOOKS.includes(look)) look = "plain";
-      LOOKS.forEach((l) => document.body.classList.toggle("board-" + l, l === look));
-      $("boardBtn").textContent = "Board: " + LOOK_NAMES[look];
-    };
-    $("boardBtn").onclick = () => {
-      const look = store.get("board", "plain");
-      store.set("board", LOOKS[(LOOKS.indexOf(look) + 1) % LOOKS.length]);
-      showLook();
-    };
-    showLook();
+
     // row & column highlight (on by default)
     const showRowCol = () => {
       const on = store.get("rowcol", true);
