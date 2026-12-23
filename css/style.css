@@ -198,7 +198,13 @@ svg.ck [stroke="#7a4e32"] { vector-effect: non-scaling-stroke; stroke-width: 2px
 .crumbs b.luv svg { width: 100%; height: 100%; display: block; }
 .friend.wiggle.big img { animation: wiggleBig .8s ease-in-out 3; transform-origin: 50% 90%; }
 @keyframes wiggleBig { 0%,100% { transform: rotate(0) translateY(0) scale(1); } 20% { transform: rotate(-10deg) translateY(-7px) scale(1.04); } 45% { transform: rotate(9deg) translateY(-10px) scale(1.06); } 70% { transform: rotate(-6deg) translateY(-4px) scale(1.03); } }
-body.free .counter { margin-bottom: 6px; }
+body.free .counter { margin-bottom: 6px; height: 128px; }
+/* Make your own: the friend stands whole on the counter, feet on a soft shadow, nothing cut off */
+.counter.whole .friend { clip-path: none; bottom: -20px; }
+.counter.whole .bubble { right: auto; width: max-content; max-width: calc(100% - var(--bx, 116px) - 2px); }
+.counter.whole .bubble::before { top: calc(50% - 8px); }
+.counter.whole .friend::before { content: ""; position: absolute; left: 12%; right: 12%; bottom: -3px; height: 9px; border-radius: 50%; background: rgba(122,78,50,.14); }
+.counter.whole .friend img { transform-origin: 50% 100%; }
 .crumbs i { position: absolute; border-radius: 42%; border: 1.5px solid var(--outline); box-sizing: border-box; }
 .face-crumbs { position: absolute; left: 0; top: 0; pointer-events: none; }
 .face-crumbs svg { display: block; animation: crumbsIn .3s ease-out both; }
@@ -302,6 +308,7 @@ body.free .friend { cursor: pointer; }
   .order { width: 400px; flex: none; }
   .packing { flex: 0 1 470px; }
   .counter { height: 100px; }
+  body.free .counter { height: 150px; }
   .bubble { font-size: 17px; }
   .clue { min-height: 40px; }
   .clue .tx { font-size: 15.5px; }

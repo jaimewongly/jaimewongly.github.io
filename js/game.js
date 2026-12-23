@@ -43,11 +43,17 @@
   // puzzle modes: puz (from the engine), pos[cookie] = spot or -1 (on the shelf)
   // free boxes: fp (the order), box[spot] = "finish-shape" or null
   let G = null, puz = null, pos = [], fp = null, box = [], hist = [], hints = 0, done = false, friend = 0, celebrating = false;
+  // Make your own invites the whole cast, drawn whole (ears to feet) by the closet: the list comes from the closet's own
+  // cast (js/visitors.js), so no friend can go missing. Until it's here, or if it can't be had, the friends with
+  // pictures stand in. A friend's place in Orders and Daily (FR) and in Make your own (FL) aren't the same.
+  const cidOf = (F) => String(F.name).toLowerCase();
+  let FL = FR.map((F) => Object.assign({}, F, { cid: cidOf(F) })), castIn = false, castAsked = false;
+  const cur = () => (S.mode === "free" ? FL : FR)[friend] || FR[0];
   let statuses = [], sel = null;
 
   function friendFor(seedKey) {
     if (S.mode === "orders") return (S.order[S.diff] - 1 + DIFFS.indexOf(S.diff) * 4) % FR.length;
-    if (S.mode === "free") return (S.freeServed + 7) % FR.length;
+    if (S.mode === "free") return (((S.freeServed + 7) % FL.length) + FL.length) % FL.length;
     return E.hash(seedKey) % FR.length;
   }
 
@@ -69,7 +75,8 @@
     hideRibbon(); celebrating = false; sel = null;
     const k = gameKey(), saved = S.games[k];
     if (S.mode === "free") {
-      if (!fresh && saved && saved.fp && !saved.done) { fp = saved.fp; box = saved.box.slice(); hist = saved.hist || []; hints = 0; done = false; friend = saved.friend; }
+      askCast();
+      if (!fresh && saved && saved.fp && !saved.done) { fp = saved.fp; box = saved.box.slice(); hist = saved.hist || []; hints = 0; done = false; friend = freeAt(saved); }
       else { const [r, c] = E.FREE_BOXES[S.size] || E.FREE_BOXES.small; fp = { r, c }; box = new Array(r * c).fill(null); hist = []; done = false; friend = friendFor(); }
       puz = null; G = E.geo(fp.r, fp.c);
     } else {
@@ -101,9 +108,15 @@
     }
   }
 
+  // a saved Make your own box remembers its friend by name (older saves: by their place in FR)
+  function freeAt(g) {
+    const cid = g.who || (FR[g.friend] && cidOf(FR[g.friend]));
+    const i = FL.findIndex((F) => F.cid === cid);
+    return i >= 0 ? i : 0;
+  }
   function persist() {
     const k = gameKey();
-    if (S.mode === "free") S.games[k] = { fp, box, hist: hist.slice(-100), friend, done };
+    if (S.mode === "free") S.games[k] = { fp, box, hist: hist.slice(-100), friend, who: cur().cid, done };
     else S.games[k] = { puz, pos, hist: hist.slice(-100), hints, friend, done };
     for (const key of Object.keys(S.games)) if (key.startsWith("daily-") && !key.startsWith(`daily-${today()}`)) delete S.games[key];
     save();
@@ -122,14 +135,32 @@
   }
   // the friend's picture, sized and placed by their face (in their closet outfit, if they have one)
   function placeFriend() {
-    const F = VISITORS.fit(FR[friend]), img = $("friend-img"), box = $("friend");
+    const img = $("friend-img"), box = $("friend");
+    $("counter").classList.remove("whole");
+    $("bubble").style.top = "";
+    if (S.mode === "free" && !castIn) { img.style.visibility = "hidden"; faceAt = null; return; }   // the cast is on its way
+    img.style.visibility = "";
+    const Wh = S.mode === "free" && VISITORS.whole(cur().cid);
+    if (Wh) {
+      // Make your own: no order card to stand behind, so the friend stands whole on the counter, sized to its height
+      // everyone at one scale, so they keep their sizes next to each other (the closet's tallest, ears and all, just fit)
+      const H = $("counter").clientHeight - 8, h = Math.min(H, (Wh.uh * H) / 245), w = h * Wh.ar;
+      img.src = Wh.src; img.width = Math.round(w); img.height = Math.round(h);
+      $("counter").classList.add("whole");
+      box.style.width = Math.round(w) + "px"; box.style.height = Math.round(h) + "px";
+      $("counter").style.setProperty("--bx", Math.round(Math.max(w, 70) + 18) + "px");
+      faceAt = { w, h, mx: Wh.mx * w, my: Wh.my * h, u: (w / Wh.u) * 3.9 };
+      levelBubble();
+      return;
+    }
+    const F = VISITORS.fit(cur());
     // tall friends (long ears, hats) peek a little smaller, so they never poke into the row above
     const wide = matchMedia("(min-width: 900px)").matches, sc = Math.min(wide ? 1.4 : 1.25, (wide ? 96 : 86) / (F.hb * F.h));
     const w = F.w * sc, h = F.h * sc, chin = F.hb * h;
     img.src = F.src || `img/friends/${F.id}.png`; img.width = Math.round(w); img.height = Math.round(h);
     box.style.width = Math.round(w) + "px"; box.style.height = Math.round(chin + 4) + "px";
     $("counter").style.setProperty("--bx", Math.round(Math.max(w, 70) + 18) + "px");
-    faceAt = { w, h, F };
+    faceAt = { w, h, mx: F.hx * w, my: F.hb * h - 0.085 * h, u: w / 46 };
   }
   // Make your own: every friend has one favourite. It's only a wish: any box makes them happy.
   const WISHES = [
@@ -142,14 +173,23 @@
     { by: "f", v: "chocStripe", text: "stripy cookies", yay: "Stripes! My favourite!", loved: "loved the stripes" },
     { by: "s", v: "scallop", text: "scallop cookies", yay: "Scallops! My favourite!", loved: "loved the scallops" },
   ];
-  const wishOf = (i) => (FR[i] && FR[i].wish) || WISHES[((FR[i] && FR[i].was) ?? i) % WISHES.length];
+  // a friend from Orders keeps the same favourite; a friend only Make your own has gets one by their name
+  const wishOfF = (F) => F.wish || WISHES[(F.was ?? E.hash(F.cid || cidOf(F))) % WISHES.length];
+  const wishOf = () => wishOfF(cur());
   const greeting = () => {
-    const F = FR[friend], n = G.n;
-    if (S.mode === "free") return `<b>${F.name}</b> loves ${wishOf(friend).text}! Pack any box you like.`;
+    const F = cur(), n = G.n;
+    if (S.mode === "free") return `<b>${F.name}</b> loves ${wishOf().text}! Pack any box you like.`;
     const lines = ["Here's my order card.", "I wrote it all down for you.", "Could you pack them just so?"];
     return `<b>${F.name}</b> wants a box of ${n}! ${lines[(friend + n) % lines.length]}`;
   };
-  function say(html) { const b = $("bubble"); b.innerHTML = html; b.classList.remove("pop"); void b.offsetWidth; if (!reduced()) b.classList.add("pop"); }
+  function say(html) { const b = $("bubble"); b.innerHTML = html; b.classList.remove("pop"); void b.offsetWidth; if (!reduced()) b.classList.add("pop"); levelBubble(); }
+  // Make your own: the bubble sits level with the middle of the friend standing beside it
+  function levelBubble() {
+    const b = $("bubble"), c = $("counter"), f = $("friend");
+    if (!c.classList.contains("whole")) { b.style.top = ""; return; }
+    const mid = c.clientHeight - parseFloat(getComputedStyle(f).bottom) - f.offsetHeight / 2;
+    b.style.top = Math.max(0, Math.round(mid - b.offsetHeight / 2)) + "px";
+  }
 
   // ---------- mode picker and options ----------
   const MODES = [
@@ -485,7 +525,7 @@
   $("hint-btn").addEventListener("click", () => {
     if (done || celebrating) return;
     SND.hint();
-    const F = FR[friend];
+    const F = cur();
     if (fp) return;   // Make your own has nothing to hint at
     hints++;
     // first, a cookie in the wrong spot; otherwise set one out
@@ -504,11 +544,11 @@
   });
   // ---------- Make your own: call a friend over to eat the box ----------
   let faceAt = null;
-  function renderGive() { $("give-name").textContent = FR[friend].name; }
+  function renderGive() { $("give-name").textContent = cur().name; }
   // the arrows bring a different friend to the counter, each with their own wish
   const turnGive = (d) => {
     if (done || celebrating || !fp) return;
-    friend = (friend + d + FR.length) % FR.length; persist();
+    friend = (friend + d + FL.length) % FL.length; persist();
     showFriend(true); renderGive(); SND.call();
   };
   // the friend picker: every friend's face, name and favourite; tap one to call them over
@@ -516,8 +556,8 @@
   const faceHtml = (F, size) => VISITORS.face(F, size);
   function openPals() {
     if (done || celebrating || !fp) return;
-    $("pal-list").innerHTML = FR.map((F, i) => `<li><button class="pal${i === friend ? " here" : ""}" data-i="${i}" aria-pressed="${i === friend}">
-      <span class="pal-face">${faceHtml(F, 52)}</span><b>${F.name}</b><small>loves ${wishOf(i).text}</small></button></li>`).join("");
+    $("pal-list").innerHTML = FL.map((F, i) => `<li><button class="pal${i === friend ? " here" : ""}" data-i="${i}" aria-pressed="${i === friend}">
+      <span class="pal-face">${faceHtml(F, 52)}</span><b>${F.name}</b><small>loves ${wishOfF(F).text}</small></button></li>`).join("");
     $("pals").showModal();
     const here = $("pal-list").querySelector(".here"); if (here) here.focus({ preventScroll: true });
   }
@@ -538,7 +578,7 @@
   async function giveBox() {
     done = true; celebrating = true; sel = null; renderSel();
     S.freeServed++; persist(); renderAll(); setHint("");
-    const F = FR[friend], W = wishOf(friend);
+    const F = cur(), W = wishOf();
     const met = box.some((d) => d && designOf(d)[W.by] === W.v);
     const hello = ["Wow, delicious!", "Thank you, I love them!", "For me? They look so yummy!", "Ooh, they look so good!", "Mmm, they smell amazing!"];
     say(`<b>${F.name}</b>: ${met ? W.yay + " Thank you!" : hello[(S.freeServed + friend) % hello.length]}`);
@@ -633,7 +673,7 @@
   // crumbs left on the friend's face, around the mouth
   function faceCrumbs() {
     if (!faceAt) return;
-    const { w, h, F } = faceAt, mx = F.hx * w, my = F.hb * h - 0.085 * h, u = w / 46;
+    const { w, h, mx, my, u } = faceAt;
     const dots = [[-7, 1, 2.1, "#f3c98f"], [6.5, 2, 1.8, "#f3c98f"], [-2, 5.5, 1.5, "#7a4a2e"], [9, -3, 1.4, "#ffadc9"], [-10, -4, 1.3, "#f3c98f"]];
     const g = dots.map(([dx, dy, rr, col]) => `<circle cx="${(mx + dx * u).toFixed(1)}" cy="${(my + dy * u).toFixed(1)}" r="${(rr * u).toFixed(1)}" fill="${col}" stroke="#7a4e32" stroke-width="${(0.9 * u).toFixed(2)}"/>`).join("");
     const el = document.createElement("div"); el.className = "face-crumbs";
@@ -646,7 +686,7 @@
     if (fp || done) return;
     if (!pos.every((p) => p >= 0)) return;
     if (!puz.clues.every((cl) => E.holds(G, cl, pos))) {
-      const F = FR[friend];
+      const F = cur();
       if (S.opts.mistakes) setHint(`The box is full, but ${F.name}'s card isn't all ticked yet. Swap some cookies around.`, true);
       else setHint(`The box is full, but something on ${F.name}'s card isn't true yet.`, true);
       return;
@@ -658,7 +698,7 @@
     if (S.mode === "daily") S.dailyDone[`${today()}-${S.diff}`] = true;
     else S.served[S.diff]++;
     persist(); renderAll();
-    const F = FR[friend];
+    const F = cur();
     SND.win();
     $("box").classList.add("closed");
     const thank = () => {
@@ -731,13 +771,13 @@
   }
   function showRibbon(F, met) {
     celebrating = false;
-    const L = VISITORS.look(F.id, F.name);
-    $("r-art").innerHTML = `<img src="${L ? L.src : `img/friends/${F.id}.png`}" alt="">`;
+    const Wh = fp && F.cid && VISITORS.whole(F.cid), L = !Wh && VISITORS.look(F.id, F.name);
+    $("r-art").innerHTML = `<img src="${Wh ? Wh.src : L ? L.src : `img/friends/${F.id}.png`}" alt="">`;
     $("r-title").textContent = fp ? "All gone!" : S.mode === "daily" ? "Today's box is packed!" : "Order packed!";
     $("admire-btn").hidden = !!fp;
     if (fp) $("next-btn").textContent = $("back-btn").textContent = "Make another";
     const n = fp ? S.freeServed : S.mode === "daily" ? 0 : S.served[S.diff];
-    $("r-sub").textContent = fp ? `${F.name} ate every cookie${met ? " and " + wishOf(friend).loved : ""}. ${n} ${n === 1 ? "box" : "boxes"} shared.`
+    $("r-sub").textContent = fp ? `${F.name} ate every cookie${met ? " and " + wishOf().loved : ""}. ${n} ${n === 1 ? "box" : "boxes"} shared.`
       : S.mode === "daily" ? `${F.name} loves it. A new daily box comes tomorrow.`
       : `${F.name} loves it. ${n} ${DIFF_NAME[S.diff].toLowerCase()} ${n === 1 ? "order" : "orders"} packed${hints ? `, with ${hints} ${hints === 1 ? "hint" : "hints"}` : ""}.`;
     const r = $("box").getBoundingClientRect();
@@ -780,7 +820,19 @@
   if (S.mode === "daily" && S.games[gameKey()] === undefined && S.dailyDone[`${today()}-${S.diff}`]) S.mode = "orders";
   loadGame(false);
   // closet outfits arrive a moment after the page: dress whoever is at the counter (crumbs and all stay put)
-  VISITORS.ready.then(() => { if (VISITORS.look(FR[friend].id, FR[friend].name)) placeFriend(); });
+  VISITORS.ready.then(() => { if (S.mode !== "free" && VISITORS.look(cur().id, cur().name)) placeFriend(); });
+  // Make your own: the whole cast arrives (or doesn't), and the friend at the counter is the same one, drawn whole
+  function askCast() {
+    if (castAsked) return; castAsked = true;
+    VISITORS.cast().then((L) => {
+      const was = cur().cid;
+      if (L) {
+        FL = L.map((c) => { const F = FR.find((f) => cidOf(f) === c.cid); return Object.assign({}, F || {}, { cid: c.cid, name: c.name }); });
+      }
+      castIn = true;   // no drawings: the friends with pictures, peeking as before
+      if (S.mode === "free") { const i = FL.findIndex((F) => F.cid === was); friend = i >= 0 ? i : 0; persist(); showFriend(false); renderGive(); }
+    });
+  }
   VISITORS.regulars($("regulars"), FR);   // the favourites pinned on the closet's Photo wall, on a string
   const startHelp = () => { if (!S.seenHelp) { fillHelp(); $("help").showModal(); } };
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitBox(); startHelp(); }); else startHelp();

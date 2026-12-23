@@ -16,6 +16,8 @@
                               that frame's width over height
    VISITORS.fit(F)            F itself, or a copy with src and its w, h, hx, hb redone for the bigger frame
    VISITORS.face(F, size)     an <img> for a size x size round frame, showing the friend's head as the closet does
+   VISITORS.cast()            resolves with the closet's whole cast, [{ cid, name }] (null if it can't be had)
+   VISITORS.whole(cid)        null, or the whole friend standing (ears to feet), once cast() has resolved
    VISITORS.regulars(el, FR)  fills el (data-size, data-label) with the regulars' string, or leaves it hidden;
                               FR: the shop's friends ({ id, name }), for pictures if the drawings can't be had */
 window.VISITORS = (() => {
@@ -47,8 +49,9 @@ window.VISITORS = (() => {
   let favs = read("cozy.favourites");
   favs = Array.isArray(favs) ? [...new Set(favs.filter((x) => typeof x === "string"))].slice(0, 5) : [];
 
-  let V = null;
-  const ready = !Object.keys(saved).length && !favs.length ? Promise.resolve() : new Promise((done) => {
+  let V = null, loading = null;
+  // the closet's drawings, fetched once, the first time anything needs them
+  const load = () => loading || (loading = new Promise((done) => {
     const q = new URLSearchParams(location.search);
     const s = document.createElement("script"); s.async = true;
     s.src = (location.protocol === "file:" && q.get("visit")) || "../dress-up/js/visit.js";   // a local stub, for tests only
@@ -60,6 +63,12 @@ window.VISITORS = (() => {
       C.ready.then(() => { V = C; }, () => {}).then(() => { clearTimeout(t); done(); });
     };
     document.head.appendChild(s);
+  }));
+  const ready = !Object.keys(saved).length && !favs.length ? Promise.resolve() : load();
+  // the whole cast, straight from the closet's own list (so no friend can go missing): [{ cid, name }], or null if
+  // the drawings can't be had
+  const cast = () => load().then(() => {
+    try { const L = V && V.friends(); return Array.isArray(L) && L.length ? L.map((f) => ({ cid: f.id, name: f.name })) : null; } catch (e) { return null; }
   });
 
   const cache = {};
@@ -119,8 +128,45 @@ window.VISITORS = (() => {
       `left:${((x - box[0]) * k).toFixed(1)}px;top:${((y - box[1]) * k).toFixed(1)}px">`;
   }
   function face(F, size) {
-    const [cx, cy, S] = faceOf(String(F.name || "").toLowerCase());
+    const cid = F.cid || String(F.name || "").toLowerCase(), [cx, cy, S] = faceOf(cid);
+    // a friend with no picture here (or one in an outfit): the closet's own drawing, framed the same way
+    if (V && (!FRAME[F.id] || saved[cid])) {
+      try {
+        const svg = V.drawFriend(cid, { viewBox: `${cx - S / 2} ${cy - S / 2} ${S} ${S}`, px: size });
+        if (typeof svg === "string" && /^\s*<svg[\s>]/.test(svg)) return svg.replace(/^\s*<svg/, '<svg style="display:block;width:100%;height:100%"');
+      } catch (e) { /* the picture below */ }
+    }
     return placed(F, [cx - S / 2, cy - S / 2, S], size);
+  }
+  // the whole friend, ears to feet, in their closet outfit if they have one, else their usual look: null, or
+  // { src, ar (width over height), mx, my (their mouth, as shares of width and height), u, uh (width and height in closet units) }
+  const wholes = {};
+  function whole(cid) {
+    if (!V) return null;
+    if (cid in wholes) return wholes[cid];
+    let out = null, box = null;
+    try {
+      const svg = V.drawFriend(cid, { viewBox: "-100 -160 400 500", px: 400 });
+      if (typeof svg === "string" && /^\s*<svg[\s>]/.test(svg)) {
+        box = document.createElement("div");
+        box.style.cssText = "position:absolute;left:-9999px;top:0;width:400px;height:500px;visibility:hidden";
+        box.innerHTML = svg; document.body.appendChild(box);
+        const s = box.querySelector("svg"), b = s.getBBox(), pad = 8;   // getBBox leaves out the outlines: room for them
+        if (b && b.width > 20 && b.height > 20) {
+          const x0 = b.x - pad, y0 = b.y - pad, W = b.width + 2 * pad, H = b.height + 2 * pad;
+          s.setAttribute("viewBox", `${x0} ${y0} ${W} ${H}`);
+          s.setAttribute("width", W.toFixed(1)); s.setAttribute("height", H.toFixed(1));
+          s.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+          s.querySelectorAll('[vector-effect="non-scaling-stroke"]').forEach((e) => { e.removeAttribute("vector-effect"); e.setAttribute("stroke-width", "3"); });
+          const [cx, cy] = faceOf(cid);
+          out = { src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(s)),
+            ar: W / H, mx: (cx - x0) / W, my: (cy + 22 - y0) / H, u: W, uh: H };
+        }
+      }
+    } catch (e) { out = null; }
+    if (box) box.remove();
+    wholes[cid] = out;
+    return out;
   }
 
   // ---------- our regulars: a little string of Polaroids ----------
@@ -179,5 +225,5 @@ window.VISITORS = (() => {
       } catch (e) { el.hidden = true; }
     });
   }
-  return { ready, look, fit, face, regulars };
+  return { ready, look, fit, face, regulars, cast, whole };
 })();
