@@ -202,8 +202,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ---------- win reveal ---------- */
 #board.won { background: var(--sea-2); box-shadow: 0 6px 0 var(--sea-deep), 0 14px 30px rgba(47,143,168,.3); }
 #board.won .cell { transition: background-color .5s, border-radius .5s; }
-#board.won .cell.sea { background-image: none; background-color: var(--sea-2); box-shadow: none; animation: shimmer 3s ease-in-out infinite; }
-@keyframes shimmer { 50% { background-color: #52b8c9; } }
+#board.won { isolation: isolate; }
+/* the sea squares go clear so the water layer under them shows (bands and shallows, drawn in game.js; flat and still) */
+#board.won .cell.sea { background-image: none; background-color: transparent; box-shadow: none; }
+.water { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: 15px; pointer-events: none; }
+.water svg { position: absolute; left: 8px; top: 8px; overflow: visible; display: block; }
 #board.won .cell.land { background: var(--land); box-shadow: none; animation: rise .5s ease-out backwards; }
 #board.won .cell.dot::after { display: none; }
 /* the solved islands wear the house outline, like everything else (game.js sets which sides) */

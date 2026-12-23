@@ -654,6 +654,37 @@
         if (on) d.insertAdjacentHTML("beforeend", `<i class="isle-nub" style="${at}"></i>`);
       });
     });
+    // the solved water (Jaime's pick): calm colour bands with wavy edges across the board, and a paler shallows round each
+    // island with its inside corners rounded. Flat and still. Drawn in cell units, so it follows the board's size.
+    {
+      const W = P.w, H = P.h, f2 = (v) => +v.toFixed(3);
+      const cols = ["#3fa9bd", "#35a0b5", "#3fa9bd", "#45aec1", "#3fa9bd"], bandH = H / (cols.length + 0.5), amp = H * 0.013;
+      let s = "";
+      cols.forEach((col, k) => {
+        const y = (k + 0.5) * bandH, len = W * (k % 2 ? 0.19 : 0.23);
+        let d = `M-1 ${H + 1}L-1 ${f2(y)}`;
+        for (let x = -1, q = 1; x <= W + 1; x += len / 2, q = -q) d += `Q${f2(x + len / 4)} ${f2(y + amp * q)} ${f2(x + len / 2)} ${f2(y)}`;
+        s += `<path d="${d}L${W + 2} ${H + 1}Z" fill="${col}"/>`;
+      });
+      const g = 0.19, rr = 0.22, RAD = 0.42;
+      let sh = "";
+      for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+        if (!landAt(r, c)) continue;
+        const up = landAt(r - 1, c), dn = landAt(r + 1, c), lf = landAt(r, c - 1), rt = landAt(r, c + 1);
+        const [a, b, e, o] = [!up && !lf, !up && !rt, !dn && !rt, !dn && !lf].map((x) => (x ? RAD : 0));
+        sh += `<path d="M${c + a} ${r}H${c + 1 - b}A${b} ${b} 0 0 1 ${c + 1} ${r + b}V${r + 1 - e}A${e} ${e} 0 0 1 ${c + 1 - e} ${r + 1}H${c + o}A${o} ${o} 0 0 1 ${c} ${r + 1 - o}V${r + a}A${a} ${a} 0 0 1 ${c + a} ${r}Z"/>`;
+        // a fillet where the island turns an inside corner (sea on the diagonal, land on both sides of it)
+        [[-1, -1], [-1, 1], [1, 1], [1, -1]].forEach(([dr, dc]) => {
+          if (!landAt(r + dr, c) || !landAt(r, c + dc) || landAt(r + dr, c + dc)) return;
+          const cx = dc > 0 ? c + 1 : c, cy = dr > 0 ? r + 1 : r;
+          sh += `<path stroke="none" d="M${f2(cx + dc * g)} ${f2(cy + dr * (g + rr))}A${rr} ${rr} 0 0 ${dr * dc > 0 ? 1 : 0} ${f2(cx + dc * (g + rr))} ${f2(cy + dr * g)}L${f2(cx + dc * g)} ${f2(cy + dr * g)}Z"/>`;
+        });
+      }
+      s += `<g fill="#62c0ce" stroke="#62c0ce" stroke-width="${g * 2}" stroke-linejoin="round">${sh}</g>`;
+      const old = board.querySelector(".water");
+      if (old) old.remove();
+      board.insertAdjacentHTML("beforeend", `<div class="water" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}" style="width:calc(var(--cell) * ${W});height:calc(var(--cell) * ${H})">${s}</svg></div>`);
+    }
     // decorate every island
     let starCount = 0; const blanks = [], swaps = [];
     const seen = new Uint8Array(grid.length);
