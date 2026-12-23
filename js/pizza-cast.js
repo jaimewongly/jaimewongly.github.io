@@ -104,7 +104,12 @@ const PIZZA_CAST = (() => {
     const [p, q] = a.map(([dx, dy]) => [x + side * -dx * k, y + dy * k]);
     return `<path d="M${p[0].toFixed(1)},${p[1].toFixed(1)} L${q[0].toFixed(1)},${q[1].toFixed(1)}" fill="none" stroke="${OL}" stroke-width="${(sw * k).toFixed(1)}" stroke-linecap="round"/>`;
   };
-  const smileEye = (x, y, k) => `<path d="M${(x - 7.5 * k).toFixed(1)},${(y + 3 * k).toFixed(1)} Q${x.toFixed(1)},${(y - 9.5 * k).toFixed(1)} ${(x + 7.5 * k).toFixed(1)},${(y + 3 * k).toFixed(1)}" fill="none" stroke="${OL}" stroke-width="${(3.8 * k).toFixed(1)}" stroke-linecap="round"/>`;
+  const smileEye = (x, y, k, c = OL) => `<path d="M${(x - 7.5 * k).toFixed(1)},${(y + 3 * k).toFixed(1)} Q${x.toFixed(1)},${(y - 9.5 * k).toFixed(1)} ${(x + 7.5 * k).toFixed(1)},${(y + 3 * k).toFixed(1)}" fill="none" stroke="${c}" stroke-width="${(3.8 * k).toFixed(1)}" stroke-linecap="round"/>`;
+  // a closed eye's lash: from just inside the arc's outer end, out and up (side: -1 the left eye, 1 the right; up -1 for
+  // the turned-over sleeping arcs, which are flipped after, so it still ends up pointing up)
+  const closedLash = (x, y, side, k, c, up = 1) => `<path d="M${(x + side * 6.6 * k).toFixed(1)},${(y + 1 * k).toFixed(1)} L${(x + side * 11.6 * k).toFixed(1)},${(y + (up > 0 ? -2 : 4) * k).toFixed(1)}" fill="none" stroke="${c}" stroke-width="${(2.6 * k).toFixed(1)}" stroke-linecap="round"/>`;
+  // the closet's open-eye lashes: one path, two short straight lines
+  const LASH = /^M[-\d.]+,[-\d.]+ L[-\d.]+,[-\d.]+ M[-\d.]+,[-\d.]+ L[-\d.]+,[-\d.]+$/;
 
   // Put a feeling on a parsed drawing (in the stage), then hand back its text framed on the body.
   function finish(M, mood, frame, extra) {
@@ -128,9 +133,18 @@ const PIZZA_CAST = (() => {
         const rx = e.getAttribute('rx'), ry = e.getAttribute('ry'), r = e.getAttribute('r');
         if ((rx === '5.33' && ry === '10.4') || (rx === '8' && ry === '13') || r === '1.71') e.remove();
       });
+      // the closet's lash (one at each eye's outer top corner, the same short line for everyone who has one) comes off too,
+      // and a lash grows from the outer end of each closed eye instead, as Rosie's does in Teacup Cryptics (Jaime, 2026-12-23).
+      // On Leelee's dark eye patches the closed eyes are white, like her lashes, so they show.
+      let lashC = null;
+      [...s.querySelectorAll('path[stroke-width="2.6"]')].forEach((p) => {
+        if (p.closest('defs,clipPath,mask') || !LASH.test(p.getAttribute('d') || '')) return;
+        lashC = p.getAttribute('stroke') || OL; p.remove();
+      });
+      const lineC = lashC && lashC !== OL ? lashC : OL;
       // (asleep, the arcs turn over: eyes shut, not smiling)
-      addTop(mood === 'sleep' ? `<g transform="translate(0 ${(2 * (M.eyes[0].y + 2)).toFixed(1)}) scale(1 -1)">${M.eyes.map((e) => smileEye(e.x, e.y + 3, M.k)).join('')}</g>`
-        : M.eyes.map((e) => smileEye(e.x, e.y + 1, M.k)).join(''));
+      addTop(mood === 'sleep' ? `<g transform="translate(0 ${(2 * (M.eyes[0].y + 2)).toFixed(1)}) scale(1 -1)">${M.eyes.map((e, i) => smileEye(e.x, e.y + 3, M.k, lineC) + (lashC ? closedLash(e.x, e.y + 3, i ? 1 : -1, M.k, lashC, -1) : '')).join('')}</g>`
+        : M.eyes.map((e, i) => smileEye(e.x, e.y + 1, M.k, lineC) + (lashC ? closedLash(e.x, e.y + 1, i ? 1 : -1, M.k, lashC) : '')).join(''));
     } else if (mood === 'happy' || mood === 'wow') {
       // The friends whose eyes are drawn their own way get their own happy faces.
       const live = (sel) => [...s.querySelectorAll(sel)].filter((e) => !e.closest('defs,clipPath,mask'));
