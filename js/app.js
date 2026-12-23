@@ -16,6 +16,19 @@
     mode: "levels", endless: { easy: null, medium: null, hard: null }, endlessNext: { easy: null, medium: null, hard: null }, endlessDone: { easy: 0, medium: 0, hard: 0 } },
     (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+  // a damaged save never stops the game: anything that isn't the right shape goes back to its fresh value
+  {
+    const obj = (v) => v && typeof v === "object" && !Array.isArray(v);
+    if (!DIFFS.includes(store.diff)) store.diff = "easy";
+    if (store.mode !== "endless") store.mode = "levels";
+    for (const k of ["level", "best", "boards", "endless", "endlessNext", "endlessDone"]) if (!obj(store[k])) store[k] = {};
+    const okPuz = (q) => obj(q) && typeof q.str === "string" && q.str.length === N * N && Number.isInteger(q.best) && q.str.includes("x");
+    for (const d of DIFFS) {
+      if (!Number.isInteger(store.level[d])) store.level[d] = 0;
+      if (!okPuz(store.endless[d])) store.endless[d] = null;
+      if (!okPuz(store.endlessNext[d])) store.endlessNext[d] = null;
+    }
+  }
   const endless = () => store.mode === "endless";
   const lkey = (d = store.diff, i = store.level[d]) => (endless() ? `e-${d}` : `${d}-${i}`);
 
@@ -166,14 +179,17 @@
   }
 
   // ---------- undo, restart, hint ----------
+  // while an Endless puzzle is being carved, the last board is still under the "carving" cover: hands off it
+  const carving = () => !$("loading").hidden;
   $("undo-btn").addEventListener("click", () => {
-    if (done || !hist.length) return;
+    if (done || carving() || !hist.length) return;
     const h = hist.pop();
     if (h[0] === "restart") { pos = h[1].slice(); moves = h[2]; blocks.forEach((b, k) => place(k, pos[k])); }
     else { const [k, from] = h; pos[k] = from; moves = Math.max(0, moves - 1); place(k, from); }
     SND.tick(); clearHint(); persist(); updateStatus(); defaultHint();
   });
   $("restart-btn").addEventListener("click", () => {
+    if (carving()) return;
     if (done) {   // play a finished level again from the start
       pos = start.slice(); moves = 0; hist = []; done = false;
       hideWin(); $("board-wrap").classList.remove("won");
@@ -194,7 +210,7 @@
     board.querySelectorAll(".hint-ring, .hint-arrow").forEach((n) => n.remove());
   }
   $("hint-btn").addEventListener("click", () => {
-    if (done) return;
+    if (done || carving()) return;
     clearHint();
     const s = T.solve(blocks, pos);
     if (!s || !s.moves.length) { say("Hmm, no way out from here. Try Undo or Restart."); return; }
@@ -392,9 +408,10 @@
     if (!blocks) return;
     $("moves").textContent = moves;
     $("fewest").textContent = fewest;
-    $("undo-btn").disabled = done || !hist.length;
-    $("restart-btn").disabled = !done && !moves && pos.every((p, k) => p === start[k]);
-    $("hint-btn").disabled = done;
+    const busy = carving();
+    $("undo-btn").disabled = done || busy || !hist.length;
+    $("restart-btn").disabled = busy || (!done && !moves && pos.every((p, k) => p === start[k]));
+    $("hint-btn").disabled = done || busy;
   }
   $("modes").addEventListener("click", (e) => {
     const t = e.target.closest("[data-m]");
