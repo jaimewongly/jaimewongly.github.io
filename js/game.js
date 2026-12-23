@@ -1,566 +1,497 @@
-// Bath Time: the board, controls, saving, hints and the win.
-// Square marks the player makes: 0 = not sure yet, 1 = a toy, 2 = bubbles (no toy).
+/* Ducks Ahoy!: the game. Rules in rules.js, the friends' brains in bots.js, every picture in art.js, the friends'
+   drawings in friends.js (from the Dress-Up Closet), the win shows in wins.js and every sound in sound.js. */
 (() => {
   "use strict";
-  const E = window.ENGINE, T = window.THEME;
-  const SIZES = { small: "6×6", medium: "8×8", large: "10×10" };
-  const DIFFS = { easy: "Easy", medium: "Medium", hard: "Hard" };
-  const DAILY = { size: "medium", diff: "medium" };
-  const KEY = "bathtime:v1";
-  const $ = (id) => document.getElementById(id);
-  const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const today = () => new Date().toLocaleDateString("en-CA");
-  const dayBefore = (d) => { const t = new Date(d + "T12:00:00"); t.setDate(t.getDate() - 1); return t.toLocaleDateString("en-CA"); };
+  const R = window.RULES, N = R.N, $ = (id) => document.getElementById(id);
+  const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
-  // ---------- name, ornament, tab icon ----------
-  document.title = `${T.NAME} · ${T.TAGLINE}`;
-  $("game-name").textContent = T.NAME;
-  $("game-tag").textContent = T.TAGLINE;
-  $("orn").innerHTML = T.ornament();
-  const ico = document.createElement("link"); ico.rel = "icon"; ico.href = T.favicon(); document.head.appendChild(ico);
+  // ---------------- the friends: who they are and what they say. How they look for toys is in bots.js ----------------
+  const PALS = {
+    capy: {
+      name: "Capy", full: "Capy the Capybara", level: "Easy", bot: "easy",
+      style: "Mmm... I look wherever my nose points. Sometimes I forget where I already looked.",
+      hello: ["Oh, hello. Shall we float a while and play?", "Hi... I'm Capy. I'll go slowly.", "A game in the sun? Lovely."],
+      hide: ["I'm hiding mine somewhere comfy. No peeking!", "Mmm, my ducks like the warm corner...", "Take your time. I'll wait."],
+      think: ["Hmm...", "Let me float on it...", "Is it this one?", "Sleepy thinking...", "Mmm, somewhere here..."],
+      youMiss: ["Just water. Lovely water.", "Nothing there. Try again?", "Splish!"],
+      youHit: ["Oh! You found something.", "Mmm, you're good at this.", "Ooh, a find!"],
+      meMiss: ["Splash! Only water.", "Oops, nothing.", "Hm, just bubbles."],
+      meHit: ["Oh! I found something!", "Ooh, a find! Was that a duck?", "I got one? How nice."],
+      win: ["I found them all? Oh my. Good game!", "Wheee... I did it! Thank you for playing."],
+      lose: ["You found them all! Well done, friend.", "All of them! You're a natural."],
+      hint: ["Ooh, maybe there?", "I'd look there, if I were you..."],
+    },
+    pip: {
+      name: "Pip", full: "Pip the Seal", level: "Medium", bot: "medium",
+      style: "Arf! Once I find something, I splash all around it until it's found.",
+      hello: ["Arf arf! Ready to splash about?", "Hi! I'm Pip. I love a good game!", "Pip here! Let's play in the harbour!"],
+      hide: ["Arf! Hiding my toys... no peeking!", "I know just the spot for my boats!", "Ready when you are!"],
+      think: ["Arf... arf...", "Splash here? Or there?", "Ooh, let me see!", "Whiskers twitching...", "Hmm, hmm!"],
+      youMiss: ["Splash! Missed me!", "Arf! Just water!", "Nope, nothing there!"],
+      youHit: ["Arf! You found something!", "Whoa, nice find!", "Ooh, close one!"],
+      meMiss: ["Splash! Just water.", "Arf, nothing.", "Missed! Next time!"],
+      meHit: ["Arf arf! Found something!", "Ooh! Now I'll splash all around it!", "A find! Hee hee!"],
+      win: ["Arf arf! I found them all! Good game!", "Splash! That was so much fun!"],
+      lose: ["Arf! You found every one! Amazing!", "You got them all! Again, again?"],
+      hint: ["Arf, I'd try there!", "Ooh, that one looks splashy!"],
+    },
+    gator: {
+      name: "Pickle", full: "Pickle the Alligator", level: "Hard", bot: "hard",
+      style: "Snap! I read the water. Every ripple tells me where your toys can't be.",
+      hello: ["Pickle here. I'm sneakier than I look.", "Ready? I lurk, then I find.", "Let's play. I'll try not to snap."],
+      hide: ["Hiding mine where you'd never look...", "Snap. Done hiding. Take your time.", "No peeking, now."],
+      think: ["Snap, snap... let me see.", "Lurking...", "The ripples say...", "Patience, patience...", "Hmm. Sneaky options."],
+      youMiss: ["Just water. Keep looking.", "Splash. Not there.", "Hmph, nothing."],
+      youHit: ["Hmph. Lucky snap.", "Okay, okay, you found something.", "Hey! Good eye."],
+      meMiss: ["Splash. Hm.", "Not there. Noted.", "Water. Interesting."],
+      meHit: ["Snap! Found one.", "Chomp! Something's here.", "Got something. Now, around it..."],
+      win: ["Snap! Found them all. Good game, though.", "Chomp! Got you this time. Rematch?"],
+      lose: ["You out-snapped me. Nice!", "Well, I didn't see that coming. Well played!"],
+      hint: ["Psst... there, maybe.", "Lurk there, if I were you."],
+    },
+  };
+  const ORDER = ["capy", "pip", "gator"];
 
-  // ---------- saved state ----------
-  const blank = () => ({ mode: "endless", size: "small", diff: "easy", games: {}, best: {}, solved: {}, daily: { date: "", streak: 0 }, opts: { sound: true, mistakes: true }, seenHelp: false });
-  let S;
-  try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { S = blank(); }
-  if (!["endless", "daily"].includes(S.mode)) S.mode = "endless";
-  if (!SIZES[S.size]) S.size = "small";
-  if (!DIFFS[S.diff]) S.diff = "easy";
-  S.opts = Object.assign({ sound: true, mistakes: true }, S.opts);
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private browsing: play on without saving */ } };
+  // ---------------- saved things (a damaged save never stops the game) ----------------
+  const KEY = "ducksahoy.v1";
+  const isObj = (o) => o && typeof o === "object" && !Array.isArray(o);
+  function load() {
+    let s = null; try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { s = null; }
+    if (!isObj(s)) s = {};
+    const out = { pal: PALS[s.pal] ? s.pal : "capy", opts: { sound: true, dots: true }, rec: {}, winIdx: 0, seenHelp: !!s.seenHelp, game: null };
+    if (isObj(s.opts)) { if (typeof s.opts.sound === "boolean") out.opts.sound = s.opts.sound; if (typeof s.opts.dots === "boolean") out.opts.dots = s.opts.dots; }
+    if (isObj(s.rec)) for (const k of ORDER) if (isObj(s.rec[k])) out.rec[k] = { w: +s.rec[k].w || 0, l: +s.rec[k].l || 0 };
+    out.winIdx = Number.isInteger(s.winIdx) ? s.winIdx : 0;
+    if (goodGame(s.game)) out.game = s.game;
+    return out;
+  }
+  function goodFleet(f) {
+    if (!Array.isArray(f) || f.length !== R.FLEET.length) return false;
+    return R.FLEET.every((t) => { const m = f.find((x) => isObj(x) && x.id === t.id); return m && m.len === t.len && Number.isInteger(m.r) && Number.isInteger(m.c) && R.fits(m, f); });
+  }
+  const goodShots = (s) => isObj(s) && Object.keys(s).every((k) => /^\d+$/.test(k) && +k < N * N && typeof s[k] === "boolean");
+  function goodGame(g) {
+    return isObj(g) && PALS[g.pal] && goodFleet(g.mine) && goodFleet(g.theirs) && goodShots(g.my) && goodShots(g.their) &&
+      ["hide", "play", "over"].includes(g.phase) && ["me", "them"].includes(g.turn);
+  }
+  let S = load();
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode: play on without saving */ } };
+  const rec = (k) => S.rec[k] || { w: 0, l: 0 };
   SND.set(S.opts.sound);
-  ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, () => SND.unlock(), { once: true, capture: true }));
 
-  const daily = () => S.mode === "daily";
-  const cfg = () => (daily() ? DAILY : { size: S.size, diff: S.diff });
-  const gameKey = () => (daily() ? "d-" + today() : "e-" + S.size + "-" + S.diff);
-  const bestKey = () => (daily() ? "daily" : S.size + "-" + S.diff);
-
-  // ---------- making puzzles (in a helper worker when the browser allows it) ----------
-  let worker = null, wantId = 0;
-  try { worker = new Worker("js/maker.js?v=20261221b"); } catch (e) { worker = null; }
-  function makePuzzle(size, diff, seed, then) {
-    const id = ++wantId;
-    const done = (p) => { if (id === wantId) then(p); };
-    if (worker) {
-      const onMsg = (e) => { if (e.data.id === id) { worker.removeEventListener("message", onMsg); done(e.data.p); } };
-      worker.addEventListener("message", onMsg);
-      worker.onerror = () => { worker = null; setTimeout(() => done(E.make(size, diff, seed)), 20); };
-      worker.postMessage({ id, size, diff, seed });
-    } else setTimeout(() => done(E.make(size, diff, seed)), 30);
-  }
-
-  // ---------- the current game ----------
-  let P = null, n = 0, grid = [], hist = [], elapsed = 0, won = false, busy = false, hintsUsed = 0;
-  let cells = [], rowClues = [], colClues = [], focusIdx = 0;
-  const given = (i) => P.given[i];
-  const isGiven = (i) => P.given[i] !== undefined;
-
-  function loadGame(fresh) {
-    const k = gameKey(), saved = S.games[k];
-    hideRibbon();
-    if (!fresh && saved && saved.p && Array.isArray(saved.grid)) { start(saved.p, saved); return; }
-    busy = true; P = null;
-    $("board").innerHTML = ""; $("board").classList.add("filling");
-    $("fleet").innerHTML = "";
-    setHint("Filling the bath…");
-    renderChrome();
-    const { size, diff } = cfg();
-    const seed = daily() ? "daily-" + today() : Math.random().toString(36).slice(2) + Date.now();
-    makePuzzle(size, diff, seed, (p) => start(p, null));
-  }
-
-  function start(p, saved) {
-    P = p; n = p.n; busy = false;
-    grid = saved ? saved.grid.slice() : new Array(n * n).fill(0);
-    hist = saved ? (saved.hist || []) : [];
-    elapsed = saved ? saved.time || 0 : 0;
-    won = saved ? !!saved.done : false;
-    hintsUsed = saved ? saved.hints || 0 : 0;
-    $("board").classList.remove("filling");
-    buildBoard(); renderAll(); renderChrome(); persist();
-    setHint(won ? "All found! Tap New puzzle for another bath." : tipFor());
-    if (won) { $("board").classList.add("won"); }
-    startTimer();
-  }
-
-  function persist() {
-    if (!P) return;
-    S.games[gameKey()] = { p: P, grid, hist: hist.slice(-200), time: Math.round(elapsed), done: won, hints: hintsUsed };
-    // keep old Daily baths from piling up
-    for (const k of Object.keys(S.games)) if (k.startsWith("d-") && k !== "d-" + today()) delete S.games[k];
-    save();
-  }
-
-  // ---------- timer ----------
-  let timerId = 0, tickAt = 0;
-  function startTimer() { clearInterval(timerId); tickAt = performance.now(); timerId = setInterval(tick, 250); showTime(); }
-  function tick() {
-    const now = performance.now();
-    if (!won && !busy && !document.hidden) elapsed += now - tickAt;
-    tickAt = now; showTime();
-  }
-  const fmt = (ms) => { const s = Math.floor(ms / 1000), m = Math.floor(s / 60); return m + ":" + String(s % 60).padStart(2, "0"); };
-  const showTime = () => { $("time").textContent = fmt(elapsed); };
-  document.addEventListener("visibilitychange", () => { tickAt = performance.now(); if (document.hidden) persist(); });
-  addEventListener("pagehide", persist);
-  setInterval(() => { if (!won && P) persist(); }, 5000);
-
-  // ---------- board ----------
-  function buildBoard() {
-    const b = $("board");
-    b.className = "board";
-    b.style.gridTemplateColumns = `var(--clue) repeat(${n}, var(--cell))`;
-    b.style.gridTemplateRows = `var(--clue) repeat(${n}, var(--cell))`;
-    b.innerHTML = "";
-    cells = []; rowClues = []; colClues = []; shapeCache.length = 0;
-    const corner = document.createElement("div"); corner.className = "corner"; b.appendChild(corner);
-    for (let c = 0; c < n; c++) {
-      const k = document.createElement("button"); k.className = "clue col"; k.dataset.col = c; k.tabIndex = -1;
-      b.appendChild(k); colClues.push(k);
-    }
-    for (let r = 0; r < n; r++) {
-      const k = document.createElement("button"); k.className = "clue row"; k.dataset.row = r; k.tabIndex = -1;
-      b.appendChild(k); rowClues.push(k);
-      for (let c = 0; c < n; c++) {
-        const i = r * n + c, el = document.createElement("button");
-        el.className = "cell"; el.dataset.i = i; el.setAttribute("role", "gridcell"); el.tabIndex = -1;
-        b.appendChild(el); cells.push(el);
-      }
-    }
-    if (focusIdx >= n * n) focusIdx = 0;
-    cells[focusIdx].tabIndex = 0;
-    fitBoard();
-  }
-  function fitBoard() {
-    if (!n) return;
-    const wrap = $("board-wrap");
-    const gap = n >= 10 ? 2 : 3;
-    document.documentElement.style.setProperty("--gap", gap + "px");
-    const w = wrap.clientWidth - 6, h = wrap.clientHeight - 10;
-    const chrome = gap * 4.8 + 7 + n * gap;
-    const units = n + 0.72;
-    const cell = Math.floor(Math.max(22, Math.min(68, (w - chrome) / units, (h - chrome) / units)));
-    document.documentElement.style.setProperty("--cell", cell + "px");
-    document.documentElement.style.setProperty("--clue", Math.round(cell * 0.72) + "px");
-  }
-  addEventListener("resize", fitBoard);
-  addEventListener("load", fitBoard);
-  if (document.fonts) document.fonts.ready.then(fitBoard);
-
-  // what a square holds: is it a toy, and is it known to be "closed" (bubbles or the bath's edge)?
-  const toyAt = (i) => (isGiven(i) ? given(i) !== "w" : grid[i] === 1);
-  const rc = (i) => [Math.floor(i / n), i % n];
-  function at(r, c) { return r < 0 || c < 0 || r >= n || c >= n ? -1 : r * n + c; }
-  const toyRC = (r, c) => { const i = at(r, c); return i >= 0 && toyAt(i); };
-  const closedRC = (r, c) => { const i = at(r, c); return i < 0 || (isGiven(i) ? given(i) === "w" : grid[i] === 2); };
-
-  // which picture a toy square shows: the boat bends itself to its neighbours, a lone toy boxed in by bubbles is a duck
-  function shapeAt(i) {
-    const [r, c] = rc(i);
-    const L = toyRC(r, c - 1), R = toyRC(r, c + 1), U = toyRC(r - 1, c), D = toyRC(r + 1, c);
-    if (isGiven(i)) {
-      const g = given(i);
-      if (g !== "M") return g;
-      if (L || R || (closedRC(r - 1, c) && closedRC(r + 1, c))) return "MH";
-      if (U || D || (closedRC(r, c - 1) && closedRC(r, c + 1))) return "MV";
-      return "M";
-    }
-    const h = L || R, v = U || D;
-    if (h && v) return "toy";
-    if (h) return L && R ? "MH" : R ? (closedRC(r, c - 1) ? "L" : "MH") : (closedRC(r, c + 1) ? "R" : "MH");
-    if (v) return U && D ? "MV" : D ? (closedRC(r - 1, c) ? "T" : "MV") : (closedRC(r + 1, c) ? "B" : "MV");
-    if (closedRC(r, c - 1) && closedRC(r, c + 1) && closedRC(r - 1, c) && closedRC(r + 1, c)) return "c";
-    return "toy";
-  }
-
-  // rule checks, used for the pink "rule break" marks, the clue colours and the fleet list
-  function check() {
-    const bad = new Set(), rows = [], cols = [];
-    const maxLen = Math.max(...P.fleet);
-    for (let i = 0; i < n * n; i++) {
-      if (!toyAt(i)) continue;
-      const [r, c] = rc(i);
-      if (toyRC(r - 1, c - 1) || toyRC(r - 1, c + 1) || toyRC(r + 1, c - 1) || toyRC(r + 1, c + 1)) bad.add(i);
-      if ((toyRC(r, c - 1) || toyRC(r, c + 1)) && (toyRC(r - 1, c) || toyRC(r + 1, c))) bad.add(i);
-    }
-    // straight runs: too long, and finished toys for the list
-    const found = {};
-    const runs = (step, lines) => {
-      for (let a = 0; a < n; a++) {
-        let run = [];
-        for (let b = 0; b <= n; b++) {
-          const i = b < n ? lines(a, b) : -1;
-          if (i >= 0 && toyAt(i)) { run.push(i); continue; }
-          if (run.length > maxLen) run.forEach((j) => bad.add(j));
-          if (run.length >= 2 && step) closedToy(run, step, found);
-          run = [];
-        }
-      }
+  // ---------------- friend drawings: the closet's, in the player's saved closet outfit when there is one ----------------
+  const art = {};   // id -> full-body svg string
+  function friendSvg(id) { return art[id] || window.FRIEND_ART[id] || ""; }
+  // the face, framed the way the closet frames its picker circles
+  const headSvg = (id) => friendSvg(id).replace('viewBox="-20 -40 240 290"', 'viewBox="12 16 176 176"');
+  (function outfits() {
+    let w = null; try { w = JSON.parse(localStorage.getItem("cozy.wardrobe") || "null"); } catch (e) { w = null; }
+    if (!isObj(w) || !ORDER.some((k) => isObj(w[k]) && Object.keys(w[k]).length)) return;   // nobody dressed up: no need to load the closet
+    const s = document.createElement("script"); s.async = true; s.src = "../dress-up/js/visit.js";
+    s.onload = () => {
+      const V = window.COZY_VISIT; if (!V || !V.ready) return;
+      V.ready.then(() => { for (const k of ORDER) if (V.hasOutfit(k)) { const svg = V.drawFriend(k); if (svg) art[k] = svg; } redrawFriends(); }).catch(() => {});
     };
-    runs("h", (r, c) => r * n + c);
-    runs("v", (c, r) => r * n + c);
-    for (let i = 0; i < n * n; i++) if (toyAt(i) && shapeAt(i) === "c") found[1] = (found[1] || 0) + 1;
-    for (let k = 0; k < n; k++) {
-      let rt = 0, rw = 0, ct = 0, cw = 0;
-      for (let j = 0; j < n; j++) {
-        const a = k * n + j, b = j * n + k;
-        if (toyAt(a)) rt++; else if (closedRC(k, j)) rw++;
-        if (toyAt(b)) ct++; else if (closedRC(j, k)) cw++;
-      }
-      rows.push({ toys: rt, water: rw, need: P.rows[k] });
-      cols.push({ toys: ct, water: cw, need: P.cols[k] });
-    }
-    return { bad, rows, cols, found };
+    document.head.appendChild(s);
+  })();
+  function redrawFriends() { if (!$("menu").hidden) drawMenu(); else if (G) $("who").innerHTML = headSvg(G.pal); }
+
+  // ---------------- the page furniture ----------------
+  $("backdrop").innerHTML = ART.backdrop();
+  // the board's colours come from the art, so the water and the dock match every other picture of them
+  for (const [k, v] of [["water", "--water"], ["water2", "--water2"], ["dock", "--dock"], ["dockLedge", "--dock-ledge"], ["waveMark", "--wave"]])
+    if (ART.PAL[k]) document.documentElement.style.setProperty(v, ART.PAL[k]);
+  $("orn").innerHTML = ART.ornament();
+  $("favicon").href = ART.favicon();
+  if (window.HOUSE_KIT && HOUSE_KIT.tapSound) HOUSE_KIT.tapSound(() => SND.tap());
+
+  // ---------------- the menu (the Chess Pals picker pattern) ----------------
+  function show(id) { $("menu").hidden = id !== "menu"; $("game").hidden = id !== "game"; window.scrollTo(0, 0); }
+  function drawMenu() {
+    $("pals").innerHTML = ORDER.map((k) => {
+      const P = PALS[k], r = rec(k);
+      return `<button class="pal-card" role="radio" aria-label="${P.full}, ${P.level}" aria-checked="${S.pal === k}" data-k="${k}">
+        <span class="head">${headSvg(k)}</span><span class="nm">${P.name}</span><span class="lv">${P.level}</span>
+        <span class="rec">${r.w + r.l ? `${r.w} won · ${r.l} lost` : "new friend"}</span></button>`;
+    }).join("");
+    const P = PALS[S.pal], r = rec(S.pal);
+    $("panelHead").textContent = `${P.full} · ${P.level}`;
+    $("panelPal").innerHTML = friendSvg(S.pal);
+    $("panelSay").textContent = pick(P.hello);
+    $("panelStyle").textContent = P.style;
+    $("panelStats").textContent = r.w + r.l ? `Your games with ${P.name}: ${r.w} won · ${r.l} lost` : `You haven't played ${P.name} yet.`;
+    const g = S.game;
+    $("contBtn").hidden = !(g && g.phase !== "over");
+    if (g && g.phase !== "over") $("contBtn").textContent = `Carry on your game with ${PALS[g.pal].name}`;
   }
-  // a run of toy squares counts as a found boat when both its ends and both its sides are bubbles or the edge
-  function closedToy(run, step, found) {
-    const [r0, c0] = rc(run[0]), [r1, c1] = rc(run[run.length - 1]);
-    if (step === "h") {
-      if (!closedRC(r0, c0 - 1) || !closedRC(r1, c1 + 1)) return;
-      if (run.some((i) => { const [r, c] = rc(i); return !closedRC(r - 1, c) || !closedRC(r + 1, c); })) return;
+  $("pals").addEventListener("click", (e) => {
+    const b = e.target.closest(".pal-card"); if (!b) return;
+    S.pal = b.dataset.k; save(); SND.pick(); drawMenu();
+    $("pals").querySelector(`[data-k="${S.pal}"]`).focus();
+  });
+  $("pals").addEventListener("keydown", (e) => {
+    const i = ORDER.indexOf(S.pal), d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+    if (!d) return; e.preventDefault();
+    S.pal = ORDER[(i + d + 3) % 3]; save(); drawMenu(); $("pals").querySelector(`[data-k="${S.pal}"]`).focus();
+  });
+  $("playBtn").addEventListener("click", () => newGame(S.pal));
+  $("contBtn").addEventListener("click", () => { if (S.game) resume(S.game); });
+
+  // ---------------- a game ----------------
+  // G: { pal, mine, theirs, my (my looks in their water), their (their looks in mine), phase, turn, n (turns) }
+  let G = null, busy = false, ending = null, aim = -1;
+  function newGame(pal) {
+    const mine = R.randomFleet(), theirs = R.randomFleet();
+    G = { pal, mine, theirs, my: {}, their: {}, phase: "hide", turn: "me", n: 0 };
+    S.game = G; save();
+    enter();
+    say(pick(PALS[pal].hide));
+    hintLine("Drag a toy to move it, or tap it to turn it. Shuffle mixes them all up. Toys never touch, not even at a corner.");
+  }
+  function resume(g) {
+    G = g; enter();
+    if (G.phase === "hide") { say(pick(PALS[G.pal].hide)); hintLine("Drag a toy to move it, or tap it to turn it."); }
+    else if (G.phase === "play") { say(pick(PALS[G.pal].hello)); if (G.turn === "them") theirTurn(); else yourTurnLine(); }
+    else { finishNow(); }
+  }
+  function enter() {
+    busy = false; ending = null; aim = -1; closeEnd(); $("cardBtn").hidden = true;
+    show("game"); $("who").innerHTML = headSvg(G.pal);
+    render();
+    fit();
+  }
+  function say(t) { const b = $("say"); b.textContent = t; if (!reduced()) { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); } }
+  function hintLine(t) { $("hint").textContent = t; }
+  function yourTurnLine() { $("turn").textContent = G.phase === "play" ? `Your turn: tap a square of ${PALS[G.pal].name}'s water` : ""; }
+
+  // ---------------- drawing the boards ----------------
+  // a board element holds: .cells (64 squares), .toys (the pieces, laid over the squares), .marks (ripples, floats)
+  function boardSkeleton(el, label) {
+    if (el.dataset.built) return;
+    let cells = "";
+    for (let i = 0; i < N * N; i++) {
+      const r = Math.floor(i / N), c = i % N;
+      cells += `<button class="cell${(r + c) % 2 ? " alt" : ""}" data-i="${i}" role="gridcell" tabindex="-1" aria-label="${label} row ${r + 1}, column ${c + 1}">` +
+        ((r * 3 + c * 5) % 9 === 0 ? `<i class="wave">${ART.wave ? ART.wave() : ""}</i>` : "") + `</button>`;
+    }
+    el.innerHTML = `<div class="water">${cells}</div><div class="toys"></div><div class="marks"></div>`;
+    el.dataset.built = "1";
+  }
+  const toyHtml = (t, cls = "") => `<div class="toy${R.isDuck(t) ? " is-duck" : ""}${t.v ? " vert" : ""}${cls}" data-id="${t.id}" style="--r:${t.r};--c:${t.c};--len:${t.len}">${R.isDuck(t) ? ART.duck() : ART.boat(t.len, t.look)}</div>`;
+  function marksHtml(shots, own, toys) {
+    let h = "";
+    for (const k of Object.keys(shots)) {
+      const i = +k, r = Math.floor(i / N), c = i % N, kind = shots[i] ? (own ? "bonk" : "hit") : "miss";
+      h += `<div class="mk mk-${kind}" data-i="${i}" style="--r:${r};--c:${c}">${ART[kind]()}</div>`;
+    }
+    if (!own && S.opts.dots) for (const i of R.deduce(shots).water) h += `<div class="mk mk-nope" data-i="${i}" style="--r:${Math.floor(i / N)};--c:${i % N}">${ART.nope()}</div>`;
+    return h;
+  }
+  // a square with a ripple, float or dot on it shows no wave mark underneath (they'd muddle together)
+  function calm(h) { setTimeout(() => document.querySelectorAll(".board").forEach((b) => {
+    const on = new Set([...b.querySelectorAll(".marks .mk[data-i]")].map((m) => m.dataset.i));
+    b.querySelectorAll(".cell").forEach((c) => c.classList.toggle("calm", on.has(c.dataset.i)));
+  }), 0); return h; }
+  function render() {
+    const big = $("big"), mine = $("mine"), hiding = G.phase === "hide", over = G.phase === "over";
+    big.classList.toggle("hiding", hiding); big.classList.toggle("theirs", !hiding); big.classList.toggle("over", over);
+    $("game").classList.toggle("is-hiding", hiding);
+    boardSkeleton(big, hiding ? "Your harbour" : "Their water"); boardSkeleton(mine, "Your harbour");
+    big.setAttribute("aria-label", hiding ? "Your harbour: hide your toys" : `${PALS[G.pal].name}'s water`);
+    $("bigLbl").textContent = hiding ? "Hide your toys" : `${PALS[G.pal].name}'s water`;
+    if (hiding) {
+      big.querySelector(".toys").innerHTML = G.mine.map((t) => toyHtml(t, " movable")).join("");
+      big.querySelector(".marks").innerHTML = "";
     } else {
-      if (!closedRC(r0 - 1, c0) || !closedRC(r1 + 1, c1)) return;
-      if (run.some((i) => { const [r, c] = rc(i); return !closedRC(r, c - 1) || !closedRC(r, c + 1); })) return;
+      big.querySelector(".toys").innerHTML = over ? G.theirs.map((t) => toyHtml(t)).join("") : "";
+      big.querySelector(".marks").innerHTML = calm(marksHtml(G.my, false, G.theirs));
     }
-    found[run.length] = (found[run.length] || 0) + 1;
+    mine.querySelector(".toys").innerHTML = G.mine.map((t) => toyHtml(t)).join("");
+    mine.querySelector(".marks").innerHTML = calm(marksHtml(G.their, true, G.mine));
+    $("miniWrap").hidden = hiding;
+    $("mineWrap").hidden = !document.body.classList.contains("wide") || hiding;
+    $("shuffleBtn").hidden = $("readyBtn").hidden = !hiding;
+    $("hintBtn").hidden = hiding || over;
+    $("hintBtn").disabled = busy || G.turn !== "me";
+    tally(); yourTurnLine();
+    if (over) $("turn").textContent = G.winner === "me" ? "You found them all!" : `${PALS[G.pal].name} found them all!`;
+    if (hiding) $("turn").textContent = "Hide your toys in your harbour";
+    big.querySelectorAll(".cell").forEach((b) => { b.disabled = over; });
   }
-
-  const shapeCache = [];
-  function renderAll() {
-    if (!P) return;
-    const k = check(), show = S.opts.mistakes;
-    for (let i = 0; i < n * n; i++) {
-      const el = cells[i], g = isGiven(i);
-      const kind = toyAt(i) ? shapeAt(i) : (g ? given(i) === "w" : grid[i] === 2) ? "w" : "";
-      if (shapeCache[i] !== kind) { el.innerHTML = kind ? T.piece(kind) : ""; shapeCache[i] = kind; }
-      el.classList.toggle("given", g);
-      el.classList.toggle("toy", toyAt(i));
-      el.classList.toggle("water", kind === "w");
-      el.classList.toggle("err", show && k.bad.has(i));
-      const [r, c] = rc(i);
-      el.setAttribute("aria-label", `row ${r + 1}, column ${c + 1}: ${kind === "" ? "not sure yet" : kind === "w" ? "bubbles" : kind === "c" ? "a duck" : "part of a toy"}${g ? ", shown at the start" : ""}`);
-    }
-    const clue = (el, s, label) => {
-      el.textContent = s.need;
-      const full = s.toys === s.need, over = s.toys > s.need || s.water > n - s.need;
-      el.classList.toggle("full", full && !over);
-      el.classList.toggle("over", show && over);
-      el.classList.toggle("can-fill", full && !over && s.toys + s.water < n && !won);
-      el.setAttribute("aria-label", `${label}: ${s.need} toy square${s.need === 1 ? "" : "s"}${full && s.toys + s.water < n ? ". Tap to fill the rest with bubbles" : ""}`);
-    };
-    k.rows.forEach((s, r) => clue(rowClues[r], s, "row " + (r + 1)));
-    k.cols.forEach((s, c) => clue(colClues[c], s, "column " + (c + 1)));
-    renderFleet(k.found);
-    $("undo-btn").disabled = !hist.length || won;
-    $("restart-btn").disabled = won || grid.every((v) => v === 0);
-    $("hint-btn").disabled = won;
+  function tally() {
+    if (G.phase === "hide") { $("tally").innerHTML = ""; return; }
+    const a = R.foundCount(G.my), b = R.foundCount(G.their);
+    $("tally").innerHTML = `<span class="tl"><span class="dot dot-me"></span>You found <b>${a}</b> of ${R.TOTAL}</span>` +
+      `<span class="tl"><span class="dot dot-them"></span>${PALS[G.pal].name} found <b>${b}</b> of ${R.TOTAL}</span>`;
   }
+  // board sizes: the big board fills the width (up to 8 x 52px squares); the mini sits in the strip
+  function fit() {
+    const W = Math.min(document.documentElement.clientWidth, 1280);
+    const wide = W >= 900;
+    document.body.classList.toggle("wide", wide);
+    const avail = wide ? Math.min(460, (W - 120) / 2) : Math.min(W - 24, 420);
+    const frame = 22;   // the dock frame round the water, both sides together
+    const cell = Math.max(30, Math.floor((avail - frame) / N));
+    document.documentElement.style.setProperty("--cell", cell + "px");
+    const mini = wide ? cell : Math.max(11, Math.floor(Math.min(W * 0.32, 132) / N));
+    document.documentElement.style.setProperty("--mini", mini + "px");
+    // on a wide screen your harbour sits beside theirs at the same size; on a phone it's the little one in the strip
+    const mine = $("mine"), home = wide ? $("mineWrap") : $("miniWrap");
+    if (mine.parentNode !== home) home.appendChild(mine);
+    mine.classList.toggle("mini", !wide); mine.classList.toggle("side", wide);
+    $("mineWrap").hidden = !wide || !G || G.phase === "hide";
+    placeEnd();
+  }
+  window.addEventListener("resize", fit);
 
-  function renderFleet(found) {
-    const counts = {};
-    P.fleet.forEach((len) => { counts[len] = (counts[len] || 0) + 1; });
-    const lens = Object.keys(counts).map(Number).sort((a, b) => b - a);
-    let html = "";
-    for (const len of lens) {
-      const got = Math.min(found[len] || 0, counts[len]);
-      for (let j = 0; j < counts[len]; j++) {
-        const ok = won || j < got;
-        html += `<span class="ft${ok ? " got" : ""}" style="--len:${len}" title="${len === 1 ? "a duck" : "a boat " + len + " squares long"}${ok ? ", found" : ""}">${T.toyPicture(len)}</span>`;
+  // ---------------- hiding your toys: drag to move, tap to turn ----------------
+  let drag = null;
+  const cellSize = (el) => el.querySelector(".cell").getBoundingClientRect().width;
+  function squareAt(board, x, y, offR, offC) {
+    const rc = board.querySelector(".water").getBoundingClientRect(), s = rc.width / N;
+    return { r: Math.round((y - rc.top) / s - 0.5) - offR, c: Math.round((x - rc.left) / s - 0.5) - offC };
+  }
+  $("big").addEventListener("pointerdown", (e) => {
+    if (!G || G.phase !== "hide" || e.button > 0) return;
+    const el = e.target.closest(".toy"); if (!el) return;
+    const t = G.mine.find((x) => x.id === el.dataset.id); if (!t) return;
+    const rc = $("big").querySelector(".water").getBoundingClientRect(), s = rc.width / N;
+    const gr = Math.floor((e.clientY - rc.top) / s), gc = Math.floor((e.clientX - rc.left) / s);
+    drag = { t, el, id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, offR: Math.max(0, Math.min(t.v ? t.len - 1 : 0, gr - t.r)), offC: Math.max(0, Math.min(t.v ? 0 : t.len - 1, gc - t.c)), to: null };
+    el.setPointerCapture && el.setPointerCapture(e.pointerId);
+  });
+  $("big").addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.moved) { if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return; drag.moved = true; drag.el.classList.add("lifted"); SND.pick(); }
+    const s = cellSize($("big"));
+    drag.el.style.transform = `translate(${e.clientX - drag.x}px, ${e.clientY - drag.y}px)${drag.t.v ? " rotate(90deg)" : ""}`;
+    const sq = squareAt($("big"), e.clientX, e.clientY, drag.offR, drag.offC);
+    const cand = { ...drag.t, r: sq.r, c: sq.c };
+    const ok = R.fits(cand, G.mine);
+    drag.to = ok ? cand : null;
+    showDrop(ok ? cand : null);
+    void s;
+  });
+  function showDrop(t) {
+    const m = $("big").querySelector(".marks");
+    m.innerHTML = t ? R.cellsOf(t).map((i) => `<div class="mk mk-drop" style="--r:${Math.floor(i / N)};--c:${i % N}"></div>`).join("") : "";
+  }
+  function endDrag(e, cancel) {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    const d = drag; drag = null; showDrop(null);
+    if (!d.moved) { if (!cancel) turnToy(d.t); return; }
+    d.el.classList.remove("lifted"); d.el.style.transform = "";
+    if (cancel || !d.to) { nudge(d.el); SND.boop(); hintLine("Toys never touch, not even at a corner. Try another spot."); render(); return; }
+    Object.assign(d.t, { r: d.to.r, c: d.to.c }); SND.place(); save(); render();
+    hintLine("Lovely. Drag or tap more, or press Ready! when your harbour looks good.");
+  }
+  $("big").addEventListener("pointerup", (e) => endDrag(e, false));
+  $("big").addEventListener("pointercancel", (e) => endDrag(e, true));
+  function turnToy(t) {
+    if (R.isDuck(t)) { SND.squeak(); wiggle(t.id); hintLine("Rubber duckies look the same any way round. Drag one to move it."); return; }
+    // turn about the square that was tapped first, then slide it back inside or round its neighbours if it must
+    const tries = [];
+    for (let k = 0; k < t.len; k++) tries.push(t.v ? { r: t.r + k, c: t.c - k } : { r: t.r - k, c: t.c + k });
+    for (let k = 0; k < t.len; k++) tries.push(t.v ? { r: t.r + k, c: t.c } : { r: t.r, c: t.c + k });
+    for (const p of tries) {
+      const cand = { ...t, v: !t.v, r: p.r, c: p.c };
+      for (const [dr, dc] of [[0, 0], [-1, 0], [0, -1], [1, 0], [0, 1], [-2, 0], [0, -2], [-3, 0], [0, -3]]) {
+        const c2 = { ...cand, r: cand.r + dr, c: cand.c + dc };
+        if (R.fits(c2, G.mine)) { Object.assign(t, { v: c2.v, r: c2.r, c: c2.c }); SND.turn(); save(); render(); return; }
       }
     }
-    $("fleet").innerHTML = html;
-    const total = P.fleet.length, have = won ? total : lens.reduce((a, l) => a + Math.min(found[l] || 0, counts[l]), 0);
-    $("fleet").setAttribute("aria-label", `Toys to find: ${have} of ${total} found`);
+    const el = $("big").querySelector(`.toy[data-id="${t.id}"]`); nudge(el); SND.boop();
+    hintLine("No room to turn it there: it would touch another toy. Drag it somewhere roomier first.");
   }
-
-  function renderChrome() {
-    $("modes").innerHTML = [
-      ["endless", HOUSE_ICONS.svg("endless") + " Endless", "A new bath every time"],
-      ["daily", HOUSE_ICONS.svg("daily") + " Daily", "Today's bath, the same for everyone"],
-    ].map(([m, t, ds]) => `<button class="pm-card${m === S.mode ? " on" : ""}" role="radio" data-m="${m}" aria-checked="${m === S.mode}"><span class="nm">${t}</span><span class="ds">${ds}</span></button>`).join("");
-    $("sizes").innerHTML = Object.entries(SIZES).map(([k, v]) => `<button class="tab${k === S.size ? " active" : ""}" data-s="${k}" aria-pressed="${k === S.size}">${v}</button>`).join("");
-    $("diffs").innerHTML = Object.entries(DIFFS).map(([k, v]) => `<button class="tab${k === S.diff ? " active" : ""}" data-d="${k}" aria-pressed="${k === S.diff}">${v}</button>`).join("");
-    document.querySelectorAll(".optrow").forEach((r) => { r.hidden = daily(); });
-    $("daily-row").hidden = !daily();
-    $("daily-info").textContent = `${new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })} · 8×8 Medium` +
-      (S.daily.streak && (S.daily.date === today() || S.daily.date === dayBefore(today())) ? ` · ${S.daily.streak}-day streak` : "");
-    const best = S.best[bestKey()];
-    $("best").textContent = best ? fmt(best) : "–";
-    $("best-pill").classList.remove("new-best");
-    $("new-btn").hidden = daily();
-  }
-
-  // ---------- making marks ----------
-  const forward = (v) => (v + 1) % 3;
-  const backward = (v) => (v + 2) % 3;
-  let lastSnap = null;
-  function beginMove() { lastSnap = grid.slice(); }
-  function endMove() {
-    if (!lastSnap) return;
-    if (lastSnap.some((v, i) => v !== grid[i])) { hist.push(lastSnap); afterMove(); }
-    lastSnap = null;
-  }
-  // put a mark on one square, mid-move (no history entry of its own)
-  function mark(i, v) {
-    if (won || busy || isGiven(i) || grid[i] === v) return false;
-    const before = check();
-    grid[i] = v;
-    renderAll();
-    if (v === 1) SND.toy(); else if (v === 2) SND.bubble(); else SND.tick();
-    const after = check();
-    if (S.opts.mistakes && after.bad.size > before.bad.size) SND.boop();
-    else if (lineFinished(before, after, i)) SND.chime();
-    const el = cells[i];
-    if (v && !reduced()) { el.classList.remove("placed"); void el.offsetWidth; el.classList.add("placed"); }
-    return true;
-  }
-  function lineFinished(b, a, i) {
-    const [r, c] = rc(i);
-    const ok = (s) => s.toys === s.need && s.toys + s.water === n;
-    return (!ok(b.rows[r]) && ok(a.rows[r])) || (!ok(b.cols[c]) && ok(a.cols[c]));
-  }
-  function afterMove() {
-    renderAll(); persist();
-    if (hist.length === 3) setHint(tipFor());
-    checkWin();
-  }
-  function undo() {
-    if (won || busy || !hist.length) return;
-    grid = hist.pop(); SND.tick(); renderAll(); persist();
-  }
-  function restart() {
-    if (won || busy || grid.every((v) => v === 0)) return;
-    hist.push(grid.slice()); grid = new Array(n * n).fill(0); SND.tick(); renderAll(); persist();
-    setHint("A fresh bath. The numbers are all still true!");
-  }
-  // tap a full row or column number: the rest of that line is bubbles
-  function fillLine(isRow, k) {
-    if (won || busy) return;
-    const s = check()[isRow ? "rows" : "cols"][k];
-    if (s.toys !== s.need) { setHint(s.toys > s.need ? "That line has too many toys already." : `That line still needs ${s.need - s.toys} more toy square${s.need - s.toys === 1 ? "" : "s"}.`); nudge(isRow ? rowClues[k] : colClues[k]); return; }
-    beginMove();
-    let any = false;
-    for (let j = 0; j < n; j++) { const i = isRow ? k * n + j : j * n + k; if (!isGiven(i) && grid[i] === 0) { grid[i] = 2; any = true; } }
-    if (any) SND.bubble();
-    endMove();
-  }
-
-  // ---------- pointer: tap cycles, drag paints the same mark, right-click goes back ----------
-  const board = $("board");
-  let drag = null;
-  board.addEventListener("pointerdown", (e) => {
-    const cl = e.target.closest(".clue");
-    if (cl) { if (cl.dataset.row !== undefined) fillLine(true, +cl.dataset.row); else fillLine(false, +cl.dataset.col); return; }
-    const el = e.target.closest(".cell");
-    if (!el || (e.pointerType === "mouse" && e.button !== 0)) return;
-    const i = +el.dataset.i;
-    focusCell(i, false);
-    if (won || busy) return;
-    if (isGiven(i)) { nudge(el); setHint("That square was shown at the start, so it can't change."); return; }
-    e.preventDefault();
-    board.setPointerCapture && board.setPointerCapture(e.pointerId);
-    beginMove();
-    const v = forward(grid[i]);
-    drag = { id: e.pointerId, v, seen: new Set([i]), x: e.clientX, y: e.clientY };
-    mark(i, v);
+  function wiggle(id) { const el = $("big").querySelector(`.toy[data-id="${id}"]`); if (!el || reduced()) return; el.classList.remove("wig"); void el.offsetWidth; el.classList.add("wig"); }
+  function nudge(el) { if (!el || reduced()) return; el.classList.remove("nudge"); void el.offsetWidth; el.classList.add("nudge"); }
+  $("shuffleBtn").addEventListener("click", () => { if (G.phase !== "hide") return; G.mine = R.randomFleet(); SND.shuffle(); save(); render(); });
+  $("readyBtn").addEventListener("click", () => {
+    if (G.phase !== "hide") return;
+    G.phase = "play"; G.turn = "me"; save(); SND.chime();
+    render(); fit();
+    say(pick(PALS[G.pal].hello));
+    hintLine("Tap a square of their water. A ripple means nothing's there; a float means you found something, but never what!");
   });
-  board.addEventListener("pointermove", (e) => {
-    if (!drag || e.pointerId !== drag.id) return;
-    // a fast finger skips squares between two moves: visit the points in between too
-    const step = Math.max(6, cells[0].offsetWidth / 3);
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y, k = Math.max(1, Math.ceil(Math.hypot(dx, dy) / step));
-    for (let s = 1; s <= k; s++) {
-      const el = document.elementFromPoint(drag.x + dx * s / k, drag.y + dy * s / k);
-      const c = el && el.closest && el.closest(".cell");
-      if (!c) continue;
-      const i = +c.dataset.i;
-      if (drag.seen.has(i)) continue;
-      drag.seen.add(i);
-      mark(i, drag.v);
-    }
-    drag.x = e.clientX; drag.y = e.clientY;
+
+  // ---------------- taking turns ----------------
+  $("big").addEventListener("click", (e) => {
+    if (!G || G.phase !== "play") return;
+    const b = e.target.closest(".cell"); if (!b) return;
+    yourLook(+b.dataset.i);
   });
-  const endDrag = (e) => { if (drag && e.pointerId === drag.id) { drag = null; endMove(); } };
-  board.addEventListener("pointerup", endDrag);
-  board.addEventListener("pointercancel", endDrag);
-  board.addEventListener("contextmenu", (e) => {
-    e.preventDefault();
-    const el = e.target.closest(".cell");
-    if (!el || won || busy) return;
-    const i = +el.dataset.i;
-    if (isGiven(i)) { nudge(el); return; }
-    beginMove(); mark(i, backward(grid[i])); endMove();
+  $("big").addEventListener("keydown", (e) => {
+    if (!G || G.phase !== "play") return;
+    const b = e.target.closest(".cell"); if (!b) return;
+    const i = +b.dataset.i, r = Math.floor(i / N), c = i % N;
+    const mv = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];
+    if (mv) { e.preventDefault(); const j = Math.min(N - 1, Math.max(0, r + mv[0])) * N + Math.min(N - 1, Math.max(0, c + mv[1])); focusCell(j); }
   });
-  function nudge(el) {
-    if (reduced() || !el) return;
-    el.animate([{ transform: "translateX(0)" }, { transform: "translateX(-3px)" }, { transform: "translateX(3px)" }, { transform: "translateX(0)" }], { duration: 220 });
-  }
+  function focusCell(i) { const cells = $("big").querySelectorAll(".cell"); cells.forEach((x, j) => { x.tabIndex = j === i ? 0 : -1; }); cells[i].focus({ preventScroll: true }); }
 
-  // ---------- keyboard ----------
-  function focusCell(i, move = true) {
-    if (cells[focusIdx]) cells[focusIdx].tabIndex = -1;
-    focusIdx = i; cells[i].tabIndex = 0;
-    if (move) cells[i].focus();
+  function yourLook(i) {
+    if (busy || G.turn !== "me" || G.phase !== "play") { if (G.turn === "them") hintLine(`Wait for ${PALS[G.pal].name} to look first.`); return; }
+    if (i in G.my) { SND.boop(); hintLine("You've looked there already. Try a square with no ripple or float."); return; }
+    busy = true; aim = -1; clearAim();
+    const found = !!R.toyAt(G.theirs, i);
+    G.my[i] = found; G.n++;
+    ripple($("big"), i, found);
+    if (found) { SND.plink(); say(pick(PALS[G.pal].youHit)); } else { SND.splash(); say(pick(PALS[G.pal].youMiss)); }
+    $("big").querySelector(".marks").innerHTML = calm(marksHtml(G.my, false, G.theirs));
+    pop($("big"), i);
+    tally();
+    if (R.allFound(G.my)) { G.phase = "over"; G.winner = "me"; save(); end(); return; }
+    G.turn = "them"; save(); render();
+    hintLine(found ? "You found something! Squares diagonal to it can't hold a toy." : "Just water. Their turn now.");
+    theirTurn();
   }
-  board.addEventListener("keydown", (e) => {
-    const el = e.target.closest(".cell");
-    if (!el) return;
-    const i = +el.dataset.i, [r, c] = rc(i), k = e.key;
-    let to = -1;
-    if (k === "ArrowLeft" && c > 0) to = i - 1;
-    else if (k === "ArrowRight" && c < n - 1) to = i + 1;
-    else if (k === "ArrowUp" && r > 0) to = i - n;
-    else if (k === "ArrowDown" && r < n - 1) to = i + n;
-    if (to >= 0) { e.preventDefault(); focusCell(to); return; }
-    let v = -1;
-    if (k === " " || k === "Enter") { e.preventDefault(); v = e.shiftKey ? backward(grid[i]) : forward(grid[i]); }
-    else if (k === "t" || k === "T") v = 1;
-    else if (k === "b" || k === "B") v = 2;
-    else if (k === "Backspace" || k === "Delete") { e.preventDefault(); v = 0; }
-    if (v >= 0) {
-      if (isGiven(i)) { nudge(el); return; }
-      beginMove(); mark(i, v); endMove();
-    }
+  async function theirTurn() {
+    busy = true; render();
+    $("turn").textContent = `${PALS[G.pal].name}'s turn`;
+    const game = G;
+    await wait(reduced() ? 350 : 650);
+    if (G !== game || G.phase !== "play") return;
+    say(pick(PALS[G.pal].think)); SND.think();
+    $("who").classList.add("thinking");
+    await wait(reduced() ? 400 : 700 + Math.random() * 500);
+    $("who").classList.remove("thinking");
+    if (G !== game || G.phase !== "play") return;
+    const i = BOTS.pick(PALS[G.pal].bot, G.their);
+    const found = !!R.toyAt(G.mine, i);
+    G.their[i] = found;
+    $("mine").querySelector(".marks").innerHTML = calm(marksHtml(G.their, true, G.mine));
+    ripple($("mine"), i, found); pop($("mine"), i);
+    if (found) { SND.plink(true); say(pick(PALS[G.pal].meHit)); hop(); } else { SND.splash(true); say(pick(PALS[G.pal].meMiss)); }
+    tally();
+    if (R.allFound(G.their)) { G.phase = "over"; G.winner = "them"; save(); end(); return; }
+    await wait(reduced() ? 200 : 450);
+    if (G !== game) return;
+    G.turn = "me"; busy = false; save(); render();
+    hintLine(found ? `${PALS[G.pal].name} found something in your harbour. Your turn!` : "Your turn!");
+  }
+  function ripple(board, i, found) {
+    if (reduced() || !ART.splashRing) return;
+    const m = document.createElement("div");
+    m.className = "mk mk-ring" + (found ? " found" : "");
+    m.style.setProperty("--r", Math.floor(i / N)); m.style.setProperty("--c", i % N);
+    m.innerHTML = ART.splashRing();
+    board.appendChild(m); setTimeout(() => m.remove(), 900);
+  }
+  function pop(board, i) { if (reduced()) return; const el = board.querySelector(`.marks .mk[data-i="${i}"]`); if (el) el.classList.add("just"); }
+  function hop() { const w = $("who"); if (reduced()) return; w.classList.remove("hop"); void w.offsetWidth; w.classList.add("hop"); }
+
+  // ---------------- hint: a good square, the way Pickle would choose ----------------
+  $("hintBtn").addEventListener("click", () => {
+    if (!G || G.phase !== "play" || busy || G.turn !== "me") return;
+    aim = BOTS.best(G.my); if (aim < 0) return;
+    clearAim();
+    const el = document.createElement("div");
+    el.className = "mk mk-aim"; el.style.setProperty("--r", Math.floor(aim / N)); el.style.setProperty("--c", aim % N);
+    $("big").appendChild(el);
+    const open = Object.keys(G.my).some((k) => G.my[k] === true && !R.deduce(G.my).runs.flat().includes(+k));
+    hintLine(open ? "Toys are straight lines, so look right beside a find: this square is a good bet." : "This square could hold the most toys, counting every way they could still be hiding.");
+    say(pick(PALS[G.pal].hint));
+    focusCell(aim);
   });
-  document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && (e.key === "z" || e.key === "Z")) { e.preventDefault(); undo(); } });
+  const clearAim = () => $("big").querySelectorAll(".mk-aim").forEach((x) => x.remove());
 
-  // ---------- hint line and Hint button ----------
-  function setHint(s) { $("hint").textContent = s; }
-  const TIPS = [
-    "Tap a square: toy, then bubbles, then empty again. Drag to paint several.",
-    "A 0 means that whole row or column is bubbles.",
-    "Squares touching a toy corner to corner are always bubbles.",
-    "When a number has all its toys, tap it to fill the rest with bubbles.",
-    "A duck is one square with bubbles all around it.",
-  ];
-  const tipFor = () => TIPS[(hist.length + n) % TIPS.length];
-
-  function hint() {
-    if (won || busy || !P) return;
-    // first, kindly point out a mark that doesn't match the answer
-    const wrong = [];
-    for (let i = 0; i < n * n; i++) if (!isGiven(i) && grid[i] && (grid[i] === 1) !== (P.sol[i] !== "w")) wrong.push(i);
-    if (wrong.length) {
-      const i = wrong[0], [r, c] = rc(i);
-      focusCell(i);
-      flash(cells[i]);
-      setHint(`Row ${r + 1}, column ${c + 1} doesn't look quite right. Have another look!`);
-      return;
+  // ---------------- the end: everything rises out of the water ----------------
+  async function end() {
+    busy = true; render();
+    const won = G.winner === "me", P = PALS[G.pal];
+    const r = rec(G.pal); if (won) r.w++; else r.l++; S.rec[G.pal] = r; save();
+    say(pick(won ? P.lose : P.win));
+    const token = ending = {};
+    const host = $("winHost");
+    let skipped = false, show = null;
+    const skip = () => { skipped = true; if (show) show.skip(); finishReveal(); };
+    host.hidden = false; host.className = "win-host catch";
+    const onTap = (e) => { if (e.type === "keydown" && !["Enter", " ", "Escape"].includes(e.key)) return; e.preventDefault && e.type === "keydown" && e.preventDefault(); skip(); };
+    host.addEventListener("pointerdown", onTap); document.addEventListener("keydown", onTap);
+    const cleanup = () => { host.removeEventListener("pointerdown", onTap); document.removeEventListener("keydown", onTap); host.hidden = true; host.className = "win-host"; host.innerHTML = ""; };
+    await reveal(() => skipped || ending !== token);
+    if (ending !== token) { cleanup(); return; }
+    if (won && !skipped && window.WINS && WINS.list && WINS.list.length) {
+      const pickShow = WINS.list[S.winIdx % WINS.list.length]; S.winIdx = (S.winIdx + 1) % WINS.list.length; save();
+      host.className = "win-host catch show";
+      try {
+        show = WINS.play(pickShow.id, host, { friend: G.pal, name: P.name, reduced: reduced(), fleet: R.FLEET.filter((t) => t.len > 1).map((t) => ({ len: t.len, look: t.look })), ducks: R.FLEET.filter((t) => t.len === 1).length });
+        await show.done;
+      } catch (e) { /* a show that can't play is skipped */ }
+    } else if (!won && !skipped) {
+      SND.lose(); hop(); await wait(reduced() ? 300 : 1400);
     }
-    // then a square that follows from what's already there, else any square of the answer
-    const easy = sureSquare();
-    const i = easy >= 0 ? easy : pickUnknown();
-    if (i < 0) return;
-    hintsUsed++;
-    beginMove(); mark(i, P.sol[i] === "w" ? 2 : 1); endMove();
-    focusCell(i);
-    flash(cells[i]);
-    const [r, c] = rc(i);
-    setHint(easy >= 0 ? reason(i) : `Row ${r + 1}, column ${c + 1} has ${P.sol[i] === "w" ? "bubbles" : "a toy"}.`);
+    cleanup();
+    if (ending !== token) return;
+    openEnd();
   }
-  function flash(el) { el.classList.remove("hinted"); void el.offsetWidth; el.classList.add("hinted"); }
-  // a square the player could already know: next to a toy at a corner, or in a full row or column
-  function sureSquare() {
-    const k = check();
-    for (let i = 0; i < n * n; i++) {
-      if (isGiven(i) || grid[i] !== 0) continue;
-      const [r, c] = rc(i);
-      if (toyRC(r - 1, c - 1) || toyRC(r - 1, c + 1) || toyRC(r + 1, c - 1) || toyRC(r + 1, c + 1)) return i;
-      if (k.rows[r].toys === k.rows[r].need || k.cols[c].toys === k.cols[c].need) return i;
-    }
-    return -1;
-  }
-  function reason(i) {
-    const [r, c] = rc(i), k = check();
-    if (k.rows[r].toys === k.rows[r].need) return `Row ${r + 1} already has all its toys, so the rest is bubbles.`;
-    if (k.cols[c].toys === k.cols[c].need) return `Column ${c + 1} already has all its toys, so the rest is bubbles.`;
-    return "Toys never touch, not even at a corner, so that square is bubbles.";
-  }
-  function pickUnknown() {
-    const left = [];
-    for (let i = 0; i < n * n; i++) if (!isGiven(i) && grid[i] === 0) left.push(i);
-    const toys = left.filter((i) => P.sol[i] !== "w");
-    const from = toys.length ? toys : left;
-    return from.length ? from[Math.floor(Math.random() * from.length)] : -1;
-  }
-
-  // ---------- the win ----------
-  function checkWin() {
-    for (let i = 0; i < n * n; i++) if (toyAt(i) !== (P.sol[i] !== "w")) return;
-    won = true;
-    for (let i = 0; i < n * n; i++) if (!isGiven(i) && grid[i] === 0) grid[i] = 2;
-    const t = Math.round(elapsed), bk = bestKey(), prev = S.best[bk], isBest = !prev || t < prev;
-    if (isBest) S.best[bk] = t;
-    S.solved[bk] = (S.solved[bk] || 0) + 1;
-    if (daily() && S.daily.date !== today()) {
-      S.daily.streak = S.daily.date === dayBefore(today()) ? S.daily.streak + 1 : 1;
-      S.daily.date = today();
-    }
-    persist();
-    renderAll();
-    celebrate(() => showRibbon(t, isBest, !prev));
-  }
-  function celebrate(then) {
-    const b = $("board");
-    b.classList.add("won");
-    SND.win();
-    $("orn").classList.add("cheer");
-    if (reduced()) { setTimeout(then, 300); return; }
-    let last = 0;
-    cells.forEach((el, i) => {
-      const [r, c] = rc(i), d = (r + c) * 45;
-      last = Math.max(last, d);
-      setTimeout(() => el.classList.add(toyAt(i) ? "bob" : "pop"), d);
+  // their toys rise up out of the water (boats float up, duckies plop down); yours do a little bob
+  let revealDone = null;
+  function finishReveal() { if (revealDone) revealDone(); }
+  function reveal(stop) {
+    return new Promise((ok) => {
+      revealDone = () => { revealDone = null; $("big").querySelectorAll(".toy").forEach((t) => { t.classList.remove("hidden-under"); t.classList.add("up"); }); ok(); };   // skipped or done: every toy is up
+      const big = $("big"), toys = big.querySelector(".toys");
+      toys.innerHTML = G.theirs.map((t) => toyHtml(t, " hidden-under")).join("");
+      big.querySelector(".marks").innerHTML = calm(marksHtml(G.my, false, G.theirs));
+      if (reduced()) { setTimeout(() => revealDone && revealDone(), 300); return; }
+      const els = [...toys.querySelectorAll(".toy")];
+      els.forEach((el, k) => setTimeout(() => {
+        if (stop() || !revealDone) return;
+        const duck = el.classList.contains("is-duck");
+        el.classList.remove("hidden-under"); el.classList.add(duck ? "plop" : "rise");
+        if (duck) { SND.plop(); SND.squeak(0.35); } else SND.rise();
+      }, 500 + k * 520));
+      $("mine").querySelectorAll(".toy.is-duck").forEach((el, k) => setTimeout(() => { if (!stop()) el.classList.add("bob"); }, 600 + k * 300));
+      setTimeout(() => revealDone && revealDone(), 500 + els.length * 520 + 900);
     });
-    setTimeout(then, last + 500);
   }
-  function showRibbon(t, isBest, first) {
-    $("r-art").innerHTML = T.toyPicture(1) + T.toyPicture(2);
-    const what = daily() ? "Daily bath" : `${SIZES[S.size]} · ${DIFFS[S.diff]}`;
-    $("r-sub").innerHTML = `${what} · ${fmt(t)}` +
-      (isBest ? `<br><span class="nb">${first ? "Your first bath here!" : "New best time!"}</span>` : `<br>Best ${fmt(S.best[bestKey()])}`) +
-      (daily() && S.daily.streak > 1 ? ` · ${S.daily.streak}-day streak` : "");
-    $("best").textContent = fmt(S.best[bestKey()]);
-    $("best-pill").classList.toggle("new-best", isBest);
-    $("next-btn").textContent = daily() ? "Play Endless" : "Next puzzle";
-    $("ribbon").classList.add("show");
-    setHint("All found! Every toy is safe and sound.");
-    setTimeout(() => $("next-btn").focus({ preventScroll: true }), 300);
+  function finishNow() { render(); $("big").querySelectorAll(".toy").forEach((t) => t.classList.add("up")); openEnd(); }
+  function openEnd() {
+    const won = G.winner === "me", P = PALS[G.pal], r = rec(G.pal);
+    $("endArt").innerHTML = won ? ART.duck() : headSvg(G.pal);
+    $("endTitle").textContent = won ? "You found them all!" : `${P.name} found them all!`;
+    const looks = Object.keys(G.my).length;
+    $("endSub").textContent = (won ? `All ${R.TOTAL} toy squares in ${looks} looks. ` : `You found ${R.foundCount(G.my)} of ${R.TOTAL}. So close! `) + `You and ${P.name}: ${r.w} won · ${r.l} lost.`;
+    $("endCard").hidden = false; $("cardBtn").hidden = true; busy = false;
+    hintLine(won ? "Every one of their toys is up out of the water." : `Here's where ${P.name}'s toys were hiding.`);
+    $("againBtn").focus({ preventScroll: true });
+    placeEnd();
   }
-  function hideRibbon() { $("ribbon").classList.remove("show"); $("orn").classList.remove("cheer"); }
-
-  // ---------- buttons ----------
-  $("modes").addEventListener("click", (e) => {
-    const t = e.target.closest("[data-m]");
-    if (!t || t.dataset.m === S.mode) return;
-    persist(); S.mode = t.dataset.m; save(); loadGame(false);
+  function placeEnd() {
+    const card = $("endCard"); if (card.hidden) return;
+    const b = $("big").getBoundingClientRect();
+    card.style.top = Math.max(8, b.top + b.height / 2 - card.offsetHeight / 2 + window.scrollY) + "px";
+  }
+  window.addEventListener("resize", placeEnd);
+  function closeEnd() { $("endCard").hidden = true; }
+  $("admireBtn").addEventListener("click", () => { closeEnd(); $("cardBtn").hidden = false; hintLine("Every toy is up out of the water. Tap The result to see the card again."); });
+  $("cardBtn").addEventListener("click", () => { openEnd(); });
+  $("againBtn").addEventListener("click", () => { ending = null; newGame(G.pal); });
+  $("pickBtn").addEventListener("click", () => { ending = null; closeEnd(); S.pal = G.pal; G = null; show("menu"); drawMenu(); });
+  $("menuBtn").addEventListener("click", () => {
+    if (G && G.phase === "play") { $("leave").returnValue = ""; $("leave").showModal(); return; }
+    ending = null; closeEnd(); G = null; show("menu"); drawMenu();
   });
-  $("sizes").addEventListener("click", (e) => { const t = e.target.closest("[data-s]"); if (t && t.dataset.s !== S.size) { persist(); S.size = t.dataset.s; save(); loadGame(false); } });
-  $("diffs").addEventListener("click", (e) => { const t = e.target.closest("[data-d]"); if (t && t.dataset.d !== S.diff) { persist(); S.diff = t.dataset.d; save(); loadGame(false); } });
-  $("undo-btn").addEventListener("click", undo);
-  $("restart-btn").addEventListener("click", restart);
-  $("hint-btn").addEventListener("click", hint);
-  $("new-btn").addEventListener("click", () => { persist(); loadGame(true); });
-  $("next-btn").addEventListener("click", () => {
-    if (daily()) { S.mode = "endless"; save(); loadGame(false); } else loadGame(true);
-  });
-  $("admire-btn").addEventListener("click", () => { hideRibbon(); setHint("Lovely! Tap New puzzle when you're ready for another bath."); });
+  $("leave").addEventListener("close", () => { if ($("leave").returnValue === "go") { G = null; show("menu"); drawMenu(); } });
 
-  // help pictures
-  const mini = (kinds, cls = "") => `<span class="mini ${cls}">${kinds.map((k) => `<span class="mc${k === "w" ? " water" : k ? " toy" : ""}">${k ? T.piece(k) : ""}</span>`).join("")}</span>`;
-  $("rule-1").innerHTML = `<span class="mini-num">2</span>` + mini(["c", "w", "w", "c"]);
-  $("rule-2").innerHTML = mini(["c"]) + mini(["L", "MH", "R"]);
-  $("rule-3").innerHTML = `<span class="mini grid2">${["c", "w", "w", "c"].map((k) => `<span class="mc${k === "w" ? " water" : " toy oops"}">${T.piece(k)}</span>`).join("")}</span>` + HOUSE_ICONS.svg("no");
-  $("help-btn").addEventListener("click", () => $("help").showModal());
-  $("settings-btn").addEventListener("click", () => { $("opt-sound").checked = S.opts.sound; $("opt-mistakes").checked = S.opts.mistakes; $("settings").showModal(); });
-  $("opt-sound").addEventListener("change", (e) => { S.opts.sound = e.target.checked; save(); SND.set(S.opts.sound); if (S.opts.sound) SND.toy(); });
-  $("opt-mistakes").addEventListener("change", (e) => { S.opts.mistakes = e.target.checked; save(); renderAll(); });
+  // ---------------- help, settings ----------------
+  function drawHow() {
+    // a tiny animated board: a look that finds nothing, then one that finds something (the last step stays put)
+    $("how").innerHTML = `<div class="how-board">${Array.from({ length: 16 }, (_, k) => `<i class="hc${(Math.floor(k / 4) + k) % 2 ? " alt" : ""}"></i>`).join("")}
+      <div class="how-mk m1">${ART.miss()}</div><div class="how-mk m2">${ART.hit()}</div><div class="how-mk m3">${ART.nope()}</div><div class="how-mk m4">${ART.nope()}</div>
+      <div class="how-tap"></div></div>`;
+  }
+  $("helpBtn").addEventListener("click", () => { drawHow(); $("help").showModal(); });
+  $("help").addEventListener("close", () => { if (!S.seenHelp) { S.seenHelp = true; save(); } });
+  $("setBtn").addEventListener("click", () => { $("optSound").checked = S.opts.sound; $("optDots").checked = S.opts.dots; $("settings").showModal(); });
+  $("optSound").addEventListener("change", (e) => { S.opts.sound = e.target.checked; SND.set(S.opts.sound); save(); if (S.opts.sound) SND.chime(); });
+  $("optDots").addEventListener("change", (e) => { S.opts.dots = e.target.checked; save(); if (G && G.phase !== "hide") render(); });
 
-  // ---------- go ----------
-  renderChrome();
-  loadGame(false);
-  if (!S.seenHelp) { S.seenHelp = true; save(); $("help").showModal(); }
+  // ---------------- start ----------------
+  show("menu"); drawMenu(); fit();
+  if (!S.seenHelp) { drawHow(); $("help").showModal(); }
+  window.__da = { get G() { return G; }, S, newGame, PALS, yourLook, get busy() { return busy; } };   // for testing
 })();
-// the house soft tap for buttons that make no sound of their own (house-kit.js)
-if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.tap());

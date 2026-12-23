@@ -1,9 +1,9 @@
-/* Bath Time offline helper: keeps a copy of this game on the device so it plays with no internet.
- * It only looks after this game's own folder (plus its font and game engine). When online it
+/* Ducks Ahoy! offline helper: keeps a copy of this game on the device so it plays with no internet.
+ * It only looks after this game's own folder (plus its font). When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "bath-time-v";
-const CACHE = PREFIX + "3";
-const SHELL = [ "./", "css/house-frame.css", "css/style.css", "index.html", "js/engine.js", "js/game.js", "js/house-icons.js", "js/house-kit.js", "js/maker.js", "js/sound.js", "js/theme.js" ];
+const CACHE = PREFIX + "4";
+const SHELL = [ "./", "index.html", "css/house-frame.css", "css/style.css", "js/house-kit.js", "js/house-icons.js", "js/sound.js", "js/winfx.js", "js/art.js", "js/friends.js", "js/rules.js", "js/bots.js", "js/wins.js", "js/game.js", "og-image.jpg" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;
 const key = (url) => { const u = new URL(url, self.registration.scope); u.search = ""; u.hash = ""; return u.href; };
@@ -39,7 +39,7 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = req.url;
-  if (OUTSIDE_HOSTS.test(url)) {   // fonts and the game engine never change at the same address: copy first
+  if (OUTSIDE_HOSTS.test(url)) {   // fonts never change at the same address: copy first
     e.respondWith(caches.open(CACHE).then((c) => c.match(url).then((hit) => hit || fetch(req).then((res) => {
       if (res.ok || res.type === "opaque") c.put(url, res.clone());
       return res;

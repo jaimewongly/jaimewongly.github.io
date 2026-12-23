@@ -1,5 +1,5 @@
-// Soft, cozy sounds made with the Web Audio API (no sound files).
-// Everything runs through one quiet master gain and a gentle low-pass filter.
+// Ducks Ahoy!: soft, cozy sounds made with the Web Audio API (no sound files).
+// Everything runs through one quiet master gain, a gentle low-pass filter, then the house compressor and limiter.
 window.SND = (() => {
   let ctx = null, master = null, on = true;
 
@@ -144,36 +144,73 @@ window.SND = (() => {
     draw(v);
   }
 
-  // loudness of each Sound Lab sound, matched to the sound it replaced
-  const LAB_LEVEL = { sun: 1.02, moon: 1.23, win: 0.708, clear: 0.97, mistake: 1.76, line: 1.12, tap: 1.8 };
+  // loudness of each sound, matched by measuring (sound-lab tools/volume-check): the most-heard ones, splash and
+  // plink, at the house -32; fanfares no more than about 11 dB above
+  const LAB_LEVEL = { splash: 2.6, plink: 0.86, tap: 1.8, place: 2.5, pick: 3.0, turn: 7.0, shuffle: 2.0, rise: 1.6, plop: 1.7,
+    squeak: 2.7, toot: 1.6, win: 1.4, lose: 1.2, chime: 1.9, think: 3.4, mistake: 1.76 };
 
-  return {
+  const api = {
     get on() { return on; },
     set(v) { on = !!v; },
     unlock() { ensure(); },
+    get ctx() { return ctx; },
+    get out() { return master; },
+    LN, LINST, lab,
 
-    // a toy: "Sunbeam" from the Sound Lab, a bright little glockenspiel note
-    toy() { lab(LAB_LEVEL.sun, (v) => v.bell({ f: LN.A5, vol: 0.12, parts: LINST.glock, len: 0.4, wet: 0.25 })); },
-    // bubbles: "Moonbeam" from the Sound Lab, a soft, dreamy celesta note
-    bubble() { lab(LAB_LEVEL.moon, (v) => v.bell({ f: LN.E5, vol: 0.14, parts: LINST.celesta, len: 0.6, wet: 0.35 })); },
-    // clearing a square, undo: "Puff" from the Sound Lab's house sounds, a little puff of air
-    tick() { lab(LAB_LEVEL.clear, (v) => v.noise({ filter: "lowpass", f: 2400, to: 900, dur: 0.1, vol: 0.12, attack: 0.02 })); },
     // a button with no sound of its own: the house Soft Tick, a tiny wooden tick
     tap() { lab(LAB_LEVEL.tap, (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: "triangle", lp: 3200, attack: 0.002 })); },
-    // a rule break just appeared: "Sleepy Yawn" from the Sound Lab, a little wobbly yawn
-    boop() { lab(LAB_LEVEL.mistake, (v) => v.tone({ f: LN.B4, to: LN.F5, glide: 0.12, dur: 0.24, vol: 0.12, type: "triangle", lp: 1600, attack: 0.03, vib: [6, 8] }), 0.06); },
-    // a row or column is full and follows every rule: "Glock Pair" from the Sound Lab's house sounds
-    chime(t = 0.05) {
-      lab(LAB_LEVEL.line, (v) => {
+    // picking a friend or a chip: a soft wooden tock
+    pick() { lab(LAB_LEVEL.pick, (v) => { v.tone({ f: 640, to: 520, dur: 0.08, vol: 0.1, type: "triangle", lp: 2400 }); }); },
+    // a toy set down in your harbour while hiding them: a little wooden "tock" with a drop of water
+    place() { lab(LAB_LEVEL.place, (v) => { v.tone({ f: 420, to: 340, dur: 0.09, vol: 0.12, type: "triangle", lp: 1800 }); v.noise({ at: 0.02, filter: "lowpass", f: 1800, to: 500, dur: 0.12, vol: 0.05 }); }); },
+    // a toy turned round
+    turn() { lab(LAB_LEVEL.turn, (v) => v.noise({ filter: "bandpass", f: 900, to: 2600, glide: 0.12, dur: 0.14, vol: 0.09, q: 1.2 })); },
+    // shuffle: a quick run of bubbles
+    shuffle() { lab(LAB_LEVEL.shuffle, (v) => [0, 0.06, 0.12, 0.18].forEach((at, i) => v.tone({ at, f: 520 + i * 160, to: 900 + i * 200, glide: 0.06, dur: 0.08, vol: 0.07, lp: 2600 }))); },
+    // nothing there: a soft watery splash, lower when it lands in your own harbour
+    splash(mine = false) {
+      const k = mine ? 0.8 : 1;
+      lab(LAB_LEVEL.splash, (v) => {
+        v.noise({ filter: "lowpass", f: 2600 * k, to: 500 * k, glide: 0.25, dur: 0.3, vol: 0.13, attack: 0.01, wet: 0.2 });
+        v.tone({ at: 0.03, f: 300 * k, to: 760 * k, glide: 0.09, dur: 0.12, vol: 0.06, lp: 1600 });
+      });
+    },
+    // found something: a bright glockenspiel "plink" (the same for a duck or a boat: hits stay secret)
+    plink(mine = false) {
+      lab(LAB_LEVEL.plink, (v) => {
+        v.bell({ f: mine ? LN.D5 : LN.A5, vol: 0.12, parts: LINST.glock, len: 0.5, wet: 0.3 });
+        v.noise({ filter: "lowpass", f: 1800, to: 600, dur: 0.16, vol: 0.05 });
+      });
+    },
+    // the friend is thinking: a tiny two-note hum
+    think() { lab(LAB_LEVEL.think, (v) => { v.tone({ f: LN.E5, dur: 0.1, vol: 0.05, type: "triangle", lp: 1800 }); v.tone({ at: 0.12, f: LN.G5, dur: 0.1, vol: 0.05, type: "triangle", lp: 1800 }); }); },
+    // a boat rising out of the water at the end: a slow bubbly glide up
+    rise(at = 0) { lab(LAB_LEVEL.rise, (v) => { v.tone({ f: 260, to: 620, glide: 0.5, dur: 0.55, vol: 0.07, lp: 1400, vib: [9, 10] }); v.noise({ at: 0.05, filter: "bandpass", f: 700, to: 1600, dur: 0.45, vol: 0.05, q: 2 }); }, at); },
+    // a rubber duck plopping down: a little "bloop" and a ripple
+    plop(at = 0) { lab(LAB_LEVEL.plop, (v) => { v.tone({ f: 880, to: 280, glide: 0.12, dur: 0.16, vol: 0.1, lp: 2200 }); v.noise({ at: 0.06, filter: "lowpass", f: 1500, to: 400, dur: 0.18, vol: 0.06 }); }, at); },
+    // a rubber duck squeak
+    squeak(at = 0) { lab(LAB_LEVEL.squeak, (v) => { v.tone({ f: 1100, to: 1600, glide: 0.07, dur: 0.14, vol: 0.06, type: "triangle", lp: 3000, vib: [24, 30] }); }, at); },
+    // a soft boat horn: two warm notes together
+    toot(at = 0) { lab(LAB_LEVEL.toot, (v) => { [LN.G3, LN.D4].forEach((f) => v.tone({ f, dur: 0.42, vol: 0.06, type: "triangle", lp: 900, attack: 0.04, vib: [5, 2] })); }, at); },
+    // a little two-bell chime
+    chime(at = 0.05) {
+      lab(LAB_LEVEL.chime, (v) => {
         v.bell({ f: LN.G5, vol: 0.06, parts: LINST.glock, wet: 0.3 });
         v.bell({ at: 0.08, f: LN.C6, vol: 0.06, parts: LINST.glock, wet: 0.3 });
-      }, t);
+      }, at);
     },
-    // the win: "Music-Box Sky" from the Sound Lab, a sweet little music-box melody when every toy is found
-
-    win(t = 0) {
+    // a sleepy "oops": you tapped a square you already tried
+    boop() { lab(LAB_LEVEL.mistake, (v) => v.tone({ f: LN.B4, to: LN.F5, glide: 0.12, dur: 0.24, vol: 0.12, type: "triangle", lp: 1600, attack: 0.03, vib: [6, 8] }), 0.06); },
+    // you found every toy: "Music-Box Sky" from the Sound Lab
+    win(at = 0) {
       lab(LAB_LEVEL.win, (v) => [[LN.E6, 0], [LN.D6, 0.15], [LN.C6, 0.3], [LN.G5, 0.45], [LN.C6, 0.65], [LN.E6, 0.8], [LN.G6, 1.0]]
-        .forEach(([f, at]) => v.bell({ at, f, vol: 0.1, parts: LINST.musicBox, wet: 0.35 })), t);
+        .forEach(([f, at2]) => v.bell({ at: at2, f, vol: 0.1, parts: LINST.musicBox, wet: 0.35 })), at);
+    },
+    // the friend found all of yours first: a gentle, warm little "good game" (never a sad trombone)
+    lose(at = 0) {
+      lab(LAB_LEVEL.lose, (v) => [[LN.C5, 0], [LN.E5, 0.16], [LN.G5, 0.32], [LN.E5, 0.5]].forEach(([f, at2]) =>
+        v.bell({ at: at2, f, vol: 0.08, parts: LINST.celesta, len: 0.9, wet: 0.35 })), at);
     },
   };
+  return api;
 })();
