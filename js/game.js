@@ -16,6 +16,7 @@
   S.opts = Object.assign(blank().opts, S.opts || {});
   if (!["sheets", "endless", "daily"].includes(S.mode)) S.mode = "sheets";
   ["games", "best", "solved", "daily"].forEach(k => { if (!S[k] || typeof S[k] !== "object") S[k] = {}; });
+  if (!S.cur || !SIZES.includes(S.cur.n) || !DIFFS.includes(S.cur.diff)) S.cur = blank().cur;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode: play on without saving */ } };
   SND.set(S.opts.sound);
 
@@ -59,25 +60,28 @@
     if (mode() !== "daily") S.cur = { n, diff };
     gameKey = keyFor();
     const saved = S.games[gameKey];
-    const usable = saved && saved.p && saved.p.n === n && Array.isArray(saved.parcels) && (force === undefined || force === "keep");
+    // a saved sheet is only used when it's whole, so a damaged save can't stop the game
+    const box = q => q && [q.r, q.c, q.h, q.w].every(Number.isInteger);
+    const whole = q => !!q && typeof q === "object" && Array.isArray(q.parcels) && q.parcels.every(box);
+    const usable = whole(saved) && saved.p && saved.p.n === n && Array.isArray(saved.p.clues) && Array.isArray(saved.p.sol) && (force === undefined || force === "keep");
     const token = ++loadToken;
     setRunning(false);
     clearFx();
     $("win").hidden = true;
     if (usable && !(saved.done && force !== "keep")) {
-      idx = saved.idx; puz = saved.p; parcels = saved.parcels; hist = saved.hist || []; elapsed = saved.time || 0; done = !!saved.done;
+      idx = Number.isInteger(saved.idx) ? saved.idx : 0; puz = saved.p; parcels = saved.parcels; hist = Array.isArray(saved.hist) ? saved.hist : []; elapsed = saved.time || 0; done = !!saved.done;
     } else {
       let seed;
       if (mode() === "daily") { idx = 0; seed = hash("daily-" + today()); }
       else if (mode() === "endless") { idx = -1; seed = force === "same" && puz ? puz.seed : (Math.random() * 4294967296) >>> 0; }
-      else { idx = typeof force === "number" ? force : nextUnsolved(saved ? saved.idx : -1); seed = hash("sheet-" + n + "-" + diff + "-" + idx); }
+      else { idx = typeof force === "number" ? force : nextUnsolved(saved && Number.isInteger(saved.idx) ? saved.idx : -1); seed = hash("sheet-" + n + "-" + diff + "-" + idx); }
       const daily = mode() === "daily" && S.daily[today()];
       $("loading").hidden = false;
       const p = await makePuzzle(n, diff, seed);
       if (token !== loadToken) return;
       $("loading").hidden = true;
       puz = p; parcels = []; hist = []; elapsed = 0; done = false;
-      if (daily && daily.parcels) { parcels = daily.parcels; done = true; elapsed = daily.time || 0; }
+      if (whole(daily)) { parcels = daily.parcels; done = true; elapsed = daily.time || 0; }
     }
     $("loading").hidden = true;
     clueAt = Array(n * n).fill(-1);
@@ -676,14 +680,18 @@
     $("win-time").textContent = fmt(t);
     $("win-best").innerHTML = beat ? HOUSE_ICONS.svg("star") + " New best time!" : first ? HOUSE_ICONS.svg("star") + " Your first one!" : "best " + fmt(S.best[bestKey()]);
     $("next-btn").textContent = mode() === "daily" ? "Practice sheet →" : "Next sheet →";
-    const w = $("win"), c = $("wincard");
-    w.hidden = false;
-    // centre the card on the sheet, kept on screen
+    $("win").hidden = false;
+    placeCard();
+    $("next-btn").focus();
+  }
+  // centre the card on the sheet, kept on screen (again after a resize or the phone turning, so its
+  // buttons can't be left off the edge)
+  function placeCard() {
+    const c = $("wincard");
     const r = board.getBoundingClientRect(), cw = c.offsetWidth, ch = c.offsetHeight;
     const x = Math.max(8, Math.min(window.innerWidth - cw - 8, r.left + r.width / 2 - cw / 2));
     const y = Math.max(8, Math.min(window.innerHeight - ch - 8, r.top + r.height / 2 - ch / 2));
     c.style.left = x + "px"; c.style.top = y + "px";
-    $("next-btn").focus();
   }
   function admire() {
     $("win").hidden = true;
@@ -801,7 +809,7 @@
   let rz = 0;
   window.addEventListener("resize", () => {
     clearTimeout(rz);
-    rz = setTimeout(() => { if (!drag && puz) { layout(); renderAll(); } }, 120);
+    rz = setTimeout(() => { if (!drag && puz) { layout(); renderAll(); } if (!$("win").hidden) placeCard(); }, 120);
   });
 
   $("mabel").innerHTML = ART.mouse("idle");
