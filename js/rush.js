@@ -9,7 +9,9 @@ const STAGE_W = 1280, STAGE_H = 720;
 // size, so things to tap are made as big as the room allows).
 // The kitchen is laid out wider than the other screens (1388 x 720): a phone held sideways has room
 // to spare at the sides, and the things to tap need it.
-const ROOM_W = 1388, ROOM_DX = (ROOM_W - STAGE_W) / 2;
+// It's drawn from the mat's left edge (x 4) to the dough boards' right edge (x 1398); the camera fits
+// that span with a margin either side, and pins the top bar to the top of the screen.
+const ROOM_W = 1424, ROOM_MID = 701;
 const WALL_Y = 258;                                                    // where the wall meets the floor
 // where each customer in the line stands (their feet): a little to the left, then a little to the right
 const SPOTS = [377, 481, 585, 689].map((y, i) => ({ x: i % 2 ? 101 : 75, y }));
@@ -90,7 +92,7 @@ class RushScene extends Phaser.Scene {
   preload() { PIZZA_ART.preload(this); PIZZA_CAST.preloadChef(this, 330 * Math.min(2.5, PIZZA_ART.RES)); }
 
   create() {
-    fitCamera(this, ROOM_W, STAGE_H);
+    this.fitRoom();
     fadeIn(this);
 
     // What this kitchen owns, from the shop.
@@ -159,7 +161,16 @@ class RushScene extends Phaser.Scene {
     if (this.mode === 'upgrade') this.buildUpgradeTags(); else this.showDayIntro();
   }
 
-  onResize() { fitCamera(this, ROOM_W, STAGE_H); }
+  onResize() { this.fitRoom(); }
+
+  // Fit the kitchen to the screen: centred on what's drawn, with the top bar at the very top
+  // (on a tall screen the spare height goes to the floor).
+  fitRoom() {
+    const v = fitCamera(this, ROOM_W, STAGE_H);
+    v.x += ROOM_MID - ROOM_W / 2; v.y = 0;
+    this.cameras.main.setScroll(v.x, v.y);
+    return v;
+  }
 
   // ---------- building the room ----------
 
@@ -235,7 +246,9 @@ class RushScene extends Phaser.Scene {
       if (i >= this.nMakers) {
         // until a board is bought for this place, kitchen things keep it: a mixing bowl, or tomatoes and flour
         // (the last place holds the how-to line on the first two days)
-        if (i === 1) this.add.image(m.x - 8, m.y + 46, 'bowl').setOrigin(0.5, 1).setDisplaySize(150, 104).setDepth(1);
+        // (between days, the next place to buy shows as a dashed slot instead, with its price tag inside)
+        if (up && i === this.nMakers) this.add.image(m.x, m.y, 'slot-maker').setDisplaySize(m.w, m.h).setDepth(1);
+        else if (i === 1) this.add.image(m.x - 8, m.y + 46, 'bowl').setOrigin(0.5, 1).setDisplaySize(150, 104).setDepth(1);
         else if (up || this.dayN > 2) {
           this.add.image(m.x - 44, m.y + 46, 'crate').setOrigin(0.5, 1).setDisplaySize(150, 104).setDepth(1);
           this.add.image(m.x + 76, m.y + 48, 'sack').setOrigin(0.5, 1).setDisplaySize(80, 99).setDepth(1.01);
@@ -351,7 +364,7 @@ class RushScene extends Phaser.Scene {
     // speedy dough: where the pizza boxes usually sit, right above the first dough board (they're put away
     // for now). A new board: over the things that are keeping its place.
     tag('doughSpeed', 1192, 196, 0.86);
-    if (this.nMakers < 3) tag('dough', MAKERS[this.nMakers].x, MAKERS[this.nMakers].y - 60);
+    if (this.nMakers < 3) tag('dough', MAKERS[this.nMakers].x, MAKERS[this.nMakers].y - 58);
     // the Cozy Radio's place is on the shelf; its tag hangs under the shelf
     if (!Save.has('chairs')) {
       this.add.image(1299, 133, 'ghost-radio').setDisplaySize(78, 68).setDepth(1.1);
@@ -362,10 +375,10 @@ class RushScene extends Phaser.Scene {
     // Lion waits on the mat, with the serving tray and the running shoes set out beside him
     if (tag('tray', 262, 270)) this.add.image(262, 404, 'icon-tray').setDisplaySize(84, 84).setDepth(3);
     if (tag('shoes', 262, 448)) this.add.image(262, 582, 'icon-shoes').setDisplaySize(84, 84).setDepth(3);
-    // one line of help, just under the top bar
+    // one line of help, on the empty floor beside the Hotter Ovens tag
     this.hint.wrap = 0;
-    this.hint.setPosition(720, 97);
-    this.hint.setText('Tap a tag to upgrade. Toppings and decor are in the Shop.');
+    this.hint.setPosition(760, 352);
+    this.hint.setText('Tap a tag to upgrade. More in the Shop.');
   }
 
   buyHere(u, price, x, y) {
@@ -847,7 +860,7 @@ class RushScene extends Phaser.Scene {
     Sfx.click();
     const o = this.menuO = this.overlay(640, 420);
     // Lion takes forty winks while the kitchen waits
-    o.add(addChef(this, 462, 520, 0.92, 'happy'));
+    o.add(addChef(this, 462, 520, 0.92, 'sleep'));
     [[556, 300, 26], [584, 268, 20], [604, 244, 15]].forEach(([x, y, s]) => o.add(addText(this, x, y, 'z', s, THEME.inkSoft, { fontStyle: '600' }).setOrigin(0.5)));
     o.add(addText(this, 760, 200, 'Paused', 44, THEME.ink, { fontStyle: '600' }).setOrigin(0.5));
     o.add(addButton(this, 760, 276, 280, 62, 'Keep cooking', { size: 26, kind: 'go', onClick: () => this.resume() }));
@@ -863,11 +876,12 @@ class RushScene extends Phaser.Scene {
   }
 
   overlay(w, h) {
-    const c = this.add.container(ROOM_DX, 0).setDepth(20);
+    // (the cards are laid out on a 1280 x 720 stage: slide that to the middle of the screen)
+    const v = this.view, ox = v.x + v.w / 2 - 640, oy = v.y + v.h / 2 - 360;
+    const c = this.add.container(ox, oy).setDepth(20);
     const g = this.add.graphics();
-    const v = this.view;
     // a cream veil keeps the room warm behind the card
-    g.fillStyle(0xfffaf3, 0.62).fillRect(v.x - 10 - ROOM_DX, v.y - 10, v.w + 20, v.h + 20);
+    g.fillStyle(0xfffaf3, 0.62).fillRect(v.x - 10 - ox, v.y - 10 - oy, v.w + 20, v.h + 20);
     drawCard(g, 640 - w / 2, 360 - h / 2, w, h, { r: 28, edge: '#c9b48c', ledge: 8 });
     const blocker = this.add.zone(640, 360, v.w + 40, v.h + 40).setInteractive();
     blocker.on('pointerdown', (p, lx, ly, ev) => ev.stopPropagation());
@@ -909,7 +923,7 @@ class RushScene extends Phaser.Scene {
     };
     stat(X - 176, 160, 'heart', this.served + ' served');
     stat(X, 176, 'coin', this.earned + ' / ' + d.goal);
-    stat(X + 176, 160, 'fire', 'streak ' + this.bestStreak);
+    stat(X + 176, 160, 'fire', 'best x' + this.bestStreak);
     if (this.lost) o.add(addText(this, X, 378, this.lost + (this.lost === 1 ? ' customer' : ' customers') + ' left hungry', 19, THEME.inkSoft).setOrigin(0.5));
     const nextN = this.dayN === 10 ? 11 : this.dayN === 11 ? 11 : this.dayN + 1;
     o.add(addButton(this, X, 438, 300, 64, this.dayN >= 10 ? 'Play Free Play' : 'Next day ›', {
@@ -1182,7 +1196,7 @@ class RushScene extends Phaser.Scene {
     // then its timer), and the finished base waits there to be picked up. The other two wait their turn.
     for (const m of this.makers) {
       const busy = m.making || m.ready, at = busy ? m.cells.find(c => c.size === busy.size) : null;
-      m.cells.forEach(c => { c.ball.setVisible(c !== at); c.ball.setAlpha(busy ? 0.45 : 1); c.pip.setVisible(c !== at); c.pip.setAlpha(busy ? 0.45 : 1); });
+      m.cells.forEach(c => { c.ball.setVisible(c !== at); c.ball.setAlpha(busy ? 0.55 : 1); c.pip.setVisible(c !== at); c.pip.setAlpha(busy ? 0.55 : 1); });
       if (m.making) {
         const k = m.making.t / m.making.total, wob = CALM ? 0 : Math.sin(this.clock * 12) * 2.5;
         const rw = 44 + k * 22 + wob * 2, rh = 40 + k * 10 - wob * 2;

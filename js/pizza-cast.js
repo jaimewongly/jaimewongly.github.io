@@ -118,14 +118,16 @@ const PIZZA_CAST = (() => {
       const g = document.createElementNS(NS, 'g'); g.innerHTML = extra.under;
       if (belly) belly.parentNode.after(g); else s.appendChild(g);
     }
-    if ((mood === 'happy' || mood === 'wow') && M.eyes) {
+    if ((mood === 'happy' || mood === 'wow' || mood === 'sleep') && M.eyes) {
       // closed, smiling eyes: the open ones (ring, pupil, sparkle) come off
       [...s.querySelectorAll('ellipse, circle')].forEach((e) => {
         if (e.closest('defs,clipPath,mask')) return;
         const rx = e.getAttribute('rx'), ry = e.getAttribute('ry'), r = e.getAttribute('r');
         if ((rx === '5.33' && ry === '10.4') || (rx === '8' && ry === '13') || r === '1.71') e.remove();
       });
-      addTop(M.eyes.map((e) => smileEye(e.x, e.y + 1, M.k)).join(''));
+      // (asleep, the arcs turn over: eyes shut, not smiling)
+      addTop(mood === 'sleep' ? `<g transform="translate(0 ${(2 * (M.eyes[0].y + 2)).toFixed(1)}) scale(1 -1)">${M.eyes.map((e) => smileEye(e.x, e.y + 3, M.k)).join('')}</g>`
+        : M.eyes.map((e) => smileEye(e.x, e.y + 1, M.k)).join(''));
     } else if (mood === 'happy' || mood === 'wow') {
       // The friends whose eyes are drawn their own way get their own happy faces.
       const live = (sel) => [...s.querySelectorAll(sel)].filter((e) => !e.closest('defs,clipPath,mask'));
@@ -237,7 +239,7 @@ const PIZZA_CAST = (() => {
   // Queue the chef's pictures in a scene's preload().
   api.preloadChef = function (scene, px) {
     const h = Math.round(px), w = Math.round(h * CHEF.w / CHEF.h);
-    ['wait', 'happy'].forEach((m) => {
+    ['wait', 'happy', 'sleep'].forEach((m) => {
       const key = 'chef-' + m;
       if (scene.textures.exists(key)) return;
       scene.load.svg(key, URL.createObjectURL(new Blob([api.chef(m)], { type: 'image/svg+xml' })), { width: w, height: h });
