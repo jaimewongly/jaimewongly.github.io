@@ -21,10 +21,14 @@
     if (!settings.found) settings.found = { [settings.theme]: settings.foundLevel || 1 };
     delete settings.foundLevel;
     if (!THEMES[settings.theme]) settings.theme = "fish";
-    if (data && data.state && Array.isArray(data.state.tiles) && data.state.tiles.length) {
+    // a damaged save never stops the game: only tiles that sit on the board, one per square
+    const seen = new Set(), onBoard = (t) => t && [t.r, t.c, t.level].every(Number.isInteger) && t.level >= 1 &&
+      t.r >= 0 && t.r < SIZE && t.c >= 0 && t.c < SIZE && !seen.has(t.r * SIZE + t.c) && seen.add(t.r * SIZE + t.c);
+    const tiles = data && data.state && Array.isArray(data.state.tiles) ? data.state.tiles.filter(onBoard) : [];
+    if (tiles.length) {
       state = { ...freshState(), ...data.state };
-      state.tiles = state.tiles.map((t) => ({ id: nextId++, level: t.level, r: t.r, c: t.c }));
-      history = (data.history || []).slice(-HISTORY_MAX);
+      state.tiles = tiles.map((t) => ({ id: nextId++, level: t.level, r: t.r, c: t.c }));
+      history = (Array.isArray(data.history) ? data.history : []).filter((h) => h && Array.isArray(h.tiles)).slice(-HISTORY_MAX);
       return true;
     }
     state = freshState();
@@ -244,6 +248,8 @@
   }
   function hideOverlay() { overlay.classList.remove("show"); overlay.hidden = true; }
   function showWin(level) {
+    // an Undo or New game in the moment before the card came: that tile isn't on the board any more
+    if (!state.tiles.some((t) => t.level >= level)) return;
     const info = tileFor(theme(), level);
     sound("win");
     confetti();
@@ -251,6 +257,7 @@
       [["Keep going", "primary", () => { state.keepGoing = true; hideOverlay(); save(); }], ["New game", "", () => { hideOverlay(); newGame(); }]]);
   }
   function showLose() {
+    if (canMove(state.tiles)) return;   // an Undo or New game got in first
     sound("lose");
     showOverlay(`<h2>No more moves</h2><p>You scored <b>${state.score}</b>${state.score >= settings.best && state.score > 0 ? ", a new best!" : "."}</p>`,
       [["Undo", "primary", () => { hideOverlay(); undo(); }], ["New game", "", () => { hideOverlay(); newGame(); }]]);

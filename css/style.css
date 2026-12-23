@@ -263,6 +263,11 @@ body[data-fit="cover"] .mini img { object-fit: cover; }
 }
 @keyframes fall { to { transform: translateY(105vh) rotate(var(--spin)); } }
 
+/* a phone held sideways: the board column is narrow there, so the header takes the wider screen
+   instead of squashing its buttons into ovals under the title */
+@media (orientation: landscape) and (max-height: 500px) {
+  .app > .hf { --hfw: min(560px, calc(100vw - 16px)); width: var(--hfw); margin: 0 0 0 calc((100% - var(--hfw)) / 2); }
+}
 @media (max-width: 420px) {
   .theme-btn { font-size: 14px; padding: 3px 10px 3px 4px; }
   .theme-btn img { width: 24px; height: 24px; }
