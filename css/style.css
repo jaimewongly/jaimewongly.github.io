@@ -48,17 +48,19 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .optrow[hidden] { display: none; }
 .optrow .lb { flex: 0 0 74px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); }
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-.tab { border: 0; background: rgba(255,255,255,.8); min-height: 40px; padding: 0 14px; border-radius: 999px;
-  font-size: 16px; font-weight: 500; color: var(--ink-soft); box-shadow: 0 2px 0 rgba(90,70,54,.12); }
+.tab { border: 2px solid var(--outline); background: var(--cream); min-height: 40px; padding: 0 13px; border-radius: 999px;
+  font-size: 16px; font-weight: 500; color: var(--ink); box-shadow: 0 3px 0 #e3cdb4; }
 .tab.active { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-shadow); }
 #diffs .tab.active { background: var(--accent-2); box-shadow: 0 3px 0 var(--accent-2-shadow); }
-.tab:active { transform: translateY(2px); }
+.tab:active { transform: translateY(2px); box-shadow: 0 1px 0 #e3cdb4; }
+.tab.active:active { box-shadow: 0 1px 0 var(--accent-shadow); }
+#diffs .tab.active:active { box-shadow: 0 1px 0 var(--accent-2-shadow); }
 .daily-row { justify-content: center; min-height: 40px; font-weight: 500; color: var(--ink-soft); }
 
 /* ---------- status ---------- */
 .status { display: flex; gap: 8px; justify-content: center; margin: 10px 0 8px; }
-.pill { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,.85); border-radius: 999px;
-  padding: 3px 13px; min-height: 34px; box-shadow: 0 2px 0 rgba(90,70,54,.1); font-size: 16.5px; }
+.pill { display: flex; align-items: center; gap: 6px; background: var(--cream); border-radius: 999px;
+  padding: 1px 11px; min-height: 34px; font-size: 16.5px; border: 2px solid #ecd9c6; }
 .pill b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .pill .lbl { color: var(--ink-soft); font-size: 14px; }
 
@@ -129,7 +131,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 520px) {
   .board-wrap { width: min(calc(100vw - 16px), calc(100vh - 290px)); width: min(calc(100vw - 16px), calc(100dvh - 290px)); }
   .optrow .lb { flex-basis: 64px; }
-  .tab { padding: 0 12px; }
+  .tab { padding: 0 11px; }
   .btn { padding: 0 12px; font-size: 15.5px; }
   .hint { font-size: 14px; }
 }
