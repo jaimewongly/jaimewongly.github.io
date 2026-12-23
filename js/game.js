@@ -71,7 +71,7 @@
   }
   function loadGame(fresh) {
     $("mess").innerHTML = "";
-    endShow(); stopHearts(); SND.hush(); $("box").classList.remove("settled");
+    winTok++; endShow(); stopHearts(); SND.hush(); $("box").classList.remove("settled", "open");
     hideRibbon(); celebrating = false; sel = null;
     const k = gameKey(), saved = S.games[k];
     // the page takes this mode's shape first, so the friend is sized for the counter they'll stand at
@@ -711,12 +711,50 @@
     };
     setHint("");
     if (reduced()) { thank(); setTimeout(() => showRibbon(F), 200); return; }
-    // the lid shuts and the bow pops (CSS), then the card. A tap or key anywhere skips to the card.
+    // the lid shuts and the bow pops (CSS), then the friend can't wait: off comes the lid and they gobble
+    // the lot, bite by bite at Make your own's pace and with its munching (Jaime), then the card.
+    // A tap or key anywhere skips to the card.
     heartStream();
+    const tok = ++winTok;
     winShow([
       [650, thank],
-      [1500, () => showRibbon(F)],
-    ], () => { stopHearts(); $("box").classList.add("settled"); thank(); showRibbon(F); });
+      [1600, () => { stopHearts(); const w = ["I can't wait!", "Ooh, I can't wait!", "I have to try one right now!"];
+        say(`<b>${F.name}</b>: ${w[(friend + G.n) % w.length]}`); SND.yum(); $("friend").className = "friend wiggle big"; }],
+      [2300, () => gobble(F, tok)],
+      [60000, () => {}],                                // keeps the tap-to-skip on while they eat (gobble ends it)
+    ], () => { winTok++; stopHearts(); $("box").classList.add("settled"); thank(); showRibbon(F); });
+  }
+  // which win show is running: a skip or a new box ends a gobble where it is
+  let winTok = 0;
+  async function gobble(F, tok) {
+    const gone = () => tok !== winTok;
+    $("box").classList.add("open");
+    await wait(320);
+    if (gone()) return;
+    $("friend").className = "friend bob";
+    const bites = G.n > 6 ? 2 : 3;                      // the same as Make your own
+    for (let i = 0; i < G.n; i++) {
+      const ck = cellEls[i].querySelector("svg.ck"), k = pos.indexOf(i);
+      if (!ck || k < 0) continue;
+      const d = puz.cookies[k];
+      for (let j = 0; j < bites; j++) { bite(ck, d, j); SND.chomp(); await wait(95); if (gone()) return; }
+      ck.classList.add("gone"); crumbBurst(ck.getBoundingClientRect(), d, 0.5, 0.5, 40);
+      await wait(90);
+      if (gone()) return;
+    }
+    faceCrumbs();
+    say(`<b>${F.name}</b>: Oops, I ate them all!`);
+    SND.yum();
+    await wait(1100);
+    if (gone()) return;
+    endShow(); showRibbon(F);
+  }
+  // Admire it: the box as you packed it again (the crumbs stay)
+  function unbite() {
+    document.querySelectorAll("#box svg.ck").forEach((ck) => {
+      ck.classList.remove("gone", "chomp"); ck._bites = null;
+      ck.style.webkitMaskImage = ck.style.maskImage = ""; ck.style.webkitMaskComposite = ck.style.maskComposite = "";
+    });
   }
   // the friend who ordered the box is so happy: a soft stream of hearts rises from them, swaying,
   // up past the top of the screen
@@ -793,7 +831,7 @@
   function hideRibbon() { $("ribbon").classList.remove("show"); $("back-btn").classList.remove("show"); }
   function showAdmire() { $("back-btn").classList.add("show"); }
   // Admire it: the lid opens again so you can look at your box
-  $("admire-btn").addEventListener("click", () => { $("ribbon").classList.remove("show"); $("box").classList.remove("closed"); showAdmire(); setHint("Take a look! Every clue is ticked.", false); });
+  $("admire-btn").addEventListener("click", () => { $("ribbon").classList.remove("show"); winTok++; unbite(); $("box").classList.remove("closed", "open"); showAdmire(); setHint("Take a look! Every clue is ticked.", false); });
   function next() {
     hideRibbon();
     if (S.mode === "daily") { S.mode = "orders"; save(); loadGame(false); return; }

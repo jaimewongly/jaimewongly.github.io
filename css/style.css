@@ -87,7 +87,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .bubble { position: absolute; left: var(--bx, 116px); right: 2px; top: 4px; background: #fff; border: 2px solid var(--outline); border-radius: 16px;
   padding: 8px 12px 9px; font-size: 16px; font-weight: 500; line-height: 1.22; color: var(--ink); box-shadow: 0 3px 0 var(--shadow); text-wrap: balance; }
 .bubble b { color: var(--accent); font-weight: 600; }
-.bubble::before { content: ""; position: absolute; left: -9px; top: 20px; width: 14px; height: 14px; background: #fff; border-left: 2px solid var(--outline); border-bottom: 2px solid var(--outline); transform: rotate(45deg); }
+.bubble::before { content: ""; position: absolute; left: -9px; top: min(20px, calc(50% - 8px)); width: 14px; height: 14px; background: #fff; border-left: 2px solid var(--outline); border-bottom: 2px solid var(--outline); transform: rotate(45deg); }
 .bubble.pop { animation: pop .3s ease-out; }
 @keyframes pop { 0% { transform: scale(.92); } 60% { transform: scale(1.03); } 100% { transform: scale(1); } }
 
@@ -321,3 +321,8 @@ body.free .friend { cursor: pointer; }
   .ribbon, .ribbon.show { transition: opacity .3s !important; transform: translate(-50%, -50%); }
   .box.closed .lid-shut, .box.closed .bow { opacity: 1; }
 }
+
+/* the win in Orders and Daily: the friend pops the lid off to eat */
+.box.closed.open .lid-shut, .box.closed.open .bow { animation: lidOff .32s ease-in both !important; }
+.box.closed.open .lid-up { opacity: 1; }
+@keyframes lidOff { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-70px) rotate(-10deg); } }
