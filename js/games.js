@@ -230,9 +230,10 @@ window.ARCADE_GAMES = [
       return { stats: [won && `${won} solved`], cont: going };
     },
   },
+  // Teatime Sums: was Patchwork Sums (renamed with the Teatime reskin, Jaime 2026-12-23); id and address unchanged
   {
-    id: "patchwork-sums", name: "Patchwork Sums", url: "/patchwork-sums/", img: "img/patchwork-sums.jpg",
-    blurb: "Killer Sudoku, stitched into a quilt.", color: "#ffd0dc", tags: ["puzzle"],
+    id: "patchwork-sums", name: "Teatime Sums", url: "/patchwork-sums/", img: "img/patchwork-sums.jpg",
+    blurb: "Killer Sudoku at a cozy tea table.", color: "#bfe6dd", tags: ["puzzle"],
     read(s) {
       const done = s.vals(s.json("bento.done"));
       const n = done.length + s.vals(s.json("bento.endless")).reduce((a, e) => a + (e && Number(e.n) > 0 ? Number(e.n) : 0), 0); // Endless solves count too
