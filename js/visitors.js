@@ -28,7 +28,7 @@ window.VISITORS = (() => {
     "yarn-paws": [18.1, 19.2, 187.5, 227.1],
     "cozy-kitchen": [21.7, -2.0, 167.9, 246.9],
     "snowfall-stars": [17.3, 42.2, 167.0, 201.9],
-    "tile-garden": [-13.2, 2.6, 224.9, 240.3],
+    "tile-garden": [-27.1, 2.6, 224.9, 240.3],   // (2026-12-23) 13.9 left: Hazel is drawn centred now
     "teacup-cryptics": [0.0, 45.8, 203.9, 201.3],
     "chess-pals": [19.3, -34.8, 161.5, 277.6],
     "big-top-meadow": [15.1, -33.1, 179.5, 282.1],
@@ -37,7 +37,7 @@ window.VISITORS = (() => {
     "kakuro": [22.7, 28.0, 154.7, 217.3],
   };
   // where the closet centres each friend's face, and how much it shows round it: [x, y, size] (dress-up/js/closet.js)
-  const FACE = { hazel: [114, 101, 180], skunky: [114, 101, 180], lion: [100, 106, 198], rosie: [100, 146, 196], cheese: [100, 110, 184] };
+  const FACE = { hazel: [100, 101, 180], skunky: [100, 101, 180], lion: [100, 106, 198], rosie: [100, 146, 196], cheese: [100, 110, 184] };
   const faceOf = (cid) => FACE[cid] || [100, 104, 176];
   // the closet's Polaroid crop: the face's sideways shift, and lower down for a face well below the usual (Rosie)
   const photoBox = (cid) => { const [cx, cy] = faceOf(cid), dy = cy - 104; return [cx - 112, -30 + (Math.abs(dy) > 10 ? dy : 0), 224, 224]; };
