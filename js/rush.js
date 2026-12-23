@@ -83,12 +83,14 @@ class RushScene extends Phaser.Scene {
   constructor() { super('Kitchen'); }
 
   init(data) {
-    this.dayN = (data && data.day) || 1;
+    // the day you're at in the run (a day and how busy it is can also be asked for by name: the test tools do)
+    const run = Save.run();
+    this.dayN = (data && data.day) || run.day;
     this.mode = (data && data.mode) || 'play';
-    this.day = this.dayN === 11 ? FREE_PLAY : DAYS[this.dayN - 1];
+    this.day = dayPlan((data && data.level) || (this.dayN === run.day ? run.level : this.dayN), this.dayN);
   }
 
-  restartData() { return { day: this.dayN, mode: this.mode }; }
+  restartData() { return { day: this.dayN, level: this.day.level, mode: this.mode }; }
 
   preload() { PIZZA_ART.preload(this); PIZZA_CAST.preloadChef(this, 330 * Math.min(2.5, PIZZA_ART.RES)); }
 
@@ -520,9 +522,9 @@ class RushScene extends Phaser.Scene {
     const v = this.view;
     g.fillStyle(hex(THEME.card)).fillRect(v.x - 10, v.y - 10, v.w + 20, 82 - v.y);
     g.lineStyle(LINE, OLN).lineBetween(v.x - 10, 72, v.x + v.w + 10, 72);
-    const up = this.mode === 'upgrade', dayName = this.dayN === 11 ? 'Free Play' : 'Day ' + this.dayN;
+    const up = this.mode === 'upgrade', dayName = 'Day ' + this.dayN;
     let lx = 132;
-    if (up) addButton(this, 64, 34, 104, 46, '‹ Days', { size: 23, onClick: () => goTo(this, 'Days') }).setDepth(11);
+    if (up) addButton(this, 68, 34, 112, 46, '‹ Home', { size: 23, onClick: () => goTo(this, 'Title') }).setDepth(11);
     else {
       // the pause button (it opens the menu): round, like the front page's buttons
       const pb = addButton(this, 42, 35, 62, 62, '', { round: true, onClick: () => this.showMenu() }).setDepth(11);
@@ -530,13 +532,13 @@ class RushScene extends Phaser.Scene {
       pb.input.hitArea.height += 14;   // the tap area hangs down below the bar: a full 44 px on a phone
       lx = 90;
     }
-    const label = up ? 'Get ready for ' + dayName : this.dayN === 11 ? 'Free Play' : 'Day ' + this.dayN + ' · ' + this.day.title;
+    const label = up ? 'Get ready for ' + dayName : 'Day ' + this.dayN + ' · ' + this.day.title;
     this.dayLabel = addText(this, lx, 35, label, 25, THEME.ink, { fontStyle: '600' }).setOrigin(0, 0.5).setDepth(9);
     if (up) {
       addButton(this, 770, 34, 150, 46, 'Shop', { size: 23, kind: 'warm',
-        onClick: () => goTo(this, 'Shop', { back: 'Kitchen', backData: { day: this.dayN, mode: 'upgrade' } }) }).setDepth(11);
+        onClick: () => goTo(this, 'Shop', { back: 'Kitchen', backData: { day: this.dayN, level: this.day.level, mode: 'upgrade' } }) }).setDepth(11);
       addButton(this, 980, 34, 240, 46, 'Start ' + dayName + ' ›', { size: 23, kind: 'go',
-        onClick: () => goTo(this, 'Kitchen', { day: this.dayN }) }).setDepth(11);
+        onClick: () => goTo(this, 'Kitchen', { day: this.dayN, level: this.day.level }) }).setDepth(11);
     }
     this.goalText = addText(this, 884, 35, '', 19, THEME.ink, { fontStyle: '600' }).setOrigin(0.5).setDepth(10);
     // the coins, in the same chip the front page uses
@@ -883,10 +885,11 @@ class RushScene extends Phaser.Scene {
     const d = this.day;
     const o = this.overlay(660, 360);
     o.add(addChef(this, 424, 500, 0.92, 'wait'));
-    o.add(addText(this, 720, 232, this.dayN === 11 ? 'Free Play' : 'Day ' + this.dayN, 52, THEME.red, { fontStyle: '600' }).setOrigin(0.5));
+    o.add(addText(this, 720, 232, 'Day ' + this.dayN, 52, THEME.red, { fontStyle: '600' }).setOrigin(0.5));
     o.add(addText(this, 720, 286, d.title, 30, THEME.ink, { fontStyle: '600' }).setOrigin(0.5));
     o.add(addText(this, 720, 346, balanced(d.tip, 40), 21, THEME.ink, { align: 'center', lineSpacing: 2 }).setOrigin(0.5));
-    const gt = addText(this, 734, 406, 'Goal: ' + d.goal, 24, THEME.ink, { fontStyle: '600' }).setOrigin(0.5);
+    const best = Save.run().best || 0;
+    const gt = addText(this, 734, 406, 'Goal: ' + d.goal + (best ? '   ·   Best day: ' + best : ''), 24, THEME.ink, { fontStyle: '600' }).setOrigin(0.5);
     o.add(gt); o.add(addCoin(this, gt.x - gt.width / 2 - 24, 406, 34));
     o.add(addButton(this, 720, 474, 300, 68, 'Open the doors!', {
       size: 30, kind: 'go',
@@ -904,8 +907,8 @@ class RushScene extends Phaser.Scene {
     [[556, 300, 26], [584, 268, 20], [604, 244, 15]].forEach(([x, y, s]) => o.add(addText(this, x, y, 'z', s, THEME.inkSoft, { fontStyle: '600' }).setOrigin(0.5)));
     o.add(addText(this, 760, 200, 'Paused', 44, THEME.ink, { fontStyle: '600' }).setOrigin(0.5));
     o.add(addButton(this, 760, 276, 280, 62, 'Keep cooking', { size: 26, kind: 'go', onClick: () => this.resume() }));
-    o.add(addButton(this, 760, 354, 280, 62, 'Restart day', { size: 26, onClick: () => goTo(this, 'Kitchen', { day: this.dayN }) }));
-    o.add(addButton(this, 760, 432, 280, 62, 'Quit to days', { size: 26, onClick: () => goTo(this, 'Days') }));
+    o.add(addButton(this, 760, 354, 280, 62, 'Restart day', { size: 26, onClick: () => goTo(this, 'Kitchen', { day: this.dayN, level: this.day.level }) }));
+    o.add(addButton(this, 760, 432, 280, 62, 'Home', { size: 26, onClick: () => goTo(this, 'Title') }));
     o.add(addMuteButton(this, 724, 510).setDepth(0));
     o.add(addMusicButton(this, 796, 510).setDepth(0));
   }
@@ -936,7 +939,9 @@ class RushScene extends Phaser.Scene {
     const d = this.day;
     const stars = this.earned >= d.goal ? 3 : this.earned >= d.goal * 0.6 ? 2 : 1;
     Save.addCoins(this.earned);
-    Save.finishDay(this.dayN, stars, this.earned);
+    // the run moves on to tomorrow (saved now, so closing the game here carries on from the next day)
+    const best0 = Save.run().best || 0, record = this.earned > best0 && this.earned > 0 && this.dayN === Save.run().day;
+    if (this.dayN === Save.run().day) Save.endDay(stars >= 2, this.earned);
     const o = this.overlay(800, 480);
     const chef = addChef(this, 392, 556, 1.0, stars >= 2 ? 'happy' : 'wait', stars === 3 ? [4, ['pepperoni', 'basil', 'mushroom']] : null);
     o.add(chef);
@@ -964,15 +969,137 @@ class RushScene extends Phaser.Scene {
     stat(X - 176, 160, 'heart', this.served + ' served');
     stat(X, 176, 'coin', this.earned + ' / ' + d.goal);
     stat(X + 176, 160, 'fire', 'best x' + this.bestStreak);
-    if (this.lost) o.add(addText(this, X, 378, this.lost + (this.lost === 1 ? ' customer' : ' customers') + ' left hungry', 19, THEME.inkSoft).setOrigin(0.5));
-    const nextN = this.dayN === 10 ? 11 : this.dayN === 11 ? 11 : this.dayN + 1;
-    o.add(addButton(this, X, 438, 300, 64, this.dayN >= 10 ? 'Play Free Play' : 'Next day ›', {
-      size: 28, kind: 'go', onClick: () => goTo(this, 'Kitchen', { day: nextN, mode: 'upgrade' }),
+    // a day that fell well short of its goal costs nothing: tomorrow comes anyway, and it's a little quieter
+    if (stars === 1) o.add(addText(this, X, 378, 'A tough one! Tomorrow will be a little quieter.', 19, THEME.inkSoft).setOrigin(0.5));
+    else if (this.lost) o.add(addText(this, X, 378, this.lost + (this.lost === 1 ? ' customer' : ' customers') + ' left hungry', 19, THEME.inkSoft).setOrigin(0.5));
+    // on to the shop (the kitchen with its price tags), and from there to tomorrow
+    o.add(addButton(this, X, 438, 300, 64, 'Next day ›', {
+      size: 28, kind: 'go', onClick: () => goTo(this, 'Kitchen', { mode: 'upgrade' }),
     }));
-    o.add(addButton(this, X - 80, 522, 148, 54, 'Shop', { size: 24, kind: 'warm', onClick: () => goTo(this, 'Shop', { back: 'Kitchen', backData: { day: nextN, mode: 'upgrade' } }) }));
-    o.add(addButton(this, X + 80, 522, 148, 54, 'All days', { size: 24, onClick: () => goTo(this, 'Days') }));
+    o.add(addButton(this, X - 80, 522, 148, 54, 'Shop', { size: 24, kind: 'warm', onClick: () => goTo(this, 'Shop', { back: 'Kitchen', backData: { mode: 'upgrade' } }) }));
+    o.add(addButton(this, X + 80, 522, 148, 54, 'Home', { size: 24, onClick: () => goTo(this, 'Title') }));
+    if (record) {
+      // a new best day: a ribbon on the card, and (once the stars are in) the pizza toss
+      const rb = addText(this, X, 112, 'New record!', 24, THEME.card, { fontStyle: '600' }).setOrigin(0.5);
+      const rg = this.add.graphics();
+      rg.fillStyle(hex(THEME.redDark)).fillRoundedRect(X - rb.width / 2 - 22, 96, rb.width + 44, 40, 14);
+      rg.fillStyle(hex(THEME.red)).fillRoundedRect(X - rb.width / 2 - 22, 92, rb.width + 44, 40, 14);
+      rg.lineStyle(3.5, OLN).strokeRoundedRect(X - rb.width / 2 - 22, 92, rb.width + 44, 40, 14);
+      o.add([rg, rb]);
+      if (!CALM) this.time.delayedCall(350 + stars * 380 + 500, () => this.recordShow(best0, this.earned));
+    }
     if (stars === 3) { Sfx.win(); confetti(this, [THEME.red, THEME.sun, THEME.mint, THEME.card, THEME.sky]); } else Sfx.yay();
     if (stars >= 2 && !CALM) this.tweens.add({ targets: chef, y: chef.y - 14, duration: 320, yoyo: true, repeat: -1, repeatDelay: 500, ease: 'Sine.Out' });
+  }
+
+  // A new best day (the most coins ever earned in one day). Over the end-of-day card: Lion tosses a giant
+  // pizza right out of sight, toppings rain down on the whole kitchen, the record is chalked up on a big menu
+  // board, and the pizza drops back into his paws. About ten seconds; a tap anywhere skips it, and it ends
+  // back on the card. Flat shapes only: nothing flashes or glows.
+  recordShow(prev, now) {
+    if (this.showO || !this.sys || !this.sys.isActive()) return;
+    const v = this.view, ox = v.x + v.w / 2 - 640, oy = v.y + v.h / 2 - 360;
+    const o = this.showO = this.add.container(ox, oy).setDepth(40);
+    const tw = [], later = [];
+    const T = (cfg) => { const t = this.tweens.add(cfg); tw.push(t); return t; };
+    const at = (ms, fn) => later.push(this.time.delayedCall(ms, () => { if (this.showO === o) fn(); }));
+    const close = () => {
+      if (this.showO !== o) return;
+      this.showO = null; later.forEach(e => e.remove(false)); tw.forEach(t => t.stop()); o.destroy();
+    };
+    const g = this.add.graphics();
+    g.fillStyle(0xfdeccb, 0.96).fillRect(v.x - 10 - ox, v.y - 10 - oy, v.w + 20, v.h + 20);
+    g.fillStyle(0xf8e2c8).fillRect(v.x - 10 - ox, 560, v.w + 20, v.h);
+    g.lineStyle(LINE, OLN).lineBetween(v.x - 10 - ox, 560, v.x + v.w + 10 - ox, 560);
+    const zone = this.add.zone(640, 360, v.w + 40, v.h + 40).setInteractive();
+    zone.on('pointerdown', (p, lx, ly, ev) => ev.stopPropagation());
+    zone.on('pointerup', () => { Sfx.click(); close(); });
+    o.add([g, zone]);
+
+    // the big menu board, where the record gets chalked up
+    const BX = 890, BY = 300, BW = 420, BH = 250;
+    const bg = this.add.graphics();
+    bg.fillStyle(0x7a4e32).fillRoundedRect(BX - BW / 2 - 14, BY - BH / 2 - 14, BW + 28, BH + 28, 16);
+    bg.fillStyle(0xb9855a).fillRoundedRect(BX - BW / 2 - 10, BY - BH / 2 - 10, BW + 20, BH + 20, 13);
+    bg.fillStyle(0x3f7a63).fillRoundedRect(BX - BW / 2, BY - BH / 2, BW, BH, 8);
+    bg.lineStyle(3.5, OLN).strokeRoundedRect(BX - BW / 2, BY - BH / 2, BW, BH, 8);
+    o.add(bg);
+    const head = addText(this, BX, BY - 82, '', 30, '#fffaf3', { fontStyle: '600' }).setOrigin(0.5);
+    const num = addText(this, BX, BY + 6, '', 104, '#fffaf3', { fontStyle: '600' }).setOrigin(0.5);
+    const foot = addText(this, BX, BY + 92, '', 24, '#fffaf3', { fontStyle: '600' }).setOrigin(0.5);
+    o.add([head, num, foot]);
+
+    // Lion, and the giant pizza in his paws
+    const LX = 400, LY = 640;
+    const lion = addChef(this, LX, LY, 1.25, 'happy'); o.add(lion);
+    const pz = this.add.container(LX, LY - 66); o.add(pz);
+    const R0 = 74;
+    pz.add(this.add.image(0, 0, 'pizza-4-baked').setDisplaySize(R0 * 2 * 160 / 144, R0 * 2 * 160 / 144));
+    const tops = this.menu.length ? this.menu : ['pepperoni', 'mushroom'];
+    [[0, -0.52], [0.5, -0.16], [0.31, 0.43], [-0.31, 0.43], [-0.5, -0.16], [0, 0]].forEach(([dx, dy], i) =>
+      pz.add(this.add.image(dx * R0, dy * R0, 'top-' + tops[i % tops.length]).setDisplaySize(R0 * 0.58, R0 * 0.58).setRotation((i % 3 - 1) * 0.3)));
+    const paws = this.add.image(LX, LY - 50, 'chef-paws').setDisplaySize(120 * 1.25 * 1.22, 40 * 1.25 * 1.22); o.add(paws);
+
+    // 1. wind up, and toss
+    T({ targets: [lion, paws], y: '+=16', duration: 380, ease: 'Sine.Out', yoyo: true });
+    T({ targets: pz, y: '+=16', duration: 380, ease: 'Sine.Out' });
+    at(420, () => {
+      Sfx.swish();
+      T({ targets: pz, y: -260, angle: 900, scale: 1.5, duration: 1100, ease: 'Cubic.Out' });
+      T({ targets: [lion, paws], y: '-=34', duration: 260, ease: 'Sine.Out', yoyo: true });
+    });
+    // 2. it rains toppings (they tumble down past the board and settle out of sight)
+    at(1500, () => {
+      for (let i = 0; i < 64; i++) {
+        const s = Phaser.Math.Between(34, 54), x = v.x - ox + Math.random() * v.w;
+        const im = this.add.image(x, -60 - Math.random() * 80, 'top-' + tops[i % tops.length]).setDisplaySize(s, s).setAngle(Math.random() * 360);
+        o.add(im);
+        T({ targets: im, y: 760, x: x + Phaser.Math.Between(-70, 70), angle: im.angle + Phaser.Math.Between(-400, 400),
+          duration: Phaser.Math.Between(2200, 3600), delay: i * 70, ease: 'Sine.In', onStart: () => { if (i % 6 === 0) Sfx.plop(i); } });
+      }
+    });
+    // 3. the record, chalked up: the heading letter by letter, then the coins counting up
+    const HEAD = 'BEST DAY EVER';
+    for (let i = 1; i <= HEAD.length; i++) at(1700 + i * 90, () => { head.setText('> ' + HEAD.slice(0, i) + ' <'); if (HEAD[i - 1] !== ' ') Sfx.click(); });
+    at(3100, () => {
+      const c = { n: prev };
+      T({ targets: c, n: now, duration: 2300, ease: 'Cubic.Out',
+        onUpdate: () => { const k = Math.round(c.n); if (num.text !== String(k)) { num.setText(String(k)); if (k % 3 === 0) Sfx.coin(k % 4); } },
+        onComplete: () => { num.setText(String(now)); T({ targets: num, scale: 1.18, duration: 220, yoyo: true, ease: 'Sine.Out' }); } });
+    });
+    at(5500, () => {
+      foot.setText('Day ' + this.dayN + ' · ' + this.day.title);
+      [[-1, -1], [1, -1]].forEach(([sx], i) => {
+        const st = addStar(this, BX + sx * (BW / 2 + 4), BY - BH / 2 - 6, 76, true).setAngle(sx * 14); o.add(st);
+        st.setDisplaySize(1, 1);
+        T({ targets: st, displayWidth: 76, displayHeight: 76, delay: i * 220, duration: 360, ease: 'Back.Out', onStart: () => Sfx.coin(2 + i) });
+      });
+    });
+    // 4. the pizza comes back down into his paws, and the sign drops in
+    at(6100, () => {
+      pz.setPosition(LX, -260).setScale(1.5);
+      T({ targets: pz, y: LY - 66, angle: pz.angle + 720, scale: 1, duration: 1000, ease: 'Cubic.In',
+        onComplete: () => {
+          Sfx.win();
+          T({ targets: pz, scaleX: 1.14, scaleY: 0.88, duration: 130, yoyo: true });
+          T({ targets: [lion, paws, pz], y: '-=22', duration: 300, yoyo: true, repeat: -1, repeatDelay: 380, ease: 'Sine.Out' });
+          confetti(this, [THEME.red, THEME.sun, THEME.mint, THEME.card, THEME.sky]);
+        } });
+    });
+    at(7200, () => {
+      const t = addText(this, 640, 0, 'NEW RECORD!', 54, THEME.card, { fontStyle: '600' }).setOrigin(0.5);
+      const rg = this.add.graphics(), w = t.width + 80;
+      rg.fillStyle(hex(THEME.redDark)).fillRoundedRect(640 - w / 2, -38, w, 84, 22);
+      rg.fillStyle(hex(THEME.red)).fillRoundedRect(640 - w / 2, -44, w, 84, 22);
+      rg.lineStyle(LINE, OLN).strokeRoundedRect(640 - w / 2, -44, w, 84, 22);
+      const rib = this.add.container(0, -140, [rg, t]); o.add(rib);
+      T({ targets: rib, y: 92, duration: 620, ease: 'Back.Out' });
+      Sfx.yay();
+    });
+    // (a tap skips it at any time; left alone, it closes by itself)
+    const hint = addText(this, v.x + v.w - ox - 24, v.y + v.h - oy - 22, 'tap to skip', 20, THEME.inkSoft).setOrigin(1, 0.5); o.add(hint);
+    at(8200, () => hint.setText('tap to carry on'));
+    at(12500, close);
   }
 
   // ---------- every frame ----------

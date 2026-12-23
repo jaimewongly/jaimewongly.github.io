@@ -489,13 +489,31 @@ const Save = {
     this.write();
     return true;
   },
-  finishDay(day, stars, coins) {
+  // The run: { day, level, best }. day = the day to play next; level = how busy it is (see dayPlan);
+  // best = the most coins earned in one day (the record). A save from when the game had ten separate days carries
+  // on from the day after the last one finished there (its coins and upgrades are kept as they are).
+  run() {
     const d = this.data;
-    d.dayStars[day] = Math.max(d.dayStars[day] || 0, stars);
-    d.bestCoins[day] = Math.max(d.bestCoins[day] || 0, coins);
+    if (!d.run || !(d.run.day >= 1)) {
+      let n = 0;
+      for (const k in d.dayStars || {}) if (d.dayStars[k] > 0) n = Math.max(n, Math.min(10, +k || 0));
+      let best = 0;
+      for (const k in d.bestCoins || {}) best = Math.max(best, +d.bestCoins[k] || 0);
+      d.run = { day: n + 1, level: n + 1, best };
+    }
+    return d.run;
+  },
+  // A day is done. Tomorrow always comes. It's a little busier than today if today went fine (two stars
+  // or three) and a little quieter if it didn't (one star), so nobody gets stuck against days that are
+  // too much for their kitchen.
+  endDay(fine, coins) {
+    const r = this.run();
+    r.day += 1;
+    r.level = fine ? Math.min(r.level + 1, r.day) : Math.max(1, r.level - 1);
+    r.best = Math.max(r.best || 0, coins);
     this.write();
   },
-  isDayOpen(day) { return day === 1 || (this.data.dayStars[day - 1] || 0) > 0; },
+  // Start over: a brand new pizzeria (day 1, no coins, nothing bought).
   reset() { this.data = this.defaults(); this.write(); },
 };
 Save.load();

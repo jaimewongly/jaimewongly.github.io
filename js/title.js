@@ -78,16 +78,42 @@ class TitleScene extends Phaser.Scene {
     addText(this, lx + 6, ly + 82, 'Run the busiest pizza kitchen in town!', 23, THEME.inkSoft).setOrigin(0.5).setDepth(4);
 
     const by = portrait ? 1010 : 430;
-    addButton(this, lx, by, 360, 88, 'Open the shop!', { size: 36, kind: 'go', onClick: () => goTo(this, 'Days') }).setDepth(4);
+    // one pizzeria, one run of days: the big button carries on from the day you're at
+    const run = Save.run();
+    addButton(this, lx, by, 360, 88, run.day > 1 ? 'Play Day ' + run.day : 'Open the shop!', { size: 36, kind: 'go',
+      onClick: () => goTo(this, 'Kitchen', run.day > 1 ? { mode: 'upgrade' } : {}) }).setDepth(4);
+    if (run.day > 1 || Save.coins > 0 || Object.keys(Save.data.upgrades).length) {
+      const so = addButton(this, portrait ? lx : lx + 232, portrait ? by + 196 : H - 38, 168, 44, 'Start over', { size: 21, onClick: () => this.askStartOver() }).setDepth(4);
+      this.startOverBtn = so;
+    }
     addButton(this, lx, by + 106, 360, 74, 'Kitchen Shop', { size: 30, kind: 'warm', onClick: () => goTo(this, 'Shop', { back: 'Title' }) }).setDepth(4);
 
     addCoinPill(this, W - 110, 50).setDepth(5);
     addArcadeButton(this, 50, 50).setDepth(5);
     addMuteButton(this, 120, 50).setDepth(5);
     addMusicButton(this, 190, 50).setDepth(5);
-    const mb = addText(this, lx, H - 38, 'Made by Jaime', 20, THEME.ink, { fontStyle: '600' }).setOrigin(0.5).setDepth(4);
+    const mbx = this.startOverBtn && !portrait ? lx - 104 : lx;
+    const mb = addText(this, mbx, H - 38, 'Made by Jaime', 20, THEME.ink, { fontStyle: '600' }).setOrigin(0.5).setDepth(4);
     const mg = this.add.graphics().setDepth(3);
-    mg.fillStyle(hex(THEME.card)).fillRoundedRect(lx - mb.width / 2 - 18, H - 56, mb.width + 36, 36, 18);
-    mg.lineStyle(3.5, OLN).strokeRoundedRect(lx - mb.width / 2 - 18, H - 56, mb.width + 36, 36, 18);
+    mg.fillStyle(hex(THEME.card)).fillRoundedRect(mbx - mb.width / 2 - 18, H - 56, mb.width + 36, 36, 18);
+    mg.lineStyle(3.5, OLN).strokeRoundedRect(mbx - mb.width / 2 - 18, H - 56, mb.width + 36, 36, 18);
+  }
+
+  // "Start over" asks first: it's the one thing here that can't be undone.
+  askStartOver() {
+    if (this.askO) return;
+    const { W, H } = stageOf(this), cx = W / 2, cy = H / 2;
+    const o = this.askO = this.add.container(0, 0).setDepth(30);
+    const g = this.add.graphics();
+    g.fillStyle(0xfffaf3, 0.7).fillRect(-200, -200, W + 400, H + 400);
+    drawCard(g, cx - 290, cy - 150, 580, 300, { r: 28 });
+    const blocker = this.add.zone(cx, cy, W + 400, H + 400).setInteractive();
+    blocker.on('pointerdown', (p, lx, ly, ev) => ev.stopPropagation());
+    o.add([g, blocker]);
+    const run = Save.run();
+    o.add(addText(this, cx, cy - 98, 'Start a new pizzeria?', 38, THEME.red, { fontStyle: '600' }).setOrigin(0.5));
+    o.add(addText(this, cx, cy - 26, 'You\'re on Day ' + run.day + '. Starting over goes back to Day 1,\nwith no coins and nothing bought.', 23, THEME.ink, { align: 'center', lineSpacing: 4 }).setOrigin(0.5));
+    o.add(addButton(this, cx - 138, cy + 84, 250, 64, 'Keep my pizzeria', { size: 25, kind: 'go', onClick: () => { o.destroy(); this.askO = null; } }));
+    o.add(addButton(this, cx + 138, cy + 84, 250, 64, 'Start over', { size: 25, onClick: () => { Save.reset(); this.scene.restart(); } }));
   }
 }

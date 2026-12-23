@@ -23,22 +23,41 @@ const SIZE_NAMES = { 1: 'Quarter', 2: 'Half', 4: 'Whole' };
 const SIZE_PRICE = { 1: 5, 2: 9, 4: 16 };
 const DOUGH_TIME = { 1: 2, 2: 3, 4: 4 };   // seconds for the dough maker, before upgrades
 
-// The ten days. dur = seconds the shop is open, every = seconds between customers,
-// sizes = sizes people order, tops = how many toppings (min, max), patience = seconds of waiting.
-const DAYS = [
-  { n: 1, title: 'Grand Opening', dur: 75, every: [15, 19], sizes: [1], tops: [1, 1], patience: 80, goal: 35, tip: 'Tap ¼ on the dough maker to start the first pizza!' },
-  { n: 2, title: 'Second Helpings', dur: 85, every: [12, 15], sizes: [1, 2], tops: [1, 1], patience: 65, goal: 75, tip: 'Tap several things in a row: Lion will do them in order.' },
-  { n: 3, title: 'Lunch Crowd', dur: 95, every: [9, 12], sizes: [1, 2], tops: [1, 2], patience: 52, goal: 100, tip: 'An oven holds four quarters: bake two pizzas at once!' },
-  { n: 4, title: 'Whole Pies', dur: 100, every: [8.5, 11], sizes: [1, 2, 4], tops: [1, 2], patience: 48, goal: 110, tip: 'Whole pizzas pay the most, but take the longest.' },
-  { n: 5, title: 'Rush Hour', dur: 110, every: [7.5, 10], sizes: [1, 2, 4], tops: [1, 2], patience: 44, goal: 115, rush: true, tip: 'Halfway through, a crowd arrives. Get ready!' },
-  { n: 6, title: 'Rainy Day', dur: 115, every: [7, 9.5], sizes: [2, 4], tops: [1, 3], patience: 42, goal: 125, tip: 'Rainy days mean bigger orders.' },
-  { n: 7, title: 'Picnic Party', dur: 120, every: [6.5, 9], sizes: [1, 2, 4], tops: [2, 3], patience: 40, goal: 135, rush: true, tip: 'Happy customers in a row make a Hot Streak!' },
-  { n: 8, title: 'The Food Critic', dur: 125, every: [6, 8.5], sizes: [1, 2, 4], tops: [1, 3], patience: 39, goal: 165, critic: true, tip: 'A food critic visits today: impatient, but tips big!' },
-  { n: 9, title: 'Pizza Festival', dur: 135, every: [5.5, 7.5], sizes: [2, 4], tops: [2, 3], patience: 37, goal: 215, rush: true, tip: 'The whole town is hungry. Go go go!' },
-  { n: 10, title: 'Big Cheese Day', dur: 145, every: [5, 7], sizes: [1, 2, 4], tops: [2, 3], patience: 36, goal: 220, rush: true, critic: true, tip: 'The busiest day of all. You\'ve got this, Lion!' },
-];
-// After day 10 you can keep playing Free Play days for a high score.
-const FREE_PLAY = Object.assign({}, DAYS[9], { n: 11, title: 'Free Play', dur: 150, goal: 240, tip: 'Free Play: how much can you earn?' });
+// The days. There's one pizzeria and one run of days: every day is a little busier than the one before,
+// up to day 16, and from there each day is as busy as the last. dayPlan(level, n) is day n, as busy as
+// `level` (they're the same number unless a day went badly: see Save.endDay).
+//   dur = seconds the shop is open, every = seconds between customers, sizes = sizes people order (a size
+//   listed twice is ordered twice as often), tops = how many toppings (min, max), patience = seconds of
+//   waiting, goal = coins for three stars, rush = a crowd arrives halfway, critic = the food critic visits.
+const LEVEL_OFF = 16;
+const TUTOR_TIPS = ['Tap ¼ on the dough maker to start the first pizza!', 'Tap several things in a row: Lion will do them in order.',
+  'An oven holds four quarters: bake two pizzas at once!', 'Whole pizzas pay the most, but take the longest.'];
+const DAY_TIPS = ['Happy customers in a row make a Hot Streak!', 'New toppings from the shop make orders pay more.',
+  'Keep an eye on the ovens: a burnt pizza goes in the bin.', 'A little busier than yesterday. You\'ve got this, Lion!'];
+const DAY_NAMES = ['Lunch Crowd', 'Rainy Day', 'Picnic Party', 'Market Day', 'Sunny Saturday', 'Movie Night', 'Game Night', 'Garden Party', 'Sleepover Supper', 'Harvest Fair'];
+function dayPlan(level, n) {
+  const L = Math.max(1, Math.round(level) || 1), k = L - 1, r1 = (x) => Math.round(x * 10) / 10;
+  n = n || L;
+  const mid = Math.max(6, 17 * Math.pow(0.93, k));
+  const p = {
+    n, level: L,
+    dur: Math.min(150, 75 + 5 * k),
+    every: [r1(mid * 0.87), r1(mid * 1.13)],
+    sizes: L === 1 ? [1] : L <= 3 ? [1, 2] : L <= 9 ? [1, 2, 4] : [1, 2, 2, 4, 4],
+    tops: L <= 2 ? [1, 1] : L <= 5 ? [1, 2] : L <= 9 ? [1, 3] : [2, 3],
+    patience: Math.round(Math.max(36, 80 * Math.pow(0.94, k))),
+    rush: L >= 5 && L % 3 === 2,
+    critic: L >= 10 && L % 5 === 0,
+  };
+  // the goal: a share of what a full day's customers would pay (nearly all of it on day 1, half later on)
+  const price = p.sizes.reduce((a, s) => a + SIZE_PRICE[s], 0) / p.sizes.length + (p.tops[0] + p.tops[1]) / 2 * 2.8;
+  p.goal = Math.max(35, Math.round(p.dur / mid * (p.rush ? 1.1 : 1) * price * Math.max(0.5, 0.95 - 0.05 * k) / 5) * 5);
+  p.title = L === 1 ? 'Grand Opening' : L === 2 ? 'Second Helpings' : p.critic && p.rush ? 'Big Cheese Day' : p.critic ? 'The Food Critic'
+    : p.rush ? (L % 2 ? 'Rush Hour' : 'Pizza Festival') : DAY_NAMES[n % DAY_NAMES.length];
+  p.tip = L <= 4 ? TUTOR_TIPS[L - 1] : p.critic ? 'A food critic visits today: impatient, but tips big!'
+    : p.rush ? 'Halfway through, a crowd arrives. Get ready!' : DAY_TIPS[n % DAY_TIPS.length];
+  return p;
+}
 
 // Shop items. levels = how many times it can be bought; prices per level.
 // tab: 'kitchen' (equipment), 'decor' (cozy things for customers) or 'menu' (toppings).

@@ -20,7 +20,6 @@
     const zoom = (s) => { const z = q.get('zoom'); if (!z || !s) return; const [x, y, w, h] = z.split(',').map(Number);
       const cam = s.cameras.main, k = Math.min(s.scale.width / w, s.scale.height / h); cam.setZoom(k); cam.setScroll(x, y); };
     if (shot === 'title') return setTimeout(() => zoom(g.scene.getScene('Title')), 600);
-    if (shot === 'days') return go('Days').then(zoom);
     if (shot === 'shop') return go('Shop', { back: 'Title', tab: q.get('tab') || 'kitchen' }).then(zoom);
     if (shot === 'upgrade') return go('Kitchen', { day: 6, mode: 'upgrade' }).then(zoom);
     go('Kitchen', { day: +(q.get('day') || 5) }).then(s => {
@@ -53,7 +52,7 @@
       s.queue.push(s.job('serve', { c: s.customers[2] }, BUBBLE.x + BUBBLE.w - 8, SPOTS[2].y - 93), s.job('oven', { o: s.ovens[0] }, s.ovens[0].x - 46, s.ovens[0].y - 90));
       if (q.get('walk')) { s.chef.walking = true; }
       setTimeout(() => {
-        if (shot === 'end') { s.earned = 131; s.endDay(); }
+        if (shot === 'end') { Save.data.run = { day: s.dayN, level: s.day.level, best: q.get('record') ? 96 : 9999 }; s.earned = q.get('miss') ? 38 : 131; if (q.get('miss')) { s.served = 3; s.lost = 4; s.bestStreak = 1; } s.endDay(); }
         else if (shot === 'pause') s.showMenu();
         else { s.paused = true; s.drawDynamic(); }
         zoom(s);
