@@ -599,7 +599,7 @@
     $("how-dark").innerHTML = demo(4, 4, [[2, 1, 1]], [[3, 1], [2, 1], [1, 1], [1, 2], [1, 3]]);
     document.querySelectorAll("[data-word]").forEach((el) => { el.textContent = cap(A.words[el.dataset.word]); });
   }
-  $("help-btn").addEventListener("click", () => $("help").showModal());
+  $("help-btn").addEventListener("click", () => { $("help").showModal(); $("help").scrollTop = 0; });
   $("settings-btn").addEventListener("click", () => {
     $("opt-sound").checked = store.sound; $("opt-mistakes").checked = store.mistakes; $("settings").showModal();
   });
@@ -621,6 +621,6 @@
   SND.set(store.sound);
   if (window.HOUSE_KIT && HOUSE_KIT.tapSound) HOUSE_KIT.tapSound(() => SND.tap());
   fillHow(); updateBars(); openGame(false);
-  if (!store.seenHow) $("help").showModal();
+  if (!store.seenHow) { $("help").showModal(); $("help").scrollTop = 0; }
   window.MASYU_APP = { get G() { return G; }, store, win, openGame };   // for testing
 })();
