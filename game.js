@@ -351,7 +351,9 @@
     els.board.innerHTML = "";
     st.solved.forEach((lv) => {
       const bar = makeBar(lv, (st.missed || []).includes(lv));
-      if (!animateFrom) bar.style.animation = "none";
+      // a bar only pops in when it's first made (solveGroup and revealRest turn it on for the new one); a redraw
+      // for a slide or a shuffle must leave the bars already there alone, or they blink out and back (Jaime)
+      bar.style.animation = "none";
       els.board.appendChild(bar);
     });
     const left = st.order.filter((w) => !st.solved.includes(groupOf(w)));
