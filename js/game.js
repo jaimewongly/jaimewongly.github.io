@@ -23,6 +23,7 @@
   }
   const save = load();
   if (!DIFFS[save.diff]) save.diff = "easy";
+  if (!save.best || typeof save.best !== "object" || Array.isArray(save.best)) save.best = {};   // a damaged save: fresh best times
   function persist() { if (!DEMO) try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* private mode */ } }
 
   // ---------- random ----------
