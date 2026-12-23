@@ -96,10 +96,19 @@ window.Art = (() => {
     g.moveTo(12.2, 24.4); g.lineTo(7.4, 23.4); g.moveTo(12.2, 26.4); g.lineTo(7.4, 27.2);
     g.moveTo(27.8, 24.4); g.lineTo(32.6, 23.4); g.moveTo(27.8, 26.4); g.lineTo(32.6, 27.2);
     g.stroke();
+    // cast eyes (Jaime, 2026-12-23): a pale brow above each eye, and a cream ring behind the open oval, as on the cast
+    g.fillStyle = '#fffaf2';
+    for (const x of [14, 26]) {
+      g.beginPath(); g.ellipse(x, 16.2, 1.85, 1, 0, 0, 7); g.fill();
+      if (mood === 'calm') { g.beginPath(); g.ellipse(x, 21.32, 2.3, 3.75, 0, 0, 7); g.fill(); }
+    }
     g.fillStyle = OUT; g.strokeStyle = OUT; g.lineWidth = 1.4;
     for (const x of [14, 26]) {
       g.beginPath();
-      if (mood === 'calm') { g.ellipse(x, 21.32, 1.505, 2.935, 0, 0, 7); g.fill(); } // house tall-oval eyes (s = 1.75/6.2)
+      if (mood === 'calm') { // house tall-oval eyes (s = 1.75/6.2), with the white glint
+        g.ellipse(x, 21.32, 1.505, 2.935, 0, 0, 7); g.fill();
+        g.fillStyle = '#fff'; g.beginPath(); g.arc(x + 0.45, 20, 0.55, 0, 7); g.fill(); g.fillStyle = OUT;
+      }
       else if (mood === 'happy') { g.arc(x, 22.6, 1.9, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); }
       else if (mood === 'blink') { g.moveTo(x - 1.7, 21.8); g.lineTo(x + 1.7, 21.8); g.stroke(); }
       else { g.arc(x, 21.2, 1.9, Math.PI * 0.15, Math.PI * 0.85); g.stroke(); }
