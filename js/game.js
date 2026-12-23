@@ -141,6 +141,10 @@
         const cx = Lx + sw * (i + 0.5), rr = sw / 2 - 5;
         s += `<path d="M${cx - rr},${cb + 1} a${rr},${rr * 0.92} 0 0 1 ${rr * 2},0" fill="none" stroke="#f6dcb0" stroke-width="2.8" stroke-linecap="round"/>`;
       }
+      if (nook) {   // the same pale bead carried along the flat ledge, curving up into the scallop beads either side
+        const a = Lx + 4 * sw, b = Lx + 8 * sw, y = cb + 5;
+        s += `<path d="M${a - 5},${cb + 1} Q${a - 3},${y} ${a + 2},${y} H${b - 2} Q${b + 3},${y} ${b + 5},${cb + 1}" fill="none" stroke="#f6dcb0" stroke-width="2.8" stroke-linecap="round"/>`;
+      }
     }
     const carved = (x, y, k) => {
       if (!GLOW) return `<path d="${heartP(x, y, k)}" fill="#c98d55" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>`;
