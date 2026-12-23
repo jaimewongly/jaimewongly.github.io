@@ -1256,14 +1256,14 @@ class RushScene extends Phaser.Scene {
       if (t.pizza) this.pizzaView(t.pizza, t.pizza, t.x + 125, t.y + 48 + (t.pizza.size === 2 ? -6 : 0), 37, bakeLook(t.pizza, bt), 5.5);
     }
 
-    // What the chef is carrying: each pizza rides on a wooden peel, held by its short handle at belly
-    // height and out to one side, tipped up a little, so nothing crosses his face or his apron
+    // What the chef is carrying: each pizza rides on a wooden peel, held close by its stubby handle at belly
+    // height, tipped well up at his side, so nothing crosses his face or his apron
     // (the second one, with the serving tray, goes out the other side).
     const ch = this.chef, dep = this.chefC.depth, py = ch.y - 21 + this.lion.y;
     this.hands.forEach((p, i) => {
-      const s = i === 0 ? 1 : -1, gx = ch.x + s * 43, tilt = 0.3;
-      this.fx('peel' + i, 'peel', gx, py, dep + 0.4).setDisplaySize(160, 96).setFlipX(s > 0).setOrigin(s > 0 ? 10 / 160 : 150 / 160, 0.5).setRotation(-s * tilt);
-      const bx = gx + s * 102 * Math.cos(tilt), by = py - 102 * Math.sin(tilt);
+      const s = i === 0 ? 1 : -1, gx = ch.x + s * 43, tilt = 0.55, reach = 68;
+      this.fx('peel' + i, 'peel', gx, py, dep + 0.4).setDisplaySize(128, 96).setFlipX(s > 0).setOrigin(s > 0 ? 12 / 128 : 116 / 128, 0.5).setRotation(-s * tilt);
+      const bx = gx + s * reach * Math.cos(tilt), by = py - reach * Math.sin(tilt);
       this.pizzaView(p, p, bx + (p.size === 1 ? -3 : 0), by - (p.size === 2 ? 5 : 0), 35, bakeLook(p, bt), dep + 0.41);
       this.fx('paw' + i, 'chef-paw', gx, py, dep + 0.5).setDisplaySize(31, 27.5).setRotation(-s * tilt);
     });

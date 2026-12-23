@@ -123,10 +123,10 @@ const PIZZA_ART = {};
       `<g transform="translate(${f(cx + x * 72)} ${f(cy + y * 72)}) rotate(${(i % 3 - 1) * 17}) scale(1.05)">${TOP[tops[i % tops.length]](3.4)}</g>`).join('');
   };
 
-  // The wooden peel a pizza is carried on: 160 x 96. A pale rounded blade (centre 48,48) with a
-  // short handle off to the right, gripped at (150,48); the game flips it for the other paw.
-  PIZZA_ART.peel = () => svg(160, 96, '0 0 160 96',
-    R(84, 40, 72, 16, 8, C.wood, 4) + R(4, 4, 88, 88, 20, C.woodLight, 4) + `<rect x="13" y="13" width="70" height="70" rx="13" fill="none" stroke="${C.wood}" stroke-width="3"/>`);
+  // The wooden peel a pizza is carried on: 128 x 96. A pale rounded blade (centre 48,48) with a
+  // stubby handle off to the right, gripped at (116,48); the game flips it for the other paw.
+  PIZZA_ART.peel = () => svg(128, 96, '0 0 128 96',
+    R(84, 40, 40, 16, 8, C.wood, 4) + R(4, 4, 88, 88, 20, C.woodLight, 4) + `<rect x="13" y="13" width="70" height="70" rx="13" fill="none" stroke="${C.wood}" stroke-width="3"/>`);
   // The round board Lion shows a pizza off on (front page, end of the day): 96 x 96, and his two paws on it: 120 x 40
   PIZZA_ART.plate = () => svg(96, 96, '-48 -48 96 96', circ(0, 0, 42, C.woodLight, 4) + `<circle cx="0" cy="0" r="33" fill="none" stroke="${C.wood}" stroke-width="3"/>`);
   PIZZA_ART.pawPair = (fur = '#ffcf7a') => svg(120, 40, '-60 -20 120 40',
@@ -504,7 +504,7 @@ const PIZZA_ART = {};
     add('coin', A.coin(), 40, 40); add('star-full', A.star(true), 56, 56); add('star-empty', A.star(false), 56, 56);
     add('smoke', A.smoke(), 26, 54); add('smoke-dark', A.smoke('#8d7f76'), 26, 54);
     add('tick', A.tick(), 40, 40); add('bang', A.bang(), 40, 40);
-    add('peel', A.peel(), 160, 96); add('plate', A.plate(), 96, 96); add('sunny', A.sunny(), 120, 120);
+    add('peel', A.peel(), 128, 96); add('plate', A.plate(), 96, 96); add('sunny', A.sunny(), 120, 120);
     ['pause', 'play', 'back', 'next', 'cross'].forEach(g => add('glyph-' + g, A.glyph(g), 32, 32));
     add('glyph-play-light', A.glyph('play', C.cream), 32, 32); add('glyph-next-light', A.glyph('next', C.greenInk), 32, 32);
     return rows;
