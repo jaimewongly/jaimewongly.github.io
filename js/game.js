@@ -608,7 +608,7 @@
   $("rule-3").style.setProperty("--cols", 2);
   $("rule-3").innerHTML = mini(2 | 4) + mini(4 | 8) + mini(1 | 2) + mini(1 | 8);
   $("rule-3").insertAdjacentHTML("beforeend", `<span class="no-loop" aria-hidden="true">${HI.svg("no")}</span>`);
-  $("help-btn").addEventListener("click", () => $("help").showModal());
+  $("help-btn").addEventListener("click", () => { $("help").showModal(); $("help").scrollTop = 0; });
   $("settings-btn").addEventListener("click", () => { $("opt-sound").checked = S.opts.sound; $("opt-left").checked = S.opts.left; $("settings").showModal(); });
   $("opt-sound").addEventListener("change", e => { S.opts.sound = e.target.checked; save(); SND.set(S.opts.sound); if (S.opts.sound) SND.squeak(); });
   $("opt-left").addEventListener("change", e => { S.opts.left = e.target.checked; save(); });
@@ -617,7 +617,7 @@
   $("mascot").innerHTML = ART.mascot(56);
   renderChrome();
   loadGame(S.diff);
-  if (!S.seenHelp) { S.seenHelp = true; save(); $("help").showModal(); }
+  if (!S.seenHelp) { S.seenHelp = true; save(); $("help").showModal(); $("help").scrollTop = 0; }
 })();
 // the house soft tap for buttons that make no sound of their own (house-kit.js)
 if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.tick());
