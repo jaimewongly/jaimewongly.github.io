@@ -10,9 +10,9 @@
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   // the peekers (Jaime, 2026-12-21; just themselves, no party hats, since 2026-12-23): file in img/friends, and its width:height
   const ROSTER = [
-    ["party-luigi", 147 / 220], ["party-capy", 132 / 220], ["party-skunky", 175 / 220],
-    ["party-baba", 139 / 220], ["party-jingles", 140 / 220], ["party-tumble", 147 / 220],
-    ["party-rosie", 175 / 220], ["party-lion", 150 / 220], ["party-cheese", 131 / 220], ["party-leelee", 134 / 220],
+    ["party-luigi", 168 / 220], ["party-capy", 132 / 220], ["party-skunky", 207 / 220],
+    ["party-baba", 139 / 220], ["party-jingles", 147 / 220], ["party-tumble", 165 / 220],
+    ["party-rosie", 175 / 220], ["party-lion", 150 / 220], ["party-cheese", 134 / 220], ["party-leelee", 144 / 220],
     ["party-gator", 167 / 220],   // Pickle the alligator (Jaime, 2026-12-23)
     ["party-camel", 123 / 220],   // Camel, Parcel Post's delivery camel (Jaime, 2026-12-23)
   ];
