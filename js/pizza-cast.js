@@ -126,6 +126,30 @@ const PIZZA_CAST = (() => {
         if ((rx === '5.33' && ry === '10.4') || (rx === '8' && ry === '13') || r === '1.71') e.remove();
       });
       addTop(M.eyes.map((e) => smileEye(e.x, e.y + 1, M.k)).join(''));
+    } else if (mood === 'happy' || mood === 'wow') {
+      // The friends whose eyes are drawn their own way get their own happy faces.
+      const live = (sel) => [...s.querySelectorAll(sel)].filter((e) => !e.closest('defs,clipPath,mask'));
+      const arch = (x, y, w, h) => `M${x - w},${y + h / 2} Q${x},${y - h * 1.1} ${x + w},${y + h / 2}`;
+      // Cheese: his big round eyes squeeze shut into two smiles
+      const big = live('ellipse').filter((e) => e.getAttribute('rx') === '8.2' && e.getAttribute('ry') === '13.2');
+      if (big.length === 2) {
+        big.forEach((e) => {
+          const p = document.createElementNS(NS, 'path');
+          p.setAttribute('d', arch(+e.getAttribute('cx'), +e.getAttribute('cy') + 1, 9, 9));
+          p.setAttribute('fill', 'none'); p.setAttribute('stroke', OL); p.setAttribute('stroke-width', '5'); p.setAttribute('stroke-linecap', 'round');
+          e.after(p);
+        });
+        live('ellipse').filter((e) => (e.getAttribute('rx') === '8.2' && e.getAttribute('ry') === '13.2') || (e.getAttribute('rx') === '5.6' && e.getAttribute('ry') === '10.6')).forEach((e) => e.remove());
+        live('circle').filter((e) => e.getAttribute('r') === '1.9').forEach((e) => e.remove());
+      }
+      live('path').forEach((e) => {
+        const d = e.getAttribute('d') || '';
+        // Capy: her sleepy eyes turn up into smiles
+        if (/^M63,102 Q72,111 81,102/.test(d)) e.setAttribute('d', arch(72, 104, 10, 9));
+        else if (/^M119,102 Q128,111 137,102/.test(d)) e.setAttribute('d', arch(128, 104, 10, 9));
+        // Jingles: his smiling eyes crinkle up bigger
+        else if (/^M70,114 Q78,104 86,114/.test(d)) { e.setAttribute('d', arch(78, 111, 10.5, 10) + ' ' + arch(122, 111, 10.5, 10)); e.setAttribute('stroke-linecap', 'round'); }
+      });
     }
     if (mood === 'meh' || mood === 'grumpy') addTop(M.face.map((e, i) => brow(e.x, e.y, i ? 1 : -1, mood, M.k)).join(''));
     if (mood === 'grumpy') {
@@ -137,7 +161,7 @@ const PIZZA_CAST = (() => {
     }
     if (extra && extra.over) addTop(extra.over);
     if (mood && mood !== 'wait' && !(extra && extra.noMark)) {
-      const ex = Math.min(M.bodyCx + 94 * M.k, M.bodyCx + frame.w / 2 - 24), ey = Math.max(frame.top + 28, M.headTop + 2);
+      const ex = Math.min(M.bodyCx + 66 * M.k, M.bodyCx + frame.w / 2 - 24), ey = Math.max(frame.top + 28, M.headTop + 12);
       addTop(`<g transform="translate(${ex.toFixed(1)} ${ey.toFixed(1)}) scale(1.6)">${PIZZA_ART.emoteBody(mood)}</g>`);
     }
     s.setAttribute('viewBox', `${(M.bodyCx - frame.w / 2).toFixed(1)} ${frame.top} ${frame.w} ${frame.h}`);
