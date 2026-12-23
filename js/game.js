@@ -735,7 +735,7 @@
     return s + `</svg>`;
   }
   $("demo").innerHTML = demoSVG();
-  $("help-btn").addEventListener("click", () => { SND.tap(); $("help").showModal(); });
+  $("help-btn").addEventListener("click", () => { SND.tap(); $("help").showModal(); $("help").scrollTop = 0; });
   $("help").addEventListener("close", () => { if (!S.seenHelp) { S.seenHelp = true; save(); } });
   $("settings-btn").addEventListener("click", () => {
     SND.tap();
@@ -748,5 +748,5 @@
 
   // ---------- go ----------
   loadGame(S.cur.n, S.cur.diff);
-  if (!S.seenHelp) $("help").showModal();
+  if (!S.seenHelp) { $("help").showModal(); $("help").scrollTop = 0; }
 })();
