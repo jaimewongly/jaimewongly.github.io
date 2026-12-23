@@ -43,8 +43,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hf-orn svg { width: 100%; height: 100%; }
 
 .status { display: flex; gap: 8px; justify-content: center; margin: 6px 0 6px; flex-wrap: wrap; }
-.pill { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,.88); border-radius: 999px;
-  padding: 3px 14px; min-height: 34px; box-shadow: 0 2px 0 rgba(90,70,54,.1); font-size: 17px; }
+.pill { display: flex; align-items: center; gap: 6px; background: var(--cream); border-radius: 999px;
+  padding: 1px 12px; min-height: 34px; font-size: 17px; border: 2px solid #ecd9c6; }
 .pill b { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 1.2em; text-align: center; }
 .pill .lbl { color: var(--ink-soft); font-size: 14px; display: inline-flex; align-items: center; gap: 4px; }
 .pill.pulse { animation: pulse .3s ease-out; }
@@ -75,23 +75,26 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pm-label { margin: 12px 0 6px !important; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); text-align: left; }
 .pm-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 6px; }
 .pm-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 7px 10px 8px; text-align: left; cursor: pointer;
-  border: 2.5px solid #e6d3c2; border-radius: 16px; background: #fff; color: var(--ink); font: inherit; box-shadow: 0 2px 0 rgba(122,78,50,.12); }
+  border: 2.5px solid var(--outline); border-radius: 16px; background: var(--cream); color: var(--ink); font: inherit; box-shadow: 0 3px 0 var(--paper-shadow); }
 .pm-card .nm { padding-right: 20px; font-size: 16px; font-weight: 600; line-height: 1.2; }
 .pm-card .ds { font-size: 12.5px; color: var(--ink-soft); line-height: 1.2; }
 .pm-card .st { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); margin-top: 2px; }
-.pm-card.on { background: var(--accent); border-color: var(--accent-deep); box-shadow: 0 3px 0 var(--accent-deep); color: #fff; }
+.pm-card.on { background: var(--accent); box-shadow: 0 3px 0 var(--accent-deep); color: #fff; }
 .pm-card.on .ds, .pm-card.on .st { color: #fff; opacity: .92; }
 .pm-card.on::after { content: var(--hi-check); position: absolute; top: 6px; right: 7px; width: 20px; height: 20px; border-radius: 50%;
   background: #fff; display: grid; place-items: center; }
-.pm-card:active { transform: translateY(2px); }
+.pm-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--paper-shadow); }
+.pm-card.on:active { box-shadow: 0 1px 0 var(--accent-deep); }
 .card-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
 
 .controls { display: flex; gap: 8px; justify-content: center; margin-top: 8px; min-height: 44px; }
-.btn { border: 0; min-height: 44px; padding: 0 18px; border-radius: 999px; font-size: 17px; font-weight: 500;
-  background: #fff; color: var(--ink); box-shadow: 0 3px 0 rgba(90,70,54,.16); }
+.btn { border: 2.5px solid var(--outline); min-height: 44px; padding: 0 16px; border-radius: 999px; font-size: 17px; font-weight: 500;
+  background: var(--cream); color: var(--ink); box-shadow: 0 3px 0 var(--paper-shadow); }
 .btn.primary { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
-.btn.big { min-height: 52px; padding: 0 36px; font-size: 20px; margin-top: 6px; }
-.btn:active { transform: translateY(2px); }
+.btn.big { min-height: 52px; padding: 0 34px; font-size: 20px; margin-top: 6px; }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--paper-shadow); }
+.btn.primary:active { box-shadow: 0 1px 0 var(--accent-deep); }
+.btn:disabled { opacity: .45; cursor: default; transform: none; }
 .hint { margin: 6px auto 0; color: var(--ink-soft); font-size: 15px; text-align: center; max-width: 420px; min-height: 1.3em; }
 
 /* dialogs */
@@ -113,7 +116,7 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid var(--paper-sh
 
 @media (max-width: 520px) {
   .hf { padding-top: 8px; padding-bottom: 4px; }
-  .pill { font-size: 16px; min-height: 30px; padding: 2px 11px; }
+  .pill { font-size: 16px; min-height: 30px; padding: 0 9px; }
   .town-wrap { border-width: 2.5px; border-radius: 16px; }
   .hint { font-size: 13.5px; }
 }
