@@ -588,10 +588,12 @@
     flushTime();
     S.done = true; S.w = []; timerStart = 0;
     persist();
-    sfx.win();
     $("grid").classList.add("won");
     render();
-    burst();
+    // the win sound waits a moment for the typewriter page to roll up (it plays once, also on a skip)
+    let rang = false;
+    const ring = () => { if (!rang) { rang = true; sfx.win(); } };
+    if (reduced) ring();
     const idx = MODELS.indexOf(M);
     const m = Math.floor(S.t / 60), s = S.t % 60;
     const rv = S.rv.length;
@@ -616,8 +618,15 @@
       start: 400, cap: 1500,
       onBeat: (g, group) => { group.forEach((w) => { if (w.clue) w.clue.classList.add("lit"); }); tone(988 + g * 60, 0, 0.06, "triangle", 0.04); },
     });
-    winTimers.push(setTimeout(showCard, sh.end + 150));
-    armSkip(showCard);
+    // the typewriter page (js/typewriter.js) types "ALL FILLED IN!" along the bottom of the screen in time
+    // with the win sound's keys, zip and DING; the letter tiles float up on the DING as the page whips away
+    const tw = window.Typewriter.run({ text: "ALL FILLED IN!" });
+    winTimers.push(setTimeout(ring, tw.soundAt));
+    let tiles = false;
+    const float = () => { if (!tiles) { tiles = true; burst(); } };
+    winTimers.push(setTimeout(float, tw.dingAt));
+    winTimers.push(setTimeout(showCard, Math.max(sh.end + 150, tw.end)));
+    armSkip(() => { ring(); float(); showCard(); });
   }
   // Ends the shine (every clue keeps its tick) and stops the skip listener.
   let winTimers = [], winSkipOff = null;
@@ -625,6 +634,7 @@
     winTimers.forEach(clearTimeout); winTimers = [];
     if (winSkipOff) winSkipOff();
     window.WordShine.stop();
+    window.Typewriter.stop();
     document.querySelectorAll(".list-col li.lit").forEach((el) => el.classList.remove("lit"));
     $("lists").classList.remove("ticking");
   }
