@@ -283,10 +283,15 @@
     // 1) anything sitting in the wrong home? point to it gently
     const wrong = place.findIndex((s, i) => s >= 0 && s !== puz.solution[i]);
     if (wrong >= 0) return { kind: "wrong", i: wrong, why: puz.plushies[wrong].name + " might be happier somewhere else." };
-    const st = mkState(puz, place);
-    const step = nextStep(puz, st, 4);
-    if (!step) return null;
-    return step;
+    // 2) the next move a person would spot; "can't go there" steps are noted on the way to one that seats someone
+    const st = mkState(puz, place), before = [];
+    for (let k = 0; k < 40; k++) {
+      const step = nextStep(puz, st, 4);
+      if (!step) return null;
+      if (step.place && step.place.length) { step.before = before; return step; }
+      before.push(step.why); apply(st, step);
+    }
+    return null;
   }
 
   // ---------- generator ----------

@@ -1,0 +1,492 @@
+// Stuffy Sort: the game. Honey oak bookcase with rules carved into each plank, four ghost seats per shelf,
+// a toy bin below. Tap a plushie then a seat (or drag). No timer, no move limit, free undo, gentle feedback.
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const O = "#7a4e32";
+  const SND = window.STUFFY_SOUND;
+  const play = (k, n) => SND.play(k, n);
+  if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => play("tap"));
+
+  // ---------- colours and drawing bits ----------
+  const COL = { red: "#e5534b", blue: "#7fb6e8", yellow: "#f5bf4f", green: "#8cc98a" };
+  const DARK = { red: "#c4463e", blue: "#5b8fc4", yellow: "#d9a63e", green: "#5f9e6a" };
+  const OAK = { frame: "#d9a066", dark: "#b97f4a", top: "#ecc48f", grainC: "#c18450", back: "#f0d3a8", seam: "#d9ad78", ghostFill: "#f7e4c6", ghostLine: "#c9a070", carve: "#9c6a3c" };
+  const VB = [-34, -50, 268, 306], GROUND = 254;          // plushie art box; soles rest on y = GROUND
+  const heartP = (x, y, k) => `M${x},${y + 6 * k} C${x - 9 * k},${y - 1 * k} ${x - 7 * k},${y - 9 * k} ${x},${y - 4 * k} C${x + 7 * k},${y - 9 * k} ${x + 9 * k},${y - 1 * k} ${x},${y + 6 * k} Z`;
+  let UID = 0;
+  // one plushie: the baked drawing, its bow tie in the puzzle's colour, every id made unique for this copy
+  function plushSvg(p) {
+    const n = ++UID;
+    return PLUSH[p.id].replace(/@BOW@/g, COL[p.tie])
+      .replace(/id="([^"]+)"/g, `id="$1-s${n}"`).replace(/url\(#([^)]+)\)/g, `url(#$1-s${n})`).replace(/href="#([^"]+)"/g, `href="#$1-s${n}"`)
+      .replace(/<svg /, '<svg aria-hidden="true" focusable="false" ');
+  }
+  // a ghost seat: a soft plushie-shaped space, no ears (Jaime's pick), dashed outer edge
+  const GHOST = (() => {
+    const sh = [`<ellipse cx="100" cy="114" rx="68" ry="60"/>`, `<ellipse cx="54" cy="188" rx="15" ry="26" transform="rotate(28 54 188)"/>`,
+      `<ellipse cx="146" cy="188" rx="15" ry="26" transform="rotate(-28 146 188)"/>`, `<ellipse cx="100" cy="202" rx="46" ry="42"/>`,
+      `<circle cx="58" cy="238" r="17"/>`, `<circle cx="142" cy="238" r="17"/>`].join("");
+    return `<svg viewBox="${VB.join(" ")}" aria-hidden="true"><g class="gl" fill="none" stroke="${OAK.ghostLine}" stroke-width="9" stroke-dasharray="16 13" stroke-linecap="round">${sh}</g><g class="gf" fill="${OAK.ghostFill}">${sh}</g></svg>`;
+  })();
+
+  // rule chip icons (flat, outlined)
+  const sv = (w, inner, h = 20) => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${inner}</svg>`;
+  const ICON = {
+    only: sv(14, `<path d="M2,10 L6,15 L12,4" fill="none" stroke="#fff3d6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`),
+    no: (inner) => sv(18, `<circle cx="9" cy="10" r="6.8" fill="#fffaf3" stroke="#e5534b" stroke-width="2.6"/><path d="M4.4,14.6 L13.6,5.4" stroke="#e5534b" stroke-width="2.6" stroke-linecap="round"/>`) + inner,
+    tie: (c) => sv(24, `<path d="M12,10 L2,4 L2,16 Z M12,10 L22,4 L22,16 Z" fill="${COL[c]}" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/><rect x="9" y="7" width="6" height="6" rx="2" fill="${DARK[c]}" stroke="${O}" stroke-width="1.6"/>`),
+    bear: sv(22, `<circle cx="5" cy="6" r="4" fill="#c99a6a" stroke="${O}" stroke-width="1.8"/><circle cx="17" cy="6" r="4" fill="#c99a6a" stroke="${O}" stroke-width="1.8"/><circle cx="11" cy="12" r="7" fill="#c99a6a" stroke="${O}" stroke-width="1.8"/><ellipse cx="11" cy="14.5" rx="3.2" ry="2.4" fill="#fbe7cf"/><circle cx="11" cy="13.6" r="1" fill="${O}"/>`),
+    rodent: sv(22, `<circle cx="4.5" cy="7" r="4.5" fill="#e4dace" stroke="${O}" stroke-width="1.8"/><circle cx="17.5" cy="7" r="4.5" fill="#e4dace" stroke="${O}" stroke-width="1.8"/><circle cx="4.5" cy="7" r="2" fill="#ffb0c0"/><circle cx="17.5" cy="7" r="2" fill="#ffb0c0"/><ellipse cx="11" cy="13" rx="6" ry="6" fill="#e4dace" stroke="${O}" stroke-width="1.8"/><rect x="9.5" y="15" width="3" height="3.2" fill="#fffaf3" stroke="${O}" stroke-width="1"/>`),
+    cat: sv(22, `<path d="M4,13 L3.5,3 L9,7 H13 L18.5,3 L18,13 Z" fill="#f2a468" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/><ellipse cx="11" cy="13" rx="7.5" ry="6" fill="#f2a468" stroke="${O}" stroke-width="1.8"/><path d="M1,13 L6,14 M1,16 L6,15.5 M21,13 L16,14 M21,16 L16,15.5" stroke="${O}" stroke-width="1.2" stroke-linecap="round"/><circle cx="11" cy="14" r="1" fill="${O}"/>`),
+    whisk: sv(24, `<ellipse cx="12" cy="11" rx="6" ry="5" fill="#fbe7cf" stroke="${O}" stroke-width="1.8"/><circle cx="12" cy="9.5" r="1.4" fill="${O}"/><path d="M8,10 L1,8 M8,12 L1,12.5 M8,13.5 L2,16 M16,10 L23,8 M16,12 L23,12.5 M16,13.5 L22,16" stroke="${O}" stroke-width="1.4" stroke-linecap="round"/>`),
+    round: sv(26, `<circle cx="6" cy="8" r="5" fill="#fbe7cf" stroke="${O}" stroke-width="1.8"/><circle cx="20" cy="8" r="5" fill="#fbe7cf" stroke="${O}" stroke-width="1.8"/><path d="M2,19 C4,10 22,10 24,19 Z" fill="#fbe7cf" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>`),
+    pointy: sv(26, `<path d="M2,15 L4,2 L11,10 Z M24,15 L22,2 L15,10 Z" fill="#fbe7cf" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/><path d="M2,19 C4,10 22,10 24,19 Z" fill="#fbe7cf" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>`),
+  };
+  function chipIcon(c) {
+    if (c.k === "tie") return ICON.tie(c.v);
+    if (c.k === "fam") return ICON[c.v];
+    if (c.k === "ears") return ICON[c.v];
+    if (c.k === "whisk") return ICON.whisk;
+    return "";
+  }
+  function chipInner(r) {
+    if (r.t === "only") return ICON.only + r.chips.map(chipIcon).join(`<span class="or">or</span>`);
+    if (r.t === "no") return ICON.no(chipIcon(r.chip));
+    if (r.t === "exactly") return `<span class="n">=${r.n}</span>` + chipIcon(r.chip);
+    if (r.t === "atleast") return `<span class="n">${r.n}+</span>` + chipIcon(r.chip);
+    return "";
+  }
+  const cap1 = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const ruleWords = (r) => cap1(SHELF.ruleText(r));
+
+  // ---------- puzzles ----------
+  const LV = ["easy", "medium", "hard"];
+  const FR = {}; SHELF.FRIENDS.forEach((f) => { FR[f.id] = f; });
+  function load(lv, i) {
+    const d = PACKS[lv][i];
+    const plushies = d.p.map(([id, tie]) => Object.assign({}, FR[id], { tie }));
+    return { level: lv, open: true, plushies, shelves: d.s.map((rules) => ({ cap: 4, rules })), solution: d.a.slice() };
+  }
+
+  // ---------- saved progress ----------
+  const KEY = "stuffy-sort-v1";
+  const save = (() => { const b = { lv: "easy", idx: { easy: 0, medium: 0, hard: 0 }, solved: { easy: [], medium: [], hard: [] }, sound: true }; try { return Object.assign(b, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { return b; } })();
+  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* private mode */ } };
+  SND.on = save.sound !== false;
+
+  // ---------- game state ----------
+  let puz, place, seat, undoStack, sel = null, won = false, hintStep = null, hintLevel = 0;
+  const N = () => puz.plushies.length;
+
+  // ---------- layout (board drawn at 375 wide) ----------
+  const W = 375, x0 = 18, x1 = W - 18, SEATW = (x1 - x0) / 4;
+  let L;   // current layout
+  function layout() {
+    const rows = puz.shelves.length;
+    const PW = rows >= 4 ? 60 : 66, PH = (PW * VB[3]) / VB[2], gpx = ((GROUND - VB[1]) / VB[3]) * PH;
+    const faceH = 9, frontH = 32, rowH = Math.ceil(PH) + 4 + faceH + frontH;
+    const ct = 6, cb = ct + 16, inTop = cb + 22, panelBot = inTop + rows * rowH, fb = panelBot + 8;
+    const perRow = 6, binRows = N() > perRow ? 2 : 1, BW = N() > 6 ? 50 : 58, BH = (BW * VB[3]) / VB[2], bgpx = ((GROUND - VB[1]) / VB[3]) * BH;
+    const binTop = fb + 22, binRowH = Math.ceil(BH) + 10, binH = binRows * binRowH + 18, H = binTop + binH + 6;
+    const shelfY = (s) => { const rowTop = inTop + s * rowH; return { rowTop, faceY: rowTop + rowH - frontH - faceH }; };
+    L = { rows, PW, PH, gpx, faceH, frontH, rowH, ct, cb, inTop, panelBot, fb, perRow, binRows, BW, BH, bgpx, binTop, binRowH, binH, H, shelfY };
+  }
+  function seatXY(s, k) { const { faceY } = L.shelfY(s); const cx = x0 + SEATW * (k + 0.5); return { x: cx - L.PW / 2, y: faceY + 3 - L.gpx, w: L.PW, h: L.PH }; }
+  function binXY(i) {
+    const row = Math.floor(i / L.perRow), inRow = Math.min(L.perRow, N() - row * L.perRow), col = i - row * L.perRow, step = L.BW + 8;
+    const cx = W / 2 + (col - (inRow - 1) / 2) * step, floor = L.binTop + 12 + (row + 1) * L.binRowH - 4;
+    return { x: cx - L.BW / 2, y: floor - L.bgpx, w: L.BW, h: L.BH };
+  }
+
+  // ---------- the bookcase picture ----------
+  let PID = 0;
+  function caseSvg() {
+    const { rows, inTop, panelBot, fb, faceH, frontH, cb } = L, Lx = 4, Rx = W - 4, pid = "oakb" + (++PID);
+    let s = `<svg class="case" width="${W}" height="${L.H}" viewBox="0 0 ${W} ${L.H}" aria-hidden="true">`;
+    s += `<defs><pattern id="${pid}" x="${x0}" width="${(x1 - x0) / 7}" height="600" patternUnits="userSpaceOnUse"><rect width="60" height="600" fill="${OAK.back}"/><rect x="${(x1 - x0) / 7 - 2}" width="2" height="600" fill="${OAK.seam}"/><path d="M14,40 C16,110 12,190 15,280 M30,320 C32,400 28,470 31,560" stroke="#e3be8d" stroke-width="1.6" fill="none"/></pattern></defs>`;
+    // feet, then frame + crown as ONE outline (scallops are arcs along the top)
+    s += `<rect x="18" y="${fb - 4}" width="26" height="13" rx="6" fill="${OAK.dark}" stroke="${O}" stroke-width="3"/><rect x="${W - 44}" y="${fb - 4}" width="26" height="13" rx="6" fill="${OAK.dark}" stroke="${O}" stroke-width="3"/>`;
+    const n = 12, sw = (Rx - Lx) / n;
+    let d = `M${Lx},${fb - 8} V${cb}`;
+    for (let i = 0; i < n; i++) d += ` a${sw / 2},${(sw / 2) * 0.92} 0 0 1 ${sw},0`;
+    d += ` V${fb - 8} Q${Rx},${fb} ${Rx - 8},${fb} H${Lx + 8} Q${Lx},${fb} ${Lx},${fb - 8} Z`;
+    s += `<path d="${d}" fill="${OAK.frame}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`;
+    s += `<path d="${heartP(W / 2, cb + 4, 1.2)}" fill="#c98d55" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    s += `<path d="M11,${inTop + 20} C12,${inTop + 140} 10,${inTop + 260} 12,${fb - 20} M${W - 11},${inTop + 40} C${W - 10},${inTop + 170} ${W - 12},${inTop + 280} ${W - 10},${fb - 30}" stroke="${OAK.dark}" stroke-width="1.6" fill="none"/>`;
+    s += `<rect x="${x0}" y="${inTop}" width="${x1 - x0}" height="${panelBot - inTop}" fill="url(#${pid})"/>`;
+    for (let r = 0; r < rows; r++) {
+      const { faceY } = L.shelfY(r), fy = faceY + faceH;
+      s += `<rect x="${x0}" y="${faceY}" width="${x1 - x0}" height="${faceH}" fill="${OAK.top}"/><rect x="${x0}" y="${fy}" width="${x1 - x0}" height="${frontH}" fill="${OAK.frame}"/>`;
+      s += `<g transform="translate(${x0},${fy})" fill="none" stroke="${OAK.grainC}" stroke-width="1.6" stroke-linecap="round"><path d="M20,${7 + (r % 2) * 2} C70,6 110,12 160,8 M200,${28 - (r % 2) * 3} C240,27 290,33 330,29"/><path d="M${262 - r * 40},8 C${275 - r * 40},3 ${290 - r * 40},3 ${300 - r * 40},9 C${290 - r * 40},15 ${275 - r * 40},15 ${262 - r * 40},8 Z"/></g>`;
+      s += `<path d="M${x0},${faceY} H${x1} M${x0},${fy} H${x1}" stroke="${O}" stroke-width="3"/>`;
+      if (r < rows - 1) s += `<path d="M${x0},${fy + frontH} H${x1}" stroke="${O}" stroke-width="3"/>`;
+    }
+    s += `<rect x="${x0}" y="${inTop}" width="${x1 - x0}" height="${panelBot - inTop}" fill="none" stroke="${O}" stroke-width="3"/>`;
+    // the toy bin: a felt-lined wooden crate with one low front lip per row
+    const bx = 10, bw = W - 20, by = L.binTop, bh = L.binH;
+    s += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="14" fill="#f6dcb4" stroke="${O}" stroke-width="3"/>`;
+    s += `<rect x="${bx + 8}" y="${by + 8}" width="${bw - 16}" height="${bh - 16}" rx="9" fill="#fbe9cf" stroke="#e3c393" stroke-width="2" stroke-dasharray="6 5"/>`;
+    s += `</svg>`;
+    // the front lips sit over the bin plushies' feet, so they're drawn in a second layer
+    let lips = `<svg class="lips" width="${W}" height="${L.H}" viewBox="0 0 ${W} ${L.H}" aria-hidden="true" style="position:absolute;left:0;top:0;z-index:5;pointer-events:none">`;
+    for (let r = 0; r < L.binRows; r++) {
+      const y = L.binTop + 12 + (r + 1) * L.binRowH - 9;
+      lips += `<rect x="${bx + 3}" y="${y}" width="${bw - 6}" height="11" rx="5.5" fill="${OAK.frame}" stroke="${O}" stroke-width="2.5"/>`;
+    }
+    const hy = by - 2;
+    lips += `<path d="${heartP(W / 2, hy + 1, 0.9)}" fill="#ff8fb0" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    return s + lips + `</svg>`;
+  }
+
+  // ---------- build a puzzle on screen ----------
+  const stage = $("stage");
+  let plEls = [], ghostEls = [], chipEls = [], numEls = [];
+  function build() {
+    layout();
+    stage.innerHTML = caseSvg();
+    stage.style.height = L.H + "px";
+    plEls = []; ghostEls = []; chipEls = []; numEls = [];
+    for (let s = 0; s < L.rows; s++) {
+      ghostEls[s] = [];
+      for (let k = 0; k < 4; k++) {
+        const g = document.createElement("button"); g.className = "ghost"; g.innerHTML = GHOST;
+        g.setAttribute("aria-label", `Empty seat on shelf ${s + 1}`);
+        const p = seatXY(s, k); Object.assign(g.style, { left: p.x + "px", top: p.y + "px", width: p.w + "px", height: p.h + "px" });
+        g.addEventListener("click", () => { if (sel !== null) moveTo(sel, s, k); else say("Tap a plushie first, then tap a seat.", "tip"); });
+        stage.appendChild(g); ghostEls[s][k] = g;
+      }
+      const { faceY } = L.shelfY(s), fy = faceY + L.faceH;
+      const num = document.createElement("span"); num.className = "num"; num.textContent = s + 1;
+      Object.assign(num.style, { left: x0 + 6 + "px", top: fy + (L.frontH - 20) / 2 + "px" }); stage.appendChild(num); numEls[s] = num;
+      const pl = document.createElement("div"); pl.className = "plank";
+      Object.assign(pl.style, { left: x0 + 30 + "px", width: x1 - x0 - 34 + "px", top: fy + "px", height: L.frontH + "px" });
+      chipEls[s] = puz.shelves[s].rules.map((r, ri) => {
+        const c = document.createElement("button"); c.className = "chip"; c.innerHTML = chipInner(r);
+        c.setAttribute("aria-label", `Shelf ${s + 1}: ${ruleWords(r)}`);
+        c.addEventListener("click", (e) => { e.stopPropagation(); explainRule(s, ri); });
+        pl.appendChild(c); return c;
+      });
+      stage.appendChild(pl);
+    }
+    puz.plushies.forEach((p, i) => {
+      const el = document.createElement("div"); el.className = "pl"; el.tabIndex = 0; el.setAttribute("role", "button");
+      el.innerHTML = plushSvg(p); el.dataset.i = i;
+      el.addEventListener("pointerdown", (e) => grab(e, i));
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tapPlush(i); } });
+      stage.appendChild(el); plEls[i] = el;
+    });
+    // tapping the bin with a plushie picked up puts it back
+    stage.onclick = (e) => {
+      if (sel === null || e.target.closest(".pl,.ghost,.chip")) return;
+      const pt = toStage(e);
+      if (pt.y > L.binTop - 6) moveTo(sel, -1);
+      else { const s = shelfAt(pt); if (s >= 0) { const k = nearestFree(s, pt.x); if (k >= 0) moveTo(sel, s, k); else full(s); } }
+    };
+    fit();
+  }
+  function label(i) {
+    const p = puz.plushies[i], where = place[i] < 0 ? "in the toy bin" : `on shelf ${place[i] + 1}`;
+    plEls[i].setAttribute("aria-label", `${p.name} the ${p.animal}, ${p.tie} bow tie, ${where}`);
+  }
+  function draw() {
+    const taken = puz.shelves.map(() => [false, false, false, false]);
+    puz.plushies.forEach((p, i) => {
+      const el = plEls[i], pos = place[i] < 0 ? binXY(i) : seatXY(place[i], seat[i]);
+      if (place[i] >= 0) taken[place[i]][seat[i]] = true;
+      Object.assign(el.style, { left: pos.x + "px", top: pos.y + "px", width: pos.w + "px", height: pos.h + "px" });
+      el.classList.toggle("sel", sel === i);
+      label(i);
+    });
+    ghostEls.forEach((row, s) => row.forEach((g, k) => g.classList.toggle("full", taken[s][k])));
+    stage.classList.toggle("holding", sel !== null);
+    $("undo").disabled = !undoStack.length || won;
+    $("tidy").disabled = won || place.every((x) => x < 0);
+    $("hint").disabled = won;
+  }
+  // scale the 375-wide board to the room there is (a little bigger on wide screens)
+  function fit() {
+    if (!L) return;
+    const wrap = $("wrap"), aw = wrap.clientWidth - 8;
+    const used = [".hf", ".bar", "#msg", ".controls"].reduce((a, q) => { const e = document.querySelector(q), cs = getComputedStyle(e); return a + e.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); }, 0);
+    const ah = Math.max(260, window.innerHeight - used - 6);
+    let k = Math.min(aw / W, ah / L.H, 1.7);
+    k = Math.max(k, Math.min(1, aw / W) * 0.8);
+    stage.style.transform = `scale(${k})`;
+    wrap.style.height = L.H * k + "px";
+    stage.dataset.k = k;
+  }
+  window.addEventListener("resize", fit);
+  const scaleK = () => +stage.dataset.k || 1;
+  function toStage(e) { const r = stage.getBoundingClientRect(), k = scaleK(); return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k }; }
+  function shelfAt(pt) {
+    for (let s = 0; s < L.rows; s++) { const { rowTop, faceY } = L.shelfY(s); if (pt.y >= rowTop && pt.y <= faceY + L.faceH + L.frontH && pt.x > x0 - 10 && pt.x < x1 + 10) return s; }
+    return -1;
+  }
+  function nearestFree(s, x, except) {
+    let best = -1, bd = 1e9;
+    for (let k = 0; k < 4; k++) {
+      if (puz.plushies.some((_, j) => j !== except && place[j] === s && seat[j] === k)) continue;
+      const d = Math.abs(x0 + SEATW * (k + 0.5) - x); if (d < bd) { bd = d; best = k; }
+    }
+    return best;
+  }
+
+  // ---------- picking up, dragging, tapping ----------
+  let drag = null;
+  function grab(e, i) {
+    if (won || (e.button !== undefined && e.button !== 0)) return;
+    e.preventDefault();
+    const el = plEls[i], start = toStage(e), r = { x: parseFloat(el.style.left), y: parseFloat(el.style.top) };
+    drag = { i, start, r, moved: false, id: e.pointerId };
+    try { el.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    const move = (ev) => {
+      if (!drag || ev.pointerId !== drag.id) return;
+      const pt = toStage(ev), dx = pt.x - start.x, dy = pt.y - start.y;
+      if (!drag.moved && Math.hypot(dx, dy) < 7) return;
+      if (!drag.moved) { drag.moved = true; el.classList.add("drag"); if (sel !== i) { sel = i; draw(); } play("pick"); clearHint(); }
+      el.style.left = r.x + dx + "px"; el.style.top = r.y + dy + "px";
+    };
+    const up = (ev) => {
+      if (!drag || ev.pointerId !== drag.id) return;
+      el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up);
+      const d = drag; drag = null; el.classList.remove("drag");
+      if (!d.moved) { tapPlush(i); return; }
+      // drop where the plushie's feet are
+      const pt = toStage(ev), w = parseFloat(el.style.width), h = parseFloat(el.style.height);
+      const foot = { x: parseFloat(el.style.left) + w / 2, y: parseFloat(el.style.top) + h * 0.8 };
+      const probe = pt.y > foot.y ? pt : foot;
+      if (probe.y > L.binTop - 10) { moveTo(i, -1); return; }
+      const s = shelfAt(probe) >= 0 ? shelfAt(probe) : shelfAt(pt);
+      if (s >= 0) {
+        const k = Math.max(0, Math.min(3, Math.floor((foot.x - x0) / SEATW)));
+        const j = puz.plushies.findIndex((_, q) => q !== i && place[q] === s && seat[q] === k);
+        if (j >= 0) { swap(i, j); return; }           // dropped on another plushie: they trade places
+        moveTo(i, s, k); return;
+      }
+      sel = null; draw();
+    };
+    el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+  }
+  function tapPlush(i) {
+    if (won) return;
+    clearHint();
+    if (sel === i) { sel = null; draw(); say(""); return; }
+    if (sel !== null && place[i] >= 0) { swap(sel, i); return; }      // picked one up, then tapped a seated one: trade places
+    if (sel === null && place[i] >= 0) { moveTo(i, -1); return; }      // tap a seated plushie: back to the toy bin
+    sel = i; play("pick"); draw();
+    const p = puz.plushies[i];
+    say(`<b>${p.name}</b> the ${p.animal}: ${describe(p)}. Tap a seat, or a plushie to swap with.`);
+  }
+  function full(s) { play("oops"); say(`Shelf ${s + 1} is full. Every shelf has four seats.`, "oops"); }
+
+  function snapshot() { return { place: place.slice(), seat: seat.slice() }; }
+  function moveTo(i, s, k) {
+    if (place[i] === s && (s < 0 || seat[i] === k)) { sel = null; draw(); return; }
+    if (s >= 0 && (k === undefined || k < 0)) k = nearestFree(s, x0 + SEATW * 1.5, i);
+    if (s >= 0 && puz.plushies.some((_, j) => j !== i && place[j] === s && seat[j] === k)) { const kk = nearestFree(s, x0 + SEATW * (k + 0.5), i); if (kk < 0) { full(s); return; } k = kk; }
+    undoStack.push(snapshot());
+    place[i] = s; seat[i] = s < 0 ? -1 : k; sel = null;
+    clearHint();
+    play(s < 0 ? "bin" : "seat", s);
+    draw(); check(i);
+  }
+
+  function swap(i, j) {
+    undoStack.push(snapshot());
+    [place[i], place[j]] = [place[j], place[i]]; [seat[i], seat[j]] = [seat[j], seat[i]];
+    sel = null; clearHint();
+    play(place[i] < 0 ? "bin" : "seat", place[i]);
+    draw();
+    if (!check(i) && place[j] >= 0) check(j);
+  }
+
+  // ---------- words about a plushie ----------
+  const FAMW = { bear: "a bear", rodent: "a rodent", cat: "a cat" };
+  const article = (w) => (/^[aeiou]/.test(w) ? "an " : "a ") + w;
+  function fact(p, c) {
+    switch (c.k) {
+      case "tie": return `${p.name} wears ${article(p.tie)} bow tie`;
+      case "ears": return p.ears === "none" ? `${p.name} has no ears` : `${p.name} has ${p.ears} ears`;
+      case "whisk": return p.whisk ? `${p.name} has whiskers` : `${p.name} has no whiskers`;
+      case "fam": return p.fam ? `${p.name} is ${FAMW[p.fam]}` : `${p.name} is ${article(p.animal)}, not ${FAMW[c.v]}`;
+    }
+    return p.name;
+  }
+  function describe(p) {
+    const bits = [`${p.tie} bow tie`, p.ears === "none" ? "no ears" : `${p.ears} ears`, p.whisk ? "whiskers" : "no whiskers"];
+    if (p.fam) bits.push(FAMW[p.fam]);
+    return bits.join(", ");
+  }
+
+  // ---------- checking: gentle feedback, and the win ----------
+  function members(s) { return puz.plushies.filter((_, i) => place[i] === s); }
+  function check(moved) {
+    const done = place.every((x) => x >= 0);
+    let first = null;
+    chipEls.forEach((row) => row.forEach((c) => c.classList.remove("bad", "ok", "lit")));
+    numEls.forEach((n) => n.classList.remove("lit"));
+    puz.shelves.forEach((sh, s) => {
+      const broken = SHELF.brokenRules(puz, s, members(s), done);
+      broken.forEach((ri) => { chipEls[s][ri].classList.add("bad"); if (!first || s === place[moved]) first = first && first.s === place[moved] ? first : { s, ri }; });
+    });
+    if (done && !first && SHELF.isSolution(puz, place)) { win(); return true; }
+    if (moved !== undefined && place[moved] >= 0) {
+      const s = place[moved], p = puz.plushies[moved], br = SHELF.brokenRules(puz, s, members(s), done);
+      const own = br.find((ri) => { const r = puz.shelves[s].rules[ri]; return (r.t === "only" || r.t === "no") && !SHELF.staticFit(p, { rules: [r] }); });
+      if (own !== undefined) {
+        const r = puz.shelves[s].rules[own], c = r.t === "no" ? r.chip : r.chips[0];
+        plEls[moved].classList.remove("wob"); void plEls[moved].offsetWidth; plEls[moved].classList.add("wob");
+        play("oops");
+        say(`${fact(p, c)}. Shelf ${s + 1} says <b>"${ruleWords(r)}"</b>.`, "oops"); return true;
+      }
+      const cnt = br.find((ri) => puz.shelves[s].rules[ri].t === "exactly");
+      if (cnt !== undefined && !done) { play("oops"); return !say(`Shelf ${s + 1} wants <b>${SHELF.ruleText(puz.shelves[s].rules[cnt]).toLowerCase()}</b>, and that's one too many.`, "oops"); }
+    }
+    if (done && first) {
+      play("oops");
+      const r = puz.shelves[first.s].rules[first.ri];
+      return !say(`Everyone has a seat, but shelf ${first.s + 1} wants <b>${SHELF.ruleText(r).toLowerCase()}</b>.`, "oops");
+    }
+    if (moved !== undefined) say("");
+    return false;
+  }
+  function explainRule(s, ri) {
+    const r = puz.shelves[s].rules[ri], c = r.t === "no" || r.t === "exactly" || r.t === "atleast" ? r.chip : null;
+    let extra = "";
+    const chips = r.t === "only" ? r.chips : [c];
+    if (chips.some((x) => x.k !== "tie")) {
+      const who = puz.plushies.filter((p) => chips.some((x) => SHELF.matches(p, x))).map((p) => p.name);
+      extra = who.length ? ` Here that's ${who.length === 1 ? who[0] : who.slice(0, -1).join(", ") + " and " + who[who.length - 1]}.` : " Nobody here.";
+    }
+    if (r.t === "exactly" || r.t === "atleast") extra += " Counted once everyone is seated.";
+    chipEls.forEach((row) => row.forEach((x) => x.classList.remove("lit")));
+    chipEls[s][ri].classList.add("lit");
+    say(`Shelf ${s + 1}: <b>${ruleWords(r)}</b>.${extra}`);
+  }
+
+  // ---------- hints: point at the plushie with only one home, then say why ----------
+  function clearHint() {
+    plEls.forEach((e) => e.classList.remove("hint")); numEls.forEach((n) => n.classList.remove("lit"));
+    hintStep = null; hintLevel = 0;
+  }
+  function hint() {
+    if (won) return;
+    play("hint");
+    sel = null; draw();
+    if (hintStep && hintLevel === 1) {    // second tap: show where and why
+      hintLevel = 2;
+      (hintStep.place || []).forEach(([, s]) => numEls[s].classList.add("lit"));
+      const pre = (hintStep.before || []).slice(-1).map((t) => t + " ").join("");
+      return say(pre + hintStep.why, "tip");
+    }
+    clearHint();
+    const h = SHELF.hint(puz, place);
+    if (!h) return say("Everyone looks settled. Check the carved rules!", "tip");
+    hintStep = h; hintLevel = 1;
+    if (h.kind === "wrong") {
+      plEls[h.i].classList.add("hint");
+      hintLevel = 2;
+      return say(`${h.why} Tap them to send them back to the toy bin.`, "tip");
+    }
+    const who = (h.place || []).map(([i]) => i);
+    who.forEach((i) => plEls[i].classList.add("hint"));
+    const names = who.map((i) => puz.plushies[i].name);
+    if (h.tier === 1) return say(`Look at <b>${names[0]}</b>: only one shelf fits. Tap Hint again to see which.`, "tip");
+    return say(`Look at <b>${names.join(" and ")}</b>. Tap Hint again for why.`, "tip");
+  }
+
+  // ---------- messages ----------
+  function say(html, kind) { $("msg").innerHTML = html ? `<span class="say ${kind || ""}">${html}</span>` : ""; }
+
+  // ---------- the win ----------
+  function win() {
+    won = true; sel = null; clearHint(); draw();
+    const lv = puz.level, i = save.idx[lv];
+    if (!save.solved[lv].includes(i)) save.solved[lv].push(i);
+    persist(); drawNum();
+    chipEls.forEach((row) => row.forEach((c) => c.classList.add("ok")));
+    plEls.forEach((el, j) => { el.style.setProperty("--d", (j % 5) * 0.12 + "s"); el.classList.add("hop"); });
+    play("win"); confetti();
+    say("");
+    const left = PACKS[lv].length - save.solved[lv].length;
+    $("r-msg").textContent = left ? `Every plushie has the right seat. ${left} ${lv} puzzle${left === 1 ? "" : "s"} to go.` : `You've tucked in every ${lv} puzzle!`;
+    setTimeout(() => { if (won) $("ribbon").hidden = false; }, 700);
+  }
+  function confetti() {
+    const box = $("confetti"); box.innerHTML = "";
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const cols = ["#ff8fb0", "#f5bf4f", "#8cc98a", "#7fb6e8", "#ff8466"];
+    for (let k = 0; k < 34; k++) {
+      const c = cols[k % cols.length], d = document.createElement("div");
+      d.innerHTML = `<svg viewBox="-12 -12 24 24" style="left:${Math.random() * 100}vw;--dx:${(Math.random() - 0.5) * 120}px;--r:${(Math.random() - 0.5) * 540}deg;animation-duration:${2.4 + Math.random() * 2}s;animation-delay:${Math.random() * 0.7}s"><path d="${heartP(0, 0, 1.15)}" fill="${c}" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/><path d="${heartP(0, 0, 0.7)}" fill="none" stroke="${O}" stroke-width="1" stroke-dasharray="1.6 1.6" opacity=".7"/></svg>`;
+      box.appendChild(d.firstChild);
+    }
+    setTimeout(() => { box.innerHTML = ""; }, 5600);
+  }
+
+  // ---------- start a puzzle ----------
+  function start(lv, i) {
+    save.lv = lv; save.idx[lv] = Math.max(0, Math.min(PACKS[lv].length - 1, i)); persist();
+    puz = load(lv, save.idx[lv]);
+    place = puz.plushies.map(() => -1); seat = place.slice(); undoStack = []; sel = null; won = false;
+    $("ribbon").hidden = true; $("confetti").innerHTML = "";
+    clearHint(); build(); draw(); drawTabs(); drawNum();
+    say(lv === "easy" && save.idx.easy === 0 && !save.solved.easy.length ? "Tap a plushie, then tap a seat on a shelf that fits its rules." : "");
+  }
+  function drawTabs() { document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-pressed", String(t.dataset.lv === save.lv))); }
+  function drawNum() {
+    const lv = save.lv, i = save.idx[lv], done = save.solved[lv].includes(i);
+    $("num").innerHTML = `${i + 1} / ${PACKS[lv].length}${done ? HOUSE_ICONS.svg("check") : ""}`;
+    $("num").setAttribute("aria-label", `Puzzle ${i + 1} of ${PACKS[lv].length}${done ? ", solved" : ""}`);
+    $("prev").disabled = i <= 0; $("nextp").disabled = i >= PACKS[lv].length - 1;
+  }
+  function nextUnsolved(lv, from) {
+    const n = PACKS[lv].length;
+    for (let k = 1; k <= n; k++) { const j = (from + k) % n; if (!save.solved[lv].includes(j)) return j; }
+    return (from + 1) % n;
+  }
+
+  // ---------- buttons ----------
+  document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => { if (t.dataset.lv !== save.lv) start(t.dataset.lv, save.idx[t.dataset.lv]); }));
+  const arrow = (dir) => `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${dir < 0 ? "M12,4 L6,10 L12,16" : "M8,4 L14,10 L8,16"}" fill="none" stroke="${O}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  $("prev").innerHTML = arrow(-1); $("nextp").innerHTML = arrow(1);
+  $("prev").addEventListener("click", () => start(save.lv, save.idx[save.lv] - 1));
+  $("nextp").addEventListener("click", () => start(save.lv, save.idx[save.lv] + 1));
+  $("undo").addEventListener("click", () => {
+    if (!undoStack.length || won) return;
+    const u = undoStack.pop(); place = u.place; seat = u.seat; sel = null; clearHint(); draw(); check(); say("");
+  });
+  $("tidy").addEventListener("click", () => {
+    if (won || place.every((x) => x < 0)) return;
+    undoStack.push(snapshot()); place = place.map(() => -1); seat = place.slice(); sel = null; clearHint(); play("bin"); draw(); check();
+    say("Everyone's back in the toy bin. Undo brings them back.");
+  });
+  $("hint").addEventListener("click", hint);
+  $("again").addEventListener("click", () => start(save.lv, save.idx[save.lv]));
+  $("next").addEventListener("click", () => start(save.lv, nextUnsolved(save.lv, save.idx[save.lv])));
+  const how = $("how");
+  $("help").addEventListener("click", () => { if (how.showModal) how.showModal(); else how.setAttribute("open", ""); });
+  const egRule = (r) => `<span class="chip">${chipInner(r)}</span>`;
+  $("eg-only").innerHTML = egRule({ t: "only", chips: [{ k: "fam", v: "cat" }] });
+  $("eg-no").innerHTML = egRule({ t: "no", chip: { k: "tie", v: "red" } });
+  $("eg-eq").innerHTML = egRule({ t: "exactly", n: 2, chip: { k: "ears", v: "round" } });
+  $("eg-plus").innerHTML = egRule({ t: "atleast", n: 1, chip: { k: "whisk" } });
+  const sndBtn = $("snd");
+  const drawSnd = () => { sndBtn.innerHTML = HOUSE_ICONS.svg(SND.on ? "sound" : "sound-off"); sndBtn.setAttribute("aria-pressed", String(SND.on)); };
+  sndBtn.addEventListener("click", () => { SND.on = !SND.on; save.sound = SND.on; persist(); drawSnd(); if (SND.on) play("tap"); });
+  drawSnd();
+  // the title ornament: a little plushie bear head with a bow tie
+  $("orn").innerHTML = `<svg viewBox="0 0 40 40"><circle cx="10" cy="10" r="6" fill="#c99a6a" stroke="${O}" stroke-width="2.4"/><circle cx="30" cy="10" r="6" fill="#c99a6a" stroke="${O}" stroke-width="2.4"/><circle cx="20" cy="20" r="13" fill="#c99a6a" stroke="${O}" stroke-width="2.4"/><ellipse cx="20" cy="24" rx="5.5" ry="4" fill="#fbe7cf"/><circle cx="20" cy="22.6" r="1.4" fill="${O}"/><circle cx="15" cy="18" r="1.6" fill="${O}"/><circle cx="25" cy="18" r="1.6" fill="${O}"/><circle cx="12" cy="23" r="2" fill="#ffb0c0"/><circle cx="28" cy="23" r="2" fill="#ffb0c0"/><path d="M20,35 L13,31 L13,39 Z M20,35 L27,31 L27,39 Z" fill="${COL.red}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="35" r="2.2" fill="${DARK.red}" stroke="${O}" stroke-width="1.6"/></svg>`;
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && sel !== null) { sel = null; draw(); say(""); }
+    if ((e.ctrlKey || e.metaKey) && e.key === "z") { e.preventDefault(); $("undo").click(); }
+  });
+
+  // ---------- go ----------
+  start(LV.includes(save.lv) ? save.lv : "easy", save.idx[save.lv] || 0);
+  requestAnimationFrame(fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  try { if (!localStorage.getItem(KEY + "-seen")) { localStorage.setItem(KEY + "-seen", "1"); setTimeout(() => $("help").click(), 400); } } catch (e) { /* ignore */ }
+  window.__STUFFY = { get puz() { return puz; }, get place() { return place; }, moveTo, start, hint };   // for tests
+})();

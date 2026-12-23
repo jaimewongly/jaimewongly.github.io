@@ -8,3 +8,11 @@ Status: in progress. The puzzle engine is done (`js/engine.js`: traits, shelf ru
 
 - Design: [docs/design.md](docs/design.md)
 - Plain HTML, CSS and vanilla JS, mobile first, and it works offline.
+
+## Play
+
+https://jaimewongly.github.io/stuffy-sort/
+
+Tap a plushie, then a seat (or drag it). Drop one plushie onto another to swap them; tap a seated plushie to send it
+back to the toy bin. 60 Easy, 60 Medium and 40 Hard puzzles, made ahead with `tools/pack.html`, each with exactly
+one answer. Plushie drawings are baked into `js/plushies.js` from `tools/plush-src` (bow-tie colour is swapped in).
