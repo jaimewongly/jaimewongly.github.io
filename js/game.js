@@ -432,7 +432,7 @@
       left.forEach((j, k) => { const [x, y] = at(j), dd = (x - x0) ** 2 + (y - y0) ** 2; if (dd < bd) { bd = dd; bi = k; } });
       order.push(left.splice(bi, 1)[0]);
     }
-    const HOP = Math.max(50, Math.min(130, 1600 / order.length)), c0 = 380;
+    const HOP = Math.max(45, Math.min(100, 1200 / order.length)), c0 = 300;   // a quick chase, so the fireworks come sooner (Jaime)
     const flare = (i, big) => {
       const [x, y] = at(i), ring = svgEl('circle', 'flarering' + (big ? ' big' : ''));
       ring.setAttribute('cx', x); ring.setAttribute('cy', y); ring.setAttribute('r', 0.62);
@@ -456,7 +456,7 @@
     // the finale: every lantern flares at once, the sky fills and the fireworks sound starts (its first
     // mortar thump); the bursts go off on its booms. js/winsound.js fires rockets at 0, 0.35, 0.7, 1.0
     // and 1.4 s that burst at + 0.03 + rise: 0.48, 0.88, 1.15, 1.53 and 2.03 s (the last one the big one).
-    const t1 = Math.max(maxD * STEP + 1000, chaseEnd + 120);
+    const t1 = Math.max(maxD * STEP + 450, chaseEnd + 40);
     later(t1, () => { toDusk(); lampSq.forEach((i) => flare(i, true)); skyFlight(); fireSound(); });
     const BOOMS = [[480, 2], [880, 3], [1150, 2], [1530, 3], [2030, 4]];   // [ms after the sound starts, bursts]
     let k = 0, lastBurst = 0;
@@ -464,6 +464,9 @@
       const kk = k; lastBurst = t1 + b + j * 80;   // a volley: the first on the boom, the rest just after
       later(lastBurst, () => firework(kk));
     }
+    // and smaller ones in between and around the booms (Jaime: "a few more fireworks... a little faster"),
+    // starting with the sound's first rocket, so the sky is never empty for long
+    [150, 300, 620, 760, 1010, 1300, 1400, 1700, 1820, 1950, 2230, 2380, 2520].forEach((b, j) => later(t1 + b, () => firework(j, true)));
     later(lastBurst + 1050, card);
   }
 
@@ -514,14 +517,14 @@
   }
   const FW = ['#ffe08a', '#ff9a7a', '#ffd36e', '#fff6d8', '#ffb38a'];
   /* a big two-ring firework high over the board; they spread across the whole top of the screen */
-  function firework(k = 0) {
+  function firework(k = 0, small = false) {
     const sky = $('sky'), W = window.innerWidth, H = window.innerHeight;
-    const d = document.createElement('div'), size = Math.max(190, Math.min(320, Math.min(W, H) * 0.6)) * (0.8 + Math.random() * 0.35);
-    d.className = 'firework';
+    const d = document.createElement('div'), size = Math.max(190, Math.min(320, Math.min(W, H) * 0.6)) * (small ? 0.42 + Math.random() * 0.2 : 0.8 + Math.random() * 0.35);
+    d.className = 'firework' + (small ? ' small' : '');
     d.style.width = d.style.height = size + 'px'; d.style.margin = `${-size / 2}px 0 0 ${-size / 2}px`;
-    const lane = (k * 0.37) % 1;   // walk the bursts left/right across the screen
-    d.style.left = (W * (0.12 + 0.76 * lane)) + 'px';
-    d.style.top = (H * (0.12 + Math.random() * 0.48)) + 'px';
+    const lane = (k * 0.37 + (small ? 0.19 : 0)) % 1;   // walk the bursts left/right across the screen (the small ones in the gaps)
+    d.style.left = (W * (0.1 + 0.8 * lane)) + 'px';
+    d.style.top = (H * (small ? 0.08 + Math.random() * 0.6 : 0.12 + Math.random() * 0.48)) + 'px';
     const c1 = FW[(Math.random() * FW.length) | 0], c2 = FW[(FW.indexOf(c1) + 2) % FW.length];
     d.innerHTML = `<svg viewBox="-50 -50 100 100">${Art.firework(0, 0, 46, c1, 14 + ((Math.random() * 4) | 0))}<g transform="rotate(${(Math.random() * 30) | 0})">${Art.firework(0, 0, 27, c2, 9)}</g></svg>`;
     sky.appendChild(d);

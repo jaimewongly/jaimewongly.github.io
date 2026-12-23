@@ -129,6 +129,7 @@ button:disabled { opacity: .45; cursor: default; }
 @keyframes sway { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
 .firework { position: absolute; width: 90px; height: 90px; margin: -45px 0 0 -45px; animation: burst 1.3s ease-out forwards; }
 .firework svg { width: 100%; height: 100%; overflow: visible; }
+.firework.small { animation-duration: 1s; }
 @keyframes burst { 0% { transform: scale(.12); opacity: 1; } 60% { opacity: 1; } 100% { transform: scale(1.12); opacity: 0; } }
 
 .tools { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
