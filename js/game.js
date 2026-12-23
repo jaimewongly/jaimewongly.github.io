@@ -21,6 +21,7 @@
   if (!["levels", "daily", "endless"].includes(S.mode)) S.mode = "levels";
   if (!DIFFS.includes(S.diff)) S.diff = "easy";
   S.opts = Object.assign({ sound: true, left: false }, S.opts);
+  for (const k of ["games", "solved", "endless", "daily"]) if (!S[k] || typeof S[k] !== "object") S[k] = {};   // a damaged save never stops the game
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode: play on without saving */ } };
   SND.set(S.opts.sound);
   ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => SND.unlock(), { once: true, capture: true }));
@@ -54,7 +55,8 @@
     hideRibbon();
     endShow();
     clearRunners();
-    if (!fresh && saved && saved.puz && saved.puz.n === n && (!saved.done || S.mode === "daily")) {
+    const whole = g => g && g.puz && g.puz.n === n && [g.cur, g.pins, g.puz.sol, g.puz.start, g.puz.houses].every(Array.isArray);
+    if (!fresh && whole(saved) && (!saved.done || S.mode === "daily")) {
       ({ idx, seed, puz } = saved); cur = saved.cur.slice(); pins = saved.pins.slice(); hist = saved.hist || []; hints = saved.hints || 0; done = !!saved.done;
     } else {
       if (S.mode === "levels") { idx = typeof fresh === "number" ? fresh : nextUnsolved(saved && saved.done ? saved.idx : -1); seed = hash(`hamster-${n}-${idx}`); }
@@ -120,9 +122,10 @@
     const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--gap")) || 2;
     const chrome = 2 * (parseFloat(cs.paddingLeft) + 3) + (n - 1) * gap;
     const w = wrap.clientWidth - 6, h = wrap.clientHeight - 18;
-    const cell = Math.floor(Math.max(28, Math.min(80, (Math.min(w, h) - chrome) / n)));
+    const cell = Math.floor(Math.max(20, Math.min(80, (Math.min(w, h) - chrome) / n)));   // 20: a 9×9 still fits a small phone without covering the buttons
     document.documentElement.style.setProperty("--cell", cell + "px");
-    if (cell !== px) { px = cell; if (puz) { renderAll(true); if (done) settleHamsters(); } }
+    // turned mid-show: the running paths were drawn for the old size, so seat everyone now
+    if (cell !== px) { px = cell; if (puz) { renderAll(true); if (done && celebrating) settleShow(); else if (done) settleHamsters(); } }
   }
   window.addEventListener("resize", fitBoard);
   window.addEventListener("load", fitBoard);
@@ -540,7 +543,16 @@
     if (skipArmed) { window.removeEventListener("pointerdown", onSkip, true); window.removeEventListener("keydown", onSkip, true); }
     skipArmed = false; winRuns = []; winRunsLeft = [];
   }
-  function endShow() { disarmSkip(); winTimers.forEach(clearTimeout); winTimers = []; }
+  function endShow() { winRuns.forEach(a => { a.onfinish = null; }); disarmSkip(); winTimers.forEach(clearTimeout); winTimers = []; }
+  // the board changed size during the show (a phone turned sideways): everyone sits at the bowl, the card comes up
+  function settleShow() {
+    winRuns.forEach(a => { a.onfinish = null; try { a.cancel(); } catch { /* gone */ } });
+    endShow();
+    settleHamsters();
+    $("board").classList.add("munching");
+    celebrating = false;
+    showRibbon();
+  }
 
   function showRibbon() {
     disarmSkip();

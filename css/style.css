@@ -201,6 +201,20 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
   .hf-tag { display: none; }
   .pm-card .ds { display: none; }
 }
+/* the smallest phones: the three mode cards fit across without the last one running off the edge */
+@media (max-width: 359px) {
+  .pm-modes { gap: 4px; }
+  .pm-card { padding: 4px 6px; }
+  .pm-card .nm { font-size: 13.5px; padding-right: 15px; gap: 3px; }
+  .pm-card.on::after { top: 5px; right: 4px; width: 15px; height: 15px; background-size: 11px; }
+}
+/* a phone held sideways: too short for everything on one screen, so the page scrolls (like the other
+   games) and the board gets a screen's height of its own instead of being squeezed over the buttons */
+@media (orientation: landscape) and (max-height: 500px) {
+  body { overflow-y: auto; }
+  #app { height: auto; min-height: 100dvh; }
+  .board-wrap { flex: none; height: calc(100dvh - 24px); }
+}
 @keyframes wpdrift { to { background-position: 160px 160px; } }
 
 @media (max-height: 620px) { .hint { display: none; } }
