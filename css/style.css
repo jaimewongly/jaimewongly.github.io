@@ -14,6 +14,7 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
+html { touch-action: manipulation; }
 body {
   font-family: Fredoka, "Trebuchet MS", system-ui, sans-serif; color: var(--text);
   background-color: #262a5c;
