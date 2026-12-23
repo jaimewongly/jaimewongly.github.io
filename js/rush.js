@@ -11,9 +11,10 @@ const STAGE_W = 1280, STAGE_H = 720;
 // to spare at the sides, and the things to tap need it.
 const ROOM_W = 1388, ROOM_DX = (ROOM_W - STAGE_W) / 2;
 const WALL_Y = 258;                                                    // where the wall meets the floor
-const SPOTS = [388, 494, 600, 706].map(y => ({ x: 88, y }));           // where each customer in the line stands (their feet)
+// where each customer in the line stands (their feet): a little to the left, then a little to the right
+const SPOTS = [377, 481, 585, 689].map((y, i) => ({ x: i % 2 ? 101 : 75, y }));
 const DOOR = { x: 296, y: 262 };                                       // where they come in
-const BUBBLE = { x: 166, w: 184, h: 90 };                              // their order bubbles
+const BUBBLE = { x: 160, w: 192, h: 90 };                              // their order bubbles
 const COUNTER_X = 356, SIDE_X = 1132;                                  // the counter's left end, and where it turns down the side
 const LANE_Y = 420;                                                    // the lane the chef walks along
 const OVENS = [540, 776, 1012].map(x => ({ x, y: 181, w: 232, h: 150 }));
@@ -29,7 +30,7 @@ const DOUGH_SPEED = [1, 0.7, 0.5];   // by Speedy Dough level
 const WALK_SPEED = [300, 390, 480];  // by Chef Shoes level (stage px per second)
 const TOP_TIME = [0.9, 0.6, 0.3];    // seconds to put on one topping, by Speedy Toppings level
 const THINK_TIME = 1.3;
-const CHEF_SCALE = 0.7, CUST_SCALE = 0.54;   // stage pixels per drawing unit: the cast are all one house-body size
+const CHEF_SCALE = 0.7, CUST_SCALE = 0.475;   // stage pixels per drawing unit: the cast are all one house-body size
 const CHEF_TALL = 178;             // the chef's feet to the top of his hat, on the stage
 const CUST_MOODS = ['wait', 'meh', 'grumpy', 'happy', 'wow'];
 
@@ -139,14 +140,15 @@ class RushScene extends Phaser.Scene {
     this.dynFront = this.add.graphics().setDepth(7);
     this.ui = this.add.graphics().setDepth(9);
     this.badgeTexts = [];
-    // the how-to line for the first days: on the side counter under the dough boards, clear of Lion
+    // the how-to line for the first days: on the side counter at the end of the dough counter, clear of Lion
     // (or pinned to the counter front, once all three boards are in)
     this.hint = this.chip(OVENS[1].x, WALL_Y + 37, 20);
-    if (this.nMakers < 3) { this.hint.wrap = 236; this.hint.setPosition(MAKERS[0].x, MAKERS[this.nMakers].y + 6); }
+    if (this.nMakers < 3) { this.hint.wrap = 236; this.hint.setPosition(MAKERS[0].x, MAKERS[2].y + 6); }
 
     // "Clear list" sits beside the pause button, in place of the day's name, while there's a list to clear
-    this.clearBtn = addButton(this, 170, 35, 176, 58, 'Clear list', { size: 22, onClick: () => this.clearQueue() }).setDepth(11).setVisible(false);
+    this.clearBtn = addButton(this, 196, 35, 176, 58, 'Clear list', { size: 22, onClick: () => this.clearQueue() }).setDepth(11).setVisible(false);
     this.clearBtn.add(addGlyph(this, -62, 0, 'cross', 24)); this.clearBtn.label.setX(14);
+    this.clearBtn.input.hitArea.height += 14;   // its tap area hangs down below the bar, like the pause button's
 
     this.input.on('pointerdown', p => this.tap(p.worldX, p.worldY));
     // P, Esc or the space bar pause and unpause
@@ -188,11 +190,10 @@ class RushScene extends Phaser.Scene {
     g.lineStyle(3, hex(A.woodDark)).lineBetween(COUNTER_X, WALL_Y + 20, SIDE_X, WALL_Y + 20);
     // ...and round the corner, the dough counter down the right side: its top, a ledge and a darker front panel
     g.fillStyle(0xf3d6a6).fillRect(SIDE_X, WALL_Y + 20, x1 - SIDE_X, bottom - WALL_Y - 20);
-    g.fillStyle(hex(A.woodLight)).fillRect(SIDE_X, WALL_Y + 52, 9, bottom - WALL_Y - 52);
-    g.fillStyle(hex(A.woodDark)).fillRect(SIDE_X - 16, WALL_Y + 52, 16, bottom - WALL_Y - 52);
-    g.lineStyle(LINE, OLN).lineBetween(x0, WALL_Y, x1, WALL_Y).lineBetween(COUNTER_X, WALL_Y + 52, SIDE_X - 16, WALL_Y + 52)
-      .lineBetween(COUNTER_X, WALL_Y, COUNTER_X, WALL_Y + 52).lineBetween(SIDE_X - 16, WALL_Y + 52, SIDE_X - 16, bottom).lineBetween(SIDE_X, WALL_Y + 52, SIDE_X, bottom);
-    g.lineStyle(3, hex(A.wood)).lineBetween(SIDE_X + 9, WALL_Y + 52, SIDE_X + 9, bottom);
+    g.fillStyle(hex(A.wood)).fillRect(SIDE_X - 7, WALL_Y + 52, 7, bottom - WALL_Y - 52);
+    g.lineStyle(LINE, OLN).lineBetween(x0, WALL_Y, x1, WALL_Y).lineBetween(COUNTER_X, WALL_Y + 52, SIDE_X - 7, WALL_Y + 52)
+      .lineBetween(COUNTER_X, WALL_Y, COUNTER_X, WALL_Y + 52).lineBetween(SIDE_X - 7, WALL_Y + 52, SIDE_X - 7, bottom);
+    g.lineStyle(3, hex(A.woodDark)).lineBetween(SIDE_X, WALL_Y + 53, SIDE_X, bottom);
     if (this.dayN > 2 || up || this.nMakers < 3) {   // (unless the how-to line is pinned here)
       this.add.image(658, WALL_Y + 22, 'towel').setOrigin(0.5, 0).setDisplaySize(40, 42).setDepth(1);
       this.add.image(894, WALL_Y + 20, 'cutter').setOrigin(0.5, 0).setDisplaySize(27, 40).setDepth(1);
@@ -204,8 +205,7 @@ class RushScene extends Phaser.Scene {
     this.signImg = this.add.image(212, 132, 'sign-open').setDisplaySize(64, 39).setDepth(1).setVisible(!up);
     this.doorSign = addText(this, 212, 137, 'OPEN', 14, THEME.greenInk, { fontStyle: '600' }).setOrigin(0.5).setDepth(1).setVisible(!up);
     this.add.image(4, 262, 'rug').setOrigin(0, 0).setDisplaySize(352, 446).setDepth(0.5);
-    // the little rug Lion comes home to, and the bin on the floor at the end of the oven counter
-    this.add.image(OVENS[1].x, LANE_Y - 22, 'lion-rug').setDisplaySize(176, 60).setDepth(0.5);
+    // the bin, on the floor at the end of the oven counter
     this.add.image(TRASH.x, TRASH.y, 'trash').setDisplaySize(60, 86).setDepth(1);
     // the tip jar, standing on the end of the counter: it fills up as the day's tips come in
     this.tips = 0;
@@ -217,13 +217,14 @@ class RushScene extends Phaser.Scene {
     if (Save.has('lights')) this.drawFairyLights(false);
     if (Save.has('chairs')) this.drawRadio();
 
-    // A place that isn't bought yet shows only between days, as a dashed slot (its price tag hangs inside).
+    // An oven or table that isn't bought yet shows only between days, as a dashed slot (its price tag hangs inside).
     const slot = (key, x, y, w, h, depth) => { if (up) this.add.image(x, y, key).setDisplaySize(w, h).setDepth(depth); };
     // ovens (a firebox with flames slides in underneath as they get hotter)
     const tier = Math.min(2, Save.level('ovenSpeed'));
     const flames = [];
     OVENS.forEach((o, i) => {
       if (i >= this.nOvens) { if (i === this.nOvens) slot('slot-oven', o.x, o.y, o.w, o.h, 1); return; }
+      this.ovenSkin = 'oven-' + tier;
       this.ovens[i].img = this.add.image(o.x, o.y, 'oven-' + tier).setOrigin(0.5, 97 / 186).setDisplaySize(232, 186).setDepth(1);
       (tier === 1 ? [-13, 13] : tier === 2 ? [-24, 0, 24] : []).forEach((dx, k) =>
         flames.push(this.add.image(o.x + dx, o.y + 83, 'flame-' + (k % 2)).setOrigin(0.5, 1).setDisplaySize(20, 28).setDepth(1.1)));
@@ -231,16 +232,26 @@ class RushScene extends Phaser.Scene {
     if (flames.length && !CALM) this.time.addEvent({ delay: 170, loop: true, callback: () => flames.forEach((f, k) => f.setTexture('flame-' + ((k + (this.flick = (this.flick || 0) + 1)) % 2 ? 1 : 0))) });
     // dough stations: a floury board each, with three balls of dough on it to tap (small, medium, large)
     MAKERS.forEach((m, i) => {
-      if (i >= this.nMakers) { if (i === this.nMakers) slot('slot-maker', m.x, m.y, m.w, m.h, 1); return; }
+      if (i >= this.nMakers) {
+        // until a board is bought for this place, kitchen things keep it: a mixing bowl, or tomatoes and flour
+        // (the last place holds the how-to line on the first two days)
+        if (i === 1) this.add.image(m.x - 8, m.y + 46, 'bowl').setOrigin(0.5, 1).setDisplaySize(150, 104).setDepth(1);
+        else if (up || this.dayN > 2) {
+          this.add.image(m.x - 44, m.y + 46, 'crate').setOrigin(0.5, 1).setDisplaySize(150, 104).setDepth(1);
+          this.add.image(m.x + 76, m.y + 48, 'sack').setOrigin(0.5, 1).setDisplaySize(80, 99).setDepth(1.01);
+        }
+        return;
+      }
       this.add.image(m.x, m.y, 'maker').setOrigin(0.5, 52 / 114).setDisplaySize(264, 114).setDepth(1);
     });
     this.makers.forEach(m => {
       m.cells = [1, 2, 4].map((size, k) => ({ size, x: m.x - 88 + k * 88, y: m.y }));
-      m.cells.forEach((c, k) => {
-        const s = [0.66, 0.84, 1][k];
-        c.ball = this.add.image(c.x, c.y - 8, 'ball').setDisplaySize(64 * s, 54 * s).setDepth(1.2);
-        // a tiny picture of what it makes, under each ball
-        c.pip = this.add.image(c.x + (c.size === 1 ? 3 : 0), c.y + 33 + (c.size === 2 ? -4 : 0), 'pizza-' + c.size + '-baked').setDisplaySize(30, 30).setDepth(1.2);
+      m.cells.forEach((c) => {
+        const s = PIZZA_ART.BALLS[c.size];
+        c.ball = this.add.image(c.x, c.y - 12, 'ball-' + c.size).setDisplaySize(Math.round(64 * s), Math.round(54 * s)).setDepth(1.2);
+        // a little picture of what it makes, under each ball (the same drawings as the menu board)
+        const ps = c.size === 1 ? 46 : c.size === 2 ? 34 : 29;
+        c.pip = this.add.image(c.x + (c.size === 1 ? 5 : 0), c.y + 32 + (c.size === 2 ? -5 : c.size === 1 ? -5 : 0), 'pizza-' + c.size + '-baked').setDisplaySize(ps, ps).setDepth(1.2);
       });
     });
 
@@ -271,22 +282,28 @@ class RushScene extends Phaser.Scene {
   }
 
   // A string of fairy lights along the top of the wall (decor from the shop): flat bulbs that take turns
-  // to twinkle. It hangs from hooks above each oven, and no bulb hangs near a chimney.
-  // ghost = the unlit string shown between days before it's bought.
+  // to twinkle. It runs up to the first oven and starts again after the last one, so the chimneys and
+  // their badges stay clear. ghost = the unlit string shown between days before it's bought.
   drawFairyLights(ghost) {
     const wire = this.add.graphics().setDepth(0.6).setAlpha(ghost ? 0.5 : 1);
-    const v = this.view, span = OVENS[1].x - OVENS[0].x;
+    const v = this.view, span = 236, y0 = 78;
+    const lo = OVENS[0].x - 122, hi = OVENS[this.nOvens - 1].x + 122;
+    const starts = [];
+    for (let x = lo - span; x > v.x - span; x -= span) starts.push(x);
+    for (let x = hi; x < v.x + v.w; x += span) starts.push(x);
     const bulbs = [];
     let k = 0;
-    for (let x = OVENS[0].x - span * Math.ceil((OVENS[0].x - v.x) / span); x < v.x + v.w; x += span) {
+    starts.sort((a, b) => a - b).forEach(x => {
       const sag = 7, pts = [];
-      for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push({ x: x + span * t, y: 77 + sag * 4 * t * (1 - t) }); }
+      for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push({ x: x + span * t, y: y0 + sag * 4 * t * (1 - t) }); }
       wire.lineStyle(3, OLN, 1).strokePoints(pts);
-      [0.26, 0.42, 0.58, 0.74].forEach(t => {
-        const bx = x + span * t, by = 77 + sag * 4 * t * (1 - t) + 8;
+      [0.14, 0.32, 0.5, 0.68, 0.86].forEach(t => {
+        const bx = x + span * t, by = y0 + sag * 4 * t * (1 - t) + 8;
         bulbs.push(this.add.image(bx, by, ghost ? 'bulb-off' : 'bulb-' + (k++ % 5)).setDisplaySize(13, 18).setDepth(0.61).setAlpha(ghost ? 0.6 : 1));
       });
-    }
+    });
+    // the two hooks it's tied off on
+    [lo, hi].forEach(x => { wire.fillStyle(hex(PIZZA_ART.C.cream)).fillCircle(x, y0, 5); wire.lineStyle(3, OLN).strokeCircle(x, y0, 5); });
     if (CALM || ghost) return;
     let turn = 0;
     this.time.addEvent({ delay: 700, loop: true, callback: () => { turn++; bulbs.forEach((b, i) => { const on = (i + turn) % 3 === 0; b.setDisplaySize(on ? 16 : 13, on ? 22 : 18); }); } });
@@ -305,46 +322,50 @@ class RushScene extends Phaser.Scene {
   }
 
   // Between days: everything that can be upgraded gets a hanging price tag, each at its own fixed
-  // place clear of the thing it's for. Tap one to buy it.
+  // place beside the thing it's for. Tap one to buy it.
   buildUpgradeTags() {
-    const tag = (id, x, y) => {
+    const tag = (id, x, y, k = 1) => {
       const u = UPGRADES.find(q => q.id === id), lvl = Save.level(id);
       if (!u || lvl >= u.prices.length) return false;
       const price = u.prices[lvl], afford = Save.coins >= price;
-      const c = this.add.container(x, y).setDepth(12);
-      const im = this.add.image(0, 0, afford ? 'tag' : 'tag-off').setOrigin(0.5, 0).setDisplaySize(140, 97);
-      const name = addText(this, 0, 46, u.name, u.name.length > 16 ? 13 : u.name.length > 14 ? 14.5 : 16.5, THEME.ink, { fontStyle: '600' }).setOrigin(0.5);
-      const pt = addText(this, 13, 71, String(price), 21, afford ? THEME.greenInk : THEME.inkSoft, { fontStyle: '600' }).setOrigin(0.5);
-      const coin = addCoin(this, 13 - pt.width / 2 - 16, 71, 24);
+      const c = this.add.container(x, y).setDepth(12).setScale(k);
+      // a long name goes on two lines, at the same size as the rest, on a slightly longer tag
+      const two = u.name.length > 15, i = u.name.lastIndexOf(' ');
+      const im = this.add.image(0, 0, afford ? 'tag' : 'tag-off').setOrigin(0.5, 0).setDisplaySize(140, two ? 112 : 97);
+      const name = addText(this, 0, two ? 56 : 46, two ? u.name.slice(0, i) + '\n' + u.name.slice(i + 1) : u.name, two ? 15.5 : u.name.length > 13 ? 15 : 16.5, THEME.ink, { fontStyle: '600', align: 'center', lineSpacing: -4 }).setOrigin(0.5);
+      const pt = addText(this, 13, two ? 88 : 71, String(price), two ? 19 : 21, afford ? THEME.greenInk : THEME.inkSoft, { fontStyle: '600' }).setOrigin(0.5);
+      const coin = addCoin(this, 13 - pt.width / 2 - (two ? 14 : 16), pt.y, two ? 20 : 24);
       if (!afford) coin.setAlpha(0.55);
       c.add([im, name, pt, coin]);
-      const z = this.add.zone(x, y + 56, 140, 88).setInteractive({ useHandCursor: afford }).setDepth(12);
-      z.on('pointerdown', (p, lx, ly, ev) => { ev.stopPropagation(); if (afford) this.buyHere(u, price, x, y + 56); else Sfx.nope(); });
+      const z = this.add.zone(x, y + 56 * k, 140 * k, 88 * k).setInteractive({ useHandCursor: afford }).setDepth(12);
+      z.on('pointerdown', (p, lx, ly, ev) => { ev.stopPropagation(); if (afford) this.buyHere(u, price, x, y + 56 * k); else Sfx.nope(); });
       if (afford && !CALM) this.tweens.add({ targets: c, angle: { from: -2.5, to: 2.5 }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
       return true;
     };
     // hotter ovens: hung from the counter's edge, under the first oven. A new oven: in its empty place.
     tag('ovenSpeed', 446, WALL_Y + 44);
     if (this.nOvens < 3) tag('oven', OVENS[this.nOvens].x, OVENS[this.nOvens].y - 62);
-    // speedy toppings: stood on the floor in front of the first table. A new table: in its empty place.
-    tag('topSpeed', 612, 322);
+    // speedy toppings: tied to the top edge of the first table, over its pizza board. A new table: in its empty place.
+    tag('topSpeed', TABLES[0].x + 125, TABLES[0].y - 4);
     if (this.nTables < 3) tag('table', TABLES[this.nTables].x + 125, TABLES[this.nTables].y + 70);
-    // speedy dough: on the wall above the dough counter (the pizza boxes are put away). A new station: in its empty place.
-    tag('doughSpeed', 1186, 190);
-    if (this.nMakers < 3) tag('dough', MAKERS[this.nMakers].x, MAKERS[this.nMakers].y - 54);
-    // the Cozy Radio's place is on the shelf; its tag hangs under it
+    // speedy dough: where the pizza boxes usually sit, right above the first dough board (they're put away
+    // for now). A new board: over the things that are keeping its place.
+    tag('doughSpeed', 1192, 196, 0.86);
+    if (this.nMakers < 3) tag('dough', MAKERS[this.nMakers].x, MAKERS[this.nMakers].y - 60);
+    // the Cozy Radio's place is on the shelf; its tag hangs under the shelf
     if (!Save.has('chairs')) {
       this.add.image(1299, 133, 'ghost-radio').setDisplaySize(78, 68).setDepth(1.1);
-      tag('chairs', 1326, 176);
+      tag('chairs', 1312, 186, 0.86);
     }
-    // the fairy lights: the unlit string is up along the wall, with its tag where the door sign hangs
-    if (!Save.has('lights')) { this.drawFairyLights(true); tag('lights', 100, 100); }
+    // the fairy lights: the unlit string is up along the wall, and its tag hangs from it in front of the door
+    if (!Save.has('lights')) { this.drawFairyLights(true); tag('lights', DOOR.x, 86); }
     // Lion waits on the mat, with the serving tray and the running shoes set out beside him
     if (tag('tray', 262, 270)) this.add.image(262, 404, 'icon-tray').setDisplaySize(84, 84).setDepth(3);
     if (tag('shoes', 262, 448)) this.add.image(262, 582, 'icon-shoes').setDisplaySize(84, 84).setDepth(3);
-    this.hint.wrap = 310;
-    this.hint.setPosition(180, 668);
-    this.hint.setText('Tap a price tag to upgrade your kitchen! New toppings and decor are in the Shop.');
+    // one line of help, just under the top bar
+    this.hint.wrap = 0;
+    this.hint.setPosition(720, 97);
+    this.hint.setText('Tap a tag to upgrade. Toppings and decor are in the Shop.');
   }
 
   buyHere(u, price, x, y) {
@@ -424,10 +445,10 @@ class RushScene extends Phaser.Scene {
     let v = this.pviews.get(key);
     if (!v) {
       const box = this.add.container(0, 0);
-      const base = this.add.image(31, c.size === 2 ? 26 : c.size === 1 ? 31 : 30, 'pizza-' + c.size + '-baked').setDisplaySize(48, 48);
+      const base = this.add.image(c.size === 1 ? 38 : 34, c.size === 2 ? 23 : c.size === 1 ? 24 : 29, 'pizza-' + c.size + '-baked').setDisplaySize(c.size === 1 ? 64 : 54, c.size === 1 ? 64 : 54);
       box.add(base);
-      c.tops.forEach((id, i) => box.add(this.add.image(74 + i * 34, 30, 'top-' + id).setDisplaySize(34, 34).setRotation(0.3)));
-      const hs = [0, 1, 2, 3, 4].map(i => this.add.image(29 + i * 30, 70, 'heart-full').setDisplaySize(35, 32.5));
+      c.tops.forEach((id, i) => box.add(this.add.image(86 + i * 41, 29, 'top-' + id).setDisplaySize(42, 42).setRotation(0.3)));
+      const hs = [0, 1, 2, 3, 4].map(i => this.add.image(27 + i * 27, 72, 'heart-full').setDisplaySize(25, 23.2));
       box.add(hs);
       v = { c: box, sig: '', hs, n: 5 };
       this.pviews.set(key, v);
@@ -451,9 +472,10 @@ class RushScene extends Phaser.Scene {
     if (up) addButton(this, 64, 34, 104, 46, '‹ Days', { size: 23, onClick: () => goTo(this, 'Days') }).setDepth(11);
     else {
       // the pause button (it opens the menu): round, like the front page's buttons
-      const pb = addButton(this, 40, 35, 58, 58, '', { round: true, onClick: () => this.showMenu() }).setDepth(11);
-      pb.add(addGlyph(this, 0, 0, 'pause', 30));
-      lx = 84;
+      const pb = addButton(this, 42, 35, 62, 62, '', { round: true, onClick: () => this.showMenu() }).setDepth(11);
+      pb.add(addGlyph(this, 0, 0, 'pause', 32));
+      pb.input.hitArea.height += 14;   // the tap area hangs down below the bar: a full 44 px on a phone
+      lx = 90;
     }
     const label = up ? 'Get ready for ' + dayName : this.dayN === 11 ? 'Free Play' : 'Day ' + this.dayN + ' · ' + this.day.title;
     this.dayLabel = addText(this, lx, 35, label, 25, THEME.ink, { fontStyle: '600' }).setOrigin(0, 0.5).setDepth(9);
@@ -581,7 +603,7 @@ class RushScene extends Phaser.Scene {
     for (const c of this.customers) {
       if (c.state !== 'waiting' && c.state !== 'thinking') continue;
       const S = SPOTS[c.spot];
-      if (x > -60 && x < BUBBLE.x + BUBBLE.w + 4 && y > S.y - 106 && y <= S.y) return this.job('serve', { c }, BUBBLE.x + BUBBLE.w - 9, S.y - 95);
+      if (x > -60 && x < BUBBLE.x + BUBBLE.w + 4 && y > S.y - 104 && y <= S.y) return this.job('serve', { c }, BUBBLE.x + BUBBLE.w - 8, S.y - 93);
     }
     // ovens: a pizza inside, or the oven itself (which takes out whichever is most done)
     for (const o of this.ovens) {
@@ -759,8 +781,8 @@ class RushScene extends Phaser.Scene {
     Sfx.coin(0); Sfx.coin(1);
     // a heart pops up over their head, and the tip flips into the jar
     if (!CALM) {
-      const h = this.add.image(S.x, S.y - 138, 'heart-full').setDisplaySize(10, 9).setDepth(12);
-      this.tweens.add({ targets: h, displayWidth: 52, displayHeight: 48, y: S.y - 160, duration: 260, ease: 'Back.Out',
+      const h = this.add.image(S.x, S.y - 122, 'heart-full').setDisplaySize(10, 9).setDepth(12);
+      this.tweens.add({ targets: h, displayWidth: 48, displayHeight: 44.5, y: S.y - 142, duration: 260, ease: 'Back.Out',
         onComplete: () => this.tweens.add({ targets: h, alpha: 0, y: h.y - 16, delay: 260, duration: 260, onComplete: () => h.destroy() }) });
     }
     if (tip > 0) this.tipInJar(S.x + 56, S.y - 64, tip);
@@ -1103,8 +1125,11 @@ class RushScene extends Phaser.Scene {
       const any = o.pizzas.length > 0;
       const hot = looks.some(L => L.smoke > 0 && !L.burnt), allBurnt = any && looks.every(L => L.burnt);
       const ready = looks.some(L => L.done && L.smoke <= 0);
-      const shake = hot && !CALM ? Math.sin(this.clock * 44) * 2.4 : 0;
+      const shake = hot && !CALM ? Math.sin(this.clock * 44) * 3.6 : 0;
       o.img.x = o.x + shake;
+      // in a hurry the whole oven blinks pale tomato
+      const skin = this.ovenSkin + (hot && (CALM || Math.floor(this.clock * 5) % 2 === 0) ? '-hot' : '');
+      if (o.img.texture.key !== skin) o.img.setTexture(skin);
       const w = ovenWindow(o), unit = w.w / 4;
       w.x += shake;
       const frame = hot ? RED : ready ? GREEN : 0;
@@ -1117,8 +1142,8 @@ class RushScene extends Phaser.Scene {
       for (let k = 1; k < 4; k++) g.lineBetween(w.x + k * unit, sy - 5, w.x + k * unit, sy);
       g.lineStyle(3.5, OLN).strokeRoundedRect(w.x, w.y, w.w, w.h, 10);
       if (hot) {
-        const big = CALM ? 38 : 34 + Math.abs(Math.sin(this.clock * 9)) * 8;
-        this.fx('bang' + o.x, 'bang', o.x + shake, o.y - 86, 8.5).setDisplaySize(big, big);
+        const big = CALM ? 37 : 35 + Math.abs(Math.sin(this.clock * 9)) * 5;
+        this.fx('bang' + o.x, 'bang', o.x + shake, o.y - 84, 8.5).setDisplaySize(big, big);
       }
       let ux = 0;
       o.pizzas.forEach((p, i) => {
@@ -1129,15 +1154,13 @@ class RushScene extends Phaser.Scene {
         if (L.burnt) this.fx('sad' + p.id, 'burnt-face', cx + (p.size === 1 ? -6 : 0), cy + (p.size === 4 ? 0 : 8), 2.6).setDisplaySize(p.size === 1 ? 30 : 38, p.size === 1 ? 20.5 : 26);
         p.hit = { x: cx - shake, y: o.y, w: unit * p.size, h: o.h };
         // its own mark, on the pizza's top corner: a timer filling while it bakes, a green tick when
-        // it's ready, a red bang when it's burning, a grey cross once it's burnt
+        // it's ready, a grey cross once it's burnt
         const dx = cx + unit * p.size / 2 - 17, dy = w.y + 17;
         if (L.burnt) {
           g.fillStyle(0x8d7468).fillCircle(dx, dy, 12); g.lineStyle(3.5, OLN).strokeCircle(dx, dy, 12);
           g.lineStyle(3.5, CR).lineBetween(dx - 4.5, dy - 4.5, dx + 4.5, dy + 4.5).lineBetween(dx + 4.5, dy - 4.5, dx - 4.5, dy + 4.5);
         } else if (L.smoke > 0) {
-          const on = Math.floor(this.clock * 6) % 2 === 0, rr = on ? 14 : 12;
-          g.fillStyle(on ? RED : CR).fillCircle(dx, dy, rr); g.lineStyle(3.5, OLN).strokeCircle(dx, dy, rr);
-          g.lineStyle(3.8, on ? CR : RED).lineBetween(dx, dy - 6.5, dx, dy + 1); g.fillStyle(on ? CR : RED).fillCircle(dx, dy + 6.5, 2.2);
+          // (burning: the oven itself says so, with its one big "!")
         } else if (L.done) {
           const rr = 12.5 + Math.abs(Math.sin(this.clock * 5)) * 2;
           g.fillStyle(GREEN).fillCircle(dx, dy, rr); g.lineStyle(3.5, OLN).strokeCircle(dx, dy, rr);
@@ -1159,12 +1182,12 @@ class RushScene extends Phaser.Scene {
     // then its timer), and the finished base waits there to be picked up. The other two wait their turn.
     for (const m of this.makers) {
       const busy = m.making || m.ready, at = busy ? m.cells.find(c => c.size === busy.size) : null;
-      m.cells.forEach(c => { c.ball.setVisible(c !== at); c.ball.setAlpha(busy ? 0.7 : 1); c.pip.setVisible(c !== at); c.pip.setAlpha(busy ? 0.7 : 1); });
+      m.cells.forEach(c => { c.ball.setVisible(c !== at); c.ball.setAlpha(busy ? 0.45 : 1); c.pip.setVisible(c !== at); c.pip.setAlpha(busy ? 0.45 : 1); });
       if (m.making) {
         const k = m.making.t / m.making.total, wob = CALM ? 0 : Math.sin(this.clock * 12) * 2.5;
         const rw = 44 + k * 22 + wob * 2, rh = 40 + k * 10 - wob * 2;
-        g.fillStyle(0xfaecd0).fillEllipse(at.x, at.y, rw, rh);
-        g.lineStyle(3.5, OLN).strokeEllipse(at.x, at.y, rw, rh);
+        g.fillStyle(0xf4dca6).fillEllipse(at.x, at.y - 4, rw, rh);
+        g.lineStyle(4, OLN).strokeEllipse(at.x, at.y - 4, rw, rh);
         if (m.making.t < 0.3 && !CALM) {
           const q = m.making.t / 0.3;
           g.fillStyle(CR, 1 - q);
@@ -1172,7 +1195,7 @@ class RushScene extends Phaser.Scene {
         }
         dial(g, at.x + 27, at.y - 30, 14, k, GREEN);
       }
-      if (m.ready) this.pizzaView(m.ready, m.ready, at.x + (m.ready.size === 1 ? -2 : 0), at.y + (m.ready.size === 2 ? -6 : 0), 34, bakeLook(m.ready, bt), 2.5);
+      if (m.ready) this.pizzaView(m.ready, m.ready, at.x + (m.ready.size === 1 ? -2 : 0), at.y - 4 + (m.ready.size === 2 ? -6 : 0), 34, bakeLook(m.ready, bt), 2.5);
     }
 
     // tables
@@ -1197,7 +1220,7 @@ class RushScene extends Phaser.Scene {
       if (c.state === 'walking' || c.state === 'leaving') continue;
       const S = SPOTS[c.spot];
       const h = this.hearts(c), urgent = c.state === 'waiting' && h <= 1;
-      const bx = BUBBLE.x + (urgent && !CALM ? Math.sin(this.clock * 26) * 2 : 0), by = S.y - 104, bw = BUBBLE.w, bh = BUBBLE.h;
+      const bx = BUBBLE.x + (urgent && !CALM ? Math.sin(this.clock * 26) * 2 : 0), by = S.y - 100, bw = BUBBLE.w, bh = BUBBLE.h;
       // always cream with the house-brown outline (the critic's is butter); a late order gets a
       // dashed tomato line round the inside, and shivers
       const fill = c.critic ? 0xfff0c2 : CR;
@@ -1207,7 +1230,7 @@ class RushScene extends Phaser.Scene {
       f.lineStyle(3.5, OLN).lineBetween(bx, by + 26, bx - 13, by + 37).lineBetween(bx - 13, by + 37, bx, by + 48);
       if (urgent) dashBox(f, bx + 6, by + 6, bw - 12, bh - 12, 14, RED);
       if (c.state === 'thinking') {
-        for (let i = 0; i < 3; i++) f.fillStyle(OLN, (Math.floor(this.clock * 4) % 3) === i ? 1 : 0.3).fillCircle(bx + 65 + i * 27, by + bh / 2, 7.5);
+        for (let i = 0; i < 3; i++) f.fillStyle(OLN, (Math.floor(this.clock * 4) % 3) === i ? 1 : 0.3).fillCircle(bx + 69 + i * 27, by + bh / 2, 7.5);
         continue;
       }
       this.orderView(c, bx + 2, by - 1, h);

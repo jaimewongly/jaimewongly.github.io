@@ -146,7 +146,7 @@ const PIZZA_ART = {};
     let s = R(22, 170, 30, 14, 5, C.woodDark) + R(180, 170, 30, 14, 5, C.woodDark);
     if (tier >= 1) s += R(70, 164, 92, 19, 7, '#7b4a3c');
     s += R(104, 6, 24, 20, 4, C.cream) + R(97, 2, 38, 10, 5, C.tomato)        // the chimney and its cap
-      + R(2, 22, 228, 150, 18, C.cream)                                        // the enamel body
+      + R(2, 22, 228, 150, 18, opts.body || C.cream)                           // the enamel body
       + knob(26) + knob(206)
       + R(11, 56, 210, 109, 14, C.tomato)                                      // the door
       + R(60, 60, 112, 10, 5, C.cream, 3.2)                                    // its handle
@@ -164,18 +164,39 @@ const PIZZA_ART = {};
   // each is a button), over three dustings of flour at x 44, 132, 220.
   PIZZA_ART.maker = function () {
     const s = `<rect x="2" y="12" width="260" height="100" rx="16" fill="${C.woodDark}" ${st()}/>`
-      + R(2, 2, 260, 100, 16, C.woodLight)
-      + [44, 132, 220].map((x, i) => `<ellipse cx="${x}" cy="54" rx="${32 + i * 3}" ry="${30 + i * 2}" fill="#fbe9c8"/>`).join('')
+      + R(2, 2, 260, 100, 16, '#e8c591')
+      + [44, 132, 220].map((x, i) => `<ellipse cx="${x}" cy="52" rx="${33 + i * 3}" ry="${31 + i * 2}" fill="#fdf2dc"/>`).join('')
       + [[86, 30], [176, 34], [90, 80], [178, 84]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${C.cream}"/>`).join('')
       // the rolling pin, lying along the top edge
-      + R(150, 10, 12, 8, 4, C.woodDark, 3) + R(238, 10, 12, 8, 4, C.woodDark, 3) + R(160, 7, 80, 14, 7, C.wood, 3.2)
-      // the flour sack, peeking in at the corner
-      + P('M10,30 C8,22 10,16 14,12 L30,12 C34,16 36,22 34,30 Q22,33 10,30Z', C.cream, 3) + L('M15,12 Q22,6 29,12', 3) + circ(22, 21, 3.6, C.butter, 2.2);
+      + R(150, 10, 12, 8, 4, C.woodDark, 3) + R(238, 10, 12, 8, 4, C.woodDark, 3) + R(160, 7, 80, 14, 7, C.wood, 3.2);
     return svg(264, 114, '0 0 264 114', s);
   };
   // A ball of dough: 64 x 54 (the game draws it at three sizes)
-  PIZZA_ART.ball = () => svg(64, 54, '0 0 64 54',
-    ell(32, 29, 27, 21, '#f7deb0', 3.8) + `<path d="M17,23 Q22,15 31,14" fill="none" stroke="#fff8e8" stroke-width="4" stroke-linecap="round"/>`.replace('#fff8e8', '#fffaf0'));
+  PIZZA_ART.ball = (k = 1) => svg(Math.round(64 * k), Math.round(54 * k), `0 0 ${Math.round(64 * k)} ${Math.round(54 * k)}`,
+    ell(32 * k, 28 * k, 32 * k - 4, 27 * k - 5, '#f4dca6', 4)
+    + `<path d="M${f(15 * k)},${f(23 * k)} Q${f(19 * k)},${f(14 * k)} ${f(29 * k)},${f(12 * k)}" fill="none" stroke="#fff4d8" stroke-width="4" stroke-linecap="round"/>`);
+  PIZZA_ART.BALLS = { 1: 0.7, 2: 0.86, 4: 1 };
+
+  // Things that keep a place on the counter until a dough board is bought for it:
+  // a mixing bowl with a whisk (150 x 104)...
+  PIZZA_ART.bowl = () => svg(150, 104, '0 0 150 104',
+    L('M98,44 L128,8', 4) + `<path d="M98,46 C84,36 84,22 92,14 C104,20 106,34 98,46 M98,46 C92,34 96,22 92,14 M98,46 C100,36 104,26 92,14" fill="none" ${st(3)}/>`
+    + P('M14,40 L136,40 C136,74 112,96 75,96 C38,96 14,74 14,40Z', '#9cc9ea')
+    + `<path d="M24,58 C30,74 46,86 66,89" fill="none" stroke="#c3e0f4" stroke-width="5" stroke-linecap="round"/>`
+    + R(8, 32, 134, 14, 7, C.cream) + R(52, 94, 46, 8, 4, '#7fb2d6'));
+  // ...a crate of tomatoes (150 x 104)...
+  PIZZA_ART.crate = () => {
+    const tom = (x, y) => circ(x, y, 15, C.tomato, 3.5) + P(`M${x - 6},${y - 13} L${x},${y - 9} L${x + 6},${y - 13} L${x + 2},${y - 17} L${x - 2},${y - 17}Z`, '#86cf6c', 2.6);
+    return svg(150, 104, '0 0 150 104',
+      tom(40, 40) + tom(74, 34) + tom(108, 40)
+      + R(10, 46, 130, 52, 8, C.woodLight) + L('M12,64 L138,64 M12,81 L138,81', 3, C.wood)
+      + R(6, 40, 138, 13, 6, C.wood));
+  };
+  // ...and a sack of flour (84 x 104)
+  PIZZA_ART.sack = () => svg(84, 104, '0 0 84 104',
+    P('M22,26 C10,44 8,74 12,92 Q14,100 24,100 L60,100 Q70,100 72,92 C76,74 74,44 62,26 Z', C.cream)
+    + P('M24,26 Q18,14 26,8 Q42,14 58,8 Q66,14 60,26 Z', C.cream) + L('M22,26 L62,26', 4, C.tomato)
+    + circ(42, 62, 13, C.butter, 3) + `<path d="M42,53 L42,71 M36,58 L42,62 L48,58 M36,65 L42,69 L48,65" fill="none" ${st(2.4)}/>`);
 
   // A size button (kept for menus): 78 x 72, a house button with the dough shape on it.
   PIZZA_ART.sizeButton = function (size) {
@@ -449,12 +470,14 @@ const PIZZA_ART = {};
   PIZZA_ART.sheet = function () {
     const A = PIZZA_ART, rows = [];
     const add = (k, s, w, h) => rows.push([k, s, w, h]);
-    [0, 1, 2].forEach(t => add('oven-' + t, A.oven(t), 232, 186));
+    [0, 1, 2].forEach(t => { add('oven-' + t, A.oven(t), 232, 186); add('oven-' + t + '-hot', A.oven(t, { body: '#ffd9cf' }), 232, 186); });
+    [1, 2, 4].forEach(n => add('ball-' + n, A.ball(A.BALLS[n]), Math.round(64 * A.BALLS[n]), Math.round(54 * A.BALLS[n])));
+    add('bowl', A.bowl(), 150, 104); add('crate', A.crate(), 150, 104); add('sack', A.sack(), 84, 104);
     add('flame-0', A.flame(0), 20, 28); add('flame-1', A.flame(1), 20, 28);
     add('maker', A.maker(), 264, 114); add('ball', A.ball(), 64, 54); add('table', A.table(), 250, 276); add('trash', A.trash(), 64, 92);
     A.BINS.forEach(([w, h]) => add('bin-' + w + 'x' + h, A.bin(w, h), w, h + 4));
     add('ghost-radio', A.ghost(A.radio(), 160, 140, 22), 160, 140); add('tag', A.tag(true), 150, 104); add('tag-off', A.tag(false), 150, 104);
-    add('pantry', A.pantry(false), 236, 150); add('lion-rug', A.lionRug(), 196, 76); add('towel', A.towel(), 44, 46); add('cutter', A.cutter(), 34, 50);
+    add('pantry', A.pantry(false), 236, 150); add('towel', A.towel(), 44, 46); add('cutter', A.cutter(), 34, 50);
     add('bulb-off', A.bulb(C.cream), 16, 22);
     add('slot-oven', A.slot(232, 150, 18), 232, 150); add('slot-maker', A.slot(264, 108, 16), 264, 108); add('slot-table', A.slot(250, 271, 16), 250, 271);
     add('steam', A.steam(), 26, 54); add('burnt-face', A.burntFace(), 44, 30); add('icon-shoes', A.icon('shoes'), 100, 100); add('icon-tray', A.icon('tray'), 100, 100);
