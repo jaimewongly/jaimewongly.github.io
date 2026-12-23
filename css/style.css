@@ -94,10 +94,16 @@ button { touch-action: manipulation; font-family: inherit; color: inherit; }
   display: flex; align-items: center; justify-content: center; font-weight: 500;
 }
 #msg b { font-weight: 600; }
-#msg .say { background: var(--paper); border: 2.5px solid var(--ink); border-radius: 14px; padding: 5px 12px; box-shadow: 0 3px 0 var(--ledge); }
-#msg .say.oops { background: var(--pink); }
-#msg .say.tip { background: #fff2c6; }
-#msg .say.good { background: var(--mint); }
+/* the helper bubble: a cream felt patch with a running stitch inside its edge, like the embroidered night sky.
+   Always dark ink text (the navy page's pale text must not leak in); the stitch colour says what kind of note it is. */
+#msg .say {
+  color: var(--ink); background: var(--paper); border: 2.5px solid var(--ink); border-radius: 14px; padding: 8px 14px;
+  box-shadow: 0 3px 0 #2f3760; outline: 2px dashed #e3d3b8; outline-offset: -7px;
+}
+#msg .say b { color: #5a3622; }
+#msg .say.oops { outline-color: #f29ab4; }
+#msg .say.tip { outline-color: #e9bd45; }
+#msg .say.good { outline-color: #8ccf72; }
 
 /* buttons */
 .controls { display: flex; gap: 8px; padding: 8px 10px 12px; }
