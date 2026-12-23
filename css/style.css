@@ -195,3 +195,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* The shared house icon set draws Endless in lilac; on the sandy theme it goes terracotta like the buttons. */
 .hi-endless [stroke="#c7a6f0"] { stroke: #d98a5f; }
 .hi-endless [fill="#c7a6f0"] { fill: #d98a5f; }
+
+/* the googly-eye rain over the win card (z 6: in front of the card, under nothing else) */
+.eye-rain { position: fixed; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
+.eye-rain svg { position: absolute; left: 0; top: 0; overflow: visible; will-change: transform; }

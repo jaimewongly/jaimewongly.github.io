@@ -70,7 +70,7 @@
     n = nn; diff = dd; S.cur = { n, diff };
     const k = gameKey(n, diff), saved = S.games[k];
     const carry = !fresh && isObj(saved) && Array.isArray(saved.sol) && saved.sol.length === n * n && Array.isArray(saved.dots) && saved.dots.length > 0 && !(saved.done && S.mode !== "daily");
-    hideRibbon();
+    hideRibbon(); stopEyeRain();
     if (carry) return start(saved);
     busy = true; $("board").classList.add("busy");
     setTimeout(() => {   // let the "making a puzzle" note paint first
@@ -526,7 +526,7 @@
     $("next-btn").textContent = S.mode === "daily" ? "Try Endless" : "Next puzzle";
     if (instant) return;
     if (newBest) $("best-pill").classList.add("new-best");
-    const toCard = () => { stopWinShow(); placeRibbon(); $("ribbon").classList.add("show"); };
+    const toCard = () => { stopWinShow(); placeRibbon(); $("ribbon").classList.add("show"); if (show) setTimeout(eyeRain, 150); };
     if (!show) { setTimeout(toCard, 0); return; }
     // the card waits about 2 s so the dressed-up monsters and their cheer are seen (longer on big boards)
     winShow.timers.push(setTimeout(toCard, Math.min(3000, Math.max(2000, 90 * D + 1300))));
@@ -543,6 +543,88 @@
     document.addEventListener("keydown", winShow.skip, true);
   }
   let winShow = null;   // { timers, skip } while the win show runs
+
+  // Googly-eye rain (Jaime's pick): when the win card comes up, about 25 loose googly eyes (the monsters' own five
+  // eye styles, mixed colours) drop from the top of the screen, bonk off the card's top and sides with Wobble
+  // Rock's coconut bounce, and tumble away off the bottom. Pupils lag and wobble as they bounce, and roll as they
+  // spin. After three bonks an eye falls past the card, in front of it, so they never pile up. Not with reduced motion.
+  const EYE_COUNT = 25;
+  let eyeRun = null;   // { layer, raf } while eyes are falling
+  function stopEyeRain() { if (!eyeRun) return; cancelAnimationFrame(eyeRun.raf); eyeRun.layer.remove(); eyeRun = null; }
+  function eyeRain() {
+    stopEyeRain();
+    const NS = "http://www.w3.org/2000/svg", rnd = (a, b) => a + Math.random() * (b - a);
+    const layer = document.createElement("div");
+    layer.className = "eye-rain"; layer.setAttribute("aria-hidden", "true");
+    document.body.appendChild(layer);
+    const run = eyeRun = { layer, raf: 0 };
+    let eyes = [], last = performance.now();
+    let plan = Array.from({ length: EYE_COUNT }, () => ({ t: last + rnd(0, 2200) }));
+    function make(e) {
+      const st = TH.eyes[e.style], c = TH.colours[e.col % TH.colours.length];
+      const sv = document.createElementNS(NS, "svg"), vb = 3.4;   // the white is r 2.5 (3.05 wide): room for the outline
+      sv.setAttribute("viewBox", `${-vb} ${-vb} ${vb * 2} ${vb * 2}`);
+      sv.setAttribute("width", e.R * 2 * vb / 2.5); sv.setAttribute("height", e.R * 2 * vb / 2.5);
+      sv.innerHTML = `<g class="eye"><g class="spin">${st.svg(c)}</g></g>`;
+      layer.appendChild(sv);
+      e.el = sv; e.spinG = sv.querySelector(".spin"); e.look = sv.querySelector(".look"); e.lim = st.look; e.half = e.R * vb / 2.5;
+    }
+    function step(now) {
+      if (eyeRun !== run) return;
+      const f = Math.max(0, Math.min(3, (now - last) / (1000 / 60))); last = now;
+      const rb = $("ribbon"), up = rb.classList.contains("show"), card = rb.getBoundingClientRect();   // Admire: no card to bonk
+      const W = innerWidth, H = innerHeight;
+      plan = plan.filter(p => {
+        if (now < p.t) return true;
+        const R = rnd(11, 17), aim = up && Math.random() < 0.7;
+        const e = { R, x: aim ? rnd(card.left + 10, card.right - 10) : rnd(R, W - R), y: -R * 2 - rnd(0, 60), vx: rnd(-0.6, 0.6), vy: rnd(1, 3),
+          a: rnd(0, 6.3), va: rnd(-0.06, 0.06), px: 0, py: 0, pvx: 0, pvy: 0, hits: 0,
+          style: Math.floor(Math.random() * TH.eyes.length), col: Math.floor(Math.random() * 8) };
+        make(e); eyes.push(e); return false;
+      });
+      eyes = eyes.filter(e => {
+        const ovx = e.vx, ovy = e.vy, R = e.R;
+        // the coconut's fall (gravity 0.42 a frame), with a lower top speed so a bonk stays near the card
+        e.vy = Math.min(10, e.vy + 0.42 * f); e.x += e.vx * f; e.y += e.vy * f; e.a += e.va * f;
+        if (up && e.hits < 3) {   // the card is a solid block: its nearest point to the eye's centre
+          const nx = Math.max(card.left, Math.min(card.right, e.x)), ny = Math.max(card.top, Math.min(card.bottom, e.y));
+          let dx = e.x - nx, dy = e.y - ny, d = Math.hypot(dx, dy);
+          if (d < R) {
+            if (d < 0.01) { dx = 0; dy = -1; d = 1; }   // centre inside: push up and out
+            const ux = dx / d, uy = dy / d;
+            e.x = nx + ux * R; e.y = ny + uy * R;
+            const vn = e.vx * ux + e.vy * uy;
+            if (vn < 0) {
+              if (uy < -0.6) {   // on top: the coconut's bonk, sent out toward the nearer side
+                const half = (card.right - card.left) / 2, cx = card.left + half;
+                e.vy = -(Math.abs(e.vy) * 0.55 + 1.8);
+                e.vx = (e.x - cx) / half * 2.6 + rnd(-1.2, 1.2) + Math.sign(e.x - cx || 1) * (0.4 + e.hits * 0.7);
+              } else { e.vx -= 1.62 * vn * ux; e.vy -= 1.62 * vn * uy; }   // off a side or a corner
+              e.va = e.vx * 0.04; e.hits++;
+            }
+          }
+        }
+        // the screen's edges: a soft bounce back in, so they tumble down beside the card and off the bottom
+        if (e.x < R && e.vx < 0) { e.x = R; e.vx = -e.vx * 0.45; e.va = e.vx * 0.04; }
+        if (e.x > W - R && e.vx > 0) { e.x = W - R; e.vx = -e.vx * 0.45; e.va = e.vx * 0.04; }
+        // pupils: a springy lag behind the eye's own jolts, kept inside the white
+        const ax = (e.vx - ovx) / Math.max(f, 0.01), ay = (e.vy - ovy) / Math.max(f, 0.01) - 0.42;
+        e.pvx += (-e.px * 0.16 - ax * 0.09) * f; e.pvy += (-e.py * 0.16 - ay * 0.09) * f;
+        e.pvx *= Math.pow(0.86, f); e.pvy *= Math.pow(0.86, f);
+        e.px += e.pvx * f; e.py += e.pvy * f;
+        const L = Math.hypot(e.px, e.py); if (L > e.lim) { e.px *= e.lim / L; e.py *= e.lim / L; e.pvx *= -0.4; e.pvy *= -0.4; }
+        // the pupil stays steady against the eye's spin (it rolls round the white as the eye turns)
+        const ca = Math.cos(-e.a), sa = Math.sin(-e.a), lx = e.px * ca - e.py * sa, ly = e.px * sa + e.py * ca;
+        e.spinG.setAttribute("transform", `rotate(${(e.a * 180 / Math.PI).toFixed(1)})`);
+        if (e.look) e.look.setAttribute("transform", `translate(${lx.toFixed(2)} ${(ly + 0.35).toFixed(2)})`);
+        e.el.style.transform = `translate(${(e.x - e.half).toFixed(1)}px, ${(e.y - e.half).toFixed(1)}px)`;
+        if (e.y - R > H + 10) { e.el.remove(); return false; }
+        return true;
+      });
+      if (eyes.length || plan.length) run.raf = requestAnimationFrame(step); else stopEyeRain();
+    }
+    run.raf = requestAnimationFrame(step);
+  }
   function stopWinShow() {
     if (!winShow) return;
     winShow.timers.forEach(clearTimeout);
