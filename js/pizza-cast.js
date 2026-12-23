@@ -38,7 +38,7 @@ const PIZZA_CAST = (() => {
   api.ready = (async () => {
     try {
       if (/\.github\.io$/.test(location.hostname)) await script('../dress-up/js/visit.js', 4000);
-      if (!good()) { window.COZY_VISIT = undefined; await script('js/visit.js?v=efefec56', 8000); }
+      if (!good()) { window.COZY_VISIT = undefined; await script('js/visit.js?v=da3b6531', 8000); }
       if (good()) {
         V = window.COZY_VISIT;
         stage = document.createElement('div');
