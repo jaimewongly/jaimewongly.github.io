@@ -584,7 +584,7 @@
     bedtime: { name: "Bedtime stars", note: "plushies sway sleepily, the carved heart glows and stitched stars drift down",
       run() { plEls.forEach((el, j) => { el.style.setProperty("--d", (j % 4) * 0.2 + "s"); el.classList.add("sway"); });
         const c = crown(); fx(`<svg viewBox="-16 -16 32 32"><path d="${heartP(0, 0, 1.5)}" fill="#ffd27a" stroke="${O}" stroke-width="2"/></svg>`, c.x - 16, c.y - 16, "glow"); confetti("star"); } },
-    wave: { name: "Heart wave", note: "one by one, each plushie pops up with a squeak and a heart; then everyone hops, a heart garland drops in and the carved heart bursts",
+    wave: { name: "Heart wave", note: "one by one, each plushie pops up with a squeak and a heart; then everyone hops, a heart garland drops in and hearts and cookies rain down",
       ownSound: true,
       run() {
         const run = RUN, ord = order(), step = 170, ok = () => won && run === RUN;
@@ -595,10 +595,6 @@
           if (!ok()) return;
           play("win");
           plEls.forEach((el, j) => { el.classList.remove("pop1"); el.style.setProperty("--d", (j % 3) * 0.06 + "s"); el.classList.add("hopall"); });
-          const c = crown();
-          fx(`<svg viewBox="-24 -24 48 48">${feltHeart("#ff8fb0", 2.6)}</svg>`, c.x - 40, c.y - 40, "big", { width: "80px", height: "80px" });
-          setTimeout(() => { if (!ok()) return; for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, d = 80 + (k % 3) * 36;
-            fx(`<svg viewBox="-12 -12 24 24">${feltHeart(COLS[k % COLS.length])}</svg>`, c.x - 11, c.y - 11, "burst", { "--bx": Math.cos(a) * d + "px", "--by": Math.sin(a) * d * 0.8 + 40 + "px" }); } }, 650);
           // a garland of felt hearts on a string, dropped in across the top of the bookcase
           const y0 = L.cb + 4, sag = 22, n = 11; let hearts = "";
           for (let k = 0; k < n; k++) { const x = 14 + ((W - 28) * (k + 0.5)) / n, tt = (x - 14) / (W - 28), y = y0 + 4 * sag * tt * (1 - tt);
