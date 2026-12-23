@@ -239,7 +239,7 @@
     if (M) persist();
     M = null; timerStart = 0;
     $("play").hidden = true; $("picker").hidden = false; $("backBtn").hidden = true; $("helpBtn").hidden = false; $("arcadeBtn").hidden = false;
-    document.body.classList.remove("playing");
+    document.body.classList.remove("playing", "kb-scroll");
     drawPicker();
     window.scrollTo(0, 0);
   }
@@ -279,8 +279,9 @@
     const first = M.entries.find((e) => !isSolved(e)) || M.entries[0];
     dir = first.d; cur = first.cells.find((i) => !S.L[i]) ?? first.cells[0];
     timerStart = S.done ? 0 : Date.now();
+    document.body.classList.remove("kb-scroll");
     layout(); render();
-    window.scrollTo(0, 0);
+    window.scrollTo(0, 0); fit();
     if (S.done) setHint(`Solved! Tap any clue and press <b class="ib">${ICON.pot} Explain</b> to see how it works.`, true);
   }
 
@@ -811,6 +812,19 @@
   });
 
   /* ---------------- layout ---------------- */
+  // (the same fix as Comfy Clues) With the on-screen keys the play area is one screen tall. Where even the smallest
+  // squares can't fit above the keys (a phone turned sideways), the keys used to cover the grid and the tools: there
+  // the page scrolls instead (body.kb-scroll), with the title scrolled away.
+  const sideways = () => innerHeight <= 500 && innerWidth > innerHeight && innerWidth < 900 && document.body.classList.contains("has-kb");
+  function fit() {
+    const b = document.body;
+    if (!M || !b.classList.contains("has-kb") || innerWidth >= 900) { b.classList.remove("kb-scroll"); return; }
+    const was = b.classList.contains("kb-scroll");
+    b.classList.remove("kb-scroll");
+    const need = sideways() || document.querySelector("#play .tools").getBoundingClientRect().bottom > $("keyboard").getBoundingClientRect().top + 1;
+    b.classList.toggle("kb-scroll", need);
+    if (need && !was) window.scrollTo(0, $("play").offsetTop);
+  }
   function layout() {
     const head = document.querySelector(".top").offsetHeight;
     document.documentElement.style.setProperty("--head-h", head + "px");
@@ -820,6 +834,10 @@
     if (vw >= 900) {
       w = Math.min(560, vw - 400 - 24 - 48);
       h = vh - head - 52 - 44 - 22 - 70 - (document.body.classList.contains("has-kb") ? 175 : 0);
+    } else if (sideways()) {
+      // a phone turned sideways: the page scrolls (see fit()), and the board fits between the clue bar and the short keys
+      w = Math.min(vw - 32, 640);
+      h = vh - 52 - 128 - 16;
     } else {
       w = Math.min(vw - 32, 640);
       const kb = document.body.classList.contains("has-kb") ? (vw <= 420 ? 160 : 175) : 0;
@@ -829,7 +847,7 @@
     const size = Math.max(18, Math.min(58, Math.floor(Math.min(w / M.C, h / M.R))));   // 18: the tools still clear the keys on a small phone
     document.documentElement.style.setProperty("--cell", size + "px");
   }
-  addEventListener("resize", layout);
+  addEventListener("resize", () => { layout(); fit(); });
 
   /* ---------------- start ---------------- */
   $("helloOwl").innerHTML = window.ART.owl("cup");

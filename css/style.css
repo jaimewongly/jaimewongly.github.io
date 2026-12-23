@@ -290,6 +290,18 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
   .key { height: 44px; }
 }
 
+/* too short for board, tools and keys in one screen (fit() in game.js): the page scrolls, the title scrolls away
+   and the keys stay at the bottom (the same fix as Comfy Clues) */
+.has-kb.kb-scroll .top { position: static; }
+.has-kb.kb-scroll #play:not([hidden]) { height: auto; }
+.has-kb.kb-scroll .play-wrap { overflow: visible; }
+.has-kb.kb-scroll .lists { flex: none; overflow: visible; }
+/* phones turned sideways: shorter keys too, and the board is sized to fit above them (layout()) */
+@media (max-width: 899px) and (max-height: 500px) and (orientation: landscape) {
+  .has-kb .keyboard { gap: 4px; padding-top: 5px; padding-bottom: max(5px, env(safe-area-inset-bottom)); }
+  .has-kb .key { height: 34px; font-size: 17px; }
+}
+
 /* the smallest phones: the four tools fit across, Explain included */
 @media (max-width: 359px) {
   .tools { gap: 4px; }
