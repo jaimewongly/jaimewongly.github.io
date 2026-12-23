@@ -17,9 +17,20 @@
      endlessDone: 'size-diff' -> how many Endless windows solved; its marks are in games['endless#size-diff'] */
   let S;
   try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
-  S.settings = Object.assign({ size: 5, diff: 'easy', mode: 'windows', marks: true, sound: true, seenHow: false }, S.settings);
+  // a damaged save never stops the game: anything malformed is dropped
+  const obj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
+  if (!obj(S)) S = {};
+  S.settings = Object.assign({ size: 5, diff: 'easy', mode: 'windows', marks: true, sound: true, seenHow: false }, obj(S.settings) ? S.settings : {});
   if (!['windows', 'endless', 'daily'].includes(S.settings.mode)) S.settings.mode = 'windows';
-  for (const k of ['best', 'games', 'cur', 'solved', 'dailyDone', 'endless', 'endlessNext', 'endlessDone']) if (!S[k] || typeof S[k] !== 'object') S[k] = {};
+  if (!SIZES.includes(S.settings.size)) S.settings.size = 5;
+  if (!DIFFS.includes(S.settings.diff)) S.settings.diff = 'easy';
+  for (const k of ['best', 'games', 'cur', 'solved', 'dailyDone', 'endless', 'endlessNext', 'endlessDone']) if (!obj(S[k])) S[k] = {};
+  // a puzzle string: n*n patch letters, a.. (one patch per row)
+  const okStr = (str, n) => typeof str === 'string' && str.length === n * n && [...str].every((ch) => ch >= 'a' && ch.charCodeAt(0) - 97 < n);
+  for (const k of ['endless', 'endlessNext']) for (const sd of Object.keys(S[k])) if (!okStr(S[k][sd], +sd.split('-')[0])) delete S[k][sd];
+  for (const k of Object.keys(S.solved)) if (!Array.isArray(S.solved[k])) delete S.solved[k];
+  for (const k of Object.keys(S.games)) if (!obj(S.games[k])) delete S.games[k];
+  if (S.daily && !(obj(S.daily) && okStr(S.daily.str, DAILY.n))) delete S.daily;
   S.wins = S.wins || 0;
   // from the first version: one random board per size, kept as { idx, m, ms, solved } under 'size-diff'
   for (const k of Object.keys(S.games)) {
