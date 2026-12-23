@@ -532,6 +532,63 @@
     stopShow();
     if (!won) return;
     $("#win").hidden = false; winOverBoard();
+    if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) yuzuDrop();
+  }
+  // Capy's yuzu drops onto his head as the card shows: it falls from the top of the screen with speed lines,
+  // lands with a squash (yuzu and Capy both squish), a little burst of lines and stars, one small hop, and settles.
+  let yzGen = 0;
+  function yuzuDrop() {
+    const my = ++yzGen, O = "#7a4e32", win = $("#win"), host = $("#win-mascot"), A = MASCOTS.A.capy;
+    host.innerHTML = MASCOTS.build(Object.assign({}, A, { hat: `<g class="yz"><g class="yz-lines"></g><g>${A.hat}</g></g>` }), "tada",
+      { vb: "-10 0 220 250", mood: "happy", hatExtra: '<g class="yz-fx"></g>' });
+    const svg = host.querySelector("svg"), yz = svg.querySelector(".yz"), lines = svg.querySelector(".yz-lines"), fx = svg.querySelector(".yz-fx");
+    const box = svg.getBoundingClientRect();
+    if (!box.height) return;
+    yz.style.visibility = "hidden";
+    const unit = box.height / 250, LAND = 50, BOT = LAND + 14 * 1.05;
+    const startAt = performance.now() + 520, D = (box.top + LAND * unit + 40) / unit;
+    const FALL = 560, SQ = 110, HOP = 300, END = FALL + SQ + HOP + 600;
+    const burst = () => {
+      let h = "";
+      [-150, -115, -65, -30, 15, 165].forEach((a) => { h += `<path class="b" data-a="${a}" d="M0 0" stroke="${O}" stroke-width="5.5" stroke-linecap="round"/>`; });
+      const star = (z) => `<path d="M0 ${-z}Q${z * .2} ${-z * .2} ${z} 0Q${z * .2} ${z * .2} 0 ${z}Q${-z * .2} ${z * .2} ${-z} 0Q${-z * .2} ${-z * .2} 0 ${-z}Z" fill="#ffd45c" stroke="${O}" stroke-width="2"/>`;
+      [[-58, -16, 12], [62, -24, 13], [4, -54, 10]].forEach(([x, y, z]) => { h += `<g class="st" data-x="${x}" data-y="${y}">${star(z)}</g>`; });
+      fx.innerHTML = `<g transform="translate(110 ${BOT - 10})">${h}</g>`;
+    };
+    const finish = () => { yz.removeAttribute("transform"); yz.style.visibility = ""; lines.innerHTML = ""; fx.innerHTML = ""; host.style.transform = ""; };
+    let burstAt = 0;
+    const step = (now) => {
+      if (my !== yzGen || !host.isConnected) return;
+      if (win.hidden) { finish(); return; }
+      const t = now - startAt;
+      if (t < 0) { requestAnimationFrame(step); return; }
+      yz.style.visibility = "visible";
+      let dy = 0, sx = 1, sy = 1, L = 0;
+      if (t < FALL) { const u = t / FALL; dy = -D * (1 - u * u); L = 40 + 110 * u; sx = sy = u < 0.8 ? 2.2 : 2.2 - 1.2 * (u - 0.8) / 0.2; }
+      else if (t < FALL + SQ) { const k = Math.sin((t - FALL) / SQ * Math.PI); sx = 1 + 0.32 * k; sy = 1 - 0.3 * k; }
+      else if (t < FALL + SQ + HOP) { const k = Math.sin((t - FALL - SQ) / HOP * Math.PI); dy = -14 * k; sx = 1 - 0.06 * k; sy = 1 + 0.08 * k; }
+      else if (t < FALL + SQ + HOP + 120) { const k = Math.sin((t - FALL - SQ - HOP) / 120 * Math.PI); sx = 1 + 0.1 * k; sy = 1 - 0.1 * k; }
+      yz.setAttribute("transform", `translate(0 ${dy.toFixed(1)}) translate(110 ${BOT}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-110 ${-BOT})`);
+      lines.innerHTML = t < FALL ? [-8, 0, 8].map((x, i) => { const top = LAND - 30 - L * (i === 1 ? 1 : 0.7), bot = LAND - 30 - (i === 1 ? 0 : 6);
+        return `<path d="M${110 + x * 1.6} ${bot} V${top}" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`; }).join("") : "";
+      const c = t - FALL;
+      if (c > 0 && c < 260) { const k = Math.sin(Math.min(1, c / 260) * Math.PI) * (c < 130 ? 1 : 0.7);
+        host.style.transformOrigin = "50% 100%"; host.style.transform = `scale(${(1 + 0.07 * k).toFixed(3)}, ${(1 - 0.09 * k).toFixed(3)})`; }
+      else host.style.transform = "";
+      if (t >= FALL && !burstAt) { burstAt = now; burst(); }
+      if (burstAt) {
+        const b = (now - burstAt) / 420;
+        if (b >= 1) fx.innerHTML = "";
+        else {
+          const e = 1 - Math.pow(1 - b, 2), op = (b < 0.6 ? 1 : (1 - b) / 0.4).toFixed(2);
+          fx.querySelectorAll(".b").forEach((p) => { const a = p.dataset.a * Math.PI / 180, r0 = 26 + 24 * e, r1 = r0 + 20 * (1 - b * 0.6);
+            p.setAttribute("d", `M${(Math.cos(a) * r0).toFixed(1)} ${(Math.sin(a) * r0).toFixed(1)}L${(Math.cos(a) * r1).toFixed(1)} ${(Math.sin(a) * r1).toFixed(1)}`); p.setAttribute("opacity", op); });
+          fx.querySelectorAll(".st").forEach((g) => { g.setAttribute("transform", `translate(${(g.dataset.x * (0.6 + 0.5 * e)).toFixed(1)} ${(g.dataset.y * (0.6 + 0.5 * e)).toFixed(1)}) scale(${(Math.min(1, b * 4) * (1 - 0.3 * b)).toFixed(2)})`); g.setAttribute("opacity", op); });
+        }
+      }
+      if (t < END) requestAnimationFrame(step); else finish();
+    };
+    requestAnimationFrame(step);
   }
   let showT = [], showOn = false, ateTap = false;
   function startShow() {
