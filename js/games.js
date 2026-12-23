@@ -17,7 +17,7 @@
 // HIDDEN: games taken off the arcade (Jaime's pick, 2026-12-20). They keep their entries, tiles and card-kit
 // lines below; delete an id here to bring that game back. Hidden games get no tile, no chip count, no search
 // result and no offline pre-load.
-window.ARCADE_HIDDEN = ["flying-pig-racers", "lets-go-fishing", "moss-and-pip", "sunny-slice", "snack-snake", "cookie-rush", "cozy-kitchen"];  // cookie-rush and cozy-kitchen retired by Jaime 2026-12-21 (cozy-kitchen: "not polished enough ... now that we have Cookie Box"); their pages stay online
+window.ARCADE_HIDDEN = ["flying-pig-racers", "lets-go-fishing", "moss-and-pip", "snack-snake", "cookie-rush", "cozy-kitchen"];  // cookie-rush and cozy-kitchen retired by Jaime 2026-12-21 (cozy-kitchen: "not polished enough ... now that we have Cookie Box"); their pages stay online
 
 // KIND: the classic puzzle type, shown small under each tile's name (Jaime, 2026-12-21: "it would be enticing").
 // Mostly the portfolio's labels, kept short. Also searchable. A game with no entry just shows no line.
@@ -30,7 +30,7 @@ window.ARCADE_KIND = {
   "yarn-paws": "Numberlink", "snowfall-stars": "Star Battle", "sock-drawer": "Norinori", "cookie-box": "Logic grid",
   "circuit-trace": "Numberlink", "hamster-tubes": "Net puzzle", "cake-stacks": "Skyscrapers", "masyu": "Masyu",
   "slitherlink": "Slitherlink", "crossroads": "Traffic rush", "galaxies": "Galaxies", "balance": "Physics stacking",
-  "toy-box": "Sliding block", "dress-up": "Dress-up", "sweet-sleuth": "Code-breaker",
+  "toy-box": "Sliding block", "sunny-slice": "Time management", "dress-up": "Dress-up", "sweet-sleuth": "Code-breaker",
   "plain-crossword": "Crossword", "balloon-heights": "Futoshiki", "kakuro": "Kakuro", "carousel": "Rotation puzzle",
 };
 
@@ -68,6 +68,7 @@ window.ARCADE_ORDER = [
   "carrot-patch",
   "picross",
   "crossroads",
+  "sunny-slice",
   "slitherlink",
   "carousel",
   "spider-solitaire",
@@ -76,7 +77,6 @@ window.ARCADE_ORDER = [
   "flying-pig-racers",
   "lets-go-fishing",
   "moss-and-pip",
-  "sunny-slice",
   "snack-snake",
   "cookie-rush",
   "cozy-kitchen",
@@ -156,7 +156,7 @@ window.ARCADE_GAMES = [
   },
   {
     id: "sunny-slice", name: "Sunny Slice Pizzeria", url: "/sunny-slice-pizzeria/", img: "img/sunny-slice.jpg",
-    blurb: "Help Chef Rory bake every order in time.", color: "#ffb39a", tags: ["action"],
+    blurb: "Help Chef Lion bake every order in time.", color: "#ffb39a", tags: ["action"],
     read(s) {
       const d = s.json("sunnyslice.rush");
       if (!d) return;
