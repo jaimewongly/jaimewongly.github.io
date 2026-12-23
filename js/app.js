@@ -324,30 +324,33 @@
     return { r, k: Math.max(0.8, Math.min(1.5, r.width / 360)) };
   }
   function confetti() {
-    // leaves and flowers burst out of the gap and fly to every corner of the board before fluttering down
+    // leaves and flowers burst out of the gap and fly to every corner of the screen (Jaime: "spanning the whole
+    // height and width"), then flutter down
     const { r, k } = boardBox(), cols = [A.colors.leaf, A.colors.flower, A.colors.leaf, A.colors.flame, "#6d9a5f", A.colors.flameCore];
     const x0 = r.left + r.width * (N * S + W * 2 - 4) / (N * S + 2 * W), y0 = r.top + r.height * ((T.EXIT_ROW + 0.5) * S + W) / (N * S + 2 * W);
     const parts = [], g = 700 * k;
-    for (let j = 0; j < 72; j++) {
-      const delay = Math.random() * 0.35, fly = 0.7 + Math.random() * 0.35;
-      const tx = r.left + r.width * (-0.04 + Math.random() * 1.04), ty = r.top + r.height * (-0.06 + Math.random() * 1.0);
-      parts.push({ leaf: j % 2 === 0, col: cols[j % cols.length], k, x: x0, y: y0, t: -delay, fly, g, life: fly + 0.5 + Math.random() * 0.25,
-        vx: (tx - x0) / fly, vy: (ty - y0 - 0.5 * g * fly * fly) / fly, fall: (50 + Math.random() * 40) * k,
+    for (let j = 0; j < 170; j++) {
+      const delay = Math.random() * 0.5, fly = 0.75 + Math.random() * 0.5;
+      const tx = innerWidth * (-0.02 + Math.random() * 1.04), ty = innerHeight * (0.02 + Math.random() * 0.93);
+      parts.push({ leaf: j % 2 === 0, col: cols[j % cols.length], k, x: x0, y: y0, t: -delay, fly, g, life: fly + 1.1 + Math.random() * 1.1,
+        vx: (tx - x0) / fly, vy: (ty - y0 - 0.5 * g * fly * fly) / fly, fall: (70 + Math.random() * 60) * k,
         rot: Math.random() * 6.3, vr: (Math.random() * 8 - 4), flip: 5 + Math.random() * 6, ph: Math.random() * 6.3 });
     }
     fxAdd(parts);
   }
   function sparks() {
-    // a fountain of sparks and embers out of each torch flame as the mask gets away
+    // a fountain of sparks and embers out of each torch flame as the mask gets away, the tallest reaching the top
+    // of the screen and the widest out to its sides
     const { r: br, k } = boardBox(), cols = [A.colors.flame, A.colors.flameCore, A.colors.hero, A.colors.flame, A.colors.flameCore, "#fff1c9"];
     const parts = [];
     document.querySelectorAll("#board .torch .flame").forEach((f) => {
       const fr = f.getBoundingClientRect(), x = fr.left + fr.width / 2, y = fr.top + fr.height * 0.3;
       const inward = x > br.left + br.width / 2 ? 1 : -1;   // lean the fountain in over the board
-      for (let j = 0; j < 290; j++) {
-        const ang = -Math.PI / 2 - inward * 0.35 + (Math.random() - 0.5) * 1.8, sp = (190 + Math.random() * 360) * k, big = j % 11 === 0;
+      const reach = Math.sqrt(2 * 520 * k * (y + 30)) * 1.25;   // fast enough (with the drag) to climb off the top
+      for (let j = 0; j < 360; j++) {
+        const ang = -Math.PI / 2 - inward * 0.3 + (Math.random() - 0.5) * 2.5, sp = (0.3 + 0.7 * Math.pow(Math.random(), 0.7)) * Math.max(550 * k, reach), big = j % 11 === 0;
         parts.push({ x: x + (Math.random() * 8 - 4) * k, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, g: 520 * k,
-          t: -Math.pow(Math.random(), 1.6) * 0.9, life: 0.7 + Math.random() * 0.7, col: cols[j % cols.length], big,
+          t: -Math.pow(Math.random(), 1.6) * 1.1, life: 1.0 + Math.random() * 1.0, col: cols[j % cols.length], big,
           r: (big ? 5.5 : 2.2 + Math.random() * 2.2) * k, flick: 14 + Math.random() * 20, ph: Math.random() * 6.3 });
       }
     });
