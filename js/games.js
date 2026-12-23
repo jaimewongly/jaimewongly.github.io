@@ -35,6 +35,7 @@ window.ARCADE_KIND = {
 };
 
 window.ARCADE_ORDER = [
+  "stuffy-sort",   // newest (2026-12-23)
   "sweet-sleuth",
   "balloon-heights",
   "plain-crossword",
@@ -446,6 +447,12 @@ window.ARCADE_GAMES = [
       const d = s.json("merry-rounds:v2"), n = d && d.stars ? s.vals(d.stars).filter((v) => v > 0).length : 0;
       const going = !!(d && d.games && s.vals(d.games).some((g) => g && !g.done && g.hist && g.hist.length));
       return { stats: [n && `${n} solved`], cont: going };
+    } },
+  // Stuffy Sort (2026-12-23): plushies onto a honey oak bookcase by the rules carved in each shelf; progress: puzzles solved
+  { id: "stuffy-sort", name: "Stuffy Sort", url: "/stuffy-sort/", img: "img/stuffy-sort.jpg", blurb: "Tuck every plushie onto the right shelf, following the rules carved into each plank.", color: "#e8e6f4", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("stuffy-sort-v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0;
+      return { stats: [n && `${n} solved`] };
     } },
   // Sweet Sleuth (2026-12-23): a chocolate code-breaker at Snowball's shop; progress: boxes guessed, a game in progress
   { id: "sweet-sleuth", name: "Sweet Sleuth", url: "/sweet-sleuth/", img: "img/sweet-sleuth.jpg", blurb: "Work out which chocolates the customer picked, and in what order, from the stars on each box.", color: "#f7e8d8", tags: ["puzzle", "cozy"],

@@ -20,6 +20,8 @@ img.fr{position:absolute;display:block}
 .clip{position:absolute;overflow:hidden}
 .clip img{position:absolute;display:block}
 img.board{position:absolute;display:block;border:3px solid #7a4e32;border-radius:14px;box-shadow:0 5px 0 #7a4e32;background:#fff}
+/* a board that is its own shape (Stuffy Sort's bookcase): no card frame behind it, just a soft shadow */
+img.board.shaped{border:0;border-radius:0;box-shadow:none;background:none;filter:drop-shadow(0 5px 0 rgba(122,78,50,.35))}
 .art{position:absolute}.art svg{display:block;width:100%;height:100%;overflow:visible}
 </style></head><body>
 <div id="scene"></div>
@@ -237,6 +239,7 @@ const B6 = {   // the approved friends sheet (Jaime, 2026-12-21): [wall, board x
   "little-lagoons": ["#dcf2ee", 132, 24, 326, 4, 300, 129],    // Capy standing by the board, no water (Jaime)
   "balance": ["#dcf2f1", 128, 24, 330, 4, 261, 128],           // a square of the real game, Pip with his stones
   "kakuro": ["#e6efcf", 128, 24, 330, 6, 295, 132],            // Dim Sums: Leelee with her dumpling (hub launch, 2026-12-22)
+  "stuffy-sort": ["#e8e6f4", 120, 30, 300, 6, 298, 128],         // Stuffy Sort: a medium bookcase part-sorted, with plush Lion (the game's own plushie art, red bow) sitting on the shelf (hub launch, 2026-12-23)
   "sweet-sleuth": ["#f7e8d8", 150, 30, 320, 6, 240, 142],          // Sweet Sleuth: four boxes served, stars and all, the fifth half filled, and the tray of chocolates with their faces (Jaime); Snowball runs the chocolate shop, in an apron and chef's hat, no scarf (Jaime)
   "dress-up": ["#f8efdc", 128, 24, 330, 4, 266, 145],          // Dress-Up Closet: Tumble's hat tiles with "No hat" picked, and Tumble beside them in his usual look, from the closet's own drawFriend (Jaime: the buddy matches the board)
 };
@@ -384,6 +387,7 @@ const FR2 = {   // closet units [width, height] of boards/fr2-<id>.png
   "noon-and-moon": [160.7, 244.0], "big-top-meadow": [166.0, 273.7], "sparkle-swap": [221.7, 266.7], "spider-solitaire": [184.3, 210.0],
   "cake-stacks": [182.7, 239.3], "patchwork-sums": [210.7, 251.7], "carousel": [189.3, 232.3], "dress-up": [182.3, 221.0], "fours-company": [188.0, 226.0],
 };
+if (C === "stuffy-sort") document.querySelectorAll("img.board").forEach((e) => e.classList.add("shaped"));
 if (Q.get("bp") !== "0") {
   const BOX = +(Q.get("bs") || 300), CX = +(Q.get("bcx") || (C === "balloon-heights" ? 296 : 270))   /* Lofty: her balloon leans left, clear of the board (Jaime) */, CY = +(Q.get("bcy") || 190);
   const b = document.querySelector("img.board");
