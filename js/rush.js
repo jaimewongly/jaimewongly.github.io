@@ -33,7 +33,7 @@ const DOUGH_SPEED = [1, 0.7, 0.5];   // by Speedy Dough level
 const WALK_SPEED = [300, 390, 480];  // by Chef Shoes level (stage px per second)
 const TOP_TIME = [0.9, 0.6, 0.3];    // seconds to put on one topping, by Speedy Toppings level
 const THINK_TIME = 1.3;
-const CHEF_SCALE = 0.7, CUST_SCALE = 0.7;   // stage pixels per drawing unit: the cast are all one house-body size
+const CHEF_SCALE = 0.7, CUST_SCALE = 0.6;   // stage pixels per drawing unit: the cast are all one house-body size
 const CHEF_TALL = 178;             // the chef's feet to the top of his hat, on the stage
 const CUST_MOODS = ['wait', 'meh', 'grumpy', 'happy', 'wow'];
 

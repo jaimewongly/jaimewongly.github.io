@@ -101,11 +101,11 @@ const PIZZA_ART = {};
         ? `<circle cx="${f(cx + x * Rr)}" cy="${f(cy + y * Rr)}" r="${r}" fill="${C.cheeseSpot}"/>`
         : `<path d="M${f(cx + x * Rr - 6)},${f(cy + y * Rr)} l12,${x > 0 ? 4 : -4}" stroke="#f6dc9a" stroke-width="4" stroke-linecap="round"/>`).join('');
     if (!baked) {
-      // fresh dough: pale, with a dusting of flour (the sauce and cheese show as it bakes)
-      const dust = [[-0.44, -0.3, 4], [0.34, -0.44, 3], [0.46, 0.2, 4], [-0.22, 0.44, 3.4], [0.04, -0.06, 3.4], [-0.52, 0.14, 3], [0.14, 0.5, 3], [0.6, -0.14, 3]]
-        .map(([x, y, r]) => `<circle cx="${f(cx + x * Rr)}" cy="${f(cy + y * Rr)}" r="${r}" fill="#fdf1d6"/>`).join('');
+      // not baked yet: pale dough, a ring of sauce, and a pale blanket of shredded cheese (it turns golden in the oven)
+      const sh = [[-0.44, -0.3], [0.34, -0.44], [0.46, 0.2], [-0.22, 0.44], [0.04, -0.06], [-0.52, 0.14], [0.14, 0.5], [0.6, -0.14], [-0.1, -0.6], [0.2, -0.2], [-0.3, 0.1], [0.5, 0.45], [-0.6, -0.1], [0.0, 0.28], [0.3, 0.05], [-0.25, -0.2], [0.55, -0.4], [-0.45, 0.4]]
+        .map(([x, y], k) => `<path d="M-6,0 L6,0" transform="translate(${f(cx + x * 0.92 * Rr)} ${f(cy + y * 0.92 * Rr)}) rotate(${(k * 53) % 180})" stroke="#fff6d8" stroke-width="4" stroke-linecap="round"/>`).join('');
       return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="#efcf93"/>`
-        + `<g clip-path="url(#${id})"><circle cx="${f(cx)}" cy="${f(cy)}" r="${Rr * 0.8}" fill="#f6dfae"/>${dust}</g>`
+        + `<g clip-path="url(#${id})"><circle cx="${f(cx)}" cy="${f(cy)}" r="${Rr * 0.83}" fill="#e9785c"/><circle cx="${f(cx)}" cy="${f(cy)}" r="${Rr * 0.74}" fill="#ffe9a6"/>${sh}</g>`
         + `<path d="${d}" fill="none" ${st(sw)}/>`;
     }
     return `<clipPath id="${id}"><path d="${d}"/></clipPath>`
