@@ -223,7 +223,7 @@
   if (window.HEADS && HEADS.flower) for (const [k, c, mid] of FLOWERS) HEADS["flower-" + k] = HEADS.flower.split("#ff9ab5").join(c).split("#ffd45a").join(mid || "#ffd45a");
   const SHARED = [["party", "Party hat"], ["party-mint", "Party hat, mint"], ["flower", "Flower, pink"], ...FLOWERS.map(([k]) => ["flower-" + k, "Flower, " + k]),
     ["cap-navy", "Ball cap, navy"], ["cap-red", "Ball cap, red"], ["cap-sky", "Ball cap, sky"], ["cap-mint", "Ball cap, mint"], ["cap-butter", "Ball cap, butter"], ["cap-cream-red", "Ball cap, cream and red"], ["cap-red-cream", "Ball cap, red and cream"], ["cap-sky-navy", "Ball cap, sky and navy"], ["cap-mint-cream", "Ball cap, mint and cream"], ["cap-butter-tomato", "Ball cap, butter and tomato"], ["cap-sage-brown", "Ball cap, sage and brown"], ["sprout", "Sprout"], ["leaf", "Leaf"], ["leaf2", "Little leaf"], ["leafhat", "Leaf hat"], ["lily", "Round leaf"],
-    ["bird-yellow", "Songbird, yellow"], ["bird-blue", "Songbird, blue"],
+    ["bird-yellow", "Songbird, yellow"], ["bird-blue", "Songbird, blue"], ["bird-robin", "Songbird, robin"],
     // every fruit but the yuzu, which stays Capy's alone (Jaime, batch 5)
     ["peach", "Peach"], ["lime", "Lime"], ["strawberry", "Strawberry"], ["pineapple", "Pineapple"], ["orange", "Orange"], ["banana", "Banana"]];
   // the chef's hat in its variants (Pepper and Skunky)
@@ -238,7 +238,7 @@
     luigi: { ear: [148, 60, 20] }, cheese: { ear: [146, 68, 20] }, // Rosie: things sit on her lid around the knob (Jaime, batch 12); the bird and sprout perch on the knob, the leaves a bit right
     // (batch 13) the fruits and the flower sit right over her lid's knob; the ball cap and the bigger leaves don't suit her
     rosie: { T: "translate(0,14)", ear: [100, 44, 0], skip: ["cap-navy", "cap-red", "cap-sky", "cap-mint", "cap-butter", "cap-cream-red", "cap-red-cream", "cap-sky-navy", "cap-mint-cream", "cap-butter-tomato", "cap-sage-brown", "leaf", "leafhat", "lily"],
-      at: { leaf2: "translate(14,-6)", "bird-yellow": "translate(0,-22)", "bird-blue": "translate(0,-22)", sprout: "translate(0,-22)",
+      at: { leaf2: "translate(14,-6)", "bird-yellow": "translate(0,-22)", "bird-blue": "translate(0,-22)", "bird-robin": "translate(0,-22)", sprout: "translate(0,-22)",
         peach: "translate(-10,-5)", lime: "translate(-10,-5)", strawberry: "translate(-10,-5)", pineapple: "translate(-10,-5)", orange: "translate(-10,-5)", banana: "translate(-6,-5)" } },
   };
   for (const f of FRIENDS) {
@@ -609,7 +609,7 @@
       "cap-red", "cap-butter", "cap-mint", "cap-sky", "cap-navy",
       "cap-red-cream", "cap-cream-red", "cap-butter-tomato", "cap-mint-cream", "cap-sage-brown", "cap-sky-navy",
       "flower-red", "flower-coral", "flower", "flower-butter", "flower-mint", "flower-sky", "flower-white", "sprout", "leaf", "leaf2", "leafhat", "lily",
-      "bird-yellow", "bird-blue",
+      "bird-yellow", "bird-blue", "bird-robin",
       "strawberry", "peach", "orange", "banana", "pineapple", "lime"],
     FACE: ["round", "square", "heart"],
     NECK: [// neckerchiefs
