@@ -34,7 +34,7 @@
     relief: 4500,                  // ta-da, the steam curl
     downA: 4750, downB: 5250,      // the stand comes back down
     outA: 5350, outB: 6200,        // rolls off to the right
-    end: 6400,                     // the last flung cookie has fallen out of sight
+    end: 6950,                     // the last flung cookie has fallen out of sight
   };
   const LAND = T.downB;            // she bumps down onto the trolley: a few cookies fly
   const BEATS = { pour: T.pourA + 280, pourLen: T.cut + 300 - (T.pourA + 280), drip: T.dripGo + 330, phew: T.relief };
@@ -126,7 +126,10 @@
     const curlLen = 110;
     // the cookies her landing flings up: they stay where the trolley was parked, arc, and fall out of sight
     const flingG = el("g", { transform: `translate(${W / 2} ${H - 5}) scale(${k})` }, svg);
-    const flung = [[-118, -560, -300], [-44, -690, 260], [52, -640, -220], [128, -540, 340]].map(([vx, vy, spin], i) => ({ g: cookie(i + 1, flingG), vx, vy, spin, x0: POLE_X + (i - 1.5) * 16 }));
+    // [sideways speed, upward speed, spin, size, ms late]: eleven of them, all on their own arc so they never clump
+    const flung = [[-176, -600, -320, 30, 40], [-128, -790, 240, 36, 0], [-92, -520, -200, 28, 90], [-58, -700, 380, 34, 20], [-22, -850, -260, 32, 60], [14, -610, 300, 36, 0],
+      [44, -770, -360, 30, 80], [80, -540, 220, 34, 30], [112, -820, -240, 28, 50], [150, -660, 340, 36, 10], [188, -560, -300, 32, 70]]
+      .map(([vx, vy, spin, size, late], i) => ({ g: cookie(i + 1, flingG), vx, vy, spin, size, late, x0: POLE_X + (i - 5) * 7 }));
     flung.forEach((f) => f.g.setAttribute("opacity", 0));
     curl.setAttribute("stroke-dasharray", `${curlLen} ${curlLen}`);
 
@@ -168,10 +171,10 @@
       c.g.setAttribute("transform", `translate(${c.x} ${(-81 + j).toFixed(1)}) rotate(${(c.r + j * 1.5).toFixed(1)}) scale(${38 / 120})`);
     });
     S.flung.forEach((f) => {
-      const q = (t - LAND) / 1000;
+      const q = (t - LAND - f.late) / 1000;
       if (q < 0) { f.g.setAttribute("opacity", 0); return; }
       const fx = f.x0 + f.vx * q, fy = SHELF_Y - 20 + f.vy * q + 0.5 * 1500 * q * q;
-      f.g.setAttribute("transform", `translate(${fx.toFixed(1)} ${fy.toFixed(1)}) rotate(${(f.spin * q).toFixed(1)}) scale(${34 / 120})`);
+      f.g.setAttribute("transform", `translate(${fx.toFixed(1)} ${fy.toFixed(1)}) rotate(${(f.spin * q).toFixed(1)}) scale(${f.size / 120})`);
       f.g.setAttribute("opacity", fy < 40 ? 1 : 0);
     });
     S.G.setAttribute("transform", `translate(${(W / 2 + x * k).toFixed(2)} ${H - 5}) scale(${k})`);
