@@ -16,8 +16,12 @@
   const heartP = (x, y, k) => `M${x},${y + 6 * k} C${x - 9 * k},${y - 1 * k} ${x - 7 * k},${y - 9 * k} ${x},${y - 4 * k} C${x + 7 * k},${y - 9 * k} ${x + 9 * k},${y - 1 * k} ${x},${y + 6 * k} Z`;
   let UID = 0;
   const uniq = (svg) => { const n = ++UID; return svg.replace(/id="([^"]+)"/g, `id="$1-u${n}"`).replace(/url\(#([^)]+)\)/g, `url(#$1-u${n})`).replace(/href="#([^"]+)"/g, `href="#$1-u${n}"`); };
-  const TREATS = !/[?&]treats=0\b/.test(location.search) && !!window.COOKIES;   // milk and cookies on top of the bookcase (mock-up for Jaime)
-  const COOKIE_KEYS = window.COOKIES ? Object.keys(COOKIES) : [];
+  // milk and a cookie jar (mock-ups for Jaime): "shoulders" = flat shoulders either side of a scalloped arch on the crown,
+  // "bin" = sitting on the toy bin's rim; ?treats=0 for none
+  const TQ = (location.search.match(/[?&]treats=(\w+)/) || [])[1];
+  const TREATS = !window.COOKIES || TQ === "0" ? "" : TQ === "bin" ? "bin" : "shoulders";
+  const JAR_COOKIES = ["jamSwirl", "chocChip", "pbCross", "chocDip-scallop"];   // Jaime's four: they read as cookies at a glance
+  const COOKIE_KEYS = JAR_COOKIES;
   // one plushie: the baked drawing, its bow tie in the puzzle's colour, every id made unique for this copy
   function plushSvg(p) {
     const n = ++UID;
@@ -91,9 +95,9 @@
     const rows = puz.shelves.length;
     const PW = rows >= 4 ? 60 : 66, PH = (PW * VB[3]) / VB[2], gpx = ((GROUND - VB[1]) / VB[3]) * PH;
     const faceH = 9, frontH = 32, rowH = Math.ceil(PH) + 4 + faceH + frontH;
-    const ct = 6 + (TREATS ? 54 : 0), cb = ct + 16, inTop = cb + 22, panelBot = inTop + rows * rowH, fb = panelBot + 8;
+    const ct = 6 + (TREATS === "shoulders" ? 50 : 0), cb = ct + 16, inTop = cb + 22, panelBot = inTop + rows * rowH, fb = panelBot + 8;
     const perRow = 6, binRows = N() > perRow ? 2 : 1, BW = N() > 6 ? 50 : 58, BH = (BW * VB[3]) / VB[2], bgpx = ((GROUND - VB[1]) / VB[3]) * BH;
-    const binTop = fb + 22, binRowH = Math.ceil(BH) + 10, binH = binRows * binRowH + 18, H = binTop + binH + 6;
+    const binTop = fb + (TREATS === "bin" ? 74 : 22), binRowH = Math.ceil(BH) + 10, binH = binRows * binRowH + 18, H = binTop + binH + 6;
     const shelfY = (s) => { const rowTop = inTop + s * rowH; return { rowTop, faceY: rowTop + rowH - frontH - faceH }; };
     L = { rows, PW, PH, gpx, faceH, frontH, rowH, ct, cb, inTop, panelBot, fb, perRow, binRows, BW, BH, bgpx, binTop, binRowH, binH, H, shelfY };
   }
@@ -114,7 +118,10 @@
     s += `<rect x="18" y="${fb - 4}" width="26" height="13" rx="6" fill="${OAK.dark}" stroke="${O}" stroke-width="3"/><rect x="${W - 44}" y="${fb - 4}" width="26" height="13" rx="6" fill="${OAK.dark}" stroke="${O}" stroke-width="3"/>`;
     const n = 12, sw = (Rx - Lx) / n;
     let d = `M${Lx},${fb - 8} V${cb}`;
-    for (let i = 0; i < n; i++) d += ` a${sw / 2},${(sw / 2) * 0.92} 0 0 1 ${sw},0`;
+    if (TREATS === "shoulders") {   // flat shoulders for the treats, the scallops kept as an arch around the heart
+      const k = 5, xa = W / 2 - (k * sw) / 2;
+      d += ` H${xa}`; for (let i = 0; i < k; i++) d += ` a${sw / 2},${(sw / 2) * 0.92} 0 0 1 ${sw},0`; d += ` H${Rx}`;
+    } else for (let i = 0; i < n; i++) d += ` a${sw / 2},${(sw / 2) * 0.92} 0 0 1 ${sw},0`;
     d += ` V${fb - 8} Q${Rx},${fb} ${Rx - 8},${fb} H${Lx + 8} Q${Lx},${fb} ${Lx},${fb - 8} Z`;
     s += `<path d="${d}" fill="${OAK.frame}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`;
     s += `<path d="${heartP(W / 2, cb + 4, 1.2)}" fill="#c98d55" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>`;
@@ -144,14 +151,46 @@
     return s + lips + `</svg>`;
   }
 
-  // milk and cookies sitting on top of the bookcase: a plate of three cookies and a glass of milk with a straw
-  function treatsSvg() {
-    const base = L.ct + 4, px = 108, gx = 266;
+  // a glass of milk: bluish glass you can see at the sides and the thick base, milk inside, a pink-striped bendy straw
+  function milkSvg(w) {
+    const h = w * 64 / 48;
+    return `<svg width="${w}" height="${h.toFixed(1)}" viewBox="0 0 48 64">
+      <path d="M30,15 L33,3 Q33.6,1 35.6,1.4 L43,3.4" fill="none" stroke="${O}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M30,15 L33,3 Q33.6,1 35.6,1.4 L43,3.4" fill="none" stroke="#fffaf3" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M30.6,12.4 L31.3,9.6 M32.1,6.2 L32.8,3.4 M37.6,1.9 L40.4,2.7" stroke="#ff8fb0" stroke-width="3.4"/>
+      <path d="M6,12 L10.2,58 Q10.5,62 14.4,62 H33.6 Q37.5,62 37.8,58 L42,12 Z" fill="#bcdcf2" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M10,21 L13.4,54 Q13.6,55.6 15.4,55.6 H32.6 Q34.4,55.6 34.6,54 L38,21 Z" fill="#fffdf8"/>
+      <ellipse cx="24" cy="21" rx="14" ry="3.2" fill="#ffffff" stroke="#d9e8f2" stroke-width="1.4"/>
+      <path d="M14,56 H34" stroke="#a6cbe6" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M6,12 L10.2,58 Q10.5,62 14.4,62 H33.6 Q37.5,62 37.8,58 L42,12" fill="none" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>
+      <ellipse cx="24" cy="12" rx="18" ry="4.2" fill="#d6ebf8" stroke="${O}" stroke-width="2.6"/>
+    </svg>`;
+  }
+  // a little glass cookie jar with a honey oak lid, the four cookies stacked inside
+  function jarSvg(w) {
+    const h = w * 72 / 60, id = "jar" + (++UID);
     const ck = (k, x, y, sz, rot) => `<g transform="translate(${x} ${y}) rotate(${rot})">${uniq(COOKIES[k]).replace("<svg ", `<svg x="${-sz / 2}" y="${-sz / 2}" width="${sz}" height="${sz}" `)}</g>`;
-    return `<svg class="treats" width="${W}" height="${base + 8}" viewBox="0 0 ${W} ${base + 8}" aria-hidden="true" style="position:absolute;left:0;top:0;z-index:1;pointer-events:none">` +
-      ck("chocChip", px - 23, base - 22, 40, -14) + ck("pinkLace-heart", px + 24, base - 22, 40, 12) + ck("cocoaTeddy", px, base - 26, 42, 0) +
-      `<ellipse cx="${px}" cy="${base - 3}" rx="48" ry="7" fill="#fffaf3" stroke="${O}" stroke-width="2.4"/><ellipse cx="${px}" cy="${base - 3.6}" rx="37" ry="3.8" fill="none" stroke="#7fb6e8" stroke-width="1.6" stroke-dasharray="3 2.6"/>` +
-      `<g transform="translate(${gx - 22} ${base - 59})">${MILK.replace("<svg ", '<svg width="44" height="59" ')}</g></svg>`;
+    const body = "M10,20 H50 Q56,20 56,27 V62 Q56,70 48,70 H12 Q4,70 4,62 V27 Q4,20 10,20 Z";
+    return `<svg width="${w}" height="${h.toFixed(1)}" viewBox="0 0 60 72"><defs><clipPath id="${id}"><path d="${body}"/></clipPath></defs>
+      <path d="${body}" fill="#d6ebf8" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>
+      <g clip-path="url(#${id})">${ck("pbCross", 19, 58, 26, -8)}${ck("chocChip", 41, 58, 26, 10)}${ck("chocDip-scallop", 18, 37, 25, 14)}${ck("jamSwirl", 40, 37, 25, -12)}</g>
+      <path d="M8,26 V60" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+      <path d="${body}" fill="none" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>
+      <rect x="12" y="14" width="36" height="7" rx="2" fill="#bcdcf2" stroke="${O}" stroke-width="2.2"/>
+      <rect x="7" y="6" width="46" height="10" rx="4.5" fill="${OAK.frame}" stroke="${O}" stroke-width="2.4"/>
+      <path d="M12,11 H48" stroke="${OAK.grainC}" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="30" cy="5" r="4.2" fill="${OAK.dark}" stroke="${O}" stroke-width="2.2"/>
+    </svg>`;
+  }
+  function treatsSvg() {
+    let jarX, milkX, base;
+    if (TREATS === "shoulders") { base = L.cb + 1.5; jarX = 46; milkX = W - 46; }
+    else { base = L.binTop + 1.5; jarX = W - 104; milkX = W - 46; }
+    const JW = 50, JH = JW * 72 / 60, MW = 38, MH = MW * 64 / 48;
+    const top = Math.min(base - JH, base - MH) - 2;
+    return `<div class="treats" aria-hidden="true" style="position:absolute;left:0;top:0;width:${W}px;height:${base}px;z-index:6;pointer-events:none">` +
+      `<div style="position:absolute;left:${jarX - JW / 2}px;top:${base - JH}px">${jarSvg(JW)}</div>` +
+      `<div style="position:absolute;left:${milkX - MW / 2}px;top:${base - MH}px">${milkSvg(MW)}</div></div>`;
   }
 
   // ---------- build a puzzle on screen ----------
