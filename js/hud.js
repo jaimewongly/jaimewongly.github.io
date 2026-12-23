@@ -93,7 +93,7 @@ const HUD = (() => {
     const d = $('help');
     if (d.open) return;
     startDemo();
-    d.showModal();
+    d.showModal(); d.scrollTop = 0;
   }
 
   // ---------- play bars ----------
