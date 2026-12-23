@@ -386,10 +386,10 @@ body.no-rowcol .cell.line::before, body.no-rowcol .cell.inbox::before { backgrou
 .burst { position: fixed; inset: 0; z-index: 30; pointer-events: none; overflow: hidden; }
 .burst i { position: absolute; left: 0; top: 0; display: block; will-change: transform; }
 .burst svg { display: block; width: 100%; height: 100%; }
-/* the cuckoo clock (js/cuckoo.js) sits over the burst and under the card, in the tea table's colours:
+/* the cuckoo clock (js/cuckoo.js) sits under the burst (the stars are thrown out over it) and under the card, in the tea table's colours:
    cookie-brown wood, a ribbon-red roof, cream doors, and a teacup-teal note for the chirp */
 :root {
-  --cuckoo-z: 31; --cuckoo-wood: #e2ad6a; --cuckoo-roof: #ef7f6b; --cuckoo-door: #fffaf3; --cuckoo-hole: #6b4630;
+  --cuckoo-z: 29; --cuckoo-wood: #e2ad6a; --cuckoo-roof: #ef7f6b; --cuckoo-door: #fffaf3; --cuckoo-hole: #6b4630;
   --cuckoo-face: #fffaf3; --cuckoo-bird: #f6cf62; --cuckoo-wing: #e8b440; --cuckoo-beak: #ef9f7a; --cuckoo-note: #8fd0c4;
 }
 

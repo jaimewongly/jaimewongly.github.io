@@ -479,7 +479,7 @@
     // away, and the rain falls on behind it
     const clock = window.Cuckoo.run({ board, chimeAt: 1500 });
     winLater(1500, chime);
-    winLater(clock.hourAt, burst);
+    winLater(clock.hourAt, () => burst(clock.door()));
     winLater(clock.end, openCard);
     winSkip = () => {
       chime();
@@ -547,7 +547,7 @@
     el.animate(frames, { duration: t * 1000, delay: delay * 1000, fill: "both", easing: "linear" });
     return t + delay;
   }
-  function burst() {
+  function burst(door) {
     const box = $("board").getBoundingClientRect();
     const phone = innerWidth < 820;
     const layer = document.createElement("div");
@@ -556,13 +556,16 @@
     // the bits come out of the nine 3x3 boxes of the board
     const origins = [];
     for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) origins.push([box.left + box.width * (c + 0.5) / 3, box.top + box.height * (r + 0.5) / 3]);
+    // ...and, with the cuckoo clock, the top middle lot is thrown out of the bird's door as it opens
+    if (door) origins[1] = door;
     const stars = phone ? 40 : 64, n = stars + (phone ? 32 : 52);
     let end = 0;
     for (let k = 0; k < n; k++) {
       const el = document.createElement("i");
       const star = k < stars;
       const [ox, oy] = origins[k % 9];
-      const jx = (Math.random() - 0.5) * box.width / 4, jy = (Math.random() - 0.5) * box.height / 4;
+      const tight = door && k % 9 === 1 ? 0.2 : 1;
+      const jx = (Math.random() - 0.5) * box.width / 4 * tight, jy = (Math.random() - 0.5) * box.height / 4 * tight;
       let size;
       if (star) { el.innerHTML = starSvg(k); size = Math.min(48, (box.width / 9) * (0.55 + Math.random() * 0.45)); }
       else { el.innerHTML = HOUSE_ICONS.svg(T.confetti[k % T.confetti.length]); size = phone ? 30 : 36; }
