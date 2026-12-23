@@ -185,7 +185,14 @@ if (C === "slitherlink") {   // the game's own wooden toy engine (round 3), big,
   band(452, "#e9f7ef", `<g>${Array.from({ length: 34 }, (_, i) => `<rect x="${-400 + i * 40}" y="452" width="14" height="22" fill="#b98b62" ${S} stroke-width="2.5"/>`).join("")}</g><path d="M-400 458 H880 M-400 468 H880" stroke="${O}" stroke-width="3"/>`);
   delete window.MASCOTS; await load(CODE + "slitherlink/js/mascot-kit.js"); await load(CODE + "slitherlink/js/art.js");
   const K = +(Q.get("k") || 8.4);
-  svg(`<g transform="translate(${+(Q.get("ex") || 200)} 462) scale(${K})">${THEME.engineBear(5)}</g>`);
+  // Baba himself grows to the house size (Jaime, 2026-12-23): his drawing scales about the bottom-middle of the cab
+  const BS = +(Q.get("bs2") || 1.4), RU = +(Q.get("ru") || 6.5);
+  const eng = THEME.engineBear(5).replace(/<svg x="-20" y="-25.4" width="15.5" height="([\d.]+)"/, (m, h) =>
+    `<svg x="${(-12.25 - 7.75 * BS).toFixed(2)}" y="${(-25.4 + +h - h * BS).toFixed(2)}" width="${(15.5 * BS).toFixed(2)}" height="${(h * BS).toFixed(2)}"`)
+    // and the cab's roof and posts rise to fit him, cap and all
+    .replace(/<rect x="(-19|-4\.2)" y="-26" width="2\.2" height="17"/g, (m, x) => `<rect x="${x}" y="${-26 - RU}" width="2.2" height="${17 + RU}"`)
+    .replace('<rect x="-22" y="-29.6"', `<rect x="-22" y="${-29.6 - RU}"`);
+  svg(`<g transform="translate(${+(Q.get("ex") || 200)} 462) scale(${K})">${eng}</g>`);
 }
 
 if (C === "little-lagoons-v2") {
@@ -267,7 +274,7 @@ if (C === "balloon-heights") {
   shelf();
   board(C, +(Q.get("bx") || 176), 24, +(Q.get("bw") || 284), 2);
   if (FRIENDS) {
-    const K = +(Q.get("k") || 2.05);
+    const K = +(Q.get("k") || 2.7);   // her head the house size, like the other buddies (Jaime, 2026-12-23)
     // the game's host, with lines thinned so they come out at the house weight once scaled up; her open eyes, not the cheer
     let h = ART.host().replace(/stroke-width="([\d.]+)"/g, (m, v) => `stroke-width="${(v * 2.2 / K).toFixed(2)}"`)
       .replace(/class="d-happy"/, 'class="d-happy" style="display:none"').replace(/class="host-svg"/, `width="${156 * K}" height="${270 * K}"`);
@@ -283,7 +290,7 @@ if (C === "balloon-heights") {
       h = h.replace(/(<g clip-path="url\(#lf\d+\)">)/, `$1${g}`);
       h = h.replace(/(<g clip-path="url\(#lf\d+\)"><path[\s\S]*?<rect [^>]*?)fill="#f4c94e"/, '$1fill="none"');   // panels run the whole way down
     }
-    const L = (+Q.get("fx") || 10) - 28 * K, T = (+Q.get("fy") || 100) - 100 * K;
+    const L = (+Q.get("fx") || 10) - 28 * K, T = (Q.get("fy") ? +Q.get("fy") : -5) - 100 * K;   // basket on the shelf line
     const st = (z) => `left:${L}px;top:${T}px;transform:rotate(${Q.get("rot") || -12}deg);transform-origin:${78 * K}px ${250 * K}px;z-index:${z}`;
     add(`<div class="art" style="${st(0)}">${h.replace(/<path d="M[\d.]+ [\d.]+ L21 132[\s\S]*<\/svg>/, "</svg>")}</div>`);
     add(`<div class="art" style="${st(2)}">${h.replace(/<g class="h-bal">[\s\S]*?stroke-width="[\d.]+"\/><\/g>/, "")}</div>`);
