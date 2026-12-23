@@ -1,4 +1,4 @@
-/* Pixel Pals Picross (repo: pixel-pals-picross) - sound candidates.
+/* Pixel Pals (repo: pixel-pals-picross) - sound candidates.
  * "Now" copies pixel-pals-picross/js/sound.js (Sfx.fill, mark, clear, click, oops, line, pop, win),
  * called from js/play.js, js/select.js and js/common.js.
  */
@@ -16,13 +16,13 @@
 
   window.SoundLab.addGame({
     id: "pixel-pals-picross",
-    name: "Pixel Pals Picross",
+    name: "Pixel Pals",
     emoji: "👾",
     group: "puzzle",
     repo: "pixel-pals-picross",
     accent: "#ff6b8b",
     accent2: "#7bd3c3",
-    blurb: "Picross puzzles that turn into pixel pictures of fuzzy monster friends and snacks. Today's sounds are simple soft beeps, with a little pop-pop as the picture appears. No music.",
+    blurb: "Nonogram puzzles that turn into pixel pictures of fuzzy monster friends and snacks. Today's sounds are simple soft beeps, with a little pop-pop as the picture appears. No music.",
     events: [
       {
         id: "fill", name: "Square filled", emoji: "⬛",

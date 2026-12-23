@@ -1,4 +1,4 @@
-/* Pixel Pals Picross (pixel-pals-picross): win screen. "Now" copies pixel-pals-picross/js/sound.js:Sfx.win as it is
+/* Pixel Pals (pixel-pals-picross): win screen. "Now" copies pixel-pals-picross/js/sound.js:Sfx.win as it is
  * in the game today (Jaime's Sound Lab pick Pixel Party), played once the picture has popped in, with a sparkle burst;
  * the pal hops out on the win card 1.1 s later. The new options are bigger video-game wins with the same soft,
  * rounded square-wave voice (low-passed, so never harsh), real drums and bells around it.
@@ -149,7 +149,7 @@
   const POPS = [N.C6, N.D6, N.E6, N.G6, N.A6, N.C7, N.D7, N.E7, N.G7];
 
   window.SL_WINS.push({
-    id: "pixel-pals-picross", name: "Pixel Pals Picross", emoji: "👾",
+    id: "pixel-pals-picross", name: "Pixel Pals", emoji: "👾",
     note: "Plays when the coloured picture has popped in, with a burst of sparkles; the pal hops out on the win card a second later. The new ones are bigger video-game wins: a level-clear fanfare, the fuzzy monsters cheering, and pixel fireworks.",
     candidates: [
       { id: "now", now: true, name: "Today's win", desc: "Pixel Party: a soft, happy square-wave fanfare with a bell on the last note", play: (v) => {
