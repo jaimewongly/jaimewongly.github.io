@@ -427,9 +427,8 @@
 
   // the blimp sails the finished loop: one brisk lap where each cloud swells gently as it passes,
   // then it keeps cruising slowly round while you admire it. Returns the first lap's length in ms.
-  // It always faces along the path, turning smoothly through each corner (like the engine in Choo-Choo
-  // Circuit). Heading left it is mirrored rather than rotated past 90 degrees, so the gondola stays
-  // underneath; on an up-or-down stretch it keeps the side it had (Jaime).
+  // It always faces along the path, turning smoothly through 90 degrees at each corner, exactly like the
+  // engine in Choo-Choo Circuit: never mirrored or flipped (Jaime, 2026-12-23).
   const headingOf = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
   const turnTo = (from, to) => from + ((((to - from) % 360) + 540) % 360 - 180);   // the short way round
   let sailTok = 0;
@@ -445,7 +444,8 @@
     if (reduced()) { place(pts[0][0], pts[0][1] - 3, 0, 1); return 0; }
     const fast = Math.min(150, 4000 / N), slow = 520;   // ms per cell
     const lapMs = firstLap ? fast * N : 0;
-    place(pts[0][0], pts[0][1] - 3, 0, 1);   // waiting at the start while the rainbow draws
+    const h0 = hd[N - 1] + (turnTo(hd[N - 1], hd[0]) - hd[N - 1]) * 0.5;   // already facing its first move
+    place(pts[0][0], pts[0][1] - 3, h0, 1);   // waiting at the start while the rainbow draws
     const C = 0.4, smooth = (u) => u * u * (3 - 2 * u);   // the corner turn starts 0.4 of a cell before the corner
     let t0 = null, last = 0, face = 1, sx = 1, lastK = -1, hops = 0;
     function frame(ts) {
@@ -461,13 +461,7 @@
       if (f < C) { j = (k - 1 + N) % N; w = 0.5 + f / (2 * C); }
       else if (f > 1 - C) { m = (k + 1) % N; w = (f - (1 - C)) / (2 * C); }
       const h = hd[j] + (turnTo(hd[j], hd[m]) - hd[j]) * smooth(w);
-      const c = Math.cos(h * Math.PI / 180);
-      if (c > 0.02) face = 1; else if (c < -0.02) face = -1;
-      // changing sides is a quick squash through edge-on (it happens while the blimp points up or down)
-      sx += (face - sx) * (1 - Math.exp(-dt / 40));
-      if (Math.abs(face - sx) < 0.01) sx = face;
-      const ang = sx >= 0 ? h : h - 180;
-      place(x0 + (x1 - x0) * f, y0 + (y1 - y0) * f - 3 + Math.sin(ts / 280) * 1.3, ang, sx);
+      place(x0 + (x1 - x0) * f, y0 + (y1 - y0) * f - 3 + Math.sin(ts / 280) * 1.3, h, 1);
       // each cloud swells as the blimp passes through it (first lap only; catches up if frames were skipped)
       const reached = Math.min(Math.floor(u), N);
       while (firstLap && lastK < reached) {
