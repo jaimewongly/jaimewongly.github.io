@@ -31,6 +31,11 @@
   if (!["levels", "endless"].includes(S.mode)) S.mode = "levels";
   if (!DIFFS[S.diff]) S.diff = "easy";
   if (!(S.level >= 0 && S.level < LEVELS.length)) S.level = 0;
+  S.level = Math.floor(S.level);
+  // a damaged save: start those parts fresh, and drop any saved puzzle that can't be drawn
+  const isObj = (o) => o && typeof o === "object" && !Array.isArray(o);
+  for (const k of ["games", "stars", "endless"]) if (!isObj(S[k])) S[k] = {};
+  for (const [k, g] of Object.entries(S.games)) if (!isObj(g) || !/^rb\dx\d$/.test(g.shape) || typeof g.start !== "string" || !Array.isArray(g.hist)) delete S.games[k];
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private browsing: play on without saving */ } };
   SND.set(S.opts.sound);
   ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, () => SND.unlock(), { once: true, capture: true }));
