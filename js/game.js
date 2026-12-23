@@ -15,6 +15,9 @@
   const VB = [-34, -50, 268, 306], GROUND = 254;          // plushie art box; soles rest on y = GROUND
   const heartP = (x, y, k) => `M${x},${y + 6 * k} C${x - 9 * k},${y - 1 * k} ${x - 7 * k},${y - 9 * k} ${x},${y - 4 * k} C${x + 7 * k},${y - 9 * k} ${x + 9 * k},${y - 1 * k} ${x},${y + 6 * k} Z`;
   let UID = 0;
+  const uniq = (svg) => { const n = ++UID; return svg.replace(/id="([^"]+)"/g, `id="$1-u${n}"`).replace(/url\(#([^)]+)\)/g, `url(#$1-u${n})`).replace(/href="#([^"]+)"/g, `href="#$1-u${n}"`); };
+  const TREATS = !/[?&]treats=0\b/.test(location.search) && !!window.COOKIES;   // milk and cookies on top of the bookcase (mock-up for Jaime)
+  const COOKIE_KEYS = window.COOKIES ? Object.keys(COOKIES) : [];
   // one plushie: the baked drawing, its bow tie in the puzzle's colour, every id made unique for this copy
   function plushSvg(p) {
     const n = ++UID;
@@ -88,7 +91,7 @@
     const rows = puz.shelves.length;
     const PW = rows >= 4 ? 60 : 66, PH = (PW * VB[3]) / VB[2], gpx = ((GROUND - VB[1]) / VB[3]) * PH;
     const faceH = 9, frontH = 32, rowH = Math.ceil(PH) + 4 + faceH + frontH;
-    const ct = 6, cb = ct + 16, inTop = cb + 22, panelBot = inTop + rows * rowH, fb = panelBot + 8;
+    const ct = 6 + (TREATS ? 54 : 0), cb = ct + 16, inTop = cb + 22, panelBot = inTop + rows * rowH, fb = panelBot + 8;
     const perRow = 6, binRows = N() > perRow ? 2 : 1, BW = N() > 6 ? 50 : 58, BH = (BW * VB[3]) / VB[2], bgpx = ((GROUND - VB[1]) / VB[3]) * BH;
     const binTop = fb + 22, binRowH = Math.ceil(BH) + 10, binH = binRows * binRowH + 18, H = binTop + binH + 6;
     const shelfY = (s) => { const rowTop = inTop + s * rowH; return { rowTop, faceY: rowTop + rowH - frontH - faceH }; };
@@ -141,12 +144,22 @@
     return s + lips + `</svg>`;
   }
 
+  // milk and cookies sitting on top of the bookcase: a plate of three cookies and a glass of milk with a straw
+  function treatsSvg() {
+    const base = L.ct + 4, px = 108, gx = 266;
+    const ck = (k, x, y, sz, rot) => `<g transform="translate(${x} ${y}) rotate(${rot})">${uniq(COOKIES[k]).replace("<svg ", `<svg x="${-sz / 2}" y="${-sz / 2}" width="${sz}" height="${sz}" `)}</g>`;
+    return `<svg class="treats" width="${W}" height="${base + 8}" viewBox="0 0 ${W} ${base + 8}" aria-hidden="true" style="position:absolute;left:0;top:0;z-index:1;pointer-events:none">` +
+      ck("chocChip", px - 23, base - 22, 40, -14) + ck("pinkLace-heart", px + 24, base - 22, 40, 12) + ck("cocoaTeddy", px, base - 26, 42, 0) +
+      `<ellipse cx="${px}" cy="${base - 3}" rx="48" ry="7" fill="#fffaf3" stroke="${O}" stroke-width="2.4"/><ellipse cx="${px}" cy="${base - 3.6}" rx="37" ry="3.8" fill="none" stroke="#7fb6e8" stroke-width="1.6" stroke-dasharray="3 2.6"/>` +
+      `<g transform="translate(${gx - 22} ${base - 59})">${MILK.replace("<svg ", '<svg width="44" height="59" ')}</g></svg>`;
+  }
+
   // ---------- build a puzzle on screen ----------
   const stage = $("stage");
   let plEls = [], ghostEls = [], chipEls = [], numEls = [];
   function build() {
     layout();
-    stage.innerHTML = caseSvg();
+    stage.innerHTML = caseSvg() + (TREATS ? treatsSvg() : "");
     stage.style.height = L.H + "px";
     plEls = []; ghostEls = []; chipEls = []; numEls = [];
     for (let s = 0; s < L.rows; s++) {
@@ -426,6 +439,17 @@
   function confetti(shape) {
     const box = $("confetti"); box.innerHTML = "";
     if (reduced()) return;
+    if (shape === "party") {   // lots of felt hearts, with cookies tumbling down among them
+      for (let k = 0; k < 70; k++) {
+        const cookie = TREATS && k % 4 === 3, d = document.createElement("div");
+        const inner = cookie ? uniq(COOKIES[COOKIE_KEYS[k % COOKIE_KEYS.length]]).replace("<svg ", '<svg width="100%" height="100%" ') : `<svg viewBox="-12 -12 24 24" width="100%" height="100%">${feltHeart(COLS[k % COLS.length])}</svg>`;
+        d.className = "drop" + (cookie ? " ck" : "");
+        d.style.cssText = `left:${Math.random() * 100}vw;--dx:${(Math.random() - 0.5) * 140}px;--r:${(Math.random() - 0.5) * 540}deg;animation-duration:${2.6 + Math.random() * 2.2}s;animation-delay:${Math.random() * 1.6}s`;
+        d.innerHTML = inner; box.appendChild(d);
+      }
+      setTimeout(() => { box.innerHTML = ""; }, 7000);
+      return;
+    }
     for (let k = 0; k < 34; k++) {
       const c = shape === "star" ? (k % 3 ? "#f5d98a" : "#fff3d6") : COLS[k % COLS.length], d = document.createElement("div");
       d.innerHTML = `<svg viewBox="-12 -12 24 24" style="left:${Math.random() * 100}vw;--dx:${(Math.random() - 0.5) * 120}px;--r:${(Math.random() - 0.5) * (shape === "star" ? 180 : 540)}deg;animation-duration:${(shape === "star" ? 3.4 : 2.4) + Math.random() * 2}s;animation-delay:${Math.random() * 0.9}s">${shape === "star" ? feltStar(c) : feltHeart(c)}</svg>`;
@@ -467,7 +491,7 @@
           for (let k = 0; k < n; k++) { const x = 14 + ((W - 28) * (k + 0.5)) / n, tt = (x - 14) / (W - 28), y = y0 + 4 * sag * tt * (1 - tt);
             hearts += `<g transform="translate(${x.toFixed(1)} ${(y + 9).toFixed(1)})"><g class="hang" style="animation-delay:${(k % 4) * 0.15}s">${feltHeart(COLS[k % COLS.length], 0.95)}</g></g>`; }
           fx(`<svg viewBox="0 0 ${W} 80" width="${W}" height="80"><path d="M10,${y0} Q${W / 2},${y0 + 2 * sag} ${W - 10},${y0}" fill="none" stroke="${O}" stroke-width="2"/>${hearts}<circle cx="10" cy="${y0}" r="3.5" fill="${OAK.carve}" stroke="${O}" stroke-width="1.6"/><circle cx="${W - 10}" cy="${y0}" r="3.5" fill="${OAK.carve}" stroke="${O}" stroke-width="1.6"/></svg>`, 0, 0, "garland", { width: W + "px", height: "80px" });
-          confetti("heart");
+          confetti("party");
         }, fin);
         return fin + 900;
       } },
