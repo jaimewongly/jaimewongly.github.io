@@ -537,7 +537,7 @@
       st.mistakes++;
       writeSaves();
       renderHearts(true);
-      if (best === 3) toast("One away!");
+      if (best === 3) toast("So close!");
       else toast(st.mistakes >= MAX_MISTAKES ? "Oh no!" : "Not quite!");
       await wait(500);
       tiles.forEach((t) => t.classList.remove("shake"));
