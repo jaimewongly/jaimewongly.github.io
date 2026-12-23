@@ -260,7 +260,7 @@
       const pl = cs[0].parentNode, l = pl.offsetLeft + cs[0].offsetLeft, rgt = pl.offsetLeft + cs[cs.length - 1].offsetLeft + cs[cs.length - 1].offsetWidth;
       const cy = L.shelfY(s).faceY + L.faceH + L.frontH / 2;
       const lx = l - 28, rx = rgt + 28;
-      if (lx - 22 > x0 + 32) svg += scroll(lx, cy, 1);
+      if (lx - 22 > x0 + 6) svg += scroll(lx, cy, 1);
       if (rx + 22 < x1 - 6) svg += scroll(rx, cy, -1);
     }
     stage.querySelector("svg.case").insertAdjacentHTML("afterend", svg + `</svg>`);
@@ -278,19 +278,17 @@
       ghostEls[s] = [];
       for (let k = 0; k < 4; k++) {
         const g = document.createElement("button"); g.className = "ghost"; g.innerHTML = GHOST;
-        g.setAttribute("aria-label", `Empty seat on shelf ${s + 1}`);
+        g.setAttribute("aria-label", named(`Empty seat on shelf ${s + 1}`));
         const p = seatXY(s, k); Object.assign(g.style, { left: p.x + "px", top: p.y + "px", width: p.w + "px", height: p.h + "px" });
         g.addEventListener("click", () => { if (sel !== null) moveTo(sel, s, k); else say("Tap a plushie first, then tap a seat.", "tip"); });
         stage.appendChild(g); ghostEls[s][k] = g;
       }
       const { faceY } = L.shelfY(s), fy = faceY + L.faceH;
-      const num = document.createElement("span"); num.className = "num"; num.textContent = s + 1;
-      Object.assign(num.style, { left: x0 + 6 + "px", top: fy + (L.frontH - 20) / 2 + "px" }); stage.appendChild(num); numEls[s] = num;
       const pl = document.createElement("div"); pl.className = "plank";
-      Object.assign(pl.style, { left: x0 + 30 + "px", width: x1 - x0 - 34 + "px", top: fy + "px", height: L.frontH + "px" });
+      Object.assign(pl.style, { left: x0 + 4 + "px", width: x1 - x0 - 8 + "px", top: fy + "px", height: L.frontH + "px" });
       chipEls[s] = puz.shelves[s].rules.map((r, ri) => {
         const c = document.createElement("button"); c.className = "chip"; c.innerHTML = chipInner(r);
-        c.setAttribute("aria-label", `Shelf ${s + 1}: ${ruleWords(r)}`);
+        c.setAttribute("aria-label", named(`Shelf ${s + 1}`) + `: ${ruleWords(r)}`);
         c.addEventListener("click", (e) => { e.stopPropagation(); explainRule(s, ri); });
         pl.appendChild(c); return c;
       });
@@ -314,7 +312,7 @@
     fit();
   }
   function label(i) {
-    const p = puz.plushies[i], where = place[i] < 0 ? "in the toy bin" : `on shelf ${place[i] + 1}`;
+    const p = puz.plushies[i], where = place[i] < 0 ? "in the toy bin" : named(`on shelf ${place[i] + 1}`);
     plEls[i].setAttribute("aria-label", `${p.name} the ${p.animal}, ${p.tie} bow tie, ${where}`);
   }
   function draw() {
@@ -495,7 +493,7 @@
 
   // ---------- hints: point at the plushie with only one home, then say why ----------
   function clearHint() {
-    plEls.forEach((e) => e.classList.remove("hint")); numEls.forEach((n) => n.classList.remove("lit"));
+    plEls.forEach((e) => e.classList.remove("hint")); chipEls.forEach((row) => row.forEach((c) => c.classList.remove("lit")));
     hintStep = null; hintLevel = 0;
   }
   function hint() {
@@ -504,7 +502,7 @@
     sel = null; draw();
     if (hintStep && hintLevel === 1) {    // second tap: show where and why
       hintLevel = 2;
-      (hintStep.place || []).forEach(([, s]) => numEls[s].classList.add("lit"));
+      (hintStep.place || []).forEach(([, s]) => chipEls[s].forEach((c) => c.classList.add("lit")));
       const pre = (hintStep.before || []).slice(-1).map((t) => t + " ").join("");
       return say(pre + hintStep.why, "tip");
     }
@@ -525,7 +523,10 @@
   }
 
   // ---------- messages ----------
-  function say(html, kind) { $("msg").innerHTML = html ? `<span class="say ${kind || ""}">${html}</span>` : ""; }
+  // the shelves aren't numbered on the bookcase, so "shelf 2" (here and in the engine's hints) becomes "the middle shelf"
+  function shelfWord(i) { const n = L.rows; return i === 0 ? "top" : i === n - 1 ? "bottom" : n === 3 ? "middle" : ["", "second", "third"][i]; }
+  const named = (t) => String(t).replace(/\b([Ss])helf (\d+)/g, (m, c, d) => (c === "S" ? "The " : "the ") + shelfWord(+d - 1) + " shelf");
+  function say(html, kind) { html = html && named(html); $("msg").innerHTML = html ? `<span class="say ${kind || ""}">${html}</span>` : ""; }
 
   // ---------- the win ----------
   function win(demo) {
