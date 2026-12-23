@@ -27,6 +27,7 @@
 
   // ---------- state ----------
   let level = store.get("level", "easy");
+  if (!LEVELS.some((x) => x.key === level)) level = "easy";   // a damaged save never stops the game
   let cur = null; // { level, idx, cages: [{sum, cells}], cageOf: [], solution: [] }
   let vals = new Array(81).fill(0);
   let notes = new Array(81).fill(0);
@@ -40,7 +41,7 @@
   const cellEls = [];
 
   // ---------- menu ----------
-  function progress() { return store.get("done", {}); }
+  function progress() { const d = store.get("done", {}); return d && typeof d === "object" && !Array.isArray(d) ? d : {}; }
   function key(lv, idx) { return lv + "-" + idx; }
   // where the current puzzle saves: curated ones by number, Endless ones by level
   const sk = () => (cur.endless ? "endless-" + cur.level : key(cur.level, cur.idx));
@@ -261,6 +262,8 @@
     cur = { level: lv, idx, cages, cageOf, solution: raw.solution.split("").map(Number), endless: !!endless };
     let saved = store.get("save-" + sk(), null);
     if (saved && saved.id !== raw.solution.slice(0, 27)) saved = null; // puzzle changed since
+    if (saved && !(Array.isArray(saved.v) && saved.v.length === 81 && Array.isArray(saved.n) && saved.n.length === 81)) saved = null; // damaged
+    if (saved && !Number.isFinite(saved.t)) saved.t = 0;
     vals = saved ? saved.v.slice() : new Array(81).fill(0);
     notes = saved ? saved.n.slice() : new Array(81).fill(0);
     seconds = saved ? saved.t : 0;
@@ -380,6 +383,7 @@
   }
 
   function restart() {
+    if (won) return;   // a solved quilt stays solved (undo and erase skip it too)
     if (!confirm("Start this puzzle over? Your numbers and notes will be cleared.")) return;
     pushUndo();
     vals.fill(0); notes.fill(0);
@@ -465,6 +469,8 @@
     const openCard = () => {
       endWinShow();
       if (!won) return;
+      // How to play opened during the show: the card waits until it is closed
+      if (!$("howOverlay").classList.contains("hidden")) { winLater(300, openCard); return; }
       $("winOverlay").classList.remove("hidden"); winOverBoard(); $("nextBtn").focus();
     };
     if (calm) { setTimeout(chime, 1500); openCard(); return; }   // the warm chime keeps its moment
