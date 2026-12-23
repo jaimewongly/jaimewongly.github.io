@@ -19,12 +19,12 @@ html, body { touch-action: manipulation; }                  /* no double-tap zoo
   padding: max(4px, env(safe-area-inset-top)) 6px max(8px, env(safe-area-inset-bottom)); }
 
 .status { display: flex; gap: 6px; justify-content: center; margin: 4px 0 4px; flex-wrap: wrap; }
-.pill { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,.9); border: 0; border-radius: 999px;
-  padding: 3px 14px; min-height: 34px; box-shadow: 0 2px 0 rgba(90,70,54,.1); font-size: 16px; }
+.pill { display: flex; align-items: center; gap: 6px; background: var(--cream); border: 2px solid #ecd9c6; border-radius: 999px;
+  padding: 1px 12px; min-height: 34px; font-size: 16px; }
 .pill b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .pill .lbl, .pill #level-name { color: var(--ink-soft); font-size: 14.5px; }
 .pill svg { width: 18px; height: 18px; }
-.pill.pick { min-height: 38px; }
+.pill.pick { min-height: 38px; border: 2.5px solid var(--outline); box-shadow: 0 3px 0 #e3cdb4; }
 
 /* the scene: the canvas fills it; the world is fitted inside */
 .stage { flex: 1; min-height: 0; position: relative; border: 3px solid var(--outline); border-radius: 20px; overflow: hidden;
@@ -36,10 +36,10 @@ html, body { touch-action: manipulation; }                  /* no double-tap zoo
   width: min(100%, 560px); background: #f6e7d3; border: 3px solid var(--outline); border-radius: 18px; box-shadow: 0 3px 0 #e3cdb4;
   touch-action: none; overflow-x: auto; }
 .tray .empty { color: var(--ink-soft); font-size: 15px; text-align: center; }
-.tb { flex: 0 0 auto; min-width: 44px; height: 62px; border: 0; background: rgba(255,255,255,.55); border-radius: 14px; padding: 3px 6px;
-  display: grid; place-items: center; touch-action: none; }
+.tb { flex: 0 0 auto; min-width: 44px; height: 62px; border: 2px solid var(--outline); background: var(--cream); border-radius: 14px; padding: 1px 4px;
+  display: grid; place-items: center; touch-action: none; box-shadow: 0 2px 0 #e3cdb4; }
 .tb svg { pointer-events: none; overflow: visible; }
-.tb.sel { background: #fff; box-shadow: inset 0 0 0 3px var(--accent); }
+.tb.sel { background: #fff; box-shadow: inset 0 0 0 3px var(--accent), 0 2px 0 #e3cdb4; }
 .tb.out { visibility: hidden; }
 /* one at a time: a locked block waits, faded, with a little padlock */
 .tb.locked { opacity: .45; position: relative; }
@@ -48,13 +48,16 @@ html, body { touch-action: manipulation; }                  /* no double-tap zoo
   box-shadow: 0 0 0 1.5px #7a4e32; }
 
 .controls { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-.btn { border: 0; min-height: 44px; padding: 0 16px; border-radius: 999px; font-size: 16.5px; font-weight: 500;
-  background: #fff; color: var(--ink); box-shadow: 0 3px 0 rgba(90,70,54,.16); display: inline-flex; align-items: center; gap: 6px; }
+.btn { border: 2.5px solid var(--outline); min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 16.5px; font-weight: 500;
+  background: var(--cream); color: var(--ink); box-shadow: 0 3px 0 #e3cdb4; display: inline-flex; align-items: center; gap: 6px; }
 .btn svg { width: 20px; height: 20px; }
 .btn.round { width: 48px; padding: 0; justify-content: center; }
 .btn.round svg { width: 24px; height: 24px; }
 .btn.primary { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
-.btn:active, .pill.pick:active, .tb:active { transform: translateY(2px); }
+.btn:active, .pill.pick:active, .tb:active { transform: translateY(2px); box-shadow: 0 1px 0 #e3cdb4; }
+.btn.primary:active { box-shadow: 0 1px 0 var(--accent-deep); }
+.tb.sel:active { box-shadow: inset 0 0 0 3px var(--accent), 0 1px 0 #e3cdb4; }
+.btn:disabled { opacity: .45; cursor: default; transform: none; }
 .hint { margin: 6px auto 0; color: var(--ink-soft); font-size: 14.5px; text-align: center; max-width: 420px; min-height: 1.3em; }
 .hint.kind { color: var(--accent-deep); }
 
@@ -98,11 +101,11 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3cdb4; borde
 /* level picker: two mode cards, then the levels */
 .pm-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 12px; }
 .pm-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 6px 12px; text-align: left;
-  border: 2.5px solid #ead8c3; border-radius: 14px; background: #fff; color: var(--ink); box-shadow: 0 2px 0 rgba(122,78,50,.12); min-height: 48px; }
+  border: 2.5px solid var(--outline); border-radius: 14px; background: var(--cream); color: var(--ink); box-shadow: 0 3px 0 #e3cdb4; min-height: 48px; }
 .pm-card .nm { display: flex; align-items: center; gap: 5px; font-size: 16px; font-weight: 600; }
 .pm-card .nm svg { width: 18px; height: 18px; }
 .pm-card .ds { font-size: 12.5px; color: var(--ink-soft); }
-.pm-card.on { background: var(--accent); border-color: var(--accent-deep); box-shadow: 0 3px 0 var(--accent-deep); color: #fff; }
+.pm-card.on { background: var(--accent); box-shadow: 0 3px 0 var(--accent-deep); color: #fff; }
 .pm-card.on .ds { color: #fff; opacity: .92; }
 .lv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; }
 .lv-grid.list { grid-template-columns: 1fr; }
@@ -121,12 +124,12 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3cdb4; borde
 
 @media (max-width: 520px) {
   .hf { padding-top: 8px; padding-bottom: 4px; }
-  .btn { padding: 0 11px; font-size: 15px; gap: 4px; }
+  .btn { padding: 0 9px; font-size: 15px; gap: 4px; }
   .btn.round { width: 44px; }
   .controls { gap: 6px; }
   .tb { height: 56px; }
   .tray { min-height: 70px; gap: 6px; }
-  .pill { font-size: 15px; padding: 2px 11px; }
+  .pill { font-size: 15px; padding: 0 9px; }
   .hint { font-size: 13.5px; }
 }
 @media (max-height: 700px) { .hf-tag { display: none; } }
