@@ -43,6 +43,9 @@
       s.setAttribute("viewBox", `${x} ${y} ${w} ${h}`);
       s.removeAttribute("width"); s.removeAttribute("height");
       s.setAttribute("aria-hidden", "true"); s.setAttribute("focusable", "false");
+      // getBBox leaves out the outlines' thickness, so the crop cuts their outer half: ear tops looked flat (Jaime,
+      // 2026-12-23, Leelee). Let the outlines show past the crop; the crop still sets the size and the spacing.
+      s.style.overflow = "visible";
       // outlines drawn as fixed screen pixels (Jingles' ruff: vector-effect non-scaling-stroke, 4px) are sized for the
       // closet's big view and look heavy this small: remember their width in drawing units and size them as we go
       s.querySelectorAll('[vector-effect="non-scaling-stroke"]').forEach((e) => { e.dataset.su = 4; });
