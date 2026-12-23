@@ -1338,6 +1338,11 @@ const B_birdhouse = () => `<path d="M0,0 V-18" ${S}/><path d="M-5,0 q1,-5 3,-1 M
   <rect x="-7" y="-31" width="14" height="14" rx="1.5" fill="${CREAM}" ${S15}/><circle cx="0" cy="-25" r="2.6" fill="${B_BRN}"/><path d="M-2.5,-20.5 h5" ${S15}/>
   <path d="M-9.5,-30 L0,-38.5 L9.5,-30Z" fill="${CORAL}" ${S15}/>
   <g transform="translate(4 -37)"><path d="M-3,-3 l-4,-2 l1,3.5Z" fill="${BLUE}" ${S15}/><ellipse cx="0" cy="-3.5" rx="4" ry="3.3" fill="${BLUE}" ${S15}/><path d="M3.6,-4.5 l3,.8 l-3,1Z" fill="${B_ORANGE}" stroke="${INK}" stroke-width=".8"/><circle cx="1.6" cy="-4.6" r=".8" fill="${INK}"/></g>`;
+const B_berries = () => { const b = (x, y, f, r = 3.8) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${S15}/>`, BL = "#8f9fd6";
+  return `<path d="M-10,-8 q-4,0 -3,4 M10,-8 q4,0 3,4" fill="none" ${S15}/>
+  ${b(-6, -12.5, BL)}${b(6, -12.5, CORAL)}${b(0, -13.5, CORAL)}${b(-3, -18, CORAL, 3.6)}${b(3.5, -18, BL, 3.6)}${b(0, -22, BL, 3.2)}
+  <path d="M2,-24.5 q4,-5 7,-1 q-3,3 -7,1Z" fill="${B_LEAF}" ${S15}/>
+  <path d="M-10,-10 H10 L7.5,0 H-7.5Z" fill="${WOODL}" ${S15}/><path d="M-9,-5 H9 M-4,-9 L-3,0 M4,-9 L3,0" stroke="${WOOD}" stroke-width="1.3"/><rect x="-11" y="-11.5" width="22" height="3.2" rx="1.6" fill="${WOOD}" ${S15}/>`; };
 const B_honey = () => `<path d="M-8,0 Q-12,-8 -7,-14 H7 Q12,-8 8,0Z" fill="${B_HONEY}" ${S15}/><path d="M-7,-14 q2,6 4.5,0 q2,8 4.5,0 q2,5 5,0Z" fill="${YEL}" ${S15}/><rect x="-8.5" y="-17.5" width="17" height="4" rx="2" fill="${CREAM}" ${S15}/>
   <path d="M3,-17 L8,-27" ${S15}/><ellipse cx="8.8" cy="-28.5" rx="2.8" ry="3.6" fill="${WOOD}" ${S15}/>`;
 
@@ -1364,7 +1369,7 @@ function B_bearden() {
   <path d="M-14,0 V-17 A9,9 0 0 1 4,-17 V0Z" fill="${WOOD}" ${S}/>
   <ellipse cx="-5" cy="-12" rx="3.6" ry="2.9" fill="${B_BRN}"/><circle cx="-9" cy="-17" r="1.5" fill="${B_BRN}"/><circle cx="-5" cy="-18.5" r="1.5" fill="${B_BRN}"/><circle cx="-1" cy="-17" r="1.5" fill="${B_BRN}"/>
   ${B_round(21, -14, 5.5)}<path d="M21,-19.5 v11 M15.5,-14 h11" stroke="${INK}" stroke-width="1"/>
-  ${B_acc(49, B_honey())}`;
+  ${B_acc(49, B_berries())}`;
 }
 function B_pumpkin() {
   return `
@@ -2061,7 +2066,7 @@ const SWAPS_B = {
     { name: "Mushroom house", extra: "clothesline", old: true, draw: () => B_oldCottage(1) },
     { name: "A-frame cabin", extra: "woodpile", old: true, draw: () => B_oldCottage(2) },
     { name: "Teapot cottage", extra: "teacup planter", draw: B_flip(B_teapot) },
-    { name: "Bear den", r3: "fixed", extra: "honey pot", draw: B_bearden },
+    { name: "Bear den", r3: "fixed", extra: "basket of berries", draw: B_bearden },
     { name: "Pumpkin house", r3: "fixed", extra: "scarecrow", draw: B_pumpkin },
     { name: "Treehouse", r3: "fixed", extra: "tyre swing", draw: B_flip(B_treehouse) },
     { name: "Cuckoo chalet", extra: "two pines", draw: B_flip(B_cuckoo) },
