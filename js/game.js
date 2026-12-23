@@ -890,7 +890,7 @@
     $("rule-3").innerHTML = ART.BOXICON.replace("<svg ", '<svg style="width:36px;height:36px" ');
     $("rule-4").innerHTML = ck("round", "chocChip");
   }
-  $("help-btn").addEventListener("click", () => { fillHelp(); $("help").showModal(); });
+  $("help-btn").addEventListener("click", () => { fillHelp(); $("help").showModal(); $("help").scrollTop = 0; });
   $("help").addEventListener("close", () => { if (!S.seenHelp) { S.seenHelp = true; save(); } });
   $("settings-btn").addEventListener("click", () => { $("opt-mistakes").checked = S.opts.mistakes; $("opt-sound").checked = S.opts.sound; $("settings").showModal(); });
   $("opt-sound").addEventListener("change", (e) => { S.opts.sound = e.target.checked; SND.set(S.opts.sound); save(); });
@@ -917,7 +917,7 @@
     });
   }
   VISITORS.regulars($("regulars"), FR);   // the favourites pinned on the closet's Photo wall, on a string
-  const startHelp = () => { if (!S.seenHelp) { fillHelp(); $("help").showModal(); } };
+  const startHelp = () => { if (!S.seenHelp) { fillHelp(); $("help").showModal(); $("help").scrollTop = 0; } };
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitBox(); startHelp(); }); else startHelp();
   // test hook for the automated checks (tools/): read-only peek at the game
   window.__cookieBox = { get puz() { return puz; }, get pos() { return pos; }, get fp() { return fp; }, get box() { return box; }, placeInto, takeOut, get statuses() { return statuses; }, get done() { return done; },
