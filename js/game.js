@@ -747,7 +747,7 @@
 
   // ---------- modals ----------
   let lastFocus = null;
-  function openModal(m) { lastFocus = document.activeElement; m.hidden = false; setRunning(false); const b = m.querySelector("[data-close], .btn"); if (b) b.focus(); }
+  function openModal(m) { lastFocus = document.activeElement; m.hidden = false; setRunning(false); const sh = m.querySelector(".sheet"); if (sh) sh.scrollTop = 0; const b = m.querySelector("[data-close], .btn"); if (b) b.focus({ preventScroll: true }); }
   function closeModal(m) {
     m.hidden = true;
     if (m.id === "help" && !S.seenHelp) { S.seenHelp = true; save(); }
