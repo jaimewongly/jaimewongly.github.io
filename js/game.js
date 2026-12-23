@@ -159,6 +159,25 @@
       try { const c = ctx(); stopWinSound(); winSound = window.WinSound.play(c, out, WIN_GAIN); } catch (e) { /* no audio */ }
     },
   };
+  // the tea trolley's sounds (win show): they play through their own little bus, so a skip or a new puzzle hushes them at once
+  let showBus = null;
+  function showSfx(level, fn) {
+    if (!soundOn) return;
+    try { const c = ctx(); labRoom(c, out); if (!showBus) { showBus = c.createGain(); showBus.connect(out); } fn(labVoice(c, showBus, c.currentTime, level)); } catch (e) { /* no audio */ }
+  }
+  function stopShowSfx() {
+    const b = showBus; showBus = null;
+    if (!b) return;
+    try { b.gain.setTargetAtTime(0.0001, b.context.currentTime, 0.02); setTimeout(() => { try { b.disconnect(); } catch (e) { /* gone */ } }, 250); } catch (e) { /* no audio */ }
+  }
+  const trolleySfx = {
+    // Long Pour: a soft trickle whose ring climbs as the cup fills
+    pour: (sec) => showSfx(LAB(5), (v) => pour(v, 0, sec, 0.085, 600, 1750)),
+    // Last Drop: one small plip
+    drip: () => showSfx(LAB(5), (v) => { v.tone({ f: 880, to: 1560, glide: 0.05, dur: 0.11, vol: 0.09, attack: 0.002, lp: 4000 }); touch(v, 0, 0.02, 4200); }),
+    // Phew: two soft cup notes going up
+    phew: () => showSfx(LAB(2), (v) => { clink(v, 0, 1320, 0.03, 0.2, 0.7); clink(v, 0.11, 1760, 0.028, 0.2, 0.9); }),
+  };
   // the win sound's handle, so a new puzzle, the picker or turning sound off can stop it
   const WIN_GAIN = 0.3;
   let winSound = null;
@@ -738,7 +757,6 @@
     sfx.win();
     $("grid").classList.add("won");
     render();
-    burst();
     const idx = MODELS.indexOf(M);
     const m = Math.floor(S.t / 60), s = S.t % 60;
     const rv = S.rv.length;
@@ -750,29 +768,35 @@
     $("toast").classList.remove("show");
     // the finished answers shine softly word by word in clue order (Across, then Down): a light warm tint
     // eases along each word's squares (js/wordshine.js, the same shine as Comfy Clues) while its clue ticks
-    // off in the list, and cookies float up. The card waits about 2 s, for the last word; a tap or key
+    // off in the list, and the tea trolley rolls in. The card waits for the steam curl (about 5 s); a tap or key
     // during the show brings it at once. Reduced motion: no show, the card at once.
     stopShow();
-    const showCard = () => { stopShow(); openSheet("winBack"); winOverBoard(); };
+    // the tea trolley (js/teatrolley.js) plays under it all; the card waits for the steam curl, and the trolley
+    // rolls off behind it. A skip (or a new puzzle) clears the trolley at once.
+    const showCard = (keepTrolley) => { stopShow(keepTrolley === true); openSheet("winBack"); winOverBoard(); };
     if (reduced) { winTimers.push(setTimeout(showCard, 100)); return; }
     const order = [...M.entries.filter((x) => x.d === "A"), ...M.entries.filter((x) => x.d === "D")];
     const cellsEl = {};
     $("grid").querySelectorAll(".cell[data-i]").forEach((el) => { cellsEl[el.dataset.i] = el; });
+    window.TeaTrolley.run();
+    { const B = window.TeaTrolley.BEATS;
+      winTimers.push(setTimeout(() => trolleySfx.pour(B.pourLen / 1000), B.pour), setTimeout(trolleySfx.drip, B.drip), setTimeout(trolleySfx.phew, B.phew)); }
     $("lists").classList.add("ticking");
     const words = order.map((e) => ({ cells: e.cells.map((i) => cellsEl[i]), clue: document.querySelector(`.list-col li[data-k="${e.key}"]`) }));
     const sh = window.WordShine.run(words, {
       start: 400, cap: 1500,
       onBeat: (g, group) => { group.forEach((w) => { if (w.clue) w.clue.classList.add("lit"); }); },
     });
-    winTimers.push(setTimeout(showCard, Math.max(2000, sh.end)));
+    winTimers.push(setTimeout(() => showCard(true), Math.max(2000, sh.end, window.TeaTrolley.CARD_AT)));
     armSkip(showCard);
   }
   // Tap-to-skip: a tap or key anywhere during the show calls onSkip, and the click that follows the tap
   // is swallowed so it can't land on the card. Stops listening when the card shows or a puzzle opens.
   // stopShow ends the shine (every clue keeps its tick) and stops the skip listener.
   let winTimers = [], winSkipOff = null;
-  function stopShow() {
+  function stopShow(keepTrolley) {
     winTimers.forEach(clearTimeout); winTimers = [];
+    if (!keepTrolley) { window.TeaTrolley.stop(); stopShowSfx(); }
     if (winSkipOff) winSkipOff();
     window.WordShine.stop();
     document.querySelectorAll(".list-col li.lit").forEach((el) => el.classList.remove("lit"));
@@ -792,16 +816,6 @@
     const off = () => { removeEventListener("pointerdown", go, true); removeEventListener("keydown", go, true); winSkipOff = null; };
     addEventListener("pointerdown", go, true); addEventListener("keydown", go, true);
     winSkipOff = off;
-  }
-  function burst() {
-    if (reduced) return;
-    const b = $("burst");
-    // flat shelf cookies (js/cookies-art.js, as in Comfy Clues) float up: thrown teacups would smash
-    const kinds = Object.keys(window.COOKIES);
-    // 28 opaque cookies rise from below and leave past the top, spread in even lanes across the screen
-    const N = 28;
-    b.innerHTML = Array.from({ length: N }, (_, k) => `<i style="left:${1 + ((k * 11) % N + Math.random()) * (90 / N)}%;animation-delay:${(k * 0.05).toFixed(2)}s;--r:${Math.round(Math.random() * 120 - 60)}deg"><svg viewBox="-60 -60 120 120" xmlns="http://www.w3.org/2000/svg">${window.COOKIES[kinds[k % kinds.length]]}</svg></i>`).join("");
-    setTimeout(() => { b.innerHTML = ""; }, 4200);
   }
   $("winAdmire").addEventListener("click", () => closeSheet("winBack"));
   $("winAll").addEventListener("click", () => { closeSheet("winBack"); showPicker(); });
@@ -866,7 +880,7 @@
     soundOn = !soundOn;
     localStorage.setItem(SOUND_KEY, soundOn ? "on" : "off");
     drawSoundBtn();
-    if (soundOn) { wakeAudio(); sfx.select(); } else stopWinSound();
+    if (soundOn) { wakeAudio(); sfx.select(); } else { stopWinSound(); stopShowSfx(); }
   });
   addEventListener("pagehide", persist);
   document.addEventListener("visibilitychange", () => { if (document.hidden) persist(); else if (M && !S.done) timerStart = Date.now(); });
