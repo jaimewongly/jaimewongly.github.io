@@ -21,6 +21,8 @@
   const TQ = (location.search.match(/[?&]treats=(\w+)/) || [])[1];
   const TREATS = !window.COOKIES || TQ === "0" ? "" : TQ === "bin" ? "bin" : TQ === "shoulders" ? "shoulders" : "nook";
   // where the crown's carved heart goes with the nook (mock-ups): "two" = a heart either side, "low" = one, small, under the treats, "jar" = the jar's knob
+  // the bookcase glow-up (mock-up): ?case=classic for the plain one
+  const GLOW = !/[?&]case=classic\b/.test(location.search);
   const HEART = (location.search.match(/[?&]heart=(\w+)/) || [])[1] || "two";
   const JAR_COOKIES = ["jamSwirl", "chocChip", "pbCross", "chocDip-scallop"];   // Jaime's four: they read as cookies at a glance
   const COOKIE_KEYS = JAR_COOKIES;
@@ -117,7 +119,8 @@
     let s = `<svg class="case" width="${W}" height="${L.H}" viewBox="0 0 ${W} ${L.H}" aria-hidden="true">`;
     s += `<defs><pattern id="${pid}" x="${x0}" width="${(x1 - x0) / 7}" height="600" patternUnits="userSpaceOnUse"><rect width="60" height="600" fill="${OAK.back}"/><rect x="${(x1 - x0) / 7 - 2}" width="2" height="600" fill="${OAK.seam}"/><path d="M14,40 C16,110 12,190 15,280 M30,320 C32,400 28,470 31,560" stroke="#e3be8d" stroke-width="1.6" fill="none"/></pattern></defs>`;
     // feet, then frame + crown as ONE outline (scallops are arcs along the top)
-    s += `<rect x="18" y="${fb - 4}" width="26" height="13" rx="6" fill="${OAK.dark}" stroke="${O}" stroke-width="3"/><rect x="${W - 44}" y="${fb - 4}" width="26" height="13" rx="6" fill="${OAK.dark}" stroke="${O}" stroke-width="3"/>`;
+    if (GLOW) for (const fx of [31, W - 31]) s += `<path d="M${fx - 15},${fb - 4} H${fx + 15} V${fb + 1} Q${fx + 15},${fb + 11} ${fx},${fb + 11} Q${fx - 15},${fb + 11} ${fx - 15},${fb + 1} Z" fill="${OAK.dark}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/><path d="M${fx - 8},${fb + 4} Q${fx - 6},${fb + 7} ${fx - 2},${fb + 7.6}" fill="none" stroke="${OAK.frame}" stroke-width="2" stroke-linecap="round"/>`;
+    else s += `<rect x="18" y="${fb - 4}" width="26" height="13" rx="6" fill="${OAK.dark}" stroke="${O}" stroke-width="3"/><rect x="${W - 44}" y="${fb - 4}" width="26" height="13" rx="6" fill="${OAK.dark}" stroke="${O}" stroke-width="3"/>`;
     const n = 12, sw = (Rx - Lx) / n;
     let d = `M${Lx},${fb - 8} V${cb}`;
     if (TREATS === "shoulders") {   // flat shoulders for the treats, the scallops kept as an arch around the heart
@@ -130,9 +133,22 @@
     } else for (let i = 0; i < n; i++) d += ` a${sw / 2},${(sw / 2) * 0.92} 0 0 1 ${sw},0`;
     d += ` V${fb - 8} Q${Rx},${fb} ${Rx - 8},${fb} H${Lx + 8} Q${Lx},${fb} ${Lx},${fb - 8} Z`;
     s += `<path d="${d}" fill="${OAK.frame}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`;
+    if (GLOW) {
+      // a carved bead inside every scallop, a moulding under the crown, and a raised panel down each side post
+      const nook = TREATS === "nook";
+      for (let i = 0; i < n; i++) {
+        if ((nook && i >= 4 && i < 8) || (TREATS === "shoulders" && (i < 3.5 || i > 8))) continue;
+        const cx = Lx + sw * (i + 0.5), rr = sw / 2 - 5;
+        s += `<path d="M${cx - rr},${cb + 1} a${rr},${rr * 0.92} 0 0 1 ${rr * 2},0" fill="none" stroke="#f6dcb0" stroke-width="2.8" stroke-linecap="round"/>`;
+      }
+      // crown moulding: a darker band with a pale bead along its top, and a little round rosette at each end
+      s += `<rect x="${Lx + 1.5}" y="${inTop - 7}" width="${Rx - Lx - 3}" height="7" fill="${OAK.dark}"/><path d="M${Lx + 1.5},${inTop - 7} H${Rx - 1.5}" stroke="${O}" stroke-width="2.2"/><path d="M${Lx + 6},${inTop - 4.4} H${Rx - 6}" stroke="${OAK.frame}" stroke-width="1.8" stroke-linecap="round"/>`;
+      // raised panels down each side post, with a highlight on the inner edge
+      for (const px of [Lx + 2.5, x1 + 2]) s += `<rect x="${px}" y="${inTop + 8}" width="${x0 - Lx - 5}" height="${panelBot - inTop - 16}" rx="3" fill="${OAK.top}" stroke="${O}" stroke-width="1.8"/><path d="M${px + 3},${inTop + 14} V${panelBot - 14}" stroke="#f6dcb0" stroke-width="2" stroke-linecap="round"/>`;
+    }
     const carved = (x, y, k) => `<path d="${heartP(x, y, k)}" fill="#c98d55" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>`;
     if (TREATS !== "nook") s += carved(W / 2, cb + 4, 1.2);
-    else if (HEART === "two") s += carved(W / 2 - 3 * sw, cb + 10.5, 1.05) + carved(W / 2 + 3 * sw, cb + 10.5, 1.05);
+    else if (HEART === "two") for (const k of [-5, -3, 3, 5]) s += carved(W / 2 + k * sw, cb + 10.5, 1.05);
     else if (HEART === "low") s += carved(W / 2, cb + 11, 0.95);
     s += `<path d="M11,${inTop + 20} C12,${inTop + 140} 10,${inTop + 260} 12,${fb - 20} M${W - 11},${inTop + 40} C${W - 10},${inTop + 170} ${W - 12},${inTop + 280} ${W - 10},${fb - 30}" stroke="${OAK.dark}" stroke-width="1.6" fill="none"/>`;
     s += `<rect x="${x0}" y="${inTop}" width="${x1 - x0}" height="${panelBot - inTop}" fill="url(#${pid})"/>`;
@@ -140,6 +156,13 @@
       const { faceY } = L.shelfY(r), fy = faceY + faceH;
       s += `<rect x="${x0}" y="${faceY}" width="${x1 - x0}" height="${faceH}" fill="${OAK.top}"/><rect x="${x0}" y="${fy}" width="${x1 - x0}" height="${frontH}" fill="${OAK.frame}"/>`;
       s += `<g transform="translate(${x0},${fy})" fill="none" stroke="${OAK.grainC}" stroke-width="1.6" stroke-linecap="round"><path d="M20,${7 + (r % 2) * 2} C70,6 110,12 160,8 M200,${28 - (r % 2) * 3} C240,27 290,33 330,29"/><path d="M${262 - r * 40},8 C${275 - r * 40},3 ${290 - r * 40},3 ${300 - r * 40},9 C${290 - r * 40},15 ${275 - r * 40},15 ${262 - r * 40},8 Z"/></g>`;
+      if (GLOW) {
+        const top = inTop + r * L.rowH;
+        // the inside of each cubby is in shadow under the shelf above and along the left wall
+        s += `<rect x="${x0}" y="${top}" width="${x1 - x0}" height="10" fill="#d9a873"/><rect x="${x0}" y="${top}" width="7" height="${faceY - top}" fill="#e2b783"/>`;
+        // a pale rounded edge along the front of each shelf
+        s += `<path d="M${x0 + 2},${fy + 3.6} H${x1 - 2}" stroke="#f6dcb0" stroke-width="3" stroke-linecap="round"/>`;
+      }
       s += `<path d="M${x0},${faceY} H${x1} M${x0},${fy} H${x1}" stroke="${O}" stroke-width="3"/>`;
       if (r < rows - 1) s += `<path d="M${x0},${fy + frontH} H${x1}" stroke="${O}" stroke-width="3"/>`;
     }
@@ -180,7 +203,7 @@
       <ellipse cx="24" cy="21" rx="14.6" ry="3" fill="#ffffff"/>
       <path d="M9.6,21.6 Q24,25.4 38.4,21.6" fill="none" stroke="#e4ddd0" stroke-width="1.2"/>
       <path d="M10.2,15.6 L10.6,19.4" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
-      <path d="${glass}" fill="none" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="${glass.replace(" Z", "")}" fill="none" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>
       <path d="M6.5,11 A17.5,4 0 0 0 41.5,11" fill="none" stroke="${O}" stroke-width="2.4"/>
     </svg>`;
   }
@@ -191,7 +214,7 @@
     const ck = (k, x, y, sz, rot) => `<g transform="translate(${x} ${y}) rotate(${rot})">${uniq(COOKIES[k]).replace("<svg ", `<svg x="${-sz / 2}" y="${-sz / 2}" width="${sz}" height="${sz}" `)}</g>`;
     const body = "M15,23 H45 Q55.5,24.5 55.5,36 V60 Q55.5,70 45.5,70 H14.5 Q4.5,70 4.5,60 V36 Q4.5,24.5 15,23 Z";
     const knob = HEART === "jar" ? `<path d="${heartP(30, 6.6, 0.82)}" fill="#ff8fb0" stroke="${O}" stroke-width="2"/>`
-      : `<ellipse cx="30" cy="6.2" rx="5.4" ry="3.6" fill="${OAK.dark}" stroke="${O}" stroke-width="2.2"/>`;
+      : `<circle cx="30" cy="5.6" r="4.4" fill="${OAK.dark}" stroke="${O}" stroke-width="2.2"/><circle cx="28.6" cy="4.3" r="1.2" fill="${OAK.top}"/>`;
     return `<svg width="${w}" height="${h.toFixed(1)}" viewBox="0 0 60 72"><defs><clipPath id="${id}"><path d="${body}"/></clipPath></defs>
       <path d="${body}" fill="#e7f3fb"/>
       <g clip-path="url(#${id})">${ck("chocChip", 18, 57.5, 27, -10)}${ck("pbCross", 42, 58, 27, 8)}${ck("chocDip-scallop", 19.5, 37.5, 25, -14)}${ck("jamSwirl", 41, 38, 25, 12)}
