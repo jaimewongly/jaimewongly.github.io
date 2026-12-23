@@ -13,7 +13,7 @@
     ["party-luigi", 147 / 220], ["party-capy", 132 / 220], ["party-skunky", 175 / 220],
     ["party-baba", 139 / 220], ["party-jingles", 140 / 220], ["party-tumble", 147 / 220],
     ["party-rosie", 175 / 220], ["party-lion", 150 / 220], ["party-cheese", 131 / 220], ["party-leelee", 134 / 220],
-    ["party-gator", 147 / 220],   // Pickle the alligator (Jaime, 2026-12-23)
+    ["party-gator", 167 / 220],   // Pickle the alligator (Jaime, 2026-12-23)
     ["party-camel", 123 / 220],   // Camel, Parcel Post's delivery camel (Jaime, 2026-12-23)
   ];
   for (let i = ROSTER.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ROSTER[i], ROSTER[j]] = [ROSTER[j], ROSTER[i]]; }

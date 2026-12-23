@@ -14,7 +14,7 @@
 
   // today's hill picture and party peeker for each friend, used when a drawing fails
   const BANK = { skunky: "cookie-box", tumble: "sock-drawer", capy: "little-lagoons", leelee: "kakuro", jingles: "big-top-meadow", baba: "slitherlink", rosie: "teacup-cryptics" };
-  const PARTY = { luigi: 147 / 220, capy: 132 / 220, skunky: 175 / 220, baba: 139 / 220, jingles: 140 / 220, tumble: 147 / 220, rosie: 175 / 220, lion: 150 / 220, cheese: 131 / 220, leelee: 134 / 220, gator: 147 / 220, camel: 123 / 220 };
+  const PARTY = { luigi: 147 / 220, capy: 132 / 220, skunky: 175 / 220, baba: 139 / 220, jingles: 140 / 220, tumble: 147 / 220, rosie: 175 / 220, lion: 150 / 220, cheese: 131 / 220, leelee: 134 / 220, gator: 167 / 220, camel: 123 / 220 };
   const HILL_SCALE = 0.115;   // closet drawing units -> % of the hill row (matched by eye to the bank pictures)
 
   function load(src) {
@@ -39,7 +39,10 @@
       s.setAttribute("width", "240"); s.setAttribute("height", "290");
       const b = s.getBBox();
       if (!b || !(b.width > 20) || !(b.height > 20)) return null;
-      const pad = 3, x = b.x - pad, y = b.y - pad, w = b.width + 2 * pad, h = b.height + 2 * pad;
+      // centred on the body, not the box (Jaime, 2026-12-23, Pickle: "animals are centred"): every friend's body is at
+      // x 100 in the closet's drawing, so the crop runs the same distance either side of it and a tail can't push them over
+      const half = Math.max(100 - b.x, b.x + b.width - 100);
+      const pad = 3, x = 100 - half - pad, y = b.y - pad, w = 2 * half + 2 * pad, h = b.height + 2 * pad;
       s.setAttribute("viewBox", `${x} ${y} ${w} ${h}`);
       s.removeAttribute("width"); s.removeAttribute("height");
       s.setAttribute("aria-hidden", "true"); s.setAttribute("focusable", "false");
