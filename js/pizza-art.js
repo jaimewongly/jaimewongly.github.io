@@ -15,7 +15,7 @@ const PIZZA_ART = {};
   const OL = '#7a4e32';
   const C = PIZZA_ART.C = {
     ol: OL, cream: '#fffaf3', paper: '#fff4e3', ledge: '#dfd2b6', sand: '#f3e2c6',
-    wall: '#fdeccb', wallBand: '#fff6e4', tileLine: '#f0dcb8',
+    wall: '#fdeccb', wallBand: '#fff6e4', tileLine: '#ecd4a6',
     floor: '#f9e4cb', floorLine: '#efd3b3',
     wood: '#e8b77e', woodDark: '#c99560', woodLight: '#f9dfb0',
     tomato: '#e5534b', tomatoDark: '#c9433c', coral: '#ee8079', coralLight: '#f8b3a6',
@@ -58,8 +58,9 @@ const PIZZA_ART = {};
     olive: (w) => circ(0, 0, 13.5, '#5f5670', w) + circ(0, 0, 5, '#ffe9a8', w * 0.85),
     pepper: (w) => P('M0,-14.5 C8,-17 16,-9 13.5,-1 C17,7 9,16 0,13.5 C-9,16 -17,7 -13.5,-1 C-16,-9 -8,-17 0,-14.5Z', '#86cf6c', w)
       + P('M0,-6.5 C3.6,-7.8 7.2,-4 6,-0.4 C7.6,3.2 4,7.2 0,6 C-4,7.2 -7.6,3.2 -6,-0.4 C-7.2,-4 -3.6,-7.8 0,-6.5Z', '#ffe9a8', w * 0.85),
-    pineapple: (w) => P('M-14,10 C-14,-4 -4,-14 10,-14 C13.5,-14 15,-11 13,-8.5 L-8.5,13 C-11,15 -14,13.5 -14,10Z', '#ffd45e', w)
-      + `<path d="M-7,4 L-2.5,-0.5 M0.5,-3.5 L5,-8 M-9.5,-3 C-7,-6 -5,-8 -2,-9.5" fill="none" stroke="#e9a52f" stroke-width="2.6" stroke-linecap="round"/>`,
+    pineapple: (w) => P('M0,-5 C-3,-9 -8,-11 -11,-15 C-5,-15 -2,-13 0,-17 C2,-13 5,-15 11,-15 C8,-11 3,-9 0,-5Z', '#86cf6c', w * 0.85)
+      + `<ellipse cx="0" cy="5" rx="10.5" ry="11.5" fill="#ffd45e" ${st(w)}/>`
+      + `<path d="M-6,0 L3,12 M0,-3 L8,8 M6,0 L-3,12 M0,-3 L-8,8" fill="none" stroke="#e9a52f" stroke-width="2.2" stroke-linecap="round"/>`,
     basil: (w) => P('M-14,11 C-16,-5 -3,-16 14,-13 C16,3 5,15 -14,11Z', '#6fbf73', w)
       + `<path d="M-10.5,8 L8.5,-9 M-3,1.5 L-3.5,-5.5 M2.5,-3.5 L8,-2.5" fill="none" stroke="#4f9a57" stroke-width="2.4" stroke-linecap="round"/>`,
   };
@@ -99,10 +100,10 @@ const PIZZA_ART = {};
   PIZZA_ART.pizza = (size, baked) => svg(160, 160, '-80 -80 160 160', PIZZA_ART.pizzaBody(size, baked));
   // a pizza with toppings already on (for icons, the title and the share picture)
   PIZZA_ART.dressed = function (size, tops, sw = 7.5) {
-    const SP = { 4: [[-0.42, -0.3], [0.3, -0.45], [0.46, 0.18], [-0.18, 0.44], [0.02, -0.02]], 2: [[-0.5, -0.28], [0, -0.56], [0.5, -0.28], [-0.02, -0.14]], 1: [[0.34, -0.3], [0.62, -0.18], [0.2, -0.62]] }[size];
+    const SP = { 4: [[0, -0.52], [0.5, -0.16], [0.31, 0.43], [-0.31, 0.43], [-0.5, -0.16], [0, 0]], 2: [[-0.48, -0.2], [0, -0.5], [0.48, -0.2]], 1: [[0.25, -0.6], [0.6, -0.25]] }[size];
     const [cx, cy] = shapeCentre(size, 72);
     return PIZZA_ART.pizzaBody(size, true, sw) + SP.map(([x, y], i) =>
-      `<g transform="translate(${f(cx + x * 72)} ${f(cy + y * 72)}) rotate(${i * 97}) scale(1.25)">${TOP[tops[i % tops.length]](3)}</g>`).join('');
+      `<g transform="translate(${f(cx + x * 72)} ${f(cy + y * 72)}) rotate(${(i % 3 - 1) * 17}) scale(1.05)">${TOP[tops[i % tops.length]](3.4)}</g>`).join('');
   };
 
   // The wooden peel a pizza is carried on, 96 x 96 (centre 0,0).

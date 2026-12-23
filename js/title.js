@@ -25,8 +25,8 @@ function addChef(scene, x, y, scale, mood, hold) {
     const hy = -40 * scale, r = 40 * scale;
     c.add(scene.add.image(0, hy, 'peel').setDisplaySize(r * 2.6, r * 2.6));
     c.add(scene.add.image(0, hy, 'pizza-' + hold[0] + '-baked').setDisplaySize(r * 2 * 160 / 144, r * 2 * 160 / 144));
-    const spots = [[-0.42, -0.3], [0.3, -0.45], [0.46, 0.18], [-0.18, 0.44], [0.02, -0.02]];
-    spots.forEach(([dx, dy], i) => c.add(scene.add.image(dx * r, hy + dy * r, 'top-' + hold[1][i % hold[1].length]).setDisplaySize(r * 0.6, r * 0.6).setRotation(i * 1.7)));
+    const spots = [[0, -0.52], [0.5, -0.16], [0.31, 0.43], [-0.31, 0.43], [-0.5, -0.16], [0, 0]];
+    spots.forEach(([dx, dy], i) => c.add(scene.add.image(dx * r, hy + dy * r, 'top-' + hold[1][i % hold[1].length]).setDisplaySize(r * 0.58, r * 0.58).setRotation((i % 3 - 1) * 0.3)));
     c.add(scene.add.image(0, hy, 'chef-paws').setDisplaySize(120 * scale * 1.22, 40 * scale * 1.22));
   }
   return c;

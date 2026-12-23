@@ -46,7 +46,7 @@
       if (s.makers[1]) s.makers[1].making = { size: 4, t: 2.4, total: 4 };
       s.hands.push(mk(1, ['pineapple'], bt + 0.5));
       s.chef.x = 640; s.chef.y = 452;
-      s.queue.push(s.job('serve', { c: s.customers[2] }, SPOTS[2].x + 36, SPOTS[2].y - 54), s.job('oven', { o: s.ovens[0] }, s.ovens[0].x, s.ovens[0].y - s.ovens[0].h / 2 - 4));
+      s.queue.push(s.job('serve', { c: s.customers[2] }, 180, SPOTS[2].y - 16), s.job('oven', { o: s.ovens[0] }, s.ovens[0].x, s.ovens[0].y - s.ovens[0].h / 2 - 4));
       if (q.get('walk')) { s.chef.walking = true; }
       setTimeout(() => {
         if (shot === 'end') { s.earned = 131; s.endDay(); }

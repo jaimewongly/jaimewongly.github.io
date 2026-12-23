@@ -23,7 +23,6 @@ const CHEF_SCALE = 0.7, CUST_SCALE = 0.66;   // stage pixels per drawing unit: t
 const CHEF_TALL = 186;             // the chef's feet to the top of his hat, on the stage
 const CUST_FEET = 104;             // a customer's feet, below their waiting spot
 const CUST_MOODS = ['wait', 'meh', 'grumpy', 'happy', 'wow'];
-const TOP_PX = 50;                 // a topping piece on a pizza (in the pizza picture's own 160 units)
 
 const UPRIGHT = window.matchMedia('(orientation: portrait) and (max-width: 900px)');
 
@@ -41,12 +40,16 @@ function bakeLook(p, bakeTime) {
   };
 }
 
-// Topping spots for each size, relative to the shape's circle centre (in radius units).
+// Where the topping pieces sit on each size, relative to the shape's circle centre (in radius
+// units), and how big a piece is (in the pizza picture's own 160 units). Few, tidy pieces read
+// better at phone size than a scatter: every ordered topping shows at least once.
 const TOP_SPOTS = {
-  4: [[-0.42, -0.3], [0.3, -0.45], [0.46, 0.18], [-0.18, 0.44], [0.02, -0.02], [-0.55, 0.16]],
-  2: [[-0.52, -0.3], [0, -0.58], [0.52, -0.3], [-0.2, -0.12], [0.24, -0.14]],
-  1: [[0.34, -0.3], [0.66, -0.2], [0.2, -0.66], [0.55, -0.55]],
+  4: { px: 42, at: [[0, -0.52], [0.5, -0.16], [0.31, 0.43], [-0.31, 0.43], [-0.5, -0.16], [0, 0]] },
+  2: { px: 42, at: [[-0.48, -0.2], [0, -0.5], [0.48, -0.2]] },
+  1: { px: 34, at: [[0.25, -0.6], [0.6, -0.25]] },
+  '1x3': { px: 29, at: [[0.24, -0.62], [0.62, -0.24], [0.3, -0.28]] },
 };
+function topLayout(size, n) { return size === 1 && n >= 3 ? TOP_SPOTS['1x3'] : TOP_SPOTS[size]; }
 
 // Where a pizza shape's circle centre sits, relative to the middle of its picture (in radius units).
 const SHAPE_CENTRE = { 4: [0, 0], 2: [0, 0.32], 1: [-0.42, 0.42] };
@@ -229,7 +232,7 @@ class RushScene extends Phaser.Scene {
     }
     if (CALM) return;
     let turn = 0;
-    this.time.addEvent({ delay: 700, loop: true, callback: () => { turn++; bulbs.forEach((b, i) => b.setAlpha((i + turn) % 3 === 0 ? 0.45 : 1)); } });
+    this.time.addEvent({ delay: 700, loop: true, callback: () => { turn++; bulbs.forEach((b, i) => { const on = (i + turn) % 3 === 0; b.setDisplaySize(on ? 18.5 : 15, on ? 24.5 : 20); }); } });
   }
 
   // The Cozy Radio (decor from the shop; its save id is still 'chairs'): it sits on the pantry shelf
@@ -267,8 +270,8 @@ class RushScene extends Phaser.Scene {
     tag('topSpeed', TABLES[0].x + 113, TABLES[0].y + 66);
     tag('shoes', 586, 470);
     tag('tray', 814, 470);
-    tag('chairs', 1060, 124);
-    tag('lights', 252, 108);
+    tag('chairs', 1188, 140);
+    tag('lights', 264, 160);
     this.hint.setText('Tap a price tag to upgrade your kitchen!\nNew toppings and decor are in the Shop.').setPosition(700, 534).setAlign('center');
   }
 
@@ -293,8 +296,9 @@ class RushScene extends Phaser.Scene {
       const tops = [];
       if (p.tops.length) {
         const [ox, oy] = SHAPE_CENTRE[p.size];
-        TOP_SPOTS[p.size].forEach(([dx, dy], i) => {
-          const t = this.add.image((ox + dx) * 72, (oy + dy) * 72, 'top-' + p.tops[i % p.tops.length]).setDisplaySize(TOP_PX, TOP_PX).setRotation(i * 1.7);
+        const lay = topLayout(p.size, p.tops.length);
+        lay.at.forEach(([dx, dy], i) => {
+          const t = this.add.image((ox + dx) * 72, (oy + dy) * 72, 'top-' + p.tops[i % p.tops.length]).setDisplaySize(lay.px, lay.px).setRotation((i % 3 - 1) * 0.3);
           tops.push(t);
         });
         c.add(tops);
@@ -464,7 +468,7 @@ class RushScene extends Phaser.Scene {
     for (const c of this.customers) {
       if (c.state !== 'waiting' && c.state !== 'thinking') continue;
       const S = SPOTS[c.spot];
-      if (x > 26 && x < 352 && y > S.y - 52 && y < S.y + 72) return this.job('serve', { c }, S.x + 36, S.y - 54);
+      if (x > 26 && x < 352 && y > S.y - 52 && y < S.y + 72) return this.job('serve', { c }, 180, S.y - 16);
     }
     // ovens: a pizza inside, or the oven itself
     for (const o of this.ovens) {
