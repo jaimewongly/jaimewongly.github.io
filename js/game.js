@@ -723,7 +723,7 @@
   // How to play, with little pictures: a row with one of each height, and an arrow pair
   $("rule-1").innerHTML = [2, 4, 1, 3].map(h => `<span class="mini">${ART.balloon(h, 4)}</span>`).join("");
   $("rule-2").innerHTML = `<span class="mini">${ART.balloon(3, 4)}</span><span class="ar">${ART.arrow("left", "")}</span><span class="mini">${ART.balloon(1, 4)}</span>`;
-  $("help-btn").addEventListener("click", () => $("help").showModal());
+  $("help-btn").addEventListener("click", () => { $("help").showModal(); $("help").scrollTop = 0; });
   $("settings-btn").addEventListener("click", () => { $("opt-mistakes").checked = S.opts.mistakes; $("opt-sound").checked = S.opts.sound; $("settings").showModal(); });
   $("opt-sound").addEventListener("change", e => setSound(e.target.checked));
   $("opt-mistakes").addEventListener("change", e => { S.opts.mistakes = e.target.checked; save(); sigCache.clear(); if (puz) renderAll(); });
@@ -745,7 +745,7 @@
   const cur = S.cur && SIZES.includes(S.cur.n) && DIFFS.includes(S.cur.diff) ? S.cur : { n: 4, diff: "easy" };
   renderChrome();
   loadGame(cur.n, cur.diff);
-  if (!S.seenHelp) { S.seenHelp = true; save(); $("help").showModal(); }
+  if (!S.seenHelp) { S.seenHelp = true; save(); $("help").showModal(); $("help").scrollTop = 0; }
 })();
 // the house soft tap for buttons that make no sound of their own (house-kit.js)
 if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.tick());
