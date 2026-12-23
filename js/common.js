@@ -279,7 +279,9 @@ function clueOf(line) {
 // Progress is kept in the browser's local storage.
 const Store = {
   solved() {
-    try { return JSON.parse(localStorage.getItem('pixelpals.solved') || '{}'); } catch (e) { return {}; }
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem('pixelpals.solved') || '{}'); } catch (e) { /* damaged: start fresh */ }
+    return s && typeof s === 'object' && !Array.isArray(s) ? s : {};
   },
   isSolved(id) { return !!this.solved()[id]; },
   markSolved(id, mistakes) {

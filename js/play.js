@@ -678,15 +678,24 @@ class PlayScene extends Phaser.Scene {
     const p = this.p;
     const { cols, rows } = puzzleSize(p);
     const headerH = HUD.topBottom();
-    const S = Math.min(w * 0.72, (h - headerH) * 0.46, 360);
+    // the name, caption, oops line and buttons take about TEXT_H; the stacked layout has always centred on 150
+    const TEXT_H = 210, textBlock = 150;
+    // a short, wide screen (a phone on its side) can't fit the card above the words and buttons:
+    // then the card goes on the left and the words and buttons on the right, so Next is always on screen
+    const side = h - headerH < 2.2 * TEXT_H && w >= 1.4 * h;
+    const S = side ? Math.max(60, Math.min(w * 0.4, (h - headerH - 24) / 1.16, 360))
+      : Math.min(w * 0.72, (h - headerH) * 0.46, 360);
     const px = S / Math.max(cols, rows);
     const picW = cols * px, picH = rows * px;
     const cardPad = Math.max(16, S * 0.08);
     const cardW = picW + cardPad * 2;
     const cardH = picH + cardPad * 2;
-    const cx = w / 2;
-    const textBlock = 150;
-    const top = headerH + Math.max(8, (h - headerH - cardH - textBlock) / 2);
+    const cx = side ? w * 0.3 : w / 2;
+    // beside the card: the words and buttons share the room to its right, so nothing overlaps it
+    const right = cx + cardW / 2 + 12;
+    const tx = side ? (right + w) / 2 : cx, tw = side ? Math.min(w - right - 12, 420) : Math.min(w - 40, 420);
+    const top = side ? headerH + Math.max(8, (h - headerH - cardH) / 2)
+      : headerH + Math.max(8, (h - headerH - cardH - textBlock) / 2);
     const cy = top + cardH / 2;
 
     HUD.setTitle(p.name);
@@ -718,30 +727,30 @@ class PlayScene extends Phaser.Scene {
       this.time.delayedCall(900, () => this.tweens.add({ targets: bobTarget, scale: bobTarget.scale * 1.03, duration: 1300, yoyo: true, repeat: -1, ease: 'Sine.InOut' }));
     }
 
-    let y = cy + cardH / 2 + 26;
+    let y = side ? headerH + Math.max(8, (h - headerH - TEXT_H) / 2) + 10 : cy + cardH / 2 + 26;
     const delay = pic ? 650 : 0;
     const items = [];
-    items.push(addText(this, cx, y, p.name, Math.min(30, w * 0.075), THEME.accent, {
+    items.push(addText(this, tx, y, p.name, Math.min(30, w * 0.075), THEME.accent, {
       fontStyle: '600', knock: true,
     }).setOrigin(0.5, 0));
     y += Math.min(30, w * 0.075) * 1.35;
-    items.push(addText(this, cx, y, p.caption, 15, THEME.inkSoft, {
-      align: 'center', knock: true, wordWrap: { width: Math.min(w - 40, 420) },
+    items.push(addText(this, tx, y, p.caption, 15, THEME.inkSoft, {
+      align: 'center', knock: true, wordWrap: { width: tw },
     }).setOrigin(0.5, 0));
     y += 44;
     const record = Store.solved()[p.id];
     const m = pic ? this.mistakes : (record ? record.mistakes : 0);
-    items.push(addText(this, cx, y, m === 0 ? 'Perfect: no oops at all' : `Solved with ${m} oops`, 14,
+    items.push(addText(this, tx, y, m === 0 ? 'Perfect: no oops at all' : `Solved with ${m} oops`, 14,
       m === 0 ? '#9a6c00' : THEME.inkSoft, { knock: true, fontStyle: '600' }).setOrigin(0.5, 0));
     y += 40;
 
     const next = this.nextIndex();
-    const bw = Math.min(150, (w - 48) / 2), bh = 46;
-    const nextBtn = addButton(this, cx + bw / 2 + 6, y + bh / 2, bw, bh, next === null ? 'All done!' : 'Next  ›', {
+    const bw = Math.min(150, side ? (tw - 12) / 2 : (w - 48) / 2), bh = 46;
+    const nextBtn = addButton(this, tx + bw / 2 + 6, y + bh / 2, bw, bh, next === null ? 'All done!' : 'Next  ›', {
       fill: THEME.accent, edge: THEME.cardEdge, shadow: THEME.accentDark, color: '#ffffff', size: 17,
       onClick: () => this.scene.start(next === null ? 'Select' : 'Play', next === null ? {} : { index: next }),
     });
-    const againBtn = addButton(this, cx - bw / 2 - 6, y + bh / 2, bw, bh, 'Play again', {
+    const againBtn = addButton(this, tx - bw / 2 - 6, y + bh / 2, bw, bh, 'Play again', {
       size: 16, onClick: () => this.restartPuzzle(),
     });
     items.push(nextBtn, againBtn);
