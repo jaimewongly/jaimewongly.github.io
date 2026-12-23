@@ -44,7 +44,9 @@ p{margin:16px 0 0;color:#9a7458;font-weight:700;font-size:28px;line-height:1.25}
 def render(g, out_dir):
     tile_path = os.path.join(ARCADE, g["img"])
     t = Image.open(tile_path).convert("RGB")
-    bg = "#%02x%02x%02x" % t.getpixel((4, 4))
+    # the wall colour: the top-left corner, unless something covers it (Lofty's balloon), then the top-right
+    c = t.getpixel((4, 4)) if t.getpixel((4, 4)) == t.getpixel((t.width - 5, 4)) or sum(abs(a - b) for a, b in zip(t.getpixel((4, 4)), t.getpixel((t.width - 5, 4)))) < 12 else t.getpixel((t.width - 5, 4))
+    bg = "#%02x%02x%02x" % c
     n = len(g["name"])
     fs = 70 if n <= 12 else 62 if n <= 16 else 56
     page = TEMPLATE % dict(bg=bg, tile=b64(tile_path), name=html.escape(g["name"]),
