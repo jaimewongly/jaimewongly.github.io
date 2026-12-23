@@ -367,6 +367,7 @@
   // EYES: where each friend's eyes are, in the hat's coordinates [centre x, y, half the gap between the eyes]
   const EYES = { rosie: [100, 139, 24],   // Jaime, batch 13: higher on her face
     capy: [100, 106, 24], pip: [100, 107, 24],   // Jaime, 2026-12-23: Capy's and Pip's sat too low
+    camel: [100, 100, 24],   // Camel: up by about his blush's height (Jaime, 2026-12-23)
     gator: [100, 87, 36] };   // Pickle's eyes are up on his two bumps, set wide (Jaime, 2026-12-23: lowered by most of an eye's height)
   for (const f of FRIENDS) f.pieces.splice(Math.min(1, f.pieces.length), 0, { id: "face", label: "Glasses", marker: "FACE", crop: `${f.dx + 36} 50 128 100`,
     options: [{ id: "none", label: "No glasses", f: "none" }, { id: "round", label: "Round glasses", face: "round" },
