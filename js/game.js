@@ -59,7 +59,10 @@
     const vb = { x: -side, y: -top, w: 2 * side, h: top + cloudLow };
     svg.setAttribute("viewBox", `${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}`);
     svg.innerHTML = "";
-    const arc = (rad) => `M${-rad} 0A${rad} ${rad} 0 0 1 ${rad} 0`;
+    // (Jaime, 2026-12-23) the bands run a little way straight down past the arch's ends, into shorter clouds, so the
+    // rainbow is still grounded but no cloud covers a horse
+    const LEG = G * 0.6;
+    const arc = (rad) => `M${-rad} ${LEG}V0A${rad} ${rad} 0 0 1 ${rad} 0V${LEG}`;
     const P = (rad, a) => `${(rad * Math.cos(a)).toFixed(1)} ${(rad * Math.sin(a)).toFixed(1)}`;
 
     // the tent floor under the carousel (sand, so nothing below the arch is plain white)
@@ -122,7 +125,7 @@
       const th = step / 2, cs = Math.cos(th), sn = Math.sin(th), base = G * 0.3 + 0.38 * cw;
       const hx = (rad) => rad * cs, hy = (rad) => -rad * sn;          // a bottom horse's pole point
       const pts = [];                                                  // [x, y, peak y of the bump that ends here]
-      const valley = (rad) => Math.min(base - G * 0.3, hy(rad) + G * 0.74);
+      const valley = () => G * 0.42;                                  // under every bottom horse, so none is covered
       pts.push([hx(inner) - G * 0.3, base]);
       for (let u = R - 1; u >= 0; u--) {                               // inside band out to the outside band
         const rad = radOf(u), edge = rad - G / 2;
