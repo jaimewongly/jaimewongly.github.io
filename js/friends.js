@@ -6,7 +6,7 @@ window.FRIENDS_BEFORE = ["sock-drawer", "parcel-post", "yarn-paws", "cookie-rush
   "teacup-cryptics", "spider-solitaire", "chess-pals", "carrot-patch", "big-top-meadow", "slitherlink", "little-lagoons", "kakuro"];
 window.FRIENDS = [
   { id: "sock-drawer",      was: 0,   name: "Tumble",  w: 68, h: 84,  hx: 0.433, hb: 0.6244 },
-  { id: "parcel-post",      was: 1,   name: "Mabel",   w: 65, h: 89,  hx: 0.46,  hb: 0.6364 },
+  { id: "parcel-post",      was: 1,   name: "Camel",   w: 57, h: 80,  hx: 0.5,   hb: 0.6228 },   // (2026-12-23) Camel took over Parcel Post from Mabel
   { id: "yarn-paws",        was: 2,   name: "Mochi",   w: 71, h: 86,  hx: 0.433, hb: 0.6327 },
   { id: "cozy-kitchen",     was: 4,   name: "Pepper",  w: 68, h: 100, hx: 0.42,  hb: 0.6191 },
   { id: "snowfall-stars",   was: 5,   name: "Snowball", w: 67, h: 81, hx: 0.5,   hb: 0.5641 },
