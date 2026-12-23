@@ -7,12 +7,23 @@
   const MAX_SHUFFLES = 3;
 
   // ---------- saved things ----------
-  const saved = (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })();
+  const isObj = o => !!o && typeof o === "object" && !Array.isArray(o);
+  const saved = (() => { try { const v = JSON.parse(localStorage.getItem(STORE)); return isObj(v) ? v : {}; } catch (e) { return {}; } })();
   const S = Object.assign({
     set: "garden", look: "ivory", shade: true, sound: true, seenHelp: false,
     mode: "gardens", layout: "seedling", dealNo: {}, best: {}, cleared: {}, daily: {}, endless: { n: 0, base: (Math.random() * 1e9) | 0 },
     game: null,
   }, saved);
+  // a damaged save never stops the game: anything malformed goes back to its default
+  if (!["gardens", "daily", "endless"].includes(S.mode)) S.mode = "gardens";
+  if (!D.ORDER.includes(S.layout)) S.layout = "seedling";
+  if (!A.SETS[S.set]) S.set = "garden";
+  if (!A.LOOKS[S.look]) S.look = "ivory";
+  for (const k of ["dealNo", "best", "cleared", "daily"]) if (!isObj(S[k])) S[k] = {};
+  if (!isObj(S.endless) || !Number.isInteger(S.endless.n) || S.endless.n < 0) S.endless = { n: 0, base: (Math.random() * 1e9) | 0 };
+  if (!Number.isFinite(S.endless.base)) S.endless.base = (Math.random() * 1e9) | 0;
+  const G0 = S.game;
+  if (!isObj(G0) || ["kinds", "alive", "hist"].some(k => !Array.isArray(G0[k])) || (G0.start != null && !Array.isArray(G0.start)) || G0.alive.length !== G0.kinds.length) S.game = null;
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* private mode */ } };
   SND.set(S.sound);
 
@@ -326,6 +337,8 @@
     SND.win(); // Jaime's Sound Lab pick, Songbird Garden: its birds sing while the beds rise and its chord rings as the wave blooms
     const card = () => {
       endShow();
+      // How to play or Settings opened during the show: the card waits until it is closed
+      if (!$("help").hidden || !$("settings").hidden) { showT.push(setTimeout(card, 300)); return; }
       busy = false;
       $("win-hazel").innerHTML = A.hazel("cheer", { happy: true });
       $("win-title").textContent = G.mode === "daily" ? "Today's garden bloomed!" : "The garden bloomed!";
