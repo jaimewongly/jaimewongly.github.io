@@ -73,9 +73,9 @@
   const swappable = () => T.ORDER.filter((id) => (T.BUILDINGS[id] || []).length > 1);
 
   // ---------- friends: up to 5 favourites from the closet, then today's fill-ins ----------
-  // Party pictures are 220 tall, all at the same scale, each body centred (Pickle 167 wide with his tail off to the
-  // right, dress-up aac015b); width here.
-  const PARTY = { luigi: 147, capy: 132, skunky: 175, baba: 139, jingles: 140, tumble: 147, rosie: 175, lion: 150, cheese: 131, leelee: 134, gator: 167, camel: 123 };
+  // Party pictures are 220 tall, all at the same scale, each body centred with any tail off to the side (dress-up
+  // aac015b, ec01154); width here.
+  const PARTY = { luigi: 168, capy: 132, skunky: 207, baba: 139, jingles: 147, tumble: 165, rosie: 175, lion: 150, cheese: 134, leelee: 144, gator: 167, camel: 123 };
   const partyOf = (id) => PARTY[id] ? { id, img: `img/friends/party-${id}.png`, ar: PARTY[id] / 220, k: 1 } : null;
   let closetFavs = [];
   try { const f = json("cozy.favourites"); if (Array.isArray(f)) closetFavs = f.filter((x) => typeof x === "string").slice(0, 5); } catch (e) { /* none */ }
