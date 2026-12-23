@@ -111,17 +111,8 @@
         { id: "navy", label: "Navy gingham", c: { nk: "#56709f" } },
       ] },
     ] },
-    { id: "mabel", name: "Mabel", game: "Parcel Post", frag: (sel) => ({ BAGSTRAP: sel.bag === "none" ? "none" : "own" }), pieces: [
-      { id: "cap", label: "Cap", crop: "40 20 120 84", options: [
-        { id: "sky", label: "Sky", c: { cap: "#8fbdf0", capd: "#6f9fd6" } }, { id: "red", label: "Tomato", c: { cap: "#ee8079", capd: "#d9655e" } },
-        { id: "mint", label: "Mint", c: { cap: "#8fd3bd", capd: "#72bea5" } }, { id: "mustard", label: "Mustard", c: { cap: "#ebb54a", capd: "#d29a35" } },
-      ] },
-      { id: "bag", label: "Satchel", marker: "BAG", crop: "100 170 80 70", options: [
-        { id: "yellow", label: "Yellow", f: "own", c: { bag: "#f7cf55" } }, { id: "coral", label: "Coral", f: "own", c: { bag: "#ff8466" } },
-        { id: "mint", label: "Mint", f: "own", c: { bag: "#8fd3bd" } }, { id: "sky", label: "Sky", f: "own", c: { bag: "#8fc6f0" } },
-        { id: "none", label: "No satchel", f: "none" },
-      ] },
-    ] },
+    // (2026-12-23) Parcel Post's postal cap and satchel are Camel's now (Jaime); Mabel wears the shared things
+    { id: "mabel", name: "Mabel", game: "", pieces: [] },
     { id: "snowball", name: "Snowball", game: "Snowfall Stars", pieces: [
       { id: "scarf", label: "Scarf", crop: "40 136 120 100", options: [
         { id: "coral", label: "Coral", c: { sc: "#ff7a6b", scs: "#fff4e8" } }, { id: "sky", label: "Sky", c: { sc: "#7fb6e8", scs: "#fff4e8" } },
@@ -181,6 +172,18 @@
     { id: "cheese", name: "Cheese", game: "Hamster Tubes", pieces: [] },
     // (2026-12-23) Pickle, the Chess Pals alligator, joins the cast (Jaime named him after her own alligator plush)
     { id: "gator", name: "Pickle", game: "Chess Pals", pieces: [] },
+    // (2026-12-23) Camel joins the cast (Jaime picked the "pear head"): Parcel Post's delivery camel, in its postal cap and satchel
+    { id: "camel", name: "Camel", game: "Parcel Post", frag: (sel) => ({ BAGSTRAP: sel.bag === "none" ? "none" : "own" }), pieces: [
+      { id: "cap", label: "Cap", crop: "56 6 88 64", options: [
+        { id: "sky", label: "Sky", c: { cap: "#8fbdf0", capd: "#6f9fd6" } }, { id: "red", label: "Tomato", c: { cap: "#ee8079", capd: "#d9655e" } },
+        { id: "mint", label: "Mint", c: { cap: "#8fd3bd", capd: "#72bea5" } }, { id: "mustard", label: "Mustard", c: { cap: "#ebb54a", capd: "#d29a35" } },
+      ] },
+      { id: "bag", label: "Satchel", marker: "BAG", crop: "100 170 80 70", options: [
+        { id: "yellow", label: "Yellow", f: "own", c: { bag: "#f7cf55" } }, { id: "coral", label: "Coral", f: "own", c: { bag: "#ff8466" } },
+        { id: "mint", label: "Mint", f: "own", c: { bag: "#8fd3bd" } }, { id: "sky", label: "Sky", f: "own", c: { bag: "#8fc6f0" } },
+        { id: "none", label: "No satchel", f: "none" },
+      ] },
+    ] },
     // Rosie is the teapot: her earlier colour drafts (Teacup Cryptics rounds 1 to 3) and two new designs
     { id: "rosie", name: "Rosie", game: "Teacup Cryptics", pieces: [
       { id: "pot", label: "Teapot", marker: "PAT", crop: "-6 30 212 220", options: [
@@ -235,12 +238,22 @@
     tumble: { ear: [148, 60, 20] }, capy: { ear: [144, 66, 20] }, baba: { own: "Conductor's cap", ear: [150, 64, 20], skip: ["cap-navy", "cap-red", "cap-sky", "cap-mint", "cap-butter", "cap-cream-red", "cap-red-cream", "cap-sky-navy", "cap-mint-cream", "cap-butter-tomato", "cap-sage-brown"] },
     daisy: { ear: [128, 60, 10] }, pepper: { own: "Chef's hat", ear: [148, 60, 20] }, mochi: { ear: [148, 60, 20] },
     jingles: { own: "Jester hat", ear: [150, 64, 20] }, pip: { own: "Ball", T: "translate(0,-6)", ear: [148, 64, 20] },
-    leelee: { ear: [150, 64, 20] }, mabel: { own: "Postal cap", ear: [148, 66, 20] }, snowball: { ear: [150, 64, 20] },
+    leelee: { ear: [150, 64, 20] }, mabel: { ear: [148, 66, 20] }, snowball: { ear: [150, 64, 20] },
     lion: { T: "translate(0,-2)", ear: [150, 64, 20] }, hazel: { own: "Sun hat", T: "translate(0,-6)", ear: [151, 80, 20] },
     skunky: { T: "translate(0,-6)", ear: [151, 80, 20] },
     luigi: { ear: [148, 60, 20] }, cheese: { ear: [146, 68, 20] },
     // Pickle's eyes sit up on two bumps, so his hats sit higher, between them, and a flower tucks on the right bump;
     // (Jaime, 2026-12-23) a full-size ball cap was goofy: it's small, on his middle bump; the leaf hat would hide his eyes
+    // the camel (Jaime, 2026-12-23): hats smaller, sitting on his woolly head puff (as Pickle's do on his middle bump);
+    // the fruits centred on it and lifted a little; the birds and flowers as everyone's. The ball caps are a mock for now
+    // (option b, small and set back so the puff shows): Jaime may leave caps off him altogether
+    camel: { own: "Postal cap", ear: [146, 64, 20], at: Object.assign(
+      Object.fromEntries(["cap-navy", "cap-red", "cap-sky", "cap-mint", "cap-butter", "cap-cream-red", "cap-red-cream", "cap-sky-navy", "cap-mint-cream", "cap-butter-tomato", "cap-sage-brown"]
+        .map((k) => [k, "translate(100,46) scale(.55) translate(-100,-92)"])),
+      { party: "translate(100,46) scale(.8) translate(-103,-62)", "party-mint": "translate(100,46) scale(.8) translate(-103,-62)",
+        strawberry: "translate(-8,-14)", peach: "translate(-13,-14)", orange: "translate(-12,-14)", banana: "translate(-6,-14)",
+        pineapple: "translate(-12,-14)", lime: "translate(-13,-14)", sprout: "translate(-5,-14)", leaf: "translate(6,-14)",
+        leaf2: "translate(14,-12)", lily: "translate(0,-14)", leafhat: "translate(100,40) scale(.82) translate(-100,-52)" }) },
     gator: { T: "translate(0,-10)", ear: [140, 50, 18], at: Object.fromEntries(["cap-navy", "cap-red", "cap-sky", "cap-mint", "cap-butter", "cap-cream-red", "cap-red-cream", "cap-sky-navy", "cap-mint-cream", "cap-butter-tomato", "cap-sage-brown"].map((k) => [k, "translate(100,62) scale(.5) translate(-100,-92)"])), skip: ["leafhat"] },
     // Rosie: things sit on her lid around the knob (Jaime, batch 12); the bird and sprout perch on the knob, the leaves a bit right
     // (batch 13) the fruits and the flower sit right over her lid's knob; the ball cap and the bigger leaves don't suit her
@@ -717,7 +730,7 @@
     leelee: { bow: "none", dimsum: "none" },
     jingles: { head: "none", ruff: "none", hand: "none" },
     daisy: { neck: "none", hand: "none" },
-    mabel: { head: "none", bag: "none" },
+    camel: { head: "none", bag: "none" },
     snowball: { scarf: "none" },
     hazel: { head: "none", hand: "none" },
     lion: { style: "none", hand: "none" },
@@ -728,7 +741,7 @@
     cheese: { hand: "none" },
   };
   // colour choices for a friend's own hat: choosing one puts the hat back on
-  const HAT_COLOURS = { baba: ["cap"], jingles: ["hat"], hazel: ["band", "flowers"], lion: ["crown", "gem"], mabel: ["cap"], pip: ["ball"] };
+  const HAT_COLOURS = { baba: ["cap"], jingles: ["hat"], hazel: ["band", "flowers"], lion: ["crown", "gem"], camel: ["cap"], pip: ["ball"] };
   for (const f of FRIENDS) {
     f.usual = {};
     for (const p of f.pieces) { const id = VISIT[f.id] && VISIT[f.id][p.id]; f.usual[p.id] = (id && p.options.find((o) => o.id === id)) || home(p); }

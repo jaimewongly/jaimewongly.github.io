@@ -15,6 +15,9 @@ const rec = (s, map) => { let t = s; Object.keys(map).forEach((k, i) => { t = t.
 const count = (s, k) => s.split(k).length - 1;
 const VB = "0 -40 200 290";
 const OUT = { friends: {} };
+// Parcel Post's postal cap and satchel: drawn from Mabel's art, worn by Camel since he became Parcel Post's friend
+// (Jaime, 2026-12-23: they're his now, not Mabel's)
+const POSTAL = {};
 const SHARED = {}, NECKS = {}, OUTFITS = {}; let BABA_NECK = "", FLOWER = "";
 // ---------------- the chef's hat (Jaime, batch 5): Cozy Kitchen's, redrawn so the band sits square under the puff ----------------
 // In house-kit head coordinates. The puff is symmetric about x 100 and ends exactly at the band's top corners; very faint
@@ -196,7 +199,8 @@ async function run() {
     const ba = s.indexOf('<path d="M110,196'), bb = s.indexOf("/>", s.indexOf('<rect x="124.5" y="204.5"')) + 2;
     need(ba > 0 && bb > ba, "mabel bag");
     const bagG = s.slice(ba, bb); s = s.slice(0, ba) + "@BAG@" + s.slice(bb);
-    OUT.friends.mabel = { svg: s, frags: { HAT: { own: tok(cap) }, BAG: { own: bagG }, BAGSTRAP: { own: strapG } } };
+    POSTAL.cap = tok(cap); POSTAL.bag = bagG; POSTAL.strap = strapG.replace(/^<g clip-path="url\(#mbl\d+\)">/, "<g>");
+    OUT.friends.mabel = { svg: s.replace("@BAGSTRAP@", "").replace("@BAG@", ""), frags: {} };
   }
   // ---------------- Snowball (Snowfall Stars) ----------------
   {
@@ -352,6 +356,19 @@ async function newFriends() {
         `<path d="M91,136 Q95.5,141 100,136 Q104.5,141 109,136" fill="none" stroke="${O}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>` + CRUMBS + WHISK };
     const seed = `<g transform="translate(166 200) rotate(-20)"><path fill="#5a4a46" stroke="${O}" stroke-width="4" stroke-linejoin="round" d="M0 -18 C12 -10 12 10 0 18 C-12 10 -12 -10 0 -18 Z"/><path d="M0 -14 V14 M-5 -10 Q-7 0 -5 10 M5 -10 Q7 0 5 10" stroke="#fffaf2" stroke-width="2.4" fill="none"/></g>`;
     OUT.friends.cheese = { svg: M.build(spec, "idle", { vb: VB }), frags: { ITEM: { seed } } };
+  }
+  // Camel (Jaime, 2026-12-23: direction A, "pear head"; "Camel's name is Camel"), Parcel Post's delivery camel.
+  // Drawn on the house body: sandy fur, a narrow crown swelling into soft jowls, heavy-lidded lashy eyes, a cream
+  // muzzle with slit nostrils and a split lip, and a woolly forelock (tools/camel.js, from the mock)
+  {
+    const M = await kit("little-lagoons/js/mascots.js"); delete window.CAMELS; await load(CODE + "dress-up/tools/camel.js");
+    // Parcel Post's postal cap (small, on his head puff, like his other hats) and the satchel; its strap goes over his
+    // body but under his head (Jaime, 2026-12-23)
+    need(POSTAL.cap && POSTAL.bag && POSTAL.strap, "camel postal things");
+    let cs = M.build({ ...window.CAMELS.a, hat: "@HAT@", neck: "@NECK@", item: "@BAG@" }, "idle", { vb: VB });
+    need(count(cs, "@OUTFIT@") === 1, "camel outfit marker"); cs = cs.replace("@OUTFIT@", "@OUTFIT@@BAGSTRAP@");
+    OUT.friends.camel = { svg: cs, frags: { HAT: { own: `<g transform="translate(100,49) scale(.62) translate(-100,-80)">${POSTAL.cap}</g>` },
+      BAG: { own: POSTAL.bag }, BAGSTRAP: { own: POSTAL.strap } } };
   }
   // Rosie (Teacup Cryptics): her own teapot code. The pot, lid, knob and paws are colour tokens; the pattern on the pot
   // (band and roses, dots, hearts...) is a part, so every earlier colour draft and two new designs can be offered.
