@@ -8,7 +8,7 @@ window.THEME = (() => {
 
   const O = "#7a4e32";
   const PAL = {
-    duck: "#ffd45e", beak: "#ffad5c", cheek: "#ffb0c0",
+    duck: "#ffd45e", wing: "#f2bb38", beak: "#ffad5c", cheek: "#ffb0c0",
     hull: "#ff9f8f", deck: "#fffaf3", porthole: "#bfe3f5",
     bubble: "#ffffff", toyBit: "#ffc2b8",
   };
@@ -25,11 +25,14 @@ window.THEME = (() => {
   const hullBlock = `<rect x="7" y="7" width="26" height="26" rx="4" fill="${PAL.hull}" ${sw(2.4)}/><circle cx="20" cy="20" r="4" fill="${PAL.porthole}" ${sw(1.8)}/>`;
   const turn = (s) => `<g transform="rotate(90 20 20)">${s}</g>`;
 
-  // the duck: one silhouette for body and head, a beak and a dot eye
-  const duck = `<g class="duck-body"><path d="M6 21c3 1.5 5.5 1.5 8 .5-.5-1.5-1-3-1-4.5 0-4.6 3.6-8 8-8s8 3.4 8 8c0 1.4-.4 2.6-1 3.6 2.4.2 4.4-.6 5.8-2.2 1.4 6.6-3.6 12.6-12.4 12.6h-6C9.6 31 6 27 6 21Z" fill="${PAL.duck}" ${sw(2.2)}/>` +
-    `<path d="M28.6 15.4l5.4 1.4-4.8 2.6" fill="${PAL.beak}" ${sw(1.8)}/>` +
-    `<circle cx="24.2" cy="14.6" r="1.6" fill="${O}"/><ellipse cx="22.4" cy="18.8" rx="2" ry="1.3" fill="${PAL.cheek}"/>` +
-    `<path d="M14 23.4c2.4 2 5.4 2 7.4.2" fill="none" ${sw(1.6)}/></g>`;
+  // the duck: still a bath toy, drawn as one of the house bird family (Mr. Picky, 2026-12-23): the songbird's head tuft,
+  // beak with a mouth line, tall oval eye with a glint, cheek, and a soft wing (a flat shape, no line)
+  const duck = `<g class="duck-body"><path d="M19.9 9.4q-1.6-2.8.6-3.4 0 1.2.7 1.9.3-2.5 2.5-2.2-1 1.3-.3 3.3" fill="${PAL.duck}" ${sw(1.8)}/>` +
+    `<path d="M5.6 19.6C7.6 21.6 10.6 22 13.4 21 13 19.8 12.8 18.4 12.8 17 12.8 12.4 16.4 8.8 21 8.8S29.2 12.4 29.2 17C29.2 18.6 28.8 20 28 21.2 31.8 22 33.8 24.6 32.6 27.2 31.2 30.6 27 32.4 22 32.4H15.6C9.4 32.4 4.6 27 5.6 19.6Z" fill="${PAL.duck}" ${sw(2)}/>` +
+    `<path d="M12.2 23.2c2.2-2 6.4-1.6 7.8 1-.9 3.2-5 4.4-7.4 2.8.8-1.2.6-2.6-.4-3.8Z" fill="${PAL.wing}"/>` +
+    `<path d="M28.3 13.4l6 2.9-5.8 2.9Z" fill="${PAL.beak}" ${sw(1.6)}/><path d="M29.4 16.3h3.6" fill="none" ${sw(1.1)}/>` +
+    `<ellipse cx="24.3" cy="14.2" rx="1.35" ry="1.95" fill="${O}"/><circle cx="24.8" cy="13.3" r=".55" fill="#fff"/>` +
+    `<ellipse cx="22.3" cy="18.9" rx="2.3" ry="1.5" fill="${PAL.cheek}"/></g>`;
   // a toy square whose shape isn't known yet: a round toy bit
   const toyBit = `<circle cx="20" cy="20" r="11" fill="${PAL.toyBit}" ${sw(2.4)}/>`;
   // bubbles: the "no toy here" mark
