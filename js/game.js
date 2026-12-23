@@ -660,6 +660,15 @@
   $("hint").addEventListener("click", hint);
   $("again").addEventListener("click", () => start(save.lv, save.idx[save.lv]));
   $("next").addEventListener("click", () => start(save.lv, nextUnsolved(save.lv, save.idx[save.lv])));
+  // Admire it: hide the card to look at the finished bookcase; the bubble offers the card back, or the next puzzle
+  $("admire").addEventListener("click", () => {
+    $("ribbon").hidden = true;
+    say(`Everyone's tucked in. <span class="say-btns"><button class="btn sm" data-a="card">Show card</button><button class="btn sm primary" data-a="next">Next puzzle</button></span>`);
+  });
+  $("msg").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-a]"); if (!b || !won) return;
+    if (b.dataset.a === "card") { say(""); $("ribbon").hidden = false; } else $("next").click();
+  });
   const how = $("how");
   $("help").addEventListener("click", () => { if (how.showModal) how.showModal(); else how.setAttribute("open", ""); });
   const egRule = (r) => `<span class="chip">${chipInner(r)}</span>`;

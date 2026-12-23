@@ -203,3 +203,9 @@ body.bg-felt .pick, body.bg-felt #msg, body.bg-blocks .pick, body.bg-blocks #msg
 #confetti .drop { position: absolute; top: -44px; width: 26px; height: 26px; animation: fall linear forwards; }
 #confetti .drop.ck { width: 34px; height: 34px; }
 #confetti .drop svg { position: static; width: 100%; height: 100%; animation: none; display: block; }
+/* Admire it */
+.r-btns { flex-wrap: wrap; }
+.r-btns { gap: 6px; }
+.r-btns .btn { padding-left: 10px; padding-right: 10px; font-size: 15px; }
+#msg .say-btns { display: inline-flex; gap: 6px; margin-left: 6px; vertical-align: middle; }
+#msg .btn.sm { height: 44px; padding: 0 10px; font-size: 14px; }
