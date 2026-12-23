@@ -373,20 +373,22 @@
       daisy: [1.1, -2.9, 6.1], mabel: [1.1, -2.9, 6.1], snowball: [4.1, 0.1, 9.1], hazel: [7.4, 7.4, 8.4], lion: [2.1, 6.1, 3.1], pepper: [5.1, 5.1, 6.1],
       mochi: [2.1, 2.1, 7.1], pip: [1.2, 5.2, 6.2], luigi: [2.1, 6.1, 7.1], cheese: [-0.8, 3.2, 4.2], rosie: [0, 4, 5] };
     const [x, y0, dx0] = EYES[f.id] || [100, 112, 24], y = y0 - UP[kind] + ((NUDGE[f.id] || {})[kind] || 0) + (DY[f.id] || [0, 0, 0])[{ round: 0, square: 1, heart: 2 }[kind]] + ((window.__GLASSES_DY || {})[f.id + "/" + kind] || 0);   // (mockups can shift them)
+    // (Jaime, 2026-12-23) Pickle's eyes are set wide: his lenses sit right over each eye and are bigger
+    const FIT = { gator: [1.2, 1] }, [SZ, ON] = FIT[f.id] || [1, 0];
     if (kind === "square") {
       // lenses a touch narrower than 1.15x and set wider apart, so the bridge between them shows
-      const dx = dx0 * 1.1, w = 19.5, h = 17, L = x - dx, R = x + dx;
+      const dx = dx0 * (ON || 1.1), w = 19.5 * SZ, h = 17 * SZ, L = x - dx, R = x + dx;
       const sq = (cx) => `<rect x="${(cx - w).toFixed(1)}" y="${y - h}" width="${2 * w}" height="${2 * h}" rx="7"/>`;
       return `<g fill="none" stroke="${BROWN}" stroke-width="4.4">${sq(L)}${sq(R)}<path d="M${(L + w).toFixed(1)} ${y - 4} H${(R - w).toFixed(1)}" stroke-linecap="round"/></g>`;
     }
     if (kind === "heart") {
       // (2026-12-23) the hearts bigger again on their own (1.3x), so an eye fits inside, and set further apart
-      const K = 1.3, dx = dx0 * 1.16, L = x - dx, R = x + dx;
+      const K = 1.3 * SZ, dx = dx0 * (ON || 1.16), L = x - dx, R = x + dx;
       const ht = (cx) => `<g transform="translate(${cx} ${y}) scale(${K}) translate(${-cx} ${-y})"><path d="M${cx},${y + 15} C${cx - 10},${y + 8} ${cx - 19},${y + 1} ${cx - 19},${y - 7} C${cx - 19},${y - 14} ${cx - 13},${y - 18} ${cx - 8},${y - 18} C${cx - 4},${y - 18} ${cx - 1},${y - 15} ${cx},${y - 12} C${cx + 1},${y - 15} ${cx + 4},${y - 18} ${cx + 8},${y - 18} C${cx + 13},${y - 18} ${cx + 19},${y - 14} ${cx + 19},${y - 7} C${cx + 19},${y + 1} ${cx + 10},${y + 8} ${cx},${y + 15} Z" stroke-width="${(4.4 / K).toFixed(2)}"/></g>`;
       return `<g fill="none" stroke="${BROWN}" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">${ht(L)}${ht(R)}<path d="M${(L + 19 * K).toFixed(1)} ${y - 8} Q${x} ${y - 12} ${(R - 19 * K).toFixed(1)} ${y - 8}"/></g>`;
     }
-    const dx = dx0 * 1.08, L = x - dx, R = x + dx;
-    const r = 16 * K;
+    const dx = dx0 * (ON || 1.08), L = x - dx, R = x + dx;
+    const r = 16 * K * SZ;
     return `<g fill="none" stroke="${BROWN}" stroke-width="4"><circle cx="${L}" cy="${y}" r="${r}"/><circle cx="${R}" cy="${y}" r="${r}"/>` +
       `<path d="M${(L + r).toFixed(1)} ${y - 2} Q${x} ${y - 8} ${(R - r).toFixed(1)} ${y - 2}" stroke-linecap="round"/></g>`;
   }
