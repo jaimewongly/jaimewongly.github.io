@@ -1,4 +1,4 @@
-// Noon & Moon: a Binairo logic puzzle. UI, controls, saving and the win sweep.
+// Noon & Moon: a sun-and-moon logic grid. UI, controls, saving and the win sweep.
 (() => {
   "use strict";
   const B = window.Binairo, ART = window.ART, BANK = window.PUZZLES;

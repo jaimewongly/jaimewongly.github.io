@@ -1,4 +1,4 @@
-// Binairo engine: rules, a human-style logic solver, a puzzle generator and a brute-force checker.
+// Sun-and-moon grid engine: rules, a human-style logic solver, a puzzle generator and a brute-force checker.
 // Cells: -1 empty, 0 sun, 1 moon. A grid is a flat array of n*n cells, row by row.
 // No DOM here, so it runs in the page, in a worker or in the build tool.
 (function (root) {

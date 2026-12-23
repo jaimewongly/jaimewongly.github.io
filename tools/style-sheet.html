@@ -47,7 +47,7 @@
 </style></head>
 <body>
 <h1>Noon &amp; Moon · style sheet</h1>
-<div class="sub">Binairo with a sleepy chibi moon and a smiling chibi sun, in Jaime's flat retro chibi style: flat fills, one warm-brown outline, dot eyes, pink cheeks, a soft dawn sky.</div>
+<div class="sub">A sun-and-moon logic grid with a sleepy chibi moon and a smiling chibi sun, in Jaime's flat retro chibi style: flat fills, one warm-brown outline, dot eyes, pink cheeks, a soft dawn sky.</div>
 <div class="grid" id="out"></div>
 <script src="../js/art.js"></script>
 <script>
@@ -55,7 +55,7 @@ const out = document.getElementById("out");
 const sized = (svg, s) => svg.replace("<svg", `<svg width="${s}" height="${s}"`);
 const item = (inner, label) => `<div class="item">${inner}<div>${label}</div></div>`;
 
-// a quick random valid Binairo grid (0 = sun, 1 = moon) for the samples
+// a quick random valid grid (0 = sun, 1 = moon) for the samples
 function fill(n, seed) {
   let x = seed; const rnd = () => (x = (x * 16807) % 2147483647) / 2147483647;
   const g = Array.from({ length: n }, () => Array(n).fill(-1));
@@ -115,7 +115,7 @@ h += `<div class="card"><h2>Palette</h2><div class="row">` +
   `</div><p class="note">Sky behind the board: a soft dawn wash, pale blue → lilac → peach. Night sweep #7378c4 with butter-yellow stars.</p>
   <h2 style="margin-top:14px">Name</h2><div class="row" style="gap:20px;align-items:center">
   <div class="row" style="gap:0">${sized(ART.sun(), 64)}${sized(ART.moon(), 64)}</div>
-  <div><div class="title" style="font-size:34px">Noon &amp; Moon</div><div style="font-size:17px;color:#7d6a5c">a Binairo logic puzzle</div></div></div></div>`;
+  <div><div class="title" style="font-size:34px">Noon &amp; Moon</div><div style="font-size:17px;color:#7d6a5c">a sun-and-moon logic grid</div></div></div></div>`;
 
 // --- 4. sample boards
 const s6 = fill(6, 7);

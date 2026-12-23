@@ -1,6 +1,6 @@
 # Noon & Moon
 
-A cozy Binairo (Takuzu) logic puzzle with a smiling chibi sun and a sleepy chibi moon.
+A cozy sun-and-moon logic grid with a smiling chibi sun and a sleepy chibi moon.
 
 Fill every square with a sun or a moon:
 
