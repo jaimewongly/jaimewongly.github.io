@@ -602,7 +602,36 @@
     const end = () => { if (!box.isConnected) return; box.classList.add("go"); setTimeout(() => box.remove(), 320); };
     box.addEventListener("pointerdown", end);
     document.body.appendChild(box);
+    daisyRide(box);
     setTimeout(end, 4300);
+  }
+  // Daisy rides up through the storm in her own balloon basket, big and clearly the star (in front of the storm's
+  // balloons, behind the card): she rises from below the screen, sways, waves a paw over the rim and floats off the top.
+  function daisyRide(box) {
+    const O = "#7a4e32", W = Math.min(230, innerWidth * 0.6), H = W * 270 / 156;
+    const d = document.createElement("div");
+    d.className = "host cheer";
+    d.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;z-index:500;pointer-events:none`;
+    // a paw that waves over the basket's rim (in the host's own units: rim at y 132, basket x 20 to 80)
+    const paw = `<g transform="translate(66 128)"><g class="wv"><path d="M0 4 C-1 -4 2 -12 7 -13 C12 -14 14 -8 12 -1 Z" fill="#f8e5d8" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` +
+      `<path d="M5 -12 V-8 M9 -12 V-8" stroke="${O}" stroke-width="1.4" stroke-linecap="round"/></g></g>`;
+    d.innerHTML = ART.host().replace('<rect x="20" y="132"', paw + '<rect x="20" y="132"');
+    const svg = d.querySelector("svg"), wv = d.querySelector(".wv");
+    if (!svg || !wv) return;
+    svg.style.cssText = "width:100%;height:100%;overflow:visible;display:block";
+    box.appendChild(d);
+    const t0 = performance.now() + 150, DUR = 4100, x0 = innerWidth * 0.5 - W * 0.5;
+    const step = (now) => {
+      if (!d.isConnected) return;
+      const t = Math.max(0, now - t0), u = Math.min(1, t / DUR);
+      const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      const y = innerHeight + 10 - e * (innerHeight + H + 30);
+      const x = x0 + Math.sin(t / 900) * 22 + u * 30, tilt = Math.sin(t / 700) * 4;
+      d.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${tilt.toFixed(2)}deg)`;
+      wv.setAttribute("transform", `rotate(${(Math.sin(t / 140) * 22).toFixed(1)} 4 2)`);
+      if (u < 1) requestAnimationFrame(step); else d.remove();
+    };
+    requestAnimationFrame(step);
   }
   function streamers() {
     const box = document.createElement("div"); box.className = "streamers";
