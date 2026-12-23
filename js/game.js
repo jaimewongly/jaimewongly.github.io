@@ -535,6 +535,7 @@
     // turns smoothly through 90 degrees to face the new way (never mirrored: Jaime)
     const hd = pts.map((a, i) => headingOf(a, pts[(i + 1) % L]));
     const C = 0.35, ease = u => u * u * (3 - 2 * u);
+    const at = { x: 0, y: 0, ang: 0 };
     const place = t => { const i = Math.floor(t) % L, f = t - Math.floor(t), a = pts[i], b = pts[(i + 1) % L];
       let j = i, k = i, u = 0;
       if (f < C) { j = (i - 1 + L) % L; u = 0.5 + f / (2 * C); }
@@ -542,12 +543,14 @@
       u = ease(u);
       const ang = hd[j] + (turnTo(hd[j], hd[k]) - hd[j]) * u;
       flip.setAttribute("transform", `rotate(${ang.toFixed(2)})`);
-      g.setAttribute("transform", `translate(${a[0] + (b[0] - a[0]) * f} ${a[1] + (b[1] - a[1]) * f})`); };
+      at.x = a[0] + (b[0] - a[0]) * f; at.y = a[1] + (b[1] - a[1]) * f; at.ang = ang;
+      g.setAttribute("transform", `translate(${at.x} ${at.y})`); };
     place(0);
     if (reduced()) return;
     const t0 = performance.now(), lap = mode === "amble" ? 0 : lapSecs(L), myGen = gen;
     if (withSound) SND.toot();
-    let puffs = 0;
+    let puffs = 0, trailK = 0;
+    const trail = STEAM_TRAIL && lap ? new Steam(layer, true) : null, sz = 0.2 * (n >= 10 ? 1.05 : 1.25);
     const chugEvery = lap ? Math.max(0.1, CHUG / Math.max(1, (L / lap) * 0.117)) : CHUG;
     const step = now => {
       const s = Math.max(0, (now - t0) / 1000);   // the first frame can be stamped just before t0
@@ -560,6 +563,15 @@
       // a soft chugga-chugga for the celebration lap
       const due = Math.floor(s / chugEvery);
       if (due > puffs) { puffs = due; if (withSound && s < lap) SND.chug(puffs % 2 === 1); }
+      // a little puff from the chimney every couple of squares during the lap (by distance, so a fast lap isn't a smear)
+      if (trail) {
+        if (s < lap && pos >= trailK * 2) {
+          trailK++;
+          const c = Math.cos(at.ang * Math.PI / 180), sn = Math.sin(at.ang * Math.PI / 180), lx = 13.5 * sz, ly = -28 * sz + 1;
+          trail.puff(at.x + lx * c - ly * sn, at.y + lx * sn + ly * c, { r0: 0.6, r1: 1.5, up: 3.6, back: [-c * 2.4, -sn * 2.4], life: 900, sw: 0.2 });
+        }
+        trail.tick(now);
+      }
       runRAF = requestAnimationFrame(step);
     };
     runRAF = requestAnimationFrame(step);
@@ -569,9 +581,77 @@
   // The lap always ends at the top-left start dot, coming up the left side and turning right (the loop runs
   // clockwise from there), so the engine finishes that turn and carries straight on, off the right edge.
   const SVGNS = "http://www.w3.org/2000/svg";
+  const STEAM_TRAIL = true;    // the little engine puffs a trail as it does its lap (Jaime's pick)
+  // steam puffs and wheel sparks, in the units of the svg group they're drawn into. Each puff is one round
+  // white blob with the house outline: it grows, drifts up and away, stays solid a while, then fades out.
+  // Sparks are tiny yellow flecks (outlined) that flick back off the rails and fade quickly. Flat, no glow.
+  function Steam(host, behind) {
+    const g = document.createElementNS(SVGNS, "g"), parts = [];
+    if (behind) host.insertBefore(g, host.firstChild); else host.appendChild(g);
+    const el = tag => { const e = document.createElementNS(SVGNS, tag); g.appendChild(e); return e; };
+    this.puff = (x, y, o) => {
+      const c = el("circle"); c.setAttribute("fill", "#fff"); c.setAttribute("stroke", "#7a4e32"); c.setAttribute("stroke-width", o.sw || 0.6);
+      parts.push({ kind: 0, c, x, y, born: performance.now(), ...o });
+    };
+    this.spark = (x, y, vx, vy, life) => {
+      const o = el("path"), c = el("path");
+      o.setAttribute("stroke", "#7a4e32"); o.setAttribute("stroke-width", 2.6); o.setAttribute("stroke-linecap", "round");
+      c.setAttribute("stroke", "#ffd36b"); c.setAttribute("stroke-width", 1.4); c.setAttribute("stroke-linecap", "round");
+      parts.push({ kind: 1, o, c, x, y, vx, vy, life, born: performance.now() });
+    };
+    this.tick = now => {
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i], u = (now - p.born) / p.life;
+        if (u >= 1) { p.c.remove(); if (p.o) p.o.remove(); parts.splice(i, 1); continue; }
+        if (u < 0) continue;
+        if (p.kind === 0) {
+          const e = 1 - Math.pow(1 - u, 2.2);                     // quick at first, then lazy
+          const op = u < 0.4 ? 1 : 1 - (u - 0.4) / 0.6;
+          p.c.setAttribute("cx", (p.x + p.back[0] * e).toFixed(2));
+          p.c.setAttribute("cy", (p.y + p.back[1] * e - p.up * e).toFixed(2));
+          // grows, then shrinks a little as it fades, so no faint rings linger
+          p.c.setAttribute("r", ((p.r0 + (p.r1 - p.r0) * Math.min(1, u * 1.5)) * (u < 0.4 ? 1 : 1 - 0.35 * (u - 0.4) / 0.6)).toFixed(2));
+          p.c.setAttribute("opacity", op.toFixed(3));
+        } else {
+          const t = (now - p.born) / 1000, x = p.x + p.vx * t, y = p.y + p.vy * t + 40 * t * t;
+          const d = `M${x.toFixed(2)} ${y.toFixed(2)}l${(p.vx * 0.13).toFixed(2)} ${((p.vy + 80 * t) * 0.13).toFixed(2)}`;
+          [p.o, p.c].forEach(e => { e.setAttribute("d", d); e.setAttribute("opacity", (1 - u).toFixed(3)); });
+        }
+      }
+      return parts.length;
+    };
+  }
+  // the big stop's steam: lots of puffs, so they're painted on one canvas over the whole screen (kept smooth on a
+  // phone). Each puff bursts out of the chimney, then floats on up, drifting sideways, until it's off the top.
+  // It sits inside the card, behind its words, so it moves with it and goes when it does.
+  function Cloud(rib) {
+    const cv = document.createElement("canvas"), ctx = cv.getContext("2d"), parts = [], dpr = Math.min(2, devicePixelRatio || 1);
+    const r = rib.getBoundingClientRect();
+    cv.id = "big-steam"; cv.setAttribute("aria-hidden", "true");
+    cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
+    cv.style.cssText = `position:absolute;left:${-r.left}px;top:${-r.top}px;width:${innerWidth}px;height:${innerHeight}px;pointer-events:none;z-index:-1`;
+    rib.insertBefore(cv, rib.firstChild);
+    this.puff = (x, y, o) => parts.push({ x, y, born: performance.now(), rise: y + 40 + o.r1, ...o });
+    this.tick = now => {
+      if (!cv.isConnected) return 0;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, innerWidth, innerHeight);
+      ctx.fillStyle = "#fff"; ctx.strokeStyle = "#7a4e32"; ctx.lineWidth = 1.2;
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i], u = (now - p.born) / p.life;
+        if (u >= 1) { parts.splice(i, 1); continue; }
+        const e = 1 - Math.pow(1 - Math.min(1, u * 3), 2.2);          // the burst out of the chimney
+        const up = Math.pow(u, 1.15);                                  // then a steady float up and off the top
+        const x = p.x + p.dx * e + p.drift * u, y = p.y + p.dy * e - p.rise * up;
+        const rad = p.r0 + (p.r1 - p.r0) * Math.min(1, u * 2.5);
+        if (y + rad < -2) { parts.splice(i, 1); continue; }
+        ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      return parts.length;
+    };
+  }
   let flyRAF = 0, flyWait = 0;
   function stopFly() { cancelAnimationFrame(flyRAF); clearTimeout(flyWait); flyRAF = 0; const f = $("fly"); if (f) f.remove(); removeBig(); }
-  function removeBig() { const b = $("big-train"); if (b) { cancelAnimationFrame(b._raf); b.remove(); } }
+  function removeBig() { const b = $("big-train"); if (b) { cancelAnimationFrame(b._raf); b.remove(); } const c = $("big-steam"); if (c) c.remove(); }
   function driveOff(myGen, p0, inHd, edgesPerSec) {
     const m = $("svg").getScreenCTM(); if (!m) return;
     const k = m.a, size = n >= 10 ? 1.05 : 1.25;
@@ -607,8 +687,14 @@
     big.setAttribute("width", W); big.setAttribute("height", Math.round(W * 39 / 50));
     big.innerHTML = `<g>${TH.engineBear(5)}</g>`;
     rib.appendChild(big);
-    if (still || reduced()) return;
+    if (still || reduced()) return;   // reduced motion: parked, and no puffs or sparks
     const bob = big.firstChild, px = 50 / W;          // one screen pixel in the engine's units
+    const steam = new Cloud(rib), sparks = new Steam(big, false), rnd = (a, b) => a + Math.random() * (b - a);
+    // the stop (Jaime: "way more puffs... floating all the way to the top of the screen"): 190 puffs from the
+    // chimney over about 1.7 s, fanned wide, each rising right up and off the top of the screen
+    const puffAt = Array.from({ length: 190 }, (_, i) => 1220 + i * 9 + rnd(0, 12));
+    const sparkAt = [880, 1000, 1120];                 // three quick bursts off the wheels while it brakes
+    let nextPuff = 0, nextSpark = 0;
     const r = rib.getBoundingClientRect(), dx0 = -(r.left + r.width / 2 + W / 2 + 10);
     const DUR = 1300, ROCK = 420, t0 = performance.now(), easeOut = u => 1 - Math.pow(1 - u, 3);
     const step = now => {
@@ -619,7 +705,20 @@
       else if (k < 1) { rock = Math.sin(k * Math.PI * 2) * (1 - k) * 2.2; by = -Math.abs(Math.sin(k * Math.PI)) * 2 * (1 - k); }
       big.style.transform = `translateX(calc(-50% + ${(dx0 * (1 - easeOut(u))).toFixed(1)}px))`;
       bob.setAttribute("transform", `translate(0 ${(by * px).toFixed(2)}) rotate(${rock.toFixed(2)})`);
-      if (k < 1) big._raf = requestAnimationFrame(step);
+      while (nextSpark < sparkAt.length && s >= sparkAt[nextSpark]) {
+        nextSpark++;
+        [-14, -4.5, 5.5, 15].forEach(wx => { for (let i = 0; i < 2; i++) sparks.spark(wx - 4.6, 0.4, -rnd(14, 24), -rnd(12, 21), rnd(340, 480)); });
+      }
+      while (nextPuff < puffAt.length && s >= puffAt[nextPuff]) {
+        nextPuff++;
+        const a = (nextPuff % 2 ? rnd(-178, -95) : rnd(-120, -8)) * Math.PI / 180, d = rnd(14, 70) / px;   // alternately back and forward-up
+        const b = big.getBoundingClientRect();          // the chimney, on screen
+        steam.puff(b.left + (13.5 + 25 + rnd(-1, 1)) / 50 * b.width, b.top + (-28.5 + 38 + by * px) / 39 * b.height,
+          { r0: rnd(1.2, 1.8) / px, r1: (Math.random() < 0.3 ? rnd(4, 5) : rnd(2.6, 3.8)) / px, dx: Math.cos(a) * d, dy: Math.sin(a) * d,
+            drift: rnd(-0.35, 0.35) * innerWidth, life: rnd(2600, 4200) });
+      }
+      const alive = steam.tick(now) + sparks.tick(now);
+      if (k < 1 || alive || nextPuff < puffAt.length) big._raf = requestAnimationFrame(step);
     };
     step(t0);
   }

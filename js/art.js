@@ -49,8 +49,9 @@ window.THEME = (() => {
 
     // the engine waiting at the end of the track while you play (no steam: it's resting)
     engine(size = 1) { return onBoard(size, "idle", false); },
-    // the win ride: the bear leans out of the cab and waves, steam trailing back
-    engineBear(size = 1) { return onBoard(size, "tada", true); },
+    // the win ride: the bear leans out of the cab and waves. No drawn steam: in the game the puffs are
+    // animated now (Jaime); the win-card picture, cover and share art keep their drawn steam.
+    engineBear(size = 1) { return onBoard(size, "tada", false); },
 
     // the background, "Country line: meadow": pale sky, two soft clouds, low hills with little round trees.
     // Drawn to the window's size so nothing stretches; flat fills only.
