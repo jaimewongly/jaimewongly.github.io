@@ -11,9 +11,14 @@
   /* ---------- saved data ---------- */
   let S;
   try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
-  S.settings = Object.assign({ mode: 'levels', size: 7, diff: 'easy', level: 0, marks: true, shapes: false, sound: true, seenHow: false }, S.settings);
+  const obj = (o) => o && typeof o === 'object' && !Array.isArray(o);   // a damaged save never stops the game
+  if (!obj(S)) S = {};
+  S.settings = Object.assign({ mode: 'levels', size: 7, diff: 'easy', level: 0, marks: true, shapes: false, sound: true, seenHow: false }, obj(S.settings) ? S.settings : {});
   if (!['levels', 'endless', 'daily'].includes(S.settings.mode)) S.settings.mode = 'levels';
-  S.best = S.best || {}; S.games = S.games || {}; S.levels = S.levels || {}; S.endless = S.endless || {};
+  if (!SIZES.includes(S.settings.size)) S.settings.size = 7;
+  if (!DIFFS.includes(S.settings.diff)) S.settings.diff = 'easy';
+  for (const k of ['best', 'games', 'levels', 'endless']) if (!obj(S[k])) S[k] = {};
+  if (S.daily != null && !obj(S.daily)) S.daily = {};
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } };
   SND.set(S.settings.sound);
 
@@ -592,6 +597,8 @@
     later(end + 1500, card);
   }
   function showWin(ms, isBest, prevBest) {
+    // How to play, Settings or the levels list opened during the cheer: the card waits for it to close
+    if (!$('how').hidden || !$('settings').hidden || !$('levels').hidden) { later(300, () => showWin(ms, isBest, prevBest)); return; }
     $('winMochi').innerHTML = MASCOTS.build(MASCOTS.A.mochi, 'tada', { mood: 'happy', vb: '-12 -4 224 256' });
     const where = mode() === 'levels' ? `Level ${S.settings.level + 1} · ` : mode() === 'daily' ? 'Daily puzzle · ' : '';
     $('winInfo').textContent = `${where}${p.n}×${p.n}${mode() === 'endless' ? ' · ' + DIFF_NAME[S.settings.diff] + ' · Endless ' + S.endless[base()] : ''} · ${fmt(ms)}${hints ? ' · ' + hints + (hints === 1 ? ' hint' : ' hints') : ''}`;

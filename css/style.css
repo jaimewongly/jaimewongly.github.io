@@ -172,6 +172,11 @@ button.modecard[aria-checked="true"]::after {
   .status { max-width: calc(var(--bw, 340px) + 14px); }
 }
 
+/* the smallest phones: the cards are too narrow for the tick beside "Levels", so it sits on the card's corner */
+@media (max-width: 345px) {
+  button.modecard[aria-checked="true"]::after { top: -6px; right: -6px; box-shadow: 0 0 0 2px var(--outline); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
 }
