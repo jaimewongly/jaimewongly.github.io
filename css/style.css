@@ -206,6 +206,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes shimmer { 50% { background-color: #52b8c9; } }
 #board.won .cell.land { background: var(--land); box-shadow: none; animation: rise .5s ease-out backwards; }
 #board.won .cell.dot::after { display: none; }
+/* the solved islands wear the house outline, like everything else (game.js sets which sides) */
+#board.won { --isle-line: 2.5px; }
+#board.won .cell.land { box-sizing: border-box; border: 0 solid var(--line); position: relative; }
+.isle-nub { position: absolute; width: var(--isle-line); height: var(--isle-line); background: var(--line); pointer-events: none; }
 @keyframes rise { from { transform: scale(.3); opacity: 0 } to { transform: scale(1); opacity: 1 } }
 .deco { position: absolute; inset: 4%; pointer-events: none; animation: rise .5s ease-out backwards; }
 .deco svg { width: 100%; height: 100%; }

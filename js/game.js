@@ -646,8 +646,16 @@
       d.style.animationDelay = `${(0.05 * (r + c)).toFixed(2)}s`;
       const up = landAt(r - 1, c), dn = landAt(r + 1, c), lf = landAt(r, c - 1), rt = landAt(r, c + 1);
       d.style.borderRadius = [!up && !lf, !up && !rt, !dn && !rt, !dn && !lf].map((x) => (x ? rad : "0")).join(" ");
+      // the house outline round each island: a line on every side that meets the sea, and a small square where two of
+      // those lines meet at an inside corner (the island turns, so neither neighbour's line reaches into this square)
+      d.style.borderWidth = [up, rt, dn, lf].map((x) => (x ? "0" : "var(--isle-line)")).join(" ");
+      [[up && lf && !landAt(r - 1, c - 1), "top:0;left:0"], [up && rt && !landAt(r - 1, c + 1), "top:0;right:0"],
+       [dn && rt && !landAt(r + 1, c + 1), "bottom:0;right:0"], [dn && lf && !landAt(r + 1, c - 1), "bottom:0;left:0"]].forEach(([on, at]) => {
+        if (on) d.insertAdjacentHTML("beforeend", `<i class="isle-nub" style="${at}"></i>`);
+      });
     });
     // decorate every island
+    let starCount = 0; const blanks = [], swaps = [];
     const seen = new Uint8Array(grid.length);
     const flowers = ["#ff8fab", "#b48cf2", "#ffffff", "#ff7a6b"];
     P.sol.forEach((v, i) => {
@@ -667,9 +675,23 @@
         const x = R();
         picks.push(x < 0.3 ? ART.flower(flowers[Math.floor(R() * flowers.length)]) : x < 0.5 ? ART.shell : x < 0.65 ? ART.stars[Math.floor(R() * ART.stars.length)] : x < 0.75 ? ART.palm : "");
       }
-      spots.sort(() => R() - 0.5).forEach((j, n) => addDeco(j, picks[n], n));
+      spots.sort(() => R() - 0.5).forEach((j, n) => {
+        addDeco(j, picks[n], n);
+        if (ART.stars.includes(picks[n])) starCount++;
+        else if (picks[n] !== ART.palm && picks[n] !== ART.hut) (picks[n] ? swaps : blanks).push(j);
+      });
       if (!spots.length) addDeco(comp[0], ART.flower(flowers[Math.floor(R() * flowers.length)]), 0);
     });
+    // every solved lagoon has at least one sea star: if chance gave none, one goes on an empty patch of sand, or failing
+    // that takes the place of one flower or shell (so the islands stay as sparse as before)
+    if (!starCount) {
+      const pool = blanks.length ? blanks : swaps;
+      if (pool.length) {
+        const j = pool[Math.floor(R() * pool.length)], was = cells[j].querySelector(".deco");
+        if (was) was.remove();
+        addDeco(j, ART.stars[Math.floor(R() * ART.stars.length)], 2);
+      }
+    }
     // a turtle or two out for a swim
     const seas = [];
     P.sol.forEach((v, i) => { if (v === SEA) seas.push(i); });
