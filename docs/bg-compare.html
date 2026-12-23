@@ -1,0 +1,9 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Stuffy Sort backgrounds</title><style>
+body{margin:0;background:#efe3d3;font-family:Fredoka,"Trebuchet MS",sans-serif;color:#7a4e32}
+h1{text-align:center;font-size:22px;margin:12px 0 4px}.row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;padding:8px}
+.c{text-align:center;font-weight:600}.c small{display:block;font-weight:400;font-size:12px;margin-bottom:4px}
+iframe{width:375px;height:700px;border:3px solid #7a4e32;border-radius:22px;background:#fff;transform:scale(.62);transform-origin:0 0;margin:0 -142px -266px 0}
+</style></head><body><h1>Stuffy Sort: background options</h1><div class="row" id="r"></div><script>
+const O=[["stripes","A. Stripes (now)","wallpaper stripes"],["hearts","B. Felt hearts","scattered little hearts on cream"],["room","C. Cozy room","dotted wallpaper, skirting board and floorboards"],["night","D. Bedtime","stitched stars and a moon"],["quilt","E. Patchwork quilt","pastel squares with stitches"],["clouds","F. Sky","puffy clouds on soft blue"]];
+document.getElementById("r").innerHTML=O.map(([k,t,s])=>`<div class="c">${t}<small>${s}</small><iframe src="../index.html?bg=${k}&lv=${new URLSearchParams(location.search).get("lv")||""}"></iframe></div>`).join("");
+</script></body></html>
