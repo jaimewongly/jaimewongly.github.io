@@ -17,11 +17,11 @@ Score starts at 500, loses 1 per move and gains 100 per finished run.
 
 ## The decks
 
-Three original decks, all drawn in code in `js/art.js` (flat fills, warm-brown outlines, dot eyes):
+One deck, drawn in code in `js/art.js` (flat fills, warm-brown outlines):
 
-- **Meadow Friends:** bunny Jacks, kitty Queens, bear Kings
-- **Bug Garden:** bee Jacks, ladybird Queens, spider Kings
-- **Royal Pets:** puppy Jacks, kitten Queens, lion Kings
+- **Suit Buddies:** the suit itself is the court card; Jacks wear a plain band, Queens a tiara and Kings a crown
+
+(Meadow Friends, Bug Garden and Royal Pets were retired on 2026-12-23. A saved choice of one of them falls back to Suit Buddies.)
 
 Plus four card backs, and a four-colour suit option that helps on Hard.
 `tools/style-sheet.html` shows every deck at large and real size (`?four` for four-colour suits).

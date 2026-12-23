@@ -639,6 +639,8 @@
       const dk = Art.withColours(d, S.settings.four);
       return `<button role="radio" aria-checked="${k === S.settings.deck}" data-deck="${k}"><span class="prev">${Art.card({ suit: 'hearts', rank: 11 }, dk)}${Art.card({ suit: 'spades', rank: 12 }, dk)}${Art.card({ suit: 'diamonds', rank: 13 }, dk)}</span>${d.name}</button>`;
     }).join('');
+    // one card design left (Suit Buddies), so there is nothing to choose: the picker and its label stay out of sight
+    const oneDeck = Object.keys(Art.DECKS).length < 2; [$('deckChoices'), $('deckChoices').previousElementSibling].forEach((el) => (el.style.display = oneDeck ? 'none' : ''));
     $('backChoices').innerHTML = Art.BACKS.map((b) => `<button role="radio" aria-checked="${b === S.settings.back}" data-back="${b}" aria-label="${Art.BACK_NAMES[b] || b} back"><span class="prev">${Art.back({ back: b })}</span></button>`).join('');
     $('optFour').checked = S.settings.four; $('optTimer').checked = S.settings.timer; $('optSound').checked = S.settings.sound;
   }

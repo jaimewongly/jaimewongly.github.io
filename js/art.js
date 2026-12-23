@@ -730,9 +730,6 @@ window.Art = (() => {
     // Jaime's pick (2026-12-20): the suit itself is the court card; Jacks wear the plain band, Queens and Kings the round 1 tiara and crown
     // Jaime's round 8 pick (2026-12-20): spades and clubs in Lacey's own lilac, rose hearts, pink gems
     buddies: { name: 'Suit Buddies', courtStyle: 'buddy', court: ['bunny', 'kitty', 'bear'], back: 'petalGarland', colours: COLOURS.classic, four: false, tune: BUDDY_TUNES[5], hats: 'h' },   // hats 'h' (Jaime, round 10): Storybook Queen and King, a gold circlet Jack, all floating
-    meadow: { name: 'Meadow Friends', court: ['bunny', 'kitty', 'bear'], back: 'web', colours: COLOURS.classic, four: false },
-    garden: { name: 'Bug Garden', court: ['bee', 'ladybird', 'spider'], back: 'web', colours: COLOURS.classic, four: false },
-    pets: { name: 'Royal Pets', court: ['puppy', 'kitten', 'lion'], back: 'stars', colours: COLOURS.classic, four: false },
   };
   const withColours = (deck, four) => Object.assign({}, deck, { colours: four ? COLOURS.four : COLOURS.classic, four });
 
