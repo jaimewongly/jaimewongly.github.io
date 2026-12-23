@@ -14,7 +14,12 @@
   const blank = () => ({ cur: { n: 6, diff: "easy" }, mode: "shows", games: {}, best: {}, solved: {}, endless: {}, opts: { auto: false, mistakes: true, sound: true }, seenHelp: false });
   let S;
   try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = blank(); }
-  S.opts = Object.assign(blank().opts, S.opts || {});
+  // a damaged save never stops the game: anything malformed is dropped
+  const obj = o => !!o && typeof o === "object" && !Array.isArray(o);
+  for (const k of ["cur", "games", "best", "solved", "opts"]) if (!obj(S[k])) S[k] = blank()[k];
+  for (const k of Object.keys(S.games)) if (!obj(S.games[k])) delete S.games[k];
+  for (const k of Object.keys(S.solved)) if (!Array.isArray(S.solved[k])) delete S.solved[k];
+  S.opts = Object.assign(blank().opts, S.opts);
   if (S.mode !== "endless") S.mode = "shows";
   if (!S.endless || typeof S.endless !== "object") S.endless = {};
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode: play on without saving */ } };
@@ -559,17 +564,21 @@
     card.style.translate = `${Math.round(x - o.left - card.offsetLeft)}px ${Math.round(y - o.top - card.offsetTop)}px`;
   }
   const winOverBoard = () => cardOverBoard($("win").querySelector(".wincard"), $("board"));
-  addEventListener("resize", winOverBoard);
 
   function showCard() {
     skipOff();
     if (!parked) $("controls").classList.remove("hide");
-    $("win").hidden = false; winOverBoard();
+    $("win").hidden = false;
+    placeCard();
+    $("next-btn").focus();
+  }
+  function placeCard() {
+    const card = $("win").querySelector(".wincard"), run = $("lane").firstChild;
+    card.style.top = card.style.left = "";
+    winOverBoard();
     // lift the card if it would sit on top of the parked train
     // sit the card over the middle of the grid itself (not the grid plus its tickets),
     // kept on screen and lifted clear of the parked train
-    const card = $("win").querySelector(".wincard"), run = $("lane").firstChild;
-    card.style.top = card.style.left = "";
     const c = card.getBoundingClientRect(), b = $("board").getBoundingClientRect();
     const vw = document.documentElement.clientWidth, vh = window.innerHeight;
     let dx = (b.left + b.width / 2) - (c.left + c.width / 2), dy = (b.top + b.height / 2) - (c.top + c.height / 2);
@@ -579,7 +588,6 @@
     card.style.left = `${Math.round(dx)}px`; card.style.top = `${Math.round(dy)}px`;
     const pc = card.getBoundingClientRect(), pr = $("pipspot").getBoundingClientRect();
     if (pc.left < pr.right && pc.right > pr.left && pc.top < pr.bottom && pc.bottom > pr.top) $("pipspot").classList.add("gone");
-    $("next-btn").focus();
   }
   // solved with squares still empty: grass ripples in across them for her
   function sweepGrass() {
@@ -815,7 +823,8 @@
   let rz = 0;
   window.addEventListener("resize", () => {
     clearTimeout(rz);
-    rz = setTimeout(() => { frame(); if (!ptr) { buildBoard(); } }, 120);
+    // a turn or resize while the card is up places it afresh (its old offsets were for the old screen)
+    rz = setTimeout(() => { frame(); if (!ptr) { buildBoard(); } if (!$("win").hidden) placeCard(); }, 120);
   });
 
   frame();
