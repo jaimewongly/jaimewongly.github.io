@@ -74,6 +74,7 @@
   const save = (() => { const b = { lv: "easy", idx: { easy: 0, medium: 0, hard: 0 }, solved: { easy: [], medium: [], hard: [] }, sound: true }; try { return Object.assign(b, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { return b; } })();
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* private mode */ } };
   SND.on = save.sound !== false;
+  if (save.winSound) SND.win = save.winSound;
 
   // ---------- game state ----------
   let puz, place, seat, undoStack, sel = null, won = false, hintStep = null, hintLevel = 0;
@@ -400,37 +401,73 @@
   function say(html, kind) { $("msg").innerHTML = html ? `<span class="say ${kind || ""}">${html}</span>` : ""; }
 
   // ---------- the win ----------
-  function win() {
+  function win(demo) {
     won = true; sel = null; clearHint(); draw();
     const lv = puz.level, i = save.idx[lv];
-    if (!save.solved[lv].includes(i)) save.solved[lv].push(i);
+    if (!demo && !save.solved[lv].includes(i)) save.solved[lv].push(i);
     persist(); drawNum();
     chipEls.forEach((row) => row.forEach((c) => c.classList.add("ok")));
-    plEls.forEach((el, j) => { el.style.setProperty("--d", (j % 5) * 0.12 + "s"); el.classList.add("hop"); });
-    play("win"); confetti();
+    play("win"); (WIN_FX[save.winFx] || WIN_FX.hop).run();
     say("");
     const left = PACKS[lv].length - save.solved[lv].length;
     $("r-msg").textContent = left ? `Every plushie has the right seat. ${left} ${lv} puzzle${left === 1 ? "" : "s"} to go.` : `You've tucked in every ${lv} puzzle!`;
     setTimeout(() => { if (won) $("ribbon").hidden = false; }, 700);
   }
-  function confetti() {
+  let RUN = 0;   // each new puzzle (or replay) stops the last win animation's timers
+  // ---------- win animations (Jaime picks one in the lab; "hop" until then) ----------
+  const reduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const starP = (k) => `M0,${-11 * k} L${3 * k},${-3 * k} L${11 * k},0 L${3 * k},${3 * k} L0,${11 * k} L${-3 * k},${3 * k} L${-11 * k},0 L${-3 * k},${-3 * k} Z`;
+  const feltHeart = (c, k = 1.15) => `<path d="${heartP(0, 0, k)}" fill="${c}" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/><path d="${heartP(0, 0, k * 0.6)}" fill="none" stroke="${O}" stroke-width="1" stroke-dasharray="1.6 1.6" opacity=".7"/>`;
+  const feltStar = (c, k = 1) => `<path d="${starP(k)}" fill="${c}" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/><path d="${starP(k * 0.55)}" fill="none" stroke="#fffaf3" stroke-width="1" stroke-dasharray="1.6 1.6"/>`;
+  const COLS = ["#ff8fb0", "#f5bf4f", "#8cc98a", "#7fb6e8", "#ff8466"];
+  function confetti(shape) {
     const box = $("confetti"); box.innerHTML = "";
-    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const cols = ["#ff8fb0", "#f5bf4f", "#8cc98a", "#7fb6e8", "#ff8466"];
+    if (reduced()) return;
     for (let k = 0; k < 34; k++) {
-      const c = cols[k % cols.length], d = document.createElement("div");
-      d.innerHTML = `<svg viewBox="-12 -12 24 24" style="left:${Math.random() * 100}vw;--dx:${(Math.random() - 0.5) * 120}px;--r:${(Math.random() - 0.5) * 540}deg;animation-duration:${2.4 + Math.random() * 2}s;animation-delay:${Math.random() * 0.7}s"><path d="${heartP(0, 0, 1.15)}" fill="${c}" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/><path d="${heartP(0, 0, 0.7)}" fill="none" stroke="${O}" stroke-width="1" stroke-dasharray="1.6 1.6" opacity=".7"/></svg>`;
+      const c = shape === "star" ? (k % 3 ? "#f5d98a" : "#fff3d6") : COLS[k % COLS.length], d = document.createElement("div");
+      d.innerHTML = `<svg viewBox="-12 -12 24 24" style="left:${Math.random() * 100}vw;--dx:${(Math.random() - 0.5) * 120}px;--r:${(Math.random() - 0.5) * (shape === "star" ? 180 : 540)}deg;animation-duration:${(shape === "star" ? 3.4 : 2.4) + Math.random() * 2}s;animation-delay:${Math.random() * 0.9}s">${shape === "star" ? feltStar(c) : feltHeart(c)}</svg>`;
       box.appendChild(d.firstChild);
     }
-    setTimeout(() => { box.innerHTML = ""; }, 5600);
+    setTimeout(() => { box.innerHTML = ""; }, 6400);
   }
+  // little things drawn on the board for an effect; cleared with the next puzzle
+  function fx(html, x, y, cls, style) {
+    const d = document.createElement("div"); d.className = "fx " + (cls || ""); d.innerHTML = html;
+    Object.assign(d.style, { left: x + "px", top: y + "px" }, style || {}); stage.appendChild(d); return d;
+  }
+  const order = () => puz.plushies.map((_, i) => i).sort((a, b) => place[a] - place[b] || seat[a] - seat[b]);
+  const topOf = (i) => { const p = seatXY(place[i], seat[i]); return { x: p.x + p.w / 2, y: p.y + p.h * 0.12 }; };
+  const crown = () => ({ x: W / 2, y: L.cb + 4 });
+  const WIN_FX = {
+    hop: { name: "Happy hops", note: "everyone hops in a ripple while felt hearts fall",
+      run() { plEls.forEach((el, j) => { el.style.setProperty("--d", (j % 5) * 0.12 + "s"); el.classList.add("hop"); }); confetti("heart"); } },
+    bedtime: { name: "Bedtime stars", note: "plushies sway sleepily, the carved heart glows and stitched stars drift down",
+      run() { plEls.forEach((el, j) => { el.style.setProperty("--d", (j % 4) * 0.2 + "s"); el.classList.add("sway"); });
+        const c = crown(); fx(`<svg viewBox="-16 -16 32 32"><path d="${heartP(0, 0, 1.5)}" fill="#ffd27a" stroke="${O}" stroke-width="2"/></svg>`, c.x - 16, c.y - 16, "glow"); confetti("star"); } },
+    wave: { name: "Heart wave", note: "one by one, shelf by shelf, each plushie pops up and a little heart floats from it",
+      run() { const run = RUN; order().forEach((i, k) => setTimeout(() => { if (!won || run !== RUN) return; const el = plEls[i]; el.classList.remove("pop1"); void el.offsetWidth; el.classList.add("pop1");
+        const t = topOf(i); fx(`<svg viewBox="-12 -12 24 24">${feltHeart(COLS[k % COLS.length])}</svg>`, t.x - 11, t.y - 14, "rise"); play("pick"); }, 160 * k)); } },
+    twirl: { name: "Twirl and sparkle", note: "plushies twirl in turn while sparkles burst out of the carved heart",
+      run() { plEls.forEach((el, j) => { el.style.setProperty("--d", j * 0.09 + "s"); el.classList.add("twirl"); });
+        const c = crown(); for (let k = 0; k < 14; k++) { const a = (k / 14) * Math.PI * 2, d = 90 + (k % 3) * 40;
+          fx(`<svg viewBox="-12 -12 24 24">${feltStar(COLS[k % COLS.length], 0.9)}</svg>`, c.x - 10, c.y - 10, "burst", { "--bx": Math.cos(a) * d + "px", "--by": Math.abs(Math.sin(a)) * d * 1.6 + 20 + "px" }); } } },
+    bigheart: { name: "Big felt heart", note: "a big stitched heart puffs up over the bookcase and bursts into little hearts",
+      run() { const run = RUN; const cx = W / 2, cy = L.panelBot / 2;
+        fx(`<svg viewBox="-24 -24 48 48">${feltHeart("#ff8fb0", 2.6)}</svg>`, cx - 80, cy - 80, "big");
+        setTimeout(() => { if (!won || run !== RUN) return; for (let k = 0; k < 18; k++) { const a = (k / 18) * Math.PI * 2, d = 110 + (k % 3) * 40;
+          fx(`<svg viewBox="-12 -12 24 24">${feltHeart(COLS[k % COLS.length])}</svg>`, cx - 11, cy - 11, "burst", { "--bx": Math.cos(a) * d + "px", "--by": Math.sin(a) * d + "px" }); }
+          plEls.forEach((el) => el.classList.add("squish")); }, 900); } },
+    nightlight: { name: "Night lights", note: "the bookcase dims and a little star lights up over each plushie in turn",
+      run() { const run = RUN; fx("", x0, L.inTop, "dim", { width: x1 - x0 + "px", height: L.panelBot - L.inTop + "px" });
+        order().forEach((i, k) => setTimeout(() => { if (!won || run !== RUN) return; const t = topOf(i); fx(`<svg viewBox="-12 -12 24 24">${feltStar("#f5d98a", 0.9)}</svg>`, t.x - 10, t.y - 24, "lamp"); plEls[i].classList.add("sway"); }, 400 + 220 * k)); } },
+  };
 
   // ---------- start a puzzle ----------
   function start(lv, i) {
     save.lv = lv; save.idx[lv] = Math.max(0, Math.min(PACKS[lv].length - 1, i)); persist();
     puz = load(lv, save.idx[lv]);
     place = puz.plushies.map(() => -1); seat = place.slice(); undoStack = []; sel = null; won = false;
-    $("ribbon").hidden = true; $("confetti").innerHTML = "";
+    RUN++; $("ribbon").hidden = true; $("confetti").innerHTML = ""; stage.querySelectorAll(".fx").forEach((e) => e.remove());
     clearHint(); build(); draw(); drawTabs(); drawNum();
     say(lv === "easy" && save.idx.easy === 0 && !save.solved.easy.length ? "Tap a plushie, then tap a seat on a shelf that fits its rules." : "");
   }
@@ -488,5 +525,14 @@
   requestAnimationFrame(fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   try { if (!localStorage.getItem(KEY + "-seen")) { localStorage.setItem(KEY + "-seen", "1"); setTimeout(() => $("help").click(), 400); } } catch (e) { /* ignore */ }
-  window.__STUFFY = { get puz() { return puz; }, get place() { return place; }, moveTo, start, hint };   // for tests
+  // the lab (?lab): play a win on the current puzzle without counting it, and keep Jaime's picks
+  function demoWin(k) {
+    if (k) save.winFx = k;
+    const lv = save.lv, i = save.idx[lv];
+    start(lv, i);
+    const used = puz.shelves.map(() => 0);
+    puz.solution.forEach((s, j) => { place[j] = s; seat[j] = used[s]++; });
+    draw(); setTimeout(() => win(true), 380);
+  }
+  window.__STUFFY = { get puz() { return puz; }, get place() { return place; }, moveTo, start, hint, demoWin, WIN_FX, chipInner, save, persist };   // tests and the lab
 })();
