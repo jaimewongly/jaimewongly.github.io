@@ -13,6 +13,8 @@
   const DEFAULTS = { mode: "endless", n: 6, diff: "easy", sound: true, mistakes: true, seenHow: false, games: {}, best: {}, daily: {} };
   let store;
   try { store = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(STORE) || "{}")); } catch (e) { store = Object.assign({}, DEFAULTS); }
+  const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+  for (const k of ["games", "best", "daily"]) if (!isObj(store[k])) store[k] = {};   // a damaged save can't stop the game
   if (!SIZES.includes(store.n)) store.n = 6;
   if (!DIFFS.includes(store.diff)) store.diff = "easy";
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) { /* private mode */ } };
@@ -74,10 +76,12 @@
   async function openGame(fresh) {
     persist(); stopClock(); SND.stopWin();
     const token = ++openToken, key = keyFor();
-    const saved = store.games[key];
-    hideWin();
-    if (saved && saved.beads && !fresh && (store.mode === "daily" || !saved.done)) { setGame(key, saved); return; }
     const { n, diff } = store.mode === "daily" ? DAILY : store;
+    // a saved puzzle is only reopened when it's whole and the right size
+    const g0 = store.games[key], N = n * n, E = M.grid(n).E;
+    const saved = isObj(g0) && g0.n === n && Array.isArray(g0.beads) && g0.beads.length === N && Array.isArray(g0.solution) && g0.solution.length === E ? g0 : null;
+    hideWin();
+    if (saved && !fresh && (store.mode === "daily" || !saved.done)) { if (typeof saved.time !== "number") saved.time = 0; setGame(key, saved); return; }
     showLoading(true);
     const p = await makePuzzle(n, diff, store.mode === "daily" ? dailySeed() : null);
     if (token !== openToken) return;   // picked something else meanwhile
