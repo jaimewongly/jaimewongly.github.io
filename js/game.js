@@ -879,7 +879,7 @@
     demoRAF = requestAnimationFrame(tick);
   }
   function stopDemo() { cancelAnimationFrame(demoRAF); demoRAF = 0; }
-  const openHelp = () => { $("help").showModal(); startDemo(); };
+  const openHelp = () => { $("help").showModal(); $("help").scrollTop = 0; startDemo(); };
   $("help-btn").addEventListener("click", () => { SND.tap(); openHelp(); });
   $("help").addEventListener("close", () => { stopDemo(); if (!S.seenHelp) { S.seenHelp = true; save(); } });
   $("settings-btn").addEventListener("click", () => {
