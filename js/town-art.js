@@ -617,6 +617,681 @@ ART2.cottage = (v = 0) => {
   // Swapping a building never changes its place's games, sign or spot. Saves keep the version's id, never its
   // position in the list, so new versions can go anywhere. The first version is each place's default.
   // Entry: { id, name, draw(o), box: [minX, minY, w, h] for the option tile, perch (castle only), icon(o) optional }.
+// ===== swaps-A.js (artist A's approved building versions, round 3 final, 2026-12-23) =====
+// Town closet, artist A: alternate versions of the Castle, Observatory, Windmill Garden, Book Nook and Bakery.
+// Load after art.js, art2.js, art3.js, art4.js (and art5.js). Same interface as the town buildings: each draw()
+// returns an SVG string with the anchor at (0,0) = middle of the ground line, y going up as negative numbers.
+// Flat fills, one warm-brown outline, no gradients. Everything stays inside the place's own box (see BOX below).
+// Castle versions carry perch: [x, y], the spot where the top friend's feet go. The friend is drawn BEFORE the
+// castle (as in the town), so nothing is drawn in the space above a perch.
+const SWAPS_A = (() => {
+  // the town's own drawings, kept by reference so the town can later point its names at this list
+  const obs0 = observatory, mill0 = windmill2, nook0 = booknook2;
+  const DK = "#8a5c40", GRN = "#8fcf8a", LEAF = "#5aa86a", NAVY = "#5f6f9e", BUN = "#e8ad74", TAN = "#e3c48d", ORG = "#f6a05c",
+    TERRA = "#e8a06a", ICE = "#f3fafd", GLASS = "#e3f4f1", COOKIE = "#d9a871", ROOFG = "#74c3a0";
+  const p = (d, f = "none", s = S) => `<path d="${d}" fill="${f}" ${s}/>`;
+  const r = (x, y, w, h, f, rx = 0, s = S) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${s}/>`;
+  const c = (x, y, rad, f, s = S15) => `<circle cx="${x}" cy="${y}" r="${rad}" fill="${f}" ${s}/>`;
+  const e = (x, y, rx, ry, f, s = S) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${s}/>`;
+  const ln = (d, col = INK, w = 1.5) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const dot = (x, y, rad, f = INK) => `<circle cx="${x}" cy="${y}" r="${rad}" fill="${f}"/>`;
+  const at = (x, y, rot, inner) => `<g transform="translate(${x} ${y}) rotate(${rot})">${inner}</g>`;
+  const door = (x, w, h, f = WOOD, s = S) => p(`M${x - w / 2},0 V${-h + w / 2} A${w / 2},${w / 2} 0 0 1 ${x + w / 2},${-h + w / 2} V0Z`, f, s);
+  const knob = (x, y) => dot(x, y, 1.4);
+  const win = (x, y, w = 11, h = 11, f = SEA) => r(x, y, w, h, f, 2, S15) + ln(`M${x + w / 2},${y} v${h} M${x},${y + h / 2} h${w}`, INK, 1);
+  const rwin = (x, y, rad, f = SEA) => c(x, y, rad, f) + ln(`M${x},${y - rad} v${rad * 2} M${x - rad},${y} h${rad * 2}`, INK, 1);
+  const cren = (x, y, w, f) => { let o = ""; const n = Math.round(w / 7.4); const cw = w / (n * 2 - 1); for (let i = 0; i < n; i++) o += `<rect x="${x + i * cw * 2}" y="${y - 6}" width="${cw}" height="7" fill="${f}" ${S15}/>`; return o; };
+  const scal = (x0, x1, y, n, a, b, ry = 6) => { let o = ""; const w = (x1 - x0) / n; for (let i = 0; i < n; i++) o += `<path d="M${x0 + i * w},${y} a${w / 2},${ry} 0 0 0 ${w},0Z" fill="${i % 2 ? a : b}" ${S15}/>`; return o; };
+  const bookRow = (x, y, cols, w = 4.6) => cols.map((col, i) => { const h = i % 3 === 1 ? 9 : 10.5; return `<rect x="${x + i * w}" y="${y - h}" width="${w}" height="${h}" fill="${col}" stroke="${INK}" stroke-width="1"/>`; }).join("");
+  const openBook = (x, y, s = 1, f = YEL) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0,-4 Q-5,-7 -10,-5 V3 Q-5,1 0,4 Q5,1 10,3 V-5 Q5,-7 0,-4Z" fill="${f}" ${S15}/><path d="M0,-4 V4" stroke="${INK}" stroke-width="1.2"/></g>`;
+  const moat = (isle = GRASS2, sea = SEA, rip = CREAM) => e(0, 5, 64, 16, sea) + ln(`M-40,12 q4,-3 8,0 M30,13 q4,-3 8,0 M-52,4 q3,-2 6,0`, rip, 1.6) + e(0, 0, 50, 9, isle);
+  const bridge = (w = 10, f = WOOD, df = DK) => p(`M${-w},0 V-17 A${w},${w} 0 0 1 ${w},-17 V0Z`, df) + p(`M${-w},0 H${w} L${w + 3},17 H${-w - 3}Z`, f) + ln(`M${-w - .8},5.5 H${w + .8} M${-w - 1.8},11 H${w + 1.8}`, INK, 1.3);
+  const cookie = (x, y, rad) => c(x, y, rad, COOKIE) + dot(x - rad * .35, y - rad * .25, rad * .17, DK) + dot(x + rad * .3, y - rad * .1, rad * .17, DK) + dot(x - rad * .05, y + rad * .4, rad * .17, DK);
+  const carrot = (x) => `<g transform="translate(${x} -3)"><path d="M0,-2 q-2,-7 -5,-8 M0,-2 q2,-8 5,-9 M0,-2 v-10" fill="none" stroke="${LEAF}" stroke-width="2" stroke-linecap="round"/><path d="M-3.5,0 a3.5,3.5 0 0 1 7,0Z" fill="${ORG}" ${S15}/></g>`;
+  const blades = (y, fill = CREAM, hub = YEL, rot = 24) => { const b = (a) => `<g transform="rotate(${a})"><path d="M0,0 V-38" ${S}/><rect x="1" y="-38" width="11" height="25" fill="${fill}" ${S15}/><path d="M1,-30 h11 M1,-22 h11 M6.5,-38 v25" stroke="${INK}" stroke-width="1"/></g>`;
+    return `<g transform="translate(0 ${y}) rotate(${rot})">${b(0)}${b(90)}${b(180)}${b(270)}<circle r="4.5" fill="${hub}" ${S}/></g>`; };
+  const planter = (x0 = 19) => p(`M${x0},4 Q${x0},-4 ${x0 + 8},-4 H${x0 + 28} Q${x0 + 36},-4 ${x0 + 36},4Z`, "#b98a66");
+  const scope = (x, y, rot, body = YEL, tip = CORAL, len = 30) => at(x, y, rot, r(-4, -5, len, 10, body, 2) + r(len - 8, -7, 7, 14, tip, 2));
+  const wheel = (x, y, R) => `<circle cx="${x}" cy="${y}" r="${R}" fill="none" stroke="${INK}" stroke-width="5" stroke-dasharray="3 ${(2 * Math.PI * R / 9 - 3).toFixed(2)}"/>`
+    + [0, 45, 90, 135].map(a => `<g transform="rotate(${a} ${x} ${y})">${ln(`M${x - R + 3},${y} H${x + R - 3}`, INK, 4.4)}${ln(`M${x - R + 3},${y} H${x + R - 3}`, WOODL, 1.6)}</g>`).join("")
+    + `<circle cx="${x}" cy="${y}" r="${R - 3}" fill="none" stroke="${INK}" stroke-width="7.5"/><circle cx="${x}" cy="${y}" r="${R - 3}" fill="none" stroke="${WOOD}" stroke-width="3.8"/>` + c(x, y, 3.4, YEL);
+  const stream = () => e(34, 3, 20, 4.5, SEA, S15) + ln("M22,4 q3,-2 6,0 M40,4.5 q3,-2 6,0", CREAM, 1.5);
+  const crescent = (x, y, s = 1, f = YEL) => `<path transform="translate(${x} ${y}) scale(${s})" d="M2,-8 A8,8 0 1 0 8,3 A6.5,6.5 0 0 1 2,-8Z" fill="${f}" stroke="${INK}" stroke-width="${1.5 / s}" stroke-linejoin="round"/>`;
+
+  // ------------------------------------------------------------------ CASTLE
+  function kit(o) {
+    const st = o.stone || STONE, tw = o.tower || "#e6dccb", wf = o.win || SOFT;
+    return (o.base || moat(o.isle, o.sea, o.rip)) + (o.under || "")
+      + r(-10, -76, 20, 34, st) + cren(-12, -76, 24, st) + r(-3, -66, 6, 10, wf, 3, S15)
+      + r(-24, -46, 48, 46, st) + cren(-26, -46, 52, st)
+      + [-36, 36].map((x, i) => r(x - 10, -54, 20, 54, tw) + o.top(x, i) + (o.twin ? o.twin(x, i) : r(x - 3, -42, 6, 10, wf, 3, S15))).join("")
+      + ln("M-16,-30 h8 M10,-36 h8 M-18,-12 h7 M12,-14 h7", o.brick || "#d2c6b2", 2)
+      + (o.deco || "") + bridge(10, o.plank, o.door);
+  }
+  function frostyCastle() {
+    return kit({ stone: ICE, tower: "#dceff8", brick: "#c5e2f0", isle: CREAM, sea: "#cfeaf6", win: "#7fa8c9",
+      top: (x) => p(`M${x - 14},-54 L${x},-80 L${x + 14},-54Z`, BLUE) + p(`M${x - 5.4},-70 L${x},-80 L${x + 5.4},-70 q-2.7,3 -5.4,0 q-2.7,3 -5.4,0Z`, CREAM, S15),
+      deco: star(-15, -24, 5, CREAM) + star(15, -26, 4, CREAM) + c(-52, 3, 5, CREAM) + c(-52, -5, 3.6, CREAM) + dot(-50.5, -5, 1, CORAL) });
+  }
+  function gemPalace() {
+    const gem = (x, f) => p(`M${x - 10},-54 V-66 L${x},-80 L${x + 10},-66 V-54Z`, f) + ln(`M${x - 10},-66 L${x},-61 L${x + 10},-66 M${x},-61 V-54`, INK, 1.2) + ln(`M${x - 6},-64 L${x - 2},-72`, CREAM, 1.6);
+    return kit({ stone: "#fff6e6", tower: "#fdebd0", brick: "#ecd6b6",
+      top: (x, i) => gem(x, i ? TEAL : CORAL),
+      deco: p("M-6.5,-37 L-3.5,-42 H3.5 L6.5,-37 L0,-30Z", YEL, S15) + ln("M-6.5,-37 H6.5", INK, 1) + star(-58, -44, 4, CREAM) + star(58, -34, 3.5, CREAM) });
+  }
+  function starKeep() {
+    return kit({ tower: CREAM, sea: NAVY, rip: YEL, isle: "#e6ddcf",
+      under: dot(-30, 3, 3, "#d2c6b2") + dot(34, 2, 2.4, "#d2c6b2") + dot(-18, 6, 1.8, "#d2c6b2"),
+      top: (x) => p(`M${x - 10},-18 L${x - 17},0 H${x - 10}Z`, YEL) + p(`M${x + 10},-18 L${x + 17},0 H${x + 10}Z`, YEL) + p(`M${x - 10},-54 Q${x - 9},-70 ${x},-80 Q${x + 9},-70 ${x + 10},-54Z`, CORAL) + r(x - 10, -27, 20, 4, TEAL, 0, S15),
+      twin: (x) => c(x, -40, 4.5, SEA),
+      deco: star(-15, -24, 5, YEL) + c(14, -25, 4.2, CORAL) + ln("M7,-23.5 Q14,-26 21,-26.5", INK, 1.2) });
+  }
+  function blockCastle() {
+    return moat()
+      + r(-42, -24, 24, 24, CORAL, 2) + c(-30, -12, 5, CREAM) + r(-39, -46, 18, 22, CREAM, 1) + r(-33, -40, 6, 9, SOFT, 3, S15) + p("M-43,-46 L-30,-66 L-17,-46Z", TEAL)
+      + r(18, -24, 24, 24, TEAL, 2) + c(30, -12, 5, YEL) + r(21, -46, 18, 22, CREAM, 1) + r(27, -40, 6, 9, SOFT, 3, S15) + p("M17,-46 L30,-66 L43,-46Z", CORAL)
+      + p("M-9,0 V-13 A9,9 0 0 1 9,-13 V0Z", DK) + p("M-18,0 V-30 H18 V0 H9 V-13 A9,9 0 0 0 -9,-13 V0Z", YEL)
+      + r(-13, -54, 26, 24, BLUE, 2) + star(0, -42, 6.5, YEL) + r(-18, -60, 36, 6, WOODL, 2)
+      + p("M-9,0 H9 L12,17 H-12Z", WOODL) + ln("M-9.8,5.5 H9.8 M-10.8,11 H10.8", INK, 1.3);
+  }
+  function rookCastle() {
+    const pawn = (x, f) => r(x - 10, -6, 20, 6, f, 2) + p(`M${x - 7},-6 Q${x - 3},-16 ${x - 4},-27 H${x + 4} Q${x + 3},-16 ${x + 7},-6Z`, f) + e(x, -28, 8, 3, f, S15) + c(x, -38, 8.5, f, S);
+    const ST = "#fff6e6";
+    return moat("#f1d89c") + p("M-34,-3 h9 l-1,5 h-9Z M-14,3 h9 l-1,5 h-9Z M22,-3 h9 l1,5 h-9Z M8,3 h9 l1,5 h-9Z", "#dcc07c", "")
+      + pawn(-40, "#b07a52") + pawn(40, ST)
+      + r(-22, -7, 44, 7, ST, 2) + p("M-16,-7 L-11,-50 H11 L16,-7Z", ST) + r(-15, -57, 30, 7, ST, 2) + r(-17, -72, 34, 15, ST) + cren(-18, -72, 36, ST)
+      + r(-3, -46, 6, 10, SOFT, 3, S15) + ln("M-13,-64 h6 M7,-64 h6", "#ecd6b6", 2) + bridge(7);
+  }
+  function cardCastle() {
+    const card = (x1, y1, x2, y2, f) => ln(`M${x1},${y1} L${x2},${y2}`, INK, 7) + ln(`M${x1},${y1} L${x2},${y2}`, f, 4);
+    const A = (x, y0, a, b) => card(x - 13, y0, x - 1.5, y0 - 27, a) + card(x + 13, y0, x + 1.5, y0 - 27, b);
+    return moat()
+      + A(-30, -1, CORAL, CREAM) + A(0, -1, TEAL, CREAM) + A(30, -1, CREAM, CORAL)
+      + card(-33, -32, 33, -32, CREAM)
+      + A(-15, -36, CREAM, TEAL) + A(15, -36, CORAL, CREAM)
+      + card(-19, -67, 19, -67, CREAM)
+      + at(-50, 4, -12, r(-6, -17, 12, 17, CREAM, 2, S15) + heart(0, -9, .8, CORAL)) + at(50, 4, 12, r(-6, -17, 12, 17, CREAM, 2, S15) + p("M0,-13 l3.5,4.5 l-3.5,4.5 l-3.5,-4.5Z", CORAL, S15))
+      + p("M-9,2 H9 L12,17 H-12Z", CREAM) + heart(0, 9, 1.2, CORAL);
+  }
+  function clockKeep() {
+    return moat()
+      + [-36, 36].map(x => r(x - 10, -44, 20, 44, "#e6dccb") + p(`M${x - 14},-44 L${x},-66 L${x + 14},-44Z`, TEAL) + flag(x, -66, YEL, 9) + r(x - 3, -34, 6, 10, SOFT, 3, S15)).join("")
+      + r(-26, -30, 52, 30, STONE) + cren(-27, -30, 54, STONE)
+      + r(-16, -70, 32, 70, STONE) + cren(-18, -70, 36, STONE)
+      + c(0, -48, 11.5, CREAM, S) + ln("M0,-57 v2 M0,-41 v2 M-9,-48 h2 M7,-48 h2", INK, 1.3) + ln("M0,-48 V-55 M0,-48 L5,-45", INK, 1.8) + dot(0, -48, 1.4, CORAL)
+      + r(-24, -22, 5, 9, SOFT, 2.5, S15) + r(19, -22, 5, 9, SOFT, 2.5, S15) + bridge(8);
+  }
+  function treeFort() {
+    return moat()
+      + p("M-11,0 Q-8,-22 -12,-40 H12 Q8,-22 11,0Z", WOOD)
+      + at(31, -62, 15, ln("M0,0 V-15", INK, 2) + p("M0,-15 L9,-12 L0,-8.5Z", CORAL, S15))
+      + p("M-40,-36 Q-50,-52 -34,-62 Q-28,-76 -8,-72 Q0,-78 10,-72 Q30,-76 34,-62 Q50,-50 40,-36 Q20,-28 0,-32 Q-20,-28 -40,-36Z", GRN)
+      + ln("M-30,-58 q4,-7 12,-8", CREAM, 1.8)
+      + rwin(-22, -48, 5.5, YEL) + rwin(22, -48, 5.5, YEL)
+      + ln("M-13,-70 L-8,-63 M13,-70 L8,-63", INK, 2)
+      + ln("M-19,-75 V-85 M-6.5,-75 V-85 M6.5,-75 V-85 M19,-75 V-85 M-20,-85 H20", INK, 2)
+      + r(-22, -76, 44, 6, WOODL, 2)
+      + bridge(6.5);
+  }
+  function pagodaPalace() {
+    const roof = (cx, y, hw, f) => p(`M${cx - hw - 8},${y + 2} Q${cx - hw},${y - 2} ${cx - hw + 5},${y - 12} H${cx + hw - 5} Q${cx + hw},${y - 2} ${cx + hw + 8},${y + 2} L${cx + hw + 3},${y + 5} H${cx - hw - 3}Z`, f);
+    return e(4, 5, 64, 15, SEA) + ln("M-38,12 q4,-3 8,0 M34,13 q4,-3 8,0", CREAM, 1.6) + e(4, 0, 54, 9, GRASS2)
+      + r(-18, -30, 36, 30, WALL) + r(-13, -58, 26, 16, WALL) + r(-8, -84, 16, 14, WALL)
+      + r(-9, -54, 6, 8, YEL, 1, S15) + r(3, -54, 6, 8, YEL, 1, S15) + r(-3, -81, 6, 8, YEL, 1, S15)
+      + roof(0, -30, 20, CORAL) + roof(0, -58, 13, CORAL) + roof(0, -84, 9, CORAL)
+      + ln("M0,-96 V-102", INK, 2) + c(0, -105, 3.2, YEL)
+      + r(18, -40, 32, 40, "#e6dccb") + cren(16, -40, 36, "#e6dccb") + c(34, -20, 7, SEA)
+      + bridge(7, WOOD, DK);
+  }
+  function cloudCastle() {
+    return kit({ stone: "#fff6e6", tower: "#fdebd0", brick: "#ecd6b6", plank: CREAM,
+      base: p("M-52,19 Q-67,19 -66,8 Q-65,-3 -51,-2 Q-46,-9 -36,-6 H36 Q46,-9 51,-2 Q65,-3 66,8 Q67,19 52,19Z", CREAM) + ln("M-44,11 q5,-4 10,0 M32,12 q5,-4 10,0", "#e6dccb", 1.8),
+      top: (x) => p(`M${x - 14},-54 L${x},-80 L${x + 14},-54Z`, YEL) + flag(x, -80, CORAL, 10),
+      deco: heart(0, -35, 1.4) + star(-59, -34, 4, YEL) + star(59, -46, 3.5, YEL) });
+  }
+  // five plain, classic castles
+  function gatehouseCastle() {
+    const TW = "#e6dccb";
+    const gt = (x) => r(x - 9, -52, 18, 52, TW) + r(x - 11, -59, 22, 8, TW, 1) + cren(x - 11.5, -59, 23, TW) + r(x - 2.5, -42, 5, 9, SOFT, 2.5, S15) + r(x - 2.5, -24, 5, 9, SOFT, 2.5, S15);
+    return moat()
+      + r(-46, -28, 92, 28, STONE) + cren(-47, -28, 94, STONE)
+      + r(-13, -76, 26, 40, STONE) + cren(-15, -76, 30, STONE) + r(-3, -66, 6, 10, SOFT, 3, S15)
+      + r(-12, -40, 24, 40, STONE) + cren(-13, -40, 26, STONE)
+      + gt(-20) + gt(20)
+      + ln("M-40,-16 h7 M33,-12 h7", "#d2c6b2", 2)
+      + p("M-5,-36 h10 v6 q0,5 -5,7 q-5,-2 -5,-7Z", YEL, S15)
+      + bridge(8) + ln("M-3.5,-24 V-1 M3.5,-24 V-1 M-7.5,-9 H7.5 M-7.5,-17 H7.5", "#b98a66", 1.3);
+  }
+  function oldKeep() {
+    const TW = "#e6dccb";
+    const bart = (x) => p(`M${x - 7},-30 L${x},-21 L${x + 7},-30Z`, TW) + r(x - 7, -52, 14, 22, TW) + p(`M${x - 10},-52 L${x},-71 L${x + 10},-52Z`, TEAL) + r(x - 2.2, -46, 4.4, 8, SOFT, 2.2, S15);
+    return moat()
+      + r(-17, -64, 34, 64, STONE) + r(-20, -72, 40, 9, STONE, 1) + cren(-20.5, -72, 41, STONE)
+      + r(-3, -54, 6, 10, SOFT, 3, S15) + ln("M-12,-42 h7 M6,-50 h7 M-13,-30 h6", "#d2c6b2", 2)
+      + bart(-24) + bart(24)
+      + r(-42, -22, 84, 22, TW) + cren(-43, -22, 86, TW)
+      + ln("M-34,-10 h7 M26,-13 h7", "#cfc2ad", 2)
+      + bridge(8);
+  }
+  function storybookCastle() {
+    const ST = "#fff6e6", TW = "#fdebd0";
+    return moat()
+      + r(-12, -72, 24, 30, ST) + cren(-14, -72, 28, ST) + r(-3, -63, 6, 10, SOFT, 3, S15)
+      + r(-26, -44, 54, 44, ST) + cren(-27, -44, 56, ST)
+      + r(-45, -70, 18, 70, TW) + p("M-49,-70 L-36,-98 L-23,-70Z", CORAL) + flag(-36, -98, YEL, 10) + r(-39, -58, 6, 10, SOFT, 3, S15) + r(-39, -34, 6, 10, SOFT, 3, S15)
+      + r(27, -48, 18, 48, TW) + p("M23,-48 L36,-72 L49,-48Z", CORAL) + flag(36, -72, YEL, 10) + r(33, -36, 6, 10, SOFT, 3, S15)
+      + ln("M-16,-30 h8 M10,-34 h8 M12,-12 h7", "#ecd6b6", 2)
+      + rwin(0, -34, 5, SEA)
+      + bridge(9);
+  }
+  function hilltopCastle() {
+    const TW = "#e6dccb";
+    return moat()
+      + p("M-45,0 Q-42,-22 -24,-25 H24 Q42,-22 45,0Z", "#b9dd9c")
+      + ln("M0,0 q-9,-6 0,-12 q8,-6 1,-12", INK, 7.5) + ln("M0,0 q-9,-6 0,-12 q8,-6 1,-12", "#f6e7c6", 4.5)
+      + `<g transform="translate(0 -24)">`
+      + r(-9, -52, 18, 24, STONE) + cren(-11, -52, 22, STONE) + r(-2.5, -45, 5, 8, SOFT, 2.5, S15)
+      + r(-20, -30, 40, 30, STONE) + cren(-21, -30, 42, STONE)
+      + [-27, 27].map(x => r(x - 8, -36, 16, 36, TW) + p(`M${x - 11},-36 L${x},-56 L${x + 11},-36Z`, TEAL) + flag(x, -56, YEL, 9) + r(x - 2.5, -27, 5, 8, SOFT, 2.5, S15)).join("")
+      + p("M-6.5,0 V-11 A6.5,6.5 0 0 1 6.5,-11 V0Z", DK)
+      + `</g>`
+      + p("M-8,2 H8 L11,17 H-11Z", WOOD) + ln("M-8.8,7 H8.8 M-9.8,12 H9.8", INK, 1.3);
+  }
+  function bannerFort() {
+    const ST = "#eaeef0", TW = "#dbe2e5";
+    const ban = (x, y, f) => p(`M${x - 5},${y} h10 v15 l-5,-4 l-5,4Z`, f, S15) + dot(x, y + 5.5, 1.7, YEL);
+    return moat()
+      + r(-13, -74, 26, 36, ST) + cren(-15, -74, 30, ST)
+      + r(-26, -42, 52, 42, ST) + cren(-27, -42, 54, ST)
+      + [-36, 36].map(x => r(x - 11, -58, 22, 58, TW) + cren(x - 12, -58, 24, TW) + flag(x, -64, CORAL, 12) + ban(x, -46, CORAL) + r(x - 2.5, -22, 5, 9, SOFT, 2.5, S15)).join("")
+      + ban(0, -66, TEAL)
+      + ln("M-20,-30 h7 M13,-34 h7 M-21,-12 h6 M14,-14 h6", "#c6d0d4", 2)
+      + bridge(9) + ln("M-4,-25 V-1 M4,-25 V-1 M-8.5,-9 H8.5 M-8.5,-17 H8.5", "#b98a66", 1.3);
+  }
+
+  // ------------------------------------------------------------- OBSERVATORY
+  function rocketPad() {
+    return r(-36, -4, 72, 4, STONE, 2)
+      + r(-31, -46, 7, 42, STONE, 0, S15) + ln("M-31,-4 l7,-8 l-7,-8 l7,-8 l-7,-8 l7,-8", INK, 1.2) + r(-24, -41, 14, 4, YEL, 0, S15)
+      + p("M-8,-26 L-19,-4 H-8Z", CORAL) + p("M12,-26 L23,-4 H12Z", CORAL)
+      + r(-4, -8, 12, 4, SOFT, 1, S15)
+      + p("M-9,-8 Q-12,-40 2,-70 Q16,-40 13,-8Z", CREAM) + p("M-4.87,-51.82 Q-2.2,-61 2,-70 Q6.2,-61 8.87,-51.82Z", CORAL)
+      + c(2, -34, 5.5, SEA, S)
+      + r(22, -18, 22, 14, WALL) + r(20, -22, 26, 5, TEAL, 2, S15) + r(29, -13, 7, 9, WOOD, 0, S15) + ln("M38,-22 v-7", INK, 1.5) + c(38, -31, 2.2, YEL)
+      + star(-37, -62, 5) + star(30, -54, 4, CREAM) + star(-16, -72, 3.5, CREAM);
+  }
+  function moonDome() {
+    return scope(12, -58, -38, TEAL, CORAL, 26)
+      + c(0, -40, 26, "#fff1c4", S) + dot(-10, -48, 5, "#ecd9a0") + dot(9, -36, 4, "#ecd9a0") + dot(5, -55, 3, "#ecd9a0") + dot(-15, -31, 2.5, "#ecd9a0")
+      + r(-22, -15, 44, 15, WALL) + r(-26, -18, 52, 5, TEAL, 2.5, S15)
+      + door(0, 11, 11, WOOD) + c(-13, -6, 2.8, SEA) + c(13, -6, 2.8, SEA)
+      + star(-36, -62, 5) + star(40, -28, 4, CREAM) + star(-38, -34, 3.2, CREAM);
+  }
+  function planetarium() {
+    return p("M-36,-18 A36,32 0 0 1 36,-18Z", BLUE)
+      + dot(-18, -32, 1.8, CREAM) + dot(-4, -42, 1.8, CREAM) + dot(12, -36, 1.8, CREAM) + dot(23, -26, 1.5, CREAM) + dot(-27, -24, 1.5, CREAM) + dot(2, -28, 1.4, YEL)
+      + r(-40, -20, 80, 20, WALL) + r(-42, -23, 84, 5, STONE, 2, S15)
+      + [-31, -18, 13, 26].map(x => r(x, -18, 5, 18, CREAM, 0, S15)).join("") + door(0, 12, 14, WOOD)
+      + ln("M0,-50 V-57", INK, 2) + c(0, -64, 7.5, YEL, S)
+      + `<ellipse cx="0" cy="-64" rx="13.5" ry="3.6" transform="rotate(-18 0 -64)" fill="none" stroke="${INK}" stroke-width="4.4"/><ellipse cx="0" cy="-64" rx="13.5" ry="3.6" transform="rotate(-18 0 -64)" fill="none" stroke="${CORAL}" stroke-width="1.8"/>`
+      + star(-38, -50, 4.5, CREAM) + star(40, -46, 5);
+  }
+  function starTower() {
+    return r(14, -16, 24, 16, WALL) + p("M12,-16 A14,12 0 0 1 40,-16Z", MINT) + c(26, -8, 3, SEA)
+      + p("M-14,0 L-10,-44 H10 L14,0Z", WALL) + r(-3, -36, 6, 9, SEA, 3, S15)
+      + scope(4, -55, -30, YEL, CORAL, 22)
+      + p("M-11,-49 A11,11 0 0 1 11,-49Z", MINT) + r(-15, -49, 30, 5, TEAL, 2, S15)
+      + ln("M0,-60 V-63", INK, 2) + star(0, -70, 8, YEL)
+      + door(0, 10, 13, WOOD)
+      + star(-30, -50, 5, CREAM) + star(-24, -68, 3.5) + star(40, -38, 4, CREAM);
+  }
+  function radioDish() {
+    return r(-24, -22, 48, 22, WALL) + r(-28, -26, 56, 6, TEAL, 3, S15)
+      + door(-11, 10, 14, WOOD) + r(3, -17, 15, 9, SEA, 2, S15) + ln("M5,-12 h3 l2,-3 l2,5 l2,-2 h2", INK, 1)
+      + p("M-5,-26 L0,-42 L5,-26Z", STONE)
+      + at(0, -45, 32, p("M-24,0 A24,14 0 0 0 24,0Z", CREAM) + e(0, 0, 24, 4.5, MINT, S15) + ln("M0,0 V-15", INK, 1.8) + c(0, -17, 3, CORAL))
+      + ln("M22,-68 q6,3 6,9 M27,-74 q10,4 10,15", CORAL, 2)
+      + star(-34, -52, 5) + star(-18, -68, 3.5, CREAM) + star(40, -30, 4, CREAM);
+  }
+  function midnightDome() {
+    return r(-23, -26, 46, 26, WALL) + p("M-25,-26 A25,25 0 0 1 25,-26Z", NAVY)
+      + dot(-15, -35, 1.7, YEL) + dot(-8, -45, 1.5, CREAM) + dot(-19, -29, 1.3, CREAM) + dot(18, -33, 1.6, CREAM)
+      + p("M-3,-50 Q2,-40 4,-26 H12 Q11,-42 5,-50Z", YEL, S15)
+      + scope(9, -40, -38, CREAM, TEAL)
+      + r(-27, -28, 54, 5, YEL, 2.5, S15) + door(0, 12, 18, WOOD)
+      + c(-14, -13, 3.5, YEL) + c(14, -13, 3.5, YEL)
+      + crescent(-36, -56, 1) + star(38, -22, 4.5, CREAM) + star(-14, -68, 3.5, CREAM);
+  }
+  function saucer() {
+    return ln("M-18,-14 L-26,0 M18,-14 L26,0", INK, 2) + ln("M-30,0 h8 M22,0 h8", INK, 2.6)
+      + p("M-17,-26 A17,17 0 0 1 17,-26Z", SEA) + ln("M-9,-33 q3,-5 8,-6", CREAM, 1.6)
+      + ln("M0,-43 V-51", INK, 1.8) + c(0, -54, 3, CORAL)
+      + e(0, -21, 40, 10, TEAL)
+      + c(-25, -19, 2.8, YEL) + c(-9, -15.5, 2.8, YEL) + c(9, -15.5, 2.8, YEL) + c(25, -19, 2.8, YEL)
+      + p("M-6,-12 H6 L9,0 H-9Z", CREAM) + ln("M-7,-8 H7 M-8,-4 H8", INK, 1)
+      + star(-36, -52, 5) + star(36, -50, 4, CREAM) + star(-20, -68, 3.5, CREAM);
+  }
+  function sunMoonHouse() {
+    return ln("M-28,-40 h-6 M-25.5,-52 l-5,-3.5 M-25.5,-28 l-5,3.5 M-17,-61 l-3.5,-5 M-6,-66.5 l-1,-6", CORAL, 2.4)
+      + p("M0,-64 A24,24 0 0 0 0,-16Z", YEL) + p("M0,-64 A24,24 0 0 1 0,-16Z", NAVY)
+      + crescent(10, -47, .8, CREAM) + dot(7, -56, 1.3, CREAM) + dot(19, -38, 1.3, CREAM)
+      + r(-26, -28, 52, 28, WALL) + r(-30, -32, 60, 6, TEAL, 3, S15)
+      + door(0, 12, 17, WOOD) + c(-15, -13, 4.2, YEL) + c(15, -13, 4.2, NAVY)
+      + star(38, -58, 4.5, CREAM) + star(42, -36, 3.2);
+  }
+  function igloo() {
+    return scope(6, -30, -40, YEL, CORAL, 30)
+      + e(0, 0, 42, 4.5, CREAM, S15)
+      + p("M-30,0 A30,30 0 0 1 30,0Z", ICE)
+      + ln("M-28.3,-10 H28.3 M-22.4,-20 H22.4 M-14,-10 v-10 M14,-10 v-10 M0,-20 v-10 M-21,0 v-10 M21,0 v-10", "#b9d9ea", 1.5)
+      + p("M-11,0 V-11 A11,11 0 0 1 11,-11 V0Z", "#dceff8") + door(0, 13, 14, DK, S15)
+      + star(-32, -44, 6) + star(-12, -58, 4, CREAM) + star(40, -24, 4, CREAM);
+  }
+  function stargazerDeck() {
+    return r(-24, -30, 5, 30, WOOD, 0, S15) + r(19, -30, 5, 30, WOOD, 0, S15)
+      + r(-15, -25, 30, 25, WALL) + door(0, 11, 15, WOOD) + ln("M-15,-25 H15", INK, 1.5)
+      + ln("M-8,-34 L1,-50 L10,-34 M1,-50 V-36", INK, 1.8)
+      + at(1, -52, -35, r(-12, -5, 32, 10, YEL, 2) + r(16, -7, 7, 14, CORAL, 2) + r(-15, -3.5, 4, 7, TEAL, 1, S15))
+      + ln("M-26,-34 V-46 M26,-34 V-46 M-26,-46 H26 M-13,-34 V-46 M13,-34 V-46", INK, 2) + p("M-26,-46 V-57 L-17,-54 L-26,-50.5", TEAL, S15)
+      + r(-29, -35, 58, 6, WOODL, 2)
+      + star(-38, -64, 5) + star(-12, -72, 3.5, CREAM) + star(42, -34, 4.5, CREAM);
+  }
+  function crescentCabin() {
+    return r(-13, -4, 26, 4, STONE, 2)
+      + p("M-0.4,-70 A34,34 0 1 0 33.1,-28.1 A28,28 0 1 1 -0.4,-70Z", YEL)
+      + scope(15, -40, -42, TEAL, CORAL, 20)
+      + r(0, -34, 20, 16.5, WALL) + p("M-4,-33 L10,-46 L24,-33Z", CORAL)
+      + r(3.5, -28, 6, 10.5, WOOD, 0, S15) + c(14.5, -26, 2.8, SEA)
+      + star(-38, -64, 5, CREAM) + star(40, -66, 4) + star(42, -12, 3.5, CREAM);
+  }
+
+  // --------------------------------------------------------- WINDMILL GARDEN
+  function tulipMill() {
+    const tulip = (x, f) => `<g transform="translate(${x} -3)">${ln("M0,0 V-9 M0,-3 q4,-1 5,-5", LEAF, 2)}${p("M-3.5,-9 v-6 l2,2.5 l1.5,-3.5 l1.5,3.5 l2,-2.5 v6 q-3.5,4 -7,0Z", f, S15)}</g>`;
+    return planter() + tulip(27, CORAL) + tulip(37, YEL) + tulip(47, CREAM)
+      + p("M-17,0 L-11,-50 H11 L17,0Z", MINT) + r(-15.5, -27, 31, 4.5, CREAM, 2, S15)
+      + p("M-13,-50 Q0,-74 13,-50Z", TEAL) + door(0, 12, 14, CORAL) + c(0, -37, 4.2, CREAM)
+      + blades(-54, YEL, CORAL);
+  }
+  function greenhouse() {
+    return r(-30, -7, 60, 7, TERRA, 1)
+      + p("M-28,-7 V-36 L1,-62 L30,-36 V-7Z", MINT)
+      + p("M-24,-7 q0,-14 6.5,-14 q6.5,0 6.5,14Z", GRN, S15) + p("M13,-7 q0,-17 7,-17 q7,0 7,17Z", GRN, S15) + dot(-18, -17, 2.2, CORAL) + dot(17, -19, 2.2, YEL) + dot(23, -14, 2.2, CORAL)
+      + ln("M-28,-36 H30 M-13.5,-7 V-49 M15.5,-7 V-49 M1,-62 V-36", INK, 1.6)
+      + r(-6, -24, 14, 24, CREAM, 1) + r(-3, -21, 8, 9, SEA, 1, S15) + knob(5, -8)
+      + c(1, -65, 3, YEL)
+      + p("M37,0 l-1.5,-9 h14 l-1.5,9Z", TERRA, S15) + p("M43,-9 q-8,-7 -4.5,-16 q4.5,5 4.5,16 q0,-12 5.5,-15 q3.5,8 -5.5,15Z", GRN, S15);
+  }
+  function waterMill() { // thatched cottage
+    return stream()
+      + r(-23, -62, 8, 18, STONE) + puff(-22, -66, .8)
+      + r(-26, -28, 40, 28, WALL)
+      + p("M-32,-26 Q-28,-56 -6,-58 Q16,-56 20,-26Z", "#ffd98a") + ln("M-20,-34 q3,3 6,0 M-7,-47 q3,3 6,0 M5,-36 q3,3 6,0", "#d9a94e", 1.5)
+      + door(-15, 11, 16, TEAL) + knob(-12, -7)
+      + win(-3, -22, 10, 10) + r(-4.5, -12, 13, 3.6, WOOD, 1, S15) + dot(-1.5, -13.5, 1.7, CORAL) + dot(2, -14, 1.7, YEL) + dot(5.5, -13.5, 1.7, CORAL)
+      + wheel(35, -16, 16);
+  }
+  function stoneMill() {
+    return stream()
+      + p("M-22,0 L-18,-44 H14 L18,0Z", STONE) + ln("M-13,-12 h7 M3,-22 h7 M-11,-38 h6 M6,-8 h6", "#d2c6b2", 2)
+      + p("M-24,-43 L-2,-72 L20,-43Z", TEAL) + flag(-2, -72, CORAL, 9)
+      + door(-4, 12, 17, WOOD) + knob(-1, -8) + rwin(-2, -31, 4.6)
+      + wheel(34, -17, 17);
+  }
+  function timberMill() {
+    return stream()
+      + r(-24, -40, 38, 40, WALL)
+      + ln("M-24,-21 H14 M-24,-39 L-15,-21 M14,-39 L5,-21", WOOD, 2.6)
+      + p("M-30,-38 L-5,-72 L20,-38Z", CORAL) + c(-5, -50, 4, YEL)
+      + door(-13, 11, 16, WOOD) + knob(-10, -7) + win(-1, -17, 10, 10)
+      + wheel(36, -18, 17);
+  }
+  function lanternPavilion() {
+    const lant = (x) => ln(`M${x},-34 v4`, INK, 1.5) + e(x, -24.5, 4.2, 5.6, CORAL, S15) + ln(`M${x - 2.4},-30 h4.8 M${x - 2.4},-19 h4.8`, YEL, 2);
+    const roof = (y, hw, f) => p(`M${-hw - 10},${y + 2} Q${-hw},${y - 2} ${-hw + 6},${y - 16} H${hw - 6} Q${hw},${y - 2} ${hw + 10},${y + 2} L${hw + 4},${y + 6} H${-hw - 4}Z`, f);
+    return `<g transform="translate(4 0)">` + r(-26, -5, 52, 5, STONE, 2)
+      + ln("M-17,-15 H17 M-9,-15 V-5 M9,-15 V-5", INK, 1.5)
+      + r(-21, -38, 5, 33, CORAL, 0, S15) + r(16, -38, 5, 33, CORAL, 0, S15)
+      + ln("M0,-38 V-33", INK, 1.5) + e(0, -24, 8, 9.5, YEL, S) + ln("M-4.5,-33.5 h9 M-4.5,-14.5 h9", CORAL, 2.6) + ln("M0,-31 V-17", "#e9c25e", 1.2)
+      + r(-8, -66, 16, 12, WALL, 0, S15) + roof(-38, 22, ROOFG) + roof(-62, 9, ROOFG)
+      + ln("M0,-78 V-81", INK, 2) + c(0, -83, 3.2, YEL)
+      + lant(-28) + lant(28) + `</g>`;
+  }
+  function carrotHouse() {
+    return p("M0,-55 Q-18,-70 -13,-92 Q-2,-78 0,-55Z", "#7fc79a") + p("M0,-55 Q18,-70 13,-92 Q2,-78 0,-55Z", "#7fc79a") + p("M0,-55 Q-7,-80 0,-98 Q7,-80 0,-55Z", GRN)
+      + p("M-22,0 Q-27,-42 -16,-54 Q0,-64 16,-54 Q27,-42 22,0Z", ORG)
+      + ln("M-22,-38 h9 M12,-28 h10 M-21,-14 h7 M10,-48 h8", "#d9813f", 1.8)
+      + door(0, 13, 18, WOOD) + knob(3.5, -8) + rwin(0, -35, 5.5)
+      + p("M27,4 Q27,-4 34,-4 H47 Q54,-4 54,4Z", "#b98a66") + carrot(35) + carrot(46);
+  }
+  function moonGate() {
+    const stalk = (x, h) => ln(`M${x},0 V${-h}`, INK, 5.5) + ln(`M${x},0 V${-h}`, GRN, 2.8) + ln(`M${x - 2.6},${-h * .33} h5.2 M${x - 2.6},${-h * .66} h5.2`, INK, 1.1);
+    const tile = (x) => r(x - 4, -31, 8, 11, CREAM, 2, S15) + dot(x, -27.5, 1.8, CORAL) + ln(`M${x - 1.8},-23.5 h3.6`, LEAF, 1.8);
+    return `<g transform="translate(2 0)">` + stalk(38, 58) + stalk(45, 44) + p("M38,-58 q7,-7 12,-1 q-6,3 -12,1Z", GRN, S15) + p("M45,-44 q4,-7 5,-11 q-7,3 -5,11Z", GRN, S15)
+      + r(-28, -42, 56, 42, CREAM)
+      + p("M-35,-41 Q-30,-44 -28,-53 H28 Q30,-44 35,-41 L32,-37 H-32Z", TEAL)
+      + c(0, -18, 15, "#dff0fb", S) + p("M-13.9,-12.5 A15,15 0 0 0 13.9,-12.5 Q0,-17 -13.9,-12.5Z", GRASS2, S15)
+      + r(-1.3, -15, 2.6, 6, WOOD, 0, S15) + c(0, -20, 5.2, GRN)
+      + tile(-21.5) + tile(21.5) + `</g>`;
+  }
+  function wateringCan() {
+    const fl = (x, y, f) => ln(`M${x},-42 V${y}`, LEAF, 2) + c(x, y, 4.8, f) + dot(x, y, 1.9, f === YEL ? DK : YEL);
+    const drop = (x, y) => p(`M${x},${y} q-3,5 0,6.5 q3,-1.5 0,-6.5Z`, SEA, S15);
+    return fl(-8, -60, CREAM) + fl(3, -70, YEL) + fl(13, -58, CORAL)
+      + ln("M-18,-34 Q-38,-34 -36,-18 Q-34,-6 -18,-8", INK, 7) + ln("M-18,-34 Q-38,-34 -36,-18 Q-34,-6 -18,-8", TEAL, 3.4)
+      + p("M21,-16 L41,-39 L47,-33 L21,-3Z", TEAL) + at(44.5, -36.5, 45, e(0, 0, 8.5, 3.4, YEL, S15))
+      + drop(50, -27) + drop(51, -15)
+      + r(-18, -42, 40, 42, TEAL, 5) + r(-20, -45, 44, 6, MINT, 3, S15)
+      + door(2, 13, 18, WOOD) + knob(5.5, -8) + c(2, -29, 5, CREAM);
+  }
+  function flowerPot() {
+    let pet = ""; for (let i = 0; i < 10; i++) pet += `<ellipse cx="0" cy="-12" rx="4" ry="6" transform="translate(0 -76) rotate(${i * 36})" fill="${YEL}" ${S15}/>`;
+    return ln("M0,-38 V-66", INK, 5.5) + ln("M0,-38 V-66", LEAF, 2.8)
+      + p("M0,-46 q-12,-9 -17,1 q9,5 17,-1Z", GRN, S15) + p("M0,-52 q12,-9 17,1 q-9,5 -17,-1Z", GRN, S15)
+      + pet + c(0, -76, 7.5, DK)
+      + ln("M-19,-39 q-1,-6 -5,-8 M-19,-39 q1,-6 5,-8 M19,-39 q-1,-6 -5,-8 M19,-39 q1,-6 5,-8", LEAF, 2)
+      + p("M-22,0 L-26,-30 H26 L22,0Z", TERRA) + r(-29, -39, 58, 10, TERRA, 3)
+      + door(0, 13, 18, TEAL) + knob(3.5, -8) + c(-14, -17, 4, SEA) + c(14, -17, 4, SEA);
+  }
+  function pumpkinCottage() {
+    return p("M-1,-45 Q-2,-56 6,-59 L10,-54 Q5,-52 7,-45Z", "#7fc79a")
+      + ln("M7,-56 q11,-5 14,3 q1,6 -5,4", LEAF, 2) + p("M17,-50 q9,-8 15,0 q-7,6 -15,0Z", GRN, S15)
+      + e(3, -24, 31, 24, ORG)
+      + ln("M-8,-46 Q-21,-24 -8,-2 M14,-46 Q27,-24 14,-2", "#d9813f", 1.8)
+      + door(3, 14, 19, WOOD) + knob(7, -8) + rwin(-14, -25, 5, YEL) + rwin(20, -25, 5, YEL);
+  }
+  function hillsideHollow() {
+    const fl = (x, h, f) => ln(`M${x},-3 V${-h}`, LEAF, 2) + c(x, -h - 2, 4, f) + dot(x, -h - 2, 1.6, f === YEL ? DK : YEL);
+    return r(15, -52, 8, 16, STONE) + puff(16, -56, .7)
+      + p("M-29,0 Q-30,-41 3,-41 Q36,-41 35,0Z", GRN)
+      + ln("M-18,-26 q3,-3 6,0 M20,-28 q3,-3 6,0", "#6fb86c", 1.6) + dot(-22, -7, 2, CREAM) + dot(27, -12, 2, YEL) + dot(-9, -34, 1.8, YEL)
+      + c(3, -13, 12.5, WOOD, S) + ln("M-2,-24.5 V-1.5 M8,-24.5 V-1.5", INK, 1.1) + dot(10.5, -12, 1.6)
+      + rwin(-17, -17, 4.8)
+      + p("M33,4 Q33,-4 39,-4 H48 Q54,-4 54,4Z", "#b98a66") + fl(39.5, 10, CORAL) + fl(48, 13, CREAM);
+  }
+
+  // --------------------------------------------------------------- BOOK NOOK
+  function bookStack() {
+    const sp = (x, y, w, h, f) => r(x, y, w, h, f, 3) + ln(`M${x + 7},${y + 1} V${y + h - 1} M${x + w - 7},${y + 1} V${y + h - 1}`, INK, 1.2);
+    return sp(-38, -26, 76, 26, CORAL) + sp(-34, -46, 62, 20, TEAL) + sp(-24, -62, 54, 16, YEL)
+      + door(0, 13, 19, WOOD) + knob(3.5, -8)
+      + r(-27, -20, 14, 12, CREAM, 2, S15) + ln("M-24,-16 h8 M-24,-12 h6", SOFT, 1.3) + r(13, -20, 14, 12, CREAM, 2, S15) + ln("M16,-16 h8 M16,-12 h6", SOFT, 1.3)
+      + e(-3, -36, 12, 5.5, CREAM, S15) + ln("M-9,-36 h12", SOFT, 1.3)
+      + p("M16,-62 v13 l3,-3 l3,3 v-13Z", CORAL, S15)
+      + p("M-12,-62 L2,-75 L16,-62Z", CREAM) + ln("M-13,-61.5 L2,-76 L17,-61.5", INK, 6) + ln("M-13,-61.5 L2,-76 L17,-61.5", TEAL, 3);
+  }
+  function openBookRoof() {
+    return r(-32, -36, 64, 36, WOODL)
+      + r(-27, -28, 29, 21, CREAM, 2) + bookRow(-25, -8, [CORAL, YEL, GRN, BLUE, CORAL])
+      + p("M8,0 V-26 H24 V0Z", TEAL) + knob(12, -12)
+      + p("M-42,-32 L0,-64 L42,-32Z", CREAM)
+      + ln("M-29,-35.5 L-5,-54 M-19,-35.5 L-5,-46.5 M29,-35.5 L5,-54 M19,-35.5 L5,-46.5", "#d2c6b2", 1.6)
+      + ln("M-44,-31 L0,-65 L44,-31", INK, 7.5) + ln("M-44,-31 L0,-65 L44,-31", CORAL, 3.8)
+      + p("M-3.5,-61 v18 l3.5,-3.5 l3.5,3.5 v-18Z", YEL, S15);
+  }
+  function library() {
+    return r(-40, -4, 80, 4, STONE, 1) + r(-36, -8, 72, 4, STONE, 1)
+      + r(-32, -40, 64, 32, CREAM)
+      + `<g transform="translate(0 -8)">${door(0, 14, 22, WOOD)}</g>` + knob(4, -17)
+      + [-29, -17, 11, 23].map(x => r(x, -39, 6, 31, STONE, 1, S15)).join("")
+      + r(-36, -45, 72, 6, STONE, 1)
+      + p("M-40,-45 L0,-67 L40,-45Z", STONE) + openBook(0, -52, .85) + c(0, -70, 3, YEL);
+  }
+  function crosswordCottage() {
+    let grid = ""; const dark = { "1,0": 1, "3,1": 1, "0,2": 1 };
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) grid += `<rect x="${-28 + i * 8}" y="${-31 + j * 8}" width="8" height="8" fill="${dark[i + "," + j] ? DK : CREAM}" stroke="${INK}" stroke-width="1.2"/>`;
+    return at(41, 0, -10, r(-3.5, -34, 7, 28, YEL, 0, S15) + p("M-3.5,-34 L0,-42 L3.5,-34Z", WOODL, S15) + p("M-1.4,-38.8 L0,-42 L1.4,-38.8Z", INK, "") + r(-3.5, -6, 7, 6, PINK, 1.5, S15))
+      + r(-32, -38, 64, 38, WALL) + grid
+      + p("M9,0 V-26 H25 V0Z", CORAL) + knob(13, -12)
+      + p("M-40,-38 L-30,-60 H30 L40,-38Z", TEAL) + r(-36, -41, 72, 5, CREAM, 2, S15)
+      + r(-11, -77, 22, 20, CREAM, 3) + `<rect x="-7" y="-73" width="7" height="6" fill="${CREAM}" stroke="${INK}" stroke-width="1.2"/><rect x="0" y="-73" width="7" height="6" fill="${DK}" stroke="${INK}" stroke-width="1.2"/><rect x="-7" y="-67" width="7" height="6" fill="${CREAM}" stroke="${INK}" stroke-width="1.2"/><rect x="0" y="-67" width="7" height="6" fill="${CREAM}" stroke="${INK}" stroke-width="1.2"/>`;
+  }
+  function bookmobile() {
+    const wheel = (x) => c(x, -6, 7, DK, S) + c(x, -6, 2.8, CREAM);
+    return p("M-36,-41 L-39,-49 H17 L14,-41Z", CORAL)
+      + p("M-40,-7 V-38 Q-40,-44 -34,-44 H16 Q24,-44 28,-37 L38,-22 Q40,-19 40,-15 V-7Z", YEL)
+      + r(-40, -13, 80, 5, CORAL, 0, S15)
+      + p("M19,-38 H22 Q24,-38 26,-35 L33,-23 H19Z", SEA, S15)
+      + r(-34, -40, 46, 25, CREAM, 2) + bookRow(-31.5, -27.5, [CORAL, TEAL, YEL, BLUE, GRN, CORAL, YEL, TEAL, CORAL]) + ln("M-34,-27.5 h46", INK, 1.5)
+      + bookRow(-31.5, -15.5, [BLUE, GRN, CORAL, YEL, TEAL, PINK, BLUE, CORAL, GRN])
+      + c(38, -15, 2.2, CREAM) + wheel(-22) + wheel(22)
+      + openBook(-10, -55, .9) + ln("M-10,-51 V-49", INK, 1.5);
+  }
+  function treeLibrary() {
+    return r(-38, -5, 14, 5, CORAL, 1, S15) + r(-36, -10, 12, 5, YEL, 1, S15)
+      + p("M-20,0 Q-15,-18 -17,-40 H17 Q15,-18 20,0Z", WOOD)
+      + ln("M27,-38 V-30", INK, 1.5)
+      + p("M-38,-40 Q-47,-58 -31,-68 Q-22,-84 0,-80 Q22,-84 31,-68 Q47,-58 38,-40 Q20,-32 0,-36 Q-20,-32 -38,-40Z", GRN)
+      + ln("M-25,-66 q5,-7 13,-8", CREAM, 1.8)
+      + r(-15, -64, 30, 18, CREAM, 3) + bookRow(-11.5, -47.5, [CORAL, YEL, BLUE, CORAL, TEAL])
+      + r(20, -31, 14, 11, CREAM, 2, S15) + openBook(27, -25.5, .5)
+      + door(0, 15, 20, CORAL) + knob(4, -9);
+  }
+  function letterBlocks() {
+    const blk = (x, y, s, f, ch) => r(x, y, s, s, f, 3) + r(x + 3.5, y + 3.5, s - 7, s - 7, CREAM, 2, S15) + `<text x="${x + s / 2}" y="${y + s / 2 + 5}" text-anchor="middle" font-family="Nunito,sans-serif" font-size="14" font-weight="900" fill="${INK}">${ch}</text>`;
+    return blk(-37, -25, 25, CORAL, "B") + blk(12, -25, 25, TEAL, "C")
+      + r(-12, -25, 24, 25, YEL, 3) + door(0, 13, 19, WOOD) + knob(3.5, -8)
+      + blk(-12.5, -50, 25, BLUE, "A")
+      + p("M-15,-50 L0,-66 L15,-50Z", CORAL)
+      + c(-25, -31.5, 6, YEL, S) + r(18, -38, 13, 13, WOODL, 2);
+  }
+  function storyKiosk() {
+    return p("M-40,0 L-35,-18 L-30,0Z", CREAM) + ln("M-37,-8 h4 M-38,-4 h6", INK, 1)
+      + r(27, -22, 14, 22, WOODL, 1) + r(29, -19, 4.5, 7, CORAL, 0, S15) + r(34.5, -19, 4.5, 7, YEL, 0, S15) + r(29, -10, 4.5, 7, MINT, 0, S15) + r(34.5, -10, 4.5, 7, CORAL, 0, S15)
+      + `<path fill-rule="evenodd" d="M-22,-34 H22 V0 H-22Z M-17,-30 H17 V-13 H-17Z" fill="${TEAL}" ${S}/>` // the hatch is a real opening
+      + bookRow(-13.8, -14.5, [CORAL, YEL, GRN, BLUE, CORAL, PINK])
+      + r(-21, -14.5, 42, 4.5, WOODL, 1, S15) + openBook(0, -5, .55, CREAM)
+      + p("M-30,-34 Q-27,-54 0,-58 Q27,-54 30,-34Z", CORAL) + scal(-30, 30, -34, 6, CREAM, YEL, 5)
+      + ln("M0,-58 V-62", INK, 2) + c(0, -65, 3.5, YEL);
+  }
+  function pencilPost() {
+    return r(-42, -7, 26, 7, CORAL, 2, S15) + r(-40, -14, 22, 7, TEAL, 2, S15) + r(-41, -20, 24, 6, YEL, 2, S15)
+      + r(10, -26, 32, 26, WOODL) + p("M7,-26 L12,-38 H40 L45,-26Z", TEAL) + r(17, -20, 20, 13, CREAM, 2, S15) + bookRow(19.8, -8, [CORAL, YEL, BLUE])
+      + r(-13, -54, 26, 30, YEL) + ln("M-4.5,-53 V-31 M4.5,-53 V-31", "#e9c25e", 1.6)
+      + p("M-13,-54 L0,-80 L13,-54Z", WOODL) + p("M-4.5,-71 L0,-80 L4.5,-71Z", DK, S15)
+      + r(-13, -25, 26, 25, PINK) + r(-14.5, -31, 29, 7, STONE, 1, S15)
+      + door(0, 13, 18, WOOD) + knob(3.5, -8) + c(0, -43, 4.5, SEA);
+  }
+  function schoolhouse() {
+    return ln("M38,0 V-30", INK, 2) + p("M38,-30 L47,-27 L38,-23.5Z", YEL, S15)
+      + r(-7, -70, 14, 16, CREAM) + p("M-4,-59 q0,-7 4,-7 q4,0 4,7Z", YEL, S15) + dot(0, -58, 1.4) + p("M-11,-70 L0,-80 L11,-70Z", DK)
+      + r(-28, -36, 56, 36, CORAL)
+      + p("M-35,-34 L0,-58 L35,-34Z", "#b07a52")
+      + c(0, -43, 6, CREAM) + ln("M0,-43 V-47 M0,-43 l3,1.5", INK, 1.3)
+      + r(-8, -22, 16, 22, CREAM, 1) + ln("M0,-22 V0", INK, 1.3) + knob(-2.5, -10) + knob(2.5, -10)
+      + win(-23, -24, 11, 12) + win(12, -24, 11, 12);
+  }
+  function teacupNook() {
+    return ln("M-8,-47 q-4,-5 0,-10 q4,-5 0,-10 M8,-47 q-4,-5 0,-10 q4,-5 0,-10", SOFT, 2)
+      + ln("M28,-34 Q44,-36 42,-22 Q40,-10 24,-12", INK, 7) + ln("M28,-34 Q44,-36 42,-22 Q40,-10 24,-12", CREAM, 3.4)
+      + p("M-38,-4 H38 Q36,2 26,2 H-26 Q-36,2 -38,-4Z", CREAM)
+      + p("M-30,-42 H30 Q30,-4 12,-4 H-12 Q-30,-4 -30,-42Z", CREAM)
+      + ln("M-29,-34 H29", CORAL, 2.6)
+      + `<g transform="translate(0 -4)">${door(0, 12, 16, TEAL)}</g>` + knob(3, -11)
+      + c(-16, -22, 4, SEA) + c(16, -22, 4, SEA)
+      + ln("M-20,-42 q-7,6 -5,13", INK, 1.2) + r(-29, -29, 8, 9, YEL, 1, S15);
+  }
+
+  // ------------------------------------------------------------------ BAKERY
+  function cookieJar() {
+    return p("M-28,0 V-42 Q-28,-54 -16,-56 H16 Q28,-54 28,-42 V0Z", GLASS)
+      + cookie(-15, -40, 8) + cookie(4, -44, 8) + cookie(17, -32, 8) + cookie(-2, -29, 7.5) + cookie(-18, -24, 7)
+      + ln("M-23,-44 V-14", CREAM, 2.6)
+      + r(-22, -66, 44, 10, CORAL, 4) + c(0, -70, 5, CORAL, S)
+      + door(0, 14, 19, WOOD) + knob(4, -8);
+  }
+  function cakeStack() {
+    const tier = (x, y, w, h, f, drip, n) => { let d = `M${x},${y} h${w} v5`; for (let i = 0; i < n; i++) d += ` a${w / n / 2},4.5 0 0 1 ${-w / n},0`; return r(x, y, w, h, f, 2) + p(d + "Z", drip, S15); };
+    return tier(-35, -28, 70, 28, WOODL, CREAM, 7) + tier(-26, -50, 52, 22, "#b07a52", PINK, 5) + tier(-17, -68, 34, 18, MINT, CREAM, 4)
+      + ln("M0,-73 q2,-7 7,-8", INK, 1.5) + c(0, -73, 5.5, CORAL, S)
+      + door(0, 13, 17, CORAL) + knob(3.5, -8)
+      + c(-12, -34, 3.6, YEL) + c(12, -34, 3.6, YEL)
+      + dot(-25, -8, 2, CORAL) + dot(-17, -13, 2, TEAL) + dot(25, -8, 2, CORAL) + dot(17, -13, 2, TEAL);
+  }
+  function pizzaParlour() {
+    return r(22, -68, 11, 26, TERRA) + puff(23, -72)
+      + r(-34, -40, 68, 40, WALL)
+      + scal(-36, 36, -40, 6, CREAM, CORAL)
+      + p("M-40,-40 L-32,-56 H32 L40,-40Z", GRN)
+      + r(-28, -25, 30, 19, SEA, 2) + c(-13, -15.5, 7.5, BUN) + dot(-13, -15.5, 5.6, YEL) + dot(-15.5, -17, 1.5, CORAL) + dot(-10.5, -16, 1.5, CORAL) + dot(-13.5, -12.5, 1.5, CORAL)
+      + p("M10,0 V-24 H26 V0Z", CORAL) + r(13, -21, 10, 8, SEA, 1, S15)
+      + p("M-15,-83 H15 L0,-52Z", YEL) + r(-17.5, -89, 35, 8, BUN, 4)
+      + c(-5, -75, 3.2, CORAL) + c(5.5, -73, 3, CORAL) + c(0, -64, 2.8, CORAL);
+  }
+  function teaHouse() {
+    return puff(43, -50, .7)
+      + p("M28,-24 Q39,-24 40,-45 L47,-44 Q49,-12 29,-8Z", MINT)
+      + ln("M-28,-38 Q-48,-40 -46,-23 Q-44,-8 -28,-11", INK, 7) + ln("M-28,-38 Q-48,-40 -46,-23 Q-44,-8 -28,-11", MINT, 3.4)
+      + p("M-30,0 Q-38,-28 -24,-44 Q0,-54 24,-44 Q38,-28 30,0Z", MINT)
+      + p("M-15,-47 Q0,-62 15,-47Z", TEAL) + c(0, -58, 4, CORAL, S)
+      + door(0, 14, 19, WOOD) + knob(4, -8) + c(-18, -27, 4.5, YEL) + c(18, -27, 4.5, YEL);
+  }
+  function donutShop() {
+    return r(-32, -34, 64, 34, WALL) + scal(-36, 36, -33, 6, CREAM, YEL)
+      + c(0, -63, 22, BUN, S) + c(0, -63, 17.5, MINT) + c(0, -63, 6.5, CREAM)
+      + ln("M-11,-71 l3,-2", CORAL, 2.6) + ln("M8,-75 l3,2", YEL, 2.6) + ln("M12,-58 l2,3", CREAM, 2.6) + ln("M-11,-55 l-2,3", YEL, 2.6) + ln("M-2,-51 h3.5", CORAL, 2.6) + ln("M-14,-63 v-3.5", CREAM, 2.6)
+      + r(-37, -41, 74, 8, CORAL, 3)
+      + r(-27, -24, 28, 18, SEA, 2) + c(-20, -11, 4, BUN) + dot(-20, -11, 1.3, SEA) + c(-9, -11, 4, MINT) + dot(-9, -11, 1.3, SEA)
+      + p("M8,0 V-24 H24 V0Z", TEAL) + r(11, -21, 10, 8, SEA, 1, S15);
+  }
+  function bobaStand() {
+    const pearl = (x, y) => c(x, y, 4, DK);
+    return `<g transform="rotate(12 8 -60)">${r(5, -96, 7, 40, CORAL, 2)}</g>`
+      + p("M-27,-56 Q-27,-72 0,-72 Q27,-72 27,-56Z", GLASS)
+      + p("M-26,-56 H26 L19,0 H-19Z", "#f1d9b5")
+      + r(-29, -60, 58, 6, CREAM, 3)
+      + pearl(-14, -6) + pearl(14, -6) + pearl(-16, -16) + pearl(16, -16) + pearl(-9, -24) + pearl(9, -24) + pearl(0, -21)
+      + door(0, 12, 15, CREAM) + knob(3, -6)
+      + heart(0, -42, 1.7, CORAL);
+  }
+  function iceCreamParlour() {
+    return r(-34, -38, 68, 38, MINT) + scal(-36, 36, -37, 6, CREAM, CORAL)
+      + r(-38, -45, 76, 8, CREAM, 3)
+      + r(-28, -25, 30, 19, SEA, 2) + r(-25, -12, 24, 6, CREAM, 0, S15) + p("M-24.5,-12 a4,4.5 0 0 1 8,0Z", PINK, S15) + p("M-17,-12 a4,4.5 0 0 1 8,0Z", CREAM, S15) + p("M-9.5,-12 a4,4.5 0 0 1 8,0Z", "#b07a52", S15)
+      + p("M10,0 V-24 H26 V0Z", CORAL) + r(13, -21, 10, 8, SEA, 1, S15)
+      + p("M-10,-64 L0,-42 L10,-64Z", BUN) + ln("M-5.5,-64 L2.2,-47 M5.5,-64 L-2.2,-47", "#c98d5a", 1.2)
+      + p("M-9,-78 Q-9,-91 0,-91 Q9,-91 9,-78Z", PINK)
+      + p("M-12,-64 Q-13,-80 0,-80 Q13,-80 12,-64 q-3,3 -6,0 q-3,3 -6,0 q-3,3 -6,0 q-3,3 -6,0Z", CREAM)
+      + c(0, -93, 3.5, CORAL);
+  }
+  function candyShop() {
+    const jar = (x, a, b) => r(x - 4, -18, 8, 11, CREAM, 2, S15) + r(x - 3, -21, 6, 3, CORAL, 1, S15) + dot(x - 1.5, -10, 1.5, a) + dot(x + 1.5, -13, 1.5, b);
+    return r(-34, -40, 68, 40, WALL) + scal(-36, 36, -40, 6, CREAM, YEL)
+      + p("M-40,-40 L-32,-58 H32 L40,-40Z", TEAL)
+      + r(-28, -26, 30, 20, SEA, 2) + jar(-21, CORAL, TEAL) + jar(-13, YEL, CORAL) + jar(-5, TEAL, YEL)
+      + p("M10,0 V-24 H26 V0Z", CORAL) + heart(18, -14, .9, CREAM)
+      + p("M-10,-70 L-22,-79 V-61Z", YEL) + p("M10,-70 L22,-79 V-61Z", YEL) + c(0, -70, 11, CORAL, S) + ln("M-5,-74 q5,-4 9,1 q2,5 -3,7", CREAM, 2);
+  }
+  function steamerTower() {
+    const st = (x, y, w, h) => r(x, y, w, h, TAN, 3) + ln(`M${x + 1.5},${y + 4.5} H${x + w - 1.5} M${x + 1.5},${y + h - 4.5} H${x + w - 1.5}`, "#c9a665", 1.6);
+    const bao = (x) => p(`M${x - 8},-58 q0,-11 8,-11 q8,0 8,11Z`, CREAM, S15) + ln(`M${x - 2},-66 q2,-3 4,0`, INK, 1);
+    return puff(-2, -73, .8) + puff(5, -86, .6) + puff(1, -94, .42) + bao(-15) + bao(15) + bao(0)
+      + st(-34, -20, 68, 20) + st(-30, -40, 60, 20) + st(-26, -58, 52, 18)
+      + door(0, 13, 16, CORAL) + knob(3.5, -7) + c(-15, -30, 4, SEA) + c(15, -30, 4, SEA);
+  }
+  function honeyPot() {
+    const HON = "#f6c35a";
+    return ln("M8,-54 L21,-78", INK, 5) + ln("M8,-54 L21,-78", WOOD, 2.4) + at(22.5, -81, 28, e(0, 0, 5, 7, WOOD, S15) + ln("M-4.6,-2.5 h9.2 M-4.6,2 h9.2", INK, 1.1))
+      + p("M-24,0 Q-36,-26 -22,-46 H22 Q36,-26 24,0Z", TAN)
+      + p("M22,-46 v5 q0,6 -4,6 q-4,0 -4,-6 q0,-3 -4,-3 q-4,0 -4,3 q0,13 -4.5,13 q-4.5,0 -4.5,-13 q0,-3 -4,-3 q-4,0 -4,3 q0,7 -4,7 q-4,0 -4,-7 q0,-3 -3,-3 V-46Z", HON, S15)
+      + r(-25, -55, 50, 10, TAN, 4)
+      + door(0, 14, 18, WOOD) + knob(4, -8) + c(-17, -16, 3.6, CREAM) + c(17, -16, 3.6, CREAM);
+  }
+
+  // ------------------------------------------------------------------ the lists
+  // BOX is each place's footprint in its own units, [x, y, w, h], the same as the town's BOX.
+  // Windmill Garden: new versions stay between x = -30 and x = 55, so they clear the friend who stands on the
+  // left and the right edge of a phone. Nothing is drawn below y = 5 (the sign spot), except the castle's moat.
+  // To use in the town: ART2.castle = (v, nf) => SWAPS_A.castle[v].draw(nf); PERCH[v] = [195 + perch[0] * .88, 120 + perch[1] * .88];
+  // ART2.bakery = v => SWAPS_A.bakery[v].draw(); and the same for observatory, windmill and booknook.
+  const BOX = { castle: [-68, -134, 136, 160], observatory: [-46, -78, 96, 84], windmill: [-44, -100, 104, 110], booknook: [-46, -84, 92, 90], bakery: [-50, -98, 100, 104] };
+  const SCALE = { castle: .88, observatory: .9, windmill: .92, booknook: .95, bakery: .95 }; // size in the town
+  const L = {
+    castle: [
+      { id: "castle", name: "Castle", old: true, perch: [0, -76], draw: (nf = true) => castleV(0, nf) },
+      { id: "sandcastle", name: "Sandcastle", old: true, perch: [0, -66], draw: (nf = true) => sandcastleNF(nf) },
+      { id: "talltower", name: "Tall tower", old: true, perch: [30, -40], draw: () => talltower() },
+      { id: "frosty", name: "Frosty castle", perch: [0, -76], draw: frostyCastle },
+      { id: "gem", name: "Gem palace", tie: "Sparkle Swap", perch: [0, -76], draw: gemPalace },
+      { id: "starkeep", name: "Star keep", tie: "Many Monsters", perch: [0, -76], draw: starKeep },
+      { id: "blocks", name: "Toy block castle", perch: [0, -60], draw: blockCastle },
+      { id: "rook", name: "Rook and pawns", tie: "Chess Pals", perch: [0, -72], draw: rookCastle },
+      { id: "cards", name: "House of cards", tie: "Spider Solitaire", perch: [0, -69], draw: cardCastle },
+      { id: "clockkeep", name: "Clock keep", perch: [0, -70], draw: clockKeep },
+      { id: "treefort", name: "Treehouse fort", perch: [0, -75], draw: treeFort },
+      { id: "pagoda", name: "Pagoda palace", perch: [34, -40], draw: pagodaPalace },
+      { id: "cloud", name: "Cloud castle", perch: [0, -76], draw: cloudCastle },
+      { id: "gatehouse", name: "Gatehouse castle", perch: [0, -76], draw: gatehouseCastle },
+      { id: "oldkeep", name: "Old keep", perch: [0, -72], draw: oldKeep },
+      { id: "storybook", name: "Storybook castle", perch: [0, -72], draw: storybookCastle },
+      { id: "hilltop", name: "Hilltop castle", perch: [0, -76], draw: hilltopCastle },
+      { id: "bannerfort", name: "Banner fort", perch: [0, -74], draw: bannerFort },
+    ],
+    observatory: [
+      { id: "dome", name: "Observatory", old: true, draw: () => obs0() },
+      { id: "rocket", name: "Rocket pad", draw: rocketPad },
+      { id: "moon", name: "Moon dome", draw: moonDome },
+      { id: "planetarium", name: "Planetarium", draw: planetarium },
+      { id: "startower", name: "Star tower", draw: starTower },
+      { id: "dish", name: "Radio dish", draw: radioDish },
+      { id: "midnight", name: "Midnight dome", draw: midnightDome },
+      { id: "saucer", name: "Friendly saucer", draw: saucer },
+      { id: "sunmoon", name: "Sun and moon house", tie: "Noon & Moon", draw: sunMoonHouse },
+      { id: "igloo", name: "Snowy igloo", tie: "Snowfall Stars", draw: igloo },
+      { id: "deck", name: "Stargazer deck", draw: stargazerDeck },
+      { id: "crescent", name: "Crescent cabin", tie: "Noon & Moon", draw: crescentCabin },
+    ],
+    windmill: [
+      { id: "windmill", name: "Windmill", old: true, tie: "Carrot Patch", draw: () => mill0() },
+      { id: "tulip", name: "Tulip mill", draw: tulipMill },
+      { id: "greenhouse", name: "Greenhouse", draw: greenhouse },
+      { id: "watermill", name: "Water mill", draw: waterMill },
+      { id: "stonemill", name: "Stone mill", draw: stoneMill },
+      { id: "timbermill", name: "Timber mill", draw: timberMill },
+      { id: "lantern", name: "Lantern pavilion", tie: "Lantern Festival", draw: lanternPavilion },
+      { id: "carrot", name: "Carrot house", tie: "Carrot Patch", draw: carrotHouse },
+      { id: "moongate", name: "Moon gate", tie: "Tile Garden", draw: moonGate },
+      { id: "can", name: "Watering can", draw: wateringCan },
+      { id: "pot", name: "Sunflower pot", draw: flowerPot },
+      { id: "pumpkin", name: "Pumpkin cottage", draw: pumpkinCottage },
+      { id: "hollow", name: "Hillside hollow", draw: hillsideHollow },
+    ],
+    booknook: [
+      { id: "booknook", name: "Book Nook", old: true, draw: () => nook0() },
+      { id: "stack", name: "Book stack", draw: bookStack },
+      { id: "openbook", name: "Open-book roof", draw: openBookRoof },
+      { id: "library", name: "Little library", draw: library },
+      { id: "crossword", name: "Crossword cottage", tie: "Comfy Clues", draw: crosswordCottage },
+      { id: "bookmobile", name: "Book bus", draw: bookmobile },
+      { id: "tree", name: "Tree library", draw: treeLibrary },
+      { id: "blocks", name: "Letter blocks", tie: "Sunny Stacks", draw: letterBlocks },
+      { id: "kiosk", name: "Story kiosk", draw: storyKiosk },
+      { id: "pencil", name: "Pencil post", draw: pencilPost },
+      { id: "school", name: "Schoolhouse", tie: "Teatime Sums", draw: schoolhouse },
+      { id: "teacup", name: "Teacup nook", tie: "Teacup Cryptics", draw: teacupNook },
+    ],
+    bakery: [
+      { id: "bread", name: "Cottage bakery", old: true, draw: () => bakeryBread() },
+      { id: "dimsum", name: "Dim sum house", old: true, tie: "Dim Sums", draw: () => bakeryV(1) },
+      { id: "cupcake", name: "Cupcake shop", old: true, tie: "Two by Two", draw: () => cupcakeShop() },
+      { id: "chocolate", name: "Chocolate shop", old: true, tie: "Sweet Sleuth", draw: () => chocolateShop4() },
+      { id: "cookiejar", name: "Cookie jar", tie: "Cookie Box", draw: cookieJar },
+      { id: "cake", name: "Cake stack", tie: "Cake Stacks", draw: cakeStack },
+      { id: "pizza", name: "Pizza parlour", tie: "Sunny Slice", draw: pizzaParlour },
+      { id: "tea", name: "Tea house", tie: "Teatime Sums", draw: teaHouse },
+      { id: "donut", name: "Donut shop", draw: donutShop },
+      { id: "boba", name: "Bubble tea stand", draw: bobaStand },
+      { id: "icecream", name: "Ice cream parlour", draw: iceCreamParlour },
+      { id: "gingerbread", name: "Gingerbread house", draw: () => bakeryV(2).replace(puffs(17, -78), puff(17, -78)) },
+      { id: "candy", name: "Candy shop", tie: "Sweet Sleuth", draw: candyShop },
+      { id: "steamer", name: "Steamer tower", tie: "Dim Sums", draw: steamerTower },
+      { id: "honey", name: "Honey pot", draw: honeyPot },
+    ],
+  };
+  return { ...L, BOX, SCALE, places: ["castle", "observatory", "windmill", "booknook", "bakery"] };
+})();
+// ===== end of swaps-A.js =====
+
   // draw(o): o.perched = a friend stands on top (the castle leaves its top flag off).
   const BUILDINGS = {
     castle: [
@@ -653,7 +1328,27 @@ ART2.cottage = (v = 0) => {
     if (i >= 0) list[i] = entry; else list.push(entry);
     return true;
   }
-  const version = (place, id) => (BUILDINGS[place] || []).find((e) => e.id === id) || (BUILDINGS[place] || [])[0];
+  // Artist A's versions (Jaime approved all 70, 2026-12-23), in the artist's order. The town's own versions keep the
+  // ids already saved in cozy.town; ALIAS lets the artist's ids for them work too. Choices are saved by id, never by
+  // place in the list, so the list can grow or be reordered freely.
+  const ALIAS = { castle: { talltower: "tall-tower" }, observatory: { dome: "observatory" }, booknook: { booknook: "book-nook" },
+    bakery: { bread: "cottage-bakery", dimsum: "dim-sum-house", cupcake: "cupcake-shop", chocolate: "chocolate-shop" } };
+  if (typeof SWAPS_A === "object" && SWAPS_A) {
+    SWAPS_A.places.forEach((place) => {
+      const al = ALIAS[place] || {}, mine = BUILDINGS[place] || [], out = [];
+      (SWAPS_A[place] || []).forEach((e) => {
+        const id = al[e.id] || e.id, have = mine.find((m) => m.id === id);
+        if (have) { out.push(Object.assign(have, { tie: e.tie })); return; }
+        const castle = place === "castle";
+        out.push({ id, name: e.name, tie: e.tie, perch: e.perch, box: SWAPS_A.BOX[place],
+          draw: castle ? (o = {}) => e.draw(!!o.perched) : () => e.draw(), icon: castle ? () => e.draw(false) : undefined });
+      });
+      mine.forEach((m) => { if (!out.includes(m)) out.push(m); });
+      BUILDINGS[place] = out;
+    });
+  }
+  const unalias = (place, id) => ((ALIAS[place] || {})[id]) || id;
+  const version = (place, id) => { const l = BUILDINGS[place] || [], k = unalias(place, id); return l.find((e) => e.id === k) || l[0]; };
 
   // option tile picture for one version
   function icon(place, id, px, maxH) {
