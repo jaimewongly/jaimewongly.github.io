@@ -13,7 +13,12 @@
   let S;
   try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = blank(); }
   if (S.mode !== "endless") S.mode = "days";
-  if (!S.endless || typeof S.endless !== "object") S.endless = {};
+  // a damaged save never stops the game: anything malformed goes back to its fresh value
+  const obj = o => !!o && typeof o === "object" && !Array.isArray(o);
+  if (!obj(S)) S = blank();
+  for (const k of ["games", "best", "solved", "endless", "opts"]) if (!obj(S[k])) S[k] = blank()[k];
+  for (const k of Object.keys(S.games)) if (!obj(S.games[k])) delete S.games[k];
+  for (const k of Object.keys(S.solved)) if (!Array.isArray(S.solved[k])) delete S.solved[k];
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode: play on without saving */ } };
 
   if (S.opts.sound === undefined) S.opts.sound = true;
@@ -61,7 +66,7 @@
     if (!endless()) puz = list(n, diff)[idx];
     givens = B.decode(puz);
     sol = null;
-    if (!grid || grid.length !== n * n) grid = givens.slice();
+    if (!grid || grid.length !== n * n || grid.some(v => v !== -1 && v !== 0 && v !== 1)) grid = givens.slice();
     sweeping = false;
     persist();
     buildBoard();
@@ -128,10 +133,16 @@
   function fitBoard() {
     const wrap = $("board-wrap");
     const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--gap")) || 3;
+    wrap.style.minHeight = ""; document.documentElement.classList.remove("nm-tall");
     const w = wrap.clientWidth - 4, h = wrap.clientHeight - 12;
     const chrome = gap * 4.8 + 6 + (n - 1) * gap;
-    const cell = Math.floor(Math.max(18, Math.min(64, (Math.min(w, h) - chrome) / n)));
+    // a short screen (a small phone, or one turned sideways) leaves too little height for the board: rather than
+    // shrink it under the buttons, keep the squares a comfortable size and let the page scroll
+    const MIN = 28;
+    const cell = Math.floor(Math.max(18, Math.min(64, (w - chrome) / n, Math.max((h - chrome) / n, MIN))));
     document.documentElement.style.setProperty("--cell", cell + "px");
+    const need = cell * n + chrome + 12;
+    if (need > h + 12) { wrap.style.minHeight = need + "px"; document.documentElement.classList.add("nm-tall"); }
   }
   window.addEventListener("resize", () => { if (n) fitBoard(); });
   // the house title plate settles once its font arrives: fit the board again then

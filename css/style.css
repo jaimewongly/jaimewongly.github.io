@@ -203,6 +203,10 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3cdb4; borde
 .toggle input { width: 22px; height: 22px; accent-color: var(--sun-deep); margin-top: 2px; flex: none; }
 .toggle small { display: block; font-size: 14px; color: var(--ink-soft); }
 
+/* a short screen with too little height for the board (fitBoard() in game.js): the page scrolls instead */
+html.nm-tall body { overflow: auto; height: auto; }
+html.nm-tall #app { height: auto; min-height: 100dvh; }
+
 /* ---------- small screens ---------- */
 @media (max-width: 520px) {
   body::before { background-size: 320px 320px; }
