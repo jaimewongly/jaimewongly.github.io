@@ -25,11 +25,11 @@ window.ARCADE_KIND = {
   "chess-pals": "Chess", "sunny-stacks": "Word game", "carrot-patch": "Minesweeper", "double-bubble": "2048",
   "spider-solitaire": "Card solitaire", "sparkle-swap": "Match-3", "teacup-cryptics": "Cryptic crossword",
   "tile-garden": "Mahjong solitaire", "fours-company": "Word groups", "patchwork-sums": "Killer Sudoku",
-  "little-lagoons": "Nurikabe", "picross": "Nonogram", "fish-tanks": "Aquarium", "noon-and-moon": "Binairo",
+  "little-lagoons": "Nurikabe", "picross": "Nonogram", "fish-tanks": "Aquarium", "noon-and-moon": "Sun-and-moon grid",
   "little-constellations": "Hashi", "lantern-festival": "Light Up", "parcel-post": "Shikaku", "big-top-meadow": "Tents",
   "yarn-paws": "Numberlink", "snowfall-stars": "Star Battle", "sock-drawer": "Norinori", "cookie-box": "Logic grid",
   "circuit-trace": "Numberlink", "hamster-tubes": "Net puzzle", "cake-stacks": "Skyscrapers", "masyu": "Masyu",
-  "slitherlink": "Slitherlink", "crossroads": "Traffic rush", "galaxies": "Galaxies", "balance": "Physics stacking",
+  "slitherlink": "Slitherlink", "crossroads": "Busy crossing", "galaxies": "Galaxies", "balance": "Physics stacking",
   "toy-box": "Sliding block", "sunny-slice": "Time management", "dress-up": "Dress-up", "sweet-sleuth": "Code-breaker",
   "plain-crossword": "Crossword", "balloon-heights": "Futoshiki", "kakuro": "Kakuro", "carousel": "Rotation puzzle",
 };
@@ -271,7 +271,7 @@ window.ARCADE_GAMES = [
     },
   },
   {
-    id: "picross", name: "Pixel Pals Picross", url: "/pixel-pals-picross/", img: "img/picross.jpg",
+    id: "picross", name: "Pixel Pals", url: "/pixel-pals-picross/", img: "img/picross.jpg",
     blurb: "Fill the grid to reveal a cute picture.", color: "#ffe3a8", tags: ["puzzle", "cozy"],
     read(s) {
       const n = s.size(s.json("pixelpals.solved"));

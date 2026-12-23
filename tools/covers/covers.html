@@ -434,7 +434,7 @@ if (Q.get("bp") !== "0") {
   }
   // Many Monsters: Snowball's monster mask in mint (Jaime: not the purple)
   if (C === "galaxies") scene.querySelectorAll("img.fr").forEach((e) => { e.src = e.src.replace("fr-galaxies", "fr2-galaxies"); });
-  // Pixel Pals Picross: Luigi holds a pencil (Jaime)
+  // Pixel Pals: Luigi holds a pencil (Jaime)
   if (C === "picross" && FRIENDS) add(`<svg class="layer" viewBox="0 0 480 480" style="z-index:4"><g transform="translate(${Q.get("px") || 148} ${Q.get("py") || 424}) rotate(${Q.get("pr") || 22})"><rect x="-6" y="-46" width="12" height="44" rx="2" fill="#ffd27a" ${S}/>
     <path d="M-6 -46 L0 -60 L6 -46 Z" fill="#f3d9b6" ${S}/><path d="M-2.4 -55 L0 -60 L2.4 -55 Z" fill="${O}"/><rect x="-6" y="-6" width="12" height="9" rx="2" fill="#ffb0c0" ${S}/></g></svg>`);
   const bare = Q.get("bare");
