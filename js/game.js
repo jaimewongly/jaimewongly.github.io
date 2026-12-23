@@ -483,7 +483,8 @@
         .forEach(k => setTimeout(() => el.cell[k] && el.cell[k].classList.add("in"), 40 * (Math.floor(k / n) + k % n)));
     }
     const myGen = gen, loop = loopVerts(), edgesInOrder = loop.map((v, i) => edgeBetween(v, loop[(i + 1) % loop.length]));
-    const quick = instant || reduced(), DROP = 70;
+    // the track drops in at 70 ms a piece, but never takes longer than 1.6 s in all, so big boards don't wait (Jaime)
+    const quick = instant || reduced(), DROP = Math.min(70, 1600 / Math.max(1, edgesInOrder.length));
     // the real track drops into place piece by piece round the circuit, then the engine rides it
     edgesInOrder.forEach((e, i) => {
       const lay = () => { if (gen !== myGen || !el.sl[e]) return; laid[e] = 1;
@@ -518,8 +519,9 @@
   // the engine rides round the finished circuit
   let runRAF = 0, runWait = 0;
   // one lap to celebrate: about 23% gentler than before (Jaime: "maybe a touch slower")
-  function lapSecs(L) { return Math.max(3.1, L * 0.117); }
-  const CHUG = 0.17;   // seconds between puffs
+  // and capped, so on big boards the engine just goes faster and the whole win takes about as long as on 5x5 (Jaime)
+  function lapSecs(L) { return Math.min(3.3, Math.max(3.1, L * 0.117)); }
+  const CHUG = 0.17;   // seconds between puffs at the usual speed; a faster engine chugs a bit quicker (never under 0.1 s)
   function stopRunner() { cancelAnimationFrame(runRAF); clearTimeout(runWait); runRAF = 0; const l = $("runner-layer"); if (l) l.innerHTML = ""; stopFly(); }
   // mode "win": one celebration lap, then (if the card is up) it leaves the loop and drives off;
   // mode "amble": no lap, just the slow amble (back on the track after Admire it); otherwise lap then amble
@@ -546,6 +548,7 @@
     const t0 = performance.now(), lap = mode === "amble" ? 0 : lapSecs(L), myGen = gen;
     if (withSound) SND.toot();
     let puffs = 0;
+    const chugEvery = lap ? Math.max(0.1, CHUG / Math.max(1, (L / lap) * 0.117)) : CHUG;
     const step = now => {
       const s = Math.max(0, (now - t0) / 1000);   // the first frame can be stamped just before t0
       if (mode === "win" && s >= lap && $("ribbon").classList.contains("show")) {
@@ -555,7 +558,7 @@
       const pos = s < lap ? (s / lap) * L : L + (s - lap) * 0.85;
       place(pos);
       // a soft chugga-chugga for the celebration lap
-      const due = Math.floor(s / CHUG);
+      const due = Math.floor(s / chugEvery);
       if (due > puffs) { puffs = due; if (withSound && s < lap) SND.chug(puffs % 2 === 1); }
       runRAF = requestAnimationFrame(step);
     };
