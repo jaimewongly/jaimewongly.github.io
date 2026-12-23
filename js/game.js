@@ -10,10 +10,19 @@
   /* ---------- saved data ---------- */
   let S;
   try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
-  S.settings = Object.assign({ size: 7, diff: 'easy', mode: 'festival', marks: true, sound: true, seenHow: false }, S.settings);
+  // a damaged save never stops the game: anything malformed is dropped
+  const obj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
+  if (!obj(S)) S = {};
+  S.settings = Object.assign({ size: 7, diff: 'easy', mode: 'festival', marks: true, sound: true, seenHow: false }, obj(S.settings) ? S.settings : {});
   if (S.settings.mode !== 'endless') S.settings.mode = 'festival';
-  S.best = S.best || {}; S.games = S.games || {}; S.played = S.played || {};
-  if (!S.endless || typeof S.endless !== 'object') S.endless = {};   // Endless puzzles solved, per board
+  if (!SIZES.includes(S.settings.size)) S.settings.size = 7;
+  if (!DIFFS.includes(S.settings.diff)) S.settings.diff = 'easy';
+  for (const k of ['best', 'games', 'played', 'endless']) if (!obj(S[k])) S[k] = {};   // endless: Endless puzzles solved, per board
+  for (const k of Object.keys(S.games)) {
+    const g = S.games[k];
+    if (!obj(g) || (g.p !== undefined && !(typeof g.p === 'string' && /^[.#0-4]+$/.test(g.p)))) delete S.games[k];
+  }
+  for (const k of Object.keys(S.played)) if (!Array.isArray(S.played[k])) delete S.played[k];
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } };
   SND.set(S.settings.sound);
 
