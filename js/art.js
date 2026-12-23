@@ -319,14 +319,8 @@ window.ART = (() => {
   // The game sets --s (pixels per world unit), --oy (where world y = 0 is, in px) and --w (the stage width).
   // flat colour bands that warm toward the horizon (a sunny afternoon), one step at a time: no gradients
   const SKY_BANDS = [[330, "#e3f3f1"], [400, "#ebf4e6"], [455, "#f4f1db"], [505, "#faebcf"], [550, "#fde4c1"]];
-  function sunSVG() {   // a smiling sun with rounded rays (the rays turn very slowly)
-    let rays = "";
-    for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + 0.2, c = Math.cos(a), sn = Math.sin(a); rays += `<path d="M${(c * 46).toFixed(1)} ${(sn * 46).toFixed(1)}L${(c * 60).toFixed(1)} ${(sn * 60).toFixed(1)}"/>`; }
-    return `<g class="rays" fill="none" stroke="#ffd36a" stroke-width="8" stroke-linecap="round">${rays}</g>
-<circle r="36" fill="#ffe08a" stroke="${O}" stroke-width="3"/>
-<circle cx="-11" cy="-4" r="3.4" fill="${O}"/><circle cx="11" cy="-4" r="3.4" fill="${O}"/>
-<path d="M-10 9q10 8.5 20 0" fill="none" stroke="${O}" stroke-width="3" stroke-linecap="round"/>
-<ellipse cx="-21" cy="7" rx="5" ry="3.4" fill="#ffc27a"/><ellipse cx="21" cy="7" rx="5" ry="3.4" fill="#ffc27a"/>`;
+  function sunSVG() {   // the house sun (Noon & Moon's shape and face); the rays turn very slowly
+    return `<g class="rays"><path d="M-10.21 -28.86L-3.73 -53.13Q0 -60 3.73 -53.13L10.21 -28.86ZM13.19 -27.63L34.94 -40.21Q42.43 -42.43 40.21 -34.94L27.63 -13.19ZM28.86 -10.21L53.13 -3.73Q60 0 53.13 3.73L28.86 10.21ZM27.63 13.19L40.21 34.94Q42.43 42.43 34.94 40.21L13.19 27.63ZM10.21 28.86L3.73 53.13Q0 60 -3.73 53.13L-10.21 28.86ZM-13.19 27.63L-34.94 40.21Q-42.43 42.43 -40.21 34.94L-27.63 13.19ZM-28.86 10.21L-53.13 3.73Q-60 0 -53.13 -3.73L-28.86 -10.21ZM-27.63 -13.19L-40.21 -34.94Q-42.43 -42.43 -34.94 -40.21L-13.19 -27.63Z" fill="#ffa94d" stroke="${O}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><circle cx="0" cy="0" r="36.73" fill="#ffd45e" stroke="${O}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(-61.22 -61.22) scale(3.06)"><ellipse cx="13.4" cy="23" rx="2.3" ry="1.5" fill="#ffb0c0"/><ellipse cx="26.6" cy="23" rx="2.3" ry="1.5" fill="#ffb0c0"/><ellipse cx="16.3" cy="19.34" rx="1.38" ry="2.68" fill="${O}"/><ellipse cx="23.7" cy="19.34" rx="1.38" ry="2.68" fill="${O}"/><path d="M18 22.8Q20 25 22 22.8" fill="none" stroke="${O}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   }
   function skyLayer() {
     const cloudSVG = `<svg viewBox="-33 -30 66 32"><path d="M-30 0Q-30 -14 -14 -13Q-6 -28 10 -20Q30 -20 30 0Z" fill="${C.cloud}" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
