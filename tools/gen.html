@@ -235,6 +235,23 @@ async function run() {
     const ITEM = {}; for (const t of ["k", "q", "r", "b", "n", "p"]) ITEM[t] = heldPiece(t);
     OUT.friends.lion = { svg: ls, frags: { HAT, ITEM } };
   }
+  // ---------------- Pickle the alligator (Chess Pals), id "gator" (Jaime, 2026-12-23: "he should join everything") ----------------
+  // Chess Pals already draws him on the house body: mint green, eyes up on two bumps, a wide snout with nostril dots, a
+  // soft belly with scutes and a stubby tail. His smile keeps its two little teeth (Jaime, 2026-12-23).
+  {
+    delete window.Art; await load(CODE + "chess-pals/js/art.js");
+    let s = window.Art.pal("alligator", "idle");
+    need(!s.includes('<circle cx="100" cy="80" r="3"'), "pickle has no freckles");
+    const heldPiece = (t) => `<g transform="translate(164,200) rotate(-12) scale(0.5) translate(-50,-60)">${window.Art.piece(t, "w", { faces: false }).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "").replace(/<ellipse cx="50" cy="95"[^>]*\/>/, "")}</g>`;
+    need(s.includes(heldPiece("b")), "gator held bishop");
+    s = s.replace(heldPiece("b"), "@ITEM@");
+    // his hat goes in with his face, over the head (as everyone's does)
+    need(/<\/g>@ITEM@<\/svg>$/.test(s), "gator face group");
+    s = s.replace(/<\/g>@ITEM@<\/svg>$/, "@HAT@</g>@ITEM@</svg>");
+    s = beforeHead(s, "gator").replace("@NECK@", "@OUTFIT@@NECK@");
+    const ITEM = {}; for (const t of ["b", "k", "q", "r", "n", "p"]) ITEM[t] = heldPiece(t);
+    OUT.friends.gator = { svg: s, frags: { ITEM } };
+  }
   // ---------------- Hazel and Skunky (Tile Garden; Skunky as the arcade draws her for Cookie Box) ----------------
   {
     const M = await kit("cozy-kitchen/js/mascots.js");

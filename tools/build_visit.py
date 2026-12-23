@@ -18,7 +18,7 @@ version = hashlib.sha1((cast + closet).encode("utf-8")).hexdigest()[:8]
 ARCADE = {
     "tumble": "sock-drawer", "capy": "little-lagoons", "baba": "slitherlink", "skunky": "cookie-box", "leelee": "kakuro",
     "jingles": "big-top-meadow", "pip": "big-top-meadow", "daisy": "carrot-patch", "mabel": "parcel-post",
-    "snowball": "snowfall-stars", "hazel": "tile-garden", "lion": "chess-pals", "pepper": "cozy-kitchen",
+    "snowball": "snowfall-stars", "hazel": "tile-garden", "lion": "chess-pals", "gator": "chess-pals", "pepper": "cozy-kitchen",
     "mochi": "yarn-paws", "luigi": "pixel-pals-picross", "cheese": "hamster-tubes", "rosie": "teacup-cryptics",
 }
 arcade_js = "{" + ", ".join(f'"{k}": "{v}"' for k, v in ARCADE.items()) + "}"

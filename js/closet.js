@@ -179,6 +179,8 @@
       ] },
     ] },
     { id: "cheese", name: "Cheese", game: "Hamster Tubes", pieces: [] },
+    // (2026-12-23) Pickle, the Chess Pals alligator, joins the cast (Jaime named him after her own alligator plush)
+    { id: "gator", name: "Pickle", game: "Chess Pals", pieces: [] },
     // Rosie is the teapot: her earlier colour drafts (Teacup Cryptics rounds 1 to 3) and two new designs
     { id: "rosie", name: "Rosie", game: "Teacup Cryptics", pieces: [
       { id: "pot", label: "Teapot", marker: "PAT", crop: "-6 30 212 220", options: [
@@ -203,6 +205,7 @@
     baba: [["ticket", "Ticket"], ["controller", "Remote control"], ["whistle", "Whistle"], ["engine", "Toy engine"]],
     daisy: [["carrot", "Carrot"], ["can", "Watering can"], ["sunflower", "Sunflower"]],
     lion: [["k", "King"], ["q", "Queen"], ["r", "Rook"], ["b", "Bishop"], ["n", "Knight"], ["p", "Pawn"]],
+    gator: [["b", "Bishop"], ["k", "King"], ["q", "Queen"], ["r", "Rook"], ["n", "Knight"], ["p", "Pawn"]],
     hazel: [["acorn", "Acorn"]],
     cheese: [["seed", "Sunflower seed"]],
   };
@@ -235,7 +238,11 @@
     leelee: { ear: [150, 64, 20] }, mabel: { own: "Postal cap", ear: [148, 66, 20] }, snowball: { ear: [150, 64, 20] },
     lion: { T: "translate(0,-2)", ear: [150, 64, 20] }, hazel: { own: "Sun hat", T: "translate(0,-6)", ear: [151, 80, 20] },
     skunky: { T: "translate(0,-6)", ear: [151, 80, 20] },
-    luigi: { ear: [148, 60, 20] }, cheese: { ear: [146, 68, 20] }, // Rosie: things sit on her lid around the knob (Jaime, batch 12); the bird and sprout perch on the knob, the leaves a bit right
+    luigi: { ear: [148, 60, 20] }, cheese: { ear: [146, 68, 20] },
+    // Pickle's eyes sit up on two bumps, so his hats sit higher, between them, and a flower tucks on the right bump;
+    // (Jaime, 2026-12-23) a full-size ball cap was goofy: it's small, on his middle bump; the leaf hat would hide his eyes
+    gator: { T: "translate(0,-10)", ear: [140, 50, 18], at: Object.fromEntries(["cap-navy", "cap-red", "cap-sky", "cap-mint", "cap-butter", "cap-cream-red", "cap-red-cream", "cap-sky-navy", "cap-mint-cream", "cap-butter-tomato", "cap-sage-brown"].map((k) => [k, "translate(100,62) scale(.5) translate(-100,-92)"])), skip: ["leafhat"] },
+    // Rosie: things sit on her lid around the knob (Jaime, batch 12); the bird and sprout perch on the knob, the leaves a bit right
     // (batch 13) the fruits and the flower sit right over her lid's knob; the ball cap and the bigger leaves don't suit her
     rosie: { T: "translate(0,14)", ear: [100, 44, 0], skip: ["cap-navy", "cap-red", "cap-sky", "cap-mint", "cap-butter", "cap-cream-red", "cap-red-cream", "cap-sky-navy", "cap-mint-cream", "cap-butter-tomato", "cap-sage-brown", "leaf", "leafhat", "lily"],
       at: { leaf2: "translate(14,-6)", "bird-yellow": "translate(0,-22)", "bird-blue": "translate(0,-22)", "bird-robin": "translate(0,-22)", sprout: "translate(0,-22)",
@@ -346,10 +353,12 @@
   // Glasses: round ones like the arcade covers draw (Sunny Stacks' Lion, Circuit Trace's Mabel), in brown or gold rims.
   // EYES: where each friend's eyes are, in the hat's coordinates [centre x, y, half the gap between the eyes]
   const EYES = { rosie: [100, 139, 24],   // Jaime, batch 13: higher on her face
-    capy: [100, 106, 24], pip: [100, 107, 24] };   // Jaime, 2026-12-23: Capy's and Pip's sat too low
+    capy: [100, 106, 24], pip: [100, 107, 24],   // Jaime, 2026-12-23: Capy's and Pip's sat too low
+    gator: [100, 87, 36] };   // Pickle's eyes are up on his two bumps, set wide (Jaime, 2026-12-23: lowered by most of an eye's height)
   for (const f of FRIENDS) f.pieces.splice(Math.min(1, f.pieces.length), 0, { id: "face", label: "Glasses", marker: "FACE", crop: `${f.dx + 36} 50 128 100`,
     options: [{ id: "none", label: "No glasses", f: "none" }, { id: "round", label: "Round glasses", face: "round" },
       { id: "square", label: "Square glasses", face: "square" }, { id: "heart", label: "Heart glasses", face: "heart" }] });
+  { const g = FRIENDS.find((f) => f.id === "gator"); if (g) g.pieces.find((p) => p.id === "face").crop = "28 30 144 112"; }
   // (Jaime, 2026-12-23) every pair a bit bigger (1.15x) and a touch higher, all in the round ones' brown; the gold
   // glasses and the pink hearts are gone (a saved pair of gold glasses becomes the round ones)
   function glasses(f, kind) {
@@ -528,7 +537,7 @@
     p.home = p.options.find((o) => o.id === "none");   // (Jaime, 2026-12-23) no cookie of her own: same In paw as everyone
   }
   const HELD_OPTS = [["blimp", "Breezy's blimp"], ["letter", "Parcel Post letter"], ["wand", "Star wand"], ["yarn", "Ball of yarn"], ["lantern", "Paper lantern"]];
-  const PAW = { hazel: [168, 206], skunky: [168, 206], lion: [166, 202], tumble: [168, 204], rosie: null };
+  const PAW = { hazel: [168, 206], skunky: [168, 206], lion: [166, 202], gator: [166, 202], tumble: [168, 204], rosie: null };
   for (const f of FRIENDS) {
     if (PAW[f.id] === null) continue;
     f.paw = PAW[f.id] || [168, 200];
