@@ -14,7 +14,7 @@
 
   // today's hill picture and party peeker for each friend, used when a drawing fails
   const BANK = { skunky: "cookie-box", tumble: "sock-drawer", capy: "little-lagoons", leelee: "kakuro", jingles: "big-top-meadow", baba: "slitherlink", rosie: "teacup-cryptics" };
-  const PARTY = { luigi: 147 / 220, capy: 132 / 220, skunky: 175 / 220, baba: 139 / 220, jingles: 140 / 220, tumble: 147 / 220, rosie: 175 / 220, lion: 150 / 220, cheese: 131 / 220, leelee: 134 / 220 };
+  const PARTY = { luigi: 147 / 220, capy: 132 / 220, skunky: 175 / 220, baba: 139 / 220, jingles: 140 / 220, tumble: 147 / 220, rosie: 175 / 220, lion: 150 / 220, cheese: 131 / 220, leelee: 134 / 220, gator: 183 / 220 };
   const HILL_SCALE = 0.115;   // closet drawing units -> % of the hill row (matched by eye to the bank pictures)
 
   function load(src) {
