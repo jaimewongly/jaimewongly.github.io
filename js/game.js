@@ -39,10 +39,30 @@
         if ((!s.opts.setPicked && s.opts.set !== GEMS.DEFAULT_SET) || !GEMS.SETS[s.opts.set]) s.opts.set = GEMS.DEFAULT_SET; // retired sets go to Brilliant
         // the old "Sparkly gems" switch (off by default) became "Special gems" (on by default)
         delete s.opts.sparkles;
-        return Object.assign(d, s);
+        return whole(Object.assign(d, s));
       }
     } catch (e) { /* a fresh start */ }
     return defaults();
+  }
+  // a damaged save never stops the game: unknown values go back to their defaults, and a saved board
+  // that can't be played again is dropped (that mode starts a fresh board)
+  function whole(s) {
+    const d = defaults(), obj = (v) => v && typeof v === "object" && !Array.isArray(v), num = (v) => Number.isFinite(v);
+    if (!["zen", "levels", "daily"].includes(s.mode)) s.mode = d.mode;
+    for (const k of ["opts", "zen", "levels", "daily"]) if (!obj(s[k])) s[k] = d[k];
+    const okBoard = (b) => obj(b) && Array.isArray(b.grid) && b.grid.length === W * H &&
+      b.grid.every((g) => obj(g) && (g.sp === "rainbow" || (Number.isInteger(g.k) && g.k >= 0 && g.k < 6)));
+    for (const k of ["zen", "levels", "daily"]) {
+      const m = s[k];
+      if (m.save != null && !okBoard(m.save)) m.save = null;
+      for (const f of ["score", "movesLeft", "best", "next", "extra", "streak"]) if (num(d[k][f]) && !num(m[f])) m[f] = d[k][f];
+    }
+    const L = s.levels;
+    if (!Number.isInteger(L.level) || L.level < 1 || L.level > LEVELS) { L.level = 1; L.save = null; L.score = 0; L.movesLeft = lvMoves(1); }
+    if (!Number.isInteger(L.unlocked) || L.unlocked < 1 || L.unlocked > LEVELS) L.unlocked = Math.max(1, L.level);
+    if (!obj(L.stars)) L.stars = {};
+    if (!obj(s.daily.best)) s.daily.best = {};
+    return s;
   }
   const S = load();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode: play on */ } };

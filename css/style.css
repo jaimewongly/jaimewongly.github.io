@@ -278,6 +278,14 @@ body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height
   .mode .mi { justify-self: center; font-size: 22px; }
   .hintline { align-self: start; text-align: left; }
 }
+/* phones on their side (812x375): the side panel is taller than the screen, so instead of spilling over the
+   title it sits under it and the page scrolls a little; the board fits whole under the title */
+@media (orientation: landscape) and (min-width: 700px) and (max-height: 500px) {
+  body { height: auto; min-height: 100dvh; }
+  .layout { flex: none; grid-template-rows: auto auto; }
+  .side { align-self: start; }
+  .stage { height: calc(100dvh - 128px); }
+}
 
 /* iPads and phones have no real hover: don't leave a tapped button "lifted" */
 @media (hover: none) {
