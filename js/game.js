@@ -134,34 +134,33 @@
     d += ` V${fb - 8} Q${Rx},${fb} ${Rx - 8},${fb} H${Lx + 8} Q${Lx},${fb} ${Lx},${fb - 8} Z`;
     s += `<path d="${d}" fill="${OAK.frame}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`;
     if (GLOW) {
-      // a carved bead inside every scallop, a moulding under the crown, and a raised panel down each side post
+      // a carved bead inside every scallop
       const nook = TREATS === "nook";
       for (let i = 0; i < n; i++) {
         if ((nook && i >= 4 && i < 8) || (TREATS === "shoulders" && (i < 3.5 || i > 8))) continue;
         const cx = Lx + sw * (i + 0.5), rr = sw / 2 - 5;
         s += `<path d="M${cx - rr},${cb + 1} a${rr},${rr * 0.92} 0 0 1 ${rr * 2},0" fill="none" stroke="#f6dcb0" stroke-width="2.8" stroke-linecap="round"/>`;
       }
-      // crown moulding: a darker band with a pale bead along its top, and a little round rosette at each end
-      s += `<rect x="${Lx + 1.5}" y="${inTop - 7}" width="${Rx - Lx - 3}" height="7" fill="${OAK.dark}"/><path d="M${Lx + 1.5},${inTop - 7} H${Rx - 1.5}" stroke="${O}" stroke-width="2.2"/><path d="M${Lx + 6},${inTop - 4.4} H${Rx - 6}" stroke="${OAK.frame}" stroke-width="1.8" stroke-linecap="round"/>`;
-      // raised panels down each side post, with a highlight on the inner edge
-      for (const px of [Lx + 2.5, x1 + 2]) s += `<rect x="${px}" y="${inTop + 8}" width="${x0 - Lx - 5}" height="${panelBot - inTop - 16}" rx="3" fill="${OAK.top}" stroke="${O}" stroke-width="1.8"/><path d="M${px + 3},${inTop + 14} V${panelBot - 14}" stroke="#f6dcb0" stroke-width="2" stroke-linecap="round"/>`;
     }
-    const carved = (x, y, k) => `<path d="${heartP(x, y, k)}" fill="#c98d55" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    const carved = (x, y, k) => {
+      if (!GLOW) return `<path d="${heartP(x, y, k)}" fill="#c98d55" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>`;
+      const id = "hc" + (++UID);   // engraved like the rule cards: sunken, with a shadow just inside the top edge
+      return `<clipPath id="${id}"><path d="${heartP(x, y, k)}"/></clipPath><path d="${heartP(x, y, k)}" fill="#a8743f"/>` +
+        `<path d="${heartP(x, y + 2, k)}" fill="#c98d55" clip-path="url(#${id})"/><path d="${heartP(x, y, k)}" fill="none" stroke="${OAK.carve}" stroke-width="2" stroke-linejoin="round"/>`;
+    };
     if (TREATS !== "nook") s += carved(W / 2, cb + 4, 1.2);
-    else if (HEART === "two") for (const k of [-5, -3, 3, 5]) s += carved(W / 2 + k * sw, cb + 10.5, 1.05);
+    else if (HEART === "two") for (const k of [-5, -4, -3, 3, 4, 5]) s += carved(W / 2 + k * sw, cb + 11, 1);
     else if (HEART === "low") s += carved(W / 2, cb + 11, 0.95);
     s += `<path d="M11,${inTop + 20} C12,${inTop + 140} 10,${inTop + 260} 12,${fb - 20} M${W - 11},${inTop + 40} C${W - 10},${inTop + 170} ${W - 12},${inTop + 280} ${W - 10},${fb - 30}" stroke="${OAK.dark}" stroke-width="1.6" fill="none"/>`;
     s += `<rect x="${x0}" y="${inTop}" width="${x1 - x0}" height="${panelBot - inTop}" fill="url(#${pid})"/>`;
     for (let r = 0; r < rows; r++) {
       const { faceY } = L.shelfY(r), fy = faceY + faceH;
       s += `<rect x="${x0}" y="${faceY}" width="${x1 - x0}" height="${faceH}" fill="${OAK.top}"/><rect x="${x0}" y="${fy}" width="${x1 - x0}" height="${frontH}" fill="${OAK.frame}"/>`;
-      s += `<g transform="translate(${x0},${fy})" fill="none" stroke="${OAK.grainC}" stroke-width="1.6" stroke-linecap="round"><path d="M20,${7 + (r % 2) * 2} C70,6 110,12 160,8 M200,${28 - (r % 2) * 3} C240,27 290,33 330,29"/><path d="M${262 - r * 40},8 C${275 - r * 40},3 ${290 - r * 40},3 ${300 - r * 40},9 C${290 - r * 40},15 ${275 - r * 40},15 ${262 - r * 40},8 Z"/></g>`;
+      if (!GLOW) s += `<g transform="translate(${x0},${fy})" fill="none" stroke="${OAK.grainC}" stroke-width="1.6" stroke-linecap="round"><path d="M20,${7 + (r % 2) * 2} C70,6 110,12 160,8 M200,${28 - (r % 2) * 3} C240,27 290,33 330,29"/><path d="M${262 - r * 40},8 C${275 - r * 40},3 ${290 - r * 40},3 ${300 - r * 40},9 C${290 - r * 40},15 ${275 - r * 40},15 ${262 - r * 40},8 Z"/></g>`;
       if (GLOW) {
         const top = inTop + r * L.rowH;
         // the inside of each cubby is in shadow under the shelf above and along the left wall
         s += `<rect x="${x0}" y="${top}" width="${x1 - x0}" height="10" fill="#d9a873"/><rect x="${x0}" y="${top}" width="7" height="${faceY - top}" fill="#e2b783"/>`;
-        // a pale rounded edge along the front of each shelf
-        s += `<path d="M${x0 + 2},${fy + 3.6} H${x1 - 2}" stroke="#f6dcb0" stroke-width="3" stroke-linecap="round"/>`;
       }
       s += `<path d="M${x0},${faceY} H${x1} M${x0},${fy} H${x1}" stroke="${O}" stroke-width="3"/>`;
       if (r < rows - 1) s += `<path d="M${x0},${fy + frontH} H${x1}" stroke="${O}" stroke-width="3"/>`;
@@ -241,6 +240,28 @@
       `<div style="position:absolute;left:${milkX - MW / 2}px;top:${base - MH}px">${milkSvg(MW)}</div></div>`;
   }
 
+  // engraved scrolls on each shelf front, in the free wood either side of the rule cards (never under them)
+  let BUILT = 0;
+  function flourishes(b) {
+    if (b !== BUILT || !stage.querySelector("svg.case")) return;
+    let svg = `<svg class="scrolls" width="${W}" height="${L.H}" viewBox="0 0 ${W} ${L.H}" aria-hidden="true" style="position:absolute;left:0;top:0;pointer-events:none">`;
+    const scroll = (cx, cy, dir) => {   // a leafy S-scroll with a curl at its outer end, pointing toward the cards
+      const d = `M${cx - 17 * dir},${cy + 1} c${4 * dir},-1 ${3 * dir},-6.5 ${-1 * dir},-6 c${-4 * dir},0.6 ${-3.6 * dir},7 ${2 * dir},8.2 c${7 * dir},1.3 ${11 * dir},-8 ${19 * dir},-8 c${5 * dir},0 ${8 * dir},2.6 ${12 * dir},5.8`;
+      const leaf = `M${cx + 2 * dir},${cy - 3.6} q${3.6 * dir},-6.4 ${9 * dir},-5.2 q${-1.6 * dir},5 ${-9 * dir},5.2 Z`;
+      return `<g transform="translate(${cx} ${cy}) scale(1.22) translate(${-cx} ${-cy})"><path d="${d}" transform="translate(0 1.4)" fill="none" stroke="#e9b57c" stroke-width="2.2" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${OAK.carve}" stroke-width="2.2" stroke-linecap="round"/>` +
+        `<path d="${leaf}" fill="#c98d55" stroke="${OAK.carve}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="${cx + 16 * dir}" cy="${cy + 4.6}" r="1.9" fill="${OAK.carve}"/></g>`;
+    };
+    for (let s = 0; s < L.rows; s++) {
+      const cs = chipEls[s]; if (!cs || !cs.length) continue;
+      const pl = cs[0].parentNode, l = pl.offsetLeft + cs[0].offsetLeft, rgt = pl.offsetLeft + cs[cs.length - 1].offsetLeft + cs[cs.length - 1].offsetWidth;
+      const cy = L.shelfY(s).faceY + L.faceH + L.frontH / 2;
+      const lx = l - 28, rx = rgt + 28;
+      if (lx - 22 > x0 + 32) svg += scroll(lx, cy, 1);
+      if (rx + 22 < x1 - 6) svg += scroll(rx, cy, -1);
+    }
+    stage.querySelector("svg.case").insertAdjacentHTML("afterend", svg + `</svg>`);
+  }
+
   // ---------- build a puzzle on screen ----------
   const stage = $("stage");
   let plEls = [], ghostEls = [], chipEls = [], numEls = [];
@@ -271,6 +292,7 @@
       });
       stage.appendChild(pl);
     }
+    if (GLOW) { const b = ++BUILT; requestAnimationFrame(() => flourishes(b)); }
     puz.plushies.forEach((p, i) => {
       const el = document.createElement("div"); el.className = "pl"; el.tabIndex = 0; el.setAttribute("role", "button");
       el.innerHTML = plushSvg(p); el.dataset.i = i;
@@ -527,14 +549,14 @@
     const box = $("confetti"); box.innerHTML = "";
     if (reduced()) return;
     if (shape === "party") {   // lots of felt hearts, with cookies tumbling down among them
-      for (let k = 0; k < 70; k++) {
-        const cookie = TREATS && k % 4 === 3, d = document.createElement("div");
+      for (let k = 0; k < 130; k++) {
+        const cookie = TREATS && k % 3 === 2, d = document.createElement("div");
         const inner = cookie ? uniq(COOKIES[COOKIE_KEYS[k % COOKIE_KEYS.length]]).replace("<svg ", '<svg width="100%" height="100%" ') : `<svg viewBox="-12 -12 24 24" width="100%" height="100%">${feltHeart(COLS[k % COLS.length])}</svg>`;
         d.className = "drop" + (cookie ? " ck" : "");
-        d.style.cssText = `left:${Math.random() * 100}vw;--dx:${(Math.random() - 0.5) * 140}px;--r:${(Math.random() - 0.5) * 540}deg;animation-duration:${2.6 + Math.random() * 2.2}s;animation-delay:${Math.random() * 1.6}s`;
+        d.style.cssText = `left:${Math.random() * 100}vw;--dx:${(Math.random() - 0.5) * 140}px;--r:${(Math.random() - 0.5) * 540}deg;animation-duration:${2.6 + Math.random() * 2.2}s;animation-delay:${Math.random() * 2.4}s`;
         d.innerHTML = inner; box.appendChild(d);
       }
-      setTimeout(() => { box.innerHTML = ""; }, 7000);
+      setTimeout(() => { box.innerHTML = ""; }, 8000);
       return;
     }
     for (let k = 0; k < 34; k++) {
@@ -660,7 +682,7 @@
   requestAnimationFrame(fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   try { if (!/[?&]lab\b/.test(location.search) && !localStorage.getItem(KEY + "-seen")) { localStorage.setItem(KEY + "-seen", "1"); setTimeout(() => $("help").click(), 400); } } catch (e) { /* ignore */ }
-  // the lab (?lab): play a win on the current puzzle without counting it, and keep Jaime's picks
+  // demoWin plays a win on the current puzzle without counting it (used for recording the win)
   function demoWin(k) {
     if (k) save.winFx = k;
     const lv = save.lv, i = save.idx[lv];

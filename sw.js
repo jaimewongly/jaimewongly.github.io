@@ -2,8 +2,8 @@
  * It only looks after this game's own folder (plus its font and game engine). When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "stuffy-sort-v";
-const CACHE = PREFIX + "11";
-const SHELL = [ "./", "css/house-frame.css", "css/style.css", "index.html", "js/engine.js", "js/game.js", "js/house-icons.js", "js/house-kit.js", "js/lab.js", "js/packs.js", "js/plushies.js", "js/sound.js", "js/treats.js" ];
+const CACHE = PREFIX + "13";
+const SHELL = [ "./", "css/house-frame.css", "css/style.css", "index.html", "js/engine.js", "js/game.js", "js/house-icons.js", "js/house-kit.js", "js/packs.js", "js/plushies.js", "js/sound.js", "js/treats.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;
 const key = (url) => { const u = new URL(url, self.registration.scope); u.search = ""; u.hash = ""; return u.href; };
