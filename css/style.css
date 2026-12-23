@@ -680,7 +680,7 @@ body { min-height: 100dvh; }
 .scene {
   filter: none;
   background:
-    url("../img/meadow-sun.svg") right -70px top -70px / 190px no-repeat,  /* top right: the arcade button lives top left */
+    url("../img/meadow-sun.svg?v=2") right -70px top -70px / 190px no-repeat,  /* top right: the arcade button lives top left */
     url("../img/meadow-hills.svg") left bottom / 640px 200px repeat-x,
     linear-gradient(#fff1c2, #fdf7e6 70%) !important;
 }

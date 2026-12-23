@@ -7,11 +7,8 @@
   const O = "#7a4e32";
 
   function sunny(mood) {
-    let rays = "";
-    for (let i = 0; i < 10; i++) {
-      const a = i * Math.PI / 5 - Math.PI / 2, x = 50 + 41 * Math.cos(a), y = 50 + 41 * Math.sin(a);
-      rays += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="6" ry="9.5" transform="rotate(${(a * 180 / Math.PI + 90).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="#ffc24a" stroke="${O}" stroke-width="2.4"/>`;
-    }
+    // the house sun body: Noon & Moon's eight chunky rays and disc, at Sunny's size
+    const body = `<g class="sunny-rays"><path d="M41.38 25.65L46.86 5.16Q50 -0.63 53.14 5.16L58.62 25.65ZM61.13 26.69L79.48 16.07Q85.8 14.2 83.93 20.52L73.31 38.87ZM74.35 41.38L94.84 46.86Q100.63 50 94.84 53.14L74.35 58.62ZM73.31 61.13L83.93 79.48Q85.8 85.8 79.48 83.93L61.13 73.31ZM58.62 74.35L53.14 94.84Q50 100.63 46.86 94.84L41.38 74.35ZM38.87 73.31L20.52 83.93Q14.2 85.8 16.07 79.48L26.69 61.13ZM25.65 58.62L5.16 53.14Q-0.63 50 5.16 46.86L25.65 41.38ZM26.69 38.87L16.07 20.52Q14.2 14.2 20.52 16.07L38.87 26.69Z" fill="#ffa94d" stroke="${O}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/></g><circle cx="50" cy="50" r="31" fill="#ffd45e" stroke="${O}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>`;
     const happy = mood === "win";
     const eye = (cx) => happy
       ? `<path d="M${cx - 5} 47 q5 -7 10 0" fill="none" stroke="${O}" stroke-width="3" stroke-linecap="round"/>`
@@ -24,19 +21,14 @@
          <path d="M33 71 q8 -4 17 1 v12 q-8 -4 -17 -1z M50 72 q9 -5 17 -1 v12 q-8 -3 -17 1z" fill="#fffaf3" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>
          <circle cx="29" cy="75" r="4.5" fill="#ffd45e" stroke="${O}" stroke-width="2"/><circle cx="71" cy="75" r="4.5" fill="#ffd45e" stroke="${O}" stroke-width="2"/>`
       : "";
-    return `<svg viewBox="-6 -6 112 112" class="sunny sunny-${mood}"><g class="sunny-rays">${rays}</g>
-      <circle cx="50" cy="50" r="31" fill="#ffd45e" stroke="${O}" stroke-width="2.8"/>
+    return `<svg viewBox="-6 -6 112 112" class="sunny sunny-${mood}">${body}
       ${eye(40)}${eye(60)}
-      <ellipse cx="33" cy="54" rx="4.5" ry="3" fill="#ff9f87" opacity=".8"/><ellipse cx="67" cy="54" rx="4.5" ry="3" fill="#ff9f87" opacity=".8"/>
+      <ellipse cx="33" cy="54" rx="4.5" ry="3" fill="#ffb0c0"/><ellipse cx="67" cy="54" rx="4.5" ry="3" fill="#ffb0c0"/>
       ${mouth}${book}</svg>`;
   }
   // the title plate's small corner sun
   function orn() {
-    let r = "";
-    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, x = 17 + 13 * Math.cos(a), y = 17 + 13 * Math.sin(a);
-      r += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="#ffc24a" stroke="${O}" stroke-width="1.6"/>`; }
-    return `<svg viewBox="0 0 34 34"><g class="orn-rays">${r}</g><circle cx="17" cy="17" r="9.5" fill="#ffd45e" stroke="${O}" stroke-width="1.8"/>
-      <ellipse cx="14" cy="16" rx="1.2" ry="2.3" fill="${O}"/><ellipse cx="20" cy="16" rx="1.2" ry="2.3" fill="${O}"/><path d="M14.5 20 q2.5 2 5 0" fill="none" stroke="${O}" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+    return `<svg viewBox="0 0 34 34"><g class="orn-rays"><path d="M14.33 9.46L16.03 3.11Q17 1.32 17.97 3.11L19.67 9.46ZM20.45 9.78L26.13 6.49Q28.09 5.91 27.51 7.87L24.22 13.55ZM24.54 14.33L30.89 16.03Q32.68 17 30.89 17.97L24.54 19.67ZM24.22 20.45L27.51 26.13Q28.09 28.09 26.13 27.51L20.45 24.22ZM19.67 24.54L17.97 30.89Q17 32.68 16.03 30.89L14.33 24.54ZM13.55 24.22L7.87 27.51Q5.91 28.09 6.49 26.13L9.78 20.45ZM9.46 19.67L3.11 17.97Q1.32 17 3.11 16.03L9.46 14.33ZM9.78 13.55L6.49 7.87Q5.91 5.91 7.87 6.49L13.55 9.78Z" fill="#ffa94d" stroke="${O}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g><circle cx="17" cy="17" r="9.6" fill="#ffd45e" stroke="${O}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(1 1) scale(0.8)"><ellipse cx="13.4" cy="23" rx="2.3" ry="1.5" fill="#ffb0c0"/><ellipse cx="26.6" cy="23" rx="2.3" ry="1.5" fill="#ffb0c0"/><ellipse cx="16.3" cy="19.34" rx="1.38" ry="2.68" fill="${O}"/><ellipse cx="23.7" cy="19.34" rx="1.38" ry="2.68" fill="${O}"/><path d="M18 22.8Q20 25 22 22.8" fill="none" stroke="${O}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
   }
 
   // a small wooden tile for the How to play pictures (the same flat wood as the board)
