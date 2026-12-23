@@ -354,7 +354,7 @@
     const used = [".hf", ".bar", "#msg", ".controls"].reduce((a, q) => { const e = document.querySelector(q), cs = getComputedStyle(e); return a + e.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); }, 0);
     const ah = Math.max(260, window.innerHeight - used - 6);
     let k = Math.min(aw / L.SW, ah / L.H, 1.7);
-    k = Math.max(k, Math.min(1, aw / L.SW) * 0.68);
+    k = Math.max(k, Math.min(1, aw / L.SW) * (window.innerWidth < 360 ? 0.5 : 0.68));   // 320-wide phones may shrink further so the buttons stay on screen
     stage.style.transform = `scale(${k})`;
     wrap.style.height = L.H * k + "px";
     stage.dataset.k = k;

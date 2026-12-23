@@ -215,3 +215,13 @@ body.bg-felt .pick, body.bg-felt #msg, body.bg-blocks .pick, body.bg-blocks #msg
 .r-btns .btn { padding-left: 10px; padding-right: 10px; font-size: 15px; }
 #msg .say-btns { display: inline-flex; gap: 6px; margin-left: 6px; vertical-align: middle; }
 #msg .btn.sm { height: 44px; padding: 0 10px; font-size: 14px; }
+
+/* 320-wide phones: keep the level tabs and puzzle arrows on one row so the bottom buttons stay on screen */
+@media (max-width: 359px) {
+  .bar { gap: 6px; padding: 2px 6px 6px; flex-wrap: nowrap; }
+  .tabs { gap: 3px; }
+  .tab { padding: 0 7px; font-size: 13px; }
+  .pick { gap: 2px; }
+  #num { min-width: 48px; font-size: 13px; gap: 2px; }
+  #num .hi { width: 13px; height: 13px; }
+}
