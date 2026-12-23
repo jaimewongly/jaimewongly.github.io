@@ -913,7 +913,7 @@
   let pausedLeft = null;
   const openHow = () => {
     if (state.running && state.seconds && pausedLeft === null) { pausedLeft = state.endsAt - performance.now(); clearInterval(state.timerId); }
-    how.showModal();
+    how.showModal(); how.scrollTop = 0;
   };
   how.addEventListener("close", () => {
     if (pausedLeft === null) return;
