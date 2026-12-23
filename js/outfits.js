@@ -66,19 +66,52 @@
       }
     });
     if (!out.length) return;                       // nobody could be drawn: keep today's hill
-    const n = out.length, step = n <= 2 ? 24 : n === 3 ? 21 : 17.5;
     row.textContent = "";
-    out.forEach(({ el, wPct }, i) => {
-      const c = 50 + (i - (n - 1) / 2) * step;
+    const items = out.map(({ el, wPct }) => {
       el.classList.add("fb");
-      el.style.left = (c - wPct / 2).toFixed(3) + "%"; el.style.width = wPct.toFixed(3) + "%";
       // a small soft shadow on the grass under their feet (Jaime: they shouldn't look like they float)
       const sh = document.createElement("span"); sh.className = "fb-sh";
-      sh.style.left = (c - wPct * 0.34).toFixed(3) + "%"; sh.style.width = (wPct * 0.68).toFixed(3) + "%";
-      row.appendChild(sh);
-      row.appendChild(el);
+      row.appendChild(sh); row.appendChild(el);
+      return { el, sh, w: wPct };
     });
     row.classList.add("dressed");
+    spread(row, items);
+    addEventListener("resize", () => { clearTimeout(spreadT); spreadT = setTimeout(() => spread(row, items), 80); }, { passive: true });
+  }
+
+  // Spread the favourites so nobody overlaps (Jaime, 2026-12-23: five wide friends crowded on a phone). Widths are in % of
+  // the hill row, the friends' house size. They keep the old even steps when those leave room, else stand side by side
+  // with a small gap, and may use the whole hill, not just the row (feet kept clear of its round corners). Only when even
+  // that is too narrow (five wide friends on a phone) do they all shrink together, by the same amount, to fit.
+  let spreadT = 0;
+  function spread(row, items) {
+    const n = items.length, R = row.getBoundingClientRect(), foot = document.querySelector(".friends-bank .foot");
+    if (!(R.width > 0)) return;
+    const F = foot ? foot.getBoundingClientRect() : R, vw = document.documentElement.clientWidth || innerWidth;
+    const EDGE = 16, GAP = 4;                       // px: feet this far in from the hill's edge; between neighbours
+    const hl = Math.max(F.left - 52, 0) + EDGE, hr = Math.min(F.right + 52, vw) - EDGE;
+    const pc = (px) => px / R.width * 100;
+    const lo = pc(hl - R.left), hi = pc(hr - R.left), room = hi - lo, gap = pc(GAP);
+    const step = n <= 2 ? 24 : n === 3 ? 21 : 17.5;
+    const sum = items.reduce((a, it) => a + it.w, 0);
+    const k = Math.min(1, (room - gap * (n - 1)) / sum);
+    const w = items.map((it) => it.w * k);
+    // centre-to-centre distances: the old even step, or wider when two neighbours would touch
+    const d = w.slice(1).map((wi, i) => Math.max(step, (w[i] + wi) / 2 + gap));
+    let span = w[0] / 2 + d.reduce((a, x) => a + x, 0) + w[n - 1] / 2;
+    if (span > room) {                              // the even steps don't fit: side by side, spare room shared out
+      const tight = w.slice(1).map((wi, i) => (w[i] + wi) / 2 + gap);
+      const extra = n > 1 ? Math.max(0, room - (w[0] / 2 + tight.reduce((a, x) => a + x, 0) + w[n - 1] / 2)) / (n - 1) : 0;
+      tight.forEach((x, i) => { d[i] = x + extra; });
+      span = w[0] / 2 + d.reduce((a, x) => a + x, 0) + w[n - 1] / 2;
+    }
+    let c = Math.min(Math.max(50 - span / 2 + w[0] / 2, lo + w[0] / 2), hi - span + w[0] / 2);
+    items.forEach(({ el, sh }, i) => {
+      if (i) c += d[i - 1];
+      el.style.left = (c - w[i] / 2).toFixed(3) + "%"; el.style.width = w[i].toFixed(3) + "%";
+      sh.style.left = (c - w[i] * 0.34).toFixed(3) + "%"; sh.style.width = (w[i] * 0.68).toFixed(3) + "%";
+    });
+    fitSoon();
   }
 
   // ---- the side peekers: favourites in turn, plus a guest now and then when there are fewer than 3 ----
