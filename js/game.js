@@ -51,7 +51,7 @@
   // ---------- Personal best ----------
   function modeKey() { return `${state.size}-${state.seconds || "relaxed"}`; }
   function loadBest() {
-    try { return JSON.parse(localStorage.getItem(BEST_KEY)) || {}; } catch (e) { return {}; }
+    return loadJSON(BEST_KEY);
   }
   function saveBest(all) {
     try { localStorage.setItem(BEST_KEY, JSON.stringify(all)); } catch (e) { /* private mode */ }
@@ -85,7 +85,12 @@
   }
 
   // ---------- Each board's own best, and the daily board ----------
-  function loadJSON(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
+  // always a plain object, so a damaged save can't stop the end of a game
+  function loadJSON(k) {
+    let v = null;
+    try { v = JSON.parse(localStorage.getItem(k)); } catch (e) { /* unreadable: start fresh */ }
+    return v && typeof v === "object" && !Array.isArray(v) ? v : {};
+  }
   function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
   const words = (n) => `${n} ${n === 1 ? "word" : "words"}`;
   function dayKey(offset) {
@@ -303,10 +308,13 @@
     el.textContent = "+" + pts;
     if (combo >= 1) { const s = document.createElement("small"); s.textContent = `${combo + 1} in a row`; el.appendChild(s); }
     el.style.fontSize = (1.5 + Math.min(Math.max(length - 4, 0), 4) * 0.35) + "rem";
-    el.style.left = c.x + "px"; el.style.top = c.y + "px";
     ui.board.appendChild(el);
     const b = ui.board.getBoundingClientRect(), s = ui.score.getBoundingClientRect();
-    const tx = s.left + s.width / 2 - b.left - c.x, ty = s.top + s.height / 2 - b.top - c.y;
+    // keep it inside the screen: by the right-hand edge of a small phone, "+3 / 2 in a row" used to poke out
+    // past the side, which widened the page and zoomed it out for a moment
+    const half = el.offsetWidth * 0.6, x = Math.max(half + 4 - b.left, Math.min(innerWidth - half - 4 - b.left, c.x));
+    el.style.left = x + "px"; el.style.top = c.y + "px";
+    const tx = s.left + s.width / 2 - b.left - x, ty = s.top + s.height / 2 - b.top - c.y;
     const at = "translate(-50%, -50%)";
     el.animate([
       { transform: `${at} scale(0.3)`, opacity: 0 },
