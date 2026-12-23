@@ -20,6 +20,11 @@
     { id: "chess-pals", name: "Daisy" }, { id: "big-top-meadow", name: "Jingles" }, { id: "slitherlink", name: "Baba" },
     { id: "little-lagoons", name: "Capy" }, { id: "kakuro", name: "Leelee" },
   ];
+  // the rest of the cast comes from the closet's own list (js/visitors.js), so no friend can go missing: anyone without
+  // a picture here is drawn whole by the closet (id: their closet id). Until the list is here, the friends above visit.
+  const castIn = VISITORS.cast().then((L) => {
+    for (const f of L || []) if (!CUSTOMERS.some((c) => c.name.toLowerCase() === f.cid)) CUSTOMERS.push({ id: f.cid, cid: f.cid, name: f.name });
+  });
 
   // ---------- save ----------
   const KEY = "sweet-sleuth.v1";
@@ -154,6 +159,13 @@
   // same place, and the extra reaches past it. tall: the picture's set height (the card), or null for the counter,
   // where the picture fits inside the host's max height and width.
   function dress(img, c, tall) {
+    if (c.cid) {
+      const W = VISITORS.whole(c.cid);
+      if (W && img.getAttribute("src") !== W.src) img.setAttribute("src", W.src);
+      img.style.width = img.style.maxWidth = img.style.maxHeight = img.style.left = img.style.position = "";
+      img.style.height = tall ? tall + "px" : "";
+      return;
+    }
     const L = VISITORS.look(c.id, c.name), src = L ? L.src : `img/friends/${c.id}.png`;
     if (img.getAttribute("src") !== src) img.setAttribute("src", src);
     img.style.width = img.style.height = img.style.maxWidth = img.style.maxHeight = img.style.left = img.style.position = "";
@@ -165,6 +177,12 @@
       position: "relative", left: (-(L.fx + L.fw / 2 - 0.5) * w).toFixed(1) + "px" });
   }
   VISITORS.ready.then(() => { try { drawHost(); } catch (e) { /* not started yet: render() dresses them */ } });
+  // a saved game with a friend from the closet's list: draw them (and say their name) once the list is here
+  castIn.then(() => { try { if (CUSTOMERS.some((c) => c.cid && c.id === st.cust)) {
+    drawHost(); render();
+    const b = $("say"), was = CUSTOMERS[0].name;   // the hello was said with a stand-in's name
+    b.textContent = b.textContent.replace(`I'm ${was}!`, `I'm ${custName()}!`).replace(`It's ${was}`, `It's ${custName()}`);
+  } } catch (e) { /* not started yet */ } });
   addEventListener("resize", () => { if ($("host").querySelector("img").style.width) drawHost(); });
   // our regulars: the favourites pinned on the closet's Photo wall, on a string under the buttons. It only takes
   // spare height: if the board needs it (a short phone), the string stays away rather than squeeze the board.
