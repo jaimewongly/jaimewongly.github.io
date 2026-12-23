@@ -266,4 +266,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (max-width: 359px) {
   .play-head { gap: 6px; }
   .play-title { padding: 4px 10px 6px; font-size: 19px; }
+  .optrow .tabs { gap: 4px; }
+  .optrow .tab { padding: 6px 10px; }   /* Easy, Medium, Hard fit beside their label (Hard ran off the screen) */
 }
