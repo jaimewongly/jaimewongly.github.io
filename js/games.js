@@ -141,7 +141,7 @@ window.ARCADE_GAMES = [
   },
   {
     id: "double-bubble", name: "Two by Two", url: "/double-bubble/", img: "img/double-bubble.jpg",
-    blurb: "Slide matching cupcakes or fish together, two by two, into fancy ones.", color: "#a8dcf0", tags: ["puzzle", "cozy"],
+    blurb: "Slide matching sea friends or cupcakes together, two by two, into fancy ones.", color: "#a8dcf0", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("fins-frosting-v1");
       if (!d) return;
