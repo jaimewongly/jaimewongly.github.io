@@ -15,7 +15,7 @@
   };
   // the customers: the house cast (pictures from the arcade's peek set). Snowball keeps the shop.
   const CUSTOMERS = [
-    { id: "sock-drawer", name: "Tumble" }, { id: "parcel-post", name: "Mabel" }, { id: "yarn-paws", name: "Mochi" },
+    { id: "sock-drawer", name: "Tumble" }, { id: "parcel-post", name: "Camel" }, { id: "yarn-paws", name: "Mochi" },
     { id: "cozy-kitchen", name: "Pepper" }, { id: "tile-garden", name: "Hazel" }, { id: "teacup-cryptics", name: "Rosie" },
     { id: "chess-pals", name: "Daisy" }, { id: "big-top-meadow", name: "Jingles" }, { id: "slitherlink", name: "Baba" },
     { id: "little-lagoons", name: "Capy" }, { id: "kakuro", name: "Leelee" },

@@ -24,7 +24,7 @@ window.VISITORS = (() => {
   // each picture's frame in closet drawing units: [x, y, width, height] (fitted to the pictures in img/friends)
   const FRAME = {
     "sock-drawer": [18.7, 21.3, 181.3, 224.0],
-    "parcel-post": [15.2, 4.7, 175.1, 239.7],
+    "parcel-post": [24.5, 30.25, 151.0, 214.75],   // (2026-12-23) Camel, Parcel Post's friend now
     "yarn-paws": [18.1, 19.2, 187.5, 227.1],
     "cozy-kitchen": [21.7, -2.0, 167.9, 246.9],
     "snowfall-stars": [17.3, 42.2, 167.0, 201.9],
