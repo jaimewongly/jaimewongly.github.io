@@ -548,7 +548,7 @@
   start(LV.includes(save.lv) ? save.lv : "easy", save.idx[save.lv] || 0);
   requestAnimationFrame(fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
-  try { if (!localStorage.getItem(KEY + "-seen")) { localStorage.setItem(KEY + "-seen", "1"); setTimeout(() => $("help").click(), 400); } } catch (e) { /* ignore */ }
+  try { if (!/[?&]lab\b/.test(location.search) && !localStorage.getItem(KEY + "-seen")) { localStorage.setItem(KEY + "-seen", "1"); setTimeout(() => $("help").click(), 400); } } catch (e) { /* ignore */ }
   // the lab (?lab): play a win on the current puzzle without counting it, and keep Jaime's picks
   function demoWin(k) {
     if (k) save.winFx = k;
