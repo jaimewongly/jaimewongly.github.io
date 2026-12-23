@@ -76,10 +76,16 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } };
   if (!BOARDS[S.settings.board]) S.settings.board = 'wood';   // older saves had the pink boards
   // Daisy was a horse until 2026-12-20: carry her record, the picked pal and a game in progress over to the bunny
-  if (S.stats.horse) { S.stats.bunny = S.stats.horse; delete S.stats.horse; }
+  if (S.stats && S.stats.horse) { S.stats.bunny = S.stats.horse; delete S.stats.horse; }
   if (S.pal === 'horse') S.pal = 'bunny';
   if (S.game && S.game.pal === 'horse') S.game.pal = 'bunny';
-  const rec = (k) => (S.stats[k] = S.stats[k] || { w: 0, d: 0, l: 0 });
+  // a damaged save, or a pal that isn't here any more: the bunny, a fresh record, and no game to carry on
+  const isObj = (o) => o && typeof o === 'object' && !Array.isArray(o);
+  if (!isObj(S.stats)) S.stats = {};
+  if (!PALS[S.pal]) S.pal = 'bunny';
+  if (S.side !== 'w' && S.side !== 'b' && S.side !== 'r') S.side = 'w';
+  if (S.game && (!isObj(S.game) || !PALS[S.game.pal] || !Array.isArray(S.game.moves))) S.game = null;
+  const rec = (k) => (S.stats[k] = isObj(S.stats[k]) ? S.stats[k] : { w: 0, d: 0, l: 0 });
 
   // ---------------- the bots' worker (or the page itself if workers can't run) ----------------
   let worker = null, reqSeq = 0;
