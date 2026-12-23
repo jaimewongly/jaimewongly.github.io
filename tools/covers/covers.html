@@ -239,7 +239,7 @@ const B6 = {   // the approved friends sheet (Jaime, 2026-12-21): [wall, board x
   "little-lagoons": ["#dcf2ee", 132, 24, 326, 4, 300, 129],    // Capy standing by the board, no water (Jaime)
   "balance": ["#dcf2f1", 128, 24, 330, 4, 261, 128],           // a square of the real game, Pip with his stones
   "kakuro": ["#e6efcf", 128, 24, 330, 6, 295, 132],            // Dim Sums: Leelee with her dumpling (hub launch, 2026-12-22)
-  "stuffy-sort": ["#e8e6f4", 120, 30, 300, 6, 298, 128],         // Stuffy Sort: a medium bookcase part-sorted, with plush Lion (the game's own plushie art, red bow) sitting on the shelf (hub launch, 2026-12-23)
+  "stuffy-sort": ["#4a5582", 120, 30, 300, 6, 298, 128],         // Stuffy Sort: a medium bookcase part-sorted, with plush Lion (the game's own plushie art, red bow) sitting on the shelf (hub launch, 2026-12-23); the wall is the game's Bedtime navy with its stitched stars and moon (Jaime)
   "sweet-sleuth": ["#f7e8d8", 150, 30, 320, 6, 240, 142],          // Sweet Sleuth: four boxes served, stars and all, the fifth half filled, and the tray of chocolates with their faces (Jaime); Snowball runs the chocolate shop, in an apron and chef's hat, no scarf (Jaime)
   "dress-up": ["#f8efdc", 128, 24, 330, 4, 266, 145],          // Dress-Up Closet: Tumble's hat tiles with "No hat" picked, and Tumble beside them in his usual look, from the closet's own drawFriend (Jaime: the buddy matches the board)
 };
@@ -388,6 +388,7 @@ const FR2 = {   // closet units [width, height] of boards/fr2-<id>.png
   "cake-stacks": [182.7, 239.3], "patchwork-sums": [210.7, 251.7], "carousel": [189.3, 232.3], "dress-up": [182.3, 221.0], "fours-company": [188.0, 226.0],
 };
 if (C === "stuffy-sort") document.querySelectorAll("img.board").forEach((e) => e.classList.add("shaped"));
+if (C === "stuffy-sort") { document.body.style.backgroundImage = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cg fill='%23f5d98a' stroke='%23fff3d6' stroke-width='1.2' stroke-dasharray='2 2'%3E%3Cpath d='M30,18 L33,27 L42,30 L33,33 L30,42 L27,33 L18,30 L27,27Z'/%3E%3Cpath d='M112,96 L114,103 L121,105 L114,107 L112,114 L110,107 L103,105 L110,103Z'/%3E%3C/g%3E%3Cpath d='M104,26 A15,15 0 1 0 122,48 A12,12 0 1 1 104,26Z' fill='%23fff3d6' stroke='%23f5d98a' stroke-width='2'/%3E%3Cg fill='%238e98c4'%3E%3Ccircle cx='70' cy='60' r='2.4'/%3E%3Ccircle cx='20' cy='110' r='2.4'/%3E%3Ccircle cx='140' cy='140' r='2'/%3E%3Ccircle cx='76' cy='128' r='1.8'/%3E%3C/g%3E%3C/svg%3E")`; document.body.style.backgroundSize = "150px 150px"; }
 if (Q.get("bp") !== "0") {
   const BOX = +(Q.get("bs") || 300), CX = +(Q.get("bcx") || (C === "balloon-heights" ? 296 : 270))   /* Lofty: her balloon leans left, clear of the board (Jaime) */, CY = +(Q.get("bcy") || 190);
   const b = document.querySelector("img.board");
