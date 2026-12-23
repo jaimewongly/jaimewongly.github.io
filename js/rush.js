@@ -14,7 +14,8 @@ const STAGE_W = 1280, STAGE_H = 720;
 const ROOM_W = 1424, ROOM_MID = 701;
 const WALL_Y = 258;                                                    // where the wall meets the floor
 // where each customer in the line stands (their feet): a little to the left, then a little to the right
-const SPOTS = [377, 481, 585, 689].map((y, i) => ({ x: i % 2 ? 101 : 75, y }));
+// (the friends are Lion's size, so the four places use the whole height of the mat, a step apart)
+const SPOTS = [366, 480, 594, 708].map((y, i) => ({ x: i % 2 ? 98 : 68, y }));
 const DOOR = { x: 296, y: 262 };                                       // where they come in
 const BUBBLE = { x: 160, w: 192, h: 90 };                              // their order bubbles
 const COUNTER_X = 356, SIDE_X = 1132;                                  // the counter's left end, and where it turns down the side
@@ -32,7 +33,7 @@ const DOUGH_SPEED = [1, 0.7, 0.5];   // by Speedy Dough level
 const WALK_SPEED = [300, 390, 480];  // by Chef Shoes level (stage px per second)
 const TOP_TIME = [0.9, 0.6, 0.3];    // seconds to put on one topping, by Speedy Toppings level
 const THINK_TIME = 1.3;
-const CHEF_SCALE = 0.7, CUST_SCALE = 0.475;   // stage pixels per drawing unit: the cast are all one house-body size
+const CHEF_SCALE = 0.7, CUST_SCALE = 0.7;   // stage pixels per drawing unit: the cast are all one house-body size
 const CHEF_TALL = 178;             // the chef's feet to the top of his hat, on the stage
 const CUST_MOODS = ['wait', 'meh', 'grumpy', 'happy', 'wow'];
 
@@ -583,7 +584,7 @@ class RushScene extends Phaser.Scene {
     c.img = this.add.image(0, 0, '__WHITE').setVisible(false);
     // they come in through the door and walk over to their place on the mat (whoever is ahead in the
     // line is drawn in front, so the next one's ears tuck in behind them)
-    c.box = this.add.container(DOOR.x, DOOR.y, [c.img]).setDepth(3.2 - spot * 0.01);
+    c.box = this.add.container(DOOR.x, DOOR.y, [c.img]).setDepth(3.2 + spot * 0.01);   // (the one nearer the front of the room is drawn in front)
     // their pictures (one per feeling) are drawn now, in whatever they're wearing from the closet
     const res = Math.min(2.5, PIZZA_ART.RES);
     CUST_MOODS.forEach(m => PIZZA_CAST.texture(this, this.custKey(c, m), PIZZA_CAST.svg(who.id, m, c.critic), B.w * CUST_SCALE * res, B.h * CUST_SCALE * res,

@@ -29,6 +29,7 @@
       s.paused = false; s.nextSpawn = 1e9; s.clock = 46; s.earned = 78; s.streak = 3; s.served = 6; s.bestStreak = 4;
       const mk = (size, tops, cooked) => ({ id: s.nextId++, size, tops, cooked });
       const orders = [[2, ['pepperoni', 'mushroom'], 0.1], [4, ['pepperoni', 'olive', 'basil'], 0.5], [1, ['pineapple'], 0.85]];
+      if (q.get('four')) orders.push([2, ['mushroom'], 0.3]);
       const names = (q.get('who') || '').split(',').filter(Boolean);
       orders.forEach(([size, tops, k], i) => {
         const R = Math.random; if (names[i]) Math.random = () => 0;
