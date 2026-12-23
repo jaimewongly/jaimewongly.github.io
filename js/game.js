@@ -12,8 +12,11 @@
   /* ---------- saved data ---------- */
   let S;
   try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
+  if (typeof S !== 'object') S = {};   // a damaged save never stops the game
   S.settings = Object.assign({ mode: 'levels', size: 7, diff: 'easy', level: 0, marks: true, sound: true, seenHow: false }, S.settings);
   if (!['levels', 'endless', 'daily'].includes(S.settings.mode)) S.settings.mode = 'levels';
+  if (!SIZES.includes(S.settings.size)) S.settings.size = 7;
+  if (!DIFFS.includes(S.settings.diff)) S.settings.diff = 'easy';
   S.best = S.best || {}; S.games = S.games || {}; S.levels = S.levels || {}; S.endless = S.endless || {};
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } };
   SND.set(S.settings.sound);
@@ -95,6 +98,7 @@
       const day = today();
       key = 'D' + day; n = DAILY.n;
       g = S.games[key];
+      if (g && (typeof g.p !== 'string' || typeof g.s !== 'string' || g.p.length !== n * n)) g = null;   // damaged: make it again
       if (!g) {
         const b = 'daily-' + day;
         const q = ready[b];
@@ -109,7 +113,7 @@
       const b = base();
       key = 'E' + b; n = S.settings.size;
       g = S.games[key];
-      const okSaved = g && !g.solved && typeof g.p === 'string' && g.p.length === n * n;
+      const okSaved = g && !g.solved && typeof g.p === 'string' && g.p.length === n * n && typeof g.s === 'string';
       if (fresh || !okSaved) {
         const q = ready[b] ? take(b) : null;
         if (!q) { waiting = b; ask(b); loading(true); return; }
@@ -552,9 +556,11 @@
     locked = true;
     sound(() => SND.hint());
     toast(`Chip found where trace <b>${Art.NETS[c]}</b> goes.`);
-    // the trace lays itself down, a square at a time
+    // the trace lays itself down, a square at a time (and stops if they've gone to another puzzle meanwhile)
     let k = 1;
+    const pz = p;
     const grow = () => {
+      if (p !== pz) return;
       board.paths[c] = Q.slice(0, ++k);
       board.draw();
       if (k < Q.length) setTimeout(grow, Math.max(28, 260 / Q.length));
