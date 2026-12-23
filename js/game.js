@@ -122,7 +122,7 @@
 
   // i = the puzzle's number in the curated list, or -1 with `endless` = the Endless puzzle to play
   function openPuzzle(n, d, i, fresh = false, endless = null) {
-    SND.hush();
+    endWin();
     const p = endless || P[n][d][i], N = +n;
     const regions = [...Array(N)].map((_, r) => p.r.slice(r * N, r * N + N).split(""));
     const tanks = {};
@@ -140,7 +140,7 @@
       G.elapsed = save.best[k] || 0;
     }
     save.size = n; save.diff = d; store();
-    stopShow(); $("board").classList.remove("settled");
+    $("board").classList.remove("settled");
     $("menu").hidden = true; $("play").hidden = false; $("win").hidden = true; $("play").classList.remove("won");
     $("pTitle").innerHTML = endless ? `${DIFFS.find(x => x[0] === d)[1]} · ${HOUSE_ICONS.svg("endless")} ${num}` : `${DIFFS.find(x => x[0] === d)[1]} · Puzzle ${i + 1}`;
     $("pSub").textContent = `${N} × ${N}`;
@@ -396,7 +396,18 @@
   // ---------- the win ----------
   // The card sits BELOW the board (in the place of the tools), so the fish and the water stay in view.
   // During the show a tap or key anywhere skips to the card; the click that follows that tap is eaten.
-  let showT = [], showOn = false, ateTap = false;
+  let showT = [], showOn = false, ateTap = false, winSndT = 0, skyT = 0;
+  // Ends a win that is still playing, all of it: the show, its timers, the bubbles and the sounds
+  // (a puzzle opens; Restart pressed mid-win comes through here too).
+  function endWin() {
+    stopShow();
+    clearTimeout(winSndT); clearTimeout(skyT);
+    document.querySelectorAll(".fount-sky").forEach(f => f.remove());
+    SND.hush();
+  }
+  // Restart is the one button that is not "skip to the card" during the show: it restarts straight away.
+  const onRestart = e => !!(e.target && e.target.closest && e.target.closest("#restartBtn")) &&
+    (e.type !== "keydown" || e.key === "Enter" || e.key === " ");
   function startShow() {
     showOn = true; ateTap = false;
     ["pointerdown", "keydown", "click"].forEach(t => document.addEventListener(t, skipShow, true));
@@ -409,6 +420,7 @@
     if (!ateTap) document.removeEventListener("click", skipShow, true);
   }
   function skipShow(e) {
+    if (showOn && onRestart(e)) return;
     if (e.type === "click") {
       if (ateTap) { e.preventDefault(); e.stopPropagation(); ateTap = false; }
       if (!showOn) document.removeEventListener("click", skipShow, true);
@@ -455,7 +467,7 @@
     status("");
     const delay = swimFish();
     if (!reduced()) { slosh(); startShow(); }
-    setTimeout(() => SND.win(), 150);
+    clearTimeout(winSndT); winSndT = setTimeout(() => SND.win(), 150);
     $("winFish").innerHTML = A.fish(FISH_NAMES[G.i % 4], "joy");
     $("winTime").innerHTML = `${G.N}×${G.N} ${G.d}${G.endless ? " · endless " + E(G.n, G.d).n : ""} · ${fmt(secs)}` +
       (newBest && prev ? ` · <span class="new-best">new best!</span>` : prev ? ` · best ${fmt(prev)}` : "");
@@ -503,7 +515,7 @@
     document.body.insertAdjacentHTML("beforeend", `<svg class="fount-sky" aria-hidden="true" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><g class="fountain">${h}</g></svg>`);
     const sky = document.body.lastElementChild;
     // its own timer (not showT): the card can come up while the last bubbles are still rising
-    setTimeout(() => sky.remove(), end + 200);
+    clearTimeout(skyT); skyT = setTimeout(() => sky.remove(), end + 200);
   }
   function flatten() {
     G.svg && G.svg.querySelectorAll(".wc.slosh").forEach(w => { if (w.dataset.flat) { w.innerHTML = w.dataset.flat; delete w.dataset.flat; } w.classList.remove("slosh"); });
