@@ -1,5 +1,5 @@
 /* Cozy Arcade town (preview, town.html). Same house look as the List: one warm-brown outline, flat fills, cream
-   buttons with a hard shadow. Phone layout below 900px wide; desktop above (map left, games panel right). */
+   buttons with a hard shadow. Phone layout below 900px wide; desktop above (the wide town, desktop B from round 6). */
 html, body, button, a, input { touch-action: manipulation; }
 :root {
   --ink: #7a4e32; --soft: #9a6e50; --cream: #fffdf8; --wall: #e2f2fb; --woodl: #f9dfb0;
@@ -87,9 +87,6 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
 .chip.keep .go-ic { margin-left: auto; flex: none; }
 .chip.hello { padding-left: 16px; cursor: default; }
 .chip.hello small { margin-top: 2px; }
-.tipbar { background: var(--yel) !important; padding-left: 16px !important; }
-.tipbar b { font-size: 15.5px; } .tipbar small { font-size: 11.5px; margin-top: 2px; }
-.tipbar .go { margin-left: auto; background: var(--cream); border: 2.5px solid var(--ink); border-radius: 999px; padding: 7px 13px; font-weight: 900; font-size: 14px; white-space: nowrap; box-shadow: 0 3px 0 var(--ink); flex: none; }
 
 /* ---------- sheets ---------- */
 .sheet:focus { outline: none; }
@@ -158,7 +155,7 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
   .seg > * { padding: 0 8px; gap: 3px; }
 }
 
-/* ---------- desktop: one header row, the wide town on the left, a games panel on the right ---------- */
+/* ---------- desktop: one header row, the wide town filling the rest; a games panel while a place is picked ---------- */
 @media (min-width: 900px) {
   :root { --hdr: 76px; }
   body { padding-bottom: 0; overflow: hidden; }
@@ -173,21 +170,32 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
   .hb .n { position: static; font-size: 12px; min-width: 21px; line-height: 20px; }
   .town { height: calc(100vh - var(--hdr)); }
   .mapwrap, .map { height: 100%; }
-  .map svg { width: 100%; height: 100%; }
+  .map svg, .spot svg { width: 100%; height: 100%; }
   .bar { display: none; }
+  /* WHERE the panel opens is a stub: Jaime wants it central and is choosing between three mocked options. */
   .panel {
     position: absolute; right: 18px; top: 18px; bottom: 18px; width: 420px; background: var(--cream); border: 3px solid var(--ink);
-    border-radius: 24px; box-shadow: 0 5px 0 var(--ink); padding: 8px 16px 16px; overflow: auto; z-index: 3;
+    border-radius: 24px; box-shadow: 0 5px 0 var(--ink); padding: 8px 16px 16px; overflow: auto; z-index: 10;
   }
   .panel .chip.keep { margin: 4px 0 14px; }
   .panel .t img { height: 92px; }
   .panel .t .h { top: 62px; }
-  .results { right: 460px; border: 3px solid var(--ink); border-radius: 0 0 24px 0; }
+  .results { border: 3px solid var(--ink); border-top: 0; border-radius: 0 0 24px 24px; }
   .tip { top: 58px; }
 }
 /* in between (tablets): the phone town centred, with the scenery either side */
 @media (min-width: 501px) and (max-width: 899px) {
   .town { height: calc(100vh - var(--hdr) - var(--bar)); min-height: 560px; }
   .mapwrap, .map { height: 100%; }
-  .map svg { width: 100%; height: 100%; }
+  .map svg, .spot svg { width: 100%; height: 100%; }
+}
+/* smaller desktops: the search box shrinks to a button and opens out while typing */
+@media (min-width: 900px) and (max-width: 1099px) {
+  .hdr { gap: 10px; padding: 0 14px; }
+  .title { font-size: 23px; }
+  .search { width: 46px; padding: 0; justify-content: center; cursor: pointer; transition: width .15s; }
+  .search input { width: 0; padding: 0; flex: 0 0 0; }
+  .search:focus-within { width: 230px; padding-left: 12px; justify-content: flex-start; }
+  .search:focus-within input { width: auto; flex: 1 1 auto; }
+  .hb { padding: 0 11px; gap: 5px; font-size: 13px; }
 }

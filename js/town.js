@@ -8,9 +8,7 @@
  * arcade.townseen (Town was opened, so the List's future "New!" badge on the toggle can go). */
 (function () {
   "use strict";
-  // Which first-open tip: "A" = a bubble under the List button, "B" = a bar in the Keep playing spot.
-  // Still Jaime's pick (2026-12-23); town.html?tip=a or ?tip=b shows either one again for comparing.
-  const TIP = "A";
+  // The first-open tip is a bubble under the List button with a ring round it (Jaime picked tip A, 2026-12-23).
 
   const T = window.TOWN_ART, IC = window.ARCADE_ICON || {};
   const HIDDEN = window.ARCADE_HIDDEN || [], KIND = window.ARCADE_KIND || {}, PLACE = window.ARCADE_PLACE || {};
@@ -75,11 +73,9 @@
   const swappable = () => T.ORDER.filter((id) => (T.BUILDINGS[id] || []).length > 1);
 
   // ---------- friends: up to 5 favourites from the closet, then today's fill-ins ----------
-  // Party pictures are 220 tall; width / height. Pickle and Camel fill their whole frame (the others leave hat room),
-  // so they're drawn at 0.8 until the pictures are re-exported (dress-up, 2026-12-23).
-  const PARTY = { luigi: 147, capy: 132, skunky: 175, baba: 139, jingles: 140, tumble: 147, rosie: 175, lion: 150, cheese: 131, leelee: 134, gator: 183, camel: 123 };
-  const SMALL = { gator: 0.8, camel: 0.8 };
-  const partyOf = (id) => PARTY[id] ? { id, img: `img/friends/party-${id}.png`, ar: PARTY[id] / 220, k: SMALL[id] || 1 } : null;
+  // Party pictures are 220 tall, all at the same scale (Pickle and Camel re-exported to match, dress-up 0e0ce96); width here.
+  const PARTY = { luigi: 147, capy: 132, skunky: 175, baba: 139, jingles: 140, tumble: 147, rosie: 175, lion: 150, cheese: 131, leelee: 134, gator: 147, camel: 123 };
+  const partyOf = (id) => PARTY[id] ? { id, img: `img/friends/party-${id}.png`, ar: PARTY[id] / 220, k: 1 } : null;
   let closetFavs = [];
   try { const f = json("cozy.favourites"); if (Array.isArray(f)) closetFavs = f.filter((x) => typeof x === "string").slice(0, 5); } catch (e) { /* none */ }
   function rng(seed) {   // a small seeded PRNG: the same fill-ins all day, a new draw tomorrow
@@ -139,23 +135,32 @@
   }
 
   // ---------- the map ----------
+  // Every position comes from a layout table in town-art.js (TOWN_ART.LAYOUTS): "phone" below 900px wide (tablets get
+  // it centred with scenery either side), "wide" from 900px (desktop B, round 6). One draw() serves both.
   const wide = () => matchMedia("(min-width: 900px)").matches;
-  let open = null;   // the place picked on desktop (its sign is pink)
+  let open = null;   // the place picked on desktop: its sign goes pink and it sits lit in a pale spotlight
+  let view = null;   // what the map was last drawn with: { layout, viewBox, aspect }
   function counts() { const c = {}; T.ORDER.forEach((id) => { c[id] = places[id].length; }); return c; }
-  function taps(isWide) {
+  function tapLayer(layout) {
+    const r = T.taps(layout, pick, counts());
     return `<g class="taps">${T.ORDER.map((id) => {
-      const p = T.PLACES[id], [x, y, w, h] = p.tap, n = id === "clock" ? "" : `, ${places[id].length} games`;
+      const p = T.PLACES[id], [x, y, w, h] = r[id], n = id === "clock" ? "" : `, ${places[id].length} games`;
       return `<rect class="tap" data-place="${id}" x="${x}" y="${y}" width="${w}" height="${h}" rx="16" role="button" tabindex="0" aria-label="${esc(p.name)}: ${esc(p.sub)}${n}"/>`;
     }).join("")}</g>`;
   }
   function render() {
-    const isWide = wide(), mid = !isWide && innerWidth > 500;   // tablets: the phone town centred, scenery either side
-    let svg = T.draw({ wide: isWide || mid, pick, counts: counts(), friends: friends(), on: isWide ? open : null, hide: spotPlace });
-    if (mid) {
+    const isWide = wide(), mid = !isWide && innerWidth > 500;
+    const layout = isWide ? "wide" : "phone", L = T.LAYOUTS[layout];
+    const lit = isWide ? open : spotPlace;
+    let svg = T.draw(layout, { pick, counts: counts(), friends: friends(), on: isWide ? open : null, hide: lit, spread: mid });
+    let vb = L.viewBox, aspect = L.aspect || "xMinYMin slice";
+    if (mid) {   // tablets: the phone town centred, as much scenery either side as the window shows
       const m = $("map"), W = m.clientWidth || innerWidth, H = m.clientHeight || 652, vw = Math.min(1150, 652 * W / H);
-      svg = svg.replace(/viewBox="[^"]*"/, `viewBox="${(195 - vw / 2).toFixed(1)} 0 ${vw.toFixed(1)} 652"`).replace('preserveAspectRatio="xMinYMin slice"', 'preserveAspectRatio="xMidYMid meet"');
+      vb = `${(195 - vw / 2).toFixed(1)} 0 ${vw.toFixed(1)} 652`; aspect = "xMidYMid meet";
+      svg = svg.replace(/viewBox="[^"]*"/, `viewBox="${vb}"`).replace(/preserveAspectRatio="[^"]*"/, `preserveAspectRatio="${aspect}"`);
     }
-    $("map").innerHTML = svg.replace(/<\/svg>\s*$/, taps(isWide) + "</svg>");
+    view = { layout, vb, aspect };
+    $("map").innerHTML = svg.replace(/<\/svg>\s*$/, tapLayer(layout) + "</svg>");
     drawSpot();
   }
 
@@ -224,25 +229,23 @@
     if (wide()) showPanel();
   }
   // the building being swapped, lit up above the dimmed town
+  // on desktop, the picked place, lit above a lightly dimmed town
   function drawSpot() {
-    const o = $("spot");
-    if (!spotPlace || wide()) { o.hidden = true; o.innerHTML = ""; return; }
+    const o = $("spot"), isWide = wide(), id = isWide ? open : spotPlace;
+    if (!id || !view) { o.hidden = true; o.innerHTML = ""; return; }
     o.hidden = false;
-    o.innerHTML = `<svg viewBox="0 0 390 652" preserveAspectRatio="xMinYMin meet" font-family='ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif' aria-hidden="true">${T.spotlight(spotPlace, pick[spotPlace])}</svg>`;
+    const dim = isWide ? `<rect x="-3000" y="-3000" width="8000" height="8000" fill="${T.INK}" opacity=".2"/>` : "";
+    o.innerHTML = `<svg viewBox="${view.vb}" preserveAspectRatio="${view.aspect}" font-family='${T.FONT}' aria-hidden="true">${dim}${T.spotlight(view.layout, id, pick[id], id === "clock" ? null : places[id].length)}</svg>`;
   }
 
-  // ---------- desktop side panel ----------
+  // ---------- desktop games panel ----------
+  // Only while a place is picked; nothing picked shows the whole town. WHERE it opens is still to be decided (Jaime wants
+  // somewhere central; three options are being mocked), so for now it is a stub on the right, styled in town.css .panel.
   function showPanel() {
     const el = $("panel");
-    if (!wide()) { el.hidden = true; return; }
+    if (!wide() || !open) { el.hidden = true; el.innerHTML = ""; return; }
     el.hidden = false;
-    if (open && open !== "clock") { el.innerHTML = placeBody(open); return; }
-    const last = lastPlayed(), list = favGames();
-    el.innerHTML = `<div class="sh"><div><h2>${open === "clock" ? "Your favourites" : "Welcome to town"}</h2><p>${list.length ? `${list.length} favourite game${list.length === 1 ? "" : "s"}` : "Click a place on the map to see its games"}</p></div>${open ? `<button type="button" class="x" data-close aria-label="Close">${X}</button>` : ""}</div>
-      ${last ? `<a class="chip keep" href="${last.url}" data-id="${last.id}"><img src="${last.img}" alt=""><span><small>Keep playing</small><b>${esc(last.name)}</b></span></a>` : ""}
-      ${list.length ? `<ul class="grid">${list.map(tile).join("")}</ul>` : `<p class="empty">Tap the heart on a game and it waits for you here.</p>`}
-      ${homeless.length ? `<h3 class="sub">New</h3><ul class="grid">${homeless.map(tile).join("")}</ul>` : ""}
-      <p class="hint">Click any place on the map to see its games.</p>`;
+    el.innerHTML = open === "clock" ? favBody() : placeBody(open);
   }
 
   // ---------- header, bottom bar, search ----------
@@ -252,9 +255,7 @@
   }
   function bar() {
     const last = lastPlayed();
-    if (tipShown === "B") {
-      $("bar").innerHTML = `<div class="chip keep tipbar" role="note"><span><b>Prefer a simple list?</b><small>You can switch back any time</small></span><a class="go" href="index.html" data-view="list">Show list</a></div>`;
-    } else if (last) {
+    if (last) {
       $("bar").innerHTML = `<a class="chip keep" href="${last.url}" data-id="${last.id}"><img src="${last.img}" alt=""><span><small>Keep playing</small><b>${esc(last.name)}</b></span><svg class="go-ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9,5 L16,12 L9,19" fill="none" stroke="#7a4e32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`;
     } else {
       $("bar").innerHTML = `<div class="chip keep hello"><span><b>Tap a place to see its games</b><small>Every game in the arcade lives somewhere in town</small></span></div>`;
@@ -276,9 +277,7 @@
   // ---------- the first-open tip ----------
   let tipShown = null;
   function setupTip() {
-    const force = (q.get("tip") || "").toUpperCase();
-    if (force === "A" || force === "B") tipShown = force;
-    else if (!raw("arcade.towntip") && !lastPlayed()) tipShown = TIP;
+    if (q.get("tip") === "a" || (!raw("arcade.towntip") && !lastPlayed())) tipShown = "A";
     if (tipShown === "A") $("tipA").hidden = false;
     document.body.classList.toggle("tip-a", tipShown === "A");
   }
@@ -286,7 +285,6 @@
     if (!tipShown) return;
     tipShown = null; put("arcade.towntip", String(Date.now()));
     $("tipA").hidden = true; document.body.classList.remove("tip-a");
-    bar();
   }
 
   // ---------- events ----------
@@ -308,7 +306,7 @@
       e.preventDefault();
       const on = toggleFav(fav.dataset.fav);
       fav.setAttribute("aria-pressed", on); fav.innerHTML = on ? IC.heartOn || "" : IC.heartOff || "";
-      header(); if (sheetKind === "favs" || (wide() && (!open || open === "clock"))) refreshSheet();
+      header(); if (sheetKind === "favs" || (wide() && open === "clock")) refreshSheet();
       return;
     }
     const tap = el.closest(".tap, [data-place]");

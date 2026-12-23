@@ -663,104 +663,184 @@ ART2.cottage = (v = 0) => {
     return `<svg viewBox="${b.join(" ")}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" aria-hidden="true" focusable="false" style="display:block;overflow:visible">${(e.icon || e.draw)({})}</svg>`;
   }
 
-  // ---------- the places: where each building, sign and tap area sits on the 390 x 652 phone map ----------
+  // ---------- the places: names and the order things are listed and tabbed in ----------
   const PLACES = {
-    observatory: { name: "Observatory", sub: "stars & sky", at: [58, 108, .9], sign: [60, 126], tap: [4, 38, 112, 122] },
-    castle: { name: "Castle", sub: "chess, cards, gems", at: [195, 120, .88], sign: [190, 145], tap: [130, 4, 126, 176] },
-    windmill: { name: "Windmill Garden", sub: "garden puzzles", at: [332, 110, .92], sign: [314, 128], tap: [250, 22, 136, 140] },
-    booknook: { name: "Book Nook", sub: "words & numbers", at: [62, 258, .95], sign: [64, 264], tap: [12, 176, 104, 122] },
-    bakery: { name: "Bakery", sub: "sweet treats", at: [328, 258, .95], sign: [326, 264], tap: [276, 176, 104, 122] },
-    clock: { name: "Town Square", sub: "your favourites", at: [195, 302, .95], sign: [195, 316], tap: [146, 192, 98, 158] },
-    cottage: { name: "Cozy Cottage", sub: "cozy at home", at: [74, 416, .95], sign: [86, 427], tap: [28, 322, 118, 140] },
-    fair: { name: "Fairground", sub: "circus & rides", at: [195, 428, .92], sign: [208, 438], tap: [150, 348, 116, 124] },
-    station: { name: "Station", sub: "things that go", at: [334, 420, .9], sign: [334, 428], tap: [286, 346, 96, 116] },
-    harbour: { name: "Harbour", sub: "water puzzles", at: [36, 570, .95], sign: [208, 580], tap: [10, 498, 256, 132] },
+    observatory: { name: "Observatory", sub: "stars & sky" }, castle: { name: "Castle", sub: "chess, cards, gems" },
+    windmill: { name: "Windmill Garden", sub: "garden puzzles" }, booknook: { name: "Book Nook", sub: "words & numbers" },
+    bakery: { name: "Bakery", sub: "sweet treats" }, clock: { name: "Town Square", sub: "your favourites" },
+    cottage: { name: "Cozy Cottage", sub: "cozy at home" }, fair: { name: "Fairground", sub: "circus & rides" },
+    station: { name: "Station", sub: "things that go" }, harbour: { name: "Harbour", sub: "water puzzles" },
   };
   const ORDER = ["observatory", "castle", "windmill", "booknook", "bakery", "clock", "cottage", "fair", "station", "harbour"];
-  // friends' feet: clock tower, island, castle top (from its version's perch), windmill, cottage
-  const SPOTS = [[154, 308], [344, 582], null, [286, 124], [27, 424]];
+
+  // ---------- the layouts: every position lives here, one table per layout ----------
+  // pos: building anchor [x, y, phone scale] (drawn at scale x K). sign: sign top-centre (drawn at K). taps: [x, y, w, h]
+  // (null = worked out from the building and its sign). friends: feet of the clock, island, windmill and cottage
+  // friends (the castle friend stands on the castle version's perch). back / front: the landscape behind and in front.
+  const road = (d, w = 11) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 4}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const roadTop = (d, w = 11) => `<path d="${d}" fill="none" stroke="#f6e7c6" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const rails = (t) => `<path d="${t}" fill="none" stroke="${INK}" stroke-width="12"/><path d="${t}" fill="none" stroke="#e7d2a8" stroke-width="8.5"/>
+    <path d="${t}" fill="none" stroke="#c9a27a" stroke-width="8.5" stroke-dasharray="2.5 5.5"/>
+    <path d="${t}" fill="none" stroke="#9a6e50" stroke-width="1.6" transform="translate(0 -2.8)"/><path d="${t}" fill="none" stroke="#9a6e50" stroke-width="1.6" transform="translate(0 2.8)"/>`;
+  const dock = (dx, dy) => `<g><path d="M${dx - 12},${dy} V566 H${dx + 12} V${dy}Z" fill="${WOOD}" ${S}/><path d="M${dx - 12},520 h24 M${dx - 12},532 h24 M${dx - 12},544 h24 M${dx - 12},556 h24" stroke="${INK}" stroke-width="1.3"/>
+    <path d="M${dx - 14},566 v8 M${dx + 14},566 v8 M${dx - 14},540 v8 M${dx + 14},540 v8" stroke="${INK}" stroke-width="4" stroke-linecap="round"/></g>`;
+  const waves = (list) => `<path d="${list.map((w) => `M${w[0]},${w[1]} q6,-5 12,0 q6,5 12,0`).join(" ")}" fill="none" stroke="${CREAM}" stroke-width="2" stroke-linecap="round"/>`;
+  const square = (x, y, k) => `<ellipse cx="${x}" cy="${y - 2 * k}" rx="${50 * k}" ry="${19 * k}" fill="#f6e7c6" ${S}/>
+    <path d="M${x - 30},${y - 4} h8 m7,10 h8 m17,1 h8 m7,-11 h8 M${x - 23},${y - 12} h7 m33,-1 h7" stroke="#dcc79c" stroke-width="2" stroke-linecap="round" fill="none"/>`;
+
+  const PHONE_ROADS = ["M195,156 V300", "M60,112 Q64,186 195,200", "M330,114 Q326,186 195,200", "M64,262 Q64,300 110,300 H280 Q326,300 326,262",
+    "M195,300 V430", "M195,434 V512", "M195,462 Q120,466 74,424", "M195,462 Q280,466 330,426"];
+  const LAYOUTS = {
+    // the phone town (round 5): a 390 x 652 picture, width of the phone. `spread` (tablets) adds scenery either side.
+    phone: {
+      viewBox: "0 0 390 652", K: 1,
+      pos: { observatory: [58, 108, .9], castle: [195, 120, .88], windmill: [332, 110, .92], booknook: [62, 258, .95], bakery: [328, 258, .95],
+        clock: [195, 302, .95], cottage: [74, 416, .95], fair: [195, 428, .92], station: [334, 420, .9], harbour: [36, 570, .95] },
+      sign: { observatory: [60, 126], castle: [190, 145], windmill: [314, 128], booknook: [64, 264], bakery: [326, 264], clock: [195, 316],
+        cottage: [86, 427], fair: [208, 438], station: [334, 428], harbour: [208, 580] },
+      taps: { observatory: [4, 38, 112, 122], castle: [130, 4, 126, 176], windmill: [250, 22, 136, 140], booknook: [12, 176, 104, 122], bakery: [276, 176, 104, 122],
+        clock: [146, 192, 98, 158], cottage: [28, 322, 118, 140], fair: [150, 348, 116, 124], station: [286, 346, 96, 116], harbour: [10, 498, 256, 132] },
+      friends: { clock: [154, 308], island: [344, 582], windmill: [286, 124], cottage: [27, 424] },
+      back(o) {
+        const sp = !!o.spread, X0 = sp ? -400 : -4, X1 = sp ? 790 : 394;
+        const hills = `M${X0},118 ${sp ? "Q-300,66 -200,104 Q-150,84 -90,104 Q-50,84 -4,118" : ""} Q60,62 128,112 Q195,58 262,112 Q330,64 394,118 ${sp ? "Q450,78 520,110 Q640,60 790,112" : ""} V150 H${X0}Z`;
+        const extras = sp ? `${g(-110, 62, .9, balloonRide())}${cloud(-40, 30, .7)}${cloud(470, 26, .8)}${cloud(-160, 96, .5)}
+          ${pine(-150, 190)}${pine(-128, 200, .8)}${tree(-60, 240)}${tree(-100, 330, 1.1)}${pine(-40, 400)}${tree(-150, 420)}${tree(-30, 150, .8, "#a5d99a")}
+          ${pine(450, 180)}${tree(480, 250, 1.1)}${pine(430, 330)}${tree(520, 380)}${tree(440, 440, .9)}${pine(560, 200, .9)}${tree(420, 160, .8, "#a5d99a")}
+          ${pine(-250, 300)}${tree(-300, 220)}${tree(620, 300)}${pine(660, 420)}${tree(-260, 440, .9)}
+          ${g(-110, 606, .9, boat(YEL))}${g(480, 600, .8, boat())}${waves([[-160, 570], [-60, 630], [420, 560], [530, 630]])}` : "";
+        const track = sp ? `M${X0},497 Q-100,499 -6,493 Q195,481 396,493 Q700,503 ${X1},497` : "M-6,493 Q195,481 396,493";
+        return `<rect x="${X0}" width="${X1 - X0}" height="140" fill="#dff0fb"/>
+  <g>${cloud(292, 34, .8)}${cloud(22, 26, .6)}${cloud(248, 12, .5)}</g>${g(112, 28, .7, blimp())}
+  <path d="${hills}" fill="#b4dfa0" ${S}/><rect x="${X0}" y="130" width="${X1 - X0}" height="390" fill="${GRASS}"/>${scallop(X0, X1, 132)}
+  <path d="M${X0},530 H${X1} V654 H${X0}Z" fill="${SEA}"/>
+  <path d="M${X0},506 L-4,506 Q100,500 195,506 T394,506 L${X1},506 V525 L394,524 Q300,530 195,524 T-4,526 L${X0},525Z" fill="#f6e3b4" ${S}/>
+  ${waves([[30, 618], [210, 630], [330, 612]])}<path d="M96,548 q5,-4 10,0 q5,4 10,0 M262,552 q5,-4 10,0 q5,4 10,0" fill="none" stroke="${CREAM}" stroke-width="2" stroke-linecap="round"/>
+  ${patch(44, 338, 1.1)}${patch(322, 338, 1.2)}${patch(258, 414, .8)}${sp ? patch(-150, 300, 1.2) + patch(500, 322, 1.2) + patch(-60, 440, 1) : ""}
+  ${PHONE_ROADS.map((d) => road(d)).join("")}${PHONE_ROADS.map((d) => roadTop(d)).join("")}
+  <ellipse cx="195" cy="300" rx="50" ry="19" fill="#f6e7c6" ${S}/>
+  <path d="M165,298 h8 M180,308 h8 M205,309 h8 M220,298 h8 M172,290 h7 M212,289 h7" stroke="#dcc79c" stroke-width="2" stroke-linecap="round"/>
+  ${rails(track)}
+  <g>${extras}${tree(14, 196, 1)}${tree(376, 200, .95)}${pine(134, 236, .9)}${pine(256, 240, .85)}${tree(124, 362, .9)}${tree(268, 372, .9)}${pine(374, 368, .9)}</g>`;
+      },
+      front: (B) => `${g(132, 488, .68, train())}${dock(195, 508)}${B("harbour")}${g(108, 626, .95, boat())}${g(326, 578, 1, island2())}`,
+    },
+  };
+
+  // Desktop, round 6 option B (Jaime's pick, 2026-12-23): a landscape of its own in a 1100 x 622 picture, everything
+  // at K = 1.18 its phone size, staggered along a main street and a lower street, the harbour in a bay on the right.
+  // The landscape runs far past the picture (x -700..1800, sky to -400, sea to 1300) so any window shape shows more sky
+  // and sea, never bars. Signs and friends are given as offsets from their building (x K), as the spec's table does.
+  (function () {
+    const K = 1.18, X0 = -700, X1 = 1800;
+    const pos = { observatory: [150, 110, .9], castle: [470, 138, .88], windmill: [800, 110, .92], booknook: [300, 266, .95], clock: [600, 300, .95],
+      bakery: [906, 262, .95], cottage: [124, 420, .95], fair: [420, 430, .92], station: [724, 424, .9], harbour: [1016, 560, .95] };
+    const OFF = { observatory: [2, 18], castle: [-5, 25], windmill: [-18, 18], booknook: [2, 6], bakery: [-2, 6], clock: [0, 14], cottage: [12, 11], fair: [13, 10], station: [0, 8] };
+    const sign = {}; Object.keys(OFF).forEach((id) => { sign[id] = [pos[id][0] + OFF[id][0] * K, pos[id][1] + OFF[id][1] * K]; });
+    sign.harbour = [906, 580];
+    const at = (id, dx, dy) => [pos[id][0] + dx * K, pos[id][1] + dy * K];
+    const island = [250, 590];
+    const hs = [-200, 150, 470, 800, 1090, 1400];
+    let hill = `M${X0},118`;
+    hs.forEach((h, i) => { const nx = i < hs.length - 1 ? (h + hs[i + 1]) / 2 : X1; hill += ` Q${h},${i % 2 ? 54 : 62} ${nx},116`; });
+    hill += ` V150 H${X0}Z`;
+    const roads = ["M300,270 Q300,300 344,300 H862 Q906,300 906,266", "M152,114 Q150,262 300,300", "M470,176 Q474,256 560,296", "M800,114 Q800,230 650,298", "M600,300 V464", "M128,426 Q132,464 220,464 H650 Q706,464 724,430"];
+    const track = `M${X0},492 Q400,482 740,492 Q880,496 956,424 Q1010,372 ${X1},340`;
+    const coast = `M${X0},518 Q400,508 760,518 Q900,522 982,446 Q1040,390 ${X1},366`;
+    const trees = [[36, 200, 1], [236, 176, .9, 1], [330, 150, .8], [640, 170, .9, 1], [690, 222, .9], [960, 170, .9], [1050, 230, 1, 1], [200, 330, .9, 1], [44, 310, 1], [450, 250, .85, 1],
+      [480, 372, .9], [760, 262, .85, 1], [820, 372, .9, 1], [1010, 330, 1], [280, 414, .85], [570, 420, .8, 1], [860, 430, .8],
+      [-60, 180, 1], [-140, 260, .9, 1], [-40, 380, 1.1], [-200, 400, .9], [-120, 470, .9, 1], [1160, 200, 1, 1], [1220, 280, 1], [1140, 320, .9, 1], [1300, 220, .9]];
+    LAYOUTS.wide = {
+      viewBox: "0 0 1100 622", aspect: "xMidYMid meet", K, pos, sign, taps: {},
+      friends: { clock: at("clock", -41, 6), island: [island[0] + 18 * K, island[1] + 4 * K], windmill: at("windmill", -46, 14), cottage: at("cottage", -47, 8) },
+      back: () => `<rect x="${X0}" y="-400" width="${X1 - X0}" height="540" fill="#dff0fb"/>
+  ${g(1010, 66, .9, balloonRide())}${cloud(300, 34, .8)}${cloud(640, 22, .6)}${cloud(930, 30, .7)}${cloud(60, 40, .6)}${cloud(-200, 20, .7)}${cloud(1250, 40, .6)}${g(310, 62, .7, blimp())}
+  <path d="${hill}" fill="#b4dfa0" ${S}/><rect x="${X0}" y="130" width="${X1 - X0}" height="480" fill="${GRASS}"/>${scallop(X0, X1, 132)}
+  <path d="${coast}" fill="none" stroke="${INK}" stroke-width="24"/><path d="${coast}" fill="none" stroke="#f6e3b4" stroke-width="20"/>
+  <path d="${coast} V1300 H${X0}Z" fill="${SEA}" transform="translate(0 10)"/><path d="${coast}" fill="none" stroke="${INK}" stroke-width="2" transform="translate(0 10)"/>
+  ${waves([[80, 590], [380, 560], [520, 604], [680, 570], [1050, 470], [960, 610], [1060, 600], [-200, 600], [1200, 520], [-80, 660], [700, 680], [300, 700]])}
+  ${[[150, 250, 1.2], [420, 330, 1], [760, 350, 1.1], [1020, 290, 1], [270, 380, .8], [620, 400, .8], [-120, 330, 1.1], [1200, 360, 1]].map((p) => patch(...p)).join("")}
+  ${roads.map((d) => road(d)).join("")}${roads.map((d) => roadTop(d)).join("")}
+  ${square(pos.clock[0], pos.clock[1], K)}
+  ${rails(track)}
+  ${trees.map((t) => t[3] ? pine(t[0], t[1], t[2] * K) : tree(t[0], t[1], t[2] * K)).join("")}`,
+      front: (B) => `${g(330, 487, .68 * K, train())}${dock(880, 500)}${B("harbour")}${g(798, 608, .95 * K, boat())}${g(island[0], island[1], K, island2())}${g(560, 600, .8, boat(YEL))}`,
+    };
+  })();
 
   // ---------- signs ----------
   const FONT = 'ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", "Segoe UI", system-ui, sans-serif';
   let mctx = null;
   const textW = (t, f) => { try { mctx = mctx || document.createElement("canvas").getContext("2d"); mctx.font = f + " " + FONT; return mctx.measureText(t).width; } catch (e) { return t.length * 6.5; } };
   const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  function signSize(id, count) {
+    const p = PLACES[id], nw = textW(p.name, "900 11.5px"), sw = textW(p.sub, "800 10.5px");
+    return { nw, w: Math.max(nw + (count != null ? 20 : id === "clock" ? 14 : 0), sw) + 16, h: 32 };
+  }
+  // one sign, its top-centre at 0,0
   function sign(id, count, on) {
-    const p = PLACES[id], [x, y] = p.sign, fs = 11.5, ss = 10.5, clock = id === "clock";
-    const nw = textW(p.name, `900 ${fs}px`), sw = textW(p.sub, `800 ${ss}px`);
-    const w = Math.max(nw + (count != null ? 20 : clock ? 14 : 0), sw) + 16, h = 32;
+    const p = PLACES[id], fs = 11.5, ss = 10.5, clock = id === "clock", { nw, w, h } = signSize(id, count);
     const tx = count != null ? -10 : clock ? -7 : 0;
-    return `<g class="lb" transform="translate(${x} ${y})"><rect x="${(-w / 2).toFixed(1)}" y="0" width="${w.toFixed(1)}" height="${h}" rx="11" fill="${on ? PINK : CREAM}" stroke="${INK}" stroke-width="2"/>
+    return `<rect x="${(-w / 2).toFixed(1)}" y="0" width="${w.toFixed(1)}" height="${h}" rx="11" fill="${on ? PINK : CREAM}" stroke="${INK}" stroke-width="2"/>
     <text x="${tx}" y="${fs + 2}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="${INK}">${esc(p.name)}</text>
     ${count != null ? `<circle cx="${(tx + nw / 2 + 11).toFixed(1)}" cy="${fs * .5 + 4}" r="7.5" fill="${INK}"/><text x="${(tx + nw / 2 + 11).toFixed(1)}" y="${fs * .5 + 7.5}" text-anchor="middle" font-size="9.5" font-weight="900" fill="${CREAM}">${count}</text>` : clock ? heart(tx + nw / 2 + 9, 9, 1.1) : ""}
-    <text x="0" y="26.5" text-anchor="middle" font-size="${ss}" font-weight="800" fill="${SOFT}">${esc(p.sub)}</text></g>`;
+    <text x="0" y="26.5" text-anchor="middle" font-size="${ss}" font-weight="800" fill="${SOFT}">${esc(p.sub)}</text>`;
   }
-  const road = (d, w = 11) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 4}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const roadTop = (d, w = 11) => `<path d="${d}" fill="none" stroke="#f6e7c6" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const signAt = (L, id, count, on) => { const [x, y] = L.sign[id]; return `<g class="lb" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${L.K})">${sign(id, count, on)}</g>`; };
 
-  // ---------- the whole map ----------
-  // o.wide: desktop, scenery either side. o.pick: { place: version id }. o.counts: { place: n }.
-  // o.friends: up to 5 friend drawings in spot order (clock, island, castle, windmill, cottage), each
-  //   { id, img } (a picture URL, ar width/height, k size) or { id, svg } (a dressed closet drawing, ar, k). null = nobody.
-  // o.on: the place whose sign is pink. o.hide: a place left out (drawn again on top while its swap sheet is open).
-  function draw(o = {}) {
-    const wide = !!o.wide, X0 = wide ? -200 : -4, X1 = wide ? 990 : 394, pick = o.pick || {}, counts = o.counts || {};
-    const V = {}; ORDER.forEach((id) => { V[id] = version(id, pick[id]); });
-    const roads = ["M195,156 V300", "M60,112 Q64,186 195,200", "M330,114 Q326,186 195,200", "M64,262 Q64,300 110,300 H280 Q326,300 326,262",
-      "M195,300 V430", "M195,434 V512", "M195,462 Q120,466 74,424", "M195,462 Q280,466 330,426"];
-    const track = wide ? "M-200,497 Q-100,499 -6,493 Q195,481 396,493 Q700,503 990,497" : "M-6,493 Q195,481 396,493";
-    const hills = `M${X0},118 ${wide ? "Q-150,66 -90,104 Q-50,84 -4,118" : ""} Q60,62 128,112 Q195,58 262,112 Q330,64 394,118 ${wide ? "Q450,78 520,110 Q640,60 760,112 Q880,70 990,118" : ""} V150 H${X0}Z`;
-    const extras = wide ? `${g(-110, 62, .9, balloonRide())}${cloud(-40, 30, .7)}${cloud(470, 26, .8)}${cloud(-160, 96, .5)}
-      ${pine(-150, 190)}${pine(-128, 200, .8)}${tree(-60, 240)}${tree(-100, 330, 1.1)}${pine(-40, 400)}${tree(-150, 420)}${tree(-30, 150, .8, "#a5d99a")}
-      ${pine(450, 180)}${tree(480, 250, 1.1)}${pine(430, 330)}${tree(520, 380)}${tree(440, 440, .9)}${pine(560, 200, .9)}${tree(420, 160, .8, "#a5d99a")}
-      ${g(-110, 606, .9, boat(YEL))}${g(480, 600, .8, boat())}
-      <path d="M-160,570 q6,-5 12,0 q6,5 12,0 M-60,630 q6,-5 12,0 q6,5 12,0 M420,560 q6,-5 12,0 q6,5 12,0 M530,630 q6,-5 12,0 q6,5 12,0" fill="none" stroke="${CREAM}" stroke-width="2" stroke-linecap="round"/>` : "";
-    const perch = V.castle.perch || [0, -76];
-    const spots = SPOTS.map((s, i) => i === 2 ? [195 + perch[0] * .88, 120 + perch[1] * .88] : s);
-    const fr = o.friends || [];
+  // ---------- one function draws every layout ----------
+  const layoutOf = (l) => typeof l === "string" ? LAYOUTS[l] : l;
+  const placed = (L, id, pick) => { const v = version(id, pick), [x, y, s] = L.pos[id]; return { v, x, y, k: s * L.K }; };
+  function perchAt(L, pick) {
+    const c = placed(L, "castle", pick), p = c.v.perch || [0, -76];
+    return [c.x + p[0] * c.k, c.y + p[1] * c.k];
+  }
+  // where a place can be tapped: the layout's own rectangle, or the building's box joined to its sign
+  function tapOf(L, id, pick, count) {
+    if (L.taps[id]) return L.taps[id];
+    const b = placed(L, id, pick), box = id === "harbour" ? [-24, -76, 48, 80] : b.v.box;
+    const s = signSize(id, id === "clock" ? null : count), [sx, sy] = L.sign[id], K = L.K;
+    let x0 = b.x + box[0] * b.k, y0 = b.y + box[1] * b.k, x1 = b.x + (box[0] + box[2]) * b.k, y1 = b.y + (box[1] + box[3]) * b.k;
+    x0 = Math.min(x0, sx - s.w * K / 2); x1 = Math.max(x1, sx + s.w * K / 2); y1 = Math.max(y1, sy + s.h * K);
+    if (id === "harbour") { x0 = Math.min(x0, 860); y0 = Math.min(y0, 490); }
+    const pad = 6;
+    return [x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad].map((n) => +n.toFixed(1));
+  }
+  // o.pick: { place: version id }. o.counts: { place: n }. o.friends: up to 5, in the order clock, island, castle,
+  //   windmill, cottage; each { id, img, ar, k } (a picture) or { id, svg, ar, k } (a dressed closet drawing); null = nobody.
+  // o.on: the place whose sign is pink. o.hide: a place left out (drawn again on top by spotlight()). o.spread: tablets.
+  function draw(layout, o = {}) {
+    const L = layoutOf(layout), pick = o.pick || {}, counts = o.counts || {}, fr = o.friends || [], K = L.K;
+    const feet = [L.friends.clock, L.friends.island, perchAt(L, pick.castle), L.friends.windmill, L.friends.cottage];
     const friend = (i) => {
       const f = fr[i]; if (!f) return "";
-      const [x, y] = spots[i], hgt = 55 * (f.k || 1), w = hgt * (f.ar || .7);
+      const [x, y] = feet[i], hgt = 55 * K * (f.k || 1), w = hgt * (f.ar || .7);
       const box = `x="${(x - w / 2).toFixed(1)}" y="${(y - hgt).toFixed(1)}" width="${w.toFixed(1)}" height="${hgt.toFixed(1)}"`;
       const inner = f.svg ? f.svg.replace(/^\s*<svg/, `<svg ${box} preserveAspectRatio="xMidYMax meet"`) : `<image href="${esc(f.img)}" ${box} preserveAspectRatio="xMidYMax meet"/>`;
       return `<g class="friend" data-friend="${esc(f.id)}">${inner}</g>`;
     };
-    const B = (id) => o.hide === id ? "" : g(...PLACES[id].at, V[id].draw({ perched: !!fr[2] && id === "castle" }));
-    const S_ = (id) => o.hide === id ? "" : sign(id, id === "clock" ? null : (counts[id] || 0), o.on === id);
-    return `<svg class="town-map" viewBox="${wide ? "-183 0 1152.7 652" : "0 0 390 652"}" preserveAspectRatio="xMinYMin slice" font-family='${FONT}' role="img" aria-label="The arcade town">
-  <rect x="${X0}" width="${X1 - X0}" height="140" fill="#dff0fb"/>
-  <g>${cloud(292, 34, .8)}${cloud(22, 26, .6)}${cloud(248, 12, .5)}</g>
-  ${g(112, 28, .7, blimp())}
-  <path d="${hills}" fill="#b4dfa0" ${S}/>
-  <rect x="${X0}" y="130" width="${X1 - X0}" height="390" fill="${GRASS}"/>
-  ${scallop(X0, X1, 132)}
-  <path d="M${X0},530 H${X1} V654 H${X0}Z" fill="${SEA}"/>
-  <path d="M${X0},506 L-4,506 Q100,500 195,506 T394,506 L${X1},506 V525 L394,524 Q300,530 195,524 T-4,526 L${X0},525Z" fill="#f6e3b4" ${S}/>
-  <path d="M30,618 q6,-5 12,0 q6,5 12,0 M210,630 q6,-5 12,0 q6,5 12,0 M330,612 q6,-5 12,0 q6,5 12,0 M96,548 q5,-4 10,0 q5,4 10,0 M262,552 q5,-4 10,0 q5,4 10,0" fill="none" stroke="${CREAM}" stroke-width="2" stroke-linecap="round"/>
-  ${patch(44, 338, 1.1)}${patch(322, 338, 1.2)}${patch(258, 414, .8)}${wide ? patch(-150, 300, 1.2) + patch(500, 322, 1.2) + patch(-60, 440, 1) : ""}
-  ${roads.map((d) => road(d)).join("")}${roads.map((d) => roadTop(d)).join("")}
-  <ellipse cx="195" cy="300" rx="50" ry="19" fill="#f6e7c6" ${S}/>
-  <path d="M165,298 h8 M180,308 h8 M205,309 h8 M220,298 h8 M172,290 h7 M212,289 h7" stroke="#dcc79c" stroke-width="2" stroke-linecap="round"/>
-  <path d="${track}" fill="none" stroke="${INK}" stroke-width="12"/><path d="${track}" fill="none" stroke="#e7d2a8" stroke-width="8.5"/>
-  <path d="${track}" fill="none" stroke="#c9a27a" stroke-width="8.5" stroke-dasharray="2.5 5.5"/>
-  <path d="${track}" fill="none" stroke="#9a6e50" stroke-width="1.6" transform="translate(0 -2.8)"/><path d="${track}" fill="none" stroke="#9a6e50" stroke-width="1.6" transform="translate(0 2.8)"/>
-  <g>${extras}${tree(14, 196, 1)}${tree(376, 200, .95)}${pine(134, 236, .9)}${pine(256, 240, .85)}${tree(124, 362, .9)}${tree(268, 372, .9)}${pine(374, 368, .9)}</g>
+    const B = (id) => { if (o.hide === id) return ""; const b = placed(L, id, pick[id]); return g(b.x, b.y, b.k, b.v.draw({ perched: id === "castle" && !!fr[2] })); };
+    const signs = ORDER.map((id) => o.hide === id ? "" : signAt(L, id, id === "clock" ? null : (counts[id] || 0), o.on === id)).join("");
+    let vb = L.viewBox;
+    return `<svg class="town-map" viewBox="${vb}" preserveAspectRatio="${L.aspect || "xMinYMin slice"}" font-family='${FONT}' role="img" aria-label="The arcade town">
+  ${L.back(o)}
   ${B("observatory")}${friend(2)}${B("castle")}${B("windmill")}
   ${B("booknook")}${B("bakery")}${B("clock")}
   ${B("cottage")}${B("fair")}${B("station")}
-  ${g(132, 488, .68, train())}
-  <g><path d="M183,508 V566 H207 V508Z" fill="${WOOD}" ${S}/><path d="M183,520 h24 M183,532 h24 M183,544 h24 M183,556 h24" stroke="${INK}" stroke-width="1.3"/>
-    <path d="M181,566 v8 M209,566 v8 M181,540 v8 M209,540 v8" stroke="${INK}" stroke-width="4" stroke-linecap="round"/></g>
-  ${B("harbour")}${g(108, 626, .95, boat())}${g(326, 578, 1, island2())}
+  ${L.front(B)}
   ${[0, 1, 3, 4].map(friend).join("")}
-  ${ORDER.map(S_).join("")}
+  ${signs}
   </svg>`;
   }
-  // one building and its sign alone, for the swap sheet's spotlight (same 390 x 652 map coordinates)
-  function spotlight(id, pick) {
-    const p = PLACES[id], v = version(id, pick), [x, y] = p.sign;
-    return `<ellipse cx="${p.at[0] - 4}" cy="${p.at[1] - 12}" rx="58" ry="60" fill="#fff3d1" stroke="${INK}" stroke-width="2.5" stroke-dasharray="1 7" stroke-linecap="round"/>${g(...p.at, v.draw({}))}${sign(id, null, true)}`;
+  // tap areas for a layout, in the same coordinates as draw()
+  const taps = (layout, pick = {}, counts = {}) => { const L = layoutOf(layout); const out = {}; ORDER.forEach((id) => { out[id] = tapOf(L, id, pick[id], counts[id]); }); return out; };
+  // one building and its pink sign alone in a pale spotlight (the swap sheet, a picked place on desktop)
+  function spotlight(layout, id, pick, count) {
+    const L = layoutOf(layout), b = placed(L, id, pick), K = L.K, box = id === "harbour" ? [-24, -76, 48, 80] : b.v.box;
+    const cx = b.x + (box[0] + box[2] / 2) * b.k, cy = b.y + (box[1] + box[3] / 2) * b.k + 6 * K;
+    const r = Math.max(box[2], box[3]) * b.k * .56 + 8 * K;
+    return `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${r.toFixed(1)}" ry="${(r * 1.03).toFixed(1)}" fill="#fff3d1" stroke="${INK}" stroke-width="2.5" stroke-dasharray="1 7" stroke-linecap="round"/>${g(b.x, b.y, b.k, b.v.draw({}))}${signAt(L, id, id === "clock" ? null : count, true)}`;
   }
 
-  window.TOWN_ART = { BUILDINGS, PLACES, ORDER, add, version, icon, draw, spotlight, INK };
+  window.TOWN_ART = { BUILDINGS, PLACES, ORDER, LAYOUTS, add, version, icon, draw, taps, spotlight, FONT, INK };
 })();
