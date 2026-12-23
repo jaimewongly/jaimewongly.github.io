@@ -193,8 +193,10 @@ main { max-width: 640px; margin: 0 auto; padding: 0 12px 40px; }
    (flat, no flash or halo); they stay lit until the end panel, then fade back softly */
 .lv0 { --lit: color-mix(in srgb, var(--lv0) 50%, #fff); } .lv1 { --lit: color-mix(in srgb, var(--lv1) 50%, #fff); }
 .lv2 { --lit: color-mix(in srgb, var(--lv2) 50%, #fff); } .lv3 { --lit: color-mix(in srgb, var(--lv3) 50%, #fff); }
-.group-bar { transition: background-color .9s ease-in-out; }
-.group-bar.lit { background-color: var(--lit); transition: background-color .6s ease-out; }
+.group-bar { transition: background-color .22s ease-in-out; }   /* quick enough for the wave: each bar lights, then eases back */
+.group-bar.lit { background-color: var(--lit); transition: background-color .1s ease-out; }
+/* the disco ball over the end panel */
+.disco { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 40; pointer-events: none; overflow: visible; }
 
 .hearts-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 18px 0 14px; font-size: 16px; }
 .hearts { display: flex; gap: 6px; }

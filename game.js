@@ -266,7 +266,7 @@
 
   /* ---------------- Picker ---------------- */
   function showPicker() {
-    endShow();
+    endShow(); discoOff();
     epoch++;
     busy = false;
     current = null;
@@ -303,7 +303,7 @@
 
   /* ---------------- Play ---------------- */
   function openPuzzle(i, restart) {
-    endShow(); hushWin();
+    endShow(); hushWin(); discoOff();
     const p = puzzles[i];
     if (restart) saves[puzzleKey(p)] = freshState(p);
     current = { index: i, puzzle: p, state: stateFor(p) };
@@ -618,8 +618,8 @@
     showEnd(true);
   }
 
-  // The reveal: the four solved bars light softly one by one (a gentle fade to a lighter tint of their own
-  // colour, no flash), each with a chime, and on the last one the hidden puzzle title stamps in. Then the
+  // The reveal: a soft lit wave runs down the four solved bars (a gentle fade to a lighter tint of their own
+  // colour, no flash) three times, with chimes, and at the end of the last pass the hidden puzzle title stamps in and the disco ball drops. Then the
   // end panel, as the bars fade back softly. A tap or key skips to it.
   let showT = [], skipOn = null;
   function endShow() {
@@ -630,14 +630,21 @@
     endShow();
     const later = (fn, ms) => showT.push(setTimeout(fn, ms));
     const bars = [...els.board.querySelectorAll(".group-bar")];
-    const STEP = 380, LAST = STEP * (bars.length - 1);
-    bars.forEach((bar, i) => later(() => {
-      bar.classList.add("lit");
-      sfx.chime(i);
-      if (i === bars.length - 1) { stampTitle(); sfx.stamp(); }
-    }, i * STEP));
+    // a lit wave runs down the four bars three times, each bar lighting then easing back (Jaime's pick);
+    // on the last pass they stay lit, the title stamps in and the disco ball drops, then they fade back
+    const STEP = 170, LIT = 280, PASS = STEP * bars.length + 160, PASSES = 3;
+    for (let p = 0; p < PASSES; p++) bars.forEach((bar, i) => {
+      const t = p * PASS + i * STEP, last = p === PASSES - 1;
+      later(() => {
+        bar.classList.add("lit");
+        if (p === 0 || last) sfx.chime(i);
+        if (last && i === bars.length - 1) { stampTitle(); sfx.stamp(); disco(); }
+      }, t);
+      if (!last) later(() => bar.classList.remove("lit"), t + LIT);
+    });
+    const LAST = (PASSES - 1) * PASS + STEP * (bars.length - 1);
     // the win sound plays as the end panel comes in (after the chimes, or at once on a skip)
-    const done = () => { endShow(); bars.forEach((b) => b.classList.remove("lit")); showEnd(true); sfx.win(); };
+    const done = () => { endShow(); bars.forEach((b) => b.classList.remove("lit")); showEnd(true); sfx.win(); disco(); };
     later(done, LAST + 1000);
     skipOn = (e) => {
       if (!els.title.classList.contains("stamp")) stampTitle(true);
@@ -651,6 +658,64 @@
     };
     window.addEventListener("pointerdown", skipOn, true);
     window.addEventListener("keydown", skipOn, true);
+  }
+  // The disco ball (Jaime's pick): a flat house-style ball drops in on a string as the title stamps, and hangs
+  // off to the side over the end panel's top-right corner (clear of the words), turning slowly, with soft little
+  // glints fading in and out round it. No strobe, no glow. It goes when the puzzle does.
+  let discoEl = null, discoRaf = 0;
+  function discoOff() { cancelAnimationFrame(discoRaf); discoRaf = 0; if (discoEl) discoEl.remove(); discoEl = null; }
+  function disco() {
+    if (discoEl || calm()) return;
+    const NS = "http://www.w3.org/2000/svg", O = "#7a4e32", R = 34, TW = 9, TH = 8;
+    const tones = ["#e6e2f1", "#cfc8e4", "#f6f3fb", "#bdb5d8", "#dcd6ec"];
+    const fx = document.createElementNS(NS, "svg");
+    fx.setAttribute("class", "disco"); fx.setAttribute("aria-hidden", "true");
+    fx.innerHTML = `<defs><clipPath id="dball"><circle r="${R}"/></clipPath></defs>
+      <g class="dg"><line x1="0" y1="-1200" x2="0" y2="${-R - 7}" stroke="${O}" stroke-width="2"/>
+        <rect x="-7" y="${-R - 9}" width="14" height="9" rx="2" fill="#bdb5d8" stroke="${O}" stroke-width="2"/>
+        <g clip-path="url(#dball)"><circle r="${R}" fill="#d7d1ea"/><g class="dt"></g></g>
+        <circle r="${R}" fill="none" stroke="${O}" stroke-width="2.6"/></g><g class="dl"></g>`;
+    document.body.appendChild(fx); discoEl = fx;
+    const dg = fx.querySelector(".dg"), tiles = fx.querySelector(".dt"), glints = fx.querySelector(".dl");
+    const cols = Math.ceil(2 * R / TW) + 2, rows = Math.ceil(2 * R / TH), md = (a, m) => ((a % m) + m) % m;
+    const shade = (c, r) => tones[md(c * 7 + r * 3 + md(c * r, 5), tones.length)];
+    const sq = (v) => Math.sin(Math.max(-1, Math.min(1, v / R)) * Math.PI / 2) * R;   // the sphere squeeze
+    const star = (x, y, z) => `M${x} ${y - z}Q${x + z * .18} ${y - z * .18} ${x + z} ${y}Q${x + z * .18} ${y + z * .18} ${x} ${y + z}Q${x - z * .18} ${y + z * .18} ${x - z} ${y}Q${x - z * .18} ${y - z * .18} ${x} ${y - z}Z`;
+    // where it hangs: the end panel's top-right corner; before the panel is up, the same spot under the hearts
+    const anchor = () => {
+      const pr = !els.end.hidden && els.end.getBoundingClientRect();
+      if (pr && pr.width) return [pr.right - 44, pr.top - 4];
+      const b = els.board.getBoundingClientRect(), h = els.hearts.getBoundingClientRect();
+      return [b.right - 44, h.bottom + 14];
+    };
+    let [ax, ay] = anchor(), gl = [];
+    const t0 = performance.now(), LIFE = 820;
+    const step = (now) => {
+      if (!fx.isConnected) return;
+      const s = (now - t0) / 1000, [tx, ty] = anchor();
+      ax += (tx - ax) * 0.18; ay += (ty - ay) * 0.18;                  // follows the panel as the page scrolls
+      const u = Math.min(1, s / 0.9), e = 1 - Math.pow(1 - u, 3), bob = u >= 1 ? Math.sin((s - 0.9) * 3) * 2 * Math.exp(-(s - 0.9) * 1.2) : 0;
+      const y = -R - 20 + (ay + R + 20) * e + bob;
+      dg.setAttribute("transform", `translate(${ax.toFixed(1)} ${y.toFixed(1)})`);
+      const off = (s * 14) % TW, first = Math.floor(s * 14 / TW);
+      let h = "";
+      for (let c = -1; c < cols; c++) for (let r = 0; r < rows; r++) {
+        const x0 = -R - TW + c * TW + off, xa = sq(x0), xb = sq(x0 + TW);
+        if (xb - xa < 0.4) continue;
+        h += `<rect x="${xa.toFixed(1)}" y="${-R + r * TH}" width="${(xb - xa).toFixed(1)}" height="${TH}" fill="${shade(c - first, r)}" stroke="${O}" stroke-width=".6"/>`;
+      }
+      tiles.innerHTML = h;
+      // glints: lots of them, each a quick soft fade in and out (about 0.8 s), round the ball
+      if (s > 0.5) for (let k = 0; k < 2; k++) if (gl.length < 16 && Math.random() < 0.22) {
+        const a = Math.random() * Math.PI * 2, d = R + 12 + Math.random() * 110;
+        gl.push({ x: Math.max(12, Math.min(innerWidth - 12, ax + Math.cos(a) * d * 1.3)), y: ay + Math.sin(a) * d * 0.7 + 30, z: 4 + Math.random() * 4.5, t: now });
+      }
+      gl = gl.filter((g) => now - g.t < LIFE);
+      glints.innerHTML = gl.map((g) => { const k = (now - g.t) / LIFE, op = k < 0.35 ? k / 0.35 : k > 0.65 ? (1 - k) / 0.35 : 1;
+        return `<path d="${star(g.x, g.y, g.z)}" fill="#fff6d8" stroke="${O}" stroke-width="1.2" opacity="${op.toFixed(2)}"/>`; }).join("");
+      discoRaf = requestAnimationFrame(step);
+    };
+    discoRaf = requestAnimationFrame(step);
   }
   // the real title replaces "Puzzle #n" with a stamp (still = no stamp motion, for a skip)
   function stampTitle(still) {
