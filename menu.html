@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff7df">
+  <title>Cake Stacks: the menu</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='7' y='20' width='26' height='14' rx='3' fill='%23f9e3c4' stroke='%237a4e32' stroke-width='2.4'/%3E%3Crect x='11' y='10' width='18' height='10' rx='2.6' fill='%23ffd6e0' stroke='%237a4e32' stroke-width='2.4'/%3E%3Ccircle cx='20' cy='7' r='3' fill='%23ff8a9a' stroke='%237a4e32' stroke-width='2'/%3E%3C/svg%3E">
+  <meta name="description" content="Every win cake in Cake Stacks, drawn large.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/house-frame.css?v=20261221">
+  <link rel="stylesheet" href="css/menu.css?v=20261223menu">
+  <style>
+    .hf { --hf-title: #e86a86; --hf-tag: #85705f; --hf-shadow: #f0dcb4; }
+    .hf .hf-orn { left: -15px; top: -13px; width: 34px; height: 34px; }
+    .hf .hf-orn svg { width: 100%; height: 100%; display: block; }
+    /* Cake Stacks: the cafe's cream page with its quiet sprinkles, the cakes set out in a butter-yellow cake box */
+    .menu-page {
+      --menu-ink: #7a4e32; --menu-soft: #85705f; --menu-paper: #fffaf3;
+      --menu-page-bg: #fff7df; --menu-frame: #ffe08a;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Crect x='4' y='10.2' width='10' height='3.6' rx='1.8' fill='%23f7b3c5' transform='rotate(30 9 12)'/%3E%3Crect x='31' y='5.2' width='10' height='3.6' rx='1.8' fill='%23a7dccb' transform='rotate(-40 36 7)'/%3E%3Crect x='55' y='17.2' width='10' height='3.6' rx='1.8' fill='%23b0cdf2' transform='rotate(70 60 19)'/%3E%3Crect x='16' y='34.2' width='10' height='3.6' rx='1.8' fill='%23f6d27a' transform='rotate(-15 21 36)'/%3E%3Crect x='45' y='39.2' width='10' height='3.6' rx='1.8' fill='%23a7dccb' transform='rotate(45 50 41)'/%3E%3Crect x='2' y='56.2' width='10' height='3.6' rx='1.8' fill='%23f7b3c5' transform='rotate(80 7 58)'/%3E%3Crect x='28' y='60.2' width='10' height='3.6' rx='1.8' fill='%23f6d27a' transform='rotate(10 33 62)'/%3E%3Crect x='57' y='58.2' width='10' height='3.6' rx='1.8' fill='%23b0cdf2' transform='rotate(-60 62 60)'/%3E%3C/svg%3E");
+      --menu-back: #e86a86; --menu-back-ink: #fffaf3; --menu-back-ledge: #c84f6c;
+    }
+    .menu-frame { border-radius: 24px; padding: 14px; box-shadow: inset 0 0 0 5px #ffe08a, inset 0 0 0 7px #e9bf55; }
+    .menu-intro { background: #fffaf3; border: 2.5px solid #7a4e32; border-radius: 12px; padding: 5px 10px; margin: 0 0 10px; }
+    /* the cakes are tall and stand on their own cake stands: a bigger picture, no doily */
+    .menu-card { padding-top: 22px; }
+    .menu-card.no-plate .menu-art { width: 136px; height: 162px; }
+    .menu-card.no-plate .menu-art .menu-treat { width: 136px; height: 162px; }
+    /* five cakes: the last one sits in the middle of its row */
+    .menu-grid .menu-card:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
+    @media (max-width: 340px) { .menu-card.no-plate .menu-art { width: 112px; height: 133px; } .menu-card.no-plate .menu-art .menu-treat { width: 112px; height: 133px; } }
+  </style>
+</head>
+<body class="menu-page">
+  <div class="menu-wrap">
+    <header class="hf">
+      <div class="hf-side hf-l"><a class="hf-btn" id="back" href="./" aria-label="Back to the game"></a></div>
+      <h1 class="hf-plate"><span class="hf-name">The Menu</span><span class="hf-tag">every cake in the caf&eacute;</span><span class="hf-orn" id="orn" aria-hidden="true"></span></h1>
+      <div class="hf-side hf-r"></div>
+    </header>
+    <main class="menu-frame">
+      <p class="menu-intro">Finish an order and one of these pops up with a candle. They take turns, one per win.</p>
+      <div class="menu-grid" id="grid"></div>
+    </main>
+    <a class="menu-back" href="./">Back to the game</a>
+  </div>
+  <script src="js/house-icons.js?v=20261221"></script>
+  <script src="js/art.js?v=20261221b"></script>
+  <script src="js/candle.js?v=20261223menu"></script>
+  <script src="js/menu.js?v=20261223menu"></script>
+  <script>
+    // the win cakes, in the order they take their turns (js/candle.js draws them)
+    const CAKES = [
+      ["Strawberry", "Strawberry jam", "#ffd6e0", "Pink icing, cream and jam, and a ring of strawberries round every tier."],
+      ["Black Forest", "Chocolate and cherries", "#f1d6bd", "Chocolate sponge under drips of cream, with cherries all the way up."],
+      ["Blueberry", "Blueberry jam", "#cfe9fc", "Sky-blue icing, a line of blueberry jam, and berries wherever they fit."],
+      ["Lemon", "Lemon curd", "#ffefb3", "Butter-yellow icing and lemon curd, with fresh slices of lemon on top."],
+      ["Honey Cake", "Honey and cream", "#f6dcae", "Thin honey sponges with cream between, dusted with golden crumbs and a few flowers. A medovik."],
+    ];
+    MENU.render(document.getElementById("grid"), CAKES.map(([name, kind, kindBg, desc], i) => ({ art: CAKE_WIN.art(i, 3), name, kind, kindBg, desc })), { plate: false });
+    document.getElementById("back").innerHTML = HOUSE_ICONS.svg("arrow");
+    document.getElementById("orn").innerHTML = ART.mascot();
+  </script>
+</body>
+</html>

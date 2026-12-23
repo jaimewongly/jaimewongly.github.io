@@ -1,7 +1,8 @@
 // Cake Stacks win show: a big cake on a cake stand springs up from the bottom of the screen with a squash and
 // stretch, a candle pops into the swirl of cream on top, a gust of wind blows it out, puffs of smoke rise away,
 // then a shower of bright outlined sprinkles; the big cake sinks back down as the win card comes.
-// The cakes take turns, one per win: Strawberry, Black Forest, Blueberry, Lemon (Jaime's picks), and round again.
+// The cakes take turns, one per win: Strawberry, Black Forest, Blueberry, Lemon, Honey Cake (Jaime's picks), and round
+// again. menu.html shows all five, each with its own topper where the candle would stand (CAKE_WIN.art).
 window.CAKE_WIN = (() => {
   "use strict";
   const O = "#7a4e32", NS = "http://www.w3.org/2000/svg", SMOKE = "#d6cfe2";
@@ -22,6 +23,7 @@ window.CAKE_WIN = (() => {
   function edge(T, kind, seed) {
     const dripK = kind === "wave" ? 0 : 1; if (kind === "wave") kind = "drip";
     const { w, th } = T;
+    if (kind === "crumb") { const m = Math.max(6, Math.round(w / (th * 0.17))), d = w / m; return Array(m).fill(`a${f(d / 2)} ${f(th * 0.07)} 0 0 1 ${f(-d)} 0`).join(" "); }
     if (kind === "scallop") { const m = Math.max(3, Math.round(w / (th * 0.42))), d = w / m; return Array(m).fill(`a${f(d / 2)} ${f(th * 0.15)} 0 0 1 ${f(-d)} 0`).join(" "); }
     if (kind === "drip") {
       let m = Math.round(w / Math.min(2.1, th * 0.3)); if (m % 2 === 0) m++;
@@ -47,6 +49,37 @@ window.CAKE_WIN = (() => {
   }
   const filling = (T, at, jam) => `<rect x="${f(T.x)}" y="${f(T.y + T.th * at)}" width="${f(T.w)}" height="${f(T.th * 0.1)}" fill="${CREAM}"/>
     <rect x="${f(T.x)}" y="${f(T.y + T.th * (at + 0.1))}" width="${f(T.w)}" height="${f(T.th * 0.055)}" fill="${jam || JAM}"/>`;
+  function layers(T, from, count, col) {
+    let s = "";
+    for (let j = 1; j <= count; j++) {
+      const at = from + (1 - from) * j / (count + 1), h = 0.05, over = (at + h) * T.th - (T.th - T.r);
+      const inset = over > 0 ? T.r - Math.sqrt(Math.max(0, T.r * T.r - over * over)) : 0;
+      s += `<rect x="${f(T.x + inset)}" y="${f(T.y + T.th * at)}" width="${f(T.w - 2 * inset)}" height="${f(T.th * h)}" fill="${col}"/>`;
+    }
+    return s;
+  }
+  // crumbs: specks scattered over a band of a tier
+  function crumbs(T, y0, y1, count, cols, seed) {
+    const R = rng(seed); let s = "";
+    for (let j = 0; j < count; j++) { const x = T.x + 0.9 + R() * (T.w - 1.8), y = T.y + T.th * (y0 + R() * (y1 - y0));
+      s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(0.16 + R() * 0.14)}" fill="${cols[j % cols.length]}"/>`; }
+    return s;
+  }
+  function hexagon(x, y, h, px) {      // a piece of honeycomb, resting on y
+    const pts = [0, 1, 2, 3, 4, 5].map(i => { const a = Math.PI / 3 * i; return f(x + h * Math.cos(a)) + " " + f(y - h * 0.87 + h * Math.sin(a)); }).join(" L");
+    return `<path d="M${pts}Z" fill="#ffc93c" stroke="${O}" stroke-width="${f(2 * px)}" stroke-linejoin="round"/><circle cx="${f(x)}" cy="${f(y - h * 0.87)}" r="${f(h * 0.32)}" fill="#f29f1f"/>`;
+  }
+  // honey running down from the top of a tier
+  function honey(T, px) {
+    const H = { x: T.x + T.w * 0.14, w: T.w * 0.72, th: T.th, t: 3 }, e = edge(H, "drip", 23);
+    return `<path d="M${f(H.x)} ${f(T.y)} H${f(H.x + H.w)} V${f(T.y + T.th * 0.2)} ${e} Z" fill="#f7b02e" stroke="${O}" stroke-width="${f(2 * px)}" stroke-linejoin="round"/>`;
+  }
+  function flower(x, y, r, px) {       // a small white flower, centred on x, y
+    let s = "";
+    for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * Math.PI * 2 / 5;
+      s += `<circle cx="${f(x + r * 0.62 * Math.cos(a))}" cy="${f(y + r * 0.62 * Math.sin(a))}" r="${f(r * 0.46)}" fill="#fff" stroke="${O}" stroke-width="${f(1.8 * px)}"/>`; }
+    return s + `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 0.56)}" fill="#fff"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 0.34)}" fill="#ffc93c" stroke="${O}" stroke-width="${f(1.4 * px)}"/>`;
+  }
   function cherry(x, y, r, px, lean) {
     if (!lean) return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${CHERRY}" stroke="${O}" stroke-width="${f(2 * px)}"/>`;
     return `<path d="M${f(x)} ${f(y - r * 0.8)} q${f(lean * r * 0.2)} ${f(-r * 1.1)} ${f(lean * r * 1.1)} ${f(-r * 1.5)}" fill="none" stroke="${O}" stroke-width="${f(1.8 * px)}" stroke-linecap="round"/>
@@ -87,26 +120,43 @@ window.CAKE_WIN = (() => {
   const FLAVOURS = [
     { name: "Strawberry", icing: "#ffd6e0", edge: "scallop", fh: 0.32, jam: JAM, lace: true,
       row: { half: (th, step) => 1.6 * Math.min(0.8, step / 2.6), gap: 1.45, draw: (x, y, h, px) => strawberry(x, y + 0.15, h / 1.6, px) },
-      top: px => strawberry(20 - 4.7, 6.1, 0.85, px) + strawberry(20 + 4.7, 6.1, 0.85, px) },
+      top: px => strawberry(20 - 4.7, 6.1, 0.85, px) + strawberry(20 + 4.7, 6.1, 0.85, px),
+      crown: px => strawberry(20, 4.6, 1.75, px) },
     { name: "Black Forest", icing: "#fffaf3", sponge: "#c99a72", edge: "drip", fh: 0.36, jam: "#c84f6c", lace: false,
       row: { half: (th, step) => Math.min(0.95, th * 0.15), gap: 1.9, draw: (x, y, h, px, i) => cherry(x, y - h * 0.95, h, px, 0) },
-      top: px => cherry(20 - 4.9, 6 - 1.25, 1.45, px, -1) + cherry(20 + 4.9, 6 - 1.25, 1.45, px, 1) },
+      top: px => cherry(20 - 4.9, 6 - 1.25, 1.45, px, -1) + cherry(20 + 4.9, 6 - 1.25, 1.45, px, 1),
+      // two cherries on one stalk, in front of two shards of chocolate
+      crown: px => `<path d="M17.2 3.6 L15.9 -2.6 L19.6 3.2 Z M22.6 3.4 L24.6 -1.8 L21 3 Z" fill="#a87650" stroke="${O}" stroke-width="${f(1.8 * px)}" stroke-linejoin="round"/>
+        <path d="M18.3 0.6 Q18.6 -3 20.4 -4.4 Q21.6 -2.6 21.7 0.4" fill="none" stroke="${O}" stroke-width="${f(1.8 * px)}" stroke-linecap="round"/>
+        <path d="M20.4 -4.4 q1.7 -1.2 3 -.2 q-1.4 1.1 -3 .2Z" fill="${LEAF}" stroke="${O}" stroke-width="${f(1.5 * px)}" stroke-linejoin="round"/>` + cherry(20 - 1.75, 1.9, 1.7, px, 0) + cherry(20 + 1.75, 1.7, 1.7, px, 0) },
     { name: "Blueberry", icing: "#a8d8fa", edge: "wave", fh: 0.34, jam: "#6f8fe0", lace: false,
       row: { half: (th, step) => Math.min(0.85, step * 0.36), gap: 1.5, draw: (x, y, h, px) => blueberry(x, y - h * 0.9, h, px) },
-      top: px => blueberry(20 - 5.6, 6 - 1.0, 1.0, px) + blueberry(20 - 4.3, 6 - 1.15, 1.2, px) + blueberry(20 + 5.6, 6 - 1.0, 1.0, px) + blueberry(20 + 4.3, 6 - 1.15, 1.2, px) },
+      top: px => blueberry(20 - 5.6, 6 - 1.0, 1.0, px) + blueberry(20 - 4.3, 6 - 1.15, 1.2, px) + blueberry(20 + 5.6, 6 - 1.0, 1.0, px) + blueberry(20 + 4.3, 6 - 1.15, 1.2, px),
+      crown: px => leaf(20 + 1.4, 0.4, 1.1, px) + blueberry(20 - 1.65, 2.2, 1.55, px) + blueberry(20 + 1.65, 2.2, 1.55, px) + blueberry(20, -0.3, 1.7, px) },
     { name: "Lemon", icing: "#ffe48f", edge: "scallop", fh: 0.32, jam: "#ffc93c", lace: true,
       row: { half: (th, step) => Math.min(2.3, th * 0.36), gap: 1.12, draw: (x, y, h, px) => lemon(x, y, h, px, 0) },
-      top: px => leaf(20 - 6.4, 5.9, -0.6, px) + leaf(20 + 6.4, 5.9, 0.6, px) + lemon(20 - 4.5, 6, 2.5, px, -12) + lemon(20 + 4.5, 6, 2.5, px, 12) }
+      top: px => leaf(20 - 6.4, 5.9, -0.6, px) + leaf(20 + 6.4, 5.9, 0.6, px) + lemon(20 - 4.5, 6, 2.5, px, -12) + lemon(20 + 4.5, 6, 2.5, px, 12),
+      // a whole round of lemon standing up, with two small flowers at its foot
+      crown: px => `<circle cx="20" cy="0.2" r="3.3" fill="#ffbf2f" stroke="${O}" stroke-width="${f(2 * px)}"/><circle cx="20" cy="0.2" r="2.35" fill="#fff6c9"/>
+        <path d="M20 -2.1 V2.5 M17.7 .2 H22.3 M18.4 -1.4 L21.6 1.8 M21.6 -1.4 L18.4 1.8" stroke="#ffbf2f" stroke-width="${f(1.5 * px)}" stroke-linecap="round"/>` + flower(20 - 2.9, 2.5, 1.1, px) + flower(20 + 2.9, 2.5, 1.1, px) },
+    // Russian honey cake (medovik): thin honey sponges with cream between, a coat of golden crumbs, a run of honey from the top
+    { name: "Honey Cake", icing: "#dba35c", sponge: "#f3c77e", edge: "crumb", fh: 0.3, lace: true,
+      onSponge: T => layers(T, 0.3, 3, CREAM) + crumbs(T, 0.36, 0.94, Math.round(T.w * 0.5), ["#c98a45", "#dba35c"], 31 + T.t),
+      onIcing: (T, px, top) => crumbs(T, 0.05, 0.26, Math.round(T.w * 1.1), ["#b9793a", "#f6d9a4", "#c98a45"], 5 + T.t) + (top ? honey(T, px) : ""),
+      row: { half: (th, step) => Math.min(1.0, th * 0.15), gap: 1.7, draw: (x, y, h, px, j, t) => j % 5 === (t * 2 + 1) % 5 ? flower(x, y - h * 0.95, h * 1.15, px) : hexagon(x, y, h, px) },   // a flower here and there among the honeycomb
+      top: px => hexagon(20 - 5.9, 6, 1.0, px) + hexagon(20 - 4.5, 6, 1.25, px) + flower(20 + 5.9, 6 - 0.95, 0.95, px) + flower(20 + 4.4, 6 - 1.25, 1.3, px),
+      crown: px => leaf(20 - 0.6, 3.4, -1, px) + leaf(20 + 0.6, 3.4, 1, px) + flower(20 - 1.9, 1.6, 1.5, px) + flower(20 + 1.9, 1.6, 1.5, px) + flower(20, -0.5, 1.8, px) }
   ];
   function make(i, n, k) {
     const F = FLAVOURS[i], px = 1 / k, sw = f(2.6 * px), Ts = tiers(n);
     let back = stand(sw, px, F.lace), extras = "";
     const step = n > 1 ? (Ts[0].w - Ts[1].w) / 2 : 2.4;
     Ts.forEach(T => {
-      back += tier(T, F.icing, sw, px, F.edge, F.fh, filling(T, 0.5, F.jam), F.sponge);
+      back += tier(T, F.icing, sw, px, F.edge, F.fh, F.onSponge ? F.onSponge(T) : filling(T, 0.5, F.jam), F.sponge);
+      if (F.onIcing) back += F.onIcing(T, px, T.t === n - 1);
       if (F.row && T.t < n - 1 && (n < 5 || (n - 2 - T.t) % 2 === 0)) {   // on tall cakes, every other tier, so it does not crowd                       // fruit all the way along the foot of the tier above
         const h = F.row.half(T.th, step), span = T.w - 2 * h - 0.5, m = Math.max(2, Math.round(span / (2 * h * F.row.gap)) + 1);
-        for (let j = 0; j < m; j++) extras += F.row.draw(T.x + h + 0.25 + span * j / (m - 1), T.y, h, px, j);
+        for (let j = 0; j < m; j++) extras += F.row.draw(T.x + h + 0.25 + span * j / (m - 1), T.y, h, px, j, T.t);
       }
     });
     return { back: back + extras + F.top(px), front: swirl(6.25, sw, px), lift: 6.2, seatY: 4.7, name: F.name };
@@ -226,5 +276,7 @@ window.CAKE_WIN = (() => {
     me.raf = requestAnimationFrame(step);
   }
 
-  return { show, stop, CARD_AT };
+  // a cake on its own, for the menu: where the candle would stand, its own special topper sits in the swirl
+  function art(i, n) { const C = make(i, n, 3.7); return `<svg viewBox="1.5 0 37 44" style="overflow:visible" aria-hidden="true">${C.back}${FLAVOURS[i].crown(1 / 3.7)}${C.front}</svg>`; }
+  return { show, stop, CARD_AT, art };
 })();
