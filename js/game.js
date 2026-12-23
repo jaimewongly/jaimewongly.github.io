@@ -587,11 +587,12 @@
     // every kitten cheers in turn along the board and hearts float up, to the win sound
     const order = [...Array(p.K).keys()].sort((a, b) => p.kit[a] - p.kit[b]);
     const card = () => showWin(ms, isBest, prevBest);
-    if (YarnBoard.reduced) { sound(() => SND.win()); later(400, card); return; }
+    if (YarnBoard.reduced) { sound(() => SND.win()); later(400, () => { card(); YarnWin.start({ calm: true }); }); return; }
     board.cheer = { t0: performance.now() + 150, order };
     board.animate();
     // the win sound (Unrolling Yarn) starts with the wave: its tumbling run plays as the kittens cheer
-    later(150, () => sound(() => SND.win()));
+    // and with it the surprise: a ball rolls by, Mochi pounces and ends up a purring yarn burrito (js/burrito.js)
+    later(150, () => { sound(() => SND.win()); YarnWin.start(); });
     order.forEach((c, k) => later(150 + k * 130, () => board.hearts(p.kit[c], 2)));
     const end = 150 + order.length * 130;
     later(end + 1500, card);
@@ -607,7 +608,7 @@
     $('win').hidden = false;
     $('winNext').focus();
   }
-  function closeWin() { winTimers.forEach(clearTimeout); winTimers = []; $('win').hidden = true; if (board) board.cheer = null; }
+  function closeWin() { winTimers.forEach(clearTimeout); winTimers = []; YarnWin.stop(); $('win').hidden = true; if (board) board.cheer = null; }
   $('winAdmire').addEventListener('click', closeWin);
   $('winNext').addEventListener('click', () => {
     closeWin();
