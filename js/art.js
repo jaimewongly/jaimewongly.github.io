@@ -195,5 +195,24 @@
     return `<svg viewBox="0 0 40 30" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="4" width="34" height="23" rx="3" fill="${fill}" stroke="${O}" stroke-width="2.2"/><path d="M4,6 L20,18 L36,6" fill="none" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><path d="M17,17 c-3,-4 3,-6 3,-2 c0,-4 6,-2 3,2 l-3,3 z" fill="#ff8fa6"/></svg>`;
   }
 
-  window.ART = { O, PAPERS, STAMPS, RIBBONS, mix, stamp, stampPath, parcel, bow, mouse, postmark, envelope };
+  // Camel, Parcel Post's delivery camel (Jaime, 2026-12-23: he takes over from Mabel). He's the closet's Camel exactly:
+  // the house mascot kit (js/mascots.js, Little Lagoons' copy) with his spec (js/camel.js, the closet's tools/camel.js),
+  // wearing Parcel Post's postal cap (small, on his head puff) and satchel, cut from Mabel's own drawing so they stay
+  // the same. pose: "idle" | "wave" | "cheer" | "think" (the kit raises one arm: wave and cheer both use it)
+  let postal = null;
+  function camel(pose = "idle", opt = {}) {
+    if (!postal) {
+      const s = mouse("idle");
+      const ca = s.indexOf('<path d="M64,70 C62,50'), cb = s.indexOf("</g>", s.indexOf('<path d="M91.5,49 L100,55.5'));
+      const st = s.search(/<g clip-path="url\(#mbl\d+\)"><path d="M72,155/), se = s.indexOf("</g>", st) + 4;
+      const ba = s.indexOf('<path d="M110,196'), bb = s.indexOf("/>", s.indexOf('<rect x="124.5" y="204.5"')) + 2;
+      postal = { cap: s.slice(ca, cb), strap: s.slice(st, se).replace(/^<g clip-path="url\(#mbl\d+\)">/, "<g>"), bag: s.slice(ba, bb) };
+    }
+    const A = window.CAMELS.a, up = pose === "wave" || pose === "cheer";
+    const spec = { ...A, body: (A.body || "") + postal.strap, item: postal.bag,
+      hat: `<g transform="translate(100,49) scale(.62) translate(-100,-80)">${postal.cap}</g>` };
+    return window.MASCOTS.build(spec, up ? "tada" : "idle", { vb: "0 0 200 250", mood: pose === "cheer" || opt.happy ? "happy" : "idle" });
+  }
+
+  window.ART = { O, PAPERS, STAMPS, RIBBONS, mix, stamp, stampPath, parcel, bow, mouse, camel, postmark, envelope };
 })();

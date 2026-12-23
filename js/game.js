@@ -134,10 +134,10 @@
 
   // ---------- layout ----------
   function layout() {
-    // wide screens: the picker and Mabel sit to the left, and the sheet takes most of the height
+    // wide screens: the picker and Camel sit to the left, and the sheet takes most of the height
     const wide = window.matchMedia("(min-width: 900px) and (min-height: 620px)").matches;
     const W = wide ? Math.min(document.documentElement.clientWidth - 320 - 40 - 60, 760) : Math.min(document.documentElement.clientWidth - 20, 620);
-    const H = wide ? window.innerHeight - 190 : window.innerHeight - 310; // room for the title, buttons (and on phones, the tabs and Mabel)
+    const H = wide ? window.innerHeight - 190 : window.innerHeight - 310; // room for the title, buttons (and on phones, the tabs and Camel)
     const fit = Math.floor((Math.min(W, Math.max(H, 280)) - 2 * 8) / n);
     cs = Math.max(24, Math.min(wide ? 112 : document.documentElement.clientWidth >= 600 ? 96 : 64, fit));
     pad = cs < 34 ? 6 : 8;
@@ -346,8 +346,8 @@
     clearTimeout(toastT); toastT = setTimeout(hideToast, ms);
   }
   function hideToast() { const t = $("toast"); t.classList.remove("show"); t.hidden = true; }
-  // ---------- Mabel's line: the hint under the sheet changes with what you do ----------
-  const HINT0 = "<b>Drag</b> to wrap a parcel. <b>Tap</b> one to unwrap it. Stuck? Tap Mabel.";
+  // ---------- Camel's line: the hint under the sheet changes with what you do ----------
+  const HINT0 = "<b>Drag</b> to wrap a parcel. <b>Tap</b> one to unwrap it. Stuck? Tap Camel.";
   const WIN_LINE = "<b>All delivered!</b> Every parcel has its bow.";
   function say(html, kind = "") {
     const h = $("hint");
@@ -356,18 +356,18 @@
     h.className = "hint" + (kind ? " " + kind : "");
     if (!reduced()) { h.classList.remove("pop"); void h.offsetWidth; h.classList.add("pop"); }
   }
-  // Mabel strikes a pose for a moment, then goes back to idle
+  // Camel strikes a pose for a moment, then goes back to idle
   let poseT = 0;
   function pose(p, ms) {
     if (done) return;
     const m = $("mabel");
     m.classList.remove("peek"); void m.offsetWidth; m.classList.add("peek");
-    m.innerHTML = ART.mouse(p);
+    m.innerHTML = ART.camel(p);
     clearTimeout(poseT);
-    poseT = setTimeout(() => { if (!done) m.innerHTML = ART.mouse("idle"); }, ms);
+    poseT = setTimeout(() => { if (!done) m.innerHTML = ART.camel("idle"); }, ms);
   }
   const num = k => ["no", "one", "two", "three", "four"][k] || String(k);
-  // why a parcel is wrong, in Mabel's words
+  // why a parcel is wrong, in Camel's words
   function why(p) {
     const { st } = check(p), a = p.h * p.w;
     if (!st.length) return "That parcel has <b>no stamp</b>. Every parcel needs exactly one.";
@@ -503,15 +503,15 @@
     if (e.key === "Escape") { ["help", "settings"].forEach(id => { if (!$(id).hidden) closeModal($(id)); }); if (!$("win").hidden) admire(); }
   });
 
-  // ---------- Mabel's hint ----------
+  // ---------- Camel's hint ----------
   let hintT = 0;
   function giveHint() {
     if (done || !puz) return;
     const m = $("mabel");
     m.classList.remove("peek"); void m.offsetWidth; m.classList.add("peek");
-    m.innerHTML = ART.mouse("think");
+    m.innerHTML = ART.camel("think");
     clearTimeout(hintT); clearTimeout(poseT);
-    hintT = setTimeout(() => { m.innerHTML = ART.mouse("idle"); hintShow = null; if (puz) renderAll(); }, 3200);
+    hintT = setTimeout(() => { m.innerHTML = ART.camel("idle"); hintShow = null; if (puz) renderAll(); }, 3200);
     SND.hint();
     const A2 = analyze();
     const solOf = i => { const [r, c, h, w] = puz.sol[i]; return { r, c, h, w }; };
@@ -579,7 +579,7 @@
     $("postmark").innerHTML = "";
     $("controls").classList.remove("hide");
     $("foot").classList.remove("won");
-    const m = $("mabel"); m.classList.remove("cheer", "waving"); m.innerHTML = ART.mouse("idle");
+    const m = $("mabel"); m.classList.remove("cheer", "waving"); m.innerHTML = ART.camel("idle");
   }
   function bowsAll() { bowSet = new Set(parcels.map((_, i) => i)); renderAll(); }
   function win() {
@@ -602,7 +602,7 @@
     say(WIN_LINE, "yay");
     hideToast();
     const m = $("mabel");
-    m.innerHTML = ART.mouse("cheer", { happy: true }); m.classList.add("cheer");
+    m.innerHTML = ART.camel("cheer", { happy: true }); m.classList.add("cheer");
     // bows pop on in a ripple from the top-left corner
     const order = parcels.map((p, i) => [p.r + p.h / 2 + p.c + p.w / 2, i]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
     const card = () => { showEnd = null; showCard(t, isBest && !!prev, !prev); };
@@ -611,7 +611,7 @@
       $("sky").innerHTML = "";
       bowsAll();
       $("postmark").innerHTML = ART.postmark(); $("postmark").classList.add("on");
-      m.classList.remove("cheer"); m.innerHTML = ART.mouse("wave"); m.classList.add("waving");
+      m.classList.remove("cheer"); m.innerHTML = ART.camel("wave"); m.classList.add("waving");
       card();
     };
     if (reduced()) {
@@ -647,7 +647,7 @@
       burst();
       SND.twinkle(0.25);
     }, tPost);
-    later(() => { m.classList.remove("cheer"); m.innerHTML = ART.mouse("wave"); m.classList.add("waving"); }, tPost + 900);
+    later(() => { m.classList.remove("cheer"); m.innerHTML = ART.camel("wave"); m.classList.add("waving"); }, tPost + 900);
     later(card, tPost + 1700);   // after the burst has peaked and begun to drift down
   }
   // The postmark's burst: the game's own envelopes, stamps and bows fly out from the postmark,
@@ -674,7 +674,7 @@
   };
   const bowPiece = () => `<svg viewBox="-28 -21 56 44" xmlns="http://www.w3.org/2000/svg">${ART.bow(0, 0, 1)}</svg>`;
   function showCard(t, beat, first) {
-    $("win-mabel").innerHTML = ART.mouse("cheer", { happy: true });
+    $("win-mabel").innerHTML = ART.camel("cheer", { happy: true });
     $("win-title").textContent = mode() === "daily" ? "Today's sheet is wrapped!" : "All wrapped up!";
     $("win-what").textContent = `${n}×${n} · ${DIFF_NAME[diff]}${mode() === "endless" ? " · Endless" : mode() === "daily" ? " · Daily" : ""}`;
     $("win-time").textContent = fmt(t);
@@ -812,7 +812,7 @@
     rz = setTimeout(() => { if (!drag && puz) { layout(); renderAll(); } if (!$("win").hidden) placeCard(); }, 120);
   });
 
-  $("mabel").innerHTML = ART.mouse("idle");
+  $("mabel").innerHTML = ART.camel("idle");
   const cur = S.cur && SIZES.includes(S.cur.n) && DIFFS.includes(S.cur.diff) ? S.cur : { n: 5, diff: "easy" };
   loadGame(cur.n, cur.diff, "keep").then(() => { if (!S.seenHelp) openModal($("help")); });
 

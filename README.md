@@ -4,7 +4,7 @@
 
 A cozy **Shikaku** logic puzzle. Wrap the sheet into parcels: every parcel holds exactly one stamp, and the stamp's number is the parcel's size in squares. Wrap every square to finish.
 
-Mabel, the post-office mouse, keeps you company. Tap her for a hint.
+Camel, the delivery camel, keeps you company. Tap him for a hint.
 
 ## How to play
 - **Drag** across the sheet to wrap a rectangle into a parcel. A tag shows its size, for example "2 × 3 = 6". The tag turns green when the parcel holds exactly one stamp of that size.
@@ -26,7 +26,7 @@ Mabel, the post-office mouse, keeps you company. Tap her for a hint.
 - **Help along the way:**
   - gentle mistake highlights (you can turn them off in Settings)
   - a "?" on any stamp with no room left
-  - hints from Mabel
+  - hints from Camel
   - an animated how-to
 - **Progress:** undo, restart, a timer, best times and saved progress.
 - **Sound** made with Web Audio, with a mute button.
