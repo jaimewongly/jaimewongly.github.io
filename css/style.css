@@ -205,3 +205,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
   .ribbon, .ribbon.show { transition: opacity .3s, visibility 0s !important; transform: translate(-50%, -50%); }
 }
+
+/* ---------- after the lap: the engine drives off, and the big one parks on the card (Jaime) ---------- */
+.fly { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; overflow: visible; }
+.big-train { position: absolute; left: 50%; bottom: calc(100% + 2.5px); transform: translateX(-50%); pointer-events: none; overflow: visible; display: block; }

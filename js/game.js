@@ -492,7 +492,8 @@
       if (quick) lay(); else setTimeout(lay, DROP * i);
     });
     const rideAt = quick ? 0 : DROP * edgesInOrder.length + 350;
-    runWait = setTimeout(() => { if (gen === myGen) startRunner(!quick); }, rideAt);
+    // on the win (not when a solved board is reopened) the engine leaves after its lap and the big one comes
+    runWait = setTimeout(() => { if (gen === myGen) startRunner(!quick, instant ? "" : "win"); }, rideAt);
     renderChrome();
     const subs = TH.words.winSubs;
     let sub = `${subs[Math.floor(Math.random() * subs.length)]} ${fmt(elapsed)}`;
@@ -505,17 +506,24 @@
     if (newBest) $("best-pill").classList.add("new-best");
     // the card waits so you can enjoy the ride: about one lap, at most 3 seconds after he hops on
     const cardAt = reduced() ? 0 : rideAt + 1000 * Math.min(lapSecs(edgesInOrder.length), 3);
-    setTimeout(() => { if (gen === myGen) $("ribbon").classList.add("show"); }, cardAt);
+    setTimeout(() => {
+      if (gen !== myGen) return;
+      $("ribbon").classList.add("show");
+      // reduced motion: no drive-off, the big engine is simply parked on the card (and the small one gone)
+      if (reduced()) { stopRunner(); bigTrain(myGen, true); }
+    }, cardAt);
   }
-  function hideRibbon() { $("ribbon").classList.remove("show"); }
+  function hideRibbon() { $("ribbon").classList.remove("show"); removeBig(); }
 
   // the engine rides round the finished circuit
   let runRAF = 0, runWait = 0;
   // one lap to celebrate: about 23% gentler than before (Jaime: "maybe a touch slower")
   function lapSecs(L) { return Math.max(3.1, L * 0.117); }
   const CHUG = 0.17;   // seconds between puffs
-  function stopRunner() { cancelAnimationFrame(runRAF); clearTimeout(runWait); runRAF = 0; const l = $("runner-layer"); if (l) l.innerHTML = ""; }
-  function startRunner(withSound) {
+  function stopRunner() { cancelAnimationFrame(runRAF); clearTimeout(runWait); runRAF = 0; const l = $("runner-layer"); if (l) l.innerHTML = ""; stopFly(); }
+  // mode "win": one celebration lap, then (if the card is up) it leaves the loop and drives off;
+  // mode "amble": no lap, just the slow amble (back on the track after Admire it); otherwise lap then amble
+  function startRunner(withSound, mode = "") {
     stopRunner();
     const pts = loopPoints(); if (pts.length < 3) return;
     const layer = $("runner-layer");
@@ -535,11 +543,14 @@
       g.setAttribute("transform", `translate(${a[0] + (b[0] - a[0]) * f} ${a[1] + (b[1] - a[1]) * f})`); };
     place(0);
     if (reduced()) return;
-    const t0 = performance.now(), lap = lapSecs(L);
+    const t0 = performance.now(), lap = mode === "amble" ? 0 : lapSecs(L), myGen = gen;
     if (withSound) SND.toot();
     let puffs = 0;
     const step = now => {
       const s = Math.max(0, (now - t0) / 1000);   // the first frame can be stamped just before t0
+      if (mode === "win" && s >= lap && $("ribbon").classList.contains("show")) {
+        stopRunner(); driveOff(myGen, pts[0], hd[L - 1], L / lap); return;
+      }
       // one celebration lap, then a slow amble while you admire it
       const pos = s < lap ? (s / lap) * L : L + (s - lap) * 0.85;
       place(pos);
@@ -549,6 +560,65 @@
       runRAF = requestAnimationFrame(step);
     };
     runRAF = requestAnimationFrame(step);
+  }
+
+  // ---------- after the lap: off it goes, and the big engine parks on the card (Jaime) ----------
+  // The lap always ends at the top-left start dot, coming up the left side and turning right (the loop runs
+  // clockwise from there), so the engine finishes that turn and carries straight on, off the right edge.
+  const SVGNS = "http://www.w3.org/2000/svg";
+  let flyRAF = 0, flyWait = 0;
+  function stopFly() { cancelAnimationFrame(flyRAF); clearTimeout(flyWait); flyRAF = 0; const f = $("fly"); if (f) f.remove(); removeBig(); }
+  function removeBig() { const b = $("big-train"); if (b) { cancelAnimationFrame(b._raf); b.remove(); } }
+  function driveOff(myGen, p0, inHd, edgesPerSec) {
+    const m = $("svg").getScreenCTM(); if (!m) return;
+    const k = m.a, size = n >= 10 ? 1.05 : 1.25;
+    const fly = document.createElementNS(SVGNS, "svg");
+    fly.id = "fly"; fly.setAttribute("class", "fly"); fly.setAttribute("aria-hidden", "true");
+    fly.innerHTML = `<g>${TH.engineBear(size)}</g>`;
+    document.body.appendChild(fly);
+    const g = fly.firstChild, y = m.f + p0[1] * k, x0 = m.e + p0[0] * k, v0 = edgesPerSec * U * k;   // px per second
+    const C = 0.35, ease = u => u * u * (3 - 2 * u), half = 5 * size * k;
+    let x = x0, last = performance.now(); const t0 = last;
+    const step = now => {
+      if (gen !== myGen) return;
+      const dt = Math.min(0.05, (now - last) / 1000), s = (now - t0) / 1000; last = now;
+      x += v0 * (1 + 1.2 * Math.min(1, s / 0.8)) * dt;      // picks up speed as it goes
+      const p = (x - x0) / (U * k);                         // squares travelled since the corner
+      const ang = p < C ? inHd + (turnTo(inHd, 0) - inHd) * ease(0.5 + p / (2 * C)) : 0;
+      g.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(2)}) scale(${k.toFixed(4)})`);
+      if (x - half > innerWidth) { fly.remove(); flyRAF = 0; flyWait = setTimeout(() => bigTrain(myGen, false), 350); return; }
+      flyRAF = requestAnimationFrame(step);
+    };
+    step(t0);
+  }
+  // the big engine rides on the card's top edge as if it were the track: in from the left, eases to a stop
+  // in the middle, rocks once on its springs and stays parked. It goes when the card does.
+  function bigTrain(myGen, still) {
+    const rib = $("ribbon");
+    if (gen !== myGen || !rib.classList.contains("show")) return;
+    removeBig();
+    const W = Math.round(Math.min(130, rib.offsetWidth * 0.45));
+    const big = document.createElementNS(SVGNS, "svg");
+    big.id = "big-train"; big.setAttribute("class", "big-train"); big.setAttribute("aria-hidden", "true");
+    big.setAttribute("viewBox", "-25 -38 50 39");     // the engine's own units: wheels on y = 1, centred on x = 0
+    big.setAttribute("width", W); big.setAttribute("height", Math.round(W * 39 / 50));
+    big.innerHTML = `<g>${TH.engineBear(5)}</g>`;
+    rib.appendChild(big);
+    if (still || reduced()) return;
+    const bob = big.firstChild, px = 50 / W;          // one screen pixel in the engine's units
+    const r = rib.getBoundingClientRect(), dx0 = -(r.left + r.width / 2 + W / 2 + 10);
+    const DUR = 1300, ROCK = 420, t0 = performance.now(), easeOut = u => 1 - Math.pow(1 - u, 3);
+    const step = now => {
+      if (gen !== myGen || !big.isConnected) return;
+      const s = now - t0, u = Math.min(1, s / DUR), k = (s - DUR) / ROCK;
+      let by = 0, rock = 0;
+      if (u < 1) by = -Math.abs(Math.sin(s / 170 * Math.PI)) * 1.6 * Math.min(1, 3 * (1 - u) * (1 - u) + 0.2);   // chugging along
+      else if (k < 1) { rock = Math.sin(k * Math.PI * 2) * (1 - k) * 2.2; by = -Math.abs(Math.sin(k * Math.PI)) * 2 * (1 - k); }
+      big.style.transform = `translateX(calc(-50% + ${(dx0 * (1 - easeOut(u))).toFixed(1)}px))`;
+      bob.setAttribute("transform", `translate(0 ${(by * px).toFixed(2)}) rotate(${rock.toFixed(2)})`);
+      if (k < 1) big._raf = requestAnimationFrame(step);
+    };
+    step(t0);
   }
   const loopPoints = () => loopVerts().map(dotXY);
   function loopVerts() {
@@ -615,7 +685,8 @@
     if (S.mode === "daily") { persist(); S.mode = "endless"; hideRibbon(); loadGame(n, diff); return; }
     next();
   });
-  $("admire-btn").addEventListener("click", () => { SND.tap(); hideRibbon(); });
+  // the card (and the big engine on it) goes away; the little engine pops back on the track and ambles round
+  $("admire-btn").addEventListener("click", () => { SND.tap(); hideRibbon(); if (done && !$("runner-layer").firstChild) startRunner(false, "amble"); });
   $("undo-btn").addEventListener("click", undo);
   $("restart-btn").addEventListener("click", restart);
   $("hint-btn").addEventListener("click", hint);
