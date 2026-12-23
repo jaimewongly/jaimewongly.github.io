@@ -32,7 +32,7 @@ window.ARCADE_KIND = {
   "slitherlink": "Slitherlink", "crossroads": "Busy crossing", "galaxies": "Galaxies", "balance": "Physics stacking",
   "toy-box": "Sliding block", "sunny-slice": "Time management", "dress-up": "Dress-up", "sweet-sleuth": "Code-breaker",
   "plain-crossword": "Crossword", "balloon-heights": "Futoshiki", "kakuro": "Kakuro", "carousel": "Rotation puzzle",
-  "bath-time": "Hide and seek boats",
+  "bath-time": "Hide and seek boats", "stuffy-sort": "Sorting logic",
 };
 
 // PLACE: where each game lives in the arcade town (town.html, Jaime approved 2026-12-23). Every game on the shelf

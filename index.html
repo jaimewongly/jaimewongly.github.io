@@ -25,12 +25,17 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Cozy Arcade">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="stylesheet" href="css/arcade.css?v=20261223town2">
+  <link rel="stylesheet" href="css/arcade.css?v=20261223town4">
   <!-- Opened from the iPhone home screen (older iOS has no display-mode query): mark it before the first paint. -->
   <script>if (navigator.standalone) document.documentElement.classList.add("installed");</script>
-  <!-- Town preview (not live yet): someone who chose Town comes back to Town, from any "back to the arcade" link.
-       Only visitors who have opened town.html ever have arcade.view = "town"; everyone else stays on the List. -->
-  <script>try { if (localStorage.getItem("arcade.view") === "town" && localStorage.getItem("arcade.townseen") && !/[?&]list\b/.test(location.search)) location.replace("town.html" + location.hash); } catch (e) { /* private mode: stay on the List */ }</script>
+  <!-- Town preview: someone who chose Town comes back to Town, from any "back to the arcade" link (the games all link
+       to /arcade/). TOWN_FOR_ALL is the one switch for when Jaime OKs Town as the default: true sends everyone
+       who hasn't chosen List to the town, and shows the List/Town toggle (with a New badge) to everyone.
+       While it's false only visitors who have opened town.html have arcade.view = "town"; everyone else gets the List. -->
+  <script>window.TOWN_FOR_ALL = false;
+    try { var v = localStorage.getItem("arcade.view");
+      if ((v === "town" && localStorage.getItem("arcade.townseen") || (window.TOWN_FOR_ALL && v !== "list")) && !/[?&]list\b/.test(location.search)) location.replace("town.html" + location.hash);
+    } catch (e) { /* private mode: stay on the List */ }</script>
 </head>
 <body>
   <header class="top">
@@ -58,12 +63,14 @@
         <input id="q" type="search" placeholder="Find a game…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
         <button type="button" id="q-clear" class="search-clear" aria-label="Clear search" hidden></button>
       </label>
-      <!-- List/Town toggle: shown only to visitors who have opened the town preview, until Jaime OKs Town for everyone -->
+      <!-- List/Town toggle: shown to visitors who have opened the town preview, or to everyone once TOWN_FOR_ALL is on.
+           Town carries a New badge until the town has been opened once. -->
       <nav class="viewseg" id="viewseg" aria-label="How to show the games" hidden>
         <span class="on" aria-current="page"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5,7 H19 M5,12 H19 M5,17 H19" stroke="#7a4e32" stroke-width="2.6" stroke-linecap="round"/></svg>List</span>
         <a href="town.html" id="to-town"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3,21 V11 L8,6 L13,11 V21Z M13,21 V13 H21 V21Z" fill="#ffe08a" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/></svg>Town</a>
       </nav>
-      <script>try { if (localStorage.getItem("arcade.townseen")) { var vs = document.getElementById("viewseg"); vs.hidden = false; vs.parentNode.classList.add("has-seg");
+      <script>try { var seen = localStorage.getItem("arcade.townseen"); if (seen || window.TOWN_FOR_ALL) { var vs = document.getElementById("viewseg"); vs.hidden = false; vs.parentNode.classList.add("has-seg");
+        if (!seen) { var nb = document.createElement("b"); nb.className = "vnew"; nb.textContent = "New"; document.getElementById("to-town").appendChild(nb); }
         document.getElementById("to-town").addEventListener("click", function () { try { localStorage.setItem("arcade.view", "town"); } catch (e) {} }); } } catch (e) { /* private mode */ }</script>
       <p id="q-count" class="sr-only" aria-live="polite"></p>
     </div>

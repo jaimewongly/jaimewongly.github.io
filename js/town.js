@@ -152,7 +152,7 @@
   }
   // the phone town's scale: full width if the Harbour's sign (y 612) fits above the bar, else smaller down to SMIN.
   // Uses the height at load (and at each width change), not every Safari toolbar wobble while scrolling.
-  const SMIN = 0.72, HARBOUR_Y = 612;   // at 0.72 the smallest phones (320 x 568) still see the lighthouse, pier and sea
+  const SMIN = 0.66, HARBOUR_Y = 624;   // the Harbour sign plus a small gap; at 0.66 the smallest phones (320 x 568) see most of it
   let phoneH = innerHeight, phoneW = innerWidth;
   function phoneScale() {
     const hdr = document.querySelector(".hdr"), bar = $("bar");
@@ -250,14 +250,15 @@
     }).join("");
     const title = only ? `Swap the ${T.PLACES[only].name}` : "Edit town";
     return `<div class="sh">${BRUSH(24)}<div><h2 id="sheet-h">${esc(title)}</h2><p>The games inside stay the same.</p></div><button type="button" class="x" data-close aria-label="Close">${X}</button></div>
-      ${tabs}${rows}<p class="saved">Saved on this phone, like your outfits.</p><button type="button" class="chip done" data-close>Done</button>`;
+      ${tabs}${rows}<p class="saved">Saved on this phone, like your outfits.</p>${only ? "" : `<button type="button" class="chip reset" data-reset>Back to the first town</button>`}<button type="button" class="chip done" data-close>Done</button>`;
   }
 
   let sheetKind = null, sheetArg = null, spotPlace = null, lastFocus = null, jumpLock = 0;
   function openSheet(kind, arg) {
     dismissTip();
     sheetKind = kind; sheetArg = arg;
-    if (wide() && (kind === "place")) { open = arg; showPanel(); render(); return; }
+    if (wide() && (kind === "place")) { open = arg; showPanel(); render(); const p = $("panel"); p.tabIndex = -1; p.focus({ preventScroll: true }); return; }
+    if (wide() && open) { open = null; showPanel(); }   // the games panel never sits under the Edit sheet
     lastFocus = document.activeElement;
     const s = $("sheet");
     s.className = "sheet " + kind + (kind === "edit" && arg ? " only" : "");
@@ -363,14 +364,22 @@
 
   // ---------- events ----------
   function go(e, a) { const id = a.dataset.id; if (id) { tapped[id] = Date.now(); put("arcade.played", tapped); bar(); } }
-  let press = 0, pressed = false;
+  // a long-press opens Edit for that place; the click the browser sends when the finger lifts must not then pick
+  // whatever the sheet put under it (a version tile, the dim). Swallowed in capture, wherever it lands, but only
+  // just after the lift, so a phone that sends no click (iOS may not) can't eat the next deliberate tap.
+  let press = 0, pressed = false, swallowUntil = 0;
+  document.addEventListener("click", (e) => {
+    if (!pressed) return;
+    if (Date.now() < swallowUntil) { e.preventDefault(); e.stopPropagation(); }
+    pressed = false; swallowUntil = 0;
+  }, true);
   document.addEventListener("pointerdown", (e) => {
     const t = e.target.closest && e.target.closest(".tap");
-    pressed = false; clearTimeout(press);
+    pressed = false; swallowUntil = 0; clearTimeout(press);
     if (!t || !swappable().includes(t.dataset.place)) return;
     press = setTimeout(() => { pressed = true; if (navigator.vibrate) try { navigator.vibrate(10); } catch (x) { /* fine */ } openSheet("edit", t.dataset.place); }, 550);
   });
-  ["pointerup", "pointercancel", "pointerleave"].forEach((n) => document.addEventListener(n, () => clearTimeout(press)));
+  ["pointerup", "pointercancel", "pointerleave"].forEach((n) => document.addEventListener(n, () => { clearTimeout(press); if (pressed && n === "pointerup") swallowUntil = Date.now() + 600; }));
   document.addEventListener("contextmenu", (e) => { if (e.target.closest && e.target.closest(".tap")) e.preventDefault(); });
   document.addEventListener("click", (e) => {
     const el = e.target.closest ? e.target : e.target.parentElement;
@@ -384,17 +393,19 @@
       return;
     }
     const tap = el.closest(".tap, [data-place]");
-    if (tap) { e.preventDefault(); if (pressed) { pressed = false; return; } const id = tap.dataset.place; openSheet(id === "clock" ? (wide() ? "place" : "favs") : "place", id); return; }
+    if (tap) { e.preventDefault(); const id = tap.dataset.place; openSheet(id === "clock" ? (wide() ? "place" : "favs") : "place", id); return; }
     const jump = el.closest("[data-jump]");
     if (jump) { const box = $("sheet").querySelector(".sheet-in"), row = $("er-" + jump.dataset.jump), tabs = box && box.querySelector(".etabs");
       if (box && row) { clearTimeout(jumpLock); jumpLock = setTimeout(() => { jumpLock = 0; }, 700); box.scrollTo({ top: row.offsetTop - (tabs ? tabs.offsetHeight + 6 : 0), behavior: "smooth" }); } markTab(jump.dataset.jump); return; }
+    if (el.closest("[data-reset]")) { put("cozy.town", { v: 1 }); swappable().forEach((id) => { delete pick[id]; }); refreshSheet(); render(); return; }
     const sw = el.closest("[data-swap]");
     if (sw) { savePick(sw.dataset.swap, sw.dataset.v); refreshSheet(); render(); return; }
     if (el.closest("[data-close]")) { if (wide() && $("sheet").hidden) { open = null; showPanel(); render(); } else closeSheet(); return; }
     if (el.closest("#dim")) { closeSheet(); return; }
     const view = el.closest("[data-view]");
     if (view) { put("arcade.view", view.dataset.view); put("arcade.towntip", String(Date.now())); return; }
-    const a = el.closest("a[data-id]"); if (a) go(e, a);
+    const a = el.closest("a[data-id]"); if (a) { go(e, a); return; }
+    if (wide() && open && el.closest("#map") && $("sheet").hidden) { open = null; showPanel(); render(); }
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") { closeSheet(); if (wide() && open) { open = null; showPanel(); render(); } return; }

@@ -271,7 +271,13 @@ html.installed .back { display: none; }
 .viewseg > * { display: flex; align-items: center; gap: 5px; padding: 0 12px; color: var(--ink); text-decoration: none; }
 .viewseg > * + * { border-left: 2.5px solid var(--ink); }
 .viewseg .on { background: var(--pink); }
-@media (max-width: 374px) { .search.has-seg { gap: 6px; padding: 0 8px; } .viewseg { font-size: 12.5px; } .viewseg > * { padding: 0 8px; gap: 3px; } }
+.viewseg .vnew { margin-left: 2px; padding: 1px 6px; border: 2px solid var(--ink); border-radius: 999px; background: #ffe08a; font-size: 11px; font-weight: 900; line-height: 1.2; }
+@media (max-width: 374px) { .search.has-seg { gap: 6px; padding: 0 8px; } .viewseg { font-size: 12.5px; } .viewseg > * { padding: 0 8px; gap: 3px; }
+  .search.has-seg .search-ic { padding-left: 8px; } .search.has-seg .search-ic .ic { width: 20px; height: 20px; }
+  .search.has-seg input { padding: 10px 4px; font-size: 15px; } .search.has-seg input::placeholder { font-size: 14px; }
+ }
+/* phones: the New badge is a small pink dot, so the search hint keeps its room */
+@media (max-width: 480px) { .viewseg .vnew { width: 10px; height: 10px; padding: 0; margin: 7px 0 0 -2px; align-self: flex-start; font-size: 0; background: var(--pink); box-sizing: border-box; } }
 .empty-big .ic { margin-right: 10px; }
 #search-all { background: var(--mint); margin-right: 6px; }
 @media (max-width: 560px) {

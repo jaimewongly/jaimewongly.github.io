@@ -2477,7 +2477,13 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
     const ext = (p, q, X) => [X, p[1] + (q[1] - p[1]) * (X - p[0]) / ((q[0] - p[0]) || 1)];
     if (r0 < pts[0][0]) pts.unshift(ext(pts[0], pts[1], r0));
     if (r1 > pts[pts.length - 1][0]) pts.push(ext(pts[pts.length - 2], pts[pts.length - 1], r1));
-    pts = pts.filter((p) => p[0] >= r0 - 0.01 && p[0] <= r1 + 0.01);
+    // keep the stretch from r0 to r1, with exact end points where the track crosses them (the samples are far apart,
+    // so dropping the outside ones made the train pop in well inside the left edge on desktop)
+    const cut = (X) => { for (let i = 1; i < pts.length; i++) if ((pts[i - 1][0] - X) * (pts[i][0] - X) <= 0 && pts[i][0] !== pts[i - 1][0]) return ext(pts[i - 1], pts[i], X); return null; };
+    const a0 = cut(r0), a1 = cut(r1);
+    pts = pts.filter((p) => p[0] > r0 && p[0] < r1);
+    if (a0) pts.unshift(a0);
+    if (a1) pts.push(a1);
     const len = [0]; for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
     const total = len[len.length - 1], dur = Math.max(25, Math.min(40, total / 22)), N = 40, frames = [];
     for (let f = 0; f <= N; f++) {
@@ -2512,9 +2518,10 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
   ${B("observatory")}${friend(2)}${B("castle")}${B("windmill")}
   ${B("booknook")}${B("bakery")}${B("clock")}
   ${B("cottage")}${B("fair")}${B("station")}
-  ${L.front(B, (x, y, k) => g(x, y, k, (version("harbour", pick.harbour).boat || boat)()), () => trainOn(L, o))}
+  ${L.front(B, (x, y, k) => g(x, y, k, (version("harbour", pick.harbour).boat || boat)()), () => "")}
   ${[0, 1, 3, 4].map(friend).join("")}
   ${signs}
+  ${trainOn(L, o)}
   </svg>`;
   }
   // tap areas for a layout, in the same coordinates as draw()

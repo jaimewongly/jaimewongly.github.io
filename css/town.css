@@ -58,6 +58,13 @@ button { font: inherit; color: inherit; }
 .tip b { font-weight: 900; }
 .tip small { display: block; font-size: 11px; font-weight: 800; color: var(--soft); margin-top: 4px; }
 .tip i { position: absolute; left: 20px; top: -9px; width: 14px; height: 14px; background: var(--yel); border-left: 2.5px solid var(--ink); border-top: 2.5px solid var(--ink); transform: rotate(45deg); }
+/* phones: a smaller bubble, so it ends above the windmill corner's friend (bug hunt 2026-12-23) */
+@media (max-width: 899px) {
+  .tip { top: 50px; left: -4px; padding: 5px 9px 5px; font-size: 13px; line-height: 1.15; border-radius: 12px; }
+  .tip b br:first-of-type, .tip small br { display: none; }   /* "Prefer a simple list? / Tap List." */
+  .tip small { font-size: 10px; margin-top: 1px; }
+  .tip i { left: 16px; top: -8px; width: 12px; height: 12px; }
+}
 
 /* ---------- the map ---------- */
 .town { position: relative; }
@@ -111,6 +118,7 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
 .saved { font-size: 12px; font-weight: 800; color: var(--soft); text-align: center; margin: 14px 0 0; }
 .hint { font-size: 12px; font-weight: 800; color: var(--soft); text-align: center; margin: 14px 0 0; }
 .done { margin: 12px auto 4px; width: 150px; justify-content: center; background: var(--yel); }
+.reset { display: flex; margin: 6px auto 0; justify-content: center; font-size: 13px; height: 38px; }
 
 /* game tiles */
 .grid { list-style: none; margin: 2px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 10px; }
@@ -197,7 +205,13 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
   .panel .t img { height: 92px; }
   .panel .t .h { top: 62px; }
   .results { border: 3px solid var(--ink); border-top: 0; border-radius: 0 0 24px 24px; }
-  .tip { top: 58px; }
+  /* one short line, hung to the right over open sky: the castle friend stands right under List */
+  .tip { top: 50px; left: 84px; padding: 7px 12px 6px; font-size: 15px; line-height: 1.2; }
+  .tip b br:first-of-type, .tip small br { display: none; }
+  .tip br { display: none; }
+  .tip b { white-space: nowrap; }
+  .tip small { margin-top: 2px; }
+  .tip i { left: 10px; }
 }
 /* in between (tablets): the phone town centred, with the scenery either side */
 @media (min-width: 501px) and (max-width: 899px) {
