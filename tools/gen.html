@@ -243,7 +243,10 @@ async function run() {
     const grow = (v) => v.replace(/(<svg[^>]*>)/, '$1<g transform="translate(100 244) scale(1.16) translate(-100 -244)">').replace(/<\/svg>\s*$/, "</g></svg>").replace('viewBox="0 0 200 250"', `viewBox="${VB}"`);
     const roundBelly = (v) => v.replace(/<path d="M82,178 C80,196 84,214 100,216[^>]*\/>/, (m) => `<ellipse cx="100" cy="198" rx="20" ry="20" fill="${(m.match(/fill="([^"]+)"/) || [])[1]}"/>`);
     // Hazel: her straw sun hat's band and flowers
-    let h = TG.hazel("idle");
+    // Tile Garden draws her 12 to the right of the house body, to leave room for her tail in its own little box; here she
+    // stands centred on her body like everyone else (Jaime, 2026-12-23: the nudge had every game making up for it)
+    const centre = (svg) => { const t = 'translate(112,242) scale(.88) translate(-100,-242)'; need(count(svg, t) === 1, "hazel's nudge"); return svg.replace(t, 'translate(100,242) scale(.88) translate(-100,-242)'); };
+    let h = centre(TG.hazel("idle"));
     need(count(h, "#8fd47a") > 0 && count(h, "#ff9ab5") > 0, "hazel hat");
     {
       const a = h.indexOf('<defs><clipPath id="hze'); const b = h.indexOf('</g></g>', a) + 8;
@@ -255,7 +258,7 @@ async function run() {
       OUT.friends.hazel = { svg: grow(roundBelly(hz.slice(0, a2) + "@HAT@" + hz.slice(b2))).replace('<defs><clipPath id="hzo', '@OUTFIT@@NECK@<defs><clipPath id="hzo'), frags: { HAT: { own: hz.slice(a2, b2) }, ITEM: { acorn } } };
     }
     // Skunky: Hazel's shape in the black bear's colour, white stripe, chef's hat, and a Cookie Box cookie in her paw
-    let v = TG.hazel("idle");
+    let v = centre(TG.hazel("idle"));
     const a = v.indexOf('<defs><clipPath id="hze'); const b = v.indexOf('</g></g>', a) + 8; v = v.slice(0, a) + v.slice(b);
     v = v.replace(/<g transform="translate\(166,204\) rotate\(16\) scale\(1\.2\)">[\s\S]*?<\/g>/, "@ITEM@");
     need(v.includes("@ITEM@"), "skunky acorn");

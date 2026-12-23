@@ -195,8 +195,8 @@
     ] },
   ];
   // the round picker icons: a square crop centred on each face (measured from the drawings: house-kit heads sit at
-  // 100,104; Tile Garden's Hazel and Skunky at 114,101; the lion's mane makes his face wider)
-  const FACE = { hazel: [114, 101, 180], skunky: [114, 101, 180], lion: [100, 106, 198], rosie: [100, 146, 196], cheese: [100, 110, 184] };
+  // 100,104; Tile Garden's Hazel and Skunky at 100,101; the lion's mane makes his face wider)
+  const FACE = { hazel: [100, 101, 180], skunky: [100, 101, 180], lion: [100, 106, 198], rosie: [100, 146, 196], cheese: [100, 110, 184] };
   for (const f of FRIENDS) { const [cx, cy, S] = FACE[f.id] || [100, 104, 176]; f.head = `${cx - S / 2} ${cy - S / 2} ${S} ${S}`; f.dx = cx - 100; f.dy = cy - 104; }
   // ---------------- things held in a paw (Jaime, batch 6): every holder can also hold nothing ----------------
   const HAND = {
@@ -528,7 +528,7 @@
     p.home = p.options.find((o) => o.id === "none");   // (Jaime, 2026-12-23) no cookie of her own: same In paw as everyone
   }
   const HELD_OPTS = [["blimp", "Breezy's blimp"], ["letter", "Parcel Post letter"], ["wand", "Star wand"], ["yarn", "Ball of yarn"], ["lantern", "Paper lantern"]];
-  const PAW = { hazel: [182, 206], skunky: [182, 206], lion: [166, 202], tumble: [168, 204], rosie: null };
+  const PAW = { hazel: [168, 206], skunky: [168, 206], lion: [166, 202], tumble: [168, 204], rosie: null };
   for (const f of FRIENDS) {
     if (PAW[f.id] === null) continue;
     f.paw = PAW[f.id] || [168, 200];
