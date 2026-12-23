@@ -21,30 +21,26 @@
     { id: "pip", name: "Pip", animal: "seal", fam: null },
   ];
   const COLOURS = ["red", "blue", "yellow", "green"];
-  const ACCS = ["bow", "tie", "hat", "none"];
   const FAMS = ["bear", "rodent", "stripy"];
 
   // ---------- chips ----------
-  // { k: "fam", v } | { k: "acc", v } | { k: "tag", v } | { k: "wear", v } (the bow, tie or hat is that colour) | { k: "heart" }
+  // { k: "fam", v } | { k: "tie", v } (bow-tie colour) | { k: "tag", v } (tag colour) | { k: "heart" }
   function matches(p, c) {
     switch (c.k) {
       case "fam": return p.fam === c.v;
-      case "acc": return p.acc === c.v;
       case "tag": return p.tag === c.v;
-      case "wear": return p.accCol === c.v;
+      case "tie": return p.tie === c.v;
       case "heart": return !!p.heart;
     }
     return false;
   }
   const FAM_WORD = { bear: ["bear", "bears"], rodent: ["rodent", "rodents"], stripy: ["stripy tail", "stripy tails"] };
-  const ACC_WORD = { bow: ["bow", "bows"], tie: ["bow tie", "bow ties"], hat: ["hat", "hats"], none: ["bare head", "bare heads"] };
   function chipText(c, plural) {
     const i = plural ? 1 : 0;
     switch (c.k) {
       case "fam": return FAM_WORD[c.v][i];
-      case "acc": return ACC_WORD[c.v][i];
       case "tag": return c.v + (plural ? " tags" : " tag");
-      case "wear": return c.v + (plural ? " accessories" : " accessory");
+      case "tie": return c.v + (plural ? " bow ties" : " bow tie");
       case "heart": return plural ? "hearts" : "heart";
     }
   }
@@ -281,16 +277,15 @@
 
   // ---------- generator ----------
   const LEVELS = {
-    easy: { n: [5, 6], caps: [[3, 2], [3, 3], [2, 2, 2]], kinds: ["fam", "acc", "tag"], types: ["only", "no"], rulesPerShelf: 2, extras: false, maxTier: 1, minFirst: 2, maxRules: 4 },
-    medium: { n: [8, 9], caps: [[3, 3, 2], [3, 3, 3], [4, 2, 2], [4, 3, 2]], kinds: ["fam", "acc", "tag", "heart"], types: ["only", "no", "exactly", "atleast"], rulesPerShelf: 2, extras: true, maxTier: 3, minFirst: 1, needTier: [2, 3], maxRules: 6 },
-    hard: { n: [10, 12], caps: [[4, 3, 3], [3, 3, 3, 3], [4, 4, 3], [3, 3, 2, 2], [4, 3, 3, 2]], kinds: ["fam", "acc", "tag", "wear", "heart"], types: ["only", "no", "exactly", "atleast"], rulesPerShelf: 3, extras: true, maxTier: 4, minFirst: 0, needTier: [4], orHard: 3, maxRules: 9 },
+    easy: { n: [5, 6], caps: [[3, 2], [3, 3], [2, 2, 2]], kinds: ["fam", "tie", "tag"], types: ["only", "no"], rulesPerShelf: 2, extras: false, maxTier: 1, minFirst: 2, maxRules: 4 },
+    medium: { n: [8, 9], caps: [[3, 3, 2], [3, 3, 3], [4, 2, 2], [4, 3, 2]], kinds: ["fam", "tie", "tag", "heart"], types: ["only", "no", "exactly", "atleast"], rulesPerShelf: 2, extras: true, maxTier: 3, minFirst: 1, needTier: [2, 3], maxRules: 6 },
+    hard: { n: [10, 12], caps: [[4, 3, 3], [3, 3, 3, 3], [4, 4, 3], [3, 3, 2, 2], [4, 3, 3, 2]], kinds: ["fam", "tie", "tag", "heart"], types: ["only", "no", "exactly", "atleast"], rulesPerShelf: 3, extras: true, maxTier: 4, minFirst: 0, needTier: [4], orHard: 3, maxRules: 9 },
   };
 
   function makePlushies(R, n, L) {
     const fr = R.shuffle(FRIENDS.slice()).slice(0, n);
     return fr.map((f) => {
-      const acc = R.pick(ACCS);
-      const p = { id: f.id, name: f.name, animal: f.animal, fam: f.fam, acc, accCol: acc === "none" ? null : R.pick(COLOURS), tag: R.pick(COLOURS), heart: false };
+      const p = { id: f.id, name: f.name, animal: f.animal, fam: f.fam, tie: R.pick(COLOURS), tag: R.pick(COLOURS), heart: false };
       if (L.extras && R() < 0.4) p.heart = true;
       return p;
     });
@@ -298,9 +293,8 @@
   function chipUniverse(P, L) {
     const out = [];
     if (L.kinds.includes("fam")) FAMS.forEach((v) => out.push({ k: "fam", v }));
-    if (L.kinds.includes("acc")) ACCS.forEach((v) => out.push({ k: "acc", v }));
+    if (L.kinds.includes("tie")) COLOURS.forEach((v) => out.push({ k: "tie", v }));
     if (L.kinds.includes("tag")) COLOURS.forEach((v) => out.push({ k: "tag", v }));
-    if (L.kinds.includes("wear")) COLOURS.forEach((v) => out.push({ k: "wear", v }));
     if (L.kinds.includes("heart")) out.push({ k: "heart" });
     // only chips that split the plushies (some match, some don't)
     return out.filter((c) => { const k = P.filter((p) => matches(p, c)).length; return k > 0 && k < P.length; });
@@ -402,6 +396,6 @@
   }
 
   const STATS = {}; function FAIL(k) { STATS[k] = (STATS[k] || 0) + 1; return null; }
-  const API = { STATS, FRIENDS, COLOURS, ACCS, FAMS, LEVELS, matches, chipText, ruleText, staticFit, brokenRules, isSolution, solve, grade, hint, generate, rng };
+  const API = { STATS, FRIENDS, COLOURS, FAMS, LEVELS, matches, chipText, ruleText, staticFit, brokenRules, isSolution, solve, grade, hint, generate, rng };
   if (typeof module !== "undefined") module.exports = API; else G.SHELF = API;
 })(typeof window !== "undefined" ? window : this);
