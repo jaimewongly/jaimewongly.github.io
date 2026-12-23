@@ -36,7 +36,6 @@ window.ARCADE_KIND = {
 
 window.ARCADE_ORDER = [
   "sweet-sleuth",
-  "dress-up",
   "balloon-heights",
   "plain-crossword",
   "hamster-tubes",
@@ -72,6 +71,7 @@ window.ARCADE_ORDER = [
   "crossroads",
   "spider-solitaire",
   "chess-pals",
+  "dress-up",   // last on the shelf: the Closet button at the top already leads there (Jaime, 2026-12-23)
   "flying-pig-racers",
   "lets-go-fishing",
   "moss-and-pip",
