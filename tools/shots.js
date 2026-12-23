@@ -7,6 +7,9 @@
   if (q.get('bare')) Object.keys(lv).forEach(k => lv[k] = 0);
   if (q.get('max')) Object.assign(lv, { oven: 2, dough: 2, table: 2, tray: 1, ovenSpeed: 2 });
   Save.data = { coins: 386, upgrades: lv, dayStars: { 1: 3, 2: 3, 3: 2, 4: 3, 5: 1 }, bestCoins: {}, served: 0 };
+  if (q.get('shoes')) lv.shoes = 1;
+  // &favs=a,b,c pins favourite friends for this page only (nothing is saved)
+  if (q.get('favs')) { const F = JSON.stringify(q.get('favs').split(',')), g0 = Storage.prototype.getItem; Storage.prototype.getItem = function (k) { return k === 'cozy.favourites' ? F : g0.call(this, k); }; }
   Save.write = () => {};
   localStorage.setItem = () => {};
   const wait = setInterval(() => {

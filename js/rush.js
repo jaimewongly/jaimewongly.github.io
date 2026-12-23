@@ -139,6 +139,7 @@ class RushScene extends Phaser.Scene {
     this.buildChef();
 
     this.dynBack = this.add.graphics().setDepth(2);
+    this.dynMarks = this.add.graphics().setDepth(2.7);   // the marks on baking pizzas (over them)
     this.dynFront = this.add.graphics().setDepth(7);
     this.ui = this.add.graphics().setDepth(9);
     this.badgeTexts = [];
@@ -205,16 +206,18 @@ class RushScene extends Phaser.Scene {
     g.lineStyle(LINE, OLN).lineBetween(x0, WALL_Y, x1, WALL_Y).lineBetween(COUNTER_X, WALL_Y + 52, SIDE_X - 7, WALL_Y + 52)
       .lineBetween(COUNTER_X, WALL_Y, COUNTER_X, WALL_Y + 52).lineBetween(SIDE_X - 7, WALL_Y + 52, SIDE_X - 7, bottom);
     g.lineStyle(3, hex(A.woodDark)).lineBetween(SIDE_X, WALL_Y + 53, SIDE_X, bottom);
-    if (this.dayN > 2 || up || this.nMakers < 3) {   // (unless the how-to line is pinned here)
-      this.add.image(658, WALL_Y + 22, 'towel').setOrigin(0.5, 0).setDisplaySize(40, 42).setDepth(1);
-      this.add.image(894, WALL_Y + 20, 'cutter').setOrigin(0.5, 0).setDisplaySize(27, 40).setDepth(1);
-    }
 
     // the shop front: the menu, the sign, the door the customers come through, and the mat they queue on
-    this.add.image(100, 174, 'board').setDisplaySize(160, 118).setDepth(1);
+    // (when favourite friends are pinned on the closet's Photo wall, their Polaroids hang above the menu board,
+    // which moves down a little to make room)
+    const res = Math.min(2.5, PIZZA_ART.RES);
+    try { this.favShots = PIZZA_CAST.favourites(Math.round(64 * res)); } catch (e) { this.favShots = []; }
+    const pics = this.favShots.length > 0, sx = 212, sy = pics ? 172 : 132;
+    if (pics) this.add.image(100, 196, 'board').setDisplaySize(140, 103).setDepth(1);
+    else this.add.image(100, 174, 'board').setDisplaySize(160, 118).setDepth(1);
     this.add.image(DOOR.x, WALL_Y, 'door').setOrigin(0.5, 1).setDisplaySize(112, 163).setDepth(1);
-    this.signImg = this.add.image(212, 132, 'sign-open').setDisplaySize(64, 39).setDepth(1).setVisible(!up);
-    this.doorSign = addText(this, 212, 137, 'OPEN', 14, THEME.greenInk, { fontStyle: '600' }).setOrigin(0.5).setDepth(1).setVisible(!up);
+    this.signImg = this.add.image(sx, sy, 'sign-open').setDisplaySize(64, 39).setDepth(1).setVisible(!up);
+    this.doorSign = addText(this, sx, sy + 5, 'OPEN', 14, THEME.greenInk, { fontStyle: '600' }).setOrigin(0.5).setDepth(1).setVisible(!up);
     this.add.image(4, 262, 'rug').setOrigin(0, 0).setDisplaySize(352, 446).setDepth(0.5);
     // the bin, on the floor at the end of the oven counter
     this.add.image(TRASH.x, TRASH.y, 'trash').setDisplaySize(60, 86).setDepth(1);
@@ -223,7 +226,14 @@ class RushScene extends Phaser.Scene {
     this.jar = this.add.image(385, WALL_Y + 17, 'jar-0').setOrigin(0.5, 1).setDisplaySize(42, 55).setDepth(2.4);
     // the corner by the dough counter: a shelf of jars (the Cozy Radio sits on it once it's bought), and pizza boxes below
     this.add.image(1253, 140, Save.has('chairs') ? 'shelf-radio' : up ? 'shelf-space' : 'shelf').setDisplaySize(176, 95).setDepth(1);
-    if (!up) this.add.image(1262, WALL_Y + 33, 'pantry').setOrigin(0.5, 1).setDisplaySize(170, 108).setDepth(1);
+    if (!up) {
+      this.add.image(1262, WALL_Y + 33, 'pantry').setOrigin(0.5, 1).setDisplaySize(170, 108).setDepth(1);
+      // a tea towel and the pizza cutter, on two hooks under the shelf
+      g.fillStyle(OLN).fillCircle(1192, 188, 3.5).fillCircle(1230, 188, 3.5);
+      this.add.image(1192, 188, 'towel').setOrigin(0.5, 0).setDisplaySize(36, 38).setDepth(1);
+      this.add.image(1230, 187, 'cutter').setOrigin(0.5, 0).setDisplaySize(25, 37).setDepth(1);
+    }
+    this.drawPhotoString();
 
     if (Save.has('lights')) this.drawFairyLights(false);
     if (Save.has('chairs')) this.drawRadio();
@@ -294,11 +304,40 @@ class RushScene extends Phaser.Scene {
     });
   }
 
+  // The favourite friends from the closet's Photo wall, on a little string of Polaroids above the menu
+  // board (nothing pinned there: no string). They're only pictures; nothing here can be tapped.
+  drawPhotoString() {
+    const res = Math.min(2.5, PIZZA_ART.RES), shots = this.favShots || [];
+    if (!shots.length) return;
+    const n = shots.length, x0 = 2, x1 = 238, y0 = 84, sag = 4, size = n > 4 ? 40 : 44;
+    const g = this.add.graphics().setDepth(1.4);
+    const pts = [];
+    for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push({ x: x0 + (x1 - x0) * t, y: y0 + sag * 4 * t * (1 - t) }); }
+    g.lineStyle(3, 0x9a6f4c).strokePoints(pts);
+    [x0, x1].forEach(x => { g.fillStyle(0xb9855a).fillCircle(x, y0, 4.5); g.lineStyle(2.5, OLN).strokeCircle(x, y0, 4.5); });
+    const tilt = [-4, 3, -2, 4, -3];
+    shots.forEach((s, i) => {
+      const t = (i + 0.5) / n, x = x0 + (x1 - x0) * t, y = y0 + sag * 4 * t * (1 - t);
+      const c = this.add.container(x, y).setDepth(1.45).setAngle(tilt[i]);
+      const f = this.add.graphics(), w = size, h = size + 9;
+      f.fillStyle(0xfffaf3).fillRoundedRect(-w / 2, 4, w, h, 4);
+      f.fillStyle(0xe6eef5).fillRect(-w / 2 + 4, 8, w - 8, w - 8);
+      const key = 'fav-' + s.id + '-' + size;
+      const im = this.add.image(0, 8 + (w - 8) / 2, '__WHITE').setVisible(false);
+      PIZZA_CAST.texture(this, key, s.svg, Math.round((w - 8) * res), Math.round((w - 8) * res), () => { if (im.scene) im.setTexture(key).setDisplaySize(w - 8, w - 8).setVisible(true); });
+      const o = this.add.graphics();
+      o.lineStyle(2.5, OLN).strokeRect(-w / 2 + 4, 8, w - 8, w - 8).strokeRoundedRect(-w / 2, 4, w, h, 4);
+      // the peg it hangs by
+      o.fillStyle(0xe9b97a).fillRoundedRect(-4, -5, 8, 15, 2.5); o.lineStyle(2.2, OLN).strokeRoundedRect(-4, -5, 8, 15, 2.5);
+      c.add([f, im, o]);
+    });
+  }
+
   // A string of fairy lights along the top of the wall (decor from the shop): flat bulbs that take turns
   // to twinkle. It runs up to the first oven and starts again after the last one, so the chimneys and
   // their badges stay clear. ghost = the unlit string shown between days before it's bought.
   drawFairyLights(ghost) {
-    const wire = this.add.graphics().setDepth(0.6).setAlpha(ghost ? 0.5 : 1);
+    const wire = this.add.graphics().setDepth(1.3).setAlpha(ghost ? 0.5 : 1);   // (in front of the door)
     const v = this.view, span = 236, y0 = 78;
     const lo = OVENS[0].x - 122, hi = OVENS[this.nOvens - 1].x + 122;
     const starts = [];
@@ -312,7 +351,7 @@ class RushScene extends Phaser.Scene {
       wire.lineStyle(3, OLN, 1).strokePoints(pts);
       [0.14, 0.32, 0.5, 0.68, 0.86].forEach(t => {
         const bx = x + span * t, by = y0 + sag * 4 * t * (1 - t) + 8;
-        bulbs.push(this.add.image(bx, by, ghost ? 'bulb-off' : 'bulb-' + (k++ % 5)).setDisplaySize(13, 18).setDepth(0.61).setAlpha(ghost ? 0.6 : 1));
+        bulbs.push(this.add.image(bx, by, ghost ? 'bulb-off' : 'bulb-' + (k++ % 5)).setDisplaySize(13, 18).setDepth(1.31).setAlpha(ghost ? 0.6 : 1));
       });
     });
     // the two hooks it's tied off on
@@ -516,7 +555,7 @@ class RushScene extends Phaser.Scene {
     this.chefC = this.add.container(this.chef.x, this.chef.y).setDepth(4);
     // Lion's picture, feet at the container's origin
     const F = PIZZA_CAST.CHEF;
-    this.lion = this.add.image(0, 0, 'chef-wait').setOrigin(0.5, (F.feet - F.top) / F.h).setDisplaySize(F.w * CHEF_SCALE, F.h * CHEF_SCALE);
+    this.lion = this.add.image(0, 0, PIZZA_CAST.chefKey('wait')).setOrigin(0.5, (F.feet - F.top) / F.h).setDisplaySize(F.w * CHEF_SCALE, F.h * CHEF_SCALE);
     this.chefC.add(this.lion);
   }
 
@@ -1104,8 +1143,8 @@ class RushScene extends Phaser.Scene {
   }
 
   drawDynamic() {
-    const g = this.dynBack, f = this.dynFront, u = this.ui;
-    g.clear(); f.clear(); u.clear();
+    const g = this.dynBack, f = this.dynFront, u = this.ui, mk = this.dynMarks;
+    g.clear(); f.clear(); u.clear(); mk.clear();
     const bt = this.bakeTime, CR = 0xfffaf3, RED = 0xe5534b, GREEN = 0x86cf6c;
     this.frameNo++;
     // a round timer: cream face, a pie that fills, the brown rim
@@ -1171,15 +1210,15 @@ class RushScene extends Phaser.Scene {
         // it's ready, a grey cross once it's burnt
         const dx = cx + unit * p.size / 2 - 17, dy = w.y + 17;
         if (L.burnt) {
-          g.fillStyle(0x8d7468).fillCircle(dx, dy, 12); g.lineStyle(3.5, OLN).strokeCircle(dx, dy, 12);
-          g.lineStyle(3.5, CR).lineBetween(dx - 4.5, dy - 4.5, dx + 4.5, dy + 4.5).lineBetween(dx + 4.5, dy - 4.5, dx - 4.5, dy + 4.5);
+          mk.fillStyle(0x8d7468).fillCircle(dx, dy, 12); mk.lineStyle(3.5, OLN).strokeCircle(dx, dy, 12);
+          mk.lineStyle(3.5, CR).lineBetween(dx - 4.5, dy - 4.5, dx + 4.5, dy + 4.5).lineBetween(dx + 4.5, dy - 4.5, dx - 4.5, dy + 4.5);
         } else if (L.smoke > 0) {
           // (burning: the oven itself says so, with its one big "!")
         } else if (L.done) {
           const rr = 12.5 + Math.abs(Math.sin(this.clock * 5)) * 2;
-          g.fillStyle(GREEN).fillCircle(dx, dy, rr); g.lineStyle(3.5, OLN).strokeCircle(dx, dy, rr);
-          g.lineStyle(3.8, CR).beginPath(); g.moveTo(dx - 6, dy + 0.5); g.lineTo(dx - 1.5, dy + 5); g.lineTo(dx + 6, dy - 5); g.strokePath();
-        } else dial(g, dx, dy, 12.5, p.cooked / bt, 0xeeb23c);
+          mk.fillStyle(GREEN).fillCircle(dx, dy, rr); mk.lineStyle(3.5, OLN).strokeCircle(dx, dy, rr);
+          mk.lineStyle(3.8, CR).beginPath(); mk.moveTo(dx - 6, dy + 0.5); mk.lineTo(dx - 1.5, dy + 5); mk.lineTo(dx + 6, dy - 5); mk.strokePath();
+        } else dial(mk, dx, dy, 12.5, p.cooked / bt, 0xeeb23c);
         // steam curls up off the oven over a ready pizza; smoke over one that's burning or burnt
         if (L.done) {
           const tex = L.burnt ? 'smoke-dark' : L.smoke > 0 ? 'smoke' : 'steam', n = L.burnt ? 2 : 1;
@@ -1200,7 +1239,7 @@ class RushScene extends Phaser.Scene {
       if (m.making) {
         const k = m.making.t / m.making.total, wob = CALM ? 0 : Math.sin(this.clock * 12) * 2.5;
         const rw = 44 + k * 22 + wob * 2, rh = 40 + k * 10 - wob * 2;
-        g.fillStyle(0xf4dca6).fillEllipse(at.x, at.y - 4, rw, rh);
+        g.fillStyle(0xf1d59c).fillEllipse(at.x, at.y - 4, rw, rh);
         g.lineStyle(4, OLN).strokeEllipse(at.x, at.y - 4, rw, rh);
         if (m.making.t < 0.3 && !CALM) {
           const q = m.making.t / 0.3;
@@ -1220,13 +1259,13 @@ class RushScene extends Phaser.Scene {
     // What the chef is carrying: each pizza rides on a wooden peel, held by its short handle at belly
     // height and out to one side, tipped up a little, so nothing crosses his face or his apron
     // (the second one, with the serving tray, goes out the other side).
-    const ch = this.chef, dep = this.chefC.depth, py = ch.y - 42 + this.lion.y;
+    const ch = this.chef, dep = this.chefC.depth, py = ch.y - 21 + this.lion.y;
     this.hands.forEach((p, i) => {
-      const s = i === 0 ? 1 : -1, gx = ch.x + s * 40, tilt = 0.2;
+      const s = i === 0 ? 1 : -1, gx = ch.x + s * 43, tilt = 0.3;
       this.fx('peel' + i, 'peel', gx, py, dep + 0.4).setDisplaySize(160, 96).setFlipX(s > 0).setOrigin(s > 0 ? 10 / 160 : 150 / 160, 0.5).setRotation(-s * tilt);
       const bx = gx + s * 102 * Math.cos(tilt), by = py - 102 * Math.sin(tilt);
       this.pizzaView(p, p, bx + (p.size === 1 ? -3 : 0), by - (p.size === 2 ? 5 : 0), 35, bakeLook(p, bt), dep + 0.41);
-      this.fx('paw' + i, 'chef-paw', gx, py + 1, dep + 0.5).setDisplaySize(30, 27);
+      this.fx('paw' + i, 'chef-paw', gx, py, dep + 0.5).setDisplaySize(31, 27.5).setRotation(-s * tilt);
     });
 
     // customers' order bubbles, with their patience hearts inside

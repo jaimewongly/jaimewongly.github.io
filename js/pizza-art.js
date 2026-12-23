@@ -103,9 +103,9 @@ const PIZZA_ART = {};
     if (!baked) {
       // fresh dough: pale, with a dusting of flour (the sauce and cheese show as it bakes)
       const dust = [[-0.44, -0.3, 4], [0.34, -0.44, 3], [0.46, 0.2, 4], [-0.22, 0.44, 3.4], [0.04, -0.06, 3.4], [-0.52, 0.14, 3], [0.14, 0.5, 3], [0.6, -0.14, 3]]
-        .map(([x, y, r]) => `<circle cx="${f(cx + x * Rr)}" cy="${f(cy + y * Rr)}" r="${r}" fill="#e8d2a6"/>`).join('');
-      return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="#faecd0"/>`
-        + `<g clip-path="url(#${id})"><circle cx="${f(cx)}" cy="${f(cy)}" r="${Rr * 0.8}" fill="#fff6e2"/>${dust}</g>`
+        .map(([x, y, r]) => `<circle cx="${f(cx + x * Rr)}" cy="${f(cy + y * Rr)}" r="${r}" fill="#fdf1d6"/>`).join('');
+      return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="#efcf93"/>`
+        + `<g clip-path="url(#${id})"><circle cx="${f(cx)}" cy="${f(cy)}" r="${Rr * 0.8}" fill="#f6dfae"/>${dust}</g>`
         + `<path d="${d}" fill="none" ${st(sw)}/>`;
     }
     return `<clipPath id="${id}"><path d="${d}"/></clipPath>`
@@ -132,7 +132,9 @@ const PIZZA_ART = {};
   PIZZA_ART.pawPair = (fur = '#ffcf7a') => svg(120, 40, '-60 -20 120 40',
     [-1, 1].map(d => `<ellipse cx="${d * 41}" cy="2" rx="12" ry="10.5" fill="${fur}" ${st(4.4)}/>`).join(''));
   // One of the chef's paws, gripping the handle: 36 x 32
-  PIZZA_ART.paws = (fur = '#ffcf7a') => svg(36, 32, '-18 -16 36 32', `<ellipse cx="0" cy="0" rx="12.5" ry="11" fill="${fur}" ${st(4.4)}/>`);
+  PIZZA_ART.paws = (fur = '#ffcf7a') => svg(36, 32, '-18 -16 36 32',
+    `<path d="M-13,-4 C-13,-12 -6,-13 0,-13 C7,-13 13,-11 13,-3 L13,4 C13,11 7,13 0,13 C-7,13 -13,11 -13,4 Z" fill="${fur}" ${st(4.2)}/>`
+    + `<path d="M-4.5,3 L-4.5,11 M4.5,3 L4.5,11" fill="none" ${st(3)}/>`);
 
   // =====================================================================
   // Stations
@@ -421,20 +423,30 @@ const PIZZA_ART = {};
   // the head, the apron tucks under the chin.
   // =====================================================================
   PIZZA_ART.toque = (cx = 100, y = 46) => {
-    // y = the top of the head; the band sits down on the forehead and the puff is wide and low
-    const b = y + 15;
+    // y = the top of the head. A narrow hat: its band sits on the crown, between the ears, with a tall puff.
+    const b = y + 13;
     return `<g transform="translate(${cx} 0)">`
-      + P(`M-37,${b - 14} C-61,${b - 13} -63,${b - 43} -39,${b - 46} C-33,${b - 65} 33,${b - 65} 39,${b - 46} C63,${b - 43} 61,${b - 13} 37,${b - 14} Z`, C.cream, 5)
-      + L(`M-15,${b - 24} L-16,${b - 36} M15,${b - 24} L16,${b - 36}`, 3.4, C.ledge)
-      + P(`M-41,${b - 19} Q0,${b - 28} 41,${b - 19} L42,${b - 2} Q0,${b - 11} -42,${b - 2} Z`, C.tomato, 5)
+      + P(`M-24,${b - 14} C-43,${b - 14} -45,${b - 44} -27,${b - 48} C-24,${b - 70} 24,${b - 70} 27,${b - 48} C45,${b - 44} 43,${b - 14} 24,${b - 14} Z`, C.cream, 5)
+      + L(`M-10,${b - 24} L-11,${b - 38} M10,${b - 24} L11,${b - 38}`, 3.4, C.ledge)
+      + P(`M-28,${b - 19} Q0,${b - 26} 28,${b - 19} L29,${b - 3} Q0,${b - 10} -29,${b - 3} Z`, C.tomato, 5)
       + `</g>`;
   };
+  // The chef's apron, the way the arcade's other cooks wear theirs: a bib that ends above the legs, on two
+  // straps that go up over his shoulders, with a little heart pocket.
   PIZZA_ART.apron = (cx = 100) => `<g transform="translate(${cx} 0)">`
-    + P('M-17,158 L17,158 L21,180 C34,186 38,204 37,224 Q0,236 -37,224 C-38,204 -34,186 -21,180 Z', C.cream, 4)
-    + L('M-21,181 Q0,186 21,181', 3, C.ledge)
-    + P('M-12,198 L12,198 L12,208 Q12,216 4,216 L-4,216 Q-12,216 -12,208 Z', C.cream, 3)
-    + P(heartD(0, 205.5, 4.2), C.tomato, 0)
+    + `<path d="M-24,178 L-38,158 M24,178 L38,158" fill="none" stroke="${OL}" stroke-width="13" stroke-linecap="round"/>`
+    + `<path d="M-24,178 L-38,158 M24,178 L38,158" fill="none" stroke="${C.cream}" stroke-width="5.4" stroke-linecap="round"/>`
+    + P('M-30,174 H30 L36,214 Q0,225 -36,214 Z', C.cream, 4)
+    + L('M-33,205 Q0,215 33,205', 3, C.ledge)
+    + P('M-12,184 L12,184 L12,194 Q12,202 4,202 L-4,202 Q-12,202 -12,194 Z', C.cream, 3)
+    + P(heartD(0, 191.5, 4.2), C.tomato, 0)
     + `</g>`;
+  // The Chef Shoes, on his feet once they're bought: two red runners with cream soles and toes.
+  PIZZA_ART.chefShoes = (cx = 100) => `<g transform="translate(${cx} 0)">` + [-1, 1].map(s =>
+    `<g transform="translate(${s * 22} 229) scale(${s} 1)">`
+    + P('M-19,4 C-20,-8 -12,-12 -2,-11 C8,-11 17,-8 19,1 C20,7 16,9 10,9 L-13,9 C-18,9 -19,7 -19,4Z', C.tomato, 4)
+    + `<path d="M-18,5 L19,5" fill="none" stroke="${C.cream}" stroke-width="3.4" stroke-linecap="round"/>`
+    + `<path d="M-4,-9 L2,-3 M3,-10 L8,-4" fill="none" stroke="${C.cream}" stroke-width="2.6" stroke-linecap="round"/></g>`).join('') + `</g>`;
 
   // =====================================================================
   // Shop icons: 100 x 100, the real station shrunk into a circle, with a little badge

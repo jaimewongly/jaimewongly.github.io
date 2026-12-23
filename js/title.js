@@ -20,7 +20,7 @@ function addFriend(scene, id, mood, x, y, scale, depth) {
 // Lion the chef, feet at (x, y). mood: 'wait' or 'happy'. hold: a pizza [size, toppings] on a peel in his paws.
 function addChef(scene, x, y, scale, mood, hold) {
   const F = PIZZA_CAST.CHEF, c = scene.add.container(x, y);
-  c.add(scene.add.image(0, 0, 'chef-' + mood).setOrigin(0.5, (F.feet - F.top) / F.h).setDisplaySize(F.w * scale, F.h * scale));
+  c.add(scene.add.image(0, 0, PIZZA_CAST.chefKey(mood)).setOrigin(0.5, (F.feet - F.top) / F.h).setDisplaySize(F.w * scale, F.h * scale));
   if (hold) {
     const hy = -40 * scale, r = 40 * scale;
     c.add(scene.add.image(0, hy, 'plate').setDisplaySize(r * 2.6, r * 2.6));

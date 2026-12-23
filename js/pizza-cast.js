@@ -44,8 +44,11 @@ const PIZZA_CAST = (() => {
         stage = document.createElement('div');
         stage.style.cssText = 'position:absolute;left:-9999px;top:0;width:250px;height:300px;visibility:hidden;pointer-events:none';
         document.body.appendChild(stage);
-        const have = V.friends().map((f) => f.id);
-        api.customers = Object.keys(NAMES).filter((id) => have.includes(id) && measure(id)).map((id) => ({ id, name: NAMES[id] }));
+        // every friend in the closet comes for pizza (each once), except Lion, who's the chef; a friend
+        // added to the closet later joins in by themselves
+        const seen = {};
+        api.customers = V.friends().filter((f) => f && f.id && f.id !== 'lion' && !seen[f.id] && (seen[f.id] = true) && measure(f.id))
+          .map((f) => ({ id: f.id, name: f.name || NAMES[f.id] || f.id }));
         api.ok = !!measure('lion');
       }
     } catch (e) { /* fall through to the stand-ins */ }
@@ -155,11 +158,17 @@ const PIZZA_CAST = (() => {
     }
     if (mood === 'meh' || mood === 'grumpy') addTop(M.face.map((e, i) => brow(e.x, e.y, i ? 1 : -1, mood, M.k)).join(''));
     if (mood === 'grumpy') {
-      const k = M.k, cy = (M.face[0].y + M.face[1].y) / 2 + 24 * k;
-      // puffed, cross cheeks, and two puffs of steam off the top of the head
-      addTop(M.face.map((e, i) => `<ellipse cx="${(e.x + (i ? 1 : -1) * 15 * k).toFixed(1)}" cy="${cy.toFixed(1)}" rx="${(13.5 * k).toFixed(1)}" ry="${(9.5 * k).toFixed(1)}" fill="#f2857a" stroke="${OL}" stroke-width="${(3.2 * k).toFixed(1)}"/>`).join('')
-        + [-1, 1].map((s) => { const x = M.bodyCx + s * 30 * k, y = M.headTop - 6; const d = `M${x.toFixed(1)},${y} c${-7 * s},-6 ${7 * s},-10 0,-17`;
-          return `<path d="${d}" fill="none" stroke="${OL}" stroke-width="9" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fffaf3" stroke-width="4.4" stroke-linecap="round"/>`; }).join(''));
+      // puffed, cross cheeks: the friend's own cheeks, redder and rounder, so anything drawn over them
+      // (Cheese's crumbs) stays on top
+      const own = [...s.querySelectorAll('ellipse')].filter((e) => !e.closest('defs,clipPath,mask') && /^#ffb0c0$/i.test(e.getAttribute('fill') || ''));
+      if (own.length === 2) own.forEach((e) => {
+        e.setAttribute('rx', (+e.getAttribute('rx') * 1.22).toFixed(1)); e.setAttribute('ry', (+e.getAttribute('ry') * 1.42).toFixed(1));
+        e.setAttribute('fill', '#f2857a'); e.setAttribute('stroke', OL); e.setAttribute('stroke-width', '3.2');
+      });
+      else {
+        const k = M.k, cy = (M.face[0].y + M.face[1].y) / 2 + 24 * k;
+        addTop(M.face.map((e, i) => `<ellipse cx="${(e.x + (i ? 1 : -1) * 15 * k).toFixed(1)}" cy="${cy.toFixed(1)}" rx="${(13.5 * k).toFixed(1)}" ry="${(9.5 * k).toFixed(1)}" fill="#f2857a" stroke="${OL}" stroke-width="${(3.2 * k).toFixed(1)}"/>`).join(''));
+      }
     }
     if (extra && extra.over) addTop(extra.over);
     if (mood && mood !== 'wait' && !(extra && extra.noMark)) {
@@ -213,14 +222,32 @@ const PIZZA_CAST = (() => {
     return (cache[key] = M ? finish(M, mood, BOX, critic ? { over: criticBits(M) } : null) : standIn(id, mood, false));
   };
   // Lion the chef. mood: wait (his everyday face) or happy.
+  // (he wears the Chef Shoes once they're bought)
+  const shod = () => { try { return Save.level('shoes') > 0; } catch (e) { return false; } };
+  api.chefKey = (mood = 'wait') => 'chef-' + mood + (shod() ? '-shoes' : '');
   api.chef = function (mood = 'wait') {
-    const key = 'chef|' + mood;
+    const key = 'chef|' + mood + (shod() ? '|shoes' : '');
     if (cache[key]) return cache[key];
     const M = V && measure('lion', true);
     if (!M) return (cache[key] = standIn('chef', mood, true));
-    return (cache[key] = finish(M, mood, CHEF, { under: PIZZA_ART.apron(M.bodyCx), over: PIZZA_ART.toque(M.bodyCx, M.headTop), noMark: true }));
+    return (cache[key] = finish(M, mood, CHEF, { under: PIZZA_ART.apron(M.bodyCx), over: PIZZA_ART.toque(M.bodyCx, M.headTop) + (shod() ? PIZZA_ART.chefShoes(M.bodyCx) : ''), noMark: true }));
   };
   api.chefFur = '#ffcf7a';
+  // The favourite friends pinned on the closet's Photo wall (up to five), as square photos for a string of
+  // Polaroids: [{ id, svg }], framed on the face the way the closet's own Photo wall frames them.
+  const FACE = { hazel: [114, 101, 180], skunky: [114, 101, 180], lion: [100, 106, 198], rosie: [100, 146, 196], cheese: [100, 110, 184] };
+  api.favourites = function (px) {
+    const out = [];
+    try {
+      if (!V) return out;
+      for (const id of (V.favourites() || []).slice(0, 5)) {
+        const [cx, cy] = FACE[id] || [100, 104, 176], dy = cy - 104;
+        const svg = V.drawFriend(id, { viewBox: [cx - 112, -30 + (Math.abs(dy) > 10 ? dy : 0), 224, 224].join(' '), px });
+        if (typeof svg === 'string' && /^\s*<svg[\s>]/.test(svg)) out.push({ id, svg });
+      }
+    } catch (e) { /* no photos, then */ }
+    return out;
+  };
   api.face = (id) => { const M = V && measure(id); return M ? { eyes: M.face, bodyCx: M.bodyCx, k: M.k } : { eyes: [{ x: 102, y: 106 }, { x: 148, y: 106 }], bodyCx: 125, k: 1 }; };
 
   // Draw an SVG into a Phaser picture of w x h pixels. then() runs once it's there.
@@ -240,7 +267,7 @@ const PIZZA_CAST = (() => {
   api.preloadChef = function (scene, px) {
     const h = Math.round(px), w = Math.round(h * CHEF.w / CHEF.h);
     ['wait', 'happy', 'sleep'].forEach((m) => {
-      const key = 'chef-' + m;
+      const key = api.chefKey(m);
       if (scene.textures.exists(key)) return;
       scene.load.svg(key, URL.createObjectURL(new Blob([api.chef(m)], { type: 'image/svg+xml' })), { width: w, height: h });
     });
