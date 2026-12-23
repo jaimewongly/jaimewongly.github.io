@@ -55,7 +55,7 @@
       });
     },
     fx() {
-      const F = S.WIN_FX, cur = S.save.winFx || "hop";
+      const F = S.WIN_FX, cur = S.save.winFx || "wave";
       body.innerHTML = `<p class="tip">Tap one to watch it on this puzzle (it fills in the answer, but doesn't count as solved). Tap <b>Lab</b> to come back.</p>` +
         Object.keys(F).map((k, i) => item(k, String.fromCharCode(65 + i), F[k].name, F[k].note, cur === k)).join("");
       body.querySelectorAll(".item").forEach((b) => b.onclick = () => { hide(true); S.demoWin(b.dataset.k); keep(); setTimeout(VIEWS.fx, 50); });

@@ -148,13 +148,14 @@
     bin: (c, o, t) => { knock(c, o, t, 140, 0.6); hush(c, o, t, 0.16, 500, 250, 0.15); },
     oops: (c, o, t) => { note(c, o, t, PENTA[4], 0.36, 0.26); note(c, o, t + 0.12, PENTA[2], 0.36, 0.4); },
     hint: (c, o, t) => { note(c, o, t, PENTA[7], 0.3, 0.4, 0.01); note(c, o, t + 0.09, PENTA[9], 0.22, 0.5, 0.01); },
-    win: (c, o, t) => (WINS[window.STUFFY_SOUND.win] || WINS.musicbox).fn(c, o, t),
+    win: (c, o, t) => (WINS[window.STUFFY_SOUND.win] || WINS.squeaks).fn(c, o, t),
     tap: (c, o, t) => knock(c, o, t, 260, 0.7),
+    squeak: (c, o, t, n) => squeak(c, o, t, PENTA[(n || 0) % 8] * 1.7, 0.3),   // one squeak per plushie in the heart wave, climbing
   };
   const last = {};
   window.STUFFY_SOUND = {
     on: true,
-    win: "musicbox",   // which win tune (Jaime picks in the lab)
+    win: "squeaks",   // Jaime's pick (2026-12-22): Squeaky toy chorus
     WINS,
     play(kind, n) {
       if (!this.on || !SOUNDS[kind]) return;

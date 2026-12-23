@@ -37,7 +37,7 @@
     no: (inner) => sv(18, `<circle cx="9" cy="10" r="6.8" fill="#fffaf3" stroke="#e5534b" stroke-width="2.6"/><path d="M4.4,14.6 L13.6,5.4" stroke="#e5534b" stroke-width="2.6" stroke-linecap="round"/>`) + inner,
     tie: (c) => sv(24, `<path d="M12,10 L2,4 L2,16 Z M12,10 L22,4 L22,16 Z" fill="${COL[c]}" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/><rect x="9" y="7" width="6" height="6" rx="2" fill="${DARK[c]}" stroke="${O}" stroke-width="1.6"/>`),
     bear: sv(22, `<circle cx="5" cy="6" r="4" fill="#c99a6a" stroke="${O}" stroke-width="1.8"/><circle cx="17" cy="6" r="4" fill="#c99a6a" stroke="${O}" stroke-width="1.8"/><circle cx="11" cy="12" r="7" fill="#c99a6a" stroke="${O}" stroke-width="1.8"/><ellipse cx="11" cy="14.5" rx="3.2" ry="2.4" fill="#fbe7cf"/><circle cx="11" cy="13.6" r="1" fill="${O}"/>`),
-    rodent: sv(22, `<circle cx="4.5" cy="7" r="4.5" fill="#e4dace" stroke="${O}" stroke-width="1.8"/><circle cx="17.5" cy="7" r="4.5" fill="#e4dace" stroke="${O}" stroke-width="1.8"/><circle cx="4.5" cy="7" r="2" fill="#ffb0c0"/><circle cx="17.5" cy="7" r="2" fill="#ffb0c0"/><ellipse cx="11" cy="13" rx="6" ry="6" fill="#e4dace" stroke="${O}" stroke-width="1.8"/><rect x="9.5" y="15" width="3" height="3.2" fill="#fffaf3" stroke="${O}" stroke-width="1"/>`),
+    rodent: sv(22, `<circle cx="4.5" cy="7" r="4.5" fill="#e4dace" stroke="${O}" stroke-width="1.8"/><circle cx="17.5" cy="7" r="4.5" fill="#e4dace" stroke="${O}" stroke-width="1.8"/><circle cx="4.5" cy="7" r="2" fill="#ffb0c0"/><circle cx="17.5" cy="7" r="2" fill="#ffb0c0"/><ellipse cx="11" cy="13" rx="6" ry="6" fill="#e4dace" stroke="${O}" stroke-width="1.8"/><circle cx="11" cy="14" r="1.3" fill="${O}"/><path d="M5,14 L1.5,13.2 M5,15.6 L1.8,16.4 M17,14 L20.5,13.2 M17,15.6 L20.2,16.4" stroke="${O}" stroke-width="1.1" stroke-linecap="round"/>`),
     cat: sv(22, `<path d="M4,13 L3.5,3 L9,7 H13 L18.5,3 L18,13 Z" fill="#f2a468" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/><ellipse cx="11" cy="13" rx="7.5" ry="6" fill="#f2a468" stroke="${O}" stroke-width="1.8"/><path d="M1,13 L6,14 M1,16 L6,15.5 M21,13 L16,14 M21,16 L16,15.5" stroke="${O}" stroke-width="1.2" stroke-linecap="round"/><circle cx="11" cy="14" r="1" fill="${O}"/>`),
     whisk: sv(24, `<ellipse cx="12" cy="11" rx="6" ry="5" fill="#fbe7cf" stroke="${O}" stroke-width="1.8"/><circle cx="12" cy="9.5" r="1.4" fill="${O}"/><path d="M8,10 L1,8 M8,12 L1,12.5 M8,13.5 L2,16 M16,10 L23,8 M16,12 L23,12.5 M16,13.5 L22,16" stroke="${O}" stroke-width="1.4" stroke-linecap="round"/>`),
     round: sv(26, `<circle cx="6" cy="8" r="5" fill="#fbe7cf" stroke="${O}" stroke-width="1.8"/><circle cx="20" cy="8" r="5" fill="#fbe7cf" stroke="${O}" stroke-width="1.8"/><path d="M2,19 C4,10 22,10 24,19 Z" fill="#fbe7cf" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>`),
@@ -74,6 +74,7 @@
   const save = (() => { const b = { lv: "easy", idx: { easy: 0, medium: 0, hard: 0 }, solved: { easy: [], medium: [], hard: [] }, sound: true }; try { return Object.assign(b, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { return b; } })();
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* private mode */ } };
   SND.on = save.sound !== false;
+  if (save.picks !== 2) { delete save.winSound; delete save.winFx; save.picks = 2; }   // Jaime chose squeaks + heart wave: forget earlier lab tries
   if (save.winSound) SND.win = save.winSound;
 
   // ---------- game state ----------
@@ -407,11 +408,13 @@
     if (!demo && !save.solved[lv].includes(i)) save.solved[lv].push(i);
     persist(); drawNum();
     chipEls.forEach((row) => row.forEach((c) => c.classList.add("ok")));
-    play("win"); (WIN_FX[save.winFx] || WIN_FX.hop).run();
+    const F = WIN_FX[save.winFx] || WIN_FX.wave;
+    if (!F.ownSound) play("win");
+    const wait = F.run() || 700;
     say("");
     const left = PACKS[lv].length - save.solved[lv].length;
     $("r-msg").textContent = left ? `Every plushie has the right seat. ${left} ${lv} puzzle${left === 1 ? "" : "s"} to go.` : `You've tucked in every ${lv} puzzle!`;
-    setTimeout(() => { if (won) $("ribbon").hidden = false; }, 700);
+    const run = RUN; setTimeout(() => { if (won && run === RUN) $("ribbon").hidden = false; }, wait);
   }
   let RUN = 0;   // each new puzzle (or replay) stops the last win animation's timers
   // ---------- win animations (Jaime picks one in the lab; "hop" until then) ----------
@@ -444,9 +447,30 @@
     bedtime: { name: "Bedtime stars", note: "plushies sway sleepily, the carved heart glows and stitched stars drift down",
       run() { plEls.forEach((el, j) => { el.style.setProperty("--d", (j % 4) * 0.2 + "s"); el.classList.add("sway"); });
         const c = crown(); fx(`<svg viewBox="-16 -16 32 32"><path d="${heartP(0, 0, 1.5)}" fill="#ffd27a" stroke="${O}" stroke-width="2"/></svg>`, c.x - 16, c.y - 16, "glow"); confetti("star"); } },
-    wave: { name: "Heart wave", note: "one by one, shelf by shelf, each plushie pops up and a little heart floats from it",
-      run() { const run = RUN; order().forEach((i, k) => setTimeout(() => { if (!won || run !== RUN) return; const el = plEls[i]; el.classList.remove("pop1"); void el.offsetWidth; el.classList.add("pop1");
-        const t = topOf(i); fx(`<svg viewBox="-12 -12 24 24">${feltHeart(COLS[k % COLS.length])}</svg>`, t.x - 11, t.y - 14, "rise"); play("pick"); }, 160 * k)); } },
+    wave: { name: "Heart wave", note: "one by one, each plushie pops up with a squeak and a heart; then everyone hops, a heart garland drops in and the carved heart bursts",
+      ownSound: true,
+      run() {
+        const run = RUN, ord = order(), step = 170, ok = () => won && run === RUN;
+        ord.forEach((i, k) => setTimeout(() => { if (!ok()) return; const el = plEls[i]; el.classList.remove("pop1"); void el.offsetWidth; el.classList.add("pop1");
+          const t = topOf(i); fx(`<svg viewBox="-12 -12 24 24">${feltHeart(COLS[k % COLS.length])}</svg>`, t.x - 11, t.y - 14, "rise"); play("squeak", k); }, step * k));
+        const fin = step * ord.length + 250;
+        setTimeout(() => {   // the finale
+          if (!ok()) return;
+          play("win");
+          plEls.forEach((el, j) => { el.classList.remove("pop1"); el.style.setProperty("--d", (j % 3) * 0.06 + "s"); el.classList.add("hopall"); });
+          const c = crown();
+          fx(`<svg viewBox="-24 -24 48 48">${feltHeart("#ff8fb0", 2.6)}</svg>`, c.x - 40, c.y - 40, "big", { width: "80px", height: "80px" });
+          setTimeout(() => { if (!ok()) return; for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, d = 80 + (k % 3) * 36;
+            fx(`<svg viewBox="-12 -12 24 24">${feltHeart(COLS[k % COLS.length])}</svg>`, c.x - 11, c.y - 11, "burst", { "--bx": Math.cos(a) * d + "px", "--by": Math.sin(a) * d * 0.8 + 40 + "px" }); } }, 650);
+          // a garland of felt hearts on a string, dropped in across the top of the bookcase
+          const y0 = L.cb + 4, sag = 22, n = 11; let hearts = "";
+          for (let k = 0; k < n; k++) { const x = 14 + ((W - 28) * (k + 0.5)) / n, tt = (x - 14) / (W - 28), y = y0 + 4 * sag * tt * (1 - tt);
+            hearts += `<g transform="translate(${x.toFixed(1)} ${(y + 9).toFixed(1)})"><g class="hang" style="animation-delay:${(k % 4) * 0.15}s">${feltHeart(COLS[k % COLS.length], 0.95)}</g></g>`; }
+          fx(`<svg viewBox="0 0 ${W} 80" width="${W}" height="80"><path d="M10,${y0} Q${W / 2},${y0 + 2 * sag} ${W - 10},${y0}" fill="none" stroke="${O}" stroke-width="2"/>${hearts}<circle cx="10" cy="${y0}" r="3.5" fill="${OAK.carve}" stroke="${O}" stroke-width="1.6"/><circle cx="${W - 10}" cy="${y0}" r="3.5" fill="${OAK.carve}" stroke="${O}" stroke-width="1.6"/></svg>`, 0, 0, "garland", { width: W + "px", height: "80px" });
+          confetti("heart");
+        }, fin);
+        return fin + 900;
+      } },
     twirl: { name: "Twirl and sparkle", note: "plushies twirl in turn while sparkles burst out of the carved heart",
       run() { plEls.forEach((el, j) => { el.style.setProperty("--d", j * 0.09 + "s"); el.classList.add("twirl"); });
         const c = crown(); for (let k = 0; k < 14; k++) { const a = (k / 14) * Math.PI * 2, d = 90 + (k % 3) * 40;
