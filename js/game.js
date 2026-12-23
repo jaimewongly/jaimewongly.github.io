@@ -68,7 +68,7 @@
   let tStart = 0, ticker = null;
 
   function startGame(o) {
-    endWinShow(); document.querySelectorAll(".spray").forEach((l) => l.remove());
+    endWinShow(); document.querySelectorAll(".spray").forEach((l) => l.remove()); SD_WASH.stop();
     $("play").classList.remove("won"); $("winOv").hidden = true; $("winOv").classList.remove("admiring");
     // o: { slot, kind, label, packed, idx }
     const P = N.unpack36(o.packed), G = N.prep(P), saved = save.slots[o.slot];
@@ -442,6 +442,8 @@
       $("winNext").textContent = cur.kind === "level" ? (cur.idx < LEVELS.length - 1 ? "Next day" : "Endless basket") : cur.kind === "daily" ? "Endless basket" : "Next puzzle";
       $("winTumble").innerHTML = tumbleSvg("happy", { sockHat: true });
       $("winOv").classList.remove("admiring"); $("winOv").hidden = false; $("playLine").style.visibility = "hidden"; $("play").classList.add("won"); winOverBoard();
+      // the surprise: a washing machine springs up under the card and bursts open in suds and socks (js/wash.js)
+      SD_WASH.start($("winOv"), $("winOv").querySelector(".ovc"), { calm, sound: () => AU.play("wash") });
       // every pair hops up onto the clothesline, one clip at a time. When they don't all fit on one
       // line at full size, the socks shrink a little and wrap onto a second (or third) line.
       const line = $("winLine"), list = info.pairs, n = list.length, w = line.clientWidth || 390, PW = 66, RH = 76;
@@ -550,7 +552,7 @@
     setTimeout(() => layer.remove(), end * 1000 + 200);
   }
   $("winMenu").onclick = () => { hideWin(); goMenu(); };
-  const hideWin = () => { $("winOv").hidden = true; $("winOv").classList.remove("admiring"); $("playLine").style.visibility = ""; $("play").classList.remove("won"); };
+  const hideWin = () => { SD_WASH.stop(); $("winOv").hidden = true; $("winOv").classList.remove("admiring"); $("playLine").style.visibility = ""; $("play").classList.remove("won"); };
   $("winAdmire").onclick = () => { $("winOv").classList.add("admiring"); AU.play("tap"); $("barCard").focus(); };
   $("barCard").onclick = () => { $("winOv").classList.remove("admiring"); AU.play("tap"); $("winAdmire").focus(); };
   $("barMenu").onclick = () => $("winMenu").click();

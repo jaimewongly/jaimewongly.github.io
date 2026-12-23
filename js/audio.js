@@ -133,7 +133,7 @@ window.SD_AUDIO = (function () {
   }
   // how loud each picked sound plays, matched to the loudness of the sound it replaced
   // (loudest 100 ms, ear-weighted, measured through this game's own output chain)
-  const LEVEL = { sock: 0.97, dot: 0.67, clear: 1, pair: 0.6, oops: 0.92, hint: 0.79, undo: 0.66, win: 0.6, tap: 0.92 };
+  const LEVEL = { sock: 0.97, dot: 0.67, clear: 1, pair: 0.6, oops: 0.92, hint: 0.79, undo: 0.66, win: 0.6, tap: 0.92, wash: 0.6 };
   const NT = { E5: 659.26, G5: 783.99, B5: 987.77, C5: 523.25, C6: 1046.5, E6: 1318.51, A6: 1760 };
   const semi = (n) => Math.pow(2, n / 12);
   // a wooden clothes peg snapping shut
@@ -156,6 +156,17 @@ window.SD_AUDIO = (function () {
     undo: (v) => v.tone({ f: 1100, to: 700, glide: 0.08, dur: 0.1, vol: 0.08, attack: 0.008, wet: 0.2 }),
     // Clothesline Cheer: a wooden run up and a happy chord
     win: (v) => { [NT.C5, NT.E5, NT.G5, NT.C6].forEach((f, i) => v.bell({ at: i * 0.08, f, vol: 0.15, parts: INST.marimba, wet: 0.2 })); [NT.E5, NT.G5, NT.C6].forEach((f) => v.bell({ at: 0.4, f, vol: 0.11, parts: INST.kalimba, wet: 0.3 })); },
+    // The Big Wash (the win surprise, js/wash.js): the machine springs up, sloshes, lands two hops with a
+    // soft thud each, pops its door in a whoosh of bubbly pips, and rings one "done" ding
+    wash: (v) => {
+      v.tone({ f: 170, to: 330, glide: 0.3, dur: 0.34, vol: 0.06, type: "triangle", lp: 1200, attack: 0.03 });
+      [0.5, 0.72, 0.94, 1.3].forEach((at, i) => v.noise({ at, filter: "lowpass", f: 380 + i * 60, to: 760, glide: 0.16, dur: 0.2, vol: 0.035, attack: 0.05 }));
+      [[1.1, 0.1], [1.59, 0.13]].forEach(([at, vol]) => { v.tone({ at, f: 140, to: 88, glide: 0.06, dur: 0.11, vol, attack: 0.005 }); v.noise({ at, filter: "lowpass", f: 480, dur: 0.05, vol: vol * 0.5, attack: 0.004 }); });
+      v.tone({ at: 1.8, f: 300, to: 860, glide: 0.07, dur: 0.13, vol: 0.13, attack: 0.004, lp: 2600 });
+      v.noise({ at: 1.8, filter: "highpass", f: 1400, to: 4200, glide: 0.2, dur: 0.3, vol: 0.05, attack: 0.01, wet: 0.2 });
+      [0, 0.09, 0.15, 0.26, 0.33, 0.47, 0.6, 0.78, 1.0].forEach((d, i) => { const f = 820 * semi([0, 5, 2, 9, 4, 12, 7, 10, 14][i]); v.tone({ at: 1.9 + d, f, to: f * 1.5, glide: 0.04, dur: 0.06, vol: 0.035 - i * 0.002, attack: 0.004, wet: 0.2 }); });
+      v.bell({ at: 2.5, f: NT.C6, vol: 0.07, parts: INST.glock, wet: 0.3 });
+    },
     // the house Soft Tick: a tiny wooden tick
     tap: (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: "triangle", lp: 3200, attack: 0.002 }),
   };
