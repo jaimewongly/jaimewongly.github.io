@@ -14,7 +14,7 @@
 
 const PIZZA_CAST = (() => {
   const OL = '#7a4e32';
-  const BOX = { w: 250, h: 300, top: -45, feet: 238 };          // customers
+  const BOX = { w: 280, h: 300, top: -45, feet: 238 };          // customers (wide enough for Skunky's and Hazel's tails)
   const CHEF = { w: 250, h: 330, top: -75, feet: 238 };         // the chef (room for the hat)
   const NAMES = { tumble: 'Tumble', capy: 'Capy', baba: 'Baba', skunky: 'Skunky', leelee: 'Leelee', jingles: 'Jingles', daisy: 'Daisy',
     mabel: 'Mabel', snowball: 'Snowball', hazel: 'Hazel', pepper: 'Pepper', mochi: 'Mochi', pip: 'Pip', luigi: 'Luigi', cheese: 'Cheese', rosie: 'Rosie', gator: 'Pickle', camel: 'Camel' };
@@ -38,7 +38,7 @@ const PIZZA_CAST = (() => {
   api.ready = (async () => {
     try {
       if (/\.github\.io$/.test(location.hostname)) await script('../dress-up/js/visit.js', 4000);
-      if (!good()) { window.COZY_VISIT = undefined; await script('js/visit.js?v=cd83c946', 8000); }
+      if (!good()) { window.COZY_VISIT = undefined; await script('js/visit.js?v=d0205c8b', 8000); }
       if (good()) {
         V = window.COZY_VISIT;
         stage = document.createElement('div');
