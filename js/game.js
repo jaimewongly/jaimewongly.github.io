@@ -90,7 +90,7 @@
   SND.on = save.sound !== false;
   // the puzzle packs were remade with tighter shelves and mixed rules (2026-12-23): old puzzle numbers point at different
   // puzzles now, so start the solved marks and places fresh once
-  if (save.packs !== 3) { save.idx = { easy: 0, medium: 0, hard: 0 }; save.solved = { easy: [], medium: [], hard: [] }; save.packs = 3; }
+  if (save.packs !== 4) { save.idx = { easy: 0, medium: 0, hard: 0 }; save.solved = { easy: [], medium: [], hard: [] }; save.packs = 4; }
   if (save.picks !== 2) { delete save.winSound; delete save.winFx; save.picks = 2; }   // Jaime chose squeaks + heart wave: forget earlier lab tries
   if (save.winSound) SND.win = save.winSound;
   // a damaged save can't stop the game: anything unreadable goes back to the start

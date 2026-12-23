@@ -22,6 +22,8 @@
     { id: "daisy", name: "Daisy", animal: "bunny", fam: null, whisk: true, tail: false, ears: "long", unclear: ["ears", "fam:rodent"] },
     { id: "lion", name: "Lion", animal: "lion", fam: "cat", whisk: true, tail: true, ears: "round" },
     { id: "pip", name: "Pip", animal: "seal", fam: null, whisk: true, tail: false, ears: "none" },
+    // Pickle the alligator (2026-12-23): the only reptile, so no family of his own (a one-member family rule would just name him)
+    { id: "gator", name: "Pickle", animal: "alligator", fam: null, whisk: false, tail: true, ears: "none" },
     // Jaime, 2026-12-22: the cats are in
     { id: "mochi", name: "Mochi", animal: "cat", fam: "cat", whisk: true, tail: true, ears: "pointy" },
     { id: "luigi", name: "Luigi", animal: "cat", fam: "cat", whisk: true, tail: true, ears: "pointy" },
