@@ -26,11 +26,21 @@
   let current = null;   // { index, puzzle, state }
   let selected = [];    // words currently picked
   let busy = false;     // true while an animation is playing
+  let epoch = 0;        // goes up whenever the board is left, so a guess still animating stops drawing
   let soundOn = localStorage.getItem(SOUND_KEY) !== "off";
 
   /* ---------------- Saving ---------------- */
   function loadSaves() {
-    try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch (e) { return {}; }
+    let all = null;
+    try { all = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { /* unreadable: start fresh */ }
+    if (!all || typeof all !== "object" || Array.isArray(all)) return {};
+    // keep only whole saves, so a damaged one can't stop the puzzle list from drawing
+    const arr = (v) => Array.isArray(v);
+    for (const k of Object.keys(all)) {
+      const s = all[k];
+      if (!s || typeof s !== "object" || !arr(s.order) || !arr(s.solved) || !arr(s.guesses) || !arr(s.tried) || typeof s.mistakes !== "number") delete all[k];
+    }
+    return all;
   }
   function writeSaves() {
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(saves)); } catch (e) { /* private mode */ }
@@ -257,6 +267,8 @@
   /* ---------------- Picker ---------------- */
   function showPicker() {
     endShow();
+    epoch++;
+    busy = false;
     current = null;
     els.play.hidden = true;
     els.picker.hidden = false;
@@ -297,6 +309,7 @@
     current = { index: i, puzzle: p, state: stateFor(p) };
     writeSaves();
     selected = [];
+    epoch++;
     busy = false;
     els.picker.hidden = true;
     els.play.hidden = false;
@@ -485,6 +498,7 @@
 
     busy = true;
     updateButtons();
+    const ep = epoch, gone = () => ep !== epoch;
     const picks = selected.slice();
     const levels = picks.map(groupOf);
     st.guesses.push(levels);
@@ -501,13 +515,20 @@
       }
       await wait(380);
     }
+    // left the puzzle mid-hop: the guess doesn't count, so it can be made again later
+    if (gone()) {
+      st.guesses.splice(st.guesses.lastIndexOf(levels), 1);
+      st.tried.splice(st.tried.lastIndexOf(key), 1);
+      writeSaves();
+      return;
+    }
 
     const counts = {};
     levels.forEach((lv) => { counts[lv] = (counts[lv] || 0) + 1; });
     const best = Math.max(...Object.values(counts));
 
     if (best === 4) {
-      await solveGroup(levels[0]);
+      await solveGroup(levels[0], st, ep);
     } else {
       sfx.wrong();
       tiles.forEach((t) => { t.classList.remove("jump", "shake"); void t.offsetWidth; t.classList.add("shake"); });
@@ -519,17 +540,17 @@
       await wait(500);
       tiles.forEach((t) => t.classList.remove("shake"));
       if (st.mistakes >= MAX_MISTAKES) {
-        await revealRest();
-        busy = false;
+        await revealRest(st, ep);
+        if (!gone()) busy = false;
         return;
       }
     }
+    if (gone()) return;
     busy = false;
     updateButtons();
   }
 
-  async function solveGroup(lv) {
-    const st = current.state;
+  async function solveGroup(lv, st, ep) {
     const picks = selected.slice();
     // 1. Slide the four words up into the next free row
     const before = tilePositions();
@@ -537,6 +558,13 @@
     const rest = st.order.filter((w) => !st.solved.includes(groupOf(w)) && !picks.includes(w));
     st.order = solvedWords.concat(picks, rest);
     if (!calm()) { renderBoard(before); await wait(420); }
+    // left the puzzle mid-slide: still save the found group, just don't draw it here
+    if (ep !== epoch) {
+      st.solved.push(lv);
+      if (st.solved.length === 4) st.result = "won";
+      writeSaves();
+      return;
+    }
     // 2. Turn them into a coloured bar
     selected = [];
     st.solved.push(lv);
@@ -549,18 +577,17 @@
       st.result = "won";
       writeSaves();
       if (!calm()) await wait(450);
-      finish(true);
+      if (ep === epoch) finish(true);
     }
   }
 
-  async function revealRest() {
-    const st = current.state;
+  async function revealRest(st, ep) {
+    const live = () => ep === epoch;   // false once the player has left this puzzle
     st.missed = [];
-    selected = [];
-    els.controls.hidden = true;
-    await wait(300);
+    if (live()) { selected = []; els.controls.hidden = true; await wait(300); }
     for (let lv = 0; lv < 4; lv++) {
       if (st.solved.includes(lv)) continue;
+      if (!live()) { st.solved.push(lv); st.missed.push(lv); continue; }
       const before = tilePositions();
       const words = current.puzzle.groups[lv].words.map(clean);
       const solvedWords = st.order.filter((w) => st.solved.includes(groupOf(w)));
@@ -570,6 +597,7 @@
       await wait(450);
       st.solved.push(lv);
       st.missed.push(lv);
+      if (!live()) continue;
       renderBoard(null);
       const bars = els.board.querySelectorAll(".group-bar");
       bars[bars.length - 1].style.animation = "";
@@ -577,7 +605,7 @@
     }
     st.result = "lost";
     writeSaves();
-    finish(false);
+    if (live()) finish(false);
   }
 
   function finish(won) {

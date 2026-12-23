@@ -2,7 +2,7 @@
  * It only looks after this game's own folder (plus its font and game engine). When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "fours-company-v";
-const CACHE = PREFIX + "6";
+const CACHE = PREFIX + "7";
 const SHELL = [ "./", "game.js", "house-frame.css", "house-icons.js", "house-kit.js", "img/tall-blocks.svg", "index.html", "puzzles.json", "style.css", "winfx.js", "winsound.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;
