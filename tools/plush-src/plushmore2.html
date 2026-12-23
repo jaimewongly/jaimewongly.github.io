@@ -16,7 +16,8 @@ function rootBox(svg, e) { const R = svg.getScreenCTM().inverse(), b = e.getBBox
   return { x0, y0, x1, y1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0, M }; }
 function parts(svg) { const out = { ears: [] }; const all = [...svg.querySelectorAll("ellipse,path,circle,line,polyline")].filter((e) => !e.closest("clipPath,defs"));
   for (const e of all) { const r = rootBox(svg, e);
-    if (Math.abs(r.cx - (out.mid || 100)) < 22 && r.w > 30 && r.w < 80) { if (r.cy > 180 && r.cy < 215) { out.belly = e; out.mid = r.cx; } else if (r.cy > 110 && r.cy < 140 && !window.__GATOR) { out.muzzle = r; out.muzzleEl = e; } }
+    if (Math.abs(r.cx - (out.mid || 100)) < 22 && r.w > 30 && r.w < 80) { if (r.cy > 180 && r.cy < 215) { out.belly = e; out.mid = r.cx; } else if (r.cy > 110 && r.cy < 140 && !window.__GATOR && !window.__CAMEL) { out.muzzle = r; out.muzzleEl = e; } }
+    if (window.__CAMEL && /fff3dc/i.test(e.getAttribute("fill") || "") && r.cy > 110 && r.cy < 150 && r.w > 60 && r.w < 110 && !out.muzzle) { out.muzzle = r; out.muzzleEl = e; }   // Camel's wide muzzle
     if (window.__GATOR && /a6dcae/i.test(e.getAttribute("fill") || "") && r.w > 60 && !out.muzzle) { out.muzzle = r; out.muzzleEl = e; }   // Pickle's wide snout
     if (r.w > 125 && r.w < 165 && r.cy > 85 && r.cy < 125 && !out.head) { out.head = r; out.headEl = e; }
     if (r.cx < 60 && r.h > 80 && /fffaf2/i.test(e.getAttribute("fill") || "")) out.stripe = e; }
@@ -45,9 +46,9 @@ function midline(e) { const b = e.getBBox(), pts = [];
 const VB = "-18 8 236 254", COLS = [["Plushie, round 10", 0, 2, "bow"]];
 let h = "<div style='padding:8px 4px'><div style='font:700 18px sans-serif;text-align:center'>The plushie recipe, 11 friends</div>";
 const host = document.createElement("div"); document.body.appendChild(host); let dbg = "";
-let cells = ""; for (const id of (new URLSearchParams(location.search).get("w") || "lion,skunky,leelee,tumble,baba,jingles,snowball,hazel,pepper,pip,luigi").split(",")) { try { window.__GATOR = id === 'gator'; const f = CLOSET.FRIENDS.find((x) => x.id === id), base = CLOSET.drawFriend(f, CLOSET.selOf(f), VB, 90);
+let cells = ""; for (const id of (new URLSearchParams(location.search).get("w") || "lion,skunky,leelee,tumble,baba,jingles,snowball,hazel,pepper,pip,luigi").split(",")) { try { window.__GATOR = id === 'gator'; window.__CAMEL = id === 'camel'; const f = CLOSET.FRIENDS.find((x) => x.id === id), base = CLOSET.drawFriend(f, CLOSET.selOf(f), VB, 90);
   let row = '';
-  for (const [, ears, muzzle, extra] of COLS) { const BOW = { lion: "bow-coral", skunky: "bow-coral", leelee: "bow-sky" }; const sel = { ...CLOSET.selOf(f) }; if (id === 'gator') sel.hand = 'none';   // Pickle's closet default holds a chess piece if (extra.includes("bow")) { const nk = f.pieces.find((q) => q.marker === "NECK"); const o = nk && (nk.options.find((x) => x.id === (BOW[id] || "bow-coral")) || nk.options.find((x) => /bow/i.test(x.label))); if (o) sel[nk.id] = o.id; }
+  for (const [, ears, muzzle, extra] of COLS) { const BOW = { lion: "bow-coral", skunky: "bow-coral", leelee: "bow-sky" }; const sel = { ...CLOSET.selOf(f) }; if (id === 'gator' || id === 'camel') sel.hand = 'none'; if (id === 'camel') { sel.bag = 'none'; sel.cap = 'none'; }   // Pickle's closet default holds a chess piece if (extra.includes("bow")) { const nk = f.pieces.find((q) => q.marker === "NECK"); const o = nk && (nk.options.find((x) => x.id === (BOW[id] || "bow-coral")) || nk.options.find((x) => /bow/i.test(x.label))); if (o) sel[nk.id] = o.id; }
     host.innerHTML = extra.includes("bow") ? CLOSET.drawFriend(f, sel, VB, 90) : base;
     if (extra.includes("line")) host.innerHTML = host.innerHTML.replace(/stroke="#7a4e32"/gi, 'stroke="#a8785a"'); const svg = host.querySelector("svg"), p = parts(svg);
     window.__SOLE = getComputedStyle(p.belly).fill; const M = rootBox(svg, p.belly).M, add = (inner, tf) => { const g = document.createElementNS(NS, "g"); if (tf) g.setAttribute("transform", tf); g.innerHTML = inner; svg.appendChild(g); };
@@ -106,7 +107,7 @@ let cells = ""; for (const id of (new URLSearchParams(location.search).get("w") 
     const H = p.head, Z = p.muzzle, x = Z.cx, gap = muzzle ? 6 : 3;
     // chin: fit exactly two stitches between the muzzle and the chin line
     const c0 = Z.y1 + gap, c1 = H.y1 - 5, L = c1 - c0, d2 = Math.max(2.5, (L - GA) / 2);
-    add(`<path d="M${x},${H.y0 + 3} V${Z.y0 - gap}" ${dash()}/><path d="M${x},${c0} V${c1}" ${dash(d2.toFixed(2), GA)}/>`);
+    add(`<path d="M${x},${H.y0 + (id === "camel" ? 19 : 3)} V${Z.y0 - gap}" ${dash()}/><path d="M${x},${c0} V${c1}" ${dash(d2.toFixed(2), GA)}/>`);
     add(body(id, (p.head.y1 + (extra.includes("bow") ? 20 : 6) - M.f) / M.d), `matrix(${M.a},${M.b},${M.c},${M.d},${M.e},${M.f})`);
     row += `<div class='pic'${extra.includes("warm") ? " style='filter:sepia(.2) saturate(1.15) brightness(1.03)'" : ""}>${host.innerHTML}</div>`; dbg += id + " ears " + p.ears.length + " stripe " + !!p.stripe + " chin " + L.toFixed(1) + "; "; }
   cells += `<div style='text-align:center'>${row}<div style='font-weight:700'>${f.name}</div></div>`; } catch (err) { cells += `<div style='text-align:center;color:#c33'>${id}: ${err.message}</div>`; } }

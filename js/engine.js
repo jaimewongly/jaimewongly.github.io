@@ -24,6 +24,8 @@
     { id: "pip", name: "Pip", animal: "seal", fam: null, whisk: true, tail: false, ears: "none" },
     // Pickle the alligator (2026-12-23): the only reptile, so no family of his own (a one-member family rule would just name him)
     { id: "gator", name: "Pickle", animal: "alligator", fam: null, whisk: false, tail: true, ears: "none" },
+    // Camel (2026-12-23), Parcel Post's delivery camel: the only camel, so no family of his own either
+    { id: "camel", name: "Camel", animal: "camel", fam: null, whisk: false, tail: false, ears: "round" },
     // Jaime, 2026-12-22: the cats are in
     { id: "mochi", name: "Mochi", animal: "cat", fam: "cat", whisk: true, tail: true, ears: "pointy" },
     { id: "luigi", name: "Luigi", animal: "cat", fam: "cat", whisk: true, tail: true, ears: "pointy" },
