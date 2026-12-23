@@ -6,27 +6,40 @@
 const DPR = Math.min(window.devicePixelRatio || 1, 3);
 const FONT = '"Fredoka", "Trebuchet MS", "Segoe UI", sans-serif';
 
+// The arcade's house colours: one warm brown outline, cream cards, calm warm fills.
 const THEME = {
-  bg: '#ffe9d6',
-  wall: '#ffe1c7',
-  wallStripe: '#ffd5b3',
-  ink: '#5a3d3a',
-  inkSoft: '#a3807a',
+  bg: '#fdeccb',
+  dot: '#f8dfb3',
+  ink: '#7a4e32',
+  inkSoft: '#a98263',
+  ol: '#7a4e32',
   card: '#fffaf3',
-  cardEdge: '#f1d6bf',
-  red: '#ef5b5b',
-  redDark: '#c94444',
-  mint: '#7bd3b6',
-  mintDark: '#4fb393',
-  sun: '#ffc94d',
-  sunDark: '#e8a72c',
-  wood: '#e3a86b',
-  woodDark: '#c98a4f',
-  paper: '#fffdf8',
-  coin: '#ffcf3f',
-  coinDark: '#e09a1c',
-  sky: '#bfe6ff',
+  cardEdge: '#dfd2b6',      // the flat ledge under cards and buttons
+  cardOff: '#f3e6cf',
+  red: '#e5534b',
+  redDark: '#c9433c',
+  mint: '#9bd583',          // the house "go" green
+  mintDark: '#7cc46a',
+  greenInk: '#3d6b33',
+  sun: '#ffd166',
+  sunDark: '#eeb23c',
+  wood: '#e8b77e',
+  woodDark: '#c99560',
+  paper: '#fffaf3',
+  coin: '#ffd166',
+  coinDark: '#c98a1f',
+  sky: '#9cc9ea',
 };
+// Button looks: fill, ledge, text.
+const BTN = {
+  plain: { fill: '#fffaf3', edge: '#dfd2b6', color: '#7a4e32' },
+  go: { fill: '#9bd583', edge: '#7cc46a', color: '#3d6b33' },
+  warm: { fill: '#ffd166', edge: '#eeb23c', color: '#7a4e32' },
+  off: { fill: '#f3e6cf', edge: '#dfd2b6', color: '#a98263' },
+};
+const OLN = 0x7a4e32;       // the outline, as a number for drawing
+const LINE = 4;             // outline width on the 1280 x 720 stage (about 2 px on a phone held sideways)
+const CALM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function hex(s) { return parseInt(s.replace('#', ''), 16); }
 
@@ -68,24 +81,26 @@ function addText(scene, x, y, str, size, color, extra = {}) {
   }, extra));
 }
 
-// A rounded, slightly bouncy button.
+// A house button: cream (or a colour), the brown outline, and a flat ledge underneath.
+// opts.kind: 'plain', 'go' (green), 'warm' (butter) or 'off'; opts.fill / edge / color override it.
 function addButton(scene, x, y, w, h, label, opts = {}) {
+  const K = BTN[opts.kind || 'plain'];
   const c = scene.add.container(x, y);
   const g = scene.add.graphics();
-  const t = addText(scene, 0, 0, label, opts.size || 26, opts.color || THEME.ink, { fontStyle: '600', align: 'center' })
+  const t = addText(scene, 0, -1, label, opts.size || 26, opts.color || K.color, { fontStyle: '600', align: 'center' })
     .setOrigin(0.5);
-  const r = Math.min(h / 2, 22);
+  const r = opts.round ? h / 2 : Math.min(h / 2, 18);
   c.enabled = true;
   c.draw = (fill, edge, textColor) => {
     c.fillColor = fill; c.edgeColor = edge;
     g.clear();
-    g.fillStyle(0x000000, 0.1).fillRoundedRect(-w / 2, -h / 2 + 5, w, h, r);
+    g.fillStyle(hex(edge)).fillRoundedRect(-w / 2, -h / 2 + 5, w, h, r);
     g.fillStyle(hex(fill)).fillRoundedRect(-w / 2, -h / 2, w, h, r);
-    g.fillStyle(0xffffff, 0.25).fillRoundedRect(-w / 2 + 6, -h / 2 + 4, w - 12, h * 0.38, Math.min(r, h * 0.19));
-    g.lineStyle(3, hex(edge), 1).strokeRoundedRect(-w / 2, -h / 2, w, h, r);
+    g.lineStyle(LINE, OLN, 1).strokeRoundedRect(-w / 2, -h / 2, w, h, r);
     if (textColor) t.setColor(textColor);
   };
-  c.draw(opts.fill || THEME.card, opts.edge || THEME.cardEdge, opts.color);
+  c.look = (kind) => { const B = BTN[kind]; c.draw(B.fill, B.edge, B.color); return c; };
+  c.draw(opts.fill || K.fill, opts.edge || K.edge, opts.color || K.color);
   c.add([g, t]);
   c.label = t;
   c.bg = g;
@@ -96,14 +111,14 @@ function addButton(scene, x, y, w, h, label, opts = {}) {
   c.setInteractive({ useHandCursor: true });
   c.setEnabled = (on) => {
     c.enabled = on;
-    c.setAlpha(on ? 1 : 0.45);
+    c.setAlpha(on ? 1 : 0.5);
     return c;
   };
-  c.on('pointerover', () => { if (c.enabled) scene.tweens.add({ targets: c, scale: 1.05, duration: 90 }); });
+  c.on('pointerover', () => { if (c.enabled && !CALM) scene.tweens.add({ targets: c, scale: 1.04, duration: 90 }); });
   c.on('pointerout', () => scene.tweens.add({ targets: c, scale: 1, duration: 90 }));
   c.on('pointerdown', (p, lx, ly, ev) => {
     if (ev) ev.stopPropagation();
-    if (c.enabled) c.setScale(0.94);
+    if (c.enabled) c.setScale(0.95);
   });
   c.on('pointerup', (p, lx, ly, ev) => {
     if (ev) ev.stopPropagation();
@@ -115,34 +130,25 @@ function addButton(scene, x, y, w, h, label, opts = {}) {
   return c;
 }
 
-// A soft paper card behind things.
+// A house card: cream, outlined, on a flat ledge.
 function drawCard(g, x, y, w, h, opts = {}) {
-  const r = opts.r || 22;
-  g.fillStyle(0x000000, 0.08).fillRoundedRect(x, y + 6, w, h, r);
+  const r = opts.r || 20;
+  g.fillStyle(hex(opts.edge || THEME.cardEdge)).fillRoundedRect(x, y + 6, w, h, r);
   g.fillStyle(hex(opts.fill || THEME.card)).fillRoundedRect(x, y, w, h, r);
-  g.lineStyle(3, hex(opts.edge || THEME.cardEdge), 1).strokeRoundedRect(x, y, w, h, r);
+  g.lineStyle(opts.line || LINE, OLN, 1).strokeRoundedRect(x, y, w, h, r);
 }
 
-// The pizzeria wallpaper: peach with soft stripes and little hearts.
+// The menus' backdrop: warm butter with a calm scatter of dots.
 function drawWallpaper(scene) {
   const v = scene.view;
   const g = scene.add.graphics();
-  g.fillStyle(hex(THEME.wall)).fillRect(v.x, v.y, v.w, v.h);
-  g.fillStyle(hex(THEME.wallStripe), 0.55);
-  const s = 46;
-  for (let x = Math.floor(v.x / (s * 2)) * s * 2; x < v.x + v.w; x += s * 2) g.fillRect(x, v.y, s, v.h);
-  const rnd = new Phaser.Math.RandomDataGenerator(['wall']);
-  for (let i = 0; i < Math.round(v.w * v.h / 26000); i++) {
-    const x = v.x + rnd.between(0, v.w), y = v.y + rnd.between(0, v.h);
-    g.fillStyle(0xffffff, 0.5);
-    drawHeart(g, x, y, rnd.realInRange(4, 7));
+  g.fillStyle(hex(THEME.bg)).fillRect(v.x - 2, v.y - 2, v.w + 4, v.h + 4);
+  g.fillStyle(hex(THEME.dot));
+  const s = 56;
+  for (let y = Math.floor(v.y / s) * s, r = Math.floor(v.y / s); y < v.y + v.h + s; y += s, r++) {
+    for (let x = Math.floor(v.x / s) * s + (r % 2 ? s / 2 : 0); x < v.x + v.w + s; x += s) g.fillCircle(x, y, 4);
   }
   return g;
-}
-
-function drawHeart(g, x, y, s) {
-  g.fillCircle(x - s * 0.5, y, s * 0.55).fillCircle(x + s * 0.5, y, s * 0.55)
-    .fillTriangle(x - s * 1.02, y + s * 0.15, x + s * 1.02, y + s * 0.15, x, y + s * 1.15);
 }
 
 function starPoints(cx, cy, outer, inner, points = 5) {
@@ -155,14 +161,22 @@ function starPoints(cx, cy, outer, inner, points = 5) {
   return pts;
 }
 
-function drawStar(g, x, y, r, filled) {
-  if (filled) {
-    g.fillStyle(hex(THEME.sun)).fillPoints(starPoints(x, y, r, r * 0.48), true);
-    g.lineStyle(Math.max(2, r * 0.14), hex(THEME.sunDark)).strokePoints(starPoints(x, y, r, r * 0.48), true);
-  } else {
-    g.fillStyle(0xffffff, 0.7).fillPoints(starPoints(x, y, r, r * 0.48), true);
-    g.lineStyle(Math.max(2, r * 0.14), hex(THEME.cardEdge)).strokePoints(starPoints(x, y, r, r * 0.48), true);
-  }
+// Drawn pictures from js/pizza-art.js: a star (gold or empty), a coin, a button glyph.
+function addStar(scene, x, y, size, filled) { return scene.add.image(x, y, filled ? 'star-full' : 'star-empty').setDisplaySize(size, size); }
+function addCoin(scene, x, y, size) { return scene.add.image(x, y, 'coin').setDisplaySize(size, size); }
+function addGlyph(scene, x, y, name, size) { return scene.add.image(x, y, 'glyph-' + name).setDisplaySize(size, size); }
+
+// A speech bubble with words in it (the chef's little remarks).
+function addSpeech(scene, x, y, str, size = 20) {
+  const c = scene.add.container(x, y);
+  const t = addText(scene, 0, 0, str, size, THEME.ink, { fontStyle: '600' }).setOrigin(0.5);
+  const w = t.width + 28, h = t.height + 14, g = scene.add.graphics();
+  g.fillStyle(hex(THEME.card)).fillRoundedRect(-w / 2, -h / 2, w, h, 14);
+  g.lineStyle(3.5, OLN).strokeRoundedRect(-w / 2, -h / 2, w, h, 14);
+  g.fillStyle(hex(THEME.card)).fillTriangle(-9, h / 2 - 2, 9, h / 2 - 2, 0, h / 2 + 11);
+  g.lineStyle(3.5, OLN).lineBetween(-9, h / 2, 0, h / 2 + 11).lineBetween(9, h / 2, 0, h / 2 + 11);
+  c.add([g, t]);
+  return c;
 }
 
 function sparkleBurst(scene, x, y, count, colors, spread) {
@@ -171,6 +185,7 @@ function sparkleBurst(scene, x, y, count, colors, spread) {
     const size = Phaser.Math.Between(7, 14);
     g.fillStyle(hex(Phaser.Utils.Array.GetRandom(colors)));
     g.fillPoints(starPoints(0, 0, size, size * 0.45), true);
+    g.lineStyle(2.5, OLN).strokePoints(starPoints(0, 0, size, size * 0.45), true);
     g.setDepth(80);
     const a = (i / count) * Math.PI * 2 + Math.random() * 0.4;
     const d = spread * (0.6 + Math.random() * 0.6);
@@ -185,10 +200,11 @@ function sparkleBurst(scene, x, y, count, colors, spread) {
 
 function confetti(scene, colors) {
   const v = scene.view;
+  if (CALM) return;
   for (let i = 0; i < 90; i++) {
     const cw = Phaser.Math.Between(9, 16);
     const rect = scene.add.rectangle(v.x + Math.random() * v.w, v.y - 20 - Math.random() * 100, cw, cw * 0.6,
-      hex(Phaser.Utils.Array.GetRandom(colors))).setDepth(90);
+      hex(Phaser.Utils.Array.GetRandom(colors))).setDepth(90).setStrokeStyle(2, OLN);
     rect.angle = Math.random() * 360;
     scene.tweens.add({
       targets: rect, y: v.y + v.h + 30, x: rect.x + Phaser.Math.Between(-100, 100),
@@ -484,24 +500,17 @@ const Save = {
 Save.load();
 
 // A little coin icon.
-function drawCoin(g, x, y, r) {
-  g.fillStyle(hex(THEME.coinDark)).fillCircle(x, y + r * 0.12, r);
-  g.fillStyle(hex(THEME.coin)).fillCircle(x, y, r);
-  g.lineStyle(Math.max(1.5, r * 0.14), hex(THEME.coinDark)).strokeCircle(x, y, r * 0.66);
-  g.fillStyle(0xffffff, 0.6).fillEllipse(x - r * 0.35, y - r * 0.4, r * 0.4, r * 0.25);
-}
-
 // Coin counter pill: returns { container, set(n) }.
 function addCoinPill(scene, x, y, opts = {}) {
   const c = scene.add.container(x, y);
   const g = scene.add.graphics();
-  const w = opts.w || 170, h = 58;
-  g.fillStyle(0x000000, 0.08).fillRoundedRect(-w / 2, -h / 2 + 5, w, h, h / 2);
+  const w = opts.w || 170, h = 56;
+  g.fillStyle(hex(THEME.cardEdge)).fillRoundedRect(-w / 2, -h / 2 + 5, w, h, h / 2);
   g.fillStyle(hex(THEME.card)).fillRoundedRect(-w / 2, -h / 2, w, h, h / 2);
-  g.lineStyle(3, hex(THEME.cardEdge)).strokeRoundedRect(-w / 2, -h / 2, w, h, h / 2);
-  drawCoin(g, -w / 2 + 30, 0, 18);
-  const t = addText(scene, -w / 2 + 58, 0, String(Save.coins), 30, THEME.ink, { fontStyle: '600' }).setOrigin(0, 0.5);
-  c.add([g, t]);
+  g.lineStyle(LINE, OLN).strokeRoundedRect(-w / 2, -h / 2, w, h, h / 2);
+  const coin = addCoin(scene, -w / 2 + 30, 0, 40);
+  const t = addText(scene, -w / 2 + 58, -1, String(Save.coins), 30, THEME.ink, { fontStyle: '600' }).setOrigin(0, 0.5);
+  c.add([g, coin, t]);
   c.coinX = -w / 2 + 30;
   c.set = (n) => { t.setText(String(n)); };
   return c;
@@ -626,31 +635,61 @@ const Music = {
   },
 };
 
+// Drawn house icons (js/house-icons.js) as Phaser textures, in place of emoji.
+const HI_IMG = {};
+function hiIcon(scene, x, y, name, px) {
+  const key = 'hi-' + name;
+  let im = HI_IMG[name];
+  if (!im) { im = HI_IMG[name] = new Image(); im.src = HOUSE_ICONS.url(name, 128); }
+  const s = scene.add.image(x, y, '__WHITE').setVisible(false);
+  const put = () => {
+    if (!s.scene) return;
+    if (!scene.textures.exists(key)) scene.textures.addImage(key, im);
+    s.setTexture(key).setDisplaySize(px, px).setVisible(s.wantVisible !== false);
+  };
+  s.swap = (n) => { name = n; const k2 = 'hi-' + n; let i2 = HI_IMG[n]; if (!i2) { i2 = HI_IMG[n] = new Image(); i2.src = HOUSE_ICONS.url(n, 128); }
+    const go = () => { if (!s.scene) return; if (!scene.textures.exists(k2)) scene.textures.addImage(k2, i2); s.setTexture(k2).setDisplaySize(px, px); };
+    if (i2.complete && i2.naturalWidth) go(); else i2.addEventListener('load', go, { once: true }); };
+  if (im.complete && im.naturalWidth) put(); else im.addEventListener('load', put, { once: true });
+  return s;
+}
+['music', 'sound', 'sound-off', 'lock', 'fire', 'arcade'].forEach((n) => { HI_IMG[n] = new Image(); HI_IMG[n].src = HOUSE_ICONS.url(n, 128); });
+
+// Back to the arcade: the same little cabinet button every one of Jaime's games has, top-left.
+function addArcadeButton(scene, x, y) {
+  const b = addButton(scene, x, y, 56, 56, '', { round: true, onClick: () => { location.href = 'https://jaimewongly.github.io/arcade/'; } });
+  b.add(hiIcon(scene, 0, 0, 'arcade', 34));
+  return b;
+}
+
 function addMusicButton(scene, x, y) {
-  const b = addButton(scene, x, y, 64, 58, '🎵', {
-    size: 26,
-    onClick: () => { Music.setOn(!Music.on); b.label.setAlpha(Music.on ? 1 : 0.3); },
+  const b = addButton(scene, x, y, 56, 56, '', {
+    round: true,
+    onClick: () => { Music.setOn(!Music.on); ic.setAlpha(Music.on ? 1 : 0.35); },
   });
-  b.label.setAlpha(Music.on ? 1 : 0.3);
+  const ic = hiIcon(scene, 0, 0, 'music', 32).setAlpha(Music.on ? 1 : 0.3);
+  b.add(ic);
   return b;
 }
 
 function addMuteButton(scene, x, y) {
-  const b = addButton(scene, x, y, 64, 58, Sfx.muted ? '🔇' : '🔊', {
-    size: 26,
+  const b = addButton(scene, x, y, 56, 56, '', {
+    round: true,
     onClick: () => {
       Sfx.setMuted(!Sfx.muted);
-      b.label.setText(Sfx.muted ? '🔇' : '🔊');
+      ic.swap(Sfx.muted ? 'sound-off' : 'sound');
     },
   });
+  const ic = hiIcon(scene, 0, 0, Sfx.muted ? 'sound-off' : 'sound', 32);
+  b.add(ic);
   return b;
 }
 
 // Fade between screens.
 function goTo(scene, key, data) {
   scene.input.enabled = false;
-  scene.cameras.main.fadeOut(220, 255, 233, 214);
+  scene.cameras.main.fadeOut(220, 253, 236, 203);
   scene.cameras.main.once('camerafadeoutcomplete', () => scene.scene.start(key, data));
 }
 
-function fadeIn(scene) { scene.cameras.main.fadeIn(220, 255, 233, 214); }
+function fadeIn(scene) { scene.cameras.main.fadeIn(220, 253, 236, 203); }

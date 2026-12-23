@@ -1,0 +1,216 @@
+// The arcade's cast in the pizzeria: Lion is the chef, everyone else comes in for pizza.
+// The friends are the Dress-Up Closet's own drawings (its visit.js: the same art every game shows,
+// in whatever outfit Jaime has saved for them), never redrawn here. This file only
+//   - frames each friend on their BODY (Hazel and Skunky are drawn a little to the right in their art),
+//   - adds a feeling (worried or cross brows, happy closed eyes, a little mark by the head),
+//   - and dresses Lion in a chef's hat and apron, tucked under his chin like a closet outfit.
+//
+//   PIZZA_CAST.ready                 a Promise: resolves when the drawings can be had (never rejects)
+//   PIZZA_CAST.customers             [{ id, name }], everyone but the chef
+//   PIZZA_CAST.svg(id, mood)         an SVG string, 250 x 300 units, feet at FEET; mood: wait, meh, grumpy, happy, wow
+//   PIZZA_CAST.chef(mood)            Lion in his whites, 250 x 330 units
+//   PIZZA_CAST.face(id)              where their eyes are, for the food critic's glasses
+//   PIZZA_CAST.texture(scene, key, svg, w, h, then)   draws an SVG into a Phaser picture, then calls then()
+
+const PIZZA_CAST = (() => {
+  const OL = '#7a4e32';
+  const BOX = { w: 250, h: 300, top: -45, feet: 238 };          // customers
+  const CHEF = { w: 250, h: 330, top: -75, feet: 238 };         // the chef (room for the hat)
+  const NAMES = { tumble: 'Tumble', capy: 'Capy', baba: 'Baba', skunky: 'Skunky', leelee: 'Leelee', jingles: 'Jingles', daisy: 'Daisy',
+    mabel: 'Mabel', snowball: 'Snowball', hazel: 'Hazel', pepper: 'Pepper', mochi: 'Mochi', pip: 'Pip', luigi: 'Luigi', cheese: 'Cheese', rosie: 'Rosie' };
+  const api = { BOX, CHEF, customers: [], ok: false };
+  let V = null, stage = null, n = 0;
+  const cache = {}, info = {};
+
+  // ---------- the closet's drawings ----------
+  function script(src, ms) {
+    return new Promise((done) => {
+      const s = document.createElement('script'); s.async = true; s.src = src;
+      const t = setTimeout(() => done(false), ms);
+      s.onerror = () => { clearTimeout(t); done(false); };
+      s.onload = () => { clearTimeout(t); done(true); };
+      document.head.appendChild(s);
+    });
+  }
+  const good = () => { const C = window.COZY_VISIT; return !!(C && C.drawFriend && typeof C.drawFriend('lion') === 'string'); };
+  // On the arcade's website the closet lives next door, so its newest drawings are used; anywhere
+  // else (and offline, or if that fails) this game's own copy is.
+  api.ready = (async () => {
+    try {
+      if (/\.github\.io$/.test(location.hostname)) await script('../dress-up/js/visit.js', 4000);
+      if (!good()) { window.COZY_VISIT = undefined; await script('js/visit.js?v=a1370436', 8000); }
+      if (good()) {
+        V = window.COZY_VISIT;
+        stage = document.createElement('div');
+        stage.style.cssText = 'position:absolute;left:-9999px;top:0;width:250px;height:300px;visibility:hidden;pointer-events:none';
+        document.body.appendChild(stage);
+        const have = V.friends().map((f) => f.id);
+        api.customers = Object.keys(NAMES).filter((id) => have.includes(id) && measure(id)).map((id) => ({ id, name: NAMES[id] }));
+        api.ok = !!measure('lion');
+      }
+    } catch (e) { /* fall through to the stand-ins */ }
+    if (!api.customers.length) api.customers = [{ id: 'pal-1', name: 'Biscuit' }, { id: 'pal-2', name: 'Olive' }, { id: 'pal-3', name: 'Basil' }, { id: 'pal-4', name: 'Pesto' }];
+    return api;
+  })();
+
+  // Draw a friend with only their usual visiting look (for the chef: his whites replace the closet outfit).
+  function plain(id) {
+    const P = Storage.prototype, get = P.getItem;
+    P.getItem = function (k) { return k === 'cozy.wardrobe' ? '{"v":2}' : get.call(this, k); };
+    try { return V.drawFriend(id); } finally { P.getItem = get; }
+  }
+
+  // A friend's drawing, parsed, with where their body and eyes are (in the drawing's own units).
+  function measure(id, bare) {
+    const key = id + (bare ? '|bare' : '');
+    if (key in info) return info[key];
+    let out = null;
+    try {
+      const text = bare ? plain(id) : V.drawFriend(id);
+      stage.innerHTML = text;
+      const s = stage.querySelector('svg');
+      s.setAttribute('viewBox', '0 -45 250 300'); s.setAttribute('width', '250'); s.setAttribute('height', '300');
+      const inv = s.getScreenCTM().inverse();
+      const box = (el) => {
+        const b = el.getBBox(), m = inv.multiply(el.getScreenCTM());
+        const pt = (x, y) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f];
+        const [x0, y0] = pt(b.x, b.y), [x1, y1] = pt(b.x + b.width, b.y + b.height);
+        return { x0, y0, x1, y1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+      };
+      const live = (el) => !el.closest('defs,clipPath,mask');
+      const body = [...s.querySelectorAll('path')].find((p) => live(p) && /^M70,158/.test(p.getAttribute('d') || ''));
+      const bodyCx = body ? box(body).cx : 100;
+      const pupils = [...s.querySelectorAll('ellipse')].filter((e) => live(e) && e.getAttribute('rx') === '5.33' && e.getAttribute('ry') === '10.4');
+      const eyes = pupils.length === 2 ? pupils.map((e) => box(e)).map((b) => ({ x: b.cx, y: b.cy })).sort((a, b) => a.x - b.x) : null;
+      const head = [...s.querySelectorAll('path')].find((p) => live(p) && /^M100,52 C146,52/.test(p.getAttribute('d') || ''));
+      // how much bigger than the house body this friend is drawn (Hazel and Skunky: a little)
+      const k = body ? (box(body).x1 - box(body).x0) / 83 : 1;
+      out = { text, bodyCx, eyes, k, headTop: head ? box(head).y0 : 46,
+        // without eyes we can find (Capy's sleepy ones, Jingles' smile), brows and marks go where the house face has them
+        face: eyes || [{ x: bodyCx - 23 * k, y: 104 }, { x: bodyCx + 23 * k, y: 104 }] };
+      stage.innerHTML = '';
+    } catch (e) { out = null; }
+    info[key] = out;
+    return out;
+  }
+
+  const brow = (x, y, side, mood, k) => {
+    // side: -1 the left eye, 1 the right. Cross: the inner end dips. Worried: the inner end lifts.
+    const a = mood === 'grumpy' ? [[-8.5, -20.5], [7.5, -15]] : [[-8, -15.5], [7, -20]];
+    const [p, q] = a.map(([dx, dy]) => [x + side * -dx * k, y + dy * k]);
+    return `<path d="M${p[0].toFixed(1)},${p[1].toFixed(1)} L${q[0].toFixed(1)},${q[1].toFixed(1)}" fill="none" stroke="${OL}" stroke-width="${(3.8 * k).toFixed(1)}" stroke-linecap="round"/>`;
+  };
+  const smileEye = (x, y, k) => `<path d="M${(x - 7.5 * k).toFixed(1)},${(y + 3 * k).toFixed(1)} Q${x.toFixed(1)},${(y - 9.5 * k).toFixed(1)} ${(x + 7.5 * k).toFixed(1)},${(y + 3 * k).toFixed(1)}" fill="none" stroke="${OL}" stroke-width="${(3.8 * k).toFixed(1)}" stroke-linecap="round"/>`;
+
+  // Put a feeling on a parsed drawing (in the stage), then hand back its text framed on the body.
+  function finish(M, mood, frame, extra) {
+    stage.innerHTML = M.text;
+    const s = stage.querySelector('svg');
+    const NS = 'http://www.w3.org/2000/svg';
+    const addTop = (markup) => { const g = document.createElementNS(NS, 'g'); g.innerHTML = markup; s.appendChild(g); return g; };
+    // the soft shadow belongs under the body, wherever the body is
+    const sh = [...s.querySelectorAll('ellipse')].find((e) => e.getAttribute('opacity') === '.08' && !e.closest('defs,clipPath'));
+    if (sh) sh.setAttribute('cx', M.bodyCx.toFixed(1));
+    if (extra && extra.under) {
+      // tucked under the chin: just after the belly, before the head is drawn over it
+      const belly = [...s.querySelectorAll('g[clip-path] > ellipse')].find((e) => e.getAttribute('cx') === '100' && !e.closest('defs'));
+      const g = document.createElementNS(NS, 'g'); g.innerHTML = extra.under;
+      if (belly) belly.parentNode.after(g); else s.appendChild(g);
+    }
+    if ((mood === 'happy' || mood === 'wow') && M.eyes) {
+      // closed, smiling eyes: the open ones (ring, pupil, sparkle) come off
+      [...s.querySelectorAll('ellipse, circle')].forEach((e) => {
+        if (e.closest('defs,clipPath,mask')) return;
+        const rx = e.getAttribute('rx'), ry = e.getAttribute('ry'), r = e.getAttribute('r');
+        if ((rx === '5.33' && ry === '10.4') || (rx === '8' && ry === '13') || r === '1.71') e.remove();
+      });
+      addTop(M.eyes.map((e) => smileEye(e.x, e.y + 1, M.k)).join(''));
+    }
+    if (mood === 'meh' || mood === 'grumpy') addTop(M.face.map((e, i) => brow(e.x, e.y, i ? 1 : -1, mood, M.k)).join(''));
+    if (extra && extra.over) addTop(extra.over);
+    if (mood && mood !== 'wait' && !(extra && extra.noMark)) {
+      const ex = M.bodyCx + 78 * M.k, ey = Math.max(frame.top + 30, M.headTop + 14);
+      addTop(`<g transform="translate(${ex.toFixed(1)} ${ey.toFixed(1)}) scale(1.25)">${PIZZA_ART.emoteBody(mood)}</g>`);
+    }
+    s.setAttribute('viewBox', `${(M.bodyCx - frame.w / 2).toFixed(1)} ${frame.top} ${frame.w} ${frame.h}`);
+    s.setAttribute('width', frame.w); s.setAttribute('height', frame.h);
+    s.setAttribute('xmlns', NS);
+    s.removeAttribute('class'); s.removeAttribute('style');
+    // every id in this copy gets its own number, so two pictures never share a clip
+    const tag = 'pc' + (++n) + '-';
+    let text = new XMLSerializer().serializeToString(s);
+    text = text.replace(/\bid="([^"]+)"/g, (m, a) => `id="${tag}${a}"`).replace(/url\(#([^)]+)\)/g, (m, a) => `url(#${tag}${a})`)
+      .replace(/href="#([^"]+)"/g, (m, a) => `href="#${tag}${a}"`);
+    stage.innerHTML = '';
+    return text;
+  }
+
+  // A plain stand-in friend, only if the closet's drawings can't be had at all.
+  function standIn(id, mood, chef) {
+    const fur = { 'pal-1': '#f3d7ae', 'pal-2': '#cfe3bf', 'pal-3': '#c9d9f0', 'pal-4': '#f6c5b0' }[id] || '#ffcf7a';
+    const F = chef ? CHEF : BOX;
+    const eyes = mood === 'happy' || mood === 'wow' ? smileEye(102, 108, 1) + smileEye(148, 108, 1)
+      : `<ellipse cx="102" cy="106" rx="5.33" ry="10.4" fill="${OL}"/><ellipse cx="148" cy="106" rx="5.33" ry="10.4" fill="${OL}"/>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${F.w}" height="${F.h}" viewBox="0 ${F.top} ${F.w} ${F.h}">`
+      + `<ellipse cx="125" cy="238" rx="52" ry="7" fill="#000" opacity=".08"/>`
+      + `<g stroke="${OL}" stroke-width="5" stroke-linejoin="round" fill="${fur}"><circle cx="76" cy="58" r="16"/><circle cx="174" cy="58" r="16"/>`
+      + `<path d="M95,158 C85,182 81,206 85,222 C88,236 115,238 121,230 L129,230 C135,238 162,236 165,222 C169,206 165,182 155,158 Z"/>`
+      + `<path d="M125,46 C171,46 197,68 197,106 C197,144 167,162 125,162 C83,162 53,144 53,106 C53,68 79,46 125,46 Z"/></g>`
+      + (chef ? PIZZA_ART.apron(125) + PIZZA_ART.toque(125, 46) : '')
+      + eyes + `<ellipse cx="80" cy="126" rx="11" ry="6.5" fill="#ffb0c0"/><ellipse cx="170" cy="126" rx="11" ry="6.5" fill="#ffb0c0"/>`
+      + `<path d="M116,132 Q120.5,137 125,132 Q129.5,137 134,132" fill="none" stroke="${OL}" stroke-width="3.2" stroke-linecap="round"/></svg>`;
+  }
+
+  // The food critic's things: round glasses and a notepad.
+  function criticBits(M) {
+    const [a, b] = M.face, k = M.k, r = 14.5 * k, y = (a.y + b.y) / 2;
+    const lens = (e) => `<circle cx="${e.x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="#eef7f3" fill-opacity=".4" stroke="${OL}" stroke-width="${(3.6 * k).toFixed(1)}"/>`;
+    const px = M.bodyCx + 56 * k, py = 192;
+    return lens(a) + lens(b)
+      + `<path d="M${(a.x + r).toFixed(1)},${y.toFixed(1)} L${(b.x - r).toFixed(1)},${y.toFixed(1)}" stroke="${OL}" stroke-width="${(3.6 * k).toFixed(1)}" stroke-linecap="round"/>`
+      + `<g transform="translate(${px.toFixed(1)} ${py}) rotate(8)"><rect x="-15" y="-19" width="30" height="38" rx="5" fill="#fffaf3" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/>`
+      + `<path d="M-8,-5 H8 M-8,3 H8 M-8,11 H3" stroke="#d9c7a6" stroke-width="3" stroke-linecap="round"/><rect x="-15" y="-19" width="30" height="9" rx="4" fill="#e5534b" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/></g>`;
+  }
+
+  api.svg = function (id, mood = 'wait', critic) {
+    const key = id + '|' + mood + (critic ? '|critic' : '');
+    if (cache[key]) return cache[key];
+    const M = V && measure(id);
+    return (cache[key] = M ? finish(M, mood, BOX, critic ? { over: criticBits(M) } : null) : standIn(id, mood, false));
+  };
+  // Lion the chef. mood: wait (his everyday face) or happy.
+  api.chef = function (mood = 'wait') {
+    const key = 'chef|' + mood;
+    if (cache[key]) return cache[key];
+    const M = V && measure('lion', true);
+    if (!M) return (cache[key] = standIn('chef', mood, true));
+    return (cache[key] = finish(M, mood, CHEF, { under: PIZZA_ART.apron(M.bodyCx), over: PIZZA_ART.toque(M.bodyCx, M.headTop), noMark: true }));
+  };
+  api.chefFur = '#ffcf7a';
+  api.face = (id) => { const M = V && measure(id); return M ? { eyes: M.face, bodyCx: M.bodyCx, k: M.k } : { eyes: [{ x: 102, y: 106 }, { x: 148, y: 106 }], bodyCx: 125, k: 1 }; };
+
+  // Draw an SVG into a Phaser picture of w x h pixels. then() runs once it's there.
+  api.texture = function (scene, key, text, w, h, then) {
+    if (scene.textures.exists(key)) { if (then) then(); return; }
+    const im = new Image();
+    im.onload = () => {
+      if (!scene.sys || !scene.textures || scene.textures.exists(key)) { if (then && scene.textures && scene.textures.exists(key)) then(); return; }
+      const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      scene.textures.addCanvas(key, c);
+      if (then) then();
+    };
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(text);
+  };
+  // Queue the chef's pictures in a scene's preload().
+  api.preloadChef = function (scene, px) {
+    const h = Math.round(px), w = Math.round(h * CHEF.w / CHEF.h);
+    ['wait', 'happy'].forEach((m) => {
+      const key = 'chef-' + m;
+      if (scene.textures.exists(key)) return;
+      scene.load.svg(key, URL.createObjectURL(new Blob([api.chef(m)], { type: 'image/svg+xml' })), { width: w, height: h });
+    });
+    if (!scene.textures.exists('chef-paws')) scene.load.svg('chef-paws', URL.createObjectURL(new Blob([PIZZA_ART.paws(api.chefFur)], { type: 'image/svg+xml' })), { width: 240, height: 80 });
+  };
+  return api;
+})();

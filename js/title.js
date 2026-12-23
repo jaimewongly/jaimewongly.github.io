@@ -1,14 +1,41 @@
-// The front door: logo, Sunny the mascot, and the way in.
+// The front door: the shop sign, Lion the chef with a fresh pizza, and the way in.
 
 function stageOf(scene) {
   const portrait = isPortrait(scene);
   return { portrait, W: portrait ? 720 : 1280, H: portrait ? 1280 : 720 };
 }
 
+// A cast friend's picture, added once it has been drawn (they're made on the spot, in their closet outfit).
+function addFriend(scene, id, mood, x, y, scale, depth) {
+  const B = PIZZA_CAST.BOX, key = 'cast-' + id + '-' + mood;
+  const im = scene.add.image(x, y, '__WHITE').setVisible(false).setDepth(depth || 0);
+  const res = Math.min(2.5, PIZZA_ART.RES);
+  PIZZA_CAST.texture(scene, key, PIZZA_CAST.svg(id, mood), B.w * scale * res, B.h * scale * res, () => {
+    if (!im.scene) return;
+    im.setTexture(key).setOrigin(0.5, (B.feet - B.top) / B.h).setDisplaySize(B.w * scale, B.h * scale).setVisible(true);
+  });
+  return im;
+}
+
+// Lion the chef, feet at (x, y). mood: 'wait' or 'happy'. hold: a pizza [size, toppings] on a peel in his paws.
+function addChef(scene, x, y, scale, mood, hold) {
+  const F = PIZZA_CAST.CHEF, c = scene.add.container(x, y);
+  c.add(scene.add.image(0, 0, 'chef-' + mood).setOrigin(0.5, (F.feet - F.top) / F.h).setDisplaySize(F.w * scale, F.h * scale));
+  if (hold) {
+    const hy = -40 * scale, r = 40 * scale;
+    c.add(scene.add.image(0, hy, 'peel').setDisplaySize(r * 2.6, r * 2.6));
+    c.add(scene.add.image(0, hy, 'pizza-' + hold[0] + '-baked').setDisplaySize(r * 2 * 160 / 144, r * 2 * 160 / 144));
+    const spots = [[-0.42, -0.3], [0.3, -0.45], [0.46, 0.18], [-0.18, 0.44], [0.02, -0.02]];
+    spots.forEach(([dx, dy], i) => c.add(scene.add.image(dx * r, hy + dy * r, 'top-' + hold[1][i % hold[1].length]).setDisplaySize(r * 0.6, r * 0.6).setRotation(i * 1.7)));
+    c.add(scene.add.image(0, hy, 'chef-paws').setDisplaySize(120 * scale * 1.22, 40 * scale * 1.22));
+  }
+  return c;
+}
+
 class TitleScene extends Phaser.Scene {
   constructor() { super('Title'); }
 
-  preload() { RORY.preload(this, Math.min(900, 200 * DPR * 2)); }
+  preload() { PIZZA_ART.preload(this); PIZZA_CAST.preloadChef(this, 330 * Math.min(2.5, PIZZA_ART.RES)); }
 
   create() {
     const { portrait, W, H } = stageOf(this);
@@ -16,63 +43,48 @@ class TitleScene extends Phaser.Scene {
     fadeIn(this);
     drawWallpaper(this);
 
-    // floating toppings in the background
-    const ids = TOPPING_ORDER;
-    for (let i = 0; i < 14; i++) {
-      const g = this.add.graphics();
-      drawTopping(g, ids[i % ids.length], 0, 0, 1.6, Math.random() * 6);
-      g.setPosition(Phaser.Math.Between(40, W - 40), Phaser.Math.Between(40, H - 40)).setAlpha(0.35);
-      this.tweens.add({ targets: g, y: g.y - 20, angle: Phaser.Math.Between(-30, 30), duration: 2400 + Math.random() * 2000, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-    }
+    // the chef with a fresh pizza, in front of a flat sun, and two regulars dropping by
+    const cx = portrait ? W / 2 : 330, floor = 640;
+    const g = this.add.graphics();
+    g.fillStyle(0xffe19a).fillCircle(cx, floor - 250, 236);
+    g.lineStyle(LINE, OLN).strokeCircle(cx, floor - 250, 236);
+    g.fillStyle(0xfff0c4).fillCircle(cx, floor - 250, 196);
+    // the regulars: the closet's first two favourites, or Daisy and Leelee
+    let pals = [];
+    try { pals = (window.COZY_VISIT && window.COZY_VISIT.favourites()) || []; } catch (e) { pals = []; }
+    const pool = PIZZA_CAST.customers.map(c => c.id);
+    pals = pals.filter(id => pool.includes(id)).concat(['daisy', 'leelee', 'mochi'].filter(id => pool.includes(id)), pool).filter((id, i, a) => a.indexOf(id) === i).slice(0, 2);
+    const pal = (id, dx, mood) => {
+      const f = addFriend(this, id, mood, cx + dx, floor - 6, 1.02, 1);
+      if (!CALM) this.tweens.add({ targets: f, y: f.y - 8, duration: 900 + Math.abs(dx), yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    };
+    if (pals[0]) pal(pals[0], -196, 'happy');
+    if (pals[1]) pal(pals[1], 196, 'wow');
+    const chef = addChef(this, cx, floor + 26, 1.22, 'happy', [4, ['pepperoni', 'basil', 'mushroom']]).setDepth(2);
+    if (!CALM) this.tweens.add({ targets: chef, y: chef.y - 6, duration: 1300, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    // the floorboard they stand on
+    const fl = this.add.graphics().setDepth(0.5);
+    fl.fillStyle(hex(THEME.wood)).fillRoundedRect(cx - 330, floor - 22, 660, 26, 13);
+    fl.lineStyle(LINE, OLN).strokeRoundedRect(cx - 330, floor - 22, 660, 26, 13);
 
-    const mx = portrait ? W / 2 : 300, my = portrait ? 400 : 360;
-    // a sunny glow behind Sunny
-    const glow = this.add.graphics({ x: mx, y: my + 10 });
-    this.tweens.add({ targets: glow, angle: 360, duration: 40000, repeat: -1 });
-    glow.fillStyle(0xffffff, 0.5).fillCircle(0, 0, 190);
-    glow.fillStyle(0xfff3c4, 0.8).fillCircle(0, 0, 150);
-    for (let i = 0; i < 12; i++) {
-      const a = i / 12 * Math.PI * 2;
-      glow.fillStyle(0xffd166, 0.4).fillTriangle(
-        Math.cos(a - 0.12) * 160, Math.sin(a - 0.12) * 160,
-        Math.cos(a + 0.12) * 160, Math.sin(a + 0.12) * 160,
-        Math.cos(a) * 215, Math.sin(a) * 215);
-    }
+    // the shop sign
+    const lx = portrait ? W / 2 : 900, ly = portrait ? 800 : 214;
+    const sg = this.add.graphics().setDepth(3);
+    drawCard(sg, lx - 280, ly - 112, 560, 224, { r: 28 });
+    const sunny = this.add.image(lx - 262, ly - 100, 'sunny').setDisplaySize(132, 132).setAngle(-14).setDepth(4);
+    if (!CALM) this.tweens.add({ targets: sunny, angle: -8, duration: 1500, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    addText(this, lx + 6, ly - 34, 'Sunny Slice', 88, THEME.red, { fontStyle: '600' }).setOrigin(0.5).setDepth(4);
+    addText(this, lx + 6, ly + 40, 'P I Z Z E R I A', 34, THEME.ink, { fontStyle: '600' }).setOrigin(0.5).setDepth(4);
+    addText(this, lx + 6, ly + 82, 'Run the busiest pizza kitchen in town!', 23, THEME.inkSoft).setOrigin(0.5).setDepth(4);
 
-    const sunny = this.add.graphics();
-    drawMascot(sunny, 0, 0, 1.45);
-    sunny.setPosition(mx, my);
-    this.tweens.add({ targets: sunny, y: my - 14, angle: 4, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    const by = portrait ? 1010 : 430;
+    addButton(this, lx, by, 360, 88, 'Open the shop!', { size: 36, kind: 'go', onClick: () => goTo(this, 'Days') }).setDepth(4);
+    addButton(this, lx, by + 106, 360, 74, 'Kitchen Shop', { size: 30, kind: 'warm', onClick: () => goTo(this, 'Shop', { back: 'Title' }) }).setDepth(4);
 
-    // Chef Rory, leaning in next to Sunny
-    if (this.textures.exists('rory-idle')) {
-      const rx = portrait ? W / 2 + 230 : mx + 215, ry = portrait ? my + 250 : my + 250;
-      const rory = this.add.image(rx, ry, 'rory-idle').setOrigin(0.5, (RORY.FEET - RORY.TOP) / RORY.H);
-      rory.setDisplaySize(RORY.W * 300 / RORY.H, 300);
-      this.tweens.add({ targets: rory, angle: 3, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-    }
-
-    // logo
-    const lx = portrait ? W / 2 : 880, ly = portrait ? 720 : 200;
-    const t1 = addText(this, lx, ly, 'Sunny Slice', portrait ? 92 : 96, THEME.red, { fontStyle: '600', stroke: '#ffffff', strokeThickness: 14 }).setOrigin(0.5);
-    t1.setShadow(0, 6, 'rgba(90,61,58,0.25)', 0, true, true);
-    const t2 = addText(this, lx, ly + (portrait ? 82 : 86), 'P I Z Z E R I A', portrait ? 40 : 42, THEME.ink, { fontStyle: '600', stroke: '#ffffff', strokeThickness: 8 }).setOrigin(0.5);
-    addText(this, lx, ly + (portrait ? 140 : 146), 'Run the busiest pizza kitchen in town!', 26, THEME.inkSoft).setOrigin(0.5);
-    this.tweens.add({ targets: t1, scale: 1.04, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-
-    const by = portrait ? 960 : 470;
-    addButton(this, lx, by, 340, 88, 'Open the shop!', {
-      size: 36, fill: THEME.red, edge: THEME.redDark, color: '#ffffff',
-      onClick: () => goTo(this, 'Days'),
-    });
-    addButton(this, lx, by + 108, 340, 74, 'Kitchen Shop', {
-      size: 30, fill: THEME.sun, edge: THEME.sunDark,
-      onClick: () => goTo(this, 'Shop', { back: 'Title' }),
-    });
-
-    addCoinPill(this, W - 110, 50);
-    addMuteButton(this, 54, 50);
-    addMusicButton(this, 126, 50);
-    addText(this, W / 2, H - 28, 'Made by Jaime', 20, THEME.inkSoft).setOrigin(0.5);
+    addCoinPill(this, W - 110, 50).setDepth(5);
+    addArcadeButton(this, 50, 50).setDepth(5);
+    addMuteButton(this, 120, 50).setDepth(5);
+    addMusicButton(this, 190, 50).setDepth(5);
+    addText(this, lx, H - 30, 'Made by Jaime', 20, THEME.inkSoft).setOrigin(0.5);
   }
 }

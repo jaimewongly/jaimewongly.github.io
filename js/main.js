@@ -45,5 +45,7 @@
         new Promise(r => setTimeout(r, 2500)),
       ])
     : Promise.resolve();
-  fontReady.then(startGame, startGame);
+  // The cast's drawings come first (Lion and his customers), then the font, then the game.
+  const go = () => { CUSTOMERS.length = 0; PIZZA_CAST.customers.forEach(c => CUSTOMERS.push(c)); startGame(); };
+  Promise.all([fontReady.catch(() => {}), PIZZA_CAST.ready]).then(go, go);
 })();

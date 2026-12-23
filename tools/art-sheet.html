@@ -1,0 +1,18 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Sunny Slice art sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<style>body{margin:0;padding:16px;background:#fdeccb;font:600 13px Fredoka,sans-serif;color:#7a4e32}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin-bottom:18px}
+.it{text-align:center}.it svg{display:block;margin:0 auto 4px}</style>
+<body><div id="big" class="row"></div><div id="small" class="row"></div>
+<script src="../js/pizza-art.js"></script>
+<script>
+const q = new URLSearchParams(location.search), only = q.get('only'), K = +(q.get('k') || 1.56);
+const rows = PIZZA_ART.sheet().concat(['oven','ovenSpeed','dough','doughSpeed','table','topSpeed','shoes','tray','radio','lights','olive','pepper','pineapple','basil'].map(id => ['icon-' + id, PIZZA_ART.icon(id), 100, 100]));
+[4,2,1].forEach((s,i) => rows.push(['dressed-' + s, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -80 160 160">' + PIZZA_ART.dressed(s, [['pepperoni','olive','basil'],['mushroom','pepper'],['pineapple']][i]) + '</svg>', 80, 80]));
+['meh','grumpy','happy','wow'].forEach(e => rows.push(['emote-' + e, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-22 -22 44 44">' + PIZZA_ART.emoteBody(e) + '</svg>', 44, 44]));
+function put(el, k) { rows.forEach(([key, s, w, h]) => { if (only && !new RegExp(only).test(key)) return;
+  const d = document.createElement('div'); d.className = 'it';
+  d.innerHTML = s.replace(/<svg([^>]*?)\swidth="[^"]*"\sheight="[^"]*"/, '<svg$1').replace('<svg', `<svg width="${w * k}" height="${h * k}"`) + (k > 1 ? key : '');
+  el.appendChild(d); }); }
+put(big, K); put(small, 0.52);
+</script>

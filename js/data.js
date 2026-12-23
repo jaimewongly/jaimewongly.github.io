@@ -14,21 +14,9 @@ function unlockedToppings() {
   return TOPPING_ORDER.filter(id => TOPPINGS[id].starter || Save.has(TOPPINGS[id].shop));
 }
 
-// Customers are little animal friends. kind decides the ears and face.
-const CUSTOMERS = [
-  { name: 'Pip', kind: 'bunny', fur: '#fff3f6', inner: '#ffc2d4', shirt: '#a7d8ff' },
-  { name: 'Bramble', kind: 'bear', fur: '#c48a5c', inner: '#e8b98f', shirt: '#9be3c6' },
-  { name: 'Lily', kind: 'frog', fur: '#9adf7e', inner: '#c9f2b5', shirt: '#ffb3c7' },
-  { name: 'Miso', kind: 'cat', fur: '#ffb86b', inner: '#ffd9b0', shirt: '#c7b8ff' },
-  { name: 'Waddles', kind: 'duck', fur: '#ffe36b', inner: '#fff1a8', shirt: '#ff9e9e' },
-  { name: 'Truffle', kind: 'pig', fur: '#ffc4cf', inner: '#ff9fb2', shirt: '#b5e48c' },
-  { name: 'Coco', kind: 'mouse', fur: '#c9c3d6', inner: '#ffc2d4', shirt: '#ffd166' },
-  { name: 'Juniper', kind: 'fox', fur: '#ff9452', inner: '#fff3e6', shirt: '#8fd3ff' },
-  { name: 'Biscuit', kind: 'bear', fur: '#f2d3a0', inner: '#fff0d6', shirt: '#ffadad' },
-  { name: 'Clover', kind: 'bunny', fur: '#d8c3a5', inner: '#ffd6e0', shirt: '#bdb2ff' },
-  { name: 'Sprout', kind: 'frog', fur: '#7fd1b9', inner: '#c8f5e8', shirt: '#ffd6a5' },
-  { name: 'Mochi', kind: 'cat', fur: '#f4f1ee', inner: '#ffc2d4', shirt: '#a0c4ff' },
-];
+// Customers are the arcade's cast (everyone but Lion, who's the chef). The list is filled in when the
+// game starts, from the Dress-Up Closet's drawings (js/pizza-cast.js): [{ id, name }].
+const CUSTOMERS = [];
 
 // Pizza sizes, counted in quarters: a quarter, a half or a whole pizza.
 const SIZE_NAMES = { 1: 'Quarter', 2: 'Half', 4: 'Whole' };
@@ -39,7 +27,7 @@ const DOUGH_TIME = { 1: 2, 2: 3, 4: 4 };   // seconds for the dough maker, befor
 // sizes = sizes people order, tops = how many toppings (min, max), patience = seconds of waiting.
 const DAYS = [
   { n: 1, title: 'Grand Opening', dur: 75, every: [15, 19], sizes: [1], tops: [1, 1], patience: 80, goal: 35, tip: 'Tap ¼ on the dough maker to start the first pizza!' },
-  { n: 2, title: 'Second Helpings', dur: 85, every: [12, 15], sizes: [1, 2], tops: [1, 1], patience: 65, goal: 75, tip: 'Tap several things in a row: Rory will do them in order.' },
+  { n: 2, title: 'Second Helpings', dur: 85, every: [12, 15], sizes: [1, 2], tops: [1, 1], patience: 65, goal: 75, tip: 'Tap several things in a row: Lion will do them in order.' },
   { n: 3, title: 'Lunch Crowd', dur: 95, every: [9, 12], sizes: [1, 2], tops: [1, 2], patience: 52, goal: 100, tip: 'An oven holds four quarters: bake two pizzas at once!' },
   { n: 4, title: 'Whole Pies', dur: 100, every: [8.5, 11], sizes: [1, 2, 4], tops: [1, 2], patience: 48, goal: 110, tip: 'Whole pizzas pay the most, but take the longest.' },
   { n: 5, title: 'Rush Hour', dur: 110, every: [7.5, 10], sizes: [1, 2, 4], tops: [1, 2], patience: 44, goal: 115, rush: true, tip: 'Halfway through, a crowd arrives. Get ready!' },
@@ -47,7 +35,7 @@ const DAYS = [
   { n: 7, title: 'Picnic Party', dur: 120, every: [6.5, 9], sizes: [1, 2, 4], tops: [2, 3], patience: 40, goal: 135, rush: true, tip: 'Happy customers in a row make a Hot Streak!' },
   { n: 8, title: 'The Food Critic', dur: 125, every: [6, 8.5], sizes: [1, 2, 4], tops: [1, 3], patience: 39, goal: 165, critic: true, tip: 'A food critic visits today: impatient, but tips big!' },
   { n: 9, title: 'Pizza Festival', dur: 135, every: [5.5, 7.5], sizes: [2, 4], tops: [2, 3], patience: 37, goal: 215, rush: true, tip: 'The whole town is hungry. Go go go!' },
-  { n: 10, title: 'Big Cheese Day', dur: 145, every: [5, 7], sizes: [1, 2, 4], tops: [2, 3], patience: 36, goal: 220, rush: true, critic: true, tip: 'The busiest day of all. You\'ve got this, Rory!' },
+  { n: 10, title: 'Big Cheese Day', dur: 145, every: [5, 7], sizes: [1, 2, 4], tops: [2, 3], patience: 36, goal: 220, rush: true, critic: true, tip: 'The busiest day of all. You\'ve got this, Lion!' },
 ];
 // After day 10 you can keep playing Free Play days for a high score.
 const FREE_PLAY = Object.assign({}, DAYS[9], { n: 11, title: 'Free Play', dur: 150, goal: 240, tip: 'Free Play: how much can you earn?' });
