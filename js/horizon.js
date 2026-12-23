@@ -22,7 +22,8 @@
   }
   const gull = (x, y, s, t) =>
     `<svg class="hz-bob" style="left:${x}vw;top:${y}vh;width:${s * 3}px;height:${s * 2}px;--dy:4px;--t:${t}s" viewBox="${-s * 1.5} ${-s} ${s * 3} ${s * 2}">` +
-    `<path d="M${-s} 0 Q${-s / 2} ${r1(-s * 0.7)} 0 0 Q${s / 2} ${r1(-s * 0.7)} ${s} 0" fill="none" stroke="#6f9aa8" stroke-opacity=".35" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    // the arcade's far-bird mark (two wing arcs and a small body), drawn 10 units to a wing and scaled to s
+    `<g transform="translate(0 ${r1(s * 0.1)}) scale(${s / 10})" opacity=".35"><path d="M-10 -2.6Q-5.4 -6.4 -1.2 -1.2Q0 0.4 1.2 -1.2Q5.4 -6.4 10 -2.6" fill="none" stroke="#7a4e32" stroke-width="${r1(22 / s)}" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-0.4" r="1.7" fill="#7a4e32"/></g></svg>`;
   // a sea band starting dy below the horizon
   const band = (dy, fill, amp, len, bob = 0) =>
     `<svg class="${bob ? "hz-bob" : ""}" style="left:-4%;top:calc(var(--hz) + ${dy}vh);width:108%;height:calc(102vh - var(--hz) - ${dy}vh);--dy:3px;--t:${bob}s" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMin slice">` +

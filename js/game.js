@@ -665,7 +665,7 @@
       if (comp.length >= 5 && R() < 0.6) picks.push(ART.hut);
       while (picks.length < spots.length) {
         const x = R();
-        picks.push(x < 0.3 ? ART.flower(flowers[Math.floor(R() * flowers.length)]) : x < 0.5 ? ART.shell : x < 0.65 ? ART.star : x < 0.75 ? ART.palm : "");
+        picks.push(x < 0.3 ? ART.flower(flowers[Math.floor(R() * flowers.length)]) : x < 0.5 ? ART.shell : x < 0.65 ? ART.stars[Math.floor(R() * ART.stars.length)] : x < 0.75 ? ART.palm : "");
       }
       spots.sort(() => R() - 0.5).forEach((j, n) => addDeco(j, picks[n], n));
       if (!spots.length) addDeco(comp[0], ART.flower(flowers[Math.floor(R() * flowers.length)]), 0);
@@ -674,7 +674,8 @@
     const seas = [];
     P.sol.forEach((v, i) => { if (v === SEA) seas.push(i); });
     const turtles = Math.min(seas.length, 1 + Math.floor(P.w / 5));
-    for (let t = 0; t < turtles; t++) addDeco(seas[Math.floor(R() * seas.length)], ART.turtle, t + 3);
+    // each turtle is turned its own way, up to 60 degrees either side so the face never ends up upside down (turned, not moving)
+    for (let t = 0; t < turtles; t++) addDeco(seas[Math.floor(R() * seas.length)], ART.turtle.replace("<svg ", `<svg style="transform:rotate(${Math.floor(R() * 121) - 60}deg)" `), t + 3);
   }
   function addDeco(i, svg, n) {
     if (!svg || cells[i].querySelector(".deco")) return;
