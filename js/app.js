@@ -469,7 +469,7 @@
       blk("", 0, 3 * S, 2 * S, S, "wood", 3) + blk("", 3 * S, 2 * S, S, 2 * S, "wood", 5) +
       blk("demo-v", 2 * S, 0, S, 2 * S, "wood", 1) + blk("demo-h", 0, S, 2 * S, S, "hero", 0) + `</svg>`;
   }
-  $("help-btn").addEventListener("click", () => $("help").showModal());
+  $("help-btn").addEventListener("click", () => { $("help").showModal(); $("help").scrollTop = 0; });
   $("help").addEventListener("close", () => { if (!store.seenHow) { store.seenHow = true; save(); } });
   $("settings-btn").addEventListener("click", () => { $("opt-sound").checked = store.sound; $("settings").showModal(); });
   $("opt-sound").addEventListener("change", (e) => { store.sound = e.target.checked; SND.set(store.sound); save(); });
@@ -497,6 +497,6 @@
   SND.set(store.sound);
   if (window.HOUSE_KIT && HOUSE_KIT.tapSound) HOUSE_KIT.tapSound(() => SND.tap());
   openLevel();
-  if (!store.seenHow) $("help").showModal();
+  if (!store.seenHow) { $("help").showModal(); $("help").scrollTop = 0; }
   window.TOYBOX_APP = { get pos() { return pos; }, get blocks() { return blocks; }, get moves() { return moves; }, get done() { return done; }, get fewest() { return fewest; }, get fx() { return fxParts.length; }, store, openLevel };   // for testing
 })();
