@@ -380,7 +380,8 @@
     repetition: () => 'The same position came up three times.',
     material: () => 'Neither side has enough pieces left to checkmate.',
   };
-  // the win card sits in the middle of the board, kept on screen
+  // the win card sits over the board, kept on screen. On phones it sits half its own height lower (its top
+  // edge at the board's middle), so the falling pieces have further to drop before they land on it.
   function cardOverBoard(card, board) {
     if (!card || !board) return;
     card.style.translate = "";
@@ -388,8 +389,9 @@
     const p = card.offsetParent, o = p ? p.getBoundingClientRect() : { left: 0, top: 0 };
     const b = board.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
     if (!b.height || h > innerHeight - 16) return;
+    const drop = innerWidth <= 600 ? h / 2 : 0;
     const x = Math.max(8, Math.min(innerWidth - w - 8, b.left + b.width / 2 - w / 2));
-    const y = Math.max(8, Math.min(innerHeight - h - 8, b.top + b.height / 2 - h / 2));
+    const y = Math.max(8, Math.min(innerHeight - h - 12, b.top + b.height / 2 - h / 2 + drop));
     card.style.translate = `${Math.round(x - o.left - card.offsetLeft)}px ${Math.round(y - o.top - card.offsetTop)}px`;
   }
   const winOverBoard = () => cardOverBoard($('endCard').querySelector('.card'), $('board'));
@@ -457,21 +459,61 @@
     }
     cardT = setTimeout(showCard, st.reason === 'resign' || reduced() ? 100 : 700);
   }
-  function closeEnd() { disarm(); $('endCard').hidden = true; $('party').innerHTML = ''; if (G) drawBars(); }
+  function closeEnd() { disarm(); $('endCard').hidden = true; stopRain(); if (G) drawBars(); }
+  // the themed win: chess pieces from the game's own set rain from the top. One that lands on the card bounces
+  // off its top edge with a little squash, tumbles off the nearer side and falls on down the screen; one that misses the card
+  // just falls past. They are drawn behind the card, so its words and buttons stay clear. The beaten side's
+  // pieces spin as they fall.
+  let rain = [], rainT = [], rainRaf = 0, rainLast = 0;
+  function stopRain() {
+    rainT.forEach(clearTimeout); rainT = []; rain = [];
+    cancelAnimationFrame(rainRaf); rainRaf = 0; $('party').innerHTML = '';
+  }
+  function rainTick(now) {
+    rainRaf = 0;
+    const f = Math.max(0, Math.min(3, (now - rainLast) / (1000 / 60))); rainLast = now;
+    const cardEl = $('endCard').hidden ? null : $('endCard').querySelector('.card'), c = cardEl ? cardEl.getBoundingClientRect() : null;
+    rain = rain.filter((b) => {
+      const was = b.y;
+      b.vy = Math.min(13, b.vy + 0.4 * f); b.x += b.vx * f; b.y += b.vy * f; b.a += b.va * f;
+      b.sq = Math.max(0, b.sq - 0.085 * f);
+      const R = b.sz * 0.44;
+      // the card's top edge is a shelf: land, squash, hop towards the nearer side
+      if (c && !b.off && b.vy > 0 && b.x > c.left + R * 0.2 && b.x < c.right - R * 0.2 && b.y + R >= c.top && was + R <= c.top + 3) {
+        const mid = (c.left + c.right) / 2, out = b.x === mid ? (Math.random() < 0.5 ? -1 : 1) : Math.sign(b.x - mid);
+        b.y = c.top - R;
+        b.vy = -(b.vy * 0.42 + 2.4);
+        b.vx = out * Math.min(4.4, Math.abs(b.vx) * 0.5 + 1.7 + Math.random() * 1.2);
+        b.va = b.vx * 0.045 * (b.spinny ? 1.8 : 1);
+        b.sq = 1; b.hit = true;
+      }
+      // the screen's sides hold a piece in, so one that tumbled off the card drops down beside it; once it is
+      // past the top edge it drifts back in a little, and comes out from behind the card lower down the screen
+      if (b.x < R * 0.5 && b.vx < 0) { b.x = R * 0.5; b.vx = 0; }
+      if (b.x > innerWidth - R * 0.5 && b.vx > 0) { b.x = innerWidth - R * 0.5; b.vx = 0; }
+      if (c && b.hit && !b.off && b.y - R > c.top) { b.off = true; b.vx = (b.x < (c.left + c.right) / 2 ? 1 : -1) * (0.5 + Math.random() * 1.3); }
+      const sx = 1 + 0.26 * b.sq, sy = 1 - 0.3 * b.sq;
+      b.el.style.transform = `translate(${(b.x - b.sz / 2).toFixed(1)}px, ${(b.y - b.sz * 0.55 + b.sz * 0.16 * b.sq).toFixed(1)}px) scale(${sx.toFixed(3)}, ${sy.toFixed(3)}) rotate(${(b.a * 57.3).toFixed(1)}deg)`;
+      if (b.y - b.sz > innerHeight + 10) { b.el.remove(); return false; }
+      return true;
+    });
+    if (rain.length) rainRaf = requestAnimationFrame(rainTick);
+  }
   function party() {
-    // crowns and hearts float down (the themed win)
-    const box = $('party'); box.innerHTML = '';
-    const crown = '<svg viewBox="0 0 40 40"><path d="M5,30 L4,10 L14,18 L20,6 L26,18 L36,10 L35,30 Z" fill="#ffd166" stroke="#7a4e32" stroke-width="3" stroke-linejoin="round"/></svg>';
-    const heart = '<svg viewBox="0 0 40 40"><path d="M20,34 C6,24 4,14 11,10 C15,8 18,10 20,14 C22,10 25,8 29,10 C36,14 34,24 20,34 Z" fill="#ff8fb8" stroke="#7a4e32" stroke-width="3" stroke-linejoin="round"/></svg>';
-    for (let i = 0; i < 26; i++) {
+    stopRain();
+    if (reduced()) return;
+    const box = $('party'), s = $('board').getBoundingClientRect().width / 8, rnd = (a, b) => a + Math.random() * (b - a);
+    const TYPES = ['p', 'p', 'p', 'n', 'b', 'r', 'q', 'k'], lost = G.you === 0 ? 'b' : 'w', kit = look();
+    for (let i = 0; i < 30; i++) rainT.push(setTimeout(() => {
+      const side = i % 2 ? 'b' : 'w', spinny = side === lost, sz = s * rnd(0.8, 1.05);
       const el = document.createElement('i');
-      el.innerHTML = i % 3 ? heart : crown;
-      el.style.left = Math.random() * 100 + 'vw';
-      el.style.animationDuration = 2.6 + Math.random() * 2 + 's';
-      el.style.animationDelay = Math.random() * 1.2 + 's';
-      el.style.setProperty('--r', (Math.random() * 360 - 180) + 'deg');
+      el.style.width = sz + 'px'; el.style.height = sz * 1.1 + 'px';
+      el.innerHTML = Art.piece(TYPES[i % TYPES.length], side, kit);
       box.appendChild(el);
-    }
+      rain.push({ el, sz, spinny, x: rnd(18, innerWidth - 18), y: -s - rnd(0, 40), vx: rnd(-0.6, 0.6), vy: rnd(1, 3), a: rnd(-0.4, 0.4),
+        va: spinny ? rnd(0.1, 0.19) * (Math.random() < 0.5 ? -1 : 1) : rnd(-0.03, 0.03), sq: 0 });
+      if (!rainRaf) { rainLast = performance.now(); rainRaf = requestAnimationFrame(rainTick); }
+    }, rnd(0, 2200)));
   }
   $('againBtn').addEventListener('click', () => { closeEnd(); startGame(G.pal, S.side); });
   $('admireBtn').addEventListener('click', () => { closeEnd(); tip('Admiring the board. <b>Show the result</b> brings the card back.'); });
