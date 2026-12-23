@@ -152,6 +152,7 @@
     if (game.solved) { board.joy = true; board.update({ instant: true }); board.setGlow(true, { instant: true }); }
     else board.update({ instant: true });
     $('fx').innerHTML = ''; $('snow').innerHTML = ''; hideToast();
+    clearInterval(snowing); snowing = 0; if (window.Snowman) Snowman.stop();
     $('logo').innerHTML = Art.pom('idle');
     cursor = null; board.setCursor(null);
     $('rule').innerHTML = (p.k === 2 ? '<b>Two</b> stars' : '<b>One</b> star') + ' in every row, column and patch. Stars never touch.';
@@ -477,9 +478,12 @@
   });
 
   /* ---------- the win ----------
-     The stars hop, the window glows patch by patch, snow falls and Snowball pops up: about 2 seconds in all,
-     then the card. A tap (or key) anywhere skips straight to the end. */
-  let winTimers = [], winRunning = false, winSkip = null;
+     The stars hop while the first snowball rolls in; on the waltz's three beats the snowballs stack into a snowman
+     (js/snowman.js: Jaime's pick, 2026-12-23) as the window warms patch by patch with a few gentle sparkles and
+     Snowball pops up. A scarf, a carrot nose, and one of the window's stars as his hat; then the snow starts to
+     fall and the card comes, about 3.4 seconds in all. The snow keeps falling, over the card too.
+     A tap (or key) anywhere skips straight to the end. */
+  let winTimers = [], winRunning = false, winSkip = null, snowing = 0;
   const later = (ms, f) => winTimers.push(setTimeout(f, ms));
   function win() {
     if (game.solved) return;
@@ -496,14 +500,25 @@
     let glowOn = false, pomOn = false;
     const glow = (instant) => {
       if (glowOn) return; glowOn = true; board.setGlow(true, instant ? { instant: true } : { step: GSTEP });
-      if (reduced) return;
+      if (!reduced) twinkles();
+    };
+    // the snow: it starts once the snowman is finished and keeps coming down, lightly, until the next window
+    let snowOn = false;
+    const snow = (waves) => {
+      if (snowOn) return; snowOn = true;
       snowfall();
       // two waves of the bigger outlined snowflakes, the second right behind the first (not after a skip)
-      if (!instant) { bigFlakes(0); later(600, () => bigFlakes(1)); }
+      if (waves) { bigFlakes(0); later(600, () => bigFlakes(1)); }
+      clearInterval(snowing);
+      snowing = setInterval(() => { if (document.visibilityState === 'visible') snowfall(10); }, 1700);
     };
     const pom = () => { if (pomOn) return; pomOn = true; showPom(); SND.cheer(); };
-    SND.win();
-    if (reduced) { board.update({ instant: true }); glow(true); later(400, card); return; }
+    // the waltz starts as the first snowball lands, so the three snowballs land on its three beats
+    let sung = false;
+    const here = game, sing = () => { if (!sung && game === here) { sung = true; SND.win(); } };
+    if (reduced) { sing(); board.update({ instant: true }); glow(true); later(400, card); return; }
+    const B0 = Snowman.BEAT[0] * 1000;
+    setTimeout(sing, B0);
     winRunning = true; refresh();
     // each star smiles and hops, one after another, in reading order
     const stars = []; for (let i = 0; i < p.N; i++) if (board.stars[i]) stars.push(i);
@@ -514,17 +529,37 @@
       g.classList.remove('hop'); g.getBoundingClientRect(); g.classList.add('hop');
     }));
     // then the window lights up warm, patch by patch, snow starts to fall and Snowball pops up to cheer
-    const t1 = 80 + stars.length * STEP + 150, GSTEP = Math.min(70, 600 / p.n);
+    const t1 = Math.max(80 + stars.length * STEP + 150, B0), GSTEP = Math.min(70, 600 / p.n);
     later(t1, () => glow(false));
     later(t1 + p.n * GSTEP + 50, pom);
-    // the card waits until the second wave of big snowflakes is well into the window
-    later(Math.max(t1 + p.n * GSTEP + 650, t1 + 1950), card);
+    // the snowman: his hat is the window's star nearest his corner (it gives a hop as its twin leaps over)
+    let hatFrom = null;
+    Snowman.start({
+      left: $('app').getBoundingClientRect().left,
+      star: () => {
+        const b = $('board').getBoundingClientRect(), vb = $('board').viewBox.baseVal, u = b.width / vb.width;
+        let best = null;
+        for (const i of stars) {
+          const x = b.left + ((i % p.n) + 0.5 - vb.x) * u, y = b.top + (((i / p.n) | 0) + 0.5 - vb.y) * u, d = Math.hypot(x - b.left, y - b.bottom);
+          if (!best || d < best.d) best = { x, y, d, i, size: u * 0.92 };
+        }
+        hatFrom = best ? best.i : null;
+        return best;
+      },
+      onHat: () => {
+        const g = game === here && hatFrom != null && board.cellEl[hatFrom];
+        if (g) { g.classList.remove('hop'); g.getBoundingClientRect(); g.classList.add('hop'); }
+      },
+    });
+    later(Snowman.T_HATTED * 1000, () => snow(true));
+    later(Snowman.T_CARD * 1000, card);
     winSkip = () => {
       winTimers.forEach(clearTimeout); winTimers = [];
       $('snow').querySelectorAll('.big').forEach((d) => d.remove());
       stars.forEach(joyStar);
       if (glowOn) board.setGlow(true, { instant: true, force: true }); else glow(true);
       if (!pomOn) { pomOn = true; showPom(); }
+      sing(); Snowman.finish(); snow(false);
       card();
     };
   }
@@ -545,8 +580,8 @@
   }
 
   /* snowflakes drift slowly down the whole screen, swaying as they go */
-  function snowfall() {
-    const box = $('snow'), W = window.innerWidth, H = window.innerHeight, N = W < 500 ? 30 : 44;
+  function snowfall(few) {
+    const box = $('snow'), W = window.innerWidth, H = window.innerHeight, N = few || (W < 500 ? 30 : 44);
     for (let k = 0; k < N; k++) {
       const d = document.createElement('i'), s = 10 + Math.random() * 16;
       d.style.width = d.style.height = s + 'px';
@@ -560,6 +595,22 @@
       }
       const an = d.animate(kf, { duration: 4200 + Math.random() * 2800, delay: Math.random() * 1600, easing: 'linear', fill: 'both' });
       an.onfinish = () => d.remove();
+    }
+  }
+  /* a gentle sparkle in the lit window (kept from the old win, softly): a few small white twinkles on the panes,
+     each one opening and closing now and then. Flat shapes, no glow; they go with the next window. */
+  function twinkles() {
+    const fx = $('fx');
+    if (fx.querySelector('.twk')) return;
+    const b = $('board').getBoundingClientRect(), w = $('wrap').getBoundingClientRect(), vb = $('board').viewBox.baseVal, u = b.width / vb.width;
+    const free = []; for (let i = 0; i < p.N; i++) if (!board.stars[i]) free.push(i);
+    for (let k = 0, n = Math.min(free.length, p.n + 2); k < n; k++) {
+      const i = free.splice(Math.floor(Math.random() * free.length), 1)[0], d = document.createElement('i'), s = Math.max(11, Math.min(18, u * 0.32)) * (0.8 + Math.random() * 0.45);
+      const x = b.left - w.left + ((i % p.n) + 0.25 + Math.random() * 0.5 - vb.x) * u, y = b.top - w.top + (((i / p.n) | 0) + 0.25 + Math.random() * 0.5 - vb.y) * u;
+      d.className = 'twk';
+      d.style.cssText = `left:${(x / w.width * 100).toFixed(2)}%;top:${(y / w.height * 100).toFixed(2)}%;width:${s.toFixed(1)}px;height:${s.toFixed(1)}px;animation-delay:${(k * 0.37 + Math.random() * 0.5).toFixed(2)}s;animation-duration:${(3.4 + Math.random() * 1.6).toFixed(2)}s`;
+      d.innerHTML = `<svg viewBox="-0.5 -0.5 1 1">${Art.sparkle(0, 0, 0.44, '#ffffff').replace('/>', ' stroke="#eaa63f" stroke-width="0.07" stroke-linejoin="round"/>')}</svg>`;
+      fx.appendChild(d);
     }
   }
   // bigger flat snowflakes with the house brown outline drift down the whole window in two waves (Jaime liked these);
@@ -608,6 +659,12 @@
       : `Window ${idx + 1} · ${p.n}×${p.n} ${DIFF_NAME[S.settings.diff]} · ${fmt(ms)}`;
     $('winBest').innerHTML = isBest ? HOUSE_ICONS.svg('star') + (prevBest ? ' New best time!' : isDaily() ? ' Your first daily window!' : ' Your first time at this size!') : 'Best ' + fmt(prevBest);
     $('win').hidden = false; winOverBoard();
+    // the card's buttons stay clear: where the snowman's head would be over them (short screens), he peeks up from
+    // lower down. Measured once the card has finished sliding in.
+    later(420, () => {
+      const sm = window.Snowman && Snowman.reach(), row = $('win').querySelector('.row').getBoundingClientRect();
+      if (sm && !$('win').hidden && row.left < sm.right && row.bottom + 4 > sm.top) Snowman.lower(row.bottom + 4 - sm.top);
+    });
     $('winNext').focus();
   }
   function closeWin(quiet) {
@@ -617,6 +674,8 @@
     // on a small screen Snowball stands over the corner of the window: he hops up into the header instead
     const pom = $('fx').querySelector('.pom:not(.out)');
     if (pom && wasOpen && !quiet) { pom.remove(); $('logo').innerHTML = Art.pom('tada'); }
+    // "Admire it": the snowman slides away too, so the buttons under the window are clear
+    if (wasOpen && !quiet && window.Snowman) Snowman.sink();
     if (board && game) refresh();
   }
   $('winAdmire').addEventListener('click', () => closeWin());
