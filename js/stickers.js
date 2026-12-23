@@ -9,14 +9,14 @@
 // ---------- cupcakes ----------
 (function () {
   "use strict";
-  const O = "#7a4e32", CH = "#ffb0c0", SW = 3.6;
+  const O = "#7a4e32", CH = "#ffb0c0", SW = 2.6;
   const f = (n) => (+n).toFixed(1);
   let uid = 0;
 
   // outlined part / inner detail (no outline)
-  const P = (d, fill, w = SW, extra = "") => `<path d="${d}" fill="${fill}" stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"${extra}/>`;
+  const P = (d, fill, w = SW, extra = "") => `<path d="${d}" fill="${fill}" stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"${extra}/>`;
   const D = (d, fill, extra = "") => `<path d="${d}" fill="${fill}"${extra}/>`;
-  const L = (d, w = 2.4) => `<path d="${d}" fill="none" stroke="${O}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+  const L = (d, w = 2) => `<path d="${d}" fill="none" stroke="${O}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const dot = (x, y, r) => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${O}"/>`;
   const cheek = (x, y, rx = 4.2) => `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(rx * 0.62)}" fill="${CH}"/>`;
   const smile = (x, y, w = 5) => L(`M${f(x - w / 2)} ${f(y)} Q${f(x)} ${f(y + w * 0.55)} ${f(x + w / 2)} ${f(y)}`);
@@ -41,9 +41,9 @@
 
   // Wrap a drawing: scale k around its centre (52,48) so the chain grows, return an image URL.
   function svg(inner, k, defs = "") {
-    k = (0.82 + ((k - 0.56) / 0.39) * 0.26).toFixed(3); // level 1 about 0.82x, top level about 1.08x
+    k = ((0.9 + ((k - 0.56) / 0.39) * 0.2) * 1.08).toFixed(3); // the box below is 14% bigger, so tall toppers (leaf, candle, horn) are never cut off // level 1 about 0.82x, top level about 1.08x
     const g = `<g transform="translate(50 47) scale(${k}) translate(-50 -50)">${inner}</g>`;
-    const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs>${defs}</defs>${g}</svg>`;
+    const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-7 -14 114 114"><defs>${defs}</defs>${g}</svg>`;
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
   }
   const clip = (d) => { const id = "c" + (++uid); return [`<clipPath id="${id}"><path d="${d}"/></clipPath>`, `clip-path="url(#${id})"`]; };
@@ -82,33 +82,33 @@
 
   const cupcake = [
     // 1 Plain Muffin: a little muffin top, no frosting yet
-    () => svg(wrapper(58, 86, 25, 18, "#ffd2dc", "#ffb4c6") + P(`M15 60 C10 53 15 45 24 45 C23 35 35 30 42 35 C46 26 60 25 63 34 C71 30 82 36 77 45 C86 46 90 56 85 60 Z`, "#f4c27c") +
+    () => svg(wrapper(58, 86, 25, 18, "#ffe2b8", "#f6c98f") + P(`M15 60 C10 53 15 45 24 45 C23 35 35 30 42 35 C46 26 60 25 63 34 C71 30 82 36 77 45 C86 46 90 56 85 60 Z`, "#f4c27c") +
       L("M24 45 Q30 50 38 46") + L("M62 46 Q70 50 77 45") +
       D(`M33 52 l3.4 -2.4 l2.2 3.4 Z M47 41 l3.4 -2.4 l2.2 3.4 Z M60 52 l3.4 -2.4 l2.2 3.4 Z M68 43 l3.4 -2.4 l2.2 3.4 Z`, "#8a5a3c") + cface(70), 0.56),
     // 2 Vanilla Swirl
-    () => cake({ icing: "#fff4d8", k: 0.62 }),
+    () => cake({ wrap: "#c9ecd9", pleat: "#a6dcc0", icing: "#fff4d8", k: 0.62 }),
     // 3 Strawberry Swirl
-    () => cake({ wrap: "#fff0f3", pleat: "#ffd2dc", icing: "#ffb8cb", k: 0.66 }),
+    () => cake({ wrap: "#fff3d6", pleat: "#f6dfae", icing: "#ffb1c1", k: 0.66, dy: 4, top: P(`M46 6 C52 0 64 0 68 8 C70 16 62 24 56 25 C50 24 43 15 46 6 Z`, "#f2604a", 2.4) + P(`M50 5 L57 8 L64 4 L60 0 L57 3 L54 -1 Z`, "#7cc46a", 2) + D(`M52 12 l1.6 1.6 M60 11 l1.6 1.6 M56 18 l1.6 1.6`, "none").replace("/>", ' stroke="#fff3d6" stroke-width="1.8" stroke-linecap="round"/>') }),
     // 4 Sprinkle Swirl
-    () => cake({ wrap: "#d8f2ff", pleat: "#b9e3fa", icing: "#ffc8d8", k: 0.7, extra: SPR("#7cc8ff", "#ffd45e", "#8fdc9a", "#b48cff") }),
+    () => cake({ wrap: "#d8f2ff", pleat: "#b9e3fa", icing: "#fffaf0", k: 0.7, extra: SPR("#5fb4f0", "#ffc83d", "#6fcf86", "#ff7f6b") }),
     // 5 Cherry Top
-    () => cake({ wrap: "#ffd2dc", pleat: "#ffb4c6", icing: "#fffaf3", k: 0.74, dy: 4, top: cherry(55, 14) }),
+    () => cake({ wrap: "#ffb3a3", pleat: "#f58f7c", icing: "#fffaf3", k: 0.74, dy: 4, top: cherry(55, 14) }),
     // 6 Chocolate Swirl
-    () => cake({ wrap: "#ffc7d6", pleat: "#ffabc1", icing: "#b97a56", k: 0.78 }),
+    () => cake({ wrap: "#fff1c9", pleat: "#f3dc98", icing: "#b97a56", k: 0.78, dy: 3, under: P(`M60 26 L70 2 L77 5 L67 29 Z`, "#f4c27c", 2.4) + L(`M66 14 L72 16.5 M63 21 L69 23.5 M69 7 L75 9.5`, 1.6), extra: L(`M27 52 q4 4 8 0 q4 -4 8 0 q4 4 8 0 q4 -4 8 0 q4 4 8 0 q4 -4 8 0`, 2).replace('stroke="#7a4e32"', 'stroke="#fffaf3"') }),
     // 7 Mint Chocolate Chip
-    () => cake({ wrap: "#e9dcff", pleat: "#d6c3fb", icing: "#b7ecd2", k: 0.8,
+    () => cake({ wrap: "#d9a982", pleat: "#c08d66", icing: "#b7ecd2", k: 0.8, dy: 3, top: P(`M56 12 C52 4 56 -4 66 -6 C70 2 66 10 58 13 Z`, "#7cc46a", 2.4) + L(`M58 11 L64 -1`, 1.6),
       extra: D(`M31 52 l3.4 -2.4 l2.2 3.4 Z M46 49 l3.4 -2.4 l2.2 3.4 Z M63 51 l3.4 -2.4 l2.2 3.4 Z M54 40 l3.4 -2.4 l2.2 3.4 Z M40 38 l3.4 -2.4 l2.2 3.4 Z M50 26 l3 -2 l2 3 Z`, "#8a5a3c") }),
     // 8 Lemon Star
     () => cake({ wrap: "#fff6c4", pleat: "#f7e08f", icing: "#ffe68a", k: 0.84, dy: 5, top: star(56, 9, 9, "#ffd45e") }),
     // 9 Blueberry Dream
-    () => cake({ wrap: "#d6e9ff", pleat: "#bcd8fb", icing: "#cdbdff", k: 0.86, dy: 3,
-      top: berry(44, 32, 5, "#7f9cf0") + berry(60, 30, 5, "#7f9cf0") + berry(53, 17, 5, "#7f9cf0") + berry(34, 46, 4.4, "#7f9cf0") + berry(68, 45, 4.4, "#7f9cf0") }),
+    () => cake({ wrap: "#fff3d6", pleat: "#f6dfae", icing: "#a9c8ff", k: 0.86, dy: 3,
+      top: berry(44, 32, 5, "#4f6fd8") + berry(60, 30, 5, "#4f6fd8") + berry(53, 15, 6, "#4f6fd8") + berry(34, 46, 4.4, "#4f6fd8") + berry(68, 45, 4.4, "#4f6fd8") }),
     // 10 Rainbow Swirl: each roll a different pastel
-    () => cake({ wrap: "#fff0f3", pleat: "#ffd2dc", bands: ["#ffc2d4", "#ffe39a", "#bfeec2", "#b8e4ff"], k: 0.88 }),
+    () => cake({ wrap: "#c9ecd9", pleat: "#a6dcc0", bands: ["#ff9f8f", "#ffd76a", "#9ee0a4", "#8fd0ff"], k: 0.88 }),
     // 11 Birthday Cupcake: a candle with a flame
-    () => cake({ wrap: "#b8e4ff", pleat: "#9cd3f7", icing: "#fff4f8", k: 0.9, dy: 6,
-      top: P(`M50 19 L50 7 L56 7 L56 19 Z`, "#ff9fbf", 2.6) + D(`M50 13 L56 10 L56 12.5 L50 15.5 Z`, "#fff") + P(`M53 5 C49 1 51 -4 53 -7 C55 -4 57 1 53 5 Z`, "#ffd45e", 2.4),
-      extra: SPR("#ff8fb4", "#7cc8ff", "#ffd45e", "#8fdc9a") }),
+    () => cake({ wrap: "#b8e4ff", pleat: "#9cd3f7", icing: "#fffaf3", k: 0.9, dy: 6,
+      top: P(`M50 19 L50 7 L56 7 L56 19 Z`, "#ff8f6b", 2.6) + D(`M50 13 L56 10 L56 12.5 L50 15.5 Z`, "#fff") + P(`M53 5 C49 1 51 -4 53 -7 C55 -4 57 1 53 5 Z`, "#ffd45e", 2.4),
+      extra: SPR("#ff7f6b", "#5fb4f0", "#ffc83d", "#6fcf86") }),
     // 12 Royal Cupcake: gold wrapper and a crown
     () => cake({ wrap: "#ffd45e", pleat: "#f2bb3a", icing: "#ffb8dc", k: 0.92, dy: 7, top: crown(54, 17, 22) }),
     // 13 Galaxy Cupcake: deep violet frosting with stars
@@ -116,7 +116,7 @@
       extra: star(34, 52, 3.6, "#fff3b8", false) + star(62, 50, 3, "#fff3b8", false) + star(50, 42, 2.6, "#fff", false) + star(44, 27, 2.8, "#fff3b8", false) + star(68, 40, 2.2, "#fff", false),
       top: sparkle(82, 18, 5, "#fff3b8") + sparkle(18, 28, 3.6, "#fff3b8") }),
     // 14 Unicorn Cupcake: pastel bands, little ears and a golden horn
-    () => cake({ wrap: "#ffd6ec", pleat: "#ffbfdf", bands: ["#d8f2ff", "#ffd6ec", "#e7dcff", "#fff3c4"], k: 0.95, dy: 6,
+    () => cake({ wrap: "#ffd6ec", pleat: "#ffbfdf", bands: ["#d8f2ff", "#ffd6ec", "#c9efe0", "#fff3c4"], k: 0.95, dy: 6,
       under: "",
       top: P(`M31 38 C28 28 31 22 35 19 C38 25 40 31 41 37 Z`, "#fffaf3", 2.6) + D(`M33 34 C32 29 33 26 35 24 C36 28 37 31 38 34 Z`, "#ffb8c8") +
         P(`M69 36 C72 26 69 20 65 17 C62 23 60 29 59 35 Z`, "#fffaf3", 2.6) + D(`M67 32 C68 27 67 24 65 22 C64 26 63 29 62 32 Z`, "#ffb8c8") +
@@ -136,9 +136,9 @@
   const O = "#7a4e32", CH = "#ffb0c0", SW = 3.6;
   const f = (n) => (+n).toFixed(1);
   let uid = 700;
-  const P = (d, fill, w = SW) => `<path d="${d}" fill="${fill}" stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+  const P = (d, fill, w = SW) => `<path d="${d}" fill="${fill}" stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
   const D = (d, fill) => `<path d="${d}" fill="${fill}"/>`;
-  const L = (d, w = 2.4) => `<path d="${d}" fill="none" stroke="${O}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+  const L = (d, w = 2.4) => `<path d="${d}" fill="none" stroke="${O}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const dot = (x, y, r) => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${O}"/>`;
   const cheek = (x, y, rx = 4.4) => `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(rx * 0.62)}" fill="${CH}"/>`;
   const smile = (x, y, w = 4.6) => L(`M${f(x - w / 2)} ${f(y)} Q${f(x)} ${f(y + w * 0.55)} ${f(x + w / 2)} ${f(y)}`);
@@ -333,7 +333,7 @@
     fish: F.CHAIN.map((name, i) => () => F.weigh(F.fish[name](F.kAt(i)), F.weightOf(name))),
     // the same outline treatment as the fish (weigh): the brown outline is a fixed pixel width, so on a phone the
     // small cupcakes looked heavy. Lighter on the smallest, only a touch lighter on the big ones; face lines half as much.
-    cupcake: C.cupcake.map((draw, i) => () => F.weigh(draw(), +(0.74 + (i / 13) * 0.08).toFixed(3))),
+    cupcake: C.cupcake.map((draw) => () => draw()),
     mini: F.mini,
   };
 })();

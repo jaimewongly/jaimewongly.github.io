@@ -16,7 +16,7 @@
   function load() {
     let data = null;
     try { data = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { /* ignore */ }
-    settings = { theme: "cupcake", best: 0, sound: true, foundLevel: 1, ...(data && data.settings) };
+    settings = { theme: "fish", best: 0, sound: true, foundLevel: 1, ...(data && data.settings) };
     // fish and cupcakes are discovered separately; an old single save counts for the theme it was played in
     if (!settings.found) settings.found = { [settings.theme]: settings.foundLevel || 1 };
     delete settings.foundLevel;
@@ -246,15 +246,21 @@
     requestAnimationFrame(() => overlay.classList.add("show"));
     const first = box.querySelector("button"); if (first) first.focus({ preventScroll: true });
   }
-  function hideOverlay() { overlay.classList.remove("show"); overlay.hidden = true; }
+  function hideOverlay() { overlay.classList.remove("show"); overlay.hidden = true; overlay.style.background = ""; if (window.TBT_WIN) TBT_WIN.clear(); }
   function showWin(level) {
     // an Undo or New game in the moment before the card came: that tile isn't on the board any more
     if (!state.tiles.some((t) => t.level >= level)) return;
     const info = tileFor(theme(), level);
-    sound("win");
-    confetti();
-    showOverlay(`<img class="big" src="${info.art}" alt="" style="background:${info.bg}"><h2>You made a ${info.name}!</h2><p>That's the ${2 ** level} tile. You can stop here, or keep going for even fancier ones.</p>`,
-      [["Keep going", "primary", () => { state.keepGoing = true; hideOverlay(); save(); }], ["New game", "", () => { hideOverlay(); newGame(); }]]);
+    // the rework's win show (js/winshow.js) in place of paper confetti and a card over the board.
+    // The overlay is held open and empty so no move slips in while the show plays.
+    overlay.innerHTML = ""; overlay.hidden = false; overlay.style.background = "none";
+    const th = theme(), arts = [], n = Math.max(WIN_LEVEL, 11);
+    for (let l = 1; l <= n; l++) arts.push(tileFor(th, l).art);
+    window.__winLen = TBT_WIN.play({ theme: settings.theme, arts, minis: [...collEl.children], board: boardEl,
+      // sounds follow the show: a rising merge note as each friend lands, then the win tune at the big moment
+      onCue: (name, n) => (name === "hop" ? sound("merge", n + 1) : sound("win")),
+      title: `You made a ${info.name}!`, text: `That's the ${2 ** level} tile. Stop here, or keep going for even fancier ones.`,
+      buttons: [["Keep going", "primary", () => { state.keepGoing = true; hideOverlay(); save(); }], ["New game", "", () => { hideOverlay(); newGame(); }]] });
   }
   function showLose() {
     if (canMove(state.tiles)) return;   // an Undo or New game got in first
@@ -346,7 +352,7 @@
       b.classList.toggle("on", on);
       b.setAttribute("aria-checked", on);
       const img = b.querySelector("img");
-      const t = THEMES[b.dataset.theme].tiles[3];
+      const t = THEMES[b.dataset.theme].tiles[b.dataset.theme === "fish" ? 0 : 3];
       img.src = t.mini || t.art; // a thin-outline mini of the level-4 tile
     }
   }
@@ -465,6 +471,7 @@
   // stop the page from scrolling while swiping on the board (older iOS ignores touch-action)
   swipeArea.addEventListener("touchmove", (e) => { if (!e.target.closest(".overlay")) e.preventDefault(); }, { passive: false });
 
+  window.__tbtWin = () => showWin(WIN_LEVEL);
   $("new").onclick = () => {
     if (state.score > 0 && overlay.hidden) {
       showOverlay("<h2>Start a new game?</h2><p>Your current board will be cleared.</p>",

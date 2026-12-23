@@ -15,37 +15,39 @@
 
   // The pictures are drawn in js/stickers.js; here are the names and tile colours.
   // Fish tiles go from pale shallows to deep ocean, one smooth step per level.
+  // Rework mock: light, warm tiles on a sea-blue board, so no fish ever sits blue on blue. No lavender anywhere.
+  // every tile a blue, one step deeper per level (Jaime, round 2); 12 to 14 turn to bright lagoon blues
   const FISH = [
-    { name: "Tiny Fry", bg: "hsl(188 62% 94%)" },
-    { name: "Guppy", bg: "hsl(191 61% 90%)" },
-    { name: "Neon Tetra", bg: "hsl(194 60% 86%)" },
-    { name: "Goldfish", bg: "hsl(197 59% 82%)" },
-    { name: "Clownfish", bg: "hsl(200 58% 79%)" },
-    { name: "Blue Tang", bg: "hsl(203 57% 75%)" },
-    { name: "Pufferfish", bg: "hsl(206 56% 71%)" },
-    { name: "Sunfish", bg: "hsl(210 56% 67%)" },
-    { name: "Koi", bg: "hsl(213 55% 63%)" },
-    { name: "Betta", bg: "hsl(216 54% 59%)" },
-    { name: "Rainbow Fish", bg: "hsl(219 53% 56%)" },
-    { name: "Golden Koi", bg: "hsl(222 52% 52%)" },
-    { name: "Royal Fish", bg: "hsl(225 51% 48%)" },
-    { name: "Starlight Fish", bg: "hsl(228 50% 44%)" },
+    { name: "Starfish", bg: "hsl(196 78% 94%)" },
+    { name: "Clownfish", bg: "hsl(198 76% 91%)" },
+    { name: "Goldfish", bg: "hsl(200 75% 88%)" },
+    { name: "Pufferfish", bg: "hsl(201 73% 85%)" },
+    { name: "Betta", bg: "hsl(203 72% 82%)" },
+    { name: "Sea Turtle", bg: "hsl(205 70% 79%)" },
+    { name: "Jellyfish", bg: "hsl(207 68% 76%)" },
+    { name: "Whale", bg: "hsl(209 67% 73%)" },
+    { name: "Koi", bg: "hsl(210 65% 70%)" },
+    { name: "Golden Koi", bg: "hsl(212 64% 67%)" },
+    { name: "Rainbowfish", bg: "hsl(214 62% 64%)" },
+    { name: "Whale Shark", bg: "#9de0ea" },
+    { name: "Royal Fish", bg: "#86d4e6" },
   ];
+  // round 3: one smooth warm ramp (cream, butter, peach, pink, tan), each step deeper, so the colours go in order
   const CAKES = [
-    { name: "Plain Muffin", bg: "#fff7ec" },
-    { name: "Vanilla Swirl", bg: "#fff1e2" },
-    { name: "Strawberry Swirl", bg: "#ffebee" },
-    { name: "Sprinkle Swirl", bg: "#ffe3ea" },
-    { name: "Cherry Top", bg: "#ffdbe4" },
-    { name: "Chocolate Swirl", bg: "#fbd3dc" },
-    { name: "Mint Chocolate Chip", bg: "#ecdff9" },
-    { name: "Lemon Star", bg: "#e2dcfa" },
-    { name: "Blueberry Dream", bg: "#d6e7fc" },
-    { name: "Rainbow Swirl", bg: "#d2f2e6" },
-    { name: "Birthday Cupcake", bg: "#fff3c4" },
-    { name: "Royal Cupcake", bg: "#ffe7a6" },
-    { name: "Galaxy Cupcake", bg: "#efe3ff" },
-    { name: "Unicorn Cupcake", bg: "#e3f4ff" },
+    { name: "Plain Muffin", bg: "#fffaf0" },
+    { name: "Vanilla Swirl", bg: "#fff3dc" },
+    { name: "Strawberry Swirl", bg: "#ffecc6" },
+    { name: "Sprinkle Swirl", bg: "#ffe3b4" },
+    { name: "Cherry Top", bg: "#ffd9a8" },
+    { name: "Chocolate Swirl", bg: "#ffcfa2" },
+    { name: "Mint Chocolate Chip", bg: "#ffc4a0" },
+    { name: "Lemon Star", bg: "#fdb8a0" },
+    { name: "Blueberry Dream", bg: "#f6ad98" },
+    { name: "Rainbow Swirl", bg: "#eda488" },
+    { name: "Birthday Cupcake", bg: "#e39a74" },
+    { name: "Royal Cupcake", bg: "#d99066" },
+    { name: "Galaxy Cupcake", bg: "#cf865a" },
+    { name: "Unicorn Cupcake", bg: "#c57c50" },
   ];
 
   // ---------- build themes ----------
@@ -55,8 +57,10 @@
 
   const THEMES = {
     fish: {
-      id: "fish", label: "Fishies", collection: "Your fish tank", newWord: "New fish",
+      id: "fish", label: "Sea Friends", collection: "Your sea friends", newWord: "New friend",
       tiles: build(FISH, window.FF_STICKERS.fish),
+      // past the last friend the Royal Fish stays himself, with a star on his name and a golden tile (no colour twist)
+      starBgs: ["#ffe7a3", "#ffd98a", "#ffc978"],
     },
     cupcake: {
       id: "cupcake", label: "Cupcakes", collection: "Your bakery", newWord: "New cupcake",
@@ -79,7 +83,9 @@
     const list = theme.tiles;
     if (level <= list.length) return { ...list[level - 1], hue: 0 };
     const extra = level - list.length;
-    return { ...list[list.length - 1], name: list[list.length - 1].name + " " + "★".repeat(Math.min(extra, 3)), hue: extra * 50 };
+    const last = list[list.length - 1], stars = Math.min(extra, 3), name = last.name + " " + "★".repeat(stars);
+    if (theme.starBgs) return { ...last, name, bg: theme.starBgs[stars - 1], hue: 0 };
+    return { ...last, name, hue: extra * 50 };
   }
 
   window.FF_THEMES = THEMES;
