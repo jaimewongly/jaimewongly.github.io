@@ -59,12 +59,15 @@ class ShopScene extends Phaser.Scene {
     g.fillStyle(done ? 0xdcefc8 : 0xfdeccb).fillCircle(x + 62, y + 66, 50);
     const icon = this.add.image(x + 62, y + 66, 'icon-' + u.id).setDisplaySize(100, 100);
     const name = addText(this, x + 124, y + 16, u.name, 27, THEME.ink, { fontStyle: '600' });
-    const desc = addText(this, x + 124, y + 52, u.desc[Math.min(lvl, max - 1)], 19, THEME.inkSoft, { wordWrap: { width: w - 140 }, padding: { bottom: 4 } });
+    const desc = addText(this, x + 124, y + 52, u.desc[Math.min(lvl, max - 1)], 19, THEME.ink, { wordWrap: { width: w - 140 }, padding: { bottom: 4 } });
     this.cards.add([g, icon, name, desc]);   // everything on a card lives in the container, so a tab switch clears it all
     if (max > 1) {
       for (let i = 0; i < max; i++) {
-        g.fillStyle(i < lvl ? hex(THEME.mint) : hex(THEME.card)).fillCircle(x + 34 + i * 28, y + h - 36, 9);
-        g.lineStyle(3, OLN).strokeCircle(x + 34 + i * 28, y + h - 36, 9);
+        // level pips: little pizzas, filled in as the upgrade grows
+        const px = x + 36 + i * 32, py = y + h - 36;
+        g.fillStyle(i < lvl ? 0xffd466 : hex(THEME.card)).fillCircle(px, py, 11);
+        g.lineStyle(3, OLN).strokeCircle(px, py, 11);
+        if (i < lvl) g.fillStyle(0xe2594a).fillCircle(px - 3.5, py - 2.5, 2.6).fillCircle(px + 4, py + 0.5, 2.6).fillCircle(px - 1, py + 5, 2.4);
       }
     }
     if (done) {

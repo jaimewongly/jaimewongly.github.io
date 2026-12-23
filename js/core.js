@@ -133,7 +133,8 @@ function addButton(scene, x, y, w, h, label, opts = {}) {
 // A house card: cream, outlined, on a flat ledge.
 function drawCard(g, x, y, w, h, opts = {}) {
   const r = opts.r || 20;
-  g.fillStyle(hex(opts.edge || THEME.cardEdge)).fillRoundedRect(x, y + 6, w, h, r);
+  g.fillStyle(hex(opts.edge || THEME.cardEdge)).fillRoundedRect(x, y + (opts.ledge || 6), w, h, r);
+  if (opts.ledge) g.lineStyle(opts.line || LINE, OLN, 1).strokeRoundedRect(x, y + opts.ledge, w, h, r);
   g.fillStyle(hex(opts.fill || THEME.card)).fillRoundedRect(x, y, w, h, r);
   g.lineStyle(opts.line || LINE, OLN, 1).strokeRoundedRect(x, y, w, h, r);
 }

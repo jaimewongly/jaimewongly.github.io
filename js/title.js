@@ -23,7 +23,7 @@ function addChef(scene, x, y, scale, mood, hold) {
   c.add(scene.add.image(0, 0, 'chef-' + mood).setOrigin(0.5, (F.feet - F.top) / F.h).setDisplaySize(F.w * scale, F.h * scale));
   if (hold) {
     const hy = -40 * scale, r = 40 * scale;
-    c.add(scene.add.image(0, hy, 'peel').setDisplaySize(r * 2.6, r * 2.6));
+    c.add(scene.add.image(0, hy, 'plate').setDisplaySize(r * 2.6, r * 2.6));
     c.add(scene.add.image(0, hy, 'pizza-' + hold[0] + '-baked').setDisplaySize(r * 2 * 160 / 144, r * 2 * 160 / 144));
     const spots = [[0, -0.52], [0.5, -0.16], [0.31, 0.43], [-0.31, 0.43], [-0.5, -0.16], [0, 0]];
     spots.forEach(([dx, dy], i) => c.add(scene.add.image(dx * r, hy + dy * r, 'top-' + hold[1][i % hold[1].length]).setDisplaySize(r * 0.58, r * 0.58).setRotation((i % 3 - 1) * 0.3)));
@@ -60,12 +60,12 @@ class TitleScene extends Phaser.Scene {
     };
     if (pals[0]) pal(pals[0], -196, 'happy');
     if (pals[1]) pal(pals[1], 196, 'wow');
-    const chef = addChef(this, cx, floor + 26, 1.22, 'happy', [4, ['pepperoni', 'basil', 'mushroom']]).setDepth(2);
+    const chef = addChef(this, cx, floor - 2, 1.22, 'happy', [4, ['pepperoni', 'basil', 'mushroom']]).setDepth(2);
     if (!CALM) this.tweens.add({ targets: chef, y: chef.y - 6, duration: 1300, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     // the floorboard they stand on
     const fl = this.add.graphics().setDepth(0.5);
-    fl.fillStyle(hex(THEME.wood)).fillRoundedRect(cx - 330, floor - 22, 660, 26, 13);
-    fl.lineStyle(LINE, OLN).strokeRoundedRect(cx - 330, floor - 22, 660, 26, 13);
+    fl.fillStyle(hex(THEME.wood)).fillRoundedRect(cx - 330, floor - 26, 660, 40, 16);
+    fl.lineStyle(LINE, OLN).strokeRoundedRect(cx - 330, floor - 26, 660, 40, 16);
 
     // the shop sign
     const lx = portrait ? W / 2 : 900, ly = portrait ? 800 : 214;
@@ -85,6 +85,9 @@ class TitleScene extends Phaser.Scene {
     addArcadeButton(this, 50, 50).setDepth(5);
     addMuteButton(this, 120, 50).setDepth(5);
     addMusicButton(this, 190, 50).setDepth(5);
-    addText(this, lx, H - 30, 'Made by Jaime', 20, THEME.inkSoft).setOrigin(0.5);
+    const mb = addText(this, lx, H - 38, 'Made by Jaime', 20, THEME.ink, { fontStyle: '600' }).setOrigin(0.5).setDepth(4);
+    const mg = this.add.graphics().setDepth(3);
+    mg.fillStyle(hex(THEME.card)).fillRoundedRect(lx - mb.width / 2 - 18, H - 56, mb.width + 36, 36, 18);
+    mg.lineStyle(3.5, OLN).strokeRoundedRect(lx - mb.width / 2 - 18, H - 56, mb.width + 36, 36, 18);
   }
 }

@@ -95,10 +95,11 @@ const PIZZA_CAST = (() => {
   }
 
   const brow = (x, y, side, mood, k) => {
+    const sw = mood === 'grumpy' ? 5 : 3.8;
     // side: -1 the left eye, 1 the right. Cross: the inner end dips. Worried: the inner end lifts.
     const a = mood === 'grumpy' ? [[-8.5, -20.5], [7.5, -15]] : [[-8, -15.5], [7, -20]];
     const [p, q] = a.map(([dx, dy]) => [x + side * -dx * k, y + dy * k]);
-    return `<path d="M${p[0].toFixed(1)},${p[1].toFixed(1)} L${q[0].toFixed(1)},${q[1].toFixed(1)}" fill="none" stroke="${OL}" stroke-width="${(3.8 * k).toFixed(1)}" stroke-linecap="round"/>`;
+    return `<path d="M${p[0].toFixed(1)},${p[1].toFixed(1)} L${q[0].toFixed(1)},${q[1].toFixed(1)}" fill="none" stroke="${OL}" stroke-width="${(sw * k).toFixed(1)}" stroke-linecap="round"/>`;
   };
   const smileEye = (x, y, k) => `<path d="M${(x - 7.5 * k).toFixed(1)},${(y + 3 * k).toFixed(1)} Q${x.toFixed(1)},${(y - 9.5 * k).toFixed(1)} ${(x + 7.5 * k).toFixed(1)},${(y + 3 * k).toFixed(1)}" fill="none" stroke="${OL}" stroke-width="${(3.8 * k).toFixed(1)}" stroke-linecap="round"/>`;
 
@@ -127,10 +128,17 @@ const PIZZA_CAST = (() => {
       addTop(M.eyes.map((e) => smileEye(e.x, e.y + 1, M.k)).join(''));
     }
     if (mood === 'meh' || mood === 'grumpy') addTop(M.face.map((e, i) => brow(e.x, e.y, i ? 1 : -1, mood, M.k)).join(''));
+    if (mood === 'grumpy') {
+      const k = M.k, cy = (M.face[0].y + M.face[1].y) / 2 + 24 * k;
+      // puffed, cross cheeks, and two puffs of steam off the top of the head
+      addTop(M.face.map((e, i) => `<ellipse cx="${(e.x + (i ? 1 : -1) * 15 * k).toFixed(1)}" cy="${cy.toFixed(1)}" rx="${(13.5 * k).toFixed(1)}" ry="${(9.5 * k).toFixed(1)}" fill="#f2857a" stroke="${OL}" stroke-width="${(3.2 * k).toFixed(1)}"/>`).join('')
+        + [-1, 1].map((s) => { const x = M.bodyCx + s * 30 * k, y = M.headTop - 6; const d = `M${x.toFixed(1)},${y} c${-7 * s},-6 ${7 * s},-10 0,-17`;
+          return `<path d="${d}" fill="none" stroke="${OL}" stroke-width="9" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fffaf3" stroke-width="4.4" stroke-linecap="round"/>`; }).join(''));
+    }
     if (extra && extra.over) addTop(extra.over);
     if (mood && mood !== 'wait' && !(extra && extra.noMark)) {
-      const ex = M.bodyCx + 78 * M.k, ey = Math.max(frame.top + 30, M.headTop + 14);
-      addTop(`<g transform="translate(${ex.toFixed(1)} ${ey.toFixed(1)}) scale(1.25)">${PIZZA_ART.emoteBody(mood)}</g>`);
+      const ex = Math.min(M.bodyCx + 94 * M.k, M.bodyCx + frame.w / 2 - 24), ey = Math.max(frame.top + 28, M.headTop + 2);
+      addTop(`<g transform="translate(${ex.toFixed(1)} ${ey.toFixed(1)}) scale(1.6)">${PIZZA_ART.emoteBody(mood)}</g>`);
     }
     s.setAttribute('viewBox', `${(M.bodyCx - frame.w / 2).toFixed(1)} ${frame.top} ${frame.w} ${frame.h}`);
     s.setAttribute('width', frame.w); s.setAttribute('height', frame.h);
@@ -210,7 +218,8 @@ const PIZZA_CAST = (() => {
       if (scene.textures.exists(key)) return;
       scene.load.svg(key, URL.createObjectURL(new Blob([api.chef(m)], { type: 'image/svg+xml' })), { width: w, height: h });
     });
-    if (!scene.textures.exists('chef-paws')) scene.load.svg('chef-paws', URL.createObjectURL(new Blob([PIZZA_ART.paws(api.chefFur)], { type: 'image/svg+xml' })), { width: 240, height: 80 });
+    if (!scene.textures.exists('chef-paws')) scene.load.svg('chef-paws', URL.createObjectURL(new Blob([PIZZA_ART.pawPair(api.chefFur)], { type: 'image/svg+xml' })), { width: 240, height: 80 });
+    if (!scene.textures.exists('chef-paw')) scene.load.svg('chef-paw', URL.createObjectURL(new Blob([PIZZA_ART.paws(api.chefFur)], { type: 'image/svg+xml' })), { width: 90, height: 80 });
   };
   return api;
 })();

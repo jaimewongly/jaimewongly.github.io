@@ -23,7 +23,7 @@
     go('Kitchen', { day: +(q.get('day') || 5) }).then(s => {
       if (shot === 'intro') return zoom(s);
       s.children.list.filter(o => o.depth === 20).forEach(o => o.destroy());   // the day card
-      s.paused = false; s.clock = 46; s.earned = 78; s.streak = 3; s.served = 6; s.bestStreak = 4;
+      s.paused = false; s.nextSpawn = 1e9; s.clock = 46; s.earned = 78; s.streak = 3; s.served = 6; s.bestStreak = 4;
       const mk = (size, tops, cooked) => ({ id: s.nextId++, size, tops, cooked });
       const orders = [[2, ['pepperoni', 'mushroom'], 0.1], [4, ['pepperoni', 'olive', 'basil'], 0.5], [1, ['pineapple'], 0.85]];
       const names = (q.get('who') || '').split(',').filter(Boolean);
@@ -32,7 +32,7 @@
         if (names[i] && typeof CUSTOMERS !== 'undefined') { const j = CUSTOMERS.findIndex(c => c.name.toLowerCase() === names[i]); if (j > 0) { const t = CUSTOMERS[0]; CUSTOMERS[0] = CUSTOMERS[j]; CUSTOMERS[j] = t; } }
         s.spawnCustomer(false); Math.random = R;
         const c = s.customers[s.customers.length - 1];
-        c.size = size; c.tops = tops; c.state = 'waiting'; c.waited = c.patience * k; c.x = SPOTS[c.spot].x; c.box.x = c.x;
+        c.size = size; c.tops = tops; c.state = 'waiting'; c.waited = c.patience * k; c.x = SPOTS[c.spot].x; s.placeCustomer(c, 1);
         const h = s.hearts(c); s.setMood(c, h >= 3 ? 'wait' : h >= 2 ? 'meh' : 'grumpy');
       });
       const bt = s.bakeTime;
@@ -45,8 +45,8 @@
       s.makers[0].ready = mk(1, [], 0);
       if (s.makers[1]) s.makers[1].making = { size: 4, t: 2.4, total: 4 };
       s.hands.push(mk(1, ['pineapple'], bt + 0.5));
-      s.chef.x = 640; s.chef.y = 452;
-      s.queue.push(s.job('serve', { c: s.customers[2] }, 180, SPOTS[2].y - 16), s.job('oven', { o: s.ovens[0] }, s.ovens[0].x, s.ovens[0].y - s.ovens[0].h / 2 - 4));
+      s.chef.x = 640; s.chef.y = LANE_Y;
+      s.queue.push(s.job('serve', { c: s.customers[2] }, BUBBLE.x + BUBBLE.w - 6, SPOTS[2].y - 104), s.job('oven', { o: s.ovens[0] }, s.ovens[0].x - 82, s.ovens[0].y - 64));
       if (q.get('walk')) { s.chef.walking = true; }
       setTimeout(() => {
         if (shot === 'end') { s.earned = 131; s.endDay(); }
