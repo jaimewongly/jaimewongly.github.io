@@ -5,7 +5,13 @@
   const K = window.Kakuro, A = window.ART;
   const $ = (id) => document.getElementById(id);
   const store = {
-    get(k, d) { try { const v = localStorage.getItem("kakuro." + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    get(k, d) {
+      let v;
+      try { const raw = localStorage.getItem("kakuro." + k); v = raw ? JSON.parse(raw) : d; } catch (e) { return d; }
+      // a damaged save comes back as the default, so it can't stop the menu or a game
+      if (d && typeof d === "object" && (!v || typeof v !== "object" || Array.isArray(v) !== Array.isArray(d))) return d;
+      return v;
+    },
     set(k, v) { try { localStorage.setItem("kakuro." + k, JSON.stringify(v)); } catch (e) { /* full or blocked */ } },
     del(k) { try { localStorage.removeItem("kakuro." + k); } catch (e) { /* ignore */ } },
   };
@@ -59,12 +65,14 @@
 
   // Endless: one ready puzzle is kept for each size and difficulty you use
   let eSize = store.get("eSize", 8), eDiff = store.get("eDiff", "medium");
+  if (!SIZES.includes(eSize)) eSize = 8;
+  if (!DNAME[eDiff]) eDiff = "medium";
   const eKey = (n, d) => n + "-" + d;
   const endlessAll = () => { const e = store.get("endless", {}); return e && typeof e === "object" ? e : {}; };
   const E = (k) => endlessAll()[k] || {};
   const setE = (k, v) => { const all = endlessAll(); all[k] = v; store.set("endless", all); };
   const stashAll = () => store.get("stash", {}) || {};
-  const stash = (k) => (stashAll()[k] || []).filter(goodP);
+  const stash = (k) => { const l = stashAll()[k]; return Array.isArray(l) ? l.filter(goodP) : []; };
   const setStash = (k, list) => { const s = stashAll(); s[k] = list; store.set("stash", s); };
   const making = {};
   let waitingFor = null;
@@ -204,10 +212,10 @@
     cur = c; N = c.n;
     P = K.parse(N, c.text);
     const saved = store.get("save-" + c.key, null);
-    const ok = saved && saved.id === c.text && Array.isArray(saved.v) && saved.v.length === N * N;
+    const ok = saved && saved.id === c.text && Array.isArray(saved.v) && saved.v.length === N * N && Array.isArray(saved.nt) && saved.nt.length === N * N;
     vals = ok ? Int8Array.from(saved.v) : new Int8Array(N * N);
     notes = ok ? Uint16Array.from(saved.nt) : new Uint16Array(N * N);
-    seconds = ok ? saved.t : 0;
+    seconds = ok && Number.isFinite(saved.t) ? saved.t : 0;
     hints = ok ? saved.h || 0 : 0;
     undo = []; won = false; flags.clear(); hinted = -1;
     sel = ok && saved.s >= 0 && !P.black[saved.s] ? saved.s : P.white[0];
