@@ -47,7 +47,7 @@
   // cast (js/visitors.js), so no friend can go missing. Until it's here, or if it can't be had, the friends with
   // pictures stand in. A friend's place in Orders and Daily (FR) and in Make your own (FL) aren't the same.
   const cidOf = (F) => String(F.name).toLowerCase();
-  let FL = FR.map((F) => Object.assign({}, F, { cid: cidOf(F) })), castIn = false, castAsked = false;
+  let FL = FR.map((F) => Object.assign({}, F, { cid: cidOf(F) })), castIn = false, castAsked = false, waitingFor = null;
   const cur = () => (S.mode === "free" ? FL : FR)[friend] || FR[0];
   let statuses = [], sel = null;
 
@@ -74,6 +74,8 @@
     endShow(); stopHearts(); SND.hush(); $("box").classList.remove("settled");
     hideRibbon(); celebrating = false; sel = null;
     const k = gameKey(), saved = S.games[k];
+    // the page takes this mode's shape first, so the friend is sized for the counter they'll stand at
+    document.body.classList.toggle("free", S.mode === "free"); $("card").hidden = S.mode === "free";
     if (S.mode === "free") {
       askCast();
       if (!fresh && saved && saved.fp && !saved.done) { fp = saved.fp; box = saved.box.slice(); hist = saved.hist || []; hints = 0; done = false; friend = freeAt(saved); }
@@ -112,6 +114,7 @@
   function freeAt(g) {
     const cid = g.who || (FR[g.friend] && cidOf(FR[g.friend]));
     const i = FL.findIndex((F) => F.cid === cid);
+    if (i < 0 && !castIn) waitingFor = cid;   // a friend only the closet's list has: found again once it's here
     return i >= 0 ? i : 0;
   }
   function persist() {
@@ -144,7 +147,7 @@
     if (Wh) {
       // Make your own: no order card to stand behind, so the friend stands whole on the counter, sized to its height
       // everyone at one scale, so they keep their sizes next to each other (the closet's tallest, ears and all, just fit)
-      const H = $("counter").clientHeight - 8, h = Math.min(H, (Wh.uh * H) / 245), w = h * Wh.ar;
+      const H = $("counter").clientHeight + 12, h = Math.min(H, (Wh.uh * H) / 245), w = h * Wh.ar;   // feet reach 20px below it
       img.src = Wh.src; img.width = Math.round(w); img.height = Math.round(h);
       $("counter").classList.add("whole");
       box.style.width = Math.round(w) + "px"; box.style.height = Math.round(h) + "px";
@@ -825,7 +828,7 @@
   function askCast() {
     if (castAsked) return; castAsked = true;
     VISITORS.cast().then((L) => {
-      const was = cur().cid;
+      const was = waitingFor || cur().cid; waitingFor = null;
       if (L) {
         FL = L.map((c) => { const F = FR.find((f) => cidOf(f) === c.cid); return Object.assign({}, F || {}, { cid: c.cid, name: c.name }); });
       }

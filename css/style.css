@@ -198,7 +198,7 @@ svg.ck [stroke="#7a4e32"] { vector-effect: non-scaling-stroke; stroke-width: 2px
 .crumbs b.luv svg { width: 100%; height: 100%; display: block; }
 .friend.wiggle.big img { animation: wiggleBig .8s ease-in-out 3; transform-origin: 50% 90%; }
 @keyframes wiggleBig { 0%,100% { transform: rotate(0) translateY(0) scale(1); } 20% { transform: rotate(-10deg) translateY(-7px) scale(1.04); } 45% { transform: rotate(9deg) translateY(-10px) scale(1.06); } 70% { transform: rotate(-6deg) translateY(-4px) scale(1.03); } }
-body.free .counter { margin-bottom: 6px; height: 128px; }
+body.free .counter { margin-bottom: 6px; height: 108px; }
 /* Make your own: the friend stands whole on the counter, feet on a soft shadow, nothing cut off */
 .counter.whole .friend { clip-path: none; bottom: -20px; }
 .counter.whole .bubble { right: auto; width: max-content; max-width: calc(100% - var(--bx, 116px) - 2px); }
@@ -289,6 +289,7 @@ body.free .friend { cursor: pointer; }
 }
 @media (max-height: 740px) and (max-width: 899px) {
   .hf-tag { display: none; }
+  body.free .counter { height: 86px; }
   .pm-card .ds { display: none; }
 }
 
@@ -308,7 +309,7 @@ body.free .friend { cursor: pointer; }
   .order { width: 400px; flex: none; }
   .packing { flex: 0 1 470px; }
   .counter { height: 100px; }
-  body.free .counter { height: 150px; }
+  body.free .counter { height: 130px; }
   .bubble { font-size: 17px; }
   .clue { min-height: 40px; }
   .clue .tx { font-size: 15.5px; }
