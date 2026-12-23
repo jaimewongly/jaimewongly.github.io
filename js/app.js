@@ -15,6 +15,25 @@
   }
   const store = Object.assign({ size: 9, diff: 'easy', showGroup: false, suggestNames: true, sound: true, games: {}, best: {}, chart: [] }, loadStore());
   function saveStore() { try { localStorage.setItem(STORE, JSON.stringify(store)); } catch { /* full or blocked */ } }
+  // a damaged save never stops the game: unknown settings go back to the defaults, and a saved puzzle or
+  // Star Chart entry that can't be drawn is left out
+  {
+    const obj = (v) => v && typeof v === 'object' && !Array.isArray(v);
+    if (![7, 9, 11, 13].includes(store.size)) store.size = 9;
+    if (!DIFF_NAME[store.diff]) store.diff = 'easy';
+    if (!obj(store.games)) store.games = {};
+    if (!obj(store.best)) store.best = {};
+    for (const k in store.best) if (!Number.isFinite(store.best[k])) delete store.best[k];
+    const okPuzzle = (p) => obj(p) && Number.isInteger(p.w) && Number.isInteger(p.h) && Array.isArray(p.islands) &&
+      p.islands.length > 0 && p.islands.every((it) => obj(it) && Number.isInteger(it.x) && Number.isInteger(it.y) && it.x >= 0 && it.y >= 0 && it.x < p.w && it.y < p.h);
+    for (const k in store.games) {
+      const sg = store.games[k];
+      if (!obj(sg) || !okPuzzle(sg.puzzle)) { delete store.games[k]; continue; }
+      if (!Array.isArray(sg.undo)) sg.undo = [];
+      if (!Number.isFinite(sg.elapsed)) sg.elapsed = 0;
+    }
+    store.chart = Array.isArray(store.chart) ? store.chart.filter((e) => obj(e) && okPuzzle(e.puzzle) && Array.isArray(e.counts)) : [];
+  }
 
   /* ---------- game state ---------- */
   let game = null;   // { key, puzzle, counts, undo, elapsed, solved, seed, chartId }
