@@ -557,7 +557,7 @@
       <div class="how-mk m1">${ART.miss()}</div><div class="how-mk m2">${ART.hit()}</div><div class="how-mk m3">${ART.nope()}</div><div class="how-mk m4">${ART.nope()}</div>
       <div class="how-tap"></div></div>`;
   }
-  $("helpBtn").addEventListener("click", () => { drawHow(); $("help").showModal(); });
+  $("helpBtn").addEventListener("click", () => { drawHow(); $("help").showModal(); $("help").scrollTop = 0; });
   $("help").addEventListener("close", () => { if (!S.seenHelp) { S.seenHelp = true; save(); } });
   $("setBtn").addEventListener("click", () => { $("optSound").checked = S.opts.sound; $("optDots").checked = S.opts.dots; $("settings").showModal(); });
   $("optSound").addEventListener("change", (e) => { S.opts.sound = e.target.checked; SND.set(S.opts.sound); save(); if (S.opts.sound) SND.chime(); });
@@ -565,6 +565,6 @@
 
   // ---------------- start ----------------
   show("menu"); drawMenu(); fit();
-  if (!S.seenHelp) { drawHow(); $("help").showModal(); }
+  if (!S.seenHelp) { drawHow(); $("help").showModal(); $("help").scrollTop = 0; }
   window.__da = { get G() { return G; }, S, newGame, PALS, yourLook, get busy() { return busy; }, headSvg, friendSvg, fullSvg, fits, art, headArt, withoutHeld, drawMenu };   // for testing
 })();
