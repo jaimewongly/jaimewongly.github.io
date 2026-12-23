@@ -8,6 +8,7 @@
   // ---------- saving ----------
   let save = { solved: {}, prog: {}, checks: true };
   try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY)) || {}); } catch (e) { /* fresh start */ }
+  for (const k of ["solved", "prog"]) if (!save[k] || typeof save[k] !== "object") save[k] = {};   // a damaged save never stops the game
   // Endless: per difficulty { n: lagoons found, best: seconds, cur: the puzzle being played }; stash: puzzles made ahead
   if (!save.endless || typeof save.endless !== "object") save.endless = {};
   if (!save.stash || typeof save.stash !== "object") save.stash = {};
@@ -221,7 +222,8 @@
     const cw = (wrap.clientWidth - pad - gap * (P.w - 1)) / P.w;
     const ch = (wrap.clientHeight - pad - gap * (P.h - 1)) / P.h;
     const size = Math.max(22, Math.min(84, Math.floor(Math.min(cw, ch))));
-    board.style.setProperty("--cell", size + "px");
+    // a solved board has no gaps, so its squares grow to keep the same outer size (as reveal() does)
+    board.style.setProperty("--cell", (won ? Math.round(size + gap * (P.w - 1) / P.w) : size) + "px");
   }
   window.addEventListener("resize", sizeBoard);
 

@@ -148,7 +148,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .play-title { flex: 0 1 auto; margin: 0 auto; padding: 4px 18px 6px; text-align: center; font-size: 22px; font-weight: 600; line-height: 1.1; color: var(--sea-deep);
   background: var(--cream); border: 3px solid var(--line); border-radius: 16px; box-shadow: 0 3px 0 var(--line); }
 .play-title .sub { font-size: 14px; font-weight: 400; color: var(--ink-soft); }
-.timer { min-width: 0; text-align: right; font-size: 18px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.timer { flex: none; text-align: right; font-size: 18px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 
 #board-wrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
 #board { display: grid; gap: 3px; padding: 8px; border-radius: 18px; background: #f9e7c3; border: 3px solid var(--line);
@@ -261,3 +261,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* phones: raise the horizon so the island peeks out above the board */
 @media (max-width: 600px) { .horizon { --hz: 24vh; } .hz-island { right: 3vw !important; } }
 @media (prefers-reduced-motion: reduce) { .horizon * { animation: none !important; } }
+
+/* the smallest phones: the clock keeps its room beside the ? button, the title gives a little instead */
+@media (max-width: 359px) {
+  .play-head { gap: 6px; }
+  .play-title { padding: 4px 10px 6px; font-size: 19px; }
+}
