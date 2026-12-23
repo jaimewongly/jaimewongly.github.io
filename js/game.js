@@ -594,7 +594,7 @@
     if (x3) T.bubble(x3, 24, 14, "stopped", 0);
     mini("rule-4", "bus", "h", 1, T.PAL.bus, 74, 66);
   }
-  $("help-btn").addEventListener("click", () => { setPause(true); drawHelp(); $("help").showModal(); });
+  $("help-btn").addEventListener("click", () => { setPause(true); drawHelp(); $("help").showModal(); $("help").scrollTop = 0; });
   $("settings-btn").addEventListener("click", () => { setPause(true); $("opt-sound").checked = S.opts.sound; $("settings").showModal(); });
   $("opt-sound").addEventListener("change", (e) => { S.opts.sound = e.target.checked; save(); SND.set(S.opts.sound); if (S.opts.sound) SND.beep("car"); });
   $("help").addEventListener("close", () => { if (state !== "play") return; setHint("Paused. Tap Carry on when you're ready."); });
@@ -616,7 +616,7 @@
   showCard("start-card");
   setHint("Swipe to rush vehicles through. Tap to stop one.");
   requestAnimationFrame(frame);
-  if (!S.seenHelp) { S.seenHelp = true; save(); drawHelp(); $("help").showModal(); }
+  if (!S.seenHelp) { S.seenHelp = true; save(); drawHelp(); $("help").showModal(); $("help").scrollTop = 0; }
 })();
 // the house soft tap for buttons that make no sound of their own (house-kit.js)
 if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.tap());
