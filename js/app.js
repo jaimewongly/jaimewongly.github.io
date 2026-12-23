@@ -816,7 +816,7 @@
   };
   $('win-new-btn').onclick = () => { closeWinCard(); newGame(); };
   $('admire-btn').onclick = closeWinCard;
-  function openHow() { pauseTimer(); $('how-modal').hidden = false; $('how-close').focus(); }
+  function openHow() { pauseTimer(); $('how-modal').hidden = false; $('how-modal').querySelector('.card').scrollTop = 0; $('how-close').focus({ preventScroll: true }); }
   function closeHow() { $('how-modal').hidden = true; resumeTimer(); }
   $('how-btn').onclick = openHow;
   $('how-close').onclick = closeHow;
