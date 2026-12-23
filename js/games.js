@@ -49,6 +49,7 @@ window.ARCADE_PLACE = {
   "big-top-meadow": "fair", "carousel": "fair", "balloon-heights": "fair",
   "slitherlink": "station", "masyu": "station", "crossroads": "station", "parcel-post": "station", "circuit-trace": "station",
   "little-lagoons": "harbour", "fish-tanks": "harbour", "toy-box": "harbour", "balance": "harbour",
+  "bath-time": "harbour",   // being reworked (duck and boat battles); its entry stays commented out until then
 };
 
 window.ARCADE_ORDER = [
