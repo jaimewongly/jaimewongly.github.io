@@ -2,7 +2,7 @@
 // NEW BEST banner, and a line of traffic cones congas along the bottom the other way.
 // Everything is drawn on the town canvas in town units, on top of the traffic, so it sits above and
 // below the "New best!" card and keeps going while the card is up.
-//   NEWBEST.start()                  // from newBestShow()
+//   NEWBEST.start(score)             // from newBestShow(): the banner reads NEW BEST and the score
 //   NEWBEST.stop()                   // a new round, or a change of layout
 //   NEWBEST.draw(ctx, W, H, THEME)   // every frame, after the vehicles
 // Reduced motion: one still picture (the blimp and its banner parked at the top), no conga.
@@ -44,7 +44,7 @@
 
   // ---- tuning (town units; the town is about 440 wide on a phone) ----
   const K = 2.5;                 // blimp size: 34 x K long
-  const WORDS = "NEW BEST";
+  let WORDS = "NEW BEST", fontPx = 25;   // set at start(): the score goes on the end
   const BAN = { h: 30, pad: 14, tail: 12, rope: 26, gap: 3.2, font: 25 };
   const PAPER = "#fffaf3", INK = "#e0685a", ROPE = O, SHADE = "rgba(70, 90, 60, .16)";
   const CONES = 7, BEAT = 0.34;  // conga: hop, hop, hop, kick
@@ -52,9 +52,17 @@
   let t0 = -1, still = false, widths = null, banLen = 0;
   const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
 
-  function measure(ctx) {
-    ctx.font = `600 ${BAN.font}px Fredoka, "Trebuchet MS", sans-serif`;
-    widths = [...WORDS].map((ch) => (ch === " " ? 9 : ctx.measureText(ch).width));
+  function measure(ctx, W) {
+    // a long score makes the letters a little smaller, so the whole train still fits across the town
+    const room = W - 20 * K - BAN.rope - BAN.tail - 26;
+    fontPx = BAN.font;
+    for (let i = 0; i < 2; i++) {
+      ctx.font = `600 ${fontPx}px Fredoka, "Trebuchet MS", sans-serif`;
+      widths = [...WORDS].map((ch) => (ch === " " ? 9 : ctx.measureText(ch).width));
+      const len = widths.reduce((a, w) => a + w + BAN.gap, -BAN.gap) + BAN.pad * 2;
+      if (len <= room) break;
+      fontPx = Math.max(15, BAN.font * room / len);
+    }
     banLen = widths.reduce((a, w) => a + w + BAN.gap, -BAN.gap) + BAN.pad * 2;
   }
 
@@ -70,7 +78,7 @@
   }
 
   function drawBlimpTrain(ctx, W, H, t) {
-    if (!widths) measure(ctx);
+    if (!widths) measure(ctx, W);
     const wig = still ? 0 : 1;
     const bx = still ? W / 2 + (20 * K + BAN.rope + banLen + BAN.tail) / 2 - 17 * K : blimpX(t, W);
     const by = Math.min(52, H * 0.11) + wig * Math.sin(t * 1.9) * 3;
@@ -113,7 +121,7 @@
       ctx.stroke();
     }
     // the letters ride the ripple one by one. N is at the far end, so it reads left to right.
-    ctx.font = `600 ${BAN.font}px Fredoka, "Trebuchet MS", sans-serif`;
+    ctx.font = `600 ${fontPx}px Fredoka, "Trebuchet MS", sans-serif`;
     ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = INK;
     let u = banLen - BAN.pad;
     [...WORDS].forEach((ch, i) => {
@@ -159,7 +167,7 @@
 
   const NEWBEST = {
     get on() { return t0 >= 0; },
-    start() { t0 = performance.now(); still = reduced(); widths = null; },
+    start(score) { WORDS = "NEW BEST" + (score > 0 ? " " + score : ""); t0 = performance.now(); still = reduced(); widths = null; },
     stop() { t0 = -1; },
     draw(ctx, W, H, T) {
       if (t0 < 0) return;

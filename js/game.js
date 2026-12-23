@@ -288,11 +288,11 @@
   let show = null;
   function newBestShow(prev) {
     const done = () => { stopShow(); showOver(true, false, prev); };
-    if (reduced()) { setTimeout(() => { SND.newBest(); NEWBEST.start(); done(); }, 300); return; }   // a still banner, no motion
+    if (reduced()) { setTimeout(() => { SND.newBest(); NEWBEST.start(score); done(); }, 300); return; }   // a still banner, no motion
     show = { timers: [], skip: null };
     const at = (ms, f) => show.timers.push(setTimeout(f, ms));
     const START = 450;                                       // let the bonk land first
-    at(START, () => { SND.newBest(); NEWBEST.start(); });
+    at(START, () => { SND.newBest(); NEWBEST.start(score); });
     at(START + 1500, done);                                  // the card about 2 s after the bonk, once the banner is in
     // tap or key anywhere: the card at once, and the click that follows can't land on it
     show.skip = () => {
