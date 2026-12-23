@@ -288,7 +288,7 @@ window.ARCADE_GAMES = [
         + s.vals(d.endless).reduce((a, c) => a + (Number(c) > 0 ? Number(c) : 0), 0); // Endless solves count too
       const times = s.vals(d.best).filter((t) => t > 0);
       return {
-        stats: [n && `${n} solved`, times.length && `Fastest ${s.time(Math.min(...times))}`],
+        stats: [n && `${n} solved`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],
         cont: s.vals(d.games).some((g) => g && !g.done && (g.time > 0 || (g.hist || []).length > 0)),
       };
     },
@@ -491,15 +491,15 @@ window.ARCADE_GAMES = [
   // tabled by Jaime (2026-12-21); tile picture kept in img/bath-time.jpg. Uncomment to bring it back.
   // { id: "bath-time", name: "Bath Time", url: "/bath-time/", img: "img/bath-time.jpg", blurb: "Find the rubber ducks and toy boats hiding under the bubbles.", color: "#a8dcf0", tags: ["puzzle"], soon: "open" },
   { id: "cake-stacks", name: "Cake Stacks", url: "/cake-stacks/", img: "img/cake-stacks.jpg", blurb: "Stack the cakes so every customer sees just the right number.", color: "#ffcfb8", tags: ["puzzle"],
-    read: (s) => { const d = s.json("cakestacks:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0; return { stats: [n && `${n} orders served`] }; } },
+    read: (s) => { const d = s.json("cakestacks:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0; return { stats: [n && `${n} order${n === 1 ? "" : "s"} served`] }; } },
   { id: "masyu", name: "Breezy Blimp", url: "/masyu/", img: "img/masyu.jpg", blurb: "Fly one loop through every cloud.", color: "#b9daf3", tags: ["puzzle"],
     read: (s) => (s.json("masyu-v1"), { stats: [] }) },
   { id: "slitherlink", name: "Choo-Choo Circuit", url: "/slitherlink/", img: "img/slitherlink.jpg", blurb: "Lay one loop of track around the numbers.", color: "#b5e3d3", tags: ["puzzle"],
-    read: (s) => { const d = s.json("slitherlink:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0; return { stats: [n && `${n} puzzles solved`] }; } },
+    read: (s) => { const d = s.json("slitherlink:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0; return { stats: [n && `${n} puzzle${n === 1 ? "" : "s"} solved`] }; } },
   { id: "crossroads", name: "Beep Beep Crossing", url: "/crossroads/", img: "img/crossroads.jpg", blurb: "Tap the traffic to stop and go, and keep the town's crossings safe.", color: "#b8e3a0", tags: ["action"],
     read: (s) => { const d = s.json("crossroads:v1"), b = d && d.bests ? Math.max(0, ...s.vals(d.bests).filter((x) => typeof x === "number")) : 0; return { stats: [b && `Best ${b}`] }; } },
   { id: "galaxies", name: "Many Monsters", url: "/galaxies/", img: "img/galaxies.jpg", blurb: "Split the board into one-eyed monsters that match when spun round.", color: "#d9cdf0", tags: ["puzzle"],
-    read: (s) => { const d = s.json("galaxies:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0; return { stats: [n && `${n} puzzles solved`] }; } },
+    read: (s) => { const d = s.json("galaxies:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0; return { stats: [n && `${n} puzzle${n === 1 ? "" : "s"} solved`] }; } },
   { id: "balance", name: "Wobble Rock", url: "/balance/", img: "img/balance.jpg", blurb: "Stack the stones on the stone heads in the sea and hold steady.", color: "#a9dedb", tags: ["action"],
     read: (s) => (s.json("balance:v1"), { stats: [] }) },
   { id: "toy-box", name: "Tiki Getaway", url: "/toy-box/", img: "img/toy-box.jpg", blurb: "Slide the carved blocks so the fierce little tiki mask can make its getaway.", color: "#8fa883", tags: ["puzzle"],
