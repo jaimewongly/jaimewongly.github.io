@@ -275,6 +275,7 @@
     endShow();
     clearTimeout(sinkTimer);
     stopWin();
+    if (window.TwoBits) TwoBits.stop();
     boardEl.classList.remove("settled");
     build();
     layout();
@@ -478,12 +479,19 @@
     sfx.win();
     confetti();
     const carrots = st.n - st.total;
-    const card = () => { showRibbon("win", isBest ? "New best time!" : "Harvest complete!",
+    // the card's words go in now, while it is still off screen, so Daisy knows how tall it will be (js/twobits.js)
+    fillRibbon("win", isBest ? "New best time!" : "Harvest complete!",
       `${carrots} carrots in ${fmt(time)}s, and every mole still snoozing.` + (!isBest ? ` Best: ${fmt(prev)}s.` : ""), ART.carrot());
-      sinkTops(); };
+    const card = () => { $("ribbon").className = "ribbon show win"; sinkTops(); };
     harvest(from == null ? 0 : from);
     if (reducedMotion.matches) card();
-    else startShow(card, HARVEST_MS);
+    else {
+      startShow(card, HARVEST_MS);
+      // the surprise that plays along with the harvest: "two bits!" (two moles pop up on the tune's last two notes)
+      if (window.TwoBits) TwoBits.start({ cells: st.cells, mole: st.mole, cols: st.cols, board: boardEl, ribbon: $("ribbon"),
+        zzz: (j) => { const b = st.cells[j]; if (!b) return; bubble(b, "z", "z1"); bubble(b, "z", "z2"); bubble(b, "Z", "z3"); },
+        snore: () => sfx.snore() });
+    }
   }
 
   // ---------- the harvest (Jaime's pick, 2026-12-21) ----------
@@ -561,8 +569,10 @@
   }
 
   function showRibbon(kind, title, msg, art) {
-    const r = $("ribbon");
-    r.className = "ribbon show " + kind;
+    fillRibbon(kind, title, msg, art);
+    $("ribbon").className = "ribbon show " + kind;
+  }
+  function fillRibbon(kind, title, msg, art) {
     $("r-title").textContent = title;
     $("r-msg").textContent = msg;
     $("r-art").innerHTML = art;

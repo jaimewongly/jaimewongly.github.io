@@ -277,3 +277,14 @@ dialog form { text-align: center; }
 .cell.mole .t::after, .cell.boom .t::after, .cell.flag .t::after { display: none; }
 /* No double-tap zoom anywhere on the page (iPhone zoomed in so the page looked wider than the screen) */
 html, body { touch-action: manipulation; }
+
+/* ---------- the win surprise: "two bits!" (js/twobits.js) ---------- */
+/* a mole popped up out of its square (drawn over the squares above it), and its straw hat fluttering down */
+.cell .tb-pop { position: absolute; pointer-events: none; z-index: 2; }
+.cell .tb-pop svg { display: block; width: 100%; height: 100%; overflow: visible; }
+/* Daisy beside the patch: she stands where the top edge of the win card comes up, behind the card */
+.tb-daisy { position: fixed; z-index: 4; width: 80px; height: 116px; pointer-events: none; transition: transform .45s cubic-bezier(.5,0,.75,.4); }
+.tb-daisy svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.tb-daisy .b-sad, .tb-daisy .tb-fz .b-calm, .tb-daisy .tb-xarm { display: none; }
+.tb-daisy .tb-fz .b-sad { display: inline; }
+.tb-daisy.tb-duck { transform: translateY(150px); }
