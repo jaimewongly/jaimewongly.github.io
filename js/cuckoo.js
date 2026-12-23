@@ -66,7 +66,7 @@
 .cuckoo .ck-cone { fill: var(--cuckoo-cone, #c98a4e); }
 .cuckoo .ck-eave { fill: var(--cuckoo-eave, #fffaf3); }
 .cuckoo .ck-gold { fill: var(--cuckoo-gold, #e2bf5a); }
-.cuckoo .ck-cheek { fill: var(--cuckoo-cheek, #f4b294); stroke: none; }
+.cuckoo .ck-cheek { fill: var(--cuckoo-cheek, #ffb0c0); stroke: none; }
 .cuckoo .ck-ink { fill: var(--cuckoo-ink, #7a4e32); stroke: none; }
 .cuckoo .ck-coil { fill: none; stroke: #d8d0c2; }
 .cuckoo .ck-none { fill: none; }
