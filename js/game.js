@@ -805,7 +805,7 @@
   const win = $("win");
   function openWin(timeUp, foundWords, best, bestText) {
     const n = state.found.size;
-    $("win-title").textContent = n ? "Lovely reading!" : "Nice try!";
+    $("win-title").textContent = n ? "Wonderful words!" : "Nice try!";
     $("win-line").textContent = (timeUp === true ? "Time's up! " : "") + (n ? `You found ${words(n)}.` : "No words this time. Have another go!");
     $("win-score").textContent = state.score;
     const longest = foundWords[0];
@@ -909,7 +909,20 @@
 
   // ---------- House buttons: ? (How to play) and the gear (Settings: sound on/off) ----------
   const how = $("how"), settings = $("settings"), optSound = $("opt-sound");
-  for (const b of document.querySelectorAll(".help-btn")) b.addEventListener("click", () => how.showModal());
+  // How to play pauses a timed round: the clock stops while it is open and carries on when it closes
+  let pausedLeft = null;
+  const openHow = () => {
+    if (state.running && state.seconds && pausedLeft === null) { pausedLeft = state.endsAt - performance.now(); clearInterval(state.timerId); }
+    how.showModal();
+  };
+  how.addEventListener("close", () => {
+    if (pausedLeft === null) return;
+    const left = pausedLeft; pausedLeft = null;
+    if (!state.running || !state.seconds) return;
+    state.endsAt = performance.now() + left;
+    clearInterval(state.timerId); tick(); state.timerId = setInterval(tick, 250);
+  });
+  for (const b of document.querySelectorAll(".help-btn")) b.addEventListener("click", openHow);
   for (const b of document.querySelectorAll(".settings-btn")) b.addEventListener("click", () => { optSound.checked = Sound.enabled; settings.showModal(); });
   optSound.addEventListener("change", () => {
     Sound.setEnabled(optSound.checked);
@@ -917,7 +930,7 @@
   });
   // How to play opens by itself once, on the first visit
   const SEEN_KEY = "sunnystacks.seenhow.v1";
-  try { if (!localStorage.getItem(SEEN_KEY)) { localStorage.setItem(SEEN_KEY, "1"); how.showModal(); } } catch (e) { /* private mode */ }
+  try { if (!localStorage.getItem(SEEN_KEY)) { localStorage.setItem(SEEN_KEY, "1"); openHow(); } } catch (e) { /* private mode */ }
 
   showMenuBest();
   Dictionary.load().then(() => {
