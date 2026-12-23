@@ -986,7 +986,7 @@ class RushScene extends Phaser.Scene {
       rg.fillStyle(hex(THEME.red)).fillRoundedRect(X - rb.width / 2 - 22, 92, rb.width + 44, 40, 14);
       rg.lineStyle(3.5, OLN).strokeRoundedRect(X - rb.width / 2 - 22, 92, rb.width + 44, 40, 14);
       o.add([rg, rb]);
-      if (!CALM) this.time.delayedCall(350 + stars * 380 + 500, () => this.recordShow(best0, this.earned));
+      if (!CALM) this.time.delayedCall(350 + stars * 380 + 300, () => this.recordShow(best0, this.earned));
     }
     if (stars === 3) { Sfx.win(); confetti(this, [THEME.red, THEME.sun, THEME.mint, THEME.card, THEME.sky]); } else Sfx.yay();
     if (stars >= 2 && !CALM) this.tweens.add({ targets: chef, y: chef.y - 14, duration: 320, yoyo: true, repeat: -1, repeatDelay: 500, ease: 'Sine.Out' });
@@ -994,7 +994,7 @@ class RushScene extends Phaser.Scene {
 
   // A new best day (the most coins ever earned in one day). Over the end-of-day card: Lion tosses a giant
   // pizza right out of sight, toppings rain down on the whole kitchen, the record is chalked up on a big menu
-  // board, and the pizza drops back into his paws. About ten seconds; a tap anywhere skips it, and it ends
+  // board, and the pizza drops back into his paws. About five seconds; a tap anywhere skips it, and it ends
   // back on the card. Flat shapes only: nothing flashes or glows.
   recordShow(prev, now) {
     if (this.showO || !this.sys || !this.sys.isActive()) return;
@@ -1041,65 +1041,74 @@ class RushScene extends Phaser.Scene {
     const paws = this.add.image(LX, LY - 50, 'chef-paws').setDisplaySize(120 * 1.25 * 1.22, 40 * 1.25 * 1.22); o.add(paws);
 
     // 1. wind up, and toss
-    T({ targets: [lion, paws], y: '+=16', duration: 380, ease: 'Sine.Out', yoyo: true });
-    T({ targets: pz, y: '+=16', duration: 380, ease: 'Sine.Out' });
-    at(420, () => {
+    T({ targets: [lion, paws], y: '+=16', duration: 180, ease: 'Sine.Out', yoyo: true });
+    T({ targets: pz, y: '+=16', duration: 180, ease: 'Sine.Out' });
+    at(200, () => {
       Sfx.swish();
-      T({ targets: pz, y: -260, angle: 900, scale: 1.5, duration: 1100, ease: 'Cubic.Out' });
-      T({ targets: [lion, paws], y: '-=34', duration: 260, ease: 'Sine.Out', yoyo: true });
+      T({ targets: pz, y: -260, angle: 720, scale: 1.5, duration: 520, ease: 'Cubic.Out' });
+      T({ targets: [lion, paws], y: '-=34', duration: 180, ease: 'Sine.Out', yoyo: true });
     });
     // 2. it rains toppings (they tumble down past the board and settle out of sight)
-    at(1500, () => {
+    at(650, () => {
       for (let i = 0; i < 64; i++) {
         const s = Phaser.Math.Between(34, 54), x = v.x - ox + Math.random() * v.w;
         const im = this.add.image(x, -60 - Math.random() * 80, 'top-' + tops[i % tops.length]).setDisplaySize(s, s).setAngle(Math.random() * 360);
         o.add(im);
         T({ targets: im, y: 760, x: x + Phaser.Math.Between(-70, 70), angle: im.angle + Phaser.Math.Between(-400, 400),
-          duration: Phaser.Math.Between(2200, 3600), delay: i * 70, ease: 'Sine.In', onStart: () => { if (i % 6 === 0) Sfx.plop(i); } });
+          duration: Phaser.Math.Between(850, 1350), delay: i * 30, ease: 'Sine.In', onStart: () => { if (i % 6 === 0) Sfx.plop(i); } });
       }
     });
     // 3. the record, chalked up: the heading letter by letter, then the coins counting up
     const HEAD = 'BEST DAY EVER';
-    for (let i = 1; i <= HEAD.length; i++) at(1700 + i * 90, () => { head.setText('> ' + HEAD.slice(0, i) + ' <'); if (HEAD[i - 1] !== ' ') Sfx.click(); });
-    at(3100, () => {
+    for (let i = 1; i <= HEAD.length; i++) at(700 + i * 45, () => { head.setText(HEAD.slice(0, i)); if (HEAD[i - 1] !== ' ') Sfx.click(); });
+    at(1350, () => {
       const c = { n: prev };
-      T({ targets: c, n: now, duration: 2300, ease: 'Cubic.Out',
+      T({ targets: c, n: now, duration: 1200, ease: 'Cubic.Out',
         onUpdate: () => { const k = Math.round(c.n); if (num.text !== String(k)) { num.setText(String(k)); if (k % 3 === 0) Sfx.coin(k % 4); } },
-        onComplete: () => { num.setText(String(now)); T({ targets: num, scale: 1.18, duration: 220, yoyo: true, ease: 'Sine.Out' }); } });
+        onComplete: () => { num.setText(String(now)); T({ targets: num, scale: 1.18, duration: 160, yoyo: true, ease: 'Sine.Out' }); } });
     });
-    at(5500, () => {
+    at(2650, () => {
       foot.setText('Day ' + this.dayN + ' · ' + this.day.title);
       [[-1, -1], [1, -1]].forEach(([sx], i) => {
         const st = addStar(this, BX + sx * (BW / 2 + 4), BY - BH / 2 - 6, 76, true).setAngle(sx * 14); o.add(st);
         st.setDisplaySize(1, 1);
-        T({ targets: st, displayWidth: 76, displayHeight: 76, delay: i * 220, duration: 360, ease: 'Back.Out', onStart: () => Sfx.coin(2 + i) });
+        T({ targets: st, displayWidth: 76, displayHeight: 76, delay: i * 130, duration: 260, ease: 'Back.Out', onStart: () => Sfx.coin(2 + i) });
       });
     });
     // 4. the pizza comes back down into his paws, and the sign drops in
-    at(6100, () => {
+    at(2900, () => {
       pz.setPosition(LX, -260).setScale(1.5);
-      T({ targets: pz, y: LY - 66, angle: pz.angle + 720, scale: 1, duration: 1000, ease: 'Cubic.In',
+      T({ targets: pz, y: LY - 66, angle: pz.angle + 360, scale: 1, duration: 360, ease: 'Quad.In',
         onComplete: () => {
           Sfx.win();
-          T({ targets: pz, scaleX: 1.14, scaleY: 0.88, duration: 130, yoyo: true });
-          T({ targets: [lion, paws, pz], y: '-=22', duration: 300, yoyo: true, repeat: -1, repeatDelay: 380, ease: 'Sine.Out' });
-          confetti(this, [THEME.red, THEME.sun, THEME.mint, THEME.card, THEME.sky]);
+          // the catch: the pizza squashes, Lion dips under it, then hops
+          T({ targets: pz, scaleX: 1.2, scaleY: 0.82, duration: 90, yoyo: true });
+          T({ targets: [lion, paws, pz], y: '+=14', duration: 90, yoyo: true,
+            onComplete: () => T({ targets: [lion, paws, pz], y: '-=22', duration: 240, yoyo: true, repeat: -1, repeatDelay: 300, ease: 'Sine.Out' }) });
+          // a quick burst of confetti
+          const cols = [THEME.red, THEME.sun, THEME.mint, THEME.card, THEME.sky];
+          for (let i = 0; i < 70; i++) {
+            const cw = Phaser.Math.Between(9, 16), x = v.x - ox + Math.random() * v.w;
+            const r = this.add.rectangle(x, -20 - Math.random() * 80, cw, cw * 0.6, hex(cols[i % cols.length])).setStrokeStyle(2, OLN).setAngle(Math.random() * 360);
+            o.add(r);
+            T({ targets: r, y: 760, x: x + Phaser.Math.Between(-90, 90), angle: r.angle + Phaser.Math.Between(-540, 540), duration: Phaser.Math.Between(800, 1400), delay: Math.random() * 250, ease: 'Sine.In' });
+          }
         } });
     });
-    at(7200, () => {
+    at(3350, () => {
       const t = addText(this, 640, 0, 'NEW RECORD!', 54, THEME.card, { fontStyle: '600' }).setOrigin(0.5);
       const rg = this.add.graphics(), w = t.width + 80;
       rg.fillStyle(hex(THEME.redDark)).fillRoundedRect(640 - w / 2, -38, w, 84, 22);
       rg.fillStyle(hex(THEME.red)).fillRoundedRect(640 - w / 2, -44, w, 84, 22);
       rg.lineStyle(LINE, OLN).strokeRoundedRect(640 - w / 2, -44, w, 84, 22);
       const rib = this.add.container(0, -140, [rg, t]); o.add(rib);
-      T({ targets: rib, y: 92, duration: 620, ease: 'Back.Out' });
+      T({ targets: rib, y: 92, duration: 380, ease: 'Back.Out' });
       Sfx.yay();
     });
     // (a tap skips it at any time; left alone, it closes by itself)
     const hint = addText(this, v.x + v.w - ox - 24, v.y + v.h - oy - 22, 'tap to skip', 20, THEME.inkSoft).setOrigin(1, 0.5); o.add(hint);
-    at(8200, () => hint.setText('tap to carry on'));
-    at(12500, close);
+    at(4000, () => hint.setText('tap to carry on'));
+    at(7500, close);
   }
 
   // ---------- every frame ----------
