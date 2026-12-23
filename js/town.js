@@ -73,8 +73,9 @@
   const swappable = () => T.ORDER.filter((id) => (T.BUILDINGS[id] || []).length > 1);
 
   // ---------- friends: up to 5 favourites from the closet, then today's fill-ins ----------
-  // Party pictures are 220 tall, all at the same scale (Pickle and Camel re-exported to match, dress-up 0e0ce96); width here.
-  const PARTY = { luigi: 147, capy: 132, skunky: 175, baba: 139, jingles: 140, tumble: 147, rosie: 175, lion: 150, cheese: 131, leelee: 134, gator: 147, camel: 123 };
+  // Party pictures are 220 tall, all at the same scale, each body centred (Pickle 167 wide with his tail off to the
+  // right, dress-up aac015b); width here.
+  const PARTY = { luigi: 147, capy: 132, skunky: 175, baba: 139, jingles: 140, tumble: 147, rosie: 175, lion: 150, cheese: 131, leelee: 134, gator: 167, camel: 123 };
   const partyOf = (id) => PARTY[id] ? { id, img: `img/friends/party-${id}.png`, ar: PARTY[id] / 220, k: 1 } : null;
   let closetFavs = [];
   try { const f = json("cozy.favourites"); if (Array.isArray(f)) closetFavs = f.filter((x) => typeof x === "string").slice(0, 5); } catch (e) { /* none */ }
@@ -115,8 +116,9 @@
             const el = box.querySelector("svg"); if (!el) return;
             el.setAttribute("width", "240"); el.setAttribute("height", "290");
             const b = el.getBBox(); if (!(b.width > 20 && b.height > 20)) return;
-            const pad = 3, w = b.width + 2 * pad, h = b.height + 2 * pad;
-            el.setAttribute("viewBox", `${b.x - pad} ${b.y - pad} ${w} ${h}`);
+            // crop the same distance either side of x 100, the body line in the closet, so a tail never shifts a body
+            const pad = 3, half = Math.max(100 - b.x, b.x + b.width - 100) + pad, w = 2 * half, h = b.height + 2 * pad;
+            el.setAttribute("viewBox", `${100 - half} ${b.y - pad} ${w} ${h}`);
             el.removeAttribute("width"); el.removeAttribute("height"); el.removeAttribute("class"); el.removeAttribute("style");
             el.setAttribute("overflow", "visible");
             el.querySelectorAll('[vector-effect="non-scaling-stroke"]').forEach((e) => { e.removeAttribute("vector-effect"); e.setAttribute("stroke-width", "4"); });
