@@ -295,11 +295,15 @@
   }
 
   // ---------- generator ----------
+  // Retuned with Jaime (2026-12-23): shelves are packed nearly full, so seat counting matters, and every puzzle mixes
+  // kinds of rule (colour with ears, whiskers or family), even on easy. firstMax caps how many plushies have only
+  // one possible home before anyone is seated, so the rules can't simply sort everyone at a glance.
   const LEVELS = {
-    easy: { n: [5, 6], caps: [[3, 2], [3, 3], [2, 2, 2]], kinds: ["tie", "ears"], types: ["only", "no"], rulesPerShelf: 2, extras: false, maxTier: 1, minFirst: 2, maxRules: 4 },
-    medium: { n: [8, 9], caps: [[3, 3, 2], [3, 3, 3], [4, 2, 2], [4, 3, 2]], kinds: ["tie", "ears", "whisk", "fam"], types: ["only", "no", "exactly", "atleast"], rulesPerShelf: 2, extras: false, maxTier: 3, minFirst: 1, needTier: [2, 3], maxRules: 6 },
-    hard: { n: [10, 12], caps: [[4, 3, 3], [3, 3, 3, 3], [4, 4, 3], [3, 3, 2, 2], [4, 3, 3, 2]], kinds: ["tie", "ears", "whisk", "fam"], types: ["only", "no", "exactly", "atleast"], rulesPerShelf: 3, extras: false, maxTier: 4, minFirst: 0, needTier: [4], orHard: 3, maxRules: 9 },
+    easy: { n: [7, 8], caps: [[4, 4], [4, 3]], kinds: ["tie", "ears", "whisk", "fam"], types: ["only", "no"], rulesPerShelf: 2, extras: false, maxTier: 2, minFirst: 1, firstMax: 5, minKinds: 2, minRules: 3, everyShelf: true, maxRules: 4 },
+    medium: { n: [10, 12], caps: [[4, 4, 3], [4, 4, 4], [4, 3, 3]], kinds: ["tie", "ears", "whisk", "fam"], types: ["only", "no", "exactly", "atleast"], rulesPerShelf: 2, extras: false, maxTier: 3, minFirst: 1, firstMax: 3, minKinds: 3, everyShelf: true, needTier: [2, 3], maxRules: 6 },
+    hard: { n: [11, 12], caps: [[4, 4, 4], [4, 4, 3], [4, 3, 3, 2], [3, 3, 3, 3]], kinds: ["tie", "ears", "whisk", "fam"], types: ["only", "no", "exactly", "atleast"], rulesPerShelf: 3, extras: false, maxTier: 4, minFirst: 0, firstMax: 2, minKinds: 3, needTier: [4], orHard: 3, maxRules: 9 },
   };
+
 
   function makePlushies(R, n, L, opts) {
     const fr = R.shuffle(FRIENDS.slice()).slice(0, n);
@@ -325,18 +329,20 @@
     const out = [];
     const M = members.map((i) => P[i]);
     const cov = (c) => M.filter((p) => matches(p, c)).length;
+    const anyone = (c) => P.some((p) => matches(p, c));   // a rule must say something about this puzzle's plushies
+    const all = (cs) => P.every((p) => cs.some((c) => matches(p, c)));
     for (const c of chips) {
       const k = cov(c);
-      if (L.types.includes("only") && k === M.length) out.push({ t: "only", chips: [c] });
-      if (L.types.includes("no") && k === 0) out.push({ t: "no", chip: c });
+      if (L.types.includes("only") && k === M.length && !all([c])) out.push({ t: "only", chips: [c] });
+      if (L.types.includes("no") && k === 0 && anyone(c)) out.push({ t: "no", chip: c });
       if (L.types.includes("exactly") && k >= 1 && k < M.length) out.push({ t: "exactly", n: k, chip: c });
       if (L.types.includes("atleast") && k >= 2) out.push({ t: "atleast", n: k, chip: c });
     }
     if (L.types.includes("only")) for (let a = 0; a < chips.length; a++) for (let b = a + 1; b < chips.length; b++) {
       const A = chips[a], B = chips[b];
-      if (A.k === B.k) {
+      if (A.k === B.k && A.k !== "ears") {   // "round or pointy ears only" just means "has ears": reads oddly
         const ka = cov(A), kb = cov(B);
-        if (ka < M.length && kb < M.length && M.every((p) => matches(p, A) || matches(p, B)) && ka && kb) out.push({ t: "only", chips: [A, B] });
+        if (ka < M.length && kb < M.length && M.every((p) => matches(p, A) || matches(p, B)) && ka && kb && !all([A, B])) out.push({ t: "only", chips: [A, B] });
       }
     }
     return out;
@@ -392,9 +398,12 @@
       sols = filterSols(puz, sols);
     }
     // prune rules that aren't needed
+    let kept = shelves.reduce((a, s) => a + s.rules.length, 0);
     for (let s = 0; s < shelves.length; s++) for (let ri = shelves[s].rules.length - 1; ri >= 0; ri--) {
-      const r = shelves[s].rules.splice(ri, 1)[0];
-      if (solve(puz, 2).length !== 1) shelves[s].rules.splice(ri, 0, r);
+      // keep a rule on every shelf, and enough rules to mix (a kept extra rule is still true, just another way in)
+      if ((L.everyShelf && shelves[s].rules.length === 1) || (L.minRules && kept <= L.minRules)) continue;
+      const r = shelves[s].rules.splice(ri, 1)[0]; kept--;
+      if (solve(puz, 2).length !== 1) { shelves[s].rules.splice(ri, 0, r); kept++; }
     }
     totalRules = shelves.reduce((a, s) => a + s.rules.length, 0);
     if (totalRules > L.maxRules) return FAIL(5);
@@ -404,6 +413,11 @@
     const maxT = g.tiers.reduce((m, c, t) => (c ? t : m), 0);
     if (maxT > L.maxTier) return FAIL(7);
     if (g.firstOneHome < L.minFirst) return FAIL(8);
+    if (L.firstMax !== undefined && g.firstOneHome > L.firstMax) return FAIL(11);
+    const kindsUsed = new Set(); shelves.forEach((sh) => sh.rules.forEach((r) => (r.chips || [r.chip]).forEach((c) => kindsUsed.add(c.k))));
+    if (L.minKinds && kindsUsed.size < L.minKinds) return FAIL(12);
+    if (L.minRules && totalRules < L.minRules) return FAIL(13);
+    if (L.everyShelf && shelves.some((sh) => !sh.rules.length)) return FAIL(14);
     if (L.needTier && !L.needTier.some((t) => g.tiers[t] > 0) && !(L.orHard && g.tiers[2] + g.tiers[3] >= L.orHard)) return FAIL(9);
     if (level === "hard" && (g.tryDepth > 4 || g.tiers[4] > 1)) return FAIL(10);
     puz.grade = { tiers: g.tiers, score: g.score, firstOneHome: g.firstOneHome, rules: totalRules };

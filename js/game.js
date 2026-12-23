@@ -85,6 +85,9 @@
   const save = (() => { const b = { lv: "easy", idx: { easy: 0, medium: 0, hard: 0 }, solved: { easy: [], medium: [], hard: [] }, sound: true }; try { return Object.assign(b, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { return b; } })();
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* private mode */ } };
   SND.on = save.sound !== false;
+  // the puzzle packs were remade with tighter shelves and mixed rules (2026-12-23): old puzzle numbers point at different
+  // puzzles now, so start the solved marks and places fresh once
+  if (save.packs !== 2) { save.idx = { easy: 0, medium: 0, hard: 0 }; save.solved = { easy: [], medium: [], hard: [] }; save.packs = 2; }
   if (save.picks !== 2) { delete save.winSound; delete save.winFx; save.picks = 2; }   // Jaime chose squeaks + heart wave: forget earlier lab tries
   if (save.winSound) SND.win = save.winSound;
 
