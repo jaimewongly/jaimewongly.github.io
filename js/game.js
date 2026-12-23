@@ -412,7 +412,7 @@
     e.preventDefault(); e.stopPropagation();
     ateTap = e.type === "pointerdown";
     $("board").classList.add("settled");
-    G.svg && G.svg.querySelectorAll(".fountain").forEach(f => f.remove());
+    document.querySelectorAll(".fount-sky").forEach(f => f.remove());
     showCard();
   }
   function showCard() {
@@ -471,21 +471,33 @@
     });
     showT.push(setTimeout(flatten, last + 1250));
     const per = innerWidth < 600 ? 9 : 11;
-    let h = "";
+    // the bubbles rise in a layer over the whole page (not inside the board, which would clip them),
+    // past the header and right off the top of the screen; taps go straight through
+    const m = G.svg.getScreenCTM(), k = m ? m.a : 1;
+    const toScreen = (x, y) => m ? [m.a * x + m.e, m.d * y + m.f] : [x, y];
+    let h = "", end = 0;
     Object.keys(G.tanks).forEach(t => {
       const top = G.level[t], cells = G.tanks[t].cells.filter(([r]) => r === top);
       if (!cells.length) return;
       for (let b = 0; b < per; b++) {
-        const [r, c] = cells[b % cells.length], bs = S * (0.2 + Math.random() * 0.24);
-        const x = ox + (c + 0.2 + Math.random() * 0.6) * S, y = oy + (r + 0.45) * S;
-        const dx = (Math.random() - 0.5) * S * 1.6, dy = -S * (1.5 + Math.random() * 1.8);
+        const [r, c] = cells[b % cells.length], bs = S * (0.2 + Math.random() * 0.24) * k;
+        const [x, y] = toScreen(ox + (c + 0.2 + Math.random() * 0.6) * S, oy + (r + 0.45) * S);
+        // up past the top edge of the screen (the bubble's own size and a bit more), drifting a little sideways
+        const dx = (Math.random() - 0.5) * S * k * 2.2, dy = -(y + bs + 20 + Math.random() * 60);
         const delay = 150 + c * 85 + b * 120 + Math.random() * 80;
-        h += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="fount" style="--dx:${dx.toFixed(1)}px;--dy:${dy.toFixed(1)}px;animation-delay:${delay.toFixed(0)}ms;animation-duration:${(1.2 + Math.random() * 0.6).toFixed(2)}s">` +
+        // the same lively speed near the tank, so a longer way up takes a little longer
+        const dur = (1.2 + Math.random() * 0.6) * Math.max(1, Math.sqrt(-dy / (S * k * 3)));
+        end = Math.max(end, delay + dur * 1000);
+        h += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="fount" style="--dx:${dx.toFixed(1)}px;--dy:${dy.toFixed(1)}px;animation-delay:${delay.toFixed(0)}ms;animation-duration:${dur.toFixed(2)}s">` +
           `<g transform="scale(${(bs / 20).toFixed(3)}) translate(-10 -10)">${A.inner(A.bubble())}</g></g></g>`;
       }
     });
-    G.svg.querySelector(".fishlayer").insertAdjacentHTML("beforeend", `<g class="fountain">${h}</g>`);
-    showT.push(setTimeout(() => G.svg && G.svg.querySelectorAll(".fountain").forEach(f => f.remove()), 3400));
+    document.querySelectorAll(".fount-sky").forEach(f => f.remove());
+    const W = document.documentElement.clientWidth, H = innerHeight;
+    document.body.insertAdjacentHTML("beforeend", `<svg class="fount-sky" aria-hidden="true" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><g class="fountain">${h}</g></svg>`);
+    const sky = document.body.lastElementChild;
+    // its own timer (not showT): the card can come up while the last bubbles are still rising
+    setTimeout(() => sky.remove(), end + 200);
   }
   function flatten() {
     G.svg && G.svg.querySelectorAll(".wc.slosh").forEach(w => { if (w.dataset.flat) { w.innerHTML = w.dataset.flat; delete w.dataset.flat; } w.classList.remove("slosh"); });
