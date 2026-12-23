@@ -197,6 +197,7 @@
       }
       const r = Math.floor(i / n), col = i % n;
       c.classList.toggle("given", given);
+      c.classList.toggle("mine", !!v && !given);                 // a cake the player put down: tap or drag it
       c.classList.toggle("pick", i === pick);
       c.classList.toggle("line", i !== pick && (r === pr || col === pc));
       c.classList.toggle("same", i !== pick && !!pv && v === pv);
@@ -334,11 +335,78 @@
   $("board").addEventListener("click", e => {
     const c = e.target.closest(".cell");
     if (!c || done || celebrating) return;
+    if (boardDropped) { boardDropped = false; return; }        // that press was a drag on the board, already handled
     const i = +c.dataset.i;
-    if (pick === i && !puz.givens[i] && !notesMode && !grid[i]) { /* second tap on an empty square: nothing to do */ }
     select(i);
+    // Tapping a cake you put down takes it off (Undo brings it back); the square stays picked for a new size.
+    // Only for a real tap or click: Enter or Space on a focused square still just picks it.
+    if (e.detail > 0 && grid[i] && !puz.givens[i]) { enter(0); return; }
     SND.tick();
   });
+
+  // Drag a cake you put down to another square: onto an empty square it moves there, onto another of your
+  // cakes the two swap. Cakes that were on the counter from the start stay put. A tap (moving less than 8px)
+  // is never a drag: it takes the cake off instead (see the click handler above). Same as Lofty.
+  let bdrag = null, boardDropped = false;
+  function cellAt(x, y) {
+    const el = document.elementFromPoint(x, y), c = el && el.closest && el.closest(".cell");
+    return c && !puz.givens[+c.dataset.i] ? c : null;
+  }
+  function endBoardDrag() {
+    if (!bdrag) return;
+    if (bdrag.ghost) bdrag.ghost.remove();
+    if (bdrag.over) bdrag.over.classList.remove("drop");
+    bdrag.from.classList.remove("lifting");
+    bdrag = null;
+  }
+  function moveCake(a, b) {
+    hist.push(snap());
+    const before = clashes().size, happyBefore = happyCount();
+    const va = grid[a], vb = grid[b];
+    grid[b] = va; grid[a] = vb; notes[a] = 0; notes[b] = 0;
+    const tidy = (i, v) => { const r = Math.floor(i / n), c = i % n; for (let t = 0; t < n; t++) { notes[r * n + t] &= ~(1 << v); notes[t * n + c] &= ~(1 << v); } };
+    tidy(b, va); if (vb) tidy(a, vb);
+    select(b);
+    SND.place(va);
+    if (!reduced()) for (const i of vb ? [a, b] : [b]) { const el = cells[i]; el.classList.remove("placed"); void el.offsetWidth; el.classList.add("placed"); }
+    if (S.opts.mistakes && clashes().size > before) { SND.boop(); setHint("Two cakes the same size in one line. Each row and column needs one of each.", true); }
+    else if (happyCount() > happyBefore && !full()) SND.happy();
+    persist();
+    checkWin();
+  }
+  $("board").addEventListener("pointerdown", e => {
+    const c = e.target.closest(".cell");
+    if (!c || done || celebrating || !puz || e.button > 0) return;
+    const i = +c.dataset.i;
+    if (!grid[i] || puz.givens[i]) return;
+    bdrag = { i, v: grid[i], from: c, x: e.clientX, y: e.clientY, ghost: null, over: null, id: e.pointerId };
+  });
+  window.addEventListener("pointermove", e => {
+    if (!bdrag || e.pointerId !== bdrag.id) return;
+    if (!bdrag.ghost) {
+      if (Math.hypot(e.clientX - bdrag.x, e.clientY - bdrag.y) < 8) return;
+      bdrag.ghost = document.createElement("div");
+      bdrag.ghost.className = "drag-ghost";
+      bdrag.ghost.innerHTML = ART.cake(bdrag.v, n);
+      document.body.appendChild(bdrag.ghost);
+      bdrag.from.classList.add("lifting");
+      SND.tick();
+    }
+    bdrag.ghost.style.left = e.clientX + "px"; bdrag.ghost.style.top = e.clientY + "px";
+    let c = cellAt(e.clientX, e.clientY);
+    if (c === bdrag.from) c = null;
+    if (c !== bdrag.over) { if (bdrag.over) bdrag.over.classList.remove("drop"); if (c) c.classList.add("drop"); bdrag.over = c; }
+  });
+  window.addEventListener("pointerup", e => {
+    if (!bdrag || e.pointerId !== bdrag.id) return;
+    const { ghost, over, i } = bdrag;
+    endBoardDrag();
+    if (!ghost) return;                              // just a tap: the click handler takes it off
+    boardDropped = true; setTimeout(() => { boardDropped = false; }, 400);
+    if (!over) { SND.tick(); return; }               // let go off the counter or back home: it stays where it was
+    moveCake(i, +over.dataset.i);
+  });
+  window.addEventListener("pointercancel", endBoardDrag);
   $("pad").addEventListener("click", e => {
     const k = e.target.closest(".key");
     if (!k) return;
