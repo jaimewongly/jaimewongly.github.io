@@ -71,32 +71,32 @@ h1 { margin: 0; font-size: clamp(28px, 6vw, 42px); font-weight: 600; color: var(
 /* how to play: two equal mode cards (shared picker pattern), then labelled option rows */
 .pm-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(100%, 440px); margin: 10px auto 0; }
 .pm-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 6px 12px; text-align: left; cursor: pointer;
-  border: 2.5px solid #dcd9f3; border-radius: 16px; background: rgba(255,255,255,.85); color: var(--ink); font: inherit; box-shadow: 0 2px 0 rgba(122,78,50,.12); }
+  border: 2.5px solid var(--outline); border-radius: 16px; background: var(--cream); color: var(--ink); font: inherit; box-shadow: 0 3px 0 #e3cdb4; }
 .pm-card .nm { padding-right: 22px; font-size: 16.5px; font-weight: 600; line-height: 1.25; }
 .pm-card .ds { font-size: 12.5px; color: var(--ink-soft); line-height: 1.2; }
-.pm-card.on { background: var(--moon-deep); border-color: #6c68c2; box-shadow: 0 3px 0 #6c68c2; color: #fff; }
+.pm-card.on { background: var(--moon-deep); box-shadow: 0 3px 0 #6c68c2; color: #fff; }
 .pm-card.on .ds { color: #fff; opacity: .9; }
 .pm-card.on::after { content: var(--hi-check); position: absolute; top: 6px; right: 8px; width: 20px; height: 20px; border-radius: 50%;
   background: #fff; color: #6c68c2; font-size: 12px; font-weight: 700; display: grid; place-items: center; }
 .optrow { display: flex; align-items: center; gap: 8px; width: min(100%, 440px); margin: 8px auto 0; }
 .optrow .lb { flex: 0 0 70px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); }
 .optrow .tabs { margin: 0; justify-content: flex-start; gap: 6px; }
-.optrow .tab { min-height: 38px; padding: 0 12px; }
+.optrow .tab { min-height: 38px; padding: 0 11px; }
 .tabs { display: flex; gap: 8px; justify-content: center; margin: 10px 0 0; flex-wrap: wrap; }
 .tabs.small { margin-top: 6px; }
-.tab { border: 0; background: rgba(255,255,255,.75); min-height: 44px; padding: 0 16px; border-radius: 999px;
-  font-size: 17px; font-weight: 500; color: var(--ink-soft); box-shadow: 0 2px 0 rgba(90,70,54,.1); }
-.tabs.small .tab { min-height: 38px; font-size: 16px; padding: 0 14px; }
+.tab { border: 2px solid var(--outline); background: var(--cream); min-height: 44px; padding: 0 14px; border-radius: 999px;
+  font-size: 17px; font-weight: 500; color: var(--ink); box-shadow: 0 3px 0 #e3cdb4; }
+.tabs.small .tab { min-height: 38px; font-size: 16px; padding: 0 12px; }
 .tab.active { background: var(--sun-deep); color: #fff; box-shadow: 0 3px 0 #c96a25; }
 .tabs.small .tab.active { background: var(--moon-deep); box-shadow: 0 3px 0 #6c68c2; }
 .tab .done { font-size: 13px; opacity: .8; margin-left: 4px; }
 
 .status { display: flex; gap: 8px; justify-content: center; margin: 10px 0 6px; }
-.pill { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,.8); border-radius: 999px;
-  padding: 4px 14px; min-height: 36px; box-shadow: 0 2px 0 rgba(90,70,54,.08); font-size: 17px; }
+.pill { display: flex; align-items: center; gap: 6px; background: var(--cream); border-radius: 999px;
+  padding: 2px 12px; min-height: 36px; font-size: 17px; border: 2px solid #ecd9c6; }
 .pill b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .pill .lbl { color: var(--ink-soft); font-size: 14px; }
-.pill.new-best { background: #fff1c9; }
+.pill.new-best { background: #fff1c9; border-color: #e8c66a; }
 
 /* ---------- board ---------- */
 .board-wrap { flex: 1; min-height: 0; display: flex; padding: 4px 0 8px; }
@@ -150,11 +150,13 @@ h1 { margin: 0; font-size: clamp(28px, 6vw, 42px); font-weight: 600; color: var(
 
 /* ---------- controls ---------- */
 .controls { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
-.btn { border: 0; min-height: 44px; padding: 0 18px; border-radius: 999px; font-size: 17px; font-weight: 500;
-  background: #fff; color: var(--ink); box-shadow: 0 3px 0 rgba(90,70,54,.16); }
+.btn { border: 2.5px solid var(--outline); min-height: 44px; padding: 0 16px; border-radius: 999px; font-size: 17px; font-weight: 500;
+  background: var(--cream); color: var(--ink); box-shadow: 0 3px 0 #e3cdb4; }
 .btn.primary { background: var(--sun-deep); color: #fff; box-shadow: 0 3px 0 #c96a25; }
 .btn:disabled { opacity: .45; cursor: default; }
-.btn:active:not(:disabled), .tab:active, .icon-btn:active { transform: translateY(2px); }
+.btn:active:not(:disabled), .tab:active, .icon-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #e3cdb4; }
+.btn.primary:active:not(:disabled), .tab.active:active { box-shadow: 0 1px 0 #c96a25; }
+.tabs.small .tab.active:active { box-shadow: 0 1px 0 #6c68c2; }
 /* the hint: a soft sunny ring that pulses twice round the square, and a little note that floats over the time pills */
 .cell.hinted { animation: hintpulse 1.5s ease-out; z-index: 1; }
 @keyframes hintpulse {
@@ -215,18 +217,18 @@ html.nm-tall #app { height: auto; min-height: 100dvh; }
   .mascot svg { width: 34px; height: 34px; }
   .tag { font-size: 13px; }
   .tabs { gap: 6px; margin-top: 8px; }
-  .tab { padding: 0 12px; font-size: 16px; min-height: 40px; }
+  .tab { padding: 0 10px; font-size: 16px; min-height: 40px; }
   .tabs.small .tab { min-height: 34px; font-size: 15px; }
   .status { margin: 8px 0 4px; gap: 6px; }
-  .pill { font-size: 16px; padding: 3px 11px; min-height: 32px; }
-  .btn { padding: 0 11px; font-size: 16px; }
+  .pill { font-size: 16px; padding: 1px 9px; min-height: 32px; }
+  .btn { padding: 0 9px; font-size: 16px; }
   .controls { gap: 6px; }
   .hint { font-size: 13px; margin-top: 6px; }
   :root { --gap: 2px; }
   .board { border-width: 2.5px; border-radius: 14px; }
 }
 @media (max-width: 359px) {
-  .btn { padding: 0 8px; font-size: 15px; }
+  .btn { padding: 0 6px; font-size: 15px; }
   .controls { gap: 4px; }
 }
 @media (max-height: 640px) {
