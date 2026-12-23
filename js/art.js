@@ -156,7 +156,7 @@
     };
   })();
 
-  // The ALLIGATOR (medium). Mint-green, eyes up on two bumps (like Gordon), a wide rounded snout with nostril dots,
+  // PICKLE the ALLIGATOR (medium; named by Jaime 2026-12-23, after her own alligator plush; no freckles since then). Mint-green, eyes up on two bumps (like Gordon), a wide rounded snout with nostril dots,
   // a soft belly with scutes, a stubby tail; one smile, no teeth. Holds a bishop.
   PALS.alligator = (() => {
     const FUR = '#8fd19a', BELLY = '#eaf6c9', DARK = '#6fbb7d';
@@ -169,7 +169,7 @@
       belly: BELLY, bellyRx: 26, bellyRy: 26,
       body: `<path d="M80,192 H120 M78,206 H122 M82,220 H118" stroke="#d3e8a8" stroke-width="3.4" stroke-linecap="round"/>`,
       headPatch: `<path d="M44,128 C44,114 70,108 100,108 C130,108 156,114 156,128 C156,148 132,160 100,160 C68,160 44,148 44,128 Z" fill="#a6dcae"/>` +
-        `<circle cx="70" cy="86" r="3" fill="${DARK}"/><circle cx="130" cy="86" r="3" fill="${DARK}"/><circle cx="100" cy="80" r="3" fill="${DARK}"/>`,
+        ``,
       face: (o) => (o.happy ? `<path d="M56,74 Q64,65 72,74 M128,74 Q136,65 144,74" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`
         : o.sad ? `<ellipse cx="64" cy="75.13" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="64" cy="75.13" rx="4.64" ry="9.06" fill="${O}"/><ellipse cx="136" cy="75.13" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="136" cy="75.13" rx="4.64" ry="9.06" fill="${O}"/><path d="M54,61 L68,57 M146,61 L132,57" stroke="${O}" stroke-width="4" stroke-linecap="round"/>`
           : `<ellipse cx="64" cy="73" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="64" cy="73" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="136" cy="73" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="136" cy="73" rx="5.33" ry="10.4" fill="${O}"/><circle cx="65.82" cy="68.32" r="1.71" fill="#fff"/><circle cx="137.82" cy="68.32" r="1.71" fill="#fff"/>`) +

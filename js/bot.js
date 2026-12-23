@@ -37,7 +37,7 @@
         'e2e4 e7e5 g1f3': ['b8c6'], 'e2e4 e7e5 b1c3': ['g8f6', 'b8c6'], 'd2d4 d7d5 g1f3': ['g8f6', 'b8c6'], 'd2d4 g8f6 g1f3': ['d7d5', 'b8c6'],
       },
     },
-    // Gus: lurks, then snaps: checks, forks and pins, and he'll leave a pawn out as bait
+    // Pickle: lurks, then snaps: checks, forks and pins, and he'll leave a pawn out as bait
     ambusher: {
       atk: 2, atkOpp: 2, storm: 0, line: 8, pawn: -12, knight: 0, npst: 1, lurk: 12, greed: 0, trade: 0,
       pick: { cap: 10, check: 35, fork: 45, pin: 25 },

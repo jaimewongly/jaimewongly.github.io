@@ -25,9 +25,9 @@
       undo: ['Take your time!', 'No rush!'],
     },
     alligator: {
-      name: 'Gus', full: 'Gus the Alligator', level: 'Medium',
+      name: 'Pickle', full: 'Pickle the Alligator', level: 'Medium',
       style: 'Snap! I lurk, then strike with sneaky checks and forks.',
-      hello: ["Gus here. I'm sneakier than I look.", 'Ready to get snapped?', "Let's play. I'll try not to bite."],
+      hello: ["Pickle here. I'm sneakier than I look.", 'Ready to get snapped?', "Let's play. I'll try not to bite."],
       think: ['Snap, snap… let me see.', 'Hmm. Sneaky options.', 'Lurking…', 'Patience, patience…', 'Is there a sneaky check?', 'Ooh, a little trap…'],
       takes: ['Chomp!', "Snap! That one's mine.", 'Mmm, crunchy.'],
       lost: ['Hmph. Lucky snap.', 'Hey! I was using that.', 'Okay, okay.'],
