@@ -20,6 +20,8 @@
   // "bin" = sitting on the toy bin's rim; ?treats=0 for none
   const TQ = (location.search.match(/[?&]treats=(\w+)/) || [])[1];
   const TREATS = !window.COOKIES || TQ === "0" ? "" : TQ === "bin" ? "bin" : TQ === "shoulders" ? "shoulders" : "nook";
+  // where the crown's carved heart goes with the nook (mock-ups): "two" = a heart either side, "low" = one, small, under the treats, "jar" = the jar's knob
+  const HEART = (location.search.match(/[?&]heart=(\w+)/) || [])[1] || "two";
   const JAR_COOKIES = ["jamSwirl", "chocChip", "pbCross", "chocDip-scallop"];   // Jaime's four: they read as cookies at a glance
   const COOKIE_KEYS = JAR_COOKIES;
   // one plushie: the baked drawing, its bow tie in the puzzle's colour, every id made unique for this copy
@@ -128,7 +130,10 @@
     } else for (let i = 0; i < n; i++) d += ` a${sw / 2},${(sw / 2) * 0.92} 0 0 1 ${sw},0`;
     d += ` V${fb - 8} Q${Rx},${fb} ${Rx - 8},${fb} H${Lx + 8} Q${Lx},${fb} ${Lx},${fb - 8} Z`;
     s += `<path d="${d}" fill="${OAK.frame}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`;
-    s += `<path d="${heartP(W / 2, cb + 4, 1.2)}" fill="#c98d55" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    const carved = (x, y, k) => `<path d="${heartP(x, y, k)}" fill="#c98d55" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    if (TREATS !== "nook") s += carved(W / 2, cb + 4, 1.2);
+    else if (HEART === "two") s += carved(W / 2 - 3 * sw, cb + 10.5, 1.05) + carved(W / 2 + 3 * sw, cb + 10.5, 1.05);
+    else if (HEART === "low") s += carved(W / 2, cb + 11, 0.95);
     s += `<path d="M11,${inTop + 20} C12,${inTop + 140} 10,${inTop + 260} 12,${fb - 20} M${W - 11},${inTop + 40} C${W - 10},${inTop + 170} ${W - 12},${inTop + 280} ${W - 10},${fb - 30}" stroke="${OAK.dark}" stroke-width="1.6" fill="none"/>`;
     s += `<rect x="${x0}" y="${inTop}" width="${x1 - x0}" height="${panelBot - inTop}" fill="url(#${pid})"/>`;
     for (let r = 0; r < rows; r++) {
@@ -155,38 +160,49 @@
     return s + lips + `</svg>`;
   }
 
-  // a glass of milk: bluish glass you can see at the sides and the thick base, milk inside, a pink-striped bendy straw
+  // a glass of milk: a tapered tumbler with a thick glass base, the milk inside with a soft shadow down one side,
+  // a little shine on the empty glass above the milk, and a pink-striped bendy straw dipping in
   function milkSvg(w) {
-    const h = w * 64 / 48;
-    const straw = "M29.4,24 L33,3 Q33.6,1 35.6,1.4 L43,3.4";
-    return `<svg width="${w}" height="${h.toFixed(1)}" viewBox="0 0 48 64">
-      <path d="M6,12 L10.2,58 Q10.5,62 14.4,62 H33.6 Q37.5,62 37.8,58 L42,12 Z" fill="#bcdcf2" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>
-      <path d="M10,21 L13.4,54 Q13.6,55.6 15.4,55.6 H32.6 Q34.4,55.6 34.6,54 L38,21 Z" fill="#fffdf8"/>
-      <path d="M14,56 H34" stroke="#a6cbe6" stroke-width="1.6" stroke-linecap="round"/>
-      <ellipse cx="24" cy="12" rx="18" ry="4.2" fill="#d6ebf8"/>
-      <path d="M6,12 A18,4.2 0 0 1 42,12" fill="none" stroke="${O}" stroke-width="2.6"/>
-      <path d="${straw}" fill="none" stroke="${O}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="${straw}" fill="none" stroke="#fffaf3" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M30.1,20.4 L30.7,17 M31.4,13 L32,9.6 M32.6,6.2 L33.1,3.4 M37.6,1.9 L40.4,2.7" stroke="#ff8fb0" stroke-width="3.4"/>
-      <ellipse cx="24" cy="21" rx="14" ry="3.2" fill="#ffffff" stroke="#d9e8f2" stroke-width="1.4"/>
-      <path d="M6,12 L10.2,58 Q10.5,62 14.4,62 H33.6 Q37.5,62 37.8,58 L42,12" fill="none" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>
-      <path d="M6,12 A18,4.2 0 0 0 42,12" fill="none" stroke="${O}" stroke-width="2.6"/>
+    const h = w * 64 / 48, id = "mk" + (++UID);
+    const glass = "M6.5,11 L9.6,55.5 Q10.2,62 16.6,62 H31.4 Q37.8,62 38.4,55.5 L41.5,11 Z";
+    const milk = "M9.4,21 L11.8,52.6 Q12.2,55 14.8,55 H33.2 Q35.8,55 36.2,52.6 L38.6,21 Z";
+    const straw = "M30.2,20.2 L32.8,3.6 Q33.3,1.2 35.7,1.6 L43.4,3.4";
+    return `<svg width="${w}" height="${h.toFixed(1)}" viewBox="0 0 48 64"><defs><clipPath id="${id}"><path d="${milk}"/></clipPath></defs>
+      <path d="${glass}" fill="#cfe6f6"/>
+      <path d="${milk}" fill="#fffdf8"/>
+      <g clip-path="url(#${id})"><path d="M33.4,18 L31.6,58 H40 V18 Z" fill="#eef2f4"/></g>
+      <path d="M12.4,55 Q13,58.6 16.6,58.6 H31.4 Q35,58.6 35.6,55" fill="none" stroke="#a9cfe9" stroke-width="1.6" stroke-linecap="round"/>
+      <ellipse cx="24" cy="11" rx="17.5" ry="4" fill="#e4f1fa"/>
+      <path d="M6.5,11 A17.5,4 0 0 1 41.5,11" fill="none" stroke="${O}" stroke-width="2.4"/>
+      <path d="${straw}" fill="none" stroke="${O}" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${straw}" fill="none" stroke="#fffaf3" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M30.6,17.6 L30.9,15.4 M31.4,12.4 L31.9,9.8 M32.5,6 L32.9,3.6 M37.8,2 L40.6,2.7" stroke="#ff8fb0" stroke-width="3.2"/>
+      <ellipse cx="24" cy="21" rx="14.6" ry="3" fill="#ffffff"/>
+      <path d="M9.6,21.6 Q24,25.4 38.4,21.6" fill="none" stroke="#e4ddd0" stroke-width="1.2"/>
+      <path d="M10.2,15.6 L10.6,19.4" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="${glass}" fill="none" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M6.5,11 A17.5,4 0 0 0 41.5,11" fill="none" stroke="${O}" stroke-width="2.4"/>
     </svg>`;
   }
-  // a little glass cookie jar with a honey oak lid, the four cookies stacked inside
+  // a little round-shouldered glass cookie jar with a honey oak lid: the four cookies stacked inside,
+  // a pale glass tint over them, a shine down the left, and a knob (a heart when ?heart=jar)
   function jarSvg(w) {
     const h = w * 72 / 60, id = "jar" + (++UID);
     const ck = (k, x, y, sz, rot) => `<g transform="translate(${x} ${y}) rotate(${rot})">${uniq(COOKIES[k]).replace("<svg ", `<svg x="${-sz / 2}" y="${-sz / 2}" width="${sz}" height="${sz}" `)}</g>`;
-    const body = "M10,20 H50 Q56,20 56,27 V62 Q56,70 48,70 H12 Q4,70 4,62 V27 Q4,20 10,20 Z";
+    const body = "M15,23 H45 Q55.5,24.5 55.5,36 V60 Q55.5,70 45.5,70 H14.5 Q4.5,70 4.5,60 V36 Q4.5,24.5 15,23 Z";
+    const knob = HEART === "jar" ? `<path d="${heartP(30, 6.6, 0.82)}" fill="#ff8fb0" stroke="${O}" stroke-width="2"/>`
+      : `<ellipse cx="30" cy="6.2" rx="5.4" ry="3.6" fill="${OAK.dark}" stroke="${O}" stroke-width="2.2"/>`;
     return `<svg width="${w}" height="${h.toFixed(1)}" viewBox="0 0 60 72"><defs><clipPath id="${id}"><path d="${body}"/></clipPath></defs>
-      <path d="${body}" fill="#d6ebf8" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>
-      <g clip-path="url(#${id})">${ck("pbCross", 19, 58, 26, -8)}${ck("chocChip", 41, 58, 26, 10)}${ck("chocDip-scallop", 18, 37, 25, 14)}${ck("jamSwirl", 40, 37, 25, -12)}</g>
-      <path d="M8,26 V60" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
-      <path d="${body}" fill="none" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>
-      <rect x="12" y="14" width="36" height="7" rx="2" fill="#bcdcf2" stroke="${O}" stroke-width="2.2"/>
-      <rect x="7" y="6" width="46" height="10" rx="4.5" fill="${OAK.frame}" stroke="${O}" stroke-width="2.4"/>
-      <path d="M12,11 H48" stroke="${OAK.grainC}" stroke-width="1.4" stroke-linecap="round"/>
-      <circle cx="30" cy="5" r="4.2" fill="${OAK.dark}" stroke="${O}" stroke-width="2.2"/>
+      <path d="${body}" fill="#e7f3fb"/>
+      <g clip-path="url(#${id})">${ck("chocChip", 18, 57.5, 27, -10)}${ck("pbCross", 42, 58, 27, 8)}${ck("chocDip-scallop", 19.5, 37.5, 25, -14)}${ck("jamSwirl", 41, 38, 25, 12)}
+        <path d="${body}" fill="#cfe6f6" opacity=".28"/></g>
+      <path d="M9.5,36 Q9.5,30 14,28" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M9.5,41 V58" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>
+      <path d="${body}" fill="none" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>
+      <rect x="13" y="17.5" width="34" height="6.5" rx="2.4" fill="#e7f3fb" stroke="${O}" stroke-width="2.2"/>
+      <rect x="7.5" y="9" width="45" height="10.5" rx="5.2" fill="${OAK.frame}" stroke="${O}" stroke-width="2.4"/>
+      <path d="M12.5,12.6 H47.5" stroke="${OAK.top}" stroke-width="1.8" stroke-linecap="round"/>
+      ${knob}
     </svg>`;
   }
   function treatsSvg() {
