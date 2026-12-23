@@ -163,7 +163,7 @@
       ] },
     ] },
     // Batch 9: Luigi (drawn on the house cat, as only a picture of him existed), Cheese and Rosie
-    { id: "luigi", name: "Luigi", game: "Pixel Pals Picross", pieces: [
+    { id: "luigi", name: "Luigi", game: "Pixel Pals", pieces: [
       { id: "bowtie", label: "Bow tie", crop: "64 144 72 56", options: [
         { id: "sky", label: "Sky", c: { bt: "#7fb6e8" } }, { id: "navy", label: "Navy", c: { bt: "#56709f" } },
         { id: "red", label: "Red", c: { bt: "#e5534b" } }, { id: "mint", label: "Mint", c: { bt: "#7fd1b4" } }, { id: "butter", label: "Butter", c: { bt: "#f5c95a" } },
