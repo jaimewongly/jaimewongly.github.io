@@ -113,14 +113,14 @@
       return s;
     },
 
-    // Chibi moon mascot: the house crescent (Noon & Moon's shape and face) in butter yellow. Sleepy on the title,
+    // Chibi moon mascot: the house crescent (Noon & Moon's shape and face) in house yellow. Sleepy on the title,
     // a closed-eye smile on a win. Same 64 box as before. Returns SVG markup.
     moon(mood = 'sleepy') {
       const face = mood === 'happy'
         ? '<g transform="translate(0 0) scale(1.6)"><ellipse cx="6.6" cy="24.4" rx="2.1" ry="1.4" fill="#ffb0c0"/><ellipse cx="16.3" cy="24.4" rx="2.1" ry="1.4" fill="#ffb0c0"/><path d="M6.9 21.4Q8.5 19.2 10.1 21.4M12.8 21.4Q14.4 19.2 16 21.4M10.1 23.8Q11.45 25.8 12.8 23.8" fill="none" stroke="' + O + '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g>'
         : '<g transform="translate(0 0) scale(1.6)"><ellipse cx="6.6" cy="24.4" rx="2.1" ry="1.4" fill="#ffb0c0"/><ellipse cx="16.3" cy="24.4" rx="2.1" ry="1.4" fill="#ffb0c0"/><path d="M6.9 20.6Q8.5 22.6 10.1 20.6M12.8 20.6Q14.4 22.6 16 20.6M10.6 24.2Q11.45 25.2 12.3 24.2" fill="none" stroke="' + O + '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g>';
       return '<svg viewBox="0 0 64 64" aria-hidden="true">' +
-        '<path d="M42.69 6.99A27.2 27.2 0 1 0 54.97 46.57A20.8 20.8 0 0 1 42.69 6.99Z" fill="#ffe48a" stroke="' + O + '" stroke-width="3.5" stroke-linejoin="round"/>' + face +
+        '<path d="M42.69 6.99A27.2 27.2 0 1 0 54.97 46.57A20.8 20.8 0 0 1 42.69 6.99Z" fill="#ffd45e" stroke="' + O + '" stroke-width="3.5" stroke-linejoin="round"/>' + face +
         '<path d="M50 12 l1.5 3.5 3.5 1.5 -3.5 1.5 -1.5 3.5 -1.5 -3.5 -3.5 -1.5 3.5 -1.5z" fill="#ffd95a" stroke="' + O + '" stroke-width="1.4" stroke-linejoin="round"/></svg>';
     },
 
