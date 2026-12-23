@@ -1,34 +1,123 @@
-// Cake Stacks win show: a big cake springs up from the bottom of the screen with a squash and stretch,
-// a candle pops onto its top tier, a gust of wind blows it out, smoke puffs away, then a shower of bright
-// outlined sprinkles; the big cake sinks back down as the win card comes.
-// The smoke has three looks while Jaime picks one: add ?smoke=a, ?smoke=b or ?smoke=c to the address.
-//   a: little round puffs that rise, grow and fade
-//   b: three small curls that drift up and apart
-//   c: one soft puff that pops over the wick, with a few tiny puffs
+// Cake Stacks win show: a big cake on a cake stand springs up from the bottom of the screen with a squash and
+// stretch, a candle pops into the swirl of cream on top, a gust of wind blows it out, puffs of smoke rise away,
+// then a shower of bright outlined sprinkles; the big cake sinks back down as the win card comes.
+// The cakes take turns, one per win: Strawberry, Black Forest, Blueberry, Lemon (Jaime's picks), and round again.
 window.CAKE_WIN = (() => {
   "use strict";
   const O = "#7a4e32", NS = "http://www.w3.org/2000/svg", SMOKE = "#d6cfe2";
-  const SPONGE = "#f9e3c4";
-  const pick = (new URLSearchParams(location.search).get("smoke") || "a").toLowerCase();
-  const LOOK = "abc".includes(pick) && pick.length === 1 ? pick : "a";
+  const SPONGE = "#f9e3c4", CREAM = "#fffaf3", CHERRY = "#ff8a9a", JAM = "#e86a86", BERRY = "#f0647c", LEAF = "#7ccf95";
+  const TURN_KEY = "cakestacks:wincake";      // whose turn it is, kept on this device
   const CARD_AT = 3500;                       // when the win card may come, in ms after the win
   let live = null;                            // the show on screen, if any
 
-  // The tallest cake, big: like ART.cake(n, n) without its cherry, with the icing running edge to edge
-  // inside the outline (the little cakes' icing is inset for their thicker line; at this size that left a gap).
-  function bigCake(n, sw) {
-    const FROST = window.ART.FROST, plateY = 35, top = 6, th = (plateY - top) / n;
-    let s = `<ellipse cx="20" cy="${plateY + 0.6}" rx="16" ry="2.6" fill="#fffaf3" stroke="${O}" stroke-width="${sw}"/>`;
-    for (let t = 0; t < n; t++) {
-      const w = 28 - t * (16 / Math.max(1, n - 1)) * 0.9, y = plateY - (t + 1) * th, x = 20 - w / 2;
-      const r = Math.min(2.4, th / 3), fh = Math.max(1.4, th * 0.38), f = v => v.toFixed(2);
-      const box = `x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(th)}" rx="${f(r)}"`;
-      s += `<rect ${box} fill="${SPONGE}"/>`;
-      // the icing: the tier's own rounded top, cut straight across at the bottom of the band
-      s += `<path d="M${f(x)} ${f(y + fh)} V${f(y + r)} a${f(r)} ${f(r)} 0 0 1 ${f(r)} ${f(-r)} H${f(x + w - r)} a${f(r)} ${f(r)} 0 0 1 ${f(r)} ${f(r)} V${f(y + fh)} Z" fill="${FROST[n]}"/>`;
-      s += `<rect ${box} fill="none" stroke="${O}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  // ---- the cakes, drawn in a 40-wide box like the little ones (ART.cake): as many tiers as the board is wide ----
+  const f = v => (+v).toFixed(2);
+  const rng = seed => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  function tiers(n) {
+    const plateY = 35, top = 6, th = (plateY - top) / n;
+    return Array.from({ length: n }, (_, t) => { const w = 28 - t * (16 / Math.max(1, n - 1)) * 0.9;
+      return { t, w, x: 20 - w / 2, y: plateY - (t + 1) * th, th, r: Math.min(2.4, th / 3) }; });
+  }
+  // the lower edge of an icing band, drawn right to left from (x+w, yb)
+  function edge(T, kind, seed) {
+    const dripK = kind === "wave" ? 0 : 1; if (kind === "wave") kind = "drip";
+    const { w, th } = T;
+    if (kind === "scallop") { const m = Math.max(3, Math.round(w / (th * 0.42))), d = w / m; return Array(m).fill(`a${f(d / 2)} ${f(th * 0.15)} 0 0 1 ${f(-d)} 0`).join(" "); }
+    if (kind === "drip") {
+      let m = Math.round(w / Math.min(2.1, th * 0.3)); if (m % 2 === 0) m++;
+      const d = w / m, R = rng(seed), lens = [0.95, 0.3, 0.65, 0.15, 0.8, 0.45]; let s = "";
+      for (let i = 0; i < m; i++) {
+        if (i % 2) s += ` a${f(d / 2)} ${f(d / 2)} 0 0 0 ${f(-d)} 0`;
+        else { const L = lens[Math.floor(R() * lens.length)] * th * 0.27 * dripK; s += ` v${f(L)} a${f(d / 2)} ${f(d / 2)} 0 0 1 ${f(-d)} 0 v${f(-L)}`; }
+      }
+      return s;
     }
+    return `h${f(-w)}`;
+  }
+  // one tier: sponge, whatever goes on the sponge, the icing with its lower edge, then the outline
+  function tier(T, col, sw, px, kind, fhK, onSponge, sponge) {
+    const { x, y, w, th, r } = T, fh = th * fhK;
+    const box = `x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(th)}" rx="${f(r)}"`;
+    const e = edge(T, kind, 7 + T.t * 13);
+    let s = `<rect ${box} fill="${sponge || SPONGE}"/>` + (onSponge || "");
+    s += `<path d="M${f(x)} ${f(y + fh)} V${f(y + r)} a${f(r)} ${f(r)} 0 0 1 ${f(r)} ${f(-r)} H${f(x + w - r)} a${f(r)} ${f(r)} 0 0 1 ${f(r)} ${f(r)} V${f(y + fh)} ${e} Z" fill="${col}"/>`;
+    s += `<path d="M${f(x + w)} ${f(y + fh)} ${e}" fill="none" stroke="${O}" stroke-width="${f(2 * px)}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s += `<rect ${box} fill="none" stroke="${O}" stroke-width="${sw}" stroke-linejoin="round"/>`;
     return s;
+  }
+  const filling = (T, at, jam) => `<rect x="${f(T.x)}" y="${f(T.y + T.th * at)}" width="${f(T.w)}" height="${f(T.th * 0.1)}" fill="${CREAM}"/>
+    <rect x="${f(T.x)}" y="${f(T.y + T.th * (at + 0.1))}" width="${f(T.w)}" height="${f(T.th * 0.055)}" fill="${jam || JAM}"/>`;
+  function cherry(x, y, r, px, lean) {
+    if (!lean) return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${CHERRY}" stroke="${O}" stroke-width="${f(2 * px)}"/>`;
+    return `<path d="M${f(x)} ${f(y - r * 0.8)} q${f(lean * r * 0.2)} ${f(-r * 1.1)} ${f(lean * r * 1.1)} ${f(-r * 1.5)}" fill="none" stroke="${O}" stroke-width="${f(1.8 * px)}" stroke-linecap="round"/>
+      <circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${CHERRY}" stroke="${O}" stroke-width="${f(2 * px)}"/>`;
+  }
+  function strawberry(x, y, s, px) {   // y = where it rests
+    return `<g transform="translate(${f(x)} ${f(y - 2.1 * s)}) scale(${f(s)})">
+      <path d="M0 -1.2 C1.5 -2 2.4 -.6 1.6 .6 C1.1 1.4 .5 1.9 0 2.1 C-.5 1.9 -1.1 1.4 -1.6 .6 C-2.4 -.6 -1.5 -2 0 -1.2Z" fill="${BERRY}" stroke="${O}" stroke-width="${f(2 * px / s)}" stroke-linejoin="round"/>
+      <circle cx="-.7" cy=".1" r=".2" fill="${CREAM}"/><circle cx=".7" cy=".1" r=".2" fill="${CREAM}"/><circle cx="0" cy="1" r=".2" fill="${CREAM}"/>
+      <path d="M-1.3 -1.6 L0 -1 L1.3 -1.6 L.7 -.75 L0 -.35 L-.7 -.75Z" fill="${LEAF}" stroke="${O}" stroke-width="${f(1.4 * px / s)}" stroke-linejoin="round"/></g>`;
+  }
+  // a piped swirl of cream for the candle to stand in
+  const swirl = (y, sw, px) => `<path d="M-3.4 0 C-4.3 -1.3 -2.9 -2.3 -2 -1.8 C-1.9 -3.1 1.9 -3.1 2 -1.8 C2.9 -2.3 4.3 -1.3 3.4 0 Z" transform="translate(20 ${f(y)}) scale(1.2)" fill="${CREAM}" stroke="${O}" stroke-width="${f(2.2 * px)}" stroke-linejoin="round"/>
+    <path d="M-2 -1.8 q.5 .7 1.2 .8 M2 -1.8 q-.5 .7 -1.2 .8" transform="translate(20 ${f(y)}) scale(1.2)" fill="none" stroke="${O}" stroke-width="${f(1.6 * px)}" stroke-linecap="round"/>`;
+  // a side-on cake stand: a flat plate, a waisted stem and a foot
+  function stand(sw, px, lace) {
+    let s = `<path d="M16.4 37 Q18.8 39.6 14.6 41.8 H25.4 Q21.2 39.6 23.6 37 Z" fill="${CREAM}" stroke="${O}" stroke-width="${sw}" stroke-linejoin="round"/>
+      <rect x="11.6" y="41.5" width="16.8" height="1.7" rx=".85" fill="${CREAM}" stroke="${O}" stroke-width="${sw}"/>`;
+    if (lace) for (let i = 0; i < 15; i++) s += `<circle cx="${f(4.6 + i * 2.2)}" cy="37.3" r="1.1" fill="#fff" stroke="${O}" stroke-width="${f(1.6 * px)}"/>`;
+    s += `<rect x="2.6" y="35" width="34.8" height="2.3" rx="1.15" fill="${CREAM}" stroke="${O}" stroke-width="${sw}"/>`;
+    return s;
+  }
+
+  function blueberry(x, y, r, px) {   // y = its centre
+    return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="#5f8fe0" stroke="${O}" stroke-width="${f(2 * px)}"/>
+      <path d="M${f(x - r * 0.38)} ${f(y - r * 0.3)} l${f(r * 0.38)} ${f(r * 0.3)} l${f(r * 0.38)} ${f(-r * 0.3)} M${f(x)} ${f(y - r * 0.5)} v${f(r * 0.5)}" fill="none" stroke="#3a62b8" stroke-width="${f(1.5 * px)}" stroke-linecap="round"/>`;
+  }
+  function lemon(x, y, r, px, rot) {   // half a slice, flat side down at y
+    return `<g transform="translate(${f(x)} ${f(y)}) rotate(${rot || 0})">
+      <path d="M${f(-r)} 0 A${f(r)} ${f(r)} 0 0 1 ${f(r)} 0 Z" fill="#ffbf2f" stroke="${O}" stroke-width="${f(2 * px)}" stroke-linejoin="round"/>
+      <path d="M${f(-r * 0.68)} ${f(-r * 0.1)} A${f(r * 0.68)} ${f(r * 0.68)} 0 0 1 ${f(r * 0.68)} ${f(-r * 0.1)} Z" fill="#fff6c9"/>
+      <path d="M0 ${f(-r * 0.1)} V${f(-r * 0.76)} M0 ${f(-r * 0.1)} L${f(-r * 0.5)} ${f(-r * 0.56)} M0 ${f(-r * 0.1)} L${f(r * 0.5)} ${f(-r * 0.56)}" stroke="#ffbf2f" stroke-width="${f(1.5 * px)}" stroke-linecap="round"/></g>`;
+  }
+  const leaf = (x, y, d, px) => `<path d="M0 0 C${f(d * 0.4)} -1.5 ${f(d * 1.7)} -1.6 ${f(d * 2.2)} -.5 C${f(d * 1.5)} .2 ${f(d * 0.6)} .3 0 0Z" transform="translate(${f(x)} ${f(y)})" fill="${LEAF}" stroke="${O}" stroke-width="${f(1.6 * px)}" stroke-linejoin="round"/>`;
+
+  // The flavours, in the order the wins cycle through them. Every one stands on the cake stand and seats the candle in a cream swirl.
+  // row: the fruit set out along the foot of every tier. half = half a fruit's width, gap = spacing in fruit widths.
+  const FLAVOURS = [
+    { name: "Strawberry", icing: "#ffd6e0", edge: "scallop", fh: 0.32, jam: JAM, lace: true,
+      row: { half: (th, step) => 1.6 * Math.min(0.8, step / 2.6), gap: 1.45, draw: (x, y, h, px) => strawberry(x, y + 0.15, h / 1.6, px) },
+      top: px => strawberry(20 - 4.7, 6.1, 0.85, px) + strawberry(20 + 4.7, 6.1, 0.85, px) },
+    { name: "Black Forest", icing: "#fffaf3", sponge: "#c99a72", edge: "drip", fh: 0.36, jam: "#c84f6c", lace: false,
+      row: { half: (th, step) => Math.min(0.95, th * 0.15), gap: 1.9, draw: (x, y, h, px, i) => cherry(x, y - h * 0.95, h, px, 0) },
+      top: px => cherry(20 - 4.9, 6 - 1.25, 1.45, px, -1) + cherry(20 + 4.9, 6 - 1.25, 1.45, px, 1) },
+    { name: "Blueberry", icing: "#a8d8fa", edge: "wave", fh: 0.34, jam: "#6f8fe0", lace: false,
+      row: { half: (th, step) => Math.min(0.85, step * 0.36), gap: 1.5, draw: (x, y, h, px) => blueberry(x, y - h * 0.9, h, px) },
+      top: px => blueberry(20 - 5.6, 6 - 1.0, 1.0, px) + blueberry(20 - 4.3, 6 - 1.15, 1.2, px) + blueberry(20 + 5.6, 6 - 1.0, 1.0, px) + blueberry(20 + 4.3, 6 - 1.15, 1.2, px) },
+    { name: "Lemon", icing: "#ffe48f", edge: "scallop", fh: 0.32, jam: "#ffc93c", lace: true,
+      row: { half: (th, step) => Math.min(2.3, th * 0.36), gap: 1.12, draw: (x, y, h, px) => lemon(x, y, h, px, 0) },
+      top: px => leaf(20 - 6.4, 5.9, -0.6, px) + leaf(20 + 6.4, 5.9, 0.6, px) + lemon(20 - 4.5, 6, 2.5, px, -12) + lemon(20 + 4.5, 6, 2.5, px, 12) }
+  ];
+  function make(i, n, k) {
+    const F = FLAVOURS[i], px = 1 / k, sw = f(2.6 * px), Ts = tiers(n);
+    let back = stand(sw, px, F.lace), extras = "";
+    const step = n > 1 ? (Ts[0].w - Ts[1].w) / 2 : 2.4;
+    Ts.forEach(T => {
+      back += tier(T, F.icing, sw, px, F.edge, F.fh, filling(T, 0.5, F.jam), F.sponge);
+      if (F.row && T.t < n - 1 && (n < 5 || (n - 2 - T.t) % 2 === 0)) {   // on tall cakes, every other tier, so it does not crowd                       // fruit all the way along the foot of the tier above
+        const h = F.row.half(T.th, step), span = T.w - 2 * h - 0.5, m = Math.max(2, Math.round(span / (2 * h * F.row.gap)) + 1);
+        for (let j = 0; j < m; j++) extras += F.row.draw(T.x + h + 0.25 + span * j / (m - 1), T.y, h, px, j);
+      }
+    });
+    return { back: back + extras + F.top(px), front: swirl(6.25, sw, px), lift: 6.2, seatY: 4.7, name: F.name };
+  }
+  let turn = null;
+  function nextCake() {
+    if (turn === null) { try { turn = Math.floor(+localStorage.getItem(TURN_KEY)) || 0; } catch (e) { turn = 0; } }
+    const i = ((turn % FLAVOURS.length) + FLAVOURS.length) % FLAVOURS.length;
+    turn = (i + 1) % FLAVOURS.length;
+    try { localStorage.setItem(TURN_KEY, turn); } catch (e) { /* private mode: the turns still go round until the page closes */ }
+    return i;
   }
 
   function sprinkles() {
@@ -53,67 +142,21 @@ window.CAKE_WIN = (() => {
   const out = x => 1 - Math.pow(1 - clamp(x), 2);                                   // ease out
   const back = x => 1 + 2.4 * Math.pow(x - 1, 3) + 1.4 * Math.pow(x - 1, 2);       // a little overshoot
 
-  // ---- the three smokes. Each takes the layer and the wick's spot, and returns draw(ms since the flame went out) ----
-  const SMOKES = {
-    // a: round puffs leave the wick one after another, rise with a small sway, grow, and fade
-    a(g, wx, wy) {
-      const puffs = [0, 1, 2, 3, 4, 5].map(j => ({ c: el("circle", { fill: SMOKE, stroke: O, "stroke-width": 2.4, opacity: 0 }, g),
-        at: j * 150, side: j % 2 ? 1 : -1, rise: 215 - j * 22, big: 16 - j * 1.2 }));
-      return ms => puffs.forEach(p => {
-        const u = (ms - p.at) / 1150;
-        if (u <= 0 || u >= 1) { p.c.setAttribute("opacity", 0); return; }
-        const e = out(u);
-        p.c.setAttribute("cx", (wx + p.side * Math.sin(u * 5) * 12 + 30 * e * e).toFixed(1));   // the gust carries them a little to the right
-        p.c.setAttribute("cy", (wy - 6 - p.rise * e).toFixed(1));
-        p.c.setAttribute("r", (4 + (p.big - 4) * out(u * 1.6)).toFixed(1));
-        p.c.setAttribute("opacity", u > 0.62 ? ((1 - u) / 0.38).toFixed(2) : 1);
-      });
-    },
-    // b: three short curls, drawn on as they leave the wick, drifting up and apart
-    b(g, wx, wy) {
-      const CURL = "M0 0 C-11 -8 -10 -27 4 -28 C14 -28 17 -16 9 -13";    // a small open hook, like a fern tip
-      const curls = [{ dx: -44, at: 0, flip: -1, rise: 150 }, { dx: 6, at: 190, flip: 1, rise: 185 }, { dx: 54, at: 380, flip: 1, rise: 140 }].map(c => {
-        c.g = el("g", { opacity: 0 }, g);
-        c.o = el("path", { d: CURL, fill: "none", stroke: O, "stroke-width": 8.5, "stroke-linecap": "round", "stroke-linejoin": "round" }, c.g);
-        c.i = el("path", { d: CURL, fill: "none", stroke: SMOKE, "stroke-width": 4.6, "stroke-linecap": "round", "stroke-linejoin": "round" }, c.g);
-        c.len = c.i.getTotalLength(); return c; });
-      return ms => curls.forEach(c => {
-        const u = (ms - c.at) / 1300;
-        if (u <= 0 || u >= 1) { c.g.setAttribute("opacity", 0); return; }
-        const e = out(u), drawn = clamp(u / 0.3) * c.len;
-        c.o.style.strokeDasharray = c.i.style.strokeDasharray = `${drawn.toFixed(1)} ${c.len + 20}`;
-        c.g.setAttribute("transform", `translate(${(wx + c.dx * e).toFixed(1)} ${(wy - 4 - c.rise * e).toFixed(1)}) rotate(${(c.flip * 22 * e).toFixed(1)}) scale(${(c.flip * (1 + 0.45 * e)).toFixed(3)} ${(1 + 0.45 * e).toFixed(3)})`);
-        c.g.setAttribute("opacity", u > 0.65 ? ((1 - u) / 0.35).toFixed(2) : 1);
-      });
-    },
-    // c: one soft puff pops just over the wick (a rounded blob, no cloud bumps), floats up a short way
-    //    and shrinks away, while a few tiny puffs scatter upward
-    c(g, wx, wy) {
-      const tiny = [[-46, -70, 8, 140], [40, -96, 9, 60], [-16, -150, 7, 260], [62, -44, 6.5, 200], [14, -190, 6, 380]].map(([dx, dy, r, at]) =>
-        ({ c: el("circle", { fill: SMOKE, stroke: O, "stroke-width": 2.2, opacity: 0 }, g), dx, dy, r, at }));
-      const puff = el("path", { d: "M-22 -18 C-22 -30 -10 -34 -2 -31 C6 -38 24 -32 22 -19 C24 -8 10 -4 0 -7 C-10 -3 -22 -7 -22 -18 Z",
-        fill: SMOKE, stroke: O, "stroke-width": 2.6, "stroke-linejoin": "round", opacity: 0 }, g);
-      return ms => {
-        const u = ms / 1500;
-        if (u <= 0 || u >= 1) puff.setAttribute("opacity", 0);
-        else {
-          const grow = u < 0.28 ? back(u / 0.28) : 1 + 0.12 * (u - 0.28), away = clamp((u - 0.6) / 0.4);
-          const sc = 1.25 * grow * (1 - 0.35 * away);
-          puff.setAttribute("stroke-width", (2.6 / sc).toFixed(2));
-          puff.setAttribute("transform", `translate(${(wx + 10 * out(u)).toFixed(1)} ${(wy - 5 - 70 * out(u)).toFixed(1)}) scale(${sc.toFixed(3)})`);
-          puff.setAttribute("opacity", (1 - away).toFixed(2));
-        }
-        tiny.forEach(p => {
-          const v = (ms - p.at) / 1100;
-          if (v <= 0 || v >= 1) { p.c.setAttribute("opacity", 0); return; }
-          const e = out(v);
-          p.c.setAttribute("cx", (wx + p.dx * e).toFixed(1)); p.c.setAttribute("cy", (wy - 14 + p.dy * e).toFixed(1));
-          p.c.setAttribute("r", (p.r * (0.5 + 0.7 * out(v * 2))).toFixed(1));
-          p.c.setAttribute("opacity", v > 0.6 ? ((1 - v) / 0.4).toFixed(2) : 1);
-        });
-      };
-    }
-  };
+  // the smoke: round puffs leave the wick one after another, rise with a small sway, grow, and fade.
+  // Returns draw(ms since the flame went out).
+  function smokePuffs(g, wx, wy) {
+    const puffs = [0, 1, 2, 3, 4, 5].map(j => ({ c: el("circle", { fill: SMOKE, stroke: O, "stroke-width": 2.4, opacity: 0 }, g),
+      at: j * 150, side: j % 2 ? 1 : -1, rise: 215 - j * 22, big: 16 - j * 1.2 }));
+    return ms => puffs.forEach(p => {
+      const u = (ms - p.at) / 1150;
+      if (u <= 0 || u >= 1) { p.c.setAttribute("opacity", 0); return; }
+      const e = out(u);
+      p.c.setAttribute("cx", (wx + p.side * Math.sin(u * 5) * 12 + 30 * e * e).toFixed(1));   // the gust carries them a little to the right
+      p.c.setAttribute("cy", (wy - 6 - p.rise * e).toFixed(1));
+      p.c.setAttribute("r", (4 + (p.big - 4) * out(u * 1.6)).toFixed(1));
+      p.c.setAttribute("opacity", u > 0.62 ? ((1 - u) / 0.38).toFixed(2) : 1);
+    });
+  }
 
   function stop() {
     if (!live) return;
@@ -125,13 +168,13 @@ window.CAKE_WIN = (() => {
   function show(n) {
     stop();
     const W = Math.min(250, innerWidth * 0.66), H = innerHeight, cx = innerWidth / 2, base = H - 24;   // the plate's bottom
-    const k = W / 40, topY = 6;                                                                        // one cake unit in px; the top tier's surface
+    const k = W / 40, C = make(nextCake(), n, k), lift = C.lift * k, topY = C.seatY;                   // one cake unit in px; this win's cake; the candle's seat
     const fx = document.createElementNS(NS, "svg");
     fx.setAttribute("aria-hidden", "true");
     fx.style.cssText = "position:fixed;left:0;top:0;width:100%;height:100%;z-index:5;pointer-events:none;overflow:visible";
     fx.innerHTML = `
       <g id="cw-smoke"></g>
-      <g id="cw-spring"><g transform="translate(${cx - 20 * k} ${base - 37 * k}) scale(${k})">${bigCake(n, (2.6 / k).toFixed(3))}
+      <g id="cw-spring"><g transform="translate(${cx - 20 * k} ${base - 37 * k - lift}) scale(${k})">${C.back}
         <g id="cw-cd" transform="translate(20 ${topY}) scale(0)">
           <rect x="-1.5" y="-9" width="3" height="9" rx=".8" fill="#ffb0c0"/>
           <path d="M-1.4 -6.6 L1.4 -8.1 M-1.4 -3.6 L1.4 -5.1 M-1.4 -.6 L1.4 -2.1" stroke="#fff" stroke-width=".7"/>
@@ -139,21 +182,21 @@ window.CAKE_WIN = (() => {
           <path d="M0 -9 V-10.6" stroke="${O}" stroke-width=".5" stroke-linecap="round"/>
           <g id="cw-fl" transform="translate(0 -10.6)"><path d="M0 0 C-2.1 -1 -1.8 -3.8 0 -5.8 C1.8 -3.8 2.1 -1 0 0 Z" fill="#ffd36b" stroke="${O}" stroke-width=".55"/>
             <path d="M0 -.8 C-.9 -1.3 -.75 -2.5 0 -3.4 C.75 -2.5 .9 -1.3 0 -.8 Z" fill="#ff9f6b"/></g>
-        </g></g></g>
+        </g>${C.front}</g></g>
       <g id="cw-wind" fill="none" stroke="${O}" stroke-width="2.8" stroke-linecap="round"></g>`;
     document.body.appendChild(fx);
     const q = id => fx.querySelector("#" + id);
     const spring = q("cw-spring"), cd = q("cw-cd"), fl = q("cw-fl"), wind = q("cw-wind");
-    const wickX = cx, wickY = base - 37 * k + (topY - 10.6) * k;                    // the wick on screen
+    const wickX = cx, wickY = base - 37 * k - lift + (topY - 10.6) * k;                    // the wick on screen
     const lines = [0, 1, 2].map(() => { const p = el("path", { d: "M-12 0 q3 -3.4 6 0 t6 0 t6 0 t6 0" }, wind); p.style.opacity = 0; return p; });
-    const smoke = SMOKES[LOOK](q("cw-smoke"), wickX, wickY);
+    const smoke = smokePuffs(q("cw-smoke"), wickX, wickY);
     const T = { up: 250, upDur: 700, candle: 1050, blow: 1500, out: 1880, smoke: 1900, sprink: 2350, sink: 3300 };
     const me = live = { fx, box: null, raf: 0 };
     const t0 = performance.now();
     let sprinkled = false;
     const step = now => {
       if (live !== me) return;
-      const s = now - t0, drop = 40 * k + 40;
+      const s = now - t0, drop = 40 * k + 40 + lift;
       // the spring up: waiting below the screen, stretched as it shoots up, a squash as it lands, a wobble to settle
       let ty = 0, sx = 1, sy = 1;
       const u = (s - T.up) / T.upDur;
@@ -163,7 +206,7 @@ window.CAKE_WIN = (() => {
       else if (u < 1) { const e = (u - 0.62) / 0.38, w = Math.sin(e * Math.PI * 2.2) * (1 - e); sx = 1 + 0.2 * w; sy = 1 - 0.2 * w; }
       const v = (s - T.sink) / 260; if (v > 0) ty = Math.pow(Math.min(1, v), 2) * (drop + 20);       // and sinks back down as the card comes
       spring.setAttribute("transform", `translate(${cx} ${(base + ty).toFixed(1)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(${-cx} ${-base})`);
-      // the candle pops onto the top tier
+      // the candle pops into the swirl of cream
       const pu = clamp((s - T.candle) / 300);
       cd.setAttribute("transform", `translate(20 ${topY}) scale(${pu > 0 ? back(pu).toFixed(3) : 0})`);
       // the flame flickers, leans hard away from the gust, then goes out
@@ -183,5 +226,5 @@ window.CAKE_WIN = (() => {
     me.raf = requestAnimationFrame(step);
   }
 
-  return { show, stop, CARD_AT, LOOK };
+  return { show, stop, CARD_AT };
 })();
