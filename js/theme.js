@@ -9,7 +9,7 @@
 window.THEME = (() => {
   "use strict";
   const NAME = "Beep Beep Crossing";
-  const TAGLINE = "a traffic rush game";
+  const TAGLINE = "a busy-crossing traffic puzzle";
 
   const O = "#7a4e32";
   const PAL = {
