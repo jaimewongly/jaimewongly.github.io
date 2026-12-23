@@ -201,6 +201,6 @@ Score = 1 per tier-1 step, 2 per tier-2, 3 per tier-3, 6 + depth per tier-4. The
 **Stuffy Sort** (Jaime, 2026-12-22). Other ideas were Stitch Sort, Plushie Pack, Plushie Shelf and Cozy Cubbies.
 
 ## 7. Open questions for Jaime
-- **Layout:** the bookcase, with rules carved into each plank (Jaime, 2026-12-22). Bookcase dressing (honey oak, painted cottage or nursery) is still to pick.
+- **Layout:** a honey oak bookcase with a scalloped top and carved heart, rules carved into each plank's front edge, and planks inside the frame (Jaime, 2026-12-22). Plushies rest on the plank's top face with a flat contact shadow, so they don't float. Still to pick: how open spots look (soft niche, felt cushions or ghost outline; see `docs/mockups/honey-oak-spots.png`).
 - **Plushie look:** still being tested in the dress-up session. Settled so far: one-piece round feet with pads, a plain rectangle tag, brown dashed seams (head, nose line, body), a bow tie on every plushie, and no knee patch. The puzzle needs the bow tie and the tag, and from Medium up the chest heart.
 - **Name:** Stuffy Sort (Jaime, 2026-12-22).
