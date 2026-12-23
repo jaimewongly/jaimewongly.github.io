@@ -93,6 +93,13 @@
   if (save.packs !== 3) { save.idx = { easy: 0, medium: 0, hard: 0 }; save.solved = { easy: [], medium: [], hard: [] }; save.packs = 3; }
   if (save.picks !== 2) { delete save.winSound; delete save.winFx; save.picks = 2; }   // Jaime chose squeaks + heart wave: forget earlier lab tries
   if (save.winSound) SND.win = save.winSound;
+  // a damaged save can't stop the game: anything unreadable goes back to the start
+  if (!save.idx || typeof save.idx !== "object") save.idx = {};
+  if (!save.solved || typeof save.solved !== "object") save.solved = {};
+  for (const lv of LV) {
+    if (!Number.isInteger(save.idx[lv])) save.idx[lv] = 0;
+    if (!Array.isArray(save.solved[lv])) save.solved[lv] = [];
+  }
 
   // ---------- game state ----------
   let puz, place, seat, undoStack, sel = null, won = false, hintStep = null, hintLevel = 0;
