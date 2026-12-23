@@ -19,7 +19,7 @@
   // milk and a cookie jar (mock-ups for Jaime): "shoulders" = flat shoulders either side of a scalloped arch on the crown,
   // "bin" = sitting on the toy bin's rim; ?treats=0 for none
   const TQ = (location.search.match(/[?&]treats=(\w+)/) || [])[1];
-  const TREATS = !window.COOKIES || TQ === "0" ? "" : TQ === "bin" ? "bin" : "shoulders";
+  const TREATS = !window.COOKIES || TQ === "0" ? "" : TQ === "bin" ? "bin" : TQ === "shoulders" ? "shoulders" : "nook";
   const JAR_COOKIES = ["jamSwirl", "chocChip", "pbCross", "chocDip-scallop"];   // Jaime's four: they read as cookies at a glance
   const COOKIE_KEYS = JAR_COOKIES;
   // one plushie: the baked drawing, its bow tie in the puzzle's colour, every id made unique for this copy
@@ -95,7 +95,7 @@
     const rows = puz.shelves.length;
     const PW = rows >= 4 ? 60 : 66, PH = (PW * VB[3]) / VB[2], gpx = ((GROUND - VB[1]) / VB[3]) * PH;
     const faceH = 9, frontH = 32, rowH = Math.ceil(PH) + 4 + faceH + frontH;
-    const ct = 6 + (TREATS === "shoulders" ? 50 : 0), cb = ct + 16, inTop = cb + 22, panelBot = inTop + rows * rowH, fb = panelBot + 8;
+    const ct = 6 + (TREATS === "shoulders" ? 50 : TREATS === "nook" ? 38 : 0), cb = ct + 16, inTop = cb + 22, panelBot = inTop + rows * rowH, fb = panelBot + 8;
     const perRow = 6, binRows = N() > perRow ? 2 : 1, BW = N() > 6 ? 50 : 58, BH = (BW * VB[3]) / VB[2], bgpx = ((GROUND - VB[1]) / VB[3]) * BH;
     const binTop = fb + (TREATS === "bin" ? 74 : 22), binRowH = Math.ceil(BH) + 10, binH = binRows * binRowH + 18, H = binTop + binH + 6;
     const shelfY = (s) => { const rowTop = inTop + s * rowH; return { rowTop, faceY: rowTop + rowH - frontH - faceH }; };
@@ -121,6 +121,10 @@
     if (TREATS === "shoulders") {   // flat shoulders for the treats, the scallops kept as an arch around the heart
       const k = 5, xa = W / 2 - (k * sw) / 2;
       d += ` H${xa}`; for (let i = 0; i < k; i++) d += ` a${sw / 2},${(sw / 2) * 0.92} 0 0 1 ${sw},0`; d += ` H${Rx}`;
+    } else if (TREATS === "nook") {   // a flat ledge in the middle of the crown for the milk and cookie jar, scallops either side
+      for (let i = 0; i < 4; i++) d += ` a${sw / 2},${(sw / 2) * 0.92} 0 0 1 ${sw},0`;
+      d += ` h${4 * sw}`;
+      for (let i = 0; i < 4; i++) d += ` a${sw / 2},${(sw / 2) * 0.92} 0 0 1 ${sw},0`;
     } else for (let i = 0; i < n; i++) d += ` a${sw / 2},${(sw / 2) * 0.92} 0 0 1 ${sw},0`;
     d += ` V${fb - 8} Q${Rx},${fb} ${Rx - 8},${fb} H${Lx + 8} Q${Lx},${fb} ${Lx},${fb - 8} Z`;
     s += `<path d="${d}" fill="${OAK.frame}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`;
@@ -154,16 +158,19 @@
   // a glass of milk: bluish glass you can see at the sides and the thick base, milk inside, a pink-striped bendy straw
   function milkSvg(w) {
     const h = w * 64 / 48;
+    const straw = "M29.4,24 L33,3 Q33.6,1 35.6,1.4 L43,3.4";
     return `<svg width="${w}" height="${h.toFixed(1)}" viewBox="0 0 48 64">
-      <path d="M30,15 L33,3 Q33.6,1 35.6,1.4 L43,3.4" fill="none" stroke="${O}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M30,15 L33,3 Q33.6,1 35.6,1.4 L43,3.4" fill="none" stroke="#fffaf3" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M30.6,12.4 L31.3,9.6 M32.1,6.2 L32.8,3.4 M37.6,1.9 L40.4,2.7" stroke="#ff8fb0" stroke-width="3.4"/>
       <path d="M6,12 L10.2,58 Q10.5,62 14.4,62 H33.6 Q37.5,62 37.8,58 L42,12 Z" fill="#bcdcf2" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>
       <path d="M10,21 L13.4,54 Q13.6,55.6 15.4,55.6 H32.6 Q34.4,55.6 34.6,54 L38,21 Z" fill="#fffdf8"/>
-      <ellipse cx="24" cy="21" rx="14" ry="3.2" fill="#ffffff" stroke="#d9e8f2" stroke-width="1.4"/>
       <path d="M14,56 H34" stroke="#a6cbe6" stroke-width="1.6" stroke-linecap="round"/>
+      <ellipse cx="24" cy="12" rx="18" ry="4.2" fill="#d6ebf8"/>
+      <path d="M6,12 A18,4.2 0 0 1 42,12" fill="none" stroke="${O}" stroke-width="2.6"/>
+      <path d="${straw}" fill="none" stroke="${O}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${straw}" fill="none" stroke="#fffaf3" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M30.1,20.4 L30.7,17 M31.4,13 L32,9.6 M32.6,6.2 L33.1,3.4 M37.6,1.9 L40.4,2.7" stroke="#ff8fb0" stroke-width="3.4"/>
+      <ellipse cx="24" cy="21" rx="14" ry="3.2" fill="#ffffff" stroke="#d9e8f2" stroke-width="1.4"/>
       <path d="M6,12 L10.2,58 Q10.5,62 14.4,62 H33.6 Q37.5,62 37.8,58 L42,12" fill="none" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>
-      <ellipse cx="24" cy="12" rx="18" ry="4.2" fill="#d6ebf8" stroke="${O}" stroke-width="2.6"/>
+      <path d="M6,12 A18,4.2 0 0 0 42,12" fill="none" stroke="${O}" stroke-width="2.6"/>
     </svg>`;
   }
   // a little glass cookie jar with a honey oak lid, the four cookies stacked inside
@@ -184,9 +191,11 @@
   }
   function treatsSvg() {
     let jarX, milkX, base;
-    if (TREATS === "shoulders") { base = L.cb + 1.5; jarX = 46; milkX = W - 46; }
+    let JW = 50, MW = 38;
+    if (TREATS === "nook") { base = L.cb + 1.5; JW = 44; MW = 34; jarX = W / 2 - 22; milkX = W / 2 + 25; }
+    else if (TREATS === "shoulders") { base = L.cb + 1.5; jarX = 46; milkX = W - 46; }
     else { base = L.binTop + 1.5; jarX = W - 104; milkX = W - 46; }
-    const JW = 50, JH = JW * 72 / 60, MW = 38, MH = MW * 64 / 48;
+    const JH = JW * 72 / 60, MH = MW * 64 / 48;
     const top = Math.min(base - JH, base - MH) - 2;
     return `<div class="treats" aria-hidden="true" style="position:absolute;left:0;top:0;width:${W}px;height:${base}px;z-index:6;pointer-events:none">` +
       `<div style="position:absolute;left:${jarX - JW / 2}px;top:${base - JH}px">${jarSvg(JW)}</div>` +
