@@ -818,7 +818,12 @@
     $("win-best").hidden = !bestText;
     win.classList.toggle("is-best", best);
     if (!win.open) win.showModal();
-    if (best) setTimeout(() => Sound.best(), 250); else Sound.win();
+    // the surprise (js/stamped.js): a big library stamp thumps "WELL SPELLED!" onto the card. The win
+    // sound starts with a stamp thump, so it waits for the stamp to land; a best keeps its own jingle
+    // and gets the thump on top. No words found: no stamp. Reduced motion: the mark is simply there.
+    const calm = reducedMotion.matches, stamped = n > 0;
+    if (stamped) WinStamp.start(win, { calm, onThump: () => (best ? Sound.thump() : Sound.win()) });
+    if (best) setTimeout(() => Sound.best(), 250); else if (!stamped || calm) Sound.win();
   }
   function openCard() {
     Sound.stopWin();
@@ -831,7 +836,7 @@
   $("win-card").addEventListener("click", openCard);
   $("win-new").addEventListener("click", () => { win.close(); startGame("new"); });
   win.addEventListener("cancel", (e) => { e.preventDefault(); openCard(); });   // Esc: still go on to the card
-  win.addEventListener("close", clearSunburst);
+  win.addEventListener("close", () => { WinStamp.stop(); clearSunburst(); });
 
   function showPeek(missed) {
     // the board you played, beside the card: the best missed word is already lit on it

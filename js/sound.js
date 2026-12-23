@@ -295,6 +295,12 @@
       winH = window.WinSound.play(ctx, master, WIN_GAIN);
     },
     stopWin() { if (winH) { winH.stop(); winH = null; } },
+    // the big stamp lands on the win card after a personal best: just the thump of Stamp and Twinkle
+    thump() {
+      if (!ready() || !window.WinSound) return;
+      Sound.stopWin();
+      winH = window.WinSound.thump(ctx, master, WIN_GAIN);
+    },
 
     // you beat your own best on this board: a little music-box "ta-da", gentle, not a fanfare
     best() {

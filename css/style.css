@@ -979,6 +979,11 @@ body { font-weight: 400; }
 .win-card[open] { animation: winIn 320ms cubic-bezier(.2, 1.4, .4, 1); }
 @keyframes winIn { from { transform: scale(.85); opacity: 0; } }
 
+/* the win surprise, stamped! (made in js/stamped.js): the stamp and ink pad float over the win card and never catch a tap */
+.win-stampfx { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden; pointer-events: none; }
+.win-stampfx svg { display: block; width: 100%; height: 100%; }
+.win-stampfx::backdrop { display: none; }
+
 /* ---------- the library card keeps its typewriter and handwriting; the page around it goes house ---------- */
 .results { padding-top: 0; }
 .results-buttons { flex-wrap: wrap; justify-content: center; }
