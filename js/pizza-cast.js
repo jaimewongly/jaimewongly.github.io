@@ -17,7 +17,7 @@ const PIZZA_CAST = (() => {
   const BOX = { w: 250, h: 300, top: -45, feet: 238 };          // customers
   const CHEF = { w: 250, h: 330, top: -75, feet: 238 };         // the chef (room for the hat)
   const NAMES = { tumble: 'Tumble', capy: 'Capy', baba: 'Baba', skunky: 'Skunky', leelee: 'Leelee', jingles: 'Jingles', daisy: 'Daisy',
-    mabel: 'Mabel', snowball: 'Snowball', hazel: 'Hazel', pepper: 'Pepper', mochi: 'Mochi', pip: 'Pip', luigi: 'Luigi', cheese: 'Cheese', rosie: 'Rosie' };
+    mabel: 'Mabel', snowball: 'Snowball', hazel: 'Hazel', pepper: 'Pepper', mochi: 'Mochi', pip: 'Pip', luigi: 'Luigi', cheese: 'Cheese', rosie: 'Rosie', gator: 'Pickle' };
   const api = { BOX, CHEF, customers: [], ok: false };
   let V = null, stage = null, n = 0;
   const cache = {}, info = {};
@@ -38,7 +38,7 @@ const PIZZA_CAST = (() => {
   api.ready = (async () => {
     try {
       if (/\.github\.io$/.test(location.hostname)) await script('../dress-up/js/visit.js', 4000);
-      if (!good()) { window.COZY_VISIT = undefined; await script('js/visit.js?v=5174ac50', 8000); }
+      if (!good()) { window.COZY_VISIT = undefined; await script('js/visit.js?v=ab59d77e', 8000); }
       if (good()) {
         V = window.COZY_VISIT;
         stage = document.createElement('div');
@@ -249,7 +249,8 @@ const PIZZA_CAST = (() => {
   api.chefFur = '#ffcf7a';
   // The favourite friends pinned on the closet's Photo wall (up to five), as square photos for a string of
   // Polaroids: [{ id, svg }], framed on the face the way the closet's own Photo wall frames them.
-  const FACE = { hazel: [114, 101, 180], skunky: [114, 101, 180], lion: [100, 106, 198], rosie: [100, 146, 196], cheese: [100, 110, 184] };
+  const FACE = { hazel: [100, 101, 180], skunky: [100, 101, 180],   // (2026-12-23) Hazel and Skunky are drawn centred now
+    lion: [100, 106, 198], rosie: [100, 146, 196], cheese: [100, 110, 184] };
   api.favourites = function (px) {
     const out = [];
     try {
