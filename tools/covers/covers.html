@@ -154,11 +154,11 @@ if (C === "teacup-cryptics") {
   await load(CODE + "cryptic-crosswords/js/art.js");
   wall("#ffe3cc");
   board("teacup-cryptics", 156, 22, 304, 2);   // a nearly finished 9x9 (Jaime: never an empty board)
-  band(424, "#ffd3dd", `<g stroke="#ffffff" stroke-width="5" opacity=".55">${Array.from({ length: 34 }, (_, i) => `<path d="M${-400 + i * 40} 424 V490"/>`).join("")}</g>`);
+  band(440, "#ffd3dd", `<g stroke="#ffffff" stroke-width="5" opacity=".55">${Array.from({ length: 34 }, (_, i) => `<path d="M${-400 + i * 40} 440 V490"/>`).join("")}</g>`);
   // the matching teacups (from the game), and Rosie sitting nicely beside them
   const cups = FRIENDS ? [[236, 381, 64], [312, 381, 64]] : [[176, 381, 64], [252, 381, 64]];   // native size: the same scale as Rosie, so every line weight matches
   for (const [x, y, w] of cups) art(`<svg viewBox="-30 -30 60 60">${ART.cupInner(true)}</svg>`, x, y, w, w);
-  if (FRIENDS) art(ART.owl("idle"), 4, 214, 214, 268);
+  if (FRIENDS) art(ART.owl("idle"), 4, 197, 214, 268);   // feet on the shelf line with the others (2026-12-23)
 }
 
 if (C === "slitherlink-v1") {   // the first cover, with a train drawn just for it (Jaime: not the game's engine)
@@ -319,7 +319,7 @@ if (C === "chess-pals") {
   wall("#e8f3dc");
   shelf();
   board("chess-pals", 128, 26, 314, 2);
-  if (FRIENDS) art(Art.pal("lion", "idle"), 6, 247, 161, 233);   // the same size as on Sunny Stacks and Lantern Festival (Jaime)   // just the lion (Jaime)
+  if (FRIENDS) art(Art.pal("lion", "idle"), 6, 223, 161, 233);   // feet on the shelf line with the others (2026-12-23)   // the same size as on Sunny Stacks and Lantern Festival (Jaime)   // just the lion (Jaime)
 }
 // Merry Rounds (carousel): two bands finished with their bulbs lit, the inner two still mixed; Lion "for now" (Jaime, 2026-12-22)
 if (C === "carousel") {
@@ -403,6 +403,25 @@ if (Q.get("bp") !== "0") {
     const [uw, uh] = FR2[C], k = 0.825;
     add(`<img class="fr" src="boards/fr2-${C}.png" style="left:6px;top:${(452 - uh * k).toFixed(1)}px;width:${(uw * k).toFixed(1)}px;z-index:3">`);
     await scene.querySelector("img.fr").decode().catch(() => {});
+  }
+  // Feet on one line and true size (Jaime, 2026-12-23: "made to stand in approximately the same place"): every buddy's
+  // feet land where the blueprint friends' do (y 447), and the few drawn small grow to their bare closet size, measured
+  // by the cheeks against covers.html?bare=<id>. [scale from the feet, then move down by dy px]
+  const FIX = {
+    "sweet-sleuth": [1, 10], "plain-crossword": [1.045, -15], "hamster-tubes": [1, -26], "cookie-box": [1, -26],
+    "yarn-paws": [1, -30], "masyu": [1, -25], "kakuro": [1.045, -15], "double-bubble": [1, -26], "sock-drawer": [1.05, -26],
+    "lantern-festival": [1, -26], "galaxies": [1, -26], "snowfall-stars": [1, -25], "sunny-stacks": [1, -27],
+    "parcel-post": [1.057, -27], "circuit-trace": [1, -26], "tile-garden": [1.118, -28], "balance": [1, -25],
+    "carrot-patch": [1.2, -8], "patchwork-sums": [1, 10], "picross": [1, -30], "crossroads": [1, -26], "chess-pals": [1, -24], "stuffy-sort": [1, -4],
+  };
+  if (FIX[C] && FRIENDS && !Q.get("nofix")) {
+    const [sc, dy] = FIX[C];
+    for (const e of scene.querySelectorAll("img.fr")) {
+      await e.decode().catch(() => {});
+      const w = parseFloat(e.style.width), h = w * e.naturalHeight / e.naturalWidth, t = parseFloat(e.style.top);
+      e.style.width = (w * sc).toFixed(1) + "px";
+      e.style.top = (t + h - h * sc + dy).toFixed(1) + "px";
+    }
   }
   // Many Monsters: Snowball's monster mask in mint (Jaime: not the purple)
   if (C === "galaxies") scene.querySelectorAll("img.fr").forEach((e) => { e.src = e.src.replace("fr-galaxies", "fr2-galaxies"); });

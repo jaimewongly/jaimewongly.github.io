@@ -43,7 +43,7 @@ const load = (s) => new Promise((ok, no) => { const e = document.createElement("
     "fish-tanks": { who: "capy", after: bowl },                                   // the fishbowl stays (Jaime)
     "noon-and-moon": { who: "baba", after: KIT.nightcap.after },                  // the nightcap stays (Jaime)
     "big-top-meadow": { who: "jingles", ward: { head: "own", ruff: "yellow", hand: "none" } },   // home, minus the ball (Jaime)
-    "sparkle-swap": { who: "jingles", after: await GEM(KIT.gems.after) },         // the gems, none of the jester getup (Jaime)
+    "sparkle-swap": { who: "jingles", after: await GEM(KIT.gems.after), raise: +(Q.get("ra") || 75) },   // the gems, none of the jester getup; his left arm up, juggling (Jaime)
     "spider-solitaire": { who: "jingles", after: KIT.cards.after },               // the cards, no jester hat or ruff (Jaime)
     "cake-stacks": { who: "cheese", after: chefHat + cake },                      // the newer pleated chef's hat (Jaime)
     "patchwork-sums": { who: "hazel", after: flower(146, 62) + spool },           // a flower and the thread, no sun hat (Jaime)
@@ -56,6 +56,15 @@ const load = (s) => new Promise((ok, no) => { const e = document.createElement("
   localStorage.setItem("cozy.wardrobe", JSON.stringify({ v: 2, [r.who]: r.ward || {} }));
   await load(CODE + "dress-up/js/visit.js"); await COZY_VISIT.ready;
   let svg = COZY_VISIT.drawFriend(r.who).replace(/<svg([^>]*)>/, (m, at) => `<svg${at.replace(/\s(width|height|viewBox)="[^"]*"/g, "")} viewBox="-60 -80 320 370" width="${320 * SC}" height="${370 * SC}">`);
+  // Sparkle Swap: his left arm (viewer's left) goes up to juggle. The hanging arm is taken out of the drawing (outline, fill
+  // and clips), and a raised arm is drawn in front: shoulder low on the body, paw up beside the cheek, on the gems' arc.
+  if (r.raise) {
+    const ARM_L = 'd="M84,159 C66,157 50,167 40,181 C34,190 28,196 30,204 C32,212 42,214 46,208 C50,203 54,196 60,190 Z"';
+    const fur = (svg.match(/d="M70,158 C60,182[^"]*"[^>]*fill="(#[0-9a-fA-F]{3,6})"/) || svg.match(/fill="(#[0-9a-fA-F]{3,6})"[^>]*d="M70,158 C60,182/) || [, "#d9a066"])[1];
+    svg = svg.split(ARM_L).join('d="M0,0"');
+    const side = "M60,182 C48,168 34,152 24,138 C16,128 20,116 30,116 C38,116 42,124 48,132 C58,144 70,156 80,166";
+    svg = svg.replace(/<\/svg>\s*$/, `<path d="${side} Z" fill="${fur}"/><path d="${side}" fill="none" stroke="#7a4e32" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>`);
+  }
   if (r.after) svg = svg.replace(/<\/svg>\s*$/, r.after + "</svg>");
   document.getElementById("f").innerHTML = svg;
   document.title = "ready";
