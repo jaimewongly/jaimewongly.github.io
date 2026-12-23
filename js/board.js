@@ -86,7 +86,7 @@
         if (g._an) { g._an.cancel(); g._an = null; }
         if (o.instant || StarBoard.reduced || !g.animate) { g.style.opacity = on ? 1 : 0; return; }
         g.style.opacity = on ? 1 : 0;
-        g._an = g.animate([{ opacity: on ? 0 : 1 }, { opacity: on ? 1 : 0 }], { duration: 650, delay: (o.delay || 0) + k * (o.step || 110), easing: 'ease-out', fill: 'backwards' });
+        g._an = g.animate([{ opacity: on ? 0 : 1 }, { opacity: on ? 1 : 0 }], { duration: o.dur || 650, delay: (o.delay || 0) + k * (o.step || 110), easing: o.dur ? 'ease-in-out' : 'ease-out', fill: 'backwards' });
       });
       return order.length;
     }

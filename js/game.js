@@ -499,7 +499,7 @@
     board.joy = true;
     let glowOn = false, pomOn = false;
     const glow = (instant) => {
-      if (glowOn) return; glowOn = true; board.setGlow(true, instant ? { instant: true } : { step: GSTEP });
+      if (glowOn) return; glowOn = true; board.setGlow(true, instant ? { instant: true } : { step: GSTEP, dur: GDUR });
       if (!reduced) twinkles();
     };
     // the snow: it starts once the snowman is finished and keeps coming down, lightly, until the next window
@@ -529,9 +529,12 @@
       g.classList.remove('hop'); g.getBoundingClientRect(); g.classList.add('hop');
     }));
     // then the window lights up warm, patch by patch, snow starts to fall and Snowball pops up to cheer
-    const t1 = Math.max(80 + stars.length * STEP + 150, B0), GSTEP = Math.min(70, 600 / p.n);
+    // (Jaime, 2026-12-23: slower and stretched) the warm light travels calmly from patch to patch for as long as the
+    // snowman is being built: each patch takes over a second to warm, and the last one is lit as his hat lands
+    const t1 = Math.max(80 + stars.length * STEP + 150, B0), GDUR = 1100;
+    const GSTEP = Math.max(60, (Snowman.T_HATTED * 1000 + 150 - t1 - GDUR) / Math.max(1, p.n - 1));
     later(t1, () => glow(false));
-    later(t1 + p.n * GSTEP + 50, pom);
+    later(t1 + 700, pom);
     // the snowman: his hat is the window's star nearest his corner (it gives a hop as its twin leaps over)
     let hatFrom = null;
     Snowman.start({
