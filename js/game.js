@@ -29,7 +29,10 @@
   // one plushie: the baked drawing, its bow tie in the puzzle's colour, every id made unique for this copy
   function plushSvg(p) {
     const n = ++UID;
-    return PLUSH[p.id].replace(/@BOW@/g, COL[p.tie])
+    return PLUSH[p.id]
+      // a bigger bow tie (Jaime: the colours were hard to see at shelf size); it grows from under the chin
+      .replace(/(<path d="M100,170 L78,157[\s\S]*?<circle cx="100" cy="170"[^>]*><\/circle>)/, '<g transform="translate(100 168) scale(1.32) translate(-100 -168)">$1</g>')
+      .replace(/@BOW@/g, COL[p.tie])
       .replace(/id="([^"]+)"/g, `id="$1-s${n}"`).replace(/url\(#([^)]+)\)/g, `url(#$1-s${n})`).replace(/href="#([^"]+)"/g, `href="#$1-s${n}"`)
       .replace(/<svg /, '<svg aria-hidden="true" focusable="false" ');
   }
@@ -100,18 +103,22 @@
   let L;   // current layout
   function layout() {
     const rows = puz.shelves.length;
-    const PW = rows >= 4 ? 60 : 66, PH = (PW * VB[3]) / VB[2], gpx = ((GROUND - VB[1]) / VB[3]) * PH;
-    const faceH = 9, frontH = 32, rowH = Math.ceil(PH) + 4 + faceH + frontH;
+    const PW = rows >= 4 ? 74 : 82, PH = (PW * VB[3]) / VB[2], gpx = ((GROUND - VB[1]) / VB[3]) * PH;
+    const faceH = 9, frontH = 32, rowH = Math.ceil(PH * 0.82) + 4 + faceH + frontH;   // the art box has headroom above the ears: let it overlap the shelf above
     const ct = 6 + (TREATS === "shoulders" ? 50 : TREATS === "nook" ? 38 : 0), cb = ct + 16, inTop = cb + 22, panelBot = inTop + rows * rowH, fb = panelBot + 8;
-    const perRow = 6, binRows = N() > perRow ? 2 : 1, BW = N() > 6 ? 50 : 58, BH = (BW * VB[3]) / VB[2], bgpx = ((GROUND - VB[1]) / VB[3]) * BH;
-    const binTop = fb + (TREATS === "bin" ? 74 : 22), binRowH = Math.ceil(BH) + 10, binH = binRows * binRowH + 18, H = binTop + binH + 6;
+    // on a wide screen (desktop) the toy bin stands beside the bookcase instead of under it, so everything can be bigger
+    const SIDE = window.innerWidth >= 700 && window.innerWidth > window.innerHeight * 1.15;
+    const perRow = SIDE ? 3 : 6, binRows = Math.ceil(N() / perRow), BW = SIDE ? 66 : N() > 6 ? 50 : 58, BH = (BW * VB[3]) / VB[2], bgpx = ((GROUND - VB[1]) / VB[3]) * BH;
+    const binGap = SIDE ? 12 : 8, binX = SIDE ? W + 10 : 10, binW = SIDE ? perRow * (BW + binGap) + 22 : W - 20;
+    const binTop = SIDE ? inTop : fb + (TREATS === "bin" ? 74 : 22), binRowH = Math.ceil(BH) + 10, binH = binRows * binRowH + 18;
+    const H = SIDE ? Math.max(fb + 14, binTop + binH + 6) : binTop + binH + 6, SW = SIDE ? binX + binW + 4 : W;
     const shelfY = (s) => { const rowTop = inTop + s * rowH; return { rowTop, faceY: rowTop + rowH - frontH - faceH }; };
-    L = { rows, PW, PH, gpx, faceH, frontH, rowH, ct, cb, inTop, panelBot, fb, perRow, binRows, BW, BH, bgpx, binTop, binRowH, binH, H, shelfY };
+    L = { rows, PW, PH, gpx, faceH, frontH, rowH, ct, cb, inTop, panelBot, fb, perRow, binRows, BW, BH, bgpx, binTop, binRowH, binH, H, shelfY, SIDE, binX, binW, binGap, SW };
   }
   function seatXY(s, k) { const { faceY } = L.shelfY(s); const cx = x0 + SEATW * (k + 0.5); return { x: cx - L.PW / 2, y: faceY + 3 - L.gpx, w: L.PW, h: L.PH }; }
   function binXY(i) {
-    const row = Math.floor(i / L.perRow), inRow = Math.min(L.perRow, N() - row * L.perRow), col = i - row * L.perRow, step = L.BW + 8;
-    const cx = W / 2 + (col - (inRow - 1) / 2) * step, floor = L.binTop + 12 + (row + 1) * L.binRowH - 4;
+    const row = Math.floor(i / L.perRow), inRow = Math.min(L.perRow, N() - row * L.perRow), col = i - row * L.perRow, step = L.BW + L.binGap;
+    const cx = L.binX + L.binW / 2 + (col - (inRow - 1) / 2) * step, floor = L.binTop + 12 + (row + 1) * L.binRowH - 4;
     return { x: cx - L.BW / 2, y: floor - L.bgpx, w: L.BW, h: L.BH };
   }
 
@@ -119,7 +126,7 @@
   let PID = 0;
   function caseSvg() {
     const { rows, inTop, panelBot, fb, faceH, frontH, cb } = L, Lx = 4, Rx = W - 4, pid = "oakb" + (++PID);
-    let s = `<svg class="case" width="${W}" height="${L.H}" viewBox="0 0 ${W} ${L.H}" aria-hidden="true">`;
+    let s = `<svg class="case" width="${L.SW}" height="${L.H}" viewBox="0 0 ${L.SW} ${L.H}" aria-hidden="true">`;
     s += `<defs><pattern id="${pid}" x="${x0}" width="${(x1 - x0) / 7}" height="600" patternUnits="userSpaceOnUse"><rect width="60" height="600" fill="${OAK.back}"/><rect x="${(x1 - x0) / 7 - 2}" width="2" height="600" fill="${OAK.seam}"/><path d="M14,40 C16,110 12,190 15,280 M30,320 C32,400 28,470 31,560" stroke="#e3be8d" stroke-width="1.6" fill="none"/></pattern></defs>`;
     // feet, then frame + crown as ONE outline (scallops are arcs along the top)
     if (GLOW) for (const fx of [31, W - 31]) s += `<path d="M${fx - 15},${fb - 4} H${fx + 15} V${fb + 1} Q${fx + 15},${fb + 11} ${fx},${fb + 11} Q${fx - 15},${fb + 11} ${fx - 15},${fb + 1} Z" fill="${OAK.dark}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/><path d="M${fx - 8},${fb + 4} Q${fx - 6},${fb + 7} ${fx - 2},${fb + 7.6}" fill="none" stroke="${OAK.frame}" stroke-width="2" stroke-linecap="round"/>`;
@@ -174,18 +181,18 @@
     }
     s += `<rect x="${x0}" y="${inTop}" width="${x1 - x0}" height="${panelBot - inTop}" fill="none" stroke="${O}" stroke-width="3"/>`;
     // the toy bin: a felt-lined wooden crate with one low front lip per row
-    const bx = 10, bw = W - 20, by = L.binTop, bh = L.binH;
+    const bx = L.binX, bw = L.binW, by = L.binTop, bh = L.binH;
     s += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="14" fill="#f6dcb4" stroke="${O}" stroke-width="3"/>`;
     s += `<rect x="${bx + 8}" y="${by + 8}" width="${bw - 16}" height="${bh - 16}" rx="9" fill="#fbe9cf" stroke="#e3c393" stroke-width="2" stroke-dasharray="6 5"/>`;
     s += `</svg>`;
     // the front lips sit over the bin plushies' feet, so they're drawn in a second layer
-    let lips = `<svg class="lips" width="${W}" height="${L.H}" viewBox="0 0 ${W} ${L.H}" aria-hidden="true" style="position:absolute;left:0;top:0;z-index:5;pointer-events:none">`;
+    let lips = `<svg class="lips" width="${L.SW}" height="${L.H}" viewBox="0 0 ${L.SW} ${L.H}" aria-hidden="true" style="position:absolute;left:0;top:0;z-index:5;pointer-events:none">`;
     for (let r = 0; r < L.binRows; r++) {
       const y = L.binTop + 12 + (r + 1) * L.binRowH - 9;
       lips += `<rect x="${bx + 3}" y="${y}" width="${bw - 6}" height="11" rx="5.5" fill="${OAK.frame}" stroke="${O}" stroke-width="2.5"/>`;
     }
     const hy = by - 2;
-    lips += `<path d="${heartP(W / 2, hy + 1, 0.9)}" fill="#ff8fb0" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    lips += `<path d="${heartP(bx + bw / 2, hy + 1, 0.9)}" fill="#ff8fb0" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>`;
     return s + lips + `</svg>`;
   }
 
@@ -275,7 +282,7 @@
   function build() {
     layout();
     stage.innerHTML = caseSvg() + (TREATS ? treatsSvg() : "");
-    stage.style.height = L.H + "px";
+    stage.style.height = L.H + "px"; stage.style.width = L.SW + "px";
     plEls = []; ghostEls = []; chipEls = []; numEls = [];
     for (let s = 0; s < L.rows; s++) {
       ghostEls[s] = [];
@@ -309,7 +316,7 @@
     stage.onclick = (e) => {
       if (sel === null || e.target.closest(".pl,.ghost,.chip")) return;
       const pt = toStage(e);
-      if (pt.y > L.binTop - 6) moveTo(sel, -1);
+      if (inBin(pt)) moveTo(sel, -1);
       else { const s = shelfAt(pt); if (s >= 0) { const k = nearestFree(s, pt.x); if (k >= 0) moveTo(sel, s, k); else full(s); } }
     };
     fit();
@@ -339,13 +346,17 @@
     const wrap = $("wrap"), aw = wrap.clientWidth - 8;
     const used = [".hf", ".bar", "#msg", ".controls"].reduce((a, q) => { const e = document.querySelector(q), cs = getComputedStyle(e); return a + e.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); }, 0);
     const ah = Math.max(260, window.innerHeight - used - 6);
-    let k = Math.min(aw / W, ah / L.H, 1.7);
-    k = Math.max(k, Math.min(1, aw / W) * 0.8);
+    let k = Math.min(aw / L.SW, ah / L.H, 1.7);
+    k = Math.max(k, Math.min(1, aw / L.SW) * 0.68);
     stage.style.transform = `scale(${k})`;
     wrap.style.height = L.H * k + "px";
     stage.dataset.k = k;
   }
-  window.addEventListener("resize", fit);
+  const inBin = (pt) => (L.SIDE ? pt.x > W + 2 : pt.y > L.binTop - 8);
+  window.addEventListener("resize", () => {   // crossing between phone and desktop shapes moves the toy bin
+    const wide = window.innerWidth >= 700 && window.innerWidth > window.innerHeight * 1.15;
+    if (L && wide !== L.SIDE) { build(); draw(); } else fit();
+  });
   const scaleK = () => +stage.dataset.k || 1;
   function toStage(e) { const r = stage.getBoundingClientRect(), k = scaleK(); return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k }; }
   function shelfAt(pt) {
@@ -385,7 +396,7 @@
       const pt = toStage(ev), w = parseFloat(el.style.width), h = parseFloat(el.style.height);
       const foot = { x: parseFloat(el.style.left) + w / 2, y: parseFloat(el.style.top) + h * 0.8 };
       const probe = pt.y > foot.y ? pt : foot;
-      if (probe.y > L.binTop - 10) { moveTo(i, -1); return; }
+      if (inBin(probe) || inBin(pt)) { moveTo(i, -1); return; }
       const s = shelfAt(probe) >= 0 ? shelfAt(probe) : shelfAt(pt);
       if (s >= 0) {
         const k = Math.max(0, Math.min(3, Math.floor((foot.x - x0) / SEATW)));
