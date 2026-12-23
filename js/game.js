@@ -396,13 +396,13 @@
       beat++;
       if (beat % 2 === 0) SND.crunch(Math.min(1, munchers.length / 6));
       if (reduced()) return;
-      const [w, h] = runnerSize();
-      for (let n = 0; n < 9; n++) {
+      const [w, h] = runnerSize(), [SW, SH] = spread();
+      for (let n = 0; n < 18; n++) {
         const m = munchers[Math.floor(Math.random() * munchers.length)];
-        // mostly forward out of the mouth, a few flicked back over the shoulder; up, out and well down past the bowl
+        // mostly forward out of the mouth, a few flicked back over the shoulder; up, out and down off the screen
         const back = Math.random() < 0.2 ? -1 : 1;
-        crumb(m.x + m.dir * w * 0.44, m.y + h * 0.02, m.dir * back * px * (0.2 + Math.random() * 1.5),
-          px * (0.3 + Math.random() * 0.9), px * (0.6 + Math.random() * 1.8), 700 + Math.random() * 500);
+        crumb(m.x + m.dir * w * 0.44, m.y + h * 0.02, m.dir * back * SW * (0.05 + Math.random() * 0.6),
+          SH * (0.05 + Math.random() * 0.3), SH * (0.35 + Math.random() * 0.6), 1000 + Math.random() * 700);
       }
     }, 110);
   }
@@ -410,8 +410,9 @@
   // one crumb: flies up out of a hamster's mouth in an arc, tumbles and falls away. Seed, nut and
   // biscuit bits; the bigger ones have the brown outline, the tiny ones none.
   const CRUMBS = ["#d7a96f", "#f3d29a", "#e9b872", "#9b7a63", "#c98f52", "#fffdf8"];
+  let airborne = 0;                                  // keep phones smooth: never more than 360 crumbs in the air at once
   function crumb(x0, y0, dx, up, fall, dur) {
-    const layer = $("runners"); if (!layer) return;
+    const layer = $("runners"); if (!layer || airborne >= 360) return;
     const c = document.createElement("i"), r = Math.random();
     const s = Math.max(2, Math.round(px * (r < 0.35 ? 0.06 : r < 0.8 ? 0.11 : 0.16)));
     c.className = "crumb" + (r < 0.35 ? " tiny" : r < 0.8 ? "" : " big");
@@ -424,16 +425,18 @@
       { transform: `translate(${dx * .5}px, ${-up}px) rotate(${spin * .4}deg)`, opacity: 1, offset: .35, easing: "ease-in" },
       { transform: `translate(${dx * .9}px, ${fall * .8}px) rotate(${spin * .85}deg)`, opacity: 1, offset: .85 },
       { transform: `translate(${dx}px, ${fall}px) rotate(${spin}deg)`, opacity: 0 }], { duration: dur, easing: "ease-out" });
-    a.onfinish = () => c.remove();
+    airborne++; a.onfinish = a.oncancel = () => { airborne--; c.remove(); };
   }
-  // a hamster's first bite: a big spray of crumbs bursting out all round and raining down
+  // how far crumbs may fly: the whole phone screen (Jaime: "span the full height and width"), a bit less on a big screen
+  const spread = () => [Math.min(innerWidth, 640), Math.min(innerHeight, 900)];
+  // a hamster's first bite: a big spray of crumbs bursting out all round, up to the top of the screen, and raining down
   function crumbBurst(m) {
     if (reduced() || !celebrating || !m) return;     // not after a skip: the card is up
-    const [w, h] = runnerSize(), count = puz.houses.length > 12 ? 12 : 22;
+    const [w, h] = runnerSize(), [SW, SH] = spread(), count = puz.houses.length > 12 ? 26 : 46;
     for (let n = 0; n < count; n++) {
-      const ang = -Math.PI / 2 + m.dir * 0.35 + (Math.random() - 0.5) * 2.9, sp = px * (0.9 + Math.random() * 2.4);
-      crumb(m.x + m.dir * w * 0.44, m.y + h * 0.02, Math.cos(ang) * sp, Math.max(px * 0.2, -Math.sin(ang) * sp),
-        px * (1.2 + Math.random() * 2.8), 1100 + Math.random() * 700);
+      const ang = -Math.PI / 2 + m.dir * 0.2 + (Math.random() - 0.5) * 3.1, sp = 0.25 + Math.random() * 0.75;
+      crumb(m.x + m.dir * w * 0.44, m.y + h * 0.02, Math.cos(ang) * sp * SW * 0.75, Math.max(SH * 0.04, -Math.sin(ang) * sp * SH * 0.6),
+        SH * (0.6 + Math.random() * 0.5), 1500 + Math.random() * 900);
     }
   }
 
