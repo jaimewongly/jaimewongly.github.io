@@ -23,7 +23,9 @@
   const blank = () => ({ cur: { n: 5, diff: "easy" }, mode: "levels", games: {}, best: {}, solved: {}, endless: {}, daily: {},
     opts: { mistakes: true, sound: true, mirror: false }, seenHelp: false, v: 2 });
   let S;
-  try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = blank(); }
+  const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
+  try { const raw = JSON.parse(localStorage.getItem(KEY)); S = Object.assign(blank(), isObj(raw) ? raw : {}); } catch { S = blank(); }
+  for (const k of ["cur", "games", "best", "solved", "endless", "daily"]) if (!isObj(S[k])) S[k] = blank()[k];   // a damaged save can't stop the game
   S.opts = Object.assign(blank().opts, S.opts || {});
   if ((S.v || 1) < 2) { S.opts.mirror = false; S.v = 2; }   // the mirror helper is now off unless you switch it on
   if (!["levels", "daily", "endless"].includes(S.mode)) S.mode = "levels";
@@ -67,13 +69,13 @@
   function loadGame(nn, dd, fresh) {
     n = nn; diff = dd; S.cur = { n, diff };
     const k = gameKey(n, diff), saved = S.games[k];
-    const carry = !fresh && saved && saved.sol && saved.sol.length === n * n && !(saved.done && S.mode !== "daily");
+    const carry = !fresh && isObj(saved) && Array.isArray(saved.sol) && saved.sol.length === n * n && Array.isArray(saved.dots) && saved.dots.length > 0 && !(saved.done && S.mode !== "daily");
     hideRibbon();
     if (carry) return start(saved);
     busy = true; $("board").classList.add("busy");
     setTimeout(() => {   // let the "making a puzzle" note paint first
       let idx = -1;
-      if (S.mode === "levels") idx = nextUnsolved(n, diff, saved ? saved.idx : -1);
+      if (S.mode === "levels") idx = nextUnsolved(n, diff, saved && Number.isInteger(saved.idx) ? saved.idx : -1);
       const pz = makeFor(S.mode, n, diff, idx);
       busy = false; $("board").classList.remove("busy");
       start({ idx, dots: pz.dots, sol: pz.solution, own: null, hist: [], time: 0, done: false, hints: 0, teach: !!pz.teach });
@@ -554,12 +556,15 @@
   }
   function hideRibbon() { $("ribbon").classList.remove("show"); }
   // the win card sits right over the middle of the board
+  // (kept inside the screen, so on a short landscape phone its buttons can't end up below the edge)
   function placeRibbon() {
     const r = $("board").getBoundingClientRect(), rb = $("ribbon");
-    rb.style.setProperty("--rx", `${r.left + r.width / 2}px`);
-    rb.style.setProperty("--ry", `${r.top + r.height / 2}px`);
+    const fit = (v, half, max) => Math.max(half + 8, Math.min(max - half - 8, v));
+    rb.style.setProperty("--rx", `${fit(r.left + r.width / 2, rb.offsetWidth / 2, innerWidth)}px`);
+    rb.style.setProperty("--ry", `${fit(r.top + r.height / 2, rb.offsetHeight / 2, innerHeight)}px`);
   }
   window.addEventListener("resize", () => { if ($("ribbon").classList.contains("show")) placeRibbon(); });
+  window.addEventListener("scroll", () => { if ($("ribbon").classList.contains("show")) placeRibbon(); }, { passive: true });
 
   // ---------- mode, size and difficulty pickers ----------
   function renderChrome() {
