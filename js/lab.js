@@ -31,7 +31,7 @@
   document.head.appendChild(css);
 
   const box = document.createElement("div"); box.id = "lab";
-  box.innerHTML = `<header><h2>Secret lab</h2><button class="x" id="labHide">Hide</button></header>
+  box.innerHTML = `<header><h2>Secret lab</h2><button class="x" id="labWin" style="background:#9bd583;box-shadow:0 3px 0 #7cc46a;color:#3d6b33">Play the win</button><button class="x" id="labHide">Hide</button></header>
     <div class="ltabs" role="group"><button data-t="win" aria-pressed="true">Win sounds</button><button data-t="fx">Win animations</button><button data-t="snd">Other sounds</button><button data-t="chips">Rule chips</button></div>
     <div class="body" id="labBody"></div>`;
   document.body.appendChild(box);
@@ -39,6 +39,7 @@
   const body = box.querySelector("#labBody");
   const hide = (h) => { box.hidden = h; open.hidden = !h; };
   box.querySelector("#labHide").onclick = () => hide(true);
+  box.querySelector("#labWin").onclick = () => { hide(true); const was = SND.on; SND.on = true; S.demoWin(S.save.winFx || "wave"); setTimeout(() => { SND.on = was; }, 6000); };
   open.onclick = () => hide(false);
 
   const keep = () => S.persist();
