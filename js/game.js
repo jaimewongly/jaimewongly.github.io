@@ -11,7 +11,7 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------------- storage ---------------- */
-  function loadAll() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch (e) { return {}; } }
+  function loadAll() { try { const v = JSON.parse(localStorage.getItem(SAVE_KEY)); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
   function saveAll(all) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(all)); } catch (e) { /* private mode */ } }
   let soundOn = localStorage.getItem(SOUND_KEY) !== "off";
 
@@ -209,7 +209,16 @@
   const hinted = (e, k) => !!(hintLevel[e.key] && hintLevel[e.key][k]);
 
   function freshState() { return { L: {}, rv: [], w: [], t: 0, done: false, started: false }; }
-  function getState(pid) { const all = loadAll(); return all[pid] || freshState(); }
+  // a damaged save never stops the game: a puzzle's saved state, made whole (null if there's nothing usable)
+  function cleanState(st) {
+    if (!st || typeof st !== "object") return null;
+    if (!st.L || typeof st.L !== "object") st.L = {};
+    if (!Array.isArray(st.rv)) st.rv = [];
+    if (!Array.isArray(st.w)) st.w = [];
+    if (!Number.isFinite(st.t)) st.t = 0;
+    return st;
+  }
+  function getState(pid) { const all = loadAll(); return cleanState(all[pid]) || freshState(); }
   function persist() {
     if (!M) return;
     flushTime();
@@ -237,7 +246,7 @@
   function drawPicker() {
     const all = loadAll();
     $("puzzleList").innerHTML = MODELS.map((m, idx) => {
-      const st = all[m.raw.id];
+      const st = cleanState(all[m.raw.id]);
       const filled = st ? m.whites.filter((i) => st.L[i]).length : 0;
       const pct = st && st.done ? 100 : Math.round((filled / m.whites.length) * 100);
       const state = st && st.done ? "Solved ✓" : filled ? "Carry on" : "";
@@ -817,7 +826,7 @@
       h = vh - head - 52 - 44 - kb - 40 - (vw >= 600 ? 200 : 120);
       if (!kb) h = Math.max(h, w);
     }
-    const size = Math.max(22, Math.min(58, Math.floor(Math.min(w / M.C, h / M.R))));
+    const size = Math.max(18, Math.min(58, Math.floor(Math.min(w / M.C, h / M.R))));   // 18: the tools still clear the keys on a small phone
     document.documentElement.style.setProperty("--cell", size + "px");
   }
   addEventListener("resize", layout);

@@ -272,6 +272,8 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
   .has-kb #play { padding-top: 8px; }
   .has-kb .board-col { gap: 6px; }
   .has-kb .hint-line { display: none; }
+  /* a very short phone: if the board and tools still don't fit above the keys, they scroll rather than hide behind them */
+  .has-kb .play-wrap { overflow: hidden auto; }
 }
 @media (max-width: 520px) {
   .tools { flex-wrap: nowrap; gap: 6px; width: 100%; padding: 0 2px; }
@@ -286,6 +288,17 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
   .tool { font-size: 13.5px; }
   .has-kb .keyboard { gap: 5px; padding-top: 6px; }
   .key { height: 44px; }
+}
+
+/* the smallest phones: the four tools fit across, Explain included */
+@media (max-width: 359px) {
+  .tools { gap: 4px; }
+  .tool { padding: 6px 2px; font-size: 12.5px; }
+}
+/* short phones (an iPhone SE): slimmer keys, so the Check, Reveal, Hint and Explain row stays clear of them */
+@media (max-width: 899px) and (max-height: 620px) {
+  .has-kb .keyboard { gap: 4px; padding-top: 5px; }
+  .key { height: 38px; }
 }
 
 /* desktop: board left, clue lists right */
