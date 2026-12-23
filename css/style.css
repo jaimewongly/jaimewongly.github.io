@@ -121,6 +121,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cell.mine { touch-action: none; cursor: grab; }
 .cell.lifting svg.pc, .cell.lifting .num { opacity: .3; }
 .cell.drop { background: var(--cell-pick); box-shadow: inset 0 0 0 3px var(--accent), 0 0 0 4px rgba(232,106,134,.3); transform: scale(1.06); transition: transform .1s; }
+.cell .land { position: absolute; inset: 4%; opacity: .5; pointer-events: none; }
+.cell .land svg { width: 100%; height: 100%; }
+.cell.drop > svg.pc, .cell.drop > .num, .cell.drop > .notes { opacity: .12; }
+/* the cakes in the tray can be dragged onto the counter (a finger on one never scrolls the page) */
+.key[data-d]:not(.tool) { touch-action: none; }
+.key.lifting svg.pc { opacity: .3; }
 .drag-ghost { position: fixed; z-index: 30; width: 56px; height: 56px; margin: -64px 0 0 -28px; pointer-events: none; }
 .drag-ghost svg { width: 100%; height: 100%; }
 @keyframes shake { 25% { transform: translateX(-3px) } 75% { transform: translateX(3px) } }

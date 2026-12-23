@@ -363,9 +363,32 @@
   function endBoardDrag() {
     if (!bdrag) return;
     if (bdrag.ghost) bdrag.ghost.remove();
-    if (bdrag.over) bdrag.over.classList.remove("drop");
+    if (bdrag.over) land(bdrag.over, 0);
     bdrag.from.classList.remove("lifting");
     bdrag = null;
+  }
+  // the square a dragged cake would land on: ringed, with a faint cake standing in it
+  function land(c, v) {
+    c.classList.toggle("drop", !!v);
+    const old = c.querySelector(".land"); if (old) old.remove();
+    if (v) { const d = document.createElement("div"); d.className = "land"; d.innerHTML = ART.cake(v, n); c.appendChild(d); }
+  }
+  // a cake dragged from the tray onto square i (whatever the Notes key says, a dragged cake is a cake)
+  function dropFromTray(i, v) {
+    select(i);
+    if (grid[i] === v) { SND.tick(); return; }       // the same size is already there
+    const nm = notesMode; notesMode = false;
+    enter(v);
+    notesMode = nm; renderPad();
+  }
+  // let go somewhere it can't go: the cake slides back to its place in the tray
+  function flyHome(ghost, key) {
+    const r = key.getBoundingClientRect();
+    if (reduced()) { ghost.remove(); return; }
+    ghost.style.transition = "left .2s ease-in, top .2s ease-in, opacity .2s ease-in";
+    void ghost.offsetWidth;
+    ghost.style.left = r.left + r.width / 2 + "px"; ghost.style.top = r.top + r.height / 2 + 36 + "px"; ghost.style.opacity = ".3";
+    setTimeout(() => ghost.remove(), 220);
   }
   function moveCake(a, b) {
     hist.push(snap());
@@ -389,6 +412,13 @@
     if (!grid[i] || puz.givens[i]) return;
     bdrag = { i, v: grid[i], from: c, x: e.clientX, y: e.clientY, ghost: null, over: null, id: e.pointerId };
   });
+  // Drag a cake from the tray straight onto a square (tapping a square, then a size, works as before).
+  let padDropped = false;
+  $("pad").addEventListener("pointerdown", e => {
+    const k = e.target.closest(".key[data-d]");
+    if (!k || !+k.dataset.d || done || celebrating || !puz || e.button > 0) return;
+    bdrag = { i: -1, v: +k.dataset.d, from: k, x: e.clientX, y: e.clientY, ghost: null, over: null, id: e.pointerId };
+  });
   window.addEventListener("pointermove", e => {
     if (!bdrag || e.pointerId !== bdrag.id) return;
     if (!bdrag.ghost) {
@@ -403,13 +433,20 @@
     bdrag.ghost.style.left = e.clientX + "px"; bdrag.ghost.style.top = e.clientY + "px";
     let c = cellAt(e.clientX, e.clientY);
     if (c === bdrag.from) c = null;
-    if (c !== bdrag.over) { if (bdrag.over) bdrag.over.classList.remove("drop"); if (c) c.classList.add("drop"); bdrag.over = c; }
+    if (c !== bdrag.over) { if (bdrag.over) land(bdrag.over, 0); if (c) land(c, bdrag.v); bdrag.over = c; }
   });
   window.addEventListener("pointerup", e => {
     if (!bdrag || e.pointerId !== bdrag.id) return;
-    const { ghost, over, i } = bdrag;
+    const { ghost, over, i, v, from } = bdrag;
+    if (i < 0 && ghost && !over) { bdrag.ghost = null; flyHome(ghost, from); }   // from the tray, let go off the counter
     endBoardDrag();
     if (!ghost) return;                              // just a tap: the click handler takes it off
+    if (i < 0) {
+      padDropped = true; setTimeout(() => { padDropped = false; }, 400);
+      if (!over) { SND.tick(); setHint("Drop a cake on an empty square of the counter. Cakes that started there stay put.", true); return; }
+      dropFromTray(+over.dataset.i, v);
+      return;
+    }
     boardDropped = true; setTimeout(() => { boardDropped = false; }, 400);
     if (!over) { SND.tick(); return; }               // let go off the counter or back home: it stays where it was
     moveCake(i, +over.dataset.i);
@@ -418,6 +455,7 @@
   $("pad").addEventListener("click", e => {
     const k = e.target.closest(".key");
     if (!k) return;
+    if (padDropped) { padDropped = false; return; }            // that press was a drag from the tray, already handled
     if (k.id === "notes-key") { notesMode = !notesMode; SND.pencil(); renderPad(); setHint(notesMode ? "Notes on: tap sizes to jot them in the square. Tap Notes again to place cakes." : "Notes off: sizes place cakes again."); return; }
     enter(+k.dataset.d);
   });
@@ -441,7 +479,7 @@
 
   // ---------- hint line ----------
   const TIPS = [
-    "Tap a square, then a cake size below. Taller cakes hide the shorter ones behind them.",
+    "Tap a square, then a cake, or drag a cake onto a square. Taller cakes hide the shorter ones behind them.",
     "A customer who sees 1 is looking straight at the tallest cake.",
     "A customer who sees every cake has them lined up from shortest to tallest.",
   ];
