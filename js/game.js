@@ -583,7 +583,7 @@
   $("rule-1").innerHTML = sm(0) + sm(0) + sm(1);
   $("rule-2").innerHTML = sm(0) + sm(1) + sm(1) + sm(0);
   $("rule-3").innerHTML = `<span style="display:grid;gap:2px;grid-template-columns:repeat(4,26px)">${[0, 1, 0, 1, 1, 0, 1, 0].map(v => sm(v)).join("")}</span>`;
-  $("help-btn").addEventListener("click", () => $("help").showModal());
+  $("help-btn").addEventListener("click", () => { $("help").showModal(); $("help").scrollTop = 0; });
   $("settings-btn").addEventListener("click", () => { $("opt-mistakes").checked = S.opts.mistakes; $("opt-sound").checked = S.opts.sound; $("settings").showModal(); });
   $("opt-sound").addEventListener("change", e => { S.opts.sound = e.target.checked; save(); SND.set(S.opts.sound); if (S.opts.sound) SND.sun(); });
   $("opt-mistakes").addEventListener("change", e => { S.opts.mistakes = e.target.checked; save(); renderAll(); });
@@ -592,7 +592,7 @@
   renderMascot(false);
   const cur = S.cur && SIZES.includes(S.cur.n) && DIFFS.includes(S.cur.diff) ? S.cur : { n: 6, diff: "easy" };
   loadGame(cur.n, cur.diff);
-  if (!S.seenHelp) { S.seenHelp = true; save(); $("help").showModal(); }
+  if (!S.seenHelp) { S.seenHelp = true; save(); $("help").showModal(); $("help").scrollTop = 0; }
 })();
 // the house soft tap for buttons that make no sound of their own (house-kit.js)
 if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.tap());
