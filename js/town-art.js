@@ -1292,6 +1292,851 @@ const SWAPS_A = (() => {
 })();
 // ===== end of swaps-A.js =====
 
+// ===== swaps-B.js (artist B's approved building versions, round 3, 2026-12-23) =====
+// swaps-B.js: alternate building versions for the town closet (artist B).
+// Places: Cozy Cottage, Fairground, Station, Harbour, Town Square centrepiece.
+// Load after art.js, art2.js, art3.js, art4.js and art5.js. Mock only.
+//
+// Same interface as the existing buildings: every draw() returns SVG markup with the anchor at (0,0) = bottom centre
+// of the building, y going up as negative, sized to fit the place's BOX. Nothing is drawn below y = +4 (the sign spot).
+//   SWAPS_B.cottage[v].draw()   ART2.cottage(v)      BOX.cottage  [-70,-100,110,106]  (round 3: accessory on the left)
+//   SWAPS_B.fair[v].draw()      ART2.fair(v)         BOX.fair     [-74,-80,136,86]
+//   SWAPS_B.station[v].draw()   ART2.station(v)      BOX.station  [-46,-74,92,80]
+//   SWAPS_B.clock[v].draw()     ART2.clock(v)        BOX.clock    [-30,-116,60,120]
+//   SWAPS_B.harbour[v]          has two pieces, because the town places them apart:
+//        .mark()  the landmark (same footprint as lighthouse(): 44 wide, up to 72 tall)
+//        .boat()  the vessel   (same footprint as boat(): 62 wide, up to 50 tall, waves under it)
+//        .draw()  both together on a patch of sea, for closet tiles (ART2.harbour(v), BOX.harbour)
+
+const B_NAVY = "#5f6f9e", B_BRN = "#8a5c40", B_MILK = "#b07a52", B_LOG = "#d9a871", B_LEAF = "#8fcf8a", B_LEAF2 = "#7fc79a",
+  B_ORANGE = "#f6a05c", B_JADE = "#74c3a0", B_BRICK = "#e89a7c", B_HONEY = "#f6c35c", B_ROCK = "#d9cdbb", B_SAND = "#f1d89c";
+const B_acc = (x, inner) => `<g transform="translate(${-x} 0) scale(-1 1)">${inner}</g>`; // a cottage accessory: on the LEFT of the house, mirrored
+const B_at = (x, inner, y = 0) => `<g transform="translate(${x} ${y})">${inner}</g>`;
+const B_tube = (d, w, fill) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 3.4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${fill}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const B_win = (x, y, w = 11, h = 11, f = SEA) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${f}" ${S15}/><path d="M${x + w / 2},${y} v${h} M${x},${y + h / 2} h${w}" stroke="${INK}" stroke-width="1"/>`;
+const B_round = (x, y, r = 4.5, f = YEL) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${S15}/>`;
+const B_door = (x, w, h, f, y0 = 0, knob = true) => `<path d="M${x - w},${y0} V${y0 - h + w} A${w},${w} 0 0 1 ${x + w},${y0 - h + w} V${y0}Z" fill="${f}" ${S}/>${knob ? `<circle cx="${x + w * .5}" cy="${y0 - h * .45}" r="1.4" fill="${INK}"/>` : ""}`;
+function B_clock(x, y, r, o = {}) { // a plain clock face: four ticks and two hands
+  const ink = o.ink || INK, t = r - 2.6, big = r >= 8;
+  let s = o.rim ? `<circle cx="${x}" cy="${y}" r="${r + o.rimW}" fill="${o.rim}" ${S}/>` : "";
+  s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${o.fill || CREAM}" ${big ? S : S15}/>`;
+  if (big) s += `<path d="M${x},${y - t} v1.5 M${x},${y + t - 1.5} v1.5 M${x - t},${y} h1.5 M${x + t - 1.5},${y} h1.5" stroke="${ink}" stroke-width="1.3" stroke-linecap="round"/>`;
+  s += `<path d="M${x},${y} V${y - r * .62} M${x},${y} L${x + r * .42},${y + r * .27}" stroke="${ink}" stroke-width="${big ? 1.8 : 1.4}" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="${big ? 1.3 : 1}" fill="${o.dot || CORAL}"/>`;
+  return s;
+}
+const B_moon = (x, y, r, f = YEL) => `<path transform="rotate(-25 ${x} ${y})" d="M${x},${y - r} A${r},${r} 0 1 0 ${x},${y + r} A${r * 1.7},${r * 1.7} 0 0 1 ${x},${y - r}Z" fill="${f}" ${S15}/>`;
+const B_ring = (x, y, r = 4.5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${CREAM}" ${S15}/><circle cx="${x}" cy="${y}" r="${r * .42}" fill="${SEA}" stroke="${INK}" stroke-width="1"/><path d="M${x},${y - r} v${r * .58} M${x},${y + r} v${-r * .58} M${x - r},${y} h${r * .58} M${x + r},${y} h${-r * .58}" stroke="${CORAL}" stroke-width="2"/>`;
+const B_lantern = (x, y) => `<path d="M${x},${y} v4" ${S15}/><ellipse cx="${x}" cy="${y + 10}" rx="4.5" ry="6" fill="${CORAL}" ${S15}/><path d="M${x - 2.5},${y + 4} h5 M${x - 2.5},${y + 16} h5" stroke="${YEL}" stroke-width="2" stroke-linecap="round"/>`;
+const B_snowman = () => `<circle cx="0" cy="-7" r="7.5" fill="${CREAM}" ${S15}/><circle cx="0" cy="-18" r="5.5" fill="${CREAM}" ${S15}/><path d="M-5,-13.5 h10" stroke="${CORAL}" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M-4.5,-23 h9 M-3,-23 v-5 h6 v5" fill="${TEAL}" ${S15}/><circle cx="-1.8" cy="-19" r=".8" fill="${INK}"/><circle cx="2" cy="-19" r=".8" fill="${INK}"/><path d="M0,-17.5 l4.5,1 l-4.5,1Z" fill="${B_ORANGE}" stroke="${INK}" stroke-width=".8"/>`;
+const B_scarecrow = () => `<path d="M0,0 V-20" ${S}/>${B_tube("M-11,-17 H11", 2, WOOD)}
+  <path d="M-10,-19.5 l-4.5,2.5 l4.5,2.5Z M10,-19.5 l4.5,2.5 l-4.5,2.5Z" fill="${YEL}" ${S15}/>
+  <path d="M-6,-21 H6 L7.5,-8 H-7.5Z" fill="${CORAL}" ${S15}/><rect x="-1" y="-14.5" width="4.5" height="4.5" fill="${YEL}" stroke="${INK}" stroke-width="1"/>
+  <circle cx="0" cy="-26.5" r="6" fill="#f8e6b8" ${S15}/><circle cx="-2.2" cy="-27" r=".9" fill="${INK}"/><circle cx="2.2" cy="-27" r=".9" fill="${INK}"/><path d="M-2.2,-24.6 q2.2,2 4.4,0" fill="none" stroke="${INK}" stroke-width="1" stroke-linecap="round"/>
+  <path d="M-4.5,-31 L-3,-37.5 H3 L4.5,-31Z" fill="${B_MILK}" ${S15}/><path d="M-8.5,-31 H8.5" ${S}/>`;
+const B_birdhouse = () => `<path d="M0,0 V-18" ${S}/><path d="M-5,0 q1,-5 3,-1 M5,0 q-1,-5 -3,-1" fill="none" stroke="#5aa86a" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="-7" y="-31" width="14" height="14" rx="1.5" fill="${CREAM}" ${S15}/><circle cx="0" cy="-25" r="2.6" fill="${B_BRN}"/><path d="M-2.5,-20.5 h5" ${S15}/>
+  <path d="M-9.5,-30 L0,-38.5 L9.5,-30Z" fill="${CORAL}" ${S15}/>
+  <g transform="translate(4 -37)"><path d="M-3,-3 l-4,-2 l1,3.5Z" fill="${BLUE}" ${S15}/><ellipse cx="0" cy="-3.5" rx="4" ry="3.3" fill="${BLUE}" ${S15}/><path d="M3.6,-4.5 l3,.8 l-3,1Z" fill="${B_ORANGE}" stroke="${INK}" stroke-width=".8"/><circle cx="1.6" cy="-4.6" r=".8" fill="${INK}"/></g>`;
+const B_honey = () => `<path d="M-8,0 Q-12,-8 -7,-14 H7 Q12,-8 8,0Z" fill="${B_HONEY}" ${S15}/><path d="M-7,-14 q2,6 4.5,0 q2,8 4.5,0 q2,5 5,0Z" fill="${YEL}" ${S15}/><rect x="-8.5" y="-17.5" width="17" height="4" rx="2" fill="${CREAM}" ${S15}/>
+  <path d="M3,-17 L8,-27" ${S15}/><ellipse cx="8.8" cy="-28.5" rx="2.8" ry="3.6" fill="${WOOD}" ${S15}/>`;
+
+// ============================================================ COZY COTTAGE ============================================================
+// House body stays inside x -38..38; the accessory sits on the LEFT at x -62..-38 (B_acc).
+function B_teapot() {
+  return `
+  ${puff(-38, -45, .6)}
+  <path d="M-23,-18 Q-33,-20 -32,-37 L-36,-40 L-29,-43.5 Q-27,-30 -21,-31Z" fill="${MINT}" ${S}/>
+  ${B_tube("M25,-38 Q37,-39 37,-26 Q37,-13 24,-13", 3.6, MINT)}
+  <path d="M-18,0 Q-28,-6 -28,-26 Q-28,-48 0,-48 Q28,-48 28,-26 Q28,-6 18,0Z" fill="${MINT}" ${S}/>
+  <path d="M-27.5,-31 Q0,-25 27.5,-31" fill="none" stroke="${TEAL}" stroke-width="3"/>
+  <path d="M-16,-46 Q-14,-58 0,-58 Q14,-58 16,-46 Q0,-42 -16,-46Z" fill="${CORAL}" ${S}/><circle cx="0" cy="-61.5" r="4.2" fill="${YEL}" ${S}/>
+  ${B_door(0, 7, 21, CORAL)}${B_round(-17, -17, 4.6)}${B_round(17, -17, 4.6)}
+  ${B_at(49, `<ellipse cx="0" cy="-2" rx="11" ry="2.6" fill="${CREAM}" ${S15}/><path d="M-8,-15 h16 q0,12.5 -8,12.5 q-8,0 -8,-12.5Z" fill="${CREAM}" ${S15}/><path d="M8,-13 q5,0 4,4 q-1,3 -5,2.5" fill="none" ${S15}/>
+    <path d="M-7.5,-10.5 h15" stroke="${CORAL}" stroke-width="2"/><path d="M0,-15 v-8" stroke="#5aa86a" stroke-width="2" stroke-linecap="round"/><circle cx="0" cy="-26" r="4.5" fill="${PINK}" ${S15}/><circle cx="0" cy="-26" r="1.6" fill="${YEL}"/>`)}`;
+}
+function B_bearden() {
+  return `
+  <rect x="11" y="-58" width="10" height="20" fill="${STONE}" ${S}/>${puffs(12, -62)}
+  <circle cx="-22" cy="-39" r="7.5" fill="${GRASS2}" ${S}/><circle cx="22" cy="-39" r="7.5" fill="${GRASS2}" ${S}/><circle cx="-22" cy="-39" r="3.4" fill="${GRASS}"/><circle cx="22" cy="-39" r="3.4" fill="${GRASS}"/>
+  <path d="M-38,0 Q-37,-44 0,-46 Q37,-44 38,0Z" fill="${GRASS2}" ${S}/>
+  <path d="M-28,-22 q2,-4 4,0 M24,-26 q2,-4 4,0 M-6,-38 q2,-4 4,0" fill="none" stroke="#7fbf6a" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M-14,0 V-17 A9,9 0 0 1 4,-17 V0Z" fill="${WOOD}" ${S}/>
+  <ellipse cx="-5" cy="-12" rx="3.6" ry="2.9" fill="${B_BRN}"/><circle cx="-9" cy="-17" r="1.5" fill="${B_BRN}"/><circle cx="-5" cy="-18.5" r="1.5" fill="${B_BRN}"/><circle cx="-1" cy="-17" r="1.5" fill="${B_BRN}"/>
+  ${B_round(21, -14, 5.5)}<path d="M21,-19.5 v11 M15.5,-14 h11" stroke="${INK}" stroke-width="1"/>
+  ${B_acc(49, B_honey())}`;
+}
+function B_pumpkin() {
+  return `
+  <path d="M-4,-48 Q-6,-60 2,-65 L8,-60 Q4,-56 5,-48Z" fill="${B_LEAF2}" ${S}/>
+  <path d="M6,-56 Q16,-64 22,-54 Q14,-50 6,-56Z" fill="${B_LEAF}" ${S15}/>
+  <path d="M-26,0 Q-38,-8 -37,-28 Q-35,-50 0,-50 Q35,-50 37,-28 Q38,-8 26,0Z" fill="${B_ORANGE}" ${S}/>
+  <path d="M-13,-48 Q-24,-26 -15,-1 M13,-48 Q24,-26 15,-1" fill="none" stroke="#d9813f" stroke-width="1.8" stroke-linecap="round"/>
+  ${B_door(0, 7, 20, B_BRN)}${B_win(-28, -30, 10, 10, YEL)}${B_win(18, -30, 10, 10, YEL)}
+  ${B_acc(49, B_scarecrow())}`;
+}
+function B_treehouse() { // a proper wooden treehouse: plank walls, patched roof, rope ladder
+  return `
+  ${B_tube("M6,-34 Q30,-42 50,-38", 3.4, WOOD)}
+  <path d="M46,-38 V-17" ${S15}/><circle cx="46" cy="-11" r="5" fill="none" stroke="${INK}" stroke-width="5.5"/><circle cx="46" cy="-11" r="5" fill="none" stroke="${B_BRN}" stroke-width="2.5"/>
+  <path d="M-36,-54 Q-41,-74 -23,-80 Q-15,-96 4,-92 Q24,-97 30,-79 Q42,-71 36,-54 Q30,-42 14,-44 Q0,-38 -14,-44 Q-30,-42 -36,-54Z" fill="${B_LEAF}" ${S}/>
+  <path d="M-9,0 Q-6,-20 -8,-40 H8 Q6,-20 9,0Z" fill="${WOOD}" ${S}/>
+  <path d="M-7.5,-24 L-21,-40 M7.5,-24 L21,-40" ${S}/>
+  <path d="M-25,-40 L-27,0 M-16,-40 L-18,0" stroke="${INK}" stroke-width="1.3" stroke-linecap="round"/>${B_tube("M-25.5,-31 h9.5 M-26,-21 h9.5 M-26.5,-11 h9.5", 1.2, WOODL)}
+  <rect x="-17" y="-66" width="34" height="24" fill="${B_LOG}" ${S}/>
+  <path d="M-17,-58 h34 M-17,-50 h34" stroke="${INK}" stroke-width="1.2"/>
+  <path d="M-24,-64 L0,-85 L24,-64Z" fill="${B_MILK}" ${S}/>
+  <path d="M-14,-72.5 h28" stroke="${B_BRN}" stroke-width="1.6" stroke-linecap="round"/>
+  <g transform="translate(-8 -70) rotate(-12)"><rect x="-4.5" y="-3.5" width="9" height="7" fill="${WOODL}" ${S15}/><circle cx="-2.5" cy="-1.5" r=".8" fill="${INK}"/><circle cx="2.5" cy="1.5" r=".8" fill="${INK}"/></g>
+  <rect x="-12" y="-58" width="10" height="16" fill="${B_MILK}" ${S15}/><path d="M-7,-58 v16" stroke="${INK}" stroke-width="1"/><circle cx="-4" cy="-50" r="1.1" fill="${INK}"/>
+  ${B_win(3, -59, 10, 10, YEL)}
+  <rect x="-25" y="-44" width="50" height="5" rx="2" fill="${WOODL}" ${S}/>`;
+}
+function B_cuckoo() {
+  const cone = (x, y) => `<path d="M${x},-30 V${y - 5}" ${S15}/><ellipse cx="${x}" cy="${y}" rx="3.6" ry="5.5" fill="${B_MILK}" ${S15}/><path d="M${x - 3},${y - 1.5} h6 M${x - 3},${y + 1.5} h6" stroke="${INK}" stroke-width=".9"/>`;
+  return `
+  ${cone(-32, -13)}${cone(32, -9)}
+  <rect x="-26" y="-34" width="52" height="34" fill="${B_LOG}" ${S}/>
+  <path d="M-38,-29 L0,-67 L38,-29Z" fill="${B_BRN}" ${S}/>
+  <path d="M-30,-31 L0,-60 L30,-31" fill="none" stroke="${CREAM}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M-3.5,-46 v-5 a3.5,3.5 0 0 1 7,0 v5Z" fill="${YEL}" ${S15}/>
+  ${B_clock(0, -32, 10)}
+  ${B_door(0, 5.5, 15, TEAL)}${B_win(-22, -21, 9, 10, YEL)}${B_win(13, -21, 9, 10, YEL)}
+  ${pine(50, 0, 1.05)}${pine(60, 1, .68)}`;
+}
+function B_snowy() {
+  return `
+  <rect x="13" y="-70" width="10" height="24" fill="${STONE}" ${S}/><path d="M11,-70 q7,-6 14,0 v3 h-14Z" fill="${CREAM}" ${S15}/>${puffs(14, -76)}
+  <rect x="-28" y="-32" width="56" height="32" fill="${BLUE}" ${S}/>
+  <path d="M-37,-28 L0,-65 L37,-28Z" fill="${CORAL}" ${S}/>
+  <path d="M-29,-37 L0,-66 L29,-37 Q25,-31 20,-37 Q15,-30 9,-37 Q4,-31 0,-37 Q-5,-30 -10,-37 Q-15,-31 -20,-37 Q-25,-31 -29,-37Z" fill="${CREAM}" ${S}/>
+  ${B_door(0, 7, 20, CORAL, 0, false)}<circle cx="0" cy="-12" r="3.3" fill="none" stroke="#5aa86a" stroke-width="2.2"/>
+  ${B_win(-23, -23, 11, 11, YEL)}${B_win(12, -23, 11, 11, YEL)}
+  <path d="M-30,0 q5,-5 10,0Z M20,0 q5,-5 10,0Z" fill="${CREAM}" ${S15}/>
+  ${B_acc(49, B_snowman())}`;
+}
+function B_caravan() {
+  const wheel = (x) => `<circle cx="${x}" cy="-8" r="8" fill="${CREAM}" ${S}/><path d="M${x - 8},-8 h16 M${x},-16 v16" stroke="${INK}" stroke-width="1.2"/><circle cx="${x}" cy="-8" r="2.2" fill="${YEL}" ${S15}/>`;
+  return `
+  <rect x="15" y="-72" width="5" height="14" fill="${STONE}" ${S15}/>${puff(15, -75, .7)}
+  <path d="M-34,-40 Q-34,-63 0,-63 Q34,-63 34,-40Z" fill="${YEL}" ${S}/>
+  <rect x="-30" y="-42" width="60" height="29" fill="${TEAL}" ${S}/>
+  <path d="M-30,-36 H30" stroke="${CREAM}" stroke-width="2"/>
+  <path d="M-6,-13 V-31 A6,6 0 0 1 6,-31 V-13Z" fill="${CREAM}" ${S}/>${heart(0, -26, .8, CORAL)}
+  ${B_win(-25, -32, 10, 10, YEL)}${B_win(15, -32, 10, 10, YEL)}
+  ${wheel(-19)}${wheel(19)}
+  <path d="M-5,-13 L-7,0 M5,-13 L7,0 M-6,-6.5 H6" fill="none" ${S15}/>
+  ${B_acc(49, `<path d="M-9,-1 L9,-5 M9,-1 L-9,-5" stroke="${INK}" stroke-width="5.5" stroke-linecap="round"/><path d="M-9,-1 L9,-5 M9,-1 L-9,-5" stroke="${B_MILK}" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M0,-4 Q-9,-10 -3,-19 Q-2,-14 2,-24 Q10,-12 0,-4Z" fill="${B_ORANGE}" ${S15}/><path d="M0,-6 Q-4,-10 0,-15 Q4,-10 0,-6Z" fill="${YEL}"/>`)}`;
+}
+function B_flowerpot() {
+  const leaf = (sx) => `<path transform="scale(${sx} 1)" d="M0,-52 Q-13,-62 -21,-51 Q-11,-45 0,-52Z" fill="${B_LEAF}" ${S15}/>`;
+  return `
+  <path d="M0,-42 V-68 M-4,-42 Q-8,-56 -18,-62 M4,-42 Q9,-54 19,-58" fill="none" stroke="${INK}" stroke-width="4.6" stroke-linecap="round"/>
+  <path d="M0,-42 V-68 M-4,-42 Q-8,-56 -18,-62 M4,-42 Q9,-54 19,-58" fill="none" stroke="#5aa86a" stroke-width="2" stroke-linecap="round"/>
+  ${leaf(1)}${leaf(-1)}
+  <path d="M-23,-60 q-2,-9 4,-11 q6,2 4,11 q-4,3 -8,0Z" fill="${CORAL}" ${S15}/><path d="M15,-56 q-2,-9 4,-11 q6,2 4,11 q-4,3 -8,0Z" fill="${PINK}" ${S15}/>
+  <circle cx="0" cy="-78" r="11.5" fill="${YEL}" ${S}/><circle cx="0" cy="-78" r="5" fill="${B_MILK}" ${S15}/>
+  <path d="M-25,0 L-30,-34 H30 L25,0Z" fill="${B_BRICK}" ${S}/>
+  <rect x="-34" y="-43" width="68" height="10" rx="3" fill="#f0b08e" ${S}/>
+  ${B_door(0, 7, 20, CREAM)}${B_round(-17, -17, 4.6, SEA)}${B_round(17, -17, 4.6, SEA)}
+  ${B_acc(48, `<path d="M-7,-11 Q-14,-12 -12,-5" fill="none" ${S}/><path d="M5,-5 L13,-14" ${S}/><path d="M10,-16.5 l5,4" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/><rect x="-7" y="-14" width="13" height="14" rx="2" fill="${TEAL}" ${S15}/><path d="M-7,-9 h13" stroke="${CREAM}" stroke-width="1.6"/>`)}`;
+}
+function B_logcabin() {
+  return `
+  <rect x="12" y="-70" width="11" height="26" fill="${STONE}" ${S}/>${puffs(13, -74)}
+  <rect x="-28" y="-32" width="56" height="32" fill="${B_LOG}" ${S}/>
+  <path d="M-28,-24 h56 M-28,-16 h56 M-28,-8 h56" stroke="${INK}" stroke-width="1.2"/>
+  <path d="M-36,-30 L0,-64 L36,-30Z" fill="${TEAL}" ${S}/><path d="M-22,-38 L0,-58 L22,-38" fill="none" stroke="${CREAM}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M-7,0 V-18 H7 V0Z" fill="${CORAL}" ${S}/><circle cx="3.5" cy="-9" r="1.4" fill="${INK}"/>
+  ${B_win(-23, -23, 11, 11, YEL)}${B_win(12, -23, 11, 11, YEL)}
+  ${B_acc(49, `<path d="M-7,-12 V-27 M7,-12 V-27" ${S}/><path d="M0,-25 V-17" ${S15}/><rect x="-2.5" y="-18" width="5" height="5" rx="1" fill="${WOODL}" ${S15}/>
+    <path d="M-12,-25 L0,-35 L12,-25Z" fill="${CORAL}" ${S}/><rect x="-9" y="-13" width="18" height="13" rx="2" fill="${STONE}" ${S}/><path d="M-5,-8.5 h5 M1,-4.5 h5" stroke="${B_ROCK}" stroke-width="1.8" stroke-linecap="round"/>`)}`;
+}
+function B_acorn() {
+  return `
+  <path d="M-2.5,-62 Q-4,-72 3,-75 L7,-71 Q3,-68 3.5,-62Z" fill="${B_BRN}" ${S}/>
+  <path d="M-22,0 Q-31,-10 -31,-36 H31 Q31,-10 22,0Z" fill="#edc891" ${S}/>
+  <path d="M-37,-33 Q-37,-62 0,-64 Q37,-62 37,-33 Q0,-27 -37,-33Z" fill="${B_MILK}" ${S}/>
+  <path d="M-25,-40 q3,3 6,0 M-9,-39 q3,3 6,0 M7,-39 q3,3 6,0 M21,-41 q3,3 6,0 M-17,-49 q3,3 6,0 M-1,-49 q3,3 6,0 M14,-50 q3,3 6,0 M-8,-58 q3,3 6,0 M6,-58 q3,3 6,0" fill="none" stroke="${B_BRN}" stroke-width="1.5" stroke-linecap="round"/>
+  ${B_door(0, 7, 19, TEAL)}${B_round(-17, -17, 4.6)}${B_round(17, -17, 4.6)}
+  ${B_acc(49, `<path d="M0,-12 V-22" stroke="#5aa86a" stroke-width="2.2" stroke-linecap="round"/><path d="M0,-20 Q-9,-27 -11,-19 Q-5,-15 0,-20Z M0,-22 Q8,-31 12,-23 Q6,-18 0,-22Z" fill="${B_LEAF}" ${S15}/>
+    <path d="M-9,0 Q-8,-6 -8,-12 H8 Q8,-6 9,0Z" fill="${B_MILK}" ${S15}/><ellipse cx="0" cy="-12" rx="8" ry="3" fill="#edc891" ${S15}/><ellipse cx="0" cy="-12" rx="3.4" ry="1.2" fill="none" stroke="${WOOD}" stroke-width="1"/>`)}`;
+}
+const B_bao = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-9,0 Q-10,-11 0,-13 Q10,-11 9,0Z" fill="${CREAM}" ${S15}/><path d="M0,-13 v4 M-3.5,-11.5 l1.5,3.5 M3.5,-11.5 l-1.5,3.5" fill="none" stroke="${INK}" stroke-width="1" stroke-linecap="round"/></g>`;
+const B_steamer = (y, w, h) => `<rect x="${-w}" y="${y - h}" width="${w * 2}" height="${h}" rx="2.5" fill="#edc891" ${S}/><path d="M${-w},${y - h + 4.5} h${w * 2} M${-w},${y - 4.5} h${w * 2}" stroke="${B_LOG}" stroke-width="2.6"/>`;
+function B_steamerHouse() {
+  return `
+  ${puffs(-4, -79)}
+  ${B_steamer(0, 30, 27)}${B_steamer(-27, 28, 23)}
+  <path d="M-31,-49 Q-28,-66 0,-66 Q28,-66 31,-49Z" fill="${B_LOG}" ${S}/>
+  <path d="M-18,-54 q3,3 6,0 M-3,-58 q3,3 6,0 M12,-54 q3,3 6,0" fill="none" stroke="${B_MILK}" stroke-width="1.5" stroke-linecap="round"/>
+  ${B_bao(0, -64, 1)}
+  ${B_door(0, 7, 20, CORAL)}${B_round(-17, -38.5, 4.6)}${B_round(17, -38.5, 4.6)}
+  ${B_acc(49, `${B_steamer(0, 10, 11)}${B_bao(0, -10, .95)}`)}`;
+}
+function B_boot() {
+  return `
+  <rect x="-20" y="-84" width="8" height="14" fill="${STONE}" ${S}/>${puff(-20, -87, .7)}
+  <path d="M-29,-60 L-7,-79 L15,-60Z" fill="${CORAL}" ${S}/>
+  <path d="M-23,-3 V-60 H9 V-30 Q27,-30 33,-15 Q36,-7 33,-3Z" fill="${TEAL}" ${S}/>
+  <rect x="-26" y="-63" width="38" height="8" rx="3" fill="${CREAM}" ${S}/>
+  <path d="M-25,-5 H34 Q36,-5 36,-2.5 Q36,0 34,0 H-25Z" fill="${B_BRN}" ${S}/>
+  <path d="M3,-48 h9 M3,-41 h9 M3,-34 h9" ${S15}/>
+  ${B_door(-8, 6.5, 19, WOODL, -5)}${B_round(-8, -41, 5)}<path d="M-8,-46 v10 M-13,-41 h10" stroke="${INK}" stroke-width="1"/>${B_round(20, -16, 4)}
+  ${B_acc(50, B_birdhouse())}`;
+}
+
+// ============================================================ FAIRGROUND ============================================================
+// One carousel, re-dressed. Canopy eave at y -41, so both mounts and their poles always show whole.
+function B_horse(x, y, c, sad, E = -41) {
+  return `<path d="M${x},${E} V-6" stroke="${INK}" stroke-width="2"/><g transform="translate(${x} ${y})">
+    <path d="M-7,-2 q-6,1 -5,7 q3,-3 6,-3Z" fill="${sad}" ${S15}/>
+    <path d="M-4,3 l-3,6 M4,3 l4,5" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
+    <ellipse cx="0" cy="0" rx="8" ry="5" fill="${c}" ${S15}/>
+    <path d="M3,-3 L6,-11 Q7,-14.5 10.5,-13.5 L14.5,-10.5 Q15.5,-8.5 13.5,-7.5 L10,-7.5 L8.5,-1Z" fill="${c}" ${S15}/>
+    <path d="M7.5,-13.5 l.500,-3.5 l2.5,2.5Z" fill="${c}" ${S15}/>
+    <path d="M4.5,-8 L6.5,-12.5" stroke="${sad}" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="10.8" cy="-10.8" r=".9" fill="${INK}"/>
+    <path d="M-3.5,-4.6 q3.5,-2 7,0 v4 q-3.5,1.5 -7,0Z" fill="${sad}" ${S15}/>
+    <path d="M0,-5 V-9" stroke="${INK}" stroke-width="2"/></g>`;
+}
+function B_bearMount(x, y, c, sad, E = -41) {
+  return `<path d="M${x},${E} V-6" stroke="${INK}" stroke-width="2"/><g transform="translate(${x} ${y + 1})">
+    ${B_tube("M-5,3 v4.5 M5,3 v4.5", 2.4, c)}
+    <circle cx="-8.5" cy="-1.5" r="2" fill="${c}" ${S15}/>
+    <ellipse cx="0" cy="0" rx="8.5" ry="5.8" fill="${c}" ${S15}/>
+    <circle cx="4.3" cy="-12" r="2.3" fill="${c}" ${S15}/><circle cx="11.7" cy="-12" r="2.3" fill="${c}" ${S15}/>
+    <circle cx="8" cy="-7.5" r="5.8" fill="${c}" ${S15}/>
+    <ellipse cx="9.5" cy="-5.8" rx="2.7" ry="2.1" fill="${CREAM}" stroke="${INK}" stroke-width=".9"/>
+    <circle cx="9.8" cy="-6.6" r=".85" fill="${INK}"/><circle cx="6.2" cy="-8.6" r=".85" fill="${INK}"/><circle cx="11.3" cy="-8.9" r=".85" fill="${INK}"/>
+    <path d="M-4.5,-5 q3,-2 6,0 v4 q-3,1.5 -6,0Z" fill="${sad}" ${S15}/></g>`;
+}
+function B_blimpMount(x, y, c, sad, E = -41) {
+  return `<path d="M${x},${E} V-6" stroke="${INK}" stroke-width="2"/><g transform="translate(${x} ${y - 2})">
+    <path d="M-8,0 L-14,-5.5 V5.5Z" fill="${sad}" ${S15}/><rect x="-4.5" y="4.5" width="9" height="4.5" rx="1.8" fill="${YEL}" ${S15}/>
+    <ellipse cx="0" cy="0" rx="10" ry="6" fill="${c}" ${S15}/><path d="M-9.5,.5 Q0,3.5 9.5,.5" fill="none" stroke="${sad}" stroke-width="2"/></g>`;
+}
+const B_tent = (c1 = CORAL, c2 = CREAM, fl = YEL) => `<path d="M-17,0 L-13,-22 L0,-38 L13,-22 L17,0Z" fill="${c1}" ${S}/><path d="M-13,-22 Q0,-17 13,-22" fill="none" ${S15}/><path d="M0,0 L-5,-16 h10Z" fill="${c2}" ${S15}/>${flag(0, -38, fl, 10)}`;
+const B_balloons = (a = TEAL, b = CORAL) => `<path d="M-2,0 Q-6,-20 -6,-34 M2,0 Q7,-16 6,-26" fill="none" stroke="${INK}" stroke-width="1.2"/><ellipse cx="-6" cy="-42" rx="7" ry="8.5" fill="${a}" ${S15}/><ellipse cx="7" cy="-33" rx="6.5" ry="8" fill="${b}" ${S15}/>`;
+function B_ferris() {
+  let cabs = ""; const cols = [CORAL, YEL, TEAL, PINK, MINT, B_ORANGE];
+  for (let i = 0; i < 6; i++) { const a = (i * 60 + 30) * Math.PI / 180; cabs += `<circle cx="${(14.5 * Math.cos(a)).toFixed(1)}" cy="${(-22 + 14.5 * Math.sin(a)).toFixed(1)}" r="3.4" fill="${cols[i]}" ${S15}/>`; }
+  return `<path d="M-10,0 L0,-22 L10,0" fill="none" ${S}/><circle cx="0" cy="-22" r="14.5" fill="none" ${S}/>
+    <path d="M-12.6,-29.2 L12.6,-14.8 M12.6,-29.2 L-12.6,-14.8 M0,-36.5 V-7.5" stroke="${INK}" stroke-width="1.2"/>${cabs}<circle cx="0" cy="-22" r="3.2" fill="${CREAM}" ${S15}/>`;
+}
+const B_cartBase = (c = CREAM) => `<path d="M9,-14 h6 M7,-6 V0" ${S}/><rect x="-12" y="-18" width="21" height="12" rx="2" fill="${c}" ${S}/><circle cx="-5" cy="-5" r="5" fill="${WOODL}" ${S15}/><circle cx="-5" cy="-5" r="1.3" fill="${INK}"/>`;
+const B_iceCart = () => `<path d="M-9,-38 H7 L-1,-17Z" fill="#e8ad74" ${S}/><path d="M-10,-37 Q-11,-50 -1,-50 Q9,-50 8,-37 Q4,-34 -1,-37 Q-6,-34 -10,-37Z" fill="${MINT}" ${S}/><circle cx="-1" cy="-52" r="2.8" fill="${CORAL}" ${S15}/>${B_cartBase(CREAM)}<path d="M-9,-12 h15" stroke="${CORAL}" stroke-width="2.2" stroke-linecap="round"/>`;
+const B_flossCart = () => `<path d="M-1,-18 V-30" ${S}/><path d="M-12,-34 Q-14,-41 -8,-43 Q-6,-51 2,-49 Q9,-52 11,-44 Q15,-38 10,-33 Q5,-28 -1,-30 Q-9,-28 -12,-34Z" fill="${PINK}" ${S}/>${B_cartBase(YEL)}<path d="M-9,-12 h15" stroke="${CREAM}" stroke-width="2.2" stroke-linecap="round"/>`;
+const B_rocket = () => `<rect x="-12" y="-4" width="24" height="4" rx="2" fill="${STONE}" ${S15}/><path d="M-7,-18 L-14,-4 H-6Z M7,-18 L14,-4 H6Z" fill="${CORAL}" ${S}/>
+  <path d="M-7.5,-5 Q-9,-28 0,-44 Q9,-28 7.5,-5Z" fill="${CREAM}" ${S}/><path d="M-5.6,-33 Q-3,-39 0,-44 Q3,-39 5.6,-33Z" fill="${CORAL}" ${S15}/><circle cx="0" cy="-22" r="3.6" fill="${SEA}" ${S15}/>`;
+const B_booth = (roof = TEAL) => `<rect x="-11" y="-27" width="22" height="27" fill="${CREAM}" ${S}/><rect x="-7" y="-22" width="14" height="10" rx="2" fill="${SEA}" ${S15}/><path d="M-11,-9 H11" ${S15}/><rect x="-5" y="-6.5" width="10" height="4" rx="1" fill="${YEL}" stroke="${INK}" stroke-width="1"/>
+  <path d="M-15,-26 L0,-41 L15,-26Z" fill="${roof}" ${S}/>${flag(0, -41, YEL, 9)}`;
+const B_toadstool = (s = 1) => `<g transform="scale(${s})"><path d="M-5,0 Q-6,-12 -4,-16 H4 Q6,-12 5,0Z" fill="${CREAM}" ${S15}/><path d="M-15,-14 Q-13,-32 0,-32 Q13,-32 15,-14 Q0,-10 -15,-14Z" fill="${CORAL}" ${S}/><circle cx="-6" cy="-21" r="2.6" fill="${CREAM}"/><circle cx="5" cy="-25" r="2.2" fill="${CREAM}"/><circle cx="7" cy="-17" r="1.8" fill="${CREAM}"/></g>`;
+const B_gramophone = () => `<path d="M2,-12 Q0,-24 -14,-34 L8,-41 Q5,-25 8,-12Z" fill="${YEL}" ${S}/><path d="M-14,-34 Q-4,-33 8,-41" fill="none" ${S15}/><rect x="-11" y="-13" width="22" height="13" rx="2" fill="${WOODL}" ${S}/><circle cx="0" cy="-6.5" r="3" fill="${CORAL}" ${S15}/>`;
+const B_gear = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r + .8}" fill="none" stroke="${INK}" stroke-width="4.6" stroke-dasharray="${((r + .8) * Math.PI / 8).toFixed(2)}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${S15}/><circle cx="${x}" cy="${y}" r="${r * .32}" fill="${CREAM}" stroke="${INK}" stroke-width="1.2"/>`;
+const B_gears = () => `<path d="M-2,0 V-14" ${S}/><rect x="-9" y="-3" width="14" height="3" rx="1.5" fill="${STONE}" ${S15}/>${B_gear(-2, -17, 9.5, YEL)}${B_gear(8.5, -33, 6, TEAL)}`;
+const B_pinwheel = () => { let b = ""; for (let i = 0; i < 4; i++) b += `<path transform="rotate(${i * 90})" d="M0,0 L0,-12 Q8,-10 6.5,-3Z" fill="${i % 2 ? YEL : TEAL}" ${S15}/>`;
+  return `<path d="M0,0 V-30" ${S}/><g transform="translate(0 -32)">${b}<circle r="2" fill="${CORAL}" ${S15}/></g>`; };
+const B_lolly = () => `<path d="M0,0 V-24" ${S}/><circle cx="0" cy="-33" r="10" fill="${CREAM}" ${S}/><path d="M0,-33 q3,-3 0,-5 q-6,-1 -6,5 q1,7 8,6 q6,-2 4,-9" fill="none" stroke="${CORAL}" stroke-width="2.4" stroke-linecap="round"/>`;
+const B_starBalloons = () => `<path d="M-2,0 Q-6,-18 -6,-33 M2,0 Q5,-14 4.5,-23" fill="none" stroke="${INK}" stroke-width="1.2"/>${star(-6, -41, 8, YEL)}${star(4.5, -29.5, 6.5, CREAM)}`;
+const B_bearBalloon = () => `<path d="M-2,0 Q-6,-18 -5,-32 M2,0 Q8,-12 8,-22" fill="none" stroke="${INK}" stroke-width="1.2"/><circle cx="-10.5" cy="-47" r="3" fill="${B_LOG}" ${S15}/><circle cx="0" cy="-47" r="3" fill="${B_LOG}" ${S15}/><circle cx="-5.2" cy="-41" r="7.8" fill="${B_LOG}" ${S15}/>
+  <ellipse cx="-5.2" cy="-38.8" rx="3" ry="2.3" fill="${CREAM}" stroke="${INK}" stroke-width=".8"/><circle cx="-8" cy="-42.5" r=".8" fill="${INK}"/><circle cx="-2.4" cy="-42.5" r=".8" fill="${INK}"/><ellipse cx="8" cy="-29" rx="6" ry="7.3" fill="${CORAL}" ${S15}/>`;
+const B_pennants = () => `<path d="M6,0 V-44" ${S}/><circle cx="6" cy="-46" r="2.5" fill="${YEL}" ${S15}/><path d="M6,-42 Q-4,-36 -12,-40" fill="none" ${S15}/><path d="M3,-40.3 l-1.5,7 l-4,-5Z" fill="${CORAL}" ${S15}/><path d="M-4,-38.5 l-1,7 l-4.5,-5.5Z" fill="${TEAL}" ${S15}/>
+  <path d="M6,-27 l-9,3 l9,3.5Z" fill="${YEL}" ${S15}/>`;
+const B_crank = () => `${B_tube("M-15,-3 H-5 V-15", 2.2, STONE)}<circle cx="-5" cy="-18" r="3.6" fill="${CORAL}" ${S15}/>
+  <path d="M2,-34 v-11 l7,-2 v10" fill="none" ${S15}/><ellipse cx="-.3" cy="-34" rx="2.8" ry="2.2" fill="${INK}"/><ellipse cx="6.7" cy="-37" rx="2.8" ry="2.2" fill="${INK}"/>
+  <path d="M-2,-52 v-9" ${S15}/><ellipse cx="-4.3" cy="-52" rx="2.6" ry="2" fill="${INK}"/><path d="M-2,-61 q4,1 4,5" fill="none" ${S15}/>`;
+const B_postClock = () => `<rect x="-5" y="-3" width="10" height="3" rx="1.5" fill="${STONE}" ${S15}/><path d="M0,-3 V-28" ${S}/>${B_clock(0, -36, 8.5, { rim: TEAL, rimW: 2 })}`;
+const B_pineStar = () => `<rect x="-2" y="-6" width="4" height="6" fill="${WOOD}" ${S15}/><path d="M0,-36 L11,-6 H-11Z" fill="${B_LEAF2}" ${S}/><path d="M-6,-19 q3,-3 5,0 q3,-3 6,0 M-8,-10 q4,-4 7,0 q4,-4 8,0" fill="none" stroke="${CREAM}" stroke-width="2.2" stroke-linecap="round"/>${star(0, -38, 5, YEL)}`;
+
+function B_carousel(o) {
+  const E = -41;
+  const shapes = { cone: `M-36,${E} L0,-67 L36,${E}Z`, dome: `M-36,${E} Q-35,-67 0,-68 Q35,-67 36,${E}Z`, bell: `M-36,${E} Q-12,-46 0,-68 Q12,-46 36,${E}Z`,
+    onion: `M-36,${E} Q-37,-56 -15,-59 Q-4,-61 0,-71 Q4,-61 15,-59 Q37,-56 36,${E}Z`, drum: `M-36,${E} L-28,-57 H28 L36,${E}Z` };
+  let sc = ""; for (let i = 0; i < 6; i++) sc += o.leafy
+    ? `<path d="M${-36 + i * 12},${E} q1,6 6,8 q5,-2 6,-8Z" fill="${o.sc[i % 2]}" ${S15}/>`
+    : `<path d="M${-36 + i * 12},${E} a6,6 0 0 0 12,0Z" fill="${o.sc[i % 2]}" ${S15}/>`;
+  const m = o.mount || B_horse;
+  return `${o.left ? B_at(-54, o.left) : ""}
+  <rect x="-35" y="-6" width="70" height="6" rx="2" fill="${o.base}" ${S}/>${o.baseDeco || ""}
+  <rect x="-3" y="${E}" width="6" height="${-6 - E}" fill="${o.pole || CREAM}" ${S15}/>
+  ${m(-21, -13, o.m1[0], o.m1[1])}${m(17, -16, o.m2[0], o.m2[1])}
+  <path d="${shapes[o.shape]}" fill="${o.roof}" ${S}/>${o.deco || ""}
+  <path d="M-36,${E} H36" ${S}/>${sc}
+  ${o.finial || ""}${o.right ? B_at(o.rx || 49, o.right) : ""}`;
+}
+const B_fair = {
+  seaside: () => B_carousel({ shape: "bell", roof: MINT, sc: [CREAM, CORAL], base: TEAL, m1: [CREAM, CORAL], m2: [WOODL, TEAL], finial: flag(0, -68, YEL, 10),
+    deco: `<path d="M-19,-48 Q0,-42 19,-48" fill="none" stroke="${TEAL}" stroke-width="2.5" stroke-linecap="round"/>`, left: B_iceCart(), right: B_pinwheel(), rx: 50 }),
+  bigtop: () => B_carousel({ shape: "cone", roof: CORAL, sc: [CREAM, YEL], base: YEL, m1: [CREAM, TEAL], m2: [WOODL, CORAL], finial: flag(0, -67, YEL, 11),
+    deco: star(0, -51, 5.5, CREAM), left: B_ferris(), right: B_balloons(YEL, CREAM), rx: 48 }),
+  starlight: () => B_carousel({ shape: "dome", roof: B_NAVY, sc: [YEL, CREAM], base: B_NAVY, m1: [CREAM, BLUE], m2: [WOODL, YEL], finial: B_moon(1, -73.5, 6.5),
+    deco: star(-15, -53, 4, YEL) + star(6, -59, 3.2, CREAM) + star(19, -50, 3.2, YEL), left: B_rocket(), right: B_starBalloons() }),
+  teddy: () => B_carousel({ shape: "dome", roof: B_HONEY, sc: [CREAM, CORAL], base: CORAL, mount: B_bearMount, m1: [B_LOG, TEAL], m2: [CREAM, CORAL], finial: `<circle cx="0" cy="-71" r="3.6" fill="${CORAL}" ${S}/>`,
+    deco: `<path d="M-30,-52 Q0,-46 30,-52" fill="none" stroke="${CREAM}" stroke-width="2.5" stroke-linecap="round"/>`, left: B_tent(TEAL, CREAM, CORAL), right: B_bearBalloon(), rx: 48 }),
+  musicbox: () => B_carousel({ shape: "onion", roof: CREAM, sc: [PINK, MINT], base: MINT, m1: [CREAM, PINK], m2: [WOODL, TEAL], finial: `<circle cx="0" cy="-74" r="3.6" fill="${CORAL}" ${S}/>`,
+    deco: `<path d="M-33,-50 Q0,-45 33,-50" fill="none" stroke="${PINK}" stroke-width="2.5" stroke-linecap="round"/>`, baseDeco: heart(0, -2.5, .6, CORAL, 1.2),
+    left: B_gramophone(), right: B_crank() }),
+  sweet: () => { const spr = (x, y, a, c) => `<path transform="translate(${x} ${y}) rotate(${a})" d="M-2.5,0 h5" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>`;
+    return B_carousel({ shape: "dome", roof: CREAM, sc: [CORAL, YEL], base: YEL, m1: [CREAM, CORAL], m2: [WOODL, TEAL], finial: `<path d="M0,-72 q2,-6 7,-7" fill="none" ${S15}/><circle cx="0" cy="-71" r="4.5" fill="${CORAL}" ${S}/>`,
+      deco: spr(-22, -49, 30, CORAL) + spr(-8, -57, -20, TEAL) + spr(8, -50, 40, B_LEAF) + spr(22, -52, -30, CORAL) + spr(-2, -47, 10, YEL) + spr(12, -61, -40, TEAL), left: B_flossCart(), right: B_lolly() }); },
+  royal: () => B_carousel({ shape: "onion", roof: TEAL, sc: [YEL, CREAM], base: CORAL, pole: YEL, m1: [CREAM, CORAL], m2: [WOODL, B_NAVY], finial: `${flag(0, -72, CORAL, 9)}<circle cx="0" cy="-72" r="3" fill="${YEL}" ${S15}/>`,
+    deco: `<path d="M-34,-51 Q0,-46 34,-51" fill="none" stroke="${YEL}" stroke-width="3" stroke-linecap="round"/>`, left: B_booth(CORAL), right: B_pennants() }),
+  woodland: () => B_carousel({ shape: "cone", roof: B_LEAF, sc: ["#a5d99a", B_LEAF2], leafy: true, base: WOOD, pole: WOODL, m1: [WOODL, B_LEAF2], m2: [CREAM, CORAL],
+    finial: `<path d="M-4,-70 q4,5 8,0Z" fill="#edc891" ${S15}/><path d="M-5,-70 q0,-6 5,-6 q5,0 5,6Z" fill="${B_MILK}" ${S15}/><path d="M0,-76 v-3" ${S15}/>`,
+    deco: `<path d="M-14,-50 q3,-5 8,-3 q-2,5 -8,3Z M9,-48 q3,-5 8,-3 q-2,5 -8,3Z" fill="#a5d99a" ${S15}/>`, left: B_toadstool(1) + B_at(13, B_toadstool(.6)), right: pine(-3, 0, 1.2) + pine(6, 1, .72) }),
+  winter: () => B_carousel({ shape: "bell", roof: BLUE, sc: [CREAM, CREAM], base: TEAL, m1: [CREAM, CORAL], m2: [WOODL, BLUE], finial: star(0, -73, 6, YEL),
+    deco: `<path d="M-14,-50.5 Q-5,-57 0,-69 Q5,-57 14,-50.5 Q11,-45.5 7.5,-50 Q4,-45 0,-50 Q-4,-45 -7.5,-50 Q-11,-45.5 -14,-50.5Z" fill="${CREAM}" ${S15}/>`,
+    left: `<g transform="scale(1.350)">${B_snowman()}</g>`, right: B_pineStar() }),
+  sky: () => B_carousel({ shape: "dome", roof: SEA, sc: [CREAM, YEL], base: BLUE, mount: B_blimpMount, m1: [MINT, CORAL], m2: [CREAM, TEAL], finial: star(0, -73, 6, YEL),
+    deco: cloud(-12, -52, .32) + cloud(13, -56, .26), left: `<g transform="translate(0 -11) scale(.74)">${balloonRide()}</g>`,
+    right: `<path d="M-2,-25 Q5,-14 0,0" fill="none" stroke="${INK}" stroke-width="1.2"/><path d="M-3,-48 L6,-36 L-3,-24 L-12,-36Z" fill="${CORAL}" ${S15}/><path d="M-3,-48 V-24 M-12,-36 H6" stroke="${INK}" stroke-width="1"/><path d="M-1,-12 l5,-2 l-1,5Z" fill="${YEL}" ${S15}/>`, rx: 52 }),
+  clockwork: () => B_carousel({ shape: "drum", roof: TEAL, sc: [YEL, CREAM], base: B_MILK, pole: YEL, m1: [CREAM, CORAL], m2: [WOODL, TEAL], finial: B_clock(0, -63, 9.5, { rim: YEL, rimW: 2.5 }),
+    baseDeco: `<circle cx="-22" cy="-3" r="1.3" fill="${YEL}"/><circle cx="0" cy="-3" r="1.3" fill="${YEL}"/><circle cx="22" cy="-3" r="1.3" fill="${YEL}"/>`, left: B_gears(), right: B_postClock(), rx: 51 }),
+};
+
+// ============================================================ STATION ============================================================
+// Platform is 80 wide at y -5..0. Nothing reaches below y 0, so the toy train and its track stay clear.
+const B_platform = (f = STONE) => `<rect x="-40" y="-5" width="80" height="5" rx="2" fill="${f}" ${S}/>`;
+const B_signpost = (x, f = YEL) => B_at(x, `<path d="M0,0 V-18" ${S}/><rect x="-7" y="-27" width="14" height="10" rx="2" fill="${f}" ${S15}/><path d="M-3.5,-22 h7" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/>`, -5);
+function B_stClock() {
+  return `${B_platform()}
+  <rect x="-30" y="-34" width="60" height="29" fill="${WALL}" ${S}/>
+  <path d="M-38,-32 L-30,-47 H30 L38,-32Z" fill="${CORAL}" ${S}/>
+  <rect x="-11" y="-62" width="22" height="57" fill="${CREAM}" ${S}/>
+  <path d="M-14,-61 L0,-73 L14,-61Z" fill="${TEAL}" ${S}/>
+  ${B_clock(0, -49, 8)}
+  ${B_door(0, 6, 20, WOOD, -5)}
+  <rect x="-26" y="-26" width="10" height="12" rx="2" fill="${SEA}" ${S15}/><rect x="16" y="-26" width="10" height="12" rx="2" fill="${SEA}" ${S15}/>
+  ${B_at(-36, `<path d="M0,0 V-20" ${S}/><rect x="-3.5" y="-29" width="7" height="9" rx="1.5" fill="${YEL}" ${S15}/><path d="M-5,-29 h10" ${S}/>`, -5)}`;
+}
+function B_stDepot() {
+  return `${B_platform()}
+  <path d="M-36,-5 L-33,-30 M-20,-5 L-23,-30 M-35,-14 L-22,-24 M-21,-14 L-34,-24" fill="none" ${S15}/>
+  <rect x="-38" y="-52" width="20" height="22" rx="2" fill="${WOOD}" ${S}/><path d="M-38,-45 h20 M-38,-37 h20" stroke="${INK}" stroke-width="1.2"/>
+  <path d="M-41,-51 L-28,-63 L-15,-51Z" fill="${TEAL}" ${S}/>
+  ${B_tube("M-18,-34 L-10,-30", 2, STONE)}
+  <rect x="20" y="-56" width="8" height="14" fill="${STONE}" ${S}/>${puff(20, -59, .7)}
+  <rect x="-10" y="-33" width="44" height="28" fill="${B_BRICK}" ${S}/>
+  <path d="M-5,-27 h6 M22,-28 h6 M-6,-12 h6 M24,-10 h6 M8,-29 h5" stroke="#c97a5e" stroke-width="2" stroke-linecap="round"/>
+  <path d="M-15,-31 L-8,-45 H32 L39,-31Z" fill="${B_BRN}" ${S}/>
+  ${B_door(4, 6, 19, CREAM, -5)}<rect x="17" y="-25" width="11" height="12" rx="2" fill="${SEA}" ${S15}/>`;
+}
+function B_stSignal() {
+  return `${B_platform()}
+  <path d="M-32,-5 V-64" ${S}/><path d="M-33,-62 L-44,-55 L-42,-51 L-31,-58Z" fill="${CORAL}" ${S15}/><circle cx="-32" cy="-49" r="2.6" fill="${YEL}" ${S15}/><circle cx="-32" cy="-42" r="2.6" fill="${TEAL}" ${S15}/>
+  <path d="M22,-30 L35,-5 M28,-30 L41,-5 M26,-22 h6 M30,-14 h6" fill="none" ${S15}/>
+  <rect x="-18" y="-30" width="36" height="25" fill="${B_BRICK}" ${S}/>
+  <path d="M-13,-22 h6 M7,-12 h6 M-14,-10 h5" stroke="#c97a5e" stroke-width="2" stroke-linecap="round"/>
+  <rect x="-23" y="-52" width="46" height="23" fill="${CREAM}" ${S}/>
+  <rect x="-19" y="-47" width="38" height="12" rx="2" fill="${SEA}" ${S15}/><path d="M-6.5,-47 v12 M6.5,-47 v12" stroke="${INK}" stroke-width="1.2"/>
+  <path d="M-28,-51 L-20,-64 H20 L28,-51Z" fill="${TEAL}" ${S}/><circle cx="0" cy="-66" r="2.8" fill="${YEL}" ${S15}/>
+  ${B_door(0, 5.5, 17, WOOD, -5)}`;
+}
+function B_stShed() {
+  return `${B_platform()}
+  <rect x="18" y="-62" width="8" height="16" fill="${STONE}" ${S}/>${puff(18, -65, .7)}
+  <path d="M-34,-5 V-38 L0,-66 L34,-38 V-5Z" fill="${B_BRICK}" ${S}/>
+  <path d="M-38,-36 L0,-68 L38,-36" fill="none" stroke="${INK}" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-38,-36 L0,-68 L38,-36" fill="none" stroke="${TEAL}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  ${B_clock(0, -52, 5.5)}
+  <path d="M-16,-5 V-27 A16,16 0 0 1 16,-27 V-5Z" fill="#6b4630" ${S}/>
+  <rect x="-3" y="-38" width="6" height="8" fill="${INK}"/>
+  <circle cx="0" cy="-19" r="11" fill="${TEAL}" ${S}/><circle cx="0" cy="-19" r="4" fill="${CREAM}" ${S15}/><circle cx="0" cy="-33" r="3" fill="${YEL}" ${S15}/>
+  <rect x="-14" y="-10" width="28" height="5" rx="1.5" fill="${CORAL}" ${S15}/><circle cx="-9" cy="-7.5" r="2.2" fill="${CREAM}" ${S15}/><circle cx="9" cy="-7.5" r="2.2" fill="${CREAM}" ${S15}/>`;
+}
+function B_stAlpine() {
+  return `${B_platform()}
+  ${pine(-36, -5, 1.1)}
+  <rect x="-27" y="-31" width="54" height="26" fill="${B_LOG}" ${S}/>
+  <path d="M-27,-22 h54 M-27,-13 h54" stroke="${INK}" stroke-width="1.2"/>
+  <path d="M-40,-28 L0,-57 L40,-28Z" fill="${B_BRN}" ${S}/>
+  <path d="M-25,-39 L0,-58 L25,-39 Q21,-34 17,-39 Q12,-33 8,-39 Q4,-34 0,-39 Q-4,-34 -8,-39 Q-12,-33 -17,-39 Q-21,-34 -25,-39Z" fill="${CREAM}" ${S}/>
+  ${B_door(0, 6, 19, TEAL, -5)}
+  <rect x="-22" y="-25" width="10" height="10" rx="2" fill="${YEL}" ${S15}/><rect x="12" y="-25" width="10" height="10" rx="2" fill="${YEL}" ${S15}/>
+  <rect x="-24" y="-15" width="14" height="4" rx="1.5" fill="${CORAL}" ${S15}/><rect x="10" y="-15" width="14" height="4" rx="1.5" fill="${CORAL}" ${S15}/>
+  <path d="M33,-30 V-25" ${S15}/><path d="M29,-18 Q29,-25 33,-25 Q37,-25 37,-18Z" fill="${YEL}" ${S15}/><circle cx="33" cy="-17" r="1.3" fill="${INK}"/>`;
+}
+function B_stSeaside() {
+  let sc = ""; for (let i = 0; i < 6; i++) sc += `<path d="M${-33 + i * 11},-33 a5.5,5.5 0 0 0 11,0Z" fill="${i % 2 ? CORAL : CREAM}" ${S15}/>`;
+  return `${B_platform(B_SAND)}
+  <rect x="-30" y="-34" width="60" height="29" fill="${MINT}" ${S}/>
+  <path d="M-30,-19 h60" stroke="${TEAL}" stroke-width="1.5"/>
+  ${sc}
+  <path d="M-37,-33 L-29,-47 H29 L37,-33Z" fill="${CORAL}" ${S}/>
+  ${flag(0, -47, YEL, 11)}
+  ${B_door(-4, 6, 19, CREAM, -5, false)}<circle cx="-4" cy="-16" r="2.4" fill="${SEA}" ${S15}/>
+  <circle cx="-20" cy="-18" r="4.5" fill="${SEA}" ${S15}/>${B_ring(17, -17, 6)}
+  <rect x="27" y="-14" width="11" height="9" rx="1.5" fill="${CORAL}" ${S15}/><rect x="29" y="-21" width="8" height="7" rx="1.5" fill="${YEL}" ${S15}/><path d="M27,-10 h11" stroke="${INK}" stroke-width="1"/>`;
+}
+function B_stGrand() {
+  const tower = (x) => `<rect x="${x - 6}" y="-44" width="12" height="39" fill="${CREAM}" ${S}/><path d="M${x - 8},-43 L${x},-56 L${x + 8},-43Z" fill="${CORAL}" ${S}/><rect x="${x - 2.5}" y="-36" width="5" height="8" rx="2.5" fill="${SOFT}" ${S15}/>`;
+  const door = (x) => `<path d="M${x - 4.5},-5 V-15 A4.5,4.5 0 0 1 ${x + 4.5},-15 V-5Z" fill="${WOOD}" ${S15}/>`;
+  return `${B_platform()}
+  <path d="M-30,-24 Q-30,-62 0,-62 Q30,-62 30,-24Z" fill="${TEAL}" ${S}/>
+  <path d="M-22,-25 Q-22,-53 0,-53 Q22,-53 22,-25Z" fill="${SEA}" ${S15}/>
+  <path d="M0,-53 V-25 M-15,-46 L-9,-25 M15,-46 L9,-25" stroke="${INK}" stroke-width="1.2"/>
+  <rect x="-30" y="-26" width="60" height="21" fill="${STONE}" ${S}/>
+  ${door(-13)}${door(0)}${door(13)}
+  ${tower(-34)}${tower(34)}
+  ${B_clock(0, -62, 6.5)}`;
+}
+function B_stBlimp() {
+  return `${B_platform()}
+  <path d="M24,-5 L28,-52 L32,-5 M25.3,-20 H30.7 M26.5,-35 H29.5" fill="none" ${S15}/>
+  <path d="M-17,-59 L-25,-66 V-51Z" fill="${CORAL}" ${S15}/>
+  <ellipse cx="4" cy="-59" rx="23" ry="9.5" fill="${MINT}" ${S}/>
+  <path d="M-18,-58 Q4,-52 26,-58" fill="none" stroke="${TEAL}" stroke-width="2.5"/>
+  <rect x="-3" y="-50.5" width="13" height="5" rx="2" fill="${YEL}" ${S15}/>
+  <rect x="-32" y="-30" width="48" height="25" fill="${WALL}" ${S}/>
+  <path d="M-38,-28 L-31,-41 H15 L22,-28Z" fill="${CORAL}" ${S}/>
+  ${B_door(-8, 6, 18, WOOD, -5)}
+  <rect x="-28" y="-23" width="10" height="11" rx="2" fill="${SEA}" ${S15}/><rect x="3" y="-23" width="10" height="11" rx="2" fill="${SEA}" ${S15}/>`;
+}
+function B_stPagoda() {
+  return `${B_platform()}
+  ${B_lantern(-35, -27)}${B_lantern(35, -27)}
+  <rect x="-27" y="-30" width="54" height="25" fill="${CREAM}" ${S}/>
+  <rect x="-24" y="-30" width="5" height="25" fill="${CORAL}" ${S15}/><rect x="19" y="-30" width="5" height="25" fill="${CORAL}" ${S15}/>
+  <rect x="-14" y="-52" width="28" height="12" fill="${CREAM}" ${S}/><rect x="-4" y="-49" width="8" height="6" rx="1.5" fill="${YEL}" ${S15}/>
+  <path d="M-43,-27 Q-34,-31 -28,-42 H28 Q34,-31 43,-27 L38,-24 H-38Z" fill="${B_JADE}" ${S}/>
+  <path d="M-25,-50 Q-18,-53 -14,-62 H14 Q18,-53 25,-50 L21,-47 H-21Z" fill="${B_JADE}" ${S}/>
+  <circle cx="0" cy="-65" r="3" fill="${YEL}" ${S15}/>
+  <circle cx="0" cy="-15" r="9.5" fill="${CORAL}" ${S}/><path d="M0,-24.5 V-5.5" stroke="${INK}" stroke-width="1.2"/><circle cx="-2.5" cy="-15" r="1.2" fill="${YEL}"/><circle cx="2.5" cy="-15" r="1.2" fill="${YEL}"/>`;
+}
+function B_stParcel() {
+  const box = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="${f}" ${S15}/><path d="M${x + w / 2},${y} v${h} M${x},${y + h / 2} h${w}" stroke="${CORAL}" stroke-width="1.5"/>`;
+  return `${B_platform()}
+  <rect x="-30" y="-34" width="56" height="29" fill="#ffe9a8" ${S}/>
+  <path d="M-36,-32 L-29,-46 H25 L32,-32Z" fill="${TEAL}" ${S}/>
+  <g transform="translate(-2 -47)"><rect x="-11" y="-14" width="22" height="14" rx="2" fill="${CREAM}" ${S}/><path d="M-11,-13 L0,-5.5 L11,-13" fill="none" ${S15}/>${heart(0, -4.5, .55, CORAL, 1)}</g>
+  <rect x="-25" y="-26" width="20" height="21" rx="2" fill="${WOOD}" ${S}/><path d="M-25,-19 h20 M-25,-12 h20" stroke="${INK}" stroke-width="1.2"/>
+  ${B_door(11, 6, 19, CORAL, -5)}
+  ${box(25, -15, 11, 10, WOODL)}${box(31, -23, 9, 8, CREAM)}${box(-39, -13, 9, 8, WOODL)}`;
+}
+function B_stWhistle() {
+  return `${B_platform(WOODL)}
+  <rect x="-26" y="-31" width="40" height="26" fill="${WOODL}" ${S}/><path d="M-26,-22 h40 M-26,-13 h40" stroke="${WOOD}" stroke-width="1.5"/>
+  <path d="M-33,-30 L-28,-42 H18 L23,-30Z" fill="${TEAL}" ${S}/>
+  <rect x="-13" y="-52" width="16" height="9" rx="2" fill="${YEL}" ${S15}/><path d="M-9,-47.5 h8" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M-17,-11 V-5 M3,-11 V-5" ${S}/><rect x="-20" y="-15" width="26" height="4.5" rx="2" fill="${CORAL}" ${S}/>
+  <path d="M29,-5 V-42" ${S}/>${B_clock(29, -51, 8, { rim: CORAL, rimW: 2.4 })}
+  <rect x="-38" y="-14" width="10" height="9" rx="1.5" fill="${CORAL}" ${S15}/><path d="M-35,-14 v-2.5 h4 v2.5" fill="none" ${S15}/>`;
+}
+
+// ============================================================ HARBOUR ============================================================
+// mark(): the landmark, on its rock, at most 72 tall (the lighthouse's size), so its tip stays under the track.
+// boat(): the vessel, on its own waves.
+const B_rock = () => `<path d="M-20,2 Q-18,-9 -6,-8 Q2,-14 12,-8 Q22,-8 22,2Z" fill="${B_ROCK}" ${S}/>`;
+const B_waves = () => `<path d="M-30,6 q5,-4 10,0 q5,4 10,0 M12,7 q5,-4 10,0 q5,4 10,0" fill="none" stroke="${CREAM}" stroke-width="1.8" stroke-linecap="round"/>`;
+const B_hb = {
+  clockMark: () => `${B_rock()}
+    <path d="M-6,-52 V-61 M6,-52 V-61" ${S}/><path d="M-3.5,-53 Q-3.5,-59 0,-59 Q3.5,-59 3.5,-53Z" fill="${YEL}" ${S15}/>
+    <path d="M-11,-60 L0,-70 L11,-60Z" fill="${CORAL}" ${S}/>
+    <rect x="-10" y="-51" width="20" height="44" fill="${CREAM}" ${S}/><rect x="-12" y="-54" width="24" height="5" rx="2" fill="${TEAL}" ${S15}/>
+    ${B_clock(0, -35, 6.5, { rim: YEL, rimW: 2.2 })}
+    <path d="M-10,-21 H10" stroke="${BLUE}" stroke-width="3"/>
+    <path d="M-3.5,-7 V-14 A3.5,3.5 0 0 1 3.5,-14 V-7Z" fill="${WOOD}" ${S15}/>`,
+  tug: () => `
+    <rect x="-4" y="-40" width="8" height="15" fill="${YEL}" ${S}/><rect x="-4" y="-40" width="8" height="4.5" fill="${INK}"/>${puff(-3, -43, .7)}
+    <rect x="-11" y="-26" width="22" height="16" rx="2" fill="${CREAM}" ${S}/><rect x="-13" y="-28" width="26" height="4.5" rx="2" fill="${TEAL}" ${S15}/>
+    <circle cx="-4.5" cy="-17" r="3" fill="${SEA}" ${S15}/><circle cx="4.5" cy="-17" r="3" fill="${SEA}" ${S15}/>
+    <path d="M-27,-11 H24 Q29,-11 27,-5 L22,4 H-17 Q-25,2 -27,-11Z" fill="${CORAL}" ${S}/><path d="M-24,-5.5 H25" stroke="${CREAM}" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="-10" cy="-2" r="2.6" fill="none" stroke="${INK}" stroke-width="2.2"/><circle cx="8" cy="-2" r="2.6" fill="none" stroke="${INK}" stroke-width="2.2"/>
+    ${B_waves()}`,
+  boathouse: () => `
+    <path d="M-14,2 V-11 M0,2 V-11 M14,2 V-11" ${S}/>
+    ${flag(0, -51, YEL, 11)}
+    <rect x="-16" y="-35" width="32" height="24" fill="${TEAL}" ${S}/>
+    <path d="M-21,-34 L0,-51 L21,-34Z" fill="${CORAL}" ${S}/>
+    <path d="M-9,-11 V-21 A9,9 0 0 1 9,-21 V-11Z" fill="${WOODL}" ${S}/><path d="M0,-30 V-11" stroke="${INK}" stroke-width="1.2"/>
+    ${B_ring(0, -38.5, 4.2)}
+    <rect x="-20" y="-13" width="40" height="4.5" rx="2" fill="${WOOD}" ${S}/>`,
+  rowboat: () => `
+    <path d="M-13,-6 V-24 M13,-6 V-24" ${S}/>
+    <path d="M-18,-23 Q0,-37 18,-23Z" fill="${MINT}" ${S}/><path d="M-18,-23 a4.5,4 0 0 0 9,0 a4.5,4 0 0 0 9,0 a4.5,4 0 0 0 9,0 a4.5,4 0 0 0 9,0Z" fill="${CREAM}" ${S15}/>
+    <path d="M-25,-8 Q-22,5 -13,5 H13 Q22,5 25,-8Z" fill="${WOODL}" ${S}/><path d="M-22,-2.5 H22" stroke="${WOOD}" stroke-width="2" stroke-linecap="round"/>
+    <path d="M2,-9 L-17,6" ${S}/><path d="M-15,3 l-6,5 l4,2.5 l5,-5Z" fill="${CORAL}" ${S15}/>
+    <path d="M14,7 q5,-4 10,0 q5,4 10,0" fill="none" stroke="${CREAM}" stroke-width="1.8" stroke-linecap="round"/>`,
+  lanternTower: () => `${B_rock()}
+    <rect x="-9" y="-23" width="18" height="16" fill="${CREAM}" ${S}/><path d="M-3,-7 V-14 A3,3 0 0 1 3,-14 V-7Z" fill="${CORAL}" ${S15}/>
+    <rect x="-7" y="-41" width="14" height="13" fill="${CREAM}" ${S}/><circle cx="0" cy="-34" r="2.6" fill="${CORAL}" ${S15}/>
+    <rect x="-5.5" y="-58" width="11" height="11" fill="${YEL}" ${S}/><path d="M0,-58 v11" stroke="${INK}" stroke-width="1"/>
+    <path d="M-18,-20 Q-12,-23 -9,-30 H9 Q12,-23 18,-20 L14.5,-17.5 H-14.5Z" fill="${B_JADE}" ${S}/>
+    <path d="M-15,-39 Q-10,-42 -7,-48 H7 Q10,-42 15,-39 L12,-36.5 H-12Z" fill="${B_JADE}" ${S}/>
+    <path d="M-12,-56 Q-6,-58 0,-70 Q6,-58 12,-56 L9.5,-53.5 H-9.5Z" fill="${B_JADE}" ${S}/>`,
+  junk: () => `
+    <path d="M4,-10 V-48 M-13,-10 V-38" ${S}/>
+    <path d="M5,-46 Q20,-44 22,-28 Q22,-17 18,-11 H5Z" fill="${CORAL}" ${S}/><path d="M5,-37 H19 M5,-28 H22 M5,-19 H21" stroke="${INK}" stroke-width="1.2"/>
+    <path d="M-12,-36 Q-1,-34 0,-23 L-2,-11 H-12Z" fill="${YEL}" ${S}/><path d="M-12,-28 H-1 M-12,-19 H-1" stroke="${INK}" stroke-width="1.2"/>
+    <path d="M4,-48 l-8,-2.5 l8,-3Z" fill="${TEAL}" ${S15}/>
+    <path d="M-27,-14 L-20,-9 H19 L29,-17 Q27,-2 17,4 H-17 Q-24,-2 -27,-14Z" fill="${B_MILK}" ${S}/><path d="M-21,-3 H21" stroke="${WOODL}" stroke-width="2" stroke-linecap="round"/>
+    ${B_waves()}`,
+  kiosk: () => `${B_rock()}
+    ${flag(0, -47, YEL, 12)}
+    <rect x="-12" y="-31" width="24" height="24" fill="${CREAM}" ${S}/>
+    <path d="M-16,-30 Q-15,-47 0,-47 Q15,-47 16,-30Z" fill="${CORAL}" ${S}/>
+    <rect x="-8" y="-27" width="16" height="9" rx="2" fill="${SEA}" ${S15}/><path d="M-12,-16 H12" ${S15}/>
+    ${B_ring(0, -11, 4)}
+    ${B_at(16, `<path d="M0,-5 V-25" ${S}/><path d="M-1,-25 h5 l2.5,3 l-2.5,3 h-5Z" fill="${YEL}" ${S15}/>`)}`,
+  steamer: () => `
+    <circle cx="-24" cy="-3" r="8.5" fill="${TEAL}" ${S}/><path d="M-32.5,-3 h17 M-24,-11.5 v17 M-30,-9 l12,12 M-18,-9 l-12,12" stroke="${INK}" stroke-width="1.2"/>
+    <rect x="-9" y="-40" width="6" height="14" fill="${CORAL}" ${S}/><rect x="1" y="-40" width="6" height="14" fill="${CORAL}" ${S}/><path d="M-9,-38 h6 M1,-38 h6" stroke="${INK}" stroke-width="3"/>${puff(-8, -43, .6)}${puff(2, -45, .7)}
+    <rect x="-13" y="-27" width="24" height="9" rx="1.5" fill="${CREAM}" ${S}/>
+    <rect x="-19" y="-19" width="40" height="11" rx="1.5" fill="${WALL}" ${S}/>
+    <rect x="-14" y="-16" width="5" height="5" rx="1" fill="${SEA}" ${S15}/><rect x="-5" y="-16" width="5" height="5" rx="1" fill="${SEA}" ${S15}/><rect x="4" y="-16" width="5" height="5" rx="1" fill="${SEA}" ${S15}/><rect x="13" y="-16" width="5" height="5" rx="1" fill="${SEA}" ${S15}/>
+    <path d="M-22,-9 H30 L24,4 H-18Z" fill="${CREAM}" ${S}/><path d="M-20,-1 H26" stroke="${CORAL}" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M12,7 q5,-4 10,0 q5,4 10,0" fill="none" stroke="${CREAM}" stroke-width="1.8" stroke-linecap="round"/>`,
+  lookout: () => `${B_rock()}
+    <path d="M-11,-6 L-8,-42 M11,-6 L8,-42 M-10.5,-12 L9,-30 M10.5,-12 L-9,-30" fill="none" ${S}/>
+    ${flag(0, -64, CORAL, 8)}
+    <path d="M-9,-44 V-55 M9,-44 V-55" ${S}/><path d="M-14,-54 L0,-65 L14,-54Z" fill="${TEAL}" ${S}/>
+    <path d="M-11,-44 V-50 H11 V-44Z" fill="${WOODL}" ${S}/>
+    <rect x="-14" y="-45" width="28" height="4.5" rx="2" fill="${WOOD}" ${S}/>
+    <rect x="9" y="-13" width="11" height="6" rx="1" fill="${WOOD}" ${S15}/><path d="M9,-13 Q9,-19 14.5,-19 Q20,-19 20,-13Z" fill="${YEL}" ${S15}/>`,
+  pirate: () => `
+    <path d="M0,-10 V-50" ${S}/>
+    <path d="M-15,-41 Q0,-45 15,-41 Q11,-29 15,-17 Q0,-21 -15,-17 Q-11,-29 -15,-41Z" fill="${CREAM}" ${S}/>${heart(0, -28, 1.5, CORAL)}
+    <path d="M0,-50 l9,-3 l-9,-3.5Z" fill="${B_NAVY}" ${S15}/>
+    <path d="M-27,-18 L-22,-11 H16 L27,-20 Q28,-4 18,4 H-15 Q-25,0 -27,-18Z" fill="${B_BRN}" ${S}/>
+    <path d="M-23,-7 H24" stroke="${YEL}" stroke-width="2" stroke-linecap="round"/><circle cx="-9" cy="-1.5" r="2.2" fill="${SEA}" ${S15}/><circle cx="5" cy="-1.5" r="2.2" fill="${SEA}" ${S15}/>
+    ${B_waves()}`,
+  crane: () => `
+    <rect x="-13" y="-7" width="26" height="9" rx="2" fill="${STONE}" ${S}/>
+    <path d="M-5,-7 V-49 M5,-7 V-49 M-5,-9 L5,-19 L-5,-29 L5,-39 L-5,-49" fill="none" ${S15}/>
+    <path d="M17,-58 V-40" ${S15}/><rect x="12.5" y="-41" width="9" height="8" rx="1" fill="${WOODL}" ${S15}/>
+    <rect x="-20" y="-63" width="42" height="5" rx="2" fill="${CORAL}" ${S}/><rect x="-20" y="-59" width="9" height="8" rx="1.5" fill="${SOFT}" ${S15}/>
+    <rect x="-7" y="-59" width="14" height="12" rx="2" fill="${YEL}" ${S}/><rect x="-3.5" y="-56" width="7" height="5" rx="1" fill="${SEA}" ${S15}/>
+    <circle cx="0" cy="-66" r="2.6" fill="${CORAL}" ${S15}/>`,
+  cargo: () => { const c = (x, y, f) => `<rect x="${x}" y="${y}" width="9" height="7.5" rx="1" fill="${f}" ${S15}/>`;
+    return `
+    <rect x="18" y="-37" width="6" height="10" fill="${CORAL}" ${S}/><path d="M18,-35 h6" stroke="${INK}" stroke-width="3"/>
+    <rect x="13" y="-28" width="15" height="18" rx="1.5" fill="${CREAM}" ${S}/><rect x="16" y="-24" width="9" height="5" rx="1" fill="${SEA}" ${S15}/>
+    ${c(-24, -18, YEL)}${c(-15, -18, CORAL)}${c(-6, -18, MINT)}${c(3, -18, WOODL)}${c(-19.5, -25.5, TEAL)}${c(-10.5, -25.5, CREAM)}${c(-1.5, -25.5, CORAL)}
+    <path d="M-31,-11 H31 L26,4 H-23 Q-29,0 -31,-11Z" fill="${BLUE}" ${S}/><path d="M-27,-1.5 H28" stroke="${CORAL}" stroke-width="2.5" stroke-linecap="round"/>
+    ${B_waves()}`; },
+  buoy: () => `
+    <path d="M-10,-14 L-4,-45 H4 L10,-14 M-8.5,-22 L7,-32 M8.5,-22 L-7,-32" fill="none" ${S}/>
+    <path d="M-4,-21 Q-4,-28 0,-28 Q4,-28 4,-21Z" fill="${YEL}" ${S15}/><circle cx="0" cy="-20" r="1.3" fill="${INK}"/>
+    <rect x="-5" y="-55" width="10" height="10" rx="2" fill="${YEL}" ${S}/><path d="M-7,-54 Q0,-62 7,-54Z" fill="${TEAL}" ${S15}/>
+    <g transform="translate(1 -60)"><path d="M-6,-3 q-5,-1 -7,-4 q5,-1 8,1Z" fill="${STONE}" ${S15}/><ellipse cx="0" cy="-3" rx="6.5" ry="4.5" fill="${CREAM}" ${S15}/><circle cx="5" cy="-7.5" r="3.6" fill="${CREAM}" ${S15}/><path d="M8,-8 l4.5,1 l-4.5,1.5Z" fill="${B_ORANGE}" stroke="${INK}" stroke-width=".8"/><circle cx="5.8" cy="-8.2" r=".8" fill="${INK}"/></g>
+    <path d="M-15,0 Q-17,-13 -10,-15 H10 Q17,-13 15,0Z" fill="${CORAL}" ${S}/><path d="M-15.5,-7 H15.5" stroke="${CREAM}" stroke-width="3"/>
+    <path d="M-24,3 q5,-4 10,0 q5,4 10,0 q5,-4 10,0 q5,4 10,0" fill="none" stroke="${CREAM}" stroke-width="1.8" stroke-linecap="round"/>`,
+  sub: () => `
+    ${B_tube("M3,-24 V-39 H10", 2.2, YEL)}
+    <rect x="-7" y="-28" width="16" height="14" rx="4" fill="${YEL}" ${S}/>
+    <path d="M-24,-7 L-32,-15 V1Z" fill="${CORAL}" ${S}/>
+    <ellipse cx="1" cy="-7" rx="27" ry="11.5" fill="${YEL}" ${S}/>
+    <circle cx="-11" cy="-8" r="3.6" fill="${SEA}" ${S15}/><circle cx="1" cy="-8" r="3.6" fill="${SEA}" ${S15}/><circle cx="13" cy="-8" r="3.6" fill="${SEA}" ${S15}/>
+    <path d="M-22,-13 Q1,-20 24,-13" fill="none" stroke="${CORAL}" stroke-width="2"/>
+    <path d="M-30,5 q5,-4 10,0 q5,4 10,0 q5,-4 10,0 q5,4 10,0 q5,-4 10,0 q5,4 10,0" fill="none" stroke="${CREAM}" stroke-width="1.8" stroke-linecap="round"/>`,
+  bandstand: () => `${B_rock()}
+    ${flag(0, -55, CORAL, 11)}
+    <path d="M-15,-11 V-37 M-5,-11 V-37 M5,-11 V-37 M15,-11 V-37" ${S15}/>
+    <rect x="-17" y="-20" width="34" height="10" fill="${CREAM}" ${S}/><path d="M-17,-15 H17" stroke="${INK}" stroke-width="1"/>
+    <path d="M-22,-35 Q-10,-39 0,-56 Q10,-39 22,-35Z" fill="${MINT}" ${S}/>
+    <path d="M-22,-35 a5.5,4.5 0 0 0 11,0 a5.5,4.5 0 0 0 11,0 a5.5,4.5 0 0 0 11,0 a5.5,4.5 0 0 0 11,0Z" fill="${CREAM}" ${S15}/>
+    <rect x="-19" y="-11" width="38" height="4.5" rx="2" fill="${STONE}" ${S}/>`,
+  swan: () => `
+    <path d="M-24,-10 l-6,-7 l9,2Z" fill="${CREAM}" ${S}/>
+    ${B_tube("M17,-8 Q29,-20 20,-31 Q16,-36 11,-33", 5.5, CREAM)}
+    <path d="M8,-34.5 l-7,2.5 l7,2Z" fill="${B_ORANGE}" ${S15}/><circle cx="13" cy="-34" r="1" fill="${INK}"/>
+    <path d="M9,-39 l1.5,-5 l3,3.5 l3,-3.5 l1,5.5Z" fill="${YEL}" ${S15}/>
+    <path d="M-25,-9 Q-26,4 -12,4 H12 Q25,4 25,-6 Q25,-13 16,-13 H-16 Q-23,-13 -25,-9Z" fill="${CREAM}" ${S}/>
+    <path d="M-17,-7 Q-9,-23 7,-12 Q0,-3 -17,-7Z" fill="${CREAM}" ${S15}/><path d="M-10,-9 q5,-5 11,-2" fill="none" stroke="${B_ROCK}" stroke-width="1.5" stroke-linecap="round"/>
+    ${B_waves()}`,
+  shack: () => `${B_rock()}
+    <g transform="translate(0 -44)"><rect x="-11" y="-13" width="22" height="12" rx="2" fill="${CREAM}" ${S}/><ellipse cx="-1.5" cy="-7" rx="5" ry="3" fill="${CORAL}" ${S15}/><path d="M3,-7 l4.5,-3 v6Z" fill="${CORAL}" ${S15}/></g>
+    <rect x="-14" y="-33" width="28" height="26" fill="${BLUE}" ${S}/><path d="M-14,-15 H14" stroke="${SEA}" stroke-width="1.5"/>
+    <path d="M-19,-32 L-15,-44 H15 L19,-32Z" fill="${SOFT}" ${S}/>
+    <rect x="-9" y="-27" width="12" height="9" rx="1.5" fill="${WALL}" ${S15}/><path d="M-11,-28 h16 l1.5,5 h-19Z" fill="${CORAL}" ${S15}/>
+    <path d="M9,-28 V-22" ${S15}/><circle cx="9" cy="-19.5" r="2.8" fill="${CORAL}" ${S15}/><circle cx="9" cy="-13" r="2.8" fill="${YEL}" ${S15}/>`,
+  trawler: () => `
+    <path d="M8,-12 V-46 M8,-42 L27,-24" ${S}/><path d="M27,-24 L21,-11 L30,-13Z" fill="${WOODL}" ${S15}/><path d="M24,-18 l4,4 M22,-14 l3,2" stroke="${INK}" stroke-width=".9"/>
+    <path d="M8,-46 l-8,-2.5 l8,-3Z" fill="${YEL}" ${S15}/>
+    <rect x="-17" y="-28" width="16" height="16" rx="1.5" fill="${CREAM}" ${S}/><rect x="-19" y="-31" width="20" height="4.5" rx="2" fill="${CORAL}" ${S15}/><rect x="-13" y="-23" width="8" height="6" rx="1" fill="${SEA}" ${S15}/>
+    <path d="M-27,-13 H30 L20,4 H-17 Q-25,2 -27,-13Z" fill="${TEAL}" ${S}/><path d="M-24,-6 H25" stroke="${CREAM}" stroke-width="2" stroke-linecap="round"/>
+    ${B_waves()}`,
+  hut: () => `<path d="M-20,2 Q-18,-9 -6,-8 Q2,-14 12,-8 Q22,-8 22,2Z" fill="#f6e3b4" ${S}/>
+    <path d="M-10,-6 V-14 M10,-6 V-14" ${S}/>
+    ${flag(0, -52, CORAL, 11)}
+    <rect x="-13" y="-39" width="26" height="26" fill="#ffe9a8" ${S}/>
+    <path d="M-18,-38 L0,-53 L18,-38Z" fill="${TEAL}" ${S}/>
+    <path d="M-5,-13 V-27 A5,5 0 0 1 5,-27 V-13Z" fill="${CORAL}" ${S}/><circle cx="0" cy="-25" r="2" fill="${SEA}" stroke="${INK}" stroke-width="1"/>
+    <rect x="-16" y="-15" width="32" height="4.5" rx="2" fill="${WOOD}" ${S}/>`,
+  duck: () => `
+    <path d="M-24,-13 Q-27,5 -7,5 H9 Q26,5 26,-9 Q26,-16 18,-17 H4 Q-8,-17 -14,-13 Q-19,-19 -24,-13Z" fill="${YEL}" ${S}/>
+    <path d="M20,-28 l10,2.5 l-9,4.5Z" fill="${B_ORANGE}" ${S15}/>
+    <circle cx="11" cy="-27" r="11.5" fill="${YEL}" ${S}/><circle cx="15" cy="-30" r="1.5" fill="${INK}"/>
+    <path d="M-12,-8 Q-3,-17 8,-8 Q0,-1 -12,-8Z" fill="${YEL}" ${S15}/>
+    ${B_waves()}`,
+  snug: () => `${B_rock()}
+    <rect x="7" y="-21" width="15" height="14" fill="${WALL}" ${S}/><path d="M4,-20 L14.5,-30 L25,-20Z" fill="${CORAL}" ${S}/><rect x="12" y="-16" width="6" height="6" rx="1" fill="${YEL}" ${S15}/>
+    <path d="M-15,-7 L-11,-38 H11 L15,-7Z" fill="${CREAM}" ${S}/>
+    <path d="M-13.2,-21 L-12,-30 H12 L13.2,-21Z" fill="${TEAL}" ${S15}/>
+    <rect x="-14" y="-42" width="28" height="5" rx="2" fill="${CORAL}" ${S15}/>
+    <rect x="-8" y="-54" width="16" height="12" fill="${YEL}" ${S}/><path d="M-2.7,-54 v12 M2.7,-54 v12" stroke="${INK}" stroke-width="1"/>
+    <path d="M-11,-54 Q-10,-65 0,-65 Q10,-65 11,-54Z" fill="${TEAL}" ${S}/><circle cx="0" cy="-67.5" r="2.6" fill="${YEL}" ${S15}/>
+    <path d="M-4,-7 V-15 A4,4 0 0 1 4,-15 V-7Z" fill="${CORAL}" ${S15}/>`,
+  bottle: () => `
+    <rect x="27" y="-15" width="7" height="9" rx="1.5" fill="${WOOD}" ${S15}/>
+    <path d="M-27,-19 Q-29,-10 -27,-2 Q-26,3 -20,3 H12 Q18,3 20,-3 L28,-5.5 V-15.5 L20,-18 Q18,-24 12,-24 H-20 Q-26,-24 -27,-19Z" fill="${MINT}" ${S}/>
+    <path d="M-4,-7 V-21" ${S15}/><path d="M-3,-20 L6,-8 H-3Z" fill="${CREAM}" ${S15}/><path d="M-5,-18 L-12,-8 H-5Z" fill="${YEL}" ${S15}/>
+    <path d="M-15,-7 H8 L5,-1.5 H-12Z" fill="${CORAL}" ${S15}/>
+    <path d="M-22,-17 q1,-3 5,-3.5" fill="none" stroke="${CREAM}" stroke-width="2" stroke-linecap="round"/>
+    ${B_waves()}`,
+};
+
+// ============================================================ TOWN SQUARE ============================================================
+// Base stays inside x -27..27 (the fountain's width) so the friend beside it has room; up to 112 tall.
+function B_grandfather() {
+  return `
+  <path d="M-16,-91 Q-14,-104 -3,-100 Q0,-99 3,-100 Q14,-104 16,-91Z" fill="${B_MILK}" ${S}/><circle cx="0" cy="-104" r="3.5" fill="${YEL}" ${S15}/>
+  <rect x="-10" y="-64" width="20" height="54" fill="${WOOD}" ${S}/>
+  <rect x="-5.5" y="-56" width="11" height="38" rx="5.5" fill="${CREAM}" ${S15}/>
+  <path d="M0,-55 V-30" ${S15}/><circle cx="0" cy="-27" r="4" fill="${YEL}" ${S15}/>
+  <rect x="-14" y="-92" width="28" height="29" rx="2" fill="${B_MILK}" ${S}/>
+  ${B_clock(0, -77.5, 10.5)}
+  <rect x="-15" y="-13" width="30" height="13" rx="2" fill="${B_MILK}" ${S}/><path d="M-9,-6.5 h18" stroke="${WOOD}" stroke-width="2" stroke-linecap="round"/>`;
+}
+function B_bigben() {
+  return `
+  ${puff(-28, -55, .55)}
+  <path d="M-12,-27 Q-22,-28 -21,-45 L-25,-48 L-18,-51 Q-16,-38 -12,-39Z" fill="${B_SAND}" ${S}/>
+  ${B_tube("M13,-52 Q25,-53 25,-40 Q25,-27 13,-27", 3.4, B_SAND)}
+  <rect x="-19" y="-7" width="38" height="7" rx="2" fill="${STONE}" ${S}/>
+  <rect x="-12" y="-68" width="24" height="61" fill="${B_SAND}" ${S}/>
+  <path d="M-12,-60 H12 M-12,-17 H12" stroke="${TEAL}" stroke-width="2.5"/>
+  <path d="M-6.5,-23 v-8 a2.5,2.5 0 0 1 5,0 v8Z M1.5,-23 v-8 a2.5,2.5 0 0 1 5,0 v8Z M-6.5,-43 v-8 a2.5,2.5 0 0 1 5,0 v8Z M1.5,-43 v-8 a2.5,2.5 0 0 1 5,0 v8Z" fill="${CREAM}" ${S15}/>
+  <rect x="-15" y="-94" width="30" height="27" rx="2" fill="#f8e6b8" ${S}/>
+  ${B_clock(0, -80.5, 10.5)}
+  <path d="M-15,-93 Q-12,-105 0,-105 Q12,-105 15,-93Z" fill="${TEAL}" ${S}/>
+  <path d="M0,-105 V-109" ${S}/><circle cx="0" cy="-110.5" r="3.2" fill="${CORAL}" ${S}/>`;
+}
+function B_shipclock() {
+  return `
+  <rect x="-17" y="-6" width="34" height="6" rx="2" fill="${STONE}" ${S}/><rect x="-11" y="-11" width="22" height="6" rx="2" fill="${STONE}" ${S}/>
+  <rect x="-3" y="-66" width="6" height="56" fill="${WOOD}" ${S}/>
+  <path d="M-11,-48 V-44" ${S15}/><path d="M-16,-35 Q-16,-44 -11,-44 Q-6,-44 -6,-35Z" fill="${YEL}" ${S15}/><circle cx="-11" cy="-34" r="1.4" fill="${INK}"/>
+  <path d="M11,-48 V-43" ${S15}/>${B_ring(11, -38, 5)}
+  <rect x="-16" y="-52" width="32" height="5" rx="2.5" fill="${WOOD}" ${S}/>
+  ${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<g transform="rotate(${a} 0 -82)">${B_tube("M0,-97 V-103.5", 2.6, WOOD)}</g>`).join("")}
+  ${B_clock(0, -82, 12, { rim: WOOD, rimW: 4.5 })}`;
+}
+function B_cuckooTower() {
+  const cone = (x, y) => `<path d="M${x},-38 V${y - 5}" ${S15}/><ellipse cx="${x}" cy="${y}" rx="3.6" ry="5.5" fill="${B_MILK}" ${S15}/><path d="M${x - 3},${y - 1.5} h6 M${x - 3},${y + 1.5} h6" stroke="${INK}" stroke-width=".9"/>`;
+  return `
+  <rect x="-20" y="-6" width="40" height="6" rx="2" fill="${STONE}" ${S}/>
+  <rect x="-3" y="-40" width="6" height="34" fill="${WOOD}" ${S}/>
+  ${cone(-11, -22)}${cone(11, -15)}
+  <rect x="-18" y="-76" width="36" height="38" fill="${B_LOG}" ${S}/>
+  <path d="M-18,-44 q4,-7 9,0 q4.5,-7 9,0 q4.5,-7 9,0 q5,-7 9,0 v6 h-36Z" fill="${B_LEAF}" ${S15}/>
+  ${B_clock(0, -57, 10.5)}
+  <path d="M-26,-73 L0,-100 L26,-73Z" fill="${B_BRN}" ${S}/>
+  <path d="M-19,-75 L0,-94 L19,-75" fill="none" stroke="${CREAM}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M-4,-74 v-6 a4,4 0 0 1 8,0 v6Z" fill="${YEL}" ${S15}/>
+  <circle cx="1" cy="-78" r="2.6" fill="${CORAL}" ${S15}/><path d="M3.3,-78.5 l3.5,.8 l-3.5,1Z" fill="${B_ORANGE}" stroke="${INK}" stroke-width=".8"/>`;
+}
+function B_alarm() {
+  const bell = (sx) => `<g transform="scale(${sx} 1)"><path d="M-12,-69 l-4,-7" ${S}/><path d="M-23,-70 Q-24,-82 -13,-83 Q-8,-80 -6,-75Z" fill="${YEL}" ${S}/></g>`;
+  return `
+  <rect x="-21" y="-6" width="42" height="6" rx="2" fill="${STONE}" ${S}/>
+  <rect x="-9" y="-24" width="18" height="19" fill="${STONE}" ${S}/><path d="M-12,-24 H12" ${S}/>
+  ${B_tube("M-12,-32 L-15,-25 M12,-32 L15,-25", 2.4, CORAL)}
+  ${bell(1)}${bell(-1)}
+  <path d="M0,-72 V-82" ${S}/><circle cx="0" cy="-84" r="2.8" fill="${CORAL}" ${S15}/>
+  ${B_clock(0, -50, 17, { rim: CORAL, rimW: 4.5 })}`;
+}
+function B_starry() {
+  return `
+  <rect x="-22" y="-7" width="44" height="7" rx="2" fill="${STONE}" ${S}/>
+  <rect x="-13" y="-72" width="26" height="65" fill="${WALL}" ${S}/>
+  <path d="M-16,-74 Q-18,-90 -6,-93 Q-1,-95 0,-103 Q1,-95 6,-93 Q18,-90 16,-74Z" fill="${B_NAVY}" ${S}/>
+  ${star(0, -106, 5.5, YEL)}
+  <rect x="-16" y="-77" width="32" height="6" rx="2" fill="${YEL}" ${S15}/>
+  ${B_clock(0, -54, 10.5, { fill: B_NAVY, ink: CREAM, dot: YEL })}
+  <path d="M-6,-22 v-10 a6,6 0 0 1 12,0 v10Z" fill="${B_NAVY}" ${S15}/><path d="M1.5,-34 a4.5,4.5 0 1 0 3,7.5 a3.6,3.6 0 1 1 -3,-7.5Z" fill="${YEL}"/>
+  ${star(-8, -84, 2.6, YEL)}${star(8, -82, 2.2, CREAM)}
+  <path d="M-4.5,-7 V-14 A4.5,4.5 0 0 1 4.5,-14 V-7Z" fill="${WOOD}" ${S15}/>`;
+}
+function B_street() {
+  const basket = (sx) => `<g transform="scale(${sx} 1)"><path d="M2,-56 Q14,-62 17,-52" fill="none" ${S}/><path d="M17,-52 V-48" ${S15}/>
+    <path d="M10,-45 q2,-6 5,-2 q2,-5 5,0 q3,-3 4,2Z" fill="${B_LEAF}" ${S15}/><path d="M10,-45 h14 q0,9 -7,9 q-7,0 -7,-9Z" fill="${WOOD}" ${S15}/>
+    <circle cx="13" cy="-48" r="2" fill="${CORAL}" stroke="${INK}" stroke-width="1"/><circle cx="21" cy="-48" r="2" fill="${YEL}" stroke="${INK}" stroke-width="1"/><circle cx="17" cy="-50.5" r="2" fill="${CREAM}" stroke="${INK}" stroke-width="1"/></g>`;
+  return `
+  <path d="M-11,0 Q-10,-8 -4,-9 H4 Q10,-8 11,0Z" fill="${TEAL}" ${S}/>
+  ${basket(1)}${basket(-1)}
+  <rect x="-3" y="-72" width="6" height="64" fill="${TEAL}" ${S}/>
+  <rect x="-5" y="-22" width="10" height="4" rx="2" fill="${YEL}" ${S15}/><rect x="-5" y="-62" width="10" height="4" rx="2" fill="${YEL}" ${S15}/>
+  <path d="M-4,-101 L0,-109 L4,-101Z" fill="${TEAL}" ${S15}/>
+  ${B_clock(0, -86, 11.5, { rim: TEAL, rimW: 4 })}`;
+}
+function B_bearClock() {
+  const F = "#d9b38a";
+  return `
+  <rect x="-21" y="-6" width="42" height="6" rx="2" fill="${STONE}" ${S}/>
+  <rect x="-16" y="-26" width="32" height="21" fill="${STONE}" ${S}/><path d="M-19,-26 H19" ${S}/>${heart(0, -14, 1.2, CORAL)}
+  <ellipse cx="-11" cy="-29" rx="6" ry="4" fill="${F}" ${S15}/><ellipse cx="11" cy="-29" rx="6" ry="4" fill="${F}" ${S15}/>
+  <path d="M-16,-28 Q-20,-58 0,-58 Q20,-58 16,-28Z" fill="${F}" ${S}/>
+  <circle cx="-11" cy="-79" r="4.8" fill="${F}" ${S}/><circle cx="11" cy="-79" r="4.8" fill="${F}" ${S}/>
+  <ellipse cx="0" cy="-67" rx="15" ry="13" fill="${F}" ${S}/>
+  <ellipse cx="0" cy="-63" rx="5.5" ry="4" fill="${CREAM}" ${S15}/><ellipse cx="0" cy="-64.5" rx="1.8" ry="1.3" fill="${INK}"/>
+  <circle cx="-6" cy="-69" r="1.4" fill="${INK}"/><circle cx="6" cy="-69" r="1.4" fill="${INK}"/>
+  ${B_clock(0, -41, 9, { rim: YEL, rimW: 2.5 })}
+  <ellipse cx="-12.5" cy="-42" rx="3.6" ry="5" fill="${F}" ${S15}/><ellipse cx="12.5" cy="-42" rx="3.6" ry="5" fill="${F}" ${S15}/>`;
+}
+function B_flowerClock() {
+  let pet = ""; const cols = [CORAL, YEL, CREAM, PINK];
+  for (let i = 0; i < 12; i++) { const a = i * 30 * Math.PI / 180; pet += `<circle cx="${(19 * Math.sin(a)).toFixed(1)}" cy="${(-62 - 19 * Math.cos(a)).toFixed(1)}" r="5.6" fill="${cols[i % 2 ? 1 : 0]}" ${S15}/>`; }
+  return `
+  <path d="M0,-12 V-42" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M0,-12 V-42" fill="none" stroke="#5aa86a" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M0,-18 Q-16,-34 -24,-20 Q-12,-10 0,-18Z M0,-24 Q16,-40 24,-26 Q12,-16 0,-24Z" fill="${B_LEAF}" ${S}/>
+  <path d="M-25,0 Q-23,-13 0,-13 Q23,-13 25,0Z" fill="${GRASS2}" ${S}/>
+  <circle cx="-13" cy="-5" r="2" fill="${CREAM}" stroke="${INK}" stroke-width="1"/><circle cx="12" cy="-6" r="2" fill="${PINK}" stroke="${INK}" stroke-width="1"/>
+  ${pet}
+  ${B_clock(0, -62, 15.5, { fill: CREAM })}`;
+}
+function B_pocketwatch() {
+  return `
+  <rect x="-20" y="-6" width="40" height="6" rx="2" fill="${STONE}" ${S}/>
+  <path d="M-7,-6 Q-5,-18 -3,-26 H3 Q5,-18 7,-6Z" fill="${STONE}" ${S}/>
+  <path d="M5,-88 Q25,-84 23,-48 Q21,-22 14,-8" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-dasharray=".1 4.6"/>
+  <circle cx="0" cy="-88" r="4.6" fill="none" stroke="${INK}" stroke-width="5.4"/><circle cx="0" cy="-88" r="4.6" fill="none" stroke="${YEL}" stroke-width="2.2"/>
+  <rect x="-3.5" y="-82" width="7" height="9" rx="1.5" fill="${YEL}" ${S}/>
+  ${B_clock(0, -52, 15.5, { rim: YEL, rimW: 5 })}
+  <circle cx="0" cy="-44.5" r="3" fill="none" stroke="${INK}" stroke-width="1"/>`;
+}
+function B_bandClock() {
+  return `
+  <rect x="-25" y="-6" width="50" height="6" rx="2" fill="${STONE}" ${S}/>
+  <path d="M-20,-6 V-42 M-7,-6 V-42 M7,-6 V-42 M20,-6 V-42" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M-20,-6 V-42 M-7,-6 V-42 M7,-6 V-42 M20,-6 V-42" stroke="${CREAM}" stroke-width="2"/>
+  <rect x="-22" y="-19" width="44" height="13" fill="${CREAM}" ${S}/><path d="M-22,-12.5 H22" stroke="${INK}" stroke-width="1"/>
+  ${B_lantern(0, -40)}
+  <rect x="-9" y="-80" width="18" height="24" fill="${CREAM}" ${S}/>
+  <path d="M-12,-79 L0,-93 L12,-79Z" fill="${TEAL}" ${S}/>${flag(0, -93, YEL, 10)}
+  ${B_clock(0, -69, 6.5)}
+  <path d="M-27,-40 Q-12,-44 0,-63 Q12,-44 27,-40Z" fill="${CORAL}" ${S}/>
+  <path d="M-27,-40 a4.5,4.5 0 0 0 9,0 a4.5,4.5 0 0 0 9,0 a4.5,4.5 0 0 0 9,0 a4.5,4.5 0 0 0 9,0 a4.5,4.5 0 0 0 9,0 a4.5,4.5 0 0 0 9,0Z" fill="${CREAM}" ${S15}/>`;
+}
+function B_steamerClock() {
+  return `
+  ${puff(-4, -99, .8)}
+  <rect x="-21" y="-6" width="42" height="6" rx="2" fill="${STONE}" ${S}/>
+  ${B_steamer(-6, 17, 23)}${B_steamer(-29, 17, 23)}${B_steamer(-52, 17, 23)}
+  <path d="M-19,-74 Q-17,-88 0,-88 Q17,-88 19,-74Z" fill="${B_LOG}" ${S}/>
+  ${B_bao(0, -86, .95)}
+  ${B_clock(0, -40.5, 10)}
+  <path d="M-4.5,-6 V-15 A4.5,4.5 0 0 1 4.5,-15 V-6Z" fill="${CORAL}" ${S15}/>`;
+}
+function B_hourglass() {
+  return `
+  <rect x="-21" y="-6" width="42" height="6" rx="2" fill="${STONE}" ${S}/>
+  ${B_tube("M-13,-12 V-86 M13,-12 V-86", 2.4, WOOD)}
+  <path d="M-10,-86 H10 Q10,-64 2.5,-50 Q10,-36 10,-12 H-10 Q-10,-36 -2.5,-50 Q-10,-64 -10,-86Z" fill="${MINT}" ${S}/>
+  <path d="M-7.5,-70 H7.5 Q5.5,-59 1.6,-52 H-1.6 Q-5.5,-59 -7.5,-70Z" fill="${YEL}" ${S15}/>
+  <path d="M0,-52 V-28" stroke="${YEL}" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M-8.8,-13 Q-8,-24 0,-29 Q8,-24 8.8,-13Z" fill="${YEL}" ${S15}/>
+  <rect x="-17" y="-13" width="34" height="7" rx="2.5" fill="${WOOD}" ${S}/><rect x="-17" y="-92" width="34" height="7" rx="2.5" fill="${WOOD}" ${S}/>
+  <circle cx="0" cy="-96" r="3.5" fill="${YEL}" ${S15}/>`;
+}
+
+// ============================================================ REGISTRY ============================================================
+// Round 3: every cottage accessory sits on the cottage's LEFT, away from the fair (B_acc). Chimneys stay on the right,
+// away from the friend, who now stands up-left of the cottage. Teapot, treehouse and cuckoo chalet are mirrored whole (B_flip).
+// The three round-5 cottages keep their house as drawn and only the accessory moves across.
+BOX.cottage = [-70, -100, 110, 106];
+const B_flip = (f) => () => `<g transform="scale(-1 1)">${f()}</g>`;
+function B_oldCottage(v) {
+  const from = ["translate(50 0)", "translate(34 0)", "translate(47 0)"][v], to = ["translate(-50 0)", "translate(-60 0)", "translate(-47 0)"][v];
+  const s = B_base.cottage(v); if (!s.includes(from)) document.title = "ART SWAP MISSED"; return s.replace(from, to);
+}
+const B_base = { cottage: ART2.cottage, clock: ART2.clock, fair: fair3, station: station, mark: lighthouse, boat: boat };
+function B_harbourIcon(mark, bt) { // both pieces on a patch of sea, for closet tiles and sheets
+  return `<ellipse cx="0" cy="2" rx="51" ry="11" fill="${SEA}" ${S}/>${g(-30, -2, .86, mark)}${g(22, -1, .7, bt)}`;
+}
+const B_h = (name, mark, bt, markName, boatName) => ({ name, markName, boatName, mark, boat: bt, draw: () => B_harbourIcon(mark(), bt()) });
+const SWAPS_B = {
+  cottage: [
+    { name: "Thatched cottage", extra: "mailbox", old: true, draw: () => B_oldCottage(0) },
+    { name: "Mushroom house", extra: "clothesline", old: true, draw: () => B_oldCottage(1) },
+    { name: "A-frame cabin", extra: "woodpile", old: true, draw: () => B_oldCottage(2) },
+    { name: "Teapot cottage", extra: "teacup planter", draw: B_flip(B_teapot) },
+    { name: "Bear den", r3: "fixed", extra: "honey pot", draw: B_bearden },
+    { name: "Pumpkin house", r3: "fixed", extra: "scarecrow", draw: B_pumpkin },
+    { name: "Treehouse", r3: "fixed", extra: "tyre swing", draw: B_flip(B_treehouse) },
+    { name: "Cuckoo chalet", extra: "two pines", draw: B_flip(B_cuckoo) },
+    { name: "Snowy cottage", extra: "snowman", draw: B_snowy },
+    { name: "Caravan", extra: "campfire", draw: B_caravan },
+    { name: "Flowerpot house", extra: "watering can", draw: B_flowerpot },
+    { name: "Log cabin", extra: "wishing well", draw: B_logcabin },
+    { name: "Acorn house", extra: "stump with a sprout", draw: B_acorn },
+    { name: "Steamer-basket house", extra: "little steamer and bun", draw: B_steamerHouse },
+    { name: "Boot house", r3: "fixed", extra: "birdhouse", draw: B_boot },
+  ],
+  fair: [
+    { name: "Sunny carousel", extra: "tent, balloons", old: true, draw: () => B_base.fair() },
+    { name: "Seaside carousel", extra: "ice-cream cart, pinwheel", draw: B_fair.seaside },
+    { name: "Big top carousel", extra: "Ferris wheel, balloons", draw: B_fair.bigtop },
+    { name: "Starlight carousel", extra: "rocket, star balloons", draw: B_fair.starlight },
+    { name: "Teddy-go-round", extra: "bears to ride, bear balloon", draw: B_fair.teddy },
+    { name: "Music-box carousel", extra: "gramophone, crank", draw: B_fair.musicbox },
+    { name: "Sprinkle carousel", extra: "candy floss, lollipop", draw: B_fair.sweet },
+    { name: "Royal carousel", extra: "ticket booth, pennants", draw: B_fair.royal },
+    { name: "Woodland carousel", extra: "toadstools, pines", draw: B_fair.woodland },
+    { name: "Winter carousel", extra: "snowman, star tree", draw: B_fair.winter },
+    { name: "Clockwork carousel", extra: "gears, post clock", draw: B_fair.clockwork },
+    { name: "Sky carousel", extra: "blimps to ride, balloon, kite", draw: B_fair.sky },
+  ],
+  station: [
+    { name: "Blue-roof station", extra: "signpost", old: true, draw: () => B_base.station() },
+    { name: "Clock station", extra: "lamp", draw: B_stClock },
+    { name: "Brick depot", extra: "water tower", draw: B_stDepot },
+    { name: "Signal box", extra: "signal arm", draw: B_stSignal },
+    { name: "Engine shed", extra: "engine peeking out", draw: B_stShed },
+    { name: "Alpine halt", extra: "pine, bell", draw: B_stAlpine },
+    { name: "Seaside halt", extra: "suitcases", draw: B_stSeaside },
+    { name: "Grand terminus", extra: "glass arch, clock", draw: B_stGrand },
+    { name: "Blimp dock", extra: "moored blimp", draw: B_stBlimp },
+    { name: "Pagoda station", extra: "lanterns", draw: B_stPagoda },
+    { name: "Parcel depot", extra: "parcels", draw: B_stParcel },
+    { name: "Whistle stop", extra: "bench, big clock", draw: B_stWhistle },
+  ],
+  harbour: [
+    Object.assign(B_h("Lighthouse harbour", () => B_base.mark(), () => B_base.boat(), "lighthouse", "sailboat"), { old: true }),
+    B_h("Harbour clock", B_hb.clockMark, B_hb.tug, "ship's-clock tower", "tugboat"),
+    B_h("Boathouse", B_hb.boathouse, B_hb.rowboat, "boathouse", "canopy rowboat"),
+    B_h("Lantern pier", B_hb.lanternTower, B_hb.junk, "lantern tower", "junk boat"),
+    Object.assign(B_h("Ferry landing", B_hb.kiosk, B_hb.steamer, "ticket kiosk", "paddle steamer"), {}),
+    Object.assign(B_h("Pirate cove", B_hb.lookout, B_hb.pirate, "lookout", "pirate ship"), {}),
+    B_h("Cargo dock", B_hb.crane, B_hb.cargo, "crane", "cargo ship"),
+    B_h("Submarine bay", B_hb.buoy, B_hb.sub, "bell buoy", "yellow submarine"),
+    Object.assign(B_h("Swan lake", B_hb.bandstand, B_hb.swan, "bandstand", "swan boat"), {}),
+    B_h("Fishing wharf", B_hb.shack, B_hb.trawler, "fish shack", "trawler"),
+    B_h("Snug harbour", B_hb.snug, B_hb.bottle, "stout lighthouse", "ship in a bottle"),
+    Object.assign(B_h("Duck beach", B_hb.hut, B_hb.duck, "beach hut", "rubber duck"), {}),
+  ],
+  clock: [
+    { name: "Clock tower", old: true, draw: () => B_base.clock(0) },
+    { name: "Fountain", old: true, draw: () => B_base.clock(1) },
+    { name: "Grandfather clock", r3: "fixed", draw: B_grandfather },
+    { name: "Big Ben teapot", draw: B_bigben },
+    { name: "Ship's clock", draw: B_shipclock },
+    { name: "Cuckoo clock", draw: B_cuckooTower },
+    { name: "Alarm clock", draw: B_alarm },
+    { name: "Starry clock tower", draw: B_starry },
+    { name: "Street clock", draw: B_street },
+    { name: "Bear with a clock", draw: B_bearClock },
+    { name: "Flower clock", draw: B_flowerClock },
+    { name: "Pocket watch", draw: B_pocketwatch },
+    { name: "Bandstand clock", draw: B_bandClock },
+    { name: "Steamer-basket clock", draw: B_steamerClock },
+    { name: "Hourglass", draw: B_hourglass },
+  ],
+};
+const B_pick = (id) => (v = 0) => (SWAPS_B[id][v] || SWAPS_B[id][0]).draw();
+ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_pick("station"); ART2.harbour = B_pick("harbour"); ART2.clock = B_pick("clock");
+// ===== end of swaps-B.js =====
+
   // draw(o): o.perched = a friend stands on top (the castle leaves its top flag off).
   const BUILDINGS = {
     castle: [
@@ -1347,6 +2192,29 @@ const SWAPS_A = (() => {
       BUILDINGS[place] = out;
     });
   }
+  // Artist B's versions (cottage, fairground, station, harbour, town square). Their lists carry no ids, so each gets a
+  // fixed one here from its name (never from its place in the list). The town's own versions keep their saved ids.
+  // Cottages are all artist B's drawings now: since round 3 every cottage has its little extra on the LEFT.
+  const slug = (n) => n.toLowerCase().replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const B_OLD = { cottage: { "Thatched cottage": "thatched-cottage", "Mushroom house": "mushroom-house", "A-frame cabin": "a-frame-cabin" },
+    fair: { "Sunny carousel": "carousel" }, station: { "Blue-roof station": "station" }, harbour: { "Lighthouse harbour": "lighthouse" },
+    clock: { "Clock tower": "clock-tower", "Fountain": "fountain" } };
+  const B_BOX = { cottage: [-70, -100, 110, 106], fair: [-74, -80, 136, 86], station: [-46, -74, 92, 80], clock: [-30, -116, 60, 120] };
+  if (typeof SWAPS_B === "object" && SWAPS_B) {
+    ["cottage", "fair", "station", "harbour", "clock"].forEach((place) => {
+      const mine = BUILDINGS[place] || [], out = [];
+      (SWAPS_B[place] || []).forEach((e) => {
+        if (!e || !e.name || typeof e.draw !== "function") return;
+        const id = (B_OLD[place] || {})[e.name] || slug(e.name), have = mine.find((m) => m.id === id);
+        if (place === "harbour") {   // a landmark on the shore and a boat on the water, placed apart in the town
+          out.push({ id, name: e.name, draw: () => e.mark(), boat: () => e.boat(), icon: () => e.draw(), box: [-54, -74, 108, 90], iconBox: [-54, -74, 108, 90] });
+        } else if (have && place !== "cottage") out.push(have);
+        else out.push({ id, name: e.name, draw: () => e.draw(), box: B_BOX[place] });
+      });
+      mine.forEach((m) => { if (!out.some((o) => o.id === m.id)) out.push(m); });
+      BUILDINGS[place] = out;
+    });
+  }
   const unalias = (place, id) => ((ALIAS[place] || {})[id]) || id;
   const version = (place, id) => { const l = BUILDINGS[place] || [], k = unalias(place, id); return l.find((e) => e.id === k) || l[0]; };
 
@@ -1392,10 +2260,10 @@ const SWAPS_A = (() => {
       pos: { observatory: [58, 108, .9], castle: [195, 120, .88], windmill: [332, 110, .92], booknook: [62, 258, .95], bakery: [328, 258, .95],
         clock: [195, 302, .95], cottage: [74, 416, .95], fair: [195, 428, .92], station: [334, 420, .9], harbour: [36, 570, .95] },
       sign: { observatory: [60, 126], castle: [190, 145], windmill: [314, 128], booknook: [64, 264], bakery: [326, 264], clock: [195, 316],
-        cottage: [86, 427], fair: [208, 438], station: [334, 428], harbour: [208, 580] },
+        cottage: [74, 427], fair: [208, 438], station: [334, 428], harbour: [208, 580] },
       taps: { observatory: [4, 38, 112, 122], castle: [130, 4, 126, 176], windmill: [250, 22, 136, 140], booknook: [12, 176, 104, 122], bakery: [276, 176, 104, 122],
-        clock: [146, 192, 98, 158], cottage: [28, 322, 118, 140], fair: [150, 348, 116, 124], station: [286, 346, 96, 116], harbour: [10, 498, 256, 132] },
-      friends: { clock: [154, 308], island: [344, 582], windmill: [286, 124], cottage: [27, 424] },
+        clock: [146, 192, 98, 158], cottage: [10, 312, 136, 150], fair: [150, 348, 116, 124], station: [286, 346, 96, 116], harbour: [10, 498, 256, 132] },
+      friends: { clock: [154, 308], island: [344, 582], windmill: [286, 124], cottage: [26, 354] },   // cottage friend: up between the Book Nook and the Cozy Cottage (round 3)
       back(o) {
         const sp = !!o.spread, X0 = sp ? -400 : -4, X1 = sp ? 790 : 394;
         const hills = `M${X0},118 ${sp ? "Q-300,66 -200,104 Q-150,84 -90,104 Q-50,84 -4,118" : ""} Q60,62 128,112 Q195,58 262,112 Q330,64 394,118 ${sp ? "Q450,78 520,110 Q640,60 790,112" : ""} V150 H${X0}Z`;
@@ -1418,7 +2286,7 @@ const SWAPS_A = (() => {
   ${rails(track)}
   <g>${extras}${tree(14, 196, 1)}${tree(376, 200, .95)}${pine(134, 236, .9)}${pine(256, 240, .85)}${tree(124, 362, .9)}${tree(268, 372, .9)}${pine(374, 368, .9)}</g>`;
       },
-      front: (B) => `${g(132, 488, .68, train())}${dock(195, 508)}${B("harbour")}${g(108, 626, .95, boat())}${g(326, 578, 1, island2())}`,
+      front: (B, Boat) => `${g(132, 488, .68, train())}${dock(195, 508)}${B("harbour")}${Boat(108, 626, .95)}${g(326, 578, 1, island2())}`,
     },
   };
 
@@ -1430,7 +2298,7 @@ const SWAPS_A = (() => {
     const K = 1.18, X0 = -700, X1 = 1800;
     const pos = { observatory: [150, 110, .9], castle: [470, 138, .88], windmill: [800, 110, .92], booknook: [300, 266, .95], clock: [600, 300, .95],
       bakery: [906, 262, .95], cottage: [124, 420, .95], fair: [420, 430, .92], station: [724, 424, .9], harbour: [1016, 560, .95] };
-    const OFF = { observatory: [2, 18], castle: [-5, 25], windmill: [-18, 18], booknook: [2, 6], bakery: [-2, 6], clock: [0, 14], cottage: [12, 11], fair: [13, 10], station: [0, 8] };
+    const OFF = { observatory: [2, 18], castle: [-5, 25], windmill: [-18, 18], booknook: [2, 6], bakery: [-2, 6], clock: [0, 14], cottage: [0, 11], fair: [13, 10], station: [0, 8] };
     const sign = {}; Object.keys(OFF).forEach((id) => { sign[id] = [pos[id][0] + OFF[id][0] * K, pos[id][1] + OFF[id][1] * K]; });
     sign.harbour = [906, 580];
     const at = (id, dx, dy) => [pos[id][0] + dx * K, pos[id][1] + dy * K];
@@ -1447,7 +2315,7 @@ const SWAPS_A = (() => {
       [-60, 180, 1], [-140, 260, .9, 1], [-40, 380, 1.1], [-200, 400, .9], [-120, 470, .9, 1], [1160, 200, 1, 1], [1220, 280, 1], [1140, 320, .9, 1], [1300, 220, .9]];
     LAYOUTS.wide = {
       viewBox: "0 0 1100 622", aspect: "xMidYMid meet", K, pos, sign, taps: {},
-      friends: { clock: at("clock", -41, 6), island: [island[0] + 18 * K, island[1] + 4 * K], windmill: at("windmill", -46, 14), cottage: at("cottage", -47, 8) },
+      friends: { clock: at("clock", -41, 6), island: [island[0] + 18 * K, island[1] + 4 * K], windmill: at("windmill", -46, 14), cottage: at("cottage", -48, -62) },
       back: () => `<rect x="${X0}" y="-400" width="${X1 - X0}" height="540" fill="#dff0fb"/>
   ${g(1010, 66, .9, balloonRide())}${cloud(300, 34, .8)}${cloud(640, 22, .6)}${cloud(930, 30, .7)}${cloud(60, 40, .6)}${cloud(-200, 20, .7)}${cloud(1250, 40, .6)}${g(310, 62, .7, blimp())}
   <path d="${hill}" fill="#b4dfa0" ${S}/><rect x="${X0}" y="130" width="${X1 - X0}" height="480" fill="${GRASS}"/>${scallop(X0, X1, 132)}
@@ -1459,7 +2327,7 @@ const SWAPS_A = (() => {
   ${square(pos.clock[0], pos.clock[1], K)}
   ${rails(track)}
   ${trees.map((t) => t[3] ? pine(t[0], t[1], t[2] * K) : tree(t[0], t[1], t[2] * K)).join("")}`,
-      front: (B) => `${g(330, 487, .68 * K, train())}${dock(880, 500)}${B("harbour")}${g(798, 608, .95 * K, boat())}${g(island[0], island[1], K, island2())}${g(560, 600, .8, boat(YEL))}`,
+      front: (B, Boat) => `${g(330, 487, .68 * K, train())}${dock(880, 500)}${B("harbour")}${Boat(798, 608, .95 * K)}${g(island[0], island[1], K, island2())}${g(560, 600, .8, boat(YEL))}`,
     };
   })();
 
@@ -1522,7 +2390,7 @@ const SWAPS_A = (() => {
   ${B("observatory")}${friend(2)}${B("castle")}${B("windmill")}
   ${B("booknook")}${B("bakery")}${B("clock")}
   ${B("cottage")}${B("fair")}${B("station")}
-  ${L.front(B)}
+  ${L.front(B, (x, y, k) => g(x, y, k, (version("harbour", pick.harbour).boat || boat)()))}
   ${[0, 1, 3, 4].map(friend).join("")}
   ${signs}
   </svg>`;
