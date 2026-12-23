@@ -1292,7 +1292,7 @@ const SWAPS_A = (() => {
 })();
 // ===== end of swaps-A.js =====
 
-// ===== swaps-B.js (artist B's approved building versions, round 3, 2026-12-23) =====
+// ===== swaps-B.js (artist B's approved building versions, round 4, 2026-12-23) =====
 // swaps-B.js: alternate building versions for the town closet (artist B).
 // Places: Cozy Cottage, Fairground, Station, Harbour, Town Square centrepiece.
 // Load after art.js, art2.js, art3.js, art4.js and art5.js. Mock only.
@@ -1490,6 +1490,43 @@ function B_boot() {
   <path d="M3,-48 h9 M3,-41 h9 M3,-34 h9" ${S15}/>
   ${B_door(-8, 6.5, 19, WOODL, -5)}${B_round(-8, -41, 5)}<path d="M-8,-46 v10 M-13,-41 h10" stroke="${INK}" stroke-width="1"/>${B_round(20, -16, 4)}
   ${B_acc(50, B_birdhouse())}`;
+}
+// Round 4: plain, classic cottages.
+function B_fairytale() {
+  return `
+  <path d="M15,-40 L14,-70 H24 L24,-30Z" fill="${STONE}" ${S}/><path d="M12,-70 h14 v4 h-14Z" fill="${STONE}" ${S15}/>${puffs(15, -74)}
+  <rect x="-27" y="-32" width="54" height="32" fill="${CREAM}" ${S}/>
+  <path d="M-27,-18 H27 M-16,-32 V-18 M16,-32 V-18" stroke="${B_MILK}" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M-39,-27 Q-21,-34 -9,-60 Q-4,-72 0,-79 Q4,-72 9,-60 Q21,-34 39,-27 Q0,-21 -39,-27Z" fill="${B_MILK}" ${S}/>
+  <path d="M-22,-34 q3,3 6,0 M-6,-36 q3,3 6,0 M10,-35 q3,3 6,0 M-12,-45 q3,3 6,0 M4,-46 q3,3 6,0 M-4,-57 q3,3 6,0" fill="none" stroke="${B_BRN}" stroke-width="1.5" stroke-linecap="round"/>
+  ${B_round(0, -66, 3.4, YEL)}
+  ${B_door(0, 7.5, 21, CORAL)}${heart(0, -14, .7, CREAM, 1.2)}
+  ${B_win(-23, -15, 10, 10)}${B_win(13, -15, 10, 10)}
+  ${B_acc(49, `<path d="M0,0 V-24" ${S}/><path d="M-6,0 q1,-5 3,-1 M6,0 q-1,-5 -3,-1" fill="none" stroke="#5aa86a" stroke-width="1.8" stroke-linecap="round"/><path d="M0,-24 Q0,-30 6,-30" fill="none" ${S}/><path d="M6,-30 v2" ${S15}/>
+    <rect x="2" y="-28" width="8" height="10" rx="2" fill="${YEL}" ${S15}/><path d="M1,-28 h10" ${S}/>`)}`;
+}
+function B_stoneCottage() {
+  return `
+  <rect x="12" y="-70" width="11" height="26" fill="${STONE}" ${S}/><path d="M10,-70 h15 v4 h-15Z" fill="${B_ROCK}" ${S15}/>${puffs(13, -74)}
+  <rect x="-28" y="-32" width="56" height="32" fill="${STONE}" ${S}/>
+  <path d="M-23,-26 h7 M-9,-27 h6 M18,-27 h6 M-24,-6 h6 M20,-5 h5 M-12,-10 h4 M9,-9 h5 M5,-27 h6" stroke="${B_ROCK}" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M-36,-30 L0,-63 L36,-30Z" fill="#9fb0c8" ${S}/><path d="M-23,-38 h46 M-13,-47 h26" stroke="#8496b0" stroke-width="1.6" stroke-linecap="round"/>
+  ${B_door(0, 7, 20, WOOD)}
+  ${B_win(-23, -23, 11, 11)}${B_win(12, -23, 11, 11)}
+  <rect x="-24.5" y="-12" width="14" height="4" rx="1.5" fill="${CORAL}" ${S15}/><rect x="10.5" y="-12" width="14" height="4" rx="1.5" fill="${CORAL}" ${S15}/>
+  ${B_acc(49, `<circle cx="0" cy="-18" r="9.5" fill="${B_LEAF}" ${S}/><path d="M-4,-21 q2,-3 5,-3" fill="none" stroke="${CREAM}" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="-4" cy="-15" r="1.8" fill="${PINK}" stroke="${INK}" stroke-width="1"/><circle cx="4.5" cy="-19" r="1.8" fill="${CREAM}" stroke="${INK}" stroke-width="1"/><circle cx="2" cy="-12.5" r="1.8" fill="${YEL}" stroke="${INK}" stroke-width="1"/>
+    <path d="M-6,0 L-7.5,-9 H7.5 L6,0Z" fill="${B_BRICK}" ${S15}/><rect x="-8.5" y="-11" width="17" height="3.5" rx="1.5" fill="#f0b08e" ${S15}/>`)}`;
+}
+function B_whiteCottage() {
+  return `
+  <rect x="13" y="-66" width="10" height="20" fill="${CREAM}" ${S}/><path d="M11,-66 h14 v4 h-14Z" fill="${CORAL}" ${S15}/>${puffs(14, -70)}
+  <rect x="-28" y="-32" width="56" height="32" fill="${CREAM}" ${S}/>
+  <path d="M-37,-30 L-24,-57 H24 L37,-30Z" fill="${CORAL}" ${S}/><path d="M-27,-39 h54 M-23,-48 h46" stroke="#d9705f" stroke-width="1.6" stroke-linecap="round"/>
+  ${B_door(0, 6, 20, TEAL)}
+  <path d="M-24.5,-23 h3.5 v11 h-3.5Z M-11,-23 h3.5 v11 h-3.5Z M7.5,-23 h3.5 v11 h-3.5Z M21,-23 h3.5 v11 h-3.5Z" fill="${CORAL}" ${S15}/>
+  ${B_win(-21, -23, 10, 11)}${B_win(11, -23, 10, 11)}
+  ${B_acc(49, `${tree(0, 0, 1)}<circle cx="-4" cy="-14" r="2" fill="${CORAL}" stroke="${INK}" stroke-width="1"/><circle cx="4" cy="-18" r="2" fill="${CORAL}" stroke="${INK}" stroke-width="1"/><circle cx="1" cy="-11" r="2" fill="${CORAL}" stroke="${INK}" stroke-width="1"/>`)}`;
 }
 
 // ============================================================ FAIRGROUND ============================================================
@@ -1727,6 +1764,21 @@ function B_stWhistle() {
   <path d="M-17,-11 V-5 M3,-11 V-5" ${S}/><rect x="-20" y="-15" width="26" height="4.5" rx="2" fill="${CORAL}" ${S}/>
   <path d="M29,-5 V-42" ${S}/>${B_clock(29, -51, 8, { rim: CORAL, rimW: 2.4 })}
   <rect x="-38" y="-14" width="10" height="9" rx="1.5" fill="${CORAL}" ${S15}/><path d="M-35,-14 v-2.5 h4 v2.5" fill="none" ${S15}/>`;
+}
+function B_stCanopy() { // round 4: a second station with a train in it, side-on under a platform canopy
+  const wheel = (x) => `<circle cx="${x}" cy="-4" r="4" fill="${CREAM}" ${S15}/><circle cx="${x}" cy="-4" r="1.1" fill="${INK}"/>`;
+  return `${B_platform()}
+  <rect x="-39" y="-30" width="21" height="25" fill="${WALL}" ${S}/><path d="M-42,-29 L-28.5,-41 L-15,-29Z" fill="${CORAL}" ${S}/>
+  <rect x="-33" y="-23" width="9" height="9" rx="2" fill="${SEA}" ${S15}/>
+  <path d="M-13,-5 V-40 M40,-5 V-40" ${S}/>
+  <g transform="translate(13 -5)">${puff(6, -26, .6)}
+    <rect x="-16" y="-26" width="13" height="20" rx="1.5" fill="${YEL}" ${S}/><rect x="-13" y="-22" width="7" height="7" rx="1.5" fill="${SEA}" ${S15}/><rect x="-18" y="-29" width="17" height="4" rx="2" fill="${B_BRN}" ${S15}/>
+    <rect x="-3" y="-19" width="18" height="13" rx="3" fill="${BLUE}" ${S}/><rect x="6" y="-26" width="5" height="7" fill="${INK}"/><rect x="4.5" y="-28" width="8" height="3.5" rx="1.5" fill="${INK}"/>
+    <circle cx="1.5" cy="-21" r="2.6" fill="${CORAL}" ${S15}/><path d="M15,-6 h5 l-5,-6Z" fill="${CORAL}" ${S15}/>
+    ${wheel(-10)}${wheel(1)}${wheel(11)}</g>
+  <path d="M-19,-39 Q13,-62 45,-39Z" fill="${TEAL}" ${S}/>
+  <path d="M-19,-39 a4,3.5 0 0 0 8,0 a4,3.5 0 0 0 8,0 a4,3.5 0 0 0 8,0 a4,3.5 0 0 0 8,0 a4,3.5 0 0 0 8,0 a4,3.5 0 0 0 8,0 a4,3.5 0 0 0 8,0 a4,3.5 0 0 0 8,0Z" fill="${CREAM}" ${S15}/>
+  ${B_clock(13, -52, 5)}`;
 }
 
 // ============================================================ HARBOUR ============================================================
@@ -2044,6 +2096,30 @@ function B_hourglass() {
   <rect x="-17" y="-13" width="34" height="7" rx="2.5" fill="${WOOD}" ${S}/><rect x="-17" y="-92" width="34" height="7" rx="2.5" fill="${WOOD}" ${S}/>
   <circle cx="0" cy="-96" r="3.5" fill="${YEL}" ${S15}/>`;
 }
+// Round 4: two more fountains, as alternatives to the clock tower.
+function B_fountainTiered() {
+  const bowl = (y, w, f = STONE) => `<path d="M${-w},${y} H${w} Q${w * .8},${y + w * .55} 0,${y + w * .55} Q${-w * .8},${y + w * .55} ${-w},${y}Z" fill="${f}" ${S}/><ellipse cx="0" cy="${y}" rx="${w}" ry="${w * .22}" fill="${SEA}" ${S15}/>`;
+  return `
+  <ellipse cx="0" cy="-1" rx="27" ry="6" fill="${STONE}" ${S}/>
+  <path d="M-25,-13 H25 L22,-2 Q0,3 -22,-2Z" fill="${STONE}" ${S}/><ellipse cx="0" cy="-13" rx="25" ry="5.5" fill="${SEA}" ${S}/>
+  <rect x="-4" y="-36" width="8" height="23" fill="${STONE}" ${S}/>${bowl(-39, 16)}
+  <rect x="-3" y="-56" width="6" height="17" fill="${STONE}" ${S}/>${bowl(-58, 10)}
+  <path d="M0,-59 V-66" ${S15}/><circle cx="0" cy="-68" r="3" fill="${YEL}" ${S15}/>
+  <path d="M-8,-57 Q-13,-54 -13,-41 M8,-57 Q13,-54 13,-41 M-14,-38 Q-21,-34 -21,-15 M14,-38 Q21,-34 21,-15" fill="none" stroke="${CREAM}" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M-12,-13 q3,-2 6,0 M7,-12 q3,-2 6,0" fill="none" stroke="${CREAM}" stroke-width="1.5" stroke-linecap="round"/>`;
+}
+function B_fountainGarden() {
+  const fl = (x, y, c) => `<circle cx="${x}" cy="${y}" r="2.3" fill="${c}" stroke="${INK}" stroke-width="1"/>`;
+  return `
+  <path d="M-26,-12 V-4 Q0,5 26,-4 V-12Z" fill="${STONE}" ${S}/>
+  <ellipse cx="0" cy="-12" rx="26" ry="7" fill="${SEA}" ${S}/>
+  <ellipse cx="-13" cy="-11" rx="5" ry="2.2" fill="${B_LEAF}" ${S15}/><circle cx="-13" cy="-12" r="1.6" fill="${PINK}" stroke="${INK}" stroke-width=".8"/>
+  <ellipse cx="14" cy="-13" rx="4.5" ry="2" fill="${B_LEAF}" ${S15}/>
+  <path d="M-4,-11 Q-4,-16 0,-16 Q4,-16 4,-11Z" fill="${STONE}" ${S15}/><path d="M0,-16 V-27" ${S15}/>
+  <path d="M0,-27 Q-9,-31 -11,-15 M0,-27 Q9,-31 11,-15 M0,-27 Q-3,-37 -5.5,-20 M0,-27 Q3,-37 5.5,-20" fill="none" stroke="${CREAM}" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M-23,-5 q3,2.5 6,0 M17,-5 q3,2.5 6,0" fill="none" stroke="${B_ROCK}" stroke-width="1.8" stroke-linecap="round"/>
+  ${bush(-21, 2, .7)}${bush(21, 2, .7)}${fl(-24, -3, CORAL)}${fl(-18.5, -4.5, YEL)}${fl(19, -4.5, PINK)}${fl(24.5, -3, CREAM)}`;
+}
 
 // ============================================================ REGISTRY ============================================================
 // Round 3: every cottage accessory sits on the cottage's LEFT, away from the fair (B_acc). Chimneys stay on the right,
@@ -2077,6 +2153,9 @@ const SWAPS_B = {
     { name: "Acorn house", extra: "stump with a sprout", draw: B_acorn },
     { name: "Steamer-basket house", extra: "little steamer and bun", draw: B_steamerHouse },
     { name: "Boot house", r3: "fixed", extra: "birdhouse", draw: B_boot },
+    { id: "cottage-fairytale", name: "Fairy-tale cottage", r4: 1, extra: "lantern post", draw: B_fairytale },
+    { id: "cottage-stone", name: "Stone cottage", r4: 1, extra: "potted shrub", draw: B_stoneCottage },
+    { id: "cottage-white", name: "White cottage", r4: 1, extra: "apple tree", draw: B_whiteCottage },
   ],
   fair: [
     { name: "Sunny carousel", extra: "tent, balloons", old: true, draw: () => B_base.fair() },
@@ -2105,6 +2184,7 @@ const SWAPS_B = {
     { name: "Pagoda station", extra: "lanterns", draw: B_stPagoda },
     { name: "Parcel depot", extra: "parcels", draw: B_stParcel },
     { name: "Whistle stop", extra: "bench, big clock", draw: B_stWhistle },
+    { id: "station-canopy", name: "Canopy station", r4: 1, extra: "engine waiting under the canopy", draw: B_stCanopy },
   ],
   harbour: [
     Object.assign(B_h("Lighthouse harbour", () => B_base.mark(), () => B_base.boat(), "lighthouse", "sailboat"), { old: true }),
@@ -2136,6 +2216,8 @@ const SWAPS_B = {
     { name: "Bandstand clock", draw: B_bandClock },
     { name: "Steamer-basket clock", draw: B_steamerClock },
     { name: "Hourglass", draw: B_hourglass },
+    { id: "fountain-tiered", name: "Tiered fountain", r4: 1, draw: B_fountainTiered },
+    { id: "fountain-garden", name: "Garden fountain", r4: 1, draw: B_fountainGarden },
   ],
 };
 const B_pick = (id) => (v = 0) => (SWAPS_B[id][v] || SWAPS_B[id][0]).draw();
@@ -2197,8 +2279,8 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
       BUILDINGS[place] = out;
     });
   }
-  // Artist B's versions (cottage, fairground, station, harbour, town square). Their lists carry no ids, so each gets a
-  // fixed one here from its name (never from its place in the list). The town's own versions keep their saved ids.
+  // Artist B's versions (cottage, fairground, station, harbour, town square). Most carry no ids, so each gets a
+  // fixed one here from its name (the round-4 additions bring their own) (never from its place in the list). The town's own versions keep their saved ids.
   // Cottages are all artist B's drawings now: since round 3 every cottage has its little extra on the LEFT.
   const slug = (n) => n.toLowerCase().replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const B_OLD = { cottage: { "Thatched cottage": "thatched-cottage", "Mushroom house": "mushroom-house", "A-frame cabin": "a-frame-cabin" },
@@ -2210,7 +2292,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
       const mine = BUILDINGS[place] || [], out = [];
       (SWAPS_B[place] || []).forEach((e) => {
         if (!e || !e.name || typeof e.draw !== "function") return;
-        const id = (B_OLD[place] || {})[e.name] || slug(e.name), have = mine.find((m) => m.id === id);
+        const id = (B_OLD[place] || {})[e.name] || e.id || slug(e.name), have = mine.find((m) => m.id === id);
         if (place === "harbour") {   // a landmark on the shore and a boat on the water, placed apart in the town
           out.push({ id, name: e.name, draw: () => e.mark(), boat: () => e.boat(), icon: () => e.draw(), box: [-54, -74, 108, 90], iconBox: [-54, -74, 108, 90] });
         } else if (have && place !== "cottage") out.push(have);
@@ -2279,7 +2361,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
           ${g(-110, 606, .9, boat(YEL))}${g(480, 600, .8, boat())}${waves([[-160, 570], [-60, 630], [420, 560], [530, 630]])}` : "";
         const track = sp ? `M${X0},497 Q-100,499 -6,493 Q195,481 396,493 Q700,503 ${X1},497` : "M-6,493 Q195,481 396,493";
         return `<rect x="${X0}" width="${X1 - X0}" height="140" fill="#dff0fb"/>
-  <g>${cloud(292, 34, .8)}${cloud(22, 26, .6)}${cloud(248, 12, .5)}</g>${g(112, 28, .7, blimp())}
+  <g>${cloud(292, 34, .8)}${cloud(22, 26, .6)}${cloud(248, 12, .5)}</g><g class="mv-float">${g(112, 28, .7, blimp())}</g>
   <path d="${hills}" fill="#b4dfa0" ${S}/><rect x="${X0}" y="130" width="${X1 - X0}" height="390" fill="${GRASS}"/>${scallop(X0, X1, 132)}
   <path d="M${X0},530 H${X1} V654 H${X0}Z" fill="${SEA}"/>
   <path d="M${X0},506 L-4,506 Q100,500 195,506 T394,506 L${X1},506 V525 L394,524 Q300,530 195,524 T-4,526 L${X0},525Z" fill="#f6e3b4" ${S}/>
@@ -2291,7 +2373,8 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
   ${rails(track)}
   <g>${extras}${tree(14, 196, 1)}${tree(376, 200, .95)}${pine(134, 236, .9)}${pine(256, 240, .85)}${tree(124, 362, .9)}${tree(268, 372, .9)}${pine(374, 368, .9)}</g>`;
       },
-      front: (B, Boat) => `${g(132, 488, .68, train())}${dock(195, 508)}${B("harbour")}${Boat(108, 626, .95)}${g(326, 578, 1, island2())}`,
+      track: (o) => o.spread ? "M-400,497 Q-100,499 -6,493 Q195,481 396,493 Q700,503 790,497" : "M-6,493 Q195,481 396,493", train: [132, 488, .68],
+      front: (B, Boat, Train) => `${Train()}${dock(195, 508)}${B("harbour")}${Boat(108, 626, .95)}${g(326, 578, 1, island2())}`,
     },
   };
 
@@ -2322,7 +2405,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
       viewBox: "0 0 1100 622", aspect: "xMidYMid meet", K, pos, sign, taps: {},
       friends: { clock: at("clock", -41, 6), island: [island[0] + 18 * K, island[1] + 4 * K], windmill: at("windmill", -46, 14), cottage: at("cottage", -48, -62) },
       back: () => `<rect x="${X0}" y="-400" width="${X1 - X0}" height="540" fill="#dff0fb"/>
-  ${g(1010, 66, .9, balloonRide())}${cloud(300, 34, .8)}${cloud(640, 22, .6)}${cloud(930, 30, .7)}${cloud(60, 40, .6)}${cloud(-200, 20, .7)}${cloud(1250, 40, .6)}${g(310, 62, .7, blimp())}
+  ${g(1010, 66, .9, balloonRide())}${cloud(300, 34, .8)}${cloud(640, 22, .6)}${cloud(930, 30, .7)}${cloud(60, 40, .6)}${cloud(-200, 20, .7)}${cloud(1250, 40, .6)}<g class="mv-float">${g(310, 62, .7, blimp())}</g>
   <path d="${hill}" fill="#b4dfa0" ${S}/><rect x="${X0}" y="130" width="${X1 - X0}" height="480" fill="${GRASS}"/>${scallop(X0, X1, 132)}
   <path d="${coast}" fill="none" stroke="${INK}" stroke-width="24"/><path d="${coast}" fill="none" stroke="#f6e3b4" stroke-width="20"/>
   <path d="${coast} V1300 H${X0}Z" fill="${SEA}" transform="translate(0 10)"/><path d="${coast}" fill="none" stroke="${INK}" stroke-width="2" transform="translate(0 10)"/>
@@ -2332,7 +2415,8 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
   ${square(pos.clock[0], pos.clock[1], K)}
   ${rails(track)}
   ${trees.map((t) => t[3] ? pine(t[0], t[1], t[2] * K) : tree(t[0], t[1], t[2] * K)).join("")}`,
-      front: (B, Boat) => `${g(330, 487, .68 * K, train())}${dock(880, 500)}${B("harbour")}${Boat(798, 608, .95 * K)}${g(island[0], island[1], K, island2())}${g(560, 600, .8, boat(YEL))}`,
+      track: () => track, train: [330, 487, .68 * K],
+      front: (B, Boat, Train) => `${Train()}${dock(880, 500)}${B("harbour")}${Boat(798, 608, .95 * K)}${g(island[0], island[1], K, island2())}${g(560, 600, .8, boat(YEL))}`,
     };
   })();
 
@@ -2374,6 +2458,39 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
     const pad = 6;
     return [x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad].map((n) => +n.toFixed(1));
   }
+  // ---------- gentle motion: the toy train drives along the track (CSS keyframes, transforms only) ----------
+  // The train is placed by a CSS transform; with motion off (prefers-reduced-motion) it simply stays at its spot.
+  function trackPoints(d) {   // "M x,y Q cx,cy x,y ..." -> points along the curve
+    const n = d.match(/-?[\d.]+/g).map(Number), pts = [[n[0], n[1]]];
+    for (let i = 2; i + 3 < n.length; i += 4) {
+      const [x0, y0] = pts[pts.length - 1], cx = n[i], cy = n[i + 1], x1 = n[i + 2], y1 = n[i + 3];
+      for (let k = 1; k <= 24; k++) { const u = k / 24, a = (1 - u) * (1 - u), b = 2 * u * (1 - u), c = u * u; pts.push([a * x0 + b * cx + c * x1, a * y0 + b * cy + c * y1]); }
+    }
+    return pts;
+  }
+  function trainOn(L, o) {
+    const [x, y, k] = L.train, still = `transform:translate(${x}px,${y}px) scale(${k})`;
+    if (!L.track || o.still) return `<g class="mv-train" style="${still}">${train()}</g>`;
+    // from just off the left edge to just off the right edge of what is shown, a steady pace, then round again
+    let pts = trackPoints(L.track(o));
+    const [r0, r1] = o.trainRange || [pts[0][0] - 90, pts[pts.length - 1][0] + 90];
+    const ext = (p, q, X) => [X, p[1] + (q[1] - p[1]) * (X - p[0]) / ((q[0] - p[0]) || 1)];
+    if (r0 < pts[0][0]) pts.unshift(ext(pts[0], pts[1], r0));
+    if (r1 > pts[pts.length - 1][0]) pts.push(ext(pts[pts.length - 2], pts[pts.length - 1], r1));
+    pts = pts.filter((p) => p[0] >= r0 - 0.01 && p[0] <= r1 + 0.01);
+    const len = [0]; for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const total = len[len.length - 1], dur = Math.max(25, Math.min(40, total / 22)), N = 40, frames = [];
+    for (let f = 0; f <= N; f++) {
+      const want = total * f / N; let i = 1; while (i < len.length - 1 && len[i] < want) i++;
+      const u = (want - len[i - 1]) / ((len[i] - len[i - 1]) || 1), px = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * u, py = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * u;
+      const ang = Math.atan2(pts[i][1] - pts[i - 1][1], pts[i][0] - pts[i - 1][0]) * 180 / Math.PI;
+      frames.push(`${(100 * f / N).toFixed(2)}%{transform:translate(${px.toFixed(1)}px,${py.toFixed(1)}px) rotate(${ang.toFixed(1)}deg) scale(${k})}`);
+    }
+    let j = 0; while (j < pts.length - 1 && pts[j][0] < x) j++;   // start where it usually stands, already on its way
+    const name = "tw-train-" + Math.round(r0) + "-" + Math.round(r1) + "-" + Math.round(total), delay = -(len[j] / total) * dur;
+    return `<style>@keyframes ${name}{${frames.join("")}}</style><g class="mv-train" style="${still};animation:${name} ${dur.toFixed(1)}s linear ${delay.toFixed(1)}s infinite">${train()}</g>`;
+  }
+
   // o.pick: { place: version id }. o.counts: { place: n }. o.friends: up to 5, in the order clock, island, castle,
   //   windmill, cottage; each { id, img, ar, k } (a picture) or { id, svg, ar, k } (a dressed closet drawing); null = nobody.
   // o.on: the place whose sign is pink. o.hide: a place left out (drawn again on top by spotlight()). o.spread: tablets.
@@ -2395,7 +2512,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
   ${B("observatory")}${friend(2)}${B("castle")}${B("windmill")}
   ${B("booknook")}${B("bakery")}${B("clock")}
   ${B("cottage")}${B("fair")}${B("station")}
-  ${L.front(B, (x, y, k) => g(x, y, k, (version("harbour", pick.harbour).boat || boat)()))}
+  ${L.front(B, (x, y, k) => g(x, y, k, (version("harbour", pick.harbour).boat || boat)()), () => trainOn(L, o))}
   ${[0, 1, 3, 4].map(friend).join("")}
   ${signs}
   </svg>`;

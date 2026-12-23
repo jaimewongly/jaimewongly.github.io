@@ -215,3 +215,21 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
   .search:focus-within input { width: auto; flex: 1 1 auto; }
   .hb { padding: 0 11px; gap: 5px; font-size: 13px; }
 }
+
+/* ---------- gentle motion: transforms only, slow, nothing flashes; paused while hidden; none for reduced motion ---------- */
+.town-map .mv-spin { animation: tw-spin 9s linear infinite; }
+.town-map .mv-wheel { animation: tw-spin 12s linear infinite; }
+.town-map .mv-puff { animation: tw-puff 6s ease-in-out infinite; }
+.town-map .mv-float { animation: tw-float 7s ease-in-out infinite; }
+@keyframes tw-spin { to { transform: rotate(360deg); } }
+@keyframes tw-puff {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  70% { transform: translate(2px, -9px) scale(1.18); opacity: 0; }
+  71% { transform: translate(0, 3px) scale(.8); opacity: 0; }
+  100% { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+@keyframes tw-float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(6px, -4px); } }
+.still .town-map .mv-spin, .still .town-map .mv-wheel, .still .town-map .mv-puff, .still .town-map .mv-float, .still .town-map .mv-train { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .town-map .mv-spin, .town-map .mv-wheel, .town-map .mv-puff, .town-map .mv-float, .town-map .mv-train { animation: none !important; }
+}

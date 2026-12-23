@@ -159,6 +159,32 @@
     const room = phoneH - (hdr ? hdr.offsetHeight : 116) - (bar ? bar.offsetHeight : 62);
     return Math.min(innerWidth / 390, Math.max(SMIN, room / HARBOUR_Y));
   }
+  // ---------- gentle motion (Jaime, 2026-12-23): windmill sails turn, chimney puffs drift up and fade, the toy
+  // train drives round, the blimp floats. CSS transforms only (town.css), paused while the tab is hidden, and all
+  // still for prefers-reduced-motion. Found in the drawings themselves, so every swap version joins in.
+  function motion(svg) {
+    if (!svg) return;
+    const wrap = (el, cls, delay) => { const w = document.createElementNS("http://www.w3.org/2000/svg", "g"); w.setAttribute("class", cls);
+      if (delay) w.style.animationDelay = delay; while (el.firstChild) w.appendChild(el.firstChild); el.appendChild(w); };
+    // sails: a group placed at the hub (translate + rotate) holding three or more rotated sails
+    svg.querySelectorAll("g[transform]").forEach((el) => {
+      if (!/^translate\([^)]*\)\s*rotate\(/.test(el.getAttribute("transform"))) return;
+      const sails = [...el.children].filter((c) => c.tagName === "g" && /^rotate\(/.test(c.getAttribute("transform") || ""));
+      if (sails.length >= 3 && !el.closest(".mv-spin")) wrap(el, "mv-spin");
+    });
+    // water wheels (water, stone and timber mills): a dashed rim, rotated spokes and rings, all round one centre
+    svg.querySelectorAll('circle[stroke-dasharray][fill="none"]').forEach((rim) => {
+      const cx = rim.getAttribute("cx"), cy = rim.getAttribute("cy"), parts = [rim];
+      let n = rim.nextElementSibling;
+      while (n && ((n.tagName === "g" && new RegExp(`^rotate\\(\\S+ ${cx} ${cy}\\)$`).test(n.getAttribute("transform") || "")) || (n.tagName === "circle" && n.getAttribute("cx") === cx && n.getAttribute("cy") === cy))) { parts.push(n); n = n.nextElementSibling; }
+      if (parts.filter((q) => q.tagName === "g").length < 3) return;
+      const w = document.createElementNS("http://www.w3.org/2000/svg", "g"); w.setAttribute("class", "mv-wheel"); w.style.transformOrigin = `${cx}px ${cy}px`;
+      rim.parentNode.insertBefore(w, rim); parts.forEach((q) => w.appendChild(q));
+    });
+    // chimney puffs: the house puff shape, drifting one after another
+    let n = 0;
+    svg.querySelectorAll('path[d^="M0,0 q-5,-4 -1,-8"]').forEach((p) => { const host = p.parentNode; if (host && host.tagName === "g" && !host.closest(".mv-puff,.mv-train")) wrap(host, "mv-puff", `${-(n++ * 1.3) % 6}s`); });
+  }
   function render() {
     const isWide = wide(), mid = !isWide && innerWidth > 500;
     const layout = isWide ? "wide" : "phone", L = T.LAYOUTS[layout];
@@ -166,7 +192,12 @@
     // phones: if the Harbour would sit under the Keep playing bar on first load, draw the town a little smaller (never
     // below SMIN, so the signs stay readable) with scenery either side, so at least part of the Harbour shows
     const phone = !isWide && !mid, s = phone ? phoneScale() : 1, shrink = phone && s < innerWidth / 390 - 0.005;
-    let svg = T.draw(layout, { pick, counts: counts(), friends: friends(), on: isWide ? open : null, hide: lit, spread: mid || shrink });
+    // the train runs from just off the left of what's shown to just off the right
+    let trainRange = null;
+    if (isWide) { const sx = Math.min(innerWidth / 1100, ($("map").clientHeight || innerHeight - 76) / 622), vw = innerWidth / sx; trainRange = [550 - vw / 2 - 40, 550 + vw / 2 + 110]; }
+    else if (mid || shrink) { const m = $("map"), vw = mid ? Math.min(1150, 652 * (m.clientWidth || innerWidth) / (m.clientHeight || 652)) : innerWidth / s; trainRange = [195 - vw / 2 - 40, 195 + vw / 2 + 110]; }
+    else trainRange = [-40, 500];
+    let svg = T.draw(layout, { pick, counts: counts(), friends: friends(), on: isWide ? open : null, hide: lit, spread: mid || shrink, trainRange });
     let vb = L.viewBox, aspect = L.aspect || "xMinYMin slice";
     if (shrink) {
       const vw = innerWidth / s;
@@ -180,6 +211,7 @@
     }
     view = { layout, vb, aspect };
     $("map").innerHTML = svg.replace(/<\/svg>\s*$/, tapLayer(layout) + "</svg>");
+    motion($("map").querySelector("svg"));
     drawSpot();
   }
 
@@ -381,6 +413,7 @@
     if (!w && innerWidth > 500) { clearTimeout(rT); rT = setTimeout(render, 120); }
     else if (!w && innerWidth !== phoneW) { phoneW = innerWidth; phoneH = innerHeight; clearTimeout(rT); rT = setTimeout(render, 120); }
   });
+  document.addEventListener("visibilitychange", () => document.body.classList.toggle("still", document.hidden));
   // a game opened from here and then Back: the page may come from the back-forward cache
   addEventListener("pageshow", (e) => { if (e.persisted) { Object.assign(tapped, obj("arcade.played")); bar(); } });
 
