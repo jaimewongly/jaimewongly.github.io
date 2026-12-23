@@ -77,15 +77,25 @@
     return g;
   }
 
-  // A two-loop bow (one silhouette: loops and tails, outlined as one piece), centred on the knot.
+  // A perky two-loop bow, centred on the knot: see-through loops (the parcel shows through each one),
+  // two long notched tails and a round knot. Jaime's pick, 2026-12-23 (option B2, shrunk a little so
+  // the tails end inside the parcel with a gap above its bottom edge).
   function bow(cx, cy, s) {
-    const d = `M0,0 C-6,-12 -22,-16 -24,-6 C-26,4 -12,6 0,0 C12,6 26,4 24,-6 C22,-16 6,-12 0,0 Z`;
-    const t = `M-2,1 L-12,19 L-7,17 L-4,21 L1,3 Z M2,1 L12,19 L7,17 L4,21 L-1,3 Z`;
-    return `<g class="bow" transform="translate(${cx},${cy}) scale(${s})">` +
-      `<path d="${t}" fill="#ff8fa6" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>` +
-      `<path d="${d}" fill="#ff8fa6" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>` +
-      `<path d="M-17,-5 C-14,-8 -9,-7 -6,-3 M17,-5 C14,-8 9,-7 6,-3" fill="none" stroke="#e8687f" stroke-width="2" stroke-linecap="round"/>` +
-      `<path d="M-4.5,-4 Q0,-6.5 4.5,-4 Q6,0 4.5,4 Q0,6.5 -4.5,4 Q-6,0 -4.5,-4 Z" fill="#ff7393" stroke="${O}" stroke-width="2.2"/>` +
+    const K = 0.86;                                              // the art is drawn a touch big; this fits it to the parcel
+    const w = Math.max(1.5, Math.min(2.2, 2.6 * s)) / (s * K);   // outline stays about 1.5-2.2px on screen at every sheet size
+    const F = "#ff8fa6";
+    const outer = `M-1,1 C-1,-12 -11,-23 -21,-18.5 C-32,-13 -26,5 -1,1 Z`;
+    const hole = `M-7.5,-3 C-8.5,-9 -13,-15 -18.5,-13 C-24.5,-10.5 -20.5,-1.5 -7.5,-3 Z`;
+    // the loop's inner edge: brown on big bows; on small sheets brown would swallow the pink, so it goes darker pink
+    const inner = s >= 0.65 ? `stroke="${O}" stroke-width="${w * 0.8}"` : `stroke="#ee708c" stroke-width="${w * 0.6}"`;
+    const half =
+      `<path d="M-4,2 C-7,10 -14,18 -20.5,24.5 L-13.5,24 L-10.5,28 C-6.5,20 -1,12 2,5 Z" fill="${F}" stroke="${O}" stroke-width="${w}" stroke-linejoin="round"/>` +
+      `<path d="${outer} ${hole}" fill="${F}" fill-rule="evenodd"/>` +
+      `<path d="${outer}" fill="none" stroke="${O}" stroke-width="${w}" stroke-linejoin="round"/>` +
+      `<path d="${hole}" fill="none" ${inner} stroke-linejoin="round"/>`;
+    return `<g class="bow" transform="translate(${cx},${cy}) scale(${s * K})">` +
+      half + `<g transform="scale(-1,1)">${half}</g>` +
+      `<circle cx="0" cy="0" r="6.2" fill="#ff7393" stroke="${O}" stroke-width="${w}"/>` +
       `</g>`;
   }
 
