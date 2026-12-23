@@ -34,6 +34,23 @@ window.ARCADE_KIND = {
   "plain-crossword": "Crossword", "balloon-heights": "Futoshiki", "kakuro": "Kakuro", "carousel": "Rotation puzzle",
 };
 
+// PLACE: where each game lives in the arcade town (town.html, Jaime approved 2026-12-23). Every game on the shelf
+// needs one: a game left out still shows in the town, in the Town Square sheet under "New", with a console warning.
+// Places: castle, observatory, windmill, booknook, bakery, cottage, fair, station, harbour.
+window.ARCADE_PLACE = {
+  "chess-pals": "castle", "spider-solitaire": "castle", "sparkle-swap": "castle", "galaxies": "castle",
+  "little-constellations": "observatory", "snowfall-stars": "observatory", "noon-and-moon": "observatory",
+  "carrot-patch": "windmill", "tile-garden": "windmill", "lantern-festival": "windmill",
+  "teacup-cryptics": "booknook", "plain-crossword": "booknook", "fours-company": "booknook", "sunny-stacks": "booknook",
+  "patchwork-sums": "booknook", "kakuro": "booknook",
+  "cookie-box": "bakery", "double-bubble": "bakery", "cake-stacks": "bakery", "sweet-sleuth": "bakery", "sunny-slice": "bakery",
+  "hamster-tubes": "cottage", "sock-drawer": "cottage", "yarn-paws": "cottage", "stuffy-sort": "cottage", "picross": "cottage",
+  "dress-up": "cottage",
+  "big-top-meadow": "fair", "carousel": "fair", "balloon-heights": "fair",
+  "slitherlink": "station", "masyu": "station", "crossroads": "station", "parcel-post": "station", "circuit-trace": "station",
+  "little-lagoons": "harbour", "fish-tanks": "harbour", "toy-box": "harbour", "balance": "harbour",
+};
+
 window.ARCADE_ORDER = [
   "hamster-tubes",
   "little-lagoons",
