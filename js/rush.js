@@ -1256,20 +1256,17 @@ class RushScene extends Phaser.Scene {
       if (t.pizza) this.pizzaView(t.pizza, t.pizza, t.x + 125, t.y + 48 + (t.pizza.size === 2 ? -6 : 0), 37, bakeLook(t.pizza, bt), 5.5);
     }
 
-    // What the chef is carrying: each pizza rides on a wooden peel, held close by its stubby handle at belly
-    // height and tipped well up at his side (the second one, with the serving tray, goes out the other side).
-    // The peel is drawn in front of him, and then his own paw (that bit of his picture, drawn once more) goes
-    // on top of the handle, so he's holding it.
-    const ch = this.chef, dep = this.chefC.depth, py = ch.y - 21 + this.lion.y;
-    const F = PIZZA_CAST.CHEF, lk = this.lion.frame.width / F.w;
+    // What the chef is carrying: each pizza rides on a wooden peel, tipped well up at his side (the second
+    // one, with the serving tray, goes out the other side). It's held the way the closet's friends hold their
+    // things (its Star wand): the whole peel is drawn on top of him, with the rounded end of its handle lying
+    // on his paw, a little past the paw's middle. Nothing else is drawn for the paw.
+    // (The closet's paw spot for Lion is 66 out from his middle and 36 above his feet, in his drawing's units.)
+    const ch = this.chef, dep = this.chefC.depth, py = ch.y - 36 * CHEF_SCALE + this.lion.y;
     this.hands.forEach((p, i) => {
-      const s = i === 0 ? 1 : -1, gx = ch.x + s * 43, tilt = 0.55, reach = 73;
-      this.fx('peel' + i, 'peel', gx, py, dep + 0.4).setDisplaySize(128, 96).setFlipX(s > 0).setOrigin(s > 0 ? 7 / 128 : 121 / 128, 0.5).setRotation(-s * tilt);
+      const s = i === 0 ? 1 : -1, gx = ch.x + s * 66 * CHEF_SCALE, tilt = 0.55, reach = 71;
+      this.fx('peel' + i, 'peel', gx, py, dep + 0.4).setDisplaySize(128, 96).setFlipX(s > 0).setOrigin(s > 0 ? 9 / 128 : 119 / 128, 0.5).setRotation(-s * tilt);
       const bx = gx + s * reach * Math.cos(tilt), by = py - reach * Math.sin(tilt);
       this.pizzaView(p, p, bx + (p.size === 1 ? -3 : 0), by - (p.size === 2 ? 5 : 0), 35, bakeLook(p, bt), dep + 0.41);
-      const paw = this.fx('paw' + i, this.lion.texture.key, ch.x, ch.y + this.lion.y, dep + 0.5)
-        .setOrigin(0.5, (F.feet - F.top) / F.h).setDisplaySize(F.w * CHEF_SCALE, F.h * CHEF_SCALE).setAngle(this.lion.angle);
-      paw.setCrop((F.w / 2 + s * 65 - 19) * lk, (203 - F.top - 17) * lk, 38 * lk, 34 * lk);
     });
 
     // customers' order bubbles, with their patience hearts inside
