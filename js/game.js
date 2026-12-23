@@ -441,7 +441,7 @@
     `<div><svg viewBox="0 0 20 20">${star(10, 10.5, GOLD, 8.5)}</svg>Gold star: a right flavour in the right spot</div>` +
     `<div><svg viewBox="0 0 20 20">${star(10, 10.5, CHOC, 8.5)}</svg>Chocolate star: a right flavour in the wrong spot</div>`;
   $("how-flavours").innerHTML = T.KINDS.map((k) => `<span>${T.svg(k, { face: true })}${T.NAMES[k]}</span>`).join("");
-  const openHow = () => { if (how.showModal) how.showModal(); else how.setAttribute("open", ""); };
+  const openHow = () => { if (how.showModal) how.showModal(); else how.setAttribute("open", ""); how.scrollTop = 0; };
   $("help").addEventListener("click", openHow);
   $("how-ok").addEventListener("click", () => { how.close ? how.close() : how.removeAttribute("open"); save.seenHow = true; persist(); });
 
