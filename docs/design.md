@@ -115,6 +115,21 @@ Score = 1 per tier-1 step, 2 per tier-2, 3 per tier-3, 6 + depth per tier-4. The
 - **Hints:** if something is sitting in a home it can't keep, the hint wiggles it first ("Pip might be happier somewhere else"). Otherwise the hint lights up **the plushie with only one possible home** and its shelf. On Medium and Hard, when no such plushie exists, it lights up the shelf or rule that does the work (a fill or counting step) with the one-line reason from the grader. Unlimited hints, and they don't count against anything.
 - **Win:** every spot filled with no glowing chips. The plushies do a little happy wiggle, felt-heart confetti falls once (no strobe, and a still frame for reduced motion), then the "Next puzzle" card.
 
+
+---
+
+## 4b. Open seats (Jaime, 2026-12-22): four seats on every shelf
+
+Every shelf shows **four ghost seats**, so the screen no longer tells you how many plushies each shelf takes. The rules alone decide it. The engine's `generate(level, seed, tries, { open: true })` makes these puzzles. Each shelf seats up to 4, the hidden answer still uses 1–4 per shelf, and every plushie must be seated.
+
+- The "shelf fill" step (tier 2) no longer exists, since nothing says a shelf must be full. Counting rules ("exactly 1 red tag", "at least 3 bears") do that work instead.
+- Count rules are judged once every plushie is seated, but going *over* an "exactly" limit glows at once.
+- 20 samples per level all had exactly one answer, generated in under 4 s each.
+  - **Easy:** 2–4 rules, and nearly every plushie has one obvious home from the start.
+  - **Medium:** 4–6 rules, score 8–18.
+  - **Hard:** 5–9 rules, score 13–24.
+- Ghost seats are soft plushie shapes (ears, round head, arms, body, feet) with a dashed edge, drawn on the back panel.
+
 ---
 
 ## 5. Worked examples (from the engine)
@@ -201,6 +216,6 @@ Score = 1 per tier-1 step, 2 per tier-2, 3 per tier-3, 6 + depth per tier-4. The
 **Stuffy Sort** (Jaime, 2026-12-22). Other ideas were Stitch Sort, Plushie Pack, Plushie Shelf and Cozy Cubbies.
 
 ## 7. Open questions for Jaime
-- **Layout:** a honey oak bookcase with a scalloped top and carved heart, rules carved into each plank's front edge, and planks inside the frame (Jaime, 2026-12-22). Plushies rest on the plank's top face with a flat contact shadow, so they don't float. Still to pick: how open spots look (soft niche, felt cushions or ghost outline; see `docs/mockups/honey-oak-spots.png`).
+- **Layout:** a honey oak bookcase with a scalloped top and carved heart, rules carved into each plank's front edge, and planks inside the frame (Jaime, 2026-12-22). Plushies rest on the plank's top face with a flat contact shadow, so they don't float. Open spots are plushie-shaped ghost seats, four on every shelf (section 4b; `docs/mockups/honey-oak-round3.png`).
 - **Plushie look:** still being tested in the dress-up session. Settled so far: one-piece round feet with pads, a plain rectangle tag, brown dashed seams (head, nose line, body), a bow tie on every plushie, and no knee patch. The puzzle needs the bow tie and the tag, and from Medium up the chest heart.
 - **Name:** Stuffy Sort (Jaime, 2026-12-22).

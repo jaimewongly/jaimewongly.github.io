@@ -22,6 +22,7 @@
   ];
   const COLOURS = ["red", "blue", "yellow", "green"];
   const FAMS = ["bear", "rodent", "stripy"];
+  const SEATS = 4;
 
   // ---------- chips ----------
   // { k: "fam", v } | { k: "tie", v } (bow-tie colour) | { k: "tag", v } (tag colour) | { k: "heart" }
@@ -73,9 +74,10 @@
     return true;
   }
   // which rules does this shelf currently break? (for gentle feedback) full = shelf is full
-  function brokenRules(puz, shelfIdx, members) {
+  // done = every plushie is seated (open-seat puzzles only judge counts then)
+  function brokenRules(puz, shelfIdx, members, done) {
     const shelf = puz.shelves[shelfIdx], out = [];
-    const full = members.length >= shelf.cap;
+    const full = puz.open ? !!done : members.length >= shelf.cap;
     shelf.rules.forEach((r, ri) => {
       if (r.t === "only" || r.t === "no") { if (members.some((p) => !staticFit(p, { rules: [r] }))) out.push(ri); }
       else {
@@ -89,7 +91,7 @@
   function isSolution(puz, assign) {
     const by = puz.shelves.map(() => []);
     assign.forEach((s, i) => by[s].push(puz.plushies[i]));
-    return by.every((m, s) => m.length === puz.shelves[s].cap && brokenRules(puz, s, m).length === 0);
+    return by.every((m, s) => (puz.open ? m.length <= puz.shelves[s].cap : m.length === puz.shelves[s].cap) && brokenRules(puz, s, m, true).length === 0);
   }
 
   // ---------- exact solver: enumerate solutions (up to limit) ----------
@@ -162,7 +164,7 @@
       const f = freeOf(puz, st, s);
       if (f < 0) return true;
       const L = U.filter((i) => cands(puz, st, i).includes(s));
-      if (L.length < f) return true;
+      if (!puz.open && L.length < f) return true;
       for (const r of puz.shelves[s].rules) {
         if (!r.chip || r.t === "no") continue;
         const have = placedMatching(puz, st, s, r.chip);
@@ -170,7 +172,7 @@
         const need = r.n - have;
         if (need > 0 && L.filter((i) => matches(puz.plushies[i], r.chip)).length < need) return true;
         if (need > f) return true;
-        if (r.t === "exactly" && need >= 0 && L.filter((i) => !matches(puz.plushies[i], r.chip)).length < f - need) return true;
+        if (!puz.open && r.t === "exactly" && need >= 0 && L.filter((i) => !matches(puz.plushies[i], r.chip)).length < f - need) return true;
       }
     }
     return false;
@@ -184,8 +186,8 @@
       if (c.length === 1) return { tier: 1, kind: "home", place: [[i, c[0]]], why: P[i].name + " has only one possible home: shelf " + (c[0] + 1) + "." };
     }
     if (maxTier < 2) return null;
-    // T2: a shelf whose free spots equal the plushies that can still go there
-    for (let s = 0; s < S.length; s++) {
+    // T2: a shelf whose free spots equal the plushies that can still go there (only when every seat gets filled)
+    for (let s = 0; s < S.length && !puz.open; s++) {
       const f = freeOf(puz, st, s); if (f === 0) continue;
       const L = U.filter((i) => cands(puz, st, i).includes(s));
       if (L.length === f) return { tier: 2, kind: "fill", place: L.map((i) => [i, s]), why: "Shelf " + (s + 1) + " has " + f + " spot" + (f > 1 ? "s" : "") + " and only " + names(L.map((i) => P[i].name)) + " can go there." };
@@ -208,7 +210,7 @@
       }
       // exactly rules: if the non-matching plushies are needed to fill the rest
       for (const r of S[s].rules) {
-        if (r.t !== "exactly") continue;
+        if (puz.open || r.t !== "exactly") continue;
         const need = r.n - placedMatching(puz, st, s, r.chip);
         const nonX = L.filter((i) => !matches(P[i], r.chip));
         if (need >= 0 && nonX.length === f - need && nonX.length > 0) return { tier: 3, kind: "count-rest", place: nonX.map((i) => [i, s]), why: "Shelf " + (s + 1) + " can take only " + need + " more " + chipText(r.chip, need !== 1) + ", so its other spots go to " + names(nonX.map((i) => P[i].name)) + "." };
@@ -321,7 +323,7 @@
   }
   function filterSols(puz, sols) { return sols.filter((a) => isSolution(puz, a)); }
 
-  function generateOne(R, level) {
+  function generateOne(R, level, opts) {
     const L = LEVELS[level];
     const caps = R.pick(L.caps).slice();
     const n = caps.reduce((a, b) => a + b, 0);
@@ -331,8 +333,9 @@
     const solution = new Array(n);
     let k = 0;
     caps.forEach((c, s) => { for (let j = 0; j < c; j++) solution[order[k++]] = s; });
-    const shelves = caps.map((cap) => ({ cap, rules: [] }));
-    const puz = { level, plushies: P, shelves, solution };
+    const open = !!(opts && opts.open);   // open seats: every shelf shows SEATS seats, and how many get used is part of the puzzle
+    const shelves = caps.map((cap) => ({ cap: open ? SEATS : cap, rules: [] }));
+    const puz = { level, open, plushies: P, shelves, solution };
     const chips = chipUniverse(P, L);
     const members = shelves.map((_, s) => P.map((_, i) => i).filter((i) => solution[i] === s));
     const pool = [];
@@ -386,10 +389,10 @@
     puz.path = g.path;
     return puz;
   }
-  function generate(level, seed, tries) {
+  function generate(level, seed, tries, opts) {
     const R = rng(seed);
     for (let t = 0; t < (tries || 4000); t++) {
-      const p = generateOne(R, level);
+      const p = generateOne(R, level, opts);
       if (p) { p.seed = seed; p.attempt = t; return p; }
     }
     return null;
