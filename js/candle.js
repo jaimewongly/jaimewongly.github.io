@@ -125,10 +125,7 @@ window.CAKE_WIN = (() => {
     { name: "Black Forest", icing: "#fffaf3", sponge: "#c99a72", edge: "drip", fh: 0.36, jam: "#c84f6c", lace: false,
       row: { half: (th, step) => Math.min(0.95, th * 0.15), gap: 1.9, draw: (x, y, h, px, i) => cherry(x, y - h * 0.95, h, px, 0) },
       top: px => cherry(20 - 4.9, 6 - 1.25, 1.45, px, -1) + cherry(20 + 4.9, 6 - 1.25, 1.45, px, 1),
-      // two cherries on one stalk, in front of two shards of chocolate
-      crown: px => `<path d="M17.2 3.6 L15.9 -2.6 L19.6 3.2 Z M22.6 3.4 L24.6 -1.8 L21 3 Z" fill="#a87650" stroke="${O}" stroke-width="${f(1.8 * px)}" stroke-linejoin="round"/>
-        <path d="M18.3 0.6 Q18.6 -3 20.4 -4.4 Q21.6 -2.6 21.7 0.4" fill="none" stroke="${O}" stroke-width="${f(1.8 * px)}" stroke-linecap="round"/>
-        <path d="M20.4 -4.4 q1.7 -1.2 3 -.2 q-1.4 1.1 -3 .2Z" fill="${LEAF}" stroke="${O}" stroke-width="${f(1.5 * px)}" stroke-linejoin="round"/>` + cherry(20 - 1.75, 1.9, 1.7, px, 0) + cherry(20 + 1.75, 1.7, 1.7, px, 0) },
+      crown: px => cherry(20, 1.1, 2.3, px, 1) },                                                         // one big cherry, in the middle
     { name: "Blueberry", icing: "#a8d8fa", edge: "wave", fh: 0.34, jam: "#6f8fe0", lace: false,
       row: { half: (th, step) => Math.min(0.85, step * 0.36), gap: 1.5, draw: (x, y, h, px) => blueberry(x, y - h * 0.9, h, px) },
       top: px => blueberry(20 - 5.6, 6 - 1.0, 1.0, px) + blueberry(20 - 4.3, 6 - 1.15, 1.2, px) + blueberry(20 + 5.6, 6 - 1.0, 1.0, px) + blueberry(20 + 4.3, 6 - 1.15, 1.2, px),
