@@ -925,7 +925,7 @@
   }
   function stopDemo() { clearTimeout(demoTimer); demo = null; }
   function openHelp() {
-    $("help").showModal();
+    $("help").showModal(); $("help").scrollTop = 0;
     if (!reduced()) startDemo(); else { const { muddled } = demoBoard(); demo = makeBoard($("demo-svg"), "rb3x4", muddled); }
   }
   $("help-btn").addEventListener("click", openHelp);
