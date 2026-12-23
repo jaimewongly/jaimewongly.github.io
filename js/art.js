@@ -324,7 +324,7 @@ window.ART = (() => {
   }
   function skyLayer() {
     const cloudSVG = `<svg viewBox="-33 -30 66 32"><path d="M-30 0Q-30 -14 -14 -13Q-6 -28 10 -20Q30 -20 30 0Z" fill="${C.cloud}" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
-    const birdSVG = `<svg viewBox="-11 -7 22 9"><path class="wing" d="M-10 0Q-5 -4.5 0 0Q5 -4.5 10 0" fill="none" stroke="${O}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const birdSVG = `<svg viewBox="-11 -7 22 9"><g class="wing"><path d="M-10 -2.6Q-5.4 -6.4 -1.2 -1.2Q0 0.4 1.2 -1.2Q5.4 -6.4 10 -2.6" fill="none" stroke="${O}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-0.4" r="1.7" fill="${O}"/></g></svg>`;
     const cloud = (y, k, dur, delay, p) => `<div class="it drift" style="--y:${y - 30 * k};--k:${k};--p:${p};animation-duration:${dur}s;animation-delay:${delay}s"><div class="cloud">${cloudSVG}</div></div>`;
     const bird = (y, k, dur, delay, flap, p) => `<div class="it drift" style="--y:${y - 6 * k};--k:${k};--p:${p};animation-duration:${dur}s;animation-delay:${delay}s"><div class="bob" style="animation-delay:${delay / 7}s"><div class="bird" style="animation-duration:${flap}s;animation-delay:${delay / 3}s">${birdSVG}</div></div></div>`;
     return `<style>
@@ -440,11 +440,8 @@ ${bird(360, 1, 62, -12, 7.5, "22%")}${bird(392, 1, 78, -50, 9, "70%")}${bird(340
     const pop = ph < 0.25 ? 0 : ph < 0.3 ? (ph - 0.25) / 0.05 : ph < 0.6 ? 1 : ph < 0.65 ? 1 - (ph - 0.6) / 0.05 : 0;
     if (pop > 0 && tx - 40 > x0) {
       ctx.save(); ctx.beginPath(); ctx.rect(tx - 50, ty - 40, 100, 41); ctx.clip();
-      ctx.translate(0, (1 - pop) * 28); ctx.strokeStyle = O; ctx.lineWidth = 2.4;
-      ctx.fillStyle = "#b8dc95"; ctx.beginPath(); ctx.moveTo(tx + 20, ty - 4); ctx.quadraticCurveTo(tx + 34, ty - 20, tx + 44, ty - 6); ctx.quadraticCurveTo(tx + 40, ty + 3, tx + 20, ty); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = O; ctx.beginPath(); ctx.arc(tx + 36, ty - 9, 2.4, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#9fcf7c"; ctx.beginPath(); ctx.moveTo(tx - 28, ty); ctx.quadraticCurveTo(tx - 2, ty - 32, tx + 26, ty); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = "#6fa65a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(tx - 16, ty - 6); ctx.lineTo(tx - 6, ty - 14); ctx.lineTo(tx + 6, ty - 6); ctx.lineTo(tx + 16, ty - 14); ctx.stroke();
+      ctx.translate(0, (1 - pop) * 28);
+      popTurtle(ctx, tx, ty);
       ctx.restore();
       ctx.strokeStyle = C.foam; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(tx - 34, ty + 1); ctx.lineTo(tx + 50, ty + 1); ctx.stroke();
     }
@@ -454,6 +451,29 @@ ${bird(360, 1, 62, -12, 7.5, "22%")}${bird(392, 1, 78, -50, 9, "70%")}${bird(340
     ctx.strokeStyle = O; ctx.lineWidth = 3;
     ctx.beginPath(); for (let x = x0; x <= x1 + 20; x += 20) { x === x0 ? ctx.moveTo(x, wave(x)) : ctx.lineTo(x, wave(x)); } ctx.stroke();
     ctx.restore();
+  }
+  // the pop-up turtle (Mr. Picky, 2026-12-23): same place, size and greens as before; the shell plates are now in the outline
+  // colour, and he has a rounder head with an eye glint, a cheek and a smile
+  function popTurtle(ctx, tx, ty) {
+    ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.strokeStyle = O; ctx.lineWidth = 2.4;
+    // neck and head, behind the shell
+    ctx.fillStyle = "#b8dc95";
+    ctx.beginPath(); ctx.moveTo(tx + 16, ty); ctx.quadraticCurveTo(tx + 22, ty - 10, tx + 27, ty - 12);
+    ctx.bezierCurveTo(tx + 29, ty - 22, tx + 46, ty - 22, tx + 47, ty - 11); ctx.bezierCurveTo(tx + 47.6, ty - 3, tx + 38, ty + 1, tx + 30, ty); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = O; ctx.beginPath(); ctx.ellipse(tx + 39.4, ty - 13, 1.9, 2.7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(tx + 40.1, ty - 14.2, 0.75, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ffb0c0"; ctx.beginPath(); ctx.ellipse(tx + 36, ty - 7.4, 3, 1.9, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = 1.7; ctx.beginPath(); ctx.moveTo(tx + 41, ty - 6.6); ctx.quadraticCurveTo(tx + 43.4, ty - 4.6, tx + 45.6, ty - 7); ctx.stroke();
+    // the shell: one dome, a centre plate and plate lines in the outline colour
+    const dome = () => { ctx.beginPath(); ctx.moveTo(tx - 28, ty); ctx.bezierCurveTo(tx - 28, ty - 30, tx + 26, ty - 30, tx + 26, ty); ctx.closePath(); };
+    ctx.lineWidth = 2.4; ctx.fillStyle = "#9fcf7c"; dome(); ctx.fill();
+    ctx.save(); dome(); ctx.clip();
+    ctx.fillStyle = "#c2e3a2"; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(tx - 9, ty + 2); ctx.lineTo(tx - 7, ty - 13); ctx.lineTo(tx + 5, ty - 13); ctx.lineTo(tx + 7, ty + 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(tx - 7, ty - 13); ctx.lineTo(tx - 11, ty - 24); ctx.moveTo(tx + 5, ty - 13); ctx.lineTo(tx + 9, ty - 24);
+    ctx.moveTo(tx - 8, ty - 6); ctx.lineTo(tx - 28, ty - 8); ctx.moveTo(tx + 6, ty - 6); ctx.lineTo(tx + 26, ty - 8); ctx.stroke();
+    ctx.restore();
+    ctx.lineWidth = 2.4; dome(); ctx.stroke();
   }
   // ---------- SVG for the tray ----------
   // px: pixels per world unit. The tray passes one shared value for every piece in a level, so the
