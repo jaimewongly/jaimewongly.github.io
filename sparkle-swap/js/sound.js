@@ -271,6 +271,8 @@ window.SND = (() => {
       [N.A6, N.E6, N.C7, N.G6].forEach((f, i) => v.bell({ at: 0.12 + i * 0.05, f, vol: 0.03, parts: INST.chime, len: 0.6, wet: 0.45 })); }); },
     // Relax milestones and a Levels target reached on the bar: Glock Pair (house section)
     section() { lab(LEVEL.section, (v) => { v.bell({ f: N.G5, vol: 0.06, parts: INST.glock, wet: 0.3 }); v.bell({ at: 0.08, f: N.C6, vol: 0.06, parts: INST.glock, wet: 0.3 }); }); },
+    // a Relax board with no moves left and no new best: two soft glock notes settling down
+    over() { lab(LEVEL.section, (v) => { v.bell({ f: N.E6, vol: 0.05, parts: INST.glock, wet: 0.4 }); v.bell({ at: 0.16, f: N.C6, vol: 0.05, parts: INST.glock, wet: 0.4 }); }); },
     // level / daily done: a music-box run up to a little sparkle
     win() { lab(LEVEL.win, (v) => {
       [N.G5, N.C6, N.E6, N.G6, N.C7].forEach((f, i) => v.bell({ at: i * 0.08, f, vol: 0.09, parts: INST.musicBox, wet: 0.35 }));

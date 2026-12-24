@@ -32,7 +32,7 @@
   <main class="layout" id="layout">
     <section class="side" aria-label="Game mode and score">
       <div class="modes" role="radiogroup" aria-label="How do you want to play?">
-        <button class="mode" role="radio" data-mode="zen"><span class="mi" data-icon="flower"></span><b>Relax</b><small>No limits, just play</small></button>
+        <button class="mode" role="radio" data-mode="zen"><span class="mi" data-icon="flower"></span><b>Relax</b><small>Beat your best</small></button>
         <button class="mode" role="radio" data-mode="levels"><span class="mi" data-icon="star"></span><b>Levels</b><small>Reach the target</small></button>
         <button class="mode" role="radio" data-mode="daily"><span class="mi" data-icon="calendar"></span><b>Daily</b><small>Today's board</small></button>
       </div>
@@ -68,7 +68,7 @@
       <h3 class="sp-h">Special gems</h3>
       <ul class="sp-list" id="help-specials"></ul>
       <p class="note">No timers and no rush. If you pause, a gentle hint glows after a few seconds. Every gem has its own shape as well as its own colour.</p>
-      <p class="note"><span data-icon="flower"></span> <b>Relax</b> goes on forever. <span data-icon="star"></span> <b>Levels</b> have a target score. <span data-icon="calendar"></span> <b>Daily</b> is the same board for everyone today.</p>
+      <p class="note"><span data-icon="flower"></span> <b>Relax</b> has no move limit: play until the board runs out of moves, and try to beat your best. <span data-icon="star"></span> <b>Levels</b> have a target score. <span data-icon="calendar"></span> <b>Daily</b> is the same board for everyone today.</p>
       <button class="big-btn" data-close>Let's play!</button>
     </div>
   </div>
@@ -110,8 +110,8 @@
   <script src="../house/js/house-kit.js?v=20261224" data-wake-hint="off"></script>
   <script src="js/gems.js?v=20261224art"></script>
   <script src="js/engine.js?v=20261220r"></script>
-  <script src="js/sound.js?v=20261224wake"></script>
-  <script src="js/game.js?v=20261224nostreak"></script>
+  <script src="js/sound.js?v=20261224end"></script>
+  <script src="js/game.js?v=20261224end"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
