@@ -215,9 +215,13 @@
   renderShelf();
   if (query) setQuery(query);
   // Opening a game from its tile counts as playing it (covers games with no save to read). Hearts toggle in place.
+  // Haptics (the iPhone app only: its app-bridge.js defines window.cozyHaptic; on the website nothing happens):
+  // a select tick on opening a game, a light tap on a heart (Jaime, 2026-12-23)
+  const buzz = (k) => { try { if (window.cozyHaptic) window.cozyHaptic(k); } catch (x) { /* fine */ } };
   const onShelfClick = (e) => {
     const h = e.target.closest("button.fav");
     if (h) {
+      buzz("light");
       const on = toggleFav(h.dataset.fav);
       renderFilters();
       if (filter === "favs") { // its tile leaves: keep keyboard focus on the next heart (or "Show all games")
@@ -232,7 +236,7 @@
       renderFavRow();
       return;
     }
-    const a = e.target.closest("a[data-id]"); if (a) markPlayed(a.dataset.id);
+    const a = e.target.closest("a[data-id]"); if (a) { buzz("select"); markPlayed(a.dataset.id); }
   };
   $("shelf").addEventListener("click", onShelfClick);
   $("favrow").addEventListener("click", onShelfClick);
