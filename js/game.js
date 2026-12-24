@@ -604,9 +604,10 @@
     // the win sound waits a moment for the typewriter page to roll up (it plays once, also on a skip)
     let rang = false;
     // haptics: medium on the solve (40 ms after the last letter's tick), a light tap as the keys start
-    // typing, heavy on the DING (0.88 s into the win sound), success once the card has settled
+    // typing, a light one as the carriage zips back (0.6 s into the win sound), heavy on the DING (0.88 s),
+    // success once the card has settled
     buzz("medium", 0.04);
-    const ring = () => { if (!rang) { rang = true; if (!reduced) buzz("light", 0.01); buzz("heavy", 0.89); sfx.win(); } };
+    const ring = () => { if (!rang) { rang = true; if (!reduced) { buzz("light", 0.01); buzz("light", 0.61); } buzz("heavy", 0.89); sfx.win(); } };
     if (reduced) ring();
     const idx = MODELS.indexOf(M);
     const m = Math.floor(S.t / 60), s = S.t % 60;
