@@ -150,11 +150,11 @@ window.WINS = (() => {
   function bubble(parent, text, maxW, tailDx) {
     const g = el(parent, "g"), lines = wrap(text, maxW);
     const w = bubbleW(text, maxW), h = lines.length * 21 + 18, d = clamp(tailDx || 0, -w / 2 + 22, w / 2 - 22);
-    el(g, "rect", { x: -w / 2, y: -h, width: w, height: h, rx: 14, fill: CREAM, stroke: O, "stroke-width": 2.6 });
     // the tail leans toward the side it points to
-    const lean = clamp((tailDx || 0) - d, -14, 14) * 0.5;
-    el(g, "path", { d: `M${d - 10} -1.5 L${d - 2 + lean} 14 L${d + 8} -1.5`, fill: CREAM, stroke: O, "stroke-width": 2.6, "stroke-linejoin": "round" });
-    el(g, "rect", { x: d - 12, y: -5, width: 22, height: 4.5, fill: CREAM });
+    const lean = clamp((tailDx || 0) - d, -14, 14) * 0.5, r = 14, L = -w / 2, R = w / 2;
+    // bubble and tail are one outline, so the tail joins the bottom edge with no gap, notch or second line
+    el(g, "path", { d: `M${L + r} ${-h}H${R - r}A${r} ${r} 0 0 1 ${R} ${-h + r}V${-r}A${r} ${r} 0 0 1 ${R - r} 0H${d + 8}L${d - 2 + lean} 14L${d - 10} 0H${L + r}A${r} ${r} 0 0 1 ${L} ${-r}V${-h + r}A${r} ${r} 0 0 1 ${L + r} ${-h}Z`,
+      fill: CREAM, stroke: O, "stroke-width": 2.6, "stroke-linejoin": "round" });
     lines.forEach((l, i) => { const t = el(g, "text", { x: 0, y: -h + 23 + i * 21, "text-anchor": "middle", "font-family": "Fredoka, system-ui, sans-serif", "font-size": 17, "font-weight": 500, fill: "#5a4636" }); t.textContent = l; });
     return g;
   }

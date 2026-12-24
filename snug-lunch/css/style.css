@@ -39,8 +39,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ---------- the photo string on the wall ---------- */
 .photos { position: relative; display: block; width: 100%; max-width: 560px; height: 68px; margin: 0 auto; padding: 0; border: 0; background: none; }
 .photos .string { position: absolute; left: 12px; right: 12px; top: 10px; height: 16px; border-top: 3px solid #9a6f4c; border-radius: 50% 50% 0 0 / 100% 100% 0 0; transform: scaleY(-1); transform-origin: 50% 0; }
-.photos::before, .photos::after { content: ""; position: absolute; top: 4px; width: 11px; height: 11px; border-radius: 50%; background: #b9855a; border: 2.5px solid var(--outline); }
-.photos::before { left: 6px; } .photos::after { right: 6px; }
+/* the two nails the string hangs from: each sits right on its end of the string (the string's ends are 6 px above this
+   box, 12 px in from each side), and is a little smaller than before. They used to float 18 px below the ends. */
+.photos::before, .photos::after { content: ""; position: absolute; top: -9.5px; width: 9px; height: 9px; border-radius: 50%; background: #b9855a; border: 2px solid var(--outline); z-index: 1; }
+.photos::before { left: 7.5px; } .photos::after { right: 7.5px; }
 .pols { position: absolute; left: 22px; right: 22px; top: 8px; display: flex; justify-content: center; gap: 8px; }
 .pol { position: relative; width: 42px; height: 51px; padding: 4px 4px 9px; background: var(--paper); border: 2.5px solid var(--outline); border-radius: 4px;
   transform: rotate(var(--tilt, 0deg)); transform-origin: 50% 0; margin-top: 6px; }
@@ -56,7 +58,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .album-btn { margin-top: 8px; font-size: 14px; padding: 5px 12px; align-self: flex-start; width: auto; }
 .album { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 14px 10px; margin: 10px 0; }
 .pol.big { width: auto; height: auto; margin: 0; padding: 6px 6px 4px; }
-.pol.big .ph { aspect-ratio: 1; }
+/* a square photo that sets its own height. (It used to be "100% of the frame's height" as well, which goes round in a
+   circle in a frame as tall as its photo: the sheet could be laid out twice at two sizes, moving Close from under a finger.) */
+.pol.big .ph { height: auto; aspect-ratio: 1; }
 .pol.big figcaption { text-align: center; font-size: 14px; font-weight: 500; margin-top: 3px; }
 @keyframes pinup { 0% { transform: translateY(-40px) rotate(-30deg); opacity: 0; } 60% { opacity: 1; } 100% { transform: rotate(var(--tilt, 0deg)); opacity: 1; } }
 
@@ -104,7 +108,9 @@ button.pk-done:active { transform: translateY(1px); }
 .who { width: 54px; height: 54px; flex: none; padding: 0; border-radius: 50%; overflow: hidden; background: var(--cream); border: 2.5px solid var(--outline); box-shadow: 0 3px 0 var(--ledge); }
 .who svg { width: 100%; height: 100%; display: block; }
 .say { flex: 1; min-width: 0; font-size: 14.5px; padding: 6px 10px; }
-.say::before { content: ""; position: absolute; left: -9px; top: calc(50% - 6px); width: 11px; height: 11px; background: var(--paper);
+/* the tail: a little square turned on its corner, centred on the bubble's own left edge (not on the words), with its
+   top and bottom corners tucked just inside the outline, so it joins the same on one line of words and on three */
+.say::before { content: ""; position: absolute; left: -5.8px; top: calc(50% - 5px); width: 10px; height: 10px; background: var(--paper);
   border-left: 2.5px solid var(--outline); border-bottom: 2.5px solid var(--outline); transform: rotate(45deg); }
 .say.pop { animation: pop .3s ease-out; }
 .boxline { display: table; margin: 8px auto 6px; font-size: 13.5px; font-weight: 500; background: var(--cream); border: 2px solid var(--outline); border-radius: 999px; padding: 0 12px; }
