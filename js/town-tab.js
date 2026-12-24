@@ -78,6 +78,7 @@
     $("etabs").addEventListener("click", (e) => {
       const b = e.target.closest("[data-jump]"); if (!b) return;
       const row = $("er-" + b.dataset.jump); if (!row) return;
+      if (!b.classList.contains("on") && window.cozyHaptic) window.cozyHaptic("select");   // the iPhone app only
       markTab(b.dataset.jump);
       jumpLock = 1;
       const y = row.getBoundingClientRect().top + window.scrollY - $("etabs").getBoundingClientRect().height - 8;
@@ -90,7 +91,7 @@
       const place = b.dataset.swap, id = b.dataset.v;
       if (T.version(place, pick[place]).id === id) return;
       const v = obj("cozy.town"); v.v = 1; v[place] = id; put("cozy.town", JSON.stringify(v));
-      pick[place] = id; play("hat", +b.dataset.i || 0);
+      pick[place] = id; if (window.cozyHaptic) window.cozyHaptic("light"); play("hat", +b.dataset.i || 0);
       redrawRow(place);
       const nb = $("rows").querySelector(`[data-swap="${place}"][data-v="${CSS.escape(id)}"]`); if (nb) nb.focus({ preventScroll: true });
     });

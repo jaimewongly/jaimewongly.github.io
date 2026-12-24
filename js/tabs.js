@@ -8,6 +8,8 @@
   const ls = (() => { try { return window.localStorage; } catch (e) { return null; } })();
   const get = (k) => { try { return ls ? ls.getItem(k) : null; } catch (e) { return null; } };
   const set = (k, v) => { try { ls && ls.setItem(k, v); } catch (e) { /* private mode */ } };
+  // haptics (the iPhone app only; on the website window.cozyHaptic is missing): a tick when you choose another tab
+  nav.addEventListener("click", (e) => { const a = e.target.closest(".ct"); if (a && !a.classList.contains("on") && window.cozyHaptic) window.cozyHaptic("select"); });
   const town = nav.querySelector('[data-tab="town"]');
   const here = nav.dataset.here;
   if (!town) return;

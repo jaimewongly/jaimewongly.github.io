@@ -917,6 +917,10 @@
 
   // ---------------- sound: Sound Lab's set for the closet (js/sound.js); nothing plays while sound is off ----------------
   function play(kind, n) { if (!window.CLOSET_SOUND) return; CLOSET_SOUND.on = own.sound; CLOSET_SOUND.play(kind, n); }
+  // Haptics (the iPhone app only; on the website window.cozyHaptic is missing and nothing happens). They follow
+  // their own switch, never the sound switch. select = choosing (a friend, a tab, a wallpaper, lifting a photo),
+  // light = putting a thing on, back to the usual look, pinning up or taking down; medium = a whole new look.
+  const buzz = (kind) => { if (window.cozyHaptic) window.cozyHaptic(kind); };
   // Jaime (batch 12): no delayed "tucked away" chime after a change, just the one sound per tap
   const saved = () => {};
   if (!window.__CLOSET_HEADLESS && window.HOUSE_KIT && HOUSE_KIT.tapSound) HOUSE_KIT.tapSound(() => play("tap"));
@@ -946,7 +950,7 @@
     const shown = friend.pieces.filter((p) => !hatOff(friend, p));
     if (!shown.includes(piece)) piece = hatPiece(friend) || shown[0];
     $("tabs").innerHTML = shown.map((p) => `<button class="tab${p === piece ? " on" : ""}" data-p="${p.id}" role="tab" aria-selected="${p === piece}">${p.label}</button>`).join("");
-    $("tabs").querySelectorAll(".tab").forEach((b) => b.onclick = () => { piece = friend.pieces.find((p) => p.id === b.dataset.p); drawTabs(); drawTiles(); });
+    $("tabs").querySelectorAll(".tab").forEach((b) => b.onclick = () => { const np = friend.pieces.find((p) => p.id === b.dataset.p); if (np !== piece) buzz("select"); piece = np; drawTabs(); drawTiles(); });
   }
   function drawTiles() {
     const cur = curOf(friend, piece), base = selOf(friend), colours = friend.hatColours.includes(piece.id);
@@ -971,8 +975,8 @@
     if (!wearOn(friend, piece, o)) return;
     const allNow = friend.pieces.every((p) => chosen(friend, p) !== usualOf(friend, p));
     // a new thing (a hat, glasses, a tie, an outfit) pops; a new colour dings; a whole new look gets the flourish
-    if (allNow && !allBefore) { if (window.CLOSET_SOUND) CLOSET_SOUND.cancelSaved(); play("done"); }
-    else { play(o.f || o.head || o.neck || o.face || o.outfit ? "hat" : "wear", piece.options.indexOf(o)); saved(); }
+    if (allNow && !allBefore) { if (window.CLOSET_SOUND) CLOSET_SOUND.cancelSaved(); play("done"); buzz("medium"); }
+    else { buzz("light"); play(o.f || o.head || o.neck || o.face || o.outfit ? "hat" : "wear", piece.options.indexOf(o)); saved(); }
     drawStage(true); drawTabs(); drawTiles(); refreshPickerFace();
     const hp = hatPiece(friend);
     if (piece === hp && o === home(hp)) { const cols = friend.pieces.filter((p) => friend.hatColours.includes(p.id)).map((p) => p.label);
@@ -985,7 +989,7 @@
   }
   function pickFriend(f) {
     if (f === friend) return;
-    friend = f; piece = f.pieces[0]; own.friend = f.id; saveOwn(); play("friend", FRIENDS.indexOf(f));
+    friend = f; piece = f.pieces[0]; own.friend = f.id; saveOwn(); buzz("select"); play("friend", FRIENDS.indexOf(f));
     $("friends").querySelectorAll(".fr").forEach((b) => { const on = b.dataset.f === f.id; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
     drawStage(true); drawTabs(); drawTiles();
   }
@@ -1026,7 +1030,7 @@
     }
     $("line").innerHTML = h;
     // a long name in a small photo: a touch smaller type rather than cut off
-    $("line").querySelectorAll(".pol .nm").forEach((n) => { for (let fs = 12; n.scrollWidth > n.clientWidth && fs > 9; ) n.style.fontSize = (fs -= 0.5) + "px"; });
+    $("line").querySelectorAll(".pol .nm").forEach((n) => { for (let fs = parseFloat(getComputedStyle(n).fontSize) || 12; n.scrollWidth > n.clientWidth && fs > 9; ) n.style.fontSize = (fs -= 0.5) + "px"; });
     // the whole cast, to pin from
     const left = L.filter((x) => !x).length;
     $("castHead").textContent = left ? `Tap a friend to pin them up, or drag them to a spot (${left} ${left === 1 ? "spot" : "spots"} left)` : "The wall is full. Tap a photo to take it down, or drag a friend onto one to swap.";
@@ -1040,13 +1044,13 @@
     if (i < 0) { wallHint("The wall is full. Tap a photo to take it down first."); play("tap"); return; }
     const from = L.indexOf(id), was = L[i];
     if (from === i) return;
-    if (from >= 0) { L[from] = was; L[i] = id; setSpots(L); play("wear", i); wallHint(was ? `${f.name} and ${BY[was].name} swapped spots.` : `${f.name} moved.`); return; }
-    L[i] = id; setSpots(L); play("hat", i);
+    if (from >= 0) { L[from] = was; L[i] = id; setSpots(L); buzz("light"); play("wear", i); wallHint(was ? `${f.name} and ${BY[was].name} swapped spots.` : `${f.name} moved.`); return; }
+    L[i] = id; setSpots(L); buzz("light"); play("hat", i);
     wallHint(was ? `${f.name} is up, and ${BY[was].name} is back in the list.` : `${f.name} is up on the wall.`);
   }
   function takeDown(i) {
     const L = spots(), id = L[i]; if (!id) return;
-    L[i] = null; setSpots(L); play("reset"); wallHint(`${BY[id].name} is off the wall.`);
+    L[i] = null; setSpots(L); buzz("light"); play("reset"); wallHint(`${BY[id].name} is off the wall.`);
   }
   const wallHint = (m) => { $("wallHint").textContent = m || ""; };
 
@@ -1061,7 +1065,7 @@
       const f = BY[d.id], g = document.createElement("div");
       g.className = "drag-ghost"; g.innerHTML = `<span class="ring">${drawFriend(f, selOf(f), f.head, 60)}</span>`;
       document.body.appendChild(g); d.ghost = g; move(d.x, d.y);
-      document.body.classList.add("dragging"); d.src.classList.add("lifted"); play("tap");
+      document.body.classList.add("dragging"); d.src.classList.add("lifted"); buzz("select"); play("tap");
     };
     const move = (x, y) => {
       d.ghost.style.transform = `translate(${x - 34}px, ${y - 40}px)`;
@@ -1134,7 +1138,7 @@
       `<button class="paper${id === w ? " on" : ""}" data-w="${id}" aria-label="${name} wallpaper" aria-pressed="${id === w}" title="${name}"></button>`).join("");
     $("papers").querySelectorAll(".paper").forEach((b) => b.onclick = () => {
       if (own.paper === b.dataset.w) return;
-      own.paper = b.dataset.w; saveOwn(); play("paper"); drawPapers();
+      own.paper = b.dataset.w; saveOwn(); buzz("select"); play("paper"); drawPapers();
       hint(`${b.title} wallpaper is up.`);
     });
   }
@@ -1148,7 +1152,7 @@
     drawPicker(); drawStage(false); drawTabs(); drawTiles(); drawSnd(); drawPapers();
     const on = $("friends").querySelector(".fr.on"); if (on) on.scrollIntoView({ block: "nearest", inline: "center" });
     $("reset").onclick = () => {
-      delete wardrobe[friend.id]; saveWardrobe(); play("reset"); saved();
+      delete wardrobe[friend.id]; saveWardrobe(); buzz("light"); play("reset"); saved();
       drawStage(true); drawTabs(); drawTiles(); refreshPickerFace(); hint(`${friend.name} is back in the usual look.`);
     };
     $("chev").onclick = () => { const r = $("friends"); r.scrollBy({ left: r.clientWidth * 0.7, behavior: reduced() ? "auto" : "smooth" }); };
@@ -1157,7 +1161,8 @@
     $("snd").onclick = () => { own.sound = !own.sound; saveOwn(); drawSnd(); play("tap"); };
     $("howBtn").onclick = () => how(true);
     $("howOk").onclick = () => how(false);
-    $("how").addEventListener("click", (e) => { if (e.target === $("how")) how(false); });
+    // a tap anywhere closes it: the backdrop, the card itself, or its button (iPad fix brief)
+    $("how").addEventListener("click", () => how(false));
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("how").hidden) how(false); });
     // another tab (or, later, a game) changed the wardrobe: show it
     window.addEventListener("storage", (e) => {

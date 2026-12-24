@@ -23,6 +23,8 @@ body {
 button { font-family: inherit; color: inherit; }
 #app { max-width: 1040px; margin: 0 auto; padding-bottom: 28px; }
 .hf .snd.muted { opacity: 1; }
+/* the title plate starts 26px under the notch in every game (body already pads by the safe-area inset) */
+.hf { padding-top: 26px; }
 
 /* ---------- friend picker: a scrolling row of round faces ---------- */
 .friends {
@@ -93,6 +95,23 @@ button { font-family: inherit; color: inherit; }
 .drag-ghost .ring svg { display: block; width: 100%; height: 100%; }
 body.dragging { -webkit-user-select: none; user-select: none; }
 .pol:focus-visible { outline: 3px solid var(--berry); outline-offset: 3px; border-radius: 6px; }
+/* iPad (2026-12-23): the wall grows with the screen, bigger photos and faces (phones unchanged) */
+@media (min-width: 700px) and (min-height: 700px) {
+  .wall { max-width: 760px; }
+  .board { --rope: 34px; padding: 16px 14px 18px; }
+  .board-title { font-size: 23px; }
+  .line { height: calc(var(--rope) + 162px); }
+  .pol { max-width: 124px; }
+  .pol .fr { max-width: 100px; padding: 5px 5px 0; }
+  .pol .nm { height: 28px; line-height: 28px; font-size: 15px; }
+  .wall-cap { font-size: 16px; margin: 16px 8px; }
+  .cast { padding: 16px 14px 8px; }
+  .cast-head { font-size: 18px; margin-bottom: 14px; }
+  .cast-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 14px 6px; }
+  .cf .ring { width: 78px; height: 78px; }
+  .cf .pin { width: 13px; height: 21px; margin-left: 20px; }
+  .cf .nm { font-size: 14px; margin-top: 5px; }
+}
 .ask { position: relative; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; margin: 4px auto 0; padding: 7px 9px; font-size: 14px; width: max-content; max-width: 100%;
   background: var(--paper); border: 2.5px solid var(--ink); border-radius: 14px; font-weight: 600; }
 .ask .btn, .ask .btn.ghost { margin: 0; min-height: 36px; padding: 4px 12px; font-size: 14px; }
@@ -222,6 +241,7 @@ body.wp-sprig .stage { background-image: url("data:image/svg+xml,%3Csvg xmlns='h
 /* ---------- the Town tab: the arcade town's building swaps ---------- */
 .town { background: var(--paper); border: 2.5px solid var(--ink); border-radius: 18px; padding: 10px 14px 16px; margin: 2px 12px 0; box-shadow: 0 4px 0 var(--shadow); }
 @media (min-width: 700px) { .town { max-width: 640px; margin: 2px auto 0; } .town .etabs { flex-wrap: wrap; justify-content: center; } }
+@media (min-width: 700px) and (min-height: 700px) { .town { max-width: 760px; } }   /* iPad: as wide as the Photo wall */
 .town-cap { margin: 2px 0 4px; font-size: 14px; font-weight: 500; text-align: center; color: var(--ink-soft); }
 .town-wait { margin: 30px 0; text-align: center; font-weight: 600; color: var(--ink-soft); }
 .town .etabs { position: sticky; top: 0; z-index: 2; display: flex; gap: 7px; overflow-x: auto; margin: 0 -14px 4px; padding: 8px 14px 10px; background: var(--paper);
