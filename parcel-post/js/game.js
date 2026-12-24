@@ -45,17 +45,21 @@
 
   // ---------- current game ----------
   let n, diff, idx, puz, parcels, hist, elapsed, done, gameKey, loadToken = 0;
+  // the day the Daily on screen belongs to: fixed when the sheet is loaded, so a sheet started before
+  // midnight and finished after it is still filed under the day it was dealt for
+  let dailyKey = null;
   let clueAt = []; // cell -> clue index, or -1
   let cs = 48, pad = 8;
   const mode = () => S.mode;
   const comboKey = () => n + "-" + diff;
   function keyFor() {
-    if (mode() === "daily") return "daily-" + today();
+    if (mode() === "daily") return "daily-" + dailyKey;
     return (mode() === "endless" ? "endless-" : "sheet-") + comboKey();
   }
 
   async function loadGame(nn, dd, force) {
-    if (mode() === "daily") { const d = dailySpec(); nn = d.n; dd = d.diff; }
+    dailyKey = mode() === "daily" ? today() : null;
+    if (dailyKey) { const d = dailySpec(); nn = d.n; dd = d.diff; }
     n = nn; diff = dd;
     if (mode() !== "daily") S.cur = { n, diff };
     gameKey = keyFor();
@@ -63,7 +67,9 @@
     // a saved sheet is only used when it's whole, so a damaged save can't stop the game
     const box = q => q && [q.r, q.c, q.h, q.w].every(Number.isInteger);
     const whole = q => !!q && typeof q === "object" && Array.isArray(q.parcels) && q.parcels.every(box);
-    const usable = whole(saved) && saved.p && saved.p.n === n && Array.isArray(saved.p.clues) && Array.isArray(saved.p.sol) && (force === undefined || force === "keep");
+    // a finished sheet has to really be finished: its parcels must wrap its own puzzle
+    const usable = whole(saved) && saved.p && saved.p.n === n && Array.isArray(saved.p.clues) && Array.isArray(saved.p.sol) && (force === undefined || force === "keep")
+      && (!saved.done || wraps(saved.p, saved.parcels));
     const token = ++loadToken;
     setRunning(false);
     clearFx();
@@ -72,16 +78,25 @@
       idx = Number.isInteger(saved.idx) ? saved.idx : 0; puz = saved.p; parcels = saved.parcels; hist = Array.isArray(saved.hist) ? saved.hist : []; elapsed = saved.time || 0; done = !!saved.done;
     } else {
       let seed;
-      if (mode() === "daily") { idx = 0; seed = hash("daily-" + today()); }
+      if (dailyKey) { idx = 0; seed = hash("daily-" + dailyKey); }
       else if (mode() === "endless") { idx = -1; seed = force === "same" && puz ? puz.seed : (Math.random() * 4294967296) >>> 0; }
       else { idx = typeof force === "number" ? force : nextUnsolved(saved && Number.isInteger(saved.idx) ? saved.idx : -1); seed = hash("sheet-" + n + "-" + diff + "-" + idx); }
-      const daily = mode() === "daily" && S.daily[today()];
+      const day = dailyKey;
       $("loading").hidden = false;
       const p = await makePuzzle(n, diff, seed);
       if (token !== loadToken) return;
       $("loading").hidden = true;
       puz = p; parcels = []; hist = []; elapsed = 0; done = false;
-      if (whole(daily)) { parcels = daily.parcels; done = true; elapsed = daily.time || 0; }
+      const daily = day && S.daily[day];
+      if (whole(daily) && wraps(p, daily.parcels)) { parcels = daily.parcels; done = true; elapsed = daily.time || 0; }
+      else if (daily) {
+        // a result that doesn't fit today's sheet was filed under the wrong day (a Daily started before
+        // midnight and finished after). Hand it back to the day it was played for, and let today be played.
+        const same = JSON.stringify(daily.parcels);
+        const home = Object.keys(S.games).find(k => k.startsWith("daily-") && k !== "daily-" + day && S.games[k] && S.games[k].done && JSON.stringify(S.games[k].parcels) === same);
+        if (home && !S.daily[home.slice(6)]) S.daily[home.slice(6)] = daily;
+        delete S.daily[day];
+      }
     }
     $("loading").hidden = true;
     clueAt = Array(n * n).fill(-1);
@@ -95,6 +110,21 @@
     renderChrome();
     if (done) { $("board").classList.add("won"); bowsAll(); }
     setRunning(true);
+  }
+
+  // do these parcels wrap this puzzle? Every square covered once, each parcel holding one stamp of its own size
+  function wraps(p, list) {
+    if (!p || !Array.isArray(p.clues) || !Array.isArray(list) || list.length !== p.clues.length) return false;
+    const N = p.n, own = Array(N * N).fill(-1);
+    for (let i = 0; i < list.length; i++) {
+      const b = list[i];
+      if (!b || ![b.r, b.c, b.h, b.w].every(Number.isInteger) || b.r < 0 || b.c < 0 || b.h < 1 || b.w < 1 || b.r + b.h > N || b.c + b.w > N) return false;
+      for (let y = b.r; y < b.r + b.h; y++) for (let x = b.c; x < b.c + b.w; x++) { if (own[y * N + x] >= 0) return false; own[y * N + x] = i; }
+    }
+    if (own.includes(-1)) return false;
+    const got = new Set();
+    for (const [r, c, k] of p.clues) { const i = own[r * N + c], b = list[i]; if (got.has(i) || b.h * b.w !== k) return false; got.add(i); }
+    return true;
   }
 
   function nextUnsolved(after) {
@@ -608,7 +638,7 @@
     if (isBest) S.best[bk] = t;
     if (mode() === "sheets") { const L = S.solved[comboKey()] || (S.solved[comboKey()] = []); if (!L.includes(idx)) L.push(idx); }
     else if (mode() === "endless") S.solved["endless-" + comboKey()] = (S.solved["endless-" + comboKey()] || 0) + 1;
-    else S.daily[today()] = { time: t, parcels };
+    else S.daily[dailyKey || today()] = { time: t, parcels };
     persist();
     renderChrome();
     showTime();
