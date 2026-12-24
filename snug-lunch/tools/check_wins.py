@@ -1,13 +1,16 @@
-"""Snug Lunch: does every lunch, at every size, reach its win and play all three shows?
+"""Snug Lunch: does every lunch, at every size, reach its win and play the feast?
 
     python snug-lunch/tools/check_wins.py [boxes-per-size, default 12]
 
 Opens the game in one headless browser (the smoke robot's own little driver), and for every lunch at Easy, Medium
 and Hard packs the first boxes with the answer, then
-  - steps each show (the feast, lid and bow, picnic) from start to end by hand, moving and still, with a
-    different friend each time: any error fails, and so does a show whose length differs from the others'
-    (every size lasts the same; bigger boxes go through their foods faster);
-  - for one box of each size, plays the win for real: the show must be on screen and the card must follow.
+  - steps the feast (and the two shows no longer in the rotation, lid and bow and the picnic, so they keep
+    working for the GIF tools) from start to end by hand, moving and still, with a different friend each time:
+    any error fails, and so does a show whose length differs between boxes (every size lasts the same; bigger
+    boxes go through their foods faster);
+  - checks the game's list of shows is the feast alone;
+  - for one box of each size, plays the win for real, each from a different old turn counter: the feast must be
+    on screen ("Yummy!") and the card must follow.
 Stops its browser and web server when done. Exit code 1 if anything failed.
 """
 import json, os, subprocess, sys, time
@@ -51,9 +54,9 @@ LIVE = """(async () => {
   BENTO.S.friend = "capy"; BENTO.S.winIdx = %(w)d;
   BENTO.startGame({ pack: %(pack)s, band: %(band)s, i: 0 }); BENTO.fill(99);
   const t0 = performance.now(), host = document.getElementById("winHost"), card = document.getElementById("endCard");
-  let seen = 0;
-  while (card.hidden && performance.now() - t0 < 30000) { if (!host.hidden) seen = Math.max(seen, host.querySelectorAll("svg *").length); await new Promise((r) => setTimeout(r, 100)); }
-  const out = { won: BENTO.G.won, seen, card: !card.hidden, secs: +((performance.now() - t0) / 1000).toFixed(1) };
+  let seen = 0, feast = false;
+  while (card.hidden && performance.now() - t0 < 30000) { if (!host.hidden) { seen = Math.max(seen, host.querySelectorAll("svg *").length); feast = feast || host.textContent.includes("Yummy!"); } await new Promise((r) => setTimeout(r, 100)); }
+  const out = { won: BENTO.G.won, seen, feast, card: !card.hidden, secs: +((performance.now() - t0) / 1000).toFixed(1) };
   BENTO.toMenu(); return JSON.stringify(out);
 })()"""
 
@@ -80,7 +83,7 @@ def main():
                 for k, v in r["durs"].items():
                     durs.setdefault(k, {}).setdefault(band, []).extend(v)
                 bad += len(r["bad"])
-                print(f"{pack:10} {band:7} {N} boxes x 3 shows:", "ok" if not r["bad"] else "FAILED " + json.dumps(r["bad"])[:1200], flush=True)
+                print(f"{pack:10} {band:7} {N} boxes:", "ok" if not r["bad"] else "FAILED " + json.dumps(r["bad"])[:1200], flush=True)
         print("\nHow long each show lasts, in seconds (shortest to longest over every box tried):")
         for show, per in durs.items():
             line = ", ".join(f"{band} {min(v):.2f} to {max(v):.2f}" for band, v in per.items())
@@ -89,10 +92,14 @@ def main():
             if not same:
                 bad += 1
             print(f"  {show:7} {line}  {'(the same everywhere)' if same else 'NOT the same on every size'}")
-        print("\nThe real win, one box of each size (breakfast, Capy):")
-        for w, band in enumerate(bands):
+        shows = json.loads(b.js("JSON.stringify(WINS.list.map((s) => s.id))"))
+        if shows != ["feast"]:
+            bad += 1
+        print("\nThe game's shows:", shows, "ok" if shows == ["feast"] else "FAILED: should be the feast alone")
+        print("\nThe real win, one box of each size (breakfast, Capy), from old turn counters 1, 2 and 3:")
+        for w, band in enumerate(bands, 1):
             o = json.loads(b.js(LIVE % dict(w=w, pack=json.dumps("breakfast"), band=json.dumps(band)), timeout=60))
-            ok = o["won"] and o["seen"] > 20 and o["card"]
+            ok = o["won"] and o["seen"] > 20 and o["feast"] and o["card"]
             bad += 0 if ok else 1
             print(f"  {band:7}", "ok" if ok else "FAILED", o, flush=True)
         errs = [e for e in b.take_events() if e["method"] == "Runtime.exceptionThrown"]

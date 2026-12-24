@@ -1,4 +1,6 @@
-// Snug Lunch: the win shows. Three long, showy, skippable treats (the feast is every other one), taken in turn by game.js.
+// Snug Lunch: the win show. Every win is the feast (Jaime, 2026-12-24: "let's only keep the feast for everything"): long,
+// showy and skippable. The lid-and-bow and picnic shows are still drawn here (the GIF tools can play them by id) but
+// are no longer in WINS.list, so the game never picks them.
 //
 //   WINS.list                      [{ id, name }]
 //   WINS.play(id, host, opts)      -> { done: Promise, skip(), seek(t) }
@@ -475,8 +477,9 @@ window.WINS = (() => {
   }
 
   const SHOWS = { feast, lid, picnic };
-  // the feast is the main show: every other win is a feast, with the lid and the picnic taking turns in between
-  const list = [{ id: "feast", name: "The feast" }, { id: "lid", name: "Lid and bow" }, { id: "feast", name: "The feast" }, { id: "picnic", name: "Picnic on the hill" }];
+  // the shows the game takes turns through: only the feast now. (It was feast, lid, feast, picnic; an old save's turn
+  // counter is simply taken round this one-show list.)
+  const list = [{ id: "feast", name: "The feast" }];
 
   function ensureCss() {
     if (document.getElementById("wins-css")) return;
