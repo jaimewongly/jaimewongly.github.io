@@ -132,6 +132,9 @@
     return { x: p.x, y: p.y };
   }
   board.addEventListener("pointerdown", (e) => {
+    // a block we think is still held, but this is the same pointer pressing again or the only finger on the glass:
+    // the phone never told us the last finger lifted, so let that block go first
+    if (drag && (e.pointerId === drag.id || (e.pointerType !== "mouse" && e.isPrimary))) dropStale();
     if (done || drag || (e.pointerType === "mouse" && e.button !== 0)) return;
     const p = pt(e), c = Math.floor(p.x / S), r = Math.floor(p.y / S);
     let k = -1;
@@ -172,6 +175,15 @@
   window.addEventListener("pointerup", endDrag);   // a finger lifted off the board still drops the block
   window.addEventListener("pointermove", (e) => { if (drag && e.target !== board && !board.contains(e.target)) board.dispatchEvent(new PointerEvent("pointermove", e)); });
   board.addEventListener("lostpointercapture", endDrag);
+  // safety net: some phones (in the app) now and then never say the finger lifted, and the block stayed "held", so the
+  // whole board stopped answering. With no finger on the glass nothing is held, and nothing stays held when the
+  // game goes to the background. The block settles where it was let go, the same as a normal drop.
+  function dropStale() { if (drag) endDrag({ pointerId: drag.id }); }
+  window.addEventListener("touchend", (e) => { if (drag && e.touches.length === 0) setTimeout(dropStale, 0); });
+  window.addEventListener("touchcancel", (e) => { if (drag && e.touches.length === 0) dropStale(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) dropStale(); });
+  window.addEventListener("pagehide", dropStale);
+  window.addEventListener("blur", dropStale);
 
   function afterMove() {
     persist(); updateStatus();
