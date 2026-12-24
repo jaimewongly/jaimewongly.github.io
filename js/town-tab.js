@@ -81,7 +81,8 @@
       if (!b.classList.contains("on") && window.cozyHaptic) window.cozyHaptic("select");   // the iPhone app only
       markTab(b.dataset.jump);
       jumpLock = 1;
-      const y = row.getBoundingClientRect().top + window.scrollY - $("etabs").getBoundingClientRect().height - 8;
+      // the chips stick just under the iPhone clock (their CSS top is the safe area), so the row stops below them there
+      const y = row.getBoundingClientRect().top + window.scrollY - $("etabs").getBoundingClientRect().height - (parseFloat(getComputedStyle($("etabs")).top) || 0) - 8;
       window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
       setTimeout(() => { jumpLock = 0; }, 700);
     });

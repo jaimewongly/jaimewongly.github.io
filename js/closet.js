@@ -1188,6 +1188,10 @@
     });
     // back from the closet with new outfits (the page may come from the back/forward cache)
     window.addEventListener("pageshow", (e) => { if (e.persisted) { Object.assign(own, readJSON(OWN) || {}); reread(); drawSnd(); drawWall(); } });
+    // a turned phone or iPad: the photos change size, so the names are fitted again
+    // (only when the width really changed: a phone's address bar sliding away is a resize too)
+    let rz, lastW = window.innerWidth;
+    window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (window.innerWidth === lastW || document.body.classList.contains("dragging")) return; lastW = window.innerWidth; drawWall(); }, 150); });
   }
   // reread what's saved (another page may have changed it): used by js/visit.js, which draws visiting friends elsewhere
   const reread = () => { wardrobe = loadWardrobe().w; favs = readFavs(); };
