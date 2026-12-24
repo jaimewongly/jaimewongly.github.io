@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/house-frame.css?v=20261223n">
-  <link rel="stylesheet" href="css/menu.css?v=20261223n">
+  <link rel="stylesheet" href="css/house-frame.css?v=20261223o">
+  <link rel="stylesheet" href="css/menu.css?v=20261223o">
   <style>
     .hf { --hf-title: #d2604c; --hf-tag: #a07a62; --hf-shadow: #ebd3b3; }
     .hf .hf-orn { left: -15px; top: -13px; }
@@ -29,6 +29,8 @@
     .menu-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 12px; }
     .menu-tab { padding: 5px 11px 6px; border-radius: 999px; font: 600 14px/1 Fredoka, "Trebuchet MS", system-ui, sans-serif; text-decoration: none;
       color: #7a4e32; background: var(--tab, #fffaf3); border: 2.2px solid #7a4e32; box-shadow: 0 2.5px 0 #c99560; }
+    .menu-tab { position: relative; }
+    .menu-tab::after { content: ""; position: absolute; left: -3px; right: -3px; top: -10px; bottom: -10px; }   /* a 44 px finger target, same look */
     .menu-tab:active { transform: translateY(2px); box-shadow: 0 .5px 0 #c99560; }
     .menu-section { background: #d2604c; color: #fffaf3; scroll-margin-top: 14px; }
     /* each lunch's own card: its little box, packed with its real foods, and how far you've got */
@@ -73,12 +75,12 @@
     </main>
     <a class="menu-back" href="./">Back to the kitchen</a>
   </div>
-  <script src="js/house-icons.js?v=20261223n"></script>
-  <script src="js/puzzle.js?v=20261223n"></script>
-  <script src="js/pool.js?v=20261223n"></script>
-  <script src="js/art.js?v=20261223n"></script>
-  <script src="js/menu.js?v=20261223n"></script>
-  <script src="js/menu-foods.js?v=20261223n"></script>
+  <script src="js/house-icons.js?v=20261223o"></script>
+  <script src="js/puzzle.js?v=20261223o"></script>
+  <script src="js/pool.js?v=20261223o"></script>
+  <script src="js/art.js?v=20261223o"></script>
+  <script src="js/menu.js?v=20261223o"></script>
+  <script src="js/menu-foods.js?v=20261223o"></script>
   <script>
     (() => {
       const T = ART.THEMES, esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

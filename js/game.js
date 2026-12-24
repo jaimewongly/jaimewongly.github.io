@@ -163,8 +163,10 @@
     try { const V = window.COZY_VISIT; return ((V && V.favourites && V.favourites()) || []).filter((id) => typeof id === "string" && ID.test(id) && nameOf(id)).slice(0, 5); } catch (e) { return []; }
   }
   function drawPhotos() {
-    const ids = favs();
+    const ids = favs(), was = $("photos").hidden;
     $("photos").hidden = !ids.length;
+    // the photos arrive a moment after the box is sized: give the box its room again (phones hide them while packing)
+    if (was !== $("photos").hidden && G && !$("game").hidden && !drag && !kb) requestAnimationFrame(fit);
     $("pols").innerHTML = ids.map((id, i) => `<span class="pol" style="--tilt:${[-4, 3, -2, 4, -3][i]}deg"><span class="peg"></span><span class="ph">${photoSvg(id)}</span></span>`).join("");
     $("photos").setAttribute("aria-label", "Photos of your favourite friends: " + ids.map(nameOf).join(", "));
     $("albumBtn").textContent = S.photos.length ? `Lunch photos (${S.photos.length})` : "Lunch photos";
@@ -196,13 +198,13 @@
   }
   function drawMenu() {
     drawPanel();
-    $("contBtn").hidden = !S.game;
+    $("contBtn").hidden = !begun(S.game);
     if (S.game) $("contBtn").textContent = `Carry on: ${T[S.game.pack].name}, ${BAND_NAME[S.game.band].toLowerCase()} box ${S.game.i + 1}`;
     // each lunch's card: a little box packed with that lunch's real foods (drawn once the art has loaded; until then
     // the box waits empty, never with stand-in blocks)
     const ready = ART.hasArt();
     $("packs").innerHTML = PACKS.map((p) => {
-      const bd = bandOf(p), key = keyOf(p, bd), n = S.box[key] || 0, lv = PZ.sample(p), foods = ART.foodsFor(lv, {}), going = S.games[key];
+      const bd = bandOf(p), key = keyOf(p, bd), n = S.box[key] || 0, lv = PZ.sample(p), foods = ART.foodsFor(lv, {}), going = begun(S.games[key]) && S.games[key];
       // the card opens the lunch; the chips under it pick Easy, Medium or Hard (each its own endless run)
       return `<div class="pack" style="--pk:${T[p].card}"><button class="pk-go" data-p="${p}" aria-label="${esc(T[p].name)}, ${BAND_NAME[bd]}: ${going ? `carry on box ${going.i + 1}` : `box ${n + 1}`}">` +
         `<span class="pk-art">${ART.box(lv, { pieces: ready ? solvedPieces(lv, foods) : [], ledge: false })}</span>` +
@@ -265,7 +267,7 @@
     if (g.pieces.length !== lv.tray.length) g.pieces = lv.tray.map((p) => ({ r: p.r, on: false, x: 0, y: 0 }));
     if (!Array.isArray(g.foods) || g.foods.length !== lv.tray.length) g.foods = ART.hasArt() ? ART.foodsFor(lv, S.turns[g.pack] || {}) : [];
     const foods = g.foods.length ? g.foods : ART.foodsFor(lv, S.turns[g.pack] || {});
-    G = { lv, mode: "box", pack: g.pack, band: g.band, i: g.i, seed: g.seed, friend: g.friend, foods, undo: [], won: false, seq: 0,
+    G = { lv, mode: "box", pack: g.pack, band: g.band, i: g.i, seed: g.seed, friend: g.friend, foods, undo: [], won: false, seq: 0, touched: begun(g),
       pieces: lv.tray.map((p, k) => ({ fp: p.fp, food: foods[k], r: ((g.pieces[k].r % 4) + 4) % 4, on: g.pieces[k].on, x: g.pieces[k].x, y: g.pieces[k].y, t: 0 })) };
     // a saved board that no longer fits (it shouldn't happen) is simply unpacked
     const filled = new Set();
@@ -277,10 +279,13 @@
     window.scrollTo(0, 0);
     if (!S.seenHelp) openHelp();
   }
+  // a box only counts as half packed (and gets "Carry on") once a food has been moved; an opened, untouched box is
+  // still kept, so coming back to that lunch gives the same box
+  function begun(g) { return !!g && (g.touched === true || (Array.isArray(g.pieces) && g.pieces.some((p) => p && p.on))); }
   function persist() {
     if (!G) return;
     const key = keyOf(G.pack, G.band);
-    S.game = G.won ? null : { mode: "box", pack: G.pack, band: G.band, i: G.i, seed: G.seed, friend: G.friend, foods: G.foods.filter((f) => !f.startsWith("ph:")).length === G.foods.length ? G.foods : [], pieces: G.pieces.map((p) => ({ r: p.r, on: p.on, x: p.x, y: p.y })) };
+    S.game = G.won ? null : { mode: "box", pack: G.pack, band: G.band, i: G.i, seed: G.seed, friend: G.friend, touched: !!G.touched, foods: G.foods.filter((f) => !f.startsWith("ph:")).length === G.foods.length ? G.foods : [], pieces: G.pieces.map((p) => ({ r: p.r, on: p.on, x: p.x, y: p.y })) };
     if (S.game) S.games[key] = S.game; else delete S.games[key];
     save();
   }
@@ -327,7 +332,7 @@
       byW = (col.width - 8) / (geo.w / 100); byH = (vh - top - 26 - (geo.utensil || 0)) / (geo.h / 100);
     }
     cell = Math.floor(Math.max(34, Math.min(big ? 112 : 68, fitCap, byW, Math.max(byH + fitGrow, 40))));
-    tcell = Math.max(18, Math.min(tc, Math.round(cell * 0.6)));   // tray foods big enough to catch with a thumb
+    tcell = Math.max(16, Math.min(tc, Math.round(cell * trayK)));   // tray foods big enough to catch with a thumb (every slot stays 48 px or more)
     ox = -geo.x / 100 * cell; oy = -geo.y / 100 * cell;
     const board = $("board");
     board.style.width = geo.w / 100 * cell + "px"; board.style.height = geo.h / 100 * cell + "px";
@@ -338,15 +343,27 @@
   // after a first layout, shrink the box if the buttons fell off the bottom of the screen (never below 34 px a cell)
   // the biggest squares that still keep the buttons and hint on the screen (bigger squares are easier to aim at):
   // a few tries, halving the gap each time, never below 34 px a square
-  let fitCap = 999, fitGrow = 0;
+  let fitCap = 999, fitGrow = 0, trayK = 0.6;
   const WIDE = window.matchMedia("(min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4)");
   function fit() {
-    const ok = () => Math.max($("hint").getBoundingClientRect().bottom, $("stage").getBoundingClientRect().bottom) + window.scrollY <= window.innerHeight - 6;
-    fitGrow = 9999; fitCap = 999; layout(); render();
-    if (!ok()) {
-      let lo = 34, hi = cell;
-      for (let k = 0; k < 6 && hi - lo > 1; k++) { fitCap = Math.floor((lo + hi) / 2); layout(); render(); if (ok()) lo = fitCap; else hi = fitCap; }
-      fitCap = lo; layout(); render();
+    // everything on the screen with no page scroll: the hint, the box, and the page's own bottom padding
+    const ok = () => Math.max($("hint").getBoundingClientRect().bottom, $("stage").getBoundingClientRect().bottom) + window.scrollY <= window.innerHeight - 6 &&
+      document.documentElement.scrollHeight <= window.innerHeight + 1;
+    const search = () => {
+      fitGrow = 9999; fitCap = 999; layout(); render();
+      if (!ok()) {
+        let lo = 34, hi = cell;
+        for (let k = 0; k < 6 && hi - lo > 1; k++) { fitCap = Math.floor((lo + hi) / 2); layout(); render(); if (ok()) lo = fitCap; else hi = fitCap; }
+        fitCap = lo; layout(); render();
+      }
+      return { cell, ok: ok() };
+    };
+    // a big box with lots of foods on a phone: the tray foods get a little smaller (they're full size again once
+    // picked up) before the box does, if that keeps the box clearly bigger or stops the page scrolling
+    trayK = 0.6; const a = search();
+    if (!a.ok || a.cell < 44) {
+      trayK = 0.46; const b = search();
+      if (!(b.ok && (!a.ok || b.cell >= a.cell + 3))) { trayK = 0.6; search(); }
     }
     fitCap = 999; fitGrow = 0;
   }
@@ -389,7 +406,7 @@
     return -1;
   }
   function moved(sound) {
-    persist(); render(); hintLine();
+    G.touched = true; persist(); render(); hintLine();
     if (sound) SND[sound]();
     if (sound === "place") SND.buzz("light");     // the food snaps into its spot
     checkWin();

@@ -12,9 +12,10 @@
 .hf .orn-bob { animation: orn-bob 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
 @keyframes orn-bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-2px) rotate(-4deg); } }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; touch-action: manipulation; overflow-x: hidden; overflow-y: auto; }   /* no double-tap zoom: a tap right after dropping a food clicks at once */
+button, a, .chip, .menu-tab { touch-action: manipulation; }
 body { margin: 0; min-height: 100dvh; font-family: "Fredoka", "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--wallc);
-  -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
+  -webkit-tap-highlight-color: transparent; overflow-x: clip; overflow-y: visible; }   /* a popping speech bubble never widens the page */
 button { font: inherit; color: inherit; cursor: pointer; }
 .wall { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .wall svg { width: 100%; height: 100%; display: block; }
@@ -48,6 +49,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pol .peg { position: absolute; left: calc(50% - 4px); top: -11px; width: 8px; height: 15px; border-radius: 2.5px; background: #e9b97a; border: 2px solid var(--outline); }
 .pol.new { animation: pinup .9s cubic-bezier(.3, 1.5, .5, 1) both; }
 .photos[hidden] { display: none; }
+/* phones: the photo string hangs over the lunch picker; while packing, its room goes to the box */
+@media (max-width: 699px), (max-height: 699px) { body:has(#game:not([hidden])) .photos { display: none; } }
 .pcs .bed { position: absolute; pointer-events: none; }
 .pcs .bed svg { width: 100%; height: 100%; display: block; }
 .album-btn { margin-top: 8px; font-size: 14px; padding: 5px 12px; align-self: flex-start; width: auto; }
@@ -81,6 +84,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* Easy / Medium / Hard, the house chips (as Beetle Match's sizes) */
 .pk-bands { display: flex; gap: 3px; justify-content: center; flex-wrap: nowrap; margin-top: 7px; max-width: 100%; }
 .chip { border: 2px solid var(--outline); min-height: 32px; padding: 0 6px; border-radius: 999px; background: var(--cream); box-shadow: 0 2.5px 0 var(--ledge); font-size: 12.5px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.chip { position: relative; }
+.chip::after { content: ""; position: absolute; left: -2px; right: -2px; top: -9px; bottom: -9px; }   /* a 44 px tall finger target; the chip looks the same */
 .chip[aria-checked="true"] { background: var(--green); color: var(--green-ink); box-shadow: 0 2.5px 0 var(--green-deep); }
 .chip:active { transform: translateY(2px); box-shadow: 0 .5px 0 var(--ledge); }
 @media (max-width: 359px) { .pk-bands { gap: 2px; } .chip { padding: 0 3.5px; font-size: 11.5px; min-height: 30px; border-width: 1.8px; } }
