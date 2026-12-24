@@ -356,3 +356,6 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
   .pm-modes, .optrow, .pad, .foot { width: 100%; }
   .btn { padding: 0 12px; font-size: 18px; }
 }
+/* small tabs look the same, but an unseen margin makes each one at least 40px tall to tap */
+.tab { position: relative; }
+.tab::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); }
