@@ -666,7 +666,8 @@
     ui.finish.disabled = true;
 
     const byLength = (a, b) => b.length - a.length || a.localeCompare(b);
-    const missed = [...state.solutions].filter((w) => !state.found.has(w)).sort(byLength);
+    // the game never shows a swear word by itself (js/hidewords.js): a missed one is left off the list
+    const missed = Hidewords.clean([...state.solutions].filter((w) => !state.found.has(w))).sort(byLength);
     // a personal best: the sun bursts out and the card comes first; the best missed word waits for the library card
     const pb = state.score > 0 && (state.score > (loadBest()[modeKey()] || 0) || (state.prevBest > 0 && state.score > state.prevBest));
     traceOnPeek = pb;
@@ -798,7 +799,7 @@
       ui.resultsMissed.appendChild(li);
     }
     ui.missedCount.textContent =
-      `(${missed.length}) · you got ${commonFound} of ${state.solutions.size}`;
+      `(${missed.length}) · you got ${commonFound} of ${commonFound + missed.length}`;   // the total leaves out hidden words nobody found
 
     // the card's details and its rubber stamp
     $("slip-mode").textContent = `${state.size}×${state.size} · ` +
