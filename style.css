@@ -34,7 +34,12 @@ body {
      with no inset (desktop, a phone browser tab) this adds nothing, so the page doesn't move */
   padding-top: calc(env(safe-area-inset-top) + min(12px, env(safe-area-inset-top) * 100));
   overflow-x: hidden;
+  overflow-x: clip; overflow-y: visible;
 }
+/* the title stamps in big at a win (and anything else that reaches past the screen edge): never let it make the page
+   wider than the phone (on an iPhone the page then gets zoomed to fit, and the whole game shrinks and jiggles).
+   The page itself still scrolls up and down as before. */
+html { overflow-x: hidden; overflow-y: auto; }
 
 button { font-family: inherit; color: inherit; cursor: pointer; }
 
