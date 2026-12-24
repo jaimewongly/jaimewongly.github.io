@@ -187,7 +187,8 @@
   }
 
   // Every line of the board is drawn once, on the grid line itself (cell = 100 units): a thin line between two
-  // squares of the same cage, a dashed one where two cages meet, and the heavier 3x3 box lines under the dashes.
+  // squares of the same cage, a dashed one where two cages meet, and the heavier 3x3 box lines on top of the dashes, so a box line is always
+  // one solid unbroken line (the selected cage's outline is drawn later still, above the box lines).
   const DASH_GAP = 6;   // a dashed side stops this far short of each corner, so every side shows whole dashes
   function gridLines(cageOf) {
     let thin = "", dash = "";
@@ -203,7 +204,7 @@
       }
     }
     const box = [300, 600].map((k) => `M${k} 0V900M0 ${k}H900`).join("");
-    return `<path class="ln-thin" d="${thin}"/><path class="ln-box" d="${box}"/><path class="ln-cage" d="${dash}"/>`;
+    return `<path class="ln-thin" d="${thin}"/><path class="ln-cage" d="${dash}"/><path class="ln-box" d="${box}"/>`;
   }
   // a cage's own outline, along the same grid lines (shown solid when the cage is selected);
   // at the board's edge it sits just inside, so the whole line shows
