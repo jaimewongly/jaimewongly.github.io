@@ -278,3 +278,8 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
   .ribbon { left: auto; right: max(24px, calc((100vw - 1400px) / 2 + 24px)); width: 480px; transform: translateY(30px); }
   .ribbon.show { transform: none; }
 }
+
+/* comfier tap areas (2026-12-24): these small buttons look the same, but answer a finger a few pixels beyond their
+   edge, so each is about 40px to tap */
+.tab { position: relative; }
+.tab::after { content: ""; position: absolute; inset: -3px -1px; }
