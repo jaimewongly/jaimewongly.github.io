@@ -94,6 +94,11 @@ html, body {
   -webkit-text-size-adjust: 100%;
 }
 body { min-height: 100dvh; }
+/* nothing may make the page wider than the screen (a long word's "Magnificent!" stamp slams in at nearly twice its
+   size and pokes past the side of a phone for a moment): a wider page gets zoomed out to fit on an iPhone, so the
+   whole game shrinks and jiggles. The page still scrolls up and down. */
+html { overflow-x: hidden; overflow-y: auto; }
+body { overflow-x: clip; overflow-y: visible; }
 
 /* ---------- The room behind everything ----------
    A real photo of a sunny reading nook (see README for credit), blurred and
