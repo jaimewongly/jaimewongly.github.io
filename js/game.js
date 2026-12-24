@@ -423,6 +423,9 @@
     drag = null;
   }
   $("pad").addEventListener("pointerdown", e => {
+    // something we think is still held, but this is the same pointer pressing again or the only finger on the glass:
+    // the phone never told us the last finger lifted, so let it go first
+    if ((drag || bdrag) && (e.pointerId === (drag || bdrag).id || (e.pointerType !== "mouse" && e.isPrimary))) dropStale();
     const k = e.target.closest(".key[data-d]");
     if (!k || !+k.dataset.d || done || celebrating || !puz || e.button > 0) return;
     drag = { d: +k.dataset.d, x: e.clientX, y: e.clientY, ghost: null, over: null, id: e.pointerId, key: k };
@@ -482,6 +485,9 @@
     checkWin();
   }
   $("board").addEventListener("pointerdown", e => {
+    // something we think is still held, but this is the same pointer pressing again or the only finger on the glass:
+    // the phone never told us the last finger lifted, so let it go first
+    if ((drag || bdrag) && (e.pointerId === (drag || bdrag).id || (e.pointerType !== "mouse" && e.isPrimary))) dropStale();
     const c = e.target.closest(".cell");
     if (!c || done || celebrating || !puz || e.button > 0) return;
     const i = +c.dataset.i;
@@ -514,6 +520,14 @@
     moveBalloon(i, +over.dataset.i);
   });
   window.addEventListener("pointercancel", endBoardDrag);
+  function dropStale() { endDrag(); endBoardDrag(); }   // the balloon goes back where it came from
+  // safety net: some phones (in the app) now and then never say the finger lifted, and the balloon stayed floating in the air.
+  // With no finger on the glass nothing is held, and nothing stays held in the background.
+  window.addEventListener("touchend", e => { if (e.touches.length === 0) setTimeout(dropStale, 0); });
+  window.addEventListener("touchcancel", e => { if (e.touches.length === 0) dropStale(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) dropStale(); });
+  window.addEventListener("pagehide", () => dropStale());
+  window.addEventListener("blur", () => dropStale());
 
   function toggleNotes() {
     notesMode = !notesMode; SND.pencil(); renderPad();
