@@ -249,6 +249,7 @@ window.TG_PHYS = (() => {
     h.wells = h.wells || []; h.tunnels = h.tunnels || []; h.tiles = h.tiles || []; h.drops = h.drops || []; h.bridges = h.bridges || [];
     h.edges = edgesOf(h.course);
     (h.open || []).forEach((i) => { if (h.edges[i]) h.edges[i].open = true; });   // course sides with no rail (branches, docks)
+    (h.sugar || []).forEach((q) => h.blocks.push([[q.x - q.w / 2, q.y - q.h / 2], [q.x + q.w / 2, q.y - q.h / 2], [q.x + q.w / 2, q.y + q.h / 2], [q.x - q.w / 2, q.y + q.h / 2]]));   // sugar cubes are solid
     h.blocks.forEach((b) => h.edges.push(...edgesOf(b)));
     return h;
   }

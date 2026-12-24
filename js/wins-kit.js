@@ -8,7 +8,7 @@ window.WINS_KIT = (() => {
   const pop = (p) => (p <= 0 ? 0 : p >= 1 ? 1 : 0.4 + (0.75 * Math.sin(p * Math.PI * 0.6)) / Math.sin(Math.PI * 0.6));
   const K = () => window.KIT_ART, SND = () => window.SND;
   const signs = {};
-  const signImg = (name) => { if (!signs[name]) { signs[name] = new Image(); signs[name].src = `img/ui/sign-${name}.svg?v=tg8`; } return signs[name]; };
+  const signImg = (name) => { if (!signs[name]) { signs[name] = new Image(); signs[name].src = `img/ui/sign-${name}.svg?v=tg9`; } return signs[name]; };
 
   // The shared stage: sizing, the schedule of cues, confetti, tap to skip, the card at the end.
   function stage(o, spec) {
@@ -354,5 +354,55 @@ window.WINS_KIT = (() => {
     return stage(o, spec);
   }
 
-  return { stage, train, choc, tree, harbour, castle };
+  // ---------------- the tea party: a cup for every hole ----------------
+  // The teapot glides along a row of nine teacups on saucers, pouring each in turn (a soft tinkle, a puff of steam,
+  // the score on the saucer); then the cake stand is set down in the middle and macarons tumble onto the cloth.
+  function tea(o) {
+    const P0 = 1.0, GAP = 0.42, STAND = P0 + 9 * GAP + 0.3, FAN = STAND + 0.8, END = FAN + 3.2;
+    const spec = {
+      END, FAN,
+      cues: [
+        ...Array.from({ length: 9 }, (_, i) => ['p' + i, P0 + i * GAP, () => { SND().hit('clink', 300); SND().note(i); SND().buzz(i === 8 ? 'medium' : 'light'); }]),
+        ['stand', STAND, () => { SND().hit('bonk', 200); SND().buzz('medium'); }],
+      ],
+      draw(ctx, W, H, t, st) {
+        const s = Math.min(W / 360, 1.5);
+        st.sign(W / 2, H * 0.03 + (1 - ease(t / 0.9)) * -H * 0.4, Math.min(110, W * 0.28));
+        // two rows of cups: five then four
+        const pos = (i) => { const row = i < 5 ? 0 : 1, n = row ? 4 : 5, k = row ? i - 5 : i, g = Math.min(W / 6, 76 * s);
+          return [W / 2 + (k - (n - 1) / 2) * g, H * (row ? 0.5 : 0.33)]; };
+        const cs = Math.min(W / 6, 76 * s) / 66;
+        for (let i = 0; i < 9; i++) {
+          const [x, y] = pos(i), p = (t - (P0 + i * GAP)) / 0.35;
+          K() && K().sp(ctx, 'tea', 'cup-saucer', x, y, cs * 1.05);
+          if (p > 0) {   // filled: tea in the cup, a little steam rising
+            ctx.beginPath(); ctx.arc(x, y, 9 * cs * Math.min(1, p), 0, 7); ctx.fillStyle = '#b8743f'; ctx.fill();
+            if (p < 2.4) { ctx.save(); ctx.globalAlpha = 0.85 * (1 - Math.max(0, p - 1.4)); K() && K().sp(ctx, 'tea', 'steam', x, y - 18 * cs - p * 8, 0.55 * cs); ctx.restore(); }
+            if (p > 0.6) st.token(x, y + 30 * cs, i, 12 * cs);
+          }
+        }
+        // the teapot glides along, tipping over each cup as it pours
+        if (t > P0 - 0.4 && t < STAND) {
+          const f = Math.max(0, Math.min(8.99, (t - P0) / GAP)), i = Math.floor(f), u = f - i;
+          const [x0, y0] = pos(i), [x1, y1] = pos(Math.min(8, i + 1)), mv = i < 8 ? ease(Math.max(0, (u - 0.55) / 0.45)) : 0;
+          const x = x0 + (x1 - x0) * mv, y = y0 + (y1 - y0) * mv, tip = Math.sin(Math.min(1, u / 0.55) * Math.PI) * 0.35;
+          K() && K().sp(ctx, 'tea', 'teapot', x - 4, y - 26 * cs, 0.9 * cs, -tip);
+        }
+        // the cake stand is set down, macarons tumble
+        if (t > STAND) {
+          const u = ease(Math.min(1, (t - STAND) / 0.4));
+          K() && K().sp(ctx, 'tea', 'doily', W / 2, H * 0.67, 1.5 * s); K() && K().sp(ctx, 'tea', 'cake-stand', W / 2, H * 0.67 - (1 - u) * 40, 2.2 * s);
+          const fl = ['mint', 'berry', 'lemon'];
+          for (let j = 0; j < 7; j++) {
+            const q = (t - STAND - 0.3 - j * 0.12) / 0.5; if (q <= 0) continue;
+            const a = Math.PI + j * (Math.PI / 6), d = 92 * s * ease(Math.min(1, q));
+            K() && K().sp(ctx, 'tea', 'macaron-' + fl[j % 3], W / 2 + Math.cos(a) * d, H * 0.67 + Math.sin(a) * d * 0.6 - Math.sin(Math.min(1, q) * Math.PI) * 30 * s, 1.2 * s);
+          }
+        }
+      },
+    };
+    return stage(o, spec);
+  }
+
+  return { stage, train, choc, tree, harbour, castle, tea };
 })();
