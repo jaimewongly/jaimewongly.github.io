@@ -31,8 +31,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 #app {
   height: 100dvh; max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column;
-  padding: max(26px, calc(env(safe-area-inset-top) + 26px)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  padding: max(4px, calc(env(safe-area-inset-top) + min(18px, env(safe-area-inset-top) * 100))) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
 }
+/* top spacing: under a notch the title plate starts 26px below it; with no notch nothing moves */
+@media (min-width: 700px) { #app { padding-top: max(4px, calc(env(safe-area-inset-top) + min(8px, env(safe-area-inset-top) * 100))); } }
 
 /* the house title plate, in town colours, with a little car on its corner */
 .hf { --hf-title: var(--accent-deep); --hf-shadow: var(--paper-shadow); }
