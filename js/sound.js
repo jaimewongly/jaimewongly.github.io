@@ -192,8 +192,9 @@ window.SND = (() => {
     // oom-pah-pah underneath, four bars (C, G, F, G) and a big C chord on beat 12. One beat = B seconds.
     BEAT: 0.17,
     waltz(t = 0, B = 0.17) {
-      // the gallop's strong beats: its first "oom", the third bar, and the big C chord at the end
-      [["light", 0], ["light", 6 * B], ["medium", 12 * B]].forEach(([k, at]) => buzz(k, t + at));
+      // the gallop's strong beats: the "oom" that starts each of its four bars (the board thumps on each one and,
+      // from the second, the cannons fire), and the big C chord at the end
+      [["light", 0], ["light", 3 * B], ["light", 6 * B], ["light", 9 * B], ["medium", 12 * B]].forEach(([k, at]) => buzz(k, t + at));
       const tune = [["G5", 0], ["C6", 2], ["E6", 3], ["D6", 4], ["C6", 5], ["A5", 6], ["C6", 8], ["B5", 9], ["D6", 10], ["G6", 11]];
       const bass = [["C4", 0], ["G3", 3], ["F3", 6], ["G3", 9]];
       const pah = [["E5", "G5"], ["F5", "B5"], ["F5", "A5"], ["F5", "B5"]];
