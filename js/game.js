@@ -137,12 +137,21 @@
       const below = $("controls").offsetHeight + $("foot").offsetHeight + 2 * 8 + parseFloat(getComputedStyle($("app")).paddingBottom) + 40;   // the two gaps, #app's bottom padding, the grass strip
       W = Math.min(cw - 48, 940); H = Math.max(300, innerHeight - above - below);
     }
+    if (!wide && !tall && safeTop() > 0) {
+      // phones with a notch and a home bar: the same measuring, so the buttons and Hazel stay on the screen under the
+      // garden. The fixed allowance came up short once the header moved down under the notch, and the taller gardens
+      // pushed Hazel's speech bubble into the home bar and made the page scroll.
+      const above = $("board-wrap").getBoundingClientRect().top + scrollY;
+      const below = $("controls").offsetHeight + $("foot").offsetHeight + 2 * 8 + parseFloat(getComputedStyle($("app")).paddingBottom) + 6;
+      if (above > 0 && below > 0) H = Math.max(260, Math.min(H, innerHeight - above - below));
+    }
     const [x, y, w, h] = bounds();
     const sc = Math.min(W / w, H / h, wide || tall ? 2.3 : cw >= 600 ? 1.6 : 1.15);
     board.setAttribute("viewBox", `${x} ${y} ${w} ${h}`);
     board.setAttribute("width", Math.round(w * sc)); board.setAttribute("height", Math.round(h * sc));
   }
   addEventListener("resize", () => { layout(); placeWinCard(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layout(); placeWinCard(); });   // the header settles once its font is in
 
   // ---------- Hazel's line ----------
   const HINT0 = "<b>Tap</b> two matching <b>free</b> tiles to pick them. Stuck? Tap me!";
