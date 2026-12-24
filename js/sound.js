@@ -168,11 +168,19 @@ window.SND = (() => {
 
   const SCALE = [783.99, 880, 987.77, 1046.5, 1174.7, 1318.5, 1568, 1760];
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts (at = seconds from now, as the note's own start). Buzzes follow
+  // their own switch, not the sound switch, so a muted game still buzzes.
+  function buzz(kind, at = 0) {
+    if (!window.cozyHaptic) return;
+    const ms = Math.round(at * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
 
   return {
     get on() { return on; },
     set(v) { on = !!v; if (!on) this.hush(); },
-    unlock,
+    unlock, buzz,
     /* true when sound is on but asleep and only a real tap can wake it */
     asleep() { return on && !!ctx && (stale || ctx.state !== 'running'); },
 

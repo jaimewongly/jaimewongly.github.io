@@ -349,7 +349,7 @@
       }
     }
     if (pick < 0) return;
-    commit([[pick, stateOf(pick), 1]], { sound: () => SND.press() });
+    commit([[pick, stateOf(pick), 1]], { sound: () => { SND.press(); SND.buzz('select'); } });
     if (!game.solved) { board.flash([pick]); say(`Snowball placed a star: its ${unitName(bestU)} had the fewest open squares left.`); }
   }
   $('hintBtn').addEventListener('click', hint);
@@ -381,7 +381,7 @@
     if (opt.sound) opt.sound();
     if (S.settings.marks && !opt.undoing) {
       if (after.bad > before.bad) setTimeout(() => SND.boop(), 90);
-      else if (after.full > before.full) setTimeout(() => SND.chime(), 70);
+      else if (after.full > before.full) { setTimeout(() => SND.chime(), 70); if (!r.done) SND.buzz('light', 0.075); }
     }
     persist(); refresh();
     if (r.done) win();
@@ -390,25 +390,25 @@
   function toggleStar(i) {
     if (locked) return;
     const b = stateOf(i), a = b === 1 ? 0 : 1;
-    commit([[i, b, a]], { sound: () => (a === 1 ? SND.press() : SND.peel()) });
+    commit([[i, b, a]], { sound: () => { if (a === 1) SND.press(); else SND.peel(); SND.buzz('select'); } });
   }
   function toggleDot(i) {
     if (locked) return;
     const b = stateOf(i), a = b === 2 ? 0 : 2;
-    commit([[i, b, a]], { sound: () => SND.tick() });
+    commit([[i, b, a]], { sound: () => { SND.tick(); SND.buzz('select'); } });
   }
 
   $('undoBtn').addEventListener('click', () => {
     if (locked || !undo.length) return;
     const ch = undo.pop();
-    commit(ch.map(([i, b, a]) => [i, a, b]).reverse(), { undoing: true, sound: () => SND.tick() });
+    commit(ch.map(([i, b, a]) => [i, a, b]).reverse(), { undoing: true, sound: () => { SND.tick(); SND.buzz('light'); } });
   });
   $('restartBtn').addEventListener('click', () => {
     if (winRunning) return;
     if (game.solved) { start({ idx, fresh: true }); return; }   // "Play again" on a finished window (in Endless, the same one again)
     const ch = [];
     for (let i = 0; i < p.N; i++) if (stateOf(i)) ch.push([i, stateOf(i), 0]);
-    if (ch.length) commit(ch, { sound: () => SND.peel() });
+    if (ch.length) commit(ch, { sound: () => { SND.peel(); SND.buzz('light'); } });
     hideToast();
   });
   $('newBtn').addEventListener('click', nextWindow);
@@ -512,7 +512,11 @@
     else if (isEndless()) S.endlessDone[sizeDiff()] = (S.endlessDone[sizeDiff()] || 0) + 1;
     else if (!solvedList(key).includes(idx)) solvedList(key).push(idx);
     persist(); renderPickers(); refresh();
-    const card = () => { winRunning = false; winSkip = null; refresh(); showWin(ms, isBest, prevBest); };
+    // haptics: medium on the solve (40 ms after the last move's tick), then the waltz's three downbeats as the
+    // snowballs land, a light tap as the hat lands, and success once the card is up
+    SND.buzz('medium', 0.04);
+    let settled = false;
+    const card = () => { winRunning = false; winSkip = null; refresh(); showWin(ms, isBest, prevBest); if (!settled) { settled = true; SND.buzz('success', 0.3); } };
     board.joy = true;
     let glowOn = false, pomOn = false;
     const glow = (instant) => {
@@ -532,7 +536,7 @@
     const pom = () => { if (pomOn) return; pomOn = true; showPom(); SND.cheer(); };
     // the waltz starts as the first snowball lands, so the three snowballs land on its three beats
     let sung = false;
-    const here = game, sing = () => { if (!sung && game === here) { sung = true; SND.win(); } };
+    const here = game, sing = () => { if (!sung && game === here) { sung = true; [['medium', 0.01], ['light', 0.61], ['medium', 1.21]].forEach(([k, at]) => SND.buzz(k, at)); SND.win(); } };
     if (reduced) { sing(); board.update({ instant: true }); glow(true); later(400, card); return; }
     const B0 = Snowman.BEAT[0] * 1000;
     setTimeout(sing, B0);
@@ -571,7 +575,7 @@
         if (g) { g.classList.remove('hop'); g.getBoundingClientRect(); g.classList.add('hop'); }
       },
     });
-    later(Snowman.T_HATTED * 1000, () => snow(true));
+    later(Snowman.T_HATTED * 1000, () => { snow(true); SND.buzz('light'); });   // the hat lands
     later(Snowman.T_CARD * 1000, card);
     winSkip = () => {
       winTimers.forEach(clearTimeout); winTimers = [];
