@@ -1,0 +1,10724 @@
+{
+ "about": "Teeny Golf art, batch 1. Course pieces are in course units (course box 360 x 600, 2-unit outline). anchor is the point to place or turn a piece by, in its own viewBox. Cast drawings use the closet kit body (200 units wide) in a wider viewBox. Batch 2 adds the groups train, chocolate and treetop (each with its caddie); worlds lists each world's caddie, flag-cloth colour, floor and background. Batch 4 adds the groups carousel (caddie Daisy) and space (caddie Capy, ids capy-space-*, wearing space-planet-hat). Batch 3 adds the groups harbour, castle and tea (each with its caddie), made by _src/batch3.py. World 10 adds the group bakery (caddie Cheese in the chef's hat), ui/sign-bakery and a taller world map with a 10th spot, made by _src/bakery.py. Worlds 17 and 18 add the groups market (Lantern Night Market, caddie Jingles, ids jingles-market-*) and music (Music Room, caddie Lion, ids lion-music-*), with ui/sign-market and ui/sign-music, made by _src/world17_18.py; their notes say which drawings come from the other arcade games. Worlds 14 to 16 add the groups ski (caddie Snowball, ids snowball-ski-*), sea (caddie Lenteja, ids lenteja-sea-*; she took over from Mochi, who retired on 2026-12-24) and garden (caddie Luigi, ids luigi-garden-*) and their ui/sign-* pieces, made by _src/world14_16.py; they reuse drawings from Snowfall Stars, Fish Tanks, Two by Two and Beetle Match (each note says which). World 11 adds the group dimsum (caddie Leelee, ids leelee-dimsum-*) and ui/sign-dimsum, made by _src/dimsum.py; its dim sum are copied from Bento Box. World 12 adds the group toys (caddie Tumble, ids tumble-toys-*) and ui/sign-toys, made by _src/toys.py; its plushies are copied from Stuffy Sort. World 13 adds the group sky (caddie Pepper, ids pepper-sky-*) and ui/sign-sky, made by _src/sky.py; its blimp is Breezy Blimp's and its balloons are Balloon Heights'.",
+ "mapPositions": [
+  [
+   92,
+   96
+  ],
+  [
+   214,
+   150
+  ],
+  [
+   116,
+   232
+  ],
+  [
+   250,
+   290
+  ],
+  [
+   104,
+   356
+  ],
+  [
+   236,
+   428
+  ],
+  [
+   96,
+   494
+  ],
+  [
+   226,
+   560
+  ],
+  [
+   130,
+   632
+  ],
+  [
+   240,
+   706
+  ],
+  [
+   112,
+   776
+  ],
+  [
+   246,
+   846
+  ],
+  [
+   104,
+   918
+  ],
+  [
+   236,
+   990
+  ],
+  [
+   110,
+   1062
+  ],
+  [
+   244,
+   1132
+  ],
+  [
+   108,
+   1204
+  ],
+  [
+   226,
+   1276
+  ]
+ ],
+ "worldOrder": [
+  "clock",
+  "train",
+  "chocolate",
+  "castle",
+  "treetop",
+  "space",
+  "tea",
+  "harbour",
+  "carousel",
+  "bakery",
+  "dimsum",
+  "toys",
+  "sky",
+  "ski",
+  "sea",
+  "garden",
+  "market",
+  "music"
+ ],
+ "items": [
+  {
+   "id": "ball",
+   "group": "kit",
+   "name": "Ball",
+   "svg": "kit/ball.svg",
+   "viewBox": [
+    0,
+    0,
+    24,
+    24
+   ],
+   "anchor": [
+    12.0,
+    12.0
+   ],
+   "note": "radius 8"
+  },
+  {
+   "id": "ball-squash",
+   "group": "kit",
+   "name": "Ball, squashed (on a hit)",
+   "svg": "kit/ball-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    24,
+    24
+   ],
+   "anchor": [
+    12.0,
+    12.0
+   ],
+   "note": "one frame, then back to the ball"
+  },
+  {
+   "id": "ball-sink",
+   "group": "kit",
+   "name": "Ball, dropping into the cup",
+   "svg": "kit/ball-sink.svg",
+   "viewBox": [
+    0,
+    0,
+    24,
+    24
+   ],
+   "anchor": [
+    12.0,
+    12.0
+   ],
+   "note": "wobble: show at 80%, 60%, then this"
+  },
+  {
+   "id": "cup",
+   "group": "kit",
+   "name": "Cup",
+   "svg": "kit/cup.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "anchor": [
+    20.0,
+    20.0
+   ],
+   "note": "hole radius 15 (1.9 x the ball)"
+  },
+  {
+   "id": "flag",
+   "group": "kit",
+   "name": "Flag",
+   "svg": "kit/flag.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    62
+   ],
+   "anchor": [
+    8,
+    58
+   ],
+   "note": "the cloth has class flag-cloth so each world can recolour it"
+  },
+  {
+   "id": "tee-mat",
+   "group": "kit",
+   "name": "Tee mat",
+   "svg": "kit/tee-mat.svg",
+   "viewBox": [
+    0,
+    0,
+    52,
+    30
+   ],
+   "anchor": [
+    26.0,
+    15.0
+   ],
+   "note": "the ball starts in the middle"
+  },
+  {
+   "id": "aim-dots",
+   "group": "kit",
+   "name": "Aim line",
+   "svg": "kit/aim-dots.svg",
+   "viewBox": [
+    0,
+    0,
+    16,
+    76
+   ],
+   "anchor": [
+    8,
+    72
+   ],
+   "note": "a short dotted line: dots of radius 2.4, 11 apart, green then yellow"
+  },
+  {
+   "id": "power-ring-green",
+   "group": "kit",
+   "name": "Power ring, green",
+   "svg": "kit/power-ring-green.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "anchor": [
+    20,
+    20
+   ],
+   "note": "sits round the ball; grows from green to orange with the pull"
+  },
+  {
+   "id": "power-ring-yellow",
+   "group": "kit",
+   "name": "Power ring, yellow",
+   "svg": "kit/power-ring-yellow.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "anchor": [
+    20,
+    20
+   ],
+   "note": "sits round the ball; grows from green to orange with the pull"
+  },
+  {
+   "id": "power-ring-orange",
+   "group": "kit",
+   "name": "Power ring, orange",
+   "svg": "kit/power-ring-orange.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "anchor": [
+    20,
+    20
+   ],
+   "note": "sits round the ball; grows from green to orange with the pull"
+  },
+  {
+   "id": "slope-chevrons",
+   "group": "kit",
+   "name": "Slope chevrons",
+   "svg": "kit/slope-chevrons.svg",
+   "viewBox": [
+    0,
+    0,
+    48,
+    30
+   ],
+   "anchor": [
+    24.0,
+    15.0
+   ],
+   "note": "tile it along a slope and let it drift slowly downhill"
+  },
+  {
+   "id": "floor-planks",
+   "group": "clock",
+   "name": "Honey-oak plank floor (tile)",
+   "svg": "clock/floor-planks.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    96
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "tiles both ways; joins run across only"
+  },
+  {
+   "id": "rail-straight",
+   "group": "clock",
+   "name": "Walnut rail, straight",
+   "svg": "clock/rail-straight.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    18
+   ],
+   "anchor": [
+    0,
+    9
+   ],
+   "note": "butt pieces end to end; studs sit at the joins"
+  },
+  {
+   "id": "rail-corner",
+   "group": "clock",
+   "name": "Walnut rail, rounded corner",
+   "svg": "clock/rail-corner.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "a quarter turn of radius 28 to the rail centre line"
+  },
+  {
+   "id": "rail-end",
+   "group": "clock",
+   "name": "Walnut rail end cap",
+   "svg": "clock/rail-end.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": "a rounded post where a rail stops"
+  },
+  {
+   "id": "clock-face",
+   "group": "clock",
+   "name": "Clock face bowl",
+   "svg": "clock/clock-face.svg",
+   "viewBox": [
+    0,
+    0,
+    320,
+    320
+   ],
+   "anchor": [
+    160.0,
+    160.0
+   ],
+   "note": "walnut rim, oak ring, cream face (radius 126) with walnut hour marks; hands pivot at the centre"
+  },
+  {
+   "id": "hand-long",
+   "group": "clock",
+   "name": "Brass hand, long",
+   "svg": "clock/hand-long.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    160
+   ],
+   "anchor": [
+    20,
+    132
+   ],
+   "note": "points up; turn it about the anchor"
+  },
+  {
+   "id": "hand-short",
+   "group": "clock",
+   "name": "Brass hand, short",
+   "svg": "clock/hand-short.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    120
+   ],
+   "anchor": [
+    20,
+    92
+   ],
+   "note": "points up; turn it about the anchor"
+  },
+  {
+   "id": "cog-large",
+   "group": "clock",
+   "name": "Brass cog, large",
+   "svg": "clock/cog-large.svg",
+   "viewBox": [
+    0,
+    0,
+    68,
+    68
+   ],
+   "anchor": [
+    34,
+    34
+   ],
+   "note": "bumper radius 30; may spin slowly as decor"
+  },
+  {
+   "id": "cog-medium",
+   "group": "clock",
+   "name": "Brass cog, medium",
+   "svg": "clock/cog-medium.svg",
+   "viewBox": [
+    0,
+    0,
+    52,
+    52
+   ],
+   "anchor": [
+    26,
+    26
+   ],
+   "note": "bumper radius 22; may spin slowly as decor"
+  },
+  {
+   "id": "cog-small",
+   "group": "clock",
+   "name": "Brass cog, small",
+   "svg": "clock/cog-small.svg",
+   "viewBox": [
+    0,
+    0,
+    38,
+    38
+   ],
+   "anchor": [
+    19,
+    19
+   ],
+   "note": "bumper radius 15; may spin slowly as decor"
+  },
+  {
+   "id": "cog-medium-squash",
+   "group": "clock",
+   "name": "Brass cog, squashed (on a hit)",
+   "svg": "clock/cog-medium-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    62,
+    62
+   ],
+   "anchor": [
+    26,
+    26
+   ],
+   "note": "one frame; the same squash (1.14 x 0.88) works for every bumper"
+  },
+  {
+   "id": "pinecone",
+   "group": "clock",
+   "name": "Pine-cone weight",
+   "svg": "clock/pinecone.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    58
+   ],
+   "anchor": [
+    20,
+    32
+   ],
+   "note": "bumper: an oval about 26 x 44"
+  },
+  {
+   "id": "pinecone-squash",
+   "group": "clock",
+   "name": "Pine-cone weight, squashed",
+   "svg": "clock/pinecone-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    46,
+    58
+   ],
+   "anchor": [
+    23,
+    32
+   ],
+   "note": "one frame"
+  },
+  {
+   "id": "pendulum",
+   "group": "clock",
+   "name": "Pendulum gate",
+   "svg": "clock/pendulum.svg",
+   "viewBox": [
+    0,
+    0,
+    48,
+    150
+   ],
+   "anchor": [
+    24,
+    12
+   ],
+   "note": "swings about the anchor; the brass bob (radius 17) is the part that blocks"
+  },
+  {
+   "id": "gable",
+   "group": "clock",
+   "name": "Cuckoo-clock gable",
+   "svg": "clock/gable.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    110
+   ],
+   "anchor": [
+    180,
+    110
+   ],
+   "note": "the roofline that sits behind the top of the clock bowl"
+  },
+  {
+   "id": "cuckoo",
+   "group": "clock",
+   "name": "Cuckoo (for the win)",
+   "svg": "clock/cuckoo.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    64
+   ],
+   "anchor": [
+    10,
+    40
+   ],
+   "note": "pops out on its little arm from the gable window"
+  },
+  {
+   "id": "wall",
+   "group": "clock",
+   "name": "Carved walnut wall (background)",
+   "svg": "clock/wall.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    780
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "fills the screen behind the course; stretch or repeat the middle"
+  },
+  {
+   "id": "header-cuckoo-house",
+   "group": "clock",
+   "name": "Header ornament: tiny cuckoo house",
+   "svg": "clock/header-cuckoo-house.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22,
+    40
+   ],
+   "note": "sits on the top right corner of the title plate"
+  },
+  {
+   "id": "capy-idle",
+   "group": "cast",
+   "name": "Capy, host: idle",
+   "svg": "cast/capy-idle.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Golf ball on the head, putter in the right paw. The body is house size: 200 units wide kit, feet at the anchor."
+  },
+  {
+   "id": "capy-cheer",
+   "group": "cast",
+   "name": "Capy, host: cheer",
+   "svg": "cast/capy-cheer.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up, putter raised. Use for a sink and the ta-da. The body is house size: 200 units wide kit, feet at the anchor."
+  },
+  {
+   "id": "capy-putt",
+   "group": "cast",
+   "name": "Capy, host: putting",
+   "svg": "cast/capy-putt.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Leaning in, putter on the ground beside a ball. The body is house size: 200 units wide kit, feet at the anchor."
+  },
+  {
+   "id": "mabel-flag",
+   "group": "cast",
+   "name": "Mabel, Clock caddie: holding the flag",
+   "svg": "cast/mabel-flag.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Stands by the cup with the flag out of the way. The body is house size: 200 units wide kit, feet at the anchor."
+  },
+  {
+   "id": "mabel-cheer",
+   "group": "cast",
+   "name": "Mabel, Clock caddie: cheer",
+   "svg": "cast/mabel-cheer.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up, flag waving. The body is house size: 200 units wide kit, feet at the anchor."
+  },
+  {
+   "id": "mabel-roll",
+   "group": "cast",
+   "name": "Mabel, Clock caddie: rolling the ball back",
+   "svg": "cast/mabel-roll.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Leaning forward, the ball rolling away to the player. The body is house size: 200 units wide kit, feet at the anchor."
+  },
+  {
+   "id": "capy-face",
+   "group": "cast",
+   "name": "Capy, host: face circle",
+   "svg": "cast/capy-face.svg",
+   "viewBox": [
+    0,
+    0,
+    220.8,
+    220.8
+   ],
+   "anchor": [
+    110.4,
+    110.4
+   ],
+   "note": "the corner of every hole; framed like COZY_VISIT.portrait"
+  },
+  {
+   "id": "mabel-face",
+   "group": "cast",
+   "name": "Mabel: face circle",
+   "svg": "cast/mabel-face.svg",
+   "viewBox": [
+    0,
+    0,
+    220.8,
+    220.8
+   ],
+   "anchor": [
+    110.4,
+    110.4
+   ],
+   "note": "for her tip bubble"
+  },
+  {
+   "id": "golf-ball-hat",
+   "group": "props",
+   "name": "Capy's golf-ball head-piece",
+   "svg": "props/golf-ball-hat.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22,
+    22
+   ],
+   "note": "goes where the yuzu sits: translate(104 46) inside the face group"
+  },
+  {
+   "id": "putter",
+   "group": "props",
+   "name": "Putter",
+   "svg": "props/putter.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    120
+   ],
+   "anchor": [
+    14,
+    10
+   ],
+   "note": "grip at the anchor; cast units"
+  },
+  {
+   "id": "caddie-flag",
+   "group": "props",
+   "name": "Flag for a caddie to hold",
+   "svg": "props/caddie-flag.svg",
+   "viewBox": [
+    0,
+    0,
+    70,
+    230
+   ],
+   "anchor": [
+    60,
+    222
+   ],
+   "note": "cast units; cloth has class flag-cloth"
+  },
+  {
+   "id": "hole-card",
+   "group": "ui",
+   "name": "Hole card",
+   "svg": "ui/hole-card.svg",
+   "viewBox": [
+    0,
+    0,
+    300,
+    196
+   ],
+   "anchor": [
+    150.0,
+    98.0
+   ],
+   "note": "text goes in by code: the cheer, strokes and par in the two pills, and the Next hole button"
+  },
+  {
+   "id": "skip-button",
+   "group": "ui",
+   "name": "Skip hole button",
+   "svg": "ui/skip-button.svg",
+   "viewBox": [
+    0,
+    0,
+    156,
+    44
+   ],
+   "anchor": [
+    78.0,
+    22.0
+   ],
+   "note": "small and quiet; shown from par + 3"
+  },
+  {
+   "id": "world-card",
+   "group": "ui",
+   "name": "World card",
+   "svg": "ui/world-card.svg",
+   "viewBox": [
+    0,
+    0,
+    320,
+    420
+   ],
+   "anchor": [
+    160.0,
+    210.0
+   ],
+   "note": "nine hole chips (strokes go in by code), the total pill, then three buttons"
+  },
+  {
+   "id": "sign-clock",
+   "group": "ui",
+   "name": "World sign: Clock world",
+   "svg": "ui/sign-clock.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; every world is open"
+  },
+  {
+   "id": "sign-train",
+   "group": "ui",
+   "name": "World sign: Train station",
+   "svg": "ui/sign-train.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; every world is open"
+  },
+  {
+   "id": "sign-chocolate",
+   "group": "ui",
+   "name": "World sign: Chocolate box",
+   "svg": "ui/sign-chocolate.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; every world is open"
+  },
+  {
+   "id": "sign-castle",
+   "group": "ui",
+   "name": "World sign: Castle",
+   "svg": "ui/sign-castle.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; every world is open"
+  },
+  {
+   "id": "sign-treetop",
+   "group": "ui",
+   "name": "World sign: Treetop",
+   "svg": "ui/sign-treetop.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; every world is open"
+  },
+  {
+   "id": "sign-space",
+   "group": "ui",
+   "name": "World sign: Space and the moon",
+   "svg": "ui/sign-space.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; every world is open"
+  },
+  {
+   "id": "sign-tea",
+   "group": "ui",
+   "name": "World sign: Tea party",
+   "svg": "ui/sign-tea.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; every world is open"
+  },
+  {
+   "id": "sign-harbour",
+   "group": "ui",
+   "name": "World sign: Harbour",
+   "svg": "ui/sign-harbour.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; every world is open"
+  },
+  {
+   "id": "sign-carousel",
+   "group": "ui",
+   "name": "World sign: Carousel",
+   "svg": "ui/sign-carousel.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; every world is open"
+  },
+  {
+   "id": "howto-1-pull",
+   "group": "howto",
+   "name": "How to play 1: pull back",
+   "svg": "howto/howto-1-pull.svg",
+   "viewBox": [
+    0,
+    0,
+    200,
+    200
+   ],
+   "anchor": [
+    100,
+    100
+   ],
+   "note": "caption: \"Drag back from anywhere\"",
+   "caption": "Drag back from anywhere"
+  },
+  {
+   "id": "howto-2-release",
+   "group": "howto",
+   "name": "How to play 2: let go",
+   "svg": "howto/howto-2-release.svg",
+   "viewBox": [
+    0,
+    0,
+    200,
+    200
+   ],
+   "anchor": [
+    100,
+    100
+   ],
+   "note": "caption: \"Let go to putt\"",
+   "caption": "Let go to putt"
+  },
+  {
+   "id": "howto-3-cancel",
+   "group": "howto",
+   "name": "How to play 3: tap to cancel",
+   "svg": "howto/howto-3-cancel.svg",
+   "viewBox": [
+    0,
+    0,
+    200,
+    200
+   ],
+   "anchor": [
+    100,
+    100
+   ],
+   "note": "caption: \"Changed your mind? Drag back to the start\"",
+   "caption": "Changed your mind? Drag back to the start"
+  },
+  {
+   "id": "train-floor",
+   "group": "train",
+   "name": "Platform paving floor (tile)",
+   "svg": "train/train-floor.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    96
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "tiles both ways"
+  },
+  {
+   "id": "train-rail-straight",
+   "group": "train",
+   "name": "Brick rail, straight",
+   "svg": "train/train-rail-straight.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    18
+   ],
+   "anchor": [
+    0,
+    9
+   ],
+   "note": "butt pieces end to end"
+  },
+  {
+   "id": "train-rail-corner",
+   "group": "train",
+   "name": "Brick rail, rounded corner",
+   "svg": "train/train-rail-corner.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "a quarter turn of radius 28 to the centre line"
+  },
+  {
+   "id": "train-rail-end",
+   "group": "train",
+   "name": "Brick rail, end cap",
+   "svg": "train/train-rail-end.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "train-track",
+   "group": "train",
+   "name": "Track (tile)",
+   "svg": "train/train-track.svg",
+   "viewBox": [
+    0,
+    0,
+    48,
+    44
+   ],
+   "anchor": [
+    0,
+    22
+   ],
+   "note": "tiles along its length; the train runs on it"
+  },
+  {
+   "id": "train-engine",
+   "group": "train",
+   "name": "Toy engine",
+   "svg": "train/train-engine.svg",
+   "viewBox": [
+    0,
+    0,
+    80,
+    40
+   ],
+   "anchor": [
+    40.0,
+    20.0
+   ],
+   "note": "top-down, faces right; a rolling ball that it meets gets a ride"
+  },
+  {
+   "id": "train-carriage-blue",
+   "group": "train",
+   "name": "Carriage, blue",
+   "svg": "train/train-carriage-blue.svg",
+   "viewBox": [
+    0,
+    0,
+    64,
+    40
+   ],
+   "anchor": [
+    32.0,
+    20.0
+   ],
+   "note": "couple 2 units behind the engine"
+  },
+  {
+   "id": "train-carriage-yellow",
+   "group": "train",
+   "name": "Carriage, yellow with logs",
+   "svg": "train/train-carriage-yellow.svg",
+   "viewBox": [
+    0,
+    0,
+    64,
+    40
+   ],
+   "anchor": [
+    32.0,
+    20.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "train-signal-stop",
+   "group": "train",
+   "name": "Signal, stop",
+   "svg": "train/train-signal-stop.svg",
+   "viewBox": [
+    0,
+    0,
+    30,
+    60
+   ],
+   "anchor": [
+    15,
+    56
+   ],
+   "note": "the train is waiting"
+  },
+  {
+   "id": "train-signal-go",
+   "group": "train",
+   "name": "Signal, go",
+   "svg": "train/train-signal-go.svg",
+   "viewBox": [
+    0,
+    0,
+    30,
+    60
+   ],
+   "anchor": [
+    15,
+    56
+   ],
+   "note": "the train is about to cross"
+  },
+  {
+   "id": "train-turntable",
+   "group": "train",
+   "name": "Turntable",
+   "svg": "train/train-turntable.svg",
+   "viewBox": [
+    0,
+    0,
+    100,
+    100
+   ],
+   "anchor": [
+    50.0,
+    50.0
+   ],
+   "note": "turns about its centre; the arrow shows the way out"
+  },
+  {
+   "id": "train-tunnel",
+   "group": "train",
+   "name": "Tunnel mouth",
+   "svg": "train/train-tunnel.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    52
+   ],
+   "anchor": [
+    36,
+    50
+   ],
+   "note": "the opening faces down; turn it for the other end"
+  },
+  {
+   "id": "train-platform",
+   "group": "train",
+   "name": "Platform with a bench (decor)",
+   "svg": "train/train-platform.svg",
+   "viewBox": [
+    0,
+    0,
+    132,
+    40
+   ],
+   "anchor": [
+    66.0,
+    20.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "train-suitcase",
+   "group": "train",
+   "name": "Suitcase bumper",
+   "svg": "train/train-suitcase.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    32
+   ],
+   "anchor": [
+    20.0,
+    16.0
+   ],
+   "note": "bumper: a box about 34 x 23"
+  },
+  {
+   "id": "train-suitcase-squash",
+   "group": "train",
+   "name": "Suitcase bumper, squashed",
+   "svg": "train/train-suitcase-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    46,
+    32
+   ],
+   "anchor": [
+    23.0,
+    16.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "train-barrel",
+   "group": "train",
+   "name": "Barrel bumper",
+   "svg": "train/train-barrel.svg",
+   "viewBox": [
+    0,
+    0,
+    34,
+    34
+   ],
+   "anchor": [
+    17.0,
+    17.0
+   ],
+   "note": "bumper radius 14"
+  },
+  {
+   "id": "train-barrel-squash",
+   "group": "train",
+   "name": "Barrel bumper, squashed",
+   "svg": "train/train-barrel-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    39,
+    34
+   ],
+   "anchor": [
+    19.5,
+    17.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "train-header",
+   "group": "train",
+   "name": "Header ornament: tiny engine",
+   "svg": "train/train-header.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22,
+    40
+   ],
+   "note": ""
+  },
+  {
+   "id": "train-wall",
+   "group": "train",
+   "name": "Meadow (background)",
+   "svg": "train/train-wall.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    780
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "fills the screen behind the course"
+  },
+  {
+   "id": "chocolate-floor",
+   "group": "chocolate",
+   "name": "Paper liner floor (tile)",
+   "svg": "chocolate/chocolate-floor.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    96
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "tiles both ways"
+  },
+  {
+   "id": "chocolate-rail-straight",
+   "group": "chocolate",
+   "name": "Gold divider, straight",
+   "svg": "chocolate/chocolate-rail-straight.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    18
+   ],
+   "anchor": [
+    0,
+    9
+   ],
+   "note": "butt pieces end to end"
+  },
+  {
+   "id": "chocolate-rail-corner",
+   "group": "chocolate",
+   "name": "Gold divider, rounded corner",
+   "svg": "chocolate/chocolate-rail-corner.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "a quarter turn of radius 28 to the centre line"
+  },
+  {
+   "id": "chocolate-rail-end",
+   "group": "chocolate",
+   "name": "Gold divider, end cap",
+   "svg": "chocolate/chocolate-rail-end.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "chocolate-paper-cup",
+   "group": "chocolate",
+   "name": "Paper cup (under the hole)",
+   "svg": "chocolate/chocolate-paper-cup.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    60
+   ],
+   "anchor": [
+    30.0,
+    30.0
+   ],
+   "note": "the kit cup sits in the middle of it"
+  },
+  {
+   "id": "chocolate-truffle-dark",
+   "group": "chocolate",
+   "name": "Truffle, dark with drizzle",
+   "svg": "chocolate/chocolate-truffle-dark.svg",
+   "viewBox": [
+    0,
+    0,
+    34,
+    34
+   ],
+   "anchor": [
+    17.0,
+    17.0
+   ],
+   "note": "bumper radius 14"
+  },
+  {
+   "id": "chocolate-truffle-dark-squash",
+   "group": "chocolate",
+   "name": "Truffle, dark with drizzle, squashed",
+   "svg": "chocolate/chocolate-truffle-dark-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    39,
+    34
+   ],
+   "anchor": [
+    19.5,
+    17.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "chocolate-truffle-milk",
+   "group": "chocolate",
+   "name": "Truffle, milk with a hazelnut",
+   "svg": "chocolate/chocolate-truffle-milk.svg",
+   "viewBox": [
+    0,
+    0,
+    34,
+    34
+   ],
+   "anchor": [
+    17.0,
+    17.0
+   ],
+   "note": "bumper radius 14"
+  },
+  {
+   "id": "chocolate-truffle-milk-squash",
+   "group": "chocolate",
+   "name": "Truffle, milk with a hazelnut, squashed",
+   "svg": "chocolate/chocolate-truffle-milk-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    39,
+    34
+   ],
+   "anchor": [
+    19.5,
+    17.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "chocolate-truffle-white",
+   "group": "chocolate",
+   "name": "Truffle, white with a swirl",
+   "svg": "chocolate/chocolate-truffle-white.svg",
+   "viewBox": [
+    0,
+    0,
+    34,
+    34
+   ],
+   "anchor": [
+    17.0,
+    17.0
+   ],
+   "note": "bumper radius 14"
+  },
+  {
+   "id": "chocolate-truffle-white-squash",
+   "group": "chocolate",
+   "name": "Truffle, white with a swirl, squashed",
+   "svg": "chocolate/chocolate-truffle-white-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    39,
+    34
+   ],
+   "anchor": [
+    19.5,
+    17.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "chocolate-caramel",
+   "group": "chocolate",
+   "name": "Caramel puddle",
+   "svg": "chocolate/chocolate-caramel.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    64
+   ],
+   "anchor": [
+    48.0,
+    32.0
+   ],
+   "note": "slow patch; the ball loses speed on it"
+  },
+  {
+   "id": "chocolate-caramel-small",
+   "group": "chocolate",
+   "name": "Caramel puddle, small",
+   "svg": "chocolate/chocolate-caramel-small.svg",
+   "viewBox": [
+    0,
+    0,
+    56,
+    44
+   ],
+   "anchor": [
+    28.0,
+    22.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "chocolate-ribbon",
+   "group": "chocolate",
+   "name": "Ribbon slope (tile)",
+   "svg": "chocolate/chocolate-ribbon.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    28
+   ],
+   "anchor": [
+    0,
+    14
+   ],
+   "note": "tiles along its length; the arrows show which way it pushes the ball"
+  },
+  {
+   "id": "chocolate-bow",
+   "group": "chocolate",
+   "name": "Ribbon bow (decor)",
+   "svg": "chocolate/chocolate-bow.svg",
+   "viewBox": [
+    0,
+    0,
+    64,
+    48
+   ],
+   "anchor": [
+    32.0,
+    24.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "chocolate-lid",
+   "group": "chocolate",
+   "name": "Box lid",
+   "svg": "chocolate/chocolate-lid.svg",
+   "viewBox": [
+    0,
+    0,
+    220,
+    160
+   ],
+   "anchor": [
+    110.0,
+    80.0
+   ],
+   "note": "for the half-open hole: slide or turn it over part of the box"
+  },
+  {
+   "id": "chocolate-sprinkles",
+   "group": "chocolate",
+   "name": "Sprinkles (for the win)",
+   "svg": "chocolate/chocolate-sprinkles.svg",
+   "viewBox": [
+    0,
+    0,
+    64,
+    64
+   ],
+   "anchor": [
+    32.0,
+    32.0
+   ],
+   "note": "scatter and let them fall"
+  },
+  {
+   "id": "chocolate-header",
+   "group": "chocolate",
+   "name": "Header ornament: bow",
+   "svg": "chocolate/chocolate-header.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22,
+    40
+   ],
+   "note": ""
+  },
+  {
+   "id": "chocolate-wall",
+   "group": "chocolate",
+   "name": "Box outside (background)",
+   "svg": "chocolate/chocolate-wall.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    780
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "fills the screen behind the course"
+  },
+  {
+   "id": "treetop-floor",
+   "group": "treetop",
+   "name": "Branch bark floor (tile)",
+   "svg": "treetop/treetop-floor.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    96
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "tiles both ways; an open branch side is just a 2-unit outline"
+  },
+  {
+   "id": "treetop-rail-straight",
+   "group": "treetop",
+   "name": "Mossy bark rail, straight",
+   "svg": "treetop/treetop-rail-straight.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    18
+   ],
+   "anchor": [
+    0,
+    9
+   ],
+   "note": "butt pieces end to end"
+  },
+  {
+   "id": "treetop-rail-corner",
+   "group": "treetop",
+   "name": "Mossy bark rail, rounded corner",
+   "svg": "treetop/treetop-rail-corner.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "a quarter turn of radius 28 to the centre line"
+  },
+  {
+   "id": "treetop-rail-end",
+   "group": "treetop",
+   "name": "Mossy bark rail, end cap",
+   "svg": "treetop/treetop-rail-end.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "treetop-leaf-bridge",
+   "group": "treetop",
+   "name": "Leaf bridge",
+   "svg": "treetop/treetop-leaf-bridge.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    64
+   ],
+   "anchor": [
+    60.0,
+    32.0
+   ],
+   "note": "lies across a gap; the ball slows a little on it"
+  },
+  {
+   "id": "treetop-leaf-bridge-dip",
+   "group": "treetop",
+   "name": "Leaf bridge, dipping under the ball",
+   "svg": "treetop/treetop-leaf-bridge-dip.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    64
+   ],
+   "anchor": [
+    60.0,
+    32.0
+   ],
+   "note": "show while the ball is on it"
+  },
+  {
+   "id": "treetop-knothole",
+   "group": "treetop",
+   "name": "Knothole (under the hole)",
+   "svg": "treetop/treetop-knothole.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    60
+   ],
+   "anchor": [
+    30.0,
+    30.0
+   ],
+   "note": "the kit cup sits in the middle of it"
+  },
+  {
+   "id": "treetop-acorn",
+   "group": "treetop",
+   "name": "Acorn bumper",
+   "svg": "treetop/treetop-acorn.svg",
+   "viewBox": [
+    0,
+    0,
+    36,
+    44
+   ],
+   "anchor": [
+    18.0,
+    22.0
+   ],
+   "note": "bumper: an oval about 26 x 36"
+  },
+  {
+   "id": "treetop-acorn-squash",
+   "group": "treetop",
+   "name": "Acorn bumper, squashed",
+   "svg": "treetop/treetop-acorn-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    42,
+    44
+   ],
+   "anchor": [
+    21.0,
+    22.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "treetop-acorn-big",
+   "group": "treetop",
+   "name": "Acorn bumper, big",
+   "svg": "treetop/treetop-acorn-big.svg",
+   "viewBox": [
+    0,
+    0,
+    48,
+    58
+   ],
+   "anchor": [
+    24.0,
+    29.0
+   ],
+   "note": "bumper: an oval about 34 x 48"
+  },
+  {
+   "id": "treetop-acorn-big-squash",
+   "group": "treetop",
+   "name": "Acorn bumper, big, squashed",
+   "svg": "treetop/treetop-acorn-big-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    56,
+    58
+   ],
+   "anchor": [
+    28.0,
+    29.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "treetop-caterpillar",
+   "group": "treetop",
+   "name": "Caterpillar, stretched",
+   "svg": "treetop/treetop-caterpillar.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    34
+   ],
+   "anchor": [
+    36.0,
+    17.0
+   ],
+   "note": "a slow soft bumper; swap the two frames as it inches along"
+  },
+  {
+   "id": "treetop-caterpillar-bunch",
+   "group": "treetop",
+   "name": "Caterpillar, bunched up",
+   "svg": "treetop/treetop-caterpillar-bunch.svg",
+   "viewBox": [
+    0,
+    0,
+    62,
+    34
+   ],
+   "anchor": [
+    31.0,
+    17.0
+   ],
+   "note": "second frame; also the frame for a hit"
+  },
+  {
+   "id": "treetop-leaf-cluster",
+   "group": "treetop",
+   "name": "Leaf cluster (decor)",
+   "svg": "treetop/treetop-leaf-cluster.svg",
+   "viewBox": [
+    0,
+    0,
+    70,
+    56
+   ],
+   "anchor": [
+    35,
+    50
+   ],
+   "note": ""
+  },
+  {
+   "id": "treetop-blossom",
+   "group": "treetop",
+   "name": "Blossom (decor)",
+   "svg": "treetop/treetop-blossom.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "treetop-leaf-fall-a",
+   "group": "treetop",
+   "name": "Falling leaf (for the win)",
+   "svg": "treetop/treetop-leaf-fall-a.svg",
+   "viewBox": [
+    0,
+    0,
+    36,
+    30
+   ],
+   "anchor": [
+    18.0,
+    15.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "treetop-leaf-fall-b",
+   "group": "treetop",
+   "name": "Falling leaf, pale (for the win)",
+   "svg": "treetop/treetop-leaf-fall-b.svg",
+   "viewBox": [
+    0,
+    0,
+    36,
+    30
+   ],
+   "anchor": [
+    18.0,
+    15.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "treetop-header",
+   "group": "treetop",
+   "name": "Header ornament: acorn and leaf",
+   "svg": "treetop/treetop-header.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22,
+    40
+   ],
+   "note": ""
+  },
+  {
+   "id": "treetop-wall",
+   "group": "treetop",
+   "name": "Leafy canopy (background)",
+   "svg": "treetop/treetop-wall.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    780
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "fills the screen behind the course"
+  },
+  {
+   "id": "baba-flag",
+   "group": "train",
+   "name": "Baba, caddie: holding the flag",
+   "svg": "train/baba-flag.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Stands by the cup with the flag out of the way. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "baba-cheer",
+   "group": "train",
+   "name": "Baba, caddie: cheer with the signal lamp",
+   "svg": "train/baba-cheer.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up: the flag in one paw, the cheer prop in the other. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "baba-roll",
+   "group": "train",
+   "name": "Baba, caddie: rolling the ball back",
+   "svg": "train/baba-roll.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Leaning forward, the ball rolling away to the player. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "baba-face",
+   "group": "train",
+   "name": "Baba: face circle",
+   "svg": "train/baba-face.svg",
+   "viewBox": [
+    0,
+    0,
+    220.8,
+    220.8
+   ],
+   "anchor": [
+    110.4,
+    110.4
+   ],
+   "note": "for the tip bubble; framed like COZY_VISIT.portrait"
+  },
+  {
+   "id": "skunky-flag",
+   "group": "chocolate",
+   "name": "Skunky, caddie: holding the flag",
+   "svg": "chocolate/skunky-flag.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Stands by the cup with the flag out of the way. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "skunky-cheer",
+   "group": "chocolate",
+   "name": "Skunky, caddie: cheer with the caramel spoon",
+   "svg": "chocolate/skunky-cheer.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up: the flag in one paw, the cheer prop in the other. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "skunky-roll",
+   "group": "chocolate",
+   "name": "Skunky, caddie: rolling the ball back",
+   "svg": "chocolate/skunky-roll.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Leaning forward, the ball rolling away to the player. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "skunky-face",
+   "group": "chocolate",
+   "name": "Skunky: face circle",
+   "svg": "chocolate/skunky-face.svg",
+   "viewBox": [
+    0,
+    0,
+    230.5,
+    230.5
+   ],
+   "anchor": [
+    115.25,
+    115.25
+   ],
+   "note": "for the tip bubble; framed like COZY_VISIT.portrait"
+  },
+  {
+   "id": "hazel-flag",
+   "group": "treetop",
+   "name": "Hazel, caddie: holding the flag",
+   "svg": "treetop/hazel-flag.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Stands by the cup with the flag out of the way. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "hazel-cheer",
+   "group": "treetop",
+   "name": "Hazel, caddie: cheer with the acorn",
+   "svg": "treetop/hazel-cheer.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up: the flag in one paw, the cheer prop in the other. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "hazel-roll",
+   "group": "treetop",
+   "name": "Hazel, caddie: rolling the ball back",
+   "svg": "treetop/hazel-roll.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Leaning forward, the ball rolling away to the player. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "hazel-face",
+   "group": "treetop",
+   "name": "Hazel: face circle",
+   "svg": "treetop/hazel-face.svg",
+   "viewBox": [
+    0,
+    0,
+    230.5,
+    230.5
+   ],
+   "anchor": [
+    115.25,
+    115.25
+   ],
+   "note": "for the tip bubble; framed like COZY_VISIT.portrait"
+  },
+  {
+   "id": "harbour-floor",
+   "group": "harbour",
+   "name": "Dock plank floor (tile)",
+   "svg": "harbour/harbour-floor.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    96
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "tiles both ways; an open dock side is just a 2-unit outline"
+  },
+  {
+   "id": "harbour-rail-straight",
+   "group": "harbour",
+   "name": "Rope rail, straight",
+   "svg": "harbour/harbour-rail-straight.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    18
+   ],
+   "anchor": [
+    0,
+    9
+   ],
+   "note": "butt pieces end to end"
+  },
+  {
+   "id": "harbour-rail-corner",
+   "group": "harbour",
+   "name": "Rope rail, rounded corner",
+   "svg": "harbour/harbour-rail-corner.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "a quarter turn of radius 28 to the centre line"
+  },
+  {
+   "id": "harbour-rail-end",
+   "group": "harbour",
+   "name": "Rope rail, end cap",
+   "svg": "harbour/harbour-rail-end.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "harbour-lane",
+   "group": "harbour",
+   "name": "Boat lane water (tile)",
+   "svg": "harbour/harbour-lane.svg",
+   "viewBox": [
+    0,
+    0,
+    48,
+    64
+   ],
+   "anchor": [
+    0,
+    32
+   ],
+   "note": "tiles along its length; marks where the boats cross. The sea itself is the background"
+  },
+  {
+   "id": "harbour-wave",
+   "group": "harbour",
+   "name": "Wave push marks",
+   "svg": "harbour/harbour-wave.svg",
+   "viewBox": [
+    0,
+    0,
+    48,
+    30
+   ],
+   "anchor": [
+    24.0,
+    15.0
+   ],
+   "note": "the Harbour slope chevrons: tile over a slope and let it drift the way it pushes (here: right)"
+  },
+  {
+   "id": "harbour-boat-red",
+   "group": "harbour",
+   "name": "Rowing boat, red",
+   "svg": "harbour/harbour-boat-red.svg",
+   "viewBox": [
+    0,
+    0,
+    80,
+    44
+   ],
+   "anchor": [
+    40.0,
+    22.0
+   ],
+   "note": "top-down, bow to the right; the ball rides in the open middle (26 x 20)"
+  },
+  {
+   "id": "harbour-boat-blue",
+   "group": "harbour",
+   "name": "Rowing boat, blue",
+   "svg": "harbour/harbour-boat-blue.svg",
+   "viewBox": [
+    0,
+    0,
+    80,
+    44
+   ],
+   "anchor": [
+    40.0,
+    22.0
+   ],
+   "note": "bob it: a slow 2-unit drift up and down and a turn of 3 degrees"
+  },
+  {
+   "id": "harbour-dock-bridge",
+   "group": "harbour",
+   "name": "Rope-bridge dock",
+   "svg": "harbour/harbour-dock-bridge.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    48
+   ],
+   "anchor": [
+    60.0,
+    24.0
+   ],
+   "note": "lies across a gap, 120 long; the ball rolls along it"
+  },
+  {
+   "id": "harbour-lighthouse-top",
+   "group": "harbour",
+   "name": "Lighthouse, seen from above",
+   "svg": "harbour/harbour-lighthouse-top.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    72
+   ],
+   "anchor": [
+    36.0,
+    36.0
+   ],
+   "note": "the beam turns about its centre"
+  },
+  {
+   "id": "harbour-beam",
+   "group": "harbour",
+   "name": "Lighthouse beam",
+   "svg": "harbour/harbour-beam.svg",
+   "viewBox": [
+    0,
+    0,
+    150,
+    72
+   ],
+   "anchor": [
+    2,
+    36
+   ],
+   "note": "flat and soft (60% see-through, no glow); turn it about the anchor. When it points along the lane: go now"
+  },
+  {
+   "id": "harbour-lighthouse",
+   "group": "harbour",
+   "name": "Lighthouse (decor)",
+   "svg": "harbour/harbour-lighthouse.svg",
+   "viewBox": [
+    0,
+    0,
+    56,
+    100
+   ],
+   "anchor": [
+    28,
+    95
+   ],
+   "note": "side view, for the edge of the course and the win"
+  },
+  {
+   "id": "harbour-buoy-red",
+   "group": "harbour",
+   "name": "Buoy bumper, red",
+   "svg": "harbour/harbour-buoy-red.svg",
+   "viewBox": [
+    0,
+    0,
+    34,
+    34
+   ],
+   "anchor": [
+    17.0,
+    17.0
+   ],
+   "note": "bumper radius 14"
+  },
+  {
+   "id": "harbour-buoy-red-squash",
+   "group": "harbour",
+   "name": "Buoy bumper, red, squashed",
+   "svg": "harbour/harbour-buoy-red-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    39,
+    34
+   ],
+   "anchor": [
+    19.5,
+    17.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "harbour-buoy-yellow",
+   "group": "harbour",
+   "name": "Buoy bumper, yellow",
+   "svg": "harbour/harbour-buoy-yellow.svg",
+   "viewBox": [
+    0,
+    0,
+    34,
+    34
+   ],
+   "anchor": [
+    17.0,
+    17.0
+   ],
+   "note": "bumper radius 14"
+  },
+  {
+   "id": "harbour-buoy-yellow-squash",
+   "group": "harbour",
+   "name": "Buoy bumper, yellow, squashed",
+   "svg": "harbour/harbour-buoy-yellow-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    39,
+    34
+   ],
+   "anchor": [
+    19.5,
+    17.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "harbour-lifering",
+   "group": "harbour",
+   "name": "Life-ring bumper",
+   "svg": "harbour/harbour-lifering.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22.0,
+    22.0
+   ],
+   "note": "bumper radius 18; the middle is open, so the floor shows through"
+  },
+  {
+   "id": "harbour-lifering-squash",
+   "group": "harbour",
+   "name": "Life-ring bumper, squashed",
+   "svg": "harbour/harbour-lifering-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    51,
+    44
+   ],
+   "anchor": [
+    25.5,
+    22.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "harbour-bollard",
+   "group": "harbour",
+   "name": "Mooring post bumper",
+   "svg": "harbour/harbour-bollard.svg",
+   "viewBox": [
+    0,
+    0,
+    30,
+    30
+   ],
+   "anchor": [
+    15.0,
+    15.0
+   ],
+   "note": "bumper radius 12"
+  },
+  {
+   "id": "harbour-bollard-squash",
+   "group": "harbour",
+   "name": "Mooring post bumper, squashed",
+   "svg": "harbour/harbour-bollard-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    35,
+    30
+   ],
+   "anchor": [
+    17.5,
+    15.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "harbour-crate",
+   "group": "harbour",
+   "name": "Crate bumper",
+   "svg": "harbour/harbour-crate.svg",
+   "viewBox": [
+    0,
+    0,
+    36,
+    36
+   ],
+   "anchor": [
+    18.0,
+    18.0
+   ],
+   "note": "bumper: a box 30 x 30"
+  },
+  {
+   "id": "harbour-crate-squash",
+   "group": "harbour",
+   "name": "Crate bumper, squashed",
+   "svg": "harbour/harbour-crate-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    42,
+    36
+   ],
+   "anchor": [
+    21.0,
+    18.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "harbour-rope-coil",
+   "group": "harbour",
+   "name": "Coil of rope (decor)",
+   "svg": "harbour/harbour-rope-coil.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "anchor": [
+    20.0,
+    20.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "harbour-anchor",
+   "group": "harbour",
+   "name": "Anchor (decor)",
+   "svg": "harbour/harbour-anchor.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    52
+   ],
+   "anchor": [
+    22.0,
+    26.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "harbour-gull",
+   "group": "harbour",
+   "name": "Gull, standing (decor)",
+   "svg": "harbour/harbour-gull.svg",
+   "viewBox": [
+    0,
+    0,
+    42,
+    36
+   ],
+   "anchor": [
+    18,
+    33
+   ],
+   "note": "sits on a post or the rail"
+  },
+  {
+   "id": "harbour-gull-fly",
+   "group": "harbour",
+   "name": "Gull, flying (for the win)",
+   "svg": "harbour/harbour-gull-fly.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    26
+   ],
+   "anchor": [
+    22.0,
+    13.0
+   ],
+   "note": "a few cross the screen with the horn"
+  },
+  {
+   "id": "harbour-splash",
+   "group": "harbour",
+   "name": "Splash",
+   "svg": "harbour/harbour-splash.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    40
+   ],
+   "anchor": [
+    22,
+    28
+   ],
+   "note": "when the ball drops in the water, before it floats back"
+  },
+  {
+   "id": "harbour-header",
+   "group": "harbour",
+   "name": "Header ornament: lighthouse",
+   "svg": "harbour/harbour-header.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22,
+    40
+   ],
+   "note": ""
+  },
+  {
+   "id": "harbour-wall",
+   "group": "harbour",
+   "name": "Sea (background)",
+   "svg": "harbour/harbour-wall.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    780
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "fills the screen behind the course"
+  },
+  {
+   "id": "castle-floor",
+   "group": "castle",
+   "name": "Flagstone floor (tile)",
+   "svg": "castle/castle-floor.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    96
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "tiles both ways"
+  },
+  {
+   "id": "castle-rail-straight",
+   "group": "castle",
+   "name": "Stone rail, straight",
+   "svg": "castle/castle-rail-straight.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    18
+   ],
+   "anchor": [
+    0,
+    9
+   ],
+   "note": "butt pieces end to end"
+  },
+  {
+   "id": "castle-rail-corner",
+   "group": "castle",
+   "name": "Stone rail, rounded corner",
+   "svg": "castle/castle-rail-corner.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "a quarter turn of radius 28 to the centre line"
+  },
+  {
+   "id": "castle-rail-end",
+   "group": "castle",
+   "name": "Stone rail, end cap",
+   "svg": "castle/castle-rail-end.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "castle-moat",
+   "group": "castle",
+   "name": "Moat (tile)",
+   "svg": "castle/castle-moat.svg",
+   "viewBox": [
+    0,
+    0,
+    48,
+    64
+   ],
+   "anchor": [
+    0,
+    32
+   ],
+   "note": "tiles along its length; a ball that drops in floats back, no extra stroke"
+  },
+  {
+   "id": "castle-drawbridge-down",
+   "group": "castle",
+   "name": "Drawbridge, down",
+   "svg": "castle/castle-drawbridge-down.svg",
+   "viewBox": [
+    0,
+    0,
+    64,
+    100
+   ],
+   "anchor": [
+    32,
+    98
+   ],
+   "note": "the hinge is the anchor (bottom middle); it spans a moat up to 88 wide"
+  },
+  {
+   "id": "castle-drawbridge-half",
+   "group": "castle",
+   "name": "Drawbridge, half way",
+   "svg": "castle/castle-drawbridge-half.svg",
+   "viewBox": [
+    0,
+    0,
+    64,
+    76
+   ],
+   "anchor": [
+    32,
+    74
+   ],
+   "note": "middle frame; closed to the ball"
+  },
+  {
+   "id": "castle-drawbridge-up",
+   "group": "castle",
+   "name": "Drawbridge, up",
+   "svg": "castle/castle-drawbridge-up.svg",
+   "viewBox": [
+    0,
+    0,
+    64,
+    50
+   ],
+   "anchor": [
+    32,
+    48
+   ],
+   "note": "raised: the moat is open, so wait for it"
+  },
+  {
+   "id": "castle-banner-red",
+   "group": "castle",
+   "name": "Banner, red",
+   "svg": "castle/castle-banner-red.svg",
+   "viewBox": [
+    0,
+    0,
+    32,
+    70
+   ],
+   "anchor": [
+    16,
+    7
+   ],
+   "note": "a soft wall: it hangs from the rod (the anchor) and takes the speed out of the ball"
+  },
+  {
+   "id": "castle-banner-red-sway",
+   "group": "castle",
+   "name": "Banner, red, drifting",
+   "svg": "castle/castle-banner-red-sway.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    70
+   ],
+   "anchor": [
+    22,
+    7
+   ],
+   "note": "second frame; swap slowly, or use it when the ball brushes past"
+  },
+  {
+   "id": "castle-banner-blue",
+   "group": "castle",
+   "name": "Banner, blue",
+   "svg": "castle/castle-banner-blue.svg",
+   "viewBox": [
+    0,
+    0,
+    32,
+    70
+   ],
+   "anchor": [
+    16,
+    7
+   ],
+   "note": ""
+  },
+  {
+   "id": "castle-banner-blue-sway",
+   "group": "castle",
+   "name": "Banner, blue, drifting",
+   "svg": "castle/castle-banner-blue-sway.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    70
+   ],
+   "anchor": [
+    22,
+    7
+   ],
+   "note": ""
+  },
+  {
+   "id": "castle-glass-ruby",
+   "group": "castle",
+   "name": "Stained-glass tile, ruby",
+   "svg": "castle/castle-glass-ruby.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "anchor": [
+    20.0,
+    20.0
+   ],
+   "note": "lies flat in the floor; rings a note when the ball crosses"
+  },
+  {
+   "id": "castle-glass-ruby-lit",
+   "group": "castle",
+   "name": "Stained-glass tile, ruby, lit",
+   "svg": "castle/castle-glass-ruby-lit.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "anchor": [
+    20.0,
+    20.0
+   ],
+   "note": "show for a moment while it rings (a flat colour change, no glow)"
+  },
+  {
+   "id": "castle-glass-amber",
+   "group": "castle",
+   "name": "Stained-glass tile, amber",
+   "svg": "castle/castle-glass-amber.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "anchor": [
+    20.0,
+    20.0
+   ],
+   "note": "lies flat in the floor; rings a note when the ball crosses"
+  },
+  {
+   "id": "castle-glass-amber-lit",
+   "group": "castle",
+   "name": "Stained-glass tile, amber, lit",
+   "svg": "castle/castle-glass-amber-lit.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "anchor": [
+    20.0,
+    20.0
+   ],
+   "note": "show for a moment while it rings (a flat colour change, no glow)"
+  },
+  {
+   "id": "castle-glass-emerald",
+   "group": "castle",
+   "name": "Stained-glass tile, emerald",
+   "svg": "castle/castle-glass-emerald.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "anchor": [
+    20.0,
+    20.0
+   ],
+   "note": "lies flat in the floor; rings a note when the ball crosses"
+  },
+  {
+   "id": "castle-glass-emerald-lit",
+   "group": "castle",
+   "name": "Stained-glass tile, emerald, lit",
+   "svg": "castle/castle-glass-emerald-lit.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "anchor": [
+    20.0,
+    20.0
+   ],
+   "note": "show for a moment while it rings (a flat colour change, no glow)"
+  },
+  {
+   "id": "castle-glass-sapphire",
+   "group": "castle",
+   "name": "Stained-glass tile, sapphire",
+   "svg": "castle/castle-glass-sapphire.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "anchor": [
+    20.0,
+    20.0
+   ],
+   "note": "lies flat in the floor; rings a note when the ball crosses"
+  },
+  {
+   "id": "castle-glass-sapphire-lit",
+   "group": "castle",
+   "name": "Stained-glass tile, sapphire, lit",
+   "svg": "castle/castle-glass-sapphire-lit.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "anchor": [
+    20.0,
+    20.0
+   ],
+   "note": "show for a moment while it rings (a flat colour change, no glow)"
+  },
+  {
+   "id": "castle-window",
+   "group": "castle",
+   "name": "Stained-glass window, leaded diamond panes (decor)",
+   "svg": "castle/castle-window.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    156
+   ],
+   "anchor": [
+    48,
+    153
+   ],
+   "note": "a tall arched window for the castle wall beside or behind the course; ruby, amber, emerald, sapphire and cream panes with lead lines"
+  },
+  {
+   "id": "castle-window-lit",
+   "group": "castle",
+   "name": "Stained-glass window, lit",
+   "svg": "castle/castle-window-lit.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    156
+   ],
+   "anchor": [
+    48,
+    153
+   ],
+   "note": "a flat colour change (no glow): show it for the bells on a sink"
+  },
+  {
+   "id": "castle-lattice",
+   "group": "castle",
+   "name": "Diamond-lattice glass floor (tile)",
+   "svg": "castle/castle-lattice.svg",
+   "viewBox": [
+    0,
+    0,
+    80,
+    120
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "tiles both ways without a seam (panes 20 x 30); clip it to any shape for a glass floor the ball rolls over, and give that shape a 2-unit outline"
+  },
+  {
+   "id": "castle-lattice-lit",
+   "group": "castle",
+   "name": "Diamond-lattice glass floor (tile), lit",
+   "svg": "castle/castle-lattice-lit.svg",
+   "viewBox": [
+    0,
+    0,
+    80,
+    120
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "the same tile in its lit colours"
+  },
+  {
+   "id": "castle-lattice-panel",
+   "group": "castle",
+   "name": "Diamond-lattice floor inlay",
+   "svg": "castle/castle-lattice-panel.svg",
+   "viewBox": [
+    0,
+    0,
+    172,
+    72
+   ],
+   "anchor": [
+    86.0,
+    36.0
+   ],
+   "note": "lies flat in the floor in a gold frame; the ball rolls over it and it rings"
+  },
+  {
+   "id": "castle-lattice-panel-lit",
+   "group": "castle",
+   "name": "Diamond-lattice floor inlay, lit",
+   "svg": "castle/castle-lattice-panel-lit.svg",
+   "viewBox": [
+    0,
+    0,
+    172,
+    72
+   ],
+   "anchor": [
+    86.0,
+    36.0
+   ],
+   "note": "show for a moment while the ball is on it"
+  },
+  {
+   "id": "castle-pane-ruby",
+   "group": "castle",
+   "name": "Diamond glass pane, ruby",
+   "svg": "castle/castle-pane-ruby.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    60
+   ],
+   "anchor": [
+    22.0,
+    30.0
+   ],
+   "note": "one leaded pane (38 x 54) flat in the floor; rings a note when crossed. Panes fit point to point into a lattice (step 19 across, 27 down)"
+  },
+  {
+   "id": "castle-pane-ruby-lit",
+   "group": "castle",
+   "name": "Diamond glass pane, ruby, lit",
+   "svg": "castle/castle-pane-ruby-lit.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    60
+   ],
+   "anchor": [
+    22.0,
+    30.0
+   ],
+   "note": "flat colour change while it rings"
+  },
+  {
+   "id": "castle-pane-amber",
+   "group": "castle",
+   "name": "Diamond glass pane, amber",
+   "svg": "castle/castle-pane-amber.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    60
+   ],
+   "anchor": [
+    22.0,
+    30.0
+   ],
+   "note": "one leaded pane (38 x 54) flat in the floor; rings a note when crossed. Panes fit point to point into a lattice (step 19 across, 27 down)"
+  },
+  {
+   "id": "castle-pane-amber-lit",
+   "group": "castle",
+   "name": "Diamond glass pane, amber, lit",
+   "svg": "castle/castle-pane-amber-lit.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    60
+   ],
+   "anchor": [
+    22.0,
+    30.0
+   ],
+   "note": "flat colour change while it rings"
+  },
+  {
+   "id": "castle-pane-emerald",
+   "group": "castle",
+   "name": "Diamond glass pane, emerald",
+   "svg": "castle/castle-pane-emerald.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    60
+   ],
+   "anchor": [
+    22.0,
+    30.0
+   ],
+   "note": "one leaded pane (38 x 54) flat in the floor; rings a note when crossed. Panes fit point to point into a lattice (step 19 across, 27 down)"
+  },
+  {
+   "id": "castle-pane-emerald-lit",
+   "group": "castle",
+   "name": "Diamond glass pane, emerald, lit",
+   "svg": "castle/castle-pane-emerald-lit.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    60
+   ],
+   "anchor": [
+    22.0,
+    30.0
+   ],
+   "note": "flat colour change while it rings"
+  },
+  {
+   "id": "castle-pane-sapphire",
+   "group": "castle",
+   "name": "Diamond glass pane, sapphire",
+   "svg": "castle/castle-pane-sapphire.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    60
+   ],
+   "anchor": [
+    22.0,
+    30.0
+   ],
+   "note": "one leaded pane (38 x 54) flat in the floor; rings a note when crossed. Panes fit point to point into a lattice (step 19 across, 27 down)"
+  },
+  {
+   "id": "castle-pane-sapphire-lit",
+   "group": "castle",
+   "name": "Diamond glass pane, sapphire, lit",
+   "svg": "castle/castle-pane-sapphire-lit.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    60
+   ],
+   "anchor": [
+    22.0,
+    30.0
+   ],
+   "note": "flat colour change while it rings"
+  },
+  {
+   "id": "castle-pane-cream",
+   "group": "castle",
+   "name": "Diamond glass pane, cream",
+   "svg": "castle/castle-pane-cream.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    60
+   ],
+   "anchor": [
+    22.0,
+    30.0
+   ],
+   "note": "one leaded pane (38 x 54) flat in the floor; rings a note when crossed. Panes fit point to point into a lattice (step 19 across, 27 down)"
+  },
+  {
+   "id": "castle-pane-cream-lit",
+   "group": "castle",
+   "name": "Diamond glass pane, cream, lit",
+   "svg": "castle/castle-pane-cream-lit.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    60
+   ],
+   "anchor": [
+    22.0,
+    30.0
+   ],
+   "note": "flat colour change while it rings"
+  },
+  {
+   "id": "castle-shield-blue",
+   "group": "castle",
+   "name": "Shield bumper, blue with a star",
+   "svg": "castle/castle-shield-blue.svg",
+   "viewBox": [
+    0,
+    0,
+    36,
+    44
+   ],
+   "anchor": [
+    18.0,
+    22.0
+   ],
+   "note": "bumper: an oval about 28 x 36"
+  },
+  {
+   "id": "castle-shield-blue-squash",
+   "group": "castle",
+   "name": "Shield bumper, blue with a star, squashed",
+   "svg": "castle/castle-shield-blue-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    42,
+    44
+   ],
+   "anchor": [
+    21.0,
+    22.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "castle-shield-red",
+   "group": "castle",
+   "name": "Shield bumper, red with a chevron",
+   "svg": "castle/castle-shield-red.svg",
+   "viewBox": [
+    0,
+    0,
+    36,
+    44
+   ],
+   "anchor": [
+    18.0,
+    22.0
+   ],
+   "note": "bumper: an oval about 28 x 36"
+  },
+  {
+   "id": "castle-shield-red-squash",
+   "group": "castle",
+   "name": "Shield bumper, red with a chevron, squashed",
+   "svg": "castle/castle-shield-red-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    42,
+    44
+   ],
+   "anchor": [
+    21.0,
+    22.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "castle-turret",
+   "group": "castle",
+   "name": "Turret bumper",
+   "svg": "castle/castle-turret.svg",
+   "viewBox": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "anchor": [
+    24.0,
+    24.0
+   ],
+   "note": "bumper radius 20; seen from above"
+  },
+  {
+   "id": "castle-turret-squash",
+   "group": "castle",
+   "name": "Turret bumper, squashed",
+   "svg": "castle/castle-turret-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    56,
+    48
+   ],
+   "anchor": [
+    28.0,
+    24.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "castle-helmet",
+   "group": "castle",
+   "name": "Helmet bumper",
+   "svg": "castle/castle-helmet.svg",
+   "viewBox": [
+    0,
+    0,
+    34,
+    38
+   ],
+   "anchor": [
+    17.0,
+    19.0
+   ],
+   "note": "bumper radius 13, centred at (17, 21)"
+  },
+  {
+   "id": "castle-helmet-squash",
+   "group": "castle",
+   "name": "Helmet bumper, squashed",
+   "svg": "castle/castle-helmet-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    39,
+    38
+   ],
+   "anchor": [
+    19.5,
+    19.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "castle-armour",
+   "group": "castle",
+   "name": "Suit of armour on a stand (decor)",
+   "svg": "castle/castle-armour.svg",
+   "viewBox": [
+    0,
+    0,
+    52,
+    92
+   ],
+   "anchor": [
+    26,
+    90
+   ],
+   "note": "decor only, outside the rails; it holds a little shield and nothing else"
+  },
+  {
+   "id": "castle-battlement",
+   "group": "castle",
+   "name": "Battlement with a gate (decor)",
+   "svg": "castle/castle-battlement.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    92
+   ],
+   "anchor": [
+    180,
+    92
+   ],
+   "note": "the wall line that sits behind the top of the course"
+  },
+  {
+   "id": "castle-bell",
+   "group": "castle",
+   "name": "Bell (for the win)",
+   "svg": "castle/castle-bell.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    44
+   ],
+   "anchor": [
+    20,
+    5
+   ],
+   "note": "swings about the anchor; the castle bells ring on a sink"
+  },
+  {
+   "id": "castle-header",
+   "group": "castle",
+   "name": "Header ornament: castle",
+   "svg": "castle/castle-header.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22,
+    40
+   ],
+   "note": ""
+  },
+  {
+   "id": "castle-wall",
+   "group": "castle",
+   "name": "Castle stone (background)",
+   "svg": "castle/castle-wall.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    780
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "fills the screen behind the course"
+  },
+  {
+   "id": "tea-floor",
+   "group": "tea",
+   "name": "Tablecloth floor (tile)",
+   "svg": "tea/tea-floor.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    96
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "tiles both ways; plain cream cloth with tiny posies"
+  },
+  {
+   "id": "tea-rail-straight",
+   "group": "tea",
+   "name": "Scalloped trim rail, straight",
+   "svg": "tea/tea-rail-straight.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    18
+   ],
+   "anchor": [
+    0,
+    9
+   ],
+   "note": "butt pieces end to end: the scallops carry on across the join (one every 12 units)"
+  },
+  {
+   "id": "tea-rail-corner",
+   "group": "tea",
+   "name": "Scalloped trim rail, rounded corner",
+   "svg": "tea/tea-rail-corner.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "a quarter turn of radius 28 to the centre line"
+  },
+  {
+   "id": "tea-rail-end",
+   "group": "tea",
+   "name": "Scalloped trim rail, end cap",
+   "svg": "tea/tea-rail-end.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "tea-saucer",
+   "group": "tea",
+   "name": "Saucer bowl",
+   "svg": "tea/tea-saucer.svg",
+   "viewBox": [
+    0,
+    0,
+    100,
+    100
+   ],
+   "anchor": [
+    50.0,
+    50.0
+   ],
+   "note": "a soft bowl of radius 46 that pulls the ball gently to its middle"
+  },
+  {
+   "id": "tea-lazy-susan",
+   "group": "tea",
+   "name": "Lazy Susan",
+   "svg": "tea/tea-lazy-susan.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    120
+   ],
+   "anchor": [
+    60.0,
+    60.0
+   ],
+   "note": "turns about its centre (radius 56) and carries the ball round; the petals and the star show the turning"
+  },
+  {
+   "id": "tea-sugar-cube",
+   "group": "tea",
+   "name": "Sugar cube block",
+   "svg": "tea/tea-sugar-cube.svg",
+   "viewBox": [
+    0,
+    0,
+    30,
+    30
+   ],
+   "anchor": [
+    15.0,
+    15.0
+   ],
+   "note": "block: a box 24 x 24"
+  },
+  {
+   "id": "tea-sugar-cube-squash",
+   "group": "tea",
+   "name": "Sugar cube block, squashed",
+   "svg": "tea/tea-sugar-cube-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    35,
+    30
+   ],
+   "anchor": [
+    17.5,
+    15.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "tea-sugar-stack",
+   "group": "tea",
+   "name": "Sugar cubes, stacked",
+   "svg": "tea/tea-sugar-stack.svg",
+   "viewBox": [
+    0,
+    0,
+    56,
+    46
+   ],
+   "anchor": [
+    28.0,
+    23.0
+   ],
+   "note": "block: a box about 50 x 38"
+  },
+  {
+   "id": "tea-sugar-stack-squash",
+   "group": "tea",
+   "name": "Sugar cubes, stacked, squashed",
+   "svg": "tea/tea-sugar-stack-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    65,
+    46
+   ],
+   "anchor": [
+    32.5,
+    23.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "tea-cup-saucer",
+   "group": "tea",
+   "name": "Teacup and saucer (under the hole)",
+   "svg": "tea/tea-cup-saucer.svg",
+   "viewBox": [
+    0,
+    0,
+    68,
+    64
+   ],
+   "anchor": [
+    32,
+    32
+   ],
+   "note": "the kit cup sits in the middle of it, so the ball drops into the teacup"
+  },
+  {
+   "id": "tea-teapot",
+   "group": "tea",
+   "name": "Teapot (beside the hole)",
+   "svg": "tea/tea-teapot.svg",
+   "viewBox": [
+    0,
+    0,
+    104,
+    74
+   ],
+   "anchor": [
+    7,
+    30
+   ],
+   "note": "the spout tip is the anchor; point it at the cup. Flip it for the other side"
+  },
+  {
+   "id": "tea-steam",
+   "group": "tea",
+   "name": "Steam puff (for the win)",
+   "svg": "tea/tea-steam.svg",
+   "viewBox": [
+    0,
+    0,
+    42,
+    56
+   ],
+   "anchor": [
+    20,
+    52
+   ],
+   "note": "rises from the spout on a sink: drift it up 20 units and fade"
+  },
+  {
+   "id": "tea-teacup",
+   "group": "tea",
+   "name": "Teacup bumper, full of tea",
+   "svg": "tea/tea-teacup.svg",
+   "viewBox": [
+    0,
+    0,
+    46,
+    38
+   ],
+   "anchor": [
+    23.0,
+    19.0
+   ],
+   "note": "bumper radius 15, centred at (19, 19)"
+  },
+  {
+   "id": "tea-teacup-squash",
+   "group": "tea",
+   "name": "Teacup bumper, full of tea, squashed",
+   "svg": "tea/tea-teacup-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    53,
+    38
+   ],
+   "anchor": [
+    26.5,
+    19.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "tea-macaron-mint",
+   "group": "tea",
+   "name": "Macaron bumper, mint",
+   "svg": "tea/tea-macaron-mint.svg",
+   "viewBox": [
+    0,
+    0,
+    34,
+    34
+   ],
+   "anchor": [
+    17.0,
+    17.0
+   ],
+   "note": "bumper radius 14"
+  },
+  {
+   "id": "tea-macaron-mint-squash",
+   "group": "tea",
+   "name": "Macaron bumper, mint, squashed",
+   "svg": "tea/tea-macaron-mint-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    39,
+    34
+   ],
+   "anchor": [
+    19.5,
+    17.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "tea-macaron-lemon",
+   "group": "tea",
+   "name": "Macaron bumper, lemon",
+   "svg": "tea/tea-macaron-lemon.svg",
+   "viewBox": [
+    0,
+    0,
+    34,
+    34
+   ],
+   "anchor": [
+    17.0,
+    17.0
+   ],
+   "note": "bumper radius 14"
+  },
+  {
+   "id": "tea-macaron-lemon-squash",
+   "group": "tea",
+   "name": "Macaron bumper, lemon, squashed",
+   "svg": "tea/tea-macaron-lemon-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    39,
+    34
+   ],
+   "anchor": [
+    19.5,
+    17.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "tea-macaron-berry",
+   "group": "tea",
+   "name": "Macaron bumper, raspberry",
+   "svg": "tea/tea-macaron-berry.svg",
+   "viewBox": [
+    0,
+    0,
+    34,
+    34
+   ],
+   "anchor": [
+    17.0,
+    17.0
+   ],
+   "note": "bumper radius 14"
+  },
+  {
+   "id": "tea-macaron-berry-squash",
+   "group": "tea",
+   "name": "Macaron bumper, raspberry, squashed",
+   "svg": "tea/tea-macaron-berry-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    39,
+    34
+   ],
+   "anchor": [
+    19.5,
+    17.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "tea-cake-stand",
+   "group": "tea",
+   "name": "Cake stand bumper",
+   "svg": "tea/tea-cake-stand.svg",
+   "viewBox": [
+    0,
+    0,
+    64,
+    64
+   ],
+   "anchor": [
+    32.0,
+    32.0
+   ],
+   "note": "bumper radius 28; seen from above"
+  },
+  {
+   "id": "tea-cake-stand-squash",
+   "group": "tea",
+   "name": "Cake stand bumper, squashed",
+   "svg": "tea/tea-cake-stand-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    74,
+    64
+   ],
+   "anchor": [
+    37.0,
+    32.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "tea-spoon",
+   "group": "tea",
+   "name": "Teaspoon (decor)",
+   "svg": "tea/tea-spoon.svg",
+   "viewBox": [
+    0,
+    0,
+    64,
+    18
+   ],
+   "anchor": [
+    32.0,
+    9.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "tea-doily",
+   "group": "tea",
+   "name": "Doily (decor)",
+   "svg": "tea/tea-doily.svg",
+   "viewBox": [
+    0,
+    0,
+    64,
+    64
+   ],
+   "anchor": [
+    32.0,
+    32.0
+   ],
+   "note": "lies flat under a bumper or a saucer"
+  },
+  {
+   "id": "tea-header",
+   "group": "tea",
+   "name": "Header ornament: teacup",
+   "svg": "tea/tea-header.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22,
+    40
+   ],
+   "note": ""
+  },
+  {
+   "id": "tea-wall",
+   "group": "tea",
+   "name": "Table runner with a scalloped edge (background)",
+   "svg": "tea/tea-wall.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    780
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "fills the screen behind the course"
+  },
+  {
+   "id": "pip-flag",
+   "group": "harbour",
+   "name": "Pip, caddie: holding the flag",
+   "svg": "harbour/pip-flag.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Stands by the cup with the flag out of the way. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "pip-cheer",
+   "group": "harbour",
+   "name": "Pip, caddie: cheer with the life ring",
+   "svg": "harbour/pip-cheer.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up: the flag in one paw, the cheer prop in the other. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "pip-roll",
+   "group": "harbour",
+   "name": "Pip, caddie: rolling the ball back",
+   "svg": "harbour/pip-roll.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Leaning forward, the ball rolling away to the player. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "pip-face",
+   "group": "harbour",
+   "name": "Pip: face circle",
+   "svg": "harbour/pip-face.svg",
+   "viewBox": [
+    0,
+    0,
+    220.8,
+    220.8
+   ],
+   "anchor": [
+    110.4,
+    110.4
+   ],
+   "note": "for the tip bubble; framed like COZY_VISIT.portrait"
+  },
+  {
+   "id": "lion-flag",
+   "group": "castle",
+   "name": "Lion, caddie: holding the flag",
+   "svg": "castle/lion-flag.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Stands by the cup with the flag out of the way. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "lion-cheer",
+   "group": "castle",
+   "name": "Lion, caddie: cheer with the banner",
+   "svg": "castle/lion-cheer.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up: the flag in one paw, the cheer prop in the other. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "lion-roll",
+   "group": "castle",
+   "name": "Lion, caddie: rolling the ball back",
+   "svg": "castle/lion-roll.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Leaning forward, the ball rolling away to the player. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "lion-face",
+   "group": "castle",
+   "name": "Lion: face circle",
+   "svg": "castle/lion-face.svg",
+   "viewBox": [
+    0,
+    0,
+    220.8,
+    220.8
+   ],
+   "anchor": [
+    110.4,
+    110.4
+   ],
+   "note": "for the tip bubble; framed like COZY_VISIT.portrait"
+  },
+  {
+   "id": "jingles-flag",
+   "group": "tea",
+   "name": "Jingles, caddie: holding the flag",
+   "svg": "tea/jingles-flag.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Stands by the cup with the flag out of the way. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "jingles-cheer",
+   "group": "tea",
+   "name": "Jingles, caddie: cheer with the teacup",
+   "svg": "tea/jingles-cheer.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up: the flag in one paw, the cheer prop in the other. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "jingles-roll",
+   "group": "tea",
+   "name": "Jingles, caddie: rolling the ball back",
+   "svg": "tea/jingles-roll.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Leaning forward, the ball rolling away to the player. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "jingles-face",
+   "group": "tea",
+   "name": "Jingles: face circle",
+   "svg": "tea/jingles-face.svg",
+   "viewBox": [
+    0,
+    0,
+    220.8,
+    220.8
+   ],
+   "anchor": [
+    110.4,
+    110.4
+   ],
+   "note": "for the tip bubble; framed like COZY_VISIT.portrait"
+  },
+  {
+   "id": "bakery-floor",
+   "group": "bakery",
+   "name": "Floury worktop floor (tile)",
+   "svg": "bakery/bakery-floor.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    96
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "tiles both ways"
+  },
+  {
+   "id": "bakery-rail-straight",
+   "group": "bakery",
+   "name": "Plaited crust rail, straight",
+   "svg": "bakery/bakery-rail-straight.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    18
+   ],
+   "anchor": [
+    0,
+    9
+   ],
+   "note": "butt pieces end to end"
+  },
+  {
+   "id": "bakery-rail-corner",
+   "group": "bakery",
+   "name": "Plaited crust rail, rounded corner",
+   "svg": "bakery/bakery-rail-corner.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "a quarter turn of radius 28 to the centre line"
+  },
+  {
+   "id": "bakery-rail-end",
+   "group": "bakery",
+   "name": "Crust knob, end cap",
+   "svg": "bakery/bakery-rail-end.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "bakery-flour",
+   "group": "bakery",
+   "name": "Flour drift (slow patch)",
+   "svg": "bakery/bakery-flour.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    64
+   ],
+   "anchor": [
+    48.0,
+    32.0
+   ],
+   "note": "stretch to fit; soft pale edge, plain middle"
+  },
+  {
+   "id": "bakery-conveyor",
+   "group": "bakery",
+   "name": "Oven belt (tile)",
+   "svg": "bakery/bakery-conveyor.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    48
+   ],
+   "anchor": [
+    0,
+    24
+   ],
+   "note": "tiles seamlessly along its length (the pattern repeats every 24); chevrons point right; no end outlines"
+  },
+  {
+   "id": "bakery-conveyor-end",
+   "group": "bakery",
+   "name": "Oven belt roller cap",
+   "svg": "bakery/bakery-conveyor-end.svg",
+   "viewBox": [
+    0,
+    0,
+    24,
+    48
+   ],
+   "anchor": [
+    0,
+    24
+   ],
+   "note": "butts on the right end as drawn; turn it 180 degrees for the left end"
+  },
+  {
+   "id": "bakery-oven",
+   "group": "bakery",
+   "name": "Oven tunnel mouth",
+   "svg": "bakery/bakery-oven.svg",
+   "viewBox": [
+    0,
+    0,
+    80,
+    64
+   ],
+   "anchor": [
+    40,
+    56
+   ],
+   "note": "the opening faces down, like train-tunnel; turn it for the other end"
+  },
+  {
+   "id": "bakery-oven-open",
+   "group": "bakery",
+   "name": "Oven tunnel mouth, door open",
+   "svg": "bakery/bakery-oven-open.svg",
+   "viewBox": [
+    0,
+    0,
+    80,
+    64
+   ],
+   "anchor": [
+    40,
+    56
+   ],
+   "note": "for a moment as the ball goes through; a flat warm colour, no glow"
+  },
+  {
+   "id": "bakery-mixer",
+   "group": "bakery",
+   "name": "Mixer bowl",
+   "svg": "bakery/bakery-mixer.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    120
+   ],
+   "anchor": [
+    60.0,
+    60.0
+   ],
+   "note": "radius 55 (batter radius 48); the whisk sits over its centre"
+  },
+  {
+   "id": "bakery-whisk",
+   "group": "bakery",
+   "name": "Whisk (turns)",
+   "svg": "bakery/bakery-whisk.svg",
+   "viewBox": [
+    0,
+    0,
+    64,
+    64
+   ],
+   "anchor": [
+    32.0,
+    32.0
+   ],
+   "note": "four wire loops, so it looks right at any angle; turn it slowly about its centre"
+  },
+  {
+   "id": "bakery-rolling-pin",
+   "group": "bakery",
+   "name": "Rolling pin",
+   "svg": "bakery/bakery-rolling-pin.svg",
+   "viewBox": [
+    0,
+    0,
+    132,
+    30
+   ],
+   "anchor": [
+    66.0,
+    15.0
+   ],
+   "note": "soft moving bumper: half-length 50, radius 11"
+  },
+  {
+   "id": "bakery-rolling-pin-roll",
+   "group": "bakery",
+   "name": "Rolling pin, turned a little",
+   "svg": "bakery/bakery-rolling-pin-roll.svg",
+   "viewBox": [
+    0,
+    0,
+    132,
+    30
+   ],
+   "anchor": [
+    66.0,
+    15.0
+   ],
+   "note": "swap the two frames as it rolls"
+  },
+  {
+   "id": "bakery-dough",
+   "group": "bakery",
+   "name": "Proofing dough",
+   "svg": "bakery/bakery-dough.svg",
+   "viewBox": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "anchor": [
+    24.0,
+    24.0
+   ],
+   "note": "soft bumper of radius 17 at full size; scale it 0.75 to 1.15 as it rises and falls"
+  },
+  {
+   "id": "bakery-dough-squash",
+   "group": "bakery",
+   "name": "Proofing dough, squashed",
+   "svg": "bakery/bakery-dough-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    56,
+    48
+   ],
+   "anchor": [
+    28.0,
+    24.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "bakery-cupcake-lemon",
+   "group": "bakery",
+   "name": "Cupcake, lemon",
+   "svg": "bakery/bakery-cupcake-lemon.svg",
+   "viewBox": [
+    0,
+    0,
+    36,
+    36
+   ],
+   "anchor": [
+    18.0,
+    18.0
+   ],
+   "note": "seen from above; bumper radius 14"
+  },
+  {
+   "id": "bakery-cupcake-lemon-squash",
+   "group": "bakery",
+   "name": "Cupcake, lemon, squashed",
+   "svg": "bakery/bakery-cupcake-lemon-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    42,
+    36
+   ],
+   "anchor": [
+    21.0,
+    18.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "bakery-cupcake-mint",
+   "group": "bakery",
+   "name": "Cupcake, mint with chocolate chips",
+   "svg": "bakery/bakery-cupcake-mint.svg",
+   "viewBox": [
+    0,
+    0,
+    36,
+    36
+   ],
+   "anchor": [
+    18.0,
+    18.0
+   ],
+   "note": "seen from above; bumper radius 14"
+  },
+  {
+   "id": "bakery-cupcake-mint-squash",
+   "group": "bakery",
+   "name": "Cupcake, mint with chocolate chips, squashed",
+   "svg": "bakery/bakery-cupcake-mint-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    42,
+    36
+   ],
+   "anchor": [
+    21.0,
+    18.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "bakery-cupcake-choc",
+   "group": "bakery",
+   "name": "Cupcake, chocolate",
+   "svg": "bakery/bakery-cupcake-choc.svg",
+   "viewBox": [
+    0,
+    0,
+    36,
+    36
+   ],
+   "anchor": [
+    18.0,
+    18.0
+   ],
+   "note": "seen from above; bumper radius 14"
+  },
+  {
+   "id": "bakery-cupcake-choc-squash",
+   "group": "bakery",
+   "name": "Cupcake, chocolate, squashed",
+   "svg": "bakery/bakery-cupcake-choc-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    42,
+    36
+   ],
+   "anchor": [
+    21.0,
+    18.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "bakery-croissant",
+   "group": "bakery",
+   "name": "Croissant bumper",
+   "svg": "bakery/bakery-croissant.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    34
+   ],
+   "anchor": [
+    22.0,
+    17.0
+   ],
+   "note": "bumper radius 15"
+  },
+  {
+   "id": "bakery-croissant-squash",
+   "group": "bakery",
+   "name": "Croissant bumper, squashed",
+   "svg": "bakery/bakery-croissant-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    50,
+    34
+   ],
+   "anchor": [
+    25.0,
+    17.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "bakery-baguette",
+   "group": "bakery",
+   "name": "Baguette (thin wall)",
+   "svg": "bakery/bakery-baguette.svg",
+   "viewBox": [
+    0,
+    0,
+    128,
+    22
+   ],
+   "anchor": [
+    64.0,
+    11.0
+   ],
+   "note": "a block; stretch it along its length"
+  },
+  {
+   "id": "bakery-butter",
+   "group": "bakery",
+   "name": "Pat of butter (block)",
+   "svg": "bakery/bakery-butter.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    30
+   ],
+   "anchor": [
+    20.0,
+    15.0
+   ],
+   "note": "a block of 40 x 30"
+  },
+  {
+   "id": "bakery-donut-cup",
+   "group": "bakery",
+   "name": "Ring doughnut (under the hole)",
+   "svg": "bakery/bakery-donut-cup.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    60
+   ],
+   "anchor": [
+    30.0,
+    30.0
+   ],
+   "note": "the kit cup sits in the middle; the hole is 26 across"
+  },
+  {
+   "id": "bakery-header",
+   "group": "bakery",
+   "name": "Header ornament: chef's hat",
+   "svg": "bakery/bakery-header.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22,
+    40
+   ],
+   "note": ""
+  },
+  {
+   "id": "bakery-wall",
+   "group": "bakery",
+   "name": "Terracotta tiles (background)",
+   "svg": "bakery/bakery-wall.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    780
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "fills the screen behind the course"
+  },
+  {
+   "id": "bakery-flour-sack",
+   "group": "bakery",
+   "name": "Flour sack (decor)",
+   "svg": "bakery/bakery-flour-sack.svg",
+   "viewBox": [
+    0,
+    0,
+    48,
+    56
+   ],
+   "anchor": [
+    24,
+    52
+   ],
+   "note": ""
+  },
+  {
+   "id": "bakery-egg-bowl",
+   "group": "bakery",
+   "name": "Bowl of eggs (decor)",
+   "svg": "bakery/bakery-egg-bowl.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    36
+   ],
+   "anchor": [
+    22.0,
+    18.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "bakery-spoon",
+   "group": "bakery",
+   "name": "Wooden spoon (decor)",
+   "svg": "bakery/bakery-spoon.svg",
+   "viewBox": [
+    0,
+    0,
+    70,
+    18
+   ],
+   "anchor": [
+    35.0,
+    9.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "bakery-mitt",
+   "group": "bakery",
+   "name": "Oven mitt (decor)",
+   "svg": "bakery/bakery-mitt.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    44
+   ],
+   "anchor": [
+    20.0,
+    22.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "bakery-bread-basket",
+   "group": "bakery",
+   "name": "Bread basket (decor)",
+   "svg": "bakery/bakery-bread-basket.svg",
+   "viewBox": [
+    0,
+    0,
+    64,
+    48
+   ],
+   "anchor": [
+    32.0,
+    24.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "bakery-big-oven",
+   "group": "bakery",
+   "name": "Big brick oven, door shut (the win)",
+   "svg": "bakery/bakery-big-oven.svg",
+   "viewBox": [
+    0,
+    0,
+    220,
+    200
+   ],
+   "anchor": [
+    110,
+    200
+   ],
+   "note": "front view, 3-unit outline at the win size"
+  },
+  {
+   "id": "bakery-big-oven-open",
+   "group": "bakery",
+   "name": "Big brick oven, door open (the win)",
+   "svg": "bakery/bakery-big-oven-open.svg",
+   "viewBox": [
+    0,
+    0,
+    220,
+    200
+   ],
+   "anchor": [
+    110,
+    200
+   ],
+   "note": "flat warm light inside; the tray slides out at about y 138"
+  },
+  {
+   "id": "bakery-tray",
+   "group": "bakery",
+   "name": "Baking tray (the win)",
+   "svg": "bakery/bakery-tray.svg",
+   "viewBox": [
+    0,
+    0,
+    240,
+    34
+   ],
+   "anchor": [
+    120,
+    30
+   ],
+   "note": "front view; buns stand with their anchors on y 20"
+  },
+  {
+   "id": "bakery-bun",
+   "group": "bakery",
+   "name": "Bun, unbaked (the win)",
+   "svg": "bakery/bakery-bun.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    34
+   ],
+   "anchor": [
+    22,
+    32
+   ],
+   "note": ""
+  },
+  {
+   "id": "bakery-bun-baked",
+   "group": "bakery",
+   "name": "Bun, baked (the win)",
+   "svg": "bakery/bakery-bun-baked.svg",
+   "viewBox": [
+    0,
+    0,
+    48,
+    40
+   ],
+   "anchor": [
+    24,
+    38
+   ],
+   "note": "grow the bun into this one"
+  },
+  {
+   "id": "bakery-loaf",
+   "group": "bakery",
+   "name": "Big crusty loaf (the finale)",
+   "svg": "bakery/bakery-loaf.svg",
+   "viewBox": [
+    0,
+    0,
+    90,
+    50
+   ],
+   "anchor": [
+    45,
+    48
+   ],
+   "note": ""
+  },
+  {
+   "id": "bakery-steam",
+   "group": "bakery",
+   "name": "Steam (the win)",
+   "svg": "bakery/bakery-steam.svg",
+   "viewBox": [
+    0,
+    0,
+    36,
+    60
+   ],
+   "anchor": [
+    18,
+    58
+   ],
+   "note": "let it rise and fade"
+  },
+  {
+   "id": "bakery-flour-puff",
+   "group": "bakery",
+   "name": "Flour puff",
+   "svg": "bakery/bakery-flour-puff.svg",
+   "viewBox": [
+    0,
+    0,
+    50,
+    40
+   ],
+   "anchor": [
+    25.0,
+    20.0
+   ],
+   "note": "one soft puff"
+  },
+  {
+   "id": "sign-bakery",
+   "group": "ui",
+   "name": "World sign: Bakery",
+   "svg": "ui/sign-bakery.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; every world is open"
+  },
+  {
+   "id": "cheese-flag",
+   "group": "bakery",
+   "name": "Cheese, caddie: holding the flag",
+   "svg": "bakery/cheese-flag.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Stands by the cup with the flag out of the way. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "cheese-cheer",
+   "group": "bakery",
+   "name": "Cheese, caddie: cheer with the whisk",
+   "svg": "bakery/cheese-cheer.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up: the flag in one paw, the cheer prop in the other. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "cheese-roll",
+   "group": "bakery",
+   "name": "Cheese, caddie: rolling the ball back",
+   "svg": "bakery/cheese-roll.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Leaning forward, the ball rolling away to the player. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "cheese-face",
+   "group": "bakery",
+   "name": "Cheese: face circle",
+   "svg": "bakery/cheese-face.svg",
+   "viewBox": [
+    0,
+    0,
+    234,
+    234
+   ],
+   "anchor": [
+    117.0,
+    117.0
+   ],
+   "note": "for the tip bubble; framed like COZY_VISIT.portrait"
+  },
+  {
+   "id": "dimsum-floor",
+   "group": "dimsum",
+   "name": "Bamboo mat floor (tile)",
+   "svg": "dimsum/dimsum-floor.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    96
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "tiles both ways; a calm weave"
+  },
+  {
+   "id": "dimsum-rail-straight",
+   "group": "dimsum",
+   "name": "Bamboo pole rail, straight",
+   "svg": "dimsum/dimsum-rail-straight.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    18
+   ],
+   "anchor": [
+    0,
+    9
+   ],
+   "note": "butt pieces end to end; a binding sits at each end"
+  },
+  {
+   "id": "dimsum-rail-corner",
+   "group": "dimsum",
+   "name": "Bamboo pole rail, rounded corner",
+   "svg": "dimsum/dimsum-rail-corner.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "a quarter turn of radius 28 to the centre line"
+  },
+  {
+   "id": "dimsum-rail-end",
+   "group": "dimsum",
+   "name": "Bamboo knob, end cap",
+   "svg": "dimsum/dimsum-rail-end.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "dimsum-cup",
+   "group": "dimsum",
+   "name": "Open steamer basket (under the hole)",
+   "svg": "dimsum/dimsum-cup.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    60
+   ],
+   "anchor": [
+    30.0,
+    30.0
+   ],
+   "note": "the kit cup sits in the middle; the hole is 26 across. The three little har gow are copied from Bento Box (bento-box/art/dimsum/har-gow.svg), resized, outline kept"
+  },
+  {
+   "id": "dimsum-steamer",
+   "group": "dimsum",
+   "name": "Steamer basket, lid on",
+   "svg": "dimsum/dimsum-steamer.svg",
+   "viewBox": [
+    0,
+    0,
+    56,
+    56
+   ],
+   "anchor": [
+    28.0,
+    28.0
+   ],
+   "note": "seen from above; bumper radius 22"
+  },
+  {
+   "id": "dimsum-steamer-squash",
+   "group": "dimsum",
+   "name": "Steamer basket, lid on, squashed",
+   "svg": "dimsum/dimsum-steamer-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    64,
+    56
+   ],
+   "anchor": [
+    32.0,
+    28.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "dimsum-vent",
+   "group": "dimsum",
+   "name": "Steam vent",
+   "svg": "dimsum/dimsum-vent.svg",
+   "viewBox": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "anchor": [
+    24.0,
+    24.0
+   ],
+   "note": "a grate of radius 20 in the worktop; flat, the ball rolls over it"
+  },
+  {
+   "id": "dimsum-vent-puff",
+   "group": "dimsum",
+   "name": "Steam puff over the vent",
+   "svg": "dimsum/dimsum-vent-puff.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    72
+   ],
+   "anchor": [
+    36.0,
+    36.0
+   ],
+   "note": "one soft cream puff, no glow; show for about half a second, growing a little"
+  },
+  {
+   "id": "dimsum-cart",
+   "group": "dimsum",
+   "name": "Tea cart",
+   "svg": "dimsum/dimsum-cart.svg",
+   "viewBox": [
+    0,
+    0,
+    84,
+    52
+   ],
+   "anchor": [
+    42.0,
+    26.0
+   ],
+   "note": "from above; the ball rides in the cream tray (the middle 40 x 24); the handle is on the left"
+  },
+  {
+   "id": "dimsum-track",
+   "group": "dimsum",
+   "name": "Cart track (tile)",
+   "svg": "dimsum/dimsum-track.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    20
+   ],
+   "anchor": [
+    0,
+    10
+   ],
+   "note": "tiles along its length (the ties repeat every 24)"
+  },
+  {
+   "id": "dimsum-chopsticks",
+   "group": "dimsum",
+   "name": "Chopsticks (sweeping arm)",
+   "svg": "dimsum/dimsum-chopsticks.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    20
+   ],
+   "anchor": [
+    10,
+    10
+   ],
+   "note": "turns about the gold pivot at the thick end"
+  },
+  {
+   "id": "dimsum-dumpling",
+   "group": "dimsum",
+   "name": "Har gow bumper",
+   "svg": "dimsum/dimsum-dumpling.svg",
+   "viewBox": [
+    0,
+    0,
+    36,
+    32
+   ],
+   "anchor": [
+    18.0,
+    16.0
+   ],
+   "note": "bumper radius 14; copied from Bento Box (bento-box/art/dimsum/har-gow.svg), resized, outline kept"
+  },
+  {
+   "id": "dimsum-dumpling-squash",
+   "group": "dimsum",
+   "name": "Har gow bumper, squashed",
+   "svg": "dimsum/dimsum-dumpling-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    42,
+    32
+   ],
+   "anchor": [
+    21.0,
+    16.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "dimsum-bun",
+   "group": "dimsum",
+   "name": "Custard bun bumper",
+   "svg": "dimsum/dimsum-bun.svg",
+   "viewBox": [
+    0,
+    0,
+    36,
+    36
+   ],
+   "anchor": [
+    18.0,
+    18.0
+   ],
+   "note": "bumper radius 14; copied from Bento Box (bento-box/art/dimsum/custard-buns.svg), resized, outline kept"
+  },
+  {
+   "id": "dimsum-bun-squash",
+   "group": "dimsum",
+   "name": "Custard bun bumper, squashed",
+   "svg": "dimsum/dimsum-bun-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    42,
+    36
+   ],
+   "anchor": [
+    21.0,
+    18.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "dimsum-header",
+   "group": "dimsum",
+   "name": "Header ornament: tiny steamer",
+   "svg": "dimsum/dimsum-header.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22,
+    40
+   ],
+   "note": ""
+  },
+  {
+   "id": "dimsum-wall",
+   "group": "dimsum",
+   "name": "Kitchen wall with shelves (background)",
+   "svg": "dimsum/dimsum-wall.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    780
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "fills the screen behind the course"
+  },
+  {
+   "id": "dimsum-teapot",
+   "group": "dimsum",
+   "name": "Teapot (decor)",
+   "svg": "dimsum/dimsum-teapot.svg",
+   "viewBox": [
+    0,
+    0,
+    48,
+    40
+   ],
+   "anchor": [
+    24.0,
+    20.0
+   ],
+   "note": "from above"
+  },
+  {
+   "id": "dimsum-sauce",
+   "group": "dimsum",
+   "name": "Dish of soy sauce (decor)",
+   "svg": "dimsum/dimsum-sauce.svg",
+   "viewBox": [
+    0,
+    0,
+    28,
+    28
+   ],
+   "anchor": [
+    14.0,
+    14.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "dimsum-lantern",
+   "group": "dimsum",
+   "name": "Red paper lantern (decor)",
+   "svg": "dimsum/dimsum-lantern.svg",
+   "viewBox": [
+    0,
+    0,
+    36,
+    52
+   ],
+   "anchor": [
+    18,
+    4
+   ],
+   "note": "hangs from the anchor; a gentle sway is nice"
+  },
+  {
+   "id": "dimsum-tower",
+   "group": "dimsum",
+   "name": "Steamer tower (the win)",
+   "svg": "dimsum/dimsum-tower.svg",
+   "viewBox": [
+    0,
+    0,
+    160,
+    220
+   ],
+   "anchor": [
+    80,
+    220
+   ],
+   "note": "front view, lids shut: four baskets and a lid"
+  },
+  {
+   "id": "dimsum-basket-open",
+   "group": "dimsum",
+   "name": "Steamer basket, open (the win)",
+   "svg": "dimsum/dimsum-basket-open.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    60
+   ],
+   "anchor": [
+    60,
+    58
+   ],
+   "note": "front view; the siu mai, custard bun and har gow peeking out are copied from Bento Box (bento-box/art/dimsum/siu-mai.svg, custard-buns.svg, har-gow.svg), resized, outline kept"
+  },
+  {
+   "id": "dimsum-lid",
+   "group": "dimsum",
+   "name": "Basket lid (the win)",
+   "svg": "dimsum/dimsum-lid.svg",
+   "viewBox": [
+    0,
+    0,
+    124,
+    30
+   ],
+   "anchor": [
+    62,
+    28
+   ],
+   "note": "flies up and off"
+  },
+  {
+   "id": "dimsum-steam",
+   "group": "dimsum",
+   "name": "Steam (the win)",
+   "svg": "dimsum/dimsum-steam.svg",
+   "viewBox": [
+    0,
+    0,
+    36,
+    60
+   ],
+   "anchor": [
+    18,
+    58
+   ],
+   "note": "let it rise and fade"
+  },
+  {
+   "id": "dimsum-tea-cup",
+   "group": "dimsum",
+   "name": "Teacup for the toast",
+   "svg": "dimsum/dimsum-tea-cup.svg",
+   "viewBox": [
+    0,
+    0,
+    36,
+    30
+   ],
+   "anchor": [
+    18,
+    28
+   ],
+   "note": ""
+  },
+  {
+   "id": "sign-dimsum",
+   "group": "ui",
+   "name": "World sign: Dim Sum Kitchen",
+   "svg": "ui/sign-dimsum.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; the har gow is copied from Bento Box (bento-box/art/dimsum/har-gow.svg), resized, outline kept"
+  },
+  {
+   "id": "leelee-dimsum-flag",
+   "group": "dimsum",
+   "name": "Leelee, caddie: holding the flag",
+   "svg": "dimsum/leelee-dimsum-flag.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Stands by the cup with the flag out of the way. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "leelee-dimsum-cheer",
+   "group": "dimsum",
+   "name": "Leelee, caddie: cheer with the teacup",
+   "svg": "dimsum/leelee-dimsum-cheer.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up: the flag in one paw, the cheer prop in the other. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "leelee-dimsum-roll",
+   "group": "dimsum",
+   "name": "Leelee, caddie: rolling the ball back",
+   "svg": "dimsum/leelee-dimsum-roll.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Leaning forward, the ball rolling away to the player. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "leelee-dimsum-face",
+   "group": "dimsum",
+   "name": "Leelee: face circle",
+   "svg": "dimsum/leelee-dimsum-face.svg",
+   "viewBox": [
+    0,
+    0,
+    234,
+    234
+   ],
+   "anchor": [
+    117.0,
+    117.0
+   ],
+   "note": "for the tip bubble; framed like COZY_VISIT.portrait"
+  },
+  {
+   "id": "carousel-floor",
+   "group": "carousel",
+   "name": "Fairground floor (tile)",
+   "svg": "carousel/carousel-floor.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    96
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "tiles both ways"
+  },
+  {
+   "id": "carousel-rail-straight",
+   "group": "carousel",
+   "name": "Painted fairground rail, straight",
+   "svg": "carousel/carousel-rail-straight.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    18
+   ],
+   "anchor": [
+    0,
+    9
+   ],
+   "note": "butt pieces end to end"
+  },
+  {
+   "id": "carousel-rail-corner",
+   "group": "carousel",
+   "name": "Painted fairground rail, rounded corner",
+   "svg": "carousel/carousel-rail-corner.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "a quarter turn of radius 28 to the centre line"
+  },
+  {
+   "id": "carousel-rail-end",
+   "group": "carousel",
+   "name": "Painted fairground rail, end cap",
+   "svg": "carousel/carousel-rail-end.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "carousel-platform",
+   "group": "carousel",
+   "name": "Carousel platform",
+   "svg": "carousel/carousel-platform.svg",
+   "viewBox": [
+    0,
+    0,
+    200,
+    200
+   ],
+   "anchor": [
+    100.0,
+    100.0
+   ],
+   "note": "turns about its centre and carries the ball; deck radius 94, the red hub in the middle is a round bumper of radius 30; horse poles sit at radius 62"
+  },
+  {
+   "id": "carousel-horse-cream",
+   "group": "carousel",
+   "name": "Carousel horse, cream",
+   "svg": "carousel/carousel-horse-cream.svg",
+   "viewBox": [
+    0,
+    0,
+    50,
+    42
+   ],
+   "anchor": [
+    23,
+    22
+   ],
+   "note": "faces right; a moving bumper of radius 13 about the anchor (where its gold pole meets the deck). It rides the platform and stays upright as it goes round; flip it on the left half if you like"
+  },
+  {
+   "id": "carousel-horse-cream-squash",
+   "group": "carousel",
+   "name": "Carousel horse, cream, squashed",
+   "svg": "carousel/carousel-horse-cream-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    58,
+    42
+   ],
+   "anchor": [
+    29.0,
+    21.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "carousel-horse-caramel",
+   "group": "carousel",
+   "name": "Carousel horse, caramel",
+   "svg": "carousel/carousel-horse-caramel.svg",
+   "viewBox": [
+    0,
+    0,
+    50,
+    42
+   ],
+   "anchor": [
+    23,
+    22
+   ],
+   "note": "same shape as the cream horse"
+  },
+  {
+   "id": "carousel-horse-caramel-squash",
+   "group": "carousel",
+   "name": "Carousel horse, caramel, squashed",
+   "svg": "carousel/carousel-horse-caramel-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    58,
+    42
+   ],
+   "anchor": [
+    29.0,
+    21.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "carousel-helter-skelter",
+   "group": "carousel",
+   "name": "Helter-skelter spiral slope",
+   "svg": "carousel/carousel-helter-skelter.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    120
+   ],
+   "anchor": [
+    60.0,
+    60.0
+   ],
+   "note": "seen from above, radius 55; the slide winds out from the middle, so the slope pushes the ball round and outward; the arrow marks the way out"
+  },
+  {
+   "id": "carousel-ring-post",
+   "group": "carousel",
+   "name": "Ring-toss post bumper",
+   "svg": "carousel/carousel-ring-post.svg",
+   "viewBox": [
+    0,
+    0,
+    34,
+    34
+   ],
+   "anchor": [
+    17.0,
+    17.0
+   ],
+   "note": "bumper radius 14"
+  },
+  {
+   "id": "carousel-ring-post-squash",
+   "group": "carousel",
+   "name": "Ring-toss post bumper, squashed",
+   "svg": "carousel/carousel-ring-post-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    39,
+    34
+   ],
+   "anchor": [
+    19.5,
+    17.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "carousel-drum",
+   "group": "carousel",
+   "name": "Star drum bumper",
+   "svg": "carousel/carousel-drum.svg",
+   "viewBox": [
+    0,
+    0,
+    34,
+    34
+   ],
+   "anchor": [
+    17.0,
+    17.0
+   ],
+   "note": "bumper radius 14"
+  },
+  {
+   "id": "carousel-drum-squash",
+   "group": "carousel",
+   "name": "Star drum bumper, squashed",
+   "svg": "carousel/carousel-drum-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    39,
+    34
+   ],
+   "anchor": [
+    19.5,
+    17.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "carousel-bunting",
+   "group": "carousel",
+   "name": "Bunting (tile)",
+   "svg": "carousel/carousel-bunting.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    26
+   ],
+   "anchor": [
+    0,
+    4
+   ],
+   "note": "tiles along its length; decor, or a soft wall for the balloon-stall flags"
+  },
+  {
+   "id": "carousel-balloon-red",
+   "group": "carousel",
+   "name": "Balloon, red",
+   "svg": "carousel/carousel-balloon-red.svg",
+   "viewBox": [
+    0,
+    0,
+    30,
+    52
+   ],
+   "anchor": [
+    15,
+    50
+   ],
+   "note": "decor and the win: let a few float up"
+  },
+  {
+   "id": "carousel-balloon-yellow",
+   "group": "carousel",
+   "name": "Balloon, yellow",
+   "svg": "carousel/carousel-balloon-yellow.svg",
+   "viewBox": [
+    0,
+    0,
+    30,
+    52
+   ],
+   "anchor": [
+    15,
+    50
+   ],
+   "note": ""
+  },
+  {
+   "id": "carousel-balloon-teal",
+   "group": "carousel",
+   "name": "Balloon, teal",
+   "svg": "carousel/carousel-balloon-teal.svg",
+   "viewBox": [
+    0,
+    0,
+    30,
+    52
+   ],
+   "anchor": [
+    15,
+    50
+   ],
+   "note": ""
+  },
+  {
+   "id": "carousel-music-note",
+   "group": "carousel",
+   "name": "Music note (for the win)",
+   "svg": "carousel/carousel-music-note.svg",
+   "viewBox": [
+    0,
+    0,
+    24,
+    26
+   ],
+   "anchor": [
+    12.0,
+    13.0
+   ],
+   "note": "a few drift up with the carousel tune"
+  },
+  {
+   "id": "carousel-booth",
+   "group": "carousel",
+   "name": "Prize booth (decor)",
+   "svg": "carousel/carousel-booth.svg",
+   "viewBox": [
+    0,
+    0,
+    100,
+    76
+   ],
+   "anchor": [
+    50,
+    72
+   ],
+   "note": ""
+  },
+  {
+   "id": "carousel-ferris-wheel",
+   "group": "carousel",
+   "name": "Ferris wheel (decor)",
+   "svg": "carousel/carousel-ferris-wheel.svg",
+   "viewBox": [
+    0,
+    0,
+    150,
+    150
+   ],
+   "anchor": [
+    75.0,
+    75.0
+   ],
+   "note": "turns slowly about its centre; the cars are round, so no counter-turn is needed"
+  },
+  {
+   "id": "carousel-ferris-stand",
+   "group": "carousel",
+   "name": "Ferris wheel stand (decor)",
+   "svg": "carousel/carousel-ferris-stand.svg",
+   "viewBox": [
+    0,
+    0,
+    110,
+    120
+   ],
+   "anchor": [
+    55,
+    10
+   ],
+   "note": "draw it first, with its anchor on the wheel centre"
+  },
+  {
+   "id": "carousel-canopy",
+   "group": "carousel",
+   "name": "Carousel canopy, scalloped",
+   "svg": "carousel/carousel-canopy.svg",
+   "viewBox": [
+    0,
+    0,
+    150,
+    150
+   ],
+   "anchor": [
+    75.0,
+    75.0
+   ],
+   "note": "seen from above, plain panels and a scalloped edge; for the world win, or over a platform the ball does not ride"
+  },
+  {
+   "id": "carousel-header",
+   "group": "carousel",
+   "name": "Header ornament: tiny carousel",
+   "svg": "carousel/carousel-header.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22,
+    40
+   ],
+   "note": ""
+  },
+  {
+   "id": "carousel-wall",
+   "group": "carousel",
+   "name": "Fairground confetti (background)",
+   "svg": "carousel/carousel-wall.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    780
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "fills the screen behind the course"
+  },
+  {
+   "id": "space-floor",
+   "group": "space",
+   "name": "Moon ground floor (tile)",
+   "svg": "space/space-floor.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    96
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "tiles both ways"
+  },
+  {
+   "id": "space-rail-straight",
+   "group": "space",
+   "name": "Moon-base rail, straight",
+   "svg": "space/space-rail-straight.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    18
+   ],
+   "anchor": [
+    0,
+    9
+   ],
+   "note": "butt pieces end to end"
+  },
+  {
+   "id": "space-rail-corner",
+   "group": "space",
+   "name": "Moon-base rail, rounded corner",
+   "svg": "space/space-rail-corner.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "a quarter turn of radius 28 to the centre line"
+  },
+  {
+   "id": "space-rail-end",
+   "group": "space",
+   "name": "Moon-base rail, end cap",
+   "svg": "space/space-rail-end.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "space-planet-ringed",
+   "group": "space",
+   "name": "Ringed planet",
+   "svg": "space/space-planet-ringed.svg",
+   "viewBox": [
+    0,
+    0,
+    88,
+    60
+   ],
+   "anchor": [
+    44.0,
+    30.0
+   ],
+   "note": "the big one; bumper radius 20 (the ring is only for show). A gravity well: put the gravity ring under it"
+  },
+  {
+   "id": "space-planet-ringed-squash",
+   "group": "space",
+   "name": "Ringed planet, squashed",
+   "svg": "space/space-planet-ringed-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    102,
+    60
+   ],
+   "anchor": [
+    51.0,
+    30.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "space-planet-teal",
+   "group": "space",
+   "name": "Planet, teal",
+   "svg": "space/space-planet-teal.svg",
+   "viewBox": [
+    0,
+    0,
+    52,
+    52
+   ],
+   "anchor": [
+    26.0,
+    26.0
+   ],
+   "note": "bumper radius 22; a gravity well"
+  },
+  {
+   "id": "space-planet-teal-squash",
+   "group": "space",
+   "name": "Planet, teal, squashed",
+   "svg": "space/space-planet-teal-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    52
+   ],
+   "anchor": [
+    30.0,
+    26.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "space-planet-red",
+   "group": "space",
+   "name": "Planet, small red",
+   "svg": "space/space-planet-red.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22.0,
+    22.0
+   ],
+   "note": "bumper radius 17; a gravity well"
+  },
+  {
+   "id": "space-planet-red-squash",
+   "group": "space",
+   "name": "Planet, small red, squashed",
+   "svg": "space/space-planet-red-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    51,
+    44
+   ],
+   "anchor": [
+    25.5,
+    22.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "space-gravity-ring",
+   "group": "space",
+   "name": "Gravity ring (under a planet)",
+   "svg": "space/space-gravity-ring.svg",
+   "viewBox": [
+    0,
+    0,
+    160,
+    160
+   ],
+   "anchor": [
+    80.0,
+    80.0
+   ],
+   "note": "shows how far the pull reaches (radius 74); scale it to the well and turn it slowly; the little arrows point inward"
+  },
+  {
+   "id": "space-crater",
+   "group": "space",
+   "name": "Moon crater",
+   "svg": "space/space-crater.svg",
+   "viewBox": [
+    0,
+    0,
+    100,
+    100
+   ],
+   "anchor": [
+    50.0,
+    50.0
+   ],
+   "note": "a soft bowl of radius 34 that pulls the ball to its middle"
+  },
+  {
+   "id": "space-crater-small",
+   "group": "space",
+   "name": "Moon crater, small",
+   "svg": "space/space-crater-small.svg",
+   "viewBox": [
+    0,
+    0,
+    64,
+    64
+   ],
+   "anchor": [
+    32.0,
+    32.0
+   ],
+   "note": "bowl radius 21"
+  },
+  {
+   "id": "space-moonlet",
+   "group": "space",
+   "name": "Moonlet",
+   "svg": "space/space-moonlet.svg",
+   "viewBox": [
+    0,
+    0,
+    28,
+    28
+   ],
+   "anchor": [
+    14.0,
+    14.0
+   ],
+   "note": "a moving bumper of radius 11 that orbits a planet"
+  },
+  {
+   "id": "space-moonlet-squash",
+   "group": "space",
+   "name": "Moonlet, squashed",
+   "svg": "space/space-moonlet-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    32,
+    28
+   ],
+   "anchor": [
+    16.0,
+    14.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "space-rocket-pad",
+   "group": "space",
+   "name": "Rocket launch pad (under the hole)",
+   "svg": "space/space-rocket-pad.svg",
+   "viewBox": [
+    0,
+    0,
+    76,
+    76
+   ],
+   "anchor": [
+    38.0,
+    38.0
+   ],
+   "note": "the kit cup sits in the middle of it"
+  },
+  {
+   "id": "space-rocket",
+   "group": "space",
+   "name": "Rocket (for the win)",
+   "svg": "space/space-rocket.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    76
+   ],
+   "anchor": [
+    22,
+    70
+   ],
+   "note": "lifts off from the pad on a sink; also decor"
+  },
+  {
+   "id": "space-rocket-flame",
+   "group": "space",
+   "name": "Rocket flame",
+   "svg": "space/space-rocket-flame.svg",
+   "viewBox": [
+    0,
+    0,
+    28,
+    34
+   ],
+   "anchor": [
+    14,
+    2
+   ],
+   "note": "a flat flame: put its anchor on the rocket anchor; swap its scale between 1 and 0.8 slowly, no flashing"
+  },
+  {
+   "id": "space-shooting-star",
+   "group": "space",
+   "name": "Shooting star (for the win)",
+   "svg": "space/space-shooting-star.svg",
+   "viewBox": [
+    0,
+    0,
+    64,
+    30
+   ],
+   "anchor": [
+    48,
+    15
+   ],
+   "note": "flat, no glow; flies to the right, so turn it to its path"
+  },
+  {
+   "id": "space-twinkle",
+   "group": "space",
+   "name": "Twinkle star (decor)",
+   "svg": "space/space-twinkle.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "space-planet-hat",
+   "group": "space",
+   "name": "Capy's ringed-planet head-piece",
+   "svg": "space/space-planet-hat.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    48
+   ],
+   "anchor": [
+    36,
+    24
+   ],
+   "note": "Space world only; goes where the golf ball sits: the planet centre at (104 44) in cast units"
+  },
+  {
+   "id": "space-telescope",
+   "group": "space",
+   "name": "Capy's telescope (cheer prop)",
+   "svg": "space/space-telescope.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    110
+   ],
+   "anchor": [
+    14,
+    100
+   ],
+   "note": "cast units; the paw holds it at the anchor"
+  },
+  {
+   "id": "space-header",
+   "group": "space",
+   "name": "Header ornament: ringed planet",
+   "svg": "space/space-header.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22,
+    40
+   ],
+   "note": ""
+  },
+  {
+   "id": "space-wall",
+   "group": "space",
+   "name": "Starry sky (background)",
+   "svg": "space/space-wall.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    780
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "fills the screen behind the course; flat stars, nothing glows"
+  },
+  {
+   "id": "daisy-flag",
+   "group": "carousel",
+   "name": "Daisy, caddie: holding the flag",
+   "svg": "carousel/daisy-flag.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Stands by the cup with the flag out of the way. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "daisy-cheer",
+   "group": "carousel",
+   "name": "Daisy, caddie: cheer with the balloon",
+   "svg": "carousel/daisy-cheer.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up: the flag in one paw, the cheer prop in the other. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "daisy-roll",
+   "group": "carousel",
+   "name": "Daisy, caddie: rolling the ball back",
+   "svg": "carousel/daisy-roll.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Leaning forward, the ball rolling away to the player. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "daisy-face",
+   "group": "carousel",
+   "name": "Daisy: face circle",
+   "svg": "carousel/daisy-face.svg",
+   "viewBox": [
+    0,
+    0,
+    248,
+    248
+   ],
+   "anchor": [
+    124.0,
+    124.0
+   ],
+   "note": "for the tip bubble; framed like COZY_VISIT.portrait"
+  },
+  {
+   "id": "capy-space-flag",
+   "group": "space",
+   "name": "Capy, Space caddie: holding the flag",
+   "svg": "space/capy-space-flag.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Stands by the cup with the flag out of the way. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "capy-space-cheer",
+   "group": "space",
+   "name": "Capy, Space caddie: cheer with the telescope",
+   "svg": "space/capy-space-cheer.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up: the flag in one paw, the cheer prop in the other. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "capy-space-roll",
+   "group": "space",
+   "name": "Capy, Space caddie: rolling the ball back",
+   "svg": "space/capy-space-roll.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Leaning forward, the ball rolling away to the player. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "capy-space-face",
+   "group": "space",
+   "name": "Capy: face circle",
+   "svg": "space/capy-space-face.svg",
+   "viewBox": [
+    0,
+    0,
+    220.8,
+    220.8
+   ],
+   "anchor": [
+    110.4,
+    110.4
+   ],
+   "note": "Space world only: Capy with the ringed planet, for the corner and the tip bubble"
+  },
+  {
+   "id": "market-floor",
+   "group": "market",
+   "name": "Warm-lit paving stones (tile)",
+   "svg": "market/market-floor.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    96
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "tiles both ways"
+  },
+  {
+   "id": "market-rail-straight",
+   "group": "market",
+   "name": "Wooden stall rail, straight",
+   "svg": "market/market-rail-straight.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    18
+   ],
+   "anchor": [
+    0,
+    9
+   ],
+   "note": "butt pieces end to end"
+  },
+  {
+   "id": "market-rail-corner",
+   "group": "market",
+   "name": "Wooden stall rail, rounded corner",
+   "svg": "market/market-rail-corner.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "a quarter turn of radius 28 to the centre line"
+  },
+  {
+   "id": "market-rail-end",
+   "group": "market",
+   "name": "Wooden stall rail, end cap",
+   "svg": "market/market-rail-end.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "market-cup",
+   "group": "market",
+   "name": "Woven mat (under the hole)",
+   "svg": "market/market-cup.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    60
+   ],
+   "anchor": [
+    30.0,
+    30.0
+   ],
+   "note": "the kit cup sits in the middle; the hole is 26 across"
+  },
+  {
+   "id": "market-lantern",
+   "group": "market",
+   "name": "Standing paper lantern, sleepy",
+   "svg": "market/market-lantern.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    48
+   ],
+   "anchor": [
+    20.0,
+    24.0
+   ],
+   "note": "bumper radius 15. Reused: Lantern Festival's sleepy lantern (lantern-festival/js/art.js), the same drawing on a little wooden foot"
+  },
+  {
+   "id": "market-lantern-lit",
+   "group": "market",
+   "name": "Standing paper lantern, awake",
+   "svg": "market/market-lantern-lit.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    48
+   ],
+   "anchor": [
+    20.0,
+    24.0
+   ],
+   "note": "swap to this when the ball touches it: a flat colour change, no glow. Reused: Lantern Festival's awake lantern"
+  },
+  {
+   "id": "market-pond",
+   "group": "market",
+   "name": "Koi pond (tile)",
+   "svg": "market/market-pond.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    64
+   ],
+   "anchor": [
+    0,
+    32
+   ],
+   "note": "tiles along its length; stone kerbs on the two long edges, no end outlines"
+  },
+  {
+   "id": "market-stone",
+   "group": "market",
+   "name": "Stepping stone, up",
+   "svg": "market/market-stone.svg",
+   "viewBox": [
+    0,
+    0,
+    52,
+    40
+   ],
+   "anchor": [
+    26.0,
+    20.0
+   ],
+   "note": "safe to roll over"
+  },
+  {
+   "id": "market-stone-sunk",
+   "group": "market",
+   "name": "Stepping stone, sunk",
+   "svg": "market/market-stone-sunk.svg",
+   "viewBox": [
+    0,
+    0,
+    52,
+    40
+   ],
+   "anchor": [
+    26.0,
+    20.0
+   ],
+   "note": "under the water (not safe): the same shape in water colours, no brown outline"
+  },
+  {
+   "id": "market-stall",
+   "group": "market",
+   "name": "Stall counter (wall)",
+   "svg": "market/market-stall.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    50
+   ],
+   "anchor": [
+    60.0,
+    25.0
+   ],
+   "note": "a solid block; stretch it along its length"
+  },
+  {
+   "id": "market-koi",
+   "group": "market",
+   "name": "Koi (decor)",
+   "svg": "market/market-koi.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    20
+   ],
+   "anchor": [
+    20,
+    10
+   ],
+   "note": "faces right; flip it to swim left. Reused: the Koi of Two by Two (fins-and-frosting/js/stickers.js)"
+  },
+  {
+   "id": "market-string",
+   "group": "market",
+   "name": "String of tiny lanterns (tile)",
+   "svg": "market/market-string.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    20
+   ],
+   "anchor": [
+    0,
+    4
+   ],
+   "note": "tiles along its length; the cord meets at the anchor height on both ends. Reused: Lantern Festival's lantern and its string of lights"
+  },
+  {
+   "id": "market-header",
+   "group": "market",
+   "name": "Header ornament: lit paper lantern",
+   "svg": "market/market-header.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22,
+    40
+   ],
+   "note": "Reused: Lantern Festival's beaming lantern"
+  },
+  {
+   "id": "market-wall",
+   "group": "market",
+   "name": "Night market (background)",
+   "svg": "market/market-wall.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    780
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "fills the screen behind the course; flat stars, nothing glows. Reused: Lantern Festival's lanterns, sparkles and roof-tile caps; the arcade town's Lantern pavilion and stall lamps (arcade/js/town-art.js)"
+  },
+  {
+   "id": "market-noodles",
+   "group": "market",
+   "name": "Bowl of noodles (decor)",
+   "svg": "market/market-noodles.svg",
+   "viewBox": [
+    0,
+    0,
+    36,
+    30
+   ],
+   "anchor": [
+    18.0,
+    15.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "market-fan",
+   "group": "market",
+   "name": "Paper fan (decor)",
+   "svg": "market/market-fan.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    30
+   ],
+   "anchor": [
+    20.0,
+    15.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "market-sign",
+   "group": "market",
+   "name": "Wooden stall sign, blank (decor)",
+   "svg": "market/market-sign.svg",
+   "viewBox": [
+    0,
+    0,
+    50,
+    40
+   ],
+   "anchor": [
+    25,
+    38
+   ],
+   "note": "the roof-tile cap is Lantern Festival's"
+  },
+  {
+   "id": "market-lantern-big",
+   "group": "market",
+   "name": "Big hanging lantern, sleepy (the win)",
+   "svg": "market/market-lantern-big.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    80
+   ],
+   "anchor": [
+    30,
+    4
+   ],
+   "note": "front view; hangs from the anchor. Reused: Lantern Festival's sleepy lantern. Show the score under the tassel (below y 76) so the face stays clear"
+  },
+  {
+   "id": "market-lantern-big-lit",
+   "group": "market",
+   "name": "Big hanging lantern, awake (the win)",
+   "svg": "market/market-lantern-big-lit.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    80
+   ],
+   "anchor": [
+    30,
+    4
+   ],
+   "note": "a flat colour change and a beaming face, no glow. Reused: Lantern Festival's joyful lantern"
+  },
+  {
+   "id": "market-sky-lantern",
+   "group": "market",
+   "name": "Sky lantern (the win)",
+   "svg": "market/market-sky-lantern.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    56
+   ],
+   "anchor": [
+    20,
+    54
+   ],
+   "note": "floats up. Reused: Lantern Festival's sky lantern, without its glow"
+  },
+  {
+   "id": "market-spark",
+   "group": "market",
+   "name": "Soft spark",
+   "svg": "market/market-spark.svg",
+   "viewBox": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "anchor": [
+    8.0,
+    8.0
+   ],
+   "note": "fade it in and out slowly. Reused: Lantern Festival's sparkle"
+  },
+  {
+   "id": "sign-market",
+   "group": "ui",
+   "name": "World sign: Lantern Night Market",
+   "svg": "ui/sign-market.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; every world is open. The emblem is Lantern Festival's lantern"
+  },
+  {
+   "id": "jingles-market-flag",
+   "group": "market",
+   "name": "Jingles, Night Market caddie: holding the flag",
+   "svg": "market/jingles-market-flag.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Stands by the cup with the flag out of the way. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "jingles-market-cheer",
+   "group": "market",
+   "name": "Jingles, Night Market caddie: cheer with the paper fan",
+   "svg": "market/jingles-market-cheer.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up: the flag in one paw, the cheer prop in the other. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "jingles-market-roll",
+   "group": "market",
+   "name": "Jingles, Night Market caddie: rolling the ball back",
+   "svg": "market/jingles-market-roll.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Leaning forward, the ball rolling away to the player. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "jingles-market-face",
+   "group": "market",
+   "name": "Jingles: face circle",
+   "svg": "market/jingles-market-face.svg",
+   "viewBox": [
+    0,
+    0,
+    234,
+    234
+   ],
+   "anchor": [
+    117.0,
+    117.0
+   ],
+   "note": "Night Market only: Jingles in his lantern-red scarf, for the tip bubble; framed like COZY_VISIT.portrait"
+  },
+  {
+   "id": "music-floor",
+   "group": "music",
+   "name": "Music-room floorboards (tile)",
+   "svg": "music/music-floor.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    96
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "tiles both ways; plain boards, so the rug can go where it suits a hole (music-rug)"
+  },
+  {
+   "id": "music-rug",
+   "group": "music",
+   "name": "Round cream rug (decor, on the floor)",
+   "svg": "music/music-rug.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    72
+   ],
+   "anchor": [
+    36.0,
+    36.0
+   ],
+   "note": "an extra piece, not in the brief: lay it on the floor in places, under the other pieces (a rug in every floor tile read as polka dots)"
+  },
+  {
+   "id": "music-rail-straight",
+   "group": "music",
+   "name": "Brass-capped wooden rail, straight",
+   "svg": "music/music-rail-straight.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    18
+   ],
+   "anchor": [
+    0,
+    9
+   ],
+   "note": "butt pieces end to end"
+  },
+  {
+   "id": "music-rail-corner",
+   "group": "music",
+   "name": "Brass-capped wooden rail, rounded corner",
+   "svg": "music/music-rail-corner.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "a quarter turn of radius 28 to the centre line"
+  },
+  {
+   "id": "music-rail-end",
+   "group": "music",
+   "name": "Brass-capped wooden rail, end cap",
+   "svg": "music/music-rail-end.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "music-cup",
+   "group": "music",
+   "name": "Record label (under the hole)",
+   "svg": "music/music-cup.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    60
+   ],
+   "anchor": [
+    30.0,
+    30.0
+   ],
+   "note": "the kit cup sits in the middle; the hole is 26 across"
+  },
+  {
+   "id": "music-keys",
+   "group": "music",
+   "name": "Piano keys (tile)",
+   "svg": "music/music-keys.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    60
+   ],
+   "anchor": [
+    60.0,
+    30.0
+   ],
+   "note": "six white keys, each 20 wide; tiles across (the end lines sit on the tile edges)"
+  },
+  {
+   "id": "music-keys-lit",
+   "group": "music",
+   "name": "Piano keys, pressed (tile)",
+   "svg": "music/music-keys-lit.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    60
+   ],
+   "anchor": [
+    60.0,
+    30.0
+   ],
+   "note": "the same keys in a flat warm tint: clip it to the one key that is pressed"
+  },
+  {
+   "id": "music-xylo-a",
+   "group": "music",
+   "name": "Xylophone bar, coral (boost pad)",
+   "svg": "music/music-xylo-a.svg",
+   "viewBox": [
+    0,
+    0,
+    80,
+    22
+   ],
+   "anchor": [
+    40.0,
+    11.0
+   ],
+   "note": "the arrow points up: turn the bar to the way it sends the ball"
+  },
+  {
+   "id": "music-xylo-b",
+   "group": "music",
+   "name": "Xylophone bar, yellow (boost pad)",
+   "svg": "music/music-xylo-b.svg",
+   "viewBox": [
+    0,
+    0,
+    80,
+    22
+   ],
+   "anchor": [
+    40.0,
+    11.0
+   ],
+   "note": "the arrow points up: turn the bar to the way it sends the ball"
+  },
+  {
+   "id": "music-xylo-c",
+   "group": "music",
+   "name": "Xylophone bar, teal (boost pad)",
+   "svg": "music/music-xylo-c.svg",
+   "viewBox": [
+    0,
+    0,
+    80,
+    22
+   ],
+   "anchor": [
+    40.0,
+    11.0
+   ],
+   "note": "the arrow points up: turn the bar to the way it sends the ball"
+  },
+  {
+   "id": "music-xylo-d",
+   "group": "music",
+   "name": "Xylophone bar, blue (boost pad)",
+   "svg": "music/music-xylo-d.svg",
+   "viewBox": [
+    0,
+    0,
+    80,
+    22
+   ],
+   "anchor": [
+    40.0,
+    11.0
+   ],
+   "note": "the arrow points up: turn the bar to the way it sends the ball"
+  },
+  {
+   "id": "music-record",
+   "group": "music",
+   "name": "Record turntable",
+   "svg": "music/music-record.svg",
+   "viewBox": [
+    0,
+    0,
+    200,
+    200
+   ],
+   "anchor": [
+    100.0,
+    100.0
+   ],
+   "note": "deck radius 94; turn it about its centre (the label and the two light arcs show the turning). The note on the label is Teeny Golf's own carousel music note"
+  },
+  {
+   "id": "music-arm",
+   "group": "music",
+   "name": "Tonearm (decor)",
+   "svg": "music/music-arm.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    110
+   ],
+   "anchor": [
+    20,
+    10
+   ],
+   "note": "anchored at its pivot; the needle end is at about (25, 96)"
+  },
+  {
+   "id": "music-drum",
+   "group": "music",
+   "name": "Drum",
+   "svg": "music/music-drum.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22.0,
+    22.0
+   ],
+   "note": "seen from above: a very bouncy bumper of radius 17. Reused: the colours and the two sticks of the Circus Tents drum"
+  },
+  {
+   "id": "music-drum-squash",
+   "group": "music",
+   "name": "Drum, squashed",
+   "svg": "music/music-drum-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    50,
+    44
+   ],
+   "anchor": [
+    25.0,
+    22.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "music-metronome",
+   "group": "music",
+   "name": "Metronome arm",
+   "svg": "music/music-metronome.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    120
+   ],
+   "anchor": [
+    20,
+    110
+   ],
+   "note": "anchored at its pivot (the bottom); it swings like the pendulums"
+  },
+  {
+   "id": "music-header",
+   "group": "music",
+   "name": "Header ornament: a pair of notes",
+   "svg": "music/music-header.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22,
+    40
+   ],
+   "note": ""
+  },
+  {
+   "id": "music-wall",
+   "group": "music",
+   "name": "Music room (background)",
+   "svg": "music/music-wall.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    780
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "fills the screen behind the course. Reused: the gramophone of the arcade town's Music-box carousel (arcade/js/town-art.js)"
+  },
+  {
+   "id": "music-stand",
+   "group": "music",
+   "name": "Music stand (decor)",
+   "svg": "music/music-stand.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    50
+   ],
+   "anchor": [
+    20,
+    48
+   ],
+   "note": ""
+  },
+  {
+   "id": "music-notes",
+   "group": "music",
+   "name": "Pair of notes (decor and the win)",
+   "svg": "music/music-notes.svg",
+   "viewBox": [
+    0,
+    0,
+    30,
+    30
+   ],
+   "anchor": [
+    15.0,
+    15.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "music-gramophone",
+   "group": "music",
+   "name": "Gramophone (decor)",
+   "svg": "music/music-gramophone.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    60
+   ],
+   "anchor": [
+    30.0,
+    30.0
+   ],
+   "note": "Reused: the gramophone of the arcade town's Music-box carousel (arcade/js/town-art.js), the same drawing, bigger"
+  },
+  {
+   "id": "music-stage",
+   "group": "music",
+   "name": "Little stage front (the win)",
+   "svg": "music/music-stage.svg",
+   "viewBox": [
+    0,
+    0,
+    300,
+    60
+   ],
+   "anchor": [
+    150,
+    58
+   ],
+   "note": "front view; the instruments stand with their anchors on y 6 of the stage (its floor)"
+  },
+  {
+   "id": "music-inst-a",
+   "group": "music",
+   "name": "Instrument A: drum (the win)",
+   "svg": "music/music-inst-a.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    60
+   ],
+   "anchor": [
+    30,
+    58
+   ],
+   "note": "front view. Reused: the Circus Tents drum (circus-tents/js/art.js), the same drawing"
+  },
+  {
+   "id": "music-inst-b",
+   "group": "music",
+   "name": "Instrument B: ukulele (the win)",
+   "svg": "music/music-inst-b.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    60
+   ],
+   "anchor": [
+    30,
+    58
+   ],
+   "note": "front view"
+  },
+  {
+   "id": "music-inst-c",
+   "group": "music",
+   "name": "Instrument C: trumpet (the win)",
+   "svg": "music/music-inst-c.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    60
+   ],
+   "anchor": [
+    30,
+    58
+   ],
+   "note": "front view"
+  },
+  {
+   "id": "music-inst-d",
+   "group": "music",
+   "name": "Instrument D: xylophone (the win)",
+   "svg": "music/music-inst-d.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    60
+   ],
+   "anchor": [
+    30,
+    58
+   ],
+   "note": "front view"
+  },
+  {
+   "id": "music-inst-e",
+   "group": "music",
+   "name": "Instrument E: tiny piano (the win)",
+   "svg": "music/music-inst-e.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    60
+   ],
+   "anchor": [
+    30,
+    58
+   ],
+   "note": "front view"
+  },
+  {
+   "id": "music-inst-f",
+   "group": "music",
+   "name": "Instrument F: triangle (the win)",
+   "svg": "music/music-inst-f.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    60
+   ],
+   "anchor": [
+    30,
+    58
+   ],
+   "note": "front view"
+  },
+  {
+   "id": "music-inst-g",
+   "group": "music",
+   "name": "Instrument G: tambourine (the win)",
+   "svg": "music/music-inst-g.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    60
+   ],
+   "anchor": [
+    30,
+    58
+   ],
+   "note": "front view"
+  },
+  {
+   "id": "music-inst-h",
+   "group": "music",
+   "name": "Instrument H: accordion (the win)",
+   "svg": "music/music-inst-h.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    60
+   ],
+   "anchor": [
+    30,
+    58
+   ],
+   "note": "front view"
+  },
+  {
+   "id": "music-inst-i",
+   "group": "music",
+   "name": "Instrument I: handbells (the win)",
+   "svg": "music/music-inst-i.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    60
+   ],
+   "anchor": [
+    30,
+    58
+   ],
+   "note": "front view"
+  },
+  {
+   "id": "music-note-big",
+   "group": "music",
+   "name": "Big music note (the win)",
+   "svg": "music/music-note-big.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    44
+   ],
+   "anchor": [
+    20.0,
+    22.0
+   ],
+   "note": "a few float up in the finale"
+  },
+  {
+   "id": "sign-music",
+   "group": "ui",
+   "name": "World sign: Music Room",
+   "svg": "ui/sign-music.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; every world is open"
+  },
+  {
+   "id": "lion-music-flag",
+   "group": "music",
+   "name": "Lion, Music Room caddie: holding the flag",
+   "svg": "music/lion-music-flag.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Stands by the cup with the flag out of the way. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "lion-music-cheer",
+   "group": "music",
+   "name": "Lion, Music Room caddie: cheer with the conductor's baton",
+   "svg": "music/lion-music-cheer.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up: the flag in one paw, the cheer prop in the other. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "lion-music-roll",
+   "group": "music",
+   "name": "Lion, Music Room caddie: rolling the ball back",
+   "svg": "music/lion-music-roll.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Leaning forward, the ball rolling away to the player. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "lion-music-face",
+   "group": "music",
+   "name": "Lion: face circle",
+   "svg": "music/lion-music-face.svg",
+   "viewBox": [
+    0,
+    0,
+    234,
+    234
+   ],
+   "anchor": [
+    117.0,
+    117.0
+   ],
+   "note": "Music Room only: Lion in his red velvet bow tie, for the tip bubble; framed like COZY_VISIT.portrait"
+  },
+  {
+   "id": "ski-floor",
+   "group": "ski",
+   "name": "Packed snow floor (tile)",
+   "svg": "ski/ski-floor.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    96
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "tiles both ways"
+  },
+  {
+   "id": "ski-rail-straight",
+   "group": "ski",
+   "name": "Split-log fence with a snow cap, straight",
+   "svg": "ski/ski-rail-straight.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    18
+   ],
+   "anchor": [
+    0,
+    9
+   ],
+   "note": "butt pieces end to end; the snow is on the outer side"
+  },
+  {
+   "id": "ski-rail-corner",
+   "group": "ski",
+   "name": "Split-log fence, rounded corner",
+   "svg": "ski/ski-rail-corner.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "a quarter turn of radius 28 to the centre line"
+  },
+  {
+   "id": "ski-rail-end",
+   "group": "ski",
+   "name": "Snowy log knob, end cap",
+   "svg": "ski/ski-rail-end.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "ski-cup",
+   "group": "ski",
+   "name": "Ring of snow (under the hole)",
+   "svg": "ski/ski-cup.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    60
+   ],
+   "anchor": [
+    30.0,
+    30.0
+   ],
+   "note": "the kit cup sits in the middle; the hole is 26 across"
+  },
+  {
+   "id": "ski-ice",
+   "group": "ski",
+   "name": "Ice patch (the ball slides far)",
+   "svg": "ski/ski-ice.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    64
+   ],
+   "anchor": [
+    48.0,
+    32.0
+   ],
+   "note": "stretch to fit; soft edge, plain middle, two flat shine marks, no glow"
+  },
+  {
+   "id": "ski-snowbank",
+   "group": "ski",
+   "name": "Snowbank (soft wall)",
+   "svg": "ski/ski-snowbank.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    40
+   ],
+   "anchor": [
+    48.0,
+    20.0
+   ],
+   "note": "a wall that soaks up the bounce; stretch it along its length"
+  },
+  {
+   "id": "ski-chair",
+   "group": "ski",
+   "name": "Ski lift chair",
+   "svg": "ski/ski-chair.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    44
+   ],
+   "anchor": [
+    30.0,
+    22.0
+   ],
+   "note": "from above; the ball rides on the plain seat (the middle 40 x 24); the clamp at the top edge meets the cable"
+  },
+  {
+   "id": "ski-cable",
+   "group": "ski",
+   "name": "Lift cable (tile)",
+   "svg": "ski/ski-cable.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    12
+   ],
+   "anchor": [
+    0,
+    6
+   ],
+   "note": "tiles along its length (the twist repeats every 12)"
+  },
+  {
+   "id": "ski-pylon",
+   "group": "ski",
+   "name": "Lift pylon (decor)",
+   "svg": "ski/ski-pylon.svg",
+   "viewBox": [
+    0,
+    0,
+    30,
+    30
+   ],
+   "anchor": [
+    15.0,
+    15.0
+   ],
+   "note": "one at each end of the cable"
+  },
+  {
+   "id": "ski-pine",
+   "group": "ski",
+   "name": "Snowy pine, from above",
+   "svg": "ski/ski-pine.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22.0,
+    22.0
+   ],
+   "note": "bumper radius 17"
+  },
+  {
+   "id": "ski-pine-squash",
+   "group": "ski",
+   "name": "Snowy pine, squashed, snow puffing off",
+   "svg": "ski/ski-pine-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    50,
+    44
+   ],
+   "anchor": [
+    25.0,
+    22.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "ski-snowball",
+   "group": "ski",
+   "name": "Snowball bumper",
+   "svg": "ski/ski-snowball.svg",
+   "viewBox": [
+    0,
+    0,
+    34,
+    34
+   ],
+   "anchor": [
+    17.0,
+    17.0
+   ],
+   "note": "bumper radius 13; Snowfall Stars' snowball (snowman.js), the same drawing at this size"
+  },
+  {
+   "id": "ski-snowball-squash",
+   "group": "ski",
+   "name": "Snowball bumper, squashed",
+   "svg": "ski/ski-snowball-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    34
+   ],
+   "anchor": [
+    20.0,
+    17.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "ski-sled",
+   "group": "ski",
+   "name": "Wooden sled",
+   "svg": "ski/ski-sled.svg",
+   "viewBox": [
+    0,
+    0,
+    70,
+    36
+   ],
+   "anchor": [
+    35.0,
+    18.0
+   ],
+   "note": "a moving bumper: radius 12, length 50; it slides to and fro across a lane"
+  },
+  {
+   "id": "ski-header",
+   "group": "ski",
+   "name": "Header ornament: snowy pine",
+   "svg": "ski/ski-header.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22,
+    40
+   ],
+   "note": "the pine from Snowfall Stars' page scene (img/scene.svg), with the house outline"
+  },
+  {
+   "id": "ski-wall",
+   "group": "ski",
+   "name": "Mountain view (background)",
+   "svg": "ski/ski-wall.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    780
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "fills the screen behind the course; the pines, cabin and flakes are Snowfall Stars' page scene and flakes (img/scene.svg, img/flakes.svg); nothing glows"
+  },
+  {
+   "id": "ski-skis",
+   "group": "ski",
+   "name": "Skis stuck in the snow (decor)",
+   "svg": "ski/ski-skis.svg",
+   "viewBox": [
+    0,
+    0,
+    30,
+    80
+   ],
+   "anchor": [
+    15.0,
+    40.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "ski-snowman",
+   "group": "ski",
+   "name": "Little snowman (decor)",
+   "svg": "ski/ski-snowman.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    60
+   ],
+   "anchor": [
+    22,
+    58
+   ],
+   "note": "Snowfall Stars' win snowman (snowman.js): its three snowballs, face and scarf, with twig arms added"
+  },
+  {
+   "id": "ski-cocoa",
+   "group": "ski",
+   "name": "Mug of cocoa on a post (decor)",
+   "svg": "ski/ski-cocoa.svg",
+   "viewBox": [
+    0,
+    0,
+    28,
+    28
+   ],
+   "anchor": [
+    14.0,
+    14.0
+   ],
+   "note": "from above"
+  },
+  {
+   "id": "ski-lodge",
+   "group": "ski",
+   "name": "The lodge, windows dark (the win)",
+   "svg": "ski/ski-lodge.svg",
+   "viewBox": [
+    0,
+    0,
+    240,
+    180
+   ],
+   "anchor": [
+    120,
+    180
+   ],
+   "note": "front view, 3-unit outline; the cabin and pines of Snowfall Stars' page scene (img/scene.svg), outlined and coloured in"
+  },
+  {
+   "id": "ski-lodge-lit",
+   "group": "ski",
+   "name": "The lodge, windows warm (the win)",
+   "svg": "ski/ski-lodge-lit.svg",
+   "viewBox": [
+    0,
+    0,
+    240,
+    180
+   ],
+   "anchor": [
+    120,
+    180
+   ],
+   "note": "the same drawing; only the window colours change (a flat swap)"
+  },
+  {
+   "id": "ski-snowball-big",
+   "group": "ski",
+   "name": "Rolled snowball (the win)",
+   "svg": "ski/ski-snowball-big.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    56
+   ],
+   "anchor": [
+    30,
+    54
+   ],
+   "note": "Snowfall Stars' snowball, front view, for stacking; its snowmen use sizes 1, 0.76 and 0.57 from the bottom up, each sunk a little into the one below"
+  },
+  {
+   "id": "ski-snowman-face",
+   "group": "ski",
+   "name": "Snowman face, scarf and twig arms (the win)",
+   "svg": "ski/ski-snowman-face.svg",
+   "viewBox": [
+    -12,
+    0,
+    84,
+    70
+   ],
+   "anchor": [
+    30,
+    20
+   ],
+   "note": "Snowfall Stars' snowman face and scarf; put the anchor on the middle of the head ball (drawn for the win's head, 52 across): the scarf wraps the neck where the head meets the middle snowball, and the twig arms grow from the middle snowball"
+  },
+  {
+   "id": "ski-flake",
+   "group": "ski",
+   "name": "Snowflake (the win)",
+   "svg": "ski/ski-flake.svg",
+   "viewBox": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "anchor": [
+    8.0,
+    8.0
+   ],
+   "note": "Snowfall Stars' outlined snowflake (art.js snowflake())"
+  },
+  {
+   "id": "ski-mug",
+   "group": "ski",
+   "name": "Cocoa mug (the finale)",
+   "svg": "ski/ski-mug.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    36
+   ],
+   "anchor": [
+    20,
+    34
+   ],
+   "note": "Pom's cocoa mug from Snowfall Stars, drawn bigger; flat steam"
+  },
+  {
+   "id": "sign-ski",
+   "group": "ui",
+   "name": "World sign: Snowy Ski Lodge",
+   "svg": "ui/sign-ski.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; every world is open"
+  },
+  {
+   "id": "snowball-ski-flag",
+   "group": "ski",
+   "name": "Snowball, caddie: holding the flag",
+   "svg": "ski/snowball-ski-flag.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Stands by the cup with the flag out of the way. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "snowball-ski-cheer",
+   "group": "ski",
+   "name": "Snowball, caddie: cheer with the mug of cocoa",
+   "svg": "ski/snowball-ski-cheer.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up: the flag in one paw, the cheer prop in the other. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "snowball-ski-roll",
+   "group": "ski",
+   "name": "Snowball, caddie: rolling the ball back",
+   "svg": "ski/snowball-ski-roll.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Leaning forward, the ball rolling away to the player. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "snowball-ski-face",
+   "group": "ski",
+   "name": "Snowball: face circle",
+   "svg": "ski/snowball-ski-face.svg",
+   "viewBox": [
+    0,
+    0,
+    234,
+    234
+   ],
+   "anchor": [
+    117.0,
+    117.0
+   ],
+   "note": "for the tip bubble; framed like COZY_VISIT.portrait"
+  },
+  {
+   "id": "sea-floor",
+   "group": "sea",
+   "name": "Sandy aquarium floor (tile)",
+   "svg": "sea/sea-floor.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    96
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "tiles both ways"
+  },
+  {
+   "id": "sea-rail-straight",
+   "group": "sea",
+   "name": "Rock and coral edge, straight",
+   "svg": "sea/sea-rail-straight.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    18
+   ],
+   "anchor": [
+    0,
+    9
+   ],
+   "note": "butt pieces end to end"
+  },
+  {
+   "id": "sea-rail-corner",
+   "group": "sea",
+   "name": "Rock and coral edge, rounded corner",
+   "svg": "sea/sea-rail-corner.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "a quarter turn of radius 28 to the centre line"
+  },
+  {
+   "id": "sea-rail-end",
+   "group": "sea",
+   "name": "Rock knob with a coral flower, end cap",
+   "svg": "sea/sea-rail-end.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "sea-cup",
+   "group": "sea",
+   "name": "Open scallop shell (under the hole)",
+   "svg": "sea/sea-cup.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    60
+   ],
+   "anchor": [
+    30.0,
+    30.0
+   ],
+   "note": "the kit cup sits in the middle; the hole is 26 across"
+  },
+  {
+   "id": "sea-bubbles",
+   "group": "sea",
+   "name": "Bubble column (tile)",
+   "svg": "sea/sea-bubbles.svg",
+   "viewBox": [
+    0,
+    0,
+    48,
+    96
+   ],
+   "anchor": [
+    24,
+    96
+   ],
+   "note": "tiles upward and scrolls up (it repeats every 96; no bubble crosses the join); the bubbles are Fish Tanks' bubble. The stone is its own piece, sea-bubbler"
+  },
+  {
+   "id": "sea-bubbler",
+   "group": "sea",
+   "name": "Bubbler stone (foot of a bubble column)",
+   "svg": "sea/sea-bubbler.svg",
+   "viewBox": [
+    0,
+    0,
+    48,
+    30
+   ],
+   "anchor": [
+    24.0,
+    15.0
+   ],
+   "note": "an extra piece: put it over the bottom end of sea-bubbles so the tile can repeat cleanly"
+  },
+  {
+   "id": "sea-current",
+   "group": "sea",
+   "name": "Current (tile)",
+   "svg": "sea/sea-current.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    48
+   ],
+   "anchor": [
+    0,
+    24
+   ],
+   "note": "tiles along its length (the waves repeat every 48); the arrows point right; no end outlines"
+  },
+  {
+   "id": "sea-clam",
+   "group": "sea",
+   "name": "Giant clam, shut",
+   "svg": "sea/sea-clam.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    50
+   ],
+   "anchor": [
+    30.0,
+    25.0
+   ],
+   "note": "from above; a solid bumper"
+  },
+  {
+   "id": "sea-clam-open",
+   "group": "sea",
+   "name": "Giant clam, open, with its pearl",
+   "svg": "sea/sea-clam-open.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    50
+   ],
+   "anchor": [
+    30.0,
+    25.0
+   ],
+   "note": "the two shells part to the top and bottom; the ball can roll through the middle (the pearl is only for show)"
+  },
+  {
+   "id": "sea-fish-a",
+   "group": "sea",
+   "name": "Fish Tanks fish, coral, side view",
+   "svg": "sea/sea-fish-a.svg",
+   "viewBox": [
+    0,
+    0,
+    48,
+    36
+   ],
+   "anchor": [
+    24,
+    18
+   ],
+   "note": "Fish Tanks' own fish (aquarium-puzzle/js/art.js) in its own colours, at this size; faces right; a moving bumper of radius 14"
+  },
+  {
+   "id": "sea-fish-b",
+   "group": "sea",
+   "name": "Fish Tanks fish, sunny, side view",
+   "svg": "sea/sea-fish-b.svg",
+   "viewBox": [
+    0,
+    0,
+    48,
+    36
+   ],
+   "anchor": [
+    24,
+    18
+   ],
+   "note": "Fish Tanks' own fish (aquarium-puzzle/js/art.js) in its own colours, at this size; faces right; a moving bumper of radius 14"
+  },
+  {
+   "id": "sea-fish-c",
+   "group": "sea",
+   "name": "Fish Tanks fish, mint, side view",
+   "svg": "sea/sea-fish-c.svg",
+   "viewBox": [
+    0,
+    0,
+    48,
+    36
+   ],
+   "anchor": [
+    24,
+    18
+   ],
+   "note": "Fish Tanks' own fish (aquarium-puzzle/js/art.js) in its own colours, at this size; faces right; a moving bumper of radius 14"
+  },
+  {
+   "id": "sea-coral",
+   "group": "sea",
+   "name": "Coral bumper",
+   "svg": "sea/sea-coral.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22.0,
+    22.0
+   ],
+   "note": "bumper radius 17"
+  },
+  {
+   "id": "sea-coral-squash",
+   "group": "sea",
+   "name": "Coral bumper, squashed",
+   "svg": "sea/sea-coral-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    50,
+    44
+   ],
+   "anchor": [
+    25.0,
+    22.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "sea-rock",
+   "group": "sea",
+   "name": "Smooth rock bumper",
+   "svg": "sea/sea-rock.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    34
+   ],
+   "anchor": [
+    20.0,
+    17.0
+   ],
+   "note": "bumper radius 15; Beetle Match's hiding-spot rock (img/covers/rock.svg) in sea greys, its moss as seaweed"
+  },
+  {
+   "id": "sea-seaweed-bed",
+   "group": "sea",
+   "name": "Seaweed bed (slow patch)",
+   "svg": "sea/sea-seaweed-bed.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    60
+   ],
+   "anchor": [
+    48.0,
+    30.0
+   ],
+   "note": "stretch to fit; soft edge, plain middle"
+  },
+  {
+   "id": "sea-header",
+   "group": "sea",
+   "name": "Header ornament: fish bowl",
+   "svg": "sea/sea-header.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22,
+    40
+   ],
+   "note": "Capy's fishbowl idea, with the Fish Tanks fish inside"
+  },
+  {
+   "id": "sea-wall",
+   "group": "sea",
+   "name": "Aquarium water (background)",
+   "svg": "sea/sea-wall.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    780
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "fills the screen behind the course; the kelp, pebbles, sand and far-off fish shapes are Fish Tanks' sea background (js/sea.js)"
+  },
+  {
+   "id": "sea-starfish",
+   "group": "sea",
+   "name": "Starfish (decor)",
+   "svg": "sea/sea-starfish.svg",
+   "viewBox": [
+    0,
+    0,
+    34,
+    34
+   ],
+   "anchor": [
+    17.0,
+    17.0
+   ],
+   "note": "Two by Two's Sea Friends starfish (fins-and-frosting/js/art2.js), looking at you"
+  },
+  {
+   "id": "sea-treasure",
+   "group": "sea",
+   "name": "Treasure chest (decor)",
+   "svg": "sea/sea-treasure.svg",
+   "viewBox": [
+    0,
+    0,
+    50,
+    40
+   ],
+   "anchor": [
+    25.0,
+    20.0
+   ],
+   "note": "Two by Two's treasure chest from its fish win (js/winshow.js), shut"
+  },
+  {
+   "id": "sea-seaweed",
+   "group": "sea",
+   "name": "Tall seaweed frond (decor)",
+   "svg": "sea/sea-seaweed.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    60
+   ],
+   "anchor": [
+    20,
+    58
+   ],
+   "note": "Fish Tanks' kelp (js/sea.js kelp()), with the house outline"
+  },
+  {
+   "id": "sea-fish-front-a",
+   "group": "sea",
+   "name": "Front-facing fish, coral (the win)",
+   "svg": "sea/sea-fish-front-a.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    60
+   ],
+   "anchor": [
+    30.0,
+    30.0
+   ],
+   "note": "Two by Two's Sea Friends goldfish, the plush fish that looks at you (art2.js), in the Fish Tanks colour of sea-fish-a, so a side fish can turn to face you"
+  },
+  {
+   "id": "sea-fish-front-b",
+   "group": "sea",
+   "name": "Front-facing fish, sunny (the win)",
+   "svg": "sea/sea-fish-front-b.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    60
+   ],
+   "anchor": [
+    30.0,
+    30.0
+   ],
+   "note": "Two by Two's Sea Friends goldfish, the plush fish that looks at you (art2.js), in the Fish Tanks colour of sea-fish-b, so a side fish can turn to face you"
+  },
+  {
+   "id": "sea-fish-front-c",
+   "group": "sea",
+   "name": "Front-facing fish, mint (the win)",
+   "svg": "sea/sea-fish-front-c.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    60
+   ],
+   "anchor": [
+    30.0,
+    30.0
+   ],
+   "note": "Two by Two's Sea Friends goldfish, the plush fish that looks at you (art2.js), in the Fish Tanks colour of sea-fish-c, so a side fish can turn to face you"
+  },
+  {
+   "id": "sea-bubble",
+   "group": "sea",
+   "name": "Bubble",
+   "svg": "sea/sea-bubble.svg",
+   "viewBox": [
+    0,
+    0,
+    20,
+    20
+   ],
+   "anchor": [
+    10.0,
+    10.0
+   ],
+   "note": "Fish Tanks' bubble (art.js bubble())"
+  },
+  {
+   "id": "sea-clam-big",
+   "group": "sea",
+   "name": "Big clam, shut (the win)",
+   "svg": "sea/sea-clam-big.svg",
+   "viewBox": [
+    0,
+    0,
+    160,
+    110
+   ],
+   "anchor": [
+    80,
+    110
+   ],
+   "note": "front view, 3-unit outline at the win size"
+  },
+  {
+   "id": "sea-clam-big-open",
+   "group": "sea",
+   "name": "Big clam, open, with a big pearl (the win)",
+   "svg": "sea/sea-clam-big-open.svg",
+   "viewBox": [
+    0,
+    0,
+    160,
+    130
+   ],
+   "anchor": [
+    80,
+    130
+   ],
+   "note": "the same bottom shell, 20 taller; the lid tips back"
+  },
+  {
+   "id": "sign-sea",
+   "group": "ui",
+   "name": "World sign: Underwater Aquarium",
+   "svg": "ui/sign-sea.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; every world is open"
+  },
+  {
+   "id": "lenteja-sea-flag",
+   "group": "sea",
+   "name": "Lenteja, caddie: holding the flag",
+   "svg": "sea/lenteja-sea-flag.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Stands by the cup with the flag out of the way. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "lenteja-sea-cheer",
+   "group": "sea",
+   "name": "Lenteja, caddie: cheer with the starfish",
+   "svg": "sea/lenteja-sea-cheer.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up: the flag in one paw, the cheer prop in the other. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "lenteja-sea-roll",
+   "group": "sea",
+   "name": "Lenteja, caddie: rolling the ball back",
+   "svg": "sea/lenteja-sea-roll.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Leaning forward, the ball rolling away to the player. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "lenteja-sea-face",
+   "group": "sea",
+   "name": "Lenteja: face circle",
+   "svg": "sea/lenteja-sea-face.svg",
+   "viewBox": [
+    0,
+    0,
+    234,
+    234
+   ],
+   "anchor": [
+    117.0,
+    117.0
+   ],
+   "note": "for the tip bubble; framed like COZY_VISIT.portrait"
+  },
+  {
+   "id": "garden-floor",
+   "group": "garden",
+   "name": "Greenhouse floor tiles (tile)",
+   "svg": "garden/garden-floor.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    96
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "tiles both ways; four pavers with soil and moss between"
+  },
+  {
+   "id": "garden-rail-straight",
+   "group": "garden",
+   "name": "Brick border, straight",
+   "svg": "garden/garden-rail-straight.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    18
+   ],
+   "anchor": [
+    0,
+    9
+   ],
+   "note": "butt pieces end to end"
+  },
+  {
+   "id": "garden-rail-corner",
+   "group": "garden",
+   "name": "Brick border, rounded corner",
+   "svg": "garden/garden-rail-corner.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "a quarter turn of radius 28 to the centre line"
+  },
+  {
+   "id": "garden-rail-end",
+   "group": "garden",
+   "name": "Little pot with a sprout, end cap",
+   "svg": "garden/garden-rail-end.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "garden-cup",
+   "group": "garden",
+   "name": "Terracotta pot rim (under the hole)",
+   "svg": "garden/garden-cup.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    60
+   ],
+   "anchor": [
+    30.0,
+    30.0
+   ],
+   "note": "the kit cup sits in the middle; the hole is 26 across"
+  },
+  {
+   "id": "garden-sprinkler",
+   "group": "garden",
+   "name": "Sprinkler (turns)",
+   "svg": "garden/garden-sprinkler.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "anchor": [
+    20.0,
+    20.0
+   ],
+   "note": "three arms, so it looks right at any angle; turn it slowly about its centre"
+  },
+  {
+   "id": "garden-spray",
+   "group": "garden",
+   "name": "Sprinkler spray",
+   "svg": "garden/garden-spray.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    30
+   ],
+   "anchor": [
+    0,
+    15
+   ],
+   "note": "soft blue drops fanning out to the right from the anchor; turn it with the sprinkler (one for each arm if you like)"
+  },
+  {
+   "id": "garden-beetle-a",
+   "group": "garden",
+   "name": "Ladybird, from above",
+   "svg": "garden/garden-beetle-a.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "anchor": [
+    20.0,
+    20.0
+   ],
+   "note": "Beetle Match's ladybird (img/beetles/ladybird.svg), the same drawing at this size; head up; a walking bumper of radius 15"
+  },
+  {
+   "id": "garden-beetle-a-step",
+   "group": "garden",
+   "name": "Ladybird, the other feet forward",
+   "svg": "garden/garden-beetle-a-step.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "anchor": [
+    20.0,
+    20.0
+   ],
+   "note": "swap the two frames as it walks"
+  },
+  {
+   "id": "garden-beetle-b",
+   "group": "garden",
+   "name": "Golden beetle, from above",
+   "svg": "garden/garden-beetle-b.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "anchor": [
+    20.0,
+    20.0
+   ],
+   "note": "Beetle Match's golden beetle (img/beetles/golden.svg), the same drawing at this size; head up; a walking bumper of radius 15"
+  },
+  {
+   "id": "garden-beetle-b-step",
+   "group": "garden",
+   "name": "Golden beetle, the other feet forward",
+   "svg": "garden/garden-beetle-b-step.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "anchor": [
+    20.0,
+    20.0
+   ],
+   "note": "swap the two frames as it walks"
+  },
+  {
+   "id": "garden-beetle-c",
+   "group": "garden",
+   "name": "Scarab beetle, from above",
+   "svg": "garden/garden-beetle-c.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "anchor": [
+    20.0,
+    20.0
+   ],
+   "note": "Beetle Match's scarab beetle (img/beetles/scarab.svg), the same drawing at this size; head up; a walking bumper of radius 15"
+  },
+  {
+   "id": "garden-beetle-c-step",
+   "group": "garden",
+   "name": "Scarab beetle, the other feet forward",
+   "svg": "garden/garden-beetle-c-step.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "anchor": [
+    20.0,
+    20.0
+   ],
+   "note": "swap the two frames as it walks"
+  },
+  {
+   "id": "garden-pot",
+   "group": "garden",
+   "name": "Flower pot with a daisy, from above",
+   "svg": "garden/garden-pot.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "anchor": [
+    20.0,
+    20.0
+   ],
+   "note": "bumper radius 16"
+  },
+  {
+   "id": "garden-pot-squash",
+   "group": "garden",
+   "name": "Flower pot with a daisy, from above, squashed",
+   "svg": "garden/garden-pot-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    46,
+    40
+   ],
+   "anchor": [
+    23.0,
+    20.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "garden-bed",
+   "group": "garden",
+   "name": "Soil bed (slow patch)",
+   "svg": "garden/garden-bed.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    48
+   ],
+   "anchor": [
+    48.0,
+    24.0
+   ],
+   "note": "stretch to fit; soft edge, plain middle"
+  },
+  {
+   "id": "garden-hose",
+   "group": "garden",
+   "name": "Garden hose (tile)",
+   "svg": "garden/garden-hose.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    20
+   ],
+   "anchor": [
+    0,
+    10
+   ],
+   "note": "tiles along its length (the arrows repeat every 24 and point right, the way it nudges); no end outlines"
+  },
+  {
+   "id": "garden-planter",
+   "group": "garden",
+   "name": "Long wooden planter (wall)",
+   "svg": "garden/garden-planter.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    30
+   ],
+   "anchor": [
+    60.0,
+    15.0
+   ],
+   "note": "a solid wall; stretch it along its length"
+  },
+  {
+   "id": "garden-header",
+   "group": "garden",
+   "name": "Header ornament: pot with a sprout",
+   "svg": "garden/garden-header.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22,
+    40
+   ],
+   "note": ""
+  },
+  {
+   "id": "garden-wall",
+   "group": "garden",
+   "name": "Greenhouse glass and plant shelves (background)",
+   "svg": "garden/garden-wall.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    780
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "fills the screen behind the course; big panes, flat pale sun patches, nothing glows"
+  },
+  {
+   "id": "garden-watering-can",
+   "group": "garden",
+   "name": "Watering can (decor)",
+   "svg": "garden/garden-watering-can.svg",
+   "viewBox": [
+    0,
+    0,
+    50,
+    40
+   ],
+   "anchor": [
+    25.0,
+    20.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "garden-trowel",
+   "group": "garden",
+   "name": "Trowel (decor)",
+   "svg": "garden/garden-trowel.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    20
+   ],
+   "anchor": [
+    20.0,
+    10.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "garden-seedlings",
+   "group": "garden",
+   "name": "Tray of seedlings (decor)",
+   "svg": "garden/garden-seedlings.svg",
+   "viewBox": [
+    0,
+    0,
+    48,
+    40
+   ],
+   "anchor": [
+    24.0,
+    20.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "garden-leaf",
+   "group": "garden",
+   "name": "Big leaf (decor, or for a score)",
+   "svg": "garden/garden-leaf.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "anchor": [
+    20.0,
+    20.0
+   ],
+   "note": "an extra piece: Beetle Match's hiding-spot leaf (img/covers/leaf.svg); a score can sit on it in the win"
+  },
+  {
+   "id": "garden-mushroom",
+   "group": "garden",
+   "name": "Toadstool, from above (decor)",
+   "svg": "garden/garden-mushroom.svg",
+   "viewBox": [
+    0,
+    0,
+    34,
+    34
+   ],
+   "anchor": [
+    17.0,
+    17.0
+   ],
+   "note": "an extra piece: Beetle Match's hiding-spot mushroom (img/covers/mushroom.svg)"
+  },
+  {
+   "id": "garden-bed-big",
+   "group": "garden",
+   "name": "Long garden bed (the win)",
+   "svg": "garden/garden-bed-big.svg",
+   "viewBox": [
+    0,
+    0,
+    300,
+    60
+   ],
+   "anchor": [
+    150,
+    58
+   ],
+   "note": "front view, 3-unit outline; the flowers grow from the soil line at about y 22"
+  },
+  {
+   "id": "garden-flower-a",
+   "group": "garden",
+   "name": "Flower: sunflower (the win)",
+   "svg": "garden/garden-flower-a.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    70
+   ],
+   "anchor": [
+    20,
+    68
+   ],
+   "note": "grow it up from the anchor"
+  },
+  {
+   "id": "garden-flower-b",
+   "group": "garden",
+   "name": "Flower: daisy (the win)",
+   "svg": "garden/garden-flower-b.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    70
+   ],
+   "anchor": [
+    20,
+    68
+   ],
+   "note": "grow it up from the anchor"
+  },
+  {
+   "id": "garden-flower-c",
+   "group": "garden",
+   "name": "Flower: tulip (the win)",
+   "svg": "garden/garden-flower-c.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    70
+   ],
+   "anchor": [
+    20,
+    68
+   ],
+   "note": "grow it up from the anchor"
+  },
+  {
+   "id": "garden-beetle-front-a",
+   "group": "garden",
+   "name": "Ladybird, looking at you (the win)",
+   "svg": "garden/garden-beetle-front-a.svg",
+   "viewBox": [
+    0,
+    0,
+    50,
+    40
+   ],
+   "anchor": [
+    25,
+    38
+   ],
+   "note": "Beetle Match's ladybird, the same drawing: its beetles are drawn from above with their faces up, looking at you, so it climbs the flower head up"
+  },
+  {
+   "id": "garden-beetle-front-b",
+   "group": "garden",
+   "name": "Golden beetle, looking at you (the win)",
+   "svg": "garden/garden-beetle-front-b.svg",
+   "viewBox": [
+    0,
+    0,
+    50,
+    40
+   ],
+   "anchor": [
+    25,
+    38
+   ],
+   "note": "Beetle Match's golden beetle, the same drawing: its beetles are drawn from above with their faces up, looking at you, so it climbs the flower head up"
+  },
+  {
+   "id": "garden-beetle-front-c",
+   "group": "garden",
+   "name": "Scarab beetle, looking at you (the win)",
+   "svg": "garden/garden-beetle-front-c.svg",
+   "viewBox": [
+    0,
+    0,
+    50,
+    40
+   ],
+   "anchor": [
+    25,
+    38
+   ],
+   "note": "Beetle Match's scarab beetle, the same drawing: its beetles are drawn from above with their faces up, looking at you, so it climbs the flower head up"
+  },
+  {
+   "id": "garden-drop",
+   "group": "garden",
+   "name": "Water drop",
+   "svg": "garden/garden-drop.svg",
+   "viewBox": [
+    0,
+    0,
+    14,
+    18
+   ],
+   "anchor": [
+    7.0,
+    9.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "sign-garden",
+   "group": "ui",
+   "name": "World sign: Greenhouse Garden",
+   "svg": "ui/sign-garden.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; every world is open; the ladybird is Beetle Match's"
+  },
+  {
+   "id": "luigi-garden-flag",
+   "group": "garden",
+   "name": "Luigi, caddie: holding the flag",
+   "svg": "garden/luigi-garden-flag.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Stands by the cup with the flag out of the way. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "luigi-garden-cheer",
+   "group": "garden",
+   "name": "Luigi, caddie: cheer with the watering can",
+   "svg": "garden/luigi-garden-cheer.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up: the flag in one paw, the cheer prop in the other. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "luigi-garden-roll",
+   "group": "garden",
+   "name": "Luigi, caddie: rolling the ball back",
+   "svg": "garden/luigi-garden-roll.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Leaning forward, the ball rolling away to the player. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "luigi-garden-face",
+   "group": "garden",
+   "name": "Luigi: face circle",
+   "svg": "garden/luigi-garden-face.svg",
+   "viewBox": [
+    0,
+    0,
+    234,
+    234
+   ],
+   "anchor": [
+    117.0,
+    117.0
+   ],
+   "note": "for the tip bubble; framed like COZY_VISIT.portrait"
+  },
+  {
+   "id": "toys-floor",
+   "group": "toys",
+   "name": "Felt play-mat floor (tile)",
+   "svg": "toys/toys-floor.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    96
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "tiles both ways; a few stitched crosses and dots"
+  },
+  {
+   "id": "toys-rail-straight",
+   "group": "toys",
+   "name": "Toy block rail, straight",
+   "svg": "toys/toys-rail-straight.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    18
+   ],
+   "anchor": [
+    0,
+    9
+   ],
+   "note": "four chunky blocks; butt pieces end to end"
+  },
+  {
+   "id": "toys-rail-corner",
+   "group": "toys",
+   "name": "Wooden rail, rounded corner",
+   "svg": "toys/toys-rail-corner.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "a quarter turn of radius 28 to the centre line"
+  },
+  {
+   "id": "toys-rail-end",
+   "group": "toys",
+   "name": "Round knob, end cap",
+   "svg": "toys/toys-rail-end.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "toys-cup",
+   "group": "toys",
+   "name": "Stacking-ring toy (under the hole)",
+   "svg": "toys/toys-cup.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    60
+   ],
+   "anchor": [
+    30.0,
+    30.0
+   ],
+   "note": "the kit cup sits in the middle; the hole is 26 across"
+  },
+  {
+   "id": "toys-jack",
+   "group": "toys",
+   "name": "Jack-in-the-box, lid shut",
+   "svg": "toys/toys-jack.svg",
+   "viewBox": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "anchor": [
+    24.0,
+    24.0
+   ],
+   "note": "flat: the ball rolls over it; the crank is on the right"
+  },
+  {
+   "id": "toys-jack-up",
+   "group": "toys",
+   "name": "Jack-in-the-box, popped up",
+   "svg": "toys/toys-jack-up.svg",
+   "viewBox": [
+    0,
+    0,
+    56,
+    56
+   ],
+   "anchor": [
+    28.0,
+    28.0
+   ],
+   "note": "a bouncy bumper of radius 20 while up; the plush bear head is copied from Stuffy Sort (stuffy-sort/js/plushies.js, Snowball), resized, outline kept"
+  },
+  {
+   "id": "toys-windup",
+   "group": "toys",
+   "name": "Wind-up duckling",
+   "svg": "toys/toys-windup.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    40
+   ],
+   "anchor": [
+    22.0,
+    20.0
+   ],
+   "note": "from above, beak to the right, key on its back; a moving bumper of radius 14"
+  },
+  {
+   "id": "toys-windup-step",
+   "group": "toys",
+   "name": "Wind-up duckling, step",
+   "svg": "toys/toys-windup-step.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    40
+   ],
+   "anchor": [
+    22.0,
+    20.0
+   ],
+   "note": "the feet swapped: flip between the two frames as it toddles"
+  },
+  {
+   "id": "toys-block",
+   "group": "toys",
+   "name": "Toy block with a letter",
+   "svg": "toys/toys-block.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "anchor": [
+    20.0,
+    20.0
+   ],
+   "note": "a solid 40 x 40 block; the rounded block look follows Tiki Getaway's (toy-box/js/art.js)"
+  },
+  {
+   "id": "toys-plank",
+   "group": "toys",
+   "name": "Toy plank (wall)",
+   "svg": "toys/toys-plank.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    40
+   ],
+   "anchor": [
+    60.0,
+    20.0
+   ],
+   "note": "a solid wall; safe to stretch along its length"
+  },
+  {
+   "id": "toys-ball-pit",
+   "group": "toys",
+   "name": "Ball pit (slow patch)",
+   "svg": "toys/toys-ball-pit.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    90
+   ],
+   "anchor": [
+    60.0,
+    45.0
+   ],
+   "note": "stretch to fit: the balls sit round the soft edge and the middle is plain"
+  },
+  {
+   "id": "toys-plush-a",
+   "group": "toys",
+   "name": "Plushie bumper: Jingles",
+   "svg": "toys/toys-plush-a.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "anchor": [
+    20.0,
+    20.0
+   ],
+   "note": "very bouncy, radius 16; copied from Stuffy Sort (stuffy-sort/js/plushies.js, Jingles), resized, outline kept"
+  },
+  {
+   "id": "toys-plush-a-squash",
+   "group": "toys",
+   "name": "Plushie bumper: Jingles, squashed",
+   "svg": "toys/toys-plush-a-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    46,
+    40
+   ],
+   "anchor": [
+    23.0,
+    20.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "toys-plush-b",
+   "group": "toys",
+   "name": "Plushie bumper: Gator",
+   "svg": "toys/toys-plush-b.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "anchor": [
+    20.0,
+    20.0
+   ],
+   "note": "very bouncy, radius 16; copied from Stuffy Sort (stuffy-sort/js/plushies.js, Gator), resized, outline kept"
+  },
+  {
+   "id": "toys-plush-b-squash",
+   "group": "toys",
+   "name": "Plushie bumper: Gator, squashed",
+   "svg": "toys/toys-plush-b-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    46,
+    40
+   ],
+   "anchor": [
+    23.0,
+    20.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "toys-plush-c",
+   "group": "toys",
+   "name": "Plushie bumper: Lenteja",
+   "svg": "toys/toys-plush-c.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "anchor": [
+    20.0,
+    20.0
+   ],
+   "note": "very bouncy, radius 16; copied from Stuffy Sort (stuffy-sort/js/plushies.js, Lenteja), resized, outline kept"
+  },
+  {
+   "id": "toys-plush-c-squash",
+   "group": "toys",
+   "name": "Plushie bumper: Lenteja, squashed",
+   "svg": "toys/toys-plush-c-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    46,
+    40
+   ],
+   "anchor": [
+    23.0,
+    20.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "toys-header",
+   "group": "toys",
+   "name": "Header ornament: toy block",
+   "svg": "toys/toys-header.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22,
+    40
+   ],
+   "note": ""
+  },
+  {
+   "id": "toys-wall",
+   "group": "toys",
+   "name": "Toy-shop shelves (background)",
+   "svg": "toys/toys-wall.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    780
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "fills the screen behind the course; the shelf plushies are copied from Stuffy Sort (stuffy-sort/js/plushies.js, Jingles, Gator, Lenteja, Snowball), resized, outline kept"
+  },
+  {
+   "id": "toys-boxed-train",
+   "group": "toys",
+   "name": "Boxed toy train (decor)",
+   "svg": "toys/toys-boxed-train.svg",
+   "viewBox": [
+    0,
+    0,
+    56,
+    40
+   ],
+   "anchor": [
+    28.0,
+    20.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "toys-rocking-horse",
+   "group": "toys",
+   "name": "Rocking horse (decor)",
+   "svg": "toys/toys-rocking-horse.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    50
+   ],
+   "anchor": [
+    30,
+    48
+   ],
+   "note": "Teeny Golf's own carousel horse on rockers"
+  },
+  {
+   "id": "toys-block-stack",
+   "group": "toys",
+   "name": "Stack of blocks (decor)",
+   "svg": "toys/toys-block-stack.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    52
+   ],
+   "anchor": [
+    22,
+    50
+   ],
+   "note": ""
+  },
+  {
+   "id": "toys-shelf",
+   "group": "toys",
+   "name": "Shop shelf (the win)",
+   "svg": "toys/toys-shelf.svg",
+   "viewBox": [
+    0,
+    0,
+    300,
+    40
+   ],
+   "anchor": [
+    150,
+    36
+   ],
+   "note": "front view; plushies sit with their anchors on y 14 of its box (the board top)"
+  },
+  {
+   "id": "toys-plush-big-a",
+   "group": "toys",
+   "name": "Plushie, sitting: Jingles (the win)",
+   "svg": "toys/toys-plush-big-a.svg",
+   "viewBox": [
+    0,
+    0,
+    64,
+    72
+   ],
+   "anchor": [
+    32,
+    70
+   ],
+   "note": "copied from Stuffy Sort (stuffy-sort/js/plushies.js, Jingles), resized, outline kept"
+  },
+  {
+   "id": "toys-plush-big-b",
+   "group": "toys",
+   "name": "Plushie, sitting: Gator (the win)",
+   "svg": "toys/toys-plush-big-b.svg",
+   "viewBox": [
+    0,
+    0,
+    64,
+    72
+   ],
+   "anchor": [
+    32,
+    70
+   ],
+   "note": "copied from Stuffy Sort (stuffy-sort/js/plushies.js, Gator), resized, outline kept"
+  },
+  {
+   "id": "toys-plush-big-c",
+   "group": "toys",
+   "name": "Plushie, sitting: Lenteja (the win)",
+   "svg": "toys/toys-plush-big-c.svg",
+   "viewBox": [
+    0,
+    0,
+    64,
+    72
+   ],
+   "anchor": [
+    32,
+    70
+   ],
+   "note": "copied from Stuffy Sort (stuffy-sort/js/plushies.js, Lenteja), resized, outline kept"
+  },
+  {
+   "id": "toys-bow",
+   "group": "toys",
+   "name": "Gift bow (the win)",
+   "svg": "toys/toys-bow.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    28
+   ],
+   "anchor": [
+    20.0,
+    14.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "toys-jack-big",
+   "group": "toys",
+   "name": "Big jack-in-the-box, popped up (the win)",
+   "svg": "toys/toys-jack-big.svg",
+   "viewBox": [
+    0,
+    0,
+    100,
+    150
+   ],
+   "anchor": [
+    50,
+    150
+   ],
+   "note": "the plush bear head is copied from Stuffy Sort (stuffy-sort/js/plushies.js, Snowball), resized, outline kept"
+  },
+  {
+   "id": "toys-jack-big-lid",
+   "group": "toys",
+   "name": "Big jack-in-the-box: the open lid (the win)",
+   "svg": "toys/toys-jack-big-lid.svg",
+   "viewBox": [
+    0,
+    0,
+    100,
+    150
+   ],
+   "anchor": [
+    50,
+    150
+   ],
+   "note": "a layer of toys-jack-big in the same 100 x 150 space; it hinges at about 14,94"
+  },
+  {
+   "id": "toys-jack-big-box",
+   "group": "toys",
+   "name": "Big jack-in-the-box: the box and crank (the win)",
+   "svg": "toys/toys-jack-big-box.svg",
+   "viewBox": [
+    0,
+    0,
+    100,
+    150
+   ],
+   "anchor": [
+    50,
+    150
+   ],
+   "note": "a layer of toys-jack-big in the same 100 x 150 space; drawn in front so the head springs up out of it (box top at y 92)"
+  },
+  {
+   "id": "toys-jack-big-head",
+   "group": "toys",
+   "name": "Big jack-in-the-box: the head (the win)",
+   "svg": "toys/toys-jack-big-head.svg",
+   "viewBox": [
+    14,
+    16,
+    172,
+    148
+   ],
+   "anchor": [
+    100,
+    164
+   ],
+   "note": "draw it at 76/172 of its size; the anchor is the neck, where the spring meets it; the plush bear head is copied from Stuffy Sort (stuffy-sort/js/plushies.js, Snowball), resized, outline kept"
+  },
+  {
+   "id": "toys-jack-open",
+   "group": "toys",
+   "name": "Jack-in-the-box, lid open, no head",
+   "svg": "toys/toys-jack-open.svg",
+   "viewBox": [
+    0,
+    0,
+    56,
+    56
+   ],
+   "anchor": [
+    28.0,
+    28.0
+   ],
+   "note": "toys-jack-up without its head, so the head can spring out"
+  },
+  {
+   "id": "toys-jack-up-head",
+   "group": "toys",
+   "name": "Jack-in-the-box head, from above",
+   "svg": "toys/toys-jack-up-head.svg",
+   "viewBox": [
+    14,
+    16,
+    172,
+    148
+   ],
+   "anchor": [
+    100,
+    90
+   ],
+   "note": "draw it at 44/172 of its size; it sits at 28,28.4 of toys-jack-open; the plush bear head is copied from Stuffy Sort (stuffy-sort/js/plushies.js, Snowball), resized, outline kept"
+  },
+  {
+   "id": "toys-star",
+   "group": "toys",
+   "name": "Felt star (the win)",
+   "svg": "toys/toys-star.svg",
+   "viewBox": [
+    0,
+    0,
+    20,
+    20
+   ],
+   "anchor": [
+    10.0,
+    10.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "sign-toys",
+   "group": "ui",
+   "name": "World sign: Plushie Toy Shop",
+   "svg": "ui/sign-toys.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; the plushie is copied from Stuffy Sort (stuffy-sort/js/plushies.js, Jingles), resized, outline kept"
+  },
+  {
+   "id": "tumble-toys-flag",
+   "group": "toys",
+   "name": "Tumble, caddie: holding the flag",
+   "svg": "toys/tumble-toys-flag.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Stands by the cup with the flag out of the way. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "tumble-toys-cheer",
+   "group": "toys",
+   "name": "Tumble, caddie: cheer with the toy block",
+   "svg": "toys/tumble-toys-cheer.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up: the flag in one paw, the cheer prop in the other. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "tumble-toys-roll",
+   "group": "toys",
+   "name": "Tumble, caddie: rolling the ball back",
+   "svg": "toys/tumble-toys-roll.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Leaning forward, the ball rolling away to the player. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "tumble-toys-face",
+   "group": "toys",
+   "name": "Tumble: face circle",
+   "svg": "toys/tumble-toys-face.svg",
+   "viewBox": [
+    0,
+    0,
+    234,
+    234
+   ],
+   "anchor": [
+    117.0,
+    117.0
+   ],
+   "note": "for the tip bubble; framed like COZY_VISIT.portrait"
+  },
+  {
+   "id": "sky-floor",
+   "group": "sky",
+   "name": "Deck plank floor (tile)",
+   "svg": "sky/sky-floor.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    96
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "tiles both ways; pale planks with soft joints"
+  },
+  {
+   "id": "sky-rail-straight",
+   "group": "sky",
+   "name": "Rope-and-post rail, straight",
+   "svg": "sky/sky-rail-straight.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    18
+   ],
+   "anchor": [
+    0,
+    9
+   ],
+   "note": "a post at each end; butt pieces end to end"
+  },
+  {
+   "id": "sky-rail-corner",
+   "group": "sky",
+   "name": "Rope rail, rounded corner",
+   "svg": "sky/sky-rail-corner.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "a quarter turn of radius 28 to the centre line, with a post on the bend"
+  },
+  {
+   "id": "sky-rail-end",
+   "group": "sky",
+   "name": "Post, end cap",
+   "svg": "sky/sky-rail-end.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "sky-cup",
+   "group": "sky",
+   "name": "Landing pad (under the hole)",
+   "svg": "sky/sky-cup.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    60
+   ],
+   "anchor": [
+    30.0,
+    30.0
+   ],
+   "note": "the kit cup sits in the middle; the hole is 26 across"
+  },
+  {
+   "id": "sky-gap",
+   "group": "sky",
+   "name": "Open-sky gap in the deck (tile)",
+   "svg": "sky/sky-gap.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    64
+   ],
+   "anchor": [
+    0,
+    32
+   ],
+   "note": "tiles along its length; the ball falls through the sky-blue middle (y 4 to 60)"
+  },
+  {
+   "id": "sky-blimp",
+   "group": "sky",
+   "name": "Shuttle blimp",
+   "svg": "sky/sky-blimp.svg",
+   "viewBox": [
+    0,
+    0,
+    100,
+    48
+   ],
+   "anchor": [
+    50.0,
+    24.0
+   ],
+   "note": "from above, nose to the right; the ball rides on the cream gondola deck (30 x 20, at the middle); in Breezy Blimp's colours"
+  },
+  {
+   "id": "sky-fan",
+   "group": "sky",
+   "name": "Fan, off",
+   "svg": "sky/sky-fan.svg",
+   "viewBox": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "anchor": [
+    24.0,
+    24.0
+   ],
+   "note": "a housing of radius 21 with three blades"
+  },
+  {
+   "id": "sky-fan-on",
+   "group": "sky",
+   "name": "Fan, on",
+   "svg": "sky/sky-fan-on.svg",
+   "viewBox": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "anchor": [
+    24.0,
+    24.0
+   ],
+   "note": "the blades shown as flat swept arcs, no blur; swap with the off frame"
+  },
+  {
+   "id": "sky-gust",
+   "group": "sky",
+   "name": "Gust (tile)",
+   "svg": "sky/sky-gust.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    48
+   ],
+   "anchor": [
+    0,
+    24
+   ],
+   "note": "white wind lines blowing to the right; tile along the push, slide it slowly; turn it for other ways"
+  },
+  {
+   "id": "sky-cloud",
+   "group": "sky",
+   "name": "Cloud bank (soft bumper)",
+   "svg": "sky/sky-cloud.svg",
+   "viewBox": [
+    0,
+    0,
+    100,
+    60
+   ],
+   "anchor": [
+    50.0,
+    30.0
+   ],
+   "note": "ONE flat layered shape, no circles; soft, slow bounce"
+  },
+  {
+   "id": "sky-windsock",
+   "group": "sky",
+   "name": "Windsock bumper",
+   "svg": "sky/sky-windsock.svg",
+   "viewBox": [
+    0,
+    0,
+    36,
+    40
+   ],
+   "anchor": [
+    18.0,
+    20.0
+   ],
+   "note": "from above: the pole top with the sock blowing right; bumper radius 14"
+  },
+  {
+   "id": "sky-windsock-squash",
+   "group": "sky",
+   "name": "Windsock bumper, squashed",
+   "svg": "sky/sky-windsock-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    42,
+    40
+   ],
+   "anchor": [
+    21.0,
+    20.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "sky-balloon",
+   "group": "sky",
+   "name": "Hot-air balloon bumper",
+   "svg": "sky/sky-balloon.svg",
+   "viewBox": [
+    0,
+    0,
+    36,
+    36
+   ],
+   "anchor": [
+    18.0,
+    18.0
+   ],
+   "note": "bumper radius 14; the same drawing as Balloon Heights' balloon (balloon-heights/js/art.js envelope()), outline kept"
+  },
+  {
+   "id": "sky-balloon-squash",
+   "group": "sky",
+   "name": "Hot-air balloon bumper, squashed",
+   "svg": "sky/sky-balloon-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    42,
+    36
+   ],
+   "anchor": [
+    21.0,
+    18.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "sky-bridge",
+   "group": "sky",
+   "name": "Rope bridge",
+   "svg": "sky/sky-bridge.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    30
+   ],
+   "anchor": [
+    30.0,
+    15.0
+   ],
+   "note": "lies over a gap; safe to stretch along its length"
+  },
+  {
+   "id": "sky-header",
+   "group": "sky",
+   "name": "Header ornament: tiny smiling blimp",
+   "svg": "sky/sky-header.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22,
+    40
+   ],
+   "note": "the same drawing as Breezy Blimp's blimp (masyu/js/art.js blimp()), outline kept"
+  },
+  {
+   "id": "sky-wall",
+   "group": "sky",
+   "name": "Open sky (background)",
+   "svg": "sky/sky-wall.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    780
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "fills the screen behind the course; flat clouds, far balloons and a far blimp (the same drawing as Breezy Blimp's blimp (masyu/js/art.js blimp()), outline kept)"
+  },
+  {
+   "id": "sky-crate",
+   "group": "sky",
+   "name": "Cargo crate (decor)",
+   "svg": "sky/sky-crate.svg",
+   "viewBox": [
+    0,
+    0,
+    36,
+    36
+   ],
+   "anchor": [
+    18.0,
+    18.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "sky-signal",
+   "group": "sky",
+   "name": "Signal lamp (decor)",
+   "svg": "sky/sky-signal.svg",
+   "viewBox": [
+    0,
+    0,
+    30,
+    60
+   ],
+   "anchor": [
+    15,
+    58
+   ],
+   "note": "flat colours; if it changes, swap the fill, no glow"
+  },
+  {
+   "id": "sky-luggage",
+   "group": "sky",
+   "name": "Suitcase (decor)",
+   "svg": "sky/sky-luggage.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    30
+   ],
+   "anchor": [
+    20.0,
+    15.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "sky-blimp-big",
+   "group": "sky",
+   "name": "Big blimp (the win)",
+   "svg": "sky/sky-blimp-big.svg",
+   "viewBox": [
+    0,
+    0,
+    220,
+    110
+   ],
+   "anchor": [
+    110,
+    55
+   ],
+   "note": "side view, nose to the right; the banner hooks on at its tail (x 28, y 55); the same drawing as Breezy Blimp's blimp (masyu/js/art.js blimp()), outline kept"
+  },
+  {
+   "id": "sky-banner",
+   "group": "sky",
+   "name": "Trailing banner (the win)",
+   "svg": "sky/sky-banner.svg",
+   "viewBox": [
+    0,
+    0,
+    200,
+    40
+   ],
+   "anchor": [
+    0,
+    20
+   ],
+   "note": "blank: the game writes on it (x 24 to 180); the tow line starts at the anchor"
+  },
+  {
+   "id": "sky-balloon-a",
+   "group": "sky",
+   "name": "Balloon A (the win)",
+   "svg": "sky/sky-balloon-a.svg",
+   "viewBox": [
+    0,
+    0,
+    30,
+    52
+   ],
+   "anchor": [
+    15,
+    50
+   ],
+   "note": "the same drawing as Balloon Heights' balloon (balloon-heights/js/art.js envelope()), outline kept"
+  },
+  {
+   "id": "sky-balloon-b",
+   "group": "sky",
+   "name": "Balloon B (the win)",
+   "svg": "sky/sky-balloon-b.svg",
+   "viewBox": [
+    0,
+    0,
+    30,
+    52
+   ],
+   "anchor": [
+    15,
+    50
+   ],
+   "note": "the same drawing as Balloon Heights' balloon (balloon-heights/js/art.js envelope()), outline kept"
+  },
+  {
+   "id": "sky-balloon-c",
+   "group": "sky",
+   "name": "Balloon C (the win)",
+   "svg": "sky/sky-balloon-c.svg",
+   "viewBox": [
+    0,
+    0,
+    30,
+    52
+   ],
+   "anchor": [
+    15,
+    50
+   ],
+   "note": "the same drawing as Balloon Heights' balloon (balloon-heights/js/art.js envelope()), outline kept"
+  },
+  {
+   "id": "sky-cloud-flat",
+   "group": "sky",
+   "name": "Flat cloud (the win)",
+   "svg": "sky/sky-cloud-flat.svg",
+   "viewBox": [
+    0,
+    0,
+    160,
+    50
+   ],
+   "anchor": [
+    80.0,
+    25.0
+   ],
+   "note": "ONE flat layered shape, no circles"
+  },
+  {
+   "id": "sign-sky",
+   "group": "ui",
+   "name": "World sign: Blimp Skyport",
+   "svg": "ui/sign-sky.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; the same drawing as Breezy Blimp's blimp (masyu/js/art.js blimp()), outline kept"
+  },
+  {
+   "id": "pepper-sky-flag",
+   "group": "sky",
+   "name": "Pepper, caddie: holding the flag",
+   "svg": "sky/pepper-sky-flag.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Stands by the cup with the flag out of the way. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "pepper-sky-cheer",
+   "group": "sky",
+   "name": "Pepper, caddie: cheer with the toy balloon",
+   "svg": "sky/pepper-sky-cheer.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up: the flag in one paw, the cheer prop in the other. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "pepper-sky-roll",
+   "group": "sky",
+   "name": "Pepper, caddie: rolling the ball back",
+   "svg": "sky/pepper-sky-roll.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Leaning forward, the ball rolling away to the player. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "pepper-sky-face",
+   "group": "sky",
+   "name": "Pepper: face circle",
+   "svg": "sky/pepper-sky-face.svg",
+   "viewBox": [
+    0,
+    0,
+    234,
+    234
+   ],
+   "anchor": [
+    117.0,
+    117.0
+   ],
+   "note": "for the tip bubble; framed like COZY_VISIT.portrait"
+  },
+  {
+   "id": "world-map",
+   "group": "ui",
+   "name": "World map (the path only)",
+   "svg": "ui/world-map.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    1360
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "eighteen spots (it was 360 x 720 with nine): place the signs with their anchors on the mapPositions points in the manifest; the page scrolls, or scale it to fit"
+  }
+ ],
+ "worlds": {
+  "clock": {
+   "name": "Cuckoo Workshop",
+   "caddie": "mabel",
+   "flagCloth": "#ee5a4c",
+   "floor": "floor-planks",
+   "wall": "wall"
+  },
+  "train": {
+   "name": "Train station",
+   "caddie": "baba",
+   "flagCloth": "#4f8fd9",
+   "floor": "train-floor",
+   "wall": "train-wall",
+   "prop": "signal lamp"
+  },
+  "chocolate": {
+   "name": "Chocolate box",
+   "caddie": "skunky",
+   "flagCloth": "#e0607e",
+   "floor": "chocolate-floor",
+   "wall": "chocolate-wall",
+   "prop": "caramel spoon"
+  },
+  "treetop": {
+   "name": "Treetop",
+   "caddie": "hazel",
+   "flagCloth": "#f7c948",
+   "floor": "treetop-floor",
+   "wall": "treetop-wall",
+   "prop": "acorn"
+  },
+  "carousel": {
+   "name": "Carousel",
+   "caddie": "daisy",
+   "caddiePrefix": "daisy",
+   "flagCloth": "#35b0a6",
+   "floor": "carousel-floor",
+   "wall": "carousel-wall",
+   "prop": "balloon"
+  },
+  "space": {
+   "name": "Space and the moon",
+   "caddie": "capy",
+   "caddiePrefix": "capy-space",
+   "flagCloth": "#f2a03d",
+   "floor": "space-floor",
+   "wall": "space-wall",
+   "prop": "telescope",
+   "hat": "space-planet-hat"
+  },
+  "harbour": {
+   "name": "Harbour",
+   "caddie": "pip",
+   "flagCloth": "#f2903d",
+   "floor": "harbour-floor",
+   "wall": "harbour-wall",
+   "prop": "life ring"
+  },
+  "castle": {
+   "name": "Castle",
+   "caddie": "lion",
+   "flagCloth": "#3fa66e",
+   "floor": "castle-floor",
+   "wall": "castle-wall",
+   "prop": "banner"
+  },
+  "tea": {
+   "name": "Tea party",
+   "caddie": "jingles",
+   "flagCloth": "#3fb4b8",
+   "floor": "tea-floor",
+   "wall": "tea-wall",
+   "prop": "teacup"
+  },
+  "bakery": {
+   "name": "Bakery",
+   "caddie": "cheese",
+   "caddiePrefix": "cheese",
+   "flagCloth": "#7fd1a6",
+   "floor": "bakery-floor",
+   "wall": "bakery-wall",
+   "prop": "whisk",
+   "hat": "chef's hat"
+  },
+  "market": {
+   "name": "Lantern Night Market",
+   "caddie": "jingles",
+   "caddiePrefix": "jingles-market",
+   "flagCloth": "#ff7f66",
+   "floor": "market-floor",
+   "wall": "market-wall",
+   "prop": "paper fan",
+   "outfit": "lantern-red scarf"
+  },
+  "music": {
+   "name": "Music Room",
+   "caddie": "lion",
+   "caddiePrefix": "lion-music",
+   "flagCloth": "#d9534f",
+   "floor": "music-floor",
+   "wall": "music-wall",
+   "prop": "conductor's baton",
+   "outfit": "red velvet bow tie"
+  },
+  "ski": {
+   "name": "Snowy Ski Lodge",
+   "caddie": "snowball",
+   "caddiePrefix": "snowball-ski",
+   "flagCloth": "#e8576b",
+   "floor": "ski-floor",
+   "wall": "ski-wall",
+   "prop": "mug of cocoa",
+   "outfit": "his own coral scarf"
+  },
+  "sea": {
+   "name": "Underwater Aquarium",
+   "caddie": "lenteja",
+   "caddiePrefix": "lenteja-sea",
+   "flagCloth": "#ff7f6e",
+   "floor": "sea-floor",
+   "wall": "sea-wall",
+   "prop": "starfish",
+   "hat": "round diving helmet"
+  },
+  "garden": {
+   "name": "Greenhouse Garden",
+   "caddie": "luigi",
+   "caddiePrefix": "luigi-garden",
+   "flagCloth": "#58b7e8",
+   "floor": "garden-floor",
+   "wall": "garden-wall",
+   "prop": "watering can",
+   "hat": "straw hat",
+   "outfit": "gardening apron"
+  },
+  "dimsum": {
+   "name": "Dim Sum Kitchen",
+   "caddie": "leelee",
+   "caddiePrefix": "leelee-dimsum",
+   "flagCloth": "#e8694f",
+   "floor": "dimsum-floor",
+   "wall": "dimsum-wall",
+   "prop": "teacup",
+   "reused": "bento-box/art/dimsum (har gow, custard bun, siu mai, egg tart, sesame ball)"
+  },
+  "toys": {
+   "name": "Plushie Toy Shop",
+   "caddie": "tumble",
+   "caddiePrefix": "tumble-toys",
+   "flagCloth": "#6fb1e6",
+   "floor": "toys-floor",
+   "wall": "toys-wall",
+   "prop": "toy block",
+   "reused": "stuffy-sort/js/plushies.js (Jingles, Gator, Lenteja, Snowball); block look from toy-box/js/art.js"
+  },
+  "sky": {
+   "name": "Blimp Skyport",
+   "caddie": "pepper",
+   "caddiePrefix": "pepper-sky",
+   "flagCloth": "#ff9f87",
+   "floor": "sky-floor",
+   "wall": "sky-wall",
+   "prop": "toy balloon",
+   "reused": "masyu/js/art.js blimp(); balloon-heights/js/art.js envelope()"
+  }
+ }
+}
