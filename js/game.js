@@ -915,6 +915,7 @@
     if (state.running && state.seconds && pausedLeft === null) { pausedLeft = state.endsAt - performance.now(); clearInterval(state.timerId); }
     how.showModal(); how.scrollTop = 0;
   };
+  how.addEventListener("click", () => how.close());   // a tap anywhere closes it, the card or around it (Jaime, 2026-12-23)
   how.addEventListener("close", () => {
     if (pausedLeft === null) return;
     const left = pausedLeft; pausedLeft = null;

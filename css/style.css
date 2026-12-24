@@ -880,7 +880,8 @@ body { min-height: 100dvh; }
 }
 body { font-weight: 400; }
 .btn { font-weight: 600; border-radius: 999px; }
-.app { padding-top: 0; }
+.app { padding-top: max(26px, calc(env(safe-area-inset-top) + 26px)); }   /* title plate 26px below the notch, Sunny's little sun inside the header (house rule, 2026-12-23) */
+.app .hf { padding-top: 0; }
 .hf { --hf-title: #e08a2a; --hf-shadow: #7a4e32; }
 .hf .hf-btn { color: #5a4636; }
 .hf-btn.help-btn { font: 600 24px/1 Fredoka, sans-serif; }
@@ -1002,3 +1003,46 @@ body { font-weight: 400; }
 @keyframes pbIn { from { transform: scale(0) rotate(-60deg); } }
 .win-card.is-best::backdrop { background: transparent; }
 @media (prefers-reduced-motion: reduce) { .pb-burst .pb-rays, .pb-burst svg { animation: none; } }
+
+/* ---------- iPad (2026-12-23): a bigger board, bigger words and buttons, the start screen centred ---------- */
+@media (min-width: 700px) and (min-height: 700px) {
+  .app { max-width: 1100px; }
+  .menu { min-height: calc(100dvh - max(26px, calc(env(safe-area-inset-top) + 26px)) - max(16px, env(safe-area-inset-bottom))); gap: 14px; }
+  .menu .title { margin-top: auto; }
+  .menu .daily-note { margin-bottom: auto; }
+  .title-tiles .tile { width: 76px; }
+  .tagline { font-size: 1.25rem; }
+  .cards { width: min(100%, 450px); gap: 10px; }
+  .chips { width: min(100%, 370px); }
+  .cards legend { font-size: 1.08rem; }
+  .pick { padding: 10px 14px; }
+  .pick .nm { font-size: 1.25rem; }
+  .pick .ds { font-size: 0.92rem; }
+  .pick:has(input:checked)::after { width: 22px; height: 22px; }
+  .menu .btn-play, .menu .btn-daily { width: 270px; }
+  .menu .btn-play { font-size: 1.55rem; }
+  .menu .btn-daily { font-size: 1.15rem; }
+  .best { font-size: 1.05rem; }
+  .hud { gap: 10px; margin: 4px 0 10px; }
+  .hud-item { padding: 6px 16px; }
+  .hud-label { font-size: 1rem; }
+  .hud-value { font-size: 1.35rem; }
+  .current { font-size: 2.1rem; height: 3rem; }
+  .board { width: min(100%, 660px, calc(100dvh - 300px)); }
+  .board-buttons { gap: 14px; }
+  .board-buttons .btn { font-size: 1.2rem; }
+  .words-panel { font-size: 1.1rem; }
+  .panel-title { font-size: 1.35rem; }
+  .results-buttons .btn { font-size: 1.15rem; }
+  .sheet { width: min(92vw, 480px); }
+  .step p { font-size: 1.02rem; }
+  .win-card { width: min(88vw, 420px); }
+}
+/* iPad standing up: the board on top, the Found list under it */
+@media (min-width: 700px) and (min-height: 1000px) and (orientation: portrait) {
+  .play-area { grid-template-columns: 1fr; justify-items: center; gap: 18px; }
+  .board-wrap { width: 100%; }
+  .board { width: min(100%, 700px, calc(100dvh - 560px)); }
+  .words-panel { width: min(100%, 700px); max-height: none; }
+  .words-panel .word-list { max-height: max(120px, calc(100dvh - min(100vw - 32px, 700px, 100dvh - 560px) - 520px)); }
+}
