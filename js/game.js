@@ -101,31 +101,39 @@
   }
 
   // ---------- the header ornament: a little cuckoo house whose bird pops out on a sink ----------
-  $('orn').innerHTML = `<img src="img/clock/header-cuckoo-house.svg?v=tg11" alt="">
+  $('orn').innerHTML = `<img src="img/clock/header-cuckoo-house.svg?v=tg13" alt="">
     <svg viewBox="0 0 36 40" aria-hidden="true"><g class="orn-bird"><circle cx="18" cy="14" r="5.2" fill="#c99560" stroke="${O}" stroke-width="1.6"/><path d="M16.6 14.6 18 16.8l1.4-2.2Z" fill="#ffad5c" stroke="${O}" stroke-width="1"/><ellipse cx="16" cy="12.6" rx=".9" ry="1.4" fill="${O}"/><ellipse cx="20" cy="12.6" rx=".9" ry="1.4" fill="${O}"/></g></svg>`;
   // the header's little ornament: the cuckoo house, or each world's own (train signal, chocolate, acorn...)
   const ORN_HOME = $('orn').innerHTML;
   function setOrn(W) {
     const src = W && W.header;
-    $('orn').innerHTML = src ? `<img src="${src}?v=tg11" alt="">` : ORN_HOME;
-    document.querySelector('.card-house').src = (src || 'img/clock/header-cuckoo-house.svg') + '?v=tg11';
+    $('orn').innerHTML = src ? `<img src="${src}?v=tg13" alt="">` : ORN_HOME;
+    document.querySelector('.card-house').src = (src || 'img/clock/header-cuckoo-house.svg') + '?v=tg13';
   }
   function ornPop() { const o = $('orn'); o.classList.remove('orn-pop'); void o.offsetWidth; if (!REDUCED) o.classList.add('orn-pop'); }
 
   // ---------- canvas ----------
   const cv = $('cv'), ctx = cv.getContext('2d');
   const layer = document.createElement('canvas'), lctx = layer.getContext('2d');
-  let scale = 1, dpr = 1;
+  let scale = 1, dpr = 1, VIEW = [0, 0, 360, 600];
+  // the part of the 360 x 600 board to show: the course with room for its rails and the caddie's flag
+  function viewOf(h) {
+    const xs = h.course.map((p) => p[0]), ys = h.course.map((p) => p[1]), M = 16;
+    const x0 = Math.max(0, Math.min(...xs) - M), x1 = Math.min(CW, Math.max(...xs) + M);
+    const y0 = Math.max(0, Math.min(...ys, h.cup[1] - 52) - M), y1 = Math.min(CH, Math.max(...ys) + M);
+    return [x0, y0, x1 - x0, y1 - y0];
+  }
   const px = (n) => n / scale;
   function resize() {
     const st = $('stage');
     if ($('play').hidden || !S.h) return;
     const w = st.clientWidth, hgt = st.clientHeight;
-    scale = Math.max(0.4, Math.min(w / CW, hgt / CH));
+    VIEW = viewOf(S.h);   // only the hole and its rails, so the course fills the stage on small screens
+    scale = Math.max(0.3, Math.min(w / VIEW[2], hgt / VIEW[3]));
     dpr = Math.min(window.devicePixelRatio || 1, 3);
-    cv.style.width = CW * scale + 'px'; cv.style.height = CH * scale + 'px';
-    cv.width = layer.width = Math.round(CW * scale * dpr); cv.height = layer.height = Math.round(CH * scale * dpr);
-    lctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+    cv.style.width = VIEW[2] * scale + 'px'; cv.style.height = VIEW[3] * scale + 'px';
+    cv.width = layer.width = Math.round(VIEW[2] * scale * dpr); cv.height = layer.height = Math.round(VIEW[3] * scale * dpr);
+    lctx.setTransform(scale * dpr, 0, 0, scale * dpr, -VIEW[0] * scale * dpr, -VIEW[1] * scale * dpr);
     lctx.clearRect(0, 0, CW, CH);
     ART.drawStatic(lctx, S.h, px);
     draw();
@@ -137,7 +145,7 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.drawImage(layer, 0, 0);
-    ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+    ctx.setTransform(scale * dpr, 0, 0, scale * dpr, -VIEW[0] * scale * dpr, -VIEW[1] * scale * dpr);
     ART.drawLive(ctx, S, px, REDUCED);
     ART.drawAim(ctx, S, px);
     ART.drawBall(ctx, S, px);
@@ -189,21 +197,23 @@
       b.style.left = x + 'px'; b.style.top = y - 84 + 'px';
       let note = 'On its way';
       if (ready) { const w = wsave(m.id); note = w.at > 0 && w.at < 9 ? `Hole ${w.at + 1} of 9` : w.best ? `Best: ${w.best}` : '9 holes'; }
-      b.innerHTML = `<img src="img/ui/sign-${m.sign}.svg?v=tg11" alt=""><span>${m.name}</span><span class="w-note">${note}</span>`;
+      b.innerHTML = `<img src="img/ui/sign-${m.sign}.svg?v=tg13" alt=""><span>${m.name}</span><span class="w-note">${note}</span>`;
       if (ready) { b.setAttribute('aria-label', `${m.name}, ${note}`); b.addEventListener('click', () => { SND.tap(); startWorld(m.id); }); }
       box.appendChild(b);
     });
     const lw = curWorld(), W = window.TG_WORLDS[lw], w = wsave(lw), nm = W.name;
-    const mid = w.at > 0 && w.at < W.holes.length;
-    $('playBtn').textContent = mid ? `Carry on: hole ${w.at + 1}` : 'Play';
+    const mid = startedAt(w, W);
+    $('playBtn').textContent = mid ? `Carry on: hole ${w.at + 1}` : 'Play';   // also partway through hole 1
     $('freshBtn').hidden = !mid;
     $('hostSay').textContent = mid ? `Welcome back! You were on hole ${w.at + 1} in the ${nm}.`
       : w.best ? `Your best in the ${nm} is ${w.best}. Another round?` : lw === 'clock' ? "Hi! I'm Capy. Let's start in the Cuckoo Workshop!" : `Next stop: the ${nm}!`;
     requestAnimationFrame(sizeMap);
   }
+  // partway through a world: past hole 1, or at least one putt into the hole you're on
+  const startedAt = (w, W) => w.at < W.holes.length && (w.at > 0 || !!(w.cur && w.cur.hole === w.at && w.cur.strokes > 0));
   // the world to offer on the map: the one you're partway through, else the first you haven't finished
   function curWorld() {
-    if (SAVE.last && window.TG_WORLDS[SAVE.last]) { const w = wsave(SAVE.last); if (w.at > 0 && w.at < window.TG_WORLDS[SAVE.last].holes.length) return SAVE.last; }
+    if (SAVE.last && window.TG_WORLDS[SAVE.last] && startedAt(wsave(SAVE.last), window.TG_WORLDS[SAVE.last])) return SAVE.last;
     const fresh = MAP.find((m) => window.TG_WORLDS[m.id] && !wsave(m.id).best);
     return fresh ? fresh.id : (SAVE.last && window.TG_WORLDS[SAVE.last] ? SAVE.last : 'clock');
   }
@@ -241,8 +251,8 @@
     $('skipBtn').hidden = !(S.phase === 'ready' && S.strokes >= S.h.par + SKIP_AFTER);
   }
   function saveCur() {
-    const w = wsave(S.wid);
-    w.at = S.hi; w.cur = { hole: S.hi, strokes: S.strokes, x: Math.round(S.ball.x * 10) / 10, y: Math.round(S.ball.y * 10) / 10 };
+    const w = wsave(S.wid), at = S.phase === 'roll' && S.from ? S.from : [S.ball.x, S.ball.y];   // mid-roll: where it was putted from
+    w.at = S.hi; w.cur = { hole: S.hi, strokes: S.strokes, x: Math.round(at[0] * 10) / 10, y: Math.round(at[1] * 10) / 10 };
     persist();
   }
 
@@ -259,9 +269,12 @@
   const busy = () => $('play').hidden || $('help').open || $('settings').open || !$('holeCard').hidden || !$('winHost').hidden;
   function onDown(e) {
     if (busy() || e.target.closest('button, a, .card, .caddie, dialog')) return;
-    if (S.aim) { S.aim = null; SND.cancel(); say('No putt. Line it up again!'); return; }   // a second finger cancels
+    // an aim we think is still held, but this is the same pointer again or the only finger on the glass: the phone
+    // never told us the last finger lifted, so quietly let the old aim go and start fresh
+    if (S.aim && (e.pointerId === S.aim.id || (e.pointerType !== 'mouse' && e.isPrimary))) S.aim = null;
+    if (S.aim) { S.aim = null; SND.cancel(); say('No putt. Line it up again!'); return; }   // a real second finger cancels
     if (S.phase !== 'ready') return;
-    S.aim = { id: e.pointerId, sx: e.clientX, sy: e.clientY, power: 0, dirx: 0, diry: 0, tick: 0 };
+    S.aim = { touch: e.pointerType !== 'mouse', t: performance.now(), id: e.pointerId, sx: e.clientX, sy: e.clientY, power: 0, dirx: 0, diry: 0, tick: 0 };
     e.preventDefault();
   }
   function onMove(e) {
@@ -286,12 +299,26 @@
     S.from = [S.ball.x, S.ball.y];
     S.ball.vx = dx * v; S.ball.vy = dy * v;
     S.strokes++; S.phase = 'roll'; S.rollT = 0; chips(); capy('watch');
+    saveCur();   // a reload mid-roll keeps the stroke and puts the ball back where it was putted from
     SND.putt(power);
   }
   window.addEventListener('pointerdown', onDown, { passive: false });
   window.addEventListener('pointermove', onMove);
   window.addEventListener('pointerup', onUp);
   window.addEventListener('pointercancel', (e) => { if (S.aim && e.pointerId === S.aim.id) S.aim = null; });
+  // safety net (as in Snug Lunch): with no finger on the glass nothing can be held. If the lift never arrived,
+  // putt with the aim as it was (or drop it), and never keep an aim while the app is in the background.
+  document.addEventListener('touchend', (e) => {
+    if (S.aim && S.aim.touch && e.touches.length === 0) setTimeout(() => { const a = S.aim; if (a && a.touch) { S.aim = null; if (a.power > 0 && S.phase === 'ready') putt(a.dirx, a.diry, a.power); else if (MANUAL) draw(); } }, 0);
+  });
+  document.addEventListener('touchcancel', (e) => { if (S.aim && S.aim.touch && e.touches.length === 0) S.aim = null; });
+  document.addEventListener('touchstart', (e) => {   // a fresh first finger while we think one is already down: the old aim is stale
+    if (S.aim && S.aim.touch && e.touches.length === 1 && e.changedTouches.length === 1 && performance.now() - S.aim.t > 250) S.aim = null;
+  }, { capture: true });
+  const letGo = () => { S.aim = null; if (!$('play').hidden && (S.phase === 'ready' || S.phase === 'roll')) saveCur(); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); });
+  window.addEventListener('pagehide', letGo);
+  window.addEventListener('blur', () => { S.aim = null; });
   document.addEventListener('touchmove', (e) => { if (!$('play').hidden && !busy()) e.preventDefault(); }, { passive: false });
 
   // ---------- sink, cards ----------
@@ -498,7 +525,7 @@
 
   // test hooks (used by the shot finder, the par bot and the GIF recorder)
   window.__tg = {
-    S, PH, SAVE, hole, startWorld, loadHole, putt, maxPx, scale: () => scale,
+    S, PH, SAVE, hole, startWorld, loadHole, putt, maxPx, scale: () => scale, view: () => VIEW,
     frames(n = 1) { for (let i = 0; i < n; i++) update(1 / 60); draw(); return S.phase; },
     win: () => show2,
     findShot(opts = {}) {

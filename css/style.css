@@ -11,7 +11,7 @@ body {
   font-family: Fredoka, "Trebuchet MS", system-ui, sans-serif;
   overscroll-behavior: none; -webkit-user-select: none; user-select: none; touch-action: manipulation;
   /* the artist's carved walnut wall, with its sparse leaf sprigs (flat, no stripes) */
-  background-image: url("../img/clock/wall.svg?v=tg11"); background-size: 100% auto; background-repeat: repeat-y; background-position: center top;
+  background-image: url("../img/clock/wall.svg?v=tg13"); background-size: 100% auto; background-repeat: repeat-y; background-position: center top;
 }
 .page {
   height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; align-items: center;
@@ -63,7 +63,7 @@ body {
 .host-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .host-btns .btn { min-height: 40px; padding: 6px 14px; font-size: 15px; }
 .map-wrap { flex: 1; min-height: 0; width: 100%; display: flex; justify-content: center; align-items: flex-start; padding-bottom: 6px; }
-.map-box { position: relative; border: 3px solid var(--ink); border-radius: 22px; overflow: hidden; background: #fbf0dc url("../img/ui/world-map.svg?v=tg11") 0 0 / 100% 100%; box-shadow: 0 4px 0 #5e3b26; flex: none; }
+.map-box { position: relative; border: 3px solid var(--ink); border-radius: 22px; overflow: hidden; background: #fbf0dc url("../img/ui/world-map.svg?v=tg13") 0 0 / 100% 100%; box-shadow: 0 4px 0 #5e3b26; flex: none; }
 .map-in { position: absolute; left: 0; top: 0; width: 360px; height: 720px; transform-origin: 0 0; }
 .sign { position: absolute; width: 140px; margin-left: -70px; display: flex; flex-direction: column; align-items: center; background: none; border: 0; padding: 0; font: 600 13px/1.1 Fredoka, system-ui, sans-serif; color: var(--ink); cursor: pointer; }
 .sign img { width: 72px; height: 88px; display: block; transition: transform .15s; }
@@ -198,11 +198,57 @@ dialog.sheet form { display: flex; justify-content: center; margin: 0; }
 }
 
 /* each world's own wall behind the course (the artists' backdrops) */
-body.w-train { --wall: #a8cf86; --wall-deep: #8dba6c; background-image: url("../img/train/train-wall.svg?v=tg11"); }
-body.w-choc { --wall: #a04a55; --wall-deep: #873a45; background-image: url("../img/chocolate/chocolate-wall.svg?v=tg11"); }
-body.w-tree { --wall: #63b257; --wall-deep: #4f9c48; background-image: url("../img/treetop/treetop-wall.svg?v=tg11"); }
-body.w-castle { --wall: #8d98a2; --wall-deep: #76818b; background-image: url("../img/castle/castle-wall.svg?v=tg11"); }
-body.w-space { --wall: #2a3566; --wall-deep: #1f2850; background-image: url("../img/space/space-wall.svg?v=tg11"); }
-body.w-tea { --wall: #f4c6a2; --wall-deep: #e6b08a; background-image: url("../img/tea/tea-wall.svg?v=tg11"); }
-body.w-harbour { --wall: #7cc6e2; --wall-deep: #62b0cf; background-image: url("../img/harbour/harbour-wall.svg?v=tg11"); }
-body.w-fair { --wall: #62bcb1; --wall-deep: #4ea69b; background-image: url("../img/carousel/carousel-wall.svg?v=tg11"); }
+body.w-train { --wall: #a8cf86; --wall-deep: #8dba6c; background-image: url("../img/train/train-wall.svg?v=tg13"); }
+body.w-choc { --wall: #a04a55; --wall-deep: #873a45; background-image: url("../img/chocolate/chocolate-wall.svg?v=tg13"); }
+body.w-tree { --wall: #63b257; --wall-deep: #4f9c48; background-image: url("../img/treetop/treetop-wall.svg?v=tg13"); }
+body.w-castle { --wall: #8d98a2; --wall-deep: #76818b; background-image: url("../img/castle/castle-wall.svg?v=tg13"); }
+body.w-space { --wall: #2a3566; --wall-deep: #1f2850; background-image: url("../img/space/space-wall.svg?v=tg13"); }
+body.w-tea { --wall: #f4c6a2; --wall-deep: #e6b08a; background-image: url("../img/tea/tea-wall.svg?v=tg13"); }
+body.w-harbour { --wall: #7cc6e2; --wall-deep: #62b0cf; background-image: url("../img/harbour/harbour-wall.svg?v=tg13"); }
+body.w-fair { --wall: #62bcb1; --wall-deep: #4ea69b; background-image: url("../img/carousel/carousel-wall.svg?v=tg13"); }
+
+/* small phones: trim the chrome so the hole gets the room (QA: at 320 x 568 it was drawn about 148 x 247) */
+@media (orientation: portrait) and (max-height: 700px) {
+  .hf { padding: 2px 6px 4px; gap: 6px; }
+  .hf .hf-btn { width: 38px; height: 38px; }
+  .hf-plate { padding: 4px 14px 5px; min-width: 0; }
+  .hf-name { font-size: 20px; }
+  .hf-tag { font-size: 11px; margin-top: 2px; }
+  .chips { margin: 4px 0 0; gap: 6px; }
+  .chip { font-size: 13px; padding: 1px 9px; }
+  .stage { margin: 4px 0; }
+  .caddie { min-height: 46px; gap: 6px; }
+  .capy-face { width: 46px; height: 46px; }
+  .caddie-face { width: 34px; height: 34px; }
+  .caddie .bubble { font-size: 13.5px; padding: 5px 10px; min-height: 34px; }
+  .tools { margin-top: 4px; gap: 6px; }
+  .tools .btn { font-size: 14px; padding: 4px 12px; min-height: 36px; }
+}
+@media (orientation: portrait) and (max-width: 359px) {
+  .hf-side { gap: 5px; }
+}
+/* a phone held sideways: the hole takes the whole height on the left, everything else stacks on the right */
+@media (orientation: landscape) and (max-height: 540px) {
+  .page:has(> #play:not([hidden])) {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 44%); grid-template-rows: auto auto 1fr auto; column-gap: 10px;
+    align-items: start; padding-top: max(8px, env(safe-area-inset-top));
+  }
+  .page:has(> #play:not([hidden])) > .hf { grid-column: 2; grid-row: 1; padding: 0 0 4px; gap: 5px; grid-template-columns: auto minmax(0, 1fr) auto; }
+  .page:has(> #play:not([hidden])) .hf-side { gap: 5px; }
+  .page:has(> #play:not([hidden])) .hf-name { font-size: 16px; }
+  .page:has(> #play:not([hidden])) > :not(.hf):not(#play) { grid-column: 1 / -1; }
+  #play:not([hidden]) { display: contents; }
+  #play > .chips { grid-column: 2; grid-row: 2; margin: 2px 0 0; }
+  #play > .stage { grid-column: 1; grid-row: 1 / -1; height: 100%; margin: 0; min-height: 0; }
+  #play > .caddie { grid-column: 2; grid-row: 3; align-self: center; }
+  #play > .tools { grid-column: 2; grid-row: 4; margin: 0 0 2px; }
+  .hf .hf-btn { width: 36px; height: 36px; }
+  .hf-plate { padding: 3px 10px 4px; min-width: 0; }
+  .hf-name { font-size: 18px; }
+  .hf-tag { font-size: 10.5px; margin-top: 1px; }
+  .chip { font-size: 13px; padding: 1px 8px; }
+  .capy-face { width: 44px; height: 44px; }
+  .caddie-face { width: 32px; height: 32px; }
+  .caddie .bubble { font-size: 13px; padding: 5px 9px; }
+  .tools .btn { font-size: 13.5px; padding: 3px 10px; min-height: 34px; }
+}
