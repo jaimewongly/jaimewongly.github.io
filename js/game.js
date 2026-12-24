@@ -574,12 +574,14 @@
   function openCase() {
     if (G && !G.won) persist();
     const all = ART.beetles(), freshNow = S.fresh.slice();
+    const got = all.filter((b) => S.found.includes(b.id)).length;
+    $("caseCount").textContent = `${got} of ${all.length} found`;
     $("caseGrid").innerHTML = all.map((b) => {
-      const got = S.found.includes(b.id);
-      return got ? `<figure class="pin${freshNow.includes(b.id) ? " fresh" : ""}"><span class="pin-art">${ART.beetle(b.id)}</span><figcaption><b>${esc(b.name)}</b>${b.line ? `<span>${esc(b.line)}</span>` : ""}</figcaption>${freshNow.includes(b.id) ? '<i class="new-dot">New!</i>' : ""}</figure>`
+      const have = S.found.includes(b.id);
+      return have ? `<figure class="pin${freshNow.includes(b.id) ? " fresh" : ""}"><span class="pin-art">${ART.beetle(b.id)}</span><figcaption><b>${esc(b.name)}</b>${b.line ? `<span>${esc(b.line)}</span>` : ""}</figcaption>${freshNow.includes(b.id) ? '<i class="new-dot">New!</i>' : ""}</figure>`
         : `<figure class="pin hiding"><span class="pin-art">${ART.cover(ART.covers()[b.id.length % ART.covers().length])}</span><figcaption><b>Still hiding</b><span>Somewhere on the forest floor...</span></figcaption></figure>`;
     }).join("");
-    $("caseSub").textContent = S.found.length ? "Every beetle you've found, safe and snug. They come out to play whenever you visit." : "Find a pair of beetles and they'll come and live here.";
+    $("caseSub").textContent = got ? "Every beetle you've found, safe and snug. They come out to play whenever you visit." : "Find a pair of beetles and they'll come and live here.";
     S.fresh = []; save();
     $("caseFrom").value = G && !G.won ? "game" : "menu";
     $("menu").hidden = true; $("game").hidden = true; $("case").hidden = false; window.scrollTo(0, 0);
