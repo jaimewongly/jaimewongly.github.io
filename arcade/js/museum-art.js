@@ -22,17 +22,19 @@
   // ================= the café table's drinks and treats (drawn about a 0,0 that sits on the table top) =================
   const curl = (d, dl) => `<g class="mu-steam" style="animation-delay:${dl}s"><path d="${d}" fill="none" stroke="${CREAM}" stroke-width="5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${SOFT}" stroke-width="1.6" stroke-linecap="round"/></g>`;
   const steam = curl("M-5,-22 c-4,-5 4,-8 0,-13", 0) + curl("M5,-23 c-4,-5 4,-8 0,-13", -2);
+  // sip: the point of the drink that goes to the guest's mouth (the straw's tip, or the rim on the guest's side), and
+  // how far it tips towards them, in degrees
   const DRINKS = [
-    { name: "tea", draw: () => `<ellipse cx="0" cy="6" rx="21" ry="6" fill="${CREAM}" ${S(3)}/><path d="M13,-8 C24,-10 24,3 11,2" fill="none" ${S(3.2)}/>
+    { name: "tea", sip: [13, -13, 24], draw: () => `<ellipse cx="0" cy="6" rx="21" ry="6" fill="${CREAM}" ${S(3)}/><path d="M13,-8 C24,-10 24,3 11,2" fill="none" ${S(3.2)}/>
       <path d="M-14,-13 H14 C14,-2 10,6 0,6 C-10,6 -14,-2 -14,-13 Z" fill="${CREAM}" ${S(3.2)}/><ellipse cx="0" cy="-13" rx="14" ry="4.2" fill="#d9a05e" ${S(3)}/>${steam}` },
-    { name: "hot cocoa", draw: () => `<path d="M13,-12 C26,-14 26,4 12,2" fill="none" ${S(3.2)}/><path d="M-14,-19 H14 V2 C14,7 10,9 6,9 H-6 C-10,9 -14,7 -14,2 Z" fill="#f39a8b" ${S(3.2)}/>
+    { name: "hot cocoa", sip: [13, -19, 24], draw: () => `<path d="M13,-12 C26,-14 26,4 12,2" fill="none" ${S(3.2)}/><path d="M-14,-19 H14 V2 C14,7 10,9 6,9 H-6 C-10,9 -14,7 -14,2 Z" fill="#f39a8b" ${S(3.2)}/>
       <path d="M-14,-6 H14" stroke="${CREAM}" stroke-width="3"/><ellipse cx="0" cy="-19" rx="14" ry="4.4" fill="#8a5c40" ${S(3)}/>
       <rect x="-8" y="-23.5" width="7" height="6" rx="2" fill="${CREAM}" ${S(2)}/><rect x="1" y="-22.5" width="7" height="6" rx="2" fill="${CREAM}" ${S(2)}/>${steam.replace(/-22|-23/g, "-28").replace(/-13 M/g, "-12 M")}` },
-    { name: "lemonade", draw: () => `<path d="M5,-24 L11,-42" ${S(6.4)}/><path d="M5,-24 L11,-42" stroke="#f39a8b" stroke-width="3.2" stroke-linecap="round"/>
+    { name: "lemonade", sip: [11, -43, 4], draw: () => `<path d="M5,-24 L11,-42" ${S(6.4)}/><path d="M5,-24 L11,-42" stroke="#f39a8b" stroke-width="3.2" stroke-linecap="round"/>
       <path d="M-12,-26 H12 L9,9 H-9 Z" fill="${CREAM}" ${S(3.2)}/><path d="M-10.6,-14 H10.6 L8.6,6.4 H-8.6 Z" fill="#ffe08a"/>
       <circle cx="-12" cy="-25" r="7" fill="#ffe9a6" ${S(2.6)}/><path d="M-12,-25 v-6 M-12,-25 l5,3 M-12,-25 l-5,3" stroke="#e2b04a" stroke-width="1.6" stroke-linecap="round"/>
       <rect x="-5" y="-9" width="6" height="6" rx="1.5" fill="${CREAM}" opacity=".9"/><rect x="2" y="-2" width="5" height="5" rx="1.5" fill="${CREAM}" opacity=".9"/>` },
-    { name: "a latte", draw: () => `<ellipse cx="0" cy="7" rx="22" ry="6" fill="${CREAM}" ${S(3)}/><path d="M15,-8 C27,-10 26,4 12,3" fill="none" ${S(3.2)}/>
+    { name: "a latte", sip: [15, -12, 24], draw: () => `<ellipse cx="0" cy="7" rx="22" ry="6" fill="${CREAM}" ${S(3)}/><path d="M15,-8 C27,-10 26,4 12,3" fill="none" ${S(3.2)}/>
       <path d="M-16,-12 H16 C16,0 11,7 0,7 C-11,7 -16,0 -16,-12 Z" fill="#bfe7e4" ${S(3.2)}/><ellipse cx="0" cy="-12" rx="16" ry="5" fill="#e3b98a" ${S(3)}/>
       <path d="M0,-9.2 C-6,-12.5 -5,-15.5 0,-13.4 C5,-15.5 6,-12.5 0,-9.2Z" fill="${CREAM}"/>` },
   ];
@@ -246,13 +248,10 @@
       ${aqua}${cafe}${bugs}
       ${rim(A1)}${rim(A2)}${rim(A3)}
       <path d="M0,${FLOOR} H390" ${S(3)}/>
-      ${o.rug === "rug"
-        ? `<ellipse cx="195" cy="668" rx="158" ry="62" fill="${INK}"/><ellipse cx="195" cy="665" rx="158" ry="62" fill="#e8826f" ${S(2.6)}/><ellipse cx="195" cy="665" rx="144" ry="53" fill="none" stroke="#fff1dc" stroke-width="5"/><ellipse cx="195" cy="665" rx="131" ry="45" fill="#f6b3a6"/><ellipse cx="195" cy="665" rx="131" ry="45" fill="none" stroke="${GOLD}" stroke-width="2.6" stroke-dasharray=".1 7" stroke-linecap="round"/>
-          <path d="M195,633 L253,665 L195,697 L137,665 Z" fill="#fff1dc" ${S(2)}/><path d="M195,644 L233,665 L195,686 L157,665 Z" fill="#e8826f" ${S(1.8)}/><ellipse cx="195" cy="665" rx="12" ry="6.500" fill="${GOLD}" ${S(1.6)}/>
-          ${[[96, 665], [294, 665], [128, 644], [262, 644], [128, 686], [262, 686]].map(([x, y]) => `<path d="M${x},${y - 6} l8,6 l-8,6 l-8,-6 Z" fill="#bfe7e4" ${S(1.4)}/>`).join("")}`
-        : `<path d="M157,${FLOOR + 1.500} H233 L292,${END} H98 Z" fill="#e0564a"/><path d="M165,${FLOOR + 1.500} L112,${END} M225,${FLOOR + 1.500} L278,${END}" stroke="${GOLD}" stroke-width="4"/><path d="M157,${FLOOR + 1.500} L98,${END} M233,${FLOOR + 1.500} L292,${END}" ${S(2.6)}/>
-          ${[600, 650, 706].map((y) => { const w = 8 + (y - FLOOR) * .1; return `<path d="M195,${y - w * .5} l${w},${w * .5} l${-w},${w * .5} l${-w},${-w * .5} Z" fill="${GOLD}" ${S(1.5)}/>`; }).join("")}`}
-      ${post(o.rug === "rug" ? 60 : 118, 636, -1)}${post(o.rug === "rug" ? 330 : 272, 636, 1)}
+      <!-- the red runner: in from the front, across, and a strip up to each of the three arches (gold edging) -->
+      <path d="M34,561.5 L102,561.5 L80.2,592 L153.0,592 L161,561.5 L229,561.5 L237.0,592 L309.8,592 L288,561.5 L356,561.5 L396,592 L396,634 L247.4,634 L281.8,772 L108.2,772 L142.6,634 L-6,634 L-6,592 L-3.7,592 Z" fill="#e0564a" ${S(2.6)}/><path d="M39,561.5 L-3.3,597 M97,561.5 L70.4,597 M166,561.5 L158.1,597 M224,561.5 L231.9,597 M293,561.5 L319.6,597 M351,561.5 L393.3,597 M70.4,597 H158.1 M231.9,597 H319.6 M-6,629 H151.3 L121.0,772 M396,629 H238.7 L269.0,772" fill="none" stroke="${GOLD}" stroke-width="3.4" stroke-linejoin="round"/>
+      ${[[613, 9], [676, 13], [730, 17]].map(([y, w]) => `<path d="M195,${y - w * .5} l${w},${w * .5} l${-w},${w * .5} l${-w},${-w * .5} Z" fill="${GOLD}" ${S(1.5)}/>`).join("")}
+      ${post(104, 700, -1)}${post(286, 700, 1)}
       ${brassPlate(68, 262, 84, "Aquarium")}${brassPlate(195, 262, 60, "Café")}${brassPlate(322, 262, 74, "Bug Zoo")}
       ${done.aquarium ? star(110, 262) : ""}${done.cafe ? star(225, 262) : ""}${done.bugzoo ? star(359, 262) : ""}
       ${door(A1, "aquarium", "Go into the Aquarium")}${door(A2, "cafe", "Go into the Café")}${door(A3, "bugzoo", "Go into the Bug Zoo")}
@@ -395,10 +394,10 @@
   }
 
   // ================= the aquarium room =================
-  // viewBox 0 0 390 640: one big tank, "The Reef". The sea friends are laid over it by the page (real buttons).
+  // viewBox 0 0 390 740: a wide viewing window onto one big tank, "The Reef", with a bench and rope posts on the floor in front. The sea friends are laid over it by the page (real buttons).
   // On the sand: a treasure chest, an old diver's helmet, a hermit crab that ambles along and a snail. Gentle
   // motion (all stopped by reduced-motion): the kelp sways, bubbles rise, pale light shafts breathe.
-  const TANK = { w: 390, h: 640,
+  const TANK = { w: 390, h: 740,
     // every friend: id -> [width, how it lives, depth]. "lane" swims the tank's width and back; the others keep a home:
     // the betta under its bubble raft, the jellyfish pulsing up and down, the turtle gliding low, the starfish on the
     // glass, the clownfish in and out of its anemone. Depth 0 is the back of the tank (drawn smaller), 2 the front.
@@ -440,7 +439,7 @@
       <path d="M-13,-3 C-13,-10 -2,-10 -1,-4 Z" fill="#f39a6b" ${S(2)}/><path d="M-10,-9 v-4 M-6,-9 v-4" ${S(1.6)}/><circle cx="-10" cy="-13.5" r="1.5" fill="${INK}"/><circle cx="-6" cy="-13.5" r="1.5" fill="${INK}"/></g>
       <path d="M-4,0 C-6,-14 6,-20 13,-12 C18,-6 14,0 8,0 Z" fill="#fff1dc" ${S(2)}/><path d="M2,-2 C0,-9 6,-13 10,-9 C12,-6 10,-3 7,-4" fill="none" stroke="#e3b06a" stroke-width="1.8" stroke-linecap="round"/></g></g>`;
     const snail = `<g transform="translate(66 594)"><path d="M-12,0 C-16,-6 -10,-10 -8,-5 L8,-3 C12,-3 12,0 8,0 Z" fill="#ffd9b8" ${S(1.8)}/><path d="M-12,-7 l-2,-5 M-9,-8 l0,-5" ${S(1.4)}/><circle cx="2" cy="-8" r="7" fill="#f6b3a6" ${S(1.8)}/><path d="M2,-8 a3,3 0 1 1 3,-3" fill="none" stroke="#e8826f" stroke-width="1.6" stroke-linecap="round"/></g>`;
-    if (front) return `<svg class="mu-bg mu-fg" viewBox="0 0 390 640" font-family='${FONT}' aria-hidden="true">
+    if (front) return `<svg class="mu-bg mu-fg" viewBox="0 0 390 740" font-family='${FONT}' aria-hidden="true">
       <clipPath id="muClipTankF"><rect x="15.5" y="27.5" width="359" height="567" rx="10.5"/></clipPath>
       <g clip-path="url(#muClipTankF)">
         ${kelp(36, 570, 230, "#5fae9a", 1, 0)}${kelp(54, 574, 150, "#8fcf8a", -1, 1)}${kelp(356, 570, 250, "#5fae9a", -1, 2)}${kelp(372, 574, 170, "#8fcf8a", 1, 3)}${kelp(22, 574, 110, "#8fcf8a", 1, 4)}
@@ -450,15 +449,18 @@
         <path d="M96,588 q8,-4 16,0 M176,584 q8,-4 16,0" fill="none" stroke="#d9bd7c" stroke-width="2.4" stroke-linecap="round"/>
         ${helmet}${chest}${stone}${snail}${crab}
       </g>
-      <path d="M0,0 H390 V640 H0 Z M26,26 H364 C370.600,26 376,31.400 376,38 V584 C376,590.600 370.600,596 364,596 H26 C19.400,596 14,590.600 14,584 V38 C14,31.400 19.400,26 26,26 Z" fill="#5f6f9e" fill-rule="evenodd"/><rect x="0" y="0" width="390" height="14" fill="#4d5a85"/>
+      <path d="M-4,-4 H394 V744 H-4 Z M24,14 H366 C376,14 384,22 384,32 V606 H6 V32 C6,22 14,14 24,14 Z" fill="#f6e7cc" fill-rule="evenodd"/><rect x="0" y="0" width="390" height="7" fill="${WOOD}"/><path d="M0,7 H390" ${S(2)}/>
+      <path d="M24,14 H366 C376,14 384,22 384,32 V606 H6 V32 C6,22 14,14 24,14 Z M26,26 H364 C370.600,26 376,31.400 376,38 V584 C376,590.600 370.600,596 364,596 H26 C19.400,596 14,590.600 14,584 V38 C14,31.400 19.400,26 26,26 Z" fill="#5f6f9e" fill-rule="evenodd"/><path d="M24,14 H366 C376,14 384,22 384,32 V606 H6 V32 C6,22 14,14 24,14 Z" fill="none" ${S(2.8)}/>
+      <rect x="-4" y="606" width="398" height="140" fill="#f8efdc"/><path d="M-40,632 l39,-11 l39,11 l-39,11 Z M38,632 l39,-11 l39,11 l-39,11 Z M116,632 l39,-11 l39,11 l-39,11 Z M194,632 l39,-11 l39,11 l-39,11 Z M272,632 l39,-11 l39,11 l-39,11 Z M350,632 l39,-11 l39,11 l-39,11 Z M428,632 l39,-11 l39,11 l-39,11 Z M-1,658 l39,-11 l39,11 l-39,11 Z M77,658 l39,-11 l39,11 l-39,11 Z M155,658 l39,-11 l39,11 l-39,11 Z M233,658 l39,-11 l39,11 l-39,11 Z M311,658 l39,-11 l39,11 l-39,11 Z M389,658 l39,-11 l39,11 l-39,11 Z M-40,684 l39,-11 l39,11 l-39,11 Z M38,684 l39,-11 l39,11 l-39,11 Z M116,684 l39,-11 l39,11 l-39,11 Z M194,684 l39,-11 l39,11 l-39,11 Z M272,684 l39,-11 l39,11 l-39,11 Z M350,684 l39,-11 l39,11 l-39,11 Z M428,684 l39,-11 l39,11 l-39,11 Z M-1,710 l39,-11 l39,11 l-39,11 Z M77,710 l39,-11 l39,11 l-39,11 Z M155,710 l39,-11 l39,11 l-39,11 Z M233,710 l39,-11 l39,11 l-39,11 Z M311,710 l39,-11 l39,11 l-39,11 Z M389,710 l39,-11 l39,11 l-39,11 Z M-40,736 l39,-11 l39,11 l-39,11 Z M38,736 l39,-11 l39,11 l-39,11 Z M116,736 l39,-11 l39,11 l-39,11 Z M194,736 l39,-11 l39,11 l-39,11 Z M272,736 l39,-11 l39,11 l-39,11 Z M350,736 l39,-11 l39,11 l-39,11 Z M428,736 l39,-11 l39,11 l-39,11 Z" fill="#ecdcbf"/><path d="M0,606 H390" ${S(3)}/>
+      <path d="M112,690 V714 M278,690 V714" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><rect x="96" y="674" width="198" height="18" rx="8" fill="#f39a8b" ${S(2.6)}/><path d="M110,683 H280" stroke="#f6b3a6" stroke-width="3" stroke-linecap="round"/>
+      <g transform="translate(346 716)"><path d="M0,-40 C-16,-34 -30,-30 -50,-34" fill="none" stroke="${INK}" stroke-width="5.600" stroke-linecap="round"/><path d="M0,-40 C-16,-34 -30,-30 -50,-34" fill="none" stroke="#e8604e" stroke-width="3" stroke-linecap="round"/><ellipse cx="0" cy="0" rx="11" ry="4" fill="${BRASS}" ${S(2)}/><path d="M-2.600,0 V-42 H2.600 V0 Z" fill="${BRASS}" ${S(2)}/><circle cx="0" cy="-46" r="5" fill="${BRASS}" ${S(2)}/></g><g transform="translate(34 716)"><ellipse cx="0" cy="0" rx="11" ry="4" fill="${BRASS}" ${S(2)}/><path d="M-2.600,0 V-42 H2.600 V0 Z" fill="${BRASS}" ${S(2)}/><circle cx="0" cy="-46" r="5" fill="${BRASS}" ${S(2)}/></g>
       <path d="M30,60 C30,46 40,40 52,40 M30,74 V86" fill="none" stroke="${CREAM}" stroke-width="5" stroke-linecap="round" opacity=".7"/>
       <rect x="14" y="26" width="362" height="570" rx="12" fill="none" ${S(3)}/>
-      <rect x="6" y="590" width="378" height="44" rx="8" fill="${WOOD}" ${S(2.8)}/><path d="M8,600 H382" stroke="#7a5038" stroke-width="2"/>
-      <rect x="140" y="602" width="110" height="22" rx="5" fill="${BRASS}" ${S(2)}/><rect x="143" y="605" width="104" height="16" rx="3" fill="none" stroke="${BRASS2}" stroke-width="1.2"/>${txt(195, 617.400, "THE REEF", 10.500, { ls: "1.6" })}
-      ${o.done ? [152, 238].map((x) => `<path transform="translate(${x} 613)" d="M0,-5 L1.500,-1.600 L5,-1.400 L2.300,1 L3.200,4.600 L0,2.700 L-3.200,4.600 L-2.300,1 L-5,-1.400 L-1.500,-1.600 Z" fill="#e0b04a" ${S(1.2)}/>`).join("") : ""}
+      <rect x="140" y="590" width="110" height="22" rx="5" fill="${BRASS}" ${S(2)}/><rect x="143" y="593" width="104" height="16" rx="3" fill="none" stroke="${BRASS2}" stroke-width="1.2"/>${txt(195, 605.400, "THE REEF", 10.500, { ls: "1.6" })}
+      ${o.done ? [152, 238].map((x) => `<path transform="translate(${x} 601)" d="M0,-5 L1.500,-1.600 L5,-1.400 L2.300,1 L3.200,4.600 L0,2.700 L-3.200,4.600 L-2.300,1 L-5,-1.400 L-1.500,-1.600 Z" fill="#e0b04a" ${S(1.2)}/>`).join("") : ""}
     </svg>`.replace(/(\d\.\d)00/g, "$1");
-    return `<svg class="mu-bg" viewBox="0 0 390 640" aria-hidden="true">
-      <rect width="390" height="640" fill="#5f6f9e"/>
+    return `<svg class="mu-bg" viewBox="0 0 390 740" aria-hidden="true">
+      <rect width="390" height="740" fill="#5f6f9e"/>
       <rect x="14" y="26" width="362" height="570" rx="12" fill="#a8dcf0" ${S(3)}/>
       <clipPath id="muClipTank"><rect x="15.5" y="27.5" width="359" height="567" rx="10.5"/></clipPath>
       <g clip-path="url(#muClipTank)">

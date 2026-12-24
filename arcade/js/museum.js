@@ -46,7 +46,7 @@
 
   // ---------- the café's people (a new draw every visit): a guest at the table and a second friend serving, both
   // dressed in their closet outfits by the closet's own code ----------
-  const drink = pick(A.DRINKS), treat = pick(A.TREATS);
+  const drink = A.DRINKS[(/[?&]drink=(\d)/.exec(location.search) || [])[1]] || pick(A.DRINKS), treat = pick(A.TREATS);   // ?drink=0..3 picks the drink, for checking
   let guest = null, server = null;   // { id, name } once the closet's drawings have loaded
   function friendSvg(who, box) {
     const V = window.COZY_VISIT; if (!who || !V) return "";
@@ -66,8 +66,11 @@
     const c = $("muCafeGuest"); if (c) c.innerHTML = friendSvg(guest, A.stand(...A.CAFE.guest));
     const b = $("muCafeServer"); if (b) b.innerHTML = friendSvg(server, A.stand(...A.CAFE.server));
     const d = $("muCafeDrink"); if (d) { d.classList.toggle("mu-sip", !!guest); const m = guest && mouthOf(guest.id, A.stand(...A.CAFE.guest));
-      // the cup rests at about (286, 631) in the scene; lifted, its rim comes just left of the guest's mouth
-      if (m) { const k = A.CAFE.table[2]; d.style.setProperty("--sx", ((m[0] - 23 - 286) / k).toFixed(1) + "px"); d.style.setProperty("--sy", ((m[1] + 3 - 631) / k).toFixed(1) + "px"); } }
+      // the drink's sip point (its straw tip, or the rim on the guest's side) is carried to the guest's mouth, and the
+      // drink tips towards them about that point. Units: the table's own (the drink sits at 21,-4 on it, at .7 size).
+      if (m && drink && drink.sip) { const [tx, ty, k] = A.CAFE.table, ax = 21 + .7 * drink.sip[0], ay = -4 + .7 * drink.sip[1];
+        d.style.transformBox = "view-box"; d.style.transformOrigin = `${ax.toFixed(1)}px ${ay.toFixed(1)}px`;
+        d.style.setProperty("--sx", ((m[0] - tx) / k - ax).toFixed(1) + "px"); d.style.setProperty("--sy", ((m[1] - ty) / k - ay).toFixed(1) + "px"); d.style.setProperty("--sr", drink.sip[2] + "deg"); } }
     const sc = $("mu-scene"); if (sc && route.room === "cafe" && guest) sc.setAttribute("aria-label", `The café. ${guest.name} is in today, with ${drink.name} and ${treat.name}.${server ? ` ${server.name} is behind the counter.` : ""}`);
   }
   const addScript = (src, then) => { const s = document.createElement("script"); s.src = src; s.async = true; s.onload = then; document.head.appendChild(s); };
@@ -161,7 +164,7 @@
   // ---------- the entrance hall ----------
   function drawHall() {
     const done = {}; ORDER.forEach((id) => { const c = D.count(ROOMS[id].kind); done[id] = c.of > 0 && c.got >= c.of; });
-    $("mu-hall-art").innerHTML = A.hall({ fish: (id) => F.inner(id), cake: cakeUrl, drink, treat, done, rug: /[?&]rug=rug\b/.test(location.search) ? "rug" : "runner" });   // ?rug=rug shows the other rug, for comparing
+    $("mu-hall-art").innerHTML = A.hall({ fish: (id) => F.inner(id), cake: cakeUrl, drink, treat, done });
     const thumb = { aquarium: F.draw("clownfish"), cafe: cakeUrl(1) ? `<img src="${cakeUrl(1)}" alt="">` : "", bugzoo: `<img src="../beetle-match/img/beetles/golden.svg" alt="">` };
     const fill = { aquarium: "#cfeaf7", cafe: "#ffe9c4", bugzoo: "#dcefc4" };
     $("mu-cards").innerHTML = ORDER.map((id) => `<button type="button" class="mu-door-card" data-room="${id}">
@@ -440,7 +443,7 @@
       if (Math.hypot(x - cx, y - cy) < crr) { tried("aquarium", "chest"); if (ready("chest", 5200)) { blip("creak"); flash(sc, "chest", 4200); if (!still) for (let j = 0; j < 7; j++) bit("mu-pbub", cx + (j - 3) * 5, cy - 22, (j - 3) * 2.2, -24 - (j % 3) * 5, 2.4, .25 + j * .08); } return true; }
       if (Math.hypot(x - sx, y - sy) < sr) { tried("aquarium", "stone"); if (ready("stone", 6000)) { blip("pop");
         if (!still) { bit("mu-bigbub", sx, sy - 14, 0, -52, 60); const big = bits[bits.length - 1]; big.big = true; swimmers().map((f) => [Math.hypot(f.x - sx, f.y - sy), f]).sort((a, b) => a[0] - b[0]).slice(0, 3).forEach(([, f], k) => { f.mode = "chase"; f.big = big; f.off = (k - 1) * 44; f.wait = 0; f.turned = true; }); } } return true; }
-      if (x < T.left + 26 || x > T.right - 26 || y < T.surface - 20) {   // the glass
+      if (y < 600 && (x < T.left + 26 || x > T.right - 26 || y < T.surface - 20)) {   // the glass
         tried("aquarium", "glass"); if (still || !ready("glass", 3200)) return true; blip("tap");
         swimmers().filter((f) => Math.hypot(f.x - x, f.y - y) < 150).forEach((f, k, all) => { f.mode = "dart"; f.dt = 0; const d = Math.hypot(f.x - x, f.y - y) || 1; f.ax = Math.max(T.left + 40, Math.min(T.right - 40, f.x + (f.x - x) / d * 110)); f.ay = Math.max(T.top - 30, Math.min(T.bottom + 30, f.y + (f.y - y) / d * 60)); f.px = Math.max(T.left + 46, Math.min(T.right - 46, x + (x < 195 ? 1 : -1) * (30 + f.w * .5))); f.py = Math.max(T.top - 30, Math.min(T.bottom + 40, y + (k - (all.length - 1) / 2) * 46)); f.wait = 0; f.turned = true; });   // each comes back to its own spot by the glass, one above the other
         return true; }
