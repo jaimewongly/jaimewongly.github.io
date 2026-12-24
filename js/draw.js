@@ -1,4 +1,4 @@
-/* Tip-Top Clowns: all the drawing. Flat fills and one brown outline; nothing glows or flashes.
+/* Bonk-a-Clown: all the drawing. Flat fills and one brown outline; nothing glows or flashes.
    The artist's pictures (img/art.json) are used wherever they exist; the code-drawn shapes underneath are the stand-ins. */
 window.BOOTH_DRAW = (() => {
   'use strict';

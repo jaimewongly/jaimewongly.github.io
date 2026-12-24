@@ -1,4 +1,4 @@
-// Tip-Top Clowns: soft, cozy sounds made with the Web Audio API (no sound files). The voice is the arcade's shared one.
+// Bonk-a-Clown: soft, cozy sounds made with the Web Audio API (no sound files). The voice is the arcade's shared one.
 // Everything runs through one quiet master gain, a gentle low-pass filter, then the house compressor and limiter.
 window.SND = (() => {
   let ctx = null, master = null, on = true;

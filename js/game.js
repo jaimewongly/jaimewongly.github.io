@@ -1,4 +1,4 @@
-/* Tip-Top Clowns: the game. A booth of clowns on three sliding shelves, a tray of balls and a clock.
+/* Bonk-a-Clown: the game. A booth of clowns on three sliding shelves, a tray of balls and a clock.
    The rules are in booth.js, the drawing in draw.js, sounds in sound.js, friends from the Dress-Up Closet
    (../dress-up/js/visit.js; friends.js stands in when it is not there). */
 (() => {
@@ -8,7 +8,7 @@
   const clamp = B.clamp, pick = (a) => a[Math.floor(Math.random() * a.length)];
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const reduced = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const TITLE = 'TIP-TOP CLOWNS';
+  const TITLE = 'BONK-A-CLOWN';
 
   // ---------------- feel: every number for the swing lives here ----------------
   // The same swing as Roly Poly Lanes, in one touch: draw the ball back, then swing forward through it and let go.
@@ -25,7 +25,8 @@
   const HURRY = 2.6;   // a tap hurries the friend's turn along
 
   // ---------------- saves ----------------
-  const KEY = 'tip-top-clowns.v1';
+  const KEY = 'bonk-a-clown.v1', OLD_KEY = 'tip-top-clowns.v1';   // the game's working title: a save made under it moves over once
+  try { const o = localStorage.getItem(OLD_KEY); if (o) { if (!localStorage.getItem(KEY)) localStorage.setItem(KEY, o); localStorage.removeItem(OLD_KEY); } } catch (e) { /* private mode */ }
   let SAVE = {};
   try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); if (s && typeof s === 'object' && !Array.isArray(s)) SAVE = s; } catch (e) { SAVE = {}; }
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) { /* private mode: play on */ } };
@@ -181,7 +182,7 @@
       : G.newBest ? (G.oldBest ? `You beat your old best of ${G.oldBest}. Hooray!` : 'Your very first best. Hooray!')
         : (SAVE.best ? `Your best is ${SAVE.best}. Another go?` : 'Every clown is back on its feet. Another go?');
     const c = $('endCard'); c.hidden = false; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
-    $('endBand').src = `img/show/end-card-${G.newBest || G.duo ? 'high' : 'close'}.svg?v=${window.TTC_VER || ''}`;
+    $('endBand').src = `img/show/end-card-${G.newBest || G.duo ? 'high' : 'close'}.svg?v=${window.BAC_VER || ''}`;
     SND.card();
   }
   $('againBtn').addEventListener('click', () => { const duo = G ? G.duo : false; newGame(duo); });
@@ -468,7 +469,7 @@
   };
 
   menu();
-  D.load(window.TTC_VER).then(() => { /* the artist's pictures take over from the stand-ins as soon as they are in */ });
+  D.load(window.BAC_VER).then(() => { /* the artist's pictures take over from the stand-ins as soon as they are in */ });
   if (!SAVE.seenHelp) { SAVE.seenHelp = true; persist(); $('help').showModal(); }
   requestAnimationFrame(loop);
 })();

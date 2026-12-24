@@ -1,4 +1,4 @@
-/* Tip-Top Clowns: the booth's rules. No drawing and no sound here, so the tuning runs can play whole games in a blink.
+/* Bonk-a-Clown: the booth's rules. No drawing and no sound here, so the tuning runs can play whole games in a blink.
    Units are booth units (the booth is 360 x 640, like the artist's drawings). Every feel number is in K. */
 window.BOOTH = (() => {
   'use strict';

@@ -1,4 +1,4 @@
-/* Tip-Top Clowns. House style: flat fills, one #7a4e32 outline, Fredoka, house buttons (the frame is the house one). */
+/* Bonk-a-Clown. House style: flat fills, one #7a4e32 outline, Fredoka, house buttons (the frame is the house one). */
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 :root {
   --ink: #7a4e32; --paper: #fffaf3; --cream: #fff4dc; --text: #5a4636; --soft: #8a6a55; --ledge: #dfd2b6;
@@ -69,8 +69,8 @@ body {
 /* the buddy stands on top of the cards */
 .buddy { position: absolute; left: 50%; bottom: calc(100% - 9px); width: 112px; height: 125px; margin-left: -56px; pointer-events: none; background: center bottom / contain no-repeat; }
 /* a little arch stands behind her, so no clown's hat on the sliding shelves ever seems to sit on her head */
-#startBuddy { background-image: url(../img/lenteja/lenteja-cover.svg?v=tc4), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 125'%3E%3Cpath d='M5 117V58a51 51 0 0 1 102 0v59z' fill='%23cdeee9' stroke='%237a4e32' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E"); }
-#endBuddy { background-image: url(../img/lenteja/lenteja-tada.svg?v=tc4), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 125'%3E%3Cpath d='M5 117V58a51 51 0 0 1 102 0v59z' fill='%23cdeee9' stroke='%237a4e32' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+#startBuddy { background-image: url(../img/lenteja/lenteja-cover.svg?v=bc1), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 125'%3E%3Cpath d='M5 117V58a51 51 0 0 1 102 0v59z' fill='%23cdeee9' stroke='%237a4e32' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+#endBuddy { background-image: url(../img/lenteja/lenteja-tada.svg?v=bc1), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 125'%3E%3Cpath d='M5 117V58a51 51 0 0 1 102 0v59z' fill='%23cdeee9' stroke='%237a4e32' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 /* the end card's awning: the top band of the artist's card (coral for a new best, teal otherwise) */
 .end-card { padding-top: 0; }
 .card-band { margin: 0 -16px 8px; border-radius: 14px 14px 0 0; overflow: hidden; aspect-ratio: 240 / 60; }
