@@ -45,8 +45,8 @@
     return s.replace(/^\s*<svg/, `<svg x="${box.x.toFixed(1)}" y="${box.y.toFixed(1)}" width="${box.w.toFixed(1)}" height="${box.h.toFixed(1)}"`);
   }
   function seatGuest() {
-    const h = $("muHallGuest"); if (h) h.innerHTML = guestSvg(A.guestBox(A.HALL.TX, A.HALL.TY, 1));
-    const c = $("muCafeGuest"); if (c) { const [x, y, k] = A.CAFE.table; c.innerHTML = guestSvg(A.guestBox(x, y, k)); }
+    const h = $("muHallGuest"); if (h) h.innerHTML = guestSvg(A.stand(...A.HALL.guest));
+    const c = $("muCafeGuest"); if (c) c.innerHTML = guestSvg(A.stand(...A.CAFE.guest));
     const sc = $("mu-scene"); if (sc && route.room === "cafe" && guest) sc.setAttribute("aria-label", `The café. ${guest.name} is in today, with ${drink.name} and ${treat.name}.`);
   }
   function loadGuest() {
@@ -154,27 +154,18 @@
     const close = `<button type="button" class="close" data-close>Close</button>`;
     if (card.type === "person") {
       const p = A.PEOPLE[card.name];
-      return `<div class="art person"><svg viewBox="-11 -9 122 142" aria-hidden="true">${frameFor(card.name)}</svg></div>
-        <p class="eyebrow">Very special thanks</p><h2 id="mu-card-h">${esc(card.name)}</h2><p class="fact">${esc(p.line)}</p>${nav(NAMES.indexOf(card.name) + 1, NAMES.length, "portrait")}${close}`;
+      return `<div class="art person"><svg viewBox="-16 -26 132 164" aria-hidden="true">${A.framed(card.name)}</svg></div>
+        <p class="eyebrow">Very special thanks</p><h2 id="mu-card-h">${esc(card.name)}</h2><span class="flo">${A.ICON.flourish}</span><p class="fact">${esc(p.line)}</p>${nav(NAMES.indexOf(card.name) + 1, NAMES.length, "portrait")}${close}`;
     }
     const R = ROOMS[route.room], it = list[card.i], bg = { fish: "#cfeaf7", cupcake: "#fff1dc", beetle: "#e7f1cf" }[R.kind];
     return `<div class="art${it.found ? "" : " locked"}" style="background:${bg}">${artOf(R.kind, it)}${it.found ? "" : `<span class="mu-q" aria-hidden="true">?</span>`}</div>
-      <h2 id="mu-card-h">${it.found ? esc(it.name) : "Not found yet"}</h2>${it.found ? `<span class="from">${esc(it.from)}</span>` : ""}
+      <h2 id="mu-card-h">${it.found ? esc(it.name) : "Not found yet"}</h2>${it.found ? `<span class="from">${esc(it.from)}</span>` : ""}<span class="flo">${A.ICON.flourish}</span>
       <p class="fact">${esc(it.found ? it.fact : it.how)}</p>${list.length > 1 ? nav(card.i + 1, list.length, "plaque") : ""}${close}`;
-  }
-  // the portrait in its frame, drawn large (the hall's frame, in the portrait's own units)
-  function frameFor(name) {
-    const p = A.PEOPLE[name], b = 9;
-    return `<rect x="${-b}" y="${2 - b + 3}" width="${100 + 2 * b}" height="${116 + 2 * b}" rx="9" fill="#7a4e32"/>
-      <rect x="${-b}" y="${2 - b}" width="${100 + 2 * b}" height="${116 + 2 * b}" rx="9" fill="#e0b04a" stroke="#7a4e32" stroke-width="2.8"/>
-      <rect x="${-b + 4}" y="${2 - b + 4}" width="${100 + 2 * b - 8}" height="${116 + 2 * b - 8}" rx="5.5" fill="none" stroke="#b98a2c" stroke-width="1.7"/>
-      <rect x="0" y="2" width="100" height="116" fill="${p.mat}"/><svg x="0" y="2" width="100" height="116" viewBox="0 2 100 116">${p.draw()}</svg>
-      <rect x="0" y="2" width="100" height="116" rx="3" fill="none" stroke="#7a4e32" stroke-width="2.4"/>`;
   }
   function openCard(c) {
     if (!card) lastFocus = document.activeElement;
     card = c;
-    $("mu-card").innerHTML = cardHtml();
+    $("mu-card").innerHTML = ["tl", "tr", "bl", "br"].map((c) => `<i class="rz ${c}">${A.ICON.rosette}</i>`).join("") + cardHtml();
     $("mu-modal").hidden = false; document.body.classList.add("mu-open");
     $("mu-card").scrollTop = 0; $("mu-card").focus({ preventScroll: true });
   }

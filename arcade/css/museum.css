@@ -101,7 +101,7 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 
 /* the café's cupcake case: a grid of buttons laid over the drawn case */
 .mu-case { position: absolute; display: grid; grid-template-columns: repeat(4, 1fr); }
-.mu-case .mu-it { position: relative; left: auto; top: auto; transform: none; width: 100%; height: 100%; display: grid; place-items: end center; padding: 0 0 5%; }
+.mu-case .mu-it { min-height: 0; position: relative; left: auto; top: auto; transform: none; width: 100%; height: 100%; display: grid; place-items: end center; padding: 0 0 5%; }
 .mu-case .mu-it::after { inset: 0; border-radius: 8px; }
 .mu-case .mu-it .mv { width: 74%; max-height: 100%; }
 .mu-case .mu-q { top: 56%; }
@@ -134,12 +134,17 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
   background: var(--brass); border: 3px solid var(--ink); border-radius: 20px; box-shadow: 0 5px 0 var(--ink); padding: 14px 14px 12px; position: relative; outline: none;
 }
 .mu-card::before { content: ""; position: absolute; inset: 4px; border: 1.5px solid var(--brass2); border-radius: 15px; pointer-events: none; }
-.mu-card .art { width: 100%; height: 170px; flex: none; border: 2.5px solid var(--ink); border-radius: 12px; display: grid; place-items: center; position: relative; overflow: hidden; }
+.mu-card .art { width: calc(100% - 22px); height: 170px; flex: none; margin-top: 11px; border: 2.5px solid var(--ink); border-radius: 9px; box-shadow: 0 0 0 5px var(--gold), 0 0 0 7.5px var(--ink); display: grid; place-items: center; position: relative; overflow: hidden; }
 .mu-card .art > svg, .mu-card .art > img { width: 84%; height: 88%; object-fit: contain; display: block; }
 .mu-card .art.locked > svg, .mu-card .art.locked > img { filter: brightness(0); opacity: .28; }
 .mu-card .art .mu-q { min-width: 34px; height: 34px; line-height: 29px; border-radius: 17px; font-size: 21px; border-width: 2.5px; }
-.mu-card .art.person { width: 190px; height: auto; aspect-ratio: 122 / 142; border: 0; overflow: visible; margin: 8px 0 2px; }
+.mu-card .art.person { width: 196px; height: auto; box-shadow: none; aspect-ratio: 132 / 164; border: 0; overflow: visible; margin: 8px 0 2px; }
 .mu-card .art.person > svg { width: 100%; height: 100%; }
+.mu-card .rz { position: absolute; width: 22px; height: 22px; pointer-events: none; }
+.mu-card .rz svg { display: block; width: 100%; height: 100%; }
+.mu-card .rz.tl { left: 3px; top: 3px; } .mu-card .rz.tr { right: 3px; top: 3px; transform: rotate(90deg); }
+.mu-card .rz.br { right: 3px; bottom: 3px; transform: rotate(180deg); } .mu-card .rz.bl { left: 3px; bottom: 3px; transform: rotate(270deg); }
+.mu-card .flo { display: block; margin: 7px 0 -1px; line-height: 0; }
 .mu-card .eyebrow { margin: 10px 0 0; font-size: 11.5px; font-weight: 900; letter-spacing: .6px; text-transform: uppercase; color: #6b4a2a; }
 .mu-card h2 { margin: 8px 0 0; font-size: 22px; font-weight: 900; line-height: 1.15; }
 .mu-card .eyebrow + h2 { margin-top: 1px; }

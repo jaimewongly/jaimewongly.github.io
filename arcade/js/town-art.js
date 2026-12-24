@@ -2342,9 +2342,11 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
     <path d="M-38,-8 H38 V-4 H-38Z" fill="${STONE}" ${S}/><path d="M-42,-4 H42 V1 H-42Z" fill="${STONE}" ${S}/>
     ${flag(0, -66, CORAL, 11)}`;
   }
-  // the spit of sand it stands on, joined to the beach behind it (the top edge is left open on purpose)
-  const museumSand = () => `<path d="M-58,-56 C-60,-26 -62,2 -46,9 Q0,16 46,9 C62,2 60,-26 58,-56" fill="#f6e3b4" ${S}/>
-    <path d="M-40,8 q4,-3 8,0 M24,9 q4,-3 8,0" fill="none" stroke="#dcc79c" stroke-width="2" stroke-linecap="round"/>`;
+  // the sand it stands on: a little headland that flows out of the beach behind it. t is where the shore's edge is
+  // (in the museum's own units); the fill runs up over that edge so the two join with no line between them.
+  const museumSand = (t = -35) => { const d = `M-92,${t - 4} C-72,${t - 4} -62,${t + 6} -58,${t + 22} C-56,${t + 36} -52,6 -40,9 Q0,16 40,9 C52,6 56,${t + 36} 58,${t + 22} C62,${t + 8} 70,${t} 90,${t}`;
+    return `<path d="${d} V${t - 10} H-92Z" fill="#f6e3b4"/><path d="${d}" fill="none" ${S}/>
+    <path d="M-40,8 q4,-3 8,0 M24,9 q4,-3 8,0 M-66,${t + 9} q4,-3 8,0 M60,${t + 10} q4,-3 8,0" fill="none" stroke="#dcc79c" stroke-width="2" stroke-linecap="round"/>`; };
 
   // ---------- the places: names and the order things are listed and tabbed in ----------
   const PLACES = {
@@ -2386,7 +2388,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
       friends: { clock: [154, 308], island: [344, 582], windmill: [286, 124], cottage: [26, 354] },   // cottage friend: up between the Book Nook and the Cozy Cottage (round 3)
       // app only (museumOn): the museum takes the palm island's corner of the sea, right of the dock; the island and
       // its friend move into the harbour bay, between the lighthouse and the dock, and the boat sails a little out
-      museum: { pos: [320, 562, .9], sign: [320, 574], tap: [264, 498, 122, 114], island: [122, 568], friend: [140, 572], boat: [88, 632] },
+      museum: { pos: [320, 562, .9], shore: -35, sign: [320, 574], tap: [264, 498, 122, 114], island: [122, 568], friend: [140, 572], boat: [88, 632] },
       back(o) {
         const sp = !!o.spread, X0 = sp ? -400 : -4, X1 = sp ? 790 : 394;
         const hills = `M${X0},118 ${sp ? "Q-300,66 -200,104 Q-150,84 -90,104 Q-50,84 -4,118" : ""} Q60,62 128,112 Q195,58 262,112 Q330,64 394,118 ${sp ? "Q450,78 520,110 Q640,60 790,112" : ""} V150 H${X0}Z`;
@@ -2442,7 +2444,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
       viewBox: "0 0 1100 622", aspect: "xMidYMid meet", K, pos, sign, taps: {},
       friends: { clock: at("clock", -41, 6), island: [island[0] + 18 * K, island[1] + 4 * K], windmill: at("windmill", -46, 14), cottage: at("cottage", -48, -62) },
       // app only (museumOn): the museum stands on the shore of the lower street; the palm island keeps its place here
-      museum: { pos: [566, 568, .8], sign: [566, 578] },
+      museum: { pos: [566, 568, .8], shore: -45, sign: [566, 578] },
       back: () => `<rect x="${X0}" y="-400" width="${X1 - X0}" height="540" fill="#dff0fb"/>
   ${g(1010, 66, .9, balloonRide())}${cloud(300, 34, .8)}${cloud(640, 22, .6)}${cloud(930, 30, .7)}${cloud(60, 40, .6)}${cloud(-200, 20, .7)}${cloud(1250, 40, .6)}<g class="mv-float">${g(310, 62, .7, blimp())}</g>
   <path d="${hill}" fill="#b4dfa0" ${S}/><rect x="${X0}" y="130" width="${X1 - X0}" height="480" fill="${GRASS}"/>${scallop(X0, X1, 132)}
@@ -2543,7 +2545,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
     const L = layoutOf(layout), pick = o.pick || {}, counts = o.counts || {}, fr = o.friends || [], K = L.K;
     // o.museum: true / false to force it (tests); left out, museumOn() decides (the app, or the localhost test switch)
     const mus = (o.museum != null ? o.museum : museumOn()) && L.museum ? L.museum : null;
-    const M = mus ? { ...mus, art: g(mus.pos[0], mus.pos[1], mus.pos[2] * K, museumSand() + museumArt()) } : null;
+    const M = mus ? { ...mus, art: g(mus.pos[0], mus.pos[1], mus.pos[2] * K, museumSand(mus.shore) + museumArt()) } : null;
     const feet = [L.friends.clock, mus && mus.friend ? mus.friend : L.friends.island, perchAt(L, pick.castle), L.friends.windmill, L.friends.cottage];
     const friend = (i) => {
       const f = fr[i]; if (!f) return "";
