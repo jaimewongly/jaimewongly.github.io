@@ -240,6 +240,7 @@
       moves: g.moves, misses: g.misses, mem: g.mem.filter((k) => Number.isInteger(k) && k >= 0 && k < g.cards.length && !g.cards[k].by),
       turn: "me", open: [], won: false };
     token++; busy = false;
+    clearTimeout(missT); $("who").classList.remove("thinking");   // nothing left over from the game before (a miss still settling, a friend mid-think)
     $("menu").hidden = true; $("case").hidden = true; $("game").hidden = false;
     closeEnd();
     drawStrip(); fit(); hintLine();
@@ -255,7 +256,7 @@
   function toMenu() {
     if (G && !G.won) { flipDownAll(true); persist(); }
     if (show) show.skip();
-    token++; busy = false;
+    token++; busy = false; clearTimeout(missT);
     closeEnd(); G = null;
     $("game").hidden = true; $("case").hidden = true; $("menu").hidden = false; drawMenu(); window.scrollTo(0, 0);
   }
@@ -326,7 +327,10 @@
     board.style.setProperty("--cell", cell + "px");
     render();
   }
-  window.addEventListener("resize", () => { if (G && !busy) fit(); });
+  // a turn of the phone mid-move (the friend's turn, a scuttle) waits for the move to finish, then the board is fitted
+  let fitT = 0;
+  const refit = () => { clearTimeout(fitT); if (!G) return; if (busy) fitT = setTimeout(refit, 250); else fit(); };
+  window.addEventListener("resize", refit);
   const spotXY = (slot) => [PAD + (slot % cols) * (cell + gap), PAD + Math.floor(slot / cols) * (cell + gap)];
   function cardLabel(k, slot) {
     const c = G.cards[k], where = `row ${Math.floor(slot / cols) + 1}, spot ${(slot % cols) + 1}`;
