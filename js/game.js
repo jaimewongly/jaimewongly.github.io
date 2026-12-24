@@ -196,6 +196,7 @@
     const old = G.level[t];
     if (L === old) return false;
     if (L < old) SND.fill(1 - L / G.N, old - L); else SND.drain(L - old);
+    SND.buzz("select");
     const tk = G.tanks[t], anim = {};
     if (L < old) {           // rising
       anim.rise = {};
@@ -299,7 +300,7 @@
     pushUndo();
     const res = airAt(cell[0], cell[1]);
     press.paint = res.paint; press.air = true; press.changedAny = res.changed;
-    if (res.changed) SND.plip();
+    if (res.changed) { SND.plip(); SND.buzz("select"); }
     if (res.changed) { render(G.anim || {}); G.anim = null; }
   }
   board.addEventListener("pointermove", e => {
@@ -316,7 +317,7 @@
     const [r, c] = cell;
     if (r >= G.level[G.regions[r][c]]) return; // drags skip water
     const res = airAt(r, c, press.paint);
-    if (res.changed) { press.changedAny = true; render({}); SND.plip(true); }
+    if (res.changed) { press.changedAny = true; render({}); SND.plip(true); SND.buzz("select"); }
   });
   board.addEventListener("pointerleave", () => highlight(null));
   const endPress = e => {
@@ -354,7 +355,7 @@
     if (!G || G.done || !G.undo.length) return;
     const s = G.undo.pop();
     G.level = s.level; G.air = new Set(s.air);
-    SND.tick();
+    SND.tick(); SND.buzz("light");
     render({}); saveProgress(); updateTools(); hint();
   }
   $("undoBtn").onclick = undo;
@@ -367,6 +368,7 @@
       return;
     }
     pushUndo();
+    SND.buzz("light");
     if (Object.keys(G.tanks).some(t => G.level[t] <= G.tanks[t].bot)) SND.drain(3);
     for (const t in G.tanks) G.level[t] = G.tanks[t].bot + 1;
     G.air.clear();
@@ -438,6 +440,7 @@
     flatten();   // a skipped slosh gives the lid-full tanks their flat brims back
     if (!G.done || $("play").hidden) return;
     $("play").classList.add("won"); $("win").hidden = false;
+    SND.buzz("success");   // the very end of the win show
     $("nextBtn").focus({ preventScroll: true });
     $("win").scrollIntoView({ block: "nearest", behavior: reduced() ? "auto" : "smooth" });
   }

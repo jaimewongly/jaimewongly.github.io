@@ -196,7 +196,16 @@ window.SND = (() => {
   // a single water "glug" (a quick upward blip, like a bubble)
   const glug = (f, t, vol = 0.32) => tone({ f0: f, f1: f * 1.7, t, dur: 0.11, vol, attack: 0.006 });
 
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts. Buzzes follow their own switch, not the sound switch.
+  function buzz(kind, at = 0) {            // at = seconds from now, same as the note's start offset
+    if (!window.cozyHaptic) return;
+    const ms = Math.round((0.01 + at) * 1000);   // 0.01: the lab sounds' own lead-in
+    setTimeout(() => window.cozyHaptic(kind), ms);
+  }
+
   return {
+    buzz,
     get on() { return on; },
     set(v) { on = !!v; if (on) ensure(); },
     unlock() { ensure(); },
@@ -217,6 +226,7 @@ window.SND = (() => {
     plip(soft = false) { lab(LAB_LEVEL.air * (soft ? 0.6 : 1), (v) => v.bell({ f: LN.A6, vol: 0.08, parts: LINST.glock, len: 0.25 })); },
     // a number is exactly right: "Bubble Ding" from the Sound Lab, a bubble rises and rings a tiny bell
     chime() {
+      buzz("light", 0.06);   // the tiny bell
       lab(LAB_LEVEL.clueOk, (v) => { bubble(v, 700, 0, 0.1); v.bell({ at: 0.06, f: LN.C7, vol: 0.06, parts: LINST.celesta, wet: 0.4 }); });
     },
     // too much water: "Puzzled Fish" from the Sound Lab, a wobbly 'blub?' from a confused fish
@@ -225,7 +235,10 @@ window.SND = (() => {
     tick() { lab(LAB_LEVEL.undo, (v) => v.tone({ f: 1500, to: 1000, glide: 0.04, dur: 0.05, vol: 0.1, attack: 0.003 })); },
     // the win: "Whale Hello", Jaime's Sound Lab pick (js/winsound.js), played into master so the
     // sound switch and volume apply
-    win() { const c = ensure(); if (!c || !master) return; hush(); winH = WinSound.play(c, master, WIN_GAIN); },
+    win() {
+      // "Whale Hello": the first call (the solve), the second call, the rolled chord
+      [["medium", 0.04], ["light", 0.72], ["medium", 1.4]].forEach(([k, at]) => buzz(k, at));
+      const c = ensure(); if (!c || !master) return; hush(); winH = WinSound.play(c, master, WIN_GAIN); },
     // stops the win's sounds (a puzzle opens)
     hush,
     // one fish swimming in: "Tiny Bubbles" from the Sound Lab, light little bubbles trailing behind
