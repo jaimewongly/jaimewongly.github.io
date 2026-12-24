@@ -95,7 +95,7 @@ button { font: inherit; color: inherit; }
 .cell.stuck { box-shadow: inset 0 0 0 2px var(--errline); background: #fff0ef; }
 .board.tiny .cell.lonely::after, .board.tiny .cell.stuck::after { width: 13px; height: 13px; font-size: 9px; line-height: 10px; top: -4px; right: -4px; border-width: 1.5px; }
 .toast {
-  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 30; width: max-content; max-width: min(90vw, 440px); box-sizing: border-box;
+  position: fixed; left: 50%; bottom: max(18px, calc(env(safe-area-inset-bottom) + 10px)); transform: translateX(-50%); z-index: 30; width: max-content; max-width: min(90vw, 440px); box-sizing: border-box;
   background: var(--cream); color: var(--ink); border: 3px solid var(--o); border-radius: 14px; box-shadow: 0 4px 0 #e3cdb4;
   padding: 10px 16px; font-weight: 700; text-align: center; line-height: 1.35;
 }
@@ -217,7 +217,7 @@ button { font: inherit; color: inherit; }
 .wtime { font-size: 24px; font-weight: 600; }
 .wbest { font-size: 14px; color: #3f7d2c; min-height: 18px; }
 .wbtns { display: flex; justify-content: center; gap: 8px; }
-.admire-chip { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 15; }
+.admire-chip { position: fixed; left: 50%; bottom: max(14px, calc(env(safe-area-inset-bottom) + 8px)); transform: translateX(-50%); z-index: 15; }
 
 @media (max-width: 480px) {
   .titlebox .name { font-size: 21px; }
