@@ -263,7 +263,7 @@
     }).join("");
     const title = only ? `Swap the ${T.PLACES[only].name}` : "Edit town";
     return `<div class="sh">${BRUSH(24)}<div><h2 id="sheet-h">${esc(title)}</h2><p>The games inside stay the same.</p></div><button type="button" class="x" data-close aria-label="Close">${X}</button></div>
-      ${tabs}${rows}<p class="saved">Saved on this phone, like your outfits.</p>${only ? "" : `<button type="button" class="chip reset" data-reset>Back to the first town</button>`}<button type="button" class="chip done" data-close>Done</button>`;
+      ${tabs}${rows}<p class="saved">Saved on this phone, like your outfits.</p>${only ? "" : `<p class="saved move"><a href="move.html">Move my progress</a> to the app or another device</p>`}${only ? "" : `<button type="button" class="chip reset" data-reset>Back to the first town</button>`}<button type="button" class="chip done" data-close>Done</button>`;
   }
 
   let sheetKind = null, sheetArg = null, spotPlace = null, lastFocus = null, jumpLock = 0;

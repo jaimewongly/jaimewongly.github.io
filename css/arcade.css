@@ -180,6 +180,8 @@ a.tile-in:focus-visible { outline: 4px solid var(--rose); outline-offset: 4px; }
 .is-soon .blurb, .is-soon .tag { color: #b59f8e; }
 
 .foot { text-align: center; padding: 6px 20px 30px; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+.foot a { color: var(--ink); font-weight: 800; }
+.foot .move-link { margin: 4px 0; }
 /* the footer sits on the hill's grass, under the friends: its height is the room to scroll them up (js/bank.js) */
 .friends-bank .foot { position: relative; z-index: 0; padding: 40px 8px 64px; }
 /* the hill reaches 52px past the footer on wide screens, but never past the screen edge (phones were 415px wide) */
