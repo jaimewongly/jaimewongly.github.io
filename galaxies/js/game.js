@@ -523,8 +523,10 @@
       // paint the finished look over the light tints step by step
       const was = done; done = false; renderAll(); done = was;
       winShow = { timers: [], skip: null };
-      order.forEach((d, i) => winShow.timers.push(setTimeout(() => dress(d), 90 * i)));
-      winShow.timers.push(setTimeout(renderAll, 90 * D + 50));
+      // the dressing-up takes the same time on every size (as the busiest 5x5 board): more monsters dress quicker
+      const STEP = D > 1 ? Math.min(120, 720 / (D - 1)) : 0;
+      order.forEach((d, i) => winShow.timers.push(setTimeout(() => dress(d), STEP * i)));
+      winShow.timers.push(setTimeout(renderAll, STEP * (D - 1) + 140));
       // and they all react together, in time with Monster Stomp: a chomp on each of its three stomps, a big open
       // mouth for its roar, wings flapping all the while; then they rest (about 1.8 s, a hair apart)
       el.face.forEach((f, d) => { f.classList.remove("react"); f.style.setProperty("--rd", `${(hashStr(`r-${d}`) % 5) * 12}ms`); });
@@ -543,8 +545,8 @@
     if (newBest) $("best-pill").classList.add("new-best");
     const toCard = () => { stopWinShow(); placeRibbon(); $("ribbon").classList.add("show"); SND.buzz("success", show ? 0 : 2.2); /* the very end of the win show (after the stomp tune when motion is reduced) */ if (show) setTimeout(eyeRain, 150); };
     if (!show) { setTimeout(toCard, 0); return; }
-    // the card waits about 2 s so the dressed-up monsters and their cheer are seen (longer on big boards)
-    winShow.timers.push(setTimeout(toCard, Math.min(3000, Math.max(2000, 90 * D + 1300))));
+    // the card waits about 2 s so the dressed-up monsters and their cheer are seen (the same on every size)
+    winShow.timers.push(setTimeout(toCard, 2110));
     // a tap or key during the show skips to the card: everyone dressed at once, and the click after it is swallowed
     winShow.skip = ev => {
       ev.preventDefault(); ev.stopPropagation();
