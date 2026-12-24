@@ -569,7 +569,7 @@
   $('setBtn').addEventListener('click', () => { drawSettings(); $('settings').hidden = false; $('setOk').focus(); });
   $('setOk').addEventListener('click', () => { $('settings').hidden = true; });
   document.querySelectorAll('.overlay').forEach((o) => o.addEventListener('click', (e) => {
-    if (e.target !== o) return;
+    if (e.target !== o && o.id !== 'how') return;   // How to play closes on a tap anywhere, on the card too (house rule)
     if (o.id === 'endCard') return;   // the result card only closes with its buttons
     o.hidden = true; if (o.id === 'how') { S.seenHow = true; save(); }
   }));
@@ -598,7 +598,9 @@
     // the board as big as fits: the screen width on phones, the height on wide screens
     const w = window.innerWidth, h = window.innerHeight;
     let side;
-    if (w >= 860) side = Math.min(h - 210, w - 380, 640);
+    const tablet = w >= 700 && h >= 700;   // iPad: the board grows to fill the screen
+    if (w >= 860 && w > h) side = Math.min(h - 210, w - 380, tablet ? 760 : 640);   // on its side: board beside the side panel
+    else if (tablet) side = Math.min(w - 48, h - 500, 820);
     else side = Math.min(w - 28, h - 330, 520);
     side = Math.max(256, side);
     document.documentElement.style.setProperty('--sq', Math.floor(side / 8) + 'px');
