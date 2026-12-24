@@ -42,6 +42,19 @@ function addText(scene, x, y, str, size, color, extra = {}) {
   }, extra));
 }
 
+// How far in from each edge the screen is safe to draw on: the iPhone notch and home bar (all 0 elsewhere).
+function safeArea() {
+  let el = document.getElementById('safe-probe');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'safe-probe';
+    el.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;' +
+      'padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+    document.body.appendChild(el);
+  }
+  const cs = getComputedStyle(el), px = (v) => parseFloat(v) || 0;
+  return { t: px(cs.paddingTop), r: px(cs.paddingRight), b: px(cs.paddingBottom), l: px(cs.paddingLeft) };
+}
+
 // True on phones and tablets (or once someone has touched the screen).
 let touchSeen = false;
 window.addEventListener('touchstart', () => { touchSeen = true; }, { passive: true, once: true });

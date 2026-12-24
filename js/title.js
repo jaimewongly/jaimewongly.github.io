@@ -46,7 +46,7 @@ class TitleScene extends Phaser.Scene {
 
     // start
     const label = Save.done > 0 ? 'Continue' : 'Start';
-    const by = Math.min(h - 60, fy + S * 1.4);
+    const by = Math.min(h - 60 - safeArea().b, fy + S * 1.4);
     addButton(this, w / 2, by, 180, 56, label, { color: '#ffe3a3', edge: '#e0b85c', size: 24, onUp: () => this.go() });
     if (Save.done > 0) {
       const r = addText(this, w / 2, by + 48, 'start over', 15, THEME.inkSoft).setOrigin(0.5).setInteractive({ useHandCursor: true });

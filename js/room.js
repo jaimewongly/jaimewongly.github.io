@@ -11,9 +11,15 @@ class RoomScene extends Phaser.Scene {
     this.roomId = data.room || 0;
     this.fromRoom = data.from || 0;
     this.skipHint = !!data.restart;
+    this.keep = data.keep || null;
   }
 
-  restartData() { return { room: this.roomId, from: this.fromRoom, restart: true }; }
+  // Turning the phone (or resizing the window) redraws the room: carry on from where the two of them stand,
+  // not from the room's start. (Mid-dialogue or mid-door it starts the room afresh, as before.)
+  restartData() {
+    const keep = this.state && !this.busy ? JSON.parse(JSON.stringify(this.state)) : null;
+    return { room: this.roomId, from: this.fromRoom, restart: true, keep };
+  }
 
   create() {
     if (window.HOUSE_KIT) HOUSE_KIT.showCorner(false);   // the arcade button shows on the title screen only
@@ -33,7 +39,7 @@ class RoomScene extends Phaser.Scene {
       };
       if (this.fromRoom) this.placeAtDoor(this.fromRoom);
     }
-    this.state = Follow.newState(this.room);
+    this.state = this.keep || Follow.newState(this.room);
     this.moving = false;
     this.queued = [];        // taps that came in mid-step, played in order as each step ends
     this.busy = false;        // true during dialogue and transitions
@@ -50,6 +56,16 @@ class RoomScene extends Phaser.Scene {
     this.makeControls();
     this.setupKeys();
     this.refreshTiles(true);
+    if (this.keep) {
+      this.face(this.moss, this.state.moss.dir); this.face(this.pip, this.state.pip.dir);
+      this.pin.setVisible(!!this.state.staying);
+      if (this.room.lantern && this.state.lantern) {   // the lantern was already picked up
+        this.tweens.killTweensOf(this.lanternImg); this.tweens.killTweensOf(this.lanternGlow);
+        this.lanternImg.setVisible(false); this.lanternGlow.setAlpha(0);
+        if (this.hudLantern) this.hudLantern.setTexture('lantern');
+      }
+      this.keep = null;
+    }
 
     this.cameras.main.fadeIn(250, 243, 234, 216);
     if (this.isGlade && !Save.introSeen) this.time.delayedCall(350, () => this.introDialogue());
@@ -75,10 +91,13 @@ class RoomScene extends Phaser.Scene {
     this.vw = w; this.vh = h;
     this.touch = isTouch();
     this.landscape = this.touch && w > h * 1.25;
-    const top = 54;
-    let ctrlH = this.touch ? (this.landscape ? 0 : Math.min(190, Math.max(150, h * 0.24))) : 70;
+    // keep clear of the iPhone notch and home bar
+    const sa = this.sa = safeArea();
+    this.edge = this.landscape ? Math.max(sa.l, sa.r) : 0;   // the same on both sides, so the map stays in the middle
+    const top = 54 + sa.t;
+    let ctrlH = (this.touch ? (this.landscape ? 0 : Math.min(190, Math.max(150, h * 0.24))) : 70) + sa.b;
     const sideW = this.landscape ? Math.min(180, w * 0.22) : 0;
-    const availW = w - 16 - sideW * 2, availH = h - top - ctrlH - 14;
+    const availW = w - 16 - sideW * 2 - this.edge * 2, availH = h - top - ctrlH - 14;
     // The glade's big tree pokes up above the map, so leave room for it.
     const extra = this.isGlade ? 1.4 : 0;
     const maxS = Math.min(availW / this.room.w, availH / (this.room.h + extra), 64);
@@ -459,10 +478,11 @@ class RoomScene extends Phaser.Scene {
   makeHud() {
     const w = this.vw;
     const bar = this.add.graphics().setDepth(7000);
-    bar.fillStyle(hex(THEME.card), 0.92).fillRoundedRect(8, 8, w - 16, 40, 14);
+    const T = this.sa.t, L = Math.max(this.sa.l, this.edge), R = Math.max(this.sa.r, this.edge);
+    bar.fillStyle(hex(THEME.card), 0.92).fillRoundedRect(8 + L, 8 + T, w - 16 - L - R, 40, 14);
     this.add.existing(bar);
     const title = this.isGlade || w < 480 ? this.def.name : `${this.roomId}. ${this.def.name}`;
-    const titleText = addText(this, 20, 28, title, w < 480 ? 15 : 19, THEME.ink, { fontStyle: '600' }).setOrigin(0, 0.5).setDepth(7001);
+    const titleText = addText(this, 20 + L, 28 + T, title, w < 480 ? 15 : 19, THEME.ink, { fontStyle: '600' }).setOrigin(0, 0.5).setDepth(7001);
     const btns = [];
     btns.push({ label: Sfx.muted ? 'Sound off' : 'Sound on', w: 86, fn: (b) => { Sfx.setMuted(!Sfx.muted); b.label.setText(small ? (Sfx.muted ? '♪ off' : '♪ on') : (Sfx.muted ? 'Sound off' : 'Sound on')); Sfx.click(); } });
     if (!this.isGlade) {
@@ -472,10 +492,10 @@ class RoomScene extends Phaser.Scene {
     btns.push({ label: '?', fn: () => { Sfx.click(); this.isGlade ? this.introDialogue(true) : this.showHint(); } });
     const small = w < 480;
     if (small) btns[0].label = Sfx.muted ? '♪ off' : '♪ on', btns[0].w = 52;
-    let x = w - 14;
+    let x = w - 14 - R;
     btns.forEach(b => {
       const bw = b.w ? (small ? Math.min(b.w, 54) : b.w) : 32;
-      const btn = addButton(this, x - bw / 2, 27, bw, 30, b.label, { size: small ? 13 : 15, hitPad: { x: Math.max(3, (44 - bw) / 2), y: 7 }, onUp: () => b.fn(btn) }).setDepth(7001);
+      const btn = addButton(this, x - bw / 2, 27 + T, bw, 30, b.label, { size: small ? 13 : 15, hitPad: { x: Math.max(3, (44 - bw) / 2), y: 7 }, onUp: () => b.fn(btn) }).setDepth(7001);
       x -= bw + 6;
     });
     x -= 18;
@@ -483,10 +503,10 @@ class RoomScene extends Phaser.Scene {
     const scale = this.S / ART;
     const hudScale = Math.min(1.6, 26 / ART);
     if (!this.isGlade) {
-      this.hudLantern = this.add.image(small ? titleText.x + titleText.width + 14 : x - 4, 27, 'lantern_off').setScale(hudScale).setDepth(7001);
+      this.hudLantern = this.add.image(small ? titleText.x + titleText.width + 14 : x - 4, 27 + T, 'lantern_off').setScale(hudScale).setDepth(7001);
     } else {
-      addText(this, x + 10, 28, `${Save.done}/4`, 17, THEME.ink, { fontStyle: '600' }).setOrigin(1, 0.5).setDepth(7001);
-      this.add.image(x - 30, 27, 'lantern').setScale(hudScale).setDepth(7001);
+      addText(this, x + 10, 28 + T, `${Save.done}/4`, 17, THEME.ink, { fontStyle: '600' }).setOrigin(1, 0.5).setDepth(7001);
+      this.add.image(x - 30, 27 + T, 'lantern').setScale(hudScale).setDepth(7001);
     }
     void scale;
   }
@@ -509,7 +529,7 @@ class RoomScene extends Phaser.Scene {
     g.fillStyle(hex('#fff7df'), 1).fillRoundedRect(-w / 2, -h / 2, w, h, 14);
     g.lineStyle(2, hex(THEME.sun), 1).strokeRoundedRect(-w / 2, -h / 2, w, h, 14);
     const y = Math.max(this.oy + h / 2 + 4, this.oy + this.mapH - h / 2 - 6);
-    const c = this.add.container(this.vw / 2, this.oy - h / 2 - 2 > 52 + h / 2 ? this.oy - h / 2 - 4 : y, [g, t]).setDepth(6500);
+    const c = this.add.container(this.vw / 2, this.oy - h / 2 - 2 > 52 + this.sa.t + h / 2 ? this.oy - h / 2 - 4 : y, [g, t]).setDepth(6500);
     c.setSize(w, h).setInteractive();
     c.on('pointerdown', () => fade());
     c.alpha = 0;
@@ -523,7 +543,7 @@ class RoomScene extends Phaser.Scene {
   dialogue(lines, done) {
     this.busy = true;
     this.held = null;
-    const w = Math.min(this.vw - 20, 560);
+    const w = Math.min(this.vw - 20 - this.sa.l - this.sa.r, 560);
     const box = this.add.container(this.vw / 2, 0).setDepth(8000);
     const g = this.add.graphics();
     const name = addText(this, 0, 0, '', 16, '#ffffff', { fontStyle: '600' });
@@ -536,8 +556,8 @@ class RoomScene extends Phaser.Scene {
       const [who, str] = lines[i];
       text.setText(str);
       const h = Math.max(84, text.height + 46);
-      const y = this.vh - h - 12 - (this.touch && !this.landscape ? Math.max(0, this.vh - this.ctrlTop - 40) : 0);
-      box.y = Math.max(60, y);
+      const y = this.vh - h - 12 - (this.touch && !this.landscape ? Math.max(0, this.vh - this.ctrlTop - 40) : this.sa.b);
+      box.y = Math.max(60 + this.sa.t, y);
       g.clear();
       g.fillStyle(0x000000, 0.15).fillRoundedRect(-w / 2, 4, w, h, 16);
       g.fillStyle(hex(THEME.card), 1).fillRoundedRect(-w / 2, 0, w, h, 16);
@@ -630,8 +650,8 @@ class RoomScene extends Phaser.Scene {
     }
     // Touch: a d-pad and a big Stay button.
     const pad = this.landscape
-      ? { x: this.sideW / 2 + 8, y: h - Math.min(110, h * 0.32), size: Math.min(54, this.sideW / 3.2) }
-      : { x: Math.min(110, w * 0.28), y: this.ctrlTop + (h - this.ctrlTop) / 2, size: Math.min(56, (h - this.ctrlTop) / 3.3) };
+      ? { x: this.edge + this.sideW / 2 + 8, y: h - Math.min(110, h * 0.32) - this.sa.b, size: Math.min(54, this.sideW / 3.2) }
+      : { x: Math.min(110, w * 0.28), y: this.ctrlTop + (h - this.sa.b - this.ctrlTop) / 2, size: Math.min(56, (h - this.sa.b - this.ctrlTop) / 3.3) };
     const s = pad.size;
     const arrows = { up: [0, -1, '▲'], down: [0, 1, '▼'], left: [-1, 0, '◀'], right: [1, 0, '▶'] };
     for (const [d, [dx, dy, lbl]] of Object.entries(arrows)) {
@@ -641,8 +661,8 @@ class RoomScene extends Phaser.Scene {
         onRelease: () => { if (this.held === d) this.held = null; },
       }).setDepth(7001);
     }
-    const sx = this.landscape ? w - this.sideW / 2 - 8 : w - Math.min(100, w * 0.25);
-    const sy = this.landscape ? h - Math.min(110, h * 0.32) : pad.y;
+    const sx = this.landscape ? w - this.edge - this.sideW / 2 - 8 : w - Math.min(100, w * 0.25);
+    const sy = this.landscape ? h - Math.min(110, h * 0.32) - this.sa.b : pad.y;
     this.stayBtn = addButton(this, sx, sy, Math.min(stayW + 10, w * 0.3), 64, 'Stay', { color: '#ffe3a3', edge: '#e0b85c', size: 20, onUp: () => this.toggleStay() }).setDepth(7001);
     this.updateStayButton();
   }

@@ -19,15 +19,21 @@
     window.game = game;
 
     // Re-lay out the current screen when the window changes size or the phone rotates.
-    let timer = null;
+    let timer = null, again = null;
+    const relayout = () => game.scene.getScenes(true).forEach(s => s.scene.restart(s.restartData ? s.restartData() : undefined));
     window.addEventListener('resize', () => {
-      clearTimeout(timer);
+      clearTimeout(timer); clearTimeout(again);
+      // a turned phone can report its notch on the old side for a moment: look once more when it has settled
+      again = setTimeout(() => {
+        const a = safeArea();
+        if (game.scene.getScenes(true).some(s => s.sa && (s.sa.t !== a.t || s.sa.b !== a.b || s.sa.l !== a.l || s.sa.r !== a.r))) relayout();
+      }, 700);
       timer = setTimeout(() => {
         const w = Math.round(window.innerWidth * DPR), h = Math.round(window.innerHeight * DPR);
         game.scale.resize(w, h);
         game.canvas.style.width = window.innerWidth + 'px';
         game.canvas.style.height = window.innerHeight + 'px';
-        game.scene.getScenes(true).forEach(s => s.scene.restart(s.restartData ? s.restartData() : undefined));
+        relayout();
       }, 120);
     });
   }
