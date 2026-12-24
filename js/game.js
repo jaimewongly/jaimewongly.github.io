@@ -560,7 +560,7 @@
     const layer = document.createElement("div");
     layer.className = "eye-rain"; layer.setAttribute("aria-hidden", "true");
     document.body.appendChild(layer);
-    const run = eyeRun = { layer, raf: 0 };
+    const run = eyeRun = { layer, raf: 0, buzzAt: 0 };
     let eyes = [], last = performance.now();
     let plan = Array.from({ length: EYE_COUNT }, () => ({ t: last + rnd(0, 2200) }));
     function make(e) {
@@ -603,6 +603,9 @@
                 e.vy = -(Math.abs(e.vy) * 0.55 + 1.8);
                 e.vx = (e.x - cx) / half * 2.6 + rnd(-1.2, 1.2) + Math.sign(e.x - cx || 1) * (0.4 + e.hits * 0.7);
               } else { e.vx -= 1.62 * vn * ux; e.vy -= 1.62 * vn * uy; }   // off a side or a corner
+              // haptics: a bonk on the frame an eye first hits the card; the very first is a medium thud, then
+              // light ones at most every 0.25 s, so the rain is felt without buzzing on all 25 eyes x 3 bonks
+              if (!e.hits && now - run.buzzAt >= 250) { SND.buzz(run.buzzAt ? "light" : "medium"); run.buzzAt = now; }
               e.va = e.vx * 0.04; e.hits++;
             }
           }
