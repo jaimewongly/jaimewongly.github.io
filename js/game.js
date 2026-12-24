@@ -630,24 +630,17 @@
 
   // ---------- mode cards + the picked mode's panel (Jaime's approved picker pattern) ----------
   // Tapping a card only picks the mode; the panel below it has the grid or the Play button.
-  const dayNum = (d) => { const y = Math.floor(d / 10000), m = Math.floor(d / 100) % 100, dd = d % 100; return Math.round(Date.UTC(y, m - 1, dd) / 864e5); };
-  function dailyStreak() {
-    const have = new Set(Object.keys(save.daily).map((k) => dayNum(+k)));
-    let d = dayNum(today()); if (!have.has(d)) d--; // today not done yet: count up to yesterday
-    let n = 0; while (have.has(d)) { n++; d--; }
-    return n;
-  }
   function drawPick() {
     const m = save.mode || "levels";
     document.querySelectorAll(".mode").forEach((b) => { const on = b.dataset.m === m; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; });
     document.querySelectorAll("#panel [data-for]").forEach((el) => { el.hidden = el.dataset.for !== m; });
     $("endlessOpts").hidden = m !== "endless";
     // the cards' own little stats
-    const nDone = Object.keys(save.done).length, dd = save.daily[today()], streak = dailyStreak();
+    const nDone = Object.keys(save.done).length, dd = save.daily[today()];
     const eAll = Object.values(save.ends || {}), eN = eAll.reduce((a, e) => a + e[0], 0);
     const eBestAll = Object.keys(save.best).filter((k) => k[0] === "E").map((k) => save.best[k]);
     $("statLevels").textContent = `${nDone} sorted`;
-    $("statDaily").textContent = dd ? `Done today · ${fmt(dd)}` : streak ? `${streak}-day streak` : "Not played";
+    $("statDaily").textContent = dd ? `Done today · ${fmt(dd)}` : "Today's is ready";
     $("statEndless").textContent = eN ? `${eN} solved` + (eBestAll.length ? ` · best ${fmt(Math.min(...eBestAll))}` : "") : "Not played yet";
     // the panel
     if (m === "levels") {
@@ -672,7 +665,6 @@
       $("panelNote").textContent = "8×8 Tricky";
       $("dDate").textContent = nice;
       $("startDaily").textContent = dd ? `Done in ${fmt(dd)} · play again` : save.slots["D" + today()] ? "Carry on with today's puzzle" : "Play today's puzzle";
-      $("dStreak").textContent = streak;
       $("dBest").textContent = times.length ? fmt(Math.min(...times)) : "–";
     }
     if (m === "endless") prefetch(save.size, save.tier);

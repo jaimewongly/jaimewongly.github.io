@@ -27,7 +27,7 @@
   .hf-orn { left: -14px; top: -20px; width: 36px; height: 40px; }
   .hf-orn .sock { transform-box: fill-box; transform-origin: 50% 0; animation: hf-sway 3.8s ease-in-out infinite; }
 </style>
-<link rel="stylesheet" href="css/style.css?v=20261223ipad">
+<link rel="stylesheet" href="css/style.css?v=20261223nostreak">
 </head>
 <body>
 <div id="app">
@@ -62,7 +62,7 @@
       <div class="pbody" data-for="daily">
         <div class="ddate" id="dDate"></div>
         <button class="btn wide" id="startDaily">Play today's puzzle</button>
-        <div class="stats two"><div><b id="dStreak">0</b><span>day streak</span></div><div><b id="dBest">–</b><span>best time</span></div></div>
+        <div class="stats one"><div><b id="dBest">–</b><span>best time</span></div></div>
         <p class="pnote">Everyone gets the same 8×8 Tricky puzzle today.</p>
       </div>
     </section>
@@ -127,7 +127,7 @@
 <script src="js/levels.js?v=20261225"></script>
 <script src="js/audio.js?v=20261223buzz"></script>
 <script src="js/wash.js?v=20261223ipad"></script>
-<script src="js/game.js?v=20261223buzz"></script>
+<script src="js/game.js?v=20261223nostreak"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

@@ -53,6 +53,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .pbody { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .stats.two { grid-template-columns: repeat(2, 1fr); }
+.stats.one { grid-template-columns: minmax(0, 200px); justify-content: center; }
 .stats div { border: 2.5px solid var(--o); border-radius: 14px; text-align: center; padding: 6px 4px; background: #fff; }
 .stats b { display: block; font-size: 20px; font-weight: 600; }
 .stats span { font-size: 12.5px; color: var(--soft); }
