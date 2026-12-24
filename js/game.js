@@ -247,11 +247,17 @@
   $("tray").addEventListener("pointerdown", e => {
     const t = e.target.closest(".tb"); if (!t || phase !== "play") return;
     e.preventDefault();
+    // a block we think is still held, but this is the same pointer pressing again or the only finger on the glass:
+    // the phone never told us the last finger lifted, so let that block go first
+    if ((drag || pointers.size) && ((drag && e.pointerId === drag.id) || (e.pointerType !== "mouse" && e.isPrimary))) dropStale();
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });   // so a second finger on the board can twist this block
     grabFromTray(+t.dataset.j, e);
   });
   cv.addEventListener("pointerdown", e => {
     e.preventDefault();
+    // a block we think is still held, but this is the same pointer pressing again or the only finger on the glass:
+    // the phone never told us the last finger lifted, so let that block go first
+    if ((drag || pointers.size) && ((drag && e.pointerId === drag.id) || (e.pointerType !== "mouse" && e.isPrimary))) dropStale();
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (held && pointers.size === 2) {                 // a second finger: twist the held block
       const [a, c] = [...pointers.values()];
@@ -305,6 +311,19 @@
   }
   window.addEventListener("pointerup", endPointer);
   window.addEventListener("pointercancel", endPointer);
+  // a carried block goes back to the tray, the same as a cancelled touch
+  function dropStale() {
+    pointers.clear(); twist = null;
+    if (drag) endPointer({ pointerId: drag.id, type: "pointercancel", clientY: 0 });
+  }
+  // safety net: some phones (in the app) now and then never say the finger lifted, and the block stayed "held" in the
+  // air, with every later tap counting as a second finger. With no finger on the glass nothing is held, and nothing
+  // stays held in the background.
+  window.addEventListener("touchend", e => { if (e.touches.length === 0) setTimeout(dropStale, 0); });
+  window.addEventListener("touchcancel", e => { if (e.touches.length === 0) dropStale(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) dropStale(); });
+  window.addEventListener("pagehide", () => dropStale());
+  window.addEventListener("blur", () => dropStale());
   cv.addEventListener("wheel", e => { e.preventDefault(); turn(e.deltaY > 0 ? 1 : -1); }, { passive: false });
   cv.addEventListener("contextmenu", e => e.preventDefault());
   // no pinch or double-tap zoom over the game (Safari sends its own gesture events for pinches)
