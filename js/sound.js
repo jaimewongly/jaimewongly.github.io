@@ -80,6 +80,8 @@ window.Sound = (function () {
     },
     reveal() { [659, 587, 523, 494].forEach((f, i) => tone(f, { at: i * 0.16, dur: 0.4, vol: 0.13, type: "triangle" })); },
     win() {
+      // the shop jingle's strong beats: the solve (40 ms after Serve's tap), phrase 2, the high note, the last note
+      [["medium", 0.04], ["light", 0.6], ["light", 1.2], ["medium", 1.52]].forEach(([k, at]) => buzz(k, at));
       const c = ac(); if (!c || !on || !window.WinFX) return;
       stopWin();
       const N = WinFX.N;
@@ -101,5 +103,12 @@ window.Sound = (function () {
     if (!v) { stopWin(); if (ctx) ctx.suspend().catch(() => {}); }
     else { const c = ac(); if (c) c.resume().catch(() => {}); }
   }
-  return { sfx, isOn: () => on, setOn, stopWin };
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts. Buzzes follow their own switch, not the sound switch.
+  function buzz(kind, at = 0) {   // at = seconds from now, the same as the note's start (these sounds start right away)
+    if (!window.cozyHaptic) return;
+    const ms = Math.round(at * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
+  return { sfx, isOn: () => on, setOn, stopWin, buzz };
 })();

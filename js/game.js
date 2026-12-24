@@ -206,16 +206,16 @@
   function pick(k) {
     if (st.done) return;
     // a grayed-out flavour (already in the row): tapping it again takes it back out (Jaime)
-    if (!st.repeats && st.cur.includes(k)) { const j = st.cur.indexOf(k); st.cur[j] = null; st.sel = j; S.sfx.remove(); persist(); render(); return; }
+    if (!st.repeats && st.cur.includes(k)) { const j = st.cur.indexOf(k); st.cur[j] = null; st.sel = j; S.sfx.remove(); S.buzz("select"); persist(); render(); return; }
     const j = nextSlot();
     if (j < 0) { S.sfx.nope(); say("This row is full. Serve it, or tap one to take it out."); return; }
     st.cur[j] = k; st.sel = null;
-    S.sfx.place();
+    S.sfx.place(); S.buzz("select");
     persist(); render(-1, j);
   }
   function takeOut(j) {
     if (st.done) return;
-    if (st.cur[j]) { st.cur[j] = null; S.sfx.remove(); }
+    if (st.cur[j]) { st.cur[j] = null; S.sfx.remove(); S.buzz("select"); }
     else S.sfx.tap();
     st.sel = j;
     persist(); render();
@@ -223,7 +223,7 @@
   function undo() {
     if (st.done) return;
     // take out the last filled spot (rightmost)
-    for (let j = st.slots - 1; j >= 0; j--) if (st.cur[j]) { st.cur[j] = null; st.sel = j; S.sfx.remove(); break; }
+    for (let j = st.slots - 1; j >= 0; j--) if (st.cur[j]) { st.cur[j] = null; st.sel = j; S.sfx.remove(); S.buzz("light"); break; }
     persist(); render();
   }
   function serve() {
@@ -232,12 +232,13 @@
     const g = st.cur.slice(), { e, n } = score(g, st.secret);
     st.guesses.push({ g, e, n });
     st.cur = Array(st.slots).fill(null); st.sel = 0;
-    S.sfx.serve();
+    S.sfx.serve(); S.buzz("light");   // the box lid taps
     if (e + n) S.sfx.clues(e, n);
     if (e === st.slots) { st.done = true; st.won = true; save.wins[st.lvl] = (save.wins[st.lvl] || 0) + 1; }
     else if (st.guesses.length >= st.rows) { st.done = true; st.won = false; }
     persist();
     render(st.guesses.length - 1);
+    if (!st.won && e + n) { S.buzz("select", 0.22); if (e + n > 2) S.buzz("select", 0.22 + (e + n - 1) * 0.12); }   // the first and last clue star
     if (st.won) return celebrate();
     if (st.done) return reveal();
     hop();
@@ -273,6 +274,7 @@
     // the card waits a moment for the rain; a new box or another tab in that moment means no card (it was for the old box)
     const was = st;
     setTimeout(() => { if (st === was) showCard(true); }, reduced.matches ? 200 : 700);
+    setTimeout(() => { if (st === was) S.buzz("success"); }, 1900);   // once the jingle and the rain have settled
   }
   let rainRun = 0;
   function rain() {
@@ -336,7 +338,7 @@
   const dragged = () => Date.now() - justDragged < 350;
   function dropOn(k, from, to) {   // from: a spot number, or -1 for the tray; to: a spot number, or -1 for off the row
     if (from >= 0 && to === from) return;
-    if (to < 0) { if (from >= 0) { st.cur[from] = null; st.sel = from; S.sfx.remove(); persist(); render(); } return; }
+    if (to < 0) { if (from >= 0) { st.cur[from] = null; st.sel = from; S.sfx.remove(); S.buzz("select"); persist(); render(); } return; }
     if (from >= 0) { const there = st.cur[to]; st.cur[to] = k; st.cur[from] = there; }   // swap (or move to an empty spot)
     else {
       const was = st.repeats ? -1 : st.cur.indexOf(k);
@@ -344,7 +346,7 @@
       st.cur[to] = k;
     }
     st.sel = null;
-    S.sfx.place();
+    S.sfx.place(); S.buzz("select");
     persist(); render(-1, to);
   }
   function startDrag(e) {
