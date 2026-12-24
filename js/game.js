@@ -14,7 +14,7 @@
      dailyDone: date -> { score, ms }     wins: total (read by the Arcade) */
   let S;
   try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
-  S.settings = Object.assign({ mode: 'classic', suits: 1, deck: 'buddies', back: 'petalGarland', four: false, timer: true, sound: true, seenHow: false }, S.settings);
+  S.settings = Object.assign({ mode: 'classic', suits: 1, deck: 'buddies', back: 'coralStar', four: false, timer: true, sound: true, seenHow: false }, S.settings);
   for (const k of ['games', 'stats', 'dailyDone']) if (!S[k] || typeof S[k] !== 'object') S[k] = {};
   S.wins = S.wins || 0;
   if (!Art.DECKS[S.settings.deck]) S.settings.deck = 'buddies';
@@ -30,6 +30,8 @@
   if (!S.settings.petal) { if (S.settings.back === 'lattice') S.settings.back = 'classicPetal'; S.settings.petal = 1; }
   // Jaime's round 9 pick (2026-12-20): Garland is the new default; Four petals players move to it once
   if (!S.settings.garland) { if (S.settings.back === 'classicPetal') S.settings.back = 'petalGarland'; S.settings.garland = 1; }
+  // art pass (2026-12-24): the Coral star back is the new default; Garland players move to it once, any other pick stays
+  if (!S.settings.coral) { if (S.settings.back === 'petalGarland') S.settings.back = 'coralStar'; S.settings.coral = 1; }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } };
   SND.set(S.settings.sound);
 

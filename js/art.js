@@ -332,7 +332,7 @@ window.Art = (() => {
     s += `<text x="${r === 10 ? 4.5 : 7}" y="31" ${FONT} font-size="${r === 10 ? 31 : 33}" letter-spacing="${r === 10 ? -2.2 : 0}" fill="${O}">${label}</text>`;
     s += pip(card.suit, 81, 17.5, 22, colour, 1.4);
     if (r === 1) s += pip(card.suit, 50, 86, 56, colour, 2.2, true);
-    else if (r <= 10) s += LAYOUT[r].map(([x, y]) => pip(card.suit, x, y, 17.5, colour, 1.3)).join('');
+    else if (r <= 10) s += LAYOUT[r].map(([x, y]) => pip(card.suit, x, y, r <= 8 ? 20.5 : 18, colour, 1.5)).join('');   // art pass: chunkier pips, easier to read on a phone
     else s += court(card, deck, colour, tint);
     return s;
   }
@@ -373,6 +373,10 @@ window.Art = (() => {
         st.map(([x, y], i) => pip('diamonds', x, y, i % 3 ? 7 : 9, '#ffe38f', 0)).join('') +
         `<path d="M58,52 C44,52 36,62 36,72 C36,84 46,92 58,90 C48,88 42,80 42,71 C42,62 48,55 58,52 Z" fill="#ffe38f" ${ln(1.6)}/>`;
     },
+    // Coral star (art pass, 2026-12-24): warm coral with a butter star in a cream scalloped badge, so the backs pop off the green felt
+    coralStar: () => ground('#f4705a') + clipIn(`<circle cx="18" cy="18" r="2" fill="#ffb5a3"/><circle cx="31" cy="18" r="2" fill="#ffb5a3"/><circle cx="44" cy="18" r="2" fill="#ffb5a3"/><circle cx="57" cy="18" r="2" fill="#ffb5a3"/><circle cx="70" cy="18" r="2" fill="#ffb5a3"/><circle cx="83" cy="18" r="2" fill="#ffb5a3"/><circle cx="24" cy="31" r="2" fill="#ffb5a3"/><circle cx="37" cy="31" r="2" fill="#ffb5a3"/><circle cx="50" cy="31" r="2" fill="#ffb5a3"/><circle cx="63" cy="31" r="2" fill="#ffb5a3"/><circle cx="76" cy="31" r="2" fill="#ffb5a3"/><circle cx="18" cy="44" r="2" fill="#ffb5a3"/><circle cx="31" cy="44" r="2" fill="#ffb5a3"/><circle cx="44" cy="44" r="2" fill="#ffb5a3"/><circle cx="57" cy="44" r="2" fill="#ffb5a3"/><circle cx="70" cy="44" r="2" fill="#ffb5a3"/><circle cx="83" cy="44" r="2" fill="#ffb5a3"/><circle cx="24" cy="57" r="2" fill="#ffb5a3"/><circle cx="76" cy="57" r="2" fill="#ffb5a3"/><circle cx="18" cy="70" r="2" fill="#ffb5a3"/><circle cx="83" cy="70" r="2" fill="#ffb5a3"/><circle cx="24" cy="83" r="2" fill="#ffb5a3"/><circle cx="76" cy="83" r="2" fill="#ffb5a3"/><circle cx="18" cy="96" r="2" fill="#ffb5a3"/><circle cx="31" cy="96" r="2" fill="#ffb5a3"/><circle cx="44" cy="96" r="2" fill="#ffb5a3"/><circle cx="57" cy="96" r="2" fill="#ffb5a3"/><circle cx="70" cy="96" r="2" fill="#ffb5a3"/><circle cx="83" cy="96" r="2" fill="#ffb5a3"/><circle cx="24" cy="109" r="2" fill="#ffb5a3"/><circle cx="37" cy="109" r="2" fill="#ffb5a3"/><circle cx="50" cy="109" r="2" fill="#ffb5a3"/><circle cx="63" cy="109" r="2" fill="#ffb5a3"/><circle cx="76" cy="109" r="2" fill="#ffb5a3"/><circle cx="18" cy="122" r="2" fill="#ffb5a3"/><circle cx="31" cy="122" r="2" fill="#ffb5a3"/><circle cx="44" cy="122" r="2" fill="#ffb5a3"/><circle cx="57" cy="122" r="2" fill="#ffb5a3"/><circle cx="70" cy="122" r="2" fill="#ffb5a3"/><circle cx="83" cy="122" r="2" fill="#ffb5a3"/>`) +
+      `<path d="${ring(27, 12, 0.13)}" transform="translate(50 70)" fill="#fffaf3" ${ln(1.8)}/>` +
+      `<path d="M50.00,54.00L54.82,64.37L66.17,65.75L57.80,73.53L59.99,84.75L50.00,79.20L40.01,84.75L42.20,73.53L33.83,65.75L45.18,64.37Z" fill="#ffc93c" ${ln(1.8)}/>`,
     // sweethearts: pink with rows of little hearts
     hearts: () => {
       let h = '';
@@ -637,8 +641,8 @@ window.Art = (() => {
   }
   // the Settings picker, in order, five then four (Garland first, Jaime 2026-12-20) (damask II stays reachable with ?back=damask2)
   // Four petals is the default (Jaime, 2026-12-20); the web back left the picker (no spiders)
-  const SHOWN_BACKS = ['petalGarland', 'classicPetal', 'lattice', 'damask', 'brocade', 'lace', 'gingham', 'stars', 'hearts'];
-  const BACK_NAMES = { petalGarland: 'Garland', classicPetal: 'Four petals', lattice: 'Lattice', damask: 'Damask', brocade: 'Brocade', lace: 'Lace doily', gingham: 'Daisy', stars: 'Starry night', hearts: 'Sweethearts' };
+  const SHOWN_BACKS = ['coralStar', 'petalGarland', 'classicPetal', 'lattice', 'damask', 'brocade', 'lace', 'gingham', 'stars', 'hearts'];
+  const BACK_NAMES = { coralStar: 'Coral star', petalGarland: 'Garland', classicPetal: 'Four petals', lattice: 'Lattice', damask: 'Damask', brocade: 'Brocade', lace: 'Lace doily', gingham: 'Daisy', stars: 'Starry night', hearts: 'Sweethearts' };
   function back(deck) {
     const inner = (BACKS[deck.back] || BACKS.classicPetal)({});
     return svg(`${inner}` +
@@ -652,7 +656,7 @@ window.Art = (() => {
   const LAV0 = '#8f8bbb', LAV2 = '#a894d8';   // dusk navy, a faint spade navy (Jaime, 2026-12-20; was lavender #c3b2ea)
   // round 3 mock shapes (Jaime: rounder and shorter, no shadow under the chin, as soft as can be)
   const LACEY_V = {
-    a: { w: 60, top: -52, bot: 60, legs: 'M-52,4 C-64,-10 -77,-7 -80,9 M-55,22 C-70,13 -81,20 -83,36 M-49,40 C-62,37 -74,46 -74,61', lw: 8 },
+    a: { w: 60, top: -52, bot: 60, legs: 'M-52,4 C-64,-10 -77,-7 -80,9 M-55,22 C-70,13 -81,20 -83,36 M-49,40 C-62,37 -74,46 -74,61', lw: 10, toes: 1 },   // art pass: plumper legs with pink toe beans
     b: { w: 60, top: -52, bot: 60, legs: 'M-54,2 C-66,-8 -77,-4 -80,8 M-57,22 C-70,18 -80,26 -81,37 M-50,40 C-60,42 -68,50 -68,59', lw: 11, toes: 1 },
     c: { w: 65, top: -46, bot: 54, legs: 'M-59,2 C-68,-2 -74,3 -76,9 M-62,22 C-71,22 -77,29 -77,35 M-55,39 C-62,43 -66,49 -65,54', lw: 12, toes: 1 },
   };
@@ -679,7 +683,7 @@ window.Art = (() => {
     // face
     s += `<ellipse cx="-30" cy="22" rx="9" ry="5.6" fill="${BLUSH}"/><ellipse cx="30" cy="22" rx="9" ry="5.6" fill="${BLUSH}"/>`;
     if (pose === 'tada') s += `<path d="M-24,6 Q-18,-1 -12,6 M12,6 Q18,-1 24,6" fill="none" stroke="${O}" stroke-width="4.4" stroke-linecap="round"/>`;
-    else s += eye(-18, 6, 5.4, O, true) + eye(18, 6, 5.4, O, true);
+    else s += eye(-18, 6, 6.1, O, true) + eye(18, 6, 6.1, O, true);
     s += pose === 'tada' ? `<path d="M-9,20 Q0,33 9,20 Z" fill="#ff8fa3" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>`
       : `<path d="M-7,20 Q-3.5,25 0,21 Q3.5,25 7,20" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`;
     // bow on top
