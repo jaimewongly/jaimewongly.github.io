@@ -241,10 +241,11 @@
           const c = T.bumpers[e[2]]; c.hitT = tNow; sound('bumper', 0.22, e[2]);
           if (tNow - F.cheer > 0.3) { F.cheer = tNow; popups.push({ x: c.x, y: c.y - 30, t: 0, text: CHEERS[(F.fired + e[2]) % CHEERS.length], col: ['coral', 'mint', 'butter'][e[2]], wide: true }); if (popups.length > 14) popups.shift(); }
         } else if (e[0] === 'sling') { T.tri[e[2]].hitT = tNow; sound('sling', 0.25); }
-        else if (e[0] === 'target') T.targets[e[2]].flashT = tNow;
+        else if (e[0] === 'target') { T.targets[e[2]].flashT = tNow; sound('target', 0.25, e[2]); }   // its woody knock (buzzes are hushed here)
       }
     }
     if (show.t > F.burstAt && frenzy.length) {      // the leftovers pop into confetti
+      sound('pops', 0, frenzy.length);
       if (!reduced) {
         const cols = ['coral', 'butter', 'mint', 'sky'];
         frenzy.forEach((b, i) => { for (let k = 0; k < 3; k++) confetti.push({ id: 'confetti-' + (k ? 'dot-' : 'star-') + cols[(i + k) % 4], x: b.x + (k - 1) * 9, y: b.y - k * 6, vy: 60 + k * 30, sway: i + k, s: 1.1, rot: i }); });

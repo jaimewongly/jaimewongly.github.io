@@ -485,8 +485,8 @@
     winLater(clock.hourAt, () => burst(clock.door()));
     // haptics along the clock's own moments (the chime's beats and the heavy hour bell are in Sound.play("win")):
     // it lands on the board, the bird bows "cuck" and "oo", the doors snap shut
-    winLater(clock.landAt, () => Sound.buzz("medium"));
-    [clock.cuckAt, clock.ooAt, clock.shutAt].forEach((at) => winLater(at, () => Sound.buzz("light")));
+    winLater(clock.landAt, () => { Sound.buzz("medium"); Sound.play("land"); });   // and a soft wooden thump to hear
+    [clock.cuckAt, clock.ooAt, clock.shutAt].forEach((at) => winLater(at, () => { Sound.buzz("light"); if (at === clock.shutAt) Sound.play("shut"); }));   // the doors click as they shut
     winLater(clock.end, openCard);
     winSkip = () => {
       chime();
@@ -763,6 +763,9 @@
     setTimeout(fill, 2500);   // make the next puzzles once the page has settled
     if (!store.get("seenHow", false)) openHow();
   }
+
+  // for the test robot, on this computer only: fill in the answer so the win show plays
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__patch = { solveIt() { if (!cur) return false; cur.solution.forEach((d, i) => { vals[i] = d; }); checkWin(); return true; } };
 
   init();
 })();

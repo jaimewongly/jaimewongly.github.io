@@ -841,7 +841,7 @@
     // sound starts with a stamp thump, so it waits for the stamp to land; a best keeps its own jingle
     // and gets the thump on top. No words found: no stamp. Reduced motion: the mark is simply there.
     const calm = reducedMotion.matches, stamped = n > 0;
-    if (stamped) WinStamp.start(win, { calm, onDab: () => Sound.buzz("light"), onThump: () => (best ? Sound.thump() : Sound.win()) });   // a light tap as the stamp drops onto the ink pad
+    if (stamped) WinStamp.start(win, { calm, onDab: () => { Sound.buzz("light"); Sound.dab(); }, onThump: () => (best ? Sound.thump() : Sound.win()) });   // a light tap as the stamp drops onto the ink pad
     if (best) setTimeout(() => Sound.best(), 250); else if (!stamped || calm) Sound.win();
   }
   function openCard() {

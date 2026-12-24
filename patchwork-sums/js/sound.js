@@ -226,6 +226,16 @@ window.Sound = (function () {
         tone(210 * j, 0, 0.07, 0.11, 0.7);
         hush(0, 0.025, 0.035, "bandpass", 1400 * j, 1.2);
       }
+      else if (name === "land") {
+        // the cuckoo clock setting down on the quilt (win show): a soft, low wooden thump, and its works give a tiny ting
+        tone(150, 0, 0.13, 0.13, 0.65);
+        hush(0, 0.05, 0.05, "lowpass", 600, 0.7);
+        tone(1568, 0.03, 0.22, 0.012);
+      }
+      else if (name === "shut") {
+        // its two little doors clicking shut, one a hair after the other
+        [[0, 560], [0.05, 500]].forEach(([at, f]) => { tone(f, at, 0.045, 0.06, 0.8); hush(at, 0.02, 0.035, "bandpass", 1900, 1.4); });
+      }
       else if (name === "note") {
         // pencil tap: barely there
         hush(0, 0.018, 0.022, "bandpass", 2300 * jitter(0.08), 1.5);

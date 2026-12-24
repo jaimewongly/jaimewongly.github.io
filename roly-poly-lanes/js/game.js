@@ -441,7 +441,7 @@
     }
     if (show) {
       show.t += dt;
-      while (show.fired < show.d.bursts.length && show.t >= show.d.bursts[show.fired]) { show.fired++; burst(W, H); }
+      while (show.fired < show.d.bursts.length && show.t >= show.d.bursts[show.fired]) { show.fired++; burst(W, H); SND.cannon(); }   // each confetti cannon gets a soft pfup
       for (const b of show.bits) { b.vy += H * 1.5 * dt; b.vx *= 1 - 0.8 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.r += b.vr * dt; }
       show.bits = show.bits.filter((b) => b.y < H + 30);
       if (show.t > GRACE) $('skip').classList.add('on');
@@ -579,6 +579,8 @@
     roll(shot) { if (phase === 'aim') { aim.x = shot.x; roll(shot); } },
     manual(on) { manual = on; }, tick(dt) { update(dt); render(); },
   };
+  // for the test robot, on this computer only: play one of the shows ('strike', 'spare' or 'end')
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__bowl.showNow = (kind = 'strike') => { if (!G || show || !SHOWS[kind]) return false; startShow(kind); return true; };
 
   menu();
   if (!SAVE.seenHelp) { SAVE.seenHelp = true; persist(); $('help').showModal(); }

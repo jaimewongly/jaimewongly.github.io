@@ -61,6 +61,20 @@ window.SND = (() => {
     o.connect(g).connect(master); o.start(t); o.stop(t + len + 0.02);
   }
 
+  // a soft breath of air: filtered noise that swells and fades (the gust that blows the win candle out)
+  function breath(len = 0.3, vol = 0.3) {
+    const c = ensure(); if (!c) return;
+    const t = c.currentTime, n = Math.floor(c.sampleRate * len), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = buf; f.type = "bandpass"; f.Q.value = 0.7;
+    f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(2200, t + len);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + len * 0.35);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + len + 0.02);
+  }
+
   // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
   // A buzz fires when its note starts (notes start at currentTime + at). Buzzes follow their own
   // switch, not the sound switch, so they come before any "sound off" check.
@@ -76,6 +90,10 @@ window.SND = (() => {
   return {
     set(v) { on = !!v; if (!on) hush(); if (!on && ctx) ctx.suspend().catch(() => {}); if (on && ctx) ctx.resume().catch(() => {}); },
     unlock() { ensure(); },
+    // the win show (js/candle.js): the big cake lands with a squash, a soft, low "pomf"; then a little gust
+    // blows its candle out. No buzz of their own (the show sends those).
+    pomf() { note(150, 0, 0.16, 0.6); note(98, 0.01, 0.2, 0.3, "triangle"); },
+    whoof() { breath(0.3, 0.3); },
     place(h) { buzz("light"); note(SCALE[h] || 523, 0, 0.2, 0.9, "triangle"); note((SCALE[h] || 523) * 2, 0.01, 0.12, 0.25); },
     pencil() { note(880, 0, 0.08, 0.35); },
     erase() { note(330, 0, 0.12, 0.5, "triangle"); },

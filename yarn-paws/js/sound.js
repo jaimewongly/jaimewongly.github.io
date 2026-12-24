@@ -187,7 +187,7 @@ window.SND = (() => {
   }
   // how loud each picked sound plays, matched to the loudness of the sound it replaced
   // (loudest 100 ms, ear-weighted, measured through this game's own output chain)
-  const LEVEL = { step: 1, mew: 2.24, snip: 0.78, boop: 3.1, hint: 2.2, tap: 2.1 };
+  const LEVEL = { step: 1, mew: 2.24, snip: 0.78, boop: 3.1, hint: 2.2, tap: 2.1, balls: 1.6 };
   // the pluck climbs with the yarn; these steps keep each note as loud as the old pluck at that note
   const stepLevel = (len) => LEVEL.step * Math.pow(10, (5.8 - 0.7 * Math.min(12, len)) / 20);
 
@@ -221,6 +221,15 @@ window.SND = (() => {
     // a whole yarn rolls back up: Spool Spin, a quick little wooden run going down
     snip() { lab(LEVEL.snip, (v) => [note(9), note(7), note(5), note(3)].forEach((f, i) => v.bell({ at: i * 0.035, f, vol: 0.16 - i * 0.02, parts: INST.marimba, len: 0.3 }))); },
     // every yarn joined but some squares are still bare: the house Soft Boop, a round little 'boop' going down
+    // the win show: four little yarn balls bounce out of the burrito and roll away. Each lands twice: a soft woolly
+    // pat, then a quieter one 0.3 s later (the times are js/burrito.js's own), each ball on its own low note
+    balls() {
+      lab(LEVEL.balls, (v) => [0, 0.03, 0.06, 0.12].forEach((d, i) => [[0, 1], [0.3, 0.5]].forEach(([at, k]) => {
+        const f = [262, 330, 294, 392][i];
+        v.tone({ at: d + at, f: f * 1.25, to: f, glide: 0.04, dur: 0.09, vol: 0.07 * k, attack: 0.006, wet: 0.15 });
+        v.noise({ at: d + at, filter: 'lowpass', f: 700, dur: 0.05, vol: 0.04 * k, attack: 0.004 });
+      })));
+    },
     boop() { lab(LEVEL.boop, (v) => v.tone({ f: 620, to: 470, glide: 0.12, dur: 0.16, vol: 0.12, type: 'triangle', lp: 1800, attack: 0.01 })); },
     // a button with no sound of its own: the house Soft Tick, a tiny wooden tick
     tap() { lab(LEVEL.tap, (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: 'triangle', lp: 3200, attack: 0.002 })); },

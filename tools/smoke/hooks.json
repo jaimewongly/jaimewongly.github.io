@@ -9,5 +9,12 @@
   "sunny-stacks": [{"name": "round-end", "js": "__wordgrid.startGame(); __wordgrid.endGame(true)", "shots": [0.5, 2, 5]}],
   "carousel": [{"name": "light-show", "js": "__merry.show()", "shots": [0.5, 2, 5]}],
   "little-pinball": [{"name": "big-show", "query": "?test=goals&nohelp", "js": "__pb.goal('arrows')", "shots": [0.5, 2, 5]}],
+  "galaxies": [{"name": "win", "js": "__monsters.solveIt()", "shots": [0.5, 3, 5]}],
+  "little-lagoons": [{"name": "win", "js": "document.querySelector('span.num').parentElement.click(); __lagoons.solveIt()", "shots": [0.5, 3.6, 5]}],
+  "cryptic-crosswords": [{"name": "win", "js": "document.querySelector('.pz-card').click(); __cryptic.solveIt()", "shots": [0.5, 3, 5.6]}],
+  "patchwork-sums": [{"name": "win", "js": "document.querySelector('#picker .pk').click(); __patch.solveIt()", "shots": [0.5, 2, 5]}],
+  "lantern-festival": [{"name": "win", "js": "__lanterns.solveIt()", "shots": [0.5, 2, 5]}],
+  "toy-box": [{"name": "win", "js": "TOYBOX_APP.openLevel(0); __toybox.win()", "shots": [0.5, 2, 5]}],
+  "balance": [{"name": "win", "js": "__balance.win()", "shots": [0.5, 2, 5]}],
   "snug-lunch": [{"name": "win", "js": "BENTO.startGame({pack:'breakfast',band:'medium',i:0}); BENTO.fill(99)", "shots": [2, 5, 8]}]
 }

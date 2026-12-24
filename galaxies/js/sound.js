@@ -148,7 +148,7 @@ window.SND = (() => {
   const WIN_GAIN = 0.35;
 
   // loudness of each Sound Lab sound, matched to the sound it replaced
-  const LAB_LEVEL = { sun: 1.02, moon: 1.23, clear: 0.97, mistake: 1.76, line: 1.12, tap: 1.8 };
+  const LAB_LEVEL = { sun: 1.02, moon: 1.23, clear: 0.97, mistake: 1.76, line: 1.12, tap: 1.8, bonk: 1.1 };
 
   // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
   // A buzz fires when its note starts (lab sounds start at currentTime + 0.01 + at). Buzzes follow
@@ -182,6 +182,16 @@ window.SND = (() => {
         v.bell({ f: LN.G5, vol: 0.06, parts: LINST.glock, wet: 0.3 });
         v.bell({ at: 0.08, f: LN.C6, vol: 0.06, parts: LINST.glock, wet: 0.3 });
       }, t);
+    },
+    // a googly eye bonking off the win card: a soft, round "boop". k walks the pitch gently up a little scale
+    // and back down again (so a long rain never climbs out of reach); v is how hard it hit (1 = a first bonk)
+    bonk(k = 0, v = 1) {
+      const SCALE = [LN.C5, LN.D5, LN.E5, LN.G5, LN.A5, LN.C6, LN.D6, LN.E6], n = SCALE.length * 2 - 2, i = k % n;
+      const f = SCALE[i < SCALE.length ? i : n - i];
+      lab(LAB_LEVEL.bonk * v, (x) => {
+        x.tone({ f: f * 1.12, to: f, glide: 0.03, dur: 0.11, vol: 0.085, type: "sine", attack: 0.003, wet: 0.15 });
+        x.tone({ f: f * 2, dur: 0.04, vol: 0.02, type: "triangle", lp: 3200, attack: 0.002 });
+      });
     },
     // the win: Monster Stomp as the monsters dress up; a new puzzle fades it out (stopWin)
     win() {

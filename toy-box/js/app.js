@@ -253,7 +253,7 @@
       hero.classList.add("out");   // its eyes light up first, then it slides out
       showTimers.push(setTimeout(() => { if (done) { heroOut(); sparks(); } }, 450));
       blocks.forEach((b, k) => { if (k) { const e = el(k); e.style.setProperty("--d", (0.25 + Math.random() * 0.25).toFixed(2) + "s"); e.classList.add("hop"); } });
-      showTimers.push(setTimeout(() => { confetti(); SND.buzz("medium"); }, 750));   // the leaves and flowers burst out of the gap
+      showTimers.push(setTimeout(() => { confetti(); SND.buzz("medium"); SND.burst(); }, 750));   // the leaves and flowers burst out of the gap
       // a tap or a key press anywhere skips straight to the card
       window.addEventListener("pointerdown", skipShow, true); window.addEventListener("keydown", skipShow, true);
     }
@@ -513,4 +513,6 @@
   openLevel();
   if (!store.seenHow) { $("help").showModal(); $("help").scrollTop = 0; }
   window.TOYBOX_APP = { get pos() { return pos; }, get blocks() { return blocks; }, get moves() { return moves; }, get done() { return done; }, get fewest() { return fewest; }, get fx() { return fxParts.length; }, store, openLevel };   // for testing
+  // for the test robot, on this computer only: play the win show of the open level
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__toybox = { win() { if (done || !blocks.length) return false; win(); return true; } };
 })();

@@ -544,6 +544,7 @@
     // the nuzzle: each leans in a little, then settles
     const lean = g.size * 0.05;
     SND.buzz("light", IN / 1000);   // the nuzzle
+    later(() => SND.nuzzle(), IN + 100);   // and its soft "mwah" (they touch about 190 ms into the lean); a skip cancels it
     sun.animate([{ transform: "none" }, { transform: `translateX(${lean}px) rotate(7deg)`, offset: 0.45 }, { transform: "none" }], { duration: NUZ, delay: IN, easing: "ease-in-out" });
     moon.animate([{ transform: "none" }, { transform: `translateX(${-lean}px) rotate(-7deg)`, offset: 0.45 }, { transform: "none" }], { duration: NUZ, delay: IN, easing: "ease-in-out" });
     // the hearts: six pop up between them, rise and fade

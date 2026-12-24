@@ -106,6 +106,9 @@ window.SND = (() => {
       const c = ensure(); if (!c) return; hush(); winH = WinSound.play(c, master, WIN_GAIN); },
     // stops the win sound (a new game starts)
     hush,
+    // a piece from the win rain landing on the card: a small, soft wooden tok; k walks the pitch up a few steps
+    // and round again, so a run of landings sounds like pieces being set down one after another
+    land(k = 0) { tok(0, 0.78 + 0.07 * (k % 6), 0.42); },
     // the mated king tips over: a low wooden thunk on the board, then a small bounce knock
     thunk() { noise({ dur: 0.09, vol: 0.6, f0: 1400, f1: 380, q: 1.6 }); tone({ f0: 210, f1: 115, dur: 0.24, vol: 0.75, type: 'triangle', attack: 0.002 }); tok(0.09, 0.7, 0.35); },
     lose() { [7, 4, 0, -5].forEach((k, i) => tone({ f0: notes(k), t: i * 0.16, dur: 0.3, vol: 0.28, type: 'triangle' })); },

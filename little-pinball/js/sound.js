@@ -234,6 +234,12 @@ window.SND = (() => {
     },
     // a stand-up target drops: a woody knock and a note
     target(id = 0) { buzz('medium'); lab(LV.star, (v) => { v.tone({ f: 260, to: 180, dur: 0.06, vol: 0.08, type: 'triangle', lp: 1600 }); v.bell({ f: [LN.E5, LN.G5, LN.B5][id % 3], vol: 0.06, parts: LINST.celesta, len: 0.7, wet: 0.3 }); }); },
+    // the end of a show: the balls left on the table pop into confetti. A quick little run of soft, round pops going
+    // up (one per ball, six at most), no buzz
+    pops(n = 1) {
+      const S = [LN.C5, LN.E5, LN.G5, LN.A5, LN.C6, LN.E6], m = Math.max(1, Math.min(S.length, n));
+      lab(LV.star, (v) => { for (let i = 0; i < m; i++) { v.tone({ at: i * 0.045, f: S[i] * 0.8, to: S[i] * 1.5, glide: 0.035, dur: 0.07, vol: 0.05, attack: 0.002, wet: 0.3 }); v.noise({ at: i * 0.045, f: 2800, q: 1, dur: 0.02, vol: 0.015, attack: 0.001 }); } });
+    },
     // an arrow lights after a trip up a side lane: a quick rising pair
     orbit(n = 0) { buzz('light'); lab(LV.star, (v) => [0, 1].forEach((i) => v.bell({ at: i * 0.08, f: [LN.C5, LN.D5, LN.E5, LN.G5, LN.A5][Math.min(4, n + i)], vol: 0.065, parts: LINST.glock, len: 0.5, wet: 0.3 }))); },
     // the spinner ticks round (no buzz: it would chatter)

@@ -2,7 +2,7 @@
  * It only looks after this game's own folder (plus its font and game engine). When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "patchwork-sums-v";
-const CACHE = PREFIX + "21";
+const CACHE = PREFIX + "22";
 const SHELL = [ "./", "css/house-frame.css", "css/style.css", "index.html", "js/cuckoo.js", "js/game.js", "js/gen.js", "../house/js/house-icons.js", "../house/js/house-kit.js", "js/puzzles.js", "js/sound.js", "js/theme.js", "../house/js/winfx.js", "js/winsound.js", "js/worker.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;

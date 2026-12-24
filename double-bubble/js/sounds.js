@@ -17,7 +17,9 @@ window.FF_SOUNDS = (function () {
     // undo, matched to the soft blip it replaced
     undo: 0.355,
     // a button with no sound of its own (the house soft tap), about as loud as undo
-    tap: 0.4 };
+    tap: 0.4,
+    // the fish win show's chest and bubble: about as loud as a merge, so they sit under the win tune
+    chestOpen: 0.17, bubblePop: 0.15 };
   // which slide sound each theme uses (all six are in the Sound Lab: swap the word to change it)
   const SLIDE = { fish: "fishSwish", cupcake: "cupcakePaper" };
 
@@ -56,6 +58,17 @@ window.FF_SOUNDS = (function () {
       v.noise({ at: 0.05, f: 2600, to: 1800, q: 1.5, dur: 0.07, vol: 0.2, attack: 0.02 }); },
     cupcakeFelt: (v) => { v.tone({ f: 660, to: 560, dur: 0.08, vol: 0.2, attack: 0.015 });
       v.noise({ filter: "lowpass", f: 1800, dur: 0.06, vol: 0.1, attack: 0.01 }); },
+    // the fish win show. chestOpen: the treasure chest's lid flips open, a soft wooden "thup", and a few coins
+    // tinkle out. bubblePop: the crown's bubble pops, one tiny round pop.
+    chestOpen: (v) => {
+      v.tone({ f: 300, to: 190, glide: 0.06, dur: 0.12, vol: 0.2, attack: 0.003 });
+      v.noise({ filter: "lowpass", f: 900, dur: 0.05, vol: 0.1, attack: 0.003 });
+      [N.E6, N.G6, N.C7, N.G6].forEach((f, i) => v.bell({ at: 0.07 + i * 0.07, f, vol: 0.05, parts: INST.chime, len: 0.4, wet: 0.35 }));
+    },
+    bubblePop: (v) => {
+      v.tone({ f: 820, to: 1700, glide: 0.035, dur: 0.06, vol: 0.2, attack: 0.002, wet: 0.3 });
+      v.noise({ f: 3000, q: 1, dur: 0.02, vol: 0.06, attack: 0.001 });
+    },
   };
 
   // the output: a limiter, plus a short made-up echo for a little room around the notes

@@ -476,6 +476,7 @@
     spark.innerHTML = '<circle r="0.2" fill="#fff6d8"/>' + Art.sparkle(0, 0, 0.3, '#ffe08a');
     order.forEach((i, k) => later(c0 + k * HOP, () => {
       flare(i, false);
+      SND.spark(Math.floor(k * 10 / order.length));   // a tiny plink as the spark lands, climbing as the chase goes
       const nx = order[k + 1];
       if (nx == null) { spark.remove(); return; }
       if (!spark.parentNode) fl.appendChild(spark);
@@ -623,6 +624,9 @@
   window.addEventListener('resize', decorate);
 
   decorate();
+  // for the test robot, on this computer only: hang every lantern in its place so the win show plays
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__lanterns = { solveIt() { const A = answer(); if (!A || !game || game.solved) return false; p.whites.forEach((j) => setState(j, A[j] === 1 ? 1 : 0)); refresh(); win(); return true; } };
+
   start(false);
   if (!S.settings.seenHow) openHow();
 })();

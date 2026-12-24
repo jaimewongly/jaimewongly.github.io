@@ -306,6 +306,13 @@
       winH = window.WinSound.play(ctx, master, WIN_GAIN);
     },
     stopWin() { if (winH) { winH.stop(); winH = null; } },
+    // the big stamp dabs down onto its ink pad, just before it lands on the win card: a small, soft, squishy pat
+    // (no buzz of its own: the game sends it)
+    dab() {
+      if (!ready()) return;
+      tone({ freq: 260, to: 170, type: "sine", decay: 0.1, gain: 0.16 });
+      noise({ decay: 0.05, gain: 0.06, type: "lowpass", freq: 700 });
+    },
     // the big stamp lands on the win card after a personal best: just the thump of Stamp and Twinkle
     thump() {
       buzz("heavy", 0.01); buzz("success", 0.5);   // the stamp lands on a best, then the card settles

@@ -734,7 +734,8 @@
     // chimney over about 1.7 s, fanned wide, each rising right up and off the top of the screen
     const puffAt = Array.from({ length: 190 }, (_, i) => 1220 + i * 9 + rnd(0, 12));
     const sparkAt = [880, 1000, 1120];                 // three quick bursts off the wheels while it brakes
-    let nextPuff = 0, nextSpark = 0, parked = false;
+    const chugAt = [60, 300, 580, 900];                // its chugs as it rolls in (sound only)
+    let nextPuff = 0, nextSpark = 0, nextChug = 0, parked = false;
     const r = rib.getBoundingClientRect(), dx0 = -(r.left + r.width / 2 + W / 2 + 10);
     const DUR = 1300, ROCK = 420, t0 = performance.now(), easeOut = u => 1 - Math.pow(1 - u, 3);
     const step = now => {
@@ -742,12 +743,13 @@
       const s = now - t0, u = Math.min(1, s / DUR), k = (s - DUR) / ROCK;
       let by = 0, rock = 0;
       if (u < 1) by = -Math.abs(Math.sin(s / 170 * Math.PI)) * 1.6 * Math.min(1, 3 * (1 - u) * (1 - u) + 0.2);   // chugging along
-      if (u >= 1 && !parked) { parked = true; SND.buzz("success"); }   // the very end: the big engine stops
+      if (u >= 1 && !parked) { parked = true; SND.buzz("success"); SND.park(); }   // the very end: the big engine stops (a soft thunk and a sigh of steam)
+      while (nextChug < chugAt.length && s >= chugAt[nextChug]) { nextChug++; SND.chug(false); }   // soft chugs as it rolls in, slowing down
       if (u >= 1 && k < 1) { rock = Math.sin(k * Math.PI * 2) * (1 - k) * 2.2; by = -Math.abs(Math.sin(k * Math.PI)) * 2 * (1 - k); }
       big.style.transform = `translateX(calc(-50% + ${(dx0 * (1 - easeOut(u))).toFixed(1)}px))`;
       bob.setAttribute("transform", `translate(0 ${(by * px).toFixed(2)}) rotate(${rock.toFixed(2)})`);
       while (nextSpark < sparkAt.length && s >= sparkAt[nextSpark]) {
-        nextSpark++;
+        if (nextSpark++ === 0) SND.brake();   // the brakes' soft hiss, once, with the first sparks
         [-14, -4.5, 5.5, 15].forEach(wx => { for (let i = 0; i < 2; i++) sparks.spark(wx - 4.6, 0.4, -rnd(14, 24), -rnd(12, 21), rnd(340, 480)); });
       }
       while (nextPuff < puffAt.length && s >= puffAt[nextPuff]) {

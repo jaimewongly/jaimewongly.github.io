@@ -185,7 +185,7 @@ window.SND = (() => {
     // a coconut bumping anything: a hollow, woody clonk
     clonk(v = 1) { note(392, 0, 0.14, 0.6 * v, "sine"); note(588, 0, 0.06, 0.28 * v, "triangle"); noise(0, 0.03, 0.3 * v, 950, 3); },
     turn() { note(740, 0, 0.05, 0.25); },
-    splash() { noise(0, 0.45, 0.8, 700, 0.6, "lowpass"); note(330, 0.02, 0.25, 0.3); note(262, 0.12, 0.3, 0.25); },
+    splash(v = 1) { noise(0, 0.45, 0.8 * v, 700, 0.6, "lowpass"); note(330, 0.02, 0.25, 0.3 * v); note(262, 0.12, 0.3, 0.25 * v); },
     tick() { note(880, 0, 0.08, 0.35); },
     flip() { buzz("medium"); [392, 523, 659].forEach((f, i) => note(f, i * 0.07, 0.2, 0.5, "triangle")); [659, 523, 392].forEach((f, i) => note(f, 0.25 + i * 0.07, 0.2, 0.45, "triangle")); },
     poof() { buzz("light"); noise(0, 0.25, 0.4, 2400, 1.2); },

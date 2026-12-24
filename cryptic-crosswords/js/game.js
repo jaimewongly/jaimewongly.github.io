@@ -187,6 +187,12 @@
     pour: (sec) => showSfx(LAB(5), (v) => pour(v, 0, sec, 0.085, 600, 1750)),
     // Last Drop: one small plip
     drip: () => buzz("light") || showSfx(LAB(5), (v) => { v.tone({ f: 880, to: 1560, glide: 0.05, dur: 0.11, vol: 0.09, attack: 0.002, lp: 4000 }); touch(v, 0, 0.02, 4200); }),
+    // Bump: Rosie's stand sets her back down on the trolley: a soft wooden bump, and the china gives a tiny rattle
+    land: () => showSfx(LAB(6), (v) => {
+      v.tone({ f: 230, to: 140, glide: 0.07, dur: 0.16, vol: 0.13, attack: 0.003 });
+      v.noise({ filter: "lowpass", f: 800, dur: 0.06, vol: 0.09, attack: 0.002 });
+      clink(v, 0.05, 1980, 0.018, 0.2, 0.6); clink(v, 0.12, 2350, 0.014, 0.2, 0.5);
+    }),
     // Phew: two soft cup notes going up
     phew: () => showSfx(LAB(2), (v) => { clink(v, 0, 1320, 0.03, 0.2, 0.7); clink(v, 0.11, 1760, 0.028, 0.2, 0.9); }),
   };
@@ -800,7 +806,7 @@
     const cellsEl = {};
     $("grid").querySelectorAll(".cell[data-i]").forEach((el) => { cellsEl[el.dataset.i] = el; });
     trolleyT0 = performance.now();
-    window.TeaTrolley.run({ onLand: () => buzz("medium") });   // Rosie bumps back down onto the trolley and the cookies jump
+    window.TeaTrolley.run({ onLand: () => buzz("medium") || trolleySfx.land() });   // Rosie bumps back down onto the trolley and the cookies jump
     { const B = window.TeaTrolley.BEATS;
       winTimers.push(setTimeout(() => trolleySfx.pour(B.pourLen / 1000), B.pour), setTimeout(trolleySfx.drip, B.drip), setTimeout(trolleySfx.phew, B.phew)); }
     $("lists").classList.add("ticking");
@@ -912,6 +918,9 @@
   document.addEventListener("visibilitychange", () => { if (document.hidden) persist(); else if (M && !S.done) timerStart = Date.now(); });
   drawSoundBtn();
   buildKeyboard();
+  // for the test robot, on this computer only: fill in the answer so the win show plays
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__cryptic = { solveIt() { if (!M || S.done) return false; Object.keys(M.sol).forEach((i) => { if (M.sol[i]) S.L[i] = M.sol[i]; }); S.started = true; if (allSolved()) { render(); win(); return true; } return false; } };
+
   layout();
   showPicker();
   if (!localStorage.getItem(HELP_KEY)) openHelp();

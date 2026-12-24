@@ -581,8 +581,8 @@
       if (c > 0 && c < 260) { const k = Math.sin(Math.min(1, c / 260) * Math.PI) * (c < 130 ? 1 : 0.7);
         host.style.transformOrigin = "50% 100%"; host.style.transform = `scale(${(1 + 0.07 * k).toFixed(3)}, ${(1 - 0.09 * k).toFixed(3)})`; }
       else host.style.transform = "";
-      if (t >= FALL && !burstAt) { burstAt = now; burst(); buzz("heavy"); }   // the yuzu hits Capy's head: a big thud
-      if (t >= FALL + SQ + HOP && !hopBuzzed) { hopBuzzed = true; buzz("light"); }   // its little hop lands again
+      if (t >= FALL && !burstAt) { burstAt = now; burst(); buzz("heavy"); sound("bonk"); }   // the yuzu hits Capy's head: a big thud
+      if (t >= FALL + SQ + HOP && !hopBuzzed) { hopBuzzed = true; buzz("light"); sound("pat"); }   // its little hop lands again
       if (burstAt) {
         const b = (now - burstAt) / 420;
         if (b >= 1) fx.innerHTML = "";
@@ -909,7 +909,7 @@
     return { play, N, INST };
   })();
 
-  const LAB_LEVEL = { sea: 1.161, dot: 1.047, clear: 0.7413, tap: 0.53 };
+  const LAB_LEVEL = { sea: 1.161, dot: 1.047, clear: 0.7413, tap: 0.53, bonk: 1.0 };
   const WIN_GAIN = 0.7;
   let winH = null;   // the playing win sound: a new puzzle or going home fades it out
   function stopWin() { if (winH) { winH.stop(); winH = null; } }
@@ -942,6 +942,17 @@
       else if (kind === EMPTY) LAB.play(actx, out, (v) => v.noise({ filter: "lowpass", f: 2400, to: 900, dur: 0.1, vol: 0.12, attack: 0.02 }), LAB_LEVEL.clear);
       // a button with no sound of its own: the house Soft Tick, a tiny wooden tick
       else if (kind === "tap") LAB.play(actx, out, (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: "triangle", lp: 3200, attack: 0.002 }), LAB_LEVEL.tap);
+      // the yuzu landing on Capy's head on the win card: a soft, round bonk with a little squish of peel, and a
+      // lighter pat as its small hop lands again
+      else if (kind === "bonk") LAB.play(actx, out, (v) => {
+        v.tone({ f: 420, to: 210, glide: 0.07, dur: 0.18, vol: 0.14, attack: 0.003, wet: 0.2 });
+        v.tone({ f: 840, to: 620, glide: 0.04, dur: 0.06, vol: 0.03, type: "triangle", lp: 2400, attack: 0.002 });
+        v.noise({ filter: "lowpass", f: 700, dur: 0.06, vol: 0.07, attack: 0.002 });
+      }, LAB_LEVEL.bonk);
+      else if (kind === "pat") LAB.play(actx, out, (v) => {
+        v.tone({ f: 330, to: 240, glide: 0.04, dur: 0.09, vol: 0.07, attack: 0.003, wet: 0.15 });
+        v.noise({ filter: "lowpass", f: 900, dur: 0.04, vol: 0.04, attack: 0.002 });
+      }, LAB_LEVEL.bonk);
       // the win: "Ukulele Luau", Jaime's Sound Lab pick (js/winsound.js through js/winfx.js), into the same
       // master volume; WIN_GAIN matches its peak to the old six-beep win
       else if (kind === "win" && window.WinSound) { stopWin(); winH = WinSound.play(actx, out, WIN_GAIN); }
@@ -1050,6 +1061,9 @@
   $("#how").addEventListener("click", () => { $("#how").hidden = true; save.seenHow = true; persist(); });
   $("#win").addEventListener("click", (e) => { if (e.target.id === "win") $("#win").hidden = true; });
   document.addEventListener("visibilitychange", saveProgress);
+
+  // for the test robot, on this computer only: fill in the answer so the win show plays
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__lagoons = { solveIt() { if (!P || won) return false; grid.forEach((v, i) => { if (P.sol[i] === SEA) grid[i] = SEA; else if (v === SEA) grid[i] = EMPTY; }); refresh(); return won; } };
 
   renderHome();
   if (!save.seenHow) howOpen();

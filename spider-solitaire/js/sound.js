@@ -195,6 +195,12 @@ window.SND = (() => {
       noise({ dur: 0.05, from: 3200, to: 1800, vol: 1.1, q: 0.9 });
       lab(1.6, (v) => v.bell({ f: 620 + Math.random() * 60, vol: 0.09, parts: INST.marimba, len: 0.4 }));
     },
+    // a card from the win show bouncing on the table: a small papery pat with a soft marimba tock under it. k walks
+    // the tock up a little scale and round again; v is how hard it landed (1 = a first landing, less for a rebound)
+    pat(k = 0, v = 1) {
+      noise({ dur: 0.04, from: 2800, to: 1500, vol: 0.55 * v, q: 0.9 });
+      lab(0.9 * v, (x) => x.bell({ f: [392, 440, 494, 587, 659, 587, 494, 440][k % 8], vol: 0.09, parts: INST.marimba, len: 0.35 }));
+    },
     // a hidden card turns over: a quick soft flick
     flip() { noise({ dur: 0.07, from: 5200, to: 2600, vol: 0.62, q: 1.1 }); },
     // one card of a new row being dealt (the game calls it for each, a little apart)

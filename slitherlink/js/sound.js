@@ -186,6 +186,16 @@ window.SND = (() => {
       lab(0.9, (v) => [0, 0.26].forEach((at, i) => [LN.A5, LN.Db6].forEach((f) =>
         v.tone({ at, f, dur: i ? 0.3 : 0.16, vol: 0.045, type: "triangle", lp: 2200, attack: 0.03, vib: [5.5, 5], wet: 0.2 }))));
     },
+    // the big engine pulling up on the win card. brake(): a soft hiss as its wheels spark; park(): it stops with a
+    // low, round thunk and lets out a long sigh of steam. No buzz of their own (the game sends the last one).
+    brake() { lab(0.9, (v) => v.noise({ filter: "bandpass", f: 3400, to: 1700, glide: 0.3, q: 1.6, dur: 0.36, vol: 0.035, attack: 0.06 })); },
+    park() {
+      lab(0.9, (v) => {
+        v.tone({ f: 170, to: 95, glide: 0.08, dur: 0.18, vol: 0.12, attack: 0.004 });
+        v.noise({ filter: "lowpass", f: 520, dur: 0.07, vol: 0.08, attack: 0.003 });
+        v.noise({ at: 0.03, filter: "bandpass", f: 1500, to: 700, glide: 0.9, q: 0.7, dur: 1.1, vol: 0.05, attack: 0.1, wet: 0.2 });
+      });
+    },
     // one soft puff of the engine's chugga-chugga; strong puffs are a touch louder and lower
     chug(strong) {
       if (strong && performance.now() - tootAt > 450) buzz("light");   // strong puffs only, after the whistle

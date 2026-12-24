@@ -148,7 +148,7 @@ window.SND = (() => {
   let winH = null, winT = 0;
 
   // loudness of each Sound Lab sound, matched to the sound it replaced
-  const LAB_LEVEL = { sun: 1.02, moon: 1.23, clear: 0.97, mistake: 1.76, line: 1.12, tap: 1.8 };
+  const LAB_LEVEL = { sun: 1.02, moon: 1.23, clear: 0.97, mistake: 1.76, line: 1.12, tap: 1.8, nuzzle: 1.1 };
 
   // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
   // A buzz fires when its note starts. Buzzes follow their own switch, not the sound switch.
@@ -173,6 +173,16 @@ window.SND = (() => {
     tick() { lab(LAB_LEVEL.clear, (v) => v.noise({ filter: "lowpass", f: 2400, to: 900, dur: 0.1, vol: 0.12, attack: 0.02 })); },
     // a button with no sound of its own: the house Soft Tick, a tiny wooden tick
     tap() { lab(LAB_LEVEL.tap, (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: "triangle", lp: 3200, attack: 0.002 })); },
+    // the win show's nuzzle: the sun and the moon lean in and touch: one soft, round "mwah" with both their notes in it,
+    // and three tiny glock twinkles as the hearts pop up between them
+    nuzzle() {
+      lab(LAB_LEVEL.nuzzle, (v) => {
+        v.tone({ at: 0.04, f: 500, to: 640, glide: 0.09, dur: 0.15, vol: 0.08, type: "sine", attack: 0.012, wet: 0.2 });
+        v.bell({ at: 0.06, f: LN.E5, vol: 0.05, parts: LINST.celesta, len: 0.5, wet: 0.35 });
+        v.bell({ at: 0.06, f: LN.A5, vol: 0.04, parts: LINST.glock, len: 0.35, wet: 0.3 });
+        [LN.C6, LN.E6, LN.A6].forEach((f, i) => v.bell({ at: 0.2 + i * 0.1, f, vol: 0.022, parts: LINST.glock, len: 0.3, wet: 0.35 }));
+      });
+    },
     // a rule break just appeared: "Sleepy Yawn" from the Sound Lab, a little wobbly yawn from the moon
     boop() { lab(LAB_LEVEL.mistake, (v) => v.tone({ f: LN.B4, to: LN.F5, glide: 0.12, dur: 0.24, vol: 0.12, type: "triangle", lp: 1600, attack: 0.03, vib: [6, 8] }), 0.06); },
     // a row or column is full and follows every rule: "Glock Pair" from the Sound Lab's house sounds
