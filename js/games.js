@@ -570,7 +570,7 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("roly-poly-lanes.v1"), b = d && typeof d.best === "number" ? d.best : null;
       return { stats: [b !== null && `Best ${b}`], cont: !!(d && d.game && typeof d.game === "object") }; } },
   // Teeny Golf (launched 2026-12-24). Cover buddy: Capy in his golf-ball hat with a putter. Saves in teeny-golf.v1: worlds[id] = { at: next hole, best: lowest total, cur: the ball mid-hole }, nine holes a world.
-  { id: "teeny-golf", name: "Teeny Golf", url: "/teeny-golf/", img: "img/teeny-golf.jpg", blurb: "Pull back to aim and let go to putt, round nine cozy worlds with a friend to hold the flag.", color: "#cfe8c0", tags: ["cozy", "action"],
+  { id: "teeny-golf", name: "Teeny Golf", url: "/teeny-golf/", img: "img/teeny-golf.jpg", blurb: "Pull back to aim and let go to putt, round eighteen cozy worlds with a friend to hold the flag.", color: "#cfe8c0", tags: ["cozy", "action"],
     read: (s) => { const d = s.json("teeny-golf.v1"), ws = d && d.worlds && typeof d.worlds === "object" ? s.vals(d.worlds).filter((w) => w && typeof w === "object") : [];
       const n = ws.filter((w) => typeof w.best === "number").length;
       return { stats: [n && `${n} world${n === 1 ? "" : "s"} done`], cont: ws.some((w) => (w.at > 0 && w.at < 9) || !!w.cur) }; } },
