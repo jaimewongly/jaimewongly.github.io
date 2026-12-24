@@ -352,8 +352,10 @@
     if (!L) return;
     const wrap = $("wrap"), aw = wrap.clientWidth - 8;
     const used = [".hf", ".bar", "#msg", ".controls"].reduce((a, q) => { const e = document.querySelector(q), cs = getComputedStyle(e); return a + e.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); }, 0);
-    const ah = Math.max(260, window.innerHeight - used - 6);
-    let k = Math.min(aw / L.SW, ah / L.H, 1.7);
+    const app = getComputedStyle($("app")), pads = parseFloat(app.paddingTop) + parseFloat(app.paddingBottom);
+    const ah = Math.max(260, window.innerHeight - used - pads - 6);
+    const tablet = window.innerWidth >= 700 && window.innerHeight >= 700;   // iPad: the bookcase may grow past 1.7x to fill the screen
+    let k = Math.min(aw / L.SW, ah / L.H, tablet ? 2.6 : 1.7);
     k = Math.max(k, Math.min(1, aw / L.SW) * (window.innerWidth < 360 ? 0.5 : 0.68));   // 320-wide phones may shrink further so the buttons stay on screen
     stage.style.transform = `scale(${k})`;
     wrap.style.height = L.H * k + "px";
@@ -691,7 +693,8 @@
     if (b.dataset.a === "card") { say(""); $("ribbon").hidden = false; } else $("next").click();
   });
   const how = $("how");
-  $("help").addEventListener("click", () => { if (how.showModal) how.showModal(); else how.setAttribute("open", ""); });
+  $("help").addEventListener("click", () => { if (how.showModal) how.showModal(); else how.setAttribute("open", ""); how.scrollTop = 0; });
+  how.addEventListener("click", () => how.close ? how.close() : how.removeAttribute("open"));   // a tap anywhere closes it, the card or around it (Jaime, 2026-12-23)
   const egRule = (r) => `<span class="chip">${chipInner(r)}</span>`;
   $("eg-only").innerHTML = egRule({ t: "only", chips: [{ k: "fam", v: "cat" }] });
   $("eg-no").innerHTML = egRule({ t: "no", chip: { k: "tie", v: "red" } });

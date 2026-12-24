@@ -11,7 +11,9 @@ body {
   overscroll-behavior: none;
 }
 button { touch-action: manipulation; font-family: inherit; color: inherit; }
-#app { display: flex; flex-direction: column; align-items: center; min-height: 100%; min-height: 100dvh; box-sizing: border-box; padding-bottom: env(safe-area-inset-bottom); }
+#app { display: flex; flex-direction: column; align-items: center; min-height: 100%; min-height: 100dvh; box-sizing: border-box;
+  padding-top: max(26px, calc(env(safe-area-inset-top) + 26px)); padding-bottom: env(safe-area-inset-bottom); }   /* title plate 26px below the notch (house rule, 2026-12-23) */
+#app > .hf { padding-top: 0; }
 
 /* level tabs and puzzle number, one row */
 .bar { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 2px 10px 6px; width: 100%; max-width: 560px; box-sizing: border-box; }
@@ -130,7 +132,8 @@ button { touch-action: manipulation; font-family: inherit; color: inherit; }
 @keyframes up { from { transform: translate(-50%, 40px); opacity: 0; } }
 
 dialog#how {
-  max-width: min(380px, 90vw); border: 3px solid var(--ink); border-radius: 20px; background: var(--paper); color: var(--ink);
+  box-sizing: border-box; width: min(380px, calc(100vw - 40px)); max-width: none;   /* side margins like the other games (it ran edge to edge on phones) */
+  max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 32px); overflow: auto; border: 3px solid var(--ink); border-radius: 20px; background: var(--paper); color: var(--ink);
   box-shadow: 0 5px 0 var(--ledge); padding: 16px 18px; font-family: inherit;
 }
 dialog#how::backdrop { background: rgba(122, 78, 50, .35); }
@@ -215,6 +218,29 @@ body.bg-felt .pick, body.bg-felt #msg, body.bg-blocks .pick, body.bg-blocks #msg
 .r-btns .btn { padding-left: 10px; padding-right: 10px; font-size: 15px; }
 #msg .say-btns { display: inline-flex; gap: 6px; margin-left: 6px; vertical-align: middle; }
 #msg .btn.sm { height: 44px; padding: 0 10px; font-size: 14px; }
+
+/* iPad (2026-12-23): the bookcase grows (game.js), and the buttons and words grow with it */
+@media (min-width: 700px) and (min-height: 700px) {
+  .bar { max-width: 820px; gap: 14px; padding-bottom: 10px; }
+  .tabs { gap: 7px; }
+  .tab { height: 42px; padding: 0 16px; font-size: 18px; border-radius: 14px; }
+  .pick { font-size: 18px; gap: 8px; }
+  #num { min-width: 80px; }
+  #num .hi { width: 19px; height: 19px; }
+  .nav { width: 42px; height: 42px; }
+  .nav svg { width: 22px; height: 22px; }
+  #msg { font-size: 18px; max-width: 640px; }
+  .controls { gap: 12px; padding: 10px 10px 16px; }
+  .btn { height: 52px; padding: 0 20px; font-size: 19px; border-radius: 16px; gap: 8px; }
+  .btn .hi { width: 24px; height: 24px; }
+  .ribbon { width: min(420px, 92vw); padding: 18px 20px; bottom: max(24px, calc(env(safe-area-inset-bottom) + 12px)); }
+  .ribbon h2 { font-size: 29px; }
+  .ribbon p { font-size: 18px; }
+  .r-btns .btn { font-size: 18px; padding-left: 14px; padding-right: 14px; }
+  #msg .btn.sm { height: 48px; font-size: 16.5px; }
+  dialog#how { width: min(460px, calc(100vw - 64px)); }
+  #how ul { font-size: 17px; }
+}
 
 /* 320-wide phones: keep the level tabs and puzzle arrows on one row so the bottom buttons stay on screen */
 @media (max-width: 359px) {
