@@ -258,3 +258,99 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
   .town-map .mv-spin, .town-map .mv-wheel, .town-map .mv-puff, .town-map .mv-float, .town-map .mv-train,
   .town-map .mv-sway, .town-map .mv-swing, .town-map .mv-drip, .town-map .mv-ferris { animation: none !important; }
 }
+
+/* ---------- the "New games!" notice board (Jaime, 2026-12-24): a town-hall cork board over the dimmed town ----------
+   The title sign sits on the board's top edge (it doesn't hang). Papers pinned on, each a little tilted. */
+.nb-dim { position: fixed; inset: 0; z-index: 60; background: rgba(70, 45, 30, .42); display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+  overscroll-behavior: contain; touch-action: manipulation; animation: nb-fade .2s ease-out both; }
+.nb-dim.out { animation: nb-fade .2s ease-in reverse both; }
+body.board-open { overflow: hidden; }
+.nb { position: relative; width: min(354px, 100%); margin-top: 28px; background: #8b5a3a; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 6px 0 #5e3a24;
+  padding: 14px; animation: nb-drop .42s cubic-bezier(.3, 1.35, .5, 1) both; }
+.nb-sign { position: absolute; left: 50%; top: -30px; transform: translateX(-50%); z-index: 3; margin: 0; width: max-content; max-width: calc(100% - 70px); padding: 5px 22px 6px;
+  background: #f0745c; border: 3px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 #b9533f; text-align: center; color: #fff8e8; }
+.nb-sign b { display: block; font-size: 26px; line-height: 1.15; font-weight: 800; }
+.nb-sign small { display: block; font-size: 11px; font-weight: 700; color: #ffe3d6; margin-top: -1px; }
+.nb-x { position: absolute; right: -10px; top: -12px; z-index: 4; width: 40px; height: 40px; border-radius: 50%; background: var(--cream); border: 2.5px solid var(--ink);
+  box-shadow: 0 3px 0 #c9a27c; display: grid; place-items: center; padding: 0; cursor: pointer; }
+.nb-x::after { content: ""; position: absolute; inset: -6px; }   /* a bigger place to tap, the same look */
+.nb-cork { border: 3px solid var(--ink); border-radius: 9px; background-color: #e2b27a; padding: 46px 12px 12px; max-height: calc(100dvh - 120px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow: auto;
+  background-image: radial-gradient(#c8925a 1.6px, transparent 2px), radial-gradient(#efc795 1.4px, transparent 1.8px); background-size: 23px 19px, 17px 23px; background-position: 0 0, 9px 7px; }
+.nb-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 14px; padding: 4px 4px 2px; }
+.nb-cork.small .nb-notes { grid-template-columns: repeat(3, 1fr); gap: 14px 9px; padding: 4px 0 2px; }
+.bn { position: relative; display: flex; flex-direction: column; align-items: center; padding: 11px 7px 7px; background: var(--paper, #fffaf3); border: 2.5px solid var(--ink); border-radius: 4px;
+  box-shadow: 0 3px 0 rgba(122, 78, 50, .35); transform: rotate(var(--tilt, 0deg)); text-align: center; color: var(--ink); text-decoration: none; font: inherit; cursor: pointer;
+  animation: nb-settle .34s ease-out both; animation-delay: calc(.16s + var(--k, 0) * .06s); -webkit-tap-highlight-color: transparent; }
+.bn img { display: block; width: 86%; height: auto; aspect-ratio: 1; object-fit: cover; border: 2.5px solid var(--ink); border-radius: 8px; background: #fff; }
+.bn b { display: block; margin-top: 6px; font-size: 14px; line-height: 1.1; font-weight: 800; }
+.bn small { display: block; margin-top: 2px; font-size: 11px; line-height: 1.2; font-weight: 700; color: #9a6a48; }
+.nb-cork.small .bn b { font-size: 12px; }
+.nb-cork.small .bn small { font-size: 9.5px; }
+.bn-more { justify-content: center; min-height: 118px; }
+.bn-more b { color: #f0745c; font-size: 13px; }
+.bn-more svg { margin-top: 8px; }
+.bn-lots { cursor: default; }
+.pin { position: absolute; top: -8px; left: 50%; margin-left: -8px; width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid var(--ink); box-sizing: border-box; background: var(--pin, #f0745c); }
+.pin::after { content: ""; position: absolute; left: 3px; top: 2.5px; width: 4px; height: 3px; border-radius: 50%; background: rgba(255, 255, 255, .75); }
+@media (hover: hover) and (pointer: fine) { .bn:hover { transform: rotate(var(--tilt, 0deg)) translateY(-2px); } }
+.bn:focus-visible, .nb-x:focus-visible, .nb-arrow:focus-visible { outline: 3px solid #8fd0f2; outline-offset: 2px; }
+.nb-foot { margin-top: 16px; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 13px; font-weight: 800; color: #fff4dc; }
+.nb-letter { position: relative; display: flex; align-items: center; gap: 9px; background: #fffaf3; border: 2.5px solid var(--ink); border-radius: 4px; box-shadow: 0 3px 0 rgba(122, 78, 50, .35);
+  padding: 8px 10px 7px; transform: rotate(-1deg); font-size: 12px; line-height: 1.25; font-weight: 700; color: var(--ink); margin: 0 18px; }
+.nb-letter svg { flex: none; }
+.nb-arrow { width: 44px; height: 34px; background: #fffaf3; border: 2.5px solid var(--ink); border-radius: 4px; font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; padding: 0; }
+.nb-arrow[data-bpage="prev"] { transform: rotate(-2deg); }
+.nb-arrow[data-bpage="next"] { transform: rotate(2deg); }
+.nb-arrow:disabled { opacity: .45; cursor: default; }
+.nb-hint { margin: 18px 0 0; padding: 6px 16px; background: var(--cream); border: 2.5px solid var(--ink); border-radius: 999px; box-shadow: 0 3px 0 #c9a27c; font-size: 13px; font-weight: 800; color: var(--ink); }
+.nb.turn .bn, .nb-dim .turn .bn { animation-name: nb-settle; }
+.nb:focus { outline: none; }
+/* a big screen (an iPad, a computer): a roomier board */
+@media (min-width: 700px) and (min-height: 700px) {
+  .nb { width: min(440px, 100%); }
+  .bn b { font-size: 15px; }
+  .nb-cork.small .bn b { font-size: 13px; }
+  .nb-cork.small .bn small { font-size: 10.5px; }
+}
+/* a small phone held upright (an iPhone SE): the same board, packed a little tighter */
+@media (max-height: 700px) and (orientation: portrait) {
+  .nb { margin-top: 24px; padding: 10px; }
+  .nb-sign { top: -26px; padding: 3px 18px 5px; }
+  .nb-sign b { font-size: 22px; }
+  .nb-cork { padding: 36px 9px 9px; }
+  .nb-notes { gap: 12px 10px; }
+  .bn { padding: 10px 5px 6px; }
+  .bn img { width: 70%; }
+  .bn b { font-size: 12.5px; margin-top: 4px; }
+  .bn small { font-size: 10px; }
+  .nb-cork.small .bn b { font-size: 11px; }
+  .nb-cork.small .bn small { font-size: 9px; }
+  .bn-more { min-height: 96px; }
+  .nb-foot { margin-top: 11px; }
+  .nb-letter { margin: 0 4px; padding: 5px 8px 4px; font-size: 11px; }
+  .nb-hint { margin-top: 12px; padding: 4px 12px; font-size: 12px; }
+}
+/* a short screen (a phone held sideways): one row of papers, smaller */
+@media (max-height: 560px) and (orientation: landscape) {
+  .nb { width: min(760px, 100%); margin-top: 22px; padding: 10px; }
+  .nb-sign { top: -24px; padding: 3px 18px 4px; }
+  .nb-sign b { font-size: 21px; }
+  .nb-cork { padding: 34px 10px 8px; }
+  .nb-cork .nb-notes, .nb-cork.small .nb-notes { grid-template-columns: repeat(var(--cols, 4), 1fr); gap: 10px; }
+  .nb-cork.n5 .nb-notes { --cols: 5; } .nb-cork.n6 .nb-notes { --cols: 6; } .nb-cork.n3 .nb-notes { --cols: 3; } .nb-cork.n2 .nb-notes { --cols: 2; } .nb-cork.n1 .nb-notes { --cols: 1; }
+  .nb-cork.n1 .nb-notes, .nb-cork.n2 .nb-notes { max-width: 340px; margin: 0 auto; }
+  .bn img { width: 72%; }
+  .bn b, .nb-cork.small .bn b { font-size: 12px; }
+  .bn-more { min-height: 0; }
+  .nb-foot { margin-top: 10px; }
+  .nb-letter { margin: 0 auto; max-width: 420px; padding: 5px 10px 4px; }
+  .nb-hint { display: none; }
+}
+@keyframes nb-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nb-drop { from { opacity: 0; transform: translateY(-28px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes nb-settle { from { opacity: 0; transform: rotate(var(--tilt, 0deg)) translateY(-10px); } to { opacity: 1; transform: rotate(var(--tilt, 0deg)); } }
+@media (prefers-reduced-motion: reduce) {
+  .nb { animation: nb-fade .2s ease-out both; }
+  .bn { animation: none; }
+}

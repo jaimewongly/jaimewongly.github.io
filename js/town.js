@@ -441,10 +441,113 @@
   // a game opened from here and then Back: the page may come from the back-forward cache
   addEventListener("pageshow", (e) => { if (e.persisted) { Object.assign(tapped, obj("arcade.played")); bar(); } });
 
+  // ---------- the "New games!" notice board (Jaime, 2026-12-24) ----------
+  // A town-hall cork board pops up over the town when games were added since this device last saw the board: one pinned
+  // paper per new game (cover, name, where it lives). Tap a paper to play; tap the town or the X to close; the cork
+  // and frame do nothing, so a near-miss never closes it. Closing counts the whole board as seen (pages not turned
+  // too); those games keep "New!" on their tiles. It comes back only when a newer game is added.
+  // First visit: nothing (everything is new then, and every tile says New!). A returning visitor from before the
+  // board sees the last 3 weeks' games they haven't opened. Up to 4 fit as big papers; past that, pages of six: five
+  // papers and a "...and N more new games!" paper that turns the page; at most the newest 12, then "and lots more!".
+  // Keys: arcade.board (the newest added date this device has been shown), arcade.lastVisit (today, every visit).
+  const ADDED = window.ARCADE_ADDED || {};
+  const BOARD_FROM = "2026-12-21";   // games.js dates every game from before the board to this day
+  const dayStr = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const BASE = (window.ARCADE_GAMES || []).filter((g) => !HIDDEN.includes(g.id) && !g.soon && ADDED[g.id]).map((g) => BY.get(g.id) || g);
+  const newest = BASE.reduce((m, g) => (ADDED[g.id] > m ? ADDED[g.id] : m), "");
+  const where = (g) => { const p = T.PLACES[PLACE[g.id]]; return p && PLACE[g.id] !== "clock" ? `at the ${p.name}` : "in the Town Square"; };
+  const PAPER = ["#fffaf3", "#fff1c4", "#ffe1e6", "#dff1fb"], PIN = ["#f0745c", "#8fd0f2", "#ffd166", "#9fe0b8", "#f9aebd"], TILT = [-3, 2.5, 2, -2.5, -2, 3];
+  let board = null, bPages = [], bAt = 0;
+  function boardList() {
+    if (q.get("board") === "demo") return BASE.slice().sort((a, b) => (ADDED[b.id] > ADDED[a.id] ? 1 : ADDED[b.id] < ADDED[a.id] ? -1 : 0)).slice(0, +(q.get("n") || 4));
+    const seen = raw("arcade.board"), last = raw("arcade.lastVisit");
+    const back = seen || last || raw("arcade.towntip") || raw("arcade.townseen") || Object.keys(tapped).length;
+    if (!back || !newest) { if (newest) put("arcade.board", newest); return []; }   // a first visit: nothing
+    let cut = seen || (last && /^\d{4}-\d\d-\d\d$/.test(last) ? last : "");
+    if (!cut) { const d = new Date(); d.setDate(d.getDate() - 21); cut = dayStr(d); }   // from before the board: the last 3 weeks
+    if (cut < BOARD_FROM) cut = BOARD_FROM;   // the games that were here before the board never go on it
+    if (q.get("board") === "show") cut = "";
+    return BASE.filter((g) => ADDED[g.id] > cut && !played(g)).sort((a, b) => (ADDED[b.id] > ADDED[a.id] ? 1 : ADDED[b.id] < ADDED[a.id] ? -1 : 0));
+  }
+  function boardPages(list) {
+    const shown = list.slice(0, 12), extra = list.length > 12;
+    if (shown.length <= 4 && !extra) return [shown.map((g) => ({ g }))];
+    const pages = []; let i = 0;
+    for (;;) {
+      const rem = shown.length - i;
+      if (rem + (extra ? 1 : 0) <= 6) { const pg = shown.slice(i).map((g) => ({ g })); if (extra) pg.push({ lots: true }); pages.push(pg); break; }
+      const pg = shown.slice(i, i + 5).map((g) => ({ g })); pg.push({ more: list.length - (i + 5) }); pages.push(pg); i += 5;
+    }
+    return pages;
+  }
+  function paper(n, k) {
+    const st = `--tilt:${TILT[k % TILT.length]}deg;--paper:${PAPER[k % PAPER.length]};--pin:${PIN[k % PIN.length]};--k:${k}`;
+    if (n.more != null) return `<button type="button" class="bn bn-more" data-bpage="next" style="${st}"><i class="pin"></i><b>...and ${n.more} more new game${n.more === 1 ? "" : "s"}!</b>
+      <svg viewBox="0 0 46 22" width="46" height="22" aria-hidden="true"><path d="M3 11 H35 M27 3 L37 11 L27 19" fill="none" stroke="#7a4e32" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><small>tap to turn the page</small></button>`;
+    if (n.lots) return `<div class="bn bn-more bn-lots" style="${st}"><i class="pin"></i><b>and lots more!</b><small>Search the town to find them all</small></div>`;
+    const g = n.g;
+    return `<a class="bn" href="${g.url}${g.q || ""}" data-bid="${g.id}" style="${st}" aria-label="Play ${esc(g.name)}, ${esc(where(g))}"><i class="pin"></i><img src="${g.img}" alt="" width="480" height="480" decoding="async"><b>${esc(g.name)}</b><small>${esc(where(g))}</small></a>`;
+  }
+  function drawBoard() {
+    const pg = bPages[bAt], big = bPages.length === 1 && pg.length <= 4, many = bPages.length > 1;
+    const cork = board.querySelector(".nb-cork");
+    cork.className = `nb-cork ${big ? "big" : "small"} n${pg.length}`;
+    board.querySelector(".nb-notes").innerHTML = pg.map(paper).join("");
+    board.querySelector(".nb-foot").innerHTML = many
+      ? `<button type="button" class="nb-arrow" data-bpage="prev" aria-label="Page before"${bAt ? "" : " disabled"}>&#9664;</button><span>Page ${bAt + 1} of ${bPages.length}</span><button type="button" class="nb-arrow" data-bpage="next" aria-label="Next page"${bAt < bPages.length - 1 ? "" : " disabled"}>&#9654;</button>`
+      : `<div class="nb-letter"><i class="pin"></i><svg viewBox="0 0 30 22" width="30" height="22" aria-hidden="true"><rect x="1.5" y="1.5" width="27" height="19" rx="3" fill="#ffd9a0" stroke="#7a4e32" stroke-width="2.5"/><path d="M2.5 3 L15 12.5 L27.5 3" fill="none" stroke="#7a4e32" stroke-width="2.5" stroke-linejoin="round"/><circle cx="15" cy="12.5" r="3" fill="#f0745c" stroke="#7a4e32" stroke-width="1.8"/></svg><span>Welcome back! Find them in town, or search for them up top.</span></div>`;
+    board.classList.remove("turn"); void board.offsetWidth; board.classList.add("turn");
+  }
+  function boardSeen() { if (newest) put("arcade.board", newest); }
+  function closeBoard() {
+    if (!board) return;
+    boardSeen(); const b = board; board = null; document.body.classList.remove("board-open");
+    b.classList.add("out"); setTimeout(() => b.remove(), 220);
+  }
+  function openBoard() {
+    const list = boardList(); if (!list.length) return false;
+    bPages = boardPages(list); bAt = 0;
+    board = document.createElement("div");
+    board.className = "nb-dim"; board.id = "board";
+    board.innerHTML = `<div class="nb" role="dialog" aria-modal="true" aria-labelledby="nb-h" tabindex="-1">
+      <h2 class="nb-sign" id="nb-h"><b>New games!</b><small>posted by the Town Hall</small></h2>
+      <button type="button" class="nb-x" data-bclose aria-label="Close the notice board">${X}</button>
+      <div class="nb-cork"><div class="nb-notes"></div><div class="nb-foot"></div></div></div>
+      <p class="nb-hint">Tap the town or the X to close</p>`;
+    document.body.appendChild(board); document.body.classList.add("board-open");
+    drawBoard();
+    board.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const t = e.target;
+      if (t.closest("[data-bclose]") || !t.closest(".nb")) { e.preventDefault(); buzz("light"); closeBoard(); return; }
+      const pgb = t.closest("[data-bpage]");
+      if (pgb) { e.preventDefault(); buzz("light"); const n = bAt + (pgb.dataset.bpage === "prev" ? -1 : 1); if (n >= 0 && n < bPages.length) { bAt = n; drawBoard(); } return; }
+      const a = t.closest("a[data-bid]");
+      if (a) { buzz("select"); tapped[a.dataset.bid] = Date.now(); put("arcade.played", tapped); boardSeen(); return; }   // the link goes on to the game
+      // the cork, the frame, the sign: nothing
+    });
+    setTimeout(() => { const nb = board && board.querySelector(".nb"); if (nb) nb.focus({ preventScroll: true }); }, 60);   // the board itself, so no ring shows on a tap
+    return true;
+  }
+  document.addEventListener("keydown", (e) => {
+    if (!board) return;
+    if (e.key === "Escape") { e.stopImmediatePropagation(); closeBoard(); }
+    else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const n = bAt + (e.key === "ArrowLeft" ? -1 : 1); if (n >= 0 && n < bPages.length) { bAt = n; drawBoard(); } }
+    else if (e.key === "Tab") {   // keep the keys inside the board while it's up
+      const f = [...board.querySelectorAll("a, button:not([disabled])")]; if (!f.length) return;
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    }
+  }, true);
+  addEventListener("pagehide", () => { if (board) boardSeen(); });
+
   // ---------- start ----------
-  put("arcade.townseen", raw("arcade.townseen") || String(Date.now()));
   // being here is choosing Town: every "back to the arcade" link (index.html) now brings this visitor back here
   put("arcade.view", "town");
+  const boardUp = !q.get("open") && !q.get("swap") && openBoard();
+  put("arcade.lastVisit", dayStr(new Date()));
+  if (boardUp) put("arcade.towntip", raw("arcade.towntip") || String(Date.now()));   // the board stands in for the first tip
+  put("arcade.townseen", raw("arcade.townseen") || String(Date.now()));
   setupTip(); header(); bar(); render(); showPanel(); dressFavourites();
   if (q.get("open")) { const id = q.get("open"); if (id === "edit") openSheet("edit", null); else if (id === "favs") openSheet(wide() ? "place" : "favs", "clock"); else if (T.PLACES[id]) openSheet("place", id); }
   if (q.get("swap") && T.PLACES[q.get("swap")]) openSheet("edit", q.get("swap"));

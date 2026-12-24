@@ -19,6 +19,28 @@
 // result and no offline pre-load.
 window.ARCADE_HIDDEN = ["flying-pig-racers", "lets-go-fishing", "moss-and-pip", "snack-snake", "cookie-rush", "cozy-kitchen"];  // cookie-rush and cozy-kitchen retired by Jaime 2026-12-21 (cozy-kitchen: "not polished enough ... now that we have Cookie Box"); their pages stay online
 
+
+// ADDED: the day each game joined the arcade (YYYY-MM-DD), for the town's "New games!" notice board (Jaime, 2026-12-24).
+// The board pops up when a game was added since this device last saw it. Games from before the board all read
+// 2026-12-21; a new game gets the day it launches. A game without a date is never on the board.
+window.ARCADE_ADDED = {
+  "chess-pals": "2026-12-21", "sunny-stacks": "2026-12-21", "carrot-patch": "2026-12-21",
+  "double-bubble": "2026-12-21", "sunny-slice": "2026-12-21", "spider-solitaire": "2026-12-21",
+  "sparkle-swap": "2026-12-21", "teacup-cryptics": "2026-12-21", "tile-garden": "2026-12-21",
+  "fours-company": "2026-12-21", "patchwork-sums": "2026-12-21", "little-lagoons": "2026-12-21",
+  "picross": "2026-12-21", "fish-tanks": "2026-12-21", "noon-and-moon": "2026-12-21",
+  "little-constellations": "2026-12-21", "lantern-festival": "2026-12-21", "parcel-post": "2026-12-21",
+  "big-top-meadow": "2026-12-21", "yarn-paws": "2026-12-21", "snowfall-stars": "2026-12-21",
+  "sock-drawer": "2026-12-21", "cookie-box": "2026-12-21", "circuit-trace": "2026-12-21",
+  "hamster-tubes": "2026-12-21", "carousel": "2026-12-21", "stuffy-sort": "2026-12-21", "sweet-sleuth": "2026-12-21",
+  "dress-up": "2026-12-21", "kakuro": "2026-12-21", "plain-crossword": "2026-12-21", "balloon-heights": "2026-12-21",
+  "bath-time": "2026-12-23", "snug-lunch": "2026-12-23", "beetle-match": "2026-12-23", "roly-poly-lanes": "2026-12-24",
+  "teeny-golf": "2026-12-24", "little-pinball": "2026-12-24", "cake-stacks": "2026-12-21", "masyu": "2026-12-21",
+  "slitherlink": "2026-12-21", "crossroads": "2026-12-21", "galaxies": "2026-12-21", "balance": "2026-12-21",
+  "toy-box": "2026-12-21",
+};
+
+
 // KIND: the classic puzzle type, shown small under each tile's name (Jaime, 2026-12-21: "it would be enticing").
 // Mostly the portfolio's labels, kept short. Also searchable. A game with no entry just shows no line.
 window.ARCADE_KIND = {
@@ -544,7 +566,7 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("beetlematch.v1"), n = d && Array.isArray(d.found) ? d.found.length : 0;
       return { stats: [n && `${n} beetle${n === 1 ? "" : "s"} found`], cont: !!(d && d.game && Array.isArray(d.game.cards)) }; } },
   // Roly Poly Lanes (launched 2026-12-24). Cover buddy: Cheese in a coral bow tie. Saves in roly-poly-lanes.v1: best = top score, games = games finished, game = the one in progress.
-  { id: "roly-poly-lanes", name: "Roly Poly Lanes", url: "/roly-poly-lanes/", img: "img/roly-poly-lanes.jpg", blurb: "Swipe up to roll and knock down the pins, ten cozy frames on your own or taking turns with a friend.", color: "#c9d2f5", tags: ["cozy", "action"],
+  { id: "roly-poly-lanes", name: "Roly Poly Lanes", url: "/roly-poly-lanes/", img: "img/roly-poly-lanes.jpg", blurb: "Pull back and let go to roll and knock down the pins, ten cozy frames on your own or taking turns with a friend.", color: "#c9d2f5", tags: ["cozy", "action"],
     read: (s) => { const d = s.json("roly-poly-lanes.v1"), b = d && typeof d.best === "number" ? d.best : null;
       return { stats: [b !== null && `Best ${b}`], cont: !!(d && d.game && typeof d.game === "object") }; } },
   // Teeny Golf (launched 2026-12-24). Cover buddy: Capy in his golf-ball hat with a putter. Saves in teeny-golf.v1: worlds[id] = { at: next hole, best: lowest total, cur: the ball mid-hole }, nine holes a world.
