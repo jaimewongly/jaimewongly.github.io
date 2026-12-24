@@ -20,6 +20,7 @@ window.WINS = (() => {
   const outBack = (p) => 1 + 2.4 * Math.pow(p - 1, 3) + 1.4 * Math.pow(p - 1, 2);
   const bump = (t, s, d) => { const p = (t - s) / d; return p <= 0 || p >= 1 ? 0 : Math.sin(p * Math.PI); };
   const END = 13.2, FLY0 = 6.8, FLY1 = 10.0, PAL = 10.5;
+  const PAL_UP = 0.6 * (1 - 1.4 / 2.4);   // when outBack first reaches the top: the friend is all the way up, 0.25 s into the 0.6 s pop
 
   function play(host, o) {
     const W = host.clientWidth || window.innerWidth, H = host.clientHeight || window.innerHeight;
@@ -60,7 +61,10 @@ window.WINS = (() => {
     const palH = Math.min(H * 0.3, 240); pal.style.setProperty("--ph", palH + "px");
 
     let flapped = new Set();
+    // haptics on the show's own moments (the tune's beats buzz in SND.march): the first beetle lifts off, the friend is up
+    const cues = o.reduced || o.manual ? [] : [[FLY0, "light"], [PAL + PAL_UP, "medium"]];
     function frame(t) {
+      while (cues.length && t >= cues[0][0]) SND.buzz(cues.shift()[1]);
       root.style.opacity = String(o.reduced ? 1 : clamp(t / 0.5));
       for (const b of bs) {
         const { el, wing, i } = b;

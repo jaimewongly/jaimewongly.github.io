@@ -177,8 +177,9 @@ window.SND = (() => {
   }
   const BEAT = 60 / 132;
   function march(at = 0) {
-    // strong beats of the tune: the parade sets off, the second phrase, the lift-off, the big finish (success comes from the game)
-    [["medium", 0.04], ["light", 8 * BEAT], ["medium", 13 * BEAT], ["light", 17 * BEAT], ["medium", 24.5 * BEAT]].forEach(([k, t]) => buzz(k, at + t));
+    // strong beats of the tune: the parade sets off, the second phrase, the last note of the march (the hop), the rising run,
+    // the big last chord. The show adds its own for the first lift-off and the friend (js/wins.js); success comes from the game.
+    [["medium", 0.04], ["light", 8 * BEAT], ["medium", 13 * BEAT], ["light", 17 * BEAT], ["medium", 25 * BEAT]].forEach(([k, t]) => buzz(k, at + t));
     hush();
     const c = ensure(); if (!c || !master) return;
     musicBus = c.createGain(); musicBus.connect(master);
