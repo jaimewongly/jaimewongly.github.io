@@ -40,7 +40,7 @@ window.KIT_ART = (() => {
     const im = new Image();
     im.onload = () => { (SP[w] = SP[w] || {})[k] = { im, ax, ay, w: im.naturalWidth || im.width, h: im.naturalHeight || im.height }; res(); };
     im.onerror = () => res();
-    im.src = 'img/' + src + '?v=tg5';
+    im.src = 'img/' + src + '?v=tg6';
   })))).then(() => { if (onReady) onReady(); });
   const has = (T, k) => !!(SP[T.id] && SP[T.id][k]);
   function sp(ctx, T, k, x, y, s = 1, rot = 0, sy) {
@@ -356,7 +356,7 @@ window.KIT_ART = (() => {
     const hit = c.hit || 0, r = c.r;
     const key = c.kind === 'truffle' ? 'truffle-' + (c.flavor || 'dark') : BSPR[c.kind];
     if (key && has(T, key)) {   // the artist's piece, with its squash frame on a hit
-      const base = SP[T.id][key], sz = c.kind === 'suitcase' ? (r * 2.6) / base.w : c.kind.startsWith('acorn') ? (r * 2.25) / base.w : (r * 2) / 28;
+      const base = SP[T.id][key], sz = c.kind === 'suitcase' ? (r * 2.6) / base.w : c.kind === 'acorn' ? r / 13 : c.kind === 'acornBig' ? r / 17 : (r * 2) / 28;
       sp(ctx, T, hit > 0.25 && has(T, key + '-squash') ? key + '-squash' : key, c.x, c.y, sz, c.rot || 0);
       return;
     }

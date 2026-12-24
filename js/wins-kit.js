@@ -8,7 +8,7 @@ window.WINS_KIT = (() => {
   const pop = (p) => (p <= 0 ? 0 : p >= 1 ? 1 : 0.4 + (0.75 * Math.sin(p * Math.PI * 0.6)) / Math.sin(Math.PI * 0.6));
   const K = () => window.KIT_ART, SND = () => window.SND;
   const signs = {};
-  const signImg = (name) => { if (!signs[name]) { signs[name] = new Image(); signs[name].src = `img/ui/sign-${name}.svg?v=tg5`; } return signs[name]; };
+  const signImg = (name) => { if (!signs[name]) { signs[name] = new Image(); signs[name].src = `img/ui/sign-${name}.svg?v=tg6`; } return signs[name]; };
 
   // The shared stage: sizing, the schedule of cues, confetti, tap to skip, the card at the end.
   function stage(o, spec) {
@@ -228,33 +228,42 @@ window.WINS_KIT = (() => {
       ],
       tick(dt, st, W, H, t) { for (const l of leaves) { l.y += l.vy * dt; l.ph += dt * 2; } },
       draw(ctx, W, H, t, st) {
-        st.sign(W / 2, H * 0.05 + (1 - ease(t / 0.9)) * -H * 0.4, Math.min(140, W * 0.34));
-        const y = H * 0.66, s = Math.min(W / 380, 1.4);
-        // the big branch across the screen
-        ctx.beginPath(); ctx.moveTo(-10, y + 22 * s); ctx.bezierCurveTo(W * 0.3, y + 34 * s, W * 0.7, y + 10 * s, W + 10, y + 26 * s); ctx.lineTo(W + 10, y + 62 * s); ctx.bezierCurveTo(W * 0.7, y + 46 * s, W * 0.3, y + 70 * s, -10, y + 58 * s); ctx.closePath();
-        ctx.fillStyle = '#b98560'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke();
-        ctx.fillStyle = '#dcae78'; ctx.beginPath(); ctx.moveTo(-10, y + 30 * s); ctx.bezierCurveTo(W * 0.3, y + 42 * s, W * 0.7, y + 18 * s, W + 10, y + 34 * s); ctx.lineTo(W + 10, y + 40 * s); ctx.bezierCurveTo(W * 0.7, y + 26 * s, W * 0.3, y + 50 * s, -10, y + 38 * s); ctx.closePath(); ctx.fill();
-        // leaf clusters on the branch, blossoms opening along it
-        [0.08, 0.5, 0.92].forEach((q, i) => K() && K().sp(ctx, 'tree', 'leaf-cluster', W * q, y + 30 * s, 1.1 * s, (i - 1) * 0.3));
+        st.sign(W / 2, H * 0.05 + (1 - ease(t / 0.9)) * -H * 0.4, Math.min(150, W * 0.36));
+        const s = Math.min(W / 360, 1.5), rows = [{ y: H * 0.5, n: 5, i0: 0, dir: 1 }, { y: H * 0.74, n: 4, i0: 5, dir: -1 }];
+        const branch = (y, dir) => {   // a branch growing in from one side
+          const x0 = dir > 0 ? -10 : W + 10, x1 = dir > 0 ? W * 0.94 : W * 0.06;
+          ctx.beginPath(); ctx.moveTo(x0, y + 4 * s); ctx.quadraticCurveTo((x0 + x1) / 2, y + 14 * s, x1, y + 8 * s); ctx.lineTo(x1, y + 24 * s); ctx.quadraticCurveTo((x0 + x1) / 2, y + 40 * s, x0, y + 40 * s); ctx.closePath();
+          ctx.fillStyle = '#b98560'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x0, y + 14 * s); ctx.quadraticCurveTo((x0 + x1) / 2, y + 22 * s, x1, y + 15 * s); ctx.strokeStyle = '#dcae78'; ctx.lineWidth = 5 * s; ctx.stroke();
+          K() && K().sp(ctx, 'tree', 'leaf-cluster', x1, y + 22 * s, 1.3 * s, dir * 0.5);
+        };
         const bp = (t - BLOOM) / 0.6;
-        if (bp > 0) for (let i = 0; i < 7; i++) { const q = (i + 0.5) / 7, b = pop(bp - i * 0.12); if (b > 0) K() && K().sp(ctx, 'tree', 'blossom', W * q, y + 46 * s + Math.sin(i * 2) * 6, b * 1.3 * s); }
-        // nine acorns drop and settle in a row on the branch
-        const gap = (W - 40) / 9, r = Math.min(20, gap * 0.42);
-        for (let i = 0; i < 9; i++) {
-          const p = (t - (AC0 + i * GAP)) / 0.3; if (p <= 0) continue;
-          const ax = 20 + gap * (i + 0.5), ay = y + 12 * s + Math.sin((ax / W) * Math.PI) * 4 - r * 0.6;
-          const bounce = p > 1 && p < 1.7 ? Math.sin((p - 1) * Math.PI / 0.7) * 10 * s : 0;
-          const yy = p < 1 ? ay - (1 - p * p) * H * 0.6 : ay - bounce;
-          st.token(ax, yy, i, r);
-        }
-        // the caterpillar inches along the branch
-        const cp = (t - CAT0) / 4.5;
+        rows.forEach((rw, ri) => {
+          branch(rw.y, rw.dir);
+          if (bp > 0) for (let k = 0; k < 4; k++) { const b = pop(bp - (k + ri * 4) * 0.08); if (b > 0) K() && K().sp(ctx, 'tree', 'blossom', W * (0.14 + k * 0.24) + ri * 24, rw.y + 32 * s, b * 1.4 * s); }
+          const gap = Math.min(70 * s, (W - 30) / rw.n);
+          for (let q = 0; q < rw.n; q++) {
+            const i = rw.i0 + q, p = (t - (AC0 + i * GAP)) / 0.3; if (p <= 0) continue;
+            const ax = W / 2 + (q - (rw.n - 1) / 2) * gap, ay = rw.y + 6 * s - 20 * s;
+            const bounce = p > 1 && p < 1.7 ? Math.sin(((p - 1) * Math.PI) / 0.7) * 12 * s : 0;
+            const yy = p < 1 ? ay - (1 - p * p) * H * 0.55 : ay - bounce;
+            const big = st.scores[i] === 1;   // a hole in one gets the big acorn
+            if (!(K() && K().sp(ctx, 'tree', big ? 'acorn-big' : 'acorn', ax, yy, (big ? 1.2 : 1.45) * s))) st.token(ax, yy, i, 18 * s);
+            if (p >= 1) {
+              const bx = ax + 15 * s, by = yy - 22 * s, br = 11 * s;
+              ctx.beginPath(); ctx.arc(bx, by, br, 0, TAU); ctx.fillStyle = '#fffaf3'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = OUT; ctx.stroke();
+              ctx.fillStyle = OUT; ctx.font = `600 ${Math.round(br * 1.3)}px Fredoka, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(st.scores[i] || ''), bx, by + 1);
+            }
+          }
+        });
+        // the caterpillar inches along the lower branch
+        const cp = (t - CAT0) / 5;
         if (cp > 0) {
-          const cx = -40 + cp * (W + 80), bunch = Math.floor(t * 2.4) % 2 === 1;
-          K() && K().sp(ctx, 'tree', bunch ? 'caterpillar-bunch' : 'caterpillar', cx, y + 26 * s - 6, 1.1 * s);
+          const y = rows[1].y, cx = W + 50 - cp * (W + 100), bunch = Math.floor(t * 2.4) % 2 === 1;
+          ctx.save(); ctx.translate(cx, y + 2 * s); ctx.scale(-1, 1); K() && K().sp(ctx, 'tree', bunch ? 'caterpillar-bunch' : 'caterpillar', 0, 0, 1.4 * s); ctx.restore();
         }
         // falling leaves, swaying
-        for (const l of leaves) { if (l.y > H + 20) continue; K() && K().sp(ctx, 'tree', l.k, l.x + Math.sin(l.ph) * 18, l.y, 0.9, Math.sin(l.ph) * 0.6); }
+        for (const l of leaves) { if (l.y > H + 20) continue; K() && K().sp(ctx, 'tree', l.k, l.x + Math.sin(l.ph) * 18, l.y, 1.1 * s, Math.sin(l.ph) * 0.6); }
       },
     };
     return stage(o, spec);
