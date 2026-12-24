@@ -152,7 +152,7 @@ window.SND = (() => {
   // loudness pass (sound-lab volume check, main sounds near -32): per-voice trims for the kit's bumps and each
   // world's ambience, so every world sits at the same level
   const HIT_K = { clink: 0.72, bonk: 0.72, knock: 1.6, paper: 2.0, whoosh: 2.5, thup: 1.3, toot: 1.3, splash: 1.3 };
-  const AMB_K = { tree: 2.4, fair: 2.3, train: 1.3, harbour: 1.3, castle: 0.6, choc: 0.63, tea: 0.85, space: 0.75 };
+  const AMB_K = { bakery: 1.0, tree: 2.4, fair: 2.3, train: 1.3, harbour: 1.3, castle: 0.6, choc: 0.63, tea: 0.85, space: 0.75 };
 
   // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
   // A buzz fires when its note starts (OFFSET = lab()'s own lead-in). Buzzes follow their own switch, not the sound
@@ -298,6 +298,9 @@ window.SND = (() => {
           [0, 0.16].forEach((t, i) => v.bell({ at: t, f: i ? LN.A6 : LN.E7, vol: 0.02, parts: LINST.glock, len: 0.35, wet: 0.5 }));
         } else if (kind === 'fair') {   // a few notes of the carousel organ, far away
           [[LN.C5, 0], [LN.E5, 0.22], [LN.G5, 0.44], [LN.E5, 0.66]].forEach(([f, t]) => v.tone({ at: t, f, dur: 0.2, vol: 0.012, type: 'square', lp: 1200, attack: 0.02, wet: 0.6 }));
+        } else if (kind === 'bakery') {   // a whisk taps the bowl a few times, then the oven timer gives a soft ding
+          for (let i = 0; i < 5; i++) v.noise({ at: i * 0.11, filter: 'bandpass', f: 2600, dur: 0.035, vol: 0.01, q: 2 });
+          v.bell({ at: 1.1, f: LN.A6, vol: 0.018, parts: LINST.glock, len: 0.9, wet: 0.5 });
         } else if (kind === 'space') {   // a soft shimmer, and one twinkle
           [LN.C5, LN.G5].forEach((f) => v.tone({ f, dur: 1.6, vol: 0.01, type: 'sine', attack: 0.7, wet: 0.7, vib: [0.6, 2] }));
           v.bell({ at: 1.0, f: LN.E7, vol: 0.02, parts: LINST.celesta, len: 0.8, wet: 0.7 });
@@ -331,6 +334,9 @@ window.SND = (() => {
         // the carousel: an oom-pah-pah waltz on the fairground organ
         fair: { inst: 'organ', notes: [[LN.E5, 0], [LN.G5, 0.21], [LN.C6, 0.42], [LN.B5, 0.63], [LN.A5, 0.84], [LN.G5, 1.05], [LN.A5, 1.26], [LN.B5, 1.47], [LN.C6, 1.68], [LN.E6, 1.9]],
           chords: [[0, [LN.C3]], [0.21, [LN.E4, LN.G4]], [0.42, [LN.E4, LN.G4]], [0.63, [LN.G3]], [0.84, [LN.D4, LN.F4]], [1.05, [LN.D4, LN.F4]], [1.26, [LN.G3]], [1.47, [LN.D4, LN.G4]], [1.9, [LN.C3, LN.C4, LN.G4]]], extra: (v) => {} },
+        // the bakery: a bouncy little music-box tune, and the oven timer to finish
+        bakery: { inst: 'musicBox', notes: [[LN.C5, 0], [LN.E5, 0.18], [LN.G5, 0.36], [LN.E5, 0.54], [LN.F5, 0.72], [LN.A5, 0.9], [LN.G5, 1.08], [LN.E5, 1.26], [LN.D5, 1.44], [LN.G5, 1.62], [LN.C6, 1.9]],
+          chords: [[0, [LN.C4, LN.G4]], [0.72, [LN.F3, LN.C4]], [1.44, [LN.G3, LN.D4]], [1.9, [LN.C4, LN.G4]]], extra: (v) => [0, 0.16].forEach((t) => v.bell({ at: 2.25 + t, f: LN.A6, vol: 0.035, parts: LINST.glock, len: 0.7, wet: 0.4 })) },
         // space: a dreamy climbing arpeggio, and a shimmer of stars
         space: { inst: 'celesta', notes: [[LN.C5, 0], [LN.G5, 0.15], [LN.D6, 0.3], [LN.E6, 0.45], [LN.A5, 0.66], [LN.E6, 0.81], [LN.B6, 0.96], [LN.G6, 1.2], [LN.D6, 1.4], [LN.C7, 1.9]],
           chords: [[0, [LN.C4, LN.G4]], [0.66, [LN.A3, LN.E4]], [1.2, [LN.F3, LN.C4]], [1.9, [LN.C4, LN.G4]]], extra: (v) => { for (let i = 0; i < 6; i++) v.bell({ at: 2.0 + i * 0.09, f: [LN.C7, LN.G6, LN.E7, LN.D7, LN.A6, LN.G7][i], vol: 0.025, parts: LINST.celesta, len: 0.7, wet: 0.6 }); } },

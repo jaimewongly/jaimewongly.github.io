@@ -27,6 +27,9 @@ window.KIT_ART = (() => {
     harbour: { ...base, id: 'harbour', gap: true, bridge: 'dock-bridge', flag: '#f2903d', floor: '#d9b98c', floor2: '#e6c99f', plank: '#c4a175', rail: '#8b6a4a', railHi: '#a88563', bolt: '#e6c99f', block: '#7a5a3e', blockTop: '#957255',
       slope: '#a9d6f1', chevron: '#e3f2fb', slow: '#c8b48e', brass: '#efc15a', brassIn: '#fff1c9', water: '#8fc8ee', water2: '#b5dcf3', boat: '#e8694f',
       confetti: ['#8fc8ee', '#e8694f', '#fffaf3', '#efc15a', '#9bd583'], floorStyle: 'dock' },
+    bakery: { ...base, id: 'bakery', sprRail: true, flag: '#7fd1a6', floor: '#ecd0a2', floor2: '#f4ddb6', plank: '#dcb47e', rail: '#d9973f', railHi: '#f0bd66', railLo: '#b8782f', bolt: '#fff1d6', block: '#e3ae63', blockTop: '#f3cc8a',
+      slope: '#c9c1b4', chevron: '#fffaf3', slow: '#fbf6ec', brass: '#efc15a', brassIn: '#fff1c9', dough: '#f8e6c4', glaze: '#f6d36b',
+      confetti: ['#f6d36b', '#9bd583', '#e8694f', '#fffaf3', '#c98a3f'], floorStyle: 'boards' },
     fair: { ...base, id: 'fair', sprRail: true, flag: '#35b0a6', floor: '#fff3d9', floor2: '#fffaf0', plank: '#f6e3bd', rail: '#e8554a', railHi: '#f58b7d', block: '#e8554a', blockTop: '#f58b7d',
       slope: '#efd7ad', chevron: '#d6b07a', slow: '#e9cf9a', brass: '#efc15a', brassIn: '#fff1c9', ring: '#e8b04a',
       confetti: ['#e8694f', '#efc15a', '#8fc8ee', '#9bd583', '#fffaf3'], floorStyle: 'boards' },
@@ -49,7 +52,7 @@ window.KIT_ART = (() => {
       const im = new Image(), done = () => { busy--; landed(w); pump(); };
       im.onload = () => { (SP[w] = SP[w] || {})[k] = { im, ax, ay, w: im.naturalWidth || im.width, h: im.naturalHeight || im.height }; done(); };
       im.onerror = done;
-      im.src = 'img/' + src + '?v=tg14';
+      im.src = 'img/' + src + '?v=tg15';
     }
   }
   function loadSet(w, first) {
@@ -141,11 +144,13 @@ window.KIT_ART = (() => {
         else sp(ctx, T, k, s.x + s.w / 2, s.y + s.h / 2, s.w / (P0.w * 0.92), 0, s.h / (P0.h * 0.92));
         continue;
       }
+      if (T.id === 'bakery' && has(T, 'flour')) { const P0 = SP[T.id].flour; if (s.r) sp(ctx, T, 'flour', s.x, s.y, (s.r * 2.2) / P0.w, 0, (s.r * 2.2) / P0.h); else sp(ctx, T, 'flour', s.x + s.w / 2, s.y + s.h / 2, (s.w * 1.1) / P0.w, 0, (s.h * 1.1) / P0.h); continue; }
       ctx.fillStyle = T.slow;
       if (s.r) blob(ctx, s.x, s.y, s.r); else { ctx.beginPath(); ctx.roundRect(s.x, s.y, s.w, s.h, 18); }
       ctx.fill(); ctx.strokeStyle = 'rgba(122,78,50,.35)'; ctx.lineWidth = px(1.5); ctx.stroke();
     }
     for (const s of h.slopes) {
+      if (s.belt) continue;   // conveyor belts scroll in the live layer
       if (T.id === 'choc' && has(T, 'ribbon')) { ribbon(ctx, s, T); continue; }
       ctx.fillStyle = T.slope; ctx.beginPath(); ctx.roundRect(s.x, s.y, s.w, s.h, 10); ctx.fill();
     }
@@ -291,7 +296,7 @@ window.KIT_ART = (() => {
         circ(ctx, w.x, w.y, w.r * 0.55); ctx.fillStyle = T.plank; ctx.globalAlpha = 0.5; ctx.fill(); ctx.globalAlpha = 1;
       }
     }
-    for (const w of h.swirls || []) if (!sp(ctx, T, 'helter-skelter', w.x, w.y, w.r / 55, w.dir < 0 ? Math.PI : 0)) {
+    for (const w of h.swirls || []) if (!sp(ctx, T, 'mixer', w.x, w.y, w.r / 55) && !sp(ctx, T, 'helter-skelter', w.x, w.y, w.r / 55, w.dir < 0 ? Math.PI : 0)) {
       circ(ctx, w.x, w.y, w.r); ctx.fillStyle = T.slope || T.floor2; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
     }
     if (T.id === 'space' && has(T, 'rocket-pad')) sp(ctx, T, 'rocket-pad', h.cup[0], h.cup[1], (P().PH.CUP + 12) / 30);
@@ -307,10 +312,11 @@ window.KIT_ART = (() => {
       ctx.beginPath(); ctx.moveTo(tl.x + 3, tl.y + 3); ctx.lineTo(tl.x + tl.w - 3, tl.y + tl.h - 3); ctx.moveTo(tl.x + tl.w - 3, tl.y + 3); ctx.lineTo(tl.x + 3, tl.y + tl.h - 3); ctx.lineWidth = px(1.4); ctx.stroke();
     }
     for (const tn of h.tunnels) {
-      if (has(T, 'tunnel')) {   // the opening faces down in the art: turn it to face the way in, and the way out
+      if (has(T, 'tunnel') || has(T, 'oven')) {   // the opening faces down in the art: turn it to face the way in, and the way out
         const s = (tn.r * 2.2) / 44, fa = tn.fa != null ? tn.fa : Math.PI / 2, fo = tn.out != null ? tn.out : -Math.PI / 2;
-        sp(ctx, T, 'tunnel', tn.ax - Math.cos(fa) * tn.r * 1.0, tn.ay - Math.sin(fa) * tn.r * 1.0, s, fa - Math.PI / 2);
-        sp(ctx, T, 'tunnel', tn.bx - Math.cos(fo) * tn.r * 1.0, tn.by - Math.sin(fo) * tn.r * 1.0, s, fo - Math.PI / 2);
+        const tk = has(T, 'tunnel') ? 'tunnel' : 'oven', ts = tk === 'oven' ? (tn.r * 2.6) / 80 : s;
+        sp(ctx, T, tk, tn.ax - Math.cos(fa) * tn.r * 1.0, tn.ay - Math.sin(fa) * tn.r * 1.0, ts, fa - Math.PI / 2);
+        sp(ctx, T, tk, tn.bx - Math.cos(fo) * tn.r * 1.0, tn.by - Math.sin(fo) * tn.r * 1.0, tk === 'oven' ? (tn.r * 2.6) / 80 : s, fo - Math.PI / 2);
       } else { arch(ctx, tn.ax, tn.ay, tn.r, T, px, false); arch(ctx, tn.bx, tn.by, tn.r, T, px, true); }
     }
     for (const br of h.bridges || []) {   // a leaf laid across a gap
@@ -328,11 +334,17 @@ window.KIT_ART = (() => {
     }
     poly(ctx, h.course); ctx.strokeStyle = OUT; ctx.lineWidth = px(2); ctx.stroke();
     for (const b of h.blocks) block(ctx, b, T, px);
-    for (const q of h.sugar || []) sp(ctx, T, q.k, q.x, q.y, q.k === 'sugar-cube' ? q.w / 24 : q.w / 50);   // sugar cubes over their blocks
+    for (const q of h.sugar || []) { if (T.id === 'bakery') { const P0 = SP[T.id] && SP[T.id][q.k]; if (P0) sp(ctx, T, q.k, q.x, q.y, (q.w + 4) / P0.w, 0, (q.h + 4) / P0.h); } else sp(ctx, T, q.k, q.x, q.y, q.k === 'sugar-cube' ? q.w / 24 : q.w / 50); }   // sugar cubes over their blocks
     if (d.lid) { const l = d.lid; if (!sp(ctx, T, 'lid', l[0] + l[2] / 2, l[1] + l[3] / 2, l[2] / 212, l[4] || 0, l[3] / 152)) lid(ctx, l, T, px); }
     if (!A().spr(ctx, 'tee', h.tee[0], h.tee[1], 0.68)) { ctx.beginPath(); ctx.roundRect(h.tee[0] - 17, h.tee[1] - 11, 34, 22, 7); ctx.fillStyle = T.floor2; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = T.plank; ctx.stroke(); }
     const C = P().PH.CUP;
     if (T.id === 'choc' && sp(ctx, T, 'paper-cup', h.cup[0], h.cup[1], (C + 9) / 25)) { /* the artist's paper cup */ }
+    else if (T.id === 'bakery' && sp(ctx, T, 'donut-cup', h.cup[0], h.cup[1], (C * 2 + 2) / 26)) { /* the cup in a ring doughnut */ }
+    else if (T.id === 'bakery') {   // stand-in doughnut until the art lands
+      circ(ctx, h.cup[0], h.cup[1], C + 15); ctx.fillStyle = '#d99a52'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
+      circ(ctx, h.cup[0], h.cup[1], C + 11); ctx.fillStyle = T.glaze; ctx.fill();
+      ['#e8694f', '#9bd583', '#fffaf3', '#8fc8ee'].forEach((c, i) => { for (let j = 0; j < 2; j++) { const a = i * 1.6 + j * 3.1; ctx.save(); ctx.translate(h.cup[0] + Math.cos(a) * (C + 6), h.cup[1] + Math.sin(a) * (C + 6)); ctx.rotate(a * 2); ctx.fillStyle = c; ctx.fillRect(-2.5, -1, 5, 2); ctx.restore(); } });
+    }
     else if (T.id === 'tea' && sp(ctx, T, 'cup-saucer', h.cup[0], h.cup[1], (C + 9) / 25)) { /* the ball drops into a teacup */ }
     else if (T.id === 'tree' && sp(ctx, T, 'knothole', h.cup[0], h.cup[1], (C + 9) / 25)) { /* a knothole in the branch */ }
     else if (T.id === 'choc') {         // every cup is a paper sweet cup
@@ -341,6 +353,26 @@ window.KIT_ART = (() => {
       for (let k = 0; k < 16; k++) { const a = (k / 16) * TAU; ctx.beginPath(); ctx.moveTo(h.cup[0] + Math.cos(a) * (C + 2), h.cup[1] + Math.sin(a) * (C + 2)); ctx.lineTo(h.cup[0] + Math.cos(a) * (C + 7), h.cup[1] + Math.sin(a) * (C + 7)); ctx.stroke(); }
     }
     if (!A().spr(ctx, 'cup', h.cup[0], h.cup[1], C / 15)) { circ(ctx, h.cup[0], h.cup[1], C); ctx.fillStyle = T.cup; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke(); }
+  }
+  // an oven conveyor belt: the artist's belt tiled along the push and scrolling that way (or a plain stand-in belt)
+  function belt(ctx, s, T, px, t) {
+    const ang = Math.atan2(s.ay, s.ax), along = Math.abs(Math.cos(ang)) > 0.7, L = along ? s.w : s.h, Wd = along ? s.h : s.w;
+    const sp0 = Math.hypot(s.ax, s.ay), off = ((t * Math.min(60, sp0 * 0.25)) % 24 + 24) % 24, P0 = SP[T.id] && SP[T.id].conveyor;
+    ctx.save(); ctx.translate(s.x + s.w / 2, s.y + s.h / 2);
+    ctx.rotate(along ? (s.ax < 0 ? Math.PI : 0) : (s.ay < 0 ? -Math.PI / 2 : Math.PI / 2));
+    ctx.beginPath(); ctx.rect(-L / 2, -Wd / 2, L, Wd); ctx.save(); ctx.clip();
+    if (P0) for (let x = -L / 2 - 96 + off; x < L / 2; x += 96) ctx.drawImage(P0.im, x, -Wd / 2, 96, Wd);
+    else {
+      ctx.fillStyle = T.slope; ctx.fillRect(-L / 2, -Wd / 2, L, Wd);
+      ctx.strokeStyle = T.chevron; ctx.lineWidth = px(3); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      for (let x = -L / 2 - 48 + off; x < L / 2 + 24; x += 24) { ctx.beginPath(); ctx.moveTo(x - 5, -Wd * 0.22); ctx.lineTo(x + 3, 0); ctx.lineTo(x - 5, Wd * 0.22); ctx.stroke(); }
+    }
+    ctx.restore();
+    const cap = SP[T.id] && SP[T.id]['conveyor-end'];
+    if (cap) { ctx.drawImage(cap.im, L / 2 - 12, -Wd / 2, 12, Wd); ctx.save(); ctx.rotate(Math.PI); ctx.drawImage(cap.im, L / 2 - 12, -Wd / 2, 12, Wd); ctx.restore(); }   // the right end, and turned round for the left
+    else { ctx.fillStyle = '#9a9187'; [-L / 2, L / 2 - 6].forEach((x) => { ctx.beginPath(); ctx.roundRect(x, -Wd / 2, 6, Wd, 3); ctx.fill(); }); }
+    ctx.beginPath(); ctx.rect(-L / 2, -Wd / 2, L, Wd); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
+    ctx.restore();
   }
   const GLASS = ['ruby', 'amber', 'emerald', 'sapphire', 'cream'];
   const glassKey = (tl) => tl.panel ? 'lattice-panel' : tl.pane ? 'pane-' + GLASS[(tl.note || 0) % 5] : tl.glass ? 'glass-' + GLASS[(tl.note || 0) % 4] : null;
@@ -416,6 +448,16 @@ window.KIT_ART = (() => {
       }
       ctx.restore();
     }
+    for (const s of h.slopes) if (s.belt) belt(ctx, s, T, px, reduced ? 0 : t);
+    if (T.id === 'bakery') for (const w of h.swirls || []) {   // the whisk turns over the mixer bowl
+      const a = reduced ? 0 : t * 1.4 * (w.dir || 1);
+      if (!sp(ctx, T, 'whisk', w.x, w.y, w.r / 60, a)) { ctx.save(); ctx.translate(w.x, w.y); ctx.rotate(a); ctx.lineWidth = px(2.4); ctx.strokeStyle = '#b8bfca'; for (let k = 0; k < 4; k++) { ctx.rotate(Math.PI / 4); ctx.beginPath(); ctx.ellipse(0, 0, w.r * 0.42, w.r * 0.12, 0, 0, TAU); ctx.stroke(); } circ(ctx, 0, 0, 5); ctx.fillStyle = '#b8bfca'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke(); ctx.restore(); }
+    }
+    if (has(T, 'oven-open')) for (const tn of h.tunnels) if (tn.hitT != null && t - tn.hitT < 0.6) {   // the oven doors drop open as the ball goes through
+      const fa = tn.fa != null ? tn.fa : Math.PI / 2, fo = tn.out != null ? tn.out : -Math.PI / 2, ts = (tn.r * 2.6) / 80;
+      sp(ctx, T, 'oven-open', tn.ax - Math.cos(fa) * tn.r, tn.ay - Math.sin(fa) * tn.r, ts, fa - Math.PI / 2);
+      sp(ctx, T, 'oven-open', tn.bx - Math.cos(fo) * tn.r, tn.by - Math.sin(fo) * tn.r, ts, fo - Math.PI / 2);
+    }
     for (const tl of h.tiles) if (tl.glow && T.id === 'castle') {   // the lit frame while it rings (a flat colour change)
       const gk = glassKey(tl);
       if (tl.cell && has(T, 'lattice-lit')) { ctx.save(); ctx.globalAlpha = Math.min(1, tl.glow * 1.4); ctx.beginPath(); ctx.rect(tl.x, tl.y, tl.w, tl.h); ctx.clip(); const L = SP[T.id]['lattice-lit']; for (let y = tl.oy; y < tl.y + tl.h; y += 120) for (let x = tl.ox; x < tl.x + tl.w; x += 80) ctx.drawImage(L.im, x, y, 80, 120); ctx.restore(); }
@@ -479,6 +521,16 @@ window.KIT_ART = (() => {
   const BSPR = { ringPost: 'ring-post', drum: 'drum', suitcase: 'suitcase', barrel: 'barrel', acorn: 'acorn', acornBig: 'acorn-big', lifering: 'lifering', bollard: 'bollard', crate: 'crate', turret: 'turret', helmet: 'helmet', teacup: 'teacup', cakeStand: 'cake-stand' };
   function bumper(ctx, c, t, T, px, reduced) {
     if (c.hidden) return;   // drawn by its mover (the carousel hub)
+    if (c.pulse) c.r = c.r0 * (0.95 + 0.2 * Math.sin((t / c.pulse + (c.phase || 0)) * TAU));   // dough rises and falls, even while you aim
+    if (T.id === 'bakery' && (c.kind === 'dough' || c.kind === 'cupcake' || c.kind === 'croissant')) {
+      const k = c.kind === 'cupcake' ? 'cupcake-' + (c.flavor || 'lemon') : c.kind, P0 = SP[T.id] && SP[T.id][k], sq = (c.hit || 0) > 0.25 && has(T, k + '-squash');
+      if (P0) { sp(ctx, T, sq ? k + '-squash' : k, c.x, c.y, c.kind === 'dough' ? (c.r * 2.4) / 48 : c.kind === 'croissant' ? (c.r * 2.6) / 44 : (c.r * 2.4) / 36); return; }
+      const fill = c.kind === 'dough' ? T.dough : c.kind === 'croissant' ? '#e2a34e' : { lemon: '#f6d36b', mint: '#9bd5b8', choc: '#8a5638' }[c.flavor || 'lemon'];
+      if (c.kind === 'cupcake') { circ(ctx, c.x, c.y, c.r); ctx.fillStyle = '#f3e4c8'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke(); circ(ctx, c.x, c.y, c.r * 0.72); ctx.fillStyle = fill; ctx.fill(); ctx.stroke(); circ(ctx, c.x, c.y - 1, c.r * 0.22); ctx.fillStyle = '#e8694f'; ctx.fill(); return; }
+      if (c.kind === 'croissant') { ctx.save(); ctx.translate(c.x, c.y); ctx.beginPath(); ctx.ellipse(0, 0, c.r * 1.2, c.r * 0.75, 0, 0, TAU); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke(); for (const x of [-0.5, 0, 0.5]) { ctx.beginPath(); ctx.moveTo(x * c.r, -c.r * 0.7); ctx.lineTo(x * c.r * 1.1, c.r * 0.7); ctx.lineWidth = px(1.4); ctx.stroke(); } ctx.restore(); return; }
+      circ(ctx, c.x, c.y, c.r); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
+      ctx.beginPath(); ctx.arc(c.x - c.r * 0.2, c.y - c.r * 0.2, c.r * 0.45, Math.PI * 1.1, Math.PI * 1.6); ctx.strokeStyle = '#fffaf3'; ctx.lineWidth = px(2.4); ctx.stroke(); return;
+    }
     const hit = c.hit || 0, r = c.r;
     if (c.kind === 'planet' && has(T, 'planet-' + (c.color || 'teal'))) {
       const k = 'planet-' + (c.color || 'teal'), base = SP[T.id][k];
@@ -568,6 +620,15 @@ window.KIT_ART = (() => {
         ctx.scale(dir, 1); sp(ctx, T, bunch ? 'caterpillar-bunch' : 'caterpillar', 0, 0, (L + 2 * r) / 66);
       }
       else if (m.kind === 'caterpillar') caterpillar(ctx, L, r, px, t, reduced, Math.sign(p.vx * Math.cos(p.a) + p.vy * Math.sin(p.a)) || 1);
+      else if (m.kind === 'pin') {   // a rolling pin rolling to and fro: swap two frames as it travels
+        const fr = Math.floor(Math.hypot(p.x - m.ax, p.y - m.ay) / 7) % 2 ? 'rolling-pin-roll' : 'rolling-pin';
+        if (!sp(ctx, T, has(T, fr) ? fr : 'rolling-pin', 0, 0, (L + 2 * r + 10) / 132)) {
+          ctx.beginPath(); ctx.roundRect(-L / 2 - r - 8, -4, 10, 8, 4); ctx.roundRect(L / 2 + r - 2, -4, 10, 8, 4); ctx.fillStyle = '#c98a4f'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
+          ctx.beginPath(); ctx.roundRect(-L / 2 - r, -r, L + 2 * r, 2 * r, r * 0.6); ctx.fillStyle = '#e8c08a'; ctx.fill(); ctx.stroke();
+          ctx.lineWidth = px(1.2); ctx.strokeStyle = 'rgba(122,78,50,.35)'; const off = (Math.hypot(p.x - m.ax, p.y - m.ay) * 0.8) % 14;
+          for (let x = -L / 2 - r + off; x < L / 2 + r; x += 14) { ctx.beginPath(); ctx.moveTo(x, -r * 0.6); ctx.lineTo(x + 4, r * 0.6); ctx.stroke(); }
+        }
+      }
       else if (m.kind === 'banner' && has(T, 'banner-red')) {
         ctx.rotate(-p.a); const k = 'banner-' + (m.color || 'red') + ((m.hitT != null && t - m.hitT < 0.6) || (!reduced && Math.floor(t * 0.8 + (m.phase || 0) * 7) % 2) ? '-sway' : '');
         sp(ctx, T, k, 0, -(L / 2 + r) + 4, (L + 2 * r) / 62);

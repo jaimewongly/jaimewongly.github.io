@@ -8,7 +8,7 @@ window.WINS_KIT = (() => {
   const pop = (p) => (p <= 0 ? 0 : p >= 1 ? 1 : 0.4 + (0.75 * Math.sin(p * Math.PI * 0.6)) / Math.sin(Math.PI * 0.6));
   const K = () => window.KIT_ART, SND = () => window.SND;
   const signs = {};
-  const signImg = (name) => { if (!signs[name]) { signs[name] = new Image(); signs[name].src = `img/ui/sign-${name}.svg?v=tg14`; } return signs[name]; };
+  const signImg = (name) => { if (!signs[name]) { signs[name] = new Image(); signs[name].src = `img/ui/sign-${name}.svg?v=tg15`; } return signs[name]; };
 
   // The shared stage: sizing, the schedule of cues, confetti, tap to skip, the card at the end.
   function stage(o, spec) {
@@ -501,5 +501,71 @@ window.WINS_KIT = (() => {
     return stage(o, spec);
   }
 
-  return { stage, train, choc, tree, harbour, castle, tea, fair, space };
+  // ---------------- the bakery: nine buns from the oven ----------------
+  // The oven door drops open and two trays slide out with nine pale buns; one by one each bun rises golden, puffs a
+  // little steam and shows its score, with a ding of the oven timer; then the big loaf comes out and flour puffs fly.
+  function bakery(o) {
+    const OPEN = 0.7, TRAY = 1.1, B0 = 1.9, GAP = 0.36, LOAF = B0 + 9 * GAP + 0.3, FAN = LOAF + 0.7, END = FAN + 3.2;
+    const spr = (k, x, y, s, rot) => !!(K() && K().sp(ctx0, 'bakery', k, x, y, s, rot));
+    let ctx0 = null;
+    const spec = {
+      END, FAN,
+      cues: [
+        ['open', OPEN, () => { SND().hit('knock', 300); SND().buzz('light'); }],
+        ['tray', TRAY, () => { SND().hit('whoosh', 260); }],
+        ...Array.from({ length: 9 }, (_, i) => ['b' + i, B0 + i * GAP, () => { SND().ding(0); SND().note(i); SND().buzz(i === 8 ? 'medium' : 'light'); }]),
+        ['loaf', LOAF, () => { SND().hit('thup', 500); SND().buzz('medium'); }],
+      ],
+      draw(ctx, W, H, t, st) {
+        ctx0 = ctx;
+        const s = Math.min(W / 360, 1.5), ox = W / 2, oy = H * 0.97;
+        st.sign(W / 2, H * 0.03 + (1 - ease(t / 0.9)) * -H * 0.4, Math.min(110, W * 0.28));
+        // the big oven, its door dropping open
+        const open = t > OPEN;
+        if (!spr(open ? 'big-oven-open' : 'big-oven', ox, oy, 1.25 * s)) {
+          const w = 220 * 1.25 * s, h = 200 * 1.25 * s;
+          ctx.beginPath(); ctx.roundRect(ox - w / 2, oy - h, w, h, [w / 2, w / 2, 10, 10]); ctx.fillStyle = '#d07a52'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke();
+          for (let y = oy - h + 24 * s; y < oy - 8; y += 22 * s) { ctx.beginPath(); ctx.moveTo(ox - w / 2 + 6, y); ctx.lineTo(ox + w / 2 - 6, y); ctx.strokeStyle = 'rgba(122,78,50,.25)'; ctx.lineWidth = 2; ctx.stroke(); }
+          const dw = w * 0.56, dh = h * 0.42, dy = oy - h * 0.55;
+          ctx.beginPath(); ctx.roundRect(ox - dw / 2, dy, dw, dh, [dw / 2, dw / 2, 6, 6]); ctx.fillStyle = open ? '#f6d36b' : '#5e3b26'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke();
+          if (open) { ctx.beginPath(); ctx.roundRect(ox - dw / 2, dy + dh, dw, dh * 0.3, 6); ctx.fillStyle = '#8a5638'; ctx.fill(); ctx.stroke(); }
+        }
+        // two trays slide up out of the oven, five buns and four
+        const tu = ease((t - TRAY) / 0.7);
+        if (t > TRAY) [[0.33, 5], [0.55, 4]].forEach(([fy, n], row) => {
+          const ty = H * fy + (1 - tu) * (oy - H * 0.5 - H * fy), tw = Math.min(W * 0.92, 300 * s);
+          if (!spr('tray', W / 2, ty + 4 * s, tw / 240)) { ctx.beginPath(); ctx.roundRect(W / 2 - tw / 2, ty, tw, 10 * s, 4); ctx.fillStyle = '#b8bfca'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; ctx.stroke(); }
+          for (let j = 0; j < n; j++) {
+            const i = row ? 5 + j : j, x = W / 2 + (j - (n - 1) / 2) * (tw / 5.3), p = (t - (B0 + i * GAP)) / 0.45, g = ease(Math.min(1, Math.max(0, p)));
+            const bs = (0.95 + 0.25 * g) * s * Math.min(1.2, tw / 270);
+            if (!spr(g > 0.5 ? 'bun-baked' : 'bun', x, ty, bs)) {
+              ctx.beginPath(); ctx.ellipse(x, ty - 14 * bs, 21 * bs, (12 + 6 * g) * bs, 0, Math.PI, 0); ctx.lineTo(x + 21 * bs, ty); ctx.lineTo(x - 21 * bs, ty); ctx.closePath();
+              ctx.fillStyle = g > 0.5 ? '#e2a34e' : '#f8e6c4'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; ctx.stroke();
+              if (g > 0.5) { ctx.beginPath(); ctx.moveTo(x - 7 * bs, ty - 20 * bs); ctx.lineTo(x + 7 * bs, ty - 24 * bs); ctx.strokeStyle = '#fff1d6'; ctx.lineWidth = 2.4; ctx.stroke(); }
+            }
+            if (p > 0 && p < 2.2) { ctx.save(); ctx.globalAlpha = 0.8 * (1 - p / 2.2); if (!spr('steam', x, ty - 30 * s - p * 14 * s, 0.7 * s)) { ctx.beginPath(); ctx.ellipse(x, ty - 40 * s - p * 14 * s, 7 * s, 11 * s, 0, 0, TAU); ctx.fillStyle = '#fffaf3'; ctx.fill(); } ctx.restore(); }
+            if (p > 0.6) st.token(x, ty + 22 * s, i, 11 * s);
+          }
+        });
+        // the big loaf, and flour puffs
+        if (t > LOAF) {
+          const u = ease((t - LOAF) / 0.5), lx = W / 2, ly = H * 0.78 - u * 10 * s;
+          if (!spr('loaf', lx, ly, 1.5 * s * u)) {
+            const w = 135 * s * u, h = 70 * s * u; ctx.beginPath(); ctx.ellipse(lx, ly - h * 0.5, w / 2, h / 2, 0, 0, TAU); ctx.fillStyle = '#d99a52'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke();
+            for (const k of [-0.25, 0, 0.25]) { ctx.beginPath(); ctx.moveTo(lx + k * w - 8 * s, ly - h * 0.75); ctx.lineTo(lx + k * w + 8 * s, ly - h * 0.3); ctx.strokeStyle = '#fff1d6'; ctx.lineWidth = 3; ctx.stroke(); }
+          }
+          for (let j = 0; j < 5; j++) {
+            const q = (t - LOAF - 0.15 - j * 0.12) / 0.9; if (q <= 0 || q > 1) continue;
+            const a = Math.PI * (0.15 + j * 0.175), d = (40 + 70 * ease(q)) * s;
+            ctx.save(); ctx.globalAlpha = 1 - q;
+            if (!spr('flour-puff', lx + Math.cos(a) * d * -1, ly - 30 * s - Math.sin(a) * d * 0.6, 0.8 * s)) { ctx.beginPath(); ctx.ellipse(lx - Math.cos(a) * d, ly - 30 * s - Math.sin(a) * d * 0.6, 12 * s, 9 * s, 0, 0, TAU); ctx.fillStyle = '#fffaf3'; ctx.fill(); }
+            ctx.restore();
+          }
+        }
+      },
+    };
+    return stage(o, spec);
+  }
+
+  return { stage, train, choc, tree, harbour, castle, tea, fair, space, bakery };
 })();

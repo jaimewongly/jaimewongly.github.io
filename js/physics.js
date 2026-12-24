@@ -167,6 +167,7 @@ window.TG_PHYS = (() => {
       }
     }
 
+    for (const c of h.bumpers) if (c.pulse) c.r = c.r0 * (0.95 + 0.2 * Math.sin((t / c.pulse + (c.phase || 0)) * TAU));   // rising dough
     for (const c of h.bumpers) {
       const dx = b.x - c.x, dy = b.y - c.y, d = Math.hypot(dx, dy), m = PH.R + c.r;
       if (d < m && d > 1e-6) {
@@ -215,7 +216,7 @@ window.TG_PHYS = (() => {
       if (Math.hypot(b.x - tn.ax, b.y - tn.ay) < tn.r) {
         const s2 = Math.hypot(b.vx, b.vy), a = tn.out != null ? tn.out : Math.atan2(b.vy, b.vx);
         b.x = tn.bx + Math.cos(a) * (tn.r + 2); b.y = tn.by + Math.sin(a) * (tn.r + 2); b.vx = Math.cos(a) * s2; b.vy = Math.sin(a) * s2;
-        ev.push(['tunnel', s2, tn]);
+        ev.push(['tunnel', s2, tn]); tn.hitT = t;
         break;
       }
     }
@@ -250,7 +251,7 @@ window.TG_PHYS = (() => {
 
   // prepare a hole's derived data once
   function prep(h) {
-    h.blocks = h.blocks || []; h.bumpers = h.bumpers || []; h.slopes = h.slopes || []; h.slow = h.slow || []; h.movers = h.movers || [];
+    h.blocks = h.blocks || []; h.bumpers = h.bumpers || []; h.bumpers.forEach((c) => { if (c.pulse) c.r0 = c.r; }); h.slopes = h.slopes || []; h.slow = h.slow || []; h.movers = h.movers || [];
     h.swirls = h.swirls || []; h.wells = h.wells || []; h.tunnels = h.tunnels || []; h.tiles = h.tiles || []; h.drops = h.drops || []; h.bridges = h.bridges || [];
     h.edges = edgesOf(h.course);
     (h.open || []).forEach((i) => { if (h.edges[i]) h.edges[i].open = true; });   // course sides with no rail (branches, docks)

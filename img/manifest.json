@@ -1,5 +1,5 @@
 {
- "about": "Teeny Golf art, batch 1. Course pieces are in course units (course box 360 x 600, 2-unit outline). anchor is the point to place or turn a piece by, in its own viewBox. Cast drawings use the closet kit body (200 units wide) in a wider viewBox. Batch 2 adds the groups train, chocolate and treetop (each with its caddie); worlds lists each world's caddie, flag-cloth colour, floor and background. Batch 4 adds the groups carousel (caddie Daisy) and space (caddie Capy, ids capy-space-*, wearing space-planet-hat). Batch 3 adds the groups harbour, castle and tea (each with its caddie), made by _src/batch3.py.",
+ "about": "Teeny Golf art, batch 1. Course pieces are in course units (course box 360 x 600, 2-unit outline). anchor is the point to place or turn a piece by, in its own viewBox. Cast drawings use the closet kit body (200 units wide) in a wider viewBox. Batch 2 adds the groups train, chocolate and treetop (each with its caddie); worlds lists each world's caddie, flag-cloth colour, floor and background. Batch 4 adds the groups carousel (caddie Daisy) and space (caddie Capy, ids capy-space-*, wearing space-planet-hat). Batch 3 adds the groups harbour, castle and tea (each with its caddie), made by _src/batch3.py. World 10 adds the group bakery (caddie Cheese in the chef's hat), ui/sign-bakery and a taller world map with a 10th spot, made by _src/bakery.py.",
  "mapPositions": [
   [
    92,
@@ -36,6 +36,10 @@
   [
    130,
    632
+  ],
+  [
+   240,
+   706
   ]
  ],
  "worldOrder": [
@@ -47,7 +51,8 @@
   "space",
   "tea",
   "harbour",
-  "carousel"
+  "carousel",
+  "bakery"
  ],
  "items": [
   {
@@ -933,23 +938,6 @@
     84
    ],
    "note": "no locks, no stars; every world is open"
-  },
-  {
-   "id": "world-map",
-   "group": "ui",
-   "name": "World map (the path only)",
-   "svg": "ui/world-map.svg",
-   "viewBox": [
-    0,
-    0,
-    360,
-    720
-   ],
-   "anchor": [
-    0,
-    0
-   ],
-   "note": "place the nine signs with their anchors on the MAP_POS points in the manifest"
   },
   {
    "id": "howto-1-pull",
@@ -2177,975 +2165,6 @@
     115.25
    ],
    "note": "for the tip bubble; framed like COZY_VISIT.portrait"
-  },
-  {
-   "id": "carousel-floor",
-   "group": "carousel",
-   "name": "Fairground floor (tile)",
-   "svg": "carousel/carousel-floor.svg",
-   "viewBox": [
-    0,
-    0,
-    120,
-    96
-   ],
-   "anchor": [
-    0,
-    0
-   ],
-   "note": "tiles both ways"
-  },
-  {
-   "id": "carousel-rail-straight",
-   "group": "carousel",
-   "name": "Painted fairground rail, straight",
-   "svg": "carousel/carousel-rail-straight.svg",
-   "viewBox": [
-    0,
-    0,
-    96,
-    18
-   ],
-   "anchor": [
-    0,
-    9
-   ],
-   "note": "butt pieces end to end"
-  },
-  {
-   "id": "carousel-rail-corner",
-   "group": "carousel",
-   "name": "Painted fairground rail, rounded corner",
-   "svg": "carousel/carousel-rail-corner.svg",
-   "viewBox": [
-    0,
-    0,
-    44,
-    44
-   ],
-   "anchor": [
-    0,
-    0
-   ],
-   "note": "a quarter turn of radius 28 to the centre line"
-  },
-  {
-   "id": "carousel-rail-end",
-   "group": "carousel",
-   "name": "Painted fairground rail, end cap",
-   "svg": "carousel/carousel-rail-end.svg",
-   "viewBox": [
-    0,
-    0,
-    22,
-    22
-   ],
-   "anchor": [
-    11.0,
-    11.0
-   ],
-   "note": ""
-  },
-  {
-   "id": "carousel-platform",
-   "group": "carousel",
-   "name": "Carousel platform",
-   "svg": "carousel/carousel-platform.svg",
-   "viewBox": [
-    0,
-    0,
-    200,
-    200
-   ],
-   "anchor": [
-    100.0,
-    100.0
-   ],
-   "note": "turns about its centre and carries the ball; deck radius 94, the red hub in the middle is a round bumper of radius 30; horse poles sit at radius 62"
-  },
-  {
-   "id": "carousel-horse-cream",
-   "group": "carousel",
-   "name": "Carousel horse, cream",
-   "svg": "carousel/carousel-horse-cream.svg",
-   "viewBox": [
-    0,
-    0,
-    50,
-    42
-   ],
-   "anchor": [
-    23,
-    22
-   ],
-   "note": "faces right; a moving bumper of radius 13 about the anchor (where its gold pole meets the deck). It rides the platform and stays upright as it goes round; flip it on the left half if you like"
-  },
-  {
-   "id": "carousel-horse-cream-squash",
-   "group": "carousel",
-   "name": "Carousel horse, cream, squashed",
-   "svg": "carousel/carousel-horse-cream-squash.svg",
-   "viewBox": [
-    0,
-    0,
-    58,
-    42
-   ],
-   "anchor": [
-    29.0,
-    21.0
-   ],
-   "note": "one frame, on a hit"
-  },
-  {
-   "id": "carousel-horse-caramel",
-   "group": "carousel",
-   "name": "Carousel horse, caramel",
-   "svg": "carousel/carousel-horse-caramel.svg",
-   "viewBox": [
-    0,
-    0,
-    50,
-    42
-   ],
-   "anchor": [
-    23,
-    22
-   ],
-   "note": "same shape as the cream horse"
-  },
-  {
-   "id": "carousel-horse-caramel-squash",
-   "group": "carousel",
-   "name": "Carousel horse, caramel, squashed",
-   "svg": "carousel/carousel-horse-caramel-squash.svg",
-   "viewBox": [
-    0,
-    0,
-    58,
-    42
-   ],
-   "anchor": [
-    29.0,
-    21.0
-   ],
-   "note": "one frame, on a hit"
-  },
-  {
-   "id": "carousel-helter-skelter",
-   "group": "carousel",
-   "name": "Helter-skelter spiral slope",
-   "svg": "carousel/carousel-helter-skelter.svg",
-   "viewBox": [
-    0,
-    0,
-    120,
-    120
-   ],
-   "anchor": [
-    60.0,
-    60.0
-   ],
-   "note": "seen from above, radius 55; the slide winds out from the middle, so the slope pushes the ball round and outward; the arrow marks the way out"
-  },
-  {
-   "id": "carousel-ring-post",
-   "group": "carousel",
-   "name": "Ring-toss post bumper",
-   "svg": "carousel/carousel-ring-post.svg",
-   "viewBox": [
-    0,
-    0,
-    34,
-    34
-   ],
-   "anchor": [
-    17.0,
-    17.0
-   ],
-   "note": "bumper radius 14"
-  },
-  {
-   "id": "carousel-ring-post-squash",
-   "group": "carousel",
-   "name": "Ring-toss post bumper, squashed",
-   "svg": "carousel/carousel-ring-post-squash.svg",
-   "viewBox": [
-    0,
-    0,
-    39,
-    34
-   ],
-   "anchor": [
-    19.5,
-    17.0
-   ],
-   "note": "one frame, on a hit"
-  },
-  {
-   "id": "carousel-drum",
-   "group": "carousel",
-   "name": "Star drum bumper",
-   "svg": "carousel/carousel-drum.svg",
-   "viewBox": [
-    0,
-    0,
-    34,
-    34
-   ],
-   "anchor": [
-    17.0,
-    17.0
-   ],
-   "note": "bumper radius 14"
-  },
-  {
-   "id": "carousel-drum-squash",
-   "group": "carousel",
-   "name": "Star drum bumper, squashed",
-   "svg": "carousel/carousel-drum-squash.svg",
-   "viewBox": [
-    0,
-    0,
-    39,
-    34
-   ],
-   "anchor": [
-    19.5,
-    17.0
-   ],
-   "note": "one frame, on a hit"
-  },
-  {
-   "id": "carousel-bunting",
-   "group": "carousel",
-   "name": "Bunting (tile)",
-   "svg": "carousel/carousel-bunting.svg",
-   "viewBox": [
-    0,
-    0,
-    96,
-    26
-   ],
-   "anchor": [
-    0,
-    4
-   ],
-   "note": "tiles along its length; decor, or a soft wall for the balloon-stall flags"
-  },
-  {
-   "id": "carousel-balloon-red",
-   "group": "carousel",
-   "name": "Balloon, red",
-   "svg": "carousel/carousel-balloon-red.svg",
-   "viewBox": [
-    0,
-    0,
-    30,
-    52
-   ],
-   "anchor": [
-    15,
-    50
-   ],
-   "note": "decor and the win: let a few float up"
-  },
-  {
-   "id": "carousel-balloon-yellow",
-   "group": "carousel",
-   "name": "Balloon, yellow",
-   "svg": "carousel/carousel-balloon-yellow.svg",
-   "viewBox": [
-    0,
-    0,
-    30,
-    52
-   ],
-   "anchor": [
-    15,
-    50
-   ],
-   "note": ""
-  },
-  {
-   "id": "carousel-balloon-teal",
-   "group": "carousel",
-   "name": "Balloon, teal",
-   "svg": "carousel/carousel-balloon-teal.svg",
-   "viewBox": [
-    0,
-    0,
-    30,
-    52
-   ],
-   "anchor": [
-    15,
-    50
-   ],
-   "note": ""
-  },
-  {
-   "id": "carousel-music-note",
-   "group": "carousel",
-   "name": "Music note (for the win)",
-   "svg": "carousel/carousel-music-note.svg",
-   "viewBox": [
-    0,
-    0,
-    24,
-    26
-   ],
-   "anchor": [
-    12.0,
-    13.0
-   ],
-   "note": "a few drift up with the carousel tune"
-  },
-  {
-   "id": "carousel-booth",
-   "group": "carousel",
-   "name": "Prize booth (decor)",
-   "svg": "carousel/carousel-booth.svg",
-   "viewBox": [
-    0,
-    0,
-    100,
-    76
-   ],
-   "anchor": [
-    50,
-    72
-   ],
-   "note": ""
-  },
-  {
-   "id": "carousel-ferris-wheel",
-   "group": "carousel",
-   "name": "Ferris wheel (decor)",
-   "svg": "carousel/carousel-ferris-wheel.svg",
-   "viewBox": [
-    0,
-    0,
-    150,
-    150
-   ],
-   "anchor": [
-    75.0,
-    75.0
-   ],
-   "note": "turns slowly about its centre; the cars are round, so no counter-turn is needed"
-  },
-  {
-   "id": "carousel-ferris-stand",
-   "group": "carousel",
-   "name": "Ferris wheel stand (decor)",
-   "svg": "carousel/carousel-ferris-stand.svg",
-   "viewBox": [
-    0,
-    0,
-    110,
-    120
-   ],
-   "anchor": [
-    55,
-    10
-   ],
-   "note": "draw it first, with its anchor on the wheel centre"
-  },
-  {
-   "id": "carousel-canopy",
-   "group": "carousel",
-   "name": "Carousel canopy, scalloped",
-   "svg": "carousel/carousel-canopy.svg",
-   "viewBox": [
-    0,
-    0,
-    150,
-    150
-   ],
-   "anchor": [
-    75.0,
-    75.0
-   ],
-   "note": "seen from above, plain panels and a scalloped edge; for the world win, or over a platform the ball does not ride"
-  },
-  {
-   "id": "carousel-header",
-   "group": "carousel",
-   "name": "Header ornament: tiny carousel",
-   "svg": "carousel/carousel-header.svg",
-   "viewBox": [
-    0,
-    0,
-    44,
-    44
-   ],
-   "anchor": [
-    22,
-    40
-   ],
-   "note": ""
-  },
-  {
-   "id": "carousel-wall",
-   "group": "carousel",
-   "name": "Fairground confetti (background)",
-   "svg": "carousel/carousel-wall.svg",
-   "viewBox": [
-    0,
-    0,
-    360,
-    780
-   ],
-   "anchor": [
-    0,
-    0
-   ],
-   "note": "fills the screen behind the course"
-  },
-  {
-   "id": "space-floor",
-   "group": "space",
-   "name": "Moon ground floor (tile)",
-   "svg": "space/space-floor.svg",
-   "viewBox": [
-    0,
-    0,
-    120,
-    96
-   ],
-   "anchor": [
-    0,
-    0
-   ],
-   "note": "tiles both ways"
-  },
-  {
-   "id": "space-rail-straight",
-   "group": "space",
-   "name": "Moon-base rail, straight",
-   "svg": "space/space-rail-straight.svg",
-   "viewBox": [
-    0,
-    0,
-    96,
-    18
-   ],
-   "anchor": [
-    0,
-    9
-   ],
-   "note": "butt pieces end to end"
-  },
-  {
-   "id": "space-rail-corner",
-   "group": "space",
-   "name": "Moon-base rail, rounded corner",
-   "svg": "space/space-rail-corner.svg",
-   "viewBox": [
-    0,
-    0,
-    44,
-    44
-   ],
-   "anchor": [
-    0,
-    0
-   ],
-   "note": "a quarter turn of radius 28 to the centre line"
-  },
-  {
-   "id": "space-rail-end",
-   "group": "space",
-   "name": "Moon-base rail, end cap",
-   "svg": "space/space-rail-end.svg",
-   "viewBox": [
-    0,
-    0,
-    22,
-    22
-   ],
-   "anchor": [
-    11.0,
-    11.0
-   ],
-   "note": ""
-  },
-  {
-   "id": "space-planet-ringed",
-   "group": "space",
-   "name": "Ringed planet",
-   "svg": "space/space-planet-ringed.svg",
-   "viewBox": [
-    0,
-    0,
-    88,
-    60
-   ],
-   "anchor": [
-    44.0,
-    30.0
-   ],
-   "note": "the big one; bumper radius 20 (the ring is only for show). A gravity well: put the gravity ring under it"
-  },
-  {
-   "id": "space-planet-ringed-squash",
-   "group": "space",
-   "name": "Ringed planet, squashed",
-   "svg": "space/space-planet-ringed-squash.svg",
-   "viewBox": [
-    0,
-    0,
-    102,
-    60
-   ],
-   "anchor": [
-    51.0,
-    30.0
-   ],
-   "note": "one frame, on a hit"
-  },
-  {
-   "id": "space-planet-teal",
-   "group": "space",
-   "name": "Planet, teal",
-   "svg": "space/space-planet-teal.svg",
-   "viewBox": [
-    0,
-    0,
-    52,
-    52
-   ],
-   "anchor": [
-    26.0,
-    26.0
-   ],
-   "note": "bumper radius 22; a gravity well"
-  },
-  {
-   "id": "space-planet-teal-squash",
-   "group": "space",
-   "name": "Planet, teal, squashed",
-   "svg": "space/space-planet-teal-squash.svg",
-   "viewBox": [
-    0,
-    0,
-    60,
-    52
-   ],
-   "anchor": [
-    30.0,
-    26.0
-   ],
-   "note": "one frame, on a hit"
-  },
-  {
-   "id": "space-planet-red",
-   "group": "space",
-   "name": "Planet, small red",
-   "svg": "space/space-planet-red.svg",
-   "viewBox": [
-    0,
-    0,
-    44,
-    44
-   ],
-   "anchor": [
-    22.0,
-    22.0
-   ],
-   "note": "bumper radius 17; a gravity well"
-  },
-  {
-   "id": "space-planet-red-squash",
-   "group": "space",
-   "name": "Planet, small red, squashed",
-   "svg": "space/space-planet-red-squash.svg",
-   "viewBox": [
-    0,
-    0,
-    51,
-    44
-   ],
-   "anchor": [
-    25.5,
-    22.0
-   ],
-   "note": "one frame, on a hit"
-  },
-  {
-   "id": "space-gravity-ring",
-   "group": "space",
-   "name": "Gravity ring (under a planet)",
-   "svg": "space/space-gravity-ring.svg",
-   "viewBox": [
-    0,
-    0,
-    160,
-    160
-   ],
-   "anchor": [
-    80.0,
-    80.0
-   ],
-   "note": "shows how far the pull reaches (radius 74); scale it to the well and turn it slowly; the little arrows point inward"
-  },
-  {
-   "id": "space-crater",
-   "group": "space",
-   "name": "Moon crater",
-   "svg": "space/space-crater.svg",
-   "viewBox": [
-    0,
-    0,
-    100,
-    100
-   ],
-   "anchor": [
-    50.0,
-    50.0
-   ],
-   "note": "a soft bowl of radius 34 that pulls the ball to its middle"
-  },
-  {
-   "id": "space-crater-small",
-   "group": "space",
-   "name": "Moon crater, small",
-   "svg": "space/space-crater-small.svg",
-   "viewBox": [
-    0,
-    0,
-    64,
-    64
-   ],
-   "anchor": [
-    32.0,
-    32.0
-   ],
-   "note": "bowl radius 21"
-  },
-  {
-   "id": "space-moonlet",
-   "group": "space",
-   "name": "Moonlet",
-   "svg": "space/space-moonlet.svg",
-   "viewBox": [
-    0,
-    0,
-    28,
-    28
-   ],
-   "anchor": [
-    14.0,
-    14.0
-   ],
-   "note": "a moving bumper of radius 11 that orbits a planet"
-  },
-  {
-   "id": "space-moonlet-squash",
-   "group": "space",
-   "name": "Moonlet, squashed",
-   "svg": "space/space-moonlet-squash.svg",
-   "viewBox": [
-    0,
-    0,
-    32,
-    28
-   ],
-   "anchor": [
-    16.0,
-    14.0
-   ],
-   "note": "one frame, on a hit"
-  },
-  {
-   "id": "space-rocket-pad",
-   "group": "space",
-   "name": "Rocket launch pad (under the hole)",
-   "svg": "space/space-rocket-pad.svg",
-   "viewBox": [
-    0,
-    0,
-    76,
-    76
-   ],
-   "anchor": [
-    38.0,
-    38.0
-   ],
-   "note": "the kit cup sits in the middle of it"
-  },
-  {
-   "id": "space-rocket",
-   "group": "space",
-   "name": "Rocket (for the win)",
-   "svg": "space/space-rocket.svg",
-   "viewBox": [
-    0,
-    0,
-    44,
-    76
-   ],
-   "anchor": [
-    22,
-    70
-   ],
-   "note": "lifts off from the pad on a sink; also decor"
-  },
-  {
-   "id": "space-rocket-flame",
-   "group": "space",
-   "name": "Rocket flame",
-   "svg": "space/space-rocket-flame.svg",
-   "viewBox": [
-    0,
-    0,
-    28,
-    34
-   ],
-   "anchor": [
-    14,
-    2
-   ],
-   "note": "a flat flame: put its anchor on the rocket anchor; swap its scale between 1 and 0.8 slowly, no flashing"
-  },
-  {
-   "id": "space-shooting-star",
-   "group": "space",
-   "name": "Shooting star (for the win)",
-   "svg": "space/space-shooting-star.svg",
-   "viewBox": [
-    0,
-    0,
-    64,
-    30
-   ],
-   "anchor": [
-    48,
-    15
-   ],
-   "note": "flat, no glow; flies to the right, so turn it to its path"
-  },
-  {
-   "id": "space-twinkle",
-   "group": "space",
-   "name": "Twinkle star (decor)",
-   "svg": "space/space-twinkle.svg",
-   "viewBox": [
-    0,
-    0,
-    22,
-    22
-   ],
-   "anchor": [
-    11.0,
-    11.0
-   ],
-   "note": ""
-  },
-  {
-   "id": "space-planet-hat",
-   "group": "space",
-   "name": "Capy's ringed-planet head-piece",
-   "svg": "space/space-planet-hat.svg",
-   "viewBox": [
-    0,
-    0,
-    72,
-    48
-   ],
-   "anchor": [
-    36,
-    24
-   ],
-   "note": "Space world only; goes where the golf ball sits: the planet centre at (104 44) in cast units"
-  },
-  {
-   "id": "space-telescope",
-   "group": "space",
-   "name": "Capy's telescope (cheer prop)",
-   "svg": "space/space-telescope.svg",
-   "viewBox": [
-    0,
-    0,
-    60,
-    110
-   ],
-   "anchor": [
-    14,
-    100
-   ],
-   "note": "cast units; the paw holds it at the anchor"
-  },
-  {
-   "id": "space-header",
-   "group": "space",
-   "name": "Header ornament: ringed planet",
-   "svg": "space/space-header.svg",
-   "viewBox": [
-    0,
-    0,
-    44,
-    44
-   ],
-   "anchor": [
-    22,
-    40
-   ],
-   "note": ""
-  },
-  {
-   "id": "space-wall",
-   "group": "space",
-   "name": "Starry sky (background)",
-   "svg": "space/space-wall.svg",
-   "viewBox": [
-    0,
-    0,
-    360,
-    780
-   ],
-   "anchor": [
-    0,
-    0
-   ],
-   "note": "fills the screen behind the course; flat stars, nothing glows"
-  },
-  {
-   "id": "daisy-flag",
-   "group": "carousel",
-   "name": "Daisy, caddie: holding the flag",
-   "svg": "carousel/daisy-flag.svg",
-   "viewBox": [
-    -50,
-    -50,
-    300,
-    300
-   ],
-   "anchor": [
-    100,
-    236
-   ],
-   "note": "Stands by the cup with the flag out of the way. The body is house size: feet at the anchor."
-  },
-  {
-   "id": "daisy-cheer",
-   "group": "carousel",
-   "name": "Daisy, caddie: cheer with the balloon",
-   "svg": "carousel/daisy-cheer.svg",
-   "viewBox": [
-    -50,
-    -50,
-    300,
-    300
-   ],
-   "anchor": [
-    100,
-    236
-   ],
-   "note": "Both arms up: the flag in one paw, the cheer prop in the other. The body is house size: feet at the anchor."
-  },
-  {
-   "id": "daisy-roll",
-   "group": "carousel",
-   "name": "Daisy, caddie: rolling the ball back",
-   "svg": "carousel/daisy-roll.svg",
-   "viewBox": [
-    -50,
-    -50,
-    300,
-    300
-   ],
-   "anchor": [
-    100,
-    236
-   ],
-   "note": "Leaning forward, the ball rolling away to the player. The body is house size: feet at the anchor."
-  },
-  {
-   "id": "daisy-face",
-   "group": "carousel",
-   "name": "Daisy: face circle",
-   "svg": "carousel/daisy-face.svg",
-   "viewBox": [
-    0,
-    0,
-    248,
-    248
-   ],
-   "anchor": [
-    124.0,
-    124.0
-   ],
-   "note": "for the tip bubble; framed like COZY_VISIT.portrait"
-  },
-  {
-   "id": "capy-space-flag",
-   "group": "space",
-   "name": "Capy, Space caddie: holding the flag",
-   "svg": "space/capy-space-flag.svg",
-   "viewBox": [
-    -50,
-    -50,
-    300,
-    300
-   ],
-   "anchor": [
-    100,
-    236
-   ],
-   "note": "Stands by the cup with the flag out of the way. The body is house size: feet at the anchor."
-  },
-  {
-   "id": "capy-space-cheer",
-   "group": "space",
-   "name": "Capy, Space caddie: cheer with the telescope",
-   "svg": "space/capy-space-cheer.svg",
-   "viewBox": [
-    -50,
-    -50,
-    300,
-    300
-   ],
-   "anchor": [
-    100,
-    236
-   ],
-   "note": "Both arms up: the flag in one paw, the cheer prop in the other. The body is house size: feet at the anchor."
-  },
-  {
-   "id": "capy-space-roll",
-   "group": "space",
-   "name": "Capy, Space caddie: rolling the ball back",
-   "svg": "space/capy-space-roll.svg",
-   "viewBox": [
-    -50,
-    -50,
-    300,
-    300
-   ],
-   "anchor": [
-    100,
-    236
-   ],
-   "note": "Leaning forward, the ball rolling away to the player. The body is house size: feet at the anchor."
-  },
-  {
-   "id": "capy-space-face",
-   "group": "space",
-   "name": "Capy: face circle",
-   "svg": "space/capy-space-face.svg",
-   "viewBox": [
-    0,
-    0,
-    220.8,
-    220.8
-   ],
-   "anchor": [
-    110.4,
-    110.4
-   ],
-   "note": "Space world only: Capy with the ringed planet, for the corner and the tip bubble"
   },
   {
    "id": "harbour-floor",
@@ -5135,6 +4154,1774 @@
     110.4
    ],
    "note": "for the tip bubble; framed like COZY_VISIT.portrait"
+  },
+  {
+   "id": "carousel-floor",
+   "group": "carousel",
+   "name": "Fairground floor (tile)",
+   "svg": "carousel/carousel-floor.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    96
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "tiles both ways"
+  },
+  {
+   "id": "carousel-rail-straight",
+   "group": "carousel",
+   "name": "Painted fairground rail, straight",
+   "svg": "carousel/carousel-rail-straight.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    18
+   ],
+   "anchor": [
+    0,
+    9
+   ],
+   "note": "butt pieces end to end"
+  },
+  {
+   "id": "carousel-rail-corner",
+   "group": "carousel",
+   "name": "Painted fairground rail, rounded corner",
+   "svg": "carousel/carousel-rail-corner.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "a quarter turn of radius 28 to the centre line"
+  },
+  {
+   "id": "carousel-rail-end",
+   "group": "carousel",
+   "name": "Painted fairground rail, end cap",
+   "svg": "carousel/carousel-rail-end.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "carousel-platform",
+   "group": "carousel",
+   "name": "Carousel platform",
+   "svg": "carousel/carousel-platform.svg",
+   "viewBox": [
+    0,
+    0,
+    200,
+    200
+   ],
+   "anchor": [
+    100.0,
+    100.0
+   ],
+   "note": "turns about its centre and carries the ball; deck radius 94, the red hub in the middle is a round bumper of radius 30; horse poles sit at radius 62"
+  },
+  {
+   "id": "carousel-horse-cream",
+   "group": "carousel",
+   "name": "Carousel horse, cream",
+   "svg": "carousel/carousel-horse-cream.svg",
+   "viewBox": [
+    0,
+    0,
+    50,
+    42
+   ],
+   "anchor": [
+    23,
+    22
+   ],
+   "note": "faces right; a moving bumper of radius 13 about the anchor (where its gold pole meets the deck). It rides the platform and stays upright as it goes round; flip it on the left half if you like"
+  },
+  {
+   "id": "carousel-horse-cream-squash",
+   "group": "carousel",
+   "name": "Carousel horse, cream, squashed",
+   "svg": "carousel/carousel-horse-cream-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    58,
+    42
+   ],
+   "anchor": [
+    29.0,
+    21.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "carousel-horse-caramel",
+   "group": "carousel",
+   "name": "Carousel horse, caramel",
+   "svg": "carousel/carousel-horse-caramel.svg",
+   "viewBox": [
+    0,
+    0,
+    50,
+    42
+   ],
+   "anchor": [
+    23,
+    22
+   ],
+   "note": "same shape as the cream horse"
+  },
+  {
+   "id": "carousel-horse-caramel-squash",
+   "group": "carousel",
+   "name": "Carousel horse, caramel, squashed",
+   "svg": "carousel/carousel-horse-caramel-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    58,
+    42
+   ],
+   "anchor": [
+    29.0,
+    21.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "carousel-helter-skelter",
+   "group": "carousel",
+   "name": "Helter-skelter spiral slope",
+   "svg": "carousel/carousel-helter-skelter.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    120
+   ],
+   "anchor": [
+    60.0,
+    60.0
+   ],
+   "note": "seen from above, radius 55; the slide winds out from the middle, so the slope pushes the ball round and outward; the arrow marks the way out"
+  },
+  {
+   "id": "carousel-ring-post",
+   "group": "carousel",
+   "name": "Ring-toss post bumper",
+   "svg": "carousel/carousel-ring-post.svg",
+   "viewBox": [
+    0,
+    0,
+    34,
+    34
+   ],
+   "anchor": [
+    17.0,
+    17.0
+   ],
+   "note": "bumper radius 14"
+  },
+  {
+   "id": "carousel-ring-post-squash",
+   "group": "carousel",
+   "name": "Ring-toss post bumper, squashed",
+   "svg": "carousel/carousel-ring-post-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    39,
+    34
+   ],
+   "anchor": [
+    19.5,
+    17.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "carousel-drum",
+   "group": "carousel",
+   "name": "Star drum bumper",
+   "svg": "carousel/carousel-drum.svg",
+   "viewBox": [
+    0,
+    0,
+    34,
+    34
+   ],
+   "anchor": [
+    17.0,
+    17.0
+   ],
+   "note": "bumper radius 14"
+  },
+  {
+   "id": "carousel-drum-squash",
+   "group": "carousel",
+   "name": "Star drum bumper, squashed",
+   "svg": "carousel/carousel-drum-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    39,
+    34
+   ],
+   "anchor": [
+    19.5,
+    17.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "carousel-bunting",
+   "group": "carousel",
+   "name": "Bunting (tile)",
+   "svg": "carousel/carousel-bunting.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    26
+   ],
+   "anchor": [
+    0,
+    4
+   ],
+   "note": "tiles along its length; decor, or a soft wall for the balloon-stall flags"
+  },
+  {
+   "id": "carousel-balloon-red",
+   "group": "carousel",
+   "name": "Balloon, red",
+   "svg": "carousel/carousel-balloon-red.svg",
+   "viewBox": [
+    0,
+    0,
+    30,
+    52
+   ],
+   "anchor": [
+    15,
+    50
+   ],
+   "note": "decor and the win: let a few float up"
+  },
+  {
+   "id": "carousel-balloon-yellow",
+   "group": "carousel",
+   "name": "Balloon, yellow",
+   "svg": "carousel/carousel-balloon-yellow.svg",
+   "viewBox": [
+    0,
+    0,
+    30,
+    52
+   ],
+   "anchor": [
+    15,
+    50
+   ],
+   "note": ""
+  },
+  {
+   "id": "carousel-balloon-teal",
+   "group": "carousel",
+   "name": "Balloon, teal",
+   "svg": "carousel/carousel-balloon-teal.svg",
+   "viewBox": [
+    0,
+    0,
+    30,
+    52
+   ],
+   "anchor": [
+    15,
+    50
+   ],
+   "note": ""
+  },
+  {
+   "id": "carousel-music-note",
+   "group": "carousel",
+   "name": "Music note (for the win)",
+   "svg": "carousel/carousel-music-note.svg",
+   "viewBox": [
+    0,
+    0,
+    24,
+    26
+   ],
+   "anchor": [
+    12.0,
+    13.0
+   ],
+   "note": "a few drift up with the carousel tune"
+  },
+  {
+   "id": "carousel-booth",
+   "group": "carousel",
+   "name": "Prize booth (decor)",
+   "svg": "carousel/carousel-booth.svg",
+   "viewBox": [
+    0,
+    0,
+    100,
+    76
+   ],
+   "anchor": [
+    50,
+    72
+   ],
+   "note": ""
+  },
+  {
+   "id": "carousel-ferris-wheel",
+   "group": "carousel",
+   "name": "Ferris wheel (decor)",
+   "svg": "carousel/carousel-ferris-wheel.svg",
+   "viewBox": [
+    0,
+    0,
+    150,
+    150
+   ],
+   "anchor": [
+    75.0,
+    75.0
+   ],
+   "note": "turns slowly about its centre; the cars are round, so no counter-turn is needed"
+  },
+  {
+   "id": "carousel-ferris-stand",
+   "group": "carousel",
+   "name": "Ferris wheel stand (decor)",
+   "svg": "carousel/carousel-ferris-stand.svg",
+   "viewBox": [
+    0,
+    0,
+    110,
+    120
+   ],
+   "anchor": [
+    55,
+    10
+   ],
+   "note": "draw it first, with its anchor on the wheel centre"
+  },
+  {
+   "id": "carousel-canopy",
+   "group": "carousel",
+   "name": "Carousel canopy, scalloped",
+   "svg": "carousel/carousel-canopy.svg",
+   "viewBox": [
+    0,
+    0,
+    150,
+    150
+   ],
+   "anchor": [
+    75.0,
+    75.0
+   ],
+   "note": "seen from above, plain panels and a scalloped edge; for the world win, or over a platform the ball does not ride"
+  },
+  {
+   "id": "carousel-header",
+   "group": "carousel",
+   "name": "Header ornament: tiny carousel",
+   "svg": "carousel/carousel-header.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22,
+    40
+   ],
+   "note": ""
+  },
+  {
+   "id": "carousel-wall",
+   "group": "carousel",
+   "name": "Fairground confetti (background)",
+   "svg": "carousel/carousel-wall.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    780
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "fills the screen behind the course"
+  },
+  {
+   "id": "space-floor",
+   "group": "space",
+   "name": "Moon ground floor (tile)",
+   "svg": "space/space-floor.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    96
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "tiles both ways"
+  },
+  {
+   "id": "space-rail-straight",
+   "group": "space",
+   "name": "Moon-base rail, straight",
+   "svg": "space/space-rail-straight.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    18
+   ],
+   "anchor": [
+    0,
+    9
+   ],
+   "note": "butt pieces end to end"
+  },
+  {
+   "id": "space-rail-corner",
+   "group": "space",
+   "name": "Moon-base rail, rounded corner",
+   "svg": "space/space-rail-corner.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "a quarter turn of radius 28 to the centre line"
+  },
+  {
+   "id": "space-rail-end",
+   "group": "space",
+   "name": "Moon-base rail, end cap",
+   "svg": "space/space-rail-end.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "space-planet-ringed",
+   "group": "space",
+   "name": "Ringed planet",
+   "svg": "space/space-planet-ringed.svg",
+   "viewBox": [
+    0,
+    0,
+    88,
+    60
+   ],
+   "anchor": [
+    44.0,
+    30.0
+   ],
+   "note": "the big one; bumper radius 20 (the ring is only for show). A gravity well: put the gravity ring under it"
+  },
+  {
+   "id": "space-planet-ringed-squash",
+   "group": "space",
+   "name": "Ringed planet, squashed",
+   "svg": "space/space-planet-ringed-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    102,
+    60
+   ],
+   "anchor": [
+    51.0,
+    30.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "space-planet-teal",
+   "group": "space",
+   "name": "Planet, teal",
+   "svg": "space/space-planet-teal.svg",
+   "viewBox": [
+    0,
+    0,
+    52,
+    52
+   ],
+   "anchor": [
+    26.0,
+    26.0
+   ],
+   "note": "bumper radius 22; a gravity well"
+  },
+  {
+   "id": "space-planet-teal-squash",
+   "group": "space",
+   "name": "Planet, teal, squashed",
+   "svg": "space/space-planet-teal-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    52
+   ],
+   "anchor": [
+    30.0,
+    26.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "space-planet-red",
+   "group": "space",
+   "name": "Planet, small red",
+   "svg": "space/space-planet-red.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22.0,
+    22.0
+   ],
+   "note": "bumper radius 17; a gravity well"
+  },
+  {
+   "id": "space-planet-red-squash",
+   "group": "space",
+   "name": "Planet, small red, squashed",
+   "svg": "space/space-planet-red-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    51,
+    44
+   ],
+   "anchor": [
+    25.5,
+    22.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "space-gravity-ring",
+   "group": "space",
+   "name": "Gravity ring (under a planet)",
+   "svg": "space/space-gravity-ring.svg",
+   "viewBox": [
+    0,
+    0,
+    160,
+    160
+   ],
+   "anchor": [
+    80.0,
+    80.0
+   ],
+   "note": "shows how far the pull reaches (radius 74); scale it to the well and turn it slowly; the little arrows point inward"
+  },
+  {
+   "id": "space-crater",
+   "group": "space",
+   "name": "Moon crater",
+   "svg": "space/space-crater.svg",
+   "viewBox": [
+    0,
+    0,
+    100,
+    100
+   ],
+   "anchor": [
+    50.0,
+    50.0
+   ],
+   "note": "a soft bowl of radius 34 that pulls the ball to its middle"
+  },
+  {
+   "id": "space-crater-small",
+   "group": "space",
+   "name": "Moon crater, small",
+   "svg": "space/space-crater-small.svg",
+   "viewBox": [
+    0,
+    0,
+    64,
+    64
+   ],
+   "anchor": [
+    32.0,
+    32.0
+   ],
+   "note": "bowl radius 21"
+  },
+  {
+   "id": "space-moonlet",
+   "group": "space",
+   "name": "Moonlet",
+   "svg": "space/space-moonlet.svg",
+   "viewBox": [
+    0,
+    0,
+    28,
+    28
+   ],
+   "anchor": [
+    14.0,
+    14.0
+   ],
+   "note": "a moving bumper of radius 11 that orbits a planet"
+  },
+  {
+   "id": "space-moonlet-squash",
+   "group": "space",
+   "name": "Moonlet, squashed",
+   "svg": "space/space-moonlet-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    32,
+    28
+   ],
+   "anchor": [
+    16.0,
+    14.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "space-rocket-pad",
+   "group": "space",
+   "name": "Rocket launch pad (under the hole)",
+   "svg": "space/space-rocket-pad.svg",
+   "viewBox": [
+    0,
+    0,
+    76,
+    76
+   ],
+   "anchor": [
+    38.0,
+    38.0
+   ],
+   "note": "the kit cup sits in the middle of it"
+  },
+  {
+   "id": "space-rocket",
+   "group": "space",
+   "name": "Rocket (for the win)",
+   "svg": "space/space-rocket.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    76
+   ],
+   "anchor": [
+    22,
+    70
+   ],
+   "note": "lifts off from the pad on a sink; also decor"
+  },
+  {
+   "id": "space-rocket-flame",
+   "group": "space",
+   "name": "Rocket flame",
+   "svg": "space/space-rocket-flame.svg",
+   "viewBox": [
+    0,
+    0,
+    28,
+    34
+   ],
+   "anchor": [
+    14,
+    2
+   ],
+   "note": "a flat flame: put its anchor on the rocket anchor; swap its scale between 1 and 0.8 slowly, no flashing"
+  },
+  {
+   "id": "space-shooting-star",
+   "group": "space",
+   "name": "Shooting star (for the win)",
+   "svg": "space/space-shooting-star.svg",
+   "viewBox": [
+    0,
+    0,
+    64,
+    30
+   ],
+   "anchor": [
+    48,
+    15
+   ],
+   "note": "flat, no glow; flies to the right, so turn it to its path"
+  },
+  {
+   "id": "space-twinkle",
+   "group": "space",
+   "name": "Twinkle star (decor)",
+   "svg": "space/space-twinkle.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "space-planet-hat",
+   "group": "space",
+   "name": "Capy's ringed-planet head-piece",
+   "svg": "space/space-planet-hat.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    48
+   ],
+   "anchor": [
+    36,
+    24
+   ],
+   "note": "Space world only; goes where the golf ball sits: the planet centre at (104 44) in cast units"
+  },
+  {
+   "id": "space-telescope",
+   "group": "space",
+   "name": "Capy's telescope (cheer prop)",
+   "svg": "space/space-telescope.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    110
+   ],
+   "anchor": [
+    14,
+    100
+   ],
+   "note": "cast units; the paw holds it at the anchor"
+  },
+  {
+   "id": "space-header",
+   "group": "space",
+   "name": "Header ornament: ringed planet",
+   "svg": "space/space-header.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22,
+    40
+   ],
+   "note": ""
+  },
+  {
+   "id": "space-wall",
+   "group": "space",
+   "name": "Starry sky (background)",
+   "svg": "space/space-wall.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    780
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "fills the screen behind the course; flat stars, nothing glows"
+  },
+  {
+   "id": "daisy-flag",
+   "group": "carousel",
+   "name": "Daisy, caddie: holding the flag",
+   "svg": "carousel/daisy-flag.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Stands by the cup with the flag out of the way. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "daisy-cheer",
+   "group": "carousel",
+   "name": "Daisy, caddie: cheer with the balloon",
+   "svg": "carousel/daisy-cheer.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up: the flag in one paw, the cheer prop in the other. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "daisy-roll",
+   "group": "carousel",
+   "name": "Daisy, caddie: rolling the ball back",
+   "svg": "carousel/daisy-roll.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Leaning forward, the ball rolling away to the player. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "daisy-face",
+   "group": "carousel",
+   "name": "Daisy: face circle",
+   "svg": "carousel/daisy-face.svg",
+   "viewBox": [
+    0,
+    0,
+    248,
+    248
+   ],
+   "anchor": [
+    124.0,
+    124.0
+   ],
+   "note": "for the tip bubble; framed like COZY_VISIT.portrait"
+  },
+  {
+   "id": "capy-space-flag",
+   "group": "space",
+   "name": "Capy, Space caddie: holding the flag",
+   "svg": "space/capy-space-flag.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Stands by the cup with the flag out of the way. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "capy-space-cheer",
+   "group": "space",
+   "name": "Capy, Space caddie: cheer with the telescope",
+   "svg": "space/capy-space-cheer.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up: the flag in one paw, the cheer prop in the other. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "capy-space-roll",
+   "group": "space",
+   "name": "Capy, Space caddie: rolling the ball back",
+   "svg": "space/capy-space-roll.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Leaning forward, the ball rolling away to the player. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "capy-space-face",
+   "group": "space",
+   "name": "Capy: face circle",
+   "svg": "space/capy-space-face.svg",
+   "viewBox": [
+    0,
+    0,
+    220.8,
+    220.8
+   ],
+   "anchor": [
+    110.4,
+    110.4
+   ],
+   "note": "Space world only: Capy with the ringed planet, for the corner and the tip bubble"
+  },
+  {
+   "id": "bakery-floor",
+   "group": "bakery",
+   "name": "Floury worktop floor (tile)",
+   "svg": "bakery/bakery-floor.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    96
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "tiles both ways"
+  },
+  {
+   "id": "bakery-rail-straight",
+   "group": "bakery",
+   "name": "Plaited crust rail, straight",
+   "svg": "bakery/bakery-rail-straight.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    18
+   ],
+   "anchor": [
+    0,
+    9
+   ],
+   "note": "butt pieces end to end"
+  },
+  {
+   "id": "bakery-rail-corner",
+   "group": "bakery",
+   "name": "Plaited crust rail, rounded corner",
+   "svg": "bakery/bakery-rail-corner.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "a quarter turn of radius 28 to the centre line"
+  },
+  {
+   "id": "bakery-rail-end",
+   "group": "bakery",
+   "name": "Crust knob, end cap",
+   "svg": "bakery/bakery-rail-end.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "bakery-flour",
+   "group": "bakery",
+   "name": "Flour drift (slow patch)",
+   "svg": "bakery/bakery-flour.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    64
+   ],
+   "anchor": [
+    48.0,
+    32.0
+   ],
+   "note": "stretch to fit; soft pale edge, plain middle"
+  },
+  {
+   "id": "bakery-conveyor",
+   "group": "bakery",
+   "name": "Oven belt (tile)",
+   "svg": "bakery/bakery-conveyor.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    48
+   ],
+   "anchor": [
+    0,
+    24
+   ],
+   "note": "tiles seamlessly along its length (the pattern repeats every 24); chevrons point right; no end outlines"
+  },
+  {
+   "id": "bakery-conveyor-end",
+   "group": "bakery",
+   "name": "Oven belt roller cap",
+   "svg": "bakery/bakery-conveyor-end.svg",
+   "viewBox": [
+    0,
+    0,
+    24,
+    48
+   ],
+   "anchor": [
+    0,
+    24
+   ],
+   "note": "butts on the right end as drawn; turn it 180 degrees for the left end"
+  },
+  {
+   "id": "bakery-oven",
+   "group": "bakery",
+   "name": "Oven tunnel mouth",
+   "svg": "bakery/bakery-oven.svg",
+   "viewBox": [
+    0,
+    0,
+    80,
+    64
+   ],
+   "anchor": [
+    40,
+    56
+   ],
+   "note": "the opening faces down, like train-tunnel; turn it for the other end"
+  },
+  {
+   "id": "bakery-oven-open",
+   "group": "bakery",
+   "name": "Oven tunnel mouth, door open",
+   "svg": "bakery/bakery-oven-open.svg",
+   "viewBox": [
+    0,
+    0,
+    80,
+    64
+   ],
+   "anchor": [
+    40,
+    56
+   ],
+   "note": "for a moment as the ball goes through; a flat warm colour, no glow"
+  },
+  {
+   "id": "bakery-mixer",
+   "group": "bakery",
+   "name": "Mixer bowl",
+   "svg": "bakery/bakery-mixer.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    120
+   ],
+   "anchor": [
+    60.0,
+    60.0
+   ],
+   "note": "radius 55 (batter radius 48); the whisk sits over its centre"
+  },
+  {
+   "id": "bakery-whisk",
+   "group": "bakery",
+   "name": "Whisk (turns)",
+   "svg": "bakery/bakery-whisk.svg",
+   "viewBox": [
+    0,
+    0,
+    64,
+    64
+   ],
+   "anchor": [
+    32.0,
+    32.0
+   ],
+   "note": "four wire loops, so it looks right at any angle; turn it slowly about its centre"
+  },
+  {
+   "id": "bakery-rolling-pin",
+   "group": "bakery",
+   "name": "Rolling pin",
+   "svg": "bakery/bakery-rolling-pin.svg",
+   "viewBox": [
+    0,
+    0,
+    132,
+    30
+   ],
+   "anchor": [
+    66.0,
+    15.0
+   ],
+   "note": "soft moving bumper: half-length 50, radius 11"
+  },
+  {
+   "id": "bakery-rolling-pin-roll",
+   "group": "bakery",
+   "name": "Rolling pin, turned a little",
+   "svg": "bakery/bakery-rolling-pin-roll.svg",
+   "viewBox": [
+    0,
+    0,
+    132,
+    30
+   ],
+   "anchor": [
+    66.0,
+    15.0
+   ],
+   "note": "swap the two frames as it rolls"
+  },
+  {
+   "id": "bakery-dough",
+   "group": "bakery",
+   "name": "Proofing dough",
+   "svg": "bakery/bakery-dough.svg",
+   "viewBox": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "anchor": [
+    24.0,
+    24.0
+   ],
+   "note": "soft bumper of radius 17 at full size; scale it 0.75 to 1.15 as it rises and falls"
+  },
+  {
+   "id": "bakery-dough-squash",
+   "group": "bakery",
+   "name": "Proofing dough, squashed",
+   "svg": "bakery/bakery-dough-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    56,
+    48
+   ],
+   "anchor": [
+    28.0,
+    24.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "bakery-cupcake-lemon",
+   "group": "bakery",
+   "name": "Cupcake, lemon",
+   "svg": "bakery/bakery-cupcake-lemon.svg",
+   "viewBox": [
+    0,
+    0,
+    36,
+    36
+   ],
+   "anchor": [
+    18.0,
+    18.0
+   ],
+   "note": "seen from above; bumper radius 14"
+  },
+  {
+   "id": "bakery-cupcake-lemon-squash",
+   "group": "bakery",
+   "name": "Cupcake, lemon, squashed",
+   "svg": "bakery/bakery-cupcake-lemon-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    42,
+    36
+   ],
+   "anchor": [
+    21.0,
+    18.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "bakery-cupcake-mint",
+   "group": "bakery",
+   "name": "Cupcake, mint with chocolate chips",
+   "svg": "bakery/bakery-cupcake-mint.svg",
+   "viewBox": [
+    0,
+    0,
+    36,
+    36
+   ],
+   "anchor": [
+    18.0,
+    18.0
+   ],
+   "note": "seen from above; bumper radius 14"
+  },
+  {
+   "id": "bakery-cupcake-mint-squash",
+   "group": "bakery",
+   "name": "Cupcake, mint with chocolate chips, squashed",
+   "svg": "bakery/bakery-cupcake-mint-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    42,
+    36
+   ],
+   "anchor": [
+    21.0,
+    18.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "bakery-cupcake-choc",
+   "group": "bakery",
+   "name": "Cupcake, chocolate",
+   "svg": "bakery/bakery-cupcake-choc.svg",
+   "viewBox": [
+    0,
+    0,
+    36,
+    36
+   ],
+   "anchor": [
+    18.0,
+    18.0
+   ],
+   "note": "seen from above; bumper radius 14"
+  },
+  {
+   "id": "bakery-cupcake-choc-squash",
+   "group": "bakery",
+   "name": "Cupcake, chocolate, squashed",
+   "svg": "bakery/bakery-cupcake-choc-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    42,
+    36
+   ],
+   "anchor": [
+    21.0,
+    18.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "bakery-croissant",
+   "group": "bakery",
+   "name": "Croissant bumper",
+   "svg": "bakery/bakery-croissant.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    34
+   ],
+   "anchor": [
+    22.0,
+    17.0
+   ],
+   "note": "bumper radius 15"
+  },
+  {
+   "id": "bakery-croissant-squash",
+   "group": "bakery",
+   "name": "Croissant bumper, squashed",
+   "svg": "bakery/bakery-croissant-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    50,
+    34
+   ],
+   "anchor": [
+    25.0,
+    17.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "bakery-baguette",
+   "group": "bakery",
+   "name": "Baguette (thin wall)",
+   "svg": "bakery/bakery-baguette.svg",
+   "viewBox": [
+    0,
+    0,
+    128,
+    22
+   ],
+   "anchor": [
+    64.0,
+    11.0
+   ],
+   "note": "a block; stretch it along its length"
+  },
+  {
+   "id": "bakery-butter",
+   "group": "bakery",
+   "name": "Pat of butter (block)",
+   "svg": "bakery/bakery-butter.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    30
+   ],
+   "anchor": [
+    20.0,
+    15.0
+   ],
+   "note": "a block of 40 x 30"
+  },
+  {
+   "id": "bakery-donut-cup",
+   "group": "bakery",
+   "name": "Ring doughnut (under the hole)",
+   "svg": "bakery/bakery-donut-cup.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    60
+   ],
+   "anchor": [
+    30.0,
+    30.0
+   ],
+   "note": "the kit cup sits in the middle; the hole is 26 across"
+  },
+  {
+   "id": "bakery-header",
+   "group": "bakery",
+   "name": "Header ornament: chef's hat",
+   "svg": "bakery/bakery-header.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22,
+    40
+   ],
+   "note": ""
+  },
+  {
+   "id": "bakery-wall",
+   "group": "bakery",
+   "name": "Terracotta tiles (background)",
+   "svg": "bakery/bakery-wall.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    780
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "fills the screen behind the course"
+  },
+  {
+   "id": "bakery-flour-sack",
+   "group": "bakery",
+   "name": "Flour sack (decor)",
+   "svg": "bakery/bakery-flour-sack.svg",
+   "viewBox": [
+    0,
+    0,
+    48,
+    56
+   ],
+   "anchor": [
+    24,
+    52
+   ],
+   "note": ""
+  },
+  {
+   "id": "bakery-egg-bowl",
+   "group": "bakery",
+   "name": "Bowl of eggs (decor)",
+   "svg": "bakery/bakery-egg-bowl.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    36
+   ],
+   "anchor": [
+    22.0,
+    18.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "bakery-spoon",
+   "group": "bakery",
+   "name": "Wooden spoon (decor)",
+   "svg": "bakery/bakery-spoon.svg",
+   "viewBox": [
+    0,
+    0,
+    70,
+    18
+   ],
+   "anchor": [
+    35.0,
+    9.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "bakery-mitt",
+   "group": "bakery",
+   "name": "Oven mitt (decor)",
+   "svg": "bakery/bakery-mitt.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    44
+   ],
+   "anchor": [
+    20.0,
+    22.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "bakery-bread-basket",
+   "group": "bakery",
+   "name": "Bread basket (decor)",
+   "svg": "bakery/bakery-bread-basket.svg",
+   "viewBox": [
+    0,
+    0,
+    64,
+    48
+   ],
+   "anchor": [
+    32.0,
+    24.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "bakery-big-oven",
+   "group": "bakery",
+   "name": "Big brick oven, door shut (the win)",
+   "svg": "bakery/bakery-big-oven.svg",
+   "viewBox": [
+    0,
+    0,
+    220,
+    200
+   ],
+   "anchor": [
+    110,
+    200
+   ],
+   "note": "front view, 3-unit outline at the win size"
+  },
+  {
+   "id": "bakery-big-oven-open",
+   "group": "bakery",
+   "name": "Big brick oven, door open (the win)",
+   "svg": "bakery/bakery-big-oven-open.svg",
+   "viewBox": [
+    0,
+    0,
+    220,
+    200
+   ],
+   "anchor": [
+    110,
+    200
+   ],
+   "note": "flat warm light inside; the tray slides out at about y 138"
+  },
+  {
+   "id": "bakery-tray",
+   "group": "bakery",
+   "name": "Baking tray (the win)",
+   "svg": "bakery/bakery-tray.svg",
+   "viewBox": [
+    0,
+    0,
+    240,
+    34
+   ],
+   "anchor": [
+    120,
+    30
+   ],
+   "note": "front view; buns stand with their anchors on y 20"
+  },
+  {
+   "id": "bakery-bun",
+   "group": "bakery",
+   "name": "Bun, unbaked (the win)",
+   "svg": "bakery/bakery-bun.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    34
+   ],
+   "anchor": [
+    22,
+    32
+   ],
+   "note": ""
+  },
+  {
+   "id": "bakery-bun-baked",
+   "group": "bakery",
+   "name": "Bun, baked (the win)",
+   "svg": "bakery/bakery-bun-baked.svg",
+   "viewBox": [
+    0,
+    0,
+    48,
+    40
+   ],
+   "anchor": [
+    24,
+    38
+   ],
+   "note": "grow the bun into this one"
+  },
+  {
+   "id": "bakery-loaf",
+   "group": "bakery",
+   "name": "Big crusty loaf (the finale)",
+   "svg": "bakery/bakery-loaf.svg",
+   "viewBox": [
+    0,
+    0,
+    90,
+    50
+   ],
+   "anchor": [
+    45,
+    48
+   ],
+   "note": ""
+  },
+  {
+   "id": "bakery-steam",
+   "group": "bakery",
+   "name": "Steam (the win)",
+   "svg": "bakery/bakery-steam.svg",
+   "viewBox": [
+    0,
+    0,
+    36,
+    60
+   ],
+   "anchor": [
+    18,
+    58
+   ],
+   "note": "let it rise and fade"
+  },
+  {
+   "id": "bakery-flour-puff",
+   "group": "bakery",
+   "name": "Flour puff",
+   "svg": "bakery/bakery-flour-puff.svg",
+   "viewBox": [
+    0,
+    0,
+    50,
+    40
+   ],
+   "anchor": [
+    25.0,
+    20.0
+   ],
+   "note": "one soft puff"
+  },
+  {
+   "id": "sign-bakery",
+   "group": "ui",
+   "name": "World sign: Bakery",
+   "svg": "ui/sign-bakery.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; every world is open"
+  },
+  {
+   "id": "world-map",
+   "group": "ui",
+   "name": "World map (the path only)",
+   "svg": "ui/world-map.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    800
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "ten spots now (it was 360 x 720 with nine): place the signs with their anchors on the mapPositions points in the manifest"
+  },
+  {
+   "id": "cheese-flag",
+   "group": "bakery",
+   "name": "Cheese, caddie: holding the flag",
+   "svg": "bakery/cheese-flag.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Stands by the cup with the flag out of the way. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "cheese-cheer",
+   "group": "bakery",
+   "name": "Cheese, caddie: cheer with the whisk",
+   "svg": "bakery/cheese-cheer.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up: the flag in one paw, the cheer prop in the other. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "cheese-roll",
+   "group": "bakery",
+   "name": "Cheese, caddie: rolling the ball back",
+   "svg": "bakery/cheese-roll.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Leaning forward, the ball rolling away to the player. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "cheese-face",
+   "group": "bakery",
+   "name": "Cheese: face circle",
+   "svg": "bakery/cheese-face.svg",
+   "viewBox": [
+    0,
+    0,
+    234,
+    234
+   ],
+   "anchor": [
+    117.0,
+    117.0
+   ],
+   "note": "for the tip bubble; framed like COZY_VISIT.portrait"
   }
  ],
  "worlds": {
@@ -5211,6 +5998,16 @@
    "floor": "tea-floor",
    "wall": "tea-wall",
    "prop": "teacup"
+  },
+  "bakery": {
+   "name": "Bakery",
+   "caddie": "cheese",
+   "caddiePrefix": "cheese",
+   "flagCloth": "#7fd1a6",
+   "floor": "bakery-floor",
+   "wall": "bakery-wall",
+   "prop": "whisk",
+   "hat": "chef's hat"
   }
  }
 }
