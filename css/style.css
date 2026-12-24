@@ -49,13 +49,12 @@ button:disabled { cursor: default; }
 /* ---------- house header: the shared house title plate (css/house-frame.css) ---------- */
 .top {
   position: sticky; top: 0; z-index: 20;
-  background: var(--bg); padding-top: env(safe-area-inset-top);
+  background: var(--bg); padding-top: max(26px, calc(env(safe-area-inset-top) + 26px));
 }
 .top .hf {
   --hf-title: #c95f86; --hf-tag: var(--ink-soft); --hf-icon: var(--ink); --hf-shadow: #ecd3bd;
   padding-bottom: 10px;
 }
-.top .hf { padding-top: 22px; }
 .top .hf-plate { cursor: pointer; }
 .top .hf-orn { width: 40px; height: 40px; left: -24px; top: -24px; }
 .top .hf-btn svg { width: 22px; height: 22px; }
@@ -262,7 +261,7 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
 .key.wide svg { width: 24px; height: 24px; }
 
 /* phones and tablets (column layout): lists scroll between the board and the keys */
-@media (max-width: 899px) {
+@media (max-width: 899px), (orientation: portrait) {   /* an iPad standing up is a column too, keys at the bottom */
   .has-kb #play:not([hidden]) {
     display: flex; flex-direction: column;
     height: calc(100dvh - var(--head-h, 64px));
@@ -314,7 +313,7 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
 }
 
 /* desktop: board left, clue lists right */
-@media (min-width: 900px) {
+@media (min-width: 900px) and (orientation: landscape) {
   .play-wrap { flex-direction: row; align-items: flex-start; justify-content: center; gap: 24px; }
   .board-col { flex: none; }
   .lists {
@@ -416,3 +415,47 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- iPad (2026-12-23) ---------- */
+/* lying down with the keys: the board on the left at full height; the clue lists and, under them, the keys on
+   the right, all on one screen */
+@media (min-width: 900px) and (min-height: 700px) and (orientation: landscape) {
+  .has-kb #play:not([hidden]) { display: grid; grid-template-columns: auto min(460px, 38vw); grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: 24px; justify-content: center; height: calc(100dvh - var(--head-h, 64px)); padding: 12px 0 max(10px, env(safe-area-inset-bottom)); }
+  .has-kb .play-wrap { display: contents; }
+  .has-kb .board-col { grid-column: 1; grid-row: 1 / span 2; align-self: start; }
+  .has-kb .lists { grid-column: 2; grid-row: 1; width: auto; max-height: none; min-height: 0; overflow-y: auto; }
+  .has-kb .keyboard { grid-column: 2; grid-row: 2; position: static; margin: 10px 0 0; padding: 8px 6px;
+    background: var(--paper); border: 2.5px solid var(--ol); border-radius: 18px; }
+  .has-kb .hint-line { display: none; }
+}
+/* any iPad: bigger clue bar, tools, lists and keys */
+@media (min-width: 700px) and (min-height: 700px) {
+  .clue-bar { max-width: 760px; grid-template-columns: 52px 1fr 52px; }
+  .clue-now { font-size: 19px; min-height: 58px; }
+  .clue-nav { min-height: 58px; }
+  .clue-nav svg { width: 24px; height: 24px; }
+  .tool { min-height: 50px; font-size: 17.5px; padding: 6px 18px; }
+  .tools { gap: 10px; }
+  .list-col h3 { font-size: 20px; }
+  .list-col li { font-size: 17px; }
+  .hello-big { font-size: 23px; }
+  .hello-small { font-size: 17px; }
+  .pz-title { font-size: 22px; }
+  .pz-meta { font-size: 15.5px; }
+  .list-head { font-size: 21px; }
+  #picker { max-width: 820px; }
+  .btn { min-height: 50px; font-size: 18px; }
+}
+@media (min-width: 900px) and (min-height: 700px) and (orientation: landscape) {
+  .lists { width: min(460px, 38vw); }
+}
+/* tall iPads: bigger keys */
+@media (min-width: 700px) and (min-height: 1000px) {
+  .kb-row { max-width: 900px; gap: 7px; }
+  .key { height: 56px; max-width: 80px; font-size: 24px; }
+  .key.wide { max-width: 124px; font-size: 17px; }
+  .has-kb .keyboard { gap: 8px; padding-top: 10px; }
+}
+/* short screens: the plate sits close under its 26px (2026-12-23 house top spacing) so the tools still clear the keys */
+@media (max-height: 620px) { .top .hf { padding-top: 2px; } .top .hf-tag { display: none; } }

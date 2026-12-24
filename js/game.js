@@ -624,7 +624,7 @@
   function setHint(html, quiet) {
     $("hintLine").innerHTML = html;
     // phones hide the hint line to make room for the keys, so the hint pops up as a toast instead
-    if (!quiet && document.body.classList.contains("has-kb") && innerWidth < 900 && !document.querySelector(".sheet-back:not([hidden])")) toastHTML(html);
+    if (!quiet && document.body.classList.contains("has-kb") && !ROW() && !document.querySelector(".sheet-back:not([hidden])")) toastHTML(html);
   }
   function toastHTML(html) { const d = document.createElement("div"); d.innerHTML = html; const r = d.querySelector(".hint-rosie"); if (r) r.remove(); toast(d.textContent, 3200, !!r); }
   const TIPS = [
@@ -708,6 +708,8 @@
   }
   function openHelp() { runDemo(); openSheet("helpBack"); }
   $("helpBtn").addEventListener("click", openHelp);
+  // a tap anywhere, on the card or around it, closes How to play
+  $("helpBack").addEventListener("click", () => { clearInterval(demoTimer); closeSheet("helpBack"); localStorage.setItem(HELP_KEY, "1"); });
   ["helpX", "helpOk"].forEach((id) => $(id).addEventListener("click", () => { clearInterval(demoTimer); closeSheet("helpBack"); localStorage.setItem(HELP_KEY, "1"); }));
 
   // house rules, built from STYLE.md's own lists (via tools/check.py)
@@ -829,10 +831,12 @@
   // (the same fix as Comfy Clues) With the on-screen keys the play area is one screen tall. Where even the smallest
   // squares can't fit above the keys (a phone turned sideways), the keys used to cover the grid and the tools: there
   // the page scrolls instead (body.kb-scroll), with the title scrolled away.
+  const ROW = () => matchMedia("(min-width: 900px) and (orientation: landscape)").matches;   // board left, lists right
+  const PAD = () => innerWidth >= 700 && innerHeight >= 700;                                   // an iPad screen, either way up
   const sideways = () => innerHeight <= 500 && innerWidth > innerHeight && innerWidth < 900 && document.body.classList.contains("has-kb");
   function fit() {
     const b = document.body;
-    if (!M || !b.classList.contains("has-kb") || innerWidth >= 900) { b.classList.remove("kb-scroll"); return; }
+    if (!M || !b.classList.contains("has-kb") || ROW()) { b.classList.remove("kb-scroll"); return; }
     const was = b.classList.contains("kb-scroll");
     b.classList.remove("kb-scroll");
     const need = sideways() || document.querySelector("#play .tools").getBoundingClientRect().bottom > $("keyboard").getBoundingClientRect().top + 1;
@@ -845,20 +849,22 @@
     if (!M) return;
     const vw = innerWidth, vh = innerHeight;
     let w, h;
-    if (vw >= 900) {
-      w = Math.min(560, vw - 400 - 24 - 48);
-      h = vh - head - 52 - 44 - 22 - 70 - (document.body.classList.contains("has-kb") ? 175 : 0);
+    const kbOn = document.body.classList.contains("has-kb"), pad = PAD();
+    const kbH = kbOn ? (pad ? ($("keyboard").offsetHeight || 200) : 175) : 0;   // iPad: the keys as they are drawn
+    if (ROW()) {
+      w = Math.min(pad ? 640 : 560, vw - (pad ? Math.min(460, vw * 0.38) : 400) - 24 - 48);
+      h = pad && kbOn ? vh - head - 58 - 50 - 12 - 16 - 30 : vh - head - 52 - 44 - 22 - 70 - kbH;   // iPad: the keys sit beside the board, under the lists
     } else if (sideways()) {
       // a phone turned sideways: the page scrolls (see fit()), and the board fits between the clue bar and the short keys
       w = Math.min(vw - 32, 640);
       h = vh - 52 - 128 - 16;
     } else {
-      w = Math.min(vw - 32, 640);
-      const kb = document.body.classList.contains("has-kb") ? (vw <= 420 ? 160 : 175) : 0;
+      w = Math.min(vw - 32, pad ? 760 : 640);
+      const kb = kbOn ? (pad ? kbH : vw <= 420 ? 160 : 175) : 0;
       h = vh - head - 52 - 44 - kb - 40 - (vw >= 600 ? 200 : 120);
       if (!kb) h = Math.max(h, w);
     }
-    const size = Math.max(18, Math.min(58, Math.floor(Math.min(w / M.C, h / M.R))));   // 18: the tools still clear the keys on a small phone
+    const size = Math.max(18, Math.min(pad ? 72 : 58, Math.floor(Math.min(w / M.C, h / M.R))));   // 18: the tools still clear the keys on a small phone
     document.documentElement.style.setProperty("--cell", size + "px");
   }
   addEventListener("resize", () => { layout(); fit(); });

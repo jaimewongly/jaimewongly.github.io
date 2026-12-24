@@ -2,7 +2,7 @@
  * It only looks after this game's own folder (plus its font and game engine). When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "cryptic-crosswords-v";
-const CACHE = PREFIX + "15";
+const CACHE = PREFIX + "16";
 const SHELL = [ "./", "css/house-frame.css", "css/style.css", "img/wallpaper-tile.svg", "index.html", "js/art.js", "js/cookies-art.js", "js/game.js", "js/house-icons.js", "js/house-kit.js", "js/icons.js", "js/puzzles.js", "js/teatrolley.js", "js/winfx.js", "js/winsound.js", "js/wordshine.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;
