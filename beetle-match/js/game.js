@@ -209,7 +209,7 @@
   $("sizes").addEventListener("click", (e) => { const b = e.target.closest(".size"); if (!b) return; S.size = b.dataset.z; save(); startGame(); });
   $("contBtn").addEventListener("click", () => { if (S.game) resumeGame(S.game); });
   $("chooseBtn").addEventListener("click", openPals);
-  // "Surprise me" always means a surprise (it used to toggle off to the last or first friend, so Hannah kept getting Leelee);
+  // "Surprise me" always means a surprise (it used to toggle off to the last or first friend, so a tester kept getting Leelee);
   // to pick one friend, use the friends list
   $("surpriseBtn").addEventListener("click", () => { S.friend = "surprise"; save(); drawPanel(); SND.pick(); });
   $("who").addEventListener("click", () => { if (!G || G.won || G.turn !== "me" || busy) return; openPals(); });

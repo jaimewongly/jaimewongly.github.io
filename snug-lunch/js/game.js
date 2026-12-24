@@ -586,7 +586,7 @@
   }, { passive: false });
   document.addEventListener("pointerup", (e) => { if (drag && e.pointerId === drag.id) endDrag(false); });
   document.addEventListener("pointercancel", (e) => { if (drag && e.pointerId === drag.id) endDrag(true); });
-  // safety net (Hannah's phone, in the app): if the phone never tells us the finger lifted, the game thought a food
+  // safety net (a tester's phone, in the app): if the phone never tells us the finger lifted, the game thought a food
   // was still held, so every new tap counted as "a second finger" and turned it again and again. With no finger on
   // the glass nothing can be held, and nothing stays held when the app goes to the background.
   document.addEventListener("touchend", (e) => { if (drag && drag.touch && e.touches.length === 0) setTimeout(() => { if (drag && drag.touch) endDrag(false); }, 0); });
