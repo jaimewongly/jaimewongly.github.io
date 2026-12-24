@@ -447,14 +447,11 @@
   $('helpBtn').addEventListener('click', () => $('help').showModal());
   $('setBtn').addEventListener('click', () => {
     $('optSound').checked = SND.on; $('optMusic').checked = SND.music.on;
-    $('optHapRow').hidden = !window.cozyHaptic;
-    try { $('optHap').checked = localStorage.getItem('cozy.haptics') !== 'off'; } catch (e) { /* ignore */ }
     $('menuBtn').hidden = !G || phase === 'menu';
     $('settings').showModal();
   });
   $('optSound').addEventListener('change', (e) => { SND.set(e.target.checked); SAVE.sound = e.target.checked; persist(); if (e.target.checked) SND.tap(); });
   $('optMusic').addEventListener('change', (e) => { SAVE.music = e.target.checked; SND.music.set(SAVE.music); persist(); });
-  $('optHap').addEventListener('change', (e) => { try { localStorage.setItem('cozy.haptics', e.target.checked ? 'on' : 'off'); } catch (err) { /* ignore */ } if (e.target.checked) SND.buzz('medium'); });
   // back to the start card: a game in play is kept for Carry on
   $('menuBtn').addEventListener('click', () => { $('settings').close(); keep(); menu(); });
   // sheets close on a tap outside them
