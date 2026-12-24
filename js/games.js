@@ -33,7 +33,7 @@ window.ARCADE_KIND = {
   "toy-box": "Sliding block", "sunny-slice": "Time management", "dress-up": "Dress-up", "sweet-sleuth": "Code-breaker",
   "plain-crossword": "Crossword", "balloon-heights": "Futoshiki", "kakuro": "Kakuro", "carousel": "Rotation puzzle",
   "bath-time": "Hide and seek boats", "stuffy-sort": "Sorting logic",
-  "snug-lunch": "Packing puzzle",
+  "snug-lunch": "Packing puzzle", "beetle-match": "Memory",
 };
 
 // PLACE: where each game lives in the arcade town (town.html, Jaime approved 2026-12-23). Every game on the shelf
@@ -43,6 +43,7 @@ window.ARCADE_PLACE = {
   "chess-pals": "castle", "spider-solitaire": "castle", "sparkle-swap": "castle", "galaxies": "castle",
   "little-constellations": "observatory", "snowfall-stars": "observatory", "noon-and-moon": "observatory",
   "carrot-patch": "windmill", "tile-garden": "windmill", "lantern-festival": "windmill",
+  "beetle-match": "windmill",   // Jaime's "windmill section" idea for beetles
   "teacup-cryptics": "booknook", "plain-crossword": "booknook", "fours-company": "booknook", "sunny-stacks": "booknook",
   "patchwork-sums": "booknook", "kakuro": "booknook",
   "cookie-box": "bakery", "double-bubble-frosting": "bakery", "cake-stacks": "bakery", "sweet-sleuth": "bakery", "sunny-slice": "bakery",
@@ -108,6 +109,7 @@ window.ARCADE_ORDER = [
   "dress-up",
   "bath-time",
   "snug-lunch",
+  "beetle-match",
   "flying-pig-racers",
   "lets-go-fishing",
   "moss-and-pip",
@@ -531,6 +533,10 @@ window.ARCADE_GAMES = [
   { id: "snug-lunch", name: "Snug Lunch", url: "/snug-lunch/", img: "img/snug-lunch.jpg", blurb: "Fit every food into a friend's lunch box, with no gaps and nothing left over.", color: "#ffe0c2", tags: ["puzzle", "cozy"],
     read: (s) => { const d = s.json("bentobox.v1"), n = d && d.done && typeof d.done === "object" ? s.vals(d.done).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0;
       return { stats: [n && `${n} lunch${n === 1 ? "" : "es"} packed`], cont: !!(d && d.game && Array.isArray(d.game.pieces)) }; } },
+  // Beetle Match (launched 2026-12-23). Cover buddy: Mabel with a magnifying glass. Saves in beetlematch.v1: found = beetle ids, game = the patch in progress.
+  { id: "beetle-match", name: "Beetle Match", url: "/beetle-match/", img: "img/beetle-match.jpg", blurb: "Peek under the leaves and rocks to find matching beetles, on your own or with a friend.", color: "#cfe8b8", tags: ["puzzle", "cozy"],
+    read: (s) => { const d = s.json("beetlematch.v1"), n = d && Array.isArray(d.found) ? d.found.length : 0;
+      return { stats: [n && `${n} beetle${n === 1 ? "" : "s"} found`], cont: !!(d && d.game && Array.isArray(d.game.cards)) }; } },
   { id: "cake-stacks", name: "Cake Stacks", url: "/cake-stacks/", img: "img/cake-stacks.jpg", blurb: "Stack the cakes so every customer sees just the right number.", color: "#ffcfb8", tags: ["puzzle"],
     read: (s) => { const d = s.json("cakestacks:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0; return { stats: [n && `${n} order${n === 1 ? "" : "s"} served`] }; } },
   { id: "masyu", name: "Breezy Blimp", url: "/masyu/", img: "img/masyu.jpg", blurb: "Fly one loop through every cloud.", color: "#b9daf3", tags: ["puzzle"],

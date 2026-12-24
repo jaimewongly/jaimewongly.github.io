@@ -35,6 +35,10 @@ const load = (s) => new Promise((ok, no) => { const e = document.createElement("
     `<rect ${S("#e2c08f", 3.4)} x="-13" y="-16" width="26" height="6" rx="2.5"/><rect ${S("#e2c08f", 3.4)} x="-13" y="10" width="26" height="6" rx="2.5"/>` +
     `<path d="M9 2 q14 6 8 20 q-5 10 8 14" stroke="#d1879f" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>`;
   const cake = KIT.cakeK.after;
+  // Beetle Match: a magnifying glass held up in her paw, for spotting beetles
+  const magnifier = `<g transform="translate(166 190) rotate(-24)"><rect ${S("#c98a52", 4)} x="-5" y="14" width="10" height="34" rx="4"/>` +
+    `<circle ${S("#dff3fb", 4.4)} cx="0" cy="-6" r="22"/><circle cx="0" cy="-6" r="15" fill="none" stroke="#ffffff" stroke-width="3" opacity=".7" stroke-dasharray="14 80"/>` +
+    `<rect ${S("#f0c062", 3.6)} x="-7" y="13" width="14" height="8" rx="2.5"/></g>`;
   // Snug Lunch: a little onigiri in her paw, the game's own rice-ball mascot (nori band, rosy cheeks)
   const onigiri = `<g transform="translate(164 198) rotate(10)"><path ${S("#fffdf7", 4)} d="M0 -26 C7 -26 26 6 26 14 C26 22 18 24 0 24 C-18 24 -26 22 -26 14 C-26 6 -7 -26 0 -26 Z"/>` +
     `<rect ${S("#3f5a46", 3.4)} x="-11" y="6" width="22" height="18" rx="3"/>` +
@@ -56,6 +60,7 @@ const load = (s) => new Promise((ok, no) => { const e = document.createElement("
     "dress-up": { who: "tumble", ward: { overalls: "denim", sock: "none" } },     // overalls, no sock (Jaime)
     "fours-company": { who: "mochi", ward: { bowtie: "pink" } },                  // his bow tie (Jaime)
     "double-bubble": { who: "gator", ward: { hand: "none" } },                                       // Two by Two's Sea Friends: Pickle, bare, takes over from Pepper (Jaime, 2026-12-23)
+    "beetle-match": { who: "mabel", after: magnifier },                                             // Beetle Match: Mabel with a magnifying glass (2026-12-23); her first cover since Camel took Parcel Post
     "snug-lunch": { who: "leelee", ward: { bow: "mustard", dimsum: "none" }, after: onigiri },        // Snug Lunch: Leelee, her bow and an onigiri (2026-12-23); Pepper is on the Bakery's cupcake Two by Two
   };
   const r = R[C];
