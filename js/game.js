@@ -446,7 +446,7 @@
     lastSnap = snap();
     if (fp) { if (!box[i]) return; box[i] = null; }
     else { const k = pos.indexOf(i); if (k < 0) return; pos[k] = -1; const j = slotKeys.indexOf(k); if (j >= 0) flash($("shelf-items").children[j], "back"); }
-    SND.back();
+    SND.back(); SND.buzz("select");   // a cookie back on the shelf
     commit();
   }
   const flash = (el, cls, ms = 400) => { if (!el || reduced()) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); };
@@ -545,14 +545,14 @@
     if (!hist.length || done || celebrating) return;
     const prev = hist.pop();
     if (fp) box = prev; else pos = prev;
-    sel = null; SND.back(); persist(); renderAll();
+    sel = null; SND.back(); SND.buzz("light"); persist(); renderAll();
   }
   $("undo-btn").addEventListener("click", undo);
   $("restart-btn").addEventListener("click", () => {
     if (done || celebrating) return;
     hist.push(snap());
     if (fp) box = box.map(() => null); else pos = pos.map((p, k) => (puz.givens[k] !== undefined ? puz.givens[k] : -1));
-    sel = null; SND.back(); persist(); renderAll();
+    sel = null; SND.back(); SND.buzz("light"); persist(); renderAll();
     setHint(fp ? "A fresh empty box. Undo brings your cookies back." : "Everything's back on the shelf. Undo brings it all back.", false);
   });
   $("new-btn").addEventListener("click", () => {
@@ -624,7 +624,7 @@
     const met = box.some((d) => d && designOf(d)[W.by] === W.v);
     const hello = ["Wow, delicious!", "Thank you, I love them!", "For me? They look so yummy!", "Ooh, they look so good!", "Mmm, they smell amazing!"];
     say(`<b>${F.name}</b>: ${met ? W.yay + " Thank you!" : hello[(S.freeServed + friend) % hello.length]}`);
-    SND.yum(); if (met) { setTimeout(() => SND.bow(), 260); heartBurst(); }
+    SND.yum(); SND.buzz("light"); if (met) { setTimeout(() => SND.bow(), 260); heartBurst(); }
     $("friend").className = "friend" + (reduced() ? "" : met ? " wiggle big" : " wiggle");
     await wait(met ? 1200 : 850);
     if (gone()) return;
@@ -856,6 +856,7 @@
   }
   function showRibbon(F, met) {
     celebrating = false;
+    SND.buzz("success");   // the very end of the show
     const Wh = fp && F.cid && VISITORS.whole(F.cid), L = !Wh && VISITORS.look(F.id, F.name);
     $("r-art").innerHTML = `<img src="${Wh ? Wh.src : L ? L.src : `img/friends/${F.id}.png`}" alt="">`;
     $("r-title").textContent = fp ? "All gone!" : S.mode === "daily" ? "Today's box is packed!" : "Order packed!";
