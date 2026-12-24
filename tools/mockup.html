@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cozy Bowling: alley looks</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: #fffaf3; font-family: Fredoka, system-ui, sans-serif; }
+  .phone { width: 390px; height: 844px; display: flex; flex-direction: column; }
+  .band { position: relative; flex: 1; overflow: hidden; border-bottom: 3px solid #7a4e32; }
+  .band:last-child { border-bottom: 0; }
+  canvas { position: absolute; left: 0; top: 0; }
+  .chip { position: absolute; left: 10px; top: 10px; background: #fffaf3; border: 2.5px solid #7a4e32; border-radius: 999px; padding: 3px 13px; font-weight: 600; font-size: 16px; color: #7a4e32; box-shadow: 0 3px 0 rgba(22,29,82,.55); }
+  .note { position: absolute; right: 10px; top: 12px; background: #fffaf3; border: 2px solid #7a4e32; border-radius: 10px; padding: 2px 9px; font-weight: 500; font-size: 12.5px; color: #5a4636; }
+</style></head>
+<body>
+<div class="phone" id="phone"></div>
+<script src="../js/physics.js"></script>
+<script src="../js/alley.js"></script>
+<script>
+  const LOOKS = [['retro', 'A · Retro Rollers', 'royal blue, party shapes'], ['starry', 'B · Starry Seats', 'deep navy, stars and planets'], ['maple', 'C · Classic Maple', 'teal, boomerangs and diamonds']];
+  const W = 390, VH = 540, TOP = 50, DPR = 2;
+  document.fonts.ready.then(() => {
+    LOOKS.forEach(([id, name, note], i) => {
+      const band = document.createElement('div'); band.className = 'band';
+      const cv = document.createElement('canvas'); cv.width = W * DPR; cv.height = VH * DPR; cv.style.width = W + 'px'; cv.style.height = VH + 'px'; cv.style.top = -TOP + 'px';
+      band.appendChild(cv); band.insertAdjacentHTML('beforeend', `<div class="chip">${name}</div><div class="note">${note}</div>`);
+      document.getElementById('phone').appendChild(band);
+      const ctx = cv.getContext('2d'); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      const world = LANE.world(LANE.ALL, { x: 0.09, ang: 0, speed: 6, spin: 0 }, 3 + i);
+      world.ball.y = LANE.LEN - 2.3; world.ball.roll = 1.2 + i * 2.1;
+      ALLEY.draw(ctx, W, VH, { camY: LANE.LEN - 6.7, look: id, pins: world.pins, ball: world.ball, design: ['you', 'pip', 'capy'][i], sweep: null });
+    });
+    document.title = 'ready';
+  });
+</script>
+</body></html>
