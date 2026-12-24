@@ -32,11 +32,11 @@
     <a class="menu-back" href="./">Back to the game</a>
   </div>
   <script src="js/house-icons.js?v=20261222y"></script>
-  <script src="js/truffles.js?v=20261223seat"></script>
+  <script src="js/truffles.js?v=20261224more"></script>
   <script src="js/menu.js?v=20261222y"></script>
   <script>
     // what each chocolate is made of, and one line about it
-    const SHELL = { white: ["White chocolate", "#fbf0d9", "#7a4e32"], milk: ["Milk chocolate", "#c08a5a", "#fffaf3"], dark: ["Dark chocolate", "#5e3624", "#fbf0d9"], both: ["Dark & white", "#fbf0d9", "#5e3624"] };
+    const SHELL = { white: ["White chocolate", "#fbf0d9", "#7a4e32"], milk: ["Milk chocolate", "#c08a5a", "#fffaf3"], dark: ["Dark chocolate", "#5e3624", "#fbf0d9"], both: ["Dark & white", "#fbf0d9", "#5e3624"], marble: ["Milk & white", "#c08a5a", "#fffaf3"] };
     const ABOUT = {
       caramel:   ["milk", "Soft salted caramel, drizzled corner to corner."],
       pbcup:     ["milk", "A fluted cup of creamy peanut butter, topped with half a peanut."],
@@ -52,6 +52,13 @@
       chestnut:  ["dark", "Chestnut cream, rolled all over in crunchy chopped nuts."],
       bark:      ["both", "Dark and white chocolate, crushed peppermint candy on top."],
       truffle:   ["dark", "Silky dark ganache, rolled by hand and dusted in cocoa."],
+      strawberry: ["dark", "A fresh, juicy strawberry, half dipped in dark chocolate."],
+      ginger:    ["milk", "Gingerbread spice ganache, with piped white icing on every point."],
+      honey:     ["white", "Wildflower honey ganache under a drip of honey and a bit of honeycomb."],
+      matcha:    ["white", "A soft little cube of green tea ganache, dusted all over in matcha."],
+      maple:     ["milk", "Creamy maple sugar filling in a milk chocolate maple leaf."],
+      seashell:  ["marble", "Smooth praline in a marbled milk and white chocolate shell."],
+      gianduja:  ["milk", "Silky hazelnut chocolate, unwrapped from its gold foil."],
     };
     MENU.render(document.getElementById("grid"), TRUF.ALL.map((k) => {
       const [sh, desc] = ABOUT[k], [label, bg, ink] = SHELL[sh];
