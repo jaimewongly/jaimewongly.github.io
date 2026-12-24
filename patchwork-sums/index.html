@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Teatime Sums · a cozy Killer Sudoku</title>
+  <meta name="description" content="A cozy Killer Sudoku game at the tea table. Original puzzles in five blends, from easy Mint to the no-givens Matcha." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Teatime Sums · a cozy Killer Sudoku" />
+  <meta property="og:description" content="A cozy Killer Sudoku game at the tea table. Five blends of original puzzles, from easy Mint to the no-givens Matcha." />
+  <meta property="og:url" content="https://jaimewongly.github.io/patchwork-sums/" />
+  <meta property="og:image" content="https://jaimewongly.github.io/patchwork-sums/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 9 H24 C24 19 21 25 14.5 25 C8 25 5 19 5 9Z' fill='%238fd0c4' stroke='%237a4e32' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/style.css?v=20261223top" />
+  <link rel="stylesheet" href="css/house-frame.css?v=20261223ipad" />
+</head>
+<body>
+  <!-- ============ MENU ============ -->
+  <main id="menu" class="screen">
+    <header class="hf">
+      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="howBtn" aria-label="How to play" title="How to play">?</button></div>
+      <h1 class="hf-plate"><span class="hf-name" id="gameName">Teatime Sums</span><span class="hf-tag">a cozy Killer Sudoku</span><span class="hf-orn mascot" aria-hidden="true"></span></h1>
+      <div class="hf-side hf-r"><button class="hf-btn" id="soundBtnMenu" aria-label="Sound on or off" title="Sound"></button></div>
+    </header>
+
+    <!-- 1. how to play: two equal choices; 2. the blend (difficulty) both use; 3. the chosen one's own panel -->
+    <p class="ask" id="askLbl">How do you want to play?</p>
+    <div class="pm-modes" id="modes" role="radiogroup" aria-labelledby="askLbl">
+      <button class="pm-card" role="radio" data-m="levels"><span class="nm"><i data-hi="levels"></i> Levels</span><span class="ds">56 puzzles</span><span class="st" id="stLevels"></span></button>
+      <button class="pm-card" role="radio" data-m="endless"><span class="nm"><i data-hi="endless"></i> Endless</span><span class="ds">A new puzzle every time</span><span class="st" id="stEndless"></span></button>
+    </div>
+    <p class="ask" id="fabricLbl">Blend (difficulty)</p>
+    <nav class="levels" id="levels" aria-labelledby="fabricLbl"></nav>
+    <section class="panel" aria-labelledby="panelTitle">
+      <h2 class="panel-h"><span id="panelTitle"></span><span class="cnt" id="panelCnt"></span></h2>
+      <div class="picker" id="picker"></div>
+      <div id="endlessPanel" hidden>
+        <div class="stats"><div class="stat"><b id="eSolved">0</b><i>solved</i></div><div class="stat"><b id="eBest">–</b><i>best time</i></div></div>
+        <button class="endless" id="endlessBtn"><span id="endlessTitle">Play a new puzzle</span><span class="sub" id="endlessSub"></span></button>
+        <button class="carry" id="carryBtn" hidden>Carry on with the one you started</button>
+        <p class="panel-note">Every Endless puzzle is brand new, with one answer you can reach by logic.</p>
+      </div>
+    </section>
+
+    <footer class="menu-foot">
+      <button class="ghost" id="rowColBtn">Highlight row &amp; column: on</button>
+    </footer>
+    <div class="scene scene-menu" aria-hidden="true"></div>
+  </main>
+
+  <!-- ============ PLAY ============ -->
+  <main id="play" class="screen hidden">
+    <header class="hf hf-play">
+      <div class="hf-side hf-l"><button class="hf-btn" id="backBtn" aria-label="Back to menu" title="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="hf-btn" id="helpBtn2" aria-label="How to play" title="How to play">?</button></div>
+      <h1 class="hf-plate"><span class="hf-name" id="playTitle">Mint #1</span><span class="hf-tag"><span id="timer">0:00</span></span></h1>
+      <div class="hf-side hf-r"><button class="hf-btn" id="soundBtn" aria-label="Sound on or off" title="Sound"><i data-hi="sound"></i></button></div>
+    </header>
+
+    <div class="play-area">
+      <div class="board-wrap">
+        <div class="board" id="board">
+          <div class="cells" id="cells"></div>
+          <svg class="cages" id="cageSvg" viewBox="0 0 900 900" preserveAspectRatio="none" aria-hidden="true"></svg>
+        </div>
+      </div>
+
+      <aside class="side">
+        <div class="helper" id="helper">
+          <div class="buddy" id="buddy" aria-hidden="true"></div>
+          <div class="bubble">
+            <div class="helper-head" id="helperHead">Tap a square to see its cage's sums</div>
+            <div class="combos" id="combos"></div>
+          </div>
+        </div>
+
+        <div class="pad" id="pad"></div>
+        <div class="tools">
+          <button class="tool" id="pencilBtn" aria-pressed="false"><span class="ico"><i data-hi="pencil"></i></span><span>Notes <b id="pencilState">off</b></span></button>
+          <button class="tool" id="eraseBtn"><span class="ico"><i data-hi="sponge"></i></span><span>Erase</span></button>
+          <button class="tool" id="undoBtn"><span class="ico"><i data-hi="undo"></i></span><span>Undo</span></button>
+        </div>
+        <div class="tools small">
+          <button class="tool" id="restartBtn">Start over</button>
+        </div>
+      </aside>
+    </div>
+    <div class="scene scene-play" aria-hidden="true"></div>
+  </main>
+
+  <!-- ============ OVERLAYS ============ -->
+  <div class="overlay hidden" id="winOverlay">
+    <div class="card win">
+      <div class="win-emoji" id="winEmoji"></div>
+      <h2>Time for tea!</h2>
+      <p id="winText">Every cage adds up.</p>
+      <div class="btn-row">
+        <button class="primary" id="nextBtn">Next puzzle</button>
+        <button class="ghost" id="admireBtn">See the board</button>
+        <button class="ghost" id="winMenuBtn">Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="howOverlay">
+    <div class="card how">
+      <h2>How to play</h2>
+      <ul>
+        <li>Fill every <b>row</b>, <b>column</b> and <b>3×3 box</b> with 1 to 9, once each.</li>
+        <li>Each dotted <b>cage</b> adds up to its little corner number, with no repeats inside it.</li>
+        <li>Tip: every row, column and box adds up to <b>45</b>.</li>
+        <li>Try <b>Notes</b> to pencil in maybe-numbers, and tap a square to see the sums its cage can make. Clashes turn red, and <b>Undo</b> is always there.</li>
+      </ul>
+      <p class="keys">Keys: 1–9 to fill · N for notes · arrows to move · Backspace to erase</p>
+      <div class="btn-row"><button class="primary" id="howClose">Let's play!</button></div>
+    </div>
+  </div>
+
+
+  <script src="js/house-kit.js?v=2"></script>
+  <script src="js/house-icons.js?v=20261223sun"></script>
+  <script src="js/puzzles.js?v=20261222"></script>
+  <script src="js/gen.js?v=20261222"></script>
+  <script src="js/theme.js?v=20261228clock"></script>
+  <script src="js/winfx.js?v=20261224win"></script>
+  <script src="js/winsound.js?v=20261223hz"></script>
+  <script src="js/sound.js?v=20261223hz"></script>
+  <script src="js/cuckoo.js?v=20261229winbuzz"></script>
+  <script src="js/game.js?v=20261229winbuzz"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>
