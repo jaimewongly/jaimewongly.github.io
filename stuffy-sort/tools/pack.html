@@ -1,0 +1,9 @@
+<!DOCTYPE html><html><body><script src="../js/engine.js"></script><script>
+const q=new URLSearchParams(location.search);const lv=q.get('lv'),N=+q.get('n'),T=+q.get('t')||1500,base=+q.get('b')||1;
+const out=[];const seen=new Set();
+for(let seed=base;out.length<N&&seed<base+N*4;seed++){const p=SHELF.generate(lv,seed*104729+7,T);if(!p)continue;
+ const key=p.plushies.map(x=>x.id+x.tie).sort().join()+JSON.stringify(p.shelves);if(seen.has(key))continue;seen.add(key);
+ out.push({p:p.plushies.map(x=>[x.id,x.tie]),s:p.shelves.map(s=>s.rules),a:p.solution,g:p.grade.score});}
+out.sort((a,b)=>a.g-b.g);
+document.body.innerHTML="<pre>PACK"+JSON.stringify(out)+"PACK</pre>";
+</script></body></html>
