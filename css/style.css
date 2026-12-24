@@ -40,8 +40,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #app {
   position: relative; z-index: 1;
   height: 100dvh; max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column;
-  padding: max(26px, calc(env(safe-area-inset-top) + 26px)) max(6px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+  padding: max(8px, calc(env(safe-area-inset-top) + min(13px, env(safe-area-inset-top) * 100))) max(6px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
 }
+/* top spacing: under a notch the plate sits 26px below it, plus a little so the horse on its corner keeps 6px clear; no notch, nothing moves */
+@media (min-width: 700px) { #app { padding-top: max(8px, calc(env(safe-area-inset-top) + min(9px, env(safe-area-inset-top) * 100))); } }
 
 /* plate ornament: the little horse bobs on its pole */
 .bob { animation: bob 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
