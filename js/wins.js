@@ -78,7 +78,7 @@ window.WINS = (() => {
       const n = el(g, "g");
       inner(n, A.piece(p.food, p.fp, p.r), -w / 2, -h / 2, w, h);
       put(n, cx, cy);
-      return { n, cx, cy, w, h, order: p.y * 10 + p.x };
+      return { n, cx, cy, w, h, cells: t.cells, order: p.y * 10 + p.x };
     }).sort((a, b) => a.order - b.order);
     // centre of the grid, in screen units
     const gw = lv.box.w * 100 * scale, gh = lv.box.h * 100 * scale;
@@ -306,8 +306,8 @@ window.WINS = (() => {
   }
 
   // =====================================================================================================
-  // 3. The feast: "Yummy! Yummy! YUMMY!", then the friend dives in and eats the lot, chomp by chomp: each food
-  //    flies up to their mouth, crumbs everywhere, little "Yum!" bubbles, happy wiggles and puffed cheeks. Then
+  // 3. The feast: "Yummy! Yummy! YUMMY!", then the friend dives in and eats the lot, chomp by chomp: bites come out of
+  //    each food right where it sits, crumbs burst from every bite, "Yum!" bubbles, happy wiggles and puffs. Then
   //    an empty box, a happy sigh, a thank-you, hearts and confetti (and their photo, if it's their first lunch)
   // =====================================================================================================
   function feast(S) {
@@ -324,41 +324,68 @@ window.WINS = (() => {
     const bcx = Math.min(VW - bw / 2 - 10, VW * 0.66), bcy = tableY - bh * 0.32;
     el(back, "rect", { x: -10, y: tableY, width: VW + 20, height: VH - tableY + 10, fill: "#e8b77e", stroke: O, "stroke-width": 3 });
     el(back, "rect", { x: -10, y: tableY + 14, width: VW + 20, height: 4, fill: "#c99560" });
-    const mid = S.layer(), crumbL = S.layer(), top = S.layer();
+    const mid = S.layer(), top = S.layer();
     const B = boxSprite(S, mid, scale);
     const bx = bcx - (geo.x + geo.w / 2) * scale, by = bcy - (geo.y + geo.h / 2) * scale;
-    // the friend, big, on the left; their mouth is about two thirds of the way up
-    const tall = clamp(VH * 0.24, 140, 190), fx = Math.max(78, Math.min(VW * 0.22, bcx - bw / 2 - 30)), fy = tableY + tall * 0.42;
+    // the friend, big, on the left, leaning over the box to eat
+    const tall = clamp(VH * 0.24, 140, 190), fx = Math.max(70, Math.min(VW * 0.2, bcx - bw / 2 - 50)), fy = tableY + tall * 0.42;
     const fr = friendSprite(top, S.opts.friend, tall);
-    const mouth = () => ({ x: fx + tall * 0.08, y: fy - tall * 0.6 });
-    // timings
+    const crumbL = el(top, "g");
+    // timings: the friend bounces in, chants, dives in, then eats every food in the box, bite by bite
     const n = B.foods.length, tIn = 0.3, tChant = 1.0, tDive = 2.9, T0 = 3.4;
-    const step = clamp(6.2 / Math.max(1, n), 0.42, 0.85), fly = Math.min(0.42, step * 0.8);
-    // the friend eats from nearest to farthest
+    // from the side nearest the friend, then on across the box
     const order = B.foods.slice().sort((p, q) => (p.cx - q.cx) || (p.cy - q.cy));
-    order.forEach((f, i) => { f.t = T0 + i * step; f.bite = f.t + fly; S.cue(f.t, "pick"); S.cue(f.bite, "chomp"); });
-    const tEnd = T0 + n * step + 0.2, tSigh = tEnd + 0.3, tThanks = tSigh + 1.5, tParty = tThanks + 0.2;
+    const nb = (f) => clamp(f.cells.length, 2, 4);
+    const total = order.reduce((a, f) => a + nb(f), 0), gap = clamp(7.2 / Math.max(1, total + n * 0.6), 0.13, 0.24);
+    // the bites themselves (Cookie Box style): a big round bite with two little tooth scallops beside it, cut out of the
+    // food with an SVG mask, starting from the food's left and working right; the food is gone after its last bite
+    const BITE_AT = [Math.PI * 0.95, Math.PI * 1.35, Math.PI * 0.6, Math.PI * 1.1];
+    const bites = [];
+    let at = T0;
+    order.forEach((f, i) => {
+      const k = nb(f), cells = f.cells.slice().sort((p, q) => (p[0] - q[0]) || (p[1] - q[1]));
+      const mid = "wnm" + (++friendN), g0 = f.n.firstElementChild;
+      const mask = el(el(f.n, "defs"), "mask", { id: mid, maskUnits: "userSpaceOnUse", x: -f.w / 2 - 80, y: -f.h / 2 - 80, width: f.w + 160, height: f.h + 160 });
+      el(mask, "rect", { x: -f.w / 2 - 80, y: -f.h / 2 - 80, width: f.w + 160, height: f.h + 160, fill: "#fff" });
+      if (g0) g0.setAttribute("mask", `url(#${mid})`);
+      f.bites = [];
+      for (let j = 0; j < k; j++) {
+        const [cx0, cy0] = cells[Math.min(cells.length - 1, Math.floor((j * cells.length) / k))];
+        const th = BITE_AT[j % BITE_AT.length], ox = cx0 * 100 + 50 - f.w / 2, oy = cy0 * 100 + 50 - f.h / 2;
+        const c = (ang, dist) => [ox + Math.cos(ang) * dist, oy + Math.sin(ang) * dist];
+        const g = el(mask, "g", { fill: "#000", display: "none" }); g._off = true;
+        const [x1, y1] = c(th, 30), [x2, y2] = c(th - 0.62, 34), [x3, y3] = c(th + 0.62, 34);
+        el(g, "circle", { cx: x1.toFixed(1), cy: y1.toFixed(1), r: 40 });
+        el(g, "circle", { cx: x2.toFixed(1), cy: y2.toFixed(1), r: 21 });
+        el(g, "circle", { cx: x3.toFixed(1), cy: y3.toFixed(1), r: 21 });
+        const b = { f, g, t: at, x: bx + (f.cx + x1) * scale, y: by + (f.cy + y1) * scale, food: i };
+        f.bites.push(b); bites.push(b); S.cue(at, "chomp");
+        at += gap;
+      }
+      f.t = f.bites[0].t; f.gone = at; at += gap * 0.6;
+    });
+    const tEnd = at + 0.2, tSigh = tEnd + 0.3, tThanks = tSigh + 1.5, tParty = tThanks + 0.2;
     S.cue(tChant, "squeak"); S.cue(tChant + 0.55, "squeak"); S.cue(tChant + 1.1, "squeak"); S.cue(tDive, "rise");
     S.cue(tSigh, "toot"); S.cue(tThanks, "chime"); S.cue(tParty, "win");
     // "Yummy!" x3, then "Yum!" bubbles as they eat, then "Ahh..." and the thank-you
     const words = [];
-    const say = (text, t, life, x, y, big) => { const g = bubble(top, text, big ? Math.min(280, VW * 0.66) : 130); words.push({ g, t, life, x, y }); };
+    const say = (text, t, life, x, y, big) => { const g = bubble(top, text, big ? Math.min(280, VW * 0.66) : 190); words.push({ g, t, life, x, y }); };
     say("Yummy!", tChant, 0.9, fx + 40, fy - tall * 1.08);
     say("Yummy!", tChant + 0.55, 0.9, fx + 120, fy - tall * 1.22);
     say("YUMMY!", tChant + 1.1, 1.0, fx + 200, fy - tall * 1.12);
-    const yums = ["Yum!", "Nom!", "Mmm!", "So good!", "Nom nom!", "Yum!"];
-    order.forEach((f, i) => { if (i % 2 === 0 || n <= 4) say(yums[(i >> 1) % yums.length], f.bite + 0.02, 0.75, fx + 60 + (i % 3) * 50, fy - tall * (1.05 + (i % 2) * 0.12)); });
+    // while they eat, the friend's own bubble builds up "Yum!", "Yum! Yum!", "Yum! Yum! Yum!", a Yum for each food
+    order.forEach((f, i) => { const st = f.bites[0].t + 0.05, next = i + 1 < n ? order[i + 1].bites[0].t + 0.05 : tEnd + 0.2; say(["Yum!", "Yum! Yum!", "Yum! Yum! Yum!"][i % 3], st, Math.max(0.4, next - st + 0.12), fx + 50, fy - tall * 1.3); });
     say("Ahh...", tSigh, 1.4, fx + 70, fy - tall * 1.05);
     say(S.opts.line || "Thank you!", tThanks, 99, clamp(VW / 2, 150, VW - 150), fy - tall * 1.08, true);
-    // crumbs: little flat bits in the pack's colours that burst from the mouth at each bite and fall to the table
+    // crumbs: little flat bits in the pack's colours that burst out of each bite and fall to the table
     const crumbs = [];
-    order.forEach((f, i) => {
-      for (let k = 0; k < 9; k++) {
+    bites.forEach((b, i) => {
+      for (let k = 0; k < 6; k++) {
         const g = el(crumbL, "g", { display: "none" }); g._off = true;
         const c = T.cols[(i * 3 + k) % T.cols.length];
         if (k % 2) el(g, "ellipse", { rx: 4.2, ry: 2.8, fill: c, stroke: O, "stroke-width": 1.5 });
         else el(g, "rect", { x: -3.2, y: -3.2, width: 6.4, height: 6.4, rx: 1.6, fill: c, stroke: O, "stroke-width": 1.5 });
-        crumbs.push({ g, t: f.bite, vx: (rnd() - 0.35) * 170, vy: -90 - rnd() * 130, rot: rnd() * 360, vr: (rnd() - 0.5) * 500, floor: tableY + 8 + rnd() * 26 });
+        crumbs.push({ g, t: b.t, x: b.x, y: b.y, vx: (rnd() - 0.5) * 190, vy: -80 - rnd() * 140, rot: rnd() * 360, vr: (rnd() - 0.5) * 500, floor: tableY + 8 + rnd() * 30 });
       }
     });
     const sp = [];
@@ -379,33 +406,32 @@ window.WINS = (() => {
         for (let k = 0; k < 3; k++) y -= bump(t, tChant + k * 0.55, 0.42) * (k === 2 ? 34 : 22);
         const dive = bump(t, tDive, 0.5);
         x += dive * 26; y -= dive * 30; rot += dive * 12;
-        if (t > T0 - 0.1 && t < tEnd) {
-          rot += 7 + Math.sin(t * 9) * 3;   // leaning in to eat, wiggling happily
-          for (const f of order) { const c = bump(t, f.bite - 0.04, 0.26); sy -= c * 0.15; sx += c * 0.13; y -= bump(t, f.bite + 0.12, 0.3) * 12; }
+        if (t > T0 - 0.2 && t < tEnd) {
+          // leaning right in over the box, wiggling happily; a squash and a puff on every bite
+          x += 8 * outCubic(prog(t, T0 - 0.2, 0.3)); rot += 9 + Math.sin(t * 9) * 3;
+          for (const b of bites) { const c = bump(t, b.t - 0.03, 0.2); sy -= c * 0.14; sx += c * 0.12; y -= bump(t, b.t + 0.08, 0.22) * 8; }
         }
         // the happy sigh: a slow lean back, puffed out and round, and a gentle sway
         const sigh = bump(t, tSigh, 1.4);
         rot -= sigh * 8; sx += sigh * 0.07; sy += sigh * 0.03;
         if (t > tParty) y -= Math.abs(Math.sin((t - tParty) * Math.PI * 1.5)) * 14;
         put(fr, x, y, rot, sx, sy);
-        // each food: a little hop, up and over to the mouth (getting smaller), then gone at the bite
-        const m = mouth();
+        // each food stays in its spot: a little wobble at every bite as the bites are cut out, then a pop and it's gone
         B.foods.forEach((f) => {
-          if (t < f.t) { const w = bump(t, f.t - 0.3, 0.3); put(f.n, f.cx, f.cy - w * 10); fade(f.n, 1); return; }
-          if (t >= f.bite) { fade(f.n, 0); return; }
+          if (!f.bites) { put(f.n, f.cx, f.cy); return; }
+          f.bites.forEach((b) => fade(b.g, t >= b.t ? 1 : 0));
+          if (t >= f.gone + 0.12) { fade(f.n, 0); return; }
           fade(f.n, 1);
-          const p = inOut(prog(t, f.t, fly));
-          const tx = (m.x + 26 - bx) / scale, ty = (m.y - by) / scale;
-          const ax = lerp(f.cx, tx, p), ay = lerp(f.cy, ty, p) - Math.sin(p * Math.PI) * 60 / scale;
-          const k = lerp(1, 0.4, p);
-          put(f.n, ax, ay, p * 40, k);
+          let wob = 0; for (const b of f.bites) wob += bump(t, b.t, 0.16);
+          const pop = prog(t, f.gone, 0.12), k = 1 - pop;
+          put(f.n, f.cx, f.cy - wob * 4, Math.sin(t * 40) * 4 * wob, Math.max(0.02, k * (1 + wob * 0.04)), Math.max(0.02, k * (1 - wob * 0.05)));
         });
         crumbs.forEach((c) => {
           const dt = t - c.t;
           if (dt <= 0) { fade(c.g, 0); return; }
-          const yy = Math.min(c.floor, m.y + c.vy * dt + 420 * dt * dt), landed = yy >= c.floor;
-          if (!fade(c.g, landed ? 1 - prog(t, c.t + 1.6, 1.2) : 1)) return;
-          put(c.g, m.x + 24 + c.vx * Math.min(dt, 0.9), yy, landed ? c.rot : c.rot + dt * c.vr);
+          const yy = Math.min(c.floor, c.y + c.vy * dt + 420 * dt * dt), landed = yy >= c.floor;
+          if (!fade(c.g, landed ? 1 - prog(t, c.t + 1.8, 1.2) : 1)) return;
+          put(c.g, c.x + c.vx * Math.min(dt, 0.9), yy, landed ? c.rot : c.rot + dt * c.vr);
         });
         words.forEach((wd) => {
           const p = prog(t, wd.t, 0.3), out = prog(t, wd.t + wd.life - 0.25, 0.25);

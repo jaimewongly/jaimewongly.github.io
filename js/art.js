@@ -80,19 +80,25 @@ window.ART = (() => {
     const inner = m[2].replace(/<script[\s\S]*?<\/script>/gi, "").replace(/\son\w+="[^"]*"/gi, "");
     return { vb: v, inner };
   }
+  // fetch many files a few at a time (a small server can refuse a hundred at once)
+  function some(list, job, n) {
+    let i = 0;
+    const lane = () => (i < list.length ? Promise.resolve(job(list[i++])).catch(() => {}).then(lane) : null);
+    return Promise.all(Array.from({ length: Math.min(n || 8, list.length) }, lane));
+  }
   function loadFoods() {
     if (loaded) return loaded;
     loaded = fetch("art/foods.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []).then((list) => {
       if (!Array.isArray(list)) return;
       const ok = list.filter((f) => f && typeof f.id === "string" && /^[a-z0-9-]{1,40}$/.test(f.id) && typeof f.footprint === "string" &&
         window.PZ && PZ.FOOT[f.footprint] && typeof f.svg === "string" && /^[a-z0-9/_-]+\.svg$/i.test(f.svg) && !f.svg.includes(".."));
-      return Promise.all(ok.map((f) => fetch("art/" + f.svg).then((r) => (r.ok ? r.text() : "")).catch(() => "").then((t) => {
+      return some(ok, (f) => fetch("art/" + f.svg).then((r) => (r.ok ? r.text() : "")).catch(() => "").then((t) => {
         const p = t && parseSvg(t);
         if (!p) return;
         svgText.set(f.id, p);
         const th = FOODS[f.theme] ? f.theme : null;
         if (th) FOODS[th].push({ id: f.id, name: typeof f.name === "string" ? f.name.slice(0, 40) : f.id, footprint: f.footprint, theme: th });
-      })));
+      }), 8);
     }).then(() => { for (const k in FOODS) FOODS[k].sort((a, b) => (a.id < b.id ? -1 : 1)); })
       .then(() => fetch("art/boxes.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))).then((bx) => {
         if (!bx || typeof bx !== "object") return;
@@ -102,13 +108,13 @@ window.ART = (() => {
           for (const k of Object.keys(sizes)) {
             const f = sizes[k];
             if (!f || typeof f.svg !== "string" || !/^[a-z0-9/_-]+\.svg$/i.test(f.svg) || !(f.cell === 100) || !isFinite(f.gridX) || !isFinite(f.gridY)) continue;
-            jobs.push(fetch("art/" + f.svg).then((r) => (r.ok ? r.text() : "")).catch(() => "").then((t) => {
+            jobs.push(() => fetch("art/" + f.svg).then((r) => (r.ok ? r.text() : "")).catch(() => "").then((t) => {
               const p = t && parseSvg(t); if (!p) return;
               (FRAMES[pk] = FRAMES[pk] || {})[f.cols + "x" + f.rows] = Object.assign(p, { gx: +f.gridX, gy: +f.gridY });
             }));
           }
         }
-        return Promise.all(jobs);
+        return some(jobs, (j) => j(), 8);
       });
     return loaded;
   }
