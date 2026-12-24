@@ -102,9 +102,9 @@ window.SND = (() => {
     // an order is packed: "Ribbon Waltz", Jaime's Sound Lab pick (js/winsound.js; it stands for the old win run,
     // lid puff and bow sparkle together), played into master so the sound switch and volume apply
     // the box is packed: medium on the first note, then the waltz's ribbon swish (1.02 s) and its last chord
-    // (2.04 s); 90 ms late at first, past the last cookie's own tap (0 ms) and its card tick (50 ms). The lid
+    // (2.04 s); 100 ms late at first, past the last cookie's own tap (0 ms) and its card tick (50 ms). The lid
     // and the bow buzz from the game (win() in js/game.js), in time with the box.
-    win() { [["medium", 0.09], ["light", 1.02], ["medium", 2.04]].forEach(([k, at]) => buzz(k, at));
+    win() { [["medium", 0.1], ["light", 1.02], ["medium", 2.04]].forEach(([k, at]) => buzz(k, at));
       const c = ensure(); if (!c) return; hush(); winH = WinSound.play(c, master, WIN_GAIN); },
     // stops the win sound (a new box starts)
     hush,
