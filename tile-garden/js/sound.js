@@ -52,7 +52,7 @@ window.SND = (() => {
   function revive() {
     if (ctx && !stuckAudio(ctx)) { audioStale = false; return; }
     if (ctx) { try { ctx.close().catch(() => {}); } catch (e) { /* ignore */ } }
-    ctx = null; master = null; noiseBuf = null; lastRustle = -1;
+    ctx = null; master = null; noiseBuf = null; lastRustle = -1; lastTick = -1;
     const c = ensure(); if (c) unlockBlip(c);
   }
   ["touchend", "pointerup", "click", "keydown"].forEach((ev) => document.addEventListener(ev, revive, { capture: true, passive: true }));
@@ -182,7 +182,9 @@ window.SND = (() => {
     // picking up a tile: a soft wooden marimba tock
     pick() {
       const c = ensure(); if (!c) return;
-      if (c.currentTime - lastTick < 0.04) return;
+      // a rebuilt context's clock starts again at 0, so a time ahead of the clock must never block the sound
+      const since = c.currentTime - lastTick;
+      if (since >= 0 && since < 0.04) return;
       lastTick = c.currentTime;
       lab(LEVEL.pick, (v) => { v.bell({ f: 740, vol: 0.08, parts: INST.marimba, len: 0.3, attack: 0.002 }); v.noise({ f: 2400, dur: 0.02, vol: 0.04, q: 2, attack: 0.001 }); });
     },

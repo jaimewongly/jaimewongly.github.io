@@ -49,7 +49,7 @@ window.SND = (() => {
     if (!on) return;
     if (ctx && !stuckAudio(ctx)) { audioStale = false; return; }
     if (ctx) { try { ctx.close().catch(() => {}); } catch (e) { /* ignore */ } }
-    ctx = null; master = null;
+    ctx = null; master = null; lastClear = -1;
     const c = ensure(); if (c) unlockBlip(c);
   }
   ["pointerdown", "touchstart", "touchend", "pointerup", "click", "keydown"].forEach((ev) => document.addEventListener(ev, revive, { capture: true, passive: true }));
@@ -213,7 +213,10 @@ window.SND = (() => {
     // gems sparkle away: a celesta note plus a tiny twinkle; higher for each step of a cascade
     clear(chain, size) {
       const c = ensure(); if (!c) return;
-      if (c.currentTime - lastClear < 0.04) return; lastClear = c.currentTime;
+      // a rebuilt context's clock starts again at 0, so a time ahead of the clock must never block the sound
+      const since = c.currentTime - lastClear;
+      if (since >= 0 && since < 0.04) return;
+      lastClear = c.currentTime;
       const f = CHAIN[Math.min(CHAIN.length - 1, (chain || 1) - 1)];
       lab(LEVEL.clear, (v) => {
         v.bell({ f, vol: 0.09, parts: INST.celesta, wet: 0.3 });
