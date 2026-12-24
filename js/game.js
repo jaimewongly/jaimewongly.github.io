@@ -421,6 +421,15 @@
   }
   $("big").addEventListener("pointerup", (e) => endDrag(e, false));
   $("big").addEventListener("pointercancel", (e) => endDrag(e, true));
+  // the toy goes home, the same as a touch the phone took away
+  function dropStale() { if (drag) endDrag(null, true); }
+  // safety net: some phones (in the app) now and then never say the finger lifted, and the toy stayed lifted until the
+  // tub was touched again. With no finger on the glass nothing is held, and nothing stays held in the background.
+  window.addEventListener("touchend", (e) => { if (e.touches.length === 0) setTimeout(dropStale, 0); });
+  window.addEventListener("touchcancel", (e) => { if (e.touches.length === 0) dropStale(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) dropStale(); });
+  window.addEventListener("pagehide", () => dropStale());
+  window.addEventListener("blur", () => dropStale());
   function turnToy(t) {
     if (R.isDuck(t)) { SND.squeak(); wiggle(t.id); hintLine("Rubber duckies look the same any way round. Drag one to move it."); return; }
     // turned before with nothing moved since: back to exactly where it sat that way round (four turns end where they began)
