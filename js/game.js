@@ -1,0 +1,452 @@
+// Teeny Golf: the world map, playing a hole, saves, the caddie and the cards.
+(() => {
+  'use strict';
+  const PHY = window.TG_PHYS, PH = PHY.PH, ART = window.ART, SND = window.SND;
+  const $ = (id) => document.getElementById(id);
+  const CW = 360, CH = 600, TAU = Math.PI * 2;
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const params = new URLSearchParams(location.search);
+  const MANUAL = params.has('rec');             // test hook: frames are stepped by hand
+  const AIM = { MAX_PX: 150, DEAD_PX: 14 };
+  const SKIP_AFTER = 3;                          // an optional Skip hole shows from par + 3 (never forced)
+
+  // ---------- the nine worlds on the map (Clock world first; the rest are on their way) ----------
+  // sign art and spots come from the artist's manifest (img/manifest.json: worldOrder + mapPositions)
+  const MAP = [
+    { id: 'clock', sign: 'clock', name: 'Cuckoo Workshop' }, { id: 'train', sign: 'train', name: 'Train station' },
+    { id: 'choc', sign: 'chocolate', name: 'Chocolate box' }, { id: 'castle', sign: 'castle', name: 'Castle' },
+    { id: 'tree', sign: 'treetop', name: 'Treetop' }, { id: 'space', sign: 'space', name: 'Space and the moon' },
+    { id: 'tea', sign: 'tea', name: 'Tea party' }, { id: 'harbour', sign: 'harbour', name: 'Harbour' }, { id: 'fair', sign: 'carousel', name: 'Carousel' },
+  ];
+  const MAP_POS = [[92, 96], [214, 150], [116, 232], [250, 290], [104, 356], [236, 428], [96, 494], [226, 560], [130, 632]];
+  const O = '#7a4e32';
+
+  // ---------- saves (a damaged save never stops the game loading) ----------
+  const KEY = 'teeny-golf.v1';
+  let SAVE = {};
+  try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); if (s && typeof s === 'object' && !Array.isArray(s)) SAVE = s; } catch (e) { SAVE = {}; }
+  if (!SAVE.worlds || typeof SAVE.worlds !== 'object') SAVE.worlds = {};
+  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) { /* private mode: play on */ } };
+  function wsave(id) {
+    let w = SAVE.worlds[id];
+    const n = (window.TG_WORLDS[id] || { holes: [] }).holes.length;
+    if (!w || typeof w !== 'object') w = SAVE.worlds[id] = {};
+    if (!Array.isArray(w.scores)) w.scores = [];
+    w.scores = w.scores.slice(0, n).map((v) => (Number.isFinite(v) && v > 0 ? Math.round(v) : null));
+    if (!Number.isInteger(w.at) || w.at < 0 || w.at > n) w.at = 0;
+    if (!Number.isFinite(w.best)) w.best = null;
+    if (w.cur && !(Number.isInteger(w.cur.hole) && Number.isFinite(w.cur.x) && Number.isFinite(w.cur.y) && Number.isInteger(w.cur.strokes))) w.cur = null;
+    return w;
+  }
+
+  // ---------- state ----------
+  const S = {
+    world: null, wid: null, hi: 0, h: null, ball: null, t: 0, strokes: 0,
+    phase: 'ready',    // ready | roll | sinking | card
+    aim: null, trail: [], fx: [], sinkT: 0, flagHop: 0, rollT: 0, from: null,
+  };
+  const prepped = {};
+  function hole(wid, i) {
+    const key = wid + i;
+    if (!prepped[key]) prepped[key] = PHY.prep(JSON.parse(JSON.stringify(window.TG_WORLDS[wid].holes[i])));
+    return prepped[key];
+  }
+
+  // ---------- faces from the Dress-Up Closet (falls back to a plain cream circle) ----------
+  let VISIT = null;
+  function loadVisit() {
+    return new Promise((res) => {
+      if (window.COZY_VISIT) return res(window.COZY_VISIT);
+      const s = document.createElement('script'); s.src = '../dress-up/js/visit.js';
+      s.onload = () => (window.COZY_VISIT ? window.COZY_VISIT.ready.then(() => res(window.COZY_VISIT), () => res(null)) : res(null));
+      s.onerror = () => res(null);
+      document.head.appendChild(s);
+    });
+  }
+  // Capy's Teeny Golf look: a golf ball in place of the yuzu (placeholder until the artist's version lands)
+  const GOLF_BALL = '<g class="tg-ball"><circle cx="100" cy="30" r="17" fill="#fffaf3" stroke="#7a4e32" stroke-width="4"/>' +
+    '<circle cx="94" cy="25" r="2.4" fill="#e6d9c4"/><circle cx="104" cy="24" r="2.4" fill="#e6d9c4"/><circle cx="99" cy="33" r="2.4" fill="#e6d9c4"/><circle cx="108" cy="32" r="2.4" fill="#e6d9c4"/><circle cx="91" cy="34" r="2.4" fill="#e6d9c4"/></g>';
+  const HAT = '<g transform="translate(104 46)"><circle r="17" fill="#fffaf2"/><path d="M-15.6 6.6A17 17 0 0 0 15.6 6.6A21 21 0 0 1 -15.6 6.6Z" fill="#e6ddd0"/><circle r="17" fill="none" stroke="#7a4e32" stroke-width="3.6"/>' +
+    [[-6, -6], [2, -9], [8, -3], [-2, -1], [5, 4], [-8, 2]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.7" fill="#d9cfc0"/>`).join('') + '</g>';
+  function withBall(svg) {
+    if (!svg) return svg;
+    const key = '<g transform="translate(110 50) rotate(10) scale(1.05)">', a = svg.indexOf(key);
+    if (a >= 0) { const b = svg.indexOf('</g>', a) + 4; return svg.slice(0, a) + HAT + svg.slice(b); }   // the yuzu, swapped
+    return svg.replace(/<\/svg>\s*$/, GOLF_BALL + '</svg>');                                        // fallback: sits on top
+  }
+  async function face(el, id, golf) {
+    if (!VISIT) return;
+    let svg = VISIT.drawFriend(id);
+    if (!svg) return;
+    if (golf) svg = withBall(svg);
+    let vb = null;
+    try { vb = await VISIT.portrait(id, svg); } catch (e) { vb = VISIT.faceBox(id); }
+    if (vb) svg = svg.replace(/viewBox="[^"]*"/, `viewBox="${vb}"`);
+    el.innerHTML = svg;
+  }
+  function fullFriend(el, id, golf) {
+    if (!VISIT) return;
+    const svg = VISIT.drawFriend(id, { viewBox: '-20 -40 240 290' });
+    if (svg) el.innerHTML = golf ? withBall(svg) : svg;
+  }
+
+  // ---------- the header ornament: a little cuckoo house whose bird pops out on a sink ----------
+  $('orn').innerHTML = `<img src="img/clock/header-cuckoo-house.svg?v=tg2" alt="">
+    <svg viewBox="0 0 36 40" aria-hidden="true"><g class="orn-bird"><circle cx="18" cy="14" r="5.2" fill="#c99560" stroke="${O}" stroke-width="1.6"/><path d="M16.6 14.6 18 16.8l1.4-2.2Z" fill="#ffad5c" stroke="${O}" stroke-width="1"/><ellipse cx="16" cy="12.6" rx=".9" ry="1.4" fill="${O}"/><ellipse cx="20" cy="12.6" rx=".9" ry="1.4" fill="${O}"/></g></svg>`;
+  function ornPop() { const o = $('orn'); o.classList.remove('orn-pop'); void o.offsetWidth; if (!REDUCED) o.classList.add('orn-pop'); }
+
+  // ---------- canvas ----------
+  const cv = $('cv'), ctx = cv.getContext('2d');
+  const layer = document.createElement('canvas'), lctx = layer.getContext('2d');
+  let scale = 1, dpr = 1;
+  const px = (n) => n / scale;
+  function resize() {
+    const st = $('stage');
+    if ($('play').hidden || !S.h) return;
+    const w = st.clientWidth, hgt = st.clientHeight;
+    scale = Math.max(0.4, Math.min(w / CW, hgt / CH));
+    dpr = Math.min(window.devicePixelRatio || 1, 3);
+    cv.style.width = CW * scale + 'px'; cv.style.height = CH * scale + 'px';
+    cv.width = layer.width = Math.round(CW * scale * dpr); cv.height = layer.height = Math.round(CH * scale * dpr);
+    lctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+    lctx.clearRect(0, 0, CW, CH);
+    ART.drawStatic(lctx, S.h, px);
+    draw();
+  }
+  window.addEventListener('resize', resize);
+
+  function draw() {
+    if (!S.h) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(layer, 0, 0);
+    ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+    ART.drawLive(ctx, S, px, REDUCED);
+    ART.drawAim(ctx, S, px);
+    ART.drawBall(ctx, S, px);
+    ART.drawFx(ctx, S.fx, px);
+  }
+
+  // ---------- the caddie ----------
+  let sayT = 0;
+  function say(text, keep) {
+    const b = $('say'); b.textContent = text; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+    clearTimeout(sayT);
+    if (!keep) sayT = setTimeout(() => { if (S.h && S.phase !== 'card') $('say').textContent = S.h.tip; }, 3200);
+  }
+  const pick = (a) => a[(Math.random() * a.length) | 0];
+  $('caddieFace').addEventListener('click', () => { SND.tap(); if (S.h) say(S.h.tip, true); });
+
+  // ---------- screens ----------
+  function show(id) {
+    $('map').hidden = id !== 'map'; $('play').hidden = id !== 'play';
+    $('tagLine').textContent = id === 'play' && S.world ? S.world.name : 'a cozy little putting game';
+    if (id === 'play') requestAnimationFrame(resize); else requestAnimationFrame(sizeMap);
+  }
+
+  function sizeMap() {
+    const wrap = $('mapWrap'), box = $('mapBox');
+    if ($('map').hidden) return;
+    const k = Math.max(0.3, Math.min((wrap.clientWidth - 6) / 360, (wrap.clientHeight - 12) / 720, 1.35));
+    box.style.width = 360 * k + 'px'; box.style.height = 720 * k + 'px';
+    $('worlds').style.transform = `scale(${k})`;
+  }
+  window.addEventListener('resize', sizeMap);
+  function buildMap() {
+    const box = $('worlds'); box.innerHTML = '';
+    MAP.forEach((m, i) => {
+      const ready = !!window.TG_WORLDS[m.id];
+      const b = document.createElement(ready ? 'button' : 'div');
+      b.className = 'sign' + (ready ? (m.id === 'clock' ? ' here' : '') : ' soon'); b.setAttribute('role', 'listitem');
+      const [x, y] = MAP_POS[i];
+      b.style.left = x + 'px'; b.style.top = y - 84 + 'px';
+      let note = 'On its way';
+      if (ready) { const w = wsave(m.id); note = w.at > 0 && w.at < 9 ? `Hole ${w.at + 1} of 9` : w.best ? `Best: ${w.best}` : '9 holes'; }
+      b.innerHTML = `<img src="img/ui/sign-${m.sign}.svg?v=tg2" alt=""><span>${m.name}</span><span class="w-note">${note}</span>`;
+      if (ready) { b.setAttribute('aria-label', `${m.name}, ${note}`); b.addEventListener('click', () => { SND.tap(); startWorld(m.id); }); }
+      box.appendChild(b);
+    });
+    const w = wsave('clock');
+    const mid = w.at > 0 && w.at < 9;
+    $('playBtn').textContent = mid ? `Carry on: hole ${w.at + 1}` : 'Play';
+    $('freshBtn').hidden = !mid;
+    $('hostSay').textContent = mid ? `Welcome back! You were on hole ${w.at + 1} in the Cuckoo Workshop.`
+      : w.best ? `Your best in the Cuckoo Workshop is ${w.best}. Another round?` : "Hi! I'm Capy. Let's start in the Cuckoo Workshop!";
+    requestAnimationFrame(sizeMap);
+  }
+  $('playBtn').addEventListener('click', () => startWorld('clock'));
+  $('freshBtn').addEventListener('click', () => { const w = wsave('clock'); w.at = 0; w.scores = []; w.cur = null; persist(); startWorld('clock'); });
+
+  function startWorld(id) {
+    S.wid = id; S.world = window.TG_WORLDS[id]; ART.use(id);
+    const w = wsave(id);
+    if (w.at >= S.world.holes.length) { w.at = 0; w.scores = []; w.cur = null; persist(); }
+    show('play');
+    loadHole(w.at, w.cur && w.cur.hole === w.at ? w.cur : null);
+    if (!SAVE.seenHelp) { SAVE.seenHelp = true; persist(); openHelp(); }
+  }
+
+  function loadHole(i, cur) {
+    S.hi = i; S.h = hole(S.wid, i);
+    S.ball = { x: S.h.tee[0], y: S.h.tee[1], vx: 0, vy: 0, s: 1 };
+    S.strokes = 0; S.phase = 'ready'; S.aim = null; S.trail = []; S.fx = []; S.flagHop = 0; S.t = 0; S.from = null;
+    if (cur) { S.ball.x = cur.x; S.ball.y = cur.y; S.strokes = cur.strokes; }
+    $('holeCard').hidden = true;
+    say(S.h.tip, true);
+    $('caddieFace').setAttribute('aria-label', `${S.h.tip} (tap to hear it again)`);
+    chips(); resize();
+  }
+  function chips() {
+    $('holeChip').textContent = `Hole ${S.hi + 1} of ${S.world.holes.length}`;
+    $('parChip').textContent = `Par ${S.h.par}`;
+    $('strokeChip').textContent = `Strokes ${S.strokes}`;
+    $('skipBtn').hidden = !(S.phase === 'ready' && S.strokes >= S.h.par + SKIP_AFTER);
+  }
+  function saveCur() {
+    const w = wsave(S.wid);
+    w.at = S.hi; w.cur = { hole: S.hi, strokes: S.strokes, x: Math.round(S.ball.x * 10) / 10, y: Math.round(S.ball.y * 10) / 10 };
+    persist();
+  }
+
+  $('restartBtn').addEventListener('click', () => { if (S.phase === 'card') return; loadHole(S.hi); saveCur(); });
+  $('mapBtn').addEventListener('click', () => { if (S.phase === 'roll' || S.phase === 'ready') saveCur(); buildMap(); show('map'); });
+  $('skipBtn').addEventListener('click', () => {
+    if (S.phase !== 'ready') return;
+    const n = S.strokes + 1;
+    holeDone(n, 'On to the next!', `We'll count it as ${n}. This one was tricky.`, false);
+  });
+
+  // ---------- input: pull back from anywhere, let go to putt, tap to cancel ----------
+  const maxPx = () => AIM.MAX_PX * PHY.clamp(scale, 1, 1.4);
+  const busy = () => $('play').hidden || $('help').open || $('settings').open || !$('holeCard').hidden || !$('winHost').hidden;
+  function onDown(e) {
+    if (busy() || e.target.closest('button, a, .card, .caddie, dialog')) return;
+    if (S.aim) { S.aim = null; SND.cancel(); say('No putt. Line it up again!'); return; }   // a second finger cancels
+    if (S.phase !== 'ready') return;
+    S.aim = { id: e.pointerId, sx: e.clientX, sy: e.clientY, power: 0, dirx: 0, diry: 0, tick: 0 };
+    e.preventDefault();
+  }
+  function onMove(e) {
+    const a = S.aim; if (!a || e.pointerId !== a.id) return;
+    const dx = a.sx - e.clientX, dy = a.sy - e.clientY, d = Math.hypot(dx, dy);
+    if (d < AIM.DEAD_PX) { a.power = 0; a.tick = 0; if (MANUAL) draw(); return; }
+    a.dirx = dx / d; a.diry = dy / d;
+    a.power = PHY.clamp((d - AIM.DEAD_PX) / (maxPx() - AIM.DEAD_PX), 0, 1);
+    const tick = Math.min(4, Math.floor(a.power * 4 + 0.001));
+    if (tick > a.tick) { SND.buzz('select'); SND.tick(tick); }
+    a.tick = tick;
+    if (MANUAL) draw();
+  }
+  function onUp(e) {
+    const a = S.aim; if (!a || e.pointerId !== a.id) return;
+    S.aim = null;
+    if (a.power <= 0) { SND.cancel(); say('No putt. Line it up again!'); if (MANUAL) draw(); return; }
+    putt(a.dirx, a.diry, a.power);
+  }
+  function putt(dx, dy, power) {
+    const v = PHY.launch(power);
+    S.from = [S.ball.x, S.ball.y];
+    S.ball.vx = dx * v; S.ball.vy = dy * v;
+    S.strokes++; S.phase = 'roll'; S.rollT = 0; chips();
+    SND.putt(power);
+  }
+  window.addEventListener('pointerdown', onDown, { passive: false });
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', (e) => { if (S.aim && e.pointerId === S.aim.id) S.aim = null; });
+  document.addEventListener('touchmove', (e) => { if (!$('play').hidden && !busy()) e.preventDefault(); }, { passive: false });
+
+  // ---------- sink, cards ----------
+  let lastBuzz = 0, lastSnd = 0;
+  function feel(kind, imp, obj) {
+    const now = performance.now(), quiet = now - lastSnd < 60;
+    if (kind === 'wall') { if (!quiet) SND.wall(imp); if (imp > 140 && now - lastBuzz > 90) { SND.buzz('light'); lastBuzz = now; } }
+    else if (kind === 'cog') { if (!quiet) SND.cog(); if (now - lastBuzz > 90) { SND.buzz('medium'); lastBuzz = now; } if (obj) obj.hit = 1; }
+    else if (kind === 'cone') { if (!quiet) SND.cone(); if (now - lastBuzz > 90) { SND.buzz('light'); lastBuzz = now; } if (obj) obj.hit = 1; }
+    else if (kind === 'bob' || kind === 'hand') { if (!quiet) SND.bob(); if (now - lastBuzz > 90) { SND.buzz('light'); lastBuzz = now; } }
+    else if (kind === 'door') { if (!quiet) SND.door(); if (now - lastBuzz > 90) { SND.buzz('light'); lastBuzz = now; } }
+    lastSnd = now;
+  }
+  function sink() {
+    S.phase = 'sinking'; S.sinkT = 0; S.aim = null;
+    SND.sink(); ornPop();
+    say(S.strokes === 1 ? 'A hole in one! Cuckoo!' : pick(['Hooray!', 'Plunk! Lovely putt.', 'Into the cup!', 'What a putt!', 'Cuckoo! Well done.']), true);
+  }
+  function burst() {
+    const [cx, cy] = S.h.cup, T = ART.T, n = REDUCED ? 0 : (S.strokes === 1 ? 44 : 28);
+    const kinds = ['star', 'cog', 'leaf', 'dot'];
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU + Math.random() * 0.2, sp = 110 + Math.random() * 170;
+      S.fx.push({ kind: kinds[i % 4], x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 70, r: 3 + Math.random() * 3,
+        c: T.confetti[i % T.confetti.length], life: 2.4 + Math.random() * 0.9, rot: Math.random() * 6 });
+    }
+    S.flagHop = 1;
+  }
+  function verdict(n, par) {
+    if (n === 1) return 'Hole in one!';
+    if (n <= par - 1) return 'Under par!';
+    if (n === par) return 'Right on par';
+    return 'In it goes!';
+  }
+  let cardAt = 0;
+  function holeDone(score, title, sub, sunk) {
+    const w = wsave(S.wid);
+    w.scores[S.hi] = score; w.at = S.hi + 1; w.cur = null; persist();
+    S.phase = 'card'; cardAt = performance.now();
+    $('holeTitle').textContent = title; $('holeSub').textContent = sub; $('holeSub').hidden = sunk;
+    $('holeStrokes').textContent = `Strokes ${score}`; $('holePar').textContent = `Par ${S.h.par}`;
+    const last = S.hi + 1 >= S.world.holes.length;
+    $('nextBtn').textContent = last ? 'Finish the workshop' : 'Next hole';
+    $('holeSkip').classList.remove('on');
+    $('holeCard').hidden = false;
+    $('skipBtn').hidden = true;
+    if (sunk) SND.card(0.05);
+    setTimeout(() => { if (S.phase === 'card' && (S.fx.length || S.flagHop)) $('holeSkip').classList.add('on'); }, 1200);
+  }
+  $('holeCard').addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    if (performance.now() - cardAt < 1200) return;          // the finishing taps never skip the show
+    S.fx = []; S.flagHop = 0; $('holeSkip').classList.remove('on');
+  });
+  $('nextBtn').addEventListener('click', () => {
+    if (S.hi + 1 >= S.world.holes.length) worldWin();
+    else loadHole(S.hi + 1);
+  });
+
+  // ---------- the world win ----------
+  let show2 = null;
+  function worldWin() {
+    $('holeCard').hidden = true;
+    const w = wsave(S.wid), scores = w.scores.slice(0, 9).map((v) => v || 0), total = scores.reduce((a, b) => a + b, 0);
+    const par = S.world.holes.reduce((a, h) => a + h.par, 0);
+    const prevBest = w.best;
+    if (!w.best || total < w.best) w.best = total;
+    w.at = S.world.holes.length; w.cur = null; persist();
+    $('worldTitle').textContent = S.world.name;
+    const diff = total - par;
+    $('worldTotal').textContent = `${total} strokes, par ${par}`;
+    $('worldSub').textContent = (diff < 0 ? 'Under par! ' : diff === 0 ? 'Right on par! ' : '') +
+      (prevBest && total < prevBest ? `A new best (it was ${prevBest}).` : prevBest ? `Your best: ${w.best}.` : 'Your first round in the workshop!');
+    $('scorecard').innerHTML = scores.map((v, i) => `<div class="${v === 1 ? 'ace' : ''}"><i>${i + 1}</i><b>${v}</b></div>`).join('');
+    const nextW = MAP[MAP.findIndex((m) => m.id === S.wid) + 1];
+    $('mapBtn2').textContent = nextW && window.TG_WORLDS[nextW.id] ? 'Next world' : 'World map';
+    $('worldCard').hidden = true;
+    $('winFriend').classList.remove('on');
+    fullFriend($('winFriend'), 'capy', true);
+    $('winHost').hidden = false;
+    show2 = window.WINS.world({ host: $('winHost'), cv: $('winCv'), friend: $('winFriend'), skip: $('winSkip'), card: $('worldCard'),
+      theme: ART.T, reduced: REDUCED, manual: MANUAL, onCard: () => { $('worldCard').hidden = false; } });
+  }
+  function closeWin() { if (show2) show2.stop(); show2 = null; $('winHost').hidden = true; }
+  $('admireBtn').addEventListener('click', () => { $('worldCard').hidden = true; $('winSkip').textContent = 'Tap to bring the card back'; $('winSkip').classList.add('on'); });
+  $('againBtn').addEventListener('click', () => { closeWin(); const w = wsave(S.wid); w.at = 0; w.scores = []; persist(); $('winSkip').textContent = 'Tap to skip'; startWorld(S.wid); });
+  $('mapBtn2').addEventListener('click', () => {
+    closeWin(); $('winSkip').textContent = 'Tap to skip';
+    const nextW = MAP[MAP.findIndex((m) => m.id === S.wid) + 1];
+    if (nextW && window.TG_WORLDS[nextW.id]) startWorld(nextW.id); else { buildMap(); show('map'); }
+  });
+  window.addEventListener('keydown', (e) => {
+    if (!$('holeCard').hidden && ['Enter', ' ', 'Escape'].includes(e.key) && performance.now() - cardAt >= 1200) { S.fx = []; S.flagHop = 0; $('holeSkip').classList.remove('on'); }
+  });
+
+  // ---------- update loop ----------
+  let acc = 0, doorWas = {};
+  function update(dt) {
+    acc += dt;
+    const ev = [];
+    while (acc >= PH.DT) {
+      acc -= PH.DT;
+      S.t += PH.DT;
+      if (S.phase === 'ready' || S.phase === 'roll') {
+        ev.length = 0;
+        const r = PHY.step(S.ball, S.h, S.t, PH.DT, ev);
+        for (const [k, imp, obj] of ev) feel(k, imp, obj);
+        if (S.phase === 'roll' && (S.rollT += PH.DT) > PH.MAX_ROLL) { S.ball.vx = 0; S.ball.vy = 0; }
+        if (r === 'sink') { sink(); acc = 0; break; }
+        if (r === 'out' && S.from) { S.ball.x = S.from[0]; S.ball.y = S.from[1]; S.ball.vx = 0; S.ball.vy = 0; }   // back where it was putted from, no extra stroke
+        const moving = S.ball.vx !== 0 || S.ball.vy !== 0;
+        if (!moving && S.phase === 'roll') {
+          S.phase = 'ready'; chips(); saveCur();
+          const d = Math.hypot(S.ball.x - S.h.cup[0], S.ball.y - S.h.cup[1]);
+          if (d < 45) say(pick(['Ooh, so close!', 'Almost! Just a little tap now.', 'Nearly there!']));
+          else if (S.strokes === S.h.par + 2) say('Take your time. No rush at all.');
+        }
+      }
+    }
+    // a cuckoo door peeps when it opens, but only while your ball is rolling, so it never nags
+    S.h.movers.forEach((m, i) => {
+      if (m.type !== 'door') return;
+      const open = PHY.doorShut(m, S.t) < 0.05;
+      if (open && !doorWas[i] && S.phase === 'roll') SND.peep();
+      doorWas[i] = open;
+    });
+    if (S.phase === 'roll') { S.trail.push([S.ball.x, S.ball.y]); if (S.trail.length > 9) S.trail.shift(); }
+    else if (S.trail.length) S.trail.shift();
+    if (S.phase === 'sinking') {
+      S.sinkT += dt;
+      const k = PHY.clamp(S.sinkT / 0.28, 0, 1);
+      S.ball.x += (S.h.cup[0] - S.ball.x) * 0.35; S.ball.y += (S.h.cup[1] - S.ball.y) * 0.35;
+      if (S.ball.s > 0) S.ball.s = 1 - 0.55 * k;
+      if (S.sinkT >= 0.28 && S.ball.s > 0) { S.ball.s = 0; burst(); }
+      if (S.sinkT >= 0.95) holeDone(S.strokes, verdict(S.strokes, S.h.par), `${S.strokes} stroke${S.strokes > 1 ? 's' : ''}, par ${S.h.par}`, true);
+    }
+    for (const f of S.fx) { f.vy += 140 * dt; f.vx *= 0.985; f.x += f.vx * dt; f.y += f.vy * dt; f.life -= dt; f.rot += dt * 3; }
+    S.fx = S.fx.filter((f) => f.life > 0);
+    if (S.phase === 'card' && !S.fx.length && !S.flagHop) $('holeSkip').classList.remove('on');
+    for (const c of S.h.bumpers) if (c.hit) c.hit = Math.max(0, c.hit - dt * 5);
+    if (S.flagHop) S.flagHop = Math.max(0, S.flagHop - dt * 0.6);
+  }
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!$('play').hidden && S.h) { update(dt); draw(); }
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- how to play (opens on the first visit; a tap anywhere closes it) ----------
+  const help = $('help');
+  function openHelp() { if (help.open) return; help.showModal(); help.scrollTop = 0; }
+  help.addEventListener('click', () => help.close());             // a tap anywhere closes it
+  $('helpBtn').addEventListener('click', openHelp);
+
+  // ---------- settings ----------
+  const sets = $('settings');
+  $('setBtn').addEventListener('click', () => {
+    $('optSound').checked = SND.on;
+    $('optHapRow').hidden = !window.cozyHaptic;
+    try { $('optHap').checked = localStorage.getItem('cozy.haptics') !== 'off'; } catch (e) { /* ignore */ }
+    sets.showModal();
+  });
+  sets.addEventListener('click', (e) => { if (e.target === sets) sets.close(); });
+  $('optSound').addEventListener('change', (e) => { SND.set(e.target.checked); SAVE.sound = e.target.checked; persist(); if (e.target.checked) SND.tap(); });
+  $('optHap').addEventListener('change', (e) => { try { localStorage.setItem('cozy.haptics', e.target.checked ? 'on' : 'off'); } catch (err) { /* ignore */ } if (e.target.checked) SND.buzz('medium'); });
+
+  // ---------- start ----------
+  if (SAVE.sound === false) SND.set(false);
+  if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.tap());
+  ART.onReady = () => { if (S.h) resize(); };
+  buildMap(); show('map');
+  loadVisit().then((v) => {
+    VISIT = v;
+    face($('hostFace'), 'capy', true);
+    face($('caddieFace'), 'mabel', false);
+  });
+  if (!MANUAL) requestAnimationFrame(frame);
+
+  // test hooks (used by the shot finder, the par bot and the GIF recorder)
+  window.__tg = {
+    S, PH, SAVE, hole, startWorld, loadHole, putt, maxPx, scale: () => scale,
+    frames(n = 1) { for (let i = 0; i < n; i++) update(1 / 60); draw(); return S.phase; },
+    win: () => show2,
+    findShot(opts = {}) {
+      const out = [];
+      for (let deg = 0; deg < 360; deg += opts.da || 1) for (let p = 0.1; p <= 1.001; p += opts.dp || 0.03) {
+        const a = (deg * Math.PI) / 180, v = PHY.launch(p);
+        const r = PHY.simulate(S.h, S.ball.x, S.ball.y, Math.cos(a) * v, Math.sin(a) * v, S.t);
+        if (r.sink) out.push({ deg, power: +p.toFixed(3), walls: r.walls, bumps: r.bumps, t: +r.t.toFixed(2) });
+      }
+      return out;
+    },
+  };
+})();

@@ -1,0 +1,1009 @@
+{
+ "about": "Teeny Golf art, batch 1. Course pieces are in course units (course box 360 x 600, 2-unit outline). anchor is the point to place or turn a piece by, in its own viewBox. Cast drawings use the closet kit body (200 units wide) in a wider viewBox.",
+ "mapPositions": [
+  [
+   92,
+   96
+  ],
+  [
+   214,
+   150
+  ],
+  [
+   116,
+   232
+  ],
+  [
+   250,
+   290
+  ],
+  [
+   104,
+   356
+  ],
+  [
+   236,
+   428
+  ],
+  [
+   96,
+   494
+  ],
+  [
+   226,
+   560
+  ],
+  [
+   130,
+   632
+  ]
+ ],
+ "worldOrder": [
+  "clock",
+  "train",
+  "chocolate",
+  "castle",
+  "treetop",
+  "space",
+  "tea",
+  "harbour",
+  "carousel"
+ ],
+ "items": [
+  {
+   "id": "ball",
+   "group": "kit",
+   "name": "Ball",
+   "svg": "kit/ball.svg",
+   "viewBox": [
+    0,
+    0,
+    24,
+    24
+   ],
+   "anchor": [
+    12.0,
+    12.0
+   ],
+   "note": "radius 8"
+  },
+  {
+   "id": "ball-squash",
+   "group": "kit",
+   "name": "Ball, squashed (on a hit)",
+   "svg": "kit/ball-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    24,
+    24
+   ],
+   "anchor": [
+    12.0,
+    12.0
+   ],
+   "note": "one frame, then back to the ball"
+  },
+  {
+   "id": "ball-sink",
+   "group": "kit",
+   "name": "Ball, dropping into the cup",
+   "svg": "kit/ball-sink.svg",
+   "viewBox": [
+    0,
+    0,
+    24,
+    24
+   ],
+   "anchor": [
+    12.0,
+    12.0
+   ],
+   "note": "wobble: show at 80%, 60%, then this"
+  },
+  {
+   "id": "cup",
+   "group": "kit",
+   "name": "Cup",
+   "svg": "kit/cup.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "anchor": [
+    20.0,
+    20.0
+   ],
+   "note": "hole radius 15 (1.9 x the ball)"
+  },
+  {
+   "id": "flag",
+   "group": "kit",
+   "name": "Flag",
+   "svg": "kit/flag.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    62
+   ],
+   "anchor": [
+    8,
+    58
+   ],
+   "note": "the cloth has class flag-cloth so each world can recolour it"
+  },
+  {
+   "id": "tee-mat",
+   "group": "kit",
+   "name": "Tee mat",
+   "svg": "kit/tee-mat.svg",
+   "viewBox": [
+    0,
+    0,
+    52,
+    30
+   ],
+   "anchor": [
+    26.0,
+    15.0
+   ],
+   "note": "the ball starts in the middle"
+  },
+  {
+   "id": "aim-dots",
+   "group": "kit",
+   "name": "Aim line",
+   "svg": "kit/aim-dots.svg",
+   "viewBox": [
+    0,
+    0,
+    16,
+    76
+   ],
+   "anchor": [
+    8,
+    72
+   ],
+   "note": "a short dotted line: dots of radius 2.4, 11 apart, green then yellow"
+  },
+  {
+   "id": "power-ring-green",
+   "group": "kit",
+   "name": "Power ring, green",
+   "svg": "kit/power-ring-green.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "anchor": [
+    20,
+    20
+   ],
+   "note": "sits round the ball; grows from green to orange with the pull"
+  },
+  {
+   "id": "power-ring-yellow",
+   "group": "kit",
+   "name": "Power ring, yellow",
+   "svg": "kit/power-ring-yellow.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "anchor": [
+    20,
+    20
+   ],
+   "note": "sits round the ball; grows from green to orange with the pull"
+  },
+  {
+   "id": "power-ring-orange",
+   "group": "kit",
+   "name": "Power ring, orange",
+   "svg": "kit/power-ring-orange.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "anchor": [
+    20,
+    20
+   ],
+   "note": "sits round the ball; grows from green to orange with the pull"
+  },
+  {
+   "id": "slope-chevrons",
+   "group": "kit",
+   "name": "Slope chevrons",
+   "svg": "kit/slope-chevrons.svg",
+   "viewBox": [
+    0,
+    0,
+    48,
+    30
+   ],
+   "anchor": [
+    24.0,
+    15.0
+   ],
+   "note": "tile it along a slope and let it drift slowly downhill"
+  },
+  {
+   "id": "floor-planks",
+   "group": "clock",
+   "name": "Honey-oak plank floor (tile)",
+   "svg": "clock/floor-planks.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    96
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "tiles both ways; joins run across only"
+  },
+  {
+   "id": "rail-straight",
+   "group": "clock",
+   "name": "Walnut rail, straight",
+   "svg": "clock/rail-straight.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    18
+   ],
+   "anchor": [
+    0,
+    9
+   ],
+   "note": "butt pieces end to end; studs sit at the joins"
+  },
+  {
+   "id": "rail-corner",
+   "group": "clock",
+   "name": "Walnut rail, rounded corner",
+   "svg": "clock/rail-corner.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "a quarter turn of radius 28 to the rail centre line"
+  },
+  {
+   "id": "rail-end",
+   "group": "clock",
+   "name": "Walnut rail end cap",
+   "svg": "clock/rail-end.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": "a rounded post where a rail stops"
+  },
+  {
+   "id": "clock-face",
+   "group": "clock",
+   "name": "Clock face bowl",
+   "svg": "clock/clock-face.svg",
+   "viewBox": [
+    0,
+    0,
+    320,
+    320
+   ],
+   "anchor": [
+    160.0,
+    160.0
+   ],
+   "note": "walnut rim, oak ring, cream face (radius 126) with walnut hour marks; hands pivot at the centre"
+  },
+  {
+   "id": "hand-long",
+   "group": "clock",
+   "name": "Brass hand, long",
+   "svg": "clock/hand-long.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    160
+   ],
+   "anchor": [
+    20,
+    132
+   ],
+   "note": "points up; turn it about the anchor"
+  },
+  {
+   "id": "hand-short",
+   "group": "clock",
+   "name": "Brass hand, short",
+   "svg": "clock/hand-short.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    120
+   ],
+   "anchor": [
+    20,
+    92
+   ],
+   "note": "points up; turn it about the anchor"
+  },
+  {
+   "id": "cog-large",
+   "group": "clock",
+   "name": "Brass cog, large",
+   "svg": "clock/cog-large.svg",
+   "viewBox": [
+    0,
+    0,
+    68,
+    68
+   ],
+   "anchor": [
+    34,
+    34
+   ],
+   "note": "bumper radius 30; may spin slowly as decor"
+  },
+  {
+   "id": "cog-medium",
+   "group": "clock",
+   "name": "Brass cog, medium",
+   "svg": "clock/cog-medium.svg",
+   "viewBox": [
+    0,
+    0,
+    52,
+    52
+   ],
+   "anchor": [
+    26,
+    26
+   ],
+   "note": "bumper radius 22; may spin slowly as decor"
+  },
+  {
+   "id": "cog-small",
+   "group": "clock",
+   "name": "Brass cog, small",
+   "svg": "clock/cog-small.svg",
+   "viewBox": [
+    0,
+    0,
+    38,
+    38
+   ],
+   "anchor": [
+    19,
+    19
+   ],
+   "note": "bumper radius 15; may spin slowly as decor"
+  },
+  {
+   "id": "cog-medium-squash",
+   "group": "clock",
+   "name": "Brass cog, squashed (on a hit)",
+   "svg": "clock/cog-medium-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    62,
+    62
+   ],
+   "anchor": [
+    26,
+    26
+   ],
+   "note": "one frame; the same squash (1.14 x 0.88) works for every bumper"
+  },
+  {
+   "id": "pinecone",
+   "group": "clock",
+   "name": "Pine-cone weight",
+   "svg": "clock/pinecone.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    58
+   ],
+   "anchor": [
+    20,
+    32
+   ],
+   "note": "bumper: an oval about 26 x 44"
+  },
+  {
+   "id": "pinecone-squash",
+   "group": "clock",
+   "name": "Pine-cone weight, squashed",
+   "svg": "clock/pinecone-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    46,
+    58
+   ],
+   "anchor": [
+    23,
+    32
+   ],
+   "note": "one frame"
+  },
+  {
+   "id": "pendulum",
+   "group": "clock",
+   "name": "Pendulum gate",
+   "svg": "clock/pendulum.svg",
+   "viewBox": [
+    0,
+    0,
+    48,
+    150
+   ],
+   "anchor": [
+    24,
+    12
+   ],
+   "note": "swings about the anchor; the brass bob (radius 17) is the part that blocks"
+  },
+  {
+   "id": "gable",
+   "group": "clock",
+   "name": "Cuckoo-clock gable",
+   "svg": "clock/gable.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    110
+   ],
+   "anchor": [
+    180,
+    110
+   ],
+   "note": "the roofline that sits behind the top of the clock bowl"
+  },
+  {
+   "id": "cuckoo",
+   "group": "clock",
+   "name": "Cuckoo (for the win)",
+   "svg": "clock/cuckoo.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    64
+   ],
+   "anchor": [
+    10,
+    40
+   ],
+   "note": "pops out on its little arm from the gable window"
+  },
+  {
+   "id": "wall",
+   "group": "clock",
+   "name": "Carved walnut wall (background)",
+   "svg": "clock/wall.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    780
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "fills the screen behind the course; stretch or repeat the middle"
+  },
+  {
+   "id": "header-cuckoo-house",
+   "group": "clock",
+   "name": "Header ornament: tiny cuckoo house",
+   "svg": "clock/header-cuckoo-house.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22,
+    40
+   ],
+   "note": "sits on the top right corner of the title plate"
+  },
+  {
+   "id": "capy-idle",
+   "group": "cast",
+   "name": "Capy, host: idle",
+   "svg": "cast/capy-idle.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Golf ball on the head, putter in the right paw. The body is house size: 200 units wide kit, feet at the anchor."
+  },
+  {
+   "id": "capy-cheer",
+   "group": "cast",
+   "name": "Capy, host: cheer",
+   "svg": "cast/capy-cheer.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up, putter raised. Use for a sink and the ta-da. The body is house size: 200 units wide kit, feet at the anchor."
+  },
+  {
+   "id": "capy-putt",
+   "group": "cast",
+   "name": "Capy, host: putting",
+   "svg": "cast/capy-putt.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Leaning in, putter on the ground beside a ball. The body is house size: 200 units wide kit, feet at the anchor."
+  },
+  {
+   "id": "mabel-flag",
+   "group": "cast",
+   "name": "Mabel, Clock caddie: holding the flag",
+   "svg": "cast/mabel-flag.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Stands by the cup with the flag out of the way. The body is house size: 200 units wide kit, feet at the anchor."
+  },
+  {
+   "id": "mabel-cheer",
+   "group": "cast",
+   "name": "Mabel, Clock caddie: cheer",
+   "svg": "cast/mabel-cheer.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up, flag waving. The body is house size: 200 units wide kit, feet at the anchor."
+  },
+  {
+   "id": "mabel-roll",
+   "group": "cast",
+   "name": "Mabel, Clock caddie: rolling the ball back",
+   "svg": "cast/mabel-roll.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Leaning forward, the ball rolling away to the player. The body is house size: 200 units wide kit, feet at the anchor."
+  },
+  {
+   "id": "capy-face",
+   "group": "cast",
+   "name": "Capy, host: face circle",
+   "svg": "cast/capy-face.svg",
+   "viewBox": [
+    0,
+    0,
+    220.8,
+    220.8
+   ],
+   "anchor": [
+    110.4,
+    110.4
+   ],
+   "note": "the corner of every hole; framed like COZY_VISIT.portrait"
+  },
+  {
+   "id": "mabel-face",
+   "group": "cast",
+   "name": "Mabel: face circle",
+   "svg": "cast/mabel-face.svg",
+   "viewBox": [
+    0,
+    0,
+    220.8,
+    220.8
+   ],
+   "anchor": [
+    110.4,
+    110.4
+   ],
+   "note": "for her tip bubble"
+  },
+  {
+   "id": "golf-ball-hat",
+   "group": "props",
+   "name": "Capy's golf-ball head-piece",
+   "svg": "props/golf-ball-hat.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22,
+    22
+   ],
+   "note": "goes where the yuzu sits: translate(104 46) inside the face group"
+  },
+  {
+   "id": "putter",
+   "group": "props",
+   "name": "Putter",
+   "svg": "props/putter.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    120
+   ],
+   "anchor": [
+    14,
+    10
+   ],
+   "note": "grip at the anchor; cast units"
+  },
+  {
+   "id": "caddie-flag",
+   "group": "props",
+   "name": "Flag for a caddie to hold",
+   "svg": "props/caddie-flag.svg",
+   "viewBox": [
+    0,
+    0,
+    70,
+    230
+   ],
+   "anchor": [
+    60,
+    222
+   ],
+   "note": "cast units; cloth has class flag-cloth"
+  },
+  {
+   "id": "hole-card",
+   "group": "ui",
+   "name": "Hole card",
+   "svg": "ui/hole-card.svg",
+   "viewBox": [
+    0,
+    0,
+    300,
+    196
+   ],
+   "anchor": [
+    150.0,
+    98.0
+   ],
+   "note": "text goes in by code: the cheer, strokes and par in the two pills, and the Next hole button"
+  },
+  {
+   "id": "skip-button",
+   "group": "ui",
+   "name": "Skip hole button",
+   "svg": "ui/skip-button.svg",
+   "viewBox": [
+    0,
+    0,
+    156,
+    44
+   ],
+   "anchor": [
+    78.0,
+    22.0
+   ],
+   "note": "small and quiet; shown from par + 3"
+  },
+  {
+   "id": "world-card",
+   "group": "ui",
+   "name": "World card",
+   "svg": "ui/world-card.svg",
+   "viewBox": [
+    0,
+    0,
+    320,
+    420
+   ],
+   "anchor": [
+    160.0,
+    210.0
+   ],
+   "note": "nine hole chips (strokes go in by code), the total pill, then three buttons"
+  },
+  {
+   "id": "sign-clock",
+   "group": "ui",
+   "name": "World sign: Clock world",
+   "svg": "ui/sign-clock.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; every world is open"
+  },
+  {
+   "id": "sign-train",
+   "group": "ui",
+   "name": "World sign: Train station",
+   "svg": "ui/sign-train.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; every world is open"
+  },
+  {
+   "id": "sign-chocolate",
+   "group": "ui",
+   "name": "World sign: Chocolate box",
+   "svg": "ui/sign-chocolate.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; every world is open"
+  },
+  {
+   "id": "sign-castle",
+   "group": "ui",
+   "name": "World sign: Castle",
+   "svg": "ui/sign-castle.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; every world is open"
+  },
+  {
+   "id": "sign-treetop",
+   "group": "ui",
+   "name": "World sign: Treetop",
+   "svg": "ui/sign-treetop.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; every world is open"
+  },
+  {
+   "id": "sign-space",
+   "group": "ui",
+   "name": "World sign: Space and the moon",
+   "svg": "ui/sign-space.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; every world is open"
+  },
+  {
+   "id": "sign-tea",
+   "group": "ui",
+   "name": "World sign: Tea party",
+   "svg": "ui/sign-tea.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; every world is open"
+  },
+  {
+   "id": "sign-harbour",
+   "group": "ui",
+   "name": "World sign: Harbour",
+   "svg": "ui/sign-harbour.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; every world is open"
+  },
+  {
+   "id": "sign-carousel",
+   "group": "ui",
+   "name": "World sign: Carousel",
+   "svg": "ui/sign-carousel.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; every world is open"
+  },
+  {
+   "id": "world-map",
+   "group": "ui",
+   "name": "World map (the path only)",
+   "svg": "ui/world-map.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    720
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "place the nine signs with their anchors on the MAP_POS points in the manifest"
+  },
+  {
+   "id": "howto-1-pull",
+   "group": "howto",
+   "name": "How to play 1: pull back",
+   "svg": "howto/howto-1-pull.svg",
+   "viewBox": [
+    0,
+    0,
+    200,
+    200
+   ],
+   "anchor": [
+    100,
+    100
+   ],
+   "note": "caption: \"Drag back from anywhere\"",
+   "caption": "Drag back from anywhere"
+  },
+  {
+   "id": "howto-2-release",
+   "group": "howto",
+   "name": "How to play 2: let go",
+   "svg": "howto/howto-2-release.svg",
+   "viewBox": [
+    0,
+    0,
+    200,
+    200
+   ],
+   "anchor": [
+    100,
+    100
+   ],
+   "note": "caption: \"Let go to putt\"",
+   "caption": "Let go to putt"
+  },
+  {
+   "id": "howto-3-cancel",
+   "group": "howto",
+   "name": "How to play 3: tap to cancel",
+   "svg": "howto/howto-3-cancel.svg",
+   "viewBox": [
+    0,
+    0,
+    200,
+    200
+   ],
+   "anchor": [
+    100,
+    100
+   ],
+   "note": "caption: \"Changed your mind? Drag back to the start\"",
+   "caption": "Changed your mind? Drag back to the start"
+  }
+ ]
+}
