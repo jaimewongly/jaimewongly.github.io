@@ -290,3 +290,6 @@ body::after { left: 50%; right: 0; inset: 0 0 0 50%; background: url("../img/nig
 /* House outline standard (2026-12-21): board pieces have a 2 px outline on screen at every board size */
 #board svg g[stroke-width="2.2"] { stroke-width: 2px; }
 #board svg g[stroke-width="2.2"] > * { vector-effect: non-scaling-stroke; }
+/* small tabs look the same, but an unseen margin makes each one at least 40px tall to tap */
+.tab { position: relative; }
+.tab::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); }
