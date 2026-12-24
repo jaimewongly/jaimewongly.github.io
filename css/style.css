@@ -38,8 +38,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #app {
   position: relative; z-index: 1;
   height: 100dvh; max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column;
-  padding: max(8px, env(safe-area-inset-top)) 6px max(8px, env(safe-area-inset-bottom));
+  padding: env(safe-area-inset-top) 6px max(8px, env(safe-area-inset-bottom));
 }
+/* house top spacing (2026-12-23): the title plate starts 26px below the notch, the same in every game */
+#app > .hf { padding-top: 26px; }
 
 /* plate ornament: the little monster bobs and blinks */
 .bob { animation: bob 3s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
@@ -156,7 +158,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- dialogs ---------- */
 .sheet { border: 3px solid var(--outline); border-radius: 24px; background: var(--cream); color: var(--ink);
-  max-width: min(460px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 16px 20px 18px; box-shadow: 0 6px 0 #d3c2ad; }
+  max-width: min(460px, calc(100% - 24px)); max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); padding: 16px 20px 18px; box-shadow: 0 6px 0 #d3c2ad; }
 .sheet::backdrop { background: rgba(90, 62, 40, .3); }
 .sheet h2 { margin: 0 0 6px; color: var(--accent); font-weight: 600; }
 .sheet p { margin: 8px 0; line-height: 1.4; }
@@ -186,7 +188,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .hint { font-size: 13.5px; margin-top: 6px; }
   .board { border-width: 2.5px; border-radius: 14px; }
 }
-@media (max-height: 700px) { .hint { display: none; } }
+@media (max-height: 700px) { .hint { display: none; } .hf-tag, .pm-card .ds { display: none; } }   /* short phones: the board keeps its room */
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
@@ -201,3 +203,49 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* the googly-eye rain over the win card (z 6: in front of the card, under nothing else) */
 .eye-rain { position: fixed; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
 .eye-rain svg { position: absolute; left: 0; top: 0; overflow: visible; will-change: transform; }
+
+/* ---------- iPad (2026-12-23): the board grows to fill the screen (game.js lifts the phone cap here) and the
+   choices and buttons grow with it ---------- */
+.side { display: contents; }   /* the two side groups only change the layout on an iPad on its side */
+@media (min-width: 700px) and (min-height: 700px) {
+  .pm-modes, .optrow { width: min(100%, 580px); }
+  .pm-card { padding: 8px 12px; }
+  .pm-card .nm { font-size: 19px; }
+  .pm-card .ds { font-size: 14px; }
+  .optrow .lb { flex-basis: 86px; font-size: 16px; }
+  .tab { min-height: 44px; padding: 0 16px; font-size: 18.5px; }
+  .pill { font-size: 19px; min-height: 40px; padding: 2px 14px; }
+  .pill .lbl { font-size: 16px; }
+  .btn { min-height: 52px; padding: 0 18px; font-size: 19px; }
+  .btn svg { width: 24px; height: 24px; }
+  .controls { gap: 10px; }
+  .hint { font-size: 17px; max-width: 520px; }
+  .ribbon { width: min(340px, calc(100% - 48px)); padding: 18px 20px 14px; }
+  .r-art svg { width: 68px; height: 56px; }
+  .r-title { font-size: 29px; }
+  .r-sub { font-size: 17px; }
+  .r-btns .btn { min-width: 180px; }
+}
+/* iPad on its side: the board takes the full height in the middle, the choices on its left, the buttons on its right */
+@media (min-width: 700px) and (min-height: 700px) and (orientation: landscape) {
+  #app { max-width: 1400px; display: grid; grid-template-columns: minmax(0, 1fr) min(calc(100dvh - 120px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 56vw) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr); column-gap: 22px; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+  #app > .hf { grid-column: 1 / -1; }
+  .side { display: flex; flex-direction: column; justify-content: center; gap: 10px; min-width: 0; padding-bottom: 40px; }
+  .side-l { align-items: flex-end; }
+  .side-r { align-items: flex-start; }
+  .side-l > *, .side-r > * { width: min(100%, 340px); margin: 0; }
+  .side-l .pm-modes { grid-template-columns: 1fr; gap: 8px; }
+  .side-l .optrow { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .side-l .optrow .lb { flex: none; }
+  .side-l .status { justify-content: flex-start; flex-wrap: wrap; }
+  .board-wrap { grid-column: 2; grid-row: 2; }
+  .side-r .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .side-r .controls .btn { white-space: nowrap; padding: 0 10px; font-size: 17.5px; }
+  .side-r .hint { text-align: left; }
+}
+/* very narrow phones (320px): the four buttons fit one row, so they never land on the board */
+@media (max-width: 360px) {
+  .controls { gap: 4px; flex-wrap: nowrap; }
+  .controls .btn { padding: 0 6px; font-size: 14.5px; white-space: nowrap; }
+}

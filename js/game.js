@@ -216,11 +216,13 @@
     fitBoard();
   }
 
+  const TABLET = matchMedia("(min-width: 700px) and (min-height: 700px)");
   function fitBoard() {
     if (!n) return;
     const wrap = $("board-wrap");
     const w = wrap.clientWidth - 10, h = wrap.clientHeight - 16;
-    const bw = Math.floor(Math.max(200, Math.min(w, h, n * 70 + 80)));
+    const cap = TABLET.matches ? Math.min(820, n * 110 + 180) : n * 70 + 80;   // iPad: the board grows to fill the screen
+    const bw = Math.floor(Math.max(200, Math.min(w, h, cap)));
     document.documentElement.style.setProperty("--bw", bw + "px");
   }
   window.addEventListener("resize", fitBoard);
@@ -736,6 +738,8 @@
   }
   $("demo").innerHTML = demoSVG();
   $("help-btn").addEventListener("click", () => { SND.tap(); $("help").showModal(); $("help").scrollTop = 0; });
+  // How to play closes on a tap anywhere: on the card or around it (house rule, 2026-12-23)
+  $("help").addEventListener("click", () => $("help").close());
   $("help").addEventListener("close", () => { if (!S.seenHelp) { S.seenHelp = true; save(); } });
   $("settings-btn").addEventListener("click", () => {
     SND.tap();
