@@ -35,7 +35,7 @@ window.ARCADE_ADDED = {
   "hamster-tubes": "2026-12-21", "carousel": "2026-12-21", "stuffy-sort": "2026-12-21", "sweet-sleuth": "2026-12-21",
   "dress-up": "2026-12-21", "kakuro": "2026-12-21", "plain-crossword": "2026-12-21", "balloon-heights": "2026-12-21",
   "bath-time": "2026-12-23", "snug-lunch": "2026-12-23", "beetle-match": "2026-12-23", "roly-poly-lanes": "2026-12-24",
-  "teeny-golf": "2026-12-24", "little-pinball": "2026-12-24", "cake-stacks": "2026-12-21", "masyu": "2026-12-21",
+  "teeny-golf": "2026-12-24", "little-pinball": "2026-12-24", "bonk-a-clown": "2026-12-24", "cake-stacks": "2026-12-21", "masyu": "2026-12-21",
   "slitherlink": "2026-12-21", "crossroads": "2026-12-21", "galaxies": "2026-12-21", "balance": "2026-12-21",
   "toy-box": "2026-12-21",
 };
@@ -55,7 +55,7 @@ window.ARCADE_KIND = {
   "toy-box": "Sliding block", "sunny-slice": "Time management", "dress-up": "Dress-up", "sweet-sleuth": "Code-breaker",
   "plain-crossword": "Crossword", "balloon-heights": "Futoshiki", "kakuro": "Kakuro", "carousel": "Rotation puzzle",
   "bath-time": "Hide and seek boats", "stuffy-sort": "Sorting logic",
-  "snug-lunch": "Packing puzzle", "beetle-match": "Memory", "roly-poly-lanes": "Bowling", "teeny-golf": "Mini golf", "little-pinball": "Pinball",
+  "snug-lunch": "Packing puzzle", "beetle-match": "Memory", "roly-poly-lanes": "Bowling", "teeny-golf": "Mini golf", "little-pinball": "Pinball", "bonk-a-clown": "Knockdown booth",
 };
 
 // PLACE: where each game lives in the arcade town (town.html, Jaime approved 2026-12-23). Every game on the shelf
@@ -76,6 +76,7 @@ window.ARCADE_PLACE = {
   "big-top-meadow": "fair", "carousel": "fair", "balloon-heights": "fair",
   "roly-poly-lanes": "fair",   // a bowling alley at the fair, with the carousel and the big top
   "little-pinball": "fair",   // a classic pinball table at the fair
+  "bonk-a-clown": "fair",   // a knockdown booth is a fairground stall
   "slitherlink": "station", "masyu": "station", "crossroads": "station", "parcel-post": "station", "circuit-trace": "station",
   "little-lagoons": "harbour", "double-bubble": "harbour", "fish-tanks": "harbour", "toy-box": "harbour", "balance": "harbour",
   "bath-time": "harbour",   // Ducks Ahoy!
@@ -138,6 +139,7 @@ window.ARCADE_ORDER = [
   "roly-poly-lanes",
   "teeny-golf",
   "little-pinball",
+  "bonk-a-clown",
   "flying-pig-racers",
   "lets-go-fishing",
   "moss-and-pip",
@@ -578,6 +580,10 @@ window.ARCADE_GAMES = [
   { id: "little-pinball", name: "Little Pinball", url: "/little-pinball/", img: "img/little-pinball.jpg", blurb: "A cozy classic pinball table: flip the ball round the lanes, light every goal and win the big show.", color: "#fbe6c8", tags: ["cozy", "action"],
     read: (s) => { const d = s.json("little-pinball.v1"), b = d && typeof d.best === "number" && d.best > 0 ? d.best : 0;
       return { stats: [b && `Best ${b.toLocaleString("en")}`] }; } },
+  // Bonk-a-Clown (launched 2026-12-24). Home of Lenteja, the grey Persian cat: she is on the cover and on the game's cards in a party hat, holding a booth ball. Saves in bonk-a-clown.v1: best = top score, game = the one in progress.
+  { id: "bonk-a-clown", name: "Bonk-a-Clown", url: "/bonk-a-clown/", img: "img/bonk-a-clown.jpg", blurb: "Step up to Lenteja's booth: pull back, swing forward and bonk the clowns off their shelves before the clock runs out.", color: "#cfeeea", tags: ["cozy", "action"],
+    read: (s) => { const d = s.json("bonk-a-clown.v1"), b = d && typeof d.best === "number" && d.best > 0 ? d.best : 0;
+      return { stats: [b && `Best ${b.toLocaleString("en")}`], cont: !!(d && d.game && typeof d.game === "object") }; } },
   { id: "cake-stacks", name: "Cake Stacks", url: "/cake-stacks/", img: "img/cake-stacks.jpg", blurb: "Stack the cakes so every customer sees just the right number.", color: "#ffcfb8", tags: ["puzzle"],
     read: (s) => { const d = s.json("cakestacks:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0; return { stats: [n && `${n} order${n === 1 ? "" : "s"} served`] }; } },
   { id: "masyu", name: "Breezy Blimp", url: "/masyu/", img: "img/masyu.jpg", blurb: "Fly one loop through every cloud.", color: "#b9daf3", tags: ["puzzle"],
