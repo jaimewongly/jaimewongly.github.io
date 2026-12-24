@@ -16,7 +16,9 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 html, body { touch-action: manipulation; }                  /* no double-tap zoom when tapping quickly (the turn buttons) */
 
 #app { position: relative; height: 100dvh; max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column;
-  padding: max(26px, calc(env(safe-area-inset-top) + 26px)) max(6px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); }
+  padding: max(4px, calc(env(safe-area-inset-top) + min(18px, env(safe-area-inset-top) * 100))) max(6px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); }
+/* top spacing: under a notch the title plate starts 26px below it; with no notch nothing moves */
+@media (min-width: 700px) { #app { padding-top: max(4px, calc(env(safe-area-inset-top) + min(8px, env(safe-area-inset-top) * 100))); } }
 
 .status { display: flex; gap: 6px; justify-content: center; margin: 4px 0 4px; flex-wrap: wrap; }
 .pill { display: flex; align-items: center; gap: 6px; background: var(--cream); border: 2px solid #ecd9c6; border-radius: 999px;
