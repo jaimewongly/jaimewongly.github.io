@@ -241,7 +241,7 @@
       hero.classList.add("out");   // its eyes light up first, then it slides out
       showTimers.push(setTimeout(() => { if (done) { heroOut(); sparks(); } }, 450));
       blocks.forEach((b, k) => { if (k) { const e = el(k); e.style.setProperty("--d", (0.25 + Math.random() * 0.25).toFixed(2) + "s"); e.classList.add("hop"); } });
-      showTimers.push(setTimeout(confetti, 750));
+      showTimers.push(setTimeout(() => { confetti(); SND.buzz("medium"); }, 750));   // the leaves and flowers burst out of the gap
       // a tap or a key press anywhere skips straight to the card
       window.addEventListener("pointerdown", skipShow, true); window.addEventListener("keydown", skipShow, true);
     }
