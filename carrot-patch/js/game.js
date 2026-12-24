@@ -191,7 +191,7 @@
   // Jaime's Sound Lab picks. LEVEL matches each to the loudness of the beep it replaced (loudest
   // 100 ms, ear-weighted, measured through this game's output chain).
   const { N, INST } = LAB;
-  const LEVEL = { dig: 0.4814, sign: 0.3055, unsign: 0.7328, lose: 0.6998, stretch: 0.6095, snore: 0.7413, wiggle: 0.2884, peek: 0.7674, tap: 0.32 };
+  const LEVEL = { dig: 0.4814, sign: 0.3055, unsign: 0.7328, lose: 0.6998, stretch: 0.6095, snore: 0.7413, wiggle: 0.2884, peek: 0.7674, tap: 0.32, thud: 0.6 };
   function lab(fn, level) {
     if (save.muted) return;
     try {
@@ -246,6 +246,16 @@
     // snores (Tiny Snores), three bouncy thumb-piano notes (Happy Wiggle) and a cheeky pop up with a
     // little "hi-i" (Peekaboo)
     stretch: () => lab((v) => v.tone({ f: 780, to: 520, glide: 0.45, dur: 0.55, vol: 0.07, type: "triangle", lp: 1600, attack: 0.12, vib: [5, 8] }), LEVEL.stretch),
+    // the two moles ducking back down into their holes together (win show): a soft, round "plup" into the soil
+    duck: () => lab((v) => {
+      v.tone({ f: 520, to: 230, glide: 0.09, dur: 0.14, vol: 0.09, attack: 0.004, wet: 0.15 });
+      v.noise({ at: 0.06, filter: "lowpass", f: 700, dur: 0.07, vol: 0.06, attack: 0.004 });
+    }, LEVEL.thud),
+    // their two party hats fluttering down onto their heads: two tiny, soft pats, one a step above the other
+    hats: () => lab((v) => [[0, N.E5], [0.06, N.G5]].forEach(([at, f]) => {
+      v.noise({ at, filter: "lowpass", f: 1600, dur: 0.035, vol: 0.05, attack: 0.002 });
+      v.bell({ at, f, vol: 0.05, parts: INST.marimba, len: 0.3 });
+    }), LEVEL.thud),
     snore: () => lab((v) => [0, 0.55].forEach((at, i) =>
       v.tone({ at, f: 520 - i * 30, to: 420, dur: 0.32, vol: 0.06, type: "triangle", lp: 1400, attack: 0.08, vib: [28, 25] })), LEVEL.snore),
     wiggle: () => lab((v) => [N.E6, N.G6, N.E6].forEach((f, i) => v.bell({ at: i * 0.07, f, vol: 0.06, parts: INST.kalimba, len: 0.4 })), LEVEL.wiggle),
@@ -514,7 +524,7 @@
       // the surprise that plays along with the harvest: "two bits!" (two moles pop up on the tune's last two notes)
       if (window.TwoBits) TwoBits.start({ cells: st.cells, mole: st.mole, cols: st.cols, board: boardEl, ribbon: $("ribbon"),
         zzz: (j) => { const b = st.cells[j]; if (!b) return; bubble(b, "z", "z1"); bubble(b, "z", "z2"); bubble(b, "Z", "z3"); },
-        snore: () => sfx.snore(), buzz });
+        snore: () => sfx.snore(), buzz, thud: (what) => (what === "hat" ? sfx.hats() : sfx.duck()) });
     }
   }
 

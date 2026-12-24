@@ -375,7 +375,7 @@ window.WINS = (() => {
     const cargoSeq = ["duck", null, "boat", "duck", null, "boat", null, "duck"];
     const slots = []; for (let i = 0; i < nB; i++) slots.push(i);
     for (let i = nB - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [slots[i], slots[j]] = [slots[j], slots[i]]; }
-    let boatI = 0, sndI = 0;
+    let boatI = 0, sndI = 0, pipI = 0;
     for (let i = 0; i < nB; i++) {
       const kind = cargoSeq[i % cargoSeq.length], t0 = 0.5 + (i * 5.2) / (nB - 1);
       const b = { t0, kind, ph: rnd() * 6.3 };
@@ -398,6 +398,7 @@ window.WINS = (() => {
       const m = kind ? 3 : 1;
       for (let k = 0; k < m; k++) { const a = -Math.PI / 2 + (k - (m - 1) / 2) * 1.5 + (rnd() - 0.5) * 0.5; tw.push({ t: b.tp + 0.02, life: 1.15, x: b.x, y: b.popY, dx: Math.cos(a) * (b.r + 20), dy: Math.sin(a) * (b.r + 20), fall: 16, size: kind ? 0.95 + rnd() * 0.5 : 0.75, kind: k === 1 ? "star" : "sparkle", fill: k === 1 ? [P.cream, PINK][i % 2] : P.duck }); }
       if (kind) { S.cue(b.tp, sndI++ % 3 === 2 ? "chime" : "plop", 0); }
+      else S.cue(b.tp, "pip", pipI++);   // an empty bubble pops too: a tiny soap-bubble pip
       bubs.push(b);
     }
     // the friend's big bubble

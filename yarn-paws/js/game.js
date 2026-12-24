@@ -622,6 +622,7 @@
       // The pop only when the card (and its own buzz) is still a clear quarter of a second away.
       [['light', 0.385], ['light', 1.005], ['medium', YarnWin.T_LAND]].forEach(([k, at]) => SND.buzz(k, at));
       later(YarnWin.T_WRAP * 1000, () => { if ($('win').hidden && cardDue - performance.now() >= 250) SND.buzz('medium'); });
+      later((YarnWin.T_WRAP + 0.45) * 1000, () => sound(() => SND.balls()));   // the little balls that bounce out land (0.45 s after the pop) and hop once more
     });
     order.forEach((c, k) => later(150 + k * step, () => board.hearts(p.kit[c], 2)));
     later(cardAt, card);

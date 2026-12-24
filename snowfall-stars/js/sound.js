@@ -193,6 +193,12 @@ window.SND = (() => {
     peel() { lab(LEVEL.peel, (v) => { v.noise({ filter: 'highpass', f: 2500, dur: 0.14, vol: 0.06, attack: 0.05 }); v.tone({ f: 900, to: 700, glide: 0.12, dur: 0.12, vol: 0.03, attack: 0.03 }); }); },
     // a dot: a tiny crunch in the snow
     tick() { noise({ dur: 0.05, from: 2600, to: 1500, vol: 2.3, q: 1.5 }); tone({ f0: 1900, dur: 0.035, vol: 0.13 }); },
+    // the star hat landing on the snowman's head (win show): a soft pomf of snow with a tiny star tinkle on top
+    plop() {
+      noise({ dur: 0.08, from: 1300, to: 600, vol: 1.5, q: 1 });
+      tone({ f0: 330, f1: 215, dur: 0.11, vol: 0.15, attack: 0.004 });
+      bell(1568, 0.03, 0.07, 0.4);
+    },
     // a row, column or patch gets its stars: the house Glock Pair, 'ding-ding'
     chime() { lab(LEVEL.chime, (v) => { v.bell({ f: 783.99, vol: 0.06, parts: INST.glock, wet: 0.3 }); v.bell({ at: 0.08, f: 1046.5, vol: 0.06, parts: INST.glock, wet: 0.3 }); }); },
     // stars too close: the house Soft Boop, a round little 'boop' going down

@@ -178,6 +178,12 @@ window.SND = (() => {
       buzz("select");
       lab(LAB_LEVEL.drum, (v) => drum(v, 0, f * (0.97 + Math.random() * 0.06), 0.12, 0.2));
     },
+    // the win show: leaves and flowers burst out of the gap the mask left: a soft, leafy "fwip" over one small
+    // tiki-drum thump. No buzz of its own (the game sends it).
+    burst() {
+      lab(LAB_LEVEL.clear, (v) => v.noise({ filter: "lowpass", f: 3000, to: 1000, dur: 0.16, vol: 0.11, attack: 0.012 }));
+      lab(LAB_LEVEL.drum * 0.7, (v) => drum(v, 0, 190, 0.12, 0.2));
+    },
     // undo, restart: "Puff" from the Sound Lab's house sounds
     tick() { buzz("light"); lab(LAB_LEVEL.clear, (v) => v.noise({ filter: "lowpass", f: 2400, to: 900, dur: 0.1, vol: 0.12, attack: 0.02 })); },
     // a button with no sound of its own: the house Soft Tick

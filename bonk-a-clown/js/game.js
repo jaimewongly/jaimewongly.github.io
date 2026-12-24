@@ -330,7 +330,7 @@
     } else { S.t += dt; for (const c of S.clowns) if (c.wob > 0) c.wob = Math.max(0, c.wob - dt * 1.8); }   // the shelves keep sliding on the menu and after a game
     if (show) {
       const d = show.d; show.t += dt;
-      while (show.fired < d.bursts.length && show.t >= d.bursts[show.fired]) { show.fired++; burst(W, H); }
+      while (show.fired < d.bursts.length && show.t >= d.bursts[show.fired]) { show.fired++; burst(W, H); SND.cannon(); }   // each confetti cannon gets a soft pfup
       // buzzes on the beat, sent here so a skipped show stops buzzing at once
       while (show.beat < d.beats && show.t >= 0.02 + show.beat * 0.5) { SND.buzz(show.beat % 4 === 0 ? 'medium' : 'light'); show.beat++; }
       for (const b of show.bits) { b.vy += H * 1.5 * dt; b.vx *= 1 - 0.8 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.r += b.vr * dt; }
@@ -464,6 +464,8 @@
     toss(tx, ty, hx) { return canThrow() && throwBall({ hx: hx == null ? tx : hx, tx, ty }); },
     manual(on) { manual = on; }, tick(dt) { update(dt); render(); }, freeze(on) { S.frozen = !!on; },
   };
+  // for the test robot, on this computer only: end the round now with a score, so the end show plays
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__clown.finish = (score = 500) => { if (phase !== 'play' || !G) return false; G.scores[0] = score; endGame(); return true; };
 
   menu();
   D.load(window.BAC_VER).then(() => { /* the artist's pictures take over from the stand-ins as soon as they are in */ });

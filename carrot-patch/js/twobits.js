@@ -163,7 +163,7 @@
 
     if (!r.picked && t >= T_TWO - 0.12) { r.picked = true; pickDuo(r); }
     // both moles drop back down at once: one light tap
-    if (!r.dropped && t >= T_DROP && r.duo.length) { r.dropped = true; if (r.o.buzz) r.o.buzz("light"); }
+    if (!r.dropped && t >= T_DROP && r.duo.length) { r.dropped = true; if (r.o.buzz) r.o.buzz("light"); if (r.o.thud) r.o.thud("drop"); }
     for (const q of r.duo) {
       const rise = riseAt(t, q.at);
       if (rise > 0.3) {
@@ -178,7 +178,7 @@
         const u = t - T_DROP - 0.13, k = clamp((u - 0.12) / 0.62), sway = Math.sin(k * Math.PI * 2.5) * (1 - k);
         if (k >= 1) {
           q.hatOn = true; q.pop.remove(); q.pop = null;
-          if (!r.hatted) { r.hatted = true; if (r.o.buzz) r.o.buzz("light"); }   // the hats land on their heads (both on this frame: one tap)
+          if (!r.hatted) { r.hatted = true; if (r.o.buzz) r.o.buzz("light"); if (r.o.thud) r.o.thud("hat"); }   // the hats land on their heads (both on this frame: one tap)
           q.m.svg.insertAdjacentHTML("beforeend", hat(20, 9.9, q.d === 0 ? -6 : 6));
         } else q.g.innerHTML = hat(20 + sway * 5, lerp(8.6 - RISE, 9.9, easeIO(k)), (q.d === 0 ? -6 : 6) + sway * 22);
       }

@@ -273,8 +273,8 @@
         // haptics in the show: a light tap as each cupcake lands on the stand (medium for the big one on top;
         // the fish only swim into place, so no tap); medium as the chest flies open; light as the crown's bubble pops
         if (name === "hop") { if (cake) buzz(n === 10 ? "medium" : "light"); sound("merge", n + 1); }
-        else if (name === "open") buzz("medium");
-        else if (name === "pop") buzz("light");
+        else if (name === "open") { buzz("medium"); sound("open"); }
+        else if (name === "pop") { buzz("light"); sound("pop"); }
         else { WIN_BUZZ[cake ? "cupcake" : "fish"].forEach(([k, at]) => buzz(k, at)); sound("win"); }
       },
       title: `You made a ${info.name}!`, text: `That's the ${2 ** level} tile. Stop here, or keep going for even fancier ones.`,
@@ -455,6 +455,9 @@
       // merges rise one note of a major scale per tile level
       else if (kind === "merge") FF_SOUNDS.play(actx, settings.theme === "cupcake" ? "cupcakeMerge" : "fishMerge", level, null, actx.__out);
       else if (kind === "friend") FF_SOUNDS.play(actx, "newFriend", 2, null, actx.__out);
+      // the fish win show: the chest's lid flips open and coins tinkle out; the crown's bubble pops (js/sounds.js)
+      else if (kind === "open") FF_SOUNDS.play(actx, "chestOpen", 2, null, actx.__out);
+      else if (kind === "pop") FF_SOUNDS.play(actx, "bubblePop", 2, null, actx.__out);
       // undo: Rewind Pip, Jaime's house pick in the Sound Lab (js/sounds.js)
       else if (kind === "undo") FF_SOUNDS.play(actx, "undo", 2, null, actx.__out);
       // the win: Jaime's Sound Lab picks (js/winsound.js), "Rainbow Bubbles" for fish, "Birthday Party" for cupcakes

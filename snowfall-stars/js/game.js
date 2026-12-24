@@ -592,7 +592,7 @@
         if (g) { g.classList.remove('hop'); g.getBoundingClientRect(); g.classList.add('hop'); }
       },
     });
-    later(Snowman.T_HATTED * 1000, () => { snow(true); SND.buzz('light'); });   // the hat lands
+    later(Snowman.T_HATTED * 1000, () => { snow(true); SND.buzz('light'); SND.plop(); });   // the hat lands
     later(Snowman.T_CARD * 1000, card);
     winSkip = () => {
       winTimers.forEach(clearTimeout); winTimers = [];

@@ -356,3 +356,22 @@ body.board-open { overflow: hidden; }
   .nb { animation: nb-fade .2s ease-out both; }
   .bn { animation: none; }
 }
+
+/* ---------- the footer under the town (Jaime, 2026-12-24): Move my progress, and in the app Credits and the buzz
+   switch. It starts one full screen down, so the town opens exactly as before and the footer shows only after a
+   scroll. Kept in one block: nothing above changes. No scrollbar is drawn, so the town keeps its full width. */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+.town-foot { text-align: center; padding: 16px 20px 20px; font-size: 14px; font-weight: 600; color: var(--soft); }
+.town-foot p { margin: 4px 0; }
+.town-foot a { color: var(--ink); font-weight: 800; text-decoration: underline; }
+.town-foot .app-row { margin-bottom: 10px; }
+/* phones: the town may end a little above the bar; the footer still waits below the first screen */
+@media (max-width: 500px) {
+  .town { min-height: calc(100vh - var(--hdr) - var(--bar) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+}
+/* the wide town filled the window and could not scroll: now it scrolls just far enough to show the footer */
+@media (min-width: 900px) and (orientation: landscape) {
+  body:not(.board-open) { overflow-x: hidden; overflow-y: visible; }
+  .town-foot { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+}

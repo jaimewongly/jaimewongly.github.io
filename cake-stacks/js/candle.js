@@ -240,8 +240,8 @@ window.CAKE_WIN = (() => {
     const T = { up: 250, upDur: 700, candle: 1050, blow: 1500, out: 1880, smoke: 1900, sprink: 2350, sink: 3300 };
     const LAND = 0.62;   // how far into the spring up the cake touches down
     const me = live = { fx, box: null, raf: 0 };
-    setTimeout(() => { if (live === me) SND.buzz("medium"); }, T.up + LAND * T.upDur);   // the big cake lands with a squash
-    setTimeout(() => { if (live === me) SND.buzz("light"); }, T.blow);   // the gust that blows the candle out
+    setTimeout(() => { if (live === me) { SND.buzz("medium"); SND.pomf(); } }, T.up + LAND * T.upDur);   // the big cake lands with a squash
+    setTimeout(() => { if (live === me) { SND.buzz("light"); SND.whoof(); } }, T.blow);   // the gust that blows the candle out
     const t0 = performance.now();
     let sprinkled = false;
     const step = now => {

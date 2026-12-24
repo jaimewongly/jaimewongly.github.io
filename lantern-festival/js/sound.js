@@ -214,6 +214,12 @@ window.SND = (() => {
       tone({ f0: 520, f1: 390, dur: 0.18, vol: 0.05, type: 'triangle' });
     },
     // a dot, undo
+    // the win show's flare chase: the spark landing on a lantern, one tiny soft plink each; k walks the pitch
+    // gently up a little scale (and holds at the top), so the chase climbs towards the fireworks
+    spark(k = 0) {
+      const S = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760], f = S[Math.min(S.length - 1, k)];
+      tone({ f0: f, dur: 0.07, vol: 0.045, type: 'triangle', attack: 0.003 });
+    },
     tick() { tone({ f0: 1650, dur: 0.035, vol: 0.07, type: 'triangle', attack: 0.002 }); },
     // two lanterns now see each other, or a number has too many: "Little Gong" from the Sound Lab
     boop() {

@@ -493,11 +493,12 @@
   // off its top edge with a little squash, tumbles off the nearer side and falls on down the screen; one that misses the card
   // just falls past. They are drawn behind the card, so its words and buttons stay clear. The beaten side's
   // pieces spin as they fall.
-  let rain = [], rainT = [], rainRaf = 0, rainLast = 0, rainT0 = 0, tapLast = 0;
+  let rain = [], rainT = [], rainRaf = 0, rainLast = 0, rainT0 = 0, tapLast = 0, tokLast = 0, toks = 0;
   // a piece lands on the card: a light tap, on the frame it bounces. Not every piece: at most one tap every
   // 350 ms, and none right on one of the fanfare's own beats (two buzzes inside 40 ms and the second is lost)
   function landTap() {
     const now = performance.now(), t = (now - rainT0) / 1000 - 0.005;   // the beats fire 5 ms after their "at"
+    if (now - tokLast >= 70) { tokLast = now; SND.land(toks++); }   // and a soft wooden tok for every landing (never two within 70 ms)
     if (now - tapLast < 350 || SND.WIN_BEATS.some(([, at]) => Math.abs(t - at) < 0.07)) return;
     tapLast = now; window.cozyHaptic && window.cozyHaptic('light');
   }
@@ -538,7 +539,7 @@
   function party() {
     stopRain();
     if (reduced()) return;
-    rainT0 = performance.now(); tapLast = 0;
+    rainT0 = performance.now(); tapLast = 0; tokLast = 0; toks = 0;
     const box = $('party'), s = $('board').getBoundingClientRect().width / 8, rnd = (a, b) => a + Math.random() * (b - a);
     const TYPES = ['p', 'p', 'p', 'n', 'b', 'r', 'q', 'k'], lost = G.you === 0 ? 'b' : 'w', kit = look();
     for (let i = 0; i < 30; i++) rainT.push(setTimeout(() => {

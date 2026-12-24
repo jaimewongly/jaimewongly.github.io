@@ -572,6 +572,13 @@
     if (g) renderPiles();
   }
   // returns the time the last card leaves its spot (ms after the win)
+  // and a soft pat to hear, for every landing: never two within 60 ms, the pitch walking gently as they go
+  let patLast = 0, pats = 0;
+  function floorPat(v) {
+    const now = performance.now();
+    if (now - patLast < 60) return;
+    patLast = now; SND.pat(pats++, v);
+  }
   function cardsBounce() {
     const dp = $('donePile'), minis = [...dp.querySelectorAll('.mini')], mat = $('mat').getBoundingClientRect();
     if (!minis.length) return 0;
@@ -602,10 +609,13 @@
         const ky = [{ t: 0, y: y0, easing: UP }, { t, y: y0 - h, easing: DOWN }];
         t += Math.sqrt(2 * (yF - y0 + h) / gAcc) * 1000; ky.push({ t, y: yF, easing: UP });
         later(t, floorTap);   // its first landing on the table
+        later(t, () => floorPat(1));
         h = yF - y0 + h;
+        let hops = 0;
         while (t < T && h > 2) {
           h *= 0.5; const half = Math.sqrt(2 * h / gAcc) * 1000;
           ky.push({ t: t + half, y: yF - h, easing: DOWN }); t += 2 * half; ky.push({ t, y: yF, easing: UP });
+          if (!hops++ && t < T) later(t, () => floorPat(0.5));   // its second, lower landing: a quieter pat (the tiny ones after stay silent)
         }
         const end = Math.max(T, t);
         const frames = ky.map((f) => ({ transform: `translateY(${f.y.toFixed(1)}px)`, offset: Math.min(1, f.t / end), easing: f.easing }));

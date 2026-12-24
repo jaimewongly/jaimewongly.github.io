@@ -187,7 +187,8 @@
   }
 
   // Every line of the board is drawn once, on the grid line itself (cell = 100 units): a thin line between two
-  // squares of the same cage, a dashed one where two cages meet, and the heavier 3x3 box lines under the dashes.
+  // squares of the same cage, a dashed one where two cages meet, and the heavier 3x3 box lines on top of the dashes, so a box line is always
+  // one solid unbroken line (the selected cage's outline is drawn later still, above the box lines).
   const DASH_GAP = 6;   // a dashed side stops this far short of each corner, so every side shows whole dashes
   function gridLines(cageOf) {
     let thin = "", dash = "";
@@ -203,7 +204,7 @@
       }
     }
     const box = [300, 600].map((k) => `M${k} 0V900M0 ${k}H900`).join("");
-    return `<path class="ln-thin" d="${thin}"/><path class="ln-box" d="${box}"/><path class="ln-cage" d="${dash}"/>`;
+    return `<path class="ln-thin" d="${thin}"/><path class="ln-cage" d="${dash}"/><path class="ln-box" d="${box}"/>`;
   }
   // a cage's own outline, along the same grid lines (shown solid when the cage is selected);
   // at the board's edge it sits just inside, so the whole line shows
@@ -485,8 +486,8 @@
     winLater(clock.hourAt, () => burst(clock.door()));
     // haptics along the clock's own moments (the chime's beats and the heavy hour bell are in Sound.play("win")):
     // it lands on the board, the bird bows "cuck" and "oo", the doors snap shut
-    winLater(clock.landAt, () => Sound.buzz("medium"));
-    [clock.cuckAt, clock.ooAt, clock.shutAt].forEach((at) => winLater(at, () => Sound.buzz("light")));
+    winLater(clock.landAt, () => { Sound.buzz("medium"); Sound.play("land"); });   // and a soft wooden thump to hear
+    [clock.cuckAt, clock.ooAt, clock.shutAt].forEach((at) => winLater(at, () => { Sound.buzz("light"); if (at === clock.shutAt) Sound.play("shut"); }));   // the doors click as they shut
     winLater(clock.end, openCard);
     winSkip = () => {
       chime();
@@ -763,6 +764,9 @@
     setTimeout(fill, 2500);   // make the next puzzles once the page has settled
     if (!store.get("seenHow", false)) openHow();
   }
+
+  // for the test robot, on this computer only: fill in the answer so the win show plays
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__patch = { solveIt() { if (!cur) return false; cur.solution.forEach((d, i) => { vals[i] = d; }); checkWin(); return true; } };
 
   init();
 })();

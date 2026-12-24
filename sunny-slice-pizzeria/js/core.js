@@ -447,6 +447,8 @@ const Sfx = {
   // Shake Shake: a little shaker, three soft grains
   sprinkle() { this.lab('sprinkle', (v) => [0, 0.04, 0.08].forEach((at, i) => v.noise({ at, f: 4500 - i * 400, dur: 0.035, vol: 0.08, q: 2, attack: 0.002 }))); },
   plop(i = 0) { this.tone(420 + (i % 6) * 50, 0.07, { type: 'sine', vol: 0.08, slideTo: 300 }); },
+  // the new record landing on the menu board (record show): a soft chalky tok and a tiny ding on top
+  land() { this.noise(0.04, 0.04, 0, 1500); this.tone(480, 0.08, { type: 'triangle', vol: 0.07, slideTo: 340 }); this.tone(1319, 0.16, { type: 'sine', vol: 0.03, delay: 0.03 }); },
   chop() { this.noise(0.12, 0.08, 0, 2200); this.tone(140, 0.08, { type: 'triangle', vol: 0.06 }); },
   // Oven Timer: a little timer bell, ding-ding
   ding() { this.lab('ding', (v) => [0, 0.13].forEach((at) => v.bell({ at, f: labVoice.N.E6, vol: 0.06, parts: labVoice.INST.triangle, len: 0.45, wet: 0.2 }))); },

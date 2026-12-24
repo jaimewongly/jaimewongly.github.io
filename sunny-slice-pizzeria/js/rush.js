@@ -1084,7 +1084,7 @@ class RushScene extends Phaser.Scene {
       const c = { n: prev };
       T({ targets: c, n: now, duration: 1200, ease: 'Cubic.Out',
         onUpdate: () => { const k = Math.round(c.n); if (num.text !== String(k)) { num.setText(String(k)); if (k % 3 === 0) Sfx.coin(k % 4); } },
-        onComplete: () => { num.setText(String(now)); Sfx.buzz('light'); T({ targets: num, scale: 1.18, duration: 160, yoyo: true, ease: 'Sine.Out' }); } });   // the new record lands on the board
+        onComplete: () => { num.setText(String(now)); Sfx.buzz('light'); Sfx.land(); T({ targets: num, scale: 1.18, duration: 160, yoyo: true, ease: 'Sine.Out' }); } });   // the new record lands on the board
     });
     at(2650, () => {
       foot.setText('Day ' + this.dayN + ' · ' + this.day.title);

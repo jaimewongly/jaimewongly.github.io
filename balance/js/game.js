@@ -688,7 +688,7 @@
   // it's a bit of a juggle) and land in the lagoon with a splash. Every head lands its leaps with a spray, and
   // every piece thrown off the tower goes in with a big splash. All of it is just drawing: nothing here touches
   // the physics. None of it with reduced motion.
-  let bitsAt = 0, bonks = 0, dunks = 0, bonkBuzzed = false;
+  let bitsAt = 0, bonks = 0, dunks = 0, bonkBuzzed = false, lastClonk = 0, lastDunk = 0;
   const rnd = (a, b) => a + Math.random() * (b - a);
   function party(now, cxs) {
     bits = []; partyAt = []; bonks = 0; dunks = 0; bonkBuzzed = false; bitsAt = now;
@@ -733,14 +733,15 @@
       const R = 22;
       if (b.vy > 0 && b.hits < 3) for (const t of tops) if (Math.abs(b.x - t.cx) < t.half && py + R <= t.y + 6 && b.y + R >= t.y) {
         b.y = t.y - R; b.vy = -(b.vy * 0.62 + 2.5); b.vx = (b.x - t.cx) / t.half * 3.5 + rnd(-1.5, 1.5); b.va = b.vx * 0.04; b.hits++;
-        if (bonks++ < 8) SND.clonk(0.7);
+        // every bonk is heard: the first eight clearly, the rest quieter and never two within 90 ms
+        if (bonks++ < 8) { SND.clonk(0.7); lastClonk = now; } else if (now - lastClonk >= 90) { SND.clonk(0.4); lastClonk = now; }
         // haptics on the bonk frame: the first coconut a medium thud, then light ones, sharing the landing buzzes'
         // quarter-second gap so the tumbling tower and the coconuts never pile up into a rattle
         if (now - lastBuzz >= (bonkBuzzed ? 250 : 45)) { SND.buzz(bonkBuzzed ? "light" : "medium"); bonkBuzzed = true; lastBuzz = now; }
         bits.push({ kind: "bonk", x: b.x, y: t.y - 4, t: now });
         break;
       }
-      if (b.y > WATER + 4) { splashAt(b.x, now, 12, 1.1); if (dunks++ < 4) SND.splash(); return false; }
+      if (b.y > WATER + 4) { splashAt(b.x, now, 12, 1.1); if (dunks++ < 4) { SND.splash(); lastDunk = now; } else if (now - lastDunk >= 140) { SND.splash(0.4); lastDunk = now; } return false; }   // every coconut's splash is heard: the first four full, the rest soft
       return true;
     });
     bits = bits.filter(b => b.kind !== "bonk" || now - b.t < 320);
@@ -855,5 +856,7 @@
     // run the world `ms` forward as fast as it will go
     run(ms) { quiet = true; for (let t = 0; t < ms; t += 1000 / 60) { Engine.update(engine, 1000 / 60); skew += 1000 / 60; step(performance.now() + skew); } quiet = false; },
     gravity: () => engine.gravity.y };
+  // for the test robot, on this computer only: start the island's party as if the level were balanced
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__balance.win = () => { if (phase === "won") return false; win(); return true; };
 })();
 if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.tap());

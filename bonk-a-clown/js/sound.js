@@ -211,6 +211,8 @@ window.SND = (() => {
     // time is up: one warm bell (no buzzer)
     bell() { buzz('medium'); lab(LV.bell, (v) => { v.bell({ f: LN.G5, vol: 0.08, parts: LINST.chime, len: 1.2, wet: 0.4 }); v.bell({ at: 0.02, f: LN.D6, vol: 0.04, parts: LINST.chime, len: 1.0, wet: 0.4 }); }); },
     friend() { lab(LV.friend, (v) => [LN.E5, LN.G5].forEach((f, i) => v.tone({ at: i * 0.1, f, dur: 0.12, vol: 0.05, type: 'triangle', lp: 2200, attack: 0.015, wet: 0.2 }))); },
+    // a confetti cannon going off in a win show: a soft "pfup" of air with a tiny pop on top (no buzz)
+    cannon() { lab(LV.tap, (v) => { v.noise({ filter: 'lowpass', f: 1800, to: 500, dur: 0.16, vol: 0.07, attack: 0.008 }); v.tone({ f: 300, to: 560, glide: 0.05, dur: 0.07, vol: 0.05, type: 'sine', lp: 2000, attack: 0.003 }); }); },
     count(k) { lab(LV.tap, (v) => v.tone({ f: 700 + k * 60, dur: 0.03, vol: 0.05, type: 'triangle', lp: 3000, attack: 0.002 })); },
     // the end card arrives
     card(at = 0) { buzz('success', at); lab(LV.card, (v) => v.bell({ f: LN.G5, vol: 0.06, parts: LINST.chime, len: 0.8, wet: 0.35 }), at); },

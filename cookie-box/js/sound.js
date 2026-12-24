@@ -89,6 +89,10 @@ window.SND = (() => {
     lift() { buzz("select"); note(587, 0, 0.09, 0.35, "sine", 1.25); },
     // a soft cookie thump as it lands on the doily: a low round knock and a little papery pat
     place() { buzz("light"); note(150, 0, 0.13, 0.85, "sine", 0.6); puff(0, 0.06, 0.45, 380); note(300, 0.005, 0.06, 0.18, "triangle", 0.7); },
+    // the win show: the box's lid settles on (a soft, low tin "tup" with a tiny ring), then the bow pops on (a little pop).
+    // No buzz of their own: the game sends those.
+    lid(at = 0) { note(170, at, 0.14, 0.8, "sine", 0.6); puff(at, 0.07, 0.4, 420); note(1320, at + 0.005, 0.12, 0.07, "sine"); },
+    bow(at = 0) { note(560, at, 0.09, 0.3, "sine", 1.5); puff(at, 0.03, 0.12, 2400); },
     // one bite: a crunchy crackle and a soft jaw thump
     chomp() { buzz("light"); puff(0, 0.05, 0.55, 2600); puff(0.04, 0.05, 0.4, 1900); puff(0.085, 0.04, 0.3, 2900); note(120, 0, 0.1, 0.55, "sine", 0.7); },
     yum() { note(523, 0, 0.14, 0.45, "triangle"); note(659, 0.1, 0.14, 0.45, "triangle"); note(880, 0.2, 0.24, 0.4, "triangle", 1.04); },

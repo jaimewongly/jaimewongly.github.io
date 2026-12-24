@@ -226,6 +226,8 @@ window.SND = (() => {
       }, at);
     },
     // the score counting up at the end: a soft tick (first and last only get a buzz, from the game)
+    // a confetti cannon going off in a win show: a soft "pfup" of air with a tiny pop on top (no buzz)
+    cannon() { lab(LEVEL.tap, (v) => { v.noise({ filter: 'lowpass', f: 1800, to: 500, dur: 0.16, vol: 0.07, attack: 0.008 }); v.tone({ f: 300, to: 560, glide: 0.05, dur: 0.07, vol: 0.05, type: 'sine', lp: 2000, attack: 0.003 }); }); },
     count(k) { lab(LEVEL.tap, (v) => v.tone({ f: 700 + k * 60, dur: 0.03, vol: 0.05, type: 'triangle', lp: 3000, attack: 0.002 })); },
     card(at = 0) { buzz('success', at); lab(LEVEL.card, (v) => v.bell({ f: LN.G5, vol: 0.06, parts: LINST.chime, len: 0.8, wet: 0.35 }), at); },
     // the game's end: the house music-box fanfare over warm chords
