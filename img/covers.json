@@ -1,0 +1,49 @@
+{
+ "covers": [
+  {
+   "id": "leaf",
+   "name": "Green leaf",
+   "svg": "covers/leaf.svg"
+  },
+  {
+   "id": "rock",
+   "name": "Mossy rock",
+   "svg": "covers/rock.svg"
+  },
+  {
+   "id": "log",
+   "name": "Old log",
+   "svg": "covers/log.svg"
+  },
+  {
+   "id": "mushroom",
+   "name": "Toadstool cap",
+   "svg": "covers/mushroom.svg"
+  }
+ ],
+ "tiles": [
+  {
+   "id": "soil",
+   "name": "Hidden card (soil)",
+   "svg": "tiles/soil.svg"
+  },
+  {
+   "id": "found",
+   "name": "Found card",
+   "svg": "tiles/found.svg"
+  }
+ ],
+ "backdrops": [
+  {
+   "id": "forest-floor",
+   "name": "Forest floor",
+   "svg": "backdrop/forest-floor.svg"
+  },
+  {
+   "id": "forest-floor-light",
+   "name": "Forest floor, light (behind the cards)",
+   "svg": "backdrop/forest-floor-light.svg"
+  }
+ ],
+ "about": "Every cover, tile and beetle is a 200 x 200 square. A cover and a beetle are both drawn to sit on top of a tile."
+}

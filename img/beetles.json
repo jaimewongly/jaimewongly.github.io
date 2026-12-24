@@ -1,0 +1,242 @@
+[
+ {
+  "id": "golden",
+  "name": "Golden beetle",
+  "line": "Shines like a coin.",
+  "silhouette": "round",
+  "svg": "beetles/golden.svg",
+  "face": true
+ },
+ {
+  "id": "stag",
+  "name": "Stag beetle",
+  "line": "Wears antlers like a tiny deer.",
+  "silhouette": "horned",
+  "svg": "beetles/stag.svg",
+  "face": true
+ },
+ {
+  "id": "atlas",
+  "name": "Atlas beetle",
+  "line": "Three horns and not afraid to use them.",
+  "silhouette": "horned",
+  "svg": "beetles/atlas.svg",
+  "face": true
+ },
+ {
+  "id": "goliath",
+  "name": "Goliath beetle",
+  "line": "As big as your hand, and dressed for a party.",
+  "silhouette": "big",
+  "svg": "beetles/goliath.svg",
+  "face": true
+ },
+ {
+  "id": "jewel",
+  "name": "Rainbow jewel beetle",
+  "line": "Striped like a ribbon of rainbow.",
+  "silhouette": "long",
+  "svg": "beetles/jewel.svg",
+  "face": true
+ },
+ {
+  "id": "scarab",
+  "name": "Sacred scarab",
+  "line": "Rolls the sun across the sky.",
+  "silhouette": "broad",
+  "svg": "beetles/scarab.svg",
+  "face": true
+ },
+ {
+  "id": "ironclad",
+  "name": "Ironclad beetle",
+  "line": "Built like a little tank.",
+  "silhouette": "armoured",
+  "svg": "beetles/ironclad.svg",
+  "face": true
+ },
+ {
+  "id": "rainbow-stag",
+  "name": "Rainbow stag beetle",
+  "line": "Every colour at once, and antlers too.",
+  "silhouette": "horned",
+  "svg": "beetles/rainbow-stag.svg",
+  "face": true
+ },
+ {
+  "id": "ladybird",
+  "name": "Ladybird",
+  "line": "Small, round and always welcome.",
+  "silhouette": "tiny",
+  "svg": "beetles/ladybird.svg",
+  "face": true
+ },
+ {
+  "id": "tortoise",
+  "name": "Golden tortoise beetle",
+  "line": "Hides under its own glass umbrella.",
+  "silhouette": "flat",
+  "svg": "beetles/tortoise.svg",
+  "face": true
+ },
+ {
+  "id": "rhino",
+  "name": "Rhinoceros beetle",
+  "line": "One mighty horn, one gentle heart.",
+  "silhouette": "horned",
+  "svg": "beetles/rhino.svg",
+  "face": true
+ },
+ {
+  "id": "violin",
+  "name": "Violin beetle",
+  "line": "Flat as a leaf, shaped like a fiddle.",
+  "silhouette": "flat",
+  "svg": "beetles/violin.svg",
+  "face": true
+ },
+ {
+  "id": "weevil",
+  "name": "Blue jewel weevil",
+  "line": "Follows its nose everywhere.",
+  "silhouette": "snouted",
+  "svg": "beetles/weevil.svg",
+  "face": true
+ },
+ {
+  "id": "fungus",
+  "name": "Spotted fungus beetle",
+  "line": "Polka dots, and a taste for mushrooms.",
+  "silhouette": "oval",
+  "svg": "beetles/fungus.svg",
+  "face": true
+ },
+ {
+  "id": "hercules",
+  "name": "Hercules beetle",
+  "line": "Carries a horn longer than itself.",
+  "silhouette": "horned",
+  "svg": "beetles/hercules.svg",
+  "face": true
+ },
+ {
+  "id": "frog-legged",
+  "name": "Frog-legged leaf beetle",
+  "line": "Jewel colours and jumping-frog legs.",
+  "silhouette": "leggy",
+  "svg": "beetles/frog-legged.svg",
+  "face": true
+ },
+ {
+  "id": "rosalia",
+  "name": "Rosalia longhorn",
+  "line": "Sky blue, with feelers for days.",
+  "silhouette": "long",
+  "svg": "beetles/rosalia.svg",
+  "face": true
+ },
+ {
+  "id": "milkweed",
+  "name": "Milkweed beetle",
+  "line": "Bright red, so everyone knows to be polite.",
+  "silhouette": "long",
+  "svg": "beetles/milkweed.svg",
+  "face": true
+ },
+ {
+  "id": "giraffe-weevil",
+  "name": "Giraffe weevil",
+  "line": "All neck, and proud of it.",
+  "silhouette": "long-necked",
+  "svg": "beetles/giraffe-weevil.svg",
+  "face": true
+ },
+ {
+  "id": "tiger",
+  "name": "Tiger beetle",
+  "line": "The fastest feet on the forest floor.",
+  "silhouette": "slim",
+  "svg": "beetles/tiger.svg",
+  "face": true
+ },
+ {
+  "id": "firefly",
+  "name": "Firefly",
+  "line": "Carries its own night light.",
+  "silhouette": "glowing",
+  "svg": "beetles/firefly.svg",
+  "face": true
+ },
+ {
+  "id": "silver-chafer",
+  "name": "Silver jewel chafer",
+  "line": "Looks dipped in moonlight.",
+  "silhouette": "round",
+  "svg": "beetles/silver-chafer.svg",
+  "face": true
+ },
+ {
+  "id": "mirror-stag",
+  "name": "Mirror-green stag beetle",
+  "line": "Polished so bright you can see your face.",
+  "silhouette": "horned",
+  "svg": "beetles/mirror-stag.svg",
+  "face": true
+ },
+ {
+  "id": "cardinal",
+  "name": "Cardinal beetle",
+  "line": "Red from top to toe, with feathery feelers.",
+  "silhouette": "long",
+  "svg": "beetles/cardinal.svg",
+  "face": true
+ },
+ {
+  "id": "ladybird-lemon",
+  "name": "Lemon ladybird",
+  "line": "Twenty-two spots, give or take.",
+  "silhouette": "tiny",
+  "svg": "beetles/ladybird-lemon.svg",
+  "face": true
+ },
+ {
+  "id": "ladybird-cream",
+  "name": "Cream-spot ladybird",
+  "line": "Caramel, with dots of cream.",
+  "silhouette": "tiny",
+  "svg": "beetles/ladybird-cream.svg",
+  "face": true
+ },
+ {
+  "id": "ladybird-twin",
+  "name": "Twin-spot ladybird",
+  "line": "Midnight black with two red hearts.",
+  "silhouette": "tiny",
+  "svg": "beetles/ladybird-twin.svg",
+  "face": true
+ },
+ {
+  "id": "dung",
+  "name": "Dung beetle",
+  "line": "Never goes anywhere without its ball.",
+  "silhouette": "ball-roller",
+  "svg": "beetles/dung.svg",
+  "face": true
+ },
+ {
+  "id": "picasso",
+  "name": "Picasso bug",
+  "line": "Not quite a beetle, but far too arty to leave out.",
+  "silhouette": "shield",
+  "svg": "beetles/picasso.svg",
+  "face": true
+ },
+ {
+  "id": "desert-blue",
+  "name": "Powder-blue desert beetle",
+  "line": "Dusty blue, and very good at playing statues.",
+  "silhouette": "armoured",
+  "svg": "beetles/desert-blue.svg",
+  "face": true
+ }
+]
