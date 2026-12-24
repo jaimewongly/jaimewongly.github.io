@@ -224,7 +224,9 @@
   });
   $("contBtn").addEventListener("click", () => { if (S.game) resumeGame(S.game); });
   $("chooseBtn").addEventListener("click", openPals);
-  $("surpriseBtn").addEventListener("click", () => { S.friend = S.friend === "surprise" ? (S.last || CAST[0].id) : "surprise"; save(); drawPanel(); SND.pick(); });
+  // "Surprise me" always means a surprise friend (it used to switch back to the last friend when tapped again, so a
+  // second tap always gave the same friend); choosing one friend is in "Choose a friend"
+  $("surpriseBtn").addEventListener("click", () => { S.friend = "surprise"; save(); drawPanel(); SND.pick(); });
   $("who").addEventListener("click", openPals);
 
   function openPals() { drawPals(); $("pals").showModal(); $("pals").scrollTop = 0; }
