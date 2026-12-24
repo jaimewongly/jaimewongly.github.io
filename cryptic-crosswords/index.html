@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff4e6">
+  <title>Teacup Cryptics</title>
+  <meta name="description" content="Cozy cryptic crosswords with one consistent house style, so you can learn the tricks. Every clue explains itself once you've solved it.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Teacup Cryptics">
+  <meta property="og:description" content="Cozy cryptic crosswords that teach you how they work. Every clue explains itself once you've solved it.">
+  <meta property="og:url" content="https://jaimewongly.github.io/cryptic-crosswords/">
+  <meta property="og:image" content="https://jaimewongly.github.io/cryptic-crosswords/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 12h18v4c0 6-4 10-9 10s-9-4-9-10z' fill='%23f7b2cc' stroke='%237a4e32' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M23 14c5 0 5 7 0 7' fill='none' stroke='%237a4e32' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M10 4c2 2-2 3 0 6M16 4c2 2-2 3 0 6' fill='none' stroke='%23c79a7a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/house-frame.css?v=20261223ipad">
+  <link rel="stylesheet" href="css/style.css?v=20261223toast">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+
+  <header class="top">
+    <div class="hf">
+      <div class="hf-side hf-l">
+        <a class="hf-btn" id="arcadeBtn" data-arcade></a>
+        <button class="hf-btn" id="helpBtn" aria-label="How to play">?</button>
+        <button class="hf-btn" id="backBtn" aria-label="Back to all puzzles" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <h1 class="hf-plate" id="logo">
+        <span class="hf-name">Teacup Cryptics</span><span class="hf-tag">cozy cryptic crosswords</span>
+        <span class="hf-orn" id="plateCup" aria-hidden="true"></span>
+      </h1>
+      <div class="hf-side hf-r">
+        <button class="hf-btn" id="setBtn" aria-label="Settings"><span class="ico" data-i="gear"></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Puzzle picker -->
+    <section id="picker" class="screen">
+      <div class="hello">
+        <div class="hello-owl" id="helloOwl" aria-hidden="true"></div>
+        <div class="hello-text">
+          <p class="hello-big">Cozy cryptics with one set of house rules.</p>
+          <p class="hello-small">Every clue follows the same rules, so the tricks start to feel familiar. Solve a clue and Rosie will explain how it works.</p>
+        </div>
+      </div>
+      <h2 class="list-head">The puzzles</h2>
+      <div id="puzzleList" class="puzzle-list"></div>
+      <button class="btn rules-btn" id="rulesBtn"><span class="ico" data-i="book"></span> The house rules: clue types &amp; signal words</button>
+      <p class="more-soon">More pots brewing soon</p>
+    </section>
+
+    <!-- Playing -->
+    <section id="play" class="screen" hidden>
+      <div class="play-wrap">
+        <div class="board-col">
+          <div class="clue-bar" id="clueBar">
+            <button class="clue-nav" id="prevClue" aria-label="Previous clue"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button class="clue-now" id="clueNow" aria-live="polite">
+              <span class="clue-num" id="clueNum"></span>
+              <span class="clue-text" id="clueText"></span>
+            </button>
+            <button class="clue-nav" id="nextClue" aria-label="Next clue"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+          <div class="grid-box">
+            <div class="grid" id="grid" role="grid" aria-label="Crossword grid"></div>
+          </div>
+          <div class="tools" id="tools">
+            <div class="menu-wrap">
+              <button class="tool" id="checkBtn" aria-haspopup="true" aria-expanded="false"><span class="ico" data-i="check"></span> Check</button>
+              <div class="menu" id="checkMenu" hidden>
+                <button data-check="letter">This letter</button>
+                <button data-check="word">This word</button>
+                <button data-check="grid">Whole grid</button>
+              </div>
+            </div>
+            <div class="menu-wrap">
+              <button class="tool" id="revealBtn" aria-haspopup="true" aria-expanded="false"><span class="ico" data-i="eye"></span> Reveal</button>
+              <div class="menu" id="revealMenu" hidden>
+                <button data-reveal="letter">This letter</button>
+                <button data-reveal="word">This word</button>
+              </div>
+            </div>
+            <div class="menu-wrap">
+              <button class="tool" id="hintBtn" aria-haspopup="true" aria-expanded="false"><span class="ico" data-i="bulb"></span> Hint</button>
+              <div class="menu menu-right" id="hintMenu" hidden>
+                <button data-hint="def">Show the definition</button>
+                <button data-hint="type">Name the clue type</button>
+                <button data-hint="letter">Reveal this square</button>
+              </div>
+            </div>
+            <button class="tool tool-main" id="explainBtn" disabled><span class="ico" data-i="pot"></span> Explain</button>
+          </div>
+          <p class="hint-line" id="hintLine"></p>
+        </div>
+        <div class="lists" id="lists">
+          <div class="list-col">
+            <h3>Across</h3>
+            <ol id="acrossList"></ol>
+          </div>
+          <div class="list-col">
+            <h3>Down</h3>
+            <ol id="downList"></ol>
+          </div>
+        </div>
+      </div>
+      <div class="keyboard" id="keyboard" aria-label="Letter keys"></div>
+    </section>
+  </main>
+
+  <!-- Explain sheet -->
+  <div class="sheet-back" id="explainBack" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="exTitle">
+      <button class="sheet-x" id="explainX" aria-label="Close"><i data-hi="close"></i></button>
+      <div class="ex-head">
+        <div class="ex-owl" id="exOwl" aria-hidden="true"></div>
+        <div>
+          <p class="ex-kicker" id="exKicker"></p>
+          <h2 id="exTitle"></h2>
+        </div>
+      </div>
+      <p class="ex-clue" id="exClue"></p>
+      <p class="ex-type" id="exType"></p>
+      <ol class="ex-steps" id="exSteps"></ol>
+      <p class="ex-note" id="exNote" hidden></p>
+      <button class="btn btn-main" id="explainOk">Got it</button>
+    </div>
+  </div>
+
+  <!-- How to play -->
+  <div class="sheet-back" id="helpBack" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <button class="sheet-x" id="helpX" aria-label="Close"><i data-hi="close"></i></button>
+      <h2 id="helpTitle">How cryptic clues work</h2>
+      <div class="demo" aria-hidden="true">
+        <p class="demo-clue"><span class="demo-sig">Listen</span>, <span class="demo-ind">mixed up</span>, is <span class="demo-def">quiet</span> (6)</p>
+        <div class="demo-tiles" id="demoTiles"></div>
+      </div>
+      <ul class="help-list">
+        <li><b class="k-def">The definition</b> is always at the very start or the very end of the clue.</li>
+        <li><b class="k-ind">A signal word</b> tells you what to do with the rest: <i>mixed up</i> means rearrange the letters.</li>
+        <li>Here, <b>LISTEN</b> mixed up gives <b>SILENT</b>, which means <i>quiet</i>.</li>
+        <li>Tap a square or a clue, then type. Tap the same square again to switch between Across and Down.</li>
+        <li>Stuck? <b><span class="ico" data-i="bulb"></span> Hint</b> can show the definition, name the clue type or reveal one square. <b>Check</b> and <b>Reveal</b> are there too.</li>
+        <li>Solve a clue (or reveal it) and <b><span class="ico" data-i="pot"></span> Explain</b> walks you through it.</li>
+      </ul>
+      <button class="btn btn-main" id="helpOk">Let's brew!</button>
+    </div>
+  </div>
+
+  <!-- House rules -->
+  <div class="sheet-back" id="rulesBack" hidden>
+    <div class="sheet sheet-wide" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+      <button class="sheet-x" id="rulesX" aria-label="Close"><i data-hi="close"></i></button>
+      <h2 id="rulesTitle">The house rules</h2>
+      <p class="rules-intro">Every clue in every puzzle follows these. Each signal word belongs to one clue type only.</p>
+      <div id="rulesBody"></div>
+      <button class="btn btn-main" id="rulesOk">Close</button>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div class="sheet-back" id="setBack" hidden>
+    <div class="sheet sheet-small" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+      <button class="sheet-x" id="setX" aria-label="Close"><i data-hi="close"></i></button>
+      <h2 id="setTitle">Settings</h2>
+      <div class="set-list">
+        <button class="set-row" id="soundBtn" role="switch" aria-checked="true"><span class="ico-slot" id="soundIco"></span><span class="set-label">Sound</span><span class="switch" aria-hidden="true"><span></span></span></button>
+        <button class="set-row" id="setHelp"><span class="ico-slot">?</span><span class="set-label">How to play</span></button>
+        <button class="set-row" id="setRules"><span class="ico-slot"><span class="ico" data-i="book"></span></span><span class="set-label">The house rules</span></button>
+      </div>
+      <button class="btn btn-main" id="setOk">Done</button>
+    </div>
+  </div>
+
+  <!-- Win -->
+  <div class="sheet-back win-back" id="winBack" hidden>
+    <div class="sheet win" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+      <div class="win-owl" id="winOwl" aria-hidden="true"></div>
+      <h2 id="winTitle">Pot finished!</h2>
+      <p id="winText"></p>
+      <div class="win-buttons">
+        <button class="btn btn-main" id="winNext">Next puzzle</button>
+        <button class="btn" id="winAdmire">Admire it</button>
+        <button class="btn" id="winAll">All puzzles</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div class="wake" id="wake" hidden><span class="ico" data-i="sound"></span> Tap anywhere for sound</div>
+
+  <script src="js/house-kit.js?v=1" data-wake-hint="off"></script>
+
+  <script src="js/house-icons.js?v=2"></script>
+  <script src="js/icons.js?v=20261220i"></script>
+  <script src="js/puzzles.js?v=20261220i"></script>
+  <script src="js/art.js?v=20261222brows"></script>
+  <script src="js/winfx.js?v=20261221kettle"></script>
+  <script src="js/winsound.js?v=20261221kettle"></script>
+  <script src="js/cookies-art.js?v=20261222brows"></script>
+  <script src="js/teatrolley.js?v=20261223winbuzz"></script>
+  <script src="js/wordshine.js?v=20261222shine"></script>
+  <script src="js/game.js?v=20261223winbuzz"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

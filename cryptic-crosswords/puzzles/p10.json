@@ -1,0 +1,150 @@
+{
+ "id": "p10",
+ "title": "Sugar Lumps",
+ "level": "Gentle",
+ "grid": [
+  "TAFFY#LAW",
+  "O#O#A#I#O",
+  "WOO#WAGER",
+  "##T#N#H#R",
+  "TOPS#STAY",
+  "E#R#T#N##",
+  "ALIVE#IMP",
+  "C#N#A#N#O",
+  "HIT#RIGID"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "TAFFY",
+   "clue": "Staff yearbook hides chewy candy (5)",
+   "def": "chewy candy",
+   "type": "hidden",
+   "wp": "hid[hides](Staff yearbook)"
+  },
+  "1D": {
+   "answer": "TOW",
+   "clue": "Drag a toe, by the sound of it (3)",
+   "def": "Drag",
+   "type": "homophone",
+   "wp": "snd[by the sound of it]({toe=TOE} > TOW)"
+  },
+  "2D": {
+   "answer": "FOOTPRINT",
+   "clue": "Twelve inches, then publish: a mark in the snow (9)",
+   "def": "a mark in the snow",
+   "type": "charade",
+   "wp": "{Twelve inches=FOOT} + {publish=PRINT}"
+  },
+  "3D": {
+   "answer": "YAWN",
+   "clue": "Sleepy sign hidden in shady awnings (4)",
+   "def": "Sleepy sign",
+   "type": "hidden",
+   "wp": "hid[hidden in](shady awnings)"
+  },
+  "4A": {
+   "answer": "LAW",
+   "clue": "Rule found in legal awards (3)",
+   "def": "Rule",
+   "type": "hidden",
+   "wp": "hid[found in](legal awards)"
+  },
+  "4D": {
+   "answer": "LIGHTNING",
+   "clue": "Flash in a storm, very quick (9)",
+   "def": "Flash in a storm",
+   "type": "double",
+   "wp": "dd",
+   "def2": "very quick",
+   "note": "Lightning-quick means very fast."
+  },
+  "5D": {
+   "answer": "WORRY",
+   "clue": "Wry or flustered? Fret (5)",
+   "def": "Fret",
+   "type": "anagram",
+   "wp": "ana[flustered](Wry or)"
+  },
+  "6A": {
+   "answer": "WOO",
+   "clue": "Court concealed in two owls (3)",
+   "def": "Court",
+   "type": "hidden",
+   "wp": "hid[concealed in](two owls)"
+  },
+  "7A": {
+   "answer": "WAGER",
+   "clue": "Bet the pay is right (5)",
+   "def": "Bet",
+   "type": "charade",
+   "wp": "{pay=WAGE} + {right:R}"
+  },
+  "8A": {
+   "answer": "TOPS",
+   "clue": "Spot sent back blouses (4)",
+   "def": "blouses",
+   "type": "reversal",
+   "wp": "rev[sent back]({Spot=SPOT})"
+  },
+  "8D": {
+   "answer": "TEACH",
+   "clue": "Instruct a confused cheat (5)",
+   "def": "Instruct",
+   "type": "anagram",
+   "wp": "ana[confused](cheat)"
+  },
+  "9A": {
+   "answer": "STAY",
+   "clue": "Stray losing right to remain (4)",
+   "def": "remain",
+   "type": "deletion",
+   "wp": "delw[losing]({Stray=STRAY}, {right:R})"
+  },
+  "10D": {
+   "answer": "TEAR",
+   "clue": "Rip or drop from an eye (4)",
+   "def": "Rip",
+   "type": "double",
+   "wp": "dd",
+   "def2": "drop from an eye"
+  },
+  "11A": {
+   "answer": "ALIVE",
+   "clue": "A veil, shaken, is living (5)",
+   "def": "living",
+   "type": "anagram",
+   "wp": "ana[shaken](A veil)"
+  },
+  "12A": {
+   "answer": "IMP",
+   "clue": "One politician is a little rascal (3)",
+   "def": "a little rascal",
+   "type": "charade",
+   "wp": "{One:I} + {politician:MP}"
+  },
+  "13D": {
+   "answer": "POD",
+   "clue": "Pea case or group of whales (3)",
+   "def": "Pea case",
+   "type": "double",
+   "wp": "dd",
+   "def2": "group of whales"
+  },
+  "14A": {
+   "answer": "HIT",
+   "clue": "Smash success? Strike! (3)",
+   "def": "Smash success",
+   "type": "double",
+   "wp": "dd",
+   "def2": "Strike"
+  },
+  "15A": {
+   "answer": "RIGID",
+   "clue": "Stiff part of the rig I designed (5)",
+   "def": "Stiff",
+   "type": "hidden",
+   "wp": "hid[part of](the rig I designed)"
+  }
+ },
+ "blurb": "Sweet and simple: hidden words, anagrams and a few double meanings."
+}

@@ -1,0 +1,147 @@
+{
+ "id": "p3",
+ "title": "Biscuit Tin",
+ "level": "Gentle",
+ "grid": [
+  "VISTA#WIN",
+  "O#A#U#H#I",
+  "WAX#NAIVE",
+  "##O#T#R#C",
+  "RIPE#ALOE",
+  "E#H#H#W##",
+  "AROMA#ICY",
+  "C#N#R#N#E",
+  "TOE#MIDST"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "VISTA",
+   "clue": "Permit holding time gives a view (5)",
+   "def": "view",
+   "type": "container",
+   "wp": "out[holding]({Permit=VISA}, {time:T})"
+  },
+  "1D": {
+   "answer": "VOW",
+   "clue": "Bravo, wonderful! Some promise (3)",
+   "def": "promise",
+   "type": "hidden",
+   "wp": "hid[Some](Bravo wonderful)"
+  },
+  "2D": {
+   "answer": "SAXOPHONE",
+   "clue": "Expo on has new instrument (9)",
+   "def": "instrument",
+   "type": "anagram",
+   "wp": "ana[new](Expo on has)"
+  },
+  "3D": {
+   "answer": "AUNT",
+   "clue": "Tuna cooked for a family member (4)",
+   "def": "family member",
+   "type": "anagram",
+   "wp": "ana[cooked](Tuna)"
+  },
+  "4A": {
+   "answer": "WIN",
+   "clue": "West at home for a victory (3)",
+   "def": "victory",
+   "type": "charade",
+   "wp": "{West:W} + {at home:IN}"
+  },
+  "4D": {
+   "answer": "WHIRLWIND",
+   "clue": "Twirl and breeze for a tornado (9)",
+   "def": "tornado",
+   "type": "charade",
+   "wp": "{Twirl=WHIRL} + {breeze=WIND}"
+  },
+  "5D": {
+   "answer": "NIECE",
+   "clue": "Relative is pleasant, keeping energy (5)",
+   "def": "Relative",
+   "type": "container",
+   "wp": "out[keeping]({pleasant=NICE}, {energy:E})"
+  },
+  "6A": {
+   "answer": "WAX",
+   "clue": "Polish and grow (3)",
+   "def": "Polish",
+   "type": "double",
+   "wp": "dd",
+   "def2": "grow",
+   "note": "Wax: to polish, and to grow (the moon waxes). A capital letter can hide a meaning: here it isn't Polish, the nationality."
+  },
+  "7A": {
+   "answer": "NAIVE",
+   "clue": "Innocent? A vine is tangled (5)",
+   "def": "Innocent",
+   "type": "anagram",
+   "wp": "ana[tangled](A vine)"
+  },
+  "8A": {
+   "answer": "RIPE",
+   "clue": "Ready to eat, some Capri peaches (4)",
+   "def": "Ready to eat",
+   "type": "hidden",
+   "wp": "hid[some](Capri peaches)"
+  },
+  "8D": {
+   "answer": "REACT",
+   "clue": "Respond to crate, shaken (5)",
+   "def": "Respond",
+   "type": "anagram",
+   "wp": "ana[shaken](crate)"
+  },
+  "9A": {
+   "answer": "ALOE",
+   "clue": "Plant found in halo effect (4)",
+   "def": "Plant",
+   "type": "hidden",
+   "wp": "hid[found in](halo effect)"
+  },
+  "10D": {
+   "answer": "HARM",
+   "clue": "Hurt found in each army (4)",
+   "def": "Hurt",
+   "type": "hidden",
+   "wp": "hid[found in](each army)"
+  },
+  "11A": {
+   "answer": "AROMA",
+   "clue": "Smell some cinema romance (5)",
+   "def": "Smell",
+   "type": "hidden",
+   "wp": "hid[some](cinema romance)"
+  },
+  "12A": {
+   "answer": "ICY",
+   "clue": "Part of magic yeti is frosty (3)",
+   "def": "frosty",
+   "type": "hidden",
+   "wp": "hid[Part of](magic yeti)"
+  },
+  "13D": {
+   "answer": "YET",
+   "clue": "Still hidden in eye test (3)",
+   "def": "Still",
+   "type": "hidden",
+   "wp": "hid[hidden in](eye test)"
+  },
+  "14A": {
+   "answer": "TOE",
+   "clue": "Digit for a tug, we hear (3)",
+   "def": "Digit",
+   "type": "homophone",
+   "wp": "snd[we hear]({tug=TOW} > TOE)"
+  },
+  "15A": {
+   "answer": "MIDST",
+   "clue": "Fog holding daughter is the middle (5)",
+   "def": "middle",
+   "type": "container",
+   "wp": "out[holding]({Fog=MIST}, {daughter:D})"
+  }
+ },
+ "blurb": "Gentle, with a first taste of containers: one piece tucked inside another."
+}

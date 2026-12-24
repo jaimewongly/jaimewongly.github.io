@@ -1,0 +1,137 @@
+{
+ "id": "p13",
+ "title": "Little Saucer",
+ "level": "Gentle",
+ "grid": [
+  "INN#HATCH",
+  "M#O###A#E",
+  "PITCH#LEA",
+  "O###E#E#D",
+  "REHEARSAL",
+  "T#U#V###I",
+  "ARM#YOUNG",
+  "N#A###R#H",
+  "TANGO#NUT"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "INN",
+   "clue": "Country pub hidden in cabin nook (3)",
+   "def": "Country pub",
+   "type": "hidden",
+   "wp": "hid[hidden in](cabin nook)"
+  },
+  "1D": {
+   "answer": "IMPORTANT",
+   "clue": "Bring in an insect? That's significant! (9)",
+   "def": "significant",
+   "type": "charade",
+   "wp": "{Bring in=IMPORT} + {an insect=ANT}"
+  },
+  "2D": {
+   "answer": "NOT",
+   "clue": "In no way lifted a ton (3)",
+   "def": "In no way",
+   "type": "reversal",
+   "wp": "rev[lifted]({ton=TON})"
+  },
+  "3A": {
+   "answer": "HATCH",
+   "clue": "Plot to come out of the shell (5)",
+   "def": "Plot",
+   "type": "double",
+   "wp": "dd",
+   "def2": "come out of the shell"
+  },
+  "4D": {
+   "answer": "TALES",
+   "clue": "Stories: tails, by the sound of it (5)",
+   "def": "Stories",
+   "type": "homophone",
+   "wp": "snd[by the sound of it]({tails=TAILS} > TALES)"
+  },
+  "5D": {
+   "answer": "HEADLIGHT",
+   "clue": "Chief, not heavy, for a car lamp (9)",
+   "def": "car lamp",
+   "type": "charade",
+   "wp": "{Chief=HEAD} + {not heavy=LIGHT}"
+  },
+  "6A": {
+   "answer": "PITCH",
+   "clue": "Throw, or put up a tent (5)",
+   "def": "Throw",
+   "type": "double",
+   "wp": "dd",
+   "def2": "put up a tent"
+  },
+  "7D": {
+   "answer": "HEAVY",
+   "clue": "Weighty and serious (5)",
+   "def": "Weighty",
+   "type": "double",
+   "wp": "dd",
+   "def2": "serious"
+  },
+  "8A": {
+   "answer": "LEA",
+   "clue": "Meadow found in little area (3)",
+   "def": "Meadow",
+   "type": "hidden",
+   "wp": "hid[found in](little area)",
+   "note": "Lea is an old word for a meadow, still loved by poets."
+  },
+  "9A": {
+   "answer": "REHEARSAL",
+   "clue": "Practice run with real hares, all over the place (9)",
+   "def": "Practice run",
+   "type": "anagram",
+   "wp": "ana[all over the place](real hares)"
+  },
+  "10D": {
+   "answer": "HUMAN",
+   "clue": "Buzz an earthling (5)",
+   "def": "earthling",
+   "type": "charade",
+   "wp": "{Buzz=HUM} + {an=AN}"
+  },
+  "11A": {
+   "answer": "ARM",
+   "clue": "Limb from a wild ram (3)",
+   "def": "Limb",
+   "type": "anagram",
+   "wp": "ana[wild](ram)"
+  },
+  "12A": {
+   "answer": "YOUNG",
+   "clue": "Youthful offspring (5)",
+   "def": "Youthful",
+   "type": "double",
+   "wp": "dd",
+   "def2": "offspring"
+  },
+  "13D": {
+   "answer": "URN",
+   "clue": "Your nook conceals a tea vessel (3)",
+   "def": "a tea vessel",
+   "type": "hidden",
+   "wp": "hid[conceals](Your nook)"
+  },
+  "14A": {
+   "answer": "TANGO",
+   "clue": "Brown, then leave to dance (5)",
+   "def": "dance",
+   "type": "charade",
+   "wp": "{Brown=TAN} + {leave=GO}"
+  },
+  "15A": {
+   "answer": "NUT",
+   "clue": "Bolt's partner, or a fan (3)",
+   "def": "Bolt's partner",
+   "type": "double",
+   "wp": "dd",
+   "def2": "a fan"
+  }
+ },
+ "blurb": "A small, sweet sip: double meanings, simple charades and a cup of hidden words."
+}

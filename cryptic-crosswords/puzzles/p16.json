@@ -1,0 +1,149 @@
+{
+ "id": "p16",
+ "title": "Scone Day",
+ "level": "Gentle",
+ "grid": [
+  "FABLE#PRY",
+  "I#U#A#R#I",
+  "ROT#SHORE",
+  "##T#T#F#L",
+  "REEL#WEED",
+  "O#R#K#S##",
+  "BACON#SAG",
+  "O#U#O#O#O",
+  "TOP#WORST"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "FABLE",
+   "clue": "Moral tale, loud and capable (5)",
+   "def": "Moral tale",
+   "type": "charade",
+   "wp": "{loud:F} + {capable=ABLE}"
+  },
+  "1D": {
+   "answer": "FIR",
+   "clue": "Evergreen coat, it's said (3)",
+   "def": "Evergreen",
+   "type": "homophone",
+   "wp": "snd[it's said]({coat=FUR} > FIR)"
+  },
+  "2D": {
+   "answer": "BUTTERCUP",
+   "clue": "Spread on a trophy for a yellow flower (9)",
+   "def": "yellow flower",
+   "type": "charade",
+   "wp": "{Spread=BUTTER} + {trophy=CUP}"
+  },
+  "3D": {
+   "answer": "EAST",
+   "clue": "Teas stirred toward the sunrise (4)",
+   "def": "toward the sunrise",
+   "type": "anagram",
+   "wp": "ana[stirred](Teas)"
+  },
+  "4A": {
+   "answer": "PRY",
+   "clue": "Snoop or lever open (3)",
+   "def": "Snoop",
+   "type": "double",
+   "wp": "dd",
+   "def2": "lever open"
+  },
+  "4D": {
+   "answer": "PROFESSOR",
+   "clue": "Muddled posers for a university teacher (9)",
+   "def": "university teacher",
+   "type": "anagram",
+   "wp": "ana[Muddled](posers for)",
+   "note": "Sneaky one: “for” isn't a link word here. The letters to mix are “posers for”."
+  },
+  "5D": {
+   "answer": "YIELD",
+   "clue": "Give way or harvest (5)",
+   "def": "Give way",
+   "type": "double",
+   "wp": "dd",
+   "def2": "harvest"
+  },
+  "6A": {
+   "answer": "ROT",
+   "clue": "Decay found in retro tiles (3)",
+   "def": "Decay",
+   "type": "hidden",
+   "wp": "hid[found in](retro tiles)"
+  },
+  "7A": {
+   "answer": "SHORE",
+   "clue": "Wild horse on the beach (5)",
+   "def": "beach",
+   "type": "anagram",
+   "wp": "ana[Wild](horse)"
+  },
+  "8A": {
+   "answer": "REEL",
+   "clue": "Fishing spool or stagger (4)",
+   "def": "Fishing spool",
+   "type": "double",
+   "wp": "dd",
+   "def2": "stagger"
+  },
+  "8D": {
+   "answer": "ROBOT",
+   "clue": "Machine to rob, poorly (5)",
+   "def": "Machine",
+   "type": "anagram",
+   "wp": "ana[poorly](to rob)"
+  },
+  "9A": {
+   "answer": "WEED",
+   "clue": "Wee dog hides an unwanted plant (4)",
+   "def": "unwanted plant",
+   "type": "hidden",
+   "wp": "hid[hides](Wee dog)"
+  },
+  "10D": {
+   "answer": "KNOW",
+   "clue": "Refusal, they say, to understand (4)",
+   "def": "understand",
+   "type": "homophone",
+   "wp": "snd[they say]({Refusal=NO} > KNOW)"
+  },
+  "11A": {
+   "answer": "BACON",
+   "clue": "Breakfast meat found in tuba concert (5)",
+   "def": "Breakfast meat",
+   "type": "hidden",
+   "wp": "hid[found in](tuba concert)"
+  },
+  "12A": {
+   "answer": "SAG",
+   "clue": "Droop: gas sent back (3)",
+   "def": "Droop",
+   "type": "reversal",
+   "wp": "rev[sent back]({gas=GAS})"
+  },
+  "13D": {
+   "answer": "GOT",
+   "clue": "Some big otters understood (3)",
+   "def": "understood",
+   "type": "hidden",
+   "wp": "hid[Some](big otters)"
+  },
+  "14A": {
+   "answer": "TOP",
+   "clue": "Pot turned for a lid (3)",
+   "def": "lid",
+   "type": "reversal",
+   "wp": "rev[turned]({Pot=POT})"
+  },
+  "15A": {
+   "answer": "WORST",
+   "clue": "Least good part of meadow or stream (5)",
+   "def": "Least good",
+   "type": "hidden",
+   "wp": "hid[part of](meadow or stream)"
+  }
+ },
+ "blurb": "A gentle bake: hidden treats, easy anagrams and a couple of turnarounds."
+}
