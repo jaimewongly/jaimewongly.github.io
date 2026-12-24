@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<!-- Round 2 options sheet (Jaime's notes, 2026-12-20). Open headless at 1400 wide; screenshots come from ?shots=<folder>. -->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 24px 28px 30px; width: 1344px; background: #fbf6ee; font-family: Fredoka, sans-serif; color: #5a3a26; }
+  h1 { margin: 0 0 4px; color: #7a4e32; font-size: 34px; font-weight: 600; }
+  .lead { margin: 0 0 18px; font-size: 16px; color: #8a7463; }
+  section { background: #fffaf3; border: 3px solid #7a4e32; border-radius: 22px; padding: 16px 20px 18px; margin-bottom: 18px; box-shadow: 0 4px 0 #ead9c4; }
+  h2 { margin: 0 0 2px; font-size: 24px; font-weight: 600; }
+  h2 .n { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #ffd36a; border: 2.5px solid #7a4e32; margin-right: 8px; font-size: 18px; }
+  .sub { margin: 0 0 12px; font-size: 14.5px; color: #8a7463; }
+  .row { display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; }
+  figure { margin: 0; text-align: center; }
+  figcaption { font-size: 14px; margin-top: 6px; font-weight: 500; }
+  figcaption small { display: block; font-weight: 400; color: #8a7463; font-size: 12.5px; }
+  .shot { border: 2px solid #7a4e32; border-radius: 10px; display: block; }
+  .court { display: grid; grid-template-columns: 150px 1fr; gap: 10px 18px; align-items: center; padding: 10px 0; border-top: 2px dashed #ead9c4; }
+  .court:first-of-type { border-top: 0; }
+  .court .lab { font-size: 18px; font-weight: 600; }
+  .court .lab small { display: block; font-size: 13px; font-weight: 400; color: #8a7463; margin-top: 2px; }
+  .cards { display: flex; gap: 10px; align-items: flex-end; }
+  .big svg { width: 120px; height: 168px; display: block; }
+  .felt { background: #cfe7d6; border-radius: 12px; padding: 8px; position: relative; }
+  .tag { position: absolute; left: 0; right: 0; bottom: -18px; font-size: 11.5px; color: #8a7463; text-align: center; }
+  .mascots .m { display: flex; flex-direction: column; align-items: center; }
+  .mascots .pair { display: flex; gap: 6px; align-items: flex-end; }
+  .icons { display: flex; gap: 22px; flex-wrap: wrap; }
+  .icons div { display: flex; flex-direction: column; align-items: center; font-size: 13px; gap: 4px; }
+  .icons .ic-svg { width: 48px; height: 48px; }
+  .btnrow { display: flex; gap: 10px; margin-top: 14px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; background: #fffaf3; border: 2.5px solid #7a4e32; border-radius: 999px; padding: 8px 16px; font-size: 16px; box-shadow: 0 3px 0 #d9cbe9; font-family: inherit; color: #5a3a26; }
+  .btn.p { background: #ffd36a; }
+  .btn .ic-svg { width: 22px; height: 22px; }
+  .note { font-size: 14px; color: #5a3a26; margin: 10px 0 0; }
+  .ic-suit { display: inline-block; width: .95em; height: .95em; vertical-align: -0.1em; margin: 0 .25em 0 .05em; }
+  #mascots { flex-wrap: nowrap; gap: 26px; }
+</style></head>
+<body>
+<h1>Spider Solitaire: round 2 options</h1>
+<p class="lead">From Jaime's notes: a visible spot for finished runs, new Jack/Queen/King looks, other colours, the mascot up close, and no emoji. Each part can be picked on its own.</p>
+
+<section>
+  <h2><span class="n">1</span>Finished runs: the classic row of eight spots</h2>
+  <p class="sub">Like the old desktop Spider: eight dashed spots along the bottom-left of the table, filling with each King as a run comes home, and the stock in the bottom-right corner. The buttons move below the table. Shown with 2 runs done.</p>
+  <div class="row" id="homeShots"></div>
+</section>
+
+<section>
+  <h2><span class="n">2</span>Jacks, Queens and Kings: three new directions</h2>
+  <p class="sub">Large (1.5x) on the left; on the green, real size as they sit in a column on an iPad (72 px wide) and a phone (36 px).</p>
+  <div id="courts"></div>
+</section>
+
+<section>
+  <h2><span class="n">3</span>Colours: three new palettes (and today's lavender)</h2>
+  <p class="sub">The real game on an iPad held upright, with the finished-runs row and the Big Friends courts so only the colours change. Each palette brings its own card back; any back still goes with any palette.</p>
+  <div class="row" id="palShots"></div>
+</section>
+
+<section class="mascots">
+  <h2><span class="n">4</span>The mascot, up close, plus two alternatives</h2>
+  <p class="sub">Large, then at the size it sits on the title plate. B and C are built on Mabel's body like the other house mascots. Idle and ta-da poses.</p>
+  <div class="row" id="mascots"></div>
+</section>
+
+<section>
+  <h2><span class="n">5</span>No emoji: drawn house icons</h2>
+  <p class="sub">Every emoji in the game is replaced (Hint, Undo, New deal, the Classic and Daily cards, the check, the win card's star and sun, the sound hint). Suit symbols in messages are drawn too, so an iPad can't turn them into emoji. The header is the house frame, now with the Parcel Post gear. The bulb is proposed as the shared house Hint icon: it gives a small wiggle when tapped.</p>
+  <div class="icons" id="icons"></div>
+  <div class="btnrow" id="btns"></div>
+</section>
+
+<script src="../js/art.js"></script><script src="mascot-kit.js"></script><script src="mascots-r2.js"></script>
+<script>
+  const shots = new URLSearchParams(location.search).get('shots');
+  const img = (f, w, cap, sub) => `<figure><img class="shot" src="${shots}/${f}" style="width:${w}px"><figcaption>${cap}${sub ? `<small>${sub}</small>` : ''}</figcaption></figure>`;
+  document.getElementById('homeShots').innerHTML =
+    img('before-ipad-landscape.jpg', 300, 'Before', 'runs stacked small, bottom-left, outside the table') +
+    img('home-ipad-portrait.jpg', 270, 'iPad upright') + img('home-ipad-landscape.jpg', 430, 'iPad sideways') + img('home-phone.jpg', 190, 'Phone');
+  document.getElementById('palShots').innerHTML =
+    img('pal-lavender.jpg', 306, 'Lavender', 'today') + img('pal-felt.jpg', 306, 'Pastel felt', 'the classic green table, softened') +
+    img('pal-cream.jpg', 306, 'Warm cream', 'caramel table, terracotta title') + img('pal-sky.jpg', 306, 'Soft sky', 'powder blue, navy star backs');
+
+  const C = (suit, rank) => ({ suit, rank });
+  const base = Art.DECKS.meadow;
+  const dirs = [
+    ['Round 1 (now)', 'arch frame, for comparison', Object.assign({}, base)],
+    ['A. Storybook', 'a classic double-ended court card: two half-portraits, mirrored', Object.assign({}, base, { courtStyle: 'mirror', court: ['puppy', 'kitty', 'bear'] })],
+    ['B. Big Friends', 'one big friend per card, no frame, holding the suit like a sign', Object.assign({}, base, { courtStyle: 'big' })],
+    ['C. Suit Buddies', 'no animals: the suit symbol itself wears the cap, tiara or crown', Object.assign({}, base, { courtStyle: 'buddy' })],
+  ];
+  const col = (deck, w, step, cards) => { let y = 0, h = ''; cards.forEach((c, i) => { h += `<div style="position:absolute;top:${y}px">${Art.card(c, deck).replace('<svg', `<svg style="width:${w}px;height:${w * 1.4}px;display:block"`)}</div>`; y += step; }); return `<div style="position:relative;width:${w}px;height:${y - step + w * 1.4}px">${h}</div>`; };
+  document.getElementById('courts').innerHTML = dirs.map(([nm, ds, d]) => `<div class="court"><div class="lab">${nm}<small>${ds}</small></div><div class="cards">` +
+    `<div class="cards big">${[C('hearts', 11), C('spades', 12), C('diamonds', 13), C('clubs', 13)].map((c) => Art.card(c, d)).join('')}</div>` +
+    `<div class="felt" style="margin-left:14px">${'<div style="display:flex;gap:6px">' + col(d, 72, 23, [C('spades', 13), C('hearts', 12), C('clubs', 11), C('diamonds', 10)]) + col(d, 72, 23, [C('hearts', 13), C('spades', 12), C('hearts', 11)]) + '</div>'}<span class="tag">iPad, 72 px</span></div>` +
+    `<div class="felt" style="margin-left:10px"><div style="display:flex;gap:3px">${col(d, 36, 12, [C('spades', 13), C('hearts', 12), C('clubs', 11), C('diamonds', 10)]) + col(d, 36, 12, [C('hearts', 13), C('spades', 12), C('hearts', 11)])}</div><span class="tag">phone, 36 px</span></div>` +
+    `</div></div>`).join('');
+
+  const sized = (svg, w) => svg.replace('<svg', `<svg style="width:${w}px;height:${w}px;display:block"`);
+  const kit = (spec, pose, w) => MASCOTS.build(spec, pose, { vb: '-14 -40 228 296' }).replace('<svg', `<svg style="width:${w}px;height:${Math.round(w * 296 / 228)}px;display:block"`);
+  const M = R2MASCOTS;
+  document.getElementById('mascots').innerHTML =
+    `<figure class="m"><div class="pair">${sized(Art.lacey('idle'), 190)}${sized(Art.lacey('tada'), 190)}<div style="background:#fffaf3;border:3px solid #7a4e32;border-radius:12px;padding:6px">${sized(Art.lacey('hang'), 36)}</div></div><figcaption>A. Lacey today<small>round body with six bent legs, holding a heart card</small></figcaption></figure>` +
+    `<figure class="m"><div class="pair">${kit(M.laceyB, 'idle', 160)}${kit(M.laceyB, 'tada', 160)}${kit(M.laceyB, 'idle', 40)}</div><figcaption>B. Lacey on Mabel's body<small>same bow and colour, legs splayed behind, card in her paw</small></figcaption></figure>` +
+    `<figure class="m"><div class="pair">${kit(M.clover, 'idle', 160)}${kit(M.clover, 'tada', 160)}${kit(M.clover, 'idle', 40)}</div><figcaption>C. Clover, a hamster card dealer<small>if a spider isn't wanted at all: tiny top hat, a fan of cards</small></figcaption></figure>`;
+
+  const labels = { hint: 'Hint', undo: 'Undo', deal: 'New deal', classic: 'Classic', daily: 'Daily', star: 'Best score', check: 'Chosen / done', sound: 'Sound hint' };
+  document.getElementById('icons').innerHTML = Art.ICONS.map((k) => `<div>${Art.icon(k)}${labels[k] || k}</div>`).join('') +
+    `<div><span style="font-size:22px;display:flex;align-items:center;gap:2px">9${Art.suitIcon('spades', '#4a4370')} 7${Art.suitIcon('hearts', '#e4506a')}</span>suits in messages</div>`;
+  document.getElementById('btns').innerHTML = `<span class="btn">${Art.icon('undo')}Undo</span><span class="btn">${Art.icon('hint')}Hint</span><span class="btn p">${Art.icon('deal')}New deal</span>` +
+    `<span style="margin-left:14px;font-size:15px;display:inline-flex;align-items:center;gap:6px">${Art.icon('hint').replace('<svg', '<svg style="width:20px;height:20px"')}Move the 9${Art.suitIcon('spades', '#4a4370').replace('<svg', '<svg style="width:15px;height:15px"')} onto the 10${Art.suitIcon('hearts', '#e4506a').replace('<svg', '<svg style="width:15px;height:15px"')}.</span>`;
+</script>
+</body></html>

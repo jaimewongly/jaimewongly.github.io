@@ -1,0 +1,19 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap">
+<style>body{margin:0;padding:18px;background:#e9f1e4;font-family:Fredoka,sans-serif;color:#7a4e32;width:1500px}
+.row{display:flex;gap:12px;align-items:center;margin-bottom:12px;background:#fffaf3;border:2px solid #7a4e32;border-radius:16px;padding:10px 14px}
+.row h2{width:170px;margin:0;font-size:22px;flex:none}.row h2 small{display:block;font-size:13px;font-weight:500}
+.c{width:150px;height:210px;flex:none}.c svg{width:100%;height:100%}.felt{background:#c2dbae;border-radius:12px;padding:10px;display:flex;gap:12px}</style></head><body>
+<div id="out"></div><script src="../js/art.js?v=13"></script>
+<script>
+const P=new URLSearchParams(location.search), base=Art.DECKS.buddies;
+let html='';
+if(P.get('part')!=='backs'){
+ (P.get('r10')?[['Today',undefined,'live now'],['Storybook','d','round 9, feathered cap'],['A · Circlet','g','plain gold band, suit on a little shield'],['B · Pointed circlet','h','three small points, suit in front']]:[['Today',undefined,'band for the Jack, pearls on the crowns'],['A · Storybook','d','feathered cap, pointed tiara, tall crown with the suit on top'],['B · Garden','e','leafy cap, crown of four-petal flowers, gold crown with a flower'],['C · Velvet','f','plumed cap, velvet under gold, a little cross on the King']]).forEach(([n,h,d])=>{
+  const deck=Object.assign({},base,{hats:h});
+  html+=`<div class="row"><h2>${n}<small>${d}</small></h2>`+(P.get('r10')?[[11,'spades'],[12,'spades'],[13,'spades'],[11,'hearts'],[12,'hearts'],[11,'clubs'],[11,'diamonds'],[13,'diamonds']]:[[11,'spades'],[12,'spades'],[13,'spades'],[11,'hearts'],[12,'hearts'],[13,'hearts'],[13,'clubs'],[12,'diamonds']]).map(([rank,suit])=>`<div class="c">${Art.card({suit,rank,up:true},deck)}</div>`).join('')+`</div>`;});
+} else {
+ const backs=[['Today · Four petals','classicPetal'],['1 · Lilac heart','petalLilac'],['2 · Meadow','petalField'],['3 · Garland','petalGarland'],['4 · Quilted','petalQuilt'],['5 · Cream panel','petalPanel']];
+ html+=`<div class="row"><h2>Backs<small>on the warm meadow felt</small></h2><div class="felt">`+backs.map(([n,b])=>`<div style="text-align:center;font-size:15px;font-weight:600"><div class="c">${Art.back(Object.assign({},base,{back:b}))}</div>${n}</div>`).join('')+`</div></div>`;
+}
+document.getElementById('out').innerHTML=html;
+</script></body></html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<!-- Round 4 card back options (Jaime, 2026-12-20). ?shots=<folder with stock-<b>.png and top-<b>.png> -->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 22px 26px 26px; width: 1588px; background: #fbf6ee; font-family: Fredoka, sans-serif; color: #5a3a26; }
+  h1 { margin: 0 0 4px; color: #7a4e32; font-size: 30px; font-weight: 600; }
+  .lead { margin: 0 0 16px; font-size: 15px; color: #8a7463; }
+  .grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+  .opt { background: #fffaf3; border: 3px solid #7a4e32; border-radius: 20px; padding: 12px 12px 14px; box-shadow: 0 4px 0 #ead9c4; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .opt.now { border-style: dashed; }
+  h2 { margin: 0; font-size: 19px; font-weight: 600; text-align: center; }
+  h2 small { display: block; font-size: 12.5px; color: #8a7463; font-weight: 400; margin-top: 2px; }
+  .big svg { width: 150px; height: 210px; display: block; }
+  .shot { width: 214px; border: 2px solid #7a4e32; border-radius: 10px; display: block; }
+  .cap { font-size: 12px; color: #8a7463; margin-top: -6px; }
+</style></head><body>
+<h1>Spider Solitaire: more Classic backs</h1>
+<p class="lead">Five more Classic backs in greens, cream and the spade navy only (no pink or yellow), next to today's Classic A. Each is shown large, on the stock pile and on the face-down cards in the columns, in the real game on an iPad.</p>
+<div class="grid" id="g"></div>
+<script src="../js/art.js"></script>
+<script>
+  const shots = new URLSearchParams(location.search).get('shots');
+  const opts = [
+    ['classic', 'Today: Classic A', 'for reference'],
+    ['classicSpade', 'B. Spade', 'a navy spade in a scalloped medallion, scalloped frame, corner fans'],
+    ['classicClub', 'C. Club in an arch', 'a navy club on a cream oval, an arched window frame, leaves'],
+    ['classicLozenge', 'D. Diamond lozenge', 'a tall cream lozenge, a navy diamond, double scalloped frame'],
+    ['classicStar', 'E. Star rosette', 'an eight-point star, a ring of navy dots, a double frame'],
+    ['classicPetal', 'F. Four petals', 'a cream four-petal flower, a navy centre, an arched frame'],
+  ];
+  document.getElementById('g').innerHTML = opts.map(([b, nm, ds]) => `<div class="opt ${b === 'classic' ? 'now' : ''}"><h2>${nm}<small>${ds}</small></h2>` +
+    `<div class="big">${Art.back({ back: b })}</div>` +
+    `<img class="shot" src="${shots}/stock-${b}.png"><div class="cap">the stock pile</div>` +
+    `<img class="shot" src="${shots}/top-${b}.png"><div class="cap">face-down cards in the columns</div></div>`).join('');
+</script></body></html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Spider Solitaire: deck style sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 28px 32px 40px; background: #f3eefb; font-family: Fredoka, sans-serif; color: #5a3a26; width: 1500px; }
+  h1 { margin: 0 0 4px; font-size: 34px; font-weight: 600; color: #7d5bc4; }
+  .lead { margin: 0 0 22px; font-size: 16px; color: #8a7463; }
+  section { background: #fffaf3; border: 3px solid #7a4e32; border-radius: 18px; box-shadow: 0 4px 0 #dccbe9; padding: 16px 20px 18px; margin-bottom: 22px; }
+  h2 { margin: 0 0 2px; font-size: 24px; font-weight: 600; }
+  .note { margin: 0 0 12px; font-size: 14px; color: #8a7463; }
+  .row { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
+  .big svg { width: 150px; height: 210px; display: block; }
+  .lbl { font-size: 12px; color: #8a7463; text-align: center; margin-top: 4px; }
+  .real { display: flex; gap: 26px; align-items: flex-start; margin-top: 14px; }
+  .col { position: relative; }
+  .col svg { position: absolute; left: 0; display: block; }
+  .felt { background: #dff0e4; border-radius: 12px; padding: 10px; display: flex; gap: 10px; }
+  .backs .big svg { width: 120px; height: 168px; }
+  .laceys svg { width: 150px; height: 150px; }
+</style></head>
+<body>
+<h1>Spider Solitaire: deck options</h1>
+<p class="lead">Each deck: Jack, Queen, King, an Ace and two number cards at 1.5×, then real size: a phone column (36 px cards) and an iPad column (72 px cards), overlapped like the game.</p>
+<div id="out"></div>
+<script src="../js/art.js"></script>
+<script>
+const out = document.getElementById('out');
+const four = new URLSearchParams(location.search).has('four');
+const real = (deck, w, cards, step) => {
+  const h = w * 1.4; let y = 0, html = '';
+  for (const c of cards) {
+    const el = c === 'back' ? Art.back(deck) : Art.card(c, deck);
+    html += `<div style="position:absolute;top:${y}px">${el.replace('<svg', `<svg style="width:${w}px;height:${h}px"`)}</div>`;
+    y += c === 'back' ? step * 0.45 : step;
+  }
+  return `<div class="col" style="width:${w}px;height:${y - step + h}px">${html}</div>`;
+};
+for (const key of Object.keys(Art.DECKS)) {
+  const deck = Art.withColours(Art.DECKS[key], four);
+  const show = [{ suit: 'hearts', rank: 11 }, { suit: 'spades', rank: 12 }, { suit: 'diamonds', rank: 13 }, { suit: 'clubs', rank: 1 }, { suit: 'hearts', rank: 7 }, { suit: 'spades', rank: 10 }];
+  const run = (s) => [13, 12, 11, 10, 9, 8, 7].map((r) => ({ suit: s, rank: r }));
+  const mixed = ['back', 'back', 'back', { suit: 'spades', rank: 9 }, { suit: 'hearts', rank: 8 }, { suit: 'clubs', rank: 7 }, { suit: 'diamonds', rank: 6 }];
+  out.innerHTML += `<section><h2>${deck.name}</h2><p class="note">Courts: ${deck.court.join(', ')} · back: ${deck.back}</p>
+    <div class="row big">${show.map((c) => `<div>${Art.card(c, deck)}<div class="lbl">${Art.RANKS[c.rank]} ${c.suit}</div></div>`).join('')}</div>
+    <div class="real"><div><div class="lbl" style="text-align:left">phone, 36 px</div><div class="felt">${real(deck, 36, run('hearts'), 12)}${real(deck, 36, mixed, 12)}${real(deck, 36, run('spades'), 12)}</div></div>
+    <div><div class="lbl" style="text-align:left">iPad, 72 px</div><div class="felt">${real(deck, 72, run('diamonds'), 23)}${real(deck, 72, mixed, 23)}${real(deck, 72, run('clubs'), 23)}</div></div></div></section>`;
+}
+out.innerHTML += `<section class="backs"><h2>Card backs</h2><p class="note">Any back can go with any deck.</p><div class="row big">${Art.BACKS.map((b) => `<div>${Art.back({ back: b })}<div class="lbl">${b}</div></div>`).join('')}</div></section>`;
+out.innerHTML += `<section class="laceys"><h2>Lacey, the mascot</h2><p class="note">idle · ta-da · hanging on her thread</p><div class="row">${['idle', 'tada', 'hang'].map((p) => Art.lacey(p)).join('')}</div></section>`;
+</script>
+</body></html>
