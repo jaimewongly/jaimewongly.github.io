@@ -162,12 +162,22 @@ window.SND = (() => {
     oof:   [(p, at) => { noise(at, 0.07, 0.4, 500, 1, "lowpass"); voiced(82 * p, 58 * p, at, 0.15, [[400, 4, 2.8], [820, 6, 1]], 1); },   // (also the lose "oof")
             (p, at) => { noise(at, 0.05, 0.3, 900, 0.8); voiced(85 * p, 62 * p, at + 0.03, 0.26, [[380, 4, 2.6], [760, 6, 1.2]], 1); }],
   };
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts (notes start at currentTime + at, so the lead-in is 0).
+  // Buzzes follow their own switch, not the sound switch, so they sit before any early return.
+  const OFFSET = 0;
+  function buzz(kind, at = 0) {
+    if (!window.cozyHaptic) return;
+    const ms = Math.round((OFFSET + at) * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
   return {
+    buzz,
     voice(p = 1, which = 0, at = 0, style = "giant") { (VOICES[style] || VOICES.giant)[which ? 1 : 0](p, at); },
     VOICE_STYLES: Object.keys(VOICES),
     set(v) { on = !!v; if (!on && ctx) ctx.suspend().catch(() => {}); if (on && ctx) { ctx.resume().catch(() => {}); startSea(); } },
     unlock() { if (ensure()) startSea(); },
-    pick() { note(523, 0, 0.1, 0.4, "triangle"); },
+    pick() { buzz("select"); note(523, 0, 0.1, 0.4, "triangle"); },
     // a stone landing on another stone: a soft, solid thunk
     knock(v = 1) { note(165, 0, 0.12, 0.7 * v, "sine"); note(247, 0, 0.06, 0.28 * v, "triangle"); noise(0, 0.06, 0.5 * v, 700, 1, "lowpass"); },
     // a piece landing on a stone head: deeper and duller
@@ -177,9 +187,10 @@ window.SND = (() => {
     turn() { note(740, 0, 0.05, 0.25); },
     splash() { noise(0, 0.45, 0.8, 700, 0.6, "lowpass"); note(330, 0.02, 0.25, 0.3); note(262, 0.12, 0.3, 0.25); },
     tick() { note(880, 0, 0.08, 0.35); },
-    flip() { [392, 523, 659].forEach((f, i) => note(f, i * 0.07, 0.2, 0.5, "triangle")); [659, 523, 392].forEach((f, i) => note(f, 0.25 + i * 0.07, 0.2, 0.45, "triangle")); },
-    poof() { noise(0, 0.25, 0.4, 2400, 1.2); },
+    flip() { buzz("medium"); [392, 523, 659].forEach((f, i) => note(f, i * 0.07, 0.2, 0.5, "triangle")); [659, 523, 392].forEach((f, i) => note(f, 0.25 + i * 0.07, 0.2, 0.45, "triangle")); },
+    poof() { buzz("light"); noise(0, 0.25, 0.4, 2400, 1.2); },
     tap() { note(660, 0, 0.06, 0.3); },
-    win() { [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.11, 0.35, 0.7, "triangle")); note(1319, 0.48, 0.5, 0.4); }
+    // the first note (40 ms late, after the last drop's tick), the third, and the high last note
+    win() { [["medium", 0.04], ["light", 0.22], ["medium", 0.48]].forEach(([k, at]) => buzz(k, at)); [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.11, 0.35, 0.7, "triangle")); note(1319, 0.48, 0.5, 0.4); }
   };
 })();

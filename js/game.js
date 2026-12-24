@@ -207,7 +207,7 @@
   function drop(backToTray) {
     const b = held; if (!b) return;
     held = null;
-    if (backToTray) { b.state = "tray"; b.angle = b.body.angle; b.body = null; SND.turn(); renderTray(); checkAll(); return; }
+    if (backToTray) { b.state = "tray"; b.angle = b.body.angle; b.body = null; SND.turn(); SND.buzz("select"); renderTray(); checkAll(); return; }
     // never drop a block inside another: lift it (against gravity) until it's clear
     // try lifting it first (against gravity), then nudging it the other way (under a rock overhead)
     const up = -gdir(), x0 = b.body.position.x, y0 = b.body.position.y;
@@ -220,7 +220,7 @@
     Composite.add(engine.world, b.body);
     b.state = "world"; b.placedAt = clock(); b.everPlaced = true;
     if (b.k === "grav") { b.flipAt = b.placedAt + FLIP_MS; setHint("The gravity block is about to flip everything. Hold on!", true); }
-    SND.turn();   // a soft let-go; the thud comes when it lands
+    SND.turn(); SND.buzz("select");   // a soft let-go; the thud comes when it lands
     selected = blocks.findIndex((x, j) => x.state === "tray" && !lockedOut(j));
     renderTray();
     checkAll();
@@ -238,9 +238,9 @@
   }
   function turn(dir) {
     if (phase !== "play") return;
-    if (held) { Body.setAngle(held.body, held.body.angle + dir * STEP); SND.turn(); return; }
+    if (held) { Body.setAngle(held.body, held.body.angle + dir * STEP); SND.turn(); SND.buzz("select"); return; }
     const b = blocks[selected];
-    if (b && b.state === "tray" && !lockedOut(selected)) { b.angle += dir * STEP; SND.turn(); renderTray(); }
+    if (b && b.state === "tray" && !lockedOut(selected)) { b.angle += dir * STEP; SND.turn(); SND.buzz("select"); renderTray(); }
     else setHint("Pick a block in the tray first, or turn one while you hold it.", true);
   }
 
@@ -294,7 +294,7 @@
     if (!drag || e.pointerId !== drag.id) return;
     const d = drag; drag = null;
     if (!d.moved && e.type !== "pointercancel") {   // just a tap: turn the block 45 degrees
-      if (d.fromTray) { blocks[d.j].angle += STEP; SND.turn(); tapTurned(); renderTray(); }
+      if (d.fromTray) { blocks[d.j].angle += STEP; SND.turn(); SND.buzz("select"); tapTurned(); renderTray(); }
       else turnPlaced(d.j);
       return;
     }
@@ -329,6 +329,7 @@
   const LAND_COOLDOWN = 160;                 // ms per block, so resting contacts and jitter don't rattle
   let quiet = false;                         // the fast test runs stay silent
   const lastThud = new Map();
+  let lastBuzz = 0;                          // landing buzzes: at most one every 250 ms
   Events.on(engine, "collisionStart", e => {
     if (quiet) return;
     const now = clock();
@@ -344,6 +345,8 @@
       lastThud.set(mover.id, now);
       if (!A.isStatic && !B.isStatic) lastThud.set((mover === A ? B : A).id, now);
       const vol = Math.min(1, 0.12 + (speed - 0.7) / 12);
+      // a real landing (not the little settling taps) gets a light buzz, at most one every quarter second
+      if (vol >= 0.3 && now - lastBuzz > 250) { lastBuzz = now; SND.buzz("light"); }
       if (A.label === "Circle Body" || B.label === "Circle Body") SND.clonk(vol);   // a coconut: a hollow clonk
       else if (A.isStatic || B.isStatic) SND.tock(vol); else SND.knock(vol);
     }
@@ -491,7 +494,7 @@
     const sky = b.body.position.y < WATER;
     if (!sky) ripples.push({ x: b.body.position.x, t: now });
     splashes++; S.splashes[levelId(setName, li)] = (S.splashes[levelId(setName, li)] || 0) + 1; save();
-    SND.splash(); renderStatus();
+    SND.splash(); SND.buzz("light"); renderStatus();
     setHint(sky ? "Whoosh! A block flew away." : "Splash! A block fell in the water.", true);
     setTimeout(() => {
       if (phase !== "lost") return;
@@ -520,7 +523,7 @@
       const last = setName === "base" && li === LV.base.length - 1;
       $("next-btn").textContent = last ? "Pick a level" : "Next level";
       $("back-btn").textContent = $("next-btn").textContent;
-      $("ribbon").classList.add("show");
+      $("ribbon").classList.add("show"); SND.buzz("success");   // the very end of the party
       setHint("Everything stayed dry. Lovely balancing!");
     }, reduced() ? 100 : CELEB_MS);
   }
@@ -801,7 +804,7 @@
   $("lv-grid").addEventListener("click", e => { const t = e.target.closest("[data-i]"); if (!t || t.disabled) return; $("levels").close(); loadLevel(t.dataset.set, +t.dataset.i); fit(); });
 
   // ---------- buttons ----------
-  $("retry-btn").addEventListener("click", () => { loadLevel(setName, li); fit(); });
+  $("retry-btn").addEventListener("click", () => { SND.buzz("light"); loadLevel(setName, li); fit(); });
   $("levels-btn").addEventListener("click", () => openLevels("base"));
   $("level-pill").addEventListener("click", () => openLevels());
   const onward = () => { if (phase === "lost") loadLevel(setName, li); else next(); fit(); };
