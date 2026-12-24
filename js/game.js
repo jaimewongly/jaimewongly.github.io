@@ -264,7 +264,7 @@
       if (grid[i]) { nudge(cells[i]); return; }
       hist.push(snap());
       notes[i] ^= 1 << d;
-      SND.pencil();
+      SND.pencil(); SND.buzz("select");
     } else {
       const v = d && grid[i] === d ? 0 : d;          // the same size again takes it off
       if (v === grid[i] && !notes[i]) return;
@@ -277,7 +277,7 @@
         for (let t = 0; t < n; t++) { notes[r * n + t] &= ~(1 << v); notes[t * n + c] &= ~(1 << v); }
         SND.place(v);
         if (!reduced()) { const el = cells[i]; el.classList.remove("placed"); void el.offsetWidth; el.classList.add("placed"); }
-      } else SND.erase();
+      } else { SND.erase(); SND.buzz("select"); }
       renderAll();
       if (S.opts.mistakes && clashes().size > before) { SND.boop(); setHint("Two cakes the same size in one line. Each row and column needs one of each.", true); }
       else if (happyCount() > happyBefore && !full()) SND.happy();
@@ -293,13 +293,13 @@
   function undo() {
     if (done || celebrating || !hist.length) return;
     [grid, notes] = hist.pop();
-    SND.tick(); renderAll(); persist();
+    SND.tick(); SND.buzz("light"); renderAll(); persist();
   }
   function restart() {
     if (done || celebrating) return;
     hist.push(snap());
     grid = puz.givens.slice(); notes = grid.map(() => 0);
-    SND.erase(); renderAll(); persist();
+    SND.erase(); SND.buzz("light"); renderAll(); persist();
     setHint("Fresh counter. Take your time.");
   }
 
@@ -351,7 +351,7 @@
     // Tapping a cake you put down takes it off (Undo brings it back); the square stays picked for a new size.
     // Only for a real tap or click: Enter or Space on a focused square still just picks it.
     if (e.detail > 0 && grid[i] && !puz.givens[i]) { enter(0); return; }
-    SND.tick();
+    SND.tick(); SND.buzz("select");
   });
 
   // Drag a cake you put down to another square: onto an empty square it moves there, onto another of your
@@ -430,7 +430,7 @@
       bdrag.ghost.innerHTML = ART.cake(bdrag.v, n);
       document.body.appendChild(bdrag.ghost);
       bdrag.from.classList.add("lifting");
-      SND.tick();
+      SND.tick(); SND.buzz("select");
     }
     bdrag.ghost.style.left = e.clientX + "px"; bdrag.ghost.style.top = e.clientY + "px";
     let c = cellAt(e.clientX, e.clientY);
@@ -558,6 +558,7 @@
     $("next-btn").textContent = S.mode === "daily" ? "Try Endless" : "Next puzzle";
     $("back-btn").textContent = $("next-btn").textContent;
     $("ribbon").classList.add("show");
+    SND.buzz("success");   // the very end of the win show
     $("back-btn").classList.remove("show");
     setHint("Every customer is happy. Lovely baking!");
     setTimeout(() => $("next-btn").focus({ preventScroll: true }), 300);

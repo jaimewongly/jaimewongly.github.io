@@ -239,6 +239,7 @@ window.CAKE_WIN = (() => {
     const smoke = smokePuffs(q("cw-smoke"), wickX, wickY);
     const T = { up: 250, upDur: 700, candle: 1050, blow: 1500, out: 1880, smoke: 1900, sprink: 2350, sink: 3300 };
     const me = live = { fx, box: null, raf: 0 };
+    setTimeout(() => { if (live === me) SND.buzz("light"); }, T.blow);   // the gust that blows the candle out
     const t0 = performance.now();
     let sprinkled = false;
     const step = now => {

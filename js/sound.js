@@ -61,18 +61,30 @@ window.SND = (() => {
     o.connect(g).connect(master); o.start(t); o.stop(t + len + 0.02);
   }
 
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts (notes start at currentTime + at). Buzzes follow their own
+  // switch, not the sound switch, so they come before any "sound off" check.
+  const OFFSET = 0;
+  function buzz(kind, at = 0) {
+    if (!window.cozyHaptic) return;
+    const ms = Math.round((OFFSET + at) * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
+
   // cake heights climb a soft major scale
   const SCALE = [0, 392, 440, 494, 523, 587, 659, 740];
   return {
     set(v) { on = !!v; if (!on) hush(); if (!on && ctx) ctx.suspend().catch(() => {}); if (on && ctx) ctx.resume().catch(() => {}); },
     unlock() { ensure(); },
-    place(h) { note(SCALE[h] || 523, 0, 0.2, 0.9, "triangle"); note((SCALE[h] || 523) * 2, 0.01, 0.12, 0.25); },
+    place(h) { buzz("select"); note(SCALE[h] || 523, 0, 0.2, 0.9, "triangle"); note((SCALE[h] || 523) * 2, 0.01, 0.12, 0.25); },
     pencil() { note(880, 0, 0.08, 0.35); },
     erase() { note(330, 0, 0.12, 0.5, "triangle"); },
     tick() { note(660, 0, 0.06, 0.3); },
     boop() { note(262, 0, 0.18, 0.55, "triangle"); note(247, 0.09, 0.2, 0.45, "triangle"); },
-    happy() { note(784, 0, 0.16, 0.5); note(988, 0.08, 0.2, 0.45); },
-    win() { const c = ensure(); if (!c) return; hush(); winH = WinSound.play(c, master, WIN_GAIN); },
-    hush
+    happy() { buzz("light", 0.05); note(784, 0, 0.16, 0.5); note(988, 0.08, 0.2, 0.45); },
+    // "Order Up!" (js/winsound.js, starts 10 ms in): the first ding, the marimba run, the brass ta-daaa, the last ding
+    win() { [["medium", 0.05], ["light", 0.41], ["medium", 1.10], ["light", 1.96]].forEach(([k, at]) => buzz(k, at));
+      const c = ensure(); if (!c) return; hush(); winH = WinSound.play(c, master, WIN_GAIN); },
+    hush, buzz
   };
 })();
