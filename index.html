@@ -29,10 +29,10 @@
   <!-- Opened from the iPhone home screen (older iOS has no display-mode query): mark it before the first paint. -->
   <script>if (navigator.standalone) document.documentElement.classList.add("installed");</script>
   <!-- Town preview: someone who chose Town comes back to Town, from any "back to the arcade" link (the games all link
-       to /arcade/). TOWN_FOR_ALL is the one switch for when Jaime OKs Town as the default: true sends everyone
+       to /arcade/). TOWN_FOR_ALL is the one switch (Jaime made Town the default, 2026-12-23): true sends everyone
        who hasn't chosen List to the town, and shows the List/Town toggle (with a New badge) to everyone.
-       While it's false only visitors who have opened town.html have arcade.view = "town"; everyone else gets the List. -->
-  <script>window.TOWN_FOR_ALL = false;
+       Set it back to false and only visitors who have opened town.html go to the town; everyone else gets the List. -->
+  <script>window.TOWN_FOR_ALL = true;
     try { var v = localStorage.getItem("arcade.view");
       if ((v === "town" && localStorage.getItem("arcade.townseen") || (window.TOWN_FOR_ALL && v !== "list")) && !/[?&]list\b/.test(location.search)) location.replace("town.html" + location.hash);
     } catch (e) { /* private mode: stay on the List */ }</script>

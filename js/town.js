@@ -1,6 +1,6 @@
 /* Cozy Arcade town (Jaime approved building it for real, 2026-12-23; spec: the hub notes' arcade-world-build-spec.md).
- * PREVIEW ONLY for now: town.html. The live home page (index.html, the List) is untouched until Jaime OKs the town
- * on her phone; then the List/Town toggle and the first-open tip go live there.
+ * Town is the default view for everyone since 2026-12-23 (index.html TOWN_FOR_ALL sends visitors here unless they
+ * chose List); the List stays one tap away on the List/Town toggle.
  *
  * Keys: reads arcade.played / arcade.favs (the List's own, so hearts and New! match), cozy.favourites (the closet's
  * favourite friends) and cozy.town (building versions, shared with the closet). Writes cozy.town, arcade.favs,
