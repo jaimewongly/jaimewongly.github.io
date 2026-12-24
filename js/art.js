@@ -36,13 +36,13 @@ window.ART = (() => {
  </g>
 </svg>`;
 
+  // What a dug square sometimes turns up: a little pulled carrot lying on the earth (art pass, 2026-12-24; it was a sprout).
   const sprout = `
 <svg viewBox="0 0 40 40" aria-hidden="true">
- <g stroke="${O}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
-  <path d="M12 31 C14 27 26 27 28 31 Z" fill="${SOIL}"/>
-  <path d="M20 29 C20 26 20 23 20 21" fill="none"/>
-  <path d="M20 22 C16 16 11 17 10 20 C13 23 17 23 20 22 Z" fill="#9bd583"/>
-  <path d="M20 21 C23 14 28 14 30 17 C27 21 23 22 20 21 Z" fill="${LEAF}"/>
+ <g transform="rotate(38 20 20)" stroke="${O}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M20 13 C15 9 12 4 14 1.5 C18 3 20 8 20 13 Z M20 13 C20 8 22 3 26 1.5 C28 4 25 9 20 13 Z" fill="${LEAF}"/>
+  <path d="M13.5 14.5 C16.5 11.8 23.5 11.8 26.5 14.5 C25.5 23 23 31 20.9 36.4 C20.4 37.6 19.6 37.6 19.1 36.4 C17 31 14.5 23 13.5 14.5 Z" fill="${ORANGE}"/>
+  <path d="M16.6 20 h3.2 M18.4 26 h3.2" stroke-width="1.7"/>
  </g>
 </svg>`;
 
