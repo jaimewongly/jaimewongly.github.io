@@ -7,6 +7,7 @@
   const KEY = "cookiebox:v1";
   const DIFFS = ["easy", "medium", "hard"], DIFF_NAME = { easy: "Easy", medium: "Medium", hard: "Hard" };
   const SIZES = ["small", "long", "big"], SIZE_NAME = { small: "2 × 3", long: "2 × 4", big: "3 × 3" };
+  const PADQ = matchMedia("(min-width: 700px) and (min-height: 700px)");   // an iPad screen, either way up
   const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.title = `${ART.NAME} · ${ART.TAG}`;
   $("game-name").textContent = ART.NAME;
@@ -183,7 +184,8 @@
     }
     const F = cur().peek ? peekOf(cur()) : VISITORS.fit(cur());
     // tall friends (long ears, hats) peek a little smaller, so they never poke into the row above
-    const wide = matchMedia("(min-width: 900px)").matches, sc = Math.min(wide ? 1.4 : 1.25, (wide ? 96 : 86) / (F.hb * F.h));
+    const wide = matchMedia("(min-width: 900px)").matches, pad = PADQ.matches;
+    const sc = pad ? Math.min(1.6, 100 / (F.hb * F.h)) : Math.min(wide ? 1.4 : 1.25, (wide ? 96 : 86) / (F.hb * F.h));
     const w = F.w * sc, h = F.h * sc, chin = F.hb * h;
     img.src = F.src || `img/friends/${F.id}.png`; img.width = Math.round(w); img.height = Math.round(h);
     box.style.width = Math.round(w) + "px"; box.style.height = Math.round(chin + 4) + "px";
@@ -282,11 +284,12 @@
   }
   // pick the spot size so the whole game fits on the screen, between 54 and 84 px
   function fitBox() {
-    const wide = matchMedia("(min-width: 900px)").matches;
+    const wide = matchMedia("(min-width: 900px)").matches, pad = PADQ.matches;
     const tab = !wide && innerWidth >= 600;
-    const maxW = Math.min(innerWidth - 20, wide ? 470 : tab ? 560 : 460) - 36;
+    // iPad: the box fills the packing column, whatever its width
+    const maxW = pad ? document.querySelector(".packing").clientWidth - 36 : Math.min(innerWidth - 20, wide ? 470 : tab ? 560 : 460) - 36;
     let cell = Math.floor((maxW - (G.c - 1) * 7) / G.c);
-    cell = Math.max(54, Math.min(wide || tab ? 100 : 84, cell));
+    cell = Math.max(54, Math.min(pad ? 132 : wide || tab ? 100 : 84, cell));
     document.documentElement.style.setProperty("--cell", cell + "px");
     // shrink until the page fits the screen height (a 3 by 3 tin may go a little smaller on a phone)
     const MINC = G.r >= 3 && innerWidth < 520 ? 46 : 50;
@@ -315,12 +318,13 @@
     buildShelfSize();
   }
   function buildShelfSize() {
-    const n = slotKeys.length, W = Math.min(innerWidth - 20, matchMedia("(min-width: 900px)").matches ? 470 : innerWidth >= 600 ? 560 : 460) - 20;
+    const pad = PADQ.matches;
+    const n = slotKeys.length, W = pad ? document.querySelector(".packing").clientWidth - 20 : Math.min(innerWidth - 20, matchMedia("(min-width: 900px)").matches ? 470 : innerWidth >= 600 ? 560 : 460) - 20;
     const perRow = fp ? 8 : n;
     $("shelf").classList.toggle("free", !!fp);
     // a 3 by 3 tin's nine cookies sit in one row on a phone: tighter gaps, slightly smaller slots
     const gap = fp ? 4 : n > 6 && innerWidth < 520 ? 3 : 6;
-    const slot = Math.max(fp ? 34 : n > 6 ? 32 : 38, Math.min(innerWidth < 520 ? 50 : 62, Math.floor((W - 16 - (perRow - 1) * gap) / perRow)));
+    const slot = Math.max(fp ? 34 : n > 6 ? 32 : 38, Math.min(pad ? (fp ? 66 : n > 6 ? 58 : 78) : innerWidth < 520 ? 50 : 62, Math.floor((W - 16 - (perRow - 1) * gap) / perRow)));
     $("shelf").style.setProperty("--slot", slot + "px");
     $("shelf").style.setProperty("--sgap", gap + "px");
   }
@@ -891,6 +895,7 @@
     $("rule-4").innerHTML = ck("round", "chocChip");
   }
   $("help-btn").addEventListener("click", () => { fillHelp(); $("help").showModal(); $("help").scrollTop = 0; });
+  $("help").addEventListener("click", () => $("help").close());   // a tap anywhere, on the sheet or around it, closes it
   $("help").addEventListener("close", () => { if (!S.seenHelp) { S.seenHelp = true; save(); } });
   $("settings-btn").addEventListener("click", () => { $("opt-mistakes").checked = S.opts.mistakes; $("opt-sound").checked = S.opts.sound; $("settings").showModal(); });
   $("opt-sound").addEventListener("change", (e) => { S.opts.sound = e.target.checked; SND.set(S.opts.sound); save(); });

@@ -39,7 +39,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 #app {
   max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column;
-  padding: max(4px, env(safe-area-inset-top)) 8px max(10px, env(safe-area-inset-bottom));
+  padding: max(26px, calc(env(safe-area-inset-top) + 26px)) max(8px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
 }
 
 /* ---------- mode cards (compact picker pattern) + labelled option ---------- */
@@ -299,20 +299,20 @@ body.free .friend { cursor: pointer; }
   .play, .pm-modes, .optrow { width: min(100%, 560px); }
   .counter { height: 96px; }
   .bubble { font-size: 17px; }
-  .clue { min-height: 38px; }
+  .clue { min-height: 37px; }
   .clue .tx { font-size: 15.5px; }
   .clue .ic svg.ck { width: 30px; height: 30px; }
 }
 
 /* ---------- wide screens: the order on the left, the box on the right ---------- */
-@media (min-width: 900px) {
+@media (min-width: 900px) and (orientation: landscape), (min-width: 900px) and (max-height: 999px) {
   .play { width: 100%; max-width: 980px; flex-direction: row; align-items: flex-start; justify-content: center; gap: 36px; margin-top: 14px; }
   .order { width: 400px; flex: none; }
   .packing { flex: 0 1 470px; }
   .counter { height: 100px; }
   body.free .counter { height: 130px; }
   .bubble { font-size: 17px; }
-  .clue { min-height: 40px; }
+  .clue { min-height: 37px; }
   .clue .tx { font-size: 15.5px; }
   .boxwrap { margin-top: 0; }
 }
@@ -327,3 +327,49 @@ body.free .friend { cursor: pointer; }
 .box.closed.open .lid-shut, .box.closed.open .bow { animation: lidOff .32s ease-in both !important; }
 .box.closed.open .lid-up { opacity: 1; }
 @keyframes lidOff { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-70px) rotate(-10deg); } }
+
+/* ---------- iPad (2026-12-23): the game grows to use the screen ---------- */
+@media (min-width: 700px) and (min-height: 700px) {
+  #app { min-height: 100dvh; }
+  .pm-modes { margin-top: auto; }
+  .play { margin-bottom: auto; padding-bottom: 12px; }
+  .pm-card .nm { font-size: 18px; }
+  .pm-card .ds { font-size: 14px; }
+  .pm-card .nm svg, .pm-card .nm i svg { width: 20px; height: 20px; }
+  .optrow .lb { flex-basis: 90px; font-size: 16px; }
+  .tab { min-height: 40px; padding: 0 15px; font-size: 17.5px; }
+  .counter { height: 104px; }
+  body.free .counter { height: 146px; }
+  .bubble { font-size: 19px; padding: 9px 15px 10px; border-radius: 18px; }
+  .card { padding: 10px 12px 10px; border-radius: 18px; }
+  .card h2 { font-size: 15px; }
+  .clue { min-height: 37px; }
+  .clue .ic { width: 80px; }
+  .clue .ic svg.ck { width: 34px; height: 34px; }
+  .clue .ic svg.sign { width: 60px; height: 34px; }
+  .clue .tx { font-size: 16.5px; }
+  .clue .st { width: 28px; height: 28px; }
+  .btn { min-height: 48px; padding: 0 18px; font-size: 18.5px; }
+  .btn svg { width: 24px; height: 24px; }
+  .controls, .give { gap: 10px; margin-top: 12px; }
+  .hint { font-size: 16.5px; max-width: 480px; }
+  .shelf { margin-top: 12px; }
+  .ribbon { width: min(520px, calc(100% - 48px)); padding: 14px 16px; }
+  .r-art img { width: 66px; }
+  .r-title { font-size: 29px; }
+  .r-sub { font-size: 18px; }
+}
+/* iPad standing up: one tall column */
+@media (min-width: 700px) and (min-height: 1000px) and (orientation: portrait) {
+  .play, .pm-modes, .optrow { width: min(720px, calc(100vw - 64px)); }
+  .play { flex-direction: column; max-width: none; gap: 0; }
+  .order { width: auto; }
+  .packing { flex: none; }
+  .boxwrap { margin-top: 14px; }
+}
+/* iPad lying down: order on the left, box on the right, both a little bigger */
+@media (min-width: 900px) and (min-height: 700px) and (orientation: landscape) {
+  .play { max-width: 1160px; gap: 40px; }
+  .order { width: min(460px, 40vw); }
+  .packing { flex: 0 1 580px; }
+}

@@ -12,7 +12,7 @@ html, body, button, a, input, select, textarea, label { touch-action: manipulati
   font-family: Fredoka, "Trebuchet MS", system-ui, sans-serif;
   background: var(--menu-page-bg, repeating-linear-gradient(90deg, var(--menu-bg) 0 22px, var(--menu-stripe) 22px 44px));
 }
-.menu-wrap { max-width: 480px; margin: 0 auto; padding: 0 0 calc(24px + env(safe-area-inset-bottom)); }
+.menu-wrap { max-width: 480px; margin: 0 auto; padding: max(26px, calc(env(safe-area-inset-top) + 26px)) 0 calc(24px + env(safe-area-inset-bottom)); }
 .menu-wrap .hf .hi-arrow { transform: scaleX(-1); width: 24px; height: 24px; }
 
 /* the frame: like the lid of the box, a coloured border holding the cards */
@@ -55,3 +55,10 @@ html, body, button, a, input, select, textarea, label { touch-action: manipulati
 
 @media (min-width: 420px) { .menu-art { width: 120px; height: 108px; } .menu-art .menu-treat { width: 108px; height: 108px; } }
 @media (max-width: 340px) { .menu-grid { gap: 7px; } .menu-art .menu-treat { width: 84px; height: 84px; } .menu-art { width: 92px; height: 84px; } .menu-desc { font-size: 12.5px; } }
+
+/* iPad (2026-12-23): a wider page with four treats to a row */
+@media (min-width: 700px) and (min-height: 700px) {
+  .menu-wrap { max-width: min(860px, calc(100vw - 48px)); }
+  .menu-grid { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .menu-intro { font-size: 17px; }
+}
