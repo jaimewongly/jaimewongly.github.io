@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Check the Endless generator</title></head>
+<body><pre id="out">running…</pre>
+<script src="../js/puzzles.js"></script>
+<script src="../js/gen.js"></script>
+<script>
+// 1. The JavaScript port must grade all 240 curated puzzles as tools/check_puzzles.py does
+//    (one answer, solved by logic, tier matching the label), and shows their average score.
+// 2. Fresh Endless puzzles: time and score per size and difficulty, each re-graded.
+// Run: msedge --headless=new --allow-file-access-from-files --dump-dom "file:///.../tools/check_gen.html?gen=3"
+const q = new URLSearchParams(location.search), GEN = +(q.get("gen") || 2);
+const T = TankGen, TIER = { easy: [0, 0], medium: [1, 1], hard: [2, 3] }, out = [];
+const okTier = (d, t) => TIER[d][0] <= t && t <= TIER[d][1];
+let bad = 0, total = 0;
+for (const [N, by] of Object.entries(PUZZLES)) for (const [d, ps] of Object.entries(by)) {
+  let sc = 0;
+  for (const p of ps) { total++; const g = T.grade(+N, p); sc += g.score; if (!g.ok || g.answers !== 1 || !okTier(d, g.tier)) { bad++; out.push("BAD " + N + " " + d + " " + JSON.stringify(g)); } }
+  out.push(`bank ${N}-${d}: avg score ${(sc / ps.length).toFixed(1)}`);
+}
+out.push(`bank: ${total - bad}/${total} pass`);
+for (const N of [6, 8, 10, 12]) for (const d of ["easy", "medium", "hard"]) {
+  const times = [], scores = []; let ok = 0;
+  for (let k = 0; k < GEN; k++) {
+    const t0 = performance.now(), p = T.generate(N, d, (Math.random() * 2 ** 32) >>> 0);
+    times.push(Math.round(performance.now() - t0));
+    const g = T.grade(N, p); scores.push(g.score); if (g.ok && g.answers === 1 && okTier(d, g.tier)) ok++;
+  }
+  out.push(`gen ${N}-${d}: ok ${ok}/${GEN}, times ${times.join(", ")} ms, scores ${scores.join(", ")}`);
+}
+document.getElementById("out").textContent = out.join("\n");
+</script></body></html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aquarium puzzle: style sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#5a4636; --soft:#8a7463; --O:#7a4e32; }
+  body { margin:0; font-family:Fredoka, "Trebuchet MS", sans-serif; color:var(--ink);
+    background: linear-gradient(180deg,#e2f6fb 0%,#eefaf7 55%,#fbf1e2 100%); width:1600px; min-height:1420px; }
+  .sheet { padding:34px 40px 40px; display:grid; grid-template-columns: 520px 1fr 1fr; gap:26px; }
+  h1 { margin:0; font-size:46px; font-weight:600; color:#2f9fb0; text-shadow:0 3px 0 #fff; }
+  h2 { margin:0 0 10px; font-size:20px; font-weight:600; color:var(--O); }
+  .card { background:rgba(255,255,255,.78); border-radius:22px; padding:18px 20px; box-shadow:0 3px 0 rgba(122,78,50,.12); }
+  .note { font-size:14px; color:var(--soft); margin:8px 0 0; line-height:1.35; }
+  .row { display:flex; gap:14px; align-items:flex-end; flex-wrap:wrap; }
+  .lab { font-size:12.5px; color:var(--soft); text-align:center; margin-top:4px; }
+  .sw { width:62px; text-align:center; font-size:11px; color:var(--soft); }
+  .sw i { display:block; height:40px; border-radius:12px; border:2px solid var(--O); margin-bottom:3px; }
+  .board-svg { display:block; width:100%; height:auto; }
+  .names { display:flex; gap:10px; margin-top:10px; flex-wrap:wrap; }
+  .names span { background:#fff; border:2px solid var(--O); border-radius:999px; padding:4px 14px; font-weight:500; }
+  .mini { width:150px; }
+  .step { text-align:center; }
+  .step b { display:inline-grid; place-items:center; width:26px; height:26px; border-radius:50%; background:#2f9fb0; color:#fff; margin-right:4px; }
+  .step p { margin:6px 0 0; font-size:14.5px; line-height:1.3; }
+  .win { position:relative; }
+  .wincard { position:absolute; left:50%; bottom:-6px; transform:translateX(-50%); background:#fff; border:3px solid var(--O);
+    border-radius:20px; padding:8px 22px; text-align:center; white-space:nowrap; box-shadow:0 4px 0 rgba(122,78,50,.18); }
+  .wincard strong { font-size:24px; color:#2f9fb0; }
+  .wincard div { font-size:14px; color:var(--soft); }
+  .btn { display:inline-block; border-radius:999px; padding:8px 18px; font-weight:500; background:#fff; box-shadow:0 3px 0 rgba(122,78,50,.15); font-size:15px; }
+  .btn.on { background:#2f9fb0; color:#fff; box-shadow:0 3px 0 #1f7d8c; }
+  .toggle { display:inline-flex; gap:0; border-radius:999px; background:#fff; padding:3px; box-shadow:0 3px 0 rgba(122,78,50,.15); }
+  .toggle span { padding:6px 14px; border-radius:999px; font-weight:500; font-size:15px; }
+  .toggle .on { background:#8fdde6; color:var(--O); }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <!-- column 1 -->
+  <div style="display:grid; gap:22px; align-content:start">
+    <div class="card">
+      <div class="row" style="align-items:center; gap:16px">
+        <div id="mascot" style="width:84px;height:84px"></div>
+        <div><h1>Tiny Tanks</h1><div style="color:var(--soft);font-size:17px">fill the fish tanks, one level at a time</div></div>
+      </div>
+      <div class="names"><span>Tiny Tanks</span><span>Fishbowl Fill</span><span>Bubble &amp; Fin</span></div>
+      <p class="note">Name ideas (working title “Aquarium”). Mascot is a coral chibi fish, 84 px.</p>
+    </div>
+    <div class="card">
+      <h2>Palette</h2>
+      <div class="row" id="palette"></div>
+      <p class="note">One brown outline (#7a4e32) for walls, fish and bubbles. Water is one flat aqua; the surface is a darker aqua wave with a pale crest under it. No gradients on the board.</p>
+    </div>
+    <div class="card">
+      <h2>Fish &amp; bubbles (real sizes 28 / 44 / 72)</h2>
+      <div class="row" id="fishes"></div>
+      <div class="row" id="fishsizes" style="margin-top:10px"></div>
+      <p class="note">Round “all-head” fish: dot eye, pink cheek, tiny ‿ mouth, flat belly patch with no outline. Closed-eye smile = happy-swim face for the win.</p>
+    </div>
+    <div class="card">
+      <h2>Controls</h2>
+      <div class="row" style="align-items:center">
+        <div class="toggle"><span class="on">💧 Water</span><span>✕ Air</span></div>
+        <span class="btn">↶ Undo</span><span class="btn">⟲ Restart</span><span class="btn on">How to play</span>
+      </div>
+      <p class="note">Water/Air mode switch. Right-click or long-press also marks air.</p>
+    </div>
+  </div>
+
+  <!-- column 2 -->
+  <div style="display:grid; gap:22px; align-content:start">
+    <div class="card">
+      <h2>Sample board, mid-solve (6×6)</h2>
+      <div id="sample"></div>
+      <p class="note">Thick brown walls = tank edges; thin dashed lines = squares in the same tank. Each tank has a soft glass tint so neighbours look different.
+        Count clues: <span style="color:#3f8f3d">green = just right</span>, <span style="color:#d9605e">soft red = too many</span>, cream = still going.</p>
+    </div>
+    <div class="card">
+      <h2>Tank walls: tints on vs. plain glass</h2>
+      <div class="row" style="flex-wrap:nowrap">
+        <div style="flex:1"><div id="tintOn"></div><div class="lab">tinted tanks (proposed)</div></div>
+        <div style="flex:1"><div id="tintOff"></div><div class="lab">plain glass</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>How to play: 3 steps</h2>
+      <div class="row" id="howto" style="flex-wrap:nowrap; gap:10px; align-items:flex-start"></div>
+    </div>
+  </div>
+
+  <!-- column 3 -->
+  <div style="display:grid; gap:22px; align-content:start">
+    <div class="card">
+      <h2>Water states</h2>
+      <div class="row" id="states"></div>
+      <h2 style="margin-top:14px">Pouring in (tap the top-left square)</h2>
+      <div class="row" id="pour"></div>
+      <p class="note">The water rises from the floor of the tank up to the tapped level (~0.35 s), wave line wobbling. Reduced motion: it just appears.</p>
+    </div>
+    <div class="card win">
+      <h2>The win: clues turn green, fish swim in, bubbles rise</h2>
+      <div id="winboard" style="padding-bottom:40px"></div>
+      <div class="wincard"><strong>The fish are home!</strong><div>6×6 easy · 1:42 · best 1:20</div></div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/art.js"></script>
+<script>
+const A = window.ART;
+const P = s => s.trim().split("\n").map(l => l.trim().split(/\s+/));
+const regions = P(`
+A A B B B C
+D A A B C C
+D D E E E C
+F D E G G G
+F F F G H H
+I I F H H H`);
+const levels = { A:1, B:0, C:2, D:2, E:3, F:3, G:6, H:4, I:6 };
+const R = 6, C = 6;
+const solution = regions.map((row, r) => row.map(t => r >= levels[t] ? 1 : 0));
+const clues = { rows: solution.map(row => row.reduce((a, b) => a + b, 0)),
+                cols: [...Array(C)].map((_, c) => solution.reduce((a, row) => a + row[c], 0)) };
+const counts = w => ({ rows: w.map(row => row.filter(v => v === 1).length),
+                       cols: [...Array(C)].map((_, c) => w.filter(row => row[c] === 1).length) });
+const st = (have, want) => have === want ? "ok" : have > want ? "over" : "";
+
+// mid-solve: B, F, H filled right; A over-filled to the top; C correct; a few air marks
+const mid = regions.map((row, r) => row.map(t => {
+  if (t === "B" || t === "F" || t === "H" || t === "C") return r >= levels[t] ? 1 : 0;
+  if (t === "A") return 1;
+  return 0;
+}));
+mid[3][3] = -1; mid[3][4] = -1; mid[3][5] = -1; mid[5][0] = -1;
+const mc = counts(mid);
+document.getElementById("sample").innerHTML = A.board(regions, mid, { tints:true, clues,
+  rowState: mc.rows.map((h, i) => st(h, clues.rows[i])), colState: mc.cols.map((h, i) => st(h, clues.cols[i])) });
+
+document.getElementById("tintOn").innerHTML = A.board(regions, mid, { tints:true, showClues:false });
+document.getElementById("tintOff").innerHTML = A.board(regions, mid, { tints:false, showClues:false });
+
+document.getElementById("mascot").innerHTML = A.fish("coral", "happy", 'width="84" height="84"');
+
+const pal = [["#7a4e32","outline"],["#8fdde6","water"],["#3fa9ba","surface"],["#f6fbfa","glass"],["#f7f2fb","tint"],["#fdf5e8","tint"],
+  ["#ff9f8a","coral"],["#ffd36b","sunny"],["#c9b0ee","lilac"],["#9fe0c0","mint"],["#ffb0c0","cheek"],["#dff3d4","clue ok"],["#ffe1e1","clue over"]];
+document.getElementById("palette").innerHTML = pal.map(([c, n]) => `<div class="sw"><i style="background:${c}"></i>${n}</div>`).join("");
+
+document.getElementById("fishes").innerHTML = Object.keys(A.FISH).map(n =>
+  `<div>${A.fish(n, "happy", 'width="72" height="72"')}<div class="lab">${n}</div></div>`).join("") +
+  `<div>${A.fish("sunny", "joy", 'width="72" height="72"')}<div class="lab">happy swim</div></div>`;
+document.getElementById("fishsizes").innerHTML = [28, 44, 72].map(s => `<div>${A.fish("lilac", "happy", `width="${s}" height="${s}"`)}<div class="lab">${s}px</div></div>`).join("") +
+  [10, 16, 24].map(s => `<div>${A.bubble(`width="${s}" height="${s}"`)}<div class="lab">${s}px</div></div>`).join("");
+
+// water states, one 2x2 tank each
+const t1 = [["a","a"],["a","a"]];
+const one = (w, lab) => `<div style="width:118px">${A.board(t1, w, { showClues:false })}<div class="lab">${lab}</div></div>`;
+document.getElementById("states").innerHTML =
+  one([[0,0],[0,0]], "empty") + one([[-1,0],[0,-1]], "air marks") + one([[0,0],[1,1]], "half full") + one([[1,1],[1,1]], "full to the lid");
+
+// pour frames: an L tank filling, drawn with a clip to fake mid-rise
+const L = [["a","b","b"],["a","a","b"],["a","a","a"]];
+const frames = [[[0,0,0],[0,0,0],[0,0,0]], [[0,0,0],[0,0,0],[1,1,1]], [[0,0,0],[1,1,0],[1,1,1]], [[1,0,0],[1,1,0],[1,1,1]]];
+document.getElementById("pour").innerHTML = frames.map((f, i) =>
+  `<div style="width:118px">${A.board(L, f, { showClues:false, pour: i === 1 ? {c:0,to:2} : i === 2 ? {c:0,to:1} : null })}<div class="lab">${["empty", "pours…", "rising…", "level set"][i]}</div></div>`).join("");
+
+// how to play mini example: 3x3, two tanks
+const hr = [["a","a","b"],["a","b","b"],["a","a","b"]];
+const hc = { rows:[0,1,3], cols:[2,1,1] };
+const steps = [
+  [[[0,0,0],[0,0,0],[1,1,0]], "<b>1</b>Tap a square: its tank fills up to that row. Water is flat, so the <em>whole row</em> of the tank fills.", {c:0,to:2}, [60, 80]],
+  [[[0,0,0],[1,0,0],[1,1,0]], "<b>2</b>Tap higher to raise the level. Tap the top water row to lower it.", null, [31, 61]],
+  [[[0,0,0],[1,0,0],[1,1,1]], "<b>3</b>Numbers say how many water squares each row and column has.", null, null],
+];
+document.getElementById("howto").innerHTML = steps.map(([w, txt, pour, tapAt], i) => {
+  const cc = counts3(w);
+  const svg = A.board(hr, w, { pour, clues:hc, rowState:cc.rows.map((h,k)=>st(h,hc.rows[k])), colState:cc.cols.map((h,k)=>st(h,hc.cols[k])) });
+  const tap = tapAt ? `<svg viewBox="0 0 30 30" style="position:absolute;left:${tapAt[0]}%;top:${tapAt[1]}%;width:34px;transform:translate(-50%,-50%)"><circle cx="15" cy="15" r="12" fill="none" stroke="#7a4e32" stroke-width="2" opacity=".45"/><circle cx="15" cy="15" r="6.5" fill="#fff" stroke="#7a4e32" stroke-width="2.2"/></svg>` : "";
+  return `<div class="step" style="flex:1"><div style="position:relative">${svg}${tap}</div><p>${txt}</p></div>`;
+}).join("");
+function counts3(w) { return { rows: w.map(r => r.filter(v => v === 1).length), cols: [0,1,2].map(c => w.filter(r => r[c] === 1).length) }; }
+
+// win
+const sc = counts(solution);
+document.getElementById("winboard").innerHTML = A.board(regions, solution, { tints:true, clues,
+  rowState: sc.rows.map(() => "ok"), colState: sc.cols.map(() => "ok"),
+  fish: [{r:0,c:3,name:"sunny",mood:"joy"},{r:4,c:1,name:"coral",mood:"joy",flip:true},{r:5,c:4,name:"lilac",mood:"joy"},{r:3,c:0,name:"mint",mood:"joy"},{r:1,c:2,name:"coral",mood:"joy",flip:true}],
+  bubbles: [{x:3.8,y:.35,size:.22},{x:4.1,y:.15,size:.14},{x:1.3,y:4.2,size:.2},{x:5.5,y:4.6,size:.24},{x:5.8,y:4.25,size:.14},{x:2.7,y:1.3,size:.18}] });
+</script>
+</body>
+</html>

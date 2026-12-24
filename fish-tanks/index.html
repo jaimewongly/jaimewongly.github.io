@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fish Tanks: an Aquarium logic puzzle</title>
+  <meta name="description" content="Fill the fish tanks one level at a time. A cozy Aquarium logic puzzle with chibi fish, 240 puzzles from 6×6 to 12×12.">
+  <meta property="og:title" content="Fish Tanks">
+  <meta property="og:description" content="Fill the fish tanks one level at a time. A cozy Aquarium logic puzzle with chibi fish.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://jaimewongly.github.io/fish-tanks/og-image.jpg?v=20261224art">
+  <meta property="og:url" content="https://jaimewongly.github.io/fish-tanks/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#e2f6fb">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=20261224art">
+  <link rel="stylesheet" href="css/house-frame.css?v=20261223ipad">
+  <style>
+    /* Fish Tanks: teal title; the coral fish swims at the plate's corner and blows bubbles */
+    .hf { --hf-title: #2f9fb0; --hf-shadow: #b9e3ea; }
+    .hf .hf-orn.mascot { left: -24px; top: -16px; width: 44px; height: 44px; padding: 0; border: 0; background: none; pointer-events: auto; cursor: pointer; }
+    .hf .hf-orn.mascot svg { width: 44px; height: 44px; }
+    .hf-bub { position: absolute; left: 14px; top: -10px; width: 8px; height: 8px; border-radius: 50%; border: 2px solid #5cc3d1; background: #effbfd; opacity: 0; animation: hf-rise 3.6s ease-out infinite; pointer-events: none; }
+    .hf-bub.b2 { left: 6px; width: 6px; height: 6px; animation-delay: 1.8s; }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header class="hf">
+    <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="helpBtn" aria-label="How to play">?</button></div>
+    <div class="hf-plate">
+      <h1 class="hf-name">Fish Tanks</h1><p class="hf-tag">an Aquarium logic puzzle</p>
+      <button class="mascot hf-orn" id="mascot" aria-label="Fish Tanks home"></button>
+      <i class="hf-bub b1" aria-hidden="true"></i><i class="hf-bub b2" aria-hidden="true"></i>
+    </div>
+    <div class="hf-side hf-r"><button class="hf-btn" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
+  </header>
+
+  <!-- puzzle picker -->
+  <main id="menu" class="screen">
+    <!-- 1. how to play: two equal choices; 2. the options both use; 3. the chosen one's own panel -->
+    <p class="ask" id="askLbl">How do you want to play?</p>
+    <div class="pm-modes" id="modes" role="radiogroup" aria-labelledby="askLbl">
+      <button class="pm-card" role="radio" data-m="levels"><span class="nm"><i data-hi="levels"></i> Levels</span><span class="ds">240 ready-made puzzles</span><span class="st" id="stLevels"></span></button>
+      <button class="pm-card" role="radio" data-m="endless"><span class="nm"><i data-hi="endless"></i> Endless</span><span class="ds">A new puzzle every time</span><span class="st" id="stEndless"></span></button>
+    </div>
+    <div class="opts">
+      <div class="optrow"><span class="lb" id="sizeLbl">Size</span><div class="tabs" id="sizeTabs" role="tablist" aria-labelledby="sizeLbl"></div></div>
+      <div class="optrow"><span class="lb" id="diffLbl">Difficulty</span><div class="tabs small" id="diffTabs" role="tablist" aria-labelledby="diffLbl"></div></div>
+    </div>
+    <section class="panel" aria-labelledby="panelTitle">
+      <h2 class="panel-h"><span id="panelTitle"></span><span class="cnt" id="menuNote"></span></h2>
+      <div class="list" id="list"></div>
+      <div id="endlessPanel" hidden>
+        <div class="stats"><div class="stat"><b id="eSolved">0</b><i>solved</i></div><div class="stat"><b id="eBest">–</b><i>best time</i></div></div>
+        <button class="big-play" id="endlessBtn"><span id="endlessTitle">Play a new puzzle</span><span class="sub" id="endlessSub"></span></button>
+        <button class="carry" id="carryBtn" hidden>Carry on with the one you started</button>
+        <p class="panel-note">Every Endless puzzle is brand new, with one answer you can reach by logic.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- playing -->
+  <main id="play" class="screen" hidden>
+    <div class="bar">
+      <button class="icon-btn" id="backBtn" aria-label="Back to puzzles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="bar-title"><strong id="pTitle"></strong><span id="pSub"></span></div>
+      <div class="timer" id="timer" aria-label="Time">0:00</div>
+    </div>
+    <div class="board-wrap" id="boardWrap">
+      <div id="board" aria-label="Puzzle board"></div>
+    </div>
+    <p class="status" id="status" aria-live="polite"></p>
+    <div class="win" id="win" hidden>
+      <div class="win-card" role="status" aria-labelledby="winTitle">
+        <div class="win-fish" id="winFish"></div>
+        <div class="win-words"><h2 id="winTitle">The fish are home!</h2><p id="winTime"></p></div>
+        <div class="sheet-btns">
+          <button class="btn" id="admireBtn">Admire it</button>
+          <button class="btn main" id="nextBtn">Next puzzle</button>
+        </div>
+      </div>
+    </div>
+    <div class="tools">
+      <div class="mode" role="radiogroup" aria-label="What a tap does">
+        <button id="modeWater" class="on" role="radio" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4.2 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 3-6.8 6-11Z" fill="#8fdde6" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/></svg>Water</button>
+        <button id="modeAir" role="radio" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" stroke="#c6a58c" stroke-width="3" stroke-linecap="round"/></svg>Air</button>
+      </div>
+      <button class="tool" id="undoBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H5V3M5.5 7.5A8 8 0 1 1 4 13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Undo</button>
+      <button class="tool" id="restartBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Restart</button>
+      <button class="tool" id="soundBtn" aria-pressed="true">Sound</button>
+    </div>
+  </main>
+</div>
+
+<!-- how to play -->
+<div class="modal" id="howto" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+    <h2 id="howTitle">How to play</h2>
+    <div class="how-board" id="howBoard"></div>
+    <p class="how-text" id="howText"></p>
+    <div class="dots" id="howDots"></div>
+    <p class="how-tip">Sure a square stays dry? Switch to <b><i data-hi="close"></i> Air</b> to mark it, or right-click / long-press.</p>
+    <div class="sheet-btns">
+      <button class="btn" id="howPrev">Back</button>
+      <button class="btn main" id="howNext">Next</button>
+    </div>
+  </div>
+</div>
+
+<!-- settings -->
+<div class="modal" id="settings" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <h2 id="setTitle">Settings</h2>
+    <label class="switch-row"><span>Colour the counts<small>green when a row or column is just right, soft red when it has too much water</small></span>
+      <input type="checkbox" id="optColours"><i></i></label>
+    <button class="btn danger" id="resetAll">Reset all progress</button>
+    <div class="sheet-btns"><button class="btn main" id="setClose">Done</button></div>
+  </div>
+</div>
+
+<script src="js/house-kit.js?v=2"></script>
+<script src="js/house-icons.js?v=2"></script>
+<script src="js/sea.js?v=20261223"></script>
+<script src="js/art.js?v=20261224art"></script>
+<script src="js/winfx.js?v=20261222w"></script>
+<script src="js/winsound.js?v=20261222w"></script>
+<script src="js/sound.js?v=20261223buzz"></script>
+<script src="js/puzzles.js?v=20261223"></script>
+<script src="js/gen.js?v=20261223"></script>
+<script src="js/game.js?v=20261224time"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>
