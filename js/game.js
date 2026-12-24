@@ -101,8 +101,15 @@
   }
 
   // ---------- the header ornament: a little cuckoo house whose bird pops out on a sink ----------
-  $('orn').innerHTML = `<img src="img/clock/header-cuckoo-house.svg?v=tg3" alt="">
+  $('orn').innerHTML = `<img src="img/clock/header-cuckoo-house.svg?v=tg4" alt="">
     <svg viewBox="0 0 36 40" aria-hidden="true"><g class="orn-bird"><circle cx="18" cy="14" r="5.2" fill="#c99560" stroke="${O}" stroke-width="1.6"/><path d="M16.6 14.6 18 16.8l1.4-2.2Z" fill="#ffad5c" stroke="${O}" stroke-width="1"/><ellipse cx="16" cy="12.6" rx=".9" ry="1.4" fill="${O}"/><ellipse cx="20" cy="12.6" rx=".9" ry="1.4" fill="${O}"/></g></svg>`;
+  // the header's little ornament: the cuckoo house, or each world's own (train signal, chocolate, acorn...)
+  const ORN_HOME = $('orn').innerHTML;
+  function setOrn(W) {
+    const src = W && W.header;
+    $('orn').innerHTML = src ? `<img src="${src}?v=tg4" alt="">` : ORN_HOME;
+    document.querySelector('.card-house').src = (src || 'img/clock/header-cuckoo-house.svg') + '?v=tg4';
+  }
   function ornPop() { const o = $('orn'); o.classList.remove('orn-pop'); void o.offsetWidth; if (!REDUCED) o.classList.add('orn-pop'); }
 
   // ---------- canvas ----------
@@ -182,7 +189,7 @@
       b.style.left = x + 'px'; b.style.top = y - 84 + 'px';
       let note = 'On its way';
       if (ready) { const w = wsave(m.id); note = w.at > 0 && w.at < 9 ? `Hole ${w.at + 1} of 9` : w.best ? `Best: ${w.best}` : '9 holes'; }
-      b.innerHTML = `<img src="img/ui/sign-${m.sign}.svg?v=tg3" alt=""><span>${m.name}</span><span class="w-note">${note}</span>`;
+      b.innerHTML = `<img src="img/ui/sign-${m.sign}.svg?v=tg4" alt=""><span>${m.name}</span><span class="w-note">${note}</span>`;
       if (ready) { b.setAttribute('aria-label', `${m.name}, ${note}`); b.addEventListener('click', () => { SND.tap(); startWorld(m.id); }); }
       box.appendChild(b);
     });
@@ -204,7 +211,7 @@
   $('freshBtn').addEventListener('click', () => { const id = curWorld(), w = wsave(id); w.at = 0; w.scores = []; w.cur = null; persist(); startWorld(id); });
 
   function startWorld(id) {
-    S.wid = id; S.world = window.TG_WORLDS[id]; ART.use(id);
+    S.wid = id; S.world = window.TG_WORLDS[id]; ART.use(id); setOrn(S.world);
     SAVE.last = id; persist();
     document.body.className = 'w-' + id;
     $('caddieFace').innerHTML = ''; $('capyFace').innerHTML = '';
@@ -297,6 +304,7 @@
     if (kind === 'wall') { if (!quiet) SND.wall(imp, S.world.rail); if (imp > 140) hap('light'); }
     else if (kind === 'tunnel') { SND.hit('whoosh', imp); hap('light'); }
     else if (kind === 'tile') { SND.note(obj && obj.note); hap('select'); if (obj) obj.glow = 1; }
+    else if (kind === 'board') { SND.hit(S.world.boardSound || 'toot', 380); hap('light'); }
     else if (kind === 'drop') { SND.hit(S.world.drop || 'whoosh', 400); hap('medium'); }
     else {
       const v = (S.world.sounds && S.world.sounds[kind]) || VOICE[kind] || 'thup';
@@ -371,14 +379,16 @@
     $('mapBtn2').textContent = nextW && window.TG_WORLDS[nextW.id] ? 'Next world' : 'World map';
     $('worldCard').hidden = true;
     $('winFriend').classList.remove('on');
-    fullFriend($('winFriend'), 'capy', true);
-    $('winFriend').classList.toggle('duo', S.wid !== 'clock');
-    if (S.wid !== 'clock' && VISIT) {   // the world's caddie joins Capy for the ta-da
+    const solo = soloCapy();   // in Space, Capy is the caddie too: just one Capy, in his planet hat
+    fullFriend($('winFriend'), 'capy', solo ? (S.world.caddieHat || 'planet') : true);
+    $('winFriend').classList.toggle('duo', S.wid !== 'clock' && !solo);
+    if (S.wid !== 'clock' && !solo && VISIT) {   // the world's caddie joins Capy for the ta-da
       const c = VISIT.drawFriend(S.world.caddie, { viewBox: '-20 -40 240 290' });
       if (c) $('winFriend').innerHTML += withHat(c, S.world.caddieHat || false);
     }
     $('winHost').hidden = false;
-    show2 = (S.wid === 'clock' ? window.WINS.world : window.WINS.generic)({ world: S.world, wid: S.wid, host: $('winHost'), cv: $('winCv'), friend: $('winFriend'), skip: $('winSkip'), card: $('worldCard'),
+    const show = S.wid === 'clock' ? window.WINS.world : (window.WINS_KIT && window.WINS_KIT[S.wid]) || window.WINS.generic;
+    show2 = show({ world: S.world, wid: S.wid, host: $('winHost'), cv: $('winCv'), friend: $('winFriend'), skip: $('winSkip'), card: $('worldCard'),
       theme: ART.T, scores, reduced: REDUCED, manual: MANUAL, onCard: () => { $('worldCard').hidden = false; } });
   }
   function closeWin() { if (show2) show2.stop(); show2 = null; $('winHost').hidden = true; }
@@ -394,16 +404,20 @@
   });
 
   // ---------- update loop ----------
-  let acc = 0, doorWas = {};
+  let acc = 0, doorWas = {}, ambT = 6;
   function update(dt) {
     acc += dt;
+    // each world's quiet background sound, now and then while you play (never during a card or the win)
+    if (S.world && S.world.amb && (S.phase === 'ready' || S.phase === 'roll') && !MANUAL && (ambT -= dt) < 0) { ambT = 9 + Math.random() * 8; SND.amb(S.world.amb); }
     const ev = [];
     while (acc >= PH.DT) {
       acc -= PH.DT;
       S.t += PH.DT;
       if (S.phase === 'ready' || S.phase === 'roll') {
         ev.length = 0;
+        const rodeWas = S.ball.ride;
         const r = PHY.step(S.ball, S.h, S.t, PH.DT, ev);
+        if (S.ball.ride && S.ball.ride !== rodeWas && S.ball.ride.kind && S.phase === 'roll') feel('board', 0, S.ball.ride);
         for (const [k, imp, obj] of ev) feel(k, imp, obj);
         if (S.phase === 'roll' && (S.rollT += PH.DT) > PH.MAX_ROLL) { S.ball.vx = 0; S.ball.vy = 0; }
         if (r === 'sink') { sink(); acc = 0; break; }
@@ -473,6 +487,7 @@
   if (SAVE.sound === false) SND.set(false);
   if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.tap());
   ART.onReady = () => { if (S.h) resize(); };
+  if (window.KIT_ART) KIT_ART.onReady = () => { if (S.h) resize(); };
   buildMap(); show('map');
   loadVisit().then((v) => {
     VISIT = v;

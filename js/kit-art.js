@@ -6,16 +6,16 @@ window.KIT_ART = (() => {
   const A = () => window.ART, P = () => window.TG_PHYS;
   const base = { kit: true, ball: '#fffaf3', cup: '#5a4636', flag: '#e8694f', mark: '#7a4e32' };
   const THEMES = {
-    train: { ...base, id: 'train', floor: '#e9dcc4', floor2: '#f3ead8', plank: '#d8c7a7', rail: '#7d8fa3', railHi: '#a3b4c6', block: '#8c6a52', blockTop: '#a8836a',
+    train: { ...base, id: 'train', floor: '#f1e5d0', floor2: '#f8f0e1', plank: '#dfcfb2', rail: '#d97a5e', railHi: '#eb9c82', railLo: '#b85e46', bolt: '#fff1d6', flag: '#4f8fd9', bed: '#cdb99a', bed2: '#b9a483', caddieSide: -1, block: '#8c6a52', blockTop: '#a8836a',
       slope: '#e2d2b4', chevron: '#bba47f', slow: '#cdbb9a', brass: '#f2c75c', brassIn: '#fff1c9', track: '#8c6a52', sleeper: '#b48a66',
       confetti: ['#e8694f', '#f2c75c', '#8fc8ee', '#9bd583', '#fffaf3'], floorStyle: 'tiles' },
-    choc: { ...base, id: 'choc', floor: '#f6e3c4', floor2: '#fbefd9', plank: '#ead2ac', rail: '#c9953e', railHi: '#efc66a', block: '#7a4a32', blockTop: '#96603f',
+    choc: { ...base, id: 'choc', floor: '#fbeed6', floor2: '#fff6e6', plank: '#f3e0bc', rail: '#dba330', railHi: '#f2c25a', railLo: '#b9832a', bolt: '#ffe29a', flag: '#e0607e', block: '#7a4a32', blockTop: '#96603f',
       slope: '#f0d6b8', chevron: '#d9a87c', slow: '#c98a3f', brass: '#efc15a', brassIn: '#fff1c9', paper: '#fdf6ea', truffle: '#6b3f2a', truffle2: '#8a5638',
       confetti: ['#efc15a', '#8a5638', '#ffb0c0', '#fff4dc', '#e8694f'], floorStyle: 'paper' },
     castle: { ...base, id: 'castle', floor: '#ddd6c8', floor2: '#e9e3d6', plank: '#c8bfae', rail: '#8f8a83', railHi: '#b2ada4', block: '#7d776f', blockTop: '#9a948b',
       slope: '#d3cbbb', chevron: '#ada391', slow: '#b9c9a0', brass: '#e7bd55', brassIn: '#fff1c9', carpet: '#c4574a', glass: ['#8fc8ee', '#f6d36b', '#9bd583', '#e8694f', '#b9a3e3'],
       flag: '#5b7fc4', confetti: ['#5b7fc4', '#e7bd55', '#c4574a', '#9bd583', '#fffaf3'], floorStyle: 'stone' },
-    tree: { ...base, id: 'tree', floor: '#c48d5c', floor2: '#d29d6b', plank: '#a8723f', rail: '#8b5a3a', railHi: '#a8723f', block: '#7a4e32', blockTop: '#96603f',
+    tree: { ...base, id: 'tree', floor: '#dcae78', floor2: '#e6bd8b', plank: '#c69462', rail: '#9a6846', railHi: '#b98560', railLo: '#7f5236', flag: '#f7c948', gap: true, block: '#7a4e32', blockTop: '#96603f',
       slope: '#9bd583', chevron: '#6fae55', slow: '#b9d98a', brass: '#e2b24f', brassIn: '#fff1c9',
       confetti: ['#9bd583', '#7cc46a', '#e2b24f', '#e8694f', '#fffaf3'], floorStyle: 'bark' },
     space: { ...base, id: 'space', floor: '#3e4c86', floor2: '#4a5a98', plank: '#5566a6', rail: '#6c5ca6', railHi: '#8b7cc4', block: '#2f3a6a', blockTop: '#45528a',
@@ -32,6 +32,28 @@ window.KIT_ART = (() => {
       confetti: ['#e8694f', '#efc15a', '#8fc8ee', '#9bd583', '#fffaf3'], floorStyle: 'boards' },
   };
 
+  // ---- the artists' pieces for each world (img/<world>/, from manifest.json); a drawn stand-in until each loads ----
+  const SETS = {
+    train: { 'floor': ['train/train-floor.svg', 0, 0], 'track': ['train/train-track.svg', 0, 22], 'engine': ['train/train-engine.svg', 40, 20], 'carriage-blue': ['train/train-carriage-blue.svg', 32, 20], 'carriage-yellow': ['train/train-carriage-yellow.svg', 32, 20], 'signal-stop': ['train/train-signal-stop.svg', 15, 56], 'signal-go': ['train/train-signal-go.svg', 15, 56], 'turntable': ['train/train-turntable.svg', 50, 50], 'tunnel': ['train/train-tunnel.svg', 36, 50], 'platform': ['train/train-platform.svg', 66, 20], 'suitcase': ['train/train-suitcase.svg', 20, 16], 'suitcase-squash': ['train/train-suitcase-squash.svg', 23, 16], 'barrel': ['train/train-barrel.svg', 17, 17], 'barrel-squash': ['train/train-barrel-squash.svg', 19.5, 17], 'cad-flag': ['train/baba-flag.svg', 150, 286], 'cad-cheer': ['train/baba-cheer.svg', 150, 286], 'cad-roll': ['train/baba-roll.svg', 150, 286] },
+    choc: { 'floor': ['chocolate/chocolate-floor.svg', 0, 0], 'paper-cup': ['chocolate/chocolate-paper-cup.svg', 30, 30], 'truffle-dark': ['chocolate/chocolate-truffle-dark.svg', 17, 17], 'truffle-dark-squash': ['chocolate/chocolate-truffle-dark-squash.svg', 19.5, 17], 'truffle-milk': ['chocolate/chocolate-truffle-milk.svg', 17, 17], 'truffle-milk-squash': ['chocolate/chocolate-truffle-milk-squash.svg', 19.5, 17], 'truffle-white': ['chocolate/chocolate-truffle-white.svg', 17, 17], 'truffle-white-squash': ['chocolate/chocolate-truffle-white-squash.svg', 19.5, 17], 'caramel': ['chocolate/chocolate-caramel.svg', 48, 32], 'caramel-small': ['chocolate/chocolate-caramel-small.svg', 28, 22], 'ribbon': ['chocolate/chocolate-ribbon.svg', 0, 14], 'bow': ['chocolate/chocolate-bow.svg', 32, 24], 'lid': ['chocolate/chocolate-lid.svg', 110, 80], 'sprinkles': ['chocolate/chocolate-sprinkles.svg', 32, 32], 'cad-flag': ['chocolate/skunky-flag.svg', 150, 286], 'cad-cheer': ['chocolate/skunky-cheer.svg', 150, 286], 'cad-roll': ['chocolate/skunky-roll.svg', 150, 286] },
+    tree: { 'floor': ['treetop/treetop-floor.svg', 0, 0], 'leaf-bridge': ['treetop/treetop-leaf-bridge.svg', 60, 32], 'leaf-bridge-dip': ['treetop/treetop-leaf-bridge-dip.svg', 60, 32], 'knothole': ['treetop/treetop-knothole.svg', 30, 30], 'acorn': ['treetop/treetop-acorn.svg', 18, 22], 'acorn-squash': ['treetop/treetop-acorn-squash.svg', 21, 22], 'acorn-big': ['treetop/treetop-acorn-big.svg', 24, 29], 'acorn-big-squash': ['treetop/treetop-acorn-big-squash.svg', 28, 29], 'caterpillar': ['treetop/treetop-caterpillar.svg', 36, 17], 'caterpillar-bunch': ['treetop/treetop-caterpillar-bunch.svg', 31, 17], 'leaf-cluster': ['treetop/treetop-leaf-cluster.svg', 35, 50], 'blossom': ['treetop/treetop-blossom.svg', 11, 11], 'leaf-fall-a': ['treetop/treetop-leaf-fall-a.svg', 18, 15], 'leaf-fall-b': ['treetop/treetop-leaf-fall-b.svg', 18, 15], 'cad-flag': ['treetop/hazel-flag.svg', 150, 286], 'cad-cheer': ['treetop/hazel-cheer.svg', 150, 286], 'cad-roll': ['treetop/hazel-roll.svg', 150, 286] },
+  };
+  // (the caddie poses are drawn in a 300-unit box whose viewBox starts at -50, so the feet anchor 100,236 becomes 150,286)
+  const SP = {}; let onReady = null;
+  const ready = Promise.all(Object.entries(SETS).flatMap(([w, set]) => Object.entries(set).map(([k, [src, ax, ay]]) => new Promise((res) => {
+    const im = new Image();
+    im.onload = () => { (SP[w] = SP[w] || {})[k] = { im, ax, ay, w: im.naturalWidth || im.width, h: im.naturalHeight || im.height }; res(); };
+    im.onerror = () => res();
+    im.src = 'img/' + src + '?v=tg4';
+  })))).then(() => { if (onReady) onReady(); });
+  const has = (T, k) => !!(SP[T.id] && SP[T.id][k]);
+  function sp(ctx, T, k, x, y, s = 1, rot = 0, sy) {
+    const p = SP[T.id] && SP[T.id][k]; if (!p) return false;
+    ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot); ctx.scale(s, sy || s);
+    ctx.drawImage(p.im, -p.ax, -p.ay, p.w, p.h); ctx.restore();
+    return true;
+  }
+
   const poly = (ctx, p) => { ctx.beginPath(); p.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); };
   const circ = (ctx, x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); };
   const rng = (seed) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);   // still decoration, frame to frame
@@ -46,6 +68,11 @@ window.KIT_ART = (() => {
   function floor(ctx, h, T, px) {
     ctx.fillStyle = T.floor; poly(ctx, h.course); ctx.fill();
     ctx.save(); poly(ctx, h.course); ctx.clip();
+    const tile = SP[T.id] && SP[T.id].floor;
+    if (tile) {
+      for (let y = 0; y < 600; y += 96) for (let x = 0; x < 360; x += 120) ctx.drawImage(tile.im, x, y, 120, 96);
+      return slowAndSlopes(ctx, h, T, px);
+    }
     const r = rng(7 + (h.tee[0] | 0) * 31 + (h.cup[1] | 0));
     ctx.lineWidth = px(1.6); ctx.strokeStyle = T.plank;
     switch (T.floorStyle) {
@@ -82,12 +109,33 @@ window.KIT_ART = (() => {
         for (let y = 0, row = 0; y < 600; y += 30, row++) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(360, y); ctx.stroke(); for (let x = 60 + (row % 2) * 90; x < 360; x += 180) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 30); ctx.stroke(); } }
         break;
     }
+    slowAndSlopes(ctx, h, T, px, true);
+  }
+  function slowAndSlopes(ctx, h, T, px, clipped) {
+    if (!clipped) { ctx.save(); poly(ctx, h.course); ctx.clip(); }
     for (const s of h.slow) {   // caramel, moss, sand...
+      if (T.id === 'choc' && has(T, 'caramel')) {   // the artist's caramel puddles, stretched to fit
+        const big = s.r ? s.r > 30 : s.w > 70, k = big ? 'caramel' : 'caramel-small', P0 = SP[T.id][k];
+        if (s.r) sp(ctx, T, k, s.x, s.y, (s.r * 2) / (P0.w * 0.92), 0, (s.r * 2) / (P0.h * 0.92));
+        else sp(ctx, T, k, s.x + s.w / 2, s.y + s.h / 2, s.w / (P0.w * 0.92), 0, s.h / (P0.h * 0.92));
+        continue;
+      }
       ctx.fillStyle = T.slow;
       if (s.r) blob(ctx, s.x, s.y, s.r); else { ctx.beginPath(); ctx.roundRect(s.x, s.y, s.w, s.h, 18); }
       ctx.fill(); ctx.strokeStyle = 'rgba(122,78,50,.35)'; ctx.lineWidth = px(1.5); ctx.stroke();
     }
-    for (const s of h.slopes) { ctx.fillStyle = T.slope; ctx.beginPath(); ctx.roundRect(s.x, s.y, s.w, s.h, 10); ctx.fill(); }
+    for (const s of h.slopes) {
+      if (T.id === 'choc' && has(T, 'ribbon')) { ribbon(ctx, s, T); continue; }
+      ctx.fillStyle = T.slope; ctx.beginPath(); ctx.roundRect(s.x, s.y, s.w, s.h, 10); ctx.fill();
+    }
+    ctx.restore();
+  }
+  // a ribbon slope: the artist's ribbon tiled along the push, its arrows showing the way
+  function ribbon(ctx, s, T) {
+    const ang = Math.atan2(s.ay, s.ax), along = Math.abs(Math.cos(ang)) > 0.7, L = along ? s.w : s.h, Wd = along ? s.h : s.w;
+    ctx.save(); ctx.translate(s.x + s.w / 2, s.y + s.h / 2);
+    ctx.rotate(along ? (s.ax < 0 ? Math.PI : 0) : (s.ay < 0 ? -Math.PI / 2 : Math.PI / 2));
+    for (let x = -L / 2; x < L / 2 - 1; x += 96) { const w = Math.min(96, L / 2 - x); ctx.drawImage(SP.choc.ribbon.im, 0, 0, w, 28, x, -Wd / 2, w, Wd); }
     ctx.restore();
   }
 
@@ -98,12 +146,29 @@ window.KIT_ART = (() => {
       if (T.id === 'tea') scallops(ctx, h, T, px);
       poly(ctx, h.course); ctx.strokeStyle = OUT; ctx.lineWidth = W + px(4); ctx.stroke();
       ctx.strokeStyle = T.rail; ctx.lineWidth = W; ctx.stroke();
+      bolts(ctx, h, T, px);
       return;
     }
     for (let i = 0; i < n; i++) {
       const e = h.edges[i]; if (e.open) continue;
       ctx.beginPath(); ctx.moveTo(e[0], e[1]); ctx.lineTo(e[2], e[3]);
       ctx.strokeStyle = OUT; ctx.lineWidth = W + px(4); ctx.stroke(); ctx.strokeStyle = T.rail; ctx.lineWidth = W; ctx.stroke();
+    }
+    bolts(ctx, h, T, px);
+  }
+  // little cream bolts along the outer half of each railed side (the train station's look; gold dots on the box)
+  function bolts(ctx, h, T, px) {
+    if (!T.bolt) return;
+    for (const e of h.edges.slice(0, h.course.length)) {
+      if (e.open) continue;
+      const L = Math.hypot(e[2] - e[0], e[3] - e[1]); if (L < 50) continue;
+      const ang = Math.atan2(e[3] - e[1], e[2] - e[0]); let nx = Math.sin(ang), ny = -Math.cos(ang);
+      if (P().inPoly(h.course, (e[0] + e[2]) / 2 + nx * 4, (e[1] + e[3]) / 2 + ny * 4)) { nx = -nx; ny = -ny; }
+      const n = Math.max(1, Math.round(L / 90));
+      for (let k = 0; k < n; k++) {
+        const q = (k + 0.5) / n; circ(ctx, e[0] + (e[2] - e[0]) * q + nx * 4, e[1] + (e[3] - e[1]) * q + ny * 4, 2.3);
+        ctx.fillStyle = T.bolt; ctx.fill(); ctx.lineWidth = px(1.2); ctx.strokeStyle = OUT; ctx.stroke();
+      }
     }
   }
   // the tea party's tablecloth: a scalloped edge hanging outside the rail (Jaime's pick)
@@ -127,14 +192,25 @@ window.KIT_ART = (() => {
     const d = h.decor || {};
     rails(ctx, h, T, px);
     floor(ctx, h, T, px);
-    for (const dr of h.drops) {   // water or a gap inside the course
+    for (const dr of h.drops) {   // water, a track bed, or a gap inside the course
+      if (T.gap) {   // the treetop: cut the branch away so the leaves below show through
+        ctx.save(); ctx.globalCompositeOperation = 'destination-out'; poly(ctx, dr); ctx.fill(); ctx.restore();
+        continue;
+      }
+      if (T.bed) {
+        poly(ctx, dr); ctx.fillStyle = T.bed; ctx.fill();
+        ctx.save(); poly(ctx, dr); ctx.clip(); const b = bbox(dr), r = rng(5 + (b.x0 | 0));
+        ctx.fillStyle = T.bed2; for (let i = 0; i < (b.x1 - b.x0) * (b.y1 - b.y0) / 120; i++) { circ(ctx, b.x0 + r() * (b.x1 - b.x0), b.y0 + r() * (b.y1 - b.y0), 1 + r() * 1.4); ctx.fill(); }
+        ctx.restore(); poly(ctx, dr); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
+        continue;
+      }
       poly(ctx, dr); ctx.fillStyle = T.water || '#bfe3f7'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
       ctx.save(); poly(ctx, dr); ctx.clip(); ctx.strokeStyle = T.water2 || '#d8eefa'; ctx.lineWidth = px(2.4);
       const b = bbox(dr);
       for (let y = b.y0 + 14, row = 0; y < b.y1; y += 22, row++) for (let x = b.x0 + (row % 2) * 20; x < b.x1; x += 44) { ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 7, y - 5, x + 14, y); ctx.quadraticCurveTo(x + 21, y + 5, x + 28, y); ctx.stroke(); }
       ctx.restore();
     }
-    if (d.tracks) for (const tr of d.tracks) track(ctx, tr, T, px);
+    if (d.tracks) for (const tr of d.tracks) track(ctx, tr, T, px, h);
     if (d.carpet) {
       const c = d.carpet; ctx.beginPath(); ctx.roundRect(c[0], c[1], c[2], c[3], 8); ctx.fillStyle = T.carpet; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
       ctx.strokeStyle = T.brass; ctx.setLineDash([2, 6]); ctx.beginPath(); ctx.roundRect(c[0] + 6, c[1] + 6, c[2] - 12, c[3] - 12, 5); ctx.stroke(); ctx.setLineDash([]);
@@ -160,20 +236,44 @@ window.KIT_ART = (() => {
       ctx.lineWidth = px(2.2); ctx.strokeStyle = OUT; ctx.stroke();
       ctx.beginPath(); ctx.moveTo(tl.x + 3, tl.y + 3); ctx.lineTo(tl.x + tl.w - 3, tl.y + tl.h - 3); ctx.moveTo(tl.x + tl.w - 3, tl.y + 3); ctx.lineTo(tl.x + 3, tl.y + tl.h - 3); ctx.lineWidth = px(1.4); ctx.stroke();
     }
-    for (const tn of h.tunnels) { arch(ctx, tn.ax, tn.ay, tn.r, T, px, false); arch(ctx, tn.bx, tn.by, tn.r, T, px, true); }
+    for (const tn of h.tunnels) {
+      if (has(T, 'tunnel')) {   // the opening faces down in the art: turn it to face the way in, and the way out
+        const s = (tn.r * 2.2) / 44, fa = tn.fa != null ? tn.fa : Math.PI / 2, fo = tn.out != null ? tn.out : -Math.PI / 2;
+        sp(ctx, T, 'tunnel', tn.ax - Math.cos(fa) * tn.r * 1.0, tn.ay - Math.sin(fa) * tn.r * 1.0, s, fa - Math.PI / 2);
+        sp(ctx, T, 'tunnel', tn.bx - Math.cos(fo) * tn.r * 1.0, tn.by - Math.sin(fo) * tn.r * 1.0, s, fo - Math.PI / 2);
+      } else { arch(ctx, tn.ax, tn.ay, tn.r, T, px, false); arch(ctx, tn.bx, tn.by, tn.r, T, px, true); }
+    }
+    for (const br of h.bridges || []) {   // a leaf laid across a gap
+      if (!sp(ctx, T, 'leaf-bridge', br.x + br.w / 2, br.y + br.h / 2, Math.max(br.w, br.h) / 112, br.h > br.w ? Math.PI / 2 : 0, Math.min(br.w, br.h) / 52)) {
+        ctx.beginPath(); ctx.roundRect(br.x, br.y, br.w, br.h, 12); ctx.fillStyle = '#7cc46a'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
+      }
+    }
+    for (const pr of d.props || []) sp(ctx, T, pr.k, pr.x, pr.y, pr.s || 1, pr.rot || 0);
     poly(ctx, h.course); ctx.strokeStyle = OUT; ctx.lineWidth = px(2); ctx.stroke();
     for (const b of h.blocks) block(ctx, b, T, px);
-    if (d.lid) lid(ctx, d.lid, T, px);
+    if (d.lid) { const l = d.lid; if (!sp(ctx, T, 'lid', l[0] + l[2] / 2, l[1] + l[3] / 2, l[2] / 212, l[4] || 0, l[3] / 152)) lid(ctx, l, T, px); }
     if (!A().spr(ctx, 'tee', h.tee[0], h.tee[1], 0.68)) { ctx.beginPath(); ctx.roundRect(h.tee[0] - 17, h.tee[1] - 11, 34, 22, 7); ctx.fillStyle = T.floor2; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = T.plank; ctx.stroke(); }
     const C = P().PH.CUP;
-    if (T.id === 'choc') {         // every cup is a paper sweet cup
+    if (T.id === 'choc' && sp(ctx, T, 'paper-cup', h.cup[0], h.cup[1], (C + 9) / 25)) { /* the artist's paper cup */ }
+    else if (T.id === 'tree' && sp(ctx, T, 'knothole', h.cup[0], h.cup[1], (C + 9) / 25)) { /* a knothole in the branch */ }
+    else if (T.id === 'choc') {         // every cup is a paper sweet cup
       circ(ctx, h.cup[0], h.cup[1], C + 8); ctx.fillStyle = T.paper; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
       ctx.lineWidth = px(1.2);
       for (let k = 0; k < 16; k++) { const a = (k / 16) * TAU; ctx.beginPath(); ctx.moveTo(h.cup[0] + Math.cos(a) * (C + 2), h.cup[1] + Math.sin(a) * (C + 2)); ctx.lineTo(h.cup[0] + Math.cos(a) * (C + 7), h.cup[1] + Math.sin(a) * (C + 7)); ctx.stroke(); }
     }
     if (!A().spr(ctx, 'cup', h.cup[0], h.cup[1], C / 15)) { circ(ctx, h.cup[0], h.cup[1], C); ctx.fillStyle = T.cup; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke(); }
   }
-  function track(ctx, tr, T, px) {
+  function track(ctx, tr, T, px, h) {
+    if (has(T, 'track')) {
+      const P0 = SP[T.id].track; ctx.save(); if (h) { poly(ctx, h.course); ctx.clip(); }
+      for (let i = 0; i < tr.length - 1; i++) {
+        const [ax, ay] = tr[i], [bx, by] = tr[i + 1], L = Math.hypot(bx - ax, by - ay);
+        ctx.save(); ctx.translate(ax, ay); ctx.rotate(Math.atan2(by - ay, bx - ax));
+        for (let x = 0; x < L; x += 48) ctx.drawImage(P0.im, 0, 0, Math.min(48, L - x), 44, x, -22, Math.min(48, L - x), 44);
+        ctx.restore();
+      }
+      ctx.restore(); return;
+    }
     for (let i = 0; i < tr.length - 1; i++) {
       const [ax, ay] = tr[i], [bx, by] = tr[i + 1], L = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / L, uy = (by - ay) / L;
       for (let dd = 6; dd < L; dd += 16) { const x = ax + ux * dd, y = ay + uy * dd; ctx.beginPath(); ctx.moveTo(x - uy * 14, y + ux * 14); ctx.lineTo(x + uy * 14, y - ux * 14); ctx.strokeStyle = T.sleeper; ctx.lineWidth = 6; ctx.stroke(); }
@@ -203,9 +303,10 @@ window.KIT_ART = (() => {
 
   // ---------------- the live layer ----------------
   function drawLive(ctx, S, px, reduced, T) {
-    const h = S.h, t = S.t;
+    const h = S.h, t = S.t; S0 = S;
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     for (const s of h.slopes) {
+      if (T.id === 'choc' && has(T, 'ribbon')) continue;   // the ribbon's own arrows show the push
       const ang = Math.atan2(s.ay, s.ax), o = reduced ? 0 : ((t * 14) % 10) - 5;
       ctx.save(); ctx.beginPath(); ctx.roundRect(s.x, s.y, s.w, s.h, 10); ctx.clip();
       ctx.strokeStyle = T.chevron; ctx.lineWidth = px(3);
@@ -220,19 +321,39 @@ window.KIT_ART = (() => {
     const near = Math.hypot(S.ball.x - h.cup[0], S.ball.y - h.cup[1]) < 70 && S.phase === 'roll';
     const hop = S.flagHop ? Math.abs(Math.sin((1 - S.flagHop) * Math.PI * 6)) * 7 * S.flagHop : 0;
     ctx.globalAlpha = near ? 0.35 : 1;
-    const fx = h.cup[0] + 2, fy = h.cup[1] - 2 - hop;
+    // the world's caddie stands by the cup (the flag flies away from them)
+    const side = T.caddieSide || 1, cheer = S.phase === 'sinking' || S.phase === 'card';
+    const fs = 1, held = has(T, 'cad-flag');   // a caddie in the art holds the flag themselves
+    const fx = h.cup[0] + 2 * fs, fy = h.cup[1] - 2 - hop;
+    if (!held) {
     ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy - 36); ctx.strokeStyle = OUT; ctx.lineWidth = px(3.4); ctx.stroke();
     ctx.strokeStyle = '#fff8e8'; ctx.lineWidth = px(1.2); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(fx + 1, fy - 36); ctx.lineTo(fx + 22, fy - 29); ctx.lineTo(fx + 1, fy - 22); ctx.closePath();
+    ctx.beginPath(); ctx.moveTo(fx + fs, fy - 36); ctx.lineTo(fx + 22 * fs, fy - 29); ctx.lineTo(fx + fs, fy - 22); ctx.closePath();
     ctx.fillStyle = T.flag; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
+    } else {
+      const bob = cheer && !reduced ? Math.abs(Math.sin(t * 7)) * 3 : 0;
+      sp(ctx, T, cheer ? 'cad-cheer' : 'cad-flag', h.cup[0] + side * 30, h.cup[1] + 13 - bob - hop, 0.22);
+    }
     ctx.globalAlpha = 1;
+    // signals: green while the train is in front of them, so you know when to putt
+    for (const sg of (h.decor && h.decor.signals) || []) {
+      const m = h.movers[sg.m], p = m && P().platAt(m, t), go = p && Math.abs(p.x - sg.at) < m.w / 2 - 14;
+      if (!sp(ctx, T, go ? 'signal-go' : 'signal-stop', sg.x, sg.y, 0.8)) { circ(ctx, sg.x, sg.y - 30, 6); ctx.fillStyle = go ? '#9bd583' : '#e8694f'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke(); }
+    }
     for (const c of h.bumpers) bumper(ctx, c, t, T, px, reduced);
     for (const m of h.movers) if (m.type !== 'platform') mover(ctx, m, t, T, px, reduced);
     if (h.decor && h.decor.beam) beam(ctx, h.decor.beam, t, reduced);
   }
 
+  const BSPR = { suitcase: 'suitcase', barrel: 'barrel', acorn: 'acorn', acornBig: 'acorn-big' };
   function bumper(ctx, c, t, T, px, reduced) {
     const hit = c.hit || 0, r = c.r;
+    const key = c.kind === 'truffle' ? 'truffle-' + (c.flavor || 'dark') : BSPR[c.kind];
+    if (key && has(T, key)) {   // the artist's piece, with its squash frame on a hit
+      const base = SP[T.id][key], sz = c.kind === 'suitcase' ? (r * 2.6) / base.w : c.kind.startsWith('acorn') ? (r * 2.25) / base.w : (r * 2) / 28;
+      sp(ctx, T, hit > 0.25 && has(T, key + '-squash') ? key + '-squash' : key, c.x, c.y, sz, c.rot || 0);
+      return;
+    }
     ctx.save(); ctx.translate(c.x, c.y); ctx.scale(1 + 0.14 * hit, 1 - 0.12 * hit);
     ctx.lineWidth = px(2); ctx.strokeStyle = OUT;
     const dot = (x, y, s, col) => { circ(ctx, x, y, s); ctx.fillStyle = col; ctx.fill(); };
@@ -304,6 +425,11 @@ window.KIT_ART = (() => {
       if (m.kind === 'cloud' || m.kind === 'banner') { ctx.beginPath(); ctx.moveTo(m.ax, m.ay); ctx.lineTo(m.bx, m.by); ctx.setLineDash([2, 9]); ctx.strokeStyle = T.plank; ctx.lineWidth = 3; ctx.stroke(); ctx.setLineDash([]); }
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
       if (m.kind === 'train') train(ctx, L, r, T, px);
+      else if (m.kind === 'caterpillar' && has(T, 'caterpillar')) {
+        const dir = Math.sign(p.vx * Math.cos(p.a) + p.vy * Math.sin(p.a)) || m.dir || 1; m.dir = dir;
+        const bunch = (m.hitT != null && t - m.hitT < 0.4) || (!reduced && Math.hypot(p.vx, p.vy) > 0.5 && Math.floor(t * 1.6) % 2 === 1);
+        ctx.scale(dir, 1); sp(ctx, T, bunch ? 'caterpillar-bunch' : 'caterpillar', 0, 0, (L + 2 * r) / 66);
+      }
       else if (m.kind === 'caterpillar') caterpillar(ctx, L, r, px, t, reduced, Math.sign(p.vx * Math.cos(p.a) + p.vy * Math.sin(p.a)) || 1);
       else if (m.kind === 'banner') { ctx.beginPath(); ctx.roundRect(-L / 2 - r, -r, L + 2 * r, 2 * r, r); ctx.fillStyle = '#5b7fc4'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke(); ctx.fillStyle = T.brass; for (let x = -L / 2; x <= L / 2 + 0.1; x += Math.max(10, L / 4)) { circ(ctx, x, 0, 2.6); ctx.fill(); } }
       else if (m.kind === 'cloud') [[-L / 2, 0, r], [0, -r * 0.15, r * 1.2], [L / 2, 0, r]].forEach(([x, y, rr]) => { circ(ctx, x, y, rr); ctx.fillStyle = '#e9eefc'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke(); });
@@ -336,6 +462,8 @@ window.KIT_ART = (() => {
     }
   }
   function platform(ctx, m, p, T, px) {
+    if (m.r && has(T, 'turntable')) { sp(ctx, T, 'turntable', p.x, p.y, m.r / 46, p.a); return; }
+    if (m.kind === 'train') { trainRaft(ctx, m, p, T, px); return; }
     if (m.r) {
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
       circ(ctx, 0, 0, m.r); ctx.fillStyle = m.color || (T.id === 'tea' ? T.susan : T.id === 'fair' ? '#f9edd5' : T.railHi); ctx.fill(); ctx.lineWidth = px(2.4); ctx.strokeStyle = OUT; ctx.stroke();
@@ -360,6 +488,18 @@ window.KIT_ART = (() => {
       ctx.restore();
     }
   }
+  // a train you can ride: the engine leads, facing the way it's going (it waits at each end, then turns back)
+  function trainRaft(ctx, m, p, T, px) {
+    const ph = ((((S0.t / m.period) + (m.phase || 0)) % 1) + 1) % 1, dir = (ph < 0.5 ? 1 : -1) * Math.sign(m.bx - m.ax || 1);
+    const cars = m.cars || 0, w = m.w;
+    if (!has(T, 'engine')) { ctx.save(); ctx.translate(p.x, p.y); ctx.scale(dir, 1); train(ctx, w - 40, 20, T, px); ctx.restore(); return; }
+    ctx.save(); ctx.translate(p.x, p.y); ctx.scale(dir, 1);
+    let x = w / 2 - 40;
+    sp(ctx, T, 'engine', x, 0, 1);
+    for (let i = 0; i < cars; i++) { x -= 72; sp(ctx, T, i % 2 ? 'carriage-yellow' : 'carriage-blue', x, 0, 1); }
+    ctx.restore();
+  }
+  let S0 = { t: 0 };
   function train(ctx, L, r, T, px) {   // an engine leading little carriages, facing +x
     const n = Math.max(1, Math.round(L / 46)), seg = (L + 2 * r) / (n + 1);
     for (let i = 0; i <= n; i++) {
@@ -409,5 +549,5 @@ window.KIT_ART = (() => {
     return true;
   }
 
-  return { THEMES, drawStatic, drawLive, token, poly, circ, OUT };
+  return { THEMES, SP, ready, set onReady(f) { onReady = f; }, sp: (ctx, wid, k, x, y, s, rot) => sp(ctx, THEMES[wid] || {}, k, x, y, s, rot), drawStatic, drawLive, token, poly, circ, OUT };
 })();

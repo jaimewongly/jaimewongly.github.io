@@ -147,7 +147,8 @@ window.SND = (() => {
   // loudness of each sound (to be matched with sound-lab tools/volume-check: the putt and the wall knock,
   // heard most, at the house -32; the wins no more than about 11 dB above)
   const LAB_LEVEL = { tap: 1.8, putt: 2.2, wall: 2.4, cog: 1.5, cone: 2.6, bob: 1.8, door: 2.2, sink: 1.6, cuckoo: 1.6,
-    bong: 1.2, win: 1.3, card: 1.5, cancel: 2.0, tick: 2.4, hit: 2.0, note: 1.6, whoosh: 2.2, splash: 2.0, voice: 1.6 };
+    bong: 1.2, win: 1.3, card: 1.5, cancel: 2.0, tick: 2.4, hit: 2.0, note: 1.6, whoosh: 2.2, splash: 2.0, voice: 1.6,
+    chuff: 2.0, ding: 1.4, plop: 1.8, amb: 1.0 };
 
   // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
   // A buzz fires when its note starts (OFFSET = lab()'s own lead-in). Buzzes follow their own switch, not the sound
@@ -261,6 +262,56 @@ window.SND = (() => {
       lab(LAB_LEVEL.bong, (v) => { v.bell({ f: LN.C4, vol: 0.12, parts: LINST.chime, len: 1.6, wet: 0.45 }); v.bell({ f: LN.G4, vol: 0.04, parts: LINST.chime, len: 1.2, wet: 0.45 }); }, at);
     },
     cuckoo(at = 0) { buzz('medium', at); lab(LAB_LEVEL.cuckoo, (v) => cuckooCall(v, 0), at); },
+    // a steam chuff (the train win): a soft puff of breath, a little lower each time it slows
+    chuff(at = 0, k = 1) { lab(LAB_LEVEL.chuff, (v) => { v.noise({ filter: 'bandpass', f: 900 * k, to: 500 * k, glide: 0.12, dur: 0.14, vol: 0.06, q: 0.9, attack: 0.012 }); v.noise({ filter: 'lowpass', f: 400, dur: 0.08, vol: 0.03 }); }, at); },
+    // a little station bell / the signal turning green
+    ding(at = 0) { buzz('light', at); lab(LAB_LEVEL.ding, (v) => { v.bell({ f: LN.E6, vol: 0.06, parts: LINST.glock, len: 0.8, wet: 0.35 }); }, at); },
+    // a plop: a truffle into its paper cup, an acorn onto the branch
+    plop(at = 0, n = 0, voice = 'truffle') {
+      lab(LAB_LEVEL.plop, (v) => {
+        const f = [LN.C5, LN.D5, LN.E5, LN.G5, LN.A5, LN.C6, LN.D6, LN.E6, LN.G6][n % 9];
+        if (voice === 'acorn') { v.tone({ f: 520, to: 300, glide: 0.04, dur: 0.06, vol: 0.06, type: 'triangle', lp: 1800 }); v.bell({ at: 0.03, f, vol: 0.05, parts: LINST.celesta, len: 0.6, wet: 0.3 }); }
+        else { v.tone({ f: 300, to: 180, glide: 0.06, dur: 0.08, vol: 0.07, type: 'sine', lp: 1200 }); v.noise({ filter: 'highpass', f: 2600, dur: 0.04, vol: 0.025 }); v.bell({ at: 0.04, f, vol: 0.055, parts: LINST.musicBox, len: 0.7, wet: 0.3 }); }
+      }, at);
+    },
+    // each world's quiet background, a little sound now and then while you putt (never loud, never often)
+    amb(kind) {
+      lab(LAB_LEVEL.amb, (v) => {
+        if (kind === 'train') {   // a far-off train going by: a few soft chuffs and a distant two-note whistle
+          for (let i = 0; i < 4; i++) v.noise({ at: i * 0.32, filter: 'bandpass', f: 700, to: 420, glide: 0.1, dur: 0.12, vol: 0.022, q: 0.8, attack: 0.02 });
+          [[LN.A5, 1.4], [LN.F5, 1.4]].forEach(([f]) => v.tone({ at: 1.4, f, dur: 0.6, vol: 0.012, type: 'triangle', lp: 1800, attack: 0.08, wet: 0.6 }));
+        } else if (kind === 'choc') {   // a sweet wrapper crinkles, then one tiny music-box note
+          for (let i = 0; i < 3; i++) v.noise({ at: i * 0.07, filter: 'highpass', f: 3200, dur: 0.05, vol: 0.012 });
+          v.bell({ at: 0.4, f: [LN.E6, LN.G6, LN.C6][(Math.random() * 3) | 0], vol: 0.025, parts: LINST.musicBox, len: 0.8, wet: 0.5 });
+        } else if (kind === 'tree') {   // the leaves rustle, and a little songbird far away
+          v.noise({ filter: 'bandpass', f: 2400, to: 1600, glide: 0.8, dur: 0.9, vol: 0.016, q: 0.6, attack: 0.3 });
+          [[LN.G6, 0.9], [LN.D7, 1.02], [LN.G6, 1.14]].forEach(([f, t]) => v.tone({ at: t, f, to: f * 1.12, glide: 0.06, dur: 0.07, vol: 0.012, type: 'sine', lp: 6000, wet: 0.5 }));
+        }
+      });
+    },
+    // each world's own win tune (the Cuckoo Workshop keeps its music box: the default below)
+    tune(at = 0, world = 'clock') {
+      const T = {
+        // the train: a bright bouncy march, a whistle on top, chuffs keeping time
+        train: { inst: 'glock', notes: [[LN.G5, 0], [LN.G5, 0.15], [LN.C6, 0.3], [LN.E6, 0.45], [LN.D6, 0.62], [LN.C6, 0.77], [LN.D6, 0.92], [LN.E6, 1.07], [LN.G6, 1.22], [LN.E6, 1.4], [LN.C6, 1.55], [LN.D6, 1.7], [LN.C6, 1.9]],
+          chords: [[0, [LN.C4, LN.G4]], [0.62, [LN.G3, LN.D4]], [1.22, [LN.C4, LN.E4]], [1.9, [LN.C4, LN.G4]]], extra: (v) => { for (let i = 0; i < 8; i++) v.noise({ at: i * 0.24, filter: 'bandpass', f: 800, dur: 0.08, vol: 0.02, q: 0.8 }); [[LN.A5, 1.9], [LN.C6, 1.92]].forEach(([f, t]) => v.tone({ at: t, f, dur: 0.6, vol: 0.035, type: 'triangle', lp: 2600, attack: 0.04, wet: 0.3 })); } },
+        // the chocolate box: a sweet, rolling waltz on the celesta
+        choc: { inst: 'celesta', notes: [[LN.E5, 0], [LN.G5, 0.2], [LN.C6, 0.4], [LN.B5, 0.6], [LN.G5, 0.8], [LN.A5, 1.0], [LN.C6, 1.2], [LN.E6, 1.4], [LN.D6, 1.6], [LN.C6, 1.9]],
+          chords: [[0, [LN.C4, LN.E4]], [0.6, [LN.G3, LN.D4]], [1.2, [LN.F3, LN.A3]], [1.9, [LN.C4, LN.G4]]], extra: (v) => [LN.E6, LN.G6, LN.C7].forEach((f, i) => v.bell({ at: 1.9 + i * 0.08, f, vol: 0.035, parts: LINST.glock, len: 1, wet: 0.4 })) },
+        // the treetop: a skipping tune with woody taps, and a little birdsong to finish
+        tree: { inst: 'musicBox', notes: [[LN.D5, 0], [LN.G5, 0.14], [LN.A5, 0.28], [LN.B5, 0.42], [LN.D6, 0.6], [LN.B5, 0.74], [LN.G5, 0.88], [LN.A5, 1.06], [LN.B5, 1.2], [LN.A5, 1.34], [LN.G5, 1.5], [LN.D6, 1.7], [LN.G6, 1.9]],
+          chords: [[0, [LN.G3, LN.D4]], [0.6, [LN.G3, LN.B3]], [1.06, [LN.D4, LN.A3]], [1.9, [LN.G3, LN.D4]]], extra: (v) => { for (let i = 0; i < 8; i++) v.tone({ at: i * 0.24, f: i % 2 ? 900 : 700, to: 500, dur: 0.04, vol: 0.03, type: 'triangle', lp: 2200 }); [[LN.G6, 2.3], [LN.D7, 2.4], [LN.G6, 2.5]].forEach(([f, t]) => v.tone({ at: t, f, to: f * 1.12, glide: 0.06, dur: 0.07, vol: 0.02, type: 'sine', lp: 6000, wet: 0.4 })); } },
+      }[world];
+      if (!T) return api.fanfare(at);
+      [['medium', 0.02], ['light', 0.62], ['medium', 1.22], ['medium', 1.9]].forEach(([k, t]) => buzz(k, at + t));
+      lab(LAB_LEVEL.win, (v) => {
+        T.notes.forEach(([f, t]) => v.bell({ at: t, f, vol: 0.075, parts: LINST[T.inst], wet: 0.3, len: T.inst === 'glock' ? 0.5 : 1 }));
+        T.chords.forEach(([t, ch]) => ch.forEach((f) => v.tone({ at: t, f, dur: 0.55, vol: 0.035, type: 'triangle', lp: 900, attack: 0.03 })));
+        const last = T.notes[T.notes.length - 1];
+        [last[0], last[0] * 1.5].forEach((f) => v.bell({ at: last[1], f, vol: 0.05, parts: LINST.chime, len: 1.6, wet: 0.4 }));
+        T.extra(v);
+      }, at);
+    },
     // the world fanfare: a music-box tune over warm chords
     fanfare(at = 0) {
       [['medium', 0.02], ['light', 0.62], ['medium', 1.22], ['medium', 1.86]].forEach(([k, t]) => buzz(k, at + t));

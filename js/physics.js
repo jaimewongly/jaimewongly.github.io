@@ -116,6 +116,9 @@ window.TG_PHYS = (() => {
     let fric = PH.FRIC, drag = PH.DRAG;
     for (const s of h.slopes) if (inRect(s, b.x, b.y)) { b.vx += s.ax * dt; b.vy += s.ay * dt; }
     for (const s of h.slow) if (s.r ? Math.hypot(b.x - s.x, b.y - s.y) < s.r : inRect(s, b.x, b.y)) { fric = s.fric || PH.SLOW_FRIC; drag = s.drag || PH.SLOW_DRAG; }
+    // bridges (a leaf over a gap): safe to cross, and a little slow
+    let bridged = false;
+    for (const s of h.bridges) if (inRect(s, b.x, b.y)) { bridged = true; fric = Math.max(fric, PH.FRIC * 1.6); }
     // wells pull toward their middle (planets, saucers, craters); a negative pull is a little hill
     for (const w of h.wells) {
       const dx = w.x - b.x, dy = w.y - b.y, d = Math.hypot(dx, dy);
@@ -212,7 +215,7 @@ window.TG_PHYS = (() => {
       tl.on = on;
     }
     // gaps and water: off the edge, back to where you putted from (the putt still counts as one)
-    if (!b.ride) for (const d of h.drops) if (inPoly(d, b.x, b.y)) return 'out';
+    if (!b.ride && !bridged) for (const d of h.drops) if (inPoly(d, b.x, b.y)) return 'out';
 
     const cdx = h.cup[0] - b.x, cdy = h.cup[1] - b.y, cd = Math.hypot(cdx, cdy);
     sp = Math.hypot(b.vx, b.vy);
@@ -236,7 +239,7 @@ window.TG_PHYS = (() => {
   // prepare a hole's derived data once
   function prep(h) {
     h.blocks = h.blocks || []; h.bumpers = h.bumpers || []; h.slopes = h.slopes || []; h.slow = h.slow || []; h.movers = h.movers || [];
-    h.wells = h.wells || []; h.tunnels = h.tunnels || []; h.tiles = h.tiles || []; h.drops = h.drops || [];
+    h.wells = h.wells || []; h.tunnels = h.tunnels || []; h.tiles = h.tiles || []; h.drops = h.drops || []; h.bridges = h.bridges || [];
     h.edges = edgesOf(h.course);
     (h.open || []).forEach((i) => { if (h.edges[i]) h.edges[i].open = true; });   // course sides with no rail (branches, docks)
     h.blocks.forEach((b) => h.edges.push(...edgesOf(b)));
@@ -256,7 +259,8 @@ window.TG_PHYS = (() => {
       t += PH.DT;
       if (r === 'sink') return { sink: true, t: t - t0, walls, bumps, b };
       if (r === 'out') return { sink: false, out: true, t: t - t0, walls, bumps, b: { x, y } };
-      if (b.vx === 0 && b.vy === 0) return { sink: false, t: t - t0, walls, bumps, b };
+      // a ball resting on a moving raft (a train, a boat) rides on until the raft stops
+      if (b.vx === 0 && b.vy === 0 && !(b.ride && !b.ride.r && Math.abs(glide(b.ride, t).vx) + Math.abs(glide(b.ride, t).vy) > 0.5)) return { sink: false, t: t - t0, walls, bumps, b };
     }
     return { sink: false, t: maxT, walls, bumps, b };
   }

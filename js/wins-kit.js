@@ -1,0 +1,257 @@
+// Teeny Golf: each world's own big finish (the Cuckoo Workshop's clock is in wins.js).
+// Every show is long and showy on purpose; taps are ignored for 1.2 s, then a tap skips to the end.
+window.WINS_KIT = (() => {
+  'use strict';
+  const TAU = Math.PI * 2, OUT = '#7a4e32';
+  const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+  const easeIO = (x) => { x = Math.min(1, Math.max(0, x)); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  const pop = (p) => (p <= 0 ? 0 : p >= 1 ? 1 : 0.4 + (0.75 * Math.sin(p * Math.PI * 0.6)) / Math.sin(Math.PI * 0.6));
+  const K = () => window.KIT_ART, SND = () => window.SND;
+  const signs = {};
+  const signImg = (name) => { if (!signs[name]) { signs[name] = new Image(); signs[name].src = `img/ui/sign-${name}.svg?v=tg4`; } return signs[name]; };
+
+  // The shared stage: sizing, the schedule of cues, confetti, tap to skip, the card at the end.
+  function stage(o, spec) {
+    const T = o.theme, ctx = o.cv.getContext('2d'), Wd = o.world;
+    let W = 0, H = 0, dpr = 1, t = 0, last = 0, raf = 0, done = false, fired = new Set(), startAt = performance.now();
+    const st = { fx: [], T, Wd, scores: o.scores || [], reduced: o.reduced, wid: o.wid };
+    function size() { dpr = Math.min(window.devicePixelRatio || 1, 3); W = o.host.clientWidth; H = o.host.clientHeight; o.cv.width = Math.round(W * dpr); o.cv.height = Math.round(H * dpr); }
+    size(); window.addEventListener('resize', size);
+    st.spawn = (n, x, y, up, kinds) => {
+      kinds = kinds || Wd.confetti || ['star', 'dot', 'leaf'];
+      for (let i = 0; i < n; i++) {
+        const kind = kinds[(Math.random() * kinds.length) | 0], c = T.confetti[(Math.random() * T.confetti.length) | 0];
+        if (up) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, sp = 160 + Math.random() * 260; st.fx.push({ kind, x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 4 + Math.random() * 4, rot: Math.random() * TAU, vr: (Math.random() - 0.5) * 4, life: 3.2, c }); }
+        else st.fx.push({ kind, x: Math.random() * W, y: -20 - Math.random() * 60, vx: (Math.random() - 0.5) * 40, vy: 50 + Math.random() * 70, r: 5 + Math.random() * 5, rot: Math.random() * TAU, vr: (Math.random() - 0.5) * 3, life: 9, c });
+      }
+    };
+    // a score token: the world's token with the hole's strokes written on it
+    st.token = (x, y, i, r, sc = 1) => {
+      ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
+      if (!(K() && K().token(ctx, o.wid, i, r))) { ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fillStyle = T.brass || '#efc15a'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; ctx.stroke(); }
+      ctx.fillStyle = OUT; ctx.font = `600 ${Math.round(r * 0.9)}px Fredoka, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(st.scores[i] || ''), 0, 1);
+      ctx.restore();
+    };
+    st.sign = (cx, y, w) => {
+      const im = signImg(Wd.sign || o.wid);
+      if (im.complete && im.naturalWidth) ctx.drawImage(im, cx - w / 2, y, w, w * (88 / 72));
+    };
+    function draw() {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      spec.draw(ctx, W, H, done ? spec.END : t, st);
+      window.ART.drawFx(ctx, st.fx, (n) => n);
+    }
+    function advance(dt) {
+      if (!done) t += dt;
+      for (const [key, at, fn] of spec.cues) if (t >= at && !fired.has(key)) { fired.add(key); fn(st, W, H); }
+      if (t >= spec.FAN && !fired.has('fan')) { fired.add('fan'); SND().tune(0, o.wid); o.friend.classList.add('on'); if (!o.reduced) st.spawn(34); }
+      if (t >= spec.END && !done) finish();
+      if (!o.reduced && !done && t > spec.FAN && t < spec.END && Math.random() < 0.3) st.spawn(1);
+      if (spec.tick) spec.tick(dt, st, W, H, t);
+      for (const f of st.fx) { f.vy += (f.vy < 0 ? 260 : 30) * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.vr * dt; f.life -= dt; }
+      st.fx = st.fx.filter((f) => f.life > 0 && f.y < H + 40);
+      draw();
+      if (t > 1.2 && !done) o.skip.classList.add('on');
+    }
+    function tick(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; if (!o.manual) advance(dt); raf = requestAnimationFrame(tick); }
+    function finish() {
+      if (done) return;
+      done = true; t = spec.END; o.skip.classList.remove('on'); o.friend.classList.add('on');
+      if (!fired.has('fan')) { fired.add('fan'); SND().tune(0, o.wid); }
+      spec.cues.forEach(([k]) => fired.add(k));
+      o.onCard();
+    }
+    function onTap(e) {
+      if (e.target.closest('button')) return;
+      if (performance.now() - startAt < 1200) return;
+      if (!done) { st.fx = []; finish(); return; }
+      if (o.card.hidden) { o.card.hidden = false; o.skip.classList.remove('on'); }
+    }
+    o.host.addEventListener('pointerdown', onTap);
+    function key(e) { if (['Enter', ' ', 'Escape'].includes(e.key) && !done && performance.now() - startAt >= 1200) { e.preventDefault(); st.fx = []; finish(); } }
+    window.addEventListener('keydown', key);
+    last = performance.now();
+    if (o.reduced) finish();
+    raf = requestAnimationFrame(tick);
+    return {
+      stop() { cancelAnimationFrame(raf); window.removeEventListener('resize', size); window.removeEventListener('keydown', key); o.host.removeEventListener('pointerdown', onTap); },
+      skip: () => finish(), get t() { return t; }, frame(dt) { advance(dt); },
+    };
+  }
+
+  // ---------------- the train station: the Teeny Express pulls in ----------------
+  // The signal turns green, the express chuffs in and stops, it whistles, nine score tokens hop off
+  // onto the platform one by one, then it toots away as Baba and Capy cheer.
+  function train(o) {
+    const IN0 = 1.0, STOP = 3.8, WH = 4.0, TOK0 = 4.6, GAP = 0.36, FAN = TOK0 + 9 * GAP + 0.3, OUT0 = FAN + 0.6, END = FAN + 3.2;
+    const CARS = 3, len = 80 + CARS * 72;   // units: the engine and three carriages
+    const trainX = (t, W, k) => {   // the engine's middle: in from the right, stop, then away to the left
+      const stopX = W / 2 - (len * k) / 2 + 40 * k;
+      if (t < IN0) return W + 60 * k;
+      if (t < STOP) return stopX + (W + 60 * k - stopX) * (1 - easeIO((t - IN0) / (STOP - IN0)) ** 0.8);
+      if (t < OUT0) return stopX;
+      const q = (t - OUT0) / 1.7; return stopX - q * q * (W + len * k + 60 * k);
+    };
+    const puffs = [];
+    const spec = {
+      END, FAN,
+      cues: [
+        ['green', IN0 - 0.3, () => SND().ding()],
+        ['whistle', WH, (st, W, H) => { SND().voice(0, 'whistle'); }],
+        ['whistle2', WH + 0.55, () => SND().voice(0, 'whistle')],
+        ...Array.from({ length: 9 }, (_, i) => ['k' + i, TOK0 + i * GAP, (st, W, H) => { SND().note(i); SND().buzz(i === 8 ? 'medium' : 'light'); }]),
+        ['toot', OUT0, () => SND().voice(0, 'whistle')],
+      ],
+      tick(dt, st, W, H, t) {
+        // chuffs keep time with the wheels: slowing as it pulls in, quickening as it leaves
+        const k = Math.min(W / 300, 1.6), x = trainX(t, W, k), y = H * 0.64;
+        const moving = (t > IN0 && t < STOP) || t > OUT0;
+        spec._ch = (spec._ch || 0) + dt * (t < STOP ? 4.2 - 2.6 * ((t - IN0) / (STOP - IN0)) : 1.6 + (t - OUT0) * 2.2);
+        if (moving && spec._ch > 1) { spec._ch = 0; SND().chuff(0, t < STOP ? 1 - 0.3 * (t - IN0) / (STOP - IN0) : 0.8); if (!st.reduced) puffs.push({ x: x + 14 * k, y: y - 4 * k, r: 6 * k, life: 1.4 }); }
+        if (t > WH && t < WH + 0.9 && Math.random() < 0.5 && !st.reduced) puffs.push({ x: x + 14 * k + (Math.random() - 0.5) * 10, y: y - 6 * k, r: 7 * k, life: 1.6 });
+        for (const p of puffs) { p.y -= 34 * dt; p.x += 10 * dt; p.r += 9 * dt; p.life -= dt; }
+        for (let i = puffs.length - 1; i >= 0; i--) if (puffs[i].life <= 0) puffs.splice(i, 1);
+      },
+      draw(ctx, W, H, t, st) {
+        const T = st.T, k = Math.min(W / 300, 1.6), y = H * 0.64;
+        // the sign
+        st.sign(W / 2, H * 0.07 + (1 - ease(t / 0.9)) * -H * 0.4, Math.min(170, W * 0.42));
+        // the platform the tokens hop onto
+        const pw = Math.min(W - 24, 420), py = y - 92 * k;
+        ctx.beginPath(); ctx.roundRect(W / 2 - pw / 2, py - 62 * k, pw, 92 * k, 14); ctx.fillStyle = '#f1e5d0'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke();
+        ctx.setLineDash([3, 8]); ctx.beginPath(); ctx.moveTo(W / 2 - pw / 2 + 14, py + 20 * k); ctx.lineTo(W / 2 + pw / 2 - 14, py + 20 * k); ctx.strokeStyle = '#efc15a'; ctx.lineWidth = 4; ctx.stroke(); ctx.setLineDash([]);
+        // the track across the screen
+        const tr = K() && K().SP.train && K().SP.train.track;
+        ctx.save(); ctx.translate(0, y); ctx.scale(k, k);
+        if (tr) for (let x = 0; x < W / k + 48; x += 48) ctx.drawImage(tr.im, x, -22, 48, 44);
+        ctx.restore();
+        // the signal at the right: red, then green
+        const go = t > IN0 - 0.3;
+        if (!(K() && K().sp(ctx, 'train', go ? 'signal-go' : 'signal-stop', W - 34 * k, y - 30 * k, 1.1 * k))) { ctx.beginPath(); ctx.arc(W - 34, y - 60, 8, 0, TAU); ctx.fillStyle = go ? '#9bd583' : '#e8694f'; ctx.fill(); }
+        // the express (faces left as it comes in)
+        const x = trainX(t, W, k);
+        ctx.save(); ctx.translate(x, y); ctx.scale(-k, k);
+        if (K()) { K().sp(ctx, 'train', 'engine', 0, 0, 1); for (let i = 0; i < CARS; i++) K().sp(ctx, 'train', i % 2 ? 'carriage-yellow' : 'carriage-blue', -72 * (i + 1), 0, 1); }
+        ctx.restore();
+        // steam puffs: soft single rounds that rise and fade
+        for (const p of puffs) { ctx.globalAlpha = Math.max(0, Math.min(0.8, p.life)); ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fillStyle = '#fffaf3'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(122,78,50,.5)'; ctx.stroke(); }
+        ctx.globalAlpha = 1;
+        // nine tokens hop from the carriages up onto the platform
+        const r = Math.min(24, W / 16), gap = Math.min(66, (pw - 16) / 5.1);
+        for (let i = 0; i < 9; i++) {
+          const p = (t - (TOK0 + i * GAP)) / 0.42; if (p <= 0) continue;
+          const car = Math.floor(i / 3), sx = (t < OUT0 ? x : trainX(OUT0, W, k)) + (72 * (car + 1)) * k + ((i % 3) - 1) * 16 * k, sy = y;
+          const row = i < 5 ? 0 : 1, col = row ? i - 5 : i, ex = W / 2 + (col - (row ? 1.5 : 2)) * gap, ey = py - 34 * k + row * 34 * k, q = ease(Math.min(1, p));
+          const hx = sx + (ex - sx) * q, hy = sy + (ey - sy) * q - Math.sin(Math.min(1, p) * Math.PI) * 60 * k;
+          st.token(hx, hy, i, r, p >= 1 ? 1 : 0.6 + 0.4 * q);
+        }
+      },
+    };
+    return stage(o, spec);
+  }
+
+  // ---------------- the chocolate box: nine truffles, then the bow ----------------
+  // The lid lifts away, the nine paper cups wait in rows, a truffle drops into each one with its score,
+  // the lid comes back down, the ribbon bow ties itself on top, and sprinkles fall.
+  function choc(o) {
+    const LIFT = 0.4, LIFTED = 1.6, DROP0 = 1.9, GAP = 0.34, LIDBACK = DROP0 + 9 * GAP + 0.3, BOW = LIDBACK + 0.9, FAN = BOW + 0.25, END = FAN + 3.0;
+    const sprinkles = [];
+    const spec = {
+      END, FAN,
+      cues: [
+        ['lift', LIFT, () => SND().hit('paper', 400)],
+        ...Array.from({ length: 9 }, (_, i) => ['k' + i, DROP0 + i * GAP + 0.28, () => { SND().plop(0, i, 'truffle'); SND().buzz(i === 8 ? 'medium' : 'light'); }]),
+        ['back', LIDBACK + 0.6, () => { SND().hit('thup', 500); SND().buzz('medium'); }],
+        ['bow', BOW, (st, W, H) => { SND().voice(0, 'clink'); if (!st.reduced) for (let i = 0; i < 60; i++) sprinkles.push({ x: Math.random() * W, y: -20 - Math.random() * H * 0.6, vy: 60 + Math.random() * 60, a: Math.random() * TAU, c: ['#ffb0c0', '#9bd583', '#8fc8ee', '#f6d36b', '#fffaf3'][i % 5] }); }],
+      ],
+      tick(dt, st, W, H) { for (const s of sprinkles) { s.y += s.vy * dt; s.a += dt * 2; } },
+      draw(ctx, W, H, t, st) {
+        const T = st.T, bw = Math.min(W - 30, 400), bh = bw * 0.86, bx = W / 2 - bw / 2, by = H * 0.3;
+        st.sign(W / 2, H * 0.03 + (1 - ease(t / 0.9)) * -H * 0.4, Math.min(130, W * 0.32));
+        // the box
+        ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 18); ctx.fillStyle = '#dba330'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(bx + 12, by + 12, bw - 24, bh - 24, 12); ctx.fillStyle = '#fbeed6'; ctx.fill(); ctx.lineWidth = 2; ctx.stroke();
+        const cell = (bw - 40) / 3, r = cell * 0.28;
+        for (let i = 0; i < 9; i++) {
+          const cx = bx + 20 + cell * (i % 3) + cell / 2, cy = by + 20 + cell * 0.86 * Math.floor(i / 3) + cell * 0.48;
+          if (!(K() && K().sp(ctx, 'choc', 'paper-cup', cx, cy, (r * 1.5) / 25))) { ctx.beginPath(); ctx.arc(cx, cy, r * 1.4, 0, TAU); ctx.fillStyle = '#fdf6ea'; ctx.fill(); ctx.stroke(); }
+          const p = (t - (DROP0 + i * GAP)) / 0.3; if (p <= 0) continue;
+          const yy = cy - (1 - ease(Math.min(1, p))) * H * 0.5, sq = p > 1 && p < 1.6 ? 1 - 0.12 * Math.sin((p - 1) * Math.PI / 0.6) : 1;
+          ctx.save(); ctx.translate(cx, yy); ctx.scale(1 / sq, sq);
+          const fl = ['dark', 'milk', 'white'][i % 3];
+          if (!(K() && K().sp(ctx, 'choc', 'truffle-' + fl, 0, 0, (r * 2) / 28))) { ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fillStyle = '#6b3f2a'; ctx.fill(); ctx.stroke(); }
+          ctx.restore();
+          ctx.fillStyle = i % 3 === 2 ? OUT : '#fff4dc'; ctx.font = `600 ${Math.round(r * 0.95)}px Fredoka, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          if (p >= 1) ctx.fillText(String(st.scores[i] || ''), cx, cy + 1);
+        }
+        // the lid: lifts up and away, then comes back down half way (so the truffles still show) with the bow
+        let lx = W / 2, ly = by + bh / 2, la = 0, lk = 1;
+        if (t < LIFT) { /* closed */ }
+        else if (t < LIDBACK) { const q = ease((t - LIFT) / (LIFTED - LIFT)); lx += q * W * 0.62; ly -= q * bh * 0.55; la = q * 0.5; }
+        else { const q = ease((t - LIDBACK) / 0.6); lx = W / 2 + (1 - q) * W * 0.62; ly = by + bh * 0.05 - (1 - q) * bh * 0.5 + q * bh * 0.0 - bh * 0.02; la = (1 - q) * 0.5 - q * 0.06; lk = 0.62; }
+        if (!(t >= LIFT && t < LIDBACK && lx > W + bw / 2)) {
+          ctx.save(); ctx.translate(lx, ly); ctx.rotate(la);
+          if (!(K() && K().sp(ctx, 'choc', 'lid', 0, 0, bw / 212, 0))) { ctx.beginPath(); ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 16); ctx.fillStyle = '#c4574a'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke(); }
+          ctx.restore();
+        }
+        // the bow pops on the corner of the lid
+        const bp = (t - BOW) / 0.35;
+        if (bp > 0) K() && K().sp(ctx, 'choc', 'bow', lx - bw * 0.36, ly - bh * 0.24, pop(bp) * Math.min(2.2, bw / 150), -0.2);
+        // sprinkles
+        for (const s of sprinkles) { if (s.y > H + 10) continue; ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.a); ctx.beginPath(); ctx.roundRect(-4, -1.6, 8, 3.2, 1.6); ctx.fillStyle = s.c; ctx.fill(); ctx.restore(); }
+      },
+    };
+    return stage(o, spec);
+  }
+
+  // ---------------- the treetop: the acorn harvest ----------------
+  // Leaves drift down, nine acorns fall from the branch above and land in a row on the big branch
+  // (each with its score), the caterpillar inches across, blossoms open all along the branch.
+  function tree(o) {
+    const DRIFT = 0.2, AC0 = 1.4, GAP = 0.38, CAT0 = AC0 + 9 * GAP, BLOOM = CAT0 + 0.6, FAN = BLOOM + 0.9, END = FAN + 3.2;
+    const leaves = [];
+    const spec = {
+      END, FAN,
+      cues: [
+        ['rustle', DRIFT, (st, W, H) => { SND().voice(0, 'leaf'); if (!st.reduced) for (let i = 0; i < 14; i++) leaves.push({ x: Math.random() * W, y: -30 - Math.random() * H * 0.5, vy: 40 + Math.random() * 30, ph: Math.random() * TAU, k: Math.random() < 0.5 ? 'leaf-fall-a' : 'leaf-fall-b' }); }],
+        ...Array.from({ length: 9 }, (_, i) => ['k' + i, AC0 + i * GAP + 0.3, () => { SND().plop(0, i, 'acorn'); SND().buzz(i === 8 ? 'medium' : 'light'); }]),
+        ['bloom', BLOOM, () => SND().voice(0, 'leaf')],
+      ],
+      tick(dt, st, W, H, t) { for (const l of leaves) { l.y += l.vy * dt; l.ph += dt * 2; } },
+      draw(ctx, W, H, t, st) {
+        st.sign(W / 2, H * 0.05 + (1 - ease(t / 0.9)) * -H * 0.4, Math.min(140, W * 0.34));
+        const y = H * 0.66, s = Math.min(W / 380, 1.4);
+        // the big branch across the screen
+        ctx.beginPath(); ctx.moveTo(-10, y + 22 * s); ctx.bezierCurveTo(W * 0.3, y + 34 * s, W * 0.7, y + 10 * s, W + 10, y + 26 * s); ctx.lineTo(W + 10, y + 62 * s); ctx.bezierCurveTo(W * 0.7, y + 46 * s, W * 0.3, y + 70 * s, -10, y + 58 * s); ctx.closePath();
+        ctx.fillStyle = '#b98560'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke();
+        ctx.fillStyle = '#dcae78'; ctx.beginPath(); ctx.moveTo(-10, y + 30 * s); ctx.bezierCurveTo(W * 0.3, y + 42 * s, W * 0.7, y + 18 * s, W + 10, y + 34 * s); ctx.lineTo(W + 10, y + 40 * s); ctx.bezierCurveTo(W * 0.7, y + 26 * s, W * 0.3, y + 50 * s, -10, y + 38 * s); ctx.closePath(); ctx.fill();
+        // leaf clusters on the branch, blossoms opening along it
+        [0.08, 0.5, 0.92].forEach((q, i) => K() && K().sp(ctx, 'tree', 'leaf-cluster', W * q, y + 30 * s, 1.1 * s, (i - 1) * 0.3));
+        const bp = (t - BLOOM) / 0.6;
+        if (bp > 0) for (let i = 0; i < 7; i++) { const q = (i + 0.5) / 7, b = pop(bp - i * 0.12); if (b > 0) K() && K().sp(ctx, 'tree', 'blossom', W * q, y + 46 * s + Math.sin(i * 2) * 6, b * 1.3 * s); }
+        // nine acorns drop and settle in a row on the branch
+        const gap = (W - 40) / 9, r = Math.min(20, gap * 0.42);
+        for (let i = 0; i < 9; i++) {
+          const p = (t - (AC0 + i * GAP)) / 0.3; if (p <= 0) continue;
+          const ax = 20 + gap * (i + 0.5), ay = y + 12 * s + Math.sin((ax / W) * Math.PI) * 4 - r * 0.6;
+          const bounce = p > 1 && p < 1.7 ? Math.sin((p - 1) * Math.PI / 0.7) * 10 * s : 0;
+          const yy = p < 1 ? ay - (1 - p * p) * H * 0.6 : ay - bounce;
+          st.token(ax, yy, i, r);
+        }
+        // the caterpillar inches along the branch
+        const cp = (t - CAT0) / 4.5;
+        if (cp > 0) {
+          const cx = -40 + cp * (W + 80), bunch = Math.floor(t * 2.4) % 2 === 1;
+          K() && K().sp(ctx, 'tree', bunch ? 'caterpillar-bunch' : 'caterpillar', cx, y + 26 * s - 6, 1.1 * s);
+        }
+        // falling leaves, swaying
+        for (const l of leaves) { if (l.y > H + 20) continue; K() && K().sp(ctx, 'tree', l.k, l.x + Math.sin(l.ph) * 18, l.y, 0.9, Math.sin(l.ph) * 0.6); }
+      },
+    };
+    return stage(o, spec);
+  }
+
+  return { stage, train, choc, tree };
+})();

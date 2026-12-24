@@ -1,5 +1,5 @@
 {
- "about": "Teeny Golf art, batch 1. Course pieces are in course units (course box 360 x 600, 2-unit outline). anchor is the point to place or turn a piece by, in its own viewBox. Cast drawings use the closet kit body (200 units wide) in a wider viewBox.",
+ "about": "Teeny Golf art, batch 1. Course pieces are in course units (course box 360 x 600, 2-unit outline). anchor is the point to place or turn a piece by, in its own viewBox. Cast drawings use the closet kit body (200 units wide) in a wider viewBox. Batch 2 adds the groups train, chocolate and treetop (each with its caddie); worlds lists each world's caddie, flag-cloth colour, floor and background.",
  "mapPositions": [
   [
    92,
@@ -1004,6 +1004,1212 @@
    ],
    "note": "caption: \"Changed your mind? Drag back to the start\"",
    "caption": "Changed your mind? Drag back to the start"
+  },
+  {
+   "id": "train-floor",
+   "group": "train",
+   "name": "Platform paving floor (tile)",
+   "svg": "train/train-floor.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    96
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "tiles both ways"
+  },
+  {
+   "id": "train-rail-straight",
+   "group": "train",
+   "name": "Brick rail, straight",
+   "svg": "train/train-rail-straight.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    18
+   ],
+   "anchor": [
+    0,
+    9
+   ],
+   "note": "butt pieces end to end"
+  },
+  {
+   "id": "train-rail-corner",
+   "group": "train",
+   "name": "Brick rail, rounded corner",
+   "svg": "train/train-rail-corner.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "a quarter turn of radius 28 to the centre line"
+  },
+  {
+   "id": "train-rail-end",
+   "group": "train",
+   "name": "Brick rail, end cap",
+   "svg": "train/train-rail-end.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "train-track",
+   "group": "train",
+   "name": "Track (tile)",
+   "svg": "train/train-track.svg",
+   "viewBox": [
+    0,
+    0,
+    48,
+    44
+   ],
+   "anchor": [
+    0,
+    22
+   ],
+   "note": "tiles along its length; the train runs on it"
+  },
+  {
+   "id": "train-engine",
+   "group": "train",
+   "name": "Toy engine",
+   "svg": "train/train-engine.svg",
+   "viewBox": [
+    0,
+    0,
+    80,
+    40
+   ],
+   "anchor": [
+    40.0,
+    20.0
+   ],
+   "note": "top-down, faces right; a rolling ball that it meets gets a ride"
+  },
+  {
+   "id": "train-carriage-blue",
+   "group": "train",
+   "name": "Carriage, blue",
+   "svg": "train/train-carriage-blue.svg",
+   "viewBox": [
+    0,
+    0,
+    64,
+    40
+   ],
+   "anchor": [
+    32.0,
+    20.0
+   ],
+   "note": "couple 2 units behind the engine"
+  },
+  {
+   "id": "train-carriage-yellow",
+   "group": "train",
+   "name": "Carriage, yellow with logs",
+   "svg": "train/train-carriage-yellow.svg",
+   "viewBox": [
+    0,
+    0,
+    64,
+    40
+   ],
+   "anchor": [
+    32.0,
+    20.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "train-signal-stop",
+   "group": "train",
+   "name": "Signal, stop",
+   "svg": "train/train-signal-stop.svg",
+   "viewBox": [
+    0,
+    0,
+    30,
+    60
+   ],
+   "anchor": [
+    15,
+    56
+   ],
+   "note": "the train is waiting"
+  },
+  {
+   "id": "train-signal-go",
+   "group": "train",
+   "name": "Signal, go",
+   "svg": "train/train-signal-go.svg",
+   "viewBox": [
+    0,
+    0,
+    30,
+    60
+   ],
+   "anchor": [
+    15,
+    56
+   ],
+   "note": "the train is about to cross"
+  },
+  {
+   "id": "train-turntable",
+   "group": "train",
+   "name": "Turntable",
+   "svg": "train/train-turntable.svg",
+   "viewBox": [
+    0,
+    0,
+    100,
+    100
+   ],
+   "anchor": [
+    50.0,
+    50.0
+   ],
+   "note": "turns about its centre; the arrow shows the way out"
+  },
+  {
+   "id": "train-tunnel",
+   "group": "train",
+   "name": "Tunnel mouth",
+   "svg": "train/train-tunnel.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    52
+   ],
+   "anchor": [
+    36,
+    50
+   ],
+   "note": "the opening faces down; turn it for the other end"
+  },
+  {
+   "id": "train-platform",
+   "group": "train",
+   "name": "Platform with a bench (decor)",
+   "svg": "train/train-platform.svg",
+   "viewBox": [
+    0,
+    0,
+    132,
+    40
+   ],
+   "anchor": [
+    66.0,
+    20.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "train-suitcase",
+   "group": "train",
+   "name": "Suitcase bumper",
+   "svg": "train/train-suitcase.svg",
+   "viewBox": [
+    0,
+    0,
+    40,
+    32
+   ],
+   "anchor": [
+    20.0,
+    16.0
+   ],
+   "note": "bumper: a box about 34 x 23"
+  },
+  {
+   "id": "train-suitcase-squash",
+   "group": "train",
+   "name": "Suitcase bumper, squashed",
+   "svg": "train/train-suitcase-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    46,
+    32
+   ],
+   "anchor": [
+    23.0,
+    16.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "train-barrel",
+   "group": "train",
+   "name": "Barrel bumper",
+   "svg": "train/train-barrel.svg",
+   "viewBox": [
+    0,
+    0,
+    34,
+    34
+   ],
+   "anchor": [
+    17.0,
+    17.0
+   ],
+   "note": "bumper radius 14"
+  },
+  {
+   "id": "train-barrel-squash",
+   "group": "train",
+   "name": "Barrel bumper, squashed",
+   "svg": "train/train-barrel-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    39,
+    34
+   ],
+   "anchor": [
+    19.5,
+    17.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "train-header",
+   "group": "train",
+   "name": "Header ornament: tiny engine",
+   "svg": "train/train-header.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22,
+    40
+   ],
+   "note": ""
+  },
+  {
+   "id": "train-wall",
+   "group": "train",
+   "name": "Meadow (background)",
+   "svg": "train/train-wall.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    780
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "fills the screen behind the course"
+  },
+  {
+   "id": "chocolate-floor",
+   "group": "chocolate",
+   "name": "Paper liner floor (tile)",
+   "svg": "chocolate/chocolate-floor.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    96
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "tiles both ways"
+  },
+  {
+   "id": "chocolate-rail-straight",
+   "group": "chocolate",
+   "name": "Gold divider, straight",
+   "svg": "chocolate/chocolate-rail-straight.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    18
+   ],
+   "anchor": [
+    0,
+    9
+   ],
+   "note": "butt pieces end to end"
+  },
+  {
+   "id": "chocolate-rail-corner",
+   "group": "chocolate",
+   "name": "Gold divider, rounded corner",
+   "svg": "chocolate/chocolate-rail-corner.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "a quarter turn of radius 28 to the centre line"
+  },
+  {
+   "id": "chocolate-rail-end",
+   "group": "chocolate",
+   "name": "Gold divider, end cap",
+   "svg": "chocolate/chocolate-rail-end.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "chocolate-paper-cup",
+   "group": "chocolate",
+   "name": "Paper cup (under the hole)",
+   "svg": "chocolate/chocolate-paper-cup.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    60
+   ],
+   "anchor": [
+    30.0,
+    30.0
+   ],
+   "note": "the kit cup sits in the middle of it"
+  },
+  {
+   "id": "chocolate-truffle-dark",
+   "group": "chocolate",
+   "name": "Truffle, dark with drizzle",
+   "svg": "chocolate/chocolate-truffle-dark.svg",
+   "viewBox": [
+    0,
+    0,
+    34,
+    34
+   ],
+   "anchor": [
+    17.0,
+    17.0
+   ],
+   "note": "bumper radius 14"
+  },
+  {
+   "id": "chocolate-truffle-dark-squash",
+   "group": "chocolate",
+   "name": "Truffle, dark with drizzle, squashed",
+   "svg": "chocolate/chocolate-truffle-dark-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    39,
+    34
+   ],
+   "anchor": [
+    19.5,
+    17.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "chocolate-truffle-milk",
+   "group": "chocolate",
+   "name": "Truffle, milk with a hazelnut",
+   "svg": "chocolate/chocolate-truffle-milk.svg",
+   "viewBox": [
+    0,
+    0,
+    34,
+    34
+   ],
+   "anchor": [
+    17.0,
+    17.0
+   ],
+   "note": "bumper radius 14"
+  },
+  {
+   "id": "chocolate-truffle-milk-squash",
+   "group": "chocolate",
+   "name": "Truffle, milk with a hazelnut, squashed",
+   "svg": "chocolate/chocolate-truffle-milk-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    39,
+    34
+   ],
+   "anchor": [
+    19.5,
+    17.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "chocolate-truffle-white",
+   "group": "chocolate",
+   "name": "Truffle, white with a swirl",
+   "svg": "chocolate/chocolate-truffle-white.svg",
+   "viewBox": [
+    0,
+    0,
+    34,
+    34
+   ],
+   "anchor": [
+    17.0,
+    17.0
+   ],
+   "note": "bumper radius 14"
+  },
+  {
+   "id": "chocolate-truffle-white-squash",
+   "group": "chocolate",
+   "name": "Truffle, white with a swirl, squashed",
+   "svg": "chocolate/chocolate-truffle-white-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    39,
+    34
+   ],
+   "anchor": [
+    19.5,
+    17.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "chocolate-caramel",
+   "group": "chocolate",
+   "name": "Caramel puddle",
+   "svg": "chocolate/chocolate-caramel.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    64
+   ],
+   "anchor": [
+    48.0,
+    32.0
+   ],
+   "note": "slow patch; the ball loses speed on it"
+  },
+  {
+   "id": "chocolate-caramel-small",
+   "group": "chocolate",
+   "name": "Caramel puddle, small",
+   "svg": "chocolate/chocolate-caramel-small.svg",
+   "viewBox": [
+    0,
+    0,
+    56,
+    44
+   ],
+   "anchor": [
+    28.0,
+    22.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "chocolate-ribbon",
+   "group": "chocolate",
+   "name": "Ribbon slope (tile)",
+   "svg": "chocolate/chocolate-ribbon.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    28
+   ],
+   "anchor": [
+    0,
+    14
+   ],
+   "note": "tiles along its length; the arrows show which way it pushes the ball"
+  },
+  {
+   "id": "chocolate-bow",
+   "group": "chocolate",
+   "name": "Ribbon bow (decor)",
+   "svg": "chocolate/chocolate-bow.svg",
+   "viewBox": [
+    0,
+    0,
+    64,
+    48
+   ],
+   "anchor": [
+    32.0,
+    24.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "chocolate-lid",
+   "group": "chocolate",
+   "name": "Box lid",
+   "svg": "chocolate/chocolate-lid.svg",
+   "viewBox": [
+    0,
+    0,
+    220,
+    160
+   ],
+   "anchor": [
+    110.0,
+    80.0
+   ],
+   "note": "for the half-open hole: slide or turn it over part of the box"
+  },
+  {
+   "id": "chocolate-sprinkles",
+   "group": "chocolate",
+   "name": "Sprinkles (for the win)",
+   "svg": "chocolate/chocolate-sprinkles.svg",
+   "viewBox": [
+    0,
+    0,
+    64,
+    64
+   ],
+   "anchor": [
+    32.0,
+    32.0
+   ],
+   "note": "scatter and let them fall"
+  },
+  {
+   "id": "chocolate-header",
+   "group": "chocolate",
+   "name": "Header ornament: bow",
+   "svg": "chocolate/chocolate-header.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22,
+    40
+   ],
+   "note": ""
+  },
+  {
+   "id": "chocolate-wall",
+   "group": "chocolate",
+   "name": "Box outside (background)",
+   "svg": "chocolate/chocolate-wall.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    780
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "fills the screen behind the course"
+  },
+  {
+   "id": "treetop-floor",
+   "group": "treetop",
+   "name": "Branch bark floor (tile)",
+   "svg": "treetop/treetop-floor.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    96
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "tiles both ways; an open branch side is just a 2-unit outline"
+  },
+  {
+   "id": "treetop-rail-straight",
+   "group": "treetop",
+   "name": "Mossy bark rail, straight",
+   "svg": "treetop/treetop-rail-straight.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    18
+   ],
+   "anchor": [
+    0,
+    9
+   ],
+   "note": "butt pieces end to end"
+  },
+  {
+   "id": "treetop-rail-corner",
+   "group": "treetop",
+   "name": "Mossy bark rail, rounded corner",
+   "svg": "treetop/treetop-rail-corner.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "a quarter turn of radius 28 to the centre line"
+  },
+  {
+   "id": "treetop-rail-end",
+   "group": "treetop",
+   "name": "Mossy bark rail, end cap",
+   "svg": "treetop/treetop-rail-end.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "treetop-leaf-bridge",
+   "group": "treetop",
+   "name": "Leaf bridge",
+   "svg": "treetop/treetop-leaf-bridge.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    64
+   ],
+   "anchor": [
+    60.0,
+    32.0
+   ],
+   "note": "lies across a gap; the ball slows a little on it"
+  },
+  {
+   "id": "treetop-leaf-bridge-dip",
+   "group": "treetop",
+   "name": "Leaf bridge, dipping under the ball",
+   "svg": "treetop/treetop-leaf-bridge-dip.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    64
+   ],
+   "anchor": [
+    60.0,
+    32.0
+   ],
+   "note": "show while the ball is on it"
+  },
+  {
+   "id": "treetop-knothole",
+   "group": "treetop",
+   "name": "Knothole (under the hole)",
+   "svg": "treetop/treetop-knothole.svg",
+   "viewBox": [
+    0,
+    0,
+    60,
+    60
+   ],
+   "anchor": [
+    30.0,
+    30.0
+   ],
+   "note": "the kit cup sits in the middle of it"
+  },
+  {
+   "id": "treetop-acorn",
+   "group": "treetop",
+   "name": "Acorn bumper",
+   "svg": "treetop/treetop-acorn.svg",
+   "viewBox": [
+    0,
+    0,
+    36,
+    44
+   ],
+   "anchor": [
+    18.0,
+    22.0
+   ],
+   "note": "bumper: an oval about 26 x 36"
+  },
+  {
+   "id": "treetop-acorn-squash",
+   "group": "treetop",
+   "name": "Acorn bumper, squashed",
+   "svg": "treetop/treetop-acorn-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    42,
+    44
+   ],
+   "anchor": [
+    21.0,
+    22.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "treetop-acorn-big",
+   "group": "treetop",
+   "name": "Acorn bumper, big",
+   "svg": "treetop/treetop-acorn-big.svg",
+   "viewBox": [
+    0,
+    0,
+    48,
+    58
+   ],
+   "anchor": [
+    24.0,
+    29.0
+   ],
+   "note": "bumper: an oval about 34 x 48"
+  },
+  {
+   "id": "treetop-acorn-big-squash",
+   "group": "treetop",
+   "name": "Acorn bumper, big, squashed",
+   "svg": "treetop/treetop-acorn-big-squash.svg",
+   "viewBox": [
+    0,
+    0,
+    56,
+    58
+   ],
+   "anchor": [
+    28.0,
+    29.0
+   ],
+   "note": "one frame, on a hit"
+  },
+  {
+   "id": "treetop-caterpillar",
+   "group": "treetop",
+   "name": "Caterpillar, stretched",
+   "svg": "treetop/treetop-caterpillar.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    34
+   ],
+   "anchor": [
+    36.0,
+    17.0
+   ],
+   "note": "a slow soft bumper; swap the two frames as it inches along"
+  },
+  {
+   "id": "treetop-caterpillar-bunch",
+   "group": "treetop",
+   "name": "Caterpillar, bunched up",
+   "svg": "treetop/treetop-caterpillar-bunch.svg",
+   "viewBox": [
+    0,
+    0,
+    62,
+    34
+   ],
+   "anchor": [
+    31.0,
+    17.0
+   ],
+   "note": "second frame; also the frame for a hit"
+  },
+  {
+   "id": "treetop-leaf-cluster",
+   "group": "treetop",
+   "name": "Leaf cluster (decor)",
+   "svg": "treetop/treetop-leaf-cluster.svg",
+   "viewBox": [
+    0,
+    0,
+    70,
+    56
+   ],
+   "anchor": [
+    35,
+    50
+   ],
+   "note": ""
+  },
+  {
+   "id": "treetop-blossom",
+   "group": "treetop",
+   "name": "Blossom (decor)",
+   "svg": "treetop/treetop-blossom.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "treetop-leaf-fall-a",
+   "group": "treetop",
+   "name": "Falling leaf (for the win)",
+   "svg": "treetop/treetop-leaf-fall-a.svg",
+   "viewBox": [
+    0,
+    0,
+    36,
+    30
+   ],
+   "anchor": [
+    18.0,
+    15.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "treetop-leaf-fall-b",
+   "group": "treetop",
+   "name": "Falling leaf, pale (for the win)",
+   "svg": "treetop/treetop-leaf-fall-b.svg",
+   "viewBox": [
+    0,
+    0,
+    36,
+    30
+   ],
+   "anchor": [
+    18.0,
+    15.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "treetop-header",
+   "group": "treetop",
+   "name": "Header ornament: acorn and leaf",
+   "svg": "treetop/treetop-header.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22,
+    40
+   ],
+   "note": ""
+  },
+  {
+   "id": "treetop-wall",
+   "group": "treetop",
+   "name": "Leafy canopy (background)",
+   "svg": "treetop/treetop-wall.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    780
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "fills the screen behind the course"
+  },
+  {
+   "id": "baba-flag",
+   "group": "train",
+   "name": "Baba, caddie: holding the flag",
+   "svg": "train/baba-flag.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Stands by the cup with the flag out of the way. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "baba-cheer",
+   "group": "train",
+   "name": "Baba, caddie: cheer with the signal lamp",
+   "svg": "train/baba-cheer.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up: the flag in one paw, the cheer prop in the other. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "baba-roll",
+   "group": "train",
+   "name": "Baba, caddie: rolling the ball back",
+   "svg": "train/baba-roll.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Leaning forward, the ball rolling away to the player. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "baba-face",
+   "group": "train",
+   "name": "Baba: face circle",
+   "svg": "train/baba-face.svg",
+   "viewBox": [
+    0,
+    0,
+    220.8,
+    220.8
+   ],
+   "anchor": [
+    110.4,
+    110.4
+   ],
+   "note": "for the tip bubble; framed like COZY_VISIT.portrait"
+  },
+  {
+   "id": "skunky-flag",
+   "group": "chocolate",
+   "name": "Skunky, caddie: holding the flag",
+   "svg": "chocolate/skunky-flag.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Stands by the cup with the flag out of the way. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "skunky-cheer",
+   "group": "chocolate",
+   "name": "Skunky, caddie: cheer with the caramel spoon",
+   "svg": "chocolate/skunky-cheer.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up: the flag in one paw, the cheer prop in the other. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "skunky-roll",
+   "group": "chocolate",
+   "name": "Skunky, caddie: rolling the ball back",
+   "svg": "chocolate/skunky-roll.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Leaning forward, the ball rolling away to the player. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "skunky-face",
+   "group": "chocolate",
+   "name": "Skunky: face circle",
+   "svg": "chocolate/skunky-face.svg",
+   "viewBox": [
+    0,
+    0,
+    230.5,
+    230.5
+   ],
+   "anchor": [
+    115.25,
+    115.25
+   ],
+   "note": "for the tip bubble; framed like COZY_VISIT.portrait"
+  },
+  {
+   "id": "hazel-flag",
+   "group": "treetop",
+   "name": "Hazel, caddie: holding the flag",
+   "svg": "treetop/hazel-flag.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Stands by the cup with the flag out of the way. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "hazel-cheer",
+   "group": "treetop",
+   "name": "Hazel, caddie: cheer with the acorn",
+   "svg": "treetop/hazel-cheer.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up: the flag in one paw, the cheer prop in the other. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "hazel-roll",
+   "group": "treetop",
+   "name": "Hazel, caddie: rolling the ball back",
+   "svg": "treetop/hazel-roll.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Leaning forward, the ball rolling away to the player. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "hazel-face",
+   "group": "treetop",
+   "name": "Hazel: face circle",
+   "svg": "treetop/hazel-face.svg",
+   "viewBox": [
+    0,
+    0,
+    230.5,
+    230.5
+   ],
+   "anchor": [
+    115.25,
+    115.25
+   ],
+   "note": "for the tip bubble; framed like COZY_VISIT.portrait"
   }
- ]
+ ],
+ "worlds": {
+  "clock": {
+   "name": "Cuckoo Workshop",
+   "caddie": "mabel",
+   "flagCloth": "#ee5a4c",
+   "floor": "floor-planks",
+   "wall": "wall"
+  },
+  "train": {
+   "name": "Train station",
+   "caddie": "baba",
+   "flagCloth": "#4f8fd9",
+   "floor": "train-floor",
+   "wall": "train-wall",
+   "prop": "signal lamp"
+  },
+  "chocolate": {
+   "name": "Chocolate box",
+   "caddie": "skunky",
+   "flagCloth": "#e0607e",
+   "floor": "chocolate-floor",
+   "wall": "chocolate-wall",
+   "prop": "caramel spoon"
+  },
+  "treetop": {
+   "name": "Treetop",
+   "caddie": "hazel",
+   "flagCloth": "#f7c948",
+   "floor": "treetop-floor",
+   "wall": "treetop-wall",
+   "prop": "acorn"
+  }
+ }
 }
