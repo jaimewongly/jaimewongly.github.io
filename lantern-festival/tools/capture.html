@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>capture seed</title></head><body>
+<script src="../js/engine.js"></script><script src="../js/puzzles.js"></script>
+<script>
+// Seeds a mid-game save (no answer shown in full), then opens the game, for card pictures.
+// Usage: capture.html?key=10-medium&idx=0&keep=0.6
+const q = new URLSearchParams(location.search), key = q.get('key') || '10-medium', idx = +(q.get('idx') || 0), keep = +(q.get('keep') || 0.6);
+const [size, diff] = key.split('-');
+const p = Akari.parse(PUZZLES[key][idx]), r = Akari.solve(p, 3);
+const sol = []; for (let i = 0; i < p.n * p.n; i++) if (r.st[i] === 1) sol.push(i);
+let m = Array(p.n * p.n).fill('0');
+sol.forEach((i, k) => { if (k < Math.round(sol.length * keep)) m[i] = '1'; });
+// a couple of dots on squares that are still dark
+const res = Akari.check(p, Uint8Array.from(m, (c) => (c === '1' ? 1 : 0)));
+p.whites.filter((i) => !res.lit[i]).slice(0, 2).forEach((i) => { if (r.st[i] === 2) m[i] = '2'; });
+localStorage.setItem('lantern-festival.v1', JSON.stringify({
+  settings: { size: +size, diff, marks: true, sound: false, seenHow: true },
+  best: {}, played: {}, games: { [key]: { idx, m: m.join(''), ms: 132000, solved: false } },
+}));
+location.replace('../index.html');
+</script></body></html>
