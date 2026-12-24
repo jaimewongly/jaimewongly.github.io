@@ -382,7 +382,6 @@
     say(store.mode === "daily" ? "Today's puzzle is done. Come back tomorrow for a new one!" : `Solved! Every ${A.words.bead} is on the ${A.words.loop}.`);
     $("win-time").textContent = `Time: ${fmt(t)}`;
     $("win-best").textContent = newBest ? (prevBest ? "A new best time!" : "Your first one at this size!") : `Best: ${fmt(prevBest)}`;
-    if (store.mode === "daily") $("win-best").textContent += ` · ${streak()}-day streak`;
     $("win-new").textContent = store.mode === "daily" ? "Play Endless" : "New puzzle";
     // the card comes up once the rainbow has drawn, the blimp has sailed its first lap and the last cloud
     // has settled back; a tap or key during the show brings it at once, rainbow whole and the blimp parked
@@ -549,12 +548,6 @@
     layerBeads.querySelectorAll(".swell").forEach((b) => b.classList.remove("swell"));
   }
 
-  function streak() {
-    let k = 0; const d = new Date();
-    while (store.daily[dateStr(d)] != null) { k++; d.setDate(d.getDate() - 1); }
-    return k;
-  }
-
   // ---------- pickers and bars ----------
   function updateBars() {
     const daily = store.mode === "daily";
@@ -566,7 +559,7 @@
     $("diffs").innerHTML = DIFFS.map((d) => `<button class="tab${d === store.diff ? " active" : ""}" data-d="${d}" aria-pressed="${d === store.diff}">${DIFF_NAME[d]}</button>`).join("");
     $("size-row").hidden = $("diff-row").hidden = daily;
     $("daily-row").hidden = !daily;
-    $("daily-info").textContent = `Today's puzzle · ${DAILY.n}×${DAILY.n} ${DIFF_NAME[DAILY.diff]}` + (streak() ? ` · ${streak()}-day streak` : "");
+    $("daily-info").textContent = `Today's puzzle · ${DAILY.n}×${DAILY.n} ${DIFF_NAME[DAILY.diff]}`;
     $("new-btn").hidden = daily;
     const b = store.best[bestKey()];
     $("best").textContent = b ? fmt(b) : "–";
