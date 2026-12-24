@@ -13,7 +13,7 @@
     NEXT_BALL: 1.0,        // seconds between a drain and the next ball
     END_BEAT: 1.1,         // seconds between the last drain and the end card
     PULL_PX: 90,           // drag length for a full plunger pull (grows a little on iPad)
-    DISH_HOLD: 0.9, SHOW_LEN: 7.4, SKIP_AFTER: 1.2, HINT_FLIPS: 4,
+    DISH_HOLD: 0.9, SHOW_LEN: 7.4, BEST_LEN: 7.0, SKIP_AFTER: 1.2, HINT_FLIPS: 4,
   };
   const SAVE_KEY = 'little-pinball.v1';
   const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -80,7 +80,7 @@
     T.lanes.forEach((s) => { s.lit = false; }); T.targets.forEach((s) => { s.lit = false; }); T.stars.forEach((s) => { s.lit = false; });
   }
   // In the big show the lights switch on one after another, from the flippers up to the top, and stay on.
-  const showOn = (y) => show && show.t > 0.5 + ((T.H - y) / T.H) * 2.6;
+  const showOn = (y) => show && show.t > (reduced ? 0.3 : 0.5 + ((T.H - y) / T.H) * 2.6);
   function lit(kind, id) {
     if (kind === 'lane') return T.lanes[id].lit || showOn(94);
     if (kind === 'arrow') return arrows[id >> 2] > (id & 3) || showOn(T.arrowY[id & 3]);
@@ -126,7 +126,11 @@
     T.flippers.forEach((f) => { f.held = false; }); ptrs.clear();
     const isBest = score > save.best, old = save.best;
     if (isBest) { save.best = score; keep(); }
-    chips();
+    chips(); say('');
+    if (isBest) startBestShow(old); else { endCard(false, old); SND.close(); }
+  }
+  function endCard(isBest, old) {
+    phase = 'over'; shown = score;
     $('endArt').className = 'card ' + (isBest ? 'high' : 'close');
     $('endTitle').textContent = isBest ? 'New high score!' : 'So close!';
     $('endScore').textContent = 'Score ' + fmt(score);
@@ -134,8 +138,16 @@
     $('endSub').textContent = isBest ? (old > 0 ? 'You beat your old best of ' + fmt(old) + '. Hooray!' : 'Your very first best. Hooray!')
       : 'Just ' + fmt(save.best - score + 1) + ' more for a new best. Nice playing!';
     $('endCard').hidden = false;
-    say('');
-    if (isBest) { SND.fanfare(); SND.card(2.1); startParty(8); } else { SND.close(); }
+  }
+  // A new best gets a party as showy as the big show: every light comes on up the table, the reels spin up from
+  // zero to the new best, the title lights letter by letter, confetti falls and the tune plays. Then the card.
+  // Taps are ignored for 1.2 s, then a tap skips to the card.
+  function startBestShow(old) {
+    show = { t: 0, from: null, final: true, old, text: 'New high score!', sub: fmt(score) + ' points' };
+    phase = 'show'; shown = 0;
+    SND.music.rest(true); SND.show();
+    banner = { text: show.text, sub: show.sub }; bannerEnd = 1e9;
+    confetti = []; party = 0;
   }
   // a party: the artist's flat stars and dots drifting down for a good long while (no flashing, no glow)
   function startParty(secs) {
@@ -157,14 +169,20 @@
   // The big show: a celebration only (no extra ball). The ball waits in the dish, every light comes on in turn,
   // the title lights letter by letter and the reels count up. Taps are ignored for 1.2 s, then a tap skips.
   function startShow() {
-    show = { t: 0, from: ball ? { x: ball.x, y: ball.y } : null, base: score };
+    show = { t: 0, from: ball ? { x: ball.x, y: ball.y } : null, text: 'The big show!', sub: '+' + fmt(RULES.SHOW) + ' points' };
     phase = 'show'; if (ball) { ball.held = true; ball.vx = ball.vy = 0; }
     score += RULES.SHOW; say('');
     SND.music.rest(true); SND.show();
-    banner = { text: 'The big show!', sub: '+' + fmt(RULES.SHOW) + ' points' }; bannerEnd = 1e9;
+    banner = { text: show.text, sub: show.sub }; bannerEnd = 1e9;
     confetti = []; startParty(RULES.SHOW_LEN - 0.4);
   }
   function endShow() {
+    if (show.final) {            // the high-score party hands over to the card, and the confetti carries on around it
+      const old = show.old; show = null; banner = null; SND.music.rest(false);
+      if (party < 5) { confetti = []; startParty(7); }
+      endCard(true, old); SND.card();
+      return;
+    }
     show = null; banner = null; phase = 'play'; confetti = []; party = 0;
     resetLights(); chips(); SND.music.rest(false);
     if (ball) { ball.x = T.dish.x; ball.y = T.dish.y; dishT = tNow + 0.35; }
@@ -215,8 +233,12 @@
     if (show) {
       show.t += dt;
       if (ball && show.from) { const k = reduced ? 1 : Math.min(1, show.t / 0.5); ball.x = show.from.x + (T.dish.x - show.from.x) * k; ball.y = show.from.y + (T.dish.y - show.from.y) * k; }
-      if (show.t > RULES.SKIP_AFTER && banner && !banner.skip) { banner = { text: 'The big show!', sub: '+' + fmt(RULES.SHOW) + ' points  ·  tap to skip', skip: true }; }
-      if (show.t > RULES.SHOW_LEN) endShow();
+      if (show.t > RULES.SKIP_AFTER && banner && !banner.skip) { banner = { text: show.text, sub: show.sub + '  ·  tap to skip', skip: true }; }
+      if (show.final) {
+        const k = Math.min(1, show.t / 4.6); shown = score * (1 - Math.pow(1 - k, 3));       // the reels spin up, slowing as they arrive
+        if (!show.conf && show.t > 3.2) { show.conf = true; startParty(RULES.BEST_LEN - 3.2 + 7); }   // confetti after the letters
+      }
+      if (show && show.t > (show.final ? RULES.BEST_LEN : RULES.SHOW_LEN)) endShow();
     }
     if (banner && tNow > bannerEnd) banner = null;
     if (sayEnd && tNow > sayEnd) { sayEnd = 0; if (phase === 'play') say(''); }
@@ -236,7 +258,7 @@
       for (const c of confetti) { c.y += c.vy * dt; c.sway += dt * 2; c.rot += dt * 1.2; if (c.y > T.H + 20 && party > 2) c.y = -140; }
       if (party <= 0) confetti = [];
     }
-    if (shown < score) shown = Math.min(score, shown + Math.max(10, (score - shown) * (show ? 1.2 : 6)) * dt);
+    if (shown < score && !(show && show.final)) shown = Math.min(score, shown + Math.max(10, (score - shown) * (show ? 1.2 : 6)) * dt);
   }
 
   // ---- controls: tap the left or right half for a flipper; drag down to pull the plunger ----
@@ -324,7 +346,7 @@
     T, lit, next: nextArrow, reduced,
     get ball() { return ball; }, get pull() { return pull; }, get t() { return tNow; }, get popups() { return popups; }, get confetti() { return confetti; },
     get banner() { return banner; }, get shown() { return shown; },
-    get letters() { return show ? Math.max(0, Math.floor((show.t - 0.6) / 0.3)) : null; },
+    get letters() { return show ? Math.max(0, Math.floor((show.t - 0.6) / (show.final ? 0.2 : 0.3))) : null; },
     get gateOpen() { return !!(ball && ball.inLane && ball.y < 250); },
     get dishOn() { return !!(ball && ball.held && (!show || show.t > 0.5)); },
     get meter() { return !!(ball && phase === 'ready' && P.atRest(T, ball)); },

@@ -54,6 +54,7 @@ window.PB_DRAW = (() => {
   function draw(ctx, px, S) {
     const T = S.T, t = S.t;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);     // the edges outside the table are see-through
     if (still) ctx.drawImage(still, 0, 0);
     ctx.setTransform(px, 0, 0, px, -VIEW.x * px, -VIEW.y * px);
 
