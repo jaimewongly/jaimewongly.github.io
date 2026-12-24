@@ -313,7 +313,7 @@
     const scrolls = matchMedia("(max-height: 480px) and (orientation: landscape)").matches;
     const W = wrap.clientWidth - 8, H = scrolls ? innerHeight - 18 : wrap.clientHeight - 18;
     let s = Math.floor(Math.min(W / st.cols, H / st.rows));
-    s = Math.max(44, Math.min(58, s));
+    s = Math.max(44, Math.min(matchMedia("(min-width: 700px) and (min-height: 700px)").matches ? 96 : 58, s));   // iPad: the patch fills the screen
     boardEl.style.setProperty("--cell", s + "px");
   }
 
@@ -690,7 +690,8 @@
   $("next").addEventListener("click", () => newGame(ORDER[Math.min(ORDER.indexOf(st.diff) + 1, ORDER.length - 1)]));
   $("mode-dig").addEventListener("click", () => setMode(false));
   $("mode-flag").addEventListener("click", () => setMode(true));
-  $("help").addEventListener("click", () => $("how").showModal());
+  $("help").addEventListener("click", () => { $("how").showModal(); $("how").scrollTop = 0; });
+  $("how").addEventListener("click", () => $("how").close());   // How to play closes on a tap anywhere, like every house game
   const soundBtn = $("sound");
   function drawSound() { soundBtn.innerHTML = ART.sound(!save.muted); }
   soundBtn.addEventListener("click", () => { save.muted = !save.muted; persist(); drawSound(); if (save.muted) stopWin(); else sfx.sign(); });

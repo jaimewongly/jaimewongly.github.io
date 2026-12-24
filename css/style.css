@@ -35,8 +35,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 #app {
   height: 100dvh; max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column;
-  padding: max(8px, env(safe-area-inset-top)) 6px calc(50px + env(safe-area-inset-bottom));
+  /* house top spacing (2026-12-23): under a notch the title plate starts 26px below the safe area
+     (#app pad + the header's own 14px); with no notch nothing moves */
+  padding: max(8px, calc(env(safe-area-inset-top) + min(12px, env(safe-area-inset-top) * 100))) 6px calc(50px + env(safe-area-inset-bottom));
 }
+@media (min-width: 700px) { #app { padding-top: max(8px, calc(env(safe-area-inset-top) + min(8px, env(safe-area-inset-top) * 100))); } }
 
 /* ---------- header ---------- */
 .top { display: flex; align-items: center; gap: 10px; justify-content: center; position: relative; padding: 0 96px; }
@@ -288,3 +291,25 @@ html, body { touch-action: manipulation; }
 .tb-daisy .b-sad, .tb-daisy .tb-fz .b-calm, .tb-daisy .tb-xarm { display: none; }
 .tb-daisy .tb-fz .b-sad { display: inline; }
 .tb-daisy.tb-duck { transform: translateY(150px); }
+
+/* ---------- iPad (2026-12-23): the patch grows to fill the screen (game.js lets squares reach 96px), and the buttons grow with it ---------- */
+@media (min-width: 700px) and (min-height: 700px) {
+  .tabs { gap: 10px; margin: 14px 0 10px; }
+  .tab { min-height: 52px; padding: 0 22px; font-size: 20px; border-radius: 16px; }
+  .status { gap: 10px; margin-bottom: 10px; }
+  .pill { min-height: 48px; font-size: 21px; padding: 4px 16px 4px 8px; }
+  .pill.best { padding-left: 16px; }
+  .pill .ico, .pill .ico svg { width: 36px; height: 36px; }
+  .pill .lbl { font-size: 17px; }
+  .controls { gap: 16px; }
+  .mode-btn { min-height: 52px; font-size: 20px; padding: 0 20px 0 10px; }
+  .mode-btn .mico, .mode-btn .mico svg { width: 36px; height: 36px; }
+  .hint { font-size: 17px; max-width: 420px; }
+  .new-btn, .btn { min-height: 52px; font-size: 20px; padding: 0 24px; }
+  .ribbon { width: min(640px, calc(100% - 32px)); padding: 16px 18px; bottom: max(16px, env(safe-area-inset-bottom)); }
+  .r-art { width: 72px; height: 72px; }
+  .r-text h2 { font-size: 25px; }
+  .r-text p { font-size: 17px; }
+  .r-btns .btn { font-size: 18px; }
+  dialog { font-size: 18px; max-width: 500px; }
+}
