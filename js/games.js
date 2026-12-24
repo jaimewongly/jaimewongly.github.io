@@ -566,7 +566,7 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("beetlematch.v1"), n = d && Array.isArray(d.found) ? d.found.length : 0;
       return { stats: [n && `${n} beetle${n === 1 ? "" : "s"} found`], cont: !!(d && d.game && Array.isArray(d.game.cards)) }; } },
   // Roly Poly Lanes (launched 2026-12-24). Cover buddy: Cheese in a coral bow tie. Saves in roly-poly-lanes.v1: best = top score, games = games finished, game = the one in progress.
-  { id: "roly-poly-lanes", name: "Roly Poly Lanes", url: "/roly-poly-lanes/", img: "img/roly-poly-lanes.jpg", blurb: "Pull back and let go to roll and knock down the pins, ten cozy frames on your own or taking turns with a friend.", color: "#c9d2f5", tags: ["cozy", "action"],
+  { id: "roly-poly-lanes", name: "Roly Poly Lanes", url: "/roly-poly-lanes/", img: "img/roly-poly-lanes.jpg", blurb: "Pull back, swing forward and roll to knock down the pins, ten cozy frames on your own or taking turns with a friend.", color: "#c9d2f5", tags: ["cozy", "action"],
     read: (s) => { const d = s.json("roly-poly-lanes.v1"), b = d && typeof d.best === "number" ? d.best : null;
       return { stats: [b !== null && `Best ${b}`], cont: !!(d && d.game && typeof d.game === "object") }; } },
   // Teeny Golf (launched 2026-12-24). Cover buddy: Capy in his golf-ball hat with a putter. Saves in teeny-golf.v1: worlds[id] = { at: next hole, best: lowest total, cur: the ball mid-hole }, nine holes a world.
