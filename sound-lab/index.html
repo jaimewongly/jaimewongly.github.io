@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff4e3">
+  <meta name="robots" content="noindex">
+  <title>Sound Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/lab.css?v=20261220c">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='2' y='2' width='36' height='36' rx='10' fill='%23ffe3a8' stroke='%237a4e32' stroke-width='3'/%3E%3Cpath d='M13 27V14l14-3v13' fill='none' stroke='%237a4e32' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='11' cy='27' r='3.5' fill='%23ff8fb5' stroke='%237a4e32' stroke-width='2.5'/%3E%3Ccircle cx='25' cy='24' r='3.5' fill='%236cc8ff' stroke='%237a4e32' stroke-width='2.5'/%3E%3C/svg%3E">
+</head>
+<body>
+  <main class="lab">
+    <header class="top">
+      <h1>Sound <span>Lab</span> 🎧</h1>
+      <p class="intro">Pick a game, tap a sound to hear it, and tap the 🤍 on the ones you love. "In the game today" is the sound it makes now. When a game feels right, mark it done. At the end, press <b>Copy my picks</b> and paste them to Claude.</p>
+    </header>
+
+    <div class="controls">
+      <label class="ctl vol">
+        <span>🔊 Volume</span>
+        <input id="volume" type="range" min="0" max="100" step="1">
+      </label>
+      <button id="climb" class="ctl switch" type="button" role="switch" aria-checked="false">
+        <span class="knob" aria-hidden="true"></span>
+        <span class="switch-label">🎵 Climb the levels<small>merges play 4 → 16384</small></span>
+      </button>
+      <button id="copy" class="ctl copy" type="button">📋 Copy my picks <span id="pick-count"></span></button>
+    </div>
+    <p id="done-count" class="done-count"></p>
+    <p class="tip">On an iPhone, flip the silent switch off if you can't hear anything.</p>
+    <div id="picks-box" class="picks-box" hidden>
+      <textarea id="picks-text" readonly rows="6" aria-label="Your picks as text"></textarea>
+    </div>
+
+    <p class="intro"><a href="wins.html"><b>🏆 New: every game's win fanfare on one page</b></a></p>
+    <nav id="game-nav" class="game-nav" aria-label="Games"></nav>
+    <div id="games"></div>
+
+    <footer class="foot">Every sound is made live in your browser. No audio files. Every choice plays as loud as the sound it would replace.<br>Music Shrine (it plays songs) and Bearvania (a Unity game with its own sound files) aren't here.</footer>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/synth.js?v=20261221w"></script>
+  <script src="js/levels.js?v=20261222a"></script>
+  <script src="js/lab.js?v=20261220u"></script>
+  <script src="js/decided.js?v=20261220e"></script>
+  <!-- one line per game; the chips sort them into groups -->
+  <script src="js/wins/0-start.js?v=20261221b"></script>
+  <script src="js/wins/beep-beep-crossing.js?v=20261221a"></script>
+  <script src="js/wins/big-top-meadow.js?v=20261221a"></script>
+  <script src="js/wins/breezy-blimp.js?v=20261221a"></script>
+  <script src="js/wins/cake-stacks.js?v=20261221a"></script>
+  <script src="js/wins/carrot-patch.js?v=20261221a"></script>
+  <script src="js/wins/chess-pals.js?v=20261221a"></script>
+  <script src="js/wins/circuit-trace.js?v=20261221a"></script>
+  <script src="js/wins/comfy-clues.js?v=20261221a"></script>
+  <script src="js/wins/cookie-box.js?v=20261221a"></script>
+  <script src="js/wins/double-bubble.js?v=20261221a"></script>
+  <script src="js/wins/fish-tanks.js?v=20261221a"></script>
+  <script src="js/wins/fours-company.js?v=20261221a"></script>
+  <script src="js/wins/fours-company-2.js?v=20261221a"></script>
+  <script src="js/wins/lantern-festival.js?v=20261221a"></script>
+  <script src="js/wins/lantern-festival-2.js?v=20261221a"></script>
+  <script src="js/wins/little-constellations.js?v=20261221a"></script>
+  <script src="js/wins/little-lagoons.js?v=20261221a"></script>
+  <script src="js/wins/lofty.js?v=20261221a"></script>
+  <script src="js/wins/lofty-2.js?v=20261221a"></script>
+  <script src="js/wins/many-monsters.js?v=20261221a"></script>
+  <script src="js/wins/noon-and-moon.js?v=20261221a"></script>
+  <script src="js/wins/noon-and-moon-2.js?v=20261221a"></script>
+  <script src="js/wins/parcel-post.js?v=20261221a"></script>
+  <script src="js/wins/patchwork-sums.js?v=20261221a"></script>
+  <script src="js/wins/pixel-pals-picross.js?v=20261223name"></script>
+  <script src="js/wins/snowfall-stars.js?v=20261221a"></script>
+  <script src="js/wins/snowfall-stars-2.js?v=20261221a"></script>
+  <script src="js/wins/sock-drawer.js?v=20261221a"></script>
+  <script src="js/wins/sparkle-swap.js?v=20261221a"></script>
+  <script src="js/wins/spider-solitaire.js?v=20261221a"></script>
+  <script src="js/wins/sunny-stacks.js?v=20261221b"></script>
+  <script src="js/wins/teacup-cryptics.js?v=20261221a"></script>
+  <script src="js/wins/tiki-getaway.js?v=20261221a"></script>
+  <script src="js/wins/tile-garden.js?v=20261221a"></script>
+  <script src="js/wins/yarn-paws.js?v=20261224a"></script>
+  <script src="js/wins/z-end.js?v=20261221b"></script>
+  <script src="js/games/dim-sums.js?v=20261221b"></script>
+  <script src="js/games/lofty.js?v=20261221a"></script>
+  <script src="js/games/wobble-rock.js?v=20261221z"></script>
+  <script src="js/games/hamster-tubes.js?v=20261221c"></script>
+  <script src="js/games/teacup-cryptics.js?v=20261220u"></script>
+  <script src="js/games/house.js?v=20261220d"></script>
+  <script src="js/games/sock-drawer.js?v=20261220c"></script>
+  <script src="js/games/snowfall-stars.js?v=20261220c"></script>
+  <script src="js/games/yarn-paws.js?v=20261224a"></script>
+  <script src="js/games/big-top-meadow.js?v=20261220c"></script>
+  <script src="js/games/parcel-post.js?v=20261220c"></script>
+  <script src="js/games/lantern-festival.js?v=20261220c"></script>
+  <script src="js/games/little-constellations.js?v=20261220c"></script>
+  <script src="js/games/noon-and-moon.js?v=20261220c"></script>
+  <script src="js/games/fish-tanks.js?v=20261220c"></script>
+  <script src="js/games/double-bubble.js?v=20261220c"></script>
+  <script src="js/games/sunny-stacks.js?v=20261220c"></script>
+  <script src="js/games/fours-company.js?v=20261220c"></script>
+  <script src="js/games/patchwork-sums.js?v=20261220c"></script>
+  <script src="js/games/little-lagoons.js?v=20261220c"></script>
+  <script src="js/games/pixel-pals-picross.js?v=20261223name"></script>
+  <script src="js/games/carrot-patch.js?v=20261220c"></script>
+  <script src="js/games/cozy-kitchen.js?v=20261220c"></script>
+  <script src="js/games/lets-go-fishing.js?v=20261220c"></script>
+  <script src="js/games/cookie-rush.js?v=20261220c"></script>
+  <script src="js/games/sunny-slice-pizzeria.js?v=20261220c"></script>
+  <script src="js/games/moss-and-pip.js?v=20261220c"></script>
+  <script src="js/games/snack-snake.js?v=20261220c"></script>
+</body>
+</html>
