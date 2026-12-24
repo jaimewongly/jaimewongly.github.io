@@ -105,7 +105,8 @@ window.HowTo = (() => {
   document.addEventListener('DOMContentLoaded', () => {});
   $('howNext').addEventListener('click', () => { if (step < STEPS.length - 1) { step++; show(); } else close(); });
   $('howBack').addEventListener('click', () => { if (step > 0) { step--; show(); } });
-  $('how').addEventListener('click', (e) => { if (e.target.id === 'how') close(); });
+  // a tap anywhere closes it, on the card or around it; only Back and Next step through (house rule, 2026-12-23)
+  $('how').addEventListener('click', (e) => { if (!e.target.closest('button')) close(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('how').hidden) close(); });
   return { open };
 })();

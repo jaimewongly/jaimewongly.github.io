@@ -150,24 +150,26 @@
 
   /* ---------- layout ---------- */
   // wide screens (see the side-panel rule in style.css): the controls sit on the left, the board fills the height
-  const wide = () => matchMedia('(min-width: 900px) and (min-height: 560px)').matches;
+  const wide = () => matchMedia('(min-width: 900px) and (min-height: 560px) and (orientation: landscape)').matches;
+  const tablet = () => matchMedia('(min-width: 700px) and (min-height: 700px)').matches;   // iPad: the board may grow bigger
   function layout() {
     if (wide()) {
       const n = p ? p.n : 7, W = document.documentElement.clientWidth;
       const hf = document.querySelector('.app > .hf'), plate = hf ? Math.ceil(hf.getBoundingClientRect().height) + 14 : 0;   // the title plate sits above the board here
-      const bw = Math.floor(Math.max(300, Math.min(window.innerHeight - 76 - plate - EXTRA(), W - 400 - 40 - 64, n * 96, 760)));
+      const bw = Math.floor(Math.max(300, Math.min(window.innerHeight - 76 - plate - EXTRA(), W - 400 - 40 - 64, n * (tablet() ? 124 : 96), tablet() ? 900 : 760)));
       document.documentElement.style.setProperty('--bw', bw + 'px');
       if (p) { board.setPx(bw); drawCrew(); }
       return;
     }
     const narrow = document.documentElement.clientWidth <= 420;
     const pad = narrow ? 14 : 20;
-    const vw = Math.min(document.documentElement.clientWidth, 640) - 16 - pad;
+    const big = tablet();
+    const vw = Math.min(document.documentElement.clientWidth, big ? 880 : 640) - 16 - pad;
     const top = $('wrap').getBoundingClientRect().top + window.scrollY;
-    const room = window.innerHeight - top - 104 - pad - EXTRA();   // leave room for the buttons below, and the friends above the squares
+    const room = window.innerHeight - top - (big ? 128 : 104) - pad - EXTRA();   // leave room for the buttons below, and the friends above the squares
     const n = p ? p.n : 7;
     // big enough to drag comfortably, but never giant squares on a small board
-    const bw = Math.floor(Math.max(240, Math.min(580, n * 76, vw, Math.max(room, Math.min(vw, 330)))));
+    const bw = Math.floor(Math.max(240, Math.min(big ? 820 : 580, n * (big ? 124 : 76), vw, Math.max(room, Math.min(vw, 330)))));
     document.documentElement.style.setProperty('--bw', bw + 'px');
     if (p) { board.setPx(bw); drawCrew(); }
   }

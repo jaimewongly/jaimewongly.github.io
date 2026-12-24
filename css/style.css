@@ -32,7 +32,7 @@ body {
 }
 button { font-family: inherit; }
 
-.app { max-width: 640px; margin: 0 auto; padding: 18px 12px 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.app { max-width: 640px; margin: 0 auto; padding: env(safe-area-inset-top) 12px max(18px, calc(env(safe-area-inset-bottom) + 8px)); display: flex; flex-direction: column; align-items: center; gap: 10px; }
 
 .top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -135,11 +135,11 @@ button.modecard[aria-checked="true"]::after {
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 /* wide screens: controls in a side panel on the left, the board as big as the window allows */
-@media (min-width: 900px) and (min-height: 560px) {
+@media (min-width: 900px) and (min-height: 560px) and (orientation: landscape) {
   .app {
     max-width: none; min-height: 100vh; display: grid; grid-template-columns: 400px auto;
     grid-template-rows: auto auto auto auto auto 1fr; column-gap: 40px; row-gap: 14px;
-    justify-content: center; align-content: center; justify-items: stretch; padding: 24px 24px;
+    justify-content: center; align-content: center; justify-items: stretch; padding: env(safe-area-inset-top) 24px max(24px, env(safe-area-inset-bottom));
   }
   .top, .pickers, .status, .tools, .hint { grid-column: 1; }
   .pickers { max-width: none; }
@@ -150,7 +150,7 @@ button.modecard[aria-checked="true"]::after {
 }
 
 /* dialogs */
-.overlay { position: fixed; inset: 0; background: rgba(91, 58, 38, .38); display: grid; place-items: center; padding: 14px; z-index: 10; }
+.overlay { position: fixed; inset: 0; background: rgba(91, 58, 38, .38); display: grid; place-items: center; padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); z-index: 10; }
 .overlay[hidden] { display: none; }
 .overlay.soft { background: rgba(91, 58, 38, .14); }
 .dialog { background: var(--card); color: var(--text); border: 3px solid var(--outline); border-radius: 26px; padding: 18px 20px; width: min(420px, 100%); box-shadow: 0 6px 0 var(--btn-lip); animation: slidein .35s ease; max-height: 100%; overflow: auto; }
@@ -189,7 +189,7 @@ button.modecard[aria-checked="true"]::after {
 .winbest { font-weight: 600; color: var(--pink); }
 
 @media (max-width: 420px) {
-  .app { padding-top: 12px; gap: 8px; }
+  .app { gap: 8px; }
   h1 { font-size: 23px; }
   .sub { font-size: 12px; }
   .logo { width: 40px; height: 40px; }
@@ -215,10 +215,42 @@ button.modecard[aria-checked="true"]::after {
 }
 
 /* house title plate: on wide screens it spans both columns, centred over the whole page */
-@media (min-width: 900px) and (min-height: 560px) {
+@media (min-width: 900px) and (min-height: 560px) and (orientation: landscape) {
   .app { grid-template-rows: auto auto auto auto auto auto 1fr; }
   .app > .hf { grid-column: 1 / -1; grid-row: 1; }
   .boardwrap { grid-row: 2 / 8; }
+}
+
+/* house top spacing (2026-12-23): the title plate starts 26px below the notch (28 here, so the little LED over
+   its corner keeps 6px clear of the notch) */
+.app > .hf { padding-top: 28px; }
+
+/* ---------- iPad upright (2026-12-23): one column like a phone, but the board grows to fill the screen
+   (game.js) and the pickers and buttons grow with it ---------- */
+@media (min-width: 700px) and (min-height: 700px) and (orientation: portrait) {
+  .app { max-width: 880px; gap: 12px; }
+  .pickers { max-width: 600px; gap: 10px; }
+  button.modecard { padding: 9px 13px 10px; border-radius: 16px; }
+  .mc-name { font-size: 19px; }
+  .mc-desc { font-size: 14px; }
+  .optlabel { width: 92px; font-size: 16px; }
+  .seg button { padding: 8px 15px; font-size: 17.5px; }
+  .levelname { font-size: 18px; padding: 10px 20px; min-width: 190px; }
+  button.icon.small { width: 42px; height: 42px; font-size: 26px; }
+  .status { font-size: 16.5px; }
+  .timer { font-size: 21px; }
+  .tools { gap: 10px; }
+  .tools button { font-size: 18px; padding: 11px 20px; }
+  .hint { font-size: 16px; }
+  :root { --crew: 100px; }
+  .wincard { width: min(480px, 100%); }
+  .wincard p { font-size: 18px; }
+  .winart .friend { width: 56px; height: 70px; }
+}
+/* iPad and big screens on their side keep the side panel; the type there grows a touch too */
+@media (min-width: 1100px) and (min-height: 760px) and (orientation: landscape) {
+  .tools button { font-size: 16.5px; padding: 10px 18px; }
+  .hint { font-size: 15px; }
 }
 
 /* Page: a schematic on drafting paper (faint grid, resistor, capacitor, ground, LED, junction dots) */
@@ -228,7 +260,7 @@ html body {
 /* the words sit on a little patch of clean paper, so no symbol or grid line runs behind them */
 .status > span:not(:empty) { background: #f4f1e4; border-radius: 8px; padding: 0 6px; }
 .hint { width: fit-content; margin-left: auto; margin-right: auto; background: #f4f1e4; border-radius: 10px; padding: 2px 10px; }
-@media (min-width: 900px) and (min-height: 560px) { .hint { margin-left: 0; } }
+@media (min-width: 900px) and (min-height: 560px) and (orientation: landscape) { .hint { margin-left: 0; } }
 
 /* very narrow phones (320): keep the picked mode's name clear of its tick */
 @media (max-width: 359px) {
