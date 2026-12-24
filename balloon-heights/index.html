@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e2f4ee">
+  <title>Lofty · a sky-high logic puzzle</title>
+  <meta name="description" content="Lofty: a cozy logic puzzle. Fly a balloon at every height in each row and column, and follow the little wind gusts that blow toward the higher balloon. Every puzzle has exactly one answer.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Lofty · a sky-high logic puzzle">
+  <meta property="og:description" content="Fly a balloon at every height in each row and column, and follow the wind gusts to the higher balloon. Every puzzle has exactly one answer.">
+  <meta property="og:url" content="https://jaimewongly.github.io/balloon-heights/">
+  <meta property="og:image" content="https://jaimewongly.github.io/balloon-heights/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/house-frame.css?v=20261223ipad">
+  <style>
+    /* Lofty: a teal title; a little balloon bobs at the plate's corner */
+    .hf { --hf-title: #2f9a8b; --hf-shadow: #c6e6dc; }
+    .hf .hf-orn { left: -26px; top: -14px; width: 44px; height: 60px; }
+    .hf .hf-orn .m-bal { animation: hf-bob 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+  </style>
+  <link rel="stylesheet" href="css/style.css?v=20261224qa">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 27C13 23 9 19 9 14a11 11 0 0 1 22 0c0 5-4 9-11 13Z' fill='%23ffe07a' stroke='%237a4e32' stroke-width='2.4' stroke-linejoin='round'/%3E%3Crect x='16' y='30' width='8' height='6' rx='1.6' fill='%23d9a46a' stroke='%237a4e32' stroke-width='2.2'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div class="sky" id="sky" aria-hidden="true"></div>
+  <div class="meadow" id="meadow" aria-hidden="true"></div>
+  <div id="app">
+    <header class="hf">
+      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="help-btn" aria-label="How to play">?</button></div>
+      <h1 class="hf-plate"><span class="hf-name" id="game-name">Lofty</span><span class="hf-tag" id="game-tag">a sky-high logic puzzle</span><span class="hf-orn" aria-hidden="true" id="mascot"></span></h1>
+      <div class="hf-side hf-r"><button class="hf-btn" id="sound-btn" aria-label="Sound on" data-no-tap></button><button class="hf-btn" id="settings-btn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
+    </header>
+
+    <!-- how to play: three equal choices, then the options they all use, each labelled -->
+    <div class="pm-modes" id="modes" role="radiogroup" aria-label="How do you want to play?"></div>
+    <div class="optrow"><span class="lb" id="size-lbl">Size</span><nav class="tabs" id="sizes" aria-labelledby="size-lbl"></nav></div>
+    <div class="optrow"><span class="lb" id="diff-lbl">Difficulty</span><nav class="tabs" id="diffs" aria-labelledby="diff-lbl"></nav></div>
+
+    <div class="status">
+      <div class="pill" title="Time"><span class="lbl"><i data-hi="timer"></i></span><b id="time">0:00</b></div>
+      <div class="pill" id="best-pill"><span class="lbl">Best</span><b id="best">–</b></div>
+      <div class="pill"><b id="num">Level 1</b></div>
+    </div>
+
+    <main class="board-wrap" id="board-wrap">
+      <div class="board" id="board" role="grid" aria-label="Puzzle board"></div>
+      <div class="making">Filling the balloons…</div>
+    </main>
+
+    <div class="pad" id="pad" aria-label="Balloon heights"></div>
+    <div class="controls">
+      <button class="btn" id="undo-btn"><i data-hi="undo"></i> Undo</button>
+      <button class="btn" id="hint-btn"><i data-hi="hint"></i> Hint</button>
+      <button class="btn" id="check-btn"><i data-hi="check"></i> Check</button>
+      <button class="btn" id="restart-btn">Restart</button>
+      <button class="btn" id="new-btn">New</button>
+    </div>
+    <div class="foot"><span class="host" id="host" aria-hidden="true"></span><p class="hint" id="hint" aria-live="polite"></p></div>
+  </div>
+
+  <div class="ribbon" id="ribbon" aria-live="polite">
+    <div class="r-art" id="r-art" aria-hidden="true"></div>
+    <div class="r-text">
+      <div class="r-title">Up, up and away!</div>
+      <div class="r-sub" id="r-sub"></div>
+    </div>
+    <div class="r-btns">
+      <button class="btn" id="admire-btn">Admire it</button>
+      <button class="btn primary" id="next-btn">Next puzzle</button>
+    </div>
+  </div>
+
+  <button class="btn primary mini-admire" id="back-btn">Next puzzle</button>
+
+  <dialog id="help" class="sheet">
+    <h2>How to play</h2>
+    <p>Fill the sky with hot-air balloons. Each balloon's number is how high it flies: on a 4 by 4 sky the heights are 1 to 4, and so on.</p>
+    <ul class="rules">
+      <li><span class="rule-art" id="rule-1"></span><span>Every row and every column has <b>one balloon at each height</b>.</span></li>
+      <li><span class="rule-art" id="rule-2"></span><span>A little <b>wind gust blows toward the higher balloon</b> of the two next to it.</span></li>
+    </ul>
+    <p>Some balloons are already up when you start. Every puzzle has exactly one answer, found by logic alone.</p>
+    <p class="small-print">Tap a square, then a height below the sky. Tap the same height again to take it off. Tap a balloon you put up to take it down, or drag it to another square (onto another of yours and they swap). Turn on <b>Notes</b> to jot small reminders. <b>Check</b> gently rings any balloon at the wrong height. Stuck? <b>Hint</b> sets out the next balloon that logic can place, and says why. On a keyboard: arrows move, number keys place, <kbd>Backspace</kbd> clears, <kbd>N</kbd> switches notes, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes.</p>
+    <form method="dialog"><button class="btn primary">Let's fly</button></form>
+  </dialog>
+
+  <dialog id="settings" class="sheet">
+    <h2>Settings</h2>
+    <label class="toggle"><input type="checkbox" id="opt-sound"> <span>Sound<small>Soft little sounds as you play.</small></span></label>
+    <label class="toggle"><input type="checkbox" id="opt-mistakes"> <span>Show slips as you go<small>Two balloons at the same height in a line, or a wind gust that isn't followed, turn soft pink.</small></span></label>
+    <form method="dialog"><button class="btn primary">Done</button></form>
+  </dialog>
+
+  <script src="js/house-kit.js?v=20261221"></script>
+  <script src="js/house-icons.js?v=20261221"></script>
+  <script src="js/art.js?v=20261222brows"></script>
+  <script src="js/winfx.js?v=20261221w"></script>
+  <script src="js/winsound.js?v=20261221w"></script>
+  <script src="js/sound.js?v=20261223buzz"></script>
+  <script src="js/engine.js?v=20261221a"></script>
+  <script src="js/game.js?v=20261224drag"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

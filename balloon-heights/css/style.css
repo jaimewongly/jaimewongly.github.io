@@ -1,0 +1,361 @@
+/* iPhone: quick taps stay taps, never a double-tap zoom (pinch zoom still works). Rules further down that set
+   their own touch-action (boards, drag areas) still win. */
+html, body, button, a, input, select, textarea, label { touch-action: manipulation; }
+/* Balloon Heights: PLACEHOLDER look. A soft sky, a cream board, pastel balloons.
+   All colours are variables here so the chosen theme drops in later. Pink on the board means a slip and nothing else. */
+:root {
+  /* Mint Meadow (Jaime's pick, 2026-12-21) */
+  --ink: #4f4a44;
+  --ink-soft: #74706a;
+  --outline: #7a4e32;
+  --cream: #fffaf3;
+  --accent: #35a596;          /* teal: picked things, primary buttons */
+  --accent-deep: #25796e;
+  --page: #e2f4ee;            /* the mint sky */
+  --frame: #fffaf3;           /* the board's frame */
+  --frame-shadow: #c3dfd4;
+  --cell-bg: #f6fcfa;
+  --cell-edge: #d3ece4;
+  --cell-given: #e1f3ed;      /* balloons already up at the start */
+  --cell-line: #ecf8f4;       /* the picked square's row and column */
+  --cell-pick: #d4f1ea;
+  --pick-ring: #35a596;
+  --same: #8fcfc3;            /* a ring round other balloons at the picked height */
+  --oops: #ffe1dc;
+  --oops-line: #f0a39a;
+  --checked: #f3b06a;         /* Check: a soft dashed ring, never red */
+  --note: #25796e;
+  --card-line: #c6e6dc;
+  --cell: 48px;
+  --sg: 16px;                 /* the strip between squares where the wind gusts sit */
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--page);
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+
+/* the sky: a few flat clouds drifting very slowly */
+.sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.sky .cl { position: absolute; opacity: .9; animation: drift linear infinite; }
+@keyframes drift { from { transform: translateX(-30vw); } to { transform: translateX(130vw); } }
+
+#app {
+  position: relative; z-index: 1;
+  height: 100dvh; max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column;
+  /* house top spacing (2026-12-23): under a notch the title plate starts 26px below the safe area
+     (#app pad + the header's own 10px); with no notch nothing moves */
+  padding: max(4px, calc(env(safe-area-inset-top) + min(16px, env(safe-area-inset-top) * 100))) 6px max(8px, env(safe-area-inset-bottom));
+}
+@media (min-width: 700px) { #app { padding-top: max(4px, calc(env(safe-area-inset-top) + min(8px, env(safe-area-inset-top) * 100))); } }
+.hf-btn svg { width: 22px; height: 22px; }
+
+/* ---------- mode cards (compact picker pattern) + labelled options ---------- */
+.pm-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: min(100%, 460px); margin: 6px auto 0; }
+.pm-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 5px 10px; text-align: left; cursor: pointer;
+  border: 2.5px solid var(--outline); border-radius: 14px; background: var(--cream); color: var(--ink); font: inherit; box-shadow: 0 3px 0 #e3c4a8; min-height: 44px; }
+.pm-card .nm { display: flex; align-items: center; gap: 4px; padding-right: 20px; font-size: 15.5px; font-weight: 600; line-height: 1.25; }
+.pm-card .nm svg { width: 17px; height: 17px; flex: none; }
+.pm-card .ds { font-size: 12px; color: var(--ink-soft); line-height: 1.2; }
+.pm-card.on { background: var(--accent); box-shadow: 0 3px 0 var(--accent-deep); color: #fff; }
+.pm-card.on .ds { color: #fff; opacity: .92; }
+.pm-card.on::after { content: ""; position: absolute; top: 6px; right: 7px; width: 17px; height: 17px; border-radius: 50%;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%2325796e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 13px no-repeat; }
+.optrow { display: flex; align-items: center; gap: 8px; width: min(100%, 460px); margin: 6px auto 0; }
+.optrow .lb { flex: 0 0 66px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0; }
+.tab { border: 2px solid var(--outline); background: var(--cream); min-height: 36px; padding: 0 11px; border-radius: 999px;
+  font-size: 15.5px; font-weight: 500; color: var(--ink); box-shadow: 0 3px 0 #e3c4a8; }
+.tab.active { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
+
+.status { display: flex; gap: 6px; justify-content: center; margin: 8px 0 2px; flex-wrap: wrap; }
+.pill { display: flex; align-items: center; gap: 6px; background: var(--cream); border-radius: 999px;
+  padding: 1px 10px; min-height: 32px; font-size: 16px; border: 2px solid #ecd9c6; }
+.pill b { font-weight: 600; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 4px; }
+.pill .lbl { color: var(--ink-soft); font-size: 14px; display: flex; align-items: center; }
+.pill svg { width: 17px; height: 17px; }
+.pill.new-best { background: #fff1c9; border-color: #e8c66a; }
+
+/* ---------- board: squares with arrow strips between them ---------- */
+.board-wrap { flex: 1; min-height: 0; display: flex; padding: 4px 0; position: relative; }
+.board { margin: auto; display: grid; position: relative; touch-action: manipulation; }
+.frame { grid-area: 1 / 1 / -1 / -1; margin: -7px; background: var(--frame);
+  border: 3px solid var(--outline); border-radius: 18px; box-shadow: 0 4px 0 var(--frame-shadow); }
+
+.cell { width: var(--cell); height: var(--cell); border: 0; padding: 0; position: relative; z-index: 1;
+  border-radius: calc(var(--cell) * .18); background: var(--cell-bg);
+  display: grid; place-items: center; outline: none;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
+  box-shadow: inset 0 0 0 1.5px var(--cell-edge); transition: background-color .15s; }
+.cell svg.pc { width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.cell.given { background: var(--cell-given); cursor: default; box-shadow: none; }
+.cell.line { background: var(--cell-line); }
+.cell.same { box-shadow: inset 0 0 0 2.5px var(--same); }
+.cell.pick { background: var(--cell-pick); box-shadow: inset 0 0 0 3px var(--pick-ring); }
+.cell.err { background: var(--oops); box-shadow: inset 0 0 0 2px var(--oops-line); }
+.cell.pick.err { box-shadow: inset 0 0 0 3px var(--pick-ring), inset 0 0 0 5px var(--oops-line); }
+.cell.off { box-shadow: inset 0 0 0 2.5px var(--checked); outline: 2px dashed var(--checked); outline-offset: 1px; }
+.cell.hinted { animation: glow 1.2s ease-out; }
+@keyframes glow { 0% { box-shadow: inset 0 0 0 3px var(--pick-ring), 0 0 0 0 rgba(53,165,150,.6); } 100% { box-shadow: inset 0 0 0 3px var(--pick-ring), 0 0 0 12px rgba(53,165,150,0); } }
+.cell:focus-visible { box-shadow: inset 0 0 0 3px var(--pick-ring), 0 0 0 2px #fff; }
+.notes { position: absolute; inset: 5%; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; pointer-events: none; }
+.notes span { display: grid; place-items: center; font-size: calc(var(--cell) * .22); font-weight: 600; color: var(--note); line-height: 1; }
+.notes.n4 { grid-template-columns: repeat(2, 1fr); }
+.notes.n7 { grid-template-columns: repeat(4, 1fr); }
+.notes.n7 span { font-size: calc(var(--cell) * .2); }
+.cell.placed svg.pc .bl { animation: place .3s ease-out; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes place { 0% { transform: translateY(18%) scale(.8); } 70% { transform: translateY(-4%) scale(1.04); } 100% { transform: none; } }
+.cell.nudge { animation: shake .25s; }
+@keyframes shake { 25% { transform: translateX(-3px) } 75% { transform: translateX(3px) } }
+
+/* arrows in the strips between squares */
+.sg { position: relative; z-index: 2; display: grid; place-items: center; pointer-events: none; }
+.sg svg { width: calc(var(--sg) * 1.4); height: calc(var(--sg) * 1.4); overflow: visible; display: block; }
+.sg.h svg { margin: 0 -3px; }
+.sg.v svg { margin: -3px 0; }
+
+/* the win: every balloon lifts in a wave */
+.board.won .cell { cursor: default; background: var(--cell-bg); box-shadow: none; }
+.board.won .cell.given { background: var(--cell-given); }
+.cell.lift svg.pc .bl { animation: lift .9s ease-in-out; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes lift { 0%,100% { transform: translateY(0); } 45% { transform: translateY(-22%); } 75% { transform: translateY(-6%); } }
+
+/* little paper streamers at the win */
+.streamers { position: fixed; inset: 0; pointer-events: none; z-index: 4; overflow: hidden; }
+.streamers i { position: absolute; top: -20px; width: 12px; height: 5px; border-radius: 2px; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(var(--spin)); } }
+
+/* ---------- number pad ---------- */
+.pad { display: flex; justify-content: center; gap: 5px; margin: 4px auto 0; width: min(100%, 560px); flex-wrap: nowrap; }
+.key { flex: 1 1 0; max-width: 62px; min-width: 0; min-height: 56px; border: 2.5px solid var(--outline); border-radius: 14px; background: var(--cream);
+  box-shadow: 0 3px 0 #e3c4a8; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px 0 3px; position: relative; }
+.key svg.pc { width: 22px; height: 28px; pointer-events: none; margin-bottom: -1px; }
+.key .k { font-size: 19px; font-weight: 600; line-height: 1; color: var(--outline); }
+.key.done { opacity: .5; }
+.key.done::after { content: ""; position: absolute; top: -6px; right: -6px; width: 14px; height: 14px; border-radius: 50%; background: #c9ecd2; border: 2px solid var(--outline); }
+.key.cur { background: var(--cell-pick); }
+.key.tool { background: #fff; color: var(--ink-soft); }
+.key.tool svg { width: 22px; height: 22px; pointer-events: none; }
+.key.tool .k { font-size: 12px; font-weight: 500; color: var(--ink-soft); margin-top: 2px; }
+.key.tool.on { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
+.key.tool.on .k { color: #fff; }
+.key:active, .btn:active:not(:disabled), .tab:active, .pm-card:active { transform: translateY(2px); box-shadow: 0 1px 0 #e3c4a8; }
+.btn.primary:active:not(:disabled), .tab.active:active, .pm-card.on:active, .key.tool.on:active { box-shadow: 0 1px 0 var(--accent-deep); }
+.pad.notes-on .key:not(.tool) { border-style: dashed; }
+.key:not(.tool) { touch-action: none; }
+/* dragging a balloon from the tray: it follows the finger, and the square under it lights up */
+.drag-ghost { position: fixed; z-index: 30; width: 44px; height: 60px; margin: -66px 0 0 -22px; pointer-events: none; }
+.drag-ghost svg { width: 100%; height: 100%; }
+.cell.mine { touch-action: none; cursor: grab; }        /* your balloons can be dragged, so a finger on one never scrolls */
+.cell.lifting svg.pc { opacity: .3; }
+.cell.drop { background: var(--cell-pick); box-shadow: inset 0 0 0 3px var(--accent), 0 0 0 4px rgba(53,165,150,.3); transform: scale(1.06); transition: transform .1s; }
+
+/* ---------- controls ---------- */
+.controls { display: flex; align-items: center; justify-content: center; gap: 7px; flex-wrap: wrap; margin-top: 8px; }
+.btn { border: 2.5px solid var(--outline); min-height: 44px; padding: 0 12px; border-radius: 999px; font-size: 16px; font-weight: 500;
+  background: var(--cream); color: var(--ink); box-shadow: 0 3px 0 #e3c4a8; display: inline-flex; align-items: center; gap: 5px; }
+.btn svg { width: 20px; height: 20px; }
+.btn.primary { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn[hidden] { display: none; }
+/* the host and his speech bubble: hints and tips */
+.foot { display: flex; align-items: center; gap: 8px; width: min(100%, 440px); margin: 6px auto 0; position: relative; z-index: 2; }
+.host { flex: none; width: 88px; height: 152px; margin: -12px -4px -6px -2px; }   /* room for her big balloon */
+.host .d-happy, .r-art .d-happy { display: none; }
+.host.cheer .d-happy, .r-art .d-happy { display: inline; }
+.host.cheer .d-eyes, .r-art .d-eyes { display: none; }
+.host svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.host .host-svg { animation: host-bob 4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes host-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.host.cheer .host-svg { animation: cheer .6s ease-out 3; }
+.hint { position: relative; flex: 1; margin: 0; padding: 7px 11px; background: var(--cream); border: 2.5px solid var(--outline); border-radius: 14px;
+  color: var(--ink); font-size: 14px; text-align: left; min-height: 2.6em; line-height: 1.3; }
+.hint::before { content: ""; position: absolute; left: -8.5px; top: 50%; margin-top: -6px; width: 11px; height: 11px; background: var(--cream);
+  border-left: 2.5px solid var(--outline); border-bottom: 2.5px solid var(--outline); transform: rotate(45deg); }
+.hint.kind { color: var(--accent-deep); }
+
+/* the meadow and the far-off balloons */
+.meadow { position: fixed; left: 0; right: 0; bottom: 0; height: 46px; z-index: 0; pointer-events: none; }
+.meadow svg { width: 100%; height: 100%; display: block; }
+.sky .far { position: absolute; opacity: .9; animation: far-bob 9s ease-in-out infinite; }
+.sky .far svg { width: 100%; display: block; }
+@keyframes far-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+
+/* a soft note while a new puzzle is made */
+.making { position: absolute; inset: 0; display: none; place-items: center; z-index: 3; font-size: 17px; color: var(--ink-soft); }
+.board-wrap.busy .making { display: grid; }
+.board-wrap.busy .board { opacity: .35; }
+
+/* ---------- win ribbon ---------- */
+.ribbon { position: fixed; left: var(--rx, 50%); top: var(--ry, 50%); z-index: 5;   /* centred over the board; game.js sets --rx and --ry */
+  transform: translate(-50%, -50%) scale(.85); opacity: 0; pointer-events: none;
+  transition: transform .35s cubic-bezier(.2,1.3,.4,1), opacity .2s;
+  width: min(420px, calc(100% - 24px)); background: var(--cream); border-radius: 22px; padding: 10px 12px;
+  border: 3px solid var(--outline);
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; box-shadow: 0 5px 0 #e3c4a8, 0 16px 36px rgba(90,70,54,.25); }
+.ribbon.show { transform: translate(-50%, -50%) scale(1); opacity: 1; pointer-events: auto; }
+.r-art { display: flex; flex: none; }
+.r-art svg { width: 70px; height: 121px; }
+.r-text { flex: 1; min-width: 150px; }
+.r-title { font-size: 23px; font-weight: 600; color: var(--accent-deep); line-height: 1.1; }
+.r-sub { font-size: 15px; color: var(--ink-soft); }
+.r-sub .nb { color: #c98a00; font-weight: 600; }
+.r-btns { display: flex; gap: 8px; margin-left: auto; }
+.mini-admire { position: fixed; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 5; display: none; }
+.mini-admire.show { display: inline-flex; }
+
+/* ---------- dialogs ---------- */
+.sheet { border: 3px solid var(--outline); border-radius: 24px; background: var(--cream); color: var(--ink);
+  max-width: min(460px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 16px 20px 18px; box-shadow: 0 6px 0 #e3c4a8; }
+.sheet::backdrop { background: rgba(122, 78, 50, .28); }
+.sheet h2 { margin: 0 0 6px; color: var(--accent-deep); font-weight: 600; }
+.sheet p { margin: 8px 0; line-height: 1.4; }
+.sheet form { text-align: center; margin-top: 12px; }
+.rules { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 12px; }
+.rules li { display: flex; align-items: center; gap: 12px; line-height: 1.35; }
+.rule-art { display: flex; align-items: center; gap: 0; flex: none; background: var(--frame); border: 2px solid var(--outline); border-radius: 10px; padding: 3px; }
+.rule-art .mini { display: block; width: 32px; height: 32px; background: var(--cell-bg); border-radius: 6px; }
+.rule-art .mini svg { width: 32px; height: 32px; display: block; }
+.rule-art .ar svg { width: 16px; height: 16px; display: block; }
+.small-print { font-size: 14px; color: var(--ink-soft); }
+kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; border-bottom-width: 3px; border-radius: 6px; padding: 0 5px; font-size: 13px; }
+.toggle { display: flex; gap: 12px; align-items: flex-start; margin: 12px 0; font-size: 17px; cursor: pointer; }
+.toggle input { width: 22px; height: 22px; accent-color: var(--accent); margin-top: 2px; flex: none; }
+.toggle small { display: block; font-size: 14px; color: var(--ink-soft); }
+
+/* ---------- small screens ---------- */
+@media (max-width: 520px) {
+  .hf { padding-top: 10px; padding-bottom: 4px; }
+  .pm-card { padding: 4px 8px; }
+  .pm-card .nm { font-size: 14.5px; }
+  .pm-card .ds { font-size: 11px; }
+  .optrow .lb { flex-basis: 62px; font-size: 13px; }
+  .tab { min-height: 34px; padding: 0 9px; font-size: 15px; }
+  .pill { font-size: 15px; padding: 0 8px; min-height: 30px; }
+  .btn { padding: 0 7px; font-size: 14.5px; gap: 3px; min-height: 42px; }
+  .btn svg { width: 18px; height: 18px; }
+  .controls { gap: 4px; flex-wrap: nowrap; }
+  .hint { font-size: 13px; padding: 6px 9px; }
+  .foot { margin-top: 5px; }
+  .key { min-height: 50px; }
+  .status { margin: 6px 0 0; }
+  .optrow { margin-top: 5px; }
+  .pm-card .ds { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .controls { margin-top: 6px; }
+}
+@media (max-height: 700px) {
+  .hf-tag { display: none; }
+  .pm-card .ds { display: none; }
+}
+@media (max-height: 780px) { .host { width: 66px; height: 114px; margin: -8px -3px -8px -2px; } }
+@media (max-height: 620px) { .foot { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+  .ribbon, .ribbon.show { transition: opacity .3s !important; transform: translate(-50%, -50%); }
+  .streamers { display: none; }
+}
+
+/* the little balloon on the title plate rises when the sky is solved */
+.hf .hf-orn.cheer svg { animation: cheer .6s ease-out 3; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes cheer { 0%,100% { transform: translateY(0); } 45% { transform: translateY(-9px); } }
+
+/* the win: a storm of patterned balloons rises from the bottom of the screen (tap to skip) */
+.storm { position: fixed; inset: 0; z-index: 4; overflow: hidden; cursor: pointer; }
+.storm i { position: absolute; bottom: 0; display: block; animation: storm-rise var(--t) cubic-bezier(.35,.1,.6,1) var(--d) both; }
+.storm i svg { width: 100%; height: 100%; animation: storm-sway calc(var(--t) / 2) ease-in-out var(--d) infinite alternate; }
+@keyframes storm-rise { from { transform: translateY(110%); } to { transform: translateY(calc(-100vh - 120%)); } }
+@keyframes storm-sway { from { transform: translateX(calc(var(--s) * -1)) rotate(-5deg); } to { transform: translateX(var(--s)) rotate(5deg); } }
+.storm.go { transition: opacity .3s; opacity: 0; }
+
+/* ---------- very narrow phones (320px): the mode cards and the button row fit without spilling off the sides ---------- */
+@media (max-width: 360px) {
+  .pm-modes { gap: 4px; }
+  .pm-card { min-width: 0; padding: 4px 6px; }
+  .pm-card .nm { font-size: 13.5px; gap: 3px; padding-right: 15px; }
+  .pm-card .nm svg { width: 15px; height: 15px; }
+  .pm-card.on::after { right: 5px; }
+  .controls { gap: 3px; }
+  .controls .btn { padding: 0 4px; font-size: 14px; }
+}
+/* ---------- phones on their side: too short for everything at once, so the page scrolls and the sky,
+   balloon tray and buttons together fill one screen (before, the sky was squashed under the tray) ---------- */
+@media (orientation: landscape) and (max-height: 500px) {
+  html, body { height: auto; }
+  body { overflow-y: auto; }
+  #app { height: auto; min-height: 100dvh; }
+  .board-wrap { flex: none; height: calc(100dvh - 118px); min-height: 190px; }
+}
+
+/* ---------- iPad (2026-12-23): the sky grows to fill the screen, and the buttons grow with it ---------- */
+@media (min-width: 700px) and (min-height: 700px) {
+  .pm-modes, .optrow { width: min(100%, 600px); }
+  .pm-modes { gap: 8px; }
+  .pm-card { padding: 7px 12px; min-height: 54px; }
+  .pm-card .nm { font-size: 18px; }
+  .pm-card .nm svg { width: 20px; height: 20px; }
+  .pm-card .ds { font-size: 14px; }
+  .optrow .lb { flex-basis: 84px; font-size: 16px; }
+  .tab { min-height: 42px; padding: 0 14px; font-size: 18px; }
+  .pill { font-size: 19px; min-height: 38px; padding: 1px 13px; }
+  .pill .lbl { font-size: 16px; }
+  .pill svg { width: 20px; height: 20px; }
+  .pad { width: min(100%, 700px); gap: 7px; }
+  .key { max-width: 78px; min-height: 68px; border-radius: 16px; }
+  .key svg.pc { width: 27px; height: 34px; }
+  .key .k { font-size: 23px; }
+  .key.tool svg { width: 26px; height: 26px; }
+  .key.tool .k { font-size: 14px; }
+  .btn { min-height: 52px; padding: 0 16px; font-size: 19px; gap: 6px; }
+  .btn svg { width: 23px; height: 23px; }
+  .controls { gap: 9px; margin-top: 10px; }
+  .foot { width: min(100%, 560px); }
+  .hint { font-size: 17px; padding: 9px 14px; }
+  .ribbon { width: min(520px, calc(100% - 24px)); padding: 14px 16px; }
+  .r-title { font-size: 28px; }
+  .r-sub { font-size: 17px; }
+  .r-art svg { width: 84px; height: 145px; }
+  .sheet { font-size: 17px; }
+}
+/* iPad upright (2026-12-23, Jaime: the sky should fill most of the width): Size and Difficulty share one row,
+   Daisy is a little smaller and the gaps are tighter, so the sky gets the height to be about 85% of the screen's width */
+@media (min-width: 700px) and (min-height: 700px) and (orientation: portrait) {
+  #app { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; grid-template-rows: auto auto auto auto minmax(0, 1fr) auto auto auto; }
+  #app > * { grid-column: 1 / -1; }
+  #app > .optrow { grid-column: 1; width: auto; justify-self: end; margin-top: 8px; }
+  #app > .optrow ~ .optrow { grid-column: 2; justify-self: start; }
+  #app > .optrow .lb { flex-basis: auto; }
+  .status { margin: 5px 0 0; }
+  .board-wrap { padding: 2px 0; }
+  .pm-card { padding: 5px 12px; min-height: 50px; }
+  .key { min-height: 58px; }
+  .controls { margin-top: 8px; }
+  .btn { min-height: 48px; }
+  .foot { margin-top: 4px; }
+  .host { width: 66px; height: 114px; margin: -8px -3px -8px -2px; }
+}
+/* iPad on its side: the sky on the left, everything you press in a column on the right */
+@media (min-width: 1000px) and (min-height: 700px) and (orientation: landscape) {
+  #app { max-width: 1400px; display: grid; grid-template-columns: minmax(0, 1fr) 500px; column-gap: 28px; padding-left: 24px; padding-right: 24px;
+    grid-template-rows: auto 1fr repeat(7, auto) 1fr; }
+  #app > .hf { grid-column: 1 / -1; grid-row: 1; }
+  #app > .board-wrap { grid-column: 1; grid-row: 2 / -1; }
+  #app > .pm-modes { grid-column: 2; grid-row: 3; }
+  #app > .optrow { grid-column: 2; grid-row: 4; }
+  #app > .optrow ~ .optrow { grid-row: 5; }
+  #app > .status { grid-column: 2; grid-row: 6; margin-top: 14px; }
+  #app > .pad { grid-column: 2; grid-row: 7; margin-top: 14px; }
+  #app > .controls { grid-column: 2; grid-row: 8; }
+  #app > .foot { grid-column: 2; grid-row: 9; margin-top: 14px; }
+  .pm-modes, .optrow, .pad, .foot { width: 100%; }
+  .btn { padding: 0 12px; font-size: 18px; }
+}
+/* small tabs look the same, but an unseen margin makes each one at least 40px tall to tap */
+.tab { position: relative; }
+.tab::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); }
