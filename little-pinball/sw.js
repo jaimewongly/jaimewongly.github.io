@@ -2,11 +2,12 @@
  * It only looks after this game's own folder and its font. When online it always fetches the newest
  * files first and quietly refreshes the copy. */
 const PREFIX = "little-pinball-v";
-const CACHE = PREFIX + "13";
-const SHELL = ["./", "index.html", "css/house-frame.css", "css/style.css", "js/draw.js", "js/game.js", "js/house-icons.js", "js/house-kit.js", "js/physics.js", "js/sound.js", "img/art.json", "img/ui/favicon.svg", "img/show/end-card-high.svg", "img/show/end-card-close.svg", "img/howto/howto-1-pull.svg", "img/howto/howto-2-left.svg", "img/howto/howto-3-right.svg", "img/lights/ball-dot-off.svg", "img/lights/ball-dot-on.svg", "img/lights/goal-arrows-off.svg", "img/lights/goal-arrows-on.svg", "img/lights/goal-lanes-off.svg", "img/lights/goal-lanes-on.svg", "img/lights/goal-targets-off.svg", "img/lights/goal-targets-on.svg"];
+const CACHE = PREFIX + "14";
+const SHELL = ["./", "index.html", "css/house-frame.css", "css/style.css", "js/draw.js", "js/game.js", "../house/js/house-icons.js", "js/house-kit.js", "js/physics.js", "js/sound.js", "img/art.json", "img/ui/favicon.svg", "img/show/end-card-high.svg", "img/show/end-card-close.svg", "img/howto/howto-1-pull.svg", "img/howto/howto-2-left.svg", "img/howto/howto-3-right.svg", "img/lights/ball-dot-off.svg", "img/lights/ball-dot-on.svg", "img/lights/goal-arrows-off.svg", "img/lights/goal-arrows-on.svg", "img/lights/goal-lanes-off.svg", "img/lights/goal-lanes-on.svg", "img/lights/goal-targets-off.svg", "img/lights/goal-targets-on.svg"];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 const key = (url) => { const u = new URL(url, self.registration.scope); u.search = ""; u.hash = ""; return u.href; };
+const HOUSE = new URL("../house/", self.registration.scope).href;   // the shared house files: one copy for every game, kept here too
 
 async function keepOutside(c, url) {
   try {
@@ -46,7 +47,7 @@ self.addEventListener("fetch", (e) => {
     }))));
     return;
   }
-  if (!url.startsWith(self.registration.scope)) return;
+  if (!url.startsWith(self.registration.scope) && !url.startsWith(HOUSE)) return;
   // the game's own files: newest from the network, the kept copy when offline
   e.respondWith(fetch(req).then((res) => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(key(url), copy)); }

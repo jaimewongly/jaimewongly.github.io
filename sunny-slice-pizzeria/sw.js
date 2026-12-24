@@ -2,11 +2,12 @@
  * It only looks after this game's own folder (plus its font and game engine). When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "sunny-slice-pizzeria-v";
-const CACHE = PREFIX + "25";
-const SHELL = [ "./", "images/screenshot-desktop.jpg", "index.html", "js/core.js", "js/data.js", "js/house-icons.js", "js/house-kit.js", "js/main.js", "js/pizza-art.js", "js/pizza-cast.js", "js/rush.js", "js/shop.js", "js/title.js", "js/visit.js" ];
+const CACHE = PREFIX + "26";
+const SHELL = [ "./", "images/screenshot-desktop.jpg", "index.html", "js/core.js", "js/data.js", "../house/js/house-icons.js", "js/house-kit.js", "js/main.js", "js/pizza-art.js", "js/pizza-cast.js", "js/rush.js", "js/shop.js", "js/title.js", "js/visit.js" ];
 const OUTSIDE = ["https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js", "https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;
 const key = (url) => { const u = new URL(url, self.registration.scope); u.search = ""; u.hash = ""; return u.href; };
+const HOUSE = new URL("../house/", self.registration.scope).href;   // the shared house files: one copy for every game, kept here too
 
 async function keepOutside(c, url) {
   try {
@@ -46,7 +47,7 @@ self.addEventListener("fetch", (e) => {
     }))));
     return;
   }
-  if (!url.startsWith(self.registration.scope)) return;
+  if (!url.startsWith(self.registration.scope) && !url.startsWith(HOUSE)) return;
   // the game's own files: newest from the network, the kept copy when offline
   e.respondWith(fetch(req).then((res) => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(key(url), copy)); }

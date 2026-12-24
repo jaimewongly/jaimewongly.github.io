@@ -2,11 +2,12 @@
  * It only looks after this game's own folder (plus its font and game engine). When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "flying-pig-racers-remake-v";
-const CACHE = PREFIX + "3";
-const SHELL = [ "./", "css/style.css", "index.html", "js/art.js", "js/game.js", "js/house-icons.js", "js/house-kit.js" ];
+const CACHE = PREFIX + "4";
+const SHELL = [ "./", "css/style.css", "index.html", "js/art.js", "js/game.js", "../house/js/house-icons.js", "js/house-kit.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;
 const key = (url) => { const u = new URL(url, self.registration.scope); u.search = ""; u.hash = ""; return u.href; };
+const HOUSE = new URL("../house/", self.registration.scope).href;   // the shared house files: one copy for every game, kept here too
 
 async function keepOutside(c, url) {
   try {
@@ -46,7 +47,7 @@ self.addEventListener("fetch", (e) => {
     }))));
     return;
   }
-  if (!url.startsWith(self.registration.scope)) return;
+  if (!url.startsWith(self.registration.scope) && !url.startsWith(HOUSE)) return;
   // the game's own files: newest from the network, the kept copy when offline
   e.respondWith(fetch(req).then((res) => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(key(url), copy)); }

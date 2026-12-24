@@ -3,8 +3,8 @@
  * its font, and the Dress-Up Closet's friend drawings (../dress-up/js/visit.js), so every friend can visit offline.
  * When online it always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "bento-box-v";
-const CACHE = PREFIX + "19";
-const SHELL = [ "./", "index.html", "menu.html", "css/house-frame.css", "css/style.css", "css/menu.css", "js/house-kit.js", "js/house-icons.js", "js/sound.js",
+const CACHE = PREFIX + "20";
+const SHELL = [ "./", "index.html", "menu.html", "css/house-frame.css", "css/style.css", "css/menu.css", "js/house-kit.js", "../house/js/house-icons.js", "js/sound.js",
   "js/puzzle.js", "js/levels.js", "js/pool.js", "js/art.js", "js/friends.js", "js/wins.js", "js/game.js", "js/menu.js", "js/menu-foods.js",
   "art/all.json", "art/foods.json", "art/boxes.json", "../dress-up/js/visit.js" ];
 // every drawing, listed (made from art/foods.json and art/boxes.json; keepArt() below also adds any new ones)
@@ -62,6 +62,7 @@ const ART_FILES = [
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 const key = (url) => { const u = new URL(url, self.registration.scope); u.search = ""; u.hash = ""; return u.href; };
+const HOUSE = new URL("../house/", self.registration.scope).href;   // the shared house files: one copy for every game, kept here too
 
 async function keepOutside(c, url) {
   try {
@@ -109,7 +110,7 @@ self.addEventListener("fetch", (e) => {
     }))));
     return;
   }
-  if (!url.startsWith(self.registration.scope) && url !== new URL("../dress-up/js/visit.js", self.registration.scope).href) return;
+  if (!url.startsWith(self.registration.scope) && !url.startsWith(HOUSE) && url !== new URL("../dress-up/js/visit.js", self.registration.scope).href) return;
   // the game's own files: newest from the network, the kept copy when offline
   e.respondWith(fetch(req).then((res) => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(key(url), copy)); }

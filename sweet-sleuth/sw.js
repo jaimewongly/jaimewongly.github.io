@@ -3,8 +3,8 @@
  * (../dress-up/js/visit.js), so customers keep their closet outfits with no internet. When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "sweet-sleuth-v";
-const CACHE = PREFIX + "46";
-const SHELL = [ "./", "css/house-frame.css", "css/style.css", "css/menu.css", "index.html", "menu.html", "js/menu.js", "js/game.js", "js/visitors.js", "js/house-icons.js", "js/house-kit.js", "js/sound.js", "js/truffles.js", "../house/js/winfx.js", "img/friends/sock-drawer.png", "img/friends/parcel-post.png", "img/friends/yarn-paws.png", "img/friends/cozy-kitchen.png", "img/friends/snowfall-stars.png", "img/friends/tile-garden.png", "img/friends/teacup-cryptics.png", "img/friends/chess-pals.png", "img/friends/big-top-meadow.png", "img/friends/slitherlink.png", "img/friends/little-lagoons.png", "img/friends/kakuro.png", "../dress-up/js/visit.js" ];
+const CACHE = PREFIX + "47";
+const SHELL = [ "./", "css/house-frame.css", "css/style.css", "css/menu.css", "index.html", "menu.html", "js/menu.js", "js/game.js", "js/visitors.js", "../house/js/house-icons.js", "js/house-kit.js", "js/sound.js", "js/truffles.js", "../house/js/winfx.js", "img/friends/sock-drawer.png", "img/friends/parcel-post.png", "img/friends/yarn-paws.png", "img/friends/cozy-kitchen.png", "img/friends/snowfall-stars.png", "img/friends/tile-garden.png", "img/friends/teacup-cryptics.png", "img/friends/chess-pals.png", "img/friends/big-top-meadow.png", "img/friends/slitherlink.png", "img/friends/little-lagoons.png", "img/friends/kakuro.png", "../dress-up/js/visit.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;
 const key = (url) => { const u = new URL(url, self.registration.scope); u.search = ""; u.hash = ""; return u.href; };
