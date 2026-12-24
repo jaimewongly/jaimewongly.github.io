@@ -1,0 +1,16 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Sunny Slice cast sheet</title>
+<body style="margin:0;padding:10px;background:#fdeccb;font:600 13px sans-serif;color:#7a4e32">
+<div id="o" style="display:flex;flex-wrap:wrap"></div>
+<script src="../js/pizza-art.js"></script>
+<script>const _b = document.createElement('base'); _b.href = '../'; document.head.appendChild(_b);</script>
+<script src="../js/pizza-cast.js"></script>
+<script>
+const q = new URLSearchParams(location.search), K = +(q.get('k') || 0.6), who = q.get('who');
+PIZZA_CAST.ready.then(() => {
+  const add = (s, label) => { const d = document.createElement('div'); d.style.cssText = 'text-align:center';
+    d.innerHTML = s.replace(/width="(\d+)" height="(\d+)"/, (m, w, h) => `width="${w * K}" height="${h * K}"`) + '<div>' + label + '</div>'; o.appendChild(d); };
+  if (!who || who === 'chef') ['wait', 'happy'].forEach(m => add(PIZZA_CAST.chef(m), 'chef ' + m));
+  PIZZA_CAST.customers.forEach(c => { if (who && who !== c.id) return; (q.get('moods') || 'wait,meh,grumpy,happy,wow').split(',').forEach(m => add(PIZZA_CAST.svg(c.id, m), c.id + ' ' + m)); });
+  document.title = 'done';
+});
+</script>
