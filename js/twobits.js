@@ -4,7 +4,8 @@
  * them pop straight up in tiny straw hats, one per note, then drop back asleep at once and the hats flutter
  * down onto their heads. Daisy jigs beside the patch, freezes with a paw to her lips ("shh!"), then relaxes.
  * Everything is timed from the moment the win sound starts, so a tap that brings the card early changes nothing.
- *   TwoBits.start({ cells, mole, cols, board, ribbon, zzz(i, late), snore() })   TwoBits.stop()
+ *   TwoBits.start({ cells, mole, cols, board, ribbon, zzz(i, late), snore(), buzz(kind) })   TwoBits.stop()
+ * buzz (haptics, iPhone app) is called on the frame the two moles drop back down, and again as the hats land.
  */
 (function () {
   "use strict";
@@ -87,7 +88,7 @@
       const svg = o.cells[i].querySelector(".t svg"), nose = svg && svg.querySelector(".m-nose");
       if (svg) moles.push({ i, cell: o.cells[i], svg, nose, tw: 0 });
     }
-    const r = run = { o, moles, duo: [], t0: performance.now(), raf: 0, picked: false, zzz: [false, false], snored: false, daisy: null, leave: 0 };
+    const r = run = { o, moles, duo: [], t0: performance.now(), raf: 0, picked: false, zzz: [false, false], snored: false, dropped: false, hatted: false, daisy: null, leave: 0 };
 
     // Daisy stands at the left, her feet where the top edge of the win card will be (not on very short screens)
     if (window.innerHeight >= 500 && M) {
@@ -161,6 +162,8 @@
     });
 
     if (!r.picked && t >= T_TWO - 0.12) { r.picked = true; pickDuo(r); }
+    // both moles drop back down at once: one light tap
+    if (!r.dropped && t >= T_DROP && r.duo.length) { r.dropped = true; if (r.o.buzz) r.o.buzz("light"); }
     for (const q of r.duo) {
       const rise = riseAt(t, q.at);
       if (rise > 0.3) {
@@ -175,6 +178,7 @@
         const u = t - T_DROP - 0.13, k = clamp((u - 0.12) / 0.62), sway = Math.sin(k * Math.PI * 2.5) * (1 - k);
         if (k >= 1) {
           q.hatOn = true; q.pop.remove(); q.pop = null;
+          if (!r.hatted) { r.hatted = true; if (r.o.buzz) r.o.buzz("light"); }   // the hats land on their heads (both on this frame: one tap)
           q.m.svg.insertAdjacentHTML("beforeend", hat(20, 9.9, q.d === 0 ? -6 : 6));
         } else q.g.innerHTML = hat(20 + sway * 5, lerp(8.6 - RISE, 9.9, easeIO(k)), (q.d === 0 ? -6 : 6) + sway * 22);
       }

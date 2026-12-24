@@ -225,7 +225,8 @@
     win: () => {
       // the last dig, then the reel's strong beats (Harvest Hoedown, eighths of 0.11 s; WinFX starts 0.01 s in):
       // the first note, the second phrase, "shave and a haircut", then "two bits!" (light, then success on the very
-      // last note: it lands just after the card comes up at 2 s, and the two moles pop up on those two notes)
+      // last note: it lands just after the card comes up at 2 s, and the two moles pop up on those two notes).
+      // After the tune, js/twobits.js adds a light tap as the two moles drop back down and one as their hats land.
       [["medium", 0.05], ["light", 0.89], ["light", 1.33], ["light", 2.43], ["success", 2.65]].forEach(([k, at]) => buzz(k, at));
       stopWin();
       if (save.muted || !window.WinSound) return;
@@ -513,7 +514,7 @@
       // the surprise that plays along with the harvest: "two bits!" (two moles pop up on the tune's last two notes)
       if (window.TwoBits) TwoBits.start({ cells: st.cells, mole: st.mole, cols: st.cols, board: boardEl, ribbon: $("ribbon"),
         zzz: (j) => { const b = st.cells[j]; if (!b) return; bubble(b, "z", "z1"); bubble(b, "z", "z2"); bubble(b, "Z", "z3"); },
-        snore: () => sfx.snore() });
+        snore: () => sfx.snore(), buzz });
     }
   }
 
