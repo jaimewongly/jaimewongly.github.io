@@ -53,9 +53,8 @@
 
   const mode = () => S.settings.mode;
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-  // A Daily finished after midnight used to count for the new day, before that day's was played.
-  // If today is marked solved but today's puzzle isn't, the mark goes back to yesterday.
-  { const t = today(), d = S.daily, g = S.games['D' + t]; if (d && d.last === t && !(g && g.solved)) { d.last = dayBefore(t); save(); } }
+  // no days-in-a-row count any more (Jaime): an old save's count is dropped quietly
+  if (S.daily && typeof S.daily === 'object' && ('streak' in S.daily || 'last' in S.daily)) { delete S.daily.streak; delete S.daily.last; save(); }
   const base = () => S.settings.size + '-' + S.settings.diff;
 
   /* ---------- Endless and Daily: fresh puzzles from a Web Worker, one made ahead for each board ---------- */
@@ -273,11 +272,6 @@
       ? '<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
       : '<path d="M16 9.5l5 5M21 9.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}</svg>`;
   }
-
-  /* ---------- Daily streak ---------- */
-  function dayBefore(t) { const d = new Date(t + 'T12:00:00'); d.setDate(d.getDate() - 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-  // still counts today if yesterday was solved and today isn't done yet
-  function dailyStreak() { const d = S.daily; if (!d || !d.last) return 0; const t = today(); return d.last === t || d.last === dayBefore(t) ? d.streak || 0 : 0; }
 
   /* ---------- the friendly line under the board: what to do now, or a tip ---------- */
   const TIPS = [
@@ -605,9 +599,7 @@
     if (mode() === 'endless') S.endless[base()] = (S.endless[base()] || 0) + 1;
     if (mode() === 'levels') S.levels[S.settings.level] = Math.min(S.levels[S.settings.level] || 1e12, ms);
     if (mode() === 'daily') {
-      // a Daily counts for the day it was dealt for (its key), even when it's finished after midnight
-      const d = S.daily = S.daily || {}, t = key[0] === 'D' ? key.slice(1) : today();
-      if (d.last !== t) { d.streak = d.last === dayBefore(t) ? (d.streak || 0) + 1 : 1; d.last = t; }
+      const d = S.daily = S.daily || {};
       d.best = Math.min(d.best || 1e12, ms);
     }
     board.marks = null;
