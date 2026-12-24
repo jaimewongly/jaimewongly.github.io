@@ -238,7 +238,9 @@ window.CAKE_WIN = (() => {
     const lines = [0, 1, 2].map(() => { const p = el("path", { d: "M-12 0 q3 -3.4 6 0 t6 0 t6 0 t6 0" }, wind); p.style.opacity = 0; return p; });
     const smoke = smokePuffs(q("cw-smoke"), wickX, wickY);
     const T = { up: 250, upDur: 700, candle: 1050, blow: 1500, out: 1880, smoke: 1900, sprink: 2350, sink: 3300 };
+    const LAND = 0.62;   // how far into the spring up the cake touches down
     const me = live = { fx, box: null, raf: 0 };
+    setTimeout(() => { if (live === me) SND.buzz("medium"); }, T.up + LAND * T.upDur);   // the big cake lands with a squash
     setTimeout(() => { if (live === me) SND.buzz("light"); }, T.blow);   // the gust that blows the candle out
     const t0 = performance.now();
     let sprinkled = false;
@@ -250,8 +252,8 @@ window.CAKE_WIN = (() => {
       const u = (s - T.up) / T.upDur;
       if (u < 0) ty = drop;
       else if (u < 0.45) { const e = out(u / 0.45); ty = drop * (1 - e) - 18 * e; sx = 0.82; sy = 1.22; }
-      else if (u < 0.62) { const e = (u - 0.45) / 0.17; ty = -18 * (1 - e); sx = 0.82 + 0.4 * e; sy = 1.22 - 0.42 * e; }
-      else if (u < 1) { const e = (u - 0.62) / 0.38, w = Math.sin(e * Math.PI * 2.2) * (1 - e); sx = 1 + 0.2 * w; sy = 1 - 0.2 * w; }
+      else if (u < LAND) { const e = (u - 0.45) / (LAND - 0.45); ty = -18 * (1 - e); sx = 0.82 + 0.4 * e; sy = 1.22 - 0.42 * e; }
+      else if (u < 1) { const e = (u - LAND) / (1 - LAND), w = Math.sin(e * Math.PI * 2.2) * (1 - e); sx = 1 + 0.2 * w; sy = 1 - 0.2 * w; }
       const v = (s - T.sink) / 260; if (v > 0) ty = Math.pow(Math.min(1, v), 2) * (drop + 20);       // and sinks back down as the card comes
       spring.setAttribute("transform", `translate(${cx} ${(base + ty).toFixed(1)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(${-cx} ${-base})`);
       // the candle pops into the swirl of cream

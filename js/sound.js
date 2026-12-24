@@ -76,7 +76,7 @@ window.SND = (() => {
   return {
     set(v) { on = !!v; if (!on) hush(); if (!on && ctx) ctx.suspend().catch(() => {}); if (on && ctx) ctx.resume().catch(() => {}); },
     unlock() { ensure(); },
-    place(h) { buzz("select"); note(SCALE[h] || 523, 0, 0.2, 0.9, "triangle"); note((SCALE[h] || 523) * 2, 0.01, 0.12, 0.25); },
+    place(h) { buzz("light"); note(SCALE[h] || 523, 0, 0.2, 0.9, "triangle"); note((SCALE[h] || 523) * 2, 0.01, 0.12, 0.25); },
     pencil() { note(880, 0, 0.08, 0.35); },
     erase() { note(330, 0, 0.12, 0.5, "triangle"); },
     tick() { note(660, 0, 0.06, 0.3); },
