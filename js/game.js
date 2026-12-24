@@ -51,13 +51,6 @@
   const sizeDiff = () => S.settings.size + '-' + S.settings.diff;
   const COUNT = (k) => PUZZLES[k].length;
   const solvedList = (k) => (S.solved[k] = S.solved[k] || []);
-  function streak() {
-    let d = dayNum(today()), n = 0;
-    const has = (x) => Object.keys(S.dailyDone).some((ds) => dayNum(ds) === x);
-    if (!has(d)) d--;
-    while (has(d)) { n++; d--; }
-    return n;
-  }
 
   /* ---------- current game ---------- */
   let key, gkey, idx, game, p, sol, board, undo = [], locked = false;
@@ -205,8 +198,7 @@
     $('sizes').innerHTML = SIZES.map((s) => `<button data-size="${s}" aria-pressed="${s === S.settings.size}">${s}×${s}</button>`).join('');
     $('diffs').innerHTML = DIFFS.map((d) => `<button data-diff="${d}" aria-pressed="${d === S.settings.diff}">${DIFF_NAME[d]}</button>`).join('');
     if (isDaily()) {
-      const st = streak();
-      $('levelbar').innerHTML = `<span>Today’s window · ${DAILY.n}×${DAILY.n} ${DIFF_NAME[DAILY.diff]}</span>` + (st ? `<span class="solved">· ${st}-day streak</span>` : '');
+      $('levelbar').innerHTML = `<span>Today’s window · ${DAILY.n}×${DAILY.n} ${DIFF_NAME[DAILY.diff]}</span>`;
     } else if (isEndless()) {
       const done = S.endlessDone[sizeDiff()] || 0;
       $('levelbar').innerHTML = `<span>Endless · ${S.settings.size}×${S.settings.size} ${DIFF_NAME[S.settings.diff]}</span>` + (done ? `<span class="solved">· ${done} solved</span>` : '');
@@ -678,7 +670,7 @@
     $('winArt').innerHTML = Art.pom('tada');
     $('winTitle').textContent = isDaily() ? 'Today’s window glows!' : 'All aglow!';
     $('winInfo').textContent = isDaily()
-      ? `Daily · ${fmt(ms)}` + (streak() > 1 ? ` · ${streak()}-day streak` : '')
+      ? `Daily · ${fmt(ms)}`
       : isEndless() ? `Endless · ${p.n}×${p.n} ${DIFF_NAME[S.settings.diff]} · ${fmt(ms)}`
       : `Window ${idx + 1} · ${p.n}×${p.n} ${DIFF_NAME[S.settings.diff]} · ${fmt(ms)}`;
     $('winBest').innerHTML = isBest ? HOUSE_ICONS.svg('star') + (prevBest ? ' New best time!' : isDaily() ? ' Your first daily window!' : ' Your first time at this size!') : 'Best ' + fmt(prevBest);
