@@ -432,7 +432,8 @@
     // every pair on the board gives off a spray of stars and sparkles, one pair after another; the
     // card opens once the last spray has peaked (a tap or key skips straight to the card)
     const order = info.pairs.slice().sort((a, b) => Math.min(...a) - Math.min(...b));
-    const gap = order.length > 10 ? 70 : 110, cardAt = 200 + (order.length - 1) * gap + 750;
+    // the sprays always take the same time (as on a 6x6 board), so a bigger board sprays faster
+    const gap = order.length > 1 ? 770 / (order.length - 1) : 0, cardAt = 200 + 770 + 750;
     const openCard = () => {
       endWinShow();
       if (!cur || !cur.won) return;
