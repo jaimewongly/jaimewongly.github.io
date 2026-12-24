@@ -528,7 +528,10 @@
   function showCard(which) {
     ["start-card", "over-card"].forEach((id) => { $(id).hidden = id !== which; });
     $("card-wrap").hidden = false;
-    setTimeout(() => { const b = $(which).querySelector(".btn.primary"); if (b) b.focus({ preventScroll: true }); }, 50);
+    // a card too tall for a short screen opens on its buttons (the rest is a scroll up away)
+    const low = () => { const w = $("card-wrap"); w.scrollTop = w.scrollHeight; };
+    low();
+    setTimeout(() => { const b = $(which).querySelector(".btn.primary"); if (b) b.focus({ preventScroll: true }); low(); }, 50);
   }
   function hideCard() { $("card-wrap").hidden = true; $("card-wrap").classList.remove("clear"); }
   // the layout picker (the shared mode-card pattern): picking a card only picks, Play starts

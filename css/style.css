@@ -63,7 +63,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
 
 /* start and round-over cards over the town */
-.card-wrap { position: absolute; inset: 0; display: grid; place-items: center; padding: 12px; overflow: auto; background: rgba(90, 120, 80, .18); }
+.card-wrap { position: absolute; inset: 0; display: grid; place-items: start center; padding: 12px; overflow: auto; background: rgba(90, 120, 80, .18); }
+/* centred while it fits; on a short screen the card starts at the top instead, so its heading can always be scrolled to
+   (centred and too tall, the top was cut off for good) */
+.card-wrap > .card { margin: auto 0; }
 .card-wrap.clear { background: none; }   /* the new-best show plays around the card */
 .card { width: min(360px, 100%); background: var(--cream); border: 3px solid var(--outline); border-radius: 24px; padding: 18px 20px 20px;
   box-shadow: 0 6px 0 var(--paper-shadow); text-align: center; }
@@ -102,7 +105,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* dialogs */
 .sheet { border: 3px solid var(--outline); border-radius: 24px; background: var(--cream); color: var(--ink);
-  max-width: min(460px, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow: auto; padding: 18px 22px 20px; box-shadow: 0 6px 0 var(--paper-shadow); }
+  max-width: min(460px, calc(100% - 24px)); max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow: auto; padding: 18px 22px 20px; box-shadow: 0 6px 0 var(--paper-shadow); }
 .sheet::backdrop { background: rgba(70, 100, 60, .3); }
 .sheet h2 { margin: 0 0 8px; color: var(--accent-deep); font-weight: 600; }
 .sheet p { margin: 8px 0; line-height: 1.4; }
