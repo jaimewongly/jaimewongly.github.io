@@ -99,3 +99,6 @@
   .hf:has(.hf-side > :not([hidden]) ~ :not([hidden])) .hf-name { font-size: min(var(--hf-size-tight, var(--hf-size, 25px)), 22px); }
   .hf:has(.hf-side > :not([hidden]) ~ :not([hidden])) .hf-tag { font-size: var(--hf-tag-tight, 11.5px); }
 }
+
+/* iPad (2026-12-23): the header widens with the bigger boards */
+@media (min-width: 700px) { .hf { max-width: 820px; --hf-size: 30px; } }

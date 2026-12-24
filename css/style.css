@@ -31,7 +31,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 #app {
   height: 100dvh; max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column;
-  padding: max(4px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+  padding: max(26px, calc(env(safe-area-inset-top) + 26px)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
 }
 
 /* the house title plate, in town colours, with a little car on its corner */
@@ -125,4 +125,36 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid var(--paper-sh
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+}
+
+/* How to play at the house size (2026-12-23): smaller pictures and tighter text, so the card is about as tall as the
+   other games' cards on a phone instead of filling the screen */
+#help { padding: 16px 20px 18px; font-size: 15px; }
+#help .rules { gap: 8px; margin: 6px 0; }
+#help .rules li { gap: 10px; line-height: 1.3; }
+#help p { margin: 6px 0; line-height: 1.32; }
+#help .small-print { font-size: 13px; }
+#help #rule-1, #help #rule-3 { width: 36px; height: 69px; margin: 0 9px; }
+#help #rule-2 { width: 54px; height: 42px; } #help #rule-4 { width: 54px; height: 48px; }
+#help .rule-art { padding: 3px; border-radius: 10px; }
+#help form { margin-top: 10px; }
+
+/* ---------- iPad (2026-12-23): bigger header, read-outs, buttons and cards beside the bigger town ---------- */
+@media (min-width: 700px) and (min-height: 700px) {
+  #app { padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right)); padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  .status { gap: 12px; margin: 10px 0 12px; }
+  .pill { min-height: 42px; font-size: 21px; padding: 1px 16px; }
+  .pill .lbl { font-size: 17px; }
+  .btn { min-height: 52px; font-size: 20px; padding: 0 22px; }
+  .btn.big { min-height: 60px; font-size: 23px; padding: 0 40px; }
+  .controls { margin-top: 12px; min-height: 52px; }
+  .hint { font-size: 18px; max-width: 560px; margin-top: 8px; }
+  .card { width: min(440px, 100%); padding: 22px 26px 24px; font-size: 18px; border-radius: 28px; }
+  .card h2 { font-size: 34px; }
+  .big-num { font-size: 68px; }
+  .card.new-best h2 { font-size: 48px; }
+  .pm-card .nm { font-size: 18px; }
+  .pm-card .ds, .pm-card .st { font-size: 14.5px; }
+  .pm-label { font-size: 15.5px; }
+  .toast { font-size: 20px; padding: 8px 20px; }
 }

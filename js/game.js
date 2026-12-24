@@ -597,6 +597,7 @@
   $("help-btn").addEventListener("click", () => { setPause(true); drawHelp(); $("help").showModal(); $("help").scrollTop = 0; });
   $("settings-btn").addEventListener("click", () => { setPause(true); $("opt-sound").checked = S.opts.sound; $("settings").showModal(); });
   $("opt-sound").addEventListener("change", (e) => { S.opts.sound = e.target.checked; save(); SND.set(S.opts.sound); if (S.opts.sound) SND.beep("car"); });
+  $("help").addEventListener("click", () => $("help").close());   // a tap anywhere, on the card or around it, closes it
   $("help").addEventListener("close", () => { if (state !== "play") return; setHint("Paused. Tap Carry on when you're ready."); });
 
   addEventListener("resize", () => sizeTown(state === "ready"));
