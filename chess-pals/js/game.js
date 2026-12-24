@@ -5,7 +5,7 @@
   const C = window.Chess, $ = (id) => document.getElementById(id);
   const TYPE = { [C.PAWN]: 'p', [C.KNIGHT]: 'n', [C.BISHOP]: 'b', [C.ROOK]: 'r', [C.QUEEN]: 'q', [C.KING]: 'k' };
   const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
-  const VER = '20261222style';
+  const VER = '20261224bear';
 
   // ---------------- the pals: names and what they say. Strength is in bot.js (Bot.BOTS), one Elo each;
   // how they play is their style there too (style: the line on the menu that says so in their own voice). ----------------
@@ -25,7 +25,7 @@
       undo: ['Take your time!', 'No rush!'],
     },
     alligator: {
-      name: 'Pickle', full: 'Pickle the Alligator', level: 'Medium',
+      name: 'Pickle', full: 'Pickle the Alligator', level: 'Medium', retired: true,   // left the line-up 2026-12-24; here only so a saved game against him can finish
       style: 'Snap! I lurk, then strike with sneaky checks and forks.',
       hello: ["Pickle here. I'm sneakier than I look.", 'Ready to get snapped?', "Let's play. I'll try not to bite."],
       think: ['Snap, snap… let me see.', 'Hmm. Sneaky options.', 'Lurking…', 'Patience, patience…', 'Is there a sneaky check?', 'Ooh, a little trap…'],
@@ -39,7 +39,7 @@
       undo: ['Changed your mind? Sure.', 'Go on, try again.'],
     },
     lion: {
-      name: 'Lion', full: 'Lion', level: 'Hard',
+      name: 'Lion', full: 'Lion', level: 'Medium',
       style: 'I hunt kings. Guard yours.',
       hello: ["I'm Lion. A king plays like a king.", 'Welcome to my court. Shall we?', 'Let us have a royal game.'],
       think: ['A king thinks before he roars…', 'Mm. Interesting.', 'Let me consider…', 'Patience is royal.', 'Where is your king hiding?', 'The hunt is on…'],
@@ -52,8 +52,22 @@
       draw: ['A draw. A royal truce.'],
       undo: ['Even kings take a breath.', 'Very well.'],
     },
+    baba: {
+      name: 'Baba', full: 'Baba the Bear', level: 'Hard',
+      style: 'Slow and steady. I line up my rooks and keep my pawns marching.',
+      hello: ["Hello, friend! I'm Baba. Let's have a good one.", 'Pull up a chair. I do love a good game.', "Ready when you are. I'll try my very best."],
+      think: ['Hmm, let me have a good think…', 'Now, what are you up to?', 'Slow and steady…', 'One moment, friend…', 'So many nice moves…', 'Let me look at the whole board…'],
+      takes: ["I'll look after that one.", 'Got it! Sorry, friend.', 'That one comes with me.'],
+      lost: ['Oh! Nicely done.', 'Well spotted, friend.', 'I should have seen that.'],
+      check: ['Check! Careful now.', 'Check, friend.'],
+      checked: ['Oh my, well played!', 'Goodness, my king!'],
+      win: ['Good game, friend! That was a lovely one.', 'I got there in the end. Thank you for playing!'],
+      lose: ['You played that beautifully. Well done!', 'You got me, friend. What a game!'],
+      draw: ['A draw. A fair game between friends.'],
+      undo: ['Take your time, friend.', 'No hurry. Have another look.'],
+    },
   };
-  const ORDER = ['bunny', 'alligator', 'lion'];
+  const ORDER = ['bunny', 'lion', 'baba'];
   const elo = (k) => (window.Bot && Bot.BOTS[k] ? Bot.BOTS[k].elo : 1000);
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
@@ -82,6 +96,9 @@
   // a damaged save, or a pal that isn't here any more: the bunny, a fresh record, and no game to carry on
   const isObj = (o) => o && typeof o === 'object' && !Array.isArray(o);
   if (!isObj(S.stats)) S.stats = {};
+  // Pickle left the line-up on 2026-12-24 (Lion is Medium now, Baba is Hard): if he was the picked pal, Lion is. A game
+  // in progress against him can still be carried on to its end; his old record is kept in the save but not shown.
+  if (PALS[S.pal] && PALS[S.pal].retired) S.pal = 'lion';
   if (!PALS[S.pal]) S.pal = 'bunny';
   if (S.side !== 'w' && S.side !== 'b' && S.side !== 'r') S.side = 'w';
   if (S.game && (!isObj(S.game) || !PALS[S.game.pal] || !Array.isArray(S.game.moves))) S.game = null;
@@ -535,7 +552,7 @@
       if (!rainRaf) { rainLast = performance.now(); rainRaf = requestAnimationFrame(rainTick); }
     }, rnd(0, 2200)));
   }
-  $('againBtn').addEventListener('click', () => { closeEnd(); startGame(G.pal, S.side); });
+  $('againBtn').addEventListener('click', () => { closeEnd(); startGame(ORDER.includes(G.pal) ? G.pal : S.pal, S.side); });
   $('admireBtn').addEventListener('click', () => { closeEnd(); tip('Admiring the board. <b>Show the result</b> brings the card back.'); });
   $('resultBtn').addEventListener('click', () => { $('endCard').hidden = false; winOverBoard(); drawBars(); });
   $('pickBtn').addEventListener('click', () => { closeEnd(); toMenu(); });
@@ -574,7 +591,7 @@
   $('pals').addEventListener('keydown', (e) => {
     const i = ORDER.indexOf(S.pal), d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
     if (!d) return; e.preventDefault();
-    S.pal = ORDER[(i + d + 3) % 3]; save(); drawMenu(); $('pals').querySelector(`[data-k="${S.pal}"]`).focus();
+    S.pal = ORDER[(i + d + ORDER.length) % ORDER.length]; save(); drawMenu(); $('pals').querySelector(`[data-k="${S.pal}"]`).focus();
   });
   $('sides').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; S.side = b.dataset.side; save(); SND.pick(); drawMenu(); });
   $('playBtn').addEventListener('click', () => startGame(S.pal, S.side));

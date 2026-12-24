@@ -1,0 +1,7 @@
+{
+  "_readme": "names: how an id is said out loud. retired: friends who must not appear any more. shared_files: the closet's files that other games keep copies of. on_purpose: files whose short cast list is meant, with the reason.",
+  "names": { "gator": "Pickle", "leelee": "Leelee" },
+  "retired": ["mochi"],
+  "shared_files": ["dress-up/js/visit.js"],
+  "on_purpose": {}
+}

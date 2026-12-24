@@ -120,7 +120,10 @@ was touched.
 - Browsers may keep a page for up to 10 minutes (GitHub's own cache time), so a player can see the old copy
   for a little while after a switch.
 
-Still to confirm on the pilot game: the same timings on a real game, and the returning-player check (item 5).
+The switch-over itself was done later the same day: all 54 game folders went live from this repo, and the
+robot's live run straight afterwards passed on every one (54 of 54 at phone size).
+
+Still to do: the returning-player check (item 5).
 
 ### Transfer my progress (test with the 1.0 build)
 
@@ -176,17 +179,28 @@ Sound levelling, the haptics table and the art pass, each as its own change.
 
 ---
 
+## What the robot does today
+
+- `smoke.py`: every game at three sizes, with forced wins where a game has a hook; `--save-baseline`, `--compare`.
+- `smoke.py --live https://jaimewongly.github.io`: the same checks on the published site, phone size, every
+  game folder. Run it straight after each publish.
+- `smoke.py --files --against <site or folder>`: the file-for-file proof.
+- `smoke.py --self-test`: breaks a copy of a game on purpose and proves the robot notices.
+- `friends.py`: every place that lists the cast has the whole current cast and no retired friends.
+- Stored key names are listed per game and compared with the baseline; save samples load from `tools/smoke/saves/`.
+
 ## Robot to-dos
 
 Things the smoke robot does not do yet:
 
 - **Offline check**: load each game once, cut the network, load it again.
-- **Returning-player check**: old files cached by the service worker, then new files. The robot currently runs
-  with service workers off (they only register on the real site or `localhost`).
+- **Returning-player check**: old files cached by the service worker, then new files. Local runs have service
+  workers off (they only register on the real site or `localhost`); the live run has them on but starts clean.
 - **More screens**: help, settings and mid-game pictures; iPad landscape and desktop sizes.
-- **Forced wins for every game**: see the to-do table in `tools/smoke/baseline/report.md`.
+- **Forced wins for every game**: see the to-do table in `tools/smoke/baseline/report.md`. Most existing
+  hooks only work on this computer, so the live run skips forced wins.
 - **Real save samples**: `tools/smoke/saves/` is empty. Add a mid-game save and an after-a-win save per game.
 - **A pre-publish gate** that runs the robot and blocks the publish on a failure.
-- **A live-site run after each publish** (the robot can be pointed at folders today, not yet at the live site
-  for the screen checks; `--files` already compares against the live site).
 - **The app build**: run the robot against `www/` from `build.py`.
+- **Costume check**: that each friend's outfit suits the game they appear in. `friends.py` only checks who is
+  listed, not what they wear.

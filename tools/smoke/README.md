@@ -71,3 +71,15 @@ To change any of that, copy `smoke.config.example.json` to `smoke.config.json` (
 
 `baseline/` holds small JPEG copies (half size or less) of a full run's screenshots plus that run's report. Games that are
 always moving will differ a little between runs; `compare.md` is a list of screens to look at, not a verdict.
+
+## The friends-list check
+
+`python tools/smoke/friends.py` reads the games' code (no browser) and writes `out/friends.md`:
+
+- every file that lists the cast, and who is missing from it. The current cast is whoever the Dress-Up
+  Closet can dress (`dress-up/js/cast.js`).
+- every mention of a retired friend (`friends.json`), in code and in comments
+- copies of the closet's shared files that no longer match the closet's own
+
+A list can be short on purpose. Add the file to `on_purpose` in `friends.json`, with the reason, to stop it
+being reported.

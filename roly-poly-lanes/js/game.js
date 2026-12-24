@@ -32,6 +32,10 @@
   let SAVE = {};
   try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); if (s && typeof s === 'object' && !Array.isArray(s)) SAVE = s; } catch (e) { SAVE = {}; }
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) { /* private mode: play on */ } };
+  // Mochi retired (2026-12-24): a save that picked her, or a game half played with her, carries on with Lenteja
+  if (SAVE.friend === 'mochi') SAVE.friend = 'lenteja';
+  if (SAVE.game && SAVE.game.friend === 'mochi') SAVE.game.friend = 'lenteja';
+  if (SAVE.names && typeof SAVE.names === 'object' && SAVE.names.mochi) { delete SAVE.names.mochi; SAVE.names.lenteja = 'Lenteja'; }
   if (typeof SAVE.sound !== 'boolean') SAVE.sound = true;
   SND.set(SAVE.sound);
   window.HOUSE_KIT && HOUSE_KIT.tapSound(() => SND.tap());

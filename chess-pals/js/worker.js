@@ -1,5 +1,5 @@
 /* Chess Pals: the bots think here, so the board never freezes. */
-importScripts('chess.js?v=20261220', 'bot.js?v=20261222style');
+importScripts('chess.js?v=20261220', 'bot.js?v=20261224bear');
 // message: { id, fen (the game's start), moves: [[from, to, promo], ...], elo, style (the pal's key, or none) }
 onmessage = (e) => {
   const { id, fen, moves, elo, style } = e.data;
