@@ -79,6 +79,10 @@ button:disabled { opacity: .45; cursor: default; }
 .optrow .lb { flex: 0 0 70px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .seg { display: flex; gap: 4px; padding: 4px; background: rgba(47, 44, 85, .6); border: 2px solid var(--surface-line); border-radius: 999px; }
 .seg button { border: 0; box-shadow: none; background: transparent; padding: 6px 12px; font-size: 14.5px; }
+/* a bigger place to tap round the small buttons, same look */
+.seg button, .tools button { position: relative; }
+.seg button::after { content: ""; position: absolute; inset: -7px -2px; }
+.tools button::after { content: ""; position: absolute; inset: -4px; }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
 
 .making { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--muted); font-size: 16px; }

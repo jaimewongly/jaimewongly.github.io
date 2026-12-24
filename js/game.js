@@ -321,6 +321,7 @@
   svg.addEventListener('pointerdown', (e) => {
     lastPointer = e.pointerType;
     if (e.button !== 0 || !e.isPrimary || locked) return;
+    if (press) endPress(null, true);   // a finger lift the phone never reported: close that press first
     const i = board.cellAt(e.clientX, e.clientY);
     if (i < 0 || p.cells[i] !== Akari.WHITE) return;
     SND.unlock();
@@ -363,6 +364,9 @@
   }
   svg.addEventListener('pointerup', (e) => endPress(e, false));
   svg.addEventListener('pointercancel', (e) => endPress(e, true));
+  // nothing stays pressed in the background (a press left open kept Hint from answering)
+  addEventListener('blur', () => endPress(null, true));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) endPress(null, true); });
   svg.addEventListener('contextmenu', (e) => {
     e.preventDefault();
     // a touch long-press also fires contextmenu on some phones: the long-press already made the dot
