@@ -21,7 +21,7 @@ window.ALLEY = (() => {
   // ---- the artist's drawings (img/): 100 units = 1 metre, each facing the camera ----
   // Each is kept as a few ready-made bitmaps at different sizes, so the camera's glide never redraws a vector
   // and far-away pieces stay smooth. Until they have loaded, the code-drawn stand-ins below show instead.
-  const ART_V = 'rp4', LIST = window.ROLY_ART || { pieces: {}, balls: {} };
+  const ART_V = 'rp11', LIST = window.ROLY_ART || { pieces: {}, balls: {} };
   const ART = {}, LEVELS = [0.8, 1.6, 2.4, 3.4, 5, 8, 12];      // bitmap pixels per art unit
   let artLeft = Object.keys(LIST.pieces).length, artReady = false;
   for (const [id, [file, vx, vy, w, h]] of Object.entries(LIST.pieces)) {
@@ -334,7 +334,7 @@ window.ALLEY = (() => {
     hazel: { base: '#c98a52', shade: '#b0733f', mark: '#f9aebd', kind: 'flower' },
     lion: { base: '#f6b93b', shade: '#de9f25', mark: '#fff4dc', kind: 'star' },
     pepper: { base: '#e8694f', shade: '#cf523b', mark: '#7cc46a', kind: 'leaf' },      // a tomato
-    mochi: { base: '#b9a7e8', shade: '#a08dd3', mark: '#fff4dc', kind: 'zig' },        // a ball of yarn
+    lenteja: { base: '#7fc4c0', shade: '#62aaa6', mark: '#fff4dc', kind: 'zig' },      // a ball of yarn
     luigi: { base: '#6cc4a1', shade: '#55ad8a', mark: '#fff4dc', kind: 'heart' },
     rosie: { base: '#fbd3dc', shade: '#f2b6c4', mark: '#e0574b', kind: 'flower' },
     camel: { base: '#e3c08a', shade: '#cfa86f', mark: '#e0574b', kind: 'ring' },       // a postmark
