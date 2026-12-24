@@ -265,7 +265,7 @@ h2.stamp { animation: stamp .5s cubic-bezier(.3, .7, .4, 1) both; }
 
 /* ---------- Toast ---------- */
 .toast {
-  position: fixed; left: 50%; top: 84px;
+  position: fixed; left: 50%; top: calc(84px + env(safe-area-inset-top));   /* under a notch the header sits lower, and so does this */
   transform: translate(-50%, -12px);
   background: var(--ink); color: #fff;
   padding: 10px 20px; border-radius: 99px;
@@ -325,7 +325,7 @@ h2.stamp { animation: stamp .5s cubic-bezier(.3, .7, .4, 1) both; }
   .btn { padding: 10px 15px; font-size: 16px; }
   .puzzle-head h2 { font-size: 23px; }
   .hint { margin: 8px 0 12px; font-size: 16px; }
-  .toast { top: 70px; font-size: 16px; }
+  .toast { top: calc(70px + env(safe-area-inset-top)); font-size: 16px; }
   .reveal-title { font-size: 19px; padding: 5px 14px; }
 }
 
@@ -357,7 +357,7 @@ h2.stamp { animation: stamp .5s cubic-bezier(.3, .7, .4, 1) both; }
   .puzzle-list .puzzle-card { flex-basis: 360px; }
   .puzzle-card .t { font-size: 22px; }
   .puzzle-card .s { font-size: 16px; }
-  .toast { font-size: 19px; top: 100px; }
+  .toast { font-size: 19px; top: calc(100px + env(safe-area-inset-top)); }
 }
 @media (min-width: 700px) and (min-height: 700px) and (max-height: 900px) {   /* iPad on its side: the board fits the height */
   :root { --tile-h: 84px; }
