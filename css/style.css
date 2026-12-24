@@ -10,10 +10,13 @@ html, body, button, a, input, select, textarea, label { touch-action: manipulati
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
+/* the win popcorn flies past the screen edges: never let it make the page wider or taller than the phone (on an
+   iPhone the page then gets zoomed to fit, and the whole game shrinks and jiggles). The page itself still scrolls. */
+html { overflow-x: hidden; overflow-y: auto; }
 body {
   font-family: "Fredoka", "Trebuchet MS", "Segoe UI", sans-serif; color: var(--ink);
   background: repeating-linear-gradient(90deg, #fff6ea 0 64px, #ffece6 64px 128px);
-  min-height: 100vh; min-height: 100dvh; overflow-x: hidden;
+  min-height: 100vh; min-height: 100dvh; overflow-x: hidden; overflow: clip;
   -webkit-tap-highlight-color: transparent;
 }
 button { font: inherit; color: inherit; }
