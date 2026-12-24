@@ -1086,6 +1086,9 @@
     let suppressClick = false;
     const wall = $("wall");
     wall.addEventListener("pointerdown", (e) => {
+      // a new first finger while a drag is still held means the phone never reported the lift: put that photo down first,
+      // so it is never left stuck in the air (and later drags still work)
+      if (d && e.isPrimary && e.pointerId !== d.pid) end(false);
       if (d || (e.pointerType === "mouse" && e.button !== 0)) return;
       const src = e.target.closest(".cf, .pol[data-id]"); if (!src) return;
       d = { id: src.dataset.f || src.dataset.id, src, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false, over: -1, touch: e.pointerType === "touch", pid: e.pointerId };
@@ -1170,7 +1173,7 @@
       if (e.key === FAV) { favs = readFavs(); drawPicker(); }
     });
     // back from the Photo wall (a page kept in memory): its favourites may have changed
-    window.addEventListener("pageshow", (e) => { if (e.persisted) { favs = readFavs(); drawPicker(); } });
+    window.addEventListener("pageshow", (e) => { if (e.persisted) { Object.assign(own, readJSON(OWN) || {}); favs = readFavs(); drawPicker(); drawSnd(); } });
     let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { drawStage(false); chev(); }, 150); });
     if (!own.seenHow) how(true);
   }
@@ -1184,7 +1187,7 @@
       if (e.key === OWN) { Object.assign(own, readJSON(OWN) || {}); drawSnd(); drawWall(); }
     });
     // back from the closet with new outfits (the page may come from the back/forward cache)
-    window.addEventListener("pageshow", (e) => { if (e.persisted) { reread(); drawWall(); } });
+    window.addEventListener("pageshow", (e) => { if (e.persisted) { Object.assign(own, readJSON(OWN) || {}); reread(); drawSnd(); drawWall(); } });
   }
   // reread what's saved (another page may have changed it): used by js/visit.js, which draws visiting friends elsewhere
   const reread = () => { wardrobe = loadWardrobe().w; favs = readFavs(); };
