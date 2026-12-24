@@ -13,7 +13,9 @@
     NEXT_BALL: 1.0,        // seconds between a drain and the next ball
     END_BEAT: 1.1,         // seconds between the last drain and the end card
     PULL_PX: 90,           // drag length for a full plunger pull (grows a little on iPad)
-    DISH_HOLD: 0.9, SHOW_LEN: 7.4, BEST_LEN: 7.0, SKIP_AFTER: 1.2, HINT_FLIPS: 4,
+    DISH_HOLD: 0.9, SHOW_LEN: 8.6, BEST_LEN: 9.8,
+    // the ball frenzy in each show: how many balls the plunger fires, how fast, and the most on the table at once
+    FRENZY_BEST: 44, FRENZY_SHOW: 10, FRENZY_CALM: 5, FRENZY_MAX: 28, SKIP_AFTER: 1.2, HINT_FLIPS: 4,
   };
   const SAVE_KEY = 'little-pinball.v1';
   const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -32,6 +34,7 @@
   let popups = [], confetti = [], party = 0, still = null, banner = null, bannerEnd = 0;
   let goals = {}, arrows = [0, 0], starsReset = 0, spins = 0, spinT = 0, dishT = 0, show = null;
   const lastSnd = {};
+  let frenzy = [];                  // the extra balls of a show: they score nothing and are never the player's ball
   let touched = false;
 
   // ---- layout: the table and its backglass fill the stage, drawn at the device's pixel ratio ----
@@ -70,7 +73,7 @@
   function add(points, x, y, col = 'butter', big = false) {
     score += points;
     popups.push({ x, y, t: 0, text: '+' + points, col, big });
-    if (popups.length > 8) popups.shift();
+    if (popups.length > 14) popups.shift();
   }
   function flag(text, sub, secs = 1.8) { banner = { text, sub }; bannerEnd = tNow + secs; }
 
@@ -86,7 +89,7 @@
     if (kind === 'arrow') return arrows[id >> 2] > (id & 3) || showOn(T.arrowY[id & 3]);
     if (kind === 'big') return GOALS.filter((g) => goals[g]).length > id || showOn(T.bigArrows[id][1]);
     if (kind === 'star') return T.stars[id].lit || showOn(392);
-    if (kind === 'target') return T.targets[id].lit;
+    if (kind === 'target') return T.targets[id].lit || (show && tNow - (T.targets[id].flashT || -9) < 0.35);
     return false;
   }
   const nextArrow = (side) => (goals.arrows || show || arrows[side] >= 4 ? -1 : arrows[side]);
@@ -144,6 +147,7 @@
   // Taps are ignored for 1.2 s, then a tap skips to the card.
   function startBestShow(old) {
     show = { t: 0, from: null, final: true, old, text: 'New high score!', sub: fmt(score) + ' points' };
+    startFrenzy(reduced ? RULES.FRENZY_CALM : RULES.FRENZY_BEST, 0.12, RULES.BEST_LEN);
     phase = 'show'; shown = 0;
     SND.music.rest(true); SND.show();
     banner = { text: show.text, sub: show.sub }; bannerEnd = 1e9;
@@ -170,6 +174,7 @@
   // the title lights letter by letter and the reels count up. Taps are ignored for 1.2 s, then a tap skips.
   function startShow() {
     show = { t: 0, from: ball ? { x: ball.x, y: ball.y } : null, text: 'The big show!', sub: '+' + fmt(RULES.SHOW) + ' points' };
+    startFrenzy(reduced ? 3 : RULES.FRENZY_SHOW, 0.3, RULES.SHOW_LEN);
     phase = 'show'; if (ball) { ball.held = true; ball.vx = ball.vy = 0; }
     score += RULES.SHOW; say('');
     SND.music.rest(true); SND.show();
@@ -177,6 +182,7 @@
     confetti = []; startParty(RULES.SHOW_LEN - 0.4);
   }
   function endShow() {
+    frenzy = []; T.flippers.forEach((f) => { f.held = false; }); T.lanes.forEach((q) => { q.on = false; }); T.stars.forEach((q) => { q.on = false; });
     if (show.final) {            // the high-score party hands over to the card, and the confetti carries on around it
       const old = show.old; show = null; banner = null; SND.music.rest(false);
       if (party < 5) { confetti = []; startParty(7); }
@@ -190,6 +196,46 @@
     sayEnd = tNow + 2.5;
   }
   let sayEnd = 0;
+
+  // ---- the ball frenzy: in a show the plunger fires ball after ball, and the flippers flap by themselves ----
+  // The balls use the real table physics (they pass through each other). They score nothing, the dish ignores
+  // them, and whatever is left at the end pops into confetti.
+  const CHEERS = ['Yay!', 'Wow!', 'Pop!', 'Wee!', 'Boing!', 'Hooray!'];
+  function startFrenzy(n, every, len) {
+    frenzy = [];
+    show.fr = { n, every, fired: 0, next: 0.7, flapEnd: len - 2.3, burstAt: len - 0.7, cheer: 0 };
+  }
+  const evF = [];
+  function frenzyTick(dt) {
+    const F = show.fr; if (!F) return;
+    if (F.fired < F.n && show.t >= F.next && frenzy.length < RULES.FRENZY_MAX) {
+      const b = P.newBall(T); b.vy = -P.launchSpeed(Math.random()); b.cool = 99; b.col = F.fired % 5;
+      frenzy.push(b); F.fired++; F.next = show.t + F.every; sound('launch', 0.4, 0.5);
+    }
+    // both flippers flap in a happy rhythm, one after the other, then rest so the last balls can roll away
+    const flap = show.t > 1 && show.t < F.flapEnd;
+    T.flippers.forEach((f, i) => { const h = flap && (show.t + i * 0.21) % 0.42 < 0.13; if (h && !f.held) sound('flip', 0.12, f.side); f.held = h; });
+    for (let i = frenzy.length - 1; i >= 0; i--) {
+      const b = frenzy[i];
+      evF.length = 0;
+      if (P.step(T, b, dt, evF, true) === 'drain') { frenzy.splice(i, 1); continue; }
+      for (const e of evF) {
+        if (e[0] === 'bumper') {
+          const c = T.bumpers[e[2]]; c.hitT = tNow; sound('bumper', 0.22, e[2]);
+          if (tNow - F.cheer > 0.3) { F.cheer = tNow; popups.push({ x: c.x, y: c.y - 30, t: 0, text: CHEERS[(F.fired + e[2]) % CHEERS.length], col: ['coral', 'mint', 'butter'][e[2]], wide: true }); if (popups.length > 14) popups.shift(); }
+        } else if (e[0] === 'sling') { T.tri[e[2]].hitT = tNow; sound('sling', 0.25); }
+        else if (e[0] === 'target') T.targets[e[2]].flashT = tNow;
+      }
+    }
+    if (show.t > F.burstAt && frenzy.length) {      // the leftovers pop into confetti
+      if (!reduced) {
+        const cols = ['coral', 'butter', 'mint', 'sky'];
+        frenzy.forEach((b, i) => { for (let k = 0; k < 3; k++) confetti.push({ id: 'confetti-' + (k ? 'dot-' : 'star-') + cols[(i + k) % 4], x: b.x + (k - 1) * 9, y: b.y - k * 6, vy: 60 + k * 30, sway: i + k, s: 1.1, rot: i }); });
+        party = Math.max(party, 4);
+      }
+      frenzy = [];
+    }
+  }
 
   const ev = [];
   function tick(dt) {
@@ -235,9 +281,10 @@
       if (ball && show.from) { const k = reduced ? 1 : Math.min(1, show.t / 0.5); ball.x = show.from.x + (T.dish.x - show.from.x) * k; ball.y = show.from.y + (T.dish.y - show.from.y) * k; }
       if (show.t > RULES.SKIP_AFTER && banner && !banner.skip) { banner = { text: show.text, sub: show.sub + '  ·  tap to skip', skip: true }; }
       if (show.final) {
-        const k = Math.min(1, show.t / 4.6); shown = score * (1 - Math.pow(1 - k, 3));       // the reels spin up, slowing as they arrive
+        const k = Math.min(1, show.t / 6); shown = score * (1 - Math.pow(1 - k, 3));       // the reels spin up, slowing as they arrive
         if (!show.conf && show.t > 3.2) { show.conf = true; startParty(RULES.BEST_LEN - 3.2 + 7); }   // confetti after the letters
       }
+      frenzyTick(dt);
       if (show && show.t > (show.final ? RULES.BEST_LEN : RULES.SHOW_LEN)) endShow();
     }
     if (banner && tNow > bannerEnd) banner = null;
@@ -344,10 +391,11 @@
   // ---- drawing ----
   const view = {
     T, lit, next: nextArrow, reduced,
-    get ball() { return ball; }, get pull() { return pull; }, get t() { return tNow; }, get popups() { return popups; }, get confetti() { return confetti; },
+    get ball() { return ball; }, get extra() { return frenzy; },
+    get pull() { const F = show && show.fr; return F && F.fired < F.n && show.t > F.next - F.every ? Math.min(0.99, (show.t - (F.next - F.every)) / F.every) : pull; }, get t() { return tNow; }, get popups() { return popups; }, get confetti() { return confetti; },
     get banner() { return banner; }, get shown() { return shown; },
     get letters() { return show ? Math.max(0, Math.floor((show.t - 0.6) / (show.final ? 0.2 : 0.3))) : null; },
-    get gateOpen() { return !!(ball && ball.inLane && ball.y < 250); },
+    get gateOpen() { return !!(ball && ball.inLane && ball.y < 250) || frenzy.some((b) => b.inLane && b.y < 250); },
     get dishOn() { return !!(ball && ball.held && (!show || show.t > 0.5)); },
     get meter() { return !!(ball && phase === 'ready' && P.atRest(T, ball)); },
     get hint() { return phase === 'play' && !show && save.flips < RULES.HINT_FLIPS ? 1 - (save.flips / RULES.HINT_FLIPS) * 0.7 : 0; },
@@ -381,6 +429,7 @@
   window.__pb = {
     T, PH, RULES,
     get state() { return { ready, phase, score, shown, ballsLeft, best: save.best, pull, t: tNow, goals: { ...goals }, arrows: [...arrows], show: show && show.t, flips: T.flippers.map((f) => f.a), save: { ...save },
+      frenzy: frenzy.length, fired: show && show.fr ? show.fr.fired : 0,
       ball: ball && { x: ball.x, y: ball.y, vx: ball.vx, vy: ball.vy, inLane: ball.inLane, held: ball.held } }; },
     set manual(v) { manual = !!v; }, advance, draw, fit, goal,
     place(x, y, vx = 0, vy = 0) { if (!ball) ball = P.newBall(T); Object.assign(ball, { x, y, vx, vy, inLane: false, held: false, cool: 0 }); phase = 'play'; },

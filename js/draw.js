@@ -108,10 +108,20 @@ window.PB_DRAW = (() => {
       art(ctx, 'ball-' + (1 + ((Math.floor(b.spin / 1.2) % 4) + 4) % 4), b.x, by);
     }
 
+    // the frenzy's extra balls: the same ball in the table's own flat colours
+    if (S.extra.length) {
+      const COL = ['#f4705a', '#6fd0a8', '#5cb9ea', '#ffc93c', '#fffaf3'];
+      ctx.lineWidth = 2.2; ctx.strokeStyle = INK;
+      for (const e of S.extra) {
+        ctx.beginPath(); ctx.arc(e.x, e.y, PH.R - 1.1, 0, 6.2832); ctx.fillStyle = COL[e.col]; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(e.x - 2.6 + Math.cos(e.spin) * 0.8, e.y - 2.8 + Math.sin(e.spin) * 0.8, 1.7, 0, 6.2832); ctx.fillStyle = e.col === 4 ? '#f1e0bb' : PAPER; ctx.fill();
+      }
+    }
+
     // score pops: a blank pill with the points written on it
     for (const p of S.popups) {
       const y = p.y - (S.reduced ? 0 : p.t * 24), s = p.big ? 1.25 : 1;
-      art(ctx, 'score-pop-' + p.col, p.x, y, 0, s);
+      if (p.wide) { ctx.save(); ctx.translate(p.x, y); ctx.scale(1.45, 1); art(ctx, 'score-pop-' + p.col, 0, 0); ctx.restore(); } else art(ctx, 'score-pop-' + p.col, p.x, y, 0, s);
       text(ctx, p.text, p.x, y + 0.5, F(600, p.big ? 13.5 : 11), '#6b4426');
     }
     // a banner across the middle (a goal, the big show)

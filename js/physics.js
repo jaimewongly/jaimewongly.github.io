@@ -131,14 +131,15 @@ window.PB_PHYS = (() => {
 
   // One step. Pushes [kind, impact, ...] events into ev. Returns 'drain' when the ball leaves the bottom.
   // A ball with b.held set is sitting in the dish: the flippers still move, the ball does not.
-  function step(T, b, dt, ev) {
-    for (const f of T.flippers) {
+  // With ballOnly set, the flippers and spinner are left alone (for extra balls in the same step).
+  function step(T, b, dt, ev, ballOnly) {
+    for (const f of ballOnly ? [] : T.flippers) {
       const target = f.held ? PH.FLIP_UP : PH.FLIP_REST, sp = f.held ? PH.FLIP_UP_SPEED : PH.FLIP_DOWN_SPEED;
       const next = f.held ? Math.max(target, f.a - sp * dt) : Math.min(target, f.a + sp * dt);
       f.w = (next - f.a) / dt; f.a = next;
     }
     const sn = T.spinner;                         // the spinner winds down by itself
-    if (sn.w) { sn.a += sn.w * dt; sn.w *= Math.exp(-1.5 * dt); if (Math.abs(sn.w) < 1.5) sn.w = 0; }
+    if (sn.w && !ballOnly) { sn.a += sn.w * dt; sn.w *= Math.exp(-1.5 * dt); if (Math.abs(sn.w) < 1.5) sn.w = 0; }
     if (!b || b.held) return null;
     b.py = b.y;
     b.vy += PH.G * dt;
