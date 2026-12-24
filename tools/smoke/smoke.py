@@ -572,6 +572,9 @@ def main():
         hooks = {k: v for k, v in json.load(f).items() if not k.startswith("_")}
 
     outdir = os.path.join(HERE, "out", a.out or datetime.date.today().isoformat())
+    n = 1
+    while os.path.isdir(outdir) and any(fn.startswith("robot") and fn.endswith(".pid") for fn in os.listdir(outdir)):
+        n += 1; outdir = outdir.rstrip("0123456789").removesuffix("-run") + f"-run{n}"   # another run is using that folder: take our own
     os.makedirs(outdir, exist_ok=True)
     with open(os.path.join(outdir, "robot.pid"), "w") as f:
         f.write(str(os.getpid()))
