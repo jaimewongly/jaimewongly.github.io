@@ -36,7 +36,7 @@ button { font: inherit; color: inherit; }
 .ground { position: fixed; left: 0; right: 0; bottom: 0; z-index: 0; height: 36px; background-repeat: repeat-x; background-position: center bottom; background-size: auto 36px; pointer-events: none; }
 @media (min-width: 1100px) and (min-height: 620px) { .ground { display: none; } }
 .hf, #app { position: relative; z-index: 1; }
-#app { max-width: 760px; margin: 0 auto; padding: 4px 8px 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+#app { max-width: 760px; margin: 0 auto; padding: 4px 8px max(14px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .side { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
 
 /* ---------- picker (house pattern: equal mode cards, then labelled option rows) ---------- */
@@ -146,7 +146,7 @@ button { font: inherit; color: inherit; }
 @keyframes say-in { from { opacity: .2; transform: translateY(4px); } }
 
 /* ---------- toast, petals in the sky ---------- */
-.toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 30; width: max-content; max-width: min(90vw, 440px);
+.toast { position: fixed; left: 50%; bottom: max(18px, calc(env(safe-area-inset-bottom) + 8px)); transform: translateX(-50%); z-index: 30; width: max-content; max-width: min(90vw, 440px);
   background: var(--cream); border: 3px solid var(--o); border-radius: 14px; box-shadow: 0 4px 0 var(--shadow); padding: 10px 16px; font-weight: 500; text-align: center; }
 .toast[hidden] { display: none; }
 .sky { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 15; }

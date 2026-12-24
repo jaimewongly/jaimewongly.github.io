@@ -121,8 +121,8 @@
     pos.forEach((_, i) => { const [x, y] = sxy(i); x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + A.TW + A.DEPTH); y1 = Math.max(y1, y + A.TH + A.DEPTH); });
     return [x0 - 4, y0 - 4, x1 - x0 + 8, y1 - y0 + 8];
   }
-  const safeProbe = document.createElement("div");   // measures the notch (env() can't be read from JS directly)
-  safeProbe.style.cssText = "position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none";
+  const safeProbe = document.createElement("div");   // measures the notch and the home bar's extra (env() can't be read from JS directly)
+  safeProbe.style.cssText = "position:fixed;top:0;left:0;width:1px;height:calc(env(safe-area-inset-top) + max(0px, env(safe-area-inset-bottom) - 14px));visibility:hidden;pointer-events:none";
   document.body.appendChild(safeProbe);
   function safeTop() { return safeProbe.getBoundingClientRect().height; }
   function layout() {
@@ -134,7 +134,7 @@
     let H = (wide ? innerHeight - (cw >= 1100 && innerHeight >= 700 ? 188 : 175) : Math.max(260, innerHeight - (cw < 480 ? 318 : 300))) - safeTop();
     if (tall) {
       const above = $("board-wrap").getBoundingClientRect().top + scrollY;
-      const below = $("controls").offsetHeight + $("foot").offsetHeight + 2 * 8 + 14 + 40;   // the two gaps, #app's bottom padding, the grass strip
+      const below = $("controls").offsetHeight + $("foot").offsetHeight + 2 * 8 + parseFloat(getComputedStyle($("app")).paddingBottom) + 40;   // the two gaps, #app's bottom padding, the grass strip
       W = Math.min(cw - 48, 940); H = Math.max(300, innerHeight - above - below);
     }
     const [x, y, w, h] = bounds();
