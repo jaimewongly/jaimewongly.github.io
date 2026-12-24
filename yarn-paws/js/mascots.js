@@ -131,11 +131,12 @@
   // ---------- the animals ----------
   const A = {};
 
-  // The house cat (once Mochi, the ginger kitten; she retired from the cast on 2026-12-24, Jaime). Never shown as she is:
-  // Luigi is drawn on this spec, here and in the Dress-Up Closet's generator, so it stays under its old name.
+  // The house cat: the ginger kitten spec the cast's cats are drawn on (its first owner retired from the cast on
+  // 2026-12-24, Jaime). Never shown as it is, and kept out of the A table so nothing can draw it by name:
+  // Luigi is drawn on this spec, here and in the Dress-Up Closet's generator, so the spec itself stays as it was.
   // Rebuilt on the house body (Jaime, 2026-12-21): house eyes and face lines,
   // forehead stripes, pink-lined ears, cream tummy, the kittens' pink bow tie at her neck, a striped tail
-  A.mochi = (() => {
+  const HOUSE_CAT = (() => {
     const FUR = "#ffc994", MARK = "#f2a468", PINK = "#ff8fb8";
     const [eL, eR] = both("M34,98 C32,74 36,50 44,30 C60,38 76,50 88,60 Z");
     const [iL, iR] = both("M46,82 C45,68 47,54 51,44 C60,50 68,56 75,62 Z");
@@ -158,7 +159,7 @@
   // brows and no lash, a cream body with a pale grey belly, a cream tail with a grey tip, and his sky-blue bow tie
   // (his look in his own game). Keep the two in step.
   A.luigi = (() => {
-    const K = A.mochi, GREY = "#7d7a8f", WHITE = "#fffaf2";
+    const K = HOUSE_CAT, GREY = "#7d7a8f", WHITE = "#fffaf2";
     const tail = "M128,218 C158,226 182,212 180,188 C179,176 186,168 194,170";
     return { ...K, fur: GREY, belly: WHITE, paws: WHITE, feet: WHITE,
       neck: K.neck.split("#ff8fb8").join("#7fb6e8"),
