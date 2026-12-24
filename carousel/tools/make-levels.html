@@ -1,0 +1,27 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Make levels</title><body>
+<p>Makes js/levels.js: each level is a scramble of the finished board, and its par is the true shortest answer.
+Copy the text below into js/levels.js.</p>
+<pre id="out">working…</pre>
+<script src="../js/engine.js?v=3"></script>
+<script>
+// [shape, fewest spins from, to]
+const SPEC = [
+  ["rb3x4", 1, 1], ["rb3x4", 1, 1], ["rb3x4", 2, 2], ["rb3x4", 2, 2], ["rb3x4", 3, 3], ["rb3x4", 3, 3],
+  ["rb3x5", 2, 2], ["rb3x5", 3, 3], ["rb3x5", 3, 3], ["rb3x5", 3, 3], ["rb3x5", 4, 4], ["rb3x5", 4, 4], ["rb3x5", 4, 4], ["rb3x5", 5, 5],
+  ["rb3x6", 3, 3], ["rb3x6", 4, 4], ["rb3x6", 4, 4], ["rb3x6", 5, 5], ["rb3x6", 5, 5], ["rb3x6", 5, 5], ["rb3x6", 6, 6], ["rb3x6", 6, 6],
+  ["rb4x5", 4, 4], ["rb4x5", 5, 5], ["rb4x5", 5, 5], ["rb4x5", 6, 6], ["rb4x5", 6, 6], ["rb4x5", 7, 7], ["rb4x5", 7, 7], ["rb4x5", 8, 8],
+];
+setTimeout(() => {
+  const E = window.CarouselEngine, rows = [], t0 = performance.now();
+  SPEC.forEach(([shape, lo, hi], i) => {
+    let p = null;
+    // no two levels the same
+    for (let seed = 4242 + i * 101; !p || rows.some((r) => r.includes(p.start)); seed++) p = E.generate(shape, lo, hi, seed);
+    rows.push(`  { shape: "${p.shape}", start: "${p.start}", par: ${p.par} },`);
+  });
+  document.getElementById("out").textContent =
+    "// The numbered levels, made by tools/make-levels.html (scrambles of the finished board; par = the true fewest swipes).\n" +
+    "window.LEVELS = [\n" + rows.join("\n") + "\n];\n";
+  document.title = "done " + Math.round(performance.now() - t0) + " ms";
+}, 30);
+</script>
