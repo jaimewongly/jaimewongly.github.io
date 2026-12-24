@@ -184,7 +184,7 @@ window.WINS = (() => {
     const tall = clamp(VH * 0.19, 110, 160), fx = Math.max(76, VW * 0.27), fy = floorY + 8;
     const fr = friendSprite(top, S.opts.friend, tall);
     const bub = bubble(top, S.opts.line || "Thank you!", Math.min(260, VW * 0.62));
-    const pol = S.opts.newPhoto ? polaroid(top, S.opts.friend) : null;
+    const pol = null;   // (no photo drop: new friends go into the Lunch photos album quietly)
     const n = B.foods.length, T0 = 0.6, step = Math.min(0.42, 3.2 / Math.max(1, n));
     B.foods.forEach((f, i) => { f.t = T0 + i * step; S.cue(f.t, "place"); });
     const tLid = T0 + n * step + 0.5, tBow = tLid + 1.2, tFriend = tLid + 0.2, tParty = tBow + 0.5;
@@ -271,7 +271,7 @@ window.WINS = (() => {
     const tall = clamp(VH * 0.19, 110, 160), fx = Math.max(62, Math.min(VW * 0.17, cx - bw / 2 - 30)), fy = cy + bh * 0.45;
     const fr = friendSprite(top, S.opts.friend, tall);
     const bub = bubble(top, S.opts.line || "Thank you!", Math.min(260, VW * 0.62));
-    const pol = S.opts.newPhoto ? polaroid(top, S.opts.friend) : null;
+    const pol = null;   // (no photo drop: new friends go into the Lunch photos album quietly)
     const tHome = 5.6 + n * 0.24 + 0.6, tParty = tHome + 0.1;
     S.cue(0.2, "chime"); S.cue(tParty, "win");
     if (pol) S.cue(tParty + 2.2, "pick");
@@ -324,19 +324,18 @@ window.WINS = (() => {
     const bcx = Math.min(VW - bw / 2 - 10, VW * 0.66), bcy = tableY - bh * 0.32;
     el(back, "rect", { x: -10, y: tableY, width: VW + 20, height: VH - tableY + 10, fill: "#e8b77e", stroke: O, "stroke-width": 3 });
     el(back, "rect", { x: -10, y: tableY + 14, width: VW + 20, height: 4, fill: "#c99560" });
-    const mid = S.layer(), top = S.layer();
+    const mid = S.layer(), crumbL = S.layer(), top = S.layer();
     const B = boxSprite(S, mid, scale);
     const bx = bcx - (geo.x + geo.w / 2) * scale, by = bcy - (geo.y + geo.h / 2) * scale;
     // the friend, big, on the left, leaning over the box to eat
     const tall = clamp(VH * 0.24, 140, 190), fx = Math.max(70, Math.min(VW * 0.2, bcx - bw / 2 - 50)), fy = tableY + tall * 0.42;
     const fr = friendSprite(top, S.opts.friend, tall);
-    const crumbL = el(top, "g");
     // timings: the friend bounces in, chants, dives in, then eats every food in the box, bite by bite
     const n = B.foods.length, tIn = 0.3, tChant = 1.0, tDive = 2.9, T0 = 3.4;
     // from the side nearest the friend, then on across the box
     const order = B.foods.slice().sort((p, q) => (p.cx - q.cx) || (p.cy - q.cy));
     const nb = (f) => clamp(f.cells.length, 2, 4);
-    const total = order.reduce((a, f) => a + nb(f), 0), gap = clamp(7.2 / Math.max(1, total + n * 0.6), 0.13, 0.24);
+    const total = order.reduce((a, f) => a + nb(f), 0), gap = clamp(3.6 / Math.max(1, total + n * 0.6), 0.065, 0.12);
     // the bites themselves (Cookie Box style): a big round bite with two little tooth scallops beside it, cut out of the
     // food with an SVG mask, starting from the food's left and working right; the food is gone after its last bite
     const BITE_AT = [Math.PI * 0.95, Math.PI * 1.35, Math.PI * 0.6, Math.PI * 1.1];
@@ -364,38 +363,45 @@ window.WINS = (() => {
       }
       f.t = f.bites[0].t; f.gone = at; at += gap * 0.6;
     });
-    const tEnd = at + 0.2, tSigh = tEnd + 0.3, tThanks = tSigh + 1.5, tParty = tThanks + 0.2;
+    const tEnd = at + 0.2, tSigh = tEnd + 0.2, tThanks = tSigh + 0.9, tParty = tThanks + 0.2;
     S.cue(tChant, "squeak"); S.cue(tChant + 0.55, "squeak"); S.cue(tChant + 1.1, "squeak"); S.cue(tDive, "rise");
     S.cue(tSigh, "toot"); S.cue(tThanks, "chime"); S.cue(tParty, "win");
-    // "Yummy!" x3, then "Yum!" bubbles as they eat, then "Ahh..." and the thank-you
+    // "Yummy!" x3, then the friend's "Yum! Yum! Yum!" as they eat, then the thank-you
     const words = [];
     const say = (text, t, life, x, y, big) => { const g = bubble(top, text, big ? Math.min(280, VW * 0.66) : 190); words.push({ g, t, life, x, y }); };
     say("Yummy!", tChant, 0.9, fx + 40, fy - tall * 1.08);
     say("Yummy!", tChant + 0.55, 0.9, fx + 120, fy - tall * 1.22);
     say("YUMMY!", tChant + 1.1, 1.0, fx + 200, fy - tall * 1.12);
-    // while they eat, the friend's own bubble builds up "Yum!", "Yum! Yum!", "Yum! Yum! Yum!", a Yum for each food
-    order.forEach((f, i) => { const st = f.bites[0].t + 0.05, next = i + 1 < n ? order[i + 1].bites[0].t + 0.05 : tEnd + 0.2; say(["Yum!", "Yum! Yum!", "Yum! Yum! Yum!"][i % 3], st, Math.max(0.4, next - st + 0.12), fx + 50, fy - tall * 1.3); });
-    say("Ahh...", tSigh, 1.4, fx + 70, fy - tall * 1.05);
+    // while they eat, the friend's own bubble (right above their head) builds up "Yum!", "Yum! Yum!", "Yum! Yum! Yum!"
+    for (let k = 0, t0 = T0; t0 < tEnd - 0.15; k++, t0 += 0.42) say(["Yum!", "Yum! Yum!", "Yum! Yum! Yum!"][k % 3], t0, Math.min(0.5, tEnd + 0.1 - t0), fx + 16, fy - tall * 1.2);
     say(S.opts.line || "Thank you!", tThanks, 99, clamp(VW / 2, 150, VW - 150), fy - tall * 1.08, true);
-    // crumbs: little flat bits in the pack's colours that burst out of each bite and fall to the table
-    const crumbs = [];
+    // crumbs: lots of little flat bits in the pack's colours that burst out of each bite in every direction, then
+    // settle on the table (drawn behind the friend, so none land on their face) and fade. A few stick to their cheeks.
+    const crumbs = [], many = S.opts.reduced ? 3 : 14;
     bites.forEach((b, i) => {
-      for (let k = 0; k < 6; k++) {
+      for (let k = 0; k < many; k++) {
         const g = el(crumbL, "g", { display: "none" }); g._off = true;
-        const c = T.cols[(i * 3 + k) % T.cols.length];
-        if (k % 2) el(g, "ellipse", { rx: 4.2, ry: 2.8, fill: c, stroke: O, "stroke-width": 1.5 });
-        else el(g, "rect", { x: -3.2, y: -3.2, width: 6.4, height: 6.4, rx: 1.6, fill: c, stroke: O, "stroke-width": 1.5 });
-        crumbs.push({ g, t: b.t, x: b.x, y: b.y, vx: (rnd() - 0.5) * 190, vy: -80 - rnd() * 140, rot: rnd() * 360, vr: (rnd() - 0.5) * 500, floor: tableY + 8 + rnd() * 30 });
+        const c = T.cols[(i * 5 + k) % T.cols.length], sz = 0.7 + rnd() * 0.7;
+        if (k % 2) el(g, "ellipse", { rx: 4.2 * sz, ry: 2.8 * sz, fill: c, stroke: O, "stroke-width": 1.5 });
+        else el(g, "rect", { x: -3.2 * sz, y: -3.2 * sz, width: 6.4 * sz, height: 6.4 * sz, rx: 1.6, fill: c, stroke: O, "stroke-width": 1.5 });
+        const a = rnd() * Math.PI * 2, sp = 140 + rnd() * 320;
+        crumbs.push({ g, t: b.t, x: b.x, y: b.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 140, rot: rnd() * 360, vr: (rnd() - 0.5) * 700, floor: tableY + 6 + rnd() * (VH - tableY - 12) });
       }
     });
+    const cheeks = el(fr, "g");
+    const cheekBits = [];
+    for (let k = 0; k < 4; k++) {
+      const side = k % 2 ? 1 : -1, g = el(cheeks, "g", { display: "none" }); g._off = true;
+      el(g, "ellipse", { rx: 3.6, ry: 2.6, fill: T.cols[(k * 3 + 1) % T.cols.length], stroke: O, "stroke-width": 1.4 });
+      put(g, side * tall * (0.19 + 0.04 * (k >> 1)), -tall * (0.6 - 0.04 * (k >> 1)), k * 40);
+      cheekBits.push({ g, t: bites.length ? bites[Math.min(bites.length - 1, Math.floor((k + 1) * bites.length / 5))].t : 0 });
+    }
     const sp = [];
     for (let i = 0; i < 8; i++) sp.push({ t: tSigh + 0.2 + i * 0.32, life: 1.8, x: fx + (rnd() - 0.5) * 40, y: fy - tall * 0.9, size: 1.1, kind: "heart", fill: PINK, dy: -80, dx: (rnd() - 0.5) * 50 });
     for (let i = 0; i < 14; i++) sp.push({ t: tParty + i * 0.15, life: 1.4, x: bcx + (rnd() - 0.5) * bw * 1.2, y: bcy + (rnd() - 0.5) * bh, size: 1 + rnd() * 0.6, kind: i % 3 ? "spark" : "heart", fill: i % 3 ? [YEL, CREAM][i % 2] : PINK, dy: -22 });
     const tw = twinkles(top, sp);
     const conf = confetti(top, 46, VW, VH, T.cols.concat([PINK, YEL]), tParty, rnd);
-    const pol = S.opts.newPhoto ? polaroid(top, S.opts.friend) : null;
-    if (pol) S.cue(tParty + 2.2, "pick");
-    const dur = tParty + (pol ? 5.4 : 4.6);
+    const dur = tParty + 4.2;
     return {
       dur, still: tThanks + 1.2,
       update(t) {
@@ -430,8 +436,8 @@ window.WINS = (() => {
           const dt = t - c.t;
           if (dt <= 0) { fade(c.g, 0); return; }
           const yy = Math.min(c.floor, c.y + c.vy * dt + 420 * dt * dt), landed = yy >= c.floor;
-          if (!fade(c.g, landed ? 1 - prog(t, c.t + 1.8, 1.2) : 1)) return;
-          put(c.g, c.x + c.vx * Math.min(dt, 0.9), yy, landed ? c.rot : c.rot + dt * c.vr);
+          if (!fade(c.g, landed ? 1 - prog(t, c.t + 1.4, 1.0) : 1)) return;
+          put(c.g, c.x + c.vx * Math.min(dt, 0.75), yy, landed ? c.rot : c.rot + dt * c.vr);
         });
         words.forEach((wd) => {
           const p = prog(t, wd.t, 0.3), out = prog(t, wd.t + wd.life - 0.25, 0.25);
@@ -439,7 +445,7 @@ window.WINS = (() => {
           fade(wd.g, 1 - out);
           put(wd.g, wd.x, wd.y - out * 10, Math.sin((t - wd.t) * 6) * 2, Math.max(0.01, outBack(p)));
         });
-        if (pol) { const pp = prog(t, tParty + 2.2, 0.9); if (t < tParty + 2.2) fade(pol, 0); else { fade(pol, 1); put(pol, VW - 58, lerp(-120, 40, outBack(pp)), -6 + Math.sin(t * 2) * 3); } }
+        cheekBits.forEach((c) => fade(c.g, t >= c.t ? 1 : 0));
         tw(t); conf(t);
       },
     };

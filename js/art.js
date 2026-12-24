@@ -247,10 +247,17 @@ window.ART = (() => {
       M = 52; W = cw + 2 * M; H = ch + 2 * M;
       o = R_(4, 4, W - 8, H - 8, 40, "#d9d6df", FW) + R_(15, 15, W - 30, H - 30, 30, "none", 4, "#f1eff5") + R_(24, 24, W - 48, H - 48, 24, "none", 3, "#bdb9c6");
       o += liner ? liner(M, "#fff6e6", 12, 18) : R_(M - 12, M - 12, cw + 24, ch + 24, 18, "#fff6e6");
-      const y = H + 12;
-      o += R_(150, y + 2, W - 190, 9, 4.5, "#d9d6df") + R_(150, y + 20, W - 190, 9, 4.5, "#d9d6df");
-      o += R_(86, y + 10, 70, 11, 5.5, "#d9d6df") + `<ellipse cx="62" cy="${fx(y + 16)}" rx="30" ry="20" fill="#d9d6df" stroke="${O}" stroke-width="4.5"/><ellipse cx="60" cy="${fx(y + 16)}" rx="19" ry="11" fill="#efedf3"/>`;
-      H += 66;
+      if (UTENSILS === "a") {
+        // a little place setting below the tin: a spoon (head and handle one piece, on a slight tilt), a gap, then
+        // a pair of chopsticks on a slight tilt the other way. Nothing touches.
+        const y = H + 30, sp = `<g transform="rotate(-5 70 ${fx(y)})"><rect x="88" y="${fx(y - 4.5)}" width="${fx(Math.min(150, W * 0.3))}" height="9" rx="4.5" fill="#d9d6df" stroke="${O}" stroke-width="4.5"/>` +
+          `<ellipse cx="66" cy="${fx(y)}" rx="27" ry="17" fill="#d9d6df" stroke="${O}" stroke-width="4.5"/><ellipse cx="64" cy="${fx(y - 1)}" rx="16" ry="9" fill="#efedf3"/></g>`;
+        const c0 = 88 + Math.min(150, W * 0.3) + 34, cl = W - 26 - c0;
+        const ch2 = `<g transform="rotate(3 ${fx(c0)} ${fx(y)})"><rect x="${fx(c0)}" y="${fx(y - 12)}" width="${fx(cl)}" height="8" rx="4" fill="#d9d6df" stroke="${O}" stroke-width="4.5"/>` +
+          `<rect x="${fx(c0)}" y="${fx(y + 4)}" width="${fx(cl)}" height="8" rx="4" fill="#d9d6df" stroke="${O}" stroke-width="4.5"/></g>`;
+        o += sp + ch2;
+        H += 66;
+      }
     } else if (pack === "picnic") {   // a wicker basket lined with a cloth
       M = 60; W = cw + 2 * M; H = ch + 2 * M;
       o = R_(4, 4, W - 8, H - 8, 38, "#dcab6a", FW) + R_(16, 16, W - 32, H - 32, 28, "none", 6, "#bf8a47", ' stroke-dasharray="20 13"');
@@ -279,10 +286,13 @@ window.ART = (() => {
       return `<g fill="${O}" stroke="${O}" stroke-width="9" stroke-linejoin="round">${rs}</g><g fill="${fill}">${grow}</g>`;
     };
   }
+  // the lunch tin's utensils: "a" a spoon and a pair of chopsticks laid side by side, "b" none (Jaime to pick)
+  let UTENSILS = "a";
   const isRect = (b) => b.cells.size === b.w * b.h && new Set(b.region.values()).size === 1;
   function frameOf(level) {
     const b = level.box, pk = THEMES[level.pack] ? level.pack : "bento";
-    const F = isRect(b) && FRAMES[pk] && FRAMES[pk][b.w + "x" + b.h];
+    // (the lunch tin is always drawn here, so its utensils follow UTENSILS)
+    const F = isRect(b) && pk !== "kbbq" && FRAMES[pk] && FRAMES[pk][b.w + "x" + b.h];
     if (F) return { inner: F.inner, vb: F.vb, gx: F.gx, gy: F.gy, w: F.vb[2], h: F.vb[3], file: true };
     const A = frameArt(pk, b.w, b.h, isRect(b) ? null : cellLiner(b));
     return Object.assign(A, { vb: [0, 0, A.w, A.h] });
@@ -352,5 +362,5 @@ window.ART = (() => {
     }
     return `<svg viewBox="0 0 ${t.w * 100} ${t.h * 100}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g fill="${T.rimDeep}" stroke="${T.rimDeep}" stroke-width="5" opacity=".2">${d}</g></svg>`;
   }
-  return { O, THEMES, FOODS, piece, box, boxGeom, bed, foodsFor, foodName, loadFoods, hasArt, ornament, favicon, wall, uid, ONI };
+  return { O, THEMES, FOODS, piece, box, boxGeom, bed, setUtensils: (v) => { UTENSILS = v; }, foodsFor, foodName, loadFoods, hasArt, ornament, favicon, wall, uid, ONI };
 })();
