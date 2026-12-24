@@ -14,13 +14,13 @@ closet = (ROOT / "js" / "closet.js").read_text(encoding="utf-8")
 version = hashlib.sha1((cast + closet + pathlib.Path(__file__).read_text(encoding="utf-8")).encode("utf-8")).hexdigest()[:8]   # this file too, so an API change is a new version
 
 # each friend's home game, as the arcade names it. Big Top Meadow is home to two (Jingles and Pip): asked for by
-# its arcade id, it gives Jingles; ask for "pip" by name for Pip. Yarn Paws is Luigi's home (Jaime, 2026-12-24);
-# Mochi has no home game for now, so she is asked for by name.
+# its arcade id, it gives Jingles; ask for "pip" by name for Pip. Yarn Paws is Luigi's home and Pixel Pals is
+# Mochi's (Jaime, 2026-12-24).
 ARCADE = {
     "tumble": "sock-drawer", "capy": "little-lagoons", "baba": "slitherlink", "skunky": "cookie-box", "leelee": "kakuro",
     "jingles": "big-top-meadow", "pip": "big-top-meadow", "daisy": "carrot-patch",
     "snowball": "snowfall-stars", "hazel": "tile-garden", "lion": "chess-pals", "gator": "chess-pals", "camel": "parcel-post", "pepper": "cozy-kitchen",
-    "luigi": "yarn-paws", "cheese": "hamster-tubes", "rosie": "teacup-cryptics",
+    "mochi": "pixel-pals-picross", "luigi": "yarn-paws", "cheese": "hamster-tubes", "rosie": "teacup-cryptics",
 }
 arcade_js = "{" + ", ".join(f'"{k}": "{v}"' for k, v in ARCADE.items()) + "}"
 

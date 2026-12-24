@@ -149,7 +149,7 @@
         { id: "mint", label: "Mint", c: { nk: "#8fd3bd", nkd: "#72bea5" } }, { id: "mustard", label: "Mustard", c: { nk: "#ebb54a", nkd: "#d29a35" } },
       ] },
     ] },
-    { id: "mochi", name: "Mochi", game: "", pieces: [   // no home game for now: Yarn Paws is Luigi's (Jaime, 2026-12-24); she is on the Four's Company cover
+    { id: "mochi", name: "Mochi", game: "Pixel Pals", pieces: [   // her home since 2026-12-24 (Jaime); Yarn Paws is Luigi's
       { id: "bowtie", label: "Bow tie", crop: "64 144 72 56", options: [
         { id: "pink", label: "Pink", c: { bt: "#ff8fb8" } }, { id: "sky", label: "Sky", c: { bt: "#7fb6e8" } },
         { id: "mint", label: "Mint", c: { bt: "#7fd1b4" } }, { id: "butter", label: "Butter", c: { bt: "#f5c95a" } }, { id: "coral", label: "Coral", c: { bt: "#ff8466" } },
