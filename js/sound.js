@@ -166,7 +166,16 @@ window.SND = (() => {
   const N = { C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, E6: 1318.5, G6: 1568, C7: 2093 };
   let lastPlace = 0;
 
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts. Buzzes follow their own switch, not the sound switch.
+  function buzz(kind, at = 0) {   // at = seconds from now, the same as the note's start
+    if (!window.cozyHaptic) return;
+    const ms = Math.round(at * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
+
   return {
+    buzz,
     get on() { return on; },
     set(v) { on = !!v; },
     unlock,
@@ -192,6 +201,8 @@ window.SND = (() => {
     run() { lab(2.4, (v) => [N.C6, N.E6, N.G6, N.C7].forEach((f, i) => v.bell({ at: i * 0.07, f, vol: 0.05, parts: INST.glock, wet: 0.3 }))); },
     // all eight runs: Card Cascade as the cards bounce home; a new game fades it out (stopWin)
     win() {
+      // Card Cascade's strong beats: the riffle, the three glockenspiel waves, the closing chord (WinFX starts 10 ms ahead)
+      [["medium", 0.05], ["light", 0.51], ["light", 0.87], ["light", 1.23], ["medium", 1.91]].forEach(([k, at]) => buzz(k, at));
       const c = ensure(); if (!c || !window.WinSound) return;
       this.stopWin();
       winH = window.WinSound.play(c, out, WIN_GAIN);

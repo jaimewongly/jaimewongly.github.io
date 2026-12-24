@@ -272,7 +272,7 @@
   function doMove(from, i, to) {
     snapshot(); counted();
     const res = Spider.move(g, from, i, to);
-    SND.place();
+    SND.place(); SND.buzz('light');   // the card lands
     after(res);
   }
   function deal() {
@@ -298,6 +298,7 @@
     board.offsetWidth;
     ids.forEach((id) => (els.get(id).style.transition = ''));
     ids.forEach((id, k) => setTimeout(() => SND.deal(k), reduced ? 0 : k * 45));
+    SND.buzz('light');   // one tap for the new row, not one per card
     after(res, delays);
   }
   function after(res, delays) {
@@ -326,7 +327,7 @@
       });
       board.offsetWidth;
       const base = reduced ? 0 : 420 + ri * 700;
-      setTimeout(() => SND.run(), base);
+      setTimeout(() => { SND.run(); SND.buzz('medium'); }, base);   // a finished run goes home
       [...r.cards].reverse().forEach((id, k) => {
         const el = els.get(id), n = g.done.length - runs.length + ri;
         setTimeout(() => {
@@ -354,7 +355,7 @@
     const ids = new Set([...g.cols.flat(), ...g.stock].map((c) => c.id));
     ids.forEach((id) => { if (!els.has(id)) addCard([...g.cols.flat(), ...g.stock].find((c) => c.id === id)); });
     [...g.cols.flat(), ...g.stock].forEach((c) => cardOf.set(c.id, c));
-    tipMsg = null; clearHint(); SND.tap();
+    tipMsg = null; clearHint(); SND.tap(); SND.buzz('light');
     render(true); persist(); refresh(); checkStuck();
   });
   $('newBtn').addEventListener('click', () => {
@@ -411,7 +412,7 @@
     const dx = e.clientX - press.x, dy = e.clientY - press.y;
     if (!press.drag) {
       if (Math.hypot(dx, dy) < Math.max(6, cw * 0.12) || !press.ok) return;
-      press.drag = true; clearHint();
+      press.drag = true; clearHint(); SND.buzz('select');   // picked up
       press.ids.forEach((id, k) => { const el = els.get(id); el.classList.add('drag', 'lift'); el.style.zIndex = 200 + k; });
     }
     press.ids.forEach((id) => { const el = els.get(id); el.style.transform = `translate(${el._x + dx}px, ${el._y + dy}px)`; });
@@ -513,7 +514,7 @@
     $('winInfo').textContent = `${isDaily() ? 'Daily' : DIFF[S.settings.suits][0] + ' · ' + DIFF[S.settings.suits][1]} · score ${score} · ${g.moves} moves${S.settings.timer ? ' · ' + fmt(t) : ''}`;
     const st = stat();
     $('winBest').innerHTML = isDaily() ? IC('daily') + 'Come back tomorrow for a new one' : isBest ? IC('star') + (st.won > 1 ? 'New best score!' : 'Your first win at this level!') : `Best score ${st.best} · ${st.won} won`;
-    $('win').hidden = false; winOverBoard(); $('winNext').focus();
+    $('win').hidden = false; winOverBoard(); $('winNext').focus(); SND.buzz('success');
   }
   function closeWin(quiet) {
     winTimers.forEach(clearTimeout); winTimers = []; winSkip = null; stopBounce();
