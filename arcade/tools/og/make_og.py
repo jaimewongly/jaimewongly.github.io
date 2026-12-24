@@ -8,7 +8,8 @@ Usage: python make_og.py <out_dir> [id ...]
 import os, re, sys, subprocess, html, base64
 from PIL import Image
 
-ARCADE = r"C:/Users/justi/code/arcade"
+# the arcade folder this tool sits in (the one repo); COZY_ARCADE points it somewhere else
+ARCADE = os.environ.get("COZY_ARCADE") or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 EDGE = r"C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
 
 src = open(os.path.join(ARCADE, "js/games.js"), encoding="utf-8").read()

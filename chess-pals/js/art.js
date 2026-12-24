@@ -221,28 +221,18 @@
     };
   })();
 
-  // BABA the conductor bear (hard). Drawn exactly as in his own game, Choo-Choo Circuit (slitherlink js/mascot-kit.js,
-  // A.conductor): a faded blue-black bear, tan snout, striped conductor's cap, red neckerchief knotted at his side, and a
-  // head 92% of the house width. Here he holds a queen in place of his ticket.
+  // BABA the black bear (hard). His everyday look, with no conductor's cap or neckerchief: those belong to his own game,
+  // Choo-Choo Circuit (Jaime, 2026-12-24). The bear himself is drawn exactly as there (slitherlink js/mascot-kit.js,
+  // A.conductor): faded blue-black fur, a tan snout, and a head 92% of the house width. He holds a queen.
   PALS.baba = (() => {
-    const FUR = '#8983aa', SNOUT = '#d2a77c', RED = '#e5534b', CAP = '#7fa7d6', CAPD = '#5b7fb4';
+    const FUR = '#8983aa', SNOUT = '#d2a77c';
     const ear = (cx) => `M${cx - 22},72 C${cx - 22},58 ${cx - 12},48 ${cx},48 C${cx + 12},48 ${cx + 22},58 ${cx + 22},72 C${cx + 22},86 ${cx + 12},94 ${cx},94 C${cx - 12},94 ${cx - 22},86 ${cx - 22},72 Z`;
-    const crown = 'M54,80 C50,50 70,30 100,30 C130,30 150,50 146,80 Z';
-    let stripes = ''; for (let x = 56; x <= 146; x += 11) stripes += `<rect x="${x}" y="26" width="4.5" height="60" fill="#fffaf3"/>`;
     return {
       fur: FUR, chin: true, headW: 0.92, ears: [ear(40), ear(160)],
       earIn: `<circle cx="40" cy="72" r="11" fill="#c9b3cc"/><circle cx="160" cy="72" r="11" fill="#c9b3cc"/>`,
       belly: '#a29dbf', bellyRx: 22, bellyRy: 22,
       headPatch: `<ellipse cx="100" cy="135" rx="27" ry="20" fill="${SNOUT}"/>`,
-      neck: `<path d="M56,148 Q100,162 144,148 L142,168 Q100,186 58,168 Z" fill="${RED}" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
-        `<path transform="rotate(90 72 172)" d="M72,174 L50,198 L62,204 Z M72,174 L70,206 L82,202 Z" fill="${RED}" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
-        `<ellipse cx="72" cy="172" rx="9" ry="7.5" fill="#d8433b" stroke="${O}" stroke-width="3.6"/>`,
       face: (o) => eyes({ ...o, brow: '#c9b3cc' }) + cheeks(126, 48) + `<path d="M92,122 Q100,118 108,122 Q105,129 100,130 Q95,129 92,122 Z" fill="#4a3a44" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` + mouth(137, o),
-      // the cap's stripes are clipped to its crown; a fresh clip id for every drawing, as several Babas share a page
-      hat: () => { const cc = id('cap'); return `<defs><clipPath id="${cc}"><path d="${crown}"/></clipPath></defs><path d="${crown}" fill="${CAP}"/><g clip-path="url(#${cc})">${stripes}</g>` +
-        `<path d="${crown}" fill="none" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
-        `<path d="M50,80 Q100,70 150,80 Q154,92 140,92 Q100,84 60,92 Q46,92 50,80 Z" fill="${CAPD}" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
-        `<rect x="90" y="54" width="20" height="13" rx="3" fill="#ffd166" stroke="${O}" stroke-width="3"/>`; },
       item: held('q', 'w', 164, 198, 0.52),
     };
   })();

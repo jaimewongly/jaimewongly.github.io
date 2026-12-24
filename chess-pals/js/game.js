@@ -5,7 +5,7 @@
   const C = window.Chess, $ = (id) => document.getElementById(id);
   const TYPE = { [C.PAWN]: 'p', [C.KNIGHT]: 'n', [C.BISHOP]: 'b', [C.ROOK]: 'r', [C.QUEEN]: 'q', [C.KING]: 'k' };
   const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
-  const VER = '20261224baba';
+  const VER = '20261224bear';
 
   // ---------------- the pals: names and what they say. Strength is in bot.js (Bot.BOTS), one Elo each;
   // how they play is their style there too (style: the line on the menu that says so in their own voice). ----------------
@@ -53,18 +53,18 @@
       undo: ['Even kings take a breath.', 'Very well.'],
     },
     baba: {
-      name: 'Baba', full: 'Baba the Conductor', level: 'Hard',
-      style: 'All aboard! My rooks run on open tracks, and my pawns keep rolling.',
-      hello: ["All aboard! I'm Baba. Mind the gap, and mind your king.", 'Tickets, please! Next stop: a grand game.', 'Welcome aboard, friend. This train runs on time.'],
-      think: ['Checking the timetable…', 'Which track shall we take?', 'Steady on the rails…', 'Chugga chugga… hmm.', 'Let me punch this ticket…', 'Is the line clear ahead?'],
-      takes: ['Ticket punched!', "All aboard! That one rides with me.", 'One more for the luggage car.'],
-      lost: ['Oh! A bump on the line.', 'Well spotted, friend.', 'That one missed its train.'],
-      check: ['Check! Toot toot!', 'Check! Mind the crossing.'],
-      checked: ['Whoa, brakes, brakes!', 'Goodness, a red signal!'],
-      win: ['Toot toot! End of the line. Lovely game, friend.', 'Right on time! Thank you for riding with me.'],
-      lose: ['You drove that one beautifully. First-class game!', 'End of the line for me. Well done, friend!'],
-      draw: ['A draw. We pulled into the station together.'],
-      undo: ['Backing up the train. Easy does it.', 'No hurry, we can wait at the platform.'],
+      name: 'Baba', full: 'Baba the Bear', level: 'Hard',
+      style: 'Slow and steady. I line up my rooks and keep my pawns marching.',
+      hello: ["Hello, friend! I'm Baba. Let's have a good one.", 'Pull up a chair. I do love a good game.', "Ready when you are. I'll try my very best."],
+      think: ['Hmm, let me have a good think…', 'Now, what are you up to?', 'Slow and steady…', 'One moment, friend…', 'So many nice moves…', 'Let me look at the whole board…'],
+      takes: ["I'll look after that one.", 'Got it! Sorry, friend.', 'That one comes with me.'],
+      lost: ['Oh! Nicely done.', 'Well spotted, friend.', 'I should have seen that.'],
+      check: ['Check! Careful now.', 'Check, friend.'],
+      checked: ['Oh my, well played!', 'Goodness, my king!'],
+      win: ['Good game, friend! That was a lovely one.', 'I got there in the end. Thank you for playing!'],
+      lose: ['You played that beautifully. Well done!', 'You got me, friend. What a game!'],
+      draw: ['A draw. A fair game between friends.'],
+      undo: ['Take your time, friend.', 'No hurry. Have another look.'],
     },
   };
   const ORDER = ['bunny', 'lion', 'baba'];

@@ -13,10 +13,10 @@
   const BOTS = {
     bunny: { elo: 800, style: 'hopper' },
     alligator: { elo: 1200, style: 'ambusher' },
-    // Jaime, 2026-12-24: three levels still. Lion is Medium now, Baba the conductor bear is Hard, and Pickle has left the
+    // Jaime, 2026-12-24: three levels still. Lion is Medium now, Baba the black bear is Hard, and Pickle has left the
     // line-up (he stays here only so a game saved against him can be finished).
     lion: { elo: 1200, style: 'royal' },
-    baba: { elo: 1600, style: 'conductor' },
+    baba: { elo: 1600, style: 'steady' },
   };
 
   // ---- styles: how a pal likes to play. Eval terms are in centipawns and only touch the pal's own side
@@ -66,9 +66,9 @@
         'd2d4 d7d5 c2c4': ['d5c4', 'e7e6'], 'd2d4 d7d5 g1f3': ['g8f6', 'c8f5'],
       },
     },
-    // Baba: runs the game like a railway. Rooks and queen down open lines at the king, pawns rolling forward, and he's
-    // glad to swap pieces off and steam into a tidy endgame
-    conductor: {
+    // Baba: slow and steady. Rooks and queen lined up on open files at the king, pawns marching forward, and he's
+    // glad to swap pieces off and head for a tidy endgame
+    steady: {
       atk: 2, atkOpp: 2, storm: 3, line: 14, pawn: 0, knight: 0, npst: 1, lurk: 0, greed: 0, trade: 3,
       pick: { cap: 12, check: 10, push: 20 },
       book: {
