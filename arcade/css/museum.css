@@ -155,14 +155,14 @@ body:not(.mu-cards-big) .mu-door-card small { font-size: 11.5px; }
 .mu-play { cursor: pointer; }
 @keyframes mu-ding { 0%, 100% { transform: rotate(0deg); } 20% { transform: rotate(-14deg); } 50% { transform: rotate(11deg); } 75% { transform: rotate(-6deg); } }
 @keyframes mu-hello { 0%, 100% { transform: translateY(0) rotate(0deg); } 18% { transform: translateY(-9px) rotate(0deg); } 34% { transform: translateY(-9px) rotate(-5deg); } 50% { transform: translateY(-9px) rotate(5deg); } 66% { transform: translateY(-9px) rotate(-5deg); } 82% { transform: translateY(-9px) rotate(4deg); } }
-@keyframes mu-lid { 0%, 100% { transform: translateY(0) rotate(0deg); } 20%, 78% { transform: translate(8px, -15px) rotate(16deg); } }
+@keyframes mu-lid { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 7% { transform: translate(10px, -34px) rotate(40deg); } 16%, 80% { transform: translate(22px, -22px) rotate(64deg); } 92% { transform: translate(0, -3px) rotate(0deg); } 96% { transform: translate(0, 1px) rotate(0deg); } }
 @keyframes mu-cookie { 0%, 14%, 86%, 100% { transform: translateY(0) rotate(0deg); } 45% { transform: translateY(-38px) rotate(160deg); } 74% { transform: translateY(0) rotate(360deg); } }
 @keyframes mu-gull { 0% { transform: translate(0, 0); opacity: 1; } 50% { transform: translate(62px, -9px); } 100% { transform: translate(124px, 2px); opacity: 1; } }
 @keyframes mu-swirl { 0% { transform: translateY(6px) scale(.7); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(-16px) scale(1.15); opacity: 0; } }
 .mu-scene.ding .mu-bell { animation: mu-ding .7s ease-in-out; transform-box: fill-box; transform-origin: 50% 100%; }
 .mu-scene.hello #muCafeServer { animation: mu-hello 2s ease-in-out; transform-box: fill-box; transform-origin: 50% 80%; }
-.mu-scene.jar #muJarLid { animation: mu-lid 1.8s ease-in-out; transform-box: fill-box; transform-origin: 100% 100%; }
-.mu-scene.jar #muJar > :last-child { animation: mu-cookie 1.8s ease-in-out; transform-box: fill-box; transform-origin: center; }
+.mu-scene.jar #muJarLid { animation: mu-lid 2.6s ease-in-out; transform-box: fill-box; transform-origin: 100% 100%; }
+.mu-ck { position: absolute; width: 5.6%; aspect-ratio: 1; pointer-events: none; z-index: 6; opacity: 0; } .mu-ck svg { display: block; width: 100%; height: 100%; }
 .mu-bg .mu-gull { opacity: 0; } .mu-scene.gull .mu-gull { animation: mu-gull 5s linear; }
 .mu-bg .mu-swirl { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; } .mu-scene.sip .mu-swirl { animation: mu-swirl 2.4s ease-out .9s; }
 @keyframes mu-sip1 { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 30%, 62% { transform: translate(var(--sx, 7px), var(--sy, -36px)) rotate(var(--sr, 16deg)); } }
@@ -210,9 +210,9 @@ body:not(.mu-cards-big) .mu-door-card small { font-size: 11.5px; }
 .mu-flake { width: 10px; height: 8px; margin: -4px 0 0 -5px; border-radius: 4px 5px 3px 5px; border: 1.6px solid var(--ink); background: #f59a3c; }
 .mu-flake.f1 { background: #f6cf6a; border-radius: 5px 3px 5px 4px; } .mu-flake.f2 { background: #e8704a; width: 9px; }
 /* the food shaker: a little tub that tips twice over the water where you tapped */
-.mu-shaker { width: 22px; height: 28px; margin: -14px 0 0 -11px; transform-origin: 50% 50%; rotate: 150deg; animation: mu-shake 1.5s ease-in-out both;
+.mu-shaker { width: 22px; height: 28px; margin: -14px 0 0 -11px; transform-origin: 50% 50%; rotate: 150deg; animation: mu-tub 1.5s ease-in-out both;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 28'%3E%3Crect x='3' y='7' width='16' height='19' rx='3.5' fill='%23fff1dc' stroke='%237a4e32' stroke-width='2'/%3E%3Crect x='3' y='12' width='16' height='8' fill='%23f59a3c' stroke='%237a4e32' stroke-width='1.6'/%3E%3Crect x='2' y='2' width='18' height='6' rx='2.5' fill='%23e8826f' stroke='%237a4e32' stroke-width='2'/%3E%3C/svg%3E") center / contain no-repeat; }
-@keyframes mu-shake { 0%, 100% { rotate: 150deg; translate: 0 0; } 25%, 65% { rotate: 164deg; translate: 0 4px; } 45%, 85% { rotate: 140deg; translate: 0 -2px; } }
+@keyframes mu-tub { 0%, 100% { rotate: 150deg; translate: 0 0; } 25%, 65% { rotate: 164deg; translate: 0 4px; } 45%, 85% { rotate: 140deg; translate: 0 -2px; } }
 .mu-pbub { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; border: 1.6px solid var(--cream); }
 /* the backdrops: swaying vines and kelp, rising bubbles, breathing light, drifting motes, twinkling dew, the hermit crab, steam, a sip, a sail */
 @keyframes mu-pong { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
@@ -333,3 +333,28 @@ body.mu-open { overflow: hidden; }
 .mu-menu-row span { flex: 1; min-width: 0; display: grid; } .mu-menu-row b { font-size: 16px; font-weight: 900; line-height: 1.15; } .mu-menu-row small { font-size: 12px; font-weight: 700; color: #6b4a2a; }
 .mu-menu-row > svg { width: 18px; height: 18px; flex: none; }
 @media (prefers-reduced-motion: reduce) { .mu-menus .mu-menus-in { animation: none !important; transition: none; } }
+
+/* press and hold (js/museum.js): beetles scuttle clear of the finger and walk back; no text selection or callout while holding */
+.mu-room-bugzoo .mu-it.scut { transition: transform .32s ease-out; } .mu-room-bugzoo .mu-it.scut .rot { transition: transform .2s ease-out; }
+.mu-scene { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+@media (prefers-reduced-motion: reduce) { .mu-room-bugzoo .mu-it.scut { transition: none; } }
+
+/* the bug zoo's rock and log sprout legs and scuttle about (as Beetle Match's hiding spots do), then settle exactly where they were.
+   --u is one scene unit: 1px inside the drawing, the scene's own scale for the beetles riding along (set by js/museum.js). */
+.mu-bg { --u: 1px; }
+.mu-legs { opacity: 0; } .mu-legs rect { transform-box: fill-box; } .mu-legs .l { transform-origin: 100% 50%; } .mu-legs .r { transform-origin: 0% 50%; }
+@keyframes mu-leg { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+@keyframes mu-waddle { 0%, 100% { rotate: -2.5deg; } 50% { rotate: 2.5deg; } }
+@keyframes mu-trot-rock { 0%, 100% { translate: 0 0; } 22% { translate: calc(var(--u) * -30) calc(var(--u) * -6); } 46% { translate: calc(var(--u) * -12) calc(var(--u) * 5); } 72% { translate: calc(var(--u) * -34) calc(var(--u) * 8); } }
+@keyframes mu-trot-log { 0%, 100% { translate: 0 0; } 24% { translate: calc(var(--u) * 12) calc(var(--u) * 7); } 50% { translate: calc(var(--u) * -4) calc(var(--u) * 12); } 76% { translate: calc(var(--u) * 14) calc(var(--u) * 3); } }
+.mu-scene.scut-rock .mu-wrock, .mu-it.ride-rock { animation: mu-trot-rock 2.4s ease-in-out; }
+.mu-scene.scut-log .mu-wlog, .mu-it.ride-log { animation: mu-trot-log 2.4s ease-in-out; }
+.mu-scene.scut-rock .mu-wrock > g, .mu-scene.scut-log .mu-wlog > g { animation: mu-waddle .24s ease-in-out 10; transform-box: fill-box; transform-origin: 50% 80%; }
+.mu-scene.scut-rock .mu-wrock .mu-legs, .mu-scene.scut-log .mu-wlog .mu-legs, .mu-scene.hint-rock .mu-wrock .mu-legs, .mu-scene.hint-log .mu-wlog .mu-legs { opacity: 1; }
+.mu-scene.scut-rock .mu-wrock .mu-legs rect, .mu-scene.scut-log .mu-wlog .mu-legs rect, .mu-scene.hint-rock .mu-wrock .mu-legs rect, .mu-scene.hint-log .mu-wlog .mu-legs rect { animation: mu-leg .12s ease-in-out infinite alternate; }
+.mu-legs rect:nth-child(4n+3), .mu-legs rect:nth-child(4n) { animation-delay: .06s !important; }
+@media (prefers-reduced-motion: reduce) {
+  .mu-scene.scut-rock .mu-wrock, .mu-scene.scut-log .mu-wlog, .mu-it.ride-rock, .mu-it.ride-log, .mu-legs rect { animation: none !important; }
+  .mu-scene.scut-rock .mu-wrock > g, .mu-scene.scut-log .mu-wlog > g { animation: mu-waddle .6s ease-in-out 2 !important; }
+  .mu-scene.jar #muJarLid { transform: translateY(-9px); } .mu-scene.jar #muJar > * { transform: translateY(-5px); }
+}

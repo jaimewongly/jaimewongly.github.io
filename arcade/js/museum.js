@@ -20,9 +20,9 @@
 
   // ---------- the three rooms ----------
   const ROOMS = {
-    aquarium: { kind: "fish", name: "Aquarium", things: "sea friends", plaque: "Sea friends", game: "Two by Two", hint: "Tap a sea friend for its plaque. Tap the water, the chest and more to play." },
+    aquarium: { kind: "fish", name: "Aquarium", things: "sea friends", plaque: "Sea friends", game: "Two by Two", hint: "Tap a sea friend for its plaque. Tap or hold the water, and try the chest too." },
     cafe: { kind: "cupcake", name: "Café", things: "cupcakes", plaque: "The cupcake menu", game: "Two by Two", hint: "Tap a cupcake for its plaque. Try the bell, the jar, the cup and the window." },
-    bugzoo: { kind: "beetle", name: "Bug Zoo", things: "beetles", plaque: "The beetle book", game: "Beetle Match", hint: "Tap a beetle for its plaque. Tap the ground, the flower, the trunk or the leaves." },
+    bugzoo: { kind: "beetle", name: "Bug Zoo", things: "beetles", plaque: "The beetle book", game: "Beetle Match", hint: "Tap a beetle for its plaque. Tap or hold anywhere else and see what happens." },
   };
   const ORDER = ["aquarium", "cafe", "bugzoo"];
 
@@ -54,13 +54,17 @@
     if (typeof s !== "string" || !/^\s*<svg[\s>]/.test(s)) return "";
     return s.replace(/^\s*<svg/, `<svg x="${box.x.toFixed(1)}" y="${box.y.toFixed(1)}" width="${box.w.toFixed(1)}" height="${box.h.toFixed(1)}"`);
   }
-  // where a friend's mouth is in the scene: a little under the middle of the closet's head circle for that friend
-  const MOUTH = {};   // [dx, dy] nudges in the friend's own drawing units, for any friend whose mouth is not where the head circle says
+  // where a friend's mouth is in the scene. MOUTH: the middle of each friend's drawn mouth, [x, y] in their own
+  // drawing's units (read off each drawing in the Dress-Up Closet's cast; they all smile on the centre line). A friend
+  // not listed falls back to a little under the middle of the closet's head circle.
+  const MOUTH = { tumble: [100, 129], capy: [100, 132], baba: [100, 132], skunky: [100, 129], leelee: [100, 135], jingles: [100, 132], daisy: [100, 128], mabel: [100, 128], snowball: [100, 133],
+    hazel: [100, 129], lion: [100, 133], pepper: [100, 130], lenteja: [100, 127], pip: [100, 128], luigi: [100, 128], cheese: [100, 131], gator: [100, 133], camel: [100, 133] };
   function mouthOf(id, box) {
-    const V = window.COZY_VISIT; let h = null; try { h = V && V.faceBox(id); } catch (e) { h = null; }
-    const v = typeof h === "string" ? h.trim().split(/[\s,]+/).map(Number) : null; if (!v || v.length < 4 || v.some(isNaN)) return null;
-    const n = MOUTH[id] || [0, 0], k = box.w / 300;
-    return [box.x + (v[0] + v[2] / 2 + n[0] + 50) * k, box.y + (v[1] + v[3] * .6 + n[1] + 40) * k];
+    let m = MOUTH[id];
+    if (!m) { const V = window.COZY_VISIT; let h = null; try { h = V && V.faceBox(id); } catch (e) { h = null; }
+      const v = typeof h === "string" ? h.trim().split(/[\s,]+/).map(Number) : null; if (!v || v.length < 4 || v.some(isNaN)) return null; m = [v[0] + v[2] / 2, v[1] + v[3] * .66]; }
+    const k = box.w / 300;
+    return [box.x + (m[0] + 50) * k, box.y + (m[1] + 40) * k];
   }
   function seatGuest() {
     const c = $("muCafeGuest"); if (c) c.innerHTML = friendSvg(guest, A.stand(...A.CAFE.guest));
@@ -99,6 +103,7 @@
       /* global Art */ const CB = typeof Art !== "undefined" ? Art : null; if (!CB || typeof CB.design !== "function") return;
       treats.jar = JAR.map(([key, x, y]) => { const s = CB.design(key, 17); if (typeof s !== "string" || !/^<svg/.test(s)) throw new Error("no cookie");
         return s.replace(/ width="[^"]*" height="[^"]*"/, "").replace(/^<svg/, `<svg x="${x - 8.5}" y="${y - 8.5}" width="17" height="17"`).replace('stroke-width="3.4"', 'stroke-width="10"'); }).join("");
+      treats.shower = JAR.map(([key]) => CB.design(key, 40)).filter((x) => typeof x === "string" && /^<svg/.test(x));
       fillTreats(); } catch (e) { treats.jar = ""; } });
     addScript("../cake-stacks/js/art.js", () => { try {
       const s = window.ART && typeof window.ART.cake === "function" ? window.ART.cake(3, 4) : ""; if (typeof s !== "string" || !/^<svg/.test(s)) return;
@@ -133,7 +138,7 @@
       if (navigator.userActivation && !navigator.userActivation.isActive) return;   // sound only ever follows a real tap
       ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume();
       const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = "sine";
-      const [f0, f1, vol, len] = { ding: [1760, 1740, .06, .7], gull: [1250, 820, .03, .22], creak: [150, 240, .05, .4], pop: [520, 980, .05, .09], tap: [420, 330, .05, .07], sip: [520, 700, .035, .2], drop: [640, 300, .07, .24], nib: [900, 1350, .04, .11], puff: [230, 140, .06, .45], shake: [320, 190, .05, .26], rain: [1500, 1000, .028, .6] }[kind] || [640, 300, .05, .2];
+      const [f0, f1, vol, len] = { ding: [1760, 1740, .06, .7], swish: [760, 240, .035, .3], scurry: [320, 560, .03, .14], gull: [1250, 820, .03, .22], creak: [150, 240, .05, .4], pop: [520, 980, .05, .09], tap: [420, 330, .05, .07], sip: [520, 700, .035, .2], drop: [640, 300, .07, .24], nib: [900, 1350, .04, .11], puff: [230, 140, .06, .45], shake: [320, 190, .05, .26], rain: [1500, 1000, .028, .6] }[kind] || [640, 300, .05, .2];
       o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len * .7); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + len);
       o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .7);
     } catch (e) { /* no sound, no matter */ }
@@ -164,7 +169,7 @@
   // ---------- the entrance hall ----------
   function drawHall() {
     const done = {}; ORDER.forEach((id) => { const c = D.count(ROOMS[id].kind); done[id] = c.of > 0 && c.got >= c.of; });
-    $("mu-hall-art").innerHTML = A.hall({ fish: (id) => F.inner(id), cake: cakeUrl, drink, treat, done });
+    $("mu-hall-art").innerHTML = A.hall({ fish: (id) => F.inner(id), cake: cakeUrl, drink, treat, done, runner: /[?&]runner=soft\b/.test(location.search) ? "soft" : "T" });   // ?runner=soft shows the other runner, for comparing
     const thumb = { aquarium: F.draw("clownfish"), cafe: cakeUrl(1) ? `<img src="${cakeUrl(1)}" alt="">` : "", bugzoo: `<img src="../beetle-match/img/beetles/golden.svg" alt="">` };
     const fill = { aquarium: "#cfeaf7", cafe: "#ffe9c4", bugzoo: "#dcefc4" };
     $("mu-cards").innerHTML = ORDER.map((id) => `<button type="button" class="mu-door-card" data-room="${id}">
@@ -242,9 +247,9 @@
   const HINT = { wiggle: 8000, twinkle: 11000, offset: 4500, tip: 6000, tipAfter: 1400, say: "Psst... try tapping around!" };
   // every plaything: [name, x, y of its sparkle in scene units, has a wiggle of its own]
   const TOYS = {
-    aquarium: [["feed", 196, 96, 0], ["chest", 316, 540, 1], ["crab", 190, 578, 1], ["stone", 286, 566, 1], ["glass", 30, 210, 0]],
+    aquarium: [["feed", 196, 96, 0], ["hold", 120, 300, 0], ["chest", 316, 540, 1], ["crab", 190, 578, 1], ["stone", 286, 566, 1]],
     cafe: [["menus", 146, 64, 1], ["bell", 196, 384, 1], ["cup", 300, 606, 1], ["jar", 252, 352, 1], ["window", 300, 176, 0]],
-    bugzoo: [["fruit", 300, 962, 0], ["flower", 128, 786, 1], ["trunk", 196, 620, 0], ["canopy", 250, 112, 0]],
+    bugzoo: [["fruit", 300, 962, 0], ["rock", 196, 818, 1], ["log", 300, 838, 1], ["hold", 300, 470, 0], ["flower", 128, 786, 1], ["trunk", 196, 620, 0], ["canopy", 250, 112, 0]],
   };
   // who gives the tip, and where the bubble sits (scene units: its foot, or in the bug zoo its top): Rosie behind the
   // café counter, the aquarium's hermit crab, and in the bug zoo the tree itself (the tail points up into its crown)
@@ -282,8 +287,27 @@
     if (what === "menus") { blip("tap"); openCard({ type: "menus" }); return; }
     if (what === "bell") { if (!ready("bell", 3500)) return; blip("ding"); flash(sc, "ding", 800); if (server) { setTimeout(() => { if (document.contains(sc)) flash(sc, "hello", 2100); }, 450); babble(); setTimeout(() => buzz("light"), 500); } }
     else if (what === "cup") { if (!guest || !ready("cup", 3500)) return; blip("sip"); flash(sc, "sip", 3400); }
-    else if (what === "jar") { if (!ready("jar", 2600)) return; blip("pop"); flash(sc, "jar", 1900); }
+    else if (what === "jar") { if (!ready("jar", 3600)) return; blip("pop"); flash(sc, "jar", 2700); cookieShower(sc); }
     else if (what === "window") { if (!ready("window", 5500)) return; blip("gull"); setTimeout(() => blip("gull"), 320); flash(sc, "gull", 5000); }
+  }
+  // the cookie jar's surprise: its lid pops off (stylesheet) and a shower of real Cookie Box cookies arcs up and tumbles
+  // down onto the counter and the floor with little bounces, then fades as the lid drops back on with a clink.
+  // With reduced motion the lid just lifts and the cookies in the jar peek up (stylesheet).
+  function cookieShower(sc) {
+    if (calm()) { setTimeout(() => blip("ding"), 1100); return; }
+    const C = A.CAFE, K = sc.getBoundingClientRect().width / C.w, N = 16, x0 = 228, y0 = 352, pics = treats.shower || [];
+    for (let i = 0; i < N; i++) {
+      const el = document.createElement("i"); el.className = "mu-ck"; el.setAttribute("aria-hidden", "true"); el.innerHTML = pics.length ? pics[i % pics.length] : "";
+      const side = i % 2 ? 1 : -1, dx = side * (18 + ((i * 53) % 150)), floor = i % 3 === 0, top = 96 + ((i * 37) % 70), land = floor ? 560 + ((i * 71) % 110) : 398 + ((i * 13) % 3), spin = side * (200 + (i * 47) % 260);
+      const X = Math.max(14, Math.min(C.w - 14, x0 + dx)) - x0, at = (fx, y, r, o = 1) => ({ transform: `translate(${(fx * X * K).toFixed(1)}px, ${((y - y0) * K).toFixed(1)}px) translate(-50%, -50%) rotate(${r.toFixed(0)}deg)`, opacity: o });
+      el.style.left = (100 * x0 / C.w).toFixed(2) + "%"; el.style.top = (100 * y0 / C.h).toFixed(2) + "%"; sc.appendChild(el);
+      const a = el.animate([Object.assign(at(0, y0, 0, 0), { offset: 0 }), Object.assign(at(.12, y0 - 20, spin * .1), { offset: .06 }), Object.assign(at(.5, y0 - top, spin * .45), { offset: .26, easing: "ease-in" }), Object.assign(at(.92, land, spin * .9), { offset: .56, easing: "ease-out" }),
+        Object.assign(at(.97, land - 13, spin * .96), { offset: .64, easing: "ease-in" }), Object.assign(at(1, land, spin), { offset: .72 }), Object.assign(at(1, land, spin), { offset: .88 }), Object.assign(at(1, land - 6, spin, 0), { offset: 1 })],
+        { duration: 2300, delay: i * 22, easing: "linear", fill: "both" });
+      a.onfinish = () => el.remove(); setTimeout(() => el.remove(), 3200);
+    }
+    [520, 640, 760, 880, 1000, 1150, 1300].forEach((ms, i) => setTimeout(() => { if (document.contains(sc)) blip(i % 2 ? "tap" : "nib"); }, ms));
+    setTimeout(() => { if (document.contains(sc)) blip("ding"); }, 2350);
   }
   // Sparkle Swap's own gems for the aquarium's treasure chest (shrunk, not simplified)
   let gems = "";
@@ -313,7 +337,16 @@
     const home = (b) => { b.el.style.transform = ""; b.el.querySelector(".rot").style.transform = b.turn ? `rotate(${b.turn}deg)` : ""; later(2600, () => b.el.classList.remove("go", "busy")); };
     const near = (cx, cy, r) => bugs.filter((b) => b.found && Math.hypot(b.x - cx, b.y - cy) < r).sort((p, q) => Math.hypot(p.x - cx, p.y - cy) - Math.hypot(q.x - cx, q.y - cy));
     const at = (px, py) => `left:${(100 * px / Z.w).toFixed(2)}%;top:${(100 * py / Z.h).toFixed(2)}%`;
-    if (Math.hypot(x - 86, y - 826) < 60) {   // the stinky flower puffs
+    const onLog = x > 226 && x < 372 && y > 842 && y < 894, onRock = !onLog && Math.pow((x - 218) / 40, 2) + Math.pow((y - 832) / 28, 2) < 1;
+    if (onLog || onRock) {   // the rock or the log sprouts little legs and scuttles about, as the hiding spots do in Beetle Match, then settles just where it was
+      const w = onLog ? "log" : "rock"; tried("bugzoo", w);
+      if (!ready(w, 3600)) return;
+      blip("scurry"); if (!still) [300, 620, 950, 1300, 1650].forEach((ms) => later(ms, () => blip("scurry")));
+      const c = "scut-" + w, on = onLog ? (b) => b.x > 222 && b.x < 372 && b.y > 836 && b.y < 896 : (b) => Math.hypot(b.x - 220, b.y - 838) < 34;
+      const riders = bugs.filter((b) => on(b) && !b.el.classList.contains("busy"));   // whoever is sitting on it rides along
+      sc.style.setProperty("--u", K.toFixed(4) + "px"); sc.classList.add(c); riders.forEach((b) => b.el.classList.add("ride-" + w));
+      later(still ? 1300 : 2500, () => { sc.classList.remove(c); riders.forEach((b) => b.el.classList.remove("ride-" + w)); });
+    } else if (Math.hypot(x - 86, y - 826) < 60) {   // the stinky flower puffs
       tried("bugzoo", "flower");
       if (!ready("puff", 5000)) return;
       const c = add(`<span class="mu-stink" style="${at(86, 780)}" aria-hidden="true"><svg viewBox="0 0 60 44"><path d="M12,40 c-9,-10 9,-16 0,-28 M30,42 c-9,-11 9,-18 0,-32 M48,40 c-9,-10 9,-16 0,-28" fill="none" stroke="#b9c4a0" stroke-width="5.5" stroke-linecap="round"/></svg></span>`);
@@ -385,6 +418,8 @@
     function step(dt) {
       clock += dt;
       const flakes = food();
+      if (grab) swimmers().forEach((f) => { if (Math.hypot(f.x - grab.x, f.y - grab.y) > 240) return;   // those near enough come over, and more join as the finger moves
+        const n = grab.n++, a = n * 2.4, r = 26 + 13 * Math.sqrt(n) + f.w * .22; f.mode = "gather"; f.gx = Math.cos(a) * r; f.gy = Math.sin(a) * r * .75; f.hungry = 0; f.wait = 0; f.turned = true; });
       // the koi's circling dance, once a minute
       const k1 = by.koi, k2 = by.goldenkoi;
       if (k1 && k2 && clock > nextDance) { nextDance = clock + 60; if (k1.mode === "swim" && k2.mode === "swim") { k1.mode = k2.mode = "dance"; k1.dt = k2.dt = 0; k1.ph = 0; k2.ph = Math.PI; } }
@@ -405,7 +440,11 @@
           if (far < 4) { f.eat++; f.nap = .8; best.gone = true; best.life = Math.min(best.life, best.age + .15); const a = f.mv.firstElementChild; if (a) { a.classList.remove("nib"); void a.offsetWidth; a.classList.add("nib"); } blip("nib"); }
         } else if (f.mode === "dart") {   // away from the tap, quick; then back for a curious look; then on with the day
           f.dt += dt;
-          if (f.dt < 1.1) seek(f, f.ax, f.ay, 95, dt); else if (f.dt < 4) { const far = seek(f, f.px, f.py, 26, dt); if (far < 2 && f.dt < 3) f.dt = 3; } else f.mode = "swim";
+          if (f.dt < 1.1) seek(f, f.ax, f.ay, f.flee ? 130 : 95, dt); else if (f.flee) { f.flee = false; f.mode = "swim"; } else if (f.dt < 4) { const far = seek(f, f.px, f.py, 26, dt); if (far < 2 && f.dt < 3) f.dt = 3; } else f.mode = "swim";
+        } else if (f.mode === "gather") {   // round the held finger, each at its own place in the ring
+          if (!grab) { f.mode = "swim"; return; }
+          seek(f, Math.max(T.left + f.w * .4, Math.min(T.right - f.w * .4, grab.x + f.gx)), Math.max(T.surface + 16, Math.min(T.sand - 10, grab.y + f.gy)), 84, dt);
+          if (Math.abs(grab.x - f.x) > 8) f.dir = sign(grab.x - f.x);
         } else if (f.mode === "chase") {
           if (!f.big || bits.indexOf(f.big) < 0) { f.mode = "swim"; return; }
           seek(f, f.big.x + f.off, f.big.y + 30 + Math.abs(f.off) * .5, 40, dt);
@@ -433,7 +472,7 @@
       fish.forEach((f) => { f.el.style.transform = `translate(${(f.x * K).toFixed(1)}px,${(f.y * K).toFixed(1)}px) translate(-50%,-50%)`; if (f.face !== f.dir) { f.face = f.dir; f.mv.style.transform = f.dir > 0 ? "scaleX(-1)" : ""; } });
       bits.forEach((b) => { if (b.age < 0) return; b.el.style.transform = `translate(${(b.x * K).toFixed(1)}px,${(b.y * K).toFixed(1)}px)`; b.el.style.opacity = Math.max(0, Math.min(1, (b.life - b.age) / .5, b.age / .2 + .2)).toFixed(2); });
     }
-    // other things to tap: the glass (near fish dart off, then come back for a look), the treasure chest, the hermit
+    // other things to tap: the treasure chest, the hermit
     // crab, and the bubble stone (one big wobbly bubble that a few fish chase up)
     const swimmers = () => fish.filter((f) => (f.kind === "lane" || f.kind === "surface") && f.mode === "swim");
     function play(x, y, e) {
@@ -443,15 +482,26 @@
       if (Math.hypot(x - cx, y - cy) < crr) { tried("aquarium", "chest"); if (ready("chest", 5200)) { blip("creak"); flash(sc, "chest", 4200); if (!still) for (let j = 0; j < 7; j++) bit("mu-pbub", cx + (j - 3) * 5, cy - 22, (j - 3) * 2.2, -24 - (j % 3) * 5, 2.4, .25 + j * .08); } return true; }
       if (Math.hypot(x - sx, y - sy) < sr) { tried("aquarium", "stone"); if (ready("stone", 6000)) { blip("pop");
         if (!still) { bit("mu-bigbub", sx, sy - 14, 0, -52, 60); const big = bits[bits.length - 1]; big.big = true; swimmers().map((f) => [Math.hypot(f.x - sx, f.y - sy), f]).sort((a, b) => a[0] - b[0]).slice(0, 3).forEach(([, f], k) => { f.mode = "chase"; f.big = big; f.off = (k - 1) * 44; f.wait = 0; f.turned = true; }); } } return true; }
-      if (y < 600 && (x < T.left + 26 || x > T.right - 26 || y < T.surface - 20)) {   // the glass
-        tried("aquarium", "glass"); if (still || !ready("glass", 3200)) return true; blip("tap");
-        swimmers().filter((f) => Math.hypot(f.x - x, f.y - y) < 150).forEach((f, k, all) => { f.mode = "dart"; f.dt = 0; const d = Math.hypot(f.x - x, f.y - y) || 1; f.ax = Math.max(T.left + 40, Math.min(T.right - 40, f.x + (f.x - x) / d * 110)); f.ay = Math.max(T.top - 30, Math.min(T.bottom + 30, f.y + (f.y - y) / d * 60)); f.px = Math.max(T.left + 46, Math.min(T.right - 46, x + (x < 195 ? 1 : -1) * (30 + f.w * .5))); f.py = Math.max(T.top - 30, Math.min(T.bottom + 40, y + (k - (all.length - 1) / 2) * 46)); f.wait = 0; f.turned = true; });   // each comes back to its own spot by the glass, one above the other
-        return true; }
       return false;
+    }
+    // press and hold in the water: the near fish gather round the finger and follow it; let go and they scatter with a
+    // quick dart, then swim home to their own lanes. With reduced motion they only turn to face the finger.
+    let grab = null;
+    function hold(x, y) {
+      if (x < T.left + 6 || x > T.right - 6 || y < T.surface - 6 || y > T.sand + 30) return !!grab;
+      if (still) { fish.forEach((f) => { if ((f.kind === "lane" || f.kind === "surface") && Math.hypot(f.x - x, f.y - y) < 240 && Math.abs(f.x - x) > 8) f.dir = sign(x - f.x); }); draw(); tried("aquarium", "hold"); return true; }
+      if (!grab) { grab = { x, y, n: 0 }; tried("aquarium", "hold"); buzz("light"); } else { grab.x = x; grab.y = y; }
+      return true;
+    }
+    function drop() {
+      if (!grab) return; const g = grab; grab = null; let any = false;
+      fish.forEach((f, k) => { if (f.mode !== "gather") return; any = true; let dx = f.x - g.x, dy = f.y - g.y; const d = Math.hypot(dx, dy); if (d < 4) { dx = Math.cos(k * 2.4); dy = Math.sin(k * 2.4); } else { dx /= d; dy /= d; }
+        f.mode = "dart"; f.flee = true; f.dt = 0; f.ax = Math.max(T.left + 40, Math.min(T.right - 40, f.x + dx * 130)); f.ay = Math.max(T.top - 30, Math.min(T.bottom + 30, f.y + dy * 80)); });
+      if (any) blip("swish");
     }
     // flakes at the tap; the nearest few swimmers come up for them
     function feed(x, y) {
-      if (still || x < T.left + 6 || x > T.right - 6 || y < T.surface - 14 || y > T.sand || food().length > 14) return false;
+      if (still || x < 6 || x > T.w - 6 || y < 14 || y > 600 || food().length > 14) return false;   // any quick tap in the window feeds, its edges too
       // a little shaker tips over the water above the tap, and six flakes drift down from it, spread well apart
       const sx = Math.max(T.left + 30, Math.min(T.right - 30, x)); bit("mu-shaker", sx, T.surface - 20, 0, 0, 1.5);
       for (let j = 0; j < 6; j++) bit("mu-flake f" + (j % 3), Math.max(T.left + 12, Math.min(T.right - 12, sx + (j - 2.5) * 15 + (Math.random() - .5) * 8)), T.surface + 2 + Math.random() * 8, 0, 13 + Math.random() * 6, 22, .35 + j * .09);
@@ -460,7 +510,7 @@
     }
     let last = 0;
     const frame = (now) => { if (!tank) return; tank.raf = requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; if (card || document.hidden) return; step(dt); draw(); };
-    tank = { raf: 0, draw, feed, play, puff: (i) => { const f = fish.find((q) => q.el.dataset.i === String(i)); return !!(f && f.id === "pufferfish" && f.found && !still && f.el.classList.add("puff") === undefined); } };
+    tank = { raf: 0, draw, feed, play, hold, drop, puff: (i) => { const f = fish.find((q) => q.el.dataset.i === String(i)); return !!(f && f.id === "pufferfish" && f.found && !still && f.el.classList.add("puff") === undefined); } };
     if (still) { fish.forEach((f) => { if (f.kind === "lane" || f.kind === "low") f.x = f.dir > 0 ? f.x0 + (f.x1 - f.x0) * .3 : f.x0 + (f.x1 - f.x0) * .7; }); addEventListener("resize", draw); draw(); }
     else { draw(); tank.raf = requestAnimationFrame(frame); }
   }
@@ -480,7 +530,7 @@
   }
 
   function show() {
-    closeCard(true); stopTank(); stopHints();
+    closeCard(true); pressEnd(); zooHeld.clear(); stopTank(); stopHints();
     route = parse();
     header();
     $("mu-hall").hidden = !!route.room; $("mu-room").hidden = !route.room || route.all; $("mu-list").hidden = !route.room || !route.all;
@@ -531,7 +581,58 @@
   }
 
   // ---------- taps and keys ----------
+  // ---------- press and hold. In the aquarium the fish gather round the finger (startTank: hold, drop); in the bug
+  // zoo the near beetles scuttle away from it and walk back to their own perches when it lifts. A hold is a press of
+  // HOLD_MS that has not moved (a moving finger is a scroll); once it is a hold the finger can drag and the page
+  // stays put. The tap that would follow a hold is swallowed.
+  const HOLD_MS = 300, zooHeld = new Map();
+  function zooGrab(sc, x, y) {
+    const Z = A.ZOO, K = sc.getBoundingClientRect().width / Z.w, still = calm();
+    sc.querySelectorAll(".mu-it").forEach((el) => {
+      const p = Z.spots[+el.dataset.i % Z.spots.length]; if (!p || (el.classList.contains("busy") && !zooHeld.has(el))) return;
+      const dx = p[0] - x, dy = p[1] - y, d = Math.hypot(dx, dy), rot = el.querySelector(".rot");
+      if (d < 88) {
+        let ux = d > 1 ? dx / d : 0, uy = d > 1 ? dy / d : -1; const far = Math.min(42, 104 - d);
+        if (p[0] > 158 && p[0] < 234 && p[1] > 372 && p[1] < 800) { ux = 0; uy = uy >= 0 ? 1 : -1; }   // on the trunk: up or down it
+        else if (p[1] > 800) { uy = 0; ux = ux >= 0 ? 1 : -1; }                                            // on the ground: along it
+        const a = Math.atan2(ux, -uy) * 180 / Math.PI, turn = p[2] + ((a - p[2] + 540) % 360 - 180);
+        el.classList.add("scut"); zooHeld.set(el, p);
+        if (rot) rot.style.transform = `rotate(${(still ? p[2] + Math.max(-22, Math.min(22, turn - p[2])) : turn).toFixed(0)}deg)`;
+        if (!still) el.style.transform = `translate(calc(-50% + ${(ux * far * K).toFixed(1)}px), calc(-50% + ${(uy * far * K).toFixed(1)}px))`;
+      } else if (zooHeld.has(el)) zooHome(el);
+    });
+  }
+  function zooHome(el) { const p = zooHeld.get(el); zooHeld.delete(el); el.style.transform = ""; const rot = el.querySelector(".rot"); if (rot) rot.style.transform = p && p[2] ? `rotate(${p[2]}deg)` : ""; setTimeout(() => { if (!zooHeld.has(el)) el.classList.remove("scut"); }, 900); }
+  let press = null, swallow = 0;
+  const pressAt = (cx, cy) => { const sc = $("mu-scene"), b = sc.getBoundingClientRect(), W = route.room === "aquarium" ? A.TANK : A.ZOO, k = W.w / b.width; return [sc, (cx - b.left) * k, (cy - b.top) * k]; };
+  function pressGo() {   // start, or carry on, the hold at the finger
+    const [sc, x, y] = pressAt(press.x, press.y);
+    if (route.room === "aquarium") return !!(tank && tank.hold(x, y));
+    if (!press.on) { tried("bugzoo", "hold"); blip("scurry"); }
+    zooGrab(sc, x, y); return true;
+  }
+  function pressEnd() {
+    if (!press) return; clearTimeout(press.t);
+    if (press.on) { swallow = Date.now() + 500; if (tank) tank.drop(); [...zooHeld.keys()].forEach(zooHome); }
+    press = null;
+  }
+  document.addEventListener("pointerdown", (e) => {
+    pressEnd();
+    if (card || route.all || (route.room !== "aquarium" && route.room !== "bugzoo") || !e.target.closest || !e.target.closest("#mu-scene")) return;
+    if (route.room === "bugzoo" && e.target.closest(".mu-it")) return;   // a beetle is for its plaque
+    press = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false, t: setTimeout(() => { if (!press) return; if (pressGo()) press.on = true; else press = null; }, HOLD_MS) };
+  });
+  const pressMove = (cx, cy) => { if (!press) return; if (!press.on) { if (Math.hypot(cx - press.x, cy - press.y) > 10) pressEnd(); return; } press.x = cx; press.y = cy; pressGo(); };
+  document.addEventListener("pointermove", (e) => { if (press && e.pointerId === press.id) pressMove(e.clientX, e.clientY); });
+  document.addEventListener("pointerup", (e) => { if (press && e.pointerId === press.id) pressEnd(); });
+  document.addEventListener("pointercancel", (e) => { if (press && e.pointerId === press.id && !press.on) pressEnd(); });
+  document.addEventListener("touchmove", (e) => { if (press && press.on) { e.preventDefault(); const t = e.touches[0]; if (t) pressMove(t.clientX, t.clientY); } }, { passive: false });
+  document.addEventListener("touchend", () => { if (press && press.on) pressEnd(); });
+  document.addEventListener("touchcancel", () => pressEnd());
+  document.addEventListener("contextmenu", (e) => { if (press) e.preventDefault(); });
+  addEventListener("blur", pressEnd);
   document.addEventListener("click", (e) => {
+    if (Date.now() < swallow) { swallow = 0; return; }
     const el = e.target.closest ? e.target : e.target.parentElement; if (!el) return;
     const st = el.closest("[data-step]"); if (st) { buzz("light"); step(+st.dataset.step); return; }
     if (el.closest("[data-close]") || el === $("mu-modal")) { closeCard(); return; }

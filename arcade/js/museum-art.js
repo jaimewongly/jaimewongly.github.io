@@ -25,16 +25,16 @@
   // sip: the point of the drink that goes to the guest's mouth (the straw's tip, or the rim on the guest's side), and
   // how far it tips towards them, in degrees
   const DRINKS = [
-    { name: "tea", sip: [13, -13, 24], draw: () => `<ellipse cx="0" cy="6" rx="21" ry="6" fill="${CREAM}" ${S(3)}/><path d="M13,-8 C24,-10 24,3 11,2" fill="none" ${S(3.2)}/>
+    { name: "tea", sip: [13, -13, 14], draw: () => `<ellipse cx="0" cy="6" rx="21" ry="6" fill="${CREAM}" ${S(3)}/><path d="M13,-8 C24,-10 24,3 11,2" fill="none" ${S(3.2)}/>
       <path d="M-14,-13 H14 C14,-2 10,6 0,6 C-10,6 -14,-2 -14,-13 Z" fill="${CREAM}" ${S(3.2)}/><ellipse cx="0" cy="-13" rx="14" ry="4.2" fill="#d9a05e" ${S(3)}/>${steam}` },
-    { name: "hot cocoa", sip: [13, -19, 24], draw: () => `<path d="M13,-12 C26,-14 26,4 12,2" fill="none" ${S(3.2)}/><path d="M-14,-19 H14 V2 C14,7 10,9 6,9 H-6 C-10,9 -14,7 -14,2 Z" fill="#f39a8b" ${S(3.2)}/>
+    { name: "hot cocoa", sip: [13, -19, 14], draw: () => `<path d="M13,-12 C26,-14 26,4 12,2" fill="none" ${S(3.2)}/><path d="M-14,-19 H14 V2 C14,7 10,9 6,9 H-6 C-10,9 -14,7 -14,2 Z" fill="#f39a8b" ${S(3.2)}/>
       <path d="M-14,-6 H14" stroke="${CREAM}" stroke-width="3"/><ellipse cx="0" cy="-19" rx="14" ry="4.4" fill="#8a5c40" ${S(3)}/>
       <rect x="-8" y="-23.5" width="7" height="6" rx="2" fill="${CREAM}" ${S(2)}/><rect x="1" y="-22.5" width="7" height="6" rx="2" fill="${CREAM}" ${S(2)}/>${steam.replace(/-22|-23/g, "-28").replace(/-13 M/g, "-12 M")}` },
     { name: "lemonade", sip: [11, -43, 4], draw: () => `<path d="M5,-24 L11,-42" ${S(6.4)}/><path d="M5,-24 L11,-42" stroke="#f39a8b" stroke-width="3.2" stroke-linecap="round"/>
       <path d="M-12,-26 H12 L9,9 H-9 Z" fill="${CREAM}" ${S(3.2)}/><path d="M-10.6,-14 H10.6 L8.6,6.4 H-8.6 Z" fill="#ffe08a"/>
       <circle cx="-12" cy="-25" r="7" fill="#ffe9a6" ${S(2.6)}/><path d="M-12,-25 v-6 M-12,-25 l5,3 M-12,-25 l-5,3" stroke="#e2b04a" stroke-width="1.6" stroke-linecap="round"/>
       <rect x="-5" y="-9" width="6" height="6" rx="1.5" fill="${CREAM}" opacity=".9"/><rect x="2" y="-2" width="5" height="5" rx="1.5" fill="${CREAM}" opacity=".9"/>` },
-    { name: "a latte", sip: [15, -12, 24], draw: () => `<ellipse cx="0" cy="7" rx="22" ry="6" fill="${CREAM}" ${S(3)}/><path d="M15,-8 C27,-10 26,4 12,3" fill="none" ${S(3.2)}/>
+    { name: "a latte", sip: [15, -12, 14], draw: () => `<ellipse cx="0" cy="7" rx="22" ry="6" fill="${CREAM}" ${S(3)}/><path d="M15,-8 C27,-10 26,4 12,3" fill="none" ${S(3.2)}/>
       <path d="M-16,-12 H16 C16,0 11,7 0,7 C-11,7 -16,0 -16,-12 Z" fill="#bfe7e4" ${S(3.2)}/><ellipse cx="0" cy="-12" rx="16" ry="5" fill="#e3b98a" ${S(3)}/>
       <path d="M0,-9.2 C-6,-12.5 -5,-15.5 0,-13.4 C5,-15.5 6,-12.5 0,-9.2Z" fill="${CREAM}"/>` },
   ];
@@ -248,9 +248,13 @@
       ${aqua}${cafe}${bugs}
       ${rim(A1)}${rim(A2)}${rim(A3)}
       <path d="M0,${FLOOR} H390" ${S(3)}/>
-      <!-- the red runner: in from the front, across, and a strip up to each of the three arches (gold edging) -->
-      <path d="M34,561.5 L102,561.5 L80.2,592 L153.0,592 L161,561.5 L229,561.5 L237.0,592 L309.8,592 L288,561.5 L356,561.5 L396,592 L396,634 L247.4,634 L281.8,772 L108.2,772 L142.6,634 L-6,634 L-6,592 L-3.7,592 Z" fill="#e0564a" ${S(2.6)}/><path d="M39,561.5 L-3.3,597 M97,561.5 L70.4,597 M166,561.5 L158.1,597 M224,561.5 L231.9,597 M293,561.5 L319.6,597 M351,561.5 L393.3,597 M70.4,597 H158.1 M231.9,597 H319.6 M-6,629 H151.3 L121.0,772 M396,629 H238.7 L269.0,772" fill="none" stroke="${GOLD}" stroke-width="3.4" stroke-linejoin="round"/>
-      ${[[613, 9], [676, 13], [730, 17]].map(([y, w]) => `<path d="M195,${y - w * .5} l${w},${w * .5} l${-w},${w * .5} l${-w},${-w * .5} Z" fill="${GOLD}" ${S(1.5)}/>`).join("")}
+      <!-- the red runner with its gold edging. The T: up the middle to the café, and one runner across the back in front
+           of all three arches. o.runner "soft" is the other try: two gentle side branches curving off to the outer arches. -->
+      ${o.runner === "soft"
+        ? `<clipPath id="muRunClip"><rect x="-10" y="561.500" width="410" height="230"/></clipPath><g clip-path="url(#muRunClip)" fill="none" stroke-linecap="butt">${["M195,668 C150,650 92,622 66,556", "M195,668 C240,650 298,622 324,556"].map((d) =>
+            `<path d="${d}" stroke="${INK}" stroke-width="43"/><path d="${d}" stroke="#e0564a" stroke-width="38"/><path d="${d}" stroke="${GOLD}" stroke-width="30"/><path d="${d}" stroke="#e0564a" stroke-width="23.500"/>`).join("")}</g><path d="M161,561.500 H229 L281.800,772 H108.200 Z" fill="#e0564a" ${S(2.6)}/><path d="M166,561.500 L121,772 M224,561.500 L269,772" fill="none" stroke="${GOLD}" stroke-width="3.400"/>`
+        : `<path d="M-6,561.500 H396 V600 H239 L281.800,772 H108.200 L151,600 H-6 Z" fill="#e0564a" ${S(2.6)}/><path d="M-6,566.500 H396 M-6,595 H158.600 L121,772 M396,595 H231.400 L269,772" fill="none" stroke="${GOLD}" stroke-width="3.400" stroke-linejoin="round"/>`}
+      ${[[o.runner === "soft" ? 606 : 581, 8], [676, 13], [730, 17]].map(([y, w]) => `<path d="M195,${y - w * .5} l${w},${w * .5} l${-w},${w * .5} l${-w},${-w * .5} Z" fill="${GOLD}" ${S(1.5)}/>`).join("")}
       ${post(104, 700, -1)}${post(286, 700, 1)}
       ${brassPlate(68, 262, 84, "Aquarium")}${brassPlate(195, 262, 60, "Café")}${brassPlate(322, 262, 74, "Bug Zoo")}
       ${done.aquarium ? star(110, 262) : ""}${done.cafe ? star(225, 262) : ""}${done.bugzoo ? star(359, 262) : ""}
@@ -553,16 +557,17 @@
       <g fill="#ffd9d2"><circle cx="-15" cy="-6" r="1.8"/><circle cx="-6" cy="-16" r="1.8"/><circle cx="9" cy="-15" r="1.8"/><circle cx="16.5" cy="-3" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="-2" cy="17.5" r="1.8"/><circle cx="-14" cy="9" r="1.8"/></g>
       <g class="mu-pong">${Ln("M-22,-78 c-7,-8 7,-12 0,-21 M0,-84 c-7,-8 7,-12 0,-21 M22,-78 c-7,-8 7,-12 0,-21", INK, 6)}${Ln("M-22,-78 c-7,-8 7,-12 0,-21 M0,-84 c-7,-8 7,-12 0,-21 M22,-78 c-7,-8 7,-12 0,-21", "#c9d48a", 3)}</g>
     </g>`;
-    const log = `<g transform="translate(296 866)">
+    const legs = (x0, x1, ys, w = 13) => `<g class="mu-legs" fill="${INK}">${ys.map((y) => `<rect class="l" x="${x0 - w + 3}" y="${y}" width="${w}" height="4.600" rx="2.300"/><rect class="r" x="${x1 - 3}" y="${y}" width="${w}" height="4.600" rx="2.300"/>`).join("")}</g>`;
+    const log = `<g class="mu-walker mu-wlog"><g transform="translate(296 866)">${legs(-82, 70, [-4, 12])}
       ${P("M-70,-22 H58 C72,-22 72,24 58,24 H-70 C-84,24 -84,-22 -70,-22 Z", "#b07a52", 2.8)}
       <ellipse cx="60" cy="1" rx="12" ry="23" fill="#e3b98a" ${S(2.6)}/><ellipse cx="60" cy="1" rx="6" ry="12.5" fill="none" stroke="#c9955f" stroke-width="2"/><ellipse cx="60" cy="1" rx="1.6" ry="3.4" fill="#c9955f"/>
       ${Ln("M-60,4 H-20 M-8,10 H30 M-50,14 H-34 M0,-2 H24", "#96633f", 2.6)}
       ${P("M-74,-14 C-70,-30 -52,-32 -44,-24 C-36,-34 -16,-34 -8,-23 C0,-31 18,-30 24,-20 C30,-14 22,-8 14,-11 C6,-5 -6,-6 -12,-12 C-22,-4 -38,-5 -44,-12 C-54,-5 -70,-6 -74,-14 Z", "#9ccf7c", 2.6)}
       ${Ln("M-62,-18 q4,-4 9,-2 M-30,-22 q5,-3 10,0 M2,-20 q5,-3 9,0", "#78b862", 2.2)}
       ${P("M-78,10 C-82,2 -74,-4 -68,0 C-64,-6 -54,-2 -56,6 C-52,12 -58,18 -64,16 C-70,20 -78,16 -78,10Z", "#9ccf7c", 2.2)}
-    </g>${shroom(362, 846, .8)}`;
-    const rock = `<g transform="translate(220 842) scale(1.12)">${P("M-34,10 C-40,-8 -26,-26 -6,-26 C6,-34 30,-26 34,-8 C40,0 36,10 30,10 Z", "#c9c2b6", 2.8)}${Ln("M-18,-10 q6,-6 14,-4 M10,-14 q6,0 10,5", "#a9a295", 2.2)}
-      ${P("M-34,4 C-36,-6 -26,-10 -20,-6 C-16,-12 -6,-8 -8,0 C-4,6 -12,12 -18,9 C-24,13 -34,10 -34,4Z", "#9ccf7c", 2.2)}</g>`;
+    </g></g>${shroom(362, 846, .8)}`;
+    const rock = `<g class="mu-walker mu-wrock"><g transform="translate(220 842) scale(1.12)">${legs(-34, 34, [-8, 3], 11)}${P("M-34,10 C-40,-8 -26,-26 -6,-26 C6,-34 30,-26 34,-8 C40,0 36,10 30,10 Z", "#c9c2b6", 2.8)}${Ln("M-18,-10 q6,-6 14,-4 M10,-14 q6,0 10,5", "#a9a295", 2.2)}
+      ${P("M-34,4 C-36,-6 -26,-10 -20,-6 C-16,-12 -6,-8 -8,0 C-4,6 -12,12 -18,9 C-24,13 -34,10 -34,4Z", "#9ccf7c", 2.2)}</g></g>`;
     const CROWN = "M24,330 C0,300 6,250 36,236 C20,190 52,150 92,156 C92,110 140,84 176,104 C196,62 262,66 276,110 C314,96 356,128 350,172 C388,190 394,248 362,272 C378,312 348,350 310,344 C296,372 250,378 228,356 C210,378 170,378 156,356 C132,378 88,372 78,344 C54,352 32,346 24,330 Z";
     const BOUGH_L = "M8,540 C-6,512 10,480 38,480 C50,456 92,458 102,484 C126,490 130,526 108,540 C104,566 66,576 48,560 C30,566 12,556 8,540 Z";
     const BOUGH_R = "M276,622 C262,596 278,566 306,568 C320,548 360,552 368,578 C390,588 388,622 366,632 C358,656 322,662 308,646 C292,650 280,638 276,622 Z";
