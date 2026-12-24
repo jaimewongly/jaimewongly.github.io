@@ -29,6 +29,9 @@ const BALL_GAP = 100, MAKER_ROW = 124;                                 // ...and
 const HELD_SEEN = 38, HELD_HIT = 52;                                   // a pizza in Lion's paws: how big it's drawn (its radius), and how far out a tap on it counts
 const TABLES = [360, 612, 864].map(x => ({ x, y: 426, w: 250, h: 264 }));
 const TRASH = { x: 1082, y: 330, w: 64, h: 92 };
+// The warming rack, in the corner where the oven counter meets the dough counter: a little hot cupboard with
+// two bays a baked pizza can wait in. A pizza on the rack is out of the oven, so it never burns there.
+const PASS = { x: 1268, y: 235, w: 256, h: 96, slots: [1210, 1326], foot: 289 };
 
 const BAKE_TIMES = [8, 6, 4.5];      // by Hotter Ovens level
 const SMOKE_AFTER = 5;               // seconds after done: starts smoking
@@ -133,6 +136,7 @@ class RushScene extends Phaser.Scene {
     this.ovens = OVENS.slice(0, this.nOvens).map(o => Object.assign({ pizzas: [], beepT: 0 }, o));
     this.makers = MAKERS.slice(0, this.nMakers).map(m => Object.assign({ making: null, ready: null }, m));
     this.tables = TABLES.slice(0, this.nTables).map(t => Object.assign({ pizza: null }, t));
+    this.pass = [null, null];   // what's waiting on the warming rack
     this.customers = [];
     this.spots = SPOTS.map(() => null);
     this.hands = [];
@@ -248,11 +252,9 @@ class RushScene extends Phaser.Scene {
     // the corner by the dough counter: a shelf of jars (the Cozy Radio sits on it once it's bought), and pizza boxes below
     this.add.image(1253, 140, Save.has('chairs') ? 'shelf-radio' : up ? 'shelf-space' : 'shelf').setDisplaySize(176, 95).setDepth(1);
     if (!up) {
-      this.add.image(1262, WALL_Y + 33, 'pantry').setOrigin(0.5, 1).setDisplaySize(170, 108).setDepth(1);
-      // a tea towel and the pizza cutter, on two hooks under the shelf
-      g.fillStyle(OLN).fillCircle(1192, 188, 3.5).fillCircle(1230, 188, 3.5);
-      this.add.image(1192, 188, 'towel').setOrigin(0.5, 0).setDisplaySize(36, 38).setDepth(1);
-      this.add.image(1230, 187, 'cutter').setOrigin(0.5, 0).setDisplaySize(25, 37).setDepth(1);
+      // the warming rack stands here, under the shelf (between days it's put away, like the rest of this corner,
+      // to make room for the price tags)
+      this.add.image(PASS.x, PASS.foot, 'warmer').setOrigin(0.5, 1).setDisplaySize(PASS.w, PASS.h).setDepth(1);
     }
     this.drawPhotoString();
 
@@ -688,7 +690,7 @@ class RushScene extends Phaser.Scene {
         onComplete: () => { c.tw = this.tweens.add({ targets: b, y: c.y - 12, scaleX: c.sx, scaleY: c.sy, duration: 150, ease: 'Bounce.Out' }); } });
       return;
     }
-    const p = job.type === 'pickDough' ? job.m.ready : job.type === 'table' ? job.t.pizza : job.type === 'putBack' ? job.p : null;
+    const p = job.type === 'pickDough' ? job.m.ready : job.type === 'table' ? job.t.pizza : job.type === 'putBack' ? job.p : job.type === 'pass' ? this.pass[job.k] : null;
     if (p) p.popT = this.clock;
   }
 
@@ -716,13 +718,18 @@ class RushScene extends Phaser.Scene {
       add(o, 2, () => p ? this.job('takeOut', { o, p }, p.hit.x - p.hit.w / 2 + 17, o.y - 4) : this.job('oven', { o }, o.x - 46, o.y - 90));
     }
     if (inR(TRASH, 14)) add(TRASH, 2, () => this.job('trash', {}, TRASH.x, TRASH.y - 26));
+    // the warming rack: its two bays, and all the corner around them (up to the shelf, out to the screen's edge)
+    if (x >= SIDE_X - 4 && y >= 170 && y < PASS.foot) {
+      const k = x < PASS.x ? 0 : 1;
+      add({ x: PASS.slots[k], y: PASS.y, w: 124, h: PASS.h }, 2, () => this.job('pass', { k }, PASS.slots[k] - 40, PASS.y - 36));
+    }
     // Dough stations: the whole board is three buttons, and its taps reach out past its edges: a little way
     // into the floor on the left, to the edge of the screen on the right, and halfway to the next board above
     // and below. A tap starts the size of dough nearest to it; once dough is on the way there (or asked for),
     // the next tap anywhere on that board picks it up.
     this.makers.forEach((m, i) => {
       const L = m.x - m.w / 2, R = m.x + m.w / 2, last = i === this.makers.length - 1;
-      if (x < L - 22 || y < m.y - MAKER_ROW / 2 - (i ? 0 : 8) || y >= m.y + MAKER_ROW / 2 + (last ? 10 : 0)) return;
+      if (x < L - 22 || y < (i ? m.y - MAKER_ROW / 2 : PASS.foot) || y >= m.y + MAKER_ROW / 2 + (last ? 10 : 0)) return;
       const cell = m.cells.reduce((a, c) => Math.abs(x - c.x) < Math.abs(x - a.x) ? c : a), k = m.cells.indexOf(cell);
       const x0 = k === 0 ? L : cell.x - BALL_GAP / 2, x1 = k === 2 ? R : cell.x + BALL_GAP / 2;
       add({ x: (x0 + x1) / 2, y: m.y, w: x1 - x0, h: m.h }, 0, () => {
@@ -750,9 +757,13 @@ class RushScene extends Phaser.Scene {
 
   // Where a pizza in Lion's paws goes back to: the place it was picked up from if that's free, or any other free
   // place of the same kind. Plain dough goes back on a dough board (or a table, if that's where it was);
-  // dough with toppings goes back on a table. A baked pizza has nowhere to go back to.
+  // dough with toppings goes back on a table. A baked pizza goes on the warming rack (a burnt one is for the bin).
   backSpot(p) {
-    if (p.cooked > 0) return null;
+    if (p.cooked > 0) {
+      if (bakeLook(p, this.bakeTime).burnt) return null;
+      const k = p.from && p.from.w != null && !this.pass[p.from.w] ? p.from.w : this.pass.indexOf(null);
+      return k >= 0 ? { w: k } : null;
+    }
     const boards = this.makers.filter(m => !m.making && !m.ready), tables = this.tables.filter(t => !t.pizza);
     const f = p.from || {};
     if (f.t && tables.includes(f.t)) return { t: f.t };
@@ -767,12 +778,13 @@ class RushScene extends Phaser.Scene {
   backJob(p) {
     if (this.jobList().some(a => a.type === 'putBack' && a.p === p)) return null;
     const s = this.backSpot(p);
-    if (!s) return { type: 'nope', say: p.cooked > 0 ? 'It\'s baked: serve it up!' : 'No free spot to put it back!' };
+    if (!s) return { type: 'nope', say: p.cooked > 0 ? (bakeLook(p, this.bakeTime).burnt ? 'It\'s burnt: bin it!' : 'The warming rack is full!') : 'No free spot to put it back!' };
     return this.aimBack(this.job('putBack', { p }, 0, 0), s);
   }
   aimBack(a, s) {
-    a.m = s.m || null; a.t = s.t || null;
-    if (a.m) { a.bx = a.m.cells.find(c => c.size === a.p.size).x + (a.p.size === 4 ? 20 : 27); a.by = a.m.y - 34; }
+    a.m = s.m || null; a.t = s.t || null; a.w = s.w != null ? s.w : null;
+    if (a.w != null) { a.bx = PASS.slots[a.w] - 40; a.by = PASS.y - 36; }
+    else if (a.m) { a.bx = a.m.cells.find(c => c.size === a.p.size).x + (a.p.size === 4 ? 20 : 27); a.by = a.m.y - 34; }
     else { a.bx = a.t.x + 44; a.by = a.t.y + 22; }
     return a;
   }
@@ -785,8 +797,8 @@ class RushScene extends Phaser.Scene {
       case 'serve': return { x: 490, y: LANE_Y };
       case 'oven': case 'takeOut': return { x: a.o.x, y: LANE_Y };
       case 'trash': return { x: TRASH.x - 84, y: LANE_Y };
-      case 'dough': case 'pickDough': return { x: 1010, y: LANE_Y };
-      case 'putBack': return a.m ? { x: 1010, y: LANE_Y } : { x: OVENS[Math.max(0, this.tables.indexOf(a.t))].x, y: LANE_Y };
+      case 'dough': case 'pickDough': case 'pass': return { x: 1010, y: LANE_Y };
+      case 'putBack': return a.m || a.w != null ? { x: 1010, y: LANE_Y } : { x: OVENS[Math.max(0, this.tables.indexOf(a.t))].x, y: LANE_Y };
       // (he stands at a table in line with the oven behind it, so the walks stay as short as they were)
       case 'table': case 'topping': return { x: OVENS[Math.max(0, this.tables.indexOf(a.t))].x, y: LANE_Y };
     }
@@ -876,12 +888,25 @@ class RushScene extends Phaser.Scene {
         if (!H.includes(a.p)) return 'done';
         const s = this.backSpot(a.p);
         if (!s) { Sfx.buzz('light'); return 'No free spot to put it back!'; }
-        if ((s.m || null) !== a.m || (s.t || null) !== a.t) { this.aimBack(a, s); return 'walk'; }
+        if ((s.m || null) !== a.m || (s.t || null) !== a.t || (s.w != null ? s.w : null) !== a.w) { this.aimBack(a, s); return 'walk'; }
         H.splice(H.indexOf(a.p), 1);
-        if (a.m) a.m.ready = a.p; else a.t.pizza = a.p;
+        if (a.w != null) this.pass[a.w] = a.p; else if (a.m) a.m.ready = a.p; else a.t.pizza = a.p;
         a.p.popT = this.clock;
         Sfx.plop(1); Sfx.buzz('light');   // set back down: a soft plop and a light tap
         return 'done';
+      }
+      case 'pass': {
+        // The warming rack. A tap on a pizza there picks it up; a tap on an empty bay sets a baked pizza down.
+        // It's forgiving about which bay was tapped when only one thing could have been meant.
+        const S = this.pass, o = 1 - a.k, bt = this.bakeTime;
+        const mine = H.find(p => p.cooked >= bt && !bakeLook(p, bt).burnt);
+        const take = (k) => { const p = S[k]; S[k] = null; p.from = { w: k }; p.popT = this.clock; H.push(p); Sfx.plop(3); Sfx.buzz('light'); return 'done'; };
+        const put = (k) => { H.splice(H.indexOf(mine), 1); S[k] = mine; mine.popT = this.clock; Sfx.plop(2); Sfx.buzz('light'); return 'done'; };
+        if (a.take) return S[a.k] && !full ? take(a.k) : 'done';   // (fetched on the way to a customer)
+        if (S[a.k]) return !full ? take(a.k) : mine && !S[o] ? put(o) : 'My paws are full!';
+        if (mine) return put(a.k);
+        if (S[o] && !full) return take(o);
+        return H.some(p => p.cooked === 0) ? 'Bake it first!' : H.length ? 'That one\'s for the bin!' : 'Nothing to keep warm yet!';
       }
       case 'trash': {
         if (!H.length) return 'Nothing to throw away!';
@@ -1319,7 +1344,20 @@ class RushScene extends Phaser.Scene {
 
   updateChef(dt) {
     const ch = this.chef;
-    if (!this.cur && this.queue.length) this.cur = this.queue.shift();
+    if (!this.cur && this.queue.length) {
+      this.cur = this.queue.shift();
+      // Off to serve someone whose pizza is waiting on the warming rack (and not in his paws): he fetches it first.
+      const s = this.cur;
+      if (s.type === 'serve' && !s.fetched) {
+        s.fetched = true;
+        const good = (p) => p && this.matches(p, s.c) && p.cooked >= this.bakeTime && !bakeLook(p, this.bakeTime).burnt;
+        const k = this.pass.findIndex(good);
+        if (k >= 0 && !this.hands.some(good) && this.hands.length < this.capacity) {
+          this.queue.unshift(s);
+          this.cur = this.job('pass', { k, take: true }, PASS.slots[k] - 40, PASS.y - 36);
+        }
+      }
+    }
     const a = this.cur;
     ch.walking = false;
     if (a) {
@@ -1495,6 +1533,13 @@ class RushScene extends Phaser.Scene {
       }
       if (m.ready) this.pizzaView(m.ready, m.ready, at.x + (m.ready.size === 1 ? -2 : 0), at.y - 4 + (m.ready.size === 2 ? -6 : 0), 34, bakeLook(m.ready, bt), 2.5);
     }
+
+    // the warming rack: a baked pizza waits in each bay (drawn the way the ovens show theirs)
+    this.pass.forEach((p, k) => {
+      if (!p) return;
+      const r = p.size === 1 ? 43 : p.size === 2 ? 39 : 29;
+      this.pizzaView(p, p, PASS.slots[k] + (p.size === 1 ? -1 : 0), PASS.y + (p.size === 2 ? 3 : 0), r, bakeLook(p, bt), 2.5);
+    });
 
     // tables
     for (const t of this.tables) {
