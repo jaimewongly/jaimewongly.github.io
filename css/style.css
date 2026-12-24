@@ -340,7 +340,9 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
 .sheet-x {
   position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border-radius: 12px;
   border: 0; background: none; font-size: 30px; line-height: 1; color: var(--ink-soft);
+  display: grid; place-items: center; padding: 0;
 }
+.sheet-x i[data-hi] { display: grid; font-size: 24px; }   /* the drawn house close icon, as in Fours Company */
 .sheet .btn-main { display: block; margin: 14px auto 0; min-width: 160px; }
 
 .ex-head { display: flex; align-items: center; gap: 10px; padding-right: 36px; }

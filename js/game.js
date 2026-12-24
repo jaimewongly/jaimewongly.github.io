@@ -140,21 +140,33 @@
       v.tone({ at: at + 0.03 + i * 0.07 + ((i * 53) % 20) / 1000, f, to: f * 1.35, glide: 0.035, dur: 0.05, vol: vol * 0.35, attack: 0.004, lp: 2400 });
     }
   };
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts: lab() notes start at currentTime, Kettle's Song at currentTime + 0.01.
+  // Buzzes follow their own switch, not the sound switch, so they sit outside lab()/tone() (which stop when muted).
+  function buzz(kind, at = 0) {
+    if (!window.cozyHaptic) return;
+    const ms = Math.round(at * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
   const sfx = {
     // Porcelain Clink: two teacups touching (each letter typed); a tiny pitch nudge so fast typing isn't machine-like
-    type: () => lab(LAB(-1.4), (v) => { const k = 0.985 + Math.random() * 0.03; clink(v, 0, 1680 * k, 0.035, 0.06, 0.4); clink(v, 0.014, 1745 * k, 0.025, 0.06, 0.4); }),
+    type: () => buzz("select") || lab(LAB(-1.4), (v) => { const k = 0.985 + Math.random() * 0.03; clink(v, 0, 1680 * k, 0.035, 0.06, 0.4); clink(v, 0.014, 1745 * k, 0.025, 0.06, 0.4); }),
     select: () => tone(560, 0, 0.06, "triangle", 0.06),
     // Quick Pour: a word solved
-    word: () => lab(LAB(9.1), (v) => pour(v, 0, 0.26, 0.12, 750, 1500)),
+    word: () => buzz("light") || lab(LAB(9.1), (v) => pour(v, 0, 0.26, 0.12, 750, 1500)),
     // Cup Down: a letter to look at again
     wrong: () => lab(LAB(9.7), (v) => { v.noise({ filter: "lowpass", f: 900, dur: 0.05, vol: 0.12, attack: 0.002 }); v.bell({ f: 620, vol: 0.06, parts: SAUCER, lp: 2000 }); }),
     // Spoon Stir: a hint from Rosie
     hint: () => lab(LAB(4.4), (v) => { v.noise({ f: 1200, to: 1900, glide: 0.35, q: 4, dur: 0.38, vol: 0.05, attack: 0.05 }); [0.08, 0.2, 0.32].forEach((at, i) => clink(v, at, 2150 + i * 60, 0.025, 0.2)); }),
     // Peek Pour: a letter or word revealed
-    reveal: () => lab(LAB(12.2), (v) => pour(v, 0, 0.16, 0.08, 900, 1500)),
-    good: () => [784, 1047].forEach((f, i) => tone(f, i * 0.08, 0.2, "triangle", 0.08)),
+    reveal: () => buzz("light") || lab(LAB(12.2), (v) => pour(v, 0, 0.16, 0.08, 900, 1500)),
+    // picking a square or a clue (the plain select sound, plus a select buzz; menus and settings only get the sound)
+    pick: () => { buzz("select"); sfx.select(); },
+    good: () => buzz("light") || [784, 1047].forEach((f, i) => tone(f, i * 0.08, 0.2, "triangle", 0.08)),
     // Kettle's Song (js/winsound.js, Jaime's Sound Lab pick): the whole puzzle solved
     win: () => {
+      // Kettle's Song: the solve (40 ms late, after the last letter's tap), the kettle's click, the cups, the last chord
+      [["medium", 0.05], ["light", 0.96], ["light", 1.56], ["medium", 2.16]].forEach(([k, at]) => buzz(k, at));
       if (!soundOn || !window.WinSound) return;
       try { const c = ctx(); stopWinSound(); winSound = window.WinSound.play(c, out, WIN_GAIN); } catch (e) { /* no audio */ }
     },
@@ -174,7 +186,7 @@
     // Long Pour: a soft trickle whose ring climbs as the cup fills
     pour: (sec) => showSfx(LAB(5), (v) => pour(v, 0, sec, 0.085, 600, 1750)),
     // Last Drop: one small plip
-    drip: () => showSfx(LAB(5), (v) => { v.tone({ f: 880, to: 1560, glide: 0.05, dur: 0.11, vol: 0.09, attack: 0.002, lp: 4000 }); touch(v, 0, 0.02, 4200); }),
+    drip: () => buzz("light") || showSfx(LAB(5), (v) => { v.tone({ f: 880, to: 1560, glide: 0.05, dur: 0.11, vol: 0.09, attack: 0.002, lp: 4000 }); touch(v, 0, 0.02, 4200); }),
     // Phew: two soft cup notes going up
     phew: () => showSfx(LAB(2), (v) => { clink(v, 0, 1320, 0.03, 0.2, 0.7); clink(v, 0.11, 1760, 0.028, 0.2, 0.9); }),
   };
@@ -291,7 +303,7 @@
     S = getState(M.raw.id);
     S.L = S.L || {}; S.rv = S.rv || []; S.w = S.w || [];
     for (const k in hintLevel) delete hintLevel[k];
-    $("picker").hidden = true; $("play").hidden = false; $("backBtn").hidden = false; $("helpBtn").hidden = true; $("arcadeBtn").hidden = true;
+    $("picker").hidden = true; $("play").hidden = false; $("backBtn").hidden = false; $("helpBtn").hidden = false; $("arcadeBtn").hidden = false;
     document.body.classList.add("playing");
     buildGrid(); buildLists();
     // start at the first unsolved clue
@@ -397,7 +409,7 @@
     if (!el) return;
     const i = +el.dataset.i;
     if (i === cur && entryOf(i, "A") && entryOf(i, "D")) dir = dir === "A" ? "D" : "A";
-    sfx.select();
+    sfx.pick();
     select(i);
   });
   function goEntry(e, toEmpty) {
@@ -407,7 +419,7 @@
   document.querySelectorAll(".list-col ol").forEach((ol) => ol.addEventListener("click", (ev) => {
     const li = ev.target.closest("li");
     if (!li) return;
-    sfx.select();
+    sfx.pick();
     goEntry(M.entries.find((x) => x.key === li.dataset.k), true);
   }));
   function stepClue(delta) {
@@ -416,10 +428,10 @@
     const k = order.indexOf(e);
     goEntry(order[(k + delta + order.length) % order.length], true);
   }
-  $("prevClue").addEventListener("click", () => { sfx.select(); stepClue(-1); });
-  $("nextClue").addEventListener("click", () => { sfx.select(); stepClue(1); });
+  $("prevClue").addEventListener("click", () => { sfx.pick(); stepClue(-1); });
+  $("nextClue").addEventListener("click", () => { sfx.pick(); stepClue(1); });
   $("clueNow").addEventListener("click", () => {
-    if (entryOf(cur, "A") && entryOf(cur, "D")) { dir = dir === "A" ? "D" : "A"; sfx.select(); select(cur); }
+    if (entryOf(cur, "A") && entryOf(cur, "D")) { dir = dir === "A" ? "D" : "A"; sfx.pick(); select(cur); }
   });
 
   /* ---------------- typing ---------------- */
@@ -471,7 +483,7 @@
       if (k > 0) { cur = e.cells[k - 1]; if (!rv.has(cur)) delete S.L[cur]; }
     }
     S.w = S.w.filter((x) => x !== cur);
-    sfx.select(); render(); persist();
+    buzz("light"); sfx.select(); render(); persist();   // a letter cleared
   }
   function move(dr, dc) {
     let r = Math.floor(cur / M.C), c = cur % M.C;
@@ -515,7 +527,7 @@
       b.classList.add("down"); setTimeout(() => b.classList.remove("down"), 120);
       const k = b.dataset.k;
       if (k === "back") backspace();
-      else if (k === "dir") { if (entryOf(cur, "A") && entryOf(cur, "D")) { dir = dir === "A" ? "D" : "A"; sfx.select(); select(cur); } }
+      else if (k === "dir") { if (entryOf(cur, "A") && entryOf(cur, "D")) { dir = dir === "A" ? "D" : "A"; sfx.pick(); select(cur); } }
       else typeLetter(k);
     });
   }
@@ -775,7 +787,7 @@
     stopShow();
     // the tea trolley (js/teatrolley.js) plays under it all; the card waits for the steam curl, and the trolley
     // rolls off behind it. A skip (or a new puzzle) clears the trolley at once.
-    const showCard = (keepTrolley) => { stopShow(keepTrolley === true); openSheet("winBack"); winOverBoard(); };
+    const showCard = (keepTrolley) => { stopShow(keepTrolley === true); openSheet("winBack"); winOverBoard(); buzz("success"); };
     if (reduced) { winTimers.push(setTimeout(showCard, 100)); return; }
     const order = [...M.entries.filter((x) => x.d === "A"), ...M.entries.filter((x) => x.d === "D")];
     const cellsEl = {};
