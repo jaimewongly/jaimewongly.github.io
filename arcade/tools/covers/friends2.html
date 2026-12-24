@@ -45,9 +45,11 @@ const load = (s) => new Promise((ok, no) => { const e = document.createElement("
     `<circle cx="-7" cy="-4" r="2.4" fill="${O}"/><circle cx="7" cy="-4" r="2.4" fill="${O}"/><path d="M-3 1 q3 3 6 0" stroke="${O}" stroke-width="2" fill="none" stroke-linecap="round"/>` +
     `<ellipse cx="-13" cy="1" rx="4" ry="2.6" fill="#ffb3c4"/><ellipse cx="13" cy="1" rx="4" ry="2.6" fill="#ffb3c4"/></g>`;
 
+  // Little Constellations: a flat star on Capy's head, where his yuzu sits
+  const star = `<g transform="rotate(10 110 46)"><path d="M110.0,27.0 L115.6,38.3 L128.1,40.1 L119.0,48.9 L121.2,61.4 L110.0,55.5 L98.8,61.4 L101.0,48.9 L91.9,40.1 L104.4,38.3 Z" fill="#ffd166" stroke="#7a4e32" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/></g>`;
   const R = {
     "little-lagoons": { who: "capy", ward: { lei: "hibiscus" } },                 // home: yuzu and his lei
-    "little-constellations": { who: "capy", after: telescope },
+    "little-constellations": { who: "capy", ward: { fruit: "none" }, after: star + telescope },   // a star on his head in place of the yuzu (Jaime, 2026-12-24)
     "toy-box": { who: "capy", after: KIT.tiki.after },                            // the tiki mask stays (Jaime)
     "fish-tanks": { who: "capy", after: bowl },                                   // the fishbowl stays (Jaime)
     "noon-and-moon": { who: "baba", after: KIT.nightcap.after },                  // the nightcap stays (Jaime)
@@ -61,7 +63,7 @@ const load = (s) => new Promise((ok, no) => { const e = document.createElement("
     "fours-company": { who: "lenteja", bowtie: "#ff8fb8" },                       // Lenteja in a pink bow tie: she took over from Mochi, who retired (Jaime, 2026-12-24)
     "double-bubble": { who: "gator", ward: { hand: "none" } },                                       // Two by Two's Sea Friends: Pickle, bare, takes over from Pepper (Jaime, 2026-12-23)
     "beetle-match": { who: "mabel", ward: { head: "leaf2" }, after: magnifier },                                             // Beetle Match: Mabel with a magnifying glass (2026-12-23) and the closet's Leaf on her head (Jaime, 2026-12-24); her first cover since Camel took Parcel Post
-    "snug-lunch": { who: "leelee", ward: { bow: "mustard", dimsum: "none" }, after: onigiri },        // Snug Lunch: Leelee, her bow and an onigiri (2026-12-23); Pepper is on the Bakery's cupcake Two by Two
+    "snug-lunch": { who: "leelee", ward: { bow: "mustard", dimsum: "none", head: "leafhat" }, after: onigiri },   // and the closet's Leaf hat (Jaime, 2026-12-24)        // Snug Lunch: Leelee, her bow and an onigiri (2026-12-23); Pepper is on the Bakery's cupcake Two by Two
   };
   const r = R[C];
   // Lenteja isn't in the closet yet, so she is drawn from her own house-kit spec (lenteja-kit.js: the kit plus A.lenteja),

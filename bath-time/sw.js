@@ -3,7 +3,7 @@
  * (../dress-up/js/visit.js), so every friend can still be invited offline. When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "bath-time-v";
-const CACHE = PREFIX + "17";
+const CACHE = PREFIX + "18";
 const SHELL = [ "./", "index.html", "css/house-frame.css", "css/style.css", "js/house-kit.js", "js/house-icons.js", "js/sound.js", "js/winfx.js", "js/art.js", "js/friends.js", "js/rules.js", "js/bots.js", "js/wins.js", "js/game.js", "og-image.jpg", "tools/clip-check.html", "../dress-up/js/visit.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;

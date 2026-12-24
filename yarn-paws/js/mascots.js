@@ -172,5 +172,7 @@
         `<path d="M181,180 C181,175 186,170 194,170" fill="none" stroke="${GREY}" stroke-width="15" stroke-linecap="round"/>` };
   })();
 
+  // Luigi wears a yarn ball on his head (Jaime, 2026-12-24): the closet's own yarn ball, in this game only
+  A.luigi.hat = `<g transform="translate(100,37) scale(1.25)"><path d="M11,9 C20,14 14,24 24,26" fill="none" stroke="#7a4e32" stroke-width="6" stroke-linecap="round"/><path d="M11,9 C20,14 14,24 24,26" fill="none" stroke="#ff9f8a" stroke-width="3" stroke-linecap="round"/><circle r="15" fill="#ff9f8a" stroke="#7a4e32" stroke-width="3.6"/><path d="M-12,-6 C-4,-2 4,8 6,14 M-6,-13 C2,-6 10,2 13,7 M-14,4 C-8,2 -2,6 2,13 M3,-14 C7,-8 13,-5 14,-2" fill="none" stroke="#e8806c" stroke-width="2.2" stroke-linecap="round"/></g>`;
   window.MASCOTS = { build, A };
 })();

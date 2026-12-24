@@ -71,6 +71,8 @@
     o += `<g ${HU}><ellipse cx="76" cy="86" rx="6.5" ry="3.6" fill="#d6d6dc"/><ellipse cx="124" cy="86" rx="6.5" ry="3.6" fill="#d6d6dc"/>${eyes(113, 24)}${cheeks(132, 44)}` +
       `<path d="M92,124 Q100,120 108,124 Q105,131 100,132 Q95,131 92,124 Z" fill="${NOSE}" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` +
       `<path d="M91,139 Q95.5,144 100,139 Q104.5,144 109,139" fill="none" stroke="${O}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+    // a white flower by her ear (Jaime, 2026-12-24): the closet's own flower, in this game only
+    o += `<g ${HU}><g transform="translate(146 66) rotate(20) scale(1.2)"><g transform="scale(1.35) translate(-122 -59)"><circle cx="128.0" cy="59.0" r="4.2" fill="#fffaf2" stroke="#7a4e32" stroke-width="1.8"/><circle cx="123.9" cy="64.7" r="4.2" fill="#fffaf2" stroke="#7a4e32" stroke-width="1.8"/><circle cx="117.1" cy="62.5" r="4.2" fill="#fffaf2" stroke="#7a4e32" stroke-width="1.8"/><circle cx="117.1" cy="55.5" r="4.2" fill="#fffaf2" stroke="#7a4e32" stroke-width="1.8"/><circle cx="123.9" cy="53.3" r="4.2" fill="#fffaf2" stroke="#7a4e32" stroke-width="1.8"/><circle cx="122" cy="59" r="3" fill="#ffd45a" stroke="#7a4e32" stroke-width="1.6"/></g></g></g>`;
     return o + `</svg>`;
   }
 
