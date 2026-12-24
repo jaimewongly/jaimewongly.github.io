@@ -398,6 +398,9 @@
   /* ---------- pointer input: tap sends a card to its best spot, drag moves it by hand ---------- */
   let press = null;
   board.addEventListener('pointerdown', (e) => {
+    // something we think is still held, but this is the same pointer pressing again or the only finger on the glass:
+    // the phone never told us the last finger lifted, so let it go first
+    if (press && (e.pointerId === press.pid || (e.pointerType !== 'mouse' && e.isPrimary))) dropStale();
     if (!e.isPrimary || locked || (e.button && e.button !== 0)) return;
     const el = e.target.closest('.card'); if (!el) return;
     const id = +el.dataset.id, w = where.get(id); if (!w) return;
@@ -449,6 +452,14 @@
   function wobble(ids) { ids.forEach((id) => { const el = els.get(id); el.classList.remove('shake'); el.offsetWidth; el.classList.add('shake'); }); }
   board.addEventListener('pointerup', (e) => endPress(e, false));
   board.addEventListener('pointercancel', (e) => endPress(e, true));
+  function dropStale() { if (press) endPress({ pointerId: press.pid, clientX: press.x }, true); }   // the cards go back to their column
+  // safety net: some phones (in the app) now and then never say the finger lifted, and the cards stayed lifted off their column.
+  // With no finger on the glass nothing is held, and nothing stays held in the background.
+  window.addEventListener('touchend', (e) => { if (e.touches.length === 0) setTimeout(dropStale, 0); });
+  window.addEventListener('touchcancel', (e) => { if (e.touches.length === 0) dropStale(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) dropStale(); });
+  window.addEventListener('pagehide', () => dropStale());
+  window.addEventListener('blur', () => dropStale());
   board.addEventListener('contextmenu', (e) => e.preventDefault());
 
   document.addEventListener('keydown', (e) => {
