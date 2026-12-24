@@ -1,6 +1,5 @@
 /* The closet's tab row (Friends / Photo wall / Town), always at the top of all three pages.
- * Town shows the arcade town's building swaps. While the town is a preview in the arcade, the Town tab shows only
- * to visitors who have opened it there (arcade.townseen, the same rule as the arcade's List/Town toggle).
+ * Town shows the arcade town's building swaps, for everyone (the town is the arcade's home page since arcade e0644ca).
  * "New!" sits on the Town tab until it is opened once, or for two weeks after it was first shown (cozy.town.seen:
  * { first: time it was first shown, opened: true once opened }). */
 (function () {
@@ -11,9 +10,7 @@
   const set = (k, v) => { try { ls && ls.setItem(k, v); } catch (e) { /* private mode */ } };
   const town = nav.querySelector('[data-tab="town"]');
   const here = nav.dataset.here;
-  const show = here === "town" || !!get("arcade.townseen") || /[?&]town\b/.test(location.search);
-  if (!town || !show) return;
-  town.hidden = false;
+  if (!town) return;
   let seen = {};
   try { const v = JSON.parse(get("cozy.town.seen") || "{}"); if (v && typeof v === "object") seen = v; } catch (e) { /* start fresh */ }
   const now = Date.now(), TWO_WEEKS = 14 * 864e5;
