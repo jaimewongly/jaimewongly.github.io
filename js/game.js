@@ -595,8 +595,7 @@
     await celebrate();
     busy = false;
     renderStats();
-    const streak = m.streak > 1 ? `<br>${GEMS.icon("calendar")} ${m.streak} days in a row!` : "";
-    showResult("Today's board is done!", `Score: <b>${fmt(m.score)}</b>${!first && m.best[m.day] > m.score ? `<br>Your best today: <b>${fmt(m.best[m.day])}</b>` : ""}${streak}<br><small>A new board comes tomorrow.</small>`, [
+    showResult("Today's board is done!", `Score: <b>${fmt(m.score)}</b>${!first && m.best[m.day] > m.score ? `<br>Your best today: <b>${fmt(m.best[m.day])}</b>` : ""}<br><small>A new board comes tomorrow.</small>`, [
       ["Admire the board", () => { defaultHint(); }],
       ["Play today's board again", () => { resetMode("daily"); openMode("daily"); }, "plain"],
       ["Relax mode", () => openMode("zen"), "plain"],
