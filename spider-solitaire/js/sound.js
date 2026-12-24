@@ -5,7 +5,7 @@
 // Phones and iPads pause audio when the page is hidden: the next real tap wakes it again (Double Bubble's wakeAudio).
 window.SND = (() => {
   const VOLUME = 0.095;  // measured with sound-lab volume-check: place ≈ -32, win ≈ -21, peaks under -14 dBFS
-  let ctx = null, out = null, on = true, noiseBuf = null, lastHop = 0, stale = false, winH = null;
+  let ctx = null, out = null, on = true, noiseBuf = null, stale = false, winH = null;
   // the win: "Card Cascade", Jaime's pick in the Sound Lab (js/winsound.js), played through js/winfx.js into
   // the master volume; WIN_GAIN matches its peak to the old kalimba-tune win
   const WIN_GAIN = 1.6;
@@ -30,7 +30,7 @@ window.SND = (() => {
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.8, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    stale = false;
+    stale = false; lastPlace = -1;   // a fresh context's clock starts again at 0: forget the old clock's time
     return ctx;
   }
   /* Double Bubble's wakeAudio: a real tap may rebuild a sleeping context; anything else only nudges it */
@@ -41,6 +41,8 @@ window.SND = (() => {
   }
   document.addEventListener('visibilitychange', () => { stale = true; });
   window.addEventListener('pageshow', () => { stale = true; });
+  // coming back (also from the app switcher, which only gives 'focus'): nudge a paused or interrupted context
+  window.addEventListener('focus', () => { if (on && ctx && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume().catch(() => {}); });
   const unlock = () => { if (on) { try { wake(true); } catch (e) { /* ignore */ } } };
   // these count as a real "tap" for the browser; pointerdown and long-presses don't
   ['touchend', 'pointerup', 'click', 'keydown'].forEach((ev) => document.addEventListener(ev, unlock, { capture: true, passive: true }));
@@ -164,7 +166,7 @@ window.SND = (() => {
     fn(v);
   }
   const N = { C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, E6: 1318.5, G6: 1568, C7: 2093 };
-  let lastPlace = 0;
+  let lastPlace = -1;   // when the last card tap played, on the current context's clock (-1: none yet)
 
   // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
   // A buzz fires when its note starts. Buzzes follow their own switch, not the sound switch.
@@ -184,7 +186,11 @@ window.SND = (() => {
     // a card lands: a soft papery tap and a little wooden tock
     place() {
       const c = ensure(); if (!c) return;
-      if (c.currentTime - lastPlace < 0.03) return;
+      // rate limit, on the context's own clock. A rebuilt context starts again at 0, so a time kept from the
+      // old one would look like 'just played' for as long as the old one had run and mute every card tap:
+      // a time that is ahead of the clock never blocks the sound.
+      const since = c.currentTime - lastPlace;
+      if (lastPlace >= 0 && since >= 0 && since < 0.03) return;
       lastPlace = c.currentTime;
       noise({ dur: 0.05, from: 3200, to: 1800, vol: 1.1, q: 0.9 });
       lab(1.6, (v) => v.bell({ f: 620 + Math.random() * 60, vol: 0.09, parts: INST.marimba, len: 0.4 }));

@@ -608,13 +608,10 @@
   const sets = $('settings');
   $('setBtn').addEventListener('click', () => {
     $('optSound').checked = SND.on;
-    $('optHapRow').hidden = !window.cozyHaptic;
-    try { $('optHap').checked = localStorage.getItem('cozy.haptics') !== 'off'; } catch (e) { /* ignore */ }
     sets.showModal();
   });
   sets.addEventListener('click', (e) => { if (e.target === sets) sets.close(); });
   $('optSound').addEventListener('change', (e) => { SND.set(e.target.checked); SAVE.sound = e.target.checked; persist(); if (e.target.checked) SND.tap(); });
-  $('optHap').addEventListener('change', (e) => { try { localStorage.setItem('cozy.haptics', e.target.checked ? 'on' : 'off'); } catch (err) { /* ignore */ } if (e.target.checked) SND.buzz('medium'); });
 
   // ---------- start ----------
   if (SAVE.sound === false) SND.set(false);

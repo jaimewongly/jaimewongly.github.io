@@ -415,13 +415,10 @@
   $('setBtn').addEventListener('click', () => {
     SND.tap();
     $('optSound').checked = SND.on; $('optMusic').checked = SND.music.on;
-    $('optHapRow').hidden = !window.cozyHaptic;
-    try { $('optHap').checked = localStorage.getItem('cozy.haptics') !== 'off'; } catch (e) { /* ignore */ }
     $('settings').showModal();
   });
   $('optSound').addEventListener('change', (e) => { save.sound = e.target.checked; SND.set(save.sound); keep(); if (save.sound) { SND.unlock(); SND.tap(); } });
   $('optMusic').addEventListener('change', (e) => { save.music = e.target.checked; SND.music.set(save.music); keep(); });
-  $('optHap').addEventListener('change', (e) => { try { localStorage.setItem('cozy.haptics', e.target.checked ? 'on' : 'off'); } catch (err) { /* ignore */ } if (e.target.checked) SND.buzz('medium'); });
 
   // ---- drawing ----
   const view = {

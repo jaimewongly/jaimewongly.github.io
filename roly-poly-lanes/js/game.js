@@ -567,13 +567,10 @@
   $('helpBtn').addEventListener('click', () => $('help').showModal());
   $('setBtn').addEventListener('click', () => {
     $('optSound').checked = SND.on;
-    $('optHapRow').hidden = !window.cozyHaptic;
-    try { $('optHap').checked = localStorage.getItem('cozy.haptics') !== 'off'; } catch (e) { /* ignore */ }
     $('newBtn').hidden = !G;
     $('settings').showModal();
   });
   $('optSound').addEventListener('change', (e) => { SND.set(e.target.checked); SAVE.sound = e.target.checked; persist(); if (e.target.checked) SND.tap(); });
-  $('optHap').addEventListener('change', (e) => { try { localStorage.setItem('cozy.haptics', e.target.checked ? 'on' : 'off'); } catch (err) { /* ignore */ } if (e.target.checked) SND.buzz('medium'); });
   $('newBtn').addEventListener('click', () => { $('settings').close(); SAVE.game = null; persist(); SND.rumble(0); menu(); });
 
   // for the tuning runs and the capture script

@@ -215,7 +215,9 @@ window.SND = (() => {
     // a grassy rustle (rate-limited so a long drag stays soft)
     rustle() {
       const c = ensure(); if (!c) return;
-      if (c.currentTime - lastRustle < 0.06) return;
+      // a rebuilt context's clock starts again at 0, so a time ahead of the clock must never block the sound
+      const since = c.currentTime - lastRustle;
+      if (since >= 0 && since < 0.06) return;
       lastRustle = c.currentTime;
       noise({ dur: 0.11, from: 3800, to: 2400, vol: 0.05, q: 0.8 });
     },

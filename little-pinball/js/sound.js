@@ -279,7 +279,8 @@ window.SND = (() => {
     function pump() {
       if (!want || rest || !on || !ctx || ctx.state !== 'running' || document.hidden) { next = 0; return; }
       const now = ctx.currentTime;
-      if (!next || next < now - 0.5) next = now + 0.15;
+      // next far ahead: a time kept from an older context, whose clock was further on (a rebuilt one starts at 0)
+      if (!next || next < now - 0.5 || next > now + BAR + 2) next = now + 0.15;
       while (next < now + 0.6) {
         const [bass, mel] = bars[bar % bars.length], at = next - now;
         lab(1, (v) => {
