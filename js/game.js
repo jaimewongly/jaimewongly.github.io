@@ -194,6 +194,15 @@
     }).observe(document.querySelector('.app'));
   }
 
+  // In the iOS app the notch and home-bar insets arrive a moment after the page loads, with no resize event: the
+  // window was sized for a bare screen and the page then scrolled. Watch the insets and size it again when they change.
+  if (window.ResizeObserver) {
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;left:0;top:0;width:1px;visibility:hidden;pointer-events:none;height:calc(env(safe-area-inset-top) + env(safe-area-inset-bottom))';
+    document.body.appendChild(probe);
+    new ResizeObserver(() => { if (board) board.setPx(layout()); }).observe(probe);
+  }
+
   /* ---------- picker: mode cards, labelled size and difficulty, which window ---------- */
   function renderPickers() {
     const m = S.settings.mode, doneToday = !!S.dailyDone[today()];
