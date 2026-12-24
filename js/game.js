@@ -140,7 +140,7 @@
 
   // ---------------- shows ----------------
   const SHOWS = {
-    best: { word: 'NEW HIGH SCORE!', dur: 7.2, bursts: [0.3, 1.5, 2.7, 3.9, 5.1, 6.1], beats: 14, cheer: true },
+    best: { word: 'NEW HIGH SCORE!', dur: 4.8, bursts: [0.3, 1.2, 2.1, 3.0, 3.9], beats: 10, cheer: true },   // a third shorter (Jaime): it ends right after the last beat
     close: { word: 'SO CLOSE!', dur: 2.8, bursts: [], beats: 0, cheer: false },
     duo: { word: 'WHAT A GAME!', dur: 4.8, bursts: [0.3, 1.6, 2.9], beats: 0, cheer: true },
   };
@@ -154,7 +154,7 @@
     const kind = G.duo ? 'duo' : G.newBest ? 'best' : 'close', d = SHOWS[kind];
     for (const c of S.clowns) { c.st = 0; c.a = 0; c.lit = 0; c.wob = 0; }
     show = { kind, d, t: 0, at: performance.now(), bits: [], fired: 0, beat: 0, lastCount: -1, still: reduced(), loons: [] };
-    if (kind === 'best' && !show.still) for (let i = 0; i < 7; i++) show.loons.push({ x: 0.08 + 0.84 * ((i * 0.37 + Math.random() * 0.1) % 1), at: 0.5 + i * 0.75 + Math.random() * 0.3, v: 0.3 + Math.random() * 0.1, ink: ['coral', 'butter', 'teal'][i % 3], sway: Math.random() * 6 });
+    if (kind === 'best' && !show.still) for (let i = 0; i < 7; i++) show.loons.push({ x: 0.08 + 0.84 * ((i * 0.37 + Math.random() * 0.1) % 1), at: 0.4 + i * 0.5 + Math.random() * 0.25, v: 0.3 + Math.random() * 0.1, ink: ['coral', 'butter', 'teal'][i % 3], sway: Math.random() * 6 });
     if (show.still) show.d = Object.assign({}, d, { dur: Math.min(d.dur, 2.4), bursts: [], beats: Math.min(d.beats, 4) });
     SND.music.rest(true);
     if (kind === 'best') SND.show(); else if (kind === 'duo') SND.fanfare(0.1); else SND.close(0.1);
@@ -365,7 +365,7 @@
       text(ch, x + widths[i] / 2, cy + px * 0.04 - hop, px, i % 2 ? '#e0574b' : '#f0745c'); x += widths[i];
     });
     // the scores count up
-    const k = show.still ? 1 : clamp((t - (show.kind === 'close' ? 0.5 : 1.2)) / (show.kind === 'best' ? 2.6 : show.kind === 'duo' ? 1.8 : 1.0), 0, 1), e = 1 - Math.pow(1 - k, 2), y = cy + bh / 2 + 62 + (1 - out) * H * 0.7;
+    const k = show.still ? 1 : clamp((t - (show.kind === 'close' ? 0.5 : 1.2)) / (show.kind === 'best' ? 2.0 : show.kind === 'duo' ? 1.8 : 1.0), 0, 1), e = 1 - Math.pow(1 - k, 2), y = cy + bh / 2 + 62 + (1 - out) * H * 0.7;
     const cols = G.duo ? [['You', G.scores[0] | 0], [nameOf(G.friend), G.scores[1] | 0]] : [['You scored', G.scores[0] | 0]];
     cols.forEach(([label, val], i) => {
       const cx = W / 2 + (cols.length === 1 ? 0 : (i ? 1 : -1) * Math.min(W * 0.23, 90)), w = Math.min(150, W * 0.42);
