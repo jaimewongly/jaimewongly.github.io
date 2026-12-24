@@ -1,5 +1,5 @@
 /* Sweet Sleuth chocolates, drawn in house style (flat fills, #7a4e32 outline). TRUF.svg(kind, {face, size}) -> <svg> string, 60 x 60 box.
-   Every flavour has its own mould silhouette AND its own shell (white / milk / dark), so it reads without colour. */
+   Every flavour has its own mould silhouette, so it reads without colour; the shell (white / milk / dark) helps too. */
 window.TRUF = (function () {
   "use strict";
   const O = "#7a4e32";
@@ -163,16 +163,33 @@ window.TRUF = (function () {
         `<g clip-path="url(#ss-tf${k})"><path d="M8 27 C14 22 19 25 24 22.5 C29 20 33 24 38 21.5 C43 19 47 24 52 25 V0 H8 Z" fill="#8f5d3d"/></g>` +
         `<path ${S("none")} d="${d}"/>` + (f ? face(30, 37, true) : "");
     },
+    // maple cream: maple sugar cream in a chubby milk chocolate maple leaf
+    maple: (f) =>
+      `<path ${S(SH.milk)} d="M30 7.5 L35 15.5 L39.5 13 L39.5 21 L49.5 18.5 L46.5 26.5 L50.5 29 L43 36.5 L44.5 41 L33.5 40 L30 45.5 L26.5 40 L15.5 41 L17 36.5 L9.5 29 L13.5 26.5 L10.5 18.5 L20.5 21 L20.5 13 L25 15.5 Z"/>` +
+      `<path d="M30 13 V20 M43.5 22.5 L39 25.5 M16.5 22.5 L21 25.5" stroke="#9a6236" stroke-width="1.6" stroke-linecap="round"/>` +
+      (f ? face(30, 30) : ""),
+    // vanilla bean: a wide white chocolate pillow, speckled all over with tiny vanilla seeds, a vanilla pod laid along the top
+    vanilla: (f) => {
+      const flecks = [[15, 33], [19, 30.5], [24, 34], [29, 31], [35, 33.5], [40, 30.5], [45, 33], [13.5, 39], [46.5, 39.5], [14.5, 45], [20, 46.5], [26, 47.5], [33, 47.5], [39.5, 46.5], [45.5, 44.5], [16.5, 36], [43, 36.5]];
+      return `<rect ${S(SH.white)} x="8.5" y="27" width="43" height="23" rx="9"/>` +
+        `<path d="M14 30.5 C22 29 38 29 46 30.5" fill="none" stroke="#e8d6b0" stroke-width="1.6" stroke-linecap="round"/>` +
+        flecks.map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".65" fill="#4a2c1c"/>`).join("") +
+        `<path ${S("#4a2c1c", 1.8)} d="M17 24.6 C24 22 34 21 42 21.4 C44 21.5 44.4 23.2 42.6 23.6 C34 23.8 25 24.8 18.5 26.4 C16.5 26.8 15.8 25.3 17 24.6 Z"/>` +
+        `<path d="M43.5 22.3 C46.5 21.5 47.5 19 46 17.5" fill="none" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/>` +
+        (f ? face(30, 39) : "");
+    },
   };
   const NAMES = { caramel: "Salted caramel", pbcup: "Peanut butter cup", rose: "Rose water", cherry: "Cherry cordial",
     coffee: "Coffee bean", coconut: "Coconut snow", pistachio: "Pistachio", hazelnut: "Hazelnut praline",
-    mint: "Mint leaf", orange: "Candied orange", sakura: "Cherry blossom", chestnut: "Chestnut crunch", bark: "Peppermint bark", truffle: "Cocoa truffle" };
+    mint: "Mint leaf", orange: "Candied orange", sakura: "Cherry blossom", chestnut: "Chestnut crunch", bark: "Peppermint bark", truffle: "Cocoa truffle",
+    maple: "Maple cream", vanilla: "Vanilla bean" };
   // every chocolate: the game picks each box's flavours from all of them, and the menu shows them all
   const ALL = Object.keys(D);
   const KINDS = ALL;
   // how far to lift each drawing so every chocolate's base rests at the same height (y 47),
   // just below the middle of its doily, with the frill showing in front
-  const SEAT = { caramel: -2, pbcup: -3, rose: -4, cherry: -4.5, coffee: -1, coconut: -4, pistachio: -3.5, hazelnut: -3.8, mint: -3.5, orange: -4, sakura: -3, chestnut: -0.6, bark: -2.5, truffle: -1.5 };
+  const SEAT = { caramel: -2, pbcup: -3, rose: -4, cherry: -4.5, coffee: -1, coconut: -4, pistachio: -3.5, hazelnut: -3.8, mint: -3.5, orange: -4, sakura: -3, chestnut: -0.6, bark: -2.5, truffle: -1.5,
+    maple: 1.5, vanilla: -3 };
   const seat = (kind, body) => `<g transform="translate(0 ${SEAT[kind] || 0})">${body}</g>`;
   function svg(kind, o = {}) {
     const k = ++uid, s = o.size || 40;

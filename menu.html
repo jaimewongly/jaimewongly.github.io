@@ -32,7 +32,7 @@
     <a class="menu-back" href="./">Back to the game</a>
   </div>
   <script src="js/house-icons.js?v=20261222y"></script>
-  <script src="js/truffles.js?v=20261223seat"></script>
+  <script src="js/truffles.js?v=20261225choc"></script>
   <script src="js/menu.js?v=20261222y"></script>
   <script>
     // what each chocolate is made of, and one line about it
@@ -52,6 +52,8 @@
       chestnut:  ["dark", "Chestnut cream, rolled all over in crunchy chopped nuts."],
       bark:      ["both", "Dark and white chocolate, crushed peppermint candy on top."],
       truffle:   ["dark", "Silky dark ganache, rolled by hand and dusted in cocoa."],
+      maple:     ["milk", "Creamy maple sugar filling in a milk chocolate maple leaf."],
+      vanilla:   ["white", "Smooth vanilla ganache, flecked all through with real vanilla bean."],
     };
     MENU.render(document.getElementById("grid"), TRUF.ALL.map((k) => {
       const [sh, desc] = ABOUT[k], [label, bg, ink] = SHELL[sh];
