@@ -40,6 +40,9 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 .app { position: relative; z-index: 1; }
 
 .app { max-width: 640px; margin: 0 auto; padding: 18px 12px 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+/* the house top gap: the title plate starts 26px below the notch; the buttons clear the home bar */
+.app { padding-top: max(26px, calc(env(safe-area-inset-top) + 26px)); padding-bottom: max(18px, calc(env(safe-area-inset-bottom) + 10px));
+  padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
 .top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .logo { width: 46px; height: 54px; flex: none; display: block; }
@@ -167,7 +170,7 @@ button:disabled { opacity: .45; cursor: default; transform: none; }
 .winbest { font-weight: 600; }
 
 @media (max-width: 420px) {
-  .app { padding-top: 12px; gap: 8px; }
+  .app { gap: 8px; }
   h1 { font-size: 22px; }
   .sub { font-size: 12px; }
   .logo { width: 39px; height: 46px; }
@@ -197,4 +200,45 @@ button:disabled { opacity: .45; cursor: default; transform: none; }
   .pm-card .nm { font-size: 12.5px; padding-right: 15px; white-space: nowrap; }
   .pm-card.on::after { width: 14px; height: 14px; font-size: 9px; top: 4px; right: 4px; }
   .pm-card .ds { font-size: 10.5px; }
+}
+
+/* ---------- iPads: a bigger window (layout() in game.js), the pickers and buttons a little bigger beside it ---------- */
+@media (min-width: 700px) and (min-height: 700px) {
+  .app { max-width: 860px; }
+  .pm-modes { width: min(100%, 580px); }
+  .optrow { width: min(100%, 520px); }
+  .pm-card .nm { font-size: 19px; }
+  .pm-card .ds { font-size: 14.5px; }
+  .optrow .lb { flex-basis: 84px; font-size: 15.5px; }
+  .seg button { font-size: 17px; padding: 8px 15px; }
+  .levelbar { font-size: 17px; }
+  .levelbar button { width: 42px; height: 42px; }
+  .levelbar .solved { font-size: 15.5px; }
+  .status { font-size: 16px; }
+  .timer { font-size: 21px; }
+  .tools button { font-size: 18px; padding: 10px 20px; }
+  .hint { font-size: 15.5px; }
+  #rule { font-size: 16.5px; }
+  .tip, .toast { max-width: 520px; }
+  .toast { width: min(100%, 520px); font-size: 16px; }
+  .wincard { width: min(460px, 100%); }
+  .wincard p { font-size: 18px; }
+  .winart { width: 120px; height: 142px; }
+  body::before { -webkit-mask-image: linear-gradient(90deg, #000 calc(50% - 470px), transparent calc(50% - 420px), transparent calc(50% + 420px), #000 calc(50% + 470px));
+    mask-image: linear-gradient(90deg, #000 calc(50% - 470px), transparent calc(50% - 420px), transparent calc(50% + 420px), #000 calc(50% + 470px)); }
+}
+/* iPads held sideways: everything else in a column on the left, the window fills the right (same test as layout()) */
+@media (min-width: 900px) and (min-height: 700px) and (orientation: landscape) and (pointer: coarse) {
+  .app {
+    max-width: 1400px; min-height: 100dvh; display: grid; grid-template-columns: 460px auto; column-gap: 40px; row-gap: 12px;
+    justify-content: center; align-content: center; grid-template-rows: 1fr auto auto auto auto auto 1fr;
+  }
+  .app > .hf { grid-column: 1; grid-row: 2; }
+  .app > .pickers { grid-column: 1; grid-row: 3; }
+  .app > .levelbar { grid-column: 1; grid-row: 4; }
+  .app > .status { grid-column: 1; grid-row: 5; justify-self: center; max-width: 420px; }
+  .app > .tools { grid-column: 1; grid-row: 6; }
+  .app > .notes { grid-column: 1; grid-row: 7; align-self: start; }
+  .app > .boardwrap { grid-column: 2; grid-row: 1 / -1; align-self: center; margin: 0; }
+  body::before { -webkit-mask-image: none; mask-image: none; }
 }

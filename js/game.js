@@ -168,16 +168,33 @@
   }
 
   /* ---------- layout ---------- */
+  const sideways = matchMedia('(min-width: 900px) and (min-height: 700px) and (orientation: landscape) and (pointer: coarse)');
   function layout() {
-    const vw = Math.min(document.documentElement.clientWidth, 640) - 16;
-    const top = $('wrap').getBoundingClientRect().top + window.scrollY;
-    const room = window.innerHeight - top - 118;   // leave room for the buttons below
-    const bw = Math.max(260, Math.min(600, vw, Math.max(room, Math.min(vw, 340))));
+    const cw = document.documentElement.clientWidth, tab = cw >= 700 && window.innerHeight >= 700;   // iPads: a bigger window
+    let bw;
+    if (sideways.matches) {
+      // an iPad held sideways: the pickers and buttons sit in a column on the left (css), the window fills the right
+      bw = Math.max(260, Math.min(820, window.innerHeight - 70, cw - 460 - 40 - 24 - 50));
+    } else {
+      const vw = Math.min(cw, tab ? 860 : 640) - 16;
+      const top = $('wrap').getBoundingClientRect().top + window.scrollY;
+      const room = window.innerHeight - top - (tab ? 185 : 118);   // leave room for the buttons below
+      bw = Math.max(260, Math.min(tab ? 820 : 600, vw, Math.max(room, Math.min(vw, 340))));
+    }
     document.documentElement.style.setProperty('--bw', Math.floor(bw) + 'px');
     return bw / (p.n + StarBoard.PADL + StarBoard.PADR);
   }
   let rsz;
   window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (board) board.setPx(layout()); }, 120); });
+  // iPads: when the title and pickers above the window settle (the font arrives, a picker row changes), size it
+  // again so it uses all the room
+  if (window.ResizeObserver && window.innerWidth >= 700 && window.innerHeight >= 700) {
+    let last = 0;
+    new ResizeObserver(() => {
+      const t = Math.round($('wrap').getBoundingClientRect().top + window.scrollY);
+      if (board && t !== last) { last = t; board.setPx(layout()); }
+    }).observe(document.querySelector('.app'));
+  }
 
   /* ---------- picker: mode cards, labelled size and difficulty, which window ---------- */
   function renderPickers() {

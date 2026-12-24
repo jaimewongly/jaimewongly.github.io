@@ -66,6 +66,7 @@ window.HowTo = (() => {
     onClose = cb;
     $('how').hidden = false;
     show(0);
+    $('how').querySelector('.dialog').scrollTop = 0;
     $('howNext').focus();
   }
   function close() {
@@ -75,7 +76,8 @@ window.HowTo = (() => {
   }
   $('howNext').addEventListener('click', () => (step === STEPS.length - 1 ? close() : show(step + 1)));
   $('howBack').addEventListener('click', () => step > 0 && show(step - 1));
-  $('how').addEventListener('click', (e) => { if (e.target.id === 'how') close(); });
+  // a tap anywhere closes it, the card included; only Back and Next step through it
+  $('how').addEventListener('click', (e) => { if (!e.target.closest('#howBack, #howNext')) close(); });
   document.addEventListener('keydown', (e) => {
     if ($('how').hidden) return;
     if (e.key === 'Escape') close();
