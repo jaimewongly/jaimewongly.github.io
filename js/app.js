@@ -605,6 +605,8 @@
   });
   $("opt-sound").addEventListener("change", (e) => { store.sound = e.target.checked; SND.set(store.sound); save(); });
   $("opt-mistakes").addEventListener("change", (e) => { store.mistakes = e.target.checked; save(); if (G) { refresh(true); defaultHint(); } });
+  // How to play closes on a tap anywhere: the sheet itself or the dimmed page around it (plus its button and Escape)
+  $("help").addEventListener("click", () => { if ($("help").open) $("help").close(); });
   $("help").addEventListener("close", () => { if (!store.seenHow) { store.seenHow = true; save(); } });
 
   window.addEventListener("keydown", (e) => {

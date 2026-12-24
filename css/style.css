@@ -30,7 +30,9 @@ body {
 button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 #app { display: flex; flex-direction: column; align-items: center; min-height: 100vh; min-height: 100dvh;
-  padding: 0 10px max(14px, env(safe-area-inset-bottom)); }
+  padding: max(26px, calc(env(safe-area-inset-top) + 26px)) 10px max(14px, env(safe-area-inset-bottom)); }
+/* the house header plate starts 26px below the notch (the page's top padding does it, so the header adds none) */
+#app > .hf { padding-top: 0; }
 
 /* ---------- mode cards (compact, play-first) ---------- */
 .pm-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(100%, 440px); margin: 8px auto 0; }
@@ -138,6 +140,41 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 370px) {
   .btn { padding: 0 9px; font-size: 15px; gap: 4px; }
   .controls { gap: 6px; }
+}
+/* ---------- iPad (2026-12-23) ---------- */
+/* tall tablet portrait: the board grows into the screen; buttons and words a size up beside it */
+@media (min-width: 700px) and (min-height: 1000px) {
+  .board-wrap { width: min(760px, calc(100vw - 64px), calc(100dvh - 560px)); margin-bottom: 16px; }
+}
+/* any tablet (portrait or landscape): a size up for the controls */
+@media (min-width: 700px) and (min-height: 700px) {
+  .pm-modes, .optrow { width: min(100%, 520px); }
+  .pm-card { padding: 8px 14px; }
+  .pm-card .nm { font-size: 19px; }
+  .pm-card .ds { font-size: 14.5px; }
+  .optrow .lb { flex-basis: 88px; font-size: 16px; }
+  .tab { min-height: 46px; padding: 0 16px; font-size: 18.5px; }
+  .pill { min-height: 40px; font-size: 19px; padding: 1px 14px; }
+  .pill .lbl { font-size: 16px; }
+  .controls { gap: 10px; max-width: 760px; }
+  .btn { min-height: 52px; padding: 0 20px; font-size: 19px; }
+  .hint { font-size: 17.5px; max-width: 520px; }
+  .win-card { width: min(100%, 400px); padding: 22px 22px 20px; }
+  .win-art svg { width: 144px; height: 90px; }
+  .win-card h2 { font-size: 30px; }
+  .win-card p { font-size: 19px; }
+  .sheet { width: min(92vw, 500px); font-size: 17.5px; }
+}
+/* tablet landscape: the picker and controls in a column on the left, the board fills the height on the right */
+@media (min-width: 1000px) and (min-height: 700px) and (orientation: landscape) {
+  #app { display: grid; grid-template-columns: 460px auto; grid-template-rows: 1fr repeat(8, auto) 1fr;
+    column-gap: 48px; justify-content: center; align-content: center; justify-items: center; }
+  #app > * { grid-column: 1; }
+  #app > .hf { grid-row: 2; } #modes { grid-row: 3; } #size-row { grid-row: 4; } #diff-row { grid-row: 5; }
+  #daily-row { grid-row: 6; } #app > .status { grid-row: 7; margin-top: 16px; } #app > .controls { grid-row: 8; margin-top: 8px; }
+  #hint { grid-row: 9; }
+  #app > .board-wrap { grid-column: 2; grid-row: 1 / -1; align-self: center; margin: 0;
+    width: min(calc(100dvh - 72px), calc(100vw - 560px), 900px); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
