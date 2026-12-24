@@ -1,5 +1,6 @@
 /* Cozy Arcade town (preview, town.html). Same house look as the List: one warm-brown outline, flat fills, cream
-   buttons with a hard shadow. Phone layout below 900px wide; desktop above (the wide town, desktop B from round 6). */
+   buttons with a hard shadow. Desktop layout from 900px wide held landscape (the wide town, desktop B from round 6); phone
+   layout otherwise, an upright iPad included. Keep in step with town.js WIDE. */
 html, body, button, a, input { touch-action: manipulation; }
 :root {
   --ink: #7a4e32; --soft: #9a6e50; --cream: #fffdf8; --wall: #e2f2fb; --woodl: #f9dfb0;
@@ -59,7 +60,7 @@ button { font: inherit; color: inherit; }
 .tip small { display: block; font-size: 11px; font-weight: 800; color: var(--soft); margin-top: 4px; }
 .tip i { position: absolute; left: 20px; top: -9px; width: 14px; height: 14px; background: var(--yel); border-left: 2.5px solid var(--ink); border-top: 2.5px solid var(--ink); transform: rotate(45deg); }
 /* phones: a smaller bubble, so it ends above the windmill corner's friend (bug hunt 2026-12-23) */
-@media (max-width: 899px) {
+@media not all and (min-width: 900px) and (orientation: landscape) {
   .tip { top: 50px; left: -4px; padding: 5px 9px 5px; font-size: 13px; line-height: 1.15; border-radius: 12px; }
   .tip b br:first-of-type, .tip small br { display: none; }   /* "Prefer a simple list? / Tap List." */
   .tip small { font-size: 10px; margin-top: 1px; }
@@ -178,7 +179,7 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
 }
 
 /* ---------- desktop: one header row, the wide town filling the rest; a games panel while a place is picked ---------- */
-@media (min-width: 900px) {
+@media (min-width: 900px) and (orientation: landscape) {
   :root { --hdr: 76px; }
   body { padding-bottom: 0; overflow: hidden; }
   .hdr { display: flex; align-items: center; gap: 14px; padding: 0 22px; border-bottom: 2.5px solid var(--ink); }
@@ -213,14 +214,14 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
   .tip small { margin-top: 2px; }
   .tip i { left: 10px; }
 }
-/* in between (tablets): the phone town centred, with the scenery either side */
-@media (min-width: 501px) and (max-width: 899px) {
+/* in between (tablets, and a big iPad held upright): the phone town centred, with the scenery either side */
+@media (min-width: 501px) and (max-width: 899px), (min-width: 900px) and (orientation: portrait) {
   .town { height: calc(100vh - var(--hdr) - var(--bar)); min-height: 560px; }
   .mapwrap, .map { height: 100%; }
   .map svg, .spot svg { width: 100%; height: 100%; }
 }
 /* smaller desktops: the search box shrinks to a button and opens out while typing */
-@media (min-width: 900px) and (max-width: 1099px) {
+@media (min-width: 900px) and (max-width: 1099px) and (orientation: landscape) {
   .hdr { gap: 10px; padding: 0 14px; }
   .title { font-size: 23px; }
   .search { width: 46px; padding: 0; justify-content: center; cursor: pointer; transition: width .15s; }

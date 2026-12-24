@@ -35,6 +35,11 @@ const load = (s) => new Promise((ok, no) => { const e = document.createElement("
     `<rect ${S("#e2c08f", 3.4)} x="-13" y="-16" width="26" height="6" rx="2.5"/><rect ${S("#e2c08f", 3.4)} x="-13" y="10" width="26" height="6" rx="2.5"/>` +
     `<path d="M9 2 q14 6 8 20 q-5 10 8 14" stroke="#d1879f" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>`;
   const cake = KIT.cakeK.after;
+  // Snug Lunch: a little onigiri in her paw, the game's own rice-ball mascot (nori band, rosy cheeks)
+  const onigiri = `<g transform="translate(164 198) rotate(10)"><path ${S("#fffdf7", 4)} d="M0 -26 C7 -26 26 6 26 14 C26 22 18 24 0 24 C-18 24 -26 22 -26 14 C-26 6 -7 -26 0 -26 Z"/>` +
+    `<rect ${S("#3f5a46", 3.4)} x="-11" y="6" width="22" height="18" rx="3"/>` +
+    `<circle cx="-7" cy="-4" r="2.4" fill="${O}"/><circle cx="7" cy="-4" r="2.4" fill="${O}"/><path d="M-3 1 q3 3 6 0" stroke="${O}" stroke-width="2" fill="none" stroke-linecap="round"/>` +
+    `<ellipse cx="-13" cy="1" rx="4" ry="2.6" fill="#ffb3c4"/><ellipse cx="13" cy="1" rx="4" ry="2.6" fill="#ffb3c4"/></g>`;
 
   const R = {
     "little-lagoons": { who: "capy", ward: { lei: "hibiscus" } },                 // home: yuzu and his lei
@@ -51,6 +56,7 @@ const load = (s) => new Promise((ok, no) => { const e = document.createElement("
     "dress-up": { who: "tumble", ward: { overalls: "denim", sock: "none" } },     // overalls, no sock (Jaime)
     "fours-company": { who: "mochi", ward: { bowtie: "pink" } },                  // his bow tie (Jaime)
     "double-bubble": { who: "gator", ward: { hand: "none" } },                                       // Two by Two's Sea Friends: Pickle, bare, takes over from Pepper (Jaime, 2026-12-23)
+    "snug-lunch": { who: "leelee", ward: { bow: "mustard", dimsum: "none" }, after: onigiri },        // Snug Lunch: Leelee, her bow and an onigiri (2026-12-23); Pepper is on the Bakery's cupcake Two by Two
   };
   const r = R[C];
   localStorage.removeItem("cozy.favourites");

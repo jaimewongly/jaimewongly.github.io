@@ -33,6 +33,7 @@ window.ARCADE_KIND = {
   "toy-box": "Sliding block", "sunny-slice": "Time management", "dress-up": "Dress-up", "sweet-sleuth": "Code-breaker",
   "plain-crossword": "Crossword", "balloon-heights": "Futoshiki", "kakuro": "Kakuro", "carousel": "Rotation puzzle",
   "bath-time": "Hide and seek boats", "stuffy-sort": "Sorting logic",
+  "snug-lunch": "Packing puzzle",
 };
 
 // PLACE: where each game lives in the arcade town (town.html, Jaime approved 2026-12-23). Every game on the shelf
@@ -44,14 +45,26 @@ window.ARCADE_PLACE = {
   "carrot-patch": "windmill", "tile-garden": "windmill", "lantern-festival": "windmill",
   "teacup-cryptics": "booknook", "plain-crossword": "booknook", "fours-company": "booknook", "sunny-stacks": "booknook",
   "patchwork-sums": "booknook", "kakuro": "booknook",
-  "cookie-box": "bakery", "double-bubble": "bakery", "cake-stacks": "bakery", "sweet-sleuth": "bakery", "sunny-slice": "bakery",
+  "cookie-box": "bakery", "double-bubble-frosting": "bakery", "cake-stacks": "bakery", "sweet-sleuth": "bakery", "sunny-slice": "bakery",
+  "snug-lunch": "bakery",
   "hamster-tubes": "cottage", "sock-drawer": "cottage", "yarn-paws": "cottage", "stuffy-sort": "cottage", "picross": "cottage",
   "dress-up": "cottage",
   "big-top-meadow": "fair", "carousel": "fair", "balloon-heights": "fair",
   "slitherlink": "station", "masyu": "station", "crossroads": "station", "parcel-post": "station", "circuit-trace": "station",
-  "little-lagoons": "harbour", "fish-tanks": "harbour", "toy-box": "harbour", "balance": "harbour",
+  "little-lagoons": "harbour", "double-bubble": "harbour", "fish-tanks": "harbour", "toy-box": "harbour", "balance": "harbour",
   "bath-time": "harbour",   // Ducks Ahoy!
 };
+
+// TOWN_TWINS: a game that lives in two town places, one per theme (Jaime, 2026-12-23): Two by Two's sea friends in
+// the Harbour (the game's own entry above), its cupcakes in the Bakery (the twin, with its own cover). The List keeps one
+// card per game, so the game count stays true; only town.js reads this. "main" overrides the game's own entry in the town.
+window.ARCADE_TOWN_TWINS = [
+  // q: added after the game's own url in the town (the url itself stays a bare /folder/, so the app build's rewrites
+  // still match it); Two by Two's ?theme= picks the tiles for that visit only, keeping the player's saved pick (71762c2)
+  { of: "double-bubble", id: "double-bubble-frosting", img: "img/double-bubble-frosting.jpg", q: "?theme=cupcake", color: "#ffd6e2",
+    blurb: "Slide matching cupcakes together, two by two, into fancy ones.",
+    theme: "Cupcakes", main: { theme: "Sea Friends", q: "?theme=fish", blurb: "Slide matching sea friends together, two by two, into fancy ones." } },
+];
 
 window.ARCADE_ORDER = [
   "hamster-tubes",
@@ -94,6 +107,7 @@ window.ARCADE_ORDER = [
   "chess-pals",
   "dress-up",
   "bath-time",
+  "snug-lunch",
   "flying-pig-racers",
   "lets-go-fishing",
   "moss-and-pip",
@@ -513,6 +527,10 @@ window.ARCADE_GAMES = [
   { id: "bath-time", name: "Ducks Ahoy!", url: "/bath-time/", img: "img/bath-time.jpg", blurb: "Hide your toy boats and rubber duckies, then invite any friend to take turns finding each other's.", color: "#a8dcf0", tags: ["puzzle", "cozy"],
     read: (s) => { const d = s.json("ducksahoy.v1"), r = d && d.rec && typeof d.rec === "object" ? s.vals(d.rec) : [], w = r.reduce((a, v) => a + (v && +v.w || 0), 0);
       return { stats: [w && `${w} win${w === 1 ? "" : "s"}`], cont: !!(d && d.game && d.game.phase && d.game.phase !== "over") }; } },
+  // Snug Lunch (launched 2026-12-23; the repo is bento-box locally, the address is /snug-lunch/). Cover buddy: Leelee with an onigiri.
+  { id: "snug-lunch", name: "Snug Lunch", url: "/snug-lunch/", img: "img/snug-lunch.jpg", blurb: "Fit every food into a friend's lunch box, with no gaps and nothing left over.", color: "#ffe0c2", tags: ["puzzle", "cozy"],
+    read: (s) => { const d = s.json("bentobox.v1"), n = d && d.done && typeof d.done === "object" ? s.vals(d.done).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0;
+      return { stats: [n && `${n} lunch${n === 1 ? "" : "es"} packed`], cont: !!(d && d.game && Array.isArray(d.game.pieces)) }; } },
   { id: "cake-stacks", name: "Cake Stacks", url: "/cake-stacks/", img: "img/cake-stacks.jpg", blurb: "Stack the cakes so every customer sees just the right number.", color: "#ffcfb8", tags: ["puzzle"],
     read: (s) => { const d = s.json("cakestacks:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0; return { stats: [n && `${n} order${n === 1 ? "" : "s"} served`] }; } },
   { id: "masyu", name: "Breezy Blimp", url: "/masyu/", img: "img/masyu.jpg", blurb: "Fly one loop through every cloud.", color: "#b9daf3", tags: ["puzzle"],

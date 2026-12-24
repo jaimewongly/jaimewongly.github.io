@@ -11,8 +11,15 @@
   // The first-open tip is a bubble under the List button with a ring round it (Jaime picked tip A, 2026-12-23).
 
   const T = window.TOWN_ART, IC = window.ARCADE_ICON || {};
-  const HIDDEN = window.ARCADE_HIDDEN || [], KIND = window.ARCADE_KIND || {}, PLACE = window.ARCADE_PLACE || {};
-  const GAMES = (window.ARCADE_GAMES || []).filter((g) => !HIDDEN.includes(g.id) && !g.soon);
+  const HIDDEN = window.ARCADE_HIDDEN || [], KIND = { ...(window.ARCADE_KIND || {}) }, PLACE = window.ARCADE_PLACE || {};
+  // a game can sit in two places, one per theme (games.js ARCADE_TOWN_TWINS): the twin is its own tile here, with its own
+  // cover, link, heart and New!, and shares the game's save (read), so playing either theme counts for both
+  const TWINS = window.ARCADE_TOWN_TWINS || [], GAMES = [];
+  (window.ARCADE_GAMES || []).filter((g) => !HIDDEN.includes(g.id) && !g.soon).forEach((g) => {
+    const tw = TWINS.filter((t) => t.of === g.id);
+    GAMES.push(tw.length && tw[0].main ? { ...g, ...tw[0].main } : g);
+    tw.forEach((t) => { const { main, ...own } = t; GAMES.push({ ...g, ...own }); KIND[t.id] = KIND[t.id] || KIND[g.id]; });
+  });
   const BY = new Map(GAMES.map((g) => [g.id, g]));
   const $ = (id) => document.getElementById(id);
   const q = new URLSearchParams(location.search);
@@ -137,9 +144,15 @@
   }
 
   // ---------- the map ----------
-  // Every position comes from a layout table in town-art.js (TOWN_ART.LAYOUTS): "phone" below 900px wide (tablets get
-  // it centred with scenery either side), "wide" from 900px (desktop B, round 6). One draw() serves both.
-  const wide = () => matchMedia("(min-width: 900px)").matches;
+  // Every position comes from a layout table in town-art.js (TOWN_ART.LAYOUTS): "wide" (desktop B, round 6) from 900px
+  // wide held landscape; else "phone" (tablets, and an iPad held upright, get it centred with scenery either side, so a
+  // 1024 x 1366 iPad isn't letterboxed). One draw() serves both. Keep WIDE in step with town.css's media queries.
+  const WIDE = "(min-width: 900px) and (orientation: landscape)";
+  const wide = () => matchMedia(WIDE).matches;
+  // Haptics (the iPhone app only: its app-bridge.js defines window.cozyHaptic; on the website nothing happens):
+  // select on tapping a building or a game, light on a heart and on swapping a building (Jaime, 2026-12-23)
+  const buzz = (k) => { try { if (window.cozyHaptic) window.cozyHaptic(k); } catch (x) { /* fine */ } };
+  const verb = () => (matchMedia("(hover: hover) and (pointer: fine)").matches ? "click" : "tap");   // a touch iPad taps
   let open = null;   // the place picked on desktop: its sign goes pink and it sits lit in a pale spotlight
   let view = null;   // what the map was last drawn with: { layout, viewBox, aspect }
   function counts() { const c = {}; T.ORDER.forEach((id) => { c[id] = places[id].length; }); return c; }
@@ -217,7 +230,7 @@
 
   // ---------- tiles and sheets ----------
   const heart = (g) => `<button type="button" class="h" data-fav="${g.id}" aria-pressed="${isFav(g)}" aria-label="Favourite ${esc(g.name)}">${isFav(g) ? IC.heartOn || "" : IC.heartOff || ""}</button>`;
-  const tile = (g) => `<li class="t"><a href="${g.url}" data-id="${g.id}" aria-label="Play ${esc(g.name)}"><img src="${g.img}" alt="" loading="lazy" decoding="async" width="480" height="480">
+  const tile = (g) => `<li class="t"><a href="${g.url}${g.q || ""}" data-id="${g.id}" aria-label="Play ${esc(g.name)}${g.theme ? `, ${esc(g.theme)}` : ""}"><img src="${g.img}" alt="" loading="lazy" decoding="async" width="480" height="480">
     ${played(g) ? "" : `<span class="new">New!</span>`}<b>${esc(g.name)}</b><i>${esc(KIND[g.id] || "")}</i></a>${heart(g)}</li>`;
   const X = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6,6 L18,18 M18,6 L6,18" stroke="#7a4e32" stroke-width="3" stroke-linecap="round"/></svg>`;
   const CHECK = `<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5,12 L10,17 L19,7" fill="none" stroke="#7a4e32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -229,7 +242,7 @@
     const p = T.PLACES[id], list = places[id];
     const hop = nextStop(id);
     return `<div class="sh">${T.icon(id, pick[id], 52, 52)}<div><h2 id="sheet-h">${esc(p.name)}</h2><p>${list.length} games · ${esc(p.sub)}</p></div><button type="button" class="x" data-close aria-label="Close">${X}</button></div>
-      <ul class="grid">${list.map(tile).join("")}${wide() && hop ? `<li class="t hop"><button type="button" data-place="${hop}">${T.icon(hop, pick[hop], 44, 40)}<b>Next stop: ${esc(T.PLACES[hop].name)}</b><small>or click any place on the map</small></button></li>` : ""}</ul>`;
+      <ul class="grid">${list.map(tile).join("")}${wide() && hop ? `<li class="t hop"><button type="button" data-place="${hop}">${T.icon(hop, pick[hop], 44, 40)}<b>Next stop: ${esc(T.PLACES[hop].name)}</b><small>or ${verb()} any place on the map</small></button></li>` : ""}</ul>`;
   }
   function favBody() {
     const list = favGames();
@@ -377,7 +390,7 @@
     const t = e.target.closest && e.target.closest(".tap");
     pressed = false; swallowUntil = 0; clearTimeout(press);
     if (!t || !swappable().includes(t.dataset.place)) return;
-    press = setTimeout(() => { pressed = true; if (navigator.vibrate) try { navigator.vibrate(10); } catch (x) { /* fine */ } openSheet("edit", t.dataset.place); }, 550);
+    press = setTimeout(() => { pressed = true; buzz("select"); if (navigator.vibrate) try { navigator.vibrate(10); } catch (x) { /* fine */ } openSheet("edit", t.dataset.place); }, 550);
   });
   ["pointerup", "pointercancel", "pointerleave"].forEach((n) => document.addEventListener(n, () => { clearTimeout(press); if (pressed && n === "pointerup") swallowUntil = Date.now() + 600; }));
   document.addEventListener("contextmenu", (e) => { if (e.target.closest && e.target.closest(".tap")) e.preventDefault(); });
@@ -386,25 +399,25 @@
     if (tipShown === "A" && !el.closest("[data-view]")) { dismissTip(); if (el.closest(".tap")) return; }
     const fav = el.closest("[data-fav]");
     if (fav) {
-      e.preventDefault();
+      e.preventDefault(); buzz("light");
       const on = toggleFav(fav.dataset.fav);
       fav.setAttribute("aria-pressed", on); fav.innerHTML = on ? IC.heartOn || "" : IC.heartOff || "";
       header(); if (sheetKind === "favs" || (wide() && open === "clock")) refreshSheet();
       return;
     }
     const tap = el.closest(".tap, [data-place]");
-    if (tap) { e.preventDefault(); const id = tap.dataset.place; openSheet(id === "clock" ? (wide() ? "place" : "favs") : "place", id); return; }
+    if (tap) { e.preventDefault(); buzz("select"); const id = tap.dataset.place; openSheet(id === "clock" ? (wide() ? "place" : "favs") : "place", id); return; }
     const jump = el.closest("[data-jump]");
     if (jump) { const box = $("sheet").querySelector(".sheet-in"), row = $("er-" + jump.dataset.jump), tabs = box && box.querySelector(".etabs");
       if (box && row) { clearTimeout(jumpLock); jumpLock = setTimeout(() => { jumpLock = 0; }, 700); box.scrollTo({ top: row.offsetTop - (tabs ? tabs.offsetHeight + 6 : 0), behavior: "smooth" }); } markTab(jump.dataset.jump); return; }
     if (el.closest("[data-reset]")) { put("cozy.town", { v: 1 }); swappable().forEach((id) => { delete pick[id]; }); refreshSheet(); render(); return; }
     const sw = el.closest("[data-swap]");
-    if (sw) { savePick(sw.dataset.swap, sw.dataset.v); refreshSheet(); render(); return; }
+    if (sw) { buzz("light"); savePick(sw.dataset.swap, sw.dataset.v); refreshSheet(); render(); return; }
     if (el.closest("[data-close]")) { if (wide() && $("sheet").hidden) { open = null; showPanel(); render(); } else closeSheet(); return; }
     if (el.closest("#dim")) { closeSheet(); return; }
     const view = el.closest("[data-view]");
     if (view) { put("arcade.view", view.dataset.view); put("arcade.towntip", String(Date.now())); return; }
-    const a = el.closest("a[data-id]"); if (a) { go(e, a); return; }
+    const a = el.closest("a[data-id]"); if (a) { buzz("select"); go(e, a); return; }
     if (wide() && open && el.closest("#map") && $("sheet").hidden) { open = null; showPanel(); render(); }
   });
   document.addEventListener("keydown", (e) => {
