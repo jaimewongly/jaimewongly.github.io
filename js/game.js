@@ -986,7 +986,7 @@
     if (!el) {
       el = document.createElement("div");
       el.id = "wake-hint"; el.setAttribute("role", "status");
-      el.style.cssText = "position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:9999;padding:10px 18px;" +
+      el.style.cssText = "position:fixed;left:50%;bottom:max(28px, calc(env(safe-area-inset-bottom) + 10px));transform:translateX(-50%);z-index:9999;padding:10px 18px;" +
         "border-radius:999px;background:#fff4e3;color:#7a4e32;border:3px solid #7a4e32;box-shadow:0 4px 0 #7a4e32;" +
         "font:600 15px/1.2 Fredoka,system-ui,sans-serif;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s";
       document.body.appendChild(el);
