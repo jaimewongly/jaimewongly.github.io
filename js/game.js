@@ -288,7 +288,7 @@
   function afterChange(quiet) {
     const was = cur.prev, info = analyse();
     cur.prev = info;
-    if (info.pairs.length > was.pairs.length) AU.play("pair");
+    if (info.pairs.length > was.pairs.length) { AU.play("pair"); if (!info.won) AU.buzz("light", 0.09); }   // on the second plink
     // a newly filled drawer only cheers when its two socks are the right ones (Jaime got cheered for a wrong drawer)
     const goodNew = [...info.full].filter((r) => !was.full.has(r) && cur.G.cellsOf[r].every((i) => (cur.st[i] === S) === (cur.P.sol[i] === 1)));
     if (goodNew.length) setTimeout(() => AU.play("drawer"), 120);
@@ -319,6 +319,7 @@
     if (cur.st[i] === v) return false;
     cur.st[i] = v; lastPainted = i;
     AU.play(v === S ? "sock" : v === E ? "dot" : "clear", { step: stroke ? stroke.count : 0, drag });
+    AU.buzz("select");   // one tick per square changed, also each new square of a drag
     if (stroke) stroke.count++;
     return true;
   }
@@ -369,14 +370,14 @@
 
   function undo() {
     if (!cur || !cur.hist.length || cur.won) return;
-    cur.st = cur.hist.pop(); cur.focus = null; AU.play("undo");
+    cur.st = cur.hist.pop(); cur.focus = null; AU.play("undo"); AU.buzz("light");
     cur.prev = analyse(); render(); persist();
   }
   $("undo").onclick = undo;
   $("restart").onclick = () => {
     if (!cur || cur.won) return;
     ask("Start over?", "This clears every sock and dot (the clock keeps going).", "Start over", () => {
-      cur.hist.push(snapshot()); cur.st = new Int8Array(cur.G.N); cur.focus = null; cur.prev = analyse();
+      cur.hist.push(snapshot()); cur.st = new Int8Array(cur.G.N); cur.focus = null; cur.prev = analyse(); AU.buzz("light");
       say(opener(), "idle"); render(); persist();
     });
   };
@@ -424,6 +425,8 @@
     $("board").innerHTML = A.board(regionsGrid(), cellsFor(info, cur.st, true), { cell: 56, colorOf: (r) => cur.colors[r] }).svg;
     say("All paired up! You're a laundry legend.", "happy");
     AU.play("win");
+    // haptics: medium on the solve (40 ms after the last sock's tick) and on the win tune's happy chord
+    AU.buzz("medium", 0.035); AU.buzz("medium", 0.4);
     // reduced motion: the card shows at once and every pair is already on the line
     const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     // every pair on the board gives off a spray of stars and sparkles, one pair after another; the
@@ -444,7 +447,10 @@
       $("winTumble").innerHTML = tumbleSvg("happy", { sockHat: true });
       $("winOv").classList.remove("admiring"); $("winOv").hidden = false; $("playLine").style.visibility = "hidden"; $("play").classList.add("won"); winOverBoard();
       // the surprise: a washing machine springs up under the card and bursts open in suds and socks (js/wash.js)
-      SD_WASH.start($("winOv"), $("winOv").querySelector(".ovc"), { calm, sound: () => AU.play("wash") });
+      // haptics follow the wash's sound: a light tap on each hop's thud, heavy as the door bursts open, and
+      // success on the "done" ding at the very end (reduced motion: no wash show, success as the card opens)
+      SD_WASH.start($("winOv"), $("winOv").querySelector(".ovc"), { calm, sound: () => { AU.play("wash"); [["light", 1.1], ["light", 1.59], ["heavy", 1.8], ["success", 2.5]].forEach(([k, at]) => AU.buzz(k, at)); } });
+      if (calm) AU.buzz("success", 0.3);
       // every pair hops up onto the clothesline, one clip at a time. When they don't all fit on one
       // line at full size, the socks shrink a little and wrap onto a second (or third) line.
       const line = $("winLine"), list = info.pairs, n = list.length, w = line.clientWidth || 390, PW = 66, RH = 76;

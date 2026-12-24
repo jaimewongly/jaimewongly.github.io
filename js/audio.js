@@ -171,6 +171,14 @@ window.SD_AUDIO = (function () {
     tap: (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: "triangle", lp: 3200, attack: 0.002 }),
   };
 
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts: notes start at currentTime + 0.005 + at. Buzzes follow their own
+  // switch, not the sound switch, so a muted game still buzzes.
+  function buzz(kind, at = 0) {
+    if (!window.cozyHaptic) return;
+    const ms = Math.round((0.005 + at) * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
   function play(kind, opt = {}) {
     if (!on) return;
     if (actx && (audioStale || actx.state !== "running") && opt.drag) hintTap();
@@ -201,5 +209,5 @@ window.SD_AUDIO = (function () {
       if (kind === "clip") { tick(0, 0.8, 2000 + (step % 6) * 160); tone(587 * Math.pow(2, (step % 8) / 12), 0.01, 0.12, "triangle", 0.1); }
     } catch (e) { /* no sound, no problem */ }
   }
-  return { play, setOn: (v) => { on = v; }, isOn: () => on, setToast: (f) => { toastFn = f; } };
+  return { play, buzz, setOn: (v) => { on = v; }, isOn: () => on, setToast: (f) => { toastFn = f; } };
 })();
