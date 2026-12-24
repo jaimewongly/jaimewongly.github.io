@@ -165,7 +165,7 @@ body:not(.mu-cards-big) .mu-door-card small { font-size: 11.5px; }
 .mu-scene.jar #muJar > :last-child { animation: mu-cookie 1.8s ease-in-out; transform-box: fill-box; transform-origin: center; }
 .mu-bg .mu-gull { opacity: 0; } .mu-scene.gull .mu-gull { animation: mu-gull 5s linear; }
 .mu-bg .mu-swirl { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; } .mu-scene.sip .mu-swirl { animation: mu-swirl 2.4s ease-out .9s; }
-@keyframes mu-sip1 { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 30%, 62% { transform: translate(7px, -36px) rotate(-16deg); } }
+@keyframes mu-sip1 { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 30%, 62% { transform: translate(var(--sx, 7px), var(--sy, -36px)) rotate(-16deg); } }
 .mu-scene.sip .mu-bg .mu-sip { animation: mu-sip1 2s ease-in-out; }
 /* hints (js/museum.js): one untried thing gives a tiny nudge; a flat sparkle beside another; the one-time tip bubble */
 @keyframes mu-nudge { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-7deg); } 55% { transform: rotate(6deg); } 80% { transform: rotate(-3deg); } }
@@ -181,6 +181,7 @@ body:not(.mu-cards-big) .mu-door-card small { font-size: 11.5px; }
 .mu-tip { position: absolute; z-index: 8; margin: 0; transform: translate(-50%, -100%); max-width: 62%; padding: 7px 12px 8px; border-radius: 14px; background: var(--cream); border: 2.5px solid var(--ink); font-size: 13.5px; font-weight: 900; line-height: 1.2; text-align: center; white-space: nowrap; pointer-events: none; transition: opacity .4s; }
 .mu-tip::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 11px; height: 11px; margin-left: -6px; background: var(--cream); border-right: 2.5px solid var(--ink); border-bottom: 2.5px solid var(--ink); transform: rotate(45deg); }
 .mu-tip.bye { opacity: 0; }
+.mu-room-cafe .mu-tip { white-space: normal; max-width: 29%; padding: 6px 8px 7px; font-size: 12.5px; }
 .mu-room-bugzoo .mu-tip { transform: translate(-50%, 0); } .mu-room-bugzoo .mu-tip::after { bottom: auto; top: -8px; transform: rotate(225deg); }
 @media (min-width: 560px) { .mu-tip { font-size: 17px; padding: 9px 16px 10px; } }
 /* the scarab and its ball, across the ground every 40 seconds */
@@ -206,8 +207,12 @@ body:not(.mu-cards-big) .mu-door-card small { font-size: 11.5px; }
 .mu-scene .mu-fg { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 6; }
 .mu-fx { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
 .mu-fx i { position: absolute; left: 0; top: 0; }
-.mu-flake { width: 6px; height: 5px; margin: -2.5px 0 0 -3px; border-radius: 2.5px; border: 1px solid var(--ink); background: #f1b24a; }
-.mu-flake.f1 { background: #e8826f; } .mu-flake.f2 { background: #c98a4b; width: 5px; }
+.mu-flake { width: 10px; height: 8px; margin: -4px 0 0 -5px; border-radius: 4px 5px 3px 5px; border: 1.6px solid var(--ink); background: #f59a3c; }
+.mu-flake.f1 { background: #f6cf6a; border-radius: 5px 3px 5px 4px; } .mu-flake.f2 { background: #e8704a; width: 9px; }
+/* the food shaker: a little tub that tips twice over the water where you tapped */
+.mu-shaker { width: 22px; height: 28px; margin: -14px 0 0 -11px; transform-origin: 50% 50%; rotate: 150deg; animation: mu-shake 1.5s ease-in-out both;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 28'%3E%3Crect x='3' y='7' width='16' height='19' rx='3.5' fill='%23fff1dc' stroke='%237a4e32' stroke-width='2'/%3E%3Crect x='3' y='12' width='16' height='8' fill='%23f59a3c' stroke='%237a4e32' stroke-width='1.6'/%3E%3Crect x='2' y='2' width='18' height='6' rx='2.5' fill='%23e8826f' stroke='%237a4e32' stroke-width='2'/%3E%3C/svg%3E") center / contain no-repeat; }
+@keyframes mu-shake { 0%, 100% { rotate: 150deg; translate: 0 0; } 25%, 65% { rotate: 164deg; translate: 0 4px; } 45%, 85% { rotate: 140deg; translate: 0 -2px; } }
 .mu-pbub { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; border: 1.6px solid var(--cream); }
 /* the backdrops: swaying vines and kelp, rising bubbles, breathing light, drifting motes, twinkling dew, the hermit crab, steam, a sip, a sail */
 @keyframes mu-pong { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
@@ -218,7 +223,7 @@ body:not(.mu-cards-big) .mu-door-card small { font-size: 11.5px; }
 @keyframes mu-dew { 0%, 58%, 100% { transform: scale(0); } 72% { transform: scale(1); } 86% { transform: scale(.7); } }
 @keyframes mu-crab { 0% { transform: translateX(0) scaleX(1); } 44% { transform: translateX(-58px) scaleX(1); } 50% { transform: translateX(-58px) scaleX(-1); } 94% { transform: translateX(0) scaleX(-1); } 100% { transform: translateX(0) scaleX(1); } }
 @keyframes mu-steam { 0% { transform: translateY(4px); opacity: 0; } 30% { opacity: .9; } 100% { transform: translateY(-10px); opacity: 0; } }
-@keyframes mu-sip { 0%, 76%, 100% { transform: translate(0, 0) rotate(0deg); } 83%, 91% { transform: translate(7px, -36px) rotate(-16deg); } }
+@keyframes mu-sip { 0%, 76%, 100% { transform: translate(0, 0) rotate(0deg); } 83%, 91% { transform: translate(var(--sx, 7px), var(--sy, -36px)) rotate(-16deg); } }
 @keyframes mu-sail { from { transform: translateX(-92px); } to { transform: translateX(40px); } }
 .mu-bg .mu-pong { animation: mu-pong 4s ease-in-out infinite; }
 .mu-bg .mu-sway, .mu-hall-art .mu-sway { animation: mu-sway 6.5s ease-in-out infinite alternate; }
@@ -313,6 +318,6 @@ body.mu-open { overflow: hidden; }
   .mu-cell b { font-size: 17px; }
   .mu-card .nav { font-size: 15px; } .mu-card .nav button { width: 52px; height: 48px; } .mu-card .close { height: 50px; font-size: 18px; }
   body:not(.mu-cards-big) .mu-door-card { min-height: 64px; } body:not(.mu-cards-big) .mu-door-card small { font-size: 14px; }
-  .mu-flake { width: 8px; height: 7px; } .mu-pbub { width: 10px; height: 10px; }
+  .mu-flake { width: 13px; height: 10px; margin: -5px 0 0 -6.5px; } .mu-shaker { width: 30px; height: 38px; margin: -19px 0 0 -15px; } .mu-pbub { width: 10px; height: 10px; }
 }
 @media (min-width: 900px) and (min-height: 900px) { :root { --col: 720px; } }

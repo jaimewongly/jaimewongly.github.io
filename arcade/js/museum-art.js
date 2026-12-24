@@ -54,10 +54,9 @@
   // Head and shoulders in a 100 x 116 box. Name plates carry the first name only.
   // Faces use the cast's own eyes (a tall dark oval on a cream oval, one small light), so the people match the friends.
   // EASY TO CHANGE: each person's `outfit` is [which outfit, main colour, trim colour]; the outfits are in OUTFITS.
-  // o.iris: a colour for the eye: a ring of it round a big dark pupil (left out, the cast's plain dark eye).
-  // o.lash: one little lash at each outer corner, as the cast has.
+  // the cast's plain dark eyes. o.lash: one little lash at each outer corner, as the cast has.
   const eyesOf = (o = {}) => [40.5, 59.5].map((x, i) => { const d = i ? 1 : -1;
-    return `<ellipse cx="${x}" cy="57.5" rx="3.5" ry="5.5" fill="#fffaf2"/>${o.iris ? `<ellipse cx="${x}" cy="57.5" rx="2.7" ry="4.7" fill="${o.iris}" stroke="${INK}" stroke-width=".8"/><ellipse cx="${x}" cy="57.8" rx="1.8" ry="3.6" fill="${INK}"/>` : `<ellipse cx="${x}" cy="57.5" rx="2.4" ry="4.5" fill="${INK}"/>`}<circle cx="${x + .8}" cy="55.2" r=".9" fill="#fff"/>${o.lash ? Ln(`M${x + d * 2.7},53.6 l${d * 3},-2.4`, INK, 1.8) : ""}`; }).join("");
+    return `<ellipse cx="${x}" cy="57.5" rx="3.5" ry="5.5" fill="#fffaf2"/><ellipse cx="${x}" cy="57.5" rx="2.4" ry="4.5" fill="${INK}"/><circle cx="${x + .8}" cy="55.2" r=".9" fill="#fff"/>${o.lash ? Ln(`M${x + d * 2.7},53.6 l${d * 3},-2.4`, INK, 1.8) : ""}`; }).join("");
   const cheeks = `<ellipse cx="31" cy="66.5" rx="5" ry="3" fill="${CH}"/><ellipse cx="69" cy="66.5" rx="5" ry="3" fill="${CH}"/>`;
   const mouth = `<path d="M46,67 Q50,71 54,67" fill="none" ${S(2.2)}/>`;
   const brows = (col) => Ln("M36.5,48.5 Q40.5,46.6 44.5,48.2 M55.5,48.2 Q59.5,46.6 63.5,48.5", col, 1.8);
@@ -99,7 +98,7 @@
     Han: {
       mat: MAT, line: "Chief Beetle Finder and Bug Catcher. She played every single game and found every beetle.",
       outfit: ["explorer", "#cdbf8c", "#b5a56e"],   // khaki field shirt
-      lash: true, iris: "#5a94d6",   // blue eyes, big pupils; take `iris` out for the cast's plain dark eyes
+      lash: true,
       headBeetle: true,              // the ladybird on her head
       draw(v) {
         const c = { ...this, ...v };
@@ -174,7 +173,7 @@
   // No guest and no table food here (Jaime, round 3: the café arch was too busy): the friend is met inside the café.
   // Three archways in one row at the same depth; through each, a plain-silhouette glimpse of the room (nothing is
   // given away here: the real things, found and not, are inside the rooms). Portraits above, one over each arch.
-  const TOP = 84, FLOOR = 560, END = 668, ATOP = 250, A1 = [12, 124], A2 = [139, 251], A3 = [266, 378];
+  const TOP = 84, FLOOR = 560, END = 772, ATOP = 250, A1 = [12, 124], A2 = [139, 251], A3 = [266, 378];
   function hall(o) {
     const fishAt = [["clownfish", 22, 318, 38, 0], ["jellyfish", 76, 308, 36, 0], ["pufferfish", 42, 358, 46, 0], ["betta", 20, 410, 40, 1], ["whale", 54, 424, 58, 0], ["goldfish", 78, 384, 32, 1], ["starfish", 26, 478, 26, 0]];
     const fishes = fishAt.map(([id, x, y, w, flip]) => `<svg x="${x}" y="${y}" width="${w}" height="${w * .75}" viewBox="-4 -3 128 96">${flip ? `<g transform="translate(120 0) scale(-1 1)">${o.fish(id)}</g>` : o.fish(id)}</svg>`).join("");
@@ -233,7 +232,7 @@
       ${frame(cx - 31, 127, 62, 72, `<svg x="${cx - 31}" y="127" width="62" height="72" viewBox="0 2 100 116"><rect x="0" y="2" width="100" height="116" fill="${PEOPLE[name].mat}"/>${PEOPLE[name].draw()}</svg>`)}
       <rect x="${cx - 27}" y="217" width="54" height="17" rx="4.5" fill="${BRASS}" ${S(1.8)}/>${txt(cx, 229.6, name, 11.5)}
       <rect x="${cx - 46}" y="102" width="92" height="134" fill="transparent"/></g>`;
-    const diamonds = [[574, 60, 8, 0], [596, 72, 10, 36], [622, 86, 12, 0], [652, 102, 14, 51]].map(([y, w, h, off]) => {
+    const diamonds = [[574, 60, 8, 0], [596, 72, 10, 36], [622, 86, 12, 0], [652, 102, 14, 51], [688, 120, 17, 0], [730, 140, 20, 70], [778, 162, 23, 0]].map(([y, w, h, off]) => {
       let d = ""; for (let x = -w + off; x < 400 + w; x += w * 2) d += `M${x},${y} l${w / 2},${-h} l${w / 2},${h} l${-w / 2},${h} Z `;
       return `<path d="${d}" fill="#ecdcbf"/>`;
     }).join("");
@@ -247,7 +246,13 @@
       ${aqua}${cafe}${bugs}
       ${rim(A1)}${rim(A2)}${rim(A3)}
       <path d="M0,${FLOOR} H390" ${S(3)}/>
-      ${post(131.500, 618, -1)}${post(258.500, 618, 1)}
+      ${o.rug === "rug"
+        ? `<ellipse cx="195" cy="668" rx="158" ry="62" fill="${INK}"/><ellipse cx="195" cy="665" rx="158" ry="62" fill="#e8826f" ${S(2.6)}/><ellipse cx="195" cy="665" rx="144" ry="53" fill="none" stroke="#fff1dc" stroke-width="5"/><ellipse cx="195" cy="665" rx="131" ry="45" fill="#f6b3a6"/><ellipse cx="195" cy="665" rx="131" ry="45" fill="none" stroke="${GOLD}" stroke-width="2.6" stroke-dasharray=".1 7" stroke-linecap="round"/>
+          <path d="M195,633 L253,665 L195,697 L137,665 Z" fill="#fff1dc" ${S(2)}/><path d="M195,644 L233,665 L195,686 L157,665 Z" fill="#e8826f" ${S(1.8)}/><ellipse cx="195" cy="665" rx="12" ry="6.500" fill="${GOLD}" ${S(1.6)}/>
+          ${[[96, 665], [294, 665], [128, 644], [262, 644], [128, 686], [262, 686]].map(([x, y]) => `<path d="M${x},${y - 6} l8,6 l-8,6 l-8,-6 Z" fill="#bfe7e4" ${S(1.4)}/>`).join("")}`
+        : `<path d="M157,${FLOOR + 1.500} H233 L292,${END} H98 Z" fill="#e0564a"/><path d="M165,${FLOOR + 1.500} L112,${END} M225,${FLOOR + 1.500} L278,${END}" stroke="${GOLD}" stroke-width="4"/><path d="M157,${FLOOR + 1.500} L98,${END} M233,${FLOOR + 1.500} L292,${END}" ${S(2.6)}/>
+          ${[600, 650, 706].map((y) => { const w = 8 + (y - FLOOR) * .1; return `<path d="M195,${y - w * .5} l${w},${w * .5} l${-w},${w * .5} l${-w},${-w * .5} Z" fill="${GOLD}" ${S(1.5)}/>`; }).join("")}`}
+      ${post(o.rug === "rug" ? 60 : 118, 636, -1)}${post(o.rug === "rug" ? 330 : 272, 636, 1)}
       ${brassPlate(68, 262, 84, "Aquarium")}${brassPlate(195, 262, 60, "Café")}${brassPlate(322, 262, 74, "Bug Zoo")}
       ${done.aquarium ? star(110, 262) : ""}${done.cafe ? star(225, 262) : ""}${done.bugzoo ? star(359, 262) : ""}
       ${door(A1, "aquarium", "Go into the Aquarium")}${door(A2, "cafe", "Go into the Café")}${door(A3, "bugzoo", "Go into the Bug Zoo")}
@@ -302,7 +307,7 @@
       <g transform="translate(314 ${SY})"><rect x="-9" y="-24" width="18" height="24" rx="5" fill="#fff1dc" ${S(2)}/><rect x="-7" y="-29" width="14" height="6" rx="2" fill="${GOLD}" ${S(2)}/><path d="M-5,-17 h10 M-5,-12 h10 M-5,-7 h10" stroke="#8a5c40" stroke-width="2.4" stroke-linecap="round" stroke-dasharray=".1 3.3"/></g>
       <g transform="translate(348 ${SY})"><path d="M-8,0 l2,-12 h12 l2,12 Z" fill="#f39a8b" ${S(2)}/><path d="M0,-12 C-12,-16 -13,-30 -4,-33 C-2,-26 0,-20 0,-12 C0,-22 4,-30 11,-31 C14,-22 8,-14 0,-12" fill="#8fcf8a" ${S(2)}/></g></g>`;
     // the window: sky, a hill, the sea and a little boat; a scalloped coral valance
-    const WX = 284, WY = 160, WW = 84, WH = 84, sc = (WW + 20) / 6;
+    const WX = 284, WY = 156, WW = 84, WH = 76, sc = (WW + 20) / 6;
     let val = `M${WX - 10},${WY - 10} H${WX + WW + 10} V${WY + 8}`; for (let i = 0; i < 6; i++) val += ` q${-sc / 2},10 ${-sc},0`;
     const win = `<g data-play="window" class="mu-play"><rect x="${WX - 6}" y="${WY - 6 + 3}" width="${WW + 12}" height="${WH + 12}" rx="6" fill="${INK}"/><rect x="${WX - 6}" y="${WY - 6}" width="${WW + 12}" height="${WH + 12}" rx="6" fill="${WOOD2}" ${S(2.4)}/>
       <clipPath id="muClipWin"><rect x="${WX}" y="${WY}" width="${WW}" height="${WH}" rx="2"/></clipPath>
@@ -317,9 +322,9 @@
       <rect x="${WX - 10}" y="${WY + WH + 4}" width="${WW + 20}" height="7" rx="3" fill="${WOOD2}" ${S(2.2)}/></g>`;
     // a chalk board of today's special, under the window
     const dn = String(o.drink ? o.drink.name : "").replace(/^an? /, "").toUpperCase().split(" ");
-    const special = `<g transform="translate(${WX - 1} ${WY + WH + 14})"><rect x="0" y="2.500" width="86" height="50" rx="5" fill="${INK}"/><rect x="0" y="0" width="86" height="50" rx="5" fill="${WOOD2}" ${S(2.2)}/><rect x="5" y="5" width="76" height="40" rx="2.500" fill="#6b4a3a" ${S(1.6)}/>
-      ${txt(43, 16.500, "TODAY", 8, { fill: "#f6cf8a", ls: "1.6" })}<path d="M24,20.500 H62" stroke="#f6cf8a" stroke-width="1.300" stroke-linecap="round"/>
-      ${dn.length > 1 ? txt(43, 30.500, dn[0], 9, { fill: "#fff1dc", ls: ".6" }) + txt(43, 40.500, dn.slice(1).join(" "), 9, { fill: "#fff1dc", ls: ".6" }) : txt(43, 36, dn[0] || "TEA", 11, { fill: "#fff1dc", ls: ".8" })}</g>`;
+    const special = `<g transform="translate(${WX - 1} ${WY + WH + 13})"><rect x="0" y="2.500" width="86" height="42" rx="5" fill="${INK}"/><rect x="0" y="0" width="86" height="42" rx="5" fill="${WOOD2}" ${S(2.2)}/><rect x="5" y="5" width="76" height="32" rx="2.500" fill="#6b4a3a" ${S(1.6)}/>
+      ${txt(43, 15, "TODAY", 7.500, { fill: "#f6cf8a", ls: "1.6" })}
+      ${dn.length > 1 ? txt(43, 24.500, dn[0], 8, { fill: "#fff1dc", ls: ".6" }) + txt(43, 33, dn.slice(1).join(" "), 8, { fill: "#fff1dc", ls: ".6" }) : txt(43, 30, dn[0] || "TEA", 11, { fill: "#fff1dc", ls: ".8" })}</g>`;
     // the pink pendant lamp (the one glimpsed from the hall), hanging between the menu and the shelf
     const lamp = `<g class="mu-sway" style="transform-origin:167px 16px"><path d="M167,16 V84" ${S(2)}/><path d="M149,104 C149,76 185,76 185,104 Z" fill="#f39a8b" ${S(2.4)}/><circle cx="167" cy="107" r="4.500" fill="#ffe08a" ${S(1.8)}/></g>`;
     const CY = 404;   // the counter top
@@ -332,6 +337,7 @@
       : `<g transform="translate(62 ${CY})"><path d="M-5,0 V-6 H5 V0 Z" fill="${CREAM}" ${S(2.2)}/><ellipse cx="0" cy="-6" rx="33" ry="5.500" fill="${CREAM}" ${S(2.4)}/>
         <g id="muDomeCake"><path d="M-19,-8 V-22 C-19,-28 19,-28 19,-22 V-8 Z" fill="#f9e3c4" ${S(2.2)}/><path d="M-19,-21 C-19,-28 19,-28 19,-21 C13,-16 9,-21 3,-17 C-3,-21 -9,-16 -19,-21 Z" fill="#ffd6e0" ${S(1.8)}/><circle cx="0" cy="-29" r="3" fill="#ff8a9a" ${S(1.4)}/></g>
         <path d="M-29,-8 C-29,-70 29,-70 29,-8" fill="#eef8f8" fill-opacity=".4" ${S(2.4)}/><circle cx="0" cy="-57" r="3.200" fill="${GOLD}" ${S(2)}/><path d="M-21,-26 C-20,-38 -14,-47 -6,-51" fill="none" stroke="${CREAM}" stroke-width="2.4" stroke-linecap="round"/></g>`;
+    const plaque = `<rect x="147" y="${CY + 50}" width="96" height="22" rx="5" fill="${BRASS}" ${S(2)}/><rect x="150" y="${CY + 53}" width="90" height="16" rx="3" fill="none" stroke="${BRASS2}" stroke-width="1.2"/>${txt(195, CY + 65.400, "THE CAFÉ", 10.500, { ls: "1.6" })}`;
     const counter = `<g>
       <rect x="-4" y="${CY + 12}" width="398" height="86" fill="${WOOD}"/><path d="M-4,${CY + 24} H394" stroke="${BRASS}" stroke-width="2.6"/>
       ${[20, 112, 204, 296].map((x) => `<rect x="${x}" y="${CY + 34}" width="76" height="50" rx="6" fill="${WOOD2}" ${S(2.2)}/><rect x="${x + 8}" y="${CY + 42}" width="60" height="34" rx="3" fill="none" stroke="#8a5c40" stroke-width="2"/>`).join("")}
@@ -373,7 +379,7 @@
       <rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" rx="6" fill="#fdfaf2" ${S(2.4)}/>
       ${shelves.map((y) => `<path d="M${cx + 1.2},${y} h${cw - 2.4}" stroke="${BRASS2}" stroke-width="5"/><path d="M${cx + 1.2},${y - 2.5} h${cw - 2.4}" stroke="${INK}" stroke-width="1.4"/>`).join("")}
       <g id="muCafeServer"></g>
-      ${counter}
+      ${counter}${plaque}
       <rect x="0" y="490" width="390" height="210" fill="#f8efdc"/><path d="${tile.join(" ")}" fill="#ecdcbf"/><path d="M0,490 H390" ${S(2.8)}/>
       ${plant}
       <ellipse cx="${tx + 14}" cy="${ty + 50}" rx="92" ry="17" fill="#f6c9b8"/><ellipse cx="${tx + 14}" cy="${ty + 50}" rx="80" ry="12.5" fill="none" stroke="#f39a8b" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round"/>
@@ -477,7 +483,7 @@
   const ZOO = { w: 390, h: 980, spots: [], shade: "deep" };
   (function () {
     const add = (list) => list.forEach(([x, y, r, w]) => ZOO.spots.push([x, y, r || 0, w ? 2 : 0]));
-    add([[180, 424, 0, 1], [212, 484, -8], [180, 544, 0, 1], [212, 604, -6], [180, 664, 0, 1], [212, 716, -10]]);                 // up the trunk
+    add([[180, 424, 0, 1], [212, 484, -8], [180, 544, 0, 1], [212, 594, -6], [180, 670, 0, 1], [212, 716, -10]]);                 // up the trunk
     add([[196, 96, 0], [112, 142, -24], [170, 134, 10], [228, 134, -12], [282, 142, 22]]);                                            // the crown, row by row
     add([[56, 204, -40], [112, 197, 16], [168, 190, -80, 1], [224, 190, 6], [280, 197, -14], [336, 204, 36]]);
     add([[40, 258, -30], [102, 256, 90, 1], [164, 251, -18], [226, 251, 4], [288, 256, -90, 1], [350, 258, 28]]);
@@ -576,6 +582,9 @@
       ${P("M152,790 C138,794 118,806 104,820 C122,822 142,816 158,810 Z", "#b07a52", 2.6)}${P("M242,790 C256,794 274,804 290,820 C272,822 254,816 238,810 Z", "#b07a52", 2.6)}${P("M184,792 C180,800 176,812 176,822 C186,820 196,812 200,800 Z", "#a57048", 2.4)}
       ${P("M168,470 C164,462 170,454 178,456 C184,450 194,454 192,462 C198,468 192,476 184,474 C178,480 168,478 168,470Z", "#9ccf7c", 2.2)}${P("M204,660 C200,652 206,644 214,646 C220,640 230,646 226,654 C230,662 222,668 216,664 C210,668 204,666 204,660Z", "#9ccf7c", 2.2)}
       ${swag(166, 596, 226, 560, 8)}${swag(166, 716, 228, 690, 8)}
+      <!-- the gold plaque, hung on a nail between two beetle perches (it matches THE REEF on the tank) -->
+      ${Ln("M176,622 L196,611 L216,622", INK, 2)}<circle cx="196" cy="611" r="2.6" fill="${BRASS2}" ${S(1.6)}/>
+      <rect x="164" y="623.500" width="64" height="20" rx="5" fill="${INK}"/><rect x="164" y="621" width="64" height="20" rx="5" fill="${BRASS}" ${S(2)}/><rect x="167" y="624" width="58" height="14" rx="3" fill="none" stroke="${BRASS2}" stroke-width="1.2"/>${txt(196, 634.800, "BUG ZOO", 9.500, { ls: "1.3" })}
       ${P("M160,712 C154,760 132,796 92,826 C124,830 152,820 170,800 Z", "#b07a52", 2.8)}${P("M234,712 C240,760 262,796 300,826 C268,830 242,820 224,800 Z", "#b07a52", 2.8)}${Ln("M158,740 C150,776 134,800 112,818 M236,740 C244,776 260,800 282,818", "#96633f", 2.4)}
       ${swag(104, 530, 166, 640, 10, M2)}${swag(226, 470, 296, 580, 12, M2)}
       <!-- the crown: big leaves breaking its edge, a dark layer under, the leaves, light tufts on top -->

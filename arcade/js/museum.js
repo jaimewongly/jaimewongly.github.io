@@ -20,9 +20,9 @@
 
   // ---------- the three rooms ----------
   const ROOMS = {
-    aquarium: { kind: "fish", name: "Aquarium", things: "sea friends", plaque: "Sea friends", game: "Two by Two", hint: "Tap a sea friend to read its plaque. Tap the water to feed them. The chest, the crab, the bubble stone and the glass are worth a tap too." },
-    cafe: { kind: "cupcake", name: "Café", things: "cupcakes", plaque: "The cupcake menu", game: "Two by Two", hint: "Tap a cupcake to read its plaque. Try the bell, the cookie jar, the cup and the window too." },
-    bugzoo: { kind: "beetle", name: "Bug Zoo", things: "beetles", plaque: "The beetle book", game: "Beetle Match", hint: "Tap a beetle to read its plaque. Tap the ground, the flower, the trunk or the leaves and see." },
+    aquarium: { kind: "fish", name: "Aquarium", things: "sea friends", plaque: "Sea friends", game: "Two by Two", hint: "Tap a sea friend for its plaque. Tap the water, the chest and more to play." },
+    cafe: { kind: "cupcake", name: "Café", things: "cupcakes", plaque: "The cupcake menu", game: "Two by Two", hint: "Tap a cupcake for its plaque. Try the bell, the jar, the cup and the window." },
+    bugzoo: { kind: "beetle", name: "Bug Zoo", things: "beetles", plaque: "The beetle book", game: "Beetle Match", hint: "Tap a beetle for its plaque. Tap the ground, the flower, the trunk or the leaves." },
   };
   const ORDER = ["aquarium", "cafe", "bugzoo"];
 
@@ -54,10 +54,20 @@
     if (typeof s !== "string" || !/^\s*<svg[\s>]/.test(s)) return "";
     return s.replace(/^\s*<svg/, `<svg x="${box.x.toFixed(1)}" y="${box.y.toFixed(1)}" width="${box.w.toFixed(1)}" height="${box.h.toFixed(1)}"`);
   }
+  // where a friend's mouth is in the scene: a little under the middle of the closet's head circle for that friend
+  const MOUTH = {};   // [dx, dy] nudges in the friend's own drawing units, for any friend whose mouth is not where the head circle says
+  function mouthOf(id, box) {
+    const V = window.COZY_VISIT; let h = null; try { h = V && V.faceBox(id); } catch (e) { h = null; }
+    const v = typeof h === "string" ? h.trim().split(/[\s,]+/).map(Number) : null; if (!v || v.length < 4 || v.some(isNaN)) return null;
+    const n = MOUTH[id] || [0, 0], k = box.w / 300;
+    return [box.x + (v[0] + v[2] / 2 + n[0] + 50) * k, box.y + (v[1] + v[3] * .6 + n[1] + 40) * k];
+  }
   function seatGuest() {
     const c = $("muCafeGuest"); if (c) c.innerHTML = friendSvg(guest, A.stand(...A.CAFE.guest));
     const b = $("muCafeServer"); if (b) b.innerHTML = friendSvg(server, A.stand(...A.CAFE.server));
-    const d = $("muCafeDrink"); if (d) d.classList.toggle("mu-sip", !!guest);
+    const d = $("muCafeDrink"); if (d) { d.classList.toggle("mu-sip", !!guest); const m = guest && mouthOf(guest.id, A.stand(...A.CAFE.guest));
+      // the cup rests at about (286, 631) in the scene; lifted, its rim comes just left of the guest's mouth
+      if (m) { const k = A.CAFE.table[2]; d.style.setProperty("--sx", ((m[0] - 23 - 286) / k).toFixed(1) + "px"); d.style.setProperty("--sy", ((m[1] + 3 - 631) / k).toFixed(1) + "px"); } }
     const sc = $("mu-scene"); if (sc && route.room === "cafe" && guest) sc.setAttribute("aria-label", `The café. ${guest.name} is in today, with ${drink.name} and ${treat.name}.${server ? ` ${server.name} is behind the counter.` : ""}`);
   }
   const addScript = (src, then) => { const s = document.createElement("script"); s.src = src; s.async = true; s.onload = then; document.head.appendChild(s); };
@@ -67,7 +77,9 @@
       Promise.resolve(V.ready).then(() => {
         const cast = (V.friends() || []).filter((f) => f && typeof f.id === "string");
         if (!cast.length) return;
-        guest = pick(cast); server = cast.length > 1 ? pick(cast.filter((f) => f.id !== guest.id)) : null; seatGuest();
+        server = cast.find((f) => f.id === "rosie") || null;   // Rosie the teapot keeps the café: always her behind the counter
+        const want = (/[?&]guest=([\w-]+)/.exec(location.search) || [])[1];   // ?guest=<id> seats one friend, for checking sizes
+        const others = cast.filter((f) => !server || f.id !== server.id); guest = others.find((f) => f.id === want) || pick(others) || null; seatGuest();
       }).catch(() => { /* the table stays set, with nobody at it */ });
     });
   }
@@ -149,7 +161,7 @@
   // ---------- the entrance hall ----------
   function drawHall() {
     const done = {}; ORDER.forEach((id) => { const c = D.count(ROOMS[id].kind); done[id] = c.of > 0 && c.got >= c.of; });
-    $("mu-hall-art").innerHTML = A.hall({ fish: (id) => F.inner(id), cake: cakeUrl, drink, treat, done });
+    $("mu-hall-art").innerHTML = A.hall({ fish: (id) => F.inner(id), cake: cakeUrl, drink, treat, done, rug: /[?&]rug=rug\b/.test(location.search) ? "rug" : "runner" });   // ?rug=rug shows the other rug, for comparing
     const thumb = { aquarium: F.draw("clownfish"), cafe: cakeUrl(1) ? `<img src="${cakeUrl(1)}" alt="">` : "", bugzoo: `<img src="../beetle-match/img/beetles/golden.svg" alt="">` };
     const fill = { aquarium: "#cfeaf7", cafe: "#ffe9c4", bugzoo: "#dcefc4" };
     $("mu-cards").innerHTML = ORDER.map((id) => `<button type="button" class="mu-door-card" data-room="${id}">
@@ -170,7 +182,7 @@
     const c = D.count(R.kind), full = c.of > 0 && c.got >= c.of;
     $("mu-room").className = "mu-view mu-room-" + id;
     $("mu-all").innerHTML = `${A.ICON.plaque}<span class="t">${esc(R.plaque)}<small>${c.got} of ${c.of} found<i> in ${esc(R.game)}</i></small></span><span class="go">See all${A.ICON.next}</span>`;
-    $("mu-hint").textContent = id === "aquarium" && calm() ? R.hint.replace(/ Tap the water to feed them\./, "") : R.hint;
+    $("mu-hint").textContent = id === "aquarium" && calm() ? "Tap a sea friend for its plaque." : R.hint;
     sc.setAttribute("role", "group"); sc.setAttribute("aria-label", "The " + R.name);
     if (id === "aquarium") {
       const T = A.TANK; sc.style.setProperty("--ar", T.w / T.h);
@@ -231,9 +243,9 @@
     cafe: [["bell", 196, 384, 1], ["cup", 300, 606, 1], ["jar", 252, 352, 1], ["window", 300, 176, 0]],
     bugzoo: [["fruit", 300, 962, 0], ["flower", 128, 786, 1], ["trunk", 196, 620, 0], ["canopy", 250, 112, 0]],
   };
-  // who gives the tip, and where the bubble sits (scene units, the bubble's foot): the café's counter friend (or, with
-  // nobody in, the bell), the aquarium's hermit crab, and in the bug zoo the beetle at the very top of the tree
-  const TIP_AT = { aquarium: [196, 566], cafe: [300, 322], bugzoo: [196, 150] };
+  // who gives the tip, and where the bubble sits (scene units: its foot, or in the bug zoo its top): Rosie behind the
+  // café counter, the aquarium's hermit crab, and in the bug zoo the tree itself (the tail points up into its crown)
+  const TIP_AT = { aquarium: [196, 566], cafe: [326, 318], bugzoo: [196, 392] };
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode: hints just repeat */ } return null; };
   const found = (() => { const v = store("cozy.museum.found"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; })();
   const isTried = (room, toy) => Array.isArray(found[room]) && found[room].indexOf(toy) >= 0;
@@ -378,16 +390,19 @@
       fish.forEach((f) => {
         f.t += dt;
         if (f.mode === "feed") {
-          let best = null, bd = 1e9; flakes.forEach((b) => { if (b.gone) return; const d = Math.hypot(b.x - f.x, b.y - f.y); if (d < bd) { bd = d; best = b; } });
-          if (!best) { f.mode = "swim"; return; }
-          const side = Math.abs(best.x - f.x) > 5 ? sign(best.x - f.x) : f.dir, far = seek(f, best.x - side * f.w * .36, best.y, f.w >= 120 ? 26 : 40, dt);
-          if (far < 4) { best.gone = true; best.life = Math.min(best.life, best.age + .15); const a = f.mv.firstElementChild; if (a) { a.classList.remove("nib"); void a.offsetWidth; a.classList.add("nib"); } blip("nib"); }
+          // its own flake (never one another feeder is after), two bites at most, and never longer than a few seconds
+          f.dt += dt; let best = null, bd = 1e9; flakes.forEach((b) => { if (b.gone || (b.by && b.by !== f && b.by.mode === "feed")) return; const d = Math.hypot(b.x - f.x, b.y - f.y); if (d < bd) { bd = d; best = b; } });
+          if (!best || f.dt > 9 || f.eat >= 2) { f.mode = "swim"; return; }
+          best.by = f;
+          let side = Math.abs(best.x - f.x) > 5 ? sign(best.x - f.x) : f.dir; if (best.x - side * f.w * .36 < T.left + f.w * .3) side = -1; else if (best.x - side * f.w * .36 > T.right - f.w * .3) side = 1;
+          const far = seek(f, best.x - side * f.w * .36, best.y, f.w >= 120 ? 34 : 52, dt); if (far < 12) f.dir = side;
+          if (far < 4) { f.eat++; best.gone = true; best.life = Math.min(best.life, best.age + .15); const a = f.mv.firstElementChild; if (a) { a.classList.remove("nib"); void a.offsetWidth; a.classList.add("nib"); } blip("nib"); }
         } else if (f.mode === "dart") {   // away from the tap, quick; then back for a curious look; then on with the day
           f.dt += dt;
-          if (f.dt < 1.1) seek(f, f.ax, f.ay, 95, dt); else if (f.dt < 5) { const far = seek(f, f.px, f.py, 22, dt); if (far < 2 && f.dt < 3.6) f.dt = 3.6; } else f.mode = "swim";
+          if (f.dt < 1.1) seek(f, f.ax, f.ay, 95, dt); else if (f.dt < 4) { const far = seek(f, f.px, f.py, 26, dt); if (far < 2 && f.dt < 3) f.dt = 3; } else f.mode = "swim";
         } else if (f.mode === "chase") {
           if (!f.big || bits.indexOf(f.big) < 0) { f.mode = "swim"; return; }
-          seek(f, f.big.x + f.off, f.big.y + 26, 40, dt);
+          seek(f, f.big.x + f.off, f.big.y + 30 + Math.abs(f.off) * .5, 40, dt);
         } else if (f.mode === "dance") {
           f.dt += dt; const a = f.dt * 2 * Math.PI / 6.5 + f.ph, r = Math.min(1, f.dt / 2), cy = (k1.hy + k2.hy) / 2;
           seek(f, 195 + 52 * r * Math.cos(a), cy + 26 * r * Math.sin(a), 44, dt);
@@ -396,8 +411,8 @@
           if (f.x < f.x0 - 1) f.dir = 1; else if (f.x > f.x1 + 1) f.dir = -1;
           if (f.wait > 0) { f.wait -= dt; if (f.wait <= .2 && !f.turned) { f.dir = -f.dir; f.turned = true; } }
           else { f.x += f.dir * f.speed * dt; if ((f.dir < 0 && f.x <= f.x0) || (f.dir > 0 && f.x >= f.x1)) { f.wait = .7; f.turned = false; } }   // at the glass: a half-second pause, then the turn
-          f.y += lim(f.hy + 8 * Math.sin(f.t * .42) - f.y, 14 * dt);
-        } else if (f.kind === "surface") { seek(f, f.hx + 9 * Math.sin(f.t * .21), f.hy + 4 * Math.sin(f.t * .7), 16, dt); if (Math.abs(f.x - f.hx) < 12) f.dir = 1; }
+          { const gy = f.hy + 8 * Math.sin(f.t * .42) - f.y; f.y += lim(gy, Math.max(14, Math.min(90, Math.abs(gy) * 1.1)) * dt); }
+        } else if (f.kind === "surface") { { const tx = f.hx + 9 * Math.sin(f.t * .21), ty = f.hy + 4 * Math.sin(f.t * .7); seek(f, tx, ty, Math.max(16, Math.min(90, Math.hypot(tx - f.x, ty - f.y) * 1.1)), dt); } if (Math.abs(f.x - f.hx) < 12) f.dir = 1; }
         else if (f.kind === "drift") { f.x = f.hx + 6 * Math.sin(f.t * .2); f.y = f.hy + 60 * Math.sin(f.t * .11); }
         else if (f.kind === "nest") { const out = f.t % 11 > 6.5 && f.t % 11 < 9.6; const far = seek(f, f.hx + (out ? 30 : 0), f.hy - (out ? 44 : 0), 24, dt); if (!out && far < 1) f.dir = 1; }
       });
@@ -421,18 +436,20 @@
       const [cx, cy, crr] = T.play.chest, [sx, sy, sr] = T.play.stone;
       if (Math.hypot(x - cx, y - cy) < crr) { tried("aquarium", "chest"); if (ready("chest", 5200)) { blip("creak"); flash(sc, "chest", 4200); if (!still) for (let j = 0; j < 7; j++) bit("mu-pbub", cx + (j - 3) * 5, cy - 22, (j - 3) * 2.2, -24 - (j % 3) * 5, 2.4, .25 + j * .08); } return true; }
       if (Math.hypot(x - sx, y - sy) < sr) { tried("aquarium", "stone"); if (ready("stone", 6000)) { blip("pop");
-        if (!still) { bit("mu-bigbub", sx, sy - 14, 0, -30, 60); const big = bits[bits.length - 1]; big.big = true; swimmers().map((f) => [Math.hypot(f.x - sx, f.y - sy), f]).sort((a, b) => a[0] - b[0]).slice(0, 3).forEach(([, f], k) => { f.mode = "chase"; f.big = big; f.off = (k - 1) * 22; f.wait = 0; f.turned = true; }); } } return true; }
+        if (!still) { bit("mu-bigbub", sx, sy - 14, 0, -30, 60); const big = bits[bits.length - 1]; big.big = true; swimmers().map((f) => [Math.hypot(f.x - sx, f.y - sy), f]).sort((a, b) => a[0] - b[0]).slice(0, 3).forEach(([, f], k) => { f.mode = "chase"; f.big = big; f.off = (k - 1) * 44; f.wait = 0; f.turned = true; }); } } return true; }
       if (x < T.left + 26 || x > T.right - 26 || y < T.surface - 20) {   // the glass
         tried("aquarium", "glass"); if (still || !ready("glass", 3200)) return true; blip("tap");
-        swimmers().filter((f) => Math.hypot(f.x - x, f.y - y) < 150).forEach((f) => { f.mode = "dart"; f.dt = 0; const d = Math.hypot(f.x - x, f.y - y) || 1; f.ax = Math.max(T.left + 40, Math.min(T.right - 40, f.x + (f.x - x) / d * 110)); f.ay = Math.max(T.top - 30, Math.min(T.bottom + 30, f.y + (f.y - y) / d * 60)); f.px = Math.max(T.left + 46, Math.min(T.right - 46, x + (x < 195 ? 1 : -1) * (30 + f.w * .5))); f.py = Math.max(T.top - 30, Math.min(T.bottom + 40, y)); f.wait = 0; f.turned = true; });
+        swimmers().filter((f) => Math.hypot(f.x - x, f.y - y) < 150).forEach((f, k, all) => { f.mode = "dart"; f.dt = 0; const d = Math.hypot(f.x - x, f.y - y) || 1; f.ax = Math.max(T.left + 40, Math.min(T.right - 40, f.x + (f.x - x) / d * 110)); f.ay = Math.max(T.top - 30, Math.min(T.bottom + 30, f.y + (f.y - y) / d * 60)); f.px = Math.max(T.left + 46, Math.min(T.right - 46, x + (x < 195 ? 1 : -1) * (30 + f.w * .5))); f.py = Math.max(T.top - 30, Math.min(T.bottom + 40, y + (k - (all.length - 1) / 2) * 46)); f.wait = 0; f.turned = true; });   // each comes back to its own spot by the glass, one above the other
         return true; }
       return false;
     }
     // flakes at the tap; the nearest few swimmers come up for them
     function feed(x, y) {
       if (still || x < T.left + 6 || x > T.right - 6 || y < T.surface - 14 || y > T.sand || food().length > 14) return false;
-      for (let j = 0; j < 6; j++) bit("mu-flake f" + (j % 3), Math.max(T.left + 8, Math.min(T.right - 8, x + (j - 2.5) * 7 + (Math.random() - .5) * 6)), T.surface + 4 + Math.random() * 6, 0, 11 + Math.random() * 5, 60, j * .06);
-      fish.filter((f) => (f.kind === "lane" || f.kind === "surface") && f.mode === "swim").map((f) => [Math.hypot(f.x - x, (f.y - T.surface) * .6), f]).sort((a, b) => a[0] - b[0]).slice(0, 4).forEach(([, f]) => { f.mode = "feed"; f.wait = 0; f.turned = true; });
+      // a little shaker tips over the water above the tap, and six flakes drift down from it, spread well apart
+      const sx = Math.max(T.left + 30, Math.min(T.right - 30, x)); bit("mu-shaker", sx, T.surface - 20, 0, 0, 1.5);
+      for (let j = 0; j < 6; j++) bit("mu-flake f" + (j % 3), Math.max(T.left + 12, Math.min(T.right - 12, sx + (j - 2.5) * 15 + (Math.random() - .5) * 8)), T.surface + 2 + Math.random() * 8, 0, 13 + Math.random() * 6, 22, .35 + j * .09);
+      fish.filter((f) => (f.kind === "lane" || f.kind === "surface") && f.mode === "swim").map((f) => [Math.hypot(f.x - x, (f.y - T.surface) * .6), f]).sort((a, b) => a[0] - b[0]).slice(0, 4).forEach(([, f]) => { f.mode = "feed"; f.dt = 0; f.eat = 0; f.wait = 0; f.turned = true; });
       tried("aquarium", "feed"); blip("drop"); return true;
     }
     let last = 0;

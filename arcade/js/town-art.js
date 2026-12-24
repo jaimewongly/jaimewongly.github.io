@@ -2365,8 +2365,8 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
     }
     if (v === 3) {   // the boathouse: seaside timber, on its own little pier
       return `
-      <path d="M-7,27 V34 M7,27 V34" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/>
-      <path d="M-7,1 H7 V28 H-7Z" fill="${WOOD}" ${S}/><path d="M-7,8 H7 M-7,15 H7 M-7,22 H7" ${S15}/>
+      <path d="M60,1 V9 M74,1 V9" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M40,-4 H78 V2 H40Z" fill="${WOOD}" ${S}/><path d="M50,-4 V2 M59,-4 V2 M68,-4 V2" ${S15}/>
       <path d="M-32,-38 H32 V-4 H-32Z" fill="${WOODL}" ${S}/>
       <path d="M-31,-30 H31 M-31,-22 H31 M-31,-14 H31" stroke="#e3c48c" stroke-width="1.6"/>
       <path d="M-39,-36 L-25,-60 H25 L39,-36Z" fill="${BLUE}" ${S}/><path d="M-32,-48 H32" ${S15}/>
@@ -2411,7 +2411,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
   }
   const MUSEUM_BOX = [-48, -90, 96, 100];
   const MUSEUM_LOOKS = [["museum-hall", "Stone hall"], ["glass-dome", "Glass dome"], ["clock-gallery", "Clock gallery"], ["boathouse", "Boathouse"], ["rotunda", "Rotunda garden"], ["whale-hall", "Whale hall"]]
-    .map(([id, name], i) => ({ id, name, draw: () => museumArt(i), box: id === "boathouse" ? [-59, -80, 118, 118] : MUSEUM_BOX }));
+    .map(([id, name], i) => ({ id, name, draw: () => museumArt(i), box: id === "boathouse" ? [-50, -100, 132, 114] : MUSEUM_BOX }));
   // the sand it stands on: a little headland that flows out of the beach behind it. t is where the shore's edge is
   // (in the museum's own units); the fill runs up over that edge so the two join with no line between them.
   const museumSand = (t = -35) => { const d = `M-92,${t - 4} C-72,${t - 4} -62,${t + 6} -58,${t + 22} C-56,${t + 36} -52,6 -40,9 Q0,16 40,9 C52,6 56,${t + 36} 58,${t + 22} C62,${t + 8} 70,${t} 90,${t}`;
