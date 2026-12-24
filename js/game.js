@@ -268,7 +268,15 @@
     for (let l = 1; l <= n; l++) arts.push(tileFor(th, l).art);
     window.__winLen = TBT_WIN.play({ theme: settings.theme, arts, minis: [...collEl.children], board: boardEl,
       // sounds follow the show: a rising merge note as each friend lands, then the win tune at the big moment
-      onCue: (name, n) => (name === "hop" ? sound("merge", n + 1) : (WIN_BUZZ[settings.theme === "cupcake" ? "cupcake" : "fish"].forEach(([k, at]) => buzz(k, at)), sound("win"))),
+      onCue: (name, n) => {
+        const cake = settings.theme === "cupcake";
+        // haptics in the show: a light tap as each cupcake lands on the stand (medium for the big one on top;
+        // the fish only swim into place, so no tap); medium as the chest flies open; light as the crown's bubble pops
+        if (name === "hop") { if (cake) buzz(n === 10 ? "medium" : "light"); sound("merge", n + 1); }
+        else if (name === "open") buzz("medium");
+        else if (name === "pop") buzz("light");
+        else { WIN_BUZZ[cake ? "cupcake" : "fish"].forEach(([k, at]) => buzz(k, at)); sound("win"); }
+      },
       title: `You made a ${info.name}!`, text: `That's the ${2 ** level} tile. Stop here, or keep going for even fancier ones.`,
       buttons: [["Keep going", "primary", () => { state.keepGoing = true; hideOverlay(); save(); }], ["New game", "", () => { hideOverlay(); newGame(); }]] });
   }

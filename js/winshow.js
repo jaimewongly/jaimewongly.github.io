@@ -12,6 +12,7 @@ window.TBT_WIN = (() => {
   const O = "#7a4e32";
   let layer = null, anims = [], cues = [], timers = [], onCue = null, skipper = null;
   // sound cues: the game plays a note as each friend lands and the win tune at the big moment
+  // ("hop" n: friend n lands or arrives; "open": the chest flies open; "pop": the crown's bubble pops; "finale")
   const cue = (at, name, n) => cues.push([at, name, n]);
   const el = (tag, css, html) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (html) e.innerHTML = html; return e; };
   function A(node, frames, delay, duration, easing = "linear", fill = "both") {
@@ -188,6 +189,7 @@ window.TBT_WIN = (() => {
     A(heap, [{ opacity: 0 }, { opacity: 1 }], 990, 40);
     // coins and gems fountain out as the lid flies open, and fall right off the bottom of the screen
     burst(inner, 180, 290, 1000, 56, (i) => (i * 7) % 5 < 2 ? gem(i, 16 + (i * 5) % 9) : coin(12 + (i * 3) % 8), { sp: 400, spread: 620, dur: 2300, thrown: true });
+    cue(1000, "open");
     // the ring: ten friends round the Rainbowfish
     const CX = 180, CY = 142, RX = 138, RY = 104, T0 = 1450, STEP = 225, SWIM = 900, MX = 180, MY = 290;
     const ring = el("div", `position:absolute;left:0;top:0;width:0;height:0;translate:${CX}px ${CY}px`); inner.appendChild(ring);
@@ -226,6 +228,7 @@ window.TBT_WIN = (() => {
     A(bb, [{ scale: 1, opacity: 1 }, { scale: 1.35, opacity: 1, offset: 0.7 }, { scale: 1.5, opacity: 0 }], TCR + RISE + 120, 140, "ease-out", "forwards");
     const POPT = TCR + RISE + 260;
     burst(inner, hx, hy - 30, POPT - 40, 14, (i) => el("i", `width:${7 + i % 3 * 3}px;height:${7 + i % 3 * 3}px;margin:-5px;border-radius:50%;background:#eefaff;box-shadow:0 0 0 1.8px ${O}`));
+    cue(POPT - 40, "pop");
     A(cb, [{ translate: `${hx}px ${hy - 34}px`, rotate: "0deg" }, { translate: `${hx}px ${hy}px`, rotate: "-8deg" }], POPT, 200, "cubic-bezier(.5,0,.9,.5)", "forwards");
     A(cb, [{ rotate: "-8deg" }, { rotate: "8deg" }, { rotate: "-4deg" }, { rotate: "0deg" }], POPT + 200, 500, "ease-out", "forwards");
     A(big, [{ scale: "1 1" }, { scale: "1.12 0.84" }, { scale: "0.95 1.07" }, { scale: "1 1" }], POPT + 200, 420, "ease-out", "forwards");
