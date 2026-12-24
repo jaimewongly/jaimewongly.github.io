@@ -283,13 +283,27 @@ window.GEMS = (function () {
       sparkle(s.sp[0], s.sp[1] - 0.5, 2.6);
   }
 
+  // Art pass (2026-12-24, Jaime: "I kind of like the gems having faces"): Gem buddies are now the Brilliant
+  // cuts (same outlines, same flat light and shade) with a little house face on the table.
+  const BUDDY_CUTS = Object.assign({}, CUTS.v21, { blue: ["diamond", "p"] }); // the simple cut leaves the diamond's table clear for its face
+  function buddy(kind) {
+    const s = SHAPES[BUDDY_CUTS[kind][0]], cx = s.c[0], cy = s.c[1] + (kind === "purple" ? 0.4 : kind === "blue" ? 0.2 : 1), ck = kind === "purple" ? 6.8 : 7.6;
+    // the cut gem without its big sparkle (it sat on the eyes); a smaller one goes up by the rim instead
+    const gem = cutGem(kind, BUDDY_CUTS, JEWEL2, "bud").replace(/<path d="M[\d.]+ [\d.]+ Q[^"]+" fill="#fff"\/>$/, "");
+    const sx = kind === "purple" ? 20 : s.c[0] + (s.sp[0] - s.c[0]) * 1.25, sy = kind === "purple" ? 13.5 : s.c[1] + (s.sp[1] - s.c[1]) * 1.25 - 0.6;
+    return gem + sparkle(+sx.toFixed(1), +sy.toFixed(1), 2.3) +
+      `<ellipse cx="${cx - ck}" cy="${cy + 3.4}" rx="2.5" ry="1.6" fill="#ffb0c0"/><ellipse cx="${cx + ck}" cy="${cy + 3.4}" rx="2.5" ry="1.6" fill="#ffb0c0"/>` +
+      `<circle cx="${cx - 4.6}" cy="${cy}" r="1.7" fill="${INK}"/><circle cx="${cx + 4.6}" cy="${cy}" r="1.7" fill="${INK}"/>` +
+      `<path d="M${cx - 1.8} ${cy + 2.6} q1.8 1.8 3.6 0" fill="none" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/>`;
+  }
+
   // Jaime kept two sets (2026-12-20): Brilliant (the v2.1 cut gems) and Gem buddies. The other cut
   // patterns stay in the code above (the style sheet, ornament and icons still use some of them).
   const SETS = {
     v21:     { name: "Brilliant", blurb: "Classic cut gems in bright jewel colours", draw: (k) => cutGem(k, CUTS.v21, JEWEL2, "b21") },
-    faces:   { name: "Gem buddies", blurb: "Cute house-style gems with little faces", draw: (k) => face(k) },
+    faces:   { name: "Gem buddies", blurb: "The same cut gems with little faces", draw: (k) => buddy(k) },
   };
-  const DEFAULT_SET = "v21"; // Brilliant v2.1, Jaime's pick (2026-12-20)
+  const DEFAULT_SET = "faces"; // Gem buddies since the art pass (2026-12-24); Brilliant stays as the other set
 
   const svg = (inner, vb) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb || "0 0 40 40"}">${inner}</svg>`;
   const cache = new Map();

@@ -8,8 +8,8 @@
   --accent: #b4569a;      /* berry: titles, picked mode */
   --accent-soft: #f6e3f7; /* picked mode card fill */
   --shadow: #14173a;      /* deep navy flat shadow (Midnight sky, Jaime's pick 2026-12-20) */
-  --cell-a: #fffaf3;
-  --cell-b: #e6e8f6;     /* cream with a soft navy-tint check (Jaime's pick on Midnight sky) */
+  --cell-a: #303b80;
+  --cell-b: #3b4794;     /* art pass: a navy velvet jewellery tray with a soft check, so every gem colour pops */
   --board: 360px;         /* set by game.js to fit the screen */
 }
 * { box-sizing: border-box; }
@@ -107,10 +107,11 @@ body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height
 /* ---- the board ---------------------------------------------------------------------------------- */
 .board {
   position: relative; width: var(--board); height: var(--board);
-  border: 3px solid var(--ink); border-radius: 20px; background: var(--paper); box-shadow: 0 5px 0 var(--shadow);
+  border: 3px solid var(--ink); border-radius: 20px; background: #fff1cf; box-shadow: 0 5px 0 var(--shadow);
   touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
 }
 .cells, .gems, .fx { position: absolute; inset: 6px; }
+.cells { box-shadow: 0 0 0 2px var(--ink); }
 .cells { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); border-radius: 13px; overflow: hidden; }
 .cells i:nth-child(16n + 1), .cells i:nth-child(16n + 3), .cells i:nth-child(16n + 5), .cells i:nth-child(16n + 7),
 .cells i:nth-child(16n + 10), .cells i:nth-child(16n + 12), .cells i:nth-child(16n + 14), .cells i:nth-child(16n + 16) { background: var(--cell-b); }
