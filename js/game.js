@@ -200,6 +200,13 @@
       LAB.play(ac, out, fn, level);
     } catch (e) { /* no audio */ }
   }
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts (at = seconds from now). Buzzes follow their own switch, not the sound switch.
+  function buzz(kind, at = 0) {
+    if (!window.cozyHaptic) return;
+    const ms = Math.round(at * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
   const WIN_GAIN = 0.18;
   let winHandle = null;
   function stopWin() { if (winHandle) { winHandle.stop(); winHandle = null; } }
@@ -216,6 +223,10 @@
     // the win: Harvest Hoedown (js/winsound.js), a banjo and fiddle reel, through WinFX into the same master
     // volume; WIN_GAIN matches it to the old win's peak. stopWin() fades it (a new game, or sound turned off).
     win: () => {
+      // the last dig, then the reel's strong beats (Harvest Hoedown, eighths of 0.11 s; WinFX starts 0.01 s in):
+      // the first note, the second phrase, "shave and a haircut", then "two bits!" (light, then success on the very
+      // last note: it lands just after the card comes up at 2 s, and the two moles pop up on those two notes)
+      [["medium", 0.05], ["light", 0.89], ["light", 1.33], ["light", 2.43], ["success", 2.65]].forEach(([k, at]) => buzz(k, at));
       stopWin();
       if (save.muted || !window.WinSound) return;
       try {
@@ -263,11 +274,21 @@
   }
 
   function isPortrait() { return window.innerWidth < 640 || window.innerWidth < window.innerHeight; }
+  // which way round the patch goes. Phones: upright when the screen is. An upright iPad (2026-12-23, Jaime: the
+  // patch should fill most of the width) lays the patch across instead whenever its squares come out nearly as
+  // big that way (within 10%), so the bigger patches use the screen's width instead of a narrow strip.
+  function tallPatch(d) {
+    if (!isPortrait()) return false;
+    if (!matchMedia("(min-width: 700px) and (min-height: 700px)").matches) return true;
+    const W = window.innerWidth - 52, H = window.innerHeight - 360;
+    const across = Math.min(W / d.a, H / d.b), upright = Math.min(W / d.b, H / d.a);
+    return across < upright * 0.9;
+  }
 
   function newGame(diff) {
     diff = diff || save.diff;
     save.diff = diff; persist();
-    const d = DIFFS[diff], tall = isPortrait();
+    const d = DIFFS[diff], tall = tallPatch(d);
     const cols = tall ? d.b : d.a, rows = tall ? d.a : d.b, n = cols * rows;
     st = { diff, cols, rows, n, total: d.moles, mole: new Uint8Array(n), adj: new Uint8Array(n),
       open: new Uint8Array(n), flag: new Uint8Array(n), placed: false, over: false, won: false, last: {}, opened: 0, flags: 0, start: 0, end: 0 };
@@ -311,9 +332,9 @@
     if (!st) return;
     // a phone on its side scrolls the whole page (see style.css): size by the screen, not the grown board box
     const scrolls = matchMedia("(max-height: 480px) and (orientation: landscape)").matches;
-    const W = wrap.clientWidth - 8, H = scrolls ? innerHeight - 18 : wrap.clientHeight - 18;
+    const W = wrap.clientWidth - (matchMedia("(min-width: 700px)").matches ? 40 : 8), H = scrolls ? innerHeight - 18 : wrap.clientHeight - 18;
     let s = Math.floor(Math.min(W / st.cols, H / st.rows));
-    s = Math.max(44, Math.min(matchMedia("(min-width: 700px) and (min-height: 700px)").matches ? 96 : 58, s));   // iPad: the patch fills the screen
+    s = Math.max(44, Math.min(matchMedia("(min-width: 700px) and (min-height: 700px)").matches ? 116 : 58, s));   // iPad: the patch fills the screen
     boardEl.style.setProperty("--cell", s + "px");
   }
 
@@ -345,7 +366,7 @@
         if (!st.open[k] && !st.flag[k] && !st.mole[k]) { st.open[k] = 1; queue.push([k, depth + 1]); }
       }
     }
-    sfx.dig(count);
+    sfx.dig(count); buzz(count > 8 ? "light" : "select");   // a big patch opening up is a little stronger
     if (st.opened === st.n - st.total) win(i);
   }
 
@@ -362,6 +383,7 @@
     st.flag[i] ^= 1;
     st.flags += st.flag[i] ? 1 : -1;
     st.flag[i] ? sfx.sign() : sfx.unsign();
+    buzz("select");
     if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) { /* ignore */ }
     paint(i);
     updateStatus();
@@ -385,6 +407,7 @@
     b.querySelectorAll(".bubble").forEach((s) => s.remove());
     void t.offsetWidth;
     t.classList.add("r-" + kind);
+    buzz("select");
     if (kind === "stretch") { bubble(b, "yaaawn", "yawn"); sfx.stretch(); }
     if (kind === "snore") { bubble(b, "z", "z1"); bubble(b, "z", "z2"); bubble(b, "Z", "z3"); sfx.snore(); }
     if (kind === "wiggle") { bubble(b, "\u2665", "heart"); sfx.wiggle(); }
@@ -685,9 +708,9 @@
 
   // ---------- buttons ----------
   document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => newGame(t.dataset.diff)));
-  $("restart").addEventListener("click", () => newGame());
-  $("again").addEventListener("click", () => newGame());
-  $("next").addEventListener("click", () => newGame(ORDER[Math.min(ORDER.indexOf(st.diff) + 1, ORDER.length - 1)]));
+  $("restart").addEventListener("click", () => { buzz("light"); newGame(); });
+  $("again").addEventListener("click", () => { buzz("light"); newGame(); });
+  $("next").addEventListener("click", () => buzz("light") || newGame(ORDER[Math.min(ORDER.indexOf(st.diff) + 1, ORDER.length - 1)]));
   $("mode-dig").addEventListener("click", () => setMode(false));
   $("mode-flag").addEventListener("click", () => setMode(true));
   $("help").addEventListener("click", () => { $("how").showModal(); $("how").scrollTop = 0; });
@@ -695,7 +718,7 @@
   const soundBtn = $("sound");
   function drawSound() { soundBtn.innerHTML = ART.sound(!save.muted); }
   soundBtn.addEventListener("click", () => { save.muted = !save.muted; persist(); drawSound(); if (save.muted) stopWin(); else sfx.sign(); });
-  bunnyEl.addEventListener("click", () => { bunnyEl.classList.remove("hop"); void bunnyEl.offsetWidth; bunnyEl.classList.add("hop"); tone(880, 0.08, "sine", 0.05, 1200); });
+  bunnyEl.addEventListener("click", () => { bunnyEl.classList.remove("hop"); void bunnyEl.offsetWidth; bunnyEl.classList.add("hop"); tone(880, 0.08, "sine", 0.05, 1200); buzz("select"); });
   bunnyEl.addEventListener("animationend", (e) => { if (e.animationName === "hop") bunnyEl.classList.remove("hop"); });
 
   let resizeT = 0;
