@@ -650,13 +650,13 @@ window.Art = (() => {
       `<rect x="1.2" y="1.2" width="97.6" height="137.6" rx="9" fill="none" stroke="${O}" stroke-width="2.4"/>`, 'cardback');
   }
 
-  /* ---------- Lacey, the mascot: a little round dusk-navy spider (her pink bow retired, 2026-12-20) ----------
+  /* ---------- Lacey, the mascot: a little round dusk-navy spider (her pink bow retired, 2026-12-20; the bolder redraw, 2026-12-24) ----------
      200-unit art centred on 0,0 (head-body about 120 tall). Mabel's rounded build, short arms from
      the shoulders and round paws; six little legs. Poses: idle, tada (arms up), hang (on a thread), peek. */
   const LAV0 = '#8f8bbb', LAV2 = '#a894d8';   // dusk navy, a faint spade navy (Jaime, 2026-12-20; was lavender #c3b2ea)
   // round 3 mock shapes (Jaime: rounder and shorter, no shadow under the chin, as soft as can be)
   const LACEY_V = {
-    a: { w: 60, top: -52, bot: 60, legs: 'M-52,4 C-64,-10 -77,-7 -80,9 M-55,22 C-70,13 -81,20 -83,36 M-49,40 C-62,37 -74,46 -74,61', lw: 10, toes: 1 },   // art pass: plumper legs with pink toe beans
+    a: { w: 62, top: -52, bot: 60, legs: 'M-52,4 C-64,-12 -77,-9 -79,8 M-55,22 C-69,12 -80,19 -80,36 M-49,40 C-62,36 -73,46 -73,61', lw: 12, toes: 1, bold: 1 },   // the bolder Lacey (Jaime's pick, 2026-12-24): a wider mochi body, chunky legs with pink toe beans, big eyes with lashes, a heart on her forehead
     b: { w: 60, top: -52, bot: 60, legs: 'M-54,2 C-66,-8 -77,-4 -80,8 M-57,22 C-70,18 -80,26 -81,37 M-50,40 C-60,42 -68,50 -68,59', lw: 11, toes: 1 },
     c: { w: 65, top: -46, bot: 54, legs: 'M-59,2 C-68,-2 -74,3 -76,9 M-62,22 C-71,22 -77,29 -77,35 M-55,39 C-62,43 -66,49 -65,54', lw: 12, toes: 1 },
   };
@@ -671,7 +671,7 @@ window.Art = (() => {
     if (V && V.toes) {
       // a little pink toe bean at the end of each leg
       const ends = legs.split('M').filter(Boolean).map((seg) => seg.trim().split(/[ ,C]+/).filter(Boolean).slice(-2).map(Number));
-      ends.forEach(([x, y]) => { s += `<circle cx="${x}" cy="${y}" r="${lw * 0.32}" fill="${PINK}"/><circle cx="${-x}" cy="${y}" r="${lw * 0.32}" fill="${PINK}"/>`; });
+      ends.forEach(([x, y]) => { s += `<circle cx="${x}" cy="${y}" r="${lw * (V.bold ? 0.36 : 0.32)}" fill="${PINK}"/><circle cx="${-x}" cy="${y}" r="${lw * (V.bold ? 0.36 : 0.32)}" fill="${PINK}"/>`; });
     }
     // one soft round body-head
     const body = V ? `M-${V.w},6 C-${V.w},${V.top + 18} -${V.w * 0.55},${V.top} 0,${V.top} C${V.w * 0.55},${V.top} ${V.w},${V.top + 18} ${V.w},6 C${V.w},${V.bot - 18} ${V.w * 0.55},${V.bot} 0,${V.bot} C-${V.w * 0.55},${V.bot} -${V.w},${V.bot - 18} -${V.w},6 Z`
@@ -683,9 +683,16 @@ window.Art = (() => {
     // face
     s += `<ellipse cx="-30" cy="22" rx="9" ry="5.6" fill="${BLUSH}"/><ellipse cx="30" cy="22" rx="9" ry="5.6" fill="${BLUSH}"/>`;
     if (pose === 'tada') s += `<path d="M-24,6 Q-18,-1 -12,6 M12,6 Q18,-1 24,6" fill="none" stroke="${O}" stroke-width="4.4" stroke-linecap="round"/>`;
+    else if (V && V.bold) {
+      // big eyes with two shines and two little lashes each
+      for (const k of [-1, 1]) s += `<ellipse cx="${k * 19}" cy="5" rx="7" ry="9.6" fill="${O}"/><circle cx="${k * 19 + 2.2}" cy="1" r="2.3" fill="#fff"/><circle cx="${k * 19 - 2}" cy="9.4" r="1.2" fill="#fff"/>` +
+        `<path d="M${k * 29},0 L${k * 35},-3 M${k * 29.5},6.5 L${k * 36},6.5" fill="none" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/>`;
+    }
     else s += eye(-18, 6, 6.1, O, true) + eye(18, 6, 6.1, O, true);
     s += pose === 'tada' ? `<path d="M-9,20 Q0,33 9,20 Z" fill="#ff8fa3" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>`
       : `<path d="M-7,20 Q-3.5,25 0,21 Q3.5,25 7,20" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    // a little pink heart on her forehead
+    if (V && V.bold) s += `<path d="M0,${V.top + 26} C-11,${V.top + 18.5} -8.5,${V.top + 11.5} -4.2,${V.top + 11.5} C-2,${V.top + 11.5} -0.6,${V.top + 12.8} 0,${V.top + 14.6} C0.6,${V.top + 12.8} 2,${V.top + 11.5} 4.2,${V.top + 11.5} C8.5,${V.top + 11.5} 11,${V.top + 18.5} 0,${V.top + 26} Z" fill="${PINK}"/>`;
     // bow on top
     if (look && look.bow) s += `<g transform="translate(26 ${V ? V.top + 7 : -50}) rotate(14)"><path d="M0,0 C-8,-12 -24,-12 -24,0 C-24,12 -8,12 0,0 Z M0,0 C8,-12 24,-12 24,0 C24,12 8,12 0,0 Z" fill="#ff9fb4" stroke="${O}" stroke-width="4" stroke-linejoin="round"/><circle r="5.6" fill="#ff7f9c" stroke="${O}" stroke-width="3.4"/></g>`;
     // arms: short, from the shoulders, round paws
@@ -694,7 +701,7 @@ window.Art = (() => {
       : [`M${-46 - ax},${30 + dy} C${-46 - ax},${46 + dy} -38,${54 + dy} -24,${56 + dy}`, [-20, 56 + dy]];
     s += `<path d="${arm[0]}" fill="none" stroke="${O}" stroke-width="${sw * 2 + 9}" stroke-linecap="round"/><path d="${arm[0]}" fill="none" stroke="${LAV}" stroke-width="9" stroke-linecap="round"/>`;
     s += `<path d="${mirror(arm[0])}" fill="none" stroke="${O}" stroke-width="${sw * 2 + 9}" stroke-linecap="round"/><path d="${mirror(arm[0])}" fill="none" stroke="${LAV}" stroke-width="9" stroke-linecap="round"/>`;
-    if (pose === 'idle') s += `<g transform="translate(0 ${50 + dy}) rotate(-6)"><rect x="-15" y="-20" width="30" height="40" rx="5" fill="#fffaf3" stroke="${O}" stroke-width="4"/>${pip('hearts', 0, 1, 17, '#e4506a', 0)}</g>`;
+    if (pose === 'idle') s += `<g transform="translate(0 ${50 + dy + (V && V.bold ? 9 : 0)}) rotate(-6)"><rect x="-15" y="-20" width="30" height="40" rx="5" fill="#fffaf3" stroke="${O}" stroke-width="4"/>${V && V.bold ? pip('spades', 0, 1, 18, '#7f7bb5', 0) : pip('hearts', 0, 1, 17, '#e4506a', 0)}</g>`;
     s += `<circle cx="${arm[1][0]}" cy="${arm[1][1]}" r="9" fill="${LAV}" stroke="${O}" stroke-width="${sw}"/><circle cx="${-arm[1][0]}" cy="${arm[1][1]}" r="9" fill="${LAV}" stroke="${O}" stroke-width="${sw}"/>`;
     return s + '</g>';
   }
