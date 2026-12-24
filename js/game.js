@@ -551,12 +551,14 @@
       box.appendChild(e); b.e = e; b.h = fs * z / 2; bits.push(b);
     };
     // fired up out of the steamers, three bursts each
-    const up = small ? 42 : 72;
+    const up = small ? 42 : 72, BURST0 = 0.12, BURST = 0.42;   // the first burst, and the gap to the next
     for (let k = 0; k < up; k++) {
       const from = xs[k % xs.length] * W, burst = Math.floor(k / xs.length) % 3, peak = H * (0.4 + Math.random() * 0.55);
       add({ x: from, y: H - ss * 0.7, vx: (Math.random() - 0.5) * W * 0.7 + (W / 2 - from) * 0.2,
-        vy: -Math.sqrt(2 * g * peak), r: Math.random() * 40 - 20, vr: (Math.random() - 0.5) * 600, t0: 0.12 + burst * 0.42 + Math.random() * 0.25 });
+        vy: -Math.sqrt(2 * g * peak), r: Math.random() * 40 - 20, vr: (Math.random() - 0.5) * 600, t0: BURST0 + burst * BURST + Math.random() * 0.25 });
     }
+    // the steamers fire three times: the gong and the first bell already buzz on the first two (0 and 0.5 s), this is the third
+    Sound.buzz("light", BURST0 + 2 * BURST);
     // and a shower from the top
     const down = small ? 24 : 44;
     for (let k = 0; k < down; k++)
