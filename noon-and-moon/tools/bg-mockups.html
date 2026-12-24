@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Noon & Moon background options</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Serve the repo folder over http (iframes need the same origin), then open /tools/bg-mockups.html */
+  body { margin: 0; width: 1600px; font-family: "Fredoka", "Segoe UI", sans-serif; color: #5a4636; background: #f6efe6; padding-bottom: 20px; }
+  h1 { margin: 0; padding: 22px 36px 2px; font-size: 38px; color: #e9853a; }
+  .sub { padding: 0 36px 14px; font-size: 18px; color: #7d6a5c; }
+  .opt { display: flex; gap: 22px; align-items: flex-start; background: #fffaf3; border: 3px solid #eedfcc; border-radius: 22px;
+    margin: 0 36px 16px; padding: 14px 18px; }
+  .shot { position: relative; overflow: hidden; border-radius: 12px; border: 2px solid #d8c8b4; flex: none; }
+  .shot iframe { border: 0; transform-origin: 0 0; position: absolute; left: 0; top: 0; }
+  .d { width: 704px; height: 440px; } .d iframe { width: 1280px; height: 800px; transform: scale(.55); }
+  .p { width: 206px; height: 447px; border-radius: 22px; } .p iframe { width: 375px; height: 812px; transform: scale(.55); }
+  .txt { flex: 1; font-size: 16px; line-height: 1.45; }
+  .txt h2 { margin: 0 0 6px; font-size: 24px; }
+  .txt h2 b { color: #e9853a; }
+  .good { color: #4f8a45; } .bad { color: #b4566a; }
+  .z { width: 352px; height: 250px; } .z iframe { width: 1280px; height: 800px; left: -30px; top: -10px; }
+  .zrow { display: flex; gap: 14px; margin: 0 36px 16px; background: #fffaf3; border: 3px solid #eedfcc; border-radius: 22px; padding: 14px 18px; flex-wrap: wrap; }
+  .zrow h2 { width: 100%; margin: 0; font-size: 22px; } .zrow h2 small { font-weight: 400; font-size: 15px; color: #8a7463; }
+  .zc { font-size: 14px; color: #8a7463; text-align: center; }
+  .rec { background: #fff1c9; border-radius: 12px; padding: 6px 10px; margin-top: 8px; display: inline-block; font-weight: 600; }
+</style></head>
+<body>
+<h1>Noon &amp; Moon · background options</h1>
+<div class="sub">The real game behind each option, at desktop (1280×800) and phone (375×812) size, shrunk to fit. All flat shapes, no outlines, kept faint so the board stays the star.</div>
+<div id="out"></div>
+<script>
+const OPTS = [
+  { n: 0, title: "Now", text: `The current sky: each cloud is two overlapping circles.<br><span class="bad">✗ Reads as stacked circles, which is the problem.</span>` },
+  { n: 1, title: "1 · Redrawn clouds", text: `Flat cartoon clouds with a flat bottom and a lumpy top, drawn as one smooth shape. Five of them, soft white, spread around the edges.<br>
+     <span class="good">✓ Fixes the circles problem directly; feels like a sunny day.</span><br><span class="bad">✗ A bit "daytime only": nothing says moon.</span>` },
+  { n: 2, title: "2 · Faint stars", text: `Tiny four-point sparkles and dots over the dawn sky, fading out towards the bottom. No clouds.<br>
+     <span class="good">✓ Very calm and the quietest behind the board; ties in with the night sweep's stars.</span><br><span class="bad">✗ On its own it's almost invisible on the pale blue; it may read as plain.</span>` },
+  { n: 3, title: "3 · Stars above, clouds below", text: `Faint stars at the top of the sky, fading out, and two or three redrawn clouds down low: night turning into day, just like the name.<br>
+     <span class="good">✓ Tells the noon-and-moon story without any extra characters; still very quiet.</span><br><span class="bad">✗ On a phone the clouds sit behind the buttons, so mostly the stars show.</span>` },
+  { n: 4, title: "4 · Dawn horizon (my idea)", text: `Two soft flat hill bands along the bottom, a pale sun just peeking up behind them, and a faint crescent moon with a few stars in the top corner.<br>
+     <span class="good">✓ The most "scene"-like; the sun rising and the moon setting is the whole game in one picture.</span><br><span class="bad">✗ Busiest of the four; the bands sit behind the buttons and the bottom of the board on a phone.</span>` },
+];
+localStorage.setItem("sunmoon:v1", JSON.stringify({ cur: { n: 8, diff: "medium" }, games: {}, best: {}, solved: {}, opts: { mistakes: true, sound: false }, seenHelp: true }));
+const out = document.getElementById("out");
+OPTS.forEach(o => {
+  const div = document.createElement("div");
+  div.className = "opt";
+  div.innerHTML = `<div class="shot d"><iframe src="../index.html"></iframe></div><div class="shot p"><iframe src="../index.html"></iframe></div>
+    <div class="txt"><h2>${o.title.replace(/^(\d)/, "<b>$1</b>")}</h2>${o.text}${o.n === 3 ? `<div class="rec">My pick</div>` : ""}</div>`;
+  out.appendChild(div);
+  div.querySelectorAll("iframe").forEach(f => f.addEventListener("load", () => dress(f, o.n)));
+});
+const zr = document.createElement("div");
+zr.className = "zrow";
+zr.innerHTML = `<h2>Close-ups at real size <small>the top-left corner of the desktop screen, not shrunk, to show how faint each option really is</small></h2>` +
+  [1, 2, 3, 4].map(n => `<div class="zc"><div class="shot z"><iframe src="../index.html" data-n="${n}"></iframe></div>${OPTS[n].title}</div>`).join("");
+out.appendChild(zr);
+zr.querySelectorAll("iframe").forEach(f => f.addEventListener("load", () => dress(f, +f.dataset.n)));
+function dress(f, n) {
+  const w = f.contentWindow, d = f.contentDocument;
+  if (n) {
+    const s = d.createElement("script");
+    s.onload = () => { const st = d.createElement("style"); st.textContent = w.BG.css(n); d.head.appendChild(st); };
+    s.src = "tools/bg-options.js";
+    d.head.appendChild(s);
+  }
+  // a puzzle in progress
+  const cells = [...d.querySelectorAll(".cell")];
+  const g = w.Binairo.decode(w.PUZZLES["8-medium"][0]), sol = w.Binairo.solve(g, 8, 2).grid;
+  const tap = el => { const o = { bubbles: true, pointerId: 1, pointerType: "mouse", button: 0 }; el.dispatchEvent(new w.PointerEvent("pointerdown", o)); el.dispatchEvent(new w.PointerEvent("pointerup", o)); };
+  const val = c => c.classList.contains("s") ? 0 : c.classList.contains("m") ? 1 : -1;
+  cells.forEach((c, i) => {
+    if (g[i] !== -1) return;
+    const want = (i * 5) % 7 < 3 ? sol[i] : -1;
+    for (let t = 0; t < 3 && val(c) !== want; t++) tap(c);
+  });
+  d.querySelectorAll(".placed").forEach(c => c.classList.remove("placed"));
+  const h = d.getElementById("hint"); if (h) h.style.visibility = "hidden";
+}
+</script>
+</body></html>
