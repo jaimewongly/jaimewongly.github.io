@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<!-- Share picture (og-image.png): 1200x630, no puzzle answers on it. Render with headless Chrome. -->
+<html lang="en"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  body { width: 1200px; height: 630px; overflow: hidden; margin: 0; position: relative; }
+  .plate { position: absolute; left: 70px; top: 120px; width: 470px; background: #fffaf3; border: 4px solid #7a4e32; border-radius: 28px; box-shadow: 0 7px 0 #f0d3c2; padding: 26px 30px 30px; text-align: center; }
+  .plate h1 { margin: 0; font: 600 78px/1 Fredoka, sans-serif; color: #d9668a; }
+  .plate p { margin: 14px 0 0; font: 500 27px/1.25 Fredoka, sans-serif; color: #85705f; }
+  .friends { position: absolute; left: 60px; bottom: 0; display: flex; align-items: flex-end; gap: 6px; }
+  .friends img { display: block; }
+  .bigbox { position: absolute; right: 70px; top: 42px; width: 480px; height: 540px; }
+  .bigbox .shell { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .bigbox .g { position: absolute; left: 33px; top: 82px; display: grid; grid-template-columns: repeat(3, 132px); grid-auto-rows: 132px; gap: 8px; }
+  .bigbox .c { position: relative; display: grid; place-items: center; }
+  .bigbox .c svg.doily { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .bigbox .c svg.ck { position: relative; width: 84%; height: 84%; }
+  .counter-strip { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: #e9b98c; border-top: 3px solid #7a4e32; }
+</style></head><body>
+<div class="plate"><h1>Cookie Box</h1><p>a cozy cookie logic puzzle</p></div>
+<div class="bigbox" id="bb"></div>
+<div class="friends" id="fr"></div>
+<div class="counter-strip"></div>
+<script src="../js/cookies.js"></script><script src="../js/art.js"></script><script src="../js/friends.js"></script>
+<script>
+  const ck = [["heart","sprinkle"],["teddy","chocStripe"],["flower","pinkLace"],["scallop","chocDip"],["heart","pinkLace"],["flower","sprinkle"]];
+  document.getElementById("bb").innerHTML = ART.boxShell(480, 540, 70).replace('preserveAspectRatio="none"', "") + `<div class="g">${[0,1,2,3,4,5,6,7,8].map(i => `<div class="c">${ART.DOILY}${[0,2,4,6].includes(i) ? ART.cookie({ s: ck[i/2][0], f: ck[i/2][1] }) : i === 8 ? ART.cookie({ s: ck[4][0], f: ck[4][1] }) : ""}</div>`).join("")}</div>`;
+  document.getElementById("fr").innerHTML = ["sock-drawer","parcel-post","yarn-paws","cozy-kitchen","snowfall-stars"].map(id => { const F = FRIENDS.find(f => f.id === id); return `<img src="../img/friends/${id}.png" width="${F.w*1.55}" height="${F.h*1.55}" style="margin-bottom:${-F.h*1.55*(1-F.hb)+30}px">`; }).join("");
+</script></body></html>
