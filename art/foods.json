@@ -782,5 +782,277 @@
   "footprint": "6R",
   "svg": "kbbq/pajeon.svg",
   "face": true
+ },
+ {
+  "id": "har-gow",
+  "name": "Har gow",
+  "theme": "dimsum",
+  "footprint": "1",
+  "svg": "dimsum/har-gow.svg",
+  "face": true
+ },
+ {
+  "id": "siu-mai",
+  "name": "Siu mai",
+  "theme": "dimsum",
+  "footprint": "1",
+  "svg": "dimsum/siu-mai.svg",
+  "face": true
+ },
+ {
+  "id": "egg-tart",
+  "name": "Egg tart",
+  "theme": "dimsum",
+  "footprint": "1",
+  "svg": "dimsum/egg-tart.svg",
+  "face": true
+ },
+ {
+  "id": "sesame-ball",
+  "name": "Sesame ball",
+  "theme": "dimsum",
+  "footprint": "1",
+  "svg": "dimsum/sesame-ball.svg",
+  "face": true
+ },
+ {
+  "id": "soup-dumpling",
+  "name": "Soup dumpling",
+  "theme": "dimsum",
+  "footprint": "1",
+  "svg": "dimsum/soup-dumpling.svg",
+  "face": true
+ },
+ {
+  "id": "mango-pudding",
+  "name": "Mango pudding",
+  "theme": "dimsum",
+  "footprint": "1",
+  "svg": "dimsum/mango-pudding.svg",
+  "face": true
+ },
+ {
+  "id": "custard-buns",
+  "name": "Custard buns",
+  "theme": "dimsum",
+  "footprint": "2",
+  "svg": "dimsum/custard-buns.svg",
+  "face": true
+ },
+ {
+  "id": "spring-rolls",
+  "name": "Spring rolls",
+  "theme": "dimsum",
+  "footprint": "2",
+  "svg": "dimsum/spring-rolls.svg",
+  "face": true
+ },
+ {
+  "id": "rice-noodle-roll",
+  "name": "Rice noodle roll",
+  "theme": "dimsum",
+  "footprint": "3I",
+  "svg": "dimsum/rice-noodle-roll.svg",
+  "face": true
+ },
+ {
+  "id": "dipping-sauces",
+  "name": "Dipping sauces",
+  "theme": "dimsum",
+  "footprint": "3L",
+  "svg": "dimsum/dipping-sauces.svg",
+  "face": true
+ },
+ {
+  "id": "turnip-cake",
+  "name": "Turnip cake",
+  "theme": "dimsum",
+  "footprint": "4I",
+  "svg": "dimsum/turnip-cake.svg",
+  "face": true
+ },
+ {
+  "id": "gai-lan",
+  "name": "Chinese broccoli",
+  "theme": "dimsum",
+  "footprint": "4L",
+  "svg": "dimsum/gai-lan.svg",
+  "face": true
+ },
+ {
+  "id": "steamer",
+  "name": "Bamboo steamer",
+  "theme": "dimsum",
+  "footprint": "4O",
+  "svg": "dimsum/steamer.svg",
+  "face": true
+ },
+ {
+  "id": "jasmine-tea",
+  "name": "Jasmine tea",
+  "theme": "dimsum",
+  "footprint": "4T",
+  "svg": "dimsum/jasmine-tea.svg",
+  "face": true
+ },
+ {
+  "id": "sticky-rice",
+  "name": "Sticky rice parcel",
+  "theme": "dimsum",
+  "footprint": "5P",
+  "svg": "dimsum/sticky-rice.svg",
+  "face": true
+ },
+ {
+  "id": "char-siu",
+  "name": "Roast pork",
+  "theme": "dimsum",
+  "footprint": "6R",
+  "svg": "dimsum/char-siu.svg",
+  "face": true
+ },
+ {
+  "id": "chow-fun",
+  "name": "Beef chow fun",
+  "theme": "dimsum",
+  "footprint": "4O",
+  "svg": "dimsum/chow-fun.svg",
+  "face": true
+ },
+ {
+  "id": "congee",
+  "name": "Congee and youtiao",
+  "theme": "dimsum",
+  "footprint": "4L",
+  "svg": "dimsum/congee.svg",
+  "face": true
+ },
+ {
+  "id": "guacamole",
+  "name": "Guacamole",
+  "theme": "taco",
+  "footprint": "1",
+  "svg": "taco/guacamole.svg",
+  "face": true
+ },
+ {
+  "id": "salsa",
+  "name": "Salsa",
+  "theme": "taco",
+  "footprint": "1",
+  "svg": "taco/salsa.svg",
+  "face": true
+ },
+ {
+  "id": "flan",
+  "name": "Flan",
+  "theme": "taco",
+  "footprint": "1",
+  "svg": "taco/flan.svg",
+  "face": true
+ },
+ {
+  "id": "concha",
+  "name": "Concha",
+  "theme": "taco",
+  "footprint": "1",
+  "svg": "taco/concha.svg",
+  "face": true
+ },
+ {
+  "id": "horchata",
+  "name": "Horchata",
+  "theme": "taco",
+  "footprint": "1",
+  "svg": "taco/horchata.svg",
+  "face": true
+ },
+ {
+  "id": "esquites",
+  "name": "Corn cup",
+  "theme": "taco",
+  "footprint": "1",
+  "svg": "taco/esquites.svg",
+  "face": true
+ },
+ {
+  "id": "taco",
+  "name": "Taco",
+  "theme": "taco",
+  "footprint": "2",
+  "svg": "taco/taco.svg",
+  "face": true
+ },
+ {
+  "id": "tamale",
+  "name": "Tamale",
+  "theme": "taco",
+  "footprint": "2",
+  "svg": "taco/tamale.svg",
+  "face": true
+ },
+ {
+  "id": "burrito",
+  "name": "Burrito",
+  "theme": "taco",
+  "footprint": "3I",
+  "svg": "taco/burrito.svg",
+  "face": true
+ },
+ {
+  "id": "toppings",
+  "name": "Toppings",
+  "theme": "taco",
+  "footprint": "3L",
+  "svg": "taco/toppings.svg",
+  "face": true
+ },
+ {
+  "id": "taquitos",
+  "name": "Taquitos",
+  "theme": "taco",
+  "footprint": "4I",
+  "svg": "taco/taquitos.svg",
+  "face": true
+ },
+ {
+  "id": "rice-and-beans",
+  "name": "Rice and beans",
+  "theme": "taco",
+  "footprint": "4L",
+  "svg": "taco/rice-and-beans.svg",
+  "face": true
+ },
+ {
+  "id": "quesadilla",
+  "name": "Quesadilla",
+  "theme": "taco",
+  "footprint": "4O",
+  "svg": "taco/quesadilla.svg",
+  "face": true
+ },
+ {
+  "id": "fajitas",
+  "name": "Sizzling fajitas",
+  "theme": "taco",
+  "footprint": "4T",
+  "svg": "taco/fajitas.svg",
+  "face": true
+ },
+ {
+  "id": "enchiladas",
+  "name": "Enchiladas",
+  "theme": "taco",
+  "footprint": "5P",
+  "svg": "taco/enchiladas.svg",
+  "face": true
+ },
+ {
+  "id": "tres-leches",
+  "name": "Tres leches cake",
+  "theme": "taco",
+  "footprint": "6R",
+  "svg": "taco/tres-leches.svg",
+  "face": true
  }
 ]

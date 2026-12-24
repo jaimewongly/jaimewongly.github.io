@@ -237,6 +237,20 @@ window.PZ = (() => {
       d: ["aaaabbb", "aaaabbb", "aaaabbb", "aaaabbb", "ccddeee", "ccddeee"],
       e: ["aaaaaaa", "aaaaaaa", "aaaaaaa", "bbbbccc", "bbbbccc", "bbbbccc"],
     },
+    dimsum: {    // a bamboo steamer tray: round steamers and a tray with a teapot corner
+      a: [" ... ", ".....", ".....", ".....", " ... "],
+      b: ["aaaaa", "aaaaa", "bbbcc", "bbbcc", "bbbcc"],
+      c: [" .... ", "......", "......", "......", "......", " .... "],
+      d: [" ..... ", ".......", ".......", ".......", ".......", " ..... "],
+      e: ["aaaabbb", "aaaabbb", "aaaabbb", "cccdddd", "cccdddd", "cccdddd"],
+    },
+    taco: {      // a painted taco-night tray: a big plate and little sides
+      a: ["....", "....", "....", "....", "...."],
+      b: ["aaaaa", "aaaaa", "aaaaa", "bbbbb", "bbbbb"],
+      c: ["aaabbb", "aaabbb", "cccccc", "cccccc", "cccccc"],
+      d: ["aaaaaaa", "aaaaaaa", "bbbcccc", "bbbcccc", "bbbcccc"],
+      e: [" ..... ", ".......", ".......", ".......", ".......", " ..... "],
+    },
   };
   // the ramp: [shape, pieces min, max, pool]
   const RAMP = [
@@ -245,7 +259,7 @@ window.PZ = (() => {
     ["r65", 7, 7, MID], ["c", 7, 8, MID], ["r65", 7, 7, BIG], ["r66", 8, 8, BIG], ["d", 9, 10, BIG],
     ["r75", 8, 8, BIG], ["r66", 9, 9, BIG], ["r76", 9, 10, BIG], ["e", 9, 10, BIG], ["r77", 10, 11, BIG],
   ];
-  const PACKS = ["bento", "comfort", "fair", "breakfast", "picnic", "kbbq"];
+  const PACKS = ["bento", "comfort", "fair", "breakfast", "picnic", "kbbq", "dimsum", "taco"];
   // the footprints each pack's foods are drawn on (art/foods.json), so every piece in a level is a real food of that pack
   const PACK_FOOT = {
     bento: ["1", "2", "3I", "3L", "4I", "4L", "4O", "4T", "5U", "6R"],
@@ -254,6 +268,8 @@ window.PZ = (() => {
     breakfast: ["1", "2", "3I", "3L", "4L", "4O", "4S", "6R"],
     picnic: ["1", "2", "3I", "3L", "4I", "4O", "5L", "6R"],
     kbbq: ["1", "2", "3I", "3L", "4I", "4L", "4O", "4T", "5P", "5V", "6R"],
+    dimsum: ["1", "2", "3I", "3L", "4I", "4L", "4O", "4T", "5P", "6R"],
+    taco: ["1", "2", "3I", "3L", "4I", "4L", "4O", "4T", "5P", "6R"],
   };
   // a tier's pool, kept to the pack's footprints. Singles get a fair weight: several packs have lots of little foods
   function poolFor(pack, tier) {

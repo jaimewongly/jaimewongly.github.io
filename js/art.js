@@ -63,10 +63,24 @@ window.ART = (() => {
       asks: ["Could you pack my lunch tin? All of it!", "Korean BBQ lunch, please! Will it fit?", "I'm so hungry for bulgogi! Can you pack it?"],
       thanks: ["Yummy yummy yummy! I ate every bite!", "So spicy and so good! Thank you!", "Best lunch tin ever! My tummy's so happy!"],
     },
+    dimsum: {
+      name: "Dim Sum", tag: "dumplings, buns and egg tarts", box: "Steamer tray",
+      rim: "#e3c08a", rimLine: "#c99560", rimDeep: "#b9874e", floor: "#fff6e2", card: "#f3e4cc",
+      cols: ["#fffaf3", "#ffd45e", "#f4eee4", "#e8a85a", "#9bd583", "#ffb347", "#c0563b", "#8fd3bd"],
+      asks: ["Dim sum, please! A little of everything!", "Could you fill my steamer tray? I love dumplings!", "Tea and dim sum time! Will it all fit?"],
+      thanks: ["Yummy yummy yummy! Every dumpling!", "So many dumplings! Thank you!", "Best dim sum ever! My tummy's so happy!"],
+    },
+    taco: {
+      name: "Taco night", tag: "tacos, burritos and guacamole", box: "Taco tray",
+      rim: "#e07a52", rimLine: "#f2a07f", rimDeep: "#c4603c", floor: "#fffaf3", card: "#ffe0c4",
+      cols: ["#f6c467", "#9bd583", "#e8603c", "#ffd45e", "#f6dca8", "#fffaf3", "#e8a85a", "#8fd3bd"],
+      asks: ["It's taco night! Could you pack it all?", "Tacos, please! Will everything fit?", "Could you fill my taco tray? I'm so hungry!"],
+      thanks: ["Yummy yummy yummy! Best taco night ever!", "Every last bite! Thank you!", "So tasty! Can we have taco night again?"],
+    },
   };
 
   // ---------------- the foods (art/foods.json), as a drop-in ----------------
-  const FOODS = { bento: [], comfort: [], fair: [], breakfast: [], picnic: [], kbbq: [] };
+  const FOODS = { bento: [], comfort: [], fair: [], breakfast: [], picnic: [], kbbq: [], dimsum: [], taco: [] };
   let FRAMES = {};   // pack -> "WxH" -> { vb: [..], inner, gx, gy }
   const svgText = new Map();     // food id -> { vb: [x, y, w, h], inner }
   let loaded = null;
@@ -133,6 +147,8 @@ window.ART = (() => {
     breakfast: ["Pancakes", "Toast", "Bacon", "Waffle", "Croissant", "Omelette", "Hash brown", "Fried egg"],
     picnic: ["Sandwich", "Pie", "Macarons", "Watermelon", "Cupcake", "Baguette", "Cheese", "Fruit salad"],
     kbbq: ["Kimchi", "Rice", "Bulgogi", "Tteokbokki", "Rolled egg", "Japchae", "Pajeon", "Bingsu"],
+    dimsum: ["Har gow", "Siu mai", "Egg tart", "Custard buns", "Spring rolls", "Turnip cake", "Steamer", "Jasmine tea"],
+    taco: ["Taco", "Guacamole", "Salsa", "Burrito", "Quesadilla", "Flan", "Tamale", "Horchata"],
   };
   // a level's foods: for each piece, a food of the pack drawn for that footprint. Across a pack's boxes the foods take
   // turns, so every food the pack has turns up (Jaime: use every one of them). A footprint the pack has no drawing for
@@ -265,6 +281,19 @@ window.ART = (() => {
         o += sp + ch2;
         H += 66;
       }
+    } else if (pack === "dimsum") {   // a bamboo steamer tray: woven rim, a paper liner with little steam holes
+      M = 56; W = cw + 2 * M; H = ch + 2 * M;
+      o = R_(4, 4, W - 8, H - 8, 40, "#e3c08a", FW) + R_(17, 17, W - 34, H - 34, 30, "none", 4, "#f0d6a8");
+      o += R_(27, 27, W - 54, H - 54, 22, "none", 3.5, "#c99560", ' stroke-dasharray="14 10"');
+      o += liner ? liner(M, "#fff6e2", 14, 16) : R_(M - 14, M - 14, cw + 28, ch + 28, 16, "#fff6e2");
+      if (!liner) for (let y = M + 20; y < M + ch; y += 50) for (let x = M + 20 + (((y - M) / 50) % 2) * 25; x < M + cw; x += 50) o += C_(x, y, 2.6, "#efdfbf");
+    } else if (pack === "taco") {   // a painted terracotta tray, little tile flowers round the rim
+      M = 54; W = cw + 2 * M; H = ch + 2 * M;
+      o = R_(4, 4, W - 8, H - 8, 34, "#e07a52", FW) + R_(16, 16, W - 32, H - 32, 26, "none", 4, "#f2a07f");
+      const flower = (cx, cy, c) => { let g = ""; for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; g += C_(cx + 5.5 * Math.cos(a), cy + 5.5 * Math.sin(a), 4, c); } return g + C_(cx, cy, 2.6, "#fffaf3"); };
+      const n = Math.max(2, Math.round((W - 120) / 90));
+      for (let k = 0; k <= n; k++) { const x = 60 + (W - 120) * k / n, c = k % 2 ? "#8fd3bd" : "#ffd466"; o += flower(x, 29, c) + flower(x, H - 29, c); }
+      o += liner ? liner(M, "#fffaf3", 14, 12) : R_(M - 14, M - 14, cw + 28, ch + 28, 12, "#fffaf3") + R_(M - 6, M - 6, cw + 12, ch + 12, 6, "none", 3, "#ffd466", ' stroke-dasharray="10 9"');
     } else if (pack === "picnic") {   // a wicker basket lined with a cloth
       M = 60; W = cw + 2 * M; H = ch + 2 * M;
       o = R_(4, 4, W - 8, H - 8, 38, "#dcab6a", FW) + R_(16, 16, W - 32, H - 32, 28, "none", 6, "#bf8a47", ' stroke-dasharray="20 13"');
