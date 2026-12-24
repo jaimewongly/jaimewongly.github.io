@@ -53,13 +53,12 @@ button:disabled { cursor: default; }
 /* ---------- house header: the shared house title plate (css/house-frame.css) ---------- */
 .top {
   position: sticky; top: 0; z-index: 20;
-  background: var(--bg); padding-top: env(safe-area-inset-top);
+  background: var(--bg); padding-top: max(26px, calc(env(safe-area-inset-top) + 26px));  /* the house top gap below the notch */
 }
 .top .hf {
   --hf-title: #3f7f7b; --hf-tag: var(--ink-soft); --hf-icon: var(--ink); --hf-shadow: #e2cfae;
   padding-bottom: 10px;
 }
-.top .hf { padding-top: 26px; }  /* the house top gap: the plate starts 26px below the notch (.top pads the inset) */
 .top .hf-plate { cursor: pointer; }
 .top .hf-orn { width: 40px; height: 40px; left: -24px; top: -24px; }
 .top .hf-btn svg { width: 22px; height: 22px; }
