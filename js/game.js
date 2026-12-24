@@ -156,7 +156,8 @@
     const wrap = $("board-wrap");
     const w = wrap.clientWidth - 20, h = wrap.clientHeight - 20;
     const SG = n >= 6 ? 0.3 : 0.36;                                   // an arrow strip is about a third of a square
-    const cell = Math.floor(Math.max(22, Math.min(70, Math.min(w, h) / (n + (n - 1) * SG))));
+    const cap = matchMedia("(min-width: 700px) and (min-height: 700px)").matches ? 124 : 70;   // iPad: the sky fills the screen
+    const cell = Math.floor(Math.max(22, Math.min(cap, Math.min(w, h) / (n + (n - 1) * SG))));
     document.documentElement.style.setProperty("--cell", cell + "px");
     document.documentElement.style.setProperty("--sg", Math.round(cell * SG) + "px");
   }
@@ -608,7 +609,7 @@
   // Daisy rides up through the storm in her own balloon basket, big and clearly the star (in front of the storm's
   // balloons, behind the card): she rises from below the screen, sways, waves a paw over the rim and floats off the top.
   function daisyRide(box) {
-    const O = "#7a4e32", W = Math.min(230, innerWidth * 0.6), H = W * 270 / 156;
+    const O = "#7a4e32", W = Math.min(innerWidth >= 700 && innerHeight >= 700 ? 330 : 230, innerWidth * 0.6), H = W * 270 / 156;
     const d = document.createElement("div");
     d.className = "host cheer";
     d.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;z-index:500;pointer-events:none`;
@@ -724,6 +725,7 @@
   $("rule-1").innerHTML = [2, 4, 1, 3].map(h => `<span class="mini">${ART.balloon(h, 4)}</span>`).join("");
   $("rule-2").innerHTML = `<span class="mini">${ART.balloon(3, 4)}</span><span class="ar">${ART.arrow("left", "")}</span><span class="mini">${ART.balloon(1, 4)}</span>`;
   $("help-btn").addEventListener("click", () => { $("help").showModal(); $("help").scrollTop = 0; });
+  $("help").addEventListener("click", () => $("help").close());   // How to play closes on a tap anywhere, like every house game
   $("settings-btn").addEventListener("click", () => { $("opt-mistakes").checked = S.opts.mistakes; $("opt-sound").checked = S.opts.sound; $("settings").showModal(); });
   $("opt-sound").addEventListener("change", e => setSound(e.target.checked));
   $("opt-mistakes").addEventListener("change", e => { S.opts.mistakes = e.target.checked; save(); sigCache.clear(); if (puz) renderAll(); });
