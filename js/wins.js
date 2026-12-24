@@ -130,20 +130,33 @@ window.WINS = (() => {
     el(g, "rect", { x: -5, y: -10, width: 10, height: 20, rx: 3, fill: "#e9b97a", stroke: O, "stroke-width": 2.2 });
     return g;
   }
-  // the speech bubble with the friend's thank-you
-  function bubble(parent, text, maxW) {
-    const g = el(parent, "g");
+  // the speech bubble: words wrapped to fit, and a tail. tailDx moves the tail from the middle of the bubble so it can
+  // point at the friend wherever the bubble has to sit; bubbleW() gives the width first so the caller can keep it on screen
+  function wrap(text, maxW) {
     const words = String(text).split(" "), lines = []; let cur = "";
     const per = Math.max(12, Math.floor(maxW / 9.6));
     for (const w of words) { if ((cur + " " + w).trim().length > per) { lines.push(cur.trim()); cur = w; } else cur += " " + w; }
     if (cur.trim()) lines.push(cur.trim());
-    const w = Math.min(maxW, Math.max(...lines.map((l) => l.length)) * 9.4 + 28), h = lines.length * 21 + 18;
-    el(g, "path", { d: `M${-w / 2} ${-h} h${w} a14 14 0 0 1 0 0 v${h} h${-w / 2 + 14} l-12 14 l-4 -14 h${-w / 2 + 2} Z`, fill: "none" });
+    return lines;
+  }
+  const bubbleW = (text, maxW) => { const lines = wrap(text, maxW); return Math.min(maxW, Math.max(...lines.map((l) => l.length)) * 9.4 + 28); };
+  function bubble(parent, text, maxW, tailDx) {
+    const g = el(parent, "g"), lines = wrap(text, maxW);
+    const w = bubbleW(text, maxW), h = lines.length * 21 + 18, d = clamp(tailDx || 0, -w / 2 + 22, w / 2 - 22);
     el(g, "rect", { x: -w / 2, y: -h, width: w, height: h, rx: 14, fill: CREAM, stroke: O, "stroke-width": 2.6 });
-    el(g, "path", { d: `M-10 -1.5 L-2 14 L8 -1.5`, fill: CREAM, stroke: O, "stroke-width": 2.6, "stroke-linejoin": "round" });
-    el(g, "rect", { x: -12, y: -5, width: 22, height: 4.5, fill: CREAM });
+    // the tail leans toward the side it points to
+    const lean = clamp((tailDx || 0) - d, -14, 14) * 0.5;
+    el(g, "path", { d: `M${d - 10} -1.5 L${d - 2 + lean} 14 L${d + 8} -1.5`, fill: CREAM, stroke: O, "stroke-width": 2.6, "stroke-linejoin": "round" });
+    el(g, "rect", { x: d - 12, y: -5, width: 22, height: 4.5, fill: CREAM });
     lines.forEach((l, i) => { const t = el(g, "text", { x: 0, y: -h + 23 + i * 21, "text-anchor": "middle", "font-family": "Fredoka, system-ui, sans-serif", "font-size": 17, "font-weight": 500, fill: "#5a4636" }); t.textContent = l; });
     return g;
+  }
+  // a bubble over a friend's head: placed as near above the head as the screen allows, its tail on the head.
+  // Returns { g, x, y } (where to put it); headX/headY = the point the tail should touch.
+  const HEAD = 1.2;    // the top of a friend's head, as a share of their drawn height above the feet
+  function headBubble(parent, text, maxW, VW, headX, headY) {
+    const w = bubbleW(text, maxW), x = clamp(headX + w * 0.18, w / 2 + 8, VW - w / 2 - 8);
+    return { g: bubble(parent, text, maxW, headX - x), x, y: headY - 14 };
   }
 
   // =====================================================================================================
@@ -183,7 +196,7 @@ window.WINS = (() => {
     // the friend, on the counter to the left (or below on a narrow screen), and their thank-you
     const tall = clamp(VH * 0.19, 110, 160), fx = Math.max(76, VW * 0.27), fy = floorY + 8;
     const fr = friendSprite(top, S.opts.friend, tall);
-    const bub = bubble(top, S.opts.line || "Thank you!", Math.min(260, VW * 0.62));
+    const hb = headBubble(top, S.opts.line || "Thank you!", Math.min(260, VW * 0.62), VW, fx, fy - tall * HEAD), bub = hb.g;
     const pol = null;   // (no photo drop: new friends go into the Lunch photos album quietly)
     const n = B.foods.length, T0 = 0.6, step = Math.min(0.42, 3.2 / Math.max(1, n));
     B.foods.forEach((f, i) => { f.t = T0 + i * step; S.cue(f.t, "place"); });
@@ -216,7 +229,7 @@ window.WINS = (() => {
         const hop = t > tParty - 0.3 ? -Math.abs(Math.sin((t - tParty + 0.3) * Math.PI * 1.6)) * 18 : 0;
         put(fr, lerp(-120, fx, fp), fy + hop, Math.sin(t * 2.4) * 2);
         const bp2 = outBack(prog(t, tParty - 0.1, 0.5));
-        if (t < tParty - 0.1) fade(bub, 0); else { fade(bub, 1); put(bub, clamp(fx + 70 + Math.min(130, VW * 0.3), 140, VW - 130), fy - tall * 0.95, 0, Math.max(0.01, bp2)); }
+        if (t < tParty - 0.1) fade(bub, 0); else { fade(bub, 1); put(bub, hb.x, hb.y + hop, 0, Math.max(0.01, bp2)); }
         if (pol) { const pp = prog(t, tParty + 2.3, 0.9); if (t < tParty + 2.3) fade(pol, 0); else { fade(pol, 1); put(pol, VW - 58, lerp(-120, 40, outBack(pp)), -6 + Math.sin(t * 2) * 3); } }
         tw(t); conf(t);
       },
@@ -270,7 +283,7 @@ window.WINS = (() => {
     });
     const tall = clamp(VH * 0.19, 110, 160), fx = Math.max(62, Math.min(VW * 0.17, cx - bw / 2 - 30)), fy = cy + bh * 0.45;
     const fr = friendSprite(top, S.opts.friend, tall);
-    const bub = bubble(top, S.opts.line || "Thank you!", Math.min(260, VW * 0.62));
+    const hb = headBubble(top, S.opts.line || "Thank you!", Math.min(260, VW * 0.62), VW, fx, fy - tall * HEAD), bub = hb.g;
     const pol = null;   // (no photo drop: new friends go into the Lunch photos album quietly)
     const tHome = 5.6 + n * 0.24 + 0.6, tParty = tHome + 0.1;
     S.cue(0.2, "chime"); S.cue(tParty, "win");
@@ -298,7 +311,7 @@ window.WINS = (() => {
         const fp = outCubic(prog(t, 0, 0.9));
         put(fr, lerp(-110, fx, fp), fy + hop, Math.sin(t * 2.2) * 2);
         const bp = outBack(prog(t, tParty - 0.1, 0.5));
-        if (t < tParty - 0.1) fade(bub, 0); else { fade(bub, 1); put(bub, clamp(fx + 40, 130, VW - 130), fy - tall * 1.12, 0, Math.max(0.01, bp)); }
+        if (t < tParty - 0.1) fade(bub, 0); else { fade(bub, 1); put(bub, hb.x, hb.y + hop, 0, Math.max(0.01, bp)); }
         if (pol) { const pp = prog(t, tParty + 2.2, 0.9); if (t < tParty + 2.2) fade(pol, 0); else { fade(pol, 1); put(pol, 60, lerp(-120, 36, outBack(pp)), 5 + Math.sin(t * 2) * 3); } }
         tw(t); conf(t);
       },
@@ -368,13 +381,14 @@ window.WINS = (() => {
     S.cue(tSigh, "toot"); S.cue(tThanks, "chime"); S.cue(tParty, "win");
     // "Yummy!" x3, then the friend's "Yum! Yum! Yum!" as they eat, then the thank-you
     const words = [];
-    const say = (text, t, life, x, y, big) => { const g = bubble(top, text, big ? Math.min(280, VW * 0.66) : 190); words.push({ g, t, life, x, y }); };
-    say("Yummy!", tChant, 0.9, fx + 40, fy - tall * 1.08);
-    say("Yummy!", tChant + 0.55, 0.9, fx + 120, fy - tall * 1.22);
-    say("YUMMY!", tChant + 1.1, 1.0, fx + 200, fy - tall * 1.12);
+    // every bubble is the friend's: it sits over their head with its tail on it, and follows them as they hop and lean
+    const say = (text, t, life, big) => { const hb = headBubble(top, text, big ? Math.min(280, VW * 0.66) : 190, VW, fx, fy - tall * HEAD); words.push({ g: hb.g, t, life, x: hb.x, y: hb.y }); };
+    say("Yummy!", tChant, 0.55);
+    say("Yummy! Yummy!", tChant + 0.55, 0.55);
+    say("Yummy! Yummy! YUMMY!", tChant + 1.1, 1.2);
     // while they eat, the friend's own bubble (right above their head) builds up "Yum!", "Yum! Yum!", "Yum! Yum! Yum!"
-    for (let k = 0, t0 = T0; t0 < tEnd - 0.15; k++, t0 += 0.42) say(["Yum!", "Yum! Yum!", "Yum! Yum! Yum!"][k % 3], t0, Math.min(0.5, tEnd + 0.1 - t0), fx + 16, fy - tall * 1.2);
-    say(S.opts.line || "Thank you!", tThanks, 99, clamp(VW / 2, 150, VW - 150), fy - tall * 1.08, true);
+    for (let k = 0, t0 = T0; t0 < tEnd - 0.15; k++, t0 += 0.42) say(["Yum!", "Yum! Yum!", "Yum! Yum! Yum!"][k % 3], t0, Math.min(0.5, tEnd + 0.1 - t0));
+    say(S.opts.line || "Thank you!", tThanks, 99, true);
     // crumbs: lots of little flat bits in the pack's colours that burst out of each bite in every direction, then
     // settle on the table (drawn behind the friend, so none land on their face) and fade. A few stick to their cheeks.
     const crumbs = [], many = S.opts.reduced ? 3 : 14;
@@ -415,13 +429,13 @@ window.WINS = (() => {
         if (t > T0 - 0.2 && t < tEnd) {
           // leaning right in over the box, wiggling happily; a squash and a puff on every bite
           x += 8 * outCubic(prog(t, T0 - 0.2, 0.3)); rot += 9 + Math.sin(t * 9) * 3;
-          for (const b of bites) { const c = bump(t, b.t - 0.03, 0.2); sy -= c * 0.14; sx += c * 0.12; y -= bump(t, b.t + 0.08, 0.22) * 8; }
+          for (const b of bites) { const c = bump(t, b.t - 0.03, 0.2); sy -= c * 0.045; sx += c * 0.04; y -= bump(t, b.t + 0.08, 0.22) * 5; }
         }
         // the happy sigh: a slow lean back, puffed out and round, and a gentle sway
         const sigh = bump(t, tSigh, 1.4);
         rot -= sigh * 8; sx += sigh * 0.07; sy += sigh * 0.03;
         if (t > tParty) y -= Math.abs(Math.sin((t - tParty) * Math.PI * 1.5)) * 14;
-        put(fr, x, y, rot, sx, sy);
+        put(fr, x, y, rot, sx, sy); const hdx = x - fx + Math.sin(rot * Math.PI / 180) * tall * 0.8, hdy = y - fy;
         // each food stays in its spot: a little wobble at every bite as the bites are cut out, then a pop and it's gone
         B.foods.forEach((f) => {
           if (!f.bites) { put(f.n, f.cx, f.cy); return; }
@@ -443,7 +457,7 @@ window.WINS = (() => {
           const p = prog(t, wd.t, 0.3), out = prog(t, wd.t + wd.life - 0.25, 0.25);
           if (t < wd.t || out >= 1) { fade(wd.g, 0); return; }
           fade(wd.g, 1 - out);
-          put(wd.g, wd.x, wd.y - out * 10, Math.sin((t - wd.t) * 6) * 2, Math.max(0.01, outBack(p)));
+          put(wd.g, wd.x + hdx, wd.y + hdy - out * 10, Math.sin((t - wd.t) * 6) * 2, Math.max(0.01, outBack(p)));
         });
         cheekBits.forEach((c) => fade(c.g, t >= c.t ? 1 : 0));
         tw(t); conf(t);
