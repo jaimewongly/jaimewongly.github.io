@@ -40,8 +40,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   height: 100dvh; max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column;
   padding: env(safe-area-inset-top) 6px max(8px, env(safe-area-inset-bottom));
 }
-/* house top spacing (2026-12-23): the title plate starts 26px below the notch, the same in every game */
-#app > .hf { padding-top: 26px; }
+/* house top spacing (2026-12-23): the title plate starts 26px below the notch (32 here, so the little monster
+   over its corner keeps 6px clear of the notch) */
+#app > .hf { padding-top: 32px; }
 
 /* plate ornament: the little monster bobs and blinks */
 .bob { animation: bob 3s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
