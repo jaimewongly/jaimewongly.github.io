@@ -303,22 +303,121 @@ window.THEME = (() => {
     for (let i = 0; i < 3; i++) { const a = t * 3 + i * 2.1; star(ctx, x + Math.cos(a) * 26, y - 30 + Math.sin(a) * 8, 7, a, PAL.star); }
   }
 
-  // ground details: grass dots and little flowers, placed from a seed so they stay put
+  // ---------- the town around the roads (art pass, 2026-12-24) ----------
+  // Little front-view cottages, a shop, trees, ponds, flower beds and benches fill the grass, all placed from a
+  // seed so they stay put. Every drawing stands on its ground point (0, 0) and rises upwards, like the vehicles.
+  // No paths or lanes: doors open straight onto the grass (Jaime).
+  const TOWN = { roofs: ["#f4705a", "#5cb9ea", "#ffc93c", "#6fd0a8"], wall: "#fffaf3", wall2: "#fff1cf", wood: "#c98f5e", trunk: "#a9744f",
+    leaf: ["#5fc27e", "#7fd08a", "#6cc98a"], leafLite: "#a4e6b0", water: "#bfe6f8", pad: "#8fe0a4", soil: "#b98a5e", petals: ["#f4705a", "#ffc93c", "#ffb0c0", "#fffaf3"],
+    awning: "#6fd0a8", shade: "#a3d68a" };
+  const ground = (ctx, w) => oval(ctx, 0, 0, w, w * 0.24, TOWN.shade);
+  function ovalLine(ctx, x, y, rx, ry, fill, lw = 2.2) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); shape(ctx, fill, lw); }
+  function flower(ctx, x, y, col, r = 2.6) {
+    for (let p = 0; p < 5; p++) { const a = p / 5 * Math.PI * 2 - Math.PI / 2; dot(ctx, x + Math.cos(a) * r * 1.3, y + Math.sin(a) * r * 1.3, r, col); }
+    dot(ctx, x, y, r * 0.85, PAL.flowerMid);
+  }
+  const TOWN_ART = {
+    // a round tree: 30 wide, 44 tall
+    tree(ctx, r) {
+      ground(ctx, 11);
+      box(ctx, -3.2, -15, 6.4, 15, 3, TOWN.trunk, 2);
+      ctx.beginPath(); ctx.arc(0, -27, 15, 0, Math.PI * 2); shape(ctx, pickFrom(TOWN.leaf, r), 2.2);
+      dot(ctx, -5.5, -32, 2.4, TOWN.leafLite); dot(ctx, 4, -24, 1.9, TOWN.leafLite);
+    },
+    // a cottage: 56 wide, 50 tall; the door is centred on the wall
+    cottage(ctx, r) {
+      const roof = pickFrom(TOWN.roofs, r), cream = (r * 4) % 1 > 0.4;   // homes take the roof colours in turn
+      ground(ctx, 27);
+      box(ctx, 8, -48, 8, 14, 2, TOWN.wood, 2);                              // chimney, behind the roof
+      box(ctx, -21, -27, 42, 27, 4, cream ? TOWN.wall2 : TOWN.wall, 2.2);   // wall
+      poly(ctx, [[-28, -25], [0, -49], [28, -25]], 3.5); shape(ctx, roof, 2.2);
+      for (let k = -3; k <= 3; k++) dot(ctx, k * 6.6, -24.2, 3.3, roof);       // a scalloped eave
+      ctx.beginPath(); ctx.moveTo(-26, -25); ctx.lineTo(26, -25); ctx.lineWidth = 2.2; ctx.strokeStyle = O; ctx.lineCap = "round"; ctx.stroke();
+      box(ctx, -5, -16, 10, 16, 5, TOWN.wood, 2); dot(ctx, 2.2, -7.5, 1.1, O);   // door, centred
+      box(ctx, -17, -19, 8.5, 8.5, 2.5, PAL.glass, 1.8); box(ctx, 8.5, -19, 8.5, 8.5, 2.5, PAL.glass, 1.8);
+    },
+    // a corner shop with a scalloped awning: 60 wide, 44 tall
+    shop(ctx) {
+      ground(ctx, 30);
+      box(ctx, -26, -29, 52, 29, 4, TOWN.wall2, 2.2);
+      box(ctx, -29, -42, 58, 13, 4, TOWN.wood, 2.2); dot(ctx, 0, -35.5, 3.6, "#ffc93c");
+      ctx.beginPath(); ctx.moveTo(-29, -29); ctx.lineTo(29, -29); ctx.lineTo(29, -23);
+      for (let k = 0; k < 4; k++) ctx.arc(21.75 - k * 14.5, -23, 7.25, 0, Math.PI, false);
+      ctx.closePath(); shape(ctx, TOWN.awning, 2.2);
+      box(ctx, -21, -13, 22, 10, 3, PAL.glass, 1.8); box(ctx, 7, -15, 11, 15, 4, "#f4705a", 2);
+    },
+    // a pond: 64 wide, 36 tall, with two lily pads
+    pond(ctx) {
+      ovalLine(ctx, 0, -18, 31, 17, TOWN.water);
+      ovalLine(ctx, -9, -21, 6.5, 3.8, TOWN.pad, 1.5); ovalLine(ctx, 11, -13, 5.5, 3.2, TOWN.pad, 1.5);
+      ctx.strokeStyle = "#fffaf3"; ctx.lineWidth = 1.6; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(-20, -13); ctx.quadraticCurveTo(-16, -16, -12, -13); ctx.moveTo(4, -25); ctx.quadraticCurveTo(8, -28, 12, -25); ctx.stroke();
+    },
+    // a little flower garden: six planters, 62 wide, 40 tall
+    garden(ctx, r) {
+      for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) {
+        const x = -31 + i * 21.5, y = -40 + j * 21.5;
+        box(ctx, x, y, 19, 19, 5, TOWN.soil, 1.8);
+        flower(ctx, x + 9.5, y + 9.5, TOWN.petals[(i + j * 2 + Math.floor(r * 4)) % 4], 3);
+      }
+    },
+    // a low round bush with a couple of blossoms, for the narrow strips between roads: 22 wide, 15 tall
+    bush(ctx, r) {
+      ctx.beginPath(); ctx.ellipse(0, 0, 11, 14, 0, Math.PI, 0); ctx.closePath();
+      shape(ctx, pickFrom(TOWN.leaf, r), 2);
+      dot(ctx, -4, -5, 1.8, pickFrom(TOWN.petals, r)); dot(ctx, 4, -8, 1.8, pickFrom(TOWN.petals, r * 7 % 1));
+    },
+    // a park bench: 30 wide, 16 tall
+    bench(ctx) {
+      ctx.strokeStyle = O; ctx.lineWidth = 2.2; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(-10, -6); ctx.lineTo(-10, 0); ctx.moveTo(10, -6); ctx.lineTo(10, 0); ctx.stroke();
+      box(ctx, -15, -15, 30, 5, 2.5, TOWN.wood, 2); box(ctx, -15, -9, 30, 5, 2.5, TOWN.wood, 2);
+    },
+  };
+  // half-width and height of each drawing's footprint, used to keep it clear of every road and footpath
+  const TOWN_SIZE = { tree: [15, 44], cottage: [29, 52], shop: [31, 46], pond: [33, 38], garden: [33, 42], bench: [17, 18], bush: [11, 15] };
+
+  // ground details: grass tufts, little flowers, and the town. isRoad is true on the open roads and their footpaths.
+  // In Busy town the ground is drawn again each time a road opens, so anything standing in a new road's way makes room for it.
   function scenery(ctx, W, H, isRoad) {
+    const clear = isRoad;
     ctx.fillStyle = PAL.grass; ctx.fillRect(0, 0, W, H);
     let s = 7;
     const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
     for (let i = 0; i < (W * H) / 2600; i++) {
       const x = rnd() * W, y = rnd() * H, f = rnd();
       if (isRoad(x, y, 24)) continue;
-      if (f < 0.16) {
-        for (let p = 0; p < 5; p++) { const a = p / 5 * Math.PI * 2; dot(ctx, x + Math.cos(a) * 3.4, y + Math.sin(a) * 3.4, 2.6, PAL.flower); }
-        dot(ctx, x, y, 2.2, PAL.flowerMid);
-      } else {
+      if (f < 0.16) flower(ctx, x, y, PAL.flower);
+      else {
         ctx.strokeStyle = PAL.grassDot; ctx.lineWidth = 2; ctx.lineCap = "round";
         ctx.beginPath(); ctx.moveTo(x - 3, y); ctx.lineTo(x - 1, y - 5); ctx.moveTo(x + 1, y); ctx.lineTo(x + 3, y - 6); ctx.stroke();
       }
     }
+    // the town: one lot every 74 units or so, each tried with its pick and then with a tree if the pick does not fit
+    s = 23;
+    const fits = (kind, x, y) => { const hw = TOWN_SIZE[kind][0] * K, h = TOWN_SIZE[kind][1] * K;
+      if (x - hw < 3 || x + hw > W - 3 || y - h < 3 || y > H - 3) return false;
+      for (const dx of [-hw, 0, hw]) for (const dy of [-h, -h / 2, 0]) if (clear(x + dx, y + dy + 2, kind === "bush" ? 2 : 5)) return false;
+      return true; };
+    // kinds are dealt in turn (from a seeded start) so every corner gets a mix, with the odd empty lot for breathing room
+    const DEAL = ["cottage", "tree", "garden", "tree", "cottage", "pond", "tree", "shop", null, "cottage", "tree", "bench", "tree", "pond", "cottage", "garden", null, "tree"];
+    const lots = [], cw = 80, ch = 62, K = 1.2; let homes = 0; let n = Math.floor(rnd() * DEAL.length);
+    // a lot is free when its drawing clears the roads and every lot already placed
+    const free = (kind, x, y) => fits(kind, x, y) && !lots.some(([k2, x2, y2]) =>
+      Math.abs(x - x2) < (TOWN_SIZE[kind][0] + TOWN_SIZE[k2][0]) * K + 4 && Math.abs(y - y2) < Math.max(TOWN_SIZE[kind][1], TOWN_SIZE[k2][1]) * K * 0.86);
+    for (let gy = 0; gy < Math.ceil(H / ch); gy++) for (let gx = 0; gx < Math.ceil(W / cw); gx++) {
+      const x0 = (gx + 0.5) * cw + (rnd() - 0.5) * 16, y = (gy + 0.9) * ch + (rnd() - 0.5) * 14, r = rnd();
+      const kind = DEAL[(n += 5) % DEAL.length];   // 5 and 18 share no factor, so the deal visits every kind
+      if (!kind) continue;
+      // nudge sideways to find room; if the pick still does not fit, plant a tree there if one does
+      let done = false;
+      // ponds, shops and benches keep well apart from their own kind; a garden goes in where one would crowd
+      const crowded = kind !== "tree" && kind !== "cottage" && lots.some(([k2, x2, y2]) => k2 === kind && Math.hypot(x0 - x2, y - y2) < 300);
+      for (const k of crowded ? ["garden", "tree", "bush"] : [kind, "tree", "bush"]) { if (k === "bush" && r < 0.55) break;   // only some of the leftover gaps get a bush
+        for (const dx of [0, -12, 12, -24, 24, -36, 36]) if (free(k, x0 + dx, y)) { lots.push([k, x0 + dx, y, k === "cottage" ? (homes++ % 4) / 4 + 0.01 + (r > 0.5 ? 0.12 : 0) : r]); done = true; break; } if (done) break; }
+    }
+    lots.sort((p, q) => p[2] - q[2]);
+    for (const [kind, x, y, r] of lots) { ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.scale(K, K); ctx.lineJoin = "round"; TOWN_ART[kind](ctx, r); ctx.restore(); }
   }
 
   // lighten a hex colour a little (roof tops are a shade lighter than the sides)
