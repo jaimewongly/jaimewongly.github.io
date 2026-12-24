@@ -42,7 +42,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 /* house top spacing (2026-12-23): the title plate starts 26px below the notch (32 here, so the little monster
    over its corner keeps 6px clear of the notch) */
-#app > .hf { padding-top: 32px; }
+#app > .hf { padding-top: max(22px, min(32px, env(safe-area-inset-top) * 100)); }   /* no notch: the old spacing */
+@media (min-width: 700px) { #app > .hf { padding-top: max(26px, min(32px, env(safe-area-inset-top) * 100)); } }
 
 /* plate ornament: the little monster bobs and blinks */
 .bob { animation: bob 3s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
