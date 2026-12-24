@@ -83,14 +83,23 @@ window.SND = (() => {
     [[1, 1], [2.76, 0.28], [5.4, 0.1]].forEach(([m, v], k) => note(freq * m, at, len / (1 + k * 1.2), vol * v, "sine"));
   }
 
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts (at = seconds from now). Buzzes follow their own switch, not the sound switch.
+  function buzz(kind, at = 0) {
+    if (!window.cozyHaptic) return;
+    const ms = Math.round(at * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
+
   // heights climb a soft major scale: higher balloons, higher notes
   const SCALE = [0, 392, 440, 494, 523, 587, 659, 740];
   return {
     set(v) { on = !!v; if (!on) this.hush(); if (!on && ctx) ctx.suspend().catch(() => {}); if (on && ctx) ctx.resume().catch(() => {}); },
     get on() { return on; },
     unlock() { ensure(); },
+    buzz,
     // Jaime's picks from the Sound Lab (2026-12-21): the Lofty set, except Notes on or off, which keeps today's sound
-    place(h) { const f = SCALE[h] || 523; whoosh(0, 0.26, 0.7, 380 + h * 60, 1100 + h * 140); note(f, 0.03, 0.3, 0.45, "sine", 1.03); },
+    place(h) { buzz("select"); const f = SCALE[h] || 523; whoosh(0, 0.26, 0.7, 380 + h * 60, 1100 + h * 140); note(f, 0.03, 0.3, 0.45, "sine", 1.03); },
     pencil() { note(880, 0, 0.08, 0.35); },
     erase() { whoosh(0, 0.18, 1, 1200, 500, 0.9); },
     tick() { note(1320, 0, 0.05, 0.36); },
@@ -98,7 +107,10 @@ window.SND = (() => {
     happy() { chime(784, 0, 0.7, 0.4); chime(988, 0.09, 0.8, 0.35); },
     check() { chime(659, 0, 0.6, 0.35); chime(988, 0.08, 0.7, 0.3); },
     // the win: "Lift-Off" (js/winsound.js), Jaime's Sound Lab pick, into the master so mute and volume apply
-    win() { const c = ensure(); if (!c) return; if (winH) winH.stop(); winH = WinSound.play(c, master, WIN_GAIN); },
+    win() {
+      // the solve, then the "ta-da!" horns (Lift-Off: slide whistle 0-0.45 s, horns at 0.5 and 0.66 s; WinFX starts 0.01 s in)
+      [["medium", 0.05], ["light", 0.51], ["medium", 0.67]].forEach(([k, at]) => buzz(k, at));
+      const c = ensure(); if (!c) return; if (winH) winH.stop(); winH = WinSound.play(c, master, WIN_GAIN); },
     // stop a win still sounding (a new game, or sound turned off)
     hush() { if (winH) { winH.stop(); winH = null; } }
   };

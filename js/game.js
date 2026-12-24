@@ -156,7 +156,7 @@
     const wrap = $("board-wrap");
     const w = wrap.clientWidth - 20, h = wrap.clientHeight - 20;
     const SG = n >= 6 ? 0.3 : 0.36;                                   // an arrow strip is about a third of a square
-    const cap = matchMedia("(min-width: 700px) and (min-height: 700px)").matches ? 124 : 70;   // iPad: the sky fills the screen
+    const cap = matchMedia("(min-width: 700px) and (min-height: 700px)").matches ? 180 : 70;   // iPad: the sky fills the screen
     const cell = Math.floor(Math.max(22, Math.min(cap, Math.min(w, h) / (n + (n - 1) * SG))));
     document.documentElement.style.setProperty("--cell", cell + "px");
     document.documentElement.style.setProperty("--sg", Math.round(cell * SG) + "px");
@@ -270,7 +270,7 @@
       if (grid[i]) { nudge(cells[i]); return; }
       hist.push(snap());
       notes[i] ^= 1 << d;
-      SND.pencil();
+      SND.pencil(); SND.buzz("select");
     } else {
       const v = d && grid[i] === d ? 0 : d;          // the same height again takes it off
       if (v === grid[i] && !notes[i]) return;
@@ -283,10 +283,10 @@
         for (let t = 0; t < n; t++) { notes[r * n + t] &= ~(1 << v); notes[t * n + c] &= ~(1 << v); }
         SND.place(v);
         if (!reduced()) { const el = cells[i]; el.classList.remove("placed"); void el.offsetWidth; el.classList.add("placed"); }
-      } else SND.erase();
+      } else { SND.erase(); SND.buzz("select"); }
       renderAll();
       if (S.opts.mistakes && clashes().size > before) { SND.boop(); setHint(slipWhy(i), true); }
-      else if (goodLines() > linesBefore && !full()) SND.happy();
+      else if (goodLines() > linesBefore && !full()) { SND.happy(); SND.buzz("light", 0.05); }   // a row or column done
       persist();
       checkWin();
       return;
@@ -314,14 +314,14 @@
     if (done || celebrating || !hist.length) return;
     clearOff();
     [grid, notes] = hist.pop();
-    SND.tick(); renderAll(); persist();
+    SND.tick(); SND.buzz("light"); renderAll(); persist();
   }
   function restart() {
     if (done || celebrating) return;
     clearOff();
     hist.push(snap());
     grid = puz.givens.slice(); notes = grid.map(() => 0);
-    SND.erase(); renderAll(); persist();
+    SND.erase(); SND.buzz("light"); renderAll(); persist();
     setHint("A clear sky. Take your time.");
   }
 
@@ -400,7 +400,7 @@
     // Tapping a balloon you put up takes it down (Undo brings it back); the square stays picked for a new height.
     // Only for a real tap or click: Enter or Space on a focused square still just picks it.
     if (e.detail > 0 && grid[i] && !puz.givens[i]) { enter(0); return; }
-    SND.tick();
+    SND.tick(); SND.buzz("select");
   });
   $("pad").addEventListener("click", e => {
     const k = e.target.closest(".key");
@@ -477,7 +477,7 @@
     SND.place(va);
     if (!reduced()) for (const i of vb ? [a, b] : [b]) { const el = cells[i]; el.classList.remove("placed"); void el.offsetWidth; el.classList.add("placed"); }
     if (S.opts.mistakes && clashes().size > before) { SND.boop(); setHint(slipWhy(b), true); }
-    else if (goodLines() > linesBefore && !full()) SND.happy();
+    else if (goodLines() > linesBefore && !full()) { SND.happy(); SND.buzz("light", 0.05); }
     persist();
     checkWin();
   }
@@ -660,6 +660,7 @@
     $("next-btn").textContent = S.mode === "daily" ? "Try Endless" : "Next puzzle";
     $("back-btn").textContent = $("next-btn").textContent;
     $("ribbon").classList.add("show");
+    SND.buzz("success");   // the very end of the win: the card comes up
     $("back-btn").classList.remove("show");
     setHint("Every balloon is flying at just the right height. Lovely!");
     setTimeout(() => $("next-btn").focus({ preventScroll: true }), 300);

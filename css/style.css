@@ -323,6 +323,23 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
   .r-art svg { width: 84px; height: 145px; }
   .sheet { font-size: 17px; }
 }
+/* iPad upright (2026-12-23, Jaime: the sky should fill most of the width): Size and Difficulty share one row,
+   Daisy is a little smaller and the gaps are tighter, so the sky gets the height to be about 85% of the screen's width */
+@media (min-width: 700px) and (min-height: 700px) and (orientation: portrait) {
+  #app { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; grid-template-rows: auto auto auto auto minmax(0, 1fr) auto auto auto; }
+  #app > * { grid-column: 1 / -1; }
+  #app > .optrow { grid-column: 1; width: auto; justify-self: end; margin-top: 8px; }
+  #app > .optrow ~ .optrow { grid-column: 2; justify-self: start; }
+  #app > .optrow .lb { flex-basis: auto; }
+  .status { margin: 5px 0 0; }
+  .board-wrap { padding: 2px 0; }
+  .pm-card { padding: 5px 12px; min-height: 50px; }
+  .key { min-height: 58px; }
+  .controls { margin-top: 8px; }
+  .btn { min-height: 48px; }
+  .foot { margin-top: 4px; }
+  .host { width: 66px; height: 114px; margin: -8px -3px -8px -2px; }
+}
 /* iPad on its side: the sky on the left, everything you press in a column on the right */
 @media (min-width: 1000px) and (min-height: 700px) and (orientation: landscape) {
   #app { max-width: 1400px; display: grid; grid-template-columns: minmax(0, 1fr) 500px; column-gap: 28px; padding-left: 24px; padding-right: 24px;
