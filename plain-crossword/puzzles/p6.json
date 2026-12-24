@@ -1,0 +1,145 @@
+{
+ "id": "p6",
+ "title": "The Toolbox",
+ "level": "Easy",
+ "blurb": "Hammer, tape and a good strong screw.",
+ "grid": [
+  "NUT#TIARA",
+  "I#W#O#W#X",
+  "CHOCOLATE",
+  "H###L#K##",
+  "EACH#PEGS",
+  "##R#T###C",
+  "CHARACTER",
+  "U#F#P#A#E",
+  "BATHE#ROW"
+ ],
+ "clues": {
+  "1D": {
+   "answer": "NICHE",
+   "kind": "definition",
+   "clue": "Snug little hollow in a wall for an ornament",
+   "nudge": "Finding your own one means finding the job or hobby that suits you.",
+   "why": "A *niche* is a small hollow in a wall. Finding your niche means finding the thing that fits you just right."
+  },
+  "12D": {
+   "answer": "CUB",
+   "kind": "definition",
+   "clue": "Young bear or fox",
+   "nudge": "A baby lion is one too.",
+   "why": "A *cub* is the young of a bear, lion, fox and more."
+  },
+  "2D": {
+   "answer": "TWO",
+   "kind": "blank",
+   "clue": "___ heads are better than one",
+   "nudge": "A pair.",
+   "why": "'*Two* heads are better than one' means a job is easier with help, like someone holding the shelf while you drill."
+  },
+  "8D": {
+   "answer": "CRAFT",
+   "kind": "definition",
+   "clue": "Making things by hand, like knitting or woodwork",
+   "nudge": "It's also a word for a small boat.",
+   "why": "A *craft* is a skill of making things by hand. A small boat can be called a craft too."
+  },
+  "3D": {
+   "answer": "TOOL",
+   "kind": "definition",
+   "clue": "Hammer or saw, for example",
+   "nudge": "Every single thing in this box is one.",
+   "why": "A *tool* is anything you use to make or fix things. A toolbox is full of them!"
+  },
+  "11D": {
+   "answer": "TAPE",
+   "kind": "playful",
+   "clue": "Sticky stuff that also measures up?",
+   "nudge": "It comes on a roll.",
+   "why": "*Tape* is sticky stuff for holding things together, and a tape measure is the roll-out ruler in every toolbox."
+  },
+  "4D": {
+   "answer": "AWAKE",
+   "kind": "definition",
+   "clue": "Not asleep, eyes wide open",
+   "nudge": "Wide ... means completely alert.",
+   "why": "*Awake* means not asleep, like the neighbours once the hammering starts!"
+  },
+  "13D": {
+   "answer": "TAR",
+   "kind": "definition",
+   "clue": "Thick black goo for mending roads",
+   "nudge": "Dark and sticky, it smells strong on a hot day.",
+   "why": "*Tar* is a thick, black, sticky stuff used to make and mend roads and roofs."
+  },
+  "5D": {
+   "answer": "AXE",
+   "kind": "definition",
+   "clue": "Chopping tool for firewood",
+   "nudge": "A heavy blade on a long handle.",
+   "why": "An *axe* has a heavy blade on a handle and is used for chopping wood."
+  },
+  "10D": {
+   "answer": "SCREW",
+   "kind": "definition",
+   "clue": "Twisty metal fastener that needs turning",
+   "nudge": "Turn it clockwise to tighten it.",
+   "why": "A *screw* has a spiral ridge: turn it and it pulls itself into the wood."
+  },
+  "1A": {
+   "answer": "NUT",
+   "kind": "playful",
+   "clue": "It goes with a bolt, or into a squirrel's stash?",
+   "nudge": "Two meanings: a little metal ring, and something with a shell.",
+   "why": "A *nut* screws onto a bolt to hold things together, and squirrels bury nuts for winter. Same word, two very different things!"
+  },
+  "6A": {
+   "answer": "CHOCOLATE",
+   "kind": "definition",
+   "clue": "Sweet treat that comes in bars",
+   "nudge": "Milk, dark or white.",
+   "why": "*Chocolate* comes in bars, buttons and boxes: a well-earned break after a busy day of fixing things."
+  },
+  "7A": {
+   "answer": "EACH",
+   "kind": "blank",
+   "clue": "To ___ their own (everyone likes different things)",
+   "nudge": "Every single one.",
+   "why": "'To *each* their own' means everyone has their own taste, and that's fine."
+  },
+  "12A": {
+   "answer": "CHARACTER",
+   "kind": "definition",
+   "clue": "Someone in a story, or what you're like inside",
+   "nudge": "The hero of a book is the main one.",
+   "why": "A *character* is a person in a story. It also means what someone is like inside: kind, brave or funny."
+  },
+  "14A": {
+   "answer": "BATHE",
+   "kind": "definition",
+   "clue": "Have a good long soak in the tub",
+   "nudge": "Like 'bath', with one more letter.",
+   "why": "To *bathe* is to wash in a bath, or to swim. The perfect end to a day of messy jobs."
+  },
+  "3A": {
+   "answer": "TIARA",
+   "kind": "definition",
+   "clue": "Sparkly little crown",
+   "nudge": "Worn on the head at a very fancy party.",
+   "why": "A *tiara* is a small, jewelled crown, often worn with a party dress."
+  },
+  "9A": {
+   "answer": "PEGS",
+   "kind": "playful",
+   "clue": "Tent holders that also mind the washing?",
+   "nudge": "Little pins that keep things in place.",
+   "why": "*Pegs* hold things in place: tent pegs keep a tent up, and clothes pegs keep the washing on the line."
+  },
+  "15A": {
+   "answer": "ROW",
+   "kind": "definition",
+   "clue": "Line of seats, or move a boat with oars",
+   "nudge": "In a theatre, you might sit in the front one.",
+   "why": "A *row* is a line of things side by side. To row is to move a boat with oars."
+  }
+ }
+}

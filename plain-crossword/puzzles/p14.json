@@ -1,0 +1,189 @@
+{
+ "id": "p14",
+ "title": "Laundry Day",
+ "level": "Chewy",
+ "blurb": "Pegs on the line and a sock gone missing.",
+ "grid": [
+  "PATIENT#WET",
+  "L#U#A#H#E#A",
+  "EMBER#OCEAN",
+  "A###T#R#K##",
+  "SAW#HANGERS",
+  "E#A#####N#W",
+  "DISTANT#DYE",
+  "##H#T#A###A",
+  "SHIRT#SKIRT",
+  "A#N#I#T#N#E",
+  "PEG#CLEANER"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "PATIENT",
+   "kind": "definition",
+   "clue": "Happy to wait calmly",
+   "nudge": "Also someone a doctor looks after.",
+   "why": "Being *patient* means waiting calmly, like waiting for a long wash to finish. A doctor's patient is someone they care for."
+  },
+  "5A": {
+   "answer": "WET",
+   "kind": "definition",
+   "clue": "Dripping, like washing fresh from the machine",
+   "nudge": "The opposite of dry.",
+   "why": "*Wet* means soaked with water."
+  },
+  "7A": {
+   "answer": "EMBER",
+   "kind": "definition",
+   "clue": "Glowing bit of a dying fire",
+   "nudge": "It's orange and still hot after the flames go out.",
+   "why": "An *ember* is a small, glowing piece of wood or coal left after a fire."
+  },
+  "8A": {
+   "answer": "OCEAN",
+   "kind": "definition",
+   "clue": "Huge stretch of salt water",
+   "nudge": "The biggest kind of sea.",
+   "why": "An *ocean* is a huge stretch of salt water, even bigger than a sea."
+  },
+  "9A": {
+   "answer": "SAW",
+   "kind": "playful",
+   "clue": "Tool that has already seen it all?",
+   "nudge": "Two meanings: something that cuts wood, and the past of 'see'.",
+   "why": "A *saw* is a cutting tool, and saw is also the past of 'see'. So a saw has seen everything!"
+  },
+  "11A": {
+   "answer": "HANGERS",
+   "kind": "definition",
+   "clue": "Hooks with shoulders, waiting in the wardrobe",
+   "nudge": "Clothes go on them in the cupboard.",
+   "why": "*Hangers* are the shaped hooks that keep shirts and dresses neat in the wardrobe."
+  },
+  "13A": {
+   "answer": "DISTANT",
+   "kind": "definition",
+   "clue": "Far away",
+   "nudge": "A ... cousin isn't a close one.",
+   "why": "*Distant* means far away, in miles or in the family tree."
+  },
+  "16A": {
+   "answer": "DYE",
+   "kind": "definition",
+   "clue": "Change the colour of cloth",
+   "nudge": "One red sock in a white wash does this by accident.",
+   "why": "To *dye* cloth is to colour it. One red sock in a white wash can dye the whole load pink!"
+  },
+  "17A": {
+   "answer": "SHIRT",
+   "kind": "definition",
+   "clue": "Top with a collar and buttons",
+   "nudge": "Keep your ... on means stay calm.",
+   "why": "A *shirt* is a top with a collar and buttons down the front."
+  },
+  "18A": {
+   "answer": "SKIRT",
+   "kind": "definition",
+   "clue": "It hangs from the waist, pleated or flared",
+   "nudge": "Its partner might be a blouse.",
+   "why": "A *skirt* is clothing that hangs down from the waist."
+  },
+  "20A": {
+   "answer": "PEG",
+   "kind": "blank",
+   "clue": "Take someone down a ___ (make them less proud)",
+   "nudge": "It pinches the washing onto the line.",
+   "why": "A *peg* clips washing to the line. Taking someone down a peg means making them a little less full of themselves."
+  },
+  "21A": {
+   "answer": "CLEANER",
+   "kind": "playful",
+   "clue": "Fresh from the wash, or whoever does the scrubbing?",
+   "nudge": "Two meanings: less dirty, and a person who cleans.",
+   "why": "Something *cleaner* has less dirt on it, and a cleaner is someone who cleans. Laundry day makes everything cleaner!"
+  },
+  "1D": {
+   "answer": "PLEASED",
+   "kind": "blank",
+   "clue": "___ to meet you!",
+   "nudge": "Happy and satisfied.",
+   "why": "'*Pleased* to meet you' is a friendly hello. Pleased means happy about something."
+  },
+  "2D": {
+   "answer": "TUB",
+   "kind": "definition",
+   "clue": "Big round basin for soaking clothes",
+   "nudge": "A little pot of ice cream is one too.",
+   "why": "A *tub* is a wide, open container, like a washtub or a bathtub."
+  },
+  "3D": {
+   "answer": "EARTH",
+   "kind": "playful",
+   "clue": "What gardeners dig, or the whole planet they're digging on?",
+   "nudge": "Two meanings: soil, and the world.",
+   "why": "*Earth* is the soil in a garden, and also the name of our whole planet."
+  },
+  "4D": {
+   "answer": "THORN",
+   "kind": "definition",
+   "clue": "Sharp point on a rose stem",
+   "nudge": "A ... in your side is a constant bother.",
+   "why": "A *thorn* is a sharp spike on a plant like a rose."
+  },
+  "5D": {
+   "answer": "WEEKEND",
+   "kind": "definition",
+   "clue": "The two days off at the end of the week",
+   "nudge": "Often when the laundry gets done!",
+   "why": "The *weekend* is the break at the end of the working week."
+  },
+  "6D": {
+   "answer": "TAN",
+   "kind": "definition",
+   "clue": "Golden-brown colour from the sun",
+   "nudge": "Also a light brown shade of shoes.",
+   "why": "A *tan* is skin darkened by the sun. Tan is also a light brown colour."
+  },
+  "10D": {
+   "answer": "WASHING",
+   "kind": "definition",
+   "clue": "A load of it goes round in the machine",
+   "nudge": "Hung on the line to dry.",
+   "why": "The *washing* is the clothes that need a wash, or have just had one."
+  },
+  "12D": {
+   "answer": "SWEATER",
+   "kind": "playful",
+   "clue": "Woolly top that sounds rather too warm?",
+   "nudge": "Knitted, with long sleeves.",
+   "why": "A *sweater* is a warm knitted top. Its name sounds like something that makes you sweat!"
+  },
+  "14D": {
+   "answer": "ATTIC",
+   "kind": "definition",
+   "clue": "Room right under the roof",
+   "nudge": "Old boxes are stored up there.",
+   "why": "An *attic* is the room in the roof, where old things get stored."
+  },
+  "15D": {
+   "answer": "TASTE",
+   "kind": "definition",
+   "clue": "Try a little to see if it's nice",
+   "nudge": "Your tongue does it.",
+   "why": "To *taste* is to try food. Good taste also means a good sense of style."
+  },
+  "17D": {
+   "answer": "SAP",
+   "kind": "definition",
+   "clue": "Sticky juice inside a tree",
+   "nudge": "Maple syrup is made from it.",
+   "why": "*Sap* is the sugary, sticky liquid that flows inside a tree."
+  },
+  "19D": {
+   "answer": "INN",
+   "kind": "definition",
+   "clue": "Cozy little place to stay the night",
+   "nudge": "Travellers once stopped at one along the road.",
+   "why": "An *inn* is a small, old-fashioned place to eat and stay the night."
+  }
+ }
+}

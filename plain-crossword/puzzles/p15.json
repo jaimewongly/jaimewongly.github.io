@@ -1,0 +1,203 @@
+{
+ "id": "p15",
+ "title": "Camping Trip",
+ "level": "Chewy",
+ "blurb": "Twigs for the fire and a zip on the tent.",
+ "grid": [
+  "TWIGS#BOOTS",
+  "O#L#E#E#F#I",
+  "RELEASE#FOX",
+  "C###S###I#T",
+  "HUE#OAT#CRY",
+  "##N#N#R#E##",
+  "TUG#SPA#ROT",
+  "I#A###C###E",
+  "MUG#CITIZEN",
+  "I#E#U#O#I#T",
+  "DODGE#ROPES"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "TWIGS",
+   "kind": "definition",
+   "clue": "Little sticks for starting the campfire",
+   "nudge": "They snap off the ends of branches.",
+   "why": "*Twigs* are thin little sticks, great for getting a fire going."
+  },
+  "4A": {
+   "answer": "BOOTS",
+   "kind": "definition",
+   "clue": "Sturdy footwear for a muddy trail",
+   "nudge": "Laced up high for hiking.",
+   "why": "Walking *boots* protect your feet and ankles on rough paths."
+  },
+  "7A": {
+   "answer": "RELEASE",
+   "kind": "definition",
+   "clue": "Let go, like a fish back into the stream",
+   "nudge": "Set free.",
+   "why": "To *release* is to let go, or set free."
+  },
+  "8A": {
+   "answer": "FOX",
+   "kind": "definition",
+   "clue": "Bushy-tailed visitor sniffing round the tents at night",
+   "nudge": "It's red, with a white tip to its tail.",
+   "why": "A *fox* is a wild animal with a bushy tail that often comes looking for leftovers."
+  },
+  "9A": {
+   "answer": "HUE",
+   "kind": "definition",
+   "clue": "Shade of colour",
+   "nudge": "Another word for a tint.",
+   "why": "A *hue* is a colour, or a shade of one."
+  },
+  "11A": {
+   "answer": "OAT",
+   "kind": "definition",
+   "clue": "Grain in a breakfast bar",
+   "nudge": "Porridge is made from these.",
+   "why": "An *oat* is a cereal grain; oats go into porridge and flapjacks."
+  },
+  "13A": {
+   "answer": "CRY",
+   "kind": "blank",
+   "clue": "A far ___ from home (very different)",
+   "nudge": "Weep, or call out.",
+   "why": "'A far *cry* from home' means very different from home, just like a night in a tent!"
+  },
+  "14A": {
+   "answer": "TUG",
+   "kind": "definition",
+   "clue": "Sharp pull on a rope",
+   "nudge": "In a ... of war, two sides pull a rope.",
+   "why": "A *tug* is a quick, strong pull."
+  },
+  "15A": {
+   "answer": "SPA",
+   "kind": "definition",
+   "clue": "Place for a relaxing soak and a massage",
+   "nudge": "Warm pools and fluffy robes.",
+   "why": "A *spa* is a place to relax with warm pools and treatments. Quite different from camping!"
+  },
+  "16A": {
+   "answer": "ROT",
+   "kind": "definition",
+   "clue": "Go soft and bad, like old fruit",
+   "nudge": "Fallen logs in the forest slowly do this.",
+   "why": "To *rot* is to decay slowly, like a fallen log turning back into soil."
+  },
+  "18A": {
+   "answer": "MUG",
+   "kind": "definition",
+   "clue": "Big cup for campfire cocoa",
+   "nudge": "It has a handle and no saucer.",
+   "why": "A *mug* is a big, sturdy cup, perfect for hot drinks by the fire."
+  },
+  "19A": {
+   "answer": "CITIZEN",
+   "kind": "definition",
+   "clue": "Person who belongs to a country",
+   "nudge": "Someone who belongs to a town or a nation.",
+   "why": "A *citizen* is a person who belongs to a particular country or town."
+  },
+  "21A": {
+   "answer": "DODGE",
+   "kind": "definition",
+   "clue": "Duck out of the way, quickly",
+   "nudge": "Do this to miss a low branch.",
+   "why": "To *dodge* is to move quickly to avoid something."
+  },
+  "22A": {
+   "answer": "ROPES",
+   "kind": "blank",
+   "clue": "Show someone the ___ (teach them how it's done)",
+   "nudge": "Tie the tent down with these.",
+   "why": "To show someone the *ropes* is to teach them how things work, like putting up a tent for the first time."
+  },
+  "1D": {
+   "answer": "TORCH",
+   "kind": "definition",
+   "clue": "Light you carry round the campsite at night",
+   "nudge": "It runs on batteries.",
+   "why": "A *torch* is a handheld light, also called a flashlight."
+  },
+  "2D": {
+   "answer": "ILL",
+   "kind": "definition",
+   "clue": "Not feeling well",
+   "nudge": "Poorly; under the weather.",
+   "why": "*Ill* means unwell."
+  },
+  "3D": {
+   "answer": "SEASONS",
+   "kind": "definition",
+   "clue": "Spring, summer, autumn and winter",
+   "nudge": "There are four of these in a year.",
+   "why": "The *seasons* are the four parts of the year, each with its own weather."
+  },
+  "4D": {
+   "answer": "BEE",
+   "kind": "playful",
+   "clue": "It's always buzzing about, being busy?",
+   "nudge": "Flowers are its favourite stop.",
+   "why": "A *bee* buzzes from flower to flower collecting nectar. 'Busy as a bee' means very busy indeed."
+  },
+  "5D": {
+   "answer": "OFFICER",
+   "kind": "definition",
+   "clue": "Police person with a uniform and a badge",
+   "nudge": "A ship has these too, with stripes on their sleeves.",
+   "why": "An *officer* is someone in charge, like a police officer or a ship's officer."
+  },
+  "6D": {
+   "answer": "SIXTY",
+   "kind": "definition",
+   "clue": "Minutes in an hour",
+   "nudge": "Twelve times five.",
+   "why": "There are *sixty* minutes in an hour, and sixty seconds in a minute."
+  },
+  "10D": {
+   "answer": "ENGAGED",
+   "kind": "definition",
+   "clue": "Promised to marry",
+   "nudge": "Also what a busy phone line is.",
+   "why": "Two people who are *engaged* have promised to marry. A busy phone line is engaged too."
+  },
+  "12D": {
+   "answer": "TRACTOR",
+   "kind": "definition",
+   "clue": "Big farm vehicle chugging past the campsite",
+   "nudge": "It has huge back wheels.",
+   "why": "A *tractor* is a powerful farm vehicle for pulling ploughs and trailers."
+  },
+  "14D": {
+   "answer": "TIMID",
+   "kind": "definition",
+   "clue": "Shy and easily scared, like a deer",
+   "nudge": "The opposite of bold.",
+   "why": "*Timid* means shy and nervous."
+  },
+  "17D": {
+   "answer": "TENTS",
+   "kind": "playful",
+   "clue": "They're pitched, but nobody throws them?",
+   "nudge": "You sleep in them under the stars.",
+   "why": "You pitch *tents* when you put them up. Pitch also means throw, but nobody throws their tent!"
+  },
+  "19D": {
+   "answer": "CUE",
+   "kind": "definition",
+   "clue": "Signal for an actor to speak",
+   "nudge": "It sounds just like a line you wait in.",
+   "why": "A *cue* is a signal to start, like an actor's cue to come on stage. It sounds just like 'queue'."
+  },
+  "20D": {
+   "answer": "ZIP",
+   "kind": "playful",
+   "clue": "Fastener named after its own sound?",
+   "nudge": "It closes a tent door or a sleeping bag.",
+   "why": "A *zip* closes tent doors and sleeping bags with a quick 'zzzip!'"
+  }
+ }
+}

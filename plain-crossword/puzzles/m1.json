@@ -1,0 +1,57 @@
+{
+ "id": "m1",
+ "title": "Breakfast in Bed",
+ "level": "Mini",
+ "blurb": "A tiny warm-up with toast crumbs in the sheets.",
+ "grid": [
+  "CRUMB",
+  "R#T#E",
+  "ENTER",
+  "P#E#R",
+  "EARLY"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "CRUMB",
+   "kind": "playful",
+   "clue": "Tiny bit of toast that always ends up in the bed?",
+   "nudge": "It's what's left on the plate, or the sheets, after toast.",
+   "why": "A *crumb* is a tiny bit of bread or toast, and breakfast in bed always leaves a few behind in the sheets!"
+  },
+  "4A": {
+   "answer": "ENTER",
+   "kind": "definition",
+   "clue": "Come in through the door",
+   "nudge": "It's also the big key on a keyboard.",
+   "why": "To *enter* is to come in. It's also the key you press to send what you've typed."
+  },
+  "5A": {
+   "answer": "EARLY",
+   "kind": "blank",
+   "clue": "The ___ bird catches the worm",
+   "nudge": "The opposite of late.",
+   "why": "An old saying: the *early* bird catches the worm, meaning whoever gets up first gets the best things."
+  },
+  "1D": {
+   "answer": "CREPE",
+   "kind": "definition",
+   "clue": "Very thin pancake, folded round jam",
+   "nudge": "A pancake so thin you can almost see through it.",
+   "why": "A *crepe* is a big, paper-thin pancake, folded or rolled around something sweet."
+  },
+  "2D": {
+   "answer": "UTTER",
+   "kind": "blank",
+   "clue": "Don't ___ a word (keep it a secret)",
+   "nudge": "It means 'say', in a slightly old-fashioned way.",
+   "why": "To *utter* is to say something out loud. Not uttering a word means staying completely quiet, like when you're trying not to wake someone."
+  },
+  "3D": {
+   "answer": "BERRY",
+   "kind": "definition",
+   "clue": "Small juicy fruit to scatter on your cereal",
+   "nudge": "Straw-, blue- or rasp-, for example.",
+   "why": "A *berry* is a small, juicy fruit. Strawberries, blueberries and raspberries are all berries, and all lovely on cereal."
+  }
+ }
+}

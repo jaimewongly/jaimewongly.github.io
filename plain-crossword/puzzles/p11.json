@@ -1,0 +1,145 @@
+{
+ "id": "p11",
+ "title": "Circus Day",
+ "level": "Cozy",
+ "blurb": "Clowns, a tightrope and a very big tent.",
+ "grid": [
+  "MOW#ARROW",
+  "A#I#C#O#O",
+  "TIGHTROPE",
+  "C###S#S##",
+  "HORN#ATOM",
+  "##I#B###A",
+  "FANTASTIC",
+  "U#G#L#O#A",
+  "NASAL#PAW"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "MOW",
+   "kind": "definition",
+   "clue": "Cut the grass",
+   "nudge": "Do it with a lawnmower.",
+   "why": "To *mow* is to cut grass, like the field before the big tent goes up."
+  },
+  "3A": {
+   "answer": "ARROW",
+   "kind": "definition",
+   "clue": "Pointy sign showing the way to the tickets",
+   "nudge": "Shot from a bow, too.",
+   "why": "An *arrow* points the way, like a sign. It's also what an archer shoots from a bow."
+  },
+  "6A": {
+   "answer": "TIGHTROPE",
+   "kind": "definition",
+   "clue": "Thin wire high above the ring, for a daring walk",
+   "nudge": "Walkers balance on it with a long pole.",
+   "why": "A *tightrope* is a rope or wire pulled tight, high up, for an acrobat to walk across."
+  },
+  "7A": {
+   "answer": "HORN",
+   "kind": "playful",
+   "clue": "A clown honks it, and a rhino wears one?",
+   "nudge": "Something that goes beep, and something pointy.",
+   "why": "A *horn* is what a clown honks, and also the pointy thing on a rhino's nose. Honk honk!"
+  },
+  "9A": {
+   "answer": "ATOM",
+   "kind": "definition",
+   "clue": "Tiniest building block of everything",
+   "nudge": "Far too small to see, even with a magnifying glass.",
+   "why": "An *atom* is a tiny particle. Everything around us is made of them."
+  },
+  "12A": {
+   "answer": "FANTASTIC",
+   "kind": "definition",
+   "clue": "Wonderful, amazing, marvellous",
+   "nudge": "Something truly brilliant is this.",
+   "why": "*Fantastic* means amazing, just what the ringmaster promises."
+  },
+  "14A": {
+   "answer": "NASAL",
+   "kind": "definition",
+   "clue": "To do with the nose",
+   "nudge": "A blocked nose makes your voice sound this way.",
+   "why": "*Nasal* means to do with the nose, like a clown's honky voice."
+  },
+  "15A": {
+   "answer": "PAW",
+   "kind": "definition",
+   "clue": "A dog's foot",
+   "nudge": "A clever dog might offer one to shake.",
+   "why": "A *paw* is an animal's foot, soft pads and all."
+  },
+  "1D": {
+   "answer": "MATCH",
+   "kind": "playful",
+   "clue": "Tiny stick that strikes, or a pair that goes together?",
+   "nudge": "Two meanings: something that makes a flame, and a perfect pair.",
+   "why": "A *match* is a little stick you strike to make a flame. Two things that go together are a perfect match too."
+  },
+  "2D": {
+   "answer": "WIG",
+   "kind": "definition",
+   "clue": "Curly orange hair a clown pops on",
+   "nudge": "False hair.",
+   "why": "A *wig* is false hair, like a clown's big curly one."
+  },
+  "3D": {
+   "answer": "ACTS",
+   "kind": "definition",
+   "clue": "Turns in the show, one after another",
+   "nudge": "Jugglers, acrobats and clowns each do one.",
+   "why": "The *acts* are the different turns in a show: the jugglers, the acrobats and the clowns."
+  },
+  "4D": {
+   "answer": "ROOST",
+   "kind": "definition",
+   "clue": "Where hens settle down for the night",
+   "nudge": "To rule the ... is to be the boss.",
+   "why": "A *roost* is where birds rest at night. Ruling the roost means being in charge."
+  },
+  "5D": {
+   "answer": "WOE",
+   "kind": "definition",
+   "clue": "Great sadness",
+   "nudge": "The opposite of joy.",
+   "why": "*Woe* means deep sorrow. Not a word for circus day!"
+  },
+  "8D": {
+   "answer": "RINGS",
+   "kind": "playful",
+   "clue": "Where the acts perform, and what the phone does?",
+   "nudge": "Round spaces in the big tent.",
+   "why": "The *rings* are the round spaces where circus acts perform, and a phone rings too. A three-ring circus has lots going on at once!"
+  },
+  "10D": {
+   "answer": "MACAW",
+   "kind": "definition",
+   "clue": "Big, bright, chatty parrot",
+   "nudge": "Its feathers are red, blue and yellow.",
+   "why": "A *macaw* is a large, colourful parrot with a long tail."
+  },
+  "11D": {
+   "answer": "BALL",
+   "kind": "blank",
+   "clue": "Having a ___ (great fun)",
+   "nudge": "A juggler keeps several in the air.",
+   "why": "Having a *ball* means having a wonderful time, while a juggler keeps several balls in the air."
+  },
+  "12D": {
+   "answer": "FUN",
+   "kind": "definition",
+   "clue": "Lots of laughs and smiles",
+   "nudge": "What a day at the circus should be!",
+   "why": "*Fun* is enjoyment, laughter and play."
+  },
+  "13D": {
+   "answer": "TOP",
+   "kind": "blank",
+   "clue": "The big ___ (the circus tent)",
+   "nudge": "A spinning toy, or the highest point.",
+   "why": "The big *top* is the huge striped tent where the circus happens."
+  }
+ }
+}

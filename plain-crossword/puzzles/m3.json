@@ -1,0 +1,57 @@
+{
+ "id": "m3",
+ "title": "The Garden",
+ "level": "Mini",
+ "blurb": "Roses, roots and a watering can.",
+ "grid": [
+  "WORMS",
+  "A#O#E",
+  "THOSE",
+  "E#T#D",
+  "ROSES"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "WORMS",
+   "kind": "definition",
+   "clue": "Wriggly diggers that keep the soil healthy",
+   "nudge": "Birds love to tug them out of the lawn.",
+   "why": "*Worms* tunnel through the soil and let air and water in. Gardeners are always happy to see them."
+  },
+  "4A": {
+   "answer": "THOSE",
+   "kind": "definition",
+   "clue": "Not these, but the ones over there",
+   "nudge": "The plural of 'that'.",
+   "why": "*Those* points to things further away, just as 'that' does for one thing."
+  },
+  "5A": {
+   "answer": "ROSES",
+   "kind": "blank",
+   "clue": "Everything's coming up ___ (going really well)",
+   "nudge": "Thorny flowers that smell lovely.",
+   "why": "When everything's coming up *roses*, life is going beautifully, like a garden in full bloom."
+  },
+  "1D": {
+   "answer": "WATER",
+   "kind": "definition",
+   "clue": "What a thirsty plant needs from the can",
+   "nudge": "Rain brings it for free.",
+   "why": "Plants need *water* to grow, and a watering can carries it to them."
+  },
+  "2D": {
+   "answer": "ROOTS",
+   "kind": "playful",
+   "clue": "A plant's quiet supporters, working underground?",
+   "nudge": "They grow down while the stem grows up.",
+   "why": "*Roots* hold a plant in the ground and drink up water for it. They do all their supporting out of sight!"
+  },
+  "3D": {
+   "answer": "SEEDS",
+   "kind": "definition",
+   "clue": "Tiny starts for a garden, sold in paper packets",
+   "nudge": "Plant them and wait for something to sprout.",
+   "why": "*Seeds* are where plants begin: you sow them, water them and wait for the first green shoots."
+  }
+ }
+}

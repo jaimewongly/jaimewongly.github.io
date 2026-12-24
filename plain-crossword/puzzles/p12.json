@@ -1,0 +1,145 @@
+{
+ "id": "p12",
+ "title": "Rodeo Day",
+ "level": "Cozy",
+ "blurb": "Hay bales, horseshoes and a swinging lasso.",
+ "grid": [
+  "LASSO#HAY",
+  "I#C#A#O#I",
+  "TEA#THREE",
+  "##R#S#S#L",
+  "STEW#HERD",
+  "T#C#N#S##",
+  "AGREE#HOP",
+  "L#O#W#O#E",
+  "LOW#STERN"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "LASSO",
+   "kind": "definition",
+   "clue": "Looped rope for catching a calf",
+   "nudge": "Swung round and round over a rider's head.",
+   "why": "A *lasso* is a rope with a loop at the end that tightens when pulled, used to catch cattle."
+  },
+  "4A": {
+   "answer": "HAY",
+   "kind": "blank",
+   "clue": "Make ___ while the sun shines",
+   "nudge": "Dried grass for horses.",
+   "why": "'Make *hay* while the sun shines' means make the most of a good chance. Hay is dried grass that horses munch."
+  },
+  "6A": {
+   "answer": "TEA",
+   "kind": "definition",
+   "clue": "Hot drink brewed in a pot",
+   "nudge": "It comes in bags or loose leaves.",
+   "why": "*Tea* is a hot drink made by soaking leaves in boiling water."
+  },
+  "7A": {
+   "answer": "THREE",
+   "kind": "blank",
+   "clue": "___ cheers for the winner!",
+   "nudge": "One more than two.",
+   "why": "'*Three* cheers!' is how a crowd celebrates: hip hip, hooray, three times over."
+  },
+  "8A": {
+   "answer": "STEW",
+   "kind": "definition",
+   "clue": "Slow-cooked pot of meat and vegetables",
+   "nudge": "Simmered for hours over the campfire.",
+   "why": "A *stew* is meat and vegetables cooked slowly in one pot, perfect after a long day on the ranch."
+  },
+  "9A": {
+   "answer": "HERD",
+   "kind": "definition",
+   "clue": "Big group of cows",
+   "nudge": "It sounds just like 'heard'.",
+   "why": "A *herd* is a big group of animals, like cows or horses, that move together."
+  },
+  "11A": {
+   "answer": "AGREE",
+   "kind": "definition",
+   "clue": "Think the same, and say so",
+   "nudge": "Nod if you do this.",
+   "why": "To *agree* is to have the same opinion as someone."
+  },
+  "12A": {
+   "answer": "HOP",
+   "kind": "definition",
+   "clue": "Small bouncy jump",
+   "nudge": "A bunny moves like this.",
+   "why": "A *hop* is a small, bouncy jump."
+  },
+  "14A": {
+   "answer": "LOW",
+   "kind": "playful",
+   "clue": "Down near the ground, and what a cow does?",
+   "nudge": "Two meanings: not high, and a gentle moo.",
+   "why": "*Low* means not high, and it's also a word for a cow's moo: cows low in the field."
+  },
+  "15A": {
+   "answer": "STERN",
+   "kind": "definition",
+   "clue": "Strict and serious",
+   "nudge": "Also the back end of a boat.",
+   "why": "*Stern* means strict, like a very serious look. The back of a boat is its stern too."
+  },
+  "1D": {
+   "answer": "LIT",
+   "kind": "definition",
+   "clue": "Glowing, like the campfire after dark",
+   "nudge": "Switched on, or set burning.",
+   "why": "*Lit* means lighted: the lanterns are lit when the sun goes down."
+  },
+  "2D": {
+   "answer": "SCARECROW",
+   "kind": "definition",
+   "clue": "Straw figure keeping birds off the field",
+   "nudge": "It wears old clothes and a floppy hat.",
+   "why": "A *scarecrow* is a figure stuffed with straw, set in a field to frighten the birds away."
+  },
+  "3D": {
+   "answer": "OATS",
+   "kind": "definition",
+   "clue": "A horse's favourite grain",
+   "nudge": "People eat them as porridge.",
+   "why": "*Oats* are a grain horses love, and people eat them as porridge."
+  },
+  "4D": {
+   "answer": "HORSESHOE",
+   "kind": "definition",
+   "clue": "Lucky curved iron nailed to a hoof",
+   "nudge": "Some people hang one over the door for luck.",
+   "why": "A *horseshoe* is a curved metal shoe that protects a horse's hoof. Hung over a door, it's said to bring luck."
+  },
+  "5D": {
+   "answer": "YIELD",
+   "kind": "definition",
+   "clue": "Give way, and let others go first",
+   "nudge": "Some road signs say this.",
+   "why": "To *yield* is to give way, or let someone go first."
+  },
+  "8D": {
+   "answer": "STALL",
+   "kind": "definition",
+   "clue": "A horse's own little room in the stable",
+   "nudge": "Also a table at a market selling things.",
+   "why": "A *stall* is a space for one horse in a stable, and also a little stand at a market or a fair."
+  },
+  "10D": {
+   "answer": "NEWS",
+   "kind": "playful",
+   "clue": "Always the latest, never old?",
+   "nudge": "You read it, watch it or hear it every day.",
+   "why": "*News* is new information about what's happening. Old news isn't really news at all!"
+  },
+  "13D": {
+   "answer": "PEN",
+   "kind": "playful",
+   "clue": "It writes letters, or keeps the sheep in?",
+   "nudge": "Two meanings: something with ink, and a little fenced yard.",
+   "why": "A *pen* is for writing, and also a small fenced yard for animals like sheep or calves."
+  }
+ }
+}
