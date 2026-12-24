@@ -339,6 +339,7 @@
     if (blocked(e) || anyDialog()) return;
     touched = true; SND.unlock(); SND.music.start();
     if (show) { if (show.t > RULES.SKIP_AFTER) endShow(); return; }
+    if (e.isPrimary && ptrs.size) dropPtrs();     // a first finger while others are still listed: those lifts were lost
     ptrs.set(e.pointerId, { side: e.clientX < window.innerWidth / 2 ? 0 : 1, y0: e.clientY });
     setFlippers();
     if (plungerPtr === null && ball && P.atRest(T, ball)) { plungerPtr = e.pointerId; pull = 0; pullTick = 0; }
@@ -356,7 +357,14 @@
     ptrs.delete(e.pointerId); setFlippers();
   }
   window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
-  window.addEventListener('blur', () => { ptrs.clear(); keys[0] = keys[1] = false; keyPull = false; setFlippers(); });
+  // The house net for a lost finger lift (a system gesture or a pop-up can swallow it), which would leave a flipper
+  // stuck up: forget every finger when the last touch ends, and when the page is hidden, left or loses focus.
+  function dropPtrs() { ptrs.clear(); plungerPtr = null; pull = 0; pullTick = 0; setFlippers(); }
+  const noTouches = (e) => { if (e.touches.length === 0) setTimeout(() => { if (ptrs.size) dropPtrs(); }, 0); };
+  window.addEventListener('touchend', noTouches, { passive: true }); window.addEventListener('touchcancel', noTouches, { passive: true });
+  const leave = () => { keys[0] = keys[1] = false; keyPull = false; dropPtrs(); };
+  window.addEventListener('blur', leave); window.addEventListener('pagehide', leave);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); });
   // iPhone: stop the long-press menu, text selection and double-tap zoom on the table
   stage.addEventListener('touchstart', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
   document.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -438,5 +446,6 @@
     set manual(v) { manual = !!v; }, advance, draw, fit, goal,
     place(x, y, vx = 0, vy = 0) { if (!ball) ball = P.newBall(T); Object.assign(ball, { x, y, vx, vy, inLane: false, held: false, cool: 0 }); phase = 'play'; },
     launch(v) { pull = v; launch(); pull = 0; }, setScore(n) { score = n; },
+    get ptrs() { return ptrs.size; }, stale(side) { ptrs.set(9999, { side, y0: 0 }); setFlippers(); },
   };
 })();
