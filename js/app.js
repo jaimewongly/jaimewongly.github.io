@@ -452,7 +452,7 @@
     const h0 = hd[N - 1] + (turnTo(hd[N - 1], hd[0]) - hd[N - 1]) * 0.5;   // already facing its first move
     place(pts[0][0], pts[0][1] - 3, h0, 1);   // waiting at the start while the rainbow draws
     const C = 0.4, smooth = (u) => u * u * (3 - 2 * u);   // the corner turn starts 0.4 of a cell before the corner
-    let t0 = null, last = 0, face = 1, sx = 1, lastK = -1, hops = 0;
+    let t0 = null, last = 0, face = 1, sx = 1, lastK = -1, hops = 0, buzzed = -1e9;
     function frame(ts) {
       if (tok !== sailTok || !G || !G.done || !layer.isConnected) return;
       if (t0 === null) t0 = last = ts + wait;
@@ -475,6 +475,7 @@
           const b = layerBeads.querySelector(`[data-i="${cell}"]`);
           if (b) { b.classList.remove("swell"); b.getBoundingClientRect(); b.classList.add("swell"); }
           SND.step(hops++ % 8);   // a little rising run of notes that starts over every eight clouds
+          if (ts - buzzed >= 300) { buzzed = ts; SND.buzz("light"); }   // a soft tap as a cloud swells, a few a second at most
         }
       }
       requestAnimationFrame(frame);
