@@ -130,10 +130,12 @@ class PlayScene extends Phaser.Scene {
     const maxColNums = Math.max(...this.colClues.map(c => c.length));
     const rw = maxRowChars * 0.6 * k + 0.7;
     const ch = maxColNums * 1.12 * k + 0.5;
-    let cell = Math.min(availW / (this.C + rw), availH / (this.R + ch), this.C <= 5 ? 72 : 52);
+    // a tablet (iPad) lets the squares grow well past phone size
+    const tablet = window.matchMedia('(min-width: 700px) and (min-height: 700px)').matches;
+    let cell = Math.min(availW / (this.C + rw), availH / (this.R + ch), this.C <= 5 ? (tablet ? 120 : 72) : (tablet ? 88 : 52));
     cell = Math.max(10, Math.floor(cell));
     this.cell = cell;
-    this.fontSize = Math.max(9, Math.min(cell * k, 26));
+    this.fontSize = Math.max(9, Math.min(cell * k, tablet ? 36 : 26));
     this.rowClueW = rw * cell;
     this.colClueH = ch * cell;
     const totalW = this.rowClueW + this.C * cell;

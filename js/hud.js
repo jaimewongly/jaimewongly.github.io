@@ -187,7 +187,9 @@ const HUD = (() => {
       if (window.game) { window.game.scene.getScenes(true).forEach((s) => s.scene.stop()); window.game.scene.start('Select'); }
     });
     // a tap on the dimmed backdrop closes a sheet
-    ['help', 'settings'].forEach((id) => $(id).addEventListener('click', (e) => { if (e.target === $(id)) $(id).close(); }));
+    // How to play closes on a tap anywhere (the sheet itself too); Settings only from outside it
+    $('help').addEventListener('click', () => { if ($('help').open) $('help').close(); });
+    $('settings').addEventListener('click', (e) => { if (e.target === $('settings')) $('settings').close(); });
 
     $('back-btn').addEventListener('click', () => scene && scene.goBack());
     $('fill-btn').addEventListener('click', () => scene && scene.setTool('fill'));

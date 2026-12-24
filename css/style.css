@@ -18,7 +18,7 @@ button { font-family: inherit; }
 .hf .hf-btn .hi { width: 23px; height: 23px; }
 
 /* the page parts sit over the canvas; only their own buttons take taps */
-#top { position: fixed; left: 0; right: 0; top: 0; padding-top: env(safe-area-inset-top); z-index: 10; pointer-events: none; }
+#top { position: fixed; left: 0; right: 0; top: 0; padding-top: max(26px, calc(env(safe-area-inset-top) + 26px)); z-index: 10; pointer-events: none; }
 #top > * { pointer-events: auto; }
 #top .hf { pointer-events: none; }
 #top .hf > * { pointer-events: auto; }
@@ -127,3 +127,31 @@ button.pill:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--shado
 
 /* very narrow phones: the puzzle pill drops its size so "Puzzle 17" always fits */
 @media (max-width: 370px) { #which-size { display: none; } .bar .pill { padding: 0 11px; } }
+
+/* ---------- iPad and notch (2026-12-23) ---------- */
+/* the house header plate starts 26px below the notch (#top's padding does it, so the header adds none) */
+#top > .hf { padding-top: 0; }
+/* any tablet: the bars over and under the board a size up (the board itself grows in js/play.js layoutBoard) */
+@media (min-width: 700px) and (min-height: 700px) {
+  .bar { max-width: 820px; padding-top: 8px; }
+  .pill { min-height: 44px; font-size: 18px; padding: 0 16px; }
+  .pill small { font-size: 15px; }
+  button.pill { min-height: 48px; }
+  .pill .hi { width: 21px; height: 21px; }
+  .tools button { height: 50px; padding: 0 24px; font-size: 19px; }
+  .tools .hi { width: 21px; height: 21px; }
+  .tools .sw { width: 17px; height: 17px; }
+  .btn { min-height: 50px; padding: 0 20px; font-size: 18.5px; }
+  .btn .hi { width: 23px; height: 23px; }
+  .controls { gap: 10px; margin-top: 12px; }
+  .tip { max-width: 560px; font-size: 16px; }
+  #foot { padding-bottom: max(18px, calc(env(safe-area-inset-bottom) + 8px)); }
+  .sheet { width: min(480px, calc(100% - 24px)); }
+  .win-card { width: min(400px, 100%); padding: 18px 20px 22px; }
+  .win-art { height: 180px; }
+  .win-art .pal { width: 136px; }
+  .win-t { font-size: 30px; }
+  .win-s, .win-p { font-size: 17px; }
+  .win-b .btn { font-size: 18px; }
+}
+
