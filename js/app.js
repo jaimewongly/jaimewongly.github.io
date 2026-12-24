@@ -470,6 +470,8 @@
       blk("demo-v", 2 * S, 0, S, 2 * S, "wood", 1) + blk("demo-h", 0, S, 2 * S, S, "hero", 0) + `</svg>`;
   }
   $("help-btn").addEventListener("click", () => { $("help").showModal(); $("help").scrollTop = 0; });
+  // How to play closes on a tap anywhere: on the sheet itself or on the dimmed page around it (Escape too)
+  $("help").addEventListener("click", () => { if ($("help").open) $("help").close(); });
   $("help").addEventListener("close", () => { if (!store.seenHow) { store.seenHow = true; save(); } });
   $("settings-btn").addEventListener("click", () => { $("opt-sound").checked = store.sound; $("settings").showModal(); });
   $("opt-sound").addEventListener("change", (e) => { store.sound = e.target.checked; SND.set(store.sound); save(); });

@@ -31,7 +31,9 @@ body {
 button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 #app { display: flex; flex-direction: column; align-items: center; min-height: 100vh; min-height: 100dvh;
-  padding: 0 10px max(14px, env(safe-area-inset-bottom)); }
+  padding: max(26px, calc(env(safe-area-inset-top) + 26px)) max(10px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+/* the house top spacing (2026-12-23): the title plate starts 26px below the notch, so the frame's own top padding steps aside */
+#app > .hf { padding-top: 0; }
 
 /* ---------- difficulty cards (compact, play-first) ---------- */
 .pm-modes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; width: min(100%, 440px); margin: 8px auto 0; }
@@ -185,6 +187,41 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 370px) {
   .btn { padding: 0 9px; font-size: 15px; gap: 4px; }
   .controls { gap: 6px; }
+}
+/* ---------- iPad and big screens (2026-12-23): the board grows to fill the screen, buttons and text grow with it ---------- */
+@media (min-width: 700px) and (min-height: 700px) {
+  .board-wrap { width: min(calc(100vw - 64px), 820px, calc(100dvh - 520px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); margin-bottom: 16px; }
+  .modebar { width: min(100%, 300px); margin-top: 12px; }
+  .modebar .mode { min-height: 42px; font-size: 18px; }
+  .pm-modes { width: min(100%, 520px); gap: 10px; margin-top: 12px; }
+  .pm-card { padding: 8px 12px; }
+  .pm-card .nm { font-size: 19px; }
+  .pm-card .ds { font-size: 14.5px; }
+  .levelrow { width: min(100%, 520px); margin-top: 12px; gap: 10px; }
+  .nav-btn { width: 52px; height: 52px; }
+  .nav-btn svg { width: 26px; height: 26px; }
+  .level-pill { max-width: 320px; min-height: 52px; font-size: 20px; }
+  .status { gap: 8px; margin: 12px 0 10px; }
+  .pill { min-height: 40px; padding: 4px 15px; font-size: 19.5px; }
+  .pill .lbl { font-size: 16.5px; }
+  .controls { gap: 10px; max-width: 640px; }
+  .btn { min-height: 52px; padding: 0 20px; font-size: 19.5px; }
+  .hint { font-size: 17.5px; max-width: 520px; margin-top: 12px; }
+  .win-card { width: min(100%, 420px); padding: 22px 22px 20px; }
+  .win-art svg { width: 250px; height: 118px; }
+  .win-card h2 { font-size: 30px; }
+  .win-card p { font-size: 19.5px; }
+}
+/* iPad held sideways: the buttons sit in a column on the left and the board takes the full height on the right */
+@media (min-width: 1000px) and (min-height: 700px) and (orientation: landscape) {
+  #app { display: grid; justify-content: center; align-content: center; column-gap: 48px;
+    grid-template-columns: 480px auto; grid-template-rows: auto auto auto auto auto auto 1fr; }
+  #app > .hf { grid-column: 1 / -1; margin-bottom: 14px; }
+  #app > .modebar, #app > .pm-modes, #app > .levelrow, #app > .status, #app > .controls, #app > .hint { grid-column: 1; justify-self: center; }
+  #app > .hint { align-self: start; }
+  .board-wrap { grid-column: 2; grid-row: 2 / span 6; align-self: center; margin: 0;
+    width: min(calc(100dvh - 190px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), calc(100vw - 600px), 820px); }
+  .controls { margin-top: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
