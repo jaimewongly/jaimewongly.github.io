@@ -30,7 +30,7 @@
     DT: 1 / 240,       // physics substep
   };
   const AIM = { MAX_PX: 150, DEAD_PX: 14 };     // drag length for full power; tap zone that cancels
-  const PICKUP = 8;                              // strokes before a friendly pick-up
+  const SKIP_AFTER = 3;                          // an optional Skip hole shows from par + 3 (never forced)
 
   // ---- Helpers ------------------------------------------------------------
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -218,7 +218,7 @@
   function updateChips() {
     $('parChip').textContent = 'Par ' + S.h.par;
     $('strokeChip').textContent = 'Strokes ' + S.strokes;
-    $('btnPickup').hidden = !(S.phase === 'ready' && S.strokes >= S.h.par + 3);
+    $('btnSkip').hidden = !(S.phase === 'ready' && S.strokes >= S.h.par + SKIP_AFTER);
   }
 
   function resize() {
@@ -304,8 +304,8 @@
     setTimeout(() => { if (S.phase === 'card' && S.fx.length) $('skip').style.visibility = 'visible'; }, 1200);
     setTimeout(() => buzz('success'), 1000);
   }
-  function pickUp() {
-    showCard('Tricky one!', `We'll count it as ${Math.max(S.strokes, PICKUP)}. On we go.`);
+  function skipHole() {   // optional and never forced: take as many putts as you like
+    showCard('On to the next!', `We'll count it as ${S.strokes + 1}. This one was tricky.`);
   }
   $('card').addEventListener('pointerdown', (e) => {
     if (e.target.closest('button')) return;
@@ -315,7 +315,7 @@
   $('btnCardNext').onclick = () => loadHole(S.hi + 1);
   $('btnRestart').onclick = () => loadHole(S.hi);
   $('btnNext').onclick = () => loadHole(S.hi + 1);
-  $('btnPickup').onclick = () => pickUp();
+  $('btnSkip').onclick = () => skipHole();
   $('btnSound').onclick = () => { soundOn = !soundOn; $('btnSound').textContent = soundOn ? 'Sound on' : 'Sound off'; };
 
   // ---- Update ----------------------------------------------------------------
@@ -339,7 +339,6 @@
         if (r === 'sink') { sink(); acc = 0; break; }
         if (!moving && S.phase === 'roll') {
           S.phase = 'ready'; updateChips();
-          if (S.strokes >= PICKUP) pickUp();
         }
       }
     }
