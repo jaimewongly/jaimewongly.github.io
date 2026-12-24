@@ -787,12 +787,20 @@
     stopShow();
     // the tea trolley (js/teatrolley.js) plays under it all; the card waits for the steam curl, and the trolley
     // rolls off behind it. A skip (or a new puzzle) clears the trolley at once.
-    const showCard = (keepTrolley) => { stopShow(keepTrolley === true); openSheet("winBack"); winOverBoard(); buzz("success"); };
+    // the card's success buzz: at once, unless Rosie is about to bump down behind the card (the card comes 0.1 s
+    // before her landing): then the thud comes first and the success a quarter of a second after it
+    let trolleyT0 = 0;
+    const showCard = (keepTrolley) => {
+      stopShow(keepTrolley === true); openSheet("winBack"); winOverBoard();
+      const toLand = keepTrolley === true && trolleyT0 ? window.TeaTrolley.BEATS.land - (performance.now() - trolleyT0) : -1;
+      buzz("success", toLand > -250 && toLand < 400 ? (toLand + 250) / 1000 : 0);
+    };
     if (reduced) { winTimers.push(setTimeout(showCard, 100)); return; }
     const order = [...M.entries.filter((x) => x.d === "A"), ...M.entries.filter((x) => x.d === "D")];
     const cellsEl = {};
     $("grid").querySelectorAll(".cell[data-i]").forEach((el) => { cellsEl[el.dataset.i] = el; });
-    window.TeaTrolley.run();
+    trolleyT0 = performance.now();
+    window.TeaTrolley.run({ onLand: () => buzz("medium") });   // Rosie bumps back down onto the trolley and the cookies jump
     { const B = window.TeaTrolley.BEATS;
       winTimers.push(setTimeout(() => trolleySfx.pour(B.pourLen / 1000), B.pour), setTimeout(trolleySfx.drip, B.drip), setTimeout(trolleySfx.phew, B.phew)); }
     $("lists").classList.add("ticking");

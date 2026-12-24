@@ -5,9 +5,11 @@
  * back onto the trolley with a bump that flings a few cookies up, and she rolls off.
  * Rosie is ART.owl() and the cup is ART.cupInner() (js/art.js), the cookies are COOKIES (js/cookies-art.js):
  * nothing here redraws them. Flat fills, #7a4e32 outlines, no gradients, glow or blur.
- *   TeaTrolley.run()     starts the show (does nothing under prefers-reduced-motion)
+ *   TeaTrolley.run({ onLand })   starts the show (does nothing under prefers-reduced-motion); onLand is called
+ *                        on the frame Rosie bumps back down onto the trolley (the game's haptic thud)
  *   TeaTrolley.CARD_AT   ms after run() when the win card should open
- *   TeaTrolley.BEATS     ms after run() for the sounds: pour (tea reaches the cup), pourLen, drip (the last drop lands), phew
+ *   TeaTrolley.BEATS     ms after run() for the sounds: pour (tea reaches the cup), pourLen, drip (the last drop lands), phew,
+ *                        and land (Rosie bumps back down onto the trolley)
  *   TeaTrolley.stop()    removes it at once (tap-to-skip, a new puzzle)
  */
 (function () {
@@ -37,7 +39,7 @@
     end: 6950,                     // the last flung cookie has fallen out of sight
   };
   const LAND = T.downB;            // she bumps down onto the trolley: a few cookies fly
-  const BEATS = { pour: T.pourA + 280, pourLen: T.cut + 300 - (T.pourA + 280), drip: T.dripGo + 330, phew: T.relief };
+  const BEATS = { pour: T.pourA + 280, pourLen: T.cut + 300 - (T.pourA + 280), drip: T.dripGo + 330, phew: T.relief, land: LAND };
   const CARD_AT = 5150;
   const FULL = 0.88;               // a hair short of the brim (1 would be level with it)
 
@@ -277,16 +279,18 @@
     cancelAnimationFrame(raf); raf = 0;
     if (root) { root.remove(); root = null; }
   }
-  function run() {
+  function run(o) {
     stop();
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || !window.ART) return;
     const S = build(innerWidth, innerHeight);
     root = S.svg;
     document.body.appendChild(root);
     const t0 = performance.now();
+    let landed = false;
     const tick = (now) => {
       const t = now - t0;
       if (t > T.end) { stop(); return; }
+      if (!landed && t >= LAND) { landed = true; if (o && o.onLand) o.onLand(); }
       frame(S, t);
       raf = requestAnimationFrame(tick);
     };
