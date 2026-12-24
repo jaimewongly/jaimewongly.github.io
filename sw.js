@@ -2,7 +2,7 @@
  * It only looks after this game's own folder and its font. When online it always fetches the newest
  * files first and quietly refreshes the copy. */
 const PREFIX = "little-pinball-v";
-const CACHE = PREFIX + "12";
+const CACHE = PREFIX + "13";
 const SHELL = ["./", "index.html", "css/house-frame.css", "css/style.css", "js/draw.js", "js/game.js", "js/house-icons.js", "js/house-kit.js", "js/physics.js", "js/sound.js", "img/art.json", "img/ui/favicon.svg", "img/show/end-card-high.svg", "img/show/end-card-close.svg", "img/howto/howto-1-pull.svg", "img/howto/howto-2-left.svg", "img/howto/howto-3-right.svg", "img/lights/ball-dot-off.svg", "img/lights/ball-dot-on.svg", "img/lights/goal-arrows-off.svg", "img/lights/goal-arrows-on.svg", "img/lights/goal-lanes-off.svg", "img/lights/goal-lanes-on.svg", "img/lights/goal-targets-off.svg", "img/lights/goal-targets-on.svg"];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com)\//;

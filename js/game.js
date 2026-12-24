@@ -24,8 +24,10 @@
 
   let save = { best: 0, flips: 0, help: false, sound: true, music: true };
   try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) { /* private mode */ }
-  // A hidden switch for testers: ?test=goals starts every game with two of the three goals done, so one more
-  // reaches the big show. Any ?test= run saves nothing at all, so it can never record a best.
+  // Hidden switches for testers (no buttons anywhere; any ?test= run saves nothing at all, so it can never record a best):
+  //   ?test=goals  every game starts with two of the three goals done, so one more reaches the big show
+  //   ?test=show   the first bumper hit of each game starts the big show
+  //   ?test=sound  the house "Tap anywhere to bring the sound back" reminder stays up, to check where it sits
   const TEST = (/[?&]test=([\w-]*)/.exec(location.search) || [])[1];
   const keep = () => { if (TEST != null) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* fine */ } };
   SND.set(save.sound); SND.music.set(save.music);
@@ -37,6 +39,7 @@
   let popups = [], confetti = [], party = 0, still = null, banner = null, bannerEnd = 0;
   let goals = {}, arrows = [0, 0], starsReset = 0, spins = 0, spinT = 0, dishT = 0, show = null;
   const lastSnd = {};
+  let testShow = false;
   let frenzy = [];                  // the extra balls of a show: they score nothing and are never the player's ball
   let touched = false;
 
@@ -107,6 +110,7 @@
   function newGame() {
     score = 0; shown = 0; ballsLeft = RULES.BALLS; party = 0; confetti = []; popups = []; banner = null; show = null; spins = 0;
     resetLights();
+    testShow = TEST === 'show';
     if (TEST === 'goals') { goals.lanes = goals.targets = true; T.lanes.forEach((q) => { q.lit = true; }); T.targets.forEach((q) => { q.lit = true; }); }
     $('endCard').hidden = true;
     serve('Pull down and let go to launch');
@@ -258,7 +262,10 @@
     const res = P.step(T, phase === 'over' ? null : ball, dt, ev);
     for (const e of ev) {
       const k = e[0];
-      if (k === 'bumper') { const b = T.bumpers[e[2]]; b.hitT = tNow; add(RULES.BUMPER, b.x, b.y - 30, ['coral', 'mint', 'butter'][e[2]]); sound('bumper', 0.06, e[2]); }
+      if (k === 'bumper') {
+        const b = T.bumpers[e[2]]; b.hitT = tNow; add(RULES.BUMPER, b.x, b.y - 30, ['coral', 'mint', 'butter'][e[2]]); sound('bumper', 0.06, e[2]);
+        if (testShow && !show) { testShow = false; GOALS.forEach((g) => { goals[g] = true; }); chips(); startShow(); }
+      }
       else if (k === 'sling') { T.tri[e[2]].hitT = tNow; add(RULES.SLING, e[2] ? 262 : 70, 452, 'coral'); sound('sling', 0.09); }
       else if (k === 'wall') { if (e[1] > 150) sound('wall', 0.07, e[1]); if (e[1] > 520 && tNow - (lastSnd.wallBuzz || -9) > 0.12) { lastSnd.wallBuzz = tNow; SND.buzz('light'); } }
       else if (k === 'lane') {
@@ -452,6 +459,7 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   // first visit: show How to play once
   if (!save.help && TEST == null && !/[?&]nohelp/.test(location.search)) { try { $('help').showModal(); } catch (e) { /* older browsers: the ? button still works */ } }
+  if (TEST === 'sound') setInterval(() => { const el = document.querySelector('.house-wake'); if (el) el.classList.add('on'); else if (window.HOUSE_KIT) window.HOUSE_KIT.showHint(); }, 500);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
   // test hooks (used by the headless checks and the GIF capture)
