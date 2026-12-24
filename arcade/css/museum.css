@@ -1,0 +1,156 @@
+/* Cozy Arcade Museum (museum.html; app only, see js/museum-gate.js). The town's house look: one warm-brown outline,
+   flat fills, cream buttons with a hard shadow, flat ochre gold for frames and plaques. No gradients, blur or glow.
+   Phones first (320 to 430 wide); an iPad gets the same page, centred and a little larger. */
+html, body, button, a { touch-action: manipulation; }
+:root {
+  --ink: #7a4e32; --soft: #9a6e50; --cream: #fffdf8; --paper: #fbf1dd; --yel: #ffe08a; --rose: #ff7f9c;
+  --gold: #e0b04a; --gold2: #b98a2c; --brass: #e8c069; --brass2: #cf9f45;
+  --font: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", "Segoe UI", system-ui, sans-serif;
+  --col: 620px;   /* the widest the hall and the rooms are drawn */
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; font-family: var(--font); color: var(--ink); background: var(--paper); min-height: 100vh; min-height: 100dvh;
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }
+.mu-defs { position: absolute; }
+
+/* ---------- top bar: back button, title, the little museum. The title sits 26px below a notch; with no notch, 10px. ---------- */
+.mu-top {
+  position: sticky; top: 0; z-index: 5; background: var(--paper); display: flex; align-items: center; gap: 10px;
+  padding: calc(env(safe-area-inset-top) + 10px + min(16px, env(safe-area-inset-top) * 100)) 12px 10px;
+  max-width: var(--col); margin: 0 auto;
+}
+.mu-back {
+  flex: none; display: inline-flex; align-items: center; gap: 4px; height: 42px; padding: 0 14px 0 9px; border-radius: 21px;
+  background: var(--cream); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); font-size: 14.5px; font-weight: 900; white-space: nowrap;
+}
+.mu-back:active { transform: translateY(3px); box-shadow: none; }
+.mu-back span { display: inline-flex; align-items: center; }
+.mu-title { flex: 1; min-width: 0; text-align: center; }
+.mu-title h1 { margin: 0; font-size: 23px; line-height: 1.1; font-weight: 900; letter-spacing: -.2px; }
+.mu-title p { margin: 1px 0 0; font-size: 11.5px; font-weight: 800; color: var(--soft); line-height: 1.2; }
+.mu-mark { flex: none; width: 42px; display: flex; justify-content: center; }
+@media (max-width: 350px) { .mu-title p { font-size: 10.5px; white-space: nowrap; } .mu-brass .t { font-size: 14px; } .mu-brass .t small { font-size: 10.5px; } .mu-title h1 { font-size: 20px; } .mu-back { padding: 0 11px 0 7px; font-size: 13.5px; } .mu-mark { width: 34px; } .mu-mark svg { width: 30px; height: 27px; } }
+
+.mu-view { max-width: var(--col); margin: 0 auto; }
+
+/* ---------- the entrance hall ---------- */
+.mu-hall-art svg { display: block; width: 100%; height: auto; border-top: 3px solid var(--ink); border-bottom: 3px solid var(--ink); }
+.mu-hall .mu-tap { cursor: pointer; outline: none; }
+.mu-hall .mu-tap:focus-visible { stroke: var(--rose); stroke-width: 3; stroke-dasharray: 6 4; }
+.mu-hall g.mu-tap:focus-visible > rect:last-child { stroke: var(--rose); stroke-width: 3; stroke-dasharray: 6 4; }
+.mu-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 14px 12px 22px; }
+.mu-door-card {
+  display: flex; flex-direction: column; align-items: center; text-align: center; padding: 8px 6px 9px; min-width: 0;
+  background: var(--cream); border: 2.5px solid var(--ink); border-radius: 16px; box-shadow: 0 4px 0 var(--ink); cursor: pointer;
+}
+.mu-door-card:active { transform: translateY(4px); box-shadow: none; }
+.mu-door-card .pic { width: 100%; aspect-ratio: 94 / 68; border: 2px solid var(--ink); border-radius: 11px; display: grid; place-items: center; overflow: hidden; }
+.mu-door-card .pic > * { width: 70%; height: 92%; object-fit: contain; display: block; }
+.mu-door-card b { margin-top: 7px; font-size: 16.5px; font-weight: 900; line-height: 1.1; }
+.mu-door-card small { margin-top: 2px; font-size: 10.5px; font-weight: 800; color: var(--soft); line-height: 1.2; }
+.mu-door-card .go { margin-top: 7px; display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 7px 0 11px; border-radius: 11px; background: var(--yel); border: 2px solid var(--ink); font-size: 11.5px; font-weight: 900; }
+.mu-door-card .go svg { width: 12px; height: 12px; }
+@media (max-width: 350px) { .mu-cards { gap: 7px; padding: 12px 8px 18px; } .mu-door-card b { font-size: 14.5px; } .mu-door-card small { font-size: 10px; } }
+@media (min-width: 560px) { .mu-door-card b { font-size: 20px; } .mu-door-card small { font-size: 13px; } .mu-door-card .go { height: 28px; font-size: 14px; border-radius: 14px; padding: 0 10px 0 14px; } }
+
+/* ---------- a room: the gold-etched plaque (opens the collection), then the scene ---------- */
+.mu-brass {
+  display: flex; align-items: center; gap: 9px; width: calc(100% - 24px); margin: 2px 12px 12px; padding: 7px 12px; min-height: 46px; text-align: left;
+  background: var(--brass); border: 2.5px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ink); cursor: pointer; position: relative;
+}
+.mu-brass::before { content: ""; position: absolute; inset: 3px; border: 1.5px solid var(--brass2); border-radius: 8px; pointer-events: none; }
+.mu-brass:active { transform: translateY(3px); box-shadow: none; }
+.mu-brass .t { flex: 1; min-width: 0; font-size: 15px; font-weight: 900; line-height: 1.15; }
+.mu-brass .t small { display: block; font-size: 11.5px; font-weight: 800; color: #6b4a2a; }
+.mu-brass .go { flex: none; display: inline-flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 900; background: var(--cream); border: 2px solid var(--ink); border-radius: 12px; height: 26px; padding: 0 6px 0 10px; }
+.mu-brass .go svg { width: 13px; height: 13px; }
+.mu-scene { position: relative; width: 100%; border-top: 3px solid var(--ink); border-bottom: 3px solid var(--ink); overflow: hidden; }
+.mu-scene .mu-bg { display: block; width: 100%; height: auto; }
+.mu-hint { margin: 10px 12px 24px; text-align: center; font-size: 12.5px; font-weight: 800; color: var(--soft); }
+/* the rooms that should fit a screen do: never taller than the room left under the top bar and the plaque */
+.mu-room-aquarium .mu-scene, .mu-room-cafe .mu-scene { max-width: max(300px, calc((100dvh - 190px) * var(--ar))); margin: 0 auto; }
+@media (min-width: 560px) { .mu-scene { border: 3px solid var(--ink); border-radius: 18px; } .mu-hall-art svg { border: 3px solid var(--ink); border-radius: 18px; } }
+
+/* a thing on show in a scene: a real button laid over the drawing (left/top/width are set inline, in % of the scene) */
+.mu-it { position: absolute; transform: translate(-50%, -50%); padding: 0; margin: 0; border: 0; background: none; cursor: pointer; display: block; line-height: 0; }
+.mu-it::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; }   /* a roomier tap than the drawing */
+.mu-it .rot, .mu-it .mv { display: block; }
+.mu-it .mv > * { display: block; width: 100%; height: auto; }
+.mu-it:focus-visible { outline-offset: 4px; border-radius: 12px; }
+.mu-it.locked .mv > * { filter: brightness(0); opacity: .3; }
+.mu-q {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 17px; height: 17px; padding: 0 3px; border-radius: 9px; line-height: 14px;
+  background: var(--cream); border: 1.5px solid var(--ink); font-size: 11px; font-weight: 900; text-align: center; pointer-events: none;
+}
+/* gentle motion only: a small bob, or a step forward and back along the way it faces. Still for reduced motion and while hidden. */
+@keyframes mu-bob { 0%, 100% { transform: translateY(-3%); } 50% { transform: translateY(3%); } }
+@keyframes mu-walk { 0%, 100% { transform: translateY(7%); } 50% { transform: translateY(-7%); } }
+@keyframes mu-pong { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.mu-it:not(.locked) .mv { animation: mu-bob 5s ease-in-out infinite; }
+.mu-it.walk:not(.locked) .mv { animation-name: mu-walk; }
+.mu-bg .mu-pong { animation: mu-pong 4s ease-in-out infinite; }
+.mu-still .mu-it .mv, .mu-still .mu-bg .mu-pong { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .mu-it:not(.locked) .mv, .mu-bg .mu-pong { animation: none; } }
+
+/* the café's cupcake case: a grid of buttons laid over the drawn case */
+.mu-case { position: absolute; display: grid; grid-template-columns: repeat(4, 1fr); }
+.mu-case .mu-it { position: relative; left: auto; top: auto; transform: none; width: 100%; height: 100%; display: grid; place-items: end center; padding: 0 0 5%; }
+.mu-case .mu-it::after { inset: 0; border-radius: 8px; }
+.mu-case .mu-it .mv { width: 74%; max-height: 100%; }
+.mu-case .mu-q { top: 56%; }
+.mu-empty { position: absolute; left: 8%; right: 8%; top: 30%; padding: 12px; text-align: center; font-size: 14px; font-weight: 800; background: var(--cream); border: 2.5px solid var(--ink); border-radius: 14px; }
+
+/* ---------- the collection menu: a scrolling two-column grid of cards (the games' menu page look) ---------- */
+.mu-frame { margin: 2px 10px 28px; padding: 10px; border-radius: 18px; background: var(--gold); border: 3px solid var(--ink); position: relative; }
+.mu-intro { margin: 2px 6px 10px; text-align: center; font-size: 14px; font-weight: 800; line-height: 1.3; }
+.mu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mu-section { grid-column: 1 / -1; justify-self: center; margin: 6px 0 -2px; padding: 3px 14px 4px; border-radius: 999px; font-size: 15px; font-weight: 900; background: var(--cream); border: 2.5px solid var(--ink); }
+.mu-section:first-child { margin-top: 0; }
+.mu-cell {
+  display: flex; flex-direction: column; align-items: center; text-align: center; padding: 8px 6px 10px; min-width: 0; border-radius: 14px;
+  background: var(--cream); border: 2.5px solid var(--ink); cursor: pointer; position: relative;
+}
+.mu-cell:active { transform: translateY(2px); }
+.mu-cell .art { width: 104px; height: 84px; max-width: 100%; display: grid; place-items: center; position: relative; }
+.mu-cell .art > svg, .mu-cell .art > img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.mu-cell.locked .art > svg, .mu-cell.locked .art > img { filter: brightness(0); opacity: .28; }
+.mu-cell .art .mu-q { min-width: 24px; height: 24px; line-height: 20px; border-radius: 12px; font-size: 15px; border-width: 2px; }
+.mu-cell b { margin-top: 8px; font-size: 15px; font-weight: 900; line-height: 1.15; }
+.mu-cell.locked b { color: var(--soft); font-weight: 800; }
+@media (max-width: 340px) { .mu-grid { gap: 7px; } .mu-cell .art { width: 92px; height: 74px; } .mu-cell b { font-size: 14px; } }
+@media (min-width: 560px) { .mu-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; } .mu-intro { font-size: 16px; } }
+
+/* ---------- the plaque card (and the portraits' credits card): one card over a dimmed page ---------- */
+.mu-modal { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(122, 78, 50, .45); overflow-y: auto; }
+.mu-card {
+  width: 100%; max-width: 340px; max-height: calc(100dvh - 32px); overflow-y: auto; display: flex; flex-direction: column; align-items: center; text-align: center;
+  background: var(--brass); border: 3px solid var(--ink); border-radius: 20px; box-shadow: 0 5px 0 var(--ink); padding: 14px 14px 12px; position: relative; outline: none;
+}
+.mu-card::before { content: ""; position: absolute; inset: 4px; border: 1.5px solid var(--brass2); border-radius: 15px; pointer-events: none; }
+.mu-card .art { width: 100%; height: 170px; flex: none; border: 2.5px solid var(--ink); border-radius: 12px; display: grid; place-items: center; position: relative; overflow: hidden; }
+.mu-card .art > svg, .mu-card .art > img { width: 84%; height: 88%; object-fit: contain; display: block; }
+.mu-card .art.locked > svg, .mu-card .art.locked > img { filter: brightness(0); opacity: .28; }
+.mu-card .art .mu-q { min-width: 34px; height: 34px; line-height: 29px; border-radius: 17px; font-size: 21px; border-width: 2.5px; }
+.mu-card .art.person { width: 190px; height: auto; aspect-ratio: 122 / 142; border: 0; overflow: visible; margin: 8px 0 2px; }
+.mu-card .art.person > svg { width: 100%; height: 100%; }
+.mu-card .eyebrow { margin: 10px 0 0; font-size: 11.5px; font-weight: 900; letter-spacing: .6px; text-transform: uppercase; color: #6b4a2a; }
+.mu-card h2 { margin: 8px 0 0; font-size: 22px; font-weight: 900; line-height: 1.15; }
+.mu-card .eyebrow + h2 { margin-top: 1px; }
+.mu-card .from { margin: 6px 0 0; padding: 2px 11px 3px; border-radius: 999px; font-size: 12px; font-weight: 900; background: var(--cream); border: 2px solid var(--ink); }
+.mu-card .fact { margin: 8px 4px 0; font-size: 15px; font-weight: 700; line-height: 1.35; }
+.mu-card .nav { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 12px; font-size: 12.5px; font-weight: 900; color: #6b4a2a; }
+.mu-card .nav button { width: 46px; height: 42px; border-radius: 14px; background: var(--cream); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.mu-card .nav button:active { transform: translateY(3px); box-shadow: none; }
+.mu-card .close { width: 100%; margin-top: 10px; flex: none; height: 44px; border-radius: 14px; background: var(--yel); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); font-size: 16px; font-weight: 900; cursor: pointer; }
+.mu-card .close:active { transform: translateY(3px); box-shadow: none; }
+@media (max-height: 600px) { .mu-card .art { height: 130px; } .mu-card .art.person { width: 150px; } }
+@media (min-width: 560px) { .mu-card { max-width: 400px; } .mu-card .art { height: 210px; } .mu-card .fact { font-size: 17px; } .mu-card h2 { font-size: 26px; } }
+body.mu-open { overflow: hidden; }
+@media (min-width: 900px) and (min-height: 900px) { :root { --col: 720px; } }
