@@ -4,9 +4,9 @@
  * from the artist are kept without editing this file), its font, and the Dress-Up Closet's friend drawings
  * (../dress-up/js/visit.js). When online it always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "beetle-match-v";
-const CACHE = PREFIX + "9";
+const CACHE = PREFIX + "10";
 const SHELL = [ "./", "index.html", "css/house-frame.css", "css/style.css", "js/house-kit.js", "js/house-icons.js", "js/sound.js", "js/art.js",
-  "js/friends.js", "js/wins.js", "js/game.js", "img/beetles.json", "img/covers.json", "img/backdrop/forest-floor.svg",
+  "js/friends.js", "js/wins.js", "js/game.js", "img/beetles.json", "img/covers.json", "img/art-pack.json", "img/backdrop/forest-floor.svg",
   "img/backdrop/forest-floor-light.svg", "../dress-up/js/visit.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
@@ -30,7 +30,11 @@ async function keepArt(c) {
     if (o && typeof o.id === "string") paths.push("img/" + (typeof o.svg === "string" ? o.svg : dir + "/" + o.id + ".svg")); });
   try { const j = await (await fetch("img/beetles.json", { cache: "no-cache" })).json(); add(Array.isArray(j) ? j : j && j.beetles, "beetles"); } catch (e) { /* later */ }
   try { const j = await (await fetch("img/covers.json", { cache: "no-cache" })).json(); add(j && j.covers, "covers"); add(j && j.tiles, "tiles"); add(j && j.backdrops, "backdrop"); } catch (e) { /* later */ }
-  await Promise.all(paths.filter((p) => /^img\/[a-z0-9/_-]+\.svg$/i.test(p)).map((p) => fetch(p, { cache: "no-cache" }).then((r) => { if (r.ok) return c.put(key(p), r); }).catch(() => {})));
+  // the game reads its drawings from the one-file pack (img/art-pack.json, kept with the files above): only a drawing
+  // the pack doesn't have needs keeping on its own, so a first visit isn't slowed by 60 little downloads
+  let pack = {};
+  try { const j = await (await fetch("img/art-pack.json", { cache: "no-cache" })).json(); if (j && j.svg && typeof j.svg === "object") pack = j.svg; } catch (e) { /* no pack: keep them all */ }
+  await Promise.all(paths.filter((p) => /^img\/[a-z0-9/_-]+\.svg$/i.test(p) && (/^img\/backdrop\//.test(p) || typeof pack[p.slice(4)] !== "string")).map((p) => fetch(p, { cache: "no-cache" }).then((r) => { if (r.ok) return c.put(key(p), r); }).catch(() => {})));
 }
 
 self.addEventListener("install", (e) => {

@@ -14,6 +14,6 @@ A cozy memory game for the Cozy Arcade. Every card is a hiding spot on the fores
 - `js/art.js`: reads the artist's drawings from `img/` (with stand-ins drawn in code, only for when the art can't load).
 - `js/wins.js`: the win show. `js/sound.js`: soft chiptune sounds made in code, with haptics for the iPhone app.
 - `js/friends.js`: drawings of a few friends for when the closet can't load. The cast comes from the Dress-Up Closet's `visit.js`.
-- `img/`: the art. `beetles.json` lists the beetles, `covers.json` the hiding spots, the ground tiles and the forest-floor backdrops. New beetles drop straight in: add the drawing and a line in `beetles.json`. (The folder is `img/`, not `art/`, because the iPhone app build leaves `art/` folders out.)
+- `img/`: the art. `beetles.json` lists the beetles, `covers.json` the hiding spots, the ground tiles and the forest-floor backdrops. New beetles drop straight in: add the drawing and a line in `beetles.json`. Then run `python tools/pack_art.py`: it writes `art-pack.json`, every drawing in one file, so the game opens with one download instead of one per beetle (`--check` says whether the pack is up to date; a changed drawing keeps its old look until the pack is rewritten). (The folder is `img/`, not `art/`, because the iPhone app build leaves `art/` folders out.)
 
 The cover rotation lives at the top of `js/game.js` (`COVER_TURNS`, and `COVERS_MIXED` to try mixed covers).

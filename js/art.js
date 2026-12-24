@@ -1,6 +1,6 @@
 /* Beetle Match: the pictures. Flat fills, the one house brown outline (#7a4e32), no gradients, gloss or blur.
  *
- *   ART.load()            reads img/beetles.json and the drawings it lists (the artist's), resolves when ready (never rejects)
+ *   ART.load()            reads img/beetles.json and the drawings it lists (the artist's, all in img/art-pack.json), resolves when ready (never rejects)
  *   ART.beetles()         [{ id, name, line }] every beetle there is: the artist's, else the stand-ins drawn here
  *   ART.beetle(id)        an <svg> string of one beetle, head up, in a square box
  *   ART.covers()          the hiding-spot ids (leaf, rock, log, mushroom, ... from the art when it has them)
@@ -10,7 +10,7 @@
  * The artist's art: img/beetles.json lists the beetles ({ id, name, line, svg }), img/covers.json the hiding spots
  * ("covers"), the ground tiles under them ("tiles") and the forest-floor backdrops (used straight from css/style.css).
  * Every drawing is a 200 x 200 square; a beetle and a cover each sit on top of a tile. New beetles drop straight in:
- * add them to beetles.json, no code to change. The stand-ins drawn below are only for when the art can't load.
+ * add them to beetles.json, no code to change (then run tools/pack_art.py so they ride in the one-file pack). The stand-ins drawn below are only for when the art can't load.
  */
 window.ART = (() => {
   "use strict";
@@ -177,11 +177,18 @@ window.ART = (() => {
   const REAL_TILES = new Map();
   let TILE_IDS = [];
   const okPath = (x) => x === undefined || (typeof x === "string" && PATH.test(x) && !x.includes(".."));
-  const getSvg = (path) => fetch("img/" + path).then((r) => (r.ok ? r.text() : "")).then((t) => t && parseSvg(t)).catch(() => null);
+  // img/art-pack.json holds every drawing in one file (written by tools/pack_art.py), so the game opens with one
+  // download instead of one per beetle. A drawing the pack doesn't have (a new beetle, no pack at all) is fetched on its own.
+  let PACK = {};
+  const getSvg = (path) => {
+    if (typeof PACK[path] === "string") { const p = parseSvg(PACK[path]); if (p) return Promise.resolve(p); }
+    return fetch("img/" + path).then((r) => (r.ok ? r.text() : "")).then((t) => t && parseSvg(t)).catch(() => null);
+  };
   function load() {
     if (loaded) return loaded;
     const json = (f) => fetch("img/" + f, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    loaded = Promise.all([json("beetles.json"), json("covers.json")]).then(([j, cj]) => {
+    loaded = Promise.all([json("beetles.json"), json("covers.json"), json("art-pack.json")]).then(([j, cj, pk]) => {
+      if (pk && pk.svg && typeof pk.svg === "object") PACK = pk.svg;
       const bs = Array.isArray(j) ? j : j && Array.isArray(j.beetles) ? j.beetles : [];
       const cs = (cj && Array.isArray(cj.covers) ? cj.covers : j && !Array.isArray(j) && Array.isArray(j.covers) ? j.covers : []).map((c) => (typeof c === "string" ? { id: c } : c));
       const ts = (cj && Array.isArray(cj.tiles) ? cj.tiles : []).map((c) => (typeof c === "string" ? { id: c } : c));
