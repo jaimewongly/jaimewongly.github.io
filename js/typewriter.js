@@ -87,9 +87,9 @@
     layer.innerHTML = `<svg><g></g></svg>`;
     document.body.appendChild(layer);
     const g = layer.querySelector("g"), mine = layer;
-    // drawn 375 wide, scaled to the screen (never wider than a big phone), centred, roller along the bottom
+    // drawn 375 wide, scaled to the screen (never wider than a big phone; a bit wider on iPads), centred, roller along the bottom
     const place = () => {
-      const vw = innerWidth, vh = innerHeight, sc = Math.min(vw, 480) / W;
+      const vw = innerWidth, vh = innerHeight, sc = Math.min(vw, vw >= 700 && vh >= 700 ? 680 : 480) / W; // bigger on iPads
       g.setAttribute("transform", `translate(${((vw - W * sc) / 2).toFixed(1)} ${(vh - 34 * sc).toFixed(1)}) scale(${sc.toFixed(4)})`);
     };
     place();

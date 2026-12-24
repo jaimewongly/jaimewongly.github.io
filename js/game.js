@@ -9,6 +9,8 @@
   const TIP_KEY = "plain-crossword-seen-explain-tip"; // the "try Explain" nudge shows once ever
   const PUZZLES = window.PUZZLES || [];
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // side-by-side layout (board left, clues right): wide screens held sideways; the same test as the CSS
+  const wide = () => innerWidth >= 900 && innerWidth > innerHeight;
 
   /* ---------------- storage ---------------- */
   const isObj = (o) => !!o && typeof o === "object" && !Array.isArray(o);
@@ -491,7 +493,7 @@
   function setHint(html, quiet) {
     $("hintLine").innerHTML = html;
     // phones hide the hint line to make room for the keys, so the hint pops up as a toast instead
-    if (!quiet && document.body.classList.contains("has-kb") && innerWidth < 900 && !document.querySelector(".sheet-back:not([hidden])")) toastHTML(html);
+    if (!quiet && document.body.classList.contains("has-kb") && !wide() && !document.querySelector(".sheet-back:not([hidden])")) toastHTML(html);
   }
   function toastHTML(html) { const d = document.createElement("div"); d.innerHTML = html; const r = d.querySelector(".hint-host"); if (r) r.remove(); toast(d.textContent, 3200, !!r); }
   const TIPS = [
@@ -534,12 +536,13 @@
   }
   function closeSheet(id) { $(id).hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); }
   document.querySelectorAll(".sheet-back").forEach((bk) => bk.addEventListener("click", (ev) => {
-    if (ev.target === bk && bk.id !== "winBack") closeSheet(bk.id);
+    if (bk.id === "helpBack") closeHelp(); // How to play closes on a tap anywhere, the card included
+    else if (ev.target === bk && bk.id !== "winBack") closeSheet(bk.id);
   }));
   document.addEventListener("keydown", (ev) => {
     if (ev.key !== "Escape") return;
     const open = [...document.querySelectorAll(".sheet-back:not([hidden])")].pop();
-    if (open) closeSheet(open.id);
+    if (open && open.id === "helpBack") closeHelp(); else if (open) closeSheet(open.id);
   });
 
   // how to play: a little HONEY fills in, letter by letter
@@ -560,9 +563,9 @@
       else k++;
     }, 500);
   }
-  function openHelp() { runDemo(); openSheet("helpBack"); }
+  function openHelp() { runDemo(); openSheet("helpBack"); $("helpBack").querySelector(".sheet").scrollTop = 0; }
+  function closeHelp() { clearInterval(demoTimer); closeSheet("helpBack"); localStorage.setItem(HELP_KEY, "1"); }
   $("helpBtn").addEventListener("click", openHelp);
-  ["helpX", "helpOk"].forEach((id) => $(id).addEventListener("click", () => { clearInterval(demoTimer); closeSheet("helpBack"); localStorage.setItem(HELP_KEY, "1"); }));
 
   function openRules() { openSheet("rulesBack"); }
   $("rulesBtn").addEventListener("click", openRules);
@@ -679,7 +682,7 @@
   // bottom of the grid and the tools; there the page scrolls instead (body.kb-scroll), with the title scrolled away.
   function fit() {
     const b = document.body;
-    if (!M || !b.classList.contains("has-kb") || innerWidth >= 900) { b.classList.remove("kb-scroll"); return; }
+    if (!M || !b.classList.contains("has-kb") || wide()) { b.classList.remove("kb-scroll"); return; }
     const was = b.classList.contains("kb-scroll");
     b.classList.remove("kb-scroll");
     const need = sideways() || document.querySelector("#play .tools").getBoundingClientRect().bottom > $("keyboard").getBoundingClientRect().top + 1;
@@ -692,20 +695,26 @@
     if (!M) return;
     const vw = innerWidth, vh = innerHeight;
     let w, h;
-    if (vw >= 900) {
+    const kbOn = document.body.classList.contains("has-kb");
+    const kbH = !kbOn ? 0 : vw >= 700 && vh >= 700 ? ($("keyboard").offsetHeight || 175) : (vw <= 420 ? 160 : 175);
+    let cap = 58;
+    if (wide()) {
+      // the keys (touch screens) sit under the clue lists on the right, so the board only leaves room for the bookshelf
       w = Math.min(560, vw - 400 - 24 - 48);
-      h = vh - head - 52 - 44 - 22 - 70 - (document.body.classList.contains("has-kb") ? 175 : 72); // 72: room for the bookshelf
+      h = vh - head - 52 - 44 - 22 - 70 - 72; // 72: room for the bookshelf
     } else if (sideways()) {
       // a phone turned sideways: the page scrolls (see fit()), and the board fits between the clue bar and the short keys
       w = Math.min(vw - 32, 640);
       h = vh - 52 - 128 - 16;
     } else {
-      w = Math.min(vw - 32, 640);
-      const kb = document.body.classList.contains("has-kb") ? (vw <= 420 ? 160 : 175) : 0;
-      h = vh - head - 52 - 44 - kb - 40 - (vw >= 600 ? 200 : 120);
-      if (!kb) h = Math.max(h, w);
+      // phones, and tablets held upright (bigger squares on the big ones)
+      const tab = vw >= 700 && vh >= 700;
+      if (tab) cap = 72;
+      w = Math.min(vw - 32, tab ? 760 : 640);
+      h = vh - head - 52 - 44 - kbH - 40 - (vw >= 600 ? 200 : 120);
+      if (!kbOn) h = Math.max(h, w);
     }
-    const size = Math.max(22, Math.min(58, Math.floor(Math.min(w / M.C, h / M.R))));
+    const size = Math.max(22, Math.min(cap, Math.floor(Math.min(w / M.C, h / M.R))));
     document.documentElement.style.setProperty("--cell", size + "px");
   }
   addEventListener("resize", () => { layout(); fit(); });

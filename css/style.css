@@ -59,7 +59,7 @@ button:disabled { cursor: default; }
   --hf-title: #3f7f7b; --hf-tag: var(--ink-soft); --hf-icon: var(--ink); --hf-shadow: #e2cfae;
   padding-bottom: 10px;
 }
-.top .hf { padding-top: 22px; }
+.top .hf { padding-top: 26px; }  /* the house top gap: the plate starts 26px below the notch (.top pads the inset) */
 .top .hf-plate { cursor: pointer; }
 .top .hf-orn { width: 40px; height: 40px; left: -24px; top: -24px; }
 .top .hf-btn svg { width: 22px; height: 22px; }
@@ -262,7 +262,7 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
 .key.wide svg { width: 24px; height: 24px; }
 
 /* phones and tablets (column layout): lists scroll between the board and the keys */
-@media (max-width: 899px) {
+@media (max-width: 899px), (orientation: portrait) {
   .has-kb #play:not([hidden]) {
     display: flex; flex-direction: column;
     height: calc(100dvh - var(--head-h, 64px));
@@ -306,8 +306,8 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
   .has-kb .key { height: 34px; font-size: 17px; }
 }
 
-/* desktop: board left, clue lists right */
-@media (min-width: 900px) {
+/* desktop and tablets held sideways: board left, clue lists right */
+@media (min-width: 900px) and (orientation: landscape) {
   .play-wrap { flex-direction: row; align-items: flex-start; justify-content: center; gap: 24px; }
   .board-col { flex: none; }
   .lists {
@@ -315,6 +315,32 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
     background: var(--paper); border: 2.5px solid var(--ol); border-radius: 18px; padding: 14px;
   }
   #play { padding-top: 18px; }
+  /* touch screens (an iPad held sideways): the keys sit under the clue lists on the right, so the board keeps its size */
+  .has-kb #play:not([hidden]) {
+    display: grid; grid-template-columns: auto minmax(0, 560px); grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: 24px; row-gap: 12px; justify-content: center;
+    height: calc(100dvh - var(--head-h, 64px)); padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+  .has-kb .play-wrap { display: contents; }
+  .has-kb .board-col { grid-column: 1; grid-row: 1 / 3; align-self: start; }
+  .has-kb .lists { grid-column: 2; grid-row: 1; width: auto; max-height: none; min-height: 0; }
+  .has-kb .keyboard {
+    grid-column: 2; grid-row: 2; position: static; margin: 0;
+    border: 2.5px solid var(--ol); border-radius: 18px; padding: 10px 8px; background: var(--paper);
+  }
+}
+
+/* iPads: a little bigger text and buttons beside the bigger board */
+@media (min-width: 700px) and (min-height: 700px) {
+  .clue-now { font-size: 19px; min-height: 58px; }
+  .clue-nav { min-height: 58px; }
+  .clue-bar { grid-template-columns: 52px 1fr 52px; }
+  .tool { font-size: 17px; min-height: 50px; padding: 6px 18px; }
+  .hint-line { font-size: 17px; }
+  .list-col h3 { font-size: 21px; }
+  .list-col li { font-size: 17px; }
+  .key { max-width: 70px; font-size: 22px; }
+  .key.wide { font-size: 17px; max-width: 110px; }
 }
 
 /* ---------- sheets ---------- */
