@@ -9,14 +9,15 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const reduced = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-  // ---------------- feel: every number for the swipe lives here ----------------
+  // ---------------- feel: every number for the pull lives here ----------------
+  // Pull back and let go, like a slingshot: the ball rolls the opposite way to the pull.
   const SWIPE = {
-    commit: 28,        // px the finger must rise before a slide becomes a swipe
-    minSpeed: 320,     // px/s: slower than this is just putting the ball down
-    aimGain: 0.09,     // swipe angle on screen to aim angle on the lane (about 27 degrees of swipe reaches the lane's edge)
+    dead: 14,          // px: a pull shorter than this is no roll
+    maxFrac: 0.26, maxPx: 170,   // a full-power pull is this long (the smaller of a share of the lane view and a fixed length)
+    aimGain: 0.11,     // pull angle on screen to aim angle on the lane (a pull about 3 degrees off straight finds the pocket)
     aimMax: 0.075,
-    spinGain: 1.7, spinDead: 0.07,
-    speedBase: 3.6, speedGain: 1.4, speedMin: 4.4, speedMax: 8.6,   // m/s = base + gain * (screen heights per second)
+    spinDead: 0.025, spinGain: 12, spinMax: 0.5,   // a roll aimed wide curves back toward the middle
+    speedMin: 4.4, speedMax: 8.6,   // m/s, from the shortest pull to the longest
     reach: 0.4,        // how far from the middle the ball can be placed (m)
   };
   const CAM_START = L.START_Y - A.CAM_BACK, CAM_STOP = L.LEN - 3.5;
@@ -153,7 +154,7 @@
     unAdmire(); $('startCard').hidden = true; $('endCard').hidden = true; show = null; sweep = null; timers = []; hurry = false;
     SAVE.game = G; persist(); drawFriend();
     const n = nameOf(G.friend);
-    if (fresh) say(G.duo ? `${n}: "You go first! Swipe up to roll."` : `${n}: "I'll cheer you on! Swipe up to roll."`);
+    if (fresh) say(G.duo ? `${n}: "You go first! Pull back and let go to roll."` : `${n}: "I'll cheer you on! Pull back and let go to roll."`);
     else say(`${n}: "Back to our game! ${G.turn === 0 ? 'Your roll.' : 'My roll, I think.'}"`);
     setTurn();
   }
@@ -290,7 +291,7 @@
   $('duoBtn').addEventListener('click', () => newGame(true));
   $('contBtn').addEventListener('click', () => { if (!SAVE.game) return; G = SAVE.game; strikesRun = [0, 0]; begin(false); });
 
-  // ---------------- the swipe ----------------
+  // ---------------- the pull ----------------
   const cv = $('cv'), ctx = cv.getContext('2d');
   let W = 300, H = 500, DPR = 1, drag = null;
   function size() {
@@ -301,43 +302,54 @@
   new ResizeObserver(size).observe($('stage')); size();
   const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() }; };
   const laneX = (px) => { A.frame(ctx, W, H, CAM_START, LOOK); const s = A.P(0, L.START_Y).s; return clamp((px - W / 2) / s, -SWIPE.reach, SWIPE.reach); };
-  // what the swipe so far would do: null until it is a real swipe
-  function shotFrom(d, needSpeed) {
-    if (!d || !d.go) return null;
-    const pts = d.pts, a = d.low, b = pts[pts.length - 1];
-    const dx = b.x - a.x, dy = b.y - a.y; if (-dy < SWIPE.commit) return null;
-    let k = pts.length - 1; while (k > d.lowI && b.t - pts[k].t < 90) k--;
-    const q = pts[Math.max(k, d.lowI)], dt = Math.max(16, b.t - q.t), pxs = Math.hypot(b.x - q.x, b.y - q.y) / dt * 1000, up = (q.y - b.y) / dt * 1000;
-    if (needSpeed && up < SWIPE.minSpeed) return null;
-    // the curl: how much the second half of the swipe turns away from the first half
-    const m = pts[Math.round((d.lowI + pts.length - 1) / 2)];
-    let curl = 0;
-    if (m !== a && m !== b) curl = Math.atan2(b.x - m.x, m.y - b.y) - Math.atan2(m.x - a.x, a.y - m.y);
-    const spin = Math.abs(curl) < SWIPE.spinDead ? 0 : clamp((curl - Math.sign(curl) * SWIPE.spinDead) * SWIPE.spinGain, -1, 1);
-    return { x: d.x, ang: clamp(Math.atan2(dx, -dy) * SWIPE.aimGain, -SWIPE.aimMax, SWIPE.aimMax), spin,
-      speed: clamp(SWIPE.speedBase + SWIPE.speedGain * Math.max(pxs, SWIPE.minSpeed) / H, SWIPE.speedMin, SWIPE.speedMax) };
+  // what letting go now would do: null while the pull is too small, or is not a pull back at all
+  function shotFrom(d) {
+    if (!d) return null;
+    const px = d.p.x - d.s.x, py = d.p.y - d.s.y, len = Math.hypot(px, py), max = Math.min(H * SWIPE.maxFrac, SWIPE.maxPx);
+    if (len < SWIPE.dead || py < SWIPE.dead * 0.7) return null;
+    const power = clamp((len - SWIPE.dead) / (max - SWIPE.dead), 0, 1);
+    const ang = clamp(Math.atan2(-px, py) * SWIPE.aimGain, -SWIPE.aimMax, SWIPE.aimMax);
+    const spin = -Math.sign(ang) * Math.min(SWIPE.spinMax, Math.max(0, Math.abs(ang) - SWIPE.spinDead) * SWIPE.spinGain);
+    return { x: aim.x, ang, spin, power, speed: SWIPE.speedMin + power * (SWIPE.speedMax - SWIPE.speedMin) };
   }
   cv.addEventListener('pointerdown', (e) => {
-    if (phase !== 'aim' || aim.slide > 0.05) return;
-    const p = pos(e); drag = { id: e.pointerId, pts: [p], low: p, lowI: 0, go: false, x: aim.x, grab: laneX(p.x) - aim.x };
+    if (phase !== 'aim' || aim.slide > 0.05 || drag) return;
+    const p = pos(e); drag = { id: e.pointerId, touch: e.pointerType === 'touch', s: p, p, t: performance.now(), tick: 0, real: false };
     try { cv.setPointerCapture(e.pointerId); } catch (err) { /* fine */ }
   });
   cv.addEventListener('pointermove', (e) => {
     if (!drag || e.pointerId !== drag.id || phase !== 'aim') return;
-    const p = pos(e); drag.pts.push(p); if (drag.pts.length > 240) { drag.pts.shift(); drag.lowI = Math.max(0, drag.lowI - 1); }
-    if (p.y > drag.low.y - 6 && !drag.go) { drag.low = p; drag.lowI = drag.pts.length - 1; }
-    if (p.y > drag.low.y - 6 && drag.go) { drag.go = false; drag.low = p; drag.lowI = drag.pts.length - 1; drag.grab = laneX(p.x) - aim.x; }   // came back down: sliding again
-    if (!drag.go && drag.low.y - p.y > SWIPE.commit) { drag.go = true; drag.x = aim.x; }
-    if (!drag.go) { aim.x = clamp(laneX(p.x) - drag.grab, -SWIPE.reach, SWIPE.reach); drag.x = aim.x; }
+    drag.p = pos(e);
+    const shot = shotFrom(drag), tick = shot ? Math.min(4, Math.floor(shot.power * 4 + 0.001)) : 0;
+    if (shot) drag.real = true;
+    if (tick > drag.tick) { SND.buzz('select'); SND.tap(); }
+    drag.tick = tick;
   });
+  function letGo(d, cancelled) {
+    if (phase !== 'aim' || cancelled) return;
+    const shot = shotFrom(d);
+    if (shot) roll(shot);
+    else if (d.real) say(`${nameOf(G.friend)}: "${pick(['No roll. Pull back again whenever you like.', 'Changed your mind? No hurry.', 'Take your time!'])}"`);
+  }
   const lift = (e) => {
     if (!drag || e.pointerId !== drag.id) return;
     const d = drag; drag = null;
-    if (phase !== 'aim' || e.type === 'pointercancel') return;
-    const shot = shotFrom(d, true);
-    if (shot) roll(shot);
+    if (e.type !== 'pointercancel') d.p = pos(e);
+    letGo(d, e.type === 'pointercancel');
   };
   cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
+  // safety net (as in Teeny Golf and Snug Lunch): with no finger on the glass nothing can be held. If the lift
+  // never arrived, roll with the pull as it was (or drop it), and never keep a pull while the app is in the background.
+  document.addEventListener('touchend', (e) => {
+    if (drag && drag.touch && e.touches.length === 0) setTimeout(() => { const d = drag; if (d && d.touch) { drag = null; letGo(d, false); } }, 0);
+  });
+  document.addEventListener('touchcancel', (e) => { if (drag && drag.touch && e.touches.length === 0) drag = null; });
+  document.addEventListener('touchstart', (e) => {   // a fresh first finger while we think one is already down: the old pull is stale
+    if (drag && drag.touch && e.touches.length === 1 && e.changedTouches.length === 1 && performance.now() - drag.t > 250) drag = null;
+  }, { capture: true });
+  const dropPull = () => { drag = null; };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) dropPull(); });
+  window.addEventListener('pagehide', dropPull); window.addEventListener('blur', dropPull);
   // a tap skips a show (after its grace), or hurries the friend along
   function tapAnywhere(e) {
     if (e.target.closest && e.target.closest('button, a, dialog, .card')) return;
@@ -461,19 +473,28 @@
   }
   function drawGuide() {
     A.frame(ctx, W, H, camY, LOOK);
-    const shot = shotFrom(drag, false);
+    const shot = shotFrom(drag);
+    const dot = (x, y, r, a = 1) => { ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = '#fffaf3'; ctx.fill(); ctx.lineWidth = 1.3; ctx.strokeStyle = A.INK; ctx.stroke(); ctx.globalAlpha = 1; };
+    const ring = (x, y, a = 1) => { ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(x, y, 17, 0, 7); ctx.lineWidth = 2; ctx.strokeStyle = '#c98a52'; ctx.stroke(); dot(x, y, 10, a); };
+    if (drag) {
+      // the pull: a dotted cord from where the finger went down to where it is now
+      const px = drag.p.x - drag.s.x, py = drag.p.y - drag.s.y, len = Math.hypot(px, py);
+      ctx.fillStyle = '#c98a52'; ctx.globalAlpha = shot ? 0.95 : 0.5;
+      for (let d = 12; d < len - 14; d += 11) { ctx.beginPath(); ctx.arc(drag.s.x + px * d / len, drag.s.y + py * d / len, 2.8, 0, 7); ctx.fill(); }
+      ctx.globalAlpha = 1;
+      ring(drag.p.x, drag.p.y, shot ? 1 : 0.5);
+    }
     if (shot) {
-      // a short line of dots: where this swipe would send the ball (and how it would curve)
-      const T = L.world(0, shot, 1);
-      for (let i = 0; i < 8; i++) { for (let k = 0; k < 28; k++) L.step(T, 1 / 240); const q = A.P(T.ball.x, T.ball.y); ctx.beginPath(); ctx.ellipse(q.x, q.y, q.s * 0.035, q.s * 0.035 * A.CAM_H / q.d, 0, 0, 7); ctx.fillStyle = '#fffaf3'; ctx.fill(); ctx.lineWidth = 1.3; ctx.strokeStyle = A.INK; ctx.stroke(); }
+      // a line of dots up the lane, the other way: where this pull would send the ball. A longer pull, a longer line.
+      const T = L.world(0, shot, 1), n = 4 + Math.round(shot.power * 7), each = Math.round(0.75 / shot.speed * 240);
+      for (let i = 0; i < n; i++) { for (let k = 0; k < each; k++) L.step(T, 1 / 240); const q = A.P(T.ball.x, T.ball.y); ctx.beginPath(); ctx.ellipse(q.x, q.y, q.s * 0.035, q.s * 0.035 * A.CAM_H / q.d, 0, 0, 7); ctx.fillStyle = '#fffaf3'; ctx.fill(); ctx.lineWidth = 1.3; ctx.strokeStyle = A.INK; ctx.stroke(); }
     } else if (!SAVE.thrown && !drag && aim.slide <= 0) {
-      // first time: three chevrons rising from the ball
-      const q = A.P(aim.x, aim.y, 0), r = L.BALL_R * q.s;
-      for (let i = 0; i < 3; i++) {
-        const ph = ((clock * 0.9 + i / 3) % 1), y = q.y - r * 2.6 - ph * r * 3.2;
-        ctx.globalAlpha = Math.sin(ph * Math.PI); ctx.beginPath(); ctx.moveTo(q.x - r * 0.7, y + r * 0.45); ctx.lineTo(q.x, y); ctx.lineTo(q.x + r * 0.7, y + r * 0.45);
-        ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#fffaf3'; ctx.stroke(); ctx.globalAlpha = 1;
-      }
+      // first time: a finger mark pulls back from the ball, lets go, and starts again
+      const q = A.P(aim.x, aim.y, 0), r = L.BALL_R * q.s, far = Math.min(H * 0.13, H - q.y + r - 22), ph = reduced() ? 0.6 : (clock * 0.55) % 1;
+      const k = Math.min(1, ph / 0.6), e = k * k * (3 - 2 * k), y0 = q.y - r, fade = ph < 0.1 ? ph / 0.1 : ph > 0.8 ? Math.max(0, (1 - ph) / 0.2) : 1;
+      for (let d = 12; d < far * e - 8; d += 12) dot(q.x, y0 + d, 2.6, 0.9 * fade);
+      ring(q.x, y0 + far * e, fade);
+      if (ph > 0.25 || reduced()) for (let i = 1; i <= 4; i++) { const w = A.P(aim.x, aim.y + i * 0.75); ctx.globalAlpha = fade; ctx.beginPath(); ctx.ellipse(w.x, w.y, w.s * 0.035, w.s * 0.035 * A.CAM_H / w.d, 0, 0, 7); ctx.fillStyle = '#fffaf3'; ctx.fill(); ctx.lineWidth = 1.3; ctx.strokeStyle = A.INK; ctx.stroke(); ctx.globalAlpha = 1; }
     }
   }
   let warmed = false;
