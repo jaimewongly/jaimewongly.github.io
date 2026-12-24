@@ -416,15 +416,15 @@
   }
   function stepTo(x) {
     const P = drag.path, c = drag.c;
-    if (P.length >= 2 && x === P[P.length - 2]) { P.pop(); drag.moved = true; sound(() => SND.back(P.length)); return true; }
+    if (P.length >= 2 && x === P[P.length - 2]) { P.pop(); drag.moved = true; sound(() => SND.back(P.length)); SND.buzz('select'); return true; }
     const k = P.indexOf(x);
-    if (k >= 0) { P.length = k + 1; drag.moved = true; sound(() => SND.back(P.length)); return true; }
+    if (k >= 0) { P.length = k + 1; drag.moved = true; sound(() => SND.back(P.length)); SND.buzz('select'); return true; }
     if (isDone(P, c)) return false;
     const e = p.endAt[x];
     if (e >= 0 && e !== c) return false;     // another pad is in the way
     P.push(x); drag.moved = true;
-    if (e === c) { sound(() => SND.mew(c)); board.pop(c); board.sparks(p.kit[c], 3); }
-    else sound(() => SND.step(P.length));
+    if (e === c) { sound(() => SND.mew(c)); SND.buzz('light'); board.pop(c); board.sparks(p.kit[c], 3); }   // a pair joined
+    else { sound(() => SND.step(P.length)); SND.buzz('select'); }   // one tick per new square
     return true;
   }
   function dragToward(t) {
@@ -450,10 +450,10 @@
       board.paths = copyPaths(d.snap);
       if (d.snap[d.c].length > 1) {
         board.paths[d.c] = [];
-        sound(() => SND.snip());
+        sound(() => SND.snip()); SND.buzz('light');
         commit(d.snap);
       } else if (p.endAt[d.start] === d.c) {
-        board.pop(d.c); sound(() => SND.hello());
+        board.pop(d.c); sound(() => SND.hello()); SND.buzz('select');
         board.draw();
       }
       return;
@@ -508,7 +508,7 @@
     } else if (e.key === 'Escape' && drag) { endDraw(true); }
     else if ((e.key === 'Delete' || e.key === 'Backspace') && !drag && !locked) {
       const c = occupancy()[board.cursor];
-      if (c >= 0 && board.paths[c].length > 1) { const before = copyPaths(board.paths); board.paths[c] = []; sound(() => SND.snip()); commit(before); }
+      if (c >= 0 && board.paths[c].length > 1) { const before = copyPaths(board.paths); board.paths[c] = []; sound(() => SND.snip()); SND.buzz('light'); commit(before); }
     }
   });
   document.addEventListener('keydown', (e) => {
@@ -520,7 +520,7 @@
   $('undoBtn').addEventListener('click', () => {
     if (locked || !undo.length || drag) return;
     board.paths = undo.pop();
-    sound(() => SND.back(3));
+    sound(() => SND.back(3)); SND.buzz('light');
     persist(); check(false); refresh();
   });
   $('restartBtn').addEventListener('click', () => {
@@ -528,7 +528,7 @@
     const before = copyPaths(board.paths);
     if (before.every((P) => P.length < 2)) return;
     board.paths = before.map(() => []);
-    sound(() => SND.snip());
+    sound(() => SND.snip()); SND.buzz('light');
     commit(before);
   });
   $('newBtn').addEventListener('click', () => {
@@ -566,7 +566,7 @@
       board.paths[c] = Q.slice(0, ++k);
       board.draw();
       if (k < Q.length) setTimeout(grow, Math.max(28, 260 / Q.length));
-      else { locked = false; board.pop(c); board.sparks(p.kit[c], 3, true); sound(() => SND.mew(c)); undo.push(before); persist(); check(); refresh(); }
+      else { locked = false; board.pop(c); board.sparks(p.kit[c], 3, true); sound(() => SND.mew(c)); SND.buzz('light'); undo.push(before); persist(); check(); refresh(); }
     };
     grow();
   });
@@ -598,6 +598,8 @@
     const BOOM = 950, RUN = 100, RUN_END = 1600, CARD = RUN_END + 300;
     crew(false, true);
     sound(() => SND.win());
+    // "Full Power" (starts 10 ms in): solved, the BOOM as the power comes on, the first LED popping on
+    [['medium', 0.06], ['heavy', 0.95], ['light', 1.6]].forEach(([k, at]) => SND.buzz(k, at));
     if (TraceBoard.reduced) { board.powered = true; board.draw(); crew(true); later(300, card); return; }
     // a tap or key press anywhere skips the show: the LEDs come on and the card shows
     skipWin = (e) => {
@@ -641,6 +643,7 @@
     $('winNext').textContent = mode() === 'levels' ? (S.settings.level < LEVELS.length - 1 ? 'Next level' : 'Play again') : mode() === 'daily' ? 'Try Endless' : 'Next puzzle';
     noSkip();
     $('win').hidden = false;
+    SND.buzz('success');   // the very end of the win show
     $('winNext').focus();
   }
   function closeWin() { winTimers.forEach(clearTimeout); winTimers = []; noSkip(); $('win').hidden = true; if (board && board.power) { board.power = null; board.powered = !!(game && game.solved); board.draw(); } if (game && game.solved && !crewOn) crew(true); }

@@ -196,7 +196,18 @@ window.SND = (() => {
   const hush = () => { if (winH) { winH.stop(); winH = null; } };
   const stepLevel = (len) => LEVEL.step * Math.pow(10, (5.8 - 0.7 * Math.min(12, len)) / 20);
 
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts (sounds start at currentTime + 0.005 + at). Buzzes follow
+  // their own switch, not the sound switch: game.js calls SND.buzz outside its sound-switch check.
+  const OFFSET = 0.005;
+  function buzz(kind, at = 0) {
+    if (!window.cozyHaptic) return;
+    const ms = Math.round((OFFSET + at) * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
+
   return {
+    buzz,
     set(v) { on = !!v; if (!on && ctx) { try { ctx.suspend(); } catch (e) { /* ignore */ } } },
     unlock() { revive(); ensure(); },
     asleep,
