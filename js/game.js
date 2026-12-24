@@ -351,6 +351,7 @@
     if (grid[i] === stroke.target) return;
     stroke.changes.push([i, grid[i], stroke.target]);
     grid[i] = stroke.target;
+    buzz("select");   // one tick per square that changes, tapped or dragged over
     refresh();
   }
   board.addEventListener("pointerdown", (e) => {
@@ -398,8 +399,8 @@
     const ch = back ? [...list].reverse() : list;
     ch.forEach(([i, from, to]) => { grid[i] = back ? from : to; });
   }
-  function doUndo() { if (!undo.length || won) return; const c = undo.pop(); applyChanges(c, true); redo.push(c); saveProgress(); refresh(); }
-  function doRedo() { if (!redo.length || won) return; const c = redo.pop(); applyChanges(c, false); undo.push(c); saveProgress(); refresh(); }
+  function doUndo() { if (!undo.length || won) return; buzz("light"); const c = undo.pop(); applyChanges(c, true); redo.push(c); saveProgress(); refresh(); }
+  function doRedo() { if (!redo.length || won) return; buzz("light"); const c = redo.pop(); applyChanges(c, false); undo.push(c); saveProgress(); refresh(); }
   $("#undo-btn").addEventListener("click", doUndo);
   $("#redo-btn").addEventListener("click", doRedo);
   document.addEventListener("keydown", (e) => {
@@ -416,6 +417,7 @@
     const changes = [];
     grid.forEach((v, i) => { if (!P.clueAt[i] && v !== EMPTY) changes.push([i, v, EMPTY]); });
     if (!changes.length) return;
+    buzz("light");
     applyChanges(changes, false);
     undo.push(changes); redo = [];
     saveProgress(); refresh();
@@ -533,6 +535,7 @@
     stopShow();
     if (!won) return;
     $("#win").hidden = false; winOverBoard();
+    buzz("success");   // the very end of the win show
     if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) yuzuDrop();
   }
   // Capy's yuzu drops onto his head as the card shows: it falls from the top of the screen with speed lines,
@@ -909,7 +912,16 @@
   function stopWin() { if (winH) { winH.stop(); winH = null; } }
   // the player's own sound switch and volume (Settings), on top of the house loudness standard
   const gainNow = () => VOLUME * (save.vol == null ? 1 : save.vol);
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts. Buzzes follow their own switch, not the sound switch.
+  function buzz(kind, at = 0) {            // at = seconds from now, same as the note's start offset
+    if (!window.cozyHaptic) return;
+    const ms = Math.round(at * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
   function sound(kind) {
+    // "Ukulele Luau": the solve, the F and G7 strums, the tremolo, the last big chord
+    if (kind === "win") [["medium", 0.05], ["light", 0.46], ["light", 0.91], ["medium", 1.41], ["medium", 2.01]].forEach(([k, at]) => buzz(k, at));
     if (save.sound === false) return;
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
