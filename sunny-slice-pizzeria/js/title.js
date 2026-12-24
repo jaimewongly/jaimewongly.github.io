@@ -83,7 +83,7 @@ class TitleScene extends Phaser.Scene {
     addButton(this, lx, by, 360, 88, run.day > 1 ? 'Play Day ' + run.day : 'Open the shop!', { size: 36, kind: 'go',
       onClick: () => goTo(this, 'Kitchen', run.day > 1 ? { mode: 'upgrade' } : {}) }).setDepth(4);
     if (run.day > 1 || Save.coins > 0 || Object.keys(Save.data.upgrades).length) {
-      const so = addButton(this, portrait ? lx : lx + 232, portrait ? by + 196 : H - 38, 168, 44, 'Start over', { size: 21, onClick: () => this.askStartOver() }).setDepth(4);
+      const so = addButton(this, lx, by + (portrait ? 196 : 190), 168, 44, 'Start over', { size: 21, onClick: () => this.askStartOver() }).setDepth(4);
       this.startOverBtn = so;
     }
     addButton(this, lx, by + 106, 360, 74, 'Kitchen Shop', { size: 30, kind: 'warm', onClick: () => goTo(this, 'Shop', { back: 'Title' }) }).setDepth(4);
@@ -92,11 +92,6 @@ class TitleScene extends Phaser.Scene {
     addArcadeButton(this, 50, 50).setDepth(5);
     addMuteButton(this, 120, 50).setDepth(5);
     addMusicButton(this, 190, 50).setDepth(5);
-    const mbx = this.startOverBtn && !portrait ? lx - 104 : lx;
-    const mb = addText(this, mbx, H - 38, 'Made by Jaime', 20, THEME.ink, { fontStyle: '600' }).setOrigin(0.5).setDepth(4);
-    const mg = this.add.graphics().setDepth(3);
-    mg.fillStyle(hex(THEME.card)).fillRoundedRect(mbx - mb.width / 2 - 18, H - 56, mb.width + 36, 36, 18);
-    mg.lineStyle(3.5, OLN).strokeRoundedRect(mbx - mb.width / 2 - 18, H - 56, mb.width + 36, 36, 18);
   }
 
   // "Start over" asks first: it's the one thing here that can't be undone.
