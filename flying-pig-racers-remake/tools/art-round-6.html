@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#eaf5ff}canvas{display:block}</style></head>
+<body><canvas id="c" width="1400" height="1080"></canvas>
+<script src="../js/art.js"></script>
+<script>
+// Art round 4 for review: v4 pigs, trail options, sky options.
+const A = window.PigArt, cv = document.getElementById("c"), ctx = cv.getContext("2d");
+function label(t, x, y, size, color, align) { ctx.font = `600 ${size || 18}px Fredoka, sans-serif`; ctx.fillStyle = color || A.OUT; ctx.textAlign = align || "center"; ctx.fillText(t, x, y); }
+function frame(x, y, w, h) { ctx.lineWidth = 2.5; ctx.strokeStyle = A.OUT; ctx.beginPath(); ctx.roundRect(x, y, w, h, 14); ctx.stroke(); }
+
+// a little race on a mini board: Rosie and a rival with turning trails
+function miniRace(x, y, w, h, trail, sky, rainbow) {
+  const cs = 20, cols = Math.floor(w / cs), rows = Math.floor(h / cs);
+  ctx.save();
+  ctx.beginPath(); ctx.roundRect(x, y, cols * cs, rows * cs, 14); ctx.clip();
+  ctx.translate(x, y);
+  A.drawSky(ctx, cols * cs, rows * cs, cs, sky);
+  const C = (c, r) => [c * cs + cs / 2, r * cs + cs / 2];
+  A.drawObstacle(ctx, "storm", 6 * cs, 1 * cs, 2 * cs, 2 * cs, 0);
+  A.drawObstacle(ctx, "kite", (cols - 7) * cs, (rows - 5) * cs, cs, cs, 0);
+  A.drawTrail(ctx, [C(1, rows - 2), C(5, rows - 2), C(5, 4), C(9, 4), C(9, 6), C(10, 6)], cs * 0.62, rainbow ? "rainbow" : "pink", 1, trail);
+  A.drawTrail(ctx, [C(cols - 2, 1), C(cols - 2, 3), C(cols - 4, 3), C(cols - 4, rows - 2), C(cols - 7, rows - 2)], cs * 0.62, "peach", 1, trail);
+  A.drawPig(ctx, ...C(10, 6).map((v, i) => v - (i ? cs * 0.18 : 0)), cs * 1.75, { kind: "pink", bow: true, look: [1, 0], flap: 0.2 });
+  A.drawPig(ctx, ...C(cols - 7, rows - 2).map((v, i) => v - (i ? cs * 0.18 : 0)), cs * 1.75, { kind: "peach", look: [-1, 0], flap: 0.6 });
+  ctx.restore();
+  frame(x, y, cols * cs, rows * cs);
+  return [cols * cs, rows * cs];
+}
+
+function draw() {
+  ctx.fillStyle = "#eaf5ff"; ctx.fillRect(0, 0, 1400, 1080);
+  label("Flying Pig Racers: art round 6 (ear fold + bonk eyes)", 700, 48, 34);
+  label("ears fold through the silhouette (no centre crease) · thinner, simpler bonk spirals · trotters kept", 700, 78, 16, "#9b7a62");
+
+  // --- pigs v4 at 4x ---
+  A.ART.pig = "v4";
+  label("pigs v4 at 4× (Rosie ~220 px; in play ~55 px)", 700, 122, 21);
+  const poses = [
+    ["racing", { face: "happy", flap: 0.15 }],
+    ["wings down", { face: "happy", flap: 0.65, look: [1, 0], tilt: 0.12 }],
+    ["round won", { face: "joy", flap: 0.3 }],
+    ["bonk!", { face: "dizzy", flap: 0.5, tilt: 0.15 }],
+    ["game over", { face: "pout", bandage: true, flap: 0.85 }],
+  ];
+  poses.forEach(([n, o], i) => {
+    const x = 160 + i * 270;
+    ctx.fillStyle = "#cfe8fb"; ctx.beginPath(); ctx.roundRect(x - 125, 140, 250, 262, 18); ctx.fill(); frame(x - 125, 140, 250, 262);
+    A.drawPig(ctx, x, 262, 220, Object.assign({ kind: "pink", bow: true }, o));
+    if (n === "round won") { A.heart(ctx, x + 85, 170, 13); A.heart(ctx, x - 90, 180, 10); }
+    if (n === "bonk!") { A.star(ctx, x - 80, 166, 13); A.star(ctx, x + 84, 176, 10); }
+    label(n, x, 394, 17);
+  });
+  // the four racers, at 2x, plus 1x play size
+  ["pink", "peach", "mint", "lilac"].forEach((k, i) => {
+    const x = 120 + i * 150;
+    A.drawPig(ctx, x, 488, 110, { kind: k, bow: k === "pink", flap: 0.2 });
+    label(A.PIGS[k].name, x, 562, 16);
+  });
+  label("1× play size:", 760, 494, 15, "#9b7a62", "left");
+  ["pink", "peach", "mint", "lilac"].forEach((k, i) => A.drawPig(ctx, 880 + i * 62, 488, 55, { kind: k, bow: k === "pink", flap: 0.2 }));
+  A.ART.pig = "v3";
+  label("v3 for comparison:", 1135, 460, 13, "#9b7a62", "left");
+  A.drawPig(ctx, 1200, 505, 55, { kind: "pink", bow: true, flap: 0.2 });
+  A.drawPig(ctx, 1262, 505, 55, { kind: "pink", bow: true, face: "pout", bandage: true, flap: 0.85 });
+  A.ART.pig = "v4";
+
+  // --- the approved look in play ---
+  label("in play: cloud-puff trails on the layered day sky (rounds 1–4) and the sunset sky (round 5+, rainbow trail)", 700, 612, 19);
+  miniRace(30, 630, 660, 400, "puff", "layers", false);
+  miniRace(710, 630, 660, 400, "puff", "sunset", true);
+  label("rounds 1–4", 360, 1052, 17); label("round 5+", 1040, 1052, 17);
+}
+document.fonts.ready.then(draw); draw();
+</script></body></html>
