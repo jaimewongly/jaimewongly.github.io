@@ -17,6 +17,31 @@ window.ALLEY = (() => {
   const WOOD = { lane: '#f3d39c', approach: '#ecc68c', seam: '#e2bb7e', gutter: '#96694a', gutterLow: '#7d5539', cap: '#74482d', arrow: '#c98a52', pit: '#4a2f24', pitBack: '#3b2620' };
 
   let ctx, W, H, cam, look = LOOKS.retro;
+
+  // ---- the artist's drawings (img/): 100 units = 1 metre, each facing the camera ----
+  // Each is kept as a few ready-made bitmaps at different sizes, so the camera's glide never redraws a vector
+  // and far-away pieces stay smooth. Until they have loaded, the code-drawn stand-ins below show instead.
+  const ART_V = 'rp3';
+  const PIECES = { 'wall-mural': ['wall', 1200, 360], 'wall-lamp-rail-lit': ['wall', 62, 40], 'wall-lamp-rail-unlit': ['wall', 62, 40], 'wall-cap': ['wall', 95, 18],
+    'wall-panel': ['wall', 95, 175], 'wall-panel-pin': ['wall', 95, 175], 'wall-panel-plain': ['wall', 95, 175], 'wall-poster-pin': ['wall', 70, 100], 'wall-poster-ball': ['wall', 70, 100],
+    'wall-poster-frames': ['wall', 70, 100], hood: ['hood', 220, 158], 'hood-post': ['hood', 20, 190], pit: ['hood', 160, 66], 'sweep-bar': ['hood', 150, 30] };
+  const ART = {}, LEVELS = [0.8, 1.6, 2.4, 3.4];      // bitmap pixels per art unit
+  let artLeft = Object.keys(PIECES).length, artReady = false;
+  for (const [id, [dir, w, h]] of Object.entries(PIECES)) {
+    const img = new Image();
+    img.onload = () => { ART[id] = { img, w, h, c: {} }; if (--artLeft === 0) artReady = true; };
+    img.src = `img/${dir}/${id}.svg?v=${ART_V}`;
+  }
+  // draw a piece with its top-left at x, y and u screen pixels per art unit (flip mirrors it about its own middle)
+  function piece(id, x, y, u, flip) {
+    const a = ART[id]; if (!a) return;
+    const need = u * (ctx.getTransform().a || 1);
+    let lv = LEVELS[LEVELS.length - 1]; for (const l of LEVELS) if (l >= need) { lv = l; break; }
+    let c = a.c[lv];
+    if (!c) { c = a.c[lv] = document.createElement('canvas'); c.width = Math.ceil(a.w * lv); c.height = Math.ceil(a.h * lv); c.getContext('2d').drawImage(a.img, 0, 0, c.width, c.height); }
+    if (flip) { ctx.save(); ctx.translate(x + a.w * u, y); ctx.scale(-1, 1); ctx.drawImage(c, 0, 0, a.w * u, a.h * u); ctx.restore(); }
+    else ctx.drawImage(c, x, y, a.w * u, a.h * u);
+  }
   function frame(c, w, h, camY, lookId) {
     ctx = c; W = w; H = h; look = LOOKS[lookId] || LOOKS.retro;
     const ballY = H * 0.84;
@@ -84,7 +109,27 @@ window.ALLEY = (() => {
   // The back wall, far to near: a cream wall with a painted mural (ribbons and big shapes), a lamp rail,
   // walnut panelling with a cream cap, then the carpet. The pin-setter hood and the hanging score screen sit
   // nearer the camera, so they slide against the wall as the ball rolls down.
+  // the artist's wall, in her layers: mural, lamp rail, shelf, panelling, posters (heights from the art's manifest)
+  function wallArt(t) {
+    const top = P(0, WALL_Y, 0), u = top.s / 100, X = (x) => W / 2 + x * u, Y = (z) => top.y - z * u;
+    const x0 = -W / 2 / u, x1 = -x0, o = Math.max(1, Math.min(2.4, top.s * 0.03));
+    ctx.fillStyle = look.wall; ctx.fillRect(0, 0, W, Math.max(0, top.y) + 1);
+    ctx.imageSmoothingQuality = 'high';
+    for (let k = Math.floor(x0 / 1200); k * 1200 < x1; k++) piece('wall-mural', X(k * 1200), Y(620), u);
+    const turn = t === undefined ? 0 : Math.floor(t / 1.6) % 2;
+    for (let k = Math.floor(x0 / 62); k * 62 < x1; k++) piece((((k + turn) % 2) + 2) % 2 === 0 ? 'wall-lamp-rail-lit' : 'wall-lamp-rail-unlit', X(k * 62), Y(260), u);
+    for (let k = Math.floor(x0 / 95); k * 95 < x1; k++) {
+      const x = k * 95, mid = (x + 47.5 > -100 && x + 47.5 < 100) || k === -4 || k === 3 || k === -6 || k === 5;
+      piece(mid ? 'wall-panel-plain' : (((k % 2) + 2) % 2 ? 'wall-panel' : 'wall-panel-pin'), X(x) - 0.3, Y(175), u * 1.004);
+      piece('wall-cap', X(x) - 0.3, Y(193), u * 1.004);
+    }
+    [['wall-poster-pin', -332.5], ['wall-poster-frames', 332.5], ['wall-poster-ball', -522.5], ['wall-poster-ball', 522.5]].forEach(([id, x]) => piece(id, X(x - 35), Y(150 + 4), u));
+    ctx.fillStyle = look.carpet; ctx.fillRect(0, top.y, W, H - top.y);
+    ctx.fillStyle = INK; ctx.fillRect(0, top.y - o / 2, W, o);
+    carpet();
+  }
   function backdrop(t) {
+    if (artReady) return wallArt(t);
     const top = P(0, WALL_Y, 0), s = top.s, wy = (z) => top.y - z * s, wx = (x) => W / 2 + x * s;
     ctx.fillStyle = look.wall; ctx.fillRect(0, 0, W, Math.max(0, top.y) + 1);
     // the mural: ribbons that wander along the wall
@@ -133,6 +178,7 @@ window.ALLEY = (() => {
     // the pit behind the deck, and its dark curtain
     const a = P(-E, WALL_Y, 0.66), b = P(E, WALL_Y, 0);
     ctx.fillStyle = WOOD.pitBack; ctx.fillRect(a.x, a.y, b.x - a.x, b.y - a.y);
+    if (artReady) piece('pit', a.x, a.y, (b.x - a.x) / 160);
     quad(-E, E, L.DECK_END, WALL_Y, WOOD.pit);
     // approach, lane, gutters, caps
     quad(-CAP, CAP, cam.y, 0, WOOD.approach);
@@ -173,6 +219,14 @@ window.ALLEY = (() => {
   // the pin-setter's hood: walnut posts, a cream board with a navy picture panel, a coral cornice on top
   // and a scalloped coral trim along the bottom
   function mask() {
+    if (artReady) {
+      const q = P(0, MASK_Y, 0), u = q.s / 100, X = (x) => q.x + x * u, Y = (z) => q.y - z * u;
+      piece('hood-post', X(-97 - 10), Y(190), u); piece('hood-post', X(97 - 10), Y(190), u, true);
+      piece('hood', X(-110), Y(64 + 130 + 28), u);
+      // the name on the hood's cream plate (plate centre 110, 96.5 in the hood's own drawing)
+      if (u * 10 >= 5) { ctx.font = `600 ${u * 10.5}px Fredoka, "Trebuchet MS", system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#e0574b'; ctx.fillText('Roly Poly Lanes', X(0), Y(64 + 130 - 96.5) + u * 0.6); }
+      return;
+    }
     const E = L.HALF + L.GUT + 0.09, a = P(-E, MASK_Y, 1.75), b = P(E, MASK_Y, 0.64), w = b.x - a.x, h = b.y - a.y, o = lw(a.s, 1.3);
     ctx.lineWidth = o; ctx.strokeStyle = INK; ctx.lineJoin = 'round';
     for (const sx of [-1, 1]) {       // posts, down to the floor
@@ -298,6 +352,7 @@ window.ALLEY = (() => {
   }
   // the sweep bar that tidies the deck
   function sweep(sw) {
+    if (artReady) { const q = P(0, sw.y, sw.z + 0.08), u = q.s / 100; piece('sweep-bar', q.x - 75 * u, q.y - (8 + 14) * u, u); return; }
     const E = L.HALF + L.GUT - 0.02, a = P(-E, sw.y, sw.z + 0.16), b = P(E, sw.y, sw.z);
     rrect(a.x, a.y, b.x - a.x, b.y - a.y, 5); ctx.fillStyle = look.lip; ctx.fill(); ctx.lineWidth = lw(a.s, 1.2); ctx.strokeStyle = INK; ctx.stroke();
     for (const sx of [-1, 1]) { const t = P(sx * E * 0.94, sw.y, 0.7), u = P(sx * E * 0.94, sw.y, sw.z + 0.16); ctx.beginPath(); ctx.moveTo(t.x, t.y); ctx.lineTo(u.x, u.y); ctx.lineWidth = lw(a.s, 2); ctx.strokeStyle = INK; ctx.stroke(); }
@@ -331,5 +386,6 @@ window.ALLEY = (() => {
     things.sort((a, b) => b.y - a.y).forEach((t) => t.f());
     ballReturn();
   }
-  return { LOOKS, BRIGHT, BALLS, CAM_BACK, CAM_H, INK, draw, P, frame, pinArt, star, rrect, get cam() { return cam; } };
+  function warm(c, w, h, cams) { if (!artReady) return false; for (const y of cams) { frame(c, w, h, y, 'retro'); backdrop(0); lane(); mask(); } return true; }
+  return { warm, LOOKS, BRIGHT, BALLS, CAM_BACK, CAM_H, INK, draw, P, frame, pinArt, star, rrect, get cam() { return cam; } };
 })();

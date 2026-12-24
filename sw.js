@@ -3,8 +3,9 @@
  * (../dress-up/js/visit.js), so every friend can still be invited offline. When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "roly-poly-lanes-v";
-const CACHE = PREFIX + "2";
-const SHELL = [ "./", "index.html", "css/house-frame.css", "css/style.css", "js/alley.js", "js/friends.js", "js/game.js", "js/house-icons.js", "js/house-kit.js", "js/physics.js", "js/sound.js", "../dress-up/js/visit.js" ];
+const CACHE = PREFIX + "3";
+const SHELL = [ "./", "index.html", "css/house-frame.css", "css/style.css", "js/alley.js", "js/friends.js", "js/game.js", "js/house-icons.js", "js/house-kit.js", "js/physics.js", "js/sound.js", "../dress-up/js/visit.js",
+  "img/hood/hood-post.svg", "img/hood/hood.svg", "img/hood/kickback.svg", "img/hood/pit.svg", "img/hood/sweep-bar.svg", "img/wall/wall-cap.svg", "img/wall/wall-lamp-rail-lit.svg", "img/wall/wall-lamp-rail-unlit.svg", "img/wall/wall-mural.svg", "img/wall/wall-panel-pin.svg", "img/wall/wall-panel-plain.svg", "img/wall/wall-panel.svg", "img/wall/wall-poster-ball.svg", "img/wall/wall-poster-frames.svg", "img/wall/wall-poster-pin.svg" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;
 const key = (url) => { const u = new URL(url, self.registration.scope); u.search = ""; u.hash = ""; return u.href; };

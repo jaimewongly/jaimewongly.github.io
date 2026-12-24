@@ -450,16 +450,6 @@
       ctx.restore();
     }
   }
-  // which pins are standing, for when they are far away
-  function pinPlate() {
-    const x0 = W - 62, y0 = 10, mask = phase === 'roll' && S ? L.standing(S) : (G ? G.mask : L.ALL);
-    A.rrect(x0, y0, 52, 48, 10); ctx.fillStyle = '#fffaf3'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = A.INK; ctx.stroke();
-    L.SPOTS.forEach((s, n) => {
-      const r = Math.round((s.y - L.LEN) / (L.SP * 0.866));
-      ctx.beginPath(); ctx.arc(x0 + 26 + s.x / L.SP * 11, y0 + 38 - r * 9.4, 3.6, 0, 7);
-      ctx.fillStyle = (mask >> n) & 1 ? '#f0745c' : '#ecdcc0'; ctx.fill();
-    });
-  }
   function drawGuide() {
     A.frame(ctx, W, H, camY, LOOK);
     const shot = shotFrom(drag, false);
@@ -477,15 +467,16 @@
       }
     }
   }
+  let warmed = false;
   function render() {
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (!warmed) warmed = A.warm(ctx, W, H, [CAM_STOP, (CAM_START + CAM_STOP) / 2, CAM_START * 0.25 + CAM_STOP * 0.75, CAM_START]);
     const design = G && G.turn === 1 && phase !== 'end' ? (A.BALLS[G.friend] ? G.friend : 'friend') : 'you';
     const ball = phase === 'roll' ? S.ball : (phase === 'aim' || phase === 'pal' || phase === 'menu') ? aim : null;
     let monitor = { top: 'Roly Poly', big: 'Lanes' };
     if (G) { const p = phase === 'end' ? 0 : G.turn, fr = Math.min(10, doneFrames(G.rolls[p]) + 1); monitor = { top: phase === 'end' ? 'All done!' : `${p === 0 ? 'You' : nameOf(G.friend)} · frame ${fr}`, big: String(score(G.rolls[p])) }; }
     A.draw(ctx, W, H, { camY, look: LOOK, pins: S ? S.pins : [], ball, design, sweep, t: reduced() ? undefined : clock, monitor });
     if (phase === 'aim') drawGuide();
-    if (phase !== 'menu') pinPlate();
     if (show) drawShow();
   }
   let last = 0, manual = false;
