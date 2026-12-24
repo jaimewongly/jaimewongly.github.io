@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=375">
+<title>Toy Box: red block ideas</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; width: 375px; background: #f6ead9; font-family: "Fredoka", system-ui, sans-serif; color: #5a4636; }
+  .wrap { padding: 16px 14px 18px; }
+  h1 { margin: 0; font-size: 25px; font-weight: 600; color: #d65a4d; }
+  p.sub { margin: 4px 0 12px; font-size: 14.5px; line-height: 1.35; color: #85705f; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .card { background: #fffaf3; border: 2.5px solid #7a4e32; border-radius: 16px; padding: 8px 8px 7px; box-shadow: 0 3px 0 #e3cdb4; }
+  .card svg { display: block; width: 100%; height: auto; }
+  .card b { display: flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 15.5px; font-weight: 600; }
+  .card b i { font-style: normal; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #c98a4b; color: #fff; font-size: 13px; }
+  .card span { display: block; font-size: 12.5px; color: #85705f; line-height: 1.25; margin-top: 2px; }
+  .card.now { opacity: .8; }
+  .card.now b i { background: #b9a38c; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Toy Box: red block ideas</h1>
+  <p class="sub">Shown a little smaller than on a phone, next to the honey-wood blocks. Pick one (or mix two, like the face with the key).</p>
+  <div class="grid" id="grid"></div>
+</div>
+<script src="../js/art.js"></script>
+<script>
+const O = "#7a4e32", RED = "#e8685b", CREAM = "#fff3d6", S = 60;
+const f = (v) => +v.toFixed(2);
+// the plain red body every idea starts from (the same block as the game: 120 x 60, inset 3.5)
+const body = (fill = RED) => `<rect x="3.5" y="3.5" width="113" height="53" rx="11" fill="${fill}" stroke="${O}" stroke-width="2.8"/>`;
+const outline = () => `<rect x="3.5" y="3.5" width="113" height="53" rx="11" fill="none" stroke="${O}" stroke-width="2.8"/>`;
+const clip = (id, inner) => `<clipPath id="${id}"><rect x="3.5" y="3.5" width="113" height="53" rx="11"/></clipPath><g clip-path="url(#${id})">${inner}</g>`;
+const face = (x, y, s = 1, cheek = "#ffb3bd") =>
+  `<ellipse cx="${x - 7 * s}" cy="${y}" rx="${2.6 * s}" ry="${3.4 * s}" fill="${O}"/><ellipse cx="${x + 7 * s}" cy="${y}" rx="${2.6 * s}" ry="${3.4 * s}" fill="${O}"/>` +
+  `<ellipse cx="${x - 13 * s}" cy="${y + 6 * s}" rx="${3.6 * s}" ry="${2.3 * s}" fill="${cheek}"/><ellipse cx="${x + 13 * s}" cy="${y + 6 * s}" rx="${3.6 * s}" ry="${2.3 * s}" fill="${cheek}"/>` +
+  `<path d="M${x - 3.4 * s} ${y + 5 * s}q${1.7 * s} ${2.2 * s} ${3.4 * s} 0q${1.7 * s} ${2.2 * s} ${3.4 * s} 0" fill="none" stroke="${O}" stroke-width="${1.9 * s}" stroke-linecap="round"/>`;
+const heart = (x, y, r, fill) => `<path d="M${x} ${f(y + r * 0.9)}C${f(x - r * 1.5)} ${f(y - r * 0.1)} ${f(x - r * 0.9)} ${f(y - r * 1.25)} ${x} ${f(y - r * 0.45)}C${f(x + r * 0.9)} ${f(y - r * 1.25)} ${f(x + r * 1.5)} ${f(y - r * 0.1)} ${x} ${f(y + r * 0.9)}Z" fill="${fill}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`;
+
+const IDEAS = [
+  { name: "Now", note: "the red block with a star (reads a bit like a flag)", now: true, art: () => ART.block(120, 60, "hero") },
+  { name: "Painted face", note: "dot eyes, pink cheeks and a little smile, looking out the gap",
+    art: () => body() + `<path d="M13 12H107" stroke="#f08a7e" stroke-width="3" stroke-linecap="round"/>` + face(80, 28, 1.65) },
+  { name: "Candy stripes", note: "red and cream stripes, like a candy cane toy",
+    art: () => clip("cs", `<rect x="0" y="0" width="120" height="60" fill="${RED}"/>` +
+      [...Array(9)].map((_, i) => `<path d="M${-30 + i * 22} 70L${-4 + i * 22} -10" stroke="${CREAM}" stroke-width="8"/>`).join("")) + outline() },
+  { name: "Little heart", note: "a cream painted heart near the front",
+    art: () => body() + `<path d="M13 12H107" stroke="#f08a7e" stroke-width="3" stroke-linecap="round"/>` + heart(88, 31, 14, CREAM) },
+  { name: "Polka dots", note: "cream spots all over, like a ladybird with the colours swapped",
+    art: () => clip("pd", `<rect x="0" y="0" width="120" height="60" fill="${RED}"/>` +
+      [[20, 17], [44, 40], [66, 16], [90, 38], [108, 13], [22, 47], [76, 54], [104, 56]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 5 : 6.5}" fill="${CREAM}"/>`).join("")) + outline() },
+  { name: "Wind-up key", note: "a little brass key at the back that turns as it slides",
+    art: () => body() + `<path d="M13 12H107" stroke="#f08a7e" stroke-width="3" stroke-linecap="round"/>` + `<g transform="translate(4 30) scale(1.35)"><rect x="6" y="-3.5" width="14" height="7" rx="2" fill="#e8b85a" stroke="${O}" stroke-width="2"/>` +
+      `<path d="M7 0c-6-11-14-11-14-4 0 4 7 4 14 4c-6 11-14 11-14 4 0-4 7-4 14-4Z" fill="#f2c96b" stroke="${O}" stroke-width="2" stroke-linejoin="round"/></g>` +
+      face(82, 28, 1.5) },
+  { name: "Toy car", note: "my own idea: a little red car seen from above, wheels peeking out",
+    art: () => [[16, -2], [78, -2], [16, 54], [78, 54]].map(([x, y]) => `<rect x="${x}" y="${y}" width="20" height="8" rx="3" fill="#5c4a63" stroke="${O}" stroke-width="2"/>`).join("") +
+      body() + `<rect x="66" y="13" width="17" height="34" rx="6" fill="#bfe3ee" stroke="${O}" stroke-width="2.2"/><rect x="34" y="15" width="13" height="30" rx="5" fill="#bfe3ee" stroke="${O}" stroke-width="2.2"/>` +
+      `<circle cx="109" cy="17" r="3.4" fill="#ffe08a" stroke="${O}" stroke-width="1.6"/><circle cx="109" cy="43" r="3.4" fill="#ffe08a" stroke="${O}" stroke-width="1.6"/>` },
+];
+
+// a 3 x 2 corner of the toy box: the red block, a tall wood block and a long one
+function scene(idea, k) {
+  const W = 14, c = ART.colors;
+  const wood = (x, y, w, h, seed) => `<g transform="translate(${x} ${y})">${ART.block(w, h, "wood", seed)}</g>`;
+  return `<svg viewBox="${-W} ${-W} ${3 * S + 2 * W} ${2 * S + 2 * W}">` +
+    `<rect x="${-W}" y="${-W}" width="${3 * S + 2 * W}" height="${2 * S + 2 * W}" rx="16" fill="${c.wall}" stroke="${O}" stroke-width="3"/>` +
+    `<rect x="-2" y="-2" width="${3 * S + 4}" height="${2 * S + 4}" rx="7" fill="${c.floor}" stroke="${O}" stroke-width="2.4"/>` +
+    `<path d="M2 ${S}H${3 * S - 2}" stroke="${c.floorLine}" stroke-width="2"/>` +
+    wood(2 * S, 0, S, 2 * S, 3 + k) + wood(0, S, 2 * S, S, 6 + k) +
+    `<g>${idea.art()}</g></svg>`;
+}
+document.getElementById("grid").innerHTML = IDEAS.map((d, k) =>
+  `<div class="card${d.now ? " now" : ""}">${scene(d, k)}<b><i>${d.now ? "–" : "ABCDEF"[k - 1]}</i>${d.name}</b><span>${d.note}</span></div>`).join("");
+</script>
+</body>
+</html>

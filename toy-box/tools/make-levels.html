@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Toy Box: make and check levels</title>
+<style>body{font:15px system-ui;margin:16px;color:#5a4636}pre{white-space:pre-wrap;font-size:12px}</style></head>
+<body>
+<h1>Toy Box levels</h1>
+<p>Makes the level packs (Easy, Medium, Hard), then re-solves every level with a fresh breadth-first search.
+Add <code>?check</code> to only check <code>js/levels.js</code>. The result is in <code>window.OUT</code>.</p>
+<pre id="log"></pre>
+<script src="../js/engine.js"></script>
+<script src="../js/levels.js" onerror="window.LEVELS=null"></script>
+<script>
+const log = (t) => { document.getElementById("log").textContent += t + "\n"; };
+const T = window.TOYBOX;
+const PLAN = {
+  easy:   { lo: 4,  hi: 9,  count: [6, 9],   n: 100, seed: 1000 },
+  medium: { lo: 10, hi: 17, count: [8, 11],  n: 100, seed: 50000 },
+  hard:   { lo: 18, hi: 60, count: [10, 13], n: 100, seed: 900000 },
+};
+function check(packs) {
+  let bad = 0, total = 0;
+  for (const [d, list] of Object.entries(packs)) {
+    for (const [str, best] of list) {
+      total++;
+      const b = T.parse(str), s = T.solve(b, b.map((x) => x.pos), 2e6);
+      if (!s || s.moves.length !== best || str.length !== 36) { bad++; log(`PROBLEM ${d}: ${str} says ${best}, solver says ${s ? s.moves.length : "none"}`); }
+    }
+    log(`${d}: ${list.length} levels, fewest moves ${list[0][1]}..${list[list.length - 1][1]}`);
+  }
+  log(bad ? `PROBLEMS FOUND: ${bad} of ${total}` : `ALL OK: ${total} levels, each solvable in exactly the stated fewest moves`);
+}
+async function make() {
+  const out = {};
+  for (const [d, p] of Object.entries(PLAN)) {
+    const seen = new Set(), list = [];
+    const t0 = performance.now();
+    for (let s = p.seed; list.length < p.n; s++) {
+      const g = T.generate(s, p.lo, p.hi, { count: p.count, tries: 6 });
+      if (g && !seen.has(g.str)) { seen.add(g.str); list.push([g.str, g.best]); }
+      if (s % 20 === 0) { log(`${d}: ${list.length}/${p.n} (seed ${s})`); await new Promise((r) => setTimeout(r)); }
+    }
+    list.sort((a, b) => a[1] - b[1]);
+    out[d] = list;
+    log(`${d} done in ${((performance.now() - t0) / 1000).toFixed(1)} s`);
+  }
+  return out;
+}
+(async () => {
+  if (location.search.includes("check")) { if (window.LEVELS) check(window.LEVELS); else log("no js/levels.js yet"); return; }
+  window.OUT = await make();
+  check(window.OUT);
+  window.DONE = true;
+})();
+</script>
+</body>
+</html>
