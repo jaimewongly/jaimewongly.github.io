@@ -599,12 +599,14 @@
     const ticket = loadTicket, thenHere = () => { if (ticket === loadTicket) then(); };
     if (reduced()) { celebrating = false; setTimeout(thenHere, 200); return; }
     // every balloon lifts, in a wave from the bottom-left corner up to the top-right
+    // the wave crosses every size in the same time (as on 4x4), so the card always comes at 1.26 s
+    const STEP = 420 / Math.max(1, 2 * n - 2);
     cells.forEach((c, i) => {
       const r = Math.floor(i / n), col = i % n;
-      setTimeout(() => { c.classList.remove("lift"); void c.offsetWidth; c.classList.add("lift"); }, ((n - 1 - r) + col) * 70);
+      setTimeout(() => { c.classList.remove("lift"); void c.offsetWidth; c.classList.add("lift"); }, ((n - 1 - r) + col) * STEP);
     });
     storm();
-    setTimeout(() => { if (ticket === loadTicket) celebrating = false; thenHere(); }, (2 * n) * 70 + 700);
+    setTimeout(() => { if (ticket === loadTicket) celebrating = false; thenHere(); }, 1260);
   }
   // The win: dozens of patterned balloons rise from the bottom, for about four seconds. A tap clears them.
   function storm() {
