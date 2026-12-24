@@ -630,15 +630,18 @@
   // It sits inside the card, behind its words, so it moves with it and goes when it does.
   function Cloud(rib) {
     const cv = document.createElement("canvas"), ctx = cv.getContext("2d"), parts = [], dpr = Math.min(2, devicePixelRatio || 1);
-    const r = rib.getBoundingClientRect();
+    const r = rib.getBoundingClientRect(), bx = rib.clientLeft, by = rib.clientTop;
+    // the canvas covers the screen exactly: it is placed from the card's inner edge, so the card's border is taken off
+    // (it used to sit a border's width right and down, which made the page 3px wider than the phone while the card was
+    // up; an iPhone shrinks the whole game to fit a page like that). The puffs are painted where they always were.
     cv.id = "big-steam"; cv.setAttribute("aria-hidden", "true");
     cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
-    cv.style.cssText = `position:absolute;left:${-r.left}px;top:${-r.top}px;width:${innerWidth}px;height:${innerHeight}px;pointer-events:none;z-index:-1`;
+    cv.style.cssText = `position:absolute;left:${-r.left - bx}px;top:${-r.top - by}px;width:${innerWidth}px;height:${innerHeight}px;pointer-events:none;z-index:-1`;
     rib.insertBefore(cv, rib.firstChild);
     this.puff = (x, y, o) => parts.push({ x, y, born: performance.now(), rise: y + 40 + o.r1, ...o });
     this.tick = now => {
       if (!cv.isConnected) return 0;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, innerWidth, innerHeight);
+      ctx.setTransform(dpr, 0, 0, dpr, bx * dpr, by * dpr); ctx.clearRect(-bx, -by, innerWidth, innerHeight);
       ctx.fillStyle = "#fff"; ctx.strokeStyle = "#7a4e32"; ctx.lineWidth = 1.2;
       for (let i = parts.length - 1; i >= 0; i--) {
         const p = parts[i], u = (now - p.born) / p.life;
