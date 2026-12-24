@@ -135,10 +135,18 @@ button:disabled { opacity: .45; cursor: default; transform: none; }
 .choices .prev { display: flex; justify-content: center; }
 .choices .prev svg { width: 34px; height: 47.6px; margin: 0 -6px; }
 .choices .prev svg:nth-child(2) { transform: translateY(-3px); position: relative; z-index: 1; }
-.choices.backs .prev svg { width: 40px; height: 56px; margin: 0; }
+.choices.backs .prev svg { width: 40px; height: auto; aspect-ratio: 40 / 56; max-width: 100%; margin: 0; }
+/* on the narrowest phones the five backs share the row instead of the fifth sliding off the sheet */
+.choices.backs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.choices.backs button { min-width: 0; }
+.choices.backs .prev { width: 100%; }
 .toggle { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 0; font-size: 15.5px; cursor: pointer; }
 .toggle input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--title); flex: none; }
 .toggle small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+/* full-size tap areas, same look: the one-line switches in Settings and the stock pile */
+.toggle { position: relative; }
+.toggle::after { content: ""; position: absolute; left: 0; right: 0; top: -9px; bottom: -9px; }
+.stock::after { content: ""; position: absolute; left: -4px; right: -4px; top: -7px; bottom: -7px; }
 
 .how .howstage { position: relative; height: 200px; background: var(--mat); border: 3px solid var(--outline); border-radius: 18px; overflow: hidden; }
 .howstage .card { transition: transform .6s cubic-bezier(.3, .8, .3, 1), opacity .4s; }
