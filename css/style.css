@@ -325,7 +325,7 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
 }
 /* iPad on its side: the sky on the left, everything you press in a column on the right */
 @media (min-width: 1000px) and (min-height: 700px) and (orientation: landscape) {
-  #app { display: grid; grid-template-columns: minmax(0, 1fr) 500px; column-gap: 28px; padding-left: 24px; padding-right: 24px;
+  #app { max-width: 1400px; display: grid; grid-template-columns: minmax(0, 1fr) 500px; column-gap: 28px; padding-left: 24px; padding-right: 24px;
     grid-template-rows: auto 1fr repeat(7, auto) 1fr; }
   #app > .hf { grid-column: 1 / -1; grid-row: 1; }
   #app > .board-wrap { grid-column: 1; grid-row: 2 / -1; }
