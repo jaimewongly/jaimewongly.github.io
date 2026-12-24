@@ -54,7 +54,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   padding: env(safe-area-inset-top) 6px max(8px, env(safe-area-inset-bottom));
 }
 /* house top spacing (2026-12-23): the title plate starts 26px below the notch, the same in every game */
-#app > .hf { padding-top: 26px; }
+#app > .hf { padding-top: max(12px, min(26px, env(safe-area-inset-top) * 100)); }   /* no notch: the old spacing */
+@media (min-width: 700px) { #app > .hf { padding-top: max(22px, min(26px, env(safe-area-inset-top) * 100)); } }
 
 /* ---------- mode cards (compact picker pattern) + labelled options ---------- */
 .pm-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: min(100%, 460px); margin: 6px auto 0; }

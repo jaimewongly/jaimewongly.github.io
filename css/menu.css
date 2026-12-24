@@ -13,8 +13,9 @@ html, body, button, a, input, select, textarea, label { touch-action: manipulati
   background: var(--menu-page-bg, repeating-linear-gradient(90deg, var(--menu-bg) 0 22px, var(--menu-stripe) 22px 44px));
 }
 .menu-wrap { max-width: 480px; margin: 0 auto; padding: 0 0 calc(24px + env(safe-area-inset-bottom)); }
-/* house top spacing (2026-12-23): the title plate starts 26px below the notch */
-.menu-wrap > .hf { padding-top: max(26px, calc(env(safe-area-inset-top) + 26px)); }
+/* house top spacing (2026-12-23): the title plate starts 26px below the notch; no notch, the header's own spacing */
+.menu-wrap > .hf { padding-top: max(14px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))); }
+@media (min-width: 700px) { .menu-wrap > .hf { padding-top: max(18px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))); } }
 @media (min-width: 700px) and (min-height: 700px) { .menu-wrap { max-width: 640px; } }
 .menu-wrap .hf .hi-arrow { transform: scaleX(-1); width: 24px; height: 24px; }
 
