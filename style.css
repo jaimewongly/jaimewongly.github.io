@@ -373,3 +373,45 @@ h2.stamp { animation: stamp .5s cubic-bezier(.3, .7, .4, 1) both; }
    Each column is one colour; the 400px tile repeats across, so every screen width is filled. */
 .blobs { display: none; }
 html { background: url("img/tall-blocks.svg") 0 0 / 400px 100px repeat, var(--cream); }
+
+/* ================= Art pass (2026-12-24): the house look =================
+   One warm brown outline (#7a4e32) on every tile, bar, button and card, flat fills, chunky drop edges,
+   and a cream page with little squares in the four group colours. No gradients, blur or glows. */
+:root {
+  --O: #7a4e32;
+  --ink: #5a4030; --ink-soft: #8a7463;
+  --tile: #fffaf3; --tile-edge: #e6d3bd;
+  --pick: #7a4e32; --pick-edge: #54341f;
+}
+html { background: url("img/little-squares.svg") 0 0 / 260px 260px repeat, var(--cream); }
+.icon-btn { border-color: var(--O); }
+.icon-btn svg { stroke: var(--O); }
+
+.tile { border: 2px solid var(--O); border-bottom-width: 2px; box-shadow: 0 4px 0 var(--tile-edge); margin-bottom: 3px; height: calc(var(--tile-h) - 3px); }
+.tile.selected { background: var(--pick); border-color: var(--pick-edge); box-shadow: 0 4px 0 var(--pick-edge); color: #fffaf3; }
+.group-bar { border: 2px solid var(--O); border-bottom-width: 2px; margin-bottom: 3px; min-height: calc(var(--tile-h) - 3px); }
+.group-bar.lv0 { box-shadow: 0 4px 0 var(--lv0-edge); } .group-bar.lv1 { box-shadow: 0 4px 0 var(--lv1-edge); }
+.group-bar.lv2 { box-shadow: 0 4px 0 var(--lv2-edge); } .group-bar.lv3 { box-shadow: 0 4px 0 var(--lv3-edge); }
+.lv0, .lv1, .lv2, .lv3 { border-color: var(--O); }
+
+.heart path { fill: #ff8fae; stroke: var(--O); stroke-width: 1.8; stroke-linejoin: round; }
+.heart { overflow: visible; }
+
+.btn { border: 2.5px solid var(--O); background: var(--tile); color: var(--ink); box-shadow: 0 3px 0 var(--tile-edge); }
+.btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--tile-edge); }
+.btn-main { background: var(--O); color: #fffaf3; box-shadow: 0 3px 0 var(--pick-edge); }
+.btn-main:active:not(:disabled) { box-shadow: 0 1px 0 var(--pick-edge); }
+
+.puzzle-card { border: 2.5px solid var(--O); border-bottom-width: 2.5px; box-shadow: 0 4px 0 var(--tile-edge); }
+.puzzle-card:hover { box-shadow: 0 6px 0 var(--tile-edge); }
+.puzzle-card .num b { border: 1.5px solid var(--O); background: #f3e7d8; }
+.badge { border: 1.5px solid var(--O); }
+
+.end-panel { border: 3px solid var(--O); border-bottom-width: 3px; box-shadow: 0 5px 0 var(--tile-edge); }
+.reveal-title { background: #ffe29a; border: 2px solid var(--O); }
+@keyframes unveil { 0% { opacity: 0; transform: scale(.7); } 100% { opacity: 1; transform: scale(1); } }
+.share-grid .sq { border-color: var(--O); }
+.toast { background: var(--O); border: 2px solid var(--pick-edge); }
+.modal { background: rgba(90, 64, 48, .35); }
+.modal-card { border: 3px solid var(--O); border-bottom-width: 3px; box-shadow: 0 6px 0 rgba(122, 78, 50, .25); }
+.legend span { border: 2px solid var(--O); border-bottom-width: 2px; }
