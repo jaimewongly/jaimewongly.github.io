@@ -20,7 +20,8 @@
   const BEETLE = (id) => `../beetle-match/img/beetles/${id}.svg`;
 
   // ================= the café table's drinks and treats (drawn about a 0,0 that sits on the table top) =================
-  const steam = `<path d="M-5,-22 c-4,-5 4,-8 0,-13 M5,-23 c-4,-5 4,-8 0,-13" fill="none" stroke="${CREAM}" stroke-width="6" stroke-linecap="round"/><path d="M-5,-22 c-4,-5 4,-8 0,-13 M5,-23 c-4,-5 4,-8 0,-13" fill="none" stroke="${SOFT}" stroke-width="2" stroke-linecap="round"/>`;
+  const curl = (d, dl) => `<g class="mu-steam" style="animation-delay:${dl}s"><path d="${d}" fill="none" stroke="${CREAM}" stroke-width="5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${SOFT}" stroke-width="1.6" stroke-linecap="round"/></g>`;
+  const steam = curl("M-5,-22 c-4,-5 4,-8 0,-13", 0) + curl("M5,-23 c-4,-5 4,-8 0,-13", -2);
   const DRINKS = [
     { name: "tea", draw: () => `<ellipse cx="0" cy="6" rx="21" ry="6" fill="${CREAM}" ${S(3)}/><path d="M13,-8 C24,-10 24,3 11,2" fill="none" ${S(3.2)}/>
       <path d="M-14,-13 H14 C14,-2 10,6 0,6 C-10,6 -14,-2 -14,-13 Z" fill="${CREAM}" ${S(3.2)}/><ellipse cx="0" cy="-13" rx="14" ry="4.2" fill="#d9a05e" ${S(3)}/>${steam}` },
@@ -53,23 +54,26 @@
   // Head and shoulders in a 100 x 116 box. Name plates carry the first name only.
   // Faces use the cast's own eyes (a tall dark oval on a cream oval, one small light), so the people match the friends.
   // EASY TO CHANGE: each person's `outfit` is [which outfit, main colour, trim colour]; the outfits are in OUTFITS.
-  // o.iris: a colour for a filled iris (left out, the cast's plain dark eye). o.lash: little lashes at the outer corners.
+  // o.iris: a colour for the eye: a ring of it round a big dark pupil (left out, the cast's plain dark eye).
+  // o.lash: one little lash at each outer corner, as the cast has.
   const eyesOf = (o = {}) => [40.5, 59.5].map((x, i) => { const d = i ? 1 : -1;
-    return `<ellipse cx="${x}" cy="57.5" rx="3.5" ry="5.5" fill="#fffaf2"/>${o.iris ? `<ellipse cx="${x}" cy="57.5" rx="2.5" ry="4.6" fill="${o.iris}" stroke="${INK}" stroke-width=".9"/><ellipse cx="${x}" cy="58" rx="1.2" ry="2.4" fill="${INK}"/>` : `<ellipse cx="${x}" cy="57.5" rx="2.4" ry="4.5" fill="${INK}"/>`}<circle cx="${x + .8}" cy="55.4" r=".85" fill="#fff"/>${o.lash ? Ln(`M${x + d * 2.6},53.3 l${d * 2.5},-1.9 M${x + d * 3.5},55.4 l${d * 2.8},-.9 M${x + d * 1.2},52.2 l${d * 1.5},-2.3`, INK, 1.3) : ""}`; }).join("");
+    return `<ellipse cx="${x}" cy="57.5" rx="3.5" ry="5.5" fill="#fffaf2"/>${o.iris ? `<ellipse cx="${x}" cy="57.5" rx="2.7" ry="4.7" fill="${o.iris}" stroke="${INK}" stroke-width=".8"/><ellipse cx="${x}" cy="57.8" rx="1.8" ry="3.6" fill="${INK}"/>` : `<ellipse cx="${x}" cy="57.5" rx="2.4" ry="4.5" fill="${INK}"/>`}<circle cx="${x + .8}" cy="55.2" r=".9" fill="#fff"/>${o.lash ? Ln(`M${x + d * 2.7},53.6 l${d * 3},-2.4`, INK, 1.8) : ""}`; }).join("");
   const cheeks = `<ellipse cx="31" cy="66.5" rx="5" ry="3" fill="${CH}"/><ellipse cx="69" cy="66.5" rx="5" ry="3" fill="${CH}"/>`;
   const mouth = `<path d="M46,67 Q50,71 54,67" fill="none" ${S(2.2)}/>`;
   const brows = (col) => Ln("M36.5,48.5 Q40.5,46.6 44.5,48.2 M55.5,48.2 Q59.5,46.6 63.5,48.5", col, 1.8);
   const neck = `<path d="M43,76 V94 H57 V76Z" fill="${SKIN}" ${S(2.6)}/>`;
   const head = `<circle cx="20.5" cy="58" r="5" fill="${SKIN}" ${S(2.6)}/><circle cx="79.5" cy="58" r="5" fill="${SKIN}" ${S(2.6)}/><ellipse cx="50" cy="53" rx="30" ry="28" fill="${SKIN}" ${S(2.8)}/>`;
   const torso = (c) => `<path d="M9,122 C9,101 25,92 43,90 Q50,99 57,90 C75,92 91,101 91,122 Z" fill="${c}" ${S(2.8)}/>`;
+  const MAT = "#dcebf7";   // one sky-blue background for all three portraits
   const hand = (x, y, r = 6.4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${SKIN}" ${S(2.4)}/>`;
   const OUTFITS = {
-    // a round-neck sweater with a ribbed neckband
-    crew: (c, c2) => `${torso(c)}<path d="M40.5,89.5 Q50,102 59.5,89.5 L63,92 Q50,108 37,92 Z" fill="${c2}" ${S(2.2)}/>${Ln("M44,95.5 l-1.6,3 M50,98 v3.4 M56,95.5 l1.6,3", INK, 1.2)}`,
-    // a hand-knit sweater: a soft rolled collar, two cables and rib lines
-    knit: (c, c2, c3 = c2) => { const cable = (x) => Ln(`M${x - 3},99 q6,3.5 0,7 q-6,3.5 0,7 q6,3.5 0,7 M${x + 3},99 q-6,3.5 0,7 q6,3.5 0,7 q-6,3.5 0,7`, c2, 1.9) + Ln(`M${x - 7.5},98 V122 M${x + 7.5},98 V122`, c3, 1.5);
-      return `${torso(c)}${cable(25)}${cable(75)}${Ln("M40,104 V122 M60,104 V122", c2, 1.5)}${Ln("M46,106 V122 M54,106 V122", c3, 1.5)}
-        <path d="M38,91 C38,85 62,85 62,91 V95 C62,101 38,101 38,95 Z" fill="${c}" ${S(2.4)}/>${Ln("M42.5,89 V97.5 M52.5,88 V98.5", c3, 1.6)}${Ln("M47.5,88 V98.5 M57.5,89 V97.5", c2, 1.6)}`; },
+    // a round-neck sweater: a ribbed neckband (little ticks all the way round) and two soft cables down the chest
+    crew: (c, c2) => { const cable = (x) => Ln(`M${x},104 q4,3 0,6 q-4,3 0,6 q4,3 0,6`, c2, 1.7) + Ln(`M${x - 4.5},103 V122 M${x + 4.5},103 V122`, c2, 1.2);
+      return `${torso(c)}${cable(30)}${cable(70)}<path d="M40.5,89.5 Q50,102 59.5,89.5 L63,92 Q50,108 37,92 Z" fill="${c}" ${S(2.2)}/>${Ln("M40.2,93 l-1.3,2.6 M43.6,96 l-1.3,2.8 M47.4,98 l-.6,3 M51.4,98.3 l.3,3 M55.2,96.8 l1.1,2.8 M58.6,94.2 l1.5,2.5", c2, 1.3)}`; },
+    // a hand-knit sweater: a zigzag band across the chest, a row of dots under it, ribbing at the neck
+    knit: (c, c2, c3 = c2) => { let zig = ""; for (let x = 10; x < 90; x += 8) zig += ` l4,-5 l4,5`; let dots = ""; for (let x = 16; x < 90; x += 8) dots += `<circle cx="${x}" cy="113.5" r="1.2" fill="${c3}"/>`;
+      return `${torso(c)}<clipPath id="muKnit"><path d="M9,122 C9,101 25,92 43,90 Q50,99 57,90 C75,92 91,101 91,122 Z"/></clipPath><g clip-path="url(#muKnit)">${Ln("M10,109" + zig, c2, 2.4)}${Ln("M10,104.5" + zig, c3, 1.5)}${dots}</g>${torso("none")}
+        <path d="M38,91 C38,85 62,85 62,91 V95 C62,101 38,101 38,95 Z" fill="${c}" ${S(2.4)}/>${Ln("M42.5,89 V97.5 M47.5,88 V98.5 M52.5,88 V98.5 M57.5,89 V97.5", c3, 1.6)}`; },
     // a field shirt: open collar, buttons, a chest pocket and a tiny beetle pin
     explorer: (c, c2) => `${torso(c)}${Ln("M50,100 V122", c2, 1.6)}<circle cx="50" cy="106" r="1.3" fill="${INK}"/><circle cx="50" cy="114" r="1.3" fill="${INK}"/>
       <path d="M43,89.5 L50,99.5 L40,104 L34,93 Z" fill="${c}" ${S(2.2)}/><path d="M57,89.5 L50,99.5 L60,104 L66,93 Z" fill="${c}" ${S(2.2)}/>
@@ -93,10 +97,10 @@
 
   const PEOPLE = {
     Han: {
-      mat: "#eaf2da", line: "Chief Beetle Finder and Bug Catcher. She played every single game and found every beetle.",
+      mat: MAT, line: "Chief Beetle Finder and Bug Catcher. She played every single game and found every beetle.",
       outfit: ["explorer", "#cdbf8c", "#b5a56e"],   // khaki field shirt
-      lash: true, iris: "#5a94d6",   // blue eyes; take `iris` out for the cast's plain dark eyes
-      headBeetle: false,             // true: one more little beetle sits on her head
+      lash: true, iris: "#5a94d6",   // blue eyes, big pupils; take `iris` out for the cast's plain dark eyes
+      headBeetle: true,              // the ladybird on her head
       draw(v) {
         const c = { ...this, ...v };
         const H = "#4a342b";
@@ -106,11 +110,11 @@
           ${P("M19.5,60 C15,28 34,13.5 50,13.5 C66,13.5 85,28 80.5,60 C80,52 78,46 75,41 C67,45 58,45.5 50,43 C42,45.5 33,45 25,41 C22,46 20,52 19.5,60 Z", H, 2.6)}
           ${brows(H)}${eyesOf(c)}${cheeks}${mouth}
           <g fill="#c98a5e"><circle cx="35" cy="63" r=".9"/><circle cx="38.5" cy="64.6" r=".9"/><circle cx="42" cy="63" r=".9"/><circle cx="58" cy="63" r=".9"/><circle cx="61.5" cy="64.6" r=".9"/><circle cx="65" cy="63" r=".9"/></g>
-          ${hand(62, 108)}${hand(80, 106)}${img(BEETLE("jewel"), 47, 62, 50)}${c.headBeetle ? img(BEETLE("ladybird"), 53, 3, 21, { tf: "rotate(24 63.5 13.5)" }) : ""}`;
+          ${hand(69, 111)}${hand(87, 109)}${img(BEETLE("jewel"), 55, 68, 48)}${c.headBeetle ? img(BEETLE("ladybird"), 55, 9, 19, { tf: "rotate(24 64.5 18.5)" }) : ""}`;
       },
     },
     Carley: {
-      mat: "#fdeccb", line: "#1 Hamster Feeder.",
+      mat: MAT, line: "#1 Hamster Feeder.",
       outfit: ["knit", "#a9c4e6", "#b7a3dc", "#f2a5bf"],   // hand-knit: dusty blue, lavender cables, pink ribs (Jaime asked for this mix)
       lash: true,
       draw(v) {
@@ -122,20 +126,20 @@
           ${P("M19.5,59 C16,27 35,13.5 50,13.5 C66,13.5 84,27 80.5,59 C79,48 73,39 63,34 C52,45 35,49 19.5,59 Z", H, 2.6)}
           ${Ln("M62,19 C58,27 52,33 44,38", H2, 1.5)}
           ${brows(H2)}${eyesOf(c)}${cheeks}${mouth}
-          <g transform="translate(50 112) scale(.92)">${hamster()}</g>${hand(31, 108)}${hand(69, 108)}`;
+          <g transform="translate(79 97) scale(.7)">${hamster()}</g>`;
       },
     },
     Baba: {
-      mat: "#dcebf7", line: "Chess Tester Extraordinaire.",
-      outfit: ["crew", "#f3c98a", "#e3ad62"],   // the orange round-neck sweater
+      mat: MAT, line: "Chess Tester Extraordinaire.",
+      outfit: ["crew", "#f39a4b", "#d97c30"],   // the orange round-neck sweater
       draw(v) {
         const c = { ...this, ...v };
         const H = "#3a2c28", H2 = "#231917";
         return `${neck}${wear(c)}${head}
           ${P("M19.5,56 C17,32 29,20 42,17 C42,8 52,2 62,4 C60,8 60,12 62,15 C74,19 83,31 80.5,56 C79,48 75,42 70,38 C66,42 60,42 56,37 C52,44 44,45 40,39 C36,44 30,44 26,41 C22,45 20,50 19.5,56 Z", H, 2.6)}
-          ${Ln("M47,16 C47,11 51,7 56,6 M52,18 C52,14 55,11 58,10", H2, 1.6)}
+          ${Ln("M46,17 C46,11 50,7 56,6 M51,18.5 C51,14 54,10.5 58,9.5 M56,19 C56,16 58,13.5 60,12.5 M30,36 C33,31 38,28 44,27", "#5a4640", 1.6)}
           ${brows(H)}${eyesOf(c)}${cheeks}${mouth}
-          <g transform="translate(73 110) scale(.92)">${queen()}</g>${hand(66, 108)}`;
+          <g transform="translate(80 115) scale(.92)">${queen()}</g>${hand(73, 113)}`;
       },
     },
   };
@@ -170,7 +174,7 @@
   // No guest and no table food here (Jaime, round 3: the café arch was too busy): the friend is met inside the café.
   // Three archways in one row at the same depth; through each, a plain-silhouette glimpse of the room (nothing is
   // given away here: the real things, found and not, are inside the rooms). Portraits above, one over each arch.
-  const TOP = 84, FLOOR = 560, END = 616, ATOP = 250, A1 = [12, 124], A2 = [139, 251], A3 = [266, 378];
+  const TOP = 84, FLOOR = 560, END = 668, ATOP = 250, A1 = [12, 124], A2 = [139, 251], A3 = [266, 378];
   function hall(o) {
     const fishAt = [["clownfish", 22, 318, 38, 0], ["jellyfish", 76, 308, 36, 0], ["pufferfish", 42, 358, 46, 0], ["betta", 20, 410, 40, 1], ["whale", 54, 424, 58, 0], ["goldfish", 78, 384, 32, 1], ["starfish", 26, 478, 26, 0]];
     const fishes = fishAt.map(([id, x, y, w, flip]) => `<svg x="${x}" y="${y}" width="${w}" height="${w * .75}" viewBox="-4 -3 128 96">${flip ? `<g transform="translate(120 0) scale(-1 1)">${o.fish(id)}</g>` : o.fish(id)}</svg>`).join("");
@@ -182,7 +186,7 @@
       <path d="M22,504 Q46,494 68,502 T114,498 V522 H22Z" fill="#f1d89c" ${S(2)}/>
       <path d="M36,504 C30,484 42,472 36,452 M100,500 C106,478 94,464 102,442 M92,502 C88,488 96,480 92,468" fill="none" stroke="#5f9fb0" stroke-width="5" stroke-linecap="round" opacity=".55"/>
       ${sil(fishes, ".34")}
-      <g fill="none" stroke="${CREAM}" stroke-width="1.7"><circle cx="66" cy="336" r="3.4"/><circle cx="72" cy="324" r="2.2"/><circle cx="100" cy="398" r="3"/><circle cx="34" cy="396" r="2.4"/></g>
+      <g fill="none" stroke="${CREAM}" stroke-width="1.7"><g class="mu-bub" style="animation-duration:7s"><circle cx="66" cy="396" r="3.4"/><circle cx="72" cy="380" r="2.2"/><circle cx="64" cy="366" r="1.6"/></g><g class="mu-bub" style="animation-duration:9s;animation-delay:-4s"><circle cx="100" cy="448" r="3"/><circle cx="96" cy="434" r="2"/></g></g>
       <rect x="20" y="298" width="96" height="226" rx="7" fill="none" ${S(2.8)}/>
       <rect x="16" y="520" width="104" height="26" rx="4" fill="${WOOD}" ${S(2.4)}/><rect x="46" y="527" width="44" height="12" rx="3" fill="${BRASS}" ${S(1.6)}/>
     </g>`;
@@ -191,7 +195,7 @@
     const cafe = `<clipPath id="muClipC"><path d="${arch(A2[0], A2[1], ATOP, FLOOR)}"/></clipPath>
     <g clip-path="url(#muClipC)">
       <rect x="130" y="240" width="130" height="330" fill="#f2d9b6"/>
-      <path d="M195,250 V318" ${S(2)}/><path d="M184,334 H206 L216,376 H174 Z" fill="#fff1c9" opacity=".6"/><path d="M179,334 C179,312 211,312 211,334 Z" fill="#f39a8b" ${S(2.4)}/><circle cx="195" cy="337" r="4" fill="#ffe08a" ${S(1.8)}/>
+      <g class="mu-sway" style="transform-origin:195px 250px"><path d="M195,250 V318" ${S(2)}/><path d="M184,334 H206 L216,376 H174 Z" fill="#fff1c9" opacity=".6"/><path d="M179,334 C179,312 211,312 211,334 Z" fill="#f39a8b" ${S(2.4)}/><circle cx="195" cy="337" r="4" fill="#ffe08a" ${S(1.8)}/></g>
       <rect x="126" y="300" width="50" height="46" rx="5" fill="${WOOD2}" ${S(2.2)}/><rect x="131" y="305" width="40" height="36" rx="2.5" fill="#6b4a3a" ${S(1.6)}/><path d="M148,315 H166 M148,324 H162 M148,333 H166" stroke="#fff1dc" stroke-width="1.8" stroke-linecap="round"/>
       <rect x="206" y="402" width="60" height="6" rx="2" fill="${WOOD2}" ${S(2)}/>
       <path d="M212,390 h14 v6 c0,4 -3,6 -7,6 s-7,-2 -7,-6 Z" fill="${CREAM}" ${S(1.9)}/><path d="M226,392 c5,0 5,6 0,6" fill="none" ${S(1.8)}/><path d="M234,392 h12 v5 c0,3 -2,5 -6,5 s-6,-2 -6,-5 Z" fill="#bfe7e4" ${S(1.9)}/>
@@ -205,7 +209,7 @@
       <rect x="130" y="546" width="130" height="20" fill="#ead7b6"/><path d="M130,546 H260" ${S(2.2)}/>
     </g>`;
 
-    const bugAt = [["stag", 308, 396, 30, -12], ["hercules", 306, 452, 32, 8], ["scarab", 314, 506, 24, 18], ["ladybird", 282, 304, 22, 24], ["jewel", 338, 296, 24, 38], ["rosalia", 348, 356, 24, -34], ["rhino", 300, 322, 24, -20]];
+    const bugAt = [["hercules", 306, 392, 32, 8], ["scarab", 314, 516, 24, 18], ["ladybird", 282, 304, 22, 24], ["jewel", 338, 296, 24, 38], ["rosalia", 348, 356, 24, -34], ["rhino", 300, 322, 24, -20]];
     const bugs = `<clipPath id="muClipB"><path d="${arch(A3[0], A3[1], ATOP, FLOOR)}"/></clipPath>
     <g clip-path="url(#muClipB)">
       <rect x="256" y="240" width="140" height="330" fill="#e7f1cf"/><rect x="256" y="540" width="140" height="30" fill="#c9dfa6"/>
@@ -215,15 +219,21 @@
       <path d="M276,330 C286,336 298,334 304,326 M330,334 C342,340 354,336 360,328 M308,302 C316,306 326,304 332,298" fill="none" stroke="#6fb878" stroke-width="2.6" stroke-linecap="round"/>
       <path d="M276,564 C270,546 276,534 272,520 M288,564 C290,548 284,540 290,528 M364,564 C368,546 360,536 366,520 M354,564 C352,552 358,544 354,534" fill="none" stroke="#6fb27a" stroke-width="6" stroke-linecap="round"/>
       ${sil(bugAt.map(([id, x, y, w, r]) => img(BEETLE(id), x, y, w, { tf: `rotate(${r} ${x + w / 2} ${y + w / 2})` })).join(""), ".5")}
+      <g class="mu-climb">${sil(img(BEETLE("stag"), 303, 452, 28), ".5")}</g>
     </g>`;
+    // a brass rope post, its rope unhooked and hanging: the rooms are open
+    const post = (x, y, k) => `<g transform="translate(${x} ${y})"><path d="M0,-34 C${k * 14},-30 ${k * 16},-12 ${k * 9},-2" fill="none" stroke="${INK}" stroke-width="5.6" stroke-linecap="round"/><path d="M0,-34 C${k * 14},-30 ${k * 16},-12 ${k * 9},-2" fill="none" stroke="#e8604e" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="0" cy="0" rx="10" ry="3.6" fill="${BRASS}" ${S(2)}/><path d="M-2.4,0 V-36 H2.4 V0 Z" fill="${BRASS}" ${S(2)}/><circle cx="0" cy="-40" r="4.6" fill="${BRASS}" ${S(2)}/><circle cx="${k * 9}" cy="-2" r="2.4" fill="${BRASS}" ${S(1.4)}/></g>`;
+    const star = (x, y) => `<path transform="translate(${x} ${y})" d="M0,-7 L2,-2.300 L7,-2 L3.200,1.300 L4.400,6.300 L0,3.700 L-4.400,6.300 L-3.200,1.300 L-7,-2 L-2,-2.300 Z" fill="#e0b04a" ${S(1.6)}/>`;
+    const done = o.done || {};
 
     const surround = (a) => `<path d="${arch(a[0] - 7, a[1] + 7, ATOP - 7, FLOOR)}" fill="${STONE}" ${S(2.5)}/>`;
     const rim = (a) => `<path d="${arch(a[0], a[1], ATOP, FLOOR)}" fill="none" ${S(2.8)}/>`;
     const person = (cx, name) => `<g class="mu-tap" data-person="${name}" role="button" tabindex="0" aria-label="${name}: very special thanks">
-      ${frame(cx - 31, 121, 62, 72, `<svg x="${cx - 31}" y="121" width="62" height="72" viewBox="0 2 100 116"><rect x="0" y="2" width="100" height="116" fill="${PEOPLE[name].mat}"/>${PEOPLE[name].draw()}</svg>`)}
-      <rect x="${cx - 27}" y="212" width="54" height="17" rx="4.5" fill="${BRASS}" ${S(1.8)}/>${txt(cx, 224.6, name, 11.5)}
-      <rect x="${cx - 46}" y="98" width="92" height="132" fill="transparent"/></g>`;
-    const diamonds = [[574, 60, 8, 0], [598, 78, 11, 39]].map(([y, w, h, off]) => {
+      ${frame(cx - 31, 127, 62, 72, `<svg x="${cx - 31}" y="127" width="62" height="72" viewBox="0 2 100 116"><rect x="0" y="2" width="100" height="116" fill="${PEOPLE[name].mat}"/>${PEOPLE[name].draw()}</svg>`)}
+      <rect x="${cx - 27}" y="217" width="54" height="17" rx="4.5" fill="${BRASS}" ${S(1.8)}/>${txt(cx, 229.6, name, 11.5)}
+      <rect x="${cx - 46}" y="102" width="92" height="134" fill="transparent"/></g>`;
+    const diamonds = [[574, 60, 8, 0], [596, 72, 10, 36], [622, 86, 12, 0], [652, 102, 14, 51]].map(([y, w, h, off]) => {
       let d = ""; for (let x = -w + off; x < 400 + w; x += w * 2) d += `M${x},${y} l${w / 2},${-h} l${w / 2},${h} l${-w / 2},${h} Z `;
       return `<path d="${d}" fill="#ecdcbf"/>`;
     }).join("");
@@ -231,16 +241,18 @@
 
     return `<svg class="mu-hall" viewBox="0 ${TOP} 390 ${END - TOP}" font-family='${FONT}' role="img" aria-label="The museum's entrance hall">
       <rect x="0" y="${TOP}" width="390" height="${FLOOR - TOP}" fill="${WALL}"/>
-      <rect x="0" y="${TOP}" width="390" height="18" fill="${WOOD}"/><path d="M0,${TOP + 18} H390" ${S(2.5)}/><path d="M0,${TOP + 12} H390" stroke="${BRASS}" stroke-width="2.4"/>
+      <rect x="0" y="${TOP}" width="390" height="18" fill="${WOOD}"/><path d="M0,${TOP + 18} H390" ${S(2.5)}/><path d="M0,${TOP + 9} H112 M278,${TOP + 9} H390" stroke="${BRASS}" stroke-width="2.4"/>${txt(195, TOP + 12.6, "VERY SPECIAL THANKS", 9.5, { fill: "#f6dfae", ls: "1.6" })}
       <rect x="0" y="${FLOOR}" width="390" height="${END - FLOOR}" fill="#f8efdc"/>${diamonds}
       ${surround(A1)}${surround(A2)}${surround(A3)}
       ${aqua}${cafe}${bugs}
       ${rim(A1)}${rim(A2)}${rim(A3)}
       <path d="M0,${FLOOR} H390" ${S(3)}/>
+      ${post(131.500, 618, -1)}${post(258.500, 618, 1)}
       ${brassPlate(68, 262, 84, "Aquarium")}${brassPlate(195, 262, 60, "Café")}${brassPlate(322, 262, 74, "Bug Zoo")}
+      ${done.aquarium ? star(110, 262) : ""}${done.cafe ? star(225, 262) : ""}${done.bugzoo ? star(359, 262) : ""}
       ${door(A1, "aquarium", "Go into the Aquarium")}${door(A2, "cafe", "Go into the Café")}${door(A3, "bugzoo", "Go into the Bug Zoo")}
-      ${person(68, "Han")}${person(195, "Carley")}${person(322, "Baba")}
-    </svg>`;
+      ${person(68, "Baba")}${person(195, "Carley")}${person(322, "Han")}
+    </svg>`.replace(/(\d\.\d)00/g, "$1");
   }
   // the marble café table with a drink and a treat on it; x,y is the middle of the table top
   function table(x, y, k, drink, treat) {
@@ -248,7 +260,7 @@
       <path d="M-4,6 V36 H4 V6Z" fill="${BRASS}" ${S(2.2)}/><path d="M-22,44 C-20,34 20,34 22,44 Z" fill="${BRASS}" ${S(2.2)}/>
       <path d="M-46,0 v5 C-46,20 46,20 46,5 v-5 Z" fill="#efe4d2" ${S(2.3)}/><ellipse cx="0" cy="0" rx="46" ry="12.5" fill="${MARBLE}" ${S(2.3)}/>
       <path d="M-34,-1 l9,4 M22,6 l10,-3" stroke="${VEIN}" stroke-width="1.6" stroke-linecap="round"/>
-      <g transform="translate(-21 -4) scale(.7)">${drink ? drink.draw() : ""}</g><g transform="translate(20 -2) scale(.7)">${treat ? treat.draw() : ""}</g></g>`;
+      <g transform="translate(-22 -2) scale(.7)">${treat ? treat.draw() : ""}</g><g id="muCafeDrink"><g transform="translate(21 -4) scale(.7)">${drink ? drink.draw() : ""}</g></g></g>`;
   }
   // where a guest goes: the closet draws a friend in a 300 x 290 box (viewBox -50 -40 300 290) with the feet at y 238
   // and the body centred; this gives the box that stands them, h tall, with their feet at x, feetY. Nothing is hidden.
@@ -258,11 +270,13 @@
   // viewBox 0 0 390 700. On the wall: a menu board, a shelf of cups, the cupcake case (snug round its cupcakes; the
   // page lays real buttons over it), a window with a view and a chalk specials board. Then the counter, and on the
   // floor a pastry trolley, the guest standing by a table for two, and a plant in the corner.
+  // The page fills #muCafeGuest (today's guest, at the table), #muCafeServer (a second friend behind the counter),
+  // #muJar (real Cookie Box cookies) and #muDomeCake (a Cake Stacks cake) once those games' drawings have loaded.
   // Unlocked touches (o.got of o.of cupcakes found): bunting goes up at 6 found; with the whole menu found, the
   // cake dome on the counter becomes a three-tier cake stand.
-  const CAFE = { w: 390, h: 700, table: [272, 634, 1.12], guest: [150, 686, 184], bunting: 6,
+  const CAFE = { w: 390, h: 700, table: [262, 640, 1.12], guest: [316, 676, 160], server: [324, 432, 150], bunting: 6,
     // the case for n cupcakes: [x, y, w, h, columns, rows]
-    caseFor: (n) => { const cols = n > 12 ? 5 : 4, rows = Math.max(3, Math.ceil(n / cols)); return [26, 152, cols * 46, rows * 56, cols, rows]; } };
+    caseFor: (n) => { const cols = n > 12 ? 5 : 4, rows = Math.max(3, Math.ceil(n / cols)); return [24, 152, 240, rows * (rows > 3 ? 46 : 60), cols, rows]; } };
   function cafeRoom(o) {
     const [tx, ty, tk] = CAFE.table, [cx, cy, cw, ch, , rows] = o.box || CAFE.caseFor(12);
     const got = o.got || 0, full = !!o.of && got >= o.of;
@@ -284,54 +298,58 @@
       ${cup(206, SY, CREAM)}${cup(206, SY - 12, "#bfe7e4")}${cup(232, SY, "#ffe08a")}
       <g transform="translate(276 ${SY})"><path d="M14,-12 c9,-2 9,9 0,8" fill="none" ${S(2.2)}/>
         <path d="M-13,-6 C-22,-7 -21,-17 -28,-23 L-23,-28 C-17,-22 -17,-16 -13,-15 Z" fill="${CREAM}" ${S(2)}/>
-        <path d="M-16,-18 C-16,-28 16,-28 16,-18 V-6 C16,-2 12,0 8,0 H-8 C-12,0 -16,-2 -16,-6 Z" fill="${CREAM}" ${S(2.2)}/><ellipse cx="0" cy="-24" rx="9" ry="3" fill="#f39a8b" ${S(1.8)}/><circle cx="0" cy="-28" r="2.4" fill="#f39a8b" ${S(1.6)}/><circle cx="-5" cy="-11" r="2.4" fill="#f39a8b"/><circle cx="3" cy="-14" r="1.8" fill="#f6cf8a"/><circle cx="6" cy="-8" r="2" fill="#f39a8b"/></g>
+        <path d="M-16,-18 C-16,-28 16,-28 16,-18 V-6 C16,-2 12,0 8,0 H-8 C-12,0 -16,-2 -16,-6 Z" fill="${CREAM}" ${S(2.2)}/><ellipse cx="0" cy="-24" rx="9" ry="3" fill="#f39a8b" ${S(1.8)}/><circle cx="0" cy="-28" r="2.4" fill="#f39a8b" ${S(1.6)}/><circle cx="-5" cy="-11" r="2.4" fill="#f39a8b"/><circle cx="3" cy="-14" r="1.8" fill="#f6cf8a"/><circle cx="6" cy="-8" r="2" fill="#f39a8b"/><g transform="translate(-27 -4) scale(.6)">${steam}</g></g>
       <g transform="translate(314 ${SY})"><rect x="-9" y="-24" width="18" height="24" rx="5" fill="#fff1dc" ${S(2)}/><rect x="-7" y="-29" width="14" height="6" rx="2" fill="${GOLD}" ${S(2)}/><path d="M-5,-17 h10 M-5,-12 h10 M-5,-7 h10" stroke="#8a5c40" stroke-width="2.4" stroke-linecap="round" stroke-dasharray=".1 3.3"/></g>
       <g transform="translate(348 ${SY})"><path d="M-8,0 l2,-12 h12 l2,12 Z" fill="#f39a8b" ${S(2)}/><path d="M0,-12 C-12,-16 -13,-30 -4,-33 C-2,-26 0,-20 0,-12 C0,-22 4,-30 11,-31 C14,-22 8,-14 0,-12" fill="#8fcf8a" ${S(2)}/></g></g>`;
     // the window: sky, a hill, the sea and a little boat; a scalloped coral valance
-    const WX = 278, WY = 160, WW = 92, WH = 100, sc = (WW + 20) / 6;
+    const WX = 284, WY = 160, WW = 84, WH = 84, sc = (WW + 20) / 6;
     let val = `M${WX - 10},${WY - 10} H${WX + WW + 10} V${WY + 8}`; for (let i = 0; i < 6; i++) val += ` q${-sc / 2},10 ${-sc},0`;
     const win = `<g><rect x="${WX - 6}" y="${WY - 6 + 3}" width="${WW + 12}" height="${WH + 12}" rx="6" fill="${INK}"/><rect x="${WX - 6}" y="${WY - 6}" width="${WW + 12}" height="${WH + 12}" rx="6" fill="${WOOD2}" ${S(2.4)}/>
       <clipPath id="muClipWin"><rect x="${WX}" y="${WY}" width="${WW}" height="${WH}" rx="2"/></clipPath>
       <g clip-path="url(#muClipWin)"><rect x="${WX}" y="${WY}" width="${WW}" height="${WH}" fill="#d3eef8"/>
-        <circle cx="${WX + 72}" cy="${WY + 34}" r="9" fill="#ffe08a"/><path d="M${WX + 8},${WY + 46} q6,-8 14,-3 q7,-6 13,1 q8,0 7,7 h-36 q-5,-2 2,-5Z" fill="${CREAM}"/>
-        <path d="M${WX - 4},${WY + 72} C${WX + 16},${WY + 50} ${WX + 40},${WY + 54} ${WX + 56},${WY + 72} Z" fill="#a9d18c"/>
-        <rect x="${WX}" y="${WY + 70}" width="${WW}" height="40" fill="#a8dcf0"/><path d="M${WX + 8},${WY + 82} q4,-3 8,0 t8,0 M${WX + 50},${WY + 92} q4,-3 8,0 t8,0" fill="none" stroke="${CREAM}" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M${WX + 60},${WY + 76} h20 l-4,6 h-12 Z" fill="#f39a8b" ${S(1.6)}/><path d="M${WX + 70},${WY + 76} V${WY + 58} l9,14 Z" fill="${CREAM}" ${S(1.6)}/></g>
+        <circle cx="${WX + 66}" cy="${WY + 30}" r="8" fill="#ffe08a"/><path d="M${WX + 30},${WY + 34} q5,-7 12,-3 q6,-5 11,1 q7,0 6,6 h-31 q-4,-2 2,-4Z" fill="${CREAM}"/>
+        <path d="M${WX - 4},${WY + 62} C${WX + 10},${WY + 46} ${WX + 30},${WY + 48} ${WX + 44},${WY + 62} Z" fill="#a9d18c"/>
+        <path d="M${WX + 11},${WY + 52} l2.500,-26 h7 l2.500,26 Z" fill="${CREAM}" ${S(1.5)}/><path d="M${WX + 12.400},${WY + 38} h9.200 l.600,6 h-10.400 Z" fill="#f39a8b"/><rect x="${WX + 12}" y="${WY + 19}" width="10" height="7" rx="1.500" fill="#ffe08a" ${S(1.5)}/><path d="M${WX + 11},${WY + 19} l6,-6 l6,6 Z" fill="#f39a8b" ${S(1.5)}/>
+        <rect x="${WX}" y="${WY + 60}" width="${WW}" height="30" fill="#a8dcf0"/><path d="M${WX + 8},${WY + 70} q4,-3 8,0 t8,0 M${WX + 48},${WY + 78} q4,-3 8,0 t8,0" fill="none" stroke="${CREAM}" stroke-width="1.8" stroke-linecap="round"/>
+        <g class="mu-sail"><path d="M${WX + 60},${WY + 66} h20 l-4,6 h-12 Z" fill="#f39a8b" ${S(1.6)}/><path d="M${WX + 70},${WY + 66} V${WY + 48} l9,14 Z" fill="${CREAM}" ${S(1.6)}/></g></g>
       <rect x="${WX}" y="${WY}" width="${WW}" height="${WH}" rx="2" fill="none" ${S(2.2)}/><path d="M${WX + WW / 2},${WY} V${WY + WH} M${WX},${WY + WH * .5} H${WX + WW}" ${S(2.4)}/>
       <path d="${val} Z" fill="#f39a8b" ${S(2.2)}/>
       <rect x="${WX - 10}" y="${WY + WH + 4}" width="${WW + 20}" height="7" rx="3" fill="${WOOD2}" ${S(2.2)}/></g>`;
     // a chalk board of today's special, under the window
-    const special = `<g transform="translate(${WX + 3} ${WY + WH + 24})"><rect x="0" y="2.5" width="86" height="50" rx="5" fill="${INK}"/><rect x="0" y="0" width="86" height="50" rx="5" fill="${WOOD2}" ${S(2.2)}/><rect x="5" y="5" width="76" height="40" rx="2.5" fill="#6b4a3a" ${S(1.6)}/>
-      ${txt(43, 18, "TODAY", 9, { fill: "#fff1dc", ls: "1.6" })}
-      <g fill="none" stroke="#f6cf8a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18,29 h10 l-1.5,10 h-7 Z M16,29 c0,-7 14,-7 14,0 M23,22 v-2"/></g>
-      <g fill="none" stroke="#fff1dc" stroke-width="1.7" stroke-linecap="round"><path d="M38,29 H68 M38,36 H60"/></g></g>`;
+    const dn = String(o.drink ? o.drink.name : "").replace(/^an? /, "").toUpperCase().split(" ");
+    const special = `<g transform="translate(${WX - 1} ${WY + WH + 14})"><rect x="0" y="2.500" width="86" height="50" rx="5" fill="${INK}"/><rect x="0" y="0" width="86" height="50" rx="5" fill="${WOOD2}" ${S(2.2)}/><rect x="5" y="5" width="76" height="40" rx="2.500" fill="#6b4a3a" ${S(1.6)}/>
+      ${txt(43, 16.500, "TODAY", 8, { fill: "#f6cf8a", ls: "1.6" })}<path d="M24,20.500 H62" stroke="#f6cf8a" stroke-width="1.300" stroke-linecap="round"/>
+      ${dn.length > 1 ? txt(43, 30.500, dn[0], 9, { fill: "#fff1dc", ls: ".6" }) + txt(43, 40.500, dn.slice(1).join(" "), 9, { fill: "#fff1dc", ls: ".6" }) : txt(43, 36, dn[0] || "TEA", 11, { fill: "#fff1dc", ls: ".8" })}</g>`;
+    // the pink pendant lamp (the one glimpsed from the hall), hanging between the menu and the shelf
+    const lamp = `<g class="mu-sway" style="transform-origin:167px 16px"><path d="M167,16 V84" ${S(2)}/><path d="M149,104 C149,76 185,76 185,104 Z" fill="#f39a8b" ${S(2.4)}/><circle cx="167" cy="107" r="4.500" fill="#ffe08a" ${S(1.8)}/></g>`;
     const CY = 404;   // the counter top
+    // under the glass dome: a Cake Stacks cake (the page draws it into #muDomeCake); with the whole menu found, a three-tier stand
     const dome = full
-      ? `<g transform="translate(64 ${CY})"><path d="M-3,0 V-50 H3 V0 Z" fill="${GOLD}" ${S(2)}/><ellipse cx="0" cy="-2" rx="20" ry="4" fill="${GOLD}" ${S(2.2)}/>
+      ? `<g transform="translate(62 ${CY}) scale(.88)"><path d="M-3,0 V-50 H3 V0 Z" fill="${GOLD}" ${S(2)}/><ellipse cx="0" cy="-2" rx="20" ry="4" fill="${GOLD}" ${S(2.2)}/>
           ${[[-14, 28], [-32, 20], [-50, 12]].map(([y, r]) => `<ellipse cx="0" cy="${y}" rx="${r}" ry="${r * .2}" fill="${CREAM}" ${S(2.2)}/>`).join("")}
           ${[[-19, -17, "#f39a8b"], [-19, 0, "#ffe08a"], [-19, 17, "#bfe7e4"], [-37, -9, "#8a5c40"], [-37, 9, CH], [-55, 0, "#f6cf8a"]].map(([y, x, c]) => `<path d="M${x - 6},${y + 2} C${x - 6},${y - 8} ${x + 6},${y - 8} ${x + 6},${y + 2} Z" fill="${c}" ${S(1.8)}/><circle cx="${x}" cy="${y - 6.5}" r="1.5" fill="#e8604e"/>`).join("")}
           <path d="M0,-70 l1.9,3.8 l4.2,.6 l-3,3 l.7,4.2 l-3.8,-2 l-3.8,2 l.7,-4.2 l-3,-3 l4.2,-.6 Z" fill="${GOLD}" ${S(1.4)}/></g>`
-      : `<g transform="translate(64 ${CY})"><path d="M-5,0 V-12 H5 V0 Z" fill="${CREAM}" ${S(2.2)}/><ellipse cx="0" cy="-12" rx="30" ry="6" fill="${CREAM}" ${S(2.4)}/>
-        <path d="M-17,-14 C-17,-22 -9,-26 0,-26 C9,-26 17,-22 17,-14 Z" fill="#e8ad74" ${S(2.2)}/><path d="M-7,-24 C-9,-20 -9,-17 -8,-14 M0,-26 V-14 M7,-24 C9,-20 9,-17 8,-14" fill="none" stroke="#c98548" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M-26,-14 C-26,-44 26,-44 26,-14" fill="#eef8f8" fill-opacity=".55" ${S(2.4)}/><circle cx="0" cy="-38.5" r="3.4" fill="${GOLD}" ${S(2)}/><path d="M-17,-25 C-14,-31 -9,-34 -4,-35" fill="none" stroke="${CREAM}" stroke-width="2.4" stroke-linecap="round"/></g>`;
+      : `<g transform="translate(62 ${CY})"><path d="M-5,0 V-6 H5 V0 Z" fill="${CREAM}" ${S(2.2)}/><ellipse cx="0" cy="-6" rx="33" ry="5.500" fill="${CREAM}" ${S(2.4)}/>
+        <g id="muDomeCake"><path d="M-19,-8 V-22 C-19,-28 19,-28 19,-22 V-8 Z" fill="#f9e3c4" ${S(2.2)}/><path d="M-19,-21 C-19,-28 19,-28 19,-21 C13,-16 9,-21 3,-17 C-3,-21 -9,-16 -19,-21 Z" fill="#ffd6e0" ${S(1.8)}/><circle cx="0" cy="-29" r="3" fill="#ff8a9a" ${S(1.4)}/></g>
+        <path d="M-29,-8 C-29,-70 29,-70 29,-8" fill="#eef8f8" fill-opacity=".4" ${S(2.4)}/><circle cx="0" cy="-57" r="3.200" fill="${GOLD}" ${S(2)}/><path d="M-21,-26 C-20,-38 -14,-47 -6,-51" fill="none" stroke="${CREAM}" stroke-width="2.4" stroke-linecap="round"/></g>`;
     const counter = `<g>
       <rect x="-4" y="${CY + 12}" width="398" height="86" fill="${WOOD}"/><path d="M-4,${CY + 24} H394" stroke="${BRASS}" stroke-width="2.6"/>
       ${[20, 112, 204, 296].map((x) => `<rect x="${x}" y="${CY + 34}" width="76" height="50" rx="6" fill="${WOOD2}" ${S(2.2)}/><rect x="${x + 8}" y="${CY + 42}" width="60" height="34" rx="3" fill="none" stroke="#8a5c40" stroke-width="2"/>`).join("")}
       <rect x="-6" y="${CY}" width="402" height="14" rx="4" fill="${MARBLE}" ${S(2.6)}/><path d="M30,${CY + 7} l14,3 M150,${CY + 5} l12,4 M250,${CY + 9} l16,-4 M340,${CY + 6} l12,3" stroke="${VEIN}" stroke-width="1.6" stroke-linecap="round"/>
       ${dome}
-      <g transform="translate(150 ${CY})"><rect x="-22" y="-22" width="44" height="22" rx="4" fill="#f39a8b" ${S(2.4)}/><path d="M-18,-22 L-12,-40 H12 L18,-22 Z" fill="#f6b3a6" ${S(2.4)}/><rect x="-9" y="-36" width="18" height="9" rx="2" fill="#fff1dc" ${S(1.8)}/>
+      <g transform="translate(132 ${CY})"><rect x="-22" y="-22" width="44" height="22" rx="4" fill="#f39a8b" ${S(2.4)}/><path d="M-18,-22 L-12,-40 H12 L18,-22 Z" fill="#f6b3a6" ${S(2.4)}/><rect x="-9" y="-36" width="18" height="9" rx="2" fill="#fff1dc" ${S(1.8)}/>
         <g fill="${CREAM}" stroke="${INK}" stroke-width="1.4"><circle cx="-12" cy="-15" r="2.6"/><circle cx="-4" cy="-15" r="2.6"/><circle cx="4" cy="-15" r="2.6"/><circle cx="12" cy="-15" r="2.6"/><circle cx="-12" cy="-7.5" r="2.6"/><circle cx="-4" cy="-7.5" r="2.6"/><circle cx="4" cy="-7.5" r="2.6"/></g><rect x="8.5" y="-10" width="8" height="5" rx="1.5" fill="${GOLD}" ${S(1.4)}/><path d="M22,-12 h5 v-8" fill="none" ${S(2.2)}/><circle cx="27" cy="-22" r="2.8" fill="${GOLD}" ${S(1.6)}/></g>
-      <g transform="translate(206 ${CY})"><path d="M-9,0 C-9,-10 9,-10 9,0 Z" fill="${GOLD}" ${S(2.2)}/><circle cx="0" cy="-9.5" r="2.2" fill="${GOLD}" ${S(1.6)}/><path d="M-11,0 H11" ${S(2.4)}/></g>
-      <g transform="translate(240 ${CY})">${cup(0, 0, CREAM)}${cup(0, -9, CREAM)}${cup(0, -18, "#bfe7e4")}</g>
-      <g transform="translate(294 ${CY})"><path d="M-2,-3 V-12 M2,-3 V-12" stroke="${INK}" stroke-width="2"/><ellipse cx="0" cy="-2" rx="16" ry="4" fill="${CREAM}" ${S(2.2)}/><ellipse cx="0" cy="-13" rx="24" ry="5" fill="${CREAM}" ${S(2.2)}/>
+      <g transform="translate(182 ${CY})"><path d="M-9,0 C-9,-10 9,-10 9,0 Z" fill="${GOLD}" ${S(2.2)}/><circle cx="0" cy="-9.5" r="2.2" fill="${GOLD}" ${S(1.6)}/><path d="M-11,0 H11" ${S(2.4)}/></g>
+      <g transform="translate(276 ${CY})">${cup(0, 0, CREAM)}${cup(0, -9, CREAM)}</g>
+      <g transform="translate(366 ${CY}) scale(.8)"><path d="M-2,-3 V-12 M2,-3 V-12" stroke="${INK}" stroke-width="2"/><ellipse cx="0" cy="-2" rx="16" ry="4" fill="${CREAM}" ${S(2.2)}/><ellipse cx="0" cy="-13" rx="24" ry="5" fill="${CREAM}" ${S(2.2)}/>
         <path d="M-15,-15 C-15,-24 -4,-24 -4,-15 Z" fill="#8a5c40" ${S(2)}/><path d="M-3,-15 C-3,-25 9,-25 9,-15 Z" fill="${CH}" ${S(2)}/><path d="M10,-15 C10,-23 19,-23 19,-15 Z" fill="#ffe08a" ${S(2)}/><circle cx="3" cy="-23.5" r="2" fill="#e8604e" ${S(1.2)}/></g>
-      <g transform="translate(352 ${CY})"><rect x="-17" y="-40" width="34" height="40" rx="8" fill="#f4fbfb" ${S(2.4)}/>
-        ${cookie(-7, -8)}${cookie(6, -9)}${cookie(-1, -17)}${cookie(-9, -24)}${cookie(8, -25)}${cookie(0, -32, 4.6)}
-        <rect x="-17" y="-40" width="34" height="40" rx="8" fill="none" ${S(2.4)}/>
-        <rect x="-14" y="-47" width="28" height="9" rx="3.5" fill="${GOLD}" ${S(2.2)}/><circle cx="0" cy="-50" r="3.4" fill="${GOLD}" ${S(2)}/></g>
+      <g transform="translate(228 ${CY})"><rect x="-23" y="-46" width="46" height="46" rx="10" fill="#f4fbfb" ${S(2.4)}/>
+        <g id="muJar">${cookie(-10, -9, 7)}${cookie(8, -10, 7)}${cookie(-2, -21, 7)}${cookie(-11, -32, 6.500)}${cookie(9, -33, 6.500)}</g>
+        <rect x="-23" y="-46" width="46" height="46" rx="10" fill="none" ${S(2.4)}/><path d="M-17,-36 V-14" stroke="${CREAM}" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+        <rect x="-19" y="-52" width="38" height="8" rx="3.500" fill="${GOLD}" ${S(2.2)}/><circle cx="0" cy="-54.500" r="3" fill="${GOLD}" ${S(2)}/></g>
     </g>`;
     // the pastry trolley
-    const trolley = `<g transform="translate(50 652)">
+    const trolley = `<g transform="translate(132 664)">
       <path d="M-34,-70 V-4 M34,-70 V-4" ${S(3)}/><path d="M-34,-70 q-8,-2 -10,-10" fill="none" ${S(3)}/>
       <rect x="-38" y="-48" width="76" height="8" rx="3" fill="${WOOD2}" ${S(2.2)}/><rect x="-38" y="-14" width="76" height="8" rx="3" fill="${WOOD2}" ${S(2.2)}/>
       <circle cx="-26" cy="2" r="6.5" fill="${CREAM}" ${S(2.2)}/><circle cx="26" cy="2" r="6.5" fill="${CREAM}" ${S(2.2)}/><circle cx="-26" cy="2" r="1.6" fill="${INK}"/><circle cx="26" cy="2" r="1.6" fill="${INK}"/>
@@ -340,7 +358,7 @@
       <g transform="translate(-14 -14)"><path d="M-12,0 a12,9 0 0 1 24,0 Z" fill="#e3b06a" ${S(2)}/><path d="M-6,-6 l3,3 M0,-8 l2,4 M6,-6 l-1,4" stroke="#c98548" stroke-width="1.6" stroke-linecap="round"/></g>
       <g transform="translate(16 -14)"><ellipse cx="0" cy="-5" rx="11" ry="5.5" fill="${CH}" ${S(2)}/><ellipse cx="0" cy="-6" rx="3.6" ry="1.6" fill="#fff1dc" ${S(1.4)}/><path d="M-6,-7 l2,-1 M5,-3 l2,-1 M-2,-2 l2,1" stroke="${CREAM}" stroke-width="1.5" stroke-linecap="round"/></g></g>`;
     const chair = (x, y) => `<g transform="translate(${x} ${y})"><path d="M-13,-2 V30 M13,-2 V30" ${S(3)}/><path d="M-14,-50 C-14,-62 14,-62 14,-50 V-2 H-14 Z" fill="${WOOD2}" ${S(2.4)}/><path d="M-7,-46 V-10 M0,-50 V-10 M7,-46 V-10" stroke="#8a5c40" stroke-width="2.4" stroke-linecap="round"/><rect x="-17" y="-6" width="34" height="9" rx="4" fill="#f39a8b" ${S(2.2)}/></g>`;
-    const plant = `<g transform="translate(366 576)">
+    const plant = `<g transform="translate(30 592)">
       ${[[-32, -74, -24], [30, -78, 26], [-12, -96, -8], [14, -98, 10], [-40, -44, -50], [34, -46, 48]].map(([x, y, r]) => `<path d="M0,-18 Q${x * .4},${y * .6} ${x},${y}" fill="none" ${S(2.2)}/><path transform="translate(${x} ${y}) rotate(${r})" d="M0,10 C-12,2 -12,-18 0,-26 C12,-18 12,2 0,10 Z" fill="${Math.abs(r) > 20 ? "#7cc884" : "#8fcf8a"}" ${S(2.2)}/><path transform="translate(${x} ${y}) rotate(${r})" d="M0,8 V-22" stroke="#5fa870" stroke-width="1.8" stroke-linecap="round"/>`).join("")}
       <path d="M-18,-20 H18 L14,10 H-14 Z" fill="#f6c46a" ${S(2.4)}/><rect x="-21" y="-25" width="42" height="9" rx="3.5" fill="#f6c46a" ${S(2.4)}/><path d="M-13,-4 H13" stroke="#dba63c" stroke-width="2.4" stroke-linecap="round"/></g>`;
     return `<svg class="mu-bg" viewBox="0 0 390 700" font-family='${FONT}' aria-hidden="true">
@@ -348,22 +366,22 @@
       <path d="M0,344 H390" stroke="#ecd0a8" stroke-width="3"/>
       <rect x="0" y="0" width="390" height="16" fill="${WOOD}"/><path d="M0,16 H390" ${S(2.5)}/><path d="M0,10 H390" stroke="${BRASS}" stroke-width="2.4"/>
       ${got >= CAFE.bunting ? flags : ""}
-      ${menu}${shelf}${win}${special}
+      ${menu}${lamp}${shelf}${win}${special}
       <rect x="${cx - 9}" y="${cy - 9 + 3}" width="${cw + 18}" height="${ch + 18}" rx="12" fill="${INK}"/>
       <rect x="${cx - 9}" y="${cy - 9}" width="${cw + 18}" height="${ch + 18}" rx="12" fill="${GOLD}" ${S(2.6)}/>
       <rect x="${cx - 4.5}" y="${cy - 4.5}" width="${cw + 9}" height="${ch + 9}" rx="8" fill="none" stroke="${GOLD2}" stroke-width="2.4" stroke-linecap="round" stroke-dasharray=".1 5"/>
       <rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" rx="6" fill="#fdfaf2" ${S(2.4)}/>
       ${shelves.map((y) => `<path d="M${cx + 1.2},${y} h${cw - 2.4}" stroke="${BRASS2}" stroke-width="5"/><path d="M${cx + 1.2},${y - 2.5} h${cw - 2.4}" stroke="${INK}" stroke-width="1.4"/>`).join("")}
+      <g id="muCafeServer"></g>
       ${counter}
       <rect x="0" y="490" width="390" height="210" fill="#f8efdc"/><path d="${tile.join(" ")}" fill="#ecdcbf"/><path d="M0,490 H390" ${S(2.8)}/>
       ${plant}
       <ellipse cx="${tx + 14}" cy="${ty + 50}" rx="92" ry="17" fill="#f6c9b8"/><ellipse cx="${tx + 14}" cy="${ty + 50}" rx="80" ry="12.5" fill="none" stroke="#f39a8b" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round"/>
-      ${chair(tx + 62, ty + 18)}
+      ${chair(tx + 60, ty + 14)}
       ${trolley}
-      <ellipse cx="${CAFE.guest[0]}" cy="${CAFE.guest[1] - 3}" rx="46" ry="7.5" fill="#e6d4b4"/>
       <g id="muCafeGuest"></g>
       ${table(tx, ty, tk, o.drink, o.treat)}
-    </svg>`;
+    </svg>`.replace(/(\d\.\d)00/g, "$1");
   }
 
   // ================= the aquarium room =================
@@ -371,10 +389,17 @@
   // On the sand: a treasure chest, an old diver's helmet, a hermit crab that ambles along and a snail. Gentle
   // motion (all stopped by reduced-motion): the kelp sways, bubbles rise, pale light shafts breathe.
   const TANK = { w: 390, h: 640,
-    // where each friend swims: id -> [centre x, centre y, width, faces right]
-    at: { royalfish: [200, 84, 90, 0], betta: [86, 112, 84, 0], pufferfish: [314, 116, 72, 1], goldfish: [76, 206, 76, 1], whaleshark: [232, 200, 168, 0], koi: [92, 300, 104, 1],
-      jellyfish: [326, 296, 76, 0], whale: [216, 322, 150, 0], turtle: [104, 412, 108, 1], goldenkoi: [290, 420, 108, 0], rainbowfish: [196, 492, 78, 1], clownfish: [318, 500, 72, 0], starfish: [44, 470, 54, 0] } };
-  function tankRoom() {
+    // every friend: id -> [width, how it lives, depth]. "lane" swims the tank's width and back; the others keep a home:
+    // the betta under its bubble raft, the jellyfish pulsing up and down, the turtle gliding low, the starfish on the
+    // glass, the clownfish in and out of its anemone. Depth 0 is the back of the tank (drawn smaller), 2 the front.
+    fish: { royalfish: [86, "lane", 1], pufferfish: [64, "lane", 2], goldfish: [66, "lane", 2], whaleshark: [172, "lane", 0], koi: [98, "lane", 1], goldenkoi: [98, "lane", 1],
+      whale: [156, "lane", 0], rainbowfish: [70, "lane", 2], betta: [76, "surface", 1], jellyfish: [70, "drift", 1], turtle: [100, "low", 2], starfish: [48, "glass", 2], clownfish: [58, "nest", 1] },
+    lanes: ["royalfish", "pufferfish", "goldfish", "whaleshark", "koi", "goldenkoi", "whale", "rainbowfish"],   // top to bottom; the lanes share the water evenly among the ones on show
+    top: 118, bottom: 456, left: 20, right: 370, surface: 48, sand: 548,
+    home: { betta: [84, 84], jellyfish: [336, 262], turtle: [200, 506], starfish: [40, 300], clownfish: [238, 546] } };
+  // o.raft: the betta is in, so its bubble raft floats at the surface. o.done: every friend found (a star on the label).
+  // tankRoom draws the water and everything behind the fish; tankFront the kelp, corals, anemone, glass and wall in front of them.
+  function tankRoom(o = {}, front) {
     const sway = (x, y, s, i = 0) => `<g class="mu-sway" style="transform-origin:${x}px ${y}px;animation-delay:${(-i * 1.3).toFixed(1)}s">${s}</g>`;
     const kelp = (x, y, h, c, k = 1, i = 0) => { const d = `M${x},${y} c${-9 * k},${-h * .25} ${9 * k},${-h * .5} 0,${-h * .75} c${-6 * k},${-h * .1} ${4 * k},${-h * .2} ${2 * k},${-h * .25}`; return sway(x, y, `<path d="${d}" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="6.5" stroke-linecap="round"/>`, i); };
     const plant = (x, y, n, c, c2, i = 0) => { let s = `<path d="M${x},${y} V${y - n * 15 - 6}" ${S(2.4)}/>`; for (let k = 0; k < n; k++) { const yy = y - 10 - k * 15, r = 8.5 - k * .8; s += `<ellipse cx="${x - r}" cy="${yy}" rx="${r}" ry="${(r * .62).toFixed(1)}" fill="${k % 2 ? c2 : c}" ${S(2)} transform="rotate(-24 ${x - r} ${yy})"/><ellipse cx="${x + r}" cy="${yy - 6}" rx="${r}" ry="${(r * .62).toFixed(1)}" fill="${k % 2 ? c : c2}" ${S(2)} transform="rotate(24 ${x + r} ${yy - 6})"/>`; } return sway(x, y, s, i); };
@@ -403,8 +428,24 @@
       <path d="M-13,-3 C-13,-10 -2,-10 -1,-4 Z" fill="#f39a6b" ${S(2)}/><path d="M-10,-9 v-4 M-6,-9 v-4" ${S(1.6)}/><circle cx="-10" cy="-13.5" r="1.5" fill="${INK}"/><circle cx="-6" cy="-13.5" r="1.5" fill="${INK}"/>
       <path d="M-4,0 C-6,-14 6,-20 13,-12 C18,-6 14,0 8,0 Z" fill="#fff1dc" ${S(2)}/><path d="M2,-2 C0,-9 6,-13 10,-9 C12,-6 10,-3 7,-4" fill="none" stroke="#e3b06a" stroke-width="1.8" stroke-linecap="round"/></g></g>`;
     const snail = `<g transform="translate(64 592)"><path d="M-12,0 C-16,-6 -10,-10 -8,-5 L8,-3 C12,-3 12,0 8,0 Z" fill="#ffd9b8" ${S(1.8)}/><path d="M-12,-7 l-2,-5 M-9,-8 l0,-5" ${S(1.4)}/><circle cx="2" cy="-8" r="7" fill="#f6b3a6" ${S(1.8)}/><path d="M2,-8 a3,3 0 1 1 3,-3" fill="none" stroke="#e8826f" stroke-width="1.6" stroke-linecap="round"/></g>`;
-    return `<svg class="mu-bg" viewBox="0 0 390 640" font-family='${FONT}' aria-hidden="true">
-      <rect width="390" height="640" fill="#5f6f9e"/><rect x="0" y="0" width="390" height="14" fill="#4d5a85"/>
+    if (front) return `<svg class="mu-bg mu-fg" viewBox="0 0 390 640" font-family='${FONT}' aria-hidden="true">
+      <clipPath id="muClipTankF"><rect x="15.5" y="27.5" width="359" height="567" rx="10.5"/></clipPath>
+      <g clip-path="url(#muClipTankF)">
+        ${kelp(36, 570, 230, "#5fae9a", 1, 0)}${kelp(54, 574, 150, "#8fcf8a", -1, 1)}${kelp(356, 570, 250, "#5fae9a", -1, 2)}${kelp(372, 574, 170, "#8fcf8a", 1, 3)}${kelp(22, 574, 110, "#8fcf8a", 1, 4)}
+        ${fanCoral(84, 566, "#f6b3a6", "#e8826f")}${fanCoral(300, 572, "#f6cf8a", "#dba63c")}
+        ${anemone(238, 574, "#f6b3a6")}
+        <path d="M10,600 V572 Q60,560 120,570 T240,568 T380,566 V600 Z" fill="#f1d89c"/><path d="M10,572 Q60,560 120,570 T240,568 T380,566" fill="none" ${S(2.4)}/>
+        <path d="M96,584 q8,-4 16,0 M214,582 q8,-4 16,0 M300,586 q8,-4 16,0" fill="none" stroke="#d9bd7c" stroke-width="2.4" stroke-linecap="round"/>
+      </g>
+      <path d="M0,0 H390 V640 H0 Z M26,26 H364 C370.600,26 376,31.400 376,38 V584 C376,590.600 370.600,596 364,596 H26 C19.400,596 14,590.600 14,584 V38 C14,31.400 19.400,26 26,26 Z" fill="#5f6f9e" fill-rule="evenodd"/><rect x="0" y="0" width="390" height="14" fill="#4d5a85"/>
+      <path d="M30,60 C30,46 40,40 52,40 M30,74 V86" fill="none" stroke="${CREAM}" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+      <rect x="14" y="26" width="362" height="570" rx="12" fill="none" ${S(3)}/>
+      <rect x="6" y="590" width="378" height="44" rx="8" fill="${WOOD}" ${S(2.8)}/><path d="M8,600 H382" stroke="#7a5038" stroke-width="2"/>
+      <rect x="140" y="602" width="110" height="22" rx="5" fill="${BRASS}" ${S(2)}/><rect x="143" y="605" width="104" height="16" rx="3" fill="none" stroke="${BRASS2}" stroke-width="1.2"/>${txt(195, 617.400, "THE REEF", 10.500, { ls: "1.6" })}
+      ${o.done ? [152, 238].map((x) => `<path transform="translate(${x} 613)" d="M0,-5 L1.500,-1.600 L5,-1.400 L2.300,1 L3.200,4.600 L0,2.700 L-3.200,4.600 L-2.300,1 L-5,-1.400 L-1.500,-1.600 Z" fill="#e0b04a" ${S(1.2)}/>`).join("") : ""}
+    </svg>`.replace(/(\d\.\d)00/g, "$1");
+    return `<svg class="mu-bg" viewBox="0 0 390 640" aria-hidden="true">
+      <rect width="390" height="640" fill="#5f6f9e"/>
       <rect x="14" y="26" width="362" height="570" rx="12" fill="#a8dcf0" ${S(3)}/>
       <clipPath id="muClipTank"><rect x="15.5" y="27.5" width="359" height="567" rx="10.5"/></clipPath>
       <g clip-path="url(#muClipTank)">
@@ -413,12 +454,9 @@
         <path d="M10,44 q12,-8 24,0 t24,0 t24,0 t24,0 t24,0 t24,0 t24,0 t24,0 t24,0 t24,0 t24,0 t24,0 t24,0 t24,0 t24,0 V20 H10 Z" fill="#d3eef8"/>
         <path d="M10,600 V470 C30,440 60,450 70,480 C84,456 110,470 112,500 L150,600 Z M380,600 V430 C352,410 326,430 322,462 C300,452 282,474 286,500 L250,600 Z M150,600 C160,540 200,530 222,560 C236,548 256,560 258,600 Z" fill="#93cfe6"/>
         <path d="M150,600 C150,575 163,560 176,560 C186,560 190,566 190,566 V552 C190,540 212,540 212,552 V566 C212,566 218,560 226,562 C238,566 246,580 246,600 Z M190,600 V584 C190,572 212,572 212,584 V600 Z" fill="#86c4dd" fill-rule="evenodd"/>
-        ${kelp(36, 570, 230, "#5fae9a", 1, 0)}${kelp(54, 574, 150, "#8fcf8a", -1, 1)}${kelp(356, 570, 250, "#5fae9a", -1, 2)}${kelp(372, 574, 170, "#8fcf8a", 1, 3)}${kelp(22, 574, 110, "#8fcf8a", 1, 4)}
         ${plant(102, 566, 4, "#8fcf8a", "#6fb878", 1)}${plant(252, 574, 3, "#6fb878", "#8fcf8a", 3)}
-        ${fanCoral(84, 566, "#f6b3a6", "#e8826f")}${fanCoral(284, 572, "#f6cf8a", "#dba63c")}
         ${branch(166, 570, "#f39a8b")}
         ${P("M176,580 C176,560 196,552 210,558 C218,550 238,554 238,572 L240,586 H174 Z", "#b9b2a6", 2.4)}${Ln("M188,568 q6,-5 12,-2 M214,566 q7,-2 12,4", "#9d968a", 2)}${P("M176,580 C174,572 182,566 188,570 C192,564 202,568 200,576 C204,582 196,588 190,585 C184,588 176,586 176,580Z", "#9ccf7c", 2.2)}
-        ${anemone(226, 584, "#f6b3a6")}
         <path d="M10,566 Q60,546 120,562 T240,558 T380,554 V600 H10 Z" fill="#f1d89c" ${S(2.4)}/>
         <path d="M30,578 q8,-4 16,0 M90,586 q8,-4 16,0 M170,578 q8,-4 16,0 M244,588 q8,-4 16,0 M300,576 q8,-4 16,0 M340,588 q8,-4 16,0 M130,590 q6,-3 12,0" fill="none" stroke="#d9bd7c" stroke-width="2.4" stroke-linecap="round"/>
         ${shell(286, 590, CREAM)}${shell(156, 586, "#f6b3a6")}
@@ -426,31 +464,32 @@
         ${helmet}${chest}${snail}${crab}
       </g>
       <g fill="none" stroke="${CREAM}" stroke-width="2">${bub(150, 150, [[0, 0, 5], [10, 24, 3.2], [-4, 46, 2.4], [6, 66, 1.8]], 9, -2)}${bub(262, 296, [[0, 0, 4.4], [8, 20, 2.8], [2, 38, 2]], 8, -5)}${bub(40, 386, [[0, 0, 3.6], [8, 18, 2.4], [3, 34, 1.8]], 10, -1)}${bub(352, 412, [[0, 0, 4], [6, 18, 2.6], [-2, 34, 2], [5, 50, 1.6]], 9, -6.5)}${bub(150, 494, [[0, 0, 3], [7, 15, 2]], 7, -3)}${bub(328, 540, [[0, 0, 2.4], [5, 12, 3], [-3, 28, 2.2], [4, 44, 3.4]], 8, -4)}${bub(132, 524, [[0, 0, 2.2], [4, 12, 2.8], [-2, 26, 2]], 7.5, -.5)}</g>
-      <path d="M30,60 C30,46 40,40 52,40 M30,74 V86" fill="none" stroke="${CREAM}" stroke-width="5" stroke-linecap="round" opacity=".7"/>
-      <rect x="14" y="26" width="362" height="570" rx="12" fill="none" ${S(3)}/>
-      <rect x="6" y="590" width="378" height="44" rx="8" fill="${WOOD}" ${S(2.8)}/><path d="M8,600 H382" stroke="#7a5038" stroke-width="2"/>
-      <rect x="140" y="602" width="110" height="22" rx="5" fill="${BRASS}" ${S(2)}/><rect x="143" y="605" width="104" height="16" rx="3" fill="none" stroke="${BRASS2}" stroke-width="1.2"/>${txt(195, 617.4, "THE REEF", 10.5, { ls: "1.6" })}
-    </svg>`;
+      ${o.raft ? `<g fill="#eaf7fc" stroke="${CREAM}" stroke-width="1.6"><circle cx="70" cy="45" r="4.400"/><circle cx="78" cy="43" r="5"/><circle cx="87" cy="45" r="4.200"/><circle cx="95" cy="44" r="3.400"/><circle cx="74" cy="50" r="3"/><circle cx="83" cy="50.500" r="3.600"/><circle cx="91" cy="50" r="2.800"/><circle cx="63" cy="46" r="2.600"/></g>` : ""}
+    </svg>`.replace(/(\d\.\d)00/g, "$1");
   }
+  const tankFront = (o = {}) => tankRoom(o, true);
 
   // ================= the bug zoo =================
   // viewBox 0 0 390 980 (it scrolls): one big tree, a giant stinky pink flower, a mossy log, ferns and a ferny rock.
-  // SPOTS: where the beetles sit, [x, y, turn in degrees, how it moves (0 bob, 1 forward and back)].
+  // SPOTS: where the beetles sit, [x, y, turn in degrees, how it moves (0 sits and rocks, 2 walks a slow loop)].
   const ZOO = { w: 390, h: 980, spots: [], shade: "deep" };
   (function () {
-    const add = (list, mv) => list.forEach(([x, y, r], i) => ZOO.spots.push([x, y, r || 0, mv == null ? i % 2 : mv]));
-    add([[178, 420, 6], [212, 478, -8], [180, 536, 10], [212, 594, -6], [182, 652, 8], [212, 708, -10]], 1);                    // up the trunk
+    const add = (list) => list.forEach(([x, y, r, w]) => ZOO.spots.push([x, y, r || 0, w ? 2 : 0]));
+    add([[180, 424, 0, 1], [212, 484, -8], [180, 544, 0, 1], [212, 604, -6], [180, 664, 0, 1], [212, 716, -10]]);                 // up the trunk
     add([[196, 96, 0], [112, 142, -24], [170, 134, 10], [228, 134, -12], [282, 142, 22]]);                                            // the crown, row by row
-    add([[58, 202, -40], [106, 196, 16], [152, 190, -8], [198, 186, 6], [244, 190, -14], [290, 196, 12], [334, 202, 36]]);
-    add([[46, 256, -30], [96, 258, 14], [146, 252, -18], [196, 250, 4], [246, 252, 20], [296, 258, -12], [346, 256, 28]]);
-    add([[72, 308, -24], [122, 318, 10], [172, 326, -6], [222, 326, 8], [272, 318, -14], [320, 308, 22]]);
-    add([[42, 506, -20], [88, 494, 16], [64, 548, 4], [304, 596, -14], [352, 598, 18], [330, 642, -4]]);                           // the two low boughs
+    add([[56, 204, -40], [112, 197, 16], [168, 190, -80, 1], [224, 190, 6], [280, 197, -14], [336, 204, 36]]);
+    add([[40, 258, -30], [102, 256, 90, 1], [164, 251, -18], [226, 251, 4], [288, 256, -90, 1], [350, 258, 28]]);
+    add([[72, 308, -24], [122, 318, 70, 1], [172, 326, -6], [222, 326, 8], [272, 318, -70, 1], [320, 308, 22]]);
+    add([[42, 506, -20], [88, 494, 16], [64, 548, 80, 1], [304, 596, -14], [352, 598, 18], [330, 642, -84, 1]]);                   // the two low boughs
+    add([[128, 530, 84], [264, 608, -84]]);                                                                                         // the two limbs
     add([[50, 720, -12], [344, 742, 12]]);                                                                                          // the bushes
-    add([[86, 782, 0], [36, 800, -50], [136, 806, 50], [52, 862, -120], [122, 866, 120]], 0);                                       // on the flower's petals
-    add([[146, 768, -24], [246, 772, 26]], 1);                                                                                      // the roots
-    add([[252, 838, 84], [296, 832, 94], [342, 838, 88], [272, 884, 0], [326, 886, 0]], 1);                                         // along the log
-    add([[196, 846, 0], [30, 940, -30], [84, 930, 20], [140, 946, -14], [194, 916, 8], [246, 944, 24], [300, 934, -20], [356, 944, 14], [372, 898, -16]]);   // the rock and the ground
+    add([[86, 782, 0], [36, 800, -50], [136, 806, 50], [52, 862, -120], [122, 866, 120]]);                                          // on the flower's petals
+    add([[146, 768, -24], [246, 772, 26]]);                                                                                         // the roots
+    add([[258, 838, 84], [300, 833, 90, 1], [342, 838, 88], [272, 884, 0], [326, 886, 0]]);                                         // along the log
+    add([[214, 816, 0], [30, 940, -30], [84, 930, 86, 1], [140, 946, -14], [196, 918, 8], [246, 944, 24], [300, 936, -88, 1], [356, 944, 14], [372, 898, -16]]);   // the rock and the ground
     add([[100, 366, -70], [292, 362, 70], [26, 420, 0], [364, 440, 0], [128, 620, -30], [270, 500, 30], [20, 640, 10], [372, 690, -10], [140, 700, 0], [262, 690, 0]]);   // spares: more beetles than today's 60
+    // which green or brown a not-yet-found beetle's silhouette takes: leaf green up in the leaves, bark brown on wood and ground
+    ZOO.onLeaf = (x, y) => y < 350 || (y > 470 && y < 660 && (x < 110 || x > 290)) || (y > 700 && y < 760);
   })();
   // o.shade: "deep" (little sun gets through) or "light" (the first, sunnier greens); ZOO.shade is the one in use.
   // Gentle motion: hanging vines sway, light motes drift down through two pale shafts, dew twinkles on the leaves.
@@ -498,7 +537,7 @@
       ${[0, 72, 144, 216, 288].map(petal).join("")}
       <circle cx="0" cy="0" r="22" fill="#e8604e" ${S(2.8)}/><circle cx="0" cy="0" r="12.5" fill="#8a3d3a" ${S(2.4)}/>
       <g fill="#ffd9d2"><circle cx="-15" cy="-6" r="1.8"/><circle cx="-6" cy="-16" r="1.8"/><circle cx="9" cy="-15" r="1.8"/><circle cx="16.5" cy="-3" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="-2" cy="17.5" r="1.8"/><circle cx="-14" cy="9" r="1.8"/></g>
-      <g class="mu-pong">${Ln("M-22,-78 c-7,-8 7,-12 0,-21 M0,-84 c-7,-8 7,-12 0,-21 M22,-78 c-7,-8 7,-12 0,-21", INK, 6)}${Ln("M-22,-78 c-7,-8 7,-12 0,-21 M0,-84 c-7,-8 7,-12 0,-21 M22,-78 c-7,-8 7,-12 0,-21", "#cfe08a", 3)}</g>
+      <g class="mu-pong">${Ln("M-22,-78 c-7,-8 7,-12 0,-21 M0,-84 c-7,-8 7,-12 0,-21 M22,-78 c-7,-8 7,-12 0,-21", INK, 6)}${Ln("M-22,-78 c-7,-8 7,-12 0,-21 M0,-84 c-7,-8 7,-12 0,-21 M22,-78 c-7,-8 7,-12 0,-21", "#c9d48a", 3)}</g>
     </g>`;
     const log = `<g transform="translate(296 866)">
       ${P("M-70,-22 H58 C72,-22 72,24 58,24 H-70 C-84,24 -84,-22 -70,-22 Z", "#b07a52", 2.8)}
@@ -507,8 +546,8 @@
       ${P("M-74,-14 C-70,-30 -52,-32 -44,-24 C-36,-34 -16,-34 -8,-23 C0,-31 18,-30 24,-20 C30,-14 22,-8 14,-11 C6,-5 -6,-6 -12,-12 C-22,-4 -38,-5 -44,-12 C-54,-5 -70,-6 -74,-14 Z", "#9ccf7c", 2.6)}
       ${Ln("M-62,-18 q4,-4 9,-2 M-30,-22 q5,-3 10,0 M2,-20 q5,-3 9,0", "#78b862", 2.2)}
       ${P("M-78,10 C-82,2 -74,-4 -68,0 C-64,-6 -54,-2 -56,6 C-52,12 -58,18 -64,16 C-70,20 -78,16 -78,10Z", "#9ccf7c", 2.2)}
-    </g>${shroom(250, 842, .9)}${shroom(262, 846, .7)}`;
-    const rock = `<g transform="translate(196 872)">${P("M-34,10 C-40,-8 -26,-26 -6,-26 C6,-34 30,-26 34,-8 C40,0 36,10 30,10 Z", "#c9c2b6", 2.8)}${Ln("M-18,-10 q6,-6 14,-4 M10,-14 q6,0 10,5", "#a9a295", 2.2)}
+    </g>${shroom(362, 846, .8)}`;
+    const rock = `<g transform="translate(220 842) scale(1.12)">${P("M-34,10 C-40,-8 -26,-26 -6,-26 C6,-34 30,-26 34,-8 C40,0 36,10 30,10 Z", "#c9c2b6", 2.8)}${Ln("M-18,-10 q6,-6 14,-4 M10,-14 q6,0 10,5", "#a9a295", 2.2)}
       ${P("M-34,4 C-36,-6 -26,-10 -20,-6 C-16,-12 -6,-8 -8,0 C-4,6 -12,12 -18,9 C-24,13 -34,10 -34,4Z", "#9ccf7c", 2.2)}</g>`;
     const CROWN = "M24,330 C0,300 6,250 36,236 C20,190 52,150 92,156 C92,110 140,84 176,104 C196,62 262,66 276,110 C314,96 356,128 350,172 C388,190 394,248 362,272 C378,312 348,350 310,344 C296,372 250,378 228,356 C210,378 170,378 156,356 C132,378 88,372 78,344 C54,352 32,346 24,330 Z";
     const BOUGH_L = "M8,540 C-6,512 10,480 38,480 C50,456 92,458 102,484 C126,490 130,526 108,540 C104,566 66,576 48,560 C30,566 12,556 8,540 Z";
@@ -535,13 +574,17 @@
       ${P("M152,790 C138,794 118,806 104,820 C122,822 142,816 158,810 Z", "#b07a52", 2.6)}${P("M242,790 C256,794 274,804 290,820 C272,822 254,816 238,810 Z", "#b07a52", 2.6)}${P("M184,792 C180,800 176,812 176,822 C186,820 196,812 200,800 Z", "#a57048", 2.4)}
       ${P("M168,470 C164,462 170,454 178,456 C184,450 194,454 192,462 C198,468 192,476 184,474 C178,480 168,478 168,470Z", "#9ccf7c", 2.2)}${P("M204,660 C200,652 206,644 214,646 C220,640 230,646 226,654 C230,662 222,668 216,664 C210,668 204,666 204,660Z", "#9ccf7c", 2.2)}
       ${swag(166, 596, 226, 560, 8)}${swag(166, 716, 228, 690, 8)}
-      <!-- the crown: a dark layer under, the leaves, light tufts on top -->
+      ${P("M160,712 C154,760 132,796 92,826 C124,830 152,820 170,800 Z", "#b07a52", 2.8)}${P("M234,712 C240,760 262,796 300,826 C268,830 242,820 224,800 Z", "#b07a52", 2.8)}${Ln("M158,740 C150,776 134,800 112,818 M236,740 C244,776 260,800 282,818", "#96633f", 2.4)}
+      ${swag(104, 530, 166, 640, 10, M2)}${swag(226, 470, 296, 580, 12, M2)}
+      <!-- the crown: big leaves breaking its edge, a dark layer under, the leaves, light tufts on top -->
+      ${[[26, 312], [8, 262], [30, 222], [44, 178], [84, 146], [108, 112], [160, 92], [204, 72], [250, 76], [292, 104], [338, 122], [360, 164], [384, 214], [386, 262], [372, 304], [340, 346], [286, 366], [228, 368], [156, 370], [92, 364], [48, 348]].map(([x, y], i) => { const a = Math.atan2(x - 196, 226 - y) * 180 / Math.PI;
+        return `<g transform="translate(${x} ${y}) rotate(${a.toFixed(0)})">${[[-30, D1], [30, i % 2 ? L1 : M2], [0, i % 3 ? M1 : L1]].map(([t, c]) => `<path transform="rotate(${t})" d="M0,8 C-13,-4 -12,-24 0,-36 C12,-24 13,-4 0,8Z" fill="${c}" ${S(2.4)}/><path transform="rotate(${t})" d="M0,2 V-26" stroke="${D2}" stroke-width="1.8" stroke-linecap="round"/>`).join("")}</g>`; }).join("")}
       <path d="${CROWN}" fill="${D2}" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round" transform="translate(0 16)"/>
       ${leafy(CROWN, M1)}
       <path d="M52,238 C40,200 64,168 98,172 C98,132 138,106 172,122 C150,130 136,150 138,176 C104,176 86,204 96,236 C78,232 62,234 52,238 Z M196,96 C214,76 252,80 266,110 C246,106 228,112 218,126 C212,114 204,104 196,96 Z M286,124 C314,116 342,140 338,174 C324,160 304,156 290,162 C296,148 294,134 286,124 Z" fill="${L1}"/>
       ${veins("M70,300 C90,312 116,308 128,292 M252,304 C274,316 300,310 312,294 M150,232 C174,246 208,246 232,230 M262,212 C276,220 292,216 300,206 M168,318 C186,328 206,328 222,318 M300,262 C316,270 334,266 344,254 M44,286 C52,292 62,292 70,286 M180,170 C192,178 208,178 220,170")}
       <path d="${BOUGH_L}" fill="${D2}" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round" transform="translate(0 12)"/>${leafy(BOUGH_L, M1)}${veins("M36,528 C50,536 68,534 78,524 M50,500 C60,506 72,504 80,498")}
-      <path d="${BOUGH_R}" fill="${D2}" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round" transform="translate(0 12)"/>${leafy(BOUGH_R, M1)}${veins("M304,620 C318,628 336,626 346,616 M312,594 C322,600 334,598 342,592")}
+      <path d="${BOUGH_R}" fill="${D2}" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round" transform="translate(0 12)"/>${leafy(BOUGH_R, M1)}${veins("M304,620 C318,628 336,626 346,616 M312,594 C322,600 334,598 342,592")}${brom(70, 470, .72)}${brom(338, 562, .72)}
       <!-- vines: hanging from the crown and the boughs, and slung across -->
       ${vine(40, 336, 102, 1)}${vine(356, 318, 204, -1)}${vine(132, 368, 102, -1, M2)}${vine(262, 364, 136, 1, M2)}${vine(44, 560, 102, 1, M2)}${vine(340, 644, 68, -1)}
       ${swag(96, 362, 36, 490, 14)}${swag(296, 362, 344, 574, 26)}
@@ -551,7 +594,7 @@
       ${vine(62, 34, 102, 1, M2)}${vine(326, 34, 68, -1, M2)}${vine(222, 32, 34, 1)}
       <!-- the understory -->
       ${monstera(50, 752, 1.05, -8)}${monstera(18, 766, .8, -40, D2)}${monstera(344, 772, 1.05, 10)}${monstera(378, 780, .8, 38, D2)}
-      ${log}${rock}${flower}
+      ${rock}${log}${flower}
       ${brom(150, 916, 1)}${brom(352, 966, .8)}${brom(24, 968, .8)}
       ${shroom(214, 958, 1)}${shroom(226, 962, .7)}${shroom(110, 956, .8)}
       ${tuft(160, 966)}${tuft(60, 972)}${tuft(270, 968)}${tuft(318, 974)}${tuft(224, 926)}${tuft(16, 904)}${tuft(374, 920)}
@@ -577,5 +620,5 @@
     flourish: `<svg viewBox="0 0 120 14" width="120" height="14" aria-hidden="true"><path d="M8,7 H46 M74,7 H112" fill="none" stroke="${GOLD2}" stroke-width="2" stroke-linecap="round"/><circle cx="4" cy="7" r="2" fill="${GOLD2}"/><circle cx="116" cy="7" r="2" fill="${GOLD2}"/><path d="M60,1.500 L66,7 L60,12.500 L54,7 Z" fill="${CREAM}" ${S(1.6)}/><circle cx="49.500" cy="7" r="1.600" fill="${GOLD2}"/><circle cx="70.500" cy="7" r="1.600" fill="${GOLD2}"/></svg>`.replace(/(\d\.\d)00/g, "$1"),
   };
 
-  window.MUSEUM_ART = { hall, portrait, framed, frame, PEOPLE, OUTFITS, DRINKS, TREATS, table, stand, cafeRoom, CAFE, tankRoom, TANK, zooRoom, ZOO, ICON };
+  window.MUSEUM_ART = { hall, portrait, framed, frame, PEOPLE, OUTFITS, DRINKS, TREATS, table, stand, cafeRoom, CAFE, tankRoom, tankFront, TANK, zooRoom, ZOO, ICON };
 })();

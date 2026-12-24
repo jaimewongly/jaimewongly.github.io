@@ -2346,7 +2346,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
       ${archWin(-26)}${archWin(-15)}${archWin(15)}${archWin(26)}${door(0, 6, -19)}
       <path d="M-39,-35 H39 V-29 H-39Z" fill="#e0b04a" ${S}/>
       <circle cx="0" cy="-65" r="3.4" fill="${YEL}" ${S15}/>
-      ${steps()}${flag(0, -68, CORAL, 11)}`;
+      ${steps()}${flag(0, -68, CORAL, 5)}`;
     }
     if (v === 2) {   // the clock gallery: brick, with a clock tower
       const BR = "#e89a7c", BR2 = "#d07e60";
@@ -2354,18 +2354,19 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
       <path d="M-20,-36 H38 V-8 H-20Z" fill="${BR}" ${S}/>
       <path d="M-12,-29 h6 M0,-14 h6 M26,-30 h6 M30,-13 h5 M-14,-13 h5 M14,-31 h5" stroke="${BR2}" stroke-width="1.6" stroke-linecap="round"/>
       <path d="M-24,-36 L9,-54 L42,-36Z" fill="${TEAL}" ${S}/>${star(9, -43.5, 4)}
-      <path d="M-23,-39 H41 V-35 H-23Z" fill="${STONE}" ${S}/>
+      <path d="M-23,-39 H41 V-35 H-23Z" fill="#e0b04a" ${S}/>
       ${door(9, 6.5, -20)}
       <rect x="-13" y="-27" width="10" height="11" rx="1.5" fill="${SEA}" ${S15}/><rect x="22" y="-27" width="10" height="11" rx="1.5" fill="${SEA}" ${S15}/>
-      <path d="M-40,-62 H-20 V-8 H-40Z" fill="${BR}" ${S}/><path d="M-36,-34 h5 M-29,-26 h5 M-36,-16 h5" stroke="${BR2}" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M-43,-62 L-30,-82 L-17,-62Z" fill="${TEAL}" ${S}/><path d="M-42,-64 H-18 V-60 H-42Z" fill="${STONE}" ${S15}/>
-      <circle cx="-30" cy="-48" r="7.5" fill="${CREAM}" ${S}/><path d="M-30,-48 V-53 M-30,-48 l3.5,2" fill="none" ${S15}/><circle cx="-30" cy="-48" r="1" fill="${INK}"/>
+      <path d="M-40,-55 H-20 V-8 H-40Z" fill="${BR}" ${S}/><path d="M-36,-30 h5 M-29,-24 h5 M-36,-16 h5" stroke="${BR2}" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M-43,-55 L-30,-70 L-17,-55Z" fill="${TEAL}" ${S}/><path d="M-42,-57 H-18 V-53 H-42Z" fill="${STONE}" ${S15}/><circle cx="-30" cy="-71" r="2.2" fill="${YEL}" ${S15}/>
+      <circle cx="-30" cy="-42" r="7.5" fill="${CREAM}" ${S}/><path d="M-30,-42 V-47 M-30,-42 l3.5,2" fill="none" ${S15}/><circle cx="-30" cy="-42" r="1" fill="${INK}"/>
       ${archWin(-30, -12, 3.5, 7)}
-      ${steps(38)}${flag(-30, -82, CORAL, 10)}`;
+      ${steps(38)}`;
     }
     if (v === 3) {   // the boathouse: seaside timber, on its own little pier
       return `
-      <path d="M-34,0 V8 M-14,0 V8 M14,0 V8 M34,0 V8" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M-7,27 V34 M7,27 V34" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M-7,1 H7 V28 H-7Z" fill="${WOOD}" ${S}/><path d="M-7,8 H7 M-7,15 H7 M-7,22 H7" ${S15}/>
       <path d="M-32,-38 H32 V-4 H-32Z" fill="${WOODL}" ${S}/>
       <path d="M-31,-30 H31 M-31,-22 H31 M-31,-14 H31" stroke="#e3c48c" stroke-width="1.6"/>
       <path d="M-39,-36 L-25,-60 H25 L39,-36Z" fill="${BLUE}" ${S}/><path d="M-32,-48 H32" ${S15}/>
@@ -2373,28 +2374,30 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
       <circle cx="-22" cy="-21" r="5" fill="${SEA}" ${S15}/><circle cx="22" cy="-21" r="5" fill="${SEA}" ${S15}/>
       <circle cx="0" cy="-42" r="6.5" fill="${CREAM}" ${S}/><circle cx="0" cy="-42" r="2.6" fill="${BLUE}" ${S15}/><path d="M0,-48.5 v3.9 M0,-39.4 v3.9 M-6.5,-42 h3.9 M2.600,-42 h3.9" stroke="${CORAL}" stroke-width="2.4"/>
       <path d="M-44,-4 H44 V1 H-44Z" fill="${WOOD}" ${S}/><path d="M-22,-4 V1 M0,-4 V1 M22,-4 V1" ${S15}/>
-      ${flag(0, -60, YEL, 11)}`;
+      <path d="M-34,-39 H34 V-35 H-34Z" fill="#e0b04a" ${S15}/>
+      ${flag(0, -60, YEL, 8)}`;
     }
     if (v === 4) {   // the rotunda: a round hall under a dome, with a tiny garden
       return `
       <circle cx="-34" cy="-9" r="8" fill="${GRASS2}" ${S}/><circle cx="34" cy="-9" r="8" fill="${GRASS2}" ${S}/>
       <circle cx="-37" cy="-12" r="1.8" fill="${CORAL}"/><circle cx="-31" cy="-8" r="1.8" fill="${YEL}"/><circle cx="32" cy="-12" r="1.8" fill="${YEL}"/><circle cx="37" cy="-7" r="1.8" fill="${CORAL}"/>
-      <path d="M-24,-44 C-24,-70 24,-70 24,-44 Z" fill="${CORAL}" ${S}/><path d="M-12,-45 C-12,-58 -6,-63 0,-64 M12,-45 C12,-58 6,-63 0,-64" fill="none" ${S15}/>
-      <rect x="-5" y="-72" width="10" height="9" fill="${CREAM}" ${S15}/><path d="M-7,-72 C-7,-80 7,-80 7,-72Z" fill="${TEAL}" ${S15}/>
+      <path d="M-24,-44 C-24,-70 24,-70 24,-44 Z" fill="#e0b04a" ${S}/><path d="M-12,-45 C-12,-58 -6,-63 0,-64 M12,-45 C12,-58 6,-63 0,-64" fill="none" ${S15}/>
+      <rect x="-5" y="-69" width="10" height="7" fill="${CREAM}" ${S15}/><path d="M-7,-69 C-7,-76 7,-76 7,-69Z" fill="${TEAL}" ${S15}/>
       <path d="M-25,-40 H25 V-8 H-25Z" fill="${WALL}" ${S}/>
       ${door(0, 6, -20)}${col(-19, -39)}${col(-10, -39)}${col(10, -39)}${col(19, -39)}
-      <path d="M-28,-45 H28 V-39 H-28Z" fill="#e0b04a" ${S}/>
-      ${steps(30)}${star(0, -84, 4.5)}<path d="M0,-80 V-79" ${S15}/>`;
+      <path d="M-28,-45 H28 V-39 H-28Z" fill="${STONE}" ${S}/>
+      ${steps(30)}`;
     }
     if (v === 5) {   // the whale hall: a great blue whale rests on the roof
       return `
       <path d="M-34,-36 H34 V-8 H-34Z" fill="#dcebf7" ${S}/>
       ${door(0, 7, -21)}
       <circle cx="-21" cy="-21" r="6" fill="${SEA}" ${S15}/><circle cx="21" cy="-21" r="6" fill="${SEA}" ${S15}/><path d="M-25,-20 q2,-2 4,0 t4,0 M17,-20 q2,-2 4,0 t4,0" fill="none" stroke="${CREAM}" stroke-width="1.4" stroke-linecap="round"/>
-      <path d="M-38,-42 H38 V-35 H-38Z" fill="${STONE}" ${S}/><path d="M-36,-35 q6,7 12,0 q6,7 12,0 q6,7 12,0 q6,7 12,0 q6,7 12,0 q6,7 12,0" fill="${TEAL}" ${S15}/>
+      <path d="M-38,-42 H38 V-35 H-38Z" fill="#e0b04a" ${S}/><path d="M-36,-35 q6,7 12,0 q6,7 12,0 q6,7 12,0 q6,7 12,0 q6,7 12,0 q6,7 12,0" fill="${TEAL}" ${S15}/>
+      <g transform="translate(-1 10.500) scale(1.22)">
       <path d="M-24,-46 C-24,-62 2,-66 14,-54 C18,-51 21,-55 23,-61 C29,-58 30,-50 24,-45 C12,-41 -16,-41 -24,-46 Z" fill="${BLUE}" ${S}/>
-      <path d="M-22,-47 C-12,-43 8,-43 20,-46 C10,-41 -14,-41 -22,-47 Z" fill="${CREAM}"/><circle cx="-15" cy="-52" r="1.4" fill="${INK}"/><ellipse cx="-12" cy="-48.500" rx="2.2" ry="1.3" fill="${PINK}"/>
-      <path d="M-4,-63 c-2,-7 -8,-7 -9,-2 M-2,-63 c2,-7 8,-7 9,-2" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M-4,-63 c-2,-7 -8,-7 -9,-2 M-2,-63 c2,-7 8,-7 9,-2" fill="none" stroke="${CREAM}" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M-22,-47 C-12,-43 8,-43 20,-46 C10,-41 -14,-41 -22,-47 Z" fill="${CREAM}"/><ellipse cx="-15" cy="-52" rx="1.3" ry="1.9" fill="${INK}"/><ellipse cx="-11.500" cy="-48.500" rx="2.2" ry="1.3" fill="${PINK}"/>
+      <path d="M-4,-63 c-2,-7 -8,-7 -9,-2 M-2,-63 c2,-7 8,-7 9,-2" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M-4,-63 c-2,-7 -8,-7 -9,-2 M-2,-63 c2,-7 8,-7 9,-2" fill="none" stroke="${CREAM}" stroke-width="1.6" stroke-linecap="round"/></g>
       ${steps()}`.replace(/(\d\.\d)00/g, "$1");
     }
     return `
@@ -2404,11 +2407,11 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
     <path d="M-36,-44 H36 V-37 H-36Z" fill="#e0b04a" ${S}/>
     <path d="M-39,-44 L0,-66 L39,-44Z" fill="${STONE}" ${S}/>${star(0, -52.5, 5)}
     ${steps()}
-    ${flag(0, -66, CORAL, 11)}`;
+    ${flag(0, -66, CORAL, 6)}`;
   }
   const MUSEUM_BOX = [-48, -90, 96, 100];
   const MUSEUM_LOOKS = [["museum-hall", "Stone hall"], ["glass-dome", "Glass dome"], ["clock-gallery", "Clock gallery"], ["boathouse", "Boathouse"], ["rotunda", "Rotunda garden"], ["whale-hall", "Whale hall"]]
-    .map(([id, name], i) => ({ id, name, draw: () => museumArt(i), box: MUSEUM_BOX }));
+    .map(([id, name], i) => ({ id, name, draw: () => museumArt(i), box: id === "boathouse" ? [-59, -80, 118, 118] : MUSEUM_BOX }));
   // the sand it stands on: a little headland that flows out of the beach behind it. t is where the shore's edge is
   // (in the museum's own units); the fill runs up over that edge so the two join with no line between them.
   const museumSand = (t = -35) => { const d = `M-92,${t - 4} C-72,${t - 4} -62,${t + 6} -58,${t + 22} C-56,${t + 36} -52,6 -40,9 Q0,16 40,9 C52,6 56,${t + 36} 58,${t + 22} C62,${t + 8} 70,${t} 90,${t}`;
@@ -2455,7 +2458,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
       friends: { clock: [154, 308], island: [344, 582], windmill: [286, 124], cottage: [26, 354] },   // cottage friend: up between the Book Nook and the Cozy Cottage (round 3)
       // app only (museumOn): the museum takes the palm island's corner of the sea, right of the dock; the island and
       // its friend move into the harbour bay, between the lighthouse and the dock, and the boat sails a little out
-      museum: { pos: [320, 562, .9], shore: -35, sign: [320, 574], tap: [264, 498, 122, 114], island: [122, 568], friend: [140, 572], boat: [88, 632] },
+      museum: { pos: [320, 566, .86], shore: -35, sign: [320, 574], tap: [264, 498, 122, 114], island: [122, 568], friend: [140, 572], boat: [88, 632] },
       back(o) {
         const sp = !!o.spread, X0 = sp ? -400 : -4, X1 = sp ? 790 : 394;
         const hills = `M${X0},118 ${sp ? "Q-300,66 -200,104 Q-150,84 -90,104 Q-50,84 -4,118" : ""} Q60,62 128,112 Q195,58 262,112 Q330,64 394,118 ${sp ? "Q450,78 520,110 Q640,60 790,112" : ""} V150 H${X0}Z`;
@@ -2511,7 +2514,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
       viewBox: "0 0 1100 622", aspect: "xMidYMid meet", K, pos, sign, taps: {},
       friends: { clock: at("clock", -41, 6), island: [island[0] + 18 * K, island[1] + 4 * K], windmill: at("windmill", -46, 14), cottage: at("cottage", -48, -62) },
       // app only (museumOn): the museum stands on the shore of the lower street; the palm island keeps its place here
-      museum: { pos: [566, 568, .8], shore: -45, sign: [566, 578] },
+      museum: { pos: [566, 570, .78], shore: -45, sign: [566, 578] },
       back: () => `<rect x="${X0}" y="-400" width="${X1 - X0}" height="540" fill="#dff0fb"/>
   ${g(1010, 66, .9, balloonRide())}${cloud(300, 34, .8)}${cloud(640, 22, .6)}${cloud(930, 30, .7)}${cloud(60, 40, .6)}${cloud(-200, 20, .7)}${cloud(1250, 40, .6)}<g class="mv-float">${g(310, 62, .7, blimp())}</g>
   <path d="${hill}" fill="#b4dfa0" ${S}/><rect x="${X0}" y="130" width="${X1 - X0}" height="480" fill="${GRASS}"/>${scallop(X0, X1, 132)}
