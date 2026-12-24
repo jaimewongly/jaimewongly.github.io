@@ -27,6 +27,10 @@
   const keyFor = () => (store.mode === "daily" ? "d-" + today() : `e-${store.n}-${store.diff}`);
   const bestKey = () => (store.mode === "daily" ? "daily" : `${store.n}-${store.diff}`);
 
+  // A Daily finished after midnight used to be filed under the new day, marking that day's puzzle done
+  // before it was played. A day marked done with no finished puzzle saved for it is put right here.
+  { const t = today(), g = store.games["d-" + t]; if (store.daily[t] != null && !(isObj(g) && g.done)) delete store.daily[t]; }
+
   // ---------- game state ----------
   // G.edges: 0 nothing, 1 line, 2 "no line" mark
   let G = null, GKEY = "", undo = [], openToken = 0;
@@ -68,7 +72,7 @@
     if (runFrom) { G.time += performance.now() - runFrom; runFrom = performance.now(); }
     store.games[GKEY] = G;
     // keep only the newest few finished endless boards and old dailies out of storage
-    for (const k of Object.keys(store.games)) if (k.startsWith("d-") && k !== "d-" + today()) delete store.games[k];
+    for (const k of Object.keys(store.games)) if (k.startsWith("d-") && k !== "d-" + today() && k !== GKEY) delete store.games[k];
     save();
   }
 
@@ -374,7 +378,8 @@
     const prevBest = store.best[bk];
     const newBest = !prevBest || t < prevBest;
     if (newBest) store.best[bk] = t;
-    if (store.mode === "daily") store.daily[today()] = Math.round(t);
+    // a Daily is filed under the day it was dealt for (GKEY), even when it's finished after midnight
+    if (store.mode === "daily") store.daily[GKEY.startsWith("d-") ? GKEY.slice(2) : today()] = Math.round(t);
     keepHalos = !reduced();   // the green circles stay just long enough to shrink away (see shrinkHalos)
     persist(); refresh(true); updateBars();
     $("board-wrap").classList.add("won");

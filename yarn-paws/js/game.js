@@ -57,6 +57,9 @@
 
   const mode = () => S.settings.mode;
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  // A Daily finished after midnight used to count for the new day, before that day's was played.
+  // If today is marked solved but today's puzzle isn't, the mark goes back to yesterday.
+  { const t = today(), d = S.daily, g = S.games['D' + t]; if (d && d.last === t && !(g && g.solved)) { d.last = dayBefore(t); save(); } }
   const base = () => S.settings.size + '-' + S.settings.diff;
 
   /* ---------- Endless and Daily: fresh puzzles from a Web Worker, one made ahead for each board ---------- */
@@ -601,7 +604,8 @@
     if (mode() === 'endless') S.endless[base()] = (S.endless[base()] || 0) + 1;
     if (mode() === 'levels') S.levels[S.settings.level] = Math.min(S.levels[S.settings.level] || 1e12, ms);
     if (mode() === 'daily') {
-      const d = S.daily = S.daily || {}, t = today();
+      // a Daily counts for the day it was dealt for (its key), even when it's finished after midnight
+      const d = S.daily = S.daily || {}, t = key[0] === 'D' ? key.slice(1) : today();
       if (d.last !== t) { d.streak = d.last === dayBefore(t) ? (d.streak || 0) + 1 : 1; d.last = t; }
       d.best = Math.min(d.best || 1e12, ms);
     }
@@ -670,6 +674,8 @@
   start(false);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
   if (!S.settings.seenHow) openHow();
+  // for testing on a local server only
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__ypWin = win;
   window.yarnPaws = { get p() { return p; }, get board() { return board; }, get game() { return game; }, start, S };
 })();
 // the house soft tap for buttons that make no sound of their own (house-kit.js)

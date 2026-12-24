@@ -48,6 +48,13 @@
   };
   const kindName = k => A.KINDS[S.set][vk(k)].name.toLowerCase();
 
+  // A Daily finished after midnight used to be filed under the new day, marking that day's garden done
+  // before it was played. If the saved garden shows that happened, its time goes back to its own day.
+  {
+    const g = S.game, t = String(today()), d = g && g.mode === "daily" && g.won && typeof g.key === "string" ? g.key.slice(6) : "";
+    if (d && d !== t && S.daily[t] != null && S.daily[d] == null) { S.daily[d] = S.daily[t]; delete S.daily[t]; save(); }
+  }
+
   // which garden should the current mode show?
   function target() {
     if (S.mode === "daily") {
@@ -348,7 +355,8 @@
     const k = bestKey(), prev = S.best[k], secs = Math.floor(G.elapsed), isBest = !prev || secs < prev;
     if (isBest) S.best[k] = secs;
     S.cleared[G.layout] = true;
-    if (G.mode === "daily") S.daily[String(today())] = secs;
+    // a Daily is filed under the day it was dealt for (its key), even when it's finished after midnight
+    if (G.mode === "daily") S.daily[G.key.startsWith("daily-") ? G.key.slice(6) : String(today())] = secs;
     save(); updateUI(); renderLayouts(); renderModes();
     say("<b>Every tile picked!</b> Look at your garden bloom!", "yay");
     hazel.classList.add("cheer"); pose("cheer", 2600, { happy: true });

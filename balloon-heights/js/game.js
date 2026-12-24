@@ -27,9 +27,12 @@
   const key = (n, d) => n + "-" + d;
   const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   const hash = str => { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
-  const gk = () => S.mode === "daily" ? `daily-${today()}-${key(n, diff)}` : S.mode === "endless" ? `endless-${key(n, diff)}` : key(n, diff);
+  // the day the Daily on screen belongs to. It is fixed when a game is loaded, so a Daily started before
+  // midnight and finished after it is still saved under the day it was dealt for.
+  let day = today();
+  const gk = () => S.mode === "daily" ? `daily-${day}-${key(n, diff)}` : S.mode === "endless" ? `endless-${key(n, diff)}` : key(n, diff);
   const bestKey = () => (S.mode === "levels" ? "" : S.mode + "-") + key(n, diff);
-  const dailyKey = () => today() + "-" + key(n, diff);
+  const dailyKey = () => day + "-" + key(n, diff);
 
   // ---------- making puzzles (in a worker when the browser has one) ----------
   let worker = null, jobId = 0, useWorker = true;
@@ -55,18 +58,22 @@
 
   async function loadGame(nn, dd, fresh) {
     n = nn; diff = dd; S.cur = { n, diff };
+    day = today();
     const ticket = ++loadTicket;
     // a saved game is only used when it's whole (a damaged one is set aside and a fresh sky made)
     const N = nn * nn, arr = (v, len) => Array.isArray(v) && v.length === len;
     const whole = g => isObj(g) && isObj(g.puz) && g.puz.n === nn && arr(g.puz.givens, N) && arr(g.puz.sol, N) &&
       arr(g.puz.hs, nn * (nn - 1)) && arr(g.puz.vs, nn * (nn - 1)) && arr(g.grid, N) && (g.done || arr(g.notes, N));
-    const saved = whole(S.games[gk()]) ? S.games[gk()] : null;
+    let saved = whole(S.games[gk()]) ? S.games[gk()] : null;
+    // a Daily filed under the wrong day (one finished after midnight used to land on the next day) is set
+    // aside, so today's can be played
+    if (S.mode === "daily" && saved && Number.isInteger(saved.seed) && saved.seed !== hash(`daily-${day}-${n}-${diff}`)) { saved = null; delete S.games[gk()]; delete S.daily[dailyKey()]; }
     hideRibbon(); SND.hush();
     if (!fresh && saved && !saved.done && saved.puz && saved.puz.n === n) {
       ({ idx, seed, puz } = saved); if (!Number.isInteger(idx)) idx = 0; grid = saved.grid.slice(); notes = saved.notes.slice(); hist = Array.isArray(saved.hist) ? saved.hist : []; elapsed = saved.time || 0; hints = saved.hints || 0; done = false;
     } else {
       if (S.mode === "levels") { idx = typeof fresh === "number" ? fresh : nextUnsolved(saved && saved.done && Number.isInteger(saved.idx) ? saved.idx : -1); seed = hash(`balloon-${n}-${diff}-${idx}`); }
-      else if (S.mode === "daily") { idx = 0; seed = hash(`daily-${today()}-${n}-${diff}`); }
+      else if (S.mode === "daily") { idx = 0; seed = hash(`daily-${day}-${n}-${diff}`); }
       else { idx = 0; seed = (Math.random() * 4294967296) >>> 0; }
       // a solved daily stays solved for the day: show it finished
       if (S.mode === "daily" && saved && saved.done && !fresh) { ({ puz } = saved); grid = saved.grid.slice(); notes = grid.map(() => 0); hist = []; elapsed = saved.time || 0; hints = saved.hints || 0; done = true; }
@@ -99,7 +106,7 @@
     if (!puz) return;
     S.games[gk()] = { idx, seed, puz, grid, notes, hist: hist.slice(-200), time: Math.round(elapsed), hints, done };
     // keep only today's daily games
-    for (const k of Object.keys(S.games)) if (k.startsWith("daily-") && !k.startsWith(`daily-${today()}`)) delete S.games[k];
+    for (const k of Object.keys(S.games)) if (k.startsWith("daily-") && !k.startsWith(`daily-${day}`)) delete S.games[k];
     save();
   }
 
@@ -761,6 +768,8 @@
   $("mascot").innerHTML = ART.mascot();
   const cur = S.cur && SIZES.includes(S.cur.n) && DIFFS.includes(S.cur.diff) ? S.cur : { n: 4, diff: "easy" };
   renderChrome();
+  // for testing on a local server only
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__lofty = { get puz() { return puz; }, get done() { return done; }, solveIt() { grid = puz.sol.slice(); renderAll(); checkWin(); } };
   loadGame(cur.n, cur.diff);
   if (!S.seenHelp) { S.seenHelp = true; save(); $("help").showModal(); $("help").scrollTop = 0; }
 })();

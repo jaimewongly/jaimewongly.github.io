@@ -590,7 +590,9 @@
     say("That was today's last move. Lovely!");
     const first = !(m.best[m.day] >= 0);
     m.best[m.day] = Math.max(m.best[m.day] || 0, m.score);
-    if (m.lastDay !== m.day) { m.streak = m.lastDay === yesterday() ? m.streak + 1 : 1; m.lastDay = m.day; }
+    // "the day before" is counted from the board's own day, so a board finished after midnight still counts right
+    const dayBefore = (() => { const d = new Date(m.day + "T12:00:00"); if (isNaN(d)) return yesterday(); d.setDate(d.getDate() - 1); return dayStr(d); })();
+    if (m.lastDay !== m.day) { m.streak = m.lastDay === dayBefore ? m.streak + 1 : 1; m.lastDay = m.day; }
     // keep only the last few days of bests
     for (const d of Object.keys(m.best).sort().slice(0, -14)) delete m.best[d];
     save();

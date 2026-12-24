@@ -64,6 +64,16 @@
   }
   const faceSvg = (c) => { const k = c.suit + c.rank; let s = faceCache.get(k); if (!s) { s = Art.card(c, deck); faceCache.set(k, s); } return s; };
 
+  // A Daily finished after midnight used to be filed under the new day, marking that day's deal done
+  // before it was played. If an earlier day's deal is won but has no result, today's result is really its.
+  {
+    const t = today(), mine = S.games['daily-' + t], wonG = (s) => { try { return !!(s && s.g && Spider.won(s.g)); } catch (e) { return false; } };
+    if (S.dailyDone[t] && !wonG(mine)) {
+      const d = Object.keys(S.games).filter((k) => k.startsWith('daily-') && k.slice(6) < t && !S.dailyDone[k.slice(6)] && wonG(S.games[k])).sort().pop();
+      if (d) { S.dailyDone[d.slice(6)] = S.dailyDone[t]; delete S.dailyDone[t]; save(); }
+    }
+  }
+
   /* ---------- current game ---------- */
   let gkey, g, ms = 0, hist = [], locked = false, lastTick = 0;
   const els = new Map(), cardOf = new Map(), where = new Map();
@@ -496,7 +506,8 @@
     const isBest = score > (st.best || 0), isFast = !st.fastest || t < st.fastest;
     st.won++; if (isBest) st.best = score; if (isFast) st.fastest = t;
     S.wins++;
-    if (isDaily()) { const prev = S.dailyDone[today()]; S.dailyDone[today()] = { score: Math.max(score, prev ? prev.score : 0), ms: Math.min(t, prev ? prev.ms : Infinity) }; }
+    // a Daily is filed under the day it was dealt for (gkey), even when it's finished after midnight
+    if (isDaily()) { const dk = gkey.startsWith('daily-') ? gkey.slice(6) : today(), prev = S.dailyDone[dk]; S.dailyDone[dk] = { score: Math.max(score, prev ? prev.score : 0), ms: Math.min(t, prev ? prev.ms : Infinity) }; }
     persist(); renderPickers(); refresh();
     const card = () => { winSkip = null; showWin(score, t, isBest); };
     if (reduced) { later(500, card); return; }

@@ -34,7 +34,10 @@
 
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   const sd = (n, d) => n + "-" + d;
-  const gameKey = (n, d) => S.mode === "levels" ? `L-${sd(n, d)}` : S.mode === "daily" ? `D-${today()}-${sd(n, d)}` : `E-${sd(n, d)}`;
+  // the day the Daily on screen belongs to. It is fixed when a game is loaded, so a Daily started before
+  // midnight and finished after it is still saved under the day it was dealt for.
+  let day = today();
+  const gameKey = (n, d) => S.mode === "levels" ? `L-${sd(n, d)}` : S.mode === "daily" ? `D-${day}-${sd(n, d)}` : `E-${sd(n, d)}`;
   const bestKey = (n, d) => `${S.mode}-${sd(n, d)}`;
 
   // ---------- the current game ----------
@@ -43,7 +46,7 @@
 
   function makeFor(mode, nn, dd, idx) {
     const seed = mode === "levels" ? X.hashStr(`lv-${nn}-${dd}-${idx}`)
-      : mode === "daily" ? X.hashStr(`day-${today()}-${nn}-${dd}`)
+      : mode === "daily" ? X.hashStr(`day-${day}-${nn}-${dd}`)
       : (Math.random() * 2 ** 31) | 0;
     return X.makePuzzle(nn, dd, seed);
   }
@@ -57,17 +60,26 @@
   // open the game for this mode, size and difficulty: carry on a saved one, or make the next puzzle
   function loadGame(nn, dd, fresh) {
     n = nn; diff = dd; S.cur = { n, diff };
+    day = today();
     const k = gameKey(n, diff), saved = S.games[k];
     const carry = !fresh && saved && saved.clues && saved.clues.length === n * n && !(saved.done && S.mode !== "daily");
+    // A Daily saved before days were stamped on them may really be yesterday's (one played past midnight
+    // used to be saved over the next day's). It is checked against today's puzzle before it's carried on.
+    const check = carry && S.mode === "daily" && saved.day !== day;
     hideRibbon();
-    if (carry) return start(saved);
+    if (carry && !check) return start(saved);
     busy = true; $("board").classList.add("busy");
     setTimeout(() => {   // let the "making a puzzle" note paint first: big hard ones take a moment
       let idx = -1;
       if (S.mode === "levels") idx = nextUnsolved(n, diff, saved ? saved.idx : -1);
       const p = makeFor(S.mode, n, diff, idx);
       busy = false; $("board").classList.remove("busy");
-      start({ idx, clues: p.clues, sol: p.sol, inside: p.inside, P: "", hist: [], time: 0, done: false, hints: 0 });
+      if (check) {
+        if (JSON.stringify(p.clues) === JSON.stringify(saved.clues)) { saved.day = day; return start(saved); }
+        delete S.games[k];
+        if (!Object.keys(S.games).some(key => key.startsWith(`D-${day}-`) && S.games[key] && S.games[key].done)) delete S.daily[day];
+      }
+      start({ idx, clues: p.clues, sol: p.sol, inside: p.inside, P: "", hist: [], time: 0, done: false, hints: 0, day: S.mode === "daily" ? day : undefined });
     }, 30);
   }
 
@@ -92,7 +104,7 @@
     Object.assign(G, { P: Array.from(P).join(""), hist: hist.slice(-400), time: Math.round(elapsed), done, hints: hintsUsed });
     S.games[gameKey(n, diff)] = G;
     // tidy old daily puzzles away
-    const keep = `D-${today()}-`;
+    const keep = `D-${day}-`;
     Object.keys(S.games).forEach(key => { if (key.startsWith("D-") && !key.startsWith(keep)) delete S.games[key]; });
     save();
   }
@@ -489,7 +501,7 @@
     if (newBest) S.best[bk] = Math.round(elapsed);
     if (S.mode === "levels") { const s = new Set(S.solved[sd(n, diff)] || []); s.add(G.idx); S.solved[sd(n, diff)] = [...s]; }
     if (S.mode === "endless") S.endless[sd(n, diff)] = (S.endless[sd(n, diff)] || 0) + 1;
-    if (S.mode === "daily") S.daily[today()] = true;
+    if (S.mode === "daily") S.daily[day] = true;
     persist();
     renderAll();
     SND.win();   // its first beat buzzes "medium": the loop is closed
@@ -923,6 +935,8 @@
   $("opt-fade").addEventListener("change", e => { S.opts.fade = e.target.checked; save(); renderAll(); });
 
   // ---------- go ----------
+  // for testing on a local server only
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__choo = { get clues() { return G && G.clues; }, get done() { return done; }, solveIt() { for (let e = 0; e < T.E; e++) P[e] = sol[e] === "1" ? 1 : 0; renderAll(); checkWin(); } };
   loadGame(S.cur.n, S.cur.diff);
   if (!S.seenHelp) openHelp();
 })();

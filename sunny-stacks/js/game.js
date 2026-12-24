@@ -617,7 +617,9 @@
     } else {
       readMenuChoice();
       state.daily = mode === "daily";
-      const rng = state.daily ? seeded(`sunny-stacks|${dayKey(0)}|${state.size}`) : undefined;
+      // the board's own day: its result is filed under this day even when the round ends after midnight
+      state.day = state.daily ? dayKey(0) : "";
+      const rng = state.daily ? seeded(`sunny-stacks|${state.day}|${state.size}`) : undefined;
       ({ tiles, words: solutions } = Board.newBoard(state.size, Dictionary, rng));
     }
     Object.assign(state, {
@@ -733,7 +735,7 @@
     const bits = [];
     if (prev > 0) bits.push(beat ? "New best on this board!" : `Your best on this board: ${pointsText(prev)}`);
     if (state.daily) {
-      const days = loadJSON(DAILY_KEY), dk = dayKey(0) + "|" + state.size, t = days[dk] || { found: 0, score: 0 };
+      const days = loadJSON(DAILY_KEY), dk = (state.day || dayKey(0)) + "|" + state.size, t = days[dk] || { found: 0, score: 0 };
       remember(DAILY_KEY, days, dk, { found: Math.max(t.found, state.found.size), score: Math.max(t.score, state.score) }, 30);
       const yday = days[dayKey(-1) + "|" + state.size];
       bits.push(yday ? `Yesterday you found ${words(yday.found)}` : "Today's board");

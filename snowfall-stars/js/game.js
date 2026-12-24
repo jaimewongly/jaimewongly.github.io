@@ -62,6 +62,16 @@
     return (after + 1) % N;
   }
 
+  // A Daily finished after midnight used to be filed under the new day, marking that day's window done
+  // before it was played. If an earlier day's window is solved but has no result, today's result is really its.
+  {
+    const t = today(), mine = S.games['daily#' + t];
+    if (S.dailyDone[t] && !(mine && mine.solved)) {
+      const d = Object.keys(S.games).filter((k) => k.startsWith('daily#') && k.slice(6) < t && !S.dailyDone[k.slice(6)] && S.games[k] && S.games[k].solved).sort().pop();
+      if (d) { S.dailyDone[d.slice(6)] = S.dailyDone[t]; delete S.dailyDone[t]; save(); }
+    }
+  }
+
   // today's puzzle is made on this device from the date, so everyone gets the same one; it's kept for the day
   function dailyStr() {
     const d = today();
@@ -514,7 +524,8 @@
     const ms = Math.round(elapsed), prevBest = S.best[key], isBest = !prevBest || ms < prevBest;
     if (isBest) S.best[key] = ms;
     S.wins = (S.wins || 0) + 1;   // read by the Arcade page
-    if (isDaily()) S.dailyDone[today()] = Math.min(ms, S.dailyDone[today()] || Infinity);
+    // a Daily is filed under the day it was dealt for (gkey), even when it's finished after midnight
+    if (isDaily()) { const dk = gkey.startsWith('daily#') ? gkey.slice(6) : today(); S.dailyDone[dk] = Math.min(ms, S.dailyDone[dk] || Infinity); }
     else if (isEndless()) S.endlessDone[sizeDiff()] = (S.endlessDone[sizeDiff()] || 0) + 1;
     else if (!solvedList(key).includes(idx)) solvedList(key).push(idx);
     persist(); renderPickers(); refresh();
@@ -731,6 +742,8 @@
   $('setHow').addEventListener('click', () => { closeSettings(); openHow(); });
 
   /* ---------- go ---------- */
+  // for testing on a local server only
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__stars = { win, get game() { return game; }, get p() { return p; } };
   start();
   if (!S.settings.seenHow) openHow();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (board) board.setPx(layout()); });
