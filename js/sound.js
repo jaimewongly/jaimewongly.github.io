@@ -82,8 +82,13 @@ window.SND = (() => {
     if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
   }
 
+  // the fanfare's strong beats, in seconds after win() (it starts 10 ms in): the first timpani, the big
+  // brass note, the final chord, and the very end of the win show
+  const WIN_BEATS = [['medium', 0.005], ['light', 0.715], ['heavy', 1.395], ['success', 2.1]];
+
   return {
     buzz,
+    WIN_BEATS,
     set(v) { on = !!v; if (!on && ctx) { try { ctx.suspend(); } catch (e) { /* ignore */ } } },
     unlock() { revive(); ensure(); },
     asleep,
@@ -97,9 +102,7 @@ window.SND = (() => {
     hint() { bell(notes(16), 0, 0.12, 0.5); bell(notes(21), 0.1, 0.12, 0.5); },
     undo() { tone({ f0: 700, f1: 520, dur: 0.12, vol: 0.18, type: 'triangle' }); },
     win() {
-      // the fanfare's strong beats (it starts 10 ms in): the first timpani, the big brass note, the final chord
-      [['medium', 0.005], ['light', 0.715], ['heavy', 1.395]].forEach(([k, at]) => buzz(k, at));
-      buzz('success', 2.1);   // the very end of the win show
+      WIN_BEATS.forEach(([k, at]) => buzz(k, at));
       const c = ensure(); if (!c) return; hush(); winH = WinSound.play(c, master, WIN_GAIN); },
     // stops the win sound (a new game starts)
     hush,

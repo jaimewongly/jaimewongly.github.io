@@ -465,7 +465,14 @@
   // off its top edge with a little squash, tumbles off the nearer side and falls on down the screen; one that misses the card
   // just falls past. They are drawn behind the card, so its words and buttons stay clear. The beaten side's
   // pieces spin as they fall.
-  let rain = [], rainT = [], rainRaf = 0, rainLast = 0;
+  let rain = [], rainT = [], rainRaf = 0, rainLast = 0, rainT0 = 0, tapLast = 0;
+  // a piece lands on the card: a light tap, on the frame it bounces. Not every piece: at most one tap every
+  // 350 ms, and none right on one of the fanfare's own beats (two buzzes inside 40 ms and the second is lost)
+  function landTap() {
+    const now = performance.now(), t = (now - rainT0) / 1000 - 0.005;   // the beats fire 5 ms after their "at"
+    if (now - tapLast < 350 || SND.WIN_BEATS.some(([, at]) => Math.abs(t - at) < 0.07)) return;
+    tapLast = now; window.cozyHaptic && window.cozyHaptic('light');
+  }
   function stopRain() {
     rainT.forEach(clearTimeout); rainT = []; rain = [];
     cancelAnimationFrame(rainRaf); rainRaf = 0; $('party').innerHTML = '';
@@ -486,7 +493,7 @@
         b.vy = -(b.vy * 0.42 + 2.4);
         b.vx = out * Math.min(4.4, Math.abs(b.vx) * 0.5 + 1.7 + Math.random() * 1.2);
         b.va = b.vx * 0.045 * (b.spinny ? 1.8 : 1);
-        b.sq = 1; b.hit = true;
+        b.sq = 1; b.hit = true; landTap();
       }
       // the screen's sides hold a piece in, so one that tumbled off the card drops down beside it; once it is
       // past the top edge it drifts back in a little, and comes out from behind the card lower down the screen
@@ -503,6 +510,7 @@
   function party() {
     stopRain();
     if (reduced()) return;
+    rainT0 = performance.now(); tapLast = 0;
     const box = $('party'), s = $('board').getBoundingClientRect().width / 8, rnd = (a, b) => a + Math.random() * (b - a);
     const TYPES = ['p', 'p', 'p', 'n', 'b', 'r', 'q', 'k'], lost = G.you === 0 ? 'b' : 'w', kit = look();
     for (let i = 0; i < 30; i++) rainT.push(setTimeout(() => {
