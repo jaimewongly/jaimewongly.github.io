@@ -94,7 +94,8 @@ window.HowTo = (() => {
   document.addEventListener('DOMContentLoaded', () => {
     $('howNext').addEventListener('click', () => (step === STEPS.length - 1 ? close() : show(step + 1)));
     $('howBack').addEventListener('click', () => step > 0 && show(step - 1));
-    $('how').addEventListener('click', (e) => { if (e.target.id === 'how') close(); });
+    // a tap anywhere closes it, on the card or around it; only Back and Next step through (house rule, 2026-12-23)
+    $('how').addEventListener('click', (e) => { if (!e.target.closest('button')) close(); });
     document.addEventListener('keydown', (e) => {
       if ($('how').hidden) return;
       if (e.key === 'Escape') close();

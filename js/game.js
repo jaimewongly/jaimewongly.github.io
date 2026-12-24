@@ -131,11 +131,20 @@
   }
 
   /* ---------- layout ---------- */
+  const TABLET = matchMedia('(min-width: 700px) and (min-height: 700px)');   // iPad: the board grows to fill the screen
+  const SIDEWAYS = matchMedia('(min-width: 700px) and (min-height: 700px) and (orientation: landscape)');
   function layout() {
-    const vw = Math.min(document.documentElement.clientWidth, 640) - 16;
+    const big = TABLET.matches, W = document.documentElement.clientWidth;
+    if (SIDEWAYS.matches) {   // on its side: the board sits between the two side groups and takes the height
+      const hf = document.querySelector('.app > .hf'), below = hf ? hf.getBoundingClientRect().bottom + window.scrollY : 120;
+      const bw = Math.max(260, Math.min(820, W * 0.52, window.innerHeight - below - 30));
+      document.documentElement.style.setProperty('--bw', Math.floor(bw) + 'px');
+      return bw / (S.settings.size + 2 * LanternBoard.PAD);
+    }
+    const vw = Math.min(W, big ? 880 : 640) - 16;
     const top = $('wrap').getBoundingClientRect().top + window.scrollY;
-    const room = window.innerHeight - top - 92;   // leave room for the buttons below
-    const bw = Math.max(260, Math.min(600, vw, Math.max(room, Math.min(vw, 340))));
+    const room = window.innerHeight - top - (big ? 120 : 92);   // leave room for the buttons below
+    const bw = Math.max(260, Math.min(big ? 820 : 600, vw, Math.max(room, Math.min(vw, 340))));
     document.documentElement.style.setProperty('--bw', Math.floor(bw) + 'px');
     return bw / (S.settings.size + 2 * LanternBoard.PAD);
   }
