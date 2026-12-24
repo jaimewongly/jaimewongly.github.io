@@ -71,8 +71,8 @@
   function load() {
     let s = null; try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { s = null; }
     if (!isObj(s)) s = {};
-    const out = { pal: typeof s.pal === "string" && ID.test(s.pal) ? s.pal : "capy", lastStyle: STYLES[s.lastStyle] ? s.lastStyle : null, opts: { sound: true, dots: true }, rec: {}, winIdx: 0, seenHelp: !!s.seenHelp, game: null };
-    if (isObj(s.opts)) { if (typeof s.opts.sound === "boolean") out.opts.sound = s.opts.sound; if (typeof s.opts.dots === "boolean") out.opts.dots = s.opts.dots; }
+    const out = { pal: typeof s.pal === "string" && ID.test(s.pal) ? s.pal : "capy", lastStyle: STYLES[s.lastStyle] ? s.lastStyle : null, opts: { sound: true }, rec: {}, winIdx: 0, seenHelp: !!s.seenHelp, game: null };
+    if (isObj(s.opts)) { if (typeof s.opts.sound === "boolean") out.opts.sound = s.opts.sound; }
     if (isObj(s.rec)) for (const k of Object.keys(s.rec)) if (ID.test(k) && isObj(s.rec[k])) out.rec[k] = { w: +s.rec[k].w || 0, l: +s.rec[k].l || 0 };
     out.winIdx = Number.isInteger(s.winIdx) ? s.winIdx : 0;
     if (goodGame(s.game)) { out.game = s.game; if (!STYLES[out.game.style]) out.game.style = OLD_STYLE[out.game.pal] || "splashy"; }
@@ -252,7 +252,7 @@
     S.game = G; save();
     enter();
     say(pick(L("hide")));
-    hintLine("Drag a toy to move it, or tap it to turn it. Shuffle mixes them all up. Toys never touch, not even at a corner.");
+    hintLine("Drag a toy to move it, or tap it to turn it. Shuffle mixes them all up. Toys can sit side by side, just not on top of each other.");
   }
   function resume(g) {
     G = g; enter();
@@ -290,7 +290,6 @@
       const i = +k, r = Math.floor(i / N), c = i % N, kind = shots[i] ? (own ? "bonk" : "hit") : "miss";
       h += `<div class="mk mk-${kind}" data-i="${i}" style="--r:${r};--c:${c}">${ART[kind]()}</div>`;
     }
-    if (!own && S.opts.dots) for (const i of R.deduce(shots).water) h += `<div class="mk mk-nope" data-i="${i}" style="--r:${Math.floor(i / N)};--c:${i % N}">${ART.nope()}</div>`;
     return h;
   }
   // a square with a ripple, float or dot on it shows no wave mark underneath (they'd muddle together)
@@ -314,6 +313,7 @@
     }
     mine.querySelector(".toys").innerHTML = G.mine.map((t) => toyHtml(t)).join("");
     mine.querySelector(".marks").innerHTML = calm(marksHtml(G.their, true, G.mine));
+    if (!over) lastLook(); else mine.querySelectorAll(".mk-last").forEach((x) => x.remove());
     $("miniWrap").hidden = hiding;
     $("mineWrap").hidden = !document.body.classList.contains("wide") || hiding;
     $("shuffleBtn").hidden = $("readyBtn").hidden = !hiding;
@@ -387,7 +387,7 @@
     const d = drag; drag = null; showDrop(null);
     if (!d.moved) { if (!cancel) turnToy(d.t); return; }
     d.el.classList.remove("lifted"); d.el.style.transform = "";
-    if (cancel || !d.to) { nudge(d.el); SND.boop(); hintLine("Toys never touch, not even at a corner. Try another spot."); render(); return; }
+    if (cancel || !d.to) { nudge(d.el); SND.boop(); hintLine("That spot is taken by another toy. Try another one."); render(); return; }
     Object.assign(d.t, { r: d.to.r, c: d.to.c }); SND.place(); save(); render();
     hintLine("Lovely. Drag or tap more, or press Ready! when your harbour looks good.");
   }
@@ -414,7 +414,7 @@
     }
     if (best) { Object.assign(t, { v: !t.v, r: best.r, c: best.c }); SND.turn(); save(); render(); hintLine("No room to turn it right there, so it turned in the nearest free spot."); return; }
     const el = $("big").querySelector(`.toy[data-id="${t.id}"]`); nudge(el); SND.boop();
-    hintLine("No room to turn it anywhere: it would touch another toy. Drag a toy to make some room first.");
+    hintLine("No room to turn it anywhere: it would land on another toy. Drag a toy to make some room first.");
   }
   function wiggle(id) { const el = $("big").querySelector(`.toy[data-id="${id}"]`); if (!el || reduced()) return; el.classList.remove("wig"); void el.offsetWidth; el.classList.add("wig"); }
   function nudge(el) { if (!el || reduced()) return; el.classList.remove("nudge"); void el.offsetWidth; el.classList.add("nudge"); }
@@ -442,8 +442,22 @@
   });
   function focusCell(i) { const cells = $("big").querySelectorAll(".cell"); cells.forEach((x, j) => { x.tabIndex = j === i ? 0 : -1; }); cells[i].focus({ preventScroll: true }); }
 
+  // Jaime taps quickly: your tap counts the moment it lands; the friend's turn is short (about a second) and clear
+  // on your harbour; a tap during their turn hurries it to its result (never lost silently, never a second look),
+  // with a little "Capy's turn..." cue
+  let hurry = null, rush = false, stage = "", queued = -1;   // hurry: ends the friend's current pause early; rush: the rest go fast
+  const pause = (ms) => new Promise((ok) => { const t = setTimeout(done, rush ? 80 : reduced() ? Math.min(ms, 220) : ms); function done() { clearTimeout(t); hurry = null; ok(); } hurry = done; });
+  function theirTurnCue(i) {
+    const t = $("turn"); t.textContent = `${nameOf(G.pal)}'s turn...`;
+    if (!reduced()) { t.classList.remove("nudge"); void t.offsetWidth; t.classList.add("nudge"); }
+    // once their result is showing, your tap is kept and taken the moment it's your turn; before that it only hurries them
+    if (stage === "back" && i >= 0 && !(i in G.my)) queued = i;
+    rush = true; if (hurry) hurry();
+  }
   function yourLook(i) {
-    if (busy || G.turn !== "me" || G.phase !== "play") { if (G.turn === "them") hintLine(`Wait for ${nameOf(G.pal)} to look first.`); return; }
+    if (!G || G.phase !== "play") return;
+    if (G.turn !== "me") { theirTurnCue(i); return; }
+    if (busy) return;
     if (i in G.my) { SND.boop(); hintLine("You've looked there already. Try a square with no ripple or float."); return; }
     busy = true; aim = -1; clearAim();
     const found = !!R.toyAt(G.theirs, i);
@@ -454,38 +468,57 @@
     pop($("big"), i);
     tally();
     if (R.allFound(G.my)) { G.phase = "over"; G.winner = "me"; save(); end(); return; }
-    G.turn = "them"; save(); render();
-    hintLine(found ? "You found something! Squares diagonal to it can't hold a toy." : "Just water. Their turn now.");
+    G.turn = "them"; save();
+    hintLine(found ? "You found something! Toys are straight lines, so try right beside it." : "Just water.");
     theirTurn();
   }
   async function theirTurn() {
-    busy = true; render();
-    $("turn").textContent = `${nameOf(G.pal)}'s turn`;
-    const game = G;
-    await wait(reduced() ? 350 : 650);
-    if (G !== game || G.phase !== "play") return;
+    busy = true; rush = false; stage = "aim"; queued = -1; render();
+    const game = G, name = nameOf(G.pal), mine = $("mine");
+    $("turn").textContent = `${name}'s turn`;
+    // 1. a visible hand-over: your harbour lights up, and the friend thinks
+    mine.classList.add("their-go"); $("who").classList.add("thinking");
     say(pick(L("think"))); SND.think();
-    $("who").classList.add("thinking");
-    await wait(reduced() ? 400 : 700 + Math.random() * 500);
-    $("who").classList.remove("thinking");
-    if (G !== game || G.phase !== "play") return;
     const i = BOTS.pick(L("bot"), G.their);
+    await pause(300);
+    if (G !== game || G.phase !== "play") return;
+    // 2. their aim: a little target on the square they chose
+    const aimEl = document.createElement("div");
+    aimEl.className = "mk mk-their-aim"; aimEl.style.setProperty("--r", Math.floor(i / N)); aimEl.style.setProperty("--c", i % N);
+    mine.appendChild(aimEl);
+    await pause(350);
+    aimEl.remove(); $("who").classList.remove("thinking");
+    if (G !== game || G.phase !== "play") return;
+    // 3. the splash (or the plop on a toy), and a short line
     const found = !!R.toyAt(G.mine, i);
-    G.their[i] = found;
-    $("mine").querySelector(".marks").innerHTML = calm(marksHtml(G.their, true, G.mine));
-    ripple($("mine"), i, found); pop($("mine"), i);
+    G.their[i] = found; G.last = i;
+    mine.querySelector(".marks").innerHTML = calm(marksHtml(G.their, true, G.mine));
+    lastLook();
+    ripple(mine, i, found, true); pop(mine, i);
     if (found) { SND.plink(true); say(pick(L("meHit"))); hop(); } else { SND.splash(true); say(pick(L("meMiss"))); }
     tally();
-    if (R.allFound(G.their)) { G.phase = "over"; G.winner = "them"; save(); end(); return; }
-    await wait(reduced() ? 200 : 450);
+    if (R.allFound(G.their)) { mine.classList.remove("their-go"); G.phase = "over"; G.winner = "them"; save(); end(); return; }
+    save(); stage = "back";
+    await pause(350);
+    stage = "";
     if (G !== game) return;
+    // 4. back to you: the result stays marked on your harbour
+    mine.classList.remove("their-go");
     G.turn = "me"; busy = false; save(); render();
-    hintLine(found ? `${nameOf(G.pal)} found something in your harbour. Your turn!` : "Your turn!");
+    hintLine(found ? `${name} found something in your harbour. Your turn!` : `${name} found only water. Your turn!`);
+    if (queued >= 0) { const q = queued; queued = -1; yourLook(q); }
   }
-  function ripple(board, i, found) {
+  // the friend's latest look stays ringed on your harbour until their next one
+  function lastLook() {
+    const mine = $("mine"); mine.querySelectorAll(".mk-last").forEach((x) => x.remove());
+    if (!G || G.last === undefined || !(G.last in G.their)) return;
+    const el = document.createElement("div"); el.className = "mk mk-last"; el.style.setProperty("--r", Math.floor(G.last / N)); el.style.setProperty("--c", G.last % N);
+    mine.querySelector(".marks").appendChild(el);
+  }
+  function ripple(board, i, found, big) {
     if (reduced() || !ART.splashRing) return;
     const m = document.createElement("div");
-    m.className = "mk mk-ring" + (found ? " found" : "");
+    m.className = "mk mk-ring" + (found ? " found" : "") + (big ? " big" : "");
     m.style.setProperty("--r", Math.floor(i / N)); m.style.setProperty("--c", i % N);
     m.innerHTML = ART.splashRing();
     board.appendChild(m); setTimeout(() => m.remove(), 900);
@@ -501,7 +534,7 @@
     const el = document.createElement("div");
     el.className = "mk mk-aim"; el.style.setProperty("--r", Math.floor(aim / N)); el.style.setProperty("--c", aim % N);
     $("big").appendChild(el);
-    const open = Object.keys(G.my).some((k) => G.my[k] === true && !R.deduce(G.my).runs.flat().includes(+k));
+    const open = Object.keys(G.my).some((k) => G.my[k] === true && [[0, -1], [0, 1], [-1, 0], [1, 0]].some(([dr, dc]) => { const r = Math.floor(+k / N) + dr, c = +k % N + dc; return r >= 0 && c >= 0 && r < N && c < N && !((r * N + c) in G.my); }));
     hintLine(open ? "Toys are straight lines, so look right beside a find: this square is a good bet." : "This square could hold the most toys, counting every way they could still be hiding.");
     say(pick(L("hint")));
     focusCell(aim);
@@ -519,9 +552,16 @@
     let skipped = false, show = null;
     const skip = () => { skipped = true; if (show) show.skip(); finishReveal(); };
     host.hidden = false; host.className = "win-host catch";
-    const onTap = (e) => { if (e.type === "keydown" && !["Enter", " ", "Escape"].includes(e.key)) return; e.preventDefault && e.type === "keydown" && e.preventDefault(); skip(); };
+    // the quick taps that found the last toy mustn't skip the win (Jaime): taps and keys count only after a short grace,
+    // and then a little "Tap to skip" shows
+    const GRACE = 1200, t0 = performance.now();
+    hintLine();   // the reveal and the show speak for themselves; the end card brings its own line
+    const chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip"; chip.hidden = true; document.body.appendChild(chip);
+    const chipT = setTimeout(() => { if (ending === token) chip.hidden = false; }, GRACE);
+    const onTap = (e) => { if (e.type === "keydown" && !["Enter", " ", "Escape"].includes(e.key)) return; e.preventDefault && e.type === "keydown" && e.preventDefault();
+      if (performance.now() - t0 < GRACE) return; skip(); };
     host.addEventListener("pointerdown", onTap); document.addEventListener("keydown", onTap);
-    const cleanup = () => { host.removeEventListener("pointerdown", onTap); document.removeEventListener("keydown", onTap); host.hidden = true; host.className = "win-host"; host.innerHTML = ""; };
+    const cleanup = () => { clearTimeout(chipT); chip.remove(); host.removeEventListener("pointerdown", onTap); document.removeEventListener("keydown", onTap); host.hidden = true; host.className = "win-host"; host.innerHTML = ""; };
     await reveal(() => skipped || ending !== token);
     if (ending !== token) { cleanup(); return; }
     if (won && !skipped && window.WINS && WINS.list && WINS.list.length) {
@@ -592,14 +632,13 @@
   function drawHow() {
     // a tiny animated board: a look that finds nothing, then one that finds something (the last step stays put)
     $("how").innerHTML = `<div class="how-board">${Array.from({ length: 16 }, (_, k) => `<i class="hc${(Math.floor(k / 4) + k) % 2 ? " alt" : ""}"></i>`).join("")}
-      <div class="how-mk m1">${ART.miss()}</div><div class="how-mk m2">${ART.hit()}</div><div class="how-mk m3">${ART.nope()}</div><div class="how-mk m4">${ART.nope()}</div>
+      <div class="how-mk m1">${ART.miss()}</div><div class="how-mk m2">${ART.hit()}</div>
       <div class="how-tap"></div></div>`;
   }
   $("helpBtn").addEventListener("click", () => { drawHow(); $("help").showModal(); $("help").scrollTop = 0; });
   $("help").addEventListener("close", () => { if (!S.seenHelp) { S.seenHelp = true; save(); } });
-  $("setBtn").addEventListener("click", () => { $("optSound").checked = S.opts.sound; $("optDots").checked = S.opts.dots; $("settings").showModal(); });
+  $("setBtn").addEventListener("click", () => { $("optSound").checked = S.opts.sound; $("settings").showModal(); });
   $("optSound").addEventListener("change", (e) => { S.opts.sound = e.target.checked; SND.set(S.opts.sound); save(); if (S.opts.sound) SND.chime(); });
-  $("optDots").addEventListener("change", (e) => { S.opts.dots = e.target.checked; save(); if (G && G.phase !== "hide") render(); });
 
   // ---------------- start ----------------
   show("menu"); drawMenu(); fit();

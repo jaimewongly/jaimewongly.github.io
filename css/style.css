@@ -118,11 +118,24 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mk.just svg { animation: pop .35s ease-out; }
 .mk-drop { background: rgba(255, 250, 243, .55); box-shadow: inset 0 0 0 2px var(--outline); border-radius: 6px; }
 .mk-aim { border: 3px dashed #e86a86; border-radius: 9px; animation: aim 1.6s ease-in-out infinite; }
-.board.mini .mk-nope { display: none; }
 .mk-ring svg { animation: ring .8s ease-out forwards; }
+/* the friend's turn, on your harbour (Jaime: easy to miss before): the harbour lifts and gets a ring, a target shows
+   where they're aiming, a big splash lands, and their latest look stays ringed until their next one */
+.board.mini { transition: transform .18s ease-out; transform-origin: 100% 0; }
+.board.their-go { box-shadow: 0 0 0 3px var(--accent), 0 4px 0 var(--ledge); }
+.board.mini.their-go { transform: scale(1.2); z-index: 6; }   /* bigger, but not over the friend's speech bubble */
+.mk-their-aim { border: 2.5px solid var(--accent); border-radius: 50%; background: rgba(255, 250, 243, .45); transform: scale(1.6); animation: theiraim .35s ease-out both; z-index: 3; }
+.mk-last { box-shadow: inset 0 0 0 2px var(--accent); border-radius: 4px; }
+.mk-ring.big svg { animation: ringbig .75s ease-out forwards; }
+.turn { position: relative; z-index: 7; }   /* the turn line stays on top of your lifted harbour */
+.turn.nudge { animation: shake .3s; }
+.skip-chip { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; pointer-events: none;
+  background: var(--cream); color: var(--ink); border: 2px solid var(--outline); border-radius: 999px; padding: 3px 14px; font-weight: 500; font-size: 15px; animation: chipin .3s ease-out; }
+.skip-chip[hidden] { display: none; }
+@keyframes chipin { from { opacity: 0; } to { opacity: 1; } }
 /* the end: their toys come up out of the water */
 .toy.hidden-under { visibility: hidden; }
-.board.over .marks .mk-hit, .board.over .marks .mk-nope { opacity: 0; transition: opacity .4s; }   /* once the toys are up, the floats step aside */
+.board.over .marks .mk-hit { opacity: 0; transition: opacity .4s; }   /* once the toys are up, the floats step aside */
 .toy.rise > svg { animation: rise .9s cubic-bezier(.2, 1.3, .4, 1) both; }
 .toy.plop > svg { animation: plop .8s cubic-bezier(.3, 1.4, .5, 1) both; }
 .toy.bob > svg, .board .toy.is-duck > svg .duck-body { transform-box: fill-box; transform-origin: 50% 90%; }
@@ -163,8 +176,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .how-mk svg { width: 100%; height: 100%; display: block; }
 .how-mk.m1 { left: calc(5px + var(--hs) * 1); top: calc(5px + var(--hs) * 0); }
 .how-mk.m2 { left: calc(5px + var(--hs) * 2); top: calc(5px + var(--hs) * 2); }
-.how-mk.m3 { left: calc(5px + var(--hs) * 1); top: calc(5px + var(--hs) * 1); }
-.how-mk.m4 { left: calc(5px + var(--hs) * 3); top: calc(5px + var(--hs) * 3); }
 .how-tap { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: rgba(255, 250, 243, .9); border: 2.5px solid var(--outline);
   left: calc(5px + var(--hs) * 2.5 - 9px); top: calc(5px + var(--hs) * 2.5 - 9px); opacity: 0; }
 
@@ -179,7 +190,7 @@ body.wide .board.side .cell { pointer-events: none; }
 .hf-orn .orn-bob { transform-box: fill-box; transform-origin: 50% 90%; animation: float 3.2s ease-in-out infinite; }
 .panel-pal svg, .pal-card[aria-checked="true"] .head svg { animation: palbob 2.8s ease-in-out infinite; transform-origin: 50% 95%; }
 .how-mk.m1 { animation: how1 6s ease-in-out infinite; } .how-mk.m2 { animation: how2 6s ease-in-out infinite; }
-.how-mk.m3, .how-mk.m4 { animation: how3 6s ease-in-out infinite; } .how-tap { animation: howtap 6s ease-in-out infinite; }
+.how-tap { animation: howtap 6s ease-in-out infinite; }
 @keyframes float { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-5%) rotate(-3deg); } }
 @keyframes palbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 @keyframes hop { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-12%) scale(1.03, .97); } 65% { transform: translateY(0) scale(1.04, .94); } }
@@ -189,13 +200,14 @@ body.wide .board.side .cell { pointer-events: none; }
 @keyframes wig { 25% { transform: rotate(-10deg); } 60% { transform: rotate(8deg); } 100% { transform: rotate(0); } }
 @keyframes aim { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
 @keyframes ring { 0% { transform: scale(.5); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes ringbig { 0% { transform: scale(.4); opacity: 1; } 100% { transform: scale(2.6); opacity: 0; } }
+@keyframes theiraim { 0% { transform: scale(2.6); opacity: 0; } 100% { transform: scale(1.6); opacity: 1; } }
 @keyframes rise { 0% { transform: translateY(40%) scale(.6, .3); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; opacity: 1; } }
 @keyframes plop { 0% { transform: translateY(-160%); opacity: 0; } 20% { opacity: 1; } 70% { transform: translateY(6%) scale(1.08, .9); } 100% { transform: none; opacity: 1; } }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8%); } }
 @keyframes card { 0% { transform: translateX(-50%) scale(.85); opacity: 0; } 100% { transform: translateX(-50%) scale(1); opacity: 1; } }
 @keyframes how1 { 0%, 12% { opacity: 0; transform: scale(.6); } 20%, 100% { opacity: 1; transform: none; } }
 @keyframes how2 { 0%, 44% { opacity: 0; transform: scale(.6); } 54%, 100% { opacity: 1; transform: none; } }
-@keyframes how3 { 0%, 60% { opacity: 0; } 70%, 100% { opacity: 1; } }
 @keyframes howtap { 0%, 4% { opacity: 0; left: calc(5px + var(--hs) * 1.5 - 9px); top: calc(5px + var(--hs) * .5 - 9px); } 8%, 14% { opacity: 1; left: calc(5px + var(--hs) * 1.5 - 9px); top: calc(5px + var(--hs) * .5 - 9px); }
   18% { opacity: 0; } 32% { opacity: 0; left: calc(5px + var(--hs) * 2.5 - 9px); top: calc(5px + var(--hs) * 2.5 - 9px); } 38%, 46% { opacity: 1; left: calc(5px + var(--hs) * 2.5 - 9px); top: calc(5px + var(--hs) * 2.5 - 9px); } 50%, 100% { opacity: 0; left: calc(5px + var(--hs) * 2.5 - 9px); top: calc(5px + var(--hs) * 2.5 - 9px); } }
 @media (prefers-reduced-motion: reduce) {
