@@ -221,9 +221,12 @@ button.modecard[aria-checked="true"]::after {
   .boardwrap { grid-row: 2 / 8; }
 }
 
-/* house top spacing (2026-12-23): the title plate starts 26px below the notch (28 here, so the little LED over
-   its corner keeps 6px clear of the notch) */
-.app > .hf { padding-top: 28px; }
+/* house top spacing (2026-12-23): under a notch the title plate starts 26px below it (28 here, so the little LED over
+   its corner keeps 6px clear of the notch); with no notch the page keeps its old spacing */
+.app { padding-top: max(18px, calc(env(safe-area-inset-top) + min(14px, env(safe-area-inset-top) * 100))); }
+@media (max-width: 420px) { .app { padding-top: max(12px, calc(env(safe-area-inset-top) + min(14px, env(safe-area-inset-top) * 100))); } }
+@media (min-width: 700px) { .app { padding-top: max(18px, calc(env(safe-area-inset-top) + min(10px, env(safe-area-inset-top) * 100))); } }
+@media (min-width: 900px) and (min-height: 560px) and (orientation: landscape) { .app { padding-top: env(safe-area-inset-top); } .app > .hf { padding-top: 28px; } }
 
 /* ---------- iPad upright (2026-12-23): one column like a phone, but the board grows to fill the screen
    (game.js) and the pickers and buttons grow with it ---------- */
