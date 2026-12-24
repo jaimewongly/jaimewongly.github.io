@@ -240,7 +240,7 @@
   // every plaything: [name, x, y of its sparkle in scene units, has a wiggle of its own]
   const TOYS = {
     aquarium: [["feed", 196, 96, 0], ["chest", 316, 540, 1], ["crab", 190, 578, 1], ["stone", 286, 566, 1], ["glass", 30, 210, 0]],
-    cafe: [["bell", 196, 384, 1], ["cup", 300, 606, 1], ["jar", 252, 352, 1], ["window", 300, 176, 0]],
+    cafe: [["menus", 146, 64, 1], ["bell", 196, 384, 1], ["cup", 300, 606, 1], ["jar", 252, 352, 1], ["window", 300, 176, 0]],
     bugzoo: [["fruit", 300, 962, 0], ["flower", 128, 786, 1], ["trunk", 196, 620, 0], ["canopy", 250, 112, 0]],
   };
   // who gives the tip, and where the bubble sits (scene units: its foot, or in the bug zoo its top): Rosie behind the
@@ -276,6 +276,7 @@
   const flash = (sc, c, ms) => { sc.classList.remove(c); void sc.offsetWidth; sc.classList.add(c); setTimeout(() => sc.classList.remove(c), ms); };
   function cafePlay(sc, what) {
     tried("cafe", what);
+    if (what === "menus") { blip("tap"); openCard({ type: "menus" }); return; }
     if (what === "bell") { if (!ready("bell", 3500)) return; blip("ding"); flash(sc, "ding", 800); if (server) { setTimeout(() => { if (document.contains(sc)) flash(sc, "hello", 2100); }, 450); babble(); setTimeout(() => buzz("light"), 500); } }
     else if (what === "cup") { if (!guest || !ready("cup", 3500)) return; blip("sip"); flash(sc, "sip", 3400); }
     else if (what === "jar") { if (!ready("jar", 2600)) return; blip("pop"); flash(sc, "jar", 1900); }
@@ -389,14 +390,16 @@
       if (wh && wh.found && clock > nextSpout) { nextSpout = clock + 20; for (let j = 0; j < 5; j++) bit("mu-pbub", wh.x + wh.dir * wh.w * .13 + (j % 2 ? 3 : -3), wh.y - wh.w * .2, (j - 2) * 1.6, -20 - j * 2, 2.6, j * .22); }
       fish.forEach((f) => {
         f.t += dt;
+        if (f.hungry && clock > f.hungry) { f.hungry = 0; if (f.mode === "swim" && flakes.length) { f.mode = "feed"; f.dt = 0; f.eat = 0; f.nap = 0; f.wait = 0; f.turned = true; } }
         if (f.mode === "feed") {
           // its own flake (never one another feeder is after), two bites at most, and never longer than a few seconds
           f.dt += dt; let best = null, bd = 1e9; flakes.forEach((b) => { if (b.gone || (b.by && b.by !== f && b.by.mode === "feed")) return; const d = Math.hypot(b.x - f.x, b.y - f.y); if (d < bd) { bd = d; best = b; } });
+          if (f.nap > 0) { f.nap -= dt; return; }   // a moment to munch
           if (!best || f.dt > 9 || f.eat >= 2) { f.mode = "swim"; return; }
           best.by = f;
           let side = Math.abs(best.x - f.x) > 5 ? sign(best.x - f.x) : f.dir; if (best.x - side * f.w * .36 < T.left + f.w * .3) side = -1; else if (best.x - side * f.w * .36 > T.right - f.w * .3) side = 1;
           const far = seek(f, best.x - side * f.w * .36, best.y, f.w >= 120 ? 34 : 52, dt); if (far < 12) f.dir = side;
-          if (far < 4) { f.eat++; best.gone = true; best.life = Math.min(best.life, best.age + .15); const a = f.mv.firstElementChild; if (a) { a.classList.remove("nib"); void a.offsetWidth; a.classList.add("nib"); } blip("nib"); }
+          if (far < 4) { f.eat++; f.nap = .8; best.gone = true; best.life = Math.min(best.life, best.age + .15); const a = f.mv.firstElementChild; if (a) { a.classList.remove("nib"); void a.offsetWidth; a.classList.add("nib"); } blip("nib"); }
         } else if (f.mode === "dart") {   // away from the tap, quick; then back for a curious look; then on with the day
           f.dt += dt;
           if (f.dt < 1.1) seek(f, f.ax, f.ay, 95, dt); else if (f.dt < 4) { const far = seek(f, f.px, f.py, 26, dt); if (far < 2 && f.dt < 3) f.dt = 3; } else f.mode = "swim";
@@ -436,7 +439,7 @@
       const [cx, cy, crr] = T.play.chest, [sx, sy, sr] = T.play.stone;
       if (Math.hypot(x - cx, y - cy) < crr) { tried("aquarium", "chest"); if (ready("chest", 5200)) { blip("creak"); flash(sc, "chest", 4200); if (!still) for (let j = 0; j < 7; j++) bit("mu-pbub", cx + (j - 3) * 5, cy - 22, (j - 3) * 2.2, -24 - (j % 3) * 5, 2.4, .25 + j * .08); } return true; }
       if (Math.hypot(x - sx, y - sy) < sr) { tried("aquarium", "stone"); if (ready("stone", 6000)) { blip("pop");
-        if (!still) { bit("mu-bigbub", sx, sy - 14, 0, -30, 60); const big = bits[bits.length - 1]; big.big = true; swimmers().map((f) => [Math.hypot(f.x - sx, f.y - sy), f]).sort((a, b) => a[0] - b[0]).slice(0, 3).forEach(([, f], k) => { f.mode = "chase"; f.big = big; f.off = (k - 1) * 44; f.wait = 0; f.turned = true; }); } } return true; }
+        if (!still) { bit("mu-bigbub", sx, sy - 14, 0, -52, 60); const big = bits[bits.length - 1]; big.big = true; swimmers().map((f) => [Math.hypot(f.x - sx, f.y - sy), f]).sort((a, b) => a[0] - b[0]).slice(0, 3).forEach(([, f], k) => { f.mode = "chase"; f.big = big; f.off = (k - 1) * 44; f.wait = 0; f.turned = true; }); } } return true; }
       if (x < T.left + 26 || x > T.right - 26 || y < T.surface - 20) {   // the glass
         tried("aquarium", "glass"); if (still || !ready("glass", 3200)) return true; blip("tap");
         swimmers().filter((f) => Math.hypot(f.x - x, f.y - y) < 150).forEach((f, k, all) => { f.mode = "dart"; f.dt = 0; const d = Math.hypot(f.x - x, f.y - y) || 1; f.ax = Math.max(T.left + 40, Math.min(T.right - 40, f.x + (f.x - x) / d * 110)); f.ay = Math.max(T.top - 30, Math.min(T.bottom + 30, f.y + (f.y - y) / d * 60)); f.px = Math.max(T.left + 46, Math.min(T.right - 46, x + (x < 195 ? 1 : -1) * (30 + f.w * .5))); f.py = Math.max(T.top - 30, Math.min(T.bottom + 40, y + (k - (all.length - 1) / 2) * 46)); f.wait = 0; f.turned = true; });   // each comes back to its own spot by the glass, one above the other
@@ -449,7 +452,7 @@
       // a little shaker tips over the water above the tap, and six flakes drift down from it, spread well apart
       const sx = Math.max(T.left + 30, Math.min(T.right - 30, x)); bit("mu-shaker", sx, T.surface - 20, 0, 0, 1.5);
       for (let j = 0; j < 6; j++) bit("mu-flake f" + (j % 3), Math.max(T.left + 12, Math.min(T.right - 12, sx + (j - 2.5) * 15 + (Math.random() - .5) * 8)), T.surface + 2 + Math.random() * 8, 0, 13 + Math.random() * 6, 22, .35 + j * .09);
-      fish.filter((f) => (f.kind === "lane" || f.kind === "surface") && f.mode === "swim").map((f) => [Math.hypot(f.x - x, (f.y - T.surface) * .6), f]).sort((a, b) => a[0] - b[0]).slice(0, 4).forEach(([, f]) => { f.mode = "feed"; f.dt = 0; f.eat = 0; f.wait = 0; f.turned = true; });
+      fish.filter((f) => (f.kind === "lane" || f.kind === "surface") && f.mode === "swim").map((f) => [Math.hypot(f.x - x, (f.y - T.surface) * .6), f]).sort((a, b) => a[0] - b[0]).slice(0, 4).forEach(([, f], k) => { f.hungry = clock + 1.3 + k * .7; });   // they notice one after another, once the flakes are drifting down
       tried("aquarium", "feed"); blip("drop"); return true;
     }
     let last = 0;
@@ -485,9 +488,16 @@
   // ---------- the plaque card and the credits card ----------
   let card = null, lastFocus = null;   // card: { type: "item", i } or { type: "person", name }
   const NAMES = Object.keys(A.PEOPLE);
+  // the other games' own menu pages, opened from the café's MENUS button: [game folder, game name, what is on it].
+  // Each page has a back button that comes back to the café when it is opened with ?from=museum.
+  const MENUS = [["cake-stacks", "Cake Stacks", "every cake in the caf\u00e9"], ["sweet-sleuth", "Sweet Sleuth", "every chocolate in the shop"], ["snug-lunch", "Snug Lunch", "every food in the kitchen"],
+    ["cookie-box", "Cookie Box", "every cookie in the bakery"], ["kakuro", "Dim Sums", "every dish on the cart"]];
   function cardHtml() {
     const nav = (n, of, what) => `<div class="nav"><button type="button" data-step="-1" aria-label="Previous ${what}">${A.ICON.back}</button><span>${n} of ${of}</span><button type="button" data-step="1" aria-label="Next ${what}">${A.ICON.next}</button></div>`;
     const close = `<button type="button" class="close" data-close>Close</button>`;
+    if (card.type === "menus") return `<p class="eyebrow">From the other games</p><h2 id="mu-card-h">Menus</h2><span class="flo">${A.ICON.flourish}</span>
+      <p class="fact">Every treat you have met in each game. Tap a menu to open it.</p>
+      <div class="mu-menu-list">${MENUS.map(([id, name, what]) => `<a class="mu-menu-row" href="../${id}/menu.html?from=museum${G.q ? "&museum=1" : ""}"><img src="img/${id}.jpg" alt="" loading="lazy"><span><b>${esc(name)}</b><small>${esc(what)}</small></span>${A.ICON.next}</a>`).join("")}</div>${close}`;
     if (card.type === "person") {
       const p = A.PEOPLE[card.name];
       return `<div class="art person"><svg viewBox="-16 -26 132 164" aria-hidden="true">${A.framed(card.name)}</svg></div>
@@ -547,7 +557,7 @@
       if (e.key === "ArrowLeft") { step(-1); return; }
       if (e.key === "ArrowRight") { step(1); return; }
       if (e.key === "Tab") {   // keep the keyboard inside the card
-        const f = [...$("mu-card").querySelectorAll("button")]; if (!f.length) return;
+        const f = [...$("mu-card").querySelectorAll("button, a[href]")]; if (!f.length) return;
         const first = f[0], last = f[f.length - 1], at = document.activeElement;
         if (e.shiftKey && (at === first || at === $("mu-card"))) { e.preventDefault(); last.focus(); }
         else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }

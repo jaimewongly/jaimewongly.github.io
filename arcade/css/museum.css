@@ -321,3 +321,15 @@ body.mu-open { overflow: hidden; }
   .mu-flake { width: 13px; height: 10px; margin: -5px 0 0 -6.5px; } .mu-shaker { width: 30px; height: 38px; margin: -19px 0 0 -15px; } .mu-pbub { width: 10px; height: 10px; }
 }
 @media (min-width: 900px) and (min-height: 900px) { :root { --col: 720px; } }
+
+/* the café's MENUS button (drawn in the wall art) and its picker card */
+.mu-menus .mu-menus-in { transition: transform .08s; }
+.mu-menus:active .mu-menus-in { transform: translateY(3px); } .mu-menus:active .mu-menus-ledge { opacity: 0; }
+.mu-scene.hint-menus .mu-menus-in { animation: mu-jig .5s ease-in-out 2; }
+.mu-menu-list { display: grid; gap: 8px; width: 100%; margin-top: 10px; }
+.mu-menu-row { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 5px 10px 5px 6px; border-radius: 14px; background: var(--cream); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); color: inherit; text-decoration: none; text-align: left; }
+.mu-menu-row:active { transform: translateY(3px); box-shadow: none; }
+.mu-menu-row img { width: 44px; height: 44px; flex: none; object-fit: cover; border-radius: 9px; border: 2px solid var(--ink); background: var(--gold); }
+.mu-menu-row span { flex: 1; min-width: 0; display: grid; } .mu-menu-row b { font-size: 16px; font-weight: 900; line-height: 1.15; } .mu-menu-row small { font-size: 12px; font-weight: 700; color: #6b4a2a; }
+.mu-menu-row > svg { width: 18px; height: 18px; flex: none; }
+@media (prefers-reduced-motion: reduce) { .mu-menus .mu-menus-in { animation: none !important; transition: none; } }

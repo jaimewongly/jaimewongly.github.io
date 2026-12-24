@@ -292,12 +292,16 @@
     const flags = (() => { const cols = ["#f39a8b", "#ffe08a", "#bfe7e4", CREAM, "#f6b3a6", "#8fcf8a"]; let s = "", d = "M-6,22"; const N = 13;
       for (let i = 0; i < N; i++) { const x = 15 + i * 30, y = 22 + 12 * Math.sin(Math.PI * ((i % 6.5) / 6.5)); d += ` L${x},${y.toFixed(1)}`; s += `<path d="M${x - 9},${(y - 1).toFixed(1)} L${x + 9},${(y - 1).toFixed(1)} L${x},${(y + 17).toFixed(1)} Z" fill="${cols[i % cols.length]}" ${S(1.9)}/>`; }
       return `<path d="${d} L396,22" fill="none" ${S(2)}/>${s}`; })();
-    const menu = `<g transform="translate(24 54)"><rect x="0" y="3" width="124" height="74" rx="6" fill="${INK}"/><rect x="0" y="0" width="124" height="74" rx="6" fill="${WOOD2}" ${S(2.4)}/><rect x="6" y="6" width="112" height="62" rx="3" fill="#6b4a3a" ${S(1.8)}/>
-      ${txt(62, 22, "MENU", 12, { fill: "#fff1dc", ls: "2" })}<path d="M30,27 H94" stroke="#f6cf8a" stroke-width="1.6" stroke-linecap="round"/>
-      <g fill="none" stroke="#fff1dc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M17,36 h9 v3 c0,3 -2,4 -4.5,4 s-4.5,-1 -4.5,-4 Z M26,37 c3,0 3,4 0,4"/><path d="M34,40 H70"/><path d="M78,40 h1 M84,40 h1 M90,40 h1 M96,40 h10"/>
-        <path d="M16,56 c0,-6 11,-6 11,0 Z M17.5,56 h8"/><path d="M34,53 H62"/><path d="M78,53 h1 M84,53 h1 M90,53 h1 M96,53 h10"/></g>
-      <path d="M100,16 l1.8,3.6 l4,.6 l-2.9,2.8 l.7,4 l-3.6,-1.9 l-3.6,1.9 l.7,-4 l-2.9,-2.8 l4,-.6 Z" fill="#f6cf8a"/></g>`;
+    // the MENUS button: three little gold-framed menus (the other games' own) over a brass plate. The page opens a
+    // picker of every game's menu from it. A pressed look and the hint wiggle are in the stylesheet (.mu-menus).
+    const card = (x, y, rot, c, pic) => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-17" y="-22" width="34" height="46" rx="3.500" fill="${INK}"/><rect x="-17" y="-24" width="34" height="46" rx="3.500" fill="${GOLD}" ${S(2)}/><rect x="-12.500" y="-19.500" width="25" height="37" rx="1.500" fill="${CREAM}" ${S(1.5)}/>
+      <rect x="-9" y="-16" width="18" height="5" rx="2.500" fill="${c}"/>${pic}<path d="M-8,7 H8 M-8,12 H4" stroke="#c9a27c" stroke-width="1.800" stroke-linecap="round"/></g>`;
+    const menu = `<g transform="translate(22 52)" class="mu-play mu-menus" data-play="menus"><rect x="-4" y="-6" width="134" height="94" fill="transparent"/><g class="mu-menus-in">
+      ${card(24, 26, -9, "#e86a86", `<path d="M-6,3 V-4 Q0,-9 6,-4 V3 Z" fill="#f7b3c5" ${S(1.3)}/><circle cx="0" cy="-8" r="1.800" fill="#e8604e"/>`)}
+      ${card(100, 26, 9, "#3f9a85", `<path d="M-7,3 C-7,-7 7,-7 7,3 Z" fill="#fff" ${S(1.3)}/><path d="M-3,-2 q3,-3 6,0" fill="none" ${S(1.1)}/>`)}
+      ${card(62, 22, 0, "#b5523f", `<rect x="-6" y="-8" width="12" height="11" rx="3" fill="#8a5c40" ${S(1.3)}/><path d="M-3,-4 q3,-3 6,0" fill="none" stroke="#e3b98a" stroke-width="1.300" stroke-linecap="round"/>`)}
+      <rect x="10" y="57" width="104" height="24" rx="7" fill="${INK}" class="mu-menus-ledge"/><rect x="10" y="53" width="104" height="24" rx="7" fill="${BRASS}" ${S(2.4)}/><rect x="13.500" y="56.500" width="97" height="17" rx="4" fill="none" stroke="${BRASS2}" stroke-width="1.200"/>
+      ${txt(57, 70, "MENUS", 13, { ls: "2" })}<path d="M94,60.500 l5,4.500 l-5,4.500" fill="none" ${S(2.4)} stroke-linecap="round"/></g></g>`;
     const SY = 116;
     const shelf = `<g><rect x="186" y="${SY + 2.5}" width="184" height="9" rx="3" fill="${INK}"/><rect x="186" y="${SY}" width="184" height="9" rx="3" fill="${WOOD2}" ${S(2.2)}/><path d="M204,${SY + 9} l0,7 l8,-7 M352,${SY + 9} l0,7 l-8,-7" fill="none" ${S(2.2)}/>
       ${cup(206, SY, CREAM)}${cup(206, SY - 12, "#bfe7e4")}${cup(232, SY, "#ffe08a")}
