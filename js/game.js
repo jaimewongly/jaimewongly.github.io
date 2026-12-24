@@ -256,7 +256,7 @@
     if (!yourTurn()) { if (!G.over && mine(s)) { SND.nope(); tip(`Wait for <b>${PALS[G.pal].name}</b> to move first.`); } return; }
     if (sel >= 0 && targets.includes(s)) { tryMove(sel, s, false); return; }
     if (mine(s)) {
-      if (s !== sel) { SND.pick(); select(s); }
+      if (s !== sel) { SND.pick(); SND.buzz('select'); select(s); }
       drag = { s, x: e.clientX, y: e.clientY, on: false, id: e.pointerId };
       $('board').setPointerCapture(e.pointerId);
       return;
@@ -295,6 +295,7 @@
     anim = viaDrag ? null : { from: m.from, to: m.to, ms: byBot ? 260 : 170 };
     const check = pos.inCheck();
     if (m.flag === 'k' || m.flag === 'q') SND.castle(); else if (m.cap) SND.capture(byBot); else SND.move(byBot);
+    if (!byBot) SND.buzz(m.cap || check ? 'medium' : 'light');   // your moves only: the pal's moves stay still
     if (m.promo) setTimeout(() => SND.promote(), 120);
     if (check) setTimeout(() => SND.check(), 150);
     const P = PALS[G.pal];
@@ -342,7 +343,7 @@
     for (let i = 0; i < n; i++) { G.pos.unmake(); G.hist.pop(); G.sans.pop(); }
     // if you're black and everything was undone, the bot plays its first move again
     sel = -1; targets = []; G.hint = null;
-    SND.undo(); say(pick(PALS[G.pal].undo));
+    SND.undo(); SND.buzz('light'); say(pick(PALS[G.pal].undo));
     render(); persist();
     if (G.pos.turn !== G.you) botMove(); else tipNow();
   });
@@ -438,7 +439,7 @@
         { transform: `rotate(${tip * 0.9}deg)`, offset: 0.84, easing: 'ease-in' },
         { transform: `rotate(${tip}deg)` },
       ], { duration: D, delay: DELAY, fill: 'backwards' });
-      const thunk = setTimeout(() => SND.thunk(), DELAY + D * 0.72);
+      const thunk = setTimeout(() => { SND.thunk(); SND.buzz('heavy'); }, DELAY + D * 0.72);   // the mated king hits the board
       cardT = setTimeout(showCard, 1500);
       setTimeout(() => {
         if (G.over !== st || $('endCard').hidden === false) return;

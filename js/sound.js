@@ -72,7 +72,18 @@ window.SND = (() => {
   let winH = null;
   const hush = () => { if (winH) { winH.stop(); winH = null; } };
 
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts (sounds start at currentTime + 0.005 + at). Buzzes follow
+  // their own switch, not the sound switch, so they come before any "sound off" check.
+  const OFFSET = 0.005;
+  function buzz(kind, at = 0) {
+    if (!window.cozyHaptic) return;
+    const ms = Math.round((OFFSET + at) * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
+
   return {
+    buzz,
     set(v) { on = !!v; if (!on && ctx) { try { ctx.suspend(); } catch (e) { /* ignore */ } } },
     unlock() { revive(); ensure(); },
     asleep,
@@ -85,7 +96,11 @@ window.SND = (() => {
     nope() { tone({ f0: 620, f1: 470, dur: 0.16, vol: 0.22, type: 'triangle', attack: 0.01 }); },
     hint() { bell(notes(16), 0, 0.12, 0.5); bell(notes(21), 0.1, 0.12, 0.5); },
     undo() { tone({ f0: 700, f1: 520, dur: 0.12, vol: 0.18, type: 'triangle' }); },
-    win() { const c = ensure(); if (!c) return; hush(); winH = WinSound.play(c, master, WIN_GAIN); },
+    win() {
+      // the fanfare's strong beats (it starts 10 ms in): the first timpani, the big brass note, the final chord
+      [['medium', 0.005], ['light', 0.715], ['heavy', 1.395]].forEach(([k, at]) => buzz(k, at));
+      buzz('success', 2.1);   // the very end of the win show
+      const c = ensure(); if (!c) return; hush(); winH = WinSound.play(c, master, WIN_GAIN); },
     // stops the win sound (a new game starts)
     hush,
     // the mated king tips over: a low wooden thunk on the board, then a small bounce knock
