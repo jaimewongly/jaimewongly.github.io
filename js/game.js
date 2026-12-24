@@ -41,22 +41,34 @@
   const BAKED = [{ id: 'capy', name: 'Capy' }, { id: 'pip', name: 'Pip' }, { id: 'gator', name: 'Pickle' }];
   let CAST = BAKED.slice();
   const art = {};
-  const nameOf = (id) => (CAST.find((f) => f.id === id) || BAKED.find((f) => f.id === id) || { name: 'Your friend' }).name;
+  const nameOf = (id) => (CAST.find((f) => f.id === id) || BAKED.find((f) => f.id === id) || { name: (SAVE.names && SAVE.names[id]) || 'Your friend' }).name;
   const friendSvg = (id) => art[id] || (window.FRIEND_ART || {})[id] || '';
   const faceSvg = (id) => friendSvg(id).replace(/viewBox="[^"]*"/, 'viewBox="12 22 176 176"');
-  if (!ID.test(SAVE.friend || '') || !friendSvg(SAVE.friend)) SAVE.friend = 'capy';
+  // A friend from the closet's wider cast has no drawing until the closet has loaded, so the choice is kept
+  // until then (it used to fall back to Capy on every visit). Only a friend the closet does not know goes back to Capy.
+  if (!ID.test(SAVE.friend || '')) SAVE.friend = 'capy';
+  if (!SAVE.names || typeof SAVE.names !== 'object' || Array.isArray(SAVE.names)) SAVE.names = {};
+  const settleFriend = () => {
+    if (!friendSvg(SAVE.friend)) { SAVE.friend = 'capy'; persist(); }
+    drawFriend();
+    if (phase === 'menu') {
+      if (SAVE.game) $('contBtn').textContent = SAVE.game.duo ? `Carry on with ${nameOf(SAVE.game.friend)}` : 'Carry on';
+      say(`${nameOf(SAVE.friend)}: "Ooh, bowling! Shall I just cheer, or take turns with you?"`);
+    }
+  };
   (function closet() {
     const s = document.createElement('script'); s.async = true; s.src = '../dress-up/js/visit.js';
     s.onload = () => {
-      const V = window.COZY_VISIT; if (!V || !V.ready) return;
+      const V = window.COZY_VISIT; if (!V || !V.ready) return settleFriend();
       V.ready.then(() => {
         const list = (V.friends() || []).filter((f) => f && ID.test(f.id) && f.name);
         for (const f of list) { try { const svg = V.drawFriend(f.id); if (svg) art[f.id] = svg; } catch (e) { /* keep the stand-in */ } }
         const got = list.filter((f) => art[f.id]).map((f) => ({ id: f.id, name: f.name }));
-        if (got.length) { CAST = got; drawFriend(); }
-      }).catch(() => {});
+        if (got.length) CAST = got;
+        settleFriend();
+      }).catch(settleFriend);
     };
-    s.onerror = () => {};
+    s.onerror = settleFriend;
     document.head.appendChild(s);
   })();
   // the friend's ways of bowling: how steady their aim is. Never named in the game; a new one each game.
@@ -125,7 +137,8 @@
   }
   $('palList').addEventListener('click', (e) => {
     const b = e.target.closest('.pal-card'); if (!b) return;
-    SAVE.friend = b.dataset.k; persist(); $('pals').close(); drawFriend();
+    SAVE.friend = b.dataset.k; SAVE.names = { [SAVE.friend]: nameOf(SAVE.friend) }; if (SAVE.game) SAVE.names[SAVE.game.friend] = nameOf(SAVE.game.friend);
+    persist(); $('pals').close(); drawFriend();
     if (phase === 'menu') say(`${nameOf(SAVE.friend)}: "Ooh, bowling! Shall I just cheer, or take turns with you?"`);
   });
   const openPals = () => { drawPals(); $('pals').showModal(); };
@@ -228,7 +241,7 @@
       if (S.gutter) line = me ? pick(['The gutter wanted a turn! Next one.', 'Whoops, off for a wander. It happens to everyone!', 'Into the gutter it goes. No bother at all!']) : pick(['Whoops! Mine went for a wander.', 'Oh! Into the gutter. Hee hee.']);
       else if (n === 0) line = me ? pick(['Ooh, so close! Just past them.', 'A whisker away!']) : 'So close! Just past them.';
       else if (n >= 8) line = me ? pick([`${n} down! Lovely roll.`, `${n}! So nearly all of them.`]) : `${n} for me!`;
-      else line = me ? pick([`${n} down!`, `That's ${n}. Nice!`, `${n} pins!`]) : pick([`${n} for me!`, `I got ${n}.`]);
+      else line = me ? pick([`${n} down!`, `That's ${n}. Nice!`, n === 1 ? '1 pin!' : `${n} pins!`]) : pick([`${n} for me!`, `I got ${n}.`]);
       say(`${nm}: "${line}"`);
       after(S.gutter ? 0.7 : 0.9, tidy);
     }
@@ -369,7 +382,7 @@
   }
   document.addEventListener('pointerdown', tapAnywhere);
   document.addEventListener('keydown', (e) => {
-    if (show && ['Enter', ' ', 'Escape'].includes(e.key) && performance.now() - show.at >= GRACE * 1000) { e.preventDefault(); endShow(); return; }
+    if (show && !document.querySelector('dialog[open]') && ['Enter', ' ', 'Escape'].includes(e.key) && performance.now() - show.at >= GRACE * 1000) { e.preventDefault(); endShow(); return; }
     // keyboard bowling: arrows slide the ball, up or space rolls it straight (hold shift for a faster roll)
     if (phase !== 'aim' || aim.slide > 0.05 || document.querySelector('dialog[open]') || (e.target.closest && e.target.closest('button, a, input'))) return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); aim.x = clamp(aim.x + (e.key === 'ArrowLeft' ? -0.03 : 0.03), -SWIPE.reach, SWIPE.reach); }
@@ -529,6 +542,12 @@
   }
 
   // ---------------- sheets ----------------
+  // a tap on the dim area around a sheet closes it, like the other games
+  for (const d of document.querySelectorAll('dialog.sheet')) d.addEventListener('click', (e) => {
+    if (e.target !== d) return;
+    const r = d.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+  });
   $('helpBtn').addEventListener('click', () => $('help').showModal());
   $('setBtn').addEventListener('click', () => {
     $('optSound').checked = SND.on;
