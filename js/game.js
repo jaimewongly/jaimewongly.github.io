@@ -600,18 +600,21 @@
     const card = () => showWin(ms, isBest, prevBest);
     SND.buzz('medium', 0.04);   // solved! (40 ms after the last square's tick, so it isn't swallowed)
     if (YarnBoard.reduced) { sound(() => SND.win()); later(400, () => { card(); YarnWin.start({ calm: true }); }); return; }
+    const cardAt = 150 + order.length * 130 + 1500, cardDue = performance.now() + cardAt;   // ms from now: after the last kitten's cheer
     board.cheer = { t0: performance.now() + 150, order };
     board.animate();
     // the win sound (Unrolling Yarn) starts with the wave: its tumbling run plays as the kittens cheer
     // and with it the surprise: a ball rolls by, Mochi pounces and ends up a purring yarn burrito (js/burrito.js)
     later(150, () => {
       sound(() => SND.win()); YarnWin.start();
-      // the win tune's strong beats: a yarn-ball bump in the run, the collar bells, the harp chord
-      [['light', 0.385], ['medium', 1.005], ['medium', 1.355]].forEach(([k, at]) => SND.buzz(k, at));
+      // the win's beats: a yarn-ball bump in the run, the collar bells as Mochi leaps, then the two the eye
+      // sees (js/burrito.js keeps the times): she lands on the ball, and the burrito pops out of the whirl.
+      // The pop only when the card (and its own buzz) is still a clear quarter of a second away.
+      [['light', 0.385], ['light', 1.005], ['medium', YarnWin.T_LAND]].forEach(([k, at]) => SND.buzz(k, at));
+      later(YarnWin.T_WRAP * 1000, () => { if ($('win').hidden && cardDue - performance.now() >= 250) SND.buzz('medium'); });
     });
     order.forEach((c, k) => later(150 + k * 130, () => board.hearts(p.kit[c], 2)));
-    const end = 150 + order.length * 130;
-    later(end + 1500, card);
+    later(cardAt, card);
   }
   function showWin(ms, isBest, prevBest) {
     // How to play, Settings or the levels list opened during the cheer: the card waits for it to close

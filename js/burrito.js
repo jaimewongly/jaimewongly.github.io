@@ -145,5 +145,5 @@ window.YarnWin = (() => {
     };
     raf = requestAnimationFrame(frame);
   }
-  return { start, stop };
+  return { start, stop, T_LAND, T_WRAP };   // the times are read for the win's buzzes (js/game.js)
 })();
