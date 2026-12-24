@@ -820,6 +820,7 @@
     stopShow(); B.setLive(null); B.allBulbs().forEach((g) => B.lightBulb(g, true)); showRibbon();
   });
   function showRibbon() {
+    SND.buzz("success");   // the very end of the show
     const r = $("board").getBoundingClientRect(), rb = $("ribbon");
     rb.style.setProperty("--rx", `${r.left + r.width / 2}px`);
     rb.style.setProperty("--ry", `${Math.max(170, r.top + r.height / 2)}px`);

@@ -149,13 +149,25 @@ window.SND = (() => {
   // one music-box note per spin; the tune climbs the scale as more horses reach their poles
   const SCALE = ["C5", "D5", "E5", "G5", "A5", "C6", "D6", "E6", "G6", "A6"].map((n) => LN[n]);
 
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts: lab() notes start at currentTime + 0.01 + at. Buzzes follow their own
+  // switch, not the sound switch, so they sit before any early return.
+  const OFFSET = 0.01;
+  function buzz(kind, at = 0) {
+    if (!window.cozyHaptic) return;
+    const ms = Math.round((OFFSET + at) * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
+
   return {
+    buzz,
     get on() { return on; },
     set(v) { on = !!v; },
     unlock() { ensure(); },
 
     // a carousel turns one spot: a soft wooden click and a music-box note (higher when closer to done, 0..1)
     spin(progress = 0, at = 0) {
+      buzz("select", at);   // every spot a band or ray moves
       const f = SCALE[Math.max(0, Math.min(SCALE.length - 1, Math.round(progress * (SCALE.length - 1))))];
       lab(LAB_LEVEL.spin, (v) => {
         v.tone({ f: 900, dur: 0.03, vol: 0.05, type: "triangle", lp: 2600, attack: 0.002 });
@@ -164,13 +176,14 @@ window.SND = (() => {
     },
     // a whole carousel is sorted: "Glock Pair" from the Sound Lab's house sounds
     chime(t = 0.12) {
+      buzz("light", t);
       lab(LAB_LEVEL.row, (v) => {
         v.bell({ f: LN.G5, vol: 0.06, parts: LINST.glock, wet: 0.3 });
         v.bell({ at: 0.08, f: LN.C6, vol: 0.06, parts: LINST.glock, wet: 0.3 });
       }, t);
     },
     // undo, restart: "Puff" from the Sound Lab's house sounds
-    tick() { lab(LAB_LEVEL.clear, (v) => v.noise({ filter: "lowpass", f: 2400, to: 900, dur: 0.1, vol: 0.12, attack: 0.02 })); },
+    tick() { buzz("light"); lab(LAB_LEVEL.clear, (v) => v.noise({ filter: "lowpass", f: 2400, to: 900, dur: 0.1, vol: 0.12, attack: 0.02 })); },
     // a button with no sound of its own: the house Soft Tick
     tap() { lab(LAB_LEVEL.tap, (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: "triangle", lp: 3200, attack: 0.002 })); },
     // a hint: a soft celesta note
@@ -179,6 +192,8 @@ window.SND = (() => {
     // oom-pah-pah underneath, four bars (C, G, F, G) and a big C chord on beat 12. One beat = B seconds.
     BEAT: 0.17,
     waltz(t = 0, B = 0.17) {
+      // the gallop's strong beats: its first "oom", the third bar, and the big C chord at the end
+      [["light", 0], ["light", 6 * B], ["medium", 12 * B]].forEach(([k, at]) => buzz(k, t + at));
       const tune = [["G5", 0], ["C6", 2], ["E6", 3], ["D6", 4], ["C6", 5], ["A5", 6], ["C6", 8], ["B5", 9], ["D6", 10], ["G6", 11]];
       const bass = [["C4", 0], ["G3", 3], ["F3", 6], ["G3", 9]];
       const pah = [["E5", "G5"], ["F5", "B5"], ["F5", "A5"], ["F5", "B5"]];
@@ -207,6 +222,8 @@ window.SND = (() => {
     },
     // the curtain-up: a snare drumroll that swells, then a crash and a brass "ta-ta-ta-taaa" (hit at roll seconds)
     fanfare(t = 0, roll = 1.0) {
+      // the solve (40 ms late, after the last swipe's tick), then the BANG and the brass "taaa"
+      [["medium", 0.04], ["heavy", roll], ["medium", roll + 0.36]].forEach(([k, at]) => buzz(k, t + at));
       lab(LAB_LEVEL.win, (v) => {
         for (let x = 0, i = 0; x < roll; x += 0.032, i++) {
           const k = x / roll;
@@ -225,6 +242,7 @@ window.SND = (() => {
     },
     // the win: "Music-Box Sky" from the Sound Lab, the house music-box melody
     win(t = 0) {
+      [["medium", 0.04], ["light", 0.3], ["medium", 0.65], ["medium", 1.0]].forEach(([k, at]) => buzz(k, t + at));
       lab(LAB_LEVEL.win, (v) => [[LN.E6, 0], [LN.D6, 0.15], [LN.C6, 0.3], [LN.G5, 0.45], [LN.C6, 0.65], [LN.E6, 0.8], [LN.G6, 1.0]]
         .forEach(([f, at]) => v.bell({ at, f, vol: 0.1, parts: LINST.musicBox, wet: 0.35 })), t);
     },
