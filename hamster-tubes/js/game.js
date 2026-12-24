@@ -467,13 +467,17 @@
     SND.win();
     armSkip();
     if (reduced()) { b.classList.add("munching"); settleHamsters(); feast(2500); celebrating = false; later(150, () => { if (done) showRibbon(); }); return; }   // reduced motion: seated already, the card at once
-    const STEP = n >= 9 ? 95 : 120, total = puz.houses.length;
+    const total = puz.houses.length;
     // nearest hamsters set off first, so they arrive in a tidy trickle
     const spots = seats(total);
     const runs = puz.houses.map(h => ({ h, path: TB.routeHome(n, puz.sol, h, puz.bowl) })).sort((a, c) => a.path.length - c.path.length);
+    // the run home always takes the same time on every size (as the longest 5x5 run): on a bigger board, with more
+    // hamsters and longer tubes, they set off closer together and scurry a little faster
+    const natural = Math.max(1, ...runs.map((run, k) => k * 70 + Math.max(1, run.path.length - 1) * 120));
+    const f = 1650 / natural, STEP = 120 * f, GAP = 70 * f;
     let arrived = 0, longest = 0, lastTap = 0;
     runs.forEach((run, k) => {
-      const delay = 350 + k * 70;
+      const delay = 350 + k * GAP;
       const pts = run.path.slice(0, -1).map(centre);
       const end = spots[k];
       pts.push(end);
