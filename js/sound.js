@@ -165,7 +165,15 @@ window.SND = (() => {
   const LEVEL = { pick: 0.7, match: 0.89, tap: 0.47, boop: 2.25, hint: 0.66, shuffle: 1.6 };
   const N = { C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880, B5: 987.77, C6: 1046.5, D6: 1174.66, E6: 1318.5, G6: 1567.98, G4: 392, C4: 261.63, E4: 329.63 };
 
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts. Buzzes follow their own switch, not the sound switch.
+  function buzz(kind, at = 0) {   // at = seconds from now, the same as the note's start
+    if (!window.cozyHaptic) return;
+    const ms = Math.round(at * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
   return {
+    buzz,
     get on() { return on; },
     set(v) { on = !!v; if (!on && winH) { winH.stop(); winH = null; } },
     unlock() { ensure(); },
@@ -198,6 +206,9 @@ window.SND = (() => {
     },
     // the win: Jaime's Sound Lab pick, Songbird Garden (js/winsound.js), into the master volume; hush() fades it
     win() {
+      // Songbird Garden's strong beats: the solve (40 ms after the last pair's tap), the kalimba tune starting,
+      // its top note, the big chord (WinFX starts 10 ms ahead)
+      [["medium", 0.05], ["light", 0.56], ["light", 1.01], ["medium", 1.51]].forEach(([k, at]) => buzz(k, at));
       const c = ensure(); if (!c || !master || !window.WinSound) return;
       if (winH) winH.stop();
       winH = window.WinSound.play(c, master);

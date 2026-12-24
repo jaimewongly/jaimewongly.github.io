@@ -186,10 +186,10 @@
       refresh(); return;
     }
     startTimer();
-    if (sel === i) { sel = -1; SND.tap(); refresh(); return; }
-    if (sel < 0) { sel = i; SND.pick(); refresh(); return; }
+    if (sel === i) { sel = -1; SND.tap(); SND.buzz("select"); refresh(); return; }
+    if (sel < 0) { sel = i; SND.pick(); SND.buzz("select"); refresh(); return; }
     if (G.kinds[sel] !== G.kinds[i]) {
-      SND.pick();
+      SND.pick(); SND.buzz("select");
       say(`A <b>${kindName(G.kinds[sel])}</b> and a <b>${kindName(G.kinds[i])}</b> don't match, so I picked up the ${kindName(G.kinds[i])} instead.`, "tip");
       sel = i; streak = 0; refresh(); return;
     }
@@ -200,7 +200,7 @@
     G.hist.push({ t: "pair", a, b });
     G.alive[a] = G.alive[b] = false;
     streak++;
-    SND.match(streak - 1);
+    SND.match(streak - 1); SND.buzz("light");   // one tap for the pair
     for (const i of [a, b]) {
       const el = tileEl(i);
       if (!el) continue;
@@ -254,7 +254,7 @@
     const h = G.hist.pop();
     if (h.t === "pair") { G.alive[h.a] = G.alive[h.b] = true; }
     else { G.kinds = h.kinds; G.shuffles = h.shuffles; }
-    SND.tap(); sel = -1; hintPair = null; streak = 0;
+    SND.tap(); SND.buzz("light"); sel = -1; hintPair = null; streak = 0;
     renderAll(); updateUI(); save();
     if (h.t === "pair") { for (const i of [h.a, h.b]) tileEl(i)?.classList.add("lift"); say("Undone. Take your time."); }
     else say("Shuffle undone. The tiles are back where they were.");
@@ -268,7 +268,7 @@
     G.hist.push({ t: "shuffle", kinds: G.kinds, shuffles: G.shuffles });
     G.kinds = next; if (!free) G.shuffles--;
     sel = -1; hintPair = null; streak = 0;
-    SND.shuffle();
+    SND.shuffle(); SND.buzz("light");
     busy = true;
     board.classList.add("mixing");
     setTimeout(() => { renderAll(); board.classList.remove("mixing"); busy = false; }, 260);
@@ -359,6 +359,7 @@
       $("next-lbl").textContent = G.mode === "daily" ? "Play it again" : "Next garden";
       openModal("win", $("next-btn"));
       placeWinCard();
+      SND.buzz("success");   // the very end of the show
     };
     if (still) return card(); // reduced motion: the bloomed garden stands still and the card comes at once
     showT.push(setTimeout(card, show.peak));
