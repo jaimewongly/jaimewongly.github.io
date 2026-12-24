@@ -223,7 +223,7 @@
   const mark = (d, p) => { d.low = p; d.lowI = d.pts.length - 1; };
   cv.addEventListener('pointerdown', (e) => {
     if (!canThrow() || drag) return;
-    const p = pos(e); drag = { id: e.pointerId, touch: e.pointerType === 'touch', s: p, p, pts: [p], low: p, lowI: 0, go: false, back: 0, t: performance.now() };
+    const p = pos(e); drag = { id: e.pointerId, touch: e.pointerType === 'touch', s: p, p, pts: [p], low: p, lowI: 0, go: false, back: 0, t: e.timeStamp };
     hand.tx = handAt(p.x);
     try { cv.setPointerCapture(e.pointerId); } catch (err) { /* fine */ }
   });
@@ -260,7 +260,7 @@
   function dropPull() { drag = null; hand.back = 0; }
   document.addEventListener('touchcancel', (e) => { if (drag && drag.touch && e.touches.length === 0) dropPull(); });
   document.addEventListener('touchstart', (e) => {   // a fresh first finger while we think one is already down: the old swing is stale
-    if (drag && drag.touch && e.touches.length === 1 && e.changedTouches.length === 1 && performance.now() - drag.t > 250) dropPull();
+    if (drag && drag.touch && e.touches.length === 1 && e.changedTouches.length === 1 && e.timeStamp - drag.t > 250) dropPull();   // (the touches' own times, so a busy phone can't make a fresh swing look stale)
   }, { capture: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { dropPull(); keep(); } });
   window.addEventListener('pagehide', () => { dropPull(); keep(); }); window.addEventListener('blur', dropPull);
@@ -464,7 +464,7 @@
     get G() { return G; }, get phase() { return phase; }, get S() { return S; }, get show() { return show; }, get save() { return SAVE; }, get hand() { return hand; }, get drag() { return drag; },
     SWING, STYLES, shotFrom: () => shotFrom(drag),
     toss(tx, ty, hx) { return canThrow() && throwBall({ hx: hx == null ? tx : hx, tx, ty }); },
-    manual(on) { manual = on; }, tick(dt) { update(dt); render(); },
+    manual(on) { manual = on; }, tick(dt) { update(dt); render(); }, freeze(on) { S.frozen = !!on; },
   };
 
   menu();

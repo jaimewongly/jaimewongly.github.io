@@ -105,7 +105,7 @@ window.BOOTH = (() => {
   function step(S, dt) {
     if (S.over) return;
     S.t += dt;
-    if (S.started && !S.timeUp) {
+    if (S.started && !S.timeUp && !S.frozen) {     // frozen: the capture and test scripts hold the clock still
       const was = Math.ceil(S.left);
       S.left -= dt;
       if (S.left <= 0) { S.left = 0; S.timeUp = true; S.endT = K.lastBalls; S.ev.push({ t: 'time', tray: S.tray }); }
