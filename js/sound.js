@@ -283,6 +283,20 @@ window.SND = (() => {
         } else if (kind === 'choc') {   // a sweet wrapper crinkles, then one tiny music-box note
           for (let i = 0; i < 3; i++) v.noise({ at: i * 0.07, filter: 'highpass', f: 3200, dur: 0.05, vol: 0.012 });
           v.bell({ at: 0.4, f: [LN.E6, LN.G6, LN.C6][(Math.random() * 3) | 0], vol: 0.025, parts: LINST.musicBox, len: 0.8, wet: 0.5 });
+        } else if (kind === 'harbour') {   // a slow wave washes in, a gull far off, now and then a ship's horn
+          v.noise({ filter: 'lowpass', f: 500, to: 900, glide: 1.0, dur: 1.6, vol: 0.03, attack: 0.7 });
+          if (Math.random() < 0.5) [[LN.E6, 1.2], [LN.D6, 1.45]].forEach(([f, t]) => v.tone({ at: t, f, to: f * 0.8, glide: 0.18, dur: 0.2, vol: 0.01, type: 'triangle', lp: 4000, wet: 0.6 }));
+          else v.tone({ at: 1.0, f: 110, dur: 1.0, vol: 0.02, type: 'triangle', lp: 500, attack: 0.15, wet: 0.6 });
+        } else if (kind === 'castle') {   // a soft wind through the hall, and a far-off bell
+          v.noise({ filter: 'bandpass', f: 600, to: 900, glide: 1.2, dur: 1.5, vol: 0.016, q: 0.7, attack: 0.6 });
+          v.bell({ at: 0.9, f: LN.G4, vol: 0.03, parts: LINST.chime, len: 1.8, wet: 0.7 });
+        } else if (kind === 'tea') {   // a teaspoon taps a china cup
+          [0, 0.16].forEach((t, i) => v.bell({ at: t, f: i ? LN.A6 : LN.E7, vol: 0.02, parts: LINST.glock, len: 0.35, wet: 0.5 }));
+        } else if (kind === 'fair') {   // a few notes of the carousel organ, far away
+          [[LN.C5, 0], [LN.E5, 0.22], [LN.G5, 0.44], [LN.E5, 0.66]].forEach(([f, t]) => v.tone({ at: t, f, dur: 0.2, vol: 0.012, type: 'square', lp: 1200, attack: 0.02, wet: 0.6 }));
+        } else if (kind === 'space') {   // a soft shimmer, and one twinkle
+          [LN.C5, LN.G5].forEach((f) => v.tone({ f, dur: 1.6, vol: 0.01, type: 'sine', attack: 0.7, wet: 0.7, vib: [0.6, 2] }));
+          v.bell({ at: 1.0, f: LN.E7, vol: 0.02, parts: LINST.celesta, len: 0.8, wet: 0.7 });
         } else if (kind === 'tree') {   // the leaves rustle, and a little songbird far away
           v.noise({ filter: 'bandpass', f: 2400, to: 1600, glide: 0.8, dur: 0.9, vol: 0.016, q: 0.6, attack: 0.3 });
           [[LN.G6, 0.9], [LN.D7, 1.02], [LN.G6, 1.14]].forEach(([f, t]) => v.tone({ at: t, f, to: f * 1.12, glide: 0.06, dur: 0.07, vol: 0.012, type: 'sine', lp: 6000, wet: 0.5 }));
@@ -301,11 +315,27 @@ window.SND = (() => {
         // the treetop: a skipping tune with woody taps, and a little birdsong to finish
         tree: { inst: 'musicBox', notes: [[LN.D5, 0], [LN.G5, 0.14], [LN.A5, 0.28], [LN.B5, 0.42], [LN.D6, 0.6], [LN.B5, 0.74], [LN.G5, 0.88], [LN.A5, 1.06], [LN.B5, 1.2], [LN.A5, 1.34], [LN.G5, 1.5], [LN.D6, 1.7], [LN.G6, 1.9]],
           chords: [[0, [LN.G3, LN.D4]], [0.6, [LN.G3, LN.B3]], [1.06, [LN.D4, LN.A3]], [1.9, [LN.G3, LN.D4]]], extra: (v) => { for (let i = 0; i < 8; i++) v.tone({ at: i * 0.24, f: i % 2 ? 900 : 700, to: 500, dur: 0.04, vol: 0.03, type: 'triangle', lp: 2200 }); [[LN.G6, 2.3], [LN.D7, 2.4], [LN.G6, 2.5]].forEach(([f, t]) => v.tone({ at: t, f, to: f * 1.12, glide: 0.06, dur: 0.07, vol: 0.02, type: 'sine', lp: 6000, wet: 0.4 })); } },
+        // the harbour: a bobbing sea shanty on the glockenspiel, a horn underneath
+        harbour: { inst: 'glock', notes: [[LN.D5, 0], [LN.Gb5, 0.18], [LN.A5, 0.36], [LN.D6, 0.54], [LN.A5, 0.72], [LN.Gb5, 0.9], [LN.G5, 1.08], [LN.B5, 1.26], [LN.A5, 1.44], [LN.Gb5, 1.62], [LN.D6, 1.9]],
+          chords: [[0, [LN.D4, LN.A3]], [0.54, [LN.D4, LN.Gb4]], [1.08, [LN.G3, LN.D4]], [1.62, [LN.A3, LN.E4]], [1.9, [LN.D4, LN.A4]]], extra: (v) => v.tone({ at: 1.9, f: 110, dur: 1.0, vol: 0.05, type: 'triangle', lp: 500, attack: 0.08, wet: 0.4 }) },
+        // the castle: a proud little fanfare, then the bells peal
+        castle: { inst: 'chime', notes: [[LN.C5, 0], [LN.C5, 0.12], [LN.G5, 0.24], [LN.E5, 0.48], [LN.G5, 0.6], [LN.C6, 0.72], [LN.B5, 0.96], [LN.A5, 1.08], [LN.G5, 1.2], [LN.E6, 1.44], [LN.C6, 1.9]],
+          chords: [[0, [LN.C4, LN.G4]], [0.48, [LN.C4, LN.E4]], [0.96, [LN.G3, LN.D4]], [1.9, [LN.C4, LN.G4]]], extra: (v) => [LN.C6, LN.G5, LN.E5, LN.C5].forEach((f, i) => v.bell({ at: 2.1 + i * 0.22, f, vol: 0.05, parts: LINST.chime, len: 1.4, wet: 0.5 })) },
+        // the tea party: a dainty minuet on the celesta, a spoon clink to finish
+        tea: { inst: 'celesta', notes: [[LN.G5, 0], [LN.A5, 0.16], [LN.B5, 0.32], [LN.D6, 0.48], [LN.B5, 0.72], [LN.G5, 0.88], [LN.A5, 1.04], [LN.Gb5, 1.2], [LN.G5, 1.44], [LN.D6, 1.6], [LN.G6, 1.9]],
+          chords: [[0, [LN.G3, LN.D4]], [0.72, [LN.E4, LN.B3]], [1.2, [LN.D4, LN.A3]], [1.9, [LN.G3, LN.D4]]], extra: (v) => [LN.E7, LN.A6].forEach((f, i) => v.bell({ at: 2.2 + i * 0.14, f, vol: 0.03, parts: LINST.glock, len: 0.4, wet: 0.4 })) },
+        // the carousel: an oom-pah-pah waltz on the fairground organ
+        fair: { inst: 'organ', notes: [[LN.E5, 0], [LN.G5, 0.21], [LN.C6, 0.42], [LN.B5, 0.63], [LN.A5, 0.84], [LN.G5, 1.05], [LN.A5, 1.26], [LN.B5, 1.47], [LN.C6, 1.68], [LN.E6, 1.9]],
+          chords: [[0, [LN.C3]], [0.21, [LN.E4, LN.G4]], [0.42, [LN.E4, LN.G4]], [0.63, [LN.G3]], [0.84, [LN.D4, LN.F4]], [1.05, [LN.D4, LN.F4]], [1.26, [LN.G3]], [1.47, [LN.D4, LN.G4]], [1.9, [LN.C3, LN.C4, LN.G4]]], extra: (v) => {} },
+        // space: a dreamy climbing arpeggio, and a shimmer of stars
+        space: { inst: 'celesta', notes: [[LN.C5, 0], [LN.G5, 0.15], [LN.D6, 0.3], [LN.E6, 0.45], [LN.A5, 0.66], [LN.E6, 0.81], [LN.B6, 0.96], [LN.G6, 1.2], [LN.D6, 1.4], [LN.C7, 1.9]],
+          chords: [[0, [LN.C4, LN.G4]], [0.66, [LN.A3, LN.E4]], [1.2, [LN.F3, LN.C4]], [1.9, [LN.C4, LN.G4]]], extra: (v) => { for (let i = 0; i < 6; i++) v.bell({ at: 2.0 + i * 0.09, f: [LN.C7, LN.G6, LN.E7, LN.D7, LN.A6, LN.G7][i], vol: 0.025, parts: LINST.celesta, len: 0.7, wet: 0.6 }); } },
       }[world];
       if (!T) return api.fanfare(at);
       [['medium', 0.02], ['light', 0.62], ['medium', 1.22], ['medium', 1.9]].forEach(([k, t]) => buzz(k, at + t));
       lab(LAB_LEVEL.win, (v) => {
-        T.notes.forEach(([f, t]) => v.bell({ at: t, f, vol: 0.075, parts: LINST[T.inst], wet: 0.3, len: T.inst === 'glock' ? 0.5 : 1 }));
+        if (T.inst === 'organ') T.notes.forEach(([f, t]) => { v.tone({ at: t, f, dur: 0.2, vol: 0.04, type: 'square', lp: 1800, attack: 0.015, wet: 0.3 }); v.tone({ at: t, f: f * 2, dur: 0.16, vol: 0.015, type: 'triangle', lp: 3000, wet: 0.3 }); });
+        else T.notes.forEach(([f, t]) => v.bell({ at: t, f, vol: 0.075, parts: LINST[T.inst], wet: 0.3, len: T.inst === 'glock' ? 0.5 : 1 }));
         T.chords.forEach(([t, ch]) => ch.forEach((f) => v.tone({ at: t, f, dur: 0.55, vol: 0.035, type: 'triangle', lp: 900, attack: 0.03 })));
         const last = T.notes[T.notes.length - 1];
         [last[0], last[0] * 1.5].forEach((f) => v.bell({ at: last[1], f, vol: 0.05, parts: LINST.chime, len: 1.6, wet: 0.4 }));

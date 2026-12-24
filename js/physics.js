@@ -92,7 +92,7 @@ window.TG_PHYS = (() => {
   }
   function onPlat(m, p, x, y) {
     if (m.r) return Math.hypot(x - p.x, y - p.y) < m.r - 2;
-    return Math.abs(x - p.x) < m.w / 2 - 2 && Math.abs(y - p.y) < m.h / 2 - 2;
+    return Math.abs(x - p.x) < m.w / 2 && Math.abs(y - p.y) < m.h / 2;
   }
 
   // push the ball off a moving segment or circle, bouncing it relative to the part's own motion
@@ -131,11 +131,15 @@ window.TG_PHYS = (() => {
       const p = platAt(m, t);
       if (!onPlat(m, p, b.x, b.y)) continue;
       b.ride = m;
+      // a boat's soft middle stops a ball that rolls aboard, so it can ride; a putt from on board rolls off freely
+      if (b.board !== m) { b.caught = b.board === undefined; b.board = m; }
+      if (m.catch && !b.caught) { fric = Math.max(fric, PH.FRIC * 6); drag = Math.max(drag, 9); }
       if (m.r) { const da = m.spin * dt, c = Math.cos(da), sn = Math.sin(da), rx = b.x - p.x, ry = b.y - p.y; b.x = p.x + rx * c - ry * sn; b.y = p.y + rx * sn + ry * c; }
       else { b.x += p.vx * dt; b.y += p.vy * dt; }
       break;
     }
 
+    if (!b.ride) b.board = null;
     let sp = Math.hypot(b.vx, b.vy);
     if (sp > 0) { const ns = Math.max(0, sp * Math.exp(-drag * dt) - fric * dt); b.vx *= ns / sp; b.vy *= ns / sp; }
     b.x += b.vx * dt; b.y += b.vy * dt;
@@ -229,6 +233,7 @@ window.TG_PHYS = (() => {
       nudged = true;
     }
     if (!nudged && Math.hypot(b.vx, b.vy) < PH.STOP) { b.vx = 0; b.vy = 0; }
+    if (b.ride && b.vx === 0 && b.vy === 0) b.caught = true;
     // a ball resting in a well's middle would never stop wobbling: settle it
     if (sp < 12 && h.wells.length && !nudged) { b.vx = 0; b.vy = 0; }
     // safety: a ball that somehow got outside the course goes back to where it was putted from
@@ -251,7 +256,7 @@ window.TG_PHYS = (() => {
   // simulate one whole putt (no drawing): for the shot finder and the par bot
   function simulate(h, x, y, vx, vy, t0, maxT = PH.MAX_ROLL) {
     const b = { x, y, vx, vy }, ev = [];
-    let t = t0, walls = 0, bumps = 0;
+    let t = t0, walls = 0, bumps = 0, moved = false;
     for (let i = 0, n = maxT / PH.DT; i < n; i++) {
       ev.length = 0;
       const r = step(b, h, t, PH.DT, ev);
@@ -259,8 +264,12 @@ window.TG_PHYS = (() => {
       t += PH.DT;
       if (r === 'sink') return { sink: true, t: t - t0, walls, bumps, b };
       if (r === 'out') return { sink: false, out: true, t: t - t0, walls, bumps, b: { x, y } };
-      // a ball resting on a moving raft (a train, a boat) rides on until the raft stops
-      if (b.vx === 0 && b.vy === 0 && !(b.ride && !b.ride.r && Math.abs(glide(b.ride, t).vx) + Math.abs(glide(b.ride, t).vy) > 0.5)) return { sink: false, t: t - t0, walls, bumps, b };
+      // a ball resting on a raft (a train, a boat) rides it to the far end of its trip before you putt again
+      if (b.vx === 0 && b.vy === 0) {
+        const rm = b.ride && !b.ride.r ? Math.abs(glide(b.ride, t).vx) + Math.abs(glide(b.ride, t).vy) > 0.5 : false;
+        if (rm) moved = true;
+        if (!(b.ride && !b.ride.r && (rm || !moved))) return { sink: false, t: t - t0, walls, bumps, b };
+      }
     }
     return { sink: false, t: maxT, walls, bumps, b };
   }

@@ -8,7 +8,7 @@ window.WINS_KIT = (() => {
   const pop = (p) => (p <= 0 ? 0 : p >= 1 ? 1 : 0.4 + (0.75 * Math.sin(p * Math.PI * 0.6)) / Math.sin(Math.PI * 0.6));
   const K = () => window.KIT_ART, SND = () => window.SND;
   const signs = {};
-  const signImg = (name) => { if (!signs[name]) { signs[name] = new Image(); signs[name].src = `img/ui/sign-${name}.svg?v=tg6`; } return signs[name]; };
+  const signImg = (name) => { if (!signs[name]) { signs[name] = new Image(); signs[name].src = `img/ui/sign-${name}.svg?v=tg7`; } return signs[name]; };
 
   // The shared stage: sizing, the schedule of cues, confetti, tap to skip, the card at the end.
   function stage(o, spec) {
@@ -269,5 +269,49 @@ window.WINS_KIT = (() => {
     return stage(o, spec);
   }
 
-  return { stage, train, choc, tree };
+  // ---------------- the harbour: the boats come home ----------------
+  // The lighthouse shines out, nine little boats sail in one by one and tie up at the jetty with their scores,
+  // gulls fly over with a horn from the harbour, and Pip and Capy wave from the dock.
+  function harbour(o) {
+    const BEAM = 0.6, B0 = 1.3, GAP = 0.42, HORN = B0 + 9 * GAP + 0.2, FAN = HORN + 0.5, END = FAN + 3.2;
+    const gulls = [];
+    const spec = {
+      END, FAN,
+      cues: [
+        ['beam', BEAM, () => SND().voice(0, 'bell')],
+        ...Array.from({ length: 9 }, (_, i) => ['k' + i, B0 + i * GAP + 0.6, () => { SND().note(i); SND().buzz(i === 8 ? 'medium' : 'light'); }]),
+        ['horn', HORN, (st, W, H) => { SND().lab(1.4, (v) => { v.tone({ f: 110, dur: 0.9, vol: 0.09, type: 'triangle', lp: 600, attack: 0.08, wet: 0.4 }); v.tone({ f: 165, dur: 0.9, vol: 0.04, type: 'triangle', lp: 700, attack: 0.08, wet: 0.4 }); }); SND().buzz('heavy');
+          if (!st.reduced) for (let i = 0; i < 4; i++) gulls.push({ x: -40 - i * 60, y: H * (0.18 + i * 0.05), vx: 70 + i * 12, ph: i }); }],
+      ],
+      tick(dt, st) { for (const g of gulls) { g.x += g.vx * dt; g.ph += dt * 5; } },
+      draw(ctx, W, H, t, st) {
+        const s = Math.min(W / 360, 1.5);
+        st.sign(W * 0.32, H * 0.05 + (1 - ease(t / 0.9)) * -H * 0.4, Math.min(130, W * 0.32));
+        // the lighthouse on the right, its soft beam sweeping
+        const lx = W * 0.82, ly = H * 0.42;
+        const a = -Math.PI + 0.5 * Math.sin(t * 0.9);
+        if (t > BEAM && !st.reduced) { ctx.save(); ctx.globalAlpha = 0.6 * Math.min(1, (t - BEAM) / 0.5); K() && K().sp(ctx, 'harbour', 'beam', lx, ly - 86 * s * 1.4, 1.8 * s, a); ctx.restore(); }
+        K() && K().sp(ctx, 'harbour', 'lighthouse', lx, ly, 1.4 * s);
+        // the jetty along the bottom: two rows of moorings
+        const jy = H * 0.56, jh = H * 0.24;
+        ctx.beginPath(); ctx.roundRect(-10, jy + jh * 0.5 - 14 * s, W + 20, 28 * s, 6); ctx.fillStyle = '#d9b98c'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke();
+        for (let x = 20; x < W; x += 60 * s) { ctx.beginPath(); ctx.moveTo(x, jy + jh * 0.5 - 14 * s); ctx.lineTo(x, jy + jh * 0.5 + 14 * s); ctx.lineWidth = 1.5; ctx.stroke(); }
+        const gap = Math.min(76 * s, (W - 20) / 5);
+        for (let i = 0; i < 9; i++) {
+          const p = (t - (B0 + i * GAP)) / 0.9; if (p <= 0) continue;
+          const row = i < 5 ? 0 : 1, col = row ? i - 5 : i, n = row ? 4 : 5;
+          const ex = W / 2 + (col - (n - 1) / 2) * gap, ey = row ? jy + jh * 0.5 + 40 * s : jy + jh * 0.5 - 40 * s;
+          const q = easeIO(Math.min(1, p)), x = -60 + (ex + 60) * q, bob = Math.sin(t * 2 + i) * 2 * s;
+          ctx.save(); ctx.translate(x, ey + bob); ctx.rotate(Math.sin(t * 1.6 + i) * 0.04);
+          K() && K().sp(ctx, 'harbour', i % 2 ? 'boat-blue' : 'boat-red', 0, 0, 0.85 * s);
+          ctx.restore();
+          if (p >= 0.7) st.token(x, ey + bob, i, 16 * s, pop((p - 0.7) / 0.3));
+        }
+        for (const g of gulls) K() && K().sp(ctx, 'harbour', 'gull-fly', g.x, g.y + Math.sin(g.ph) * 4, s, 0);
+      },
+    };
+    return stage(o, spec);
+  }
+
+  return { stage, train, choc, tree, harbour };
 })();

@@ -15,7 +15,7 @@ window.KIT_ART = (() => {
     castle: { ...base, id: 'castle', floor: '#ddd6c8', floor2: '#e9e3d6', plank: '#c8bfae', rail: '#8f8a83', railHi: '#b2ada4', block: '#7d776f', blockTop: '#9a948b',
       slope: '#d3cbbb', chevron: '#ada391', slow: '#b9c9a0', brass: '#e7bd55', brassIn: '#fff1c9', carpet: '#c4574a', glass: ['#8fc8ee', '#f6d36b', '#9bd583', '#e8694f', '#b9a3e3'],
       flag: '#5b7fc4', confetti: ['#5b7fc4', '#e7bd55', '#c4574a', '#9bd583', '#fffaf3'], floorStyle: 'stone' },
-    tree: { ...base, id: 'tree', floor: '#dcae78', floor2: '#e6bd8b', plank: '#c69462', rail: '#9a6846', railHi: '#b98560', railLo: '#7f5236', flag: '#f7c948', gap: true, block: '#7a4e32', blockTop: '#96603f',
+    tree: { ...base, id: 'tree', bridge: 'leaf-bridge', floor: '#dcae78', floor2: '#e6bd8b', plank: '#c69462', rail: '#9a6846', railHi: '#b98560', railLo: '#7f5236', flag: '#f7c948', gap: true, block: '#7a4e32', blockTop: '#96603f',
       slope: '#9bd583', chevron: '#6fae55', slow: '#b9d98a', brass: '#e2b24f', brassIn: '#fff1c9',
       confetti: ['#9bd583', '#7cc46a', '#e2b24f', '#e8694f', '#fffaf3'], floorStyle: 'bark' },
     space: { ...base, id: 'space', floor: '#3e4c86', floor2: '#4a5a98', plank: '#5566a6', rail: '#6c5ca6', railHi: '#8b7cc4', block: '#2f3a6a', blockTop: '#45528a',
@@ -24,7 +24,7 @@ window.KIT_ART = (() => {
     tea: { ...base, id: 'tea', floor: '#fffaf3', floor2: '#f6efe2', plank: '#efe4d2', rail: '#9cc7e4', railHi: '#c3def0', block: '#fffefb', blockTop: '#f1ece3',
       slope: '#f3eadb', chevron: '#d8c7ab', slow: '#f2dfa9', brass: '#efc15a', brassIn: '#fff1c9', saucer: '#e8f2f9', susan: '#c99560',
       confetti: ['#9cc7e4', '#efc15a', '#ffb0c0', '#9bd583', '#fffaf3'], floorStyle: 'cloth' },
-    harbour: { ...base, id: 'harbour', floor: '#d9b98c', floor2: '#e6c99f', plank: '#c4a175', rail: '#8b6a4a', railHi: '#a88563', block: '#7a5a3e', blockTop: '#957255',
+    harbour: { ...base, id: 'harbour', gap: true, bridge: 'dock-bridge', flag: '#f2903d', floor: '#d9b98c', floor2: '#e6c99f', plank: '#c4a175', rail: '#8b6a4a', railHi: '#a88563', bolt: '#e6c99f', block: '#7a5a3e', blockTop: '#957255',
       slope: '#a9d6f1', chevron: '#e3f2fb', slow: '#c8b48e', brass: '#efc15a', brassIn: '#fff1c9', water: '#8fc8ee', water2: '#b5dcf3', boat: '#e8694f',
       confetti: ['#8fc8ee', '#e8694f', '#fffaf3', '#efc15a', '#9bd583'], floorStyle: 'dock' },
     fair: { ...base, id: 'fair', floor: '#f3e2c0', floor2: '#f9edd5', plank: '#e4cda3', rail: '#c95b4c', railHi: '#e6826f', block: '#8b5a3a', blockTop: '#a26f4a',
@@ -40,7 +40,7 @@ window.KIT_ART = (() => {
     const im = new Image();
     im.onload = () => { (SP[w] = SP[w] || {})[k] = { im, ax, ay, w: im.naturalWidth || im.width, h: im.naturalHeight || im.height }; res(); };
     im.onerror = () => res();
-    im.src = 'img/' + src + '?v=tg6';
+    im.src = 'img/' + src + '?v=tg7';
   })))).then(() => { if (onReady) onReady(); });
   const has = (T, k) => !!(SP[T.id] && SP[T.id][k]);
   function sp(ctx, T, k, x, y, s = 1, rot = 0, sy) {
@@ -207,6 +207,13 @@ window.KIT_ART = (() => {
       ctx.restore();
     }
     if (d.tracks) for (const tr of d.tracks) track(ctx, tr, T, px, h);
+    for (const ln of d.lanes || []) {   // the harbour's marked boat lane (over the sea)
+      const P0 = SP[T.id] && SP[T.id].lane; if (!P0) continue;
+      const [ax, ay, bx, by] = ln, L = Math.hypot(bx - ax, by - ay);
+      ctx.save(); ctx.translate(ax, ay); ctx.rotate(Math.atan2(by - ay, bx - ax)); ctx.globalAlpha = 0.85;
+      for (let x = 0; x < L; x += 48) ctx.drawImage(P0.im, 0, 0, Math.min(48, L - x), 64, x, -32, Math.min(48, L - x), 64);
+      ctx.restore();
+    }
     if (d.carpet) {
       const c = d.carpet; ctx.beginPath(); ctx.roundRect(c[0], c[1], c[2], c[3], 8); ctx.fillStyle = T.carpet; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
       ctx.strokeStyle = T.brass; ctx.setLineDash([2, 6]); ctx.beginPath(); ctx.roundRect(c[0] + 6, c[1] + 6, c[2] - 12, c[3] - 12, 5); ctx.stroke(); ctx.setLineDash([]);
@@ -240,7 +247,7 @@ window.KIT_ART = (() => {
       } else { arch(ctx, tn.ax, tn.ay, tn.r, T, px, false); arch(ctx, tn.bx, tn.by, tn.r, T, px, true); }
     }
     for (const br of h.bridges || []) {   // a leaf laid across a gap
-      if (!sp(ctx, T, 'leaf-bridge', br.x + br.w / 2, br.y + br.h / 2, Math.max(br.w, br.h) / 112, br.h > br.w ? Math.PI / 2 : 0, Math.min(br.w, br.h) / 52)) {
+      if (!sp(ctx, T, T.bridge || 'leaf-bridge', br.x + br.w / 2, br.y + br.h / 2, Math.max(br.w, br.h) / 112, br.h > br.w ? Math.PI / 2 : 0, Math.min(br.w, br.h) / 52)) {
         ctx.beginPath(); ctx.roundRect(br.x, br.y, br.w, br.h, 12); ctx.fillStyle = '#7cc46a'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
       }
     }
@@ -306,10 +313,19 @@ window.KIT_ART = (() => {
 
   // ---------------- the live layer ----------------
   function drawLive(ctx, S, px, reduced, T) {
-    const h = S.h, t = S.t; S0 = S;
+    const h = S.h, t = S.t; S0 = S; S0T = T;
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     for (const s of h.slopes) {
       if (T.id === 'choc' && has(T, 'ribbon')) continue;   // the ribbon's own arrows show the push
+      if (has(T, 'wave')) {   // the harbour's wave chevrons drift the way the water pushes
+        const ang = Math.atan2(s.ay, s.ax), o = reduced ? 0 : (t * 16) % 48;
+        ctx.save(); ctx.beginPath(); ctx.roundRect(s.x, s.y, s.w, s.h, 10); ctx.clip();
+        ctx.fillStyle = 'rgba(143,200,238,.35)'; ctx.fillRect(s.x, s.y, s.w, s.h);
+        ctx.translate(s.x + s.w / 2, s.y + s.h / 2); ctx.rotate(ang);
+        const R = Math.hypot(s.w, s.h) / 2 + 48;
+        for (let gx = -R; gx < R; gx += 48) for (let gy = -R, row = 0; gy < R; gy += 34, row++) sp(ctx, T, 'wave', gx + o + (row % 2) * 24, gy, 0.8);
+        ctx.restore(); continue;
+      }
       const ang = Math.atan2(s.ay, s.ax), o = reduced ? 0 : ((t * 14) % 10) - 5;
       ctx.save(); ctx.beginPath(); ctx.roundRect(s.x, s.y, s.w, s.h, 10); ctx.clip();
       ctx.strokeStyle = T.chevron; ctx.lineWidth = px(3);
@@ -351,12 +367,12 @@ window.KIT_ART = (() => {
     if (h.decor && h.decor.beam) beam(ctx, h.decor.beam, t, reduced);
   }
 
-  const BSPR = { suitcase: 'suitcase', barrel: 'barrel', acorn: 'acorn', acornBig: 'acorn-big' };
+  const BSPR = { suitcase: 'suitcase', barrel: 'barrel', acorn: 'acorn', acornBig: 'acorn-big', lifering: 'lifering', bollard: 'bollard', crate: 'crate' };
   function bumper(ctx, c, t, T, px, reduced) {
     const hit = c.hit || 0, r = c.r;
-    const key = c.kind === 'truffle' ? 'truffle-' + (c.flavor || 'dark') : BSPR[c.kind];
+    const key = c.kind === 'truffle' ? 'truffle-' + (c.flavor || 'dark') : c.kind === 'buoy' && T.id === 'harbour' ? 'buoy-' + (c.color || 'red') : BSPR[c.kind];
     if (key && has(T, key)) {   // the artist's piece, with its squash frame on a hit
-      const base = SP[T.id][key], sz = c.kind === 'suitcase' ? (r * 2.6) / base.w : c.kind === 'acorn' ? r / 13 : c.kind === 'acornBig' ? r / 17 : (r * 2) / 28;
+      const base = SP[T.id][key], sz = c.kind === 'suitcase' ? (r * 2.6) / base.w : c.kind === 'lifering' ? r / 18 : c.kind === 'bollard' ? r / 12 : c.kind === 'crate' ? r / 15 : c.kind === 'acorn' ? r / 13 : c.kind === 'acornBig' ? r / 17 : (r * 2) / 28;
       sp(ctx, T, hit > 0.25 && has(T, key + '-squash') ? key + '-squash' : key, c.x, c.y, sz, c.rot || 0);
       return;
     }
@@ -486,7 +502,12 @@ window.KIT_ART = (() => {
     } else {
       ctx.save(); ctx.translate(p.x, p.y);
       const w = m.w, hh = m.h;
-      if (m.kind === 'boat') {
+      if (m.kind === 'boat' && has(T, 'boat-red')) {
+        const bob = Math.sin(S0.t * 1.3 + (m.phase || 0) * 9);
+        const vert = hh > w;   // a ferry going up and down the screen: the bow points up
+        ctx.translate(0, bob * 2); ctx.rotate(bob * 0.05 + (vert ? -Math.PI / 2 : 0) + (m.flip ? Math.PI : 0));
+        sp(ctx, T, m.color === 'blue' ? 'boat-blue' : 'boat-red', 0, 0, (vert ? hh : w) / 76, 0, (vert ? w : hh) / 40);
+      } else if (m.kind === 'boat') {
         ctx.beginPath(); ctx.moveTo(-w / 2 + 8, -hh / 2); ctx.lineTo(w / 2 - 14, -hh / 2); ctx.quadraticCurveTo(w / 2 + 6, 0, w / 2 - 14, hh / 2); ctx.lineTo(-w / 2 + 8, hh / 2); ctx.quadraticCurveTo(-w / 2, hh / 2, -w / 2, hh / 2 - 8); ctx.lineTo(-w / 2, -hh / 2 + 8); ctx.quadraticCurveTo(-w / 2, -hh / 2, -w / 2 + 8, -hh / 2); ctx.closePath();
         ctx.fillStyle = m.color || T.boat; ctx.fill(); ctx.lineWidth = px(2.4); ctx.strokeStyle = OUT; ctx.stroke();
         ctx.beginPath(); ctx.roundRect(-w / 2 + 6, -hh / 2 + 6, w - 20, hh - 12, 6); ctx.fillStyle = '#e6c99f'; ctx.fill(); ctx.lineWidth = px(1.8); ctx.stroke();
@@ -505,7 +526,7 @@ window.KIT_ART = (() => {
     for (let i = 0; i < cars; i++) { x -= 72; sp(ctx, T, i % 2 ? 'carriage-yellow' : 'carriage-blue', x, 0, 1); }
     ctx.restore();
   }
-  let S0 = { t: 0 };
+  let S0 = { t: 0 }, S0T = {};
   function train(ctx, L, r, T, px) {   // an engine leading little carriages, facing +x
     const n = Math.max(1, Math.round(L / 46)), seg = (L + 2 * r) / (n + 1);
     for (let i = 0; i <= n; i++) {
@@ -537,6 +558,10 @@ window.KIT_ART = (() => {
   }
   function beam(ctx, b, t, reduced) {   // the lighthouse beam: decor and a "go now" cue, soft (no strong glow)
     const a = b.a0 + (reduced ? 0 : t * b.speed);
+    if (has(S0T, 'beam')) {
+      ctx.save(); ctx.globalAlpha = 0.6; sp(ctx, S0T, 'beam', b.x, b.y, b.len / 148, a); ctx.restore();
+      sp(ctx, S0T, 'lighthouse-top', b.x, b.y, 0.6); return;
+    }
     ctx.save(); ctx.translate(b.x, b.y);
     ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, b.len, a - 0.16, a + 0.16); ctx.closePath(); ctx.fillStyle = 'rgba(255,240,180,.28)'; ctx.fill();
     circ(ctx, 0, 0, 14); ctx.fillStyle = '#fffaf3'; ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = OUT; ctx.stroke(); circ(ctx, 0, 0, 7); ctx.fillStyle = '#e8694f'; ctx.fill(); ctx.stroke();
