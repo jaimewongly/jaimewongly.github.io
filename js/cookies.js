@@ -129,16 +129,21 @@ const Art = (() => {
     pts.pop();
     return pts;
   }
+  // (speed: the heart is 252 points and this runs about 34,000 times per outline, so the points sit in flat number
+  // arrays and the inside test, the same sums as inPoly above, shares the one loop. The answers are bit-for-bit the same.)
   function polySdf(poly) {
+    const n = poly.length, X = new Float64Array(n), Y = new Float64Array(n);
+    for (let i = 0; i < n; i++) { X[i] = poly[i][0]; Y[i] = poly[i][1]; }
     return (x, y) => {
-      let d = 1e9;
-      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-        const [ax, ay] = poly[j], [bx, by] = poly[i];
+      let d = 1e9, inside = false;
+      for (let i = 0, j = n - 1; i < n; j = i++) {
+        const ax = X[j], ay = Y[j], bx = X[i], by = Y[i];
         const vx = bx - ax, vy = by - ay;
         const t = Math.max(0, Math.min(1, ((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy)));
         d = Math.min(d, Math.hypot(x - ax - vx * t, y - ay - vy * t));
+        if ((by > y) !== (ay > y) && x < ((ax - bx) * (y - by)) / (ay - by) + bx) inside = !inside;
       }
-      return inPoly(x, y, poly) ? -d : d;
+      return inside ? -d : d;
     };
   }
   // a plump heart with a soft, blunt point
