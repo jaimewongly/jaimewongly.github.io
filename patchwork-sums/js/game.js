@@ -186,41 +186,60 @@
     return colour;
   }
 
-  // Every line of the board is drawn once, on the grid line itself (cell = 100 units): a thin line between two
-  // squares of the same cage, a dashed one where two cages meet, and the heavier 3x3 box lines on top of the dashes, so a box line is always
-  // one solid unbroken line (the selected cage's outline is drawn later still, above the box lines).
-  const DASH_GAP = 6;   // a dashed side stops this far short of each corner, so every side shows whole dashes
-  function gridLines(cageOf) {
-    let thin = "", dash = "";
-    for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {
-      const i = r * 9 + c, x = c * 100, y = r * 100;
-      if (c < 8) {   // the line on this square's right
-        if (cageOf[i] !== cageOf[i + 1]) dash += `M${x + 100} ${y + DASH_GAP}V${y + 100 - DASH_GAP}`;
-        else if ((c + 1) % 3) thin += `M${x + 100} ${y}V${y + 100}`;
-      }
-      if (r < 8) {   // the line under this square
-        if (cageOf[i] !== cageOf[i + 9]) dash += `M${x + DASH_GAP} ${y + 100}H${x + 100 - DASH_GAP}`;
-        else if ((r + 1) % 3) thin += `M${x} ${y + 100}H${x + 100}`;
-      }
-    }
+  // The board's own lines are all solid: a thin line between squares and the heavier 3x3 box lines on top.
+  // The cages are drawn the classic way instead, as dashed outlines a little way INSIDE their own squares
+  // (cell = 100 units), so two neighbouring cages show two dashed lines and no dash ever sits on a grid line.
+  function gridLines() {
+    let thin = "";
+    for (const k of [100, 200, 400, 500, 700, 800]) thin += `M${k} 0V900M0 ${k}H900`;
     const box = [300, 600].map((k) => `M${k} 0V900M0 ${k}H900`).join("");
-    return `<path class="ln-thin" d="${thin}"/><path class="ln-cage" d="${dash}"/><path class="ln-box" d="${box}"/>`;
+    return `<path class="ln-thin" d="${thin}"/><path class="ln-box" d="${box}"/>`;
   }
-  // a cage's own outline, along the same grid lines (shown solid when the cage is selected);
-  // at the board's edge it sits just inside, so the whole line shows
-  function cagePath(cells) {
-    const inCage = new Set(cells), E = 4;
+  const INSET = 9;          // how far inside its squares a cage's outline runs (about 3.5px on a phone)
+  const NIB = 1.2;          // a side reaches this much past each corner, so the two sides meet with no notch
+  const SUM_W = [48, 31, 48], SUM_H = 40;   // room kept clear for the corner sum (1 or 2 digits): the outline starts after it
+  const DASH = 0.107, GAP = 0.0863;        // a dash and a gap, as parts of a square's side
+  // a cage's outline as straight runs [x0, y0, x1, y1], each one side of the cage from corner to corner
+  function cageRuns(cells, sum) {
+    const inCage = new Set(cells), d = INSET, first = Math.min(...cells);
     const has = (r, c) => r >= 0 && r < 9 && c >= 0 && c < 9 && inCage.has(r * 9 + c);
-    let p = "";
+    const lines = {};   // "h" + y or "v" + x  ->  the pieces lying on that line
+    // one end of a side, at one square: where it stops depends on how the outline turns there.
+    // (sr, sc) steps to the next square along the side, (br, bc) to the square across the side.
+    const end = (r, c, sr, sc, br, bc, at, dir) => {
+      if (!has(r + sr, c + sc)) return at - dir * (d - NIB);          // an outside corner: turn just inside this square
+      if (has(r + sr + br, c + sc + bc)) return at + dir * (d + NIB); // an inside corner: run on into the next square
+      return at;                                                     // straight on
+    };
+    const put = (key, a, b) => (lines[key] = lines[key] || []).push([a, b]);
     for (const i of cells) {
-      const r = rowOf(i), c = colOf(i);
-      const x0 = c * 100, y0 = r * 100, x1 = x0 + 100, y1 = y0 + 100;
-      if (!has(r - 1, c)) p += `M${x0} ${r === 0 ? E : y0}H${x1}`;
-      if (!has(r + 1, c)) p += `M${x0} ${r === 8 ? 900 - E : y1}H${x1}`;
-      if (!has(r, c - 1)) p += `M${c === 0 ? E : x0} ${y0}V${y1}`;
-      if (!has(r, c + 1)) p += `M${c === 8 ? 900 - E : x1} ${y0}V${y1}`;
+      const r = rowOf(i), c = colOf(i), x0 = c * 100, y0 = r * 100, x1 = x0 + 100, y1 = y0 + 100;
+      const tag = i === first;   // the sum sits in this square's top left corner
+      if (!has(r - 1, c)) put("h" + (y0 + d), tag ? x0 + (SUM_W[String(sum).length] || SUM_W[0]) : end(r, c, 0, -1, -1, 0, x0, -1), end(r, c, 0, 1, -1, 0, x1, 1));
+      if (!has(r + 1, c)) put("h" + (y1 - d), end(r, c, 0, -1, 1, 0, x0, -1), end(r, c, 0, 1, 1, 0, x1, 1));
+      if (!has(r, c - 1)) put("v" + (x0 + d), tag ? y0 + SUM_H : end(r, c, -1, 0, 0, -1, y0, -1), end(r, c, 1, 0, 0, -1, y1, 1));
+      if (!has(r, c + 1)) put("v" + (x1 - d), end(r, c, -1, 0, 0, 1, y0, -1), end(r, c, 1, 0, 0, 1, y1, 1));
     }
-    return p;
+    const runs = [];
+    for (const key in lines) {
+      const at = +key.slice(1), ps = lines[key].sort((p, q) => p[0] - q[0]);
+      let [a, b] = ps[0];
+      const out = () => runs.push(key[0] === "h" ? [a, at, b, at] : [at, a, at, b]);
+      for (const [p, q] of ps.slice(1)) { if (p <= b + 0.01) b = Math.max(b, q); else { out(); a = p; b = q; } }
+      out();
+    }
+    return runs;
+  }
+  const runD = (u) => `M${u[0]} ${u[1]}L${u[2]} ${u[3]}`;
+  // the dashed outline: every run gets whole dashes, starting and ending on one, so corners look closed
+  function cageDashes(runs) {
+    return runs.map((u) => {
+      const len = (Math.abs(u[2] - u[0]) + Math.abs(u[3] - u[1])) / 100;
+      const n = Math.max(1, Math.round((len + GAP) / (DASH + GAP)));
+      const k = (len / (n * DASH + (n - 1) * GAP)) * 1.004;   // a hair long, so no stray speck shows after the last dash
+      const css = n === 1 ? "none" : `calc(var(--cell) * ${(DASH * k).toFixed(4)}) calc(var(--cell) * ${(GAP * k).toFixed(4)})`;
+      return `<path class="ln-cage" style="stroke-dasharray:${css}" d="${runD(u)}"/>`;
+    }).join("");
   }
 
   function buildBoard() {
@@ -250,7 +269,9 @@
       cellEls[first].classList.add("has-sum"); // its notes sit below the tag
     });
     const svg = $("cageSvg");
-    svg.innerHTML = gridLines(cur.cageOf) + cur.cages.map((cg, k) => `<path class="ln-act" id="cp${k}" d="${cagePath(cg.cells)}"/>`).join("");
+    // the selected cage's solid outline follows the very same inset runs as its dashes, drawn above everything
+    const runs = cur.cages.map((cg) => cageRuns(cg.cells, cg.sum));
+    svg.innerHTML = gridLines() + runs.map(cageDashes).join("") + runs.map((rs, k) => `<path class="ln-act" id="cp${k}" d="${rs.map(runD).join("")}"/>`).join("");
     $("board").classList.remove("stitched", "skipped");
   }
 
@@ -608,9 +629,22 @@
     const cg = cur.cages[cur.cageOf[sel]];
     const placed = cg.cells.map((c) => vals[c]).filter(Boolean);
     const all = combos(cg.cells.length, cg.sum);
-    const ok = (cb) => placed.every((v) => cb.includes(v)) && new Set(placed).size === placed.length;
+    // a way is still "left" only if its numbers can really go in the cage's empty squares: each number needs a
+    // square whose row, column and 3x3 box don't already show it (numbers on the board count, pencil notes don't)
+    const empty = cg.cells.filter((c) => !vals[c]);
+    const seen = empty.map((c) => {
+      let m = 0;
+      for (let i = 0; i < 81; i++) if (vals[i] && (rowOf(i) === rowOf(c) || colOf(i) === colOf(c) || boxOf(i) === boxOf(c))) m |= 1 << vals[i];
+      return m;
+    });
+    const fits = (rest, k) => k === empty.length || rest.some((d, j) => !(seen[k] & (1 << d)) && fits(rest.filter((_, x) => x !== j), k + 1));
+    const okMemo = new Map();
+    const ok = (cb) => {
+      if (!okMemo.has(cb)) okMemo.set(cb, placed.every((v) => cb.includes(v)) && new Set(placed).size === placed.length && fits(cb.filter((d) => !placed.includes(d)), 0));
+      return okMemo.get(cb);
+    };
     const live = all.filter(ok);
-    head.innerHTML = `Cage of <b>${cg.cells.length}</b> adding to <b>${cg.sum}</b> <span class="hint">· ${live.length} way${live.length === 1 ? "" : "s"} left</span>`;
+    head.innerHTML = `Cage of <b>${cg.cells.length}</b> adding to <b>${cg.sum}</b> <span class="hint">· ${live.length ? `${live.length} way${live.length === 1 ? "" : "s"} left` : "no ways fit just now"}</span>`;
     const max = 14;
     const sorted = live.concat(all.filter((c) => !ok(c)));
     let html = sorted.slice(0, max).map((cb) => `<span class="combo${ok(cb) ? "" : " no"}">${cb.join(cg.cells.length > 4 ? "" : "+")}</span>`).join("");
@@ -619,6 +653,8 @@
       const must = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => live.every((cb) => cb.includes(d)) && !placed.includes(d));
       if (must.length) html += `<div class="must">Every way left uses: <b>${must.join(", ")}</b></div>`;
     }
+    // nothing fits: a number somewhere nearby must be off. Said softly, with no buzz.
+    if (!live.length) html += `<div class="must">Hmm, nothing fits here yet. A number nearby may need another look.</div>`;
     box.innerHTML = html;
   }
 

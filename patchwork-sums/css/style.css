@@ -238,8 +238,8 @@ body.no-rowcol .cell.line::before, body.no-rowcol .cell.inbox::before { backgrou
 .cages path { fill: none; vector-effect: non-scaling-stroke; }
 .ln-thin { stroke: var(--thin); stroke-width: 1; }
 .ln-box { stroke: var(--box); stroke-width: 3; }
-/* five whole dashes along every side of a square, at any board size */
-.ln-cage { stroke: var(--ink); stroke-width: 1.8; stroke-dasharray: calc(var(--cell) * 0.107) calc(var(--cell) * 0.0863); }
+/* a cage's dashed outline, just inside its squares; game.js gives every side its own whole number of dashes */
+.ln-cage { stroke: var(--ink); stroke-width: 1.8; }
 .ln-act { stroke: none; stroke-width: 3; stroke-linecap: round; }
 .ln-act.active { stroke: var(--act); }
 
