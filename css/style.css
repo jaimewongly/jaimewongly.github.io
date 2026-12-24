@@ -11,7 +11,7 @@ body {
   font-family: Fredoka, "Trebuchet MS", system-ui, sans-serif;
   overscroll-behavior: none; -webkit-user-select: none; user-select: none; touch-action: manipulation;
   /* the artist's carved walnut wall, with its sparse leaf sprigs (flat, no stripes) */
-  background-image: url("../img/clock/wall.svg?v=tg21"); background-size: 100% auto; background-repeat: repeat-y; background-position: center top;
+  background-image: url("../img/clock/wall.svg?v=tg22"); background-size: 100% auto; background-repeat: repeat-y; background-position: center top;
 }
 .page {
   height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; align-items: center;
@@ -63,7 +63,7 @@ body {
 .host-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .host-btns .btn { min-height: 40px; padding: 6px 14px; font-size: 15px; }
 .map-wrap { flex: 1; min-height: 0; width: 100%; display: flex; justify-content: center; align-items: flex-start; padding-bottom: 6px; overflow: hidden; }
-.map-box { position: relative; box-sizing: border-box; border: 3px solid var(--ink); border-radius: 22px; overflow: hidden; background: #fbf0dc url("../img/ui/world-map.svg?v=tg21") 0 0 / 100% 100% no-repeat; box-shadow: 0 4px 0 #5e3b26; flex: none; }
+.map-box { position: relative; box-sizing: border-box; border: 3px solid var(--ink); border-radius: 22px; overflow: hidden; background: #fbf0dc url("../img/ui/world-map.svg?v=tg22") 0 0 / 100% 100% no-repeat; box-shadow: 0 4px 0 #5e3b26; flex: none; }
 /* a long map scrolls inside its frame; the map art scrolls with it */
 .map-box.scrolls { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; background-attachment: local; -webkit-overflow-scrolling: touch; }
 .map-sizer { width: 1px; pointer-events: none; }
@@ -152,15 +152,20 @@ canvas#cv { display: block; touch-action: none; position: absolute; left: 50%; t
 .scorecard b { flex: 1; text-align: center; font-size: 17px; color: var(--ink); }
 .scorecard .ace { background: #f9dc85; }
 .world-card .card-sub { font-size: 15px; margin: 0 0 12px; }
-/* the scorecard stamp: on the card's top right corner, half on and half off, where it covers nothing */
-.stamp { position: absolute; right: -4px; top: -58px; width: 88px; height: 88px; transform: rotate(11deg); pointer-events: none; z-index: 1; }
+/* the scorecard stamp: its own spot at the bottom right of the card, beside the total, fully on the paper */
+.card-foot { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 12px; }
+.card-foot-text { flex: 1 1 0; min-width: 0; }
+.card-foot .pills { margin-bottom: 8px; }
+.card-foot .pill.wide { min-width: 0; padding: 6px 11px; white-space: nowrap; font-size: clamp(13px, 3.9vw, 15px); }
+.world-card .card-foot .card-sub { margin: 0; }
+.stamp { flex: none; width: clamp(88px, 27vw, 104px); aspect-ratio: 1; margin: 2px 2px 2px 0; transform: rotate(-8deg); pointer-events: none; }
 .stamp:empty { display: none; }
 .stamp svg { width: 100%; height: 100%; overflow: visible; display: block; }
 .world-card.thunk { animation: card-pop .38s ease-out, card-shake .26s .7s; }
 .world-card.thunk .scorecard div { animation: cell-hop .26s ease-out both; animation-delay: calc(var(--i) * 40ms + 60ms); }
 .world-card.thunk .stamp { animation: stamp-thunk .44s .5s both; }
 @keyframes cell-hop { from { transform: translateY(-16px) scale(.7); opacity: 0; } 70% { transform: translateY(2px) scale(1.04); opacity: 1; } to { transform: none; opacity: 1; } }
-@keyframes stamp-thunk { 0% { transform: rotate(-4deg) scale(2.1); opacity: 0; animation-timing-function: ease-in; } 45% { transform: rotate(11deg) scale(.88, .8); opacity: 1; animation-timing-function: ease-out; } 72% { transform: rotate(11deg) scale(1.07, 1.1); } 100% { transform: rotate(11deg) scale(1); opacity: 1; } }
+@keyframes stamp-thunk { 0% { transform: rotate(-22deg) scale(2.1); opacity: 0; animation-timing-function: ease-in; } 45% { transform: rotate(-8deg) scale(.88, .8); opacity: 1; animation-timing-function: ease-out; } 72% { transform: rotate(-8deg) scale(1.07, 1.1); } 100% { transform: rotate(-8deg) scale(1); opacity: 1; } }
 @keyframes card-shake { 0%, 100% { translate: 0 0; } 25% { translate: 0 3px; } 55% { translate: 1px -1px; } 80% { translate: -1px 1px; } }
 .world-card .btn { font-size: 15px; padding: 7px 13px; }
 
@@ -217,16 +222,16 @@ dialog.sheet form { display: flex; justify-content: center; margin: 0; }
 }
 
 /* each world's own wall behind the course (the artists' backdrops) */
-body.w-train { --wall: #a8cf86; --wall-deep: #8dba6c; background-image: url("../img/train/train-wall.svg?v=tg21"); }
-body.w-choc { --wall: #a04a55; --wall-deep: #873a45; background-image: url("../img/chocolate/chocolate-wall.svg?v=tg21"); }
-body.w-tree { --wall: #63b257; --wall-deep: #4f9c48; background-image: url("../img/treetop/treetop-wall.svg?v=tg21"); }
-body.w-castle { --wall: #8d98a2; --wall-deep: #76818b; background-image: url("../img/castle/castle-wall.svg?v=tg21"); }
-body.w-space { --wall: #2a3566; --wall-deep: #1f2850; background-image: url("../img/space/space-wall.svg?v=tg21"); }
-body.w-tea { --wall: #f4c6a2; --wall-deep: #e6b08a; background-image: url("../img/tea/tea-wall.svg?v=tg21"); }
-body.w-harbour { --wall: #7cc6e2; --wall-deep: #62b0cf; background-image: url("../img/harbour/harbour-wall.svg?v=tg21"); }
-body.w-dimsum { --wall: #6f9a7c; --wall-deep: #5a8467; background-image: url("../img/dimsum/dimsum-wall.svg?v=tg21"); }
-body.w-bakery { --wall: #c98a5a; --wall-deep: #b07446; background-image: url("../img/bakery/bakery-wall.svg?v=tg21"); }
-body.w-fair { --wall: #62bcb1; --wall-deep: #4ea69b; background-image: url("../img/carousel/carousel-wall.svg?v=tg21"); }
+body.w-train { --wall: #a8cf86; --wall-deep: #8dba6c; background-image: url("../img/train/train-wall.svg?v=tg22"); }
+body.w-choc { --wall: #a04a55; --wall-deep: #873a45; background-image: url("../img/chocolate/chocolate-wall.svg?v=tg22"); }
+body.w-tree { --wall: #63b257; --wall-deep: #4f9c48; background-image: url("../img/treetop/treetop-wall.svg?v=tg22"); }
+body.w-castle { --wall: #8d98a2; --wall-deep: #76818b; background-image: url("../img/castle/castle-wall.svg?v=tg22"); }
+body.w-space { --wall: #2a3566; --wall-deep: #1f2850; background-image: url("../img/space/space-wall.svg?v=tg22"); }
+body.w-tea { --wall: #f4c6a2; --wall-deep: #e6b08a; background-image: url("../img/tea/tea-wall.svg?v=tg22"); }
+body.w-harbour { --wall: #7cc6e2; --wall-deep: #62b0cf; background-image: url("../img/harbour/harbour-wall.svg?v=tg22"); }
+body.w-dimsum { --wall: #6f9a7c; --wall-deep: #5a8467; background-image: url("../img/dimsum/dimsum-wall.svg?v=tg22"); }
+body.w-bakery { --wall: #c98a5a; --wall-deep: #b07446; background-image: url("../img/bakery/bakery-wall.svg?v=tg22"); }
+body.w-fair { --wall: #62bcb1; --wall-deep: #4ea69b; background-image: url("../img/carousel/carousel-wall.svg?v=tg22"); }
 
 /* small phones: trim the chrome so the hole gets the room (QA: at 320 x 568 it was drawn about 148 x 247) */
 @media (orientation: portrait) and (max-height: 700px) {

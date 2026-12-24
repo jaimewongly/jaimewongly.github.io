@@ -101,7 +101,7 @@
     const solo = soloCapy(), cad = S.world.caddie || 'mabel', P = (window.KIT_PIECES || {})[S.wid];
     const capySrc = solo ? 'img/space/capy-space-face.svg' : 'img/cast/capy-face.svg';
     const cadSrc = P && P['cad-face'] ? 'img/' + P['cad-face'][0] : 'img/cast/' + cad + '-face.svg';
-    const img = (src) => `<img src="${src}?v=tg21" alt="" style="width:100%;height:100%;display:block">`;
+    const img = (src) => `<img src="${src}?v=tg22" alt="" style="width:100%;height:100%;display:block">`;
     if (!$('capyFace').firstChild) $('capyFace').innerHTML = img(capySrc);
     if (!solo && !$('caddieFace').firstChild) $('caddieFace').innerHTML = img(cadSrc);
   }
@@ -116,18 +116,18 @@
   }
 
   // ---------- the header ornament: a little cuckoo house whose bird pops out on a sink ----------
-  $('orn').innerHTML = `<img src="img/clock/header-cuckoo-house.svg?v=tg21" alt="">
+  $('orn').innerHTML = `<img src="img/clock/header-cuckoo-house.svg?v=tg22" alt="">
     <svg viewBox="0 0 36 40" aria-hidden="true"><g class="orn-bird"><circle cx="18" cy="14" r="5.2" fill="#c99560" stroke="${O}" stroke-width="1.6"/><path d="M16.6 14.6 18 16.8l1.4-2.2Z" fill="#ffad5c" stroke="${O}" stroke-width="1"/><ellipse cx="16" cy="12.6" rx=".9" ry="1.4" fill="${O}"/><ellipse cx="20" cy="12.6" rx=".9" ry="1.4" fill="${O}"/></g></svg>`;
   // the header's little ornament: the cuckoo house, or each world's own (train signal, chocolate, acorn...)
   const ORN_HOME = $('orn').innerHTML;
   function setOrn(W) {
     const src = W && W.header;
-    $('orn').innerHTML = src ? `<img src="${src}?v=tg21" alt="">` : ORN_HOME;
-    const home = 'img/clock/header-cuckoo-house.svg?v=tg21', card = document.querySelector('.card-house');
+    $('orn').innerHTML = src ? `<img src="${src}?v=tg22" alt="">` : ORN_HOME;
+    const home = 'img/clock/header-cuckoo-house.svg?v=tg22', card = document.querySelector('.card-house');
     const im = $('orn').querySelector('img');   // a world whose ornament isn't drawn yet keeps the cuckoo house
     if (im) im.onerror = () => { im.onerror = null; im.src = home; };
     card.onerror = () => { card.onerror = null; card.src = home; };
-    card.src = src ? src + '?v=tg21' : home;
+    card.src = src ? src + '?v=tg22' : home;
   }
   function ornPop() { const o = $('orn'); o.classList.remove('orn-pop'); void o.offsetWidth; if (!REDUCED) o.classList.add('orn-pop'); }
 
@@ -247,7 +247,7 @@
       b.style.left = x + 'px'; b.style.top = y - 84 + 'px';
       let note = 'On its way';
       if (ready) { const w = wsave(m.id); note = w.at > 0 && w.at < 9 ? `Hole ${w.at + 1} of 9` : w.best ? `Best: ${w.best}` : '9 holes'; }
-      b.innerHTML = `<img src="img/ui/sign-${m.sign}.svg?v=tg21" alt=""><span>${m.name}</span><span class="w-note">${note}</span>`;
+      b.innerHTML = `<img src="img/ui/sign-${m.sign}.svg?v=tg22" alt=""><span>${m.name}</span><span class="w-note">${note}</span>`;
       if (ready) { b.setAttribute('aria-label', `${m.name}, ${note}`); b.addEventListener('click', () => { SND.tap(); startWorld(m.id); }); }
       box.appendChild(b);
     });
@@ -283,7 +283,7 @@
     // worlds 11 onward carry their own wall: { color, deep, img }
     const wl = S.world.wall, bs = document.body.style;
     bs.removeProperty('--wall'); bs.removeProperty('--wall-deep'); bs.backgroundImage = '';
-    if (wl) { bs.setProperty('--wall', wl.color); bs.setProperty('--wall-deep', wl.deep || wl.color); if (wl.img) bs.backgroundImage = `url("${wl.img}?v=tg21")`; }
+    if (wl) { bs.setProperty('--wall', wl.color); bs.setProperty('--wall-deep', wl.deep || wl.color); if (wl.img) bs.backgroundImage = `url("${wl.img}?v=tg22")`; }
     $('caddieFace').innerHTML = ''; $('capyFace').innerHTML = '';
     $('caddieFace').hidden = soloCapy();
     bakedFaces();
