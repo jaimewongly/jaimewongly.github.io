@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#7b6a4a">
+  <title>Beetle Match · a cozy memory game</title>
+  <meta name="description" content="Beetle Match: a cozy memory game. Peek under leaves, rocks, logs and mushrooms to find matching pairs of beautiful beetles. Play on your own or take turns with a friend from the Dress-Up Closet. No timer, no rush.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Beetle Match · a cozy memory game">
+  <meta property="og:description" content="Peek under the leaves and rocks to find matching beetles, on your own or with a friend. No timer and no rush.">
+  <meta property="og:url" content="https://jaimewongly.github.io/beetle-match/">
+  <meta property="og:image" content="https://jaimewongly.github.io/beetle-match/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Beetle Match · a cozy memory game">
+  <meta name="twitter:description" content="Peek under the leaves and rocks to find matching beetles, on your own or with a friend. No timer and no rush.">
+  <meta name="twitter:image" content="https://jaimewongly.github.io/beetle-match/og-image.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/house-frame.css?v=20261224d">
+  <link rel="stylesheet" href="css/style.css?v=20261224clip2">
+  <link rel="icon" id="favicon" href="data:,">
+</head>
+<body>
+  <div class="wall" id="wall" aria-hidden="true"></div>
+  <header class="hf">
+    <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="helpBtn" aria-label="How to play" title="How to play">?</button></div>
+    <h1 class="hf-plate"><span class="hf-name">Beetle Match</span><span class="hf-tag">a cozy memory game</span><span class="hf-orn" id="orn" aria-hidden="true"></span></h1>
+    <div class="hf-side hf-r"><button class="hf-btn" id="setBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
+  </header>
+
+  <!-- ===== the menu: who you're playing with, how, and which patch ===== -->
+  <main id="menu" class="screen">
+    <section class="panel" aria-labelledby="forHead">
+      <div class="panel-body">
+        <div class="panel-pal" id="panelPal"></div>
+        <div class="panel-side">
+          <h2 id="forHead">Beetle spotting with <span id="forName"></span></h2>
+          <div class="bubble" id="panelSay"></div>
+          <div class="row-btns left">
+            <button class="btn" id="chooseBtn">Choose a friend</button>
+            <button class="btn" id="surpriseBtn" aria-pressed="false"><i data-hi="dice"></i> Surprise me</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <button class="btn primary big carry" id="contBtn" hidden>Carry on</button>
+    <section class="opts">
+      <div class="opt-row"><div class="chips" id="playChips" role="radiogroup" aria-label="Who plays"></div><p class="note" id="playNote"></p></div>
+      <div class="opt-row"><div class="chips" id="modeChips" role="radiogroup" aria-label="Scuttle or Classic"></div><p class="note" id="modeNote"></p></div>
+    </section>
+    <div class="pick-label">Pick a patch to search</div>
+    <div class="sizes" id="sizes"></div>
+    <button class="case-btn" id="caseBtn"></button>
+  </main>
+
+  <!-- ===== playing ===== -->
+  <main id="game" class="screen" hidden>
+    <div class="strip">
+      <button class="who" id="who" aria-label="Choose a friend"></button>
+      <div class="bubble say" id="say" aria-live="polite"></div>
+    </div>
+    <div class="score" id="score" aria-live="polite"></div>
+    <div class="stage" id="stage">
+      <div class="board" id="board" role="group" aria-label="Hiding spots"></div>
+    </div>
+    <div id="below">
+      <div class="controls">
+        <button class="btn" id="hintBtn"><i data-hi="hint"></i> Hint</button>
+        <button class="btn" id="againBtn">New game</button>
+        <button class="btn" id="menuBtn">Menu</button>
+      </div>
+      <p class="hint" id="hint" aria-live="polite"></p>
+    </div>
+  </main>
+
+  <!-- ===== the beetle case ===== -->
+  <main id="case" class="screen" hidden>
+    <input type="hidden" id="caseFrom" value="menu">
+    <section class="case">
+      <div class="case-top"><button class="btn small" id="caseBack">Back</button><h2>The beetle case</h2></div>
+      <p class="case-count" id="caseCount"></p>
+      <p class="case-sub" id="caseSub"></p>
+      <div class="case-grid" id="caseGrid"></div>
+    </section>
+    <button class="btn primary big carry" id="caseBack2">Back to the game</button>
+  </main>
+
+  <!-- the win card, over the middle of the board -->
+  <div class="endcard" id="endCard" role="dialog" aria-labelledby="endTitle" hidden>
+    <div class="end-art" id="endArt" aria-hidden="true"></div>
+    <div class="end-title" id="endTitle">Every beetle found!</div>
+    <div class="end-sub" id="endSub"></div>
+    <div class="end-btns">
+      <button class="btn" id="admireBtn">Admire it</button>
+      <button class="btn primary" id="nextBtn">Play again</button>
+    </div>
+    <button class="linkish" id="endCaseBtn">See the beetle case</button>
+  </div>
+  <button class="btn primary mini-next" id="miniNext" hidden>Play again</button>
+  <div class="win-host" id="winHost" hidden></div>
+
+  <dialog id="help" class="sheet" aria-labelledby="helpTitle">
+    <h2 id="helpTitle" tabindex="-1" autofocus>How to play</h2>
+    <div class="how" id="how" aria-hidden="true"></div>
+    <ol class="rules">
+      <li><b>Tap</b> a hiding spot to peek underneath. Then peek under one more.</li>
+      <li>Two beetles that <b>match</b> stay out to play. If they don't, they tuck back in.</li>
+      <li>Find <b>every pair</b>. Remember who was hiding where!</li>
+    </ol>
+    <p class="small-print"><b>With a friend</b>, you take turns, and a pair means you go again. In <b>Scuttle</b>, every few misses two hiding spots scuttle to swap places, slowly, so you can follow them. <b>Hint</b> points at a good spot to try. There's no timer and no wrong answers. Every beetle you find goes in your beetle case.</p>
+    <form method="dialog"><button class="btn primary">Let's look</button></form>
+  </dialog>
+
+  <dialog id="settings" class="sheet" aria-labelledby="setTitle">
+    <h2 id="setTitle">Settings</h2>
+    <label class="opt"><input type="checkbox" id="optSound"> Sound</label>
+    <form method="dialog"><button class="btn primary">Done</button></form>
+  </dialog>
+
+  <dialog id="pals" class="sheet pals-sheet" aria-labelledby="palsTitle">
+    <h2 id="palsTitle">Who's coming beetle spotting?</h2>
+    <p>Pick a friend, or let a surprise friend come along each game.</p>
+    <button class="btn primary" id="palSurprise"><i data-hi="dice"></i> Surprise me</button>
+    <div class="pals" id="palList" role="radiogroup" aria-label="Friends"></div>
+    <form method="dialog"><button class="btn">Close</button></form>
+  </dialog>
+
+  <script src="js/house-kit.js?v=20261224d"></script>
+  <script src="js/house-icons.js?v=20261224d"></script>
+  <script src="js/sound.js?v=20261224d"></script>
+  <script src="js/art.js?v=20261224pack"></script>
+  <script src="js/friends.js?v=20261224d"></script>
+  <script src="js/wins.js?v=20261224d"></script>
+  <script src="js/game.js?v=20261224d"></script>
+  <script>if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>
