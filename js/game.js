@@ -112,7 +112,7 @@
     // levels with a rock overhead show more sky
     const ceiling = level && level.platform.some(p => (p.pts ? Math.min(...p.pts.map(q => q[1])) : p.y - p.h / 2) < 300);
     const viewTop = ceiling ? -40 : 180, viewBot = 740;
-    scale = Math.min(r.width / (W + 20), r.height / (viewBot - viewTop));
+    scale = Math.max(0.02, Math.min(r.width / (W + 20), r.height / (viewBot - viewTop)));   // never 0: a stage with no height (a tiny phone held sideways) froze the page
     ox = (r.width - W * scale) / 2;
     oy = (r.height - (viewBot - viewTop) * scale) / 2 - viewTop * scale;
     if (!ceiling) oy = Math.max(oy, r.height - (WATER + 90) * scale);   // keep the waterline low on tall screens
