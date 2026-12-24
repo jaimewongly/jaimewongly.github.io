@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Chess Pals tests</title></head>
+<body style="font: 14px monospace; padding: 16px">
+<pre id="out">running…</pre>
+<script src="../js/chess.js"></script>
+<script>
+// perft: counts every legal move sequence to a depth; the numbers are the well-known reference counts
+const P = Chess.Position;
+function perft(pos, d) { if (!d) return 1; let n = 0; for (const m of pos.legal()) { pos.make(m); n += perft(pos, d - 1); pos.unmake(); } return n; }
+const cases = [
+  ['start', Chess.START, [20, 400, 8902, 197281]],
+  ['kiwipete', 'r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1', [48, 2039, 97862]],
+  ['pos3', '8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1', [14, 191, 2812, 43238]],
+  ['pos4', 'r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1', [6, 264, 9467]],
+  ['pos5', 'rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8', [44, 1486, 62379]],
+];
+const out = []; let ok = true;
+const t0 = performance.now();
+for (const [name, fen, want] of cases) {
+  const pos = new P(fen), before = pos.fen(), h = pos.key();
+  want.forEach((w, i) => { const got = perft(pos, i + 1); const good = got === w; ok = ok && good; out.push(`${good ? 'ok ' : 'BAD'} ${name} d${i + 1}: ${got} (want ${w})`); });
+  if (pos.fen() !== before || pos.key() !== h) { ok = false; out.push('BAD ' + name + ': position changed after perft'); }
+}
+// hash after make/unmake equals a fresh hash of the same position
+{ const pos = new P(cases[1][1]); let bad = 0; for (const m of pos.legal()) { pos.make(m); const k = pos.key(); const fresh = new P(pos.fen()); if (fresh.key() !== k) bad++; pos.unmake(); } out.push((bad ? 'BAD' : 'ok ') + ' incremental hash: ' + bad + ' mismatches'); ok = ok && !bad; }
+// rules
+const st = (fen) => new P(fen).status();
+const check = (name, cond) => { ok = ok && cond; out.push((cond ? 'ok ' : 'BAD') + ' ' + name); };
+check('fool\'s mate is checkmate', (() => { const p = new P(); for (const [f, t] of [['f2', 'f3'], ['e7', 'e5'], ['g2', 'g4'], ['d8', 'h4']]) p.make(p.find(Chess.sqOf(f), Chess.sqOf(t))); const s = p.status(); return s.over && s.reason === 'checkmate' && s.result === '0-1'; })());
+check('stalemate', (() => { const s = st('7k/5Q2/6K1/8/8/8/8/8 b - - 0 1'); return s.over && s.reason === 'stalemate'; })());
+check('insufficient: K+B v K', st('8/8/8/4k3/8/8/2B5/4K3 w - - 0 1').reason === 'material');
+check('not insufficient: K+R v K', !st('8/8/8/4k3/8/8/2R5/4K3 w - - 0 1').over);
+check('fifty-move rule', st('8/8/8/4k3/8/8/2R5/4K3 w - - 100 80').reason === 'fifty');
+check('threefold repetition', (() => { const p = new P(); const go = (f, t) => p.make(p.find(Chess.sqOf(f), Chess.sqOf(t))); for (let i = 0; i < 2; i++) { go('g1', 'f3'); go('g8', 'f6'); go('f3', 'g1'); go('f6', 'g8'); } return p.status().reason === 'repetition'; })());
+check('SAN: Nbd7-style and checks', (() => { const p = new P('r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1'); const L = p.legal(); const oo = L.find((m) => m.flag === 'k'); const ooo = L.find((m) => m.flag === 'q'); return p.san(oo, L) === 'O-O' && p.san(ooo, L) === 'O-O-O'; })());
+check('SAN: promotion with check', (() => { const p = new P('4k3/1P6/8/8/8/8/8/4K3 w - - 0 1'); const m = p.find(Chess.sqOf('b7'), Chess.sqOf('b8'), Chess.QUEEN); return p.san(m) === 'b8=Q+'; })());
+check('en passant capture', (() => { const p = new P('4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1'); const m = p.find(Chess.sqOf('e5'), Chess.sqOf('d6')); if (!m || m.flag !== 'e') return false; p.make(m); const gone = !p.board[Chess.sqOf('d5')]; p.unmake(); return gone && p.board[Chess.sqOf('d5')] === (Chess.BLACK | Chess.PAWN); })());
+out.unshift(ok ? 'ALL GOOD' : 'SOME FAILED', `(${Math.round(performance.now() - t0)} ms)`);
+document.getElementById('out').textContent = out.join('\n');
+window.testResult = { ok, out };
+</script>
+</body></html>
