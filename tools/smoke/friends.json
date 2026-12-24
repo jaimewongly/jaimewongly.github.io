@@ -3,5 +3,12 @@
   "names": { "gator": "Pickle", "leelee": "Leelee" },
   "retired": ["mochi"],
   "shared_files": ["dress-up/js/visit.js"],
-  "on_purpose": {}
+  "on_purpose": {
+    "stuffy-sort/js/engine.js": "No Rosie plushie: she is a teapot, not a stuffy (Jaime's choice).",
+    "stuffy-sort/js/packs.js": "No Rosie plushie: she is a teapot, not a stuffy (Jaime's choice).",
+    "stuffy-sort/js/plushies.js": "No Rosie plushie: she is a teapot, not a stuffy (Jaime's choice).",
+    "teeny-golf/sw.js": "The caddies: one friend per golf world, a game-chosen cast.",
+    "teeny-golf/js/kit-pieces.js": "The caddies: one friend per golf world, a game-chosen cast.",
+    "sound-lab/js/levels.js": "Sound names only, for the games whose sounds name a friend; not a cast list."
+  }
 }
