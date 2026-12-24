@@ -392,11 +392,11 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
 /* the win show is the tea trolley: js/teatrolley.js carries its own few rules */
 
 .toast {
-  position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 30px); opacity: 0;
+  position: fixed; left: 50%; bottom: max(24px, calc(env(safe-area-inset-bottom) + 10px)); transform: translate(-50%, 30px); opacity: 0;
   background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 14px; font-weight: 700;
   transition: all 0.25s; z-index: 70; pointer-events: none; max-width: calc(100% - 32px); text-align: center;
 }
-.has-kb .toast { bottom: 200px; }
+.has-kb .toast { bottom: calc(200px + env(safe-area-inset-bottom)); }
 .toast.show { transform: translate(-50%, 0); opacity: 1; }
 .wake {
   position: fixed; top: calc(70px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 40;
