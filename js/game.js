@@ -13,7 +13,7 @@
   const SWIPE = {
     commit: 28,        // px the finger must rise before a slide becomes a swipe
     minSpeed: 320,     // px/s: slower than this is just putting the ball down
-    aimGain: 0.12,     // swipe angle on screen to aim angle on the lane (20 degrees of swipe reaches the lane's edge)
+    aimGain: 0.09,     // swipe angle on screen to aim angle on the lane (about 27 degrees of swipe reaches the lane's edge)
     aimMax: 0.075,
     spinGain: 1.7, spinDead: 0.07,
     speedBase: 3.6, speedGain: 1.4, speedMin: 4.4, speedMax: 8.6,   // m/s = base + gain * (screen heights per second)
