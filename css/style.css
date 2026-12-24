@@ -42,7 +42,7 @@ button { font-family: inherit; }
 .lights .bulb { animation: twinkle 2.8s ease-in-out infinite alternate; }
 @keyframes twinkle { from { opacity: 1; } to { opacity: .75; } }
 
-.app { max-width: 640px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 30px) 12px max(18px, calc(env(safe-area-inset-bottom) + 8px)); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.app { max-width: 640px; margin: 0 auto; padding: max(30px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))) 12px max(18px, calc(env(safe-area-inset-bottom) + 8px)); display: flex; flex-direction: column; align-items: center; gap: 10px; }
 
 .top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -198,6 +198,8 @@ html .hf { --hf-size-tight: clamp(18px, calc((100vw - 228px) / 7.6), 22px); }
 /* ---------- iPad (2026-12-23). Top spacing: the string of lights hangs just below the notch, and the plate
    sits 40px below it so the little lantern hanging over its corner stays clear of the notch. ---------- */
 .app > .hf { padding-top: 14px; }
+/* iPads: the header keeps its own 18px with no notch; under one the plate sits 40px below it, like on a phone */
+@media (min-width: 700px) { .app > .hf { padding-top: 18px; } .app { padding-top: max(30px, calc(env(safe-area-inset-top) + min(22px, env(safe-area-inset-top) * 100))); } }
 .side { display: contents; }   /* the two side groups only change the layout on an iPad on its side */
 @media (min-width: 700px) and (min-height: 700px) {
   .app { max-width: 880px; gap: 12px; }
