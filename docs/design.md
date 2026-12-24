@@ -3,7 +3,7 @@
 # Decisions so far (latest first)
 
 **2026-12-22, rules and look (Jaime):**
-- **Cast:** all 16 approved plushies, Mochi and Luigi included. Rosie (a teapot) is out.
+- **Cast:** the approved plushies, the cats Lenteja and Luigi included (Lenteja took Mochi's place on 2026-12-24). Rosie (a teapot) is out.
 - **Rule traits:**
   - **Bow-tie colour** (coral, sky, butter, mint), on every level.
   - **Ear shape** (round, pointy), on every level.

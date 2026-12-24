@@ -3,7 +3,7 @@
 (function (G) {
   "use strict";
 
-  // ---------- the cast (no cats, owls or spiders; Mochi and Luigi are cats, Rosie is a teapot) ----------
+  // ---------- the cast (no owls or spiders; Lenteja and Luigi are the cats, Rosie is a teapot) ----------
   // unclear: traits a player could read either way (Tumble's ears, Daisy's long ears, "is a bunny a rodent?").
   //   A puzzle never has rules on that trait while that friend is in it.
   // whisk: whiskers show (no nose line); tail: a tail shows beside the plushie. From the approved plushie sheets (2026-12-22).
@@ -27,7 +27,9 @@
     // Camel (2026-12-23), Parcel Post's delivery camel: the only camel, so no family of his own either
     { id: "camel", name: "Camel", animal: "camel", fam: null, whisk: false, tail: false, ears: "round" },
     // Jaime, 2026-12-22: the cats are in
-    { id: "mochi", name: "Mochi", animal: "cat", fam: "cat", whisk: true, tail: true, ears: "pointy" },
+    // Lenteja the grey Persian took Mochi's place when Mochi retired (Jaime, 2026-12-24): the same traits, so every
+    // puzzle in the packs is unchanged
+    { id: "lenteja", name: "Lenteja", animal: "cat", fam: "cat", whisk: true, tail: true, ears: "pointy" },
     { id: "luigi", name: "Luigi", animal: "cat", fam: "cat", whisk: true, tail: true, ears: "pointy" },
   ];
   const COLOURS = ["red", "blue", "yellow", "green"];
