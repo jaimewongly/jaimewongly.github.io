@@ -732,6 +732,14 @@
   start(LV.includes(save.lv) ? save.lv : "easy", save.idx[save.lv] || 0);
   requestAnimationFrame(fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  // In the iOS app the notch and home-bar insets arrive a moment after the page loads, with no resize event: the
+  // bookcase was sized for a bare screen and the page then scrolled. Watch the insets and fit again when they change.
+  if (window.ResizeObserver) {
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:fixed;left:0;top:0;width:1px;visibility:hidden;pointer-events:none;height:calc(env(safe-area-inset-top) + env(safe-area-inset-bottom))";
+    document.body.appendChild(probe);
+    new ResizeObserver(() => fit()).observe(probe);
+  }
   try { if (!/[?&]lab\b/.test(location.search) && !localStorage.getItem(KEY + "-seen")) { localStorage.setItem(KEY + "-seen", "1"); setTimeout(() => $("help").click(), 400); } } catch (e) { /* ignore */ }
   // demoWin plays a win on the current puzzle without counting it (used for recording the win)
   function demoWin(k) {
