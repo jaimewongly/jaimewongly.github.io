@@ -783,7 +783,7 @@
   }
 
   /* ---------------- Help ---------------- */
-  function openHelp() { els.help.hidden = false; }
+  function openHelp() { els.help.hidden = false; els.help.querySelector(".modal-card").scrollTop = 0; }
   function closeHelp() { els.help.hidden = true; localStorage.setItem("fours-company-seen-help", "1"); }
 
   /* ---------------- Wiring ---------------- */
@@ -798,7 +798,7 @@
   els.helpBtn.addEventListener("click", openHelp);
   els.helpClose.addEventListener("click", closeHelp);
   els.helpOk.addEventListener("click", closeHelp);
-  els.help.addEventListener("click", (e) => { if (e.target === els.help) closeHelp(); });
+  els.help.addEventListener("click", closeHelp);   // a tap anywhere, on the sheet or around it, closes How to play
   els.sound.addEventListener("click", () => {
     soundOn = !soundOn;
     localStorage.setItem(SOUND_KEY, soundOn ? "on" : "off");
