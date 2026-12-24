@@ -22,5 +22,8 @@ Without the closet next door it still plays, with three stand-in friends.
 - `js/sound.js`: the arcade's shared sound voice with this game's squeaks and tune.
 - `tools/pack_art.py`: rebuilds `img/art.json` and the page's own pictures from the artist's folder and its `manifest.json`.
 
+## The buddy
+Lenteja, the grey Persian cat, stands on the start and end cards (`img/lenteja/`): her ta-da pose from the house kit, with two things that belong to this game only, a butter party hat (coral dots, teal pompom) and a booth ball in her paw.
+
 ## Not done yet
 A feel check on a real iPhone, and loudness matching against the other games.
