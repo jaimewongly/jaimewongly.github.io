@@ -1,0 +1,18 @@
+# Jaime's word tweaks. One per line:
+#   +word   always counts as a common word (scores, can show as "missed")
+#   -word   never accepted
+# The game reads this file when it loads, so no rebuild is needed.
+# Lines starting with # are ignored.
++app
++emoji
++emojis
++selfie
++selfies
++online
++apps
++texted
++texting
++cafe
++donut
++donuts
++wifi

@@ -1,0 +1,2 @@
+words/*.txt text eol=lf
+custom-words.txt text eol=lf
