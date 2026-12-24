@@ -810,10 +810,14 @@
     }
     const cg = cur.cages[cur.cageOf[sel]];
     const { placed, all, ok, live } = cageWays(cg);
-    head.innerHTML = `Cage of <b>${cg.cells.length}</b> adding to <b>${cg.sum}</b> <span class="hint">· ${live.length ? `${live.length} way${live.length === 1 ? "" : "s"} left` : "no ways fit just now"}</span>`;
+    // "only one way left" is said in the head line itself, so the bubble never grows a line for it
+    const waysText = !live.length ? "no ways fit just now" : live.length === 1 ? (placed.length < cg.cells.length ? "only 1 way left" : "1 way left") : `${live.length} ways left`;
+    head.innerHTML = `Cage of <b>${cg.cells.length}</b> adding to <b>${cg.sum}</b> <span class="hint">· ${waysText}</span>`;
     const max = 14;
     const sorted = live.concat(all.filter((c) => !ok(c)));
-    let html = sorted.slice(0, max).map((cb) => `<span class="combo${ok(cb) ? "" : " no"}">${cb.join(cg.cells.length > 4 ? "" : "+")}</span>`).join("");
+    // in a set that still fits, the numbers already in the cage are marked as placed (as in Dim Sum Sums)
+    const digitsHtml = (cb) => cb.map((d) => ok(cb) && placed.includes(d) ? `<i class="got" title="already placed">${d}</i>` : d).join(cg.cells.length > 4 ? "" : "+");
+    let html = sorted.slice(0, max).map((cb) => `<span class="combo${ok(cb) ? "" : " no"}">${digitsHtml(cb)}</span>`).join("");
     if (sorted.length > max) html += `<span class="combo more">+${sorted.length - max} more</span>`;
     if (live.length > 1) {
       const must = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => live.every((cb) => cb.includes(d)) && !placed.includes(d));

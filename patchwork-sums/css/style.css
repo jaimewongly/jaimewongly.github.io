@@ -272,6 +272,8 @@ body.no-rowcol .cell.line::before, body.no-rowcol .cell.inbox::before { backgrou
 }
 .combo.no { background: #efeae2; color: #b9aa9b; text-decoration: line-through; }
 .combo.more { background: none; color: var(--ink-soft); font-weight: 400; }
+/* a number already placed in the cage: a little teal-ink pill, the colour of the numbers on the board */
+.combo .got { font-style: normal; display: inline-block; min-width: 1.35em; padding: 0 0.2em; border-radius: 999px; background: var(--digit); color: #fff; text-align: center; }
 .must { flex-basis: 100%; font-size: 0.85rem; color: var(--ink-soft); }
 .next-inline { margin-top: 2px; }
 
