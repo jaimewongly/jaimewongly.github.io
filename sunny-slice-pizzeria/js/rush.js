@@ -663,7 +663,7 @@ class RushScene extends Phaser.Scene {
     if (!job) return;
     if (list.length >= 9) { Sfx.nope(); this.chefSays('Slow down, I\'ve only got two paws!'); return; }
     this.queue.push(job);
-    Sfx.click();
+    Sfx.click(); Sfx.buzz('select');   // a job asked for: the tap is felt, and each job buzzes once more when Lion does it
   }
 
   jobAt(x, y) {
@@ -725,11 +725,11 @@ class RushScene extends Phaser.Scene {
     const list = this.jobList();
     if (this.cur && i === 0) { this.cur = null; this.queue = []; }
     else this.queue = this.queue.slice(0, i - (this.cur ? 1 : 0));
-    Sfx.swish();
+    Sfx.swish(); Sfx.buzz('select');   // a badge tapped: those jobs are cancelled
     void list;
   }
 
-  clearQueue() { this.cur = null; this.queue = []; Sfx.swish(); }
+  clearQueue() { this.cur = null; this.queue = []; Sfx.swish(); Sfx.buzz('select'); }
 
   // ---------- doing the jobs ----------
 
@@ -740,24 +740,24 @@ class RushScene extends Phaser.Scene {
       case 'dough': {
         if (a.m.making || a.m.ready) return a.m.ready ? 'Take the dough first!' : 'wait';
         a.m.making = { size: a.size, t: 0, total: DOUGH_TIME[a.size] * this.doughSpeed };
-        Sfx.squish();
+        Sfx.squish(); Sfx.buzz('light');   // dough starts
         return 'done';
       }
       case 'pickDough': {
         if (!a.m.ready) return a.m.making ? 'wait' : 'Pick a size first!';
         if (full) return 'My paws are full!';
         H.push(a.m.ready); a.m.ready = null;
-        Sfx.plop();
+        Sfx.plop(); Sfx.buzz('light');   // dough picked up
         return 'done';
       }
       case 'table': {
         const raw = H.find(p => p.cooked === 0);
         if (!a.t.pizza && raw) {
           a.t.pizza = raw; H.splice(H.indexOf(raw), 1);
-          Sfx.plop(2);
+          Sfx.plop(2); Sfx.buzz('light');   // dough set on the table
           return 'done';
         }
-        if (a.t.pizza && !full) { H.push(a.t.pizza); a.t.pizza = null; Sfx.plop(4); return 'done'; }
+        if (a.t.pizza && !full) { H.push(a.t.pizza); a.t.pizza = null; Sfx.plop(4); Sfx.buzz('light'); return 'done'; }
         if (a.t.pizza) return 'My paws are full!';
         return 'Bring some dough first!';
       }
@@ -768,7 +768,7 @@ class RushScene extends Phaser.Scene {
           p.tops.push(a.id);
           p.tops.sort((x, y) => TOPPING_ORDER.indexOf(x) - TOPPING_ORDER.indexOf(y));
         }
-        Sfx.sprinkle();
+        Sfx.sprinkle(); Sfx.buzz('light');   // a topping or the sauce lands (once, not while sprinkling)
         return 'done';
       }
       case 'oven': {
@@ -778,7 +778,7 @@ class RushScene extends Phaser.Scene {
           H.splice(H.indexOf(raw), 1);
           raw.inOven = true;
           a.o.pizzas.push(raw);
-          Sfx.sizzle();
+          Sfx.sizzle(); Sfx.buzz('light');   // into the oven
           return 'done';
         }
         if (H.some(p => p.cooked === 0)) return 'The oven is full!';
@@ -800,7 +800,7 @@ class RushScene extends Phaser.Scene {
         if (!H.length) return 'Nothing to throw away!';
         const burnt = H.find(p => bakeLook(p, this.bakeTime).burnt);
         H.splice(H.indexOf(burnt || H[0]), 1);
-        Sfx.swish();
+        Sfx.swish(); Sfx.buzz('light');   // into the bin
         return 'done';
       }
       case 'serve': {
@@ -827,7 +827,7 @@ class RushScene extends Phaser.Scene {
     o.pizzas.splice(o.pizzas.indexOf(p), 1);
     p.inOven = false;
     this.hands.push(p);
-    Sfx.plop(3);
+    Sfx.plop(3); Sfx.buzz('light');   // a pizza comes out of the oven
   }
 
   matches(p, c) {
