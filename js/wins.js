@@ -173,5 +173,95 @@ window.WINS = (() => {
       frame(dt) { advance(dt); },   // test hook (with manual: true, the recorder steps the show)
     };
   }
-  return { world, clockArt, END };
+
+  // ---- every other world's win: the world's sign rises, nine tokens pop in with the hole scores (a rising
+  // tune), the world's own call, then the fanfare and both friends' ta-da. About 9 s; tap to skip after 1.2 s.
+  const G_RISE = 1.0, G_TOK0 = 1.2, G_GAP = 0.38, G_CALL = G_TOK0 + 9 * G_GAP + 0.25, G_FAN = G_CALL + 0.9, G_END = G_FAN + 2.6;
+  const signImgs = {};
+  function signImg(id) {
+    if (!signImgs[id]) { const im = new Image(); im.src = `img/ui/sign-${id}.svg?v=tg3`; signImgs[id] = im; }
+    return signImgs[id];
+  }
+  function generic(o) {
+    const T = o.theme, ctx = o.cv.getContext('2d'), A = window.ART, Wd = o.world, scores = o.scores || [];
+    const sign = signImg(Wd.sign || o.wid);
+    let W = 0, H = 0, dpr = 1, t = 0, last = 0, raf = 0, done = false, fired = new Set(), fx = [], startAt = performance.now();
+    function size() { dpr = Math.min(window.devicePixelRatio || 1, 3); W = o.host.clientWidth; H = o.host.clientHeight; o.cv.width = Math.round(W * dpr); o.cv.height = Math.round(H * dpr); }
+    size(); window.addEventListener('resize', size);
+    const fire = (key, at, fn) => { if (t >= at && !fired.has(key)) { fired.add(key); fn(); } };
+    function spawn(n, x, y, up) {
+      const kinds = Wd.confetti || ['star', 'dot', 'leaf'];
+      for (let i = 0; i < n; i++) {
+        const kind = kinds[(Math.random() * kinds.length) | 0], c = T.confetti[(Math.random() * T.confetti.length) | 0];
+        if (up) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, sp = 160 + Math.random() * 260; fx.push({ kind, x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 4 + Math.random() * 4, rot: Math.random() * TAU, vr: (Math.random() - 0.5) * 4, life: 3.2, c }); }
+        else fx.push({ kind, x: Math.random() * W, y: -20 - Math.random() * 60, vx: (Math.random() - 0.5) * 40, vy: 50 + Math.random() * 70, r: 5 + Math.random() * 5, rot: Math.random() * TAU, vr: (Math.random() - 0.5) * 3, life: 9, c });
+      }
+    }
+    const tokPos = (i, k) => {   // nine tokens on a gentle smile under the sign
+      const col = i % 5, row = i < 5 ? 0 : 1, n = row ? 4 : 5, gap = Math.min(64, (W - 30) / 5.4);
+      return [W / 2 + (col - (n - 1) / 2) * gap, H * 0.56 + row * gap * 1.05 + Math.abs(col - (n - 1) / 2) * -4];
+    };
+    function draw() {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      const rise = o.reduced || done ? 1 : ease(t / G_RISE);
+      const sk = Math.min(W / 72 * 0.46, H * 0.36 / 88);
+      const hop = done ? 0 : Math.max(0, Math.sin((t - G_CALL) * 9)) * Math.max(0, 1 - (t - G_CALL) / 0.9) * 14 * (t > G_CALL ? 1 : 0);
+      const sy = H * 0.1 + (1 - rise) * H * 0.9 - hop;
+      if (sign.complete && sign.naturalWidth) ctx.drawImage(sign, W / 2 - 36 * sk, sy, 72 * sk, 88 * sk);
+      else { ctx.beginPath(); ctx.arc(W / 2, sy + 36 * sk, 32 * sk, 0, TAU); ctx.fillStyle = T.floor; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke(); }
+      for (let i = 0; i < 9; i++) {
+        const p = done ? 1 : (t - (G_TOK0 + i * G_GAP)) / 0.35;
+        if (p <= 0) continue;
+        const [x, y] = tokPos(i), sc = p >= 1 ? 1 : 0.4 + 0.75 * Math.sin(Math.min(1, p) * Math.PI * 0.6) / Math.sin(Math.PI * 0.6);
+        const r = Math.min(26, W / 15);
+        ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
+        (A.token || (() => false))(ctx, o.wid, i, r) || (() => { ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fillStyle = T.brass || '#efc15a'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; ctx.stroke(); })();
+        ctx.fillStyle = OUT; ctx.font = `600 ${Math.round(r * 0.9)}px Fredoka, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(scores[i] || ''), 0, 1);
+        ctx.font = `500 ${Math.round(r * 0.42)}px Fredoka, sans-serif`; ctx.fillStyle = '#fff4dc';
+        ctx.fillText('hole ' + (i + 1), 0, r + 10);
+        ctx.restore();
+      }
+      A.drawFx(ctx, fx, (n) => n);
+    }
+    function advance(dt) {
+      if (!done) t += dt;
+      for (let i = 0; i < 9; i++) fire('k' + i, G_TOK0 + i * G_GAP, () => { window.SND.note(i); window.SND.buzz(i === 8 ? 'medium' : 'light'); if (!o.reduced) { const [x, y] = tokPos(i); spawn(5, x, y, true); } });
+      fire('call', G_CALL, () => { window.SND.voice(0, Wd.sinkVoice || 'cuckoo'); if (!o.reduced) spawn(14, W / 2, H * 0.3, true); });
+      fire('call2', G_CALL + 0.55, () => window.SND.voice(0, Wd.sinkVoice || 'cuckoo'));
+      fire('fan', G_FAN, () => { window.SND.fanfare(); o.friend.classList.add('on'); if (!o.reduced) spawn(34); });
+      fire('card', G_END, () => finish());
+      if (!o.reduced && !done && t > G_FAN && t < G_END && Math.random() < 0.3) spawn(1);
+      for (const f of fx) { f.vy += (f.vy < 0 ? 260 : 30) * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.vr * dt; f.life -= dt; }
+      fx = fx.filter((f) => f.life > 0 && f.y < H + 40);
+      draw();
+      if (t > 1.2 && !done) o.skip.classList.add('on');
+    }
+    function tick(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; if (!o.manual) advance(dt); raf = requestAnimationFrame(tick); }
+    function finish() {
+      if (done) return;
+      done = true; t = G_END; o.skip.classList.remove('on'); o.friend.classList.add('on');
+      if (!fired.has('fan')) { fired.add('fan'); window.SND.fanfare(); }
+      ['call', 'call2', 'card'].forEach((k) => fired.add(k)); for (let i = 0; i < 9; i++) fired.add('k' + i);
+      o.onCard();
+    }
+    function onTap(e) {
+      if (e.target.closest('button')) return;
+      if (performance.now() - startAt < 1200) return;
+      if (!done) { fx = []; finish(); return; }
+      if (o.card.hidden) { o.card.hidden = false; o.skip.classList.remove('on'); }
+    }
+    o.host.addEventListener('pointerdown', onTap);
+    function key(e) { if (['Enter', ' ', 'Escape'].includes(e.key) && !done && performance.now() - startAt >= 1200) { e.preventDefault(); fx = []; finish(); } }
+    window.addEventListener('keydown', key);
+    last = performance.now();
+    if (o.reduced) { t = G_END; finish(); }
+    raf = requestAnimationFrame(tick);
+    return {
+      stop() { cancelAnimationFrame(raf); window.removeEventListener('resize', size); window.removeEventListener('keydown', key); o.host.removeEventListener('pointerdown', onTap); },
+      skip: () => finish(), get t() { return t; }, frame(dt) { advance(dt); },
+    };
+  }
+  return { world, generic, clockArt, END };
 })();

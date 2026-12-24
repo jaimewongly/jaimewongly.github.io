@@ -68,30 +68,40 @@
     '<circle cx="94" cy="25" r="2.4" fill="#e6d9c4"/><circle cx="104" cy="24" r="2.4" fill="#e6d9c4"/><circle cx="99" cy="33" r="2.4" fill="#e6d9c4"/><circle cx="108" cy="32" r="2.4" fill="#e6d9c4"/><circle cx="91" cy="34" r="2.4" fill="#e6d9c4"/></g>';
   const HAT = '<g transform="translate(104 46)"><circle r="17" fill="#fffaf2"/><path d="M-15.6 6.6A17 17 0 0 0 15.6 6.6A21 21 0 0 1 -15.6 6.6Z" fill="#e6ddd0"/><circle r="17" fill="none" stroke="#7a4e32" stroke-width="3.6"/>' +
     [[-6, -6], [2, -9], [8, -3], [-2, -1], [5, 4], [-8, 2]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.7" fill="#d9cfc0"/>`).join('') + '</g>';
-  function withBall(svg) {
-    if (!svg) return svg;
+  // Space world: Capy wears a little ringed planet instead (Jaime's idea); placeholder until the artist's version
+  const PLANET = '<g transform="translate(104 44) rotate(-14)"><ellipse rx="27" ry="8" fill="none" stroke="#7a4e32" stroke-width="7"/><ellipse rx="27" ry="8" fill="none" stroke="#f6d36b" stroke-width="3.4"/>' +
+    '<circle r="16" fill="#8fc8ee" stroke="#7a4e32" stroke-width="3.6"/><path d="M-12-6q10 4 22-2M-14 4q12 5 27-1" fill="none" stroke="#6aa9d8" stroke-width="2.6" stroke-linecap="round"/>' +
+    '<path d="M-27 0A27 8 0 0 0 27 0" fill="none" stroke="#7a4e32" stroke-width="7"/><path d="M-27 0A27 8 0 0 0 27 0" fill="none" stroke="#f6d36b" stroke-width="3.4"/></g>';
+  function withHat(svg, hat) {
+    if (!svg || !hat) return svg;
+    const piece = hat === 'planet' ? PLANET : HAT;
     const key = '<g transform="translate(110 50) rotate(10) scale(1.05)">', a = svg.indexOf(key);
-    if (a >= 0) { const b = svg.indexOf('</g>', a) + 4; return svg.slice(0, a) + HAT + svg.slice(b); }   // the yuzu, swapped
-    return svg.replace(/<\/svg>\s*$/, GOLF_BALL + '</svg>');                                        // fallback: sits on top
+    if (a >= 0) { const b = svg.indexOf('</g>', a) + 4; return svg.slice(0, a) + piece + svg.slice(b); }   // the yuzu, swapped
+    return svg.replace(/<\/svg>\s*$/, (hat === 'planet' ? PLANET : GOLF_BALL) + '</svg>');             // fallback: sits on top
   }
-  async function face(el, id, golf) {
+  async function face(el, id, hat) {
     if (!VISIT) return;
     let svg = VISIT.drawFriend(id);
     if (!svg) return;
-    if (golf) svg = withBall(svg);
+    if (hat) svg = withHat(svg, hat === true ? 'golf' : hat);
     let vb = null;
     try { vb = await VISIT.portrait(id, svg); } catch (e) { vb = VISIT.faceBox(id); }
     if (vb) svg = svg.replace(/viewBox="[^"]*"/, `viewBox="${vb}"`);
     el.innerHTML = svg;
   }
+  const soloCapy = () => !!S.world && (S.world.caddie || 'mabel') === 'capy';
+  function faces() {
+    face($('capyFace'), 'capy', soloCapy() ? (S.world.caddieHat || 'planet') : 'golf');
+    if (!soloCapy()) face($('caddieFace'), S.world.caddie || 'mabel', S.world.caddieHat || false);
+  }
   function fullFriend(el, id, golf) {
     if (!VISIT) return;
     const svg = VISIT.drawFriend(id, { viewBox: '-20 -40 240 290' });
-    if (svg) el.innerHTML = golf ? withBall(svg) : svg;
+    if (svg) el.innerHTML = golf ? withHat(svg, golf === true ? 'golf' : golf) : svg;
   }
 
   // ---------- the header ornament: a little cuckoo house whose bird pops out on a sink ----------
-  $('orn').innerHTML = `<img src="img/clock/header-cuckoo-house.svg?v=tg2" alt="">
+  $('orn').innerHTML = `<img src="img/clock/header-cuckoo-house.svg?v=tg3" alt="">
     <svg viewBox="0 0 36 40" aria-hidden="true"><g class="orn-bird"><circle cx="18" cy="14" r="5.2" fill="#c99560" stroke="${O}" stroke-width="1.6"/><path d="M16.6 14.6 18 16.8l1.4-2.2Z" fill="#ffad5c" stroke="${O}" stroke-width="1"/><ellipse cx="16" cy="12.6" rx=".9" ry="1.4" fill="${O}"/><ellipse cx="20" cy="12.6" rx=".9" ry="1.4" fill="${O}"/></g></svg>`;
   function ornPop() { const o = $('orn'); o.classList.remove('orn-pop'); void o.offsetWidth; if (!REDUCED) o.classList.add('orn-pop'); }
 
@@ -129,13 +139,23 @@
 
   // ---------- the caddie ----------
   let sayT = 0;
-  function say(text, keep) {
+  // who's talking: Capy cheers and reacts; the world's caddie gives the hole's tip (in Space, Capy does both)
+  function say(text, keep, from) {
     const b = $('say'); b.textContent = text; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+    const tip = from === 'caddie' && !soloCapy();
+    b.classList.toggle('tip', tip);
+    if (tip) { const c = $('caddieFace'); c.classList.remove('talk'); void c.offsetWidth; c.classList.add('talk'); }
     clearTimeout(sayT);
-    if (!keep) sayT = setTimeout(() => { if (S.h && S.phase !== 'card') $('say').textContent = S.h.tip; }, 3200);
+    if (!keep) sayT = setTimeout(() => { if (S.h && S.phase !== 'card') say(S.h.tip, true, 'caddie'); }, 3200);
+  }
+  // Capy's reactions: watching a putt roll, cheering a drop, a ta-da on a hole in one
+  function capy(mood) {
+    const c = $('capyFace'); if (!c) return;
+    c.classList.remove('watch', 'cheer', 'tada'); void c.offsetWidth;
+    if (mood && !REDUCED) c.classList.add(mood);
   }
   const pick = (a) => a[(Math.random() * a.length) | 0];
-  $('caddieFace').addEventListener('click', () => { SND.tap(); if (S.h) say(S.h.tip, true); });
+  $('caddieFace').addEventListener('click', () => { SND.tap(); if (S.h) say(S.h.tip, true, 'caddie'); });
 
   // ---------- screens ----------
   function show(id) {
@@ -157,28 +177,39 @@
     MAP.forEach((m, i) => {
       const ready = !!window.TG_WORLDS[m.id];
       const b = document.createElement(ready ? 'button' : 'div');
-      b.className = 'sign' + (ready ? (m.id === 'clock' ? ' here' : '') : ' soon'); b.setAttribute('role', 'listitem');
+      b.className = 'sign' + (ready ? (m.id === curWorld() ? ' here' : '') : ' soon'); b.setAttribute('role', 'listitem');
       const [x, y] = MAP_POS[i];
       b.style.left = x + 'px'; b.style.top = y - 84 + 'px';
       let note = 'On its way';
       if (ready) { const w = wsave(m.id); note = w.at > 0 && w.at < 9 ? `Hole ${w.at + 1} of 9` : w.best ? `Best: ${w.best}` : '9 holes'; }
-      b.innerHTML = `<img src="img/ui/sign-${m.sign}.svg?v=tg2" alt=""><span>${m.name}</span><span class="w-note">${note}</span>`;
+      b.innerHTML = `<img src="img/ui/sign-${m.sign}.svg?v=tg3" alt=""><span>${m.name}</span><span class="w-note">${note}</span>`;
       if (ready) { b.setAttribute('aria-label', `${m.name}, ${note}`); b.addEventListener('click', () => { SND.tap(); startWorld(m.id); }); }
       box.appendChild(b);
     });
-    const w = wsave('clock');
-    const mid = w.at > 0 && w.at < 9;
+    const lw = curWorld(), W = window.TG_WORLDS[lw], w = wsave(lw), nm = W.name;
+    const mid = w.at > 0 && w.at < W.holes.length;
     $('playBtn').textContent = mid ? `Carry on: hole ${w.at + 1}` : 'Play';
     $('freshBtn').hidden = !mid;
-    $('hostSay').textContent = mid ? `Welcome back! You were on hole ${w.at + 1} in the Cuckoo Workshop.`
-      : w.best ? `Your best in the Cuckoo Workshop is ${w.best}. Another round?` : "Hi! I'm Capy. Let's start in the Cuckoo Workshop!";
+    $('hostSay').textContent = mid ? `Welcome back! You were on hole ${w.at + 1} in the ${nm}.`
+      : w.best ? `Your best in the ${nm} is ${w.best}. Another round?` : lw === 'clock' ? "Hi! I'm Capy. Let's start in the Cuckoo Workshop!" : `Next stop: the ${nm}!`;
     requestAnimationFrame(sizeMap);
   }
-  $('playBtn').addEventListener('click', () => startWorld('clock'));
-  $('freshBtn').addEventListener('click', () => { const w = wsave('clock'); w.at = 0; w.scores = []; w.cur = null; persist(); startWorld('clock'); });
+  // the world to offer on the map: the one you're partway through, else the first you haven't finished
+  function curWorld() {
+    if (SAVE.last && window.TG_WORLDS[SAVE.last]) { const w = wsave(SAVE.last); if (w.at > 0 && w.at < window.TG_WORLDS[SAVE.last].holes.length) return SAVE.last; }
+    const fresh = MAP.find((m) => window.TG_WORLDS[m.id] && !wsave(m.id).best);
+    return fresh ? fresh.id : (SAVE.last && window.TG_WORLDS[SAVE.last] ? SAVE.last : 'clock');
+  }
+  $('playBtn').addEventListener('click', () => startWorld(curWorld()));
+  $('freshBtn').addEventListener('click', () => { const id = curWorld(), w = wsave(id); w.at = 0; w.scores = []; w.cur = null; persist(); startWorld(id); });
 
   function startWorld(id) {
     S.wid = id; S.world = window.TG_WORLDS[id]; ART.use(id);
+    SAVE.last = id; persist();
+    document.body.className = 'w-' + id;
+    $('caddieFace').innerHTML = ''; $('capyFace').innerHTML = '';
+    $('caddieFace').hidden = soloCapy();
+    if (VISIT) faces();
     const w = wsave(id);
     if (w.at >= S.world.holes.length) { w.at = 0; w.scores = []; w.cur = null; persist(); }
     show('play');
@@ -192,7 +223,7 @@
     S.strokes = 0; S.phase = 'ready'; S.aim = null; S.trail = []; S.fx = []; S.flagHop = 0; S.t = 0; S.from = null;
     if (cur) { S.ball.x = cur.x; S.ball.y = cur.y; S.strokes = cur.strokes; }
     $('holeCard').hidden = true;
-    say(S.h.tip, true);
+    say(S.h.tip, true, 'caddie'); capy(null);
     $('caddieFace').setAttribute('aria-label', `${S.h.tip} (tap to hear it again)`);
     chips(); resize();
   }
@@ -247,7 +278,7 @@
     const v = PHY.launch(power);
     S.from = [S.ball.x, S.ball.y];
     S.ball.vx = dx * v; S.ball.vy = dy * v;
-    S.strokes++; S.phase = 'roll'; S.rollT = 0; chips();
+    S.strokes++; S.phase = 'roll'; S.rollT = 0; chips(); capy('watch');
     SND.putt(power);
   }
   window.addEventListener('pointerdown', onDown, { passive: false });
@@ -258,23 +289,31 @@
 
   // ---------- sink, cards ----------
   let lastBuzz = 0, lastSnd = 0;
+  // what each bump sounds like: the world can name a voice per kind (world.sounds); else a sensible default
+  const VOICE = { cog: 'clink', cone: 'thup', bob: 'bonk', hand: 'bonk', door: 'knock', shuttle: 'thup', orbit: 'boing' };
   function feel(kind, imp, obj) {
-    const now = performance.now(), quiet = now - lastSnd < 60;
-    if (kind === 'wall') { if (!quiet) SND.wall(imp); if (imp > 140 && now - lastBuzz > 90) { SND.buzz('light'); lastBuzz = now; } }
-    else if (kind === 'cog') { if (!quiet) SND.cog(); if (now - lastBuzz > 90) { SND.buzz('medium'); lastBuzz = now; } if (obj) obj.hit = 1; }
-    else if (kind === 'cone') { if (!quiet) SND.cone(); if (now - lastBuzz > 90) { SND.buzz('light'); lastBuzz = now; } if (obj) obj.hit = 1; }
-    else if (kind === 'bob' || kind === 'hand') { if (!quiet) SND.bob(); if (now - lastBuzz > 90) { SND.buzz('light'); lastBuzz = now; } }
-    else if (kind === 'door') { if (!quiet) SND.door(); if (now - lastBuzz > 90) { SND.buzz('light'); lastBuzz = now; } }
+    const now = performance.now(), quiet = now - lastSnd < 60, can = now - lastBuzz > 90;
+    const hap = (k) => { if (can) { SND.buzz(k); lastBuzz = now; } };
+    if (kind === 'wall') { if (!quiet) SND.wall(imp, S.world.rail); if (imp > 140) hap('light'); }
+    else if (kind === 'tunnel') { SND.hit('whoosh', imp); hap('light'); }
+    else if (kind === 'tile') { SND.note(obj && obj.note); hap('select'); if (obj) obj.glow = 1; }
+    else if (kind === 'drop') { SND.hit(S.world.drop || 'whoosh', 400); hap('medium'); }
+    else {
+      const v = (S.world.sounds && S.world.sounds[kind]) || VOICE[kind] || 'thup';
+      if (!quiet) SND.hit(v, imp);
+      hap(obj && obj.r && TG_PHYS.feelOf(obj) === 'bouncy' ? 'medium' : 'light');
+      if (obj) obj.hit = 1;
+    }
     lastSnd = now;
   }
   function sink() {
     S.phase = 'sinking'; S.sinkT = 0; S.aim = null;
-    SND.sink(); ornPop();
-    say(S.strokes === 1 ? 'A hole in one! Cuckoo!' : pick(['Hooray!', 'Plunk! Lovely putt.', 'Into the cup!', 'What a putt!', 'Cuckoo! Well done.']), true);
+    SND.sink(0, S.world.sinkVoice || 'cuckoo'); ornPop(); capy(S.strokes === 1 ? 'tada' : 'cheer');
+    say(S.strokes === 1 ? (S.world.ace || 'A hole in one!') : pick(S.world.cheers || ['Hooray!', 'Plunk! Lovely putt.', 'Into the cup!', 'What a putt!']), true);
   }
   function burst() {
     const [cx, cy] = S.h.cup, T = ART.T, n = REDUCED ? 0 : (S.strokes === 1 ? 44 : 28);
-    const kinds = ['star', 'cog', 'leaf', 'dot'];
+    const kinds = S.world.confetti || ['star', 'cog', 'leaf', 'dot'];
     for (let i = 0; i < n; i++) {
       const a = (i / n) * TAU + Math.random() * 0.2, sp = 110 + Math.random() * 170;
       S.fx.push({ kind: kinds[i % 4], x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 70, r: 3 + Math.random() * 3,
@@ -296,7 +335,7 @@
     $('holeTitle').textContent = title; $('holeSub').textContent = sub; $('holeSub').hidden = sunk;
     $('holeStrokes').textContent = `Strokes ${score}`; $('holePar').textContent = `Par ${S.h.par}`;
     const last = S.hi + 1 >= S.world.holes.length;
-    $('nextBtn').textContent = last ? 'Finish the workshop' : 'Next hole';
+    $('nextBtn').textContent = last ? (S.world.finish || 'Finish the world') : 'Next hole';
     $('holeSkip').classList.remove('on');
     $('holeCard').hidden = false;
     $('skipBtn').hidden = true;
@@ -326,16 +365,21 @@
     const diff = total - par;
     $('worldTotal').textContent = `${total} strokes, par ${par}`;
     $('worldSub').textContent = (diff < 0 ? 'Under par! ' : diff === 0 ? 'Right on par! ' : '') +
-      (prevBest && total < prevBest ? `A new best (it was ${prevBest}).` : prevBest ? `Your best: ${w.best}.` : 'Your first round in the workshop!');
+      (prevBest && total < prevBest ? `A new best (it was ${prevBest}).` : prevBest ? `Your best: ${w.best}.` : `Your first round in the ${S.world.name}!`);
     $('scorecard').innerHTML = scores.map((v, i) => `<div class="${v === 1 ? 'ace' : ''}"><i>${i + 1}</i><b>${v}</b></div>`).join('');
     const nextW = MAP[MAP.findIndex((m) => m.id === S.wid) + 1];
     $('mapBtn2').textContent = nextW && window.TG_WORLDS[nextW.id] ? 'Next world' : 'World map';
     $('worldCard').hidden = true;
     $('winFriend').classList.remove('on');
     fullFriend($('winFriend'), 'capy', true);
+    $('winFriend').classList.toggle('duo', S.wid !== 'clock');
+    if (S.wid !== 'clock' && VISIT) {   // the world's caddie joins Capy for the ta-da
+      const c = VISIT.drawFriend(S.world.caddie, { viewBox: '-20 -40 240 290' });
+      if (c) $('winFriend').innerHTML += withHat(c, S.world.caddieHat || false);
+    }
     $('winHost').hidden = false;
-    show2 = window.WINS.world({ host: $('winHost'), cv: $('winCv'), friend: $('winFriend'), skip: $('winSkip'), card: $('worldCard'),
-      theme: ART.T, reduced: REDUCED, manual: MANUAL, onCard: () => { $('worldCard').hidden = false; } });
+    show2 = (S.wid === 'clock' ? window.WINS.world : window.WINS.generic)({ world: S.world, wid: S.wid, host: $('winHost'), cv: $('winCv'), friend: $('winFriend'), skip: $('winSkip'), card: $('worldCard'),
+      theme: ART.T, scores, reduced: REDUCED, manual: MANUAL, onCard: () => { $('worldCard').hidden = false; } });
   }
   function closeWin() { if (show2) show2.stop(); show2 = null; $('winHost').hidden = true; }
   $('admireBtn').addEventListener('click', () => { $('worldCard').hidden = true; $('winSkip').textContent = 'Tap to bring the card back'; $('winSkip').classList.add('on'); });
@@ -363,10 +407,13 @@
         for (const [k, imp, obj] of ev) feel(k, imp, obj);
         if (S.phase === 'roll' && (S.rollT += PH.DT) > PH.MAX_ROLL) { S.ball.vx = 0; S.ball.vy = 0; }
         if (r === 'sink') { sink(); acc = 0; break; }
-        if (r === 'out' && S.from) { S.ball.x = S.from[0]; S.ball.y = S.from[1]; S.ball.vx = 0; S.ball.vy = 0; }   // back where it was putted from, no extra stroke
+        if (r === 'out' && S.from) {
+          S.ball.x = S.from[0]; S.ball.y = S.from[1]; S.ball.vx = 0; S.ball.vy = 0; S.trail = [];
+          feel('drop'); say(pick(S.world.dropLines || ['Oops! Back you come.', 'Whoops! Here it is again.']));
+        }   // back where it was putted from, no extra stroke
         const moving = S.ball.vx !== 0 || S.ball.vy !== 0;
         if (!moving && S.phase === 'roll') {
-          S.phase = 'ready'; chips(); saveCur();
+          S.phase = 'ready'; chips(); saveCur(); capy(null);
           const d = Math.hypot(S.ball.x - S.h.cup[0], S.ball.y - S.h.cup[1]);
           if (d < 45) say(pick(['Ooh, so close!', 'Almost! Just a little tap now.', 'Nearly there!']));
           else if (S.strokes === S.h.par + 2) say('Take your time. No rush at all.');
@@ -375,7 +422,7 @@
     }
     // a cuckoo door peeps when it opens, but only while your ball is rolling, so it never nags
     S.h.movers.forEach((m, i) => {
-      if (m.type !== 'door') return;
+      if (m.type !== 'door' || !m.cuckoo) return;
       const open = PHY.doorShut(m, S.t) < 0.05;
       if (open && !doorWas[i] && S.phase === 'roll') SND.peep();
       doorWas[i] = open;
@@ -430,7 +477,7 @@
   loadVisit().then((v) => {
     VISIT = v;
     face($('hostFace'), 'capy', true);
-    face($('caddieFace'), 'mabel', false);
+    if (S.world) faces();
   });
   if (!MANUAL) requestAnimationFrame(frame);
 

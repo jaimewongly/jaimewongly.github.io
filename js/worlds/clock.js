@@ -18,6 +18,9 @@
   W.clock = {
     id: 'clock', name: 'Cuckoo Workshop', tag: 'putt round the ticking hands', caddie: 'mabel',
     hello: 'Welcome to the Cuckoo Workshop! Mabel will hold the flag for you.',
+    ace: 'A hole in one! Cuckoo!', finish: 'Finish the workshop', sinkVoice: 'cuckoo', rail: 'wood',
+    cheers: ['Hooray!', 'Plunk! Lovely putt.', 'Into the cup!', 'What a putt!', 'Cuckoo! Well done.'],
+    confetti: ['star', 'cog', 'leaf', 'dot'],
     holes: [
       { name: 'First Tick', par: 2, tee: [115, 520], cup: [272, 140],
         tip: 'The floor tips to the right here. Aim a little left!',
@@ -31,7 +34,7 @@
         bumpers: [{ x: 100, y: 300, r: 18, kind: 'cog', teeth: 7 }, { x: 180, y: 300, r: 18, kind: 'cog', teeth: 7 }, { x: 260, y: 300, r: 18, kind: 'cog', teeth: 7 }],
         decor: {} },
 
-      { name: 'Pine Cone Path', par: 3, tee: [255, 530], cup: [105, 92],
+      { name: 'Pine Cone Path', par: 2, tee: [255, 530], cup: [105, 92],
         tip: 'Pine cones are soft bumpers. Go up, across, then up again.',
         course: [[190, 575], [320, 575], [320, 230], [170, 230], [170, 40], [40, 40], [40, 360], [190, 360]],
         bumpers: [{ x: 255, y: 296, r: 13, kind: 'cone' }, { x: 108, y: 296, r: 13, kind: 'cone' }, { x: 136, y: 170, r: 12, kind: 'cone' }] },

@@ -11,7 +11,7 @@ body {
   font-family: Fredoka, "Trebuchet MS", system-ui, sans-serif;
   overscroll-behavior: none; -webkit-user-select: none; user-select: none; touch-action: manipulation;
   /* the artist's carved walnut wall, with its sparse leaf sprigs (flat, no stripes) */
-  background-image: url("../img/clock/wall.svg?v=tg2"); background-size: 100% auto; background-repeat: repeat-y; background-position: center top;
+  background-image: url("../img/clock/wall.svg?v=tg3"); background-size: 100% auto; background-repeat: repeat-y; background-position: center top;
 }
 .page {
   height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; align-items: center;
@@ -63,7 +63,7 @@ body {
 .host-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .host-btns .btn { min-height: 40px; padding: 6px 14px; font-size: 15px; }
 .map-wrap { flex: 1; min-height: 0; width: 100%; display: flex; justify-content: center; align-items: flex-start; padding-bottom: 6px; }
-.map-box { position: relative; border: 3px solid var(--ink); border-radius: 22px; overflow: hidden; background: #fbf0dc url("../img/ui/world-map.svg?v=tg2") 0 0 / 100% 100%; box-shadow: 0 4px 0 #5e3b26; flex: none; }
+.map-box { position: relative; border: 3px solid var(--ink); border-radius: 22px; overflow: hidden; background: #fbf0dc url("../img/ui/world-map.svg?v=tg3") 0 0 / 100% 100%; box-shadow: 0 4px 0 #5e3b26; flex: none; }
 .map-in { position: absolute; left: 0; top: 0; width: 360px; height: 720px; transform-origin: 0 0; }
 .sign { position: absolute; width: 140px; margin-left: -70px; display: flex; flex-direction: column; align-items: center; background: none; border: 0; padding: 0; font: 600 13px/1.1 Fredoka, system-ui, sans-serif; color: var(--ink); cursor: pointer; }
 .sign img { width: 72px; height: 88px; display: block; transition: transform .15s; }
@@ -81,10 +81,22 @@ body {
 .chip { background: var(--paper); border: 2px solid #c99560; border-radius: 999px; padding: 3px 12px; font-size: 15px; font-weight: 500; }
 .stage { flex: 1; width: 100%; min-height: 120px; position: relative; overflow: hidden; margin: 6px 0; touch-action: none; }
 canvas#cv { display: block; touch-action: none; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
-.caddie { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 420px; min-height: 56px; }
-.caddie-face { width: 54px; height: 54px; cursor: pointer; }
-.caddie .bubble { flex: 1; min-height: 40px; display: flex; align-items: center; }
+/* Capy (golf-ball hat) hosts every hole and reacts; the world's caddie is the small face on the right who gives the tip */
+.caddie { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 440px; min-height: 64px; }
+.capy-face { width: 64px; height: 64px; transform-origin: 50% 90%; }
+.caddie-face { width: 42px; height: 42px; cursor: pointer; align-self: flex-end; margin-bottom: 2px; }
+.caddie-face[hidden] { display: none; }
+.caddie .bubble { flex: 1; min-height: 40px; display: flex; align-items: center; min-width: 0; }
 .caddie .bubble::before { content: ""; position: absolute; left: -10px; top: 50%; margin-top: -8px; border: 8px solid transparent; border-right-color: var(--ink); border-left: 0; }
+.caddie .bubble.tip::before { left: auto; right: -10px; top: auto; bottom: 8px; margin-top: 0; border: 8px solid transparent; border-left-color: var(--ink); border-right: 0; }
+.caddie-face.talk { animation: nod .5s ease-out; }
+.capy-face.watch { animation: watch 1.4s ease-in-out infinite alternate; }
+.capy-face.cheer { animation: cheer .45s ease-out 3; }
+.capy-face.tada { animation: tada-hop .55s ease-out 4; }
+@keyframes watch { from { transform: rotate(-6deg); } to { transform: rotate(6deg) translateX(2px); } }
+@keyframes cheer { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-12px) rotate(-4deg); } }
+@keyframes tada-hop { 0%, 100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-16px) scale(1.12) rotate(6deg); } 70% { transform: translateY(-4px) scale(1.04) rotate(-4deg); } }
+@keyframes nod { 30% { transform: translateY(-4px); } }
 .say.pop { animation: say-pop .3s ease-out; }
 @keyframes say-pop { from { transform: scale(.92); } to { transform: scale(1); } }
 .tools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
@@ -119,6 +131,8 @@ canvas#cv { display: block; touch-action: none; position: absolute; left: 50%; t
 .win-friend { position: absolute; width: 150px; height: 190px; left: 50%; margin-left: -75px; bottom: max(14px, env(safe-area-inset-bottom)); opacity: 0; transition: opacity .3s; pointer-events: none; }
 .win-friend.on { opacity: 1; animation: tada 1s ease-in-out infinite alternate; }
 .win-friend svg { width: 100%; height: 100%; overflow: visible; }
+.win-friend.duo { width: 300px; margin-left: -150px; display: flex; }
+.win-friend.duo svg { width: 50%; }
 @keyframes tada { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-8px) rotate(3deg); } }
 .win-skip { position: absolute; left: 0; right: 0; top: max(14px, calc(env(safe-area-inset-top) + 8px)); text-align: center; color: var(--wall-ink); }
 .world-card { position: relative; z-index: 2; }
@@ -163,7 +177,7 @@ dialog.sheet form { display: flex; justify-content: center; margin: 0; }
 .orn-sway { transform-box: fill-box; transform-origin: 50% 0; animation: hf-sway 3.2s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .card, .say.pop, .win-friend.on, .orn-sway, .how-card img, .sign.here img { animation: none !important; }
+  .card, .say.pop, .win-friend.on, .orn-sway, .capy-face, .caddie-face, .how-card img, .sign.here img { animation: none !important; }
 }
 @media (max-width: 359px) {
   .host-face { width: 62px; height: 62px; }
@@ -176,7 +190,8 @@ dialog.sheet form { display: flex; justify-content: center; margin: 0; }
   .chip { font-size: 17px; }
   .bubble { font-size: 17px; }
   .caddie { max-width: 560px; }
-  .caddie-face { width: 64px; height: 64px; }
+  .capy-face { width: 80px; height: 80px; }
+  .caddie-face { width: 52px; height: 52px; }
   .host { max-width: 600px; }
   .host-face { width: 104px; height: 104px; }
   .host-side .bubble { font-size: 17px; }

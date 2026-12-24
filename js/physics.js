@@ -12,6 +12,9 @@ window.TG_PHYS = (() => {
     SLOW_FRIC: 520, SLOW_DRAG: 2.4,
     DT: 1 / 240, MAX_ROLL: 12,
   };
+  // how each bumper feels: bouncy (kicks you off), soft (a gentle thup), firm (like a rail)
+  const FEEL = { cog: 'bouncy', cone: 'soft', cap: 'firm' };
+  const feelOf = (c) => c.feel || FEEL[c.kind] || 'soft';
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const TAU = Math.PI * 2;
 
@@ -55,6 +58,43 @@ window.TG_PHYS = (() => {
     return { k, ex: m.ax + dx * k, ey: m.ay + dy * k, vx: dx * dk, vy: dy * dk };
   }
 
+  // ---- the moving-part kit (all worlds) ----
+  // shuttle:  { type:'shuttle', ax, ay, bx, by, r, len, ang, period, hold, phase }  a capsule gliding A to B and back
+  //           (len along ang; hold = share of the period it waits at each end). Trains, caterpillars, banners.
+  // orbit:    { type:'orbit', x, y, R, r, n, speed, a0 }  n round bumpers riding a ring. Moonlets, carousel horses.
+  // platform: { type:'platform', x, y, r, spin }  a turning disc that carries the ball, resting or not
+  //           { type:'platform', w, h, ax, ay, bx, by, period, hold, phase }  a raft that glides and carries (boats)
+  // hand with back: a two-sided bar turning about its middle (turnstiles)
+  function glide(m, t) {   // 0..1 along A to B with eased travel and a wait at each end
+    const p = (((t / m.period + (m.phase || 0)) % 1) + 1) % 1, hold = m.hold || 0, run = 0.5 - hold;
+    let k, dk = 0;
+    if (p < hold) k = 0;
+    else if (p < 0.5) { const q = (p - hold) / run; k = 0.5 - 0.5 * Math.cos(Math.PI * q); dk = (0.5 * Math.PI * Math.sin(Math.PI * q)) / (run * m.period); }
+    else if (p < 0.5 + hold) k = 1;
+    else { const q = (p - 0.5 - hold) / run; k = 0.5 + 0.5 * Math.cos(Math.PI * q); dk = -(0.5 * Math.PI * Math.sin(Math.PI * q)) / (run * m.period); }
+    return { k, x: m.ax + (m.bx - m.ax) * k, y: m.ay + (m.by - m.ay) * k, vx: (m.bx - m.ax) * dk, vy: (m.by - m.ay) * dk };
+  }
+  function shuttleAt(m, t) {
+    const g = glide(m, t), a = m.ang != null ? m.ang : Math.atan2(m.by - m.ay, m.bx - m.ax), h = (m.len || 0) / 2;
+    return { ...g, a, x0: g.x - Math.cos(a) * h, y0: g.y - Math.sin(a) * h, x1: g.x + Math.cos(a) * h, y1: g.y + Math.sin(a) * h };
+  }
+  function orbitAt(m, t) {
+    const out = [];
+    for (let i = 0; i < (m.n || 1); i++) {
+      const a = (m.a0 || 0) + m.speed * t + (i * TAU) / (m.n || 1);
+      out.push({ a, x: m.x + Math.cos(a) * m.R, y: m.y + Math.sin(a) * m.R, vx: -Math.sin(a) * m.R * m.speed, vy: Math.cos(a) * m.R * m.speed });
+    }
+    return out;
+  }
+  function platAt(m, t) {
+    if (m.r) return { x: m.x, y: m.y, a: (m.a0 || 0) + m.spin * t };
+    const g = glide(m, t); return { ...g, a: 0 };
+  }
+  function onPlat(m, p, x, y) {
+    if (m.r) return Math.hypot(x - p.x, y - p.y) < m.r - 2;
+    return Math.abs(x - p.x) < m.w / 2 - 2 && Math.abs(y - p.y) < m.h / 2 - 2;
+  }
+
   // push the ball off a moving segment or circle, bouncing it relative to the part's own motion
   function hitMoving(b, qx, qy, m, ux, uy, e, ev, kind, flick) {
     const dx = b.x - qx, dy = b.y - qy, d = Math.hypot(dx, dy);
@@ -75,13 +115,30 @@ window.TG_PHYS = (() => {
   function step(b, h, t, dt, ev) {
     let fric = PH.FRIC, drag = PH.DRAG;
     for (const s of h.slopes) if (inRect(s, b.x, b.y)) { b.vx += s.ax * dt; b.vy += s.ay * dt; }
-    for (const s of h.slow) if (inRect(s, b.x, b.y)) { fric = PH.SLOW_FRIC; drag = PH.SLOW_DRAG; }
+    for (const s of h.slow) if (s.r ? Math.hypot(b.x - s.x, b.y - s.y) < s.r : inRect(s, b.x, b.y)) { fric = s.fric || PH.SLOW_FRIC; drag = s.drag || PH.SLOW_DRAG; }
+    // wells pull toward their middle (planets, saucers, craters); a negative pull is a little hill
+    for (const w of h.wells) {
+      const dx = w.x - b.x, dy = w.y - b.y, d = Math.hypot(dx, dy);
+      if (d < w.r && d > 0.5) { const f = (w.g * (1 - d / w.r) + (w.g0 || 0)) * dt / d; b.vx += dx * f; b.vy += dy * f; }
+    }
+    // platforms carry the ball, rolling or resting (turning discs, boats)
+    b.ride = null;
+    for (const m of h.movers) {
+      if (m.type !== 'platform') continue;
+      const p = platAt(m, t);
+      if (!onPlat(m, p, b.x, b.y)) continue;
+      b.ride = m;
+      if (m.r) { const da = m.spin * dt, c = Math.cos(da), sn = Math.sin(da), rx = b.x - p.x, ry = b.y - p.y; b.x = p.x + rx * c - ry * sn; b.y = p.y + rx * sn + ry * c; }
+      else { b.x += p.vx * dt; b.y += p.vy * dt; }
+      break;
+    }
 
     let sp = Math.hypot(b.vx, b.vy);
     if (sp > 0) { const ns = Math.max(0, sp * Math.exp(-drag * dt) - fric * dt); b.vx *= ns / sp; b.vy *= ns / sp; }
     b.x += b.vx * dt; b.y += b.vy * dt;
 
     for (const e of h.edges) {
+      if (e.open) continue;
       const [qx, qy] = segClosest(b.x, b.y, e[0], e[1], e[2], e[3]);
       const dx = b.x - qx, dy = b.y - qy, d = Math.hypot(dx, dy);
       if (d < PH.R && d > 1e-6) {
@@ -103,11 +160,12 @@ window.TG_PHYS = (() => {
         b.x = c.x + nx * m; b.y = c.y + ny * m;
         const vn = b.vx * nx + b.vy * ny;
         if (vn < 0) {
-          const e = c.kind === 'cap' ? PH.WALL_E : c.kind === 'cone' ? PH.CONE_E : PH.BUMP_E;
+          const fl = feelOf(c), e = fl === 'firm' ? PH.WALL_E : fl === 'soft' ? PH.CONE_E : PH.BUMP_E;
           b.vx -= (1 + e) * vn * nx; b.vy -= (1 + e) * vn * ny;
-          if (c.kind === 'cog' && vn < -20) { b.vx += nx * PH.BUMP_KICK; b.vy += ny * PH.BUMP_KICK; }
+          if (fl === 'bouncy' && vn < -20) { b.vx += nx * PH.BUMP_KICK; b.vy += ny * PH.BUMP_KICK; }
           if (c.spin) { const s = c.spin * c.r * 0.55; b.vx += -ny * s; b.vy += nx * s; }   // a turning cog flings you along
           ev.push([c.kind === 'cap' ? 'wall' : c.kind, -vn, c]);
+          c.hitT = t;
         }
       }
     }
@@ -117,7 +175,8 @@ window.TG_PHYS = (() => {
     if (b.vx !== 0 || b.vy !== 0) {
       for (const m of h.movers) {
         if (m.type === 'hand') {
-          const p = handAt(m, t), [qx, qy] = segClosest(b.x, b.y, m.x, m.y, p.ex, p.ey);
+          const p = handAt(m, t), sx = m.back ? m.x - Math.cos(p.a) * m.back : m.x, sy = m.back ? m.y - Math.sin(p.a) * m.back : m.y;
+          const [qx, qy] = segClosest(b.x, b.y, sx, sy, p.ex, p.ey);
           hitMoving(b, qx, qy, PH.R + m.w, -p.w * (qy - m.y), p.w * (qx - m.x), PH.MOVER_E, ev, 'hand',
             [Math.cos(p.a) * PH.HAND_FLICK, Math.sin(p.a) * PH.HAND_FLICK]);
         } else if (m.type === 'pendulum') {
@@ -125,12 +184,35 @@ window.TG_PHYS = (() => {
           const [qx, qy] = segClosest(b.x, b.y, m.x, m.y, p.bx, p.by);
           hitMoving(b, qx, qy, PH.R + m.rod, -p.w * (qy - m.y), p.w * (qx - m.x), PH.MOVER_E, ev, 'hand');
           hitMoving(b, p.bx, p.by, PH.R + m.bob, -p.w * (p.by - m.y), p.w * (p.bx - m.x), PH.BUMP_E, ev, 'bob');
+        } else if (m.type === 'shuttle') {
+          const p = shuttleAt(m, t), [qx, qy] = segClosest(b.x, b.y, p.x0, p.y0, p.x1, p.y1);
+          hitMoving(b, qx, qy, PH.R + m.r, p.vx, p.vy, m.e != null ? m.e : PH.MOVER_E, ev, m.kind || 'shuttle');
+        } else if (m.type === 'orbit') {
+          for (const o of orbitAt(m, t)) hitMoving(b, o.x, o.y, PH.R + m.r, o.vx, o.vy, m.e != null ? m.e : PH.CONE_E, ev, m.kind || 'orbit');
         } else if (m.type === 'door') {
           const p = doorAt(m, t);
           if (p.k > 0.02) { const [qx, qy] = segClosest(b.x, b.y, m.ax, m.ay, p.ex, p.ey); hitMoving(b, qx, qy, PH.R + m.w, p.vx * 0.3, p.vy * 0.3, PH.WALL_E, ev, 'door'); }
         }
       }
     }
+
+    // tunnels: in at A, out at B, same speed (one way)
+    if (b.vx !== 0 || b.vy !== 0) for (const tn of h.tunnels) {
+      if (Math.hypot(b.x - tn.ax, b.y - tn.ay) < tn.r) {
+        const s2 = Math.hypot(b.vx, b.vy), a = tn.out != null ? tn.out : Math.atan2(b.vy, b.vx);
+        b.x = tn.bx + Math.cos(a) * (tn.r + 2); b.y = tn.by + Math.sin(a) * (tn.r + 2); b.vx = Math.cos(a) * s2; b.vy = Math.sin(a) * s2;
+        ev.push(['tunnel', s2, tn]);
+        break;
+      }
+    }
+    // chime tiles ring once as the ball rolls on
+    for (const tl of h.tiles) {
+      const on = inRect(tl, b.x, b.y);
+      if (on && !tl.on && (b.vx || b.vy)) ev.push(['tile', Math.hypot(b.vx, b.vy), tl]);
+      tl.on = on;
+    }
+    // gaps and water: off the edge, back to where you putted from (the putt still counts as one)
+    if (!b.ride) for (const d of h.drops) if (inPoly(d, b.x, b.y)) return 'out';
 
     const cdx = h.cup[0] - b.x, cdy = h.cup[1] - b.y, cd = Math.hypot(cdx, cdy);
     sp = Math.hypot(b.vx, b.vy);
@@ -144,6 +226,8 @@ window.TG_PHYS = (() => {
       nudged = true;
     }
     if (!nudged && Math.hypot(b.vx, b.vy) < PH.STOP) { b.vx = 0; b.vy = 0; }
+    // a ball resting in a well's middle would never stop wobbling: settle it
+    if (sp < 12 && h.wells.length && !nudged) { b.vx = 0; b.vy = 0; }
     // safety: a ball that somehow got outside the course goes back to where it was putted from
     if (h.course && !inPoly(h.course, b.x, b.y)) return 'out';
     return null;
@@ -152,7 +236,9 @@ window.TG_PHYS = (() => {
   // prepare a hole's derived data once
   function prep(h) {
     h.blocks = h.blocks || []; h.bumpers = h.bumpers || []; h.slopes = h.slopes || []; h.slow = h.slow || []; h.movers = h.movers || [];
+    h.wells = h.wells || []; h.tunnels = h.tunnels || []; h.tiles = h.tiles || []; h.drops = h.drops || [];
     h.edges = edgesOf(h.course);
+    (h.open || []).forEach((i) => { if (h.edges[i]) h.edges[i].open = true; });   // course sides with no rail (branches, docks)
     h.blocks.forEach((b) => h.edges.push(...edgesOf(b)));
     return h;
   }
@@ -175,5 +261,5 @@ window.TG_PHYS = (() => {
     return { sink: false, t: maxT, walls, bumps, b };
   }
 
-  return { PH, step, prep, simulate, launch, handAt, pendAt, doorAt, doorShut, inPoly, segClosest, clamp };
+  return { PH, step, prep, simulate, launch, handAt, pendAt, doorAt, doorShut, shuttleAt, orbitAt, platAt, glide, feelOf, inPoly, segClosest, clamp };
 })();
