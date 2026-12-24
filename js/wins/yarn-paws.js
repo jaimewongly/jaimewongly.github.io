@@ -119,7 +119,7 @@
         kalimba(v, 1.7, note(15), 0.04);
         purr(v, 1.3, 0.06, 1.8, true);
       } },
-      { id: "mochis-hooray", name: "Mochi's Hooray", desc: "Collar bells shake in rhythm, a thumb-piano tune skips up, Mochi trills 'mrrrow!', and it ends on a big glowing chord", play: (v) => {
+      { id: "mochis-hooray", name: "Luigi's Hooray", desc: "Collar bells shake in rhythm, a thumb-piano tune skips up, Luigi trills 'mrrrow!', and it ends on a big glowing chord", play: (v) => {
         [0, 0.15, 0.3, 0.38, 0.46].forEach((at, i) => jingle(v, at, 0.014 + i * 0.002));
         [[0.6, 5], [0.72, 7], [0.84, 8], [0.96, 10], [1.08, 9], [1.2, 10], [1.38, 12]].forEach(([at, k]) => kalimba(v, at, note(k), 0.055));
         meow(v, 1.55, 520, 0.6, 0.055, { trill: true, open: 1.1 });

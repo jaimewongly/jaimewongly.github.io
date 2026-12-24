@@ -95,7 +95,7 @@
         ],
       },
       {
-        id: "hint", name: "Mochi's hint", emoji: "💡",
+        id: "hint", name: "Luigi's hint", emoji: "💡",
         candidates: [
           { id: "now", now: true, name: "Now", desc: "Today's four soft notes going up", play: (v) => [0, 2, 4, 7].forEach((k, i) => yt(v, { f0: note(k + 5), t: i * 0.07, dur: 0.22, vol: 0.2 })) },
           { id: "idea", name: "Bright Idea", desc: "Three twinkly glockenspiel notes", play: (v) => [N.E6, N.Ab6, N.B6].forEach((f, i) => v.bell({ at: i * 0.08, f, vol: 0.06, parts: INST.glock, len: 0.6, wet: 0.35 })) },
