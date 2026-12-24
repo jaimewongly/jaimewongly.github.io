@@ -150,7 +150,18 @@ window.SND = (() => {
   // loudness of each Sound Lab sound, matched to the sound it replaced
   const LAB_LEVEL = { sun: 1.02, moon: 1.23, clear: 0.97, mistake: 1.76, line: 1.12, tap: 1.8 };
 
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts (lab sounds start at currentTime + 0.01 + at). Buzzes follow
+  // their own switch, not the sound switch, so they come before any "sound off" check.
+  const OFFSET = 0.01;
+  function buzz(kind, at = 0) {
+    if (!window.cozyHaptic) return;
+    const ms = Math.round((OFFSET + at) * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
+
   return {
+    buzz,
     get on() { return on; },
     set(v) { on = !!v; },
     unlock() { ensure(); },
@@ -174,6 +185,8 @@ window.SND = (() => {
     },
     // the win: Monster Stomp as the monsters dress up; a new puzzle fades it out (stopWin)
     win() {
+      // Monster Stomp's strong beats: the three stomps, the roar, the big final chord
+      [["medium", 0.06], ["medium", 0.3], ["medium", 0.6], ["heavy", 0.9], ["medium", 1.95]].forEach(([k, at]) => buzz(k, at));
       const c = ensure(); if (!c || !master || !window.WinSound) return;
       this.stopWin();
       winH = window.WinSound.play(c, master, WIN_GAIN);

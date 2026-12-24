@@ -302,6 +302,7 @@
   let lastSound = 0;
   function sound(kind) {
     const now = performance.now(); if (now - lastSound < 55) return; lastSound = now;
+    SND.buzz("select");   // one tick per new square, inside the same throttle as the sound
     if (kind === "paint") SND.sun(); else if (kind === "erase") SND.tick(); else SND.tap();
   }
   function commit(move) {
@@ -332,14 +333,14 @@
     if (done || !hist.length) return;
     const move = hist.pop();
     for (let i = move.length - 1; i >= 0; i--) own[move[i][0]] = move[i][1];
-    SND.tick(); renderAll(); persist();
+    SND.tick(); SND.buzz("light"); renderAll(); persist();
   }
   function restart() {
     if (done) return;
     const rec = new Map();
     for (let k = 0; k < n * n; k++) if (coreOf[k] < 0 && own[k] >= 0) { rec.set(k, own[k]); own[k] = -1; }
     if (!rec.size) return;
-    hist.push(toMove(rec)); SND.tick(); renderAll(); persist();
+    hist.push(toMove(rec)); SND.tick(); SND.buzz("light"); renderAll(); persist();
     say("All clear. Undo brings it back if you like.");
   }
 
@@ -528,7 +529,7 @@
     $("next-btn").textContent = S.mode === "daily" ? "Try Endless" : "Next puzzle";
     if (instant) return;
     if (newBest) $("best-pill").classList.add("new-best");
-    const toCard = () => { stopWinShow(); placeRibbon(); $("ribbon").classList.add("show"); if (show) setTimeout(eyeRain, 150); };
+    const toCard = () => { stopWinShow(); placeRibbon(); $("ribbon").classList.add("show"); SND.buzz("success", show ? 0 : 2.2); /* the very end of the win show (after the stomp tune when motion is reduced) */ if (show) setTimeout(eyeRain, 150); };
     if (!show) { setTimeout(toCard, 0); return; }
     // the card waits about 2 s so the dressed-up monsters and their cheer are seen (longer on big boards)
     winShow.timers.push(setTimeout(toCard, Math.min(3000, Math.max(2000, 90 * D + 1300))));
