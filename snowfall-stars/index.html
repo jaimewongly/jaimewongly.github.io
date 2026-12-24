@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e8f1fb">
+  <title>Snowfall Stars</title>
+  <meta name="description" content="Snowfall Stars: a cozy Star Battle logic puzzle. Place little ice stars in a frosty cabin window until it glows.">
+  <meta property="og:title" content="Snowfall Stars">
+  <meta property="og:description" content="A cozy Star Battle logic puzzle. Tuck little ice stars into a frosty cabin window until it glows.">
+  <meta property="og:url" content="https://jaimewongly.github.io/snowfall-stars/">
+  <meta property="og:image" content="https://jaimewongly.github.io/snowfall-stars/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Snowfall Stars">
+  <meta name="twitter:description" content="A cozy Star Battle logic puzzle. Tuck little ice stars into a frosty cabin window until it glows.">
+  <meta name="twitter:image" content="https://jaimewongly.github.io/snowfall-stars/og-image.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/house-frame.css?v=20261223ipad">
+  <style>
+    /* Snowfall Stars: its own brown title on the cream plate; a snowflake turns slowly at the corner */
+    .hf { --hf-title: #7a4e32; --hf-shadow: #c3d3e8; }
+    .hf-orn { animation: hf-turn 14s linear infinite; }
+    .hf-orn .hi { width: 100%; height: 100%; }
+    @keyframes hf-turn { to { transform: rotate(360deg); } }
+  </style>
+  <link rel="stylesheet" href="css/style.css?v=20261224tap">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-0.5 -0.5 1 1'%3E%3Cpath d='M-0.062 -0.32Q0 -0.42 0.062 -0.32L0.118 -0.23Q0.147 -0.183 0.202 -0.17L0.305 -0.144Q0.418 -0.116 0.343 -0.026L0.275 0.055Q0.239 0.098 0.243 0.153L0.25 0.259Q0.259 0.376 0.15 0.332L0.052 0.292Q0 0.271 -0.052 0.292L-0.15 0.332Q-0.259 0.376 -0.25 0.259L-0.243 0.153Q-0.239 0.098 -0.275 0.055L-0.343 -0.026Q-0.418 -0.116 -0.305 -0.144L-0.202 -0.17Q-0.147 -0.183 -0.118 -0.23Z' fill='%23a6d4f4' stroke='%237a4e32' stroke-width='.07' stroke-linejoin='round'/%3E%3Ccircle cx='-.08' cy='-.02' r='.03' fill='%237a4e32'/%3E%3Ccircle cx='.08' cy='-.02' r='.03' fill='%237a4e32'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div class="snowfall" id="snow" aria-hidden="true"></div>
+  <main class="app" id="app">
+    <header class="hf">
+      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="helpBtn" aria-label="How to play" title="How to play">?</button></div>
+      <h1 class="hf-plate"><span class="hf-name">Snowfall Stars</span><span class="hf-tag">a Star Battle logic puzzle</span><span class="hf-orn" aria-hidden="true"><i data-hi="snowflake"></i><span id="logo" hidden></span></span></h1>
+      <div class="hf-side hf-r"><button class="hf-btn" id="soundBtn" aria-label="Sound on" title="Sound" hidden></button><button class="hf-btn" id="setBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
+    </header>
+
+    <div class="pickers">
+      <!-- how to play: two equal choices (the shared picker pattern), then the options Windows uses, each labelled -->
+      <div class="pm-modes" id="modes" role="radiogroup" aria-label="How do you want to play?"></div>
+      <div class="optrow" id="sizeRow"><span class="lb" id="sizeLbl">Size</span><div class="seg" id="sizes" role="group" aria-labelledby="sizeLbl"></div></div>
+      <div class="optrow" id="diffRow"><span class="lb" id="diffLbl">Difficulty</span><div class="seg" id="diffs" role="group" aria-labelledby="diffLbl"></div></div>
+    </div>
+
+    <div class="levelbar" id="levelbar"></div>
+
+    <div class="status">
+      <span class="timer" id="timer">0:00</span>
+      <span class="best" id="best"></span>
+      <span class="left" id="left" aria-live="polite"></span>
+    </div>
+
+    <div class="boardwrap" id="wrap">
+      <svg id="board" class="board" tabindex="0" role="application" aria-label="Puzzle window. Arrow keys move, Space places a star, D puts a dot."></svg>
+      <div class="fx" id="fx" aria-hidden="true"></div>
+    </div>
+
+    <div class="tools">
+      <button id="undoBtn">Undo</button>
+      <button id="restartBtn">Restart</button>
+      <button id="hintBtn"><i data-hi="hint"></i> Hint</button>
+      <button id="newBtn" class="primary">Next window</button>
+    </div>
+    <div class="notes">
+      <p class="hint" id="rule"></p>
+      <p class="hint tip" id="tip" aria-live="polite"></p>
+      <div class="toast" id="toast" role="status" hidden></div>
+    </div>
+  </main>
+
+  <!-- how to play -->
+  <div class="overlay" id="how" hidden>
+    <div class="dialog how" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+      <h2 id="howTitle">How to play</h2>
+      <div class="howstage"><svg id="howBoard" class="howboard"></svg></div>
+      <p class="howtext" id="howText"></p>
+      <div class="howdots" id="howDots"></div>
+      <div class="row">
+        <button id="howBack">Back</button>
+        <button id="howNext" class="primary">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- settings -->
+  <div class="overlay" id="settings" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+      <h2 id="setTitle">Settings</h2>
+      <label class="toggle"><input type="checkbox" id="optMarks"> <span>Show mistakes<small>Pink stars when they touch or a line has too many; a “?” on a patch with no room left</small></span></label>
+      <label class="toggle"><input type="checkbox" id="optSound"> <span>Sound</span></label>
+      <div class="row">
+        <button id="setHow">How to play</button>
+        <button id="setClose" class="primary">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- win -->
+  <div class="overlay soft" id="win" hidden>
+    <div class="dialog wincard" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+      <div id="winArt" class="winart" aria-hidden="true"></div>
+      <h2 id="winTitle">All aglow!</h2>
+      <p id="winInfo"></p>
+      <p id="winBest" class="winbest"></p>
+      <div class="row">
+        <button id="winAdmire">Admire it</button>
+        <button id="winNext" class="primary">Next window</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/house-kit.js?v=2" data-wake-hint="off"></script>
+  <script src="js/house-icons.js?v=2"></script>
+  <script src="js/art.js?v=20261223face"></script>
+  <script src="js/pom.js?v=20261222brows2"></script>
+  <script src="js/engine.js?v=5"></script>
+  <script src="js/puzzles.js?v=5"></script>
+  <script src="js/winfx.js?v=20261222w"></script>
+  <script src="js/winsound.js?v=20261223buzz"></script>
+  <script src="js/sound.js?v=20261223buzz"></script>
+  <script src="js/board.js?v=6"></script>
+  <script src="js/how.js?v=20261223ipad"></script>
+  <script src="js/snowman.js?v=20261223snowman"></script>
+  <script src="js/game.js?v=20261224inset"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lantern Festival · style sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; font-family: Fredoka, "Trebuchet MS", sans-serif; color: #5a3a26; background: #fbf4ea; }
+  .sheet { width: 1600px; padding: 34px 40px 40px; box-sizing: border-box; }
+  h1 { margin: 0; font-size: 44px; color: #d8634f; font-weight: 600; }
+  .lede { margin: 4px 0 22px; font-size: 18px; color: #7a5a48; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .card { background: #fffaf2; border: 3px solid #f0dcc6; border-radius: 26px; padding: 18px 22px; }
+  .wide { grid-column: 1 / -1; }
+  h2 { margin: 0 0 10px; font-size: 24px; font-weight: 600; }
+  h2 small { font-size: 15px; font-weight: 400; color: #9a7d6a; margin-left: 10px; }
+  p { margin: 8px 0 0; font-size: 15.5px; line-height: 1.4; color: #6e5040; }
+  .row { display: flex; align-items: flex-end; gap: 22px; flex-wrap: wrap; }
+  .lab { text-align: center; font-size: 14px; color: #8a6a58; }
+  .sw { display: flex; gap: 12px; flex-wrap: wrap; }
+  .sw div { text-align: center; font-size: 13px; color: #8a6a58; width: 70px; }
+  .sw i { display: block; width: 56px; height: 40px; margin: 0 auto 4px; border-radius: 10px; border: 2px solid #7a4e32; }
+  .how { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+  .how .lab { font-size: 15px; color: #6e5040; text-align: left; margin-top: 6px; line-height: 1.3; }
+  .how b { color: #d8634f; }
+  .wins { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; align-items: start; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <h1>Lantern Festival · style sheet</h1>
+  <div class="lede">A Light Up (Akari) logic puzzle. Sleepy paper lanterns wake up when you hang them, the squares they shine on glow warm, under a dusk sky with strings of lights. Flat retro chibi: flat fills, one warm-brown outline, dot eyes, pink cheeks.</div>
+  <div class="grid">
+    <div class="card wide">
+      <h2>The lantern <small>big, then real sizes: 52 px desktop 7×7, 36 px desktop 10×10, 25 px on a 14×14 phone board, 20 px worst case</small></h2>
+      <div class="row" id="lanterns"></div>
+      <p>Before you hang it, a lantern dozes (cream paper, closed eyes). Hung, it wakes up coral-red with a soft gold glow and the squares it lights turn warm. If two lanterns can see each other they both turn pink and look worried. At the win everyone beams. At 20 px the face is mostly gone, but the red ball on a cream square still reads instantly.</p>
+    </div>
+
+    <div class="card">
+      <h2>Walls, squares and marks</h2>
+      <div class="row" id="walls"></div>
+      <div class="row" id="cells" style="margin-top:12px"></div>
+      <p>Walls are dark wooden posts with a little roof-tile cap. Numbers sit in a big cream badge so they stay readable on a phone (about 11 px on 14×14). Badge goes <b style="color:#2f6a2a">green</b> when it has exactly enough lanterns, <b style="color:#9a2d33">red</b> when it has too many. A dot means "no lantern here". Mistake colours can be switched off.</p>
+    </div>
+
+    <div class="card">
+      <h2>Palette and name</h2>
+      <div class="sw" id="swatches"></div>
+      <p>The page is the dusk sky from Little Constellations: flat bands from deep navy through plum to a rose horizon (no gradients), with a few tiny stars up top and a string of lights along the header.</p>
+      <div class="row" style="margin-top:14px; align-items:center" id="logo"></div>
+    </div>
+
+    <div class="card">
+      <h2>Sample board <small>7×7 on desktop, mid-game</small></h2>
+      <div id="sample"></div>
+      <p>Two lanterns in the middle row see each other: both pink. The "1" post at the bottom right has two lanterns touching it, so it goes red; the "2" and "1" that are exactly right go green. Unlit squares stay a quiet dusk, so you can see at a glance what is still dark.</p>
+    </div>
+
+    <div class="card">
+      <h2>14×14 on a phone <small>real size: 375 px wide, 25 px squares</small></h2>
+      <div class="row" style="align-items:flex-start">
+        <div id="phone"></div>
+        <p style="flex:1; min-width:180px">The worst case. Lanterns are still clearly red balls, lit squares candle-cream, dark squares a quiet dusk, walls brown with cream badges. Tap hangs or removes a lantern; long-press or right-click puts a dot; dragging after a long-press dots several squares.</p>
+      </div>
+    </div>
+
+    <div class="card wide">
+      <h2>How to play <small>shown the first time (and from the ? button); in the game each panel animates</small></h2>
+      <div class="how" id="how"></div>
+    </div>
+
+    <div class="card wide">
+      <h2>The win moment <small>about 3 s; with reduced motion it's a simple fade to the card</small></h2>
+      <div class="wins" id="wins"></div>
+      <p>A wave of light ripples out from the last lantern you hung: squares flash bright as it passes and each lantern it reaches beams. Then little sky lanterns lift off the board and float up while fireworks pop in gold, pink and blue, and the card slides in.</p>
+    </div>
+  </div>
+</div>
+
+<script src="../js/art.js"></script>
+<script>
+const A = Art, O = A.C.outline;
+const svg = (w, h, inner, extra = '') => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" ${extra}>${inner}</svg>`;
+const piece = (px, inner, bg) => svg(px, px, `${bg ? `<rect width="${px}" height="${px}" rx="${px * 0.14}" fill="${bg}"/>` : ''}<g transform="translate(${px / 2} ${px / 2}) scale(${px})">${inner}</g>`);
+const lab = (html, txt) => `<div>${html}<div class="lab">${txt}</div></div>`;
+const darkBox = (px, inner) => svg(px, px, `<rect width="${px}" height="${px}" rx="16" fill="#2c2a62"/>${inner}`);
+
+/* ---- lanterns ---- */
+{
+  const big = 132;
+  const on = (st, bg) => darkBox(big + 20, `<g transform="translate(${(big + 20) / 2} ${(big + 20) / 2})"><rect x="${-big / 2 + 6}" y="${-big / 2 + 6}" width="${big - 12}" height="${big - 12}" rx="14" fill="${bg}"/><g transform="scale(${big})">${A.lantern(st, { sw: 0.045, zzz: true })}</g></g>`);
+  let h = lab(on('sleep', '#3e3a78'), 'sleepy (before you hang it)') + lab(on('lit', '#ffe6a3'), 'hung: awake and lit')
+    + lab(on('oops', '#ffe6a3'), 'sees another lantern') + lab(on('joy', '#ffe6a3'), 'the win');
+  let small = '';
+  for (const px of [52, 36, 25, 20]) small += `<div style="margin-right:6px">${piece(px, A.cell(true) + A.lantern('lit', { sw: Math.max(0.06, 1.5 / px) }), '#2c2a62')}</div>`;
+  small += `<div style="width:14px"></div>`;
+  for (const px of [52, 25]) small += `<div style="margin-right:6px">${piece(px, A.cell(true) + A.lantern('oops', { sw: Math.max(0.06, 1.5 / px) }), '#2c2a62')}</div>`;
+  h += `<div><div class="row" style="gap:6px; align-items:center; background:#2c2a62; padding:10px; border-radius:16px">${small}</div><div class="lab">52 · 36 · 25 · 20 px, then pink at 52 and 25 px</div></div>`;
+  document.getElementById('lanterns').innerHTML = h;
+}
+
+/* ---- walls and cells ---- */
+{
+  const px = 58, sw = 0.05;
+  const one = (inner) => piece(px, inner, '#2c2a62');
+  let h = lab(one(A.wall(null, '', { sw })), 'plain wall');
+  for (const n of [0, 1, 2, 3, 4]) h += lab(one(A.wall(n, '', { sw })), n === 0 ? 'numbers 0–4' : '&nbsp;');
+  h += lab(one(A.wall(2, 'ok', { sw })), 'just right') + lab(one(A.wall(1, 'over', { sw })), 'too many');
+  document.getElementById('walls').innerHTML = h;
+  document.getElementById('cells').innerHTML =
+    lab(one(A.cell(false)), 'dark square') + lab(one(A.cell(false) + A.dot(false)), 'dot') +
+    lab(one(A.cell(true)), 'lit square') + lab(one(A.cell(true) + A.dot(true)), 'lit, dot') +
+    lab(one(A.cell(true) + A.lantern('lit', { sw })), 'lantern') + lab(one(A.cell(false, { wave: true })), 'win wave');
+}
+
+/* ---- palette ---- */
+{
+  const sw = [['#7a4e32', 'outline'], ['#ff7f66', 'lantern'], ['#fbe8c8', 'lit square'], ['#36335f', 'dark square'], ['#1f1e46', 'board panel'], ['#5e4036', 'wood post'],
+    ['#9a4f45', 'roof tile'], ['#fff4dc', 'badge'], ['#c4ecaa', 'just right'], ['#ffb3b3', 'too many'], ['#ffa8bd', 'oops lantern'],
+    ['#1f2150', 'navy sky'], ['#613867', 'plum'], ['#83436c', 'rose']];
+  document.getElementById('swatches').innerHTML = sw.map(([c, n]) => `<div><i style="background:${c}"></i>${n}</div>`).join('');
+  const w = 560, h = 120;
+  let s = A.bands(0, 0, w, h, A.DUSK_PAGE.slice(0, 6)) + A.lightString(-10, 8, w + 10, 8, { sag: 9, gap: 26, r: 3.4 });
+  s += `<g transform="translate(62 70) scale(70)">${A.lantern('lit', { sw: 0.05 })}</g>`;
+  s += `<text x="112" y="74" font-size="40" font-weight="600" fill="#fff6e4" font-family="Fredoka">Lantern Festival</text>`;
+  s += `<text x="114" y="100" font-size="17" fill="#e6d6ee" font-family="Fredoka">a Light Up logic puzzle</text>`;
+  document.getElementById('logo').innerHTML = svg(w, h, s, 'style="border-radius:18px"');
+}
+
+/* ---- sample 7x7 ---- */
+const W = 9, _ = -1;
+const G7 = [
+  [_, _, _, 1, _, _, _],
+  [_, 2, _, _, _, 1, _],
+  [_, _, _, _, _, _, _],
+  [W, _, _, 0, _, _, W],
+  [_, _, _, _, _, _, _],
+  [_, W, _, _, _, 1, _],
+  [_, _, _, 1, _, _, _],
+];
+const SOL7 = [[0, 0], [0, 4], [1, 2], [1, 6], [2, 1], [4, 5], [5, 3], [6, 0], [6, 6]];
+{ // check the answer is a real answer
+  const lit = A.litMap(G7, SOL7), bad = A.conflicts(G7, SOL7);
+  G7.forEach((r, y) => r.forEach((v, x) => { if (v === -1 && !lit[y][x]) console.warn('unlit', y, x); if (v >= 0 && v <= 4 && A.wallState(G7, SOL7, y, x) !== 'ok') console.warn('number', y, x); }));
+  if (bad.size) console.warn('conflict');
+}
+
+function scene(grid, u, opt, extra = {}) {
+  const b = A.board(grid, { u, ...opt });
+  const top = extra.top ?? 26, side = extra.side ?? 14, bot = extra.bot ?? 14;
+  const w = b.w + side * 2, h = b.h + top + bot;
+  let s = A.bands(0, 0, w, h, A.DUSK_BOARD);
+  for (let i = 0; i < 16; i++) { const x = (i * 97.3) % w, y = (i * 41.7) % (top + 10); s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${0.8 + (i % 3) * 0.4}" fill="#fff6d8" opacity=".6"/>`; }
+  s += A.lightString(-8, 6, w + 8, 6, { sag: 6, gap: 22, r: 3 });
+  s += `<g transform="translate(${side} ${top})">${b.svg}</g>`;
+  if (extra.over) s += extra.over(side, top, w, h);
+  return { svg: svg(w, h, s, 'style="border-radius:20px"'), w, h };
+}
+
+document.getElementById('sample').innerHTML = scene(G7, 58, {
+  lamps: [[0, 0], [1, 2], [2, 1], [2, 4], [4, 5], [5, 3], [5, 6]],
+  dots: [[6, 1], [0, 5], [0, 6], [3, 2]],
+}, { top: 30 }).svg;
+
+/* ---- quick 14x14 sample (greedy, just for the picture) ---- */
+function rng(seed) { return () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296; }
+function greedy(n, seed) {
+  const r = rng(seed), g = Array.from({ length: n }, () => Array(n).fill(-1));
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (r() < 0.1) { g[y][x] = 9; g[n - 1 - y][n - 1 - x] = 9; }
+  const lamps = [];
+  for (let guard = 0; guard < 999; guard++) {
+    const lit = A.litMap(g, lamps), dark = [];
+    g.forEach((row, y) => row.forEach((v, x) => { if (v === -1 && !lit[y][x]) dark.push([y, x]); }));
+    if (!dark.length) break;
+    const [y, x] = dark[Math.floor(r() * dark.length)], cand = [[y, x]];
+    for (const [dy, dx] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { let yy = y + dy, xx = x + dx; while (yy >= 0 && yy < n && xx >= 0 && xx < n && g[yy][xx] === -1) { if (!lit[yy][xx]) cand.push([yy, xx]); yy += dy; xx += dx; } }
+    lamps.push(cand[Math.floor(r() * cand.length)]);
+  }
+  const set = new Set(lamps.map((p) => p + ''));
+  g.forEach((row, y) => row.forEach((v, x) => { if (v === 9 && r() < 0.6) { let k = 0; for (const [dy, dx] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (set.has([y + dy, x + dx] + '')) k++; g[y][x] = k; } }));
+  return { g, lamps };
+}
+{
+  const P = greedy(14, 7), part = P.lamps.filter((_, i) => i % 5 !== 0 && i % 7 !== 3);
+  const u = 25, bw = 14 * u + 2 * 0.18 * u, W2 = 375, H2 = 590;
+  const b = A.board(P.g, { u, lamps: part, dots: P.lamps.filter((_, i) => i % 5 === 0).slice(0, 3).map(([y, x]) => [y, Math.max(0, x - 1)]) });
+  let s = A.bands(0, 0, W2, H2, A.DUSK_PAGE);
+  for (let i = 0; i < 20; i++) s += `<circle cx="${(i * 71.3) % W2}" cy="${(i * 23.9) % 90}" r="${0.8 + (i % 3) * 0.4}" fill="#fff6d8" opacity=".6"/>`;
+  s += A.lightString(-10, 4, W2 + 10, 4, { sag: 7, gap: 24, r: 3 });
+  s += `<g transform="translate(32 50) scale(40)">${A.lantern('lit', { sw: 0.06 })}</g>`;
+  s += `<text x="58" y="50" font-size="22" font-weight="600" fill="#fff6e4" font-family="Fredoka">Lantern Festival</text><text x="59" y="68" font-size="12" fill="#e6d6ee" font-family="Fredoka">a Light Up logic puzzle</text>`;
+  const chip = (x, y, w, t, on) => `<rect x="${x}" y="${y}" width="${w}" height="28" rx="14" fill="${on ? '#ffd95a' : '#2c2a62'}" stroke="${on ? O : '#5e4f93'}" stroke-width="1.5"/><text x="${x + w / 2}" y="${y + 18.5}" text-anchor="middle" font-size="13" font-weight="600" fill="${on ? '#5a3a26' : '#fff6e4'}" font-family="Fredoka">${t}</text>`;
+  ['7×7', '10×10', '12×12', '14×14'].forEach((t, i) => s += chip(12 + i * 58, 88, 54, t, i === 3));
+  s += chip(250, 88, 56, 'Hard', true) + `<text x="314" y="107" font-size="13" fill="#e6d6ee" font-family="Fredoka">▾</text>`;
+  s += `<text x="12" y="140" font-size="16" font-weight="600" fill="#fff6e4" font-family="Fredoka">4:12</text><text x="52" y="140" font-size="13" fill="#c9bde0" font-family="Fredoka">Best 6:03</text><text x="363" y="140" text-anchor="end" font-size="13" fill="#c9bde0" font-family="Fredoka">31 of 40 lanterns</text>`;
+  const bx = (W2 - bw) / 2, by = 152;
+  s += `<rect x="${bx}" y="${by}" width="${bw}" height="${bw}" rx="14" fill="#232454"/>`;
+  s += `<g transform="translate(${bx} ${by})">${b.svg}</g>`;
+  const btn = (x, w, t, on) => chip(x, by + bw + 14, w, t, on);
+  s += btn(14, 70, 'Undo') + btn(92, 76, 'Restart') + btn(176, 92, 'New puzzle', true) + btn(276, 40, '♪') + btn(322, 40, '?');
+  document.getElementById('phone').innerHTML = svg(W2, H2, s, 'style="border-radius:28px; border:6px solid #3a2b5e"');
+}
+
+/* ---- how to play ---- */
+{
+  const u = 36, pad = 0.18, mini = (grid, opt, over) => scene(grid, u, opt, { top: 18, side: 10, bot: 10, over }).svg;
+  const at = (side, top, r, c) => [side + (c + 0.5 + pad) * u, top + (r + 0.5 + pad) * u];
+  const ringAt = (side, top, r, c, col = '#ff7f66') => { const [x, y] = at(side, top, r, c); return `<rect x="${x - u * 0.47}" y="${y - u * 0.47}" width="${u * 0.94}" height="${u * 0.94}" rx="${u * 0.22}" fill="none" stroke="${col}" stroke-width="2.6" stroke-dasharray="5 4"/>`; };
+  const tagAt = (side, top, r, c, t, col) => { const [x, y] = at(side, top, r, c); return `<rect x="${x - 32}" y="${y + u * 0.42}" width="64" height="16" rx="8" fill="${col}" stroke="${O}" stroke-width="1.4"/><text x="${x}" y="${y + u * 0.42 + 12}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#5a3a26" font-family="Fredoka">${t}</text>`; };
+  const g1 = [[_, _, _, _, _], [_, _, _, W, _], [_, _, _, _, _], [_, W, _, _, _], [_, _, _, _, _]];
+  const g4 = [[_, _, _, _, _], [_, _, _, _, _], [_, _, 2, _, _], [_, _, _, _, _], [_, _, _, _, _]];
+  const g5 = [[_, _, _, _, _], [_, W, _, _, _], [_, _, _, _, _], [_, _, _, W, _], [_, _, _, _, _]];
+  const g6 = [[_, _, _, _, _], [_, _, _, _, _], [_, _, 0, _, _], [_, _, _, _, _], [_, _, _, _, _]];
+  const panels = [
+    [mini(g1, { lamps: [[1, 2]] }), '<b>1.</b> Tap a square to hang a lantern. It shines along its whole row and column, until a wall blocks the light.'],
+    [mini(g1, { lamps: [[1, 2], [2, 1], [4, 0], [3, 4]] }), '<b>2.</b> Your goal: light up every square. Walls never need lighting.'],
+    [mini(g1, { lamps: [[2, 1], [2, 4]] }), '<b>3.</b> Two lanterns may not shine on each other. If they do, both turn pink.'],
+    [mini(g4, { lamps: [[1, 2], [2, 3], [4, 4]] }, (s, t) => ringAt(s, t, 1, 2) + ringAt(s, t, 2, 1) + ringAt(s, t, 3, 2) + ringAt(s, t, 2, 3) + tagAt(s, t, 2.95, 3.6, 'not counted', '#fff4dc')),
+      '<b>4.</b> A number only counts the lanterns <b>right next to</b> that wall: up, down, left and right (the dashed squares). Here it has 2, so it goes green.'],
+    [mini(g5, { lamps: [[0, 0], [2, 3], [4, 4], [1, 2]] }, (s, t) => tagAt(s, t, 4, 4, 'free!', '#c4ecaa') + tagAt(s, t, 2, 3, 'free!', '#c4ecaa')),
+      '<b>5.</b> Lanterns anywhere else are free: they just need to light the rest of the board. Walls with no number have no rule at all.'],
+    [mini(g6, { lamps: [[0, 2], [2, 0]], dots: [[1, 2], [2, 1], [3, 2], [2, 3]] }),
+      '<b>6.</b> A 0 means no lanterns touching it. Long-press or right-click a square to mark it with a "no lantern" dot.'],
+  ];
+  document.getElementById('how').innerHTML = panels.map(([s, t]) => `<div>${s}<div class="lab">${t}</div></div>`).join('');
+}
+
+/* ---- the win ---- */
+{
+  const u = 38, last = [6, 6];
+  const ring = (side, top) => { const cx = side + (last[1] + 0.5 + 0.18) * u, cy = top + (last[0] + 0.5 + 0.18) * u; return `<circle cx="${cx}" cy="${cy}" r="${u * 0.62}" fill="none" stroke="#fff6d8" stroke-width="3" stroke-dasharray="4 7" stroke-linecap="round"/>` + A.sparkle(cx - u * 0.7, cy - u * 0.6, 7) + A.sparkle(cx + u * 0.2, cy - u * 0.85, 5); };
+  const sky = (side, top, w) => {
+    let s = '';
+    const pts = [[0, 0, 0.8, 70], [2, 1, 0.7, 40], [4, 5, 0.85, 95], [1, 6, 0.65, 30], [5, 3, 0.75, 60]];
+    for (let [r, c, sc, up] of pts) { sc *= 1.25; up += 20; { const x = side + (c + 0.68) * u, y = top + (r + 0.68) * u - up; s += `<path d="M${x} ${y + 20} v${up * 0.5}" stroke="#ffe08a" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round" opacity=".7"/>` + A.skyLantern(x, y, sc); } }
+    s += A.firework(60, 40, 28, '#ffe08a') + A.firework(w - 62, 36, 24, '#ffb0c0', 9) + A.firework(w / 2 + 10, 26, 17, '#bfe8ff', 8);
+    return s;
+  };
+  const f1 = scene(G7, u, { lamps: SOL7 }, { top: 72, over: ring });
+  const f2 = scene(G7, u, { lamps: SOL7, wave: { r: 6, c: 6, d: 4 } }, { top: 72 });
+  const f3 = scene(G7, u, { lamps: SOL7, joy: true }, { top: 72, over: sky });
+  const cw = f1.w, ch = f1.h;
+  let card = A.bands(0, 0, cw, ch, A.DUSK_BOARD) + A.lightString(-8, 6, cw + 8, 6, { sag: 6, gap: 22, r: 3 });
+  card += A.skyLantern(cw / 2 - 70, 70, 0.9) + A.skyLantern(cw / 2 + 74, 54, 0.7) + A.firework(cw / 2 + 10, 48, 20, '#ffe08a');
+  card += `<rect x="24" y="96" width="${cw - 48}" height="${ch - 120}" rx="22" fill="#fffaf2" stroke="${O}" stroke-width="2.5"/>`;
+  card += `<g transform="translate(${cw / 2} 142) scale(60)">${A.lantern('joy', { sw: 0.05 })}</g>`;
+  card += `<text x="${cw / 2}" y="206" text-anchor="middle" font-size="27" font-weight="600" fill="#d8634f" font-family="Fredoka">The festival is lit!</text>`;
+  card += `<text x="${cw / 2}" y="232" text-anchor="middle" font-size="15" fill="#7a5a48" font-family="Fredoka">7×7 · Medium · 2:41</text>`;
+  card += `<text x="${cw / 2}" y="256" text-anchor="middle" font-size="15" fill="#5a3a26" font-family="Fredoka">★ New best time</text>`;
+  card += `<rect x="${cw / 2 - 64}" y="272" width="128" height="34" rx="17" fill="#ffd95a" stroke="${O}" stroke-width="2"/><text x="${cw / 2}" y="294" text-anchor="middle" font-size="15" font-weight="600" fill="#5a3a26" font-family="Fredoka">Next puzzle</text>`;
+  const labs = ['1 · the last lantern is hung', '2 · a wave of light ripples outward', '3 · sky lanterns float up, fireworks pop', '4 · the little card'];
+  document.getElementById('wins').innerHTML = [f1.svg, f2.svg, f3.svg, svg(cw, ch, card, 'style="border-radius:20px"')].map((s, i) => `<div>${s}<div class="lab">${labs[i]}</div></div>`).join('');
+}
+</script>
+</body>
+</html>

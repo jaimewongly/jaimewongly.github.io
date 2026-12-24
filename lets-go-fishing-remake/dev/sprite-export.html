@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}img{display:block;width:512px;height:512px}</style></head>
+<body><script src="../js/art.js"></script><script>
+// ?dog=sheltie&pose=happy : one drawn dog at 512 x 512 on a transparent page, to export a stand-in sprite
+const q = new URLSearchParams(location.search), im = document.createElement("img");
+im.src = LGF_ART.dog[q.get("dog") || "sheltie"](q.get("pose") || "sit"); document.body.appendChild(im);
+</script></body></html>

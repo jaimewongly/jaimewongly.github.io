@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<style>.mk-nk *{fill:#fff!important;stroke:#fff!important}
+  body { margin: 0; width: 375px; background: #eaf3e1; font-family: Fredoka, sans-serif; color: #7a4e32; }
+  .card { margin: 10px; background: #fffaf3; border: 2.5px solid #7a4e32; border-radius: 18px; padding: 8px 8px 4px; }
+  h2 { margin: 2px 6px 0; font-size: 17px; font-weight: 600; }
+  svg { display: block; width: 100%; height: auto; }
+</style></head><body>
+<div class="card"><h2>The bear conductor, waving</h2><div id="bear"></div></div>
+<div class="card"><h2>Leaning out of the cab on the win ride</h2><div id="cab"></div></div>
+<script src="../js/mascot-kit.js"></script><script src="../js/art.js"></script><script>
+document.getElementById("bear").innerHTML = MASCOTS.build(MASCOTS.A.conductor, "tada", { vb: "0 10 200 250" });
+// the cab art at a big scale: the same function as the game, on a strip of wooden track with rails and sleepers
+const O = "#7a4e32";
+let sl = ""; for (let x = 4; x < 96; x += 9) sl += `<rect x="${x}" y="75.5" width="3.4" height="9" rx="1" fill="#c99560" stroke="${O}" stroke-width=".6"/>`;
+document.getElementById("cab").innerHTML = `<svg viewBox="0 -2 100 90">${sl}
+  <path d="M2 80H98" stroke="${O}" stroke-width="6.4" stroke-linecap="round"/><path d="M2 80H98" stroke="#e2b47c" stroke-width="4.2"/>
+  <path d="M2 80H98" stroke="#8d95ab" stroke-width="3.9"/><path d="M2 80H98" stroke="#e2b47c" stroke-width="1.9"/>
+  <g transform="translate(50 80)">${THEME.engineBear(7.6)}</g></svg>`;
+</script></body></html>

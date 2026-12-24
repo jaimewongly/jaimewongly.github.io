@@ -1,0 +1,11 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../css/style.css"><style>
+html{background:#efe3d3}body{margin:0;padding:10px;font:600 16px "Trebuchet MS",sans-serif;color:#7a4e32;width:1180px}
+.g{display:flex;gap:12px}.t{width:286px;height:360px;border:3px solid #7a4e32;border-radius:16px;overflow:hidden;position:relative}
+.cap{text-align:center;margin:4px 0}.t i{position:absolute;left:18px;right:18px;bottom:18px;height:90px;background:#d9a066;border:3px solid #7a4e32;border-radius:10px}
+</style></head><body><div class="g" id="g"></div><script>
+const L=[["night","Now: small stitched stars"],["felt","A. Felt appliqué"],["blocks","B. Quilt blocks"],["stitched","C. Embroidered"]];
+const g=document.getElementById("g");
+for(const [k,t] of L){document.body.className="bg-"+k;const cs=getComputedStyle(document.body),bc=cs.backgroundColor,bi=cs.backgroundImage;
+ const w=document.createElement("div");w.innerHTML=`<div class="cap">${t}</div><div class="t"><i></i></div>`;w.querySelector(".t").style.backgroundColor=bc;w.querySelector(".t").style.backgroundImage=bi;g.appendChild(w);}
+document.body.className="";document.body.style.background="#efe3d3";
+</script></body></html>

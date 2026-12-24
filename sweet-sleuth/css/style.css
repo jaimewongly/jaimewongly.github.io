@@ -1,0 +1,209 @@
+/* iPhone: quick taps stay taps, never a double-tap zoom (pinch zoom still works). Rules further down that set
+   their own touch-action (boards, drag areas) still win. */
+html, body, button, a, input, select, textarea, label { touch-action: manipulation; }
+/* Sweet Sleuth: a chocolate shop in warm caramel and cream. House style: flat fills, #7a4e32 outline, no gradients that blend. */
+:root {
+  --ink: #7a4e32;
+  --ink-soft: #8a6a55;
+  --paper: #fffaf3;
+  --ledge: #dfd2b6;
+  --box: #d9a066;          /* the chocolate box the rows sit in */
+  --box-line: #a8703f;     /* the line between rows */
+  --cur: #f7d7a4;          /* the row you're filling */
+  --tray: #f8e9cf;
+  --green: #9bd583; --green-ledge: #7cc46a; --green-ink: #3d6b33;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: Fredoka, system-ui, sans-serif; color: var(--ink);
+  /* cream and butter awning stripes, hard edges */
+  background: repeating-linear-gradient(90deg, #fbefdc 0 22px, #f6e2c4 22px 44px);
+  -webkit-tap-highlight-color: transparent; overflow: hidden;
+}
+button { font-family: inherit; color: inherit; cursor: pointer; }
+#app { max-width: 480px; margin: 0 auto; height: 100vh; height: 100dvh; display: flex; flex-direction: column;
+  padding-top: max(14px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))); padding-bottom: max(10px, env(safe-area-inset-bottom)); }   /* title plate 26px below the notch; no notch, the old spacing (house rule, 2026-12-23) */
+@media (min-width: 700px) { #app { padding-top: max(26px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))); } }
+.hf { padding-top: 0; padding-bottom: 4px; flex: none; }
+.hf-btn svg { width: 22px; height: 22px; }
+
+/* box size tabs + the repeats toggle */
+.tabs { display: flex; gap: 6px; padding: 4px 10px 6px; flex: none; }
+.tab { flex: 1; height: 36px; border: 2.5px solid var(--ink); border-radius: 14px; background: var(--paper); box-shadow: 0 3px 0 var(--ledge); font-size: 14px; font-weight: 600; padding: 0 4px; white-space: nowrap; }
+/* a bigger place to tap round each tab, same look */
+.tab { position: relative; }
+.tab::after { content: ""; position: absolute; inset: -4px -3px -5px; }
+.tab.on { background: var(--green); box-shadow: 0 3px 0 var(--green-ledge); color: var(--green-ink); }
+.tab.rep { flex: 0.85; font-size: 13px; }
+.tab.rep[aria-pressed="true"] { background: #f4c443; box-shadow: 0 3px 0 #d9a52c; color: #6b4410; }
+.tab:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
+
+/* the counter: Snowball, his speech bubble and the customer's closed box */
+.counter { display: flex; align-items: flex-end; gap: 6px; padding: 0 10px; height: 78px; flex: none; }
+.host { border: 0; background: none; padding: 0; height: 74px; width: 72px; flex: none; display: flex; justify-content: center; align-items: flex-end; }
+.host img { max-height: 74px; max-width: 76px; display: block; transform-origin: 50% 100%; animation: bob 3.6s ease-in-out infinite; }
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-2px) rotate(-1.5deg); } }
+.host.hop img { animation: hop 0.5s ease-out; }
+@keyframes hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-9px); } }
+.bubble { position: relative; flex: 1; align-self: center; margin: 0 0 0 6px; background: var(--paper); border: 2.5px solid var(--ink); border-radius: 14px; padding: 5px 9px; font-size: 13px; line-height: 1.2; min-height: 36px; max-height: 68px; overflow: hidden; display: flex; align-items: center; }
+.bubble:before { content: ""; position: absolute; left: -9px; bottom: 8px; border: 8px solid transparent; border-right-color: var(--ink); border-left: 0; }
+.bubble:after { content: ""; position: absolute; left: -5.5px; bottom: 9px; border: 7px solid transparent; border-right-color: var(--paper); border-left: 0; }
+/* the bubble and the closed box share one centre line, whatever the bubble says (Jaime) */
+.secret { flex: none; align-self: center; margin: 0; }
+.secret svg { margin-top: -2px; }
+.secret svg { display: block; width: 96px; height: 48px; }
+
+/* the board: a chocolate box, one row per guess, a line between rows */
+/* the board hugs its rows (each up to 46px); on tall phones the spare height becomes wallpaper below the buttons */
+.board { flex: 0 1 auto; min-height: 0; margin: 6px 10px 0; background: var(--box); border: 3px solid var(--ink); border-radius: 16px; padding: 4px 6px; display: flex; flex-direction: column; }
+.row { flex: 1 1 46px; min-height: 0; max-height: 46px; display: flex; align-items: center; gap: 4px; border-bottom: 2px solid var(--box-line); padding: 0 2px; }
+.row:last-child { border-bottom: 0; }
+.row.cur { background: var(--cur); border-radius: 10px; border-bottom-color: transparent; }
+.row .n { width: 14px; flex: none; font-size: 12px; font-weight: 600; text-align: center; opacity: 0.7; }
+.slots { display: flex; gap: 2px; flex: 1; min-width: 0; height: 100%; }
+.slot { position: relative; flex: 1; max-width: 58px; height: 100%; border: 0; background: none; padding: 0; display: grid; place-items: center; }
+.slot .doily { position: absolute; left: 50%; bottom: 6%; width: 94%; height: 46%; transform: translateX(-50%); }
+/* the chocolate is a little wider than its spot on big screens: the negative side margins keep it centred instead of spilling right */
+.slot .tr { position: relative; height: 136%; aspect-ratio: 1; margin: -22% -10px 0; pointer-events: none; }
+.slot .tr svg { width: 100%; height: 100%; display: block; }
+/* in the row being filled the whole chocolate is the tap target (it pokes above its spot), so tapping it takes it out */
+button.slot { cursor: pointer; }
+button.slot .tr { pointer-events: auto; }
+.row.cur .slot.next .doily path { stroke-dasharray: 3 2.5; }
+.slot .tr.pop svg { animation: drop 0.22s ease-out; }
+@keyframes drop { 0% { transform: translateY(-30%) scale(0.85); } 100% { transform: none; } }
+.clues { flex: none; width: 78px; display: grid; place-items: center end; }
+.clues svg { width: 100%; height: auto; display: block; }
+.clues.five { width: 92px; }
+.clues .s { transform-box: fill-box; transform-origin: center; }
+.clues.fresh .s { animation: star-in 0.32s ease-out both; }
+@keyframes star-in { 0% { transform: scale(0); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
+
+.legend { flex: none; display: flex; justify-content: center; gap: 14px; font-size: 12.5px; font-weight: 500; height: 22px; align-items: center; }
+.legend span { display: inline-flex; align-items: center; gap: 4px; }
+.legend .any { color: var(--ink-soft); font-style: italic; }
+.legend svg { width: 15px; height: 15px; }
+
+/* the tray of flavours to pick from */
+.tray { flex: none; margin: 4px 10px 0; min-height: 58px; background: var(--tray); border: 2.5px solid var(--ink); border-radius: 14px; display: flex; justify-content: space-evenly; align-items: center; padding: 2px; }
+.pick { border: 0; background: none; padding: 0; width: 44px; height: 50px; display: grid; place-items: center; border-radius: 10px; }
+.pick svg { width: 42px; height: 42px; display: block; transition: transform 0.12s; }
+.pick:active svg { transform: scale(0.88); }
+.pick.used { opacity: 0.35; }
+.tray.wide .pick { width: 36px; }
+.tray.wide .pick svg { width: 36px; height: 36px; }
+
+.acts { flex: none; display: flex; gap: 10px; padding: 8px 10px 0; }
+.btn { height: 46px; border: 2.5px solid var(--ink); border-radius: 14px; background: var(--paper); box-shadow: 0 3px 0 var(--ledge); font-weight: 600; font-size: 17px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 1; padding: 0 12px; }
+.btn .hi { width: 20px; height: 20px; }
+.btn.go { background: var(--green); box-shadow: 0 3px 0 var(--green-ledge); color: var(--green-ink); flex: 1.6; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.btn:not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
+
+/* the win: chocolates thrown everywhere */
+.rain { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 20; }
+.rain .c { position: absolute; top: 0; left: 0; will-change: transform; }
+.rain .c svg { width: 100%; height: 100%; display: block; }
+
+.card { position: fixed; inset: 0; z-index: 30; display: grid; place-items: end center; padding: 0 10px max(14px, env(safe-area-inset-bottom)); background: rgba(122, 78, 50, 0.18); }
+.card[hidden] { display: none; }
+.card-in { position: relative; width: 100%; max-width: 420px; background: var(--paper); border: 3px solid var(--ink); border-radius: 22px; box-shadow: 0 5px 0 #e3cdb4; padding: 12px 16px 16px; text-align: center; animation: card-up 0.35s ease-out; }
+@keyframes card-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.c-art { height: 96px; margin-top: -60px; display: flex; justify-content: center; align-items: flex-end; }
+.c-art img { height: 104px; }
+.card h2 { margin: 4px 0 2px; font-size: 24px; color: #b5523f; }
+.card p { margin: 0 0 8px; font-size: 15px; color: var(--ink-soft); }
+.c-box { display: flex; justify-content: center; gap: 4px; margin: 0 auto 12px; padding: 6px 10px; background: var(--box); border: 2.5px solid var(--ink); border-radius: 14px; width: max-content; }
+.c-box svg { width: 44px; height: 44px; display: block; }
+.c-btns { display: flex; gap: 10px; }
+
+/* how to play */
+dialog#how { max-width: 380px; width: calc(100% - 24px); border: 3px solid var(--ink); border-radius: 20px; background: var(--paper); color: var(--ink); padding: 14px 18px 18px; font-size: 15px; line-height: 1.35; }
+/* How to play keeps clear of the iPhone notch and home bar, and scrolls if it must */
+dialog#how { max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); box-sizing: border-box; }
+dialog#how::backdrop { background: rgba(122, 78, 50, 0.25); }
+dialog#how h2 { margin: 0 0 6px; color: #b5523f; font-size: 22px; }
+dialog#how p { margin: 0 0 8px; }
+dialog#how ol { margin: 0 0 6px; padding-left: 20px; }
+.how-key { display: grid; gap: 6px; margin: 4px 0 10px; }
+.how-key div { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.how-key svg { width: 22px; height: 22px; flex: none; }
+.how-eg { display: flex; align-items: center; gap: 2px; background: var(--box); border: 2.5px solid var(--ink); border-radius: 12px; padding: 4px 8px; margin: 2px 0 4px; }
+.how-eg .tr svg { width: 38px; height: 38px; display: block; }
+.how-eg .clues { margin-left: auto; width: 78px; }
+.how-eg-cap { font-size: 13px; margin: 0 0 8px; }
+.how-small { font-size: 13.5px; color: var(--ink-soft); }
+.how-flavours { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin: 4px 0 12px; }
+.how-flavours span { width: 64px; font-size: 10.5px; text-align: center; line-height: 1.1; }
+.how-flavours svg { width: 40px; height: 40px; display: block; margin: 0 auto; }
+dialog#how .btn { width: 100%; }
+.how-sounds { margin: 10px 0 0 !important; text-align: center; font-size: 12px; }
+.how-sounds a { color: var(--ink-soft); }
+
+@media (max-height: 620px) {
+  .counter { height: 64px; } .host { height: 60px; width: 60px; } .host img { max-height: 60px; max-width: 64px; }
+  .bubble { font-size: 12.5px; }
+  .secret svg { width: 96px; height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .host img, .host.hop img, .slot .tr.pop svg, .clues.fresh .s, .card-in { animation: none !important; }
+}
+
+/* iPad (2026-12-23): the shop grows to use the screen; everything about 1.4x */
+@media (min-width: 700px) and (min-height: 700px) {
+  #app { max-width: 720px; }
+  .hf .hf-btn svg { width: 26px; height: 26px; }
+  .tabs { gap: 10px; padding: 6px 14px 10px; }
+  .tab { height: 48px; font-size: 18.5px; border-radius: 16px; }
+  .tab.rep { font-size: 17.5px; }
+  .counter { height: 112px; padding: 0 14px; gap: 10px; }
+  .host { height: 108px; width: 104px; }
+  .host img { max-height: 108px; max-width: 110px; }
+  .bubble { font-size: 17.5px; padding: 8px 14px; min-height: 52px; max-height: 100px; border-radius: 16px; }
+  .secret svg { width: 136px; height: 68px; }
+  .board { margin: 10px 14px 0; padding: 6px 10px; border-radius: 20px; }
+  .row { flex-basis: 68px; max-height: 68px; gap: 6px; }
+  .row .n { width: 20px; font-size: 15px; }
+  .slots { gap: 4px; }
+  .slot { max-width: 86px; }
+  .clues { width: 112px; }
+  .clues.five { width: 132px; }
+  .legend { font-size: 16px; height: 32px; gap: 20px; }
+  .legend svg { width: 20px; height: 20px; }
+  .tray { margin: 8px 14px 0; min-height: 84px; border-radius: 18px; }
+  .pick { width: 64px; height: 74px; }
+  .pick svg { width: 60px; height: 60px; }
+  .tray.wide .pick { width: 52px; }
+  .tray.wide .pick svg { width: 52px; height: 52px; }
+  .acts { gap: 14px; padding: 12px 14px 0; }
+  .btn { height: 60px; font-size: 21px; border-radius: 16px; }
+  .btn .hi { width: 25px; height: 25px; }
+  .card { padding-bottom: max(28px, env(safe-area-inset-bottom)); }
+  .card-in { max-width: 540px; padding: 16px 24px 22px; }
+  .c-art { height: 124px; margin-top: -80px; }
+  .c-art img { height: 136px; }
+  .card h2 { font-size: 30px; }
+  .card p { font-size: 18.5px; }
+  .c-box svg { width: 58px; height: 58px; }
+  dialog#how { max-width: 470px; font-size: 17px; }
+  dialog#how h2 { font-size: 26px; }
+  .how-small, .how-eg-cap { font-size: 15.5px; }
+}
+/* iPad lying down: less height, so the counter and rows stay a little smaller */
+@media (min-width: 700px) and (min-height: 700px) and (max-height: 900px) {
+  .counter { height: 92px; }
+  .host { height: 88px; width: 86px; }
+  .host img { max-height: 88px; max-width: 92px; }
+}
+
+/* our regulars (js/visitors.js): spare height only, it gives way before the board does */
+#app > .regs { flex: 0 1000 auto; min-height: 0; overflow: hidden; margin-top: 2px; }
+
+/* dragging chocolates (tray to a spot, spot to spot) */
+.pick, .row.cur button.slot { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.drag-ghost { position: fixed; left: -26px; top: -40px; width: 52px; height: 52px; pointer-events: none; z-index: 50; }
+.drag-ghost svg { width: 100%; height: 100%; display: block; }
+.row.cur button.slot.over .doily path { stroke-dasharray: 3 2.5; }
+.row.cur button.slot.over .doily { transform: translateX(-50%) scale(1.12); }
+button.slot.lifted .tr { opacity: 0.3; }

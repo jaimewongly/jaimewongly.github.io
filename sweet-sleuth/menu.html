@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbefdc">
+  <title>Sweet Sleuth: the menu</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 9 C24 16 34 20 36 28 C37.5 35 31 38 20 38 C9 38 2.5 35 4 28 C6 20 16 16 20 9 Z' fill='%235e3624' stroke='%237a4e32' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M20 7 C21 4 23 2 27 1.5' fill='none' stroke='%237a4e32' stroke-width='2'/%3E%3Ccircle cx='19' cy='9' r='5' fill='%23d9443c' stroke='%237a4e32' stroke-width='2'/%3E%3C/svg%3E">
+  <meta name="description" content="Every chocolate in the Sweet Sleuth shop, drawn large.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/house-frame.css?v=20261223ipad">
+  <style>
+    .hf { --hf-title: #b5523f; --hf-shadow: #e8cfa6; }
+    .hf .hf-orn { left: -12px; top: -12px; width: 30px; height: 30px; }
+    .hf .hf-orn svg { width: 100%; height: 100%; display: block; }
+  </style>
+  <link rel="stylesheet" href="css/menu.css?v=20261223top">
+</head>
+<body class="menu-page">
+  <div class="menu-wrap">
+    <header class="hf">
+      <div class="hf-side hf-l"><a class="hf-btn" id="back" href="./" aria-label="Back to the game"></a></div>
+      <h1 class="hf-plate"><span class="hf-name">The Menu</span><span class="hf-tag">every chocolate in the shop</span><span class="hf-orn" id="orn" aria-hidden="true"></span></h1>
+      <div class="hf-side hf-r"></div>
+    </header>
+    <main class="menu-frame">
+      <p class="menu-intro">Every chocolate in the game, made fresh each morning.</p>
+      <div class="menu-grid" id="grid"></div>
+    </main>
+    <a class="menu-back" href="./">Back to the game</a>
+  </div>
+  <script src="js/house-icons.js?v=20261222y"></script>
+  <script src="js/truffles.js?v=20261225choc"></script>
+  <script src="js/menu.js?v=20261222y"></script>
+  <script>
+    // what each chocolate is made of, and one line about it
+    const SHELL = { white: ["White chocolate", "#fbf0d9", "#7a4e32"], milk: ["Milk chocolate", "#c08a5a", "#fffaf3"], dark: ["Dark chocolate", "#5e3624", "#fbf0d9"], both: ["Dark & white", "#fbf0d9", "#5e3624"] };
+    const ABOUT = {
+      caramel:   ["milk", "Soft salted caramel, drizzled corner to corner."],
+      pbcup:     ["milk", "A fluted cup of creamy peanut butter, topped with half a peanut."],
+      rose:      ["white", "A rosewater ganache heart with a little painted rose."],
+      cherry:    ["dark", "A whole cherry in sweet, glossy syrup."],
+      coffee:    ["dark", "Espresso ganache under a single coffee bean."],
+      coconut:   ["white", "Toasted coconut, fluffy as fresh snow."],
+      pistachio: ["dark", "Pistachio cream with chopped nuts on top."],
+      hazelnut:  ["milk", "Crunchy hazelnut praline under a toasted hazelnut."],
+      mint:      ["dark", "Cool mint fondant with a sugared mint leaf."],
+      orange:    ["dark", "Orange ganache with a slice of candied peel."],
+      sakura:    ["white", "Cherry blossom cream in a white chocolate flower."],
+      chestnut:  ["dark", "Chestnut cream, rolled all over in crunchy chopped nuts."],
+      bark:      ["both", "Dark and white chocolate, crushed peppermint candy on top."],
+      truffle:   ["dark", "Silky dark ganache, rolled by hand and dusted in cocoa."],
+      maple:     ["milk", "Creamy maple sugar filling in a milk chocolate maple leaf."],
+      vanilla:   ["white", "Smooth vanilla ganache, flecked all through with real vanilla bean."],
+    };
+    MENU.render(document.getElementById("grid"), TRUF.ALL.map((k) => {
+      const [sh, desc] = ABOUT[k], [label, bg, ink] = SHELL[sh];
+      return { art: TRUF.svg(k, { face: true, size: 96 }), name: TRUF.NAMES[k], kind: label, kindBg: bg, kindInk: ink, desc };
+    }));
+    document.getElementById("back").innerHTML = HOUSE_ICONS.svg("arrow");
+    document.getElementById("orn").innerHTML = `<svg viewBox="0 0 60 60">${TRUF.inner("cherry")}</svg>`;
+  </script>
+</body>
+</html>

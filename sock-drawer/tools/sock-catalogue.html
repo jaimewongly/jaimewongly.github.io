@@ -1,0 +1,61 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Sock Drawer sock catalogue</title>
+<!-- Numbered sock designs for Jaime to pick from. Current pairs are #1-8; #9+ are new. Uses the game's own js/art.js. -->
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;width:1640px;padding:28px;box-sizing:border-box;font-family:Fredoka,sans-serif;color:#5a4636;background:repeating-linear-gradient(90deg,#f7f0fb 0 26px,#efe5f6 26px 52px)}
+h1{margin:0;font-size:44px;color:#e0577f}.sub{font-size:20px;color:#7d6a5c;margin:4px 0 6px}
+h2{font-size:28px;margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{background:#fffdf8;border:3px solid #7a4e32;border-radius:18px;box-shadow:0 4px 0 #7a4e32;padding:12px 14px;position:relative}
+.card.out{background:#f3ece6;opacity:.8}.card.out::after{content:"retiring";position:absolute;right:12px;top:12px;background:#ff8a8a;color:#fff;border-radius:99px;padding:2px 10px;font-size:15px}
+.n{font-size:24px;font-weight:600}.nm{font-size:18px;color:#7d6a5c;margin-left:6px}
+.row{display:flex;align-items:flex-end;gap:14px;margin-top:8px}
+.lbl{font-size:13px;color:#9a8678;text-align:center;margin-top:2px}
+.chips{display:flex;gap:5px;margin-top:6px}.chips i{width:20px;height:20px;border-radius:6px;border:2px solid #7a4e32;display:block}
+.note{font-size:15px;color:#7d6a5c;margin-top:6px;min-height:20px}
+</style></head><body>
+<h1>Sock Drawer: sock catalogue</h1>
+<div class="sub">Pick favourites by number (the game needs 8 that look different from each other). Each card: a pair at 2×, a pair at board size (56 px cells), one sock at the 10×10 phone size.</div>
+<h2>In the game now</h2><div class="grid" id="cur"></div>
+<h2>New designs</h2><div class="grid" id="new"></div>
+<script src="../js/art.js"></script>
+<script>
+const CUR = [
+  ["Coral stripes", 0], ["Mint polka dots", 1], ["Sky hearts", 2], ["Butter with coral toes", 3, "Looks like a fast-food logo. Going."],
+  ["Lilac stripes", 4], ["Pink polka dots", 5], ["Tangerine hearts", 6], ["Teal plain", 7],
+].map(([name, i, note]) => ({ name, p: ART.PAIRS[i], note, out: i === 3 }));
+const NEW = [
+  ["Lavender argyle", { c: "#b9a3f2", k: "#fff3ea", k2: "#7f68c9", cu: "#fff3ea", pat: "argyle" }],
+  ["Starry night", { c: "#7fa8ec", k: "#fff6d6", cu: "#fff6d6", pat: "stars" }],
+  ["Peach paw prints", { c: "#ffbe98", k: "#fff3ea", pat: "paws" }],
+  ["Strawberry mint", { c: "#a6e3bf", k: "#ff7d93", k2: "#4fae73", cu: "#ff9fb2", pat: "berries" }],
+  ["Teal & lilac colour-block", { c: "#4fc4bd", k: "#d4c2f7", cu: "#d4c2f7", he: "#d4c2f7", pat: "plain" }, "Cuff, heel and toe in a second colour."],
+  ["Rose pinstripes", { c: "#ff9fbe", k: "#fff6f8", pat: "pinstripes" }],
+  ["Blue gingham", { c: "#86c3ef", k: "#ffffff", pat: "gingham" }],
+  ["Meadow daisies", { c: "#a5d98c", k: "#ffffff", k2: "#ffd86a", cu: "#ffffff", pat: "daisies" }],
+  ["Coral zigzag", { c: "#ff9e8c", k: "#fff3ea", he: "#fff3ea", pat: "zigzag" }],
+  ["Lemon slices", { c: "#c3b1f2", k: "#ffe27a", k2: "#fff4b8", cu: "#ffe27a", pat: "lemons" }],
+  ["Pastel rainbow", { c: "#fff6ec", k: "#ff9fbe", ks: ["#ff9fbe", "#a6e3bf", "#9ccdf2"], cu: "#c9b3f5", he: "#c9b3f5", pat: "rainbow" }],
+  ["Fluffy clouds", { c: "#8ec9f2", k: "#ffffff", he: "#ffffff", pat: "clouds" }],
+  ["Big heart", { c: "#ffb1c8", k: "#ffffff", cu: "#ff8fb4", he: "#ff8fb4", pat: "bigheart" }],
+  ["Butter & lilac colour-block", { c: "#ffd86a", k: "#c9b3f5", cu: "#c9b3f5", he: "#c9b3f5", pat: "plain" }, "A friendlier yellow to replace #4."],
+].map(([name, p, note]) => ({ name, p, note }));
+
+function pair(p, cs, bg) {
+  const W = cs * 2 + 8, H = cs + 8, cy = 4 + cs / 2;
+  const cells = `<rect x="4" y="4" width="${cs * 2}" height="${cs}" fill="${bg}"/><path d="M${4 + cs} 4 V${4 + cs}" stroke="#e8d6c2" stroke-width="1.6"/>`;
+  const socks = ART.sock(4 + cs / 2, cy, cs, { pair: p, mood: "happy" }) + ART.sock(4 + cs * 1.5, cy, cs, { pair: p, mood: "happy", flip: true });
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${cells}${socks}${ART.peg(4 + cs, cy + cs * 0.28, cs * 0.7, false)}</svg>`;
+}
+function one(p, cs) { return `<svg width="${cs}" height="${cs}" viewBox="0 0 ${cs} ${cs}"><rect width="${cs}" height="${cs}" fill="#fff6ea"/>${ART.sock(cs / 2, cs / 2, cs, { pair: p })}</svg>`; }
+function card(e, n) {
+  const p = e.p, cols = [p.c, ...(p.ks || [p.k]), p.k2, p.cu, p.he].filter((c, i, a) => c && a.indexOf(c) === i);
+  return `<div class="card${e.out ? " out" : ""}"><span class="n">#${n}</span><span class="nm">${e.name}</span>
+    <div class="row"><div>${pair(p, 112, ART.DRAWERS[n % ART.DRAWERS.length])}<div class="lbl">2×</div></div></div>
+    <div class="row"><div>${pair(p, 56, "#fff6ea")}<div class="lbl">board</div></div><div>${one(p, 34)}<div class="lbl">10×10 phone</div></div>
+    <div class="chips">${cols.map((c) => `<i style="background:${c}"></i>`).join("")}</div></div>
+    <div class="note">${e.note || ""}</div></div>`;
+}
+document.getElementById("cur").innerHTML = CUR.map((e, i) => card(e, i + 1)).join("");
+document.getElementById("new").innerHTML = NEW.map((e, i) => card(e, i + 9)).join("");
+</script></body></html>

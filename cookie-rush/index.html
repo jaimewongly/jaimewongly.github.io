@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Cookie Rush</title>
+<meta name="description" content="A cosy cookie-bakery rush game: mix, bake, decorate and pack the orders before closing time.">
+<meta property="og:title" content="Cookie Rush">
+<meta property="og:description" content="Mix, bake, ice and pack the orders before the bakery closes!">
+<meta property="og:image" content="https://jaimewongly.github.io/cookie-rush/og-image.png">
+<meta property="og:url" content="https://jaimewongly.github.io/cookie-rush/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261224qc">
+</head>
+<body>
+<div id="turn">Turn your phone sideways for a bigger kitchen</div>
+<div id="wrap">
+  <div id="stage">
+    <div id="kitchen"></div>
+    <div id="layer-ui"></div>
+    <div id="ghost"></div>
+    <div id="screen"></div>
+  </div>
+</div>
+<script src="js/house-kit.js?v=2" data-arcade="corner" data-wake-hint="off"></script>
+<script src="js/house-icons.js?v=2"></script>
+<script src="js/art.js?v=20261220box"></script>
+<script src="js/mascots.js?v=20261221apron"></script>
+<script src="js/bakers.js?v=20261220eyes"></script>
+<script src="js/audio.js?v=20261220hf"></script>
+<script src="js/game.js?v=20261224qc"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

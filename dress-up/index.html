@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dress-Up Closet</title>
+<meta name="description" content="Dress up the arcade friends: new colours for Tumble's overalls, a peach on Capy's head, a solid cap for Baba, and more.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dress-Up Closet">
+<meta property="og:description" content="Dress up the arcade friends in new colours of the things they already wear.">
+<meta property="og:url" content="https://jaimewongly.github.io/dress-up/">
+<meta property="og:image" content="https://jaimewongly.github.io/dress-up/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dress-Up Closet">
+<meta name="twitter:description" content="Dress up the arcade friends in new colours of the things they already wear.">
+<meta name="twitter:image" content="https://jaimewongly.github.io/dress-up/og-image.jpg">
+<meta name="theme-color" content="#fdf3e7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 9a3 3 0 1 1 3 3l-3 2' fill='none' stroke='%237a4e32' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M20 14 L4 27 Q3 30 6 30 H34 Q37 30 36 27 Z' fill='%23f9dfb0' stroke='%237a4e32' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/house-frame.css?v=20261224ipad">
+<style>
+  /* Dress-Up Closet: berry title; a little wooden coat hanger swings from the plate's corner */
+  .hf { --hf-title: #c0567a; --hf-shadow: #ecd3bf; }
+  .hf-orn { left: -16px; top: -18px; width: 40px; height: 34px; }
+  .hf-orn .hanger { transform-box: fill-box; transform-origin: 50% 0; animation: hf-sway 3.6s ease-in-out infinite; }
+</style>
+<link rel="stylesheet" href="css/style.css?v=20261224qc">
+<script src="js/house-kit.js?v=20261224a"></script>
+</head>
+<body class="wp-rosette">
+<div id="app">
+  <header class="hf">
+    <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="howBtn" aria-label="How to play">?</button></div>
+    <h1 class="hf-plate"><span class="hf-name">Dress-Up Closet</span><span class="hf-tag">dress up the arcade friends</span><span class="hf-orn" aria-hidden="true"><svg viewBox="0 0 40 34"><g class="hanger"><path d="M20 3a3 3 0 1 1 3 3l-3 2.4" fill="none" stroke="#7a4e32" stroke-width="2.4" stroke-linecap="round"/><path d="M20 8.4 L5 22 Q3.6 25.4 7 25.4 H33 Q36.4 25.4 35 22 Z" fill="#f9dfb0" stroke="#7a4e32" stroke-width="2.4" stroke-linejoin="round"/><path d="M9 22.4 H31" stroke="#e7b57e" stroke-width="2" stroke-linecap="round"/></g></svg></span></h1>
+    <div class="hf-side hf-r"><button class="hf-btn snd" id="snd" aria-label="Sound"></button></div>
+  </header>
+  <nav class="ctabs" id="ctabs" data-here="friends" aria-label="Closet"><a class="ct on" data-tab="friends" href="./" aria-current="page">Friends</a><a class="ct" data-tab="wall" href="photo-wall.html">Photo wall</a><a class="ct" data-tab="town" href="town.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3,21 V11 L8,6 L13,11 V21Z M13,21 V13 H21 V21Z" fill="#ffe08a" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/></svg>Town</a></nav>
+  <script src="js/tabs.js?v=20261224haptic"></script>
+
+  <main class="closet">
+    <div class="pick" id="pick">
+      <nav class="friends" id="friends" aria-label="Pick a friend"></nav>
+      <button class="chev" id="chev" aria-label="More friends"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M4 2 L11 8 L4 14" fill="none" stroke="#7a4e32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+
+    <div class="room">
+      <section class="stage" id="stage" aria-label="The friend you're dressing">
+        <svg class="rail" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M8 12 H292" stroke="#7a4e32" stroke-width="7" stroke-linecap="round"/><path d="M8 12 H292" stroke="#c99560" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <div class="hangers" aria-hidden="true">
+          <svg viewBox="0 0 40 34"><path d="M20 3a3 3 0 1 1 3 3l-3 2.4" fill="none" stroke="#7a4e32" stroke-width="2.4" stroke-linecap="round"/><path d="M20 8.4 L5 22 Q3.6 25.4 7 25.4 H33 Q36.4 25.4 35 22 Z" fill="#f9dfb0" stroke="#7a4e32" stroke-width="2.4" stroke-linejoin="round"/></svg>
+          <svg viewBox="0 0 40 34"><path d="M20 3a3 3 0 1 1 3 3l-3 2.4" fill="none" stroke="#7a4e32" stroke-width="2.4" stroke-linecap="round"/><path d="M20 8.4 L5 22 Q3.6 25.4 7 25.4 H33 Q36.4 25.4 35 22 Z" fill="#bfe7e4" stroke="#7a4e32" stroke-width="2.4" stroke-linejoin="round"/></svg>
+          <svg viewBox="0 0 40 34"><path d="M20 3a3 3 0 1 1 3 3l-3 2.4" fill="none" stroke="#7a4e32" stroke-width="2.4" stroke-linecap="round"/><path d="M20 8.4 L5 22 Q3.6 25.4 7 25.4 H33 Q36.4 25.4 35 22 Z" fill="#ffd9a8" stroke="#7a4e32" stroke-width="2.4" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="floor" aria-hidden="true"></div>
+        <div class="rug" aria-hidden="true"><i></i></div>
+        <div class="who" id="who"></div>
+        <div class="papers" id="papers" role="group" aria-label="Wallpaper"></div>
+      </section>
+
+      <section class="wardrobe" aria-label="Things to try on">
+        <div class="tabs" id="tabs" role="tablist"></div>
+        <div class="tiles" id="tiles"></div>
+        <button class="btn ghost" id="reset">Back to the usual look</button>
+        <p class="hint" id="hint" aria-live="polite"></p>
+      </section>
+    </div>
+
+  </main>
+
+  <div class="how" id="how" role="dialog" aria-modal="true" aria-labelledby="howTitle" hidden>
+    <div class="card">
+      <h2 id="howTitle">The Dress-Up Closet</h2>
+      <div class="howfig" id="howFig" aria-hidden="true"></div>
+      <ol>
+        <li><b>Pick a friend</b> from the row at the top.</li>
+        <li><b>Tap a tile</b> to try something on. Their costumes from home are there too.</li>
+        <li>It <b>saves by itself</b>, and your friends wear their outfits when they visit the games.</li>
+      </ol>
+      <button class="btn" id="howOk">Let's dress up</button>
+    </div>
+  </div>
+</div>
+<script src="js/house-icons.js?v=20261224a"></script>
+<script src="js/cast.js?v=20261224lenteja"></script>
+<script src="js/sound.js?v=20261222revive"></script>
+<script src="js/closet.js?v=20261224lenteja"></script>
+<script>if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

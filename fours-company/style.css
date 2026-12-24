@@ -1,0 +1,416 @@
+:root {
+  --ink: #4a3f55;
+  --ink-soft: #7d7088;
+  --cream: #fff6ec;
+  --tile: #fffdf9;
+  --tile-edge: #eadccb;
+  --pick: #5b4a6b;
+  --pick-edge: #3d3049;
+  --lv0: #ffcf9e; --lv0-edge: #f0a868; /* Peach (easiest) */
+  --lv1: #b6e8c4; --lv1-edge: #7ccb94; /* Mint */
+  --lv2: #b5d8f7; --lv2-edge: #7fb4e6; /* Sky */
+  --lv3: #f7b2cc; --lv3-edge: #e57fa6; /* Berry (trickiest) */
+  --gap: 10px;
+  --tile-h: 82px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  touch-action: manipulation;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: "Fredoka", "Trebuchet MS", sans-serif;
+}
+
+body {
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  padding-bottom: env(safe-area-inset-bottom);
+  /* house top spacing (2026-12-23): under a notch or status bar the title plate starts 26px below the safe area;
+     with no inset (desktop, a phone browser tab) this adds nothing, so the page doesn't move */
+  padding-top: calc(env(safe-area-inset-top) + min(12px, env(safe-area-inset-top) * 100));
+  overflow-x: hidden;
+  overflow-x: clip; overflow-y: visible;
+}
+/* the title stamps in big at a win (and anything else that reaches past the screen edge): never let it make the page
+   wider than the phone (on an iPhone the page then gets zoomed to fit, and the whole game shrinks and jiggles).
+   The page itself still scrolls up and down as before. */
+html { overflow-x: hidden; overflow-y: auto; }
+
+button { font-family: inherit; color: inherit; cursor: pointer; }
+
+/* Soft coloured blobs behind everything */
+.blobs { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.blobs i { position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; filter: blur(60px); opacity: .35; }
+.blobs i:nth-child(1) { background: var(--lv0); top: -18vmax; left: -14vmax; }
+.blobs i:nth-child(2) { background: var(--lv1); top: -20vmax; right: -16vmax; }
+.blobs i:nth-child(3) { background: var(--lv2); bottom: -22vmax; left: -12vmax; }
+.blobs i:nth-child(4) { background: var(--lv3); bottom: -20vmax; right: -14vmax; }
+
+/* ---------- Header ---------- */
+.top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 64px 6px;
+  min-height: 64px;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: clamp(24px, 6vw, 34px);
+  font-weight: 700;
+  letter-spacing: .5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.logo-dots { display: grid; grid-template-columns: repeat(2, 12px); gap: 3px; transform: rotate(-8deg); }
+.logo-dots b { width: 12px; height: 12px; border-radius: 4px; }
+.logo-dots b:nth-child(1) { background: var(--lv0-edge); }
+.logo-dots b:nth-child(2) { background: var(--lv1-edge); }
+.logo-dots b:nth-child(3) { background: var(--lv2-edge); }
+.logo-dots b:nth-child(4) { background: var(--lv3-edge); }
+
+.top #backBtn { position: absolute; left: 14px; } /* old header only; in the house frame it sits in the row beside the help button */
+.top-right { position: absolute; right: 14px; display: flex; gap: 6px; }
+
+.icon-btn {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--tile-edge);
+  background: var(--tile);
+  font-size: 19px; font-weight: 700;
+  display: grid; place-items: center;
+  padding: 0;
+  transition: transform .12s;
+}
+.icon-btn:hover { transform: scale(1.07); }
+.icon-btn svg { width: 22px; height: 22px; fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
+main { max-width: 640px; margin: 0 auto; padding: 0 12px 40px; }
+
+/* ---------- Picker ---------- */
+.tagline { text-align: center; color: var(--ink-soft); font-size: 17px; margin: 6px 0 22px; }
+.puzzle-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.puzzle-list .puzzle-card { flex: 0 1 300px; }
+.puzzle-card {
+  display: flex; align-items: center; gap: 14px;
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 2px solid var(--tile-edge);
+  border-bottom-width: 5px;
+  background: var(--tile);
+  transition: transform .15s, box-shadow .15s;
+}
+.puzzle-card:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(74, 63, 85, .12); }
+.puzzle-card .num {
+  flex: none;
+  width: 52px; height: 52px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 3px;
+}
+.puzzle-card .num b { border-radius: 6px; background: #efe5d9; }
+.puzzle-card .num b.on0 { background: var(--lv0); }
+.puzzle-card .num b.on1 { background: var(--lv1); }
+.puzzle-card .num b.on2 { background: var(--lv2); }
+.puzzle-card .num b.on3 { background: var(--lv3); }
+.puzzle-card .info { flex: 1; min-width: 0; }
+.puzzle-card .t { font-size: 20px; font-weight: 600; display: block; }
+.puzzle-card .s { font-size: 14px; color: var(--ink-soft); display: block; margin-top: 2px; }
+.badge { font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: #efe5d9; white-space: nowrap; }
+.badge.new { background: var(--lv1); }
+.badge.going { background: var(--lv2); }
+.badge.won { background: var(--lv0); }
+.badge.lost { background: var(--lv3); }
+.more-soon { text-align: center; color: var(--ink-soft); margin-top: 26px; }
+
+/* ---------- Play ---------- */
+.puzzle-head { text-align: center; margin-top: 2px; }
+.puzzle-head h2 { margin: 0; font-size: 26px; font-weight: 600; }
+.by { margin: 2px 0 0; color: var(--ink-soft); font-size: 15px; }
+.hint { text-align: center; margin: 12px 0 14px; font-size: 17px; }
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--gap);
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.tile {
+  position: relative;
+  height: var(--tile-h);
+  padding: 4px 5px;
+  border-radius: 14px;
+  border: 2px solid var(--tile-edge);
+  border-bottom-width: 5px;
+  background: var(--tile);
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 1.1;
+  text-transform: uppercase;
+  text-align: center;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  transition: background .15s, color .15s, border-color .15s, transform .15s;
+  will-change: transform;
+}
+.tile:hover { transform: translateY(-2px); }
+.tile.selected { background: var(--pick); border-color: var(--pick-edge); color: #fff; transform: translateY(-2px) scale(1.02); }
+.tile .w { display: block; max-width: 100%; }
+.tile:disabled { cursor: default; }
+
+.tile.jump { animation: jump .4s ease; }
+@keyframes jump { 0%, 100% { translate: 0 0; } 40% { translate: 0 -14px; } }
+.tile.shake { animation: shake .45s ease; }
+@keyframes shake {
+  0%, 100% { translate: 0 0; } 20% { translate: -7px 0; } 40% { translate: 7px 0; }
+  60% { translate: -5px 0; } 80% { translate: 5px 0; }
+}
+
+.group-bar {
+  grid-column: 1 / -1;
+  min-height: var(--tile-h);
+  border-radius: 14px;
+  border: 2px solid;
+  border-bottom-width: 5px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 6px 10px;
+  text-align: center;
+  animation: pop .45s cubic-bezier(.3, 1.6, .5, 1);
+}
+.group-bar .gname { font-size: 20px; font-weight: 700; }
+.group-bar .gwords { font-size: 16px; font-weight: 500; text-transform: uppercase; margin-top: 2px; }
+.group-bar.missed { opacity: .82; }
+.lv0 { background: var(--lv0); border-color: var(--lv0-edge); }
+.lv1 { background: var(--lv1); border-color: var(--lv1-edge); }
+.lv2 { background: var(--lv2); border-color: var(--lv2-edge); }
+.lv3 { background: var(--lv3); border-color: var(--lv3-edge); }
+@keyframes pop { 0% { transform: scale(.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+/* the win reveal: the bars light softly one by one, a gentle fade to a lighter tint of their own colour
+   (flat, no flash or halo); they stay lit until the end panel, then fade back softly */
+.lv0 { --lit: color-mix(in srgb, var(--lv0) 50%, #fff); } .lv1 { --lit: color-mix(in srgb, var(--lv1) 50%, #fff); }
+.lv2 { --lit: color-mix(in srgb, var(--lv2) 50%, #fff); } .lv3 { --lit: color-mix(in srgb, var(--lv3) 50%, #fff); }
+.group-bar { transition: background-color .22s ease-in-out; }   /* quick enough for the wave: each bar lights, then eases back */
+.group-bar.lit { background-color: var(--lit); transition: background-color .1s ease-out; }
+/* the disco ball over the end panel */
+.disco { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 40; pointer-events: none; overflow: visible; }
+
+.hearts-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 18px 0 14px; font-size: 16px; }
+.hearts { display: flex; gap: 6px; }
+.hearts:empty::after { content: "none"; font-weight: 600; }
+.heart { width: 22px; height: 20px; transition: transform .3s, opacity .3s; }
+.heart path { fill: var(--lv3-edge); stroke: #c95f88; stroke-width: 1.5; }
+.heart.gone { transform: scale(.4) translateY(10px); opacity: 0; width: 0; margin-left: -6px; }
+
+.controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.btn {
+  min-height: 44px;
+  padding: 11px 20px;
+  border-radius: 99px;
+  border: 2px solid var(--ink);
+  background: var(--tile);
+  font-size: 17px; font-weight: 600;
+  transition: transform .12s, opacity .2s;
+}
+.btn:hover:not(:disabled) { transform: translateY(-2px); }
+.btn:disabled { opacity: .35; cursor: default; }
+.btn-main { background: var(--ink); color: #fff; }
+
+/* ---------- End panel ---------- */
+.end-panel {
+  margin: 22px auto 0;
+  max-width: 420px;
+  text-align: center;
+  background: var(--tile);
+  border: 2px solid var(--tile-edge);
+  border-bottom-width: 5px;
+  border-radius: 20px;
+  padding: 18px 18px 20px;
+  animation: pop .5s cubic-bezier(.3, 1.6, .5, 1);
+}
+.end-panel h3 { margin: 0; font-size: 26px; }
+.end-panel .reveal { margin: 0 0 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.reveal-label { font-size: 14px; font-weight: 500; color: var(--ink-soft); letter-spacing: .3px; }
+.reveal-title {
+  display: inline-block;
+  font-size: 22px; font-weight: 700;
+  color: var(--ink);
+  padding: 6px 16px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--lv0), var(--lv1), var(--lv2), var(--lv3));
+}
+.unveil .reveal-label { animation: unveil .6s ease both; }
+.unveil .reveal-title { animation: unveil .8s cubic-bezier(.3, 1.5, .5, 1) .35s both, shimmer 1.6s ease 1.2s 2; }
+h2.unveil { animation: unveil .8s cubic-bezier(.3, 1.5, .5, 1) both; }
+/* the hidden title stamps in on the last lit bar */
+h2.stamp { animation: stamp .5s cubic-bezier(.3, .7, .4, 1) both; }
+@keyframes stamp { 0% { opacity: 0; transform: scale(2.6) rotate(-7deg); } 55% { opacity: 1; transform: scale(.9) rotate(-2deg); } 78% { transform: scale(1.05) rotate(0); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes unveil { 0% { opacity: 0; filter: blur(8px); transform: scale(.7); } 100% { opacity: 1; filter: blur(0); transform: scale(1); } }
+@keyframes shimmer { 0%, 100% { transform: scale(1) rotate(0); } 30% { transform: scale(1.06) rotate(-2deg); } 60% { transform: scale(1.06) rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .unveil .reveal-label, .unveil .reveal-title, h2.unveil, h2.stamp, .tile.jump { animation: none; }
+  .group-bar, .group-bar.lit { transition: none; }
+}
+.end-panel p { margin: 6px 0 14px; color: var(--ink-soft); }
+.share-grid { display: inline-grid; gap: 4px; margin-bottom: 16px; }
+.share-grid .row { display: flex; gap: 4px; }
+.share-grid .sq { width: 24px; height: 24px; border-radius: 6px; border: 2px solid; }
+.end-buttons { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed; left: 50%; top: calc(84px + env(safe-area-inset-top));   /* under a notch the header sits lower, and so does this */
+  transform: translate(-50%, -12px);
+  background: var(--ink); color: #fff;
+  padding: 10px 20px; border-radius: 99px;
+  font-weight: 600; font-size: 17px;
+  opacity: 0; pointer-events: none;
+  transition: opacity .2s, transform .2s;
+  z-index: 30;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Help ---------- */
+.modal { position: fixed; inset: 0; background: rgba(74, 63, 85, .35); display: grid; place-items: center; z-index: 40; padding: 16px; }
+.modal[hidden] { display: none; }
+.modal-card {
+  position: relative;
+  max-width: 440px; width: 100%;
+  max-height: 92vh; overflow-y: auto;
+  background: var(--cream);
+  border-radius: 22px;
+  border: 2px solid var(--tile-edge);
+  border-bottom-width: 6px;
+  padding: 20px 22px 22px;
+  font-size: 16px; line-height: 1.45;
+  animation: pop .35s cubic-bezier(.3, 1.6, .5, 1);
+}
+.modal-card h2 { margin: 0 0 8px; font-size: 26px; }
+.modal-card ul { padding-left: 20px; margin: 8px 0; }
+.modal-card li { margin-bottom: 6px; }
+.modal-card .close { position: absolute; right: 10px; top: 10px; width: 44px; height: 44px; font-size: 15px; }
+.modal-card .small { font-size: 14px; color: var(--ink-soft); }
+.modal-card .btn { display: block; margin: 14px auto 0; }
+.legend { display: flex; gap: 6px; flex-wrap: wrap; }
+.legend span { flex: 1; text-align: center; padding: 6px 4px; border-radius: 10px; border: 2px solid; border-bottom-width: 4px; font-weight: 600; }
+
+/* ---------- Confetti ---------- */
+
+[hidden] { display: none !important; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 520px) {
+  :root { --gap: 7px; --tile-h: 76px; }
+  .top { padding: 10px 104px 4px 58px; min-height: 60px; justify-content: flex-start; }
+  .top #backBtn { left: 8px; }
+  .top:has(#backBtn[hidden]) { padding-left: 14px; }
+  .puzzle-list .puzzle-card { flex-basis: 100%; }
+  .top-right { right: 8px; gap: 4px; }
+  .icon-btn { width: 44px; height: 44px; font-size: 17px; }
+  .logo { font-size: 22px; gap: 7px; }
+  .logo-dots { grid-template-columns: repeat(2, 9px); gap: 2px; }
+  .logo-dots b { width: 9px; height: 9px; border-radius: 3px; }
+  main { padding: 0 8px 32px; }
+  .tile { font-size: 16px; border-radius: 11px; padding: 3px; }
+  .group-bar { border-radius: 11px; }
+  .group-bar .gname { font-size: 17px; }
+  .group-bar .gwords { font-size: 13px; }
+  .btn { padding: 10px 15px; font-size: 16px; }
+  .puzzle-head h2 { font-size: 23px; }
+  .hint { margin: 8px 0 12px; font-size: 16px; }
+  .toast { top: calc(70px + env(safe-area-inset-top)); font-size: 16px; }
+  .reveal-title { font-size: 19px; padding: 5px 14px; }
+}
+
+/* ---------- iPad and other tablets (2026-12-23): a bigger board and comfier text ---------- */
+@media (min-width: 700px) {
+  body { padding-top: calc(env(safe-area-inset-top) + min(8px, env(safe-area-inset-top) * 100)); }
+}
+@media (min-width: 700px) and (min-height: 700px) {
+  :root { --gap: 12px; --tile-h: 96px; }
+  main { max-width: 820px; padding: 0 24px 48px; }
+  .board { max-width: 760px; }
+  .tile { font-size: 22px; border-radius: 16px; }
+  .group-bar { border-radius: 16px; }
+  .group-bar .gname { font-size: 23px; }
+  .group-bar .gwords { font-size: 18px; }
+  .puzzle-head h2 { font-size: 30px; }
+  .by { font-size: 17px; }
+  .hint { font-size: 20px; margin: 14px 0 18px; }
+  .hearts-row { font-size: 19px; margin: 22px 0 18px; }
+  .heart { width: 26px; height: 24px; }
+  .btn { min-height: 52px; padding: 13px 26px; font-size: 20px; }
+  .controls { gap: 14px; }
+  .end-panel { max-width: 500px; padding: 22px 24px 24px; }
+  .end-panel h3 { font-size: 30px; }
+  .end-panel p { font-size: 18px; }
+  .reveal-title { font-size: 25px; }
+  .share-grid .sq { width: 28px; height: 28px; }
+  .tagline { font-size: 20px; }
+  .puzzle-list .puzzle-card { flex-basis: 360px; }
+  .puzzle-card .t { font-size: 22px; }
+  .puzzle-card .s { font-size: 16px; }
+  .toast { font-size: 19px; top: calc(100px + env(safe-area-inset-top)); }
+}
+@media (min-width: 700px) and (min-height: 700px) and (max-height: 900px) {   /* iPad on its side: the board fits the height */
+  :root { --tile-h: 84px; }
+  main { padding-bottom: 20px; }
+}
+
+/* Tall colour blocks (Jaime's pick, 2026-12-20): flat columns in the four group colours, softened toward cream.
+   Each column is one colour; the 400px tile repeats across, so every screen width is filled. */
+.blobs { display: none; }
+html { background: url("img/tall-blocks.svg") 0 0 / 400px 100px repeat, var(--cream); }
+
+/* ================= Art pass (2026-12-24): the house look =================
+   One warm brown outline (#7a4e32) on every tile, bar, button and card, flat fills, chunky drop edges,
+   and a cream page with little squares in the four group colours. No gradients, blur or glows. */
+:root {
+  --O: #7a4e32;
+  --ink: #5a4030; --ink-soft: #8a7463;
+  --tile: #fffaf3; --tile-edge: #e6d3bd;
+  --pick: #7a4e32; --pick-edge: #54341f;
+}
+html { background: url("img/little-squares.svg") 0 0 / 260px 260px repeat, var(--cream); }
+.icon-btn { border-color: var(--O); }
+.icon-btn svg { stroke: var(--O); }
+
+.tile { border: 2px solid var(--O); border-bottom-width: 2px; box-shadow: 0 4px 0 var(--tile-edge); margin-bottom: 3px; height: calc(var(--tile-h) - 3px); }
+.tile.selected { background: var(--pick); border-color: var(--pick-edge); box-shadow: 0 4px 0 var(--pick-edge); color: #fffaf3; }
+.group-bar { border: 2px solid var(--O); border-bottom-width: 2px; margin-bottom: 3px; min-height: calc(var(--tile-h) - 3px); }
+.group-bar.lv0 { box-shadow: 0 4px 0 var(--lv0-edge); } .group-bar.lv1 { box-shadow: 0 4px 0 var(--lv1-edge); }
+.group-bar.lv2 { box-shadow: 0 4px 0 var(--lv2-edge); } .group-bar.lv3 { box-shadow: 0 4px 0 var(--lv3-edge); }
+.lv0, .lv1, .lv2, .lv3 { border-color: var(--O); }
+
+.heart path { fill: #ff8fae; stroke: var(--O); stroke-width: 1.8; stroke-linejoin: round; }
+.heart { overflow: visible; }
+
+.btn { border: 2.5px solid var(--O); background: var(--tile); color: var(--ink); box-shadow: 0 3px 0 var(--tile-edge); }
+.btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--tile-edge); }
+.btn-main { background: var(--O); color: #fffaf3; box-shadow: 0 3px 0 var(--pick-edge); }
+.btn-main:active:not(:disabled) { box-shadow: 0 1px 0 var(--pick-edge); }
+
+.puzzle-card { border: 2.5px solid var(--O); border-bottom-width: 2.5px; box-shadow: 0 4px 0 var(--tile-edge); }
+.puzzle-card:hover { box-shadow: 0 6px 0 var(--tile-edge); }
+.puzzle-card .num b { border: 1.5px solid var(--O); background: #f3e7d8; }
+.badge { border: 1.5px solid var(--O); }
+
+.end-panel { border: 3px solid var(--O); border-bottom-width: 3px; box-shadow: 0 5px 0 var(--tile-edge); }
+.reveal-title { background: #ffe29a; border: 2px solid var(--O); }
+.share-grid .sq { border-color: var(--O); }
+.toast { background: var(--O); border: 2px solid var(--pick-edge); }
+.modal { background: rgba(90, 64, 48, .35); }
+.modal-card { border: 3px solid var(--O); border-bottom-width: 3px; box-shadow: 0 6px 0 rgba(122, 78, 50, .25); }
+.legend span { border: 2px solid var(--O); border-bottom-width: 2px; }

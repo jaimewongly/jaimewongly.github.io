@@ -1,0 +1,772 @@
+// The game: board drawing, painting by drag, undo, hints, modes, saving and the win moment.
+(() => {
+  "use strict";
+  const X = window.Galaxies, TH = window.THEME;
+  const SIZES = [5, 7, 10], DIFFS = ["easy", "medium", "hard"];
+  const DIFF_NAME = { easy: "Easy", medium: "Medium", hard: "Hard" };
+  const PER_LEVEL = 200;            // numbered puzzles for each size and difficulty
+  const KEY = "galaxies:v1";
+  const U = 10, M = 3;              // board units: one square is 10, with a little frame round the outside
+  const NCOL = TH.colours.length, NTEX = TH.textures.length;
+  const $ = id => document.getElementById(id);
+  const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // the working name, used everywhere from one place
+  document.title = `${TH.name} · ${TH.tag}`;
+  $("game-name").textContent = TH.name;
+  $("game-tag").textContent = TH.tag;
+  $("ornament").innerHTML = TH.ornament();
+  $("r-art").innerHTML = TH.ribbonArt();
+  $("favicon").href = TH.favicon;
+
+  // ---------- saved state ----------
+  const blank = () => ({ cur: { n: 5, diff: "easy" }, mode: "levels", games: {}, best: {}, solved: {}, endless: {}, daily: {},
+    opts: { mistakes: true, sound: true, mirror: false }, seenHelp: false, v: 2 });
+  let S;
+  const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
+  try { const raw = JSON.parse(localStorage.getItem(KEY)); S = Object.assign(blank(), isObj(raw) ? raw : {}); } catch { S = blank(); }
+  for (const k of ["cur", "games", "best", "solved", "endless", "daily"]) if (!isObj(S[k])) S[k] = blank()[k];   // a damaged save can't stop the game
+  S.opts = Object.assign(blank().opts, S.opts || {});
+  if ((S.v || 1) < 2) { S.opts.mirror = false; S.v = 2; }   // the mirror helper is now off unless you switch it on
+  if (!["levels", "daily", "endless"].includes(S.mode)) S.mode = "levels";
+  if (!SIZES.includes(S.cur.n)) S.cur.n = 5;
+  if (!DIFFS.includes(S.cur.diff)) S.cur.diff = "easy";
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private browsing: play on without saving */ } };
+
+  SND.set(S.opts.sound);
+  ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => SND.unlock(), { once: true, capture: true }));
+
+  const hashStr = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const sd = (n, d) => n + "-" + d;
+  const gameKey = (n, d) => S.mode === "levels" ? `L-${sd(n, d)}` : S.mode === "daily" ? `D-${today()}-${sd(n, d)}` : `E-${sd(n, d)}`;
+  const bestKey = (n, d) => `${S.mode}-${sd(n, d)}`;
+
+  // ---------- the current game ----------
+  let n, diff, G, P, sol, own, coreOf, col, tex, hist, done, busy = false, hintsUsed;
+  let el = {};
+
+  // Puzzle 1 of 5x5 Easy is hand-picked to teach: a 3 by 3 monster with its eye in the middle of a square,
+  // and straight monsters whose eyes sit on lines. Checked: plain logic solves it and it has one answer.
+  const TEACH = { dots: [{ x: 3, y: 3 }, { x: 5, y: 9 }, { x: 4, y: 7 }, { x: 9, y: 4 }, { x: 7, y: 3 }],
+    solution: "0004300043000432222311111".split("").map(Number) };
+  const isTeach = g => g && g.teach;
+  function makeFor(mode, nn, dd, idx) {
+    if (mode === "levels" && nn === 5 && dd === "easy" && idx === 0) return Object.assign({ teach: true }, TEACH);
+    let seed = mode === "levels" ? hashStr(`lv-${nn}-${dd}-${idx}`)
+      : mode === "daily" ? hashStr(`day-${today()}-${nn}-${dd}`)
+      : (Math.random() * 2 ** 31) | 0;
+    for (;;) { const pz = X.generate(nn, nn, dd, seed); if (pz) return pz; seed = (seed + 7919) >>> 0; }
+  }
+
+  function nextUnsolved(nn, dd, after) {
+    const solved = new Set(S.solved[sd(nn, dd)] || []);
+    for (let s = 1; s <= PER_LEVEL; s++) { const i = (after + s + PER_LEVEL) % PER_LEVEL; if (!solved.has(i)) return i; }
+    return (after + 1 + PER_LEVEL) % PER_LEVEL;
+  }
+
+  // open the game for this mode, size and difficulty: carry on a saved one, or make the next puzzle
+  function loadGame(nn, dd, fresh) {
+    n = nn; diff = dd; S.cur = { n, diff };
+    const k = gameKey(n, diff), saved = S.games[k];
+    const carry = !fresh && isObj(saved) && Array.isArray(saved.sol) && saved.sol.length === n * n && Array.isArray(saved.dots) && saved.dots.length > 0 && !(saved.done && S.mode !== "daily");
+    hideRibbon(); stopEyeRain();
+    if (carry) return start(saved);
+    busy = true; $("board").classList.add("busy");
+    setTimeout(() => {   // let the "making a puzzle" note paint first
+      let idx = -1;
+      if (S.mode === "levels") idx = nextUnsolved(n, diff, saved && Number.isInteger(saved.idx) ? saved.idx : -1);
+      const pz = makeFor(S.mode, n, diff, idx);
+      busy = false; $("board").classList.remove("busy");
+      start({ idx, dots: pz.dots, sol: pz.solution, own: null, hist: [], time: 0, done: false, hints: 0, teach: !!pz.teach });
+    }, 30);
+  }
+
+  function start(g) {
+    SND.stopWin();
+    G = g;
+    P = { w: n, h: n, dots: g.dots };
+    sol = g.sol;
+    const N = n * n, D = P.dots.length;
+    coreOf = new Int16Array(N).fill(-1);
+    for (let d = 0; d < D; d++) X.core(P, d).forEach(i => { coreOf[i] = d; });
+    own = Int16Array.from(coreOf);
+    if (g.own && g.own.length === N) for (let i = 0; i < N; i++) own[i] = coreOf[i] >= 0 ? coreOf[i] : g.own[i];
+    col = X.colourise({ w: n, h: n, dots: P.dots, solution: sol }, NCOL);
+    tex = col.map((c, d) => (d * 2 + c + (g.idx >= 0 ? g.idx : 0)) % NTEX);
+    hist = g.hist || []; done = !!g.done; hintsUsed = g.hints || 0;
+    elapsed = g.time || 0;
+    sel = -1;
+    stopWinShow();
+    buildBoard();
+    renderAll();
+    renderChrome();
+    fitBoard();
+    if (done) showWonBoard(true);
+    persist();
+    startTimer();
+  }
+
+  function persist() {
+    if (!G) return;
+    Object.assign(G, { own: Array.from(own), hist: hist.slice(-400), time: Math.round(elapsed), done, hints: hintsUsed });
+    S.games[gameKey(n, diff)] = G;
+    const keep = `D-${today()}-`;   // tidy old daily puzzles away
+    Object.keys(S.games).forEach(key => { if (key.startsWith("D-") && !key.startsWith(keep)) delete S.games[key]; });
+    save();
+  }
+
+  // ---------- timer ----------
+  let elapsed = 0, timerId = 0, tickStart = 0;
+  function startTimer() { clearInterval(timerId); tickStart = performance.now(); timerId = setInterval(tick, 250); showTime(); }
+  function tick() {
+    if (done || busy || document.hidden) { tickStart = performance.now(); return; }
+    const now = performance.now(); elapsed += now - tickStart; tickStart = now; showTime();
+  }
+  const fmt = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = s % 60;
+    return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(ss).padStart(2, "0"); };
+  function showTime() { $("time").textContent = fmt(elapsed); }
+  document.addEventListener("visibilitychange", () => { tickStart = performance.now(); if (document.hidden) persist(); });
+  window.addEventListener("pagehide", persist);
+  setInterval(() => { if (!done && G) persist(); }, 5000);
+
+  // ---------- drawing the board ----------
+  const eyeXY = d => [P.dots[d].x * U / 2, P.dots[d].y * U / 2];
+  // is the board point (x, y) inside monster d's own (finished) squares?
+  const inside = (d, x, y) => { const c = Math.floor(x / U), r = Math.floor(y / U);
+    return c >= 0 && r >= 0 && c < n && r < n && sol[r * n + c] === d; };
+  // Faces: each monster gets an eye style and a mouth, fixed by the puzzle (so redraws never change them) and
+  // spread out: the style least used next door, then least used on the board, ties settled by a hash of the eye.
+  // A mouth is only offered if it stays inside the monster (clear of the wall's own width, .45, or the edge's, .67).
+  let eyeOf = [], mouthOf = [], liftOf = [];
+  function assignFaces() {
+    const D = P.dots.length, near = Array.from({ length: D }, () => new Set());
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      const a = sol[r * n + c];
+      if (c < n - 1 && sol[r * n + c + 1] !== a) { near[a].add(sol[r * n + c + 1]); near[sol[r * n + c + 1]].add(a); }
+      if (r < n - 1 && sol[(r + 1) * n + c] !== a) { near[a].add(sol[(r + 1) * n + c]); near[sol[(r + 1) * n + c]].add(a); }
+    }
+    const choose = (d, opts, mine, salt) => {
+      const used = new Array(Math.max(...opts) + 1).fill(0);
+      mine.forEach(v => { if (v !== undefined) used[v]++; });
+      let best = opts[0], bs = Infinity;
+      for (const o of opts) {
+        let s = used[o];
+        near[d].forEach(e => { if (mine[e] === o) s += 100; });
+        s += (hashStr(`${salt}-${o}-${P.dots[d].x}-${P.dots[d].y}-${n}`) % 1000) / 1000;
+        if (s < bs) { bs = s; best = o; }
+      }
+      return best;
+    };
+    eyeOf = new Array(D); mouthOf = new Array(D); liftOf = new Array(D);
+    for (let d = 0; d < D; d++) {
+      const [x, y] = eyeXY(d);
+      eyeOf[d] = choose(d, TH.eyes.map((_, i) => i), eyeOf, "eye");
+      // the smallest lift (if any) that lets each mouth fit, in steps of .05
+      liftOf[d] = TH.mouths.map(m => { for (let up = 0; up <= m.lift + 1e-9; up += .05) {
+        const yy = y + m.low - up + .45;   // the board's own edge line is thicker (1.3): keep .67 clear of it
+        if ([-m.half, 0, m.half].every(dx => inside(d, x + dx, yy)) && yy + .22 < n * U) return +up.toFixed(2); } return -1; });
+      let fits = TH.mouths.map((_, i) => i).filter(i => liftOf[d][i] >= 0);
+      if (!fits.length) { const i = TH.mouths.reduce((b, m, i) => m.low - m.lift < TH.mouths[b].low - TH.mouths[b].lift ? i : b, 0); fits = [i]; liftOf[d][i] = TH.mouths[i].lift; }
+      mouthOf[d] = choose(d, fits, mouthOf, "mouth");
+    }
+  }
+  // the mouth as it rests (.shut) and wide open (.open, only seen while the monsters chomp and cheer on a win)
+  const mouthSvg = d => { const up = liftOf[d][mouthOf[d]], mo = TH.mouths[mouthOf[d]], m = `<g class="shut">${mo.svg}</g><g class="open">${mo.open}</g>`;
+    return up > 0 ? `<g transform="translate(0 ${-up})">${m}</g>` : m; };
+  // about one monster in three gets horns or wings, but only if they fit inside its own (finished) shape
+  function extraFor(d, x, y) {
+    const pick = hashStr(`x-${d}-${P.dots[d].x}-${P.dots[d].y}-${n}`) % 9;
+    if (pick > 2) return "";
+    const order = [0, 1, 2].map(k => TH.extras[(pick + k) % 3]);
+    const ex = order.find(e => e.needs.every(([dx, dy]) => inside(d, x + dx, y + dy)));
+    return ex ? `<g class="extra">${ex.svg(TH.colours[col[d]])}</g>` : "";
+  }
+  function buildBoard() {
+    const W = n * U + 2 * M, svg = $("svg"), D = P.dots.length;
+    svg.setAttribute("viewBox", `${-M} ${-M} ${W} ${W}`);
+    let defs = "", cells = "", grid = "", faces = "", eyes = "", flashes = "", bads = "";
+    const made = new Set();
+    for (let d = 0; d < D; d++) {
+      const id = `tx-${col[d]}-${tex[d]}`;
+      if (!made.has(id)) { made.add(id); defs += TH.textures[tex[d]](TH.colours[col[d]]).replace('id="ID"', `id="${id}"`); }
+    }
+    for (let k = 0; k < n * n; k++) {
+      const r = Math.floor(k / n), c = k % n;
+      cells += `<rect class="cell" data-k="${k}" x="${c * U}" y="${r * U}" width="${U + .05}" height="${U + .05}"/>`;
+      flashes += `<rect class="flash" data-k="${k}" x="${c * U + .8}" y="${r * U + .8}" width="${U - 1.6}" height="${U - 1.6}" rx="2"/>`;
+      bads += `<circle class="bad" data-k="${k}" cx="${c * U + U / 2}" cy="${r * U + U / 2}" r="1" opacity="0"/>`;
+    }
+    for (let i = 1; i < n; i++) grid += `M${i * U} 0V${n * U}M0 ${i * U}H${n * U}`;
+    assignFaces();
+    for (let d = 0; d < D; d++) {
+      const [x, y] = eyeXY(d);
+      faces += `<g class="face" data-d="${d}" transform="translate(${x} ${y})">${extraFor(d, x, y)}<ellipse class="cheek" cx="-3.2" cy="2.5" rx="1.05" ry=".65"/><ellipse class="cheek" cx="3.2" cy="2.5" rx="1.05" ry=".65"/>${mouthSvg(d)}</g>`;
+      // every eye blinks on its own little timer
+      const dur = 5 + ((d * 37) % 23) / 5, delay = -((d * 53) % 47) / 5;
+      eyes += `<g class="eye" data-d="${d}" transform="translate(${x} ${y})"><circle class="selring" r="3.7"/><g class="lid" style="animation-duration:${dur}s;animation-delay:${delay}s">${TH.eyes[eyeOf[d]].svg(TH.colours[col[d]])}</g></g>`;
+    }
+    svg.innerHTML = `<defs>${defs}</defs><rect class="frame" x="${-M}" y="${-M}" width="${W}" height="${W}"/><g>${cells}</g><path class="grid" d="${grid}"/><g>${flashes}</g><g>${bads}</g><path class="walls" id="walls"/><rect class="edge" x="0" y="0" width="${n * U}" height="${n * U}"/><g>${faces}</g><g>${eyes}</g>`;
+    const pick = (sel, attr, len) => { const a = new Array(len); svg.querySelectorAll(sel).forEach(x => a[+x.dataset[attr]] = x); return a; };
+    el = { cell: pick(".cell", "k", n * n), flash: pick(".flash", "k", n * n), bad: pick(".bad", "k", n * n),
+      face: pick(".face", "d", D), eye: pick(".eye", "d", D), walls: $("walls") };
+    el.look = el.eye.map(e => e.querySelector(".look"));
+    el.skin = el.eye.map(e => e.querySelector(".skin"));
+    $("board").classList.remove("won");
+    fitBoard();
+  }
+
+  const TABLET = matchMedia("(min-width: 700px) and (min-height: 700px)");
+  function fitBoard() {
+    if (!n) return;
+    const wrap = $("board-wrap");
+    const w = wrap.clientWidth - 10, h = wrap.clientHeight - 16;
+    const cap = TABLET.matches ? Math.min(820, n * 110 + 180) : n * 70 + 80;   // iPad: the board grows to fill the screen
+    const bw = Math.floor(Math.max(200, Math.min(w, h, cap)));
+    document.documentElement.style.setProperty("--bw", bw + "px");
+  }
+  window.addEventListener("resize", fitBoard);
+  if (window.ResizeObserver) new ResizeObserver(fitBoard).observe($("board-wrap"));
+  window.addEventListener("load", fitBoard);
+  if (document.fonts) document.fonts.ready.then(fitBoard);
+
+  // which monsters are finished: whole, spin-symmetric, joined up, and with no empty squares beside them (or exactly right)
+  function finished() {
+    const res = X.check(P, Array.from(own)), D = P.dots.length, fin = res.ok.slice();
+    for (let i = 0; i < n * n && fin.some(Boolean); i++) {
+      if (own[i] >= 0) continue;
+      for (const j of X.neighbours(P, i)) if (own[j] >= 0) fin[own[j]] = false;
+    }
+    for (let d = 0; d < D; d++) if (!own.includes(d)) fin[d] = false;
+    // a monster whose shape is already exactly right smiles straight away, even before its neighbours are done
+    const exact = new Array(D).fill(true);
+    for (let i = 0; i < n * n; i++) { if (own[i] >= 0 && own[i] !== sol[i]) exact[own[i]] = false; if (own[i] !== sol[i]) exact[sol[i]] = false; }
+    const grown = new Array(D).fill(false);   // only once you've grown it, so the board never gives answers away
+    for (let i = 0; i < n * n; i++) if (own[i] >= 0 && coreOf[i] < 0) grown[own[i]] = true;
+    for (let d = 0; d < D; d++) if (exact[d] && grown[d] && res.ok[d]) fin[d] = true;
+    return { fin, solved: res.solved };
+  }
+  const broken = k => { const d = own[k]; if (d < 0) return false; const m = X.mirror(P, k, d); return m < 0 || (own[m] >= 0 && own[m] !== d); };
+
+  function renderAll() {
+    const { fin } = finished();
+    for (let k = 0; k < n * n; k++) {
+      const d = own[k];
+      el.cell[k].style.fill = d < 0 ? "" : done ? `url(#tx-${col[d]}-${tex[d]})` : fin[d] ? TH.colours[col[d]].fill : TH.colours[col[d]].light;
+      el.bad[k].setAttribute("opacity", S.opts.mistakes && !done && broken(k) ? "1" : "0");
+    }
+    // walls wherever two neighbouring squares belong to different monsters (or one is still empty)
+    let w = "";
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      const k = r * n + c;
+      if (c < n - 1 && own[k] !== own[k + 1]) w += `M${(c + 1) * U} ${r * U}v${U}`;
+      if (r < n - 1 && own[k] !== own[k + n]) w += `M${c * U} ${(r + 1) * U}h${U}`;
+    }
+    el.walls.setAttribute("d", w);
+    el.face.forEach((f, d) => f.classList.toggle("on", done || fin[d]));
+    el.skin.forEach((k, d) => { if (k) k.style.fill = done || fin[d] ? TH.colours[col[d]].fill : TH.colours[col[d]].light; });
+    const left = own.reduce((a, v) => a + (v < 0 ? 1 : 0), 0);
+    $("svg").setAttribute("aria-label", `Puzzle board, ${n} by ${n}, with ${P.dots.length} monsters. ${left} squares still to fill.`);
+    $("undo-btn").disabled = !hist.length || done;
+    $("restart-btn").disabled = done || !own.some((v, k) => v >= 0 && coreOf[k] < 0);
+    $("hint-btn").disabled = done;
+    updateTip(fin);
+  }
+
+  // the friendly tip under the board
+  const TIPS = [
+    "The eye is always bang in the middle of its monster.",
+    "Every square on one side of an eye has a twin on the other side.",
+    "A square no other monster can reach must belong to the one that can.",
+    "Edges and corners are handy: a monster can't spill off the board.",
+    "Stuck? Hint fills in a square you can be sure of.",
+  ];
+  let tipOverride = "", tipTimer = 0;
+  function say(msg, ms = 3200) { tipOverride = msg; clearTimeout(tipTimer); tipTimer = setTimeout(() => { tipOverride = ""; if (G) renderAll(); }, ms); $("hint").textContent = msg; }
+  function updateTip(fin) {
+    if (tipOverride) return;
+    let t;
+    const anyPainted = own.some((v, k) => v >= 0 && coreOf[k] < 0);
+    if (done) t = "Solved! Tap Next puzzle for another.";
+    else if (isTeach(G) && !fin[0]) t = "Tip: the top-left eye is in the middle of a square, so grow that monster the same amount on every side.";
+    else if (isTeach(G)) t = "Lovely! Every eye is the exact centre of its monster, even when it sits on a line.";
+    else if (!anyPainted) t = TH.words.startTip;
+    else if (S.opts.mistakes && own.some((v, k) => broken(k))) t = "A pink mark means that square has no twin on the other side of its eye.";
+    else if (own.every(v => v >= 0)) t = "Every square is filled, but a monster isn't quite right yet. The ones without a smile need another look.";
+    else t = TIPS[Math.floor(hist.length / 6) % TIPS.length];
+    $("hint").textContent = t;
+  }
+
+  // ---------- making moves ----------
+  // a move is a list of [square, before, after]
+  let lastSound = 0;
+  function sound(kind) {
+    const now = performance.now(); if (now - lastSound < 55) return; lastSound = now;
+    SND.buzz("select");   // one tick per new square, inside the same throttle as the sound
+    if (kind === "paint") SND.sun(); else if (kind === "erase") SND.tick(); else SND.tap();
+  }
+  function commit(move) {
+    if (!move.length) return;
+    hist.push(move);
+    renderAll();
+    persist();
+    checkWin();
+  }
+  // set one square (and, with the mirror helper, its twin); `rec` remembers each square's value before the stroke
+  function paint(k, d, rec) {
+    if (k < 0 || coreOf[k] >= 0 || own[k] === d) return false;
+    const set = (i, v) => { if (!rec.has(i)) rec.set(i, own[i]); own[i] = v; };
+    set(k, d);
+    if (S.opts.mirror) { const m = X.mirror(P, k, d); if (m >= 0 && coreOf[m] < 0) set(m, d); }
+    return true;
+  }
+  function erase(k, rec) {
+    if (k < 0 || coreOf[k] >= 0 || own[k] < 0) return false;
+    const d = own[k], set = (i) => { if (!rec.has(i)) rec.set(i, own[i]); own[i] = -1; };
+    set(k);
+    if (S.opts.mirror) { const m = X.mirror(P, k, d); if (m >= 0 && own[m] === d && coreOf[m] < 0) set(m); }
+    return true;
+  }
+  const toMove = rec => { const mv = []; rec.forEach((prev, i) => { if (own[i] !== prev) mv.push([i, prev, own[i]]); }); return mv; };
+
+  function undo() {
+    if (done || !hist.length) return;
+    const move = hist.pop();
+    for (let i = move.length - 1; i >= 0; i--) own[move[i][0]] = move[i][1];
+    SND.tick(); SND.buzz("light"); renderAll(); persist();
+  }
+  function restart() {
+    if (done) return;
+    const rec = new Map();
+    for (let k = 0; k < n * n; k++) if (coreOf[k] < 0 && own[k] >= 0) { rec.set(k, own[k]); own[k] = -1; }
+    if (!rec.size) return;
+    hist.push(toMove(rec)); SND.tick(); SND.buzz("light"); renderAll(); persist();
+    say("All clear. Undo brings it back if you like.");
+  }
+
+  // ---------- pointer: press a monster, drag to paint; tap to clear ----------
+  const svg = $("svg");
+  function toUnits(ev) {
+    const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+    const p = pt.matrixTransform(svg.getScreenCTM().inverse()); return { x: p.x, y: p.y };
+  }
+  const cellAt = p => { const c = Math.floor(p.x / U), r = Math.floor(p.y / U); return c < 0 || r < 0 || c >= n || r >= n ? -1 : r * n + c; };
+  function dotAt(p) {
+    let best = -1, bd = 3.4;
+    P.dots.forEach((_, d) => { const [x, y] = eyeXY(d), dd = Math.hypot(p.x - x, p.y - y); if (dd < bd) { bd = dd; best = d; } });
+    return best;
+  }
+  // every monster watches your finger
+  function look(p) {
+    el.eye.forEach((e, d) => {
+      let dx = 0, dy = 0;
+      if (p) { const [x, y] = eyeXY(d); dx = p.x - x; dy = p.y - y; const L = Math.hypot(dx, dy) || 1, s = Math.min(1, L / 6) * TH.eyes[eyeOf[d]].look / L; dx *= s; dy *= s; }
+      el.look[d].style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`;
+    });
+  }
+  function pickEye(d) {
+    const e = el.eye[d]; if (!e || reduced()) return;
+    e.classList.remove("pick"); void e.getBBox(); e.classList.add("pick");
+  }
+
+  let ptr = null, sel = -1;
+  function select(d) {
+    sel = d;
+    el.eye.forEach((e, i) => e.classList.toggle("sel", i === d));
+    pickEye(d);
+  }
+  svg.addEventListener("contextmenu", ev => ev.preventDefault());
+  svg.addEventListener("pointerdown", ev => {
+    // a stroke we think is still held, but this is the same pointer pressing again or the only finger on the glass:
+    // the phone never told us the last finger lifted, so let it go first
+    if (ptr && (ev.pointerId === ptr.id || (ev.pointerType !== "mouse" && ev.isPrimary))) dropStale();
+    if (done || busy || ptr || ev.button !== 0) return;
+    ev.preventDefault();
+    const p = toUnits(ev), k = cellAt(p), dot = dotAt(p);
+    let d = dot >= 0 ? dot : k >= 0 ? own[k] : -1;
+    const fromEmpty = d < 0 && k >= 0;
+    if (fromEmpty) d = sel;          // starting on an empty square paints with the chosen monster
+    if (d < 0 && k < 0) return;
+    try { svg.setPointerCapture(ev.pointerId); } catch { /* fine */ }
+    ptr = { id: ev.pointerId, p0: p, k0: k, onDot: dot >= 0, d, fromEmpty, lastK: k, drag: false, rec: new Map() };
+    look(p);
+  });
+  svg.addEventListener("pointermove", ev => {
+    if (!ptr) { if (ev.pointerType === "mouse" && !done) look(toUnits(ev)); return; }
+    if (ev.pointerId !== ptr.id) return;
+    const p = toUnits(ev);
+    look(p);
+    if (!ptr.drag) {
+      if (Math.hypot(p.x - ptr.p0.x, p.y - ptr.p0.y) < 0.4 * U) return;
+      ptr.drag = true;
+      if (ptr.d >= 0 && !ptr.fromEmpty && ptr.d !== sel) select(ptr.d);
+      if (ptr.d >= 0 && ptr.lastK >= 0 && (ptr.onDot || ptr.fromEmpty) && own[ptr.lastK] !== ptr.d && coreOf[ptr.lastK] < 0) ptr.lastK = -1;
+    }
+    dragTo(p);
+  });
+  svg.addEventListener("pointerleave", ev => { if (!ptr && ev.pointerType === "mouse") look(null); });
+  const endPtr = ev => {
+    if (!ptr || ev.pointerId !== ptr.id) return;
+    const q = ptr; ptr = null;
+    setTimeout(() => { if (!ptr) look(null); }, 900);
+    if (ev.type === "pointercancel") { q.rec.forEach((prev, i) => { own[i] = prev; }); renderAll(); return; }
+    if (q.drag) { commit(toMove(q.rec)); return; }
+    // a tap
+    if (q.onDot || (q.k0 >= 0 && coreOf[q.k0] >= 0)) {
+      const d = q.onDot ? q.d : coreOf[q.k0];
+      select(d); sound("tap"); say("Monster chosen! Now tap empty squares to give them to it, or drag across several."); return;
+    }
+    if (q.k0 < 0) return;
+    if (own[q.k0] < 0) {
+      if (sel < 0) { say("Tap a monster's eye first to choose it, then tap squares to give them to it."); return; }
+      paint(q.k0, sel, q.rec); sound("paint"); commit(toMove(q.rec)); return;
+    }
+    if (own[q.k0] === sel) { erase(q.k0, q.rec); sound("erase"); commit(toMove(q.rec)); return; }
+    select(own[q.k0]); sound("tap"); say("Chose this monster. Tap one of its squares again to clear it.");
+  };
+  svg.addEventListener("pointerup", endPtr);
+  svg.addEventListener("pointercancel", endPtr);
+  // squares painted so far stay, as on a normal lift; a press that never moved is just forgotten
+  function dropStale() { if (ptr) endPtr({ pointerId: ptr.id, type: ptr.drag ? "pointerup" : "pointercancel" }); }
+  // safety net: some phones (in the app) now and then never say the finger lifted, and the stroke stayed "held", so the
+  // board stopped answering. With no finger on the glass nothing is held, and nothing stays held in the background.
+  window.addEventListener("touchend", e => { if (e.touches.length === 0) setTimeout(dropStale, 0); });
+  window.addEventListener("touchcancel", e => { if (e.touches.length === 0) dropStale(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) dropStale(); });
+  window.addEventListener("pagehide", () => dropStale());
+  window.addEventListener("blur", () => dropStale());
+
+  function dragTo(p) {
+    const target = cellAt({ x: Math.min(n * U - .01, Math.max(0, p.x)), y: Math.min(n * U - .01, Math.max(0, p.y)) });
+    if (target < 0 || target === ptr.lastK) return;
+    // walk there one square at a time so fast swipes don't skip any
+    const steps = [];
+    if (ptr.lastK < 0) steps.push(target);
+    else {
+      let r = Math.floor(ptr.lastK / n), c = ptr.lastK % n;
+      const tr = Math.floor(target / n), tc = target % n;
+      while (c !== tc || r !== tr) {
+        if (Math.abs(tc - c) >= Math.abs(tr - r)) c += Math.sign(tc - c); else r += Math.sign(tr - r);
+        steps.push(r * n + c);
+      }
+    }
+    let changed = false;
+    for (const k of steps) {
+      if (ptr.d >= 0) { if (paint(k, ptr.d, ptr.rec)) { changed = true; sound("paint"); } }
+      else if (erase(k, ptr.rec)) { changed = true; sound("erase"); }
+    }
+    ptr.lastK = target;
+    if (changed) renderAll();
+  }
+
+  // ---------- hint ----------
+  function flash(k, bad) {
+    const f = el.flash[k]; f.classList.toggle("bad", !!bad); f.classList.remove("on"); void f.getBBox(); f.classList.add("on");
+  }
+  function hint() {
+    if (done || busy) return;
+    const wrong = [];
+    for (let k = 0; k < n * n; k++) if (own[k] >= 0 && own[k] !== sol[k]) wrong.push(k);
+    if (wrong.length) {
+      wrong.forEach(k => flash(k, true)); SND.boop();
+      say(wrong.length === 1 ? "This square belongs to a different monster. Tap it to clear it." : `These ${wrong.length} squares belong to different monsters.`);
+      return;
+    }
+    // something logic can be sure of next, preferring a square right beside its own monster
+    const sure = X.deduce(P, Array.from(own));
+    let cand = [];
+    for (let k = 0; k < n * n; k++) if (own[k] < 0 && sure[k] >= 0) cand.push(k);
+    if (!cand.length) for (let k = 0; k < n * n; k++) if (own[k] < 0) cand.push(k);
+    if (!cand.length) return;
+    const touching = cand.filter(k => X.neighbours(P, k).some(j => own[j] === sol[k]));
+    const k = (touching.length ? touching : cand)[0];
+    hintsUsed++;
+    const rec = new Map();
+    paint(k, sol[k], rec);
+    sound("paint");
+    rec.forEach((_, i) => flash(i));
+    pickEye(sol[k]);
+    commit(toMove(rec));
+    if (!done) say("Here's a square you can be sure of.");
+  }
+
+  // ---------- the win ----------
+  function checkWin() {
+    if (!own.every(v => v >= 0) || !finished().solved) return;
+    done = true; tipOverride = ""; clearTimeout(tipTimer);
+    const bk = bestKey(n, diff), prevBest = S.best[bk], newBest = !prevBest || elapsed < prevBest;
+    if (newBest) S.best[bk] = Math.round(elapsed);
+    if (S.mode === "levels") { const s = new Set(S.solved[sd(n, diff)] || []); s.add(G.idx); S.solved[sd(n, diff)] = [...s]; }
+    if (S.mode === "endless") S.endless[sd(n, diff)] = (S.endless[sd(n, diff)] || 0) + 1;
+    if (S.mode === "daily") S.daily[today()] = true;
+    persist();
+    SND.win();
+    showWonBoard(false, newBest && prevBest);
+  }
+
+  function showWonBoard(instant, newBest) {
+    $("board").classList.add("won");
+    look(null);
+    el.eye.forEach(e => e.classList.remove("sel"));
+    const D = P.dots.length;
+    // each monster puts on its own fur, scales or stripes, one after another
+    const order = [...Array(D).keys()].sort((a, b) => (P.dots[a].y + P.dots[a].x) - (P.dots[b].y + P.dots[b].x));
+    const dress = d => {
+      for (let k = 0; k < n * n; k++) if (own[k] === d) el.cell[k].style.fill = `url(#tx-${col[d]}-${tex[d]})`;
+      el.face[d].classList.add("on");
+      if (!instant && !reduced()) { const e = el.eye[d]; e.classList.remove("cheer"); void e.getBBox(); e.classList.add("cheer"); }
+    };
+    stopWinShow();
+    const show = !instant && !reduced();
+    if (!show) { renderAll(); order.forEach(dress); }
+    else {
+      // paint the finished look over the light tints step by step
+      const was = done; done = false; renderAll(); done = was;
+      winShow = { timers: [], skip: null };
+      order.forEach((d, i) => winShow.timers.push(setTimeout(() => dress(d), 90 * i)));
+      winShow.timers.push(setTimeout(renderAll, 90 * D + 50));
+      // and they all react together, in time with Monster Stomp: a chomp on each of its three stomps, a big open
+      // mouth for its roar, wings flapping all the while; then they rest (about 1.8 s, a hair apart)
+      el.face.forEach((f, d) => { f.classList.remove("react"); f.style.setProperty("--rd", `${(hashStr(`r-${d}`) % 5) * 12}ms`); });
+      void $("svg").getBBox();
+      el.face.forEach(f => f.classList.add("react"));
+    }
+    renderChrome();
+    const subs = TH.words.winSubs;
+    let sub = `${subs[Math.floor(Math.random() * subs.length)]} ${fmt(elapsed)}`;
+    if (hintsUsed) sub += hintsUsed === 1 ? ", with 1 hint" : `, with ${hintsUsed} hints`;
+    if (newBest) sub += ` <span class="nb">New best!</span>`;
+    $("r-title").textContent = TH.words.winTitle;
+    $("r-sub").innerHTML = sub;
+    $("next-btn").textContent = S.mode === "daily" ? "Try Endless" : "Next puzzle";
+    if (instant) return;
+    if (newBest) $("best-pill").classList.add("new-best");
+    const toCard = () => { stopWinShow(); placeRibbon(); $("ribbon").classList.add("show"); SND.buzz("success", show ? 0 : 2.2); /* the very end of the win show (after the stomp tune when motion is reduced) */ if (show) setTimeout(eyeRain, 150); };
+    if (!show) { setTimeout(toCard, 0); return; }
+    // the card waits about 2 s so the dressed-up monsters and their cheer are seen (longer on big boards)
+    winShow.timers.push(setTimeout(toCard, Math.min(3000, Math.max(2000, 90 * D + 1300))));
+    // a tap or key during the show skips to the card: everyone dressed at once, and the click after it is swallowed
+    winShow.skip = ev => {
+      ev.preventDefault(); ev.stopPropagation();
+      winShow.timers.forEach(clearTimeout);
+      renderAll();   // done is set, so every square gets its finished texture
+      el.face.forEach(f => { f.classList.add("on"); f.classList.remove("react"); });
+      if (ev.type === "pointerdown" || ev.key === " " || ev.key === "Enter") swallowClick();
+      toCard();
+    };
+    document.addEventListener("pointerdown", winShow.skip, true);
+    document.addEventListener("keydown", winShow.skip, true);
+  }
+  let winShow = null;   // { timers, skip } while the win show runs
+
+  // Googly-eye rain (Jaime's pick): when the win card comes up, about 25 loose googly eyes (the monsters' own five
+  // eye styles, mixed colours) drop from the top of the screen, bonk off the card's top and sides with Wobble
+  // Rock's coconut bounce, and tumble away off the bottom. Pupils lag and wobble as they bounce, and roll as they
+  // spin. After three bonks an eye falls past the card, in front of it, so they never pile up. Not with reduced motion.
+  const EYE_COUNT = 25;
+  let eyeRun = null;   // { layer, raf } while eyes are falling
+  function stopEyeRain() { if (!eyeRun) return; cancelAnimationFrame(eyeRun.raf); eyeRun.layer.remove(); eyeRun = null; }
+  function eyeRain() {
+    stopEyeRain();
+    const NS = "http://www.w3.org/2000/svg", rnd = (a, b) => a + Math.random() * (b - a);
+    const layer = document.createElement("div");
+    layer.className = "eye-rain"; layer.setAttribute("aria-hidden", "true");
+    document.body.appendChild(layer);
+    const run = eyeRun = { layer, raf: 0, buzzAt: 0 };
+    let eyes = [], last = performance.now();
+    let plan = Array.from({ length: EYE_COUNT }, () => ({ t: last + rnd(0, 2200) }));
+    function make(e) {
+      const st = TH.eyes[e.style], c = TH.colours[e.col % TH.colours.length];
+      const sv = document.createElementNS(NS, "svg"), vb = 3.4;   // the white is r 2.5 (3.05 wide): room for the outline
+      sv.setAttribute("viewBox", `${-vb} ${-vb} ${vb * 2} ${vb * 2}`);
+      sv.setAttribute("width", e.R * 2 * vb / 2.5); sv.setAttribute("height", e.R * 2 * vb / 2.5);
+      sv.innerHTML = `<g class="eye"><g class="spin">${st.svg(c)}</g></g>`;
+      layer.appendChild(sv);
+      e.el = sv; e.spinG = sv.querySelector(".spin"); e.look = sv.querySelector(".look"); e.lim = st.look; e.half = e.R * vb / 2.5;
+    }
+    function step(now) {
+      if (eyeRun !== run) return;
+      const f = Math.max(0, Math.min(3, (now - last) / (1000 / 60))); last = now;
+      const rb = $("ribbon"), up = rb.classList.contains("show"), card = rb.getBoundingClientRect();   // Admire: no card to bonk
+      const W = innerWidth, H = innerHeight;
+      plan = plan.filter(p => {
+        if (now < p.t) return true;
+        const R = rnd(11, 17), aim = up && Math.random() < 0.7;
+        const e = { R, x: aim ? rnd(card.left + 10, card.right - 10) : rnd(R, W - R), y: -R * 2 - rnd(0, 60), vx: rnd(-0.6, 0.6), vy: rnd(1, 3),
+          a: rnd(0, 6.3), va: rnd(-0.06, 0.06), px: 0, py: 0, pvx: 0, pvy: 0, hits: 0,
+          style: Math.floor(Math.random() * TH.eyes.length), col: Math.floor(Math.random() * 8) };
+        make(e); eyes.push(e); return false;
+      });
+      eyes = eyes.filter(e => {
+        const ovx = e.vx, ovy = e.vy, R = e.R;
+        // the coconut's fall (gravity 0.42 a frame), with a lower top speed so a bonk stays near the card
+        e.vy = Math.min(10, e.vy + 0.42 * f); e.x += e.vx * f; e.y += e.vy * f; e.a += e.va * f;
+        if (up && e.hits < 3) {   // the card is a solid block: its nearest point to the eye's centre
+          const nx = Math.max(card.left, Math.min(card.right, e.x)), ny = Math.max(card.top, Math.min(card.bottom, e.y));
+          let dx = e.x - nx, dy = e.y - ny, d = Math.hypot(dx, dy);
+          if (d < R) {
+            if (d < 0.01) { dx = 0; dy = -1; d = 1; }   // centre inside: push up and out
+            const ux = dx / d, uy = dy / d;
+            e.x = nx + ux * R; e.y = ny + uy * R;
+            const vn = e.vx * ux + e.vy * uy;
+            if (vn < 0) {
+              if (uy < -0.6) {   // on top: the coconut's bonk, sent out toward the nearer side
+                const half = (card.right - card.left) / 2, cx = card.left + half;
+                e.vy = -(Math.abs(e.vy) * 0.55 + 1.8);
+                e.vx = (e.x - cx) / half * 2.6 + rnd(-1.2, 1.2) + Math.sign(e.x - cx || 1) * (0.4 + e.hits * 0.7);
+              } else { e.vx -= 1.62 * vn * ux; e.vy -= 1.62 * vn * uy; }   // off a side or a corner
+              // haptics: a bonk on the frame an eye first hits the card; the very first is a medium thud, then
+              // light ones at most every 0.25 s, so the rain is felt without buzzing on all 25 eyes x 3 bonks
+              if (!e.hits && now - run.buzzAt >= 250) { SND.buzz(run.buzzAt ? "light" : "medium"); run.buzzAt = now; }
+              e.va = e.vx * 0.04; e.hits++;
+            }
+          }
+        }
+        // the screen's edges: a soft bounce back in, so they tumble down beside the card and off the bottom
+        if (e.x < R && e.vx < 0) { e.x = R; e.vx = -e.vx * 0.45; e.va = e.vx * 0.04; }
+        if (e.x > W - R && e.vx > 0) { e.x = W - R; e.vx = -e.vx * 0.45; e.va = e.vx * 0.04; }
+        // pupils: a springy lag behind the eye's own jolts, kept inside the white
+        const ax = (e.vx - ovx) / Math.max(f, 0.01), ay = (e.vy - ovy) / Math.max(f, 0.01) - 0.42;
+        e.pvx += (-e.px * 0.16 - ax * 0.09) * f; e.pvy += (-e.py * 0.16 - ay * 0.09) * f;
+        e.pvx *= Math.pow(0.86, f); e.pvy *= Math.pow(0.86, f);
+        e.px += e.pvx * f; e.py += e.pvy * f;
+        const L = Math.hypot(e.px, e.py); if (L > e.lim) { e.px *= e.lim / L; e.py *= e.lim / L; e.pvx *= -0.4; e.pvy *= -0.4; }
+        // the pupil stays steady against the eye's spin (it rolls round the white as the eye turns)
+        const ca = Math.cos(-e.a), sa = Math.sin(-e.a), lx = e.px * ca - e.py * sa, ly = e.px * sa + e.py * ca;
+        e.spinG.setAttribute("transform", `rotate(${(e.a * 180 / Math.PI).toFixed(1)})`);
+        if (e.look) e.look.setAttribute("transform", `translate(${lx.toFixed(2)} ${(ly + 0.35).toFixed(2)})`);
+        e.el.style.transform = `translate(${(e.x - e.half).toFixed(1)}px, ${(e.y - e.half).toFixed(1)}px)`;
+        if (e.y - R > H + 10) { e.el.remove(); return false; }
+        return true;
+      });
+      if (eyes.length || plan.length) run.raf = requestAnimationFrame(step); else stopEyeRain();
+    }
+    run.raf = requestAnimationFrame(step);
+  }
+  function stopWinShow() {
+    if (!winShow) return;
+    winShow.timers.forEach(clearTimeout);
+    if (winShow.skip) { document.removeEventListener("pointerdown", winShow.skip, true); document.removeEventListener("keydown", winShow.skip, true); }
+    winShow = null;
+  }
+  function swallowClick() {
+    const eat = ev => { ev.preventDefault(); ev.stopPropagation(); document.removeEventListener("click", eat, true); };
+    document.addEventListener("click", eat, true);
+    setTimeout(() => document.removeEventListener("click", eat, true), 600);
+  }
+  function hideRibbon() { $("ribbon").classList.remove("show"); }
+  // the win card sits right over the middle of the board
+  // (kept inside the screen, so on a short landscape phone its buttons can't end up below the edge)
+  function placeRibbon() {
+    const r = $("board").getBoundingClientRect(), rb = $("ribbon");
+    const fit = (v, half, max) => Math.max(half + 8, Math.min(max - half - 8, v));
+    rb.style.setProperty("--rx", `${fit(r.left + r.width / 2, rb.offsetWidth / 2, innerWidth)}px`);
+    rb.style.setProperty("--ry", `${fit(r.top + r.height / 2, rb.offsetHeight / 2, innerHeight)}px`);
+  }
+  window.addEventListener("resize", () => { if ($("ribbon").classList.contains("show")) placeRibbon(); });
+  window.addEventListener("scroll", () => { if ($("ribbon").classList.contains("show")) placeRibbon(); }, { passive: true });
+
+  // ---------- mode, size and difficulty pickers ----------
+  function renderChrome() {
+    const solvedCount = (S.solved[sd(n, diff)] || []).length;
+    const modes = [
+      ["levels", "levels", "Puzzles", `${solvedCount} of ${PER_LEVEL} solved`],
+      ["daily", "daily", "Daily", S.daily[today()] ? "Today's: solved" : "Today's puzzle"],
+      ["endless", "endless", "Endless", "A new one every time"],
+    ];
+    $("modes").innerHTML = modes.map(([m, icon, t, ds]) =>
+      `<button class="pm-card${m === S.mode ? " on" : ""}" role="radio" data-m="${m}" aria-checked="${m === S.mode}"><span class="nm">${HOUSE_ICONS.svg(icon)} ${t}</span><span class="ds">${ds}</span></button>`).join("");
+    $("sizes").innerHTML = SIZES.map(s => `<button class="tab ${s === n ? "active" : ""}" data-n="${s}">${s}×${s}</button>`).join("");
+    $("diffs").innerHTML = DIFFS.map(d => `<button class="tab ${d === diff ? "active" : ""}" data-d="${d}">${DIFF_NAME[d]}</button>`).join("");
+    const best = S.best[bestKey(n, diff)];
+    $("best").textContent = best ? fmt(best) : "–";
+    $("best-pill").classList.remove("new-best");
+    if (S.mode === "levels") { $("num-lbl").textContent = "puzzle"; $("num").textContent = `${G.idx + 1} / ${PER_LEVEL}`; }
+    else if (S.mode === "daily") { $("num-lbl").textContent = "daily"; $("num").textContent = new Date().toLocaleDateString(undefined, { day: "numeric", month: "short" }); }
+    else { $("num-lbl").textContent = "solved"; $("num").innerHTML = `${HOUSE_ICONS.svg("endless")} ${S.endless[sd(n, diff)] || 0}`; }
+    $("new-btn").textContent = S.mode === "daily" ? "Try again" : done ? "Next puzzle" : "New puzzle";
+    $("new-btn").hidden = S.mode === "daily" && !done;
+  }
+
+  $("modes").addEventListener("click", ev => {
+    const b = ev.target.closest("[data-m]"); if (!b || busy || b.dataset.m === S.mode) return;
+    persist(); S.mode = b.dataset.m; SND.tap(); loadGame(n, diff);
+  });
+  $("sizes").addEventListener("click", ev => {
+    const b = ev.target.closest("[data-n]"); if (!b || busy || +b.dataset.n === n) return;
+    persist(); SND.tap(); loadGame(+b.dataset.n, diff);
+  });
+  $("diffs").addEventListener("click", ev => {
+    const b = ev.target.closest("[data-d]"); if (!b || busy || b.dataset.d === diff) return;
+    persist(); SND.tap(); loadGame(n, b.dataset.d);
+  });
+
+  function next() {
+    if (busy) return;
+    SND.tap();
+    if (S.mode === "daily") {
+      if (!done) return;
+      G.own = null; G.hist = []; G.time = 0; G.done = false; G.hints = 0; hideRibbon(); start(G); return;   // replay today's
+    }
+    loadGame(n, diff, true);
+  }
+  $("new-btn").addEventListener("click", next);
+  $("next-btn").addEventListener("click", () => {
+    if (S.mode === "daily") { persist(); S.mode = "endless"; hideRibbon(); loadGame(n, diff); return; }
+    next();
+  });
+  $("admire-btn").addEventListener("click", () => { SND.tap(); hideRibbon(); });
+  $("undo-btn").addEventListener("click", undo);
+  $("restart-btn").addEventListener("click", restart);
+  $("hint-btn").addEventListener("click", hint);
+  document.addEventListener("keydown", ev => {
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "z") { ev.preventDefault(); undo(); }
+  });
+
+  // ---------- help and settings ----------
+  function demoSVG() {
+    // a tiny 4x4 example: six monsters fill in one after another
+    const regions = [
+      [[[0, 0]], [1, 1]],
+      [[[1, 0], [2, 0], [0, 1], [1, 1]], [3, 2]],
+      [[[3, 0], [2, 1], [3, 1], [2, 2]], [6, 3]],
+      [[[0, 2], [1, 2]], [2, 5]],
+      [[[3, 2]], [7, 5]],
+      [[[0, 3], [1, 3], [2, 3], [3, 3]], [4, 7]],
+    ];
+    const cs = [0, 1, 3, 2, 4, 5], O = TH.outline;
+    let s = `<svg viewBox="-2 -2 44 44"><rect x="-2" y="-2" width="44" height="44" rx="4" fill="#f0e2cb"/><rect width="40" height="40" fill="#fbf4e6"/>`;
+    regions.forEach(([cells, [ex, ey]], i) => {
+      const c = TH.colours[cs[i]];
+      s += `<g class="dr" style="animation-delay:${i * 0.7}s">` + cells.map(([x, y]) => `<rect x="${x * 10}" y="${y * 10}" width="10.05" height="10.05" fill="${c.fill}"/>`).join("") + `</g>`;
+    });
+    // walls of the finished picture
+    const owner = {}; regions.forEach(([cells], i) => cells.forEach(([x, y]) => { owner[x + "," + y] = i; }));
+    let w = "";
+    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
+      if (x < 3 && owner[x + "," + y] !== owner[(x + 1) + "," + y]) w += `M${(x + 1) * 10} ${y * 10}v10`;
+      if (y < 3 && owner[x + "," + y] !== owner[x + "," + (y + 1)]) w += `M${x * 10} ${(y + 1) * 10}h10`;
+    }
+    s += `<path d="${w}" stroke="${O}" stroke-width="1" fill="none" stroke-linecap="round" class="dr" style="animation-delay:${regions.length * 0.7}s"/>`;
+    s += `<rect width="40" height="40" fill="none" stroke="${O}" stroke-width="1.3"/>`;
+    regions.forEach(([, [ex, ey]]) => { s += `<circle cx="${ex * 5}" cy="${ey * 5}" r="2.4" fill="#fffdf8" stroke="${O}" stroke-width=".7"/><circle cx="${ex * 5}" cy="${ey * 5}" r="1.1" fill="${O}"/>`; });
+    return s + `</svg>`;
+  }
+  $("demo").innerHTML = demoSVG();
+  $("help-btn").addEventListener("click", () => { SND.tap(); $("help").showModal(); $("help").scrollTop = 0; });
+  // How to play closes on a tap anywhere: on the card or around it (house rule, 2026-12-23)
+  $("help").addEventListener("click", () => $("help").close());
+  $("help").addEventListener("close", () => { if (!S.seenHelp) { S.seenHelp = true; save(); } });
+  $("settings-btn").addEventListener("click", () => {
+    SND.tap();
+    $("opt-sound").checked = S.opts.sound; $("opt-mistakes").checked = S.opts.mistakes; $("opt-mirror").checked = S.opts.mirror;
+    $("settings").showModal();
+  });
+  $("opt-sound").addEventListener("change", e => { S.opts.sound = e.target.checked; SND.set(S.opts.sound); save(); if (S.opts.sound) SND.tap(); });
+  $("opt-mistakes").addEventListener("change", e => { S.opts.mistakes = e.target.checked; save(); renderAll(); });
+  $("opt-mirror").addEventListener("change", e => { S.opts.mirror = e.target.checked; save(); });
+
+  // ---------- go ----------
+  loadGame(S.cur.n, S.cur.diff);
+  if (!S.seenHelp) { $("help").showModal(); $("help").scrollTop = 0; }
+})();

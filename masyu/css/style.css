@@ -1,0 +1,190 @@
+/* iPhone: quick taps stay taps, never a double-tap zoom (pinch zoom still works). Rules further down that set
+   their own touch-action (boards, drag areas) still win. */
+html, body, button, a, input, select, textarea, label { touch-action: manipulation; }
+/* Breezy Blimp look: a pale sky page, flat cream panels, warm-brown outlines, pastel fills.
+   Theme colours live in :root (and js/art.js). */
+:root {
+  --ink: #5a4636;
+  --ink-soft: #85705f;
+  --outline: #7a4e32;
+  --cream: #fffaf3;
+  --accent: #e07a48;        /* picked tabs, primary buttons: the blimp, a shade deeper */
+  --accent-shadow: #b65a2e;
+  --accent-2: #7a73a0;      /* the picked difficulty: rain-cloud grey */
+  --accent-2-shadow: #5c5682;
+  --page: #fbf3e6;
+  --page-dot: #f1e2cc;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  color: var(--ink);
+  background-color: var(--page);
+  /* "Rainbow mix": cream with little hot-air balloons in five colours, some striped (Jaime's pick) */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130'%3E%3Ccircle cx='60' cy='20' r='2' fill='%23f1e2cc'/%3E%3Ccircle cx='104' cy='66' r='2' fill='%23f1e2cc'/%3E%3Cpath d='M19.5 33L19.8 36.5M24.5 33L24.2 36.5' stroke='%23e4cfb4' stroke-width='1'/%3E%3Crect x='19.2' y='36.2' width='5.6' height='4.2' rx='1' fill='%23e8c9a0' stroke='%23e4cfb4' stroke-width='1'/%3E%3Cpath d='M22 33.5C18.5 31 12 25.5 12 21A10 10 0 0 1 32 21C32 25.5 25.5 31 22 33.5Z' fill='%23ffc6b0' stroke='%23e4cfb4' stroke-width='1.2'/%3E%3Cpath d='M22 33.5C20.53 31 17.8 25.5 17.8 21A4.2 10 0 0 1 26.2 21C26.2 25.5 23.47 31 22 33.5Z' fill='%23fff3e8'/%3E%3Cpath d='M90 38.8L90.24 41.6M94 38.8L93.76 41.6' stroke='%23e4cfb4' stroke-width='1'/%3E%3Crect x='89.76' y='41.36' width='4.48' height='3.36' rx='0.8' fill='%23e8c9a0' stroke='%23e4cfb4' stroke-width='1'/%3E%3Cpath d='M92 39.2C89.2 37.2 84 32.8 84 29.2A8 8 0 0 1 100 29.2C100 32.8 94.8 37.2 92 39.2Z' fill='%23cfe8f6' stroke='%23e4cfb4' stroke-width='1.2'/%3E%3Cpath d='M57.75 87.9L58.02 91.05M62.25 87.9L61.98 91.05' stroke='%23e4cfb4' stroke-width='1'/%3E%3Crect x='57.48' y='90.78' width='5.04' height='3.78' rx='0.9' fill='%23e8c9a0' stroke='%23e4cfb4' stroke-width='1'/%3E%3Cpath d='M60 88.35C56.85 86.1 51 81.15 51 77.1A9 9 0 0 1 69 77.1C69 81.15 63.15 86.1 60 88.35Z' fill='%23c9e8c4' stroke='%23e4cfb4' stroke-width='1.2'/%3E%3Cpath d='M60 88.35C58.68 86.1 56.22 81.15 56.22 77.1A3.78 9 0 0 1 63.78 77.1C63.78 81.15 61.32 86.1 60 88.35Z' fill='%23fff6d8'/%3E%3Cpath d='M110.25 107.7L110.46 110.15M113.75 107.7L113.54 110.15' stroke='%23e4cfb4' stroke-width='1'/%3E%3Crect x='110.04' y='109.94' width='3.92' height='2.94' rx='0.7' fill='%23e8c9a0' stroke='%23e4cfb4' stroke-width='1'/%3E%3Cpath d='M112 108.05C109.55 106.3 105 102.45 105 99.3A7 7 0 0 1 119 99.3C119 102.45 114.45 106.3 112 108.05Z' fill='%23e3d3f3' stroke='%23e4cfb4' stroke-width='1.2'/%3E%3Cpath d='M18 108.8L18.24 111.6M22 108.8L21.76 111.6' stroke='%23e4cfb4' stroke-width='1'/%3E%3Crect x='17.76' y='111.36' width='4.48' height='3.36' rx='0.8' fill='%23e8c9a0' stroke='%23e4cfb4' stroke-width='1'/%3E%3Cpath d='M20 109.2C17.2 107.2 12 102.8 12 99.2A8 8 0 0 1 28 99.2C28 102.8 22.8 107.2 20 109.2Z' fill='%23ffe29a' stroke='%23e4cfb4' stroke-width='1.2'/%3E%3Cpath d='M20 109.2C18.82 107.2 16.64 102.8 16.64 99.2A3.36 8 0 0 1 23.36 99.2C23.36 102.8 21.18 107.2 20 109.2Z' fill='%23ffc6b0'/%3E%3C/svg%3E");
+  background-size: 130px 130px;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#app { display: flex; flex-direction: column; align-items: center; min-height: 100vh; min-height: 100dvh;
+  padding: max(14px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))) 10px max(14px, env(safe-area-inset-bottom)); }
+@media (min-width: 700px) { #app { padding-top: max(18px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))); } }   /* no notch: the header's own spacing */
+/* the house header plate starts 26px below the notch (the page's top padding does it, so the header adds none) */
+#app > .hf { padding-top: 0; }
+
+/* ---------- mode cards (compact, play-first) ---------- */
+.pm-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(100%, 440px); margin: 8px auto 0; }
+.pm-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 6px 12px; text-align: left;
+  background: var(--cream); border: 2.5px solid var(--outline); border-radius: 14px; box-shadow: 0 3px 0 #e3cdb4; color: var(--ink); }
+.pm-card .nm { padding-right: 22px; font-size: 16.5px; font-weight: 600; line-height: 1.25; display: flex; align-items: center; gap: 5px; }
+.pm-card .ds { font-size: 12.5px; color: var(--ink-soft); line-height: 1.2; }
+.pm-card.on { background: var(--accent); border-color: var(--accent-shadow); box-shadow: 0 3px 0 var(--accent-shadow); color: #fff; }
+.pm-card.on .ds { color: #fff; opacity: .92; }
+.pm-card.on::after { content: var(--hi-check); position: absolute; top: 6px; right: 8px; width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; display: grid; place-items: center; line-height: 0; }
+.pm-card:active { transform: translateY(2px); }
+
+.optrow { display: flex; align-items: center; gap: 8px; width: min(100%, 440px); margin: 8px auto 0; }
+.optrow[hidden] { display: none; }
+.optrow .lb { flex: 0 0 74px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tab { border: 2px solid var(--outline); background: var(--cream); min-height: 40px; padding: 0 13px; border-radius: 999px;
+  font-size: 16px; font-weight: 500; color: var(--ink); box-shadow: 0 3px 0 #e3cdb4; }
+.tab.active { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-shadow); }
+#diffs .tab.active { background: var(--accent-2); box-shadow: 0 3px 0 var(--accent-2-shadow); }
+.tab:active { transform: translateY(2px); box-shadow: 0 1px 0 #e3cdb4; }
+.tab.active:active { box-shadow: 0 1px 0 var(--accent-shadow); }
+#diffs .tab.active:active { box-shadow: 0 1px 0 var(--accent-2-shadow); }
+.daily-row { justify-content: center; min-height: 40px; font-weight: 500; color: var(--ink-soft); }
+
+/* ---------- status ---------- */
+.status { display: flex; gap: 8px; justify-content: center; margin: 10px 0 8px; }
+.pill { display: flex; align-items: center; gap: 6px; background: var(--cream); border-radius: 999px;
+  padding: 1px 11px; min-height: 34px; font-size: 16.5px; border: 2px solid #ecd9c6; }
+.pill b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.pill .lbl { color: var(--ink-soft); font-size: 14px; }
+
+/* ---------- board ---------- */
+.board-wrap { position: relative; width: min(calc(100vw - 20px), 540px, calc(100vh - 370px));
+  width: min(calc(100vw - 20px), 540px, calc(100dvh - 370px)); min-width: 270px; aspect-ratio: 1; margin: 0 auto 12px; }
+#board { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none;
+  border: 2.5px solid var(--outline); border-radius: 16px; background: var(--cream); box-shadow: 0 5px 0 #e3cdb4; cursor: crosshair; }
+.won #board { cursor: default; }
+.loading { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 16px; background: rgba(255,250,243,.85);
+  font-weight: 500; color: var(--ink-soft); font-size: 17px; }
+.loading[hidden] { display: none; }
+#board .bead { transform-box: fill-box; transform-origin: 50% 50%; }
+/* the win lap: a cloud the blimp passes swells gently and settles back (no glow, no outline effects) */
+#board .bead.swell { animation: bead-swell .75s cubic-bezier(.45,0,.55,1) both; }
+@keyframes bead-swell { 0% { transform: scale(1); } 45% { transform: scale(1.18); } 100% { transform: scale(1); } }
+/* the win: the green circles behind the clouds shrink to nothing */
+#board .halo-out { transform-box: fill-box; transform-origin: 50% 50%; animation: halo-out .34s cubic-bezier(.5,0,.75,0) both; }
+@keyframes halo-out { from { transform: scale(1); } to { transform: scale(0); } }
+#board .core { transition: stroke .6s ease; }
+#board .flash { transform-box: fill-box; transform-origin: 50% 50%; animation: flash-pulse 0.8s ease-in-out 3; }
+@keyframes flash-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.18); opacity: .55; } }
+
+#board .blimp-ride { pointer-events: none; }
+.confetti { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+
+/* ---------- controls ---------- */
+.controls { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; max-width: 540px; }
+.btn { border: 2.5px solid var(--outline); min-height: 44px; padding: 0 16px; border-radius: 999px; font-size: 16.5px; font-weight: 500;
+  background: var(--cream); color: var(--ink); box-shadow: 0 3px 0 #e3cdb4; display: inline-flex; align-items: center; gap: 6px; }
+.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent-shadow); box-shadow: 0 3px 0 var(--accent-shadow); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #e3cdb4; }
+.btn[hidden] { display: none; }
+.hint { margin: 10px auto 0; color: var(--ink-soft); font-size: 15px; text-align: center; max-width: 380px; min-height: 2.6em; line-height: 1.3; }
+
+/* ---------- win card ---------- */
+.win { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgba(90,70,54,.22); }
+.win[hidden] { display: none; }
+.win-card { width: min(100%, 340px); background: var(--cream); border: 2.5px solid var(--outline); border-radius: 22px; box-shadow: 0 6px 0 #e3cdb4;
+  padding: 18px 18px 16px; text-align: center; animation: pop-in .35s ease-out; }
+@keyframes pop-in { 0% { transform: scale(.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.win-art svg { width: 120px; height: 75px; }
+.win-card h2 { margin: 4px 0 6px; color: var(--accent); font-weight: 600; font-size: 25px; }
+.win-card p { margin: 4px 0; font-size: 17px; }
+.muted { color: var(--ink-soft); }
+.win-btns { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+
+/* ---------- dialogs ---------- */
+.sheet { border: 2.5px solid var(--outline); border-radius: 24px; background: var(--cream); color: var(--ink);
+  width: min(92vw, 440px); max-height: 88vh; padding: 18px 20px; box-shadow: 0 6px 0 #e3cdb4; }
+.sheet::backdrop { background: rgba(90,70,54,.28); }
+.sheet h2 { margin: 0 0 8px; color: var(--accent); font-weight: 600; }
+.sheet p { margin: 8px 0; line-height: 1.4; }
+.sheet form { text-align: center; margin-top: 14px; }
+.small-print { font-size: 14.5px; color: var(--ink-soft); }
+.how-rule { display: flex; gap: 12px; align-items: center; margin: 10px 0; }
+.how-pic { flex: 0 0 96px; }
+.how-pic svg { width: 96px; height: auto; display: block; }
+.how-rule p { margin: 0; }
+.demo-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: demo-draw 3.2s ease-in-out infinite; }
+@keyframes demo-draw { 0% { stroke-dashoffset: 1; } 45%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+.toggle { display: flex; gap: 12px; align-items: flex-start; margin: 12px 0; font-size: 17px; cursor: pointer; }
+.toggle input { width: 22px; height: 22px; accent-color: var(--accent); margin-top: 2px; flex: none; }
+.toggle small { display: block; font-size: 14px; color: var(--ink-soft); }
+
+/* ---------- small screens ---------- */
+@media (max-width: 520px) {
+  .board-wrap { width: min(calc(100vw - 16px), calc(100vh - 290px)); width: min(calc(100vw - 16px), calc(100dvh - 290px)); }
+  .optrow .lb { flex-basis: 64px; }
+  .tab { padding: 0 11px; }
+  .btn { padding: 0 12px; font-size: 15.5px; }
+  .hint { font-size: 14px; }
+}
+@media (max-width: 370px) {
+  .btn { padding: 0 9px; font-size: 15px; gap: 4px; }
+  .controls { gap: 6px; }
+}
+/* ---------- iPad (2026-12-23) ---------- */
+/* tall tablet portrait: the board grows into the screen; buttons and words a size up beside it */
+@media (min-width: 700px) and (min-height: 1000px) {
+  .board-wrap { width: min(760px, calc(100vw - 64px), calc(100dvh - 560px)); margin-bottom: 16px; }
+}
+/* any tablet (portrait or landscape): a size up for the controls */
+@media (min-width: 700px) and (min-height: 700px) {
+  .pm-modes, .optrow { width: min(100%, 520px); }
+  .pm-card { padding: 8px 14px; }
+  .pm-card .nm { font-size: 19px; }
+  .pm-card .ds { font-size: 14.5px; }
+  .optrow .lb { flex-basis: 88px; font-size: 16px; }
+  .tab { min-height: 46px; padding: 0 16px; font-size: 18.5px; }
+  .pill { min-height: 40px; font-size: 19px; padding: 1px 14px; }
+  .pill .lbl { font-size: 16px; }
+  .controls { gap: 10px; max-width: 760px; }
+  .btn { min-height: 52px; padding: 0 20px; font-size: 19px; }
+  .hint { font-size: 17.5px; max-width: 520px; }
+  .win-card { width: min(100%, 400px); padding: 22px 22px 20px; }
+  .win-art svg { width: 144px; height: 90px; }
+  .win-card h2 { font-size: 30px; }
+  .win-card p { font-size: 19px; }
+  .sheet { width: min(92vw, 500px); font-size: 17.5px; }
+}
+/* tablet landscape: the picker and controls in a column on the left, the board fills the height on the right */
+@media (min-width: 1000px) and (min-height: 700px) and (orientation: landscape) {
+  #app { display: grid; grid-template-columns: 460px auto; grid-template-rows: 1fr repeat(8, auto) 1fr;
+    column-gap: 48px; justify-content: center; align-content: center; justify-items: center; }
+  #app > * { grid-column: 1; }
+  #app > .hf { grid-row: 2; } #modes { grid-row: 3; } #size-row { grid-row: 4; } #diff-row { grid-row: 5; }
+  #daily-row { grid-row: 6; } #app > .status { grid-row: 7; margin-top: 16px; } #app > .controls { grid-row: 8; margin-top: 8px; }
+  #hint { grid-row: 9; }
+  #app > .board-wrap { grid-column: 2; grid-row: 1 / -1; align-self: center; margin: 0;
+    width: min(calc(100dvh - 72px), calc(100vw - 560px), 900px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .demo-line { stroke-dashoffset: 0; }
+}
+
+/* Arcade line standard: outlines are light like Double Bubble's pieces: about 1.1-1.7px on screen for clouds and the blimp (the board sets
+   --ol from its cell size, see setLine in app.js), 1.5px for the little
+   pictures), 2.5px for big frames (board, cards), never thicker. The art is drawn at board scale, so filled shapes
+   with the brown outline keep a fixed screen width however big the board is. Thin detail lines (smiles, propeller
+   shaft) have no fill and still scale with their drawing. */
+svg:not(.hi) [stroke="#7a4e32"]:not([fill="none"]) { vector-effect: non-scaling-stroke; stroke-width: var(--ol, 1.5px); }

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#9bd583">
+  <title>Tile Garden · a tile-matching solitaire</title>
+  <meta name="description" content="Tile Garden: a cozy tile-matching solitaire. Match pairs of free garden tiles until the whole garden is clear. Every deal can be cleared.">
+  <meta property="og:title" content="Tile Garden">
+  <meta property="og:description" content="A cozy tile-matching solitaire. Match free garden tiles until the whole garden blooms.">
+  <meta property="og:image" content="https://jaimewongly.github.io/tile-garden/og-image.jpg">
+  <meta property="og:url" content="https://jaimewongly.github.io/tile-garden/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/house-frame.css?v=20261223ipad">
+  <link rel="stylesheet" href="css/style.css?v=20261223top">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='9' y='7' width='24' height='30' rx='5' fill='%23e9d3b4' stroke='%237a4e32' stroke-width='2.5'/%3E%3Crect x='6' y='4' width='24' height='30' rx='5' fill='%23fffaf0' stroke='%237a4e32' stroke-width='2.5'/%3E%3Ccircle cx='18' cy='18' r='6' fill='%23ff8fa6' stroke='%237a4e32' stroke-width='2'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div class="hedge" aria-hidden="true"></div>
+  <div class="edges" id="edges" aria-hidden="true"></div>
+  <header class="hf">
+    <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="help-btn" aria-label="How to play">?</button></div>
+    <h1 class="hf-plate"><span class="hf-name">Tile Garden</span><span class="hf-tag">a tile-matching solitaire</span><span class="hf-orn" id="orn" aria-hidden="true"></span></h1>
+    <div class="hf-side hf-r"><button class="hf-btn" id="settings-btn" aria-label="Settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    </button></div>
+  </header>
+
+  <div id="app">
+    <div class="side">
+      <div class="pm-modes" id="modes" role="radiogroup" aria-label="How do you want to play?"></div>
+      <div class="optrow" id="layout-row"><span class="lb" id="layout-lbl">Garden</span><nav class="tabs" id="layouts" aria-labelledby="layout-lbl"></nav></div>
+      <div class="status">
+        <div class="pill timer" aria-label="Time"><i data-ic="clock"></i><span id="timer">0:00</span></div>
+        <div class="pill" id="pairs-pill"><b id="pairs">0</b> <span class="lbl">pairs left</span></div>
+        <div class="pill" id="best-pill"><span class="lbl">best</span> <b id="best">–</b></div>
+        <div class="pill" id="num-pill"><span class="lbl" id="num-lbl">deal</span> <b id="num">1</b></div>
+      </div>
+    </div>
+
+    <main class="board-wrap" id="board-wrap">
+      <svg class="board" id="board" role="group" aria-label="The garden"></svg>
+    </main>
+
+    <div class="controls" id="controls">
+      <button class="btn" id="undo-btn"><i data-ic="undo"></i>Undo</button>
+      <button class="btn" id="hint-btn"><i data-ic="hint"></i>Hint</button>
+      <button class="btn" id="shuffle-btn"><i data-ic="shuffle"></i>Shuffle <span class="count" id="shuffles">3</span></button>
+      <button class="btn" id="new-btn">New deal</button>
+    </div>
+
+    <footer class="foot" id="foot">
+      <button class="mascot-btn" id="hazel" aria-label="Ask Hazel for a hint" title="Tap Hazel for a hint"></button>
+      <p class="hint" id="hint"><b>Tap</b> two matching <b>free</b> tiles to pick them. Stuck? Tap Hazel.</p>
+    </footer>
+  </div>
+
+  <div class="ground" id="ground" aria-hidden="true"></div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <div class="sky" id="sky" aria-hidden="true"></div>
+
+  <!-- how to play -->
+  <div class="modal" id="help" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+    <div class="sheet">
+      <h2 id="help-title">How to play</h2>
+      <div class="demo">
+        <svg class="demo-board" id="demo" aria-hidden="true"></svg>
+        <div class="demo-cap" id="demo-cap" aria-live="polite"></div>
+      </div>
+      <ol class="rules">
+        <li><b>Tap</b> two matching tiles to pick them from the garden.</li>
+        <li>A tile is <b>free</b> when nothing sits on top of it and its <b>left or right</b> side is open.</li>
+        <li>Pick <b>every tile</b> and the garden blooms.</li>
+      </ol>
+      <p class="small-print">Every garden can be cleared. If you get tangled, <b>Undo</b> as far back as you like, or <b>Shuffle</b> the tiles that are left. Tap <b>Hazel</b> for a hint.</p>
+      <button class="btn primary" data-close>Let's grow!</button>
+    </div>
+  </div>
+
+  <!-- settings -->
+  <div class="modal" id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+    <div class="sheet">
+      <h2 id="settings-title">Settings</h2>
+      <div class="setgroup"><div class="setlbl">Tiles</div><div class="choices" id="set-choices"></div></div>
+      <div class="setgroup"><div class="setlbl">Tile colour</div><div class="choices" id="look-choices"></div></div>
+      <label class="toggle"><input type="checkbox" id="opt-shade"><span class="knob"></span>
+        <span><b>Shade tiles that can't move yet</b>, so the free ones stand out.</span></label>
+      <label class="toggle"><input type="checkbox" id="opt-sound"><span class="knob"></span>
+        <span><b>Sound</b>: soft taps, chimes and a little tune when the garden blooms.</span></label>
+      <button class="btn primary" data-close>Done</button>
+    </div>
+  </div>
+
+  <!-- stuck -->
+  <div class="modal" id="stuck" role="dialog" aria-modal="true" aria-labelledby="stuck-title" hidden>
+    <div class="sheet small">
+      <div class="card-mascot" id="stuck-hazel" aria-hidden="true"></div>
+      <h2 id="stuck-title">No more matches</h2>
+      <p class="small-print" id="stuck-text">The free tiles don't match. No worries: shuffle what's left (this one's on the house), or undo a few steps.</p>
+      <div class="wbtns"><button class="btn" id="stuck-undo"><i data-ic="undo"></i>Undo</button><button class="btn primary" id="stuck-shuffle"><i data-ic="shuffle"></i>Shuffle</button></div>
+      <button class="btn linkish" id="stuck-restart">Start this garden over</button>
+    </div>
+  </div>
+
+  <!-- win -->
+  <div class="modal win" id="win" role="dialog" aria-modal="true" aria-labelledby="win-title" hidden>
+    <div class="wincard" id="wincard">
+      <div class="card-mascot" id="win-hazel" aria-hidden="true"></div>
+      <div class="big" id="win-title">The garden bloomed!</div>
+      <div class="sub" id="win-what">Seedling</div>
+      <div class="wtime" id="win-time">0:00</div>
+      <div class="wbest" id="win-best"></div>
+      <div class="wbtns"><button class="btn" id="admire-btn">Admire it</button><button class="btn primary" id="next-btn"><span id="next-lbl">Next garden</span><i data-ic="next"></i></button></div>
+    </div>
+  </div>
+
+  <script src="js/house-kit.js?v=1"></script>
+  <script src="js/house-icons.js?v=2"></script>
+  <script src="js/art.js?v=20261223mole"></script>
+  <script src="js/deal.js?v=2"></script>
+  <script src="js/winfx.js?v=20261221song"></script>
+  <script src="js/winsound.js?v=20261221song"></script>
+  <script src="js/sound.js?v=20261224buzz"></script>
+  <script src="js/game.js?v=12"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

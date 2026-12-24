@@ -1,0 +1,40 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<!-- Share picture (1200x630): screenshot this page with headless Chrome and save as ../og-image.jpg -->
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;width:1200px;height:630px;overflow:hidden;font-family:Fredoka,sans-serif;color:#5a4636;
+  background:repeating-linear-gradient(90deg,#f7f0fb 0 40px,#efe5f6 40px 80px);position:relative}
+#line{position:absolute;left:0;top:0;width:1200px;height:110px}
+.t{position:absolute;left:70px;top:150px;width:560px}
+.t h1{margin:0;font-size:92px;color:#e0577f;font-weight:600;line-height:1}
+.t p{margin:14px 0 0;font-size:30px;color:#7d6a5c;line-height:1.3}
+#tum{position:absolute;left:150px;top:330px;width:300px;height:300px}
+#tum svg{width:100%;height:100%}
+#b{position:absolute;right:70px;top:120px;width:470px;height:470px;background:#fffdf8;border:4px solid #7a4e32;border-radius:26px;box-shadow:0 7px 0 #7a4e32;padding:10px;box-sizing:border-box}
+#b svg{width:100%;height:100%;display:block}
+iframe{position:absolute;left:-2000px;top:0;border:0}
+</style></head><body>
+<svg id="line" viewBox="0 0 1200 110"></svg>
+<div class="t"><h1>Sock Drawer</h1><p>Pair up the socks with Tumble the raccoon. A cozy Norinori puzzle.</p></div>
+<div id="tum"></div><div id="b"></div>
+<iframe id="f" width="600" height="900" src="../index.html"></iframe>
+<script src="../js/mascots.js"></script>
+<script src="../js/art.js"></script>
+<script>
+document.getElementById("tum").innerHTML = ART.tumble("happy");
+const hang = [];
+[120, 300, 900, 1080].forEach((x, k) => { const pair = ART.PAIRS[[7, 3, 5, 0][k]]; hang.push({ x: x - 24, pair }, { x: x + 24, pair, flip: true }); });
+document.getElementById("line").innerHTML = ART.clothesline(1200, hang);
+const f = document.getElementById("f");
+f.onload = () => setTimeout(() => {
+  const w = f.contentWindow, D = w.SD_DEBUG, $ = (id) => w.document.getElementById(id);
+  w.localStorage.clear();
+  for (let k = 0; k < 3; k++) $("howNext").click();
+  D.playLevel(5);
+  const c = D.cur, n = c.P.n, socks = c.P.sol.map((v, i) => v ? i : -1).filter((i) => i >= 0);
+  D.change(socks.slice(0, 8).map((i) => [i, 1]).concat([3, 7, 14].filter((i) => !c.P.sol[i]).map((i) => [i, 2])));
+  const svg = $("board").cloneNode(true);
+  svg.removeAttribute("id"); svg.removeAttribute("style"); svg.setAttribute("width", "100%"); svg.setAttribute("height", "100%");
+  document.getElementById("b").appendChild(svg);
+}, 800);
+</script></body></html>

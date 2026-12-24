@@ -1,0 +1,98 @@
+/* Little Pinball. House style: flat fills, one #7a4e32 outline, Fredoka, house buttons. */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+:root {
+  --ink: #7a4e32; --paper: #fffaf3; --text: #5a4636; --soft: #8a6a55; --ledge: #dfd2b6;
+  --green: #9bd583; --green-ledge: #7cc46a; --green-text: #3d6b33;
+}
+html, body { margin: 0; height: 100%; }
+body {
+  background: #f3e2c6; color: var(--text);
+  font-family: Fredoka, "Trebuchet MS", system-ui, sans-serif;
+  overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  touch-action: none;   /* no scrolling, pull-to-refresh or double-tap zoom: the whole page is the flipper buttons */
+}
+button, a { touch-action: manipulation; }
+.page {
+  height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; align-items: center;
+  padding: max(26px, calc(env(safe-area-inset-top) + 26px)) max(10px, env(safe-area-inset-right)) max(12px, calc(env(safe-area-inset-bottom) + 8px)) max(10px, env(safe-area-inset-left));
+}
+.page > .hf { padding-top: 0; }
+.hf { --hf-title: #d9604c; }
+
+.chips { display: flex; gap: 8px; margin: 6px 0 4px; flex-wrap: nowrap; justify-content: center; }
+.chip { background: var(--paper); border: 2px solid #c99560; border-radius: 999px; padding: 3px 12px; font-size: 15px; font-weight: 500; white-space: nowrap; display: inline-flex; align-items: center; min-height: 30px; }
+.chip.pics { gap: 4px; }
+.chip.pics img { width: 14px; height: 14px; display: block; }
+.chip.goals { padding: 1px 8px; gap: 2px; }
+.chip.goals img { width: 26px; height: 26px; }
+
+.stage { flex: 1; min-height: 0; width: 100%; display: grid; place-items: center; overflow: hidden; }
+.table { position: relative; }
+#cv { display: block; }
+/* the helper line sits on the table between the arrows and the bunting, well clear of the flippers and the drain */
+.say {
+  position: absolute; left: 46.2%; top: 73.1%; transform: translate(-50%, -50%); white-space: nowrap;
+  background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; padding: 3px 12px;
+  font-size: 13.5px; font-weight: 500; color: var(--text); text-align: center; line-height: 1.2; pointer-events: none;
+}
+.say[hidden] { display: none; }
+
+.btn {
+  font: 500 16px Fredoka, system-ui, sans-serif; color: var(--text); background: var(--paper);
+  border: 2.5px solid var(--ink); border-radius: 999px; padding: 8px 15px; min-height: 44px;
+  box-shadow: 0 3px 0 var(--ledge); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: transform .08s, box-shadow .08s;
+}
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
+.btn.primary { background: var(--green); color: var(--green-text); box-shadow: 0 3px 0 var(--green-ledge); }
+.btn.gold { background: #f6c84c; color: #6b4426; box-shadow: 0 3px 0 #d9a52f; font-weight: 600; font-size: 18px; padding: 10px 26px; }
+.btn:focus-visible { outline: 3px solid #f3c75e; outline-offset: 2px; }
+.hf .hf-btn[aria-pressed="false"] { opacity: .55; }
+
+/* the end card sits over the middle of the table; the party goes on around it */
+.card-host { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 20; }
+.card-host[hidden] { display: none; }
+.card-wrap { pointer-events: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; animation: card-in .35s ease-out both; }
+/* the artist's blank end cards: the words go below the scalloped hem */
+.card {
+  width: min(88vw, 348px); aspect-ratio: 240 / 160; background: center / 100% 100% no-repeat; text-align: center;
+  padding: 23% 7% 5%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+}
+.card.high { background-image: url(../img/show/end-card-high.svg); }
+.card.close { background-image: url(../img/show/end-card-close.svg); }
+@keyframes card-in { from { transform: translateY(14px) scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
+.card-title { font-size: 25px; font-weight: 600; color: #d9563f; line-height: 1.05; }
+.pills { display: flex; gap: 6px; justify-content: center; flex-wrap: nowrap; }
+.pill { background: #fff1cf; border: 2px solid #c99560; border-radius: 999px; padding: 2px 11px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.card-sub { font-size: 14px; line-height: 1.2; min-height: 17px; }
+.card-btns { display: flex; justify-content: center; }
+
+dialog.sheet {
+  border: 3px solid var(--ink); border-radius: 18px; background: var(--paper); color: var(--text); padding: 16px 20px 16px;
+  width: min(92vw, 460px); max-height: calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow: auto;
+  box-shadow: 0 4px 0 #5e3b26; font-family: inherit;
+}
+dialog.sheet::backdrop { background: rgba(58, 36, 22, .45); }
+dialog.sheet h2 { margin: 0 0 8px; color: #8b4f2a; font-weight: 600; text-align: center; }
+.rules { padding-left: 22px; margin: 12px 0 6px; line-height: 1.35; }
+.rules li { margin-bottom: 6px; }
+.small-print { font-size: 14px; color: var(--soft); margin: 6px 0 12px; }
+dialog.sheet form { display: flex; justify-content: center; margin: 0; }
+
+.howto { display: flex; gap: 8px; justify-content: center; margin: 4px 0 2px; }
+.howto figure { margin: 0; flex: 1; max-width: 132px; text-align: center; }
+.howto img { width: 100%; display: block; }
+.howto figcaption { font-size: 13px; line-height: 1.2; margin-top: 3px; font-weight: 500; }
+.opt { display: flex; align-items: center; gap: 10px; font-size: 18px; padding: 8px 2px; min-height: 44px; }
+.opt[hidden] { display: none; }
+.opt input { width: 24px; height: 24px; accent-color: #7cc46a; }
+
+@media (min-width: 700px) {
+  .chip { font-size: 18px; padding: 4px 16px; }
+  .chip.pics img { width: 17px; height: 17px; } .chip.goals img { width: 30px; height: 30px; }
+}
+@media (prefers-reduced-motion: reduce) { .card-wrap { animation: none; } }
+
+/* The house "Tap anywhere to bring the sound back" reminder: here it goes up under the header, over the chips,
+   so it never covers the flippers or any of the table (the house default is the bottom of the screen). */
+body .house-wake { bottom: auto; top: calc(env(safe-area-inset-top) + 82px); }

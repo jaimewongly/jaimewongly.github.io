@@ -1,0 +1,1224 @@
+// Dress-Up Closet: dress the arcade friends in the things they already wear, in new colours.
+// The formula (Jaime, 2026-12-22): tried-and-true pieces each friend already has, in solid colours;
+// patterns only where a game already draws them (Tumble's socks, Cookie Box's cookies, Leelee's dim sum).
+// Choices save to the shared key "cozy.wardrobe" on jaimewongly.github.io, so games can pick them up later:
+//   {"v":1,"tumble":{"overalls":"mint","sock":"hearts"},"capy":{"fruit":"peach","lei":"seaglass"}, ...}
+// Only choices that differ from the usual (everyday) look are stored ("v":2; see VISIT below).
+(function () {
+  "use strict";
+  const KEY = "cozy.wardrobe", OWN = "dressup.v1";
+
+  // ---------------- the friends and their pieces ----------------
+  // piece: { id, label, crop (viewBox for the tile picture), options: [{ id, label, c: {token: colour} } | { id, label, f: frag key }] }
+  // The first option is the friend's look in their own game; the usual look is that, except where VISIT says otherwise.
+  const FRIENDS = [
+    { id: "tumble", name: "Tumble", game: "Sock Drawer", pieces: [
+      { id: "overalls", label: "Overalls", crop: "40 140 120 104", options: [
+        { id: "denim", label: "Denim", c: { ov: "#6f9fd8", ovp: "#5b88c2" } },
+        { id: "tomato", label: "Tomato", c: { ov: "#ee8079", ovp: "#d9655e" } },
+        { id: "mint", label: "Mint", c: { ov: "#8fd3bd", ovp: "#72bea5" } },
+        { id: "mustard", label: "Mustard", c: { ov: "#ebb54a", ovp: "#d29a35" } },
+      ] },
+      { id: "sock", label: "Sock", marker: "ITEM", crop: "128 140 80 80", options: [
+        { id: "hearts", label: "Sky hearts", f: "hearts" },
+        { id: "daisies", label: "Daisies", f: "daisies" },
+        { id: "zigzag", label: "Zigzag", f: "zigzag" },
+        { id: "gingham", label: "Gingham", f: "gingham" },
+        { id: "stars", label: "Starry night", f: "stars" },
+        { id: "dots", label: "Butter dots", f: "dots" },
+        { id: "rainbow", label: "Rainbow", f: "rainbow" },
+        { id: "none", label: "Nothing in hand", f: "none" },
+      ] },
+    ] },
+    { id: "capy", name: "Capy", game: "Little Lagoons", pieces: [
+      { id: "fruit", label: "Head", marker: "HAT", options: [
+        { id: "yuzu", label: "Yuzu", f: "yuzu" }, { id: "peach", label: "Peach", f: "peach" }, { id: "lime", label: "Lime", f: "lime" },
+        { id: "strawberry", label: "Strawberry", f: "strawberry" }, { id: "pineapple", label: "Pineapple", f: "pineapple" }, { id: "orange", label: "Orange", f: "orange" },
+        { id: "banana", label: "Banana", f: "banana" },
+      ] },
+      // Jaime (batch 7): a neckerchief instead of the lei, in Daisy's triangular gingham style
+      { id: "lei", label: "Neck", marker: "NECK", crop: "48 140 104 92", options: [
+        { id: "hibiscus", label: "Hibiscus lei", f: "lei", c: { l0: "#ffa3bd", l1: "#ef7396", l2: "#ff8466", l3: "#e0563c", l4: "#ffc94a", l5: "#f2a92c", l6: "#ee4e5c", l7: "#c23442" } },
+        { id: "seaglass", label: "Sea glass lei", f: "lei", c: { l0: "#9fdcc6", l1: "#5fb89c", l2: "#8fd0e8", l3: "#5aa8c8", l4: "#fff3dc", l5: "#ffc94a", l6: "#9fdcc6", l7: "#5fb89c" } },
+        { id: "sunshine", label: "Sunshine lei", f: "lei", c: { l0: "#fff3dc", l1: "#ffc94a", l2: "#ffc94a", l3: "#f2a92c", l4: "#ffe08a", l5: "#ff9a4d", l6: "#ff9a4d", l7: "#e0763c" } },
+        { id: "coral", label: "Coral lei", f: "lei", c: { l0: "#fff3dc", l1: "#ff8466", l2: "#ff8466", l3: "#e0563c", l4: "#fff3dc", l5: "#ff8466", l6: "#ff8466", l7: "#e0563c" } },
+        { id: "k-red", label: "Red gingham", f: "kerchief", c: { nk: "#e8504f" } }, { id: "k-sky", label: "Sky gingham", f: "kerchief", c: { nk: "#6fa8de" } },
+        { id: "k-meadow", label: "Meadow gingham", f: "kerchief", c: { nk: "#6fbf5f" } }, { id: "k-butter", label: "Butter gingham", f: "kerchief", c: { nk: "#ebb54a" } },
+      ] },
+    ] },
+    { id: "baba", name: "Baba", game: "Choo-Choo Circuit", pieces: [
+      { id: "cap", label: "Cap", crop: "44 14 112 90", options: [
+        { id: "blue", label: "Blue stripes", c: { cap: "#7fa7d6", capb: "#5b7fb4", caps: "#fffaf3", badge: "#ffd166" } },
+        { id: "green", label: "Green stripes", c: { cap: "#8cc98a", capb: "#5f9e6a", caps: "#fffaf3", badge: "#ffd166" } },
+        { id: "red", label: "Red stripes", c: { cap: "#ee6a60", capb: "#c4463e", caps: "#fffaf3", badge: "#fffaf3" } },
+        { id: "solid-red", label: "Solid red", c: { cap: "#e5605a", capb: "#c4463e", caps: "#e5605a", badge: "#ffd166" } },
+        { id: "solid-navy", label: "Solid navy", c: { cap: "#56709f", capb: "#3f5682", caps: "#56709f", badge: "#ffd166" } },
+        { id: "solid-forest", label: "Solid forest", c: { cap: "#6aa96b", capb: "#4f8a55", caps: "#6aa96b", badge: "#ffd166" } },
+        { id: "solid-mustard", label: "Solid mustard", c: { cap: "#f0c055", capb: "#d9a63e", caps: "#f0c055", badge: "#fff6dc" } },
+      ] },
+      { id: "neck", label: "Neckerchief", crop: "40 136 120 90", options: [
+        { id: "red", label: "Red", c: { nk: "#e5534b", nkd: "#d8433b" } },
+        { id: "yellow", label: "Yellow", c: { nk: "#f5bf4f", nkd: "#e0a93c" } },
+        { id: "sky", label: "Sky", c: { nk: "#7fa7d6", nkd: "#5b7fb4" } },
+        { id: "forest", label: "Forest", c: { nk: "#6aa96b", nkd: "#4f8a55" } },
+        // Jaime (2026-12-22): the polka-dot scarf from the first mock-up, back in
+        { id: "dots", label: "Polka dot", c: { nk: "url(#bdots)", nkd: "url(#bdotsd)" },
+          defs: '<pattern id="bdots" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#e5534b"/><circle cx="2" cy="2" r="1.5" fill="#fffaf3"/><circle cx="6" cy="6" r="1.5" fill="#fffaf3"/></pattern>' +
+            '<pattern id="bdotsd" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#d8433b"/><circle cx="2" cy="2" r="1.5" fill="#fffaf3"/><circle cx="6" cy="6" r="1.5" fill="#fffaf3"/></pattern>' },
+      ] },
+    ] },
+    { id: "skunky", name: "Skunky", game: "Cookie Box", pieces: [
+      // Jaime (2026-12-22): her hat can change too (the one piece that isn't a recolour)
+      { id: "head", label: "Head", marker: "HAT", crop: "34 -30 160 160", options: [
+        { id: "chef", label: "Chef's hat", f: "chef" }, { id: "flower", label: "Flower, pink", f: "flower", c: { skf: "#ff9ab5" } }, { id: "none", label: "No hat", f: "none" },
+      ] },
+      // (Jaime, 2026-12-23) one tile per cookie, every cookie in her bakery
+      { id: "hand", label: "In paw", marker: "ITEM", options: "COOKIES" },
+    ] },
+    { id: "leelee", name: "Leelee", game: "Dim Sums", pieces: [
+      { id: "bow", label: "Bow", crop: "60 140 80 70", options: [
+        { id: "mustard", label: "Mustard", c: { bow: "#f5bf4f" } }, { id: "mint", label: "Mint", c: { bow: "#8fd3bd" } },
+        { id: "coral", label: "Coral", c: { bow: "#ff8466" } }, { id: "sky", label: "Sky", c: { bow: "#7fb6e8" } }, { id: "red", label: "Red", c: { bow: "#e5534b" } },
+      ] },
+      { id: "dimsum", label: "Dim sum", marker: "ITEM", crop: "128 104 84 84", options: [
+        { id: "hargow", label: "Har gow", f: "hargow" }, { id: "siumai", label: "Siu mai", f: "siumai" }, { id: "bao", label: "Bao", f: "bao" },
+        { id: "tart", label: "Egg tart", f: "tart" }, { id: "xlb", label: "Soup dumpling", f: "xlb" }, { id: "mango", label: "Mango pudding", f: "mango" },
+        { id: "none", label: "Nothing in hand", f: "none" },
+      ] },
+    ] },
+    { id: "jingles", name: "Jingles", game: "Big Top Meadow", pieces: [
+      // Jaime (2026-12-22): the hat and ruff are one look, so each hat brings its own ruff (the ruff can still change after)
+      { id: "hat", label: "Jester hat", crop: "50 -14 100 84", options: [
+        { id: "teal", label: "Teal and red", c: { h1: "#4ecdc4", h2: "#ff6b6b", hb: "#ffd166" }, pair: { ruff: "yellow" } },
+        { id: "sky", label: "Sky and butter", c: { h1: "#7fb6e8", h2: "#f5c95a", hb: "#ff8466" }, pair: { ruff: "cream" } },
+        { id: "mint", label: "Mint and coral", c: { h1: "#8fd3bd", h2: "#ff8466", hb: "#ffd166" }, pair: { ruff: "coral" } },
+        { id: "navy", label: "Navy and red", c: { h1: "#56709f", h2: "#ff6b6b", hb: "#ffd166" }, pair: { ruff: "sky" } },
+      ] },
+      { id: "ruff", label: "Ruff", crop: "40 132 120 84", options: [
+        { id: "yellow", label: "Yellow", c: { rf: "#ffd166", rfd: "#f2b43a" } }, { id: "cream", label: "Cream", c: { rf: "#fff6dc", rfd: "#ecd9b0" } },
+        { id: "coral", label: "Coral", c: { rf: "#ffc4b4", rfd: "#f5a08a" } }, { id: "sky", label: "Sky", c: { rf: "#cfe6f7", rfd: "#a9cdea" } },
+        { id: "mint", label: "Mint", c: { rf: "#bfe7d6", rfd: "#98d3bd" } },
+      ] },
+      // Jaime (batch 6): the circus ball only made sense in Big Top Meadow; empty paws are his usual, or a jingle stick
+      { id: "hand", label: "In paw", marker: "ITEM", crop: "112 146 104 104", options: [
+        { id: "none", label: "Nothing in hand", f: "none" }, { id: "stick", label: "Jingle stick", f: "stick" },
+      ] },
+    ] },
+    { id: "daisy", name: "Daisy", game: "Carrot Patch", pieces: [
+      { id: "neck", label: "Neckerchief", crop: "52 140 110 74", options: [
+        { id: "red", label: "Red gingham", c: { nk: "#e8504f" } }, { id: "sky", label: "Sky gingham", c: { nk: "#6fa8de" } },
+        { id: "meadow", label: "Meadow gingham", c: { nk: "#6fbf5f" } }, { id: "butter", label: "Butter gingham", c: { nk: "#ebb54a" } },
+        { id: "navy", label: "Navy gingham", c: { nk: "#56709f" } },
+      ] },
+    ] },
+    // (2026-12-23) Parcel Post's postal cap and satchel are Camel's now (Jaime); Mabel wears the shared things
+    { id: "mabel", name: "Mabel", game: "", pieces: [] },
+    { id: "snowball", name: "Snowball", game: "Snowfall Stars", pieces: [
+      { id: "scarf", label: "Scarf", crop: "40 136 120 100", options: [
+        { id: "coral", label: "Coral", c: { sc: "#ff7a6b", scs: "#fff4e8" } }, { id: "sky", label: "Sky", c: { sc: "#7fb6e8", scs: "#fff4e8" } },
+        { id: "mint", label: "Mint", c: { sc: "#8fd3bd", scs: "#fff4e8" } }, { id: "red", label: "Red", c: { sc: "#e5534b", scs: "#fff4e8" } },
+        { id: "mustard", label: "Mustard", c: { sc: "#ebb54a", scs: "#fff4e8" } },
+      ] },
+    ] },
+    { id: "hazel", name: "Hazel", game: "Tile Garden", pieces: [
+      { id: "band", label: "Hatband", crop: "20 6 160 90", options: [
+        { id: "green", label: "Leaf green", c: { hb: "#8fd47a" } }, { id: "sky", label: "Sky", c: { hb: "#8fc6f0" } },
+        { id: "coral", label: "Coral", c: { hb: "#ff9a7a" } }, { id: "butter", label: "Butter", c: { hb: "#f5c95a" } },
+      ] },
+      { id: "flowers", label: "Hat flowers", crop: "90 20 90 74", options: [
+        { id: "pink", label: "Pink", c: { fl: "#ff9ab5" } }, { id: "white", label: "White", c: { fl: "#fffaf2" } },
+        { id: "yellow", label: "Yellow", c: { fl: "#ffd45c" } }, { id: "coral", label: "Coral", c: { fl: "#ff8466" } },
+      ] },
+    ] },
+    { id: "lion", name: "Lion", game: "Chess Pals", pieces: [
+      // his own crown from Chess Pals; the Spider Solitaire crowns came off in batch 11
+      { id: "style", label: "Head", marker: "HAT", options: [
+        { id: "chess", label: "His own crown", f: "chess" },
+      ] },
+      { id: "crown", label: "Crown colour", crop: "56 2 88 68", options: [
+        { id: "gold", label: "Gold", c: { cr: "#ffd166" } }, { id: "silver", label: "Silver", c: { cr: "#e2e6ee" } }, { id: "rose", label: "Rose gold", c: { cr: "#f5b99a" } },
+      ] },
+      { id: "gem", label: "Jewel", crop: "56 2 88 68", options: [
+        { id: "pink", label: "Pink", c: { gem: "#ff8fb8" } }, { id: "sky", label: "Sky", c: { gem: "#7fb6e8" } },
+        { id: "mint", label: "Mint", c: { gem: "#7fd1b4" } }, { id: "red", label: "Ruby", c: { gem: "#e5534b" } },
+      ] },
+    ] },
+    { id: "pepper", name: "Pepper", game: "Cozy Kitchen", pieces: [
+      { id: "neck", label: "Neckerchief", crop: "50 136 100 76", options: [
+        { id: "red", label: "Red", c: { nk: "#e5534b", nkd: "#d8433b" } }, { id: "sky", label: "Sky", c: { nk: "#7fa7d6", nkd: "#5b7fb4" } },
+        { id: "mint", label: "Mint", c: { nk: "#8fd3bd", nkd: "#72bea5" } }, { id: "mustard", label: "Mustard", c: { nk: "#ebb54a", nkd: "#d29a35" } },
+      ] },
+    ] },
+    // (2026-12-24) Mochi, the orange cat, retired from the cast (Jaime): Luigi and Lenteja take her places. A saved
+    // Mochi outfit or favourite from before is simply not read any more (see readFavs and chosen)
+    // Lenteja, the grey Persian cat (Jaime, 2026-12-24), in the place Mochi left: Bonk-a-Clown's friend. The house body
+    // with her own fluffy head, so every shared piece fits her as it fits the rest. Her party hat and ball stay in her game.
+    { id: "lenteja", name: "Lenteja", game: "Bonk-a-Clown", pieces: [] },
+    { id: "pip", name: "Pip", game: "Big Top Meadow", pieces: [
+      { id: "ball", label: "Ball", crop: "62 -8 76 64", options: [
+        { id: "coral", label: "Coral", c: { ball: "#ff8070", band: "#fff4dc" } }, { id: "sky", label: "Sky", c: { ball: "#7fb6e8", band: "#fff4dc" } },
+        { id: "mint", label: "Mint", c: { ball: "#8fd3bd", band: "#fff4dc" } }, { id: "butter", label: "Butter", c: { ball: "#f5c95a", band: "#fff4dc" } },
+        { id: "red", label: "Red", c: { ball: "#ee5a5a", band: "#fff4dc" } },
+      ] },
+    ] },
+    // Batch 9: Luigi (drawn on the house cat, as only a picture of him existed), Cheese and Rosie
+    { id: "luigi", name: "Luigi", game: "Yarn Paws", pieces: [
+      { id: "bowtie", label: "Bow tie", crop: "64 144 72 56", options: [
+        { id: "sky", label: "Sky", c: { bt: "#7fb6e8" } }, { id: "navy", label: "Navy", c: { bt: "#56709f" } },
+        { id: "red", label: "Red", c: { bt: "#e5534b" } }, { id: "mint", label: "Mint", c: { bt: "#7fd1b4" } }, { id: "butter", label: "Butter", c: { bt: "#f5c95a" } },
+      ] },
+    ] },
+    { id: "cheese", name: "Cheese", game: "Hamster Tubes", pieces: [] },
+    // (2026-12-23) Pickle, the Chess Pals alligator, joins the cast (Jaime named him after her own alligator plush)
+    { id: "gator", name: "Pickle", game: "Chess Pals", pieces: [] },
+    // (2026-12-23) Camel joins the cast (Jaime picked the "pear head"): Parcel Post's delivery camel, in its postal cap and satchel
+    { id: "camel", name: "Camel", game: "Parcel Post", frag: (sel) => ({ BAGSTRAP: sel.bag === "none" ? "none" : "own" }), pieces: [
+      { id: "cap", label: "Cap", crop: "56 6 88 64", options: [
+        { id: "sky", label: "Sky", c: { cap: "#8fbdf0", capd: "#6f9fd6" } }, { id: "red", label: "Tomato", c: { cap: "#ee8079", capd: "#d9655e" } },
+        { id: "mint", label: "Mint", c: { cap: "#8fd3bd", capd: "#72bea5" } }, { id: "mustard", label: "Mustard", c: { cap: "#ebb54a", capd: "#d29a35" } },
+      ] },
+      { id: "bag", label: "Satchel", marker: "BAG", crop: "100 170 80 70", options: [
+        { id: "yellow", label: "Yellow", f: "own", c: { bag: "#f7cf55" } }, { id: "coral", label: "Coral", f: "own", c: { bag: "#ff8466" } },
+        { id: "mint", label: "Mint", f: "own", c: { bag: "#8fd3bd" } }, { id: "sky", label: "Sky", f: "own", c: { bag: "#8fc6f0" } },
+        { id: "none", label: "No satchel", f: "none" },
+      ] },
+    ] },
+    // Rosie is the teapot: her earlier colour drafts (Teacup Cryptics rounds 1 to 3) and two new designs
+    { id: "rosie", name: "Rosie", game: "Teacup Cryptics", pieces: [
+      { id: "pot", label: "Teapot", marker: "PAT", crop: "-6 30 212 220", options: [
+        { id: "pink", label: "Rosebud pink", f: "pink", c: { pt: "#fff6ea", ld: "#f7b2cc", kn: "#fff6ea", pw: "#f7b2cc" } },
+        { id: "sage", label: "Rosebud sage", f: "sage", c: { pt: "#fff6ea", ld: "#cfe2c4", kn: "#f7b2cc", pw: "#cfe2c4" } },
+        { id: "butter", label: "Rosebud butter", f: "butter", c: { pt: "#fff6ea", ld: "#fbe6a2", kn: "#f7b2cc", pw: "#fbe6a2" } },
+        { id: "blue", label: "Butter and blue", f: "blue", c: { pt: "#fff6ea", ld: "#c4dcf2", kn: "#fbe6a2", pw: "#c4dcf2" } },
+        { id: "peach", label: "Peach and sage", f: "peach", c: { pt: "#fff6ea", ld: "#cfe2c4", kn: "#ffd5b6", pw: "#ffd5b6" } },
+        { id: "dots", label: "Pink polka dots", f: "dots", c: { pt: "#f7b2cc", ld: "#fff6ea", kn: "#f7b2cc", pw: "#fff6ea" } },
+        { id: "hearts", label: "Mint hearts", f: "hearts", c: { pt: "#c6e8c8", ld: "#fff0b8", kn: "#f7b2cc", pw: "#fff6ea" } },
+        { id: "stripes", label: "Cafe stripes", f: "stripes", c: { pt: "#fff6ea", ld: "#c4dcf2", kn: "#fbe6a2", pw: "#c4dcf2" } },
+        { id: "berries", label: "Strawberry patch", f: "berries", c: { pt: "#fff6ea", ld: "#ee6a6a", kn: "#9fd8a8", pw: "#9fd8a8" } },
+      ] },
+    ] },
+  ];
+  // the round picker icons: a square crop centred on each face (measured from the drawings: house-kit heads sit at
+  // 100,104; Tile Garden's Hazel and Skunky at 100,101; the lion's mane makes his face wider)
+  const FACE = { hazel: [100, 101, 180], skunky: [100, 101, 180], lion: [100, 106, 198], rosie: [100, 146, 196], cheese: [100, 110, 184] };
+  for (const f of FRIENDS) { const [cx, cy, S] = FACE[f.id] || [100, 104, 176]; f.head = `${cx - S / 2} ${cy - S / 2} ${S} ${S}`; f.dx = cx - 100; f.dy = cy - 104; }
+  // ---------------- things held in a paw (Jaime, batch 6): every holder can also hold nothing ----------------
+  const HAND = {
+    baba: [["ticket", "Ticket"], ["controller", "Remote control"], ["whistle", "Whistle"], ["engine", "Toy engine"]],
+    daisy: [["carrot", "Carrot"], ["can", "Watering can"], ["sunflower", "Sunflower"]],
+    lion: [["k", "King"], ["q", "Queen"], ["r", "Rook"], ["b", "Bishop"], ["n", "Knight"], ["p", "Pawn"]],
+    gator: [["b", "Bishop"], ["k", "King"], ["q", "Queen"], ["r", "Rook"], ["n", "Knight"], ["p", "Pawn"]],
+    hazel: [["acorn", "Acorn"]],
+    cheese: [["seed", "Sunflower seed"]],
+  };
+  for (const f of FRIENDS) if (HAND[f.id]) f.pieces.push({ id: "hand", label: "In paw", marker: "ITEM", crop: `${(f.dx || 0) + 112} 146 104 104`,
+    options: HAND[f.id].map(([k, label]) => ({ id: k, label, f: k })).concat([{ id: "none", label: "Nothing in hand", f: "none" }]) });
+
+  // ---------------- head pieces for everyone (Jaime, batches 2 to 4) ----------------
+  // Every friend has a Head tab: their own headgear (if they wear one), nothing, or any shared piece: a party hat,
+  // the flower from Hazel's sun hat, Baba's ball cap, Hamster Tubes' sprout, a leaf, or a fruit from Capy's
+  // set (Capy keeps all of his). The shared pieces (window.HEADS) are drawn for the house kit's head (top y 52, centre x 100);
+  // T moves them onto a friend whose game places the head differently, and ear is where the flower tucks in [x, y, turn].
+  // (batch 14) two-tone ball caps, no stripes: a crown colour and a brim colour, drawn from the navy cap
+  if (window.HEADS && HEADS["cap-navy"]) for (const [k, c1, c2] of [["cap-cream-red", "#fff4dc", "#e5534b"], ["cap-red-cream", "#e5534b", "#fff4dc"],
+    ["cap-sky-navy", "#9fcbf0", "#56709f"], ["cap-mint-cream", "#8fd3bd", "#fff4dc"], ["cap-butter-tomato", "#f7d36e", "#ee6b5f"], ["cap-sage-brown", "#a3b98a", "#8a5f40"]])
+    HEADS[k] = HEADS["cap-navy"].split("#56709f").join(c1).split("#3f5682").join(c2);
+  // (Jaime, 2026-12-23) the tucked-in flower in more colours; the centre goes coral where it would vanish in butter petals
+  const FLOWERS = [["red", "#e5534b"], ["coral", "#ff8466"], ["butter", "#f7d36e", "#ff9f5a"], ["mint", "#8fd3bd"], ["sky", "#9fcbf0"], ["white", "#fffaf2"]];
+  if (window.HEADS && HEADS.flower) for (const [k, c, mid] of FLOWERS) HEADS["flower-" + k] = HEADS.flower.split("#ff9ab5").join(c).split("#ffd45a").join(mid || "#ffd45a");
+  const SHARED = [["party", "Party hat"], ["party-mint", "Party hat, mint"], ["flower", "Flower, pink"], ...FLOWERS.map(([k]) => ["flower-" + k, "Flower, " + k]),
+    ["cap-navy", "Ball cap, navy"], ["cap-red", "Ball cap, red"], ["cap-sky", "Ball cap, sky"], ["cap-mint", "Ball cap, mint"], ["cap-butter", "Ball cap, butter"], ["cap-cream-red", "Ball cap, cream and red"], ["cap-red-cream", "Ball cap, red and cream"], ["cap-sky-navy", "Ball cap, sky and navy"], ["cap-mint-cream", "Ball cap, mint and cream"], ["cap-butter-tomato", "Ball cap, butter and tomato"], ["cap-sage-brown", "Ball cap, sage and brown"], ["sprout", "Sprout"], ["leaf", "Little leaf"], ["leaf2", "Leaf"], ["leafhat", "Leaf hat"], ["lily", "Round leaf"],
+    ["bird-yellow", "Songbird, yellow"], ["bird-blue", "Songbird, blue"], ["bird-robin", "Songbird, robin"],
+    // every fruit but the yuzu, which stays Capy's alone (Jaime, batch 5)
+    ["peach", "Peach"], ["lime", "Lime"], ["strawberry", "Strawberry"], ["pineapple", "Pineapple"], ["orange", "Orange"], ["banana", "Banana"]];
+  // the chef's hat in its variants (Pepper and Skunky)
+  const CHEF_OPTS = [["pink", "Chef's hat, pink flowers"], ["blue", "Chef's hat, blue flowers"], ["band", "Chef's hat, flower band"], ["ribbon", "Chef's hat, ribbon"]];
+  const HEAD = {
+    tumble: { ear: [148, 60, 20] }, capy: { ear: [144, 66, 20] }, baba: { own: "Conductor's cap", ear: [150, 64, 20], skip: ["cap-navy", "cap-red", "cap-sky", "cap-mint", "cap-butter", "cap-cream-red", "cap-red-cream", "cap-sky-navy", "cap-mint-cream", "cap-butter-tomato", "cap-sage-brown"] },
+    daisy: { ear: [128, 60, 10] }, pepper: { own: "Chef's hat", ear: [148, 60, 20] },
+    jingles: { own: "Jester hat", ear: [150, 64, 20] }, pip: { own: "Ball", T: "translate(0,-6)", ear: [148, 64, 20] },
+    leelee: { ear: [150, 64, 20] }, mabel: { ear: [148, 66, 20] }, snowball: { ear: [150, 64, 20] },
+    lion: { T: "translate(0,-2)", ear: [150, 64, 20] }, hazel: { own: "Sun hat", T: "translate(0,-6)", ear: [151, 80, 20] },
+    skunky: { T: "translate(0,-6)", ear: [151, 80, 20] },
+    luigi: { ear: [148, 60, 20] }, cheese: { ear: [146, 68, 20] },
+    // Lenteja's ears are small and set wide on her fluffy head: a flower tucks in just under the right one, so the ear still shows
+    lenteja: { ear: [166, 84, 30] },
+    // Pickle's eyes sit up on two bumps, so his hats sit higher, between them, and a flower tucks on the right bump;
+    // (Jaime, 2026-12-23) a full-size ball cap was goofy: it's small, on his middle bump; the leaf hat would hide his eyes
+    // the camel (Jaime, 2026-12-23): hats smaller, sitting on his woolly head puff (as Pickle's do on his middle bump);
+    // the fruits centred on it and lifted a little; the birds and flowers as everyone's. The ball caps are a mock for now
+    // (option b, small and set back so the puff shows): Jaime may leave caps off him altogether
+    camel: { own: "Postal cap", ear: [146, 64, 20], at: Object.assign(
+      Object.fromEntries(["cap-navy", "cap-red", "cap-sky", "cap-mint", "cap-butter", "cap-cream-red", "cap-red-cream", "cap-sky-navy", "cap-mint-cream", "cap-butter-tomato", "cap-sage-brown"]
+        .map((k) => [k, "translate(100,46) scale(.55) translate(-100,-92)"])),
+      { party: "translate(100,46) scale(.8) translate(-103,-62)", "party-mint": "translate(100,46) scale(.8) translate(-103,-62)",
+        strawberry: "translate(-8,-14)", peach: "translate(-13,-14)", orange: "translate(-12,-14)", banana: "translate(-6,-14)",
+        pineapple: "translate(-12,-14)", lime: "translate(-13,-14)", sprout: "translate(-5,-14)", leaf: "translate(6,-14)",
+        leaf2: "translate(14,-12)", lily: "translate(0,-14)", leafhat: "translate(100,40) scale(.82) translate(-100,-52)" }) },
+    gator: { T: "translate(0,-10)", ear: [140, 50, 18], at: Object.fromEntries(["cap-navy", "cap-red", "cap-sky", "cap-mint", "cap-butter", "cap-cream-red", "cap-red-cream", "cap-sky-navy", "cap-mint-cream", "cap-butter-tomato", "cap-sage-brown"].map((k) => [k, "translate(100,62) scale(.5) translate(-100,-92)"])), skip: ["leafhat"] },
+    // Rosie: things sit on her lid around the knob (Jaime, batch 12); the bird and sprout perch on the knob, the leaves a bit right
+    // (batch 13) the fruits and the flower sit right over her lid's knob; the ball cap and the bigger leaves don't suit her
+    rosie: { T: "translate(0,14)", ear: [100, 44, 0], skip: ["cap-navy", "cap-red", "cap-sky", "cap-mint", "cap-butter", "cap-cream-red", "cap-red-cream", "cap-sky-navy", "cap-mint-cream", "cap-butter-tomato", "cap-sage-brown", "leaf", "leafhat", "lily"],
+      at: { leaf2: "translate(14,-6)", "bird-yellow": "translate(0,-22)", "bird-blue": "translate(0,-22)", "bird-robin": "translate(0,-22)", sprout: "translate(0,-22)",
+        peach: "translate(-10,-5)", lime: "translate(-10,-5)", strawberry: "translate(-10,-5)", pineapple: "translate(-10,-5)", orange: "translate(-10,-5)", banana: "translate(-6,-5)" } },
+  };
+  for (const f of FRIENDS) {
+    const H = HEAD[f.id]; if (!H) continue;
+    f.hatT = H.T || ""; f.ear = H.ear; f.headAt = H.at || {};
+    const crop = `${f.dx + 28} 4 144 144`;
+    // Capy, Skunky and Lion already have a head tab with their own choices; everyone else gets a new one
+    let p = f.pieces.find((x) => x.marker === "HAT");
+    if (!p) {
+      p = { id: "head", label: "Head", marker: "HAT", options: H.own ? [{ id: "own", label: H.own, f: "own" }, { id: "none", label: "No hat", f: "none" }] : [{ id: "none", label: "No hat", f: "none" }] };
+      f.pieces.push(p);
+    } else if (!p.options.some((o) => o.id === "none")) p.options.push({ id: "none", label: f.id === "lion" ? "No crown" : f.id === "capy" ? "No fruit" : "Nothing", f: "none" });
+    p.label = "Head"; p.crop = crop;
+    if (f.id === "pepper" || f.id === "skunky") {
+      const at = p.options.findIndex((o) => o.id === "own" || o.id === "chef") + 1;
+      p.options.splice(at, 0, ...CHEF_OPTS.map(([k, label]) => ({ id: "chef-" + k, label, f: "chef-" + k })));
+    }
+    // (2026-12-23) Skunky's flower was her own, drawn smaller than everyone's: she wears the shared one now (same id)
+    if (f.id === "skunky") p.options = p.options.filter((o) => o.id !== "flower");
+    for (const [k, label] of SHARED) if (!(H.skip || []).includes(k) && !p.options.some((o) => o.id === k)) p.options.push({ id: k, label, head: k });
+  }
+  // ---------------- one thing per slot (Jaime, batch 8): Head, Glasses, Neck and In paw each hold one piece ----------------
+  // Neck: every friend's own neck piece (in its colours), then the shared ones: Baba's knotted neckerchief, Daisy's gingham
+  // one, the cats' bow tie and a classic long tie. Picking one takes the other off, so two neck pieces never stack.
+  // (batch 14) a soft fold line on each wing of the bows and bow ties (Jaime): the shared ones and Luigi's and
+  // Leelee's own, which are drawn the same way
+  {
+    const O = "#7a4e32";
+    const bowFold = `<path d="M-9,-1 C-14,-4 -19,-4 -23,-2 M9,-1 C14,-4 19,-4 23,-2" fill="none" stroke="${O}" stroke-width="2.2" stroke-linecap="round"/>`;
+    const tieFold = `<path d="M92,170 H83 M108,170 H117" fill="none" stroke="${O}" stroke-width="2.2" stroke-linecap="round"/>`;
+    const fold = (g) => g
+      .replace(/(d="M-2 0 C-12 -12 -30 -10 -28 0[^"]*"\/>(?:<path[^>]*d="M-4 3 L-12 20[^"]*"\/>)?)/, `$1${bowFold}`)
+      .replace(/(<path d="M100,170 L78,157 L78,183 Z M100,170 L122,157 L122,183 Z"[^>]*\/>)/, `$1${tieFold}`);
+    if (window.NECKS) for (const k of ["bow", "bowtie"]) if (NECKS[k] && !NECKS[k].includes("M-9,-1 C") && !NECKS[k].includes("M92,170 H83")) NECKS[k] = fold(NECKS[k]);
+    for (const id of ["luigi", "leelee"]) { const fr = window.CAST && CAST[id] && CAST[id].frags && CAST[id].frags.NECK; if (fr && fr.own) fr.own = fold(fr.own); }
+  }
+  // (batch 14) Daisy's triangle neckerchief in little flowers (@n1@ ground, @n2@ petals) and dots
+  if (window.NECKS && NECKS.gingham) {
+    const tri = NECKS.gingham.replace(/<pattern id="ging"[\s\S]*?<\/pattern>/, "@PAT@");
+    NECKS.flowerchief = tri.replace("@PAT@", `<pattern id="ging" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="@n1@"/>` + [[4, 4], [12, 12]].map(([x, y]) =>
+      [0, 72, 144, 216, 288].map((a) => `<circle cx="${(x + Math.sin(a * Math.PI / 180) * 2).toFixed(2)}" cy="${(y - Math.cos(a * Math.PI / 180) * 2).toFixed(2)}" r="1.5" fill="@n2@"/>`).join("") + `<circle cx="${x}" cy="${y}" r="1.1" fill="#ffd166"/>`).join("") + `</pattern>`);
+    NECKS.dotchief = tri.replace("@PAT@", `<pattern id="ging" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="@n1@"/><circle cx="3" cy="3" r="2.1" fill="@n2@"/><circle cx="9" cy="9" r="2.1" fill="@n2@"/></pattern>`);
+  }
+  // (batch 14) necklaces: charms on a gold chain, a beaded string, pearls. They hang just under the chin.
+  if (window.NECKS) {
+    const O = "#7a4e32", CH = "M72,160 Q100,188 128,160";
+    const chain = `<path d="${CH}" fill="none" stroke="${O}" stroke-width="4.4" stroke-linecap="round"/><path d="${CH}" fill="none" stroke="#e8bd4f" stroke-width="2" stroke-linecap="round"/>` +
+      `<circle cx="100" cy="175" r="2.6" fill="#e8bd4f" stroke="${O}" stroke-width="1.6"/>`;
+    NECKS.charmheart = chain + `<path d="M100,191 C92,185 88.5,181 91.5,177.5 C94,175 98,176 100,179 C102,176 106,175 108.5,177.5 C111.5,181 108,185 100,191 Z" fill="@n1@" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    NECKS.charmstar = chain + `<path d="M100.0,176.5 L101.9,181.3 L107.1,181.7 L103.1,185.0 L104.4,190.1 L100.0,187.3 L95.6,190.1 L96.9,185.0 L92.9,181.7 L98.1,181.3 Z" fill="@n1@" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    NECKS.charmcherry = chain + `<path d="M100,176 Q97,181 95.5,185 M100,176 Q103,181 105,186" fill="none" stroke="#4f9e5f" stroke-width="2" stroke-linecap="round"/>` +
+      `<path d="M100,176.5 C103,174 107,174.5 108.5,177 C105.5,178.5 102,178.5 100,176.5 Z" fill="#6fbf5f" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>` +
+      `<circle cx="95" cy="187" r="4.2" fill="#e5534b" stroke="${O}" stroke-width="2.2"/><circle cx="105.5" cy="188" r="4.2" fill="#e5534b" stroke="${O}" stroke-width="2.2"/>` +
+      `<circle cx="93.8" cy="185.8" r="1.1" fill="#fff" opacity=".8"/><circle cx="104.3" cy="186.8" r="1.1" fill="#fff" opacity=".8"/>`;
+    const beads = (cols, r) => [...Array(11)].map((_, i) => { const t = i / 10, x = (1 - t) * (1 - t) * 72 + 2 * (1 - t) * t * 100 + t * t * 128, y = (1 - t) * (1 - t) * 160 + 2 * (1 - t) * t * 188 + t * t * 160;
+      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${cols[i % cols.length]}" stroke="${O}" stroke-width="1.8"/>`; }).join("");
+    NECKS.beads = `<path d="${CH}" fill="none" stroke="${O}" stroke-width="2"/>` + beads(["#ff9f8a", "#f7d36e", "#7fb6e8", "#8fd3bd"], 3.4);
+    NECKS.beadsheart = NECKS.beads + `<path d="M100,190 C93,185 90,181 92.5,178 C94.5,176 98,176.8 100,179.5 C102,176.8 105.5,176 107.5,178 C110,181 107,185 100,190 Z" fill="#ff7f9c" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    NECKS.pearls = `<path d="${CH}" fill="none" stroke="${O}" stroke-width="2"/>` + beads(["#fffaf2"], 3.2);
+  }
+  const NECK_SHARED = [
+    ["knot-red", "Knotted neckerchief, red", "knot", { n1: "#e5534b", n2: "#d8433b" }], ["knot-sky", "Knotted neckerchief, sky", "knot", { n1: "#7fa7d6", n2: "#5b7fb4" }],
+    ["ging-red", "Gingham neckerchief, red", "gingham", { n1: "#e8504f" }], ["ging-sky", "Gingham neckerchief, sky", "gingham", { n1: "#6fa8de" }],
+    ["ging-butter", "Gingham neckerchief, butter", "gingham", { n1: "#ebb54a" }], ["ging-mint", "Gingham neckerchief, mint", "gingham", { n1: "#5fb487" }],
+    ["flower-red", "Flower neckerchief, red", "flowerchief", { n1: "#fff4dc", n2: "#e5534b" }], ["flower-sky", "Flower neckerchief, sky", "flowerchief", { n1: "#9fcbf0", n2: "#fffaf2" }],
+    ["neck-heart", "Heart charm necklace", "charmheart", { n1: "#ff7f9c" }], ["neck-star", "Star charm necklace", "charmstar", { n1: "#ffd166" }],
+    ["neck-cherry", "Cherry charm necklace", "charmcherry", {}], ["beads", "Beaded necklace", "beads", {}], ["beads-heart", "Beaded heart necklace", "beadsheart", {}], ["shapes", "Little shapes necklace", "shapes", {}], ["pearls", "Pearl necklace", "pearls", {}],
+    ["flower-butter", "Flower neckerchief, butter", "flowerchief", { n1: "#f7d36e", n2: "#ff9f8a" }], ["dots-red", "Dotted neckerchief, red", "dotchief", { n1: "#e5534b", n2: "#fffaf2" }],
+    ["bow-coral", "Bow tie, coral", "bowtie", { n1: "#ff8466" }], ["bow-sky", "Bow tie, sky", "bowtie", { n1: "#7fb6e8" }],
+    // Leelee's bow, for everyone (batch 10)
+    ["ribbon-butter", "Bow, butter", "bow", { n1: "#f5bf4f" }], ["ribbon-coral", "Bow, coral", "bow", { n1: "#ff8466" }], ["ribbon-sky", "Bow, sky", "bow", { n1: "#7fb6e8" }],
+    ["tie-red", "Long tie, red", "tie", { n1: "#e5534b", n2: "#e5534b" }], ["tie-navy", "Long tie, navy", "tie", { n1: "#56709f", n2: "#56709f" }],
+    ["tie-stripe", "Long tie, striped", "tie", { n1: "#56709f", n2: "#ffd166" }],
+  ];
+  // the friend's own neck piece and its noun; shared pieces they already own in some form are left out
+  const NECK_OWN = { capy: ["lei", "", ["gingham"]], baba: ["neck", "neckerchief", ["knot"]], daisy: ["neck", "", ["gingham"]], pepper: ["neck", "neckerchief", ["knot"]],
+    jingles: ["ruff", "ruff", []], leelee: ["bow", "bow", ["bow"]], snowball: ["scarf", "scarf", []],
+    luigi: ["bowtie", "bow tie", ["bowtie"]] };
+  // where each friend's neck sits, when it isn't where the house kit puts it
+  // Lenteja's chin fluff hangs lower than a house chin: her neck pieces sit 8 lower, so a bow tie or a tie's knot shows whole
+  const NECK_T = { lenteja: "translate(0,8)" };
+  const NO_NECK = ["rosie"];
+  // (2026-12-23) a friend's own neck pieces named like the shared ones: "Pink bow tie" -> "Bow tie, pink",
+  // "Red gingham" -> "Gingham neckerchief, red", "Polka dot neckerchief" -> "Neckerchief, polka dots"
+  const neckLabel = (l) => {
+    if (/^polka dot neckerchief$/i.test(l)) return "Neckerchief, polka dots";
+    const m = l.match(/^(red|yellow|sky blue|sky|forest|mustard|mint|coral|cream|meadow|butter|navy|pink) (gingham|bow tie|bow|scarf|ruff|neckerchief)$/i);
+    if (!m) return l;
+    const noun = m[2].toLowerCase() === "gingham" ? "Gingham neckerchief" : m[2][0].toUpperCase() + m[2].slice(1).toLowerCase();
+    return `${noun}, ${m[1].toLowerCase().replace("sky blue", "sky")}`;
+  };   // a teapot has no neck
+  for (const f of FRIENDS) {
+    if (NO_NECK.includes(f.id)) continue;
+    const [pid, noun, skip] = NECK_OWN[f.id] || [null, "", []];
+    let p = pid && f.pieces.find((x) => x.id === pid);
+    if (p) {
+      p.marker = "NECK";
+      for (const o of p.options) { if (!o.f) o.f = "own"; if (noun && !o.label.toLowerCase().includes(noun)) o.label += " " + noun; o.label = neckLabel(o.label); }
+    } else { p = { id: "neck", label: "Neck", marker: "NECK", crop: "", options: [{ id: "none", label: "Nothing on the neck", f: "none" }] }; f.pieces.push(p); }
+    p.label = "Neck"; p.crop = `${f.dx + 44} 138 112 92`; f.neckT = NECK_T[f.id] || "";
+    const keep = p.options[0].c || {};   // tokens the rest of the drawing still uses (Leelee's chopstick tips match her bow)
+    for (const [id, label, key, nc] of NECK_SHARED) if (!skip.includes(key)) p.options.push({ id, label, neck: key, nc, c: keep });
+    if (!p.options.some((o) => o.id === "none")) p.options.push({ id: "none", label: "Nothing on the neck", f: "none", c: keep });
+    for (const o of p.options) if (o.id === "none") o.label = "Nothing on the neck";
+  }
+  // Glasses: round ones like the arcade covers draw (Sunny Stacks' Lion, Circuit Trace's Mabel), in brown or gold rims.
+  // EYES: where each friend's eyes are, in the hat's coordinates [centre x, y, half the gap between the eyes]
+  const EYES = { rosie: [100, 139, 24],   // Jaime, batch 13: higher on her face
+    capy: [100, 106, 24], pip: [100, 107, 24],   // Jaime, 2026-12-23: Capy's and Pip's sat too low
+    camel: [100, 100, 24],   // Camel: up by about his blush's height (Jaime, 2026-12-23)
+    gator: [100, 87, 36] };   // Pickle's eyes are up on his two bumps, set wide (Jaime, 2026-12-23: lowered by most of an eye's height)
+  for (const f of FRIENDS) f.pieces.splice(Math.min(1, f.pieces.length), 0, { id: "face", label: "Glasses", marker: "FACE", crop: `${f.dx + 36} 50 128 100`,
+    options: [{ id: "none", label: "No glasses", f: "none" }, { id: "round", label: "Round glasses", face: "round" },
+      { id: "square", label: "Square glasses", face: "square" }, { id: "heart", label: "Heart glasses", face: "heart" }] });
+  { const g = FRIENDS.find((f) => f.id === "gator"); if (g) g.pieces.find((p) => p.id === "face").crop = "28 30 144 112"; }
+  // (Jaime, 2026-12-23) every pair a bit bigger (1.15x) and a touch higher, all in the round ones' brown; the gold
+  // glasses and the pink hearts are gone (a saved pair of gold glasses becomes the round ones)
+  function glasses(f, kind) {
+    // Jaime, batch 13; (2026-12-23) Capy's and Skunky's hearts lower, Snowball's and Daisy's round and square ones lower
+    const NUDGE = { lion: { square: -4 }, skunky: { heart: 6 }, daisy: { heart: 3, round: 3, square: 3 }, capy: { heart: 5 },
+      snowball: { round: 3, square: 3, heart: 3 } };
+    const K = 1.15, UP = { round: 3, square: 3, heart: 4 }, BROWN = "#7a4e32";
+    // (Jaime, 2026-12-23) each face picked from a sheet: [round, square, heart] moved down by this much. Measured from where
+    // each friend's pupils sat: "C" round = pupils 4 below the lens's middle, "E" square = 8 below, "A" = centred, hearts
+    // all "A" (pupils 2 below the heart's middle). Capy, Jingles and Rosie as if their eyes were Tumble's.
+    const DY = { tumble: [0, -3.9, 5.1], capy: [0, -4, 5], baba: [1, -3, 6], skunky: [3.2, -0.8, 2.2], leelee: [1.1, -2.9, 6.1], jingles: [0, -4, 5],
+      daisy: [1.1, -2.9, 6.1], mabel: [1.1, -2.9, 6.1], snowball: [4.1, 0.1, 9.1], hazel: [7.4, 7.4, 8.4], lion: [2.1, 6.1, 3.1], pepper: [5.1, 5.1, 6.1],
+      pip: [1.2, 5.2, 6.2], luigi: [2.1, 6.1, 7.1], lenteja: [2.1, 6.1, 7.1], cheese: [-0.8, 3.2, 4.2], rosie: [0, 4, 5] };
+    const [x, y0, dx0] = EYES[f.id] || [100, 112, 24], y = y0 - UP[kind] + ((NUDGE[f.id] || {})[kind] || 0) + (DY[f.id] || [0, 0, 0])[{ round: 0, square: 1, heart: 2 }[kind]] + ((window.__GLASSES_DY || {})[f.id + "/" + kind] || 0);   // (mockups can shift them)
+    // (Jaime, 2026-12-23) Pickle's eyes are set wide: his lenses sit right over each eye and are bigger
+    const FIT = { gator: [1.2, 1] }, [SZ, ON] = FIT[f.id] || [1, 0];
+    if (kind === "square") {
+      // lenses a touch narrower than 1.15x and set wider apart, so the bridge between them shows
+      const dx = dx0 * (ON || 1.1), w = 19.5 * SZ, h = 17 * SZ, L = x - dx, R = x + dx;
+      const sq = (cx) => `<rect x="${(cx - w).toFixed(1)}" y="${y - h}" width="${2 * w}" height="${2 * h}" rx="7"/>`;
+      return `<g fill="none" stroke="${BROWN}" stroke-width="4.4">${sq(L)}${sq(R)}<path d="M${(L + w).toFixed(1)} ${y - 4} H${(R - w).toFixed(1)}" stroke-linecap="round"/></g>`;
+    }
+    if (kind === "heart") {
+      // (2026-12-23) the hearts bigger again on their own (1.3x), so an eye fits inside, and set further apart
+      const K = 1.3 * SZ, dx = dx0 * (ON || 1.16), L = x - dx, R = x + dx;
+      const ht = (cx) => `<g transform="translate(${cx} ${y}) scale(${K}) translate(${-cx} ${-y})"><path d="M${cx},${y + 15} C${cx - 10},${y + 8} ${cx - 19},${y + 1} ${cx - 19},${y - 7} C${cx - 19},${y - 14} ${cx - 13},${y - 18} ${cx - 8},${y - 18} C${cx - 4},${y - 18} ${cx - 1},${y - 15} ${cx},${y - 12} C${cx + 1},${y - 15} ${cx + 4},${y - 18} ${cx + 8},${y - 18} C${cx + 13},${y - 18} ${cx + 19},${y - 14} ${cx + 19},${y - 7} C${cx + 19},${y + 1} ${cx + 10},${y + 8} ${cx},${y + 15} Z" stroke-width="${(4.4 / K).toFixed(2)}"/></g>`;
+      return `<g fill="none" stroke="${BROWN}" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">${ht(L)}${ht(R)}<path d="M${(L + 19 * K).toFixed(1)} ${y - 8} Q${x} ${y - 12} ${(R - 19 * K).toFixed(1)} ${y - 8}"/></g>`;
+    }
+    const dx = dx0 * (ON || 1.08), L = x - dx, R = x + dx;
+    const r = 16 * K * SZ;
+    return `<g fill="none" stroke="${BROWN}" stroke-width="4"><circle cx="${L}" cy="${y}" r="${r}"/><circle cx="${R}" cy="${y}" r="${r}"/>` +
+      `<path d="M${(L + r).toFixed(1)} ${y - 2} Q${x} ${y - 8} ${(R - r).toFixed(1)} ${y - 2}" stroke-linecap="round"/></g>`;
+  }
+  // Outfit (batch 10): none, the overalls (Tumble's own) or the sundress, for everyone but Rosie. Tumble's own overalls
+  // stay his usual. More colours and patterns once Jaime picks from the swatch sheet.
+  // the outfits (Jaime approved the swatches, batch 12): 8 overalls (all with Tumble's yellow buttons and stitching) and
+  // 8 sundresses, solids and a few simple patterns. n1 is the cloth (a colour or a pattern), n2 the pockets or the hem trim.
+  const PAT = {
+    gingham: (id, c) => `<pattern id="${id}" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="${c}"/><rect width="5" height="10" fill="#fff" opacity=".45"/><rect width="10" height="5" fill="#fff" opacity=".45"/></pattern>`,
+    dots: (id, c, d) => `<pattern id="${id}" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="${c}"/><circle cx="3" cy="3" r="2.1" fill="${d}"/><circle cx="9" cy="9" r="2.1" fill="${d}"/></pattern>`,
+    flowers: (id, c, f) => `<pattern id="${id}" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="${c}"/>` + [[4, 4], [12, 12]].map(([x, y]) =>
+      [0, 72, 144, 216, 288].map((a) => `<circle cx="${(x + Math.sin(a * Math.PI / 180) * 2).toFixed(2)}" cy="${(y - Math.cos(a * Math.PI / 180) * 2).toFixed(2)}" r="1.5" fill="${f}"/>`).join("") + `<circle cx="${x}" cy="${y}" r="1.1" fill="#ffd166"/>`).join("") + `</pattern>`,
+    stripes: (id, c, s2) => `<pattern id="${id}" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="${c}"/><rect width="8" height="3.6" fill="${s2}"/></pattern>`,
+    vstripes: (id, c, s2) => `<pattern id="${id}" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="${c}"/><rect width="3.6" height="8" fill="${s2}"/></pattern>`,
+  };
+  const pat = (kind, id, ...a) => ({ defs: PAT[kind](id, ...a), n1: `url(#${id})` });
+  // (batch 13) outfits with sleeves, from the approved mock-ups: a sleeve is a band of colour on the upper arm, inside the
+  // arm's outline, with a cuff line; a seam line runs from the shoulder to the armpit. Colours are @tokens@.
+  {
+    const O = "#7a4e32";
+    const BODY = "M70,158 C60,182 56,206 60,222 C63,236 90,238 96,230 L104,230 C110,238 137,236 140,222 C144,206 140,182 130,158 Z";
+    const ARMS = "M84,159 C66,157 50,167 40,181 C34,190 28,196 30,204 C32,212 42,214 46,208 C50,203 54,196 60,190 Z M116,159 C134,157 150,167 160,181 C166,190 172,196 170,204 C168,212 158,214 154,208 C150,203 146,196 140,190 Z";
+    const ZONE = "M36,163 L65,197 L120,150 L80,108 Z M164,163 L135,197 L80,150 L120,108 Z";
+    const SEAM = `<path d="M84,159 L60,190 M116,159 L140,190" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>`;
+    const sleeves = (c) => `<defs><clipPath id="arm"><path d="${ARMS}"/></clipPath></defs><g clip-path="url(#arm)"><path d="${ZONE}" fill="${c}"/>` +
+      `<path d="M34,161 L68,200 M166,161 L132,200" stroke="${O}" stroke-width="4"/></g>` + SEAM;
+    const offArms = (inner, id) => `<defs><mask id="${id}m" maskUnits="userSpaceOnUse" x="0" y="100" width="200" height="160"><rect x="0" y="100" width="200" height="160" fill="#fff"/><path d="${ARMS}" fill="#000"/></mask></defs><g mask="url(#${id}m)">${inner}</g>`;
+    const inBody = (inner, id) => `<defs><clipPath id="${id}"><path d="${BODY}"/></clipPath></defs><g clip-path="url(#${id})">${inner}</g>`;
+    const OUT = window.OUTFITS = window.OUTFITS || {};
+    // (batch 14) the shared overalls, redrawn: a shorter bib with straps up over the shoulders, the waist a little lower,
+    // and the waistband drawn after the bib so no hairline of it peeks out underneath. Tumble's own wear it too (2026-12-23).
+    OUT.overalls = inBody(
+      `<path d="M40,203 H160 L150,226 C142,218 108,218 100,230 C92,218 58,218 50,226 Z" fill="@n1@"/>` +
+      `<path d="M150,226 C142,218 108,218 100,230 C92,218 58,218 50,226" fill="none" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>` +
+      `<path d="M84,182 L79,156 M116,182 L121,156" stroke="${O}" stroke-width="9" stroke-linecap="round"/><path d="M84,182 L79,156 M116,182 L121,156" stroke="@n1@" stroke-width="4.6" stroke-linecap="round"/>` +
+      `<path d="M48,203 H76 M124,203 H152" stroke="${O}" stroke-width="3.4"/>` +
+      `<path d="M76,205 V183 C76,180 78,178 81,178 H119 C122,178 124,180 124,183 V205" fill="@n1@" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>` +
+      `<path d="M81,201 V185 C81,184 82,183 83,183 H117 C118,183 119,184 119,185 V201" fill="none" stroke="#f7d46a" stroke-width="1.8" stroke-dasharray="4 4"/>` +
+      `<rect x="90" y="186" width="20" height="12" rx="3" fill="@n2@" stroke="${O}" stroke-width="2.6"/>` +
+      `<circle cx="84" cy="183" r="3.4" fill="#f7d46a" stroke="${O}" stroke-width="2"/><circle cx="116" cy="183" r="3.4" fill="#f7d46a" stroke="${O}" stroke-width="2"/>` +
+      `<path d="M56,210 H144" stroke="#f7d46a" stroke-width="1.8" stroke-dasharray="4 4"/>` +
+      `<path d="M100,215 V229" stroke="${O}" stroke-width="3" stroke-linecap="round"/>`, "ovs");
+    // a striped tee (@t1@ with @t2@ stripes) under the overalls (@n1@, @n2@)
+    OUT["tee-overalls"] = `<defs><pattern id="TS" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="@t1@"/><rect width="9" height="4" fill="@t2@"/></pattern></defs>` +
+      sleeves("url(#TS)") + inBody(`<rect x="40" y="150" width="120" height="56" fill="url(#TS)"/>`, "tb") + SEAM + (OUT.overalls || "");
+    // (batch 14) the sundress is sleeveless: its sides follow the arms' inner edges (so its own outline is the arm line),
+    // and the arm shape comes out of it, so the arms always hang in front
+    // (batch 14, Jaime's idea) and the arm's own outline is drawn over the dress where the arm crosses it, as thick as the
+    // arm's outline everywhere else, so the crease between arm and dress reads like a bare friend's
+    const armLine = (region, id) => `<defs><mask id="${id}" maskUnits="userSpaceOnUse" x="-10" y="100" width="220" height="160"><path d="${region}" fill="#fff"/><path d="${ARMS}" fill="#000"/></mask></defs>` +
+      `<path d="${ARMS}" fill="none" stroke="${O}" stroke-width="10" stroke-linejoin="round" mask="url(#${id})"/>`;
+    if (OUT.sundress && !OUT.sundress.includes('id="sdam"')) OUT.sundress = offArms(OUT.sundress, "sda") + armLine("M68,180 H132 L141,192 L150,240 H50 L59,192 Z", "sdal");
+    if (OUT["sundress-skirt"] && !OUT["sundress-skirt"].includes('id="skam"')) OUT["sundress-skirt"] = offArms(OUT["sundress-skirt"], "ska") + armLine("M57,194 H143 L150,240 H50 Z", "skal");
+    // (batch 14) denim: the same dress with classic yellow stitching under the neckline and above the hem trim
+    const STITCH = (d) => `<path d="${d}" fill="none" stroke="#f7d46a" stroke-width="1.8" stroke-dasharray="4 4"/>`;
+    OUT["sundress-denim"] = (OUT.sundress || "") + STITCH("M71,185 H129");
+    OUT["sundress-denim-skirt"] = (OUT["sundress-skirt"] || "") + STITCH("M60,206.5 C80,211.5 120,211.5 140,206.5");
+    // (batch 14) the vest: one piece with a V neck that closes at a point, two buttons below it on the opening line; the
+    // shorts end above the feet like the overalls' legs. @v1@ is the vest, @v2@ the shorts.
+    const LEGS = "M40,206 H160 L150,226 C142,218 108,218 100,230 C92,218 58,218 50,226 Z";
+    OUT.vest = sleeves("@v3@") + offArms(inBody(`<rect x="40" y="150" width="120" height="60" fill="@v3@"/>` +
+      `<path d="${LEGS}" fill="@v2@"/><path d="M150,226 C142,218 108,218 100,230 C92,218 58,218 50,226" fill="none" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>` +
+      `<path d="M100,213 V229" stroke="${O}" stroke-width="3" stroke-linecap="round"/>` +
+      `<path d="M40,150 H74 L100,191 L126,150 H160 V207 H40 Z" fill="@v1@" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>` +
+      `<path d="M100,191 V206" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/><path d="M48,206 H152" stroke="${O}" stroke-width="3.4"/>` +
+      `<circle cx="100" cy="196.5" r="2.5" fill="#ffd166" stroke="${O}" stroke-width="1.6"/><circle cx="100" cy="202.5" r="2.5" fill="#ffd166" stroke="${O}" stroke-width="1.6"/>`, "vb"), "vb") + SEAM;
+    OUT["collar-dress"] = sleeves("@n1@") + inBody(`<path d="M40,150 H160 V214 C130,221 70,221 40,214 Z" fill="@n1@"/><path d="M40,214 C70,221 130,221 160,214" fill="none" stroke="${O}" stroke-width="3.6"/>` +
+      `<circle cx="100" cy="184" r="3.8" fill="#fffaf2" stroke="${O}" stroke-width="2.2"/><circle cx="100" cy="194" r="3.8" fill="#fffaf2" stroke="${O}" stroke-width="2.2"/>`, "cd") + SEAM +
+      `<path d="M100,164 C100,172 93,177 86,177 C78,177 73,172 72,164 Z M100,164 C100,172 107,177 114,177 C122,177 127,172 128,164 Z" fill="#fffaf2" stroke="${O}" stroke-width="3.2" stroke-linejoin="round"/>`;
+  }
+  const OUTFIT_SHARED = [
+    ["ov-denim", "Overalls, denim", "overalls", { n1: "#6f9fd8", n2: "#5b88c2" }], ["ov-navy", "Overalls, navy", "overalls", { n1: "#56709f", n2: "#46608c" }],
+    ["ov-tomato", "Overalls, tomato", "overalls", { n1: "#ee8079", n2: "#d9655e" }], ["ov-mint", "Overalls, mint", "overalls", { n1: "#8fd3bd", n2: "#72bea5" }],
+    ["ov-mustard", "Overalls, mustard", "overalls", { n1: "#ebb54a", n2: "#d29a35" }], ["ov-sage", "Overalls, sage", "overalls", { n1: "#a9c99a", n2: "#8fb37f" }],
+    ["ov-gingham", "Overalls, red gingham", "overalls", { n2: "#d8433b" }, pat("gingham", "pog", "#e5534b")],
+    ["ov-ticking", "Overalls, ticking stripes", "overalls", { n2: "#7fa7d6" }, pat("stripes", "pot", "#fff4dc", "#7fa7d6")],
+    ["sd-coral", "Sundress, coral", "sundress", { n1: "#ff9f8a", n2: "#fff4dc" }], ["sd-sky", "Sundress, sky", "sundress", { n1: "#9fcbf0", n2: "#fff4dc" }],
+    ["sd-butter", "Sundress, butter", "sundress", { n1: "#f7d36e", n2: "#fff4dc" }], ["sd-mint", "Sundress, mint", "sundress", { n1: "#9fdcc6", n2: "#fff4dc" }],
+    ["sd-cherry", "Sundress, cherry dots", "sundress", { n2: "#fff4dc" }, pat("dots", "psd", "#e5534b", "#fffaf2")],
+    ["sd-gingham", "Sundress, sky gingham", "sundress", { n2: "#fff4dc" }, pat("gingham", "psg", "#6fa8de")],
+    ["sd-flowers", "Sundress, little flowers", "sundress", { n2: "#9fdcc6" }, pat("flowers", "psf", "#fff4dc", "#ff9f8a")],
+    ["sd-stripes", "Sundress, peach stripes", "sundress", { n2: "#ff9f8a" }, pat("stripes", "pss", "#fff4dc", "#ffb59a")],
+    // (batch 14) more sundresses
+    ["sd-navydots", "Sundress, navy dots", "sundress", { n2: "#fff4dc" }, pat("dots", "psn", "#56709f", "#fffaf2")],
+    ["sd-mintging", "Sundress, mint gingham", "sundress", { n2: "#fff4dc" }, pat("gingham", "psm", "#5fb487")],
+    ["sd-lemonging", "Sundress, lemon gingham", "sundress", { n2: "#fff4dc" }, pat("gingham", "psl", "#f2c94c")],
+    ["sd-redflowers", "Sundress, red flowers", "sundress", { n2: "#9fdcc6" }, pat("flowers", "psr", "#fff4dc", "#e5534b")],
+    ["sd-tomato", "Sundress, tomato", "sundress", { n1: "#ee6b5f", n2: "#fff4dc" }], ["sd-sage", "Sundress, sage", "sundress", { n1: "#a3b98a", n2: "#fff4dc" }],
+    ["sd-denim", "Sundress, denim", "sundress-denim", { n1: "#6f9fd8", n2: "#fff4dc" }],
+    ["sd-butterstripes", "Sundress, butter stripes", "sundress", { n2: "#f2c94c" }, pat("stripes", "psb", "#fff4dc", "#f7d36e")],
+    ["sd-skydots", "Sundress, sky dots", "sundress", { n2: "#fff4dc" }, pat("dots", "psk", "#9fcbf0", "#fffaf2")],
+    ["sd-cherryflowers", "Sundress, cherry flowers", "sundress", { n2: "#ff9f8a" }, pat("flowers", "psc", "#e5534b", "#fffaf2")],
+    ["ov-brown", "Overalls, corduroy brown", "overalls", { n1: "#a0714f", n2: "#8a5f40" }], ["ov-cream", "Overalls, cream", "overalls", { n1: "#f3e3c3", n2: "#e2cda5" }],
+    // (batch 14) the striped tee in four colours, all under denim overalls, plus blue stripes under mustard
+    ["tee-red", "Red-striped tee, denim overalls", "tee-overalls", { t1: "#fff4dc", t2: "#e5534b", n1: "#6f9fd8", n2: "#5b88c2" }],
+    ["tee-yellow", "Yellow-striped tee, denim overalls", "tee-overalls", { t1: "#fff4dc", t2: "#f2c94c", n1: "#6f9fd8", n2: "#5b88c2" }],
+    ["tee-blue", "Blue-striped tee, denim overalls", "tee-overalls", { t1: "#fff4dc", t2: "#56709f", n1: "#6f9fd8", n2: "#5b88c2" }],
+    ["tee-green", "Green-striped tee, denim overalls", "tee-overalls", { t1: "#fff4dc", t2: "#5fb487", n1: "#6f9fd8", n2: "#5b88c2" }],
+    ["tee-blue-mustard", "Blue-striped tee, mustard overalls", "tee-overalls", { t1: "#fff4dc", t2: "#56709f", n1: "#ebb54a", n2: "#d29a35" }],
+    ["tee-red-navy", "Red-striped tee, navy overalls", "tee-overalls", { t1: "#fff4dc", t2: "#e5534b", n1: "#56709f", n2: "#46608c" }],
+    ["tee-yellow-sage", "Yellow-striped tee, sage overalls", "tee-overalls", { t1: "#fff4dc", t2: "#f2c94c", n1: "#a9c99a", n2: "#8fb37f" }],
+    ["tee-green-mustard", "Green-striped tee, mustard overalls", "tee-overalls", { t1: "#fff4dc", t2: "#5fb487", n1: "#ebb54a", n2: "#d29a35" }],
+    ["tee-blue-tomato", "Blue-striped tee, tomato overalls", "tee-overalls", { t1: "#fff4dc", t2: "#56709f", n1: "#ee8079", n2: "#d9655e" }],
+    ["tee-red-mustard", "Red-striped tee, mustard overalls", "tee-overalls", { t1: "#fff4dc", t2: "#e5534b", n1: "#ebb54a", n2: "#d29a35" }],
+    ["vest", "Vest and shorts", "vest", { v1: "#7fa7d6", v2: "#56709f" }],
+    ...[["red, navy shorts", "#e5534b", "#56709f"], ["mustard, brown shorts", "#ebb54a", "#8a5f40"], ["sage, brown shorts", "#a3b98a", "#8a5f40"],
+      ["navy, denim shorts", "#56709f", "#6f9fd8"], ["grey, navy shorts", "#a9a6b2", "#56709f", "#fdfdfb"], ["charcoal, grey shorts", "#6e6a78", "#a9a6b2", "#fdfdfb"], ["tomato, denim shorts", "#ee8079", "#6f9fd8"], ["green, cream shorts", "#5fb487", "#e2cda5"]]
+      .map(([n, v1, v2, v3]) => ["vest-" + n.split(",")[0], "Vest, " + n, "vest", v3 ? { v1, v2, v3 } : { v1, v2 }]),
+    // (batch 14) vertical stripes
+    ["vest-bluestripe", "Vest, blue stripes, navy shorts", "vest", { v1: "url(#pvb)", v2: "#56709f" }, { defs: PAT.vstripes("pvb", "#fff4dc", "#7fa7d6") }],
+    ["vest-redstripe", "Vest, red stripes, denim shorts", "vest", { v1: "url(#pvr)", v2: "#6f9fd8" }, { defs: PAT.vstripes("pvr", "#fff4dc", "#e5534b") }],
+    ...[["sky", "#7fb0e6"], ["cherry", "#e5534b"], ["mint", "#8fd0a8"], ["butter", "#f2c94c"], ["navy", "#56709f"], ["coral", "#f28a6b"], ["sage", "#a3b98a"], ["rose", "#f29bb0"]]
+      .map(([n, c]) => ["cd-" + n, "Round-collar dress, " + n, "collar-dress", { n1: c }]),
+  ].map(([id, label, key, nc, P]) => [id, label, key, P && P.n1 ? Object.assign({}, nc, { n1: P.n1 }) : nc, P && P.defs]);
+  for (const f of FRIENDS) {
+    if (f.id === "rosie") continue;
+    let p = f.pieces.find((x) => x.id === "overalls");
+    if (p) {   // Tumble: his own overalls first, then the sundresses
+      // (Jaime, 2026-12-23) his own four colours in the same strapped overalls as everyone's, so overalls look alike everywhere
+      p.marker = "OUTFIT"; for (const o of p.options) Object.assign(o, { label: "Overalls, " + o.label.toLowerCase(), outfit: "overalls", nc: { n1: o.c.ov, n2: o.c.ovp }, mine: true });
+      for (const [id, label, key, nc, defs] of OUTFIT_SHARED) if (!["ov-denim", "ov-tomato", "ov-mint", "ov-mustard"].includes(id)) p.options.push({ id, label, outfit: key, nc, defs });
+      p.options.push({ id: "none", label: "No outfit", f: "none" });
+    } else {
+      p = { id: "outfit", label: "Outfit", marker: "OUTFIT", options: [{ id: "none", label: "No outfit", f: "none" }]
+        .concat(OUTFIT_SHARED.map(([id, label, key, nc, defs]) => ({ id, label, outfit: key, nc, defs }))) };
+      f.pieces.splice(Math.min(3, f.pieces.length), 0, p);
+    }
+    p.label = "Outfit"; p.crop = `${f.dx + 44} 140 112 104`;
+
+  }
+  // ---------------- crossover things to hold (Jaime, batch 11): everyone but Rosie (a teapot has no paws) ----------------
+  // One thing in the paw at a time, so the four sit in the same In paw tab as a friend's own item (Tumble's sock,
+  // Leelee's dim sum, Skunky's cookie, Lion's chess piece...). window.HELD draws each with the paw at 0,0; PAW is where
+  // that paw is on each friend (the house kit's right paw by default).
+  // Cookie Box's cookies (its own art, drawn into window.HELD by tools/gen.html), one tile each (Jaime, 2026-12-23).
+  // Skunky has the whole bakery; everyone else a sampler: each iced shape once, each icing once, and the specials.
+  const CK_SHAPES = ["scallop", "heart", "teddy", "flower"], CK_FIN = { sprinkle: "Sprinkly iced", chocDip: "Chocolate-dipped", chocStripe: "Stripy iced", pinkLace: "Pink iced" };
+  const CK_SPECIAL = [["jamSwirl", "Jam swirl"], ["cocoaTeddy", "Cocoa teddy"], ["chocChip", "Chocolate chip cookie"], ["pbCross", "Peanut butter cookie"], ["pinwheel", "Pinwheel cookie"], ["macadamia", "Macadamia cookie"]];
+  const cookieOpt = (k, label) => ({ id: "cookie-" + k, label, f: "none", held: "cookie-" + k, cookie: true });
+  // Hazel's and Skunky's paws are a little bigger than the house size: a cookie grows with the paw holding it
+  const GROWN = { hazel: 1.0208, skunky: 1.0208 };
+  const ALL_COOKIES = [];
+  for (const sh of CK_SHAPES) for (const [fk, adj] of Object.entries(CK_FIN)) ALL_COOKIES.push(cookieOpt(`${sh}-${fk}`, `${adj} ${sh}`));
+  for (const [k, label] of CK_SPECIAL) ALL_COOKIES.push(cookieOpt(k, label));
+  const SAMPLER = ["heart-sprinkle", "teddy-chocDip", "flower-chocStripe", "scallop-pinkLace", ...CK_SPECIAL.map(([k]) => k)].map((k) => "cookie-" + k);
+  for (const f of FRIENDS) for (const p of f.pieces) if (p.options === "COOKIES") {
+    p.options = ALL_COOKIES.map((o) => Object.assign({}, o)).concat([{ id: "none", label: "No cookie", f: "none" }]);
+    p.home = p.options.find((o) => o.id === "none");   // (Jaime, 2026-12-23) no cookie of her own: same In paw as everyone
+  }
+  // (Jaime, 2026-12-24) a teacup to hold: a cup on its saucer with a wisp of steam, in three colours. It isn't from a
+  // game, so it's drawn here in house style (not by tools/gen.html), with the paw at 0,0 like the rest of window.HELD.
+  const TEACUPS = [["cream", "Cream teacup", "#fff4dc", "#ff9f8a"], ["mint", "Mint teacup", "#a9dfcb", "#fff4dc"], ["sky", "Sky teacup", "#a9d0f0", "#fff4dc"]];
+  const teacup = (cup, band) => { const O = "#7a4e32";
+    return `<g transform="translate(4 -5)"><path d="M-2,-17 C-7,-21 3,-25 -2,-30" fill="none" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<ellipse cx="0" cy="13" rx="21" ry="5.5" fill="${cup}" stroke="${O}" stroke-width="3.2"/>` +
+      `<path d="M13,-3 C25,-5 24,9 10,7" fill="none" stroke="${O}" stroke-width="8" stroke-linecap="round"/><path d="M13,-3 C25,-5 24,9 10,7" fill="none" stroke="${cup}" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<path d="M-15,-8 H15 C15,5 9,13 0,13 C-9,13 -15,5 -15,-8 Z" fill="${cup}" stroke="${O}" stroke-width="3.2" stroke-linejoin="round"/>` +
+      `<path d="M-12.5,1 C-6,5 6,5 12.5,1" fill="none" stroke="${band}" stroke-width="3" stroke-linecap="round"/>` +
+      `<ellipse cx="0" cy="-8" rx="15" ry="4.2" fill="#d9995a" stroke="${O}" stroke-width="3.2"/></g>`; };
+  if (window.HELD) for (const [k, , cup, band] of TEACUPS) window.HELD["teacup-" + k] = teacup(cup, band);
+  const HELD_OPTS = [["blimp", "Breezy's blimp"], ["letter", "Parcel Post letter"], ["wand", "Star wand"], ["yarn", "Ball of yarn"], ["lantern", "Paper lantern"],
+    ...TEACUPS.map(([k, label]) => ["teacup-" + k, label])];
+  const PAW = { hazel: [168, 206], skunky: [168, 206], lion: [166, 202], gator: [166, 202], tumble: [168, 204], rosie: null };
+  for (const f of FRIENDS) {
+    if (PAW[f.id] === null) continue;
+    f.paw = PAW[f.id] || [168, 200];
+    let p = f.pieces.find((x) => x.marker === "ITEM" && x.id !== "finish");
+    if (!p) { p = { id: "hand", marker: "ITEM", options: [{ id: "none", label: "Nothing in hand", f: "none" }] }; f.pieces.push(p); }
+    p.label = "In paw"; p.crop = `${f.paw[0] - 64} ${f.paw[1] - 66} 112 112`;
+    for (const o of p.options) if (o.id === "none") o.label = "Nothing in paw";
+    const at = p.options.findIndex((o) => o.id === "none"), opts = HELD_OPTS.map(([k, label]) => ({ id: "held-" + k, label, f: "none", held: k,
+      crop: k === "blimp" ? `${f.paw[0] - 70} ${f.paw[1] - 230} 108 108` : k === "wand" || k === "lantern" ? `${f.paw[0] - 64} ${f.paw[1] - 100} 112 112` : null }));
+    // after their own items, before "nothing"; where nothing is the usual (a new tab, or Jingles' empty paws) it stays first
+    p.options.splice(at <= 0 ? p.options.length : at, 0, ...opts);
+    // Cheese's saltine cracker, after the seed (Jaime, batch 12)
+    if (f.id === "cheese") p.options.splice(1, 0, { id: "cracker", label: "Cracker", f: "none", held: "cracker" });
+    // and a cookie sampler from Cookie Box, after everything else (Skunky has the whole bakery already)
+    if (!p.options.some((o) => o.held && o.held.startsWith("cookie-"))) {
+      const n = p.options.findIndex((o) => o.id === "none");
+      p.options.splice(n <= 0 ? p.options.length : n, 0, ...SAMPLER.map((id) => Object.assign({}, ALL_COOKIES.find((o) => o.id === id))));
+    }
+    // a cookie's tile shows just the cookie and the paw (its centre is just left of and 8 above the paw, 66 across)
+    f.grown = GROWN[f.id] || 0;
+    const k = f.grown || 1;
+    for (const o of p.options) if (o.cookie) o.crop = `${(f.paw[0] - 0.7 * k - 44 * k).toFixed(1)} ${(f.paw[1] - 8 * k - 44 * k).toFixed(1)} ${(88 * k).toFixed(1)} ${(88 * k).toFixed(1)}`;
+  }
+  // every friend's tabs in one order: their own colour tabs first, then Head, Glasses, Neck, Outfit, In paw
+  // (batch 14) charm bracelets, on the left forearm just above the paw (the other paw holds props). Drawn over the arm,
+  // in the outfit's own drawing frame, so they line up on friends drawn bigger too.
+  const WRIST = {};
+  {
+    const O = "#7a4e32";
+    const pt = (t) => { const x = (1 - t) * (1 - t) * 37 + 2 * (1 - t) * t * 46 + t * t * 58, y = (1 - t) * (1 - t) * 185 + 2 * (1 - t) * t * 194 + t * t * 192; return [x.toFixed(1), y.toFixed(1)]; };
+    const string = `<path d="M37,185 Q46,194 58,192" fill="none" stroke="${O}" stroke-width="2"/>`;
+    const beads = (cols, r) => [0, 0.2, 0.4, 0.6, 0.8, 1].map((t, i) => { const [x, y] = pt(t); return `<circle cx="${x}" cy="${y}" r="${r}" fill="${cols[i % cols.length]}" stroke="${O}" stroke-width="1.6"/>`; }).join("");
+    const heart = (x, y, c) => `<path d="M${x},${y + 7} C${x - 5},${y + 3} ${x - 7},${y} ${x - 4.8},${y - 2.2} C${x - 3},${y - 4} ${x - 0.8},${y - 2.8} ${x},${y - 1} C${x + 0.8},${y - 2.8} ${x + 3},${y - 4} ${x + 4.8},${y - 2.2} C${x + 7},${y} ${x + 5},${y + 3} ${x},${y + 7} Z" fill="${c}" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>`;
+    const starAt = (x, y, c) => `<path d="${[...Array(10)].map((_, i) => { const r = i % 2 ? 2.2 : 5, a = -Math.PI / 2 + i * Math.PI / 5; return (i ? "L" : "M") + (x + r * Math.cos(a)).toFixed(1) + "," + (y + r * Math.sin(a)).toFixed(1); }).join(" ")} Z" fill="${c}" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>`;
+    // (batch 14) turned about 12 degrees so the band sits square across the forearm
+    const turn = (g) => `<g transform="rotate(12 47 190)">${g}</g>`;
+    WRIST.charmbeads = turn(string + beads(["#ff9f8a", "#f7d36e", "#7fb6e8", "#8fd3bd"], 2.8));
+    WRIST.pearls = turn(string + beads(["#fffaf2"], 2.7));
+    WRIST.goldstar = turn(`<path d="M37,185 Q46,194 58,192" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="M37,185 Q46,194 58,192" fill="none" stroke="#e8bd4f" stroke-width="2.6" stroke-linecap="round"/>`);
+    // little shapes on a string: a flower, a heart, a star, between small beads
+    const flowerAt = (x, y, c) => [0, 72, 144, 216, 288].map((a) => `<circle cx="${(x + Math.sin(a * Math.PI / 180) * 2.1).toFixed(1)}" cy="${(y - Math.cos(a * Math.PI / 180) * 2.1).toFixed(1)}" r="1.7" fill="${c}" stroke="${O}" stroke-width="1"/>`).join("") + `<circle cx="${x}" cy="${y}" r="1.2" fill="#ffd166"/>`;
+    const smallHeart = (x, y, c) => `<path d="M${x},${y + 3.2} C${x - 2.6},${y + 1.4} ${x - 3.6},${y - 0.4} ${x - 2.4},${y - 1.8} C${x - 1.4},${y - 2.8} ${x - 0.4},${y - 2.1} ${x},${y - 1.1} C${x + 0.4},${y - 2.1} ${x + 1.4},${y - 2.8} ${x + 2.4},${y - 1.8} C${x + 3.6},${y - 0.4} ${x + 2.6},${y + 1.4} ${x},${y + 3.2} Z" fill="${c}" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/>`;
+    const smallStar = (x, y, c) => `<path d="${[...Array(10)].map((_, i) => { const r = i % 2 ? 1.6 : 3.6, a = -Math.PI / 2 + i * Math.PI / 5; return (i ? "L" : "M") + (x + r * Math.cos(a)).toFixed(1) + "," + (y + r * Math.sin(a)).toFixed(1); }).join(" ")} Z" fill="${c}" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/>`;
+    const dot = (t, c) => { const [x, y] = pt(t); return `<circle cx="${x}" cy="${y}" r="1.7" fill="${c}" stroke="${O}" stroke-width="1.2"/>`; };
+    const at = (t, fn, c) => { const [x, y] = pt(t); return fn(+x, +y, c); };
+    // each round bead its own colour: [b0, b1, b2, b3], or one colour for all four
+    const shapes = (b) => { const c = Array.isArray(b) ? b : [b, b, b, b];
+      return turn(string + dot(0, c[0]) + at(0.2, flowerAt, "#ff9f8a") + dot(0.38, c[1]) + at(0.52, smallHeart, "#ff7f9c") + dot(0.68, c[2]) + at(0.84, smallStar, "#ffd166") + dot(1, c[3])); };
+    // Jaime's pick: blue, teal, purple and green beads between the flower, heart and star
+    const MIX = ["#7fb6e8", "#5fb4a8", "#9b86cf", "#7cc47f"];
+    WRIST.shapes = shapes(MIX);
+    // (batch 14) the matching necklace: the same flower, heart and star, a little bigger, on the necklace string
+    if (window.NECKS) {
+      const nx = (t) => [(1 - t) * (1 - t) * 72 + 2 * (1 - t) * t * 100 + t * t * 128, (1 - t) * (1 - t) * 160 + 2 * (1 - t) * t * 188 + t * t * 160];
+      const big = (t, fn, c) => { const [x, y] = nx(t); return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(1.45) translate(${(-x).toFixed(1)} ${(-y).toFixed(1)})">${fn(x, y, c)}</g>`; };
+      const bead = (t, c) => { const [x, y] = nx(t); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="${c}" stroke="${O}" stroke-width="1.6"/>`; };
+      NECKS.shapes = `<path d="M72,160 Q100,188 128,160" fill="none" stroke="${O}" stroke-width="2"/>` +
+        bead(0, MIX[0]) + bead(0.13, MIX[1]) + big(0.27, flowerAt, "#ff9f8a") + bead(0.4, MIX[2]) + big(0.5, smallHeart, "#ff7f9c") +
+        bead(0.6, MIX[3]) + big(0.73, smallStar, "#ffd166") + bead(0.87, MIX[0]) + bead(1, MIX[1]);
+    }
+  }
+  for (const f of FRIENDS) {
+    if (f.id === "rosie" || f.pieces.some((p) => p.id === "wrist")) continue;
+    f.pieces.push({ id: "wrist", label: "Wrist", marker: "WRIST", crop: `${(f.dx || 0) + 14} 160 70 60`, options: [{ id: "none", label: "Nothing on the wrist", f: "none" },
+      { id: "charmbeads", label: "Beaded bracelet", wrist: "charmbeads" }, { id: "shapes", label: "Little shapes bracelet", wrist: "shapes" },
+      { id: "goldstar", label: "Gold bangle", wrist: "goldstar" }, { id: "pearls", label: "Pearl bracelet", wrist: "pearls" }] });
+  }
+  const SLOT = { HAT: 1, FACE: 2, NECK: 3, OUTFIT: 4, WRIST: 4.5, ITEM: 5 };
+  for (const f of FRIENDS) f.pieces = f.pieces.map((p, i) => [p, i]).sort((a, b) => ((SLOT[a[0].marker] || 0) - (SLOT[b[0].marker] || 0)) || a[1] - b[1]).map(([p]) => p);
+  // (Jaime, 2026-12-23) one order in every tab, the same for every friend:
+  //   1. the bare option ("No hat", "Nothing in hand"...)
+  //   2. the friend's own things: the look they have in their own game first (kept as p.home), then the
+  //      rest of their own, kind by kind, each kind's colours in COLOURS order
+  //   3. the shared things, in the order of that tab's list below: grouped by kind, colours in COLOURS order.
+  // A new shared item goes into its tab's list here; one left out still shows, at the end, with a warning in the console.
+  const ORDER = {
+    HAT: ["party", "party-mint",
+      "cap-red", "cap-butter", "cap-mint", "cap-sky", "cap-navy",
+      "cap-red-cream", "cap-cream-red", "cap-butter-tomato", "cap-mint-cream", "cap-sage-brown", "cap-sky-navy",
+      "flower-red", "flower-coral", "flower", "flower-butter", "flower-mint", "flower-sky", "flower-white", "sprout", "leaf", "leaf2", "leafhat", "lily",
+      "bird-yellow", "bird-blue", "bird-robin",
+      "strawberry", "peach", "orange", "banana", "pineapple", "lime"],
+    FACE: ["round", "square", "heart"],
+    NECK: [// neckerchiefs
+      "knot-red", "knot-sky", "ging-red", "ging-butter", "ging-mint", "ging-sky", "flower-red", "flower-butter", "flower-sky", "dots-red",
+      // bows
+      "ribbon-coral", "ribbon-butter", "ribbon-sky", "bow-coral", "bow-sky",
+      // ties
+      "tie-red", "tie-navy", "tie-stripe",
+      // necklaces
+      "neck-heart", "neck-star", "neck-cherry", "beads", "beads-heart", "shapes", "pearls"],
+    OUTFIT: [// overalls
+      "ov-tomato", "ov-mustard", "ov-mint", "ov-sage", "ov-denim", "ov-navy", "ov-cream", "ov-brown", "ov-gingham", "ov-ticking",
+      // overalls over a striped tee (by the tee's colour)
+      "tee-red", "tee-red-navy", "tee-red-mustard", "tee-yellow", "tee-yellow-sage", "tee-green", "tee-green-mustard",
+      "tee-blue", "tee-blue-tomato", "tee-blue-mustard",
+      // vest and shorts
+      "vest", "vest-red", "vest-tomato", "vest-mustard", "vest-green", "vest-sage", "vest-navy", "vest-grey", "vest-charcoal",
+      "vest-redstripe", "vest-bluestripe",
+      // sundresses: plain, then dots, gingham, stripes, flowers
+      "sd-tomato", "sd-coral", "sd-butter", "sd-mint", "sd-sage", "sd-sky", "sd-denim",
+      "sd-cherry", "sd-skydots", "sd-navydots", "sd-lemonging", "sd-mintging", "sd-gingham", "sd-stripes", "sd-butterstripes",
+      "sd-redflowers", "sd-cherryflowers", "sd-flowers",
+      // round-collar dresses
+      "cd-cherry", "cd-coral", "cd-rose", "cd-butter", "cd-mint", "cd-sage", "cd-sky", "cd-navy"],
+    WRIST: ["charmbeads", "shapes", "goldstar", "pearls"],
+    ITEM: ["held-blimp", "held-letter", "held-wand", "held-yarn", "held-lantern", "held-teacup-cream", "held-teacup-mint", "held-teacup-sky", ...ALL_COOKIES.map((o) => o.id)],
+  };
+  const COLOURS = ["red", "tomato", "ruby", "cherry", "coral", "rose", "rosebud", "pink", "peach", "butter", "yellow", "lemon", "mustard",
+    "gold", "mint", "sage", "green", "meadow", "leaf", "forest", "teal", "sky", "blue", "denim", "navy", "white", "cream", "silver", "brown",
+    "grey", "charcoal"];
+  const colourOf = (o) => { const w = o.label.toLowerCase().split(/[^a-z]+/); const i = w.map((x) => COLOURS.indexOf(x)).find((i) => i >= 0); return i === undefined ? 99 : i; };
+  const kindOf = (o) => o.label.toLowerCase().split(/[^a-z']+/).filter((x) => x && !COLOURS.includes(x) && x !== "and").join(" ");
+  const isShared = (o) => !o.mine && (o.head || o.face || o.neck || o.outfit || o.wrist || (o.held && o.id !== "cracker"));
+  const unlisted = [];
+  for (const f of FRIENDS) for (const p of f.pieces) {
+    p.home = p.home || p.options[0];
+    const list = ORDER[p.marker] || [], none = p.options.filter((o) => o.id === "none");
+    const shared = p.options.filter((o) => o !== p.home && o.id !== "none" && isShared(o));
+    const own = p.options.filter((o) => o !== p.home && o.id !== "none" && !isShared(o));
+    for (const o of shared) if (!list.includes(o.id) && !unlisted.includes(o.id)) unlisted.push(o.id);
+    const kinds = [p.home, ...own].map(kindOf).filter((k, i, a) => a.indexOf(k) === i);
+    const at = (o) => list.includes(o.id) ? list.indexOf(o.id) : list.length;
+    p.options = [...none, ...(p.home.id === "none" ? [] : [p.home]),
+      ...own.map((o, i) => [o, i]).sort((a, b) => kinds.indexOf(kindOf(a[0])) - kinds.indexOf(kindOf(b[0])) || colourOf(a[0]) - colourOf(b[0]) || a[1] - b[1]).map(([o]) => o),
+      ...shared.map((o, i) => [o, i]).sort((a, b) => at(a[0]) - at(b[0]) || a[1] - b[1]).map(([o]) => o)];
+  }
+  if (unlisted.length && typeof console !== "undefined") console.warn("closet: add these to ORDER in closet.js:", unlisted.join(", "));
+  const home = (p) => p.home || p.options[0];
+  function sharedOutfit(o) {
+    let g = (window.OUTFITS || {})[o.outfit] || "";
+    for (const [t, col] of Object.entries(o.nc || {})) g = g.split(`@${t}@`).join(col);
+    g = g.split("@v3@").join("#fff4dc");   // the vest's shirt, cream unless the option says otherwise
+    return g;
+  }
+  function sharedNeck(f, o) {
+    let g = (window.NECKS || {})[o.neck] || "";
+    for (const [t, col] of Object.entries(o.nc || {})) g = g.split(`@${t}@`).join(col);
+    return f.neckT ? `<g transform="${f.neckT}">${g}</g>` : g;
+  }
+  // a shared head piece, placed for this friend
+  function sharedHead(f, key) {
+    let g = (window.HEADS || {})[key] || "";
+    if (/^flower/.test(key)) { const [x, y, r] = f.ear || [146, 66, 20]; g = `<g transform="translate(${x} ${y}) rotate(${r}) scale(1.2)">${g}</g>`; }
+    // the leaf hat lets the ears through: their shapes are cut out of it, and their outline drawn again over it
+    // (outside the head, where an ear's outline shows)
+    if (f.headAt && f.headAt[key]) g = `<g transform="${f.headAt[key]}">${g}</g>`;
+    const C = (window.CAST || {})[f.id] || {};
+    if (key === "leafhat" && C.ears) {
+      // (Jaime, batch 12) only the part of each ear above a line inside the leaf comes through, with a little edge where
+      // it does, so the ear's base stays under the leaf instead of sitting on top of it
+      const R = "M-80,-80 H280 V340 H-80 Z ", LINE = "M10,114 C20,88 58,60 100,54 C142,60 180,88 190,114";
+      const CUT = "M-80,-80 H280 V114 H190 C180,88 142,60 100,54 C58,60 20,88 10,114 H-80 Z";
+      g = `<defs><clipPath id="lhc"><path d="${CUT}"/></clipPath><clipPath id="lhn"><path d="${C.ears}"/></clipPath><clipPath id="lho"><path d="${R}${C.headD}" clip-rule="evenodd"/></clipPath>` +
+        `<mask id="lhm" maskUnits="userSpaceOnUse" x="-80" y="-80" width="360" height="420"><rect x="-80" y="-80" width="360" height="420" fill="#fff"/><path d="${CUT}" fill="#000" clip-path="url(#lhn)"/></mask></defs>` +
+        `<g mask="url(#lhm)">${g}</g><clipPath id="lhx"><path d="${R}${C.ears}" clip-rule="evenodd"/></clipPath>` +
+        `<g clip-path="url(#lhc)"><g clip-path="url(#lho)"><g clip-path="url(#lhx)"><path d="${C.ears}" fill="none" stroke="#7a4e32" stroke-width="10" stroke-linejoin="round"/></g></g></g>` +
+        `<g clip-path="url(#lhn)"><path d="${LINE}" fill="none" stroke="#7a4e32" stroke-width="4" stroke-linecap="round"/></g>`;
+    }
+    return f.hatT ? `<g transform="${f.hatT}">${g}</g>` : g;
+  }
+  const BY = Object.fromEntries(FRIENDS.map((f) => [f.id, f]));
+
+  // ---------------- the usual look: everyday clothes, not the home-game costume (Jaime, 2026-12-22) ----------------
+  // A friend's costume (the conductor's cap, the jester hat, a chef's hat) belongs to their own game. Everywhere else,
+  // and in the closet when nothing is saved, they wear an everyday look; "Back to usual" returns to it. The costume
+  // pieces stay in the closet.
+  // Jaime (2026-12-22): visiting means just themselves, fully bare. Kept: Capy's yuzu, Jingles' nose (part of his
+  // drawing), Rosie (a teapot). Pip's ball comes off cleanly, so it goes too.
+  const VISIT = {
+    tumble: { overalls: "none", sock: "none" },
+    capy: { lei: "none" },
+    baba: { head: "none", neck: "none", hand: "none" },
+    skunky: { head: "none", hand: "none" },
+    leelee: { bow: "none", dimsum: "none" },
+    jingles: { head: "none", ruff: "none", hand: "none" },
+    daisy: { neck: "none", hand: "none" },
+    camel: { head: "none", bag: "none" },
+    snowball: { scarf: "none" },
+    hazel: { head: "none", hand: "none" },
+    lion: { style: "none", hand: "none" },
+    pepper: { head: "none", neck: "none" },
+    pip: { head: "none" },
+    luigi: { bowtie: "none" },
+    cheese: { hand: "none" },
+  };
+  // colour choices for a friend's own hat: choosing one puts the hat back on
+  const HAT_COLOURS = { baba: ["cap"], jingles: ["hat"], hazel: ["band", "flowers"], lion: ["crown", "gem"], camel: ["cap"], pip: ["ball"] };
+  for (const f of FRIENDS) {
+    f.usual = {};
+    for (const p of f.pieces) { const id = VISIT[f.id] && VISIT[f.id][p.id]; f.usual[p.id] = (id && p.options.find((o) => o.id === id)) || home(p); }
+    f.hatColours = HAT_COLOURS[f.id] || [];
+    // (2026-12-23) a hat's colour tabs come right after the Head tab
+    const cols = f.pieces.filter((p) => f.hatColours.includes(p.id)), rest = f.pieces.filter((p) => !cols.includes(p));
+    const h = rest.findIndex((p) => p.marker === "HAT"); if (h >= 0) { rest.splice(h + 1, 0, ...cols); f.pieces = rest; }
+  }
+  const usualOf = (f, p) => f.usual[p.id] || home(p);
+  const hatPiece = (f) => f.hatColours.length ? f.pieces.find((p) => p.marker === "HAT") : null;
+
+  // ---------------- saving ----------------
+  const ls = (() => { try { return window.localStorage; } catch (e) { return null; } })();
+  const readJSON = (k) => { try { return JSON.parse(ls.getItem(k)) || null; } catch (e) { return null; } };
+  // Saves from before the everyday looks (v1) left out pieces still at the home costume. Those pieces are written in
+  // explicitly, so anyone who had saved an outfit sees exactly what they saw before (v2: left out = the everyday look).
+  // (2026-12-23) Skunky's cookie was two pieces, a shape and an icing; now it's one cookie in her paw
+  const oneCookie = (sel, v1) => {
+    if (!sel || typeof sel !== "object" || !("shape" in sel || "finish" in sel || v1)) return false;
+    const sh = sel.shape || (v1 ? "flower" : "none"), fi = sel.finish || "chocDip";
+    delete sel.shape; delete sel.finish;
+    if (!("hand" in sel)) { if (sh !== "none") sel.hand = `cookie-${sh}-${fi}`; else if (v1) sel.hand = "none"; }
+    return true;
+  };
+  const upgrade = (w) => {
+    if (!w || typeof w !== "object" || Array.isArray(w)) return { v: 2 };
+    if (w.v === 2) { if (w.skunky && oneCookie(w.skunky, false)) { upgrade.changed = true; if (!Object.keys(w.skunky).length) delete w.skunky; } return w; }
+    if (w.skunky) oneCookie(w.skunky, true);
+    const out = { v: 2 };
+    for (const [id, sel] of Object.entries(w)) {
+      if (id === "v" || !sel || typeof sel !== "object") continue;
+      const f = BY[id], copy = Object.assign({}, sel);
+      if (f && Object.keys(copy).length) for (const p of f.pieces) if (!(p.id in copy) && usualOf(f, p) !== home(p)) copy[p.id] = home(p).id;
+      out[id] = copy;
+    }
+    return out;
+  };
+  const noGold = (w) => { for (const [id, sel] of Object.entries(w)) if (sel && typeof sel === "object" && sel.face === "gold") { sel.face = "round"; upgrade.changed = true; } return w; };
+  const loadWardrobe = () => { upgrade.changed = false; const raw = readJSON(KEY), w = noGold(upgrade(raw)); return { w, changed: !!raw && (raw.v !== 2 || upgrade.changed) }; };
+  let { w: wardrobe, changed: wasOld } = loadWardrobe();
+  const own = Object.assign({ friend: "tumble", sound: true, seenHow: false }, readJSON(OWN) || {});
+  const saveWardrobe = () => { try { ls.setItem(KEY, JSON.stringify(wardrobe)); } catch (e) { /* private mode: just this visit */ } };
+  // only the closet page writes the upgraded save back (js/visit.js reads it as it is)
+  if (wasOld && !window.__CLOSET_HEADLESS) saveWardrobe();
+  // favourite friends (Jaime, round 3): up to five closet ids, in pinned order, shared with the arcade and the shops
+  const FAV = "cozy.favourites", FAV_MAX = 5;
+  const readFavs = () => { const a = readJSON(FAV); return Array.isArray(a) ? [...new Set(a.filter((id) => typeof id === "string" && BY[id]))].slice(0, FAV_MAX) : []; };
+  let favs = readFavs();
+  const saveFavs = () => { try { if (favs.length) ls.setItem(FAV, JSON.stringify(favs)); else ls.removeItem(FAV); } catch (e) { /* just this visit */ } };
+  const saveOwn = () => { try { ls.setItem(OWN, JSON.stringify(own)); } catch (e) { /* ignore */ } };
+  // the current choice for a piece (the usual look when nothing is saved, or the saved one no longer exists)
+  function chosen(f, p) {
+    const id = wardrobe[f.id] && wardrobe[f.id][p.id];
+    return p.options.find((o) => o.id === id) || usualOf(f, p);
+  }
+  function choose(f, p, o) {
+    const w = Object.assign({}, wardrobe[f.id]);
+    if (o === usualOf(f, p)) delete w[p.id]; else w[p.id] = o.id;
+    if (Object.keys(w).length) wardrobe[f.id] = w; else delete wardrobe[f.id];
+    saveWardrobe();
+  }
+
+  // ---------------- drawing ----------------
+  // every drawing gets its own id prefix: each game's mascot code counts its ids from 1, so two friends on one
+  // page would otherwise share clip ids, and a shared id is what loses a chin line
+  let U = 0;
+  // every id in a drawing made unique: a prefix per drawing, and a number for each repeat inside it (a piece the kit draws
+  // twice, like the neck inside the chin mask, brings its clip ids twice). Its own defs come before its uses, so each
+  // reference points to the copy defined most recently.
+  const uniq = (svg) => {
+    const p = (window.__CLOSET_IDP || "c") + (++U).toString(36) + "_", seen = {}, cur = {};
+    return svg.replace(/ id="([^"]+)"|url\(#([^)]+)\)|href="#([^"]+)"/g, (m, id, u, h) => {
+      if (id) { seen[id] = (seen[id] || 0) + 1; cur[id] = p + id + (seen[id] > 1 ? "_" + seen[id] : ""); return ` id="${cur[id]}"`; }
+      const r = u || h, to = cur[r] || p + r;
+      return u ? `url(#${to})` : `href="#${to}"`;
+    });
+  };
+  // keep the house outline (5 units) at no more than 2.5 px on screen
+  // (batch 13) lines keep their full weight at every size, as each game draws them; thinning them on the big stage
+  // made the cast look less cute
+  const fitStrokes = (svg) => svg;
+  // the friend wearing a set of choices (sel: {pieceId: optionId}); vb crops the picture; px is its width on screen
+  // the transforms in force where a friend's outfit is drawn, so the skirt layer (drawn last, on top of the legs) lines
+  // up exactly with the top half (Tile Garden's Hazel and Skunky are drawn bigger, inside their own groups)
+  const BODY_T = {};
+  function bodyT(svg) {
+    if (svg in BODY_T) return BODY_T[svg];
+    const stack = [];
+    for (const m of svg.slice(0, svg.indexOf("@OUTFIT@")).matchAll(/<(\/?)g\b([^>]*?)(\/?)>/g)) {
+      if (m[3]) continue;
+      if (m[1]) stack.pop(); else { const t = m[2].match(/transform="([^"]*)"/); stack.push(t ? t[1] : ""); }
+    }
+    return (BODY_T[svg] = stack.filter(Boolean).join(" "));
+  }
+  // (batch 14) a piece tucks under the friend's chin: the head's own shape (and its outline) is cut out of it. Most
+  // friends draw their head again over the outfit and neck piece anyway; Skunky and Hazel (drawn bigger in Tile Garden) don't.
+  const HEAD_RE = /<path d="(M100,\d+ C[^"]*)" transform="(translate\([^)]*\))"\/>/g;
+  function underChin(svg, marker, g) {
+    const heads = [...svg.slice(0, svg.indexOf(marker)).matchAll(HEAD_RE)], hd = heads.length && heads[heads.length - 1];
+    if (!hd) return g;
+    return `<defs><mask id="chin" maskUnits="userSpaceOnUse" x="-100" y="-100" width="400" height="450"><rect x="-100" y="-100" width="400" height="450" fill="#fff"/>` +
+      `<path d="${hd[1]}" transform="${hd[2]}" fill="#000" stroke="#000" stroke-width="10"/></mask></defs><g mask="url(#chin)">${g}</g>`;
+  }
+  // the neck piece needs it only where no head is drawn after it
+  const NECK_UNDER = {};
+  const neckUnder = (svg) => svg in NECK_UNDER ? NECK_UNDER[svg] :
+    (NECK_UNDER[svg] = svg.includes("@NECK@") && ![...svg.slice(svg.indexOf("@NECK@")).matchAll(HEAD_RE)].length);
+  function drawFriend(f, sel, vb, px, cls) {
+    const C = window.CAST[f.id];
+    let s = C.svg;
+    const frags = f.frag ? f.frag(sel) : {}, direct = {}; let held = "", skirt = "", wrist = "";
+    for (const p of f.pieces) {
+      const o = p.options.find((x) => x.id === sel[p.id]) || home(p);
+      if (o.f && p.marker) frags[p.marker] = o.f;
+      if (o.head && p.marker) direct[p.marker] = sharedHead(f, o.head);
+      if (o.neck && p.marker) direct[p.marker] = sharedNeck(f, o);
+      if (o.outfit && p.marker) { direct[p.marker] = sharedOutfit(o); if (/^sundress/.test(o.outfit)) skirt = sharedOutfit({ outfit: o.outfit + "-skirt", nc: o.nc }); }
+      if (o.face && p.marker) direct[p.marker] = f.hatT ? `<g transform="${f.hatT}">${glasses(f, o.face)}</g>` : glasses(f, o.face);
+      if (o.c) for (const [t, col] of Object.entries(o.c)) s = s.split(`@${t}@`).join(col);
+      if (o.wrist) wrist = WRIST[o.wrist] || "";
+      if (o.held && f.paw && window.HELD) held = `<g transform="translate(${f.paw[0]} ${f.paw[1]})${o.cookie && f.grown ? ` scale(${f.grown})` : ""}">${HELD[o.held]}</g>`;
+      if (o.defs) s = s.replace(/^(\s*<svg[^>]*>)/, `$1<defs>${o.defs}</defs>`);
+    }
+    if (skirt) s = s.replace("@NECK@", "@SKIRT@@NECK@");
+    for (const [m, key] of Object.entries(frags)) {
+      let frag = (C.frags && C.frags[m] && C.frags[m][key]) || "";
+      // colour tokens can sit inside a part too (Leelee's chopstick tips match her bow)
+      for (const p of f.pieces) { const o = p.options.find((x) => x.id === sel[p.id]) || home(p); if (o.c) for (const [t, col] of Object.entries(o.c)) frag = frag.split(`@${t}@`).join(col); }
+      if (m === "NECK" && neckUnder(C.svg)) frag = underChin(C.svg, "@NECK@", frag);
+      s = s.split(`@${m}@`).join(frag);
+    }
+    // (batch 14) an outfit tucks under the friend's chin: the head's own shape (and its outline) is cut out of it. Most
+    // friends draw their head again over the outfit anyway; Skunky and Hazel (drawn bigger in Tile Garden) don't.
+    if (direct.OUTFIT) direct.OUTFIT = underChin(C.svg, "@OUTFIT@", direct.OUTFIT);
+    if (direct.NECK && neckUnder(C.svg)) direct.NECK = underChin(C.svg, "@NECK@", direct.NECK);
+    for (const [m, g] of Object.entries(direct)) s = s.split(`@${m}@`).join(g);
+    // under an outfit the belly circle goes (Jaime, batch 12: it showed through below Lion's overalls, and read oddly on the cat and bunny)
+    if (direct.OUTFIT) s = s.replace(/<ellipse cx="100" cy="(?:204|199|198)" rx="\d+" ry="\d+" fill="#[0-9a-f]{6}"\/>/g, "");
+    // the skirt layer goes just before the neck piece (same drawing frame as the outfit), so a neckerchief's point hangs
+    // over the dress instead of being covered by it (Jaime, batch 14); drawn last only if a friend has no neck slot
+    if (skirt && s.includes("@SKIRT@")) s = s.replace("@SKIRT@", skirt);
+    else if (skirt) { const T = bodyT(C.svg); s = s.replace(/<\/svg>\s*$/, (T ? `<g transform="${T}">${skirt}</g>` : skirt) + "</svg>"); }
+    s = s.replace("@SKIRT@", "");
+    if (wrist) { const T = C.svg.includes("@OUTFIT@") ? bodyT(C.svg) : ""; s = s.replace(/<\/svg>\s*$/, (T ? `<g transform="${T}">${wrist}</g>` : wrist) + "</svg>"); }
+    if (held) s = s.replace(/<\/svg>\s*$/, held + "</svg>");
+    // the outer <svg> tag only: our own viewBox, class and size (some games put a class or size there already)
+    s = s.replace(/^\s*<svg[^>]*>/, (tag) => tag.replace(/\s(class|width|height|aria-hidden|viewBox)="[^"]*"/g, "")
+      .replace("<svg", `<svg class="${cls || ""}" aria-hidden="true" viewBox="${vb || "0 -40 200 290"}"`));
+    return uniq(fitStrokes(s, px));
+  }
+  const selOf = (f) => Object.fromEntries(f.pieces.map((p) => [p.id, chosen(f, p).id]));
+  // (Jaime, 2026-12-23) the highlighted tile is always what the friend has on. A colour tab for their own hat (Pip's
+  // ball, Baba's cap...) has no tile lit while that hat is off: its tiles show the hat on, and any of them puts it on.
+  const hatOff = (f, p) => { const hp = f.hatColours.includes(p.id) && hatPiece(f); return !!hp && chosen(f, hp) !== home(hp); };
+  const curOf = (f, p) => hatOff(f, p) ? null : chosen(f, p);
+  // what a tile shows: the friend as they are, with that option on (and their hat, for a hat colour; and a partner piece)
+  // (the lit tile is just the friend as they are: its partner piece may since have been changed on its own)
+  const tileSel = (f, p, o, base) => { if (o === curOf(f, p)) return Object.assign({}, base || selOf(f));
+    const hp = f.hatColours.includes(p.id) && hatPiece(f);
+    return Object.assign({}, base || selOf(f), hp ? { [hp.id]: home(hp).id } : {}, o.pair || {}, { [p.id]: o.id }); };
+  // put an option on: false if it's what they already have on
+  function wearOn(f, p, o) {
+    if (curOf(f, p) === o) return false;
+    choose(f, p, o);
+    // a colour for their own hat (Baba's cap, Hazel's hatband) puts the hat back on if it was off
+    const hp = f.hatColours.includes(p.id) && hatPiece(f);
+    if (hp && chosen(f, hp) !== home(hp)) choose(f, hp, home(hp));
+    // a piece that comes with a partner (Jingles' hat and ruff) puts the partner on too
+    if (o.pair) for (const [pid, oid] of Object.entries(o.pair)) { const q = f.pieces.find((x) => x.id === pid); const po = q && q.options.find((x) => x.id === oid); if (po) choose(f, q, po); }
+    return true;
+  }
+
+  // ---------------- sound: Sound Lab's set for the closet (js/sound.js); nothing plays while sound is off ----------------
+  function play(kind, n) { if (!window.CLOSET_SOUND) return; CLOSET_SOUND.on = own.sound; CLOSET_SOUND.play(kind, n); }
+  // Haptics (the iPhone app only; on the website window.cozyHaptic is missing and nothing happens). They follow
+  // their own switch, never the sound switch. select = choosing (a friend, a tab, a wallpaper, lifting a photo),
+  // light = putting a thing on, back to the usual look, pinning up or taking down; medium = a whole new look.
+  const buzz = (kind) => { if (window.cozyHaptic) window.cozyHaptic(kind); };
+  // Jaime (batch 12): no delayed "tucked away" chime after a change, just the one sound per tap
+  const saved = () => {};
+  if (!window.__CLOSET_HEADLESS && window.HOUSE_KIT && HOUSE_KIT.tapSound) HOUSE_KIT.tapSound(() => play("tap"));
+
+  // ---------------- the page ----------------
+  const $ = (id) => document.getElementById(id);
+  let friend = BY[own.friend] || FRIENDS[0];
+  let piece = friend.pieces[0];
+
+  // a favourite (pinned on the Photo wall) wears a tiny heart on their circle's shoulder (Jaime: option B, tucked in a
+  // little so it overlaps the circle)
+  const FAV_BADGE = `<span class="fav-b" title="On the Photo wall"><svg viewBox="0 0 18 17" aria-hidden="true"><path d="M9 15.2 C3.6 11.6 1.6 8.6 1.6 5.9 C1.6 3.4 3.4 1.7 5.5 1.7 C7.1 1.7 8.3 2.6 9 3.9 C9.7 2.6 10.9 1.7 12.5 1.7 C14.6 1.7 16.4 3.4 16.4 5.9 C16.4 8.6 14.4 11.6 9 15.2 Z" fill="#ff8fab" stroke="#7a4e32" stroke-width="1.8" stroke-linejoin="round"/></svg></span>`;
+  function drawPicker() {
+    $("friends").innerHTML = FRIENDS.map((f) =>
+      `<button class="fr${f === friend ? " on" : ""}" data-f="${f.id}" aria-pressed="${f === friend}" aria-label="${f.name}${favs.includes(f.id) ? ", a favourite" : ""}">` +
+      `<span class="ring">${drawFriend(f, selOf(f), f.head, 64)}</span>${favs.includes(f.id) ? FAV_BADGE : ""}<span class="nm">${f.name}</span></button>`).join("");
+    $("friends").querySelectorAll(".fr").forEach((b) => b.onclick = () => pickFriend(BY[b.dataset.f]));
+  }
+  function drawStage(hop) {
+    const w = Math.min(230, $("stage").clientWidth * 0.62 || 200);
+    $("who").innerHTML = drawFriend(friend, selOf(friend), `${friend.dx} -30 200 280`, w, "fig");
+    $("who").style.width = w + "px";
+    if (hop && !reduced()) { const fig = $("who"); fig.classList.remove("hop"); void fig.offsetWidth; fig.classList.add("hop"); }
+  }
+  function drawTabs() {
+    // (Jaime, 2026-12-23) a hat's colour tabs (Lion's crown colour and jewel, Pip's ball...) only show while that hat is on
+    const shown = friend.pieces.filter((p) => !hatOff(friend, p));
+    if (!shown.includes(piece)) piece = hatPiece(friend) || shown[0];
+    $("tabs").innerHTML = shown.map((p) => `<button class="tab${p === piece ? " on" : ""}" data-p="${p.id}" role="tab" aria-selected="${p === piece}">${p.label}</button>`).join("");
+    $("tabs").querySelectorAll(".tab").forEach((b) => b.onclick = () => { const np = friend.pieces.find((p) => p.id === b.dataset.p); if (np !== piece) buzz("select"); piece = np; drawTabs(); drawTiles(); });
+  }
+  function drawTiles() {
+    const cur = curOf(friend, piece), base = selOf(friend), colours = friend.hatColours.includes(piece.id);
+    $("tiles").innerHTML = piece.options.map((o, i) => {
+      const sel = tileSel(friend, piece, o, base);
+      return `<button class="tile${o === cur ? " on" : ""}" data-o="${o.id}" aria-pressed="${o === cur}">` +
+        (o === cur ? `<span class="tick">${HOUSE_ICONS.svg("check")}</span>` : "") +
+        `<span class="pic">${drawFriend(friend, sel, o.crop || piece.crop, 72)}</span><span class="lb">${o.label}${!colours && o === usualOf(friend, piece) ? "<small>usual</small>" : ""}</span></button>`;
+    }).join("");
+    $("tiles").querySelectorAll(".tile").forEach((b) => b.onclick = () => wear(piece.options.find((o) => o.id === b.dataset.o)));
+    const changed = friend.pieces.some((p) => chosen(friend, p) !== usualOf(friend, p));
+    $("reset").disabled = !changed;
+    hint();
+  }
+  function hint(msg) {
+    if (msg) { $("hint").textContent = msg; return; }
+    const worn = friend.pieces.map((p) => chosen(friend, p)).filter((o, i) => o !== usualOf(friend, friend.pieces[i]) && o.id !== "none").map((o) => o.label.toLowerCase());
+    $("hint").textContent = worn.length ? `${friend.name} is wearing: ${worn.join(", ")}. It saves by itself.` : `Tap a tile to try it on ${friend.name}. Everything saves by itself.`;
+  }
+  function wear(o) {
+    const allBefore = friend.pieces.every((p) => chosen(friend, p) !== usualOf(friend, p));
+    if (!wearOn(friend, piece, o)) return;
+    const allNow = friend.pieces.every((p) => chosen(friend, p) !== usualOf(friend, p));
+    // a new thing (a hat, glasses, a tie, an outfit) pops; a new colour dings; a whole new look gets the flourish
+    if (allNow && !allBefore) { if (window.CLOSET_SOUND) CLOSET_SOUND.cancelSaved(); play("done"); buzz("medium"); }
+    else { buzz("light"); play(o.f || o.head || o.neck || o.face || o.outfit ? "hat" : "wear", piece.options.indexOf(o)); saved(); }
+    drawStage(true); drawTabs(); drawTiles(); refreshPickerFace();
+    const hp = hatPiece(friend);
+    if (piece === hp && o === home(hp)) { const cols = friend.pieces.filter((p) => friend.hatColours.includes(p.id)).map((p) => p.label);
+      hint(`${o.label} on. Pick its colours in the ${cols.join(" and ")} tab${cols.length > 1 ? "s" : ""}.`); }
+    if (o.pair) hint(`${o.label} hat, with its matching ruff.`);
+  }
+  function refreshPickerFace() {
+    const b = $("friends").querySelector(`[data-f="${friend.id}"] .ring`);
+    if (b) b.innerHTML = drawFriend(friend, selOf(friend), friend.head, 64);
+  }
+  function pickFriend(f) {
+    if (f === friend) return;
+    friend = f; piece = f.pieces[0]; own.friend = f.id; saveOwn(); buzz("select"); play("friend", FRIENDS.indexOf(f));
+    $("friends").querySelectorAll(".fr").forEach((b) => { const on = b.dataset.f === f.id; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    drawStage(true); drawTabs(); drawTiles();
+  }
+  const reduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------------- the photo wall: favourite friends on a clothesline ----------------
+  // its own page, photo-wall.html (Jaime: "separate. Completely."). Old links to the closet's wall view go there.
+  const WALL_LINKS = ["friends", "favourites", "favorites", "wall", "photos", "besties"];
+  const NAIL = `<svg class="nail" viewBox="-8 -8 16 16" aria-hidden="true"><circle r="6.2" fill="none" stroke="#7a4e32" stroke-width="2.4"/><circle r="4.2" fill="#c9c1b6" stroke="#7a4e32" stroke-width="1.7"/><circle cx="-1.2" cy="-1.2" r="1.1" fill="#f4efe8"/></svg>`;
+  const PIN = `<svg class="pin" viewBox="-7 -11 14 22" aria-hidden="true"><path d="M-3.5 -9 H3.5 C5 -9 5.5 -8 5.5 -7 V7 C5.5 8 5 9 3.5 9 H-3.5 C-5 9 -5.5 8 -5.5 7 V-7 C-5.5 -8 -5 -9 -3.5 -9 Z" fill="#e7b57e" stroke="#7a4e32" stroke-width="1.8" stroke-linejoin="round"/><path d="M0 -8 V8" stroke="#7a4e32" stroke-width="1.3"/><path d="M-5.5 -1 H5.5" stroke="#f9dfb0" stroke-width="2"/></svg>`;
+  const TILT = [-4, 3, -2, 4, -3];
+  // a friend's photo: head, shoulders and some of the outfit
+  // (follows where the face sits: Rosie's is lower down her teapot, so her photo frames lower too)
+  const photo = (f) => drawFriend(f, selOf(f), `${f.dx - 12} ${-30 + (Math.abs(f.dy) > 10 ? f.dy : 0)} 224 224`, 64).replace("<svg", '<svg preserveAspectRatio="xMidYMin slice"');
+  // Where each favourite hangs: five spots, a friend's id or null, kept with the closet's own settings. cozy.favourites
+  // (what the games read) is the same friends in spot order. Another page may change the favourites: friends no longer
+  // in it come down, and new ones take the first free spots.
+  function spots() {
+    const L = (Array.isArray(own.wall) ? own.wall : []).slice(0, FAV_MAX).map((id) => (typeof id === "string" && favs.includes(id) ? id : null));
+    while (L.length < FAV_MAX) L.push(null);
+    for (const id of favs) if (!L.includes(id)) { const i = L.indexOf(null); if (i >= 0) L[i] = id; }
+    return L.map((id, i) => (L.indexOf(id) === i ? id : null));
+  }
+  function setSpots(L) {
+    own.wall = L.slice(); saveOwn();
+    favs = L.filter(Boolean); saveFavs(); drawWall();
+  }
+  function drawWall() {
+    const L = spots();
+    // the rope sags in the middle, tied to a nail at each end (Jaime: anchored, not ending in mid-air); each pin sits on it
+    let h = `<svg class="rope" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 Q50 24 100 4" fill="none" stroke="#7a4e32" stroke-width="2.6" vector-effect="non-scaling-stroke"/></svg>` +
+      NAIL.replace('class="nail"', 'class="nail l"') + NAIL.replace('class="nail"', 'class="nail r"');
+    for (let i = 0; i < FAV_MAX; i++) {
+      const t = (i + 0.5) / FAV_MAX, sag = 4 + 40 * t * (1 - t), f = L[i] && BY[L[i]];
+      const style = `left:${t * 100}%;top:calc(${sag / 20} * var(--rope));transform:translateX(-50%) rotate(${TILT[i]}deg)`;
+      h += f ? `<button class="pol" data-spot="${i}" data-id="${f.id}" style="${style}" aria-label="${f.name}. Tap to take down">${PIN}<span class="fr"><span class="ph">${photo(f)}</span><span class="nm">${f.name}</span></span></button>`
+        : `<button class="pol blank" data-spot="${i}" style="${style}" aria-label="Empty spot">${PIN}<span class="fr"><span class="ph">+</span><span class="nm"></span></span></button>`;
+    }
+    $("line").innerHTML = h;
+    // a long name in a small photo: a touch smaller type rather than cut off
+    $("line").querySelectorAll(".pol .nm").forEach((n) => { for (let fs = parseFloat(getComputedStyle(n).fontSize) || 12; n.scrollWidth > n.clientWidth && fs > 9; ) n.style.fontSize = (fs -= 0.5) + "px"; });
+    // the whole cast, to pin from
+    const left = L.filter((x) => !x).length;
+    $("castHead").textContent = left ? `Tap a friend to pin them up, or drag them to a spot (${left} ${left === 1 ? "spot" : "spots"} left)` : "The wall is full. Tap a photo to take it down, or drag a friend onto one to swap.";
+    $("castGrid").innerHTML = FRIENDS.map((f) => { const on = L.includes(f.id);
+      return `<button class="cf${on ? " on" : ""}" data-f="${f.id}" aria-pressed="${on}" aria-label="${f.name}${on ? ", on the wall. Tap to take down" : ""}"><span class="ring">${drawFriend(f, selOf(f), f.head, 60)}</span>${on ? PIN : ""}<span class="nm">${f.name}</span></button>`; }).join("");
+  }
+  // tap: a friend in the list goes up in the first free spot (or comes down, if already up); a photo comes straight down
+  function tapFriend(id) { const L = spots(), at = L.indexOf(id); if (at >= 0) takeDown(at); else putUp(id, L.indexOf(null)); }
+  function putUp(id, i) {
+    const L = spots(), f = BY[id];
+    if (i < 0) { wallHint("The wall is full. Tap a photo to take it down first."); play("tap"); return; }
+    const from = L.indexOf(id), was = L[i];
+    if (from === i) return;
+    if (from >= 0) { L[from] = was; L[i] = id; setSpots(L); buzz("light"); play("wear", i); wallHint(was ? `${f.name} and ${BY[was].name} swapped spots.` : `${f.name} moved.`); return; }
+    L[i] = id; setSpots(L); buzz("light"); play("hat", i);
+    wallHint(was ? `${f.name} is up, and ${BY[was].name} is back in the list.` : `${f.name} is up on the wall.`);
+  }
+  function takeDown(i) {
+    const L = spots(), id = L[i]; if (!id) return;
+    L[i] = null; setSpots(L); buzz("light"); play("reset"); wallHint(`${BY[id].name} is off the wall.`);
+  }
+  const wallHint = (m) => { $("wallHint").textContent = m || ""; };
+
+  // Drag a friend (from the list, or a photo on the line) onto a spot: an empty spot takes them, a taken one swaps.
+  // Mouse and pen: drag as soon as the pointer moves. Touch: press and hold a moment first, so a swipe still scrolls.
+  function wallDrag() {
+    const HOLD = 260, MOVE = 6;
+    let d = null;   // { id, from (spot or -1), x0, y0, ghost, timer, on, touch, over }
+    const spotAt = (x, y) => { const el = document.elementFromPoint(x, y); const p = el && el.closest(".pol"); return p ? +p.dataset.spot : -1; };
+    const begin = () => {
+      d.on = true; clearTimeout(d.timer);
+      const f = BY[d.id], g = document.createElement("div");
+      g.className = "drag-ghost"; g.innerHTML = `<span class="ring">${drawFriend(f, selOf(f), f.head, 60)}</span>`;
+      document.body.appendChild(g); d.ghost = g; move(d.x, d.y);
+      document.body.classList.add("dragging"); d.src.classList.add("lifted"); buzz("select"); play("tap");
+    };
+    const move = (x, y) => {
+      d.ghost.style.transform = `translate(${x - 34}px, ${y - 40}px)`;
+      const i = spotAt(x, y);
+      if (i !== d.over) { $("line").querySelectorAll(".pol.over").forEach((p) => p.classList.remove("over")); const p = $("line").querySelector(`.pol[data-spot="${i}"]`); if (p) p.classList.add("over"); d.over = i; }
+    };
+    const end = (drop, x, y) => {
+      if (!d) return;
+      clearTimeout(d.timer);
+      const was = d; d = null;
+      if (!was.on) return;
+      was.ghost.remove(); was.src.classList.remove("lifted"); document.body.classList.remove("dragging");
+      $("line").querySelectorAll(".pol.over").forEach((p) => p.classList.remove("over"));
+      suppressClick = true; setTimeout(() => { suppressClick = false; }, 350);
+      const i = drop ? spotAt(x, y) : -1;
+      if (i >= 0) putUp(was.id, i); else drawWall();
+    };
+    let suppressClick = false;
+    const wall = $("wall");
+    wall.addEventListener("pointerdown", (e) => {
+      // a new first finger while a drag is still held means the phone never reported the lift: put that photo down first,
+      // so it is never left stuck in the air (and later drags still work)
+      if (d && e.isPrimary && e.pointerId !== d.pid) end(false);
+      if (d || (e.pointerType === "mouse" && e.button !== 0)) return;
+      const src = e.target.closest(".cf, .pol[data-id]"); if (!src) return;
+      d = { id: src.dataset.f || src.dataset.id, src, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false, over: -1, touch: e.pointerType === "touch", pid: e.pointerId };
+      if (d.touch) d.timer = setTimeout(() => { if (d && !d.on) begin(); }, HOLD);
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!d || e.pointerId !== d.pid) return;
+      d.x = e.clientX; d.y = e.clientY;
+      const far = Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > MOVE;
+      if (!d.on) { if (far) { if (d.touch) { clearTimeout(d.timer); d = null; } else begin(); } return; }   // a touch that moves first is a scroll
+      e.preventDefault(); move(e.clientX, e.clientY);
+    }, { passive: false });
+    window.addEventListener("pointerup", (e) => { if (d && e.pointerId === d.pid) end(true, e.clientX, e.clientY); });
+    window.addEventListener("pointercancel", (e) => { if (d && e.pointerId === d.pid) end(false); });
+    // the photo goes back where it was, the same as a touch the phone took away
+    const dropStale = () => end(false);
+    // safety net: some phones (in the app) now and then never say the finger lifted, and the photo stayed in the air until
+    // the wall was touched again. With no finger on the glass nothing is held, and nothing stays held in the background.
+    window.addEventListener("touchend", (e) => { if (e.touches.length === 0) setTimeout(dropStale, 0); });
+    window.addEventListener("touchcancel", (e) => { if (e.touches.length === 0) dropStale(); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) dropStale(); });
+    window.addEventListener("pagehide", () => dropStale());
+    window.addEventListener("blur", () => dropStale());
+    // while a touch drag is on, the page must not scroll (iPhone Safari needs this on touchmove itself)
+    window.addEventListener("touchmove", (e) => { if (d && d.on) e.preventDefault(); }, { passive: false });
+    wall.addEventListener("contextmenu", (e) => { if (e.target.closest(".cf, .pol")) e.preventDefault(); });
+    // taps (and keyboard): Enter/Space on a button gives a click too
+    wall.addEventListener("click", (e) => {
+      if (suppressClick) { suppressClick = false; e.preventDefault(); e.stopPropagation(); return; }   // the click a drop makes
+      const c = e.target.closest(".cf"); if (c) return tapFriend(c.dataset.f);
+      const p = e.target.closest(".pol"); if (!p) return;
+      if (p.dataset.id) takeDown(+p.dataset.spot); else wallHint("Tap a friend below to pin them up, or drag one here.");
+    }, true);
+  }
+
+  // the friend row scrolls sideways: a chevron says so (and scrolls on); it goes once the row is at its end
+  function chev() {
+    const r = $("friends"), end = r.scrollLeft + r.clientWidth >= r.scrollWidth - 4;
+    $("chev").hidden = end;
+  }
+
+  // how to play: first visit, and the ? button
+  function how(open) {
+    $("how").hidden = !open;
+    if (open) { $("howFig").innerHTML = drawFriend(BY.capy, { fruit: "peach", lei: "seaglass" }, "0 -30 200 280", 110, "fig"); $("howOk").focus(); }
+    else if (!own.seenHow) { own.seenHow = true; saveOwn(); }
+  }
+  function drawSnd() {
+    const b = $("snd"); b.innerHTML = HOUSE_ICONS.svg(own.sound ? "sound" : "sound-off");
+    b.classList.toggle("muted", !own.sound); b.setAttribute("aria-label", own.sound ? "Sound on" : "Sound off");
+  }
+
+  // wallpaper: rosette is the closet's own paper; the house stripes stay as an option
+  const PAPERS = [["rosette", "Rosette"], ["trellis", "Trellis"], ["sprig", "Sprig"], ["stripes", "House stripes"]];
+  function drawPapers() {
+    const w = PAPERS.some((p) => p[0] === own.paper) ? own.paper : "rosette";
+    document.body.className = document.body.className.replace(/\bwp-\w+/g, "").trim() + " wp-" + w;
+    $("papers").innerHTML = PAPERS.map(([id, name]) =>
+      `<button class="paper${id === w ? " on" : ""}" data-w="${id}" aria-label="${name} wallpaper" aria-pressed="${id === w}" title="${name}"></button>`).join("");
+    $("papers").querySelectorAll(".paper").forEach((b) => b.onclick = () => {
+      if (own.paper === b.dataset.w) return;
+      own.paper = b.dataset.w; saveOwn(); buzz("select"); play("paper"); drawPapers();
+      hint(`${b.title} wallpaper is up.`);
+    });
+  }
+
+  function start() {
+    if ($("wall")) return startWall();
+    // old links to the closet's photo wall view (?view=friends, #friends) go to its own page now
+    { const q = new URLSearchParams(location.search).get("view"), hsh = location.hash.slice(1);
+      if (WALL_LINKS.includes((q || hsh || "").toLowerCase())) { location.replace("photo-wall.html"); return; } }
+    if (!$("friends")) return;   // tools/sheet.html uses the drawings only
+    drawPicker(); drawStage(false); drawTabs(); drawTiles(); drawSnd(); drawPapers();
+    const on = $("friends").querySelector(".fr.on"); if (on) on.scrollIntoView({ block: "nearest", inline: "center" });
+    $("reset").onclick = () => {
+      delete wardrobe[friend.id]; saveWardrobe(); buzz("light"); play("reset"); saved();
+      drawStage(true); drawTabs(); drawTiles(); refreshPickerFace(); hint(`${friend.name} is back in the usual look.`);
+    };
+    $("chev").onclick = () => { const r = $("friends"); r.scrollBy({ left: r.clientWidth * 0.7, behavior: reduced() ? "auto" : "smooth" }); };
+    $("friends").addEventListener("scroll", chev, { passive: true });
+    chev();
+    $("snd").onclick = () => { own.sound = !own.sound; saveOwn(); drawSnd(); play("tap"); };
+    $("howBtn").onclick = () => how(true);
+    $("howOk").onclick = () => how(false);
+    // a tap anywhere closes it: the backdrop, the card itself, or its button (iPad fix brief)
+    $("how").addEventListener("click", () => how(false));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("how").hidden) how(false); });
+    // another tab (or, later, a game) changed the wardrobe: show it
+    window.addEventListener("storage", (e) => {
+      if (e.key === KEY) { wardrobe = loadWardrobe().w; drawPicker(); drawStage(false); drawTiles(); }
+      if (e.key === FAV) { favs = readFavs(); drawPicker(); }
+    });
+    // back from the Photo wall (a page kept in memory): its favourites may have changed
+    window.addEventListener("pageshow", (e) => { if (e.persisted) { Object.assign(own, readJSON(OWN) || {}); favs = readFavs(); drawPicker(); drawSnd(); } });
+    let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { drawStage(false); chev(); }, 150); });
+    if (!own.seenHow) how(true);
+  }
+  // the Photo wall page
+  function startWall() {
+    drawSnd(); drawWall(); wallDrag();
+    $("snd").onclick = () => { own.sound = !own.sound; saveOwn(); drawSnd(); play("tap"); };
+    window.addEventListener("storage", (e) => {
+      if (e.key === KEY) { wardrobe = loadWardrobe().w; drawWall(); }
+      if (e.key === FAV) { favs = readFavs(); drawWall(); }
+      if (e.key === OWN) { Object.assign(own, readJSON(OWN) || {}); drawSnd(); drawWall(); }
+    });
+    // back from the closet with new outfits (the page may come from the back/forward cache)
+    window.addEventListener("pageshow", (e) => { if (e.persisted) { Object.assign(own, readJSON(OWN) || {}); reread(); drawSnd(); drawWall(); } });
+    // a turned phone or iPad: the photos change size, so the names are fitted again
+    // (only when the width really changed: a phone's address bar sliding away is a resize too)
+    let rz, lastW = window.innerWidth;
+    window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (window.innerWidth === lastW || document.body.classList.contains("dragging")) return; lastW = window.innerWidth; drawWall(); }, 150); });
+  }
+  // reread what's saved (another page may have changed it): used by js/visit.js, which draws visiting friends elsewhere
+  const reread = () => { wardrobe = loadWardrobe().w; favs = readFavs(); };
+  const outfitOf = (id) => !!(wardrobe[id] && typeof wardrobe[id] === "object" && Object.keys(wardrobe[id]).length);
+  window.CLOSET = { FRIENDS, unlisted, curOf, tileSel, wearOn, usualOf, home, forget: (f) => { delete wardrobe[f.id]; }, drawFriend, selOf, reread, favourites: () => favs.slice(), hasOutfit: outfitOf };
+  // js/visit.js runs this file away from the closet page: no page to set up there
+  if (!window.__CLOSET_HEADLESS) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start(); }
+})();

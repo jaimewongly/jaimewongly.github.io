@@ -1,0 +1,305 @@
+/* iPhone: quick taps stay taps, never a double-tap zoom (pinch zoom still works). Rules further down that set
+   their own touch-action (boards, drag areas) still win. */
+html, body, button, a, input, select, textarea, label { touch-action: manipulation; }
+/* Placeholder theme: every colour a theme would change is a variable here. */
+:root {
+  --ink: #5a4636;
+  --ink-soft: #85705f;
+  --outline: #7a4e32;
+  --cream: #fffaf3;
+  --bg: #e6f1f5;              /* Country line: meadow. The sky; the hills and trees are drawn by THEME.scenery */
+  --accent: #3f9e90;          /* main buttons (the engine's teal) */
+  --accent-deep: #2f7f73;
+  --accent-2: #ff8a76;        /* difficulty tabs (the engine's red) */
+  --accent-2-deep: #d9654f;
+  --ground: #fbf4e6;          /* the board */
+  --wood: #e2b47c;            /* the wooden toy engine's pegs, the help dots */
+  --rail: #b9c0cf;
+  --sleeper: #c99560;
+  --line: #a87a55;
+  --dot: #dccdb8;             /* the pegs: small and light, so the board reads calm */
+  --cross: #d6b9a3;
+  --clue: #7d6553;
+  --clue-done: #d8cab9;
+  --oops: #f07b8e;
+  --inside: #e3efd3;          /* the finished circuit's inside: a little meadow */
+  --hintc: #ffbe3d;
+  --cell: 48px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+#scenery { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+#scenery svg { display: block; }
+
+#app {
+  position: relative; z-index: 1;
+  height: 100dvh; max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column;
+  padding: max(18px, calc(env(safe-area-inset-top) + min(22px, env(safe-area-inset-top) * 100))) 6px max(8px, env(safe-area-inset-bottom));  /* the house top gap below the notch: the waving bear on the plate keeps 6px clear of it; no notch, nothing moves */
+}
+@media (min-width: 700px) { #app { padding-top: max(18px, calc(env(safe-area-inset-top) + min(18px, env(safe-area-inset-top) * 100))); } }
+
+/* the mascot kit's chin mask: the neckerchief shape in white */
+.mk-nk * { fill: #fff !important; stroke: #fff !important; }
+
+/* plate ornament: the buddy bobs gently */
+.chug { animation: chug 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes chug { 0%,100% { transform: translateY(0) } 12% { transform: translateY(-1.5px) } 24% { transform: translateY(0) } 36% { transform: translateY(-1px) } 48% { transform: translateY(0) } }
+
+/* ---------- mode cards + option rows ---------- */
+.pm-modes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; width: min(100%, 480px); margin: 10px auto 0; }
+.pm-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 6px 10px; text-align: left; cursor: pointer;
+  border: 2.5px solid var(--outline); border-radius: 16px; background: var(--cream); color: var(--ink); font: inherit; box-shadow: 0 3px 0 #d3c2ad; }
+.pm-card .nm { padding-right: 20px; font-size: 16px; font-weight: 600; line-height: 1.25; display: flex; align-items: center; gap: 4px; }
+.pm-card .ds { font-size: 12px; color: var(--ink-soft); line-height: 1.2; }
+.pm-card.on { background: var(--accent); box-shadow: 0 3px 0 var(--accent-deep); color: #fff; }
+.pm-card.on .ds { color: #fff; opacity: .92; }
+.pm-card.on::after { content: var(--hi-check); position: absolute; top: 6px; right: 7px; width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; color: var(--accent-deep); font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+.optrow { display: flex; align-items: center; gap: 8px; width: min(100%, 480px); margin: 8px auto 0; }
+.optrow .lb { flex: 0 0 70px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); }
+.tabs { display: flex; gap: 6px; justify-content: flex-start; margin: 0; flex-wrap: wrap; }
+.tab { border: 2px solid var(--outline); background: var(--cream); min-height: 38px; padding: 0 13px; border-radius: 999px;
+  font-size: 16px; font-weight: 500; color: var(--ink); box-shadow: 0 3px 0 #d3c2ad; }
+.tab.active { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
+.tabs.small .tab.active { background: var(--accent-2); box-shadow: 0 3px 0 var(--accent-2-deep); }
+
+.status { display: flex; gap: 8px; justify-content: center; margin: 10px 0 4px; }
+.pill { display: flex; align-items: center; gap: 6px; background: var(--cream); border-radius: 999px;
+  padding: 2px 12px; min-height: 34px; font-size: 17px; border: 2px solid #ecd9c6; }
+.pill b { font-weight: 600; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 4px; }
+.pill .lbl { color: var(--ink-soft); font-size: 14px; }
+.pill.new-best { background: #fff1c9; border-color: #e8c66a; }
+
+/* ---------- board ---------- */
+.board-wrap { flex: 1; min-height: 0; display: flex; padding: 4px 0 8px; }
+.board { margin: auto; position: relative; background: var(--ground); border: 3px solid var(--outline); border-radius: 18px;
+  box-shadow: 0 5px 0 #d3c2ad; padding: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.board svg { display: block; overflow: visible; width: var(--bw, 300px); height: var(--bw, 300px); cursor: pointer; }
+.board.won svg { cursor: default; }
+.board.busy::after { content: "Making a new puzzle…"; position: absolute; inset: 0; display: grid; place-items: center; border-radius: 15px;
+  background: rgba(255,250,243,.85); color: var(--ink-soft); font-size: 18px; }
+
+/* svg parts */
+.cellbg { fill: transparent; transition: fill .3s; }
+.cellbg.in { fill: var(--inside); }
+.clue { font-family: "Fredoka", "Trebuchet MS", sans-serif; font-weight: 500; font-size: 4.7px; fill: var(--clue); text-anchor: middle; dominant-baseline: central; transition: fill .2s; pointer-events: none; }
+.clue.done { fill: var(--clue-done); }
+/* on the win the numbers fade back as a wave of slats runs round the circuit, so the finished circuit reads calm (Jaime) */
+.board.won .clue { opacity: .25; transition: opacity 1.2s ease-out .2s; }
+.clue.over { fill: var(--oops); }
+.clue.pop { animation: cluepop .3s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes cluepop { 50% { transform: scale(1.25); } }
+.dot { fill: var(--dot); }
+.dot.bad { fill: var(--oops); }
+.ring { fill: none; stroke: var(--oops); stroke-width: .9; opacity: 0; }
+.ring.on { opacity: 1; }
+/* the track from the first sketch: grey rails, wooden slats on top. Widths are set per board in game.js (pixel-snapped). */
+.lo, .lf { fill: none; opacity: 0; }
+.lo { stroke: var(--outline); }
+.lf { stroke: var(--rail); }
+.so { fill: var(--outline); }
+.si { fill: var(--sleeper); }
+.sl { opacity: 0; }
+.lo.on, .lf.on, .sl.on { opacity: 1; }
+.sl.pulse { animation: popin .3s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes popin { 40% { transform: scale(1.25); } }
+/* while you solve, a plain brown line: calm to look at (Jaime). The real track drops in on the win. */
+.bl { stroke: var(--line); stroke-width: 1.5; stroke-linecap: round; opacity: 0; pointer-events: none; }
+.bl.on { opacity: 1; }
+.bl.pulse { animation: blpop .25s ease-out; }
+@keyframes blpop { 40% { stroke-width: 2.1; } }
+.lo.drop, .lf.drop, .sl.drop { animation: drop .38s cubic-bezier(.3, 1.4, .6, 1) both; }
+@keyframes drop { from { transform: translateY(-7px); opacity: 0; } 45% { opacity: 1; } }
+.cross { stroke: var(--cross); stroke-width: .75; stroke-linecap: round; fill: none; opacity: 0; }
+.cross.on { opacity: 1; }
+.flash { fill: none; stroke: var(--hintc); stroke-width: 4.2; stroke-linecap: round; opacity: 0; pointer-events: none; }
+.flash.on { animation: flash 1.6s ease-out; }
+.flash.bad { stroke: var(--oops); }
+@keyframes flash { 0%, 60% { opacity: .75; } 100% { opacity: 0; } }
+.runner { pointer-events: none; }
+/* the engine hops on once the track is down */
+.runner .hop { animation: hopon .45s cubic-bezier(.3, 1.5, .6, 1) both; }
+@keyframes hopon { from { transform: translateY(-9px) scale(.5); opacity: 0; } 40% { opacity: 1; } }
+
+/* ---------- controls ---------- */
+.controls { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.btn { border: 2.5px solid var(--outline); min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 17px; font-weight: 500;
+  background: var(--cream); color: var(--ink); box-shadow: 0 3px 0 #d3c2ad; display: inline-flex; align-items: center; gap: 5px; justify-content: center; }
+.btn.primary { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
+.btn.ghost { background: transparent; box-shadow: none; color: var(--ink-soft); min-height: 36px; padding: 0 10px; font-size: 15px; border-color: transparent; }
+.btn.ghost:active:not(:disabled) { box-shadow: none; }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn:active:not(:disabled), .tab:active, .pm-card:active { transform: translateY(2px); box-shadow: 0 1px 0 #d3c2ad; }
+.btn.primary:active:not(:disabled), .tab.active:active, .pm-card.on:active { box-shadow: 0 1px 0 var(--accent-deep); }
+.tabs.small .tab.active:active { box-shadow: 0 1px 0 var(--accent-2-deep); }
+.hint { margin: 8px auto 0; color: var(--ink); font-size: 15px; text-align: center; max-width: 380px; min-height: 2.6em; }
+
+/* ---------- win ribbon ---------- */
+/* the win card pops up centred over the board (Jaime: in every game) */
+.board-wrap { position: relative; }
+.ribbon { position: absolute; left: 50%; top: 50%; z-index: 5;
+  transform: translate(-50%, -50%) scale(.6); opacity: 0; pointer-events: none; visibility: hidden;
+  transition: transform .4s cubic-bezier(.2,1.4,.4,1), opacity .2s, visibility 0s .4s;
+  width: min(300px, calc(100% - 32px)); background: var(--cream); border-radius: 22px; padding: 12px 16px 10px;
+  border: 3px solid var(--outline); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; box-shadow: 0 5px 0 #d3c2ad; }
+.ribbon.show { transform: translate(-50%, -50%); opacity: 1; pointer-events: auto; visibility: visible; transition: transform .4s cubic-bezier(.2,1.4,.4,1), opacity .2s; }
+.r-art svg { width: 60px; height: 60px; display: block; }
+.r-text { min-width: 0; }
+.r-title { font-size: 23px; font-weight: 600; color: var(--accent); line-height: 1.1; }
+.r-sub { font-size: 14.5px; color: var(--ink-soft); }
+.r-sub .nb { color: #c98a00; font-weight: 600; }
+.r-btns { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; margin-top: 6px; }
+
+/* ---------- dialogs ---------- */
+.sheet { border: 3px solid var(--outline); border-radius: 24px; background: var(--cream); color: var(--ink);
+  max-width: min(460px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 16px 20px 18px; box-shadow: 0 6px 0 #d3c2ad; }
+.sheet::backdrop { background: rgba(60, 90, 80, .3); }
+.sheet h2 { margin: 0 0 6px; color: var(--accent); font-weight: 600; }
+.sheet p { margin: 8px 0; line-height: 1.4; }
+.sheet form { text-align: center; margin-top: 12px; }
+.demo { display: flex; justify-content: center; margin: 4px 0 6px; }
+.demo svg { width: 160px; height: 160px; overflow: visible; }
+.demo .dline { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
+.demo .dpress { fill: var(--line); opacity: 0; }
+.demo .dpiece { opacity: 0; }
+.demo #d-cross { opacity: 0; }
+.rules { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 8px; }
+.rules li { display: flex; align-items: flex-start; gap: 10px; line-height: 1.35; }
+.dotnum { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--wood); border: 2px solid var(--outline); display: grid; place-items: center; font-size: 13px; font-weight: 600; }
+.small-print { font-size: 14px; color: var(--ink-soft); }
+.toggle { display: flex; gap: 12px; align-items: flex-start; margin: 12px 0; font-size: 17px; cursor: pointer; }
+.toggle input { width: 22px; height: 22px; accent-color: var(--accent); margin-top: 2px; flex: none; }
+.toggle small { display: block; font-size: 14px; color: var(--ink-soft); }
+
+/* ---------- small screens ---------- */
+@media (max-width: 520px) {
+  .pm-card { padding: 5px 8px; }
+  .pm-card .nm { font-size: 14.5px; }
+  .pm-card .ds { font-size: 11px; }
+  .tab { padding: 0 10px; font-size: 15px; min-height: 36px; }
+  .status { margin: 8px 0 2px; gap: 6px; }
+  .pill { font-size: 16px; padding: 1px 9px; min-height: 32px; }
+  .controls { gap: 6px; }
+  .btn { padding: 0 8px; font-size: 15.5px; }
+  .hint { font-size: 13.5px; margin-top: 6px; }
+  .board { border-width: 2.5px; border-radius: 14px; }
+}
+/* phone first: size on one row and difficulty on the next (four sizes don't fit beside three difficulties),
+   and the board sits low so the peaks rise into the sky above it */
+@media (max-width: 520px) {
+  .opts { display: flex; flex-direction: column; align-items: center; gap: 5px; margin-top: 7px; }
+  .opts .optrow { width: auto; margin: 0; }
+  .opts .lb { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .opts .tabs { flex-wrap: nowrap; gap: 4px; }
+  .opts .tab { padding: 0 9px; font-size: 14.5px; min-height: 32px; }
+  .board { margin: auto auto 0; }
+}
+@media (max-height: 700px) { .hint { display: none; } }
+
+/* ---------- iPads: a bigger board (fitBoard in game.js), and the cards, tabs and buttons a little bigger beside it ---------- */
+@media (min-width: 700px) and (min-height: 700px) {
+  .pm-modes, .optrow { width: min(100%, 580px); }
+  .pm-card { padding: 8px 12px; }
+  .pm-card .nm { font-size: 19px; }
+  .pm-card .ds { font-size: 14px; }
+  .optrow .lb { flex-basis: 84px; font-size: 16px; }
+  .tab { font-size: 18px; min-height: 44px; padding: 0 16px; }
+  .pill { font-size: 19px; min-height: 40px; }
+  .pill .lbl { font-size: 16px; }
+  .btn { font-size: 19px; min-height: 50px; padding: 0 18px; }
+  .btn.ghost { font-size: 17px; }
+  .hint { font-size: 17px; max-width: 520px; }
+  .ribbon { width: 360px; }
+  .r-title { font-size: 27px; }
+  .r-sub { font-size: 16.5px; }
+  .r-art svg { width: 72px; height: 72px; }
+}
+/* iPads held sideways: everything else in a column on the left, the board fills the right */
+@media (min-width: 900px) and (min-height: 700px) and (orientation: landscape) and (pointer: coarse) {
+  #app {
+    display: grid; grid-template-columns: 460px minmax(0, 1fr); column-gap: 24px; max-width: 1400px;
+    grid-template-rows: 1fr auto auto auto auto auto auto 1fr; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right));
+  }
+  #app > .hf { grid-column: 1; grid-row: 2; margin-top: 0; }
+  #app > .hf { grid-template-columns: minmax(96px, 1fr) auto minmax(96px, 1fr); padding-left: 0; padding-right: 0; }
+  #app > .hf .hf-btn { flex: none; }
+  #app > .hf .hf-name { font-size: 25px; }
+  #app > .pm-modes { grid-column: 1; grid-row: 3; }
+  #app > .opts { grid-column: 1; grid-row: 4; }
+  #app > .status { grid-column: 1; grid-row: 5; margin-top: 16px; }
+  #app > .controls { grid-column: 1; grid-row: 6; margin-top: 14px; }
+  #app > .hint { grid-column: 1; grid-row: 7; }
+  #app > .board-wrap { grid-column: 2; grid-row: 1 / -1; min-height: 0; padding: 8px 0 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+  .ribbon, .ribbon.show { transition: opacity .3s, visibility 0s !important; transform: translate(-50%, -50%); }
+}
+
+/* ---------- after the lap: the engine drives off, and the big one parks on the card (Jaime) ---------- */
+.fly { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; overflow: visible; }
+.big-train { position: absolute; left: 50%; bottom: calc(100% + 2.5px); transform: translateX(-50%); pointer-events: none; overflow: visible; display: block; }
+/* the narrowest phones (320px): the three play cards fit the row, so the page isn't wider than the screen */
+@media (max-width: 345px) {
+  .pm-modes { gap: 5px; }
+  .pm-card { padding: 5px 6px; }
+  .pm-card .nm { font-size: 13.5px; gap: 3px; padding-right: 19px; }
+  .pm-card.on::after { right: 4px; }
+}
+/* short screens (a 320x568 phone, or any phone held sideways): the board keeps its smallest size, so the page
+   scrolls down to the buttons instead of hiding them under the board or below the screen */
+@media (max-height: 620px) {
+  body { overflow-y: auto; }
+  #app { height: auto; min-height: 100dvh; }
+  .board-wrap { flex: 1 0 216px; }
+}
+@media (max-height: 500px) and (orientation: landscape) { .board-wrap { flex-basis: 300px; } }
+/* small tabs look the same, but an unseen margin makes each one at least 40px tall to tap */
+.tab { position: relative; }
+.tab::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); }
+.btn.ghost { position: relative; }
+.btn.ghost::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); }
+
+
+/* ================= Art pass (2026-12-24): a toy train table =================
+   The board is a soft green play mat in a wooden rim; the pegs are real little wooden pegs and each piece of
+   track is a plain wooden plank with the house outline (still calm: no rails or slats until the win).
+   Art only: nothing here changes where you tap or what counts. */
+:root {
+  --ground: #e6f2d3;          /* the play mat */
+  --inside: #cfe7b0;          /* the finished circuit's inside: deeper meadow */
+  --line: #e2b47c;            /* a plank: the same wood as the pegs */
+  --dot: #f0cf9f;             /* a peg */
+  --clue: #6b4a34;
+  --clue-done: #b9c9a2;
+  --cross: #c4a98c;
+  --tuft: #c3dca4;
+}
+.board { box-shadow: inset 0 0 0 6px #dba873, inset 0 0 0 8px var(--outline), 0 5px 0 #b98a5c; }
+.board.busy::after { inset: 8px; border-radius: 8px; }
+.clue { font-weight: 600; }
+.decor { pointer-events: none; }
+.tuft { fill: none; stroke: var(--tuft); stroke-width: .5; stroke-linecap: round; }
+.daisy circle { fill: #fffaf3; }
+.daisy .eye { fill: #ffd76a; }
+.dot { stroke: var(--outline); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.dot.bad { fill: var(--oops); }
+.bl { fill: var(--line); stroke: var(--outline); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.bl.pulse { animation: blpop .25s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes blpop { 40% { transform: scale(1.08); } }
+.cross { stroke-width: .8; }
+/* how to play: the same mat, pegs and plank */
+.demo .dmat { fill: var(--ground); stroke: var(--outline); stroke-width: .7; }
+.demo .dline { stroke: var(--line); stroke-width: 1.25; }
+.demo .dline-o { stroke: var(--outline); stroke-width: 2.1; }
+.demo .dot { stroke-width: 1.5px; }

@@ -1,0 +1,195 @@
+{
+ "id": "p6",
+ "title": "Strong Brew",
+ "level": "Medium+",
+ "grid": [
+  "BOREDOM#WEB",
+  "A#U#R#O#A#E",
+  "ROGUE#VALID",
+  "G###S#I#K##",
+  "ACT#SHERIFF",
+  "I#H#####N#I",
+  "NEITHER#GUT",
+  "##S#E#E###N",
+  "PETAL#MAPLE",
+  "A#L#L#I#U#S",
+  "DYE#OCTOPUS"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "BOREDOM",
+   "clue": "Big bang holding red? Tedium! (7)",
+   "def": "Tedium",
+   "type": "container",
+   "wp": "out[holding]({Big bang=BOOM}, {red=RED})"
+  },
+  "1D": {
+   "answer": "BARGAIN",
+   "clue": "Steal pub profit (7)",
+   "def": "Steal",
+   "type": "charade",
+   "wp": "{pub=BAR} + {profit=GAIN}",
+   "note": "A steal is a bargain: something got very cheaply."
+  },
+  "2D": {
+   "answer": "RUG",
+   "clue": "Some guru goes on a mat (3)",
+   "def": "mat",
+   "type": "hidden",
+   "wp": "hid[Some](guru goes)"
+  },
+  "3D": {
+   "answer": "DRESS",
+   "clue": "Frock or garnish (5)",
+   "def": "Frock",
+   "type": "double",
+   "wp": "dd",
+   "def2": "garnish"
+  },
+  "4D": {
+   "answer": "MOVIE",
+   "clue": "Move holding one film (5)",
+   "def": "film",
+   "type": "container",
+   "wp": "out[holding]({Move=MOVE}, {one:I})"
+  },
+  "5A": {
+   "answer": "WEB",
+   "clue": "Net, part of new ebook (3)",
+   "def": "Net",
+   "type": "hidden",
+   "wp": "hid[part of](new ebook)",
+   "note": "“New” is usually an anagram signal, but here it's just part of the hiding place. Sneaky!"
+  },
+  "5D": {
+   "answer": "WALKING",
+   "clue": "Stroll at home, good, on foot (7)",
+   "def": "on foot",
+   "type": "charade",
+   "wp": "{Stroll=WALK} + {at home:IN} + {good:G}"
+  },
+  "6D": {
+   "answer": "BED",
+   "clue": "Flower patch or somewhere to sleep (3)",
+   "def": "Flower patch",
+   "def2": "somewhere to sleep",
+   "type": "double",
+   "wp": "dd"
+  },
+  "7A": {
+   "answer": "ROGUE",
+   "clue": "Messy rouge on a rascal (5)",
+   "def": "rascal",
+   "type": "anagram",
+   "wp": "ana[Messy](rouge)"
+  },
+  "8A": {
+   "answer": "VALID",
+   "clue": "Sound: five and a cap (5)",
+   "def": "Sound",
+   "type": "charade",
+   "wp": "{five:V} + {a=A} + {cap=LID}",
+   "note": "Sound here means reliable, as in a sound argument."
+  },
+  "9A": {
+   "answer": "ACT",
+   "clue": "Deed found in lilac tree (3)",
+   "def": "Deed",
+   "type": "hidden",
+   "wp": "hid[found in](lilac tree)"
+  },
+  "10D": {
+   "answer": "THISTLE",
+   "clue": "Let's hit badly at a prickly plant (7)",
+   "def": "prickly plant",
+   "type": "anagram",
+   "wp": "ana[badly](Let's hit)"
+  },
+  "11A": {
+   "answer": "SHERIFF",
+   "clue": "Fisher upset by loud lawman (7)",
+   "def": "lawman",
+   "type": "charade",
+   "wp": "ana[upset](Fisher) + {loud:F}"
+  },
+  "12D": {
+   "answer": "FITNESS",
+   "clue": "Good health: fins set in a spin (7)",
+   "def": "Good health",
+   "type": "anagram",
+   "wp": "ana[in a spin](fins set)"
+  },
+  "13A": {
+   "answer": "NEITHER",
+   "clue": "Not either, the rein is broken (7)",
+   "def": "Not either",
+   "type": "anagram",
+   "wp": "ana[broken](the rein)"
+  },
+  "14D": {
+   "answer": "HELLO",
+   "clue": "Greeting: some shell out (5)",
+   "def": "Greeting",
+   "type": "hidden",
+   "wp": "hid[some](shell out)"
+  },
+  "15D": {
+   "answer": "REMIT",
+   "clue": "Timer broken, send payment (5)",
+   "def": "send payment",
+   "type": "anagram",
+   "wp": "ana[broken](Timer)"
+  },
+  "16A": {
+   "answer": "GUT",
+   "clue": "Pull back the belly (3)",
+   "def": "belly",
+   "type": "reversal",
+   "wp": "rev[back]({Pull=TUG})"
+  },
+  "17A": {
+   "answer": "PETAL",
+   "clue": "Flower bit from plate, broken (5)",
+   "def": "Flower bit",
+   "type": "anagram",
+   "wp": "ana[broken](plate)"
+  },
+  "17D": {
+   "answer": "PAD",
+   "clue": "Spa day hides a flat (3)",
+   "def": "flat",
+   "type": "hidden",
+   "wp": "hid[hides](Spa day)"
+  },
+  "18A": {
+   "answer": "MAPLE",
+   "clue": "Chart the French tree (5)",
+   "def": "tree",
+   "type": "charade",
+   "wp": "{Chart=MAP} + {the French:LE}"
+  },
+  "19D": {
+   "answer": "PUP",
+   "clue": "Cup upset conceals young dog (3)",
+   "def": "young dog",
+   "type": "hidden",
+   "wp": "hid[conceals](Cup upset)",
+   "note": "“Upset” is an anagram signal elsewhere, but here the puppy is hiding in plain sight."
+  },
+  "20A": {
+   "answer": "DYE",
+   "clue": "Some red yellow tint (3)",
+   "def": "tint",
+   "type": "hidden",
+   "wp": "hid[Some](red yellow)"
+  },
+  "21A": {
+   "answer": "OCTOPUS",
+   "clue": "Cop-outs all over the place for a sea creature (7)",
+   "def": "sea creature",
+   "type": "anagram",
+   "wp": "ana[all over the place](Cop-outs)"
+  }
+ },
+ "blurb": "The strongest pot so far: a few two-step clues and some sneaky misdirection."
+}

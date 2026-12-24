@@ -1,0 +1,165 @@
+/* iPhone: quick taps stay taps, never a double-tap zoom (pinch zoom still works). Rules further down that set
+   their own touch-action (boards, drag areas) still win. */
+html, body, button, a, input, select, textarea, label { touch-action: manipulation; }
+/* Beep Beep Crossing: PLACEHOLDER look. All page colours live in the variables below; the town and the
+   vehicles are drawn from js/theme.js. House rules: flat fills, #7a4e32 outlines, no gloss. */
+:root {
+  --ink: #5a4636;
+  --ink-soft: #85705f;
+  --outline: #7a4e32;
+  --cream: #fffaf3;
+  --paper-shadow: #e3cdb4;
+  --page: #e9f4df;
+  --page-dot: #d8ebc9;
+  --accent: #ff8f7a;
+  --accent-deep: #e0685a;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  color: var(--ink);
+  background-color: var(--page);
+  background-image: radial-gradient(var(--page-dot) 2.5px, transparent 3px);
+  background-size: 28px 28px;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+
+#app {
+  height: 100dvh; max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column;
+  padding: max(4px, calc(env(safe-area-inset-top) + min(18px, env(safe-area-inset-top) * 100))) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+}
+/* top spacing: under a notch the title plate starts 26px below it; with no notch nothing moves */
+@media (min-width: 700px) { #app { padding-top: max(4px, calc(env(safe-area-inset-top) + min(8px, env(safe-area-inset-top) * 100))); } }
+
+/* the house title plate, in town colours, with a little car on its corner */
+.hf { --hf-title: var(--accent-deep); --hf-shadow: var(--paper-shadow); }
+.hf { --hf-size-tight: clamp(16px, 4.8vw, 22px); } /* longer name: shrinks to fit the plate on phones */
+@media (max-width: 359px) { .hf { --hf-size-tight: 17px; } .hf .hf-name { white-space: normal; line-height: 1.05; } }
+.hf-orn { left: -22px; top: -16px; width: 40px; height: 36px; }
+.hf-orn .orn-car { display: block; width: 100%; height: 100%; animation: hf-bob 1.6s ease-in-out infinite; }
+.hf-orn svg { width: 100%; height: 100%; }
+
+.status { display: flex; gap: 8px; justify-content: center; margin: 6px 0 6px; flex-wrap: wrap; }
+.pill { display: flex; align-items: center; gap: 6px; background: var(--cream); border-radius: 999px;
+  padding: 1px 12px; min-height: 34px; font-size: 17px; border: 2px solid #ecd9c6; }
+.pill b { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 1.2em; text-align: center; }
+.pill .lbl { color: var(--ink-soft); font-size: 14px; display: inline-flex; align-items: center; gap: 4px; }
+.pill.pulse { animation: pulse .3s ease-out; }
+@keyframes pulse { 50% { transform: scale(1.12); } }
+
+/* the town */
+.town-wrap { position: relative; flex: 1; min-height: 0; border: 3px solid var(--outline); border-radius: 20px; overflow: hidden;
+  box-shadow: 0 5px 0 var(--paper-shadow); background: #b6e29c; }
+#town { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
+.town-wrap.paused #town { filter: saturate(.6) brightness(1.04); }
+.toast { position: absolute; left: 50%; top: 14px; transform: translate(-50%, -10px); opacity: 0; pointer-events: none;
+  background: var(--cream); border: 3px solid var(--outline); border-radius: 999px; padding: 6px 16px; font-weight: 600; font-size: 17px;
+  box-shadow: 0 3px 0 var(--paper-shadow); transition: opacity .3s, transform .3s; white-space: nowrap; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* start and round-over cards over the town */
+.card-wrap { position: absolute; inset: 0; display: grid; place-items: start center; padding: 12px; overflow: auto; background: rgba(90, 120, 80, .18); }
+/* centred while it fits; on a short screen the card starts at the top instead, so its heading can always be scrolled to
+   (centred and too tall, the top was cut off for good) */
+.card-wrap > .card { margin: auto 0; }
+.card-wrap.clear { background: none; }   /* the new-best show plays around the card */
+.card { width: min(360px, 100%); background: var(--cream); border: 3px solid var(--outline); border-radius: 24px; padding: 18px 20px 20px;
+  box-shadow: 0 6px 0 var(--paper-shadow); text-align: center; }
+.card h2 { margin: 0 0 6px; color: var(--accent-deep); font-weight: 600; font-size: 28px; }
+.card p { margin: 8px 0; line-height: 1.4; }
+.big-num { font-size: 56px; font-weight: 600; line-height: 1; color: var(--ink); }
+.card-sub { color: var(--ink-soft); margin-top: 2px !important; }
+.card-best { color: var(--ink-soft); min-height: 1em; }
+.card-best .nb { color: #c98a00; font-weight: 600; }
+.card.new-best h2 { font-size: 40px; color: #c98a00; }
+/* the layout picker: the shared mode cards */
+.pm-label { margin: 12px 0 6px !important; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); text-align: left; }
+.pm-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 6px; }
+.pm-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 7px 10px 8px; text-align: left; cursor: pointer;
+  border: 2.5px solid var(--outline); border-radius: 16px; background: var(--cream); color: var(--ink); font: inherit; box-shadow: 0 3px 0 var(--paper-shadow); }
+.pm-card .nm { padding-right: 20px; font-size: 16px; font-weight: 600; line-height: 1.2; }
+.pm-card .ds { font-size: 12.5px; color: var(--ink-soft); line-height: 1.2; }
+.pm-card .st { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); margin-top: 2px; }
+.pm-card.on { background: var(--accent); box-shadow: 0 3px 0 var(--accent-deep); color: #fff; }
+.pm-card.on .ds, .pm-card.on .st { color: #fff; opacity: .92; }
+.pm-card.on::after { content: var(--hi-check); position: absolute; top: 6px; right: 7px; width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; display: grid; place-items: center; }
+.pm-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--paper-shadow); }
+.pm-card.on:active { box-shadow: 0 1px 0 var(--accent-deep); }
+.card-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+
+.controls { display: flex; gap: 8px; justify-content: center; margin-top: 8px; min-height: 44px; }
+.btn { border: 2.5px solid var(--outline); min-height: 44px; padding: 0 16px; border-radius: 999px; font-size: 17px; font-weight: 500;
+  background: var(--cream); color: var(--ink); box-shadow: 0 3px 0 var(--paper-shadow); }
+.btn.primary { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
+.btn.big { min-height: 52px; padding: 0 34px; font-size: 20px; margin-top: 6px; }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--paper-shadow); }
+.btn.primary:active { box-shadow: 0 1px 0 var(--accent-deep); }
+.btn:disabled { opacity: .45; cursor: default; transform: none; }
+.hint { margin: 6px auto 0; color: var(--ink-soft); font-size: 15px; text-align: center; max-width: 420px; min-height: 1.3em; }
+
+/* dialogs */
+.sheet { border: 3px solid var(--outline); border-radius: 24px; background: var(--cream); color: var(--ink);
+  max-width: min(460px, calc(100% - 24px)); max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow: auto; padding: 18px 22px 20px; box-shadow: 0 6px 0 var(--paper-shadow); }
+.sheet::backdrop { background: rgba(70, 100, 60, .3); }
+.sheet h2 { margin: 0 0 8px; color: var(--accent-deep); font-weight: 600; }
+.sheet p { margin: 8px 0; line-height: 1.4; }
+.sheet form { text-align: center; margin-top: 14px; }
+.rules { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 12px; }
+.rules li { display: flex; align-items: center; gap: 12px; }
+.rule-art { flex: none; width: 74px; height: auto; max-height: 92px; object-fit: contain; background: #eef6e6; border-radius: 12px; padding: 4px; }
+#rule-1, #rule-3 { width: 48px; height: 92px; margin: 0 13px; } #rule-2 { width: 74px; height: 58px; } #rule-4 { width: 74px; height: 66px; }
+.small-print { font-size: 14px; color: var(--ink-soft); }
+kbd { font-family: inherit; background: #fff; border: 1.5px solid var(--paper-shadow); border-bottom-width: 3px; border-radius: 6px; padding: 0 5px; font-size: 13px; }
+.toggle { display: flex; gap: 12px; align-items: flex-start; margin: 12px 0; font-size: 17px; cursor: pointer; }
+.toggle input { width: 22px; height: 22px; accent-color: var(--accent); margin-top: 2px; flex: none; }
+.toggle small { display: block; font-size: 14px; color: var(--ink-soft); }
+
+@media (max-width: 520px) {
+  .hf { padding-top: 8px; padding-bottom: 4px; }
+  .pill { font-size: 16px; min-height: 30px; padding: 0 9px; }
+  .town-wrap { border-width: 2.5px; border-radius: 16px; }
+  .hint { font-size: 13.5px; }
+}
+@media (max-height: 640px) { .hf-tag { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+}
+
+/* How to play at the house size (2026-12-23): smaller pictures and tighter text, so the card is about as tall as the
+   other games' cards on a phone instead of filling the screen */
+#help { padding: 16px 20px 18px; font-size: 15px; }
+#help .rules { gap: 8px; margin: 6px 0; }
+#help .rules li { gap: 10px; line-height: 1.3; }
+#help p { margin: 6px 0; line-height: 1.32; }
+#help .small-print { font-size: 13px; }
+#help #rule-1, #help #rule-3 { width: 36px; height: 69px; margin: 0 9px; }
+#help #rule-2 { width: 54px; height: 42px; } #help #rule-4 { width: 54px; height: 48px; }
+#help .rule-art { padding: 3px; border-radius: 10px; }
+#help form { margin-top: 10px; }
+
+/* ---------- iPad (2026-12-23): bigger header, read-outs, buttons and cards beside the bigger town ---------- */
+@media (min-width: 700px) and (min-height: 700px) {
+  #app { padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right)); padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  .status { gap: 12px; margin: 10px 0 12px; }
+  .pill { min-height: 42px; font-size: 21px; padding: 1px 16px; }
+  .pill .lbl { font-size: 17px; }
+  .btn { min-height: 52px; font-size: 20px; padding: 0 22px; }
+  .btn.big { min-height: 60px; font-size: 23px; padding: 0 40px; }
+  .controls { margin-top: 12px; min-height: 52px; }
+  .hint { font-size: 18px; max-width: 560px; margin-top: 8px; }
+  .card { width: min(440px, 100%); padding: 22px 26px 24px; font-size: 18px; border-radius: 28px; }
+  .card h2 { font-size: 34px; }
+  .big-num { font-size: 68px; }
+  .card.new-best h2 { font-size: 48px; }
+  .pm-card .nm { font-size: 18px; }
+  .pm-card .ds, .pm-card .st { font-size: 14.5px; }
+  .pm-label { font-size: 15.5px; }
+  .toast { font-size: 20px; padding: 8px 20px; }
+}

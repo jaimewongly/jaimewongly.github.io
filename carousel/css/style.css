@@ -1,0 +1,264 @@
+/* iPhone: quick taps stay taps, never a double-tap zoom (pinch zoom still works). Rules further down that set
+   their own touch-action (boards, drag areas) still win. */
+html, body, button, a, input, select, textarea, label { touch-action: manipulation; }
+/* Theme: every colour a theme would change is a variable here (horse and carousel colours live in js/art.js).
+   PLACEHOLDER look (Phase 1): flat cream and peach, house-brown outlines. */
+:root {
+  --ink: #5a4636;
+  --ink-soft: #85705f;
+  --outline: #7a4e32;
+  --cream: #fffaf3;
+  --bg: #f6ead8;
+  --accent: #d0604a;          /* main buttons (coral, like the first carousel) */
+  --accent-deep: #a8473a;
+  --accent-2: #4f9fd8;        /* difficulty tabs (carousel blue) */
+  --accent-2-deep: #3b7fb4;
+  --ground: #fffaf0;          /* the board */
+  --hintc: #ffbe3d;
+  --bulb-off: #fff6e2;
+  --bulb-on: #ffd45e;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  color: var(--ink);
+  /* Big top (Jaime's pick): soft circus-tent stripes in cream and peach */
+  background: repeating-linear-gradient(90deg, var(--bg) 0 34px, #f2ddc4 34px 68px);
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+[hidden] { display: none !important; }
+
+/* the big top's scalloped valance along the top and a soft sandy floor along the bottom (behind everything) */
+.bgx { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.bgx-top { position: absolute; top: env(safe-area-inset-top, 0px); left: 0; right: 0; height: 34px; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2268%22%20height%3D%2234%22%20viewBox%3D%220%200%2068%2034%22%3E%3Cpath%20d%3D%22M0%200H68V14H0Z%22%20fill%3D%22%23ec9480%22/%3E%3Cpath%20d%3D%22M0%2014H34V19A17%2012%200%200%201%200%2019Z%22%20fill%3D%22%23ffb4a3%22%20stroke%3D%22%237a4e32%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221.6%22/%3E%3Cpath%20d%3D%22M34%2014H68V19A17%2012%200%200%201%2034%2019Z%22%20fill%3D%22%23fffaf3%22%20stroke%3D%22%237a4e32%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221.6%22/%3E%3C/svg%3E") repeat-x 0 0; opacity: .85; }
+.bgx-ground { position: absolute; left: -10%; right: -10%; bottom: 0; height: 44px; background: #ecd3ae; border-radius: 50% 50% 0 0 / 26px 26px 0 0; opacity: .85; }
+
+#app {
+  position: relative; z-index: 1;
+  height: 100dvh; max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column;
+  padding: max(8px, calc(env(safe-area-inset-top) + min(13px, env(safe-area-inset-top) * 100))) max(6px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+}
+/* top spacing: under a notch the plate sits 26px below it, plus a little so the horse on its corner keeps 6px clear; no notch, nothing moves */
+@media (min-width: 700px) { #app { padding-top: max(8px, calc(env(safe-area-inset-top) + min(9px, env(safe-area-inset-top) * 100))); } }
+
+/* plate ornament: the little horse bobs on its pole */
+.bob { animation: bob 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes bob { 0%,100% { transform: translateY(1.5px) } 50% { transform: translateY(-2.5px) } }
+
+/* ---------- mode cards + option rows ---------- */
+.pm-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(100%, 420px); margin: 10px auto 0; }
+.pm-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 6px 10px; text-align: left; cursor: pointer;
+  border: 2.5px solid var(--outline); border-radius: 16px; background: var(--cream); color: var(--ink); font: inherit; box-shadow: 0 3px 0 #e0cbb0; }
+.pm-card .nm { padding-right: 20px; font-size: 16px; font-weight: 600; line-height: 1.25; display: flex; align-items: center; gap: 5px; }
+.pm-card .ds { font-size: 12.5px; color: var(--ink-soft); line-height: 1.2; }
+.pm-card.on { background: var(--accent); box-shadow: 0 3px 0 var(--accent-deep); color: #fff; }
+.pm-card.on .ds { color: #fff; opacity: .92; }
+.pm-card.on::after { content: var(--hi-check); position: absolute; top: 6px; right: 7px; width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; display: grid; place-items: center; }
+.optrow { display: flex; align-items: center; gap: 8px; width: min(100%, 420px); margin: 8px auto 0; }
+.optrow .lb { flex: 0 0 72px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); }
+.tabs { display: flex; gap: 6px; justify-content: flex-start; margin: 0; flex-wrap: wrap; }
+.tab { border: 2px solid var(--outline); background: var(--cream); min-height: 38px; padding: 0 13px; border-radius: 999px;
+  font-size: 16px; font-weight: 500; color: var(--ink); box-shadow: 0 3px 0 #e0cbb0; }
+.tab.active { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
+.tabs.small .tab.active { background: var(--accent-2); box-shadow: 0 3px 0 var(--accent-2-deep); }
+.tab.lvpick { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); font-weight: 600; }
+.tab.lvpick .of { font-weight: 400; color: var(--ink-soft); }
+.mini-stars { display: inline-flex; gap: 1px; font-size: 13px; }
+
+.status { display: flex; gap: 8px; justify-content: center; margin: 10px 0 2px; }
+.pill { display: flex; align-items: center; gap: 6px; background: var(--cream); border-radius: 999px;
+  padding: 2px 12px; min-height: 34px; font-size: 17px; border: 2px solid #ecd9c6; }
+.pill b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.pill .lbl { color: var(--ink-soft); font-size: 14px; }
+.pill.over b { color: var(--ink-soft); }
+
+/* ---------- board ---------- */
+.board-wrap { flex: 1; min-height: 0; display: flex; padding: 4px 0 4px; }
+.board { margin: auto; position: relative; overflow: hidden;
+  /* a circus ring: a sawdust floor inside a plain red curb (outlined), with a sandy lip under it */
+  --curb: 0 0 0 7px #e8705a, 0 0 0 9.5px var(--outline), 0 6px 0 9.5px #d9b98f;
+  background: #f6e3c6; border: 0; border-radius: 22px;
+  box-shadow: var(--curb); padding: 4px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.board svg { display: block; width: 300px; height: 300px; cursor: grab; overflow: visible; }
+.board svg:active { cursor: grabbing; }
+.board.won svg { cursor: default; }
+.board.busy::after { content: "Making a new puzzle…"; position: absolute; inset: 0; display: grid; place-items: center; border-radius: 19px;
+  background: rgba(255,250,243,.88); color: var(--ink-soft); font-size: 18px; }
+
+/* svg parts */
+.band { transition: stroke .4s; }
+.horse .hz { transform-box: fill-box; transform-origin: 50% 100%; }
+.horse.cheer .hz { animation: hop .55s ease-in-out var(--d, 0s) 2; }
+@keyframes hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-12%) scale(1.03, .97); } 70% { transform: translateY(0) scale(1.04, .95); } }
+.hint-arrow { pointer-events: none; }
+.hint-arrow .arw-o { fill: none; stroke: var(--outline); stroke-width: 8; stroke-linecap: round; }
+.hint-arrow .arw-i { fill: none; stroke: var(--hintc); stroke-width: 4.4; stroke-linecap: round; stroke-dasharray: 9 7; animation: march 0.9s linear infinite; }
+.hint-arrow .arw-h { fill: var(--hintc); stroke: var(--outline); stroke-width: 2; stroke-linejoin: round; }
+@keyframes march { to { stroke-dashoffset: -16; } }
+.pick, .clouds { pointer-events: none; }
+
+/* marquee bulbs (flat): off = cream, on = gold with a soft halo; "pop" bursts a ring once */
+.bulbs { pointer-events: none; }
+.glows { pointer-events: none; }
+.glow { fill: none; stroke: #fffbe8; opacity: 0; transition: opacity .5s; }
+.glow.on { opacity: .55; }
+.bulb .b { fill: #fff3d6; stroke: var(--outline); transition: fill .12s; }
+.bulb .halo { fill: #fff1a6; opacity: 0; transition: opacity .12s; }
+.bulb .ring { fill: none; stroke: #fffbe6; stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.bulb.on .b { fill: var(--bc, #ffd23f); }
+.bulb.on .halo { opacity: .6; }
+/* in the show the bulbs blaze: a much bigger flat halo */
+.bulb .halo { transform-box: fill-box; transform-origin: center; transition: opacity .12s, transform .2s; }
+.board.showing .bulb.on .halo { opacity: .75; transform: scale(1.9); }
+.bulb.pop .ring { animation: bulbring .55s ease-out var(--d, 0s) both; }
+@keyframes bulbring { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(3.2); } }
+.flash { fill: #fff6c4; opacity: 0; pointer-events: none; }
+.flash.go { animation: boardflash .7s ease-out both; }
+@keyframes boardflash { 0% { opacity: .7; } 100% { opacity: 0; } }
+.board.showing svg { cursor: pointer; }
+/* the win show's FX layer (spotlights, confetti, star fireworks): over the page, under the card */
+.fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+.board.thump { animation: thump .32s ease-out; }
+@keyframes thump { 0% { transform: scale(1); } 30% { transform: scale(1.025); } 100% { transform: scale(1); } }
+/* a flat ring of light round the board while the show runs, pulsing on each thump */
+.board.showing { box-shadow: var(--curb), 0 0 0 17px rgba(255, 212, 94, .55), 0 0 0 26px rgba(255, 212, 94, .22); transition: box-shadow .3s; }
+.board.showing.thump { box-shadow: var(--curb), 0 0 0 20px rgba(255, 212, 94, .75), 0 0 0 30px rgba(255, 212, 94, .3); }
+
+/* ---------- arrow buttons (for a tapped horse) ---------- */
+.mvrow { display: flex; justify-content: center; gap: 12px; margin: 6px 0 8px; }
+.mvpair { display: flex; align-items: center; gap: 4px; padding: 3px 4px 3px 12px; border-radius: 999px; background: var(--cream);
+  border: 2.5px solid var(--outline); box-shadow: 0 3px 0 #e0cbb0; }
+.mvlbl { font-size: 14px; color: var(--ink-soft); margin-right: 2px; }
+.mv { width: 46px; height: 40px; border: 0; border-radius: 999px; background: #ffe3a6; display: grid; place-items: center; padding: 0;
+  box-shadow: inset 0 0 0 2px var(--outline); transition: transform .08s; }
+.mv svg { width: 24px; height: 24px; fill: none; stroke: var(--outline); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.mv:active:not(:disabled) { transform: translateY(2px) scale(.96); }
+.mv:disabled { opacity: .4; }
+
+/* ---------- controls ---------- */
+.controls { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.btn { border: 2.5px solid var(--outline); min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 17px; font-weight: 500;
+  background: var(--cream); color: var(--ink); box-shadow: 0 3px 0 #e0cbb0; display: inline-flex; align-items: center; gap: 5px; justify-content: center; }
+.btn.primary { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
+.btn.ghost { background: var(--cream); color: var(--ink); min-width: 132px; padding: 0 16px; font-size: 16px; }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn:active:not(:disabled), .tab:active, .pm-card:active { transform: translateY(2px); box-shadow: 0 1px 0 #e0cbb0; }
+.btn.primary:active:not(:disabled), .tab.active:active, .pm-card.on:active { box-shadow: 0 1px 0 var(--accent-deep); }
+.tabs.small .tab.active:active { box-shadow: 0 1px 0 var(--accent-2-deep); }
+.hint { margin: 8px auto 0; color: var(--ink-soft); font-size: 15px; text-align: center; max-width: 400px; min-height: 2.6em; line-height: 1.3; }
+.hint b { color: var(--ink); font-weight: 600; }
+
+/* ---------- win card: centred over the board ---------- */
+.ribbon { position: fixed; left: var(--rx, 50%); top: var(--ry, 50%); z-index: 5;
+  transform: translate(-50%, -50%) scale(.7); opacity: 0; pointer-events: none;
+  transition: transform .38s cubic-bezier(.2,1.3,.4,1), opacity .2s;
+  width: min(290px, calc(100% - 32px)); background: var(--cream); border-radius: 22px; padding: 14px 16px 10px;
+  border: 3px solid var(--outline); display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; box-shadow: 0 5px 0 #e0cbb0; }
+.ribbon.show { transform: translate(-50%, -50%) scale(1); opacity: 1; pointer-events: auto; }
+.r-art svg { width: 150px; height: 62px; display: block; overflow: visible; }
+.r-art .hop { animation: hop 1.1s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.r-title { font-size: 25px; font-weight: 600; color: var(--accent); line-height: 1.1; }
+.r-stars { font-size: 26px; display: flex; justify-content: center; gap: 4px; margin: 4px 0 0; }
+.r-sub { font-size: 14.5px; color: var(--ink-soft); margin-top: 2px; }
+.r-btns { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 4px 0 4px; }
+.r-btns .btn { min-width: 150px; }
+
+/* ---------- dialogs ---------- */
+.sheet { border: 3px solid var(--outline); border-radius: 24px; background: var(--cream); color: var(--ink);
+  max-width: min(460px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 16px 20px 18px; box-shadow: 0 6px 0 #e0cbb0; }
+.sheet::backdrop { background: rgba(90, 62, 40, .3); }
+.sheet h2 { margin: 0 0 6px; color: var(--accent); font-weight: 600; }
+.sheet h3 { margin: 12px 0 6px; font-size: 15px; font-weight: 600; color: var(--ink-soft); }
+.sheet p { margin: 8px 0; line-height: 1.4; }
+.sheet form { text-align: center; margin-top: 12px; }
+.demo { display: flex; justify-content: center; margin: 2px 0 4px; }
+.demo svg { width: 220px; height: auto; overflow: visible; }
+.rules { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 7px; }
+.rules li { display: flex; align-items: flex-start; gap: 10px; line-height: 1.32; font-size: 15.5px; }
+.dotnum { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #ffd9cf; border: 2px solid var(--outline); display: grid; place-items: center; font-size: 13px; font-weight: 600; }
+.small-print { font-size: 14px; color: var(--ink-soft); }
+.toggle { display: flex; gap: 12px; align-items: flex-start; margin: 12px 0; font-size: 17px; cursor: pointer; }
+.toggle input { width: 22px; height: 22px; accent-color: var(--accent); margin-top: 2px; flex: none; }
+.toggle small { display: block; font-size: 14px; color: var(--ink-soft); }
+.lv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 7px; }
+.lv { border: 2.5px solid #e8d2b8; background: #fff; border-radius: 14px; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 3px 0; }
+.lv b { font-size: 17px; font-weight: 600; }
+.lv .mini-stars { font-size: 11px; }
+.lv.cur { border-color: var(--accent); box-shadow: 0 2px 0 var(--accent-deep); }
+.lv.done { background: #fff8e4; }
+
+/* ---------- small screens ---------- */
+@media (max-width: 520px) {
+  .pm-card { padding: 5px 9px; }
+  .pm-card .nm { font-size: 15px; }
+  .pm-card .ds { font-size: 11.5px; }
+  .tab { padding: 0 11px; font-size: 15px; min-height: 36px; }
+  .status { margin: 8px 0 2px; gap: 6px; }
+  .pill { font-size: 16px; padding: 1px 9px; min-height: 32px; }
+  .controls { gap: 6px; }
+  .btn { padding: 0 9px; font-size: 15.5px; }
+  .hint { font-size: 13.5px; margin-top: 6px; }
+  .board { border-radius: 18px; padding: 2px; }
+  .mvrow { gap: 8px; }
+  .mv { width: 42px; }
+}
+@media (max-height: 680px) { .hint { display: none; } .pm-card .ds { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+  .ribbon, .ribbon.show { transition: opacity .3s !important; transform: translate(-50%, -50%); }
+}
+
+/* the shared house icon set draws Endless in lilac; here it goes coral like the buttons */
+.hi-endless [stroke="#c7a6f0"] { stroke: #ff9f8a; }
+.hi-endless [fill="#c7a6f0"] { fill: #ff9f8a; }
+#levels { width: min(430px, calc(100% - 24px)); }
+
+/* the awning starts below the notch; behind the notch is just its plain coral band (2026-12-23) */
+.bgx::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: #ec9480; opacity: .85; }
+/* Levels: the level button stands on its own, centred, with no extra "Level" label beside it */
+.optrow.lvrow { justify-content: center; }
+
+/* ---------- iPad (2026-12-23): bigger cards, read-outs and buttons beside the bigger ring. Not on an 820-tall
+   iPad lying down, where every pixel of height goes to the ring ---------- */
+@media (min-width: 700px) and (min-height: 1000px) {
+  .pm-modes, .optrow { width: min(100%, 520px); }
+  .pm-card { padding: 8px 13px; }
+  .pm-card .nm { font-size: 19px; }
+  .pm-card .ds { font-size: 14.5px; }
+  .tab { min-height: 44px; font-size: 18.5px; padding: 0 16px; }
+  .status { gap: 12px; margin-top: 14px; }
+  .pill { min-height: 40px; font-size: 20px; padding: 2px 15px; }
+  .pill .lbl { font-size: 16.5px; }
+  .mvrow { gap: 16px; margin: 10px 0 12px; }
+  .mvlbl { font-size: 17px; }
+  .mv { width: 56px; height: 48px; }
+  .mv svg { width: 28px; height: 28px; }
+  .controls { gap: 10px; }
+  .btn { min-height: 52px; font-size: 20px; padding: 0 18px; }
+  .btn.ghost { font-size: 19px; min-width: 160px; }
+  .hint { font-size: 18px; max-width: 520px; }
+  .ribbon { width: min(360px, calc(100% - 32px)); padding: 18px 20px 14px; }
+  .r-art svg { width: 186px; height: 78px; }
+  .r-title { font-size: 31px; }
+  .r-stars { font-size: 32px; }
+  .r-sub { font-size: 17.5px; }
+  .r-btns .btn { min-width: 190px; }
+}
+/* short screens (a 320x568 phone, or any phone held sideways): the carousel keeps its smallest size, so the page
+   scrolls down to the buttons instead of hiding them under the carousel or below the screen */
+@media (max-height: 620px) {
+  body { overflow-y: auto; }
+  #app { height: auto; min-height: 100dvh; }
+  .board-wrap { flex: 1 0 156px; }
+}
+@media (max-height: 500px) and (orientation: landscape) { .board-wrap { flex-basis: 300px; } }
+/* small tabs look the same, but an unseen margin makes each one at least 40px tall to tap */
+.tab { position: relative; }
+.tab::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); }
+.pm-card::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); }

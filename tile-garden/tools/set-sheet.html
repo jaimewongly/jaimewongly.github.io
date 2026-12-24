@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Tile Garden · the 60 tiles</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 18px 22px; background: #f3f7e6; font-family: Fredoka, sans-serif; color: #5a4636; width: 1500px; }
+  h1 { margin: 0 0 4px; color: #4f9a5b; font-size: 30px; } h2 { margin: 12px 0 4px; font-size: 19px; color: #e0577a; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px 8px; align-items: flex-end; }
+  figure { margin: 0; text-align: center; font-size: 11.5px; width: 104px; } figure .t { display: flex; align-items: flex-end; justify-content: center; gap: 5px; }
+</style></head><body>
+<h1 id="h"></h1><div id="out"></div>
+<script src="../js/art.js"></script>
+<script src="../js/art-candidates.js"></script>
+<script>
+const GROUPS = [
+  ["Flowers and plants", ["Tulip", "Daisy", "Rose", "Sunflower", "Bluebell", "Lavender", "Blossom", "Iris", "Cosmos", "Water lily", "Four-leaf clover", "Forget-me-not", "Dandelion", "Dandelion clock", "Leaf"]],
+  ["Fruit and veg", ["Strawberry", "Cherries", "Lemon", "Pear", "Carrot", "Apple", "Blueberries", "Peapod", "Corn", "Pumpkin", "Radish", "Tomato", "Porcini", "Acorn"]],
+  ["Critters", ["Ladybug", "Bee", "Snail", "Butterfly", "Frog", "Bunny", "Caterpillar", "Bluebird", "Turtle", "Firefly", "Mole", "Squirrel", "Robin", "Fox"]],
+  ["Sky", ["Sun", "Sun and cloud", "Moon", "Star", "Raindrop", "Rainbow"]],
+  ["Garden things", ["Watering can", "Seedling pot", "Trowel", "Birdhouse", "Picket fence", "Flower pot", "Berry basket", "Wellies", "Seed packet", "Wheelbarrow", "Rake"]],
+];
+// Jaime's final 60 (the "before" sheet in the hub notes was made from the previous build)
+function find(n) {
+  const k = ART.KINDS.garden.find(k => k.name === n); if (k) return k;
+  for (const [, l] of window.CANDIDATES || []) for (const [nm, d] of l) if (nm === n) return { draw: d, suit: 0, num: 0 };
+  return { draw: () => '<text x="4" y="22" font-size="8">missing</text>', suit: 0 };
+}
+const T = (k, sc) => `<svg width="${(ART.TW + ART.DEPTH + 2) * sc}" height="${(ART.TH + ART.DEPTH + 2) * sc}" viewBox="-1 -1 ${ART.TW + ART.DEPTH + 2} ${ART.TH + ART.DEPTH + 2}">${ART.tileOf(k, "ivory")}</svg>`;
+document.getElementById("h").textContent = (/before/.test(location.search) ? "Before" : "After") + ": Jaime's 60 tiles, at real phone size (40 px) and 2x";
+const Z = +(new URLSearchParams(location.search).get("z") || 0);
+if (Z) { document.body.style.width = "auto"; document.getElementById("out").innerHTML = `<div class="row">` + GROUPS.flatMap(([, n]) => n).map(n => `<figure style="width:${50 * Z}px">${T(find(n), Z)}<br>${n}</figure>`).join("") + `</div>`; document.title = "ready"; throw 0; }
+document.getElementById("out").innerHTML = GROUPS.map(([g, names]) => `<h2>${g}</h2><div class="row">` + names.map(n => { const k = find(n); return `<figure><div class="t">${T(k, 0.95)}${T(k, 1.6)}</div>${n}</figure>`; }).join("") + `</div>`).join("");
+document.title = "ready";
+</script></body></html>

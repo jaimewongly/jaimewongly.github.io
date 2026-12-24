@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Snug Lunch: level check</title>
+<style>body { font: 14px/1.4 system-ui, sans-serif; margin: 16px; } td, th { padding: 2px 8px; text-align: left; } .bad { color: #c33; font-weight: 700; } pre { font: 12px/1.05 monospace; margin: 0; }</style>
+</head>
+<body>
+<h1>Level check</h1>
+<p>Every box in the pool (js/pool.js: each lunch's 20 ramp steps) and the old fixed levels it falls back on are made by tiling their box, then solved again from scratch by the solver, with no help from the maker's answer. A level passes when the solver packs it, every piece fits inside one compartment, and the piece cells add up to the box.</p>
+<div id="out">running...</div>
+<script src="../js/levels.js"></script>
+<script src="../js/pool.js"></script>
+<script src="../js/puzzle.js"></script>
+<script>
+(async () => {
+  const rows = [], t0 = performance.now();
+  let bad = 0, total = 0;
+  function check(lv, name) {
+    total++;
+    const t = performance.now();
+    const cells = lv.pieces.reduce((s, fp) => s + PZ.size(fp), 0);
+    let ok = cells === lv.box.cells.size, why = ok ? "" : "cells " + cells + " vs box " + lv.box.cells.size;
+    // the maker's own answer must be a real packing
+    const filled = new Set();
+    for (const p of lv.solution) { const c = PZ.at(PZ.turned(p.fp, p.r), p.x, p.y); if (!PZ.fits(lv.box, c, filled)) { ok = false; why = "maker answer overlaps"; } c.forEach(([x, y]) => filled.add(x + "," + y)); }
+    const sol = PZ.solve(lv.box, lv.pieces, [], 2000000);
+    if (!sol) { ok = false; why = sol === false ? "solver gave up" : "solver found no way"; }
+    const ms = Math.round(performance.now() - t);
+    if (!ok) bad++;
+    rows.push(`<tr class="${ok ? "" : "bad"}"><td>${name}</td><td>${lv.box.w}x${lv.box.h}</td><td>${lv.box.cells.size}</td><td>${lv.pieces.length}</td><td>${lv.pieces.join(" ")}</td><td>${ok ? "ok" : "FAIL " + why}</td><td>${ms} ms</td></tr>`);
+  }
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+  for (const pk of PZ.PACKS) for (let i = 0; i < PZ.COUNT; i++) { document.title = "checking " + pk + " " + (i + 1); await tick(); try { check(PZ.level(pk, i), pk + " " + (i + 1)); } catch (e) { bad++; total++; rows.push(`<tr class="bad"><td>${pk} ${i + 1}</td><td colspan="6">${e.message}</td></tr>`); } }
+  // the pool: PZ.box(pack, step, k) opens pool box k of that step (and must come from the pool, not be made fresh)
+  for (const pk of PZ.PACKS) for (let st = 0; st < PZ.RAMP_LEN; st++) {
+    const list = (window.PZ_POOL && PZ_POOL[pk] && PZ_POOL[pk][st]) || [];
+    if (!list.length) { bad++; total++; rows.push(`<tr class="bad"><td>pool ${pk} step ${st + 1}</td><td colspan="6">empty</td></tr>`); continue; }
+    for (let k = 0; k < list.length; k++) { document.title = "checking pool " + pk + " " + (st + 1) + "." + k; await tick();
+      try { const lv = PZ.box(pk, st, k); if (lv.solution.map((q) => q.fp + " " + q.r + " " + q.x + " " + q.y).join(",") !== list[k]) throw new Error("not from the pool"); check(lv, `pool ${pk} ${st + 1}.${k}`); }
+      catch (e) { bad++; total++; rows.push(`<tr class="bad"><td>pool ${pk} ${st + 1}.${k}</td><td colspan="6">${e.message}</td></tr>`); } }
+  }
+  document.getElementById("out").innerHTML = `<p id="summary" class="${bad ? "bad" : ""}">${total - bad} of ${total} pass${bad ? ", " + bad + " FAIL" : ""} (${Math.round(performance.now() - t0)} ms)</p><table><tr><th>Level</th><th>Box</th><th>Cells</th><th>Pieces</th><th>Footprints</th><th>Result</th><th>Solve</th></tr>${rows.join("")}</table>`;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+{
+ "id": "p20",
+ "title": "Last Drop",
+ "level": "Medium+",
+ "grid": [
+  "TAPER#STEAL",
+  "R#I#E#A#X#O",
+  "ATTRACT#CUB",
+  "C###L###I#B",
+  "KID#IRK#TOY",
+  "##E#S#I#E##",
+  "GAS#MET#DAB",
+  "L#S###C###R",
+  "ODE#VEHICLE",
+  "S#R#A#E#O#E",
+  "SATIN#NOTED"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "TAPER",
+   "clue": "Narrow candle (5)",
+   "def": "Narrow",
+   "type": "double",
+   "wp": "dd",
+   "def2": "candle",
+   "note": "A taper is a thin candle, and to taper is to get narrower."
+  },
+  "1D": {
+   "answer": "TRACK",
+   "clue": "Follow a song (5)",
+   "def": "Follow",
+   "type": "double",
+   "wp": "dd",
+   "def2": "a song",
+   "note": "A song on an album is a track."
+  },
+  "2D": {
+   "answer": "PIT",
+   "clue": "Tip up a fruit stone (3)",
+   "def": "a fruit stone",
+   "type": "reversal",
+   "wp": "rev[up]({Tip=TIP})"
+  },
+  "3D": {
+   "answer": "REALISM",
+   "clue": "Lifelike style? Arm lies badly (7)",
+   "def": "Lifelike style",
+   "type": "anagram",
+   "wp": "ana[badly](Arm lies)"
+  },
+  "4A": {
+   "answer": "STEAL",
+   "clue": "Pinch strong metal, by the sound of it (5)",
+   "def": "Pinch",
+   "type": "homophone",
+   "wp": "snd[by the sound of it]({strong metal=STEEL} > STEAL)"
+  },
+  "4D": {
+   "answer": "SAT",
+   "clue": "Perched, as some cats attend (3)",
+   "def": "Perched",
+   "type": "hidden",
+   "wp": "hid[some](cats attend)"
+  },
+  "5D": {
+   "answer": "EXCITED",
+   "clue": "Former mentioned is thrilled (7)",
+   "def": "thrilled",
+   "type": "charade",
+   "wp": "{Former:EX} + {mentioned=CITED}"
+  },
+  "6D": {
+   "answer": "LOBBY",
+   "clue": "Push for the hotel entrance (5)",
+   "def": "Push for",
+   "type": "double",
+   "wp": "dd",
+   "def2": "the hotel entrance"
+  },
+  "7A": {
+   "answer": "ATTRACT",
+   "clue": "Draw tart cat poorly (7)",
+   "def": "Draw",
+   "type": "anagram",
+   "wp": "ana[poorly](tart cat)"
+  },
+  "8A": {
+   "answer": "CUB",
+   "clue": "Unfinished cube for a young bear (3)",
+   "def": "a young bear",
+   "type": "deletion",
+   "wp": "dlast[Unfinished]({cube=CUBE})"
+  },
+  "9A": {
+   "answer": "KID",
+   "clue": "Joke with a child (3)",
+   "def": "Joke",
+   "type": "double",
+   "wp": "dd",
+   "def2": "a child"
+  },
+  "10D": {
+   "answer": "DESSERT",
+   "clue": "Sweet course: abandon, we hear (7)",
+   "def": "Sweet course",
+   "type": "homophone",
+   "wp": "snd[we hear]({abandon=DESERT} > DESSERT)",
+   "note": "To desert (abandon) is said just like dessert."
+  },
+  "11A": {
+   "answer": "IRK",
+   "clue": "Bug found in fir kindling (3)",
+   "def": "Bug",
+   "type": "hidden",
+   "wp": "hid[found in](fir kindling)"
+  },
+  "12D": {
+   "answer": "KITCHEN",
+   "clue": "Gear with cold hen? Cooking room! (7)",
+   "def": "Cooking room",
+   "type": "charade",
+   "wp": "{Gear=KIT} + {cold:C} + {hen=HEN}"
+  },
+  "13A": {
+   "answer": "TOY",
+   "clue": "Fiddle with a plaything (3)",
+   "def": "Fiddle with",
+   "type": "double",
+   "wp": "dd",
+   "def2": "a plaything"
+  },
+  "14A": {
+   "answer": "GAS",
+   "clue": "Droop returning gives fuel (3)",
+   "def": "fuel",
+   "type": "reversal",
+   "wp": "rev[returning]({Droop=SAG})"
+  },
+  "14D": {
+   "answer": "GLOSS",
+   "clue": "Slogs muddled for lip shine (5)",
+   "def": "lip shine",
+   "type": "anagram",
+   "wp": "ana[muddled](Slogs)"
+  },
+  "15A": {
+   "answer": "MET",
+   "clue": "Faced some home truths (3)",
+   "def": "Faced",
+   "type": "hidden",
+   "wp": "hid[some](home truths)"
+  },
+  "16A": {
+   "answer": "DAB",
+   "clue": "Bad back gives a light touch (3)",
+   "def": "a light touch",
+   "type": "reversal",
+   "wp": "rev[back]({Bad=BAD})"
+  },
+  "17D": {
+   "answer": "BREED",
+   "clue": "Type of dog: about in bed (5)",
+   "def": "Type of dog",
+   "type": "container",
+   "wp": "ins[in]({about:RE}, {bed=BED})"
+  },
+  "18A": {
+   "answer": "ODE",
+   "clue": "Code, beheaded, makes a poem (3)",
+   "def": "a poem",
+   "type": "deletion",
+   "wp": "dfirst[beheaded]({Code=CODE})"
+  },
+  "19A": {
+   "answer": "VEHICLE",
+   "clue": "Cooked chive with the French transport (7)",
+   "def": "transport",
+   "type": "charade",
+   "wp": "ana[Cooked](chive) + {the French:LE}"
+  },
+  "19D": {
+   "answer": "VAN",
+   "clue": "Truck hidden in lava nearby (3)",
+   "def": "Truck",
+   "type": "hidden",
+   "wp": "hid[hidden in](lava nearby)"
+  },
+  "20D": {
+   "answer": "COT",
+   "clue": "Camp bed, part of taco truck (3)",
+   "def": "Camp bed",
+   "type": "hidden",
+   "wp": "hid[part of](taco truck)"
+  },
+  "21A": {
+   "answer": "SATIN",
+   "clue": "Smooth fabric: stain, sorted! (5)",
+   "def": "Smooth fabric",
+   "type": "anagram",
+   "wp": "ana[sorted](stain)"
+  },
+  "22A": {
+   "answer": "NOTED",
+   "clue": "Famous, toned, all over the place (5)",
+   "def": "Famous",
+   "type": "anagram",
+   "wp": "ana[all over the place](toned)"
+  }
+ },
+ "blurb": "The last drop in the pot: a few two-step clues and some sneaky misdirection."
+}

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tile Garden · pick your tiles</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --o: #7a4e32; --ink: #5a4636; --soft: #8a7463; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Fredoka, "Trebuchet MS", sans-serif; color: var(--ink); background: #f3f7e6 radial-gradient(#e3ebcf 1.2px, transparent 1.3px) 0 0 / 18px 18px; }
+  header { position: sticky; top: 0; z-index: 5; background: #fffaf3; border-bottom: 3px solid var(--o); box-shadow: 0 3px 0 #dfd2b6; padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+  h1 { margin: 0; font-size: 24px; font-weight: 600; color: #4f9a5b; }
+  .count { font-size: 16px; background: #ffe0e8; border: 2px solid var(--o); border-radius: 12px; padding: 1px 10px; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .btn { background: #fffaf3; border: 2.5px solid var(--o); border-radius: 14px; padding: 5px 12px; box-shadow: 0 3px 0 #dfd2b6; font-size: 15px; }
+  .btn.on, .btn.primary { background: #9bd583; }
+  .btn.primary { background: #ff8fa6; font-weight: 600; }
+  main { max-width: 1200px; margin: 0 auto; padding: 12px 14px 60px; }
+  .intro { font-size: 16px; line-height: 1.45; margin: 6px 0 4px; max-width: 760px; }
+  .intro b { color: #e0577a; }
+  h2 { font-size: 22px; font-weight: 600; color: #e0577a; margin: 22px 0 8px; }
+  h2 small { color: var(--soft); font-size: 14px; font-weight: 400; }
+  @media (max-width: 480px) { header { position: static; } h1 { font-size: 20px; } .bar { margin-left: 0; } .btn { font-size: 14px; padding: 4px 9px; } main { padding: 8px 8px 40px; } .grid { gap: 6px; grid-template-columns: repeat(2, 1fr) !important; } }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .card { position: relative; background: #fffaf3; border: 2.5px solid #e6dcc6; border-radius: 16px; padding: 8px 8px 6px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: border-color .12s; }
+  .card:hover { border-color: #c9b38a; }
+  .card.loved { border-color: #ff8fab; background: #fff0f4; }
+  .card .tiles { display: flex; align-items: flex-end; justify-content: center; gap: 10px; }
+  .card .nm { font-size: 14.5px; font-weight: 500; }
+  .card .tag { font-size: 11.5px; color: var(--soft); }
+  .heart { position: absolute; top: 4px; left: 4px; width: 32px; height: 32px; border: 0; background: none; padding: 2px; }
+  .heart svg { width: 100%; height: 100%; display: block; }
+  .card.loved .heart svg { animation: pop .3s ease-out; }
+  @keyframes pop { 50% { transform: scale(1.3); } }
+  .only-loved .card:not(.loved) { display: none; }
+  .only-loved section:not(:has(.loved)) { display: none; }
+  dialog { border: 3px solid var(--o); border-radius: 20px; background: #fffaf3; max-width: 520px; width: 92vw; box-shadow: 0 5px 0 #dfd2b6; font-family: inherit; color: inherit; }
+  dialog h3 { margin: 0 0 8px; color: #4f9a5b; font-weight: 600; font-size: 22px; }
+  textarea { width: 100%; height: 220px; font: 14px/1.4 Fredoka, sans-serif; border: 2px solid #e6dcc6; border-radius: 12px; padding: 8px; color: var(--ink); background: #fff; }
+  dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; align-items: center; }
+  dialog .msg { margin-right: auto; color: #3f7d2c; font-size: 14px; }
+</style></head><body>
+<header>
+  <h1>Pick your Tile Garden tiles</h1>
+  <span class="count" id="count">0 hearted</span>
+  <div class="bar">
+    <button class="btn" id="filter">Show only my hearts</button>
+    <button class="btn" id="clear">Clear hearts</button>
+    <button class="btn primary" id="export">Export my picks</button>
+  </div>
+</header>
+<main>
+  <p class="intro"><a href="./" style="color:#4f9a5b">Back to Tile Garden</a><br>Tap any tile to <b>heart</b> it. Your hearts are saved on this device, so you can come back any time. Each tile is shown at its <b>real phone size</b> and at <b>2×</b>. The first sections are the <b>60 tiles you picked</b>, now in the game. The ones that didn't make it are at the end, in case you change your mind. Heart anything you'd swap in or out, then press <b>Export my picks</b>.</p>
+  <div id="out"></div>
+</main>
+<dialog id="dlg">
+  <h3>Your picks</h3>
+  <textarea id="list" readonly></textarea>
+  <div class="row"><span class="msg" id="msg"></span><button class="btn" id="copy">Copy</button><button class="btn primary" id="close">Done</button></div>
+</dialog>
+<script src="js/art.js?v=20261223mole"></script>
+<script src="js/art-candidates.js?v=3"></script>
+<script>
+(() => {
+  const KEY = "tile-garden-picks";
+  let loved = new Set(); try { loved = new Set(JSON.parse(localStorage.getItem(KEY)) || []); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...loved])); } catch (e) {} document.getElementById("count").textContent = loved.size + " hearted"; };
+  const tileSvg = (draw, sc) => `<svg width="${(ART.TW + ART.DEPTH + 2) * sc}" height="${(ART.TH + ART.DEPTH + 2) * sc}" viewBox="-1 -1 ${ART.TW + ART.DEPTH + 2} ${ART.TH + ART.DEPTH + 2}" aria-hidden="true">${ART.tileOf({ draw, suit: 0, num: 0 }, "ivory")}</svg>`;
+  const sections = [];
+  // Jaime's picks (2026-12-20) are the game's 60 tiles now; her old hearts on new designs carry over
+  ART.SETS.garden.suits.forEach(([, list]) => list.forEach(([n]) => { if (loved.delete("new:" + n)) loved.add("now:" + n); }));
+  ART.SETS.garden.suits.forEach(([suit, list]) => sections.push([`In the game: ${suit}`, list.map(([n, d]) => [n, d, "in the game"])]));
+  const spare = [...ART.RETIRED, ...CANDIDATES.flatMap(([, l]) => l)];
+  sections.push(["Not in the game", spare.map(([n, d]) => [n, d, "not picked"])]);
+  let total = 0;
+  document.getElementById("out").innerHTML = sections.map(([title, list]) => {
+    total += list.length;
+    return `<section><h2>${title} <small>${list.length}</small></h2><div class="grid">` + list.map(([n, d, tag]) => {
+      const id = (tag === "in the game" ? "now:" : "new:") + n;
+      return `<div class="card${loved.has(id) ? " loved" : ""}" data-id="${id}" role="button" tabindex="0" aria-pressed="${loved.has(id)}" aria-label="${n}">
+        <button class="heart" tabindex="-1" aria-hidden="true">${ART.icon(loved.has(id) ? "heartOn" : "heartOff")}</button>
+        <div class="tiles">${tileSvg(d, 0.95)}${tileSvg(d, 1.9)}</div><div class="nm">${n}</div><div class="tag">${tag}</div></div>`;
+    }).join("") + `</div></section>`;
+  }).join("");
+  const toggle = card => {
+    const id = card.dataset.id;
+    if (loved.has(id)) loved.delete(id); else loved.add(id);
+    const on = loved.has(id);
+    card.classList.toggle("loved", on); card.setAttribute("aria-pressed", on);
+    card.querySelector(".heart").innerHTML = ART.icon(on ? "heartOn" : "heartOff");
+    save();
+  };
+  document.getElementById("out").addEventListener("click", e => { const c = e.target.closest(".card"); if (c) toggle(c); });
+  document.getElementById("out").addEventListener("keydown", e => { const c = e.target.closest(".card"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggle(c); } });
+  document.getElementById("filter").addEventListener("click", e => { const on = document.body.classList.toggle("only-loved"); e.target.classList.toggle("on", on); e.target.textContent = on ? "Show all tiles" : "Show only my hearts"; });
+  document.getElementById("clear").addEventListener("click", () => {
+    if (!loved.size || !confirm("Clear all " + loved.size + " hearts?")) return;
+    loved.clear(); save();
+    document.querySelectorAll(".card.loved").forEach(c => { c.classList.remove("loved"); c.querySelector(".heart").innerHTML = ART.icon("heartOff"); });
+  });
+  const dlg = document.getElementById("dlg"), list = document.getElementById("list"), msg = document.getElementById("msg");
+  function exportText() {
+    const keep = [...loved].filter(i => i.startsWith("now:")).map(i => i.slice(4)), add = [...loved].filter(i => i.startsWith("new:")).map(i => i.slice(4));
+    return `Tile Garden picks (${loved.size} of ${total})\n\nKeep from the game's tiles (${keep.length}):\n${keep.join(", ") || "(none)"}\n\nAdd these (${add.length}):\n${add.join(", ") || "(none)"}\n`;
+  }
+  async function copy() {
+    list.select();
+    try { await navigator.clipboard.writeText(list.value); msg.textContent = "Copied!"; }
+    catch (e) { try { document.execCommand("copy"); msg.textContent = "Copied!"; } catch (e2) { msg.textContent = "Select the text and copy it."; } }
+  }
+  document.getElementById("export").addEventListener("click", () => { list.value = exportText(); msg.textContent = ""; dlg.showModal(); copy(); });
+  document.getElementById("copy").addEventListener("click", copy);
+  document.getElementById("close").addEventListener("click", () => dlg.close());
+  save();
+  document.title = "Tile Garden · pick your tiles";
+})();
+</script></body></html>

@@ -1,0 +1,151 @@
+{
+ "id": "p18",
+ "title": "Jam Jar",
+ "level": "Gentle",
+ "grid": [
+  "ELBOW#ELK",
+  "L#L#H#X#O",
+  "FLU#ALPHA",
+  "##E#T#L#L",
+  "NAPE#YOGA",
+  "I#R#M#S##",
+  "NOISE#INK",
+  "J#N#S#O#E",
+  "ART#SUNNY"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "ELBOW",
+   "clue": "Below, wonky, is an arm joint (5)",
+   "def": "an arm joint",
+   "type": "anagram",
+   "wp": "ana[wonky](Below)"
+  },
+  "1D": {
+   "answer": "ELF",
+   "clue": "Little helper found in angel figure (3)",
+   "def": "Little helper",
+   "type": "hidden",
+   "wp": "hid[found in](angel figure)"
+  },
+  "2D": {
+   "answer": "BLUEPRINT",
+   "clue": "Detailed plan: feeling down, then publish (9)",
+   "def": "Detailed plan",
+   "type": "charade",
+   "wp": "{feeling down=BLUE} + {publish=PRINT}"
+  },
+  "3D": {
+   "answer": "WHAT",
+   "clue": "Pardon? Some new hats! (4)",
+   "def": "Pardon?",
+   "type": "hidden",
+   "wp": "hid[Some](new hats)"
+  },
+  "4A": {
+   "answer": "ELK",
+   "clue": "Big deer hidden in hotel kitchen (3)",
+   "def": "Big deer",
+   "type": "hidden",
+   "wp": "hid[hidden in](hotel kitchen)"
+  },
+  "4D": {
+   "answer": "EXPLOSION",
+   "clue": "Wild oxen spoil a big bang (9)",
+   "def": "a big bang",
+   "type": "anagram",
+   "wp": "ana[Wild](oxen spoil)"
+  },
+  "5D": {
+   "answer": "KOALA",
+   "clue": "Wild oak by lake, a cuddly climber (5)",
+   "def": "cuddly climber",
+   "type": "charade",
+   "wp": "ana[Wild](oak) + {lake:L} + {a=A}"
+  },
+  "6A": {
+   "answer": "FLU",
+   "clue": "Winter bug flew, we hear (3)",
+   "def": "Winter bug",
+   "type": "homophone",
+   "wp": "snd[we hear]({flew=FLEW} > FLU)"
+  },
+  "7A": {
+   "answer": "ALPHA",
+   "clue": "Pal? Ha! Crazy top dog (5)",
+   "def": "top dog",
+   "type": "anagram",
+   "wp": "ana[Crazy](Pal Ha)",
+   "note": "The alpha is the leader of the pack."
+  },
+  "8A": {
+   "answer": "NAPE",
+   "clue": "Short sleep, then east: back of the neck (4)",
+   "def": "back of the neck",
+   "type": "charade",
+   "wp": "{Short sleep=NAP} + {east:E}"
+  },
+  "8D": {
+   "answer": "NINJA",
+   "clue": "Sneaky fighter: some lemon in jam (5)",
+   "def": "Sneaky fighter",
+   "type": "hidden",
+   "wp": "hid[some](lemon in jam)"
+  },
+  "9A": {
+   "answer": "YOGA",
+   "clue": "Stretching class, part of mayo garnish (4)",
+   "def": "Stretching class",
+   "type": "hidden",
+   "wp": "hid[part of](mayo garnish)"
+  },
+  "10D": {
+   "answer": "MESS",
+   "clue": "Clutter, or play around (4)",
+   "def": "Clutter",
+   "type": "double",
+   "wp": "dd",
+   "def2": "play around",
+   "note": "To mess around is to play around."
+  },
+  "11A": {
+   "answer": "NOISE",
+   "clue": "Racket: one is all over the place (5)",
+   "def": "Racket",
+   "type": "anagram",
+   "wp": "ana[all over the place](one is)"
+  },
+  "12A": {
+   "answer": "INK",
+   "clue": "Sign, or pen filler (3)",
+   "def": "Sign",
+   "type": "double",
+   "wp": "dd",
+   "def2": "pen filler"
+  },
+  "13D": {
+   "answer": "KEY",
+   "clue": "Crucial piano part (3)",
+   "def": "Crucial",
+   "type": "double",
+   "wp": "dd",
+   "def2": "piano part"
+  },
+  "14A": {
+   "answer": "ART",
+   "clue": "Spilt tar makes a painting (3)",
+   "def": "a painting",
+   "type": "anagram",
+   "wp": "ana[Spilt](tar)"
+  },
+  "15A": {
+   "answer": "SUNNY",
+   "clue": "Cloudless and cheerful (5)",
+   "def": "Cloudless",
+   "type": "double",
+   "wp": "dd",
+   "def2": "cheerful"
+  }
+ },
+ "blurb": "A gentle spoonful: hidden words, easy anagrams and a few double meanings."
+}

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!-- Round 6 mocks (Jaime, 2026-12-20): Tiny Suits wallpaper and Lacey without her bow. ?shots=<folder> -->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 22px 26px 26px; width: 1588px; background: #fbf6ee; font-family: Fredoka, sans-serif; color: #5a3a26; }
+  h1 { margin: 0 0 4px; color: #7a4e32; font-size: 30px; font-weight: 600; }
+  h2 { margin: 22px 0 6px; font-size: 22px; font-weight: 600; color: #7a4e32; }
+  .lead { margin: 0 0 12px; font-size: 15px; color: #8a7463; }
+  .row { display: flex; gap: 14px; align-items: flex-start; }
+  .opt { background: #fffaf3; border: 3px solid #7a4e32; border-radius: 20px; padding: 10px 12px 12px; box-shadow: 0 4px 0 #ead9c4; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .opt.now { border-style: dashed; }
+  h3 { margin: 0; font-size: 18px; font-weight: 600; text-align: center; }
+  h3 small { display: block; font-size: 12.5px; color: #8a7463; font-weight: 400; margin-top: 2px; }
+  .ipad { width: 380px; border: 2px solid #7a4e32; border-radius: 10px; display: block; }
+  .phone { width: 180px; border: 2px solid #7a4e32; border-radius: 10px; display: block; }
+  .big svg { width: 230px; height: 230px; display: block; }
+  .plate { width: 330px; border: 2px solid #7a4e32; border-radius: 10px; display: block; }
+  .sw { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #7a4e32; vertical-align: -3px; margin-right: 4px; }
+</style></head><body>
+<h1>Spider Solitaire: Tiny Suits wallpaper and a new Lacey</h1>
+<h2>1. Tiny Suits as the wallpaper behind the table</h2>
+<p class="lead">The Tiny Suits pattern tiles the page behind the felt, in place of the flower sprigs. Two tones, both kept quiet so the cards stay the star. Real game, iPad portrait (820×1180) and phone (375×812).</p>
+<div class="row" id="walls"></div>
+<h2>2. Lacey without her bow, in faint tints of the spade navy</h2>
+<p class="lead">Big, and on the title plate at real size (shown here at 1.5×). Today's lavender Lacey with her bow on the left for comparison.</p>
+<div class="row" id="laceys"></div>
+<script src="../js/art.js"></script>
+<script>
+  const S = new URLSearchParams(location.search).get('shots');
+  document.getElementById('walls').innerHTML = [['0', 'Today: flower sprigs', 'for comparison', 'wall0-ipad.png', null], ['1', 'Wallpaper, softer', 'the quietest that still shows', 'wall1-ipad.png', 'wall1-phone.jpg'], ['2', 'Wallpaper, a touch stronger', 'easier to see around the edges', 'wall2-ipad.png', 'wall2-phone.jpg']]
+    .map(([k, nm, ds, ip, ph]) => `<div class="opt ${k === '0' ? 'now' : ''}"><h3>${nm}<small>${ds}</small></h3><div class="row"><img class="ipad" src="${S}/${ip}" style="${k === '0' ? 'width:300px' : ''}">${ph ? `<img class="phone" src="${S}/${ph}">` : ''}</div></div>`).join('');
+  const tints = [['0', "Today: lavender with bow", 'for comparison', null], ['1', 'A. Dusk navy', '#8f8bbb', { fill: '#8f8bbb', bow: false }], ['2', 'B. Soft periwinkle', '#aaa7cf', { fill: '#aaa7cf', bow: false }], ['3', 'C. Palest navy', '#c4c2e1', { fill: '#c4c2e1', bow: false }]];
+  document.getElementById('laceys').innerHTML = tints.map(([k, nm, ds, look]) => `<div class="opt ${k === '0' ? 'now' : ''}"><h3>${look ? `<span class="sw" style="background:${ds}"></span>` : ''}${nm}<small>${look ? 'no bow' : ds}</small></h3><div class="big">${Art.lacey('idle', 'a', look || undefined)}</div><img class="plate" src="${S}/plate${k}.png"></div>`).join('');
+</script></body></html>

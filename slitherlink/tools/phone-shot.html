@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#fff}iframe{border:0;display:block;width:375px;height:812px}</style></head>
+<body><iframe id="f"></iframe>
+<script>
+// for 2x renders of the real game at phone size: closes the first-visit help and lays a few hint pieces.
+// ?n=5 size, ?hints=8 pieces, ?solve=1 hint to the end and hide the win card
+const f = document.getElementById("f"), qs = new URLSearchParams(location.search);
+f.src = "../index.html?shot=1";
+f.addEventListener("load", () => setTimeout(() => {
+  const d = f.contentDocument, h = d.getElementById("help"); if (h && h.open) h.close();
+  const n = qs.get("n") || "7", hints = +(qs.get("hints") || 9), solve = qs.get("solve") === "1";
+  const s = d.querySelector(`[data-n="${n}"]`); if (s) s.click();
+  setTimeout(() => {
+    for (let i = 0; i < (solve ? 200 : hints); i++) { if (d.getElementById("board").classList.contains("won")) break; d.getElementById("hint-btn").click(); }
+    if (solve) d.getElementById("ribbon").style.display = "none";
+    // ?freeze=K: hold the win once K pieces of track have dropped (later pieces are put back to the brown line),
+    // pose the falling ones by hand
+    const K = +(qs.get("freeze") || 0); if (!K) return;
+    const st = d.createElement("style"); st.textContent = ".cellbg, .clue { transition: none !important; }"; d.head.appendChild(st);
+    const order = [], board = d.getElementById("board");
+    const fix = () => {
+      mo.disconnect();
+      d.querySelectorAll(".sl.drop").forEach(x => { if (!order.includes(x.dataset.e)) order.push(x.dataset.e); });
+      order.slice(K).forEach(e => {
+        d.querySelectorAll(`.lo[data-e="${e}"], .lf[data-e="${e}"], .sl[data-e="${e}"]`).forEach(x => x.classList.remove("on", "drop"));
+        d.querySelector(`.bl[data-e="${e}"]`).classList.add("on");
+      });
+      d.getElementById("runner-layer").style.display = "none";
+      d.querySelectorAll(".flash").forEach(x => x.style.display = "none");
+      // headless renders don't run animations, so the last few pieces are posed mid-fall by hand
+      const lift = [[-5, .35], [-2.6, .8], [-.8, 1]];
+      order.slice(0, K).forEach((e, j) => {
+        const p = lift[j - (K - 3)] || [0, 1];
+        d.querySelectorAll(`.lo[data-e="${e}"], .lf[data-e="${e}"], .sl[data-e="${e}"]`).forEach(x => {
+          x.style.animation = "none"; x.style.transform = `translateY(${p[0]}px)`; x.style.opacity = p[1]; });
+      });
+      mo.observe(board, { subtree: true, attributes: true, attributeFilter: ["class"] });
+    };
+    const mo = new MutationObserver(fix); mo.observe(board, { subtree: true, attributes: true, attributeFilter: ["class"] });
+  }, 600);
+}, 600));
+</script></body></html>

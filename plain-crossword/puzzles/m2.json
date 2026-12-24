@@ -1,0 +1,57 @@
+{
+ "id": "m2",
+ "title": "Rainy Day",
+ "level": "Mini",
+ "blurb": "Boots by the door and a game on the table.",
+ "grid": [
+  "COATS",
+  "A#L#T",
+  "RAINY",
+  "D#G#L",
+  "SINCE"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "COATS",
+   "kind": "definition",
+   "clue": "They hang by the door, dripping, after a wet walk",
+   "nudge": "You put them on over everything else to go out.",
+   "why": "*Coats* get hung up by the door to drip dry after a walk in the rain."
+  },
+  "4A": {
+   "answer": "RAINY",
+   "kind": "blank",
+   "clue": "Save something for a ___ day",
+   "nudge": "The weather that sends you looking for an umbrella.",
+   "why": "Saving for a *rainy* day means putting something aside for a time you might need it. It's also this puzzle's weather!"
+  },
+  "5A": {
+   "answer": "SINCE",
+   "kind": "definition",
+   "clue": "From that time until now",
+   "nudge": "As in: it has rained ever ... breakfast.",
+   "why": "*Since* means from a certain time until now: it's been raining since breakfast."
+  },
+  "1D": {
+   "answer": "CARDS",
+   "kind": "playful",
+   "clue": "They're shuffled indoors when it's too wet to go out?",
+   "nudge": "A pack of these makes a good rainy-day game.",
+   "why": "On a rainy day you might stay in and play *cards*. You shuffle the cards, and everyone shuffles about indoors too!"
+  },
+  "2D": {
+   "answer": "ALIGN",
+   "kind": "definition",
+   "clue": "Put things in a neat, straight line",
+   "nudge": "Rhymes with 'a sign'.",
+   "why": "To *align* things is to line them up straight, like pictures on a wall or pencils on a desk."
+  },
+  "3D": {
+   "answer": "STYLE",
+   "kind": "definition",
+   "clue": "A way of dressing or doing your hair",
+   "nudge": "Something can be 'in' this or 'out' of it.",
+   "why": "*Style* is the particular way something looks or is done: a new hair style, or a puddle splash done with style!"
+  }
+ }
+}

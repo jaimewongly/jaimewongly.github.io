@@ -1,0 +1,38 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>pair design test</title></head><body>
+<!-- Checks that every pair on a board gets its own sock design while there are 8 pairs or fewer,
+     and that a pair keeps its design while it stays together. Open with ?run, read the <pre>. -->
+<pre id="out">running</pre><iframe id="f" width="390" height="844" src="../index.html"></iframe>
+<script>
+const f = document.getElementById("f"), out = document.getElementById("out");
+f.onload = () => setTimeout(() => {
+  const w = f.contentWindow, D = w.SD_DEBUG, $ = (id) => w.document.getElementById(id);
+  w.localStorage.clear(); for (let k = 0; k < 3; k++) $("howNext").click();
+  let rnd = 7; const R = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
+  const errs = []; let checks = 0, maxPairs = 0;
+  for (let L = 0; L < w.LEVELS.length; L++) {
+    D.playLevel(L); const c = D.cur, n = c.P.n;
+    // the planted pairs, shuffled
+    const sol = c.P.sol, seen = new Set(), dom = [];
+    for (let i = 0; i < n * n; i++) if (sol[i] && !seen.has(i)) { const j = [i + 1, i + n].find((j) => j < n * n && sol[j] && !seen.has(j) && (j !== i + 1 || i % n < n - 1)); seen.add(i); seen.add(j); dom.push([i, j]); }
+    dom.sort(() => R() - 0.5);
+    let prev = new Map();
+    const check = (tag) => {
+      const pairs = D.analyse().pairs, looks = c.looks; checks++;
+      const ids = pairs.map((g) => Math.min(...g) + "-" + Math.max(...g)), vals = ids.map((id) => looks.get(id));
+      maxPairs = Math.max(maxPairs, ids.length);
+      if (vals.some((v) => v === undefined)) errs.push(`L${L + 1} ${tag}: a pair has no design`);
+      if (ids.length <= 8 && new Set(vals).size !== vals.length) errs.push(`L${L + 1} ${tag}: repeat with ${ids.length} pairs`);
+      // a pair may only change design to clear a repeat left over from a moment with more than 8 pairs
+      const hadRepeat = new Set(prev.values()).size !== prev.size;
+      ids.forEach((id) => { if (prev.has(id) && prev.get(id) !== looks.get(id) && !hadRepeat) errs.push(`L${L + 1} ${tag}: ${id} changed design`); });
+      prev = new Map(looks);
+    };
+    dom.forEach(([a, b], k) => {
+      D.change([[a, 1], [b, 1]]); check("add " + k);
+      if (R() < 0.25 && k > 0) { const [x, y] = dom[Math.floor(R() * k)]; D.change([[x, 0], [y, 0]]); check("remove"); D.change([[x, 1], [y, 1]]); prev.delete(x + "-" + y); check("re-add"); }
+      if (R() < 0.15) { $("undo").click(); prev = new Map([...prev].filter(([id]) => D.cur.looks.has(id))); check("undo"); D.change([[a, 1], [b, 1]]); prev.delete(Math.min(a, b) + "-" + Math.max(a, b)); check("redo"); }
+    });
+  }
+  out.textContent = JSON.stringify({ levels: w.LEVELS.length, checks, maxPairs, errors: errs.slice(0, 20), errorCount: errs.length });
+}, 900);
+</script></body></html>

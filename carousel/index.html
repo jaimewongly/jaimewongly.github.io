@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6ead8">
+  <title>Merry Rounds · a rainbow carousel puzzle</title>
+  <meta name="description" content="Merry Rounds: a cozy carousel puzzle. Little horses ride a rainbow. Slide a band round, or move a ray of horses out a band, until every band is one colour.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Merry Rounds · a rainbow carousel puzzle">
+  <meta property="og:description" content="Slide the bands and rays of a rainbow carousel until every band is one colour.">
+  <meta property="og:url" content="https://jaimewongly.github.io/carousel/">
+  <meta property="og:image" content="https://jaimewongly.github.io/carousel/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/house-frame.css?v=20261223ipad">
+  <style>
+    .hf { --hf-title: #d0604a; --hf-shadow: #ecd3b8; --hf-size-tight: 20px; }
+    .hf .hf-orn { left: -22px; top: -24px; width: 38px; height: 38px; }
+  </style>
+  <link rel="stylesheet" href="css/style.css?v=20261224qa">
+  <link rel="icon" id="favicon" href="data:,">
+</head>
+<body>
+  <div class="bgx" aria-hidden="true"><div class="bgx-top"></div><div class="bgx-ground"></div></div>
+  <div id="app">
+    <header class="hf">
+      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="help-btn" aria-label="How to play">?</button></div>
+      <h1 class="hf-plate"><span class="hf-name" id="game-name">Merry Rounds</span><span class="hf-tag" id="game-tag">a rainbow carousel puzzle</span><span class="hf-orn" aria-hidden="true" id="ornament"></span></h1>
+      <div class="hf-side hf-r"><button class="hf-btn" id="settings-btn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
+    </header>
+
+    <div class="pm-modes" id="modes" role="radiogroup" aria-label="How do you want to play?"></div>
+    <div class="optrow" id="diff-row" hidden><span class="lb" id="diff-lbl">Difficulty</span><nav class="tabs small" id="diffs" aria-labelledby="diff-lbl"></nav></div>
+    <div class="optrow lvrow" id="level-row" hidden><button class="tab lvpick" id="level-btn"></button></div>
+
+    <div class="status">
+      <div class="pill" id="spins-pill"><span class="lbl">swipes</span><b id="spins">0</b></div>
+      <div class="pill"><span class="lbl">fewest</span><b id="par">0</b></div>
+      <div class="pill num"><span class="lbl" id="num-lbl">level</span><b id="num">1</b></div>
+    </div>
+
+    <main class="board-wrap" id="board-wrap">
+      <div class="board" id="board"><svg id="svg" role="img" aria-label="The rainbow carousel"></svg></div>
+    </main>
+
+    <div class="mvrow" aria-label="Move the picked horse">
+      <div class="mvpair"><span class="mvlbl">band</span><button class="mv" id="mv-left" aria-label="Slide its band left" disabled><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button><button class="mv" id="mv-right" aria-label="Slide its band right" disabled><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+      <div class="mvpair"><span class="mvlbl">ray</span><button class="mv" id="mv-in" aria-label="Move its ray in" disabled><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button><button class="mv" id="mv-out" aria-label="Move its ray out" disabled><svg viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></svg></button></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="undo-btn"><i data-hi="undo"></i> Undo</button>
+      <button class="btn" id="hint-btn"><i data-hi="hint"></i> Hint</button>
+      <button class="btn" id="restart-btn">Restart</button>
+      <button class="btn" id="new-btn">New puzzle</button>
+    </div>
+    <p class="hint" id="hint" aria-live="polite"></p>
+  </div>
+
+  <div class="ribbon" id="ribbon" aria-live="polite">
+    <div class="r-art" id="r-art" aria-hidden="true"></div>
+    <div class="r-text">
+      <div class="r-title" id="r-title">All aboard!</div>
+      <div class="r-stars" id="r-stars"></div>
+      <div class="r-sub" id="r-sub"></div>
+    </div>
+    <div class="r-btns">
+      <button class="btn primary" id="next-btn">Next puzzle</button>
+      <button class="btn ghost" id="admire-btn">Admire it</button>
+    </div>
+  </div>
+
+  <dialog id="help" class="sheet">
+    <h2>How to play</h2>
+    <div class="demo" aria-hidden="true"><svg id="demo-svg"></svg></div>
+    <ul class="rules">
+      <li><span class="dotnum">1</span><span>Make a rainbow: every horse rides the <b>band of its own colour</b>.</span></li>
+      <li><span class="dotnum">2</span><span><b>Swipe along a band</b> to slide its horses round. One that slides off an end comes back in at the other.</span></li>
+      <li><span class="dotnum">3</span><span><b>Swipe a horse outwards</b> (or inwards) to move its whole ray one band. The outside horse comes back in at the bottom.</span></li>
+      <li><span class="dotnum">4</span><span>Or <b>tap a horse</b> and use the arrows under the board.</span></li>
+    </ul>
+    <p class="small-print">Undo is free and Hint shows a next swipe. Finish in the fewest swipes for three stars. Every puzzle can be solved.</p>
+    <form method="dialog"><button class="btn primary">Let's play</button></form>
+  </dialog>
+
+  <dialog id="settings" class="sheet">
+    <h2>Settings</h2>
+    <label class="toggle"><input type="checkbox" id="opt-sound"> <span>Sound<small>A little music-box note with every swipe.</small></span></label>
+    <form method="dialog"><button class="btn primary">Done</button></form>
+  </dialog>
+
+  <dialog id="levels" class="sheet">
+    <h2>Levels</h2>
+    <div id="lv-list"></div>
+    <form method="dialog"><button class="btn">Close</button></form>
+  </dialog>
+
+  <script src="js/house-kit.js?v=2"></script>
+  <script src="js/house-icons.js?v=2"></script>
+  <script src="js/art.js?v=20261221p"></script>
+  <script src="js/sound.js?v=20261223winbuzz"></script>
+  <script src="js/engine.js?v=20261221p"></script>
+  <script src="js/levels.js?v=20261221p"></script>
+  <script src="js/game.js?v=20261224drag"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

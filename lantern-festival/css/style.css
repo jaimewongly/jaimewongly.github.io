@@ -1,0 +1,245 @@
+/* iPhone: quick taps stay taps, never a double-tap zoom (pinch zoom still works). Rules further down that set
+   their own touch-action (boards, drag areas) still win. */
+html, body, button, a, input, select, textarea, label { touch-action: manipulation; }
+/* Lantern Festival. Dusk sky in flat bands, Warm cream squares, house-style chibi art. */
+:root {
+  --text: #fff6e4;
+  --muted: #ddd3ec;
+  --surface: #4f4a7c;
+  --surface-line: #7a72aa;
+  --accent: #ffd95a;
+  --accent-text: #5a3a26;
+  --outline: #7a4e32;
+  --card: #fffaf2;
+  --card-text: #5a3a26;
+  --coral: #d8634f;
+  /* board: "Warm cream" */
+  --panel: #2f2c55;
+  --sq-dark: #433f6e;
+  --sq-lit: #fbe8c8;
+  --sq-wave: #ffe08a;
+  --sq-oops: #ffd3dc;
+  --dot-dark: #a39bcc;
+  --dot-lit: #c9a57a;
+  --font: Fredoka, "Trebuchet MS", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  font-family: var(--font);
+  color: var(--text);
+  /* flat bands, Dusk #4a4370 -> dusty rose; Jaime picked this middle night, 2026-12-21 (hard stops, no blending) */
+  background: linear-gradient(180deg,
+    #37345e 0 11.1%, #3d3963 11.1% 22.2%, #433d69 22.2% 33.3%, #4a4370 33.3% 44.4%, #524674 44.4% 55.5%,
+    #5c4a77 55.5% 66.6%, #684f79 66.6% 77.7%, #76547a 77.7% 88.8%, #855a7b 88.8% 100%) fixed;
+  min-height: 100vh;
+  min-height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font-family: inherit; }
+
+.lights { position: absolute; top: env(safe-area-inset-top); left: 0; width: 100%; height: 44px; pointer-events: none; }
+.lights .bulb { animation: twinkle 2.8s ease-in-out infinite alternate; }
+@keyframes twinkle { from { opacity: 1; } to { opacity: .75; } }
+
+.app { max-width: 640px; margin: 0 auto; padding: max(30px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))) 12px max(18px, calc(env(safe-area-inset-bottom) + 8px)); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+
+.top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.logo { width: 46px; height: 46px; flex: none; overflow: visible; }
+h1 { margin: 0; font-size: 26px; font-weight: 600; line-height: 1.05; white-space: nowrap; }
+.sub { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
+.hbtns { display: flex; gap: 6px; }
+button.icon { width: 40px; height: 40px; border-radius: 50%; padding: 0; display: grid; place-items: center; font-size: 18px; font-weight: 700; }
+button.icon svg { width: 22px; height: 22px; }
+
+button {
+  background: var(--surface); color: var(--text); border: 2px solid var(--surface-line);
+  border-radius: 999px; padding: 8px 16px; font-size: 15px; font-weight: 600; cursor: pointer;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .18);
+}
+button:hover { border-color: #8574c2; }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.board:focus { outline: none; }  /* the keyboard cursor square shows focus instead */
+button.primary, button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--outline); }
+button:disabled { opacity: .45; cursor: default; }
+
+.pickers { width: 100%; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+/* how to play: two equal mode cards (shared picker pattern), then labelled option rows */
+.pm-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(100%, 420px); }
+.pm-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 6px 12px; text-align: left; cursor: pointer;
+  border: 2px solid var(--surface-line); border-radius: 16px; background: rgba(47, 44, 85, .6); color: var(--text); box-shadow: none; }
+.pm-card .nm { padding-right: 22px; font-size: 16px; font-weight: 600; line-height: 1.25; }
+.pm-card .ds { font-size: 12.5px; color: var(--muted); line-height: 1.2; }
+.pm-card.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.pm-card.on .ds { color: var(--accent-text); opacity: .85; }
+.pm-card.on::after { content: var(--hi-check); position: absolute; top: 6px; right: 8px; width: 19px; height: 19px; border-radius: 50%;
+  background: var(--accent-text); color: var(--accent); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+.optrow { display: flex; align-items: center; gap: 8px; width: min(100%, 420px); }
+.optrow .lb { flex: 0 0 70px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.seg { display: flex; gap: 4px; padding: 4px; background: rgba(47, 44, 85, .6); border: 2px solid var(--surface-line); border-radius: 999px; }
+.seg button { border: 0; box-shadow: none; background: transparent; padding: 6px 12px; font-size: 14.5px; }
+/* a bigger place to tap round the small buttons, same look */
+.seg button, .tools button { position: relative; }
+.seg button::after { content: ""; position: absolute; inset: -7px -2px; }
+.tools button::after { content: ""; position: absolute; inset: -4px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
+
+.making { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--muted); font-size: 16px; }
+.making[hidden] { display: none; }
+.status { width: 100%; max-width: var(--bw, 600px); display: flex; align-items: baseline; gap: 10px; font-size: 14px; color: var(--muted); padding: 0 4px; }
+.timer { font-size: 18px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.left { margin-left: auto; }
+
+.boardwrap { position: relative; width: var(--bw, 600px); height: var(--bw, 600px); }
+.board { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; border-radius: 18px; cursor: pointer; overflow: visible; }
+.lfboard .panel { fill: var(--panel); }
+.lfboard .tile { fill: var(--sq-dark); transition: fill .28s ease calc(var(--d, 0) * 30ms); }
+.lfboard .sq.lit .tile { fill: var(--sq-lit); }
+.lfboard .dot { fill: var(--dot-dark); display: none; }
+.lfboard .sq.dotted .dot { display: block; }
+.lfboard .sq.lit .dot { fill: var(--dot-lit); }
+.lfboard .lamp { pointer-events: none; }
+.lfboard .lamp .inner { transform-box: fill-box; transform-origin: center; }
+.lfboard .lamp.pop .inner { animation: pop .42s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes pop { from { transform: scale(.45) translateY(-8%); } to { transform: none; } }
+.lfboard .cursor { fill: none; stroke: var(--accent); stroke-width: .07; display: none; pointer-events: none; }
+.lfboard.dusk .sq .dot, .lfboard.dusk .sq.dotted .dot { display: none; }
+/* the win: lit squares fade back to dusk through a warm rose (never grey); a lantern's own square keeps an ember tint */
+.lfboard.dusk .sq.lit .tile { animation: dusk .9s ease calc(var(--wd, 0) * 70ms) both; }
+.lfboard.dusk .sq.lit.ember .tile { animation-name: dusk-ember; }
+@keyframes dusk { 0% { fill: var(--sq-lit); } 45% { fill: #c99a9a; } 100% { fill: var(--sq-dark); } }
+@keyframes dusk-ember { 0% { fill: var(--sq-lit); } 45% { fill: #c99a9a; } 100% { fill: #66507a; } }
+.lfboard .twk { fill: #fff6d8; transform-box: fill-box; transform-origin: center; opacity: 0; animation: twk .85s ease-out both; }
+.lfboard .twk.gold { fill: #ffe08a; }
+@keyframes twk { 0% { opacity: 0; transform: scale(.2); } 30% { opacity: 1; transform: scale(1.15) rotate(20deg); } 100% { opacity: 0; transform: scale(.4) translateY(-30%) rotate(45deg); } }
+.lfboard .lamp.cheer .inner { animation: cheer .5s ease; }
+@keyframes cheer { 40% { transform: translateY(-9%) scale(1.08); } }
+.lfboard .lamp.flare .inner { animation: flare .55s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes flare { 35% { transform: translateY(-8%) scale(1.3); } }
+/* the chase: a flat cream flash ring under each lantern as the pulse lands, and the little spark that hops between them */
+.lfboard .flarering { fill: #fff6d8; transform-box: fill-box; transform-origin: center; animation: flarering .7s ease-out both; }
+.lfboard .flarering.big { fill: #ffe08a; animation-duration: .9s; }
+@keyframes flarering { 0% { transform: scale(.3); opacity: .95; } 100% { transform: scale(1.6); opacity: 0; } }
+.lfboard .chasespark { pointer-events: none; }
+
+.fx { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.sky { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+.flyer { position: absolute; left: 0; top: 0; will-change: transform; }
+.flyer svg { width: 100%; height: 100%; overflow: visible; animation: sway 1.6s ease-in-out infinite alternate; }
+.skylantern { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; animation: rise 3.2s ease-in forwards; }
+.skylantern svg { width: 100%; height: 100%; overflow: visible; animation: sway 1.6s ease-in-out infinite alternate; }
+@keyframes rise { 0% { transform: translateY(0) scale(.6); opacity: 0; } 12% { opacity: 1; transform: translateY(-10px) scale(1); } 85% { opacity: 1; } 100% { transform: translate(var(--dx, 0), var(--up, -380px)) scale(.8); opacity: 0; } }
+@keyframes sway { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+.firework { position: absolute; width: 90px; height: 90px; margin: -45px 0 0 -45px; animation: burst 1.3s ease-out forwards; }
+.firework svg { width: 100%; height: 100%; overflow: visible; }
+.firework.small { animation-duration: 1s; }
+@keyframes burst { 0% { transform: scale(.12); opacity: 1; } 60% { opacity: 1; } 100% { transform: scale(1.12); opacity: 0; } }
+
+.tools { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.hint { margin: 2px 0 0; font-size: 13px; color: var(--muted); text-align: center; transition: color .2s; }
+.hint.on { color: var(--accent); }
+/* the hinted square glows softly for a moment */
+.lfboard .hintpulse { fill: none; stroke: var(--accent); stroke-width: .08; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: hintpulse 1s ease-in-out 2 both; }
+@keyframes hintpulse { 0% { opacity: 0; transform: scale(1.25); } 35% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
+
+/* dialogs */
+.overlay { position: fixed; inset: 0; background: rgba(35, 32, 62, .6); display: grid; place-items: center; padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); z-index: 10; }
+.overlay[hidden] { display: none; }
+.overlay.soft { background: rgba(35, 32, 62, .25); }
+.dialog { background: var(--card); color: var(--card-text); border: 3px solid var(--outline); border-radius: 26px; padding: 18px 20px; width: min(420px, 100%); box-shadow: 0 6px 0 rgba(0, 0, 0, .2); animation: slidein .35s ease; max-height: 100%; overflow: auto; }
+@keyframes slidein { from { transform: translateY(24px); opacity: 0; } }
+.dialog h2 { margin: 0 0 10px; font-size: 24px; color: var(--coral); font-weight: 600; text-align: center; }
+.dialog .row { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+.dialog button { background: #fff4dc; color: var(--card-text); border-color: var(--outline); }
+.dialog button.primary { background: var(--accent); }
+.toggle { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; padding: 8px 0; cursor: pointer; }
+.toggle input { width: 22px; height: 22px; accent-color: var(--coral); margin: 1px 0 0; flex: none; }
+.toggle small { display: block; font-size: 13px; color: #8a6a58; }
+
+.how { width: min(440px, 100%); }
+.howstage { display: grid; place-items: center; }
+.howboard { width: min(260px, 72vw); height: min(260px, 72vw); overflow: visible; }
+.howtext { min-height: 66px; margin: 10px 2px 0; font-size: 16px; line-height: 1.35; text-align: center; }
+.howtext b { color: var(--coral); font-weight: 600; }
+.howdots { display: flex; gap: 6px; justify-content: center; margin-top: 8px; }
+.howdots i { width: 9px; height: 9px; border-radius: 50%; background: #ead7c2; }
+.howdots i.on { background: var(--coral); }
+.howboard .ring { fill: none; stroke: #ff7f66; stroke-width: .06; stroke-dasharray: .14 .1; }
+.howboard .tag rect { stroke: var(--outline); stroke-width: .035; }
+.howboard .tag text { font-family: var(--font); font-weight: 600; font-size: .27px; fill: #5a3a26; }
+.howboard .ov { transition: opacity .3s; }
+
+.wincard { text-align: center; }
+.winlantern { width: 84px; height: 84px; margin: -4px auto 0; display: block; overflow: visible; }
+.wincard p { margin: 4px 0; font-size: 16px; }
+.winbest { font-weight: 600; }
+
+@media (max-width: 420px) {
+  .app { padding-top: calc(env(safe-area-inset-top) + 26px); gap: 8px; }
+  h1 { font-size: 21px; }
+  .sub { font-size: 12px; }
+  .logo { width: 38px; height: 38px; }
+  button.icon { width: 36px; height: 36px; }
+  .seg button { padding: 5px 9px; font-size: 13.5px; }
+  .tools button { padding: 7px 13px; font-size: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+}
+
+/* Title fits its plate on phones (2026-12-21): the plate sits between two buttons on the left and the
+   gear on the right, so the title shrinks with the screen, and on the narrowest phones it goes onto
+   two lines (the plate grows taller) instead of running into the gear. */
+html .hf { --hf-size-tight: clamp(18px, calc((100vw - 228px) / 7.6), 22px); }
+@media (max-width: 369px) {
+  html .hf { --hf-size-tight: 20px; --hf-tag-tight: 11px; }
+  html .hf .hf-plate { padding-left: 8px; padding-right: 8px; }
+  html .hf .hf-name, html .hf .hf-tag { white-space: normal; text-wrap: balance; line-height: 1.05; }
+}
+
+/* ---------- iPad (2026-12-23). Top spacing: the string of lights hangs just below the notch, and the plate
+   sits 40px below it so the little lantern hanging over its corner stays clear of the notch. ---------- */
+.app > .hf { padding-top: 14px; }
+/* iPads: the header keeps its own 18px with no notch; under one the plate sits 40px below it, like on a phone */
+@media (min-width: 700px) { .app > .hf { padding-top: 18px; } .app { padding-top: max(30px, calc(env(safe-area-inset-top) + min(22px, env(safe-area-inset-top) * 100))); } }
+.side { display: contents; }   /* the two side groups only change the layout on an iPad on its side */
+@media (min-width: 700px) and (min-height: 700px) {
+  .app { max-width: 880px; gap: 12px; }
+  .pm-modes, .optrow { width: min(100%, 560px); }
+  .pm-card { padding: 9px 14px; }
+  .pm-card .nm { font-size: 19px; }
+  .pm-card .ds { font-size: 14.5px; }
+  .optrow .lb { flex-basis: 88px; font-size: 16px; }
+  .seg button { padding: 8px 16px; font-size: 17.5px; }
+  .status { font-size: 16.5px; }
+  .timer { font-size: 21px; }
+  .tools { gap: 10px; }
+  .tools button { font-size: 18px; padding: 11px 20px; }
+  .hint { font-size: 16px; }
+  .wincard { width: min(460px, 100%); }
+  .winlantern { width: 100px; height: 100px; }
+  .wincard p { font-size: 18px; }
+}
+/* iPad on its side: the board takes the full height in the middle, the choices on its left, the buttons on its right */
+@media (min-width: 700px) and (min-height: 700px) and (orientation: landscape) {
+  .app { max-width: 1400px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 26px; row-gap: 12px; align-items: center; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+  .app > .hf { grid-column: 1 / -1; }
+  .side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .side-l { align-items: flex-end; }
+  .side-r { align-items: flex-start; }
+  .side-l > *, .side-r > * { width: min(100%, 340px); }
+  .side-l .pm-modes { grid-template-columns: 1fr; }
+  .side-l .optrow { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .side-l .optrow .lb { flex: none; }
+  .side-l .seg { flex-wrap: wrap; border-radius: 22px; }
+  .side-l .seg button { padding: 6px 11px; font-size: 15.5px; }
+  .side-l .status { max-width: none; flex-wrap: wrap; }
+  .side-l .status .left { margin-left: 0; flex-basis: 100%; }
+  .boardwrap { grid-column: 2; grid-row: 2; }
+  .side-r .tools { display: grid; grid-template-columns: 1fr 1fr; }
+  .side-r .tools button { white-space: nowrap; padding: 10px 12px; font-size: 17px; }
+  .side-r .hint { text-align: left; }
+}

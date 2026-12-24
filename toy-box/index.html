@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2e3a2b">
+  <title>Tiki Getaway · a sliding block puzzle</title>
+  <meta name="description" content="Tiki Getaway: slide the coconut and carved-wood blocks along their length to clear a path, so the fierce little tiki mask can make its getaway through the gap in the side. 300 levels, each checked to be solvable.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Tiki Getaway · a sliding block puzzle">
+  <meta property="og:description" content="Slide the carved wooden blocks aside so the tiki mask can make its getaway.">
+  <meta property="og:url" content="https://jaimewongly.github.io/toy-box/">
+  <meta property="og:image" content="https://jaimewongly.github.io/toy-box/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Tiki Getaway: a fierce red tiki mask among carved wooden sliding blocks">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/house-frame.css?v=8">
+  <style>
+    /* Tiki Getaway: a torch-red title; a little crowned tiki mask rocks at the plate's corner */
+    .hf { --hf-title: #c9472f; --hf-shadow: #1c2419; }
+    .hf .hf-orn { left: -18px; top: -14px; width: 36px; height: 36px; }
+    .hf .hf-orn .orn-swing { transform-box: fill-box; transform-origin: 50% 100%; animation: hf-sway 4.5s ease-in-out infinite; }
+  </style>
+  <link rel="stylesheet" href="css/style.css?v=20261224qc">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='1' y='1' width='38' height='38' rx='9' fill='%23cfa86e' stroke='%237a4e32' stroke-width='2'/%3E%3Cpath d='M5 33V14L10 6L15 12L20 4L25 12L30 6L35 14V33Q35 35 33 35H7Q5 35 5 33Z' fill='%23d9553f' stroke='%237a4e32' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='14' cy='19' r='3.6' fill='%23f4e6cf' stroke='%237a4e32' stroke-width='1.3'/%3E%3Ccircle cx='26' cy='19' r='3.6' fill='%23f4e6cf' stroke='%237a4e32' stroke-width='1.3'/%3E%3Ccircle cx='14' cy='19' r='1.4' fill='%233d2418'/%3E%3Ccircle cx='26' cy='19' r='1.4' fill='%233d2418'/%3E%3Cpath d='M20 20L23 26H17Z' fill='%239e3a2c'/%3E%3Crect x='10' y='27.5' width='20' height='5' rx='1.5' fill='%234e2219' stroke='%237a4e32' stroke-width='1.3'/%3E%3Cpath d='M11 28L13 31L15 28L17 31L19 28L21 31L23 28L25 31L27 28L29 31' fill='none' stroke='%23f4e6cf' stroke-width='1.2'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div id="app">
+    <header class="hf">
+      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="help-btn" aria-label="How to play">?</button></div>
+      <h1 class="hf-plate"><span class="hf-name" id="game-name">Tiki Getaway</span><span class="hf-tag" id="game-tag">a sliding block puzzle</span><span class="hf-orn" id="orn" aria-hidden="true"></span></h1>
+      <div class="hf-side hf-r"><button class="hf-btn" id="settings-btn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
+    </header>
+
+    <div class="modebar" id="modes" role="radiogroup" aria-label="How do you want to play?"></div>
+    <div class="pm-modes" id="diffs" role="radiogroup" aria-label="Difficulty"></div>
+    <div class="levelrow">
+      <button class="nav-btn" id="prev-btn" aria-label="Previous level"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="level-pill" id="level-btn" aria-haspopup="dialog"><span id="level-name">Level 1</span> <i data-hi="levels"></i></button>
+      <button class="nav-btn" id="next-btn" aria-label="Next level"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+
+    <div class="status">
+      <div class="pill"><span class="lbl">Moves</span><b id="moves">0</b></div>
+      <div class="pill"><span class="lbl">Fewest possible</span><b id="fewest">–</b></div>
+      <div class="pill" id="best-pill"><span class="lbl"><i data-hi="star"></i></span><b id="best">–</b></div>
+    </div>
+
+    <main class="board-wrap" id="board-wrap">
+      <div class="loading" id="loading" hidden><span>Carving a new puzzle…</span></div>
+      <svg id="board" role="img" aria-label="Tiki Getaway puzzle board"></svg>
+    </main>
+
+    <canvas class="winfx" id="winfx" aria-hidden="true" hidden></canvas>
+    <div class="controls">
+      <button class="btn" id="undo-btn" disabled><i data-hi="undo"></i> Undo</button>
+      <button class="btn" id="restart-btn" disabled>Restart</button>
+      <button class="btn" id="hint-btn"><i data-hi="hint"></i> Hint</button>
+      <button class="btn primary" id="go-next">Next level</button>
+    </div>
+    <p class="hint" id="hint" aria-live="polite"></p>
+  </div>
+
+  <div class="win" id="win" hidden>
+    <div class="win-card" role="dialog" aria-labelledby="win-title">
+      <div class="win-art" id="win-art"></div>
+      <h2 id="win-title">Out of the box!</h2>
+      <p id="win-moves"></p>
+      <p id="win-best" class="muted"></p>
+      <div class="win-btns">
+        <button class="btn" id="admire-btn">Admire it</button>
+        <button class="btn primary" id="win-next">Next level</button>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="levels" class="sheet">
+    <h2 id="levels-title">Levels</h2>
+    <p class="small-print" id="levels-sub"></p>
+    <div class="level-grid" id="level-grid"></div>
+    <form method="dialog"><button class="btn">Close</button></form>
+  </dialog>
+
+  <dialog id="help" class="sheet">
+    <h2>How to play</h2>
+    <div class="how-pic" id="how-pic"></div>
+    <p>Help the <b>tiki mask</b> make its getaway through the <b>gap</b> in the right-hand side of the bamboo box.</p>
+    <p><b>Drag</b> a block to slide it. Blocks only slide <b>along their length</b>: long-ways blocks slide left and right, tall blocks slide up and down. Slide the others aside to clear a path.</p>
+    <p class="small-print">Sliding one block, however far, counts as one move. Every level can be solved, and it tells you the fewest moves possible. Try to match it, or just get out! Undo and Restart are always there, and Hint shows a good next move.</p>
+    <p class="small-print"><b>Levels</b> is the guided path of 300 puzzles. In <b>Endless</b>, a fresh puzzle is carved just for you every time, so you can keep going forever.</p>
+    <form method="dialog"><button class="btn primary">Let's play</button></form>
+  </dialog>
+
+  <dialog id="settings" class="sheet">
+    <h2>Settings</h2>
+    <label class="toggle"><input type="checkbox" id="opt-sound"> <span>Sound<small>Soft tiki-drum thumps as the blocks slide, and a tiki drum fanfare when the mask gets away.</small></span></label>
+    <form method="dialog"><button class="btn primary">Done</button></form>
+  </dialog>
+
+  <script src="js/house-kit.js?v=7"></script>
+  <script src="js/house-icons.js?v=7"></script>
+  <script src="js/art.js?v=8"></script>
+  <script src="js/sound.js?v=10"></script>
+  <script src="js/engine.js?v=10"></script>
+  <script src="js/levels.js?v=7"></script>
+  <script src="js/app.js?v=20261224drag"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

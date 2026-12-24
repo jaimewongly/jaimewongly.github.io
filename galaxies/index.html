@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f0e2cb">
+  <title>Many Monsters · a spin-symmetry puzzle</title>
+  <meta name="description" content="Many Monsters: a cozy logic puzzle. Split the board into one-eyed blob monsters: every monster has exactly one eye, and looks the same when you spin it halfway round its eye. Every puzzle has exactly one answer.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Many Monsters · a spin-symmetry puzzle">
+  <meta property="og:description" content="Split the board into one-eyed blob monsters that look the same when spun halfway round their eye.">
+  <meta property="og:url" content="https://jaimewongly.github.io/galaxies/">
+  <meta property="og:image" content="https://jaimewongly.github.io/galaxies/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Many Monsters: a puzzle board split into one-eyed monsters">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/house-frame.css?v=20261223ipad">
+  <style>
+    .hf { --hf-title: #b85c38; --hf-shadow: #ecd6bb; --hf-size-tight: 18px; }
+    .hf .hf-orn { left: -24px; top: -26px; width: 40px; height: 34px; }
+    .hf .hf-orn svg { width: 40px; height: 34px; display: block; overflow: visible; }
+  </style>
+  <link rel="stylesheet" href="css/style.css?v=20261224qa">
+  <link rel="icon" id="favicon" href="data:,">
+</head>
+<body>
+  <div id="app">
+    <header class="hf">
+      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="help-btn" aria-label="How to play">?</button></div>
+      <h1 class="hf-plate"><span class="hf-name" id="game-name">Many Monsters</span><span class="hf-tag" id="game-tag">a spin-symmetry puzzle</span><span class="hf-orn" aria-hidden="true" id="ornament"></span></h1>
+      <div class="hf-side hf-r"><button class="hf-btn" id="settings-btn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
+    </header>
+
+    <div class="side side-l">
+    <div class="pm-modes" id="modes" role="radiogroup" aria-label="How do you want to play?"></div>
+    <div class="optrow"><span class="lb" id="size-lbl">Size</span><nav class="tabs" id="sizes" aria-labelledby="size-lbl"></nav></div>
+    <div class="optrow"><span class="lb" id="diff-lbl">Difficulty</span><nav class="tabs small" id="diffs" aria-labelledby="diff-lbl"></nav></div>
+
+    <div class="status">
+      <div class="pill" title="Time"><span class="lbl"><i data-hi="timer"></i></span><b id="time">0:00</b></div>
+      <div class="pill best" id="best-pill"><span class="lbl">best</span><b id="best">–</b></div>
+      <div class="pill num"><span class="lbl" id="num-lbl">puzzle</span><b id="num">1</b></div>
+    </div>
+    </div>
+
+    <main class="board-wrap" id="board-wrap">
+      <div class="board" id="board"><svg id="svg" role="img" aria-label="Puzzle board"></svg></div>
+    </main>
+
+    <div class="side side-r">
+    <div class="controls">
+      <button class="btn" id="undo-btn"><i data-hi="undo"></i> Undo</button>
+      <button class="btn" id="hint-btn"><i data-hi="hint"></i> Hint</button>
+      <button class="btn" id="restart-btn">Restart</button>
+      <button class="btn" id="new-btn">New puzzle</button>
+    </div>
+    <p class="hint" id="hint" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="ribbon" id="ribbon" aria-live="polite">
+    <div class="r-art" id="r-art" aria-hidden="true"></div>
+    <div class="r-text">
+      <div class="r-title" id="r-title">Monsters made!</div>
+      <div class="r-sub" id="r-sub"></div>
+    </div>
+    <div class="r-btns">
+      <button class="btn primary" id="next-btn">Next puzzle</button>
+      <button class="btn ghost" id="admire-btn">Admire it</button>
+    </div>
+  </div>
+
+  <dialog id="help" class="sheet">
+    <h2>How to play</h2>
+    <div class="demo" id="demo" aria-hidden="true"></div>
+    <ul class="rules">
+      <li><span class="dotnum">1</span><span>Share out <b>every square</b>. Each monster has <b>exactly one eye</b>.</span></li>
+      <li><span class="dotnum">2</span><span>Spin a monster <b>halfway round its eye</b> and it looks <b>just the same</b>.</span></li>
+      <li><span class="dotnum">3</span><span>An eye sits in a <b>square</b>, on a <b>line</b> or on a <b>corner</b>. The squares it touches are part of its monster.</span></li>
+      <li><span class="dotnum">4</span><span>Every monster is <b>one joined-up piece</b>. Finished ones fill in and smile.</span></li>
+    </ul>
+    <p class="small-print"><b>Tap an eye</b> to choose its monster, then <b>tap or drag</b> over empty squares. Tap a square again to clear it. Every puzzle has exactly one answer.</p>
+    <form method="dialog"><button class="btn primary">Let's play</button></form>
+  </dialog>
+
+  <dialog id="settings" class="sheet">
+    <h2>Settings</h2>
+    <label class="toggle"><input type="checkbox" id="opt-sound"> <span>Sound<small>Soft little sounds as you play.</small></span></label>
+    <label class="toggle"><input type="checkbox" id="opt-mirror"> <span>Mirror helper<small>Filling a square also fills its match on the other side of the eye.</small></span></label>
+    <label class="toggle"><input type="checkbox" id="opt-mistakes"> <span>Show rule breaks<small>Squares with no possible match round their eye get a pink mark.</small></span></label>
+    <form method="dialog"><button class="btn primary">Done</button></form>
+  </dialog>
+
+  <script src="js/house-kit.js?v=2"></script>
+  <script src="js/house-icons.js?v=2"></script>
+  <script src="js/art.js?v=20261224react"></script>
+  <script src="js/winfx.js?v=20261224win"></script>
+  <script src="js/winsound.js?v=20261224win"></script>
+  <script src="js/sound.js?v=20261223buzz"></script>
+  <script src="js/engine.js?v=20261221h"></script>
+  <script src="js/game.js?v=20261224drag"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

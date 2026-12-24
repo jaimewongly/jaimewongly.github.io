@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lantern Festival · square colours</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; font-family: Fredoka, "Trebuchet MS", sans-serif; color: #5a3a26; background: #fbf4ea; }
+  .sheet { width: 1720px; padding: 30px 30px 30px; box-sizing: border-box; }
+  h1 { margin: 0; font-size: 38px; color: #d8634f; font-weight: 600; }
+  .lede { margin: 4px 0 18px; font-size: 17px; color: #7a5a48; }
+  .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .card { background: #fffaf2; border: 3px solid #f0dcc6; border-radius: 24px; padding: 14px 16px; }
+  .card.pick { border-color: #d8634f; }
+  h2 { margin: 0 0 2px; font-size: 22px; font-weight: 600; }
+  .tag { display: inline-block; font-size: 13px; background: #d8634f; color: #fff; border-radius: 10px; padding: 1px 9px; margin-left: 6px; vertical-align: 3px; }
+  p { margin: 4px 0 10px; font-size: 14.5px; line-height: 1.35; color: #6e5040; min-height: 58px; }
+  .lab { font-size: 13px; color: #8a6a58; margin: 6px 0 10px; }
+  .sw { display: flex; gap: 8px; margin-bottom: 10px; }
+  .sw div { font-size: 12px; color: #8a6a58; text-align: center; }
+  .sw i { display: block; width: 44px; height: 28px; border-radius: 8px; border: 2px solid #7a4e32; margin: 0 auto 2px; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <h1>Lantern Festival · softer squares</h1>
+  <div class="lede">The same 7×7 mid-game board and 14×14 phone board (real size, 25 px squares) in the first colours and three softer ones: calmer lit squares, quieter dark squares, more room between tiles, rounder corners, with the board panel showing through.</div>
+  <div class="cols" id="cols"></div>
+</div>
+<script src="../js/art.js"></script>
+<script>
+const A = Art, W = 9, _ = -1;
+const G7 = [
+  [_, _, _, 1, _, _, _], [_, 2, _, _, _, 1, _], [_, _, _, _, _, _, _], [W, _, _, 0, _, _, W],
+  [_, _, _, _, _, _, _], [_, W, _, _, _, 1, _], [_, _, _, 1, _, _, _],
+];
+const MID = { lamps: [[0, 0], [1, 2], [2, 1], [2, 4], [4, 5], [5, 3], [5, 6]], dots: [[6, 1], [0, 5], [0, 6], [3, 2]] };
+const svg = (w, h, inner, extra = '') => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" ${extra}>${inner}</svg>`;
+function rng(seed) { return () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296; }
+function greedy(n, seed) {
+  const r = rng(seed), g = Array.from({ length: n }, () => Array(n).fill(-1));
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (r() < 0.1) { g[y][x] = 9; g[n - 1 - y][n - 1 - x] = 9; }
+  const lamps = [];
+  for (let guard = 0; guard < 999; guard++) {
+    const lit = A.litMap(g, lamps), dark = [];
+    g.forEach((row, y) => row.forEach((v, x) => { if (v === -1 && !lit[y][x]) dark.push([y, x]); }));
+    if (!dark.length) break;
+    const [y, x] = dark[Math.floor(r() * dark.length)], cand = [[y, x]];
+    for (const [dy, dx] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { let yy = y + dy, xx = x + dx; while (yy >= 0 && yy < n && xx >= 0 && xx < n && g[yy][xx] === -1) { if (!lit[yy][xx]) cand.push([yy, xx]); yy += dy; xx += dx; } }
+    lamps.push(cand[Math.floor(r() * cand.length)]);
+  }
+  const set = new Set(lamps.map((p) => p + ''));
+  g.forEach((row, y) => row.forEach((v, x) => { if (v === 9 && r() < 0.6) { let k = 0; for (const [dy, dx] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (set.has([y + dy, x + dx] + '')) k++; g[y][x] = k; } }));
+  return { g, lamps };
+}
+const P14 = greedy(14, 7);
+const part = P14.lamps.filter((_, i) => i % 5 !== 0 && i % 7 !== 3);
+const dots14 = P14.lamps.filter((_, i) => i % 5 === 0).slice(0, 3).map(([y, x]) => [y, Math.max(0, x - 1)]);
+
+function scene(grid, u, opt, top = 24, side = 12) {
+  const b = A.board(grid, { u, ...opt });
+  const w = b.w + side * 2, h = b.h + top + 12;
+  let s = A.bands(0, 0, w, h, A.DUSK_BOARD);
+  for (let i = 0; i < 14; i++) s += `<circle cx="${((i * 97.3) % w).toFixed(1)}" cy="${((i * 41.7) % (top + 6)).toFixed(1)}" r="${0.8 + (i % 3) * 0.4}" fill="#fff6d8" opacity=".6"/>`;
+  s += A.lightString(-8, 5, w + 8, 5, { sag: 5, gap: 22, r: 2.8 });
+  return svg(w, h, s + `<g transform="translate(${side} ${top})">${b.svg}</g>`, 'style="border-radius:18px"');
+}
+
+const base = { ...A.C };
+const V = [
+  { name: 'First try', note: 'Saturated gold on bright violet, thin gaps. Busy, as Jaime said.', gap: 0.04, rx: 0.12,
+    c: { cellDark: '#3e3a78', cellLit: '#ffe6a3', cellWave: '#fff8de', dotDark: '#b3a6dc', dotLit: '#d3a868' } },
+  { name: 'Warm cream', pick: true, note: 'Lit squares a soft candle cream, dark squares a quiet dusk that sinks into the sky, roomy gaps and round corners.', gap: 0.08, rx: 0.2,
+    c: { cellLit: '#fbe8c8', cellWave: '#fffaf0', cellDark: '#36335f', panel: '#1f1e46', dotLit: '#c9a57a', dotDark: '#8a80b8' } },
+  { name: 'Peach glow', note: 'Lit squares a rosy peach that matches the horizon, dark squares a muted plum.', gap: 0.08, rx: 0.22,
+    c: { cellLit: '#ffd8c2', cellWave: '#fff4ec', cellDark: '#382f5e', panel: '#28234f', dotLit: '#cf9a86', dotDark: '#9184bb' } },
+  { name: 'Soft honey', note: 'Keeps a hint of gold but much softer, dark squares almost the sky colour, the widest gaps.', gap: 0.1, rx: 0.24,
+    c: { cellLit: '#f7e2b6', cellWave: '#fffaf0', cellDark: '#31305a', panel: '#1d1c43', dotLit: '#c4a170', dotDark: '#857db3' } },
+];
+let html = '';
+for (const v of V) {
+  Object.assign(A.C, base, v.c); if (!v.c.panel) delete A.C.panel;
+  A.GEO.gap = v.gap; A.GEO.rx = v.rx;
+  const sw = [['cellLit', 'lit'], ['cellDark', 'dark'], ['panel', 'panel']].filter(([k]) => A.C[k]).map(([k, n]) => `<div><i style="background:${A.C[k]}"></i>${n}</div>`).join('');
+  html += `<div class="card${v.pick ? ' pick' : ''}"><h2>${v.name}${v.pick ? '<span class="tag">my pick</span>' : ''}</h2><p>${v.note}</p><div class="sw">${sw}</div>
+    ${scene(G7, 44, MID)}<div class="lab">7×7 desktop, mid-game</div>
+    ${scene(P14.g, 25, { lamps: part, dots: dots14 }, 18, 6)}<div class="lab">14×14 on a phone, real size</div></div>`;
+}
+document.getElementById('cols').innerHTML = html;
+</script>
+</body>
+</html>

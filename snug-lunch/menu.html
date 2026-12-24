@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fcefd9">
+  <title>Snug Lunch: the menu</title>
+  <meta name="description" content="Every food in the Snug Lunch kitchen, drawn large, lunch by lunch.">
+  <link rel="icon" id="favicon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/house-frame.css?v=20261224b">
+  <link rel="stylesheet" href="css/menu.css?v=20261224b">
+  <style>
+    .hf { --hf-title: #d2604c; --hf-tag: #a07a62; --hf-shadow: #ebd3b3; }
+    .hf .hf-orn { left: -15px; top: -13px; }
+    /* Snug Lunch: the warm kitchen wall, the lunches laid out on a wooden tray */
+    .menu-page {
+      --menu-ink: #7a4e32; --menu-soft: #85705f; --menu-paper: #fffaf3;
+      --menu-page-bg: #fcefd9;
+      background-image: radial-gradient(circle, #f6e0bf 2.2px, transparent 2.6px); background-size: 26px 26px;
+      --menu-frame: #e8b77e;
+      --menu-back: #d2604c; --menu-back-ink: #fffaf3; --menu-back-ledge: #a94a39;
+    }
+    .menu-frame { border-radius: 24px; padding: 14px 12px 16px; outline: 2.5px dashed #c99560; outline-offset: -8px; }
+    .menu-intro { background: #fffaf3; border: 2.5px solid #7a4e32; border-radius: 12px; padding: 5px 10px; margin: 0 0 10px; }
+    /* the six lunches as tabs along the top: a tap jumps to that lunch */
+    .menu-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 12px; }
+    .menu-tab { padding: 5px 11px 6px; border-radius: 999px; font: 600 14px/1 Fredoka, "Trebuchet MS", system-ui, sans-serif; text-decoration: none;
+      color: #7a4e32; background: var(--tab, #fffaf3); border: 2.2px solid #7a4e32; box-shadow: 0 2.5px 0 #c99560; }
+    .menu-tab { position: relative; }
+    .menu-tab::after { content: ""; position: absolute; left: -3px; right: -3px; top: -10px; bottom: -10px; }   /* a 44 px finger target, same look */
+    .menu-tab:active { transform: translateY(2px); box-shadow: 0 .5px 0 #c99560; }
+    .menu-section { background: #d2604c; color: #fffaf3; scroll-margin-top: 14px; }
+    /* each lunch's own card: its little box, packed with its real foods, and how far you've got */
+    .menu-lunch { grid-column: 1 / -1; display: grid; grid-template-columns: 44% 1fr; gap: 4px 12px; align-items: center;
+      padding: 10px 12px; border-radius: 16px; background: var(--pk, #fffaf3); border: 2.5px solid #7a4e32; }
+    .menu-lunch .ml-art svg { width: 100%; height: auto; display: block; }
+    .menu-lunch .ml-text { display: grid; gap: 6px; justify-items: start; }
+    .menu-lunch .ml-name { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.1; }
+    .menu-lunch .ml-tag { margin: 0; font-size: 13.5px; line-height: 1.3; color: var(--menu-soft); }
+    .menu-lunch .ml-done { justify-self: start; margin: 2px 0 0; padding: 2px 10px 3px; border-radius: 999px; font-size: 13.5px; font-weight: 600;
+      background: #fffaf3; border: 1.8px solid #7a4e32; }
+    .menu-card { padding-top: 10px; }
+    /* the foods are drawn from above (as they sit in the box), so each sits on a round lace doily seen from above,
+       like a plate on the table. seat() below fits every food at one scale (squares to pixels), so a little octopus
+       sausage is little and a whole pizza is big, centred on the doily by its real drawn edges */
+    .menu-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .menu-art { width: min(142px, 100%); aspect-ratio: 1; height: auto; place-items: center; }
+    .menu-art .menu-plate { left: 50%; top: 50%; bottom: auto; width: calc(100% - 4px); height: calc(100% - 4px); transform: translate(-50%, -50%); }
+    .menu-art .menu-treat { position: absolute; inset: 0; width: auto; height: auto; margin: 0; }
+    .menu-art .menu-treat svg { overflow: visible; }
+    @media (max-width: 370px) { .menu-art { width: min(122px, 100%); } }
+    @media (min-width: 700px) and (min-height: 700px) { .menu-grid { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); } .menu-art { width: min(142px, 100%); } }
+    @media (min-width: 700px) and (min-height: 700px) {
+      .menu-lunch { grid-template-columns: 30% 1fr; padding: 12px 18px; }
+      .menu-lunch .ml-name { font-size: 24px; }
+      .menu-lunch .ml-tag, .menu-lunch .ml-done { font-size: 15.5px; }
+      .menu-tab { font-size: 16px; padding: 7px 14px 8px; }
+    }
+  </style>
+</head>
+<body class="menu-page">
+  <div class="menu-wrap">
+    <header class="hf">
+      <div class="hf-side hf-l"><a class="hf-btn" id="back" href="./" aria-label="Back to the game"></a></div>
+      <h1 class="hf-plate"><span class="hf-name">The Menu</span><span class="hf-tag">every food in the kitchen</span><span class="hf-orn" id="orn" aria-hidden="true"></span></h1>
+      <div class="hf-side hf-r"></div>
+    </header>
+    <main class="menu-frame">
+      <p class="menu-intro">Every food that goes in a Snug Lunch, lunch by lunch.</p>
+      <nav class="menu-tabs" id="tabs" aria-label="Lunches"></nav>
+      <div class="menu-grid" id="grid"></div>
+    </main>
+    <a class="menu-back" href="./">Back to the kitchen</a>
+  </div>
+  <script src="js/house-icons.js?v=20261224b"></script>
+  <script src="js/puzzle.js?v=20261224b"></script>
+  <script src="js/pool.js?v=20261224b"></script>
+  <script src="js/art.js?v=20261224b"></script>
+  <script src="js/menu.js?v=20261224b"></script>
+  <script src="js/menu-foods.js?v=20261224b"></script>
+  <script>
+    (() => {
+      const T = ART.THEMES, esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+      let save = {}; try { save = JSON.parse(localStorage.getItem("bentobox.v1") || "{}") || {}; } catch (e) { save = {}; }
+      // boxes packed in a lunch, all three bands added up (each band keeps its own count: "pack:easy" and so on)
+      const packed = (p) => ["easy", "medium", "hard"].reduce((t, b) => { const n = save.box && save.box[p + ":" + b]; return t + (Number.isInteger(n) && n > 0 ? n : 0); }, 0);
+      document.getElementById("back").innerHTML = HOUSE_ICONS.svg("arrow");
+      document.getElementById("orn").innerHTML = ART.ornament();
+      document.getElementById("favicon").href = ART.favicon();
+      document.getElementById("tabs").innerHTML = PZ.PACKS.map((p) => `<a class="menu-tab" href="#lunch-${p}" style="--tab:${T[p].card}">${esc(T[p].name)}</a>`).join("");
+      // a food sits on the doily at its own shape: long foods lie long, square ones square
+      // every food the way it was drawn for the box, except the ones on a stick or in a cone, which the artist drew
+      // lying down: they stand up here (a quarter turn, so the stick or cone points down)
+      const STAND = { "snow-cone": 1, "triple-scoop": 1, "ice-pop": 1, "candy-apple": 1, "lollipop": 1, "corn-dog": 1, "popcorn": 1 };
+      const art = (f) => ART.piece(f.id, f.footprint, STAND[f.id] || 0);
+      // a round lace doily seen from above: a scalloped edge, a ring of little holes and a dashed inner ring
+      const doily = (() => {
+        let d = "";
+        for (let i = 0; i <= 240; i++) { const t = (i / 240) * Math.PI * 2, r = 47 - 2.6 * Math.abs(Math.sin(t * 12)); d += (i ? "L" : "M") + (50 + Math.cos(t) * r).toFixed(1) + " " + (50 + Math.sin(t) * r).toFixed(1); }
+        let holes = ""; for (let i = 0; i < 24; i++) { const t = (i / 24) * Math.PI * 2 + 0.13; holes += `<circle cx="${(50 + Math.cos(t) * 39.5).toFixed(1)}" cy="${(50 + Math.sin(t) * 39.5).toFixed(1)}" r="1.6" fill="#efe2cc"/>`; }
+        return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${d}Z" fill="#fffaf3" stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${holes}<circle cx="50" cy="50" r="33" fill="none" stroke="#e8d9bd" stroke-width="1.2" stroke-dasharray="2.4 2.6" vector-effect="non-scaling-stroke"/></svg>`;
+      })();
+      const draw = () => {
+        const grid = document.getElementById("grid");
+        MENU.render(grid, PZ.PACKS.flatMap((p) => [{ section: T[p].name }].concat(ART.FOODS[p].map((f) => ({ art: art(f), name: f.name, desc: (window.MENU_FOODS || {})[f.id] || "" })))), { plate: doily });
+        // each lunch's section starts with its own card: the little box, packed, and how many you've done
+        // each card knows how many squares long its food is (for seat())
+        const foods = PZ.PACKS.flatMap((p) => ART.FOODS[p]);
+        grid.querySelectorAll(".menu-card").forEach((c, k) => { const f = foods[k]; if (!f) return; const F = PZ.FOOT[f.footprint]; c.dataset.span = Math.max(F.w, F.h); });
+        grid.querySelectorAll(".menu-section").forEach((h, k) => {
+          const p = PZ.PACKS[k], lv = PZ.sample(p), foods = ART.foodsFor(lv, {}), used = new Set();
+          const pieces = lv.solution.map((s) => { const j = lv.tray.findIndex((t, i) => t.fp === s.fp && !used.has(i)); used.add(j); return Object.assign({ food: foods[j] }, s); });
+          h.id = "lunch-" + p;
+          const n = packed(p), card = document.createElement("article");
+          card.className = "menu-lunch"; card.style.setProperty("--pk", T[p].card);
+          card.innerHTML = `<div class="ml-art">${ART.box(lv, { pieces })}</div><div class="ml-text"><h3 class="ml-name">${esc(T[p].name)}</h3>` +
+            `<p class="ml-tag">${esc(T[p].tag[0].toUpperCase() + T[p].tag.slice(1))}, and ${ART.FOODS[p].length} foods in all.</p>` +
+            `<p class="ml-done">${n ? `${n} ${n === 1 ? "box" : "boxes"} packed` : "Not packed yet"}</p></div>`;
+          h.after(card);
+        });
+      };
+      // a food's real drawn edges, in its own drawing units: every shape it paints, through every transform
+      // (footprints and viewBoxes leave empty space round many foods, so they can't be trusted for this)
+      const DRAWN = "path,rect,circle,ellipse,polygon,polyline,line,text,image,use";
+      function edges(svg) {
+        const m = svg.getScreenCTM(); if (!m) return null;
+        const inv = m.inverse(), pt = svg.createSVGPoint();
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (const el of svg.querySelectorAll(DRAWN)) {
+          if (el.closest("defs, clipPath, mask, pattern, symbol, marker")) continue;
+          const r = el.getBoundingClientRect(); if (!r.width && !r.height) continue;
+          for (const [x, y] of [[r.left, r.top], [r.right, r.bottom]]) {
+            pt.x = x; pt.y = y; const q = pt.matrixTransform(inv);
+            x0 = Math.min(x0, q.x); y0 = Math.min(y0, q.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y);
+          }
+        }
+        return isFinite(x0) ? [x0, y0, x1 - x0, y1 - y0] : null;
+      }
+      // one scale for every food: three squares span 80% of the doily, so foods keep their sizes next to each other
+      // (a one-square food is drawn a little larger than strict scale, (3 / its squares) ^ 0.4, so it still reads on
+      // a phone: an octopus sausage stays well under half a burger's size). Only the few biggest foods (a foot-long hot dog, a square cheese board whose corners would poke past
+      // the round edge) shrink just enough to stay inside the doily.
+      // The viewBox keeps the drawing's own shape (meet), so nothing is ever stretched or squashed.
+      function seat() {
+        for (const card of document.querySelectorAll(".menu-card")) {
+          const box = card.querySelector(".menu-art"), plate = card.querySelector(".menu-plate"), svg = card.querySelector(".menu-treat svg");
+          if (!box || !plate || !svg) continue;
+          if (!svg._edges) svg._edges = edges(svg);
+          const e = svg._edges, B = box.getBoundingClientRect(), P = plate.getBoundingClientRect(); if (!e || !B.width) continue;
+          const L = +svg.closest('.menu-card').dataset.span || 3, D = P.width, s = Math.min((0.8 * D) / 300 * Math.pow(3 / L, 0.4), (0.84 * D) / Math.max(e[2], e[3]), (0.97 * D) / Math.hypot(e[2], e[3]));
+          const px = P.left + D / 2 - B.left, py = P.top + P.height / 2 - B.top, cx = e[0] + e[2] / 2, cy = e[1] + e[3] / 2;
+          svg.setAttribute("viewBox", [cx - px / s, cy - py / s, B.width / s, B.height / s].map((v) => v.toFixed(2)).join(" "));
+          svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+        }
+      }
+      ART.loadFoods().then(draw).then(() => document.fonts && document.fonts.ready).then(() => requestAnimationFrame(seat));
+      let rz = 0; addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(seat); });
+    })();
+  </script>
+</body>
+</html>

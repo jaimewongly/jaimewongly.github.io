@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cozy Arcade: move my progress</title>
+<meta name="description" content="Move your Cozy Arcade progress to another device with a code: no account, nothing sent anywhere.">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#fff7ea">
+<link rel="stylesheet" href="css/move.css?v=20261224move1">
+</head>
+<body>
+<main>
+  <header class="plate">
+    <h1>Move my progress</h1>
+    <p>Take your games to another device</p>
+  </header>
+
+  <p class="private"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="#7a4e32" stroke-width="2.4" stroke-linecap="round"/><rect x="4.5" y="10.5" width="15" height="10.5" rx="3" fill="#ffd9a0" stroke="#7a4e32" stroke-width="2.4"/><circle cx="12" cy="15.6" r="1.7" fill="#7a4e32"/></svg>
+    <span>No account and no server: your progress only leaves this device inside the code you copy yourself.</span></p>
+
+  <section class="card" id="make" aria-labelledby="make-h">
+    <h2 id="make-h"><span class="step">1</span>Make a code <small>on the device with your progress</small></h2>
+    <p id="mine" class="sum">Looking at your progress...</p>
+    <ul id="mine-list" class="games"></ul>
+    <button type="button" class="btn main" id="make-btn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="3" fill="#fff1c4" stroke="#7a4e32" stroke-width="2.3"/><path d="M7.5 10h3M7.5 14h6M14.5 10h2" stroke="#7a4e32" stroke-width="2.3" stroke-linecap="round"/></svg>Make my code</button>
+    <div id="code-box" hidden>
+      <label class="lbl" for="code-out">Your code <small id="code-size"></small></label>
+      <textarea id="code-out" rows="4" readonly spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+      <div class="row">
+        <button type="button" class="btn" id="copy-btn"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="12" rx="2.5" fill="#dff1fb" stroke="#7a4e32" stroke-width="2.3"/><path d="M15.5 5.5V5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1" fill="none" stroke="#7a4e32" stroke-width="2.3" stroke-linecap="round"/></svg>Copy code</button>
+        <button type="button" class="btn" id="share-btn" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 9.5H6.5a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-7.5a2 2 0 0 0-2-2H16" fill="#ffe1e6" stroke="#7a4e32" stroke-width="2.3" stroke-linejoin="round"/><path d="M12 14.5V3.5M8 7l4-4 4 4" fill="none" stroke="#7a4e32" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Share</button>
+      </div>
+      <p class="note" id="copy-note" aria-live="polite">Send it to yourself (a message, an email or a note), then open Move my progress on the other device.</p>
+    </div>
+  </section>
+
+  <section class="card" id="use" aria-labelledby="use-h">
+    <h2 id="use-h"><span class="step">2</span>Use a code <small>on the new device</small></h2>
+    <label class="lbl" for="code-in">Paste your code here</label>
+    <textarea id="code-in" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="cozy1..."></textarea>
+    <div class="row">
+      <button type="button" class="btn" id="paste-btn" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="17" rx="2.5" fill="#fff1c4" stroke="#7a4e32" stroke-width="2.3"/><rect x="8.5" y="2.5" width="7" height="4" rx="1.5" fill="#fffaf3" stroke="#7a4e32" stroke-width="2.1"/><path d="M8.5 12h7M8.5 16h5" stroke="#7a4e32" stroke-width="2.3" stroke-linecap="round"/></svg>Paste</button>
+      <button type="button" class="btn main" id="check-btn"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#d9f2df" stroke="#7a4e32" stroke-width="2.3"/><path d="M7.8 12.3l2.8 2.8 5.6-6" fill="none" stroke="#7a4e32" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Check code</button>
+    </div>
+    <p class="oops" id="oops" role="alert" hidden></p>
+    <div id="theirs" hidden>
+      <p class="sum" id="theirs-sum"></p>
+      <ul id="theirs-list" class="games"></ul>
+      <button type="button" class="btn main" id="move-btn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 13v5a2.5 2.5 0 0 0 2.5 2.5h11A2.5 2.5 0 0 0 20 18v-5" fill="#dff1fb" stroke="#7a4e32" stroke-width="2.3" stroke-linejoin="round"/><path d="M12 3.5v11M8 10.5l4 4 4-4" fill="none" stroke="#7a4e32" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Move it here</button>
+      <div class="confirm" id="confirm" hidden>
+        <p><b>This replaces the progress on this device.</b> What's here now is kept as a backup, so you can undo it straight after.</p>
+        <div class="row">
+          <button type="button" class="btn main" id="yes-btn">Yes, move it</button>
+          <button type="button" class="btn" id="no-btn">Not now</button>
+        </div>
+      </div>
+    </div>
+    <div class="done" id="done" hidden>
+      <p class="sum"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#d9f2df" stroke="#7a4e32" stroke-width="2.3"/><path d="M7.8 12.3l2.8 2.8 5.6-6" fill="none" stroke="#7a4e32" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="done-msg">Moved! Your games are ready here.</span></p>
+      <div class="row">
+        <a class="btn main" href="town.html">Go to the town</a>
+        <button type="button" class="btn" id="undo-btn"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8.5 5L4 9.5 8.5 14" fill="none" stroke="#7a4e32" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3" fill="none" stroke="#7a4e32" stroke-width="2.4" stroke-linecap="round"/></svg>Undo</button>
+      </div>
+    </div>
+    <p class="note" id="undo-later" hidden><button type="button" class="linkish" id="undo-old">Undo the last move</button> puts back the progress this device had before it.</p>
+  </section>
+
+  <p class="foot"><a href="town.html">Back to the town</a> · <a href="index.html">List</a> · <a href="support.html">Help</a></p>
+</main>
+<script src="js/games.js?v=20261224move1"></script>
+<script src="js/move.js?v=20261224move1"></script>
+</body>
+</html>

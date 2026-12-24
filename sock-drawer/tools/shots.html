@@ -1,0 +1,29 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Sock Drawer shots</title>
+<style>body{margin:0;background:#5a4636}iframe{border:0;display:block}</style></head><body>
+<!-- Renders one game state for screenshots: tools/shots.html?s=menu|how|play|oops|hint|win|big&w=390&h=844 (menu also takes &mode=levels|daily|endless) -->
+<iframe id="f"></iframe>
+<script>
+const q = new URLSearchParams(location.search), s = q.get("s") || "menu";
+const f = document.getElementById("f");
+f.width = q.get("w") || 390; f.height = q.get("h") || 844;
+f.onload = () => setTimeout(go, 700);
+f.src = "../index.html";
+function go() {
+  const w = f.contentWindow, D = w.SD_DEBUG, $ = (id) => w.document.getElementById(id);
+  w.localStorage.clear();
+  if (s !== "how") for (let k = 0; k < 3; k++) $("howNext").click();
+  if (q.get("mode")) { const b = w.document.querySelector(`.mode[data-m="${q.get("mode")}"]`); if (b) b.click(); w.scrollTo(0, w.document.querySelector(".ask").offsetTop - 30); }
+  const socksOf = (P) => P.sol.map((v, i) => v ? i : -1).filter((i) => i >= 0);
+  if (s === "play" || s === "oops" || s === "hint" || s === "big") {
+    s === "big" ? D.playLevel(26) : D.playLevel(5);
+    const c = D.cur, n = c.P.n, socks = socksOf(c.P);
+    const k = s === "big" ? 24 : 8;
+    D.change(socks.slice(0, k).map((i) => [i, 1]).concat([...Array(n * 2).keys()].filter((i) => !c.P.sol[i]).map((i) => [i, 2])));
+    if (s === "hint") $("hint").click();
+    if (s === "oops") { // a sock right beside a finished pair: the socks get mixed up
+      for (let i = 0; i < n * n; i++) if (c.st[i] === 1) { const j = (i % n < n - 1 && c.st[i + 1] === 0) ? i + 1 : (i + n < n * n && c.st[i + n] === 0) ? i + n : -1; if (j >= 0) { D.change([[j, 1]]); break; } }
+    }
+  }
+  if (s === "win") { D.playLevel(5); const c = D.cur; D.change(socksOf(c.P).map((i) => [i, 1])); }
+}
+</script></body></html>

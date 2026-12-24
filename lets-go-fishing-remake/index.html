@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#dff4fb">
+  <title>Let's Go Fishing!</title>
+  <meta name="description" content="A cozy fishing game. Pick a puppy for your little boat, cast your line, hook a nibble and reel in 12 lake fish for your fish tank.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Let's Go Fishing!">
+  <meta property="og:description" content="A cozy fishing game. Pick a puppy for your little boat, cast your line, hook a nibble and reel in 12 lake fish for your fish tank.">
+  <meta property="og:url" content="https://jaimewongly.github.io/lets-go-fishing-remake/">
+  <meta property="og:image" content="https://jaimewongly.github.io/lets-go-fishing-remake/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/house-frame.css?v=2">
+  <style>
+    /* Let's Go Fishing!: the house plate floats over the lake; a fishing bobber bobs on its corner.
+       The fish tank and boat-pet chips sit in a small row under it. */
+    .hud { flex-direction: column; align-items: stretch; gap: 4px; padding-left: 0; padding-right: 0; }
+    .hud .hf { padding-top: 0; --hf-title: #2f8fa8; --hf-shadow: rgba(122, 78, 50, 0.35); }
+    .hud .hf-orn { left: auto; right: -18px; top: -16px; width: 32px; height: 32px; animation: hf-bob 2.6s ease-in-out infinite; }
+    .hud .hud-btns { justify-content: center; }
+    .hud .hf-btn svg { width: 24px; height: 24px; }
+  </style>
+  <link rel="stylesheet" href="css/style.css?v=20261224qc">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='2' y='2' width='36' height='36' rx='9' fill='%23a9e0ec'/%3E%3Cpath d='M8 22 L38 22 C36 30 30 34 24 34 L16 34 C11 34 9 29 8 22 Z' fill='%23f59f86' stroke='%237a4e32' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M17 6 C20 6 22 8 22 10.5 C22 13 20 15 17 15 C14 15 12 13 12 10.5 C12 8 14 6 17 6 Z' fill='%23ff7a7a' stroke='%237a4e32' stroke-width='2'/%3E%3C/svg%3E">
+</head>
+<body>
+  <svg id="stage" class="stage" aria-label="A little boat on a lake"></svg>
+
+  <header class="hud">
+    <div class="hf">
+      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button id="btn-help" class="hf-btn" title="How to play (H)" aria-label="How to play">?</button></div>
+      <h1 class="hf-plate"><span class="hf-name">Let's Go Fishing!</span><span class="hf-tag">a cozy fishing game</span><span class="hf-orn" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 2v8" stroke="#7a4e32" stroke-width="2" stroke-linecap="round"/><path d="M8 22a12 12 0 0 1 24 0Z" fill="#ff7b6e" stroke="#7a4e32" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 22a12 12 0 0 0 24 0Z" fill="#fffaf3" stroke="#7a4e32" stroke-width="2.4" stroke-linejoin="round"/><rect x="17.5" y="8" width="5" height="3.4" rx="1.2" fill="#ffd45e" stroke="#7a4e32" stroke-width="1.6"/></svg></span></h1>
+      <div class="hf-side hf-r"><button id="btn-sound" class="hf-btn" title="Sound on/off (M)" aria-label="Sound"></button></div>
+    </div>
+    <div class="hud-btns">
+      <button id="btn-tank" class="chip-btn" title="Your fish tank (T)"><img id="tank-icon" alt=""><span id="dex-count">0/12</span></button>
+      <button id="btn-pet" class="chip-btn icon" title="Swap boat pet (P)"><img id="pet-icon" alt="Swap pet"></button>
+    </div>
+  </header>
+
+  <section id="panel" class="panel" aria-live="polite">
+    <div class="panel-top"><span id="p-title">Ready to fish!</span><span id="p-hint" class="hint"></span></div>
+    <div id="power" class="meter power" hidden><div class="fill"></div><span class="lbl near">near · small</span><span class="lbl far">far · big</span></div>
+    <div id="reel" class="reel" hidden>
+      <div class="track"><div class="zone"></div><img class="rfish" alt=""></div>
+      <div class="catch-row"><span>Catch</span><div class="meter catch"><div class="fill"></div></div></div>
+    </div>
+    <button id="act" class="act" data-no-tap>Hold to cast</button>
+  </section>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- overlays -->
+  <div id="ov-pick" class="overlay" hidden>
+    <div class="card pick">
+      <h1>Let's Go Fishing!</h1>
+      <p class="lead">Who's coming on the boat today?</p>
+      <div id="pets" class="pets"></div>
+      <button id="pick-go" class="act small">Let's go!</button>
+    </div>
+  </div>
+
+  <div id="ov-help" class="overlay" hidden>
+    <div class="card help">
+      <h2>How to play</h2>
+      <ol>
+        <li><b>Cast:</b> hold the big button (or the lake, or Space). The power bar swings and a ring shows where the bobber will land; let go over a fish shadow and that fish comes to nibble. Big shadows (rarer fish) keep to the far water.</li>
+        <li><b>Wait:</b> fish swim up to your hook. Little twitches are just nibbles!</li>
+        <li><b>Hook it:</b> when the bobber dips under and a <b>!</b> pops up, tap right away. Too soon and you scare it off.</li>
+        <li><b>Reel:</b> the fish darts back and forth. Hold to push the green zone right, let go to let it drift left. Keep the fish in the green to fill the Catch bar.</li>
+        <li><b>Collect:</b> every new fish goes into your <b>fish tank</b>. Can you find all 12?</li>
+        <li><b>Day and night:</b> the lake moves from dawn to day, dusk and night as you fish. Some fish keep their own hours, and one only rises at night...</li>
+        <li><b>Requests:</b> when your dog's bubble shows a fish, catch that one for a <b>treat bone</b>. Spend bones on decorations for your tank.</li>
+      </ol>
+      <p class="pets-note"><b>Boat pets:</b> Sheba the Sheltie herds fish into a bigger green zone, Jessie the Papillon's big ears hear bites coming, and Oscar the Shih Tzu × Peke is a lucky charm for rare fish.</p>
+      <p class="keys">Keys: Space to cast, hook and reel · T fish tank · P swap pet · M sound · H help</p>
+      <button class="act small close">Got it!</button>
+    </div>
+  </div>
+
+  <div id="ov-catch" class="overlay" hidden>
+    <div class="card catchcard">
+      <div class="badge-new" hidden>New!</div>
+      <div class="cc-pic"><img id="cc-img" alt=""></div>
+      <h2 id="cc-name"></h2>
+      <div class="cc-row"><span id="cc-rarity" class="chip"></span><span id="cc-size"></span></div>
+      <p id="cc-note" class="cc-note"></p>
+      <p id="cc-pleased" class="cc-pleased" hidden></p>
+      <p id="cc-best" class="cc-best"></p>
+      <div class="cc-btns"><button id="cc-tank" class="act small alt">See tank</button><button id="cc-ok" class="act small">Keep fishing</button></div>
+    </div>
+  </div>
+
+  <div id="ov-tank" class="overlay" hidden>
+    <div class="card tankcard">
+      <div class="tank-head"><h2>Your fish tank</h2><button class="x close" aria-label="Close"><i data-hi="close"></i></button></div>
+      <svg id="tank" class="tank" aria-label="Fish tank"></svg>
+      <h3 class="dec-h">Decorations <span id="bones" class="bones"></span></h3>
+      <div id="decor" class="decor"></div>
+      <h3>Fishdex <span id="dex-sub"></span></h3>
+      <div id="dex" class="dex"></div>
+    </div>
+  </div>
+
+  <script src="js/house-kit.js?v=2"></script>
+  <script src="js/house-icons.js?v=2"></script>
+  <script src="js/sprites.js?v=23"></script>
+  <script src="js/art.js?v=23"></script>
+  <script src="js/scene.js?v=22"></script>
+  <script src="js/sounds.js?v=21261220s"></script>
+  <script src="js/game.js?v=20261224qc"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

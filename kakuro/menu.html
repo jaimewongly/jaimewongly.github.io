@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3efe0">
+  <title>Dim Sums: the menu</title>
+  <link rel="icon" href="data:,">
+  <meta name="description" content="Every dish on the Dim Sums cart, drawn large.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/house-frame.css?v=20261223ipad">
+  <link rel="stylesheet" href="css/menu.css?v=20261222tap">
+  <style>
+    .hf { --hf-ink: #7a4e32; --hf-title: #2f7d6b; --hf-tag: #8a6a55; --hf-icon: #7a4e32; --hf-shadow: #e2c690; }
+    .hf .hf-orn { left: -14px; top: -14px; width: 32px; height: 32px; }
+    .hf .hf-orn svg { width: 100%; height: 100%; display: block; }
+    /* Dim Sums: jade gingham page, the cards in a big bamboo steamer */
+    .menu-page {
+      --menu-paper: #fffaf0; --menu-frame: #e6c088;
+      --menu-page-bg: #f3efe0;
+      background-image: linear-gradient(90deg, rgba(198, 228, 211, 0.6) 50%, transparent 50%), linear-gradient(rgba(198, 228, 211, 0.6) 50%, transparent 50%);
+      background-size: 48px 48px;
+      --menu-frame-bg: repeating-linear-gradient(90deg, #e6c088 0 15px, #d9ad6c 15px 17px);
+      --menu-back: #3f9a85; --menu-back-ink: #fffaf0; --menu-back-ledge: #2f7d6b;
+    }
+    .menu-frame { border-radius: 22px; box-shadow: inset 0 0 0 6px #e6c088, inset 0 0 0 8px #cc9c5c; padding: 14px; }
+    .menu-intro { background: #fffaf0; border: 2.5px solid #7a4e32; border-radius: 12px; padding: 5px 10px; margin: 0 0 10px; }
+    /* the header clears a notch or status bar (plate 26px below the safe area); with no inset nothing moves */
+    .menu-wrap { padding-top: calc(env(safe-area-inset-top) + min(12px, env(safe-area-inset-top) * 100)); }
+    /* iPad and other tablets (2026-12-23): a wider steamer with three dishes to a row */
+    @media (min-width: 700px) {
+      .menu-wrap { max-width: 780px; padding-top: calc(env(safe-area-inset-top) + min(8px, env(safe-area-inset-top) * 100)); }
+      .menu-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      .menu-intro { font-size: 16px; }
+      .menu-name { font-size: 19px; }
+      .menu-desc { font-size: 15px; }
+      .menu-kind { font-size: 13px; }
+      .menu-art { width: 140px; height: 124px; } .menu-art .menu-treat { width: 124px; height: 124px; }
+      .menu-art .menu-plate { width: 132px; height: 44px; }
+      .menu-back { font-size: 20px; padding: 15px; max-width: 420px; }
+    }
+  </style>
+</head>
+<body class="menu-page">
+  <div class="menu-wrap">
+    <header class="hf">
+      <div class="hf-side hf-l"><a class="hf-btn" id="back" href="./" aria-label="Back to the game"></a></div>
+      <h1 class="hf-plate"><span class="hf-name">The Menu</span><span class="hf-tag">every dish on the cart</span><span class="hf-orn" id="orn" aria-hidden="true"></span></h1>
+      <div class="hf-side hf-r"></div>
+    </header>
+    <main class="menu-frame">
+      <p class="menu-intro">Every dish in the game, fresh from the steamer.</p>
+      <div class="menu-grid" id="grid"></div>
+    </main>
+    <a class="menu-back" href="./">Back to the game</a>
+  </div>
+  <script src="js/house-icons.js?v=20261222d"></script>
+  <script src="js/dimsum.js?v=20261222d"></script>
+  <script src="js/menu.js?v=20261222d"></script>
+  <script>
+    // how each dish is cooked, and one line about it
+    const HOW = { steamed: ["Steamed", "#d6efe5", "#2f7d6b"], baked: ["Baked", "#f5d49a", "#7a4e32"], fried: ["Fried", "#f2b46b", "#7a4e32"], panfried: ["Pan-fried", "#f2b46b", "#7a4e32"], chilled: ["Chilled", "#fff1a8", "#7a4e32"] };
+    const DISHES = [
+      ["hargow", "Har gow", "steamed", "Sweet shrimp in a see-through pleated wrapper."],
+      ["siumai", "Siu mai", "steamed", "Pork and shrimp in an open yellow cup, with a dot of roe."],
+      ["bao", "Char siu bao", "baked", "A soft golden bun full of sweet barbecue pork."],
+      ["tart", "Egg tart", "baked", "Silky egg custard in a crumbly pastry shell."],
+      ["lomaigai", "Lo mai gai", "steamed", "Sticky rice and minced pork, wrapped in a lotus leaf."],
+      ["xlb", "Xiao long bao", "steamed", "A little soup dumpling. Sip the broth first!"],
+      ["sesame", "Sesame ball", "fried", "Crisp and chewy, with sweet red bean inside."],
+      ["turnip", "Turnip cake", "panfried", "Golden squares, crisp outside and soft inside."],
+      ["mango", "Mango pudding", "chilled", "Cool, wobbly mango with a swirl of cream."],
+      ["wonton", "Fried shrimp wonton", "fried", "A crisp golden wonton with a whole shrimp inside."],
+      ["cheungfun", "Cheung fun", "steamed", "Silky rice noodle rolls with shrimp, in a little pool of sweet soy."],
+      ["custard", "Custard bun", "steamed", "A pillowy white bun with golden custard inside."],
+    ];
+    // lift (and for the turnip cake, centre) each dish so its base rests just below the middle of its doily,
+    // the same height as the chocolates in Sweet Sleuth (bases at y 47 in the 60 box)
+    const SEAT = { hargow: [0, -3], siumai: [0, -3.5], bao: [0, -0.5], tart: [0, -2.8], lomaigai: [0, -3], xlb: [0, -1], sesame: [0, -4.5], mango: [0, -5], turnip: [-2, -2], wonton: [0, -3], cheungfun: [0, -6], custard: [0, -1.5] };
+    const seated = (k) => { const [dx, dy] = SEAT[k] || [0, 0]; return `<svg viewBox="0 0 60 60" aria-hidden="true"><g transform="translate(${dx} ${dy})">${DIMSUM.inner(k, { face: true })}</g></svg>`; };
+    MENU.render(document.getElementById("grid"), DISHES.map(([k, name, how, desc]) => {
+      const [label, bg, ink] = HOW[how];
+      return { art: seated(k), name, kind: label, kindBg: bg, kindInk: ink, desc };
+    }));  // each dish sits on a white paper doily, like the chocolates in Sweet Sleuth (Jaime)
+    document.getElementById("back").innerHTML = HOUSE_ICONS.svg("arrow");
+    document.getElementById("orn").innerHTML = DIMSUM.svg("steamer");
+  </script>
+</body>
+</html>

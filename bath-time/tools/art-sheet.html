@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ducks Ahoy! art sheet</title>
+<link id="fav" rel="icon">
+<style>
+  body { --w1: #86d2dc; margin: 0; padding: 16px; background: #f4ede2; color: #5a4636; font: 500 14px/1.3 Fredoka, "Trebuchet MS", system-ui, sans-serif; }
+  h2 { font-size: 15px; margin: 22px 0 8px; color: #7a4e32; }
+  .row { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+  .screen { position: relative; overflow: hidden; border: 1px solid #c9b79f; flex: none; }
+  .screen > svg.backdrop { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ui { position: relative; display: flex; flex-direction: column; align-items: center; }
+  .hdr { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; width: 100%; max-width: 560px; padding: 14px 12px 8px; box-sizing: border-box; }
+  .btn { width: 44px; height: 44px; border-radius: 50%; background: #fffaf3; border: 3px solid #7a4e32; box-shadow: 0 3px 0 #e3cdb4; box-sizing: border-box; }
+  .btn.r { justify-self: end; }
+  .plate { position: relative; background: #fffaf3; border: 3px solid #7a4e32; border-radius: 18px; box-shadow: 0 4px 0 #e3cdb4; padding: 6px 22px 8px; text-align: center; line-height: 1; }
+  .plate b { display: block; font-weight: 600; font-size: 25px; color: #2f9aa8; white-space: nowrap; }
+  .plate i { display: block; font-style: normal; font-size: 12.5px; margin-top: 4px; color: #8a7463; white-space: nowrap; }
+  .hf-orn { position: absolute; left: -16px; top: -14px; width: 34px; height: 34px; }
+  .hf-orn svg { width: 100%; height: 100%; overflow: visible; display: block; }
+  .orn-bob { animation: bob 2.6s ease-in-out infinite; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+  .say { background: #fffaf3; border: 2px solid #7a4e32; border-radius: 999px; padding: 4px 14px; margin: 6px 0; font-size: 14px; }
+  /* the board: teal water squares in a honey-oak dock frame */
+  .dock { position: relative; border: 3px solid #7a4e32; border-radius: 16px; background: var(--dock); box-shadow: 0 4px 0 var(--ledge); padding: var(--pad); }
+  .dock.mini { border-width: 2.5px; border-radius: 10px; box-shadow: 0 3px 0 var(--ledge); }
+  .sea { position: relative; display: grid; grid-template-columns: repeat(8, var(--c)); grid-auto-rows: var(--c); border: 2px solid #7a4e32; border-radius: 7px; overflow: hidden; background: var(--line); }
+  .sea > i { background: var(--w1); }
+  .sea > i.b { background: var(--w2); }
+  .lay { position: absolute; left: calc(var(--pad) + 2px); top: calc(var(--pad) + 2px); }
+  .lay > * { position: absolute; }
+  .lay svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .curl { position: absolute; width: 11px; height: 11px; }
+  .zoom { display: flex; flex-wrap: wrap; gap: 12px; }
+  .z { background: var(--w1); border: 2px solid #7a4e32; border-radius: 10px; padding: 8px; }
+  .z svg { display: block; }
+  .z.cream { background: #fffaf3; }
+  .cap { font-size: 12px; color: #8a6a55; margin-top: 3px; }
+</style>
+</head>
+<body>
+<h2>Ducks Ahoy! art sheet: every piece at its real size, then 4x</h2>
+<div class="row">
+  <div><div class="screen" id="phone" style="width:390px;height:844px"></div><div class="cap">390 x 844</div></div>
+  <div><div class="screen" id="tiny" style="width:320px;height:568px"></div><div class="cap">320 x 568</div></div>
+</div>
+<h2>Desktop 1280 x 800</h2>
+<div class="screen" id="desk" style="width:1280px;height:800px"></div>
+<h2>4x zoom (160px per square)</h2>
+<div class="zoom" id="zoom"></div>
+<h2>Small boats (the "small" drawing) at 14px squares, 4x, beside the full drawing at 14px</h2>
+<div class="zoom" id="zoom2"></div>
+<h2>Ornament 34px on a cream plate, favicon 32px and 16px, dock curl</h2>
+<div class="row" id="bits"></div>
+<script src="../js/art.js"></script>
+<script>
+(() => {
+  const A = window.ART, P = A.PAL;
+  document.getElementById("fav").href = A.favicon();
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  // fleet: [len, look, col, row, vertical]
+  const FLEET = [[4, 0, 0, 0, 0], [3, 1, 6, 1, 1], [3, 2, 1, 5, 0], [2, 3, 3, 2, 1]];
+  const DUCKS = [[0, 3], [5, 7]];
+  function board(c, opts) {
+    const small = c < 20, pad = small ? 4 : 9;
+    const d = el("div", "dock" + (small ? " mini" : ""));
+    d.style.cssText = `--c:${c}px;--pad:${pad}px;--dock:${P.dock};--ledge:${P.dockLedge};--w1:${P.water};--w2:${P.water2};--line:${P.waterLine}`;
+    const sea = el("div", "sea");
+    for (let i = 0; i < 64; i++) sea.appendChild(el("i", ((i >> 3) + i) % 2 ? "b" : ""));
+    d.appendChild(sea);
+    const lay = el("div", "lay"); d.appendChild(lay);
+    const put = (html, col, row, w = 1, h = 1, rot) => {
+      const e = el("div", "", html);
+      e.style.cssText = `left:${col * c}px;top:${row * c}px;width:${w * c}px;height:${h * c}px;` + (rot ? `transform-origin:${c / 2}px ${c / 2}px;transform:rotate(90deg);` : "");
+      lay.appendChild(e); return e;
+    };
+    if (opts.mine) {
+      for (const [len, look, col, row, v] of FLEET) put(A.boat(len, look, small && opts.small), col, row, len, 1, v);
+      for (const [col, row] of DUCKS) put(A.duck(), col, row);
+      for (const [col, row] of [[4, 4], [7, 6], [2, 7], [5, 0]]) put(A.miss(), col, row);
+      put(A.bonk(), 2, 0); put(A.bonk(), 6, 2); put(A.bonk(), 0, 3); put(A.bonk(), 3, 3);
+      if (!small) for (const [col, row] of [[6, 5], [1, 2], [7, 7]]) put(A.wave(), col, row);
+    } else {
+      for (const [col, row] of [[1, 1], [2, 1], [5, 4], [6, 6]]) put(A.hit(), col, row);
+      for (const [col, row] of [[0, 0], [4, 2], [3, 5], [7, 1], [1, 6], [6, 3]]) put(A.miss(), col, row);
+      for (const [col, row] of [[0, 2], [3, 0], [3, 2], [4, 3], [6, 3 + 2], [4, 5], [5, 7], [7, 5], [7, 7], [5, 5]]) put(A.nope(), col, row);
+      for (const [col, row] of [[5, 1], [2, 4], [0, 7]]) put(A.wave(), col, row);
+      put(A.splashRing(), 6, 0);
+    }
+    return d;
+  }
+  function screen(id, c) {
+    const s = document.getElementById(id);
+    s.innerHTML = A.backdrop();
+    const ui = el("div", "ui");
+    ui.innerHTML = `<div class="hdr"><div class="btn"></div><div class="plate"><b>Ducks Ahoy!</b><i>a cozy harbour guessing game</i><span class="hf-orn">${A.ornament()}</span></div><div class="btn r"></div></div><div class="say">Your turn: tap a square of their water</div>`;
+    const r = el("div", "row"); r.style.alignItems = "center"; r.style.justifyContent = "center";
+    if (id === "desk") { const r0 = el("div", "row"); r0.appendChild(board(c, {})); r0.appendChild(board(c, { mine: 1 })); ui.appendChild(r0); }
+    else ui.appendChild(board(c, {}));
+    ui.appendChild(el("div", "say", "Your harbour"));
+    r.appendChild(board(14, { mine: 1 })); r.appendChild(board(14, { mine: 1, small: 1 }));
+    ui.appendChild(r); s.appendChild(ui);
+  }
+  screen("phone", 42); screen("tiny", 34); screen("desk", 42);
+  // the phone shows their water big and your harbour mini, so put the big own board on the desktop only
+
+  const zoom = document.getElementById("zoom");
+  const z = (html, w, name, cls = "") => { const b = el("div"); const f = el("div", "z " + cls, html); f.firstChild.style.cssText = `width:${w}px;height:160px;overflow:visible`; b.appendChild(f); b.appendChild(el("div", "cap", name)); zoom.appendChild(b); };
+  z(A.boat(4, 0), 640, "boat(4, 0) ferry"); z(A.boat(3, 1), 480, "boat(3, 1) sailboat"); z(A.boat(3, 2), 480, "boat(3, 2) steamer"); z(A.boat(2, 3), 320, "boat(2, 3) rowboat");
+  z(A.duck(), 160, "duck()"); z(A.miss(), 160, "miss()"); z(A.hit(), 160, "hit()");
+  z(A.boat(2, 3).replace("</svg>", "") + A.bonk().replace(/^<svg[^>]*>/, ""), 320, "bonk() over the rowboat");
+  z(A.duck().replace("</svg>", "") + A.bonk().replace(/^<svg[^>]*>/, ""), 160, "bonk() over the duck");
+  z(A.nope(), 160, "nope()"); z(A.wave(), 160, "wave()"); z(A.splashRing(), 160, "splashRing()");
+  z(A.ornament(), 160, "ornament()", "cream"); z(`<img src="${A.favicon()}">`, 160, "favicon()", "cream"); z(A.dockCurl(), 160, "dockCurl()", "cream");
+  zoom.querySelector(".cream svg.dock-curl").parentNode.style.background = P.dock;
+
+  const z2 = document.getElementById("zoom2");
+  [[4, 0], [3, 1], [3, 2], [2, 3]].forEach(([len, look]) => { const b = el("div"), f = el("div", "z", A.boat(len, look, true)); f.firstChild.style.cssText = `width:${len * 56}px;height:56px`; b.appendChild(f);
+    const g = el("div", "z", A.boat(len, look, true) + "<div style='height:6px'></div>" + A.boat(len, look)); [...g.querySelectorAll("svg")].forEach(s => s.style.cssText = `width:${len * 14}px;height:14px`); b.appendChild(g); z2.appendChild(b); });
+
+  const bits = document.getElementById("bits");
+  bits.innerHTML = `<div style="padding:22px 26px;background:${"#ecf7f7"}"><div class="plate"><b>Ducks Ahoy!</b><i>a cozy harbour guessing game</i><span class="hf-orn">${A.ornament()}</span></div></div>` +
+    `<div><img src="${A.favicon()}" width="32" height="32"> <img src="${A.favicon()}" width="16" height="16"><div class="cap">favicon 32, 16</div></div>` +
+    `<div style="background:#3b3f46;padding:8px;border-radius:6px"><img src="${A.favicon()}" width="32" height="32"> <img src="${A.favicon()}" width="16" height="16"></div>`;
+})();
+</script>
+</body>
+</html>

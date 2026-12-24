@@ -1,0 +1,1058 @@
+[
+ {
+  "id": "onigiri",
+  "name": "Onigiri",
+  "theme": "bento",
+  "footprint": "1",
+  "svg": "bento/onigiri.svg",
+  "face": true
+ },
+ {
+  "id": "octo-sausage",
+  "name": "Octopus sausage",
+  "theme": "bento",
+  "footprint": "1",
+  "svg": "bento/octo-sausage.svg",
+  "face": true
+ },
+ {
+  "id": "broccoli",
+  "name": "Broccoli",
+  "theme": "bento",
+  "footprint": "1",
+  "svg": "bento/broccoli.svg",
+  "face": true
+ },
+ {
+  "id": "fish-cake",
+  "name": "Swirl fish cake",
+  "theme": "bento",
+  "footprint": "1",
+  "svg": "bento/fish-cake.svg",
+  "face": true
+ },
+ {
+  "id": "miso-soup",
+  "name": "Miso soup",
+  "theme": "bento",
+  "footprint": "1",
+  "svg": "bento/miso-soup.svg",
+  "face": true
+ },
+ {
+  "id": "tamagoyaki",
+  "name": "Tamagoyaki",
+  "theme": "bento",
+  "footprint": "2",
+  "svg": "bento/tamagoyaki.svg",
+  "face": true
+ },
+ {
+  "id": "nigiri",
+  "name": "Nigiri pair",
+  "theme": "bento",
+  "footprint": "2",
+  "svg": "bento/nigiri.svg",
+  "face": true
+ },
+ {
+  "id": "edamame",
+  "name": "Edamame",
+  "theme": "bento",
+  "footprint": "2",
+  "svg": "bento/edamame.svg",
+  "face": true
+ },
+ {
+  "id": "dango",
+  "name": "Dango",
+  "theme": "bento",
+  "footprint": "3I",
+  "svg": "bento/dango.svg",
+  "face": true
+ },
+ {
+  "id": "gyoza",
+  "name": "Gyoza",
+  "theme": "bento",
+  "footprint": "3I",
+  "svg": "bento/gyoza.svg",
+  "face": true
+ },
+ {
+  "id": "karaage",
+  "name": "Karaage",
+  "theme": "bento",
+  "footprint": "3L",
+  "svg": "bento/karaage.svg",
+  "face": true
+ },
+ {
+  "id": "maki",
+  "name": "Maki rolls",
+  "theme": "bento",
+  "footprint": "4I",
+  "svg": "bento/maki.svg",
+  "face": true
+ },
+ {
+  "id": "ume-rice",
+  "name": "Rice with umeboshi",
+  "theme": "bento",
+  "footprint": "4O",
+  "svg": "bento/ume-rice.svg",
+  "face": true
+ },
+ {
+  "id": "tempura-shrimp",
+  "name": "Tempura shrimp",
+  "theme": "bento",
+  "footprint": "4L",
+  "svg": "bento/tempura-shrimp.svg",
+  "face": true
+ },
+ {
+  "id": "shiitake",
+  "name": "Shiitake mushroom",
+  "theme": "bento",
+  "footprint": "4T",
+  "svg": "bento/shiitake.svg",
+  "face": true
+ },
+ {
+  "id": "soba",
+  "name": "Soba noodles",
+  "theme": "bento",
+  "footprint": "5U",
+  "svg": "bento/soba.svg",
+  "face": true
+ },
+ {
+  "id": "tonkatsu",
+  "name": "Tonkatsu",
+  "theme": "bento",
+  "footprint": "6R",
+  "svg": "bento/tonkatsu.svg",
+  "face": true
+ },
+ {
+  "id": "meatball",
+  "name": "Meatball",
+  "theme": "comfort",
+  "footprint": "1",
+  "svg": "comfort/meatball.svg",
+  "face": true
+ },
+ {
+  "id": "dinner-roll",
+  "name": "Dinner roll",
+  "theme": "comfort",
+  "footprint": "1",
+  "svg": "comfort/dinner-roll.svg",
+  "face": true
+ },
+ {
+  "id": "mashed-potato",
+  "name": "Mashed potatoes",
+  "theme": "comfort",
+  "footprint": "1",
+  "svg": "comfort/mashed-potato.svg",
+  "face": true
+ },
+ {
+  "id": "pizza-slice",
+  "name": "Pizza slice",
+  "theme": "comfort",
+  "footprint": "2",
+  "svg": "comfort/pizza-slice.svg",
+  "face": true
+ },
+ {
+  "id": "grilled-cheese",
+  "name": "Grilled cheese",
+  "theme": "comfort",
+  "footprint": "2",
+  "svg": "comfort/grilled-cheese.svg",
+  "face": true
+ },
+ {
+  "id": "fries",
+  "name": "French fries",
+  "theme": "comfort",
+  "footprint": "3I",
+  "svg": "comfort/fries.svg",
+  "face": true
+ },
+ {
+  "id": "chocolate-bar",
+  "name": "Chocolate bar",
+  "theme": "comfort",
+  "footprint": "3I",
+  "svg": "comfort/chocolate-bar.svg",
+  "face": true
+ },
+ {
+  "id": "tater-tots",
+  "name": "Tater tots",
+  "theme": "comfort",
+  "footprint": "3L",
+  "svg": "comfort/tater-tots.svg",
+  "face": true
+ },
+ {
+  "id": "pizza",
+  "name": "Whole pizza",
+  "theme": "comfort",
+  "footprint": "4O",
+  "svg": "comfort/pizza.svg",
+  "face": true
+ },
+ {
+  "id": "burger",
+  "name": "Burger",
+  "theme": "comfort",
+  "footprint": "4O",
+  "svg": "comfort/burger.svg",
+  "face": true
+ },
+ {
+  "id": "garlic-bread",
+  "name": "Garlic bread",
+  "theme": "comfort",
+  "footprint": "4I",
+  "svg": "comfort/garlic-bread.svg",
+  "face": true
+ },
+ {
+  "id": "chicken-tenders",
+  "name": "Chicken tenders",
+  "theme": "comfort",
+  "footprint": "4L",
+  "svg": "comfort/chicken-tenders.svg",
+  "face": true
+ },
+ {
+  "id": "t-bone",
+  "name": "T-bone steak",
+  "theme": "comfort",
+  "footprint": "4T",
+  "svg": "comfort/t-bone.svg",
+  "face": true
+ },
+ {
+  "id": "spaghetti",
+  "name": "Spaghetti and meatballs",
+  "theme": "comfort",
+  "footprint": "4S",
+  "svg": "comfort/spaghetti.svg",
+  "face": true
+ },
+ {
+  "id": "skillet-mac",
+  "name": "Skillet mac and cheese",
+  "theme": "comfort",
+  "footprint": "5P",
+  "svg": "comfort/skillet-mac.svg",
+  "face": true
+ },
+ {
+  "id": "lasagna",
+  "name": "Lasagna",
+  "theme": "comfort",
+  "footprint": "6R",
+  "svg": "comfort/lasagna.svg",
+  "face": true
+ },
+ {
+  "id": "lemonade",
+  "name": "Lemonade",
+  "theme": "fair",
+  "footprint": "1",
+  "svg": "fair/lemonade.svg",
+  "face": true
+ },
+ {
+  "id": "fudge",
+  "name": "Fudge square",
+  "theme": "fair",
+  "footprint": "1",
+  "svg": "fair/fudge.svg",
+  "face": true
+ },
+ {
+  "id": "candy-apple",
+  "name": "Candy apple",
+  "theme": "fair",
+  "footprint": "2",
+  "svg": "fair/candy-apple.svg",
+  "face": true
+ },
+ {
+  "id": "lollipop",
+  "name": "Swirl lollipop",
+  "theme": "fair",
+  "footprint": "2",
+  "svg": "fair/lollipop.svg",
+  "face": true
+ },
+ {
+  "id": "snow-cone",
+  "name": "Snow cone",
+  "theme": "fair",
+  "footprint": "2",
+  "svg": "fair/snow-cone.svg",
+  "face": true
+ },
+ {
+  "id": "corn-dog",
+  "name": "Corn dog",
+  "theme": "fair",
+  "footprint": "3I",
+  "svg": "fair/corn-dog.svg",
+  "face": true
+ },
+ {
+  "id": "elote",
+  "name": "Corn on the cob",
+  "theme": "fair",
+  "footprint": "3I",
+  "svg": "fair/elote.svg",
+  "face": true
+ },
+ {
+  "id": "pretzel-bites",
+  "name": "Pretzel bites",
+  "theme": "fair",
+  "footprint": "3L",
+  "svg": "fair/pretzel-bites.svg",
+  "face": true
+ },
+ {
+  "id": "triple-scoop",
+  "name": "Triple scoop cone",
+  "theme": "fair",
+  "footprint": "4I",
+  "svg": "fair/triple-scoop.svg",
+  "face": true
+ },
+ {
+  "id": "popcorn",
+  "name": "Popcorn",
+  "theme": "fair",
+  "footprint": "4L",
+  "svg": "fair/popcorn.svg",
+  "face": true
+ },
+ {
+  "id": "pretzel",
+  "name": "Soft pretzel",
+  "theme": "fair",
+  "footprint": "4O",
+  "svg": "fair/pretzel.svg",
+  "face": true
+ },
+ {
+  "id": "funnel-cake",
+  "name": "Funnel cake",
+  "theme": "fair",
+  "footprint": "4O",
+  "svg": "fair/funnel-cake.svg",
+  "face": true
+ },
+ {
+  "id": "churro",
+  "name": "Churro with chocolate",
+  "theme": "fair",
+  "footprint": "5L",
+  "svg": "fair/churro.svg",
+  "face": true
+ },
+ {
+  "id": "cotton-candy",
+  "name": "Cotton candy",
+  "theme": "fair",
+  "footprint": "5T",
+  "svg": "fair/cotton-candy.svg",
+  "face": true
+ },
+ {
+  "id": "mini-donuts",
+  "name": "Mini donuts",
+  "theme": "fair",
+  "footprint": "5W",
+  "svg": "fair/mini-donuts.svg",
+  "face": true
+ },
+ {
+  "id": "footlong",
+  "name": "Foot-long hot dog",
+  "theme": "fair",
+  "footprint": "5I",
+  "svg": "fair/footlong.svg",
+  "face": true
+ },
+ {
+  "id": "nachos",
+  "name": "Nachos",
+  "theme": "fair",
+  "footprint": "6R",
+  "svg": "fair/nachos.svg",
+  "face": true
+ },
+ {
+  "id": "fried-egg",
+  "name": "Fried egg",
+  "theme": "breakfast",
+  "footprint": "1",
+  "svg": "breakfast/fried-egg.svg",
+  "face": true
+ },
+ {
+  "id": "toast",
+  "name": "Buttered toast",
+  "theme": "breakfast",
+  "footprint": "1",
+  "svg": "breakfast/toast.svg",
+  "face": true
+ },
+ {
+  "id": "cinnamon-roll",
+  "name": "Cinnamon roll",
+  "theme": "breakfast",
+  "footprint": "1",
+  "svg": "breakfast/cinnamon-roll.svg",
+  "face": true
+ },
+ {
+  "id": "orange-juice",
+  "name": "Orange juice",
+  "theme": "breakfast",
+  "footprint": "1",
+  "svg": "breakfast/orange-juice.svg",
+  "face": true
+ },
+ {
+  "id": "coffee",
+  "name": "Latte",
+  "theme": "breakfast",
+  "footprint": "1",
+  "svg": "breakfast/coffee.svg",
+  "face": true
+ },
+ {
+  "id": "tea",
+  "name": "Pot of tea",
+  "theme": "breakfast",
+  "footprint": "2",
+  "svg": "breakfast/tea.svg",
+  "face": true
+ },
+ {
+  "id": "hash-brown",
+  "name": "Hash brown",
+  "theme": "breakfast",
+  "footprint": "2",
+  "svg": "breakfast/hash-brown.svg",
+  "face": true
+ },
+ {
+  "id": "omelette",
+  "name": "Omelette",
+  "theme": "breakfast",
+  "footprint": "2",
+  "svg": "breakfast/omelette.svg",
+  "face": true
+ },
+ {
+  "id": "bacon",
+  "name": "Bacon",
+  "theme": "breakfast",
+  "footprint": "3I",
+  "svg": "breakfast/bacon.svg",
+  "face": true
+ },
+ {
+  "id": "croissant",
+  "name": "Croissant",
+  "theme": "breakfast",
+  "footprint": "3L",
+  "svg": "breakfast/croissant.svg",
+  "face": true
+ },
+ {
+  "id": "pancakes",
+  "name": "Pancakes",
+  "theme": "breakfast",
+  "footprint": "4O",
+  "svg": "breakfast/pancakes.svg",
+  "face": true
+ },
+ {
+  "id": "waffle",
+  "name": "Waffle",
+  "theme": "breakfast",
+  "footprint": "4O",
+  "svg": "breakfast/waffle.svg",
+  "face": true
+ },
+ {
+  "id": "sausage-links",
+  "name": "Sausage links",
+  "theme": "breakfast",
+  "footprint": "4S",
+  "svg": "breakfast/sausage-links.svg",
+  "face": true
+ },
+ {
+  "id": "french-toast",
+  "name": "French toast",
+  "theme": "breakfast",
+  "footprint": "2",
+  "svg": "breakfast/french-toast.svg",
+  "face": true
+ },
+ {
+  "id": "dippy-egg",
+  "name": "Dippy egg and soldiers",
+  "theme": "breakfast",
+  "footprint": "4L",
+  "svg": "breakfast/dippy-egg.svg",
+  "face": true
+ },
+ {
+  "id": "cereal",
+  "name": "Bowl of cereal",
+  "theme": "breakfast",
+  "footprint": "6R",
+  "svg": "breakfast/cereal.svg",
+  "face": true
+ },
+ {
+  "id": "deviled-egg",
+  "name": "Deviled egg",
+  "theme": "picnic",
+  "footprint": "1",
+  "svg": "picnic/deviled-egg.svg",
+  "face": true
+ },
+ {
+  "id": "cupcake",
+  "name": "Cupcake",
+  "theme": "picnic",
+  "footprint": "1",
+  "svg": "picnic/cupcake.svg",
+  "face": true
+ },
+ {
+  "id": "cheese-wedge",
+  "name": "Cheese wedge",
+  "theme": "picnic",
+  "footprint": "1",
+  "svg": "picnic/cheese-wedge.svg",
+  "face": true
+ },
+ {
+  "id": "jam-tart",
+  "name": "Jam tart",
+  "theme": "picnic",
+  "footprint": "1",
+  "svg": "picnic/jam-tart.svg",
+  "face": true
+ },
+ {
+  "id": "sandwich",
+  "name": "Sandwich",
+  "theme": "picnic",
+  "footprint": "2",
+  "svg": "picnic/sandwich.svg",
+  "face": true
+ },
+ {
+  "id": "watermelon",
+  "name": "Watermelon slice",
+  "theme": "picnic",
+  "footprint": "2",
+  "svg": "picnic/watermelon.svg",
+  "face": true
+ },
+ {
+  "id": "potato-salad",
+  "name": "Potato salad",
+  "theme": "picnic",
+  "footprint": "2",
+  "svg": "picnic/potato-salad.svg",
+  "face": true
+ },
+ {
+  "id": "ice-pop",
+  "name": "Ice pop",
+  "theme": "picnic",
+  "footprint": "2",
+  "svg": "picnic/ice-pop.svg",
+  "face": true
+ },
+ {
+  "id": "skewer",
+  "name": "Veggie skewer",
+  "theme": "picnic",
+  "footprint": "3I",
+  "svg": "picnic/skewer.svg",
+  "face": true
+ },
+ {
+  "id": "macarons",
+  "name": "Macarons",
+  "theme": "picnic",
+  "footprint": "3I",
+  "svg": "picnic/macarons.svg",
+  "face": true
+ },
+ {
+  "id": "sausage-rolls",
+  "name": "Sausage rolls",
+  "theme": "picnic",
+  "footprint": "3L",
+  "svg": "picnic/sausage-rolls.svg",
+  "face": true
+ },
+ {
+  "id": "baguette",
+  "name": "Baguette",
+  "theme": "picnic",
+  "footprint": "4I",
+  "svg": "picnic/baguette.svg",
+  "face": true
+ },
+ {
+  "id": "pie",
+  "name": "Lattice pie",
+  "theme": "picnic",
+  "footprint": "4O",
+  "svg": "picnic/pie.svg",
+  "face": true
+ },
+ {
+  "id": "fruit-salad",
+  "name": "Fruit salad",
+  "theme": "picnic",
+  "footprint": "4O",
+  "svg": "picnic/fruit-salad.svg",
+  "face": true
+ },
+ {
+  "id": "tea-set",
+  "name": "Tea set",
+  "theme": "picnic",
+  "footprint": "5L",
+  "svg": "picnic/tea-set.svg",
+  "face": true
+ },
+ {
+  "id": "cheese-board",
+  "name": "Cheese board",
+  "theme": "picnic",
+  "footprint": "6R",
+  "svg": "picnic/cheese-board.svg",
+  "face": true
+ },
+ {
+  "id": "kimchi",
+  "name": "Kimchi",
+  "theme": "kbbq",
+  "footprint": "1",
+  "svg": "kbbq/kimchi.svg",
+  "face": true
+ },
+ {
+  "id": "rice-bowl",
+  "name": "Steamed rice",
+  "theme": "kbbq",
+  "footprint": "1",
+  "svg": "kbbq/rice-bowl.svg",
+  "face": true
+ },
+ {
+  "id": "hotteok",
+  "name": "Hotteok",
+  "theme": "kbbq",
+  "footprint": "1",
+  "svg": "kbbq/hotteok.svg",
+  "face": true
+ },
+ {
+  "id": "bulgogi",
+  "name": "Bulgogi",
+  "theme": "kbbq",
+  "footprint": "2",
+  "svg": "kbbq/bulgogi.svg",
+  "face": true
+ },
+ {
+  "id": "bungeoppang",
+  "name": "Bungeoppang",
+  "theme": "kbbq",
+  "footprint": "2",
+  "svg": "kbbq/bungeoppang.svg",
+  "face": true
+ },
+ {
+  "id": "pork-belly",
+  "name": "Grilled pork belly",
+  "theme": "kbbq",
+  "footprint": "3I",
+  "svg": "kbbq/pork-belly.svg",
+  "face": true
+ },
+ {
+  "id": "rolled-egg",
+  "name": "Rolled egg",
+  "theme": "kbbq",
+  "footprint": "3I",
+  "svg": "kbbq/rolled-egg.svg",
+  "face": true
+ },
+ {
+  "id": "banchan",
+  "name": "Side dishes",
+  "theme": "kbbq",
+  "footprint": "3L",
+  "svg": "kbbq/banchan.svg",
+  "face": true
+ },
+ {
+  "id": "galbi",
+  "name": "Galbi short ribs",
+  "theme": "kbbq",
+  "footprint": "4I",
+  "svg": "kbbq/galbi.svg",
+  "face": true
+ },
+ {
+  "id": "kimchi-fried-rice",
+  "name": "Kimchi fried rice",
+  "theme": "kbbq",
+  "footprint": "4O",
+  "svg": "kbbq/kimchi-fried-rice.svg",
+  "face": true
+ },
+ {
+  "id": "bingsu",
+  "name": "Bingsu",
+  "theme": "kbbq",
+  "footprint": "4O",
+  "svg": "kbbq/bingsu.svg",
+  "face": true
+ },
+ {
+  "id": "ssam",
+  "name": "Lettuce wraps",
+  "theme": "kbbq",
+  "footprint": "4L",
+  "svg": "kbbq/ssam.svg",
+  "face": true
+ },
+ {
+  "id": "tteokbokki",
+  "name": "Tteokbokki",
+  "theme": "kbbq",
+  "footprint": "4T",
+  "svg": "kbbq/tteokbokki.svg",
+  "face": true
+ },
+ {
+  "id": "kimchi-stew",
+  "name": "Kimchi stew",
+  "theme": "kbbq",
+  "footprint": "5P",
+  "svg": "kbbq/kimchi-stew.svg",
+  "face": true
+ },
+ {
+  "id": "japchae",
+  "name": "Glass noodles",
+  "theme": "kbbq",
+  "footprint": "5V",
+  "svg": "kbbq/japchae.svg",
+  "face": true
+ },
+ {
+  "id": "pajeon",
+  "name": "Scallion pancake",
+  "theme": "kbbq",
+  "footprint": "6R",
+  "svg": "kbbq/pajeon.svg",
+  "face": true
+ },
+ {
+  "id": "har-gow",
+  "name": "Har gow",
+  "theme": "dimsum",
+  "footprint": "1",
+  "svg": "dimsum/har-gow.svg",
+  "face": true
+ },
+ {
+  "id": "siu-mai",
+  "name": "Siu mai",
+  "theme": "dimsum",
+  "footprint": "1",
+  "svg": "dimsum/siu-mai.svg",
+  "face": true
+ },
+ {
+  "id": "egg-tart",
+  "name": "Egg tart",
+  "theme": "dimsum",
+  "footprint": "1",
+  "svg": "dimsum/egg-tart.svg",
+  "face": true
+ },
+ {
+  "id": "sesame-ball",
+  "name": "Sesame ball",
+  "theme": "dimsum",
+  "footprint": "1",
+  "svg": "dimsum/sesame-ball.svg",
+  "face": true
+ },
+ {
+  "id": "soup-dumpling",
+  "name": "Soup dumpling",
+  "theme": "dimsum",
+  "footprint": "1",
+  "svg": "dimsum/soup-dumpling.svg",
+  "face": true
+ },
+ {
+  "id": "mango-pudding",
+  "name": "Mango pudding",
+  "theme": "dimsum",
+  "footprint": "1",
+  "svg": "dimsum/mango-pudding.svg",
+  "face": true
+ },
+ {
+  "id": "custard-buns",
+  "name": "Custard buns",
+  "theme": "dimsum",
+  "footprint": "2",
+  "svg": "dimsum/custard-buns.svg",
+  "face": true
+ },
+ {
+  "id": "spring-rolls",
+  "name": "Spring rolls",
+  "theme": "dimsum",
+  "footprint": "2",
+  "svg": "dimsum/spring-rolls.svg",
+  "face": true
+ },
+ {
+  "id": "rice-noodle-roll",
+  "name": "Rice noodle roll",
+  "theme": "dimsum",
+  "footprint": "3I",
+  "svg": "dimsum/rice-noodle-roll.svg",
+  "face": true
+ },
+ {
+  "id": "dipping-sauces",
+  "name": "Dipping sauces",
+  "theme": "dimsum",
+  "footprint": "3L",
+  "svg": "dimsum/dipping-sauces.svg",
+  "face": true
+ },
+ {
+  "id": "turnip-cake",
+  "name": "Turnip cake",
+  "theme": "dimsum",
+  "footprint": "4I",
+  "svg": "dimsum/turnip-cake.svg",
+  "face": true
+ },
+ {
+  "id": "gai-lan",
+  "name": "Chinese broccoli",
+  "theme": "dimsum",
+  "footprint": "4L",
+  "svg": "dimsum/gai-lan.svg",
+  "face": true
+ },
+ {
+  "id": "steamer",
+  "name": "Bamboo steamer",
+  "theme": "dimsum",
+  "footprint": "4O",
+  "svg": "dimsum/steamer.svg",
+  "face": true
+ },
+ {
+  "id": "jasmine-tea",
+  "name": "Jasmine tea",
+  "theme": "dimsum",
+  "footprint": "4T",
+  "svg": "dimsum/jasmine-tea.svg",
+  "face": true
+ },
+ {
+  "id": "sticky-rice",
+  "name": "Sticky rice parcel",
+  "theme": "dimsum",
+  "footprint": "5P",
+  "svg": "dimsum/sticky-rice.svg",
+  "face": true
+ },
+ {
+  "id": "char-siu",
+  "name": "Roast pork",
+  "theme": "dimsum",
+  "footprint": "6R",
+  "svg": "dimsum/char-siu.svg",
+  "face": true
+ },
+ {
+  "id": "chow-fun",
+  "name": "Beef chow fun",
+  "theme": "dimsum",
+  "footprint": "4O",
+  "svg": "dimsum/chow-fun.svg",
+  "face": true
+ },
+ {
+  "id": "congee",
+  "name": "Congee and youtiao",
+  "theme": "dimsum",
+  "footprint": "4L",
+  "svg": "dimsum/congee.svg",
+  "face": true
+ },
+ {
+  "id": "guacamole",
+  "name": "Guacamole",
+  "theme": "taco",
+  "footprint": "1",
+  "svg": "taco/guacamole.svg",
+  "face": true
+ },
+ {
+  "id": "salsa",
+  "name": "Salsa",
+  "theme": "taco",
+  "footprint": "1",
+  "svg": "taco/salsa.svg",
+  "face": true
+ },
+ {
+  "id": "flan",
+  "name": "Flan",
+  "theme": "taco",
+  "footprint": "1",
+  "svg": "taco/flan.svg",
+  "face": true
+ },
+ {
+  "id": "concha",
+  "name": "Concha",
+  "theme": "taco",
+  "footprint": "1",
+  "svg": "taco/concha.svg",
+  "face": true
+ },
+ {
+  "id": "horchata",
+  "name": "Horchata",
+  "theme": "taco",
+  "footprint": "1",
+  "svg": "taco/horchata.svg",
+  "face": true
+ },
+ {
+  "id": "esquites",
+  "name": "Corn cup",
+  "theme": "taco",
+  "footprint": "1",
+  "svg": "taco/esquites.svg",
+  "face": true
+ },
+ {
+  "id": "taco",
+  "name": "Taco",
+  "theme": "taco",
+  "footprint": "2",
+  "svg": "taco/taco.svg",
+  "face": true
+ },
+ {
+  "id": "tamale",
+  "name": "Tamale",
+  "theme": "taco",
+  "footprint": "2",
+  "svg": "taco/tamale.svg",
+  "face": true
+ },
+ {
+  "id": "burrito",
+  "name": "Burrito",
+  "theme": "taco",
+  "footprint": "3I",
+  "svg": "taco/burrito.svg",
+  "face": true
+ },
+ {
+  "id": "toppings",
+  "name": "Toppings",
+  "theme": "taco",
+  "footprint": "3L",
+  "svg": "taco/toppings.svg",
+  "face": true
+ },
+ {
+  "id": "taquitos",
+  "name": "Taquitos",
+  "theme": "taco",
+  "footprint": "4I",
+  "svg": "taco/taquitos.svg",
+  "face": true
+ },
+ {
+  "id": "rice-and-beans",
+  "name": "Rice and beans",
+  "theme": "taco",
+  "footprint": "4L",
+  "svg": "taco/rice-and-beans.svg",
+  "face": true
+ },
+ {
+  "id": "quesadilla",
+  "name": "Quesadilla",
+  "theme": "taco",
+  "footprint": "4O",
+  "svg": "taco/quesadilla.svg",
+  "face": true
+ },
+ {
+  "id": "fajitas",
+  "name": "Sizzling fajitas",
+  "theme": "taco",
+  "footprint": "4T",
+  "svg": "taco/fajitas.svg",
+  "face": true
+ },
+ {
+  "id": "enchiladas",
+  "name": "Enchiladas",
+  "theme": "taco",
+  "footprint": "5P",
+  "svg": "taco/enchiladas.svg",
+  "face": true
+ },
+ {
+  "id": "tres-leches",
+  "name": "Tres leches cake",
+  "theme": "taco",
+  "footprint": "6R",
+  "svg": "taco/tres-leches.svg",
+  "face": true
+ }
+]

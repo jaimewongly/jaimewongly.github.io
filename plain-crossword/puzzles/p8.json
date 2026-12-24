@@ -1,0 +1,145 @@
+{
+ "id": "p8",
+ "title": "Snow Day",
+ "level": "Easy",
+ "blurb": "No school, a sled, and cocoa after.",
+ "grid": [
+  "LAW#SOCKS",
+  "O#I#L#O#I",
+  "BUTTERCUP",
+  "B###D#O##",
+  "YELL#HAIL",
+  "##A#S###U",
+  "ATTENTION",
+  "C#E#O#C#A",
+  "THROW#EAR"
+ ],
+ "clues": {
+  "1D": {
+   "answer": "LOBBY",
+   "kind": "definition",
+   "clue": "Entrance hall where everyone stamps the snow off their boots",
+   "nudge": "A hotel's front hall.",
+   "why": "A *lobby* is the entrance hall of a building, where everyone stamps the snow off their boots."
+  },
+  "12D": {
+   "answer": "ACT",
+   "kind": "definition",
+   "clue": "Do something, or one part of a play",
+   "nudge": "Plays are split into a few of these.",
+   "why": "To *act* is to do something, or to perform in a play. Plays are divided into acts."
+  },
+  "2D": {
+   "answer": "WIT",
+   "kind": "definition",
+   "clue": "Quick, clever humour",
+   "nudge": "At your ...'s end means out of ideas.",
+   "why": "*Wit* is clever, quick humour. Being at your wit's end means you've run out of ideas."
+  },
+  "8D": {
+   "answer": "LATER",
+   "kind": "blank",
+   "clue": "See you ___!",
+   "nudge": "Not now, but afterwards.",
+   "why": "'See you *later*' means goodbye for now. Later means at a time after this one."
+  },
+  "3D": {
+   "answer": "SLED",
+   "kind": "definition",
+   "clue": "Ride for whizzing down a snowy hill",
+   "nudge": "Another name for it is a toboggan.",
+   "why": "A *sled* is a little vehicle on runners that slides over the snow."
+  },
+  "11D": {
+   "answer": "SNOW",
+   "kind": "definition",
+   "clue": "Today's surprise: white flakes everywhere",
+   "nudge": "It falls in flakes and makes good balls.",
+   "why": "*Snow* is frozen water falling as soft white flakes. A snow day means no school and lots of fun!"
+  },
+  "4D": {
+   "answer": "COCOA",
+   "kind": "definition",
+   "clue": "Warm chocolatey drink after playing outside",
+   "nudge": "Often topped with marshmallows.",
+   "why": "*Cocoa* is hot chocolate, perfect for warming up cold hands."
+  },
+  "13D": {
+   "answer": "ICE",
+   "kind": "playful",
+   "clue": "Water that's had a bit too much cold weather?",
+   "nudge": "Skaters glide on it.",
+   "why": "*Ice* is just water that's frozen solid. Rather too much cold weather!"
+  },
+  "5D": {
+   "answer": "SIP",
+   "kind": "definition",
+   "clue": "Small, careful mouthful of a hot drink",
+   "nudge": "Don't gulp; do this instead.",
+   "why": "A *sip* is a tiny mouthful, the safe way to drink cocoa that's still steaming."
+  },
+  "10D": {
+   "answer": "LUNAR",
+   "kind": "definition",
+   "clue": "To do with the moon",
+   "nudge": "Moonlight makes the snow glow on a clear night.",
+   "why": "*Lunar* means to do with the moon. On a clear snowy night, the moonlight makes everything glow."
+  },
+  "1A": {
+   "answer": "LAW",
+   "kind": "definition",
+   "clue": "A rule everyone has to follow",
+   "nudge": "Judges and police deal with it.",
+   "why": "A *law* is a rule made for everyone to follow."
+  },
+  "6A": {
+   "answer": "BUTTERCUP",
+   "kind": "definition",
+   "clue": "Shiny yellow flower, held under the chin",
+   "nudge": "Hold one under someone's chin to see if they like butter.",
+   "why": "A *buttercup* is a small, shiny yellow wildflower. If one glows yellow under your chin, so the game goes, you like butter!"
+  },
+  "7A": {
+   "answer": "YELL",
+   "kind": "definition",
+   "clue": "Shout really loudly",
+   "nudge": "A loud call, like 'Snowball fight!'",
+   "why": "To *yell* is to shout as loud as you can."
+  },
+  "12A": {
+   "answer": "ATTENTION",
+   "kind": "blank",
+   "clue": "Pay ___ (listen carefully)",
+   "nudge": "What a teacher asks for.",
+   "why": "To pay *attention* is to listen and watch carefully."
+  },
+  "14A": {
+   "answer": "THROW",
+   "kind": "playful",
+   "clue": "Toss a snowball, or snuggle under one on the sofa?",
+   "nudge": "Two meanings: to toss, and a cozy blanket.",
+   "why": "To *throw* is to toss, like a snowball. A throw is also a soft blanket draped over the sofa."
+  },
+  "3A": {
+   "answer": "SOCKS",
+   "kind": "playful",
+   "clue": "Toe warmers that vanish in the wash?",
+   "nudge": "They come in pairs, until they don't.",
+   "why": "*Socks* keep toes warm in snow boots, and one of every pair seems to vanish in the washing machine!"
+  },
+  "9A": {
+   "answer": "HAIL",
+   "kind": "definition",
+   "clue": "Little balls of ice falling from the sky",
+   "nudge": "Like rain, but hard and bouncy.",
+   "why": "*Hail* is small lumps of ice that fall in a storm and bounce off the ground."
+  },
+  "15A": {
+   "answer": "EAR",
+   "kind": "blank",
+   "clue": "Play it by ___ (make it up as you go)",
+   "nudge": "You hear with it.",
+   "why": "To play it by *ear* means deciding as you go, without a plan. Just right for a snow day!"
+  }
+ }
+}

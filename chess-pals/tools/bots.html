@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Chess Pals bot matches</title></head>
+<body style="font: 14px monospace; padding: 16px">
+<p>Bot-vs-bot matches, to check the three opponents are clearly stepped. Runs in a worker per game.</p>
+<pre id="out">running…</pre>
+<script>
+// a tiny in-page match runner (uses a blob worker that loads the real engine files)
+const base = location.href.replace(/tools\/bots\.html.*$/, 'js/');
+const src = `importScripts('${base}chess.js', '${base}bot.js');
+onmessage = (e) => { const { a, b, games, seed0 } = e.data; const res = [];
+  for (let g = 0; g < games; g++) {
+    const pos = new Chess.Position(); const white = g % 2 ? b : a, black = g % 2 ? a : b; let st, plies = 0; const t0 = Date.now(); let maxMs = 0;
+    while (!(st = pos.status()).over && plies < 240) { const t = Date.now(); const r = Bot.choose(pos, pos.turn ? black : white); maxMs = Math.max(maxMs, Date.now() - t); pos.make(r.m); plies++; }
+    res.push({ white, black, result: st.over ? st.result : '1/2-1/2', reason: st.over ? st.reason : 'move cap', plies, ms: Date.now() - t0, maxMs });
+  }
+  postMessage(res); };`;
+const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+const pairs = (new URLSearchParams(location.search).get('pairs') || '800-1200,1200-1600,800-1600').split(',').map((p) => p.split('-').map(Number));
+const games = +(new URLSearchParams(location.search).get('games') || 6);
+const out = document.getElementById('out'); const lines = []; window.matchResults = [];
+let left = pairs.length;
+pairs.forEach(([a, b]) => { const w = new Worker(url); w.onmessage = (e) => {
+  const r = e.data; let sa = 0; for (const g of r) { const aw = g.white === a; if (g.result === '1/2-1/2') sa += 0.5; else if ((g.result === '1-0') === aw) sa += 1; }
+  lines.push(`${a} vs ${b}: ${a} scored ${sa}/${r.length}  ` + r.map((g) => `${g.white}-${g.black} ${g.result} ${g.reason} ${g.plies}p max${g.maxMs}ms`).join(' | '));
+  window.matchResults.push({ a, b, sa, games: r });
+  out.textContent = lines.join('\n') + (--left ? '\nrunning…' : '\ndone'); };
+  w.postMessage({ a, b, games }); });
+</script>
+</body></html>

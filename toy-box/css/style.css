@@ -1,0 +1,234 @@
+/* iPhone: quick taps stay taps, never a double-tap zoom (pinch zoom still works). Rules further down that set
+   their own touch-action (boards, drag areas) still win. */
+html, body, button, a, input, select, textarea, label { touch-action: manipulation; }
+/* Tiki Getaway look: a tiki lounge page, flat cream panels, warm-brown outlines, coconut and carved-wood blocks.
+   Theme colours live in :root (and js/art.js). */
+:root {
+  --ink: #5a4636;
+  --ink-soft: #85705f;
+  --outline: #7a4e32;
+  --cream: #fffaf3;
+  --accent: #b0733f;        /* picked tabs, primary buttons: carved wood */
+  --accent-shadow: #845328;
+  --accent-2: #c9472f;      /* the tiki mask's torch red */
+  --accent-2-shadow: #9e3a2c;
+  --page: #2e3a2b;          /* night-jungle green */
+  --page-dot: #3a4836;
+  --shadow: #1c2419;        /* card shadows sit on the dark page */
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  color: var(--ink);
+  background-color: var(--page);
+  /* torch-lit dusk wallpaper: glowing torches, hibiscus, palm leaves, bamboo and lagoon waves on a night-jungle green */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22118%22 height=%22118%22%3E%3Crect width=%22118%22 height=%22118%22 fill=%22%232e3a2b%22/%3E%3Ccircle cx=%2224%22 cy=%2235.6%22 r=%2215.3%22 fill=%22%234a4a30%22/%3E%3Cg transform=%22translate(24 50) scale(0.9)%22%3E%3Crect x=%22-2.5%22 width=%225%22 height=%2230%22 rx=%222%22 fill=%22%237a5532%22/%3E%3Cpath d=%22M-2.5 9h5M-2.5 19h5%22 stroke=%22%235c3c22%22 stroke-width=%222%22/%3E%3Cpath d=%22M-7 -6h14l-3 7h-8z%22 fill=%22%235c3c22%22/%3E%3Cpath d=%22M0 -22C-8 -14 -7 -8 0 -6C7 -8 8 -14 0 -22Z%22 fill=%22%23f08a3c%22/%3E%3Cpath d=%22M0 -15C-4 -11 -3.5 -8 0 -7C3.5 -8 4 -11 0 -15Z%22 fill=%22%23ffd25e%22/%3E%3C/g%3E%3Cg transform=%22translate(84 24) scale(1.15)%22%3E%3Cpath d=%22M0 0C-5 -2 -9.5 -8 -8 -13Q-6.5 -15.5 -4.5 -14Q-3 -16.5 -0.5 -15.2Q2 -16.6 4 -14.6Q6.6 -15.4 7.8 -12.6C9.5 -8 5 -2 0 0Z%22 fill=%22%23b8442f%22 transform=%22rotate(0)%22/%3E%3Cpath d=%22M0 -1.5L0 -8%22 stroke=%22%23903525%22 stroke-width=%221%22 stroke-linecap=%22round%22 transform=%22rotate(0)%22/%3E%3Cpath d=%22M0 0C-5 -2 -9.5 -8 -8 -13Q-6.5 -15.5 -4.5 -14Q-3 -16.5 -0.5 -15.2Q2 -16.6 4 -14.6Q6.6 -15.4 7.8 -12.6C9.5 -8 5 -2 0 0Z%22 fill=%22%23b8442f%22 transform=%22rotate(72)%22/%3E%3Cpath d=%22M0 -1.5L0 -8%22 stroke=%22%23903525%22 stroke-width=%221%22 stroke-linecap=%22round%22 transform=%22rotate(72)%22/%3E%3Cpath d=%22M0 0C-5 -2 -9.5 -8 -8 -13Q-6.5 -15.5 -4.5 -14Q-3 -16.5 -0.5 -15.2Q2 -16.6 4 -14.6Q6.6 -15.4 7.8 -12.6C9.5 -8 5 -2 0 0Z%22 fill=%22%23b8442f%22 transform=%22rotate(144)%22/%3E%3Cpath d=%22M0 -1.5L0 -8%22 stroke=%22%23903525%22 stroke-width=%221%22 stroke-linecap=%22round%22 transform=%22rotate(144)%22/%3E%3Cpath d=%22M0 0C-5 -2 -9.5 -8 -8 -13Q-6.5 -15.5 -4.5 -14Q-3 -16.5 -0.5 -15.2Q2 -16.6 4 -14.6Q6.6 -15.4 7.8 -12.6C9.5 -8 5 -2 0 0Z%22 fill=%22%23b8442f%22 transform=%22rotate(216)%22/%3E%3Cpath d=%22M0 -1.5L0 -8%22 stroke=%22%23903525%22 stroke-width=%221%22 stroke-linecap=%22round%22 transform=%22rotate(216)%22/%3E%3Cpath d=%22M0 0C-5 -2 -9.5 -8 -8 -13Q-6.5 -15.5 -4.5 -14Q-3 -16.5 -0.5 -15.2Q2 -16.6 4 -14.6Q6.6 -15.4 7.8 -12.6C9.5 -8 5 -2 0 0Z%22 fill=%22%23b8442f%22 transform=%22rotate(288)%22/%3E%3Cpath d=%22M0 -1.5L0 -8%22 stroke=%22%23903525%22 stroke-width=%221%22 stroke-linecap=%22round%22 transform=%22rotate(288)%22/%3E%3Ccircle r=%223.6%22 fill=%22%23722a1d%22/%3E%3Cpath d=%22M0 0Q6 -6 9 -13%22 fill=%22none%22 stroke=%22%23ffd25e%22 stroke-width=%221.4%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%229%22 cy=%22-13.4%22 r=%221.3%22 fill=%22%23ffd25e%22/%3E%3Ccircle cx=%227.4%22 cy=%22-12.4%22 r=%221%22 fill=%22%23ffd25e%22/%3E%3Ccircle cx=%2210.4%22 cy=%22-12.2%22 r=%221%22 fill=%22%23ffd25e%22/%3E%3C/g%3E%3Cg transform=%22translate(46 100) rotate(-20) scale(0.85)%22%3E%3Cpath d=%22M0 0Q14 -10 30 -4%22 fill=%22none%22 stroke=%22%233f5a39%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M6 -5.0l-3 -10l7 7z%22 fill=%22%233f5a39%22/%3E%3Cpath d=%22M6 -4.0l1 9l5 -6z%22 fill=%22%233f5a39%22/%3E%3Cpath d=%22M12 -4.6l-3 -10l7 7z%22 fill=%22%233f5a39%22/%3E%3Cpath d=%22M12 -3.6l1 9l5 -6z%22 fill=%22%233f5a39%22/%3E%3Cpath d=%22M18 -4.2l-3 -10l7 7z%22 fill=%22%233f5a39%22/%3E%3Cpath d=%22M18 -3.2l1 9l5 -6z%22 fill=%22%233f5a39%22/%3E%3Cpath d=%22M24 -3.8l-3 -10l7 7z%22 fill=%22%233f5a39%22/%3E%3Cpath d=%22M24 -2.8l1 9l5 -6z%22 fill=%22%233f5a39%22/%3E%3C/g%3E%3Crect x=%22104%22 y=%2256%22 width=%227%22 height=%2262%22 rx=%223%22 fill=%22%235a5a35%22/%3E%3Crect x=%22103%22 y=%2270%22 width=%229%22 height=%222.4%22 rx=%221.2%22 fill=%22%234a4a2a%22/%3E%3Crect x=%22103%22 y=%2286%22 width=%229%22 height=%222.4%22 rx=%221.2%22 fill=%22%234a4a2a%22/%3E%3Crect x=%22103%22 y=%22102%22 width=%229%22 height=%222.4%22 rx=%221.2%22 fill=%22%234a4a2a%22/%3E%3Cg transform=%22translate(58 66) scale(0.69)%22%3E%3Cpath d=%22M0 0C-5 -2 -9.5 -8 -8 -13Q-6.5 -15.5 -4.5 -14Q-3 -16.5 -0.5 -15.2Q2 -16.6 4 -14.6Q6.6 -15.4 7.8 -12.6C9.5 -8 5 -2 0 0Z%22 fill=%22%23c9643a%22 transform=%22rotate(0)%22/%3E%3Cpath d=%22M0 -1.5L0 -8%22 stroke=%22%239d4e2d%22 stroke-width=%221%22 stroke-linecap=%22round%22 transform=%22rotate(0)%22/%3E%3Cpath d=%22M0 0C-5 -2 -9.5 -8 -8 -13Q-6.5 -15.5 -4.5 -14Q-3 -16.5 -0.5 -15.2Q2 -16.6 4 -14.6Q6.6 -15.4 7.8 -12.6C9.5 -8 5 -2 0 0Z%22 fill=%22%23c9643a%22 transform=%22rotate(72)%22/%3E%3Cpath d=%22M0 -1.5L0 -8%22 stroke=%22%239d4e2d%22 stroke-width=%221%22 stroke-linecap=%22round%22 transform=%22rotate(72)%22/%3E%3Cpath d=%22M0 0C-5 -2 -9.5 -8 -8 -13Q-6.5 -15.5 -4.5 -14Q-3 -16.5 -0.5 -15.2Q2 -16.6 4 -14.6Q6.6 -15.4 7.8 -12.6C9.5 -8 5 -2 0 0Z%22 fill=%22%23c9643a%22 transform=%22rotate(144)%22/%3E%3Cpath d=%22M0 -1.5L0 -8%22 stroke=%22%239d4e2d%22 stroke-width=%221%22 stroke-linecap=%22round%22 transform=%22rotate(144)%22/%3E%3Cpath d=%22M0 0C-5 -2 -9.5 -8 -8 -13Q-6.5 -15.5 -4.5 -14Q-3 -16.5 -0.5 -15.2Q2 -16.6 4 -14.6Q6.6 -15.4 7.8 -12.6C9.5 -8 5 -2 0 0Z%22 fill=%22%23c9643a%22 transform=%22rotate(216)%22/%3E%3Cpath d=%22M0 -1.5L0 -8%22 stroke=%22%239d4e2d%22 stroke-width=%221%22 stroke-linecap=%22round%22 transform=%22rotate(216)%22/%3E%3Cpath d=%22M0 0C-5 -2 -9.5 -8 -8 -13Q-6.5 -15.5 -4.5 -14Q-3 -16.5 -0.5 -15.2Q2 -16.6 4 -14.6Q6.6 -15.4 7.8 -12.6C9.5 -8 5 -2 0 0Z%22 fill=%22%23c9643a%22 transform=%22rotate(288)%22/%3E%3Cpath d=%22M0 -1.5L0 -8%22 stroke=%22%239d4e2d%22 stroke-width=%221%22 stroke-linecap=%22round%22 transform=%22rotate(288)%22/%3E%3Ccircle r=%223.6%22 fill=%22%237d3e24%22/%3E%3Cpath d=%22M0 0Q6 -6 9 -13%22 fill=%22none%22 stroke=%22%23ffd25e%22 stroke-width=%221.4%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%229%22 cy=%22-13.4%22 r=%221.3%22 fill=%22%23ffd25e%22/%3E%3Ccircle cx=%227.4%22 cy=%22-12.4%22 r=%221%22 fill=%22%23ffd25e%22/%3E%3Ccircle cx=%2210.4%22 cy=%22-12.2%22 r=%221%22 fill=%22%23ffd25e%22/%3E%3C/g%3E%3Cg transform=%22translate(4 96) rotate(-40) scale(0.75)%22%3E%3Cpath d=%22M0 0Q14 -10 30 -4%22 fill=%22none%22 stroke=%22%234b6b43%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M6 -5.0l-3 -10l7 7z%22 fill=%22%234b6b43%22/%3E%3Cpath d=%22M6 -4.0l1 9l5 -6z%22 fill=%22%234b6b43%22/%3E%3Cpath d=%22M12 -4.6l-3 -10l7 7z%22 fill=%22%234b6b43%22/%3E%3Cpath d=%22M12 -3.6l1 9l5 -6z%22 fill=%22%234b6b43%22/%3E%3Cpath d=%22M18 -4.2l-3 -10l7 7z%22 fill=%22%234b6b43%22/%3E%3Cpath d=%22M18 -3.2l1 9l5 -6z%22 fill=%22%234b6b43%22/%3E%3Cpath d=%22M24 -3.8l-3 -10l7 7z%22 fill=%22%234b6b43%22/%3E%3Cpath d=%22M24 -2.8l1 9l5 -6z%22 fill=%22%234b6b43%22/%3E%3C/g%3E%3Cpath d=%22M70 92q4 -4 8 0t8 0t8 0%22 fill=%22none%22 stroke=%22%233d7a72%22 stroke-width=%222.2%22 stroke-linecap=%22round%22/%3E%3Cg transform=%22translate(60 22) rotate(160) scale(0.6)%22%3E%3Cpath d=%22M0 0Q14 -10 30 -4%22 fill=%22none%22 stroke=%22%234b6b43%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M6 -5.0l-3 -10l7 7z%22 fill=%22%234b6b43%22/%3E%3Cpath d=%22M6 -4.0l1 9l5 -6z%22 fill=%22%234b6b43%22/%3E%3Cpath d=%22M12 -4.6l-3 -10l7 7z%22 fill=%22%234b6b43%22/%3E%3Cpath d=%22M12 -3.6l1 9l5 -6z%22 fill=%22%234b6b43%22/%3E%3Cpath d=%22M18 -4.2l-3 -10l7 7z%22 fill=%22%234b6b43%22/%3E%3Cpath d=%22M18 -3.2l1 9l5 -6z%22 fill=%22%234b6b43%22/%3E%3Cpath d=%22M24 -3.8l-3 -10l7 7z%22 fill=%22%234b6b43%22/%3E%3Cpath d=%22M24 -2.8l1 9l5 -6z%22 fill=%22%234b6b43%22/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 118px 118px;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#app { display: flex; flex-direction: column; align-items: center; min-height: 100vh; min-height: 100dvh;
+  padding: max(14px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))) max(10px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+@media (min-width: 700px) { #app { padding-top: max(18px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))); } }   /* no notch: the header's own spacing */
+/* the house top spacing (2026-12-23): the title plate starts 26px below the notch, so the frame's own top padding steps aside */
+#app > .hf { padding-top: 0; }
+
+/* ---------- difficulty cards (compact, play-first) ---------- */
+.pm-modes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; width: min(100%, 440px); margin: 8px auto 0; }
+.pm-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 6px 10px; text-align: left;
+  background: var(--cream); border: 2.5px solid var(--outline); border-radius: 14px; box-shadow: 0 3px 0 var(--shadow); color: var(--ink); }
+.pm-card .nm { padding-right: 20px; font-size: 16.5px; font-weight: 600; line-height: 1.25; }
+.pm-card .ds { font-size: 12.5px; color: var(--ink-soft); line-height: 1.2; }
+.pm-card.on { background: var(--accent); border-color: var(--accent-shadow); box-shadow: 0 3px 0 var(--accent-shadow); color: #fff; }
+.pm-card.on .ds { color: #fff; opacity: .92; }
+.pm-card.on::after { content: var(--hi-check); position: absolute; top: 6px; right: 7px; width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; display: grid; place-items: center; line-height: 0; }
+.pm-card:active { transform: translateY(2px); }
+
+/* ---------- level picker row ---------- */
+/* ---------- levels / endless switch ---------- */
+.modebar { display: flex; gap: 4px; width: min(100%, 260px); margin: 8px auto 0; padding: 3px; border-radius: 999px; background: var(--cream);
+  border: 2.5px solid var(--outline); box-shadow: 0 3px 0 var(--shadow); }
+.modebar .mode { flex: 1; min-height: 36px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font-size: 15.5px; font-weight: 600; }
+/* a bigger place to tap, same look */
+.modebar .mode { position: relative; }
+.modebar .mode::after { content: ""; position: absolute; inset: -5px -2px; }
+.modebar .mode.on { background: var(--accent); color: #fff; }
+.levelrow.endless .nav-btn { visibility: hidden; }
+.status .pill[hidden] { display: none; }
+.level-pill:disabled { cursor: default; color: var(--ink); opacity: 1; }
+.level-pill:disabled i { display: none; }
+/* while a new endless puzzle is being carved */
+.loading { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: rgba(46, 58, 43, .45); border-radius: 22px; }
+.loading[hidden] { display: none; }
+.loading span { padding: 10px 18px; border-radius: 999px; background: var(--cream); border: 2.5px solid var(--outline); color: var(--ink); font-weight: 600;
+  box-shadow: 0 3px 0 var(--shadow); animation: carve-pulse 1.2s ease-in-out infinite; }
+@keyframes carve-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
+.levelrow { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px auto 0; width: min(100%, 440px); }
+.nav-btn { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 2.5px solid var(--outline); background: var(--cream);
+  box-shadow: 0 3px 0 var(--shadow); display: grid; place-items: center; color: var(--outline); padding: 0; }
+.nav-btn svg { width: 22px; height: 22px; }
+.nav-btn:disabled { color: #c4b19e; border-color: #c4ab93; box-shadow: 0 3px 0 var(--shadow); cursor: default; }
+.nav-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--shadow); }
+.level-pill { flex: 1; max-width: 270px; min-height: 44px; border-radius: 999px; border: 2.5px solid var(--outline); background: var(--cream);
+  box-shadow: 0 3px 0 var(--shadow); font-size: 17px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.level-pill:active { transform: translateY(2px); }
+
+/* ---------- status ---------- */
+.status { display: flex; gap: 6px; justify-content: center; margin: 10px 0 8px; flex-wrap: wrap; }
+.pill { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,.85); border-radius: 999px;
+  padding: 3px 12px; min-height: 34px; box-shadow: 0 2px 0 rgba(90,70,54,.1); font-size: 16.5px; }
+.pill b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.pill .lbl { color: var(--ink-soft); font-size: 14px; }
+.pill.match b { color: #5f9e4f; }
+
+/* ---------- board ---------- */
+.board-wrap { position: relative; width: min(calc(100vw - 20px), 520px, calc(100vh - 385px));
+  width: min(calc(100vw - 20px), 520px, calc(100dvh - 385px)); min-width: 270px; aspect-ratio: 1; margin: 0 auto 12px; }
+#board { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; overflow: visible; }
+#board .blk { cursor: grab; transition: transform .14s cubic-bezier(.3,.7,.4,1.15); }
+#board .blk.drag { transition: none; cursor: grabbing; }
+#board .blk.drag .lift { transform: translate(0, -2px); }
+#board .blk.out { transition: transform .55s cubic-bezier(.5,0,.6,1); }
+#board .blk .lift { transition: transform .12s ease; }
+.won #board .blk { cursor: default; }
+/* a little life: the mask gives a fierce little shudder now and then, and the torches flicker */
+#board .hero:not(.drag):not(.out) .lift { animation: mask-idle 5s ease-in-out infinite; }
+@keyframes mask-idle { 0%, 86%, 100% { transform: translate(0, 0); } 88% { transform: translate(.8px, -.6px); } 90% { transform: translate(-.8px, .4px); } 92% { transform: translate(.6px, -.4px); } 94% { transform: translate(0, 0); } }
+.flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker 1.3s ease-in-out infinite; }
+.torch:nth-of-type(2n) .flame { animation-delay: -.6s; }
+@keyframes flicker { 0%, 100% { scale: 1 1; } 30% { scale: .94 1.06; } 60% { scale: 1.05 .95; } }
+/* the getaway: fire flickers in the mask's eyes and the torches flare up */
+.eye-fire { opacity: 0; transition: opacity .2s; }
+.eye-fire.lit, .won #board .eye-fire { opacity: 1; }
+.eye-fire path { transform-box: fill-box; transform-origin: 50% 100%; }
+.eye-fire.lit path, .won #board .eye-fire path { animation: flicker .5s ease-in-out infinite; }
+.won #board .flame { animation: flare .5s ease-out 3; }
+@keyframes flare { 0%, 100% { scale: 1 1; } 50% { scale: 1.35 1.7; } }
+#board .exit-arrow { animation: nudge 1.6s ease-in-out infinite; }
+@keyframes nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
+#board .hint-ring { animation: hint-pulse .9s ease-in-out 4; }
+@keyframes hint-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+#board .blk.wiggle .lift { animation: wiggle .4s ease-in-out; }
+@keyframes wiggle { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-1.5px, -1px); } 75% { transform: translate(1.5px, -1px); } }
+#board .blk.hop .lift { animation: hop .5s ease-out var(--d, 0s) both; }
+@keyframes hop { 0%, 100% { transform: translate(0, 0); } 40% { transform: translate(0, -7px); } }
+
+/* the win show (leaves, flowers and torch sparks) is drawn on one canvas over the whole page */
+.winfx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 15; pointer-events: none; }
+.winfx[hidden] { display: none; }
+
+/* ---------- controls ---------- */
+.controls { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; max-width: 520px; }
+.btn { border: 2.5px solid var(--outline); min-height: 44px; padding: 0 16px; border-radius: 999px; font-size: 16.5px; font-weight: 500;
+  background: var(--cream); color: var(--ink); box-shadow: 0 3px 0 var(--shadow); display: inline-flex; align-items: center; gap: 6px; }
+.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent-shadow); box-shadow: 0 3px 0 var(--accent-shadow); }
+.btn:disabled { color: #b9a796; border-color: #c4ab93; box-shadow: 0 3px 0 var(--shadow); cursor: default; }   /* solid, so the wallpaper never shows through */
+.btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--shadow); }
+.btn[hidden] { display: none; }
+.hint { padding: 5px 12px; border-radius: 14px; background: rgba(255, 250, 243, .88); margin: 10px auto 0; color: var(--ink-soft); font-size: 15px; text-align: center; max-width: 380px; min-height: 2.6em; line-height: 1.3; }
+
+/* ---------- win card ---------- */
+.win { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgba(90,70,54,.22); }
+.win[hidden] { display: none; }
+.win-card { width: min(100%, 340px); background: var(--cream); border: 3px solid var(--outline); border-radius: 22px; box-shadow: 0 6px 0 var(--shadow);
+  padding: 18px 18px 16px; text-align: center; animation: pop-in .35s ease-out; }
+@keyframes pop-in { 0% { transform: scale(.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.win-art svg { width: 204px; height: 96px; overflow: visible; }
+.win-art .win-hop { animation: win-hop 1.4s ease-in-out infinite; transform-box: fill-box; }
+.win-art .win-flare .flame { animation: win-flare 1s ease-in-out infinite; }
+@keyframes win-flare { 0%, 100% { scale: 1 1; } 50% { scale: 1.1 1.22; } }
+.win-art .win-flare.b .flame { animation-delay: -.5s; }
+@keyframes win-hop { 0%, 100% { translate: 0 0; } 45% { translate: 3px -6px; } }
+.win-card h2 { margin: 4px 0 6px; color: var(--accent-2); font-weight: 600; font-size: 25px; }
+.win-card p { margin: 4px 0; font-size: 17px; }
+.muted { color: var(--ink-soft); }
+.win-btns { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+
+/* ---------- dialogs ---------- */
+.sheet { border: 3px solid var(--outline); border-radius: 24px; background: var(--cream); color: var(--ink);
+  width: min(92vw, 440px); max-height: 88vh; padding: 18px 20px; box-shadow: 0 6px 0 var(--shadow); }
+/* on a short screen the sheets keep clear of the iPhone notch and home bar */
+.sheet { max-height: min(88vh, calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))); }
+.sheet::backdrop { background: rgba(90,70,54,.28); }
+.sheet h2 { margin: 0 0 8px; color: var(--accent-2); font-weight: 600; }
+.sheet p { margin: 8px 0; line-height: 1.4; }
+.sheet form { text-align: center; margin-top: 14px; }
+.small-print { font-size: 14.5px; color: var(--ink-soft); }
+.how-pic { width: 190px; margin: 4px auto 6px; }
+.how-pic svg { width: 100%; height: auto; display: block; overflow: visible; }
+.how-pic .demo-v { animation: demo-v 5s ease-in-out infinite; }
+.how-pic .demo-h { animation: demo-h 5s ease-in-out infinite; }
+@keyframes demo-v { 0%, 15% { transform: translateY(0); } 30%, 92% { transform: translateY(120px); } 100% { transform: translateY(0); } }
+@keyframes demo-h { 0%, 38% { transform: translateX(0); opacity: 1; } 62% { transform: translateX(150px); opacity: 1; } 72%, 90% { transform: translateX(190px); opacity: 0; } 92% { transform: translateX(0); opacity: 0; } 100% { opacity: 1; } }
+.toggle { display: flex; gap: 12px; align-items: flex-start; margin: 12px 0; font-size: 17px; cursor: pointer; }
+.toggle input { width: 22px; height: 22px; accent-color: var(--accent); margin-top: 2px; flex: none; }
+.toggle small { display: block; font-size: 14px; color: var(--ink-soft); }
+
+/* the level grid */
+.level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 7px; max-height: 52vh; overflow-y: auto; padding: 4px 2px 6px; }
+.lv { position: relative; min-height: 46px; border-radius: 12px; border: 2px solid var(--outline); background: #fff; font-weight: 600; font-size: 16px;
+  box-shadow: 0 2px 0 var(--shadow); color: var(--ink); padding: 0; }
+.lv.done { background: #f3d6a4; }
+.lv.perfect { background: #f3d6a4; }
+.lv.perfect::after { content: ""; position: absolute; top: -6px; right: -6px; width: 17px; height: 17px;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0-8.5L2.4-3.3 8.1-2.6 3.9 1.3 5 7 0 4.2-5 7-3.9 1.3-8.1-2.6-2.4-3.3Z' fill='%23ffd45e' stroke='%237a4e32' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.lv.cur { outline: 3px solid var(--accent-2); outline-offset: 1px; }
+
+/* ---------- small screens ---------- */
+@media (max-width: 520px) {
+  .board-wrap { width: min(calc(100vw - 30px), calc(100vh - 300px)); width: min(calc(100vw - 30px), calc(100dvh - 300px)); }
+  .pm-card .nm { font-size: 15.5px; }
+  .pm-card .ds { font-size: 12px; }
+  .btn { padding: 0 12px; font-size: 15.5px; }
+  .pill { padding: 3px 10px; font-size: 15.5px; }
+  .pill .lbl { font-size: 13px; }
+  .hint { font-size: 14px; }
+}
+/* on phones the › button by the level name does the same job, so the row of buttons fits on one line */
+@media (max-width: 430px) { #go-next { display: none; } }
+@media (max-width: 370px) {
+  .btn { padding: 0 9px; font-size: 15px; gap: 4px; }
+  .controls { gap: 6px; }
+}
+/* ---------- iPad and big screens (2026-12-23): the board grows to fill the screen, buttons and text grow with it ---------- */
+@media (min-width: 700px) and (min-height: 700px) {
+  .board-wrap { width: min(calc(100vw - 64px), 820px, calc(100dvh - 520px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); margin-bottom: 16px; }
+  .modebar { width: min(100%, 300px); margin-top: 12px; }
+  .modebar .mode { min-height: 42px; font-size: 18px; }
+  .pm-modes { width: min(100%, 520px); gap: 10px; margin-top: 12px; }
+  .pm-card { padding: 8px 12px; }
+  .pm-card .nm { font-size: 19px; }
+  .pm-card .ds { font-size: 14.5px; }
+  .levelrow { width: min(100%, 520px); margin-top: 12px; gap: 10px; }
+  .nav-btn { width: 52px; height: 52px; }
+  .nav-btn svg { width: 26px; height: 26px; }
+  .level-pill { max-width: 320px; min-height: 52px; font-size: 20px; }
+  .status { gap: 8px; margin: 12px 0 10px; }
+  .pill { min-height: 40px; padding: 4px 15px; font-size: 19.5px; }
+  .pill .lbl { font-size: 16.5px; }
+  .controls { gap: 10px; max-width: 640px; }
+  .btn { min-height: 52px; padding: 0 20px; font-size: 19.5px; }
+  .hint { font-size: 17.5px; max-width: 520px; margin-top: 12px; }
+  .win-card { width: min(100%, 420px); padding: 22px 22px 20px; }
+  .win-art svg { width: 250px; height: 118px; }
+  .win-card h2 { font-size: 30px; }
+  .win-card p { font-size: 19.5px; }
+}
+/* iPad held sideways: the buttons sit in a column on the left and the board takes the full height on the right */
+@media (min-width: 1000px) and (min-height: 700px) and (orientation: landscape) {
+  #app { display: grid; justify-content: center; align-content: center; column-gap: 48px;
+    grid-template-columns: 480px auto; grid-template-rows: auto auto auto auto auto auto 1fr; }
+  #app > .hf { grid-column: 1 / -1; margin-bottom: 14px; }
+  #app > .modebar, #app > .pm-modes, #app > .levelrow, #app > .status, #app > .controls, #app > .hint { grid-column: 1; justify-self: center; }
+  #app > .hint { align-self: start; }
+  .board-wrap { grid-column: 2; grid-row: 2 / span 6; align-self: center; margin: 0;
+    width: min(calc(100dvh - 190px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), calc(100vw - 600px), 820px); }
+  .controls { margin-top: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

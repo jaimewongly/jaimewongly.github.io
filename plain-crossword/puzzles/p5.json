@@ -1,0 +1,145 @@
+{
+ "id": "p5",
+ "title": "The Seaside",
+ "level": "Easy",
+ "blurb": "Sun hats, rock pools and a bandstand on the pier.",
+ "grid": [
+  "ATLAS#ONE",
+  "C#I#U#R#A",
+  "ELF#ROCKS",
+  "##E#F#H#E",
+  "RAGE#SEAL",
+  "I#U#P#S##",
+  "SHADE#TON",
+  "E#R#E#R#E",
+  "NOD#LEAST"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "ATLAS",
+   "kind": "definition",
+   "clue": "Book of maps for planning the trip",
+   "nudge": "Open it to find every country and coastline.",
+   "why": "An *atlas* is a book full of maps, handy for finding the way to the beach."
+  },
+  "4A": {
+   "answer": "ONE",
+   "kind": "blank",
+   "clue": "Back to square ___ (start all over)",
+   "nudge": "The smallest whole number above zero.",
+   "why": "Going back to square *one* means starting again from the beginning, like a sandcastle the tide has washed away."
+  },
+  "6A": {
+   "answer": "ELF",
+   "kind": "definition",
+   "clue": "Little helper with pointed ears in fairy tales",
+   "nudge": "A tiny magical person, often busy in a workshop.",
+   "why": "An *elf* is a small magical person from fairy tales, usually with pointed ears."
+  },
+  "7A": {
+   "answer": "ROCKS",
+   "kind": "playful",
+   "clue": "What a boat does on the waves, and what it hopes to avoid?",
+   "nudge": "Two meanings: a gentle sway, and something hard and grey.",
+   "why": "A boat *rocks* gently on the waves, and sailors steer well clear of rocks under the water. One word, two meanings!"
+  },
+  "8A": {
+   "answer": "RAGE",
+   "kind": "blank",
+   "clue": "All the ___ (very fashionable)",
+   "nudge": "Also a word for great anger.",
+   "why": "If something is all the *rage*, everyone wants it. Rage also means great anger, but not at the seaside!"
+  },
+  "9A": {
+   "answer": "SEAL",
+   "kind": "definition",
+   "clue": "Whiskery swimmer that sunbathes on the rocks",
+   "nudge": "It barks and claps its flippers.",
+   "why": "A *seal* is a sea animal with flippers and whiskers that loves to bask on rocks. To seal also means to close something up tight."
+  },
+  "11A": {
+   "answer": "SHADE",
+   "kind": "definition",
+   "clue": "Cool spot under the beach umbrella",
+   "nudge": "Where you sit to get out of the sun.",
+   "why": "*Shade* is the cooler place out of the sun's glare, like under a parasol."
+  },
+  "12A": {
+   "answer": "TON",
+   "kind": "blank",
+   "clue": "This beach bag weighs a ___!",
+   "nudge": "A very big unit of weight.",
+   "why": "Saying something weighs a *ton* means it's really heavy, like a beach bag full of towels, snacks and spades."
+  },
+  "14A": {
+   "answer": "NOD",
+   "kind": "definition",
+   "clue": "Quick dip of the head that means yes",
+   "nudge": "Do it to agree without saying a word.",
+   "why": "A *nod* is a little up-and-down movement of the head that says yes."
+  },
+  "15A": {
+   "answer": "LEAST",
+   "kind": "blank",
+   "clue": "Last but not ___",
+   "nudge": "The opposite of most.",
+   "why": "'Last but not *least*' means the final thing mentioned matters just as much as the others."
+  },
+  "1D": {
+   "answer": "ACE",
+   "kind": "definition",
+   "clue": "An expert, or the top card",
+   "nudge": "In a pack of cards it has just one symbol on it.",
+   "why": "An *ace* is someone brilliant at something, and also the card marked with a single symbol."
+  },
+  "2D": {
+   "answer": "LIFEGUARD",
+   "kind": "definition",
+   "clue": "Beach helper in the tall chair, keeping swimmers safe",
+   "nudge": "Watches the water and runs in if anyone needs help.",
+   "why": "A *lifeguard* watches over swimmers from a tall chair and rescues anyone in trouble."
+  },
+  "3D": {
+   "answer": "SURF",
+   "kind": "definition",
+   "clue": "Ride the waves standing on a board",
+   "nudge": "The white foam where waves break has this name too.",
+   "why": "To *surf* is to ride waves on a board. The foamy water where waves break is called surf too."
+  },
+  "4D": {
+   "answer": "ORCHESTRA",
+   "kind": "definition",
+   "clue": "Big group of musicians, maybe playing on the pier",
+   "nudge": "Violins, flutes and drums, all led by someone with a baton.",
+   "why": "An *orchestra* is a big group of musicians playing together, led by a conductor."
+  },
+  "5D": {
+   "answer": "EASEL",
+   "kind": "definition",
+   "clue": "Stand that holds a painter's canvas",
+   "nudge": "An artist painting the sea view sets one up on the sand.",
+   "why": "An *easel* is a wooden stand that holds a picture while an artist paints it."
+  },
+  "8D": {
+   "answer": "RISEN",
+   "kind": "blank",
+   "clue": "The tide has ___ (it's come right in)",
+   "nudge": "Gone up, like bread dough in a warm spot.",
+   "why": "*Risen* means gone up. When the tide has risen, the sea has come further up the beach."
+  },
+  "10D": {
+   "answer": "PEEL",
+   "kind": "definition",
+   "clue": "Take the skin off a banana",
+   "nudge": "Noses with too much sun sometimes do this.",
+   "why": "To *peel* is to take the skin off fruit. Skin that's had too much sun can peel too, so wear your sun cream!"
+  },
+  "13D": {
+   "answer": "NET",
+   "kind": "playful",
+   "clue": "Full of holes, but it still catches things?",
+   "nudge": "Rock pool explorers carry one on a stick.",
+   "why": "A *net* is mostly holes tied together with string, yet it still catches shrimps and crabs in a rock pool."
+  }
+ }
+}

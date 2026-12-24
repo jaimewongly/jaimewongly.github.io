@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Hashi generator check</title>
+<style>body{font:14px system-ui;margin:20px}pre{background:#f4f5f7;padding:12px}</style></head>
+<body>
+<h1>Generator check</h1>
+<p>Builds puzzles at every size and difficulty, then counts their solutions by brute force
+(independent of the logic solver). Every line should say "1 answer".</p>
+<pre id="out">running…</pre>
+<script src="../js/hashi.js"></script>
+<script>
+function countSolutions(g, limit = 2) {
+  const E = g.edges.length, c = new Array(E).fill(0), sum = new Array(g.islands.length).fill(0);
+  const last = g.islands.map((_, i) => Math.max(...g.adj[i]));
+  let n = 0, nodes = 0;
+  (function rec(k) {
+    if (n >= limit || nodes > 5e6) return; nodes++;
+    if (k === E) { if (Hashi.checkCounts(g, c)) n++; return; }
+    const e = g.edges[k];
+    for (let v = 0; v <= 2; v++) {
+      if (v > 0 && e.cross.some((x) => x < k && c[x] > 0)) break;
+      c[k] = v; sum[e.a] += v; sum[e.b] += v;
+      let ok = sum[e.a] <= g.islands[e.a].n && sum[e.b] <= g.islands[e.b].n;
+      if (ok && last[e.a] === k && sum[e.a] !== g.islands[e.a].n) ok = false;
+      if (ok && last[e.b] === k && sum[e.b] !== g.islands[e.b].n) ok = false;
+      if (ok) rec(k + 1);
+      sum[e.a] -= v; sum[e.b] -= v; c[k] = 0;
+    }
+  })(0);
+  return nodes > 5e6 ? 'too big to count' : n;
+}
+setTimeout(() => {
+  const lines = [];
+  for (const size of [7, 9, 11, 13]) for (const d of ['easy', 'medium', 'hard']) for (let k = 0; k < 4; k++) {
+    const r = Hashi.generate(size, d, 1234 + k * 101 + size);
+    const n = countSolutions(Hashi.buildGraph(r.puzzle));
+    lines.push(`${size}x${size} ${d.padEnd(6)} #${k}: ${r.puzzle.islands.length} islands, logic level ${r.level}, built in ${r.ms}ms, ${n === 1 ? '1 answer' : n + ' answers'}`);
+  }
+  document.getElementById('out').textContent = lines.join('\n');
+}, 50);
+</script>
+</body>
+</html>

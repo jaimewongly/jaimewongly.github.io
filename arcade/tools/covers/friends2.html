@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<!--
+Cover friends, round 2 (Jaime's cover review, 2026-12-23): each friend is drawn from the Dress-Up Closet's own art
+(dress-up/js/visit.js, so the house nose and head changes come along), in the closet outfit the cover needs, with the
+cover's props drawn on top (most of them from newfriends.html, the approved friends sheet).
+?c=<cover id>&s=<px per closet unit>: one friend alone on a transparent page, for export to boards/fr2-<id>.png.
+-->
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}#f svg{display:block;overflow:visible}</style></head>
+<body><div id="f"></div><script>
+const Q = new URLSearchParams(location.search), C = Q.get("c"), SC = +(Q.get("s") || 3);
+const CODE = "file:///C:/Users/justi/code/";
+const load = (s) => new Promise((ok, no) => { const e = document.createElement("script"); e.src = s; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
+(async () => {
+  // the approved friends sheet's helpers and prop drawings
+  const src = await (await fetch("newfriends.html")).text();
+  const a = src.indexOf('const O = "#7a4e32"'), b = src.indexOf("// a few cookie crumbs");
+  const NF = (0, eval)("(() => {" + src.slice(a, b).replace(/^const PROPS = \{[\s\S]*?\n\};\n/m, "") + "\n;return { KIT, S, O, star, glasses }; })()");
+  const { KIT, S, O } = NF;
+  const GEM = async (s) => { delete window.GEMS; await load(CODE + "sparkle-swap/js/gems.js"); return s.replace(/GEM:(\w+)/g, (_, k) => GEMS.url(GEMS.DEFAULT_SET, k)); };
+  await load(CODE + "dress-up/js/cast.js");
+  const chefHat = CAST.pepper.frags.HAT.own.split('id="chp"').join('id="f2chp"').split('id="chb"').join('id="f2chb"').split("url(#chp)").join("url(#f2chp)").split("url(#chb)").join("url(#f2chb)");
+
+  // a proper little telescope held up in his paw (Jaime: it read as a star wand), no star
+  const telescope = `<g transform="translate(160 196) rotate(-38)">
+    <rect ${S("#6070c8")} x="-40" y="-7" width="20" height="14" rx="3"/>
+    <path ${S("#7d8fe0")} d="M-22 -10 L34 -14 L34 14 L-22 10 Z"/>
+    <rect ${S("#ffd27a", 3.6)} x="2" y="-13" width="8" height="26" rx="2"/>
+    <rect ${S("#6070c8")} x="32" y="-17" width="16" height="34" rx="4"/>
+    <ellipse cx="48" cy="0" rx="3" ry="12" fill="#cfe8f7"/></g>`;
+  // the goldfish bowl sitting on his head (the bowl from the friends sheet)
+  const bowl = KIT.bowl.after.replace('translate(150 196)', 'translate(100 34) scale(1.15)');
+  // a flower clip by her ear, and the spool of thread in her paw
+  const flower = (x, y) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map((r) => `<ellipse ${S("#ff9ab5", 3.4)} cx="0" cy="-11" rx="8" ry="11" transform="rotate(${r})"/>`).join("")}<circle ${S("#ffd45c", 3.4)} r="6.5"/></g>`;
+  const spool = `<g transform="translate(166 200) rotate(14) scale(1.35)"><rect ${S("#e8b3c8", 3.4)} x="-9" y="-11" width="18" height="22"/><path d="M-9 -5 H9 M-9 0 H9 M-9 5 H9" stroke="#d1879f" stroke-width="2"/>` +
+    `<rect ${S("#e2c08f", 3.4)} x="-13" y="-16" width="26" height="6" rx="2.5"/><rect ${S("#e2c08f", 3.4)} x="-13" y="10" width="26" height="6" rx="2.5"/>` +
+    `<path d="M9 2 q14 6 8 20 q-5 10 8 14" stroke="#d1879f" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>`;
+  const cake = KIT.cakeK.after;
+  // Beetle Match: a magnifying glass held up in her paw, for spotting beetles
+  const magnifier = `<g transform="translate(166 190) rotate(-24)"><rect ${S("#c98a52", 4)} x="-5" y="14" width="10" height="34" rx="4"/>` +
+    `<circle ${S("#dff3fb", 4.4)} cx="0" cy="-6" r="22"/><circle cx="0" cy="-6" r="15" fill="none" stroke="#ffffff" stroke-width="3" opacity=".7" stroke-dasharray="14 80"/>` +
+    `<rect ${S("#f0c062", 3.6)} x="-7" y="13" width="14" height="8" rx="2.5"/></g>`;
+  // Snug Lunch: a little onigiri in her paw, the game's own rice-ball mascot (nori band, rosy cheeks)
+  const onigiri = `<g transform="translate(164 198) rotate(10)"><path ${S("#fffdf7", 4)} d="M0 -26 C7 -26 26 6 26 14 C26 22 18 24 0 24 C-18 24 -26 22 -26 14 C-26 6 -7 -26 0 -26 Z"/>` +
+    `<rect ${S("#3f5a46", 3.4)} x="-11" y="6" width="22" height="18" rx="3"/>` +
+    `<circle cx="-7" cy="-4" r="2.4" fill="${O}"/><circle cx="7" cy="-4" r="2.4" fill="${O}"/><path d="M-3 1 q3 3 6 0" stroke="${O}" stroke-width="2" fill="none" stroke-linecap="round"/>` +
+    `<ellipse cx="-13" cy="1" rx="4" ry="2.6" fill="#ffb3c4"/><ellipse cx="13" cy="1" rx="4" ry="2.6" fill="#ffb3c4"/></g>`;
+
+  const R = {
+    "little-lagoons": { who: "capy", ward: { lei: "hibiscus" } },                 // home: yuzu and his lei
+    "little-constellations": { who: "capy", after: telescope },
+    "toy-box": { who: "capy", after: KIT.tiki.after },                            // the tiki mask stays (Jaime)
+    "fish-tanks": { who: "capy", after: bowl },                                   // the fishbowl stays (Jaime)
+    "noon-and-moon": { who: "baba", after: KIT.nightcap.after },                  // the nightcap stays (Jaime)
+    "big-top-meadow": { who: "jingles", ward: { head: "own", ruff: "yellow", hand: "none" } },   // home, minus the ball (Jaime)
+    "sparkle-swap": { who: "jingles", after: await GEM(KIT.gems.after), raise: +(Q.get("ra") || 75) },   // the gems, none of the jester getup; his left arm up, juggling (Jaime)
+    "spider-solitaire": { who: "jingles", after: KIT.cards.after },               // the cards, no jester hat or ruff (Jaime)
+    "cake-stacks": { who: "cheese", after: chefHat + cake },                      // the newer pleated chef's hat (Jaime)
+    "patchwork-sums": { who: "hazel", after: flower(146, 62) + spool },           // a flower and the thread, no sun hat (Jaime)
+    "carousel": { who: "lion", ward: { style: "chess" } },                        // his crown, no chess piece (Jaime)
+    "dress-up": { who: "tumble", ward: { overalls: "denim", sock: "none" } },     // overalls, no sock (Jaime)
+    "fours-company": { who: "lenteja", bowtie: "#ff8fb8" },                       // Lenteja in a pink bow tie: she took over from Mochi, who retired (Jaime, 2026-12-24)
+    "double-bubble": { who: "gator", ward: { hand: "none" } },                                       // Two by Two's Sea Friends: Pickle, bare, takes over from Pepper (Jaime, 2026-12-23)
+    "beetle-match": { who: "mabel", after: magnifier },                                             // Beetle Match: Mabel with a magnifying glass (2026-12-23); her first cover since Camel took Parcel Post
+    "snug-lunch": { who: "leelee", ward: { bow: "mustard", dimsum: "none" }, after: onigiri },        // Snug Lunch: Leelee, her bow and an onigiri (2026-12-23); Pepper is on the Bakery's cupcake Two by Two
+  };
+  const r = R[C];
+  // Lenteja isn't in the closet yet, so she is drawn from her own house-kit spec (lenteja-kit.js: the kit plus A.lenteja),
+  // standing, with the closet's shared bow tie at her neck
+  if (r.who === "lenteja") {
+    await load("lenteja-kit.js");
+    const K = MASCOTS.A.lenteja, tie = NECKS.bowtie.split("@n1@").join(r.bowtie);
+    const svg = MASCOTS.build({ ...K, neck: "@NECK@", fullChin: true }, "idle", { vb: "-60 -80 320 370", noItem: true }).split("@NECK@").join(tie)
+      .replace(/<svg([^>]*)>/, (m, at) => `<svg${at.replace(/\s(width|height)="[^"]*"/g, "")} width="${320 * SC}" height="${370 * SC}">`);
+    document.getElementById("f").innerHTML = svg + (r.after || "");
+    document.title = "ready";
+    return;
+  }
+  localStorage.removeItem("cozy.favourites");
+  localStorage.setItem("cozy.wardrobe", JSON.stringify({ v: 2, [r.who]: r.ward || {} }));
+  await load(CODE + "dress-up/js/visit.js"); await COZY_VISIT.ready;
+  let svg = COZY_VISIT.drawFriend(r.who).replace(/<svg([^>]*)>/, (m, at) => `<svg${at.replace(/\s(width|height|viewBox)="[^"]*"/g, "")} viewBox="-60 -80 320 370" width="${320 * SC}" height="${370 * SC}">`);
+  // Sparkle Swap: his left arm (viewer's left) goes up to juggle. The hanging arm is taken out of the drawing (outline, fill
+  // and clips), and a raised arm is drawn in front: shoulder low on the body, paw up beside the cheek, on the gems' arc.
+  if (r.raise) {
+    const ARM_L = 'd="M84,159 C66,157 50,167 40,181 C34,190 28,196 30,204 C32,212 42,214 46,208 C50,203 54,196 60,190 Z"';
+    const fur = (svg.match(/d="M70,158 C60,182[^"]*"[^>]*fill="(#[0-9a-fA-F]{3,6})"/) || svg.match(/fill="(#[0-9a-fA-F]{3,6})"[^>]*d="M70,158 C60,182/) || [, "#d9a066"])[1];
+    svg = svg.split(ARM_L).join('d="M0,0"');
+    const side = "M60,182 C48,168 34,152 24,138 C16,128 20,116 30,116 C38,116 42,124 48,132 C58,144 70,156 80,166";
+    svg = svg.replace(/<\/svg>\s*$/, `<path d="${side} Z" fill="${fur}"/><path d="${side}" fill="none" stroke="#7a4e32" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>`);
+  }
+  if (r.after) svg = svg.replace(/<\/svg>\s*$/, r.after + "</svg>");
+  document.getElementById("f").innerHTML = svg;
+  document.title = "ready";
+})().catch((e) => { document.title = "error " + e.message; });
+</script></body></html>

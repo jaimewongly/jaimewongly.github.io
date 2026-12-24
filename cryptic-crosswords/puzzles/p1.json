@@ -1,0 +1,149 @@
+{
+ "id": "p1",
+ "title": "Warm-Up Pot",
+ "level": "Gentle",
+ "grid": [
+  "BADGE#ILL",
+  "O#E#V#M#A",
+  "OIL#EMPTY",
+  "##I#N#R#E",
+  "EDGE#PEAR",
+  "L#H#B#S##",
+  "OUTER#SIP",
+  "P#E#A#E#L",
+  "END#GIDDY"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "BADGE",
+   "clue": "Wicked good point for a pin (5)",
+   "def": "pin",
+   "type": "charade",
+   "wp": "{Wicked=BAD} + {good:G} + {point:E}"
+  },
+  "1D": {
+   "answer": "BOO",
+   "clue": "Jeer, ghost's cry (3)",
+   "def": "Jeer",
+   "type": "double",
+   "wp": "dd",
+   "def2": "ghost's cry"
+  },
+  "2D": {
+   "answer": "DELIGHTED",
+   "clue": "Overjoyed: light held by deed (9)",
+   "def": "Overjoyed",
+   "type": "container",
+   "wp": "ins[held by]({light=LIGHT}, {deed=DEED})"
+  },
+  "3D": {
+   "answer": "EVEN",
+   "clue": "Level found in the venue (4)",
+   "def": "Level",
+   "type": "hidden",
+   "wp": "hid[found in](the venue)"
+  },
+  "4A": {
+   "answer": "ILL",
+   "clue": "Bill, headless, is unwell (3)",
+   "def": "unwell",
+   "type": "deletion",
+   "wp": "dfirst[headless]({Bill=BILL})"
+  },
+  "4D": {
+   "answer": "IMPRESSED",
+   "clue": "Missed rep, upset, was moved (9)",
+   "def": "moved",
+   "type": "anagram",
+   "wp": "ana[upset](Missed rep)"
+  },
+  "5D": {
+   "answer": "LAYER",
+   "clue": "Hen scrambled early (5)",
+   "def": "Hen",
+   "type": "anagram",
+   "wp": "ana[scrambled](early)",
+   "note": "A layer is a hen that lays eggs. Scrambled eggs, scrambled letters!"
+  },
+  "6A": {
+   "answer": "OIL",
+   "clue": "Paint found in studio illustrations (3)",
+   "def": "Paint",
+   "type": "hidden",
+   "wp": "hid[found in](studio illustrations)"
+  },
+  "7A": {
+   "answer": "EMPTY",
+   "clue": "My pet, wild and vacant (5)",
+   "def": "vacant",
+   "type": "anagram",
+   "wp": "ana[wild](My pet)"
+  },
+  "8A": {
+   "answer": "EDGE",
+   "clue": "Rim hidden in red gem (4)",
+   "def": "Rim",
+   "type": "hidden",
+   "wp": "hid[hidden in](red gem)"
+  },
+  "8D": {
+   "answer": "ELOPE",
+   "clue": "Run off east with a long stride (5)",
+   "def": "Run off",
+   "type": "charade",
+   "wp": "{east:E} + {a long stride=LOPE}"
+  },
+  "9A": {
+   "answer": "PEAR",
+   "clue": "Fruit for a couple, we hear (4)",
+   "def": "Fruit",
+   "type": "homophone",
+   "wp": "snd[we hear]({couple=PAIR} > PEAR)"
+  },
+  "10D": {
+   "answer": "BRAG",
+   "clue": "Boast as clothes are sent back (4)",
+   "def": "Boast",
+   "type": "reversal",
+   "wp": "rev[sent back]({clothes=GARB})"
+  },
+  "11A": {
+   "answer": "OUTER",
+   "clue": "Exterior route is broken (5)",
+   "def": "Exterior",
+   "type": "anagram",
+   "wp": "ana[broken](route)"
+  },
+  "12A": {
+   "answer": "SIP",
+   "clue": "Small one, quiet, has a little drink (3)",
+   "def": "a little drink",
+   "type": "charade",
+   "wp": "{Small:S} + {one:I} + {quiet:P}"
+  },
+  "13D": {
+   "answer": "PLY",
+   "clue": "Pop lyrics hiding a strand (3)",
+   "def": "strand",
+   "type": "hidden",
+   "wp": "hid[hiding](Pop lyrics)"
+  },
+  "14A": {
+   "answer": "END",
+   "clue": "Aim to finish (3)",
+   "def": "Aim",
+   "type": "double",
+   "wp": "dd",
+   "def2": "finish"
+  },
+  "15A": {
+   "answer": "GIDDY",
+   "clue": "Dizzy and excitable (5)",
+   "def": "Dizzy",
+   "type": "double",
+   "wp": "dd",
+   "def2": "excitable"
+  }
+ },
+ "blurb": "A gentle first brew: lots of anagrams and hidden words."
+}

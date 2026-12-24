@@ -1,0 +1,7 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Rosie art check</title>
+<link rel="stylesheet" href="../css/style.css"><style>body{padding:20px;background:#fff4e6}.row{display:flex;gap:20px;align-items:end;flex-wrap:wrap}.big{width:400px;height:400px}.m{width:112px;height:112px}.s{width:72px;height:72px}.t{width:28px;height:28px}.row div svg{width:100%;height:100%}</style></head>
+<body><div class="row" id="r"></div><script src="../js/art.js"></script><script>
+const r=document.getElementById('r');
+for(const p of ['cup','think','tada']){for(const c of ['big','m','s']){const d=document.createElement('div');d.className=c;d.innerHTML=ART.owl(p);r.appendChild(d);}}
+const d=document.createElement('div');d.className='t';d.innerHTML=ART.cup(28);r.appendChild(d);
+</script></body></html>

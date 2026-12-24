@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<!-- Round 3 options sheet (Jaime's picks, 2026-12-20): Suit Buddies headwear and a rounder Lacey. Open headless at 1400 wide. -->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 24px 28px 30px; width: 1344px; background: #fbf6ee; font-family: Fredoka, sans-serif; color: #5a3a26; }
+  h1 { margin: 0 0 4px; color: #7a4e32; font-size: 34px; font-weight: 600; }
+  .lead { margin: 0 0 18px; font-size: 16px; color: #8a7463; }
+  section { background: #fffaf3; border: 3px solid #7a4e32; border-radius: 22px; padding: 16px 20px 18px; margin-bottom: 18px; box-shadow: 0 4px 0 #ead9c4; }
+  h2 { margin: 0 0 2px; font-size: 24px; font-weight: 600; }
+  h2 .n { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #ffd36a; border: 2.5px solid #7a4e32; margin-right: 8px; font-size: 18px; }
+  .sub { margin: 0 0 12px; font-size: 14.5px; color: #8a7463; }
+  .row { display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; }
+  figure { margin: 0; text-align: center; }
+  figcaption { font-size: 14px; margin-top: 6px; font-weight: 500; }
+  figcaption small { display: block; font-weight: 400; color: #8a7463; font-size: 12.5px; }
+  .shot { border: 2px solid #7a4e32; border-radius: 10px; display: block; }
+  .court { display: grid; grid-template-columns: 150px 1fr; gap: 10px 18px; align-items: center; padding: 10px 0; border-top: 2px dashed #ead9c4; }
+  .court:first-of-type { border-top: 0; }
+  .court .lab { font-size: 18px; font-weight: 600; }
+  .court .lab small { display: block; font-size: 13px; font-weight: 400; color: #8a7463; margin-top: 2px; }
+  .cards { display: flex; gap: 10px; align-items: flex-end; }
+  .big svg { width: 120px; height: 168px; display: block; }
+  .felt { background: #a8d6b4; border-radius: 12px; padding: 8px; position: relative; }
+  .tag { position: absolute; left: 0; right: 0; bottom: -18px; font-size: 11.5px; color: #8a7463; text-align: center; }
+  .mascots .m { display: flex; flex-direction: column; align-items: center; }
+  .mascots .pair { display: flex; gap: 6px; align-items: flex-end; }
+  .icons { display: flex; gap: 22px; flex-wrap: wrap; }
+  .icons div { display: flex; flex-direction: column; align-items: center; font-size: 13px; gap: 4px; }
+  .icons .ic-svg { width: 48px; height: 48px; }
+  .btnrow { display: flex; gap: 10px; margin-top: 14px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; background: #fffaf3; border: 2.5px solid #7a4e32; border-radius: 999px; padding: 8px 16px; font-size: 16px; box-shadow: 0 3px 0 #cfe2cb; font-family: inherit; color: #5a3a26; }
+  .btn.p { background: #ffd36a; }
+  .btn .ic-svg { width: 22px; height: 22px; }
+  .note { font-size: 14px; color: #5a3a26; margin: 10px 0 0; }
+  .ic-suit { display: inline-block; width: .95em; height: .95em; vertical-align: -0.1em; margin: 0 .25em 0 .05em; }
+  #mascots { flex-wrap: nowrap; gap: 26px; }
+</style>
+<style>
+  .big svg { width: 110px; height: 154px; }
+  .lacey-row { display: grid; grid-template-columns: 150px 1fr; gap: 18px; align-items: center; padding: 8px 0; border-top: 2px dashed #ead9c4; }
+  .lacey-row:first-of-type { border-top: 0; }
+  .lacey-row .pair { display: flex; gap: 8px; align-items: center; }
+  .plate { display: flex; align-items: center; gap: 0; background: #fffaf3; border: 3px solid #7a4e32; border-radius: 14px; padding: 6px 4px 6px 14px; color: #3f8a5c; font-size: 22px; font-weight: 600; margin-left: 16px; position: relative; }
+  .plate > div { margin-right: 8px; }
+  .plate small { display: block; font-size: 11px; color: #8a7463; font-weight: 400; text-align: center; }
+</style></head>
+<body>
+<h1>Spider Solitaire: round 3 (court cards and Lacey)</h1>
+<p class="lead">Jaime picked Suit Buddies, today's Lacey and the pastel felt (now live). Here: three new headwear sets for the Buddies, and three rounder, softer Lacey shapes. Nothing here is live yet.</p>
+<section>
+  <h2><span class="n">1</span>Suit Buddies: a new Jack hat and nicer crowns</h2>
+  <p class="sub">Each set is one Jack, Queen and King look, worn by all four suits. Large on the left; on the felt, real size in a column on an iPad (72 px) and a phone (36 px). Single-ended, no mirrored halves. Today's set is first, for comparison.</p>
+  <div id="courts"></div>
+</section>
+<section>
+  <h2><span class="n">2</span>Lacey: rounder and shorter, with a house chin line</h2>
+  <p class="sub">The shaded patch under her chin is gone: her head's lower outline now runs across a little tummy, like the other house mascots. Idle (holding her card), ta-da, hanging from her thread, then on the title plate at real size.</p>
+  <div id="laceys"></div>
+</section>
+<script src="../js/art.js"></script>
+<script>
+  const C = (suit, rank) => ({ suit, rank });
+  const base = Object.assign({}, Art.DECKS.meadow, { courtStyle: 'buddy' });
+  const sets = [
+    ['Today', 'feather cap, pointed tiara, crown', base],
+    ['A. Beret &amp; pearls', 'a soft tilted beret; a pearl tiara with a suit gem; a crown with pearl tips and gems', Object.assign({}, base, { hats: 'a' })],
+    ['B. Feather cap &amp; velvet', 'a round cap with a long feather; a tiara topped with little suits; a velvet crown with an orb', Object.assign({}, base, { hats: 'b' })],
+    ['C. Simple &amp; bubbly', 'a plain band with a badge; a slim circlet; a round, bubbly crown', Object.assign({}, base, { hats: 'c' })],
+  ];
+  const col = (deck, w, step, cards) => { let y = 0, h = ''; cards.forEach((c) => { h += `<div style="position:absolute;top:${y}px">${Art.card(c, deck).replace('<svg', `<svg style="width:${w}px;height:${w * 1.4}px;display:block"`)}</div>`; y += step; }); return `<div style="position:relative;width:${w}px;height:${y - step + w * 1.4}px">${h}</div>`; };
+  document.getElementById('courts').innerHTML = sets.map(([nm, ds, d]) => `<div class="court"><div class="lab">${nm}<small>${ds}</small></div><div class="cards">` +
+    `<div class="cards big">${[C('hearts', 11), C('spades', 11), C('diamonds', 12), C('spades', 12), C('clubs', 13), C('hearts', 13)].map((c) => Art.card(c, d)).join('')}</div>` +
+    `<div class="felt" style="margin-left:14px"><div style="display:flex;gap:6px">${col(d, 72, 23, [C('spades', 13), C('hearts', 12), C('clubs', 11), C('diamonds', 10)]) + col(d, 72, 23, [C('hearts', 13), C('spades', 12), C('hearts', 11)])}</div><span class="tag">iPad, 72 px</span></div>` +
+    `<div class="felt" style="margin-left:10px"><div style="display:flex;gap:3px">${col(d, 36, 12, [C('spades', 13), C('hearts', 12), C('clubs', 11), C('diamonds', 10)]) + col(d, 36, 12, [C('hearts', 13), C('spades', 12), C('hearts', 11)])}</div><span class="tag">phone, 36 px</span></div>` +
+    `</div></div>`).join('');
+  const sz = (svg, w) => svg.replace('<svg', `<svg style="width:${w}px;height:${w}px;display:block"`);
+  const ls = [
+    ['Today', 'tall, egg-shaped, shaded chin', undefined],
+    ['A. Rounder', 'shorter and wider, same legs a touch shorter', 'a'],
+    ['B. Rounder, soft legs', 'A with shorter, chubbier legs and little pink toe beans', 'b'],
+    ['C. Mochi', 'wider and squatter still, with stubby legs', 'c'],
+  ];
+  document.getElementById('laceys').innerHTML = ls.map(([nm, ds, v]) => `<div class="lacey-row"><div class="lab court" style="border:0;padding:0;display:block"><span style="font-size:18px;font-weight:600">${nm}</span><small style="display:block;font-size:13px;color:#8a7463">${ds}</small></div>` +
+    `<div class="pair">${sz(Art.lacey('idle', v), 170)}${sz(Art.lacey('tada', v), 170)}${sz(Art.lacey('hang', v), 170)}` +
+    `<div class="plate"><div>Spider Solitaire<small>a cozy card game</small></div>${sz(Art.lacey('hang', v), 38)}</div></div></div>`).join('');
+</script>
+</body></html>

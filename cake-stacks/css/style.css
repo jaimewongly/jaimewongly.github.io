@@ -1,0 +1,324 @@
+/* iPhone: quick taps stay taps, never a double-tap zoom (pinch zoom still works). Rules further down that set
+   their own touch-action (boards, drag areas) still win. */
+html, body, button, a, input, select, textarea, label { touch-action: manipulation; }
+/* Cake Stacks: a café table. Butter awning, lavender tablecloth, sprinkles wallpaper (Jaime's pick).
+   The board is cool so the warm cakes stand out; pink on the board means a mistake and nothing else. */
+:root {
+  --ink: #5a4636;
+  --ink-soft: #85705f;
+  --outline: #7a4e32;
+  --cream: #fffaf3;
+  --accent: #e86a86;          /* strawberry: picked things, primary buttons */
+  --accent-deep: #c84f6c;
+  --awning: #ffe08a;
+  --page: #fff7df;
+  --counter: #ddd2f2;         /* the tablecloth's border, where the customers' tags sit */
+  --counter-shadow: #c8b8e6;
+  --cloth: #ffffff;
+  --cell-bg: #f3eefb;
+  --cell-edge: #e2d8f4;
+  --cell-given: #e2d8f5;      /* cakes already on the table at the start */
+  --cell-line: #e9e2f8;       /* the picked square's row and column: calm, never pink */
+  --cell-pick: #ddd0f5;
+  --pick-ring: #a48ad6;
+  --same: #b9a4e6;            /* a ring round other cakes the same size as the picked one */
+  --oops: #ffd6da;
+  --oops-line: #f08a96;
+  --cell: 48px;
+  --clue: 34px;
+  --gap: 3px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--page);
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+}
+/* sprinkles wallpaper, quiet under the header */
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Crect x='4' y='10.2' width='10' height='3.6' rx='1.8' fill='%23f7b3c5' transform='rotate(30 9 12)'/%3E%3Crect x='31' y='5.2' width='10' height='3.6' rx='1.8' fill='%23a7dccb' transform='rotate(-40 36 7)'/%3E%3Crect x='55' y='17.2' width='10' height='3.6' rx='1.8' fill='%23b0cdf2' transform='rotate(70 60 19)'/%3E%3Crect x='16' y='34.2' width='10' height='3.6' rx='1.8' fill='%23f6d27a' transform='rotate(-15 21 36)'/%3E%3Crect x='45' y='39.2' width='10' height='3.6' rx='1.8' fill='%23cdb9ee' transform='rotate(45 50 41)'/%3E%3Crect x='2' y='56.2' width='10' height='3.6' rx='1.8' fill='%23f7b3c5' transform='rotate(80 7 58)'/%3E%3Crect x='28' y='60.2' width='10' height='3.6' rx='1.8' fill='%23a7dccb' transform='rotate(10 33 62)'/%3E%3Crect x='57' y='58.2' width='10' height='3.6' rx='1.8' fill='%23b0cdf2' transform='rotate(-60 62 60)'/%3E%3Crect x='40' y='24.2' width='10' height='3.6' rx='1.8' fill='%23f6d27a' transform='rotate(-80 45 26)'/%3E%3Crect x='14' y='19.2' width='10' height='3.6' rx='1.8' fill='%23cdb9ee' transform='rotate(60 19 21)'/%3E%3C/svg%3E") 0 0 / 72px 72px repeat;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, transparent 90px, #000 220px);
+          mask-image: linear-gradient(180deg, transparent 0, transparent 90px, #000 220px); }
+button { font: inherit; color: inherit; cursor: pointer; }
+/* the café's butter awning along the top */
+.awning { position: fixed; left: 0; right: 0; top: env(safe-area-inset-top); height: 40px; z-index: 0; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='40'%3E%3Cpath d='M1.25 -2 V22 a14.75 14.75 0 0 0 29.5 0 V-2z' fill='%23ffe08a' stroke='%237a4e32' stroke-width='2.5'/%3E%3Cpath d='M33.25 -2 V22 a14.75 14.75 0 0 0 29.5 0 V-2z' fill='%23fffaf3' stroke='%237a4e32' stroke-width='2.5'/%3E%3C/svg%3E") -6px 0 / 64px 40px repeat-x; }
+
+#app {
+  position: relative; z-index: 1;
+  height: 100dvh; max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column;
+  padding: env(safe-area-inset-top) 6px max(8px, env(safe-area-inset-bottom));
+}
+/* house top spacing (2026-12-23): the title plate starts 26px below the notch, the same in every game */
+#app > .hf { padding-top: max(12px, min(26px, env(safe-area-inset-top) * 100)); }   /* no notch: the old spacing */
+@media (min-width: 700px) { #app > .hf { padding-top: max(22px, min(26px, env(safe-area-inset-top) * 100)); } }
+
+/* ---------- mode cards (compact picker pattern) + labelled options ---------- */
+.pm-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: min(100%, 460px); margin: 6px auto 0; }
+.pm-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 5px 10px; text-align: left; cursor: pointer;
+  border: 2.5px solid var(--outline); border-radius: 14px; background: var(--cream); color: var(--ink); font: inherit; box-shadow: 0 3px 0 #e3c4a8; min-height: 44px; }
+.pm-card .nm { display: flex; align-items: center; gap: 4px; padding-right: 20px; font-size: 15.5px; font-weight: 600; line-height: 1.25; }
+.pm-card .nm svg { width: 17px; height: 17px; flex: none; }
+.pm-card .ds { font-size: 12px; color: var(--ink-soft); line-height: 1.2; }
+.pm-card.on { background: var(--accent); box-shadow: 0 3px 0 var(--accent-deep); color: #fff; }
+.pm-card.on .ds { color: #fff; opacity: .92; }
+.pm-card.on::after { content: ""; position: absolute; top: 6px; right: 7px; width: 17px; height: 17px; border-radius: 50%;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23c84f6c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 13px no-repeat; }
+.optrow { display: flex; align-items: center; gap: 8px; width: min(100%, 460px); margin: 6px auto 0; }
+.optrow .lb { flex: 0 0 66px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0; }
+.tab { border: 2px solid var(--outline); background: var(--cream); min-height: 36px; padding: 0 12px; border-radius: 999px;
+  font-size: 15.5px; font-weight: 500; color: var(--ink); box-shadow: 0 3px 0 #e3c4a8; }
+.tab.active { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
+
+.status { display: flex; gap: 6px; justify-content: center; margin: 8px 0 2px; flex-wrap: wrap; }
+.pill { display: flex; align-items: center; gap: 6px; background: var(--cream); border: 2px solid #ecd9c6; border-radius: 999px;
+  padding: 1px 10px; min-height: 32px; font-size: 16px; }
+.pill b { font-weight: 600; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 4px; }
+.pill .lbl { color: var(--ink-soft); font-size: 14px; display: flex; align-items: center; }
+.pill svg { width: 17px; height: 17px; }
+.pill.new-best { background: #fff1c9; border-color: #e8c66a; }
+
+/* ---------- board: customers round the edge, cakes on the counter ---------- */
+.board-wrap { flex: 1; min-height: 0; display: flex; padding: 2px 0 4px; }
+.board { margin: auto; display: grid; gap: var(--gap); position: relative; touch-action: manipulation; }
+.counter { grid-area: 1 / 1 / -1 / -1; margin: -4px; background: var(--counter);
+  border: 3px solid var(--outline); border-radius: 18px; box-shadow: 0 4px 0 var(--counter-shadow); }
+.cloth { grid-area: 2 / 2 / -2 / -2; margin: calc(var(--gap) * -1.6 - 2px); background: var(--cloth);
+  border: 2.5px solid var(--outline); border-radius: 12px; }
+.clue { width: var(--clue); height: var(--clue); align-self: center; justify-self: center; position: relative; z-index: 1; pointer-events: none; }
+/* a customer with no order: a small dot on the cloth's border */
+.clue.top:empty::after, .clue.right:empty::after, .clue.bottom:empty::after, .clue.left:empty::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--pick-ring); opacity: .45; }
+.clue svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.clue.pop svg { animation: pop .35s ease-out; }
+@keyframes pop { 0% { transform: scale(.8); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+.clue.lit { outline: none; }
+.clue.lit svg { filter: none; transform: scale(1.12); transition: transform .15s; }
+
+.cell { width: var(--cell); height: var(--cell); border: 0; padding: 0; position: relative; z-index: 1;
+  border-radius: calc(var(--cell) * .2); background: var(--cell-bg);
+  display: grid; place-items: center; outline: none;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
+  box-shadow: inset 0 0 0 1.5px var(--cell-edge); transition: background-color .15s; }
+.cell svg.pc { width: 92%; height: 92%; pointer-events: none; }
+.cell .num { position: absolute; left: 8%; top: 6%; font-size: calc(var(--cell) * .24); font-weight: 600; color: var(--outline); line-height: 1; pointer-events: none; }
+.cell.given { background: var(--cell-given); cursor: default; box-shadow: none; }
+.cell.line { background: var(--cell-line); }
+.cell.same { box-shadow: inset 0 0 0 2.5px var(--same); }
+.cell.pick { background: var(--cell-pick); box-shadow: inset 0 0 0 3px var(--pick-ring); }
+.cell.err { background: var(--oops); box-shadow: inset 0 0 0 2px var(--oops-line); }
+.cell.pick.err { box-shadow: inset 0 0 0 3px var(--pick-ring), inset 0 0 0 5px var(--oops-line); }
+.cell:focus-visible { box-shadow: inset 0 0 0 3px var(--pick-ring), 0 0 0 2px #fff; }
+.notes { position: absolute; inset: 6%; display: grid; grid-template-columns: repeat(3, 1fr); pointer-events: none; }
+.notes span { display: grid; place-items: center; font-size: calc(var(--cell) * .24); font-weight: 600; color: #8a6fc0; line-height: 1; }
+.notes.n4 { grid-template-columns: repeat(2, 1fr); }
+.cell.placed svg.pc { animation: place .22s ease-out; transform-origin: 50% 90%; }
+@keyframes place { 0% { transform: scale(.55); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
+.cell.nudge { animation: shake .25s; }
+/* your cakes can be tapped off or dragged to another square (a finger on one never scrolls the page) */
+.cell.mine { touch-action: none; cursor: grab; }
+.cell.lifting svg.pc, .cell.lifting .num { opacity: .3; }
+.cell.drop { background: var(--cell-pick); box-shadow: inset 0 0 0 3px var(--accent), 0 0 0 4px rgba(232,106,134,.3); transform: scale(1.06); transition: transform .1s; }
+.cell .land { position: absolute; inset: 4%; opacity: .5; pointer-events: none; }
+.cell .land svg { width: 100%; height: 100%; }
+.cell.drop > svg.pc, .cell.drop > .num, .cell.drop > .notes { opacity: .12; }
+/* the cakes in the tray can be dragged onto the counter (a finger on one never scrolls the page) */
+.key[data-d]:not(.tool) { touch-action: none; }
+.key.lifting svg.pc { opacity: .3; }
+.drag-ghost { position: fixed; z-index: 30; width: 56px; height: 56px; margin: -64px 0 0 -28px; pointer-events: none; }
+.drag-ghost svg { width: 100%; height: 100%; }
+@keyframes shake { 25% { transform: translateX(-3px) } 75% { transform: translateX(3px) } }
+.board.won .cell { cursor: default; }
+.cell.hop svg.pc { animation: hop .5s ease-out; transform-origin: 50% 100%; }
+@keyframes hop { 0%,100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-18%) scale(1.04, .96); } 70% { transform: translateY(0) scale(1.06, .92); } }
+.board.won .cell { background: var(--cell-bg); box-shadow: none; }
+.board.won .cell.given { background: var(--cell-given); }
+
+/* sprinkles falling at the win */
+.sprinkles { position: fixed; inset: 0; pointer-events: none; z-index: 4; overflow: hidden; }
+.sprinkles i { position: absolute; top: -20px; width: 12px; height: 4px; border-radius: 2px; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(var(--spin)); } }
+/* the brighter, outlined sprinkles of the candle show (js/candle.js) */
+.sprinkles.big i { width: 20px; height: 7px; border-radius: 3.5px; border: 1.6px solid var(--outline); box-sizing: border-box; top: -30px; opacity: 1; }
+
+/* ---------- number pad ---------- */
+.pad { display: flex; justify-content: center; gap: 6px; margin: 4px auto 0; width: min(100%, 520px); flex-wrap: nowrap; }
+.key { flex: 1 1 0; max-width: 64px; min-width: 0; min-height: 56px; border: 2.5px solid var(--outline); border-radius: 14px; background: var(--cream);
+  box-shadow: 0 3px 0 #e3c4a8; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px 0 3px; position: relative; }
+.key svg.pc { width: 30px; height: 30px; pointer-events: none; }
+.key .k { font-size: 19px; font-weight: 600; line-height: 1; color: var(--outline); }
+.key.done { opacity: .5; }
+.key.done::after { content: ""; position: absolute; top: -6px; right: -6px; width: 16px; height: 16px; border-radius: 50%; background: #c9ecd2;
+  border: 2px solid var(--outline); }
+.key.cur { background: var(--cell-pick); }
+.key.tool { background: #fff; color: var(--ink-soft); }
+.key.tool svg { width: 24px; height: 24px; pointer-events: none; }
+.key.tool .k { font-size: 12.5px; font-weight: 500; color: var(--ink-soft); margin-top: 2px; }
+.key.tool.on { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
+.key.tool.on .k { color: #fff; }
+.key:active, .btn:active:not(:disabled), .tab:active, .pm-card:active { transform: translateY(2px); box-shadow: 0 1px 0 #e3c4a8; }
+.btn.primary:active:not(:disabled), .tab.active:active, .pm-card.on:active, .key.tool.on:active { box-shadow: 0 1px 0 var(--accent-deep); }
+.pad.notes-on .key:not(.tool) { border-style: dashed; }
+
+/* ---------- controls ---------- */
+.controls { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.btn { border: 2.5px solid var(--outline); min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 16.5px; font-weight: 500;
+  background: var(--cream); color: var(--ink); box-shadow: 0 3px 0 #e3c4a8; display: inline-flex; align-items: center; gap: 6px; }
+.btn svg { width: 20px; height: 20px; }
+.btn.primary { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
+.btn:disabled { opacity: .45; cursor: default; }
+.hint { margin: 6px auto 0; color: var(--ink-soft); font-size: 14.5px; line-height: 1.3; text-align: center; max-width: 380px; min-height: 2.6em; }   /* room for two lines, so a shorter hint never moves the board (Jaime) */
+.hint.kind { color: var(--accent-deep); }
+
+/* a soft "baking" note while a new puzzle is made */
+.baking { position: absolute; inset: 0; display: none; place-items: center; z-index: 3; font-size: 17px; color: var(--ink-soft); }
+.board-wrap { position: relative; }
+.board-wrap.busy .baking { display: grid; }
+.board-wrap.busy .board { opacity: .35; }
+
+/* ---------- win ribbon ---------- */
+.ribbon { position: fixed; left: var(--rx, 50%); top: var(--ry, 50%); z-index: 5;   /* centred over the board; game.js sets --rx and --ry */
+  transform: translate(-50%, -50%) scale(.85); opacity: 0; pointer-events: none;
+  transition: transform .35s cubic-bezier(.2,1.3,.4,1), opacity .2s;
+  width: min(420px, calc(100% - 24px)); background: var(--cream); border-radius: 22px; padding: 10px 12px;
+  border: 3px solid var(--outline);
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; box-shadow: 0 5px 0 #e3c4a8, 0 16px 36px rgba(90,70,54,.25); }
+.ribbon.show { transform: translate(-50%, -50%) scale(1); opacity: 1; pointer-events: auto; }
+.r-art { display: flex; flex: none; }
+.r-art svg { width: 48px; height: 48px; }
+.r-text { flex: 1; min-width: 150px; }
+.r-title { font-size: 24px; font-weight: 600; color: var(--accent-deep); line-height: 1.1; }
+.r-sub { font-size: 15px; color: var(--ink-soft); }
+.r-sub .nb { color: #c98a00; font-weight: 600; }
+.r-btns { display: flex; gap: 8px; margin-left: auto; }
+.mini-admire { position: fixed; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 5; display: none; }
+.mini-admire.show { display: inline-flex; }
+
+/* ---------- dialogs ---------- */
+.sheet { border: 3px solid var(--outline); border-radius: 24px; background: var(--cream); color: var(--ink);
+  max-width: min(460px, calc(100% - 24px)); max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); padding: 16px 20px 18px; box-shadow: 0 6px 0 #e3c4a8; }
+.sheet::backdrop { background: rgba(122, 78, 50, .28); }
+.sheet h2 { margin: 0 0 6px; color: var(--accent-deep); font-weight: 600; }
+.sheet p { margin: 8px 0; line-height: 1.4; }
+.sheet form { text-align: center; margin-top: 12px; }
+.rules { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 12px; }
+.rules li { display: flex; align-items: center; gap: 12px; line-height: 1.35; }
+.rule-art { display: flex; align-items: center; gap: 2px; flex: none; background: var(--counter); border: 2px solid var(--outline); border-radius: 10px; padding: 3px; }
+.rule-art .mini svg { width: 30px; height: 30px; display: block; }
+.rule-art .mini.hid { opacity: .4; }
+.rule-art .bub svg { width: 30px; height: 30px; display: block; }
+.small-print { font-size: 14px; color: var(--ink-soft); }
+kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; border-bottom-width: 3px; border-radius: 6px; padding: 0 5px; font-size: 13px; }
+.toggle { display: flex; gap: 12px; align-items: flex-start; margin: 12px 0; font-size: 17px; cursor: pointer; }
+.toggle input { width: 22px; height: 22px; accent-color: var(--accent); margin-top: 2px; flex: none; }
+.toggle small { display: block; font-size: 14px; color: var(--ink-soft); }
+
+/* ---------- small screens ---------- */
+@media (max-width: 520px) {
+  .hf { padding-bottom: 4px; }
+  .pm-card { padding: 4px 8px; }
+  .pm-card .nm { font-size: 14.5px; }
+  .pm-card .ds { font-size: 11px; }
+  .optrow .lb { flex-basis: 62px; font-size: 13px; }
+  .tab { min-height: 34px; padding: 0 10px; font-size: 15px; }
+  .pill { font-size: 15px; padding: 0 9px; min-height: 30px; }
+  .btn { padding: 0 10px; font-size: 15.5px; gap: 4px; }
+  .controls { gap: 6px; }
+  .hint { font-size: 13.5px; }
+  :root { --gap: 2px; }
+}
+@media (max-height: 700px) {
+  .hf-tag { display: none; }
+  .pm-card .ds { display: none; }
+}
+@media (max-height: 620px) { .hint { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+  .ribbon, .ribbon.show { transition: opacity .3s !important; transform: translate(-50%, -50%); }
+  .sprinkles { display: none; }
+}
+
+/* the little cake on the title plate hops when every customer is happy */
+.hf .hf-orn.cheer svg { animation: cheer .5s ease-out 3; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes cheer { 0%,100% { transform: translateY(0); } 45% { transform: translateY(-8px); } }
+
+/* ---------- very narrow phones (320px): the mode cards and the buttons fit in one row without spilling off the sides ---------- */
+@media (max-width: 360px) {
+  .pm-modes { gap: 4px; }
+  .pm-card { min-width: 0; padding: 4px 6px; }
+  .pm-card .nm { font-size: 13.5px; gap: 3px; padding-right: 15px; }
+  .pm-card .nm svg { width: 15px; height: 15px; }
+  .pm-card.on::after { right: 5px; }
+  .controls { gap: 3px; flex-wrap: nowrap; }
+  .controls .btn { padding: 0 5px; font-size: 14px; }
+}
+/* ---------- phones on their side: too short for everything at once, so the page scrolls and the counter,
+   cake tray and buttons together fill one screen (before, the counter was squashed under the tray) ---------- */
+@media (orientation: landscape) and (max-height: 500px) {
+  html, body { height: auto; }
+  body { overflow-y: auto; }
+  #app { height: auto; min-height: 100dvh; }
+  .board-wrap { flex: none; height: calc(100dvh - 118px); min-height: 190px; }
+}
+
+/* ---------- iPad (2026-12-23): the counter grows to fill the screen (game.js lets the squares grow past the
+   phone cap here) and the pickers, tray and buttons grow with it, so nothing looks tiny beside a big board ---------- */
+@media (min-width: 700px) and (min-height: 700px) {
+  .pm-modes, .optrow { width: min(100%, 560px); }
+  .pm-card { min-height: 52px; padding: 6px 12px; }
+  .pm-card .nm { font-size: 18px; }
+  .pm-card .nm svg { width: 20px; height: 20px; }
+  .pm-card .ds { font-size: 14px; }
+  .optrow .lb { flex-basis: 84px; font-size: 16px; }
+  .tab { min-height: 42px; padding: 0 15px; font-size: 18px; }
+  .pill { font-size: 18.5px; min-height: 38px; padding: 1px 13px; }
+  .pill .lbl { font-size: 16px; }
+  .pill svg { width: 20px; height: 20px; }
+  .pad { width: min(100%, 640px); gap: 8px; }
+  .key { max-width: 84px; min-height: 70px; border-radius: 16px; }
+  .key svg.pc { width: 40px; height: 40px; }
+  .key .k { font-size: 22px; }
+  .key.tool svg { width: 29px; height: 29px; }
+  .key.tool .k { font-size: 15px; }
+  .btn { min-height: 52px; padding: 0 18px; font-size: 19px; }
+  .btn svg { width: 24px; height: 24px; }
+  .controls { gap: 10px; }
+  .hint { font-size: 17px; max-width: 520px; }
+  .ribbon { width: min(500px, calc(100% - 48px)); padding: 14px 16px; }
+  .r-art svg { width: 58px; height: 58px; }
+  .r-title { font-size: 28px; }
+  .r-sub { font-size: 17px; }
+  .drag-ghost { width: 72px; height: 72px; margin: -82px 0 0 -36px; }
+}
+/* the two side groups only matter on an iPad on its side; everywhere else they don't change the layout */
+.side { display: contents; }
+/* iPad on its side: the counter takes the full height in the middle, the choices sit on its left and the
+   cake tray and buttons on its right */
+@media (min-width: 700px) and (min-height: 700px) and (orientation: landscape) {
+  #app { max-width: 1400px; display: grid; grid-template-columns: minmax(0, 1fr) min(calc(100dvh - 120px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 56vw) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr); column-gap: 22px; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+  #app > .hf { grid-column: 1 / -1; }
+  .side { display: flex; flex-direction: column; justify-content: center; gap: 10px; min-width: 0; padding-bottom: 40px; }
+  .side-l { align-items: flex-end; }
+  .side-r { align-items: flex-start; }
+  .side-l > *, .side-r > * { width: min(100%, 340px); margin: 0; }
+  .side-l .pm-modes { grid-template-columns: 1fr; gap: 8px; }
+  .side-l .optrow { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .side-l .optrow .lb { flex: none; }
+  .side-l .status { justify-content: flex-start; }
+  .board-wrap { grid-column: 2; grid-row: 2; }
+  .side-r .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .side-r .key { max-width: none; }
+  .side-r .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .side-r .controls .btn { justify-content: center; }
+  .side-r .hint { text-align: left; }
+}
+/* small tabs look the same, but an unseen margin makes each one at least 40px tall to tap */
+.tab { position: relative; }
+.tab::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); }

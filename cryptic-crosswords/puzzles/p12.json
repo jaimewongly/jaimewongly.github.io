@@ -1,0 +1,210 @@
+{
+ "id": "p12",
+ "title": "High Tea",
+ "level": "Medium",
+ "grid": [
+  "BOOTS#DEPTH",
+  "O#A#A#U#O#E",
+  "STRANGE#PAR",
+  "S###D###C#O",
+  "YEN#ARC#OWN",
+  "##U#L#I#R##",
+  "BAR#SIR#NUN",
+  "O#S###C###O",
+  "WEE#RHUBARB",
+  "E#R#Y#I#T#L",
+  "RHYME#THESE"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "BOOTS",
+   "clue": "Jeers holding time for footwear (5)",
+   "def": "footwear",
+   "type": "container",
+   "wp": "out[holding]({Jeers=BOOS}, {time:T})"
+  },
+  "1D": {
+   "answer": "BOSSY",
+   "clue": "Pushy manager, yelling at first (5)",
+   "def": "Pushy",
+   "type": "charade",
+   "wp": "{manager=BOSS} + first[at first](yelling)"
+  },
+  "2D": {
+   "answer": "OAR",
+   "clue": "Paddle cargo around, partly (3)",
+   "def": "Paddle",
+   "type": "hidden",
+   "wp": "hid[partly](cargo around)"
+  },
+  "3D": {
+   "answer": "SANDALS",
+   "clue": "Lands as new summer shoes (7)",
+   "def": "summer shoes",
+   "type": "anagram",
+   "wp": "ana[new](Lands as)"
+  },
+  "4A": {
+   "answer": "DEPTH",
+   "clue": "Deepness found in adept hands (5)",
+   "def": "Deepness",
+   "type": "hidden",
+   "wp": "hid[found in](adept hands)"
+  },
+  "4D": {
+   "answer": "DUE",
+   "clue": "Expected morning moisture on the radio (3)",
+   "def": "Expected",
+   "type": "homophone",
+   "wp": "snd[on the radio]({morning moisture=DEW} > DUE)"
+  },
+  "5D": {
+   "answer": "POPCORN",
+   "clue": "Soda with maize: a snack at the movies (7)",
+   "def": "a snack at the movies",
+   "type": "charade",
+   "wp": "{Soda=POP} + {maize=CORN}",
+   "note": "In Canada, pop is a fizzy drink."
+  },
+  "6D": {
+   "answer": "HERON",
+   "clue": "Champion of the north, a wading bird (5)",
+   "def": "a wading bird",
+   "type": "charade",
+   "wp": "{Champion=HERO} + {north:N}"
+  },
+  "7A": {
+   "answer": "STRANGE",
+   "clue": "Odd, almost a stranger (7)",
+   "def": "Odd",
+   "type": "deletion",
+   "wp": "dlast[almost]({stranger=STRANGER})"
+  },
+  "8A": {
+   "answer": "PAR",
+   "clue": "Knock returned? That's normal (3)",
+   "def": "normal",
+   "type": "reversal",
+   "wp": "rev[returned]({Knock=RAP})"
+  },
+  "9A": {
+   "answer": "YEN",
+   "clue": "Longing for Japanese money (3)",
+   "def": "Longing",
+   "type": "double",
+   "wp": "dd",
+   "def2": "Japanese money"
+  },
+  "10D": {
+   "answer": "NURSERY",
+   "clue": "Baby's room or plant shop (7)",
+   "def": "Baby's room",
+   "type": "double",
+   "wp": "dd",
+   "def2": "plant shop"
+  },
+  "11A": {
+   "answer": "ARC",
+   "clue": "Car in a spin makes a curve (3)",
+   "def": "a curve",
+   "type": "anagram",
+   "wp": "ana[in a spin](Car)"
+  },
+  "12D": {
+   "answer": "CIRCUIT",
+   "clue": "Nearly a circus, it makes a lap (7)",
+   "def": "a lap",
+   "type": "deletion",
+   "wp": "dlast[Nearly]({circus=CIRCUS}) + {it=IT}"
+  },
+  "13A": {
+   "answer": "OWN",
+   "clue": "Possess some narrow nook (3)",
+   "def": "Possess",
+   "type": "hidden",
+   "wp": "hid[some](narrow nook)"
+  },
+  "14A": {
+   "answer": "BAR",
+   "clue": "Pub ban (3)",
+   "def": "Pub",
+   "type": "double",
+   "wp": "dd",
+   "def2": "ban"
+  },
+  "14D": {
+   "answer": "BOWER",
+   "clue": "Leafy shelter hidden in rainbow erasers (5)",
+   "def": "Leafy shelter",
+   "type": "hidden",
+   "wp": "hid[hidden in](rainbow erasers)",
+   "note": "A bower is a shady spot under trees or vines."
+  },
+  "15A": {
+   "answer": "SIR",
+   "clue": "Polite title for some boss I respect (3)",
+   "def": "Polite title",
+   "type": "hidden",
+   "wp": "hid[some](boss I respect)"
+  },
+  "16A": {
+   "answer": "NUN",
+   "clue": "Sister has none, they say (3)",
+   "def": "Sister",
+   "type": "homophone",
+   "wp": "snd[they say]({none=NONE} > NUN)"
+  },
+  "17D": {
+   "answer": "NOBLE",
+   "clue": "Grand part of piano blends (5)",
+   "def": "Grand",
+   "type": "hidden",
+   "wp": "hid[part of](piano blends)"
+  },
+  "18A": {
+   "answer": "WEE",
+   "clue": "Tiny, concealed in new eels (3)",
+   "def": "Tiny",
+   "type": "hidden",
+   "wp": "hid[concealed in](new eels)"
+  },
+  "19A": {
+   "answer": "RHUBARB",
+   "clue": "Right beside messy bar hub? A pie plant (7)",
+   "def": "A pie plant",
+   "type": "charade",
+   "wp": "{Right:R} + ana[messy](bar hub)",
+   "note": "Two steps: R, then BAR HUB rearranged to HUBARB."
+  },
+  "19D": {
+   "answer": "RYE",
+   "clue": "Bread or whisky (3)",
+   "def": "Bread",
+   "type": "double",
+   "wp": "dd",
+   "def2": "whisky"
+  },
+  "20D": {
+   "answer": "ATE",
+   "clue": "Stirred tea and dined (3)",
+   "def": "dined",
+   "type": "anagram",
+   "wp": "ana[Stirred](tea)"
+  },
+  "21A": {
+   "answer": "RHYME",
+   "clue": "My, her new verse! (5)",
+   "def": "verse",
+   "type": "anagram",
+   "wp": "ana[new](My her)"
+  },
+  "22A": {
+   "answer": "THESE",
+   "clue": "Sheet upset the ones here (5)",
+   "def": "the ones here",
+   "type": "anagram",
+   "wp": "ana[upset](Sheet)"
+  }
+ },
+ "blurb": "A fancier spread: containers, reversals and sounds-like clues join the anagrams."
+}

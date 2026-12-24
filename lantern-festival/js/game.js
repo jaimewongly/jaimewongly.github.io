@@ -1,0 +1,630 @@
+/* Lantern Festival: the game. */
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const SIZES = [7, 10, 12, 14], DIFFS = ['easy', 'medium', 'hard'];
+  const DIFF_NAME = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+  const KEY = 'lantern-festival.v1';
+  const LONG_MS = 420;
+  const reduced = LanternBoard.reduced;
+
+  /* ---------- saved data ---------- */
+  let S;
+  try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
+  // a damaged save never stops the game: anything malformed is dropped
+  const obj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
+  if (!obj(S)) S = {};
+  S.settings = Object.assign({ size: 7, diff: 'easy', mode: 'festival', marks: true, sound: true, seenHow: false }, obj(S.settings) ? S.settings : {});
+  if (S.settings.mode !== 'endless') S.settings.mode = 'festival';
+  if (!SIZES.includes(S.settings.size)) S.settings.size = 7;
+  if (!DIFFS.includes(S.settings.diff)) S.settings.diff = 'easy';
+  for (const k of ['best', 'games', 'played', 'endless']) if (!obj(S[k])) S[k] = {};   // endless: Endless puzzles solved, per board
+  for (const k of Object.keys(S.games)) {
+    const g = S.games[k];
+    if (!obj(g) || (g.p !== undefined && !(typeof g.p === 'string' && /^[.#0-4]+$/.test(g.p)))) delete S.games[k];
+  }
+  for (const k of Object.keys(S.played)) if (!Array.isArray(S.played[k])) delete S.played[k];
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } };
+  SND.set(S.settings.sound);
+
+  /* ---------- current game ---------- */
+  let key, game, p, board, undo = [], locked = false, lastPlaced = null;
+  let elapsed = 0, lastTick = 0;
+  const N = () => p.n * p.n;
+
+  function pickIdx(k) {
+    const list = PUZZLES[k], played = (S.played[k] = S.played[k] || []);
+    let avail = list.map((_, i) => i).filter((i) => !played.includes(i));
+    if (!avail.length) { played.length = 0; avail = list.map((_, i) => i); }
+    const idx = avail[Math.floor(Math.random() * avail.length)];
+    played.push(idx);
+    return idx;
+  }
+
+  /* ---------- Endless: fresh puzzles from a Web Worker, one made ahead for each board ---------- */
+  const endless = () => S.settings.mode === 'endless';
+  const base = () => S.settings.size + '-' + S.settings.diff;
+  const ready = {}, asked = {};
+  let worker = null, wid = 0, waiting = null;
+  const wanted = {};
+  function maker() {
+    if (worker === null) {
+      try { worker = new Worker('js/worker.js?v=20261223hint'); worker.onmessage = (e) => got(e.data); }
+      catch (e) { worker = false; }   // no workers (opened from a file): make puzzles here instead
+    }
+    return worker;
+  }
+  function ask(b) {
+    if (ready[b] || asked[b]) return;
+    const [n, diff] = b.split('-'), seed = (Math.random() * 4294967296) >>> 0, w = maker();
+    asked[b] = true;
+    if (w) { wanted[++wid] = b; w.postMessage({ id: wid, n: +n, diff, seed }); }
+    else setTimeout(() => got({ b, puzzle: makeHere(+n, diff, seed) }), 0);
+  }
+  function makeHere(n, diff, seed) {
+    const A = Akari, L = A.LEVELS[diff];
+    for (let s = seed; ; s = (s + 1) >>> 0) {
+      const g = A.generate(n, diff, s); if (!g) continue;
+      const q = A.parse(g.puzzle);
+      if (A.solve(q, L).solved && !(L > 1 && A.solve(q, L - 1).solved) && A.countSolutions(q, 2) === 1) return g.puzzle;
+    }
+  }
+  function got(d) {
+    const b = d.b || wanted[d.id]; delete wanted[d.id]; asked[b] = false;
+    ready[b] = d.puzzle;
+    if (waiting === b && endless() && base() === b) { waiting = null; start(true); }
+  }
+  function take(b) { const q = ready[b]; ready[b] = null; ask(b); return q; }
+
+  function start(fresh) {
+    // any win still playing out (timers, card, rising sky lanterns, fireworks) stops with the old board
+    closeWin(); SND.stopWin();
+    $('sky').innerHTML = ''; $('fx').innerHTML = '';
+    const b = base();
+    key = (endless() ? 'endless-' : '') + b;
+    let g = S.games[key];
+    if (endless()) {
+      const okSaved = g && !g.solved && typeof g.p === 'string' && g.p.length === S.settings.size ** 2;
+      if (fresh || !okSaved) {
+        const q = ready[b] ? take(b) : null;
+        if (!q) { waiting = b; ask(b); loading(true); return; }
+        g = S.games[key] = { p: q, m: '', ms: 0, solved: false };
+      } else ask(b);   // have the next one ready
+      loading(false);
+      game = g;
+      p = Akari.parse(g.p);
+    } else {
+      waiting = null; loading(false);
+      if (fresh || !g || g.solved || !PUZZLES[key][g.idx]) {
+        g = S.games[key] = { idx: pickIdx(key), m: '', ms: 0, solved: false };
+      }
+      game = g;
+      p = Akari.parse(PUZZLES[key][g.idx]);
+    }
+    undo = []; locked = false; lastPlaced = null;
+    elapsed = g.ms || 0;
+    const px = layout();
+    board = new LanternBoard($('board'), p, { marks: S.settings.marks, px });
+    if (g.m && g.m.length === N()) for (let i = 0; i < N(); i++) { board.lamps[i] = g.m[i] === '1' ? 1 : 0; board.dots[i] = g.m[i] === '2' ? 1 : 0; }
+    board.update(null, { instant: true });
+    $('fx').innerHTML = '';
+    cursor = null; board.setCursor(null);
+    renderPickers(); refresh(); save();
+    // the pickers above the board are only drawn now, so measure again: on the first visit the board
+    // was sized as if they weren't there and pushed the buttons below the fold on laptops
+    const px2 = layout(); if (px2 !== px) board.setPx(px2);
+  }
+
+  // while the first Endless puzzle for a board is being made
+  function loading(on) {
+    $('making').hidden = !on;
+    if (on) { locked = true; elapsed = 0; layout(); $('hintBtn').disabled = true; }
+    $('board').style.visibility = on ? 'hidden' : '';
+    if (on) { renderPickers(); $('timer').textContent = '0:00'; $('best').textContent = ''; $('left').textContent = ''; }
+  }
+
+  function persist() {
+    if (!game || waiting) return;
+    let m = '';
+    for (let i = 0; i < N(); i++) m += board.lamps[i] ? '1' : board.dots[i] ? '2' : '0';
+    game.m = m; game.ms = Math.round(elapsed);
+    save();
+  }
+
+  /* ---------- layout ---------- */
+  const TABLET = matchMedia('(min-width: 700px) and (min-height: 700px)');   // iPad: the board grows to fill the screen
+  const SIDEWAYS = matchMedia('(min-width: 700px) and (min-height: 700px) and (orientation: landscape)');
+  function layout() {
+    const big = TABLET.matches, W = document.documentElement.clientWidth;
+    if (SIDEWAYS.matches) {   // on its side: the board sits between the two side groups and takes the height
+      const hf = document.querySelector('.app > .hf'), below = hf ? hf.getBoundingClientRect().bottom + window.scrollY : 120;
+      const bw = Math.max(260, Math.min(820, W * 0.52, window.innerHeight - below - 30));
+      document.documentElement.style.setProperty('--bw', Math.floor(bw) + 'px');
+      return bw / (S.settings.size + 2 * LanternBoard.PAD);
+    }
+    const vw = Math.min(W, big ? 880 : 640) - 16;
+    const top = $('wrap').getBoundingClientRect().top + window.scrollY;
+    const room = window.innerHeight - top - (big ? 120 : 92);   // leave room for the buttons below
+    const bw = Math.max(260, Math.min(big ? 820 : 600, vw, Math.max(room, Math.min(vw, 340))));
+    document.documentElement.style.setProperty('--bw', Math.floor(bw) + 'px');
+    return bw / (S.settings.size + 2 * LanternBoard.PAD);
+  }
+  let rsz;
+  window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { const px = layout(); if (board) board.setPx(px); }, 120); });
+  // the header's web font can arrive after the first layout and change its height: measure once more then
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { const px = layout(); if (board) board.setPx(px); });
+
+  /* ---------- top bar ---------- */
+  function renderPickers() {
+    $('sizes').innerHTML = SIZES.map((s) => `<button data-size="${s}" aria-pressed="${s === S.settings.size}">${s}×${s}</button>`).join('');
+    $('diffs').innerHTML = DIFFS.map((d) => `<button data-diff="${d}" aria-pressed="${d === S.settings.diff}">${DIFF_NAME[d]}</button>`).join('');
+    $('modes').innerHTML = [['festival', HOUSE_ICONS.svg('lantern') + ' Festival', '360 ready-made'], ['endless', HOUSE_ICONS.svg('endless') + ' Endless', 'A new one every time']].map(([m, t, ds]) =>
+      `<button class="pm-card${m === S.settings.mode ? ' on' : ''}" role="radio" data-mode="${m}" aria-checked="${m === S.settings.mode}"><span class="nm">${t}</span><span class="ds">${ds}</span></button>`).join('');
+  }
+  $('modes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.dataset.mode === S.settings.mode) return; persist(); S.settings.mode = b.dataset.mode; start(false); });
+  $('sizes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; persist(); S.settings.size = +b.dataset.size; start(false); });
+  $('diffs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; persist(); S.settings.diff = b.dataset.diff; start(false); });
+
+  const fmt = (ms) => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  function refresh() {
+    const r = board.res;
+    $('timer').textContent = fmt(elapsed);
+    $('best').innerHTML = (S.best[key] ? 'Best ' + fmt(S.best[key]) : '') + (endless() ? (S.best[key] ? ' · ' : '') + HOUSE_ICONS.svg('endless') + ' ' + ((S.endless[base()] || 0) + (game.solved ? 0 : 1)) : '');
+    $('left').textContent = game.solved ? 'Festival lit!' : r.dark === 0 ? 'Every square lit' : r.dark + (r.dark === 1 ? ' dark square' : ' dark squares');
+    $('undoBtn').disabled = locked || !undo.length;
+    $('restartBtn').disabled = locked;
+    $('hintBtn').disabled = locked || game.solved;
+    soundIcon();
+  }
+  function soundIcon() {
+    const on = S.settings.sound, b = $('soundBtn');
+    b.setAttribute('aria-label', on ? 'Sound on' : 'Sound off');
+    b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>${on
+      ? '<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+      : '<path d="M16 9.5l5 5M21 9.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}</svg>`;
+  }
+
+  /* ---------- timer ---------- */
+  const running = () => !locked && !waiting && game && !game.solved && !document.hidden && $('how').hidden && $('settings').hidden;
+  setInterval(() => {
+    const now = performance.now();
+    if (running() && lastTick) elapsed += now - lastTick;
+    lastTick = now;
+    $('timer').textContent = fmt(elapsed);
+  }, 250);
+  setInterval(() => { if (running()) persist(); }, 4000);
+  document.addEventListener('visibilitychange', () => { lastTick = performance.now(); if (document.hidden && game) persist(); });
+
+  /* ---------- moves ---------- */
+  const stateOf = (i) => (board.lamps[i] ? 1 : board.dots[i] ? 2 : 0);
+  function setState(i, v) { board.lamps[i] = v === 1 ? 1 : 0; board.dots[i] = v === 2 ? 1 : 0; }
+  const score = (r) => ({ conf: r.nConf, over: r.over, ok: Object.values(r.wall).filter((s) => s === 'ok').length });
+
+  /* apply a list of [i, before, after]; feedback sounds; win check */
+  function commit(changes, opt = {}) {
+    if (!changes.length) return;
+    const before = score(board.res);
+    for (const [i, , a] of changes) setState(i, a);
+    const origin = opt.origin ?? changes[changes.length - 1][0];
+    const r = board.update(origin);
+    if (!opt.undoing) undo.push(changes);
+    const after = score(r);
+    if (opt.sound) opt.sound();
+    if (S.settings.marks && !opt.undoing) {
+      if (after.conf > before.conf || after.over > before.over) setTimeout(() => SND.boop(), 90);
+      else if (after.ok > before.ok) { SND.chime(0.12); SND.buzz('light', 0.13); }   // a number has just enough lanterns
+    }
+    persist(); refresh();
+    if (r.done) win();
+  }
+
+  function toggleLamp(i) {
+    if (locked || p.cells[i] !== Akari.WHITE) return;
+    const b = stateOf(i), a = b === 1 ? 0 : 1;
+    if (a === 1) lastPlaced = i;
+    SND.buzz('select');
+    commit([[i, b, a]], { sound: () => (a === 1 ? SND.pomf() : SND.unpomf()) });
+  }
+  function toggleDot(i) {
+    if (locked || p.cells[i] !== Akari.WHITE) return;
+    const b = stateOf(i), a = b === 2 ? 0 : 2;
+    SND.buzz('select');
+    commit([[i, b, a]], { sound: () => SND.tick() });
+  }
+
+  $('undoBtn').addEventListener('click', () => {
+    if (locked || !undo.length) return;
+    const ch = undo.pop();
+    SND.buzz('light');
+    commit(ch.map(([i, b, a]) => [i, a, b]).reverse(), { undoing: true, sound: () => SND.tick() });
+  });
+  $('restartBtn').addEventListener('click', () => {
+    if (locked) return;
+    const ch = [];
+    for (let i = 0; i < N(); i++) if (stateOf(i)) ch.push([i, stateOf(i), 0]);
+    if (ch.length) { SND.buzz('light'); commit(ch, { origin: null, sound: () => SND.unpomf() }); }
+  });
+  $('newBtn').addEventListener('click', () => { closeWin(); start(true); });
+
+  /* ---------- hint: one gentle next step, no penalty ----------
+     A wrong mark comes first: a lantern that isn't in the answer comes down, or a dot on a square
+     that needs a lantern is cleared. Otherwise the logic solver (engine.js) starts from the player's
+     marks and the hint hangs one lantern it is forced to place, the one nearest the player's lanterns.
+     If the solver can't force one, a lantern from the answer is used instead. */
+  let solFor = null, sol = null;
+  function answer() {
+    if (solFor !== p) { solFor = p; const r = Akari.solve(p, 3); sol = r.solved ? r.st : null; }
+    return sol;
+  }
+  const HINT_WHY = {
+    'number needs all': 'That number needs a lantern here.',
+    'only light': 'Only a lantern here can light that square.',
+    'shared neighbours': 'Those two numbers share a lantern here.',
+  };
+  let tipT = 0;
+  function tip(msg) {
+    const t = $('tip');
+    if (t.dataset.base == null) t.dataset.base = t.textContent;
+    t.textContent = msg; t.classList.add('on');
+    clearTimeout(tipT);
+    tipT = setTimeout(() => { t.textContent = t.dataset.base; t.classList.remove('on'); }, 3200);
+  }
+  function pulse(i) {
+    const n = p.n, r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    r.setAttribute('class', 'hintpulse');
+    r.setAttribute('x', (i % n) + 0.06); r.setAttribute('y', ((i / n) | 0) + 0.06);
+    r.setAttribute('width', 0.88); r.setAttribute('height', 0.88); r.setAttribute('rx', 0.22);
+    board.svg.appendChild(r);
+    setTimeout(() => r.remove(), 2000);
+  }
+  function hint() {
+    if (locked || waiting || press || !game || game.solved) return;
+    const A = answer(); if (!A) return;
+    SND.unlock();
+    const n = p.n, mine = p.whites.filter((j) => board.lamps[j]);
+    const anchors = lastPlaced != null && board.lamps[lastPlaced] ? [lastPlaced, ...mine] : mine;
+    const far = (i) => anchors.length ? Math.min(...anchors.map((j) => Math.abs(((i / n) | 0) - ((j / n) | 0)) + Math.abs((i % n) - (j % n)))) : 0;
+    const nearest = (list) => list.map((i, k) => [far(i), k, i]).sort((x, y) => x[0] - y[0] || x[1] - y[1])[0][2];
+    let i, a, msg;
+    const wrongLamps = mine.filter((j) => A[j] !== 1);
+    const wrongDots = p.whites.filter((j) => board.dots[j] && !board.lamps[j] && A[j] === 1);
+    if (wrongLamps.length) { i = nearest(wrongLamps); a = 0; msg = 'That lantern doesn’t belong there, so it came down.'; }
+    else if (wrongDots.length) { i = nearest(wrongDots); a = 0; msg = 'That square needs a lantern after all, so the dot is gone.'; }
+    else {
+      const given = [];
+      for (const j of p.whites) if (board.lamps[j]) given.push([j, 1]); else if (board.dots[j]) given.push([j, 2]);
+      const r = Akari.solve(p, 3, { given, trace: true }), why = {};
+      const forced = [];
+      if (!r.bad) for (const t of r.trace) if (t.lv > 0 && t.v === 1 && !board.lamps[t.cell] && !(t.cell in why)) { why[t.cell] = t.why; forced.push(t.cell); }
+      if (forced.length) { i = nearest(forced); msg = HINT_WHY[why[i]] || 'A lantern has to go here.'; }
+      else {
+        const left = p.whites.filter((j) => A[j] === 1 && !board.lamps[j]);
+        if (!left.length) return;
+        i = nearest(left); msg = 'A lantern goes here.';
+      }
+      a = 1;
+    }
+    game.hints = (game.hints || 0) + 1;
+    if (a === 1) lastPlaced = i;
+    pulse(i);
+    tip(msg);
+    SND.buzz('select');
+    commit([[i, stateOf(i), a]], { sound: () => SND.hint() });
+  }
+  $('hintBtn').addEventListener('click', hint);
+
+  /* ---------- pointer input ----------
+     Tap: lantern. Long-press (touch or mouse): dot, then drag to dot more squares.
+     Right-click: handled only by "contextmenu", so it toggles exactly once. */
+  let press = null, lastPointer = 'mouse';
+  const svg = $('board');
+  svg.addEventListener('pointerdown', (e) => {
+    lastPointer = e.pointerType;
+    if (e.button !== 0 || !e.isPrimary || locked) return;
+    if (press) endPress(null, true);   // a finger lift the phone never reported: close that press first
+    const i = board.cellAt(e.clientX, e.clientY);
+    if (i < 0 || p.cells[i] !== Akari.WHITE) return;
+    SND.unlock();
+    e.preventDefault();
+    try { svg.setPointerCapture(e.pointerId); } catch (_) { /* fine */ }
+    press = { i, id: e.pointerId, x: e.clientX, y: e.clientY, long: false, cancelled: false, mode: 0, batch: [], seen: new Set([i]) };
+    press.timer = setTimeout(() => {
+      if (!press || press.cancelled) return;
+      press.long = true;
+      if (board.lamps[press.i]) { press.cancelled = true; return; }   // long-press on a lantern does nothing
+      press.mode = board.dots[press.i] ? 0 : 2;
+      dotPaint(press.i);
+      if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) { /* fine */ }
+    }, LONG_MS);
+  });
+  function dotPaint(i) {
+    const b = stateOf(i);
+    if (b === 1 || b === press.mode) return;
+    setState(i, press.mode); press.batch.push([i, b, press.mode]);
+    board.update(i); SND.tick(); SND.buzz('select');
+  }
+  svg.addEventListener('pointermove', (e) => {
+    if (!press || e.pointerId !== press.id) return;
+    const i = board.cellAt(e.clientX, e.clientY);
+    if (press.long) {
+      if (i >= 0 && !press.seen.has(i) && p.cells[i] === Akari.WHITE) { press.seen.add(i); dotPaint(i); }
+    } else if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > board.centre(0).cell * 0.55) {
+      press.cancelled = true; clearTimeout(press.timer);
+    }
+  });
+  function endPress(e, cancel) {
+    if (!press || (e && e.pointerId !== press.id)) return;
+    clearTimeout(press.timer);
+    const pr = press; press = null;
+    if (pr.long) {
+      if (pr.batch.length) { undo.push(pr.batch); const r = board.res; persist(); refresh(); if (r.done) win(); }
+      return;
+    }
+    if (!cancel && !pr.cancelled) toggleLamp(pr.i);
+  }
+  svg.addEventListener('pointerup', (e) => endPress(e, false));
+  svg.addEventListener('pointercancel', (e) => endPress(e, true));
+  // nothing stays pressed in the background (a press left open kept Hint from answering)
+  addEventListener('blur', () => endPress(null, true));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) endPress(null, true); });
+  svg.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    // a touch long-press also fires contextmenu on some phones: the long-press already made the dot
+    if (lastPointer === 'touch' || lastPointer === 'pen' || press) return;
+    const i = board.cellAt(e.clientX, e.clientY);
+    if (i >= 0) { SND.unlock(); toggleDot(i); }
+  });
+
+  /* ---------- keyboard ---------- */
+  let cursor = null;
+  svg.addEventListener('focus', () => { if (cursor == null) { cursor = p.whites[0]; } board.setCursor(cursor); });
+  svg.addEventListener('blur', () => board.setCursor(null));
+  svg.addEventListener('pointerdown', () => { cursor = null; setTimeout(() => board.setCursor(null)); });
+  svg.addEventListener('keydown', (e) => {
+    const n = p.n;
+    if (cursor == null) cursor = p.whites[0];
+    const mv = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+    if (mv) {
+      e.preventDefault();
+      const r = Math.min(n - 1, Math.max(0, ((cursor / n) | 0) + mv[0])), c = Math.min(n - 1, Math.max(0, (cursor % n) + mv[1]));
+      cursor = r * n + c; board.setCursor(cursor); return;
+    }
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); SND.unlock(); toggleLamp(cursor); }
+    else if (e.key === 'd' || e.key === 'D' || e.key === '.' || e.key === 'x') { e.preventDefault(); SND.unlock(); toggleDot(cursor); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && $('how').hidden) { e.preventDefault(); $('undoBtn').click(); }
+    if (e.key === 'Escape') { if (!$('settings').hidden) closeSettings(); else if (!$('win').hidden) closeWin(); }
+  });
+
+  /* ---------- the win ---------- */
+  let winTimers = [];
+  const later = (ms, f) => winTimers.push(setTimeout(f, ms));
+  function win() {
+    if (locked || game.solved) return;
+    locked = true; game.solved = true;
+    const ms = Math.round(elapsed), prevBest = S.best[key], isBest = !prevBest || ms < prevBest;
+    if (isBest) S.best[key] = ms;
+    S.wins = (S.wins || 0) + 1;   // read by the Arcade page
+    if (endless()) S.endless[base()] = (S.endless[base()] || 0) + 1;
+    persist(); refresh();
+    const n = p.n, last = lastPlaced ?? p.whites.find((i) => board.lamps[i]);
+    const lr = (last / n) | 0, lc = last % n;
+    const dist = (i) => Math.hypot(((i / n) | 0) - lr, (i % n) - lc);
+    const card = () => { showWin(ms, isBest, prevBest); SND.buzz('success'); };   // the very end of the win show
+    SND.buzz('medium', 0.05);   // solved (just after the last lantern's tick)
+    board.marks = true;
+    const lampSq = p.whites.filter((i) => board.lamps[i]);
+    lampSq.forEach((i) => board.sq[i].classList.add('ember'));
+    // the board goes back to dusk so the lanterns glow; lanterns beam
+    const toDusk = () => { board.joy = true; board.dusk = true; board.lampState = []; board.update(null, { instant: true }); };
+    if (reduced) { board.svg.classList.add('dusk'); toDusk(); later(500, card); return; }
+    // Sky Full of Fireworks, Jaime's Sound Lab pick, starts with the finale (below) so its booms land
+    // with the bursts; started once (a skip before then starts it with the card)
+    let sounded = false;
+    // the finale's first beat (every lantern flares at once, on the first mortar thump), then the fireworks'
+    // booms (Sky Full of Fireworks starts 10 ms in), the last and biggest one heavy
+    const fireSound = () => { if (!sounded) { sounded = true;
+      [['medium', 0.01], ['light', 0.49], ['light', 0.89], ['light', 1.16], ['medium', 1.54], ['heavy', 2.04]].forEach(([k, at]) => SND.buzz(k, at));
+      SND.win(); } };
+    // tap or key during the show: straight to the lit board and the card
+    armSkip(() => {
+      winTimers.forEach(clearTimeout); winTimers = [];
+      $('sky').innerHTML = ''; $('fx').innerHTML = '';
+      board.svg.querySelectorAll('.twinkles, .flares').forEach((g) => g.remove());
+      board.svg.classList.add('dusk'); toDusk(); fireSound(); card();
+    });
+    const STEP = 70, svgEl = (t, c) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); if (c) e.setAttribute('class', c); return e; };
+    const tw = svgEl('g', 'twinkles'), fl = svgEl('g', 'flares');
+    board.svg.insertBefore(tw, board.svg.querySelector('.lamps'));
+    board.svg.insertBefore(fl, board.svg.querySelector('.lamps'));
+    let maxD = 0;
+    for (const i of p.whites) {
+      const d = dist(i), r = (i / n) | 0, c = i % n;
+      maxD = Math.max(maxD, d);
+      board.sq[i].style.setProperty('--wd', d.toFixed(2));
+      if (board.lamps[i]) continue;
+      // the lit square dissolves into tiny twinkles
+      for (let k = 0; k < 3; k++) {
+        const x = c + 0.2 + Math.random() * 0.6, y = r + 0.2 + Math.random() * 0.6, z = 0.08 + Math.random() * 0.07;
+        const sp = svgEl('path', 'twk' + (k === 1 ? ' gold' : ''));
+        sp.setAttribute('d', Art.sparkle(x, y, z).match(/d="([^"]+)"/)[1]);
+        sp.style.animationDelay = (d * STEP + 120 + Math.random() * 260).toFixed(0) + 'ms';
+        tw.appendChild(sp);
+      }
+    }
+    board.svg.classList.add('dusk');
+    // the flare chase: a bright pulse hops lantern to lantern, from the last one hung, each flaring as it lands
+    const order = [last], left = lampSq.filter((i) => i !== last);
+    const at = (i) => [i % n + 0.5, ((i / n) | 0) + 0.5];
+    while (left.length) {
+      const [x0, y0] = at(order[order.length - 1]);
+      let bi = 0, bd = Infinity;
+      left.forEach((j, k) => { const [x, y] = at(j), dd = (x - x0) ** 2 + (y - y0) ** 2; if (dd < bd) { bd = dd; bi = k; } });
+      order.push(left.splice(bi, 1)[0]);
+    }
+    const HOP = Math.max(45, Math.min(100, 1200 / order.length)), c0 = 300;   // a quick chase, so the fireworks come sooner (Jaime)
+    const flare = (i, big) => {
+      const [x, y] = at(i), ring = svgEl('circle', 'flarering' + (big ? ' big' : ''));
+      ring.setAttribute('cx', x); ring.setAttribute('cy', y); ring.setAttribute('r', 0.62);
+      fl.appendChild(ring); setTimeout(() => ring.remove(), 800);
+      board.lampEl[i].innerHTML = `<g class="inner">${Art.lanternGlow() + Art.lantern('joy', { sw: board.sw, glow: false })}</g>`;
+      board.lampState[i] = 'joy';
+      const lg = board.lampEl[i]; lg.classList.remove('pop', 'cheer', 'flare'); lg.getBoundingClientRect(); lg.classList.add('flare');
+    };
+    const spark = svgEl('g', 'chasespark');
+    spark.innerHTML = '<circle r="0.2" fill="#fff6d8"/>' + Art.sparkle(0, 0, 0.3, '#ffe08a');
+    order.forEach((i, k) => later(c0 + k * HOP, () => {
+      flare(i, false);
+      const nx = order[k + 1];
+      if (nx == null) { spark.remove(); return; }
+      if (!spark.parentNode) fl.appendChild(spark);
+      const [x0, y0] = at(i), [x1, y1] = at(nx);
+      spark.animate([{ transform: `translate(${x0}px, ${y0}px) scale(.7)` }, { transform: `translate(${(x0 + x1) / 2}px, ${(y0 + y1) / 2 - 0.35}px) scale(1.15)` }, { transform: `translate(${x1}px, ${y1}px) scale(.7)` }],
+        { duration: HOP, easing: 'ease-in-out', fill: 'forwards' });
+    }));
+    const chaseEnd = c0 + order.length * HOP;
+    // the finale: every lantern flares at once, the sky fills and the fireworks sound starts (its first
+    // mortar thump); the bursts go off on its booms. js/winsound.js fires rockets at 0, 0.35, 0.7, 1.0
+    // and 1.4 s that burst at + 0.03 + rise: 0.48, 0.88, 1.15, 1.53 and 2.03 s (the last one the big one).
+    const t1 = Math.max(maxD * STEP + 450, chaseEnd + 40);
+    // (the sound and its buzzes start first: the bursts below are timed from now, not from after the drawing)
+    later(t1, () => { fireSound(); toDusk(); lampSq.forEach((i) => flare(i, true)); skyFlight(); });
+    const BOOMS = [[480, 2], [880, 3], [1150, 2], [1530, 3], [2030, 4]];   // [ms after the sound starts, bursts]
+    let k = 0, lastBurst = 0;
+    for (const [b, count] of BOOMS) for (let j = 0; j < count; j++, k++) {
+      const kk = k; lastBurst = t1 + b + j * 80;   // a volley: the first on the boom, the rest just after
+      later(lastBurst, () => firework(kk));
+    }
+    // and smaller ones in between and around the booms (Jaime: "a few more fireworks... a little faster"),
+    // starting with the sound's first rocket, so the sky is never empty for long
+    [150, 300, 620, 760, 1010, 1300, 1400, 1700, 1820, 1950, 2230, 2380, 2520].forEach((b, j) => later(t1 + b, () => firework(j, true)));
+    later(lastBurst + 1050, card);
+  }
+
+  /* tap-to-skip: the first pointerdown or key during the show finishes it; the click that follows is swallowed */
+  let skipOff = null;
+  function armSkip(finish) {
+    disarmSkip();
+    const onSkip = (e) => {
+      disarmSkip();
+      if (e.type === 'keydown') e.preventDefault();
+      const eat = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+      addEventListener('click', eat, { capture: true, once: true });
+      setTimeout(() => removeEventListener('click', eat, { capture: true }), 600);
+      finish();
+    };
+    addEventListener('pointerdown', onSkip, true); addEventListener('keydown', onSkip, true);
+    skipOff = () => { removeEventListener('pointerdown', onSkip, true); removeEventListener('keydown', onSkip, true); };
+  }
+  function disarmSkip() { if (skipOff) { skipOff(); skipOff = null; } }
+
+  /* a sky of coral sky lanterns rises from the bottom of the screen right up past the top */
+  function skyFlight() {
+    const sky = $('sky'), W = window.innerWidth, H = window.innerHeight;
+    const N = Math.round(Math.max(18, Math.min(26, W * H / 13000)));   // about 40% of the old 44-60 (Jaime: too many)
+    // a lantern's paper body is about half its box: body ~40-70 px on a phone, a little more on a big screen
+    const body = Math.max(48, Math.min(76, Math.min(W, H) * 0.145));
+    const cols = [...Array(N).keys()];
+    for (let i = N - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [cols[i], cols[j]] = [cols[j], cols[i]]; }
+    cols.forEach((col, k) => {
+      const d = document.createElement('div'), sc = 0.8 + Math.random() * 0.65, size = body * sc * 1.8;
+      d.className = 'flyer';
+      d.style.width = d.style.height = size + 'px';
+      d.innerHTML = `<svg viewBox="-0.9 -0.9 1.8 1.8">${Art.flyingLantern(Math.max(0.03, 3.6 / size))}</svg>`;
+      d.firstChild.style.animationDelay = (-Math.random() * 1.6).toFixed(2) + 's';
+      sky.appendChild(d);
+      const x = W * (-0.02 + 1.04 * (col + Math.random()) / N) - size / 2;
+      // some start low, some already part-way up, so the whole screen fills at once
+      const y0 = H + size * 0.1 - (k % 3 === 0 ? Math.random() * H * 0.45 : 0);
+      const drift = (Math.random() * 2 - 1) * 30, frames = [];
+      for (let j = 0; j <= 10; j++) {
+        const t = j / 10, y = y0 + (-size * 1.1 - y0) * t;
+        const dx = drift * t + Math.sin(t * Math.PI * 2 + col) * 12;   // a gentle wander as it rises
+        frames.push({ transform: `translate(${(x + dx).toFixed(1)}px, ${(y - size / 2).toFixed(1)}px) scale(${(1 - t * 0.3).toFixed(2)})`, opacity: j === 0 ? 0 : j === 10 ? 0 : 1 });
+      }
+      const an = d.animate(frames, { duration: (2700 + Math.random() * 900) * (y0 / (H + size)), delay: (k / N) * 1600 + Math.random() * 150, easing: 'cubic-bezier(.3,.05,.6,1)', fill: 'both' });
+      an.onfinish = () => d.remove();
+    });
+  }
+  const FW = ['#ffe08a', '#ff9a7a', '#ffd36e', '#fff6d8', '#ffb38a'];
+  /* a big two-ring firework high over the board; they spread across the whole top of the screen */
+  function firework(k = 0, small = false) {
+    const sky = $('sky'), W = window.innerWidth, H = window.innerHeight;
+    const d = document.createElement('div'), size = Math.max(190, Math.min(320, Math.min(W, H) * 0.6)) * (small ? 0.42 + Math.random() * 0.2 : 0.8 + Math.random() * 0.35);
+    d.className = 'firework' + (small ? ' small' : '');
+    d.style.width = d.style.height = size + 'px'; d.style.margin = `${-size / 2}px 0 0 ${-size / 2}px`;
+    const lane = (k * 0.37 + (small ? 0.19 : 0)) % 1;   // walk the bursts left/right across the screen (the small ones in the gaps)
+    d.style.left = (W * (0.1 + 0.8 * lane)) + 'px';
+    d.style.top = (H * (small ? 0.08 + Math.random() * 0.6 : 0.12 + Math.random() * 0.48)) + 'px';
+    const c1 = FW[(Math.random() * FW.length) | 0], c2 = FW[(FW.indexOf(c1) + 2) % FW.length];
+    d.innerHTML = `<svg viewBox="-50 -50 100 100">${Art.firework(0, 0, 46, c1, 14 + ((Math.random() * 4) | 0))}<g transform="rotate(${(Math.random() * 30) | 0})">${Art.firework(0, 0, 27, c2, 9)}</g></svg>`;
+    sky.appendChild(d);
+    setTimeout(() => d.remove(), 1400);
+  }
+
+  // the win card sits in the middle of the board, kept on screen
+  function cardOverBoard(card, board) {
+    if (!card || !board) return;
+    card.style.translate = "";
+    if (!card.offsetWidth) return;
+    const p = card.offsetParent, o = p ? p.getBoundingClientRect() : { left: 0, top: 0 };
+    const b = board.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
+    if (!b.height || h > innerHeight - 16) return;
+    const x = Math.max(8, Math.min(innerWidth - w - 8, b.left + b.width / 2 - w / 2));
+    const y = Math.max(8, Math.min(innerHeight - h - 8, b.top + b.height / 2 - h / 2));
+    card.style.translate = `${Math.round(x - o.left - card.offsetLeft)}px ${Math.round(y - o.top - card.offsetTop)}px`;
+  }
+  const winOverBoard = () => cardOverBoard($('win').querySelector('.wincard'), $('board'));
+  addEventListener("resize", winOverBoard);
+
+  function showWin(ms, isBest, prevBest) {
+    $('winLantern').innerHTML = Art.lantern('joy', { sw: 0.05 });
+    $('winInfo').textContent = `${p.n}×${p.n} · ${DIFF_NAME[S.settings.diff]}${endless() ? ' · Endless ' + S.endless[base()] : ''} · ${fmt(ms)}${game.hints ? ' · ' + game.hints + (game.hints === 1 ? ' hint' : ' hints') : ''}`;
+    $('winBest').innerHTML = isBest ? (prevBest ? HOUSE_ICONS.svg('star') + ' New best time!' : HOUSE_ICONS.svg('star') + ' Your first time on this board!') : 'Best ' + fmt(prevBest);
+    disarmSkip();
+    $('win').hidden = false; winOverBoard();
+    $('winNext').focus();
+  }
+  function closeWin() {
+    disarmSkip();
+    winTimers.forEach(clearTimeout); winTimers = [];
+    $('win').hidden = true;
+  }
+  $('winAdmire').addEventListener('click', closeWin);
+  $('winNext').addEventListener('click', () => { closeWin(); start(true); });
+  $('win').addEventListener('click', (e) => { if (e.target.id === 'win') closeWin(); });
+
+  /* ---------- settings, sound, help ---------- */
+  function openSettings() { $('optMarks').checked = S.settings.marks; $('optSound').checked = S.settings.sound; $('settings').hidden = false; $('setClose').focus(); }
+  function closeSettings() { $('settings').hidden = true; lastTick = performance.now(); }
+  $('setBtn').addEventListener('click', openSettings);
+  $('setClose').addEventListener('click', closeSettings);
+  $('settings').addEventListener('click', (e) => { if (e.target.id === 'settings') closeSettings(); });
+  $('optMarks').addEventListener('change', (e) => {
+    S.settings.marks = e.target.checked; save();
+    board.marks = S.settings.marks || game.solved; board.lampState = []; board.update(null, { instant: true });
+  });
+  $('optSound').addEventListener('change', (e) => { setSound(e.target.checked); });
+  function setSound(on) { S.settings.sound = on; SND.set(on); save(); soundIcon(); if (on) { SND.unlock(); SND.tick(); } }
+  $('soundBtn').addEventListener('click', () => setSound(!S.settings.sound));
+  const openHow = () => HowTo.open(() => { S.settings.seenHow = true; save(); lastTick = performance.now(); svg.focus({ preventScroll: true }); });
+  $('helpBtn').addEventListener('click', openHow);
+  $('setHow').addEventListener('click', () => { closeSettings(); openHow(); });
+
+  /* ---------- decorations ---------- */
+  function decorate() {
+    $('logo').innerHTML = Art.lantern('lit', { sw: 0.055, glow: false });
+    const w = Math.max(document.documentElement.clientWidth, 320), L = $('lights');
+    L.setAttribute('viewBox', `0 0 ${w} 44`);
+    L.innerHTML = Art.lightString(-10, 2, w + 10, 2, { sag: 6, gap: 26, r: 3.2, lanterns: 4 });
+    L.querySelectorAll('.bk').forEach((c, k) => { c.classList.add('bulb'); c.style.animationDelay = (k * 0.74 % 2.8).toFixed(2) + 's'; });
+  }
+  window.addEventListener('resize', decorate);
+
+  decorate();
+  start(false);
+  if (!S.settings.seenHow) openHow();
+})();
+// the house soft tap for buttons that make no sound of their own (house-kit.js)
+if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.tick());

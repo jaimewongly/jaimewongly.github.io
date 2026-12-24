@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sunny Stacks</title>
+  <meta name="description" content="A sunny reading-room word game: swipe across wooden letter tiles to find everyday words, with rare words as a bonus.">
+  <meta name="theme-color" content="#fbf5e6">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Sunny Stacks">
+  <meta property="og:description" content="A sunny word game. Swipe across wooden letter tiles to find everyday words, at your own pace or against the clock.">
+  <meta property="og:url" content="https://jaimewongly.github.io/sunny-stacks/">
+  <meta property="og:image" content="https://jaimewongly.github.io/sunny-stacks/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='5' y='8' width='30' height='29' rx='6' fill='%2395602a' stroke='%237a4e32' stroke-width='2.5'/%3E%3Crect x='5' y='4' width='30' height='29' rx='6' fill='%23dba45a' stroke='%237a4e32' stroke-width='2.5'/%3E%3Ctext x='20' y='27' text-anchor='middle' font-family='Arial Rounded MT Bold,Nunito,Arial,sans-serif' font-weight='900' font-size='22' fill='%234a2a10'%3ES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/house-frame.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=20261224fit">
+</head>
+<body>
+  <!-- the reading room: a softly blurred photo behind the game -->
+  <div class="scene" aria-hidden="true"></div>
+
+  <main class="app">
+
+    <!-- Start screen: the wooden-tile logo, with the house buttons in its top corners -->
+    <section id="menu" class="screen menu" aria-labelledby="title">
+      <header class="hf hf-bare">
+        <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn help-btn" type="button" aria-label="How to play">?</button></div>
+        <span aria-hidden="true"></span>
+        <div class="hf-side hf-r"><button class="hf-btn settings-btn" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
+      </header>
+      <h1 id="title" class="title" data-title="Sunny Stacks">Sunny Stacks</h1>
+      <p class="tagline">Swipe across the wooden tiles to find words.</p>
+
+      <fieldset class="cards" id="pace-kind">
+        <legend>How do you want to play?</legend>
+        <label class="pick"><input type="radio" name="pace-kind" value="timed" checked><span class="nm"><i data-hi="timer"></i>Timed</span><span class="ds">Quick rounds, fresh boards</span></label>
+        <label class="pick"><input type="radio" name="pace-kind" value="relaxed"><span class="nm"><i data-hi="endless"></i>Relaxed</span><span class="ds">No clock. Take your time.</span></label>
+      </fieldset>
+      <fieldset class="cards chips" id="pace-len">
+        <legend>Clock</legend>
+        <label class="pick"><input type="radio" name="pace" value="90" checked><span class="nm">1:30</span></label>
+        <label class="pick"><input type="radio" name="pace" value="180"><span class="nm">3:00</span></label>
+      </fieldset>
+      <fieldset class="cards chips">
+        <legend>Board</legend>
+        <label class="pick"><input type="radio" name="size" value="4" checked><span class="nm">4 × 4</span></label>
+        <label class="pick"><input type="radio" name="size" value="5"><span class="nm">5 × 5</span></label>
+      </fieldset>
+
+      <button id="play" class="btn btn-primary btn-play" type="button" disabled>Loading words…</button>
+      <button id="daily" class="btn btn-daily" type="button" disabled><i data-hi="daily"></i> Today's board</button>
+      <p id="menu-best" class="best"></p>
+      <p id="daily-note" class="best daily-note"></p>
+      <div class="menu-sunny" aria-hidden="true" data-sunny="read"></div>
+    </section>
+
+    <!-- Game screen -->
+    <section id="game" class="screen game" hidden>
+      <header class="hf">
+        <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn help-btn" type="button" aria-label="How to play">?</button></div>
+        <h1 class="hf-plate"><span class="hf-name">Sunny Stacks</span><span class="hf-tag">a word-finding game</span><span class="hf-orn" aria-hidden="true" data-sunny="orn"></span></h1>
+        <div class="hf-side hf-r"><button class="hf-btn settings-btn" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
+      </header>
+      <div class="hud" role="group" aria-label="Clock, words and score">
+        <div class="hud-item hud-clock"><span id="timer" class="hud-value">1:30</span></div>
+        <div class="hud-item"><span class="hud-label">Words</span><span id="count" class="hud-value">0</span></div>
+        <div class="hud-item score-item" id="score-item"><span class="hud-label">Score</span><span id="score" class="hud-value">0</span><span class="best-badge" aria-hidden="true">New best!</span></div>
+      </div>
+
+      <div class="play-area">
+        <div class="board-wrap">
+          <div id="current" class="current" aria-live="polite"><span class="current-word"></span><span class="current-note"></span></div>
+          <div id="board" class="board" role="application" aria-label="Letter grid. Type letters and press Enter to make a word.">
+            <svg id="trail" class="trail" aria-hidden="true"><polyline class="ribbon" points=""/><polyline class="ribbon-shine" points=""/></svg>
+          </div>
+          <div class="board-buttons">
+            <button id="clear" class="btn" type="button">Clear</button>
+            <button id="enter" class="btn btn-primary" type="button">Enter</button>
+          </div>
+        </div>
+
+        <aside class="words-panel" aria-label="Words found">
+          <h2 class="panel-title">Found</h2>
+          <div class="panel-sunny" aria-hidden="true" data-sunny="peek"></div>
+          <p class="panel-legend"><i data-hi="gem"></i> rare word, +1 bonus</p>
+          <ul id="found" class="word-list"></ul>
+          <button id="finish" class="btn btn-quiet" type="button">End game</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- End screen: the borrower's card in a library book -->
+    <section id="results" class="screen results" hidden>
+      <header class="hf">
+        <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn help-btn" type="button" aria-label="How to play">?</button></div>
+        <h1 class="hf-plate"><span class="hf-name">Sunny Stacks</span><span class="hf-tag">a word-finding game</span><span class="hf-orn" aria-hidden="true" data-sunny="orn"></span></h1>
+        <div class="hf-side hf-r"><button class="hf-btn settings-btn" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
+      </header>
+      <div class="book">
+        <article class="card">
+          <div class="card-head">
+            <div class="card-lib">Sunny Stacks Reading Room</div>
+            <div class="card-line"><span class="lbl">Title</span><h2 class="results-title">Time's up!</h2></div>
+            <div class="card-line"><span class="lbl">Call no.</span><span id="slip-mode"></span></div>
+            <div class="card-line"><span class="lbl">Borrower</span><span class="hand">You</span></div>
+            <div class="card-line"><span class="lbl">Score</span><p id="results-score" class="results-score"></p></div>
+            <p id="results-best" class="best"></p>
+            <p id="board-best" class="best board-best"></p>
+          </div>
+          <div id="slip-stamp" class="slip-stamp"></div>
+
+          <!-- the board you played, as the card's top section: tap a missed word below to see it here -->
+          <section class="peek" aria-label="The board you played">
+            <span class="peek-title" aria-hidden="true">Board</span>
+            <div id="peek" class="board peek-board"></div>
+            <p id="peek-label" class="peek-label" aria-live="polite"></p>
+          </section>
+
+          <div class="due-head" aria-hidden="true"><span>Date due</span><span>Word borrowed <span id="found-count"></span></span><span>Points</span></div>
+          <ul id="results-found" class="due-list" aria-label="Words you found"></ul>
+
+          <section class="shelf">
+            <h3>Still on the shelf <span id="missed-count"></span></h3>
+            <p class="hint">The longest ones are highlighted. Tap a word to see it on the board.</p>
+            <ul id="results-missed" class="shelf-list"></ul>
+          </section>
+        </article>
+        <div class="pocket" aria-hidden="true">
+          <b>Sunny Stacks Reading Room</b>
+          <small>Please return on or before the last date stamped</small>
+        </div>
+      </div>
+      <div class="results-buttons">
+        <button id="again" class="btn btn-primary" type="button">New board</button>
+        <button id="same" class="btn" type="button">Same board again</button>
+        <button id="to-menu" class="btn" type="button">Menu</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- How to play: four little pictures -->
+  <dialog id="how" class="sheet" aria-labelledby="how-title">
+    <h2 id="how-title">How to play</h2>
+    <div class="step"><div class="pic" data-pic="swipe"></div><p><b>Swipe across touching tiles</b>, any direction, even diagonally. You can tap the tiles or type too.</p></div>
+    <div class="step"><div class="pic" data-pic="score"></div><p><b>3 letters or more.</b> Longer words score more: 1 point for 3 or 4 letters, then 2, 3, 5, and 11 for 8 letters or more.</p></div>
+    <div class="step"><div class="pic" data-pic="gem"></div><p><b>Rare words</b> get a gem and a bonus point. Look for a <b>U</b> next to the <b>Q</b>!</p></div>
+    <div class="step"><div class="pic" data-pic="clock"></div><p><b>Timed</b> rounds are quick: 1:30 or 3:00, then a fresh board. Want no clock? Pick <b>Relaxed</b> and press <b>I'm done</b> when you've had enough.</p></div>
+    <form method="dialog"><button class="btn btn-primary">Got it</button></form>
+  </dialog>
+
+  <!-- Settings -->
+  <dialog id="settings" class="sheet" aria-labelledby="settings-title">
+    <h2 id="settings-title">Settings</h2>
+    <label class="toggle"><input type="checkbox" id="opt-sound"> <span>Sound<small>Wooden toks as you swipe, a chime for each word, and a stamp on your library card.</small></span></label>
+    <form method="dialog"><button class="btn btn-primary">Done</button></form>
+  </dialog>
+
+  <!-- The gentle win card: then "See all the words" opens the library card -->
+  <dialog id="win" class="sheet win-card" aria-labelledby="win-title">
+    <div class="win-sunny" aria-hidden="true" data-sunny="win"></div>
+    <h2 id="win-title">Wonderful words!</h2>
+    <p class="win-line" id="win-line"></p>
+    <div class="win-stats">
+      <span class="pill">Score <b id="win-score">0</b></span>
+      <span class="pill" id="win-long-pill">Longest <b id="win-long"></b></span>
+      <span class="pill" id="win-gem-pill"><i data-hi="gem"></i><b id="win-gems">0</b></span>
+    </div>
+    <p class="win-line win-best" id="win-best"></p>
+    <div class="win-buttons">
+      <button class="btn btn-primary" id="win-new" type="button">New board</button>
+      <button class="btn" id="win-card" type="button">See all the words</button>
+    </div>
+  </dialog>
+
+  <script src="js/house-kit.js?v=2" data-wake-hint="off"></script>
+  <script src="js/house-icons.js?v=2"></script>
+  <script src="js/winfx.js?v=20261224win"></script>
+  <script src="js/winsound.js?v=20261224stamp"></script>
+  <script src="js/sound.js?v=20261224buzz"></script>
+  <script src="js/dictionary.js?v=20261220"></script>
+  <script src="js/hidewords.js?v=20261224hide"></script>
+  <script src="js/board.js?v=20261220fun"></script>
+  <script src="js/sunny.js?v=20261223sun"></script>
+  <script src="js/stamped.js?v=20261224winbuzz"></script>
+  <script src="js/game.js?v=20261224hide"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

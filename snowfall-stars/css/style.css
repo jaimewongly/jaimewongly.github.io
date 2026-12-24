@@ -1,0 +1,260 @@
+/* iPhone: quick taps stay taps, never a double-tap zoom (pinch zoom still works). Rules further down that set
+   their own touch-action (boards, drag areas) still win. */
+html, body, button, a, input, select, textarea, label { touch-action: manipulation; }
+/* Snowfall Stars. A frosty cabin window on a snowy day, house-style chibi pieces. */
+:root {
+  --text: #5a3a26;
+  --muted: #9a7058;
+  --outline: #7a4e32;
+  --page: #e8f1fb;
+  --card: #fffdf9;
+  --line: #cfdcee;
+  --accent: #ffd36a;
+  --shadow: #c3d3e8;
+  --pink: #e8576b;
+  --font: Fredoka, "Trebuchet MS", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+/* nothing may make the page wider than the screen (Snowball pops up a few pixels past the edge of a phone at a win):
+   a wider page gets zoomed out to fit on an iPhone, so the whole game shrinks and jiggles. The page still scrolls up and down. */
+html { overflow-x: hidden; overflow-y: auto; }
+body { overflow-x: clip; overflow-y: visible; }
+body {
+  font-family: var(--font); color: var(--text);
+  /* a snowy village along the foot of the page under a soft winter sky */
+  background: url("../img/scene.svg?v=5") center bottom / max(1200px, 100vw) auto repeat-x fixed,
+    linear-gradient(#d3e3f5, #e8f1fb 55%, #eef4fb) fixed;
+  background-color: var(--page);
+  min-height: 100vh; min-height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font-family: inherit; }
+/* real little snowflakes drifting slowly down behind everything, two layers at two sizes and speeds;
+   on wide screens they keep clear of the column the window sits in */
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image: url("../img/flakes.svg?v=5"), url("../img/flakes.svg?v=5");
+  background-size: 420px 480px, 260px 297px; background-position: 0 0, 130px 90px;
+  animation: drift 60s linear infinite; }
+@keyframes drift { to { background-position: 0 480px, 130px 387px; } }
+@media (min-width: 760px) {
+  body::before { -webkit-mask-image: linear-gradient(90deg, #000 calc(50% - 380px), transparent calc(50% - 300px), transparent calc(50% + 300px), #000 calc(50% + 380px));
+    mask-image: linear-gradient(90deg, #000 calc(50% - 380px), transparent calc(50% - 300px), transparent calc(50% + 300px), #000 calc(50% + 380px)); }
+}
+.app { position: relative; z-index: 1; }
+
+.app { max-width: 640px; margin: 0 auto; padding: 18px 12px 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+/* the house top gap: under a notch the title plate starts 26px below it (no notch: nothing moves); the buttons clear the home bar */
+.app { padding-top: max(12px, calc(env(safe-area-inset-top) + min(12px, env(safe-area-inset-top) * 100))); padding-bottom: max(18px, calc(env(safe-area-inset-bottom) + 10px));
+  padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+@media (min-width: 700px) { .app { padding-top: max(18px, calc(env(safe-area-inset-top) + min(8px, env(safe-area-inset-top) * 100))); } }
+.top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.logo { width: 46px; height: 54px; flex: none; display: block; }
+.logo svg, .winart svg { width: 100%; height: 100%; display: block; overflow: visible; }
+h1 { margin: 0; font-size: 27px; font-weight: 600; line-height: 1.05; white-space: nowrap; color: var(--outline); }
+.sub { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
+.hbtns { display: flex; gap: 6px; }
+button.icon { width: 40px; height: 40px; border-radius: 50%; padding: 0; display: grid; place-items: center; font-size: 18px; font-weight: 700; }
+button.icon svg { width: 22px; height: 22px; }
+
+button {
+  background: var(--card); color: var(--text); border: 2px solid var(--outline);
+  border-radius: 999px; padding: 8px 16px; font-size: 15px; font-weight: 600; cursor: pointer;
+  box-shadow: 0 3px 0 var(--shadow);
+}
+button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--shadow); }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button.primary, button[aria-pressed="true"] { background: var(--accent); }
+button:disabled { opacity: .45; cursor: default; transform: none; }
+
+.pickers { width: 100%; display: flex; flex-direction: column; gap: 7px; align-items: center; }
+/* how to play: three equal mode cards (shared picker pattern: Windows, Endless, Daily), then labelled option rows */
+.pm-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: min(100%, 480px); }
+.pm-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 6px 12px; text-align: left; cursor: pointer;
+  border: 2px solid var(--line); border-radius: 16px; background: var(--card); color: var(--text); box-shadow: none; }
+.pm-card .nm { padding-right: 22px; font-size: 16px; font-weight: 600; line-height: 1.25; }
+.pm-card .ds { font-size: 12.5px; color: var(--muted); line-height: 1.2; font-weight: 500; }
+.pm-card .nm .hi { margin-right: 1px; }
+.pm-card.on { background: var(--accent); border-color: var(--outline); }
+.pm-card.on .ds { color: var(--text); opacity: .8; }
+.pm-card.on::after { content: var(--hi-check); position: absolute; top: 6px; right: 8px; width: 19px; height: 19px; border-radius: 50%;
+  background: var(--outline); color: var(--accent); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+.optrow { display: flex; align-items: center; gap: 8px; width: min(100%, 420px); }
+.optrow[hidden] { display: none; }
+.optrow .lb { flex: 0 0 70px; font-size: 13px; font-weight: 600; color: var(--muted); }
+/* which window: a little stepper (Windows) or today's line (Daily) */
+.levelbar { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14.5px; font-weight: 600; min-height: 34px; }
+.levelbar button { width: 34px; height: 34px; padding: 0; font-size: 18px; line-height: 1; display: grid; place-items: center; }
+.levelbar .solved { color: var(--muted); font-weight: 500; font-size: 13.5px; }
+.levelbar .won { color: #2f8a5b; }
+.seg { display: flex; gap: 4px; padding: 4px; background: var(--card); border: 2px solid var(--line); border-radius: 999px; }
+.seg button { border: 0; box-shadow: none; background: transparent; padding: 6px 12px; font-size: 14.5px; }
+.seg button[aria-pressed="true"] { background: var(--accent); box-shadow: inset 0 0 0 2px var(--outline); }
+
+.status { width: 100%; max-width: var(--bw, 600px); display: flex; align-items: baseline; gap: 10px; font-size: 14px; color: var(--muted); padding: 0 4px; }
+.timer { font-size: 18px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.left { margin-left: auto; }
+
+.boardwrap { margin: 8px 0 6px; position: relative; width: var(--bw, 600px); height: var(--bw, 600px); }
+.board { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; overflow: visible; }
+.board:focus { outline: none; }
+.sbboard .cell .inner { transform-box: fill-box; transform-origin: center; }
+.sbboard .cell.oops .inner { transform: rotate(-12deg); }
+.sbboard .cell.wob .inner { animation: wob .45s ease; }
+@keyframes wob { 0%, 100% { transform: rotate(-12deg); } 25% { transform: rotate(6deg); } 50% { transform: rotate(-20deg); } 75% { transform: rotate(-4deg); } }
+.sbboard .cell.hop .inner { animation: hop .5s ease; }
+@keyframes hop { 40% { transform: translateY(-22%) scale(1.14) rotate(-8deg); } 70% { transform: translateY(2%) scale(.96); } }
+.sbboard .flash rect { fill: rgba(255, 233, 150, .35); stroke: #f2a93a; stroke-width: .09; animation: flash 1.3s ease-in-out 2; pointer-events: none; }
+@keyframes flash { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+.sbboard .cell.pop .inner { animation: settle .5s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes settle { 0% { transform: translateY(-40%) rotate(-25deg) scale(.6); opacity: 0; } 55% { opacity: 1; } 100% { transform: none; } }
+.sbboard .cursor { fill: none; stroke: #e8576b; stroke-width: .07; display: none; pointer-events: none; }
+.sbboard .noroom { animation: blink 1.6s ease-in-out 2; }
+@keyframes blink { 50% { opacity: .35; } }
+
+.fx { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.pom { position: absolute; right: -3%; bottom: -5%; width: 24%; max-width: 130px; aspect-ratio: 1; animation: popup .6s cubic-bezier(.2, 1.5, .4, 1) both; transform-origin: 50% 100%; }
+.pom.out { right: auto; left: 100%; margin-left: -1.5%; bottom: -3%; }
+.pom svg { width: 100%; height: 100%; overflow: visible; display: block; }
+@keyframes popup { 0% { transform: translateY(40%) scale(.3); opacity: 0; } 50% { opacity: 1; } 100% { transform: none; } }
+/* the snow keeps falling after a win, in front of the win card too (taps pass straight through it) */
+.snowfall { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 12; }
+/* the win's snowman (js/snowman.js) stands in the bottom left corner, in front of the page and the card's soft veil */
+.snowman { position: fixed; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 11;
+  transform: translateY(var(--sm-low, 0px)); transition: transform .5s cubic-bezier(.5, 0, .75, .4); }
+.snowman.away { transform: translateY(60vh); }
+.snowman .sm-sway.on { animation: sm-sway 2.5s ease-in-out infinite; }
+@keyframes sm-sway { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
+/* a gentle sparkle in the lit window: small white twinkles that open and close now and then */
+.fx .twk { position: absolute; margin: -6px 0 0 -6px; display: block; transform: scale(0); animation: twk 4s ease-in-out infinite both; }
+.fx .twk svg { width: 100%; height: 100%; display: block; overflow: visible; }
+@keyframes twk { 0%, 34%, 100% { transform: scale(0) rotate(0deg); } 17% { transform: scale(1) rotate(45deg); } }
+@media (prefers-reduced-motion: reduce) { .snowman .sm-sway.on, .fx .twk { animation: none; } }
+.snowfall i { position: absolute; top: -40px; display: block; }
+.snowfall i svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+.notes { position: relative; width: 100%; display: flex; flex-direction: column; gap: 4px; align-items: center; min-height: 44px; }
+.toast { position: absolute; left: 50%; top: -2px; transform: translateX(-50%); width: min(100%, 440px); background: #fff1f3; border: 2px solid #f3b9c3; color: #8a3a48; border-radius: 14px; padding: 8px 12px; font-size: 14.5px; line-height: 1.35; z-index: 4; box-shadow: 0 3px 0 #f3d0d6; animation: slidein .3s ease; }
+.toast[hidden] { display: none; }
+
+.tools { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.hint { margin: 0; font-size: 13px; color: var(--muted); text-align: center; }
+.notes .hint { text-shadow: 0 0 3px #eef4fb, 0 0 6px #eef4fb; }
+.tip { min-height: 2.6em; max-width: 440px; line-height: 1.3; transition: color .2s; }
+.tip.warn { color: #c0405a; font-weight: 600; }
+.tip.help { color: #8a5a10; font-weight: 600; }
+#rule { font-size: 14px; color: var(--text); }
+
+/* dialogs */
+.overlay { position: fixed; inset: 0; background: rgba(60, 70, 110, .32); display: grid; place-items: center; padding: 14px; z-index: 10; }
+.overlay[hidden] { display: none; }
+.overlay.soft { background: rgba(60, 70, 110, .1); }
+.dialog { background: var(--card); color: var(--text); border: 3px solid var(--outline); border-radius: 26px; padding: 18px 20px; width: min(420px, 100%); box-shadow: 0 6px 0 rgba(122, 78, 50, .25); animation: slidein .35s ease; max-height: 100%; overflow: auto; }
+@keyframes slidein { from { transform: translateY(24px); opacity: 0; } }
+.dialog h2 { margin: 0 0 10px; font-size: 24px; color: var(--pink); font-weight: 600; text-align: center; }
+.dialog .row { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+.toggle { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; padding: 8px 0; cursor: pointer; }
+.toggle input { width: 22px; height: 22px; accent-color: var(--pink); margin: 1px 0 0; flex: none; }
+.toggle small { display: block; font-size: 13px; color: var(--muted); }
+
+.how { width: min(440px, 100%); }
+.howstage { display: grid; place-items: center; }
+.howboard { width: min(270px, 72vw); height: min(270px, 72vw); overflow: visible; }
+.howtext { min-height: 66px; margin: 10px 2px 0; font-size: 16px; line-height: 1.35; text-align: center; }
+.howtext b { color: var(--pink); font-weight: 600; }
+.howdots { display: flex; gap: 6px; justify-content: center; margin-top: 8px; }
+.howdots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.howdots i.on { background: var(--pink); }
+.howboard .tag text { font-family: var(--font); font-weight: 600; font-size: .3px; fill: #5a3a26; }
+.howboard .hand { transition: transform .35s ease; }
+
+.wincard { text-align: center; }
+.winart { width: 100px; height: 118px; margin: -4px auto 4px; display: block; }
+.wincard p { margin: 4px 0; font-size: 16px; }
+.winbest { font-weight: 600; }
+
+@media (max-width: 420px) {
+  .app { gap: 8px; }
+  h1 { font-size: 22px; }
+  .sub { font-size: 12px; }
+  .logo { width: 39px; height: 46px; }
+  button.icon { width: 36px; height: 36px; }
+  .seg button { padding: 5px 10px; font-size: 13.5px; }
+  body { background-size: auto 140px, auto; }
+  .tools { gap: 6px; }
+  .tools button { padding: 7px 11px; font-size: 13.5px; }
+  .pm-card .nm { font-size: 15px; }
+  .optrow .lb { flex-basis: 62px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+}
+
+/* three mode cards on a phone: a touch smaller so each name and line fits */
+@media (max-width: 420px) {
+  .pm-modes { gap: 6px; }
+  .pm-card { padding: 6px 8px 7px; border-radius: 13px; }
+  .pm-card .nm { font-size: 14px; padding-right: 16px; }
+  .pm-card .ds { font-size: 11px; }
+  .pm-card.on::after { width: 16px; height: 16px; font-size: 10px; top: 5px; right: 5px; }
+}
+@media (max-width: 359px) {
+  .pm-card { padding: 6px 6px 7px; }
+  .pm-card .nm { font-size: 12.5px; padding-right: 15px; white-space: nowrap; }
+  .pm-card.on::after { width: 14px; height: 14px; font-size: 9px; top: 4px; right: 4px; }
+  .pm-card .ds { font-size: 10.5px; }
+}
+
+/* ---------- iPads: a bigger window (layout() in game.js), the pickers and buttons a little bigger beside it ---------- */
+@media (min-width: 700px) and (min-height: 700px) {
+  .app { max-width: 860px; }
+  .pm-modes { width: min(100%, 580px); }
+  .optrow { width: min(100%, 520px); }
+  .pm-card .nm { font-size: 19px; }
+  .pm-card .ds { font-size: 14.5px; }
+  .optrow .lb { flex-basis: 84px; font-size: 15.5px; }
+  .seg button { font-size: 17px; padding: 8px 15px; }
+  .levelbar { font-size: 17px; }
+  .levelbar button { width: 42px; height: 42px; }
+  .levelbar .solved { font-size: 15.5px; }
+  .status { font-size: 16px; }
+  .timer { font-size: 21px; }
+  .tools button { font-size: 18px; padding: 10px 20px; }
+  .hint { font-size: 15.5px; }
+  #rule { font-size: 16.5px; }
+  .tip, .toast { max-width: 520px; }
+  .toast { width: min(100%, 520px); font-size: 16px; }
+  .wincard { width: min(460px, 100%); }
+  .wincard p { font-size: 18px; }
+  .winart { width: 120px; height: 142px; }
+  body::before { -webkit-mask-image: linear-gradient(90deg, #000 calc(50% - 470px), transparent calc(50% - 420px), transparent calc(50% + 420px), #000 calc(50% + 470px));
+    mask-image: linear-gradient(90deg, #000 calc(50% - 470px), transparent calc(50% - 420px), transparent calc(50% + 420px), #000 calc(50% + 470px)); }
+}
+/* iPads held sideways: everything else in a column on the left, the window fills the right (same test as layout()) */
+@media (min-width: 900px) and (min-height: 700px) and (orientation: landscape) and (pointer: coarse) {
+  .app {
+    max-width: 1400px; min-height: 100dvh; display: grid; grid-template-columns: 460px auto; column-gap: 40px; row-gap: 12px;
+    justify-content: center; align-content: center; grid-template-rows: 1fr auto auto auto auto auto 1fr;
+  }
+  .app > .hf { grid-column: 1; grid-row: 2; }
+  .app > .pickers { grid-column: 1; grid-row: 3; }
+  .app > .levelbar { grid-column: 1; grid-row: 4; }
+  .app > .status { grid-column: 1; grid-row: 5; justify-self: center; max-width: 420px; }
+  .app > .tools { grid-column: 1; grid-row: 6; }
+  .app > .notes { grid-column: 1; grid-row: 7; align-self: start; }
+  .app > .boardwrap { grid-column: 2; grid-row: 1 / -1; align-self: center; margin: 0; }
+  body::before { -webkit-mask-image: none; mask-image: none; }
+}
+
+/* comfier tap areas (2026-12-24): these small buttons look the same, but answer a finger a few pixels beyond their
+   edge, so each is about 40px to tap */
+.seg button, .levelbar button, .tools button { position: relative; }
+.seg button::after { content: ""; position: absolute; inset: -7px -1px; }
+.levelbar button::after, .tools button::after { content: ""; position: absolute; inset: -3px; }
+
+/* iPads held sideways: the round header buttons stay round in the narrow left column (they were squeezed to ovals) */
+@media (min-width: 900px) and (min-height: 700px) and (orientation: landscape) and (pointer: coarse) {
+  .app > .hf .hf-btn { flex: none; }
+}

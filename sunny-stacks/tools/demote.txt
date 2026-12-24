@@ -1,0 +1,23 @@
+# Real words from the common SCOWL sizes that feel too odd to show as "missed".
+# They are still accepted, in the rare tier (gem badge, small bonus).
+# Mostly plurals of letters/pronouns and old-fashioned short words.
+hes
+mes
+mys
+pis
+mas
+dos
+ova
+wot
+qua
+cox
+sac
+sup
+pap
+chi
+ers
+ems
+ens
+thy
+ell
+fer

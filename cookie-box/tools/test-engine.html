@@ -1,0 +1,5 @@
+<!DOCTYPE html><meta charset="utf-8"><title>engine test</title><pre id="out"></pre>
+<script>const _log = []; console.log = (...a) => _log.push(a.join(" "));</script>
+<script src="../js/engine.js"></script>
+<script src="test-engine.js"></script>
+<script>document.getElementById("out").textContent = _log.join("\n");</script>

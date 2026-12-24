@@ -1,0 +1,619 @@
+// Teeny Golf: the world map, playing a hole, saves, the caddie and the cards.
+(() => {
+  'use strict';
+  const PHY = window.TG_PHYS, PH = PHY.PH, ART = window.ART, SND = window.SND;
+  const $ = (id) => document.getElementById(id);
+  const CW = 360, CH = 600, TAU = Math.PI * 2;
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const params = new URLSearchParams(location.search);
+  const MANUAL = params.has('rec');             // test hook: frames are stepped by hand
+  const AIM = { MAX_PX: 150, DEAD_PX: 14 };
+  const SKIP_AFTER = 3;                          // an optional Skip hole shows from par + 3 (never forced)
+
+  // ---------- the worlds on the map (Clock world first; the Bakery is world 10) ----------
+  // sign art and spots come from the artist's manifest (img/manifest.json: worldOrder + mapPositions)
+  const MAP = [
+    { id: 'clock', sign: 'clock', name: 'Cuckoo Workshop' }, { id: 'train', sign: 'train', name: 'Train station' },
+    { id: 'choc', sign: 'chocolate', name: 'Chocolate box' }, { id: 'castle', sign: 'castle', name: 'Castle' },
+    { id: 'tree', sign: 'treetop', name: 'Treetop' }, { id: 'space', sign: 'space', name: 'Space and the moon' },
+    { id: 'tea', sign: 'tea', name: 'Tea party' }, { id: 'harbour', sign: 'harbour', name: 'Harbour' }, { id: 'fair', sign: 'carousel', name: 'Carousel' },
+    { id: 'bakery', sign: 'bakery', name: 'Bakery' },
+    // worlds 11 to 18 add themselves (js/worlds/<id>.js sets order and mapName)
+    ...Object.values(window.TG_WORLDS || {}).filter((w) => w.order > 10).sort((a, b) => a.order - b.order).map((w) => ({ id: w.id, sign: w.sign || w.id, name: w.mapName || w.name })),
+  ];
+  // the first ten spots match the map art; past ten, provisional spots carry on the zigzag until the 18-spot map lands
+  const MAP_POS = [[92, 96], [214, 150], [116, 232], [250, 290], [104, 356], [236, 428], [96, 494], [226, 560], [130, 632], [240, 706],
+    [112, 776], [246, 846], [104, 918], [236, 990], [110, 1062], [244, 1132], [108, 1204], [226, 1276]];   // the 18-spot map art
+  const MAP_H = 1360;   // img/ui/world-map.svg is 360 x 1360
+  const O = '#7a4e32';
+
+  // ---------- saves (a damaged save never stops the game loading) ----------
+  const KEY = 'teeny-golf.v1';
+  let SAVE = {};
+  try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); if (s && typeof s === 'object' && !Array.isArray(s)) SAVE = s; } catch (e) { SAVE = {}; }
+  if (!SAVE.worlds || typeof SAVE.worlds !== 'object') SAVE.worlds = {};
+  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) { /* private mode: play on */ } };
+  function wsave(id) {
+    let w = SAVE.worlds[id];
+    const n = (window.TG_WORLDS[id] || { holes: [] }).holes.length;
+    if (!w || typeof w !== 'object') w = SAVE.worlds[id] = {};
+    if (!Array.isArray(w.scores)) w.scores = [];
+    w.scores = w.scores.slice(0, n).map((v) => (Number.isFinite(v) && v > 0 ? Math.round(v) : null));
+    if (!Number.isInteger(w.at) || w.at < 0 || w.at > n) w.at = 0;
+    if (!Number.isFinite(w.best)) w.best = null;
+    if (w.cur && !(Number.isInteger(w.cur.hole) && Number.isFinite(w.cur.x) && Number.isFinite(w.cur.y) && Number.isInteger(w.cur.strokes))) w.cur = null;
+    return w;
+  }
+
+  // ---------- state ----------
+  const S = {
+    world: null, wid: null, hi: 0, h: null, ball: null, t: 0, strokes: 0,
+    phase: 'ready',    // ready | roll | sinking | card
+    aim: null, trail: [], fx: [], sinkT: 0, flagHop: 0, rollT: 0, from: null,
+  };
+  const prepped = {};
+  function hole(wid, i) {
+    const key = wid + i;
+    if (!prepped[key]) prepped[key] = PHY.prep(JSON.parse(JSON.stringify(window.TG_WORLDS[wid].holes[i])));
+    return prepped[key];
+  }
+
+  // ---------- faces from the Dress-Up Closet (falls back to a plain cream circle) ----------
+  let VISIT = null;
+  function loadVisit() {
+    return new Promise((res) => {
+      if (window.COZY_VISIT) return res(window.COZY_VISIT);
+      const s = document.createElement('script'); s.src = '../dress-up/js/visit.js';
+      s.onload = () => (window.COZY_VISIT ? window.COZY_VISIT.ready.then(() => res(window.COZY_VISIT), () => res(null)) : res(null));
+      s.onerror = () => res(null);
+      document.head.appendChild(s);
+    });
+  }
+  // Capy's Teeny Golf look: a golf ball in place of the yuzu (placeholder until the artist's version lands)
+  const GOLF_BALL = '<g class="tg-ball"><circle cx="100" cy="30" r="17" fill="#fffaf3" stroke="#7a4e32" stroke-width="4"/>' +
+    '<circle cx="94" cy="25" r="2.4" fill="#e6d9c4"/><circle cx="104" cy="24" r="2.4" fill="#e6d9c4"/><circle cx="99" cy="33" r="2.4" fill="#e6d9c4"/><circle cx="108" cy="32" r="2.4" fill="#e6d9c4"/><circle cx="91" cy="34" r="2.4" fill="#e6d9c4"/></g>';
+  const HAT = '<g transform="translate(104 46)"><circle r="17" fill="#fffaf2"/><path d="M-15.6 6.6A17 17 0 0 0 15.6 6.6A21 21 0 0 1 -15.6 6.6Z" fill="#e6ddd0"/><circle r="17" fill="none" stroke="#7a4e32" stroke-width="3.6"/>' +
+    [[-6, -6], [2, -9], [8, -3], [-2, -1], [5, 4], [-8, 2]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.7" fill="#d9cfc0"/>`).join('') + '</g>';
+  // Space world: Capy wears a little ringed planet instead (Jaime's idea); placeholder until the artist's version
+  const PLANET = '<g transform="translate(104 44) rotate(-14)"><ellipse rx="27" ry="8" fill="none" stroke="#7a4e32" stroke-width="7"/><ellipse rx="27" ry="8" fill="none" stroke="#f6d36b" stroke-width="3.4"/>' +
+    '<circle r="16" fill="#8fc8ee" stroke="#7a4e32" stroke-width="3.6"/><path d="M-12-6q10 4 22-2M-14 4q12 5 27-1" fill="none" stroke="#6aa9d8" stroke-width="2.6" stroke-linecap="round"/>' +
+    '<path d="M-27 0A27 8 0 0 0 27 0" fill="none" stroke="#7a4e32" stroke-width="7"/><path d="M-27 0A27 8 0 0 0 27 0" fill="none" stroke="#f6d36b" stroke-width="3.4"/></g>';
+  function withHat(svg, hat) {
+    if (!svg || !hat) return svg;
+    const piece = hat === 'planet' ? PLANET : HAT;
+    const key = '<g transform="translate(110 50) rotate(10) scale(1.05)">', a = svg.indexOf(key);
+    if (a >= 0) { const b = svg.indexOf('</g>', a) + 4; return svg.slice(0, a) + piece + svg.slice(b); }   // the yuzu, swapped
+    return svg.replace(/<\/svg>\s*$/, (hat === 'planet' ? PLANET : GOLF_BALL) + '</svg>');             // fallback: sits on top
+  }
+  async function face(el, id, hat) {
+    if (!VISIT) return;
+    let svg = VISIT.drawFriend(id);
+    if (!svg) return;
+    if (hat) svg = withHat(svg, hat === true ? 'golf' : hat);
+    let vb = null;
+    try { vb = await VISIT.portrait(id, svg); } catch (e) { vb = VISIT.faceBox(id); }
+    if (vb) svg = svg.replace(/viewBox="[^"]*"/, `viewBox="${vb}"`);
+    el.innerHTML = svg;
+  }
+  const CAD_ART = {};   // world id -> a caddie's own standing picture (see caddieArt)
+  const soloCapy = () => !!S.world && (S.world.caddie || 'mabel') === 'capy';
+  // the artists' baked faces show at once (and stay if the Closet can't load), so a face circle is never empty
+  function bakedFaces() {
+    const solo = soloCapy(), cad = S.world.caddie || 'mabel', P = (window.KIT_PIECES || {})[S.wid];
+    const capySrc = solo ? 'img/space/capy-space-face.svg' : 'img/cast/capy-face.svg';
+    const cadSrc = P && P['cad-face'] ? 'img/' + P['cad-face'][0] : 'img/cast/' + cad + '-face.svg';
+    const img = (src) => `<img src="${src}?v=tg23" alt="" style="width:100%;height:100%;display:block">`;
+    if (!$('capyFace').firstChild) $('capyFace').innerHTML = img(capySrc);
+    if (!solo && !$('caddieFace').firstChild) $('caddieFace').innerHTML = img(cadSrc);
+  }
+  function faces() {
+    face($('capyFace'), 'capy', soloCapy() ? (S.world.caddieHat || 'planet') : 'golf');
+    if (!soloCapy()) face($('caddieFace'), S.world.caddie || 'mabel', S.world.caddieHat || false);
+  }
+  function fullFriend(el, id, golf) {
+    if (!VISIT) return;
+    const svg = VISIT.drawFriend(id, { viewBox: '-20 -40 240 290' });
+    if (svg) el.innerHTML = golf ? withHat(svg, golf === true ? 'golf' : golf) : svg;
+  }
+
+  // ---------- the header ornament: a little cuckoo house whose bird pops out on a sink ----------
+  $('orn').innerHTML = `<img src="img/clock/header-cuckoo-house.svg?v=tg23" alt="">
+    <svg viewBox="0 0 36 40" aria-hidden="true"><g class="orn-bird"><circle cx="18" cy="14" r="5.2" fill="#c99560" stroke="${O}" stroke-width="1.6"/><path d="M16.6 14.6 18 16.8l1.4-2.2Z" fill="#ffad5c" stroke="${O}" stroke-width="1"/><ellipse cx="16" cy="12.6" rx=".9" ry="1.4" fill="${O}"/><ellipse cx="20" cy="12.6" rx=".9" ry="1.4" fill="${O}"/></g></svg>`;
+  // the header's little ornament: the cuckoo house, or each world's own (train signal, chocolate, acorn...)
+  const ORN_HOME = $('orn').innerHTML;
+  function setOrn(W) {
+    const src = W && W.header;
+    $('orn').innerHTML = src ? `<img src="${src}?v=tg23" alt="">` : ORN_HOME;
+    const home = 'img/clock/header-cuckoo-house.svg?v=tg23', card = document.querySelector('.card-house');
+    const im = $('orn').querySelector('img');   // a world whose ornament isn't drawn yet keeps the cuckoo house
+    if (im) im.onerror = () => { im.onerror = null; im.src = home; };
+    card.onerror = () => { card.onerror = null; card.src = home; };
+    card.src = src ? src + '?v=tg23' : home;
+  }
+  function ornPop() { const o = $('orn'); o.classList.remove('orn-pop'); void o.offsetWidth; if (!REDUCED) o.classList.add('orn-pop'); }
+
+  // ---------- canvas ----------
+  const cv = $('cv'), ctx = cv.getContext('2d');
+  const layer = document.createElement('canvas'), lctx = layer.getContext('2d');
+  let scale = 1, dpr = 1, VIEW = [0, 0, 360, 600];
+  // the part of the 360 x 600 board to show: the course with room for its rails and the caddie's flag
+  const SHORT = () => (innerHeight >= innerWidth ? innerHeight <= 700 : innerHeight <= 540);
+  // decor that belongs in the picture even when cropped (the castle windows, the harbour lighthouse and its beam)
+  const KEEP = { window: [30, 160], lighthouse: [30, 100], 'lighthouse-top': [20, 20] };
+  function viewOf(h) {
+    if (!SHORT()) return [0, 0, CW, CH];   // normal phones and iPad: the whole board with all its decor
+    const xs = h.course.map((p) => p[0]), ys = h.course.map((p) => p[1]), M = 16, d = h.decor || {};
+    for (const pr of [...(d.props || []), ...(d.back || [])]) {
+      const k = KEEP[pr.k]; if (!k) continue; const sc = pr.s || 1;
+      xs.push(pr.x - k[0] * sc, pr.x + k[0] * sc); ys.push(pr.y - k[1] * sc, pr.y);
+    }
+    if (d.beam) { xs.push(d.beam.x - 22, d.beam.x + 22); ys.push(d.beam.y - 22, d.beam.y + 22); }
+    const x0 = Math.max(0, Math.min(...xs) - M), x1 = Math.min(CW, Math.max(...xs) + M);
+    const y0 = Math.max(0, Math.min(...ys, h.cup[1] - 52) - M), y1 = Math.min(CH, Math.max(...ys) + M);
+    return [x0, y0, x1 - x0, y1 - y0];
+  }
+  const px = (n) => n / scale;
+  function resize() {
+    const st = $('stage');
+    if ($('play').hidden || !S.h) return;
+    const w = st.clientWidth, hgt = st.clientHeight;
+    VIEW = viewOf(S.h);   // only the hole and its rails, so the course fills the stage on small screens
+    scale = Math.max(0.3, Math.min(w / VIEW[2], hgt / VIEW[3]));
+    dpr = Math.min(window.devicePixelRatio || 1, 3);
+    cv.style.width = VIEW[2] * scale + 'px'; cv.style.height = VIEW[3] * scale + 'px';
+    cv.width = layer.width = Math.round(VIEW[2] * scale * dpr); cv.height = layer.height = Math.round(VIEW[3] * scale * dpr);
+    lctx.setTransform(scale * dpr, 0, 0, scale * dpr, -VIEW[0] * scale * dpr, -VIEW[1] * scale * dpr);
+    lctx.clearRect(0, 0, CW, CH);
+    ART.drawStatic(lctx, S.h, px);
+    draw();
+  }
+  window.addEventListener('resize', resize);
+
+  function draw() {
+    if (!S.h) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    if (S.wid !== 'clock' && window.KIT_ART && KIT_ART.waiting(S.wid)) return;   // art still arriving: a moment of plain wall
+    ctx.drawImage(layer, 0, 0);
+    ctx.setTransform(scale * dpr, 0, 0, scale * dpr, -VIEW[0] * scale * dpr, -VIEW[1] * scale * dpr);
+    ART.drawLive(ctx, S, px, REDUCED);
+    ART.drawAim(ctx, S, px);
+    ART.drawBall(ctx, S, px);
+    ART.drawFx(ctx, S.fx, px);
+  }
+
+  // ---------- the caddie ----------
+  let sayT = 0;
+  // who's talking: Capy cheers and reacts; the world's caddie gives the hole's tip (in Space, Capy does both)
+  function say(text, keep, from) {
+    const b = $('say'); b.textContent = text; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+    const tip = from === 'caddie' && !soloCapy();
+    b.classList.toggle('tip', tip);
+    if (tip) { const c = $('caddieFace'); c.classList.remove('talk'); void c.offsetWidth; c.classList.add('talk'); }
+    clearTimeout(sayT);
+    if (!keep) sayT = setTimeout(() => { if (S.h && S.phase !== 'card') say(S.h.tip, true, 'caddie'); }, 3200);
+  }
+  // Capy's reactions: watching a putt roll, cheering a drop, a ta-da on a hole in one
+  function capy(mood) {
+    const c = $('capyFace'); if (!c) return;
+    c.classList.remove('watch', 'cheer', 'tada'); void c.offsetWidth;
+    if (mood && !REDUCED) c.classList.add(mood);
+  }
+  const pick = (a) => a[(Math.random() * a.length) | 0];
+  $('caddieFace').addEventListener('click', () => { SND.tap(); if (S.h) say(S.h.tip, true, 'caddie'); });
+
+  // ---------- screens ----------
+  function show(id) {
+    $('map').hidden = id !== 'map'; $('play').hidden = id !== 'play';
+    $('tagLine').textContent = id === 'play' && S.world ? S.world.name : 'a cozy little putting game';
+    if (id === 'play') requestAnimationFrame(resize); else requestAnimationFrame(sizeMap);
+  }
+
+  function sizeMap() {
+    const wrap = $('mapWrap'), box = $('mapBox');
+    if ($('map').hidden) return;
+    // the whole map fits when it can; a long map fits the width and scrolls inside its own frame (rounded, with a
+    // bottom edge and a little room under the last sign), opening at the world you're on
+    const avail = wrap.clientHeight - 10;
+    const fit = Math.min((wrap.clientWidth - 6) / 360, (avail - 4) / MAP_H, 1.35), wide = Math.min((wrap.clientWidth - 6) / 360, 1.35);
+    const k = Math.max(0.3, fit < 0.62 ? Math.min(wide, 1) : fit), full = MAP_H * k, scrolls = full + 6 > avail;
+    let sizer = box.querySelector('.map-sizer');
+    if (!sizer) { sizer = document.createElement('div'); sizer.className = 'map-sizer'; box.appendChild(sizer); }
+    sizer.style.height = full + (scrolls ? 18 : 0) + 'px';
+    box.style.width = 360 * k + 6 + 'px'; box.style.height = (scrolls ? avail : full + 6) + 'px';
+    box.style.backgroundSize = `100% ${full}px`; box.classList.toggle('scrolls', scrolls);
+    $('worlds').style.transform = `scale(${k})`; $('worlds').style.height = MAP_H + 'px';
+    const here = $('worlds').querySelector('.here');
+    if (here && scrolls && !sizeMap.scrolled) { sizeMap.scrolled = true; box.scrollTop = Math.max(0, (parseFloat(here.style.top) + 60) * k - avail / 2); }
+  }
+  window.addEventListener('resize', sizeMap);
+  // In the iOS app the notch and home-bar insets arrive a moment after load with no resize event, and the map was
+  // sized for a bare screen (cut off at the bottom). Watch the insets, and the map's own box, and size again.
+  if (window.ResizeObserver) {
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;left:0;top:0;width:1px;visibility:hidden;pointer-events:none;height:calc(1px + env(safe-area-inset-top) + env(safe-area-inset-bottom) + env(safe-area-inset-left) + env(safe-area-inset-right))';
+    document.body.appendChild(probe);
+    const again = () => requestAnimationFrame(() => { if (!$('map').hidden) sizeMap(); else if (S.h) resize(); });
+    const ro = new ResizeObserver(again); ro.observe(probe); ro.observe($('mapWrap'));
+  }
+  function buildMap() {
+    const box = $('worlds'); box.innerHTML = '';
+    sizeMap.scrolled = false;
+    MAP.forEach((m, i) => {
+      if (!MAP_POS[i]) return;
+      const ready = !!window.TG_WORLDS[m.id];
+      const b = document.createElement(ready ? 'button' : 'div');
+      b.className = 'sign' + (ready ? (m.id === curWorld() ? ' here' : '') : ' soon'); b.setAttribute('role', 'listitem');
+      const [x, y] = MAP_POS[i];
+      b.style.left = x + 'px'; b.style.top = y - 84 + 'px';
+      let note = 'On its way';
+      if (ready) { const w = wsave(m.id); note = w.at > 0 && w.at < 9 ? `Hole ${w.at + 1} of 9` : w.best ? `Best: ${w.best}` : '9 holes'; }
+      b.innerHTML = `<img src="img/ui/sign-${m.sign}.svg?v=tg23" alt=""><span>${m.name}</span><span class="w-note">${note}</span>`;
+      if (ready) { b.setAttribute('aria-label', `${m.name}, ${note}`); b.addEventListener('click', () => { SND.tap(); startWorld(m.id); }); }
+      box.appendChild(b);
+    });
+    const lw = curWorld(), W = window.TG_WORLDS[lw], w = wsave(lw), nm = (MAP.find((m) => m.id === lw) || W).name;   // the map's name for it
+    const mid = startedAt(w, W);
+    const played = MAP.some((m) => { const v = SAVE.worlds[m.id]; return v && (v.best || v.at > 0 || (Array.isArray(v.scores) && v.scores.some((x) => x))); });   // any world played at all
+    $('playBtn').textContent = mid ? `Carry on: hole ${w.at + 1}` : 'Play';   // also partway through hole 1
+    $('freshBtn').hidden = !mid;
+    $('hostSay').textContent = mid ? `Welcome back! You were on hole ${w.at + 1} in the ${nm}.`
+      : w.best ? `Your best in the ${nm} is ${w.best}. Another round?`
+      : played ? `Welcome back! Next stop: the ${nm}.`
+      : lw === 'clock' ? "Hi! I'm Capy. Let's start in the Cuckoo Workshop!" : `Next stop: the ${nm}!`;
+    requestAnimationFrame(sizeMap);
+  }
+  // partway through a world: past hole 1, or at least one putt into the hole you're on
+  const startedAt = (w, W) => w.at < W.holes.length && (w.at > 0 || !!(w.cur && w.cur.hole === w.at && w.cur.strokes > 0));
+  // the world to offer on the map: the one you're partway through, else the first you haven't finished
+  function curWorld() {
+    if (SAVE.last && window.TG_WORLDS[SAVE.last] && startedAt(wsave(SAVE.last), window.TG_WORLDS[SAVE.last])) return SAVE.last;
+    // else the most recently played world you haven't finished yet, then the first unfinished one in map order
+    const recent = (Array.isArray(SAVE.recent) ? SAVE.recent : []).find((id) => window.TG_WORLDS[id] && !wsave(id).best && startedAt(wsave(id), window.TG_WORLDS[id]));
+    if (recent) return recent;
+    const fresh = MAP.find((m) => window.TG_WORLDS[m.id] && !wsave(m.id).best);
+    return fresh ? fresh.id : (SAVE.last && window.TG_WORLDS[SAVE.last] ? SAVE.last : 'clock');
+  }
+  $('playBtn').addEventListener('click', () => startWorld(curWorld()));
+  $('freshBtn').addEventListener('click', () => { const id = curWorld(), w = wsave(id); w.at = 0; w.scores = []; w.cur = null; persist(); startWorld(id); });
+
+  function startWorld(id) {
+    S.wid = id; S.world = window.TG_WORLDS[id]; ART.use(id); setOrn(S.world);
+    // a caddie the Closet doesn't have yet (Lenteja) brings her own standing picture for the ta-da: fetched now, ready by the win
+    if (S.world.caddieArt && !CAD_ART[id]) fetch(S.world.caddieArt + '?v=tg23').then((r) => (r.ok ? r.text() : '')).then((t) => { if (/^\s*<svg/.test(t)) CAD_ART[id] = t; }).catch(() => {});
+    SAVE.last = id; SAVE.recent = [id, ...(Array.isArray(SAVE.recent) ? SAVE.recent : []).filter((x) => x !== id && typeof x === 'string')].slice(0, 18); persist();
+    document.body.className = 'w-' + id;
+    // worlds 11 onward carry their own wall: { color, deep, img }
+    const wl = S.world.wall, bs = document.body.style;
+    bs.removeProperty('--wall'); bs.removeProperty('--wall-deep'); bs.backgroundImage = '';
+    if (wl) { bs.setProperty('--wall', wl.color); bs.setProperty('--wall-deep', wl.deep || wl.color); if (wl.img) bs.backgroundImage = `url("${wl.img}?v=tg23")`; }
+    $('caddieFace').innerHTML = ''; $('capyFace').innerHTML = '';
+    $('caddieFace').hidden = soloCapy();
+    bakedFaces();
+    if (VISIT) faces();
+    const w = wsave(id);
+    if (w.at >= S.world.holes.length) { w.at = 0; w.scores = []; w.cur = null; persist(); }
+    show('play');
+    loadHole(w.at, w.cur && w.cur.hole === w.at ? w.cur : null);
+    if (!SAVE.seenHelp) { SAVE.seenHelp = true; persist(); openHelp(); }
+  }
+
+  function loadHole(i, cur) {
+    S.hi = i; S.h = hole(S.wid, i); S.h.bumpers.forEach((c) => { c.lit = false; });
+    S.ball = { x: S.h.tee[0], y: S.h.tee[1], vx: 0, vy: 0, s: 1 };
+    S.strokes = 0; S.phase = 'ready'; S.aim = null; S.trail = []; S.fx = []; S.flagHop = 0; S.t = 0; S.from = null;
+    if (cur) { S.ball.x = cur.x; S.ball.y = cur.y; S.strokes = cur.strokes; }
+    $('holeCard').hidden = true;
+    say(S.h.tip, true, 'caddie'); capy(null);
+    $('caddieFace').setAttribute('aria-label', `${S.h.tip} (tap to hear it again)`);
+    chips(); resize();
+  }
+  function chips() {
+    $('holeChip').textContent = `Hole ${S.hi + 1} of ${S.world.holes.length}`;
+    $('parChip').textContent = `Par ${S.h.par}`;
+    $('strokeChip').textContent = `Strokes ${S.strokes}`;
+    $('skipBtn').hidden = !(S.phase === 'ready' && S.strokes >= S.h.par + SKIP_AFTER);
+  }
+  function saveCur() {
+    const w = wsave(S.wid), at = S.phase === 'roll' && S.from ? S.from : [S.ball.x, S.ball.y];   // mid-roll: where it was putted from
+    w.at = S.hi; w.cur = { hole: S.hi, strokes: S.strokes, x: Math.round(at[0] * 10) / 10, y: Math.round(at[1] * 10) / 10 };
+    persist();
+  }
+
+  $('restartBtn').addEventListener('click', () => { if (S.phase === 'card') return; loadHole(S.hi); saveCur(); });
+  $('mapBtn').addEventListener('click', () => { if (S.phase === 'roll' || S.phase === 'ready') saveCur(); buildMap(); show('map'); });
+  $('skipBtn').addEventListener('click', () => {
+    if (S.phase !== 'ready') return;
+    const n = S.strokes + 1;
+    holeDone(n, 'On to the next!', `We'll count it as ${n}. This one was tricky.`, false);
+  });
+
+  // ---------- input: pull back from anywhere, let go to putt, tap to cancel ----------
+  const maxPx = () => AIM.MAX_PX * PHY.clamp(scale, 1, 1.4);
+  const busy = () => $('play').hidden || $('help').open || $('settings').open || !$('holeCard').hidden || !$('winHost').hidden;
+  function onDown(e) {
+    if (busy() || e.target.closest('button, a, .card, .caddie, dialog')) return;
+    // an aim we think is still held, but this is the same pointer again or the only finger on the glass: the phone
+    // never told us the last finger lifted, so quietly let the old aim go and start fresh
+    if (S.aim && (e.pointerId === S.aim.id || (e.pointerType !== 'mouse' && e.isPrimary))) S.aim = null;
+    if (S.aim) { S.aim = null; SND.cancel(); say('No putt. Line it up again!'); return; }   // a real second finger cancels
+    if (S.phase !== 'ready') return;
+    S.aim = { touch: e.pointerType !== 'mouse', t: performance.now(), id: e.pointerId, sx: e.clientX, sy: e.clientY, power: 0, dirx: 0, diry: 0, tick: 0 };
+    e.preventDefault();
+  }
+  function onMove(e) {
+    const a = S.aim; if (!a || e.pointerId !== a.id) return;
+    const dx = a.sx - e.clientX, dy = a.sy - e.clientY, d = Math.hypot(dx, dy);
+    if (d < AIM.DEAD_PX) { a.power = 0; a.tick = 0; if (MANUAL) draw(); return; }
+    a.dirx = dx / d; a.diry = dy / d;
+    a.power = PHY.clamp((d - AIM.DEAD_PX) / (maxPx() - AIM.DEAD_PX), 0, 1);
+    const tick = Math.min(4, Math.floor(a.power * 4 + 0.001));
+    if (tick > a.tick) { SND.buzz('select'); SND.tick(tick); }
+    a.tick = tick;
+    if (MANUAL) draw();
+  }
+  function onUp(e) {
+    const a = S.aim; if (!a || e.pointerId !== a.id) return;
+    S.aim = null;
+    if (a.power <= 0) { SND.cancel(); say('No putt. Line it up again!'); if (MANUAL) draw(); return; }
+    putt(a.dirx, a.diry, a.power);
+  }
+  function putt(dx, dy, power) {
+    const v = PHY.launch(power);
+    S.from = [S.ball.x, S.ball.y];
+    S.ball.vx = dx * v; S.ball.vy = dy * v;
+    S.strokes++; S.phase = 'roll'; S.rollT = 0; chips(); capy('watch');
+    saveCur();   // a reload mid-roll keeps the stroke and puts the ball back where it was putted from
+    SND.putt(power);
+  }
+  window.addEventListener('pointerdown', onDown, { passive: false });
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', (e) => { if (S.aim && e.pointerId === S.aim.id) S.aim = null; });
+  // safety net (as in Snug Lunch): with no finger on the glass nothing can be held. If the lift never arrived,
+  // putt with the aim as it was (or drop it), and never keep an aim while the app is in the background.
+  document.addEventListener('touchend', (e) => {
+    if (S.aim && S.aim.touch && e.touches.length === 0) setTimeout(() => { const a = S.aim; if (a && a.touch) { S.aim = null; if (a.power > 0 && S.phase === 'ready') putt(a.dirx, a.diry, a.power); else if (MANUAL) draw(); } }, 0);
+  });
+  document.addEventListener('touchcancel', (e) => { if (S.aim && S.aim.touch && e.touches.length === 0) S.aim = null; });
+  document.addEventListener('touchstart', (e) => {   // a fresh first finger while we think one is already down: the old aim is stale
+    if (S.aim && S.aim.touch && e.touches.length === 1 && e.changedTouches.length === 1 && performance.now() - S.aim.t > 250) S.aim = null;
+  }, { capture: true });
+  const letGo = () => { S.aim = null; if (!$('play').hidden && (S.phase === 'ready' || S.phase === 'roll')) saveCur(); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); });
+  window.addEventListener('pagehide', letGo);
+  window.addEventListener('blur', () => { S.aim = null; });
+  document.addEventListener('touchmove', (e) => { if (!$('play').hidden && !busy()) e.preventDefault(); }, { passive: false });
+
+  // ---------- sink, cards ----------
+  let lastBuzz = 0, lastSnd = 0;
+  // what each bump sounds like: the world can name a voice per kind (world.sounds); else a sensible default
+  const VOICE = { cog: 'clink', cone: 'thup', bob: 'bonk', hand: 'bonk', door: 'knock', shuttle: 'thup', orbit: 'boing' };
+  function feel(kind, imp, obj) {
+    const now = performance.now(), quiet = now - lastSnd < 60, can = now - lastBuzz > 90;
+    const hap = (k) => { if (can) { SND.buzz(k); lastBuzz = now; } };
+    if (kind === 'wall') { if (!quiet) SND.wall(imp, S.world.rail); if (imp > 140) hap('light'); }
+    else if (kind === 'tunnel') { SND.hit('whoosh', imp); hap('light'); }
+    else if (kind === 'tile') { SND.note(obj && obj.note); hap('select'); if (obj) obj.glow = 1; }
+    else if (kind === 'boost') { SND.note(obj && obj.note); hap('light'); if (obj) obj.glow = 1; }
+    else if (kind === 'board') { SND.hit(S.world.boardSound || 'toot', 380); hap('light'); }
+    else if (kind === 'drop') { SND.hit(S.world.drop || 'whoosh', 400); hap('medium'); }
+    else {
+      const v = (S.world.sounds && S.world.sounds[kind]) || VOICE[kind] || 'thup';
+      if (obj && obj.note != null) SND.note(obj.note); else if (!quiet) SND.hit(v, imp);   // a lantern rings its own note
+      hap(obj && obj.r && TG_PHYS.feelOf(obj) === 'bouncy' ? 'medium' : 'light');
+      if (obj) { obj.hit = 1; obj.lit = true; }   // (lanterns stay lit once touched)
+    }
+    lastSnd = now;
+  }
+  function sink() {
+    S.phase = 'sinking'; S.sinkT = 0; S.aim = null;
+    SND.sink(0, S.world.sinkVoice || 'cuckoo'); ornPop(); capy(S.strokes === 1 ? 'tada' : 'cheer');
+    say(S.strokes === 1 ? (S.world.ace || 'A hole in one!') : pick(S.world.cheers || ['Hooray!', 'Plunk! Lovely putt.', 'Into the cup!', 'What a putt!']), true);
+  }
+  function burst() {
+    const [cx, cy] = S.h.cup, T = ART.T, n = REDUCED ? 0 : (S.strokes === 1 ? 44 : 28);
+    const kinds = S.world.confetti || ['star', 'cog', 'leaf', 'dot'];
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU + Math.random() * 0.2, sp = 110 + Math.random() * 170;
+      S.fx.push({ kind: kinds[i % 4], x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 70, r: 3 + Math.random() * 3,
+        c: T.confetti[i % T.confetti.length], life: 2.4 + Math.random() * 0.9, rot: Math.random() * 6 });
+    }
+    S.flagHop = 1;
+  }
+  function verdict(n, par) {
+    if (n === 1) return 'Hole in one!';
+    if (n <= par - 1) return 'Under par!';
+    if (n === par) return 'Right on par';
+    return 'In it goes!';
+  }
+  let cardAt = 0;
+  function holeDone(score, title, sub, sunk) {
+    const w = wsave(S.wid);
+    w.scores[S.hi] = score; w.at = S.hi + 1; w.cur = null; persist();
+    S.phase = 'card'; cardAt = performance.now();
+    $('holeTitle').textContent = title; $('holeSub').textContent = sub; $('holeSub').hidden = sunk;
+    $('holeStrokes').textContent = `Strokes ${score}`; $('holePar').textContent = `Par ${S.h.par}`;
+    const last = S.hi + 1 >= S.world.holes.length;
+    $('nextBtn').textContent = last ? (S.world.finish || 'Finish the world') : 'Next hole';
+    $('holeSkip').classList.remove('on');
+    $('holeCard').hidden = false;
+    $('skipBtn').hidden = true;
+    if (sunk) SND.card(0.05);
+    setTimeout(() => { if (S.phase === 'card' && (S.fx.length || S.flagHop)) $('holeSkip').classList.add('on'); }, 1200);
+  }
+  $('holeCard').addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    if (performance.now() - cardAt < 1200) return;          // the finishing taps never skip the show
+    S.fx = []; S.flagHop = 0; $('holeSkip').classList.remove('on');
+  });
+  $('nextBtn').addEventListener('click', () => {
+    if (S.hi + 1 >= S.world.holes.length) worldWin();
+    else loadHole(S.hi + 1);
+  });
+
+  // ---------- the world win ----------
+  let show2 = null;
+  function worldWin() {
+    $('holeCard').hidden = true;
+    const w = wsave(S.wid), scores = w.scores.slice(0, 9).map((v) => v || 0), total = scores.reduce((a, b) => a + b, 0);
+    const par = S.world.holes.reduce((a, h) => a + h.par, 0);
+    const prevBest = w.best;
+    if (!w.best || total < w.best) w.best = total;
+    w.at = S.world.holes.length; w.cur = null; persist();
+    $('worldTitle').textContent = S.world.name;
+    const diff = total - par;
+    $('worldTotal').textContent = `${total} strokes, par ${par}`;
+    $('worldSub').textContent = (diff < 0 ? 'Under par! ' : diff === 0 ? 'Right on par! ' : '') +
+      (prevBest && total < prevBest ? `A new best (it was ${prevBest}).` : prevBest ? `Your best: ${w.best}.` : `Your first round in the ${(MAP.find((m) => m.id === S.wid) || S.world).name}!`);
+    $('scorecard').innerHTML = scores.map((v, i) => `<div class="${v === 1 ? 'ace' : ''}" style="--i:${i}"><i>${i + 1}</i><b>${v}</b></div>`).join('');
+    // the stamp for this round, in the world's own shape; it thunks down once, when the card first arrives
+    $('worldStamp').innerHTML = window.TG_STAMP ? window.TG_STAMP.svg(S.wid, window.TG_STAMP.words(total, par, prevBest)) : '';
+    $('worldCard').classList.remove('thunk'); stamped = false;
+    const nextW = MAP[MAP.findIndex((m) => m.id === S.wid) + 1];
+    $('mapBtn2').textContent = nextW && window.TG_WORLDS[nextW.id] ? 'Next world' : 'World map';
+    $('worldCard').hidden = true;
+    $('winFriend').classList.remove('on');
+    const solo = soloCapy();   // in Space, Capy is the caddie too: just one Capy, in his planet hat
+    fullFriend($('winFriend'), 'capy', solo ? (S.world.caddieHat || 'planet') : true);
+    $('winFriend').classList.toggle('duo', S.wid !== 'clock' && !solo);
+    if (S.wid !== 'clock' && !solo) {   // the world's caddie joins Capy for the ta-da
+      const c = (VISIT && VISIT.drawFriend(S.world.caddie, { viewBox: '-20 -40 240 290' })) || CAD_ART[S.wid];
+      if (c) $('winFriend').innerHTML += withHat(c, S.world.caddieHat || false);
+    }
+    $('winHost').hidden = false;
+    const show = S.wid === 'clock' ? window.WINS.world : (window.WINS_KIT && window.WINS_KIT[S.wid]) || (S.world.win && window.WINS_KIT && ((o) => window.WINS_KIT.stage(o, S.world.win()))) || window.WINS.generic;
+    show2 = show({ world: S.world, wid: S.wid, host: $('winHost'), cv: $('winCv'), friend: $('winFriend'), skip: $('winSkip'), card: $('worldCard'),
+      theme: ART.T, scores, reduced: REDUCED, manual: MANUAL, onCard: () => { $('worldCard').hidden = false; stampCard(); } });
+  }
+  // the numbers hop into their boxes, then the stamp thunks down with a small card shake (reduced motion: already stamped)
+  let stamped = false, stampT = 0;
+  function stampCard() {
+    if (stamped) return; stamped = true;
+    if (REDUCED) return;
+    const card = $('worldCard'); card.classList.add('thunk');
+    clearTimeout(stampT);
+    stampT = setTimeout(() => { if (!$('winHost').hidden && !card.hidden) { SND.hit('stamp', 500); SND.buzz('medium'); } }, 700);
+    $('worldStamp').addEventListener('animationend', () => card.classList.remove('thunk'), { once: true });
+  }
+  function closeWin() { if (show2) show2.stop(); show2 = null; $('winHost').hidden = true; }
+  $('admireBtn').addEventListener('click', () => { $('worldCard').hidden = true; $('winSkip').textContent = 'Tap to bring the card back'; $('winSkip').classList.add('on'); });
+  $('againBtn').addEventListener('click', () => { closeWin(); const w = wsave(S.wid); w.at = 0; w.scores = []; persist(); $('winSkip').textContent = 'Tap to skip'; startWorld(S.wid); });
+  $('mapBtn2').addEventListener('click', () => {
+    closeWin(); $('winSkip').textContent = 'Tap to skip';
+    const nextW = MAP[MAP.findIndex((m) => m.id === S.wid) + 1];
+    if (nextW && window.TG_WORLDS[nextW.id]) startWorld(nextW.id); else { buildMap(); show('map'); }
+  });
+  window.addEventListener('keydown', (e) => {
+    if (!$('holeCard').hidden && ['Enter', ' ', 'Escape'].includes(e.key) && performance.now() - cardAt >= 1200) { S.fx = []; S.flagHop = 0; $('holeSkip').classList.remove('on'); }
+  });
+
+  // ---------- update loop ----------
+  let acc = 0, doorWas = {}, ambT = 6;
+  function update(dt) {
+    acc += dt;
+    // each world's quiet background sound, now and then while you play (never during a card or the win)
+    if (S.world && S.world.amb && (S.phase === 'ready' || S.phase === 'roll') && !MANUAL && (ambT -= dt) < 0) { ambT = 9 + Math.random() * 8; SND.amb(S.world.amb); }
+    const ev = [];
+    while (acc >= PH.DT) {
+      acc -= PH.DT;
+      S.t += PH.DT;
+      if (S.phase === 'ready' || S.phase === 'roll') {
+        ev.length = 0;
+        const rodeWas = S.ball.ride;
+        const r = PHY.step(S.ball, S.h, S.t, PH.DT, ev);
+        if (S.ball.ride && S.ball.ride !== rodeWas && S.ball.ride.kind && S.phase === 'roll') feel('board', 0, S.ball.ride);
+        for (const [k, imp, obj] of ev) feel(k, imp, obj);
+        if (S.phase === 'roll' && (S.rollT += PH.DT) > PH.MAX_ROLL) { S.ball.vx = 0; S.ball.vy = 0; }
+        if (r === 'sink') { sink(); acc = 0; break; }
+        if (r === 'out' && S.from) {
+          S.ball.x = S.from[0]; S.ball.y = S.from[1]; S.ball.vx = 0; S.ball.vy = 0; S.trail = [];
+          feel('drop'); say(pick(S.world.dropLines || ['Oops! Back you come.', 'Whoops! Here it is again.']));
+        }   // back where it was putted from, no extra stroke
+        const moving = S.ball.vx !== 0 || S.ball.vy !== 0;
+        if (!moving && S.phase === 'roll') {
+          S.phase = 'ready'; chips(); saveCur(); capy(null);
+          const d = Math.hypot(S.ball.x - S.h.cup[0], S.ball.y - S.h.cup[1]);
+          if (d < 45) say(pick(['Ooh, so close!', 'Almost! Just a little tap now.', 'Nearly there!']));
+          else if (S.strokes === S.h.par + 2) say('Take your time. No rush at all.');
+        }
+      }
+    }
+    // a cuckoo door peeps when it opens, but only while your ball is rolling, so it never nags
+    S.h.movers.forEach((m, i) => {
+      if (m.type !== 'door' || !m.cuckoo) return;
+      const open = PHY.doorShut(m, S.t) < 0.05;
+      if (open && !doorWas[i] && S.phase === 'roll') SND.peep();
+      doorWas[i] = open;
+    });
+    if (S.phase === 'roll') { S.trail.push([S.ball.x, S.ball.y]); if (S.trail.length > 9) S.trail.shift(); }
+    else if (S.trail.length) S.trail.shift();
+    if (S.phase === 'sinking') {
+      S.sinkT += dt;
+      const k = PHY.clamp(S.sinkT / 0.28, 0, 1);
+      S.ball.x += (S.h.cup[0] - S.ball.x) * 0.35; S.ball.y += (S.h.cup[1] - S.ball.y) * 0.35;
+      if (S.ball.s > 0) S.ball.s = 1 - 0.55 * k;
+      if (S.sinkT >= 0.28 && S.ball.s > 0) { S.ball.s = 0; burst(); }
+      if (S.sinkT >= 0.95) holeDone(S.strokes, verdict(S.strokes, S.h.par), `${S.strokes} stroke${S.strokes > 1 ? 's' : ''}, par ${S.h.par}`, true);
+    }
+    for (const f of S.fx) { f.vy += 140 * dt; f.vx *= 0.985; f.x += f.vx * dt; f.y += f.vy * dt; f.life -= dt; f.rot += dt * 3; }
+    S.fx = S.fx.filter((f) => f.life > 0);
+    if (S.phase === 'card' && !S.fx.length && !S.flagHop) $('holeSkip').classList.remove('on');
+    for (const c of S.h.bumpers) if (c.hit) c.hit = Math.max(0, c.hit - dt * 5);
+    if (S.flagHop) S.flagHop = Math.max(0, S.flagHop - dt * 0.6);
+  }
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!$('play').hidden && S.h) { update(dt); draw(); }
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- how to play (opens on the first visit; a tap anywhere closes it) ----------
+  const help = $('help');
+  function openHelp() { if (help.open) return; help.showModal(); help.scrollTop = 0; }
+  help.addEventListener('click', () => help.close());             // a tap anywhere closes it
+  $('helpBtn').addEventListener('click', openHelp);
+
+  // ---------- settings ----------
+  const sets = $('settings');
+  $('setBtn').addEventListener('click', () => {
+    $('optSound').checked = SND.on;
+    $('optHapRow').hidden = !window.cozyHaptic;
+    try { $('optHap').checked = localStorage.getItem('cozy.haptics') !== 'off'; } catch (e) { /* ignore */ }
+    sets.showModal();
+  });
+  sets.addEventListener('click', (e) => { if (e.target === sets) sets.close(); });
+  $('optSound').addEventListener('change', (e) => { SND.set(e.target.checked); SAVE.sound = e.target.checked; persist(); if (e.target.checked) SND.tap(); });
+  $('optHap').addEventListener('change', (e) => { try { localStorage.setItem('cozy.haptics', e.target.checked ? 'on' : 'off'); } catch (err) { /* ignore */ } if (e.target.checked) SND.buzz('medium'); });
+
+  // ---------- start ----------
+  if (SAVE.sound === false) SND.set(false);
+  if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.tap());
+  ART.onReady = () => { if (S.h) resize(); };
+  if (window.KIT_ART) KIT_ART.onReady = () => { if (S.h) resize(); };
+  buildMap(); show('map');
+  loadVisit().then((v) => {
+    VISIT = v;
+    face($('hostFace'), 'capy', true);
+    if (S.world) faces();
+  });
+  if (!MANUAL) requestAnimationFrame(frame);
+
+  // test hooks (used by the shot finder, the par bot and the GIF recorder)
+  window.__tg = {
+    S, PH, SAVE, hole, startWorld, loadHole, putt, maxPx, scale: () => scale, view: () => VIEW,
+    frames(n = 1) { for (let i = 0; i < n; i++) update(1 / 60); draw(); return S.phase; },
+    win: () => show2,
+    findShot(opts = {}) {
+      const out = [];
+      for (let deg = 0; deg < 360; deg += opts.da || 1) for (let p = 0.1; p <= 1.001; p += opts.dp || 0.03) {
+        const a = (deg * Math.PI) / 180, v = PHY.launch(p);
+        const r = PHY.simulate(S.h, S.ball.x, S.ball.y, Math.cos(a) * v, Math.sin(a) * v, S.t);
+        if (r.sink) out.push({ deg, power: +p.toFixed(3), walls: r.walls, bumps: r.bumps, t: +r.t.toFixed(2) });
+      }
+      return out;
+    },
+  };
+})();

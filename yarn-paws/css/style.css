@@ -1,0 +1,242 @@
+/* iPhone: quick taps stay taps, never a double-tap zoom (pinch zoom still works). Rules further down that set
+   their own touch-action (boards, drag areas) still win. */
+html, body, button, a, input, select, textarea, label { touch-action: manipulation; }
+/* Yarn Paws. Warm cream page with faint paw prints, felt squares in a wooden frame,
+   house-style chibi kittens. */
+:root {
+  --text: #5b3a26;
+  --muted: #a07a5c;
+  --outline: #7a4e32;
+  --page: #fff7ec;
+  --card: #fffaf2;
+  --pink: #e2679a;
+  --pink-soft: #ffd2e2;
+  --butter: #ffe7a8;
+  --btn: #fffaf2;
+  --btn-lip: #e0c39d;
+  --frame: #e7bd84;
+  --frame-lip: #c99560;
+  --font: Fredoka, "Trebuchet MS", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  font-family: var(--font);
+  color: var(--text);
+  background-color: var(--page);
+  /* faint paw prints */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='%23f6e6d2'%3E%3Cellipse cx='40' cy='52' rx='9' ry='7.5'/%3E%3Ccircle cx='31' cy='42' r='3.2'/%3E%3Ccircle cx='37' cy='38' r='3.2'/%3E%3Ccircle cx='43' cy='38' r='3.2'/%3E%3Ccircle cx='49' cy='42' r='3.2'/%3E%3Cellipse cx='130' cy='132' rx='9' ry='7.5'/%3E%3Ccircle cx='121' cy='122' r='3.2'/%3E%3Ccircle cx='127' cy='118' r='3.2'/%3E%3Ccircle cx='133' cy='118' r='3.2'/%3E%3Ccircle cx='139' cy='122' r='3.2'/%3E%3C/g%3E%3C/svg%3E");
+  min-height: 100vh;
+  min-height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font-family: inherit; }
+
+/* the house top spacing (2026-12-23): the title plate starts 26px below the notch; the bottom clears the home bar */
+.app { max-width: 640px; margin: 0 auto; padding: max(26px, calc(env(safe-area-inset-top) + 26px)) max(12px, env(safe-area-inset-right)) max(18px, calc(env(safe-area-inset-bottom) + 8px)) max(12px, env(safe-area-inset-left)); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+
+.top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.logo { width: 48px; height: 48px; flex: none; }
+h1 { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.05; white-space: nowrap; color: var(--pink); }
+.sub { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
+.hbtns { display: flex; gap: 6px; }
+button.icon { width: 40px; height: 40px; border-radius: 50%; padding: 0; display: grid; place-items: center; font-size: 18px; font-weight: 700; }
+button.icon svg { width: 22px; height: 22px; }
+button.icon.small { width: 34px; height: 34px; font-size: 22px; line-height: 1; }
+
+button {
+  background: var(--btn); color: var(--outline); border: 2px solid var(--outline);
+  border-radius: 999px; padding: 8px 16px; font-size: 15px; font-weight: 600; cursor: pointer;
+  box-shadow: 0 3px 0 var(--btn-lip);
+  touch-action: manipulation;
+}
+button:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--btn-lip); }
+button:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+.board:focus { outline: none; }  /* the keyboard cursor square shows focus instead */
+button.primary { background: var(--pink-soft); }
+button.pink { background: #ffe0ea; }
+button:disabled { opacity: .45; cursor: default; }
+
+.pickers { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 7px; align-items: stretch; }
+/* mode cards: three equal choices side by side; the picked one is filled pink with a tick */
+.modecards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+button.modecard {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+  border-radius: 14px; padding: 7px 10px 8px; text-align: left; background: var(--card);
+}
+.mc-name { font-size: 15.5px; font-weight: 700; display: flex; align-items: center; gap: 5px; }
+.mc-icon { font-size: 14px; line-height: 1; }
+.mc-desc { font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+button.modecard[aria-checked="true"] { background: var(--pink); color: #fff; }
+button.modecard[aria-checked="true"] .mc-desc { color: #ffe6ef; }
+button.modecard[aria-checked="true"]::after {
+  content: var(--hi-check); position: absolute; top: 6px; right: 7px; width: 19px; height: 19px; border-radius: 50%;
+  background: #fff; color: var(--pink); font-size: 12px; font-weight: 700; display: grid; place-items: center;
+}
+/* option rows, each with a small label at the start */
+.optrow { display: flex; align-items: center; gap: 10px; }
+.optrow[hidden] { display: none; }
+.optlabel { width: 74px; flex: none; font-size: 13px; font-weight: 600; color: var(--muted); }
+.seg { display: flex; gap: 3px; padding: 3px; background: #fbeedb; border: 2px solid var(--btn-lip); border-radius: 999px; }
+.seg button { border: 0; box-shadow: none; background: transparent; padding: 6px 11px; font-size: 14.5px; }
+.seg button[aria-pressed="true"] { background: var(--butter); box-shadow: inset 0 0 0 2px var(--outline); }
+.levelbar { gap: 6px; }
+.levelbar .optlabel { margin-right: 4px; }
+.levelname { min-width: 150px; }
+
+.making { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--muted); font-size: 17px; z-index: 1; }
+.making[hidden] { display: none; }
+.status { width: 100%; max-width: calc(var(--bw, 560px) + 20px); display: flex; align-items: baseline; gap: 10px; font-size: 14px; color: var(--muted); padding: 0 4px; }
+.timer { font-size: 18px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.left { margin-left: auto; text-align: right; }
+
+.boardwrap { position: relative; width: calc(var(--bw, 560px) + 20px); height: calc(var(--bw, 560px) + 26px); }
+.frame { position: absolute; inset: 0 0 6px 0; padding: 10px; background: var(--frame); border-radius: 18px; box-shadow: 0 6px 0 var(--frame-lip); }
+.board { width: var(--bw, 560px); height: var(--bw, 560px); display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+
+.tools { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 2px; }
+.hint { margin: 2px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
+
+.toast { position: fixed; left: 50%; top: 70%; transform: translate(-50%, 12px); background: var(--card); border: 2px solid var(--outline); border-radius: 18px; padding: 10px 16px; font-size: 15px; font-weight: 500; box-shadow: 0 4px 0 var(--btn-lip); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 20; max-width: min(92vw, 420px); text-align: center; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* wide screens held sideways: controls in a side panel on the left, the board as big as the window allows */
+@media (min-width: 900px) and (min-height: 560px) and (orientation: landscape) {
+  .app {
+    max-width: none; min-height: 100vh; display: grid; grid-template-columns: 400px auto;
+    grid-template-rows: auto auto auto auto auto 1fr; column-gap: 40px; row-gap: 14px;
+    justify-content: center; align-content: center; justify-items: stretch;
+    padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right));
+  }
+  .top, .pickers, .status, .tools, .hint { grid-column: 1; }
+  .pickers { max-width: none; }
+  .status { max-width: none; padding: 0 2px; }
+  .tools { justify-content: flex-start; }
+  .hint { text-align: left; font-size: 14px; min-height: 2.6em; }
+  .boardwrap { grid-column: 2; grid-row: 1 / 7; align-self: center; }
+}
+
+/* dialogs */
+.overlay { position: fixed; inset: 0; background: rgba(91, 58, 38, .38); display: grid; place-items: center; padding: 14px; z-index: 10; }
+.overlay[hidden] { display: none; }
+.overlay.soft { background: rgba(91, 58, 38, .14); }
+.dialog { background: var(--card); color: var(--text); border: 3px solid var(--outline); border-radius: 26px; padding: 18px 20px; width: min(420px, 100%); box-shadow: 0 6px 0 var(--btn-lip); animation: slidein .35s ease; max-height: 100%; overflow: auto; }
+@keyframes slidein { from { transform: translateY(24px); opacity: 0; } }
+.dialog h2 { margin: 0 0 10px; font-size: 24px; color: var(--pink); font-weight: 700; text-align: center; }
+.dialog .row { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+.toggle { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; padding: 8px 0; cursor: pointer; }
+.toggle input { width: 22px; height: 22px; accent-color: var(--pink); margin: 1px 0 0; flex: none; }
+.toggle small { display: block; font-size: 13px; color: var(--muted); }
+
+.how { width: min(440px, 100%); }
+.howstage { position: relative; display: grid; place-items: center; }
+.howboard { width: min(250px, 66vw); height: min(250px, 66vw); background: var(--frame); border-radius: 14px; box-shadow: 0 0 0 7px var(--frame), 0 11px 0 7px var(--frame-lip); margin: 8px 0 14px; }
+.finger { position: absolute; left: 0; top: 0; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: rgba(122, 78, 50, .22); border: 2px solid rgba(122, 78, 50, .45); pointer-events: none; opacity: 0; transition: opacity .2s; }
+.finger.on { opacity: 1; }
+.finger.tap { animation: tap .4s ease; }
+@keyframes tap { 50% { transform: scale(.7); } }
+.howtext { min-height: 66px; margin: 6px 2px 0; font-size: 16px; line-height: 1.35; text-align: center; }
+.howtext b { color: var(--pink); font-weight: 600; }
+.howdots { display: flex; gap: 6px; justify-content: center; margin-top: 8px; }
+.howdots i { width: 9px; height: 9px; border-radius: 50%; background: #ead7c2; }
+.howdots i.on { background: var(--pink); }
+
+.levels { width: min(480px, 100%); }
+.levgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px; }
+.levgrid button { padding: 8px 0; font-size: 15px; display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+.levgrid button small { font-size: 11px; color: var(--muted); font-weight: 500; }
+.levgrid button.done { background: #e4f4d8; }
+.levgrid button.here { background: var(--butter); }
+.levgroup { grid-column: 1 / -1; font-size: 14px; color: var(--muted); margin: 6px 0 -2px; font-weight: 600; }
+
+/* the win surprise, Luigi the yarn burrito (made in js/burrito.js): along the bottom of the screen, never catching taps */
+.yarnwin { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 11; pointer-events: none; overflow: hidden; }
+.wincard { text-align: center; }
+.winluigi { width: 120px; height: 120px; margin: -6px auto 0; display: block; }
+.winluigi svg { display: block; width: 100%; height: 100%; }
+.wincard p { margin: 4px 0; font-size: 16px; }
+.winbest { font-weight: 600; color: var(--pink); }
+
+@media (max-width: 420px) {
+  .app { gap: 8px; }
+  h1 { font-size: 23px; }
+  .sub { font-size: 12px; }
+  .logo { width: 40px; height: 40px; }
+  button.icon { width: 36px; height: 36px; }
+  .seg button { padding: 5px 8px; font-size: 13.5px; }
+  .optlabel { width: 60px; font-size: 12px; }
+  button.modecard { padding: 6px 8px 7px; border-radius: 12px; }
+  .mc-name { font-size: 14px; }
+  .mc-desc { font-size: 11px; }
+  button.modecard[aria-checked="true"]::after { width: 16px; height: 16px; font-size: 10px; top: 5px; right: 5px; }
+  .tools button { padding: 7px 12px; font-size: 14px; }
+  .frame { padding: 7px; border-radius: 14px; }
+  .boardwrap { width: calc(var(--bw, 340px) + 14px); height: calc(var(--bw, 340px) + 20px); }
+  .status { max-width: calc(var(--bw, 340px) + 14px); }
+}
+
+/* the smallest phones: the cards are too narrow for the tick beside "Levels", so it sits on the card's corner */
+@media (max-width: 345px) {
+  button.modecard[aria-checked="true"]::after { top: -6px; right: -6px; box-shadow: 0 0 0 2px var(--outline); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+}
+
+/* house title plate: on wide screens it spans both columns, centred over the whole page */
+@media (min-width: 900px) and (min-height: 560px) and (orientation: landscape) {
+  .app { grid-template-rows: auto auto auto auto auto auto 1fr; }
+  .app > .hf { grid-column: 1 / -1; grid-row: 1; }
+  .boardwrap { grid-row: 2 / 8; }
+}
+
+/* the house frame's own top padding steps aside for the page's 26px (see .app) */
+.app > .hf { padding-top: 0; }
+/* with no notch the page keeps its old top spacing (32px; 26px on narrow phones; 36px on iPads) */
+.app { padding-top: max(32px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))); }
+@media (max-width: 420px) { .app { padding-top: max(26px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))); } }
+@media (min-width: 700px) { .app { padding-top: max(36px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))); } }
+
+/* ---------- iPad and big screens (2026-12-23): bigger buttons and text beside the bigger board ---------- */
+@media (min-width: 700px) and (min-height: 700px) {
+  .app { max-width: 900px; gap: 12px; }
+  .pickers { max-width: 580px; gap: 9px; }
+  button { font-size: 18px; padding: 10px 20px; }
+  .tools button { min-height: 50px; }
+  button.icon.small { width: 42px; height: 42px; font-size: 26px; }
+  button.modecard { padding: 9px 12px 10px; }
+  .mc-name { font-size: 18.5px; }
+  .mc-desc { font-size: 14px; }
+  .optlabel { width: 90px; font-size: 15.5px; }
+  .seg button { padding: 8px 14px; font-size: 17px; }
+  .levelname { min-width: 190px; }
+  .status { font-size: 16.5px; }
+  .timer { font-size: 21px; }
+  .hint { font-size: 15.5px; }
+  .dialog h2 { font-size: 28px; }
+  .wincard { width: min(470px, 100%); }
+  .winluigi { width: 140px; height: 140px; }
+  .wincard p { font-size: 18.5px; }
+  .tools { gap: 10px; }
+}
+@media (min-width: 900px) and (min-height: 700px) and (orientation: landscape) {
+  .app { max-width: none; grid-template-columns: 460px auto; column-gap: 48px; }
+  .hint { font-size: 16px; }
+}
+
+/* Yellow gingham background (Jaime's pick, 2026-12-20): warm gingham with paw prints, yarn balls and pink and yellow hearts. */
+html body {
+  background:
+    url("../img/gingham-friends.svg") 0 0 / 220px repeat,
+    repeating-linear-gradient(0deg, rgba(255, 214, 107, .22) 0 22px, transparent 22px 44px),
+    repeating-linear-gradient(90deg, rgba(255, 214, 107, .22) 0 22px, transparent 22px 44px),
+    #fffbec;
+}
+
+/* comfier tap areas (2026-12-24): these small buttons look the same, but answer a finger a few pixels beyond their
+   edge, so each is about 40px to tap */
+.seg button, .levelbar button, .tools button { position: relative; }
+.seg button::after { content: ""; position: absolute; inset: -7px -1px; }
+.levelbar button::after, .tools button::after { content: ""; position: absolute; inset: -3px; }

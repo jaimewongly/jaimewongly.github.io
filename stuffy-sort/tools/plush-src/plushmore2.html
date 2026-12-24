@@ -1,0 +1,116 @@
+<!DOCTYPE html><html><head><style>.pic svg{width:124px!important;height:134px!important;display:block}</style></head><body style="margin:0;background:#f3e6d8;font:600 12px sans-serif;color:#7a4e32;width:390px"><script>localStorage.clear();window.__CLOSET_HEADLESS=true</script>
+<script src="file:///C:/Users/justi/code/dress-up/js/house-icons.js"></script><script src="file:///C:/Users/justi/code/dress-up/js/cast.js"></script><script src="file:///C:/Users/justi/code/dress-up/js/closet.js"></script>
+<script>
+const O = "#7a4e32", PAD = "#ffb0c0", NS = "http://www.w3.org/2000/svg", DA = 5.5, GA = 3.4;
+const SOLE = { lion: "#fff0d0", skunky: "#fffaf2", leelee: "#fbe7cf", gator: "#eaf6c9" };
+const dash = (d = DA, g = GA) => `fill="none" stroke="${O}" stroke-width="2.2" stroke-dasharray="${d} ${g}" stroke-linecap="round"`;
+function body(id, bodyTop) {
+  let g = `<path d="M100,${bodyTop.toFixed(1)} V224" ${dash()}/><path d="M79.4,165 L60,190 M120.6,165 L140,190" ${dash()}/>`;   // arm seams on the closet's sleeve-join line
+  g += `<g transform="rotate(-8 45 214)"><rect x="35" y="209" width="22" height="11" rx="1.5" fill="#fffaf2" stroke="${O}" stroke-width="2.6"/><path d="M40,214.5 H50" stroke="${O}" stroke-width="1.5" stroke-linecap="round" opacity=".6"/></g>`;
+  for (const s of [-1, 1]) { const x = 100 + s * 24, y = 222;
+    g += `<g transform="rotate(${s * 10} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="20" ry="17" fill="${SOLE[id] || window.__SOLE}" stroke="${O}" stroke-width="4.2"/>` +
+      `<ellipse cx="${x}" cy="${y + 4}" rx="7" ry="5.5" fill="${PAD}"/>` + [-7, 0, 7].map((d) => `<circle cx="${x + d}" cy="${y - (d ? 5.5 : 7.5)}" r="2.8" fill="${PAD}"/>`).join("") + `</g>`; }
+  return g; }
+function rootBox(svg, e) { const R = svg.getScreenCTM().inverse(), b = e.getBBox(), M = R.multiply(e.getScreenCTM());
+  const p = (x, y) => [M.a * x + M.c * y + M.e, M.b * x + M.d * y + M.f], [x0, y0] = p(b.x, b.y), [x1, y1] = p(b.x + b.width, b.y + b.height);
+  return { x0, y0, x1, y1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0, M }; }
+function parts(svg) { const out = { ears: [] }; const all = [...svg.querySelectorAll("ellipse,path,circle,line,polyline")].filter((e) => !e.closest("clipPath,defs"));
+  for (const e of all) { const r = rootBox(svg, e);
+    if (Math.abs(r.cx - (out.mid || 100)) < 22 && r.w > 30 && r.w < 80) { if (r.cy > 180 && r.cy < 215) { out.belly = e; out.mid = r.cx; } else if (r.cy > 110 && r.cy < 140 && !window.__GATOR && !window.__CAMEL) { out.muzzle = r; out.muzzleEl = e; } }
+    if (window.__CAMEL && /fff3dc/i.test(e.getAttribute("fill") || "") && r.cy > 110 && r.cy < 150 && r.w > 60 && r.w < 110 && !out.muzzle) { out.muzzle = r; out.muzzleEl = e; }   // Camel's wide muzzle
+    if (window.__GATOR && /a6dcae/i.test(e.getAttribute("fill") || "") && r.w > 60 && !out.muzzle) { out.muzzle = r; out.muzzleEl = e; }   // Pickle's wide snout
+    if (r.w > 125 && r.w < 165 && r.cy > 85 && r.cy < 125 && !out.head) { out.head = r; out.headEl = e; }
+    if (r.cx < 60 && r.h > 80 && /fffaf2/i.test(e.getAttribute("fill") || "")) out.stripe = e; }
+  const H = out.head, mid = out.mid;
+  // ears: the inner (pink) ear if there is one, else the outer ear
+  out.whiskerTop = Math.min(...all.map((e) => [e, rootBox(svg, e)]).filter(([e, r]) => { const cs = getComputedStyle(e); return cs.stroke !== "none" && e.tagName !== "ellipse" && e.tagName !== "circle" &&
+    r.y0 < out.muzzle.y1 + 12 && r.y1 > out.muzzle.y0 - 8 && (r.x1 < out.muzzle.x0 + 2 || r.x0 > out.muzzle.x1 - 2 || (r.x0 < out.muzzle.x0 - 10 && r.x1 > out.muzzle.x1 + 10)) && r.w > 10 && r.h < 60 && r.x0 > out.head.x0 - 40; }).map(([, r]) => r.y0));
+  out.cheeks = all.map((e) => [e, rootBox(svg, e)]).filter(([e]) => /ffb|ff9|f9a/i.test(e.getAttribute("fill") || "")).map(([, r]) => r).filter((r) => r.cy > out.head.cy - 10 && r.cy < out.muzzle.y1 && r.w < 30);
+  const cand = all.map((e) => [e, rootBox(svg, e)]).filter(([e, r]) => r.cy < H.y0 + 22 && r.cy > H.y0 - 45 && Math.abs(r.cx - mid) > 28 && Math.abs(r.cx - mid) < 70 && r.w > 9 && r.w < 50);
+  for (const side of [-1, 1]) { const cs = cand.filter(([, r]) => Math.sign(r.cx - mid) === side);
+    const pink = (e) => { const m = /^#([0-9a-f]{6})$/i.exec(e.getAttribute("fill") || ""); if (!m) return false; const [R, G, B] = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)); return R > 220 && R - G > 25 && R - B > 10 && G < 215; };
+    const inner = cs.find(([e]) => pink(e)), pick = inner || cs.sort((a, b) => b[1].w - a[1].w)[0];
+    if (pick) out.ears.push([pick[0], inner ? 1.35 : 0.5, !inner, side]); }
+  return out; }
+function all2(svg) { return [...svg.querySelectorAll("ellipse,path,circle")].filter((e) => !e.closest("clipPath,defs")).map((e) => [e, rootBox(svg, e)]); }
+function clone(e, k) { const b = e.getBBox(), cx = b.x + b.width / 2, cy = b.y + b.height / 2, c = e.cloneNode();
+  c.setAttribute("fill", "none"); c.setAttribute("stroke", O); c.setAttribute("stroke-width", 2.2 / k); c.setAttribute("stroke-dasharray", `${DA / k} ${GA / k}`); c.setAttribute("stroke-linecap", "round"); c.removeAttribute("clip-path"); c.removeAttribute("class");
+  c.setAttribute("transform", (e.getAttribute("transform") || "") + ` translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})`); e.after(c); }
+// one dashed line down the middle of a stripe: scan across it and join the midpoints
+function midline(e) { const b = e.getBBox(), pts = [];
+  for (let y = b.y + 8; y < b.y + b.height - 8; y += 4) { let a = null, z = null; for (let x = b.x; x <= b.x + b.width; x += 0.5) if (e.isPointInFill(new DOMPoint(x, y))) { if (a === null) a = x; z = x; } if (a !== null && z - a > 3) pts.push([(a + z) / 2, y]); }
+  const sm = pts.map((p, i) => { const w = pts.slice(Math.max(0, i - 3), i + 4); return [w.reduce((a, q) => a + q[0], 0) / w.length, p[1]]; }).slice(2, -1);
+  const c = document.createElementNS(NS, "path"); c.setAttribute("d", "M" + sm.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" L"));
+  for (const [k, v] of [["fill", "none"], ["stroke", O], ["stroke-width", 2.2], ["stroke-dasharray", `${DA} ${GA}`], ["stroke-linecap", "round"], ["stroke-linejoin", "round"]]) c.setAttribute(k, v);
+  if (e.getAttribute("transform")) c.setAttribute("transform", e.getAttribute("transform")); if (e.getAttribute("clip-path")) c.setAttribute("clip-path", e.getAttribute("clip-path")); e.after(c); }
+const VB = "-18 8 236 254", COLS = [["Plushie, round 10", 0, 2, "bow"]];
+let h = "<div style='padding:8px 4px'><div style='font:700 18px sans-serif;text-align:center'>The plushie recipe, 11 friends</div>";
+const host = document.createElement("div"); document.body.appendChild(host); let dbg = "";
+let cells = ""; for (const id of (new URLSearchParams(location.search).get("w") || "lion,skunky,leelee,tumble,baba,jingles,snowball,hazel,pepper,pip,luigi").split(",")) { try { window.__GATOR = id === 'gator'; window.__CAMEL = id === 'camel'; const f = CLOSET.FRIENDS.find((x) => x.id === id), base = CLOSET.drawFriend(f, CLOSET.selOf(f), VB, 90);
+  let row = '';
+  for (const [, ears, muzzle, extra] of COLS) { const BOW = { lion: "bow-coral", skunky: "bow-coral", leelee: "bow-sky" }; const sel = { ...CLOSET.selOf(f) }; if (id === 'gator' || id === 'camel') sel.hand = 'none'; if (id === 'camel') { sel.bag = 'none'; sel.cap = 'none'; }   // Pickle's closet default holds a chess piece if (extra.includes("bow")) { const nk = f.pieces.find((q) => q.marker === "NECK"); const o = nk && (nk.options.find((x) => x.id === (BOW[id] || "bow-coral")) || nk.options.find((x) => /bow/i.test(x.label))); if (o) sel[nk.id] = o.id; }
+    host.innerHTML = extra.includes("bow") ? CLOSET.drawFriend(f, sel, VB, 90) : base;
+    if (extra.includes("line")) host.innerHTML = host.innerHTML.replace(/stroke="#7a4e32"/gi, 'stroke="#a8785a"'); const svg = host.querySelector("svg"), p = parts(svg);
+    window.__SOLE = getComputedStyle(p.belly).fill; const M = rootBox(svg, p.belly).M, add = (inner, tf) => { const g = document.createElementNS(NS, "g"); if (tf) g.setAttribute("transform", tf); g.innerHTML = inner; svg.appendChild(g); };
+    if (p.stripe) midline(p.stripe);
+    // smaller muzzle (85%), scaled about its own centre
+    { const k = id === 'gator' ? 1 : 0.85, Z0 = p.muzzle; p.muzzleEls = all2(svg).filter(([e, r]) => Math.abs(r.cx - Z0.cx) < 4 && Math.abs(r.cy - Z0.cy) < 5 && Math.abs(r.w - Z0.w) < 8 && Math.abs(r.h - Z0.h) < 8).map(([e]) => e);
+      for (const t of p.muzzleEls) { const b = t.getBBox(), mx = b.x + b.width / 2, my = b.y + b.height / 2; t.setAttribute("transform", (t.getAttribute("transform") || "") + ` translate(${mx} ${my}) scale(${k}) translate(${-mx} ${-my})`); }
+      dbg += id + " muzzle layers " + p.muzzleEls.length + "; ";
+      const Z = p.muzzle; p.muzzle = { ...Z, x0: Z.cx - Z.w * k / 2, x1: Z.cx + Z.w * k / 2, y0: Z.cy - Z.h * k / 2, y1: Z.cy + Z.h * k / 2 }; }
+    if (ears) { const hd = p.headEl, HM = rootBox(svg, hd).M, L = hd.getTotalLength(), H = p.head;
+      const ears2 = all2(svg).filter(([e, r]) => r.cy < H.y0 + 22 && r.cy > H.y0 - 45 && Math.abs(r.cx - p.mid) > 28 && Math.abs(r.cx - p.mid) < 75 && r.w > 14 && !/#ff[0-9a-f]{4}/i.test(e.getAttribute("fill") || "x"));
+      for (const side of [-1, 1]) { const ear = ears2.filter(([, r]) => Math.sign(r.cx - p.mid) === side).sort((a, b) => b[1].w - a[1].w)[0]; if (!ear) continue;
+        const EM = rootBox(svg, ear[0]).M.inverse(), pts = [];
+        for (let i = 0; i <= 400; i++) { const q = hd.getPointAtLength(L * i / 400), X = HM.a * q.x + HM.c * q.y + HM.e, Y = HM.b * q.x + HM.d * q.y + HM.f;
+          const dx = X - H.cx, dy = Y - H.cy, n = Math.hypot(dx, dy), ox = X + dx / n * 6, oy = Y + dy / n * 6;
+          const lx = EM.a * ox + EM.c * oy + EM.e, ly = EM.b * ox + EM.d * oy + EM.f;
+          if (Y < H.cy && ear[0].isPointInFill(new DOMPoint(lx, ly))) pts.push([ox, oy + DA]); }
+        if (pts.length > 3) { pts.sort((a, b) => a[0] - b[0]); const g = document.createElementNS(NS, "path"); g.setAttribute("d", "M" + pts.slice(1, -1).map((q) => q.map((v) => v.toFixed(1)).join(",")).join(" L"));
+          for (const [k, v] of [["fill", "none"], ["stroke", O], ["stroke-width", 2.2], ["stroke-dasharray", `${DA} ${GA}`], ["stroke-linecap", "round"], ["stroke-linejoin", "round"]]) g.setAttribute(k, v); svg.appendChild(g); } } }
+    if (muzzle && !isFinite(p.whiskerTop) && id !== 'gator') { const H = p.head, Z = p.muzzle, y = Z.cy, hd = rootBox(svg, p.headEl).M.inverse();
+      const inHead = (x) => p.headEl.isPointInFill(new DOMPoint(hd.a * x + hd.c * y + hd.e, hd.b * x + hd.d * y + hd.f));
+      const inHeadE = (x) => p.headEl.isPointInFill(new DOMPoint(hd.a * x + hd.c * (y - 7) + hd.e, hd.b * x + hd.d * (y - 7) + hd.f));
+      let a = H.x0; while (!inHeadE(a - 3) && a < H.cx) a += 0.5; let b = H.x1; while (!inHeadE(b + 3) && b > H.cx) b -= 0.5;
+      const mid = `mk${Math.random().toString(36).slice(2, 7)}`, cut = p.muzzleEls.map((e) => { const m = rootBox(svg, e).M, c = e.cloneNode(); c.setAttribute("fill", "#000"); c.setAttribute("stroke", "#000"); c.setAttribute("stroke-width", "5"); c.removeAttribute("transform"); c.removeAttribute("clip-path"); c.removeAttribute("class");
+        return `<g transform="matrix(${m.a},${m.b},${m.c},${m.d},${m.e},${m.f})">${c.outerHTML}</g>`; }).join("");
+      add(`<defs><mask id="${mid}" maskUnits="userSpaceOnUse" x="-40" y="-40" width="300" height="340"><rect x="-40" y="-40" width="300" height="340" fill="#fff"/>${cut}</mask></defs>` +
+        `<path mask="url(#${mid})" d="M${a.toFixed(1)},${(y - 7).toFixed(1)} Q${H.cx.toFixed(1)},${(y + 7).toFixed(1)} ${b.toFixed(1)},${(y - 7).toFixed(1)}" ${dash()}/>`); }
+    if (false) { const H = p.head, Z = p.muzzle, y = Z.y0 + (id === "leelee" ? -1 : 4), first = p.muzzleEls[0], I = rootBox(svg, first).M.inverse(), hd = rootBox(svg, p.headEl).M.inverse();
+      const inHead = (x) => p.headEl.isPointInFill(new DOMPoint(hd.a * x + hd.c * y + hd.e, hd.b * x + hd.d * y + hd.f));
+      let a = H.x0; while (!inHead(a - 5) && a < H.cx) a += 0.5; let b = H.x1; while (!inHead(b + 5) && b > H.cx) b -= 0.5;
+      // the muzzle layer may carry its own transform: map root points into its parent's space
+      const P = first.parentNode, PI = (P.getScreenCTM ? svg.getScreenCTM().inverse().multiply(P.getScreenCTM()) : null).inverse(), loc = (x) => [PI.a * x + PI.c * y + PI.e, PI.b * x + PI.d * y + PI.f];
+      const [x0, y0] = loc(a), [x1, y1] = loc(b), sc = Math.hypot(PI.a, PI.b), ln = document.createElementNS(NS, "path");
+      const bend = muzzle === 2 ? -7 : muzzle === 3 ? 7 : 0, mx = (x0 + x1) / 2;
+      ln.setAttribute("d", `M${x0.toFixed(1)},${(y0 + bend).toFixed(1)} Q${mx.toFixed(1)},${(y0 - bend).toFixed(1)} ${x1.toFixed(1)},${(y1 + bend).toFixed(1)}`);
+      for (const [k2, v] of [["fill", "none"], ["stroke", O], ["stroke-width", 2.2 * sc], ["stroke-dasharray", `${DA * sc} ${GA * sc}`], ["stroke-linecap", "round"]]) ln.setAttribute(k2, v);
+      first.before(ln); }
+    if (false) { const H = p.head, Z = p.muzzle, y = muzzle === 1 ? Z.y0 + 5 : H.y0 + H.h * 0.2;
+      // a dashed line across the head that stops wherever it would touch anything on the face (whiskers, cheeks, eyes, muzzle)
+      const obs = all2(svg).filter(([e, r]) => e !== p.headEl && (p.headEl.compareDocumentPosition(e) & 4) && !e.getAttribute("stroke-dasharray") && r.w < 90 && r.y0 < y + 6 && r.y1 > y - 6 && r.x0 < H.x1 && r.x1 > H.x0);
+      const hit = (x) => obs.some(([e, r]) => { const I = r.M.inverse(); for (const dy of [-4, -2, 0, 2, 4]) { const X = x, Y = y + dy, lx = I.a * X + I.c * Y + I.e, ly = I.b * X + I.d * Y + I.f, pt = new DOMPoint(lx, ly);
+        const cs = getComputedStyle(e); if (cs.fill !== "none" && e.isPointInFill(pt)) return true; if (cs.stroke !== "none" && e.isPointInStroke(pt)) return true; } for (const dx of [-3, 3]) { const lx = I.a * (x + dx) + I.c * y + I.e, ly = I.b * (x + dx) + I.d * y + I.f; if (getComputedStyle(e).stroke !== "none" && e.isPointInStroke(new DOMPoint(lx, ly))) return true; } return false; });
+      // the head's own width at this height
+      const hp = (x) => { const I = rootBox(svg, p.headEl).M.inverse(); return p.headEl.isPointInFill(new DOMPoint(I.a * x + I.c * y + I.e, I.b * x + I.d * y + I.f)); };
+      let d = "", run = null; for (let x = H.x0; x <= H.x1; x += 0.5) { const free = hp(x - 5) && hp(x + 5) && !hit(x) && Math.abs(x - Z.cx) > 3;
+        if (free && run === null) run = x; if ((!free || x + 0.5 > H.x1) && run !== null) { if (x - run > 7) d += `M${(run + 1).toFixed(1)},${y.toFixed(1)} H${(x - 1).toFixed(1)} `; run = null; } }
+      add(`<path d="${d}" ${dash()}/>`); }
+    if (false) { // old across the face, just above the whiskers, broken around the muzzle and cheeks
+      const Z = p.muzzle, H = p.head, y = Math.min(p.whiskerTop - 4, Z.y0 + 8), segs = [[H.x0 + 6, Z.x0 - 4], [Z.x1 + 4, H.x1 - 6]];
+      let d = ""; for (let [a, b] of segs) { for (const c of p.cheeks) if (y > c.y0 - 2 && y < c.y1 + 2) { if (c.cx < Z.cx) b = Math.min(b, c.x0 - 3), d += `M${a},${y} H${c.x0 - 3} `, a = c.x1 + 3; else d += `M${a},${y} H${c.x0 - 3} `, a = c.x1 + 3; } d += `M${a},${y} H${b} `; }
+      add(`<path d="${d}" ${dash()}/>`); }
+    if (false) for (const [e, k, outer, side] of p.ears) { if (!outer) { clone(e, k); continue; }
+      const b = e.getBBox(), ax = b.x + b.width * (0.5 + side * 0.08), ay = b.y + b.height * 0.33, c = e.cloneNode(), R = rootBox(svg, e).M;
+      c.setAttribute("fill", "none"); c.setAttribute("stroke", O); c.setAttribute("stroke-width", 2.2 / k); c.setAttribute("stroke-dasharray", `${DA / k} ${GA / k}`); c.setAttribute("stroke-linecap", "round"); c.removeAttribute("transform");
+      c.setAttribute("transform", `matrix(${R.a},${R.b},${R.c},${R.d},${R.e},${R.f}) translate(${ax} ${ay}) scale(${k}) translate(${-ax} ${-ay})`); c.removeAttribute("class"); svg.appendChild(c); }
+    const H = p.head, Z = p.muzzle, x = Z.cx, gap = muzzle ? 6 : 3;
+    // chin: fit exactly two stitches between the muzzle and the chin line
+    const c0 = Z.y1 + gap, c1 = H.y1 - 5, L = c1 - c0, d2 = Math.max(2.5, (L - GA) / 2);
+    add(`<path d="M${x},${H.y0 + (id === "camel" ? 19 : 3)} V${Z.y0 - gap}" ${dash()}/><path d="M${x},${c0} V${c1}" ${dash(d2.toFixed(2), GA)}/>`);
+    add(body(id, (p.head.y1 + (extra.includes("bow") ? 20 : 6) - M.f) / M.d), `matrix(${M.a},${M.b},${M.c},${M.d},${M.e},${M.f})`);
+    row += `<div class='pic'${extra.includes("warm") ? " style='filter:sepia(.2) saturate(1.15) brightness(1.03)'" : ""}>${host.innerHTML}</div>`; dbg += id + " ears " + p.ears.length + " stripe " + !!p.stripe + " chin " + L.toFixed(1) + "; "; }
+  cells += `<div style='text-align:center'>${row}<div style='font-weight:700'>${f.name}</div></div>`; } catch (err) { cells += `<div style='text-align:center;color:#c33'>${id}: ${err.message}</div>`; } }
+  h += `<div style='display:grid;grid-template-columns:repeat(3,1fr);gap:0'>${cells}</div>`;
+host.remove(); document.body.innerHTML = h + "</div>";
+</script></body></html>

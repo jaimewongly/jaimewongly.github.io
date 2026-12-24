@@ -1,0 +1,146 @@
+{
+ "id": "p14",
+ "title": "Honey Pot",
+ "level": "Gentle",
+ "grid": [
+  "ROBIN#EVE",
+  "O#U#E#L#N",
+  "EAT#ASSET",
+  "##T#R#E#R",
+  "DUET#AWAY",
+  "R#R#F#H##",
+  "AWFUL#EAR",
+  "W#L#E#R#I",
+  "LAY#DREAM"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "ROBIN",
+   "clue": "Steal in for a garden bird (5)",
+   "def": "garden bird",
+   "type": "charade",
+   "wp": "{Steal=ROB} + {in=IN}"
+  },
+  "1D": {
+   "answer": "ROE",
+   "clue": "Paddle, we hear, for fish eggs (3)",
+   "def": "fish eggs",
+   "type": "homophone",
+   "wp": "snd[we hear]({Paddle=ROW} > ROE)"
+  },
+  "2D": {
+   "answer": "BUTTERFLY",
+   "clue": "Spread, then soar, as a pretty insect (9)",
+   "def": "a pretty insect",
+   "type": "charade",
+   "wp": "{Spread=BUTTER} + {soar=FLY}"
+  },
+  "3D": {
+   "answer": "NEAR",
+   "clue": "Close, but earn poorly (4)",
+   "def": "Close",
+   "type": "anagram",
+   "wp": "ana[poorly](earn)"
+  },
+  "4A": {
+   "answer": "EVE",
+   "clue": "Night before, nearly even (3)",
+   "def": "Night before",
+   "type": "deletion",
+   "wp": "dlast[nearly]({even=EVEN})"
+  },
+  "4D": {
+   "answer": "ELSEWHERE",
+   "clue": "Otherwise, where? Not here! (9)",
+   "def": "Not here",
+   "type": "charade",
+   "wp": "{Otherwise=ELSE} + {where=WHERE}"
+  },
+  "5D": {
+   "answer": "ENTRY",
+   "clue": "Way in found in seven tryouts (5)",
+   "def": "Way in",
+   "type": "hidden",
+   "wp": "hid[found in](seven tryouts)"
+  },
+  "6A": {
+   "answer": "EAT",
+   "clue": "Have lunch with stirred tea (3)",
+   "def": "Have lunch",
+   "type": "anagram",
+   "wp": "ana[stirred](tea)"
+  },
+  "7A": {
+   "answer": "ASSET",
+   "clue": "Rearranged seats? That's a plus (5)",
+   "def": "a plus",
+   "type": "anagram",
+   "wp": "ana[Rearranged](seats)"
+  },
+  "8A": {
+   "answer": "DUET",
+   "clue": "Expected time for a song for two (4)",
+   "def": "song for two",
+   "type": "charade",
+   "wp": "{Expected=DUE} + {time:T}"
+  },
+  "8D": {
+   "answer": "DRAWL",
+   "clue": "Slow speech: sketch on the left (5)",
+   "def": "Slow speech",
+   "type": "charade",
+   "wp": "{sketch=DRAW} + {left:L}"
+  },
+  "9A": {
+   "answer": "AWAY",
+   "clue": "A route out of town (4)",
+   "def": "out of town",
+   "type": "charade",
+   "wp": "{A=A} + {route=WAY}"
+  },
+  "10D": {
+   "answer": "FLED",
+   "clue": "Ran off, as some elf led (4)",
+   "def": "Ran off",
+   "type": "hidden",
+   "wp": "hid[some](elf led)"
+  },
+  "11A": {
+   "answer": "AWFUL",
+   "clue": "Legal, headless, is terrible (5)",
+   "def": "terrible",
+   "type": "deletion",
+   "wp": "dfirst[headless]({Legal=LAWFUL})"
+  },
+  "12A": {
+   "answer": "EAR",
+   "clue": "Listener found in the armchair (3)",
+   "def": "Listener",
+   "type": "hidden",
+   "wp": "hid[found in](the armchair)"
+  },
+  "13D": {
+   "answer": "RIM",
+   "clue": "Edge of brim, losing its head (3)",
+   "def": "Edge",
+   "type": "deletion",
+   "wp": "dfirst[losing its head]({brim=BRIM})"
+  },
+  "14A": {
+   "answer": "LAY",
+   "clue": "Set down or produce eggs (3)",
+   "def": "Set down",
+   "type": "double",
+   "wp": "dd",
+   "def2": "produce eggs"
+  },
+  "15A": {
+   "answer": "DREAM",
+   "clue": "Armed, mixed up, for a fantasy (5)",
+   "def": "fantasy",
+   "type": "anagram",
+   "wp": "ana[mixed up](Armed)"
+  }
+ },
+ "blurb": "A sweet, gentle pot: easy anagrams, hidden words and two-piece charades."
+}

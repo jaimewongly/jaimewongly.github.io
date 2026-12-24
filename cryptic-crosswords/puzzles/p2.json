@@ -1,0 +1,135 @@
+{
+ "id": "p2",
+ "title": "Second Cup",
+ "level": "Gentle",
+ "grid": [
+  "BAY#RISEN",
+  "O#E###P#I",
+  "OASIS#RAG",
+  "K###A#I#H",
+  "STARLIGHT",
+  "H#L#S###F",
+  "EWE#ARENA",
+  "L#R###R#L",
+  "FETCH#ALL"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "BAY",
+   "clue": "Inlet or howl (3)",
+   "def": "Inlet",
+   "type": "double",
+   "wp": "dd",
+   "def2": "howl",
+   "note": "Double definitions have no signal word: just two meanings side by side."
+  },
+  "1D": {
+   "answer": "BOOKSHELF",
+   "clue": "Reserve ledge, a place for novels (9)",
+   "def": "place for novels",
+   "type": "charade",
+   "wp": "{Reserve=BOOK} + {ledge=SHELF}"
+  },
+  "2D": {
+   "answer": "YES",
+   "clue": "Okay, part of the eye scan (3)",
+   "def": "Okay",
+   "type": "hidden",
+   "wp": "hid[part of](eye scan)"
+  },
+  "3A": {
+   "answer": "RISEN",
+   "clue": "Reins tangled up (5)",
+   "def": "up",
+   "type": "anagram",
+   "wp": "ana[tangled](Reins)",
+   "note": "RISEN means up, as in “the sun has risen”."
+  },
+  "4D": {
+   "answer": "SPRIG",
+   "clue": "Grips muddled for a little twig (5)",
+   "def": "little twig",
+   "type": "anagram",
+   "wp": "ana[muddled](Grips)"
+  },
+  "5D": {
+   "answer": "NIGHTFALL",
+   "clue": "Dark tumble? It's dusk (9)",
+   "def": "dusk",
+   "type": "charade",
+   "wp": "{Dark=NIGHT} + {tumble=FALL}"
+  },
+  "6A": {
+   "answer": "OASIS",
+   "clue": "Desert pool: some cocoa, Sis? (5)",
+   "def": "Desert pool",
+   "type": "hidden",
+   "wp": "hid[some](cocoa Sis)"
+  },
+  "7D": {
+   "answer": "SALSA",
+   "clue": "Dance or dip (5)",
+   "def": "Dance",
+   "type": "double",
+   "wp": "dd",
+   "def2": "dip"
+  },
+  "8A": {
+   "answer": "RAG",
+   "clue": "Old cloth found in our agenda (3)",
+   "def": "Old cloth",
+   "type": "hidden",
+   "wp": "hid[found in](our agenda)"
+  },
+  "9A": {
+   "answer": "STARLIGHT",
+   "clue": "Celebrity with lamp gives a night glow (9)",
+   "def": "night glow",
+   "type": "charade",
+   "wp": "{Celebrity=STAR} + {lamp=LIGHT}"
+  },
+  "10D": {
+   "answer": "ALERT",
+   "clue": "Warning later shuffled (5)",
+   "def": "Warning",
+   "type": "anagram",
+   "wp": "ana[shuffled](later)"
+  },
+  "11A": {
+   "answer": "EWE",
+   "clue": "Female sheep for you, we hear (3)",
+   "def": "Female sheep",
+   "type": "homophone",
+   "wp": "snd[we hear]({you=YOU} > EWE)"
+  },
+  "12A": {
+   "answer": "ARENA",
+   "clue": "Near a messy stadium (5)",
+   "def": "stadium",
+   "type": "anagram",
+   "wp": "ana[messy](Near a)"
+  },
+  "13D": {
+   "answer": "ERA",
+   "clue": "Age found in ever after (3)",
+   "def": "Age",
+   "type": "hidden",
+   "wp": "hid[found in](ever after)"
+  },
+  "14A": {
+   "answer": "FETCH",
+   "clue": "Loud, then engrave, for a dog's game (5)",
+   "def": "dog's game",
+   "type": "charade",
+   "wp": "{Loud:F} + {engrave=ETCH}"
+  },
+  "15A": {
+   "answer": "ALL",
+   "clue": "Everything, part of real life (3)",
+   "def": "Everything",
+   "type": "hidden",
+   "wp": "hid[part of](real life)"
+  }
+ },
+ "blurb": "More gentle clues, with a couple of double meanings to spot."
+}

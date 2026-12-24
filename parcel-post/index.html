@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#8fbdf0">
+  <title>Parcel Post · a Shikaku logic puzzle</title>
+  <meta name="description" content="Parcel Post: a cozy Shikaku logic puzzle. Wrap the sheet into parcels: each parcel holds exactly one stamp, and the stamp's number is its size. Every puzzle can be solved by logic alone.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Parcel Post · a Shikaku logic puzzle">
+  <meta property="og:description" content="Wrap the sheet into parcels: each holds exactly one stamp, and the stamp's number is its size. Every puzzle can be solved by logic alone, with no guessing needed.">
+  <meta property="og:url" content="https://jaimewongly.github.io/parcel-post/">
+  <meta property="og:image" content="https://jaimewongly.github.io/parcel-post/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=20261224qc">
+  <link rel="stylesheet" href="css/house-frame.css?v=20261223ipad">
+  <style>
+    .hf { --hf-title: #e0574b; } /* Parcel Post: its own red title on the house plate */
+    .hf-orn { left: auto; right: -24px; top: -20px; width: 36px; height: 36px; transform-origin: 50% 10%; animation: hf-tilt 5s ease-in-out infinite; }
+  </style>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='4' y='8' width='32' height='26' rx='5' fill='%23ffd3dc' stroke='%237a4e32' stroke-width='3'/%3E%3Cpath d='M20 8 V34 M4 21 H36' stroke='%23ff9fb2' stroke-width='3'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div class="airmail" aria-hidden="true"></div>
+  <header class="hf">
+    <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="help-btn" aria-label="How to play">?</button></div>
+    <h1 class="hf-plate"><span class="hf-name">Parcel Post</span><span class="hf-tag">a Shikaku logic puzzle</span><span class="hf-orn" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M5 5h30v30H5z" fill="#fffaf3" stroke="#7a4e32" stroke-width="2.4" stroke-dasharray="3 2.2"/><rect x="9" y="9" width="22" height="22" rx="2" fill="#8fbdf0" stroke="#7a4e32" stroke-width="2"/><path d="M20 27c-5-3.2-7-5.6-7-8.2a3.4 3.4 0 0 1 7-1 3.4 3.4 0 0 1 7 1c0 2.6-2 5-7 8.2Z" fill="#ff9fb2" stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round"/></svg></span></h1>
+    <div class="hf-side hf-r">
+      <button class="hf-btn" id="sound-btn" aria-label="Sound on" aria-pressed="true" hidden></button>
+      <button class="hf-btn" id="settings-btn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+    </div>
+  </header>
+
+  <div id="app">
+    <!-- how to play: three equal choices, then the options they use, each labelled -->
+    <div class="side">
+    <div class="pm-modes" id="modes" role="radiogroup" aria-label="How do you want to play?"></div>
+    <div class="optrow" id="size-row"><span class="lb" id="size-lbl">Size</span><nav class="tabs" id="sizes" aria-labelledby="size-lbl"></nav></div>
+    <div class="optrow" id="diff-row"><span class="lb" id="diff-lbl">Difficulty</span><nav class="tabs small" id="diffs" aria-labelledby="diff-lbl"></nav></div>
+
+    <div class="status">
+      <div class="pill timer" id="timer" aria-label="Time"><i data-hi="timer"></i> 0:00</div>
+      <div class="pill" id="best-pill"><span class="lbl">best</span> <b id="best">–</b></div>
+      <div class="pill" id="num-pill"><span class="lbl" id="num-lbl">sheet</span> <b id="num">1</b></div>
+    </div>
+    </div>
+
+    <main class="board-wrap" id="board-wrap">
+      <svg class="board" id="board" role="grid" aria-label="Puzzle sheet" tabindex="0"></svg>
+      <div class="sizetag" id="tag" hidden></div>
+      <div class="loading" id="loading" hidden><span>Wrapping up a fresh sheet…</span></div>
+      <div class="postmark" id="postmark" aria-hidden="true"></div>
+    </main>
+
+    <div class="toast" id="toast" role="status" hidden></div>
+    <div class="sky" id="sky" aria-hidden="true"></div>
+
+    <div class="controls" id="controls">
+      <button class="btn" id="undo-btn"><i data-hi="undo"></i> Undo</button>
+      <button class="btn" id="restart-btn">Restart</button>
+      <button class="btn" id="new-btn">New sheet</button>
+    </div>
+
+    <footer class="foot" id="foot">
+      <button class="mabel-btn" id="mabel" aria-label="Ask Camel for a hint" title="Tap Camel for a hint"></button>
+      <p class="hint" id="hint"><b>Drag</b> to wrap a parcel. <b>Tap</b> one to unwrap it. Stuck? Tap Camel.</p>
+    </footer>
+  </div>
+
+  <!-- how to play -->
+  <div class="modal" id="help" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+    <div class="sheet">
+      <h2 id="help-title">How to play</h2>
+      <div class="demo">
+        <svg class="demo-board" id="demo" aria-hidden="true"></svg>
+        <div class="demo-cap" id="demo-cap" aria-live="polite"></div>
+      </div>
+      <ol class="rules">
+        <li><b>Drag</b> across the sheet to wrap a rectangle into a parcel.</li>
+        <li>Each parcel holds <b>exactly one stamp</b>, and the stamp's number is the parcel's <b>size</b> in squares.</li>
+        <li>Wrap <b>every square</b> to finish. <b>Tap</b> a parcel to unwrap it.</li>
+      </ol>
+      <p class="small-print">Every sheet has exactly one answer, and you can always reach it by logic alone. No guessing needed. <b><i data-hi="endless"></i> Endless</b> makes a brand-new sheet every time, and <b><i data-hi="daily"></i> Daily</b> has one new sheet each day.</p>
+      <button class="btn primary" data-close>Let's wrap!</button>
+    </div>
+  </div>
+
+  <!-- settings -->
+  <div class="modal" id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+    <div class="sheet">
+      <h2 id="settings-title">Settings</h2>
+      <label class="toggle"><input type="checkbox" id="opt-mistakes"><span class="knob"></span>
+        <span><b>Show mistakes</b>: a parcel with the wrong size, two stamps or none gets a dashed pink edge, and a stamp with no room left gets a "?".</span></label>
+      <label class="toggle"><input type="checkbox" id="opt-sound"><span class="knob"></span>
+        <span><b>Sound</b>: soft paper crinkles, pops and a twinkly tune.</span></label>
+      <button class="btn primary" data-close>Done</button>
+    </div>
+  </div>
+
+  <!-- win -->
+  <div class="modal win" id="win" role="dialog" aria-modal="true" aria-labelledby="win-title" hidden>
+    <div class="wincard" id="wincard">
+      <div class="win-mabel" id="win-mabel" aria-hidden="true"></div>
+      <div class="big" id="win-title">All wrapped up!</div>
+      <div class="sub" id="win-what">7×7 · Medium</div>
+      <div class="wtime" id="win-time">0:00</div>
+      <div class="wbest" id="win-best"></div>
+      <div class="wbtns"><button class="btn" id="admire-btn">Admire it</button><button class="btn primary" id="next-btn">Next sheet →</button></div>
+    </div>
+  </div>
+
+  <script src="js/house-kit.js?v=2" data-wake-hint="off"></script>
+  <script src="js/house-icons.js?v=2"></script>
+  <script src="js/mascots.js?v=20261224camel"></script>
+  <script src="js/camel.js?v=20261224camel"></script>
+  <script src="js/art.js?v=20261224camel"></script>
+  <script src="js/gen.js?v=1"></script>
+  <script src="js/sound.js?v=20261223hz"></script>
+  <script src="js/game.js?v=20261224drag"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>
