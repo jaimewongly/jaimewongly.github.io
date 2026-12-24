@@ -39,13 +39,6 @@
   const suits = () => (isDaily() ? DAILY_SUITS : S.settings.suits);
   const statKey = () => (isDaily() ? 'daily' : String(S.settings.suits));
   const stat = (k = statKey()) => (S.stats[k] = S.stats[k] || { played: 0, won: 0, best: 0, fastest: 0 });
-  function streak() {
-    let d = dayNum(today()), n = 0;
-    const has = (x) => Object.keys(S.dailyDone).some((ds) => dayNum(ds) === x);
-    if (!has(d)) d--;
-    while (has(d)) { n++; d--; }
-    return n;
-  }
 
   // mock options from the address: ?home=stack  ?pal=lavender|cream|sky  ?court=mirror|big|buddy  ?back=...
   const Q = new URLSearchParams(location.search);
@@ -230,7 +223,7 @@
     $('undoBtn').disabled = locked || !hist.length;
     $('hintBtn').disabled = locked;
     const st = stat();
-    $('daily').innerHTML = isDaily() ? IC('daily') + (streak() ? `${streak()}-day streak` : 'Today’s deal') : st.won ? `${st.won} won · best ${st.best}` : '';
+    $('daily').innerHTML = isDaily() ? IC('daily') + 'Today’s deal' : st.won ? `${st.won} won · best ${st.best}` : '';
     tipLine();
   }
   function renderPickers() {
@@ -519,7 +512,7 @@
     $('winTitle').textContent = isDaily() ? 'Today’s deal is done!' : 'All eight runs home!';
     $('winInfo').textContent = `${isDaily() ? 'Daily' : DIFF[S.settings.suits][0] + ' · ' + DIFF[S.settings.suits][1]} · score ${score} · ${g.moves} moves${S.settings.timer ? ' · ' + fmt(t) : ''}`;
     const st = stat();
-    $('winBest').innerHTML = isDaily() ? IC('daily') + (streak() > 1 ? `${streak()}-day streak!` : 'Come back tomorrow for a new one') : isBest ? IC('star') + (st.won > 1 ? 'New best score!' : 'Your first win at this level!') : `Best score ${st.best} · ${st.won} won`;
+    $('winBest').innerHTML = isDaily() ? IC('daily') + 'Come back tomorrow for a new one' : isBest ? IC('star') + (st.won > 1 ? 'New best score!' : 'Your first win at this level!') : `Best score ${st.best} · ${st.won} won`;
     $('win').hidden = false; winOverBoard(); $('winNext').focus();
   }
   function closeWin(quiet) {
