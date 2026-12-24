@@ -21,22 +21,19 @@ window.ALLEY = (() => {
   // ---- the artist's drawings (img/): 100 units = 1 metre, each facing the camera ----
   // Each is kept as a few ready-made bitmaps at different sizes, so the camera's glide never redraws a vector
   // and far-away pieces stay smooth. Until they have loaded, the code-drawn stand-ins below show instead.
-  const ART_V = 'rp3';
-  const PIECES = { 'wall-mural': ['wall', 1200, 360], 'wall-lamp-rail-lit': ['wall', 62, 40], 'wall-lamp-rail-unlit': ['wall', 62, 40], 'wall-cap': ['wall', 95, 18],
-    'wall-panel': ['wall', 95, 175], 'wall-panel-pin': ['wall', 95, 175], 'wall-panel-plain': ['wall', 95, 175], 'wall-poster-pin': ['wall', 70, 100], 'wall-poster-ball': ['wall', 70, 100],
-    'wall-poster-frames': ['wall', 70, 100], hood: ['hood', 220, 158], 'hood-post': ['hood', 20, 190], pit: ['hood', 160, 66], 'sweep-bar': ['hood', 150, 30] };
-  const ART = {}, LEVELS = [0.8, 1.6, 2.4, 3.4];      // bitmap pixels per art unit
-  let artLeft = Object.keys(PIECES).length, artReady = false;
-  for (const [id, [dir, w, h]] of Object.entries(PIECES)) {
+  const ART_V = 'rp4', LIST = window.ROLY_ART || { pieces: {}, balls: {} };
+  const ART = {}, LEVELS = [0.8, 1.6, 2.4, 3.4, 5, 8, 12];      // bitmap pixels per art unit
+  let artLeft = Object.keys(LIST.pieces).length, artReady = false;
+  for (const [id, [file, vx, vy, w, h]] of Object.entries(LIST.pieces)) {
     const img = new Image();
-    img.onload = () => { ART[id] = { img, w, h, c: {} }; if (--artLeft === 0) artReady = true; };
-    img.src = `img/${dir}/${id}.svg?v=${ART_V}`;
+    img.onload = () => { ART[id] = { img, vx, vy, w, h, c: {} }; if (--artLeft === 0) artReady = true; };
+    img.src = `img/${file}?v=${ART_V}`;
   }
-  // draw a piece with its top-left at x, y and u screen pixels per art unit (flip mirrors it about its own middle)
+  // draw a piece with the top-left of its drawing at x, y and u screen pixels per art unit (flip mirrors it about its own middle)
   function piece(id, x, y, u, flip) {
     const a = ART[id]; if (!a) return;
-    const need = u * (ctx.getTransform().a || 1);
-    let lv = LEVELS[LEVELS.length - 1]; for (const l of LEVELS) if (l >= need) { lv = l; break; }
+    const m = ctx.getTransform(), need = u * Math.max(Math.hypot(m.a, m.b), Math.hypot(m.c, m.d)), cap = 4096 / Math.max(a.w, a.h);
+    let lv = LEVELS[0]; for (const l of LEVELS) { if (l > cap) break; lv = l; if (l >= need) break; }
     let c = a.c[lv];
     if (!c) { c = a.c[lv] = document.createElement('canvas'); c.width = Math.ceil(a.w * lv); c.height = Math.ceil(a.h * lv); c.getContext('2d').drawImage(a.img, 0, 0, c.width, c.height); }
     if (flip) { ctx.save(); ctx.translate(x + a.w * u, y); ctx.scale(-1, 1); ctx.drawImage(c, 0, 0, a.w * u, a.h * u); ctx.restore(); }
@@ -65,6 +62,9 @@ window.ALLEY = (() => {
     const a = P(x0, y0, z), b = P(x1, y1, z);
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineWidth = w; ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.stroke();
   }
+  // something lying flat on the floor at x, y: inside f, one unit is one art unit and down the drawing is towards us
+  function floor(x, y, f) { const p = P(x, y); ctx.save(); ctx.transform(p.s, 0, -x * p.s / p.d, -CAM_H * p.s / p.d, p.x, p.y); ctx.scale(0.01, -0.01); f(); ctx.restore(); }
+  const PRINTS = ['squiggle', 'zigzag', 'triangle', 'dot', 'ring', 'star', 'bits', 'spiral', 'bolt', 'boomerang'], INKS = ['coral', 'butter', 'mint', 'sky', 'pink'];
   const hash = (i, j, k = 0) => { let h = (i * 374761393 + j * 668265263 + k * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 
   // ---- the carpet print: playful shapes, each about 30 cm, drawn flat on the floor ----
@@ -99,7 +99,8 @@ window.ALLEY = (() => {
           ctx.save();
           ctx.transform(p.s, 0, -x * p.s / p.d, -CAM_H * p.s / p.d, p.x, p.y);
           ctx.rotate(hash(i, j, side + 3) * 6.283);
-          MOTIF[kind](ctx, BRIGHT[look.ink[ci]], BRIGHT[look.ink[(ci + 2) % n]]);
+          if (artReady) { ctx.scale(0.01, 0.01); piece(`carpet-${PRINTS[Math.floor(h * PRINTS.length)]}-${INKS[Math.floor(hash(i, j, side + 2) * INKS.length)]}`, -17, -17, 1); }
+          else MOTIF[kind](ctx, BRIGHT[look.ink[ci]], BRIGHT[look.ink[(ci + 2) % n]]);
           ctx.restore();
         }
       }
@@ -190,23 +191,25 @@ window.ALLEY = (() => {
       for (let i = 0; i < 3; i++) {
         const x = -L.HALF + 0.12 + hash(j, i, 7) * (2 * L.HALF - 0.4), y = j + hash(i, j, 8);
         if (y < near() + 0.1 || y > L.LEN - 1.2) continue;
-        line(x, y, x + 0.16, y, Math.max(1, P(x, y).s * 0.012), WOOD.seam);
+        if (artReady) floor(x + 0.08, y, () => piece('lane-board-end', -8, -1, 1)); else line(x, y, x + 0.16, y, Math.max(1, P(x, y).s * 0.012), WOOD.seam);
       }
     }
     // aiming dots and arrows
     for (let i = -3; i <= 3; i++) {
       const y = 4.2 - Math.abs(i) * 0.32, x = i * 0.135;
       ctx.globalAlpha = Math.max(0, Math.min(1, (y - cam.y - 2.9) / 0.7));      // they fade as they pass under the camera
-      if (y - cam.y > 2.9) { const t = P(x, y + 0.3), l = P(x - 0.048, y - 0.25), r = P(x + 0.048, y - 0.25); ctx.beginPath(); ctx.moveTo(t.x, t.y); ctx.lineTo(l.x, l.y); ctx.lineTo(r.x, r.y); ctx.closePath(); ctx.fillStyle = WOOD.arrow; ctx.fill(); }
+      if (y - cam.y > 2.9 && artReady) floor(x, y + 0.025, () => piece('lane-arrow', -5, -27.5, 1));
+      else if (y - cam.y > 2.9) { const t = P(x, y + 0.3), l = P(x - 0.048, y - 0.25), r = P(x + 0.048, y - 0.25); ctx.beginPath(); ctx.moveTo(t.x, t.y); ctx.lineTo(l.x, l.y); ctx.lineTo(r.x, r.y); ctx.closePath(); ctx.fillStyle = WOOD.arrow; ctx.fill(); }
       ctx.globalAlpha = 1;
-      if (1.9 - cam.y > 2.3 && i !== 0) { const d = P(i * 0.1, 1.9); ctx.beginPath(); ctx.ellipse(d.x, d.y, d.s * 0.018, d.s * 0.018 * CAM_H / d.d, 0, 0, 7); ctx.fillStyle = WOOD.arrow; ctx.fill(); }
+      if (1.9 - cam.y > 2.3 && i !== 0 && artReady) floor(i * 0.1, 1.9, () => piece('lane-dot', -2, -2, 1));
+      else if (1.9 - cam.y > 2.3 && i !== 0) { const d = P(i * 0.1, 1.9); ctx.beginPath(); ctx.ellipse(d.x, d.y, d.s * 0.018, d.s * 0.018 * CAM_H / d.d, 0, 0, 7); ctx.fillStyle = WOOD.arrow; ctx.fill(); }
     }
     // outlines: lane edges, gutter edges, foul line, deck end
     const s0 = P(0, Math.max(0, near())).s;
     [-L.HALF, L.HALF].forEach((x) => line(x, 0, x, L.DECK_END, lw(s0, 0.9)));
     [-E, E].forEach((x) => line(x, 0, x, L.LEN - 0.7, lw(s0, 0.9)));
     [-CAP, CAP].forEach((x) => line(x, cam.y, x, L.LEN - 0.7, lw(s0)));
-    if (near() < 0) line(-CAP, 0, CAP, 0, lw(s0, 1.6));
+    if (near() < 0) { if (artReady) floor(0, 0, () => piece('foul-line', -85, -1.5, 1)); else line(-CAP, 0, CAP, 0, lw(s0, 1.6)); }
     // the kickbacks: low side walls round the pin deck
     for (const sx of [-1, 1]) {
       const p = [P(sx * E, L.LEN - 0.7, 0), P(sx * E, WALL_Y, 0), P(sx * E, WALL_Y, 0.66), P(sx * E, L.LEN - 0.7, 0.66), P(sx * CAP, L.LEN - 0.7, 0.66), P(sx * CAP, L.LEN - 0.7, 0)];
@@ -257,6 +260,19 @@ window.ALLEY = (() => {
   }
   // the score screen hanging over the lane: it shows the frame and the bowler's total
   function monitor(m) {
+    if (artReady) {
+      const q = P(0, L.LEN - 1.6, 2.95), u = q.s / 100;
+      if (q.y + 65 * u < -4) return;
+      ctx.lineWidth = lw(q.s, 1.3); ctx.strokeStyle = INK;
+      for (const sx of [-50, 50]) { ctx.beginPath(); ctx.moveTo(q.x + sx * u, q.y + 2 * u); ctx.lineTo(q.x + sx * u, -2); ctx.stroke(); }
+      piece('score-screen', q.x - 72 * u, q.y - 15 * u, u);
+      if (m && u * 65 > 15) {
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = `600 ${u * 10.5}px Fredoka, "Trebuchet MS", system-ui, sans-serif`; ctx.fillStyle = '#8a6a55'; ctx.fillText(m.top, q.x - 10 * u, q.y + 21.5 * u);
+        ctx.font = `600 ${u * 22}px Fredoka, "Trebuchet MS", system-ui, sans-serif`; ctx.fillStyle = '#e0574b'; ctx.fillText(m.big, q.x - 10 * u, q.y + 40.5 * u);
+      }
+      return;
+    }
     const y = L.LEN - 1.6, a = P(-0.72, y, 2.95), b = P(0.72, y, 2.3), w = b.x - a.x, h = b.y - a.y, o = lw(a.s, 1.3);
     if (b.y < -4) return;
     ctx.lineWidth = o; ctx.strokeStyle = INK;
@@ -295,7 +311,10 @@ window.ALLEY = (() => {
     const len = Math.max(0.42, Math.hypot(vx, vy)), ang = Math.atan2(vx, -vy);
     const hop = Math.sin(Math.min(1, p.tip) * Math.PI) * 0.07 * q.s, wob = p.wob ? Math.sin(p.wob * 22) * 0.1 * p.wob : 0;
     ctx.save(); ctx.translate(q.x, q.y - hop - (p.lift || 0) * q.s - e * 0.05 * q.s); ctx.rotate(ang + wob); ctx.scale(1, len);
-    pinArt(ctx, hpx); ctx.restore();
+    if (!artReady) pinArt(ctx, hpx);
+    else if (e > 0.6) { ctx.rotate(-Math.PI / 2); piece('pin-lying', 0, -8 * q.s / 100, q.s / 100); }
+    else piece('pin', -8 * q.s / 100, -40 * q.s / 100, q.s / 100);
+    ctx.restore();
   }
   // ---- a ball: flat colour, a soft crescent, three finger holes and its own mark, all rolling with it ----
   const BALLS = {
@@ -321,7 +340,27 @@ window.ALLEY = (() => {
     camel: { base: '#e3c08a', shade: '#cfa86f', mark: '#e0574b', kind: 'ring' },       // a postmark
     friend: { base: '#b9a7e8', shade: '#a08dd3', mark: '#ffd166', kind: 'dots' },
   };
+  // the artist's balls: her colours, with her mark and her finger holes painted on and rolling round
+  const who = (design) => { const k = design === 'gator' ? 'pickle' : design; return LIST.balls[k] ? k : 'new'; };
+  function ballArt(cx, cy, r, design, roll, turn) {
+    const id = who(design), D = LIST.balls[id];
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fillStyle = D.base; ctx.fill(); ctx.clip();
+    [['mark', Math.PI / 2], ['holes', Math.PI * 1.5]].forEach(([view, ph]) => {
+      const a = ((((roll * 0.35 + ph) % 6.2832) + 6.2832) % 6.2832) - Math.PI / 2, c = Math.cos(a);
+      if (c <= 0.05) return;
+      ctx.save(); ctx.translate(cx + Math.sin(turn || 0) * r * 0.25, cy - Math.sin(a) * r * 0.82); ctx.scale(1, c); piece(`ball-${id}-${view}`, -r * 12 / 10.8, -r * 12 / 10.8, r / 10.8); ctx.restore();
+    });
+    ctx.beginPath(); ctx.arc(cx - r * 0.185, cy - r * 0.167, r * 1.074, 0, 7); ctx.rect(cx + r * 2, cy - r * 2, -r * 4, r * 4); ctx.fillStyle = D.shade; ctx.fill('evenodd');
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.lineWidth = Math.max(1, Math.min(2.8, r * 0.15)); ctx.strokeStyle = INK; ctx.stroke();
+  }
   function ball(b, design) {
+    if (artReady) {
+      const q = P(b.x, b.y, (b.st === 1 ? -0.06 : 0) + (b.z || 0)), r = L.BALL_R * q.s;
+      if (b.st !== 1 && !b.z) { ctx.beginPath(); ctx.ellipse(q.x, q.y, r * 1.05, r * 1.05 * CAM_H / q.d * 0.8, 0, 0, 7); ctx.fillStyle = 'rgba(70,40,20,.18)'; ctx.fill(); }
+      return ballArt(q.x, q.y - r, r, design, b.roll, b.turn);
+    }
     const D = BALLS[design] || BALLS.friend, low = b.st === 1 ? -0.06 : 0;
     const q = P(b.x, b.y, low + (b.z || 0)), r = L.BALL_R * q.s, cy = q.y - r, k = CAM_H / q.d;
     if (b.st !== 1 && !b.z) { ctx.beginPath(); ctx.ellipse(q.x, q.y, r * 1.05, r * 1.05 * k * 0.8, 0, 0, 7); ctx.fillStyle = 'rgba(70,40,20,.18)'; ctx.fill(); }
@@ -359,6 +398,13 @@ window.ALLEY = (() => {
   }
   // the ball return beside the approach: a round hood and a little rack of spare balls
   function ballReturn() {
+    if (artReady) {
+      const y = 0.1, q = P(L.HALF + L.GUT + 0.3, y, 0), u = q.s / 100;
+      if (y < near() + 0.25 || q.x > W + 10) return;
+      piece('ball-return', q.x, q.y - 90 * u, u);
+      [['pip', 58], ['cheese', 82], ['mabel', 106]].forEach(([d, x]) => ballArt(q.x + x * u, q.y - (90 - 39.5) * u, 10.8 * u, d, 0, 0));
+      return;
+    }
     const x = L.HALF + L.GUT + 0.62, y0 = -0.75, y1 = 0.25;
     if (y0 < near() + 0.25) return;
     const a = P(x - 0.2, y1, 0.5), b = P(x + 0.2, y1, 0), top = P(x, y1, 0.62);
@@ -387,5 +433,5 @@ window.ALLEY = (() => {
     ballReturn();
   }
   function warm(c, w, h, cams) { if (!artReady) return false; for (const y of cams) { frame(c, w, h, y, 'retro'); backdrop(0); lane(); mask(); } return true; }
-  return { warm, LOOKS, BRIGHT, BALLS, CAM_BACK, CAM_H, INK, draw, P, frame, pinArt, star, rrect, get cam() { return cam; } };
+  return { art: piece, ready: () => artReady, warm, LOOKS, BRIGHT, BALLS, CAM_BACK, CAM_H, INK, draw, P, frame, pinArt, star, rrect, get cam() { return cam; }, hasBall: (id) => !!LIST.balls[id === 'gator' ? 'pickle' : id] };
 })();

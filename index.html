@@ -12,15 +12,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/house-frame.css?v=rp3">
-  <link rel="stylesheet" href="css/style.css?v=rp3">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='8' fill='%232c3d96' stroke='%237a4e32' stroke-width='2'/%3E%3Ccircle cx='16' cy='17' r='9' fill='%23f0745c' stroke='%237a4e32' stroke-width='2'/%3E%3Ccircle cx='13' cy='14' r='1.6' fill='%237a4e32'/%3E%3Ccircle cx='18' cy='13' r='1.6' fill='%237a4e32'/%3E%3Ccircle cx='16' cy='18' r='1.6' fill='%237a4e32'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/house-frame.css?v=rp4">
+  <link rel="stylesheet" href="css/style.css?v=rp4">
+  <link rel="icon" href="img/ui/favicon.svg?v=rp4" type="image/svg+xml">
 </head>
 <body>
   <div class="page">
     <header class="hf">
       <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="helpBtn" aria-label="How to play" title="How to play">?</button></div>
-      <h1 class="hf-plate"><span class="hf-name">Roly Poly Lanes</span><span class="hf-tag">a cozy little bowling alley</span><span class="hf-orn" aria-hidden="true"><svg viewBox="0 0 34 34"><circle cx="12" cy="23" r="8.5" fill="#f0745c" stroke="#7a4e32" stroke-width="2.4"/><circle cx="9.5" cy="20.5" r="1.3" fill="#7a4e32"/><circle cx="13.5" cy="19.5" r="1.3" fill="#7a4e32"/><circle cx="12" cy="23.5" r="1.3" fill="#7a4e32"/><path d="M21.5 31c-2-3.5-2.3-9.5-.6-13 1-2 1.5-3 1.3-4.5-1.300-2.200-1-7 2.300-7s3.600 4.800 2.300 7c-.2 1.500.3 2.500 1.300 4.500 1.700 3.500 1.400 9.500-.6 13Z" fill="#fffaf3" stroke="#7a4e32" stroke-width="2.200" stroke-linejoin="round"/><path d="M22.400 14.300h4.200" stroke="#f0745c" stroke-width="2.400"/></svg></span></h1>
+      <h1 class="hf-plate"><span class="hf-name">Roly Poly Lanes</span><span class="hf-tag">a cozy little bowling alley</span><span class="hf-orn" aria-hidden="true"><img src="img/ui/header-orn.svg?v=rp4" alt=""></span></h1>
       <div class="hf-side hf-r"><button class="hf-btn" id="setBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
     </header>
 
@@ -34,6 +34,7 @@
 
         <!-- before a game: who is bowling? -->
         <div class="card start-card" id="startCard" role="dialog" aria-labelledby="startTitle">
+          <div class="cheese" aria-hidden="true"><img src="img/cheese/cheese-bowl.svg?v=rp4" alt=""><img class="tie" src="img/cheese/cheese-bowtie.svg?v=rp4" alt=""></div>
           <div class="card-title" id="startTitle">Let's bowl!</div>
           <div class="card-rule"></div>
           <div class="pal-pick">
@@ -49,6 +50,7 @@
 
         <!-- after the last frame -->
         <div class="card end-card" id="endCard" role="dialog" aria-labelledby="endTitle" hidden>
+          <div class="cheese" aria-hidden="true"><img src="img/cheese/cheese-cheer.svg?v=rp4" alt=""><img class="tie" src="img/cheese/cheese-bowtie.svg?v=rp4" alt=""></div>
           <div class="card-title" id="endTitle">What a game!</div>
           <div class="card-rule"></div>
           <div class="pills" id="endPills"></div>
@@ -72,12 +74,12 @@
 
   <dialog id="help" class="sheet" aria-labelledby="helpTitle">
     <h2 id="helpTitle">How to play</h2>
-    <ol class="how-list">
-      <li><b>Line it up.</b> Slide the ball left or right along the line.</li>
-      <li><b>Swipe up to roll.</b> A quick swipe rolls fast, a slow one rolls gently. The ball goes the way you swipe.</li>
-      <li><b>Curl your swipe</b> to spin the ball, and it will curve on its way down the lane.</li>
-    </ol>
-    <p class="how-more">Ten frames, two rolls each. Knock all ten down in one roll for a strike, or in two for a spare. The score screen adds everything up for you.</p>
+    <div class="how-cards">
+      <figure><img src="img/howto/howto-1-slide.svg?v=rp4" alt=""><figcaption>Slide to line up</figcaption></figure>
+      <figure><img src="img/howto/howto-2-swipe.svg?v=rp4" alt=""><figcaption>Swipe up to roll</figcaption></figure>
+      <figure><img src="img/howto/howto-3-curl.svg?v=rp4" alt=""><figcaption>Curl your swipe to curve it</figcaption></figure>
+    </div>
+    <p class="how-more">A quick swipe rolls fast, a slow one rolls gently. Ten frames, two rolls each: all ten down in one roll is a strike, in two a spare. The score screen adds everything up for you.</p>
     <p class="small-print">No timer and no hurry. A ball in the gutter just means another go. On a keyboard, the arrow keys slide the ball and space rolls it.</p>
     <form method="dialog"><button class="btn primary">Let's bowl</button></form>
   </dialog>
@@ -90,13 +92,14 @@
     <form method="dialog"><button class="btn primary">Done</button></form>
   </dialog>
 
-  <script src="js/house-kit.js?v=rp3"></script>
-  <script src="js/house-icons.js?v=rp3"></script>
-  <script src="js/sound.js?v=rp3"></script>
-  <script src="js/friends.js?v=rp3"></script>
-  <script src="js/physics.js?v=rp3"></script>
-  <script src="js/alley.js?v=rp3"></script>
-  <script src="js/game.js?v=rp3"></script>
+  <script src="js/house-kit.js?v=rp4"></script>
+  <script src="js/house-icons.js?v=rp4"></script>
+  <script src="js/sound.js?v=rp4"></script>
+  <script src="js/friends.js?v=rp4"></script>
+  <script src="js/physics.js?v=rp4"></script>
+  <script src="js/art-list.js?v=rp4"></script>
+  <script src="js/alley.js?v=rp4"></script>
+  <script src="js/game.js?v=rp4"></script>
   <script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>
 </html>

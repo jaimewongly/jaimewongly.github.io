@@ -254,7 +254,7 @@
     const cols = Object.values(A.BRIGHT);
     for (const side of [-1, 1]) for (let i = 0; i < 22; i++) {
       const a = (-Math.PI / 2) + side * (0.25 + Math.random() * 0.6), v = H * (0.75 + Math.random() * 0.65);
-      show.bits.push({ x: W / 2 - side * W * 0.46, y: H * 0.98, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * 6.3, vr: (Math.random() - 0.5) * 9, c: pick(cols), k: i % 4, s: 5 + Math.random() * 5 });
+      show.bits.push({ x: W / 2 - side * W * 0.46, y: H * 0.98, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * 6.3, vr: (Math.random() - 0.5) * 9, c: pick(cols), ink: pick(['coral', 'butter', 'sky', 'pink']), k: i % 4, s: 5 + Math.random() * 5 });
     }
   }
   function endShow() {
@@ -358,7 +358,7 @@
   function update(dt) {
     clock += dt;
     const due = timers.filter((t) => t.t <= clock); timers = timers.filter((t) => t.t > clock); due.forEach((t) => t.fn());
-    if (aim.slide > 0) { aim.slide = Math.max(0, aim.slide - dt * 3.2); const e = aim.slide * aim.slide; aim.x = 0.75 * e; aim.roll -= dt * 9; }
+    if (aim.slide > 0) { aim.slide = Math.max(0, aim.slide - dt * 3.2); const e = aim.slide * aim.slide; aim.x = 0.75 * e; aim.roll = -e * 8; }
     if (phase === 'roll') {
       acc += dt * (hurry ? 2.4 : 1);
       while (acc >= 1 / 240 && !S.done) { L.step(S, 1 / 240); acc -= 1 / 240; }
@@ -403,17 +403,24 @@
     const d = show.d, t = show.t, out = clamp((d.dur - t) / 0.35, 0, 1);
     ctx.fillStyle = `rgba(28,38,104,${0.26 * Math.min(1, t / 0.25) * out})`; ctx.fillRect(0, 0, W, H);
     // the sign drops in on two cords, with a row of bulbs that swap slowly (no flashing)
-    const bw = Math.min(W * 0.84, 380), bh = bw * 0.3, drop = show.still ? 1 : clamp(t / 0.55, 0, 1), back = 1 + 2.2 * Math.pow(drop - 1, 3) + 1.2 * Math.pow(drop - 1, 2);
+    const art = A.ready(), bw = Math.min(W * 0.84, 380), bh = art ? bw * 115 / 380 : bw * 0.3, drop = show.still ? 1 : clamp(t / 0.55, 0, 1), back = 1 + 2.2 * Math.pow(drop - 1, 3) + 1.2 * Math.pow(drop - 1, 2);
     const cy = -bh + (H * 0.27 + bh) * back - (1 - out) * (H * 0.5), x0 = W / 2 - bw / 2, y0 = cy - bh / 2;
-    ctx.strokeStyle = A.INK; ctx.lineWidth = 2.5;
-    for (const sx of [-0.32, 0.32]) { ctx.beginPath(); ctx.moveTo(W / 2 + sx * bw, 0); ctx.lineTo(W / 2 + sx * bw, y0); ctx.stroke(); }
-    A.rrect(x0, y0, bw, bh, 18); ctx.fillStyle = d.board; ctx.fill(); ctx.lineWidth = 3; ctx.stroke();
-    A.rrect(x0 + 9, y0 + 9, bw - 18, bh - 18, 11); ctx.fillStyle = '#fff4dc'; ctx.fill(); ctx.lineWidth = 2.2; ctx.stroke();
     const swap = Math.floor(t / 0.5) % 2, nb = 9;
-    for (let i = 0; i < nb; i++) for (const yy of [y0 + 4.5, y0 + bh - 4.5]) {
-      ctx.beginPath(); ctx.arc(x0 + 22 + (bw - 44) * i / (nb - 1), yy, 3.6, 0, 7); ctx.fillStyle = (i + swap) % 2 ? '#ffd166' : '#fffaf3'; ctx.fill(); ctx.lineWidth = 1.4; ctx.stroke();
+    if (art) {
+      const u = bw / 380;
+      ctx.strokeStyle = A.INK; ctx.lineWidth = 2.5;
+      for (const hx of [72.5, 307.5]) { ctx.beginPath(); ctx.moveTo(x0 + hx * u, 0); ctx.lineTo(x0 + hx * u, y0 - 12 * u); ctx.stroke(); }
+      A.art(`marquee-${show.kind === 'spare' ? 'butter' : 'coral'}-${swap ? 'b' : 'a'}`, x0, y0 - 14 * u, u);
+    } else {
+      ctx.strokeStyle = A.INK; ctx.lineWidth = 2.5;
+      for (const sx of [-0.32, 0.32]) { ctx.beginPath(); ctx.moveTo(W / 2 + sx * bw, 0); ctx.lineTo(W / 2 + sx * bw, y0); ctx.stroke(); }
+      A.rrect(x0, y0, bw, bh, 18); ctx.fillStyle = d.board; ctx.fill(); ctx.lineWidth = 3; ctx.stroke();
+      A.rrect(x0 + 9, y0 + 9, bw - 18, bh - 18, 11); ctx.fillStyle = '#fff4dc'; ctx.fill(); ctx.lineWidth = 2.2; ctx.stroke();
+      for (let i = 0; i < nb; i++) for (const yy of [y0 + 4.5, y0 + bh - 4.5]) {
+        ctx.beginPath(); ctx.arc(x0 + 22 + (bw - 44) * i / (nb - 1), yy, 3.6, 0, 7); ctx.fillStyle = (i + swap) % 2 ? '#ffd166' : '#fffaf3'; ctx.fill(); ctx.lineWidth = 1.4; ctx.stroke();
+      }
     }
-    const word = d.word, px = Math.min(bh * 0.52, (bw - 44) / (word.length * 0.6));
+    const word = d.word, px = art ? Math.min(bw * 0.1, (bw * 0.86) / (word.length * 0.6)) : Math.min(bh * 0.52, (bw - 44) / (word.length * 0.6));
     ctx.font = `600 ${px}px Fredoka, "Trebuchet MS", system-ui, sans-serif`;
     const widths = [...word].map((ch) => ctx.measureText(ch).width + px * 0.03), total = widths.reduce((s, w) => s + w, 0);
     let x = W / 2 - total / 2;
@@ -427,7 +434,8 @@
       for (let i = 0; i < n; i++) {
         const hop = Math.max(0, Math.sin(t * 6 - i * 0.6)) * ph * 0.42, tilt = Math.sin(t * 6 - i * 0.6) * 0.12;
         ctx.save(); ctx.translate(W / 2 + (i - (n - 1) / 2) * gap, yb - hop + (1 - inT) * (H - yb + ph) + (1 - out) * H * 0.6); ctx.rotate(tilt);
-        A.pinArt(ctx, ph, i % 2 ? '#ffc94a' : '#f0745c'); ctx.restore();
+        if (art) A.art(i % 2 ? 'pin-dance-butter' : 'pin-dance-coral', -ph / 5, -ph, ph / 40); else A.pinArt(ctx, ph, i % 2 ? '#ffc94a' : '#f0745c');
+        ctx.restore();
       }
     }
     // the totals count up at the end of the game
@@ -444,7 +452,8 @@
     }
     for (const b of show.bits) {
       ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r); ctx.fillStyle = b.c;
-      if (b.k === 0) { A.star(ctx, b.s); ctx.fill(); } else if (b.k === 1) { ctx.beginPath(); ctx.arc(0, 0, b.s * 0.6, 0, 7); ctx.fill(); }
+      if (art) A.art(`confetti-${['star', 'dot', 'strip', 'triangle'][b.k]}-${b.ink}`, -b.s * 1.2, -b.s * 1.2, b.s / 5);
+      else if (b.k === 0) { A.star(ctx, b.s); ctx.fill(); } else if (b.k === 1) { ctx.beginPath(); ctx.arc(0, 0, b.s * 0.6, 0, 7); ctx.fill(); }
       else if (b.k === 2) ctx.fillRect(-b.s, -b.s * 0.35, b.s * 2, b.s * 0.7);
       else { ctx.beginPath(); ctx.moveTo(0, -b.s); ctx.lineTo(b.s * 0.9, b.s * 0.7); ctx.lineTo(-b.s * 0.9, b.s * 0.7); ctx.closePath(); ctx.fill(); }
       ctx.restore();
@@ -471,7 +480,7 @@
   function render() {
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     if (!warmed) warmed = A.warm(ctx, W, H, [CAM_STOP, (CAM_START + CAM_STOP) / 2, CAM_START * 0.25 + CAM_STOP * 0.75, CAM_START]);
-    const design = G && G.turn === 1 && phase !== 'end' ? (A.BALLS[G.friend] ? G.friend : 'friend') : 'you';
+    const design = G && G.turn === 1 && phase !== 'end' ? (A.BALLS[G.friend] || A.hasBall(G.friend) ? G.friend : 'friend') : 'you';
     const ball = phase === 'roll' ? S.ball : (phase === 'aim' || phase === 'pal' || phase === 'menu') ? aim : null;
     let monitor = { top: 'Roly Poly', big: 'Lanes' };
     if (G) { const p = phase === 'end' ? 0 : G.turn, fr = Math.min(10, doneFrames(G.rolls[p]) + 1); monitor = { top: phase === 'end' ? 'All done!' : `${p === 0 ? 'You' : nameOf(G.friend)} · frame ${fr}`, big: String(score(G.rolls[p])) }; }
