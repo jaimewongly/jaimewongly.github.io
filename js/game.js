@@ -18,8 +18,13 @@
     { id: 'tree', sign: 'treetop', name: 'Treetop' }, { id: 'space', sign: 'space', name: 'Space and the moon' },
     { id: 'tea', sign: 'tea', name: 'Tea party' }, { id: 'harbour', sign: 'harbour', name: 'Harbour' }, { id: 'fair', sign: 'carousel', name: 'Carousel' },
     { id: 'bakery', sign: 'bakery', name: 'Bakery' },
+    // worlds 11 to 18 add themselves (js/worlds/<id>.js sets order and mapName)
+    ...Object.values(window.TG_WORLDS || {}).filter((w) => w.order > 10).sort((a, b) => a.order - b.order).map((w) => ({ id: w.id, sign: w.sign || w.id, name: w.mapName || w.name })),
   ];
-  const MAP_POS = [[92, 96], [214, 150], [116, 232], [250, 290], [104, 356], [236, 428], [96, 494], [226, 560], [130, 632], [240, 706]];
+  // the first ten spots match the map art; past ten, provisional spots carry on the zigzag until the 18-spot map lands
+  const MAP_POS = [[92, 96], [214, 150], [116, 232], [250, 290], [104, 356], [236, 428], [96, 494], [226, 560], [130, 632], [240, 706],
+    [112, 776], [246, 846], [104, 918], [236, 990], [110, 1062], [244, 1132], [108, 1204], [226, 1276]];   // the 18-spot map art
+  const MAP_H = 1360;   // img/ui/world-map.svg is 360 x 1360
   const O = '#7a4e32';
 
   // ---------- saves (a damaged save never stops the game loading) ----------
@@ -96,7 +101,7 @@
     const solo = soloCapy(), cad = S.world.caddie || 'mabel', P = (window.KIT_PIECES || {})[S.wid];
     const capySrc = solo ? 'img/space/capy-space-face.svg' : 'img/cast/capy-face.svg';
     const cadSrc = P && P['cad-face'] ? 'img/' + P['cad-face'][0] : 'img/cast/' + cad + '-face.svg';
-    const img = (src) => `<img src="${src}?v=tg15" alt="" style="width:100%;height:100%;display:block">`;
+    const img = (src) => `<img src="${src}?v=tg16" alt="" style="width:100%;height:100%;display:block">`;
     if (!$('capyFace').firstChild) $('capyFace').innerHTML = img(capySrc);
     if (!solo && !$('caddieFace').firstChild) $('caddieFace').innerHTML = img(cadSrc);
   }
@@ -111,18 +116,18 @@
   }
 
   // ---------- the header ornament: a little cuckoo house whose bird pops out on a sink ----------
-  $('orn').innerHTML = `<img src="img/clock/header-cuckoo-house.svg?v=tg15" alt="">
+  $('orn').innerHTML = `<img src="img/clock/header-cuckoo-house.svg?v=tg16" alt="">
     <svg viewBox="0 0 36 40" aria-hidden="true"><g class="orn-bird"><circle cx="18" cy="14" r="5.2" fill="#c99560" stroke="${O}" stroke-width="1.6"/><path d="M16.6 14.6 18 16.8l1.4-2.2Z" fill="#ffad5c" stroke="${O}" stroke-width="1"/><ellipse cx="16" cy="12.6" rx=".9" ry="1.4" fill="${O}"/><ellipse cx="20" cy="12.6" rx=".9" ry="1.4" fill="${O}"/></g></svg>`;
   // the header's little ornament: the cuckoo house, or each world's own (train signal, chocolate, acorn...)
   const ORN_HOME = $('orn').innerHTML;
   function setOrn(W) {
     const src = W && W.header;
-    $('orn').innerHTML = src ? `<img src="${src}?v=tg15" alt="">` : ORN_HOME;
-    const home = 'img/clock/header-cuckoo-house.svg?v=tg15', card = document.querySelector('.card-house');
+    $('orn').innerHTML = src ? `<img src="${src}?v=tg16" alt="">` : ORN_HOME;
+    const home = 'img/clock/header-cuckoo-house.svg?v=tg16', card = document.querySelector('.card-house');
     const im = $('orn').querySelector('img');   // a world whose ornament isn't drawn yet keeps the cuckoo house
     if (im) im.onerror = () => { im.onerror = null; im.src = home; };
     card.onerror = () => { card.onerror = null; card.src = home; };
-    card.src = src ? src + '?v=tg15' : home;
+    card.src = src ? src + '?v=tg16' : home;
   }
   function ornPop() { const o = $('orn'); o.classList.remove('orn-pop'); void o.offsetWidth; if (!REDUCED) o.classList.add('orn-pop'); }
 
@@ -206,14 +211,20 @@
   function sizeMap() {
     const wrap = $('mapWrap'), box = $('mapBox');
     if ($('map').hidden) return;
-    const k = Math.max(0.3, Math.min((wrap.clientWidth - 6) / 360, (wrap.clientHeight - 12) / 800, 1.35));
-    box.style.width = 360 * k + 'px'; box.style.height = 800 * k + 'px';
-    $('worlds').style.transform = `scale(${k})`;
+    // the whole map fits when it can; a long map fits the width and scrolls, opening at the world you're on
+    const fit = Math.min((wrap.clientWidth - 6) / 360, (wrap.clientHeight - 12) / MAP_H, 1.35), wide = Math.min((wrap.clientWidth - 6) / 360, 1.35);
+    const k = Math.max(0.3, fit < 0.62 ? Math.min(wide, 1) : fit);
+    box.style.width = 360 * k + 'px'; box.style.height = MAP_H * k + 'px';
+    $('worlds').style.transform = `scale(${k})`; $('worlds').style.height = MAP_H + 'px';
+    const here = $('worlds').querySelector('.here');
+    if (here && MAP_H * k > wrap.clientHeight && !sizeMap.scrolled) { sizeMap.scrolled = true; wrap.scrollTop = Math.max(0, (parseFloat(here.style.top) + 60) * k - wrap.clientHeight / 2); }
   }
   window.addEventListener('resize', sizeMap);
   function buildMap() {
     const box = $('worlds'); box.innerHTML = '';
+    sizeMap.scrolled = false;
     MAP.forEach((m, i) => {
+      if (!MAP_POS[i]) return;
       const ready = !!window.TG_WORLDS[m.id];
       const b = document.createElement(ready ? 'button' : 'div');
       b.className = 'sign' + (ready ? (m.id === curWorld() ? ' here' : '') : ' soon'); b.setAttribute('role', 'listitem');
@@ -221,7 +232,7 @@
       b.style.left = x + 'px'; b.style.top = y - 84 + 'px';
       let note = 'On its way';
       if (ready) { const w = wsave(m.id); note = w.at > 0 && w.at < 9 ? `Hole ${w.at + 1} of 9` : w.best ? `Best: ${w.best}` : '9 holes'; }
-      b.innerHTML = `<img src="img/ui/sign-${m.sign}.svg?v=tg15" alt=""><span>${m.name}</span><span class="w-note">${note}</span>`;
+      b.innerHTML = `<img src="img/ui/sign-${m.sign}.svg?v=tg16" alt=""><span>${m.name}</span><span class="w-note">${note}</span>`;
       if (ready) { b.setAttribute('aria-label', `${m.name}, ${note}`); b.addEventListener('click', () => { SND.tap(); startWorld(m.id); }); }
       box.appendChild(b);
     });
@@ -248,6 +259,10 @@
     S.wid = id; S.world = window.TG_WORLDS[id]; ART.use(id); setOrn(S.world);
     SAVE.last = id; persist();
     document.body.className = 'w-' + id;
+    // worlds 11 onward carry their own wall: { color, deep, img }
+    const wl = S.world.wall, bs = document.body.style;
+    bs.removeProperty('--wall'); bs.removeProperty('--wall-deep'); bs.backgroundImage = '';
+    if (wl) { bs.setProperty('--wall', wl.color); bs.setProperty('--wall-deep', wl.deep || wl.color); if (wl.img) bs.backgroundImage = `url("${wl.img}?v=tg16")`; }
     $('caddieFace').innerHTML = ''; $('capyFace').innerHTML = '';
     $('caddieFace').hidden = soloCapy();
     bakedFaces();
@@ -260,7 +275,7 @@
   }
 
   function loadHole(i, cur) {
-    S.hi = i; S.h = hole(S.wid, i);
+    S.hi = i; S.h = hole(S.wid, i); S.h.bumpers.forEach((c) => { c.lit = false; });
     S.ball = { x: S.h.tee[0], y: S.h.tee[1], vx: 0, vy: 0, s: 1 };
     S.strokes = 0; S.phase = 'ready'; S.aim = null; S.trail = []; S.fx = []; S.flagHop = 0; S.t = 0; S.from = null;
     if (cur) { S.ball.x = cur.x; S.ball.y = cur.y; S.strokes = cur.strokes; }
@@ -356,13 +371,14 @@
     if (kind === 'wall') { if (!quiet) SND.wall(imp, S.world.rail); if (imp > 140) hap('light'); }
     else if (kind === 'tunnel') { SND.hit('whoosh', imp); hap('light'); }
     else if (kind === 'tile') { SND.note(obj && obj.note); hap('select'); if (obj) obj.glow = 1; }
+    else if (kind === 'boost') { SND.note(obj && obj.note); hap('light'); if (obj) obj.glow = 1; }
     else if (kind === 'board') { SND.hit(S.world.boardSound || 'toot', 380); hap('light'); }
     else if (kind === 'drop') { SND.hit(S.world.drop || 'whoosh', 400); hap('medium'); }
     else {
       const v = (S.world.sounds && S.world.sounds[kind]) || VOICE[kind] || 'thup';
-      if (!quiet) SND.hit(v, imp);
+      if (obj && obj.note != null) SND.note(obj.note); else if (!quiet) SND.hit(v, imp);   // a lantern rings its own note
       hap(obj && obj.r && TG_PHYS.feelOf(obj) === 'bouncy' ? 'medium' : 'light');
-      if (obj) obj.hit = 1;
+      if (obj) { obj.hit = 1; obj.lit = true; }   // (lanterns stay lit once touched)
     }
     lastSnd = now;
   }
@@ -439,7 +455,7 @@
       if (c) $('winFriend').innerHTML += withHat(c, S.world.caddieHat || false);
     }
     $('winHost').hidden = false;
-    const show = S.wid === 'clock' ? window.WINS.world : (window.WINS_KIT && window.WINS_KIT[S.wid]) || window.WINS.generic;
+    const show = S.wid === 'clock' ? window.WINS.world : (window.WINS_KIT && window.WINS_KIT[S.wid]) || (S.world.win && window.WINS_KIT && ((o) => window.WINS_KIT.stage(o, S.world.win()))) || window.WINS.generic;
     show2 = show({ world: S.world, wid: S.wid, host: $('winHost'), cv: $('winCv'), friend: $('winFriend'), skip: $('winSkip'), card: $('worldCard'),
       theme: ART.T, scores, reduced: REDUCED, manual: MANUAL, onCard: () => { $('worldCard').hidden = false; } });
   }

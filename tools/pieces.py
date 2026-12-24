@@ -3,11 +3,12 @@ The caddie's poses become cad-flag / cad-cheer / cad-roll. Run again whenever th
 import json, os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 m = json.load(open(os.path.join(ROOT, "img", "manifest.json"), encoding="utf-8"))
-G = {"train": "train", "chocolate": "choc", "treetop": "tree", "carousel": "fair", "space": "space", "harbour": "harbour", "castle": "castle", "tea": "tea", "bakery": "bakery"}
+G = {"train": "train", "chocolate": "choc", "treetop": "tree", "carousel": "fair", "space": "space", "harbour": "harbour", "castle": "castle", "tea": "tea", "bakery": "bakery", "dimsum": "dimsum", "toys": "toys", "sky": "sky", "ski": "ski", "sea": "sea", "garden": "garden", "market": "market", "music": "music"}
 out = {}
 for p in m["items"]:
     g = p.get("group")
     if g not in G or p["id"].startswith("mock"): continue
+    if not os.path.exists(os.path.join(ROOT, "img", p["svg"])): continue   # a world not built yet: its art waits in the hub
     k = p["id"]
     if k.startswith(g + "-"): k = k[len(g) + 1:]
     else:

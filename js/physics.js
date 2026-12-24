@@ -66,6 +66,11 @@ window.TG_PHYS = (() => {
   //           { type:'platform', w, h, ax, ay, bx, by, period, hold, phase }  a raft that glides and carries (boats)
   // hand with back: a two-sided bar turning about its middle (turnstiles)
   // a drawbridge is down (and passable) for the first `down` share of its period
+  // a puff blows for the first `on` share of its period; a sprinkler's spray turns with it
+  const puffOn = (f, t) => !f.period || ((((t / f.period + (f.phase || 0)) % 1) + 1) % 1) < (f.on || 0.4);
+  const puffAng = (f, t) => (f.ang || 0) + (f.spin || 0) * t;
+  // a timed bumper is up for the first `up` share of its period
+  const bumperUp = (c, t) => ((((t / c.period + (c.phase || 0)) % 1) + 1) % 1) < (c.up || 0.5);
   const bridgeDown = (s, t) => ((((t / s.period + (s.phase || 0)) % 1) + 1) % 1) < (s.down || 0.5);
   function glide(m, t) {   // 0..1 along A to B with eased travel and a wait at each end
     const p = (((t / m.period + (m.phase || 0)) % 1) + 1) % 1, hold = m.hold || 0, run = 0.5 - hold;
@@ -131,6 +136,19 @@ window.TG_PHYS = (() => {
       const dx = b.x - w.x, dy = b.y - w.y, d = Math.hypot(dx, dy);
       if (d < w.r && d > 0.5 && (b.vx || b.vy)) { const k = (w.k || 260) * dt / d, o = (w.out || 90) * dt / d; b.vx += -dy * k * (w.dir || 1) + dx * o; b.vy += dx * k * (w.dir || 1) + dy * o; }
     }
+    // puffs: a timed push over a strip (steam vents, wind fans, sprinklers, bubbles). Only a rolling ball feels it.
+    if (b.vx || b.vy) for (const f of h.puffs) {
+      if (!puffOn(f, t)) continue;
+      if (f.radial) { const dx = b.x - f.x, dy = b.y - f.y, d = Math.hypot(dx, dy); if (d < f.r && d > 0.5) { const k = f.f * (1 - d / f.r * 0.5) * dt / d; b.vx += dx * k; b.vy += dy * k; } continue; }
+      const a = puffAng(f, t), ux = Math.cos(a), uy = Math.sin(a), dx = b.x - f.x, dy = b.y - f.y, al = dx * ux + dy * uy, ac = -dx * uy + dy * ux;
+      if (al > 0 && al < f.len && Math.abs(ac) < f.w) { const k = f.f * (1 - (al / f.len) * 0.6) * dt; b.vx += ux * k; b.vy += uy * k; }
+    }
+    // boost pads (xylophone bars): roll on and get a push along the arrow, once per visit
+    for (const q of h.boosts) {
+      const on = inRect(q, b.x, b.y);
+      if (on && !q.on && (b.vx || b.vy)) { b.vx += Math.cos(q.ang) * q.v; b.vy += Math.sin(q.ang) * q.v; ev.push(['boost', q.v, q]); q.hitT = t; }
+      q.on = on;
+    }
     // platforms carry the ball, rolling or resting (turning discs, boats)
     b.ride = null;
     for (const m of h.movers) {
@@ -169,6 +187,7 @@ window.TG_PHYS = (() => {
 
     for (const c of h.bumpers) if (c.pulse) c.r = c.r0 * (0.95 + 0.2 * Math.sin((t / c.pulse + (c.phase || 0)) * TAU));   // rising dough
     for (const c of h.bumpers) {
+      if (c.period && !bumperUp(c, t)) continue;   // a jack-in-the-box that's down, a lantern... rolls over
       const dx = b.x - c.x, dy = b.y - c.y, d = Math.hypot(dx, dy), m = PH.R + c.r;
       if (d < m && d > 1e-6) {
         const nx = dx / d, ny = dy / d;
@@ -252,7 +271,7 @@ window.TG_PHYS = (() => {
   // prepare a hole's derived data once
   function prep(h) {
     h.blocks = h.blocks || []; h.bumpers = h.bumpers || []; h.bumpers.forEach((c) => { if (c.pulse) c.r0 = c.r; }); h.slopes = h.slopes || []; h.slow = h.slow || []; h.movers = h.movers || [];
-    h.swirls = h.swirls || []; h.wells = h.wells || []; h.tunnels = h.tunnels || []; h.tiles = h.tiles || []; h.drops = h.drops || []; h.bridges = h.bridges || [];
+    h.swirls = h.swirls || []; h.wells = h.wells || []; h.tunnels = h.tunnels || []; h.tiles = h.tiles || []; h.drops = h.drops || []; h.bridges = h.bridges || []; h.puffs = h.puffs || []; h.boosts = h.boosts || [];
     h.edges = edgesOf(h.course);
     (h.open || []).forEach((i) => { if (h.edges[i]) h.edges[i].open = true; });   // course sides with no rail (branches, docks)
     (h.sugar || []).forEach((q) => h.blocks.push([[q.x - q.w / 2, q.y - q.h / 2], [q.x + q.w / 2, q.y - q.h / 2], [q.x + q.w / 2, q.y + q.h / 2], [q.x - q.w / 2, q.y + q.h / 2]]));   // sugar cubes are solid
@@ -283,5 +302,5 @@ window.TG_PHYS = (() => {
     return { sink: false, t: maxT, walls, bumps, b };
   }
 
-  return { PH, bridgeDown, step, prep, simulate, launch, handAt, pendAt, doorAt, doorShut, shuttleAt, orbitAt, platAt, glide, feelOf, inPoly, segClosest, clamp };
+  return { PH, puffOn, puffAng, bumperUp, bridgeDown, step, prep, simulate, launch, handAt, pendAt, doorAt, doorShut, shuttleAt, orbitAt, platAt, glide, feelOf, inPoly, segClosest, clamp };
 })();

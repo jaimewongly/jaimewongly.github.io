@@ -52,7 +52,7 @@ window.KIT_ART = (() => {
       const im = new Image(), done = () => { busy--; landed(w); pump(); };
       im.onload = () => { (SP[w] = SP[w] || {})[k] = { im, ax, ay, w: im.naturalWidth || im.width, h: im.naturalHeight || im.height }; done(); };
       im.onerror = done;
-      im.src = 'img/' + src + '?v=tg15';
+      im.src = 'img/' + src + '?v=tg16';
     }
   }
   function loadSet(w, first) {
@@ -144,6 +144,9 @@ window.KIT_ART = (() => {
         else sp(ctx, T, k, s.x + s.w / 2, s.y + s.h / 2, s.w / (P0.w * 0.92), 0, s.h / (P0.h * 0.92));
         continue;
       }
+      const LS = T.look && T.look.slow && (typeof T.look.slow === 'function' ? T.look.slow(s) : T.look.slow);
+      if (LS && has(T, LS)) { const P0 = SP[T.id][LS]; if (s.r) sp(ctx, T, LS, s.x, s.y, (s.r * 2.2) / P0.w, 0, (s.r * 2.2) / P0.h); else sp(ctx, T, LS, s.x + s.w / 2, s.y + s.h / 2, (s.w * 1.1) / P0.w, 0, (s.h * 1.1) / P0.h); continue; }
+      if (LS && T.look.slowDraw) { T.look.slowDraw(ctx, s, T, px, LOOK); continue; }
       if (T.id === 'bakery' && has(T, 'flour')) { const P0 = SP[T.id].flour; if (s.r) sp(ctx, T, 'flour', s.x, s.y, (s.r * 2.2) / P0.w, 0, (s.r * 2.2) / P0.h); else sp(ctx, T, 'flour', s.x + s.w / 2, s.y + s.h / 2, (s.w * 1.1) / P0.w, 0, (s.h * 1.1) / P0.h); continue; }
       ctx.fillStyle = T.slow;
       if (s.r) blob(ctx, s.x, s.y, s.r); else { ctx.beginPath(); ctx.roundRect(s.x, s.y, s.w, s.h, 18); }
@@ -325,6 +328,7 @@ window.KIT_ART = (() => {
         ctx.beginPath(); ctx.roundRect(br.x, br.y, br.w, br.h, 12); ctx.fillStyle = '#7cc46a'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
       }
     }
+    if (T.look && T.look.static) T.look.static(ctx, h, px, T, LOOK);
     for (const pr of d.props || []) { ctx.save(); ctx.translate(pr.x, pr.y); if (pr.flip) ctx.scale(-1, 1); sp(ctx, T, pr.k, 0, 0, pr.s || 1, pr.rot || 0); ctx.restore(); }
     for (const gl of d.glass || []) {   // a diamond-lattice glass floor, clipped to its shape, with a 2-unit outline
       const P0 = SP[T.id] && SP[T.id].lattice; if (!P0) continue;
@@ -338,7 +342,9 @@ window.KIT_ART = (() => {
     if (d.lid) { const l = d.lid; if (!sp(ctx, T, 'lid', l[0] + l[2] / 2, l[1] + l[3] / 2, l[2] / 212, l[4] || 0, l[3] / 152)) lid(ctx, l, T, px); }
     if (!A().spr(ctx, 'tee', h.tee[0], h.tee[1], 0.68)) { ctx.beginPath(); ctx.roundRect(h.tee[0] - 17, h.tee[1] - 11, 34, 22, 7); ctx.fillStyle = T.floor2; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = T.plank; ctx.stroke(); }
     const C = P().PH.CUP;
-    if (T.id === 'choc' && sp(ctx, T, 'paper-cup', h.cup[0], h.cup[1], (C + 9) / 25)) { /* the artist's paper cup */ }
+    const LC = T.look && T.look.cup;
+    if (LC) { if (!sp(ctx, T, LC.k, h.cup[0], h.cup[1], (C * 2 + 2) / (LC.hole || 26)) && LC.draw) LC.draw(ctx, h.cup[0], h.cup[1], C, T, px, LOOK); }
+    else if (T.id === 'choc' && sp(ctx, T, 'paper-cup', h.cup[0], h.cup[1], (C + 9) / 25)) { /* the artist's paper cup */ }
     else if (T.id === 'bakery' && sp(ctx, T, 'donut-cup', h.cup[0], h.cup[1], (C * 2 + 2) / 26)) { /* the cup in a ring doughnut */ }
     else if (T.id === 'bakery') {   // stand-in doughnut until the art lands
       circ(ctx, h.cup[0], h.cup[1], C + 15); ctx.fillStyle = '#d99a52'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
@@ -357,20 +363,21 @@ window.KIT_ART = (() => {
   // an oven conveyor belt: the artist's belt tiled along the push and scrolling that way (or a plain stand-in belt)
   function belt(ctx, s, T, px, t) {
     const ang = Math.atan2(s.ay, s.ax), along = Math.abs(Math.cos(ang)) > 0.7, L = along ? s.w : s.h, Wd = along ? s.h : s.w;
-    const sp0 = Math.hypot(s.ax, s.ay), off = ((t * Math.min(60, sp0 * 0.25)) % 24 + 24) % 24, P0 = SP[T.id] && SP[T.id].conveyor;
+    const bk = s.k || (T.look && T.look.belt) || 'conveyor', P0 = SP[T.id] && SP[T.id][bk], rep = P0 ? (T.look && T.look.beltRep) || 24 : 24;
+    const sp0 = Math.hypot(s.ax, s.ay), off = ((t * Math.min(60, sp0 * 0.25)) % rep + rep) % rep;
     ctx.save(); ctx.translate(s.x + s.w / 2, s.y + s.h / 2);
     ctx.rotate(along ? (s.ax < 0 ? Math.PI : 0) : (s.ay < 0 ? -Math.PI / 2 : Math.PI / 2));
     ctx.beginPath(); ctx.rect(-L / 2, -Wd / 2, L, Wd); ctx.save(); ctx.clip();
-    if (P0) for (let x = -L / 2 - 96 + off; x < L / 2; x += 96) ctx.drawImage(P0.im, x, -Wd / 2, 96, Wd);
+    if (P0) { const tw = P0.w * (Wd / P0.h); for (let x = -L / 2 - tw + off; x < L / 2; x += tw) ctx.drawImage(P0.im, x, -Wd / 2, tw, Wd); }
     else {
       ctx.fillStyle = T.slope; ctx.fillRect(-L / 2, -Wd / 2, L, Wd);
       ctx.strokeStyle = T.chevron; ctx.lineWidth = px(3); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       for (let x = -L / 2 - 48 + off; x < L / 2 + 24; x += 24) { ctx.beginPath(); ctx.moveTo(x - 5, -Wd * 0.22); ctx.lineTo(x + 3, 0); ctx.lineTo(x - 5, Wd * 0.22); ctx.stroke(); }
     }
     ctx.restore();
-    const cap = SP[T.id] && SP[T.id]['conveyor-end'];
+    const cap = SP[T.id] && SP[T.id][bk + '-end'];
     if (cap) { ctx.drawImage(cap.im, L / 2 - 12, -Wd / 2, 12, Wd); ctx.save(); ctx.rotate(Math.PI); ctx.drawImage(cap.im, L / 2 - 12, -Wd / 2, 12, Wd); ctx.restore(); }   // the right end, and turned round for the left
-    else { ctx.fillStyle = '#9a9187'; [-L / 2, L / 2 - 6].forEach((x) => { ctx.beginPath(); ctx.roundRect(x, -Wd / 2, 6, Wd, 3); ctx.fill(); }); }
+    else if (!T.look || T.look.beltCaps !== false) { ctx.fillStyle = '#9a9187'; [-L / 2, L / 2 - 6].forEach((x) => { ctx.beginPath(); ctx.roundRect(x, -Wd / 2, 6, Wd, 3); ctx.fill(); }); }
     ctx.beginPath(); ctx.rect(-L / 2, -Wd / 2, L, Wd); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
     ctx.restore();
   }
@@ -502,8 +509,10 @@ window.KIT_ART = (() => {
     if (T.id === 'space') for (const w of h.wells) if (!w.crater && w.g > 0) {   // gravity rings turn slowly round each planet
       ctx.save(); ctx.globalAlpha = 0.8; sp(ctx, T, 'gravity-ring', w.x, w.y, w.r / 78, reduced ? 0 : t * 0.12); ctx.restore();
     }
+    if (T.look && T.look.live) T.look.live(ctx, S, px, reduced, T, LOOK);
     for (const c of h.bumpers) bumper(ctx, c, t, T, px, reduced);
     for (const m of h.movers) if (m.type !== 'platform') mover(ctx, m, t, T, px, reduced);
+    if (T.look && T.look.over) T.look.over(ctx, S, px, reduced, T, LOOK);
     if (h.decor && h.decor.beam) beam(ctx, h.decor.beam, t, reduced);
     if (T.id === 'space' && has(T, 'rocket')) {   // the rocket on its pad; it lifts off when the ball drops in
       const up = (S.phase === 'sinking' || S.phase === 'card') ? Math.max(0, (S.sinkT || 0) - 0.25) : 0, lift = up * up * 260;
@@ -518,10 +527,61 @@ window.KIT_ART = (() => {
     }
   }
 
+  // ---- worlds 11 onward bring their own look (js/worlds/<id>.js calls KIT_ART.addWorld) ----
+  // look = { bumpers: { kind: { k, d, draw } }, movers: { kind: {...} }, platforms: {...}, cup: { k, hole, draw },
+  //          slow: key, belt: key, static(ctx, h, px, T, LOOK), live(...), over(...) }
+  // k is a sprite id (or a function of the piece); d is how many sprite units span the piece's diameter / length;
+  // draw is the drawn stand-in until the artist's piece lands.
+  const LOOK = {
+    OUT, TAU, SP, circ: (...a) => circ(...a), poly: (...a) => poly(...a), blob: (...a) => blob(...a), has: (T, k) => has(T, k),
+    sp: (ctx, T, k, x, y, s, rot, sy) => sp(ctx, T, k, x, y, s, rot, sy), phys: () => P(),
+    // a plain round stand-in: fill, an inner ring, a little shine
+    disc(ctx, x, y, r, fill, px, inner) {
+      circ(ctx, x, y, r); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
+      if (inner) { circ(ctx, x, y, r * 0.62); ctx.fillStyle = inner; ctx.fill(); ctx.stroke(); }
+      ctx.beginPath(); ctx.arc(x - r * 0.15, y - r * 0.15, r * 0.6, Math.PI * 1.1, Math.PI * 1.55); ctx.strokeStyle = 'rgba(255,250,243,.8)'; ctx.lineWidth = px(2.2); ctx.stroke();
+    },
+    rrect(ctx, x, y, w, h, r, fill, px) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke(); },
+  };
+  function addWorld(id, theme, look) { THEMES[id] = { ...base, id, sprRail: true, ...theme, look: look || {} }; return THEMES[id]; }
+  const keyOf = (L, ...a) => (typeof L.k === 'function' ? L.k(...a) : L.k);
+  function lookBumper(ctx, c, t, T, px, L) {
+    const st = { down: !!(c.period && !P().bumperUp(c, t)), lit: !!c.lit, hit: c.hit || 0, t };
+    const k = keyOf(L, c, st), sq = st.hit > 0.25 && !st.down && has(T, k + '-squash');
+    if (k && has(T, k)) { sp(ctx, T, sq ? k + '-squash' : k, c.x, c.y, (c.r * 2) / (L.d || 28), c.rot || 0); return; }
+    ctx.save(); ctx.translate(c.x, c.y); if (!st.down) ctx.scale(1 + 0.14 * st.hit, 1 - 0.12 * st.hit);
+    if (L.draw) L.draw(ctx, c, c.r, T, px, st, LOOK); else LOOK.disc(ctx, 0, 0, c.r, L.fill || T.brass, px, L.inner);
+    ctx.restore();
+  }
+  function lookMover(ctx, m, t, T, px, reduced, L) {
+    const PHY = P();
+    if (m.type === 'shuttle') {
+      const p = PHY.shuttleAt(m, t), len = (m.len || 0) + 2 * m.r, dir = Math.sign(p.vx * Math.cos(p.a) + p.vy * Math.sin(p.a)) || m.dir || 1; m.dir = dir;
+      const step = L.step && !reduced && Math.floor(Math.hypot(p.x - m.ax, p.y - m.ay) / (L.stepLen || 8)) % 2;
+      let k = keyOf(L, m, p); if (step && has(T, k + '-step')) k += '-step';
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a + (L.rot || 0)); if (L.flip) ctx.scale(dir, 1);
+      if (!(k && sp(ctx, T, k, 0, 0, len / (L.d || 60)))) { if (L.draw) L.draw(ctx, m, len, T, px, { t, p, dir, step }, LOOK); else LOOK.rrect(ctx, -len / 2, -m.r, len, m.r * 2, m.r, L.fill || T.railHi, px); }
+      ctx.restore(); return true;
+    }
+    if (m.type === 'hand' || m.type === 'pendulum') {
+      const p = m.type === 'hand' ? PHY.handAt(m, t) : PHY.pendAt(m, t), k = keyOf(L, m, p);
+      if (k && sp(ctx, T, k, m.x, m.y, m.len / (L.d || 100), p.a + (L.rot || 0))) return true;
+      if (L.draw) { ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(p.a); L.draw(ctx, m, p, T, px, LOOK); ctx.restore(); return true; }
+      return false;
+    }
+    if (m.type === 'orbit') {
+      for (const o of PHY.orbitAt(m, t)) { const k = keyOf(L, m, o); if (!(k && sp(ctx, T, k, o.x, o.y, (m.r * 2) / (L.d || 28)))) LOOK.disc(ctx, o.x, o.y, m.r, L.fill || T.brass, px, L.inner); }
+      return true;
+    }
+    return false;
+  }
+
   const BSPR = { ringPost: 'ring-post', drum: 'drum', suitcase: 'suitcase', barrel: 'barrel', acorn: 'acorn', acornBig: 'acorn-big', lifering: 'lifering', bollard: 'bollard', crate: 'crate', turret: 'turret', helmet: 'helmet', teacup: 'teacup', cakeStand: 'cake-stand' };
   function bumper(ctx, c, t, T, px, reduced) {
     if (c.hidden) return;   // drawn by its mover (the carousel hub)
     if (c.pulse) c.r = c.r0 * (0.95 + 0.2 * Math.sin((t / c.pulse + (c.phase || 0)) * TAU));   // dough rises and falls, even while you aim
+    const LB = T.look && T.look.bumpers && T.look.bumpers[c.kind];
+    if (LB) { lookBumper(ctx, c, t, T, px, LB); return; }
     if (T.id === 'bakery' && (c.kind === 'dough' || c.kind === 'cupcake' || c.kind === 'croissant')) {
       const k = c.kind === 'cupcake' ? 'cupcake-' + (c.flavor || 'lemon') : c.kind, P0 = SP[T.id] && SP[T.id][k], sq = (c.hit || 0) > 0.25 && has(T, k + '-squash');
       if (P0) { sp(ctx, T, sq ? k + '-squash' : k, c.x, c.y, c.kind === 'dough' ? (c.r * 2.4) / 48 : c.kind === 'croissant' ? (c.r * 2.6) / 44 : (c.r * 2.4) / 36); return; }
@@ -609,6 +669,8 @@ window.KIT_ART = (() => {
 
   function mover(ctx, m, t, T, px, reduced) {
     const PHY = P();
+    const LM = T.look && T.look.movers && T.look.movers[m.kind];
+    if (LM && lookMover(ctx, m, t, T, px, reduced, LM)) return;
     if (m.type === 'shuttle') {
       const p = PHY.shuttleAt(m, t), L = m.len || 0, r = m.r;
       if (m.kind === 'cloud' || m.kind === 'banner') { ctx.beginPath(); ctx.moveTo(m.ax, m.ay); ctx.lineTo(m.bx, m.by); ctx.setLineDash([2, 9]); ctx.strokeStyle = T.plank; ctx.lineWidth = 3; ctx.stroke(); ctx.setLineDash([]); }
@@ -675,6 +737,11 @@ window.KIT_ART = (() => {
     }
   }
   function platform(ctx, m, p, T, px) {
+    const LP = T.look && T.look.platforms && T.look.platforms[m.kind];
+    if (LP) { const k = typeof LP.k === 'function' ? LP.k(m, p) : LP.k;
+      const vert = LP.vert === 'auto' ? Math.abs(m.by - m.ay) > Math.abs(m.bx - m.ax) : !!LP.vert;
+      if (m.r ? sp(ctx, T, k, p.x, p.y, m.r / LP.d, p.a) : sp(ctx, T, k, p.x, p.y, (vert ? m.h : m.w) / LP.d, vert ? -Math.PI / 2 : 0, LP.dh ? (vert ? m.w : m.h) / LP.dh : undefined)) return;
+      if (LP.draw) { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a || 0); LP.draw(ctx, m, p, T, px, LOOK); ctx.restore(); return; } }
     if (m.r && T.id === 'fair' && has(T, 'platform')) { sp(ctx, T, 'platform', p.x, p.y, m.r / 94, p.a); return; }
     if (m.r && has(T, 'turntable')) { sp(ctx, T, 'turntable', p.x, p.y, m.r / 46, p.a); return; }
     if (m.r && has(T, 'lazy-susan')) { sp(ctx, T, 'lazy-susan', p.x, p.y, m.r / 56, p.a); return; }
@@ -773,5 +840,5 @@ window.KIT_ART = (() => {
     return true;
   }
 
-  return { THEMES, SP, get ready() { return ready; }, want, waiting: (wid) => waiting(THEMES[wid] || {}), set onReady(f) { onReady = f; }, sp: (ctx, wid, k, x, y, s, rot) => sp(ctx, THEMES[wid] || {}, k, x, y, s, rot), drawStatic, drawLive, token, poly, circ, OUT };
+  return { THEMES, SP, LOOK, addWorld, get ready() { return ready; }, want, waiting: (wid) => waiting(THEMES[wid] || {}), set onReady(f) { onReady = f; }, sp: (ctx, wid, k, x, y, s, rot) => sp(ctx, THEMES[wid] || {}, k, x, y, s, rot), drawStatic, drawLive, token, poly, circ, OUT };
 })();

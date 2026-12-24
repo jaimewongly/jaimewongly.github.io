@@ -184,7 +184,9 @@ window.SND = (() => {
     }
   }
 
+  const EXTRA = { amb: {}, tune: {} };
   const api = {
+    EXTRA, LN, LINST,
     get on() { return on; },
     set(v) { on = !!v; },
     unlock() { ensure(); },
@@ -280,6 +282,8 @@ window.SND = (() => {
     },
     // each world's quiet background, a little sound now and then while you putt (never loud, never often)
     amb(kind) {
+      const X = EXTRA.amb[kind];   // worlds 11 onward bring their own: { k: level, play(v, LN, LINST) }
+      if (X) { lab(LAB_LEVEL.amb * (X.k || 1), (v) => X.play(v, LN, LINST)); return; }
       lab(LAB_LEVEL.amb * (AMB_K[kind] || 1), (v) => {
         if (kind === 'train') {   // a far-off train going by: a few soft chuffs and a distant two-note whistle
           for (let i = 0; i < 4; i++) v.noise({ at: i * 0.32, filter: 'bandpass', f: 700, to: 420, glide: 0.1, dur: 0.12, vol: 0.022, q: 0.8, attack: 0.02 });
@@ -340,7 +344,7 @@ window.SND = (() => {
         // space: a dreamy climbing arpeggio, and a shimmer of stars
         space: { inst: 'celesta', notes: [[LN.C5, 0], [LN.G5, 0.15], [LN.D6, 0.3], [LN.E6, 0.45], [LN.A5, 0.66], [LN.E6, 0.81], [LN.B6, 0.96], [LN.G6, 1.2], [LN.D6, 1.4], [LN.C7, 1.9]],
           chords: [[0, [LN.C4, LN.G4]], [0.66, [LN.A3, LN.E4]], [1.2, [LN.F3, LN.C4]], [1.9, [LN.C4, LN.G4]]], extra: (v) => { for (let i = 0; i < 6; i++) v.bell({ at: 2.0 + i * 0.09, f: [LN.C7, LN.G6, LN.E7, LN.D7, LN.A6, LN.G7][i], vol: 0.025, parts: LINST.celesta, len: 0.7, wet: 0.6 }); } },
-      }[world];
+      }[world] || (EXTRA.tune[world] && EXTRA.tune[world](LN, LINST));
       if (!T) return api.fanfare(at);
       [['medium', 0.02], ['light', 0.62], ['medium', 1.22], ['medium', 1.9]].forEach(([k, t]) => buzz(k, at + t));
       lab(LAB_LEVEL.win, (v) => {
