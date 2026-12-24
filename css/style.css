@@ -133,4 +133,4 @@ dialog.sheet form { text-align: center; margin-top: 14px; }
 .cheese img.tie { left: 42.667%; top: 70%; width: 14.667%; height: 8%; }
 @media (max-height: 640px) { .cheese { display: none; } }
 /* the title stays on one line on the narrowest phones */
-@media (max-width: 340px) { .hf { --hf-size-tight: 14.5px; --hf-tag-tight: 9px; } .hf .hf-plate { padding-left: 5px !important; padding-right: 5px !important; } .hf-orn { left: -30px; } }
+@media (max-width: 340px) { .hf { --hf-size-tight: 14.5px; --hf-tag-tight: 9px; } .hf .hf-plate { padding-left: 5px !important; padding-right: 5px !important; } .hf-orn { left: -19px; top: -19px; width: 27px; height: 27px; } }
