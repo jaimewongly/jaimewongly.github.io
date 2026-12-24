@@ -223,6 +223,8 @@ button { font: inherit; color: inherit; }
 .side { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
 .controls .btn { min-height: 42px; padding: 6px 16px; }
 .foot { justify-content: center; align-items: center; }
+/* the bubble keeps one width whatever Camel says, so he stays put when his line changes (the row is centred) */
+.foot .hint { flex: 1 1 0; min-width: 0; }
 .hint { position: relative; margin: 0; background: var(--cream); border: 2.5px solid var(--o); border-radius: 14px; padding: 7px 12px; box-shadow: 0 3px 0 var(--shadow); max-width: 420px; color: var(--ink); }
 .hint::before { content: ""; position: absolute; left: -9px; top: 50%; margin-top: -7px; width: 12px; height: 12px; background: var(--cream); border-left: 2.5px solid var(--o); border-bottom: 2.5px solid var(--o); transform: rotate(45deg); }
 .hint.oops { background: #ffeef0; } .hint.oops::before { background: #ffeef0; }
@@ -241,6 +243,7 @@ button { font: inherit; color: inherit; }
   .board-wrap { grid-area: board; margin: 0; }
   .controls { grid-area: ctrl; }
   .foot { grid-area: foot; flex-direction: column-reverse; align-items: flex-start; gap: 4px; padding: 6px 0 0 14px; }
+  .foot .hint { flex: none; }
   .mabel-btn { width: 104px; height: 130px; }
   .hint { max-width: 280px; font-size: 15.5px; }
   .hint::before { left: 34px; top: auto; bottom: -8px; margin: 0; transform: rotate(-45deg); }
@@ -255,7 +258,8 @@ button { font: inherit; color: inherit; }
 /* ---------- iPad (2026-12-23) ---------- */
 /* top: the airmail stripe starts below the notch and the house header plate 26px below it (the stripe, then 17px) */
 body { padding-top: env(safe-area-inset-top); }
-body > .hf { padding-top: 17px; }
+body > .hf { padding-top: calc(14px + min(3px, env(safe-area-inset-top) * 100)); }   /* no notch: the header's own spacing */
+@media (min-width: 700px) { body > .hf { padding-top: calc(18px - min(1px, env(safe-area-inset-top) * 100)); } }
 #app { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
 /* a tall tablet held upright: the phone layout with the sheet grown (layout() in js/game.js), the rest a size up */
 @media (min-width: 700px) and (min-height: 1000px) and (orientation: portrait) {
