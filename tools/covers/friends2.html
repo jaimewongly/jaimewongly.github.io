@@ -58,12 +58,23 @@ const load = (s) => new Promise((ok, no) => { const e = document.createElement("
     "patchwork-sums": { who: "hazel", after: flower(146, 62) + spool },           // a flower and the thread, no sun hat (Jaime)
     "carousel": { who: "lion", ward: { style: "chess" } },                        // his crown, no chess piece (Jaime)
     "dress-up": { who: "tumble", ward: { overalls: "denim", sock: "none" } },     // overalls, no sock (Jaime)
-    "fours-company": { who: "mochi", ward: { bowtie: "pink" } },                  // his bow tie (Jaime)
+    "fours-company": { who: "lenteja", bowtie: "#ff8fb8" },                       // Lenteja in a pink bow tie: she took over from Mochi, who retired (Jaime, 2026-12-24)
     "double-bubble": { who: "gator", ward: { hand: "none" } },                                       // Two by Two's Sea Friends: Pickle, bare, takes over from Pepper (Jaime, 2026-12-23)
     "beetle-match": { who: "mabel", after: magnifier },                                             // Beetle Match: Mabel with a magnifying glass (2026-12-23); her first cover since Camel took Parcel Post
     "snug-lunch": { who: "leelee", ward: { bow: "mustard", dimsum: "none" }, after: onigiri },        // Snug Lunch: Leelee, her bow and an onigiri (2026-12-23); Pepper is on the Bakery's cupcake Two by Two
   };
   const r = R[C];
+  // Lenteja isn't in the closet yet, so she is drawn from her own house-kit spec (lenteja-kit.js: the kit plus A.lenteja),
+  // standing, with the closet's shared bow tie at her neck
+  if (r.who === "lenteja") {
+    await load("lenteja-kit.js");
+    const K = MASCOTS.A.lenteja, tie = NECKS.bowtie.split("@n1@").join(r.bowtie);
+    const svg = MASCOTS.build({ ...K, neck: "@NECK@", fullChin: true }, "idle", { vb: "-60 -80 320 370", noItem: true }).split("@NECK@").join(tie)
+      .replace(/<svg([^>]*)>/, (m, at) => `<svg${at.replace(/\s(width|height)="[^"]*"/g, "")} width="${320 * SC}" height="${370 * SC}">`);
+    document.getElementById("f").innerHTML = svg + (r.after || "");
+    document.title = "ready";
+    return;
+  }
   localStorage.removeItem("cozy.favourites");
   localStorage.setItem("cozy.wardrobe", JSON.stringify({ v: 2, [r.who]: r.ward || {} }));
   await load(CODE + "dress-up/js/visit.js"); await COZY_VISIT.ready;
