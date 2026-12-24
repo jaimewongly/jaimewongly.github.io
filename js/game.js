@@ -203,11 +203,14 @@
   const CHEERS = ['Yay!', 'Wow!', 'Pop!', 'Wee!', 'Boing!', 'Hooray!'];
   function startFrenzy(n, every, len) {
     frenzy = [];
-    show.fr = { n, every, fired: 0, next: 0.7, flapEnd: len - 2.3, burstAt: len - 0.7, cheer: 0 };
+    show.fr = { n, every, fired: 0, next: 0.7, flapEnd: len - 2.3, burstAt: len - 0.7, cheer: 0, beat: 0.65, beats: 0 };
   }
   const evF = [];
   function frenzyTick(dt) {
     const F = show.fr; if (!F) return;
+    // Buzzes: one on each beat (every 0.65 s) and nothing else, or a phone would rattle the whole way through.
+    if (show.t >= F.beat && show.t < F.burstAt + 0.1) { F.beat += 0.65; SND.buzz(F.beats++ % 2 ? 'light' : 'medium'); }
+    SND.hush(true);
     if (F.fired < F.n && show.t >= F.next && frenzy.length < RULES.FRENZY_MAX) {
       const b = P.newBall(T); b.vy = -P.launchSpeed(Math.random()); b.cool = 99; b.col = F.fired % 5;
       frenzy.push(b); F.fired++; F.next = show.t + F.every; sound('launch', 0.4, 0.5);
@@ -235,6 +238,7 @@
       }
       frenzy = [];
     }
+    SND.hush(false);
   }
 
   const ev = [];

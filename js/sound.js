@@ -149,8 +149,9 @@ window.SND = (() => {
   // A buzz fires when its note starts (OFFSET = lab()'s own lead-in). Buzzes follow their own switch, not the sound
   // switch, so a muted game still buzzes. Every buzz call sits before any sound early-return.
   const OFFSET = 0.01;
+  let hush = false;      // set while a show's crowd of balls plays its sounds, so only the beat buzzes are felt
   function buzz(kind, at = 0) {
-    if (!window.cozyHaptic) return;
+    if (!window.cozyHaptic || hush) return;
     const ms = Math.round((OFFSET + at) * 1000);
     if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
   }
@@ -166,6 +167,7 @@ window.SND = (() => {
     unlock() { ensure(); },
     get ctx() { return ctx; },
     LN, LINST, lab, buzz,
+    hush(v) { hush = !!v; },
 
     tap() { lab(LV.tap, (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: 'triangle', lp: 3200, attack: 0.002 })); },
     // a flipper snaps up: a small wooden clack (its buzz is at the call site, one per press)
@@ -249,8 +251,7 @@ window.SND = (() => {
       const tune = [[LN.G5, 0], [LN.C6, 0.25], [LN.E6, 0.5], [LN.G6, 0.75], [LN.E6, 1.0], [LN.C6, 1.25], [LN.D6, 1.5], [LN.B5, 1.75],
         [LN.A5, 2.0], [LN.C6, 2.25], [LN.F6, 2.5], [LN.A6, 2.75], [LN.G6, 3.0], [LN.E6, 3.25], [LN.D6, 3.5], [LN.G6, 3.75],
         [LN.E6, 4.0], [LN.G6, 4.25], [LN.C7, 4.5], [LN.G6, 4.75], [LN.A6, 5.0], [LN.F6, 5.25], [LN.D6, 5.5], [LN.B5, 5.75], [LN.C6, 6.0]];
-      for (let t = 0; t <= 6; t += 1) buzz(t % 2 ? 'light' : 'medium', t + 0.02);
-      buzz('success', 6.3);
+      // (its buzzes are sent on the beat by the game, so a skipped show stops buzzing at once)
       lab(LV.win, (v) => {
         tune.forEach(([f, t]) => v.bell({ at: t, f, vol: 0.07, parts: LINST.musicBox, wet: 0.3 }));
         [[0, [LN.C4, LN.G4]], [1, [LN.C4, LN.E4]], [1.5, [LN.G3, LN.D4]], [2, [LN.F3, LN.C4]], [3, [LN.C4, LN.G4]], [3.5, [LN.G3, LN.D4]], [4, [LN.C4, LN.E4]], [5, [LN.F3, LN.A3]], [5.5, [LN.G3, LN.D4]], [6, [LN.C4, LN.G4]]]
