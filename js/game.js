@@ -671,8 +671,9 @@
   }
 
   document.addEventListener("keydown", (e) => {
+    // Escape closes How to play on the menu too
+    if (!$("howOverlay").classList.contains("hidden")) { if (e.key === "Escape") { $("howOverlay").classList.add("hidden"); store.set("seenHow", true); } return; }
     if ($("play").classList.contains("hidden")) return;
-    if (!$("howOverlay").classList.contains("hidden")) { if (e.key === "Escape") $("howOverlay").classList.add("hidden"); return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); doUndo(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const m = /^Digit([1-9])$/.exec(e.code) || /^Numpad([1-9])$/.exec(e.code);
@@ -725,11 +726,11 @@
     $("endlessBtn").onclick = () => { if (waitingFor !== level) openEndless(level, true); };
     $("carryBtn").onclick = () => openEndless(level, false);
     document.querySelectorAll("#modes .pm-card").forEach((b) => b.onclick = () => { store.set("mode", b.dataset.m); renderMenu(); });
-    const openHow = () => $("howOverlay").classList.remove("hidden");
+    const openHow = () => { $("howOverlay").classList.remove("hidden"); $("howOverlay").querySelector(".card").scrollTop = 0; };
     $("howBtn").onclick = openHow;
     $("helpBtn2").onclick = openHow;
-    $("howClose").onclick = () => { $("howOverlay").classList.add("hidden"); store.set("seenHow", true); };
-    $("howOverlay").addEventListener("click", (e) => { if (e.target.id === "howOverlay") $("howOverlay").classList.add("hidden"); });
+    // How to play closes on a tap anywhere: the card itself, its button, or the dimmed page around it (Escape too)
+    $("howOverlay").addEventListener("click", () => { $("howOverlay").classList.add("hidden"); store.set("seenHow", true); });
     $("soundBtn").onclick = toggleSound;
     $("soundBtnMenu").onclick = toggleSound;
 

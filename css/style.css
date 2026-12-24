@@ -406,3 +406,43 @@ body .hf { --hf-ink: var(--ink); --hf-title: var(--lacquer); --hf-tag: var(--ink
 #playTitle svg { width: 0.95em; height: 0.95em; vertical-align: -0.12em; }
 .hf-play .hf-tag { font-variant-numeric: tabular-nums; font-size: 13px; }
 @media (max-width: 820px) { .hf-play { padding-top: 6px; padding-bottom: 8px; } }
+
+/* ---------- iPad and notch (2026-12-23) ---------- */
+/* the house header plate starts 26px below the notch (the screen's top padding does it, so the header adds none);
+   the bottom clears the home bar */
+#menu, #play { padding-top: max(26px, calc(env(safe-area-inset-top) + 26px)); }
+#menu > .hf, #play > .hf { padding-top: 0; }
+#menu { padding-bottom: env(safe-area-inset-bottom); }
+#play { padding-bottom: max(18px, calc(env(safe-area-inset-bottom) + 8px)); }
+.how { max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; }
+/* a tall tablet held upright: the board on top, grown into the screen, the number pad and tools under it */
+@media (min-width: 700px) and (min-height: 1000px) and (orientation: portrait) {
+  #play { max-width: none; }
+  .play-area { flex-direction: column; align-items: center; gap: 16px; }
+  .board-wrap { --size: min(820px, calc(100vw - 64px), calc(100dvh - 470px)); }
+  .side { width: min(100%, 760px); gap: 14px; }
+  .pad { grid-template-columns: repeat(9, 1fr); gap: 8px; }
+  .pad button { aspect-ratio: auto; height: 64px; padding: 0; font-size: 1.75rem; }
+  .pad button .left { display: none; }
+  .tool { flex-direction: row; justify-content: center; gap: 8px; padding: 10px 4px; font-size: 1.1rem; min-height: 54px; }
+  .tool .ico { font-size: 1.25rem; }
+  .tools.small .tool { font-size: 1rem; min-height: 48px; }
+  .helper-head { font-size: 1.05rem; }
+  .combo { font-size: 1.05rem; }
+}
+/* tablet landscape: board and side panel beside each other, both bigger */
+@media (min-width: 1000px) and (min-height: 700px) and (orientation: landscape) {
+  #play { max-width: 1240px; }
+  .board-wrap { --size: min(780px, calc(100dvh - 150px - env(safe-area-inset-top)), calc(100vw - 440px)); }
+  .side { width: 340px; }
+  .pad button { font-size: 1.9rem; }
+  .tool { font-size: 1rem; min-height: 50px; }
+  .helper-head { font-size: 1rem; }
+}
+/* any tablet: the win card and How to play a size up */
+@media (min-width: 700px) and (min-height: 700px) {
+  .card { max-width: 520px; font-size: 1.1rem; }
+  .card.win .primary { font-size: 1.25rem; }
+  .win-emoji { height: 136px; }
+}
+
