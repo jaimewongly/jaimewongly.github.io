@@ -477,6 +477,16 @@
   board.addEventListener("pointerup", endDrag);
   board.addEventListener("pointercancel", cancelDrag);
   board.addEventListener("lostpointercapture", e => { if (drag && e.pointerId === drag.id) endDrag(e); });
+  // only a box being drawn by a finger or the mouse (the keyboard's box has no pointer id): it is dropped, nothing is wrapped
+  function dropStale() { if (drag && drag.id !== undefined) cancelDrag(); }
+  // safety net: some phones (in the app) now and then never say the finger lifted, and the dashed box and its size tag
+  // stayed on the sheet until it was touched again. With no finger on the glass nothing is held, and nothing stays held
+  // in the background.
+  window.addEventListener("touchend", e => { if (e.touches.length === 0) setTimeout(dropStale, 0); });
+  window.addEventListener("touchcancel", e => { if (e.touches.length === 0) dropStale(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) dropStale(); });
+  window.addEventListener("pagehide", () => dropStale());
+  window.addEventListener("blur", () => dropStale());
   board.addEventListener("contextmenu", e => e.preventDefault());
 
   // ---------- keyboard: arrows move, Enter starts and finishes a box, Delete unwraps ----------
