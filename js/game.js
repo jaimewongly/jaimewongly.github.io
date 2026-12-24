@@ -470,6 +470,7 @@
           gEl.innerHTML = `<g ${rowG(r)}>${A.clothesline(w / sc, [{ x: x - 15, pair: pr }, { x: x + 15, pair: pr, flip: true }]).replace(/^<path[^>]*\/>/, "")}</g>`;
           line.appendChild(gEl);
           if (!calm || k === 0) AU.play("clip", { step: k });
+          if (!calm && k === 0) AU.buzz("light");   // the first peg snaps shut (only the first: the rest run into the wash's thuds)
         };
         if (calm) hang(); else setTimeout(hang, 500 + Math.min(k, 12) * 230 + Math.max(0, k - 12) * 90);
       });
