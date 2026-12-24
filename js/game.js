@@ -239,11 +239,10 @@
     if (!p || waiting) return;
     $('timer').textContent = fmt(elapsed);
     if (mode() === 'daily') {
-      // "Daily 20 Dec · 4-day streak · best 1:12"
+      // "Daily 20 Dec · best 1:12"
       const d = S.daily || {}, [y, mo, da] = today().split('-').map(Number);
       const date = da + ' ' + 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[mo - 1];
-      const streak = dailyStreak();
-      $('best').textContent = 'Daily ' + date + (streak ? ` · ${streak}-day streak` : '') + (d.best ? ' · best ' + fmt(d.best) : '');
+      $('best').textContent = 'Daily ' + date + (d.best ? ' · best ' + fmt(d.best) : '');
     } else {
       const extra = mode() === 'endless' ? (S.best[key] ? ' · ' : '') + HOUSE_ICONS.svg('endless') + ' ' + ((S.endless[base()] || 0) + (game.solved ? 0 : 1)) : '';
       $('best').innerHTML = (S.best[key] ? 'Best ' + fmt(S.best[key]) : '') + extra;
