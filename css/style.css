@@ -18,6 +18,10 @@ button { cursor: pointer; }
 .page-sky { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; background: var(--page-bands); pointer-events: none; }
 
 #app { min-height: 100dvh; padding: max(10px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); }
+/* house top spacing (2026-12-23): under a notch or status bar the title plate starts 26px below the safe area;
+   with no inset (desktop, a phone browser tab) it stays where it was */
+#app { padding-top: max(10px, calc(env(safe-area-inset-top) + min(12px, env(safe-area-inset-top) * 100))); }
+@media (min-width: 700px) { #app { padding-top: max(10px, calc(env(safe-area-inset-top) + min(8px, env(safe-area-inset-top) * 100))); } }
 .screen { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 
 /* ---------- header ---------- */
@@ -245,6 +249,24 @@ html .hf { --hf-size-tight: clamp(15px, calc((100vw - 228px) / 9.4), 17px); --hf
   html .hf { --hf-size-tight: 14.5px; }
   html .hf .hf-plate { padding-left: 8px; padding-right: 8px; }
   html .hf .hf-name, html .hf .hf-tag { white-space: normal; text-wrap: balance; line-height: 1.05; }
+}
+
+/* ---------- iPad and other tablets (2026-12-23): a bigger sky to play in, comfier buttons ---------- */
+@media (min-width: 700px) and (min-height: 700px) {
+  .top, .tools { max-width: 820px; }
+  #board-wrap { width: min(100%, 820px, var(--fit-h, calc(100dvh - 340px))); }
+  .seg button { min-height: 46px; font-size: 1.1rem; }
+  .status { font-size: 1.08rem; }
+  .timer { font-size: 1.3rem; }
+  .chart-btn { font-size: 1.05rem; min-height: 48px; }
+  .tool { min-height: 52px; padding: 0 22px; font-size: 1.15rem; }
+  .tools { gap: 10px; }
+  .hint-slot { height: 34px; }
+  .hint-toast { font-size: 1rem; padding: 4px 16px; }
+  .card { width: min(100%, 440px); }
+  .card.how { width: min(100%, 480px); font-size: 1.05rem; }
+  .win-thumb, #win-thumb svg { width: 190px; height: 190px; }
+  .chart-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
 }
 
 /* House outline standard (2026-12-21): island stars have a 2 px outline on screen at every board size */

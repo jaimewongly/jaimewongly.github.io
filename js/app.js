@@ -819,10 +819,10 @@
   function openHow() { pauseTimer(); $('how-modal').hidden = false; $('how-modal').querySelector('.card').scrollTop = 0; $('how-close').focus({ preventScroll: true }); }
   function closeHow() { $('how-modal').hidden = true; resumeTimer(); }
   $('how-btn').onclick = openHow;
-  $('how-close').onclick = closeHow;
-  // A click outside only closes the how-to. The win, rename and confirm cards stay
-  // open until one of their buttons is pressed, so a slipped tap can't lose a name.
-  $('how-modal').addEventListener('click', (ev) => { if (ev.target === $('how-modal')) closeHow(); });
+  // A tap anywhere on the how-to, its Got it button, the card or around it, closes it (one handler, so the
+  // timer resumes once). The win, rename and confirm cards stay open until one of their buttons is pressed,
+  // so a slipped tap can't lose a name.
+  $('how-modal').addEventListener('click', closeHow);
   document.addEventListener('keydown', (ev) => {
     if (ev.key === 'Escape') {
       if (ev.target.tagName === 'INPUT' && ev.target.type === 'text') { ev.target.blur(); return; }

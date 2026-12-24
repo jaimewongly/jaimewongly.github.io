@@ -99,3 +99,25 @@
   .hf:has(.hf-side > :not([hidden]) ~ :not([hidden])) .hf-name { font-size: min(var(--hf-size-tight, var(--hf-size, 25px)), 22px); }
   .hf:has(.hf-side > :not([hidden]) ~ :not([hidden])) .hf-tag { font-size: var(--hf-tag-tight, 11.5px); }
 }
+/* Title fits its plate on narrow phones (2026-12-21, Jaime): beside two buttons on a side the name steps
+   down a size on small phones, and whenever the name or tagline still can't fit, it wraps onto two lines
+   and the plate grows taller, instead of running past the plate's edge or into the buttons. */
+@media (max-width: 520px) {
+  .hf:has(.hf-side > :not([hidden]) ~ :not([hidden])) .hf-name,
+  .hf:has(.hf-side > :not([hidden]) ~ :not([hidden])) .hf-tag { white-space: normal; text-wrap: balance; }
+  .hf:has(.hf-side > :not([hidden]) ~ :not([hidden])) .hf-name { line-height: 1.05; }
+}
+@media (max-width: 380px) {
+  .hf:has(.hf-side > :not([hidden]) ~ :not([hidden])) .hf-name { font-size: min(var(--hf-size-tight, 21px), 21px); }
+}
+@media (max-width: 369px) {
+  .hf:has(.hf-side > :not([hidden]) ~ :not([hidden])) .hf-name { font-size: min(var(--hf-size-tight, 19px), 19px); }
+  .hf:has(.hf-side > :not([hidden]) ~ :not([hidden])) .hf-plate { padding-left: 9px; padding-right: 9px; }
+}
+@media (max-width: 359px) {
+  .hf .hf-name, .hf .hf-tag { white-space: normal; text-wrap: balance; }
+  .hf .hf-name { line-height: 1.05; }
+}
+
+/* iPad and other tablets (2026-12-23): the header widens to sit over the bigger boards */
+@media (min-width: 700px) { .hf { max-width: 820px; --hf-size: 30px; } }
