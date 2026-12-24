@@ -121,7 +121,7 @@ button { touch-action: manipulation; font-family: inherit; color: inherit; }
 
 /* the win card */
 .ribbon {
-  position: fixed; left: 50%; bottom: 18px; transform: translate(-50%, 0); z-index: 60; width: min(340px, 92vw); box-sizing: border-box;
+  position: fixed; left: 50%; bottom: max(18px, calc(env(safe-area-inset-bottom) + 8px)); transform: translate(-50%, 0); z-index: 60; width: min(340px, 92vw); box-sizing: border-box;
   background: var(--paper); border: 3px solid var(--ink); border-radius: 20px; box-shadow: 0 5px 0 var(--ledge); padding: 14px 16px; text-align: center;
   animation: up .35s cubic-bezier(.3,1.4,.5,1);
 }
