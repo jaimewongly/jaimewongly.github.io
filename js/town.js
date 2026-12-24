@@ -551,4 +551,15 @@
   setupTip(); header(); bar(); render(); showPanel(); dressFavourites();
   if (q.get("open")) { const id = q.get("open"); if (id === "edit") openSheet("edit", null); else if (id === "favs") openSheet(wide() ? "place" : "favs", "clock"); else if (T.PLACES[id]) openSheet("place", id); }
   if (q.get("swap") && T.PLACES[q.get("swap")]) openSheet("edit", q.get("swap"));
+
+  // ---------- the offline copy ----------
+  // The town is the front door now, so it switches the arcade's offline helper on itself (it used to be only the List
+  // that did, and a visitor who never opened the List had no offline copy of the arcade). Same call as js/arcade.js.
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((reg) => {
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update().catch(() => {}); });
+      }).catch(() => {});
+    });
+  }
 })();
