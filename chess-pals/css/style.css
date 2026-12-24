@@ -82,7 +82,7 @@ body > .hf { padding-top: max(14px, calc(env(safe-area-inset-top) + min(26px, en
 .panel-pal svg { width: 100%; display: block; }
 .panel-side { flex: 1; display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
 .panel-side .bubble::before {
-  content: ""; position: absolute; left: -11px; top: 18px; width: 14px; height: 14px; background: var(--paper);
+  content: ""; position: absolute; left: -7.9px; top: min(18px, calc(50% - 7px)); width: 14px; height: 14px;   /* corners just inside the outline: no gap */ background: var(--paper);
   border-left: 3px solid var(--ink); border-bottom: 3px solid var(--ink); transform: rotate(45deg);
 }
 .panel-style { font-size: 15px; font-weight: 500; line-height: 1.25; color: var(--ink2); }
@@ -105,7 +105,7 @@ body > .hf { padding-top: max(14px, calc(env(safe-area-inset-top) + min(26px, en
 .bar .caps .plus { margin-left: 8px; font-weight: 600; flex: none; }
 .bar.them .bubble { flex: 1 1 40%; min-width: 40%; margin-left: 6px; font-size: 14.5px; padding: 6px 10px; }
 .bar.them .bubble::before {
-  content: ""; position: absolute; left: -10px; top: 50%; margin-top: -6px; width: 12px; height: 12px; background: var(--paper);
+  content: ""; position: absolute; left: -6.9px; top: 50%; margin-top: -6px; width: 12px; height: 12px;   /* corners just inside the outline: no gap */ background: var(--paper);
   border-left: 3px solid var(--ink); border-bottom: 3px solid var(--ink); transform: rotate(45deg);
 }
 .bar.you { justify-content: space-between; }
@@ -253,7 +253,7 @@ body > .hf { padding-top: max(14px, calc(env(safe-area-inset-top) + min(26px, en
   .side-name span { display: block; font-weight: 500; font-size: 14px; color: var(--soft); }
   .side-say { display: block; text-align: center; min-height: 44px; margin-top: 10px; }
   .side-say:empty { visibility: hidden; }
-  .side-say::before { content: ""; position: absolute; left: 50%; top: -11px; margin-left: -7px; width: 12px; height: 12px; background: var(--paper); border-left: 3px solid var(--ink); border-top: 3px solid var(--ink); transform: rotate(45deg); }
+  .side-say::before { content: ""; position: absolute; left: 50%; top: -6.9px; margin-left: -6px; width: 12px; height: 12px; background: var(--paper); border-left: 3px solid var(--ink); border-top: 3px solid var(--ink); transform: rotate(45deg); }
   .bar.them .bubble { display: none; }
   .hf { max-width: 1000px; }
   .side-pal svg { width: 100%; display: block; }
