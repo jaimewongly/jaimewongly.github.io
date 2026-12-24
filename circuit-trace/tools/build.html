@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Yarn Paws: build the levels</title></head>
+<body style="font-family: sans-serif">
+<h1>Yarn Paws level builder</h1>
+<p>Makes js/levels.js: a gentle climb from 5&times;5 Easy to 10&times;10 Hard. Every level is made with a fixed seed by the
+same generator as Endless, then checked again here with a much bigger search budget: exactly one answer.</p>
+<pre id="log"></pre>
+<script src="../js/engine.js"></script>
+<script>
+// [size, difficulty, how many]
+const PLAN = [
+  [5, 'easy', 5], [5, 'medium', 3], [6, 'easy', 4], [6, 'medium', 4], [6, 'hard', 2],
+  [7, 'easy', 3], [7, 'medium', 5], [7, 'hard', 3], [8, 'easy', 2], [8, 'medium', 5], [8, 'hard', 4],
+  [9, 'medium', 5], [9, 'hard', 5], [10, 'medium', 4], [10, 'hard', 6],
+];
+const log = (t) => { document.getElementById('log').textContent += t + '\n'; };
+window.build = () => {
+  const out = [], seen = new Set();
+  let seed = 20261220;
+  for (const [n, d, count] of PLAN) {
+    let made = 0;
+    while (made < count) {
+      seed = (seed * 1103515245 + 12345) >>> 0;
+      const g = YarnEngine.generate(n, d, seed);
+      if (!g || seen.has(g.puzzle)) continue;
+      const check = YarnEngine.solve(n, g.puzzle, 2, 2000000);
+      if (check.overBudget || check.solutions !== 1 || check.solution !== g.solution) { log('rejected on recheck ' + n + d); continue; }
+      seen.add(g.puzzle);
+      out.push({ n, d, p: g.puzzle, s: g.solution, b: g.branches, k: g.colours });
+      made++;
+      log(`${out.length}. ${n}x${n} ${d}: ${g.colours} yarns, ${g.branches} choices, seed ${seed}`);
+    }
+  }
+  const js = '/* Yarn Paws: the Levels, made by tools/build.html (fixed seeds, same generator as Endless).\n' +
+    '   n: size, d: difficulty, p: puzzle (row by row, "." empty or a letter per yarn end), s: the one answer,\n' +
+    '   b: choices the solver had to make, k: number of yarns. Each was re-checked with a 2,000,000-step search. */\n' +
+    'window.LEVELS = [\n' + out.map((L) => '  ' + JSON.stringify(L) + ',').join('\n') + '\n];\n';
+  window.__levels = js;
+  return out.length;
+};
+</script>
+</body></html>
