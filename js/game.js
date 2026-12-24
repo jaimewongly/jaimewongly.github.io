@@ -299,6 +299,8 @@
     if (i != null) elAt(i).classList.add("sel");
   }
   function tapCell(i) {
+    // admiring a finished level: any tap on a gem brings the level card back, as the line under the board says
+    if (S.mode === "levels" && M().score >= lvTarget(M().level)) { select(null); levelDone(false); return; }
     if (sel == null) { select(i); SND.tap(); SND.buzz("select"); return; }
     if (sel === i) { select(null); return; }
     if (E.adjacent(sel, i)) { const a = sel; select(null); doSwap(a, i); return; }
@@ -309,8 +311,9 @@
     if (busy) return;
     const m = M();
     if (S.mode === "levels" && m.score >= lvTarget(m.level)) { levelDone(false); return; }
-    if ((S.mode !== "zen") && m.movesLeft <= 0) { afterMove(); return; }
+    // a finished Daily just says so: checked first, or with no moves left every swap replayed the whole celebration
     if (S.mode === "daily" && m.done) { say("Today's board is done. Tap <b>Start over</b> to play it again."); return; }
+    if ((S.mode !== "zen") && m.movesLeft <= 0) { afterMove(); return; }
     if (S.opts.sound && SND.asleep()) soundNag();
     busy = true; rush = false; clearHint();
     const ea = elAt(a), eb = elAt(b);
