@@ -119,6 +119,26 @@
       w[k] = Object.assign({}, isObj(w[k]) ? w[k] : {}, patch); localStorage.setItem("cozy.wardrobe", JSON.stringify(w)); return V.drawFriend(k);
     } catch (e) { return null; } finally { try { if (raw !== null) localStorage.setItem("cozy.wardrobe", raw); else localStorage.removeItem("cozy.wardrobe"); } catch (e) { /* private mode */ } }
   }
+  // In this game only, every friend wears a leaf on their head (Jaime, 2026-12-24: "we're turning over leaves to look
+  // for the bugs"). The closet's own three leaf pieces, one fixed pick a friend, at that friend's own head placing.
+  // A hat the player chose in the closet stays: the leaf only goes on an empty head (Capy's everyday yuzu counts as empty).
+  const LEAVES = ["leaf2", "leaf", "leafhat"];
+  const LEAF = { mabel: "leaf2", tumble: "leaf2", capy: "leaf", baba: "leafhat", skunky: "leaf2", leelee: "leaf", jingles: "leafhat", daisy: "leaf2", snowball: "leafhat",
+    hazel: "leaf2", lion: "leaf", pepper: "leafhat", lenteja: "leaf", pip: "leaf2", luigi: "leafhat", cheese: "leaf", gator: "leaf2", camel: "leaf", rosie: "leaf2" };
+  const HEAD_SLOT = { capy: "fruit", lion: "style" };   // the closet's name for each friend's head piece ("head" for the rest)
+  const plain = (svg) => String(svg || "").replace(/\bv[0-9a-z]+_/g, "").replace(/\bvnk[0-9a-z]*/g, "");   // a drawing without its per-call ids, to compare two
+  function leafFor(V, k) {
+    try {
+      const slot = HEAD_SLOT[k] || "head"; let w = null; try { w = JSON.parse(localStorage.getItem("cozy.wardrobe") || "null"); } catch (e) { w = null; }
+      const worn = isObj(w) && isObj(w[k]) ? w[k][slot] : null;
+      if (typeof worn === "string" && worn !== "none") return null;   // their own choice of hat
+      let n = 0; for (const c of k) n = (n * 31 + c.charCodeAt(0)) % 997;
+      const first = LEAF[k] || LEAVES[n % LEAVES.length], none = plain(drawWith(V, k, { [slot]: "none" }));
+      // a piece this friend can't wear draws nothing new (the leaf hat on Pickle, the little leaf on Rosie): try the next
+      for (const id of [first].concat(LEAVES.filter((x) => x !== first))) { const d = drawWith(V, k, { [slot]: id }); if (d && plain(d) !== none) return { [slot]: id }; }
+    } catch (e) { /* no leaf */ }
+    return null;
+  }
   (function closet() {
     const s = document.createElement("script"); s.async = true; s.src = "../dress-up/js/visit.js";
     s.onload = () => {
@@ -127,9 +147,10 @@
         const list = (V.friends() || []).filter((f) => f && ID.test(f.id) && f.name);
         for (const f of list) {
           // what a paw holds comes from the player's own closet choice only (no other game's props)
-          const chose = savedHand(f.id), svg = chose ? V.drawFriend(f.id) : drawWith(V, f.id, { hand: "none" }) || V.drawFriend(f.id);
+          const chose = savedHand(f.id), leaf = leafFor(V, f.id), bare = Object.assign({ hand: "none" }, leaf);
+          const svg = (chose ? (leaf ? drawWith(V, f.id, leaf) : V.drawFriend(f.id)) : drawWith(V, f.id, bare)) || V.drawFriend(f.id);
           if (!svg) continue;
-          art[f.id] = svg; headArt[f.id] = (chose && drawWith(V, f.id, { hand: "none" })) || svg;
+          art[f.id] = svg; headArt[f.id] = (chose && drawWith(V, f.id, bare)) || svg;
           const hs = headArt[f.id];
           if (typeof V.portrait === "function") V.portrait(f.id, hs).then((vb) => { if (typeof vb === "string" && /^[\d.\s-]+$/.test(vb)) { portraits.set(hs, vb); redrawFriends(); } }).catch(() => {});
         }
