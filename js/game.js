@@ -377,6 +377,9 @@
   }
   svg.addEventListener("contextmenu", ev => ev.preventDefault());
   svg.addEventListener("pointerdown", ev => {
+    // a stroke we think is still held, but this is the same pointer pressing again or the only finger on the glass:
+    // the phone never told us the last finger lifted, so let it go first
+    if (ptr && (ev.pointerId === ptr.id || (ev.pointerType !== "mouse" && ev.isPrimary))) dropStale();
     if (done || busy || ptr || ev.button !== 0) return;
     ev.preventDefault();
     const p = toUnits(ev), k = cellAt(p), dot = dotAt(p);
@@ -423,6 +426,15 @@
   };
   svg.addEventListener("pointerup", endPtr);
   svg.addEventListener("pointercancel", endPtr);
+  // squares painted so far stay, as on a normal lift; a press that never moved is just forgotten
+  function dropStale() { if (ptr) endPtr({ pointerId: ptr.id, type: ptr.drag ? "pointerup" : "pointercancel" }); }
+  // safety net: some phones (in the app) now and then never say the finger lifted, and the stroke stayed "held", so the
+  // board stopped answering. With no finger on the glass nothing is held, and nothing stays held in the background.
+  window.addEventListener("touchend", e => { if (e.touches.length === 0) setTimeout(dropStale, 0); });
+  window.addEventListener("touchcancel", e => { if (e.touches.length === 0) dropStale(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) dropStale(); });
+  window.addEventListener("pagehide", () => dropStale());
+  window.addEventListener("blur", () => dropStale());
 
   function dragTo(p) {
     const target = cellAt({ x: Math.min(n * U - .01, Math.max(0, p.x)), y: Math.min(n * U - .01, Math.max(0, p.y)) });
