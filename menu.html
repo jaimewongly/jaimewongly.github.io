@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/house-frame.css?v=20261223h">
-  <link rel="stylesheet" href="css/menu.css?v=20261223h">
+  <link rel="stylesheet" href="css/house-frame.css?v=20261223i">
+  <link rel="stylesheet" href="css/menu.css?v=20261223i">
   <style>
     .hf { --hf-title: #d2604c; --hf-tag: #a07a62; --hf-shadow: #ebd3b3; }
     .hf .hf-orn { left: -15px; top: -13px; }
@@ -42,7 +42,10 @@
       background: #fffaf3; border: 1.8px solid #7a4e32; }
     .menu-card { padding-top: 10px; }
     .menu-art { height: 100px; }
-    .menu-art .menu-treat { width: 96px; height: 96px; margin-bottom: -4px; }
+    /* each food is fitted to its doily by seat() below: the drawing fills the whole picture area and its viewBox
+       is set from the food's real drawn edges, so it sits centred on the doily, all at one scale */
+    .menu-art .menu-treat { position: absolute; inset: 0; width: auto; height: auto; margin: 0; }
+    .menu-art .menu-treat svg { overflow: visible; }
     @media (min-width: 700px) and (min-height: 700px) {
       .menu-lunch { grid-template-columns: 30% 1fr; padding: 12px 18px; }
       .menu-lunch .ml-name { font-size: 24px; }
@@ -65,12 +68,12 @@
     </main>
     <a class="menu-back" href="./">Back to the kitchen</a>
   </div>
-  <script src="js/house-icons.js?v=20261223h"></script>
-  <script src="js/puzzle.js?v=20261223h"></script>
-  <script src="js/pool.js?v=20261223h"></script>
-  <script src="js/art.js?v=20261223h"></script>
-  <script src="js/menu.js?v=20261223h"></script>
-  <script src="js/menu-foods.js?v=20261223h"></script>
+  <script src="js/house-icons.js?v=20261223i"></script>
+  <script src="js/puzzle.js?v=20261223i"></script>
+  <script src="js/pool.js?v=20261223i"></script>
+  <script src="js/art.js?v=20261223i"></script>
+  <script src="js/menu.js?v=20261223i"></script>
+  <script src="js/menu-foods.js?v=20261223i"></script>
   <script>
     (() => {
       const T = ART.THEMES, esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -98,7 +101,41 @@
           h.after(card);
         });
       };
-      ART.loadFoods().then(draw);
+      // a food's real drawn edges, in its own drawing units: every shape it paints, through every transform
+      // (footprints and viewBoxes leave empty space round many foods, so they can't be trusted for this)
+      const DRAWN = "path,rect,circle,ellipse,polygon,polyline,line,text,image,use";
+      function edges(svg) {
+        const m = svg.getScreenCTM(); if (!m) return null;
+        const inv = m.inverse(), pt = svg.createSVGPoint();
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (const el of svg.querySelectorAll(DRAWN)) {
+          if (el.closest("defs, clipPath, mask, pattern, symbol, marker")) continue;
+          const r = el.getBoundingClientRect(); if (!r.width && !r.height) continue;
+          for (const [x, y] of [[r.left, r.top], [r.right, r.bottom]]) {
+            pt.x = x; pt.y = y; const q = pt.matrixTransform(inv);
+            x0 = Math.min(x0, q.x); y0 = Math.min(y0, q.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y);
+          }
+        }
+        return isFinite(x0) ? [x0, y0, x1 - x0, y1 - y0] : null;
+      }
+      // sit every food on its doily: longest side 78% of the doily's width (long foods lie along it), never taller
+      // than the room above the doily, centred across it, its bottom resting just below the doily's middle
+      function seat() {
+        for (const card of document.querySelectorAll(".menu-card")) {
+          const box = card.querySelector(".menu-art"), plate = card.querySelector(".menu-plate"), svg = card.querySelector(".menu-treat svg");
+          if (!box || !plate || !svg) continue;
+          const B = box.getBoundingClientRect(), P = plate.getBoundingClientRect();
+          if (!svg._edges) { svg.setAttribute("preserveAspectRatio", "xMidYMid meet"); svg._edges = edges(svg); }
+          const e = svg._edges; if (!e || !B.width) continue;
+          const midX = P.left + P.width / 2 - B.left, rest = P.top + P.height * 0.62 - B.top;
+          const s = Math.min((P.width * 0.78) / e[2], (rest - 4) / e[3]);
+          const W = B.width / s, H = B.height / s;
+          svg.setAttribute("viewBox", [e[0] + e[2] / 2 - midX / s, e[1] + e[3] - rest / s, W, H].map((v) => v.toFixed(2)).join(" "));
+          svg.setAttribute("preserveAspectRatio", "none");
+        }
+      }
+      ART.loadFoods().then(draw).then(() => document.fonts && document.fonts.ready).then(() => requestAnimationFrame(seat));
+      let rz = 0; addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(seat); });
     })();
   </script>
 </body>
