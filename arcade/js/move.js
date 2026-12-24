@@ -22,7 +22,7 @@
     "lantern-festival.", "little-lagoons-", "little-pinball.", "masyu-", "merry-rounds:", "parcel-post.", "pixelpals.",
     "plain-crossword-", "roly-poly-lanes.", "slitherlink:", "snowfall-stars.", "sockdrawer.", "sparkle-swap-",
     "spider-solitaire.", "stuffy-sort-", "sunmoon:", "sunnyslice.", "sunnystacks.", "sweet-sleuth.", "teacup-cryptics-",
-    "teeny-golf.", "tile-garden-", "toy-box-", "wordgrid.", "yarn-paws.", "bonk-a-clown.",
+    "teeny-golf.", "tile-garden-", "toy-box-", "wordgrid.", "yarn-paws.", "bonk-a-clown.", "sound-lab-",
     // retired games whose pages are still on the website (not in the app): their saves come along between browsers
     "cookierush.", "cozyKitchen.", "flyingpigs.", "lets-go-fishing-", "mossandpip.", "snackSnake.",
   ];
