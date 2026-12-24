@@ -1,0 +1,65 @@
+/* iPhone: quick taps stay taps, never a double-tap zoom (pinch zoom still works). Rules further down that set
+   their own touch-action (boards, drag areas) still win. */
+html, body, button, a, input, select, textarea, label { touch-action: manipulation; }
+/* The menu page: every treat drawn large, with its name, what it's made of and one line about it.
+   Reusable across games (Sweet Sleuth first, then Dim Sums and Cookie Box). A game themes it through
+   the --menu-* colours only; the layout is the same everywhere. Spec: menu-page-spec.md in the hub notes. */
+.menu-page, .menu-page * { box-sizing: border-box; }
+.menu-page {
+  --menu-ink: #7a4e32; --menu-soft: #8a6a55; --menu-paper: #fffaf3;
+  --menu-frame: #d9a066; --menu-frame-line: #a8703f; --menu-bg: #fbefdc; --menu-stripe: #f6e4c8;
+  margin: 0; min-height: 100dvh; color: var(--menu-ink);
+  font-family: Fredoka, "Trebuchet MS", system-ui, sans-serif;
+  background: var(--menu-page-bg, repeating-linear-gradient(90deg, var(--menu-bg) 0 22px, var(--menu-stripe) 22px 44px));
+}
+.menu-wrap { max-width: 480px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + min(12px, env(safe-area-inset-top) * 100)) 0 calc(24px + env(safe-area-inset-bottom)); }
+@media (min-width: 700px) { .menu-wrap { padding-top: calc(env(safe-area-inset-top) + min(8px, env(safe-area-inset-top) * 100)); } }   /* the title plate 26px below a notch; no notch, nothing moves */
+.menu-wrap .hf .hi-arrow { transform: scaleX(-1); width: 24px; height: 24px; }
+
+/* the frame: like the lid of the box, a coloured border holding the cards */
+.menu-frame {
+  margin: 10px 10px 0; padding: 10px; border-radius: 18px;
+  background: var(--menu-frame-bg, var(--menu-frame)); border: 3px solid var(--menu-ink);
+}
+.menu-intro { margin: 2px 6px 10px; text-align: center; font-size: 14px; font-weight: 500; line-height: 1.3; color: var(--menu-ink); }
+.menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* one treat */
+.menu-card {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 8px 8px 12px; border-radius: 14px;
+  background: var(--menu-paper); border: 2.5px solid var(--menu-ink);
+}
+.menu-art { position: relative; width: 104px; height: 96px; display: grid; place-items: end center; }
+.menu-art .menu-plate { position: absolute; left: 50%; bottom: 2px; width: 100px; height: 34px; transform: translateX(-50%); }
+.menu-art .menu-plate svg, .menu-art .menu-treat svg { width: 100%; height: 100%; display: block; }
+.menu-art .menu-treat { position: relative; width: 96px; height: 96px; margin-bottom: -10px; }
+.menu-section { grid-column: 1 / -1; justify-self: center; margin: 6px 0 -2px; padding: 3px 14px 4px; border-radius: 999px; font-size: 15px; font-weight: 700; background: var(--menu-paper); border: 2.5px solid var(--menu-ink); color: var(--menu-ink); }
+.menu-section:first-child { margin-top: 0; }
+.menu-card.no-plate .menu-art { place-items: center; }
+.menu-card.no-plate .menu-art .menu-treat { margin-bottom: 0; }
+.menu-name { margin: 6px 0 3px; font-size: 16.5px; font-weight: 700; line-height: 1.15; }
+.menu-kind {
+  display: inline-block; margin: 0 0 5px; padding: 1px 9px 2px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 600; border: 1.8px solid var(--menu-ink);
+}
+.menu-desc { margin: 0; font-size: 13px; line-height: 1.3; color: var(--menu-soft); }
+
+.menu-back {
+  display: block; margin: 16px auto 0; width: calc(100% - 20px); max-width: 360px;
+  padding: 12px; border-radius: 14px; text-align: center; text-decoration: none;
+  font: 700 18px/1 Fredoka, "Trebuchet MS", system-ui, sans-serif;
+  color: var(--menu-back-ink, #3d6b33); background: var(--menu-back, #9bd583);
+  border: 3px solid var(--menu-ink); box-shadow: 0 3px 0 var(--menu-back-ledge, #7cc46a);
+}
+.menu-back:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--menu-back-ledge, #7cc46a); }
+
+@media (min-width: 420px) { .menu-art { width: 120px; height: 108px; } .menu-art .menu-treat { width: 108px; height: 108px; } }
+@media (max-width: 340px) { .menu-grid { gap: 7px; } .menu-art .menu-treat { width: 84px; height: 84px; } .menu-art { width: 92px; height: 84px; } .menu-desc { font-size: 12.5px; } }
+
+/* iPad (2026-12-23): a wider page with four treats to a row */
+@media (min-width: 700px) and (min-height: 700px) {
+  .menu-wrap { max-width: min(1180px, calc(100vw - 48px)); }
+  .menu-grid { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 12px; }
+  .menu-intro { font-size: 17px; }
+}
