@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#dff3f5">
+  <title>Ducks Ahoy! · hide your toys, find theirs</title>
+  <meta name="description" content="Ducks Ahoy!: a cozy hide-and-seek board game in the Harbour. Hide your boats and rubber duckies, then invite any friend to take turns finding each other's. A find only says something's there, never what.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ducks Ahoy! · hide your toys, find theirs">
+  <meta property="og:description" content="Hide your boats and rubber duckies, then take turns with a friend to find theirs. A cozy back-and-forth board game in the Harbour.">
+  <meta property="og:url" content="https://jaimewongly.github.io/bath-time/">
+  <meta property="og:image" content="https://jaimewongly.github.io/bath-time/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Ducks Ahoy! · hide your toys, find theirs">
+  <meta name="twitter:description" content="Hide your boats and rubber duckies, then take turns with a friend to find theirs. A cozy back-and-forth board game in the Harbour.">
+  <meta name="twitter:image" content="https://jaimewongly.github.io/bath-time/og-image.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/house-frame.css?v=20261224qb">
+  <link rel="stylesheet" href="css/style.css?v=20261224flat">
+  <link rel="icon" id="favicon" href="data:,">
+</head>
+<body>
+  <div class="backdrop-host" id="backdrop" aria-hidden="true"></div>
+  <header class="hf">
+    <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="helpBtn" aria-label="How to play" title="How to play">?</button></div>
+    <h1 class="hf-plate"><span class="hf-name">Ducks Ahoy!</span><span class="hf-tag">hide your toys, find theirs</span><span class="hf-orn" id="orn" aria-hidden="true"></span></h1>
+    <div class="hf-side hf-r"><button class="hf-btn" id="setBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
+  </header>
+
+  <!-- ===== menu: pick a friend ===== -->
+  <main id="menu" class="screen">
+    <section class="panel" id="palPanel" aria-labelledby="panelHead">
+      <h2 id="panelHead"></h2>
+      <div class="panel-body">
+        <div class="panel-pal" id="panelPal"></div>
+        <div class="panel-side">
+          <div class="bubble" id="panelSay"></div>
+          <div class="panel-style" id="panelStyle"></div>
+          <div class="panel-stats" id="panelStats"></div>
+          <button class="btn primary big" id="playBtn">Play</button>
+          <button class="btn" id="contBtn" hidden>Carry on your game</button>
+        </div>
+      </div>
+    </section>
+    <div class="pick-label" id="pickLabel">Invite a friend</div>
+    <div class="pals" id="pals" role="radiogroup" aria-labelledby="pickLabel"></div>
+  </main>
+
+  <!-- ===== the game: hide your toys, then take turns ===== -->
+  <main id="game" class="screen" hidden>
+    <div class="strip">
+      <div class="who" id="who" aria-hidden="true"></div>
+      <div class="bubble say" id="say" aria-live="polite"></div>
+      <div class="mini-wrap" id="miniWrap">
+        <div class="mini-lbl">Your harbour</div>
+        <div class="board mini" id="mine" role="grid" aria-label="Your harbour"></div>
+      </div>
+    </div>
+    <div class="turn" id="turn" aria-live="polite"></div>
+    <div class="boards" id="boards">
+      <div class="board-wrap" id="mineWrap" hidden><div class="big-lbl">Your harbour</div></div>
+      <div class="board-wrap" id="bigWrap">
+        <div class="big-lbl" id="bigLbl"></div>
+        <div class="board big" id="big" role="grid"></div>
+      </div>
+    </div>
+    <div class="tally" id="tally"></div>
+    <div class="controls" id="controls">
+      <button class="btn" id="shuffleBtn"><i data-hi="dice"></i> Shuffle</button>
+      <button class="btn primary" id="readyBtn">Ready!</button>
+      <button class="btn" id="hintBtn"><i data-hi="hint"></i> Hint</button>
+      <button class="btn" id="cardBtn" hidden><i data-hi="star"></i> The result</button>
+      <button class="btn" id="menuBtn">Pick a friend</button>
+    </div>
+    <p class="hint" id="hint" aria-live="polite"></p>
+  </main>
+
+  <!-- the end card, over the middle of the board -->
+  <div class="endcard" id="endCard" role="dialog" aria-labelledby="endTitle" hidden>
+    <div class="end-art" id="endArt" aria-hidden="true"></div>
+    <div class="end-title" id="endTitle"></div>
+    <div class="end-sub" id="endSub"></div>
+    <div class="end-btns">
+      <button class="btn" id="admireBtn">Admire it</button>
+      <button class="btn primary" id="againBtn">Play again</button>
+      <button class="btn" id="pickBtn">Pick a friend</button>
+    </div>
+  </div>
+  <div class="win-host" id="winHost" hidden></div>
+  <div class="ghost" id="ghost" aria-hidden="true"></div>
+
+  <dialog id="help" class="sheet" aria-labelledby="helpTitle">
+    <h2 id="helpTitle">How to play</h2>
+    <div class="how" id="how" aria-hidden="true"></div>
+    <ol class="rules">
+      <li><b>Hide your toys</b> in your harbour: drag one to move it, tap it to turn it. Toys can sit side by side or corner to corner, just never on top of each other.</li>
+      <li><b>Take turns</b> with your friend. Tap a square of their water: a ripple means nothing's there, a float means you found <i>something</i>. It never says what!</li>
+      <li><b>Find all 14 toy squares first</b> and you win. Then every toy rises out of the water.</li>
+    </ol>
+    <p class="small-print"><b>Hint</b> suggests a good square. Invite any friend from the Dress-Up Closet: each game they play a little differently, and what they say gives it away.</p>
+    <form method="dialog"><button class="btn primary">Let's play</button></form>
+  </dialog>
+
+  <dialog id="settings" class="sheet" aria-labelledby="setTitle">
+    <h2 id="setTitle">Settings</h2>
+    <label class="opt"><input type="checkbox" id="optSound"> Sound</label>
+    <form method="dialog"><button class="btn primary">Done</button></form>
+  </dialog>
+
+  <dialog id="leave" class="sheet" aria-labelledby="leaveTitle">
+    <h2 id="leaveTitle">Pick another friend?</h2>
+    <p>Your game is saved, so you can carry on later from the menu.</p>
+    <form method="dialog" class="row-btns"><button class="btn" value="stay">Keep playing</button><button class="btn primary" value="go">Pick a friend</button></form>
+  </dialog>
+
+  <dialog id="replace" class="sheet" aria-labelledby="replaceTitle">
+    <h2 id="replaceTitle">Start a new game?</h2>
+    <p id="replaceText"></p>
+    <form method="dialog" class="row-btns"><button class="btn" value="keep">Keep my game</button><button class="btn primary" value="new">New game</button></form>
+  </dialog>
+
+  <script src="js/house-kit.js?v=20261224qb"></script>
+  <script src="js/house-icons.js?v=20261224qb"></script>
+  <script src="js/sound.js?v=20261224qb"></script>
+  <script src="js/winfx.js?v=20261224qb"></script>
+  <script src="js/art.js?v=20261224qb"></script>
+  <script src="js/friends.js?v=20261224qb"></script>
+  <script src="js/rules.js?v=20261224qb"></script>
+  <script src="js/bots.js?v=20261224qb"></script>
+  <script src="js/wins.js?v=20261224qb"></script>
+  <script src="js/game.js?v=20261224flat"></script>
+  <script>if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

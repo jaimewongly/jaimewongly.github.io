@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ducks Ahoy!: win shows</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; font-family: Fredoka, system-ui, sans-serif; color: #5a4636; background: #dff3f5; }
+  #back { position: fixed; inset: 0; }
+  #back svg { width: 100%; height: 100%; display: block; }
+  #panel { position: relative; max-width: 420px; margin: 0 auto; padding: 12px; }
+  h1 { font-size: 20px; margin: 0 0 8px; color: #7a4e32; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+  button, select, label { font: inherit; font-size: 15px; }
+  button, select { background: #fffaf3; color: #5a4636; border: 2.5px solid #7a4e32; border-radius: 999px; padding: 8px 14px; min-height: 44px; box-shadow: 0 3px 0 #dfd2b6; cursor: pointer; }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 #dfd2b6; }
+  #board { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; background: #7a4e32; border: 3px solid #7a4e32; border-radius: 14px; overflow: hidden; margin-top: 8px; }
+  #board i { aspect-ratio: 1; background: #86d2dc; display: block; }
+  #log { font-size: 13px; color: #8a6a55; min-height: 18px; }
+  #host { position: fixed; inset: 0; z-index: 50; display: none; }
+</style>
+</head>
+<body>
+<div id="back"></div>
+<div id="panel">
+  <h1>Win shows</h1>
+  <div class="row" id="shows"></div>
+  <div class="row">
+    <label><input type="checkbox" id="reduced"> reduced motion</label>
+    <select id="friend"><option value="pip">Pip</option><option value="capy">Capy</option><option value="gator">Pickle</option></select>
+  </div>
+  <div id="log">Tap a show. Tap anywhere to skip it.</div>
+  <div id="board"></div>
+</div>
+<div id="host"></div>
+<script src="../js/sound.js"></script>
+<script src="../js/art.js"></script>
+<script src="../js/friends.js"></script>
+<script src="../js/wins.js"></script>
+<script>
+  const $ = (s) => document.querySelector(s);
+  try { $("#back").innerHTML = ART.backdrop(); } catch (e) { /* plain colour */ }
+  $("#board").innerHTML = "<i></i>".repeat(64);
+  const names = { pip: "Pip", capy: "Capy", gator: "Pickle" };
+  let cur = null;
+  function run(id, extra) {
+    if (cur) cur.skip();
+    const host = $("#host"); host.style.display = "block";
+    const friend = (extra && extra.friend) || $("#friend").value;
+    const opts = Object.assign({ friend, name: names[friend], reduced: $("#reduced").checked,
+      fleet: [{ len: 4, look: 0 }, { len: 3, look: 1 }, { len: 3, look: 2 }, { len: 2, look: 3 }], ducks: 2 }, extra || {});
+    const t0 = performance.now();
+    const mine = cur = WINS.play(id, host, opts);
+    $("#log").textContent = "Playing " + id + "...";
+    mine.done.then(() => {
+      $("#log").textContent = id + " finished after " + ((performance.now() - t0) / 1000).toFixed(1) + "s";
+      if (cur === mine) { cur = null; setTimeout(() => { if (!cur) host.style.display = "none"; }, 200); }
+    });
+    return mine;
+  }
+  WINS.list.forEach((s) => { const b = document.createElement("button"); b.textContent = s.name; b.onclick = () => run(s.id); $("#shows").appendChild(b); });
+  $("#host").addEventListener("click", () => { if (cur) cur.skip(); });
+  addEventListener("keydown", (e) => { if (cur && (e.key === "Enter" || e.key === " " || e.key === "Escape")) cur.skip(); });
+  window.runShow = run;   // for the screenshot script
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ducks Ahoy! · bake the friends</title>
+<style>body{font-family:system-ui,sans-serif;margin:16px;color:#5a4636;background:#fffaf3}textarea{width:100%;height:240px;font:12px monospace}.row{display:flex;gap:12px}.row div{width:140px}</style>
+</head>
+<body>
+<h1>Bake the friends</h1>
+<p>Draws the opponents the way the Dress-Up Closet draws them (their usual look with empty paws, whatever is saved), so the game
+doesn't have to load the whole closet. Serve the arcade folder (with dress-up beside bath-time), open this page in a
+private window (no saved outfits), then copy the text below over <code>js/friends.js</code>. Re-bake after a closet redraw.</p>
+<div class="row" id="look"></div>
+<textarea id="out" readonly>Loading the closet...</textarea>
+<script>
+  const IDS = ["capy", "pip", "gator"];
+  const s = document.createElement("script"); s.src = "../../dress-up/js/visit.js";
+  s.onload = () => COZY_VISIT.ready.then(() => {
+    // empty paws: a usual look can still hold a home-game prop (Pickle's chess piece), which doesn't belong here (Jaime)
+    const raw = localStorage.getItem("cozy.wardrobe"), w = { v: 2 }; for (const k of IDS) w[k] = { hand: "none" };
+    localStorage.setItem("cozy.wardrobe", JSON.stringify(w));
+    const art = {}; for (const k of IDS) art[k] = COZY_VISIT.drawFriend(k);
+    if (raw === null) localStorage.removeItem("cozy.wardrobe"); else localStorage.setItem("cozy.wardrobe", raw);
+    document.getElementById("look").innerHTML = IDS.map((k) => `<div>${art[k]}<br>${k}</div>`).join("");
+    document.getElementById("out").value =
+      "// The first three friends as the Dress-Up Closet draws them (their usual look, empty paws), baked from ../dress-up/js/visit.js by\n" +
+      "// tools/bake-friends.html. They stand in until the closet's whole cast is loaded (game.js), in the player's closet\n" +
+      "// outfits (the house rule: closet outfit when visiting). Re-bake after a closet redraw.\n" +
+      "window.FRIEND_ART = " + JSON.stringify(art) + ";\n";
+  });
+  s.onerror = () => { document.getElementById("out").value = "Couldn't find ../../dress-up/js/visit.js: serve the folder that holds both games."; };
+  document.head.appendChild(s);
+</script>
+</body>
+</html>
