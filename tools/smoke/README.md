@@ -31,6 +31,25 @@ Needs Python 3.12 or newer and Microsoft Edge (or Chrome). Pillow is needed for 
     python tools/smoke/smoke.py --ref origin/main  # each game as it is on origin/main, folders untouched
     python tools/smoke/smoke.py --compare          # newest run against the baseline
     python tools/smoke/smoke.py --save-baseline    # run, then replace the baseline pictures
+    python tools/smoke/smoke.py --files --against https://jaimewongly.github.io   # file-for-file proof
+    python tools/smoke/smoke.py --self-test        # break a copy on purpose; the robot must notice
+
+## More checks
+
+- **Stored key names.** After each first visit the robot notes the names of everything the game stored in the
+  browser. They are listed in the report and kept with the baseline; `--compare` says if any game's names changed.
+- **Save samples.** Put a copy of a player's stored data in `tools/smoke/saves/<path>/<name>.json`
+  (one object: key name to value) and the robot loads it before the game starts, runs the same checks and
+  takes a picture (`--saved-<name>--start`). To capture one, open the game in a desktop browser and run
+  `copy(JSON.stringify(Object.fromEntries(Object.entries(localStorage))))` in the console. Look through a
+  sample before committing it.
+- **File for file.** `python tools/smoke/smoke.py --files --against https://jaimewongly.github.io` uses no
+  browser: it fingerprints every committed file of each game and compares it with the same file on the live
+  site (or in another folder holding `<path>/` for each game). Result in `files.md`. This is the proof that a
+  move changed nothing.
+- **Prove the robot works.** `python tools/smoke/smoke.py --self-test` copies one game to a temporary folder,
+  breaks it four ways (a thrown error, a missing file, a too-wide page, elements that keep multiplying) and
+  checks that every one is caught.
 
 Results land in `tools/smoke/out/<date>/`: `report.md`, `results.json` and the screenshots. That folder is
 not committed. `--compare` adds `compare.md`, listing screens where more than 2% of the pixels changed

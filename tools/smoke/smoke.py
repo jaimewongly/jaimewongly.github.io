@@ -114,7 +114,8 @@ def read_games(games_js):
 def snapshot(folder, ref, dest):
     """Copy the game exactly as it is at `ref` into dest, without touching the folder's own files or branch."""
     os.makedirs(dest, exist_ok=True)
-    r = subprocess.run(["git", "-C", folder, "archive", "--format=tar", ref], capture_output=True)
+    # autocrlf off: the bytes exactly as they are stored, which is what the web serves
+    r = subprocess.run(["git", "-C", folder, "-c", "core.autocrlf=false", "-c", "core.eol=lf", "archive", "--format=tar", ref], capture_output=True)
     if r.returncode != 0:
         raise RuntimeError(r.stderr.decode("utf-8", "replace").strip())
     with tarfile.open(fileobj=io.BytesIO(r.stdout)) as t:
@@ -497,6 +498,8 @@ def files_check(games, roots, against, outdir):
             theirs = dict(zip(files, ex.map(lambda f: other(p, f), files)))
         diff = [f for f in files if theirs[f] not in (None, "unreachable") and theirs[f] != mine[f]]
         gone = [f for f in files if theirs[f] is None]
+        if web:   # the old sites are built by Jekyll, which never serves names starting with a dot or an underscore
+            gone = [f for f in gone if not any(part.startswith((".", "_")) for part in f.split("/"))]
         lost = [f for f in files if theirs[f] == "unreachable"]
         extra = []
         if not web and os.path.isdir(os.path.join(against, p)):
@@ -565,6 +568,8 @@ def main():
     with open(os.path.join(outdir, "robot.pid"), "w") as f:
         f.write(str(os.getpid()))
     notes, shas, roots = [], {}, {}
+    if a.files and not a.ref:
+        a.ref = "HEAD"   # fingerprints are of the committed files, never of a checkout with changed line endings
     snapdir = tempfile.mkdtemp(prefix="cozy-smoke-src-") if a.ref else None
     # every checkout is served (games borrow from each other, e.g. the dress-up closet); the ones under test may be snapshots
     for name, d in folders.items():
@@ -574,6 +579,8 @@ def main():
         mono = os.path.join(REPO, p)
         if os.path.exists(os.path.join(mono, "index.html")):       # the game already lives in this repo
             roots[p] = mono; shas[p] = (git(REPO, "rev-parse", "--short", "HEAD") or "") + " (this repo)"
+            if a.files:
+                roots[p] = snapshot(REPO, f"{a.ref}:{p}", os.path.join(snapdir, p))
         elif p in folders:
             d = folders[p]
             if a.ref:
