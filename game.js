@@ -218,6 +218,13 @@
       fn(labVoice(audio, out, audio.currentTime, LAB[name]));
     } catch (e) { /* no audio, no problem */ }
   }
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts. Buzzes follow their own switch, not the sound switch.
+  function buzz(kind, at = 0) {            // at = seconds from now, same as the note's start offset
+    if (!window.cozyHaptic) return;
+    const ms = Math.round(at * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
   const sfx = {
     tap: () => tone(660, 0, 0.08, "triangle", 0.1),
     untap: () => tone(440, 0, 0.08, "triangle", 0.08),
@@ -229,6 +236,8 @@
     wrong: () => lab("wrong", (v) => v.tone({ f: 620, to: 470, glide: 0.12, dur: 0.16, vol: 0.12, type: "triangle", lp: 1800, attack: 0.01 })),
     // the win: "Jazz Club Ta-Da", Jaime's Sound Lab pick (winsound.js), played into the master so mute applies
     win: () => {
+      // the jazz ta-da's strong beats: the bass walk, the vibes run, the final chord, then the settle
+      [["light", 0.05], ["light", 0.71], ["medium", 1.37], ["success", 1.9]].forEach(([k, at]) => buzz(k, at));
       if (!soundOn) return;
       try {
         audio = audio || new (window.AudioContext || window.webkitAudioContext)();
@@ -458,12 +467,12 @@
     if (i >= 0) {
       selected.splice(i, 1);
       el.classList.remove("selected");
-      sfx.untap();
+      sfx.untap(); buzz("select");
     } else {
       if (selected.length >= 4) { toast("Only four at a time!", 1200); return; }
       selected.push(word);
       el.classList.add("selected");
-      sfx.tap();
+      sfx.tap(); buzz("select");
     }
     el.setAttribute("aria-pressed", String(i < 0));
     updateButtons();
@@ -477,12 +486,13 @@
     const left = st.order.filter((w) => !st.solved.includes(groupOf(w)));
     st.order = solvedWords.concat(shuffled(left));
     writeSaves();
-    sfx.shuffle();
+    sfx.shuffle(); buzz("light");
     renderBoard(before);
   }
 
   function doDeselect() {
     if (busy) return;
+    if (selected.length) buzz("light");
     selected = [];
     els.board.querySelectorAll(".tile.selected").forEach((t) => {
       t.classList.remove("selected");
@@ -571,7 +581,7 @@
     selected = [];
     st.solved.push(lv);
     writeSaves();
-    sfx.right();
+    sfx.right(); buzz("light", 0.04);   // a group found (0.04: after the Submit tap's own buzz, if any)
     renderBoard(null);
     const bars = els.board.querySelectorAll(".group-bar");
     if (!calm()) bars[bars.length - 1].style.animation = "";
@@ -638,7 +648,9 @@
       later(() => {
         bar.classList.add("lit");
         if (p === 0 || last) sfx.chime(i);
-        if (last && i === bars.length - 1) { stampTitle(); sfx.stamp(); disco(); }
+        if (i === 0 && p === 0) buzz("medium");   // the solve: the wave starts
+        if (i === 0 && last) buzz("light");
+        if (last && i === bars.length - 1) { stampTitle(); sfx.stamp(); buzz("medium"); disco(); }
       }, t);
       if (!last) later(() => bar.classList.remove("lit"), t + LIT);
     });
