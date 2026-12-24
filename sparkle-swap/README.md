@@ -2,7 +2,7 @@
 
 A calm, classic gem-matching game. Swap two neighbouring gems to line up three or more of a kind. Matched gems clear, new ones fall in, and cascades chain. There are no timers and no ads. Made with an iPad in mind.
 
-- **Relax**: endless, no limits.
+- **Relax**: no timer and no move limit. The board ends when no moves are left; a new best score gets the win show.
 - **Levels**: 30 levels with target scores. If you run out of moves, you can always have 5 more (that costs a star).
 - **Daily**: the same seeded board for everyone each day, 30 moves.
 

@@ -251,7 +251,7 @@ window.ARCADE_GAMES = [
       const best = +(d.zen && d.zen.best) || 0, lv = +(d.levels && d.levels.unlocked) || 0;
       return {
         stats: [best && `Best ${best.toLocaleString()}`, lv > 1 && `Level ${lv}`],
-        // Relax never ends and always saves, so it never counts as "in progress"; only an unfinished level or today's daily board
+        // Relax has no target and always saves, so it never counts as "in progress"; only an unfinished level or today's daily board
         cont: (() => {
           const L = d.levels || {}, D = d.daily || {}, n = +L.level || 1;
           const level = !!(L.save && +L.score > 0 && +L.score < 500 + 150 * (n - 1) && +L.movesLeft > 0);

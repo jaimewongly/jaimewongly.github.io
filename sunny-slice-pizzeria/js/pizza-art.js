@@ -352,6 +352,17 @@ const PIZZA_ART = {};
     return svg(236, 150, '0 0 236 150', s);
   };
 
+  // The warming rack: 256 x 100. A little hot cupboard in the ovens' enamel and tomato, with two warm
+  // glass bays. The game draws the waiting pizzas in the bays.
+  PIZZA_ART.warmer = function () {
+    const bay = (x) => R(x, 14, 108, 64, 8, '#ffe7a8', 3.2) + L(`M${x + 9},70 h90`, 3, '#eeb85a');
+    const s = R(24, 88, 28, 10, 4, C.woodDark, 3) + R(204, 88, 28, 10, 4, C.woodDark, 3)
+      + R(2, 2, 252, 88, 16, C.cream)
+      + R(9, 7, 238, 78, 13, C.tomato)
+      + bay(16) + bay(132);
+    return svg(256, 100, '0 0 256 100', s);
+  };
+
   // The Cozy Radio (shop decor): 160 x 140.
   PIZZA_ART.radio = function () {
     const s = L('M110,46 L138,10', 3.5) + circ(138, 10, 4.5, C.tomato, 3)
@@ -492,7 +503,7 @@ const PIZZA_ART = {};
     add('maker', A.maker(), 264, 114); add('maker-wide', A.maker(272, 100), 272, 114); add('ball', A.ball(), 64, 54); add('table', A.table(), 250, 276); add('trash', A.trash(), 64, 92);
     A.BINS.forEach(([w, h]) => add('bin-' + w + 'x' + h, A.bin(w, h), w, h + 4));
     add('ghost-radio', A.ghost(A.radio(), 160, 140, 22), 160, 140); add('tag', A.tag(true), 150, 104); add('tag-off', A.tag(false), 150, 104);
-    add('pantry', A.pantry(false), 236, 150); add('towel', A.towel(), 44, 46); add('cutter', A.cutter(), 34, 50);
+    add('pantry', A.pantry(false), 236, 150); add('warmer', A.warmer(), 256, 100); add('towel', A.towel(), 44, 46); add('cutter', A.cutter(), 34, 50);
     add('bulb-off', A.bulb(C.cream), 16, 22);
     add('slot-oven', A.slot(232, 150, 18), 232, 150); add('slot-maker', A.slot(264, 108, 16), 264, 108); add('slot-table', A.slot(250, 271, 16), 250, 271);
     add('steam', A.steam(), 26, 54); add('burnt-face', A.burntFace(), 44, 30); add('icon-shoes', A.icon('shoes'), 100, 100); add('icon-tray', A.icon('tray'), 100, 100);

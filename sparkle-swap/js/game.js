@@ -24,7 +24,8 @@
     return {
       v: 1, mode: "zen", seenHelp: false,
       opts: { sound: true, hints: true, specials: true, set: GEMS.DEFAULT_SET },
-      zen: { save: null, score: 0, best: 0, next: MILESTONE },
+      // base: the best score when this board began (null in saves from before Relax could end); over: this board has no moves left
+      zen: { save: null, score: 0, best: 0, next: MILESTONE, base: null, over: false },
       levels: { level: 1, unlocked: 1, stars: {}, save: null, score: 0, movesLeft: lvMoves(1), extra: 0 },
       daily: { day: null, save: null, score: 0, movesLeft: DAILY_MOVES, done: false, best: {} },
     };
@@ -56,6 +57,8 @@
       if (m.save != null && !okBoard(m.save)) m.save = null;
       for (const f of ["score", "movesLeft", "best", "next", "extra"]) if (num(d[k][f]) && !num(m[f])) m[f] = d[k][f];
     }
+    if (!num(s.zen.base)) s.zen.base = null;
+    s.zen.over = s.zen.over === true;
     // no days-in-a-row count any more (Jaime): an old save's count is dropped quietly
     delete s.daily.streak; delete s.daily.lastDay;
     const L = s.levels;
@@ -144,7 +147,7 @@
   }
   function resetMode(mode) {
     const m = S[mode];
-    if (mode === "zen") { m.score = 0; m.next = MILESTONE; }
+    if (mode === "zen") { m.score = 0; m.next = MILESTONE; m.base = m.best; m.over = false; }
     if (mode === "levels") { m.score = 0; m.movesLeft = lvMoves(m.level); m.extra = 0; }
     if (mode === "daily") { m.score = 0; m.movesLeft = DAILY_MOVES; m.done = false; }
     m.save = null;
@@ -157,6 +160,11 @@
     if (!m.save) m.save = game.save();
     save();
     renderAll(); renderModes(); renderStats(); defaultHint(); resetIdle();
+    // a Relax board with no moves left (one that ended earlier, or an older save) ends here too
+    if (mode === "zen") {
+      if (game.findMove()) m.over = false;
+      else { const fresh = !m.over, g = game; setTimeout(() => { if (S.mode === "zen" && game === g && !busy) zenDone(fresh); }, 0); }
+    }
   }
 
   // ---- mode cards, score bar, hint line ---------------------------------------------------------------
@@ -302,6 +310,7 @@
   function tapCell(i) {
     // admiring a finished level: any tap on a gem brings the level card back, as the line under the board says
     if (S.mode === "levels" && M().score >= lvTarget(M().level)) { select(null); levelDone(false); return; }
+    if (S.mode === "zen" && M().over) { select(null); zenDone(false); return; } // a finished Relax board: the card comes back
     if (sel == null) { select(i); SND.tap(); SND.buzz("select"); return; }
     if (sel === i) { select(null); return; }
     if (E.adjacent(sel, i)) { const a = sel; select(null); doSwap(a, i); return; }
@@ -312,6 +321,7 @@
     if (busy) return;
     const m = M();
     if (S.mode === "levels" && m.score >= lvTarget(m.level)) { levelDone(false); return; }
+    if (S.mode === "zen" && m.over) { zenDone(false); return; }
     // a finished Daily just says so: checked first, or with no moves left every swap replayed the whole celebration
     if (S.mode === "daily" && m.done) { say("Today's board is done. Tap <b>Start over</b> to play it again."); return; }
     if ((S.mode !== "zen") && m.movesLeft <= 0) { afterMove(); return; }
@@ -334,13 +344,16 @@
     if (S.mode !== "zen") m.movesLeft--;
     for (const step of steps) await playStep(step);
     syncAll();
-    if (!game.findMove()) await doShuffle();
+    // no moves left: Relax ends there (see zenDone); Levels and Daily still get a shuffle
+    let stuck = false;
+    if (!game.findMove()) { if (S.mode === "zen") stuck = true; else await doShuffle(); }
     m.save = game.save();
     save();
     busy = false; rush = false;
     renderStats();
     afterMove(steps.length);
     resetIdle();
+    if (stuck) zenDone();
   }
 
   async function playStep(step) {
@@ -605,6 +618,32 @@
     ], true);
   }
 
+  // Relax ends when its board has no moves left. It used to shuffle and go on forever, and a tester noticed
+  // that left nothing to reach for. A new best score gets the win show (the same one, unchanged) and then a
+  // card; any other score gets a gentle card on its own. fresh === false: only bring the card back.
+  async function zenDone(fresh) {
+    const m = S.zen, g = game;
+    const isBest = m.base != null ? m.score > m.base : m.score > 0 && m.score >= m.best;
+    if (m.score > m.best) m.best = m.score;
+    m.over = true;
+    save(); renderStats(); select(null); clearHint(); clearTimeout(idleTimer);
+    say(isBest ? "No more moves, and a new best score. Lovely!" : "No more moves on this board. Lovely playing!");
+    if (fresh !== false) {
+      busy = true;
+      await wait(700); // a moment to see the last gems land (and for a milestone chime to ring)
+      if (isBest) await celebrate();
+      else { SND.over(); SND.buzz("light"); }
+      busy = false;
+    }
+    if (S.mode !== "zen" || game !== g) return;
+    const again = ["Play again", () => { resetMode("zen"); openMode("zen"); }];
+    const admire = ["Admire the board", () => { say("Tap any gem, or <b>New board</b>, when you'd like to play again."); }, "plain"];
+    const home = ["Back to the arcade", () => { const a = document.querySelector("a[data-arcade]"); if (a) a.click(); }, "plain"];
+    if (isBest) showResult("New best score!", `No more moves, and what a board!<br>Score: <b>${fmt(m.score)}</b>` +
+      (m.base > 0 ? `<br><small>Your best before: ${fmt(m.base)}</small>` : ""), [again, admire, home], true);
+    else showResult("No more moves!", `Score <b>${fmt(m.score)}</b> &middot; Best <b>${fmt(m.best)}</b><br><small>Lovely playing. Fancy another board?</small>`, [again, admire, home], false);
+  }
+
   // ---- hints after a pause ---------------------------------------------------------------------------------
   let idleTimer = 0, hinted = [];
   function resetIdle() {
@@ -615,7 +654,7 @@
   function showHint(asked) {
     if (busy || modalOpen()) { resetIdle(); return; }
     const mv = game.bestMove();
-    if (!mv) return;
+    if (!mv) { if (asked && S.mode === "zen") zenDone(false); return; }
     clearHint();
     const [a, b] = mv;
     const [ax, ay] = xy(a), [bx, by] = xy(b);
@@ -816,7 +855,7 @@
     if (busy) return; SND.tap();
     const m = M();
     const go = () => { resetMode(S.mode); openMode(S.mode); };
-    if (m.score === 0 && !(S.mode === "daily" && m.done)) return go();
+    if ((m.score === 0 && !(S.mode === "daily" && m.done)) || (S.mode === "zen" && m.over)) return go();
     const what = { zen: "Start a new board?", levels: `Start level ${S.levels.level} again?`, daily: "Start today's board over?" }[S.mode];
     const note = S.mode === "zen" ? `Your best score (${fmt(Math.max(m.best, m.score))}) is kept.` : S.mode === "daily" ? "Your best score today is kept." : "Your stars are kept.";
     showResult(what, note, [["Yes, start over", go], ["Keep playing", () => {}, "plain"]], false);
