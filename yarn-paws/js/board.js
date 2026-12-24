@@ -122,7 +122,7 @@ class YarnBoard {
       const P = this.paths[c];
       if (P.length < 2) return;
       let glow = 0;
-      if (cheer) { const k = cheer.order.indexOf(c), t = (now - cheer.t0 - k * 130) / 700; if (t > 0 && t < 1) { glow = Math.sin(t * Math.PI); busy = true; } else if (t <= 0) busy = true; }
+      if (cheer) { const k = cheer.order.indexOf(c), t = (now - cheer.t0 - k * (cheer.step || 130)) / 700; if (t > 0 && t < 1) { glow = Math.sin(t * Math.PI); busy = true; } else if (t <= 0) busy = true; }
       Art.strand(g, P.map((i) => this.centre(i)), Art.YARN[c][1], s, glow);
     });
     // the end being drawn gets a soft ring
@@ -149,7 +149,7 @@ class YarnBoard {
           if (t < 1) { sc = 1 + 0.22 * Math.sin(t * Math.PI) * (1 - t * 0.4); busy = true; }
         }
         if (cheer && !YarnBoard.reduced) {
-          const k = cheer.order.indexOf(c), t = (now - cheer.t0 - k * 130) / 520;
+          const k = cheer.order.indexOf(c), t = (now - cheer.t0 - k * (cheer.step || 130)) / 520;
           if (t > 0 && t < 1) sc *= 1 + 0.25 * Math.sin(t * Math.PI);
           if (t < 1) busy = true;
         }

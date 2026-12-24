@@ -136,7 +136,8 @@ button { font: inherit; color: inherit; }
 @keyframes peek { 40% { transform: translateY(-10px) rotate(-4deg); } }
 @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-4px) rotate(2deg); } }
 .hint { position: relative; margin: 0; background: var(--cream); border: 2.5px solid var(--o); border-radius: 14px; padding: 7px 12px; box-shadow: 0 3px 0 var(--shadow); max-width: 420px; font-size: 14.5px; color: var(--ink); line-height: 1.35; }
-.hint::before { content: ""; position: absolute; left: -9px; top: 50%; margin-top: -7px; width: 12px; height: 12px; background: var(--cream); border-left: 2.5px solid var(--o); border-bottom: 2.5px solid var(--o); transform: rotate(45deg); }
+/* the tail's two corners sit just inside the bubble's outline, so it joins with no gap on one line of words or many */
+.hint::before { content: ""; position: absolute; left: -6.75px; top: 50%; margin-top: -6px; width: 12px; height: 12px; background: var(--cream); border-left: 2.5px solid var(--o); border-bottom: 2.5px solid var(--o); transform: rotate(45deg); }
 .hint b { font-weight: 600; }
 .hint.oops { background: #ffeef0; } .hint.oops::before { background: #ffeef0; }
 .hint.oops b { color: #b13a4d; }
@@ -212,7 +213,7 @@ button { font: inherit; color: inherit; }
   .foot { grid-area: foot; flex-direction: column-reverse; align-items: flex-start; gap: 4px; padding: 6px 0 0 14px; }
   .mascot-btn { width: 104px; height: 130px; }
   .hint { max-width: 280px; font-size: 15.5px; }
-  .hint::before { left: 34px; top: auto; bottom: -8px; margin: 0; transform: rotate(-45deg); }
+  .hint::before { left: 34px; top: auto; bottom: -6.75px; margin: 0; transform: rotate(-45deg); }
 }
 /* iPad standing up (2026-12-23): one tall column, the garden as big as the screen allows (game.js), the rest about 1.2x */
 @media (min-width: 700px) and (min-height: 700px) and (orientation: portrait), (min-width: 700px) and (min-height: 700px) and (max-width: 899px) {

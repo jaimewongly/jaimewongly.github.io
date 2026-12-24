@@ -27,7 +27,8 @@
     return m + ":" + String(r).padStart(2, "0");
   }
   const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
-  const dayBefore = (s) => { const d = new Date(s + "T12:00:00"); d.setDate(d.getDate() - 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  // no days-in-a-row count any more (Jaime): an old save's count is dropped quietly
+  { const dd = store.get("daily", null); if (dd && typeof dd === "object" && "streak" in dd) { delete dd.streak; store.set("daily", dd); } }
   const seedOf = (s) => { let h = 2166136261; for (const ch of "cross-sums " + s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
   const goodP = (p) => p && typeof p.text === "string" && p.text.length === p.n * p.n;
 
@@ -511,7 +512,6 @@
     } else {
       const dd = store.get("daily", {});
       if (dd.last !== cur.day) {
-        dd.streak = dd.last === dayBefore(cur.day) ? (dd.streak || 0) + 1 : 1;
         dd.last = cur.day; dd.todayTime = seconds;
         if (!dd.best || seconds < dd.best) dd.best = seconds;
         store.set("daily", dd);

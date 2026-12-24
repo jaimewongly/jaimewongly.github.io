@@ -82,8 +82,12 @@
   // ---------- friends: up to 5 favourites from the closet, then today's fill-ins ----------
   // Party pictures are 220 tall, all at the same scale, each body centred with any tail off to the side (dress-up
   // aac015b, ec01154); width here.
-  const PARTY = { luigi: 168, capy: 132, skunky: 207, baba: 139, jingles: 147, tumble: 165, rosie: 175, lion: 150, cheese: 134, leelee: 144, gator: 167, camel: 123 };
-  const partyOf = (id) => PARTY[id] ? { id, img: `img/friends/party-${id}.png`, ar: PARTY[id] / 220, k: 1 } : null;
+  // The whole cast can turn up (Jaime, 2026-12-24: everyone is an option to be there; still five at a time). The seven
+  // added then are the closet's plain looks at the same scale; Daisy's ears need a taller picture: [width, height].
+  const PARTY = { luigi: 168, capy: 132, skunky: 207, baba: 139, jingles: 147, tumble: 165, rosie: 175, lion: 150, cheese: 134, leelee: 144, gator: 167, camel: 123,
+    daisy: [134, 233], pepper: 146, pip: 126, mabel: 149, snowball: 138, hazel: 210, lenteja: 165 };
+  const sizeOf = (id) => { const p = PARTY[id]; return Array.isArray(p) ? p : [p, 220]; };
+  const partyOf = (id) => { if (!PARTY[id]) return null; const [w, h] = sizeOf(id); return { id, img: `img/friends/party-${id}.png`, ar: w / h, k: h / 220 }; };
   let closetFavs = [];
   try { const f = json("cozy.favourites"); if (Array.isArray(f)) closetFavs = f.filter((x) => typeof x === "string").slice(0, 5); } catch (e) { /* none */ }
   function rng(seed) {   // a small seeded PRNG: the same fill-ins all day, a new draw tomorrow

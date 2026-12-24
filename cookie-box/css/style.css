@@ -90,7 +90,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .bubble { position: absolute; left: var(--bx, 116px); right: 2px; top: 4px; background: #fff; border: 2px solid var(--outline); border-radius: 16px;
   padding: 8px 12px 9px; font-size: 16px; font-weight: 500; line-height: 1.22; color: var(--ink); box-shadow: 0 3px 0 var(--shadow); text-wrap: balance; }
 .bubble b { color: var(--accent); font-weight: 600; }
-.bubble::before { content: ""; position: absolute; left: -9px; top: min(20px, calc(50% - 8px)); width: 14px; height: 14px; background: #fff; border-left: 2px solid var(--outline); border-bottom: 2px solid var(--outline); transform: rotate(45deg); }
+/* the tail's two corners sit just inside the bubble's outline, so it joins with no gap on one line of words or many */
+.bubble::before { content: ""; position: absolute; left: -7.6px; top: min(20px, calc(50% - 7px)); width: 14px; height: 14px; background: #fff; border-left: 2px solid var(--outline); border-bottom: 2px solid var(--outline); transform: rotate(45deg); }
 .bubble.pop { animation: pop .3s ease-out; }
 @keyframes pop { 0% { transform: scale(.92); } 60% { transform: scale(1.03); } 100% { transform: scale(1); } }
 

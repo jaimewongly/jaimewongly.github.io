@@ -153,7 +153,8 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3cdb4; borde
 .turn-cue { position: absolute; z-index: 20; display: flex; align-items: center; gap: 5px; padding: 5px 11px 5px 9px; pointer-events: none;
   background: #fffaf3; color: var(--outline); border: 2.5px solid var(--outline); border-radius: 14px; font-weight: 600; font-size: 14px; line-height: 1;
   font-family: inherit; white-space: nowrap; box-shadow: 0 2px 0 #e3cdb4; animation: cue-bob 1.6s ease-in-out infinite; }
-.turn-cue::after { content: ""; position: absolute; left: calc(var(--tail, 50%) - 6px); bottom: -8px; width: 10px; height: 10px; background: #fffaf3;
+/* the tail's two corners sit just inside the bubble's outline, so it joins with no gap on one line of words or many */
+.turn-cue::after { content: ""; position: absolute; left: calc(var(--tail, 50%) - 5px); bottom: -5.75px; width: 10px; height: 10px; background: #fffaf3;
   border-right: 2.5px solid var(--outline); border-bottom: 2.5px solid var(--outline); transform: rotate(45deg); }
 .turn-cue[hidden] { display: none; }
 @keyframes cue-bob { 50% { transform: translateY(-3px); } }

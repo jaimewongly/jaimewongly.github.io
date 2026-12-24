@@ -8,5 +8,6 @@
   "parcel-post": [{"name": "win", "js": "__pp.solveIt()", "shots": [0.5, 2, 5]}],
   "sunny-stacks": [{"name": "round-end", "js": "__wordgrid.startGame(); __wordgrid.endGame(true)", "shots": [0.5, 2, 5]}],
   "carousel": [{"name": "light-show", "js": "__merry.show()", "shots": [0.5, 2, 5]}],
-  "little-pinball": [{"name": "big-show", "query": "?test=goals&nohelp", "js": "__pb.goal('arrows')", "shots": [0.5, 2, 5]}]
+  "little-pinball": [{"name": "big-show", "query": "?test=goals&nohelp", "js": "__pb.goal('arrows')", "shots": [0.5, 2, 5]}],
+  "snug-lunch": [{"name": "win", "js": "BENTO.startGame({pack:'breakfast',band:'medium',i:0}); BENTO.fill(99)", "shots": [2, 5, 8]}]
 }

@@ -57,6 +57,8 @@
 
   const mode = () => S.settings.mode;
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  // no days-in-a-row count any more (Jaime): an old save's count is dropped quietly
+  if (S.daily && typeof S.daily === 'object' && ('streak' in S.daily || 'last' in S.daily)) { delete S.daily.streak; delete S.daily.last; save(); }
   const base = () => S.settings.size + '-' + S.settings.diff;
 
   /* ---------- Endless and Daily: fresh puzzles from a Web Worker, one made ahead for each board ---------- */
@@ -273,11 +275,6 @@
       ? '<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
       : '<path d="M16 9.5l5 5M21 9.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}</svg>`;
   }
-
-  /* ---------- Daily streak ---------- */
-  function dayBefore(t) { const d = new Date(t + 'T12:00:00'); d.setDate(d.getDate() - 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-  // still counts today if yesterday was solved and today isn't done yet
-  function dailyStreak() { const d = S.daily; if (!d || !d.last) return 0; const t = today(); return d.last === t || d.last === dayBefore(t) ? d.streak || 0 : 0; }
 
   /* ---------- the friendly line under the board: what to do now, or a tip ---------- */
   const TIPS = [
@@ -601,8 +598,7 @@
     if (mode() === 'endless') S.endless[base()] = (S.endless[base()] || 0) + 1;
     if (mode() === 'levels') S.levels[S.settings.level] = Math.min(S.levels[S.settings.level] || 1e12, ms);
     if (mode() === 'daily') {
-      const d = S.daily = S.daily || {}, t = today();
-      if (d.last !== t) { d.streak = d.last === dayBefore(t) ? (d.streak || 0) + 1 : 1; d.last = t; }
+      const d = S.daily = S.daily || {};
       d.best = Math.min(d.best || 1e12, ms);
     }
     board.marks = null;
@@ -612,8 +608,10 @@
     const card = () => showWin(ms, isBest, prevBest);
     SND.buzz('medium', 0.04);   // solved! (40 ms after the last square's tick, so it isn't swallowed)
     if (YarnBoard.reduced) { sound(() => SND.win()); later(400, () => { card(); YarnWin.start({ calm: true }); }); return; }
-    const cardAt = 150 + order.length * 130 + 1500, cardDue = performance.now() + cardAt;   // ms from now: after the last kitten's cheer
-    board.cheer = { t0: performance.now() + 150, order };
+    // the cheer always takes the same time (as the longest 5x5), so on a bigger board the kittens cheer a little quicker
+    const step = 780 / Math.max(1, order.length);
+    const cardAt = 150 + 780 + 1500, cardDue = performance.now() + cardAt;   // ms from now: after the last kitten's cheer
+    board.cheer = { t0: performance.now() + 150, order, step };
     board.animate();
     // the win sound (Unrolling Yarn) starts with the wave: its tumbling run plays as the kittens cheer
     // and with it the surprise: a ball rolls by, Luigi pounces and ends up a purring yarn burrito (js/burrito.js)
@@ -625,7 +623,7 @@
       [['light', 0.385], ['light', 1.005], ['medium', YarnWin.T_LAND]].forEach(([k, at]) => SND.buzz(k, at));
       later(YarnWin.T_WRAP * 1000, () => { if ($('win').hidden && cardDue - performance.now() >= 250) SND.buzz('medium'); });
     });
-    order.forEach((c, k) => later(150 + k * 130, () => board.hearts(p.kit[c], 2)));
+    order.forEach((c, k) => later(150 + k * step, () => board.hearts(p.kit[c], 2)));
     later(cardAt, card);
   }
   function showWin(ms, isBest, prevBest) {
@@ -668,6 +666,8 @@
   start(false);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
   if (!S.settings.seenHow) openHow();
+  // for testing on a local server only
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__ypWin = win;
   window.yarnPaws = { get p() { return p; }, get board() { return board; }, get game() { return game; }, start, S };
 })();
 // the house soft tap for buttons that make no sound of their own (house-kit.js)

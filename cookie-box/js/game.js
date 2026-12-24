@@ -50,7 +50,10 @@
   ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, () => SND.unlock(), { once: true, capture: true }));
 
   const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
-  const gameKey = () => (S.mode === "free" ? `free-${S.size}` : S.mode === "daily" ? `daily-${today()}-${S.diff}` : `orders-${S.diff}`);
+  // the day the Daily on screen belongs to. It is fixed when a game is loaded, so a Daily started before
+  // midnight and finished after it is still saved under the day it was dealt for.
+  let day = today();
+  const gameKey = () => (S.mode === "free" ? `free-${S.size}` : S.mode === "daily" ? `daily-${day}-${S.diff}` : `orders-${S.diff}`);
 
   // ---------- the current game ----------
   // puzzle modes: puz (from the engine), pos[cookie] = spot or -1 (on the shelf)
@@ -91,7 +94,16 @@
     $("mess").innerHTML = "";
     winTok++; endShow(); stopHearts(); SND.hush(); $("box").classList.remove("settled", "open");
     hideRibbon(); celebrating = false; sel = null;
-    const k = gameKey(), saved = S.games[k];
+    day = today();
+    const k = gameKey();
+    let saved = S.games[k];
+    // A Daily saved before days were stamped on them may really be yesterday's (one played past midnight
+    // used to be saved over the next day's). It is checked against today's puzzle; a wrong one is set aside.
+    if (S.mode === "daily" && saved && saved.puz && saved.day !== day) {
+      const sk = `daily-${day}-${S.diff}`, real = READY[sk] || (READY[sk] = E.generate(S.diff, E.hash(sk)));
+      if (JSON.stringify(real) === JSON.stringify(saved.puz)) saved.day = day;
+      else { saved = undefined; delete S.games[k]; delete S.dailyDone[`${day}-${S.diff}`]; }
+    }
     // the page takes this mode's shape first, so the friend is sized for the counter they'll stand at
     document.body.classList.toggle("free", S.mode === "free"); $("card").hidden = S.mode === "free";
     askCast();
@@ -108,7 +120,7 @@
         // an order that was packed and then left before Next order (the page closed, or another tab picked): the next
         // order is waiting, not the same one over again (packing it twice counted twice)
         if (!daily && !fresh && saved && saved.done) S.order[S.diff]++;
-        const seedKey = daily ? `daily-${today()}-${S.diff}` : `order-${S.diff}-${S.order[S.diff]}`;
+        const seedKey = daily ? `daily-${day}-${S.diff}` : `order-${S.diff}-${S.order[S.diff]}`;
         puz = READY[seedKey] || E.generate(S.diff, E.hash(seedKey)); delete READY[seedKey];
         pos = puz.cookies.map((_, i) => (puz.givens[i] !== undefined ? puz.givens[i] : -1));
         hist = []; hints = 0; done = false; friend = friendFor(seedKey);
@@ -150,7 +162,8 @@
     const k = gameKey();
     if (S.mode === "free") S.games[k] = { fp, box, hist: hist.slice(-100), friend, who: cur().cid, done };
     else S.games[k] = { puz, pos, hist: hist.slice(-100), hints, friend: ordWait ? -1 : friend, who: ordWait || cur().cid, done };
-    for (const key of Object.keys(S.games)) if (key.startsWith("daily-") && !key.startsWith(`daily-${today()}`)) delete S.games[key];
+    if (S.mode === "daily") S.games[k].day = day;
+    for (const key of Object.keys(S.games)) if (key.startsWith("daily-") && !key.startsWith(`daily-${day}`)) delete S.games[key];
     save();
   }
   addEventListener("pagehide", persist);
@@ -628,6 +641,8 @@
   $("give-btn").addEventListener("click", () => { if (fp && !done && box.some(Boolean)) giveBox(); });
 
   const wait = (ms) => new Promise((r) => setTimeout(r, reduced() ? Math.min(ms, 250) : ms));
+  // how long a friend takes to eat a whole box, on every box size (Jaime: the same length everywhere, never rushed)
+  const EAT_MS = 1700;
   // which Make your own box is being eaten: a trip to another mode or box size mid-feast ends it there
   let giveTok = 0;
   async function giveBox() {
@@ -644,13 +659,14 @@
     if (gone()) return;
     $("friend").className = "friend bob";
     const bites = G.n > 6 ? 2 : 3;
-    for (let i = 0; i < G.n; i++) {
-      const el = cellEls[i], ck = el.querySelector("svg.ck");
-      if (!ck || !box[i]) continue;
+    // eating the whole box takes the same time however many cookies are in it (EAT_MS)
+    const eat = [...Array(G.n).keys()].filter((i) => cellEls[i].querySelector("svg.ck") && box[i]), per = EAT_MS / Math.max(1, eat.length);
+    for (const i of eat) {
+      const ck = cellEls[i].querySelector("svg.ck");
       const d = designOf(box[i]);
-      for (let j = 0; j < bites; j++) { bite(ck, d, j); SND.chomp(); await wait(95); if (gone()) return; }
+      for (let j = 0; j < bites; j++) { bite(ck, d, j); SND.chomp(); await wait(per * 0.76 / bites); if (gone()) return; }
       ck.classList.add("gone"); crumbBurst(ck.getBoundingClientRect(), d, 0.5, 0.5, 40);
-      await wait(90);
+      await wait(per * 0.24);
       if (gone()) return;
     }
     faceCrumbs();
@@ -756,7 +772,7 @@
   }
   function win() {
     done = true; celebrating = true; sel = null; renderSel();
-    if (S.mode === "daily") S.dailyDone[`${today()}-${S.diff}`] = true;
+    if (S.mode === "daily") S.dailyDone[`${day}-${S.diff}`] = true;
     else S.served[S.diff]++;
     persist(); renderAll();
     const F = cur();
@@ -794,13 +810,13 @@
     if (gone()) return;
     $("friend").className = "friend bob";
     const bites = G.n > 6 ? 2 : 3;                      // the same as Make your own
-    for (let i = 0; i < G.n; i++) {
-      const ck = cellEls[i].querySelector("svg.ck"), k = pos.indexOf(i);
-      if (!ck || k < 0) continue;
-      const d = puz.cookies[k];
-      for (let j = 0; j < bites; j++) { bite(ck, d, j); SND.chomp(); await wait(95); if (gone()) return; }
+    // eating the whole box takes the same time on every box size (EAT_MS): a bigger box is eaten a little faster
+    const eat = [...Array(G.n).keys()].filter((i) => cellEls[i].querySelector("svg.ck") && pos.indexOf(i) >= 0), per = EAT_MS / Math.max(1, eat.length);
+    for (const i of eat) {
+      const ck = cellEls[i].querySelector("svg.ck"), d = puz.cookies[pos.indexOf(i)];
+      for (let j = 0; j < bites; j++) { bite(ck, d, j); SND.chomp(); await wait(per * 0.76 / bites); if (gone()) return; }
       ck.classList.add("gone"); crumbBurst(ck.getBoundingClientRect(), d, 0.5, 0.5, 40);
-      await wait(90);
+      await wait(per * 0.24);
       if (gone()) return;
     }
     faceCrumbs();

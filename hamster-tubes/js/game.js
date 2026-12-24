@@ -28,7 +28,10 @@
 
   const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   const hash = str => { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
-  const gk = () => S.mode === "daily" ? `daily-${today()}-${diff}` : S.mode === "endless" ? `endless-${diff}` : diff;
+  // the day the Daily on screen belongs to. It is fixed when a game is loaded, so a Daily started before
+  // midnight and finished after it is still saved under the day it was dealt for.
+  let day = today();
+  const gk = () => S.mode === "daily" ? `daily-${day}-${diff}` : S.mode === "endless" ? `endless-${diff}` : diff;
 
   // ---------- making puzzles (in a worker when the browser has one) ----------
   let worker = null, jobId = 0;
@@ -50,8 +53,15 @@
 
   async function loadGame(dd, fresh) {
     diff = dd; n = SIZE[diff]; S.diff = diff;
+    day = today();
     const ticket = ++loadTicket;
-    const saved = S.games[gk()];
+    let saved = S.games[gk()];
+    // a Daily filed under the wrong day (one finished after midnight used to land on the next day) is set
+    // aside, so today's can be played
+    if (S.mode === "daily" && saved && Number.isInteger(saved.seed) && saved.seed !== hash(`daily-${day}-${n}`)) {
+      saved = null; delete S.games[gk()];
+      if (!Object.keys(S.games).some(k => k.startsWith(`daily-${day}-`) && S.games[k] && S.games[k].done)) delete S.daily[day];
+    }
     hideRibbon();
     endShow();
     clearRunners();
@@ -60,7 +70,7 @@
       ({ idx, seed, puz } = saved); cur = saved.cur.slice(); pins = saved.pins.slice(); hist = saved.hist || []; hints = saved.hints || 0; done = !!saved.done;
     } else {
       if (S.mode === "levels") { idx = typeof fresh === "number" ? fresh : nextUnsolved(saved && saved.done ? saved.idx : -1); seed = hash(`hamster-${n}-${idx}`); }
-      else if (S.mode === "daily") { idx = 0; seed = hash(`daily-${today()}-${n}`); }
+      else if (S.mode === "daily") { idx = 0; seed = hash(`daily-${day}-${n}`); }
       else { idx = 0; seed = (Math.random() * 4294967296) >>> 0; }
       $("board-wrap").classList.add("busy");
       const p = await make(n, seed);
@@ -91,7 +101,7 @@
   function persist() {
     if (!puz) return;
     S.games[gk()] = { idx, seed, puz, cur, pins, hist: hist.slice(-150), hints, done };
-    for (const k of Object.keys(S.games)) if (k.startsWith("daily-") && !k.startsWith(`daily-${today()}`)) delete S.games[k];
+    for (const k of Object.keys(S.games)) if (k.startsWith("daily-") && !k.startsWith(`daily-${day}`)) delete S.games[k];
     save();
   }
   document.addEventListener("visibilitychange", () => { if (document.hidden) persist(); });
@@ -307,7 +317,7 @@
     done = true;
     if (S.mode === "endless") S.endless[diff] = (S.endless[diff] || 0) + 1;
     else if (S.mode === "levels") S.solved[diff] = [...new Set([...(S.solved[diff] || []), idx])];
-    else S.daily[today()] = true;
+    else S.daily[day] = true;
     focusI = -1;
     persist();
     celebrate();
@@ -467,13 +477,17 @@
     SND.win();
     armSkip();
     if (reduced()) { b.classList.add("munching"); settleHamsters(); feast(2500); celebrating = false; later(150, () => { if (done) showRibbon(); }); return; }   // reduced motion: seated already, the card at once
-    const STEP = n >= 9 ? 95 : 120, total = puz.houses.length;
+    const total = puz.houses.length;
     // nearest hamsters set off first, so they arrive in a tidy trickle
     const spots = seats(total);
     const runs = puz.houses.map(h => ({ h, path: TB.routeHome(n, puz.sol, h, puz.bowl) })).sort((a, c) => a.path.length - c.path.length);
+    // the run home always takes the same time on every size (as the longest 5x5 run): on a bigger board, with more
+    // hamsters and longer tubes, they set off closer together and scurry a little faster
+    const natural = Math.max(1, ...runs.map((run, k) => k * 70 + Math.max(1, run.path.length - 1) * 120));
+    const f = 1650 / natural, STEP = 120 * f, GAP = 70 * f;
     let arrived = 0, longest = 0, lastTap = 0;
     runs.forEach((run, k) => {
-      const delay = 350 + k * 70;
+      const delay = 350 + k * GAP;
       const pts = run.path.slice(0, -1).map(centre);
       const end = spots[k];
       pts.push(end);
@@ -622,6 +636,8 @@
   // ---------- go ----------
   $("mascot").innerHTML = ART.mascot(56);
   renderChrome();
+  // for testing on a local server only
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__tubes = { get puz() { return puz; }, get done() { return done; }, solveIt() { cur = puz.sol.slice(); renderAll(true); checkWin(); } };
   loadGame(S.diff);
   if (!S.seenHelp) { S.seenHelp = true; save(); $("help").showModal(); $("help").scrollTop = 0; }
 })();

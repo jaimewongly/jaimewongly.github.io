@@ -102,13 +102,15 @@
     const solo = soloCapy(), cad = S.world.caddie || 'mabel', P = (window.KIT_PIECES || {})[S.wid];
     const capySrc = solo ? 'img/space/capy-space-face.svg' : 'img/cast/capy-face.svg';
     const cadSrc = P && P['cad-face'] ? 'img/' + P['cad-face'][0] : 'img/cast/' + cad + '-face.svg';
-    const img = (src) => `<img src="${src}?v=tg23" alt="" style="width:100%;height:100%;display:block">`;
+    const img = (src) => `<img src="${src}?v=tg25" alt="" style="width:100%;height:100%;display:block">`;
     if (!$('capyFace').firstChild) $('capyFace').innerHTML = img(capySrc);
     if (!solo && !$('caddieFace').firstChild) $('caddieFace').innerHTML = img(cadSrc);
   }
   function faces() {
     face($('capyFace'), 'capy', soloCapy() ? (S.world.caddieHat || 'planet') : 'golf');
-    if (!soloCapy()) face($('caddieFace'), S.world.caddie || 'mabel', S.world.caddieHat || false);
+    // a world that dresses its caddie (Hazel's Leaf in Treetop, Pepper's goggles in Blimp Skyport) keeps the world's
+    // own face drawing: the Closet's live drawing would show her without it
+    if (!soloCapy() && !S.world.caddieLook) face($('caddieFace'), S.world.caddie || 'mabel', S.world.caddieHat || false);
   }
   function fullFriend(el, id, golf) {
     if (!VISIT) return;
@@ -117,18 +119,18 @@
   }
 
   // ---------- the header ornament: a little cuckoo house whose bird pops out on a sink ----------
-  $('orn').innerHTML = `<img src="img/clock/header-cuckoo-house.svg?v=tg23" alt="">
+  $('orn').innerHTML = `<img src="img/clock/header-cuckoo-house.svg?v=tg25" alt="">
     <svg viewBox="0 0 36 40" aria-hidden="true"><g class="orn-bird"><circle cx="18" cy="14" r="5.2" fill="#c99560" stroke="${O}" stroke-width="1.6"/><path d="M16.6 14.6 18 16.8l1.4-2.2Z" fill="#ffad5c" stroke="${O}" stroke-width="1"/><ellipse cx="16" cy="12.6" rx=".9" ry="1.4" fill="${O}"/><ellipse cx="20" cy="12.6" rx=".9" ry="1.4" fill="${O}"/></g></svg>`;
   // the header's little ornament: the cuckoo house, or each world's own (train signal, chocolate, acorn...)
   const ORN_HOME = $('orn').innerHTML;
   function setOrn(W) {
     const src = W && W.header;
-    $('orn').innerHTML = src ? `<img src="${src}?v=tg23" alt="">` : ORN_HOME;
-    const home = 'img/clock/header-cuckoo-house.svg?v=tg23', card = document.querySelector('.card-house');
+    $('orn').innerHTML = src ? `<img src="${src}?v=tg25" alt="">` : ORN_HOME;
+    const home = 'img/clock/header-cuckoo-house.svg?v=tg25', card = document.querySelector('.card-house');
     const im = $('orn').querySelector('img');   // a world whose ornament isn't drawn yet keeps the cuckoo house
     if (im) im.onerror = () => { im.onerror = null; im.src = home; };
     card.onerror = () => { card.onerror = null; card.src = home; };
-    card.src = src ? src + '?v=tg23' : home;
+    card.src = src ? src + '?v=tg25' : home;
   }
   function ornPop() { const o = $('orn'); o.classList.remove('orn-pop'); void o.offsetWidth; if (!REDUCED) o.classList.add('orn-pop'); }
 
@@ -248,7 +250,7 @@
       b.style.left = x + 'px'; b.style.top = y - 84 + 'px';
       let note = 'On its way';
       if (ready) { const w = wsave(m.id); note = w.at > 0 && w.at < 9 ? `Hole ${w.at + 1} of 9` : w.best ? `Best: ${w.best}` : '9 holes'; }
-      b.innerHTML = `<img src="img/ui/sign-${m.sign}.svg?v=tg23" alt=""><span>${m.name}</span><span class="w-note">${note}</span>`;
+      b.innerHTML = `<img src="img/ui/sign-${m.sign}.svg?v=tg25" alt=""><span>${m.name}</span><span class="w-note">${note}</span>`;
       if (ready) { b.setAttribute('aria-label', `${m.name}, ${note}`); b.addEventListener('click', () => { SND.tap(); startWorld(m.id); }); }
       box.appendChild(b);
     });
@@ -257,16 +259,25 @@
     const played = MAP.some((m) => { const v = SAVE.worlds[m.id]; return v && (v.best || v.at > 0 || (Array.isArray(v.scores) && v.scores.some((x) => x))); });   // any world played at all
     $('playBtn').textContent = mid ? `Carry on: hole ${w.at + 1}` : 'Play';   // also partway through hole 1
     $('freshBtn').hidden = !mid;
-    $('hostSay').textContent = mid ? `Welcome back! You were on hole ${w.at + 1} in the ${nm}.`
+    $('hostSay').textContent = owesShow(w, W) ? `Welcome back! You finished the ${nm}. Tap Play for your scorecard!`
+      : mid ? `Welcome back! You were on hole ${w.at + 1} in the ${nm}.`
       : w.best ? `Your best in the ${nm} is ${w.best}. Another round?`
       : played ? `Welcome back! Next stop: the ${nm}.`
       : lw === 'clock' ? "Hi! I'm Capy. Let's start in the Cuckoo Workshop!" : `Next stop: the ${nm}!`;
     requestAnimationFrame(sizeMap);
   }
+  // a finished round whose world show never played: all nine holes are in, and the show is marked as owed
+  // (or, for a round finished before that mark existed, the round would be a first or a new best)
+  function owesShow(w, W) {
+    const n = W.holes.length;
+    if (!n || w.at < n || w.scores.length < n || !w.scores.slice(0, n).every((v) => v > 0)) return false;
+    return !!w.owed || !w.best || w.scores.slice(0, n).reduce((a, b) => a + b, 0) < w.best;
+  }
   // partway through a world: past hole 1, or at least one putt into the hole you're on
   const startedAt = (w, W) => w.at < W.holes.length && (w.at > 0 || !!(w.cur && w.cur.hole === w.at && w.cur.strokes > 0));
   // the world to offer on the map: the one you're partway through, else the first you haven't finished
   function curWorld() {
+    if (SAVE.last && window.TG_WORLDS[SAVE.last] && owesShow(wsave(SAVE.last), window.TG_WORLDS[SAVE.last])) return SAVE.last;   // its show is waiting
     if (SAVE.last && window.TG_WORLDS[SAVE.last] && startedAt(wsave(SAVE.last), window.TG_WORLDS[SAVE.last])) return SAVE.last;
     // else the most recently played world you haven't finished yet, then the first unfinished one in map order
     const recent = (Array.isArray(SAVE.recent) ? SAVE.recent : []).find((id) => window.TG_WORLDS[id] && !wsave(id).best && startedAt(wsave(id), window.TG_WORLDS[id]));
@@ -280,18 +291,27 @@
   function startWorld(id) {
     S.wid = id; S.world = window.TG_WORLDS[id]; ART.use(id); setOrn(S.world);
     // a caddie the Closet doesn't have yet (Lenteja) brings her own standing picture for the ta-da: fetched now, ready by the win
-    if (S.world.caddieArt && !CAD_ART[id]) fetch(S.world.caddieArt + '?v=tg23').then((r) => (r.ok ? r.text() : '')).then((t) => { if (/^\s*<svg/.test(t)) CAD_ART[id] = t; }).catch(() => {});
+    if (S.world.caddieArt && !CAD_ART[id]) fetch(S.world.caddieArt + '?v=tg25').then((r) => (r.ok ? r.text() : '')).then((t) => { if (/^\s*<svg/.test(t)) CAD_ART[id] = t; }).catch(() => {});
     SAVE.last = id; SAVE.recent = [id, ...(Array.isArray(SAVE.recent) ? SAVE.recent : []).filter((x) => x !== id && typeof x === 'string')].slice(0, 18); persist();
     document.body.className = 'w-' + id;
     // worlds 11 onward carry their own wall: { color, deep, img }
     const wl = S.world.wall, bs = document.body.style;
     bs.removeProperty('--wall'); bs.removeProperty('--wall-deep'); bs.backgroundImage = '';
-    if (wl) { bs.setProperty('--wall', wl.color); bs.setProperty('--wall-deep', wl.deep || wl.color); if (wl.img) bs.backgroundImage = `url("${wl.img}?v=tg23")`; }
+    if (wl) { bs.setProperty('--wall', wl.color); bs.setProperty('--wall-deep', wl.deep || wl.color); if (wl.img) bs.backgroundImage = `url("${wl.img}?v=tg25")`; }
     $('caddieFace').innerHTML = ''; $('capyFace').innerHTML = '';
     $('caddieFace').hidden = soloCapy();
     bakedFaces();
     if (VISIT) faces();
     const w = wsave(id);
+    // back in a world whose round was finished but whose show never played (the game was closed on the last card):
+    // the show plays now, over the last hole, before anything is reset
+    if (owesShow(w, S.world)) {
+      show('play');
+      loadHole(S.world.holes.length - 1);
+      S.phase = 'card';
+      worldWin();
+      return;
+    }
     if (w.at >= S.world.holes.length) { w.at = 0; w.scores = []; w.cur = null; persist(); }
     show('play');
     loadHole(w.at, w.cur && w.cur.hole === w.at ? w.cur : null);
@@ -430,7 +450,15 @@
   let cardAt = 0;
   function holeDone(score, title, sub, sunk) {
     const w = wsave(S.wid);
-    w.scores[S.hi] = score; w.at = S.hi + 1; w.cur = null; persist();
+    w.scores[S.hi] = score; w.at = S.hi + 1; w.cur = null;
+    // the last hole: the round counts at once (best score, world done), so closing the game on this card can't lose it.
+    // The world's show is still owed (w.owed) and plays from "Finish the world", or the next time the world is opened.
+    if (S.hi + 1 >= S.world.holes.length) {
+      const total = w.scores.slice(0, S.world.holes.length).reduce((a, b) => a + (b || 0), 0);
+      w.prev = w.best; w.owed = true;
+      if (!w.best || total < w.best) w.best = total;
+    }
+    persist();
     S.phase = 'card'; cardAt = performance.now();
     $('holeTitle').textContent = title; $('holeSub').textContent = sub; $('holeSub').hidden = sunk;
     $('holeStrokes').textContent = `Strokes ${score}`; $('holePar').textContent = `Par ${S.h.par}`;
@@ -458,9 +486,9 @@
     $('holeCard').hidden = true;
     const w = wsave(S.wid), scores = w.scores.slice(0, 9).map((v) => v || 0), total = scores.reduce((a, b) => a + b, 0);
     const par = S.world.holes.reduce((a, h) => a + h.par, 0);
-    const prevBest = w.best;
+    const prevBest = w.owed ? (Number.isFinite(w.prev) ? w.prev : null) : w.best;   // the best before this round
     if (!w.best || total < w.best) w.best = total;
-    w.at = S.world.holes.length; w.cur = null; persist();
+    w.at = S.world.holes.length; w.cur = null; delete w.owed; delete w.prev; persist();
     $('worldTitle').textContent = S.world.name;
     const diff = total - par;
     $('worldTotal').textContent = `${total} strokes, par ${par}`;

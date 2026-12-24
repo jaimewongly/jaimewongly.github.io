@@ -58,7 +58,7 @@ button { font: inherit; color: inherit; }
 }
 .tip b { font-weight: 900; }
 .tip small { display: block; font-size: 11px; font-weight: 800; color: var(--soft); margin-top: 4px; }
-.tip i { position: absolute; left: 20px; top: -9px; width: 14px; height: 14px; background: var(--yel); border-left: 2.5px solid var(--ink); border-top: 2.5px solid var(--ink); transform: rotate(45deg); }
+.tip i { position: absolute; left: 20px; top: -7.75px; width: 14px; height: 14px; background: var(--yel); border-left: 2.5px solid var(--ink); border-top: 2.5px solid var(--ink); transform: rotate(45deg); }
 /* phones: a smaller bubble, so it ends above the windmill corner's friend (bug hunt 2026-12-23) */
 @media not all and (min-width: 900px) and (orientation: landscape) {
   .tip { top: 50px; left: -4px; padding: 5px 9px 5px; font-size: 13px; line-height: 1.15; border-radius: 12px; }

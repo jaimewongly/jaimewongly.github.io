@@ -15,6 +15,9 @@
     ["party-rosie", 175 / 220], ["party-lion", 150 / 220], ["party-cheese", 134 / 220], ["party-leelee", 144 / 220],
     ["party-gator", 167 / 220],   // Pickle the alligator (Jaime, 2026-12-23)
     ["party-camel", 123 / 220],   // Camel, Parcel Post's delivery camel (Jaime, 2026-12-23)
+    // the rest of the cast (Jaime, 2026-12-24: everybody), in their plain closet looks at the same scale
+    ["party-daisy", 134 / 233], ["party-pepper", 146 / 220], ["party-pip", 126 / 220], ["party-mabel", 149 / 220],
+    ["party-snowball", 138 / 220], ["party-hazel", 210 / 220], ["party-lenteja", 165 / 220],
   ];
   for (let i = ROSTER.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ROSTER[i], ROSTER[j]] = [ROSTER[j], ROSTER[i]]; }
   const css = document.createElement("style");

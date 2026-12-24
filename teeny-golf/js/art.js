@@ -53,7 +53,7 @@ window.ART = (() => {
     const im = new Image();
     im.onload = () => { SPR[k] = { im, ax, ay, w: im.naturalWidth || im.width, h: im.naturalHeight || im.height }; res(); };
     im.onerror = () => res();
-    im.src = 'img/' + src + '?v=tg23';
+    im.src = 'img/' + src + '?v=tg25';
   }))).then(() => { if (onReady) onReady(); });
   // draw a piece with its anchor at (x, y), scaled by s (and sy), turned by rot
   function spr(ctx, k, x, y, s, rot, sy) {

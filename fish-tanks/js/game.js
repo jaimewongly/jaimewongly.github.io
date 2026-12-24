@@ -485,8 +485,10 @@
   function slosh() {
     const S = +G.svg.dataset.s, ox = +G.svg.dataset.ox, oy = +G.svg.dataset.oy;
     let last = 0;
+    // the wave crosses the board in the same time on every size (as on 6x6): wider boards roll a little quicker
+    const COL = 85 * 5 / Math.max(1, G.N - 1);
     G.svg.querySelectorAll(".wc.top, .wc.brim").forEach(w => {
-      const d = +w.dataset.c * 85; last = Math.max(last, d);
+      const d = +w.dataset.c * COL; last = Math.max(last, d);
       // a tank full to the lid borrows a wavy surface while it sloshes (scaled to the brim at rest)
       if (w.classList.contains("brim")) { const r = w.firstElementChild; w.dataset.flat = w.innerHTML; w.innerHTML = A.surface(+r.getAttribute("x"), +r.getAttribute("y"), S); }
       w.classList.add("slosh"); w.style.animationDelay = d + "ms";
@@ -506,7 +508,7 @@
         const [x, y] = toScreen(ox + (c + 0.2 + Math.random() * 0.6) * S, oy + (r + 0.45) * S);
         // up past the top edge of the screen (the bubble's own size and a bit more), drifting a little sideways
         const dx = (Math.random() - 0.5) * S * k * 2.2, dy = -(y + bs + 20 + Math.random() * 60);
-        const delay = 150 + c * 85 + b * 120 + Math.random() * 80;
+        const delay = 150 + c * COL + b * 120 + Math.random() * 80;
         // the same lively speed near the tank, so a longer way up takes a little longer
         const dur = (1.2 + Math.random() * 0.6) * Math.max(1, Math.sqrt(-dy / (S * k * 3)));
         end = Math.max(end, delay + dur * 1000);
@@ -546,7 +548,7 @@
       const from = (fromLeft ? -1 : 1) * (S * 2.5 + (fromLeft ? x : (ox + G.N * S - x)));
       const name = FISH_NAMES[(k + G.i) % 4];
       const fishSvg = A.inner(A.fish(name, "joy"));
-      const d0 = k * 220;
+      const d0 = nFish > 1 ? k * 880 / (nFish - 1) : 0;   // the fish arrive over the same time on every size
       SND.bubbles((rm ? 0.4 : 1.35) + d0 / 1000 + 0.15 * (k % 2), 2 + (k % 2));
       let bubbles = "";
       if (!rm) for (let b = 0; b < 3; b++) {
@@ -558,7 +560,7 @@
         `<g class="bobber" style="animation-delay:${-k * 0.6}s"><g transform="scale(${fs / 40})"><g transform="${fromLeft ? "" : "translate(40 0) scale(-1 1)"}">${fishSvg}</g></g></g>${bubbles}</g></g>`;
     });
     layer.innerHTML = html;
-    return rm ? 500 : 1500 + nFish * 220 + 300;
+    return rm ? 500 : 1500 + 1100 + 300;
   }
   $("admireBtn").onclick = () => { $("win").hidden = true; $("play").classList.remove("won"); status("All done! Every fish has a home."); };
   $("nextBtn").onclick = () => {

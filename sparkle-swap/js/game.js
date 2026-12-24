@@ -18,7 +18,6 @@
   const pad = (n) => String(n).padStart(2, "0");
   const dayStr = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const today = () => dayStr(new Date());
-  const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dayStr(d); };
   const fmt = (n) => n.toLocaleString("en-US");
 
   function defaults() {
@@ -27,7 +26,7 @@
       opts: { sound: true, hints: true, specials: true, set: GEMS.DEFAULT_SET },
       zen: { save: null, score: 0, best: 0, next: MILESTONE },
       levels: { level: 1, unlocked: 1, stars: {}, save: null, score: 0, movesLeft: lvMoves(1), extra: 0 },
-      daily: { day: null, save: null, score: 0, movesLeft: DAILY_MOVES, done: false, best: {}, streak: 0, lastDay: null },
+      daily: { day: null, save: null, score: 0, movesLeft: DAILY_MOVES, done: false, best: {} },
     };
   }
   function load() {
@@ -55,8 +54,10 @@
     for (const k of ["zen", "levels", "daily"]) {
       const m = s[k];
       if (m.save != null && !okBoard(m.save)) m.save = null;
-      for (const f of ["score", "movesLeft", "best", "next", "extra", "streak"]) if (num(d[k][f]) && !num(m[f])) m[f] = d[k][f];
+      for (const f of ["score", "movesLeft", "best", "next", "extra"]) if (num(d[k][f]) && !num(m[f])) m[f] = d[k][f];
     }
+    // no days-in-a-row count any more (Jaime): an old save's count is dropped quietly
+    delete s.daily.streak; delete s.daily.lastDay;
     const L = s.levels;
     if (!Number.isInteger(L.level) || L.level < 1 || L.level > LEVELS) { L.level = 1; L.save = null; L.score = 0; L.movesLeft = lvMoves(1); }
     if (!Number.isInteger(L.unlocked) || L.unlocked < 1 || L.unlocked > LEVELS) L.unlocked = Math.max(1, L.level);
@@ -590,7 +591,6 @@
     say("That was today's last move. Lovely!");
     const first = !(m.best[m.day] >= 0);
     m.best[m.day] = Math.max(m.best[m.day] || 0, m.score);
-    if (m.lastDay !== m.day) { m.streak = m.lastDay === yesterday() ? m.streak + 1 : 1; m.lastDay = m.day; }
     // keep only the last few days of bests
     for (const d of Object.keys(m.best).sort().slice(0, -14)) delete m.best[d];
     save();

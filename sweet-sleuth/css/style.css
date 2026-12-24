@@ -46,7 +46,9 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 @keyframes bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-2px) rotate(-1.5deg); } }
 .host.hop img { animation: hop 0.5s ease-out; }
 @keyframes hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-9px); } }
-.bubble { position: relative; flex: 1; align-self: center; margin: 0 0 0 6px; background: var(--paper); border: 2.5px solid var(--ink); border-radius: 14px; padding: 5px 9px; font-size: 13px; line-height: 1.2; min-height: 36px; max-height: 68px; overflow: hidden; display: flex; align-items: center; }
+.bubble { position: relative; flex: 1; align-self: center; margin: 0 0 0 6px; background: var(--paper); border: 2.5px solid var(--ink); border-radius: 14px; padding: 5px 9px; font-size: 13px; line-height: 1.2; min-height: 36px; max-height: 68px; display: flex; align-items: center;
+  /* too many words are trimmed at the bubble's edge, but not the tail on its left ("overflow: hidden" used to cut the tail off as well) */
+  clip-path: inset(-4px -4px -4px -12px); }
 .bubble:before { content: ""; position: absolute; left: -9px; bottom: 8px; border: 8px solid transparent; border-right-color: var(--ink); border-left: 0; }
 .bubble:after { content: ""; position: absolute; left: -5.5px; bottom: 9px; border: 7px solid transparent; border-right-color: var(--paper); border-left: 0; }
 /* the bubble and the closed box share one centre line, whatever the bubble says (Jaime) */

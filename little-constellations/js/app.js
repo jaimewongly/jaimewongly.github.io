@@ -368,7 +368,8 @@
         if (!seenI.has(v)) { seenI.add(v); queue.push(v); }
       }
     }
-    const step = Math.min(90, 1400 / Math.max(1, order.length));
+    // the lines always take the same time to light (1.4 s), however many there are
+    const step = 1400 / Math.max(1, order.length);
     order.forEach((eid, k) => {
       const grp = bridgeEls[eid];
       grp.querySelectorAll('line').forEach((l) => { l.style.transitionDelay = animate ? `${Math.round(k * step)}ms` : '0ms'; });

@@ -281,7 +281,7 @@
     };
   })();
 
-  // Pepper, red panda (Cozy Kitchen): orange with cream ear tips and brow spots, dark limbs, chef hat, red neckerchief, ringed tail
+  // Pepper, red panda (Cozy Kitchen): orange with cream ear tips and brow spots, dark limbs, chef hat, ringed tail (no neckerchief: Jaime, 2026-12-24)
   A.pepper = (() => {
     const FUR = "#ec8f55", CREAM = "#fff3e3", DARK = "#a8573a";
     const [eL, eR] = both("M38,96 C34,74 38,50 50,40 C64,44 80,54 90,64 Z");
@@ -293,9 +293,6 @@
       earIn: `<path d="M48,82 C46,68 48,56 54,50 C62,54 70,60 76,66 Z M152,82 C154,68 152,56 146,50 C138,54 130,60 124,66 Z" fill="${CREAM}"/>`,
       tail: `<defs><clipPath id="${tc}"><path d="${tail}"/></clipPath></defs><path d="${tail}" fill="${FUR}" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/><g clip-path="url(#${tc})">${rings}</g><path d="${tail}" fill="none" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/>`,
       paws: DARK, feet: DARK, belly: null,
-      neck: `<path d="M58,146 Q100,160 142,146 L140,166 Q100,186 60,166 Z" fill="#e5534b" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
-        `<path d="M88,174 Q100,180 112,174 L102,200 Q100,203 98,200 Z" fill="#e5534b" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
-        `<ellipse cx="100" cy="176" rx="8" ry="6" fill="#d8433b" stroke="${O}" stroke-width="3.6"/>`,
       headPatch: `<ellipse cx="100" cy="134" rx="24" ry="17" fill="${CREAM}"/><ellipse cx="76" cy="96" rx="9" ry="5.5" fill="${CREAM}"/><ellipse cx="124" cy="96" rx="9" ry="5.5" fill="${CREAM}"/>`,
       face: (o) => eyes(o) + cheeks(132, 46) + `<path d="M93,123 L107,123 L100,130 Z" fill="${O}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>` + wMouth(135, o.open) +
         (A.pepperWhiskers ? `<path d="M56,124 L34,120 M56,130 L32,132 M144,124 L166,120 M144,130 L168,132" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>` : ""),

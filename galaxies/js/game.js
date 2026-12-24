@@ -39,7 +39,10 @@
   const hashStr = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   const sd = (n, d) => n + "-" + d;
-  const gameKey = (n, d) => S.mode === "levels" ? `L-${sd(n, d)}` : S.mode === "daily" ? `D-${today()}-${sd(n, d)}` : `E-${sd(n, d)}`;
+  // the day the Daily on screen belongs to. It is fixed when a game is loaded, so a Daily started before
+  // midnight and finished after it is still saved under the day it was dealt for.
+  let day = today();
+  const gameKey = (n, d) => S.mode === "levels" ? `L-${sd(n, d)}` : S.mode === "daily" ? `D-${day}-${sd(n, d)}` : `E-${sd(n, d)}`;
   const bestKey = (n, d) => `${S.mode}-${sd(n, d)}`;
 
   // ---------- the current game ----------
@@ -54,7 +57,7 @@
   function makeFor(mode, nn, dd, idx) {
     if (mode === "levels" && nn === 5 && dd === "easy" && idx === 0) return Object.assign({ teach: true }, TEACH);
     let seed = mode === "levels" ? hashStr(`lv-${nn}-${dd}-${idx}`)
-      : mode === "daily" ? hashStr(`day-${today()}-${nn}-${dd}`)
+      : mode === "daily" ? hashStr(`day-${day}-${nn}-${dd}`)
       : (Math.random() * 2 ** 31) | 0;
     for (;;) { const pz = X.generate(nn, nn, dd, seed); if (pz) return pz; seed = (seed + 7919) >>> 0; }
   }
@@ -68,17 +71,26 @@
   // open the game for this mode, size and difficulty: carry on a saved one, or make the next puzzle
   function loadGame(nn, dd, fresh) {
     n = nn; diff = dd; S.cur = { n, diff };
+    day = today();
     const k = gameKey(n, diff), saved = S.games[k];
     const carry = !fresh && isObj(saved) && Array.isArray(saved.sol) && saved.sol.length === n * n && Array.isArray(saved.dots) && saved.dots.length > 0 && !(saved.done && S.mode !== "daily");
+    // A Daily saved before days were stamped on them may really be yesterday's (one played past midnight
+    // used to be saved over the next day's). It is checked against today's puzzle before it's carried on.
+    const check = carry && S.mode === "daily" && saved.day !== day;
     hideRibbon(); stopEyeRain();
-    if (carry) return start(saved);
+    if (carry && !check) return start(saved);
     busy = true; $("board").classList.add("busy");
     setTimeout(() => {   // let the "making a puzzle" note paint first
       let idx = -1;
       if (S.mode === "levels") idx = nextUnsolved(n, diff, saved && Number.isInteger(saved.idx) ? saved.idx : -1);
       const pz = makeFor(S.mode, n, diff, idx);
       busy = false; $("board").classList.remove("busy");
-      start({ idx, dots: pz.dots, sol: pz.solution, own: null, hist: [], time: 0, done: false, hints: 0, teach: !!pz.teach });
+      if (check) {
+        if (JSON.stringify(pz.dots) === JSON.stringify(saved.dots)) { saved.day = day; return start(saved); }
+        delete S.games[k];
+        if (!Object.keys(S.games).some(key => key.startsWith(`D-${day}-`) && S.games[key] && S.games[key].done)) delete S.daily[day];
+      }
+      start({ idx, dots: pz.dots, sol: pz.solution, own: null, hist: [], time: 0, done: false, hints: 0, teach: !!pz.teach, day: S.mode === "daily" ? day : undefined });
     }, 30);
   }
 
@@ -111,7 +123,7 @@
     if (!G) return;
     Object.assign(G, { own: Array.from(own), hist: hist.slice(-400), time: Math.round(elapsed), done, hints: hintsUsed });
     S.games[gameKey(n, diff)] = G;
-    const keep = `D-${today()}-`;   // tidy old daily puzzles away
+    const keep = `D-${day}-`;   // tidy old daily puzzles away
     Object.keys(S.games).forEach(key => { if (key.startsWith("D-") && !key.startsWith(keep)) delete S.games[key]; });
     save();
   }
@@ -498,7 +510,7 @@
     if (newBest) S.best[bk] = Math.round(elapsed);
     if (S.mode === "levels") { const s = new Set(S.solved[sd(n, diff)] || []); s.add(G.idx); S.solved[sd(n, diff)] = [...s]; }
     if (S.mode === "endless") S.endless[sd(n, diff)] = (S.endless[sd(n, diff)] || 0) + 1;
-    if (S.mode === "daily") S.daily[today()] = true;
+    if (S.mode === "daily") S.daily[day] = true;
     persist();
     SND.win();
     showWonBoard(false, newBest && prevBest);
@@ -523,8 +535,10 @@
       // paint the finished look over the light tints step by step
       const was = done; done = false; renderAll(); done = was;
       winShow = { timers: [], skip: null };
-      order.forEach((d, i) => winShow.timers.push(setTimeout(() => dress(d), 90 * i)));
-      winShow.timers.push(setTimeout(renderAll, 90 * D + 50));
+      // the dressing-up takes the same time on every size (as the busiest 5x5 board): more monsters dress quicker
+      const STEP = D > 1 ? Math.min(120, 720 / (D - 1)) : 0;
+      order.forEach((d, i) => winShow.timers.push(setTimeout(() => dress(d), STEP * i)));
+      winShow.timers.push(setTimeout(renderAll, STEP * (D - 1) + 140));
       // and they all react together, in time with Monster Stomp: a chomp on each of its three stomps, a big open
       // mouth for its roar, wings flapping all the while; then they rest (about 1.8 s, a hair apart)
       el.face.forEach((f, d) => { f.classList.remove("react"); f.style.setProperty("--rd", `${(hashStr(`r-${d}`) % 5) * 12}ms`); });
@@ -543,8 +557,8 @@
     if (newBest) $("best-pill").classList.add("new-best");
     const toCard = () => { stopWinShow(); placeRibbon(); $("ribbon").classList.add("show"); SND.buzz("success", show ? 0 : 2.2); /* the very end of the win show (after the stomp tune when motion is reduced) */ if (show) setTimeout(eyeRain, 150); };
     if (!show) { setTimeout(toCard, 0); return; }
-    // the card waits about 2 s so the dressed-up monsters and their cheer are seen (longer on big boards)
-    winShow.timers.push(setTimeout(toCard, Math.min(3000, Math.max(2000, 90 * D + 1300))));
+    // the card waits about 2 s so the dressed-up monsters and their cheer are seen (the same on every size)
+    winShow.timers.push(setTimeout(toCard, 2110));
     // a tap or key during the show skips to the card: everyone dressed at once, and the click after it is swallowed
     winShow.skip = ev => {
       ev.preventDefault(); ev.stopPropagation();
@@ -767,6 +781,8 @@
   $("opt-mirror").addEventListener("change", e => { S.opts.mirror = e.target.checked; save(); });
 
   // ---------- go ----------
+  // for testing on a local server only
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__monsters = { get dots() { return G && G.dots; }, get done() { return done; }, solveIt() { for (let i = 0; i < n * n; i++) own[i] = sol[i]; renderAll(); checkWin(); } };
   loadGame(S.cur.n, S.cur.diff);
   if (!S.seenHelp) { $("help").showModal(); $("help").scrollTop = 0; }
 })();

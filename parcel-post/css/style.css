@@ -236,7 +236,8 @@ button { font: inherit; color: inherit; }
 /* the bubble keeps one width whatever Camel says, so he stays put when his line changes (the row is centred) */
 .foot .hint { flex: 1 1 0; min-width: 0; }
 .hint { position: relative; margin: 0; background: var(--cream); border: 2.5px solid var(--o); border-radius: 14px; padding: 7px 12px; box-shadow: 0 3px 0 var(--shadow); max-width: 420px; color: var(--ink); }
-.hint::before { content: ""; position: absolute; left: -9px; top: 50%; margin-top: -7px; width: 12px; height: 12px; background: var(--cream); border-left: 2.5px solid var(--o); border-bottom: 2.5px solid var(--o); transform: rotate(45deg); }
+/* the tail's two corners sit just inside the bubble's outline, so it joins with no gap on one line of words or many */
+.hint::before { content: ""; position: absolute; left: -6.75px; top: 50%; margin-top: -6px; width: 12px; height: 12px; background: var(--cream); border-left: 2.5px solid var(--o); border-bottom: 2.5px solid var(--o); transform: rotate(45deg); }
 .hint.oops { background: #ffeef0; } .hint.oops::before { background: #ffeef0; }
 .hint.yay { background: #e3f5ea; } .hint.yay::before { background: #e3f5ea; }
 @media (min-width: 900px) and (min-height: 620px) and (orientation: landscape) {   /* js/game.js layout() matches this */
@@ -256,7 +257,7 @@ button { font: inherit; color: inherit; }
   .foot .hint { flex: none; }
   .mabel-btn { width: 104px; height: 130px; }
   .hint { max-width: 280px; font-size: 15.5px; }
-  .hint::before { left: 34px; top: auto; bottom: -8px; margin: 0; transform: rotate(-45deg); }
+  .hint::before { left: 34px; top: auto; bottom: -6.75px; margin: 0; transform: rotate(-45deg); }
 }
 @media (max-width: 480px) {
   .btn.round.hb { width: 40px; height: 40px; font-size: 17px; }
