@@ -95,6 +95,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pk-tag { font-size: 12.5px; color: var(--ink-soft); line-height: 1.2; }
 .pk-done { margin-top: 4px; font-size: 13px; font-weight: 500; background: var(--paper); border: 1.5px solid var(--outline); border-radius: 999px; padding: 0 8px; display: inline-flex; gap: 4px; align-items: center; }
 .pk-done svg { width: 14px; height: 14px; }
+button.pk-done { font-family: inherit; color: inherit; line-height: inherit; cursor: pointer; position: relative; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button.pk-done::after { content: ""; position: absolute; left: -8px; right: -8px; top: -3px; bottom: -23px; }   /* the chips sit just above, so the extra reach goes below */
+button.pk-done:active { transform: translateY(1px); }
 
 /* ---------- packing ---------- */
 .strip { display: flex; align-items: center; gap: 9px; margin-top: 2px; min-height: 58px; }

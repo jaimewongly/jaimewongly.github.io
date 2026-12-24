@@ -210,7 +210,7 @@
         `<span class="pk-art">${ART.box(lv, { pieces: ready ? solvedPieces(lv, foods) : [], ledge: false })}</span>` +
         `<span class="pk-name">${T[p].name}</span><span class="pk-tag">${T[p].tag}</span></button>` +
         `<span class="pk-bands" role="radiogroup" aria-label="How hard, for ${esc(T[p].name)}">${PZ.BANDS.map((b) => `<button class="chip" role="radio" data-p="${p}" data-b="${b}" aria-checked="${b === bd}">${BAND_NAME[b]}</button>`).join("")}</span>` +
-        `<span class="pk-done">${going ? `Box ${going.i + 1}, half packed` : n ? `${HOUSE_ICONS.svg("check")} Box ${n + 1} next` : "Start with box 1"}</span></div>`;
+        `<button class="pk-done" data-p="${p}" tabindex="-1">${going ? `Box ${going.i + 1}, half packed` : n ? `${HOUSE_ICONS.svg("check")} Box ${n + 1} next` : "Start with box 1"}</button></div>`;
     }).join("");
   }
   // a lunch goes on forever: its next box, or the one you left half packed
@@ -222,7 +222,8 @@
   $("packs").addEventListener("click", (e) => {
     const c = e.target.closest(".pk-bands .chip");
     if (c) { S.band[c.dataset.p] = c.dataset.b; save(); drawMenu(); SND.pick(); const n = document.querySelector(`.pk-bands .chip[data-p="${c.dataset.p}"][data-b="${c.dataset.b}"]`); if (n) n.focus({ preventScroll: true }); return; }
-    const b = e.target.closest(".pk-go"); if (b) openPack(b.dataset.p);
+    // the card and the pill under it ("Start with box 1", "Box 3 next") both open the lunch
+    const b = e.target.closest(".pk-go, .pk-done"); if (b) openPack(b.dataset.p);
   });
   $("contBtn").addEventListener("click", () => { if (S.game) resumeGame(S.game); });
   $("chooseBtn").addEventListener("click", openPals);
