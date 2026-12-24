@@ -124,7 +124,9 @@
           if (d[(py * c.width + px) * 4 + 3] < 24) continue;
           const x = X0 + px / K, y = Y0 + py / K;
           if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
-          if (y < cy + 84 && px % 2 === 0 && py % 2 === 0) pts.push(x, y);
+          // the head and what's on it (hats, ears, fruit), never a tail: a tail may be cut off, so every friend's face
+          // is framed the same size (Jaime, 2026-12-23: Skunky and Hazel were shown whole-body)
+          if (y < cy + 84 && Math.abs(x - cx) <= n * 0.32 && px % 2 === 0 && py % 2 === 0) pts.push(x, y);
         }
         // the circle: as small as it can be while holding the top half and a band below the middle (where tails and
         // paws reach out); it may slide up a little for tall ears or hats rather than shrink the face a lot
@@ -145,7 +147,11 @@
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(big);
   }
   const framed = (svg, box) => box ? svg.replace(/(<svg\b[^>]*?\sviewBox=")[^"]*"/, `$1${box}"`) : svg;
-  const headSvg = (id) => { const svg = headArt[id] || friendSvg(id), f = fits.get(svg); if (f === undefined) measure(svg, id);
+  // the face circle: the closet's own portrait frame (COZY_VISIT.portrait, the same for every friend picker) once it's
+  // here; until then, or without it, this game's own measure
+  const portraits = new Map();
+  const headSvg = (id) => { const svg = headArt[id] || friendSvg(id), pb = portraits.get(svg); if (pb) return framed(svg, pb);
+    const f = fits.get(svg); if (f === undefined) measure(svg, id);
     return framed(svg, f ? f.head : headBox(id)); };
   const fullSvg = (id) => { const svg = friendSvg(id), f = fits.get(svg); if (f === undefined) measure(svg, id);
     return framed(svg, f ? f.full : null); };
@@ -165,6 +171,8 @@
           art[f.id] = svg; headArt[f.id] = (chose && drawWith(V, f.id, { hand: "none" })) || svg;
         }
         CAST = list.filter((f) => art[f.id]);
+        if (V.portrait) Promise.all(CAST.map((f) => { const hs = headArt[f.id];
+          return V.portrait(f.id, hs).then((box) => { if (box) portraits.set(hs, box); }).catch(() => {}); })).then(() => redrawFriends());
         if (!CAST.some((f) => f.id === S.pal)) S.pal = CAST[0].id;
         window.WINS_ART = art;
         if (!$("menu").hidden) drawMenu(); else redrawFriends();
@@ -643,5 +651,5 @@
   // ---------------- start ----------------
   show("menu"); drawMenu(); fit();
   if (!S.seenHelp) { drawHow(); $("help").showModal(); $("help").scrollTop = 0; }
-  window.__da = { get G() { return G; }, S, newGame, STYLES, get CAST() { return CAST; }, yourLook, get busy() { return busy; }, headSvg, friendSvg, fullSvg, fits, art, headArt, withoutHeld, drawWith, drawMenu };   // for testing
+  window.__da = { get G() { return G; }, S, newGame, STYLES, get CAST() { return CAST; }, yourLook, get busy() { return busy; }, headSvg, friendSvg, fullSvg, fits, art, headArt, portraits, withoutHeld, drawWith, drawMenu };   // for testing
 })();

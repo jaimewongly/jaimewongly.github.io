@@ -18,7 +18,7 @@
 <h1>Clipping check</h1>
 <p>Draws every friend the way Ducks Ahoy! frames them and looks for anything cut off. Covered: every friend in the closet (anyone can be invited), in their usual look and in every closet option, one at a time.</p>
 <ul>
-  <li><b>Face circles</b> at every size the game uses: the picker (62 and 68px), the strip (58px) and the end card (72px). A circle fails if the drawing touches the rim anywhere above a band just below the face, which is where hats, ears and tails are. The body is meant to run out of the bottom, as in the closet.</li>
+  <li><b>Face circles</b> at every size the game uses: the picker (62 and 68px), the strip (58px) and the end card (72px). The circles use the closet's own portrait frame (<code>COZY_VISIT.portrait</code>), as the game does. A circle fails if the drawing touches the top of the rim, where heads, hats and ears are. Tails may be cut off at the sides, and the body runs out of the bottom, as in the closet (Jaime, 2026-12-23).</li>
   <li><b>Full drawings</b> (the picker panel): a drawing fails if it touches any edge of its frame.</li>
 </ul>
 <p>Serve the folder that holds both bath-time and dress-up, then open this page. The result also lands in <code>window.__result</code>, for automated runs. Add <code>?quick</code> to check the usual looks only, <code>?friend=gator</code> for one friend, and <code>?control</code> to check the closet's plain framing instead: that one should find problems, which shows the check works.</p>
@@ -61,16 +61,19 @@
     const svg = piece === "hand" ? V.drawFriend(id) : D.drawWith(V, id, { hand: "none" }); const name = `${id}${piece ? ` (${piece}: ${o})` : ""}`;
     if (!svg) { problems.push(`${name}: no drawing`); continue; }
     D.art[id] = svg; const hs = D.headArt[id] = D.withoutHeld(V, id) || svg;
+    if (V.portrait) { const box = await V.portrait(id, hs).catch(() => null); if (box) D.portraits.set(hs, box); }
     D.headSvg(id); D.fullSvg(id);
     for (let t = 0; t < 300 && !(D.fits.has(hs) && D.fits.has(svg)); t++) await wait(10);
     const control = location.search.includes("control");   // the closet's plain crop, no fitting: proves the check catches clipping
     const head = control ? hs.replace(/viewBox="[^"]*"/, 'viewBox="12 16 176 176"') : D.headSvg(id), full = control ? svg : D.fullSvg(id);
     for (const [where, n] of CIRCLES) {
       const d = await paint(head, n, n); if (!d) { problems.push(`${name}: couldn't draw the ${where} circle`); continue; }
-      const c = n * DPR / 2, r = c - 2.5;
+      const c = n * DPR / 2, r = c - 2.5, hb = head.match(/viewBox="([^"]+)"/)[1].split(/\s+/).map(Number);
       for (let k = 0; k <= 180; k += 3) {
         const a = Math.PI + k * Math.PI / 180, x = c + r * Math.cos(a), y = c + r * Math.sin(a);
         if (y > c + 0.3 * r) continue;
+        // only what's on or above the head counts (the closet's portrait rule): a tail, out to the side of the face, may be cut off
+        const dx = hb[0] + (x / (n * DPR)) * hb[2]; if (Math.abs(dx - 100) > 60) continue;
         if (alphaAt(d, x, y) > 60) { problems.push(`${name}: touches the ${where} circle (${n}px) at ${k}°`); break; }
       }
     }
