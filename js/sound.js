@@ -206,7 +206,18 @@ window.Sound = (function () {
   function stopWin() { if (winH) { winH.stop(); winH = null; } }
   function lab(fn, level) { const c = ac(); LAB.play(c, master, fn, level); }
 
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts. Buzzes follow their own switch, not the sound switch.
+  const OFFSET = 0.01;   // the win tune's own lead-in (WinFX starts at currentTime + 0.01)
+  function buzz(kind, at = 0) {   // at = seconds from now, same as the note's start offset
+    if (!window.cozyHaptic) return;
+    const ms = Math.round((OFFSET + at) * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
+
   function play(name) {
+    // the clock's strong beats: each Westminster phrase starts, then the deep hour bell (before the sound switch)
+    if (name === "win") [["light", 0], ["light", 0.8], ["heavy", 1.65]].forEach(([k, at]) => buzz(k, at));
     if (!on) return;
     try {
       if (name === "place") {
@@ -256,6 +267,7 @@ window.Sound = (function () {
 
   return {
     play,
+    buzz,
     stopWin,
     get on() { return on; },
     toggle() { on = !on; localStorage.setItem("bento.sound", on ? "on" : "off"); if (on) play("place"); return on; },

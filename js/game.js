@@ -336,12 +336,12 @@
       if (vals[i]) return;
       pushUndo();
       notes[i] ^= 1 << d;
-      Sound.play("note");
+      Sound.play("note"); Sound.buzz("select");
     } else {
       if (vals[i] === d) { // tapping the same number again clears it
         pushUndo();
         vals[i] = 0;
-        Sound.play("erase");
+        Sound.play("erase"); Sound.buzz("select");
       } else {
         pushUndo();
         const k = cur.cageOf[i];
@@ -351,12 +351,12 @@
         for (const p of PEERS[i]) notes[p] &= ~(1 << d);
         for (const p of cur.cages[k].cells) notes[p] &= ~(1 << d);
         const clash = conflicts().has(i);
-        if (clash) Sound.play("bad");
+        if (clash) { Sound.play("bad"); Sound.buzz("select"); }   // no buzz for the clash itself
         else if (!wasDone && cageDone(k)) {
-          Sound.play("cage");
+          Sound.play("cage"); Sound.buzz("light");   // a cage adds up
           const s = $("sum" + k);
           s.classList.remove("pop"); void s.offsetWidth; s.classList.add("pop");
-        } else Sound.play("place");
+        } else { Sound.play("place"); Sound.buzz("select"); }
       }
     }
     render();
@@ -369,7 +369,7 @@
     if (!vals[sel] && !notes[sel]) return;
     pushUndo();
     if (vals[sel]) vals[sel] = 0; else notes[sel] = 0;
-    Sound.play("erase");
+    Sound.play("erase"); Sound.buzz("select");
     render();
     save();
   }
@@ -378,7 +378,7 @@
     if (won || !undo.length) return;
     const u = undo.pop();
     vals = u.v; notes = u.n; sel = u.s;
-    Sound.play("erase");
+    Sound.play("erase"); Sound.buzz("light");
     render();
     save();
   }
@@ -389,6 +389,7 @@
     pushUndo();
     vals.fill(0); notes.fill(0);
     seconds = 0;
+    Sound.buzz("light");
     render(); save();
   }
 
@@ -457,6 +458,7 @@
     const board = $("board");
     board.classList.add("stitched");
     Sound.play("stitch");
+    Sound.buzz("medium", 0.06); Sound.buzz("light", 0.7);   // the solve, and the last stitch of the run
     // reduced motion: the card opens at once (no falling icons, no stars); the sounds still play
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let chimed = false;
@@ -472,6 +474,7 @@
       // How to play opened during the show: the card waits until it is closed
       if (!$("howOverlay").classList.contains("hidden")) { winLater(300, openCard); return; }
       $("winOverlay").classList.remove("hidden"); winOverBoard(); $("nextBtn").focus();
+      Sound.buzz("success");   // the very end
     };
     if (calm) { setTimeout(chime, 1500); openCard(); return; }   // the warm chime keeps its moment
     // the cuckoo clock (js/cuckoo.js) drops in at the top of the board and rocks to the chime; on the hour bell
