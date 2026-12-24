@@ -1,0 +1,18 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Clown bear 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0;width:1400px;font-family:Fredoka,sans-serif;color:#5a4636;background:repeating-linear-gradient(90deg,#fff6ea 0 70px,#ffece6 70px 140px);padding:20px 30px}
+h1{margin:0 0 4px;color:#e0574b;font-size:34px}.sub{font-size:17px;color:#7d6a5c;margin-bottom:14px;max-width:1300px}
+.row{display:flex;gap:18px;align-items:stretch}.card{background:#fffaf3;border:3px solid #eedfcc;border-radius:22px;padding:12px 16px;flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+.card h2{margin:0;font-size:21px}.sizes{display:flex;gap:10px;align-items:flex-end}.note{font-size:14.5px;color:#7d6a5c;line-height:1.35;text-align:center}
+.wag{display:flex;gap:20px;align-items:flex-end;justify-content:center;margin-top:16px}.pick{font-size:12px;background:#ffe4ec;color:#b4466a;padding:2px 9px;border-radius:99px}</style></head><body>
+<h1>The clown bear, take 2</h1><div class="sub">Sitting with a paw on a striped ball, like the jester bear Jaime loves. Body, arms and legs are now one shape with one even outline all round: no lines where the arms join. Each ruffle is one colour. Hat ideas from her plush (cone + pom-pom) and the jester bear (two points, bells).</div>
+<div class="row" id="v"></div><div class="card" style="margin-top:16px"><h2>On his wagon (the win train)</h2><div class="wag" id="w"></div></div>
+<script src="../js/art.js"></script><script>
+const z=(s,w)=>s.replace("<svg",`<svg width="${w}" height="${w*1.15}"`);
+const V=[["A · cone hat, yellow ruffle",{hat:"cone",ruff:"#ffd45e"},"Closest to her plush: little cone hat with dots and a red pom-pom, sunny yellow ruffle.",true],
+["B · jester hat, cream ruffle",{hat:"jester",ruff:"#fff6e0"},"Like the jester bear: teal and red points with yellow bells, a soft cream ruffle.",false],
+["C · cone hat, pink ruffle",{hat:"cone",ruff:"#ff9fc2"},"Same cone hat with a pink ruffle, to match the pink tents and cheeks.",false]];
+document.getElementById("v").innerHTML=V.map(([t,o,n,p])=>`<div class="card"><h2>${t} ${p?'<span class="pick">my pick</span>':''}</h2><div class="sizes">${z(ART.bear(o),230)}${z(ART.bear(Object.assign({mood:"idle"},o)),110)}${z(ART.bear(o),56)}</div><div class="note">${n}<br>big · eyes open · real size on the train</div></div>`).join("");
+const wag=(o,c)=>{const save=ART.bear; return `<svg viewBox="-4 -22 70 86" width="190" height="233">${ART.wagon("bear",c)}</svg>`};
+document.getElementById("w").innerHTML=wag({}, "#ff9fc2")+`<svg viewBox="-4 -22 ${4*64+86} 86" width="760" height="191">${ART.train(["seal","candy","bear","balloons"]).replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"")}</svg>`;
+</script></body></html>
