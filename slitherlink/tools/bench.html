@@ -1,0 +1,15 @@
+<!DOCTYPE html><meta charset="utf-8"><pre id="o"></pre><script src="../js/engine.js"></script><script>
+const S = self.SLINK, o = document.getElementById("o"); window.out = [];
+setTimeout(() => {
+for (const n of [5,7,10]) for (const d of ["easy","medium","hard"]) {
+  let tt=0, cl=0, bad=0, k=n===10?3:5, mx=0;
+  for (let s=1;s<=k;s++){ const t=performance.now(); const p=S.makePuzzle(n,d,s); const dt=performance.now()-t; tt+=dt; mx=Math.max(mx,dt);
+    const c=S.decode(p.clues); cl+=[...c].filter(v=>v>=0).length;
+    const cnt=S.countSolutions(c,n,2); if(cnt!==1) bad++;
+    if(d==="hard"&&S.solve(c,n,1).solved) bad+=100;
+  }
+  const line = `${n} ${d} avg ${Math.round(tt/k)}ms max ${Math.round(mx)} clues ${(cl/k/(n*n)).toFixed(2)} bad ${bad}`;
+  out.push(line); o.textContent += line + "\n";
+}
+window.done = true; }, 50);
+</script>
