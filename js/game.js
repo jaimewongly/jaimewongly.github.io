@@ -560,7 +560,7 @@
       fx.innerHTML = `<g transform="translate(110 ${BOT - 10})">${h}</g>`;
     };
     const finish = () => { yz.removeAttribute("transform"); yz.style.visibility = ""; lines.innerHTML = ""; fx.innerHTML = ""; host.style.transform = ""; };
-    let burstAt = 0;
+    let burstAt = 0, hopBuzzed = false;
     const step = (now) => {
       if (my !== yzGen || !host.isConnected) return;
       if (win.hidden) { finish(); return; }
@@ -579,7 +579,8 @@
       if (c > 0 && c < 260) { const k = Math.sin(Math.min(1, c / 260) * Math.PI) * (c < 130 ? 1 : 0.7);
         host.style.transformOrigin = "50% 100%"; host.style.transform = `scale(${(1 + 0.07 * k).toFixed(3)}, ${(1 - 0.09 * k).toFixed(3)})`; }
       else host.style.transform = "";
-      if (t >= FALL && !burstAt) { burstAt = now; burst(); }
+      if (t >= FALL && !burstAt) { burstAt = now; burst(); buzz("heavy"); }   // the yuzu hits Capy's head: a big thud
+      if (t >= FALL + SQ + HOP && !hopBuzzed) { hopBuzzed = true; buzz("light"); }   // its little hop lands again
       if (burstAt) {
         const b = (now - burstAt) / 420;
         if (b >= 1) fx.innerHTML = "";
