@@ -418,9 +418,11 @@
     // Sky Full of Fireworks, Jaime's Sound Lab pick, starts with the finale (below) so its booms land
     // with the bursts; started once (a skip before then starts it with the card)
     let sounded = false;
-    // the fireworks' booms (Sky Full of Fireworks starts 10 ms in), the last and biggest one heavy
-    const fireSound = () => { if (!sounded) { sounded = true; SND.win();
-      [['light', 0.49], ['light', 0.89], ['medium', 1.54], ['heavy', 2.04]].forEach(([k, at]) => SND.buzz(k, at)); } };
+    // the finale's first beat (every lantern flares at once, on the first mortar thump), then the fireworks'
+    // booms (Sky Full of Fireworks starts 10 ms in), the last and biggest one heavy
+    const fireSound = () => { if (!sounded) { sounded = true;
+      [['medium', 0.01], ['light', 0.49], ['light', 0.89], ['light', 1.16], ['medium', 1.54], ['heavy', 2.04]].forEach(([k, at]) => SND.buzz(k, at));
+      SND.win(); } };
     // tap or key during the show: straight to the lit board and the card
     armSkip(() => {
       winTimers.forEach(clearTimeout); winTimers = [];
@@ -482,7 +484,8 @@
     // mortar thump); the bursts go off on its booms. js/winsound.js fires rockets at 0, 0.35, 0.7, 1.0
     // and 1.4 s that burst at + 0.03 + rise: 0.48, 0.88, 1.15, 1.53 and 2.03 s (the last one the big one).
     const t1 = Math.max(maxD * STEP + 450, chaseEnd + 40);
-    later(t1, () => { toDusk(); lampSq.forEach((i) => flare(i, true)); skyFlight(); fireSound(); });
+    // (the sound and its buzzes start first: the bursts below are timed from now, not from after the drawing)
+    later(t1, () => { fireSound(); toDusk(); lampSq.forEach((i) => flare(i, true)); skyFlight(); });
     const BOOMS = [[480, 2], [880, 3], [1150, 2], [1530, 3], [2030, 4]];   // [ms after the sound starts, bursts]
     let k = 0, lastBurst = 0;
     for (const [b, count] of BOOMS) for (let j = 0; j < count; j++, k++) {
