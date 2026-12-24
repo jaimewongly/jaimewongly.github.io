@@ -40,7 +40,7 @@ window.KIT_ART = (() => {
     const im = new Image();
     im.onload = () => { (SP[w] = SP[w] || {})[k] = { im, ax, ay, w: im.naturalWidth || im.width, h: im.naturalHeight || im.height }; res(); };
     im.onerror = () => res();
-    im.src = 'img/' + src + '?v=tg10';
+    im.src = 'img/' + src + '?v=tg11';
   })))).then(() => { if (onReady) onReady(); });
   const has = (T, k) => !!(SP[T.id] && SP[T.id][k]);
   function sp(ctx, T, k, x, y, s = 1, rot = 0, sy) {

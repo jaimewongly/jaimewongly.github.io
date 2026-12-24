@@ -148,7 +148,11 @@ window.SND = (() => {
   // heard most, at the house -32; the wins no more than about 11 dB above)
   const LAB_LEVEL = { tap: 1.8, putt: 2.2, wall: 2.4, cog: 1.5, cone: 2.6, bob: 1.8, door: 2.2, sink: 1.6, cuckoo: 1.6,
     bong: 1.2, win: 1.3, card: 1.5, cancel: 2.0, tick: 2.4, hit: 2.0, note: 1.6, whoosh: 2.2, splash: 2.0, voice: 1.6,
-    chuff: 2.0, ding: 1.4, plop: 1.8, amb: 1.0 };
+    chuff: 4.0, ding: 1.4, plop: 1.8, amb: 1.0 };
+  // loudness pass (sound-lab volume check, main sounds near -32): per-voice trims for the kit's bumps and each
+  // world's ambience, so every world sits at the same level
+  const HIT_K = { clink: 0.72, bonk: 0.72, knock: 1.6, paper: 2.0, whoosh: 2.5, thup: 1.3, toot: 1.3, splash: 1.3 };
+  const AMB_K = { tree: 2.4, fair: 2.3, train: 1.3, harbour: 1.3, castle: 0.6, choc: 0.63, tea: 0.85, space: 0.75 };
 
   // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
   // A buzz fires when its note starts (OFFSET = lab()'s own lead-in). Buzzes follow their own switch, not the sound
@@ -203,7 +207,7 @@ window.SND = (() => {
     wall(imp, rail = 'wood') {
       const k = Math.max(0.25, Math.min(1, imp / 600));
       const R = { wood: [300, 190, 1500], soft: [220, 150, 900], stone: [380, 240, 1900], metal: [520, 360, 2600], cushion: [180, 130, 700] }[rail] || [300, 190, 1500];
-      lab(LAB_LEVEL.wall, (v) => {
+      lab(LAB_LEVEL.wall * 1.4, (v) => {
         v.tone({ f: R[0], to: R[1], glide: 0.05, dur: 0.07, vol: 0.09 * k, type: 'triangle', lp: R[2] });
         v.noise({ filter: 'lowpass', f: R[2] * 0.8, dur: 0.04, vol: 0.03 * k });
         if (rail === 'metal') v.bell({ f: LN.E6, vol: 0.02 * k, parts: LINST.glock, len: 0.2, wet: 0.1 });
@@ -211,7 +215,7 @@ window.SND = (() => {
     },
     // the kit's bump voices, named by each world (world.sounds)
     hit(style, imp = 300) {
-      const k = Math.max(0.35, Math.min(1, imp / 500));
+      const k = Math.max(0.35, Math.min(1, imp / 500)) * (HIT_K[style] || 1);
       lab(LAB_LEVEL.hit, (v) => {
         switch (style) {
           case 'clink': v.bell({ f: LN.A5, vol: 0.08 * k, parts: LINST.glock, len: 0.35, wet: 0.2 }); v.tone({ f: 420, to: 300, dur: 0.05, vol: 0.05 * k, type: 'triangle', lp: 2000 }); break;
@@ -276,7 +280,7 @@ window.SND = (() => {
     },
     // each world's quiet background, a little sound now and then while you putt (never loud, never often)
     amb(kind) {
-      lab(LAB_LEVEL.amb, (v) => {
+      lab(LAB_LEVEL.amb * (AMB_K[kind] || 1), (v) => {
         if (kind === 'train') {   // a far-off train going by: a few soft chuffs and a distant two-note whistle
           for (let i = 0; i < 4; i++) v.noise({ at: i * 0.32, filter: 'bandpass', f: 700, to: 420, glide: 0.1, dur: 0.12, vol: 0.022, q: 0.8, attack: 0.02 });
           [[LN.A5, 1.4], [LN.F5, 1.4]].forEach(([f]) => v.tone({ at: 1.4, f, dur: 0.6, vol: 0.012, type: 'triangle', lp: 1800, attack: 0.08, wet: 0.6 }));

@@ -10,7 +10,7 @@
   const AIM = { MAX_PX: 150, DEAD_PX: 14 };
   const SKIP_AFTER = 3;                          // an optional Skip hole shows from par + 3 (never forced)
 
-  // ---------- the nine worlds on the map (Clock world first; the rest are on their way) ----------
+  // ---------- the nine worlds on the map (Clock world first) ----------
   // sign art and spots come from the artist's manifest (img/manifest.json: worldOrder + mapPositions)
   const MAP = [
     { id: 'clock', sign: 'clock', name: 'Cuckoo Workshop' }, { id: 'train', sign: 'train', name: 'Train station' },
@@ -101,14 +101,14 @@
   }
 
   // ---------- the header ornament: a little cuckoo house whose bird pops out on a sink ----------
-  $('orn').innerHTML = `<img src="img/clock/header-cuckoo-house.svg?v=tg10" alt="">
+  $('orn').innerHTML = `<img src="img/clock/header-cuckoo-house.svg?v=tg11" alt="">
     <svg viewBox="0 0 36 40" aria-hidden="true"><g class="orn-bird"><circle cx="18" cy="14" r="5.2" fill="#c99560" stroke="${O}" stroke-width="1.6"/><path d="M16.6 14.6 18 16.8l1.4-2.2Z" fill="#ffad5c" stroke="${O}" stroke-width="1"/><ellipse cx="16" cy="12.6" rx=".9" ry="1.4" fill="${O}"/><ellipse cx="20" cy="12.6" rx=".9" ry="1.4" fill="${O}"/></g></svg>`;
   // the header's little ornament: the cuckoo house, or each world's own (train signal, chocolate, acorn...)
   const ORN_HOME = $('orn').innerHTML;
   function setOrn(W) {
     const src = W && W.header;
-    $('orn').innerHTML = src ? `<img src="${src}?v=tg10" alt="">` : ORN_HOME;
-    document.querySelector('.card-house').src = (src || 'img/clock/header-cuckoo-house.svg') + '?v=tg10';
+    $('orn').innerHTML = src ? `<img src="${src}?v=tg11" alt="">` : ORN_HOME;
+    document.querySelector('.card-house').src = (src || 'img/clock/header-cuckoo-house.svg') + '?v=tg11';
   }
   function ornPop() { const o = $('orn'); o.classList.remove('orn-pop'); void o.offsetWidth; if (!REDUCED) o.classList.add('orn-pop'); }
 
@@ -189,7 +189,7 @@
       b.style.left = x + 'px'; b.style.top = y - 84 + 'px';
       let note = 'On its way';
       if (ready) { const w = wsave(m.id); note = w.at > 0 && w.at < 9 ? `Hole ${w.at + 1} of 9` : w.best ? `Best: ${w.best}` : '9 holes'; }
-      b.innerHTML = `<img src="img/ui/sign-${m.sign}.svg?v=tg10" alt=""><span>${m.name}</span><span class="w-note">${note}</span>`;
+      b.innerHTML = `<img src="img/ui/sign-${m.sign}.svg?v=tg11" alt=""><span>${m.name}</span><span class="w-note">${note}</span>`;
       if (ready) { b.setAttribute('aria-label', `${m.name}, ${note}`); b.addEventListener('click', () => { SND.tap(); startWorld(m.id); }); }
       box.appendChild(b);
     });
