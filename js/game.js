@@ -113,26 +113,35 @@
 
   // ---------- drawing the board ----------
   const dotXY = v => [(v % T.D) * U, Math.floor(v / T.D) * U];
+  const PL = 0.8, PEG = 1.05;   // art: half the width of a wooden plank, and a peg's radius (board units)
   let gen = 0;   // goes up with every new board, so timers from an old win leave the new board alone
   function buildBoard() {
     gen++;
     const W = n * U + 2 * M, svg = $("svg");
     svg.setAttribute("viewBox", `${-M} ${-M} ${W} ${W}`);
-    let cellsS = "", cluesS = "", crosses = "", dots = "", flashes = "", lines = "";
+    let cellsS = "", cluesS = "", crosses = "", dots = "", flashes = "", lines = "", decor = "";
+    // a steady pick for each empty square, so the same puzzle always grows the same tufts and daisies
+    const matPick = k => { let h = Math.imul(k + 17, 73856093) ^ Math.imul(n + 5, 19349663); h = Math.imul(h ^ (h >>> 13), 1274126177); return (h ^ (h >>> 16)) >>> 0; };
     for (let k = 0; k < n * n; k++) {
       const r = Math.floor(k / n), c = k % n;
       cellsS += `<rect class="cellbg" data-k="${k}" x="${c * U}" y="${r * U}" width="${U}" height="${U}"/>`;
       if (clues[k] >= 0) cluesS += `<text class="clue" data-k="${k}" x="${c * U + U / 2}" y="${r * U + U / 2 + .3}">${clues[k]}</text>`;
+      else {   // the play mat: a grass tuft or a daisy in some of the squares with no number (art only)
+        const h = matPick(k), x = c * U + 3.2 + (h >>> 4) % 4, y = r * U + 3.6 + (h >>> 8) % 4;
+        if (h % 3 === 0) decor += `<path class="tuft" d="M${x - .9} ${y}l.45-1.15M${x} ${y}v-1.5M${x + .9} ${y}l-.45-1.15"/>`;
+        else if (h % 3 === 1 && h % 2) decor += `<g class="daisy"><circle cx="${x - .55}" cy="${y}" r=".42"/><circle cx="${x + .55}" cy="${y}" r=".42"/><circle cx="${x}" cy="${y - .55}" r=".42"/><circle cx="${x}" cy="${y + .55}" r=".42"/><circle class="eye" cx="${x}" cy="${y}" r=".36"/></g>`;
+      }
     }
     for (let e = 0; e < T.E; e++) {
       const [x1, y1] = dotXY(T.ends[e][0]), [x2, y2] = dotXY(T.ends[e][1]), mx = (x1 + x2) / 2, my = (y1 + y2) / 2, s = 1.3;
       const seg = `x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"`;
       flashes += `<line class="flash" data-e="${e}" ${seg}/>`;
-      lines += `<line class="bl" data-e="${e}" ${seg}/>`;
+      // a plain wooden plank between two pegs (flat wood, the house outline); the pegs sit on top of its ends
+      lines += `<rect class="bl" data-e="${e}" x="${Math.min(x1, x2) - PL}" y="${Math.min(y1, y2) - PL}" width="${Math.abs(x2 - x1) + 2 * PL}" height="${Math.abs(y2 - y1) + 2 * PL}" rx="${PL}"/>`;
       crosses += `<path class="cross" data-e="${e}" d="M${mx - s} ${my - s}L${mx + s} ${my + s}M${mx + s} ${my - s}L${mx - s} ${my + s}"/>`;
     }
-    for (let v = 0; v < T.V; v++) { const [x, y] = dotXY(v); dots += `<circle class="ring" data-v="${v}" cx="${x}" cy="${y}" r="2"/><circle class="dot" data-v="${v}" cx="${x}" cy="${y}" r=".55"/>`; }
-    svg.innerHTML = `<rect x="${-M}" y="${-M}" width="${W}" height="${W}" fill="transparent"/><g>${cellsS}</g><g>${cluesS}</g><g>${flashes}</g><g>${crosses}</g><g>${dots}</g><g id="t-b">${lines}</g><g id="t-o"></g><g id="t-f"></g><g id="t-s"></g><g id="runner-layer"></g>`;
+    for (let v = 0; v < T.V; v++) { const [x, y] = dotXY(v); dots += `<circle class="ring" data-v="${v}" cx="${x}" cy="${y}" r="2"/><circle class="dot" data-v="${v}" cx="${x}" cy="${y}" r="${PEG}"/>`; }
+    svg.innerHTML = `<rect x="${-M}" y="${-M}" width="${W}" height="${W}" fill="transparent"/><g>${cellsS}</g><g class="decor">${decor}</g><g>${cluesS}</g><g>${flashes}</g><g>${crosses}</g><g id="t-b">${lines}</g><g>${dots}</g><g id="t-o"></g><g id="t-f"></g><g id="t-s"></g><g id="runner-layer"></g>`;
     const pick = (sel, attr, len) => { const a = new Array(len); svg.querySelectorAll(sel).forEach(x => a[+x.dataset[attr]] = x); return a; };
     el = { cell: pick(".cellbg", "k", n * n), clue: pick(".clue", "k", n * n), lo: [], lf: [], sl: [], bl: pick(".bl", "e", T.E),
       cross: pick(".cross", "e", T.E), flash: pick(".flash", "e", T.E), dot: pick(".dot", "v", T.V), ring: pick(".ring", "v", T.V) };
@@ -825,11 +834,11 @@
     cross: [10, 25], LOOP: 11 };
   function demoSVG() {
     const { nums, pts, cross } = DEMO;
-    let s = `<svg viewBox="-6 -6 42 42"><rect x="-6" y="-6" width="42" height="42" rx="6" fill="#fbf4e6"/>`;
+    let s = `<svg viewBox="-6 -6 42 42"><rect class="dmat" x="-5.4" y="-5.4" width="40.8" height="40.8" rx="5"/>`;
     nums.forEach((row, r) => row.forEach((q, c) => { s += `<text class="clue dclue" x="${c * 10 + 5}" y="${r * 10 + 5.3}">${q}</text>`; }));
-    for (let r = 0; r <= 3; r++) for (let c = 0; c <= 3; c++) s += `<circle class="dot" cx="${c * 10}" cy="${r * 10}" r=".55"/>`;
     const d = "M" + pts.map(p => p.join(" ")).join("L") + "Z";
-    s += `<path id="d-line" class="dline" pathLength="100" d="${d}"/>`;
+    s += `<path class="dline dline-o" pathLength="100" d="${d}"/><path id="d-line" class="dline" pathLength="100" d="${d}"/>`;
+    for (let r = 0; r <= 3; r++) for (let c = 0; c <= 3; c++) s += `<circle class="dot" cx="${c * 10}" cy="${r * 10}" r="${PEG}"/>`;
     s += `<circle id="d-press" class="dpress" cx="${cross[0]}" cy="${cross[1]}" r="2.6"/>`;
     s += `<path id="d-cross" class="cross on" d="M${cross[0] - 1.3} ${cross[1] - 1.3}L${cross[0] + 1.3} ${cross[1] + 1.3}M${cross[0] + 1.3} ${cross[1] - 1.3}L${cross[0] - 1.3} ${cross[1] + 1.3}"/>`;
     // the real track, one piece per side of the loop (same look as the board: grey rails, wooden slats on top)
@@ -862,6 +871,8 @@
     const line = svgD.querySelector("#d-line");
     line.style.strokeDashoffset = 100 - 100 * ease(clamp((t - DRAW[0]) / (DRAW[1] - DRAW[0])));
     line.style.opacity = t < DROP + L * STEP ? 1 : 0;
+    const lineO = svgD.querySelector(".dline-o");   // the plank's outline draws along with it
+    if (lineO) { lineO.style.strokeDashoffset = line.style.strokeDashoffset; lineO.style.opacity = line.style.opacity; }
     // a long-press: a little ring, then the cross; crosses tidy away on the win, as in the game
     const pr = clamp((t - PRESS) / 0.45);
     const press = svgD.querySelector("#d-press");
