@@ -24,8 +24,9 @@ button { font-family: inherit; color: inherit; }
 .hf { --hf-title: var(--accent); }
 .hf-orn { left: -18px; top: -20px; width: 38px; height: 38px; animation: hf-sway 3.2s ease-in-out infinite; transform-origin: 50% 90%; }
 .screen { width: 100%; max-width: 560px; margin: 0 auto; padding: 4px max(10px, env(safe-area-inset-right)) max(24px, calc(env(safe-area-inset-bottom) + 12px)) max(10px, env(safe-area-inset-left)); }
-/* house top spacing (2026-12-23): the title plate starts 26px below the notch, the same in every game */
-body > .hf { padding-top: max(26px, calc(env(safe-area-inset-top) + 26px)); }
+/* house top spacing (2026-12-23): under a notch the title plate starts 26px below it; with no notch the header keeps its own spacing */
+body > .hf { padding-top: max(14px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))); }
+@media (min-width: 700px) { body > .hf { padding-top: max(18px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))); } }
 
 /* ---------- shared bits ---------- */
 .big, .soft {
