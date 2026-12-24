@@ -238,5 +238,245 @@
   "silhouette": "armoured",
   "svg": "beetles/desert-blue.svg",
   "face": true
+ },
+ {
+  "id": "ladybird-pink",
+  "name": "Pink spotted ladybird",
+  "line": "Rosy pink, and fond of a little pollen.",
+  "silhouette": "tiny",
+  "svg": "beetles/ladybird-pink.svg",
+  "face": true
+ },
+ {
+  "id": "ladybird-eyed",
+  "name": "Eyed ladybird",
+  "line": "Every spot wears a little ring.",
+  "silhouette": "tiny",
+  "svg": "beetles/ladybird-eyed.svg",
+  "face": true
+ },
+ {
+  "id": "ladybird-steel",
+  "name": "Steel-blue ladybird",
+  "line": "No spots at all, just a deep blue shine.",
+  "silhouette": "tiny",
+  "svg": "beetles/ladybird-steel.svg",
+  "face": true
+ },
+ {
+  "id": "giraffe-stag",
+  "name": "Giraffe stag beetle",
+  "line": "The longest jaws of any stag beetle.",
+  "silhouette": "horned",
+  "svg": "beetles/giraffe-stag.svg",
+  "face": true
+ },
+ {
+  "id": "elephant",
+  "name": "Elephant beetle",
+  "line": "Big, gentle and covered in soft fuzz.",
+  "silhouette": "horned",
+  "svg": "beetles/elephant.svg",
+  "face": true
+ },
+ {
+  "id": "five-horned",
+  "name": "Five-horned rhinoceros beetle",
+  "line": "Why stop at one horn? It has five.",
+  "silhouette": "horned",
+  "svg": "beetles/five-horned.svg",
+  "face": true
+ },
+ {
+  "id": "rainbow-scarab",
+  "name": "Rainbow scarab",
+  "line": "A dung beetle dressed in every colour.",
+  "silhouette": "horned",
+  "svg": "beetles/rainbow-scarab.svg",
+  "face": true
+ },
+ {
+  "id": "christmas",
+  "name": "Christmas beetle",
+  "line": "Turns up every December, right on time.",
+  "silhouette": "round",
+  "svg": "beetles/christmas.svg",
+  "face": true
+ },
+ {
+  "id": "japanese",
+  "name": "Japanese beetle",
+  "line": "Copper wings and a row of white tufts.",
+  "silhouette": "oval",
+  "svg": "beetles/japanese.svg",
+  "face": true
+ },
+ {
+  "id": "cockchafer",
+  "name": "Cockchafer",
+  "line": "Wears two little fans on its head.",
+  "silhouette": "fan-feelered",
+  "svg": "beetles/cockchafer.svg",
+  "face": true
+ },
+ {
+  "id": "sun",
+  "name": "Sun beetle",
+  "line": "Yellow as sunshine, and loves a ripe banana.",
+  "silhouette": "broad",
+  "svg": "beetles/sun.svg",
+  "face": true
+ },
+ {
+  "id": "fiddler",
+  "name": "Fiddler beetle",
+  "line": "Has green fiddles painted on its back.",
+  "silhouette": "broad",
+  "svg": "beetles/fiddler.svg",
+  "face": true
+ },
+ {
+  "id": "glorious",
+  "name": "Glorious scarab",
+  "line": "Bright green, with stripes of silver.",
+  "silhouette": "round",
+  "svg": "beetles/glorious.svg",
+  "face": true
+ },
+ {
+  "id": "harlequin",
+  "name": "Harlequin beetle",
+  "line": "Front legs longer than its whole body.",
+  "silhouette": "long-armed",
+  "svg": "beetles/harlequin.svg",
+  "face": true
+ },
+ {
+  "id": "starry-sky",
+  "name": "Starry sky beetle",
+  "line": "Wears the night sky on its back.",
+  "silhouette": "long",
+  "svg": "beetles/starry-sky.svg",
+  "face": true
+ },
+ {
+  "id": "jewel-spotted",
+  "name": "Eight-spotted jewel beetle",
+  "line": "Deep blue, with eight buttons of gold.",
+  "silhouette": "long",
+  "svg": "beetles/jewel-spotted.svg",
+  "face": true
+ },
+ {
+  "id": "click",
+  "name": "Eyed click beetle",
+  "line": "Two pretend eyes, and a click that flips it over.",
+  "silhouette": "long",
+  "svg": "beetles/click.svg",
+  "face": true
+ },
+ {
+  "id": "rove",
+  "name": "Devil's coach horse",
+  "line": "Lifts its tail when it wants to look brave.",
+  "silhouette": "long-tailed",
+  "svg": "beetles/rove.svg",
+  "face": true
+ },
+ {
+  "id": "violet-ground",
+  "name": "Violet ground beetle",
+  "line": "Black as night with a violet edge.",
+  "silhouette": "slim",
+  "svg": "beetles/violet-ground.svg",
+  "face": true
+ },
+ {
+  "id": "net-winged",
+  "name": "Net-winged beetle",
+  "line": "Orange wings, woven like a net.",
+  "silhouette": "flared",
+  "svg": "beetles/net-winged.svg",
+  "face": true
+ },
+ {
+  "id": "bombardier",
+  "name": "Bombardier beetle",
+  "line": "Goes pop when startled.",
+  "silhouette": "slim",
+  "svg": "beetles/bombardier.svg",
+  "face": true
+ },
+ {
+  "id": "burying",
+  "name": "Burying beetle",
+  "line": "Black and orange, with a very keen nose.",
+  "silhouette": "banded",
+  "svg": "beetles/burying.svg",
+  "face": true
+ },
+ {
+  "id": "colorado",
+  "name": "Colorado beetle",
+  "line": "Ten neat stripes and a taste for potatoes.",
+  "silhouette": "round",
+  "svg": "beetles/colorado.svg",
+  "face": true
+ },
+ {
+  "id": "acorn-weevil",
+  "name": "Acorn weevil",
+  "line": "Its snout is a drill for acorns.",
+  "silhouette": "snouted",
+  "svg": "beetles/acorn-weevil.svg",
+  "face": true
+ },
+ {
+  "id": "tortoise-target",
+  "name": "Target tortoise beetle",
+  "line": "Wears a bullseye under a see-through shell.",
+  "silhouette": "flat",
+  "svg": "beetles/tortoise-target.svg",
+  "face": true
+ },
+ {
+  "id": "tortoise-teddy",
+  "name": "Clavate tortoise beetle",
+  "line": "Carries a teddy bear on its back.",
+  "silhouette": "flat",
+  "svg": "beetles/tortoise-teddy.svg",
+  "face": true
+ },
+ {
+  "id": "pie-dish",
+  "name": "Pie-dish beetle",
+  "line": "Shaped like a pie, crust and all.",
+  "silhouette": "flat",
+  "svg": "beetles/pie-dish.svg",
+  "face": true
+ },
+ {
+  "id": "diving",
+  "name": "Great diving beetle",
+  "line": "Rows underwater with two little oars.",
+  "silhouette": "paddling",
+  "svg": "beetles/diving.svg",
+  "face": true
+ },
+ {
+  "id": "whirligig",
+  "name": "Whirligig beetle",
+  "line": "Spins in circles on top of the pond.",
+  "silhouette": "tiny",
+  "svg": "beetles/whirligig.svg",
+  "face": true
+ },
+ {
+  "id": "trilobite",
+  "name": "Trilobite beetle",
+  "line": "Looks like a tiny fossil come to life.",
+  "silhouette": "flat",
+  "svg": "beetles/trilobite.svg",
+  "face": true
  }
 ]
