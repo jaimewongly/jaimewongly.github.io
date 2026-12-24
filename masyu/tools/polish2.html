@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=375">
+<title>Breezy Blimp: polish options</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; width: 375px; background: #fffaf3; font-family: "Fredoka", system-ui, sans-serif; color: #5a4636; }
+  .wrap { padding: 14px 12px; }
+  h1 { margin: 0; font-size: 23px; font-weight: 600; color: #e07a48; }
+  h2 { margin: 12px 0 6px; font-size: 16px; font-weight: 600; }
+  p.sub { margin: 3px 0 4px; font-size: 13.5px; line-height: 1.3; color: #85705f; }
+  .blimps { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .bl { background: #cfe8f6; border: 2.5px solid #7a4e32; border-radius: 14px; text-align: center; padding: 6px 4px 5px; font-size: 13px; }
+  .bl svg { width: 100%; height: 62px; display: block; }
+  .bl b { display: block; font-weight: 600; font-size: 14px; }
+  .opt { border: 2.5px solid #7a4e32; border-radius: 16px; overflow: hidden; margin-bottom: 9px; display: flex; box-shadow: 0 3px 0 #e3cdb4; }
+  .scene { flex: 0 0 196px; height: 186px; display: grid; place-items: center; }
+  .scene svg { width: 168px; height: 168px; display: block; border: 2.5px solid #7a4e32; border-radius: 12px; }
+  .cap { padding: 8px 10px; background: #fffaf3; border-left: 2.5px solid #7a4e32; }
+  .cap b { font-size: 15px; font-weight: 600; display: flex; gap: 6px; align-items: center; }
+  .cap b i { font-style: normal; display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; background: #e07a48; color: #fff; font-size: 12.5px; flex: none; }
+  .cap span { display: block; margin-top: 3px; font-size: 12.5px; color: #85705f; line-height: 1.3; }
+  .pgA { background: #e4f1fa url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='%23f3f9fd'%3E%3Cpath d='M14 40a7 7 0 0 1 3-13a9 9 0 0 1 17-3a7 7 0 0 1 4 16z'/%3E%3Cpath d='M92 118a6 6 0 0 1 2-11a8 8 0 0 1 15-2a6 6 0 0 1 3 13z'/%3E%3C/g%3E%3C/svg%3E"); }
+  .pgB { background: #fde8dc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23fff4ec'%3E%3Cpath d='M14 40a7 7 0 0 1 3-13a9 9 0 0 1 17-3a7 7 0 0 1 4 16z'/%3E%3C/g%3E%3Ccircle cx='90' cy='80' r='3' fill='%23f6cdb8'/%3E%3Ccircle cx='60' cy='20' r='2' fill='%23f6cdb8'/%3E%3C/svg%3E"); }
+  .pgC { background-color: #e6f4ee; background-image: repeating-linear-gradient(0deg, #e6f4ee 0 26px, #eef8f3 26px 52px); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Breezy Blimp: polish options</h1>
+  <h2>The blimp</h2>
+  <div class="blimps" id="blimps"></div>
+  <h2>Board and background</h2>
+  <p class="sub">A keeps today's board and adds faces to every cloud. B and C try new skies.</p>
+  <div id="opts"></div>
+</div>
+<script src="../js/art.js"></script>
+<script src="../js/engine.js"></script>
+<script>
+const O = "#7a4e32", A = ART, S = 40;
+const f = (v) => +v.toFixed(2);
+// chubby: a rounder, shorter body with rounded fins
+function chubby() {
+  return `<path d="M-10 -2Q-18 -10 -17 -5L-12 0L-17 5Q-18 10 -10 2Z" fill="#8fd0c8" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>` +
+    `<rect x="-3" y="7" width="8" height="4.5" rx="2" fill="#fffaf0" stroke="${O}" stroke-width="1.3"/>` +
+    `<ellipse cx="0" cy="0" rx="12.5" ry="8.8" fill="#ffbe85" stroke="${O}" stroke-width="1.8"/>` +
+    `<path d="M-3.5 -8.2Q-5.5 0 -3.5 8.2" fill="none" stroke="#fffaf0" stroke-width="2"/>` +
+    `<ellipse cx="4.5" cy="-1.4" rx="1" ry="1.5" fill="${O}"/><ellipse cx="8.8" cy="-1.4" rx="1" ry="1.5" fill="${O}"/>` +
+    `<ellipse cx="3" cy="2" rx="1.6" ry="1" fill="#ffb0c0"/><ellipse cx="10.4" cy="2" rx="1.4" ry="1" fill="#ffb0c0"/>` +
+    `<path d="M5.6 1.8q1.1 1.2 2.2 0" fill="none" stroke="${O}" stroke-width=".8" stroke-linecap="round"/>`;
+}
+// detailed: a longer gondola with portholes, a little propeller and a striped band
+function detailed() {
+  return `<path d="M-12 -1L-17 -7L-14 0L-17 7L-12 1Z" fill="#8fd0c8" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/>` +
+    `<path d="M-17.5 -4.5V4.5" stroke="${O}" stroke-width="1.4" stroke-linecap="round"/><ellipse cx="-17.5" cy="-4" rx="1.3" ry="3" fill="#fffaf0" stroke="${O}" stroke-width="1"/><ellipse cx="-17.5" cy="4" rx="1.3" ry="3" fill="#fffaf0" stroke="${O}" stroke-width="1"/>` +
+    `<rect x="-6" y="5.5" width="13" height="4.5" rx="2" fill="#fffaf0" stroke="${O}" stroke-width="1.3"/><circle cx="-2.5" cy="7.8" r=".9" fill="#8fd0c8"/><circle cx=".5" cy="7.8" r=".9" fill="#8fd0c8"/><circle cx="3.5" cy="7.8" r=".9" fill="#8fd0c8"/>` +
+    `<ellipse cx="0" cy="0" rx="14" ry="7.2" fill="#ffbe85" stroke="${O}" stroke-width="1.7"/>` +
+    `<path d="M-6 -6.8Q-8 0 -6 6.8M-1.5 -7.2Q-3.5 0 -1.5 7.2" fill="none" stroke="#f59a62" stroke-width="2.2"/>` +
+    `<ellipse cx="6" cy="-1" rx=".9" ry="1.4" fill="${O}"/><ellipse cx="10" cy="-1" rx=".9" ry="1.4" fill="${O}"/>` +
+    `<ellipse cx="4.6" cy="2" rx="1.5" ry=".9" fill="#ffb0c0"/><path d="M7 1.6q1 1.1 2 0" fill="none" stroke="${O}" stroke-width=".8"/>`;
+}
+const BL = [["Today", "as it is now", A.blimp(1)], ["Chubby", "rounder, softer fins", chubby()], ["Detailed", "propeller, portholes, stripes", detailed()]];
+document.getElementById("blimps").innerHTML = BL.map(([n, d, g]) => `<div class="bl"><svg viewBox="-22 -13 42 26">${g}</svg><b>${n}</b>${d}</div>`).join("");
+
+// one 6x6 puzzle, part-drawn, in a given sky
+let p = null; for (let s = 11; !p; s++) p = MASYU.generate(6, "easy", s);
+const G = MASYU.grid(6);
+function board(sky, faces) {
+  const c = A.colors, keep = { ...c };
+  Object.assign(c, sky);
+  const cx = (i) => (i % 6) * S + S / 2, cy = (i) => Math.floor(i / 6) * S + S / 2;
+  let g = `<rect width="240" height="240" fill="${c.board}"/>`;
+  for (let k = 1; k < 6; k++) g += `<path d="M${k * S} 0V240M0 ${k * S}H240" stroke="${c.gridLine}" stroke-width="1.2"/>`;
+  for (let i = 0; i < 36; i++) g += `<circle cx="${cx(i)}" cy="${cy(i)}" r="2.2" fill="${c.dot}"/>`;
+  let d = "", n = 0;
+  p.solution.forEach((v, e) => { if (v && n++ % 5 < 3) { const [a, b] = G.edgeCells[e]; d += `M${cx(a)} ${cy(a)}L${cx(b)} ${cy(b)}`; } });
+  g += A.trail(d, false);
+  p.beads.forEach((t, i) => {
+    if (!t) return;
+    if (t === 1 && faces) { const dk = c.darkBead; c.darkBead = c.lightBead; g += A.bead(2, cx(i), cy(i), 18); c.darkBead = dk; }
+    else g += A.bead(t, cx(i), cy(i), 18);
+  });
+  const bc = [26, 27, 32, 8, 9].find((i) => !p.beads[i]);
+  g += `<g transform="translate(${cx(bc)} ${cy(bc)})">${A.blimp(1.15)}</g>`;
+  Object.assign(c, keep);
+  return `<svg viewBox="0 0 240 240">${g}</svg>`;
+}
+const OPTS = [
+  ["pgA", "Today's sky, faces on every cloud", "white clouds get the same sleepy face and cheeks as the rain clouds", {}, true],
+  ["pgB", "Sunset sky", "a peach board with lilac rain clouds, on a warm apricot page", { board: "#ffe6d4", gridLine: "#f8d3bb", trail: "#fff1e6", darkBead: "#a99ac4" }, false],
+  ["pgC", "Minty morning", "a fresh mint board, no grid lines, on soft mint stripes", { board: "#d6f0e6", gridLine: "#d6f0e6", trail: "#eaf8f2" }, false],
+];
+document.getElementById("opts").innerHTML = OPTS.map(([cls, name, note, sky, faces], i) =>
+  `<div class="opt"><div class="scene ${cls}">${board(sky, faces)}</div><div class="cap"><b><i>${"ABC"[i]}</i>${name}</b><span>${note}</span></div></div>`).join("");
+</script>
+</body>
+</html>
