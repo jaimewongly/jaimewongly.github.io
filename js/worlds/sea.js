@@ -1,4 +1,4 @@
-// Underwater Aquarium (world 15): Mochi's aquarium, in her round diving helmet. Nine holes on the sandy floor of a
+// Underwater Aquarium (world 15): Lenteja's aquarium, in her round diving helmet (she took over from Mochi, who retired on 2026-12-24). Nine holes on the sandy floor of a
 // big friendly tank: bubble columns that lift the ball up the screen, currents that push it along, a giant clam that
 // opens and shuts (roll through while it's open), fish swimming across (from Fish Tanks), coral and smooth rocks.
 // This world brings its own look (KIT_ART.addWorld), sounds and win, so it lives in this one file.
@@ -129,9 +129,9 @@
   }
 
   W.sea = {
-    id: 'sea', order: 15, name: 'Underwater Aquarium', mapName: 'Aquarium', tag: 'bubbles, currents and fish', caddie: 'mochi', sign: 'sea', header: 'img/sea/sea-header.svg',
+    id: 'sea', order: 15, name: 'Underwater Aquarium', mapName: 'Aquarium', tag: 'bubbles, currents and fish', caddie: 'lenteja', caddieArt: 'img/sea/lenteja-sea-win.svg', sign: 'sea', header: 'img/sea/sea-header.svg',
     wall: { color: '#5fa8c4', deep: '#4d93ae', img: 'img/sea/sea-wall.svg' },
-    hello: 'Welcome to the aquarium! Mochi will hold the flag for you.',
+    hello: 'Welcome to the aquarium! Lenteja will hold the flag for you.',
     ace: 'A hole in one! Fin-tastic!', finish: 'Finish the aquarium', sinkVoice: 'bell', rail: 'soft',
     cheers: ['Hooray!', 'Fin-tastic!', 'Into the shell!', 'Lovely putt!', 'Bubbly!'],
     dropLines: ['Oops! Here it is again.'],
