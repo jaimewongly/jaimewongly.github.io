@@ -53,8 +53,9 @@ button:disabled { cursor: default; }
 /* ---------- house header: the shared house title plate (css/house-frame.css) ---------- */
 .top {
   position: sticky; top: 0; z-index: 20;
-  background: var(--bg); padding-top: max(26px, calc(env(safe-area-inset-top) + 26px));  /* the house top gap below the notch */
+  background: var(--bg); padding-top: max(8px, calc(env(safe-area-inset-top) + min(17px, env(safe-area-inset-top) * 100)));  /* the house top gap below the notch, plus a little so the plate ornament keeps 6px clear; no notch, nothing moves */
 }
+@media (min-width: 700px) { .top { padding-top: max(4px, calc(env(safe-area-inset-top) + min(14px, env(safe-area-inset-top) * 100))); } }
 .top .hf {
   --hf-title: #3f7f7b; --hf-tag: var(--ink-soft); --hf-icon: var(--ink); --hf-shadow: #e2cfae;
   padding-bottom: 10px;
