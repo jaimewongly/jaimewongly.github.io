@@ -1,9 +1,10 @@
 /* Sweet Sleuth offline helper: keeps a copy of this game on the device so it plays with no internet.
- * It only looks after this game's own folder (plus its font and game engine). When online it
+ * It only looks after this game's own folder, its font and game engine, and the Dress-Up Closet's friend drawings
+ * (../dress-up/js/visit.js), so customers keep their closet outfits with no internet. When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "sweet-sleuth-v";
-const CACHE = PREFIX + "41";
-const SHELL = [ "./", "css/house-frame.css", "css/style.css", "css/menu.css", "index.html", "menu.html", "js/menu.js", "js/game.js", "js/visitors.js", "js/house-icons.js", "js/house-kit.js", "js/sound.js", "js/truffles.js", "js/winfx.js", "img/friends/sock-drawer.png", "img/friends/parcel-post.png", "img/friends/yarn-paws.png", "img/friends/cozy-kitchen.png", "img/friends/snowfall-stars.png", "img/friends/tile-garden.png", "img/friends/teacup-cryptics.png", "img/friends/chess-pals.png", "img/friends/big-top-meadow.png", "img/friends/slitherlink.png", "img/friends/little-lagoons.png", "img/friends/kakuro.png" ];
+const CACHE = PREFIX + "42";
+const SHELL = [ "./", "css/house-frame.css", "css/style.css", "css/menu.css", "index.html", "menu.html", "js/menu.js", "js/game.js", "js/visitors.js", "js/house-icons.js", "js/house-kit.js", "js/sound.js", "js/truffles.js", "js/winfx.js", "img/friends/sock-drawer.png", "img/friends/parcel-post.png", "img/friends/yarn-paws.png", "img/friends/cozy-kitchen.png", "img/friends/snowfall-stars.png", "img/friends/tile-garden.png", "img/friends/teacup-cryptics.png", "img/friends/chess-pals.png", "img/friends/big-top-meadow.png", "img/friends/slitherlink.png", "img/friends/little-lagoons.png", "img/friends/kakuro.png", "../dress-up/js/visit.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;
 const key = (url) => { const u = new URL(url, self.registration.scope); u.search = ""; u.hash = ""; return u.href; };
@@ -46,7 +47,7 @@ self.addEventListener("fetch", (e) => {
     }))));
     return;
   }
-  if (!url.startsWith(self.registration.scope)) return;
+  if (!url.startsWith(self.registration.scope) && url !== new URL("../dress-up/js/visit.js", self.registration.scope).href) return;
   // the game's own files: newest from the network, the kept copy when offline
   e.respondWith(fetch(req).then((res) => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(key(url), copy)); }
