@@ -252,7 +252,7 @@ class PlayScene extends Phaser.Scene {
         if (done) { newly = true; this.autoMarkCol(c); }
       }
     }
-    if (newly && animate) Sfx.line();
+    if (newly && animate) { Sfx.line(); Sfx.buzz('light', 0.045); }   // a row or column done (after the square's tick)
   }
 
   styleClue(t, done, animate) {
@@ -355,7 +355,7 @@ class PlayScene extends Phaser.Scene {
       if (this.sol[r][c]) {
         this.setCell(r, c, FILLED);
         this.fillCount++;
-        Sfx.fill(st.steps++);
+        Sfx.fill(st.steps++); Sfx.buzz('select');
         this.popRing(r, c, THEME.accent);
       } else {
         this.setCell(r, c, WRONG);
@@ -369,9 +369,11 @@ class PlayScene extends Phaser.Scene {
     } else if (st.action === 'mark') {
       this.setCell(r, c, MARKED);
       if (st.steps++ % 2 === 0) Sfx.mark();
+      Sfx.buzz('select');
     } else {
       this.setCell(r, c, EMPTY);
       if (st.steps++ % 2 === 0) Sfx.clear();
+      Sfx.buzz('select');
     }
   }
 
@@ -405,6 +407,7 @@ class PlayScene extends Phaser.Scene {
       const { r, c, prev } = changes[i];
       this.cells[r][c] = prev;
     }
+    Sfx.buzz('light');
     this.refreshClues(false);
     this.drawBoard();
     Store.saveBoard(this.p.id, this.cells, this.mistakes);
@@ -449,7 +452,7 @@ class PlayScene extends Phaser.Scene {
     const { r, c } = pick;
     this.stroke = { action: 'hint', changes: [], steps: 0 };
     this.setCell(r, c, FILLED);
-    Sfx.fill(2);
+    Sfx.fill(2); Sfx.buzz('select');
     this.popRing(r, c, THEME.mint);
     this.time.delayedCall(140, () => this.popRing(r, c, THEME.mint));
     HUD.setTip(why ? `Hint: ${why.kind} ${why.i + 1} (${why.clue.join(' ')}) has to fill this square.` : 'Hint: this square has to be filled.');
@@ -458,6 +461,7 @@ class PlayScene extends Phaser.Scene {
   }
 
   restartPuzzle() {
+    Sfx.buzz('light');
     Store.clearBoard(this.p.id);
     UNDO[this.p.id] = [];
     this.scene.restart({ index: this.index });
@@ -474,6 +478,7 @@ class PlayScene extends Phaser.Scene {
   win() {
     this.locked = true;
     this.solvedNow = true;
+    Sfx.buzz('medium', 0.1);   // the solve (after the last square's tick and its line's tap)
     this.endStroke();
     this.hover = null;
     const p = this.p;
@@ -531,6 +536,7 @@ class PlayScene extends Phaser.Scene {
     const showCard = () => {
       if (cardUp) return;
       cardUp = true;
+      Sfx.buzz('success', calm ? 0.7 : 0);   // the very end (calm: after the fanfare, past the throttle)
       if (this.winSkipOff) this.winSkipOff();
       HUD.showWin(p, this.mistakes, next, {
         onNext: () => this.scene.start(next === null ? 'Select' : 'Play', next === null ? {} : { index: next }),

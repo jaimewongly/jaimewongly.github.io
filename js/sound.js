@@ -168,6 +168,14 @@ const Sfx = {
     osc.stop(t + dur + 0.02);
   },
 
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts (the notes start at currentTime + at). Buzzes follow their own
+  // switch, not the sound switch, so a muted game still buzzes.
+  buzz(kind, at = 0) {   // at = seconds from now, same as the note's start offset
+    if (!window.cozyHaptic) return;
+    const ms = Math.round(at * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  },
   fill(step = 0) { this.tone(520 + (step % 6) * 40, 0.07, { type: 'triangle', vol: 0.09 }); },
   mark() { this.tone(330, 0.05, { type: 'square', vol: 0.03 }); },
   // the sounds Jaime picked in the Sound Lab, each matched to the loudness of the one it replaced
@@ -197,6 +205,8 @@ const Sfx = {
   // a soft, happy video-game fanfare: square-wave notes with the edges filed off, and a bell on the
   // last note (Sound Lab pick: Pixel Party)
   win() {
+    // the fanfare's strong beats: the first note, the top of the climb, the last note with its bell
+    [['medium', 0], ['light', 0.27], ['medium', 0.51]].forEach(([k, at]) => this.buzz(k, at));
     const { N, INST } = LAB;
     this.lab((v) => {
       [[N.C6, 0, 0.08], [N.E6, 0.09, 0.08], [N.G6, 0.18, 0.08], [N.C7, 0.27, 0.12], [N.G6, 0.42, 0.08], [N.C7, 0.51, 0.45]].forEach(([f, at, dur]) =>
