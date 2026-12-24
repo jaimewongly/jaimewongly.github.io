@@ -128,8 +128,7 @@
     const eAll = Object.values(endlessAll()).reduce((a, e) => a + ((e && e.n) || 0), 0);
     $("stEndless").textContent = eAll ? `${eAll} solved` : "Never runs out";
     const dd = store.get("daily", {});
-    const streak = dd.last === today() || dd.last === dayBefore(today()) ? dd.streak || 0 : 0;
-    $("stDaily").textContent = dd.last === today() ? "Solved today" : streak ? `${streak} days in a row` : "Today's is ready";
+    $("stDaily").textContent = dd.last === today() ? "Solved today" : "Today's is ready";
 
     $("levelsPanel").hidden = mode !== "levels";
     $("endlessPanel").hidden = mode !== "endless";
@@ -177,7 +176,6 @@
       $("panelTitle").innerHTML = `<i class="ds-food">${A.food(A.modeFood.daily, false)}</i> Daily`;
       $("panelCnt").textContent = "";
       $("dayDate").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
-      $("dStreak").textContent = streak;
       $("dBest").textContent = dd.best ? fmt(dd.best) : "–";
       const solved = dd.last === today(), started = store.get("save-daily-" + today(), null);
       $("dailyBtn").classList.toggle("waiting", dailyWait);
@@ -517,7 +515,6 @@
         if (!dd.best || seconds < dd.best) dd.best = seconds;
         store.set("daily", dd);
       }
-      extra = ` That's ${dd.streak} day${dd.streak === 1 ? "" : "s"} in a row.`;
     }
     sel = -1; hinted = -1; flags.clear();
     render();
