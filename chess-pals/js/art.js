@@ -3,7 +3,7 @@
    swapped later without touching the game. House style: flat fills, one warm-brown outline (#7a4e32),
    dot eyes, pink cheeks, no gradients or gloss.
    Pieces:    Art.piece(type, side)        type 'p','n','b','r','q','k'; side 'w' | 'b'
-   Opponents: Art.pal(name, pose)          name 'bunny' | 'alligator' | 'lion'; pose 'idle' | 'tada' | 'think' | 'sad'
+   Opponents: Art.pal(name, pose)          name 'bunny' | 'lion' | 'baba' (and 'alligator', who only finishes an old saved game); pose 'idle' | 'tada' | 'think' | 'sad'
               Art.palHead(name, pose)      the same, cropped to the head (for small portraits)
    Ornament:  Art.ornament()               the little piece that sits on the title plate */
 (function () {
@@ -99,14 +99,16 @@
   // pose: 'idle' | 'tada' (raised arm, open mouth) | 'think' (paw up to chin, flat mouth) | 'sad' (lost)
   function build(s, pose = 'idle') {
     const up = pose === 'tada';
+    // s.headW: a head narrower than the house width about its centre line (Baba's is 92%, as in his own game)
+    const hu = s.headW ? `transform="translate(0,-${UP}) translate(100,0) scale(${s.headW},1) translate(-100,0)"` : HU;
     const tfL = up ? `transform="rotate(${RAISE} 64 182)"` : '';
     const ears = s.ears || [];
     const parts = [...ears.map((d) => [d, 1]), [BODY], ...(up ? [[joint(76)]] : []), [ARM_L, 0, tfL], [ARM_R], [s.head || HEAD, 1], ...(s.extra || []).map((d) => [d, 1])];
-    const P = ([d, u, tf]) => `<path d="${d}"${u ? ' ' + HU : ''}${tf ? ' ' + tf : ''}/>`;
+    const P = ([d, u, tf]) => `<path d="${d}"${u ? ' ' + hu : ''}${tf ? ' ' + tf : ''}/>`;
     const bc = id('bc'), hc = id('hc');
     let o = `<svg viewBox="0 -40 200 290" xmlns="http://www.w3.org/2000/svg" class="pal">`;
     o += `<defs><clipPath id="${bc}"><path d="${BODY}"/><path d="${ARM_L}" ${tfL}/><path d="${ARM_R}"/>${up ? `<path d="${joint(76)}"/>` : ''}</clipPath>` +
-      `<clipPath id="${hc}"><path d="${s.head || HEAD}" ${HU}/></clipPath></defs>`;
+      `<clipPath id="${hc}"><path d="${s.head || HEAD}" ${hu}/></clipPath></defs>`;
     o += `<ellipse cx="100" cy="238" rx="52" ry="7" fill="#000" opacity=".08"/>`;
     o += s.behind || '';
     o += s.tail || '';
@@ -118,20 +120,24 @@
     if (s.feet) b += `<g fill="${s.feet}">${FEET}</g>`;
     b += s.body || '';
     o += `<g clip-path="url(#${bc})">${b}</g>`;
-    o += `<path d="${s.head || HEAD}" fill="${s.headFill || s.fur}" ${HU}/>`;
+    o += s.neck || '';   // a neckerchief: over the body, tucked under the head
+    o += `<path d="${s.head || HEAD}" fill="${s.headFill || s.fur}" ${hu}/>`;
     // chin line (the house neck rule, as in Carrot Patch): the head's lower outline drawn over the body, so the head
     // reads as sitting on top of it. Pals opt in with chin: true (Daisy, 2026-12-21)
     if (s.chin) {
       const oc = id('oh'), hd = s.head || HEAD;
       const hdUp = hd.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${x},${+(y - UP).toFixed(1)}`);
-      o += `<defs><clipPath id="${oc}"><path d="M-60,-60 H260 V320 H-60 Z ${hdUp}" clip-rule="evenodd"/></clipPath>` +
-        `<clipPath id="${oc}l"><rect x="-60" y="120" width="320" height="200"/></clipPath></defs>` +
-        `<g clip-path="url(#${oc})"><g clip-path="url(#${oc}l)"><path d="${hd}" fill="none" stroke="${O}" stroke-width="${SW * 2}" stroke-linejoin="round" ${HU}/></g></g>`;
+      // with something at the neck, the chin line is drawn only where it crosses that (the house neck rule)
+      const nm = id('nm'), full = !s.neck;
+      o += `<defs>` + (full ? `<clipPath id="${oc}l"><rect x="-60" y="120" width="320" height="200"/></clipPath>`
+        : `<style>.mk-nk *{fill:#fff!important;stroke:#fff!important}</style><mask id="${nm}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="320" height="380"><g class="mk-nk">${s.neck}</g></mask>`) +
+        `<clipPath id="${oc}"><path d="M-60,-60 H260 V320 H-60 Z ${hdUp}" clip-rule="evenodd"/></clipPath></defs>` +
+        `<g clip-path="url(#${oc})"><g${full ? ` clip-path="url(#${oc}l)"` : ''}><path d="${hd}" fill="none" stroke="${O}" stroke-width="${SW * 2}" stroke-linejoin="round" ${hu}${full ? '' : ` mask="url(#${nm})"`}/></g></g>`;
     }
-    o += `<g ${HU}>${s.earIn || ''}</g>`;
-    if (s.headPatch) o += `<g clip-path="url(#${hc})"><g ${HU}>${s.headPatch}</g></g>`;
+    o += `<g ${hu}>${s.earIn || ''}</g>`;
+    if (s.headPatch) o += `<g clip-path="url(#${hc})"><g ${hu}>${s.headPatch}</g></g>`;
     const f = { happy: pose === 'tada', open: up, think: pose === 'think', sad: pose === 'sad' };
-    o += `<g ${HU}>${s.face(f)}${s.hat || ''}</g>`;
+    o += `<g ${hu}>${s.face(f)}${typeof s.hat === 'function' ? s.hat() : s.hat || ''}</g>`;
     o += s.item || '';
     if (pose === 'sad') o += `<path d="M150,90 C146,98 146,104 150,106 C154,104 154,98 150,90 Z" fill="#9fd3f5" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>`;
     return o + `</svg>`;
@@ -156,7 +162,7 @@
     };
   })();
 
-  // PICKLE the ALLIGATOR (medium; named by Jaime 2026-12-23, after her own alligator plush; no freckles since then). Mint-green, eyes up on two bumps (like Gordon), a wide rounded snout with nostril dots,
+  // PICKLE the ALLIGATOR (was medium until 2026-12-24, when Lion took Medium and Baba took Hard; kept only so a saved game against him can finish; named by Jaime 2026-12-23, after her own alligator plush; no freckles since then). Mint-green, eyes up on two bumps (like Gordon), a wide rounded snout with nostril dots,
   // a soft belly with scutes, a stubby tail; one smile, no teeth. Holds a bishop.
   PALS.alligator = (() => {
     const FUR = '#8fd19a', BELLY = '#eaf6c9', DARK = '#6fbb7d';
@@ -182,7 +188,7 @@
     };
   })();
 
-  // The LION (hard, the "king"). Golden with a big round mane behind the head (scalloped), a little crown,
+  // The LION (medium since 2026-12-24, the "king"; Jaime's own plush). Golden with a big round mane behind the head (scalloped), a little crown,
   // cream muzzle and a tail tuft. Holds the king.
   PALS.lion = (() => {
     const FUR = '#ffcf7a', MANE = '#e8945a', MUZ = '#fff2d8', GOLD = '#ffd166';
@@ -212,6 +218,32 @@
         `<path d="M66,134 L46,130 M66,141 L44,143 M134,134 L154,130 M134,141 L156,143" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>`,
       hat: `<g transform="translate(100,50)"><path d="M-20,6 L-22,-12 L-11,-4 L0,-16 L11,-4 L22,-12 L20,6 Z" fill="${GOLD}" stroke="${O}" stroke-width="4" stroke-linejoin="round"/><circle cx="0" cy="-2" r="3.6" fill="#ff8fb8" stroke="${O}" stroke-width="2.2"/></g>`,
       item: held('k', 'w', 164, 198, 0.52),
+    };
+  })();
+
+  // BABA the conductor bear (hard). Drawn exactly as in his own game, Choo-Choo Circuit (slitherlink js/mascot-kit.js,
+  // A.conductor): a faded blue-black bear, tan snout, striped conductor's cap, red neckerchief knotted at his side, and a
+  // head 92% of the house width. Here he holds a queen in place of his ticket.
+  PALS.baba = (() => {
+    const FUR = '#8983aa', SNOUT = '#d2a77c', RED = '#e5534b', CAP = '#7fa7d6', CAPD = '#5b7fb4';
+    const ear = (cx) => `M${cx - 22},72 C${cx - 22},58 ${cx - 12},48 ${cx},48 C${cx + 12},48 ${cx + 22},58 ${cx + 22},72 C${cx + 22},86 ${cx + 12},94 ${cx},94 C${cx - 12},94 ${cx - 22},86 ${cx - 22},72 Z`;
+    const crown = 'M54,80 C50,50 70,30 100,30 C130,30 150,50 146,80 Z';
+    let stripes = ''; for (let x = 56; x <= 146; x += 11) stripes += `<rect x="${x}" y="26" width="4.5" height="60" fill="#fffaf3"/>`;
+    return {
+      fur: FUR, chin: true, headW: 0.92, ears: [ear(40), ear(160)],
+      earIn: `<circle cx="40" cy="72" r="11" fill="#c9b3cc"/><circle cx="160" cy="72" r="11" fill="#c9b3cc"/>`,
+      belly: '#a29dbf', bellyRx: 22, bellyRy: 22,
+      headPatch: `<ellipse cx="100" cy="135" rx="27" ry="20" fill="${SNOUT}"/>`,
+      neck: `<path d="M56,148 Q100,162 144,148 L142,168 Q100,186 58,168 Z" fill="${RED}" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
+        `<path transform="rotate(90 72 172)" d="M72,174 L50,198 L62,204 Z M72,174 L70,206 L82,202 Z" fill="${RED}" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
+        `<ellipse cx="72" cy="172" rx="9" ry="7.5" fill="#d8433b" stroke="${O}" stroke-width="3.6"/>`,
+      face: (o) => eyes({ ...o, brow: '#c9b3cc' }) + cheeks(126, 48) + `<path d="M92,122 Q100,118 108,122 Q105,129 100,130 Q95,129 92,122 Z" fill="#4a3a44" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` + mouth(137, o),
+      // the cap's stripes are clipped to its crown; a fresh clip id for every drawing, as several Babas share a page
+      hat: () => { const cc = id('cap'); return `<defs><clipPath id="${cc}"><path d="${crown}"/></clipPath></defs><path d="${crown}" fill="${CAP}"/><g clip-path="url(#${cc})">${stripes}</g>` +
+        `<path d="${crown}" fill="none" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
+        `<path d="M50,80 Q100,70 150,80 Q154,92 140,92 Q100,84 60,92 Q46,92 50,80 Z" fill="${CAPD}" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
+        `<rect x="90" y="54" width="20" height="13" rx="3" fill="#ffd166" stroke="${O}" stroke-width="3"/>`; },
+      item: held('q', 'w', 164, 198, 0.52),
     };
   })();
 

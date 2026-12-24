@@ -13,7 +13,10 @@
   const BOTS = {
     bunny: { elo: 800, style: 'hopper' },
     alligator: { elo: 1200, style: 'ambusher' },
-    lion: { elo: 1600, style: 'royal' },
+    // Jaime, 2026-12-24: three levels still. Lion is Medium now, Baba the conductor bear is Hard, and Pickle has left the
+    // line-up (he stays here only so a game saved against him can be finished).
+    lion: { elo: 1200, style: 'royal' },
+    baba: { elo: 1600, style: 'conductor' },
   };
 
   // ---- styles: how a pal likes to play. Eval terms are in centipawns and only touch the pal's own side
@@ -61,6 +64,19 @@
         'd2d4 d7d5': ['g1f3', 'c1f4', 'b1c3'], 'd2d4 g8f6': ['g1f3', 'c1f4', 'b1c3'], 'g1f3 d7d5': ['d2d4'], 'g1f3 g8f6': ['d2d4', 'b1c3'],
         'e2e4 e7e5 g1f3': ['b8c6', 'g8f6'], 'e2e4 e7e5 g1f3 b8c6': ['f1c4', 'd2d4', 'f1b5'], 'e2e4 e7e5 b1c3': ['g8f6', 'b8c6'], 'e2e4 d7d5 e4d5': ['d8d5', 'g8f6'],
         'd2d4 d7d5 c2c4': ['d5c4', 'e7e6'], 'd2d4 d7d5 g1f3': ['g8f6', 'c8f5'],
+      },
+    },
+    // Baba: runs the game like a railway. Rooks and queen down open lines at the king, pawns rolling forward, and he's
+    // glad to swap pieces off and steam into a tidy endgame
+    conductor: {
+      atk: 2, atkOpp: 2, storm: 3, line: 14, pawn: 0, knight: 0, npst: 1, lurk: 0, greed: 0, trade: 3,
+      pick: { cap: 12, check: 10, push: 20 },
+      book: {
+        '': ['d2d4', 'd2d4', 'c2c4', 'g1f3'],
+        'e2e4': ['e7e5', 'e7e6', 'c7c6'], 'd2d4': ['d7d5', 'g8f6'], 'c2c4': ['e7e6', 'g8f6'], 'g1f3': ['d7d5', 'g8f6'], 'b1c3': ['d7d5', 'e7e5'],
+        'd2d4 d7d5': ['c2c4', 'g1f3'], 'd2d4 g8f6': ['c2c4', 'g1f3'], 'd2d4 e7e6': ['c2c4', 'g1f3'], 'c2c4 e7e5': ['b1c3'], 'c2c4 g8f6': ['b1c3', 'd2d4'], 'g1f3 d7d5': ['d2d4'], 'g1f3 g8f6': ['d2d4', 'c2c4'],
+        'e2e4 e7e5 g1f3': ['b8c6'], 'e2e4 e7e6 d2d4': ['d7d5'], 'e2e4 c7c6 d2d4': ['d7d5'], 'd2d4 d7d5 c2c4': ['e7e6', 'c7c6'], 'd2d4 d7d5 g1f3': ['g8f6', 'e7e6'], 'd2d4 g8f6 c2c4': ['e7e6'],
+        'd2d4 d7d5 c2c4 e7e6': ['b1c3', 'g1f3'], 'd2d4 d7d5 c2c4 c7c6': ['g1f3', 'b1c3'], 'd2d4 g8f6 c2c4 e7e6': ['g1f3', 'b1c3'],
       },
     },
   };
