@@ -235,10 +235,10 @@ window.SND = (() => {
     miss() { lab(LAB_LEVEL.miss, (v) => { tri(v, { f: LN.E5, dur: 0.1, vol: 0.06 }); tri(v, { at: 0.12, f: LN.C5, dur: 0.16, vol: 0.06 }); }, 0.02); },
     // two hiding spots scuttle: a soft pitter-patter of tiny feet
     scuttle(dur = 1.4) {
-      lab(LAB_LEVEL.scuttle, (v) => { for (let t = 0, i = 0; t < dur; t += 0.085, i++) sq(v, { at: t, f: i % 2 ? 1500 : 1250, dur: 0.025, vol: 0.022, lp: 2600 }); });
+      lab(LAB_LEVEL.scuttle, (v) => { for (let t = 0, i = 0; t < dur; t += 0.057, i++) sq(v, { at: t, f: i % 2 ? 1500 : 1250, dur: 0.025, vol: 0.022, lp: 2600 }); });
     },
     // a rustle before the scuttle
-    rustle() { lab(LAB_LEVEL.rustle, (v) => v.noise({ filter: "bandpass", f: 1800, dur: 0.35, vol: 0.05, q: 1.4, attack: 0.05 })); },
+    rustle() { lab(LAB_LEVEL.rustle, (v) => v.noise({ filter: "bandpass", f: 1800, dur: 0.24, vol: 0.05, q: 1.4, attack: 0.05 })); },
     // the friend's turn starts: a tiny two-note hum
     friend() { lab(LAB_LEVEL.friend, (v) => { tri(v, { f: LN.G5, dur: 0.08, vol: 0.04 }); tri(v, { at: 0.1, f: LN.C6, dur: 0.1, vol: 0.04 }); }); },
     hint() { lab(LAB_LEVEL.hint, (v) => { v.bell({ f: LN.G5, vol: 0.06, parts: LINST.glock, wet: 0.3 }); v.bell({ at: 0.08, f: LN.C6, vol: 0.06, parts: LINST.glock, wet: 0.3 }); }); },

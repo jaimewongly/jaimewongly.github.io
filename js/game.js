@@ -33,13 +33,15 @@
   function load() {
     let s = null; try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { s = null; }
     if (!isObj(s)) s = {};
-    const out = { opts: { sound: true }, seenHelp: !!s.seenHelp, friend: "surprise", last: null, play: "solo", mode: "classic", size: "m",
+    const out = { opts: { sound: true }, seenHelp: !!s.seenHelp, friend: "surprise", last: null, play: "solo", mode: "scuttle", modePicked: false, size: "m",
       found: [], fresh: [], game: null, style: null, coverN: 0 };
     if (isObj(s.opts) && typeof s.opts.sound === "boolean") out.opts.sound = s.opts.sound;
     if (typeof s.friend === "string" && (s.friend === "surprise" || ID.test(s.friend))) out.friend = s.friend;
     if (typeof s.last === "string" && ID.test(s.last)) out.last = s.last;
     if (["solo", "duo"].includes(s.play)) out.play = s.play;
-    if (["classic", "scuttle"].includes(s.mode)) out.mode = s.mode;
+    // Scuttle is the way to play; Classic only if the player chose it themselves (older saves stored "classic" untouched)
+    out.modePicked = s.modePicked === true;
+    if (out.modePicked && ["classic", "scuttle"].includes(s.mode)) out.mode = s.mode;
     if (SIZES[s.size]) out.size = s.size;
     if (Array.isArray(s.found)) out.found = [...new Set(s.found.filter((b) => typeof b === "string" && BID.test(b)))].slice(0, 200);
     if (Array.isArray(s.fresh)) out.fresh = s.fresh.filter((b) => out.found.includes(b));
@@ -169,7 +171,7 @@
     $("contBtn").hidden = !S.game;
     if (S.game) $("contBtn").textContent = `Carry on: ${SIZES[S.game.size].name}${S.game.play === "duo" ? " with " + nameOf(S.game.friend) : ""}`;
     chips($("playChips"), [["solo", "Just me"], ["duo", "With a friend"]], S.play);
-    chips($("modeChips"), [["classic", "Classic"], ["scuttle", "Scuttle"]], S.mode);
+    chips($("modeChips"), [["scuttle", "Scuttle"], ["classic", "Classic"]], S.mode);
     $("modeNote").textContent = S.mode === "scuttle" ? "Every few misses, two hiding spots wiggle and scuttle to swap places. Watch closely!" : "The hiding spots stay put. Remember where each beetle is.";
     $("playNote").textContent = S.play === "duo" ? "Take turns with your friend. Find a pair and you go again." : "Your friend keeps you company and cheers you on.";
     $("sizes").innerHTML = Object.entries(SIZES).map(([k, z]) => {
@@ -179,7 +181,7 @@
     $("caseBtn").innerHTML = `${ART.beetle("golden")}<span>The beetle case${S.fresh.length ? '<b class="new-dot">New!</b>' : ""}</span>`;
   }
   $("playChips").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (!b) return; S.play = b.dataset.v; save(); drawMenu(); SND.pick(); });
-  $("modeChips").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (!b) return; S.mode = b.dataset.v; save(); drawMenu(); SND.pick(); });
+  $("modeChips").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (!b) return; S.mode = b.dataset.v; S.modePicked = true; save(); drawMenu(); SND.pick(); });
   $("sizes").addEventListener("click", (e) => { const b = e.target.closest(".size"); if (!b) return; S.size = b.dataset.z; save(); startGame(); });
   $("contBtn").addEventListener("click", () => { if (S.game) resumeGame(S.game); });
   $("chooseBtn").addEventListener("click", openPals);
@@ -345,7 +347,7 @@
   const cardEl = (k) => $("board").querySelector(`.card[data-k="${k}"]`);
   function setUp(k, up) {
     const el = cardEl(k); if (!el) return;
-    el.classList.toggle("up", up);
+    el.classList.remove("landed", "wiggle"); el.classList.toggle("up", up); // a lift always wins over a settling hop
     el.setAttribute("aria-label", cardLabel(k, G.slots.indexOf(k)));
   }
   function flipDownAll(quiet) {
@@ -375,7 +377,7 @@
     const k = +el.dataset.k, c = G.cards[k];
     if (c.by || G.open.includes(k)) return;
     // a third tap while two are showing: they settle at once and this one lifts
-    if (G.open.length >= 2) { clearTimeout(missT); flipDownAll(true); afterMiss(); if (G.turn !== "me") return; }
+    if (G.open.length >= 2) { clearTimeout(missT); flipDownAll(true); afterMiss(); if (G.turn !== "me" || busy) return; }
     lift(k, "me");
     $("board").querySelectorAll(".hinted").forEach((n) => n.classList.remove("hinted"));
     if (G.open.length === 2) { G.moves++; settle("me"); } else hintLine();
@@ -407,21 +409,31 @@
     if (me) hintLine(G.play === "duo" ? "Not a pair. They'll tuck back in." : "Not a pair. They'll tuck back in, or tap another spot.");
     if (me) say(`${nameOf(G.friend)}: "${pick(["Not those two. Remember where they are!", "So close! They're hiding somewhere.", "Hmm, different beetles!", "Ooh, now we know two more."])}"`);
     persist();
+    // a scuttle coming: taps lock from this moment, through the flip back and the walk
+    if (me && scuttleDue()) { busy = true; missT = setTimeout(() => { flipDownAll(); afterMiss(); }, 900); return; }
     if (me && G.play === "solo") { missT = setTimeout(() => { flipDownAll(); afterMiss(); }, 1100); return; }
     if (me) { busy = true; missT = setTimeout(() => { busy = false; flipDownAll(); afterMiss(); }, 1100); }
   }
   // after a miss: in Scuttle, every few misses two hiding spots swap; with a friend, it's their turn next
+  const scuttleDue = () => G && G.mode === "scuttle" && G.misses >= SCUTTLE_AFTER && pairsLeft() >= 2;
+  const FLIP_BACK = 420; // the covers' tuck-back transition (.34 s) plus a breath
   function afterMiss() {
     if (!G || G.won) return;
     const t = token;
     const next = () => { if (t !== token || !G) return; if (G.play === "duo") { G.turn = G.turn === "me" ? "pal" : "me"; drawScore(); hintLine(); if (G.turn === "pal") palTurn(); else say(`${nameOf(G.friend)}: "${pick(["Your turn!", "Your go! I'll watch.", "Over to you!"])}"`); } else hintLine(); };
-    if (G.mode === "scuttle" && G.misses >= SCUTTLE_AFTER && pairsLeft() >= 2) { G.misses = 0; persist(); scuttle().then(next); return; }
+    if (scuttleDue()) {
+      // never move a card mid-flip: the missed pair finishes tucking back in first, then the scuttle starts right away
+      G.misses = 0; persist(); busy = true;
+      wait(reduced() ? 0 : FLIP_BACK).then(() => (t === token && G ? scuttle() : null)).then(() => { if (t === token && G) { busy = false; next(); } });
+      return;
+    }
     next();
   }
 
   // ---------------- Scuttle: two hiding spots wiggle, then slowly swap places ----------------
   async function scuttle() {
-    const down = G.slots.map((k, s) => [k, s]).filter(([k]) => !G.cards[k].by);
+    const still = (k) => { const el = cardEl(k); return !G.cards[k].by && !G.open.includes(k) && !(el && (el.classList.contains("up") || el.getAnimations().some((a) => a.playState === "running"))); };
+    const down = G.slots.map((k, s) => [k, s]).filter(([k]) => still(k));
     if (down.length < 4) return;
     // at least one of them has been peeked at, so the swap matters
     const seen = shuffle(down.filter(([k]) => G.cards[k].seen)), rest = shuffle(down.slice());
@@ -435,19 +447,19 @@
     if (slow && ea && eb) {
       [ea, eb].forEach((n) => n.classList.add("wiggle"));
       SND.rustle(); SND.buzz("light");
-      await wait(900);
+      await wait(600);
       if (t !== token) return;
       [ea, eb].forEach((n) => { n.classList.remove("wiggle"); n.classList.add("walk"); });
       const [ax, ay] = spotXY(sa), [bx, by] = spotXY(sb), dx = bx - ax, dy = by - ay;
       // each walks a gentle curve, one on each side of the straight line, so they never hide each other
       const len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len, bend = Math.min(cell * 0.7, len * 0.35);
       const path = (sx, sy, bnd) => [0, 0.25, 0.5, 0.75, 1].map((p) => ({ transform: `translate(${(sx * p + nx * bnd * Math.sin(p * Math.PI)).toFixed(1)}px, ${(sy * p + ny * bnd * Math.sin(p * Math.PI)).toFixed(1)}px)` }));
-      const dur = Math.min(2200, 1300 + len * 2.2);
+      const dur = Math.min(1470, 870 + len * 1.47); // about 2/3 of the first version: it happens often, so it never keeps you waiting
       SND.scuttle(dur / 1000);
       const an = [ea.animate(path(dx, dy, bend), { duration: dur, easing: "ease-in-out", fill: "forwards" }), eb.animate(path(-dx, -dy, bend), { duration: dur, easing: "ease-in-out", fill: "forwards" })];
       await Promise.all(an.map((x) => x.finished.catch(() => {})));
       if (t !== token) return;
-    } else { SND.rustle(); SND.buzz("light"); await wait(500); }
+    } else { SND.rustle(); SND.buzz("light"); await wait(330); }
     G.slots[sa] = kb; G.slots[sb] = ka;
     // a dreamy friend may lose track of a spot that moved
     const keep = (STYLES.find((x) => x.id === G.style) || STYLES[1]).keep;
@@ -501,7 +513,7 @@
   // ---------------- the hint: points at a spot worth lifting, never gives the answer away outright ----------------
   $("hintBtn").addEventListener("click", () => {
     if (!G || G.won || busy || G.turn !== "me") return;
-    if (G.open.length >= 2) { clearTimeout(missT); flipDownAll(true); afterMiss(); if (G.turn !== "me") return; }
+    if (G.open.length >= 2) { clearTimeout(missT); flipDownAll(true); afterMiss(); if (G.turn !== "me" || busy) return; }
     const down = G.slots.filter((k) => !G.cards[k].by && !G.open.includes(k));
     let k = -1, text = "";
     if (G.open.length === 1) {

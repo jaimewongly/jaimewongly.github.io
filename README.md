@@ -3,7 +3,7 @@
 A cozy memory game for the Cozy Arcade. Every card is a hiding spot on the forest floor (a mossy rock, a toadstool cap, an old log or a green leaf). Tap two to peek underneath: two beetles that match come out to play, and two that don't tuck back in.
 
 - **Just me, or with a friend:** play on your own with a friend from the Dress-Up Closet cheering you on, or take turns with them. Find a pair and you go again. Each game the friend quietly plays a little differently (a sharp memory, an ordinary one, a dreamy one), with no difficulty labels, and the end is happy either way: "You found 7, Baba found 5."
-- **Classic or Scuttle:** in Scuttle, every third miss two hiding spots wiggle, grow little legs and slowly swap places, so you can follow them if you watch.
+- **Scuttle (the usual way) or Classic:** in Scuttle, every third miss two hiding spots wiggle, grow little legs and slowly swap places, so you can follow them if you watch. Classic keeps the spots still, for anyone who picks it.
 - **Four patches:** 6, 8, 10 or 15 pairs. Each game picks a random set from every beetle there is, leaning towards ones you haven't found yet.
 - **The beetle case:** every beetle you've found, with its name and a line about it.
 - **A long, showy win** (about 13 s, tap to skip after a moment): the beetles march in to a chiptune parade, hop, open their wings and fly up into a ring, and your friend pops up to say well done.
