@@ -139,7 +139,10 @@
     // a short screen (a small phone, or one turned sideways) leaves too little height for the board: rather than
     // shrink it under the buttons, keep the squares a comfortable size and let the page scroll
     const MIN = 28;
-    const cell = Math.floor(Math.max(18, Math.min(64, (w - chrome) / n, Math.max((h - chrome) / n, MIN))));
+    // a tablet (iPad) lets the squares grow well past phone size, with the board no wider than 800px
+    const tablet = matchMedia("(min-width: 700px) and (min-height: 700px)").matches;
+    const cap = tablet ? 120 : 64, ww = tablet ? Math.min(w, 800) : w;
+    const cell = Math.floor(Math.max(18, Math.min(cap, (ww - chrome) / n, Math.max((h - chrome) / n, MIN))));
     document.documentElement.style.setProperty("--cell", cell + "px");
     const need = cell * n + chrome + 12;
     if (need > h + 12) { wrap.style.minHeight = need + "px"; document.documentElement.classList.add("nm-tall"); }
@@ -316,6 +319,7 @@
     t.innerHTML = html;
     const r = document.querySelector(".status").getBoundingClientRect();   // over the time pills, clear of the board
     t.style.top = Math.round(r.top + r.height / 2) + "px";
+    t.style.left = Math.round(r.left + r.width / 2) + "px";   // iPad landscape: the pills sit in the left column
     t.classList.add("show");
     clearTimeout(toastT);
     toastT = setTimeout(() => t.classList.remove("show"), 2600);
@@ -493,11 +497,14 @@
   // where they meet: over the board's middle, in the space between the title and the board
   function meetGeo() {
     const br = $("board").getBoundingClientRect(), hr = document.querySelector("h1").getBoundingClientRect();
-    const size = Math.round(Math.max(110, Math.min(140, innerWidth * 0.34)));
+    const size = Math.round(Math.max(110, Math.min(innerWidth >= 700 && innerHeight >= 700 ? 190 : 140, innerWidth * 0.34)));
     const top = hr.bottom + 4, bottom = br.top - 4;
     let cy = (top + bottom) / 2;
     cy = Math.max(size / 2 + 4, Math.min(innerHeight - size / 2 - 4, cy));
-    const cx = br.left + br.width / 2, apart = size * 0.41;
+    let cx = br.left + br.width / 2;
+    // iPad landscape: the title sits in a column beside the board, so they meet above the title instead
+    if (hr.right < br.left) { cx = hr.left + hr.width / 2; cy = Math.max(size / 2 + 4, hr.top / 2); }
+    const apart = size * 0.41;
     return { size, cx, cy, sunX: cx - apart, moonX: cx + apart };
   }
   function meetLayer() {
@@ -584,6 +591,8 @@
   $("rule-2").innerHTML = sm(0) + sm(1) + sm(1) + sm(0);
   $("rule-3").innerHTML = `<span style="display:grid;gap:2px;grid-template-columns:repeat(4,26px)">${[0, 1, 0, 1, 1, 0, 1, 0].map(v => sm(v)).join("")}</span>`;
   $("help-btn").addEventListener("click", () => { $("help").showModal(); $("help").scrollTop = 0; });
+  // How to play closes on a tap anywhere: the sheet itself or the dimmed page around it (plus its button and Escape)
+  $("help").addEventListener("click", () => { if ($("help").open) $("help").close(); });
   $("settings-btn").addEventListener("click", () => { $("opt-mistakes").checked = S.opts.mistakes; $("opt-sound").checked = S.opts.sound; $("settings").showModal(); });
   $("opt-sound").addEventListener("change", e => { S.opts.sound = e.target.checked; save(); SND.set(S.opts.sound); if (S.opts.sound) SND.sun(); });
   $("opt-mistakes").addEventListener("change", e => { S.opts.mistakes = e.target.checked; save(); renderAll(); });

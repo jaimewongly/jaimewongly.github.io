@@ -42,8 +42,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #app {
   position: relative; z-index: 1;
   height: 100dvh; max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column;
-  padding: max(8px, env(safe-area-inset-top)) 6px max(8px, env(safe-area-inset-bottom));
+  padding: max(26px, calc(env(safe-area-inset-top) + 26px)) 6px max(8px, env(safe-area-inset-bottom));
 }
+/* the house header plate starts 26px below the notch (the page's top padding does it, so the header adds none) */
+#app > .hf { padding-top: 0; }
 
 /* ---------- header ---------- */
 .top { display: flex; align-items: center; gap: 10px; justify-content: center; position: relative; padding: 0 96px; }
@@ -236,6 +238,39 @@ html.nm-tall #app { height: auto; min-height: 100dvh; }
   .tag { display: none; }
 }
 
+/* ---------- iPad (2026-12-23) ---------- */
+/* any tablet: the board grows (fitBoard in game.js lifts the square cap), buttons and words a size up beside it */
+@media (min-width: 700px) and (min-height: 700px) {
+  .pm-modes, .optrow { width: min(100%, 520px); }
+  .pm-card { padding: 8px 14px; }
+  .pm-card .nm { font-size: 19px; }
+  .pm-card .ds { font-size: 14.5px; }
+  .optrow .lb { flex-basis: 88px; font-size: 16px; }
+  .tab { min-height: 46px; padding: 0 16px; font-size: 18.5px; }
+  .tabs.small .tab { min-height: 42px; font-size: 17.5px; }
+  .pill { min-height: 40px; font-size: 19px; padding: 1px 14px; }
+  .pill .lbl { font-size: 16px; }
+  .controls { gap: 12px; }
+  .btn { min-height: 52px; padding: 0 20px; font-size: 19px; }
+  .hint { font-size: 17.5px; max-width: 520px; }
+  .ribbon { width: min(600px, calc(100% - 32px)); padding: 14px 18px; bottom: max(18px, calc(env(safe-area-inset-bottom) + 8px)); }
+  .r-art svg { width: 54px; height: 54px; }
+  .r-title { font-size: 28px; }
+  .r-sub { font-size: 17px; }
+  .toast { font-size: 17px; }
+  .sheet { max-width: min(500px, calc(100% - 24px)); font-size: 17.5px; }
+}
+/* tablet landscape: the picker and controls in a column on the left, the board fills the height on the right */
+@media (min-width: 1000px) and (min-height: 700px) and (orientation: landscape) {
+  #app { display: grid; max-width: none; grid-template-columns: 500px minmax(0, 1fr); grid-template-rows: 1fr repeat(7, auto) 1fr;
+    column-gap: 32px; justify-items: center; padding-left: 24px; padding-right: 24px; }
+  #app > * { grid-column: 1; }
+  #app > .hf { grid-row: 2; } #modes { grid-row: 3; } #app > .optrow:nth-of-type(2) { grid-row: 4; } #app > .optrow:nth-of-type(3) { grid-row: 5; }
+  #app > .status { grid-row: 6; margin-top: 16px; } #app > .controls { grid-row: 7; margin-top: 8px; } #hint { grid-row: 8; }
+  #app > .board-wrap { grid-column: 2; grid-row: 1 / -1; justify-self: stretch; }
+  .controls { flex-wrap: nowrap; gap: 8px; }
+  .btn { padding: 0 15px; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
   .ribbon { transition: opacity .3s !important; opacity: 0; transform: translate(-50%, 0); pointer-events: none; }
