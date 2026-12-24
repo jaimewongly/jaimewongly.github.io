@@ -748,6 +748,9 @@
     const F = cur();
     SND.win();
     $("box").classList.add("closed");
+    // the lid lands (lidDown, .45s) and the bow pops on (bowPop starts at .7s), as in css/style.css; with
+    // reduced motion nothing moves, so one soft tap on the waltz's second bar instead
+    if (reduced()) SND.buzz("light", 0.51); else { SND.buzz("medium", 0.45); SND.buzz("light", 0.7); }
     const thank = () => {
       $("friend").className = "friend" + (reduced() ? "" : " wiggle");
       const thanks = ["Thank you! It's perfect!", "Oh, it's just right. Thank you!", "Look at that bow! Thank you so much!", "My favourite box ever!"];

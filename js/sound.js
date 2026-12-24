@@ -88,12 +88,12 @@ window.SND = (() => {
     buzz,
     lift() { buzz("select"); note(587, 0, 0.09, 0.35, "sine", 1.25); },
     // a soft cookie thump as it lands on the doily: a low round knock and a little papery pat
-    place() { buzz("select"); note(150, 0, 0.13, 0.85, "sine", 0.6); puff(0, 0.06, 0.45, 380); note(300, 0.005, 0.06, 0.18, "triangle", 0.7); },
+    place() { buzz("light"); note(150, 0, 0.13, 0.85, "sine", 0.6); puff(0, 0.06, 0.45, 380); note(300, 0.005, 0.06, 0.18, "triangle", 0.7); },
     // one bite: a crunchy crackle and a soft jaw thump
     chomp() { buzz("light"); puff(0, 0.05, 0.55, 2600); puff(0.04, 0.05, 0.4, 1900); puff(0.085, 0.04, 0.3, 2900); note(120, 0, 0.1, 0.55, "sine", 0.7); },
     yum() { note(523, 0, 0.14, 0.45, "triangle"); note(659, 0.1, 0.14, 0.45, "triangle"); note(880, 0.2, 0.24, 0.4, "triangle", 1.04); },
     call() { note(784, 0, 0.12, 0.4); note(988, 0.09, 0.18, 0.38); },
-    swap() { buzz("select"); note(494, 0, 0.12, 0.55, "triangle"); note(659, 0.07, 0.14, 0.5, "triangle"); },
+    swap() { buzz("light"); note(494, 0, 0.12, 0.55, "triangle"); note(659, 0.07, 0.14, 0.5, "triangle"); },
     back() { note(440, 0, 0.14, 0.45, "triangle", 0.8); },
     tick() { buzz("light", 0.05); note(784, 0, 0.14, 0.45); note(1175, 0.06, 0.18, 0.35); },
     boop() { note(262, 0, 0.18, 0.5, "triangle"); note(247, 0.09, 0.2, 0.4, "triangle"); },
@@ -101,9 +101,10 @@ window.SND = (() => {
     bow() { [659, 784, 988, 1319].forEach((f, i) => note(f, i * 0.05, 0.16, 0.35)); },
     // an order is packed: "Ribbon Waltz", Jaime's Sound Lab pick (js/winsound.js; it stands for the old win run,
     // lid puff and bow sparkle together), played into master so the sound switch and volume apply
-    // the box is packed: medium on the first note, then the waltz's bar downbeats (0.51 s, the ribbon swish at
-    // 1.02 s) and its last chord (2.04 s); 40 ms late at first so the last cookie's tick doesn't swallow it
-    win() { [["medium", 0.04], ["light", 0.51], ["light", 1.02], ["medium", 2.04]].forEach(([k, at]) => buzz(k, at));
+    // the box is packed: medium on the first note, then the waltz's ribbon swish (1.02 s) and its last chord
+    // (2.04 s); 90 ms late at first, past the last cookie's own tap (0 ms) and its card tick (50 ms). The lid
+    // and the bow buzz from the game (win() in js/game.js), in time with the box.
+    win() { [["medium", 0.09], ["light", 1.02], ["medium", 2.04]].forEach(([k, at]) => buzz(k, at));
       const c = ensure(); if (!c) return; hush(); winH = WinSound.play(c, master, WIN_GAIN); },
     // stops the win sound (a new box starts)
     hush,

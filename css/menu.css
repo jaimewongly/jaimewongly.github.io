@@ -12,7 +12,8 @@ html, body, button, a, input, select, textarea, label { touch-action: manipulati
   font-family: Fredoka, "Trebuchet MS", system-ui, sans-serif;
   background: var(--menu-page-bg, repeating-linear-gradient(90deg, var(--menu-bg) 0 22px, var(--menu-stripe) 22px 44px));
 }
-.menu-wrap { max-width: 480px; margin: 0 auto; padding: max(26px, calc(env(safe-area-inset-top) + 26px)) 0 calc(24px + env(safe-area-inset-bottom)); }
+.menu-wrap { max-width: 480px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + min(12px, env(safe-area-inset-top) * 100)) 0 calc(24px + env(safe-area-inset-bottom)); }
+@media (min-width: 700px) { .menu-wrap { padding-top: calc(env(safe-area-inset-top) + min(8px, env(safe-area-inset-top) * 100)); } }   /* the title plate 26px below a notch; no notch, nothing moves */
 .menu-wrap .hf .hi-arrow { transform: scaleX(-1); width: 24px; height: 24px; }
 
 /* the frame: like the lid of the box, a coloured border holding the cards */

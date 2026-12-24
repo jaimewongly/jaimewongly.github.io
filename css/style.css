@@ -39,8 +39,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 #app {
   max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column;
-  padding: max(26px, calc(env(safe-area-inset-top) + 26px)) max(8px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  padding: max(4px, calc(env(safe-area-inset-top) + min(18px, env(safe-area-inset-top) * 100))) max(8px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
 }
+/* top spacing: under a notch the title plate starts 26px below it; with no notch nothing moves */
+@media (min-width: 700px) { #app { padding-top: max(4px, calc(env(safe-area-inset-top) + min(8px, env(safe-area-inset-top) * 100))); } }
 
 /* ---------- mode cards (compact picker pattern) + labelled option ---------- */
 .pm-modes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr); gap: 6px; width: min(100%, 460px); margin: 4px auto 0; }
