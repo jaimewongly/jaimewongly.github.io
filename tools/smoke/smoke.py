@@ -130,9 +130,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def translate_path(self, path):
         p = urllib.parse.unquote(path.split("?", 1)[0].split("#", 1)[0])
         parts = [x for x in p.split("/") if x not in ("", ".", "..")]
-        if not parts or parts[0] not in self.roots:
-            return os.path.join(HERE, "__nothing_here__")
-        return os.path.join(self.roots[parts[0]], *parts[1:])
+        if parts and parts[0] in self.roots:
+            return os.path.join(self.roots[parts[0]], *parts[1:])
+        # anything else comes from the top of this repo, just as on the real site (shared folders such as /house/)
+        if parts and not parts[0].startswith(".") and os.path.isdir(os.path.join(REPO, parts[0])):
+            return os.path.join(REPO, *parts)
+        return os.path.join(HERE, "__nothing_here__")
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-store")
@@ -546,6 +549,7 @@ def main():
     ap.add_argument("--self-test", action="store_true", help="break a temporary copy of one game on purpose and prove the robot notices")
     ap.add_argument("--files", action="store_true", help="no browser: hash every file each game serves and compare with --against")
     ap.add_argument("--against", help="for --files: a site address (https://...) or a folder holding <path>/ for each game")
+    ap.add_argument("--live", metavar="SITE", help="check the published site (e.g. https://jaimewongly.github.io): every game folder in this repo, phone size unless --sizes, no forced wins")
     ap.add_argument("--out", help="folder name under tools/smoke/out/ (default: today's date)")
     ap.add_argument("--save-baseline", action="store_true")
     ap.add_argument("--compare", nargs="?", const="", metavar="RUN", help="diff a run (default: the newest) against the baseline")
@@ -564,6 +568,11 @@ def main():
         raise SystemExit("Can't find the arcade's js/games.js. Set \"games_js\" in smoke.config.json.")
     games = [g for g in read_games(games_js) if not g["soon"] and (a.include_hidden or not g["hidden"])]
     games.append(dict(id="arcade", name="The arcade", path="arcade", hidden=False, soon=False))
+    if a.live:   # the published site: every folder of this repo that holds a game, hidden ones too
+        known = {g["path"]: g for g in read_games(games_js)}
+        games = [known.get(d, dict(id=d, name=d, path=d, hidden=False, soon=False)) for d in sorted(os.listdir(REPO))
+                 if d != "tools" and os.path.exists(os.path.join(REPO, d, "index.html"))]
+        a.no_hooks = True; a.sizes = a.sizes or "iphone"; a.saves = os.path.join(HERE, "__no_saves__")
     if a.only:
         want = set(a.only.split(","))
         games = [g for g in games if g["path"] in want or g["id"] in want]
@@ -571,7 +580,7 @@ def main():
     with open(os.path.join(HERE, "hooks.json"), encoding="utf-8") as f:
         hooks = {k: v for k, v in json.load(f).items() if not k.startswith("_")}
 
-    outdir = os.path.join(HERE, "out", a.out or datetime.date.today().isoformat())
+    outdir = os.path.join(HERE, "out", a.out or datetime.date.today().isoformat() + ("-live" if a.live else ""))
     n, first = 1, outdir
     while os.path.isdir(outdir) and any(fn.startswith("robot") and fn.endswith(".pid") for fn in os.listdir(outdir)):
         n += 1; outdir = f"{first}-run{n}"   # another run is using that folder: take our own
@@ -590,8 +599,9 @@ def main():
         mono = os.path.join(REPO, p)
         if os.path.exists(os.path.join(mono, "index.html")):       # the game already lives in this repo
             roots[p] = mono; shas[p] = (git(REPO, "rev-parse", "--short", "HEAD") or "") + " (this repo)"
-            if a.files:
+            if a.ref:   # this repo at that ref (a tag, a branch), not the working files
                 roots[p] = snapshot(REPO, f"{a.ref}:{p}", os.path.join(snapdir, p))
+                shas[p] = (git(REPO, "rev-parse", "--short", a.ref) or "") + " (this repo)"
         elif p in folders:
             d = folders[p]
             if a.ref:
@@ -631,8 +641,8 @@ def main():
         roots[g["path"]] = dst
     found = {g["path"]: scan_hooks(roots[g["path"]]) for g in games}
 
-    srv = start_server(roots, cfg["port"])
-    base = f"http://127.0.0.1:{srv.server_address[1]}"
+    srv = None if a.live else start_server(roots, cfg["port"])
+    base = a.live.rstrip("/") if a.live else f"http://127.0.0.1:{srv.server_address[1]}"
     exe = cdp.find_browser(cfg.get("edge"))
     results, b = [], None
     def saves_for(p):   # saves/<path>/<name>.json: a copy of a player's localStorage, to prove old saves still load
@@ -666,14 +676,14 @@ def main():
             print(f"[{i + 1}/{len(jobs)}] {g['path']} {s[0]} {r['hook'] or 'start'}: {'pass' if r['ok'] else 'FAIL ' + '; '.join(r['why'])}", flush=True)
     finally:
         if b: b.close()
-        srv.shutdown(); srv.server_close()
+        if srv: srv.shutdown(); srv.server_close()
         if snapdir: shutil.rmtree(snapdir, ignore_errors=True)
         if broken: shutil.rmtree(broken, ignore_errors=True)
         for fn in ("robot.pid", "browser.pid"):
             try: os.remove(os.path.join(outdir, fn))
             except OSError: pass
     meta = dict(date=os.path.basename(outdir), games=len(games), shas=shas, notes=notes, minutes=round((time.time() - t_start) / 60, 1),
-                source=(f"each game at `{a.ref}` (snapshots; the folders were not touched)" if a.ref else "the game folders as they are"))
+                source=f"the published site, {a.live}" if a.live else (f"each game at `{a.ref}` (snapshots; the folders were not touched)" if a.ref else "the game folders as they are"))
     if a.self_test:
         why = " ; ".join(results[0]["why"]) if results else ""
         missed = [e for e in EXPECT if e not in why]
