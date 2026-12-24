@@ -267,3 +267,5 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* small tabs look the same, but an unseen margin makes each one at least 40px tall to tap */
 .tab { position: relative; }
 .tab::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); }
+.btn.ghost { position: relative; }
+.btn.ghost::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); }
