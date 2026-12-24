@@ -313,3 +313,11 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 
 /* drawn tick (no emoji) */
 :root { --hi-check: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20width%3D%2215%22%20height%3D%2215%22%3E%3Cpath%20d%3D%22M5.4%2012.6l4.4%204.4%208.8-9.6%22%20fill%3D%22none%22%20stroke%3D%22%237a4e32%22%20stroke-width%3D%226.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M5.4%2012.6l4.4%204.4%208.8-9.6%22%20fill%3D%22none%22%20stroke%3D%22%238fdc9a%22%20stroke-width%3D%223.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E"); }
+/* the narrowest phones (320px): the three play cards and the title's tagline fit, so the page isn't wider than the screen */
+@media (max-width: 345px) {
+  .pm-modes { gap: 4px; }
+  .pm-card { padding: 7px 5px 6px; }
+  .pm-card .nm { font-size: 0.83rem; gap: 3px; padding-right: 20px; }
+  .pm-card.on::after { right: 2px; }
+  #menu .hf:has(#menuBtn) .hf-tag { white-space: normal; }
+}

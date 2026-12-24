@@ -597,8 +597,8 @@
     render();
   }
   document.addEventListener("keydown", (e) => {
+    if (!$("howOverlay").classList.contains("hidden")) { if (e.key === "Escape") closeHow(); return; }   // also on the menu, where How to play opens too
     if ($("play").classList.contains("hidden")) return;
-    if (!$("howOverlay").classList.contains("hidden")) { if (e.key === "Escape") closeHow(); return; }
     if (!$("winOverlay").classList.contains("hidden")) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); doUndo(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
