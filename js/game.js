@@ -24,7 +24,10 @@
 
   let save = { best: 0, flips: 0, help: false, sound: true, music: true };
   try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) { /* private mode */ }
-  const keep = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* fine */ } };
+  // A hidden switch for testers: ?test=goals starts every game with two of the three goals done, so one more
+  // reaches the big show. Any ?test= run saves nothing at all, so it can never record a best.
+  const TEST = (/[?&]test=([\w-]*)/.exec(location.search) || [])[1];
+  const keep = () => { if (TEST != null) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* fine */ } };
   SND.set(save.sound); SND.music.set(save.music);
 
   const T = P.makeTable();
@@ -104,6 +107,7 @@
   function newGame() {
     score = 0; shown = 0; ballsLeft = RULES.BALLS; party = 0; confetti = []; popups = []; banner = null; show = null; spins = 0;
     resetLights();
+    if (TEST === 'goals') { goals.lanes = goals.targets = true; T.lanes.forEach((q) => { q.lit = true; }); T.targets.forEach((q) => { q.lit = true; }); }
     $('endCard').hidden = true;
     serve('Pull down and let go to launch');
   }
@@ -447,13 +451,13 @@
   requestAnimationFrame(frame);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   // first visit: show How to play once
-  if (!save.help && !/[?&]nohelp/.test(location.search)) { try { $('help').showModal(); } catch (e) { /* older browsers: the ? button still works */ } }
+  if (!save.help && TEST == null && !/[?&]nohelp/.test(location.search)) { try { $('help').showModal(); } catch (e) { /* older browsers: the ? button still works */ } }
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
   // test hooks (used by the headless checks and the GIF capture)
   window.__pb = {
     T, PH, RULES,
-    get state() { return { ready, phase, score, shown, ballsLeft, best: save.best, pull, t: tNow, goals: { ...goals }, arrows: [...arrows], show: show && show.t, flips: T.flippers.map((f) => f.a), save: { ...save },
+    get state() { return { ready, phase, test: TEST, score, shown, ballsLeft, best: save.best, pull, t: tNow, goals: { ...goals }, arrows: [...arrows], show: show && show.t, flips: T.flippers.map((f) => f.a), save: { ...save },
       frenzy: frenzy.length, fired: show && show.fr ? show.fr.fired : 0,
       ball: ball && { x: ball.x, y: ball.y, vx: ball.vx, vy: ball.vy, inLane: ball.inLane, held: ball.held } }; },
     set manual(v) { manual = !!v; }, advance, draw, fit, goal,

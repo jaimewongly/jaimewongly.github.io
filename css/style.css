@@ -92,3 +92,7 @@ dialog.sheet form { display: flex; justify-content: center; margin: 0; }
   .chip.pics img { width: 17px; height: 17px; } .chip.goals img { width: 30px; height: 30px; }
 }
 @media (prefers-reduced-motion: reduce) { .card-wrap { animation: none; } }
+
+/* The house "Tap anywhere to bring the sound back" reminder: here it goes up under the header, over the chips,
+   so it never covers the flippers or any of the table (the house default is the bottom of the screen). */
+body .house-wake { bottom: auto; top: calc(env(safe-area-inset-top) + 82px); }
