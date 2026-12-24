@@ -21,6 +21,7 @@ button { font: inherit; color: inherit; }
 /* a soft hedge along the very top: scalloped green, like the airmail stripe in Parcel Post */
 .hedge { position: relative; z-index: 2; height: 12px; background: radial-gradient(circle at 10px 0, #9bd583 9px, transparent 9.5px) 0 0 / 20px 12px repeat-x, #f3f7e6; border-top: 4px solid #9bd583; }
 .hf { --hf-title: #4f9a5b; --hf-shadow: #dfd2b6; padding-top: 14px; }   /* hedge 12 + 14: the title plate starts 26px below the notch (house rule, 2026-12-23) */
+@media (min-width: 700px) { .hf { padding-top: calc(18px - min(4px, env(safe-area-inset-top) * 100)); } }   /* iPad with no notch: the header's own 18px, as before */
 .hf-orn { left: auto; right: -18px; top: -16px; transform-origin: 50% 90%; animation: hf-sway 4.5s ease-in-out infinite; }
 
 /* edge flourishes: vines in the bottom corners and sprigs from the hedge on wide screens; a grassy strip at the bottom on phones */
