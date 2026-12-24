@@ -381,7 +381,7 @@
   window.addEventListener("keyup", (e) => {
     if (e.key === " " || e.key === "Enter" || e.key === "ArrowUp" || e.key === "ArrowRight") { keyHeld = false; act.classList.remove("down"); release(); }
   });
-  window.addEventListener("blur", () => { keyHeld = false; release(); });
+  window.addEventListener("blur", () => { keyHeld = false; up(); });
   // safety net: some phones (in the app) now and then never say the finger lifted, and the button stayed "held" (charging
   // or reeling on its own) until the next touch. With no finger on the glass nothing is held, and nothing stays held in
   // the background. Letting go does what a normal lift does.
