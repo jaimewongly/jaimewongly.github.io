@@ -156,3 +156,8 @@ button.pill:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--shado
   .win-b .btn { font-size: 18px; }
 }
 
+
+/* comfier tap areas (2026-12-24): these small buttons look the same, but answer a finger a few pixels beyond their
+   edge, so each is about 40px to tap */
+.bgs button { position: relative; }
+.bgs button::after { content: ""; position: absolute; inset: -2px; }
