@@ -510,7 +510,7 @@ window.ARCADE_GAMES = [
 
   // ---------- graduated from Coming soon (Jaime, 2026-12-21): one line each; tile pictures from tools/cards ----------
   // Ducks Ahoy! (was Bath Time, reworked and back on the shelf 2026-12-23; the address stays /bath-time/). Cover buddy: Pip.
-  { id: "bath-time", name: "Ducks Ahoy!", url: "/bath-time/", img: "img/bath-time.jpg", blurb: "Hide your toy boats and rubber duckies, then take turns finding a friend's.", color: "#a8dcf0", tags: ["puzzle", "cozy"],
+  { id: "bath-time", name: "Ducks Ahoy!", url: "/bath-time/", img: "img/bath-time.jpg", blurb: "Hide your toy boats and rubber duckies, then invite any friend to take turns finding each other's.", color: "#a8dcf0", tags: ["puzzle", "cozy"],
     read: (s) => { const d = s.json("ducksahoy.v1"), r = d && d.rec && typeof d.rec === "object" ? s.vals(d.rec) : [], w = r.reduce((a, v) => a + (v && +v.w || 0), 0);
       return { stats: [w && `${w} win${w === 1 ? "" : "s"}`], cont: !!(d && d.game && d.game.phase && d.game.phase !== "over") }; } },
   { id: "cake-stacks", name: "Cake Stacks", url: "/cake-stacks/", img: "img/cake-stacks.jpg", blurb: "Stack the cakes so every customer sees just the right number.", color: "#ffcfb8", tags: ["puzzle"],
