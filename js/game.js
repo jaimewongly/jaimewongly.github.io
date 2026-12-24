@@ -505,6 +505,9 @@
   }
 
   ui.board.addEventListener("pointerdown", (e) => {
+    // a swipe we think is still held, but this is the same pointer pressing again or the only finger on the glass:
+    // the phone never told us the last finger lifted, so let it go first
+    if (drag.id !== null && (e.pointerId === drag.id || (e.pointerType !== "mouse" && e.isPrimary))) dropStale();
     if (!state.running || drag.id !== null || e.button > 0) return;
     const g = measure();
     const x = e.clientX - g.left, y = e.clientY - g.top;
@@ -553,6 +556,15 @@
   }
   ui.board.addEventListener("pointerup", (e) => endDrag(e, false));
   ui.board.addEventListener("pointercancel", (e) => endDrag(e, true));
+  // the letters picked so far stay picked (nothing is sent in), the same as after a tap
+  function dropStale() { drag.id = null; }
+  // safety net: some phones (in the app) now and then never say the finger lifted, and the swipe stayed "held", so the
+  // board stopped answering. With no finger on the glass nothing is held, and nothing stays held in the background.
+  window.addEventListener("touchend", (e) => { if (e.touches.length === 0) setTimeout(dropStale, 0); });
+  window.addEventListener("touchcancel", (e) => { if (e.touches.length === 0) dropStale(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) dropStale(); });
+  window.addEventListener("pagehide", () => dropStale());
+  window.addEventListener("blur", () => dropStale());
   ui.board.addEventListener("contextmenu", (e) => e.preventDefault());
 
   ui.clear.addEventListener("click", () => { if (state.path.length) Sound.buzz("light"); state.path = []; state.typed = ""; drawPath(); });
