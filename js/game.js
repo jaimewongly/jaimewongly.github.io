@@ -487,7 +487,8 @@
     persist(); renderPickers(); refresh();
     const card = () => { winSkip = null; showWin(score, t, isBest); };
     if (reduced) { later(500, card); return; }
-    later(danceWin(), card);
+    const cardAt = danceWin(); winCardAt = cardAt / 1000;
+    later(cardAt, card);
     winSkip = () => { winTimers.forEach(clearTimeout); winTimers = []; stopBounce(); card(); };
   }
   const skip = (e) => { if (winSkip && $('win').hidden) { e.preventDefault(); e.stopPropagation(); winSkip(); } };
@@ -532,6 +533,15 @@
      finished run throws its top card; every card is one single moving card that bounces along the bottom of the table,
      each bounce lower, and rolls off the side. The spot underneath shows the next card down while the show runs. */
   let bouncers = [];
+  // a bouncing card hits the table for the first time: a light tap, on that frame. Not every card: at most one
+  // tap every 350 ms, and none right on one of the win tune's own beats or the card's success buzz (two buzzes
+  // inside 40 ms and the second is lost)
+  let winT0 = 0, tapLast = 0, winCardAt = 0;
+  function floorTap() {
+    const now = performance.now(), t = (now - winT0) / 1000;
+    if (now - tapLast < 350 || Math.abs(t - winCardAt) < 0.07 || SND.WIN_BEATS.some(([, at]) => Math.abs(t - at) < 0.07)) return;
+    tapLast = now; SND.buzz('light');
+  }
   function stopBounce() {
     if (!bouncers.length) return;
     bouncers.forEach((b) => b.remove()); bouncers = [];
@@ -567,6 +577,7 @@
         let t = Math.sqrt(2 * h / gAcc) * 1000;
         const ky = [{ t: 0, y: y0, easing: UP }, { t, y: y0 - h, easing: DOWN }];
         t += Math.sqrt(2 * (yF - y0 + h) / gAcc) * 1000; ky.push({ t, y: yF, easing: UP });
+        later(t, floorTap);   // its first landing on the table
         h = yF - y0 + h;
         while (t < T && h > 2) {
           h *= 0.5; const half = Math.sqrt(2 * h / gAcc) * 1000;
@@ -587,7 +598,7 @@
   }
   // Lacey drops in on her thread and dances, swinging, while suit-shaped confetti rains in the table's colours
   function danceWin() {
-    SND.win(); kingsBounce(); const last = cardsBounce();
+    SND.win(); winT0 = performance.now(); tapLast = 0; kingsBounce(); const last = cardsBounce();
     // (2026-12-21) she hangs from the table's top edge, so the pickers above it stay clear; the drop-in is clipped to the table
     const len = Math.round(Math.min(innerHeight * 0.05, 40)), size = Math.min(170, innerWidth * 0.3);
     const hang = fxEl('lacey-dance', '', { position: 'absolute', left: 0, right: 0, top: Math.round($('mat').getBoundingClientRect().top) + 'px', bottom: 0, overflow: 'hidden' });

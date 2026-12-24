@@ -202,11 +202,12 @@ window.SND = (() => {
     // all eight runs: Card Cascade as the cards bounce home; a new game fades it out (stopWin)
     win() {
       // Card Cascade's strong beats: the riffle, the three glockenspiel waves, the closing chord (WinFX starts 10 ms ahead)
-      [["medium", 0.05], ["light", 0.51], ["light", 0.87], ["light", 1.23], ["medium", 1.91]].forEach(([k, at]) => buzz(k, at));
+      this.WIN_BEATS.forEach(([k, at]) => buzz(k, at));
       const c = ensure(); if (!c || !window.WinSound) return;
       this.stopWin();
       winH = window.WinSound.play(c, out, WIN_GAIN);
     },
+    WIN_BEATS: [["medium", 0.05], ["light", 0.51], ["light", 0.87], ["light", 1.23], ["medium", 1.91]],
     stopWin() { if (winH) { winH.stop(); winH = null; } },
     // button taps in menus: a tiny click
     tap() { noise({ dur: 0.03, from: 2400, to: 1600, vol: 0.6, q: 1.4 }); },
