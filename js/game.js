@@ -244,7 +244,7 @@
     if (tree[i] || grid[i] === v || done) return;
     pending.push([i, grid[i], v]);
     grid[i] = v;
-    if (sound) (v === T ? SND.pop() : v === G ? SND.rustle() : SND.tick());
+    if (sound) { (v === T ? SND.pop() : v === G ? SND.rustle() : SND.tick()); SND.buzz("select"); }   // one tick per square, also in a drag
     renderCell(i);
     if (v === T && !reduced()) { const el = cells[i]; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
   }
@@ -271,7 +271,7 @@
     renderClues();
     if (withSounds && S.opts.mistakes) {
       if ([...A.err].some(i => !prevErr.has(i))) SND.boop();
-      else if ([...A.ok].some(id => !prevOk.has(id))) SND.chime();
+      else if ([...A.ok].some(id => !prevOk.has(id))) { SND.chime(); SND.buzz("light", 0.05); }   // a clue ticket turns green
     }
     prevErr = A.err; prevOk = A.ok;
     persist();
@@ -300,13 +300,13 @@
     if (done || !hist.length) return;
     const e = hist.pop();
     for (let k = e.length - 1; k >= 0; k--) grid[e[k][0]] = e[k][1];
-    SND.tick();
+    SND.tick(); SND.buzz("light");
     afterChange(false);
   }
   function restart() {
     if (done) { loadGame(n, diff, endless() ? "same" : idx); return; }
     for (let i = 0; i < n * n; i++) if (grid[i] !== U) setCell(i, U, false);
-    if (pending.length) { hist.push(pending); pending = []; SND.tick(); afterChange(false); }
+    if (pending.length) { hist.push(pending); pending = []; SND.tick(); SND.buzz("light"); afterChange(false); }
   }
 
   // tents must pair one-to-one with trees: a perfect matching
@@ -385,6 +385,7 @@
     const h = hintStep();
     if (!h) return;
     hintCount++;
+    SND.buzz("select");
     setCell(h.i, h.v, false);
     commit();
     if (done) return;   // that step finished the puzzle: the win takes over
@@ -571,6 +572,7 @@
 
   function showCard() {
     skipOff();
+    SND.buzz("success");   // the very end of the win: the card comes up
     if (!parked) $("controls").classList.remove("hide");
     $("win").hidden = false;
     placeCard();
