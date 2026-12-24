@@ -149,7 +149,7 @@
         { id: "mint", label: "Mint", c: { nk: "#8fd3bd", nkd: "#72bea5" } }, { id: "mustard", label: "Mustard", c: { nk: "#ebb54a", nkd: "#d29a35" } },
       ] },
     ] },
-    { id: "mochi", name: "Mochi", game: "Yarn Paws", pieces: [
+    { id: "mochi", name: "Mochi", game: "", pieces: [   // no home game for now: Yarn Paws is Luigi's (Jaime, 2026-12-24); she is on the Four's Company cover
       { id: "bowtie", label: "Bow tie", crop: "64 144 72 56", options: [
         { id: "pink", label: "Pink", c: { bt: "#ff8fb8" } }, { id: "sky", label: "Sky", c: { bt: "#7fb6e8" } },
         { id: "mint", label: "Mint", c: { bt: "#7fd1b4" } }, { id: "butter", label: "Butter", c: { bt: "#f5c95a" } }, { id: "coral", label: "Coral", c: { bt: "#ff8466" } },
@@ -163,7 +163,7 @@
       ] },
     ] },
     // Batch 9: Luigi (drawn on the house cat, as only a picture of him existed), Cheese and Rosie
-    { id: "luigi", name: "Luigi", game: "Pixel Pals", pieces: [
+    { id: "luigi", name: "Luigi", game: "Yarn Paws", pieces: [
       { id: "bowtie", label: "Bow tie", crop: "64 144 72 56", options: [
         { id: "sky", label: "Sky", c: { bt: "#7fb6e8" } }, { id: "navy", label: "Navy", c: { bt: "#56709f" } },
         { id: "red", label: "Red", c: { bt: "#e5534b" } }, { id: "mint", label: "Mint", c: { bt: "#7fd1b4" } }, { id: "butter", label: "Butter", c: { bt: "#f5c95a" } },
