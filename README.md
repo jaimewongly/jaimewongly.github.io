@@ -5,8 +5,11 @@ Every Cozy Arcade game in one place.
 This is the future home of all the games at [jaimewongly.github.io/arcade](https://jaimewongly.github.io/arcade/):
 cozy little puzzles and toys, free, with no ads, ever.
 
-Right now the games still live in their own repos. They move in here one step at a time, and nothing a player
-sees should change along the way: the same addresses, the same saved progress. [PLAN.md](PLAN.md) has the steps.
+Since 2026-12-24 every game is served from this repo, at the same addresses as before, so saved progress
+carried over. [PLAN.md](PLAN.md) has the steps.
+
+**© 2026 Cozy Arcade. All rights reserved. This is not open source:** you may play the games, but copying,
+re-hosting or reusing any part of them needs written permission. See [LICENSE](LICENSE).
 
 ## What's here so far
 
