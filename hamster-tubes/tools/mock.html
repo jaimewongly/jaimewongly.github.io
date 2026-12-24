@@ -1,0 +1,14 @@
+<!DOCTYPE html><meta charset="utf-8">
+<!-- Sets up a half-joined Easy board for screenshots, then opens the game. ?win=1 shows a solved one. -->
+<script src="../js/engine.js"></script>
+<script>
+const hash = str => { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const q = new URLSearchParams(location.search), diff = q.get("d") || "easy", n = { easy: 5, medium: 7, hard: 9 }[diff];
+const seed = hash(`hamster-${n}-0`), puz = Tubes.generate(n, seed);
+const cur = puz.start.slice();
+const reach = +(q.get("r") || 3);
+for (let i = 0; i < n * n; i++) if (q.get("win") || Tubes.routeHome(n, puz.sol, i, puz.bowl).length <= reach) cur[i] = puz.sol[i];
+const S = { diff, mode: "levels", games: { [diff]: { idx: 0, seed, puz, cur, pins: cur.map(() => 0), hist: [], hints: 0, done: false } }, solved: {}, endless: {}, daily: {}, opts: { sound: false, left: false }, seenHelp: true };
+localStorage.setItem("hamstertubes:v1", JSON.stringify(S));
+location.replace("../index.html");
+</script>

@@ -1,0 +1,19 @@
+<!DOCTYPE html><meta charset="utf-8"><pre id="o"></pre>
+<script src="../js/engine.js"></script>
+<script>
+const T = window.Tubes, out = [];
+for (const n of [5, 7, 9]) {
+  let tot = 0, fails = 0, houses = 0, worst = 0;
+  for (let s = 1; s <= 12; s++) {
+    const t0 = performance.now(); const p = T.generate(n, s * 7919); const dt = performance.now() - t0;
+    tot += dt; worst = Math.max(worst, dt);
+    if (!p) { fails++; continue; }
+    const r = T.solve(n, p.start, 3, 1e6);
+    if (r.count !== 1 || r.sols[0].some((m, i) => m !== p.sol[i])) out.push("NOT UNIQUE " + n + " " + s + " " + r.count);
+    if (p.sol.some(m => T.bits(m) > 3 || T.bits(m) < 1)) out.push("bad deg");
+    houses += p.houses.length;
+  }
+  out.push(n + " avg ms " + (tot / 12).toFixed(0) + " worst " + worst.toFixed(0) + " fails " + fails + " houses avg " + (houses / 12).toFixed(1));
+}
+document.getElementById("o").textContent = out.join("\n"); window.DONE = out;
+</script>
