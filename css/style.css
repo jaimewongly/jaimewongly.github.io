@@ -248,3 +248,20 @@ body > .hf { padding-top: max(26px, calc(env(safe-area-inset-top) + 26px)); }
   .strip { min-height: 78px; }
   .who { width: 72px; height: 72px; }
 }
+
+/* ---------- a phone held sideways (short and wide; js/game.js fit() sets body.flat while a game is showing) ----------
+   the harbour takes the whole height on the left; the title, the friend, the turn line and the buttons stack beside it */
+body.flat { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto auto auto auto 1fr; column-gap: 14px; align-content: start;
+  padding: 8px max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+body.flat > .hf { grid-column: 2; grid-row: 1; max-width: none; padding: 0 0 2px; gap: 12px; grid-template-columns: auto minmax(0, 1fr) auto; }
+body.flat .hf-plate { min-width: 0; padding: 4px 12px 5px; }
+body.flat .hf-name { font-size: 19px; }
+body.flat .hf-tag { font-size: 11px; margin-top: 2px; }
+body.flat #game { display: contents; }
+body.flat .boards { grid-column: 1; grid-row: 1 / -1; align-self: start; }
+body.flat .strip, body.flat .turn, body.flat .tally, body.flat .controls, body.flat .hint { grid-column: 2; }
+body.flat .strip { margin-top: 4px; min-height: 58px; }
+body.flat .turn { margin: 4px auto; }
+body.flat .tally { margin-top: 2px; }
+body.flat .controls { margin-top: 6px; gap: 6px; }
+body.flat .hint { margin-top: 4px; min-height: 0; align-self: start; }

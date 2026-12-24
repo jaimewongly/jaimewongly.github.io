@@ -208,7 +208,7 @@
   if (window.HOUSE_KIT && HOUSE_KIT.tapSound) HOUSE_KIT.tapSound(() => SND.tap());
 
   // ---------------- the menu (the Chess Pals picker pattern) ----------------
-  function show(id) { $("menu").hidden = id !== "menu"; $("game").hidden = id !== "game"; window.scrollTo(0, 0); }
+  function show(id) { $("menu").hidden = id !== "menu"; $("game").hidden = id !== "game"; fit(); window.scrollTo(0, 0); }
   function drawMenu() {
     $("pals").innerHTML = CAST.map((f) => {
       const k = f.id, r = rec(k);
@@ -354,14 +354,20 @@
     const W = Math.min(document.documentElement.clientWidth, 1280), H = window.innerHeight;
     // an iPad (or any big screen, 700 by 700 or more): the boards grow, and never run past the bottom of the screen.
     // Upright, one big board with your little harbour in the strip; sideways, both harbours side by side.
-    const tablet = W >= 700 && H >= 700, wide = W >= 900 && !(tablet && H > W);
+    const tablet = W >= 700 && H >= 700, short = !tablet && W > H && H <= 500, wide = W >= 900 && !(tablet && H > W) && !short;
     document.body.classList.toggle("wide", wide); document.body.classList.toggle("tablet", tablet);
-    const avail = tablet ? (wide ? Math.min(620, (W - 120) / 2, H - 456) : Math.min(760, W - 64, H - 566))
+    // a phone held sideways (short and wide): the harbour takes the whole height on the left and everything else
+    // stacks beside it, so the board is never taller than the screen
+    const flat = short && !$("game").hidden;
+    document.body.classList.toggle("flat", flat);
+    const pad = flat ? getComputedStyle(document.body) : null, px = (v) => parseFloat(v) || 0;
+    const avail = flat ? Math.min(H - px(pad.paddingTop) - px(pad.paddingBottom) - 5, W - px(pad.paddingLeft) - px(pad.paddingRight) - 14 - 270, 420)
+      : tablet ? (wide ? Math.min(620, (W - 120) / 2, H - 456) : Math.min(760, W - 64, H - 566))
       : wide ? Math.min(460, (W - 120) / 2) : Math.min(W - 24, 420);
     const frame = 22;   // the dock frame round the water, both sides together
-    const cell = Math.max(30, Math.floor((avail - frame) / N));
+    const cell = Math.max(flat ? 24 : 30, Math.floor((avail - frame) / N));
     document.documentElement.style.setProperty("--cell", cell + "px");
-    const mini = wide ? cell : Math.max(11, Math.floor(Math.min(W * 0.32, tablet ? 190 : 132) / N));
+    const mini = wide ? cell : flat ? 11 : Math.max(11, Math.floor(Math.min(W * 0.32, tablet ? 190 : 132) / N));
     document.documentElement.style.setProperty("--mini", mini + "px");
     // on a wide screen your harbour sits beside theirs at the same size; on a phone it's the little one in the strip
     const mine = $("mine"), home = wide ? $("mineWrap") : $("miniWrap");
@@ -660,6 +666,9 @@
   function placeEnd() {
     const card = $("endCard"); if (card.hidden) return;
     const b = $("big").getBoundingClientRect();
+    // sideways on a phone the card sits over the column beside the harbour, so the toys that came up stay in view
+    const col = document.body.classList.contains("flat") ? $("controls").getBoundingClientRect() : null;
+    card.style.left = col ? (col.left + col.width / 2) + "px" : ""; card.style.width = col ? Math.min(400, col.width) + "px" : "";
     card.style.top = Math.max(8, b.top + b.height / 2 - card.offsetHeight / 2 + window.scrollY) + "px";
   }
   window.addEventListener("resize", placeEnd);
