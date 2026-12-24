@@ -4,6 +4,11 @@
   "retired": ["mochi"],
   "shared_files": ["dress-up/js/visit.js"],
   "on_purpose": {
+    "bath-time/js/game.js": "The whole cast comes from the closet's own list when the game runs (checked 2026-12-24: all 19 show); this file only names stand-ins and face frames.",
+    "beetle-match/js/game.js": "The whole cast comes from the closet's own list when the game runs (checked 2026-12-24: all 19 show); this file only names stand-ins and face frames.",
+    "snug-lunch/js/game.js": "The whole cast comes from the closet's own list when the game runs (checked 2026-12-24: all 19 show); this file only names stand-ins and face frames.",
+    "cookie-box/js/friends.js": "The whole cast comes from the closet's own list when the game runs (checked 2026-12-24: all 19 show); this file only names stand-ins and face frames.",
+    "sweet-sleuth/js/game.js": "The whole cast comes from the closet's own list when the game runs (checked 2026-12-24: all 19 show); this file only names stand-ins and face frames.",
     "stuffy-sort/js/engine.js": "No Rosie plushie: she is a teapot, not a stuffy (Jaime's choice).",
     "stuffy-sort/js/packs.js": "No Rosie plushie: she is a teapot, not a stuffy (Jaime's choice).",
     "stuffy-sort/js/plushies.js": "No Rosie plushie: she is a teapot, not a stuffy (Jaime's choice).",
