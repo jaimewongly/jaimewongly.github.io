@@ -1,5 +1,5 @@
 /* Sweet Sleuth chocolates, drawn in house style (flat fills, #7a4e32 outline). TRUF.svg(kind, {face, size}) -> <svg> string, 60 x 60 box.
-   Every flavour has its own mould silhouette, so it reads without colour; the shell (white / milk / dark) helps too. */
+   Every flavour has its own mould silhouette AND its own shell (white / milk / dark), so it reads without colour. */
 window.TRUF = (function () {
   "use strict";
   const O = "#7a4e32";
@@ -163,89 +163,16 @@ window.TRUF = (function () {
         `<g clip-path="url(#ss-tf${k})"><path d="M8 27 C14 22 19 25 24 22.5 C29 20 33 24 38 21.5 C43 19 47 24 52 25 V0 H8 Z" fill="#8f5d3d"/></g>` +
         `<path ${S("none")} d="${d}"/>` + (f ? face(30, 37, true) : "");
     },
-    // dipped strawberry: a fresh strawberry, its bottom half dipped in dark chocolate, green leaves on top
-    strawberry: (f, k) => {
-      const body = "M30 51 C20 49.5 11 38 11 28 C11 19.5 19 15.5 30 15.5 C41 15.5 49 19.5 49 28 C49 38 40 49.5 30 51 Z";
-      return `<defs><clipPath id="ss-sb${k}"><path d="${body}"/></clipPath></defs>` +
-        `<path d="${body}" fill="#e0453f"/>` +
-        `<g clip-path="url(#ss-sb${k})"><path d="M0 31 Q7.5 27.5 15 30.5 Q22.5 33.5 30 30.5 Q37.5 27.5 45 30.5 Q52.5 33.5 60 30.5 V60 H0 Z" fill="${SH.dark}"/>` +
-        `<path d="M0 31 Q7.5 27.5 15 30.5 Q22.5 33.5 30 30.5 Q37.5 27.5 45 30.5 Q52.5 33.5 60 30.5" fill="none" stroke="${O}" stroke-width="1.6"/></g>` +
-        [[19, 23], [25.5, 25.5], [35, 25.5], [41, 23], [15.5, 27.5], [44.5, 27.5], [30, 22.5]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1" ry="1.5" fill="#ffd98a"/>`).join("") +
-        `<path ${S("none")} d="${body}"/>` +
-        `<path ${S("#8fbf6a", 1.8)} d="M30 18.5 L22 19 L25 14.5 L19.5 11.5 L26.5 11.5 L30 7.5 L33.5 11.5 L40.5 11.5 L35 14.5 L38 19 Z"/>` +
-        `<path d="M30 10.5 C30 8.5 31 7.2 32.8 6.5" fill="none" stroke="${O}" stroke-width="2" stroke-linecap="round"/>` +
-        (f ? face(30, 39.5, true) : "");
-    },
-    // gingerbread star: gingerbread spice ganache in a chubby milk chocolate star, its points piped with white icing
-    ginger: (f) => {
-      const pt = (i, r) => { const t = -Math.PI / 2 + i * Math.PI / 5; return [30 + Math.cos(t) * r, 31 + Math.sin(t) * r]; };
-      const d = [...Array(10)].map((_, i) => pt(i, i % 2 ? 13.5 : 22.5)).map(([x, y], i) => (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1)).join(" ") + " Z";
-      const ice = [0, 2, 4, 6, 8].map((i) => { const [a, b] = [pt(i - 0.17, 16.8), pt(i + 0.17, 16.8)], [cx, cy] = pt(i, 19.6); return `M${a[0].toFixed(1)} ${a[1].toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`; }).join(" ");
-      return `<path ${S(SH.milk, 2.6)} d="${d}"/>` +
-        `<path d="${ice}" fill="none" stroke="#fffaf3" stroke-width="2" stroke-linecap="round"/>` +
-        (f ? face(30, 32, false, 0.85) : "");
-    },
-    // honeycomb: a white chocolate hexagon, honey glaze dripping from the top and a little piece of honeycomb
-    honey: (f, k) => {
-      const body = "M50 32 L40 49.3 L20 49.3 L10 32 L20 14.7 L40 14.7 Z";
-      const cell = (x, y) => { let d = ""; for (let i = 0; i < 6; i++) { const t = i * Math.PI / 3; d += (i ? " L" : "M") + (x + Math.cos(t) * 3.4).toFixed(2) + " " + (y + Math.sin(t) * 3.4).toFixed(2); } return `<path d="${d} Z" fill="#ffd27a" stroke="#c98a2a" stroke-width="1.2" stroke-linejoin="round"/>`; };
-      return `<defs><clipPath id="ss-hn${k}"><path d="${body}"/></clipPath></defs>` +
-        `<path d="${body}" fill="${SH.white}"/>` +
-        `<g clip-path="url(#ss-hn${k})"><path d="M0 0 H60 V23 C47 23 47 25 46.5 27 C46 30 42.5 30 42.5 27 C42.5 24.5 41 24 37 24 C33 24 32.5 25 32.5 29 C32.5 33 28 33 28 29 C28 25.5 26 24 22 24 C18.5 24 18 25 18 26.5 C18 29 14.5 29 14.5 26.5 C14.5 24 12 23 0 23 Z" fill="#f2b552" stroke="${O}" stroke-width="1.4"/></g>` +
-        `<path ${S("none")} d="${body}"/>` +
-        cell(24.9, 18.5) + cell(30, 15.6) + cell(35.1, 18.5) + cell(30, 21.4) +
-        (f ? face(30, 39) : "");
-    },
-    // matcha nama: a soft cube of white chocolate and green tea ganache, dusted all over in matcha
-    matcha: (f) =>
-      `<path ${S("#a3cc72")} d="M11 22 L18 14 L50 14 L43 22 Z"/>` +
-      `<path ${S("#8fbb5c")} d="M43 22 L50 14 L50 42 L43 50 Z"/>` +
-      `<path ${S("#c6df9e")} d="M11 22 H43 V50 H11 Z"/>` +
-      [[19, 18], [26, 16.5], [33, 19], [40, 16.5], [45, 18.5], [23, 20.5], [46.5, 27], [46, 37], [47.5, 31]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".9" fill="#6f9e45"/>`).join("") +
-      [[15, 26], [39, 27], [15.5, 46], [39.5, 45.5]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".9" fill="#8fbb5c"/>`).join("") +
-      (f ? face(27, 35.5) : ""),
-    // maple cream: maple sugar cream in a chubby milk chocolate maple leaf, with a little stem
-    maple: (f) =>
-      `<path d="M30 42 L30 50.5" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>` +
-      `<path ${S(SH.milk)} d="M30 7.5 L35 15.5 L39.5 13 L39.5 21 L49.5 18.5 L46.5 26.5 L50.5 29 L43 36.5 L44.5 41 L33.5 40 L30 45.5 L26.5 40 L15.5 41 L17 36.5 L9.5 29 L13.5 26.5 L10.5 18.5 L20.5 21 L20.5 13 L25 15.5 Z"/>` +
-      `<path d="M30 13 V20 M43.5 22.5 L39 25.5 M16.5 22.5 L21 25.5" stroke="#9a6236" stroke-width="1.6" stroke-linecap="round"/>` +
-      (f ? face(30, 30) : ""),
-    // seashell praline: a marbled milk and white chocolate scallop shell, fanned out and ribbed, with its little hinge
-    seashell: (f, k) => {
-      const at = (deg, r) => [30 + Math.cos(deg * Math.PI / 180) * r, 46 + Math.sin(deg * Math.PI / 180) * r];
-      let d = "";
-      for (let i = 0; i <= 140; i++) { const a = 198 + 144 * i / 140, r = 23.5 + 2 * Math.abs(Math.sin((a - 198) / 144 * Math.PI * 8)); const [x, y] = at(a, r); d += (i ? " L" : "M") + x.toFixed(1) + " " + y.toFixed(1); }
-      d += " L34 44.5 L26 44.5 Z";
-      const ribs = [...Array(7)].map((_, j) => { const a = 198 + 144 * (j + 1) / 8, [x0, y0] = at(a, 15.5), [x1, y1] = at(a, 23.5); return `M${x0.toFixed(1)} ${y0.toFixed(1)} L${x1.toFixed(1)} ${y1.toFixed(1)}`; }).join(" ");
-      return `<defs><clipPath id="ss-sh${k}"><path d="${d}"/></clipPath></defs>` +
-        `<path d="${d}" fill="${SH.milk}"/>` +
-        `<g clip-path="url(#ss-sh${k})"><path d="M2 32 C10 25 16 33 24 27 C31 22 34 30 42 25 C48 21 52 27 58 23" fill="none" stroke="${SH.white}" stroke-width="3.2" stroke-linecap="round"/>` +
-        `<path d="M3 41 C8 37 12 42 17 39 M43 39 C48 42 52 37 57 41" fill="none" stroke="${SH.white}" stroke-width="2.6" stroke-linecap="round"/>` +
-        `<path d="${ribs}" stroke="#9a6236" stroke-width="1.5" stroke-linecap="round"/></g>` +
-        `<path ${S("none")} d="${d}"/>` +
-        `<path ${S(SH.milk, 2.2)} d="M25 44 H35 L39 47 L37.5 50.5 H22.5 L21 47 Z"/>` +
-        (f ? face(30, 36, false, 0.9) : "");
-    },
-    // gianduja: a hazelnut gianduja ingot (long and boat-shaped, with a ridge along the top), unwrapped from its
-    // gold foil, which lies crinkled underneath
-    gianduja: (f) =>
-      `<path ${S("#e8c25a", 2)} d="M2.5 49.5 L5 43 L3.5 37.5 L10 38.5 L14 35 L20 38 L40 38 L46 35 L50 38.5 L56.5 37.5 L55 43 L57.5 49.5 Z"/>` +
-      `<path d="M5.5 47.5 L9.5 42 M8 39.5 L12 41.5 M54.5 47.5 L50.5 42 M52 39.5 L48 41.5" stroke="#c79a35" stroke-width="1.3" stroke-linecap="round"/>` +
-      `<path ${S(SH.milk)} d="M10 48 C11 41 16.5 30 20.5 26.5 C23 24.5 37 24.5 39.5 26.5 C43.5 30 49 41 50 48 Z"/>` +
-      `<path d="M17.5 33 C24 30.5 36 30.5 42.5 33" fill="none" stroke="#9a6236" stroke-width="1.6" stroke-linecap="round"/>` +
-      (f ? face(30, 40) : ""),
   };
   const NAMES = { caramel: "Salted caramel", pbcup: "Peanut butter cup", rose: "Rose water", cherry: "Cherry cordial",
     coffee: "Coffee bean", coconut: "Coconut snow", pistachio: "Pistachio", hazelnut: "Hazelnut praline",
-    mint: "Mint leaf", orange: "Candied orange", sakura: "Cherry blossom", chestnut: "Chestnut crunch", bark: "Peppermint bark", truffle: "Cocoa truffle",
-    strawberry: "Dipped strawberry", ginger: "Gingerbread star", honey: "Honeycomb", matcha: "Matcha nama", maple: "Maple cream", seashell: "Seashell praline", gianduja: "Gianduja" };
+    mint: "Mint leaf", orange: "Candied orange", sakura: "Cherry blossom", chestnut: "Chestnut crunch", bark: "Peppermint bark", truffle: "Cocoa truffle" };
   // every chocolate: the game picks each box's flavours from all of them, and the menu shows them all
   const ALL = Object.keys(D);
   const KINDS = ALL;
   // how far to lift each drawing so every chocolate's base rests at the same height (y 47),
   // just below the middle of its doily, with the frill showing in front
-  const SEAT = { caramel: -2, pbcup: -3, rose: -4, cherry: -4.5, coffee: -1, coconut: -4, pistachio: -3.5, hazelnut: -3.8, mint: -3.5, orange: -4, sakura: -3, chestnut: -0.6, bark: -2.5, truffle: -1.5,
-    strawberry: -4, ginger: -2.3, honey: -2.3, matcha: -3, maple: -3.5, seashell: -3.4, gianduja: -2.3 };
+  const SEAT = { caramel: -2, pbcup: -3, rose: -4, cherry: -4.5, coffee: -1, coconut: -4, pistachio: -3.5, hazelnut: -3.8, mint: -3.5, orange: -4, sakura: -3, chestnut: -0.6, bark: -2.5, truffle: -1.5 };
   const seat = (kind, body) => `<g transform="translate(0 ${SEAT[kind] || 0})">${body}</g>`;
   function svg(kind, o = {}) {
     const k = ++uid, s = o.size || 40;
