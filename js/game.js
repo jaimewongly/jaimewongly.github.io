@@ -428,6 +428,7 @@
   $("#check-btn").addEventListener("click", () => {
     save.checks = save.checks === false;
     persist();
+    if (!P) return;   // switched in Settings from the menu: no board to redraw yet
     refresh();
     if (!won) $("#status").textContent = save.checks ? "Rule checks on: broken rules glow red." : "Rule checks off. You're on your own!";
   });
