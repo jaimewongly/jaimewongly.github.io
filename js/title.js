@@ -53,7 +53,7 @@ class TitleScene extends Phaser.Scene {
     let pals = [];
     try { pals = (window.COZY_VISIT && window.COZY_VISIT.favourites()) || []; } catch (e) { pals = []; }
     const pool = PIZZA_CAST.customers.map(c => c.id);
-    pals = pals.filter(id => pool.includes(id)).concat(['daisy', 'leelee', 'mochi'].filter(id => pool.includes(id)), pool).filter((id, i, a) => a.indexOf(id) === i).slice(0, 2);
+    pals = pals.filter(id => pool.includes(id)).concat(['daisy', 'leelee', 'luigi'].filter(id => pool.includes(id)), pool).filter((id, i, a) => a.indexOf(id) === i).slice(0, 2);
     const pal = (id, dx, mood) => {
       const f = addFriend(this, id, mood, cx + dx, floor - 6, 1.02, 1);
       if (!CALM) this.tweens.add({ targets: f, y: f.y - 8, duration: 900 + Math.abs(dx), yoyo: true, repeat: -1, ease: 'Sine.InOut' });
