@@ -41,6 +41,14 @@
     if (!out) { out = audio.createGain(); out.gain.value = VOLUME; outChain(audio, out); }
     return audio;
   }
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts (tones start at currentTime + start). Buzzes follow their own
+  // switch, not the sound switch, so they are called outside the sound functions.
+  function buzz(kind, at = 0) {
+    if (!window.cozyHaptic) return;
+    const ms = Math.round(at * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
   function tone(freq, start, dur, type, vol) {
     if (!soundOn) return;
     try {
@@ -281,7 +289,7 @@
     if (!el) return;
     const i = +el.dataset.i;
     if (i === cur && entryOf(i, "A") && entryOf(i, "D")) dir = dir === "A" ? "D" : "A";
-    sfx.select();
+    sfx.select(); buzz("select");
     select(i);
   });
   function goEntry(e, toEmpty) {
@@ -291,7 +299,7 @@
   document.querySelectorAll(".list-col ol").forEach((ol) => ol.addEventListener("click", (ev) => {
     const li = ev.target.closest("li");
     if (!li) return;
-    sfx.select();
+    sfx.select(); buzz("select");
     goEntry(M.entries.find((x) => x.key === li.dataset.k), true);
   }));
   function stepClue(delta) {
@@ -300,10 +308,10 @@
     const k = order.indexOf(e);
     goEntry(order[(k + delta + order.length) % order.length], true);
   }
-  $("prevClue").addEventListener("click", () => { sfx.select(); stepClue(-1); });
-  $("nextClue").addEventListener("click", () => { sfx.select(); stepClue(1); });
+  $("prevClue").addEventListener("click", () => { sfx.select(); buzz("select"); stepClue(-1); });
+  $("nextClue").addEventListener("click", () => { sfx.select(); buzz("select"); stepClue(1); });
   $("clueNow").addEventListener("click", () => {
-    if (entryOf(cur, "A") && entryOf(cur, "D")) { dir = dir === "A" ? "D" : "A"; sfx.select(); select(cur); }
+    if (entryOf(cur, "A") && entryOf(cur, "D")) { dir = dir === "A" ? "D" : "A"; sfx.select(); buzz("select"); select(cur); }
   });
 
   /* ---------------- typing ---------------- */
@@ -329,13 +337,13 @@
     const crossNow = cross && !crossWas && isSolved(cross);
     if (allSolved()) { render(); return win(); }
     if (nowSolved || crossNow) {
-      sfx.word();
+      sfx.word(); buzz("light");
       const which = nowSolved ? e : cross;
       // finished this word correctly: hop to the next unsolved clue (same direction first, then wrap to the other)
       const next = nowSolved && nextUnsolved(e);
       if (next) goEntry(next, true);
       solvedNote(`<b>${which.n} ${which.d === "A" ? "Across" : "Down"}</b> solved!`);
-    } else sfx.type();
+    } else { sfx.type(); buzz("select"); }
     render(); persist();
   }
   function nextUnsolved(e) {
@@ -355,7 +363,7 @@
       if (k > 0) { cur = e.cells[k - 1]; if (!rv.has(cur)) delete S.L[cur]; }
     }
     S.w = S.w.filter((x) => x !== cur);
-    sfx.select(); render(); persist();
+    sfx.select(); buzz("select"); render(); persist();
   }
   function move(dr, dc) {
     let r = Math.floor(cur / M.C), c = cur % M.C;
@@ -399,7 +407,7 @@
       b.classList.add("down"); setTimeout(() => b.classList.remove("down"), 120);
       const k = b.dataset.k;
       if (k === "back") backspace();
-      else if (k === "dir") { if (entryOf(cur, "A") && entryOf(cur, "D")) { dir = dir === "A" ? "D" : "A"; sfx.select(); select(cur); } }
+      else if (k === "dir") { if (entryOf(cur, "A") && entryOf(cur, "D")) { dir = dir === "A" ? "D" : "A"; sfx.select(); buzz("select"); select(cur); } }
       else typeLetter(k);
     });
   }
@@ -427,7 +435,7 @@
     S.w = [...new Set([...S.w, ...bad])];
     if (!filled.length) toast("Nothing to check yet. Type a letter first!");
     else if (bad.length) { sfx.wrong(); toast(bad.length === 1 ? "One letter needs another look." : `${bad.length} letters need another look.`); }
-    else { sfx.good(); toast(filled.length === cells.length ? "All correct ✓" : "All good so far ✓"); }
+    else { sfx.good(); buzz("light"); toast(filled.length === cells.length ? "All correct ✓" : "All good so far ✓"); }
     render(); persist();
   });
   function doReveal(what) {
@@ -436,7 +444,7 @@
     const rv = new Set(S.rv);
     cells.forEach((i) => { if (S.L[i] !== M.sol[i]) { S.L[i] = M.sol[i]; rv.add(i); } });
     S.rv = [...rv]; S.w = S.w.filter((i) => !cells.includes(i)); S.started = true;
-    sfx.reveal();
+    sfx.reveal(); buzz("select");
     if (allSolved()) { render(); return win(); }
     const e = curEntry();
     if (e && isSolved(e)) solvedNote("Revealed.");
@@ -595,7 +603,10 @@
     render();
     // the win sound waits a moment for the typewriter page to roll up (it plays once, also on a skip)
     let rang = false;
-    const ring = () => { if (!rang) { rang = true; sfx.win(); } };
+    // haptics: medium on the solve (40 ms after the last letter's tick), a light tap as the keys start
+    // typing, heavy on the DING (0.88 s into the win sound), success once the card has settled
+    buzz("medium", 0.04);
+    const ring = () => { if (!rang) { rang = true; if (!reduced) buzz("light", 0.01); buzz("heavy", 0.89); sfx.win(); } };
     if (reduced) ring();
     const idx = MODELS.indexOf(M);
     const m = Math.floor(S.t / 60), s = S.t % 60;
@@ -607,7 +618,8 @@
     setHint(`Solved! Tap any clue and press <b class="ib">${ICON.why} Explain</b> to see why it works.`, true);
     $("toast").classList.remove("show");
     stopShow();
-    const showCard = () => { stopShow(); openSheet("winBack"); winOverBoard(); };
+    let settled = false;
+    const showCard = () => { stopShow(); openSheet("winBack"); winOverBoard(); if (!settled) { settled = true; buzz("success", 0.3); } };
     if (reduced) { winTimers.push(setTimeout(showCard, 100)); return; }
     // the finished answers shine softly word by word in clue order (Across, then Down): a light warm tint
     // eases along each word's squares (js/wordshine.js, shared with Teacup Cryptics) while its clue ticks
