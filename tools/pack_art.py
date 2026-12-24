@@ -6,7 +6,7 @@ src = sys.argv[1]
 repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 img = os.path.join(repo, "img")
 m = json.load(open(os.path.join(src, "manifest.json"), encoding="utf-8"))
-AS_FILES = {"ui", "howto", "jingles"}                 # shown by the page (img tags and css), not the canvas
+AS_FILES = {"ui", "howto"}               # shown by the page (img tags and css), not the canvas
 CANVAS_TOO = {"score-pop-butter", "score-pop-coral", "score-pop-teal"}
 FILE_TOO = {"end-card-high", "end-card-close"}
 SKIP = {"marquee-off", "bulb-arch-off", "bulb-off", "bulb-on", "ball-shadow"}
@@ -14,6 +14,7 @@ SKIP = {"marquee-off", "bulb-arch-off", "bulb-off", "bulb-on", "ball-shadow"}
 pieces, files = {}, []
 for p in m["items"]:
     pid, group = p["id"], p["group"]
+    if group == "jingles": continue                    # the buddy on the cards is Lenteja (img/lenteja), kept by hand
     path = os.path.join(src, p["svg"])
     if (group in AS_FILES and pid not in CANVAS_TOO) or pid in FILE_TOO:
         dst = os.path.join(img, p["svg"]); os.makedirs(os.path.dirname(dst), exist_ok=True)

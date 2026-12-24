@@ -68,8 +68,8 @@ body {
 .best-line[hidden] { display: none; }
 /* the buddy stands on top of the cards */
 .buddy { position: absolute; left: 50%; bottom: calc(100% - 9px); width: 112px; height: 125px; margin-left: -56px; pointer-events: none; background: center bottom / contain no-repeat; }
-#startBuddy { background-image: url(../img/jingles/jingles-cover.svg?v=tc1); }
-#endBuddy { background-image: url(../img/jingles/jingles-wave.svg?v=tc1); }
+#startBuddy { background-image: url(../img/lenteja/lenteja-cover.svg?v=tc2); }
+#endBuddy { background-image: url(../img/lenteja/lenteja-tada.svg?v=tc2); }
 /* the end card's awning: the top band of the artist's card (coral for a new best, teal otherwise) */
 .end-card { padding-top: 0; }
 .card-band { margin: 0 -16px 8px; border-radius: 14px 14px 0 0; overflow: hidden; aspect-ratio: 240 / 60; }
