@@ -2306,7 +2306,8 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
     });
   }
   const unalias = (place, id) => ((ALIAS[place] || {})[id]) || id;
-  const version = (place, id) => { const l = BUILDINGS[place] || [], k = unalias(place, id); return l.find((e) => e.id === k) || l[0]; };
+  // "museum" is not one of the places (it has no games, and the closet never lists it): its looks live in MUSEUM_LOOKS
+  const version = (place, id) => { const l = place === "museum" ? MUSEUM_LOOKS : BUILDINGS[place] || [], k = unalias(place, id); return l.find((e) => e.id === k) || l[0]; };
 
   // option tile picture for one version
   function icon(place, id, px, maxH) {
@@ -2329,19 +2330,85 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
   }
   // "?museum=1" when the test switch is what turned it on, so the link to museum.html can carry it along
   const museumQ = () => { try { return museumOn() && !document.documentElement.classList.contains("app") ? "?museum=1" : ""; } catch (e) { return ""; } };
-  const MUSEUM = { name: "Museum", sub: "your collections" };
+  const MUSEUM = { name: "Museum", sub: "your collections", get looks() { return MUSEUM_LOOKS; } };
   // a little stone museum: steps, four columns, an ochre beam, a pediment with a star, a flag. Its door is at 0,0.
-  function museumArt() {
-    const col = (x) => `<rect x="${x - 3.5}" y="-37" width="7" height="29" fill="${CREAM}" ${S15}/><path d="M${x - 5},-37 h10 M${x - 5},-8 h10" ${S}/>`;
+  // Six looks, picked in Edit town like any other building (app only, as the museum is): v is the place in MUSEUM_LOOKS.
+  function museumArt(v = 0) {
+    const steps = (w = 38) => `<path d="M${-w},-8 H${w} V-4 H${-w}Z" fill="${STONE}" ${S}/><path d="M${-w - 4},-4 H${w + 4} V1 H${-w - 4}Z" fill="${STONE}" ${S}/>`;
+    const door = (x = 0, w = 7, top = -22, fill = "#8a5c40") => `<path d="M${x - w},-8 V${top} C${x - w},${top - w - 2} ${x + w},${top - w - 2} ${x + w},${top} V-8Z" fill="${fill}" ${S}/><circle cx="${x + w * .5}" cy="-17" r="1.2" fill="${YEL}"/>`;
+    const archWin = (x, y = -12, w = 4, h = 9) => `<path d="M${x - w},${y} V${y - h} a${w},${w} 0 0 1 ${w * 2},0 V${y}Z" fill="${SEA}" ${S15}/>`;
+    const col = (x, top = -37, bot = -8) => `<rect x="${x - 3.5}" y="${top}" width="7" height="${bot - top}" fill="${CREAM}" ${S15}/><path d="M${x - 5},${top} h10 M${x - 5},${bot} h10" ${S}/>`;
+    if (v === 1) {   // the glass dome: a conservatory museum
+      return `
+      <path d="M-30,-33 C-30,-74 30,-74 30,-33 Z" fill="${MINT}" ${S}/>
+      <path d="M0,-63 V-33 M-15,-33 C-15,-52 -9,-60 0,-63 M15,-33 C15,-52 9,-60 0,-63 M-27,-46 Q0,-53 27,-46" fill="none" ${S15}/>
+      <path d="M-36,-30 H36 V-8 H-36Z" fill="${WALL}" ${S}/>
+      ${archWin(-26)}${archWin(-15)}${archWin(15)}${archWin(26)}${door(0, 6, -19)}
+      <path d="M-39,-35 H39 V-29 H-39Z" fill="#e0b04a" ${S}/>
+      <circle cx="0" cy="-65" r="3.4" fill="${YEL}" ${S15}/>
+      ${steps()}${flag(0, -68, CORAL, 11)}`;
+    }
+    if (v === 2) {   // the clock gallery: brick, with a clock tower
+      const BR = "#e89a7c", BR2 = "#d07e60";
+      return `
+      <path d="M-20,-36 H38 V-8 H-20Z" fill="${BR}" ${S}/>
+      <path d="M-12,-29 h6 M0,-14 h6 M26,-30 h6 M30,-13 h5 M-14,-13 h5 M14,-31 h5" stroke="${BR2}" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M-24,-36 L9,-54 L42,-36Z" fill="${TEAL}" ${S}/>${star(9, -43.5, 4)}
+      <path d="M-23,-39 H41 V-35 H-23Z" fill="${STONE}" ${S}/>
+      ${door(9, 6.5, -20)}
+      <rect x="-13" y="-27" width="10" height="11" rx="1.5" fill="${SEA}" ${S15}/><rect x="22" y="-27" width="10" height="11" rx="1.5" fill="${SEA}" ${S15}/>
+      <path d="M-40,-62 H-20 V-8 H-40Z" fill="${BR}" ${S}/><path d="M-36,-34 h5 M-29,-26 h5 M-36,-16 h5" stroke="${BR2}" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M-43,-62 L-30,-82 L-17,-62Z" fill="${TEAL}" ${S}/><path d="M-42,-64 H-18 V-60 H-42Z" fill="${STONE}" ${S15}/>
+      <circle cx="-30" cy="-48" r="7.5" fill="${CREAM}" ${S}/><path d="M-30,-48 V-53 M-30,-48 l3.5,2" fill="none" ${S15}/><circle cx="-30" cy="-48" r="1" fill="${INK}"/>
+      ${archWin(-30, -12, 3.5, 7)}
+      ${steps(38)}${flag(-30, -82, CORAL, 10)}`;
+    }
+    if (v === 3) {   // the boathouse: seaside timber, on its own little pier
+      return `
+      <path d="M-34,0 V8 M-14,0 V8 M14,0 V8 M34,0 V8" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M-32,-38 H32 V-4 H-32Z" fill="${WOODL}" ${S}/>
+      <path d="M-31,-30 H31 M-31,-22 H31 M-31,-14 H31" stroke="#e3c48c" stroke-width="1.6"/>
+      <path d="M-39,-36 L-25,-60 H25 L39,-36Z" fill="${BLUE}" ${S}/><path d="M-32,-48 H32" ${S15}/>
+      <path d="M-12,-4 V-22 C-12,-33 12,-33 12,-22 V-4Z" fill="${CORAL}" ${S}/><path d="M0,-30.5 V-4" ${S15}/><circle cx="-3" cy="-15" r="1.1" fill="${YEL}"/><circle cx="3" cy="-15" r="1.1" fill="${YEL}"/>
+      <circle cx="-22" cy="-21" r="5" fill="${SEA}" ${S15}/><circle cx="22" cy="-21" r="5" fill="${SEA}" ${S15}/>
+      <circle cx="0" cy="-42" r="6.5" fill="${CREAM}" ${S}/><circle cx="0" cy="-42" r="2.6" fill="${BLUE}" ${S15}/><path d="M0,-48.5 v3.9 M0,-39.4 v3.9 M-6.5,-42 h3.9 M2.600,-42 h3.9" stroke="${CORAL}" stroke-width="2.4"/>
+      <path d="M-44,-4 H44 V1 H-44Z" fill="${WOOD}" ${S}/><path d="M-22,-4 V1 M0,-4 V1 M22,-4 V1" ${S15}/>
+      ${flag(0, -60, YEL, 11)}`;
+    }
+    if (v === 4) {   // the rotunda: a round hall under a dome, with a tiny garden
+      return `
+      <circle cx="-34" cy="-9" r="8" fill="${GRASS2}" ${S}/><circle cx="34" cy="-9" r="8" fill="${GRASS2}" ${S}/>
+      <circle cx="-37" cy="-12" r="1.8" fill="${CORAL}"/><circle cx="-31" cy="-8" r="1.8" fill="${YEL}"/><circle cx="32" cy="-12" r="1.8" fill="${YEL}"/><circle cx="37" cy="-7" r="1.8" fill="${CORAL}"/>
+      <path d="M-24,-44 C-24,-70 24,-70 24,-44 Z" fill="${CORAL}" ${S}/><path d="M-12,-45 C-12,-58 -6,-63 0,-64 M12,-45 C12,-58 6,-63 0,-64" fill="none" ${S15}/>
+      <rect x="-5" y="-72" width="10" height="9" fill="${CREAM}" ${S15}/><path d="M-7,-72 C-7,-80 7,-80 7,-72Z" fill="${TEAL}" ${S15}/>
+      <path d="M-25,-40 H25 V-8 H-25Z" fill="${WALL}" ${S}/>
+      ${door(0, 6, -20)}${col(-19, -39)}${col(-10, -39)}${col(10, -39)}${col(19, -39)}
+      <path d="M-28,-45 H28 V-39 H-28Z" fill="#e0b04a" ${S}/>
+      ${steps(30)}${star(0, -84, 4.5)}<path d="M0,-80 V-79" ${S15}/>`;
+    }
+    if (v === 5) {   // the whale hall: a great blue whale rests on the roof
+      return `
+      <path d="M-34,-36 H34 V-8 H-34Z" fill="#dcebf7" ${S}/>
+      ${door(0, 7, -21)}
+      <circle cx="-21" cy="-21" r="6" fill="${SEA}" ${S15}/><circle cx="21" cy="-21" r="6" fill="${SEA}" ${S15}/><path d="M-25,-20 q2,-2 4,0 t4,0 M17,-20 q2,-2 4,0 t4,0" fill="none" stroke="${CREAM}" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M-38,-42 H38 V-35 H-38Z" fill="${STONE}" ${S}/><path d="M-36,-35 q6,7 12,0 q6,7 12,0 q6,7 12,0 q6,7 12,0 q6,7 12,0 q6,7 12,0" fill="${TEAL}" ${S15}/>
+      <path d="M-24,-46 C-24,-62 2,-66 14,-54 C18,-51 21,-55 23,-61 C29,-58 30,-50 24,-45 C12,-41 -16,-41 -24,-46 Z" fill="${BLUE}" ${S}/>
+      <path d="M-22,-47 C-12,-43 8,-43 20,-46 C10,-41 -14,-41 -22,-47 Z" fill="${CREAM}"/><circle cx="-15" cy="-52" r="1.4" fill="${INK}"/><ellipse cx="-12" cy="-48.500" rx="2.2" ry="1.3" fill="${PINK}"/>
+      <path d="M-4,-63 c-2,-7 -8,-7 -9,-2 M-2,-63 c2,-7 8,-7 9,-2" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M-4,-63 c-2,-7 -8,-7 -9,-2 M-2,-63 c2,-7 8,-7 9,-2" fill="none" stroke="${CREAM}" stroke-width="1.6" stroke-linecap="round"/>
+      ${steps()}`.replace(/(\d\.\d)00/g, "$1");
+    }
     return `
     <path d="M-34,-40 H34 V-6 H-34Z" fill="${WALL}" ${S}/>
     <path d="M-7,-8 V-22 C-7,-31 7,-31 7,-22 V-8Z" fill="#8a5c40" ${S}/><circle cx="3.5" cy="-17" r="1.2" fill="${YEL}"/>
     ${col(-26)}${col(-14)}${col(14)}${col(26)}
     <path d="M-36,-44 H36 V-37 H-36Z" fill="#e0b04a" ${S}/>
     <path d="M-39,-44 L0,-66 L39,-44Z" fill="${STONE}" ${S}/>${star(0, -52.5, 5)}
-    <path d="M-38,-8 H38 V-4 H-38Z" fill="${STONE}" ${S}/><path d="M-42,-4 H42 V1 H-42Z" fill="${STONE}" ${S}/>
+    ${steps()}
     ${flag(0, -66, CORAL, 11)}`;
   }
+  const MUSEUM_BOX = [-48, -90, 96, 100];
+  const MUSEUM_LOOKS = [["museum-hall", "Stone hall"], ["glass-dome", "Glass dome"], ["clock-gallery", "Clock gallery"], ["boathouse", "Boathouse"], ["rotunda", "Rotunda garden"], ["whale-hall", "Whale hall"]]
+    .map(([id, name], i) => ({ id, name, draw: () => museumArt(i), box: MUSEUM_BOX }));
   // the sand it stands on: a little headland that flows out of the beach behind it. t is where the shore's edge is
   // (in the museum's own units); the fill runs up over that edge so the two join with no line between them.
   const museumSand = (t = -35) => { const d = `M-92,${t - 4} C-72,${t - 4} -62,${t + 6} -58,${t + 22} C-56,${t + 36} -52,6 -40,9 Q0,16 40,9 C52,6 56,${t + 36} 58,${t + 22} C62,${t + 8} 70,${t} 90,${t}`;
@@ -2545,7 +2612,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
     const L = layoutOf(layout), pick = o.pick || {}, counts = o.counts || {}, fr = o.friends || [], K = L.K;
     // o.museum: true / false to force it (tests); left out, museumOn() decides (the app, or the localhost test switch)
     const mus = (o.museum != null ? o.museum : museumOn()) && L.museum ? L.museum : null;
-    const M = mus ? { ...mus, art: g(mus.pos[0], mus.pos[1], mus.pos[2] * K, museumSand(mus.shore) + museumArt()) } : null;
+    const M = mus ? { ...mus, art: g(mus.pos[0], mus.pos[1], mus.pos[2] * K, museumSand(mus.shore) + version("museum", pick.museum).draw()) } : null;
     const feet = [L.friends.clock, mus && mus.friend ? mus.friend : L.friends.island, perchAt(L, pick.castle), L.friends.windmill, L.friends.cottage];
     const friend = (i) => {
       const f = fr[i]; if (!f) return "";

@@ -96,14 +96,48 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 .mu-it:not(.locked) .mv { animation: mu-bob 5s ease-in-out infinite; }
 .mu-it.walk:not(.locked) .mv { animation-name: mu-walk; }
 .mu-bg .mu-pong { animation: mu-pong 4s ease-in-out infinite; }
-.mu-still .mu-it .mv, .mu-still .mu-bg .mu-pong { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .mu-it:not(.locked) .mv, .mu-bg .mu-pong { animation: none; } }
+/* --- gentle life in the rooms (round 3). All of it stops for reduced motion and while the page is hidden. --- */
+/* beetles: a short walk along their own line, a pause, a turn-around, and back */
+@keyframes mu-scuttle { 0% { transform: translateY(var(--d)) rotate(0deg); } 27% { transform: translateY(calc(var(--d) * -1)) rotate(0deg); } 40% { transform: translateY(calc(var(--d) * -1)) rotate(0deg); }
+  47% { transform: translateY(calc(var(--d) * -1)) rotate(180deg); } 74% { transform: translateY(var(--d)) rotate(180deg); } 90% { transform: translateY(var(--d)) rotate(180deg); } 97%, 100% { transform: translateY(var(--d)) rotate(360deg); } }
+.mu-room-bugzoo .mu-it .mv { --d: 12%; }
+.mu-room-bugzoo .mu-it.walk .mv { --d: 34%; }
+.mu-room-bugzoo .mu-it:not(.locked) .mv { animation-name: mu-scuttle; }
+/* sea friends: drift a little way, turn, drift back; the jellyfish pulses, the starfish creeps; tails wag */
+@keyframes mu-swim { 0% { transform: translate(9%, -3%) scaleX(1); } 45% { transform: translate(-9%, 3%) scaleX(1); } 50% { transform: translate(-9%, 3%) scaleX(-1); } 95% { transform: translate(9%, -3%) scaleX(-1); } 100% { transform: translate(9%, -3%) scaleX(1); } }
+@keyframes mu-swim-r { 0% { transform: translate(-9%, 3%) scaleX(1); } 45% { transform: translate(9%, -3%) scaleX(1); } 50% { transform: translate(9%, -3%) scaleX(-1); } 95% { transform: translate(-9%, 3%) scaleX(-1); } 100% { transform: translate(-9%, 3%) scaleX(1); } }
+@keyframes mu-pulse { 0%, 100% { transform: translateY(5%) scale(1.04, .95); } 50% { transform: translateY(-5%) scale(.96, 1.05); } }
+@keyframes mu-creep { 0%, 100% { transform: translateX(-5%) rotate(-7deg); } 50% { transform: translateX(5%) rotate(7deg); } }
+@keyframes mf-wag { from { transform: scaleX(1) rotate(-3deg); } to { transform: scaleX(.8) rotate(4deg); } }
+.mu-it.swim:not(.locked) .mv { animation-name: mu-swim; }
+.mu-it.swim.right:not(.locked) .mv { animation-name: mu-swim-r; }
+.mu-it.pulse:not(.locked) .mv { animation: mu-pulse 4.6s ease-in-out infinite; }
+.mu-it.creep:not(.locked) .mv { animation: mu-creep 14s ease-in-out infinite; }
+.mu-room-aquarium .mu-it:not(.locked) .mf-tail { animation: mf-wag 1.3s ease-in-out infinite alternate; }
+/* the backdrops: swaying vines and kelp, rising bubbles, breathing light, drifting motes, twinkling dew, the hermit crab */
+@keyframes mu-sway { from { transform: rotate(-1.8deg); } to { transform: rotate(1.8deg); } }
+@keyframes mu-rise { 0% { transform: translateY(46px); opacity: 0; } 14% { opacity: 1; } 82% { opacity: 1; } 100% { transform: translateY(-74px); opacity: 0; } }
+@keyframes mu-shaft { from { opacity: .55; } to { opacity: 1; } }
+@keyframes mu-mote { 0% { transform: translate(0, 0); opacity: 0; } 22% { opacity: .8; } 78% { opacity: .8; } 100% { transform: translate(-18px, 48px); opacity: 0; } }
+@keyframes mu-dew { 0%, 58%, 100% { transform: scale(0); } 72% { transform: scale(1); } 86% { transform: scale(.7); } }
+@keyframes mu-crab { 0% { transform: translateX(0) scaleX(1); } 44% { transform: translateX(-58px) scaleX(1); } 50% { transform: translateX(-58px) scaleX(-1); } 94% { transform: translateX(0) scaleX(-1); } 100% { transform: translateX(0) scaleX(1); } }
+.mu-bg .mu-sway { animation: mu-sway 6.5s ease-in-out infinite alternate; }
+.mu-bg .mu-bub { animation: mu-rise 8s linear infinite; }
+.mu-bg .mu-shaft { animation: mu-shaft 8s ease-in-out infinite alternate; }
+.mu-bg .mu-mote { animation: mu-mote 12s linear infinite; }
+.mu-bg .mu-dew { animation: mu-dew 6s ease-in-out infinite; }
+.mu-bg .mu-crab { animation: mu-crab 30s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.mu-still .mu-it .mv, .mu-still .mu-it .mf-tail, .mu-still .mu-bg .mu-pong, .mu-still .mu-bg .mu-sway, .mu-still .mu-bg .mu-bub, .mu-still .mu-bg .mu-shaft, .mu-still .mu-bg .mu-mote, .mu-still .mu-bg .mu-dew, .mu-still .mu-bg .mu-crab { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .mu-it:not(.locked) .mv, .mu-it .mf-tail, .mu-bg .mu-pong, .mu-bg .mu-sway, .mu-bg .mu-bub, .mu-bg .mu-shaft, .mu-bg .mu-crab { animation: none !important; }
+  .mu-bg .mu-mote, .mu-bg .mu-dew { animation: none !important; opacity: .7; }
+}
 
 /* the café's cupcake case: a grid of buttons laid over the drawn case */
 .mu-case { position: absolute; display: grid; grid-template-columns: repeat(4, 1fr); }
 .mu-case .mu-it { min-height: 0; position: relative; left: auto; top: auto; transform: none; width: 100%; height: 100%; display: grid; place-items: end center; padding: 0 0 5%; }
 .mu-case .mu-it::after { inset: 0; border-radius: 8px; }
-.mu-case .mu-it .mv { width: 74%; max-height: 100%; }
+.mu-case .mu-it .mv { width: 90%; max-height: 100%; }
 .mu-case .mu-q { top: 56%; }
 .mu-empty { position: absolute; left: 8%; right: 8%; top: 30%; padding: 12px; text-align: center; font-size: 14px; font-weight: 800; background: var(--cream); border: 2.5px solid var(--ink); border-radius: 14px; }
 

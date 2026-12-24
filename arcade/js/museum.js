@@ -45,7 +45,6 @@
     return s.replace(/^\s*<svg/, `<svg x="${box.x.toFixed(1)}" y="${box.y.toFixed(1)}" width="${box.w.toFixed(1)}" height="${box.h.toFixed(1)}"`);
   }
   function seatGuest() {
-    const h = $("muHallGuest"); if (h) h.innerHTML = guestSvg(A.stand(...A.HALL.guest));
     const c = $("muCafeGuest"); if (c) c.innerHTML = guestSvg(A.stand(...A.CAFE.guest));
     const sc = $("mu-scene"); if (sc && route.room === "cafe" && guest) sc.setAttribute("aria-label", `The café. ${guest.name} is in today, with ${drink.name} and ${treat.name}.`);
   }
@@ -96,9 +95,11 @@
   // one thing on show, as a button over the scene: x, y, w in scene units (W wide, H tall)
   function item(it, i, x, y, w, W, H, o = {}) {
     const lock = !it.found, label = lock ? "Not found yet" : it.name;
-    return `<button type="button" class="mu-it${lock ? " locked" : ""}${o.walk ? " walk" : ""}" data-i="${i}" aria-label="${esc(label)}" style="left:${(100 * x / W).toFixed(2)}%;top:${(100 * y / H).toFixed(2)}%;width:${(100 * w / W).toFixed(2)}%">
-      <span class="rot"${o.rot ? ` style="transform:rotate(${o.rot}deg)"` : ""}><span class="mv" style="animation-duration:${(4 + (i * 7 % 10) * .3).toFixed(1)}s;animation-delay:${(-(i * 13 % 17) * .4).toFixed(1)}s">${o.art}</span></span>${lock ? `<span class="mu-q" aria-hidden="true">?</span>` : ""}</button>`;
+    return `<button type="button" class="mu-it${lock ? " locked" : ""}${o.walk ? " walk" : ""}${o.cls ? " " + o.cls : ""}" data-i="${i}" aria-label="${esc(label)}" style="left:${(100 * x / W).toFixed(2)}%;top:${(100 * y / H).toFixed(2)}%;width:${(100 * w / W).toFixed(2)}%">
+      <span class="rot"${o.rot ? ` style="transform:rotate(${o.rot}deg)"` : ""}><span class="mv" style="animation-duration:${((o.dur || 4) + (i * 7 % 10) * (o.dur ? o.dur / 12 : .3)).toFixed(1)}s;animation-delay:${(-(i * 13 % 17) * (o.dur ? o.dur / 9 : .4)).toFixed(1)}s">${o.art}</span></span>${lock ? `<span class="mu-q" aria-hidden="true">?</span>` : ""}</button>`;
   }
+  // how each sea friend moves: most swim a little way, turn and come back; these few do their own thing
+  const SWIM = { jellyfish: "pulse", starfish: "creep" };
   let list = [];   // what the open room shows, in the order the cards step through
   function drawRoom() {
     const id = route.room, R = ROOMS[id], sc = $("mu-scene");
@@ -110,16 +111,16 @@
     sc.setAttribute("role", "group"); sc.setAttribute("aria-label", "The " + R.name);
     if (id === "aquarium") {
       const T = A.TANK; sc.style.setProperty("--ar", T.w / T.h);
-      sc.innerHTML = A.tankRoom() + list.map((it, i) => { const p = T.at[it.id]; return p ? item(it, i, p[0], p[1], p[2], T.w, T.h, { art: F.draw(it.id, { flip: !!p[3] }) }) : ""; }).join("");
+      sc.innerHTML = A.tankRoom() + list.map((it, i) => { const p = T.at[it.id]; return p ? item(it, i, p[0], p[1], p[2], T.w, T.h, { art: F.draw(it.id, { flip: !!p[3] }), cls: SWIM[it.id] || (p[3] ? "swim right" : "swim"), dur: SWIM[it.id] ? 0 : 16 }) : ""; }).join("");
     } else if (id === "cafe") {
-      const C = A.CAFE, rows = Math.max(3, Math.ceil(list.length / 4)), [x, y, w, h] = C.caseBox; sc.style.setProperty("--ar", C.w / C.h);
+      const C = A.CAFE, box = C.caseFor(list.length), [x, y, w, h, cols, rows] = box; sc.style.setProperty("--ar", C.w / C.h);
       const cells = list.map((it, i) => `<button type="button" class="mu-it${it.found ? "" : " locked"}" data-i="${i}" aria-label="${esc(it.found ? it.name : "Not found yet")}"><span class="mv">${artOf("cupcake", it)}</span>${it.found ? "" : `<span class="mu-q" aria-hidden="true">?</span>`}</button>`).join("");
-      sc.innerHTML = A.cafeRoom({ rows, drink, treat }) + `<div class="mu-case" style="left:${100 * x / C.w}%;top:${100 * y / C.h}%;width:${100 * w / C.w}%;height:${100 * h / C.h}%;grid-template-rows:repeat(${rows},1fr)">${cells}</div>`;
+      sc.innerHTML = A.cafeRoom({ box, drink, treat, got: c.got, of: c.of }) + `<div class="mu-case" style="left:${100 * x / C.w}%;top:${100 * y / C.h}%;width:${100 * w / C.w}%;height:${100 * h / C.h}%;grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)">${cells}</div>`;
       seatGuest();
     } else {
       const Z = A.ZOO; sc.style.removeProperty("--ar");
-      const bugs = list.map((it, i) => { const p = Z.spots[i % Z.spots.length]; return item(it, i, p[0], p[1], 38, Z.w, Z.h, { art: artOf("beetle", it), rot: p[2], walk: !!p[3] }); }).join("");
-      sc.innerHTML = A.zooRoom() + bugs + (list.length ? "" : `<p class="mu-empty">${beetlesFailed ? "The beetles are hiding just now. Come back in a moment." : "The beetles are on their way."}</p>`);
+      const bugs = list.map((it, i) => { const p = Z.spots[i % Z.spots.length]; return item(it, i, p[0], p[1], 38, Z.w, Z.h, { art: artOf("beetle", it), rot: p[2], walk: !!p[3], dur: 13 }); }).join("");
+      sc.innerHTML = A.zooRoom({ shade: new URLSearchParams(location.search).get("zoo") }) + bugs + (list.length ? "" : `<p class="mu-empty">${beetlesFailed ? "The beetles are hiding just now. Come back in a moment." : "The beetles are on their way."}</p>`);
     }
   }
   function drawList() {

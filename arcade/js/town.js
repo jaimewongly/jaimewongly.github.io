@@ -70,6 +70,7 @@
   function loadPick() {
     const v = obj("cozy.town"), pick = {};
     T.ORDER.forEach((id) => { if (typeof v[id] === "string") pick[id] = T.version(id, v[id]).id; });
+    if (typeof v.museum === "string") pick.museum = T.version("museum", v.museum).id;   // only drawn, and only offered, in the app
     return pick;
   }
   let pick = loadPick();
@@ -261,11 +262,13 @@
     ["cottage", "Cottage"], ["fair", "Fair"], ["station", "Station"], ["harbour", "Harbour"], ["clock", "Square"]];
   function editBody(only) {
     const can = swappable(), order = TABS.map((t) => t[0]).filter((id) => can.includes(id)).concat(can.filter((id) => !TABS.some((t) => t[0] === id)));
-    const tabs = only ? "" : `<nav class="etabs" aria-label="Jump to a place">${order.map((id, i) => `<button type="button" class="chip et${i ? "" : " on"}" data-jump="${id}">${esc((TABS.find((t) => t[0] === id) || [0, T.PLACES[id].name])[1])}</button>`).join("")}</nav>`;
+    if (T.museumOn() && !only) order.push("museum");   // app only: the museum's looks, last in the list
+    const placeName = (id) => (id === "museum" ? T.MUSEUM.name : T.PLACES[id].name), listOf = (id) => (id === "museum" ? T.MUSEUM.looks : T.BUILDINGS[id]);
+    const tabs = only ? "" : `<nav class="etabs" aria-label="Jump to a place">${order.map((id, i) => `<button type="button" class="chip et${i ? "" : " on"}" data-jump="${id}">${esc((TABS.find((t) => t[0] === id) || [0, placeName(id)])[1])}</button>`).join("")}</nav>`;
     const rows = (only ? [only] : order).map((id) => {
-      const list = T.BUILDINGS[id], cur = T.version(id, pick[id]).id, four = list.length >= 4;
-      return `<section class="row" id="er-${id}" data-row="${id}"><h3>${esc(T.PLACES[id].name)}<small>now: ${esc(T.version(id, cur).name)}</small></h3>
-        <div class="opts${four ? " c4" : ""}" role="radiogroup" aria-label="${esc(T.PLACES[id].name)}">${list.map((e) => `<button type="button" class="o${e.id === cur ? " on" : ""}" role="radio" aria-checked="${e.id === cur}" data-swap="${id}" data-v="${e.id}">${e.id === cur ? `<span class="ck">${CHECK}</span>` : ""}${T.icon(id, e.id, four ? 64 : 80, four ? 64 : 74)}<b>${esc(e.name)}</b></button>`).join("")}</div></section>`;
+      const list = listOf(id), cur = T.version(id, pick[id]).id, four = list.length >= 4;
+      return `<section class="row" id="er-${id}" data-row="${id}"><h3>${esc(placeName(id))}<small>now: ${esc(T.version(id, cur).name)}</small></h3>
+        <div class="opts${four ? " c4" : ""}" role="radiogroup" aria-label="${esc(placeName(id))}">${list.map((e) => `<button type="button" class="o${e.id === cur ? " on" : ""}" role="radio" aria-checked="${e.id === cur}" data-swap="${id}" data-v="${e.id}">${e.id === cur ? `<span class="ck">${CHECK}</span>` : ""}${T.icon(id, e.id, four ? 64 : 80, four ? 64 : 74)}<b>${esc(e.name)}</b></button>`).join("")}</div></section>`;
     }).join("");
     const title = only ? `Swap the ${T.PLACES[only].name}` : "Edit town";
     return `<div class="sh">${BRUSH(24)}<div><h2 id="sheet-h">${esc(title)}</h2><p>The games inside stay the same.</p></div><button type="button" class="x" data-close aria-label="Close">${X}</button></div>
@@ -417,7 +420,7 @@
     const jump = el.closest("[data-jump]");
     if (jump) { const box = $("sheet").querySelector(".sheet-in"), row = $("er-" + jump.dataset.jump), tabs = box && box.querySelector(".etabs");
       if (box && row) { clearTimeout(jumpLock); jumpLock = setTimeout(() => { jumpLock = 0; }, 700); box.scrollTo({ top: row.offsetTop - (tabs ? tabs.offsetHeight + 6 : 0), behavior: "smooth" }); } markTab(jump.dataset.jump); return; }
-    if (el.closest("[data-reset]")) { put("cozy.town", { v: 1 }); swappable().forEach((id) => { delete pick[id]; }); refreshSheet(); render(); return; }
+    if (el.closest("[data-reset]")) { put("cozy.town", { v: 1 }); swappable().forEach((id) => { delete pick[id]; }); delete pick.museum; refreshSheet(); render(); return; }
     const sw = el.closest("[data-swap]");
     if (sw) { buzz("light"); savePick(sw.dataset.swap, sw.dataset.v); refreshSheet(); render(); return; }
     if (el.closest("[data-close]")) { if (wide() && $("sheet").hidden) { open = null; showPanel(); render(); } else closeSheet(); return; }
