@@ -171,8 +171,13 @@
     } else {
       const vw = Math.min(cw, tab ? 860 : 640) - 16;
       const top = $('wrap').getBoundingClientRect().top + window.scrollY;
-      const room = window.innerHeight - top - (tab ? 185 : 118);   // leave room for the buttons below
-      bw = Math.max(260, Math.min(tab ? 820 : 600, vw, Math.max(room, Math.min(vw, 340))));
+      // leave room for what sits below the window: the buttons, the tips and the home-bar padding, as they measure now
+      const below = Math.ceil($('wrap').parentElement.getBoundingClientRect().bottom - $('wrap').getBoundingClientRect().bottom) + 2;
+      const room = window.innerHeight - top - Math.max(tab ? 185 : 118, below);
+      // the small windows (5x5, and 6x6 a little) may shrink more so the first screen fits a phone without scrolling,
+      // with squares still about 40px; the big ones keep their size, and the page scrolls a touch on short phones instead
+      const least = p.n <= 5 ? 240 : p.n === 6 ? 300 : 340;
+      bw = Math.max(Math.min(260, least), Math.min(tab ? 820 : 600, vw, Math.max(room, Math.min(vw, least))));
     }
     document.documentElement.style.setProperty('--bw', Math.floor(bw) + 'px');
     return bw / (p.n + StarBoard.PADL + StarBoard.PADR);

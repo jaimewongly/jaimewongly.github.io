@@ -247,3 +247,14 @@ button:disabled { opacity: .45; cursor: default; transform: none; }
   .app > .boardwrap { grid-column: 2; grid-row: 1 / -1; align-self: center; margin: 0; }
   body::before { -webkit-mask-image: none; mask-image: none; }
 }
+
+/* comfier tap areas (2026-12-24): these small buttons look the same, but answer a finger a few pixels beyond their
+   edge, so each is about 40px to tap */
+.seg button, .levelbar button, .tools button { position: relative; }
+.seg button::after { content: ""; position: absolute; inset: -7px -1px; }
+.levelbar button::after, .tools button::after { content: ""; position: absolute; inset: -3px; }
+
+/* iPads held sideways: the round header buttons stay round in the narrow left column (they were squeezed to ovals) */
+@media (min-width: 900px) and (min-height: 700px) and (orientation: landscape) and (pointer: coarse) {
+  .app > .hf .hf-btn { flex: none; }
+}
