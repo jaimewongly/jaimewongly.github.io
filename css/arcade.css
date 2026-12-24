@@ -240,11 +240,12 @@ a.tile-in:focus-visible { outline: 4px solid var(--rose); outline-offset: 4px; }
 .empty .ic { width: 1.3em; height: 1.3em; vertical-align: -0.25em; margin: 0 4px; }
 .empty-big .ic { width: 1em; height: 1em; margin: 0 8px; }
 
-/* Installed as an app (home screen): no "< Portfolio" button. The web page keeps it for visitors from the portfolio. */
-html.installed .back { display: none; }
+/* Installed as an app (home screen, or the App Store app: app-bridge.js adds html.app): no "< Portfolio" button and no
+   "Made by Jaime · portfolio" line (Jaime, 2026-12-23). The web page keeps both for visitors from the portfolio. */
+html.installed .back, html.app .back, html.installed .foot .made, html.app .foot .made { display: none; }
 /* keyboard focus: the same rose ring as the tiles */
 .chip:focus-visible, .back:focus-visible, .closet:focus-visible, .search-clear:focus-visible { outline: 4px solid var(--rose); outline-offset: 3px; }
-@media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) { .back { display: none; } }
+@media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) { .back, .foot .made { display: none; } }
 
 /* ---------- search field: a cream pill like the chips, a drawn magnifier, a round clear button ---------- */
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
