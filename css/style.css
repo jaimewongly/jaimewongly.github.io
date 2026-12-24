@@ -218,7 +218,8 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
    games) and the board gets a screen's height of its own instead of being squeezed over the buttons */
 @media (orientation: landscape) and (max-height: 500px) {
   html { overflow-x: hidden; overflow-y: auto; }
-  body { overflow-x: clip; overflow-y: visible; height: auto; min-height: 100%; }
+  /* clip both ways: crumbs falling past the bottom must not make the page taller either */
+  body { overflow: clip; height: auto; min-height: 100%; }
   #app { height: auto; min-height: 100dvh; }
   .board-wrap { flex: none; height: calc(100dvh - 24px); }
 }
