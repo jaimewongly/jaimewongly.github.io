@@ -119,6 +119,16 @@
     const s = document.createElement("script"); s.async = true; s.src = "../dress-up/js/visit.js";
     s.onload = () => {
       const V = window.COZY_VISIT; if (!V || !V.ready) return;
+      // Leelee wears the closet's Leaf hat (Jaime, 2026-12-24), in this game only. A hat the player chose in the closet stays: this only fills an empty head.
+      { const base = V.drawFriend; V.drawFriend = function (id, o) {
+        if (id !== "leelee") return base.call(V, id, o);
+        let raw = null, w = null; try { raw = localStorage.getItem("cozy.wardrobe"); w = JSON.parse(raw); } catch (e) { w = null; }
+        const all = w && typeof w === "object" && !Array.isArray(w) ? w : null, mine = all && all[id] && typeof all[id] === "object" ? all[id] : {};
+        if (typeof mine["head"] === "string" && mine["head"] !== "none") return base.call(V, id, o);
+        try { const n = Object.assign({ v: 2 }, all || {}); n[id] = Object.assign({}, mine, { head: "leafhat" }); localStorage.setItem("cozy.wardrobe", JSON.stringify(n)); return base.call(V, id, o); }
+        catch (e) { return base.call(V, id, o); }
+        finally { try { if (raw !== null) localStorage.setItem("cozy.wardrobe", raw); else localStorage.removeItem("cozy.wardrobe"); } catch (e) { /* private mode */ } }
+      }; }
       V.ready.then(() => {
         const list = (V.friends() || []).filter((f) => f && ID.test(f.id) && f.name);
         if (!list.length) return;

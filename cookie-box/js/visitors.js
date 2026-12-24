@@ -60,6 +60,14 @@ window.VISITORS = (() => {
     s.onload = () => {
       const C = window.COZY_VISIT;
       if (!C || !C.ready) { clearTimeout(t); done(); return; }
+      // Skunky wears Cake Stacks' pleated chef's hat (Jaime, 2026-12-24), in this game only. A hat the player chose in the closet stays: this only fills an empty head.
+      { const base = C.drawFriend; C.drawFriend = function (id, o) {
+        if (id !== "skunky") return base.call(C, id, o);
+        let raw = null, w = null; try { raw = localStorage.getItem("cozy.wardrobe"); w = JSON.parse(raw); } catch (e) { w = null; }
+        const all = w && typeof w === "object" && !Array.isArray(w) ? w : null, mine = all && all[id] && typeof all[id] === "object" ? all[id] : {};
+        if (typeof mine["head"] === "string" && mine["head"] !== "none") return base.call(C, id, o);
+        const s = base.call(C, id, o); return s ? s.replace(/<\/svg>\s*$/, `<defs><clipPath id="r2chp"><path d="M65,56 C46,55 43,30 64,27 C63,9 86,2 100,13 C114,2 137,9 136,27 C157,30 154,55 135,56 Z"/></clipPath><clipPath id="r2chb"><path d="M65,54 H135 V71 C112,67.6 88,67.6 65,71 Z"/></clipPath></defs><path d="M65,56 C46,55 43,30 64,27 C63,9 86,2 100,13 C114,2 137,9 136,27 C157,30 154,55 135,56 Z" fill="#fffdf8"/><path d="M82,55 C79,46 79,37 83,29 M100,55 V24 M118,55 C121,46 121,37 117,29" fill="none" stroke="#ebe4da" stroke-width="2.2" stroke-linecap="round"/><path d="M65,56 C46,55 43,30 64,27 C63,9 86,2 100,13 C114,2 137,9 136,27 C157,30 154,55 135,56 Z" fill="none" stroke="#7a4e32" stroke-width="4" stroke-linejoin="round"/><path d="M65,54 H135 V71 C112,67.6 88,67.6 65,71 Z" fill="#fffdf8"/><path d="M65,54 H135 V71 C112,67.6 88,67.6 65,71 Z" fill="none" stroke="#7a4e32" stroke-width="4" stroke-linejoin="round"/>` + "</svg>") : s;
+      }; }
       C.ready.then(() => { V = C; }, () => {}).then(() => { clearTimeout(t); done(); });
     };
     document.head.appendChild(s);

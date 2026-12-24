@@ -96,6 +96,7 @@
   const art = {};   // id -> full-body svg string
   const headArt = {};   // id -> the same outfit with nothing held in a paw (a held blimp or kite floats far above the head: no circle could hold it)
   function friendSvg(id) { return art[id] || window.FRIEND_ART[id] || ""; }
+  if (window.FRIEND_ART && window.FRIEND_ART.pip) window.FRIEND_ART.pip = window.FRIEND_ART.pip.replace(/<\/svg>\s*$/, `<g transform="translate(100 37)"><path d="M-21,2 L-27,-6 L-16,-3 Z" fill="#ffd23f" stroke="#7a4e32" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="9" cy="-9" r="11.5" fill="#ffd23f" stroke="#7a4e32" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-1" cy="7" rx="21" ry="12.5" fill="#ffd23f" stroke="#7a4e32" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="6" cy="0" rx="9" ry="7" fill="#ffd23f"/><path d="M19,-11 L29,-8 L19,-4 Z" fill="#ff9a3c" stroke="#7a4e32" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12" cy="-12" r="2" fill="#7a4e32"/><path d="M-10,6 q7,7 14,0" fill="none" stroke="#f0b21e" stroke-width="3" stroke-linecap="round"/></g>` + "</svg>");   // the stand-in Pip wears her ducky too
   // the face, framed exactly the way the closet frames its picker circles: the closet's own per-friend face spots
   // (dress-up js/closet.js, FACE: [centre x, centre y, size]; everyone else is at 100, 104, 176), so a friend whose
   // face sits lower or wider (Rosie, Lion, Hazel, Skunky, Cheese) is never cut off in a circle
@@ -162,6 +163,14 @@
     const s = document.createElement("script"); s.async = true; s.src = "../dress-up/js/visit.js";
     s.onload = () => {
       const V = window.COZY_VISIT; if (!V || !V.ready) return;
+      // Pip wears a rubber ducky on her head (Jaime, 2026-12-24), in this game only. A hat the player chose in the closet stays: this only fills an empty head.
+      { const base = V.drawFriend; V.drawFriend = function (id, o) {
+        if (id !== "pip") return base.call(V, id, o);
+        let raw = null, w = null; try { raw = localStorage.getItem("cozy.wardrobe"); w = JSON.parse(raw); } catch (e) { w = null; }
+        const all = w && typeof w === "object" && !Array.isArray(w) ? w : null, mine = all && all[id] && typeof all[id] === "object" ? all[id] : {};
+        if (typeof mine["head"] === "string" && mine["head"] !== "none") return base.call(V, id, o);
+        const s = base.call(V, id, o); return s ? s.replace(/<\/svg>\s*$/, `<g transform="translate(100 37)"><path d="M-21,2 L-27,-6 L-16,-3 Z" fill="#ffd23f" stroke="#7a4e32" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="9" cy="-9" r="11.5" fill="#ffd23f" stroke="#7a4e32" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-1" cy="7" rx="21" ry="12.5" fill="#ffd23f" stroke="#7a4e32" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="6" cy="0" rx="9" ry="7" fill="#ffd23f"/><path d="M19,-11 L29,-8 L19,-4 Z" fill="#ff9a3c" stroke="#7a4e32" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12" cy="-12" r="2" fill="#7a4e32"/><path d="M-10,6 q7,7 14,0" fill="none" stroke="#f0b21e" stroke-width="3" stroke-linecap="round"/></g>` + "</svg>") : s;
+      }; }
       V.ready.then(() => {
         const list = (V.friends() || []).filter((f) => f && ID.test(f.id) && f.name);
         if (!list.length) return;

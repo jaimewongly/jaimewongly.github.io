@@ -158,6 +158,8 @@
     };
   })();
   // whiskers, like the cats, Cheese and Skunky (Jaime, 2026-12-21)
+  // Tumble wears a sock on his head (Jaime, 2026-12-24): the sock from his paw, flopped over like a nightcap, in this game only
+  A.tumble.hat = `<g transform="translate(96,44) rotate(74) scale(1.3)"><path d="M-8,-20 L8,-20 L8,6 C8,14 2,18 -6,18 L-14,18 C-20,18 -22,10 -16,6 L-8,2 Z" fill="#8fc6f0" stroke="#7a4e32" stroke-width="3.2" stroke-linejoin="round"/><path d="M-8,-12 H8 M-8,-4 H8" stroke="#fffaf0" stroke-width="3.4"/></g>`;
   { const face = A.tumble.face; A.tumble.face = (o) => face(o) + `<path d="M45,127 L23,122 M44,133 L20,133 M155,127 L177,122 M156,133 L180,133" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>`; }
 
   window.MASCOTS = { build, A };
