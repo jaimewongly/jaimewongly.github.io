@@ -6,6 +6,7 @@
   const O = "#7a4e32";
   const SND = window.STUFFY_SOUND;
   const play = (k, n) => SND.play(k, n);
+  const buzz = (k, at) => SND.buzz(k, at);   // haptics in the iPhone app (nothing on the website)
   if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => play("tap"));
 
   // ---------- colours and drawing bits ----------
@@ -393,7 +394,7 @@
       if (!drag || ev.pointerId !== drag.id) return;
       const pt = toStage(ev), dx = pt.x - start.x, dy = pt.y - start.y;
       if (!drag.moved && Math.hypot(dx, dy) < 7) return;
-      if (!drag.moved) { drag.moved = true; el.classList.add("drag"); if (sel !== i) { sel = i; draw(); } play("pick"); clearHint(); }
+      if (!drag.moved) { drag.moved = true; el.classList.add("drag"); if (sel !== i) { sel = i; draw(); } play("pick"); buzz("select"); clearHint(); }
       el.style.left = r.x + dx + "px"; el.style.top = r.y + dy + "px";
     };
     const up = (ev) => {
@@ -423,7 +424,7 @@
     if (sel === i) { sel = null; draw(); say(""); return; }
     if (sel !== null && place[i] >= 0) { swap(sel, i); return; }      // picked one up, then tapped a seated one: trade places
     if (sel === null && place[i] >= 0) { moveTo(i, -1); return; }      // tap a seated plushie: back to the toy bin
-    sel = i; play("pick"); draw();
+    sel = i; play("pick"); buzz("select"); draw();
     const p = puz.plushies[i];
     say(`<b>${p.name}</b> the ${p.animal}: ${describe(p)}. Tap a seat, or a plushie to swap with.`);
   }
@@ -437,7 +438,7 @@
     undoStack.push(snapshot());
     place[i] = s; seat[i] = s < 0 ? -1 : k; sel = null;
     clearHint();
-    play(s < 0 ? "bin" : "seat", s);
+    play(s < 0 ? "bin" : "seat", s); buzz("select");
     draw(); check(i);
   }
 
@@ -445,7 +446,7 @@
     undoStack.push(snapshot());
     [place[i], place[j]] = [place[j], place[i]]; [seat[i], seat[j]] = [seat[j], seat[i]];
     sel = null; clearHint();
-    play(place[i] < 0 ? "bin" : "seat", place[i]);
+    play(place[i] < 0 ? "bin" : "seat", place[i]); buzz("select");
     draw();
     if (!check(i) && place[j] >= 0) check(j);
   }
@@ -559,12 +560,12 @@
     persist(); drawNum();
     chipEls.forEach((row) => row.forEach((c) => c.classList.add("ok")));
     const F = WIN_FX[save.winFx] || WIN_FX.wave;
-    if (!F.ownSound) play("win");
+    if (!F.ownSound) play("win"); else buzz("medium", 0.04);   // the solve (a win sound carries its own beats)
     const wait = F.run() || 700;
     say("");
     const left = PACKS[lv].length - save.solved[lv].length;
     $("r-msg").textContent = left ? `Every plushie has the right seat. ${left} ${lv} puzzle${left === 1 ? "" : "s"} to go.` : `You've tucked in every ${lv} puzzle!`;
-    const run = RUN; setTimeout(() => { if (won && run === RUN) $("ribbon").hidden = false; }, wait);
+    const run = RUN; setTimeout(() => { if (won && run === RUN) { $("ribbon").hidden = false; buzz("success"); } }, wait);
   }
   let RUN = 0;   // each new puzzle (or replay) stops the last win animation's timers
   // ---------- win animations (Jaime picks one in the lab; "hop" until then) ----------
@@ -613,7 +614,7 @@
       run() {
         const run = RUN, ord = order(), step = 170, ok = () => won && run === RUN;
         ord.forEach((i, k) => setTimeout(() => { if (!ok()) return; const el = plEls[i]; el.classList.remove("pop1"); void el.offsetWidth; el.classList.add("pop1");
-          const t = topOf(i); fx(`<svg viewBox="-12 -12 24 24">${feltHeart(COLS[k % COLS.length])}</svg>`, t.x - 11, t.y - 14, "rise"); play("squeak", k); }, step * k));
+          const t = topOf(i); fx(`<svg viewBox="-12 -12 24 24">${feltHeart(COLS[k % COLS.length])}</svg>`, t.x - 11, t.y - 14, "rise"); play("squeak", k); if (k && k % 2 === 0) buzz("light"); }, step * k));   // a soft tap on every second squeak (340 ms apart)
         const fin = step * ord.length + 250;
         setTimeout(() => {   // the finale
           if (!ok()) return;
@@ -673,11 +674,11 @@
   $("nextp").addEventListener("click", () => start(save.lv, save.idx[save.lv] + 1));
   $("undo").addEventListener("click", () => {
     if (!undoStack.length || won) return;
-    const u = undoStack.pop(); place = u.place; seat = u.seat; sel = null; clearHint(); draw(); check(); say("");
+    const u = undoStack.pop(); place = u.place; seat = u.seat; sel = null; clearHint(); buzz("light"); draw(); check(); say("");
   });
   $("tidy").addEventListener("click", () => {
     if (won || place.every((x) => x < 0)) return;
-    undoStack.push(snapshot()); place = place.map(() => -1); seat = place.slice(); sel = null; clearHint(); play("bin"); draw(); check();
+    undoStack.push(snapshot()); place = place.map(() => -1); seat = place.slice(); sel = null; clearHint(); play("bin"); buzz("light"); draw(); check();
     say("Everyone's back in the toy bin. Undo brings them back.");
   });
   $("hint").addEventListener("click", hint);

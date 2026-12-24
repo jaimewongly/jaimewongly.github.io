@@ -152,12 +152,24 @@
     tap: (c, o, t) => knock(c, o, t, 260, 0.7),
     squeak: (c, o, t, n) => squeak(c, o, t, PENTA[(n || 0) % 8] * 1.7, 0.3),   // one squeak per plushie in the heart wave, climbing
   };
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts. Buzzes follow their own switch, not the sound switch.
+  const OFFSET = 0.01;   // play() starts every sound 10 ms ahead
+  function buzz(kind, at = 0) {   // at = seconds from now, the same as the note's start
+    if (!window.cozyHaptic) return;
+    const ms = Math.round((OFFSET + at) * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
+  // the win tune's strong beats (first one 40 ms late, so the last move's tick doesn't swallow it)
+  const WIN_BEATS = { squeaks: [["medium", 0.04], ["light", 0.32], ["medium", 0.55]] };   // squeak, squeak, SQUEAK, sparkle
   const last = {};
   window.STUFFY_SOUND = {
+    buzz,
     on: true,
     win: "squeaks",   // Jaime's pick (2026-12-22): Squeaky toy chorus
     WINS,
     play(kind, n) {
+      if (kind === "win") (WIN_BEATS[this.win] || [["medium", 0.04]]).forEach(([k, at]) => buzz(k, at));   // before the mute check: a muted game still buzzes
       if (!this.on || !SOUNDS[kind]) return;
       const c = audio(); if (!c) return;
       const now = c.currentTime, t = now + 0.01;
