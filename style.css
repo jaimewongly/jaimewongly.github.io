@@ -409,7 +409,6 @@ html { background: url("img/little-squares.svg") 0 0 / 260px 260px repeat, var(-
 
 .end-panel { border: 3px solid var(--O); border-bottom-width: 3px; box-shadow: 0 5px 0 var(--tile-edge); }
 .reveal-title { background: #ffe29a; border: 2px solid var(--O); }
-@keyframes unveil { 0% { opacity: 0; transform: scale(.7); } 100% { opacity: 1; transform: scale(1); } }
 .share-grid .sq { border-color: var(--O); }
 .toast { background: var(--O); border: 2px solid var(--pick-edge); }
 .modal { background: rgba(90, 64, 48, .35); }
