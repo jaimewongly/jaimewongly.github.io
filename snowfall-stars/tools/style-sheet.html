@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sticker Stars · style sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; font-family: Fredoka, "Trebuchet MS", sans-serif; color: #5a3a26; background: #fdf3e7;
+    background-image: radial-gradient(#efdcc6 1.5px, transparent 1.7px); background-size: 22px 22px; }
+  .sheet { width: 1600px; padding: 28px 36px 36px; box-sizing: border-box; }
+  .top { display: flex; align-items: center; gap: 18px; }
+  .top svg { flex: none; }
+  h1 { margin: 0; font-size: 46px; font-weight: 600; color: #7a4e32; line-height: 1; }
+  .sub { font-size: 18px; color: #9a7058; margin-top: 4px; }
+  .chips { margin-left: auto; text-align: right; font-size: 14px; color: #8a6a58; }
+  .chip { display: inline-block; padding: 5px 12px; border: 2px solid #7a4e32; border-radius: 999px; background: #fffaf2; margin: 4px 0 0 6px; font-size: 16px; color: #5a3a26; }
+  .chip.on { background: #ffcf4a; }
+  .lede { margin: 14px 0 16px; font-size: 17px; color: #6e5040; max-width: 1300px; line-height: 1.4; }
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+  .card { background: #fffaf2; border: 3px solid #f0dcc6; border-radius: 22px; padding: 14px 18px 16px; box-sizing: border-box; }
+  h2 { margin: 0 0 8px; font-size: 22px; font-weight: 600; color: #7a4e32; }
+  p { margin: 4px 0 10px; font-size: 15px; line-height: 1.4; color: #6e5040; }
+  .row { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
+  .lab { font-size: 13.5px; color: #8a6a58; text-align: center; margin-top: 4px; }
+  .sw { display: flex; flex-direction: column; align-items: center; width: 74px; font-size: 12px; color: #8a6a58; }
+  .sw i { width: 58px; height: 40px; border-radius: 12px; border: 2.5px solid #7a4e32; display: block; margin-bottom: 4px; }
+  .tip { font-size: 14px; line-height: 1.35; background: #fff1f3; border: 2px solid #f3b9c3; border-radius: 14px; padding: 8px 12px; color: #8a3a48; }
+  ul { margin: 4px 0 0 18px; padding: 0; font-size: 15px; line-height: 1.5; color: #6e5040; }
+  svg { display: block; overflow: visible; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="top">
+    <svg id="logo" width="78" height="78" viewBox="-0.55 -0.55 1.1 1.1"></svg>
+    <div><h1>Sticker Stars</h1><div class="sub">a Star Battle logic puzzle · style sheet v1</div></div>
+    <div class="chips">name ideas<br><span class="chip on">Sticker Stars</span><span class="chip">Gold Star Club</span><span class="chip">Star Stickers</span></div>
+  </div>
+  <div class="lede">A cozy sticker book. Each puzzle is a page in a pastel planner, taped down with washi tape. You press puffy gold star stickers into the coloured patches: one star in every row, every column and every patch, and stars never touch, not even corner to corner. Little star pips beside each row and column fill in as you go, so you can always see what's still needed.</div>
+
+  <div class="grid">
+    <div class="card" style="grid-column: span 5">
+      <h2>The stickers</h2>
+      <div class="row" id="stickers"></div>
+      <h2 style="margin-top:14px">Colours</h2>
+      <div class="row" id="swatches"></div>
+      <div class="row" id="regions" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card" style="grid-column: span 7">
+      <h2>A page in play (6×6, one star each)</h2>
+      <div class="row" style="align-items:flex-start">
+        <div id="play"></div>
+        <div style="flex:1; min-width:260px">
+          <p><b>Tap</b> a square for a star sticker. Tap it again to peel it off.</p>
+          <p><b>Long-press</b> (phone) or <b>right-click</b> (computer) for a little pencil dot meaning "no star here". Drag to dot lots at once.</p>
+          <p>The <b>star pips</b> beside each row and above each column fill in gold as you place stars, and turn red if a line has too many.</p>
+          <p>Same controls as Lantern Festival, so they feel familiar. Undo, restart, a timer and best times sit under the page.</p>
+          <div id="tapes"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="grid-column: span 8">
+      <h2>Gentle mistake highlights</h2>
+      <div class="row" id="mistakes"></div>
+    </div>
+    <div class="card" style="grid-column: span 4">
+      <h2>The friendly hint</h2>
+      <div class="row" id="hint"></div>
+      <div class="tip" style="margin-top:8px">💡 Every colour patch needs its star. The peach patch has no room left. Try peeling off a nearby star or a dot.</div>
+      <p style="margin-top:8px">Like Big Top Meadow's tree hint: a patch where no star can fit any more gets a soft red outline and a "?" badge. If the page is full but not solved, a little note pops up once saying why.</p>
+    </div>
+
+    <div class="card" style="grid-column: span 12">
+      <h2>How to play (animated, on first visit; the ? button shows it again)</h2>
+      <div class="row" id="how" style="align-items:flex-start"></div>
+    </div>
+
+    <div class="card" style="grid-column: span 7">
+      <h2>The win</h2>
+      <div class="row" id="win" style="align-items:flex-start"></div>
+      <p style="margin-top:8px">The stickers do a happy hop one after another, across the page. Then a big "Gold star!" rosette slaps onto the page with a soft <i>thwap</i>, and tiny star confetti flutters down. Then the card. Reduced motion: the stars smile and the rosette and card simply appear.</p>
+    </div>
+    <div class="card" style="grid-column: span 5">
+      <h2>Sounds (Web Audio, with a sound toggle)</h2>
+      <ul>
+        <li><b>Star:</b> a soft sticker "press": a tiny papery tap plus a bright pluck</li>
+        <li><b>Peel off:</b> a quick little peel, pitch going up</li>
+        <li><b>Dot:</b> a quiet pencil tick</li>
+        <li><b>Line done:</b> a little chime as a row, column or patch gets its stars</li>
+        <li><b>Too close / too many:</b> a gentle low boop, never harsh</li>
+        <li><b>Win:</b> pops for each hop, a soft rosette thwap, then a twinkly run</li>
+      </ul>
+      <h2 style="margin-top:12px">Puzzles</h2>
+      <ul>
+        <li>5×5, 6×6 and 8×8 with one star; 10×10 with two</li>
+        <li>Easy, medium and hard, sorted by the logic needed</li>
+        <li>Every puzzle has exactly one answer, found by logic, never guessing</li>
+      </ul>
+    </div>
+  </div>
+</div>
+<script src="sticker-art.js"></script>
+<script>
+const A = Art, O = A.C.outline;
+const svg = (w, h, vb, inner) => `<svg width="${w}" height="${h}" viewBox="${vb}">${inner}</svg>`;
+const lab = (t) => `<div class="lab">${t}</div>`;
+const cell = (inner, w = 92) => svg(w, w, '-0.6 -0.6 1.2 1.2', inner);
+document.getElementById('logo').innerHTML = A.star('joy', { sw: 0.045, r: 0.44 });
+
+// stickers
+document.getElementById('stickers').innerHTML = [
+  [A.star('star'), 'a star sticker'], [A.star('oops'), 'breaks a rule'], [A.star('joy'), 'page solved'],
+  [A.dot(), '"no star here"'],
+  [`<g transform="translate(-0.3 0) scale(.42)">${A.pip('empty')}</g><g transform="translate(0.06 0) scale(.42)">${A.pip('full')}</g><g transform="translate(0.42 0) scale(.42)">${A.pip('over')}</g>`, 'pips: needed · done · too many'],
+].map(([s, t]) => t.startsWith('pips') ? `<div>${svg(118, 92, '-0.6 -0.6 1.2 1.2', s)}${lab(t)}</div>` : `<div>${cell(`<rect x="-0.5" y="-0.5" width="1" height="1" rx="0.12" fill="${A.C.regions[t === '"no star here"' ? 3 : 2]}"/>` + s)}${lab(t)}</div>`).join('');
+
+// colours
+const SW = [['#fdf3e7', 'page'], ['#fffaf2', 'paper'], [O, 'outline'], [A.C.gold, 'gold star'], [A.C.oops, 'oops'], [A.C.over, 'too many'], [A.C.dot, 'pencil dot']];
+document.getElementById('swatches').innerHTML = SW.map(([c, t]) => `<div class="sw"><i style="background:${c}"></i>${t}</div>`).join('');
+document.getElementById('regions').innerHTML = A.C.regions.map((c, i) => `<div class="sw"><i style="background:${c}"></i>patch ${i + 1}</div>`).join('');
+
+// boards
+const R6 = ['aabbbb', 'aaabcc', 'daeecc', 'ddeeec', 'dffeec', 'dffeec'];
+const R5 = ['aabbb', 'abbcc', 'addcc', 'edddc', 'eeeec'];
+const MAP6 = { a: 0, b: 1, c: 2, d: 3, e: 4, f: 5 }, MAP5 = { a: 0, b: 2, c: 1, d: 3, e: 4 };
+const count = (n, stars) => { const rows = Array(n).fill(0), cols = Array(n).fill(0); stars.forEach(([r, c]) => { rows[r]++; cols[c]++; }); return { rows, cols }; };
+function page(rows, o, px, map, opt = {}) {
+  const n = rows.length, pad = opt.pips ? 0.75 : 0.25, span = n + pad + 0.25, bot = opt.bottom || 0;
+  let s = `<rect x="${-pad + 0.12}" y="${-pad + 0.16}" width="${n + pad + 0.25}" height="${n + pad + 0.25}" rx="0.3" fill="#ead3bb"/>`;
+  s += `<rect x="${-pad}" y="${-pad}" width="${n + pad + 0.25}" height="${n + pad + 0.25}" rx="0.3" fill="#fffaf2" stroke="${O}" stroke-width="0.05"/>`;
+  s += A.board(rows, { ...o, map });
+  if (opt.pips) s += A.counters(n, 1, count(n, o.stars || []));
+  if (opt.tape !== false) s += `<g transform="translate(${-pad + 0.35} ${-pad + 0.05})">${A.tape(1.3, 0.38, opt.tk || 0, -32)}</g><g transform="translate(${n - 0.1} ${-pad + 0.05})">${A.tape(1.3, 0.38, (opt.tk || 0) + 1, 30)}</g>`;
+  s += opt.extra || '';
+  return svg(px, px * (span + 0.35 + bot) / (span + 0.3), `${-pad - 0.15} ${-pad - 0.25} ${span + 0.3} ${span + 0.35 + bot}`, s);
+}
+
+// in play
+const playStars = [[0, 1], [1, 3], [3, 0]];
+const near = (stars) => { const s = new Set(); stars.forEach(([r, c]) => { for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (dr || dc) s.add((r + dr) + ',' + (c + dc)); }); return s; };
+const pd = [...near(playStars)].map((k) => k.split(',').map(Number)).filter(([r, c]) => r >= 0 && c >= 0 && r < 6 && c < 6 && !playStars.some(([a, b]) => a === r && b === c)).slice(0, 9);
+document.getElementById('play').innerHTML = page(R6, { stars: playStars, dots: pd }, 400, MAP6, { pips: true });
+document.getElementById('tapes').innerHTML = svg(320, 46, '-0.2 -0.5 8.4 1', [0, 1, 2, 3].map((k) => `<g transform="translate(${1 + k * 2.1} 0)">${A.tape(1.8, 0.42, k, k % 2 ? 4 : -4)}</g>`).join('')) + lab('washi tape in four colours holds each page down');
+
+// mistakes
+const mk = [
+  [page(R5, { stars: [[1, 2, 'oops'], [2, 3, 'oops']] }, 220, MAP5, { pips: true, tk: 2 }), 'touching, even corner to corner: both turn pink'],
+  [page(R5, { stars: [[0, 0, 'oops'], [0, 3, 'oops']] }, 220, MAP5, { pips: true, tk: 1 }), 'two in one row: the row\'s pips turn red'],
+  [page(R5, { stars: [[3, 0, 'oops'], [4, 2, 'oops']], over: 'e' }, 220, MAP5, { pips: true, tk: 3 }), 'two in one patch: the patch gets a red outline'],
+];
+document.getElementById('mistakes').innerHTML = mk.map(([s, t]) => `<div style="width:220px">${s}${lab(t)}</div>`).join('') + `<p style="flex:1;min-width:200px">Mistakes show the moment they happen. There's a <b>Show mistakes</b> setting (on by default) for anyone who'd rather spot them alone.</p>`;
+
+// hint: peach patch f fully blocked
+const hs = [[3, 0], [5, 3]];
+const fCells = [[4, 1], [4, 2], [5, 1], [5, 2]];
+document.getElementById('hint').innerHTML = page(R6, { stars: hs, dots: [[4, 2], [5, 1]], hint: 'f' }, 300, MAP6, { pips: true, tk: 0 });
+
+// how-to frames (5x5)
+const band = (r, c, w, h, col) => `<rect x="${c + 0.04}" y="${r + 0.04}" width="${w - 0.08}" height="${h - 0.08}" rx="0.16" fill="none" stroke="${col}" stroke-width="0.11"/>`;
+const tag = (x, y, t, w = 1.9) => (w *= 1.55, `<g transform="translate(${x} ${y + 0.08})"><rect x="${-w / 2}" y="-0.3" width="${w}" height="0.6" rx="0.3" fill="#fff4dc" stroke="${O}" stroke-width="0.04"/><text y="0.12" text-anchor="middle" font-size="0.36" font-weight="600" fill="#5a3a26" font-family="Fredoka">${t}</text></g>`);
+const pink = (cells) => cells.map(([r, c]) => `<rect x="${c + 0.06}" y="${r + 0.06}" width="0.88" height="0.88" rx="0.14" fill="#fffaf2" opacity=".55"/><path d="M${c + 0.38} ${r + 0.38}l0.24 0.24m0 -0.24l-0.24 0.24" stroke="#e8576b" stroke-width="0.07" stroke-linecap="round"/>`).join('');
+const nb = (r, c) => { const a = []; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if ((dr || dc) && r + dr >= 0 && c + dc >= 0 && r + dr < 5 && c + dc < 5) a.push([r + dr, c + dc]); return a; };
+const SOL5 = [[0, 0], [1, 2], [2, 4], [3, 1], [4, 3]];
+const hand = (x, y) => `<g transform="translate(${x} ${y}) scale(.9)"><path d="M0 0 L0.08 0.5 L0.2 0.38 L0.32 0.6 L0.42 0.55 L0.3 0.33 L0.48 0.3 Z" fill="#fff" stroke="${O}" stroke-width="0.04" stroke-linejoin="round"/></g>`;
+const HOW = [
+  [{ stars: [[2, 4]] }, band(2, 0, 5, 1, '#ff7f8f') + tag(2.5, 5.62, '1 star in this row'), '1 · one star in every <b>row</b>'],
+  [{ stars: [[3, 1]] }, band(0, 1, 1, 5, '#ff7f8f') + tag(2.5, 5.62, '1 star in this column', 2.4), '2 · one in every <b>column</b>'],
+  [{ stars: [[1, 2]], hint: null }, A.regionOutline(R5, 'b', '#ff7f8f', 0.11) + tag(2.5, 5.62, '1 star in this patch', 2.3), '3 · and one in every <b>colour patch</b>'],
+  [{ stars: [[2, 2]] }, pink(nb(2, 2)) + tag(2.5, 5.62, 'not even corners!', 2.2), '4 · stars <b>never touch</b>, not even corner to corner'],
+  [{ stars: [[0, 0]], dots: [[0, 1], [1, 0], [1, 1]] }, hand(1.55, 1.55) + tag(2.5, 5.62, 'long-press = dot', 2.1), '5 · <b>dots</b> mark "no star here"'],
+  [{ stars: SOL5.map(([r, c]) => [r, c, 'joy']) }, tag(2.5, 5.62, 'page done!', 1.6), '6 · fill every line and patch to win'],
+];
+document.getElementById('how').innerHTML = HOW.map(([o, extra, t], k) => `<div style="width:228px">${page(R5, o, 228, MAP5, { tk: k, extra, pips: false, bottom: 0.7 })}${lab(t)}</div>`).join('');
+
+// win
+let wx = '';
+for (let i = 0; i < 26; i++) { const x = -0.2 + ((i * 2.37) % 6.6), y = -0.3 + ((i * 1.71) % 6.4); wx += i % 3 ? A.sparkle(x, y, 0.09 + (i % 4) * 0.03, i % 2 ? '#ffcf4a' : '#ffb7c5') : `<g transform="translate(${x} ${y}) rotate(${i * 23}) scale(.3)">${A.pip('full')}</g>`; }
+const WSOL = [[0, 1], [1, 3], [2, 5], [3, 0], [4, 2], [5, 4]];
+const hop = WSOL.map(([r, c], k) => [r, c, 'joy']);
+const f1 = page(R6, { stars: hop.map((s, k) => k === 2 ? s : s) }, 262, MAP6, { pips: true, tk: 1 });
+const f2 = page(R6, { stars: hop }, 262, MAP6, { pips: true, tk: 1, extra: wx + `<g transform="translate(3 3) rotate(-8) scale(2)">${A.rosette()}</g>` });
+const cardSvg = svg(230, 276, '0 0 250 300', `<rect x="6" y="14" width="238" height="276" rx="22" fill="#fffaf2" stroke="${O}" stroke-width="2.5"/>
+  <g transform="translate(125 82) scale(70)">${A.rosette('Gold star!', { sw: 0.035 })}</g>
+  <text x="125" y="178" text-anchor="middle" font-size="25" font-weight="600" fill="#e8576b" font-family="Fredoka">Page complete!</text>
+  <text x="125" y="204" text-anchor="middle" font-size="15" fill="#7a5a48" font-family="Fredoka">6×6 · Medium · 1:48</text>
+  <text x="125" y="228" text-anchor="middle" font-size="15" fill="#5a3a26" font-family="Fredoka">★ New best time!</text>
+  <rect x="61" y="246" width="128" height="34" rx="17" fill="#ffcf4a" stroke="${O}" stroke-width="2"/><text x="125" y="268" text-anchor="middle" font-size="15" font-weight="600" fill="#5a3a26" font-family="Fredoka">Next page</text>`);
+document.getElementById('win').innerHTML = `<div>${f1}${lab('1 · each sticker hops and smiles')}</div><div>${f2}${lab('2 · the rosette slaps on, confetti falls')}</div><div>${cardSvg}${lab('3 · the card')}</div>`;
+</script>
+</body>
+</html>
