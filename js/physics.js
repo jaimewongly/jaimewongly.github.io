@@ -43,8 +43,11 @@ window.PB_PHYS = (() => {
     // the lane's little one-way gate: lets the ball out, never back in
     const gate = { x1: PH.LANE_X, y1: 170, x2: PH.LANE_X, y2: 40, kind: 'gate' };
     // guides that roll the ball onto each flipper, and the aprons under them
-    add([[10, 505], [104, 556], [104, 640]]);
-    add([[PH.LANE_X, 505], [232, 556], [232, 640]]);
+    // Each guide ends level with the TOP of its flipper (the flipper is FLIP_R thick), so there is no step at the
+    // hinge for a slow ball to sit against.
+    const gx = Math.sin(PH.FLIP_REST) * PH.FLIP_R, gy = Math.cos(PH.FLIP_REST) * PH.FLIP_R;
+    add([[10, 505], [104 + gx, 556 - gy]]); add([[104, 560], [104, 640]]);
+    add([[PH.LANE_X, 505], [232 - gx, 556 - gy]]); add([[232, 560], [232, 640]]);
     // the two kickers ("slingshots"): the long sloped face kicks
     add([[44, 424], [44, 492], [84, 514]]);
     add([[84, 514], [44, 424]], { kind: 'sling', id: 0 });
@@ -75,9 +78,9 @@ window.PB_PHYS = (() => {
     b.x = qx + nx * PH.R; b.y = qy + ny * PH.R;
     const vn = b.vx * nx + b.vy * ny;
     if (vn >= 0) return;
-    const tx = b.vx - vn * nx, ty = b.vy - vn * ny, imp = -vn;
-    const e = imp < PH.REST_V ? 0 : PH.WALL_E;
-    b.vx = tx * PH.WALL_T + imp * e * nx; b.vy = ty * PH.WALL_T + imp * e * ny;
+    const tx = b.vx - vn * nx, ty = b.vy - vn * ny, imp = -vn, rest = imp < PH.REST_V;
+    const e = rest ? 0 : PH.WALL_E, tk = rest ? 1 : PH.WALL_T;   // a rolling ball loses nothing, so it never stalls on a slope
+    b.vx = tx * tk + imp * e * nx; b.vy = ty * tk + imp * e * ny;
     if (s.kind === 'sling' && imp > PH.SLING_MIN) {
       b.vx += nx * PH.SLING_KICK; b.vy += ny * PH.SLING_KICK - 60;
       ev.push(['sling', imp, s.id]);

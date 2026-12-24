@@ -23,8 +23,8 @@
   const T = P.makeTable();
   let ball = null, score = 0, shown = 0, ballsLeft = RULES.BALLS, best = 0;
   let phase = 'ready';              // ready (ball on the plunger) | play | wait (between balls) | over
-  let tNow = 0, wait = 0, stillT = 0, pull = 0, pullTick = 0, plungerPtr = null, keyPull = false;
-  let popups = [], confetti = [], party = 0, starsReset = 0;
+  let tNow = 0, wait = 0, pull = 0, pullTick = 0, plungerPtr = null, keyPull = false;
+  let popups = [], confetti = [], party = 0, starsReset = 0, still = null;
   const lastSnd = {};
   try { best = +localStorage.getItem(BEST_KEY) || 0; } catch (e) { /* private mode */ }
 
@@ -68,7 +68,7 @@
   }
   function serve(text) {
     ball = P.newBall(T); ball.y -= 46;          // it drops onto the plunger
-    phase = 'ready'; stillT = 0; pull = 0; plungerPtr = null;
+    phase = 'ready'; still = null; pull = 0; plungerPtr = null;
     say(text); chips();
     if (SND.ctx) SND.ready();   // not before the first touch: sound may only start from a tap
   }
@@ -137,11 +137,11 @@
     if (phase === 'wait') { wait -= dt; if (wait <= 0) afterWait(); }
     // the keyboard plunger fills while the key is held
     if (keyPull && ball && P.atRest(T, ball)) setPull(Math.min(1, pull + dt / 0.9));
-    // a ball that somehow comes to rest out on the table gets a tiny nudge (a held flipper may cradle it)
-    if (ball && !ball.inLane && Math.hypot(ball.vx, ball.vy) < 14 && !T.flippers.some((f) => f.held)) {
-      stillT += dt;
-      if (stillT > 1.6) { ball.vx += (ball.x < 168 ? 1 : -1) * 90; ball.vy -= 160; stillT = 0; }
-    } else stillT = 0;
+    // Backstop: a ball that has barely moved for 3 s out on the table gets a small bump (a held flipper may cradle it).
+    if (ball && !ball.inLane && !T.flippers.some((f) => f.held)) {
+      if (!still || Math.hypot(ball.x - still.x, ball.y - still.y) > 10) still = { x: ball.x, y: ball.y, t: tNow };
+      else if (tNow - still.t > 3) { ball.vx += (ball.x < 168 ? 1 : -1) * 150; ball.vy -= 260; still = null; SND.buzz('light'); }
+    } else still = null;
     for (const p of popups) p.t += dt;
     if (popups.length && popups[0].t > 0.9) popups.shift();
     if (party > 0) {
