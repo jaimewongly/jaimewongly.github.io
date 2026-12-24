@@ -185,6 +185,7 @@
     state.score += gained;
     const topNew = newTiles.reduce((a, m) => Math.max(a, m.level), 0);
     sound(topNew ? "merge" : "slide", topNew);
+    if (topNew) buzz(topNew >= BIG_MERGE ? "medium" : "light");   // one buzz a move, not per tile; a plain slide has none
     pending = {
       fn: () => {
         discover(newTiles);
@@ -267,7 +268,7 @@
     for (let l = 1; l <= n; l++) arts.push(tileFor(th, l).art);
     window.__winLen = TBT_WIN.play({ theme: settings.theme, arts, minis: [...collEl.children], board: boardEl,
       // sounds follow the show: a rising merge note as each friend lands, then the win tune at the big moment
-      onCue: (name, n) => (name === "hop" ? sound("merge", n + 1) : sound("win")),
+      onCue: (name, n) => (name === "hop" ? sound("merge", n + 1) : (WIN_BUZZ[settings.theme === "cupcake" ? "cupcake" : "fish"].forEach(([k, at]) => buzz(k, at)), sound("win"))),
       title: `You made a ${info.name}!`, text: `That's the ${2 ** level} tile. Stop here, or keep going for even fancier ones.`,
       buttons: [["Keep going", "primary", () => { state.keepGoing = true; hideOverlay(); save(); }], ["New game", "", () => { hideOverlay(); newGame(); }]] });
   }
@@ -296,8 +297,8 @@
   }
 
   // ---------- buttons ----------
-  function newGame() {
-    finishPending(); hushWin();
+  function newGame(boot) {
+    finishPending(); hushWin(); if (!boot) buzz("light");
     hideOverlay();
     state = freshState();
     history = [];
@@ -339,7 +340,7 @@
     sync();
     setScore();
     save();
-    sound("undo");
+    sound("undo"); buzz("light");
   }
   function setTheme(id) {
     if (THEMES[id] && keptTheme) { keptTheme = null; if (id === settings.theme) { save(); return; } }   // a tap makes it the player's own pick
@@ -422,6 +423,19 @@
     toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) hinted = false; });
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts (at = seconds from now). Buzzes follow their own switch, not the sound switch.
+  function buzz(kind, at = 0) {
+    if (!window.cozyHaptic) return;
+    const ms = Math.round(at * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
+  // the win tune's strong beats (WinFX starts 0.01 s in), ending on success as the card comes up.
+  // Rainbow Bubbles: the first bubbles, the big "bloop" with the chord, the last sparkle.
+  // Birthday Party: the party popper, the big chord with the drum, then the card.
+  const WIN_BUZZ = { fish: [["medium", 0.01], ["heavy", 0.96], ["success", 1.7]], cupcake: [["light", 0.01], ["heavy", 0.46], ["medium", 1.31], ["success", 1.62]] };
+  const BIG_MERGE = 7;   // the 128 tile and up: a stronger buzz
+
   function sound(kind, level) {
     if (!settings.sound) return;
     if (actx && (audioStale || actx.state !== "running") && (kind === "slide" || kind === "merge")) hintTap();
@@ -513,7 +527,7 @@
     sync();
     setScore();
     if (!canMove(state.tiles)) showLose();
-  } else newGame();
+  } else newGame(true);
 
   // tiny hook for testing in the console
   window.FF_debug = {
