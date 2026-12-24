@@ -212,8 +212,9 @@
     renderAll();
     // sounds: the piece, then a gentle boop for a new rule break or a chime for a finished line
     if (v === 0) SND.sun(); else if (v === 1) SND.moon(); else SND.tick();
+    SND.buzz("select");
     if (S.opts.mistakes && errCount() > errBefore) SND.boop();
-    else if (!B.isFull(grid) && ((!goodBefore[0] && lineGood(r)) || (!goodBefore[1] && lineGood(n + col)))) SND.chime();
+    else if (!B.isFull(grid) && ((!goodBefore[0] && lineGood(r)) || (!goodBefore[1] && lineGood(n + col)))) { SND.chime(); SND.buzz("light", 0.05); }
     const c = cells[i];
     if (v !== -1 && !reduced()) { c.classList.remove("placed"); void c.offsetWidth; c.classList.add("placed"); }
     if (hist.length === 7) $("hint").style.visibility = "hidden";
@@ -244,7 +245,7 @@
     if (done || sweeping || !hist.length) return;
     const h = hist.pop();
     if (h[0] === "snap") grid = h[1].slice(); else grid[h[0]] = h[1];
-    SND.tick();
+    SND.tick(); SND.buzz("light");
     renderAll(); persist();
   }
   function restart() {
@@ -252,7 +253,7 @@
     if (grid.every((v, i) => v === givens[i])) return;
     hist.push(["snap", grid.slice()]);
     grid = givens.slice();
-    SND.tick();
+    SND.tick(); SND.buzz("light");
     renderAll(); persist();
   }
 
@@ -306,7 +307,7 @@
     hints++;
     focusCell(i, false);
     renderAll();
-    SND.hint();
+    SND.hint(); SND.buzz("select");
     const c = cells[i];
     if (!reduced()) { c.classList.remove("placed", "hinted"); void c.offsetWidth; c.classList.add("placed", "hinted"); }
     toast(msg);
@@ -424,7 +425,7 @@
     b.classList.add("won");
     renderAll();
     let finished = false;
-    const finish = () => { if (finished) return; finished = true; endShow(); sweeping = false; then(); meetBye(reduced() ? 1500 : 900); };
+    const finish = () => { if (finished) return; finished = true; SND.buzz("success"); endShow(); sweeping = false; then(); meetBye(reduced() ? 1500 : 900); };
     if (reduced()) {
       SND.win(0.1);
       cells.forEach((c, i) => c.classList.add("dawn"));
@@ -542,6 +543,7 @@
     moon.animate([{ transform: `translate(${innerWidth - g.moonX + g.size}px, 18px)` }, { transform: "translate(0, 0)" }], { duration: IN, easing: ease, fill: "backwards" });
     // the nuzzle: each leans in a little, then settles
     const lean = g.size * 0.05;
+    SND.buzz("light", IN / 1000);   // the nuzzle
     sun.animate([{ transform: "none" }, { transform: `translateX(${lean}px) rotate(7deg)`, offset: 0.45 }, { transform: "none" }], { duration: NUZ, delay: IN, easing: "ease-in-out" });
     moon.animate([{ transform: "none" }, { transform: `translateX(${-lean}px) rotate(-7deg)`, offset: 0.45 }, { transform: "none" }], { duration: NUZ, delay: IN, easing: "ease-in-out" });
     // the hearts: six pop up between them, rise and fade

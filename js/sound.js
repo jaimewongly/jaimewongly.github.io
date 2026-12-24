@@ -150,7 +150,17 @@ window.SND = (() => {
   // loudness of each Sound Lab sound, matched to the sound it replaced
   const LAB_LEVEL = { sun: 1.02, moon: 1.23, clear: 0.97, mistake: 1.76, line: 1.12, tap: 1.8 };
 
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts. Buzzes follow their own switch, not the sound switch.
+  const OFFSET = 0.01;   // the sounds' own lead-in (currentTime + 0.01)
+  function buzz(kind, at = 0) {   // at = seconds from now, same as the note's start offset
+    if (!window.cozyHaptic) return;
+    const ms = Math.round((OFFSET + at) * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
+
   return {
+    buzz,
     get on() { return on; },
     set(v) { on = !!v; if (!on) this.hush(); },
     unlock() { ensure(); },
@@ -182,6 +192,8 @@ window.SND = (() => {
     // the win: "Starlight to Sunlight" (js/winsound.js), Jaime's Sound Lab pick, while night sweeps the
     // board and the morning comes back. It goes into the master, so the volume and limiter apply.
     win(t = 0) {
+      // the tune's strong beats: the first twinkle (40 ms after the last move's tick) and the warm chord
+      [["medium", 0.04], ["medium", 0.36]].forEach(([k, at]) => buzz(k, t + at));
       this.hush();
       const go = () => { winT = 0; const c = ensure(); if (!c || !master) return; winH = WinSound.play(c, master, WIN_GAIN); };
       if (t > 0) winT = setTimeout(go, t * 1000); else go();
