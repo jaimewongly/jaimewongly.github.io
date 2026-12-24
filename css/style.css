@@ -14,12 +14,13 @@ body {
   background-image: var(--garden-bg, none), radial-gradient(#e3ebcf 1.2px, transparent 1.3px);
   background-size: 320px 320px, 18px 18px;
   min-height: 100vh; min-height: 100dvh; overflow-x: hidden;
+  padding-top: env(safe-area-inset-top);   /* the hedge starts below the notch */
   -webkit-tap-highlight-color: transparent;
 }
 button { font: inherit; color: inherit; }
 /* a soft hedge along the very top: scalloped green, like the airmail stripe in Parcel Post */
 .hedge { position: relative; z-index: 2; height: 12px; background: radial-gradient(circle at 10px 0, #9bd583 9px, transparent 9.5px) 0 0 / 20px 12px repeat-x, #f3f7e6; border-top: 4px solid #9bd583; }
-.hf { --hf-title: #4f9a5b; --hf-shadow: #dfd2b6; }
+.hf { --hf-title: #4f9a5b; --hf-shadow: #dfd2b6; padding-top: 14px; }   /* hedge 12 + 14: the title plate starts 26px below the notch (house rule, 2026-12-23) */
 .hf-orn { left: auto; right: -18px; top: -16px; transform-origin: 50% 90%; animation: hf-sway 4.5s ease-in-out infinite; }
 
 /* edge flourishes: vines in the bottom corners and sprigs from the hedge on wide screens; a grassy strip at the bottom on phones */
@@ -197,7 +198,7 @@ button { font: inherit; color: inherit; }
 .wbtns { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
 
 /* ---------- wide screens: the picker and Hazel to the left, the garden big on the right ---------- */
-@media (min-width: 900px) and (min-height: 620px) {
+@media (min-width: 900px) and (min-height: 620px) and (orientation: landscape) {
   .hf { max-width: 1120px; }
   #app { max-width: 1120px; display: grid; grid-template-columns: 320px auto; grid-template-areas: "side board" "foot board" ". ctrl"; grid-template-rows: auto 1fr auto; column-gap: 40px; row-gap: 10px; justify-content: center; align-items: start; padding-top: 10px; }
   .side { grid-area: side; align-items: stretch; gap: 12px; background: rgba(255,250,243,.85); border: 2.5px solid var(--line); border-radius: 20px; padding: 14px; }
@@ -211,6 +212,46 @@ button { font: inherit; color: inherit; }
   .mascot-btn { width: 104px; height: 130px; }
   .hint { max-width: 280px; font-size: 15.5px; }
   .hint::before { left: 34px; top: auto; bottom: -8px; margin: 0; transform: rotate(-45deg); }
+}
+/* iPad standing up (2026-12-23): one tall column, the garden as big as the screen allows (game.js), the rest about 1.2x */
+@media (min-width: 700px) and (min-height: 700px) and (orientation: portrait), (min-width: 700px) and (min-height: 700px) and (max-width: 899px) {
+  #app { gap: 12px; }
+  .side { gap: 12px; }
+  .pm-modes { width: min(100%, 560px); gap: 10px; }
+  .pm-card { padding: 7px 12px; }
+  .pm-card .nm { font-size: 18.5px; }
+  .pm-card .ds { font-size: 14px; }
+  .optrow { width: min(100%, 560px); }
+  .optrow .lb { flex-basis: 70px; font-size: 15.5px; }
+  .tab { font-size: 18px; padding: 3px 13px 4px; }
+  .tab small { font-size: 12.5px; }
+  .status { font-size: 17px; gap: 8px; }
+  .pill { padding: 2px 11px; }
+  .controls { gap: 12px; }
+  .btn { font-size: 19px; min-height: 52px; padding: 8px 18px; }
+  .btn .count { min-width: 24px; height: 24px; font-size: 14.5px; }
+  .foot { max-width: 680px; }
+  .mascot-btn { width: 80px; height: 100px; }
+  .hint { font-size: 17.5px; max-width: 520px; }
+  .sheet { max-width: 560px; }
+}
+/* iPad, either way up: a bigger win card */
+@media (min-width: 700px) and (min-height: 700px) {
+  .wincard { width: 340px; padding: 14px 18px 16px; }
+  .wincard .big { font-size: 33px; }
+  .wincard .sub { font-size: 17px; }
+  .wtime { font-size: 28px; }
+  .wbest { font-size: 16px; }
+  .card-mascot { width: 100px; height: 125px; }
+}
+/* iPad lying down: a roomier picker beside the garden */
+@media (min-width: 1100px) and (min-height: 700px) and (orientation: landscape) {
+  .pm-card .nm { font-size: 17px; }
+  .pm-card .ds { font-size: 13px; }
+  .tab { font-size: 16.5px; }
+  .status { font-size: 16px; }
+  .btn { font-size: 18px; padding: 6px 16px; }
+  .hint { font-size: 16.5px; max-width: 300px; }
 }
 @media (max-width: 480px) {
   .btn { font-size: 15px; padding: 5px 9px; }

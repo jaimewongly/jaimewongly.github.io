@@ -121,13 +121,24 @@
     pos.forEach((_, i) => { const [x, y] = sxy(i); x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + A.TW + A.DEPTH); y1 = Math.max(y1, y + A.TH + A.DEPTH); });
     return [x0 - 4, y0 - 4, x1 - x0 + 8, y1 - y0 + 8];
   }
+  const safeProbe = document.createElement("div");   // measures the notch (env() can't be read from JS directly)
+  safeProbe.style.cssText = "position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none";
+  document.body.appendChild(safeProbe);
+  function safeTop() { return safeProbe.getBoundingClientRect().height; }
   function layout() {
-    const wide = matchMedia("(min-width: 900px) and (min-height: 620px)").matches;
+    const wide = matchMedia("(min-width: 900px) and (min-height: 620px) and (orientation: landscape)").matches;
+    // iPad standing up (2026-12-23): the garden takes the width and whatever height the picker, buttons and Hazel leave
+    const tall = !wide && matchMedia("(min-width: 700px) and (min-height: 700px)").matches;
     const cw = document.documentElement.clientWidth;
-    const W = wide ? Math.min(cw - 320 - 40 - 50, 780) : Math.min(cw - 14, 640);
-    const H = wide ? innerHeight - 175 : Math.max(260, innerHeight - (cw < 480 ? 318 : 300));
+    let W = wide ? Math.min(cw - 320 - 40 - 50, 1000) : Math.min(cw - 14, 640);
+    let H = (wide ? innerHeight - (cw >= 1100 && innerHeight >= 700 ? 188 : 175) : Math.max(260, innerHeight - (cw < 480 ? 318 : 300))) - safeTop();
+    if (tall) {
+      const above = $("board-wrap").getBoundingClientRect().top + scrollY;
+      const below = $("controls").offsetHeight + $("foot").offsetHeight + 2 * 8 + 14 + 40;   // the two gaps, #app's bottom padding, the grass strip
+      W = Math.min(cw - 48, 940); H = Math.max(300, innerHeight - above - below);
+    }
     const [x, y, w, h] = bounds();
-    const sc = Math.min(W / w, H / h, wide ? 1.9 : cw >= 600 ? 1.6 : 1.15);
+    const sc = Math.min(W / w, H / h, wide || tall ? 2.3 : cw >= 600 ? 1.6 : 1.15);
     board.setAttribute("viewBox", `${x} ${y} ${w} ${h}`);
     board.setAttribute("width", Math.round(w * sc)); board.setAttribute("height", Math.round(h * sc));
   }
@@ -447,7 +458,7 @@
     lastFocus = document.activeElement;
     $(id).hidden = false;
     (focusEl || $(id).querySelector("button"))?.focus({ preventScroll: true });
-    if (id === "help") demo.start();
+    if (id === "help") { demo.start(); $(id).querySelector(".sheet").scrollTop = 0; }
   }
   function closeModal(id) {
     $(id).hidden = true;
@@ -457,7 +468,7 @@
     lastFocus?.focus?.({ preventScroll: true });
   }
   document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => closeModal(b.closest(".modal").id)));
-  document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m && m.id !== "win") closeModal(m.id); }));
+  document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if ((e.target === m || m.id === "help") && m.id !== "win") closeModal(m.id); }));   // How to play closes on a tap anywhere, the sheet too (Jaime, 2026-12-23)
   addEventListener("keydown", e => {
     if (e.key !== "Escape") return;
     const open = [...document.querySelectorAll(".modal")].find(m => !m.hidden);
