@@ -55,11 +55,19 @@ class PlayScene extends Phaser.Scene {
     this.index = data.index || 0;
     this.p = PUZZLES[this.index];
     this.showSolved = !!data.showSolved;
+    // set when the screen was turned or resized in the middle of a win show: the win card is still owed
+    this.owedCard = data.winCard || null;
+    this.fwUntil = 0;
   }
 
   restartData() {
     this.endStroke();
-    return { index: this.index, showSolved: this.solvedNow || this.showSolved };
+    // A resize restarts this scene, which stops a win show that is still playing (its timers go with the scene).
+    // The puzzle is already marked solved, so the new scene is told the win card hasn't been shown yet and shows it.
+    const mid = this.solvedNow && !this.winCardUp;
+    const fw = this.fwUntil && this.time.now < this.fwUntil;   // an owed card's fireworks were still going
+    const owed = mid ? { mistakes: this.mistakes, landed: !!this.winLanded } : fw ? { fireworks: true } : null;
+    return { index: this.index, showSolved: this.solvedNow || this.showSolved, winCard: owed };
   }
 
   create() {
@@ -98,7 +106,9 @@ class PlayScene extends Phaser.Scene {
 
     if (solvedView) {
       this.locked = true;
-      this.buildSolvedView(null);
+      const owed = this.owedCard;
+      this.buildSolvedView(null, false, !!(owed && !owed.fireworks));
+      if (owed) this.finishWin(owed);
       return;
     }
 
@@ -481,6 +491,7 @@ class PlayScene extends Phaser.Scene {
   win() {
     this.locked = true;
     this.solvedNow = true;
+    this.winCardUp = false; this.winLanded = false;
     Sfx.buzz('medium', 0.1);   // the solve (after the last square's tick and its line's tap)
     this.endStroke();
     this.hover = null;
@@ -525,7 +536,7 @@ class PlayScene extends Phaser.Scene {
     // The picture lands on its card (still = at once, for reduced motion or a skip).
     let landed = false, cardUp = false;
     const land = (still) => {
-      landed = true;
+      landed = true; this.winLanded = true;
       Sfx.win();
       if (still) this.gCard.setAlpha(0);
       else {
@@ -538,7 +549,7 @@ class PlayScene extends Phaser.Scene {
     const next = this.nextIndex();
     const showCard = () => {
       if (cardUp) return;
-      cardUp = true;
+      cardUp = true; this.winCardUp = true;
       Sfx.buzz('success', calm ? 0.7 : 0);   // the very end (calm: after the fanfare, past the throttle)
       if (this.winSkipOff) this.winSkipOff();
       HUD.showWin(p, this.mistakes, next, {
@@ -572,6 +583,23 @@ class PlayScene extends Phaser.Scene {
       }
       this.tweens.add({ targets: pic, scale: pic.scale * 1.03, duration: 1300, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
       showCard();
+    });
+  }
+
+  // The end of a win show that a resize cut short (see restartData): the picture is already on its card in the
+  // new layout, so the fireworks go off and the win card comes straight away.
+  finishWin(owed) {
+    const p = this.p, calm = calmMotion();
+    if (!calm) { const peak = this.pixelFireworks(); this.fwUntil = this.time.now + peak; }
+    if (owed.fireworks) return;   // the card is already up: only its fireworks were cut short
+    if (!owed.landed) Sfx.win();
+    this.mistakes = owed.mistakes || 0;
+    this.winCardUp = true;
+    Sfx.buzz('success', calm ? 0.7 : 0);
+    const next = this.nextIndex();
+    HUD.showWin(p, this.mistakes, next, {
+      onNext: () => this.scene.start(next === null ? 'Select' : 'Play', next === null ? {} : { index: next }),
+      onAdmire: () => this.revealSolved && this.revealSolved(),
     });
   }
 
@@ -684,7 +712,8 @@ class PlayScene extends Phaser.Scene {
   }
 
   // Shows the finished picture on a card. If `pic` is given it glides into place.
-  buildSolvedView(pic, still) {
+  // `hold`: the win card is about to cover this view, so its words and buttons wait for "Admire it".
+  buildSolvedView(pic, still, hold) {
     const { w, h } = viewSize(this);
     const p = this.p;
     const { cols, rows } = puzzleSize(p);
@@ -776,7 +805,7 @@ class PlayScene extends Phaser.Scene {
       });
       this.tweens.add({ targets: nextBtn, scale: { from: 1, to: 1.06 }, duration: 700, yoyo: true, repeat: -1, delay: d + 900, ease: 'Sine.InOut' });
     };
-    if (!pic) this.revealSolved();
+    if (!pic && !hold) this.revealSolved();
   }
 
   // The next puzzle that hasn't been solved yet (or simply the next one).
