@@ -160,13 +160,23 @@ window.SND = (() => {
     }, at);
   }
 
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts (OFFSET = lab()'s own lead-in). Buzzes follow their own switch, not the sound switch,
+  // so a muted game still buzzes.
+  const OFFSET = 0.01;
+  function buzz(kind, at = 0) {
+    if (!window.cozyHaptic) return;
+    const ms = Math.round((OFFSET + at) * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
+
   const api = {
     get on() { return on; },
     set(v) { on = !!v; },
     unlock() { ensure(); },
     get ctx() { return ctx; },
     get out() { return master; },
-    LN, LINST, lab,
+    LN, LINST, lab, buzz,
 
     // a button with no sound of its own: the house Soft Tick, a tiny wooden tick
     tap() { lab(LAB_LEVEL.tap, (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: "triangle", lp: 3200, attack: 0.002 })); },
@@ -213,7 +223,11 @@ window.SND = (() => {
     // a sleepy "oops": you tapped a square you already tried
     boop() { lab(LAB_LEVEL.mistake, (v) => v.tone({ f: LN.B4, to: LN.F5, glide: 0.12, dur: 0.24, vol: 0.12, type: "triangle", lp: 1600, attack: 0.03, vib: [6, 8] }), 0.06); },
     // you found every toy
-    win(at = 0) { winTune(at); },
+    win(at = 0) {
+      // strong beats only: the two horn toots (TOOT-toot), the start of the glockenspiel run, the ringing chime
+      [["heavy", 0], ["medium", 0.42], ["light", 0.9], ["medium", 1.58]].forEach(([k, t]) => buzz(k, at + t));
+      winTune(at);
+    },
     // the friend found all of yours first: a gentle, warm little "good game" (never a sad trombone)
     lose(at = 0) {
       lab(LAB_LEVEL.lose, (v) => [[LN.C5, 0], [LN.E5, 0.16], [LN.G5, 0.32], [LN.E5, 0.5]].forEach(([f, at2]) =>

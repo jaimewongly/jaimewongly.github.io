@@ -220,3 +220,29 @@ body.wide .board.side .cell { pointer-events: none; }
   .pals { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
   .panel-pal { width: 156px; }
 }
+
+/* ---------- iPad and other big screens (700 by 700 or more, 2026-12-23) ---------- */
+/* the header plate starts 26px below the notch, the same in every game */
+body > .hf { padding-top: max(26px, calc(env(safe-area-inset-top) + 26px)); }
+@media (min-width: 700px) and (min-height: 700px) {
+  .screen { max-width: 820px; }
+  body.tablet:not(.wide) .screen#game { max-width: 820px; }
+  body.wide.tablet .screen#game { max-width: 1320px; }
+  body.wide.tablet #game .strip { max-width: 640px; }
+  /* the menu sits in the middle of a tall screen rather than at the top */
+  #menu:not([hidden]) { min-height: calc(100dvh - 150px - env(safe-area-inset-top)); display: flex; flex-direction: column; justify-content: center; max-width: 720px; }
+  .pal-card .head { width: 78px; height: 78px; }
+  .pals { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+  .pal-card { font-size: 18px; }
+  .panel-pal { width: 180px; }
+  .panel h2 { font-size: 22px; }
+  .bubble { font-size: 18px; }
+  .panel-style { font-size: 17.5px; } .panel-stats { font-size: 16px; }
+  /* hint text and buttons about 1.2 times bigger */
+  .btn { min-height: 52px; font-size: 19.5px; padding: 0 18px; }
+  .btn.big { min-height: 58px; font-size: 22px; }
+  .hint { font-size: 17.5px; max-width: 560px; }
+  .tally { font-size: 17px; }
+  .strip { min-height: 78px; }
+  .who { width: 72px; height: 72px; }
+}

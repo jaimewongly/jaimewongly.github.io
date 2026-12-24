@@ -340,14 +340,17 @@
   }
   // board sizes: the big board fills the width (up to 8 x 52px squares); the mini sits in the strip
   function fit() {
-    const W = Math.min(document.documentElement.clientWidth, 1280);
-    const wide = W >= 900;
-    document.body.classList.toggle("wide", wide);
-    const avail = wide ? Math.min(460, (W - 120) / 2) : Math.min(W - 24, 420);
+    const W = Math.min(document.documentElement.clientWidth, 1280), H = window.innerHeight;
+    // an iPad (or any big screen, 700 by 700 or more): the boards grow, and never run past the bottom of the screen.
+    // Upright, one big board with your little harbour in the strip; sideways, both harbours side by side.
+    const tablet = W >= 700 && H >= 700, wide = W >= 900 && !(tablet && H > W);
+    document.body.classList.toggle("wide", wide); document.body.classList.toggle("tablet", tablet);
+    const avail = tablet ? (wide ? Math.min(620, (W - 120) / 2, H - 456) : Math.min(760, W - 64, H - 566))
+      : wide ? Math.min(460, (W - 120) / 2) : Math.min(W - 24, 420);
     const frame = 22;   // the dock frame round the water, both sides together
     const cell = Math.max(30, Math.floor((avail - frame) / N));
     document.documentElement.style.setProperty("--cell", cell + "px");
-    const mini = wide ? cell : Math.max(11, Math.floor(Math.min(W * 0.32, 132) / N));
+    const mini = wide ? cell : Math.max(11, Math.floor(Math.min(W * 0.32, tablet ? 190 : 132) / N));
     document.documentElement.style.setProperty("--mini", mini + "px");
     // on a wide screen your harbour sits beside theirs at the same size; on a phone it's the little one in the strip
     const mine = $("mine"), home = wide ? $("mineWrap") : $("miniWrap");
@@ -376,7 +379,7 @@
   });
   $("big").addEventListener("pointermove", (e) => {
     if (!drag || e.pointerId !== drag.id) return;
-    if (!drag.moved) { if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return; drag.moved = true; drag.el.classList.add("lifted"); SND.pick(); }
+    if (!drag.moved) { if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return; drag.moved = true; drag.el.classList.add("lifted"); SND.pick(); SND.buzz("select"); }
     const s = cellSize($("big"));
     drag.el.style.transform = `translate(${e.clientX - drag.x}px, ${e.clientY - drag.y}px)${drag.t.v ? " rotate(90deg)" : ""}`;
     const sq = squareAt($("big"), e.clientX, e.clientY, drag.offR, drag.offC);
@@ -396,7 +399,7 @@
     if (!d.moved) { if (!cancel) turnToy(d.t); return; }
     d.el.classList.remove("lifted"); d.el.style.transform = "";
     if (cancel || !d.to) { nudge(d.el); SND.boop(); hintLine("That spot is taken by another toy. Try another one."); render(); return; }
-    Object.assign(d.t, { r: d.to.r, c: d.to.c }); SND.place(); save(); render();
+    Object.assign(d.t, { r: d.to.r, c: d.to.c }); SND.place(); SND.buzz("select"); save(); render();
     hintLine("Lovely. Drag or tap more, or press Ready! when your harbour looks good.");
   }
   $("big").addEventListener("pointerup", (e) => endDrag(e, false));
@@ -411,7 +414,7 @@
       const cand = { ...t, v: !t.v, r: p.r, c: p.c };
       for (const [dr, dc] of [[0, 0], [-1, 0], [0, -1], [1, 0], [0, 1], [-2, 0], [0, -2], [-3, 0], [0, -3]]) {
         const c2 = { ...cand, r: cand.r + dr, c: cand.c + dc };
-        if (R.fits(c2, G.mine)) { Object.assign(t, { v: c2.v, r: c2.r, c: c2.c }); SND.turn(); save(); render(); return; }
+        if (R.fits(c2, G.mine)) { Object.assign(t, { v: c2.v, r: c2.r, c: c2.c }); SND.turn(); SND.buzz("select"); save(); render(); return; }
       }
     }
     // no room right there: turn it in the nearest free spot instead (only a harbour with no room anywhere says no)
@@ -420,16 +423,16 @@
       const cand = { ...t, v: !t.v, r, c }; if (!R.fits(cand, G.mine)) continue;
       const d = Math.hypot(r - t.r, c - t.c); if (!best || d < best.d) best = { d, r, c };
     }
-    if (best) { Object.assign(t, { v: !t.v, r: best.r, c: best.c }); SND.turn(); save(); render(); hintLine("No room to turn it right there, so it turned in the nearest free spot."); return; }
+    if (best) { Object.assign(t, { v: !t.v, r: best.r, c: best.c }); SND.turn(); SND.buzz("select"); save(); render(); hintLine("No room to turn it right there, so it turned in the nearest free spot."); return; }
     const el = $("big").querySelector(`.toy[data-id="${t.id}"]`); nudge(el); SND.boop();
     hintLine("No room to turn it anywhere: it would land on another toy. Drag a toy to make some room first.");
   }
   function wiggle(id) { const el = $("big").querySelector(`.toy[data-id="${id}"]`); if (!el || reduced()) return; el.classList.remove("wig"); void el.offsetWidth; el.classList.add("wig"); }
   function nudge(el) { if (!el || reduced()) return; el.classList.remove("nudge"); void el.offsetWidth; el.classList.add("nudge"); }
-  $("shuffleBtn").addEventListener("click", () => { if (G.phase !== "hide") return; G.mine = R.randomFleet(); SND.shuffle(); save(); render(); });
+  $("shuffleBtn").addEventListener("click", () => { if (G.phase !== "hide") return; G.mine = R.randomFleet(); SND.shuffle(); SND.buzz("light"); save(); render(); });
   $("readyBtn").addEventListener("click", () => {
     if (G.phase !== "hide") return;
-    G.phase = "play"; G.turn = "me"; save(); SND.chime();
+    G.phase = "play"; G.turn = "me"; save(); SND.chime(); SND.buzz("light", 0.05);
     render(); fit();
     say(pick(L("hello")));
     hintLine("Tap a square of their water. A ripple means nothing's there; a float means you found something, but never what!");
@@ -471,7 +474,7 @@
     const found = !!R.toyAt(G.theirs, i);
     G.my[i] = found; G.n++;
     ripple($("big"), i, found);
-    if (found) { SND.plink(); say(pick(L("youHit"))); } else { SND.splash(); say(pick(L("youMiss"))); }
+    if (found) { SND.plink(); SND.buzz("medium"); say(pick(L("youHit"))); } else { SND.splash(); SND.buzz("light"); say(pick(L("youMiss"))); }
     $("big").querySelector(".marks").innerHTML = calm(marksHtml(G.my, false, G.theirs));
     pop($("big"), i);
     tally();
@@ -503,7 +506,7 @@
     mine.querySelector(".marks").innerHTML = calm(marksHtml(G.their, true, G.mine));
     lastLook();
     ripple(mine, i, found, true); pop(mine, i);
-    if (found) { SND.plink(true); say(pick(L("meHit"))); hop(); } else { SND.splash(true); say(pick(L("meMiss"))); }
+    if (found) { SND.plink(true); SND.buzz("light"); say(pick(L("meHit"))); hop(); } else { SND.splash(true); SND.buzz("select"); say(pick(L("meMiss"))); }
     tally();
     if (R.allFound(G.their)) { mine.classList.remove("their-go"); G.phase = "over"; G.winner = "them"; save(); end(); return; }
     save(); stage = "back";
@@ -584,7 +587,7 @@
     }
     cleanup();
     if (ending !== token) return;
-    openEnd();
+    openEnd(true);   // fresh from the win: the success buzz
   }
   // their toys rise up out of the water (boats float up, duckies plop down); yours do a little bob
   let revealDone = null;
@@ -602,19 +605,21 @@
         const duck = el.classList.contains("is-duck");
         el.classList.remove("hidden-under"); el.classList.add(duck ? "plop" : "rise");
         if (duck) { SND.plop(); SND.squeak(0.35); } else SND.rise();
+        if (k === 0 || k === els.length - 1) SND.buzz("light");
       }, 500 + k * 520));
       $("mine").querySelectorAll(".toy.is-duck").forEach((el, k) => setTimeout(() => { if (!stop()) el.classList.add("bob"); }, 600 + k * 300));
       setTimeout(() => revealDone && revealDone(), 500 + els.length * 520 + 900);
     });
   }
   function finishNow() { render(); $("big").querySelectorAll(".toy").forEach((t) => t.classList.add("up")); openEnd(); }
-  function openEnd() {
+  function openEnd(fresh) {
     const won = G.winner === "me", P = { name: nameOf(G.pal) }, r = rec(G.pal);
     $("endArt").innerHTML = won ? ART.duck() : headSvg(G.pal);
     $("endTitle").textContent = won ? "You found them all!" : `${P.name} found them all!`;
     const looks = Object.keys(G.my).length;
     $("endSub").textContent = (won ? `All ${R.TOTAL} toy squares in ${looks} looks. ` : `You found ${R.foundCount(G.my)} of ${R.TOTAL}. So close! `) + `You and ${P.name}: ${r.w} won · ${r.l} lost.`;
     $("endCard").hidden = false; $("cardBtn").hidden = true; busy = false;
+    if (won && fresh) SND.buzz("success");
     hintLine(won ? "Every one of their toys is up out of the water." : `Here's where ${P.name}'s toys were hiding.`);
     $("againBtn").focus({ preventScroll: true });
     placeEnd();
@@ -644,6 +649,7 @@
       <div class="how-tap"></div></div>`;
   }
   $("helpBtn").addEventListener("click", () => { drawHow(); $("help").showModal(); $("help").scrollTop = 0; });
+  $("help").addEventListener("click", () => $("help").close());   // a tap anywhere, on the sheet or around it, closes it
   $("help").addEventListener("close", () => { if (!S.seenHelp) { S.seenHelp = true; save(); } });
   $("setBtn").addEventListener("click", () => { $("optSound").checked = S.opts.sound; $("settings").showModal(); });
   $("optSound").addEventListener("change", (e) => { S.opts.sound = e.target.checked; SND.set(S.opts.sound); save(); if (S.opts.sound) SND.chime(); });
