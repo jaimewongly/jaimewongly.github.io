@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Tile Garden · mascot options</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 22px 26px 30px; background: #f3f7e6 radial-gradient(#e3ebcf 1.2px, transparent 1.3px) 0 0 / 18px 18px; font-family: Fredoka, sans-serif; color: #5a4636; width: 1400px; }
+  h1 { margin: 0 0 2px; color: #4f9a5b; font-size: 36px; } .lede { margin: 0 0 14px; font-size: 17px; color: #8a7463; }
+  .opt { display: flex; align-items: flex-end; gap: 10px; background: #fffaf3; border: 2.5px solid #eadfc8; border-radius: 18px; padding: 10px 16px; margin-bottom: 12px; }
+  .lab { width: 250px; align-self: center; }
+  .lab b { display: block; font-size: 24px; color: #e0577a; font-weight: 600; } .lab span { font-size: 15px; color: #8a7463; line-height: 1.35; }
+  figure { margin: 0; text-align: center; font-size: 14px; color: #8a7463; }
+  .bubble { display: flex; align-items: center; gap: 8px; margin-left: 12px; }
+  .say { background: #fffaf3; border: 2.5px solid #7a4e32; border-radius: 14px; padding: 7px 12px; font-size: 14.5px; box-shadow: 0 3px 0 #dfd2b6; width: 190px; }
+</style></head><body>
+<h1>Tile Garden · who looks after the garden?</h1>
+<p class="lede">Four options on the house mascot body (the same template as Mabel). Each one: standing, waving, ta-da, and at real game size next to a speech bubble.</p>
+<div id="out"></div>
+<script src="../js/art.js"></script>
+<script src="../js/art-candidates.js"></script>
+<script src="../js/art-mascots.js"></script>
+<script>
+const L = { squirrel: "A", bunny: "B", frog: "C", hedgehog: "D" };
+document.getElementById("out").innerHTML = Object.entries(MASCOTS.list).map(([id, m]) => `<div class="opt"><div class="lab"><b>${L[id]}. ${m.name}</b><span>${m.note}</span></div>` +
+  [["idle", "standing"], ["wave", "waving"], ["cheer", "ta-da", { happy: true }]].map(([p, l, o]) => `<figure>${MASCOTS.draw(id, p, o).replace("<svg", '<svg width="200" height="250"')}<br>${l}</figure>`).join("") +
+  `<div class="bubble">${MASCOTS.draw(id, "idle").replace("<svg", '<svg width="62" height="78"')}<div class="say"><b>Tap</b> two matching <b>free</b> tiles. Stuck? Tap me!</div></div></div>`).join("");
+document.title = "ready";
+</script></body></html>

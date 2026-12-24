@@ -1,0 +1,612 @@
+// Tile Garden: the game. Art lives in art.js, deals and the free-tile rule in deal.js, sounds in sound.js.
+(() => {
+  const $ = id => document.getElementById(id);
+  const D = window.DEAL, A = window.ART, SND = window.SND;
+  const NS = "http://www.w3.org/2000/svg";
+  const STORE = "tile-garden-v1";
+  const MAX_SHUFFLES = 3;
+
+  // ---------- saved things ----------
+  const isObj = o => !!o && typeof o === "object" && !Array.isArray(o);
+  const saved = (() => { try { const v = JSON.parse(localStorage.getItem(STORE)); return isObj(v) ? v : {}; } catch (e) { return {}; } })();
+  const S = Object.assign({
+    set: "garden", look: "ivory", shade: true, sound: true, seenHelp: false,
+    mode: "gardens", layout: "seedling", dealNo: {}, best: {}, cleared: {}, daily: {}, endless: { n: 0, base: (Math.random() * 1e9) | 0 },
+    game: null,
+  }, saved);
+  // a damaged save never stops the game: anything malformed goes back to its default
+  if (!["gardens", "daily", "endless"].includes(S.mode)) S.mode = "gardens";
+  if (!D.ORDER.includes(S.layout)) S.layout = "seedling";
+  if (!A.SETS[S.set]) S.set = "garden";
+  if (!A.LOOKS[S.look]) S.look = "ivory";
+  for (const k of ["dealNo", "best", "cleared", "daily"]) if (!isObj(S[k])) S[k] = {};
+  if (!isObj(S.endless) || !Number.isInteger(S.endless.n) || S.endless.n < 0) S.endless = { n: 0, base: (Math.random() * 1e9) | 0 };
+  if (!Number.isFinite(S.endless.base)) S.endless.base = (Math.random() * 1e9) | 0;
+  const G0 = S.game;
+  if (!isObj(G0) || ["kinds", "alive", "hist"].some(k => !Array.isArray(G0[k])) || (G0.start != null && !Array.isArray(G0.start)) || G0.alive.length !== G0.kinds.length) S.game = null;
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* private mode */ } };
+  SND.set(S.sound);
+
+  // ---------- the current garden ----------
+  let G = null;      // { key, mode, layout, seed, label, start, kinds, alive, hist, elapsed, shuffles, won }
+  let pos = [], nb = null, sel = -1, hintPair = null, streak = 0, busy = false;
+  let timerOn = false, timerT0 = 0, timerIv = 0;
+
+  const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+  const hash = (...xs) => { let h = 2166136261; for (const c of xs.join("|")) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  // deals draw from 60 kinds but use at most 36, so a smaller set (Garden Pips) shows each kind by its rank in this deal
+  let rankOf = { src: null, set: "", map: null };
+  const vk = k => {
+    if (!G || !G.kinds) return k;
+    const src = G.start || G.kinds; // the deal as first dealt: the same kinds for the whole game
+    if (rankOf.src !== src || rankOf.set !== S.set) {
+      const n = A.KINDS[S.set].length, used = [...new Set(src)].filter(x => x >= 0).sort((a, b) => a - b);
+      rankOf = { src, set: S.set, map: used[used.length - 1] < n ? null : new Map(used.map((x, i) => [x, i])) };
+    }
+    return rankOf.map ? rankOf.map.get(k) : k;
+  };
+  const kindName = k => A.KINDS[S.set][vk(k)].name.toLowerCase();
+
+  // which garden should the current mode show?
+  function target() {
+    if (S.mode === "daily") {
+      const t = today(), day = Math.floor(Date.UTC(Math.floor(t / 10000), Math.floor(t / 100) % 100 - 1, t % 100) / 864e5);
+      const id = D.ORDER[1 + day % 3]; // Butterfly, Flowerbed and Pagoda take turns
+      return { key: "daily-" + t, mode: "daily", layout: id, seed: hash("daily", t), label: "today" };
+    }
+    if (S.mode === "endless") {
+      const n = S.endless.n, id = D.ORDER[n % D.ORDER.length];
+      return { key: "endless-" + n, mode: "endless", layout: id, seed: hash("endless", S.endless.base, n), label: "#" + (n + 1) };
+    }
+    const n = S.dealNo[S.layout] || 1;
+    return { key: S.layout + "-" + n, mode: "gardens", layout: S.layout, seed: hash(S.layout, n), label: n };
+  }
+  const bestKey = () => (G.mode === "daily" ? "daily" : G.layout);
+
+  function newGame(t, resume) {
+    pos = D.layout(t.layout); nb = D.neighbours(pos);
+    if (resume && resume.key === t.key && resume.kinds.length === pos.length) G = resume;
+    else {
+      const d = D.deal(t.layout, t.seed);
+      G = { ...t, start: d.kinds.slice(), kinds: d.kinds, alive: pos.map(() => true), hist: [], elapsed: 0, shuffles: MAX_SHUFFLES, won: false };
+    }
+    sel = -1; hintPair = null; streak = 0; stopTimer(); endShow(); SND.hush(); $("sky").textContent = ""; busy = false;
+    S.game = G; save();
+    $("win").hidden = true; $("stuck").hidden = true;
+    renderAll(); layout(); updateUI();
+    if (G.won) { say("This garden is already in bloom. Pick another, or <b>start it over</b>.", "yay"); bloomField(false); }
+    else say(G.hist.length ? "Welcome back! Your garden waited for you." : HINT0);
+  }
+
+  // ---------- drawing the board ----------
+  const board = $("board");
+  const tileCache = {};
+  const baseTile = k => { k = vk(k); const key = S.set + S.look + k; return tileCache[key] || (tileCache[key] = A.tile(S.set, S.look, k)); };
+  const sxy = i => [pos[i][0] * (A.TW / 2) - pos[i][2] * A.DEPTH, pos[i][1] * (A.TH / 2) - pos[i][2] * A.DEPTH];
+  const R = 7, OV = `<rect class="ov-dim" x="1" y="1" width="${A.TW - 2}" height="${A.TH - 2}" rx="${R - 1}"/>` +
+    `<rect class="ov-sel" x="1" y="1" width="${A.TW - 2}" height="${A.TH - 2}" rx="${R - 1}"/>` +
+    `<rect class="ov-hint" x="2.5" y="2.5" width="${A.TW - 5}" height="${A.TH - 5}" rx="${R - 2}"/>`;
+  let order = [];
+  function renderAll() {
+    order = pos.map((_, i) => i).sort((a, b) => pos[a][2] - pos[b][2] || (pos[a][0] + pos[a][1]) - (pos[b][0] + pos[b][1]) || pos[a][0] - pos[b][0]);
+    let h = `<g id="tiles">`;
+    for (const i of order) {
+      if (!G.alive[i]) continue;
+      const [x, y] = sxy(i);
+      // a raised tile casts a soft shadow on the layer under it, so you can see how tall the stacks are
+      const sh = pos[i][2] ? `<rect class="drop" x="${A.DEPTH + 3}" y="${A.DEPTH + 4}" width="${A.TW}" height="${A.TH}" rx="${R}"/>` : "";
+      h += `<g class="tile" data-i="${i}" transform="translate(${x},${y})">${sh}<g class="tf">${baseTile(G.kinds[i])}${OV}</g></g>`;
+    }
+    h += `</g><g id="fx"></g>`;
+    board.innerHTML = h;
+    board.classList.toggle("shade", S.shade);
+    refresh();
+  }
+  const tileEl = i => board.querySelector(`.tile[data-i="${i}"]`);
+  // update free / picked / hint looks and the labels for screen readers
+  function refresh() {
+    for (const el of board.querySelectorAll(".tile")) {
+      const i = +el.dataset.i, free = D.freeOf(nb, G.alive, i);
+      el.classList.toggle("blocked", !free);
+      el.classList.toggle("sel", i === sel);
+      el.classList.toggle("hint", !!hintPair && hintPair.includes(i));
+      el.setAttribute("role", "button");
+      el.setAttribute("tabindex", free ? "0" : "-1");
+      el.setAttribute("aria-label", `${kindName(G.kinds[i])}${free ? "" : ", can't move yet"}${i === sel ? ", picked" : ""}`);
+    }
+  }
+  function bounds() {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    pos.forEach((_, i) => { const [x, y] = sxy(i); x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + A.TW + A.DEPTH); y1 = Math.max(y1, y + A.TH + A.DEPTH); });
+    return [x0 - 4, y0 - 4, x1 - x0 + 8, y1 - y0 + 8];
+  }
+  const safeProbe = document.createElement("div");   // measures the notch and the home bar's extra (env() can't be read from JS directly)
+  safeProbe.style.cssText = "position:fixed;top:0;left:0;width:1px;height:calc(env(safe-area-inset-top) + max(0px, env(safe-area-inset-bottom) - 14px));visibility:hidden;pointer-events:none";
+  document.body.appendChild(safeProbe);
+  function safeTop() { return safeProbe.getBoundingClientRect().height; }
+  function layout() {
+    const wide = matchMedia("(min-width: 900px) and (min-height: 620px) and (orientation: landscape)").matches;
+    // iPad standing up (2026-12-23): the garden takes the width and whatever height the picker, buttons and Hazel leave
+    const tall = !wide && matchMedia("(min-width: 700px) and (min-height: 700px)").matches;
+    const cw = document.documentElement.clientWidth;
+    let W = wide ? Math.min(cw - 320 - 40 - 50, 1000) : Math.min(cw - 14, 640);
+    let H = (wide ? innerHeight - (cw >= 1100 && innerHeight >= 700 ? 188 : 175) : Math.max(260, innerHeight - (cw < 480 ? 318 : 300))) - safeTop();
+    if (tall) {
+      const above = $("board-wrap").getBoundingClientRect().top + scrollY;
+      const below = $("controls").offsetHeight + $("foot").offsetHeight + 2 * 8 + parseFloat(getComputedStyle($("app")).paddingBottom) + 40;   // the two gaps, #app's bottom padding, the grass strip
+      W = Math.min(cw - 48, 940); H = Math.max(300, innerHeight - above - below);
+    }
+    if (!wide && !tall && safeTop() > 0) {
+      // phones with a notch and a home bar: the same measuring, so the buttons and Hazel stay on the screen under the
+      // garden. The fixed allowance came up short once the header moved down under the notch, and the taller gardens
+      // pushed Hazel's speech bubble into the home bar and made the page scroll.
+      const above = $("board-wrap").getBoundingClientRect().top + scrollY;
+      const below = $("controls").offsetHeight + $("foot").offsetHeight + 2 * 8 + parseFloat(getComputedStyle($("app")).paddingBottom) + 6;
+      if (above > 0 && below > 0) H = Math.max(260, Math.min(H, innerHeight - above - below));
+    }
+    const [x, y, w, h] = bounds();
+    const sc = Math.min(W / w, H / h, wide || tall ? 2.3 : cw >= 600 ? 1.6 : 1.15);
+    board.setAttribute("viewBox", `${x} ${y} ${w} ${h}`);
+    board.setAttribute("width", Math.round(w * sc)); board.setAttribute("height", Math.round(h * sc));
+  }
+  addEventListener("resize", () => { layout(); placeWinCard(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layout(); placeWinCard(); });   // the header settles once its font is in
+
+  // ---------- Hazel's line ----------
+  const HINT0 = "<b>Tap</b> two matching <b>free</b> tiles to pick them. Stuck? Tap me!";
+  const hint = $("hint"), hazel = $("hazel");
+  let poseT = 0;
+  function say(html, kind = "") {
+    hint.innerHTML = html;
+    hint.className = "hint" + (kind ? " " + kind : "");
+    void hint.offsetWidth; hint.classList.add("pop");
+  }
+  function pose(p, ms = 1800, opt = {}) {
+    hazel.innerHTML = A.hazel(p, opt);
+    clearTimeout(poseT);
+    if (ms) poseT = setTimeout(() => { hazel.innerHTML = A.hazel("idle"); }, ms);
+  }
+  hazel.innerHTML = A.hazel("idle");
+
+  // ---------- the timer ----------
+  function startTimer() {
+    if (timerOn || G.won) return;
+    timerOn = true; timerT0 = performance.now() - G.elapsed * 1000;
+    timerIv = setInterval(tickTimer, 250);
+  }
+  function stopTimer() { if (timerOn) { G.elapsed = (performance.now() - timerT0) / 1000; timerOn = false; clearInterval(timerIv); } }
+  function tickTimer() { G.elapsed = (performance.now() - timerT0) / 1000; $("timer").textContent = fmt(G.elapsed); }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { stopTimer(); save(); } });
+
+  // ---------- playing ----------
+  const pairsLeft = () => G.alive.filter(Boolean).length / 2;
+  function tap(i) {
+    if (busy || G.won) return;
+    SND.unlock();
+    const el = tileEl(i);
+    hintPair = null;
+    if (!D.freeOf(nb, G.alive, i)) {
+      SND.boop(); pose("think", 1600);
+      el.classList.remove("nudge"); void el.getBBox(); el.classList.add("nudge");
+      const why = D.whyBlocked(nb, G.alive, i);
+      say(why === "under" ? `That <b>${kindName(G.kinds[i])}</b> is tucked under another tile. Clear the ones on top first.`
+        : `That <b>${kindName(G.kinds[i])}</b> is hemmed in. A tile needs its <b>left or right</b> side open.`, "oops");
+      refresh(); return;
+    }
+    startTimer();
+    if (sel === i) { sel = -1; SND.tap(); SND.buzz("select"); refresh(); return; }
+    if (sel < 0) { sel = i; SND.pick(); SND.buzz("select"); refresh(); return; }
+    if (G.kinds[sel] !== G.kinds[i]) {
+      SND.pick(); SND.buzz("select");
+      say(`A <b>${kindName(G.kinds[sel])}</b> and a <b>${kindName(G.kinds[i])}</b> don't match, so I picked up the ${kindName(G.kinds[i])} instead.`, "tip");
+      sel = i; streak = 0; refresh(); return;
+    }
+    match(sel, i);
+  }
+  function match(a, b) {
+    sel = -1;
+    G.hist.push({ t: "pair", a, b });
+    G.alive[a] = G.alive[b] = false;
+    streak++;
+    SND.match(streak - 1); SND.buzz("light");   // one tap for the pair
+    for (const i of [a, b]) {
+      const el = tileEl(i);
+      if (!el) continue;
+      petals(i);
+      el.classList.add("ghost"); el.removeAttribute("role"); el.removeAttribute("tabindex");
+      $("fx").appendChild(el);
+      setTimeout(() => el.remove(), 450);
+    }
+    refresh(); updateUI(); save();
+    if (!G.alive.includes(true)) return win();
+    const open = D.moves(nb, G.kinds, G.alive).length;
+    if (!open) { stuckSoon(); return; }
+    progressLine(open);
+  }
+  function progressLine(open) {
+    const left = pairsLeft(), total = pos.length / 2;
+    if (left === Math.floor(total / 2)) { say("<b>Halfway there!</b> The garden's opening up.", "yay"); pose("wave", 1400); }
+    else if (left <= 3) say(left === 1 ? "<b>Just one pair</b> to go!" : `<b>Just ${left} pairs</b> to go!`, "yay");
+    else if (open === 1) say("Only <b>one match</b> is open right now. Look carefully!", "tip");
+    else if (streak >= 5 && streak % 5 === 0) { say(`<b>${streak} in a row!</b> You've got green thumbs.`, "yay"); pose("wave", 1200); }
+    else say(`<b>${open} matches</b> open right now.`);
+  }
+  function petals(i) {
+    const [x, y] = sxy(i), cx = x + A.TW / 2, cy = y + A.TH / 2;
+    const cols = ["#ffc4d6", "#ffd45c", "#c6ec9a", "#cdb8f4"];
+    let h = "";
+    for (let n = 0; n < 6; n++) {
+      const a = n / 6 * Math.PI * 2 + Math.random() * 0.5, d = 22 + Math.random() * 14;
+      h += `<ellipse class="petal" cx="${cx}" cy="${cy}" rx="3.2" ry="5" fill="${cols[n % 4]}" stroke="#7a4e32" stroke-width="1.2" style="--dx:${(Math.cos(a) * d).toFixed(1)}px;--dy:${(Math.sin(a) * d - 8).toFixed(1)}px;--r:${(Math.random() * 300 - 150) | 0}deg"/>`;
+    }
+    const g = document.createElementNS(NS, "g"); g.innerHTML = h; $("fx").appendChild(g);
+    setTimeout(() => g.remove(), 750);
+  }
+  function updateUI() {
+    $("pairs").textContent = pairsLeft();
+    $("timer").textContent = fmt(G.elapsed);
+    $("timer").parentNode.classList.toggle("done", G.won);
+    const b = S.best[bestKey()];
+    $("best").textContent = b != null ? fmt(b) : "–";
+    $("num-lbl").textContent = G.mode === "daily" ? "daily" : G.mode === "endless" ? "garden" : "deal";
+    $("num").textContent = G.mode === "daily" ? new Date().toLocaleDateString(undefined, { month: "short", day: "numeric" }) : G.label;
+    $("undo-btn").disabled = !G.hist.length || G.won;
+    $("hint-btn").disabled = G.won;
+    $("shuffle-btn").disabled = G.won || G.shuffles <= 0;
+    $("shuffles").textContent = G.shuffles;
+    $("new-btn").textContent = G.mode === "daily" ? "Start over" : G.mode === "endless" && !G.won ? "Skip" : "New deal";
+  }
+
+  function undo() {
+    if (busy || !G.hist.length || G.won) return;
+    const h = G.hist.pop();
+    if (h.t === "pair") { G.alive[h.a] = G.alive[h.b] = true; }
+    else { G.kinds = h.kinds; G.shuffles = h.shuffles; }
+    SND.tap(); SND.buzz("light"); sel = -1; hintPair = null; streak = 0;
+    renderAll(); updateUI(); save();
+    if (h.t === "pair") { for (const i of [h.a, h.b]) tileEl(i)?.classList.add("lift"); say("Undone. Take your time."); }
+    else say("Shuffle undone. The tiles are back where they were.");
+  }
+
+  function shuffle(free) {
+    if (busy || G.won) return false;
+    if (!free && G.shuffles <= 0) { say("No shuffles left in this garden, but <b>Undo</b> works as far back as you like.", "tip"); return false; }
+    const next = D.reshuffle(G.layout, G.kinds, G.alive, (Math.random() * 1e9) | 0);
+    if (!next) { say("These tiles are stacked so no shuffle can help. <b>Undo</b> a few steps instead.", "oops"); return false; }
+    G.hist.push({ t: "shuffle", kinds: G.kinds, shuffles: G.shuffles });
+    G.kinds = next; if (!free) G.shuffles--;
+    sel = -1; hintPair = null; streak = 0;
+    SND.shuffle(); SND.buzz("light");
+    busy = true;
+    board.classList.add("mixing");
+    setTimeout(() => { renderAll(); board.classList.remove("mixing"); busy = false; }, 260);
+    updateUI(); save();
+    say("All mixed up! Every garden can still be cleared from here.", "yay"); pose("wave", 1300);
+    return true;
+  }
+
+  function giveHint() {
+    if (busy || G.won) return;
+    SND.unlock();
+    $("hint-btn").classList.remove("twinkle"); void $("hint-btn").offsetWidth; $("hint-btn").classList.add("twinkle");
+    pose("think", 0);
+    say("Hmm, let me look…");
+    setTimeout(() => {
+      const r = D.solve(G.layout, G.kinds, G.alive, 30000);
+      let pair = r.ok ? r.first : null, kind = "tip";
+      const ms = D.moves(nb, G.kinds, G.alive);
+      if (!pair && ms.length) pair = ms.sort((p, q) => pos[q[0]][2] + pos[q[1]][2] - pos[p[0]][2] - pos[p[1]][2])[0];
+      SND.hint();
+      if (!pair) { stuck(); pose("idle", 1); return; }
+      hintPair = pair; sel = -1; refresh();
+      if (r.ok === false) { say(`Try the two <b>${kindName(G.kinds[pair[0]])}</b> tiles. But this garden can't be finished from here any more, so <b>undo</b> a few steps or <b>shuffle</b>.`, "oops"); kind = ""; }
+      else say(`Try the two <b>${kindName(G.kinds[pair[0]])}</b> tiles!`, "tip");
+      pose("wave", 1500);
+      setTimeout(() => { if (hintPair === pair) { hintPair = null; refresh(); } }, 4600);
+    }, 40);
+  }
+
+  let stuckT = 0;
+  function stuckSoon() { clearTimeout(stuckT); stuckT = setTimeout(stuck, 520); }
+  function stuck() {
+    if (G.won || D.moves(nb, G.kinds, G.alive).length) return;
+    stopTimer();
+    say("No free tiles match right now.", "oops");
+    const canShuffle = !!D.reshuffle(G.layout, G.kinds, G.alive, 1);
+    $("stuck-text").textContent = canShuffle
+      ? "None of the free tiles match. No worries: shuffle what's left (this one's on the house), or undo a few steps."
+      : "None of the free tiles match, and the tiles left are stacked so a shuffle can't help. Undo a few steps and try another way.";
+    $("stuck-shuffle").hidden = !canShuffle;
+    $("stuck-hazel").innerHTML = A.hazel("think");
+    openModal("stuck", canShuffle ? $("stuck-shuffle") : $("stuck-undo"));
+  }
+
+  function restart() {
+    G.kinds = G.start.slice(); G.alive = pos.map(() => true); G.hist = []; G.elapsed = 0; G.shuffles = MAX_SHUFFLES; G.won = false;
+    sel = -1; hintPair = null; streak = 0; stopTimer(); endShow(); SND.hush(); $("sky").textContent = ""; busy = false;
+    $("win").hidden = true; renderAll(); updateUI(); save();
+    say("A fresh start. " + HINT0);
+  }
+  function nextGarden() {
+    if (G.mode === "daily") return restart();
+    if (G.mode === "endless") { if (G.won) S.endless.n++; else S.endless.base = (S.endless.base + 7919) >>> 0; }
+    else S.dealNo[S.layout] = (S.dealNo[S.layout] || 1) + 1;
+    save(); newGame(target());
+  }
+
+  // ---------- the win ----------
+  // the show's timers and its tap-to-skip, so a tap, a new garden or the card can stop it cleanly
+  let showT = [], skipOff = null;
+  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function endShow() {
+    showT.forEach(clearTimeout); showT = [];
+    if (skipOff) { skipOff(); skipOff = null; }
+  }
+  function win() {
+    G.won = true; stopTimer(); busy = true; sel = -1;
+    const k = bestKey(), prev = S.best[k], secs = Math.floor(G.elapsed), isBest = !prev || secs < prev;
+    if (isBest) S.best[k] = secs;
+    S.cleared[G.layout] = true;
+    if (G.mode === "daily") S.daily[String(today())] = secs;
+    save(); updateUI(); renderLayouts(); renderModes();
+    say("<b>Every tile picked!</b> Look at your garden bloom!", "yay");
+    hazel.classList.add("cheer"); pose("cheer", 2600, { happy: true });
+    setTimeout(() => hazel.classList.remove("cheer"), 2300);
+    const still = calm(), show = bloomField(!still);
+    SND.win(); // Jaime's Sound Lab pick, Songbird Garden: its birds sing while the beds rise and its chord rings as the wave blooms
+    const card = () => {
+      endShow();
+      // How to play or Settings opened during the show: the card waits until it is closed
+      if (!$("help").hidden || !$("settings").hidden) { showT.push(setTimeout(card, 300)); return; }
+      busy = false;
+      $("win-hazel").innerHTML = A.hazel("cheer", { happy: true });
+      $("win-title").textContent = G.mode === "daily" ? "Today's garden bloomed!" : "The garden bloomed!";
+      $("win-what").textContent = D.LAYOUTS[G.layout].name + (G.mode === "endless" ? ` · garden ${G.label}` : G.mode === "daily" ? " · daily garden" : ` · deal ${G.label}`);
+      $("win-time").textContent = fmt(G.elapsed);
+      $("win-best").textContent = isBest ? (prev ? "A new best time!" : "Your first time on the board!") : `Best: ${fmt(prev)}`;
+      $("next-lbl").textContent = G.mode === "daily" ? "Play it again" : "Next garden";
+      openModal("win", $("next-btn"));
+      placeWinCard();
+      SND.buzz("success");   // the very end of the show
+    };
+    if (still) return card(); // reduced motion: the bloomed garden stands still and the card comes at once
+    showT.push(setTimeout(card, show.peak));
+    // tap-to-skip: any tap or key during the show settles the garden and brings the card now
+    const skip = e => {
+      if (e.type === "keydown" && (e.key === "Shift" || e.key === "Control" || e.key === "Alt" || e.key === "Meta")) return;
+      e.preventDefault();
+      const eat = ev => { ev.stopPropagation(); ev.preventDefault(); };
+      if (e.type === "pointerdown") { addEventListener("click", eat, { capture: true, once: true }); setTimeout(() => removeEventListener("click", eat, true), 600); }
+      settle(); card();
+    };
+    showT.push(setTimeout(() => {
+      addEventListener("pointerdown", skip, true); addEventListener("keydown", skip, true);
+      skipOff = () => { removeEventListener("pointerdown", skip, true); removeEventListener("keydown", skip, true); };
+    }, 0));
+  }
+  // skipping: every bed, stem and flower jumps to its bloomed look and the petals in the air go
+  function settle() {
+    $("fx").classList.add("settled");
+    $("sky").querySelectorAll(".swirl").forEach(el => el.remove());
+  }
+  // the win (Jaime's pick, 2026-12-21): soil beds rise on the cleared board, stems shoot up with a bud on each, then
+  // the buds pop open bigger one after another in a wave that sweeps across the beds; every flower flings its petals
+  // and a leaf or two, and they swirl up the screen. Nothing of it exists while you play: it's drawn into the fx layer at the win.
+  // move = false draws the bloomed garden still (a won garden reloaded, or reduced motion).
+  function bloomField(move) {
+    const [bx, by, bw, bh] = bounds(), O = A.O;
+    const rows = bh > 300 ? 3 : 2, rowH = bh / rows, cols = Math.max(4, Math.round((bw - 16) / 42));
+    const step = (bw - 16) / cols, stemH = Math.min(40, rowH - 46);
+    const r = D.rng(G.seed), flowers = A.SETS.garden.suits[0][1].slice(0, 9).map(f => [r(), f]).sort((p, q) => p[0] - q[0]).map(p => p[1]); // a different pair for every bed
+    const spots = [];
+    let h = "", waveEnd = 0;
+    for (let k = 0; k < rows; k++) {
+      const soil = by + rowH * (k + 1) - 20, pair = [flowers[2 * k], flowers[2 * k + 1]];
+      const bd = k * 150; // ms: the beds rise one after another
+      h += `<g class="bed" style="animation-delay:${bd}ms"><rect x="${bx + 6}" y="${soil}" width="${bw - 12}" height="18" rx="9" fill="#b5794a" stroke="${O}" stroke-width="2.6"/>` +
+        Array.from({ length: Math.floor((bw - 20) / 26) }, (_, q) => `<ellipse cx="${bx + 20 + q * 26}" cy="${soil + 10}" rx="2.4" ry="1.6" fill="#8a5a32"/>`).join("") +
+        Array.from({ length: Math.floor((bw - 16) / 15) }, (_, q) => { const x = bx + 12 + q * 15; return `<path d="M${x - 4},${soil + 1} l1.6,-6 l2.4,4.4 l2.4,-7 l1.6,7" fill="#7cc46a" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>`; }).join("") + `</g>`;
+      for (let c = 0; c < cols; c++) {
+        const x = bx + 8 + step * (c + 0.5), d = bd + 200 + c * 30, [, draw] = pair[c % 2];
+        const w = 850 + c * 120 + k * 90; // the wave: it travels left to right, a step behind in each lower bed
+        h += `<path class="stem" pathLength="1" style="animation-delay:${d}ms" d="M${x},${soil + 2} V${soil - stemH}" stroke="#6fb35a" stroke-width="2.6" stroke-linecap="round"/>`;
+        h += `<g transform="translate(${x - 1},${soil - stemH * 0.42})"><path class="bloom" style="animation-delay:${d + 150}ms" d="M0,0 q-7,-3 -9,-9 q7,0 9,7 Z" fill="#7cc46a" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/></g>`;
+        h += `<g transform="translate(${x - 16},${soil - stemH - 18}) scale(.8)"><g class="bloom" style="animation-delay:${d + 250}ms"><g class="wave" style="animation-delay:${w}ms">${draw()}</g></g></g>`;
+        spots.push({ x, y: soil - stemH - 4, t: w + 150, hues: hues(draw()) });
+        waveEnd = Math.max(waveEnd, w + 600);
+      }
+    }
+    const g = document.createElementNS(NS, "g"); g.innerHTML = h; $("fx").appendChild(g);
+    if (!move) g.classList.add("settled");
+    if (!move) return { waveEnd: 0, peak: 0 };
+    return { waveEnd, peak: swirl(spots) };
+  }
+  // a flower's own colours (its fills less the outline brown and the leaf greens), for its petals
+  const LEAFS = ["#7cc46a", "#9bd583", "#6fb35a"];
+  function hues(svg) {
+    const all = [...new Set((svg.match(/fill="#[0-9a-fA-F]{6}"/g) || []).map(s => s.slice(6, 13).toLowerCase()))];
+    const own = all.filter(c => c !== A.O && !LEAFS.includes(c) && c !== "#fffdf8" && c !== "#5a4636");
+    return own.length ? own : ["#ffc4d6"];
+  }
+  // petals and leaves swirl up the screen from each flower as the wave opens it; returns when the swirl peaks (ms)
+  function swirl(spots) {
+    const sky = $("sky"), m = board.getScreenCTM(); if (!m) return 2600;
+    const per = Math.max(1, Math.min(3, Math.round(54 / spots.length)));
+    const PETAL = '<path d="M10,1.5 C15.5,5 15.5,14 10,18.5 C4.5,14 4.5,5 10,1.5 Z" fill="F" stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round"/>';
+    const LEAF = '<path d="M10,1 C17,5 17,14 10,19 C3,14 3,5 10,1 Z" fill="F" stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round"/><path d="M10,4 V16" stroke="#7a4e32" stroke-width="1.2" fill="none" stroke-linecap="round"/>';
+    let peak = 0, n = 0;
+    for (const s of spots) {
+      const sx = m.a * s.x + m.c * s.y + m.e, sy = m.b * s.x + m.d * s.y + m.f;
+      for (let q = 0; q < per; q++, n++) {
+        const leaf = n % 4 === 3, el = document.createElement("div");
+        const size = (leaf ? 24 : 20) + Math.random() * 9, dur = 2.6 + Math.random() * 1.2, delay = s.t + Math.random() * 260;
+        const fill = leaf ? LEAFS[n % 2] : s.hues[(n + q) % s.hues.length];
+        el.className = "swirl";
+        el.style.cssText = `left:${sx - size / 2}px;top:${sy - size / 2}px;--s:${size.toFixed(1)}px;--dx:${(Math.random() * 120 - 60) | 0}px;--dy:${-(sy + 60) | 0}px;` +
+          `--dur:${dur.toFixed(2)}s;--a:${(18 + Math.random() * 26) | 0}px;--sw:${(0.55 + Math.random() * 0.35).toFixed(2)}s;--sp:${(0.8 + Math.random() * 0.9).toFixed(2)}s;animation-delay:${delay | 0}ms`;
+        el.innerHTML = `<i style="animation-delay:-${(Math.random() * 0.8).toFixed(2)}s"><svg viewBox="0 0 20 20" style="animation-direction:${n % 2 ? "reverse" : "normal"}">${(leaf ? LEAF : PETAL).replace("F", fill)}</svg></i>`;
+        sky.appendChild(el);
+        showT.push(setTimeout(() => el.remove(), delay + dur * 1000 + 50));
+        peak = Math.max(peak, delay);
+      }
+    }
+    return peak + 700; // the card comes once the last flower's petals are well up in the air
+  }
+  function placeWinCard() {
+    if ($("win").hidden) return;
+    const r = board.getBoundingClientRect(), c = $("wincard");
+    const w = c.offsetWidth, h = c.offsetHeight;
+    const x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+    const y = Math.max(8, Math.min(innerHeight - h - 8, r.top + r.height / 2 - h / 2));
+    c.style.left = x + "px"; c.style.top = y + "px";
+  }
+
+  // ---------- modals ----------
+  let lastFocus = null;
+  function openModal(id, focusEl) {
+    lastFocus = document.activeElement;
+    $(id).hidden = false;
+    (focusEl || $(id).querySelector("button"))?.focus({ preventScroll: true });
+    if (id === "help") { demo.start(); $(id).querySelector(".sheet").scrollTop = 0; }
+  }
+  function closeModal(id) {
+    $(id).hidden = true;
+    if (id === "help") { demo.stop(); if (!S.seenHelp) { S.seenHelp = true; save(); } }
+    if (id === "settings") save();
+    if (id === "stuck" && G.alive.includes(true) && !G.won && G.hist.length) startTimer();
+    lastFocus?.focus?.({ preventScroll: true });
+  }
+  document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => closeModal(b.closest(".modal").id)));
+  document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if ((e.target === m || m.id === "help") && m.id !== "win") closeModal(m.id); }));   // How to play closes on a tap anywhere, the sheet too (Jaime, 2026-12-23)
+  addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    const open = [...document.querySelectorAll(".modal")].find(m => !m.hidden);
+    if (open) closeModal(open.id);
+  });
+
+  // ---------- picker ----------
+  const MODES = [["gardens", "Gardens", "pick a layout"], ["daily", "Daily", "one a day"], ["endless", "Endless", "on and on"]];
+  function renderModes() {
+    const doneToday = S.daily[String(today())] != null;
+    $("modes").innerHTML = MODES.map(([id, nm, ds]) =>
+      `<button class="pm-card${S.mode === id ? " on" : ""}" role="radio" aria-checked="${S.mode === id}" data-mode="${id}">${S.mode === id ? `<span class="badge">${A.icon("check")}</span>` : ""}<span class="nm">${nm}</span><span class="ds">${id === "daily" && doneToday ? "done today" : id === "endless" && S.endless.n ? S.endless.n + " bloomed" : ds}</span></button>`).join("");
+    $("layout-row").hidden = S.mode !== "gardens";
+  }
+  function renderLayouts() {
+    $("layouts").innerHTML = D.ORDER.map(id => `<button class="tab" aria-pressed="${S.layout === id}" data-layout="${id}">${D.LAYOUTS[id].name}<small>${D.LAYOUTS[id].hint}</small>${S.cleared[id] ? `<span class="done" aria-label="cleared">${A.icon("check")}</span>` : ""}</button>`).join("");
+  }
+  $("modes").addEventListener("click", e => {
+    const b = e.target.closest("[data-mode]"); if (!b || busy) return;
+    if (S.mode === b.dataset.mode) return;
+    stopTimer(); S.mode = b.dataset.mode; save(); renderModes(); newGame(target());
+  });
+  $("modes").addEventListener("keydown", e => {
+    if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+    const i = MODES.findIndex(m => m[0] === S.mode), j = (i + (e.key === "ArrowRight" ? 1 : MODES.length - 1)) % MODES.length;
+    $("modes").querySelector(`[data-mode="${MODES[j][0]}"]`).click();
+    $("modes").querySelector(`[data-mode="${MODES[j][0]}"]`).focus();
+  });
+  $("layouts").addEventListener("click", e => {
+    const b = e.target.closest("[data-layout]"); if (!b || busy) return;
+    if (S.layout === b.dataset.layout) return;
+    stopTimer(); S.layout = b.dataset.layout; save(); renderLayouts(); newGame(target());
+  });
+
+  // ---------- settings ----------
+  const sample = (set, look, k) => `<svg width="30" height="38" viewBox="-1 -1 ${A.TW + 7} ${A.TH + 7}" aria-hidden="true">${A.tile(set, look, k)}</svg>`;
+  function renderSettings() {
+    $("set-choices").innerHTML = Object.entries(A.SETS).map(([id, s]) => `<button class="choice" aria-pressed="${S.set === id}" data-set="${id}">${sample(id, S.look, 0)}${sample(id, S.look, 18)}${s.name}</button>`).join("");
+    $("look-choices").innerHTML = Object.entries(A.LOOKS).map(([id, l]) => `<button class="choice" aria-pressed="${S.look === id}" data-look="${id}">${sample(S.set, id, id === "tinted" ? 9 : 4)}${l.name}</button>`).join("");
+    $("opt-shade").checked = S.shade; $("opt-sound").checked = S.sound;
+  }
+  $("settings").addEventListener("click", e => {
+    const s = e.target.closest("[data-set]"), l = e.target.closest("[data-look]");
+    if (s) S.set = s.dataset.set; else if (l) S.look = l.dataset.look; else return;
+    save(); renderSettings(); renderAll();
+    if (G.won) bloomField(false);
+  });
+  $("opt-shade").addEventListener("change", e => { S.shade = e.target.checked; board.classList.toggle("shade", S.shade); save(); });
+  $("opt-sound").addEventListener("change", e => { S.sound = e.target.checked; SND.set(S.sound); save(); if (S.sound) SND.pick(); });
+  $("settings-btn").addEventListener("click", () => { renderSettings(); openModal("settings"); });
+  $("help-btn").addEventListener("click", () => openModal("help"));
+
+  // ---------- buttons ----------
+  board.addEventListener("click", e => { const t = e.target.closest(".tile:not(.ghost)"); if (t) tap(+t.dataset.i); });
+  board.addEventListener("keydown", e => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const t = e.target.closest(".tile"); if (!t) return;
+    e.preventDefault(); tap(+t.dataset.i);
+    requestAnimationFrame(() => { const f = board.querySelector('.tile[tabindex="0"]'); if (!tileEl(+t.dataset.i) && f) f.focus(); });
+  });
+  $("undo-btn").addEventListener("click", undo);
+  $("hint-btn").addEventListener("click", giveHint);
+  hazel.addEventListener("click", () => { if (G.won) { pose("cheer", 1600, { happy: true }); say("Isn't it lovely? Tap <b>New deal</b> for another garden.", "yay"); return; } giveHint(); });
+  $("shuffle-btn").addEventListener("click", () => shuffle(false));
+  $("new-btn").addEventListener("click", () => { if (!busy) nextGarden(); });
+  $("stuck-undo").addEventListener("click", () => { closeModal("stuck"); undo(); });
+  $("stuck-shuffle").addEventListener("click", () => { closeModal("stuck"); shuffle(true); });
+  $("stuck-restart").addEventListener("click", () => { closeModal("stuck"); restart(); });
+  $("next-btn").addEventListener("click", () => { closeModal("win"); nextGarden(); });
+  $("admire-btn").addEventListener("click", () => {
+    closeModal("win");
+    say("Isn't it lovely? Tap <b>" + $("new-btn").textContent + "</b> when you're ready for more.", "yay");
+  });
+
+  // ---------- the how-to demo: six tiles, played out step by step ----------
+  const demo = (() => {
+    const svg = $("demo"), cap = $("demo-cap");
+    const P = [[0, 0, 0], [2, 0, 0], [4, 0, 0], [6, 0, 0], [8, 0, 0], [3, 0, 1]];
+    const K = [0, 1, 1, 30, 0, 30]; // tulip, daisy, daisy, bee, tulip, and a bee on top
+    const dnb = D.neighbours(P);
+    let alive, selD, hintD, nudge, t = 0, step = 0;
+    const xy = i => [P[i][0] * A.TW / 2 - P[i][2] * A.DEPTH, P[i][1] * A.TH / 2 - P[i][2] * A.DEPTH];
+    svg.setAttribute("viewBox", `-9 -9 ${5 * A.TW + 20} ${A.TH + 22}`);
+    function draw() {
+      let h = "";
+      [0, 1, 2, 3, 4, 5].forEach(i => {
+        if (!alive[i]) return;
+        const [x, y] = xy(i), free = D.freeOf(dnb, alive, i);
+        h += `<g class="tile${free ? "" : " blocked"}${selD.includes(i) ? " sel" : ""}${hintD.includes(i) ? " hint" : ""}${nudge === i ? " nudge" : ""}" transform="translate(${x},${y})"><g class="tf">${A.tile(S.set, S.look, K[i])}${OV}</g></g>`;
+      });
+      svg.innerHTML = h;
+    }
+    const name = k => A.KINDS[S.set][k].name.toLowerCase();
+    const steps = [
+      () => { alive = P.map(() => true); selD = []; hintD = [0, 4, 5]; nudge = -1; cap.innerHTML = "A tile is <b>free</b> when nothing sits on it and its <b>left or right</b> side is open."; return 2600; },
+      () => { hintD = []; selD = [0]; cap.innerHTML = "Tap a free tile…"; return 1300; },
+      () => { selD = [0, 4]; cap.innerHTML = "…then its <b>match</b>."; return 700; },
+      () => { alive[0] = alive[4] = false; selD = []; cap.innerHTML = "Off they go!"; return 1300; },
+      () => { nudge = 1; cap.innerHTML = `This ${name(1)} can't move yet: a ${name(19)} is <b>on top</b> of it.`; return 2400; },
+      () => { nudge = -1; selD = [5, 3]; cap.innerHTML = `So pick the two <b>${name(19)}s</b> first.`; return 1100; },
+      () => { alive[5] = alive[3] = false; selD = []; cap.innerHTML = `Now the ${name(1)}s are free!`; return 1200; },
+      () => { selD = [1, 2]; return 700; },
+      () => { alive[1] = alive[2] = false; selD = []; cap.innerHTML = "Pick <b>every tile</b> and the garden blooms!"; return 2600; },
+    ];
+    function run() { const ms = steps[step](); draw(); step = (step + 1) % steps.length; t = setTimeout(run, ms); }
+    return { start() { clearTimeout(t); step = 0; run(); }, stop() { clearTimeout(t); } };
+  })();
+
+  // ---------- start ----------
+  document.querySelectorAll("[data-ic]").forEach(el => { el.outerHTML = A.icon(el.dataset.ic); });
+  document.body.style.setProperty("--garden-bg", `url("data:image/svg+xml,${encodeURIComponent(A.backdrop())}")`);
+  $("orn").innerHTML = A.ornament();
+  $("edges").innerHTML = `<div class="vine l">${A.flourish("vine")}</div><div class="vine r">${A.flourish("vine")}</div><div class="sprig l">${A.flourish("sprig")}</div><div class="sprig r">${A.flourish("sprig")}</div>`;
+  $("ground").style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(A.flourish("border"))}")`;
+  renderModes(); renderLayouts();
+  const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), Q = new URLSearchParams(location.search);
+  if (LOCAL && Q.has("layout")) { S.mode = "gardens"; S.layout = Q.get("layout"); S.game = null; S.seenHelp = true; renderModes(); renderLayouts(); }
+  newGame(target(), S.game);
+  if (!S.seenHelp) openModal("help", $("help").querySelector("[data-close]"));
+
+  // test hooks, only when running on this computer
+  if (LOCAL) {
+    window.__tg = {
+      get G() { return G; }, pos: () => pos, tap, win, stuck, shuffle,
+      // play n correct moves using the solver
+      autoplay(n = 999) { for (let k = 0; k < n && G.alive.includes(true) && !G.won; k++) { const r = D.solve(G.layout, G.kinds, G.alive, 30000); if (!r.ok) return r; tap(r.first[0]); tap(r.first[1]); } return "ok"; },
+    };
+    if (Q.has("play")) __tg.autoplay(+Q.get("play"));
+    if (Q.has("rect")) setTimeout(() => { const r = board.getBoundingClientRect(); document.title = "RECT " + [r.left, r.top, r.right, r.bottom].map(Math.round).join(","); }, 300);
+  }
+})();
