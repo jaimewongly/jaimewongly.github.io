@@ -286,3 +286,14 @@ button:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
   .board-svg .pour, .rise-bubble, .fountain { display: none; }
 }
+
+/* phones, upright: the menu fits the screen without the page scrolling; when the level list doesn't all fit, it scrolls
+   inside its own card (same look, nothing shrinks) */
+@media (max-width: 699px) and (orientation: portrait) and (min-height: 640px) {
+  #app:has(> #menu:not([hidden])) { height: 100dvh; }
+  #app:has(> #menu:not([hidden])) > #menu { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  #menu > * { flex: none; }
+  #menu > .panel { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; margin-bottom: 6px; }
+  #menu > .panel > * { flex: none; }
+  #menu > .panel > .list { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+}

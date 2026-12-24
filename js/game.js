@@ -452,6 +452,7 @@
     $("board").classList.add("locked");
     highlight(null);
     const secs = Math.max(1, Math.round(G.elapsed));
+    $("timer").textContent = fmt(secs);   // the clock and the win card always show the same time
     let prev, newBest;
     if (G.endless) {
       const e = E(G.n, G.d);
