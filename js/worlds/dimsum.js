@@ -127,11 +127,12 @@
           const p = (t - (B0 + i * GAP)) / 0.5; if (p <= 0) continue;
           const col = Math.floor(i / 3), row = i % 3, x = Wd / 2 + (col - 1) * bw * 1.12, y = base - row * bh * 1.02;
           const hop = Math.sin(Math.min(1, p) * PI) * bh * 0.5, fy = y - bh - 8 * s - hop, r = 14 * s * Math.min(1.25, bw / 90);
-          ctx.save(); ctx.translate(x - bw * 0.22, fy);
-          const LB = window.KIT_ART.THEMES.dimsum.look.bumpers[FOOD[i]];
-          if (!spr(FOOD[i], 0, 0, (r * 2) / LB.d)) LB.draw(ctx, {}, r, null, px, {}, L);
-          ctx.restore();
-          if (p > 0.5) st.token(x + bw * 0.2, fy, i, 11 * s);
+          const full = K() && K().LOOK.has(K().THEMES.dimsum, 'basket-open');   // the artist's open basket has its dim sum inside
+          if (!full) { ctx.save(); ctx.translate(x - bw * 0.22, fy);
+            const LB = window.KIT_ART.THEMES.dimsum.look.bumpers[FOOD[i]];
+            if (!spr(FOOD[i], 0, 0, (r * 2) / LB.d)) LB.draw(ctx, {}, r, null, px, {}, L);
+            ctx.restore(); }
+          if (p > 0.5) st.token(full ? x + bw * 0.36 : x + bw * 0.2, full ? y - bh * 0.5 : fy, i, 11 * s);
           if (p < 2.4) { ctx.save(); ctx.globalAlpha = 0.7 * (1 - p / 2.4); if (!spr('steam', x, y - bh - 26 * s - p * 16 * s, 0.7 * s)) { ctx.beginPath(); ctx.ellipse(x, y - bh - 34 * s - p * 16 * s, 8 * s, 12 * s, 0, 0, TAU); ctx.fillStyle = '#fffaf3'; ctx.fill(); } ctx.restore(); }
         }
         // the toast: two teacups meet in the middle with a clink
