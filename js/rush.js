@@ -848,6 +848,8 @@ class RushScene extends Phaser.Scene {
     this.say(BUBBLE.x + BUBBLE.w / 2, S.y - 96, '+' + total + (tip ? '  (' + tip + ' tip)' : ''), THEME.coinDark, 26);
     if (this.streak === 3) { this.say(OVENS[1].x, 350, 'Hot streak!', THEME.red, 40); Sfx.yay(); }
     Sfx.coin(0); Sfx.coin(1);
+    // a pizza served: a light tap with the coins, a fuller one for a perfect, five-heart order (one buzz each, so a rush stays calm)
+    Sfx.buzz(hearts >= 5 ? 'medium' : 'light');
     // a heart pops up over their head, and the tip flips into the jar
     if (!CALM) {
       const h = this.add.image(S.x, S.y - 122, 'heart-full').setDisplaySize(10, 9).setDepth(12);
@@ -865,6 +867,7 @@ class RushScene extends Phaser.Scene {
     const level = this.tips >= 40 ? 3 : this.tips >= 16 ? 2 : 1;
     const land = () => {
       this.jar.setTexture('jar-' + level);
+      Sfx.buzz('select');   // the tip coin drops into the jar
       if (!CALM) this.tweens.add({ targets: this.jar, scaleY: this.jar.scaleY * 0.9, duration: 80, yoyo: true });
     };
     if (CALM) return land();
@@ -967,7 +970,7 @@ class RushScene extends Phaser.Scene {
       o.add(st);
       if (i < stars && !CALM) {
         st.setDisplaySize(1, 1).setVisible(false);
-        this.tweens.add({ targets: st, displayWidth: sz, displayHeight: sz, delay: 350 + i * 380, duration: 340, ease: 'Back.Out', onStart: () => { st.setVisible(true); Sfx.coin(i); } });
+        this.tweens.add({ targets: st, displayWidth: sz, displayHeight: sz, delay: 350 + i * 380, duration: 340, ease: 'Back.Out', onStart: () => { st.setVisible(true); Sfx.coin(i); Sfx.buzz(stars === 3 && i === 2 ? 'success' : 'light'); } });
       }
     }
     // the day in three chips: customers, coins, best streak
@@ -1002,6 +1005,8 @@ class RushScene extends Phaser.Scene {
       o.add([rg, rb]);
       if (!CALM) this.time.delayedCall(350 + stars * 380 + 300, () => this.recordShow(best0, this.earned));
     }
+    Sfx.buzz('medium');   // the day is done: the card comes up (then a tap for each star as it pops in)
+    if (CALM && stars === 3) Sfx.buzz('success', 0.5);
     if (stars === 3) { Sfx.win(); confetti(this, [THEME.red, THEME.sun, THEME.mint, THEME.card, THEME.sky]); } else Sfx.yay();
     if (stars >= 2 && !CALM) this.tweens.add({ targets: chef, y: chef.y - 14, duration: 320, yoyo: true, repeat: -1, repeatDelay: 500, ease: 'Sine.Out' });
   }
@@ -1094,7 +1099,7 @@ class RushScene extends Phaser.Scene {
       pz.setPosition(LX, -260).setScale(1.5);
       T({ targets: pz, y: LY - 66, angle: pz.angle + 360, scale: 1, duration: 360, ease: 'Quad.In',
         onComplete: () => {
-          Sfx.win();
+          Sfx.win(); Sfx.buzz('heavy'); Sfx.buzz('success', 0.5);   // the catch, then the bell chord
           // the catch: the pizza squashes, Lion dips under it, then hops
           T({ targets: pz, scaleX: 1.2, scaleY: 0.82, duration: 90, yoyo: true });
           T({ targets: [lion, paws, pz], y: '+=14', duration: 90, yoyo: true,

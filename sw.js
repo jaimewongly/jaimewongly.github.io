@@ -2,7 +2,7 @@
  * It only looks after this game's own folder (plus its font and game engine). When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "sunny-slice-pizzeria-v";
-const CACHE = PREFIX + "22";
+const CACHE = PREFIX + "23";
 const SHELL = [ "./", "images/screenshot-desktop.jpg", "index.html", "js/core.js", "js/data.js", "js/house-icons.js", "js/house-kit.js", "js/main.js", "js/pizza-art.js", "js/pizza-cast.js", "js/rush.js", "js/shop.js", "js/title.js", "js/visit.js" ];
 const OUTSIDE = ["https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js", "https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;

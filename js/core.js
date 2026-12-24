@@ -336,6 +336,14 @@ const labVoice = (() => {
 // Tiny sound effects made with the browser's built-in synthesizer, so the game needs no audio files.
 const Sfx = {
   ctx: null,
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts (the Sound Lab notes start 0.01 s after they're asked for).
+  // Buzzes follow their own switch, not the mute button, so the game calls Sfx.buzz beside its sounds.
+  buzz(kind, at = 0) {
+    if (!window.cozyHaptic) return;
+    const ms = Math.round((0.01 + at) * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  },
   muted: localStorage.getItem('sunnyslice.muted') === '1',
   wake(fromGesture) {
     const c0 = this.ctx;
