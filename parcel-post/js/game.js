@@ -671,7 +671,7 @@
     // the ripple: a wave rolls across the sheet from the top-left corner; each parcel hops as it
     // reaches it and its bow spins down onto the knot. Timing follows distance, so the wave reads clearly.
     const dist = parcels.map(p => p.r + p.h / 2 + p.c + p.w / 2), dMin = Math.min(...dist), dMax = Math.max(...dist);
-    const SPAN = Math.min(1500, 500 + 90 * n);
+    const SPAN = 950;   // the same on every sheet size (as on 5x5): the wave rolls a little quicker on bigger sheets
     const at = i => 250 + (dMax > dMin ? (dist[i] - dMin) / (dMax - dMin) : 0) * SPAN;
     order.forEach((i, k) => later(() => {
       bowSet.add(i);
