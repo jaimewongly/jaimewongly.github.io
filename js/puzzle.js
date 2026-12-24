@@ -1,4 +1,4 @@
-/* Bento Box: the puzzle. Footprints, turning, the boxes, the level packs, the level maker and the solver.
+/* Snug Lunch: the puzzle. Footprints, turning, the boxes, the level packs, the level maker and the solver.
  * No drawing here (art.js) and no page code (game.js).
  *
  *   PZ.FOOT                 footprint id -> { w, h, cells: [[x, y]] }   (the default way round; matches the art contract)
@@ -229,6 +229,13 @@ window.PZ = (() => {
       d: [".......", ".......", ".......", ".......", ".......", " ..... "],
       e: ["aaaabbb", "aaaabbb", "aaaabbb", "ccccccc", "ccccccc", "ccccccc"],
     },
+    kbbq: {      // a steel lunch tin (dosirak): rice on one side, little side-dish wells on the other
+      a: ["aaabb", "aaabb", "aaacc", "aaacc"],
+      b: ["aaaaa", "aaaaa", "aaaaa", "bbccc", "bbccc"],
+      c: ["aaabbb", "aaabbb", "aaabbb", "aaaccc", "aaaccc"],
+      d: ["aaaabbb", "aaaabbb", "aaaabbb", "aaaabbb", "ccddeee", "ccddeee"],
+      e: ["aaaaaaa", "aaaaaaa", "aaaaaaa", "bbbbccc", "bbbbccc", "bbbbccc"],
+    },
   };
   // the ramp: [shape, pieces min, max, pool]
   const RAMP = [
@@ -237,14 +244,15 @@ window.PZ = (() => {
     ["r65", 7, 7, MID], ["c", 7, 8, MID], ["r65", 7, 7, BIG], ["r66", 8, 8, BIG], ["d", 9, 10, BIG],
     ["r75", 8, 8, BIG], ["r66", 9, 9, BIG], ["r76", 9, 10, BIG], ["e", 9, 10, BIG], ["r77", 10, 11, BIG],
   ];
-  const PACKS = ["bento", "comfort", "fair", "breakfast", "picnic"];
+  const PACKS = ["bento", "comfort", "fair", "breakfast", "picnic", "kbbq"];
   // the footprints each pack's foods are drawn on (art/foods.json), so every piece in a level is a real food of that pack
   const PACK_FOOT = {
     bento: ["1", "2", "3I", "3L", "4I", "4L", "4O", "4T", "5U", "6R"],
     comfort: ["1", "2", "3I", "3L", "4I", "4L", "4O", "4S", "4T", "5P", "6R"],
-    fair: ["1", "2", "3I", "3L", "4L", "4O", "4T", "5I", "5L", "5T", "5W", "6R"],
+    fair: ["1", "2", "3I", "3L", "4I", "4L", "4O", "5I", "5L", "5T", "5W", "6R"],
     breakfast: ["1", "2", "3I", "3L", "4L", "4O", "4S", "6R"],
-    picnic: ["1", "2", "3I", "3L", "4I", "4L", "4O", "6R"],
+    picnic: ["1", "2", "3I", "3L", "4I", "4O", "5L", "6R"],
+    kbbq: ["1", "2", "3I", "3L", "4I", "4L", "4O", "4T", "5P", "5V", "6R"],
   };
   // a tier's pool, kept to the pack's footprints. Singles get a fair weight: several packs have lots of little foods
   function poolFor(pack, tier) {
@@ -263,6 +271,10 @@ window.PZ = (() => {
     if (i >= 12 && i % 4 === 0) need["1"] = 2;
     if (pack === "fair" && i === 14) need["5T"] = 1;
     if (pack === "fair" && i === 18) need["5W"] = 1;
+    if (pack === "picnic" && i === 14) need["5L"] = 1;
+    if (pack === "picnic" && (i === 2 || i === 6 || i === 10)) need["2"] = 1;   // four domino foods in the basket
+    if (pack === "kbbq" && i === 14) need["5V"] = 1;
+    if (pack === "kbbq" && i === 18) need["5P"] = 1;
     return need;
   }
 

@@ -1,11 +1,54 @@
-/* Bento Box offline helper: keeps a copy of this game on the device so it plays with no internet.
+/* Snug Lunch offline helper: keeps a copy of this game on the device so it plays with no internet.
  * It looks after this game's own folder (the food drawings listed in art/foods.json and art/boxes.json included),
  * its font, and the Dress-Up Closet's friend drawings (../dress-up/js/visit.js), so every friend can visit offline.
  * When online it always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "bento-box-v";
-const CACHE = PREFIX + "1";
+const CACHE = PREFIX + "2";
 const SHELL = [ "./", "index.html", "css/house-frame.css", "css/style.css", "js/house-kit.js", "js/house-icons.js", "js/sound.js", "js/puzzle.js",
   "js/levels.js", "js/art.js", "js/friends.js", "js/wins.js", "js/game.js", "art/foods.json", "art/boxes.json", "../dress-up/js/visit.js" ];
+// every drawing, listed (made from art/foods.json and art/boxes.json; keepArt() below also adds any new ones)
+// ART_LIST_START
+const ART_FILES = [
+  "art/bento/onigiri.svg", "art/bento/octo-sausage.svg", "art/bento/broccoli.svg", "art/bento/fish-cake.svg",
+  "art/bento/miso-soup.svg", "art/bento/tamagoyaki.svg", "art/bento/nigiri.svg", "art/bento/edamame.svg",
+  "art/bento/dango.svg", "art/bento/gyoza.svg", "art/bento/karaage.svg", "art/bento/maki.svg",
+  "art/bento/ume-rice.svg", "art/bento/tempura-shrimp.svg", "art/bento/shiitake.svg", "art/bento/soba.svg",
+  "art/bento/tonkatsu.svg", "art/comfort/meatball.svg", "art/comfort/dinner-roll.svg",
+  "art/comfort/mashed-potato.svg", "art/comfort/pizza-slice.svg", "art/comfort/grilled-cheese.svg",
+  "art/comfort/fries.svg", "art/comfort/chocolate-bar.svg", "art/comfort/tater-tots.svg", "art/comfort/pizza.svg",
+  "art/comfort/burger.svg", "art/comfort/garlic-bread.svg", "art/comfort/chicken-tenders.svg",
+  "art/comfort/t-bone.svg", "art/comfort/spaghetti.svg", "art/comfort/skillet-mac.svg", "art/comfort/lasagna.svg",
+  "art/fair/lemonade.svg", "art/fair/fudge.svg", "art/fair/candy-apple.svg", "art/fair/lollipop.svg",
+  "art/fair/snow-cone.svg", "art/fair/corn-dog.svg", "art/fair/elote.svg", "art/fair/pretzel-bites.svg",
+  "art/fair/triple-scoop.svg", "art/fair/popcorn.svg", "art/fair/pretzel.svg", "art/fair/funnel-cake.svg",
+  "art/fair/churro.svg", "art/fair/cotton-candy.svg", "art/fair/mini-donuts.svg", "art/fair/footlong.svg",
+  "art/fair/nachos.svg", "art/breakfast/fried-egg.svg", "art/breakfast/toast.svg", "art/breakfast/cinnamon-roll.svg",
+  "art/breakfast/orange-juice.svg", "art/breakfast/coffee.svg", "art/breakfast/tea.svg",
+  "art/breakfast/hash-brown.svg", "art/breakfast/omelette.svg", "art/breakfast/bacon.svg",
+  "art/breakfast/croissant.svg", "art/breakfast/pancakes.svg", "art/breakfast/waffle.svg",
+  "art/breakfast/sausage-links.svg", "art/breakfast/french-toast.svg", "art/breakfast/dippy-egg.svg",
+  "art/breakfast/cereal.svg", "art/picnic/deviled-egg.svg", "art/picnic/cupcake.svg", "art/picnic/cheese-wedge.svg",
+  "art/picnic/jam-tart.svg", "art/picnic/sandwich.svg", "art/picnic/watermelon.svg", "art/picnic/potato-salad.svg",
+  "art/picnic/ice-pop.svg", "art/picnic/skewer.svg", "art/picnic/macarons.svg", "art/picnic/sausage-rolls.svg",
+  "art/picnic/baguette.svg", "art/picnic/pie.svg", "art/picnic/fruit-salad.svg", "art/picnic/tea-set.svg",
+  "art/picnic/cheese-board.svg", "art/kbbq/kimchi.svg", "art/kbbq/rice-bowl.svg", "art/kbbq/hotteok.svg",
+  "art/kbbq/bulgogi.svg", "art/kbbq/bungeoppang.svg", "art/kbbq/pork-belly.svg", "art/kbbq/rolled-egg.svg",
+  "art/kbbq/banchan.svg", "art/kbbq/galbi.svg", "art/kbbq/kimchi-fried-rice.svg", "art/kbbq/bingsu.svg",
+  "art/kbbq/ssam.svg", "art/kbbq/tteokbokki.svg", "art/kbbq/kimchi-stew.svg", "art/kbbq/japchae.svg",
+  "art/kbbq/pajeon.svg", "art/boxes/bento-3x3.svg", "art/boxes/bento-4x3.svg", "art/boxes/bento-4x4.svg",
+  "art/boxes/bento-5x4.svg", "art/boxes/bento-5x5.svg", "art/boxes/bento-6x5.svg", "art/boxes/bento-6x6.svg",
+  "art/boxes/comfort-3x3.svg", "art/boxes/comfort-4x3.svg", "art/boxes/comfort-4x4.svg", "art/boxes/comfort-5x4.svg",
+  "art/boxes/comfort-5x5.svg", "art/boxes/comfort-6x5.svg", "art/boxes/comfort-6x6.svg", "art/boxes/fair-3x3.svg",
+  "art/boxes/fair-4x3.svg", "art/boxes/fair-4x4.svg", "art/boxes/fair-5x4.svg", "art/boxes/fair-5x5.svg",
+  "art/boxes/fair-6x5.svg", "art/boxes/fair-6x6.svg", "art/boxes/breakfast-3x3.svg", "art/boxes/breakfast-4x3.svg",
+  "art/boxes/breakfast-4x4.svg", "art/boxes/breakfast-5x4.svg", "art/boxes/breakfast-5x5.svg",
+  "art/boxes/breakfast-6x5.svg", "art/boxes/breakfast-6x6.svg", "art/boxes/picnic-3x3.svg",
+  "art/boxes/picnic-4x3.svg", "art/boxes/picnic-4x4.svg", "art/boxes/picnic-5x4.svg", "art/boxes/picnic-5x5.svg",
+  "art/boxes/picnic-6x5.svg", "art/boxes/picnic-6x6.svg", "art/boxes/kbbq-3x3.svg", "art/boxes/kbbq-4x3.svg",
+  "art/boxes/kbbq-4x4.svg", "art/boxes/kbbq-5x4.svg", "art/boxes/kbbq-5x5.svg", "art/boxes/kbbq-6x5.svg",
+  "art/boxes/kbbq-6x6.svg"
+];
+// ART_LIST_END
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 const key = (url) => { const u = new URL(url, self.registration.scope); u.search = ""; u.hash = ""; return u.href; };
@@ -32,7 +75,7 @@ async function keepArt(c) {
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then(async (c) => {
-    await Promise.all(SHELL.map((p) => fetch(p, { cache: "no-cache" }).then((r) => { if (r.ok) return c.put(key(p), r); }).catch(() => {})));
+    await Promise.all(SHELL.concat(ART_FILES).map((p) => fetch(p, { cache: "no-cache" }).then((r) => { if (r.ok) return c.put(key(p), r); }).catch(() => {})));
     await keepArt(c);
     await Promise.all(OUTSIDE.map((u) => keepOutside(c, u)));
   }).then(() => self.skipWaiting()));

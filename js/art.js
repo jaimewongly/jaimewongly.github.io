@@ -1,4 +1,4 @@
-/* Bento Box: every picture. Flat fills, the one house outline (#7a4e32), no gradients, gloss or blur.
+/* Snug Lunch: every picture. Flat fills, the one house outline (#7a4e32), no gradients, gloss or blur.
  *
  *   ART.THEMES                  the four packs: names, box colours, what friends ask for
  *   ART.piece(food, fp, r)      an <svg> string of one food on its footprint, turned r quarter turns clockwise
@@ -26,40 +26,47 @@ window.ART = (() => {
       rim: "#d9574c", rimLine: "#ee8a80", rimDeep: "#b84238", floor: "#fff1d6", card: "#ffe3d6",
       cols: ["#fffaf3", "#ffd45e", "#ff9f8f", "#9bd583", "#f6c48a", "#ffb37a", "#c9e7a0", "#ffe7a8"],
       asks: ["Could you pack my bento? Every bit has to fit!", "A bento lunch, please! Snug as can be.", "I'd love a bento today. Will it all fit?"],
-      thanks: ["It's perfect! Thank you!", "Everything fits! My tummy's so happy.", "Look how neat! Thank you!"],
+      thanks: ["Yummy yummy yummy! Best bento ever!", "Every last grain! Thank you!", "So, so yummy! My tummy is doing a dance!"],
     },
     comfort: {
       name: "Comfort food", tag: "mac and cheese, pizza and burgers", box: "Diner tray",
       rim: "#8fd3bd", rimLine: "#72bea5", rimDeep: "#62ab97", floor: "#fffaf3", card: "#dcf2ea",
       cols: ["#ffd45e", "#f6b26b", "#ff8f73", "#e9c79a", "#ffe7a8", "#c98b5a", "#9bd583", "#fff1cf"],
       asks: ["Something warm and cozy, please! All on one tray.", "Could you fill my lunch tray? I'm so hungry!", "Comfort food day! Will it all fit?"],
-      thanks: ["Mmm, cozy food! Thank you!", "That's my favourite tray ever!", "All packed! You're the best."],
+      thanks: ["Mmm, so cozy! I ate every bite!", "Yummy yummy yummy! Thank you!", "That was the best tray ever! So full now!"],
     },
     fair: {
       name: "Fair food", tag: "corn dogs, pretzels and cotton candy", box: "Snack tray",
       rim: "#e3bd8a", rimLine: "#c99560", rimDeep: "#c99560", floor: "#fffaf3", card: "#fff0c2",
       cols: ["#ffb0c0", "#ffd45e", "#e8a15f", "#ff8f73", "#fffaf3", "#c7e4ff", "#f6c48a", "#ffe7a8"],
       asks: ["Fair snacks, please! Pile them on the tray.", "Could you pack my fair treats? All of them!", "I want one of everything at the fair!"],
-      thanks: ["Fair day is the best day! Thank you!", "Wow, a whole tray of treats!", "It all fits! Hooray for the fair!"],
+      thanks: ["Fair treats! Every last crumb! Thank you!", "Yummy yummy yummy! Can we go again?", "Wheee! That was the yummiest!"],
     },
     breakfast: {
       name: "Breakfast", tag: "pancakes, waffles and eggs", box: "Breakfast tray",
       rim: "#e8b77e", rimLine: "#c99560", rimDeep: "#c99560", floor: "#fffaf3", card: "#dcecfb",
       cols: ["#fff1cf", "#ffd45e", "#9bd583", "#f6b26b", "#ff9f8f", "#e9c79a", "#c9e7a0", "#fffaf3"],
       asks: ["Breakfast in bed? Yes please! Can it all fit?", "Could you pack my breakfast tray? I'm starving!", "Good morning! Will my breakfast fit?"],
-      thanks: ["What a yummy morning! Thank you!", "Breakfast is served! It's perfect.", "It all fits! Best breakfast ever."],
+      thanks: ["What a yummy morning! I ate it all!", "Yummy yummy yummy! Best breakfast ever!", "So full and so happy! Thank you!"],
     },
     picnic: {
       name: "Picnic", tag: "sandwiches, pie and watermelon", box: "Picnic basket",
       rim: "#dcab6a", rimLine: "#bf8a47", rimDeep: "#bf8a47", floor: "#fffaf3", card: "#e3f2d3",
       cols: ["#fffaf3", "#ff8f73", "#9bd583", "#ffd45e", "#f6c48a", "#ffb0c0", "#c9e7a0", "#e9c79a"],
       asks: ["Picnic time! Could you fill my basket?", "Let's have a picnic! Will it all fit?", "Could you pack a picnic for the park?"],
-      thanks: ["The best picnic ever! Thank you!", "What a basket! Let's eat on the grass.", "It all fits! Picnic time!"],
+      thanks: ["Yummy yummy yummy! Best picnic ever!", "I ate the whole basket! Thank you!", "So yummy! Let's nap on the grass now."],
+    },
+    kbbq: {
+      name: "Korean BBQ", tag: "bulgogi, kimchi and tteokbokki", box: "Lunch tin",
+      rim: "#d9d6df", rimLine: "#bdb9c6", rimDeep: "#a39eae", floor: "#fff6e6", card: "#ece6df",
+      cols: ["#fffaf3", "#ff8f73", "#e8a15f", "#9bd583", "#ffd45e", "#c98b5a", "#ffb0c0", "#f6c48a"],
+      asks: ["Could you pack my lunch tin? All of it!", "Korean BBQ lunch, please! Will it fit?", "I'm so hungry for bulgogi! Can you pack it?"],
+      thanks: ["Yummy yummy yummy! I ate every bite!", "So spicy and so good! Thank you!", "Best lunch tin ever! My tummy's so happy!"],
     },
   };
 
   // ---------------- the foods (art/foods.json), as a drop-in ----------------
-  const FOODS = { bento: [], comfort: [], fair: [], breakfast: [], picnic: [] };
+  const FOODS = { bento: [], comfort: [], fair: [], breakfast: [], picnic: [], kbbq: [] };
   let FRAMES = {};   // pack -> "WxH" -> { vb: [..], inner, gx, gy }
   const svgText = new Map();     // food id -> { vb: [x, y, w, h], inner }
   let loaded = null;
@@ -113,7 +120,8 @@ window.ART = (() => {
     comfort: ["Mac and cheese", "Pizza", "Chicken tenders", "Burger", "Fries", "Grilled cheese", "Mashed potatoes", "Pie"],
     fair: ["Corn dog", "Pretzel", "Cotton candy", "Popcorn", "Churro", "Funnel cake", "Nachos", "Candy apple"],
     breakfast: ["Pancakes", "Toast", "Bacon", "Waffle", "Croissant", "Omelette", "Hash brown", "Fried egg"],
-    picnic: ["Sandwich", "Pie", "Pickle", "Watermelon", "Cupcake", "Baguette", "Cheese", "Drumstick"],
+    picnic: ["Sandwich", "Pie", "Macarons", "Watermelon", "Cupcake", "Baguette", "Cheese", "Fruit salad"],
+    kbbq: ["Kimchi", "Rice", "Bulgogi", "Tteokbokki", "Rolled egg", "Japchae", "Pajeon", "Bingsu"],
   };
   // a level's foods: for each piece, a food of the pack drawn for that footprint. Across a pack's boxes the foods take
   // turns, so every food the pack has turns up (Jaime: use every one of them). A footprint the pack has no drawing for
@@ -229,6 +237,14 @@ window.ART = (() => {
       o += `<path d="M8 8L${M - 16} ${M - 16}M${W - 8} 8L${W - M + 16} ${M - 16}M8 ${H - 8}L${M - 16} ${H - M + 16}M${W - 8} ${H - 8}L${W - M + 16} ${H - M + 16}" fill="none" stroke="#c99560" stroke-width="3"/>`;
       o += liner ? liner(M, "#fffaf3", 16, 8) : `<path d="${scallop(M - 16, M - 16, W - M + 16, H - M + 16, 30)}" fill="#fffaf3" stroke="${O}" stroke-width="4.5"/>`;
       [["#ee6c5e", W / 2 - 40], ["#ffd466", W / 2], ["#8fd3bd", W / 2 + 40]].forEach(([c, x]) => { o += `<path d="${star(x, 20, 10.5, 5.2)}" fill="${c}"/>`; });
+    } else if (pack === "kbbq") {   // an old-school steel lunch tin, with a spoon and chopsticks below
+      M = 52; W = cw + 2 * M; H = ch + 2 * M;
+      o = R_(4, 4, W - 8, H - 8, 40, "#d9d6df", FW) + R_(15, 15, W - 30, H - 30, 30, "none", 4, "#f1eff5") + R_(24, 24, W - 48, H - 48, 24, "none", 3, "#bdb9c6");
+      o += liner ? liner(M, "#fff6e6", 12, 18) : R_(M - 12, M - 12, cw + 24, ch + 24, 18, "#fff6e6");
+      const y = H + 12;
+      o += R_(150, y + 2, W - 190, 9, 4.5, "#d9d6df") + R_(150, y + 20, W - 190, 9, 4.5, "#d9d6df");
+      o += R_(86, y + 10, 70, 11, 5.5, "#d9d6df") + `<ellipse cx="62" cy="${fx(y + 16)}" rx="30" ry="20" fill="#d9d6df" stroke="${O}" stroke-width="4.5"/><ellipse cx="60" cy="${fx(y + 16)}" rx="19" ry="11" fill="#efedf3"/>`;
+      H += 66;
     } else if (pack === "picnic") {   // a wicker basket lined with a cloth
       M = 60; W = cw + 2 * M; H = ch + 2 * M;
       o = R_(4, 4, W - 8, H - 8, 38, "#dcab6a", FW) + R_(16, 16, W - 32, H - 32, 28, "none", 6, "#bf8a47", ' stroke-dasharray="20 13"');
@@ -277,7 +293,11 @@ window.ART = (() => {
       const [x, y] = k.split(",").map(Number), g = b.region.get(k);
       if (b.cells.has((x + 1) + "," + y) && b.region.get((x + 1) + "," + y) !== g) walls += `M${x * 100 + 100} ${y * 100 + 4}v92`;
       if (b.cells.has(x + "," + (y + 1)) && b.region.get(x + "," + (y + 1)) !== g) walls += `M${x * 100 + 4} ${y * 100 + 100}h92`;
-      if (opts.dots !== false) dots += `<circle cx="${x * 100 + 50}" cy="${y * 100 + 50}" r="5"/>`;
+      // a gentle dashed grid between neighbouring squares, so it's always clear which squares a food covers
+      if (opts.grid !== false) {
+        if (b.cells.has((x + 1) + "," + y) && b.region.get((x + 1) + "," + y) === g) dots += `M${x * 100 + 100} ${y * 100 + 6}v88`;
+        if (b.cells.has(x + "," + (y + 1)) && b.region.get(x + "," + (y + 1)) === g) dots += `M${x * 100 + 6} ${y * 100 + 100}h88`;
+      }
     }
     let foods = "";
     for (const p of opts.pieces || []) {
@@ -286,7 +306,7 @@ window.ART = (() => {
     }
     return `<svg class="${opts.cls || "box-art"}" viewBox="${-F.gx} ${-F.gy} ${F.w} ${F.h}" xmlns="http://www.w3.org/2000/svg" overflow="visible" aria-hidden="true">` +
       `<g transform="translate(${-F.gx - F.vb[0]} ${-F.gy - F.vb[1]})">${inner}</g>` +
-      (dots ? `<g fill="${T.rimDeep}" opacity=".22">${dots}</g>` : "") +
+      (dots ? `<path d="${dots}" fill="none" stroke="${T.rimDeep}" stroke-width="3.5" stroke-dasharray="11 9" stroke-dashoffset="-4" stroke-linecap="round" opacity=".38"/>` : "") +
       (walls ? `<path d="${walls}" stroke="${O}" stroke-width="15" stroke-linecap="round" fill="none"/><path d="${walls}" stroke="${T.rim}" stroke-width="7" stroke-linecap="round" fill="none"/>` : "") +
       foods + `</svg>`;
   }
@@ -314,5 +334,17 @@ window.ART = (() => {
       `</pattern></defs><rect width="100%" height="100%" fill="#fcefd9"/><rect width="100%" height="100%" fill="url(#${p})"/></svg>`;
   }
 
-  return { O, THEMES, FOODS, piece, box, boxGeom, foodsFor, foodName, loadFoods, hasArt, ornament, favicon, wall, uid, ONI };
+  // the soft patch under a food in the box: the squares it covers, tinted, with a dashed edge (drawn before the food)
+  function bed(fp, r, pack) {
+    const t = PZ.turned(fp, r), T = THEMES[pack] || THEMES.bento, has = new Set(t.cells.map((c) => c.join(","))), I = 7, S = 100 - 2 * I;
+    let d = "";
+    for (const [x, y] of t.cells) {
+      d += `<rect x="${x * 100 + I}" y="${y * 100 + I}" width="${S}" height="${S}" rx="18"/>`;
+      if (has.has((x + 1) + "," + y)) d += `<rect x="${x * 100 + 50}" y="${y * 100 + I}" width="100" height="${S}"/>`;
+      if (has.has(x + "," + (y + 1))) d += `<rect x="${x * 100 + I}" y="${y * 100 + 50}" width="${S}" height="100"/>`;
+      if (has.has((x + 1) + "," + y) && has.has(x + "," + (y + 1)) && has.has((x + 1) + "," + (y + 1))) d += `<rect x="${x * 100 + 50}" y="${y * 100 + 50}" width="100" height="100"/>`;
+    }
+    return `<svg viewBox="0 0 ${t.w * 100} ${t.h * 100}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g fill="${T.rimDeep}" stroke="${T.rimDeep}" stroke-width="5" opacity=".2">${d}</g></svg>`;
+  }
+  return { O, THEMES, FOODS, piece, box, boxGeom, bed, foodsFor, foodName, loadFoods, hasArt, ornament, favicon, wall, uid, ONI };
 })();

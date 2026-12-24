@@ -1,4 +1,4 @@
-/* Bento Box: the game. Puzzles in puzzle.js (baked levels in levels.js), pictures in art.js (the foods and boxes from
+/* Snug Lunch: the game. Puzzles in puzzle.js (baked levels in levels.js), pictures in art.js (the foods and boxes from
    art/), win shows in wins.js, sounds in sound.js, the friends from the Dress-Up Closet (../dress-up/js/visit.js;
    friends.js stands in until it loads). */
 (() => {
@@ -89,7 +89,10 @@
   // every copy of a drawing gets its own ids (two copies on one page must never share a clip)
   const fresh = (svg) => { const tag = "_b" + (++idN); return svg.replace(/(\bid="|url\(#|href="#)([\w-]+)/g, (m, a, b) => a + b + tag); };
   const framed = (svg, box) => fresh(box ? svg.replace(/(<svg\b[^>]*?\sviewBox=")[^"]*"/, `$1${box}"`) : svg);
-  const headSvg = (id) => { const svg = headArt[id] || friendSvg(id), f = fits.get(svg); if (f === undefined) measure(svg, id); return svg ? framed(svg, f ? f.head : headBox(id)) : ""; };
+  // the head frame: the closet's own portrait() frame (every friend picker in the arcade uses it, so tails never zoom a
+  // friend out), else this game's own measure, else the plain head circle
+  const portraits = new Map();
+  const headSvg = (id) => { const svg = headArt[id] || friendSvg(id), f = fits.get(svg); if (f === undefined) measure(svg, id); return svg ? framed(svg, portraits.get(svg) || (f ? f.head : headBox(id))) : ""; };
   const fullSvg = (id) => { const svg = friendSvg(id), f = fits.get(svg); if (f === undefined) measure(svg, id); return svg ? framed(svg, f ? f.full : null) : ""; };
   // a photo for the string: head, shoulders and some of the outfit, framed the way the closet's Photo wall frames them
   const photoBox = (id) => { const [cx, cy] = FACE[id] || [100, 104, 176], dy = cy - 104; return [cx - 112, -30 + (Math.abs(dy) > 10 ? dy : 0), 224, 224].join(" "); };
@@ -115,6 +118,8 @@
           const chose = savedHand(f.id), svg = chose ? V.drawFriend(f.id) : drawWith(V, f.id, { hand: "none" }) || V.drawFriend(f.id);
           if (!svg) continue;
           art[f.id] = svg; headArt[f.id] = (chose && drawWith(V, f.id, { hand: "none" })) || svg;
+          const hs = headArt[f.id];
+          if (typeof V.portrait === "function") V.portrait(f.id, hs).then((vb) => { if (typeof vb === "string" && /^[\d.\s-]+$/.test(vb)) { portraits.set(hs, vb); redrawFriends(); } }).catch(() => {});
         }
         const got = list.filter((f) => art[f.id]);
         if (!got.length) return;
@@ -143,20 +148,21 @@
   $("favicon").href = ART.favicon();
   if (window.HOUSE_KIT && HOUSE_KIT.tapSound) HOUSE_KIT.tapSound(() => SND.tap());
 
-  // ---------------- the photo string: everyone you've packed a lunch for ----------------
-  function drawPhotos(newId) {
-    const host = $("pols"), ids = S.photos.slice();
-    const room = Math.max(3, Math.floor((Math.min(window.innerWidth, 560) - 40) / 50));
-    const show = ids.slice(-room);
-    host.innerHTML = show.length ? show.map((id, i) => {
-      const tilt = [-4, 3, -2, 4, -3, 2, -4, 3, -1, 4][i % 10];
-      return `<span class="pol${id === newId && !reduced() ? " new" : ""}" style="--tilt:${tilt}deg"><span class="peg"></span><span class="ph">${photoSvg(id)}</span></span>`;
-    }).join("") : `<span class="pol-empty">Pack a friend's lunch and their photo goes up here</span>`;
-    $("photos").setAttribute("aria-label", ids.length ? `Lunch photos: ${ids.length} ${ids.length === 1 ? "friend" : "friends"}. Tap to see them all` : "Lunch photos: none yet");
+  // ---------------- the photo string: the closet's favourite friends, up to five (as in Sunny Slice) ----------------
+  // No favourites pinned, no string. Everyone you've packed a lunch for is kept in the Lunch photos album.
+  function favs() {
+    try { const V = window.COZY_VISIT; return ((V && V.favourites && V.favourites()) || []).filter((id) => typeof id === "string" && ID.test(id) && nameOf(id)).slice(0, 5); } catch (e) { return []; }
   }
-  $("photos").addEventListener("click", () => {
+  function drawPhotos() {
+    const ids = favs();
+    $("photos").hidden = !ids.length;
+    $("pols").innerHTML = ids.map((id, i) => `<span class="pol" style="--tilt:${[-4, 3, -2, 4, -3][i]}deg"><span class="peg"></span><span class="ph">${photoSvg(id)}</span></span>`).join("");
+    $("photos").setAttribute("aria-label", "Photos of your favourite friends: " + ids.map(nameOf).join(", "));
+    $("albumBtn").textContent = S.photos.length ? `Lunch photos (${S.photos.length})` : "Lunch photos";
+  }
+  $("albumBtn").addEventListener("click", () => {
     const ids = S.photos;
-    $("albumSub").textContent = ids.length ? "Everyone you've packed a lunch for." : "Pack a lunch for a friend and their photo goes up on the string.";
+    $("albumSub").textContent = ids.length ? "Everyone you've packed a lunch for." : "Pack a lunch for a friend and their photo goes in here.";
     $("albumGrid").innerHTML = ids.map((id) => `<figure class="pol big"><span class="ph">${photoSvg(id)}</span><figcaption>${esc(nameOf(id))}</figcaption></figure>`).join("");
     $("album").showModal(); $("album").scrollTop = 0;
   });
@@ -289,13 +295,14 @@
   // ---------------- sizes: as big a box as fits the screen, never too small to grab ----------------
   let cell = 44, tcell = 22, ox = 10, oy = 10;
   function layout() {
-    const b = G.lv.box, geo = ART.boxGeom(G.lv), vw = Math.min(window.innerWidth, 560), vh = window.innerHeight;
+    // phones: up to 68 px a square; tablets (700 px and wider) let the box grow into the space, up to 112 px a square
+    const big = window.innerWidth >= 700, b = G.lv.box, geo = ART.boxGeom(G.lv), vw = Math.min(window.innerWidth, big ? 980 : 560), vh = window.innerHeight;
     const byW = (vw - 24) / (geo.w / 100);
     // leave room for the header, photo string, friend, tray and buttons
-    const perRow = Math.max(3, Math.floor((vw - 24) / 78)), trayRows = Math.ceil(G.pieces.length / perRow);
-    const byH = (vh - 330 - trayRows * 58) / (geo.h / 100);
-    cell = Math.floor(Math.max(34, Math.min(68, fitCap, byW, Math.max(byH, 40))));
-    tcell = Math.max(16, Math.min(28, Math.round(cell * 0.52)));
+    const tc = big ? 44 : 28, perRow = Math.max(3, Math.floor((vw - 24) / (tc * 2.8))), trayRows = Math.ceil(G.pieces.length / perRow);
+    const byH = (vh - (big ? 380 : 330) - trayRows * (tc * 2.1)) / (geo.h / 100);
+    cell = Math.floor(Math.max(34, Math.min(big ? 112 : 68, fitCap, byW, Math.max(byH, 40))));
+    tcell = Math.max(16, Math.min(tc, Math.round(cell * 0.52)));
     ox = -geo.x / 100 * cell; oy = -geo.y / 100 * cell;
     const board = $("board");
     board.style.width = geo.w / 100 * cell + "px"; board.style.height = geo.h / 100 * cell + "px";
@@ -325,7 +332,7 @@
     pcs.innerHTML = G.pieces.map((p, k) => {
       if (!p.on || (drag && drag.k === k && drag.lifted) || (kb && kb.k === k)) return "";
       const t = PZ.turned(p.fp, p.r);
-      return `<div class="pc on" data-k="${k}" tabindex="0" role="button" aria-label="${esc(label(p))}" style="left:${p.x * cell}px;top:${p.y * cell}px;width:${t.w * cell}px;height:${t.h * cell}px">${pieceSvg(p)}</div>`;
+      return `<div class="bed" style="left:${p.x * cell}px;top:${p.y * cell}px;width:${t.w * cell}px;height:${t.h * cell}px">${ART.bed(p.fp, p.r, G.pack)}</div><div class="pc on" data-k="${k}" tabindex="0" role="button" aria-label="${esc(label(p))}" style="left:${p.x * cell}px;top:${p.y * cell}px;width:${t.w * cell}px;height:${t.h * cell}px">${pieceSvg(p)}</div>`;
     }).join("");
     const off = G.pieces.map((p, k) => [p, k]).filter(([p]) => !p.on);
     $("tray").innerHTML = off.map(([p, k]) => {
@@ -569,7 +576,9 @@
     if (newPhoto) S.photos.push(G.friend);
     S.game = null; save();
     render(); hintLine("");
-    const name = nameOf(G.friend), thanks = pick(T[G.pack].thanks);
+    const which = S.winIdx % WINS.list.length, showId = WINS.list[which].id;
+    // the feast eats it all, so its thank-you is about eating; the other shows keep the box for later
+    const name = nameOf(G.friend), thanks = showId === "feast" ? pick(T[G.pack].thanks) : pick(["It all fits! I can't wait to eat it all up!", "Wow, so neat! Yummy yummy yummy!", "Look at it! It's perfect! Thank you!"]);
     say(`${name}: "${thanks}"`, true);
     await wait(reduced() ? 150 : 600);
     if (G !== g) return;
@@ -582,9 +591,9 @@
     const onTap = (e) => { if (e.type === "keydown" && !["Enter", " ", "Escape"].includes(e.key)) return; if (e.type === "keydown") e.preventDefault();
       if (performance.now() - t0 < GRACE) return; if (show) show.skip(); };
     host.addEventListener("pointerdown", onTap); document.addEventListener("keydown", onTap);
-    const which = S.winIdx % WINS.list.length; S.winIdx = (S.winIdx + 1) % WINS.list.length; save();
+    S.winIdx = (S.winIdx + 1) % WINS.list.length; save();
     try {
-      show = WINS.play(WINS.list[which].id, host, { friend: G.friend, name, line: thanks, reduced: reduced(), level: G.lv, pack: G.pack, newPhoto,
+      show = WINS.play(showId, host, { friend: G.friend, name, line: thanks, reduced: reduced(), level: G.lv, pack: G.pack, newPhoto,
         pieces: G.pieces.map((p) => ({ fp: p.fp, food: p.food, r: p.r, x: p.x, y: p.y })) });
       await show.done;
     } catch (e) { /* a show that can't play is skipped */ }
@@ -592,7 +601,7 @@
     clearTimeout(chipT); chip.remove(); host.removeEventListener("pointerdown", onTap); document.removeEventListener("keydown", onTap);
     host.hidden = true; host.className = "win-host"; host.innerHTML = "";
     if (G !== g) return;
-    drawPhotos(newPhoto ? G.friend : null);
+    drawPhotos();
     openEnd(name, thanks, newPhoto);
   }
   function openEnd(name, thanks, newPhoto) {
@@ -600,7 +609,7 @@
     $("endArt").innerHTML = headSvg(G.friend);
     $("endTitle").textContent = G.pack === "breakfast" ? "Breakfast is served!" : G.pack === "picnic" ? "Picnic packed!" : "Lunch packed!";
     const last = G.mode === "pack" && G.i + 1 >= PZ.COUNT;
-    $("endSub").textContent = `${name}: "${thanks}"` + (newPhoto ? ` Their photo is up on the string now.` : "") + (last ? ` That's every box in ${T[G.pack].name}!` : "");
+    $("endSub").textContent = `${name}: "${thanks}"` + (newPhoto ? ` Their photo is in your Lunch photos now.` : "") + (last ? ` That's every box in ${T[G.pack].name}!` : "");
     $("nextBtn").textContent = last ? "Pick a lunch" : G.mode === "endless" ? "New box" : "Next box";
     c.hidden = false;
     const r = $("board").getBoundingClientRect(); c.style.top = Math.max(80, r.top + r.height / 2 + window.scrollY) + "px";

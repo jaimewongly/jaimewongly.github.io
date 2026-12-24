@@ -1,4 +1,4 @@
-/* Bento Box: a warm kitchen wall. Flat fills, the house brown outline, no gradients, gloss, blur or glow. */
+/* Snug Lunch: a warm kitchen wall. Flat fills, the house brown outline, no gradients, gloss, blur or glow. */
 :root {
   --outline: #7a4e32; --ink: #5a4636; --ink-soft: #8a6a55; --cream: #fffaf3; --paper: #fffaf3;
   --accent: #e9846f; --accent-deep: #c9654f; --accent-l: #ffe7dc; --title: #d2604c;
@@ -17,6 +17,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .wall { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .wall svg { width: 100%; height: 100%; display: block; }
 .screen { max-width: 560px; margin: 0 auto; padding: 0 12px calc(16px + env(safe-area-inset-bottom)); }
+/* tablets: the game screen widens so the box can grow (the menu keeps its comfortable width) */
+@media (min-width: 700px) { #game.screen { max-width: 980px; } #game .tray { max-width: 900px; } }
 [hidden] { display: none !important; }
 
 /* ---------- house buttons ---------- */
@@ -29,7 +31,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn.big { min-height: 50px; font-size: 19px; }
 .btn .hi, .btn svg { width: 22px; height: 22px; flex: none; }
 .btn[aria-pressed="true"] { background: var(--accent-l); }
-.btn:focus-visible, .pc:focus-visible, .pack:focus-visible, .chip:focus-visible, .pal-card:focus-visible, .lv:focus-visible, .who:focus-visible, .photos:focus-visible { outline: 3px solid var(--accent-deep); outline-offset: 2px; }
+.btn:focus-visible, .pc:focus-visible, .pack:focus-visible, .chip:focus-visible, .pal-card:focus-visible, .lv:focus-visible, .who:focus-visible { outline: 3px solid var(--accent-deep); outline-offset: 2px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .chip { border: 2px solid var(--outline); min-height: 40px; padding: 0 12px; border-radius: 999px; background: var(--cream); box-shadow: 0 3px 0 var(--ledge); font-size: 15.5px; font-weight: 500; }
 .chip[aria-checked="true"] { background: var(--green); color: var(--green-ink); box-shadow: 0 3px 0 var(--green-deep); }
@@ -47,8 +49,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pol .ph svg { width: 100%; height: 100%; display: block; }
 .pol .peg { position: absolute; left: calc(50% - 4px); top: -11px; width: 8px; height: 15px; border-radius: 2.5px; background: #e9b97a; border: 2px solid var(--outline); }
 .pol.new { animation: pinup .9s cubic-bezier(.3, 1.5, .5, 1) both; }
-.pol-empty { margin-top: 18px; font-size: 13px; color: var(--ink-soft); background: var(--cream); border: 2px dashed #d7b996; border-radius: 999px; padding: 3px 12px; white-space: nowrap; }
-@media (max-width: 359px) { .pol-empty { font-size: 11.5px; white-space: normal; } }
+.photos[hidden] { display: none; }
+.pcs .bed { position: absolute; pointer-events: none; }
+.pcs .bed svg { width: 100%; height: 100%; display: block; }
+.album-btn { margin-top: 8px; font-size: 14px; padding: 5px 12px; align-self: flex-start; width: auto; }
 .album { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 14px 10px; margin: 10px 0; }
 .pol.big { width: auto; height: auto; margin: 0; padding: 6px 6px 4px; }
 .pol.big .ph { aspect-ratio: 1; }
@@ -193,6 +197,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .packs > .pack:last-child:nth-child(odd) .pk-tag { grid-row: 3; }
 .packs > .pack:last-child:nth-child(odd) .pk-done { grid-row: 4; align-self: start; justify-self: center; }
 @media (min-width: 700px) {
-  .packs { grid-template-columns: repeat(5, 1fr); }
+  .packs { grid-template-columns: repeat(3, 1fr); }
   .packs > .pack:last-child:nth-child(odd) { grid-column: auto; display: flex; }
 }

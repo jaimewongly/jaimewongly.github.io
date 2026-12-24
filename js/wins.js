@@ -1,4 +1,4 @@
-// Bento Box: the win shows. Two long, showy, skippable treats, taken in turn by game.js.
+// Snug Lunch: the win shows. Three long, showy, skippable treats (the feast is every other one), taken in turn by game.js.
 //
 //   WINS.list                      [{ id, name }]
 //   WINS.play(id, host, opts)      -> { done: Promise, skip(), seek(t) }
@@ -305,8 +305,123 @@ window.WINS = (() => {
     };
   }
 
-  const SHOWS = { lid, picnic };
-  const list = [{ id: "lid", name: "Lid and bow" }, { id: "picnic", name: "Picnic on the hill" }];
+  // =====================================================================================================
+  // 3. The feast: "Yummy! Yummy! YUMMY!", then the friend dives in and eats the lot, chomp by chomp: each food
+  //    flies up to their mouth, crumbs everywhere, little "Yum!" bubbles, happy wiggles and puffed cheeks. Then
+  //    an empty box, a happy sigh, a thank-you, hearts and confetti (and their photo, if it's their first lunch)
+  // =====================================================================================================
+  function feast(S) {
+    const { VW, VH } = S, T = (window.ART.THEMES[S.opts.pack] || window.ART.THEMES.bento), rnd = rng(31);
+    const back = S.layer();
+    el(back, "rect", { x: 0, y: 0, width: VW, height: VH, fill: "#fcefd9" });
+    // a soft wall pattern of little rounded dashes, then a wooden table
+    for (let i = 0; i < 46; i++) { const x = Math.round(rnd() * VW), y = Math.round(rnd() * VH * 0.62);
+      el(back, "rect", { x: x - 6, y: y - 2.5, width: 12, height: 5, rx: 2.5, fill: "#f1d9b4", transform: `rotate(${Math.round(rnd() * 180)} ${x} ${y})` }); }
+    const lv = S.opts.level, geo = window.ART.boxGeom(lv);
+    const scale = Math.min((VW * 0.6) / geo.w, (VH * 0.32) / geo.h);
+    const bw = geo.w * scale, bh = geo.h * scale;
+    const tableY = VH * 0.66;
+    const bcx = Math.min(VW - bw / 2 - 10, VW * 0.66), bcy = tableY - bh * 0.32;
+    el(back, "rect", { x: -10, y: tableY, width: VW + 20, height: VH - tableY + 10, fill: "#e8b77e", stroke: O, "stroke-width": 3 });
+    el(back, "rect", { x: -10, y: tableY + 14, width: VW + 20, height: 4, fill: "#c99560" });
+    const mid = S.layer(), crumbL = S.layer(), top = S.layer();
+    const B = boxSprite(S, mid, scale);
+    const bx = bcx - (geo.x + geo.w / 2) * scale, by = bcy - (geo.y + geo.h / 2) * scale;
+    // the friend, big, on the left; their mouth is about two thirds of the way up
+    const tall = clamp(VH * 0.24, 140, 190), fx = Math.max(78, Math.min(VW * 0.22, bcx - bw / 2 - 30)), fy = tableY + tall * 0.42;
+    const fr = friendSprite(top, S.opts.friend, tall);
+    const mouth = () => ({ x: fx + tall * 0.08, y: fy - tall * 0.6 });
+    // timings
+    const n = B.foods.length, tIn = 0.3, tChant = 1.0, tDive = 2.9, T0 = 3.4;
+    const step = clamp(6.2 / Math.max(1, n), 0.42, 0.85), fly = Math.min(0.42, step * 0.8);
+    // the friend eats from nearest to farthest
+    const order = B.foods.slice().sort((p, q) => (p.cx - q.cx) || (p.cy - q.cy));
+    order.forEach((f, i) => { f.t = T0 + i * step; f.bite = f.t + fly; S.cue(f.t, "pick"); S.cue(f.bite, "chomp"); });
+    const tEnd = T0 + n * step + 0.2, tSigh = tEnd + 0.3, tThanks = tSigh + 1.5, tParty = tThanks + 0.2;
+    S.cue(tChant, "squeak"); S.cue(tChant + 0.55, "squeak"); S.cue(tChant + 1.1, "squeak"); S.cue(tDive, "rise");
+    S.cue(tSigh, "toot"); S.cue(tThanks, "chime"); S.cue(tParty, "win");
+    // "Yummy!" x3, then "Yum!" bubbles as they eat, then "Ahh..." and the thank-you
+    const words = [];
+    const say = (text, t, life, x, y, big) => { const g = bubble(top, text, big ? Math.min(280, VW * 0.66) : 130); words.push({ g, t, life, x, y }); };
+    say("Yummy!", tChant, 0.9, fx + 40, fy - tall * 1.08);
+    say("Yummy!", tChant + 0.55, 0.9, fx + 120, fy - tall * 1.22);
+    say("YUMMY!", tChant + 1.1, 1.0, fx + 200, fy - tall * 1.12);
+    const yums = ["Yum!", "Nom!", "Mmm!", "So good!", "Nom nom!", "Yum!"];
+    order.forEach((f, i) => { if (i % 2 === 0 || n <= 4) say(yums[(i >> 1) % yums.length], f.bite + 0.02, 0.75, fx + 60 + (i % 3) * 50, fy - tall * (1.05 + (i % 2) * 0.12)); });
+    say("Ahh...", tSigh, 1.4, fx + 70, fy - tall * 1.05);
+    say(S.opts.line || "Thank you!", tThanks, 99, clamp(VW / 2, 150, VW - 150), fy - tall * 1.08, true);
+    // crumbs: little flat bits in the pack's colours that burst from the mouth at each bite and fall to the table
+    const crumbs = [];
+    order.forEach((f, i) => {
+      for (let k = 0; k < 9; k++) {
+        const g = el(crumbL, "g", { display: "none" }); g._off = true;
+        const c = T.cols[(i * 3 + k) % T.cols.length];
+        if (k % 2) el(g, "ellipse", { rx: 4.2, ry: 2.8, fill: c, stroke: O, "stroke-width": 1.5 });
+        else el(g, "rect", { x: -3.2, y: -3.2, width: 6.4, height: 6.4, rx: 1.6, fill: c, stroke: O, "stroke-width": 1.5 });
+        crumbs.push({ g, t: f.bite, vx: (rnd() - 0.35) * 170, vy: -90 - rnd() * 130, rot: rnd() * 360, vr: (rnd() - 0.5) * 500, floor: tableY + 8 + rnd() * 26 });
+      }
+    });
+    const sp = [];
+    for (let i = 0; i < 8; i++) sp.push({ t: tSigh + 0.2 + i * 0.32, life: 1.8, x: fx + (rnd() - 0.5) * 40, y: fy - tall * 0.9, size: 1.1, kind: "heart", fill: PINK, dy: -80, dx: (rnd() - 0.5) * 50 });
+    for (let i = 0; i < 14; i++) sp.push({ t: tParty + i * 0.15, life: 1.4, x: bcx + (rnd() - 0.5) * bw * 1.2, y: bcy + (rnd() - 0.5) * bh, size: 1 + rnd() * 0.6, kind: i % 3 ? "spark" : "heart", fill: i % 3 ? [YEL, CREAM][i % 2] : PINK, dy: -22 });
+    const tw = twinkles(top, sp);
+    const conf = confetti(top, 46, VW, VH, T.cols.concat([PINK, YEL]), tParty, rnd);
+    const pol = S.opts.newPhoto ? polaroid(top, S.opts.friend) : null;
+    if (pol) S.cue(tParty + 2.2, "pick");
+    const dur = tParty + (pol ? 5.4 : 4.6);
+    return {
+      dur, still: tThanks + 1.2,
+      update(t) {
+        put(B.n, bx, by + (1 - outCubic(prog(t, 0, 0.6))) * 50);
+        // the friend: bounces in, hops on each "Yummy!", dives forward, then chomps (a squash and a wiggle at each bite)
+        const inP = outCubic(prog(t, tIn, 0.6));
+        let x = lerp(-140, fx, inP), y = fy, rot = Math.sin(t * 2.4) * 2, sx = 1, sy = 1;
+        for (let k = 0; k < 3; k++) y -= bump(t, tChant + k * 0.55, 0.42) * (k === 2 ? 34 : 22);
+        const dive = bump(t, tDive, 0.5);
+        x += dive * 26; y -= dive * 30; rot += dive * 12;
+        if (t > T0 - 0.1 && t < tEnd) {
+          rot += 7 + Math.sin(t * 9) * 3;   // leaning in to eat, wiggling happily
+          for (const f of order) { const c = bump(t, f.bite - 0.04, 0.26); sy -= c * 0.15; sx += c * 0.13; y -= bump(t, f.bite + 0.12, 0.3) * 12; }
+        }
+        // the happy sigh: a slow lean back, puffed out and round, and a gentle sway
+        const sigh = bump(t, tSigh, 1.4);
+        rot -= sigh * 8; sx += sigh * 0.07; sy += sigh * 0.03;
+        if (t > tParty) y -= Math.abs(Math.sin((t - tParty) * Math.PI * 1.5)) * 14;
+        put(fr, x, y, rot, sx, sy);
+        // each food: a little hop, up and over to the mouth (getting smaller), then gone at the bite
+        const m = mouth();
+        B.foods.forEach((f) => {
+          if (t < f.t) { const w = bump(t, f.t - 0.3, 0.3); put(f.n, f.cx, f.cy - w * 10); fade(f.n, 1); return; }
+          if (t >= f.bite) { fade(f.n, 0); return; }
+          fade(f.n, 1);
+          const p = inOut(prog(t, f.t, fly));
+          const tx = (m.x + 26 - bx) / scale, ty = (m.y - by) / scale;
+          const ax = lerp(f.cx, tx, p), ay = lerp(f.cy, ty, p) - Math.sin(p * Math.PI) * 60 / scale;
+          const k = lerp(1, 0.4, p);
+          put(f.n, ax, ay, p * 40, k);
+        });
+        crumbs.forEach((c) => {
+          const dt = t - c.t;
+          if (dt <= 0) { fade(c.g, 0); return; }
+          const yy = Math.min(c.floor, m.y + c.vy * dt + 420 * dt * dt), landed = yy >= c.floor;
+          if (!fade(c.g, landed ? 1 - prog(t, c.t + 1.6, 1.2) : 1)) return;
+          put(c.g, m.x + 24 + c.vx * Math.min(dt, 0.9), yy, landed ? c.rot : c.rot + dt * c.vr);
+        });
+        words.forEach((wd) => {
+          const p = prog(t, wd.t, 0.3), out = prog(t, wd.t + wd.life - 0.25, 0.25);
+          if (t < wd.t || out >= 1) { fade(wd.g, 0); return; }
+          fade(wd.g, 1 - out);
+          put(wd.g, wd.x, wd.y - out * 10, Math.sin((t - wd.t) * 6) * 2, Math.max(0.01, outBack(p)));
+        });
+        if (pol) { const pp = prog(t, tParty + 2.2, 0.9); if (t < tParty + 2.2) fade(pol, 0); else { fade(pol, 1); put(pol, VW - 58, lerp(-120, 40, outBack(pp)), -6 + Math.sin(t * 2) * 3); } }
+        tw(t); conf(t);
+      },
+    };
+  }
+
+  const SHOWS = { feast, lid, picnic };
+  // the feast is the main show: every other win is a feast, with the lid and the picnic taking turns in between
+  const list = [{ id: "feast", name: "The feast" }, { id: "lid", name: "Lid and bow" }, { id: "feast", name: "The feast" }, { id: "picnic", name: "Picnic on the hill" }];
 
   function ensureCss() {
     if (document.getElementById("wins-css")) return;

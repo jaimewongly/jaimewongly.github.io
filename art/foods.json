@@ -331,7 +331,7 @@
   "id": "triple-scoop",
   "name": "Triple scoop cone",
   "theme": "fair",
-  "footprint": "4T",
+  "footprint": "4I",
   "svg": "fair/triple-scoop.svg",
   "face": true
  },
@@ -640,11 +640,11 @@
   "face": true
  },
  {
-  "id": "thermos",
-  "name": "Flask of tea",
+  "id": "tea-set",
+  "name": "Tea set",
   "theme": "picnic",
-  "footprint": "4L",
-  "svg": "picnic/thermos.svg",
+  "footprint": "5L",
+  "svg": "picnic/tea-set.svg",
   "face": true
  },
  {
@@ -653,6 +653,134 @@
   "theme": "picnic",
   "footprint": "6R",
   "svg": "picnic/cheese-board.svg",
+  "face": true
+ },
+ {
+  "id": "kimchi",
+  "name": "Kimchi",
+  "theme": "kbbq",
+  "footprint": "1",
+  "svg": "kbbq/kimchi.svg",
+  "face": true
+ },
+ {
+  "id": "rice-bowl",
+  "name": "Steamed rice",
+  "theme": "kbbq",
+  "footprint": "1",
+  "svg": "kbbq/rice-bowl.svg",
+  "face": true
+ },
+ {
+  "id": "hotteok",
+  "name": "Hotteok",
+  "theme": "kbbq",
+  "footprint": "1",
+  "svg": "kbbq/hotteok.svg",
+  "face": true
+ },
+ {
+  "id": "bulgogi",
+  "name": "Bulgogi",
+  "theme": "kbbq",
+  "footprint": "2",
+  "svg": "kbbq/bulgogi.svg",
+  "face": true
+ },
+ {
+  "id": "bungeoppang",
+  "name": "Bungeoppang",
+  "theme": "kbbq",
+  "footprint": "2",
+  "svg": "kbbq/bungeoppang.svg",
+  "face": true
+ },
+ {
+  "id": "pork-belly",
+  "name": "Grilled pork belly",
+  "theme": "kbbq",
+  "footprint": "3I",
+  "svg": "kbbq/pork-belly.svg",
+  "face": true
+ },
+ {
+  "id": "rolled-egg",
+  "name": "Rolled egg",
+  "theme": "kbbq",
+  "footprint": "3I",
+  "svg": "kbbq/rolled-egg.svg",
+  "face": true
+ },
+ {
+  "id": "banchan",
+  "name": "Side dishes",
+  "theme": "kbbq",
+  "footprint": "3L",
+  "svg": "kbbq/banchan.svg",
+  "face": true
+ },
+ {
+  "id": "galbi",
+  "name": "Galbi short ribs",
+  "theme": "kbbq",
+  "footprint": "4I",
+  "svg": "kbbq/galbi.svg",
+  "face": true
+ },
+ {
+  "id": "kimchi-fried-rice",
+  "name": "Kimchi fried rice",
+  "theme": "kbbq",
+  "footprint": "4O",
+  "svg": "kbbq/kimchi-fried-rice.svg",
+  "face": true
+ },
+ {
+  "id": "bingsu",
+  "name": "Bingsu",
+  "theme": "kbbq",
+  "footprint": "4O",
+  "svg": "kbbq/bingsu.svg",
+  "face": true
+ },
+ {
+  "id": "ssam",
+  "name": "Lettuce wraps",
+  "theme": "kbbq",
+  "footprint": "4L",
+  "svg": "kbbq/ssam.svg",
+  "face": true
+ },
+ {
+  "id": "tteokbokki",
+  "name": "Tteokbokki",
+  "theme": "kbbq",
+  "footprint": "4T",
+  "svg": "kbbq/tteokbokki.svg",
+  "face": true
+ },
+ {
+  "id": "kimchi-stew",
+  "name": "Kimchi stew",
+  "theme": "kbbq",
+  "footprint": "5P",
+  "svg": "kbbq/kimchi-stew.svg",
+  "face": true
+ },
+ {
+  "id": "japchae",
+  "name": "Glass noodles",
+  "theme": "kbbq",
+  "footprint": "5V",
+  "svg": "kbbq/japchae.svg",
+  "face": true
+ },
+ {
+  "id": "pajeon",
+  "name": "Scallion pancake",
+  "theme": "kbbq",
+  "footprint": "6R",
+  "svg": "kbbq/pajeon.svg",
   "face": true
  }
 ]

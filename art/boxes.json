@@ -374,5 +374,80 @@
    }
   }
  },
+ "kbbq": {
+  "name": "Lunch tin",
+  "sizes": {
+   "3x3": {
+    "svg": "boxes/kbbq-3x3.svg",
+    "cols": 3,
+    "rows": 3,
+    "gridX": 52,
+    "gridY": 52,
+    "cell": 100,
+    "width": 404,
+    "height": 470
+   },
+   "4x3": {
+    "svg": "boxes/kbbq-4x3.svg",
+    "cols": 4,
+    "rows": 3,
+    "gridX": 52,
+    "gridY": 52,
+    "cell": 100,
+    "width": 504,
+    "height": 470
+   },
+   "4x4": {
+    "svg": "boxes/kbbq-4x4.svg",
+    "cols": 4,
+    "rows": 4,
+    "gridX": 52,
+    "gridY": 52,
+    "cell": 100,
+    "width": 504,
+    "height": 570
+   },
+   "5x4": {
+    "svg": "boxes/kbbq-5x4.svg",
+    "cols": 5,
+    "rows": 4,
+    "gridX": 52,
+    "gridY": 52,
+    "cell": 100,
+    "width": 604,
+    "height": 570
+   },
+   "5x5": {
+    "svg": "boxes/kbbq-5x5.svg",
+    "cols": 5,
+    "rows": 5,
+    "gridX": 52,
+    "gridY": 52,
+    "cell": 100,
+    "width": 604,
+    "height": 670
+   },
+   "6x5": {
+    "svg": "boxes/kbbq-6x5.svg",
+    "cols": 6,
+    "rows": 5,
+    "gridX": 52,
+    "gridY": 52,
+    "cell": 100,
+    "width": 704,
+    "height": 670
+   },
+   "6x6": {
+    "svg": "boxes/kbbq-6x6.svg",
+    "cols": 6,
+    "rows": 6,
+    "gridX": 52,
+    "gridY": 52,
+    "cell": 100,
+    "width": 704,
+    "height": 770
+   }
+  }
+ },
  "about": "One frame per theme, drawn for several grid sizes. The grid's top-left cell starts at (gridX, gridY) in the frame's own units; a cell is 100 units, the same as the food art. Other sizes: python _src/make_art.py makes them from BOX_SIZES."
 }

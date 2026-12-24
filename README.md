@@ -1,4 +1,4 @@
-# Bento Box
+# Snug Lunch
 
 A cozy, untimed packing puzzle for the Cozy Arcade. A friend from the cast asks for a lunch, and you fit every food into the box: drag foods in from the tray, tap to turn them, and fill every square with nothing left over. Foods can't cross the little walls between compartments.
 

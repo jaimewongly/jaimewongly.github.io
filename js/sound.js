@@ -1,4 +1,4 @@
-// Bento Box: soft, cozy sounds made with the Web Audio API (no sound files). Copied from Ducks Ahoy! with its
+// Snug Lunch: soft, cozy sounds made with the Web Audio API (no sound files). Copied from Ducks Ahoy! with its
 // measured loudness levels; the water sounds are left in, unused, so the levels stay as measured.
 // Everything runs through one quiet master gain, a gentle low-pass filter, then the house compressor and limiter.
 window.SND = (() => {
@@ -218,6 +218,8 @@ window.SND = (() => {
     // a rubber duck plopping down: a little "bloop" and a ripple
     plop(at = 0) { lab(LAB_LEVEL.plop, (v) => { v.tone({ f: 880, to: 280, glide: 0.12, dur: 0.16, vol: 0.1, lp: 2200 }); v.noise({ at: 0.06, filter: "lowpass", f: 1500, to: 400, dur: 0.18, vol: 0.06 }); }, at); },
     // a rubber duck squeak
+    // a soft crunchy bite for the eating win: a little low thump and two quick crumbly bursts
+    chomp(at = 0) { lab(LAB_LEVEL.plop, (v) => { v.tone({ f: 300, to: 180, glide: 0.06, dur: 0.08, vol: 0.09, type: "triangle", lp: 1200 }); v.noise({ at: 0.01, filter: "bandpass", f: 1800, dur: 0.06, vol: 0.07, q: 1.4 }); v.noise({ at: 0.09, filter: "bandpass", f: 2300, dur: 0.05, vol: 0.05, q: 1.4 }); }, at); },
     squeak(at = 0) { lab(LAB_LEVEL.squeak, (v) => { v.tone({ f: 1100, to: 1600, glide: 0.07, dur: 0.14, vol: 0.06, type: "triangle", lp: 3000, vib: [24, 30] }); }, at); },
     // a soft boat horn: two warm notes together
     toot(at = 0) { lab(LAB_LEVEL.toot, (v) => { [LN.G3, LN.D4].forEach((f) => v.tone({ f, dur: 0.42, vol: 0.06, type: "triangle", lp: 900, attack: 0.04, vib: [5, 2] })); }, at); },
