@@ -508,8 +508,11 @@
     const list = boardList(); if (!list.length) return false;
     bPages = boardPages(list); bAt = 0;
     board = document.createElement("div");
+    // the dialog is the whole dimmed overlay, not the board: the app (cozy-arcade-app's app-bridge.js) pads a dialog
+    // clear of the notch and lets it scroll, and a board that scrolled would clip its own sign and X
     board.className = "nb-dim"; board.id = "board";
-    board.innerHTML = `<div class="nb" role="dialog" aria-modal="true" aria-labelledby="nb-h" tabindex="-1">
+    board.setAttribute("role", "dialog"); board.setAttribute("aria-modal", "true"); board.setAttribute("aria-labelledby", "nb-h");
+    board.innerHTML = `<div class="nb" tabindex="-1">
       <h2 class="nb-sign" id="nb-h"><b>New games!</b><small>posted by the Town Hall</small></h2>
       <button type="button" class="nb-x" data-bclose aria-label="Close the notice board">${X}</button>
       <div class="nb-cork"><div class="nb-notes"></div><div class="nb-foot"></div></div></div>
