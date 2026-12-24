@@ -339,6 +339,15 @@ window.PZ = (() => {
       return { box, pieces: solution.map((p) => p.fp), tray, solution, seed, label: key };
     } catch (e) { return null; }
   }
+  // Easy, Medium and Hard (Jaime, 2026-12-23): each is endless inside its own part of the ramp, so boxes never get
+  // harder forever. The first boxes of a band walk up its steps once; after that each box takes a step of the band at
+  // random (from its seed), so they vary gently and never climb past the band.
+  const BANDS = { easy: [0, 6], medium: [7, 13], hard: [14, 19] };
+  function bandStep(band, n, seed) {
+    const [lo, hi] = BANDS[band] || BANDS.easy, len = hi - lo + 1;
+    return n < len ? lo + n : lo + Math.floor(rng((seed ^ 0x5bd1e995) >>> 0)() * len);
+  }
+  const bandBox = (pack, band, n, seed) => boxFor(pack, bandStep(band, n, seed), seed);
   // the menu's picture of each pack: of the pool's middle-sized boxes (steps 8 to 10), the one with the most kinds of
   // food and the fewest repeats, so the card shows off the lunch (the same box every time)
   const sampleCache = {};
@@ -396,6 +405,6 @@ window.PZ = (() => {
     return Object.assign(build(rows, [lo, hi], pool, seed >>> 0, "endless:" + seed), { pack: pk, i: -1, mode: "endless", size: sz });
   }
 
-  return { FOOT, size, turned, ways, makeBox, fits, at, solve, level, endless, box: boxFor, sample, rampStep, RAMP_LEN: RAMP.length,
+  return { FOOT, size, turned, ways, makeBox, fits, at, solve, level, endless, box: boxFor, bandBox, bandStep, BANDS: Object.keys(BANDS), sample, rampStep, RAMP_LEN: RAMP.length,
     _make: (pack, step, seed) => { const [shape, lo, hi, tier] = RAMP[step]; return build(S[shape] || PACK_SHAPES[pack][shape], [lo, hi], poolFor(pack, tier), seed >>> 0, pack + ":" + step, needFor(pack, step)); }, PACKS, PACK_FOOT, COUNT, rng, hash, bake, _gen: (pack, i) => { const [shape, lo, hi, tier] = RAMP[i]; return build(S[shape] || PACK_SHAPES[pack][shape], [lo, hi], poolFor(pack, tier), hash(pack + ":" + i), pack + ":" + i, needFor(pack, i)); } };
 })();

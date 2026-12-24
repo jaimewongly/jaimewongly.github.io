@@ -2,7 +2,7 @@
 
 A cozy, untimed packing puzzle for the Cozy Arcade. A friend from the cast asks for a lunch, and you fit every food into the box: drag foods in from the tray, tap to turn them, and fill every square with nothing left over. Foods can't cross the little walls between compartments.
 
-- **Six kinds of lunch, every one endless:** Bento, Comfort food, Fair food, Breakfast, Picnic and Korean BBQ. Each lunch counts its boxes up forever: the first twenty grow from three foods in a little box to eleven in a big one, and after that the big boxes take turns. The foods take turns too, so every food the artist drew keeps turning up.
+- **Six kinds of lunch, every one endless:** Bento, Comfort food, Fair food, Breakfast, Picnic and Korean BBQ. Each lunch has three chips, **Easy, Medium and Hard**, each its own endless run inside one part of the old twenty-box ramp (Easy: the little boxes, Hard: the big ones), with its own count and its own box in progress. A band's first boxes walk up its steps, then each box picks one of them, so it never gets harder past the band. The foods take turns too, so every food the artist drew keeps turning up.
 - **The menu** (`menu.html`, the book button): every food drawn large, lunch by lunch, with each lunch's own little packed box and how many you've packed.
 - **Who you pack for:** pick a friend from the whole cast, or "Surprise me". They wear their closet outfit, and when the box is full they say thank you in one of two long win shows (tap to skip). Each friend you've packed for gets a polaroid on the string at the top.
 - Hint, Undo and Unpack are always there. No timers, no streaks and no wrong answers. Progress saves on the device and it plays offline.

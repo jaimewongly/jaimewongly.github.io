@@ -16,24 +16,29 @@
   function load() {
     let s = null; try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { s = null; }
     if (!isObj(s)) s = {};
-    // box: how many boxes of each lunch you've packed (every lunch is endless); turns: how many foods of each shape
-    // the lunch has served, so the run takes turns through every drawing
-    const out = { opts: { sound: true, lift: true }, seenHelp: !!s.seenHelp, friend: "surprise", last: null, photos: [], box: {}, turns: {}, winIdx: 0, game: null };
+    // every lunch is endless, at Easy, Medium or Hard. box: boxes packed, by "lunch:band"; band: the band last picked
+    // for each lunch (Easy to start); games: the box left half packed in each lunch and band (game is the latest one);
+    // turns: how many foods of each shape the lunch has served, so the run takes turns through every drawing
+    const out = { opts: { sound: true, lift: true }, seenHelp: !!s.seenHelp, friend: "surprise", last: null, photos: [], box: {}, band: {}, games: {}, turns: {}, winIdx: 0, game: null };
     if (isObj(s.opts)) for (const k of ["sound", "lift"]) if (typeof s.opts[k] === "boolean") out.opts[k] = s.opts[k];
     if (typeof s.friend === "string" && (s.friend === "surprise" || ID.test(s.friend))) out.friend = s.friend;
     if (typeof s.last === "string" && ID.test(s.last)) out.last = s.last;
     if (Array.isArray(s.photos)) out.photos = [...new Set(s.photos.filter((p) => typeof p === "string" && ID.test(p)))].slice(0, 60);
     for (const p of PACKS) {
-      if (isObj(s.box) && Number.isInteger(s.box[p]) && s.box[p] >= 0) out.box[p] = Math.min(s.box[p], 1e6);
-      else if (isObj(s.done) && Array.isArray(s.done[p])) out.box[p] = new Set(s.done[p].filter((i) => Number.isInteger(i) && i >= 0 && i < 20)).size;   // the old fixed boxes
+      for (const bd of PZ.BANDS) { const k = p + ":" + bd; if (isObj(s.box) && Number.isInteger(s.box[k]) && s.box[k] >= 0) out.box[k] = Math.min(s.box[k], 1e6); }
+      // older saves: one count per lunch (or the old fixed boxes), carried over into Easy
+      const old = isObj(s.box) && Number.isInteger(s.box[p]) ? s.box[p] : isObj(s.done) && Array.isArray(s.done[p]) ? new Set(s.done[p].filter((i) => Number.isInteger(i) && i >= 0 && i < 20)).size : 0;
+      if (old > 0 && out.box[p + ":easy"] === undefined) out.box[p + ":easy"] = Math.min(old, 1e6);
+      if (isObj(s.band) && PZ.BANDS.includes(s.band[p])) out.band[p] = s.band[p];
+      if (isObj(s.games)) for (const bd of PZ.BANDS) { const g = s.games[p + ":" + bd]; if (goodGame(g) && g.pack === p && g.band === bd) out.games[p + ":" + bd] = g; }
       if (isObj(s.turns) && isObj(s.turns[p])) { const t = {}; for (const fp in s.turns[p]) if (PZ.FOOT[fp] && Number.isInteger(s.turns[p][fp]) && s.turns[p][fp] >= 0) t[fp] = Math.min(s.turns[p][fp], 1e7); out.turns[p] = t; }
     }
     if (Number.isInteger(s.winIdx) && s.winIdx >= 0) out.winIdx = s.winIdx;
-    if (goodGame(s.game)) out.game = s.game;
+    if (goodGame(s.game) && out.games[s.game.pack + ":" + s.game.band]) out.game = out.games[s.game.pack + ":" + s.game.band];
     return out;
   }
   function goodGame(g) {
-    if (!isObj(g) || g.mode !== "box" || !PACKS.includes(g.pack) || typeof g.friend !== "string" || !ID.test(g.friend)) return false;
+    if (!isObj(g) || g.mode !== "box" || !PACKS.includes(g.pack) || !PZ.BANDS.includes(g.band) || typeof g.friend !== "string" || !ID.test(g.friend)) return false;
     if (!(Number.isInteger(g.i) && g.i >= 0 && Number.isInteger(g.seed) && g.seed >= 0)) return false;
     if (!Array.isArray(g.foods) || !g.foods.every((f) => typeof f === "string" && f.length < 50)) return false;
     return Array.isArray(g.pieces) && g.pieces.every((p) => isObj(p) && Number.isInteger(p.r) && typeof p.on === "boolean" && Number.isInteger(p.x) && Number.isInteger(p.y));
@@ -172,7 +177,10 @@
   });
 
   // ---------------- the menu: who you're packing for, then what kind of lunch ----------------
-  const levelOf = (g) => PZ.box(g.pack, g.i, g.seed);
+  const levelOf = (g) => PZ.bandBox(g.pack, g.band, g.i, g.seed);
+  const BAND_NAME = { easy: "Easy", medium: "Medium", hard: "Hard" };
+  const bandOf = (p) => S.band[p] || "easy";
+  const keyOf = (p, bd) => p + ":" + bd;
   const newSeed = () => (Math.random() * 2 ** 31) | 0;
   // a solved box, each piece wearing the food it has in play
   function solvedPieces(lv, foods) {
@@ -189,24 +197,31 @@
   function drawMenu() {
     drawPanel();
     $("contBtn").hidden = !S.game;
-    if (S.game) $("contBtn").textContent = `Carry on: ${T[S.game.pack].name}, box ${S.game.i + 1}`;
+    if (S.game) $("contBtn").textContent = `Carry on: ${T[S.game.pack].name}, ${BAND_NAME[S.game.band].toLowerCase()} box ${S.game.i + 1}`;
     // each lunch's card: a little box packed with that lunch's real foods (drawn once the art has loaded; until then
     // the box waits empty, never with stand-in blocks)
     const ready = ART.hasArt();
     $("packs").innerHTML = PACKS.map((p) => {
-      const n = S.box[p] || 0, lv = PZ.sample(p), foods = ART.foodsFor(lv, {});
-      const going = S.game && S.game.pack === p;
-      return `<button class="pack" data-p="${p}" style="--pk:${T[p].card}"><span class="pk-art">${ART.box(lv, { pieces: ready ? solvedPieces(lv, foods) : [], ledge: false })}</span>` +
-        `<span class="pk-name">${T[p].name}</span><span class="pk-tag">${T[p].tag}</span>` +
-        `<span class="pk-done">${going ? `Box ${S.game.i + 1}, half packed` : n ? `${HOUSE_ICONS.svg("check")} Box ${n + 1} next` : "Start with box 1"}</span></button>`;
+      const bd = bandOf(p), key = keyOf(p, bd), n = S.box[key] || 0, lv = PZ.sample(p), foods = ART.foodsFor(lv, {}), going = S.games[key];
+      // the card opens the lunch; the chips under it pick Easy, Medium or Hard (each its own endless run)
+      return `<div class="pack" style="--pk:${T[p].card}"><button class="pk-go" data-p="${p}" aria-label="${esc(T[p].name)}, ${BAND_NAME[bd]}: ${going ? `carry on box ${going.i + 1}` : `box ${n + 1}`}">` +
+        `<span class="pk-art">${ART.box(lv, { pieces: ready ? solvedPieces(lv, foods) : [], ledge: false })}</span>` +
+        `<span class="pk-name">${T[p].name}</span><span class="pk-tag">${T[p].tag}</span></button>` +
+        `<span class="pk-bands" role="radiogroup" aria-label="How hard, for ${esc(T[p].name)}">${PZ.BANDS.map((b) => `<button class="chip" role="radio" data-p="${p}" data-b="${b}" aria-checked="${b === bd}">${BAND_NAME[b]}</button>`).join("")}</span>` +
+        `<span class="pk-done">${going ? `Box ${going.i + 1}, half packed` : n ? `${HOUSE_ICONS.svg("check")} Box ${n + 1} next` : "Start with box 1"}</span></div>`;
     }).join("");
   }
   // a lunch goes on forever: its next box, or the one you left half packed
   function openPack(p) {
-    if (S.game && S.game.pack === p) { resumeGame(S.game); return; }
-    startGame({ pack: p, i: S.box[p] || 0 });
+    const bd = bandOf(p), key = keyOf(p, bd);
+    if (S.games[key]) { resumeGame(S.games[key]); return; }
+    startGame({ pack: p, band: bd, i: S.box[key] || 0 });
   }
-  $("packs").addEventListener("click", (e) => { const b = e.target.closest(".pack"); if (b) openPack(b.dataset.p); });
+  $("packs").addEventListener("click", (e) => {
+    const c = e.target.closest(".pk-bands .chip");
+    if (c) { S.band[c.dataset.p] = c.dataset.b; save(); drawMenu(); SND.pick(); const n = document.querySelector(`.pk-bands .chip[data-p="${c.dataset.p}"][data-b="${c.dataset.b}"]`); if (n) n.focus({ preventScroll: true }); return; }
+    const b = e.target.closest(".pk-go"); if (b) openPack(b.dataset.p);
+  });
   $("contBtn").addEventListener("click", () => { if (S.game) resumeGame(S.game); });
   $("chooseBtn").addEventListener("click", openPals);
   $("surpriseBtn").addEventListener("click", () => { S.friend = S.friend === "surprise" ? (S.last || CAST[0].id) : "surprise"; save(); drawPanel(); SND.pick(); });
@@ -232,7 +247,7 @@
   let G = null;   // { lv, mode, pack, i, seed, size, friend, foods, pieces: [{ fp, food, r, on, x, y, t }], undo, won, ask }
   function startGame(spec) {
     const friend = chooseFriend(); S.last = friend;
-    const g = { mode: "box", pack: PACKS.includes(spec.pack) ? spec.pack : "bento", i: Math.max(0, spec.i | 0), seed: Number.isInteger(spec.seed) ? spec.seed : newSeed(), friend };
+    const g = { mode: "box", pack: PACKS.includes(spec.pack) ? spec.pack : "bento", band: PZ.BANDS.includes(spec.band) ? spec.band : "easy", i: Math.max(0, spec.i | 0), seed: Number.isInteger(spec.seed) ? spec.seed : newSeed(), friend };
     let lv;
     try { lv = levelOf(g); } catch (e) { return; }
     g.pieces = lv.tray.map((p) => ({ r: p.r, on: false, x: 0, y: 0 }));
@@ -240,15 +255,15 @@
     const turns = S.turns[g.pack] || (S.turns[g.pack] = {});
     g.foods = ART.hasArt() ? ART.foodsFor(lv, turns) : [];
     if (g.foods.length) lv.tray.forEach((p) => { turns[p.fp] = (turns[p.fp] || 0) + 1; });
-    S.game = g; save();
+    S.game = S.games[keyOf(g.pack, g.band)] = g; S.band[g.pack] = g.band; save();
     resumeGame(g);
   }
   function resumeGame(g) {
-    let lv; try { lv = levelOf(g); } catch (e) { S.game = null; save(); drawMenu(); return; }
+    let lv; try { lv = levelOf(g); } catch (e) { delete S.games[keyOf(g.pack, g.band)]; S.game = null; save(); drawMenu(); return; }
     if (g.pieces.length !== lv.tray.length) g.pieces = lv.tray.map((p) => ({ r: p.r, on: false, x: 0, y: 0 }));
     if (!Array.isArray(g.foods) || g.foods.length !== lv.tray.length) g.foods = ART.hasArt() ? ART.foodsFor(lv, S.turns[g.pack] || {}) : [];
     const foods = g.foods.length ? g.foods : ART.foodsFor(lv, S.turns[g.pack] || {});
-    G = { lv, mode: "box", pack: g.pack, i: g.i, seed: g.seed, friend: g.friend, foods, undo: [], won: false, seq: 0,
+    G = { lv, mode: "box", pack: g.pack, band: g.band, i: g.i, seed: g.seed, friend: g.friend, foods, undo: [], won: false, seq: 0,
       pieces: lv.tray.map((p, k) => ({ fp: p.fp, food: foods[k], r: ((g.pieces[k].r % 4) + 4) % 4, on: g.pieces[k].on, x: g.pieces[k].x, y: g.pieces[k].y, t: 0 })) };
     // a saved board that no longer fits (it shouldn't happen) is simply unpacked
     const filled = new Set();
@@ -262,7 +277,9 @@
   }
   function persist() {
     if (!G) return;
-    S.game = G.won ? null : { mode: "box", pack: G.pack, i: G.i, seed: G.seed, friend: G.friend, foods: G.foods.filter((f) => !f.startsWith("ph:")).length === G.foods.length ? G.foods : [], pieces: G.pieces.map((p) => ({ r: p.r, on: p.on, x: p.x, y: p.y })) };
+    const key = keyOf(G.pack, G.band);
+    S.game = G.won ? null : { mode: "box", pack: G.pack, band: G.band, i: G.i, seed: G.seed, friend: G.friend, foods: G.foods.filter((f) => !f.startsWith("ph:")).length === G.foods.length ? G.foods : [], pieces: G.pieces.map((p) => ({ r: p.r, on: p.on, x: p.x, y: p.y })) };
+    if (S.game) S.games[key] = S.game; else delete S.games[key];
     save();
   }
   function toMenu() {
@@ -277,7 +294,7 @@
     $("who").innerHTML = headSvg(G.friend);
     $("who").setAttribute("aria-label", `Packing for ${nameOf(G.friend)}. Tap to choose someone else`);
     say(`For ${nameOf(G.friend)}: "${G.ask}"`, pop);
-    $("boxline").textContent = `${T[G.pack].name} · box ${G.i + 1}`;
+    $("boxline").textContent = `${T[G.pack].name} · ${BAND_NAME[G.band]} · box ${G.i + 1}`;
   }
   function say(text, pop) {
     const b = $("say"); b.textContent = text;
@@ -605,7 +622,9 @@
     G.won = true;
     SND.buzz("medium", 0.05);     // the box is full (50 ms after the snap's buzz, so the 40 ms throttle keeps both)
     const g = G;
-    S.box[G.pack] = Math.max(S.box[G.pack] || 0, G.i + 1);
+    const key = keyOf(G.pack, G.band);
+    S.box[key] = Math.max(S.box[key] || 0, G.i + 1);
+    delete S.games[key];
     const newPhoto = !S.photos.includes(G.friend);
     if (newPhoto) S.photos.push(G.friend);
     S.game = null; save();
@@ -656,7 +675,7 @@
   function next() {
     closeEnd();
     if (!G) return;
-    startGame({ pack: G.pack, i: S.box[G.pack] || G.i + 1 });
+    startGame({ pack: G.pack, band: G.band, i: S.box[keyOf(G.pack, G.band)] || G.i + 1 });
   }
   $("nextBtn").addEventListener("click", next);
   $("miniNext").addEventListener("click", next);
