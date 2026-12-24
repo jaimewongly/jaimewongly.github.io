@@ -242,7 +242,9 @@ window.SND = (() => {
     // a new best: "Horn Orchestra", Jaime's Sound Lab pick (js/winsound.js), every vehicle in town honking
     // along. It plays into the master volume, so the sound switch and the limiter apply; stopNewBest() fades it.
     newBest() {
-      buzz("medium");   // the town's horns strike up
+      // the town's horns strike up, the fanfare's kick, its long TAAA, and everyone together with the cymbal
+      // (js/winsound.js: s = 0.8, s + 0.4, top = s + 0.95)
+      [["medium", 0], ["medium", 0.8], ["light", 1.2], ["heavy", 1.75]].forEach(([k, at]) => buzz(k, at));
       const c = ensure(); if (!c || !master || !window.WinSound) return;
       if (fanfare) fanfare.stop();
       fanfare = WinSound.play(c, master, NEW_BEST_GAIN);
