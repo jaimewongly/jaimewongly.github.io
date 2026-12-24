@@ -152,22 +152,34 @@
 
   /* ---------- layout ---------- */
   // wide screens (see the side-panel rule in style.css): the controls sit on the left, the board fills the height
-  const wide = () => matchMedia('(min-width: 900px) and (min-height: 560px)').matches;
+  // (iPad, 2026-12-23: only when held sideways; an iPad held upright gets the tall single column with a big board)
+  const wide = () => matchMedia('(min-width: 900px) and (min-height: 560px) and (orientation: landscape)').matches;
+  const tablet = () => matchMedia('(min-width: 700px) and (min-height: 700px)').matches;
   function layout() {
     if (wide()) {
       const n = p ? p.n : 7, W = document.documentElement.clientWidth;
       const hf = document.querySelector('.app > .hf'), plate = hf ? Math.ceil(hf.getBoundingClientRect().height) + 14 : 0;   // the title plate sits above the board here
-      const bw = Math.floor(Math.max(300, Math.min(window.innerHeight - 76 - plate, W - 400 - 40 - 64, n * 96, 760)));
+      const cs = getComputedStyle($('app')), padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+      // iPads and big screens: bigger squares, up to the full height (padding includes the notch and home bar)
+      const bw = Math.floor(Math.max(300, Math.min(window.innerHeight - padY - 28 - plate, W - (tablet() ? 508 : 440) - 16 - padX, n * (tablet() ? 140 : 96), tablet() ? 860 : 760)));
       document.documentElement.style.setProperty('--bw', bw + 'px');
       if (p) board.setPx(bw);
       return;
     }
     const narrow = document.documentElement.clientWidth <= 420;
     const pad = narrow ? 14 : 20;
-    const vw = Math.min(document.documentElement.clientWidth, 640) - 16 - pad;
-    const top = $('wrap').getBoundingClientRect().top + window.scrollY;
-    const room = window.innerHeight - top - 104 - pad;   // leave room for the buttons below
     const n = p ? p.n : 7;
+    const top = $('wrap').getBoundingClientRect().top + window.scrollY;
+    if (tablet()) {   // iPad held upright: the board grows to fill the width and the height left under the pickers
+      const vw = Math.min(document.documentElement.clientWidth - 64, 860) - pad;
+      const room = window.innerHeight - top - 150 - parseFloat(getComputedStyle($('app')).paddingBottom) - pad;   // the bigger buttons and tip below
+      const bw = Math.floor(Math.max(300, Math.min(860, n * 130, vw, room)));
+      document.documentElement.style.setProperty('--bw', bw + 'px');
+      if (p) board.setPx(bw);
+      return;
+    }
+    const vw = Math.min(document.documentElement.clientWidth, 640) - 16 - pad;
+    const room = window.innerHeight - top - 104 - pad;   // leave room for the buttons below
     // big enough to drag comfortably, but never giant squares on a small board
     const bw = Math.floor(Math.max(240, Math.min(580, n * 76, vw, Math.max(room, Math.min(vw, 330)))));
     document.documentElement.style.setProperty('--bw', bw + 'px');

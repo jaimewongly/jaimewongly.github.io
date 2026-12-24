@@ -32,7 +32,8 @@ body {
 }
 button { font-family: inherit; }
 
-.app { max-width: 640px; margin: 0 auto; padding: 18px 12px 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+/* the house top spacing (2026-12-23): the title plate starts 26px below the notch; the bottom clears the home bar */
+.app { max-width: 640px; margin: 0 auto; padding: max(26px, calc(env(safe-area-inset-top) + 26px)) max(12px, env(safe-area-inset-right)) max(18px, calc(env(safe-area-inset-bottom) + 8px)) max(12px, env(safe-area-inset-left)); display: flex; flex-direction: column; align-items: center; gap: 10px; }
 
 .top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -100,12 +101,13 @@ button.modecard[aria-checked="true"]::after {
 .toast { position: fixed; left: 50%; top: 70%; transform: translate(-50%, 12px); background: var(--card); border: 2px solid var(--outline); border-radius: 18px; padding: 10px 16px; font-size: 15px; font-weight: 500; box-shadow: 0 4px 0 var(--btn-lip); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 20; max-width: min(92vw, 420px); text-align: center; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-/* wide screens: controls in a side panel on the left, the board as big as the window allows */
-@media (min-width: 900px) and (min-height: 560px) {
+/* wide screens held sideways: controls in a side panel on the left, the board as big as the window allows */
+@media (min-width: 900px) and (min-height: 560px) and (orientation: landscape) {
   .app {
     max-width: none; min-height: 100vh; display: grid; grid-template-columns: 400px auto;
     grid-template-rows: auto auto auto auto auto 1fr; column-gap: 40px; row-gap: 14px;
-    justify-content: center; align-content: center; justify-items: stretch; padding: 24px 24px;
+    justify-content: center; align-content: center; justify-items: stretch;
+    padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right));
   }
   .top, .pickers, .status, .tools, .hint { grid-column: 1; }
   .pickers { max-width: none; }
@@ -157,7 +159,7 @@ button.modecard[aria-checked="true"]::after {
 .winbest { font-weight: 600; color: var(--pink); }
 
 @media (max-width: 420px) {
-  .app { padding-top: 12px; gap: 8px; }
+  .app { gap: 8px; }
   h1 { font-size: 23px; }
   .sub { font-size: 12px; }
   .logo { width: 40px; height: 40px; }
@@ -184,10 +186,40 @@ button.modecard[aria-checked="true"]::after {
 }
 
 /* house title plate: on wide screens it spans both columns, centred over the whole page */
-@media (min-width: 900px) and (min-height: 560px) {
+@media (min-width: 900px) and (min-height: 560px) and (orientation: landscape) {
   .app { grid-template-rows: auto auto auto auto auto auto 1fr; }
   .app > .hf { grid-column: 1 / -1; grid-row: 1; }
   .boardwrap { grid-row: 2 / 8; }
+}
+
+/* the house frame's own top padding steps aside for the page's 26px (see .app) */
+.app > .hf { padding-top: 0; }
+
+/* ---------- iPad and big screens (2026-12-23): bigger buttons and text beside the bigger board ---------- */
+@media (min-width: 700px) and (min-height: 700px) {
+  .app { max-width: 900px; gap: 12px; }
+  .pickers { max-width: 580px; gap: 9px; }
+  button { font-size: 18px; padding: 10px 20px; }
+  .tools button { min-height: 50px; }
+  button.icon.small { width: 42px; height: 42px; font-size: 26px; }
+  button.modecard { padding: 9px 12px 10px; }
+  .mc-name { font-size: 18.5px; }
+  .mc-desc { font-size: 14px; }
+  .optlabel { width: 90px; font-size: 15.5px; }
+  .seg button { padding: 8px 14px; font-size: 17px; }
+  .levelname { min-width: 190px; }
+  .status { font-size: 16.5px; }
+  .timer { font-size: 21px; }
+  .hint { font-size: 15.5px; }
+  .dialog h2 { font-size: 28px; }
+  .wincard { width: min(470px, 100%); }
+  .winmochi { width: 140px; height: 140px; }
+  .wincard p { font-size: 18.5px; }
+  .tools { gap: 10px; }
+}
+@media (min-width: 900px) and (min-height: 700px) and (orientation: landscape) {
+  .app { max-width: none; grid-template-columns: 460px auto; column-gap: 48px; }
+  .hint { font-size: 16px; }
 }
 
 /* Yellow gingham background (Jaime's pick, 2026-12-20): warm gingham with paw prints, yarn balls and pink and yellow hearts. */
