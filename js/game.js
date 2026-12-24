@@ -162,7 +162,7 @@
     if (v.rush && !v.stopped) return;
     v.stopped = false; v.waited = 0; v.lineWait = 0;
     v.rush = true;
-    SND.beep(v.kind);
+    SND.beep(v.kind); SND.buzz("select");
   }
 
   // the gap a vehicle keeps behind the one ahead in its lane
@@ -186,7 +186,7 @@
     if (stage < L.stages.length && score >= L.stages[stage].score) {
       const g = L.stages[stage++], fresh = g.lane === 0;
       laneAge[g.road][g.lane] = 0;
-      ground = null; SND.road(); toast(fresh ? "A new road is open!" : "A new lane is open!");
+      ground = null; SND.road(); SND.buzz("light"); toast(fresh ? "A new road is open!" : "A new lane is open!");
       setHint(fresh ? "New road! Keep an eye on every crossing." : "The cones are gone: a new lane is open at the same crossing.");
       hud();
     }
@@ -258,7 +258,7 @@
       return !gone;
     });
     const got = before - cars.length;
-    if (got) { score += got; SND.through(); hud(true); }
+    if (got) { score += got; SND.through(); SND.buzz("light"); hud(true); }
     // bumps: only vehicles crossing each other's paths can meet
     for (let i = 0; i < cars.length; i++) for (let j = i + 1; j < cars.length; j++) {
       const a = cars[i], b = cars[j];
@@ -271,7 +271,7 @@
     state = "over";
     a.mood = b.mood = "dizzy"; a.speed = b.speed = 0;
     crash = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, t: 0 };
-    SND.crash(); SND.hum(0, 0);
+    SND.crash(); SND.buzz("light"); SND.hum(0, 0);
     if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(60);
     const prev = S.bests[S.layout], isBest = score > prev, first = !S.rounds;
     if (isBest) S.bests[S.layout] = score;
@@ -503,6 +503,7 @@
       const v = st.first || hit(x, y);
       if (!v) return;
       v.stopped = !v.stopped; v.waited = 0; v.rush = false;
+      SND.buzz("select");
       if (v.stopped) SND.squeak(); else { SND.go(v.heavy || v.kind === "bus"); v.go = nextCrossing(v); }
       tipped.stop = true;
     } else if (st.done.size) {
@@ -554,6 +555,7 @@
     $("over-best").innerHTML = big ? `You beat your old best of ${prev}` : isBest ? `<span class="nb">${first ? "Your first round!" : "New best score!"}</span>` : `Best ${S.bests[S.layout]}`;
     renderModes();
     if (isBest && !big) SND.win(0.2);   // after the show Horn Orchestra was the fanfare
+    if (big) SND.buzz("success");     // the new-best show lands on its card
     showCard("over-card");
     setHint(big ? "A new best! Everyone is fine, just a little dizzy." : "Bonk! Nobody is hurt, just a little dizzy.");
   }

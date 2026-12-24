@@ -168,7 +168,18 @@ window.SND = (() => {
     return hum;
   }
 
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts: lab() notes start at currentTime + 0.01 + at. Buzzes follow their own
+  // switch, not the sound switch, so they sit before any early return.
+  const OFFSET = 0.01;
+  function buzz(kind, at = 0) {
+    if (!window.cozyHaptic) return;
+    const ms = Math.round((OFFSET + at) * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
+
   return {
+    buzz,
     get on() { return on; },
     set(v) {
       on = !!v;
@@ -231,6 +242,7 @@ window.SND = (() => {
     // a new best: "Horn Orchestra", Jaime's Sound Lab pick (js/winsound.js), every vehicle in town honking
     // along. It plays into the master volume, so the sound switch and the limiter apply; stopNewBest() fades it.
     newBest() {
+      buzz("medium");   // the town's horns strike up
       const c = ensure(); if (!c || !master || !window.WinSound) return;
       if (fanfare) fanfare.stop();
       fanfare = WinSound.play(c, master, NEW_BEST_GAIN);
@@ -260,6 +272,8 @@ window.SND = (() => {
     tap() { lab(LAB_LEVEL.tap, (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: "triangle", lp: 3200, attack: 0.002 })); },
     // a new best score: "Music-Box Sky" from the Sound Lab
     win(t = 0) {
+      // the music-box tune's strong beats: first note, the middle downbeat, the second phrase, the last note
+      [["medium", 0.04], ["light", 0.3], ["medium", 0.65], ["medium", 1.0]].forEach(([k, at]) => buzz(k, t + at));
       lab(LAB_LEVEL.win, (v) => [[LN.E6, 0], [LN.D6, 0.15], [LN.C6, 0.3], [LN.G5, 0.45], [LN.C6, 0.65], [LN.E6, 0.8], [LN.G6, 1.0]]
         .forEach(([f, at]) => v.bell({ at, f, vol: 0.1, parts: LINST.musicBox, wet: 0.35 })), t);
     },
