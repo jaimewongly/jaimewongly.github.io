@@ -188,3 +188,20 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
   #play.screen { grid-template-columns: auto 320px; }
   .win { padding-right: 348px; }
 }
+
+/* phones, upright: the menu fits the screen without the page scrolling; when the 30 Laundry days don't all fit,
+   that list scrolls inside its own card (same look, nothing shrinks) */
+@media (max-width: 699px) and (orientation: portrait) and (min-height: 640px) {
+  #menu.screen { height: 100dvh; min-height: 0; }
+  #menu .panel { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  #menu .panel > * { flex: none; }
+  #menu #levels { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -4px -6px; padding: 2px 4px 8px; }
+}
+
+/* comfier tap areas (2026-12-24): these small buttons look the same, but answer a finger a few pixels beyond their
+   edge, so each is about 40px to tap (the Size and Difficulty pills sit 6px apart, so they reach 37px) */
+.pills button, .admireBar .btn, #winAdmire, .opt { position: relative; }
+.pills button::after { content: ""; position: absolute; inset: -3px -2px; }
+.admireBar .btn::after { content: ""; position: absolute; inset: -3px -2px; }
+#winAdmire::after { content: ""; position: absolute; inset: -5px -2px; }
+.opt::after { content: ""; position: absolute; inset: -7px 0; }
