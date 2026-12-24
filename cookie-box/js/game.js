@@ -641,6 +641,8 @@
   $("give-btn").addEventListener("click", () => { if (fp && !done && box.some(Boolean)) giveBox(); });
 
   const wait = (ms) => new Promise((r) => setTimeout(r, reduced() ? Math.min(ms, 250) : ms));
+  // how long a friend takes to eat a whole box, on every box size (Jaime: the same length everywhere, never rushed)
+  const EAT_MS = 1700;
   // which Make your own box is being eaten: a trip to another mode or box size mid-feast ends it there
   let giveTok = 0;
   async function giveBox() {
@@ -657,13 +659,14 @@
     if (gone()) return;
     $("friend").className = "friend bob";
     const bites = G.n > 6 ? 2 : 3;
-    for (let i = 0; i < G.n; i++) {
-      const el = cellEls[i], ck = el.querySelector("svg.ck");
-      if (!ck || !box[i]) continue;
+    // eating the whole box takes the same time however many cookies are in it (EAT_MS)
+    const eat = [...Array(G.n).keys()].filter((i) => cellEls[i].querySelector("svg.ck") && box[i]), per = EAT_MS / Math.max(1, eat.length);
+    for (const i of eat) {
+      const ck = cellEls[i].querySelector("svg.ck");
       const d = designOf(box[i]);
-      for (let j = 0; j < bites; j++) { bite(ck, d, j); SND.chomp(); await wait(95); if (gone()) return; }
+      for (let j = 0; j < bites; j++) { bite(ck, d, j); SND.chomp(); await wait(per * 0.76 / bites); if (gone()) return; }
       ck.classList.add("gone"); crumbBurst(ck.getBoundingClientRect(), d, 0.5, 0.5, 40);
-      await wait(90);
+      await wait(per * 0.24);
       if (gone()) return;
     }
     faceCrumbs();
@@ -807,13 +810,13 @@
     if (gone()) return;
     $("friend").className = "friend bob";
     const bites = G.n > 6 ? 2 : 3;                      // the same as Make your own
-    for (let i = 0; i < G.n; i++) {
-      const ck = cellEls[i].querySelector("svg.ck"), k = pos.indexOf(i);
-      if (!ck || k < 0) continue;
-      const d = puz.cookies[k];
-      for (let j = 0; j < bites; j++) { bite(ck, d, j); SND.chomp(); await wait(95); if (gone()) return; }
+    // eating the whole box takes the same time on every box size (EAT_MS): a bigger box is eaten a little faster
+    const eat = [...Array(G.n).keys()].filter((i) => cellEls[i].querySelector("svg.ck") && pos.indexOf(i) >= 0), per = EAT_MS / Math.max(1, eat.length);
+    for (const i of eat) {
+      const ck = cellEls[i].querySelector("svg.ck"), d = puz.cookies[pos.indexOf(i)];
+      for (let j = 0; j < bites; j++) { bite(ck, d, j); SND.chomp(); await wait(per * 0.76 / bites); if (gone()) return; }
       ck.classList.add("gone"); crumbBurst(ck.getBoundingClientRect(), d, 0.5, 0.5, 40);
-      await wait(90);
+      await wait(per * 0.24);
       if (gone()) return;
     }
     faceCrumbs();
