@@ -37,11 +37,6 @@ You can also switch the body between **Classic beads** (the default) and **Smoot
 Classic beads is a chain of separate little circles like my original version, where every snack pops another
 bead onto the tail. Beads work with every look (rainbow beads, galaxy beads...).
 
-## The original version
-
-My first version of this game (May 2025) is still here, just as it was:
-**https://jaimewongly.github.io/snack-snake/classic/** (the code is in [`classic/`](classic/)).
-
 ## How it's made
 
 - [`js/game.js`](js/game.js) runs the game. The snake moves one square at a time, but each frame
