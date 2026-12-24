@@ -138,6 +138,8 @@ dialog.sheet form { text-align: center; margin-top: 14px; }
 @media (max-width: 340px) { .hf { --hf-size-tight: 14.5px; --hf-tag-tight: 9px; } .hf .hf-plate { padding-left: 5px !important; padding-right: 5px !important; } .hf-orn { left: -19px; top: -19px; width: 27px; height: 27px; } }
 /* The house "Tap anywhere to bring the sound back" reminder: here it goes up under the header, over the score
    screen, so it never covers the friend's speech line (the house default is the bottom of the screen). */
-body .house-wake { bottom: auto; top: calc(env(safe-area-inset-top) + 94px); max-width: calc(100vw - 20px); box-sizing: border-box; }
-@media (min-width: 700px) { body .house-wake { top: calc(env(safe-area-inset-top) + 112px); } }
-@media (max-width: 340px) { body .house-wake { top: calc(env(safe-area-inset-top) + 86px); font-size: 14px; padding-left: 10px; padding-right: 10px; } }
+/* The place is the house kit's (data-banner="under-header"); only how far down it sits is set here. */
+:root { --house-wake-top: calc(env(safe-area-inset-top) + 94px); }
+body .house-wake { max-width: calc(100vw - 20px); box-sizing: border-box; }
+@media (min-width: 700px) { :root { --house-wake-top: calc(env(safe-area-inset-top) + 112px); } }
+@media (max-width: 340px) { :root { --house-wake-top: calc(env(safe-area-inset-top) + 86px); } body .house-wake { font-size: 14px; padding-left: 10px; padding-right: 10px; } }

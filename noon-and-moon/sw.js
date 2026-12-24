@@ -2,8 +2,8 @@
  * It only looks after this game's own folder (plus its font and game engine). When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "noon-and-moon-v";
-const CACHE = PREFIX + "19";
-const SHELL = [ "./", "css/house-frame.css", "css/style.css", "img/day.svg", "img/night.svg", "index.html", "js/art.js", "js/engine.js", "js/game.js", "../house/js/house-icons.js", "js/house-kit.js", "js/puzzles.js", "js/sound.js", "../house/js/winfx.js", "js/winsound.js" ];
+const CACHE = PREFIX + "20";
+const SHELL = [ "./", "css/house-frame.css", "css/style.css", "img/day.svg", "img/night.svg", "index.html", "js/art.js", "js/engine.js", "js/game.js", "../house/js/house-icons.js", "../house/js/house-kit.js", "js/puzzles.js", "js/sound.js", "../house/js/winfx.js", "js/winsound.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;
 const key = (url) => { const u = new URL(url, self.registration.scope); u.search = ""; u.hash = ""; return u.href; };

@@ -280,6 +280,7 @@ body.w-fair { --wall: #62bcb1; --wall-deep: #4ea69b; background-image: url("../i
 }
 
 /* The house "Tap anywhere to bring the sound back" reminder: in golf it sits up under the header, so it never covers
-   Restart hole and World map at the bottom (the house default). Golf only; the shared house-kit is unchanged. */
-body .house-wake { bottom: auto; top: calc(max(26px, calc(env(safe-area-inset-top) + 26px)) + 86px); }
-@media (orientation: landscape) and (max-height: 540px) { body .house-wake { top: calc(max(8px, env(safe-area-inset-top)) + 52px); } }
+   Restart hole and World map at the bottom (the house default). The place is the house kit's
+   (data-banner="under-header"); only how far down it sits is set here. */
+:root { --house-wake-top: calc(max(26px, calc(env(safe-area-inset-top) + 26px)) + 86px); }
+@media (orientation: landscape) and (max-height: 540px) { :root { --house-wake-top: calc(max(8px, env(safe-area-inset-top)) + 52px); } }

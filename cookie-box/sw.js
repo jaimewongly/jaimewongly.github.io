@@ -3,8 +3,8 @@
  * (../dress-up/js/visit.js), so customers keep their closet outfits with no internet. When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "cookie-box-v";
-const CACHE = PREFIX + "55";
-const SHELL = [ "./", "css/house-frame.css", "css/style.css", "index.html", "menu.html", "css/menu.css", "js/menu.js", "js/art.js", "js/cookies.js", "js/engine.js", "js/maker.js", "js/friends.js", "js/game.js", "js/visitors.js", "../house/js/house-icons.js", "js/house-kit.js", "js/sound.js", "../house/js/winfx.js", "js/winsound.js", "img/friends/big-top-meadow.png", "img/friends/kakuro.png", "img/friends/chess-pals.png", "img/friends/cozy-kitchen.png", "img/friends/little-lagoons.png", "img/friends/parcel-post.png", "img/friends/slitherlink.png", "img/friends/snowfall-stars.png", "img/friends/sock-drawer.png", "img/friends/teacup-cryptics.png", "img/friends/tile-garden.png", "img/friends/yarn-paws.png", "../dress-up/js/visit.js" ];
+const CACHE = PREFIX + "56";
+const SHELL = [ "./", "css/house-frame.css", "css/style.css", "index.html", "menu.html", "css/menu.css", "js/menu.js", "js/art.js", "js/cookies.js", "js/engine.js", "js/maker.js", "js/friends.js", "js/game.js", "js/visitors.js", "../house/js/house-icons.js", "../house/js/house-kit.js", "js/sound.js", "../house/js/winfx.js", "js/winsound.js", "img/friends/big-top-meadow.png", "img/friends/kakuro.png", "img/friends/chess-pals.png", "img/friends/cozy-kitchen.png", "img/friends/little-lagoons.png", "img/friends/parcel-post.png", "img/friends/slitherlink.png", "img/friends/snowfall-stars.png", "img/friends/sock-drawer.png", "img/friends/teacup-cryptics.png", "img/friends/tile-garden.png", "img/friends/yarn-paws.png", "../dress-up/js/visit.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;
 const key = (url) => { const u = new URL(url, self.registration.scope); u.search = ""; u.hash = ""; return u.href; };

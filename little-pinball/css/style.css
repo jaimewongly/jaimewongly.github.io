@@ -95,4 +95,4 @@ dialog.sheet form { display: flex; justify-content: center; margin: 0; }
 
 /* The house "Tap anywhere to bring the sound back" reminder: here it goes up under the header, over the chips,
    so it never covers the flippers or any of the table (the house default is the bottom of the screen). */
-body .house-wake { bottom: auto; top: calc(env(safe-area-inset-top) + 82px); }
+:root { --house-wake-top: calc(env(safe-area-inset-top) + 82px); }   /* used by the house kit: data-banner="under-header" */
