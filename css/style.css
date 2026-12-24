@@ -240,8 +240,8 @@ body[data-fit="cover"] .mini img { object-fit: cover; }
 /* toast */
 .toast {
   position: fixed;
-  left: 50%; top: 14px;
-  transform: translate(-50%, calc(-100% - 60px)); /* fully out of sight, shadow too */
+  left: 50%; top: max(14px, calc(env(safe-area-inset-top) + 12px));   /* under a notch: just below the status bar */
+  transform: translate(-50%, calc(-100% - 60px - env(safe-area-inset-top))); /* fully out of sight, shadow too */
   display: flex; align-items: center; gap: 8px;
   padding: 6px 16px 6px 8px;
   background: #fff;
