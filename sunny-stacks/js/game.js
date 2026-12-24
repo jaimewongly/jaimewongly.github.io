@@ -427,7 +427,9 @@
         document.addEventListener("click", finish, true);
         document.addEventListener("keydown", finish, true);
       }, 250);
-      trace(ui.board, path, 240, (n) => {
+      // the word spells itself out in the same 1.2 s however long it is (a short word no slower than 300 ms a letter)
+      const step = Math.min(300, 1200 / Math.max(1, path.length - 1));
+      trace(ui.board, path, step, (n) => {
         currentWord.textContent = word.slice(0, n);
         Sound.tok(n);
       }).then((whole) => {
