@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Town · Dress-Up Closet</title>
+<meta name="description" content="Pick how each building in the Cozy Arcade town looks.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Town">
+<meta property="og:description" content="Pick how each building in the Cozy Arcade town looks.">
+<meta property="og:url" content="https://jaimewongly.github.io/dress-up/town.html">
+<meta property="og:image" content="https://jaimewongly.github.io/dress-up/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Town">
+<meta name="twitter:description" content="Pick how each building in the Cozy Arcade town looks.">
+<meta name="twitter:image" content="https://jaimewongly.github.io/dress-up/og-image.jpg">
+<meta name="theme-color" content="#fdf3e7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 9a3 3 0 1 1 3 3l-3 2' fill='none' stroke='%237a4e32' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M20 14 L4 27 Q3 30 6 30 H34 Q37 30 36 27 Z' fill='%23f9dfb0' stroke='%237a4e32' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/house-frame.css?v=20261224ipad">
+<style>
+  /* Town: the closet's berry title */
+  .hf { --hf-title: #c0567a; --hf-shadow: #ecd3bf; }
+</style>
+<link rel="stylesheet" href="css/style.css?v=20261224qc">
+<script src="js/house-kit.js?v=20261224a"></script>
+</head>
+<body class="wp-rosette">
+<div id="app">
+  <header class="hf">
+    <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a></div>
+    <h1 class="hf-plate"><span class="hf-name">Town</span><span class="hf-tag">swap the arcade's buildings</span></h1>
+    <div class="hf-side hf-r"><button class="hf-btn snd" id="snd" aria-label="Sound"></button></div>
+  </header>
+  <nav class="ctabs" id="ctabs" data-here="town" aria-label="Closet"><a class="ct" data-tab="friends" href="./">Friends</a><a class="ct" data-tab="wall" href="photo-wall.html">Photo wall</a><a class="ct on" data-tab="town" href="town.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3,21 V11 L8,6 L13,11 V21Z M13,21 V13 H21 V21Z" fill="#ffe08a" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/></svg>Town</a></nav>
+  <script src="js/tabs.js?v=20261224haptic"></script>
+
+  <main class="closet">
+    <!-- the arcade town's building swaps (drawings from ../arcade/js/town-art.js; choices saved under "cozy.town",
+         shared with the arcade's Edit town) -->
+    <section class="town" id="town" aria-label="Swap the town's buildings">
+      <p class="town-cap">Pick how each place looks in the arcade town. The games inside stay the same.</p>
+      <nav class="etabs" id="etabs" aria-label="Jump to a place"></nav>
+      <div id="rows"><p class="town-wait" id="townWait">Fetching the town…</p></div>
+      <p class="saved">Saved on this <span class="on-phone">phone</span><span class="on-pad">device</span>, like your outfits.</p>
+    </section>
+  </main>
+</div>
+<script src="js/house-icons.js?v=20261224a"></script>
+<script src="js/sound.js?v=20261222revive"></script>
+<script src="js/town-tab.js?v=20261224qc"></script>
+<script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});</script>
+</body>
+</html>
