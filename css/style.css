@@ -319,3 +319,6 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
   .side-r .controls .btn { justify-content: center; }
   .side-r .hint { text-align: left; }
 }
+/* small tabs look the same, but an unseen margin makes each one at least 40px tall to tap */
+.tab { position: relative; }
+.tab::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); }
