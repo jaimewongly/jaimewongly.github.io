@@ -399,10 +399,11 @@ window.ALLEY = (() => {
   // the ball return beside the approach: a round hood and a little rack of spare balls
   function ballReturn() {
     if (artReady) {
-      const y = 0.1, q = P(L.HALF + L.GUT + 0.3, y, 0), u = q.s / 100;
-      if (y < near() + 0.25 || q.x > W + 10) return;
-      piece('ball-return', q.x, q.y - 90 * u, u);
-      [['pip', 58], ['cheese', 82], ['mabel', 106]].forEach(([d, x]) => ballArt(q.x + x * u, q.y - (90 - 39.5) * u, 10.8 * u, d, 0, 0));
+      // it stands on the carpet a little way up the lane, where there is room to see all of it
+      const y = 4.4, q = P(L.HALF + L.GUT + 0.3, y, 0), u = q.s / 100, x0 = q.x;
+      if (y < near() + 0.25 || x0 > W + 4) return;
+      piece('ball-return', x0, q.y - 90 * u, u);
+      [['pip', 58], ['cheese', 82], ['mabel', 106]].forEach(([d, x]) => ballArt(x0 + x * u, q.y - (90 - 39.5) * u, 10.8 * u, d, 0, 0));
       return;
     }
     const x = L.HALF + L.GUT + 0.62, y0 = -0.75, y1 = 0.25;
