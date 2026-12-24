@@ -385,6 +385,9 @@
   // ---------- picking up, dragging, tapping ----------
   let drag = null;
   function grab(e, i) {
+    // something we think is still held, but this is the same pointer pressing again or the only finger on the glass:
+    // the phone never told us the last finger lifted, so let it go first
+    if (drag && (e.pointerId === drag.id || (e.pointerType !== "mouse" && e.isPrimary))) dropStale();
     if (won || (e.button !== undefined && e.button !== 0)) return;
     e.preventDefault();
     const el = plEls[i], start = toStage(e), r = { x: parseFloat(el.style.left), y: parseFloat(el.style.top) };
@@ -401,6 +404,7 @@
       if (!drag || ev.pointerId !== drag.id) return;
       el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up);
       const d = drag; drag = null; el.classList.remove("drag");
+      if (d.stale) { if (d.moved) { sel = null; draw(); } return; }   // let go by the safety net below: back where it was
       if (!d.moved) { tapPlush(i); return; }
       // drop where the plushie's feet are
       const pt = toStage(ev), w = parseFloat(el.style.width), h = parseFloat(el.style.height);
@@ -418,6 +422,14 @@
     };
     el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
   }
+  function dropStale() { if (!drag) return; drag.stale = true; plEls[drag.i].dispatchEvent(new PointerEvent("pointercancel", { pointerId: drag.id })); }
+  // safety net: some phones (in the app) now and then never say the finger lifted, and the plushie stayed hanging in the air.
+  // With no finger on the glass nothing is held, and nothing stays held in the background.
+  window.addEventListener("touchend", (e) => { if (e.touches.length === 0) setTimeout(dropStale, 0); });
+  window.addEventListener("touchcancel", (e) => { if (e.touches.length === 0) dropStale(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) dropStale(); });
+  window.addEventListener("pagehide", () => dropStale());
+  window.addEventListener("blur", () => dropStale());
   function tapPlush(i) {
     if (won) return;
     clearHint();
