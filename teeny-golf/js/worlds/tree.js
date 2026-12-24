@@ -15,7 +15,7 @@
   const P1 = [[180, 578], [180, 46]], P4 = [[104, 578], [104, 352], [256, 230], [256, 46]], P9 = [[92, 580], [92, 430], [268, 330], [268, 210], [120, 130], [120, 46]];
 
   W.tree = {
-    id: 'tree', name: 'Treetop', tag: 'along the branches', caddie: 'hazel', sign: 'treetop', header: 'img/treetop/treetop-header.svg',
+    id: 'tree', name: 'Treetop', tag: 'along the branches', caddie: 'hazel', caddieLook: 'leaf', sign: 'treetop', header: 'img/treetop/treetop-header.svg',
     hello: 'Up in the treetop! Hazel will hold the flag for you.',
     ace: 'A hole in one! Nutty!', finish: 'Finish the treetop', sinkVoice: 'leaf', rail: 'wood',
     cheers: ['Hooray!', 'Into the knothole!', 'Lovely putt!', 'Nutty! Well done.', 'What a putt!'],

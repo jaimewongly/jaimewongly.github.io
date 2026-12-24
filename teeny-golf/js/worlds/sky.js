@@ -157,7 +157,7 @@
   }
 
   W.sky = {
-    id: 'sky', order: 13, name: 'Blimp Skyport', mapName: 'Blimp Skyport', tag: 'decks in the sky', caddie: 'pepper', sign: 'sky', header: 'img/sky/sky-header.svg',
+    id: 'sky', order: 13, name: 'Blimp Skyport', mapName: 'Blimp Skyport', tag: 'decks in the sky', caddie: 'pepper', caddieLook: 'goggles', sign: 'sky', header: 'img/sky/sky-header.svg',
     wall: { color: '#9fd3ef', deep: '#86c2e4', img: 'img/sky/sky-wall.svg' },
     hello: 'Welcome to the skyport! Pepper will hold the flag for you.',
     ace: 'A hole in one! Sky high!', finish: 'Finish the skyport', sinkVoice: 'bell', rail: 'wood',
