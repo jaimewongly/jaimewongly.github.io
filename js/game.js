@@ -210,7 +210,7 @@
     const j = nextSlot();
     if (j < 0) { S.sfx.nope(); say("This row is full. Serve it, or tap one to take it out."); return; }
     st.cur[j] = k; st.sel = null;
-    S.sfx.place(); S.buzz("select");
+    S.sfx.place(); S.buzz("light");   // a chocolate goes down: a tap you can feel
     persist(); render(-1, j);
   }
   function takeOut(j) {
@@ -291,7 +291,9 @@
       bits.push({ el, x, y, vx, vy, r: Math.random() * 360, vr: (Math.random() - 0.5) * 540, s, delay });
     };
     // two big handfuls thrown up from the bottom (where the customer stands), then a pour from the top
-    for (let i = 0; i < 46; i++) add(W / 2 - 20 + (Math.random() - 0.5) * 60, H - 120, (Math.random() - 0.5) * W * 1.5, -(H * (0.95 + Math.random() * 0.6)), (i % 2) * 0.35 + Math.random() * 0.12);
+    const HAND = 0.35;   // the second handful follows the first by this much
+    for (let i = 0; i < 46; i++) add(W / 2 - 20 + (Math.random() - 0.5) * 60, H - 120, (Math.random() - 0.5) * W * 1.5, -(H * (0.95 + Math.random() * 0.6)), (i % 2) * HAND + Math.random() * 0.12);
+    S.buzz("light", HAND);   // the second handful goes up (the first one has the jingle's opening buzz)
     for (let i = 0; i < 44; i++) add(Math.random() * W, -60 - Math.random() * 40, (Math.random() - 0.5) * 80, 60 + Math.random() * 160, 0.6 + Math.random() * 1.4);
     const g = H * 1.7, t0 = performance.now();
     function step(now) {
@@ -346,7 +348,7 @@
       st.cur[to] = k;
     }
     st.sel = null;
-    S.sfx.place(); S.buzz("select");
+    S.sfx.place(); S.buzz("light");   // a chocolate goes down: a tap you can feel
     persist(); render(-1, to);
   }
   function startDrag(e) {
