@@ -1,0 +1,378 @@
+{
+ "bento": {
+  "name": "Bento box",
+  "sizes": {
+   "3x3": {
+    "svg": "boxes/bento-3x3.svg",
+    "cols": 3,
+    "rows": 3,
+    "gridX": 46,
+    "gridY": 46,
+    "cell": 100,
+    "width": 392,
+    "height": 456
+   },
+   "4x3": {
+    "svg": "boxes/bento-4x3.svg",
+    "cols": 4,
+    "rows": 3,
+    "gridX": 46,
+    "gridY": 46,
+    "cell": 100,
+    "width": 492,
+    "height": 456
+   },
+   "4x4": {
+    "svg": "boxes/bento-4x4.svg",
+    "cols": 4,
+    "rows": 4,
+    "gridX": 46,
+    "gridY": 46,
+    "cell": 100,
+    "width": 492,
+    "height": 556
+   },
+   "5x4": {
+    "svg": "boxes/bento-5x4.svg",
+    "cols": 5,
+    "rows": 4,
+    "gridX": 46,
+    "gridY": 46,
+    "cell": 100,
+    "width": 592,
+    "height": 556
+   },
+   "5x5": {
+    "svg": "boxes/bento-5x5.svg",
+    "cols": 5,
+    "rows": 5,
+    "gridX": 46,
+    "gridY": 46,
+    "cell": 100,
+    "width": 592,
+    "height": 656
+   },
+   "6x5": {
+    "svg": "boxes/bento-6x5.svg",
+    "cols": 6,
+    "rows": 5,
+    "gridX": 46,
+    "gridY": 46,
+    "cell": 100,
+    "width": 692,
+    "height": 656
+   },
+   "6x6": {
+    "svg": "boxes/bento-6x6.svg",
+    "cols": 6,
+    "rows": 6,
+    "gridX": 46,
+    "gridY": 46,
+    "cell": 100,
+    "width": 692,
+    "height": 756
+   }
+  }
+ },
+ "comfort": {
+  "name": "Diner tray",
+  "sizes": {
+   "3x3": {
+    "svg": "boxes/comfort-3x3.svg",
+    "cols": 3,
+    "rows": 3,
+    "gridX": 58,
+    "gridY": 58,
+    "cell": 100,
+    "width": 416,
+    "height": 416
+   },
+   "4x3": {
+    "svg": "boxes/comfort-4x3.svg",
+    "cols": 4,
+    "rows": 3,
+    "gridX": 58,
+    "gridY": 58,
+    "cell": 100,
+    "width": 516,
+    "height": 416
+   },
+   "4x4": {
+    "svg": "boxes/comfort-4x4.svg",
+    "cols": 4,
+    "rows": 4,
+    "gridX": 58,
+    "gridY": 58,
+    "cell": 100,
+    "width": 516,
+    "height": 516
+   },
+   "5x4": {
+    "svg": "boxes/comfort-5x4.svg",
+    "cols": 5,
+    "rows": 4,
+    "gridX": 58,
+    "gridY": 58,
+    "cell": 100,
+    "width": 616,
+    "height": 516
+   },
+   "5x5": {
+    "svg": "boxes/comfort-5x5.svg",
+    "cols": 5,
+    "rows": 5,
+    "gridX": 58,
+    "gridY": 58,
+    "cell": 100,
+    "width": 616,
+    "height": 616
+   },
+   "6x5": {
+    "svg": "boxes/comfort-6x5.svg",
+    "cols": 6,
+    "rows": 5,
+    "gridX": 58,
+    "gridY": 58,
+    "cell": 100,
+    "width": 716,
+    "height": 616
+   },
+   "6x6": {
+    "svg": "boxes/comfort-6x6.svg",
+    "cols": 6,
+    "rows": 6,
+    "gridX": 58,
+    "gridY": 58,
+    "cell": 100,
+    "width": 716,
+    "height": 716
+   }
+  }
+ },
+ "fair": {
+  "name": "Fair snack tray",
+  "sizes": {
+   "3x3": {
+    "svg": "boxes/fair-3x3.svg",
+    "cols": 3,
+    "rows": 3,
+    "gridX": 54,
+    "gridY": 54,
+    "cell": 100,
+    "width": 408,
+    "height": 408
+   },
+   "4x3": {
+    "svg": "boxes/fair-4x3.svg",
+    "cols": 4,
+    "rows": 3,
+    "gridX": 54,
+    "gridY": 54,
+    "cell": 100,
+    "width": 508,
+    "height": 408
+   },
+   "4x4": {
+    "svg": "boxes/fair-4x4.svg",
+    "cols": 4,
+    "rows": 4,
+    "gridX": 54,
+    "gridY": 54,
+    "cell": 100,
+    "width": 508,
+    "height": 508
+   },
+   "5x4": {
+    "svg": "boxes/fair-5x4.svg",
+    "cols": 5,
+    "rows": 4,
+    "gridX": 54,
+    "gridY": 54,
+    "cell": 100,
+    "width": 608,
+    "height": 508
+   },
+   "5x5": {
+    "svg": "boxes/fair-5x5.svg",
+    "cols": 5,
+    "rows": 5,
+    "gridX": 54,
+    "gridY": 54,
+    "cell": 100,
+    "width": 608,
+    "height": 608
+   },
+   "6x5": {
+    "svg": "boxes/fair-6x5.svg",
+    "cols": 6,
+    "rows": 5,
+    "gridX": 54,
+    "gridY": 54,
+    "cell": 100,
+    "width": 708,
+    "height": 608
+   },
+   "6x6": {
+    "svg": "boxes/fair-6x6.svg",
+    "cols": 6,
+    "rows": 6,
+    "gridX": 54,
+    "gridY": 54,
+    "cell": 100,
+    "width": 708,
+    "height": 708
+   }
+  }
+ },
+ "breakfast": {
+  "name": "Breakfast tray",
+  "sizes": {
+   "3x3": {
+    "svg": "boxes/breakfast-3x3.svg",
+    "cols": 3,
+    "rows": 3,
+    "gridX": 58,
+    "gridY": 58,
+    "cell": 100,
+    "width": 416,
+    "height": 416
+   },
+   "4x3": {
+    "svg": "boxes/breakfast-4x3.svg",
+    "cols": 4,
+    "rows": 3,
+    "gridX": 58,
+    "gridY": 58,
+    "cell": 100,
+    "width": 516,
+    "height": 416
+   },
+   "4x4": {
+    "svg": "boxes/breakfast-4x4.svg",
+    "cols": 4,
+    "rows": 4,
+    "gridX": 58,
+    "gridY": 58,
+    "cell": 100,
+    "width": 516,
+    "height": 516
+   },
+   "5x4": {
+    "svg": "boxes/breakfast-5x4.svg",
+    "cols": 5,
+    "rows": 4,
+    "gridX": 58,
+    "gridY": 58,
+    "cell": 100,
+    "width": 616,
+    "height": 516
+   },
+   "5x5": {
+    "svg": "boxes/breakfast-5x5.svg",
+    "cols": 5,
+    "rows": 5,
+    "gridX": 58,
+    "gridY": 58,
+    "cell": 100,
+    "width": 616,
+    "height": 616
+   },
+   "6x5": {
+    "svg": "boxes/breakfast-6x5.svg",
+    "cols": 6,
+    "rows": 5,
+    "gridX": 58,
+    "gridY": 58,
+    "cell": 100,
+    "width": 716,
+    "height": 616
+   },
+   "6x6": {
+    "svg": "boxes/breakfast-6x6.svg",
+    "cols": 6,
+    "rows": 6,
+    "gridX": 58,
+    "gridY": 58,
+    "cell": 100,
+    "width": 716,
+    "height": 716
+   }
+  }
+ },
+ "picnic": {
+  "name": "Picnic basket",
+  "sizes": {
+   "3x3": {
+    "svg": "boxes/picnic-3x3.svg",
+    "cols": 3,
+    "rows": 3,
+    "gridX": 60,
+    "gridY": 60,
+    "cell": 100,
+    "width": 420,
+    "height": 420
+   },
+   "4x3": {
+    "svg": "boxes/picnic-4x3.svg",
+    "cols": 4,
+    "rows": 3,
+    "gridX": 60,
+    "gridY": 60,
+    "cell": 100,
+    "width": 520,
+    "height": 420
+   },
+   "4x4": {
+    "svg": "boxes/picnic-4x4.svg",
+    "cols": 4,
+    "rows": 4,
+    "gridX": 60,
+    "gridY": 60,
+    "cell": 100,
+    "width": 520,
+    "height": 520
+   },
+   "5x4": {
+    "svg": "boxes/picnic-5x4.svg",
+    "cols": 5,
+    "rows": 4,
+    "gridX": 60,
+    "gridY": 60,
+    "cell": 100,
+    "width": 620,
+    "height": 520
+   },
+   "5x5": {
+    "svg": "boxes/picnic-5x5.svg",
+    "cols": 5,
+    "rows": 5,
+    "gridX": 60,
+    "gridY": 60,
+    "cell": 100,
+    "width": 620,
+    "height": 620
+   },
+   "6x5": {
+    "svg": "boxes/picnic-6x5.svg",
+    "cols": 6,
+    "rows": 5,
+    "gridX": 60,
+    "gridY": 60,
+    "cell": 100,
+    "width": 720,
+    "height": 620
+   },
+   "6x6": {
+    "svg": "boxes/picnic-6x6.svg",
+    "cols": 6,
+    "rows": 6,
+    "gridX": 60,
+    "gridY": 60,
+    "cell": 100,
+    "width": 720,
+    "height": 720
+   }
+  }
+ },
+ "about": "One frame per theme, drawn for several grid sizes. The grid's top-left cell starts at (gridX, gridY) in the frame's own units; a cell is 100 units, the same as the food art. Other sizes: python _src/make_art.py makes them from BOX_SIZES."
+}
