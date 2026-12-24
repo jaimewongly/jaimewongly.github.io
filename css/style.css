@@ -1052,3 +1052,6 @@ body { font-weight: 400; }
   .words-panel { width: min(100%, 700px); max-height: none; }
   .words-panel .word-list { max-height: max(120px, calc(100dvh - min(100vw - 32px, 700px, 100dvh - 560px) - 520px)); }
 }
+
+/* wide screens (iPad on its side): the board leaves room for Clear and Enter above the home bar */
+@media (min-width: 701px) and (orientation: landscape) { .board { width: min(100%, 520px, calc(100dvh - 284px - env(safe-area-inset-top) - env(safe-area-inset-bottom))); } }

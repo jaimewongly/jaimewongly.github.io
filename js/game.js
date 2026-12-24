@@ -78,7 +78,7 @@
     readMenuChoice();
     const best = loadBest()[modeKey()];
     const mode = `${state.seconds ? "timed " + (state.seconds === 90 ? "1:30" : "3:00") : "relaxed"} ${state.size} × ${state.size}`;
-    ui.menuBest.textContent = best ? `Best ${mode}: ${best} points` : "";
+    ui.menuBest.textContent = best ? `Best ${mode}: ${pointsText(best)}` : "";
     const days = loadJSON(DAILY_KEY), today = days[dayKey(0) + "|" + state.size], yday = days[dayKey(-1) + "|" + state.size];
     ui.dailyNote.textContent = today ? `Today's board: you found ${words(today.found)}`
       : yday ? `Yesterday you found ${words(yday.found)}` : "";
@@ -93,6 +93,7 @@
   }
   function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
   const words = (n) => `${n} ${n === 1 ? "word" : "words"}`;
+  const pointsText = (n) => `${n} ${n === 1 ? "point" : "points"}`;
   function dayKey(offset) {
     const d = new Date();
     d.setDate(d.getDate() + offset);
@@ -649,7 +650,7 @@
     }
     // a friendly word to start: the score to beat on this board, or how yesterday's daily went
     const yday = loadJSON(DAILY_KEY)[dayKey(-1) + "|" + state.size];
-    const intro = state.prevBest ? `Your best on this board: ${state.prevBest} points`
+    const intro = state.prevBest ? `Your best on this board: ${pointsText(state.prevBest)}`
       : state.daily ? (yday ? `Yesterday you found ${words(yday.found)}` : "Today's board") : "";
     if (intro) note("info", intro, "", 3200);
   }
@@ -729,7 +730,7 @@
     if (state.score > (boards[bk] || 0)) remember(BOARDS_KEY, boards, bk, state.score, 80);
     const beat = prev > 0 && state.score > prev;
     const bits = [];
-    if (prev > 0) bits.push(beat ? "New best on this board!" : `Your best on this board: ${prev} points`);
+    if (prev > 0) bits.push(beat ? "New best on this board!" : `Your best on this board: ${pointsText(prev)}`);
     if (state.daily) {
       const days = loadJSON(DAILY_KEY), dk = dayKey(0) + "|" + state.size, t = days[dk] || { found: 0, score: 0 };
       remember(DAILY_KEY, days, dk, { found: Math.max(t.found, state.found.size), score: Math.max(t.score, state.score) }, 30);
@@ -746,9 +747,9 @@
     if (isBest) { all[key] = state.score; saveBest(all); }
 
     ui.resultsTitle.textContent = timeUp === true ? "Time's up!" : "Nice game!";
-    ui.resultsScore.textContent = `${state.score} points · ${state.found.size} words`;
+    ui.resultsScore.textContent = `${pointsText(state.score)} · ${words(state.found.size)}`;
     ui.resultsBest.className = "best" + (isBest ? " new" : "");
-    ui.resultsBest.textContent = isBest ? "New personal best!" : `Personal best: ${all[key] || 0} points`;
+    ui.resultsBest.textContent = isBest ? "New personal best!" : `Personal best: ${pointsText(all[key] || 0)}`;
 
     const stampDate = new Date().toLocaleDateString("en-GB",
       { day: "2-digit", month: "short", year: "2-digit" }).toUpperCase();
@@ -806,7 +807,7 @@
     stamp.innerHTML = "";
     const small = document.createElement("small");
     small.textContent = isBest || beat ? "New best!" : stampDate;
-    stamp.append(small, `${state.score} points`);
+    stamp.append(small, pointsText(state.score));
 
     // the gentle win card comes first; "See all the words" opens this library card
     openWin(timeUp, foundWords, isBest || beat, isBest ? "A new personal best!" : beat ? "A new best on this board!" : "");
@@ -935,6 +936,12 @@
     if (!state.running || !state.seconds) return;
     state.endsAt = performance.now() + left;
     clearInterval(state.timerId); tick(); state.timerId = setInterval(tick, 250);
+  });
+  // a tap on the dim area around Settings closes it, like the other games
+  settings.addEventListener("click", (e) => {
+    if (e.target !== settings) return;
+    const r = settings.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) settings.close();
   });
   for (const b of document.querySelectorAll(".help-btn")) b.addEventListener("click", openHow);
   for (const b of document.querySelectorAll(".settings-btn")) b.addEventListener("click", () => { optSound.checked = Sound.enabled; settings.showModal(); });
