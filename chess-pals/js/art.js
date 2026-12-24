@@ -102,7 +102,7 @@
     // s.headW: a head narrower than the house width about its centre line (Baba's is 92%, as in his own game)
     const hu = s.headW ? `transform="translate(0,-${UP}) translate(100,0) scale(${s.headW},1) translate(-100,0)"` : HU;
     const tfL = up ? `transform="rotate(${RAISE} 64 182)"` : '';
-    const ears = s.ears || [];
+    const ears = s.ears || [], neck = typeof s.neck === 'function' ? s.neck() : s.neck || '';
     const parts = [...ears.map((d) => [d, 1]), [BODY], ...(up ? [[joint(76)]] : []), [ARM_L, 0, tfL], [ARM_R], [s.head || HEAD, 1], ...(s.extra || []).map((d) => [d, 1])];
     const P = ([d, u, tf]) => `<path d="${d}"${u ? ' ' + hu : ''}${tf ? ' ' + tf : ''}/>`;
     const bc = id('bc'), hc = id('hc');
@@ -120,7 +120,7 @@
     if (s.feet) b += `<g fill="${s.feet}">${FEET}</g>`;
     b += s.body || '';
     o += `<g clip-path="url(#${bc})">${b}</g>`;
-    o += s.neck || '';   // a neckerchief: over the body, tucked under the head
+    o += neck;   // a neckerchief: over the body, tucked under the head
     o += `<path d="${s.head || HEAD}" fill="${s.headFill || s.fur}" ${hu}/>`;
     // chin line (the house neck rule, as in Carrot Patch): the head's lower outline drawn over the body, so the head
     // reads as sitting on top of it. Pals opt in with chin: true (Daisy, 2026-12-21)
@@ -128,9 +128,9 @@
       const oc = id('oh'), hd = s.head || HEAD;
       const hdUp = hd.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${x},${+(y - UP).toFixed(1)}`);
       // with something at the neck, the chin line is drawn only where it crosses that (the house neck rule)
-      const nm = id('nm'), full = !s.neck;
+      const nm = id('nm'), full = !neck;
       o += `<defs>` + (full ? `<clipPath id="${oc}l"><rect x="-60" y="120" width="320" height="200"/></clipPath>`
-        : `<style>.mk-nk *{fill:#fff!important;stroke:#fff!important}</style><mask id="${nm}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="320" height="380"><g class="mk-nk">${s.neck}</g></mask>`) +
+        : `<style>.mk-nk *{fill:#fff!important;stroke:#fff!important}</style><mask id="${nm}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="320" height="380"><g class="mk-nk">${neck}</g></mask>`) +
         `<clipPath id="${oc}"><path d="M-60,-60 H260 V320 H-60 Z ${hdUp}" clip-rule="evenodd"/></clipPath></defs>` +
         `<g clip-path="url(#${oc})"><g${full ? ` clip-path="url(#${oc}l)"` : ''}><path d="${hd}" fill="none" stroke="${O}" stroke-width="${SW * 2}" stroke-linejoin="round" ${hu}${full ? '' : ` mask="url(#${nm})"`}/></g></g>`;
     }
@@ -221,18 +221,24 @@
     };
   })();
 
-  // BABA the black bear (hard). His everyday look, with no conductor's cap or neckerchief: those belong to his own game,
-  // Choo-Choo Circuit (Jaime, 2026-12-24). The bear himself is drawn exactly as there (slitherlink js/mascot-kit.js,
+  // BABA the black bear (hard). His chess look (Jaime's pick, 2026-12-24): round glasses and a blue farm bandana with
+  // cream dots, both as the dress-up closet draws them (round glasses at Baba's offsets, the triangle neckerchief in sky
+  // blue). No conductor's cap or red neckerchief: those belong to his own game, Choo-Choo Circuit. The bear himself is drawn exactly as there (slitherlink js/mascot-kit.js,
   // A.conductor): faded blue-black fur, a tan snout, and a head 92% of the house width. He holds a queen.
   PALS.baba = (() => {
-    const FUR = '#8983aa', SNOUT = '#d2a77c';
+    const FUR = '#8983aa', SNOUT = '#d2a77c', BLUE = '#6fa8de', DOT = '#fffaf2';
+    const glasses = `<g fill="none" stroke="${O}" stroke-width="4"><circle cx="74.08" cy="110" r="18.4"/><circle cx="125.92" cy="110" r="18.4"/><path d="M92.5 108 Q100 102 107.5 108" stroke-linecap="round"/></g>`;
     const ear = (cx) => `M${cx - 22},72 C${cx - 22},58 ${cx - 12},48 ${cx},48 C${cx + 12},48 ${cx + 22},58 ${cx + 22},72 C${cx + 22},86 ${cx + 12},94 ${cx},94 C${cx - 12},94 ${cx - 22},86 ${cx - 22},72 Z`;
     return {
       fur: FUR, chin: true, headW: 0.92, ears: [ear(40), ear(160)],
       earIn: `<circle cx="40" cy="72" r="11" fill="#c9b3cc"/><circle cx="160" cy="72" r="11" fill="#c9b3cc"/>`,
       belly: '#a29dbf', bellyRx: 22, bellyRy: 22,
       headPatch: `<ellipse cx="100" cy="135" rx="27" ry="20" fill="${SNOUT}"/>`,
-      face: (o) => eyes({ ...o, brow: '#c9b3cc' }) + cheeks(126, 48) + `<path d="M92,122 Q100,118 108,122 Q105,129 100,130 Q95,129 92,122 Z" fill="#4a3a44" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` + mouth(137, o),
+      face: (o) => eyes({ ...o, brow: '#c9b3cc' }) + cheeks(126, 48) + `<path d="M92,122 Q100,118 108,122 Q105,129 100,130 Q95,129 92,122 Z" fill="#4a3a44" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` + mouth(137, o) + glasses,
+      // the dots are a pattern; a fresh pattern id for every drawing, as several Babas share a page
+      neck: () => { const pd = id('dots'); return `<defs><pattern id="${pd}" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="${BLUE}"/><circle cx="3" cy="3" r="2.1" fill="${DOT}"/><circle cx="9" cy="9" r="2.1" fill="${DOT}"/></pattern></defs>` +
+        `<path d="M66,154 C88,166 112,166 134,154 L104,200 C102,203 98,203 96,200 Z" fill="url(#${pd})" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>` +
+        `<path d="M128,158 L146,166 L138,174 Z M130,160 L140,178 L130,180 Z" fill="url(#${pd})" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`; },
       item: held('q', 'w', 164, 198, 0.52),
     };
   })();
