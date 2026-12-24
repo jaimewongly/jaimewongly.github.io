@@ -13,9 +13,11 @@ html, body, button, a, input, select, textarea, label { touch-action: manipulati
 }
 .hf { --hf-title: #2f8fa0; }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+/* the friend's speech bubble pops a little past the screen edge: never let it (or anything else) make the page wider
+   than the phone, or an iPhone shrinks and jiggles the whole game for a moment (seen in Hamster Tubes at a win) */
+html { -webkit-text-size-adjust: 100%; overflow-x: hidden; overflow-y: auto; }
 body { margin: 0; min-height: 100dvh; font-family: "Fredoka", "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--sky);
-  -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
+  -webkit-tap-highlight-color: transparent; overflow-x: clip; overflow-y: visible; }
 button { font: inherit; color: inherit; cursor: pointer; }
 .backdrop-host { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .backdrop-host svg { width: 100%; height: 100%; display: block; }
