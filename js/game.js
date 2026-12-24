@@ -426,6 +426,9 @@
   function bindBoard(board) {
     board.addEventListener("contextmenu", e => e.preventDefault()); // the right-click action happens on pointerdown only
     board.addEventListener("pointerdown", e => {
+      // a press we think is still held, but this is the same pointer pressing again or the only finger on the glass:
+      // the phone never told us the last finger lifted, so let it go first
+      if (ptr && (e.pointerId === ptr.id || (e.pointerType !== "mouse" && e.isPrimary))) dropStale();
       if (done || ptr) return;
       const i = cellAt(e.clientX, e.clientY);
       if (i < 0) return;
@@ -469,6 +472,16 @@
     board.addEventListener("pointercancel", end);
     board.addEventListener("keydown", onKey);
   }
+
+  // what was painted so far stays, as on a normal lift
+  function dropStale() { if (!ptr) return; clearTimeout(ptr.lp); ptr = null; commit(); }
+  // safety net: some phones (in the app) now and then never say the finger lifted, and the press stayed "held", so the
+  // board stopped answering. With no finger on the glass nothing is held, and nothing stays held in the background.
+  window.addEventListener("touchend", e => { if (e.touches.length === 0) setTimeout(dropStale, 0); });
+  window.addEventListener("touchcancel", e => { if (e.touches.length === 0) dropStale(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) dropStale(); });
+  window.addEventListener("pagehide", () => dropStale());
+  window.addEventListener("blur", () => dropStale());
 
   // ---------- keyboard ----------
   function focusCell(i, move = true) {
