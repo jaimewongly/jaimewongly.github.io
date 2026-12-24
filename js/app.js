@@ -659,6 +659,9 @@
   }
 
   board.addEventListener('pointerdown', (ev) => {
+    // a drag we think is still held, but this is the same pointer pressing again or the only finger on the glass:
+    // the phone never told us the last finger lifted, so let it go first
+    if (drag && (ev.pointerId === drag.id || (ev.pointerType !== 'mouse' && ev.isPrimary))) dropStale();
     if (!game || game.solved || drag || !$('loading').hidden) return;
     if (ev.button !== undefined && ev.button > 0) return;
     const p = toCell(ev);
@@ -706,6 +709,14 @@
   }
   board.addEventListener('pointerup', (ev) => endDrag(ev, false));
   board.addEventListener('pointercancel', (ev) => endDrag(ev, true));
+  function dropStale() { if (drag) endDrag({ pointerId: drag.id }, true); }
+  // safety net: some phones (in the app) now and then never say the finger lifted, and the drag stayed "held", so the
+  // board stopped answering. With no finger on the glass nothing is held, and nothing stays held in the background.
+  window.addEventListener('touchend', (e) => { if (e.touches.length === 0) setTimeout(dropStale, 0); });
+  window.addEventListener('touchcancel', (e) => { if (e.touches.length === 0) dropStale(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) dropStale(); });
+  window.addEventListener('pagehide', () => dropStale());
+  window.addEventListener('blur', () => dropStale());
   board.addEventListener('contextmenu', (ev) => ev.preventDefault());
 
   /* ---------- Star Chart ---------- */
