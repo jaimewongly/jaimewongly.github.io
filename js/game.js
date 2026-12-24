@@ -16,22 +16,26 @@
   function load() {
     let s = null; try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { s = null; }
     if (!isObj(s)) s = {};
-    const out = { opts: { sound: true, lift: true }, seenHelp: !!s.seenHelp, friend: "surprise", last: null, photos: [], done: {}, size: "medium", endPack: "bento", winIdx: 0, game: null };
+    // box: how many boxes of each lunch you've packed (every lunch is endless); turns: how many foods of each shape
+    // the lunch has served, so the run takes turns through every drawing
+    const out = { opts: { sound: true, lift: true }, seenHelp: !!s.seenHelp, friend: "surprise", last: null, photos: [], box: {}, turns: {}, winIdx: 0, game: null };
     if (isObj(s.opts)) for (const k of ["sound", "lift"]) if (typeof s.opts[k] === "boolean") out.opts[k] = s.opts[k];
     if (typeof s.friend === "string" && (s.friend === "surprise" || ID.test(s.friend))) out.friend = s.friend;
     if (typeof s.last === "string" && ID.test(s.last)) out.last = s.last;
     if (Array.isArray(s.photos)) out.photos = [...new Set(s.photos.filter((p) => typeof p === "string" && ID.test(p)))].slice(0, 60);
-    if (isObj(s.done)) for (const p of PACKS) if (Array.isArray(s.done[p])) out.done[p] = [...new Set(s.done[p].filter((i) => Number.isInteger(i) && i >= 0 && i < PZ.COUNT))];
-    if (["small", "medium", "big"].includes(s.size)) out.size = s.size;
-    if (PACKS.includes(s.endPack)) out.endPack = s.endPack;
+    for (const p of PACKS) {
+      if (isObj(s.box) && Number.isInteger(s.box[p]) && s.box[p] >= 0) out.box[p] = Math.min(s.box[p], 1e6);
+      else if (isObj(s.done) && Array.isArray(s.done[p])) out.box[p] = new Set(s.done[p].filter((i) => Number.isInteger(i) && i >= 0 && i < 20)).size;   // the old fixed boxes
+      if (isObj(s.turns) && isObj(s.turns[p])) { const t = {}; for (const fp in s.turns[p]) if (PZ.FOOT[fp] && Number.isInteger(s.turns[p][fp]) && s.turns[p][fp] >= 0) t[fp] = Math.min(s.turns[p][fp], 1e7); out.turns[p] = t; }
+    }
     if (Number.isInteger(s.winIdx) && s.winIdx >= 0) out.winIdx = s.winIdx;
     if (goodGame(s.game)) out.game = s.game;
     return out;
   }
   function goodGame(g) {
-    if (!isObj(g) || !["pack", "endless"].includes(g.mode) || !PACKS.includes(g.pack) || typeof g.friend !== "string" || !ID.test(g.friend)) return false;
-    if (g.mode === "pack" && !(Number.isInteger(g.i) && g.i >= 0 && g.i < PZ.COUNT)) return false;
-    if (g.mode === "endless" && !(Number.isInteger(g.seed) && ["small", "medium", "big"].includes(g.size))) return false;
+    if (!isObj(g) || g.mode !== "box" || !PACKS.includes(g.pack) || typeof g.friend !== "string" || !ID.test(g.friend)) return false;
+    if (!(Number.isInteger(g.i) && g.i >= 0 && Number.isInteger(g.seed) && g.seed >= 0)) return false;
+    if (!Array.isArray(g.foods) || !g.foods.every((f) => typeof f === "string" && f.length < 50)) return false;
     return Array.isArray(g.pieces) && g.pieces.every((p) => isObj(p) && Number.isInteger(p.r) && typeof p.on === "boolean" && Number.isInteger(p.x) && Number.isInteger(p.y));
   }
   let S = load();
@@ -168,7 +172,8 @@
   });
 
   // ---------------- the menu: who you're packing for, then what kind of lunch ----------------
-  const levelOf = (g) => (g.mode === "pack" ? PZ.level(g.pack, g.i) : PZ.endless(g.size, g.seed, g.pack));
+  const levelOf = (g) => PZ.box(g.pack, g.i, g.seed);
+  const newSeed = () => (Math.random() * 2 ** 31) | 0;
   // a solved box, each piece wearing the food it has in play
   function solvedPieces(lv, foods) {
     const used = new Set();
@@ -184,35 +189,28 @@
   function drawMenu() {
     drawPanel();
     $("contBtn").hidden = !S.game;
-    if (S.game) $("contBtn").textContent = S.game.mode === "pack" ? `Carry on: ${T[S.game.pack].name}, box ${S.game.i + 1}` : `Carry on your Endless ${T[S.game.pack].name.toLowerCase()} box`;
+    if (S.game) $("contBtn").textContent = `Carry on: ${T[S.game.pack].name}, box ${S.game.i + 1}`;
+    // each lunch's card: a little box packed with that lunch's real foods (drawn once the art has loaded; until then
+    // the box waits empty, never with stand-in blocks)
+    const ready = ART.hasArt();
     $("packs").innerHTML = PACKS.map((p) => {
-      const done = (S.done[p] || []).length, lv = PZ.level(p, 5), foods = ART.foodsFor(lv);
-      return `<button class="pack" data-p="${p}" style="--pk:${T[p].card}"><span class="pk-art">${ART.box(lv, { pieces: solvedPieces(lv, foods), ledge: false })}</span>` +
-        `<span class="pk-name">${T[p].name}</span><span class="pk-tag">${T[p].tag}</span><span class="pk-done">${done >= PZ.COUNT ? HOUSE_ICONS.svg("star") + " All packed!" : done ? `${done} of ${PZ.COUNT} packed` : `${PZ.COUNT} boxes`}</span></button>`;
+      const n = S.box[p] || 0, lv = PZ.sample(p), foods = ART.foodsFor(lv, {});
+      const going = S.game && S.game.pack === p;
+      return `<button class="pack" data-p="${p}" style="--pk:${T[p].card}"><span class="pk-art">${ART.box(lv, { pieces: ready ? solvedPieces(lv, foods) : [], ledge: false })}</span>` +
+        `<span class="pk-name">${T[p].name}</span><span class="pk-tag">${T[p].tag}</span>` +
+        `<span class="pk-done">${going ? `Box ${S.game.i + 1}, half packed` : n ? `${HOUSE_ICONS.svg("check")} Box ${n + 1} next` : "Start with box 1"}</span></button>`;
     }).join("");
-    $("sizes").innerHTML = ["small", "medium", "big"].map((z) => `<button class="chip" role="radio" data-z="${z}" aria-checked="${S.size === z}">${z[0].toUpperCase() + z.slice(1)}</button>`).join("");
-    $("endPacks").innerHTML = PACKS.map((p) => `<button class="chip" role="radio" data-p="${p}" aria-checked="${S.endPack === p}">${T[p].name}</button>`).join("");
   }
-  $("packs").addEventListener("click", (e) => { const b = e.target.closest(".pack"); if (b) openLevels(b.dataset.p); });
-  $("sizes").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (!b) return; S.size = b.dataset.z; save(); drawMenu(); SND.pick(); });
-  $("endPacks").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (!b) return; S.endPack = b.dataset.p; save(); drawMenu(); SND.pick(); });
-  $("endlessBtn").addEventListener("click", () => startGame({ mode: "endless", size: S.size, seed: (Math.random() * 2 ** 31) | 0, pack: S.endPack }));
+  // a lunch goes on forever: its next box, or the one you left half packed
+  function openPack(p) {
+    if (S.game && S.game.pack === p) { resumeGame(S.game); return; }
+    startGame({ pack: p, i: S.box[p] || 0 });
+  }
+  $("packs").addEventListener("click", (e) => { const b = e.target.closest(".pack"); if (b) openPack(b.dataset.p); });
   $("contBtn").addEventListener("click", () => { if (S.game) resumeGame(S.game); });
   $("chooseBtn").addEventListener("click", openPals);
   $("surpriseBtn").addEventListener("click", () => { S.friend = S.friend === "surprise" ? (S.last || CAST[0].id) : "surprise"; save(); drawPanel(); SND.pick(); });
   $("who").addEventListener("click", openPals);
-
-  function openLevels(p) {
-    const done = new Set(S.done[p] || []);
-    let next = 0; while (next < PZ.COUNT && done.has(next)) next++;
-    if (next >= PZ.COUNT) next = 0;
-    $("lvTitle").textContent = T[p].name;
-    $("lvSub").textContent = `${T[p].tag[0].toUpperCase() + T[p].tag.slice(1)}. The boxes start small and grow bigger, with odd shapes and more to fit.`;
-    $("lvGo").textContent = `Pack box ${next + 1}`; $("lvGo").onclick = () => { $("levels").close(); startGame({ mode: "pack", pack: p, i: next }); };
-    $("lvGrid").innerHTML = Array.from({ length: PZ.COUNT }, (_, i) => `<button class="lv${done.has(i) ? " done" : ""}${i === next ? " next" : ""}" data-i="${i}" aria-label="Box ${i + 1}${done.has(i) ? ", packed" : ""}">${i + 1}${done.has(i) ? HOUSE_ICONS.svg("check") : ""}</button>`).join("");
-    $("lvGrid").onclick = (e) => { const b = e.target.closest(".lv"); if (!b) return; $("levels").close(); startGame({ mode: "pack", pack: p, i: +b.dataset.i }); };
-    $("levels").showModal(); $("levels").scrollTop = 0;
-  }
 
   function openPals() { drawPals(); $("pals").showModal(); $("pals").scrollTop = 0; }
   function drawPals() {
@@ -234,26 +232,29 @@
   let G = null;   // { lv, mode, pack, i, seed, size, friend, foods, pieces: [{ fp, food, r, on, x, y, t }], undo, won, ask }
   function startGame(spec) {
     const friend = chooseFriend(); S.last = friend;
-    const g = Object.assign({ pack: spec.pack || "bento", friend }, spec);
+    const g = { mode: "box", pack: PACKS.includes(spec.pack) ? spec.pack : "bento", i: Math.max(0, spec.i | 0), seed: Number.isInteger(spec.seed) ? spec.seed : newSeed(), friend };
     let lv;
     try { lv = levelOf(g); } catch (e) { return; }
-    g.pack = lv.pack;
     g.pieces = lv.tray.map((p) => ({ r: p.r, on: false, x: 0, y: 0 }));
+    // this box's foods take the next turns through the lunch's drawings
+    const turns = S.turns[g.pack] || (S.turns[g.pack] = {});
+    g.foods = ART.hasArt() ? ART.foodsFor(lv, turns) : [];
+    if (g.foods.length) lv.tray.forEach((p) => { turns[p.fp] = (turns[p.fp] || 0) + 1; });
     S.game = g; save();
     resumeGame(g);
   }
   function resumeGame(g) {
     let lv; try { lv = levelOf(g); } catch (e) { S.game = null; save(); drawMenu(); return; }
     if (g.pieces.length !== lv.tray.length) g.pieces = lv.tray.map((p) => ({ r: p.r, on: false, x: 0, y: 0 }));
-    const foods = ART.foodsFor(lv);
-    G = { lv, mode: g.mode, pack: lv.pack, i: g.i, seed: g.seed, size: g.size, friend: g.friend, foods, undo: [], won: false, seq: 0,
+    if (!Array.isArray(g.foods) || g.foods.length !== lv.tray.length) g.foods = ART.hasArt() ? ART.foodsFor(lv, S.turns[g.pack] || {}) : [];
+    const foods = g.foods.length ? g.foods : ART.foodsFor(lv, S.turns[g.pack] || {});
+    G = { lv, mode: "box", pack: g.pack, i: g.i, seed: g.seed, friend: g.friend, foods, undo: [], won: false, seq: 0,
       pieces: lv.tray.map((p, k) => ({ fp: p.fp, food: foods[k], r: ((g.pieces[k].r % 4) + 4) % 4, on: g.pieces[k].on, x: g.pieces[k].x, y: g.pieces[k].y, t: 0 })) };
     // a saved board that no longer fits (it shouldn't happen) is simply unpacked
     const filled = new Set();
     G.pieces.forEach((p) => { if (!p.on) return; const c = PZ.at(PZ.turned(p.fp, p.r), p.x, p.y); if (!PZ.fits(lv.box, c, filled)) p.on = false; else { c.forEach(([x, y]) => filled.add(x + "," + y)); p.t = ++G.seq; } });
     G.ask = pick(T[G.pack].asks);
     $("menu").hidden = true; $("game").hidden = false;
-    $("newBtn").hidden = G.mode !== "endless";
     closeEnd();
     drawStrip(); hintLine(); fit();
     window.scrollTo(0, 0);
@@ -261,7 +262,7 @@
   }
   function persist() {
     if (!G) return;
-    S.game = G.won ? null : { mode: G.mode, pack: G.pack, i: G.i, seed: G.seed, size: G.size, friend: G.friend, pieces: G.pieces.map((p) => ({ r: p.r, on: p.on, x: p.x, y: p.y })) };
+    S.game = G.won ? null : { mode: "box", pack: G.pack, i: G.i, seed: G.seed, friend: G.friend, foods: G.foods.filter((f) => !f.startsWith("ph:")).length === G.foods.length ? G.foods : [], pieces: G.pieces.map((p) => ({ r: p.r, on: p.on, x: p.x, y: p.y })) };
     save();
   }
   function toMenu() {
@@ -276,7 +277,7 @@
     $("who").innerHTML = headSvg(G.friend);
     $("who").setAttribute("aria-label", `Packing for ${nameOf(G.friend)}. Tap to choose someone else`);
     say(`For ${nameOf(G.friend)}: "${G.ask}"`, pop);
-    $("boxline").textContent = G.mode === "pack" ? `${T[G.pack].name} · box ${G.i + 1} of ${PZ.COUNT}` : `Endless · ${T[G.pack].name}`;
+    $("boxline").textContent = `${T[G.pack].name} · box ${G.i + 1}`;
   }
   function say(text, pop) {
     const b = $("say"); b.textContent = text;
@@ -299,10 +300,10 @@
     const big = window.innerWidth >= 700, b = G.lv.box, geo = ART.boxGeom(G.lv), vw = Math.min(window.innerWidth, big ? 980 : 560), vh = window.innerHeight;
     const byW = (vw - 24) / (geo.w / 100);
     // leave room for the header, photo string, friend, tray and buttons
-    const tc = big ? 44 : 28, perRow = Math.max(3, Math.floor((vw - 24) / (tc * 2.8))), trayRows = Math.ceil(G.pieces.length / perRow);
+    const tc = big ? 44 : 30, perRow = Math.max(3, Math.floor((vw - 24) / (tc * 2.8))), trayRows = Math.ceil(G.pieces.length / perRow);
     const byH = (vh - (big ? 380 : 330) - trayRows * (tc * 2.1)) / (geo.h / 100);
-    cell = Math.floor(Math.max(34, Math.min(big ? 112 : 68, fitCap, byW, Math.max(byH, 40))));
-    tcell = Math.max(16, Math.min(tc, Math.round(cell * 0.52)));
+    cell = Math.floor(Math.max(34, Math.min(big ? 112 : 68, fitCap, byW, Math.max(byH + fitGrow, 40))));
+    tcell = Math.max(18, Math.min(tc, Math.round(cell * 0.6)));   // tray foods big enough to catch with a thumb
     ox = -geo.x / 100 * cell; oy = -geo.y / 100 * cell;
     const board = $("board");
     board.style.width = geo.w / 100 * cell + "px"; board.style.height = geo.h / 100 * cell + "px";
@@ -311,16 +312,18 @@
     board.innerHTML = `<div class="bx">${ART.box(G.lv)}</div><div class="shadow" id="shadow" style="left:${ox}px;top:${oy}px"></div><div class="pcs" id="pcs" style="left:${ox}px;top:${oy}px"></div>`;
   }
   // after a first layout, shrink the box if the buttons fell off the bottom of the screen (never below 34 px a cell)
-  let fitCap = 999;
+  // the biggest squares that still keep the buttons and hint on the screen (bigger squares are easier to aim at):
+  // a few tries, halving the gap each time, never below 34 px a square
+  let fitCap = 999, fitGrow = 0;
   function fit() {
-    layout(); render();
-    const over = $("hint").getBoundingClientRect().bottom + window.scrollY - window.innerHeight;
-    if (over > 4 && cell > 34) {
-      const geo = ART.boxGeom(G.lv), was = cell;
-      fitCap = Math.max(34, Math.floor(cell - over / (geo.h / 100 + 0.55)));
-      if (fitCap < was) { layout(); render(); }
+    const ok = () => $("hint").getBoundingClientRect().bottom + window.scrollY <= window.innerHeight - 6;
+    fitGrow = 9999; fitCap = 999; layout(); render();
+    if (!ok()) {
+      let lo = 34, hi = cell;
+      for (let k = 0; k < 6 && hi - lo > 1; k++) { fitCap = Math.floor((lo + hi) / 2); layout(); render(); if (ok()) lo = fitCap; else hi = fitCap; }
+      fitCap = lo; layout(); render();
     }
-    fitCap = 999;
+    fitCap = 999; fitGrow = 0;
   }
   window.addEventListener("resize", () => { if (G && !drag && !kb) fit(); drawPhotos(); });
 
@@ -337,7 +340,7 @@
     const off = G.pieces.map((p, k) => [p, k]).filter(([p]) => !p.on);
     $("tray").innerHTML = off.map(([p, k]) => {
       const t = PZ.turned(p.fp, p.r), lifted = (drag && drag.k === k && drag.lifted) || (kb && kb.k === k), m = Math.max(t.w, t.h);
-      return `<div class="slot" style="width:${m * tcell + 8}px;height:${m * tcell + 8}px"><div class="pc${lifted ? " away" : ""}" data-k="${k}" tabindex="0" role="button" aria-label="${esc(label(p))}" style="width:${t.w * tcell}px;height:${t.h * tcell}px">${pieceSvg(p)}</div></div>`;
+      return `<div class="slot" style="width:${Math.max(48, m * tcell + 8)}px;height:${Math.max(48, m * tcell + 8)}px"><div class="pc${lifted ? " away" : ""}" data-k="${k}" tabindex="0" role="button" aria-label="${esc(label(p))}" style="width:${t.w * tcell}px;height:${t.h * tcell}px">${pieceSvg(p)}</div></div>`;
     }).join("") || (G.won ? "" : `<span class="tray-empty">Every food is in the box</span>`);
     $("undoBtn").disabled = !G.undo.length || G.won;
     $("clearBtn").disabled = !G.pieces.some((p) => p.on) || G.won;
@@ -401,7 +404,6 @@
     remember(); G.pieces.forEach((p) => { p.on = false; }); persist(); render(); SND.pick(); SND.buzz("light");
     tempHint("Everything's back in the tray. Undo puts it all back.");
   });
-  $("newBtn").addEventListener("click", () => { if (G && G.mode === "endless") startGame({ mode: "endless", size: G.size, seed: (Math.random() * 2 ** 31) | 0, pack: G.pack }); });
 
   // ---------------- the hint: one food set where it can go, or one that's in the way taken out ----------------
   const cellsKey = (fp, r, x, y) => PZ.at(PZ.turned(fp, r), x, y).map((c) => c.join(",")).sort().join(";");
@@ -445,12 +447,37 @@
   let drag = null;
   const hold = $("hold");
   function gridOrigin() { const r = $("board").getBoundingClientRect(); return { x: r.left + ox, y: r.top + oy }; }
+  const GRAB = 14;
+  function trayHit(x, y) {
+    let best = -1, bd = Infinity;
+    for (const sl of document.querySelectorAll("#tray .slot")) {
+      const pc = sl.querySelector(".pc"); if (!pc) continue;
+      const r = sl.getBoundingClientRect();
+      if (x < r.left - GRAB || x > r.right + GRAB || y < r.top - GRAB || y > r.bottom + GRAB) continue;
+      const d = Math.hypot(x - (r.left + r.right) / 2, y - (r.top + r.bottom) / 2);
+      if (d < bd) { bd = d; best = +pc.dataset.k; }
+    }
+    return best;
+  }
+  function boardHit(x, y) {
+    const b = $("board").getBoundingClientRect();
+    if (x < b.left - GRAB || x > b.right + GRAB || y < b.top - GRAB || y > b.bottom + GRAB) return -1;
+    const o = gridOrigin(), at = (px, py) => occupant(Math.floor((px - o.x) / cell), Math.floor((py - o.y) / cell));
+    let k = at(x, y);
+    if (k >= 0) return k;
+    for (const [dx, dy] of [[GRAB, 0], [-GRAB, 0], [0, GRAB], [0, -GRAB], [GRAB, GRAB], [-GRAB, GRAB], [GRAB, -GRAB], [-GRAB, -GRAB]]) { k = at(x + dx, y + dy); if (k >= 0) return k; }
+    return -1;
+  }
   function startDrag(e, k, from) {
     if (!G || G.won || drag || kb) return;
     const p = G.pieces[k], t = PZ.turned(p.fp, p.r);
     let fx = 0.5, fy = 0.5;
     if (from === "board") { const o = gridOrigin(); fx = ((e.clientX - o.x) / cell - p.x) / t.w; fy = ((e.clientY - o.y) / cell - p.y) / t.h; }
-    else { const r = e.target.closest(".pc").getBoundingClientRect(); fx = (e.clientX - r.left) / r.width; fy = (e.clientY - r.top) / r.height; }
+    else {   // held where you touched it, kept inside the food
+      const el = document.querySelector(`#tray .pc[data-k="${k}"]`), r = el.getBoundingClientRect();
+      fx = Math.max(0.1, Math.min(0.9, (e.clientX - r.left) / r.width)); fy = Math.max(0.1, Math.min(0.9, (e.clientY - r.top) / r.height));
+    }
+    if (from === "board") { fx = Math.max(0, Math.min(1, fx)); fy = Math.max(0, Math.min(1, fy)); }
     drag = { k, from, id: e.pointerId, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, fx, fy, lifted: false, touch: e.pointerType !== "mouse", at: null };
   }
   function lift() {
@@ -466,9 +493,15 @@
     const left = drag.x - drag.fx * w, top = drag.y - drag.fy * h - up;
     const held = hold.firstChild; held.style.width = w + "px"; held.style.height = h + "px";
     held.style.transform = `translate(${left}px, ${top}px)`;
-    const o = gridOrigin(), gx = Math.round((left - o.x) / cell), gy = Math.round((top - o.y) / cell);
-    drag.at = canPut(drag.k, p.r, gx, gy) ? [gx, gy] : null;
-    showShadow(drag.at ? PZ.at(t, gx, gy) : null);
+    // forgiving drops: the nearest spot it fits, up to most of a square away from where it's held
+    const o = gridOrigin(), fx = (left - o.x) / cell, fy = (top - o.y) / cell;
+    let best = null;
+    for (let dy = -1; dy <= 2; dy++) for (let dx = -1; dx <= 2; dx++) {
+      const gx = Math.floor(fx) + dx, gy = Math.floor(fy) + dy, dd = Math.hypot(gx - fx, gy - fy);
+      if (dd < 0.8 && (!best || dd < best[2]) && canPut(drag.k, p.r, gx, gy)) best = [gx, gy, dd];
+    }
+    drag.at = best ? [best[0], best[1]] : null;
+    showShadow(drag.at ? PZ.at(t, drag.at[0], drag.at[1]) : null);
   }
   function showShadow(cells) {
     const sh = $("shadow"); if (!sh) return;
@@ -492,18 +525,17 @@
       return;
     }
     if (e.button && e.button !== 0) return;
-    const trayPc = e.target.closest("#tray .pc");
-    if (trayPc) { e.preventDefault(); startDrag(e, +trayPc.dataset.k, "tray"); return; }
-    if (e.target.closest("#board")) {
-      const o = gridOrigin(), cx = Math.floor((e.clientX - o.x) / cell), cy = Math.floor((e.clientY - o.y) / cell);
-      const k = occupant(cx, cy);
-      if (k >= 0) { e.preventDefault(); startDrag(e, k, "board"); }
-    }
+    // generous grabbing (Jaime found small foods finicky on the phone): a tray food can be caught anywhere in its
+    // slot or up to 14 px around it, and a food in the box up to 14 px outside its own squares
+    const tk = trayHit(e.clientX, e.clientY);
+    if (tk >= 0) { e.preventDefault(); startDrag(e, tk, "tray"); return; }
+    const bk = boardHit(e.clientX, e.clientY);
+    if (bk >= 0) { e.preventDefault(); startDrag(e, bk, "board"); }
   });
   document.addEventListener("pointermove", (e) => {
     if (!drag || e.pointerId !== drag.id) return;
     drag.x = e.clientX; drag.y = e.clientY;
-    if (!drag.lifted && Math.hypot(drag.x - drag.sx, drag.y - drag.sy) > 8) lift();
+    if (!drag.lifted && Math.hypot(drag.x - drag.sx, drag.y - drag.sy) > 6) lift();
     if (drag.lifted) { follow(); e.preventDefault(); }
   }, { passive: false });
   document.addEventListener("pointerup", (e) => { if (drag && e.pointerId === drag.id) endDrag(false); });
@@ -573,7 +605,7 @@
     G.won = true;
     SND.buzz("medium", 0.05);     // the box is full (50 ms after the snap's buzz, so the 40 ms throttle keeps both)
     const g = G;
-    if (G.mode === "pack") { const d = S.done[G.pack] || (S.done[G.pack] = []); if (!d.includes(G.i)) d.push(G.i); }
+    S.box[G.pack] = Math.max(S.box[G.pack] || 0, G.i + 1);
     const newPhoto = !S.photos.includes(G.friend);
     if (newPhoto) S.photos.push(G.friend);
     S.game = null; save();
@@ -610,9 +642,9 @@
     const c = $("endCard");
     $("endArt").innerHTML = headSvg(G.friend);
     $("endTitle").textContent = G.pack === "breakfast" ? "Breakfast is served!" : G.pack === "picnic" ? "Picnic packed!" : "Lunch packed!";
-    const last = G.mode === "pack" && G.i + 1 >= PZ.COUNT;
-    $("endSub").textContent = `${name}: "${thanks}"` + (newPhoto ? ` Their photo is in your Lunch photos now.` : "") + (last ? ` That's every box in ${T[G.pack].name}!` : "");
-    $("nextBtn").textContent = last ? "Pick a lunch" : G.mode === "endless" ? "New box" : "Next box";
+    const n = G.i + 1, many = n % 10 === 0 ? ` That's ${n} boxes of ${T[G.pack].name.toLowerCase()}!` : "";
+    $("endSub").textContent = `${name}: "${thanks}"` + (newPhoto ? ` Their photo is in your Lunch photos now.` : "") + many;
+    $("nextBtn").textContent = "Next box";
     c.hidden = false;
     const r = $("board").getBoundingClientRect(); c.style.top = Math.max(80, r.top + r.height / 2 + window.scrollY) + "px";
     $("miniNext").hidden = true;
@@ -624,9 +656,7 @@
   function next() {
     closeEnd();
     if (!G) return;
-    if (G.mode === "endless") { startGame({ mode: "endless", size: G.size, seed: (Math.random() * 2 ** 31) | 0, pack: G.pack }); return; }
-    if (G.i + 1 >= PZ.COUNT) { toMenu(); return; }
-    startGame({ mode: "pack", pack: G.pack, i: G.i + 1 });
+    startGame({ pack: G.pack, i: S.box[G.pack] || G.i + 1 });
   }
   $("nextBtn").addEventListener("click", next);
   $("miniNext").addEventListener("click", next);

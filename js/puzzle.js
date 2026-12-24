@@ -3,8 +3,9 @@
  *
  *   PZ.FOOT                 footprint id -> { w, h, cells: [[x, y]] }   (the default way round; matches the art contract)
  *   PZ.turned(fp, r)        the footprint turned r quarter turns clockwise -> { w, h, cells }
- *   PZ.level(pack, i)       a fixed level: { pack, i, box, pieces: [fp], solution: [{ fp, r, x, y }] }
- *   PZ.endless(size, seed)  a random level for Endless
+ *   PZ.box(pack, n, seed)   box n of a lunch pack (endless: n counts up forever): { pack, i, box, tray, solution }
+ *                           box 1 to 20 follow the ramp; after that the big boxes take turns, with fresh foods
+ *   PZ.sample(pack)         the same pretty little box every time, for the pack's picture on the menu
  *   PZ.solve(box, pieces, fixed, limit)   a way to pack the rest, or null (false if it ran out of tries)
  *   PZ.fits(box, cells, filled)           can these cells go here?
  *
@@ -300,6 +301,60 @@ window.PZ = (() => {
     throw new Error("could not make level " + label);
   }
 
+  // Every lunch is endless (Jaime, 2026-12-23): box n takes the ramp's step n, and once past the end of the ramp the
+  // eight big steps (13 to 20) take turns, so the boxes stay as big and varied as the last of the old fixed ones.
+  // The seed is picked fresh for each box by the game (and saved), so no two runs are the same.
+  const rampStep = (n) => (n < RAMP.length ? n : 12 + ((n - RAMP.length) % 8));
+  const boxCache = new Map();
+  function boxFor(pack, n, seed) {
+    pack = PACKS.includes(pack) ? pack : "bento"; n = Math.max(0, Math.floor(n) || 0); seed = seed >>> 0;
+    const key = pack + ":" + n + ":" + seed;
+    if (boxCache.has(key)) return boxCache.get(key);
+    const step = rampStep(n), [shape, lo, hi, tier] = RAMP[step], rows = S[shape] || PACK_SHAPES[pack][shape];
+    // boxes come from the baked pool in js/pool.js (big boxes can take seconds to make on a phone); the pool's
+    // tray order and turns are shuffled fresh from the seed. With no pool, the box is made here.
+    let lv = fromPool(pack, step, rows, seed, key);
+    for (let k = 0; k < 6 && !lv; k++) { try { lv = build(rows, [lo, hi], poolFor(pack, tier), (seed + k * 104729) >>> 0, key, needFor(pack, step)); } catch (e) { lv = null; } }
+    if (!lv) lv = level(pack, step);   // never happens in practice: fall back to the old fixed box for that step
+    lv = Object.assign({}, lv, { pack, i: n, mode: "box", seed0: seed, label: key });
+    if (boxCache.size > 40) boxCache.clear();
+    boxCache.set(key, lv);
+    return lv;
+  }
+  function fromPool(pack, step, rows, seed, key) {
+    const list = window.PZ_POOL && PZ_POOL[pack] && PZ_POOL[pack][step];
+    if (!Array.isArray(list) || !list.length) return null;
+    try {
+      const str = list[seed % list.length], box = makeBox(rows), filled = new Set();
+      const solution = String(str).split(",").map((t) => { const [fp, r, x, y] = t.split(" "); return { fp, r: +r, x: +x, y: +y }; });
+      for (const p of solution) {
+        if (!FOOT[p.fp]) return null;
+        const c = at(turned(p.fp, p.r), p.x, p.y);
+        if (!fits(box, c, filled)) return null;
+        c.forEach(([x, y]) => filled.add(x + "," + y));
+      }
+      if (filled.size !== box.cells.size) return null;
+      const prnd = rng(seed ^ 0x9e3779b9);
+      const tray = shuffle(solution.map((p) => ({ fp: p.fp, r: Math.floor(prnd() * 4) })), prnd);
+      return { box, pieces: solution.map((p) => p.fp), tray, solution, seed, label: key };
+    } catch (e) { return null; }
+  }
+  // the menu's picture of each pack: of the pool's middle-sized boxes (steps 8 to 10), the one with the most kinds of
+  // food and the fewest repeats, so the card shows off the lunch (the same box every time)
+  const sampleCache = {};
+  function sample(pack) {
+    if (sampleCache[pack]) return sampleCache[pack];
+    let best = null;
+    for (let step = 7; step <= 9; step++) {
+      const list = (window.PZ_POOL && PZ_POOL[pack] && PZ_POOL[pack][step]) || [];
+      for (let k = 0; k < list.length; k++) {
+        const lv = boxFor(pack, step, k), kinds = new Set(lv.pieces).size, score = kinds * 2 - (lv.pieces.length - kinds) * 1.5 - lv.pieces.filter((f) => f === "1").length;
+        if (!best || score > best[0]) best = [score, lv];
+      }
+    }
+    return (sampleCache[pack] = best ? best[1] : boxFor(pack, 6, 7));
+  }
+
   const cache = new Map();
   function level(pack, i) {
     const k = pack + ":" + i;
@@ -341,5 +396,6 @@ window.PZ = (() => {
     return Object.assign(build(rows, [lo, hi], pool, seed >>> 0, "endless:" + seed), { pack: pk, i: -1, mode: "endless", size: sz });
   }
 
-  return { FOOT, size, turned, ways, makeBox, fits, at, solve, level, endless, PACKS, PACK_FOOT, COUNT, rng, hash, bake, _gen: (pack, i) => { const [shape, lo, hi, tier] = RAMP[i]; return build(S[shape] || PACK_SHAPES[pack][shape], [lo, hi], poolFor(pack, tier), hash(pack + ":" + i), pack + ":" + i, needFor(pack, i)); } };
+  return { FOOT, size, turned, ways, makeBox, fits, at, solve, level, endless, box: boxFor, sample, rampStep, RAMP_LEN: RAMP.length,
+    _make: (pack, step, seed) => { const [shape, lo, hi, tier] = RAMP[step]; return build(S[shape] || PACK_SHAPES[pack][shape], [lo, hi], poolFor(pack, tier), seed >>> 0, pack + ":" + step, needFor(pack, step)); }, PACKS, PACK_FOOT, COUNT, rng, hash, bake, _gen: (pack, i) => { const [shape, lo, hi, tier] = RAMP[i]; return build(S[shape] || PACK_SHAPES[pack][shape], [lo, hi], poolFor(pack, tier), hash(pack + ":" + i), pack + ":" + i, needFor(pack, i)); } };
 })();

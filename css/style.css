@@ -34,10 +34,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn .hi, .btn svg { width: 22px; height: 22px; flex: none; }
 .btn[aria-pressed="true"] { background: var(--accent-l); }
 .btn:focus-visible, .pc:focus-visible, .pack:focus-visible, .chip:focus-visible, .pal-card:focus-visible, .lv:focus-visible, .who:focus-visible { outline: 3px solid var(--accent-deep); outline-offset: 2px; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-.chip { border: 2px solid var(--outline); min-height: 40px; padding: 0 12px; border-radius: 999px; background: var(--cream); box-shadow: 0 3px 0 var(--ledge); font-size: 15.5px; font-weight: 500; }
-.chip[aria-checked="true"] { background: var(--green); color: var(--green-ink); box-shadow: 0 3px 0 var(--green-deep); }
-.chip:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
 
 /* ---------- the photo string on the wall ---------- */
 .photos { position: relative; display: block; width: 100%; max-width: 560px; height: 68px; margin: 0 auto; padding: 0; border: 0; background: none; }
@@ -80,17 +76,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pack { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 8px 10px; text-align: center; background: var(--pk, var(--paper));
   border: 3px solid var(--outline); border-radius: 18px; box-shadow: 0 4px 0 var(--ledge); }
 .pack:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ledge); }
-.pk-art { width: 100%; max-width: 150px; aspect-ratio: 1.05; display: grid; place-items: center; margin-bottom: 4px; }
-.pk-art svg { width: 100%; height: 100%; display: block; }
+.pk-art { width: 100%; max-width: 150px; flex: 1; display: grid; place-items: center; margin-bottom: 4px; }
+.pk-art svg { width: 100%; height: auto; display: block; }   /* the whole box, utensils and all, above the name */
 .pk-name { font-size: 18px; font-weight: 600; color: var(--ink); }
 .pk-tag { font-size: 12.5px; color: var(--ink-soft); line-height: 1.2; }
 .pk-done { margin-top: 4px; font-size: 13px; font-weight: 500; background: var(--paper); border: 1.5px solid var(--outline); border-radius: 999px; padding: 0 8px; display: inline-flex; gap: 4px; align-items: center; }
 .pk-done svg { width: 14px; height: 14px; }
-.endless { margin: 16px 0 6px; background: var(--paper); border: 3px solid var(--outline); border-radius: 20px; box-shadow: 0 4px 0 var(--ledge); padding: 10px 12px 14px; display: grid; gap: 10px; justify-items: center; }
-.end-top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; justify-content: center; }
-.endless h2 { margin: 0; font-size: 18px; font-weight: 600; color: var(--title); display: inline-flex; align-items: center; gap: 6px; }
-.endless h2 svg { width: 24px; height: 24px; }
-.end-note { font-size: 14px; color: var(--ink-soft); }
 
 /* ---------- packing ---------- */
 .strip { display: flex; align-items: center; gap: 9px; margin-top: 2px; min-height: 58px; }
@@ -114,7 +105,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pc.wiggle { animation: wig .4s ease-out; }
 .tray { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 8px; margin: 14px auto 6px; padding: 8px 6px; min-height: 64px;
   background: rgba(255, 250, 243, .82); border: 2.5px dashed #d7b996; border-radius: 18px; max-width: 540px; }
-.slot { position: relative; display: grid; place-items: center; }
+.slot { position: relative; display: grid; place-items: center; cursor: grab; }
+/* the whole tray catches a finger (no page scroll starting under a food you meant to pick up) */
+.tray, .slot { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .slot .pc { position: relative; }
 .pc.away { visibility: hidden; }
 .tray-empty { font-size: 14px; color: var(--ink-soft); }
@@ -163,12 +156,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pal-card .head { width: 56px; height: 56px; border-radius: 50%; overflow: hidden; background: var(--cream); }
 .pal-card .head svg { width: 100%; height: 100%; display: block; }
 .pal-card .nm { font-weight: 500; font-size: 14.5px; }
-#levels .btn.big { display: flex; margin: 6px auto 12px; }
-.lv-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-.lv { position: relative; height: 46px; border: 2.5px solid var(--outline); border-radius: 14px; background: var(--paper); box-shadow: 0 3px 0 var(--ledge); font-size: 17px; font-weight: 600; }
-.lv.done { background: #e4f4d8; }
-.lv.next { background: var(--accent-l); }
-.lv svg { position: absolute; right: -6px; top: -8px; width: 20px; height: 20px; }
 
 /* how to play: a 3 x 2 box; the L slides in, the domino turns and drops in */
 .how { display: flex; justify-content: center; margin: 6px 0 4px; padding-bottom: 34px; }

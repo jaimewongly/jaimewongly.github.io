@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fcefd9">
+  <title>Snug Lunch: the menu</title>
+  <meta name="description" content="Every food in the Snug Lunch kitchen, drawn large, lunch by lunch.">
+  <link rel="icon" id="favicon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/house-frame.css?v=20261223h">
+  <link rel="stylesheet" href="css/menu.css?v=20261223h">
+  <style>
+    .hf { --hf-title: #d2604c; --hf-tag: #a07a62; --hf-shadow: #ebd3b3; }
+    .hf .hf-orn { left: -15px; top: -13px; }
+    /* Snug Lunch: the warm kitchen wall, the lunches laid out on a wooden tray */
+    .menu-page {
+      --menu-ink: #7a4e32; --menu-soft: #85705f; --menu-paper: #fffaf3;
+      --menu-page-bg: #fcefd9;
+      background-image: radial-gradient(circle, #f6e0bf 2.2px, transparent 2.6px); background-size: 26px 26px;
+      --menu-frame: #e8b77e;
+      --menu-back: #d2604c; --menu-back-ink: #fffaf3; --menu-back-ledge: #a94a39;
+    }
+    .menu-frame { border-radius: 24px; padding: 14px 12px 16px; outline: 2.5px dashed #c99560; outline-offset: -8px; }
+    .menu-intro { background: #fffaf3; border: 2.5px solid #7a4e32; border-radius: 12px; padding: 5px 10px; margin: 0 0 10px; }
+    /* the six lunches as tabs along the top: a tap jumps to that lunch */
+    .menu-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 12px; }
+    .menu-tab { padding: 5px 11px 6px; border-radius: 999px; font: 600 14px/1 Fredoka, "Trebuchet MS", system-ui, sans-serif; text-decoration: none;
+      color: #7a4e32; background: var(--tab, #fffaf3); border: 2.2px solid #7a4e32; box-shadow: 0 2.5px 0 #c99560; }
+    .menu-tab:active { transform: translateY(2px); box-shadow: 0 .5px 0 #c99560; }
+    .menu-section { background: #d2604c; color: #fffaf3; scroll-margin-top: 14px; }
+    /* each lunch's own card: its little box, packed with its real foods, and how far you've got */
+    .menu-lunch { grid-column: 1 / -1; display: grid; grid-template-columns: 44% 1fr; gap: 4px 12px; align-items: center;
+      padding: 10px 12px; border-radius: 16px; background: var(--pk, #fffaf3); border: 2.5px solid #7a4e32; }
+    .menu-lunch .ml-art svg { width: 100%; height: auto; display: block; }
+    .menu-lunch .ml-text { display: grid; gap: 6px; justify-items: start; }
+    .menu-lunch .ml-name { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.1; }
+    .menu-lunch .ml-tag { margin: 0; font-size: 13.5px; line-height: 1.3; color: var(--menu-soft); }
+    .menu-lunch .ml-done { justify-self: start; margin: 2px 0 0; padding: 2px 10px 3px; border-radius: 999px; font-size: 13.5px; font-weight: 600;
+      background: #fffaf3; border: 1.8px solid #7a4e32; }
+    .menu-card { padding-top: 10px; }
+    .menu-art { height: 100px; }
+    .menu-art .menu-treat { width: 96px; height: 96px; margin-bottom: -4px; }
+    @media (min-width: 700px) and (min-height: 700px) {
+      .menu-lunch { grid-template-columns: 30% 1fr; padding: 12px 18px; }
+      .menu-lunch .ml-name { font-size: 24px; }
+      .menu-lunch .ml-tag, .menu-lunch .ml-done { font-size: 15.5px; }
+      .menu-tab { font-size: 16px; padding: 7px 14px 8px; }
+    }
+  </style>
+</head>
+<body class="menu-page">
+  <div class="menu-wrap">
+    <header class="hf">
+      <div class="hf-side hf-l"><a class="hf-btn" id="back" href="./" aria-label="Back to the game"></a></div>
+      <h1 class="hf-plate"><span class="hf-name">The Menu</span><span class="hf-tag">every food in the kitchen</span><span class="hf-orn" id="orn" aria-hidden="true"></span></h1>
+      <div class="hf-side hf-r"></div>
+    </header>
+    <main class="menu-frame">
+      <p class="menu-intro">Every food that goes in a Snug Lunch, lunch by lunch.</p>
+      <nav class="menu-tabs" id="tabs" aria-label="Lunches"></nav>
+      <div class="menu-grid" id="grid"></div>
+    </main>
+    <a class="menu-back" href="./">Back to the kitchen</a>
+  </div>
+  <script src="js/house-icons.js?v=20261223h"></script>
+  <script src="js/puzzle.js?v=20261223h"></script>
+  <script src="js/pool.js?v=20261223h"></script>
+  <script src="js/art.js?v=20261223h"></script>
+  <script src="js/menu.js?v=20261223h"></script>
+  <script src="js/menu-foods.js?v=20261223h"></script>
+  <script>
+    (() => {
+      const T = ART.THEMES, esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+      let save = {}; try { save = JSON.parse(localStorage.getItem("bentobox.v1") || "{}") || {}; } catch (e) { save = {}; }
+      const packed = (p) => { const n = save.box && save.box[p]; return Number.isInteger(n) && n > 0 ? n : 0; };
+      document.getElementById("back").innerHTML = HOUSE_ICONS.svg("arrow");
+      document.getElementById("orn").innerHTML = ART.ornament();
+      document.getElementById("favicon").href = ART.favicon();
+      document.getElementById("tabs").innerHTML = PZ.PACKS.map((p) => `<a class="menu-tab" href="#lunch-${p}" style="--tab:${T[p].card}">${esc(T[p].name)}</a>`).join("");
+      // a food sits on the doily at its own shape: long foods lie long, square ones square
+      const art = (f) => ART.piece(f.id, f.footprint, PZ.FOOT[f.footprint].h > PZ.FOOT[f.footprint].w ? 1 : 0);
+      const draw = () => {
+        const grid = document.getElementById("grid");
+        MENU.render(grid, PZ.PACKS.flatMap((p) => [{ section: T[p].name }].concat(ART.FOODS[p].map((f) => ({ art: art(f), name: f.name, desc: (window.MENU_FOODS || {})[f.id] || "" })))));
+        // each lunch's section starts with its own card: the little box, packed, and how many you've done
+        grid.querySelectorAll(".menu-section").forEach((h, k) => {
+          const p = PZ.PACKS[k], lv = PZ.sample(p), foods = ART.foodsFor(lv, {}), used = new Set();
+          const pieces = lv.solution.map((s) => { const j = lv.tray.findIndex((t, i) => t.fp === s.fp && !used.has(i)); used.add(j); return Object.assign({ food: foods[j] }, s); });
+          h.id = "lunch-" + p;
+          const n = packed(p), card = document.createElement("article");
+          card.className = "menu-lunch"; card.style.setProperty("--pk", T[p].card);
+          card.innerHTML = `<div class="ml-art">${ART.box(lv, { pieces })}</div><div class="ml-text"><h3 class="ml-name">${esc(T[p].name)}</h3>` +
+            `<p class="ml-tag">${esc(T[p].tag[0].toUpperCase() + T[p].tag.slice(1))}, and ${ART.FOODS[p].length} foods in all.</p>` +
+            `<p class="ml-done">${n ? `${n} ${n === 1 ? "box" : "boxes"} packed` : "Not packed yet"}</p></div>`;
+          h.after(card);
+        });
+      };
+      ART.loadFoods().then(draw);
+    })();
+  </script>
+</body>
+</html>

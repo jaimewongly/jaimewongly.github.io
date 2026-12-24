@@ -7,9 +7,10 @@
 </head>
 <body>
 <h1>Level check</h1>
-<p>Every fixed level (as baked in js/levels.js) and 60 Endless boxes are made by tiling their box, then solved again from scratch by the solver, with no help from the maker's answer. A level passes when the solver packs it, every piece fits inside one compartment, and the piece cells add up to the box.</p>
+<p>Every box in the pool (js/pool.js: each lunch's 20 ramp steps) and the old fixed levels it falls back on are made by tiling their box, then solved again from scratch by the solver, with no help from the maker's answer. A level passes when the solver packs it, every piece fits inside one compartment, and the piece cells add up to the box.</p>
 <div id="out">running...</div>
 <script src="../js/levels.js"></script>
+<script src="../js/pool.js"></script>
 <script src="../js/puzzle.js"></script>
 <script>
 (async () => {
@@ -31,7 +32,14 @@
   }
   const tick = () => new Promise((r) => setTimeout(r, 0));
   for (const pk of PZ.PACKS) for (let i = 0; i < PZ.COUNT; i++) { document.title = "checking " + pk + " " + (i + 1); await tick(); try { check(PZ.level(pk, i), pk + " " + (i + 1)); } catch (e) { bad++; total++; rows.push(`<tr class="bad"><td>${pk} ${i + 1}</td><td colspan="6">${e.message}</td></tr>`); } }
-  for (const sz of ["small", "medium", "big"]) for (let s = 1; s <= 20; s++) { document.title = "checking " + sz + " " + s; await tick(); try { check(PZ.endless(sz, s * 104729), "endless " + sz + " " + s); } catch (e) { bad++; total++; rows.push(`<tr class="bad"><td>endless ${sz} ${s}</td><td colspan="6">${e.message}</td></tr>`); } }
+  // the pool: PZ.box(pack, step, k) opens pool box k of that step (and must come from the pool, not be made fresh)
+  for (const pk of PZ.PACKS) for (let st = 0; st < PZ.RAMP_LEN; st++) {
+    const list = (window.PZ_POOL && PZ_POOL[pk] && PZ_POOL[pk][st]) || [];
+    if (!list.length) { bad++; total++; rows.push(`<tr class="bad"><td>pool ${pk} step ${st + 1}</td><td colspan="6">empty</td></tr>`); continue; }
+    for (let k = 0; k < list.length; k++) { document.title = "checking pool " + pk + " " + (st + 1) + "." + k; await tick();
+      try { const lv = PZ.box(pk, st, k); if (lv.solution.map((q) => q.fp + " " + q.r + " " + q.x + " " + q.y).join(",") !== list[k]) throw new Error("not from the pool"); check(lv, `pool ${pk} ${st + 1}.${k}`); }
+      catch (e) { bad++; total++; rows.push(`<tr class="bad"><td>pool ${pk} ${st + 1}.${k}</td><td colspan="6">${e.message}</td></tr>`); } }
+  }
   document.getElementById("out").innerHTML = `<p id="summary" class="${bad ? "bad" : ""}">${total - bad} of ${total} pass${bad ? ", " + bad + " FAIL" : ""} (${Math.round(performance.now() - t0)} ms)</p><table><tr><th>Level</th><th>Box</th><th>Cells</th><th>Pieces</th><th>Footprints</th><th>Result</th><th>Solve</th></tr>${rows.join("")}</table>`;
 })();
 </script>

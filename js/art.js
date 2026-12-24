@@ -86,13 +86,18 @@ window.ART = (() => {
     const lane = () => (i < list.length ? Promise.resolve(job(list[i++])).catch(() => {}).then(lane) : null);
     return Promise.all(Array.from({ length: Math.min(n || 8, list.length) }, lane));
   }
+  // art/all.json holds every drawing in one file (tools/bundle_art.py), so a phone gets them all in one request;
+  // without it (or for a drawing it lacks) each file is fetched on its own
+  let bundle = {};
+  const getSvg = (path) => (typeof bundle[path] === "string" ? Promise.resolve(bundle[path]) : fetch("art/" + path).then((r) => (r.ok ? r.text() : "")).catch(() => ""));
   function loadFoods() {
     if (loaded) return loaded;
-    loaded = fetch("art/foods.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []).then((list) => {
+    loaded = fetch("art/all.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((b) => { if (b && b.files && typeof b.files === "object") bundle = b.files; })
+      .then(() => fetch("art/foods.json", { cache: "no-cache" })).then((r) => (r.ok ? r.json() : [])).catch(() => []).then((list) => {
       if (!Array.isArray(list)) return;
       const ok = list.filter((f) => f && typeof f.id === "string" && /^[a-z0-9-]{1,40}$/.test(f.id) && typeof f.footprint === "string" &&
         window.PZ && PZ.FOOT[f.footprint] && typeof f.svg === "string" && /^[a-z0-9/_-]+\.svg$/i.test(f.svg) && !f.svg.includes(".."));
-      return some(ok, (f) => fetch("art/" + f.svg).then((r) => (r.ok ? r.text() : "")).catch(() => "").then((t) => {
+      return some(ok, (f) => getSvg(f.svg).then((t) => {
         const p = t && parseSvg(t);
         if (!p) return;
         svgText.set(f.id, p);
@@ -108,14 +113,14 @@ window.ART = (() => {
           for (const k of Object.keys(sizes)) {
             const f = sizes[k];
             if (!f || typeof f.svg !== "string" || !/^[a-z0-9/_-]+\.svg$/i.test(f.svg) || !(f.cell === 100) || !isFinite(f.gridX) || !isFinite(f.gridY)) continue;
-            jobs.push(() => fetch("art/" + f.svg).then((r) => (r.ok ? r.text() : "")).catch(() => "").then((t) => {
+            jobs.push(() => getSvg(f.svg).then((t) => {
               const p = t && parseSvg(t); if (!p) return;
               (FRAMES[pk] = FRAMES[pk] || {})[f.cols + "x" + f.rows] = Object.assign(p, { gx: +f.gridX, gy: +f.gridY });
             }));
           }
         }
         return some(jobs, (j) => j(), 8);
-      });
+      }).then(() => { bundle = {}; });
     return loaded;
   }
   const hasArt = () => svgText.size > 0;
@@ -142,12 +147,14 @@ window.ART = (() => {
     usedBefore.set(k, n);
     return n;
   }
-  function foodsFor(level) {
+  // turns (optional): how many foods of each footprint this pack has already served, so an endless run takes turns
+  // through every drawing (game.js keeps the count per pack)
+  function foodsFor(level, turns) {
     const th = THEMES[level.pack] ? level.pack : "bento", seen = {};
     return level.tray.map((p, i) => {
       let list = FOODS[th].filter((f) => f.footprint === p.fp);
       if (!list.length) for (const k in FOODS) if (k !== th) list = list.concat(FOODS[k].filter((f) => f.footprint === p.fp));
-      if (list.length) { const n = turnsBefore(level, p.fp) + (seen[p.fp] = (seen[p.fp] || 0) + 1) - 1; return list[n % list.length].id; }
+      if (list.length) { const n = (turns ? turns[p.fp] || 0 : turnsBefore(level, p.fp)) + (seen[p.fp] = (seen[p.fp] || 0) + 1) - 1; return list[n % list.length].id; }
       return "ph:" + th + ":" + i;
     });
   }
