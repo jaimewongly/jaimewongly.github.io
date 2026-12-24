@@ -664,7 +664,7 @@
   $('helpBtn').addEventListener('click', openHow);
   $('setHow').addEventListener('click', () => { closeSettings(); openHow(); });
 
-  Art.paintCanvas($('logo'), 48, 40, (g) => Art.kitten(g, Art.FURS[1], Art.YARN[0][1], 'calm'));
+  Art.paintCanvas($('logo'), 48, 40, (g) => Art.kitten(g, Art.FURS[TUX], Art.YARN[TUX_YARN][1], 'calm'));   // Luigi, the host
   start(false);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
   if (!S.settings.seenHow) openHow();

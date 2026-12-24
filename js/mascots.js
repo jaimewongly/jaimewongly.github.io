@@ -131,8 +131,8 @@
   // ---------- the animals ----------
   const A = {};
 
-  // Mochi, ginger kitten: the house cat. She isn't shown in Yarn Paws any more (Luigi is its host: Jaime, 2026-12-24),
-  // but Luigi is drawn on her, and the Dress-Up Closet builds both cats from this spec, so it stays.
+  // The house cat (once Mochi, the ginger kitten; she retired from the cast on 2026-12-24, Jaime). Never shown as she is:
+  // Luigi is drawn on this spec, here and in the Dress-Up Closet's generator, so it stays under its old name.
   // Rebuilt on the house body (Jaime, 2026-12-21): house eyes and face lines,
   // forehead stripes, pink-lined ears, cream tummy, the kittens' pink bow tie at her neck, a striped tail
   A.mochi = (() => {
