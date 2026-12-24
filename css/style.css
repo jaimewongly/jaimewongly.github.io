@@ -53,7 +53,9 @@ button { font-family: inherit; color: inherit; }
 .app {
   width: var(--board);
   margin: 0 auto;
-  padding: max(10px, env(safe-area-inset-top)) 0 24px;
+  /* house top spacing (2026-12-23): under a notch the title plate starts 26px below the safe area (this + the header's
+     own 14-18px); with no notch nothing moves. The bottom clears the home bar. */
+  padding: max(10px, calc(env(safe-area-inset-top) + min(12px, env(safe-area-inset-top) * 100))) 0 max(24px, calc(env(safe-area-inset-bottom) + 12px));
   display: flex;
   flex-direction: column;
   gap: 10px;

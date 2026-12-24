@@ -84,6 +84,7 @@ window.HowTo = (() => {
     onClose = cb;
     $("how").hidden = false;
     step = 0; show();
+    $("how").querySelector(".how-card").scrollTop = 0;
     $("howNext").focus({ preventScroll: true });
   }
   function close() {
@@ -94,7 +95,8 @@ window.HowTo = (() => {
   }
   $("howNext").addEventListener("click", () => { if (step < STEPS.length - 1) { step++; show(); } else close(); });
   $("howBack").addEventListener("click", () => { if (step > 0) { step--; show(); } });
-  $("how").addEventListener("click", (e) => { if (e.target.id === "how") close(); });
+  // a tap anywhere closes it (2026-12-23, like every house game), except on Back and Next, which step through
+  $("how").addEventListener("click", (e) => { if (!e.target.closest("#howNext, #howBack")) close(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("how").hidden) close(); });
   $("helpBtn").addEventListener("click", () => open());
   // the little tank's 16 squares

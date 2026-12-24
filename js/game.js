@@ -34,9 +34,18 @@
     state = freshState();
     return false;
   }
+  // A town link can open the game in one theme: ?theme=fish (Sea Friends) or ?theme=cupcake (Cupcakes; "frosting"
+  // works too). It shows that theme without changing the player's own saved pick; tapping a theme button saves as usual.
+  const urlTheme = (() => {
+    let t = ""; try { t = (new URLSearchParams(location.search).get("theme") || "").toLowerCase(); } catch (e) { /* ignore */ }
+    if (t === "frosting" || t === "cupcakes") t = "cupcake";
+    return THEMES[t] ? t : null;
+  })();
+  let keptTheme = null;   // the player's saved pick, kept aside while a link shows the other theme
   function save() {
     const plain = (s) => ({ ...s, tiles: s.tiles.map((t) => ({ level: t.level, r: t.r, c: t.c })) });
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ settings, state: plain(state), history: history.slice(-HISTORY_MAX) })); } catch (e) { /* ignore */ }
+    const keep = keptTheme ? { ...settings, theme: keptTheme } : settings;
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ settings: keep, state: plain(state), history: history.slice(-HISTORY_MAX) })); } catch (e) { /* ignore */ }
   }
   function snapshot() { return { tiles: state.tiles.map((t) => ({ level: t.level, r: t.r, c: t.c })), score: state.score, won: state.won, keepGoing: state.keepGoing }; }
 
@@ -333,6 +342,7 @@
     sound("undo");
   }
   function setTheme(id) {
+    if (THEMES[id] && keptTheme) { keptTheme = null; if (id === settings.theme) { save(); return; } }   // a tap makes it the player's own pick
     if (!THEMES[id] || id === settings.theme) return;
     settings.theme = id;
     document.body.dataset.theme = id;
@@ -487,6 +497,11 @@
   const cellsEl = $("cells");
   for (let i = 0; i < SIZE * SIZE; i++) cellsEl.appendChild(document.createElement("div"));
   const resumed = load();
+  if (urlTheme && urlTheme !== settings.theme) {
+    keptTheme = settings.theme; settings.theme = urlTheme;
+    const top = state.tiles.reduce((a, t) => Math.max(a, t.level), 1);   // as when switching: the board on show counts as found here too
+    if (top > found()) setFound(top);
+  }
   document.body.dataset.theme = settings.theme;
   document.body.dataset.fit = theme().fit || "";
   document.querySelector('meta[name="theme-color"]').content = settings.theme === "fish" ? "#cdeff8" : "#ffe6ec";
