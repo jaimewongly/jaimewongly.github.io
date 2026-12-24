@@ -332,7 +332,7 @@
   function fit() {
     if (!B) return;
     const wrapEl = $("board-wrap"), w = wrapEl.clientWidth - 32, h = wrapEl.clientHeight - 36;   // room for the ring's curb
-    const W = Math.max(200, Math.min(w, h * B.vb.w / B.vb.h, 720));
+    const W = Math.max(200, Math.min(w, h * B.vb.w / B.vb.h, 960));   // iPad: up to 960 wide
     svg.style.width = Math.floor(W) + "px";
     svg.style.height = Math.floor(W * B.vb.h / B.vb.w) + "px";
   }
@@ -929,6 +929,7 @@
     if (!reduced()) startDemo(); else { const { muddled } = demoBoard(); demo = makeBoard($("demo-svg"), "rb3x4", muddled); }
   }
   $("help-btn").addEventListener("click", openHelp);
+  $("help").addEventListener("click", () => $("help").close());   // a tap anywhere, on the sheet or around it, closes it
   $("help").addEventListener("close", () => { stopDemo(); if (!S.seenHelp) { S.seenHelp = true; save(); } });
   $("settings-btn").addEventListener("click", () => { $("opt-sound").checked = S.opts.sound; $("settings").showModal(); });
   $("opt-sound").addEventListener("change", (e) => { S.opts.sound = e.target.checked; SND.set(S.opts.sound); save(); });

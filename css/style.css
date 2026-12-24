@@ -34,13 +34,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* the big top's scalloped valance along the top and a soft sandy floor along the bottom (behind everything) */
 .bgx { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-.bgx-top { position: absolute; top: 0; left: 0; right: 0; height: 34px; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2268%22%20height%3D%2234%22%20viewBox%3D%220%200%2068%2034%22%3E%3Cpath%20d%3D%22M0%200H68V14H0Z%22%20fill%3D%22%23ec9480%22/%3E%3Cpath%20d%3D%22M0%2014H34V19A17%2012%200%200%201%200%2019Z%22%20fill%3D%22%23ffb4a3%22%20stroke%3D%22%237a4e32%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221.6%22/%3E%3Cpath%20d%3D%22M34%2014H68V19A17%2012%200%200%201%2034%2019Z%22%20fill%3D%22%23fffaf3%22%20stroke%3D%22%237a4e32%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221.6%22/%3E%3C/svg%3E") repeat-x 0 0; opacity: .85; }
+.bgx-top { position: absolute; top: env(safe-area-inset-top, 0px); left: 0; right: 0; height: 34px; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2268%22%20height%3D%2234%22%20viewBox%3D%220%200%2068%2034%22%3E%3Cpath%20d%3D%22M0%200H68V14H0Z%22%20fill%3D%22%23ec9480%22/%3E%3Cpath%20d%3D%22M0%2014H34V19A17%2012%200%200%201%200%2019Z%22%20fill%3D%22%23ffb4a3%22%20stroke%3D%22%237a4e32%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221.6%22/%3E%3Cpath%20d%3D%22M34%2014H68V19A17%2012%200%200%201%2034%2019Z%22%20fill%3D%22%23fffaf3%22%20stroke%3D%22%237a4e32%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221.6%22/%3E%3C/svg%3E") repeat-x 0 0; opacity: .85; }
 .bgx-ground { position: absolute; left: -10%; right: -10%; bottom: 0; height: 44px; background: #ecd3ae; border-radius: 50% 50% 0 0 / 26px 26px 0 0; opacity: .85; }
 
 #app {
   position: relative; z-index: 1;
   height: 100dvh; max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column;
-  padding: max(8px, env(safe-area-inset-top)) 6px max(8px, env(safe-area-inset-bottom));
+  padding: max(26px, calc(env(safe-area-inset-top) + 26px)) max(6px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
 }
 
 /* plate ornament: the little horse bobs on its pole */
@@ -216,3 +216,35 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hi-endless [stroke="#c7a6f0"] { stroke: #ff9f8a; }
 .hi-endless [fill="#c7a6f0"] { fill: #ff9f8a; }
 #levels { width: min(430px, calc(100% - 24px)); }
+
+/* the awning starts below the notch; behind the notch is just its plain coral band (2026-12-23) */
+.bgx::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: #ec9480; opacity: .85; }
+/* Levels: the level button stands on its own, centred, with no extra "Level" label beside it */
+.optrow.lvrow { justify-content: center; }
+
+/* ---------- iPad (2026-12-23): bigger cards, read-outs and buttons beside the bigger ring. Not on an 820-tall
+   iPad lying down, where every pixel of height goes to the ring ---------- */
+@media (min-width: 700px) and (min-height: 1000px) {
+  .pm-modes, .optrow { width: min(100%, 520px); }
+  .pm-card { padding: 8px 13px; }
+  .pm-card .nm { font-size: 19px; }
+  .pm-card .ds { font-size: 14.5px; }
+  .tab { min-height: 44px; font-size: 18.5px; padding: 0 16px; }
+  .status { gap: 12px; margin-top: 14px; }
+  .pill { min-height: 40px; font-size: 20px; padding: 2px 15px; }
+  .pill .lbl { font-size: 16.5px; }
+  .mvrow { gap: 16px; margin: 10px 0 12px; }
+  .mvlbl { font-size: 17px; }
+  .mv { width: 56px; height: 48px; }
+  .mv svg { width: 28px; height: 28px; }
+  .controls { gap: 10px; }
+  .btn { min-height: 52px; font-size: 20px; padding: 0 18px; }
+  .btn.ghost { font-size: 19px; min-width: 160px; }
+  .hint { font-size: 18px; max-width: 520px; }
+  .ribbon { width: min(360px, calc(100% - 32px)); padding: 18px 20px 14px; }
+  .r-art svg { width: 186px; height: 78px; }
+  .r-title { font-size: 31px; }
+  .r-stars { font-size: 32px; }
+  .r-sub { font-size: 17.5px; }
+  .r-btns .btn { min-width: 190px; }
+}
