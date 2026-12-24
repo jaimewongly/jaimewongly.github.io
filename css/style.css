@@ -249,3 +249,21 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ---------- after the lap: the engine drives off, and the big one parks on the card (Jaime) ---------- */
 .fly { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; overflow: visible; }
 .big-train { position: absolute; left: 50%; bottom: calc(100% + 2.5px); transform: translateX(-50%); pointer-events: none; overflow: visible; display: block; }
+/* the narrowest phones (320px): the three play cards fit the row, so the page isn't wider than the screen */
+@media (max-width: 345px) {
+  .pm-modes { gap: 5px; }
+  .pm-card { padding: 5px 6px; }
+  .pm-card .nm { font-size: 13.5px; gap: 3px; padding-right: 19px; }
+  .pm-card.on::after { right: 4px; }
+}
+/* short screens (a 320x568 phone, or any phone held sideways): the board keeps its smallest size, so the page
+   scrolls down to the buttons instead of hiding them under the board or below the screen */
+@media (max-height: 620px) {
+  body { overflow-y: auto; }
+  #app { height: auto; min-height: 100dvh; }
+  .board-wrap { flex: 1 0 216px; }
+}
+@media (max-height: 500px) and (orientation: landscape) { .board-wrap { flex-basis: 300px; } }
+/* small tabs look the same, but an unseen margin makes each one at least 40px tall to tap */
+.tab { position: relative; }
+.tab::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); }

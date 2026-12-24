@@ -188,7 +188,7 @@
         const cx = x1 + (x2 - x1) * t, cy = y1 + (y2 - y1) * t, hw = (h ? slW : slL) / 2, hh = (h ? slL : slW) / 2;
         const L = sx(cx - hw), R = sx(cx + hw), Tp = sy(cy - hh), B = sy(cy + hh);
         g += `<rect class="so" x="${L}" y="${Tp}" width="${R - L}" height="${B - Tp}" rx="${px(Math.max(1, Math.round(.9 * k * q)))}"/>` +
-          `<rect class="si" x="${L + px(b)}" y="${Tp + px(b)}" width="${R - L - 2 * px(b)}" height="${B - Tp - 2 * px(b)}" rx="${px(Math.max(0, Math.round(.5 * k * q)))}"/>`;
+          `<rect class="si" x="${L + px(b)}" y="${Tp + px(b)}" width="${Math.max(0, R - L - 2 * px(b))}" height="${Math.max(0, B - Tp - 2 * px(b))}" rx="${px(Math.max(0, Math.round(.5 * k * q)))}"/>`;
       }
       sl += `<g class="sl" data-e="${e}">${g}</g>`;
     }
