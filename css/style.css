@@ -12,7 +12,8 @@ body {
 }
 button { touch-action: manipulation; font-family: inherit; color: inherit; }
 #app { display: flex; flex-direction: column; align-items: center; min-height: 100%; min-height: 100dvh; box-sizing: border-box;
-  padding-top: max(26px, calc(env(safe-area-inset-top) + 26px)); padding-bottom: env(safe-area-inset-bottom); }   /* title plate 26px below the notch (house rule, 2026-12-23) */
+  padding-top: max(14px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))); padding-bottom: env(safe-area-inset-bottom); }   /* title plate 26px below the notch; no notch, the header's own spacing (house rule, 2026-12-23) */
+@media (min-width: 700px) { #app { padding-top: max(18px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))); } }
 #app > .hf { padding-top: 0; }
 
 /* level tabs and puzzle number, one row */
