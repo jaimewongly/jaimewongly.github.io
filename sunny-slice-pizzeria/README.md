@@ -22,6 +22,8 @@ badge cancels that job and everything after it.
 3. **Toppings**: tap a table to put the dough down, then tap the topping bins the customer asked for.
 4. **Bake**: tap the pizza to pick it up and tap an oven. An oven holds four quarters' worth.
    When it dings, tap the pizza to take it out. Wait too long and it smokes, beeps and burns.
+   Not ready to serve it? Tap the warming rack in the corner (or the pizza Lion is carrying) to set it down there:
+   it holds two pizzas and they never burn. Tap a customer and Lion fetches their pizza from the rack himself.
 5. **Serve**: tap the customer. The tip depends on how many hearts they have left.
    Wrong or burnt pizzas go in the trash.
 
