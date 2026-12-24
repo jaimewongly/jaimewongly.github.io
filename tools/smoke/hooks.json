@@ -1,0 +1,12 @@
+{
+  "_readme": "Ways to force a win, big show or high-score party, keyed by the game's URL path. query: added to the address. js: run once the page has settled. shots: seconds after the trigger. A game with no entry here goes on the report's to-do list.",
+  "spider-solitaire": [{"name": "win", "query": "?winmock=1", "shots": [0.5, 2, 5]}],
+  "tile-garden": [{"name": "win", "js": "__tg.win()", "shots": [0.5, 2, 5]}],
+  "double-bubble": [{"name": "win", "js": "FF_debug.set([11,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]); __tbtWin()", "shots": [0.5, 2, 5]}],
+  "stuffy-sort": [{"name": "win", "js": "__STUFFY.demoWin()", "shots": [0.5, 2, 5]}],
+  "big-top-meadow": [{"name": "win", "js": "__tents.solveIt()", "shots": [0.5, 2, 5]}],
+  "parcel-post": [{"name": "win", "js": "__pp.solveIt()", "shots": [0.5, 2, 5]}],
+  "sunny-stacks": [{"name": "round-end", "js": "__wordgrid.startGame(); __wordgrid.endGame(true)", "shots": [0.5, 2, 5]}],
+  "carousel": [{"name": "light-show", "js": "__merry.show()", "shots": [0.5, 2, 5]}],
+  "little-pinball": [{"name": "big-show", "query": "?test=goals&nohelp", "js": "__pb.goal('arrows')", "shots": [0.5, 2, 5]}]
+}

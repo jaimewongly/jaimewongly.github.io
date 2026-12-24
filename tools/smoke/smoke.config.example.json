@@ -1,0 +1,8 @@
+{
+  "_readme": "Copy to smoke.config.json (which is never committed) and change what you need. Every line is optional.",
+  "edge": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "code_dir": "..",
+  "games_js": "../arcade/js/games.js",
+  "port": 0,
+  "cdp_port": 0
+}
