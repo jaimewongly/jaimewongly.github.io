@@ -250,6 +250,9 @@
   const sqFromPoint = (x, y) => { const el = document.elementFromPoint(x, y); const sq = el && el.closest && el.closest('.sq'); return sq ? +sq.dataset.s : -1; };
   const mine = (s) => { const p = G.pos.board[s]; return p && (C.colourOf(p) ? 1 : 0) === G.you; };
   $('board').addEventListener('pointerdown', (e) => {
+    // something we think is still held, but this is the same pointer pressing again or the only finger on the glass:
+    // the phone never told us the last finger lifted, so let it go first
+    if (drag && (e.pointerId === drag.id || (e.pointerType !== 'mouse' && e.isPrimary))) dropStale();
     if (!G || promoWait) return;
     const sq = e.target.closest('.sq'); if (!sq) return;
     const s = +sq.dataset.s;
@@ -285,6 +288,14 @@
   };
   $('board').addEventListener('pointerup', endDrag);
   $('board').addEventListener('pointercancel', () => { if (drag && drag.ghost) drag.ghost.remove(); drag = null; render(); });
+  function dropStale() { if (!drag) return; if (drag.ghost) drag.ghost.remove(); drag = null; render(); }   // the piece goes back to its square
+  // safety net: some phones (in the app) now and then never say the finger lifted, and the piece stayed floating in the air.
+  // With no finger on the glass nothing is held, and nothing stays held in the background.
+  window.addEventListener('touchend', (e) => { if (e.touches.length === 0) setTimeout(dropStale, 0); });
+  window.addEventListener('touchcancel', (e) => { if (e.touches.length === 0) dropStale(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) dropStale(); });
+  window.addEventListener('pagehide', () => dropStale());
+  window.addEventListener('blur', () => dropStale());
 
   // ---------------- making a move (yours or the bot's) ----------------
   let hintedSound = false;
