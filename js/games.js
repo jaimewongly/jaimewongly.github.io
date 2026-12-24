@@ -33,7 +33,7 @@ window.ARCADE_KIND = {
   "toy-box": "Sliding block", "sunny-slice": "Time management", "dress-up": "Dress-up", "sweet-sleuth": "Code-breaker",
   "plain-crossword": "Crossword", "balloon-heights": "Futoshiki", "kakuro": "Kakuro", "carousel": "Rotation puzzle",
   "bath-time": "Hide and seek boats", "stuffy-sort": "Sorting logic",
-  "snug-lunch": "Packing puzzle", "beetle-match": "Memory",
+  "snug-lunch": "Packing puzzle", "beetle-match": "Memory", "roly-poly-lanes": "Bowling",
 };
 
 // PLACE: where each game lives in the arcade town (town.html, Jaime approved 2026-12-23). Every game on the shelf
@@ -51,6 +51,7 @@ window.ARCADE_PLACE = {
   "hamster-tubes": "cottage", "sock-drawer": "cottage", "yarn-paws": "cottage", "stuffy-sort": "cottage", "picross": "cottage",
   "dress-up": "cottage",
   "big-top-meadow": "fair", "carousel": "fair", "balloon-heights": "fair",
+  "roly-poly-lanes": "fair",   // a bowling alley at the fair, with the carousel and the big top
   "slitherlink": "station", "masyu": "station", "crossroads": "station", "parcel-post": "station", "circuit-trace": "station",
   "little-lagoons": "harbour", "double-bubble": "harbour", "fish-tanks": "harbour", "toy-box": "harbour", "balance": "harbour",
   "bath-time": "harbour",   // Ducks Ahoy!
@@ -110,6 +111,7 @@ window.ARCADE_ORDER = [
   "bath-time",
   "snug-lunch",
   "beetle-match",
+  "roly-poly-lanes",
   "flying-pig-racers",
   "lets-go-fishing",
   "moss-and-pip",
@@ -537,6 +539,10 @@ window.ARCADE_GAMES = [
   { id: "beetle-match", name: "Beetle Match", url: "/beetle-match/", img: "img/beetle-match.jpg", blurb: "Peek under the leaves and rocks to find matching beetles, on your own or with a friend.", color: "#cfe8b8", tags: ["puzzle", "cozy"],
     read: (s) => { const d = s.json("beetlematch.v1"), n = d && Array.isArray(d.found) ? d.found.length : 0;
       return { stats: [n && `${n} beetle${n === 1 ? "" : "s"} found`], cont: !!(d && d.game && Array.isArray(d.game.cards)) }; } },
+  // Roly Poly Lanes (launched 2026-12-24). Cover buddy: Cheese in a coral bow tie. Saves in roly-poly-lanes.v1: best = top score, games = games finished, game = the one in progress.
+  { id: "roly-poly-lanes", name: "Roly Poly Lanes", url: "/roly-poly-lanes/", img: "img/roly-poly-lanes.jpg", blurb: "Swipe up to roll and knock down the pins, ten cozy frames on your own or taking turns with a friend.", color: "#c9d2f5", tags: ["cozy", "action"],
+    read: (s) => { const d = s.json("roly-poly-lanes.v1"), b = d && typeof d.best === "number" ? d.best : null;
+      return { stats: [b !== null && `Best ${b}`], cont: !!(d && d.game && typeof d.game === "object") }; } },
   { id: "cake-stacks", name: "Cake Stacks", url: "/cake-stacks/", img: "img/cake-stacks.jpg", blurb: "Stack the cakes so every customer sees just the right number.", color: "#ffcfb8", tags: ["puzzle"],
     read: (s) => { const d = s.json("cakestacks:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0; return { stats: [n && `${n} order${n === 1 ? "" : "s"} served`] }; } },
   { id: "masyu", name: "Breezy Blimp", url: "/masyu/", img: "img/masyu.jpg", blurb: "Fly one loop through every cloud.", color: "#b9daf3", tags: ["puzzle"],
