@@ -157,7 +157,7 @@
         if (houseNo[i]) { woke++; if (!reduced()) { const c = cells[i]; c.classList.remove("wake"); void c.offsetWidth; c.classList.add("wake"); } }
       }
       const count = lit.reduce((a, v) => a + v, 0);
-      if (woke) SND.squeak(woke);
+      if (woke) { SND.squeak(woke); SND.buzz("light", 0.05); }   // a hamster's house joins up
       else if (newly) SND.join(Math.floor(count / (n * n) * 7));
     }
     litNow = lit;
@@ -178,7 +178,7 @@
     if (TB.rot(cur[i], k) === cur[i]) { nudge(cells[i]); return; }   // nothing to turn (never happens with these tiles)
     hist.push(snap());
     cur[i] = TB.rot(cur[i], k);
-    SND.turn();
+    SND.turn(); SND.buzz("select");
     renderAll();
     if (!reduced()) { const c = cells[i]; c.classList.remove("spin", "spin-l"); void c.offsetWidth; c.classList.add(k > 0 ? "spin" : "spin-l"); }
     persist();
@@ -188,20 +188,20 @@
     if (done || celebrating || !puz) return;
     hist.push(snap());
     pins[i] = pins[i] ? 0 : 1;
-    SND.pin();
+    SND.pin(); SND.buzz("select");
     renderAll(true); persist();
     if (pins[i]) setHint("Pinned. Press and hold again to unpin it.");
   }
   function undo() {
     if (done || celebrating || !hist.length) return;
     [cur, pins] = hist.pop();
-    SND.tick(); renderAll(); persist();
+    SND.tick(); SND.buzz("light"); renderAll(); persist();
   }
   function restart() {
     if (done || celebrating) return;
     hist.push(snap());
     cur = puz.start.slice(); pins = cur.map(() => 0);
-    SND.tick(); renderAll(true); persist();
+    SND.tick(); SND.buzz("light"); renderAll(true); persist();
     setHint("All the tubes are back where they started. Take your time.");
   }
 
@@ -225,7 +225,7 @@
     hist.push(snap());
     hints++;
     cur[i] = puz.sol[i]; pins[i] = 1;
-    focus(i); SND.turn(); renderAll(); glow(i);
+    focus(i); SND.turn(); SND.buzz("select"); renderAll(); glow(i);
     if (!reduced()) { const c = cells[i]; c.classList.remove("spin"); void c.offsetWidth; c.classList.add("spin"); }
     setHint("There: that tile now faces the right way, and it's pinned so it stays put.", true);
     persist();
@@ -358,7 +358,7 @@
   const SNACKS = [["#9b7a63", 1.6, 0.9], ["#f3d29a", 1, 1], ["#e9b872", 1, 1], ["#9bd583", 0.9, 0.9], ["#fffdf8", 1.4, 0.8]];
   function pour() {
     if (!puz) return;
-    SND.pour();
+    SND.pour(); SND.buzz("select");
     const cell = cells[puz.bowl];
     if (!reduced()) { const bw = cell.querySelector(".bw"); if (bw) bw.animate([{ transform: "translateY(0) scale(1)" }, { transform: "translateY(-6%) scale(1.06, .95)" }, { transform: "translateY(0) scale(1)" }], { duration: 260, easing: "ease-out" }); }
     if (done) {
@@ -503,7 +503,7 @@
           a.cancel(); turns.cancel();
           el.innerHTML = `<div class="fl">${ART.hamster(runnerSize()[0], true, who)}</div>`; seat(el, ...end, bx);
           el.classList.remove("go"); el.classList.add("eat");
-          if (++arrived === 1) b.classList.add("munching");
+          if (++arrived === 1) { b.classList.add("munching"); SND.buzz("light"); }   // the first hamster reaches the bowl
           if (arrived % 3 === 1) SND.munch();
           crumbBurst(munchers[munchers.length - 1]);
           feast(3200);
@@ -556,6 +556,7 @@
 
   function showRibbon() {
     disarmSkip();
+    SND.buzz("success");   // the very end of the win: the card comes up
     $("r-art").innerHTML = ART.hamster(72, true, ART.HERO, true);
     const what = S.mode === "daily" ? "Today's puzzle" : S.mode === "endless" ? `Endless ${S.endless[diff]}` : `Level ${idx + 1}`;
     const H = puz.houses.length;

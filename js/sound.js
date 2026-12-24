@@ -62,6 +62,13 @@ window.SND = (() => {
   return {
     set(v) { on = !!v; if (!on && ctx) ctx.suspend().catch(() => {}); if (on && ctx) ctx.resume().catch(() => {}); },
     unlock() { ensure(); },
+    // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+    // A buzz fires when its note starts (at = seconds from now). Buzzes follow their own switch, not the sound switch.
+    buzz(kind, at = 0) {
+      if (!window.cozyHaptic) return;
+      const ms = Math.round(at * 1000);
+      if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+    },
     turn() { note(300, 0, 0.09, 0.6, "triangle", 360); note(900, 0.005, 0.05, 0.12); },
     pin() { note(700, 0, 0.07, 0.35); note(1050, 0.05, 0.08, 0.25); },
     tick() { note(660, 0, 0.06, 0.3); },
@@ -95,6 +102,8 @@ window.SND = (() => {
       for (let i = 0; i < 4; i++) note(1600 + Math.random() * 900, 0.06 + i * 0.045, 0.04, 0.12);
     },
     munch() { for (let i = 0; i < 3; i++) note(180 + i * 15, i * 0.09, 0.05, 0.35, "triangle", 120); },
-    win() { [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.11, 0.35, 0.7, "triangle")); note(1319, 0.48, 0.5, 0.4); }
+    // the win arpeggio: a buzz on its first note (0.1 s late, after the last turn's tick and a hamster's squeak)
+    // and on the high last note
+    win() { this.buzz("medium", 0.1); this.buzz("medium", 0.48); [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.11, 0.35, 0.7, "triangle")); note(1319, 0.48, 0.5, 0.4); }
   };
 })();
