@@ -438,7 +438,7 @@
     undoStack.push(snapshot());
     place[i] = s; seat[i] = s < 0 ? -1 : k; sel = null;
     clearHint();
-    play(s < 0 ? "bin" : "seat", s); buzz("select");
+    play(s < 0 ? "bin" : "seat", s); buzz(s < 0 ? "select" : "light");   // a plushie sat on a shelf: a light tap (back to the bin: a tick)
     draw(); check(i);
   }
 
@@ -446,7 +446,7 @@
     undoStack.push(snapshot());
     [place[i], place[j]] = [place[j], place[i]]; [seat[i], seat[j]] = [seat[j], seat[i]];
     sel = null; clearHint();
-    play(place[i] < 0 ? "bin" : "seat", place[i]); buzz("select");
+    play(place[i] < 0 ? "bin" : "seat", place[i]); buzz(place[i] < 0 ? "select" : "light");
     draw();
     if (!check(i) && place[j] >= 0) check(j);
   }
@@ -560,7 +560,7 @@
     persist(); drawNum();
     chipEls.forEach((row) => row.forEach((c) => c.classList.add("ok")));
     const F = WIN_FX[save.winFx] || WIN_FX.wave;
-    if (!F.ownSound) play("win"); else buzz("medium", 0.04);   // the solve (a win sound carries its own beats)
+    if (!F.ownSound) play("win"); else buzz("medium", 0.1);   // the solve, clear of the last seat's own tap (a win sound carries its own beats)
     const wait = F.run() || 700;
     say("");
     const left = PACKS[lv].length - save.solved[lv].length;
