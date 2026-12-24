@@ -49,8 +49,9 @@ button:disabled { cursor: default; }
 /* ---------- house header: the shared house title plate (css/house-frame.css) ---------- */
 .top {
   position: sticky; top: 0; z-index: 20;
-  background: var(--bg); padding-top: max(26px, calc(env(safe-area-inset-top) + 26px));
+  background: var(--bg); padding-top: max(8px, calc(env(safe-area-inset-top) + min(13px, env(safe-area-inset-top) * 100)));   /* under a notch the plate sits 26px below it (a little more for the steaming cup); no notch, nothing moves */
 }
+@media (min-width: 700px) { .top { padding-top: max(4px, calc(env(safe-area-inset-top) + min(9px, env(safe-area-inset-top) * 100))); } }
 .top .hf {
   --hf-title: #c95f86; --hf-tag: var(--ink-soft); --hf-icon: var(--ink); --hf-shadow: #ecd3bd;
   padding-bottom: 10px;
