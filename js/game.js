@@ -471,7 +471,7 @@
     // nearest hamsters set off first, so they arrive in a tidy trickle
     const spots = seats(total);
     const runs = puz.houses.map(h => ({ h, path: TB.routeHome(n, puz.sol, h, puz.bowl) })).sort((a, c) => a.path.length - c.path.length);
-    let arrived = 0, longest = 0;
+    let arrived = 0, longest = 0, lastTap = 0;
     runs.forEach((run, k) => {
       const delay = 350 + k * 70;
       const pts = run.path.slice(0, -1).map(centre);
@@ -503,7 +503,11 @@
           a.cancel(); turns.cancel();
           el.innerHTML = `<div class="fl">${ART.hamster(runnerSize()[0], true, who)}</div>`; seat(el, ...end, bx);
           el.classList.remove("go"); el.classList.add("eat");
-          if (++arrived === 1) { b.classList.add("munching"); SND.buzz("light"); }   // the first hamster reaches the bowl
+          // a soft tap as a hamster reaches the bowl and its crumbs burst out: the first one always, then any that
+          // lands 280 ms or more after the last tap (a crowd arriving together is one tap, not a rattle)
+          const tNow = performance.now();
+          if (++arrived === 1) { b.classList.add("munching"); SND.buzz("light"); lastTap = tNow; }
+          else if (celebrating && tNow - lastTap >= 280) { SND.buzz("light"); lastTap = tNow; }
           if (arrived % 3 === 1) SND.munch();
           crumbBurst(munchers[munchers.length - 1]);
           feast(3200);
