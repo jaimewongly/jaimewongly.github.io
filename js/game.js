@@ -669,10 +669,10 @@
   // it's a bit of a juggle) and land in the lagoon with a splash. Every head lands its leaps with a spray, and
   // every piece thrown off the tower goes in with a big splash. All of it is just drawing: nothing here touches
   // the physics. None of it with reduced motion.
-  let bitsAt = 0, bonks = 0, dunks = 0;
+  let bitsAt = 0, bonks = 0, dunks = 0, bonkBuzzed = false;
   const rnd = (a, b) => a + Math.random() * (b - a);
   function party(now, cxs) {
-    bits = []; partyAt = []; bonks = 0; dunks = 0; bitsAt = now;
+    bits = []; partyAt = []; bonks = 0; dunks = 0; bonkBuzzed = false; bitsAt = now;
     if (gdir() < 0) return;   // upside-down gravity: no rain from the sky
     for (let i = 0; i < 36; i++) partyAt.push({ t: now + rnd(0, 2100), kind: "frond" });
     for (let i = 0; i < 16; i++) partyAt.push({ t: now + rnd(150, 1900), kind: "nut", aim: cxs.length && Math.random() < 0.7 ? cxs[i % cxs.length] : null });
@@ -715,6 +715,9 @@
       if (b.vy > 0 && b.hits < 3) for (const t of tops) if (Math.abs(b.x - t.cx) < t.half && py + R <= t.y + 6 && b.y + R >= t.y) {
         b.y = t.y - R; b.vy = -(b.vy * 0.62 + 2.5); b.vx = (b.x - t.cx) / t.half * 3.5 + rnd(-1.5, 1.5); b.va = b.vx * 0.04; b.hits++;
         if (bonks++ < 8) SND.clonk(0.7);
+        // haptics on the bonk frame: the first coconut a medium thud, then light ones, sharing the landing buzzes'
+        // quarter-second gap so the tumbling tower and the coconuts never pile up into a rattle
+        if (now - lastBuzz >= (bonkBuzzed ? 250 : 45)) { SND.buzz(bonkBuzzed ? "light" : "medium"); bonkBuzzed = true; lastBuzz = now; }
         bits.push({ kind: "bonk", x: b.x, y: t.y - 4, t: now });
         break;
       }
