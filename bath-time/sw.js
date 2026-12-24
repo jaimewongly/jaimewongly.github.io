@@ -3,11 +3,12 @@
  * (../dress-up/js/visit.js), so every friend can still be invited offline. When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "bath-time-v";
-const CACHE = PREFIX + "16";
-const SHELL = [ "./", "index.html", "css/house-frame.css", "css/style.css", "js/house-kit.js", "js/house-icons.js", "js/sound.js", "js/winfx.js", "js/art.js", "js/friends.js", "js/rules.js", "js/bots.js", "js/wins.js", "js/game.js", "og-image.jpg", "tools/clip-check.html", "../dress-up/js/visit.js" ];
+const CACHE = PREFIX + "17";
+const SHELL = [ "./", "index.html", "css/house-frame.css", "css/style.css", "js/house-kit.js", "js/house-icons.js", "js/sound.js", "../house/js/winfx.js", "js/art.js", "js/friends.js", "js/rules.js", "js/bots.js", "js/wins.js", "js/game.js", "og-image.jpg", "tools/clip-check.html", "../dress-up/js/visit.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;
 const key = (url) => { const u = new URL(url, self.registration.scope); u.search = ""; u.hash = ""; return u.href; };
+const HOUSE = new URL("../house/", self.registration.scope).href;   // the shared house files: one copy for every game, kept here too
 
 async function keepOutside(c, url) {
   try {
@@ -47,7 +48,7 @@ self.addEventListener("fetch", (e) => {
     }))));
     return;
   }
-  if (!url.startsWith(self.registration.scope) && key(url) !== key("../dress-up/js/visit.js")) return;
+  if (!url.startsWith(self.registration.scope) && !url.startsWith(HOUSE) && key(url) !== key("../dress-up/js/visit.js")) return;
   // the game's own files: newest from the network, the kept copy when offline
   e.respondWith(fetch(req).then((res) => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(key(url), copy)); }

@@ -2,11 +2,12 @@
  * It only looks after this game's own folder (plus its font and game engine). When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "sunny-stacks-v";
-const CACHE = PREFIX + "25";
-const SHELL = [ "./", "css/house-frame.css", "css/style.css", "custom-words.txt", "fonts/caveat-600.woff2", "fonts/nunito.woff2", "fonts/special-elite.woff2", "img/meadow-clouds.svg", "img/meadow-hills.svg", "img/meadow-sun.svg", "index.html", "js/board.js", "js/dictionary.js", "js/game.js", "js/hidewords.js", "js/house-icons.js", "js/house-kit.js", "js/sound.js", "js/stamped.js", "js/sunny.js", "js/winfx.js", "js/winsound.js", "words/common.txt", "words/rare.txt" ];
+const CACHE = PREFIX + "26";
+const SHELL = [ "./", "css/house-frame.css", "css/style.css", "custom-words.txt", "fonts/caveat-600.woff2", "fonts/nunito.woff2", "fonts/special-elite.woff2", "img/meadow-clouds.svg", "img/meadow-hills.svg", "img/meadow-sun.svg", "index.html", "js/board.js", "js/dictionary.js", "js/game.js", "js/hidewords.js", "js/house-icons.js", "js/house-kit.js", "js/sound.js", "js/stamped.js", "js/sunny.js", "../house/js/winfx.js", "js/winsound.js", "words/common.txt", "words/rare.txt" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;
 const key = (url) => { const u = new URL(url, self.registration.scope); u.search = ""; u.hash = ""; return u.href; };
+const HOUSE = new URL("../house/", self.registration.scope).href;   // the shared house files: one copy for every game, kept here too
 
 async function keepOutside(c, url) {
   try {
@@ -46,7 +47,7 @@ self.addEventListener("fetch", (e) => {
     }))));
     return;
   }
-  if (!url.startsWith(self.registration.scope)) return;
+  if (!url.startsWith(self.registration.scope) && !url.startsWith(HOUSE)) return;
   // the game's own files: newest from the network, the kept copy when offline
   e.respondWith(fetch(req).then((res) => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(key(url), copy)); }
