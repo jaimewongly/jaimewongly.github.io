@@ -150,6 +150,14 @@ window.SND = (() => {
   const LAB_LEVEL = { splash: 2.6, plink: 0.86, tap: 1.8, place: 2.5, pick: 3.0, turn: 7.0, shuffle: 2.0, rise: 1.6, plop: 1.7,
     squeak: 2.7, toot: 1.6, win: 1.4, winHorns: 1.4, winBubbles: 1.68, lose: 1.2, chime: 1.9, think: 3.4, mistake: 1.76 };
 
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its sound starts (lab() starts notes 0.01 s in). Buzzes follow their own switch, not the sound switch.
+  function buzz(kind, at = 0) {
+    if (!window.cozyHaptic) return;
+    const ms = Math.round((0.01 + at) * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
+
   // ---------------- the win tunes ----------------
   const WINS = {
     // A. "Music-Box Sky" from the Sound Lab: a little music box that tumbles down and climbs back up
@@ -219,7 +227,7 @@ window.SND = (() => {
     plop(at = 0) { lab(LAB_LEVEL.plop, (v) => { v.tone({ f: 880, to: 280, glide: 0.12, dur: 0.16, vol: 0.1, lp: 2200 }); v.noise({ at: 0.06, filter: "lowpass", f: 1500, to: 400, dur: 0.18, vol: 0.06 }); }, at); },
     // a rubber duck squeak
     // a soft crunchy bite for the eating win: a little low thump and two quick crumbly bursts
-    chomp(at = 0) { lab(LAB_LEVEL.plop, (v) => { v.tone({ f: 300, to: 180, glide: 0.06, dur: 0.08, vol: 0.09, type: "triangle", lp: 1200 }); v.noise({ at: 0.01, filter: "bandpass", f: 1800, dur: 0.06, vol: 0.07, q: 1.4 }); v.noise({ at: 0.09, filter: "bandpass", f: 2300, dur: 0.05, vol: 0.05, q: 1.4 }); }, at); },
+    chomp(at = 0) { buzz("light", at); lab(LAB_LEVEL.plop, (v) => { v.tone({ f: 300, to: 180, glide: 0.06, dur: 0.08, vol: 0.09, type: "triangle", lp: 1200 }); v.noise({ at: 0.01, filter: "bandpass", f: 1800, dur: 0.06, vol: 0.07, q: 1.4 }); v.noise({ at: 0.09, filter: "bandpass", f: 2300, dur: 0.05, vol: 0.05, q: 1.4 }); }, at); },
     squeak(at = 0) { lab(LAB_LEVEL.squeak, (v) => { v.tone({ f: 1100, to: 1600, glide: 0.07, dur: 0.14, vol: 0.06, type: "triangle", lp: 3000, vib: [24, 30] }); }, at); },
     // a soft boat horn: two warm notes together
     toot(at = 0) { lab(LAB_LEVEL.toot, (v) => { [LN.G3, LN.D4].forEach((f) => v.tone({ f, dur: 0.42, vol: 0.06, type: "triangle", lp: 900, attack: 0.04, vib: [5, 2] })); }, at); },
@@ -235,6 +243,7 @@ window.SND = (() => {
     // you found every toy. Three win tunes for Jaime to pick by ear (tools/win-sounds.html plays them side by side);
     // WIN_TUNE is the one the game plays until she picks.
     win(at = 0) { (WINS[WIN_TUNE] || WINS.musicbox)(at); },
+    buzz,
     winTune(name, at = 0) { (WINS[name] || WINS.musicbox)(at); },
     winTunes: () => Object.keys(WINS),
     // the friend found all of yours first: a gentle, warm little "good game" (never a sad trombone)

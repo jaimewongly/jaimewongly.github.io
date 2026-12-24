@@ -390,8 +390,9 @@ window.WINS = (() => {
     for (let k = 0, t0 = T0; t0 < tEnd - 0.15; k++, t0 += 0.42) say(["Yum!", "Yum! Yum!", "Yum! Yum! Yum!"][k % 3], t0, Math.min(0.5, tEnd + 0.1 - t0));
     say(S.opts.line || "Thank you!", tThanks, 99, true);
     // crumbs: lots of little flat bits in the pack's colours that burst out of each bite in every direction, then
-    // settle on the table (drawn behind the friend, so none land on their face) and fade. A few stick to their cheeks.
-    const crumbs = [], many = S.opts.reduced ? 3 : 14;
+    // settle on the table (drawn behind the friend, so none land on their face) and stay there. A few stick to their cheeks.
+    // (they stay where they land, a happy mess, until the card; at most about 400 in all so phones stay smooth)
+    const crumbs = [], many = S.opts.reduced ? 3 : Math.max(4, Math.min(14, Math.floor(400 / Math.max(1, bites.length))));
     bites.forEach((b, i) => {
       for (let k = 0; k < many; k++) {
         const g = el(crumbL, "g", { display: "none" }); g._off = true;
@@ -450,7 +451,7 @@ window.WINS = (() => {
           const dt = t - c.t;
           if (dt <= 0) { fade(c.g, 0); return; }
           const yy = Math.min(c.floor, c.y + c.vy * dt + 420 * dt * dt), landed = yy >= c.floor;
-          if (!fade(c.g, landed ? 1 - prog(t, c.t + 1.4, 1.0) : 1)) return;
+          fade(c.g, 1);
           put(c.g, c.x + c.vx * Math.min(dt, 0.75), yy, landed ? c.rot : c.rot + dt * c.vr);
         });
         words.forEach((wd) => {

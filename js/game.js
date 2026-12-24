@@ -363,6 +363,7 @@
   function moved(sound) {
     persist(); render(); hintLine();
     if (sound) SND[sound]();
+    if (sound === "place") SND.buzz("light");     // the food snaps into its spot
     checkWin();
   }
   function place(k, r, x, y) {
@@ -393,11 +394,11 @@
     if (!G || !G.undo.length || G.won) return;
     const s = JSON.parse(G.undo.pop());
     s.forEach(([r, on, x, y], k) => Object.assign(G.pieces[k], { r, on, x, y }));
-    persist(); render(); hintLine(); SND.pick();
+    persist(); render(); hintLine(); SND.pick(); SND.buzz("light");
   });
   $("clearBtn").addEventListener("click", () => {
     if (!G || G.won || !G.pieces.some((p) => p.on)) return;
-    remember(); G.pieces.forEach((p) => { p.on = false; }); persist(); render(); SND.pick();
+    remember(); G.pieces.forEach((p) => { p.on = false; }); persist(); render(); SND.pick(); SND.buzz("light");
     tempHint("Everything's back in the tray. Undo puts it all back.");
   });
   $("newBtn").addEventListener("click", () => { if (G && G.mode === "endless") startGame({ mode: "endless", size: G.size, seed: (Math.random() * 2 ** 31) | 0, pack: G.pack }); });
@@ -456,7 +457,7 @@
     drag.lifted = true;
     hold.innerHTML = `<div class="held">${pieceSvg(G.pieces[drag.k])}</div>`;
     hold.hidden = false;
-    render(); SND.pick();
+    render(); SND.pick(); SND.buzz("select");   // picked up a food
     follow();
   }
   function follow() {
@@ -570,6 +571,7 @@
   }
   async function win() {
     G.won = true;
+    SND.buzz("medium", 0.05);     // the box is full (50 ms after the snap's buzz, so the 40 ms throttle keeps both)
     const g = G;
     if (G.mode === "pack") { const d = S.done[G.pack] || (S.done[G.pack] = []); if (!d.includes(G.i)) d.push(G.i); }
     const newPhoto = !S.photos.includes(G.friend);
@@ -614,7 +616,7 @@
     c.hidden = false;
     const r = $("board").getBoundingClientRect(); c.style.top = Math.max(80, r.top + r.height / 2 + window.scrollY) + "px";
     $("miniNext").hidden = true;
-    SND.chime();
+    SND.chime(); SND.buzz("success", 0.05);
     $("nextBtn").focus({ preventScroll: true });
   }
   function closeEnd() { $("endCard").hidden = true; $("miniNext").hidden = true; }
@@ -640,6 +642,8 @@
   }
   function openHelp() { drawHow(); $("help").showModal(); $("help").scrollTop = 0; }
   $("helpBtn").addEventListener("click", openHelp);
+  // a tap anywhere (on the sheet or around it) closes How to play
+  $("help").addEventListener("click", () => $("help").close());
   $("help").addEventListener("close", () => { if (!S.seenHelp) { S.seenHelp = true; save(); } });
   $("setBtn").addEventListener("click", () => { $("optSound").checked = S.opts.sound; $("optLift").checked = S.opts.lift; $("settings").showModal(); $("settings").scrollTop = 0; });
   $("optSound").addEventListener("change", (e) => { S.opts.sound = e.target.checked; SND.set(S.opts.sound); save(); if (S.opts.sound) SND.chime(); });

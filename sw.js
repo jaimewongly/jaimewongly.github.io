@@ -3,7 +3,7 @@
  * its font, and the Dress-Up Closet's friend drawings (../dress-up/js/visit.js), so every friend can visit offline.
  * When online it always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "bento-box-v";
-const CACHE = PREFIX + "6";
+const CACHE = PREFIX + "7";
 const SHELL = [ "./", "index.html", "css/house-frame.css", "css/style.css", "js/house-kit.js", "js/house-icons.js", "js/sound.js", "js/puzzle.js",
   "js/levels.js", "js/art.js", "js/friends.js", "js/wins.js", "js/game.js", "art/foods.json", "art/boxes.json", "../dress-up/js/visit.js" ];
 // every drawing, listed (made from art/foods.json and art/boxes.json; keepArt() below also adds any new ones)
