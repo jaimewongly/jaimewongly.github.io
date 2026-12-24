@@ -40,9 +40,10 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 .app { position: relative; z-index: 1; }
 
 .app { max-width: 640px; margin: 0 auto; padding: 18px 12px 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-/* the house top gap: the title plate starts 26px below the notch; the buttons clear the home bar */
-.app { padding-top: max(26px, calc(env(safe-area-inset-top) + 26px)); padding-bottom: max(18px, calc(env(safe-area-inset-bottom) + 10px));
+/* the house top gap: under a notch the title plate starts 26px below it (no notch: nothing moves); the buttons clear the home bar */
+.app { padding-top: max(12px, calc(env(safe-area-inset-top) + min(12px, env(safe-area-inset-top) * 100))); padding-bottom: max(18px, calc(env(safe-area-inset-bottom) + 10px));
   padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+@media (min-width: 700px) { .app { padding-top: max(18px, calc(env(safe-area-inset-top) + min(8px, env(safe-area-inset-top) * 100))); } }
 .top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .logo { width: 46px; height: 54px; flex: none; display: block; }
